@@ -15,7 +15,7 @@ pub fn site_url() -> Result<String, crate::settings::AppError> {
         custom => custom,
     };
     let parsed = url::Url::parse(url).map_err(|_| {
-        crate::settings::AppError::new("ACCOUNT_CONFIG", "此开发包缺少账号服务配置", false)
+        crate::settings::AppError::new("ACCOUNT_CONFIG", "缺少账号服务配置", false)
     })?;
     if parsed.scheme() != "https"
         || !parsed.username().is_empty()
@@ -74,3 +74,7 @@ pub fn client(
         }),
     )
 }
+
+pub(crate) fn baidu_pcs_app_id()->String{let values:serde_json::Value=serde_json::from_str(include_str!(concat!(env!("OUT_DIR"),"/provider-config.json"))).unwrap_or_default();values["BAIDU_PCS_APP_ID"].as_str().unwrap_or("").to_owned()}
+
+pub(crate) fn media_key(key:&str)->String{if !matches!(key,"SUBTITLE_DOWNLOAD_API_KEY"|"SUBTITLE_SEARCH_API_KEY"){return String::new()}let values:serde_json::Value=serde_json::from_str(include_str!(concat!(env!("OUT_DIR"),"/provider-config.json"))).unwrap_or_default();values[key].as_str().unwrap_or("").to_owned()}

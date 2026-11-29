@@ -16,17 +16,20 @@
   --app-glass-blur: blur(8px) saturate(180%) brightness(1.04);
 }
 :root.dark, :root[data-theme='dark'], body[arco-theme='dark'] {
-  --app-glass-fill: rgba(65,65,72,.32);
-  --app-glass-hover: rgba(100,100,110,.4);
-  --app-glass-selected: rgba(125,125,135,.46);
-  --app-glass-edge: rgba(255,255,255,.22);
+  --app-glass-fill: #303034;
+  --app-glass-hover: #3d3d42;
+  --app-glass-selected: #46464c;
+  --app-glass-edge: #515156;
   --app-glass-shine: rgba(255,255,255,.48);
   --app-glass-shadow: rgba(0,0,0,.22);
   --app-glass-ink: #f5f5f7;
   --app-glass-danger: #ff8795;
+  --app-glass-reflection: none;
+  --app-glass-depth: none;
+  --app-glass-blur: none;
 }
 
-/* Media detail actions use glass over the backdrop.
+/* Media detail actions use the shared material over the backdrop.
    Other controls keep the appearance of their own component. */
 :root:root:not(.player-window) body :is(button, input[type='button'], input[type='submit'], .bp-glass-control, [role='button']):where(
   .media-detail :is(.play-button, .action-button, .version-button, .detail-back)
@@ -39,6 +42,27 @@
   .server-home-cards > button, .server-source-card,
   .na-workspace *, .na-drawer *, .main-content:has(.assistant-content) .unified-toolbar .back-button,
   .source-window-content *, .source-sidebar-toggle, .source-agent-toggle,
+  .cc-switch-catalog button, .cc-provider-manager button, .provider-auth button,
+  .category-tile, .library-card, .endpoint-choice, .endpoint-address, .collection-choice,
+  .detail-version-option, .episode-play-overlay,
+  .home-management .node-title, .home-management .icon, .home-management .visibility,
+  .login-provider-side-item, .account-select, .lim-plan,
+  .book-group, .book-list-item, .book-card, .book-cover-item, .book-annotation-item,
+  .book-nav-item, .manager-settings-tab, .manager-theme-item, .book-folder-menu-item,
+  .book-folder-check, .book-select-button,
+  .edge-trigger, .selection-color-swatch, .nav-list-text, .nav-search-item,
+  .panel-tab, .clear-style-dropdown-item, .citation-card, .reader-panel-button,
+  .aml-home-tile, .aml-home-song-item, .aml-track, .aml-folder-menu-item,
+  .aml-search-clear, .aml-weather-chip, .win-dot,
+  .music-collection, .song-name, .music-rail-tab, .music-queue-play,
+  .music-queue-action, .mini-queue-rm,
+  .home-discovery-song, .catalog-song, .pl-detail-row-artist, .artist-song-main,
+  .user-archive-slot, .fx-fold-head, .se-preset,
+  .media-trending-card, .media-trending-tab, .media-acquisition-panel,
+  .gs-page-tab, .gs-history-item, .gs-history-item-del, .ph-filter-pill,
+  .document-ai__browser-folder, .document-ai__browser-file,
+  .pdf-tab, .stats-chart-tab, .na-session-select, .na-session-archive,
+  .font-picker-trigger, .playback-server-open, .danmaku-btn, .na-mcp-btn,
   :has(img), .category-grid > article > button:first-child, [data-glass-control='off']
 )) {
   border-width: var(--app-control-border-width, 1px) !important;
@@ -68,7 +92,7 @@
   .electron-library-sidebar button, .electron-files-sidebar button, .file-source-navigation button,
   .settings-tab, .settings-back, .settings-collapse, .saved-source, .provider-row,
   .saved-source-edit, .saved-source-pencil, .file-source-handle, .source-file-row button,
-  .saved-source-row button, .file-source-list button, [role='row'] button,
+  .saved-source-row button, .file-source-list button, .fileitem button, [role='row'] button,
   .arco-table-tr button, .arco-list-item button, .ant-list-item button,
   .plex-resource-row, .group-heading, .group-toggle, .nav-children button,
   [role='menu'] button, [role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'],
@@ -141,5 +165,19 @@
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root { --app-glass-fill: rgba(235,235,239,.92); }
-  :root.dark, :root[data-theme='dark'], body[arco-theme='dark'] { --app-glass-fill: rgba(55,55,62,.94); }
+}
+
+/* File-row actions are plain affordances in both the main and source windows.
+   Do not depend on whether the row happens to contain an img or an SVG. */
+:root:root:not(.player-window) body :is(
+  .source-picker .source-group > button, .provider-row, .folder-browser-entry button, .compact-row button, .fileitem button, .griditem button,
+  .source-file-row button, .saved-source-row button, .file-browser-context-menu button
+) {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }

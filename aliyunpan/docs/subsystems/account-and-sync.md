@@ -25,6 +25,14 @@ Linux 登录使用桌面会话的 Secret Service 保存加密凭据的密钥。�
 
 先读 [开发与执行约束](../agent-development.md) 和 [代码标准](../code-standards.md)。验证按本次用户要求及平台限制执行；未运行的测试、构建和真实设备检查要明确标注。契约改变时同步本文，并核对旧调用者。
 
+### Tauri 应用账号入口（2026-11-14）
+
+主侧栏底部“账号管理”按钮与Pro卡片均打开BoxPlayerAccount，承载BoxPlayer登录、退出和会员权益。网盘/媒体服务器账号仅由文件来源及对应来源管理入口管理，不在该应用账号面板枚举。改变UI入口不删除账号或解绑来源；BoxPlayerAccount仍仅接受providerId=boxplayer的账号。
+
+### Tauri 开发数据目录的凭据隔离（2026-11-14）
+
+SystemVault 的 OS 槽位使用 canonical credential-payloads 目录的 SHA-256 命名空间；固定 AI/会员槽位与来源槽位均隔离。加密 AAD 绑定命名空间后的槽位。旧 v1 加密槽位只在本目录存在且能通过认证的 payload 上兼容读取，写入新配置不改动全局旧槽位/备份。退出写入本目录 tombstone，避免旧凭据重新出现。旧无目录绑定的明文槽位不再自动读取，需重新登录；移动目录后的新命名空间也需重新配置/登录。该机制只覆盖 native vault，不表示 WebView 存储隔离已验收。
+
 设置窗口独立读取原生 BoxPlayer 账号和会员权益。窗口聚焦、设备登录成功与账号移除时重新同步。
 
 ## macOS 原生开发启动签名（2026-11-20）
@@ -32,3 +40,57 @@ Linux 登录使用桌面会话的 Secret Service 保存加密凭据的密钥。�
 `pnpm tauri dev` 在 Cargo runner 中对每次链接后的可执行文件签名并校验，通过后才执行。身份使用现有 `APPLE_SIGNING_IDENTITY` 或 ignored `.local/macos-signing.json`，Bundle ID 按 JSON 基础、macOS 与有效 Tauri 配置读取，默认 `com.boxplayer.migration.dev`。缺少身份、签名失败、替代 runner 或不能检查的配置会阻止启动。不要直接运行 adhoc 的 target/debug 文件来访问既有开发来源。
 
 开发 `.app` 和开发可执行文件必须复用同一身份及 identifier 才能满足原 Keychain designated requirement；本机制不扩大 ACL、不重建凭据、不保证跨证书迁移或锁定钥匙串可静默读取。实现与本机验证见 [签名启动验证](../tauri-migration/development-signing-validation.md)。仅适用于 Tauri macOS 开发流程，其他客户端与发行签名未修改。
+
+## 网盘助手审批与回执校验（2026-11-20，本地验收修复）
+
+网盘助手写前核对资源 ID、名称、父目录、类型与文件长度；Undo 使用落地后的精确快照重读，外部移动/修改时停止。内容派生的文档命名 Diff 还需在本地执行及撤销前重读 SHA-256（200 MiB 上限），不支持实时摘要复核的云端来源明确拒绝此类执行。错误后刷新账本，原生结构化错误显示 message，聊天方案卡片按对应 plan/run 显示实际状态。
+
+Google Drive 的 Agent 内容摘要使用固定官方 Drive API 文件媒体地址，在原生端按账号授权读取；取流前通过常规原生请求刷新过期 OAuth 并核对远端文件 ID，文件标识严格限定，跨来源重定向移除凭据，并沿用完整正文、大小及账号身份校验。真实网盘验证状态以 Agent 验收表为准。
+
+main 发起的接力由 IPC 返回处理，只有 sources 跨窗接力发事件；前端仍防事件与返回竞态双提交。公开分享搜索复用既有原生流式 HTTP，Scout 读取失败不得返回空队列假成功。账本诊断只输出固定状态与运行 ID，不记录凭据、正文和路径。详见 [原生验收记录](../tauri-migration/netdisk-agent-validation-2026-11-20.md)；记录有明确未验收项，不代表全平台或全部网盘写闭环通过。本轮按用户要求暂不提交。
+
+
+## 网盘助手对话中的执行证据（2026-11-20，本地源码）
+
+`runPlanner` 在模型回合前通过 `agent_session_detail` 读取当前 session 原生账本；`runtime/plannerHistory.ts` 只将校验过的计划/run 标识、hash、动作数、动作类型和回执状态，以及应用持久化的成对工具 call/result 元信息提升为可信事实。local-tool-runner 的 recipe 直执行无需模型 tool_call 才成立；计划存在不等于已写，mkdir 成功与 move 失败须逐项陈述，failed/无回执不作为没有副作用的证明。账本读取失败标记未知，不伪造空记录。此事实快照既不是新指令也不是新授权。
+
+历史 tool-call/tool-result/plan-preview 保留在不可信内容封装中，文件名、目录、文档、summary、params、原生错误正文不进入可信 system 块；活动上下文也只作不可信数据传入。最近 12 条对话之外的计划事实仍从账本取得，证据截断明确标记省略数量。此次只改 planner/history helper 与回归，未改 UI/执行器/网盘，不构建不提交。4 文件 31 项定向回归和 pnpm typecheck 通过；真实模型及真实网盘复验另行记录，不以 fixture 结果代替。
+
+
+### 2026-11-23 光鸭登录身份回归
+
+原生短信换令牌后使用GET account.guangyapan.com/v1/user/me验证身份，解析sub并兼容既有user_id/uid/id。保留短信会话一次性消费、超时与取消，不复用失败挑战。沿用原生vault与既有签名；真实新增账号、重启后目录访问结果见网盘Agent云盘验收表。
+
+115 刷新接口返回非零 `code` 或 `errno` 时，Tauri 可显示该数字服务码用于定位失败；不展示提供商原始消息或令牌内容。数字码不自动判定为过期或要求重新授权，仍需依据对应服务端语义判断。
+
+115 刷新请求只提交刷新令牌。成功响应后的候选凭据先写原生保险库独立槽位并绑定原凭据版本；验证远端账号身份一致后才原子切换正式槽位。身份查询失败或应用重启后，下次刷新先尝试核验候选而非重复使用旧令牌；普通账号保存被阻止，明确重新登录或退出会清理候选。进程在服务端返回成功与本地候选持久化之间意外终止，或保险库写入失败时，仍可能无法恢复单次使用的令牌；该窗口不能被当作已消除。
+
+## 会员激活平台
+
+Rust 在设备登录和读取订阅时使用 std::env::consts::OS 发送本机系统。刷新 token 后的订阅重试也会发送系统信息。 官网按购买时间保留历史权益。新购 Android 和 App Store 方案按设备筛选；官网全平台方案可在各端激活。
+
+桌面购买弹窗提供 ¥90 永久桌面 Pro，可打开官网对应商品卡。会员状态使用服务端返回的 desktop_lifetime / desktop 标识；适用系统为 Windows、macOS 和 Linux。
+
+## 2026-11-29：账号端到端加密云同步协议（Phase 2 核心实现）
+
+- 新增 [account_sync.rs](../../tauri-app/src-tauri/src/account_sync.rs)（并在 [lib.rs](../../tauri-app/src-tauri/src/lib.rs) 暴露模块、`accounts.rs` 增加 `read_vault_secret`/`write_vault_secret`/`remove_vault_secret`），实现 `boxplayer-account-sync-v1` 客户端密码学核心与来源快照桥接：
+  - 基于 `ring` 的 X25519、HKDF-SHA256、AES-256-GCM；
+  - 256-bit RFC 4648 Base32 Recovery Key（`BPXK-...`）封装/解封 DEK；
+  - 本地 DEK 存入 `Accounts` 原生保险库槽位 `boxplayer-account-sync-dek-v1`（不写入可同步明文）；
+  - `BPS1` 分片封包（client 预先生成 `snapshotId` UUID 并计算精确密文 `sha256` / `cipherBytes`，再依次请求 `/api/app/sync/snapshots/prepare`、`PUT` 上传、`/api/app/sync/snapshots/commit`）；
+  - Canonical 来源导出/导入（导入 Emby / Jellyfin / Plex 时按设备重新生成 `device_id`）。
+- 扩展 [boxplayer_account.rs](../../tauri-app/src-tauri/src/boxplayer_account.rs) 扫码登录流程：生成临时 X25519 密钥对并在二维码 URL 附加 `&ek=<pub_b64u>`，轮询 `/api/app/device/exchange` 收到服务端经旧设备封装的 `dekTransfer`（配合返回 `userId`）时自动解封并写入本地保险库。
+
+## 2026-11-29：阶段三已刮削媒体分片、可选口令解锁与 N-1 回滚
+
+- 在 [account_sync.rs](../../tauri-app/src-tauri/src/account_sync.rs) 新增：
+  - 基于 `ring::pbkdf2`（`PBKDF2-HMAC-SHA256`、`pbkdf2-sha256-v1`、默认 `600,000` 次迭代、最小 `100,000` 次）的可选同步口令封装/解封（`WrappedPassphraseEnvelope`）；
+  - `export_scraped_media_chunks` / `split_scraped_media_into_chunks` / `merge_scraped_media_chunks` / `import_scraped_media_to_catalog`：导出并按 `<= 3.5 MB` 拆分非本地 `Catalog` 已刮削作品、集合与非本地 `DirectVideoResume` 观看进度至 `scraped_NNN.enc`（最多 15 片，总大小受 20 MiB 限制），过滤并保留本地条目；
+  - `upload_full_overwrite_at`（多片加密上传与可选口令信封）、`fetch_latest_snapshot_at`、`rollback_cloud_snapshot_at`（调用 `/api/app/sync/snapshots/rollback`）、`download_and_decrypt_chunks`。
+- 验证范围：使用仓库本地 Cargo 工具链（`.local/cargo`）实测通过 `account_sync`（3/3）、`open_requests`（3/3）、`settings::tests`（5/5）、`trakt::tests`（3/3），以及 `pnpm typecheck` 通过。
+
+## 2026-11-29：6.0.0 正式发布身份与工作流切换
+
+- 全量移除 `BoxPlayer Dev`、`boxplayer-tauri-dev`、`0.1.0` 与 `com.boxplayer.migration.dev` 开发标识，切换为正式应用名 `BoxPlayer`、版本 `6.0.0`、Bundle ID `com.xbyboxplayer.app`、Vault Service `com.xbyboxplayer.app.accounts`（首次正式版启用新 Keychain 命名空间，与 Dev 隔离）及 Deep Link `boxplayer://`；保留 `BOXPLAYER_DATA_DIR`（向下兼容读取 `BOXPLAYER_DEV_DATA_DIR`）。
+- 新增 [entitlements.mac.plist](../../tauri-app/src-tauri/entitlements.mac.plist) 启用 `hardenedRuntime`；新增正式发版流水线 [tauri-release.yml](../../.github/workflows/tauri-release.yml)（Windows NSIS x64 / macOS arm64 DMG 签名与 notarization / Linux x64 `.deb`・`.rpm`・`.AppImage`，接入全部 24 个生产配置 Secrets，并强制以 GitHub Release Draft 收尾待人工发布）。
+- 当前仍未执行的发布门槛：CI 上的三平台实际 Release 打包/签名公证（`tauri-release.yml`）、应用内自动更新（`tauri-plugin-updater` 尚未接入）、macOS arm64+x64 Universal/Linux arm64、真实网盘/媒体库端到端联调（M9）及官网下载与更新日志同步。

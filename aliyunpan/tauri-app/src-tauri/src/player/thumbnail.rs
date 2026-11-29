@@ -1,6 +1,6 @@
 //! Fallback thumbnails. Callers authorize local paths or register account-scoped gateway URLs.
 //! No cache or poster selection here: scraped posters take priority in the caller.
-use super::ffi::Mpv;
+use super::ffi::{EndFile, Mpv, RawScreenshot};
 use crate::settings::AppError;
 use std::{
     io::Read,
@@ -13,6 +13,8 @@ use std::{
 };
 const TIMEOUT: Duration = Duration::from_secs(12);
 const MAX_BYTES: u64 = 1_000_000;
+const RETRY_INTERVAL: Duration = Duration::from_millis(80);
+const MAX_CAPTURE_ATTEMPTS: u8 = 15;
 // Bound stuck native operations as well as normal concurrent requests. A timed-out
 // worker retains this slot until libmpv actually returns; no unbounded thread leak.
 static BUSY: AtomicBool = AtomicBool::new(false);
@@ -29,18 +31,65 @@ impl Drop for Slot {
 /// Blocking API: call from a command's spawn_blocking, never the UI thread.
 /// The caller returns after 12s even if a native call stalls. Rust cannot safely
 /// kill native threads; a stalled worker keeps the single admission slot occupied.
-pub fn extract(runtime: &Path, video: &Path) -> Result<Vec<u8>, AppError> {
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Preview {
+    pub thumbnail: String,
+    pub duration: f64,
+    pub width: u32,
+    pub height: u32,
+    pub hdr: bool,
+    pub dolby_vision: bool,
+}
+
+struct Frame {
+    bytes: Vec<u8>,
+    preview: Preview,
+}
+
+fn local_source(video: &Path) -> Result<String, AppError> {
     if !video.is_absolute() || !video.is_file() {
         return Err(error("THUMBNAIL_LOCAL_FILE"));
     }
-    let source = video.to_str().ok_or_else(|| error("THUMBNAIL_PATH"))?;
-    dispatch(runtime, source.to_owned(), false)
+    // Match playback's file URL round trip on Windows. The library authorizes
+    // canonical paths, but libmpv expects DOS/UNC syntax rather than a verbatim prefix.
+    #[cfg(target_os = "windows")]
+    let normalized = url::Url::from_file_path(video)
+        .ok()
+        .and_then(|url| url.to_file_path().ok());
+    #[cfg(target_os = "windows")]
+    let video = normalized.as_deref().unwrap_or(video);
+
+    video.to_str().map(str::to_owned).ok_or_else(|| error("THUMBNAIL_PATH"))
+}
+
+pub fn preview(runtime: &Path, video: &Path) -> Result<Preview, AppError> {
+    use base64::Engine;
+    let Frame { bytes, mut preview } = dispatch(runtime, local_source(video)?, false)?;
+    if !bytes.is_empty() {
+        preview.thumbnail = format!(
+            "data:image/png;base64,{}",
+            base64::engine::general_purpose::STANDARD.encode(bytes)
+        );
+    }
+    Ok(preview)
+}
+
+pub fn extract(runtime: &Path, video: &Path) -> Result<Vec<u8>, AppError> {
+    image_bytes(dispatch(runtime, local_source(video)?, false)?)
+}
+
+fn image_bytes(frame: Frame) -> Result<Vec<u8>, AppError> {
+    if frame.bytes.is_empty() {
+        return Err(error("THUMBNAIL_IMAGE"));
+    }
+    Ok(frame.bytes)
 }
 
 /// Only accepts an account-authorized gateway proxy; caller owns registration/revocation.
 pub fn extract_remote(runtime: &Path, proxy: &str) -> Result<Vec<u8>, AppError> {
     validate_proxy(proxy)?;
-    dispatch(runtime, proxy.to_owned(), true)
+    image_bytes(dispatch(runtime, proxy.to_owned(), true)?)
 }
 
 fn validate_proxy(proxy: &str) -> Result<(), AppError> {
@@ -68,7 +117,7 @@ fn validate_proxy(proxy: &str) -> Result<(), AppError> {
     Ok(())
 }
 
-fn dispatch(runtime: &Path, source: String, remote: bool) -> Result<Vec<u8>, AppError> {
+fn dispatch(runtime: &Path, source: String, remote: bool) -> Result<Frame, AppError> {
     if BUSY
         .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
         .is_err()
@@ -78,7 +127,7 @@ fn dispatch(runtime: &Path, source: String, remote: bool) -> Result<Vec<u8>, App
     let slot = Slot;
     let runtime = runtime.to_owned();
     let (send, receive) = mpsc::sync_channel(1);
-    let deadline = Instant::now() + TIMEOUT;
+    let deadline = Instant::now() + TIMEOUT - Duration::from_millis(500);
     std::thread::Builder::new()
         .name("local-thumbnail".into())
         .spawn(move || {
@@ -89,13 +138,10 @@ fn dispatch(runtime: &Path, source: String, remote: bool) -> Result<Vec<u8>, App
         })
         .map_err(|_| error("THUMBNAIL_THREAD"))?;
     receive
-        .recv_timeout(deadline.saturating_duration_since(Instant::now()))
+        .recv_timeout(TIMEOUT)
         .map_err(|_| error("THUMBNAIL_TIMEOUT"))?
 }
-fn run(runtime: &Path, source: &str, remote: bool, deadline: Instant) -> Result<Vec<u8>, AppError> {
-    let directory = tempfile::tempdir().map_err(|_| error("THUMBNAIL_IO"))?;
-    let output = directory.path().join("frame.png");
-    let target = output.to_str().ok_or_else(|| error("THUMBNAIL_PATH"))?;
+fn run(runtime: &Path, source: &str, remote: bool, deadline: Instant) -> Result<Frame, AppError> {
     let mut mpv = if remote {
         Mpv::thumbnail_gateway(runtime)?
     } else {
@@ -104,33 +150,194 @@ fn run(runtime: &Path, source: &str, remote: bool, deadline: Instant) -> Result<
     // Source is an authorized absolute path or a strictly validated gateway URL.
     mpv.command(&["loadfile", source, "replace"])?;
     let mut loaded = false;
+    let mut metadata = None;
+    let mut decoded_meta_refreshed = false;
+    let mut screenshot_attempts = 0u8;
+    let mut last_attempt: Option<Instant> = None;
     while Instant::now() < deadline {
         let event = mpv.wait(0.05);
-        if !event.is_null() {
-            // Pointer valid until next wait() on this private client.
-            match unsafe { (*event).id } {
+        // Pointer valid until next wait() on this private client.
+        if let Some(event) = unsafe { event.as_ref() } {
+            match event.id {
                 8 => loaded = true,
-                1 | 7 => return Err(error("THUMBNAIL_DECODE")),
+                7 => {
+                    if let Some(end) = unsafe { event.data.cast::<EndFile>().as_ref() } {
+                        if end.error < 0 {
+                            log::warn!("Video preview ended with mpv error {}", end.error);
+                        }
+                    }
+                    break;
+                }
+                1 => break,
                 _ => {}
             }
         }
-        // A paused first frame avoids waiting for a fixed seek on very short clips.
-        if loaded && mpv.number("video-out-params/w").is_some() {
-            if mpv
-                .command(&["screenshot-to-file", target, "video"])
-                .is_ok()
-            {
-                let file = std::fs::File::open(&output).map_err(|_| error("THUMBNAIL_IO"))?;
-                let mut bytes = Vec::new();
-                file.take(MAX_BYTES)
-                    .read_to_end(&mut bytes)
-                    .map_err(|_| error("THUMBNAIL_IO"))?;
-                validate_png(&bytes)?;
-                return Ok(bytes);
+        if loaded && metadata.is_none() {
+            let probed = read_metadata(&mpv);
+            if probed.width > 0 && probed.height > 0 {
+                metadata = Some(probed);
+            }
+        }
+        // A paused first frame avoids seeking past the end of very short clips.
+        if metadata.is_some() && mpv.number("video-out-params/w").is_some() {
+            if !decoded_meta_refreshed {
+                metadata = Some(read_metadata(&mpv));
+                decoded_meta_refreshed = true;
+            }
+            if last_attempt.is_none_or(|t| t.elapsed() >= RETRY_INTERVAL) {
+                if let Some(bytes) = capture_png(&mut mpv) {
+                    let decoded = read_metadata(&mpv);
+                    return Ok(Frame {
+                        bytes,
+                        preview: decoded,
+                    });
+                }
+                last_attempt = Some(Instant::now());
+                metadata = Some(read_metadata(&mpv));
+                screenshot_attempts = screenshot_attempts.saturating_add(1);
+                if screenshot_attempts >= MAX_CAPTURE_ATTEMPTS {
+                    break;
+                }
             }
         }
     }
-    Err(error("THUMBNAIL_TIMEOUT"))
+    if metadata.is_some() {
+        log::info!("Video preview metadata available; PNG capture unavailable");
+    }
+    metadata.map(|preview| Frame { bytes: Vec::new(), preview }).ok_or_else(|| {
+        if Instant::now() >= deadline {
+            error("THUMBNAIL_TIMEOUT")
+        } else {
+            error("THUMBNAIL_DECODE")
+        }
+    })
+}
+
+fn capture_png(mpv: &mut Mpv) -> Option<Vec<u8>> {
+    if let Some(bytes) = mpv.screenshot_raw().and_then(|raw| encode_png(&raw).ok()) {
+        return Some(bytes);
+    }
+    let directory = tempfile::tempdir().ok()?;
+    let output = directory.path().join("frame.png");
+    let target = output.to_str()?;
+    if mpv.command(&["screenshot-to-file", target, "video"]).is_err() {
+        return None;
+    }
+    let mut bytes = Vec::new();
+    std::fs::File::open(&output)
+        .and_then(|file| file.take(MAX_BYTES).read_to_end(&mut bytes))
+        .ok()?;
+    validate_png(&bytes).ok()?;
+    Some(bytes)
+}
+
+fn encode_png(frame: &RawScreenshot) -> Result<Vec<u8>, AppError> {
+    if frame.width == 0 || frame.height == 0 || frame.width > 320 || frame.height > 320 {
+        return Err(error("THUMBNAIL_SIZE"));
+    }
+    let expected = (frame.width as usize)
+        .checked_mul(frame.height as usize)
+        .and_then(|pixels| pixels.checked_mul(3))
+        .ok_or_else(|| error("THUMBNAIL_SIZE"))?;
+    if frame.rgb.len() != expected {
+        return Err(error("THUMBNAIL_IMAGE"));
+    }
+    let mut encoded = Vec::new();
+    {
+        let mut encoder = png::Encoder::new(&mut encoded, frame.width, frame.height);
+        encoder.set_color(png::ColorType::Rgb);
+        encoder.set_depth(png::BitDepth::Eight);
+        let mut writer = encoder
+            .write_header()
+            .map_err(|_| error("THUMBNAIL_IMAGE"))?;
+        writer
+            .write_image_data(&frame.rgb)
+            .map_err(|_| error("THUMBNAIL_IMAGE"))?;
+    }
+    validate_png(&encoded)?;
+    Ok(encoded)
+}
+
+fn read_metadata(mpv: &Mpv) -> Preview {
+    let dec_params = mpv.json("video-dec-params").unwrap_or_default();
+    let video_params = mpv.json("video-params").unwrap_or_default();
+    let out_params = mpv.json("video-out-params").unwrap_or_default();
+    let tracks = mpv.json("track-list").unwrap_or_default();
+    parse_metadata_values(
+        &dec_params,
+        &video_params,
+        &out_params,
+        &tracks,
+        mpv.number("duration").unwrap_or(0.0),
+        mpv.number("video-dec-params/w").unwrap_or(0.0),
+        mpv.number("current-tracks/video/demux-w").unwrap_or(0.0),
+        mpv.number("video-params/w").unwrap_or(0.0),
+        mpv.number("video-dec-params/h").unwrap_or(0.0),
+        mpv.number("current-tracks/video/demux-h").unwrap_or(0.0),
+        mpv.number("video-params/h").unwrap_or(0.0),
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn parse_metadata_values(
+    dec_params: &serde_json::Value,
+    video_params: &serde_json::Value,
+    out_params: &serde_json::Value,
+    tracks: &serde_json::Value,
+    duration: f64,
+    dec_w: f64,
+    demux_w: f64,
+    video_w: f64,
+    dec_h: f64,
+    demux_h: f64,
+    video_h: f64,
+) -> Preview {
+    let pick_pos = |a: f64, b: f64, c: f64| -> u32 {
+        [a, b, c]
+            .into_iter()
+            .find(|n| n.is_finite() && *n > 0.0)
+            .unwrap_or(0.0) as u32
+    };
+    let params_list = [dec_params, video_params, out_params];
+    let has_dolby_track = tracks.as_array().is_some_and(|tracks| {
+        tracks.iter().any(|track| {
+            track["type"] == "video"
+                && track["selected"] == true
+                && (track["dolby-vision-profile"].as_i64().unwrap_or(0) > 0
+                    || ["codec", "decoder-desc"].iter().any(|field| {
+                        track[*field]
+                            .as_str()
+                            .map(|v| {
+                                let lower = v.to_ascii_lowercase();
+                                lower.contains("dovi") || lower.contains("dolby")
+                            })
+                            .unwrap_or(false)
+                    }))
+        })
+    });
+    let has_dolby_matrix = params_list.iter().any(|params| {
+        params["colormatrix"]
+            .as_str()
+            .map(|v| v.eq_ignore_ascii_case("dolbyvision"))
+            .unwrap_or(false)
+    });
+    let dolby_vision = has_dolby_track || has_dolby_matrix;
+    let is_hdr_transfer = params_list.iter().any(|params| {
+        matches!(params["gamma"].as_str(), Some("pq" | "hlg"))
+            || params["sig-peak"].as_f64().unwrap_or(0.0) > 1.0
+    });
+    Preview {
+        thumbnail: String::new(),
+        duration: if duration.is_finite() && duration > 0.0 {
+            duration
+        } else {
+            0.0
+        },
+        width: pick_pos(dec_w, demux_w, video_w),
+        height: pick_pos(dec_h, demux_h, video_h),
+        hdr: is_hdr_transfer || dolby_vision,
+        dolby_vision,
+    }
 }
 fn validate_png(bytes: &[u8]) -> Result<(), AppError> {
     if bytes.len() < 45
@@ -152,6 +359,20 @@ fn validate_png(bytes: &[u8]) -> Result<(), AppError> {
 mod tests {
     use super::*;
     static REAL_TEST: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    #[test]
+    #[ignore="requires offline runtime and local video fixture"]
+    fn real_local_preview_metadata(){
+      let _guard=REAL_TEST.lock().unwrap();
+      let runtime=std::env::var_os("BOXPLAYER_THUMBNAIL_RUNTIME").expect("runtime");
+      let video=std::env::var_os("BOXPLAYER_THUMBNAIL_VIDEO").expect("fixture");
+      let video = Path::new(&video).canonicalize().expect("authorized local path");
+      let result=preview(Path::new(&runtime),&video).expect("real preview");
+      assert!(result.duration>0.0);assert!(result.width>0&&result.height>0);
+      assert!(result.thumbnail.starts_with("data:image/png;base64,"));
+      eprintln!("preview: {}x{}, duration={}, HDR={}, DV={}",result.width,result.height,result.duration,result.hdr,result.dolby_vision);
+      if let Ok(hdr)=std::env::var("BOXPLAYER_PREVIEW_HDR"){assert_eq!(result.hdr,hdr=="true")}
+      if let Ok(dv)=std::env::var("BOXPLAYER_PREVIEW_DV"){assert_eq!(result.dolby_vision,dv=="true")}
+    }
     #[test]
     fn rejects_fake_png_and_nonlocal_input() {
         assert!(validate_png(b"not a PNG").is_err());
@@ -270,5 +491,135 @@ mod tests {
         if let Some(output) = std::env::var_os("BOXPLAYER_THUMBNAIL_OUTPUT") {
             std::fs::write(output, bytes).unwrap();
         }
+    }
+
+    #[test]
+    fn parse_metadata_values_detects_dv_p5_p8_hdr10_hlg_and_sdr() {
+        let empty = serde_json::json!({});
+        let no_tracks = serde_json::json!([]);
+
+        // DV P5: colormatrix=dolbyvision without PQ/HLG gamma
+        let p5 = parse_metadata_values(
+            &serde_json::json!({ "colormatrix": "dolbyvision", "gamma": "unspecified" }),
+            &empty,
+            &empty,
+            &no_tracks,
+            60.0,
+            1920.0,
+            0.0,
+            0.0,
+            1080.0,
+            0.0,
+            0.0,
+        );
+        assert!(p5.dolby_vision);
+        assert!(p5.hdr);
+        assert_eq!((p5.width, p5.height), (1920, 1080));
+
+        // DV P8.1: track dolby-vision-profile=8 + PQ gamma in video-out-params
+        let p8 = parse_metadata_values(
+            &empty,
+            &empty,
+            &serde_json::json!({ "gamma": "pq" }),
+            &serde_json::json!([{ "type": "video", "selected": true, "dolby-vision-profile": 8 }]),
+            60.0,
+            0.0,
+            1920.0,
+            0.0,
+            0.0,
+            1080.0,
+            0.0,
+        );
+        assert!(p8.dolby_vision);
+        assert!(p8.hdr);
+        assert_eq!((p8.width, p8.height), (1920, 1080));
+
+        // HDR10
+        let hdr10 = parse_metadata_values(
+            &serde_json::json!({ "gamma": "pq" }),
+            &empty,
+            &empty,
+            &no_tracks,
+            60.0,
+            0.0,
+            0.0,
+            1920.0,
+            0.0,
+            0.0,
+            1080.0,
+        );
+        assert!(!hdr10.dolby_vision);
+        assert!(hdr10.hdr);
+
+        // HLG
+        let hlg = parse_metadata_values(
+            &empty,
+            &serde_json::json!({ "gamma": "hlg" }),
+            &empty,
+            &no_tracks,
+            60.0,
+            1920.0,
+            0.0,
+            0.0,
+            1080.0,
+            0.0,
+            0.0,
+        );
+        assert!(!hlg.dolby_vision);
+        assert!(hlg.hdr);
+
+        // SDR
+        let sdr = parse_metadata_values(
+            &serde_json::json!({ "gamma": "bt.1886" }),
+            &empty,
+            &empty,
+            &no_tracks,
+            60.0,
+            1920.0,
+            0.0,
+            0.0,
+            1080.0,
+            0.0,
+            0.0,
+        );
+        assert!(!sdr.dolby_vision);
+        assert!(!sdr.hdr);
+    }
+
+    #[test]
+    fn encode_png_roundtrips_valid_rgb_and_rejects_invalid_inputs() {
+        let frame = RawScreenshot {
+            width: 2,
+            height: 2,
+            rgb: vec![255, 0, 0, 0, 255, 0, 0, 0, 255, 12, 34, 56],
+        };
+        let encoded = encode_png(&frame).expect("valid PNG encoding");
+        validate_png(&encoded).expect("valid PNG signature and dimensions");
+
+        let decoder = png::Decoder::new(std::io::Cursor::new(&encoded));
+        let mut reader = decoder.read_info().expect("read PNG header");
+        let mut out = vec![0; reader.output_buffer_size().expect("PNG buffer size")];
+        let info = reader.next_frame(&mut out).expect("decode PNG pixels");
+        assert_eq!((info.width, info.height), (2, 2));
+        assert_eq!(&out[..info.buffer_size()], frame.rgb.as_slice());
+
+        assert!(encode_png(&RawScreenshot {
+            width: 0,
+            height: 2,
+            rgb: Vec::new(),
+        })
+        .is_err());
+        assert!(encode_png(&RawScreenshot {
+            width: 321,
+            height: 1,
+            rgb: vec![0; 321 * 3],
+        })
+        .is_err());
+        assert!(encode_png(&RawScreenshot {
+            width: 2,
+            height: 2,
+            rgb: vec![0; 11],
+        })
+        .is_err());
     }
 }

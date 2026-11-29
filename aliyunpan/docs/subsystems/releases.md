@@ -10,7 +10,11 @@
 
 `main` 使用 [Tauri QA](../../.github/workflows/tauri-qa.yml) 验证新桌面端。旧 Electron 构建与发布工作流保留在 [`electron` 分支](https://github.com/gaozhangmin/boxplayer/tree/electron/.github/workflows)。GitHub 的手动触发要求工作流存在于默认分支。旧 Electron 流程从 `main` 移除后，原有手动发布入口停用。Tauri 正式产物须采用独立的发布流程。[GitHub 手动触发说明](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
 
-三端 QA 稀疏检出 `tauri-app/`，用合成应用注册配置调用 Tauri CLI。Windows 使用 LZMA 生成 NSIS 安装程序，随包附带 libmpv 的 DLL 依赖。播放测试从安装器提取目录加载 DLL。Linux 生成依赖 `libmpv2` 的 deb，使用移除调试符号的优化构建，原生窗口测试运行从 deb 提取的程序。macOS 生成包含 libmpv 及其动态库的应用压缩包。工作流核对原生程序和 sidecar，并运行前端、sidecar、Rust、UI 与播放器测试。Actions 产物供调试验收，正式发行的签名、公证和可再分发依赖另按发布流程核对。
+三端 QA 稀疏检出 `tauri-app/`，用合成应用注册配置调用 Tauri CLI。Windows 使用 LZMA 生成 NSIS 安装程序，随包附带 Soia v0.41.0-r20 对应的 libmpv、libsoia_utils 及 DLL 依赖。Windows 原生窗口测试运行从安装器提取的程序，打开生成的样片并检查视频尺寸和播放进度。Linux 生成依赖 `libmpv2` 的 deb，使用移除调试符号的优化构建，原生窗口测试运行从 deb 提取的程序。macOS 生成包含 libmpv 及其动态库的应用压缩包。工作流核对原生程序和 sidecar，并运行前端、sidecar、Rust、UI 与播放器测试。Actions 产物供调试验收，正式发行的签名、公证和可再分发依赖另按发布流程核对。
+
+桌面安装包仅携带一份编译后的 Bun 宿主 `boxplayer-host`。媒体获取与传输分别启动独立进程，传输以 `--transfer` 进入上传协议。
+
+Windows NSIS 安装器内置英文和简体中文，启动时可选择语言。整体采用浅冰蓝与纯白无边框窗口（`380u × 236u`）配合自绘视觉图与圆角蓝色主按钮（由 `tauri-app/scripts/generate-windows-installer-assets.py` 生成 24-bit BMP）：默认首页为「极速安装」并附带许可/隐私协议勾选与「自定义安装」入口；自定义安装页支持路径编辑、目录选择弹窗及「同意协议 / 创建桌面快捷方式 / 加入开机自启」选项；进度页、完成页与重装维护页沿用统一浅色视觉并保留 NSIS 进度日志与一键启动；卸载和静默更新沿用固定在 Tauri CLI 2.12.4 的上游模板。模板和素材位于 `tauri-app/src-tauri/installer/`，升级 Tauri CLI 时对照上游 NSIS 模板核对安装、升级和卸载行为。
 
 Linux deb 使用 `tauri-app/src-tauri/linux/boxplayer.desktop`，通过 `Exec` 的 `%u` 把浏览器交给桌面入口的 OAuth 回调 URL 传给应用。QA 校验安装包中生成的桌面入口。
 

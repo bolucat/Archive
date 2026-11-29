@@ -10,7 +10,6 @@ using Microsoft.Win32;
 using Microsoft.Windows.Storage.Pickers;
 using Netch.App.Dialogs;
 using Netch.App.Helpers;
-using Netch.App.Pages;
 using Netch.App.Services;
 using Netch.App.ViewModels;
 using Netch.Models;
@@ -912,9 +911,15 @@ internal sealed class WelcomeWindow : Window
         _ => T("TUN (Bypass LAN)", "TUN（仅绕过局域网）")
     };
 
-    private static TunMode? FindBuiltInTunMode(string modeId) =>
-        Global.Modes.OfType<TunMode>().FirstOrDefault(m =>
-            string.Equals(SceneService.GetModeId(m), modeId, StringComparison.OrdinalIgnoreCase));
+    private static TunMode? FindBuiltInTunMode(string fileName)
+    {
+        var legacyName = Path.ChangeExtension(fileName, ".txt");
+        var migratedName = ModeService.Instance.LegacyIncludes?.GetValueOrDefault(legacyName) ?? fileName;
+        return Find(migratedName) ?? Find(legacyName) ?? Find(fileName);
+
+        static TunMode? Find(string modeId) => Global.Modes.OfType<TunMode>().FirstOrDefault(mode =>
+            string.Equals(SceneService.GetModeId(mode), modeId, StringComparison.OrdinalIgnoreCase));
+    }
 
     private static WebProxyMode BuildWizardWebProxyMode(WizardWebProxyOption option) => option switch
     {
@@ -1536,7 +1541,7 @@ internal sealed class WelcomeWindow : Window
             string PrepareCustomMode(Mode mode)
             {
                 ModeHelper.CompleteSceneDefaults(mode);
-                mode.FullName = ModeEditor.NewPath("Custom", finalName);
+                mode.FullName = ModeService.Instance.GetNewPath("Custom", finalName);
                 if (Path.GetDirectoryName(mode.FullName) is { } dir)
                     Directory.CreateDirectory(dir);
                 mode.Remark["en"] = mode.i18NRemark = finalName;
@@ -1549,15 +1554,15 @@ internal sealed class WelcomeWindow : Window
             {
                 if (_tunOption == WizardTunOption.BypassChina)
                 {
-                    if (FindBuiltInTunMode("Bypass LAN and China.txt") is not { } existing)
+                    if (FindBuiltInTunMode("Bypass LAN and China.json") is not { } existing)
                     {
                         await ShowAsync(_root.XamlRoot, T("Routing mode", "路由模式"),
-                            Text(TF("Built-in rule file \"{0}\" was not found.", "未找到内置规则文件“{0}”。", "Bypass LAN and China.txt")));
+                            Text(TF("Built-in rule file \"{0}\" was not found.", "未找到内置规则文件“{0}”。", "Bypass LAN and China.json")));
                         return;
                     }
                     modeId = SceneService.GetModeId(existing);
                 }
-                else if (_tunOption == WizardTunOption.BypassLan && FindBuiltInTunMode("Bypass LAN.txt") is { } bypassLanMode)
+                else if (_tunOption == WizardTunOption.BypassLan && FindBuiltInTunMode("Bypass LAN.json") is { } bypassLanMode)
                 {
                     modeId = SceneService.GetModeId(bypassLanMode);
                 }

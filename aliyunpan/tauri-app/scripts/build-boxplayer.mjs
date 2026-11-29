@@ -1,3 +1,5 @@
+await import('./verify-agent-share-import.mjs')
+await import('./verify-scout-workflow.mjs')
 import {spawnSync} from 'node:child_process'
 import {mkdirSync,readFileSync,writeFileSync,statSync} from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -20,7 +22,7 @@ const hostTriple=`${architectures[process.arch]}-${systems[process.platform]}`
 if(triple!==hostTriple)throw Error(`Build boxplayer on the target platform (${triple}); host is ${hostTriple}`)
 mkdirSync(new URL('../src-tauri/binaries/',import.meta.url),{recursive:true})
 const output=`src-tauri/binaries/boxplayer-host-${triple}${process.platform==='win32'?'.exe':''}`
-const result=spawnSync('bun',['build','--compile','--minify','native/boxplayer/main.ts','--outfile',output],{cwd:root,stdio:'inherit'})
+const result=spawnSync('bun',['build','--compile','--minify','native/host.mjs','--outfile',output],{cwd:root,stdio:'inherit'})
 if(result.error)throw new Error('Bun is required to build the bundled boxplayer host',{cause:result.error})
 if(result.status!==0)process.exit(result.status||1)
 const binary=new URL('../'+output,import.meta.url)

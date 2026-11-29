@@ -37,35 +37,24 @@ const {connectionFailure,cancelRemoteConnection,loginVisible,loginProviders,logi
           <span>{{ activeLoginProviderMeta.label }}</span>
         </div>
 
-        <div v-show="loginProvider === 'aliyun'">
-          <a-steps v-model:current="loginCur" :status="loginStatus">
+        <div v-if="loginProvider === 'aliyun'" class="aliyun-login">
+          <a-steps :current="loginCur" :status="loginStatus">
             <a-step :description="t('login.scanOrAccount')">{{ t('login.firstScan') }}</a-step>
             <a-step :description="t('login.mobileAuth')">{{ t('login.secondScan') }}</a-step>
           </a-steps>
-          <div id='logindiv'>
-            <div class='logincontent'>
-            <div id="loginframediv" class="loginframe">
-              <ContentLoading v-if="loginLoading" class="loading" :size="32" />
-              
-              <div v-if="loginCur===1" class="browser-login-hint"><p>请在阿里云盘登录窗口完成第一次扫码或账号登录，随后在此处进行第二次扫码授权。</p><a-alert v-if="loginStatus==='error'" type="error">{{qrCodeStatusTips}}</a-alert><a-button :loading="loginLoading" @click="handleRefreshQrCodeUrl">重新打开登录窗口</a-button></div>
-              <div class="qrcodeframe" v-if="loginCur === 2 && !loginLoading">
-                <a-image
-                  width='250'
-                  height='250'
-                  :hide-footer='true'
-                  :preview='false'
-                  :show-loader="true"
-                  @click="handleRefreshQrCodeUrl"
-                  style="display:inline-block;"
-                  :src="qrCodeUrl">
-                </a-image>
-                <a-alert banner center :show-icon="false" :type='qrCodeStatusType'>
-                  {{ qrCodeStatusTips }}
-                </a-alert>
-              </div>
-            </div>
+          <div v-if="loginCur === 1" class="aliyun-login-body">
+            <p>请在阿里云盘登录窗口完成第一次扫码或账号登录，随后在此处进行第二次扫码授权。</p>
+            <a-alert v-if="loginStatus === 'error'" type="error" class="aliyun-login-error">{{ qrCodeStatusTips }}</a-alert>
+            <a-button :loading="loginLoading" @click="handleRefreshQrCodeUrl">重新打开登录窗口</a-button>
           </div>
-        </div>
+          <div v-else class="aliyun-login-body">
+            <ContentLoading v-if="loginLoading" :size="32" />
+            <template v-else>
+              <a-image class="aliyun-login-qr" width="100%" :hide-footer="true" :preview="false"
+                :show-loader="true" :src="qrCodeUrl" @click="handleRefreshQrCodeUrl" />
+              <a-alert :type="qrCodeStatusType">{{ qrCodeStatusTips }}</a-alert>
+            </template>
+          </div>
         </div>
 
       <template v-if="loginProvider !== 'aliyun'">
@@ -212,7 +201,7 @@ const {connectionFailure,cancelRemoteConnection,loginVisible,loginProviders,logi
             <div class="browser-login-hint">
               <p style="margin: 32px 0 8px; font-size: 15px;">{{ t('login.browserOpenedPrefix') }} Dropbox {{ t('login.authPageSuffix') }}</p>
               <p style="color: var(--color-text-3); font-size: 13px;">{{ t('login.browserContinue') }}</p>
-              <a-button style="margin-top: 16px;" :loading="dropboxLoading" @click="handleReopenDropbox">{{ t('login.reopenBrowser') }}</a-button>
+              <a-button style="margin-top: 16px;" @click="handleReopenDropbox">{{ t('login.reopenBrowser') }}</a-button>
             </div>
           </div>
         </div>
@@ -224,7 +213,7 @@ const {connectionFailure,cancelRemoteConnection,loginVisible,loginProviders,logi
             <div class="browser-login-hint">
               <p style="margin: 32px 0 8px; font-size: 15px;">{{ t('login.browserOpenedPrefix') }} OneDrive {{ t('login.authPageSuffix') }}</p>
               <p style="color: var(--color-text-3); font-size: 13px;">{{ t('login.browserContinue') }}</p>
-              <a-button style="margin-top: 16px;" :loading="onedriveLoading" @click="handleReopenOneDrive">{{ t('login.reopenBrowser') }}</a-button>
+              <a-button style="margin-top: 16px;" @click="handleReopenOneDrive">{{ t('login.reopenBrowser') }}</a-button>
             </div>
           </div>
         </div>
@@ -236,7 +225,7 @@ const {connectionFailure,cancelRemoteConnection,loginVisible,loginProviders,logi
             <div class="browser-login-hint">
               <p style="margin: 32px 0 8px; font-size: 15px;">{{ t('login.browserOpenedPrefix') }} Box {{ t('login.authPageSuffix') }}</p>
               <p style="color: var(--color-text-3); font-size: 13px;">{{ t('login.browserContinue') }}</p>
-              <a-button style="margin-top: 16px;" :loading="boxLoading" @click="handleReopenBox">{{ t('login.reopenBrowser') }}</a-button>
+              <a-button style="margin-top: 16px;" @click="handleReopenBox">{{ t('login.reopenBrowser') }}</a-button>
             </div>
           </div>
         </div>
@@ -246,7 +235,7 @@ const {connectionFailure,cancelRemoteConnection,loginVisible,loginProviders,logi
         <div id='logindiv'><div class='logincontent'><div class="browser-login-hint">
           <p style="margin: 32px 0 8px; font-size: 15px;">{{ t('login.browserOpenedPrefix') }} Google Drive {{ t('login.authPageSuffix') }}</p>
           <p style="color: var(--color-text-3); font-size: 13px;">{{ t('login.browserContinue') }}</p>
-          <a-button style="margin-top: 16px;" :loading="googleLoading" @click="handleReopenGoogle">{{ t('login.reopenBrowser') }}</a-button>
+          <a-button style="margin-top: 16px;" @click="handleReopenGoogle">{{ t('login.reopenBrowser') }}</a-button>
         </div></div></div>
       </div>
 
@@ -269,6 +258,9 @@ const {connectionFailure,cancelRemoteConnection,loginVisible,loginProviders,logi
       </section>
     </div>
     <OperationProgressDialog v-if="remoteDriveLoading&&['smb','nfs','ftp','webdav','alist'].includes(loginProvider)" kind="connection" cancelable @close="cancelRemoteConnection"/><ConnectionFailureDialog v-if="connectionFailure" :message="connectionFailure" @close="connectionFailure=''"/>
+    <div v-if="embedded && ['cloud123','baidu','dropbox','onedrive','box','google'].includes(loginProvider)" style="text-align: center; margin-top: 12px;">
+      <a-button @click="handleClose(); emit('cancel')">{{ t('common.cancel') }}</a-button>
+    </div>
   </SourceFormSurface>
 </template>
 <style lang="less" scoped>
@@ -312,6 +304,39 @@ const {connectionFailure,cancelRemoteConnection,loginVisible,loginProviders,logi
       transform: translate(-50%, -50%);
     }
   }
+}
+
+.aliyun-login {
+  display: grid;
+  gap: 24px;
+  width: min(100%, 440px);
+  margin-inline: auto;
+  padding: 8px 0 24px;
+}
+
+.aliyun-login-body {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  min-width: 0;
+  text-align: center;
+}
+
+.aliyun-login-body p {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--color-text-2);
+}
+
+.aliyun-login-error {
+  width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.aliyun-login-qr {
+  max-width: 250px;
+  cursor: pointer;
 }
 
 .userloginmodal .arco-modal-body {

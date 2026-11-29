@@ -101,7 +101,7 @@ export function normalizeItem(row: Record<string, any>, plex: boolean, root = fa
   const id = root && plex ? `section:${rawId}` : kind === 'playlist' ? `playlist:${rawId}` : rawId
   const primaryTag = row.ImageTags?.Primary || row.PrimaryImageTag
   const thumbTag = root && row.ImageTags?.Thumb
-  return { id, ...serverIdentity(row, plex), parentId: plex ? row.parentRatingKey : row.ParentId || row.SeasonId, libraryType: root ? String(plex ? row.type : row.CollectionType || '') : undefined, people: (plex ? [...(row.Role || []), ...(row.Director || []), ...(row.Writer || [])] : row.People || []).filter((p: any) => plex ? p.id != null || p.key : p.Id).map((p: any) => ({ id: String(plex ? p.id ?? p.key : p.Id), name: String(plex ? p.tag : p.Name), role: plex ? p.role : p.Role || p.Type, imagePath: plex ? p.thumb : p.PrimaryImageTag ? `Items/${enc(p.Id)}/Images/Primary?maxWidth=180&tag=${enc(p.PrimaryImageTag)}` : undefined })), name: String(plex ? row.title : row.Name), kind, serverType: kind, size: Number(plex?row.Media?.[0]?.Part?.[0]?.size||0:row.MediaSources?.[0]?.Size||row.Size||0),
+  return { id, ...serverIdentity(row, plex), parentId: (plex ? row.parentRatingKey : row.SeasonId || row.ParentId)?.toString(), libraryType: root ? String(plex ? row.type : row.CollectionType || '') : undefined, people: (plex ? [...(row.Role || []), ...(row.Director || []), ...(row.Writer || [])] : row.People || []).filter((p: any) => plex ? p.id != null || p.key : p.Id).map((p: any) => ({ id: String(plex ? p.id ?? p.key : p.Id), name: String(plex ? p.tag : p.Name), role: plex ? p.role : p.Role || p.Type, imagePath: plex ? p.thumb : p.PrimaryImageTag ? `Items/${enc(p.Id)}/Images/Primary?maxWidth=180&tag=${enc(p.PrimaryImageTag)}` : undefined })), name: String(plex ? row.title : row.Name), kind, serverType: kind, size: Number(plex?row.Media?.[0]?.Part?.[0]?.size||0:row.MediaSources?.[0]?.Size||row.Size||0),
     isDirectory: root || ['show', 'series', 'season', 'folder', 'collectionfolder', 'userview', 'boxset', 'collection', 'playlist'].includes(kind),
     playable: ['movie', 'episode', 'video', 'clip', 'musicvideo'].includes(kind),
     overview: String((plex ? row.summary : row.Overview) || ''), year: String((plex ? row.year : row.ProductionYear) || '') || undefined,
@@ -167,10 +167,10 @@ export async function browseServer(account: Account, route: BrowseRoute, options
     const type = options.type || (category === 'movies' ? 'Movie' : category === 'shows' ? 'Series' : category === 'collections' ? 'BoxSet' : '')
     const types: Record<string, string> = { Movie: '1', Series: '2', Season: '3', Episode: '4', BoxSet: '18', Video: '12' }
     if (types[type]) q.set('type', types[type])
+    if (category === 'music') q.set('type', '10')
     if (route.id?.startsWith('section:')) {
       for (const key of ['genre', 'studio'] as const) if (options[key] && !/^\d+$/.test(options[key]!)) {
         const data = await json<Record<string,any>>(account,'GET',endpoint(account,`library/sections/${enc(route.id.slice(8))}/${key}`), undefined, JSON.parse, {}, options.signal)
-    if (category === 'music') q.set('type', '10')
         const found = data.MediaContainer?.Directory?.find((entry: any) => (entry.title || entry.tag) === options[key])
         if (!found) return { items: [], total: 0 }
         options = { ...options, [key]: String(found.key) }
@@ -187,11 +187,11 @@ export async function browseServer(account: Account, route: BrowseRoute, options
     if (route.kind === 'category' || route.kind === 'search') {
       q.set('Recursive', 'true')
       q.set('IncludeItemTypes', options.type || (category === 'movies' ? 'Movie' : category === 'shows' ? 'Series' : category === 'collections' ? 'BoxSet' : category === 'playlists' ? 'Playlist' : category === 'favorites' ? route.favoriteType || 'Movie,Series,Episode,Video,BoxSet,Playlist' : route.kind === 'search' ? 'Movie,Series,Season,Episode,Video,BoxSet,Playlist,Person' : 'Movie,Series,Video'))
+      if (category === 'music') q.set('IncludeItemTypes', 'Audio')
     }
     if (category === 'resume') q.set('IncludeItemTypes', 'Movie,Episode')
     if (category === 'favorites') { q.set('IsFavorite', 'true'); if (route.favoriteType === 'Person') { path = 'Persons'; q.delete('IncludeItemTypes'); q.set('UserId', account.userId!) } }
     if (route.kind === 'search') q.set('SearchTerm', route.query || '')
-      if (category === 'music') q.set('IncludeItemTypes', 'Audio')
     if (route.personId) q.set('PersonIds', route.personId)
     for (const [key, value] of Object.entries({ Genres: options.genre, Studios: options.studio, Years: options.year, OfficialRatings: options.certification, MinCommunityRating: options.minRating, MaxCommunityRating: options.maxRating, IsPlayed: options.watched === 'yes' ? 'true' : options.watched === 'no' ? 'false' : undefined })) if (value) q.set(key, value)
   }
@@ -216,10 +216,11 @@ export async function browseServer(account: Account, route: BrowseRoute, options
   const nextPage = next && (!collectionIndex || items.length > 0)
   return { items, total: collectionIndex && items.length !== rows.length ? undefined : total, nextOffset: nextPage && rows.length && (typeof total === 'number' ? offset + rows.length < total : rows.length === limit) ? offset + rows.length : undefined }
 }
-export async function serverDetail(account: Account, id: string) {
+export async function serverDetail(account: Account, id: string, type?: 'person') {
   mediaServerAccount(account)
   const plex = account.providerId === 'plex'
-  const data = await json<Record<string, any>>(account, 'GET', endpoint(account, plex ? `library/metadata/${enc(serverItemId(id))}?includeGuids=1&includeMeta=1` : `Users/${enc(account.userId!)}/Items/${enc(serverItemId(id))}`))
+  const fields = type === 'person' ? '?Fields=Overview,ProviderIds,ProductionLocations,ExternalUrls' : ''
+  const data = await json<Record<string, any>>(account, 'GET', endpoint(account, plex ? `library/metadata/${enc(serverItemId(id))}?includeGuids=1&includeMeta=1` : `Users/${enc(account.userId!)}/Items/${enc(serverItemId(id))}${fields}`))
   const row = plex ? data.MediaContainer?.Metadata?.[0] : data
   if (!row || !(plex ? row.ratingKey : row.Id)) throw new Error('服务器条目不存在')
   return normalizeItem(row, plex)
@@ -247,6 +248,13 @@ export async function collectPlayable(account: Account, route: BrowseRoute, opti
     offset = result.nextOffset
   }
   throw new Error('服务器分页过多，请缩小范围')
+}
+
+export async function collectEpisodeQueue(account: Account, episode: ServerItem, seasonId?: string): Promise<ServerItem[]> {
+  const parentId = seasonId || episode.parentId || (await serverDetail(account, episode.id)).parentId
+  if (!parentId) return [episode]
+  const episodes = await collectPlayable(account, { kind: 'children', id: parentId, title: episode.name }, { sort: 'sortName' })
+  return episodes.some(item => item.id === episode.id) ? episodes : [episode]
 }
 
 export function needsLocalSort(account: Account, sort?: keyof typeof sortFields) { return sort === 'random' || account.providerId === 'plex' && ['videoBitrate', 'airTime', 'artist', 'seriesTitle', 'airOrder'].includes(sort || '') }

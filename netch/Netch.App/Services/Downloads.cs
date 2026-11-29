@@ -2,7 +2,6 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Net;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -27,37 +26,46 @@ internal sealed record UpdateChoice(string Version, string Url, string ReleaseUr
 {
     public bool Prerelease { get; init; }
 }
-internal readonly record struct TransferProgress(double Percent, ulong BytesPerSecond);
+internal enum TransferStage { Connecting, Downloading, Extracting, Verifying, StoppingCore, Replacing, Reconnecting, LaunchingUpdater, Restarting }
+internal sealed record TransferProgress(TransferStage Stage, double Percent = -1, ulong BytesPerSecond = 0,
+    long Completed = 0, long? Total = null, string? Detail = null, bool CountsFiles = false);
 internal sealed record DownloadEntry(DateTime Time, string Name, string Version, bool Success, string? Message = null);
 
-internal sealed class DownloadTransfer(CorePackage? core, PacRulePreset? pacPreset = null)
+internal sealed class DownloadTransfer(CorePackage? core, PacRulePreset? pacPreset = null) : IDisposable
 {
-    private TaskCompletionSource? _paused;
+    private readonly CancellationTokenSource _cancellation = new();
+    private readonly object _commitGate = new();
+    private bool _installing;
 
     public CorePackage? Core { get; } = core;
     public PacRulePreset? PacPreset { get; } = pacPreset;
     public bool IsApplication => Core == null && PacPreset == null;
-    public TransferProgress Progress { get; set; } = new(-1, 0);
-    public bool IsPaused => _paused != null;
-    public bool CanPause { get; private set; } = true;
+    public volatile TransferProgress Progress = new(TransferStage.Connecting);
+    public UpdateStreamTransfer Receiver { get; } = new(TimeSpan.FromSeconds(30));
+    public CancellationToken Token => _cancellation.Token;
+    public bool IsPaused => Receiver.IsPaused;
+    public bool CanCancel => !_installing && !_cancellation.IsCancellationRequested;
+    public bool CanPause => Progress.Stage == TransferStage.Downloading && Progress.Percent != 100 && CanCancel;
 
-    public void TogglePause()
+    public void Cancel()
     {
-        if (!CanPause)
-            return;
-        if (_paused == null)
-            _paused = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        else
+        lock (_commitGate)
         {
-            var paused = _paused;
-            _paused = null;
-            paused.TrySetResult();
+            if (CanCancel)
+                _cancellation.Cancel();
         }
     }
 
-    public Task WaitWhilePausedAsync() => _paused?.Task ?? Task.CompletedTask;
+    public void BeginInstall()
+    {
+        lock (_commitGate)
+        {
+            Token.ThrowIfCancellationRequested();
+            _installing = true;
+        }
+    }
 
-    public void FinishReceiving() => CanPause = false;
+    public void Dispose() => _cancellation.Dispose();
 }
 
 internal static partial class Downloads
@@ -90,13 +98,22 @@ internal static partial class Downloads
     public static DateTimeOffset? LastPacSynchronized => _pacManifest.SynchronizedAt;
     public static Release? AppRelease { get; private set; }
     public static Asset? AppAsset { get; private set; }
+    public static Release? EligibleAppRelease =>
+        AppRelease is { } r && (!r.prerelease || Global.Settings.CheckBetaUpdate) ? r : null;
+    public static bool IsAppUpdateAvailable =>
+        EligibleAppRelease is { } release && AppAsset != null && IsNewer(release.tag_name, UpdateChecker.Version);
     public static DateTimeOffset? RateLimitResetUtc { get; private set; }
     public static bool IsApiRateLimited => RateLimitResetUtc is { } reset && reset > DateTimeOffset.UtcNow;
     public static List<DownloadEntry> History { get; } = ReadJson<List<DownloadEntry>>(HistoryPath) ?? [];
     public static bool Checking { get; private set; }
     public static bool Applying { get; private set; }
+    public static bool IsProxyChannelBlocked =>
+        _proxyChannelBlocked && Global.Settings.DownloadChannel == DownloadChannel.Proxy && MainController.Socks5Server == null;
+    public static void ClearProxyChannelBlocked() => _proxyChannelBlocked = false;
     public static int PendingPacCount => PacRuleService.RemotePresets.Count(IsPacUpdateAvailable);
-    public static int PendingCount => Rules.Count + Cores.Count(core => AvailableCore(core) != null) + PendingPacCount;
+    public static int PendingCount =>
+        Rules.Count + Cores.Count(core => AvailableCore(core) != null) + (IsAppUpdateAvailable ? 1 : 0) + PendingPacCount;
+    private static bool _proxyChannelBlocked;
     private static readonly Dictionary<CorePackage, DateTime> CoreChecked = [];
     private static readonly object CacheLock = new();
     private static readonly UpdateCacheStore CacheStore = new(Path.Combine(Configuration.DataDirectoryFullName, "update-cache.json"));
@@ -106,16 +123,11 @@ internal static partial class Downloads
     private static string HistoryPath => Path.Combine(Configuration.DataDirectoryFullName, "downloads.json");
     private static string BaseRulesPath => Path.Combine(ModeService.Instance.ModeDirectoryFullName, ModeService.ManifestFileName);
     private static string PacManifestPath => Path.Combine(PacRuleService.GetUserRuleDirectory(), ModeService.ManifestFileName);
-    private static string SourceKey => $"{Global.Settings.ModeRepository}/{Global.Settings.ModeBranch}/{Global.Settings.ModeRepositoryPath}";
-    private static RuleManifest _manifest = ReadJson<RuleManifest>(BaseRulesPath) ?? new();
+    private static string SourceKey => ModeRuleSource.IsCurrent(Global.Settings)
+        ? ModeRuleSource.Key
+        : $"{Global.Settings.ModeRepository}/{Global.Settings.ModeBranch}/{Global.Settings.ModeRepositoryPath}";
+    private static ModeRuleManifest _manifest = ReadJson<ModeRuleManifest>(BaseRulesPath) ?? new();
     private static PacManifest _pacManifest = ReadJson<PacManifest>(PacManifestPath) ?? new();
-    private sealed record RuleManifest
-    {
-        public string? Source { get; set; }
-        public DateTimeOffset? SynchronizedAt { get; set; }
-        public Dictionary<string, string> Blobs { get; init; } = new(StringComparer.OrdinalIgnoreCase);
-    }
-
     private sealed record PacManifest
     {
         public DateTimeOffset? SynchronizedAt { get; set; }
@@ -252,10 +264,20 @@ internal static partial class Downloads
         if (Checking || Applying)
             return;
         Checking = true;
+        _proxyChannelBlocked = false;
         Errors.Clear();
         Changed?.Invoke();
         try
         {
+            if (Global.Settings.DownloadChannel == DownloadChannel.Proxy && MainController.Socks5Server == null)
+            {
+                var versions = await Task.WhenAll(Cores.Select(ReadVersionAsync));
+                for (var i = 0; i < Cores.Length; i++)
+                    Installed[Cores[i]] = versions[i];
+                _proxyChannelBlocked = true;
+                return;
+            }
+
             var results = await Task.WhenAll(Cores.Select(async core =>
             {
                 var version = await ReadVersionAsync(core);
@@ -282,9 +304,7 @@ internal static partial class Downloads
                 }
                 else if (result.Error != null)
                 {
-                    Errors[result.Core.Name] = CoreChecked.TryGetValue(result.Core, out var last)
-                        ? Helpers.Ui.TF("Last verified {0:g}. {1}", "上次确认于 {0:g}。{1}", last, result.Error)
-                        : Helpers.Ui.TF("Version unavailable. {0}", "暂无法确认版本。{0}", result.Error);
+                    Errors[result.Core.Name] = result.Error;
                 }
             }
             var rulesTask = CheckRulesAsync();
@@ -373,11 +393,80 @@ internal static partial class Downloads
 
     private static async Task<bool> FetchLatestApplicationAsync()
     {
+        if (Global.Settings.DownloadChannel == DownloadChannel.GitHubMirror)
+        {
+            string? rateLimitError = null;
+            try
+            {
+                var apiUrl = $"https://api.github.com/repos/{UpdateChecker.Owner}/{UpdateChecker.Repo}/releases/latest";
+                var apiResult = await FetchApiCachedAsync(apiUrl);
+                rateLimitError = apiResult.RateLimitError;
+                if (apiResult.Body != null)
+                {
+                    var release = JsonSerializer.Deserialize<Release>(apiResult.Body);
+                    if (release != null && !release.draft && !string.IsNullOrWhiteSpace(release.tag_name))
+                    {
+                        AppRelease = release;
+                        AppAsset = UpdateChecker.SelectReleaseAsset(AppRelease.assets, UpdateChecker.IsSelfContained);
+                        if (IsNewer(AppRelease.tag_name, UpdateChecker.Version) && AppAsset == null)
+                            Errors[UpdateChecker.Name] = Helpers.Ui.T("This release has no WinUI x64 package.", "该版本未提供 WinUI x64 安装包。");
+
+                        lock (CacheLock)
+                        {
+                            _cache.AppRelease = new CachedAppReleaseEntry
+                            {
+                                TagName = AppRelease.tag_name,
+                                HtmlUrl = AppRelease.html_url ?? $"https://github.com/{UpdateChecker.Owner}/{UpdateChecker.Repo}/releases/tag/{AppRelease.tag_name}",
+                                Prerelease = AppRelease.prerelease,
+                                AssetName = AppAsset?.name,
+                                AssetDownloadUrl = AppAsset?.browser_download_url,
+                                CheckedAtUtc = DateTimeOffset.UtcNow
+                            };
+                        }
+                        return true;
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or InvalidDataException or JsonException)
+            {
+                Log.Debug(ex, "Mirror API lookup for Netch latest release failed, falling back to redirect");
+            }
+
+            try
+            {
+                if (await FetchLatestApplicationFromRedirectAsync(preserveExistingOnUnresolved: true))
+                {
+                    if (rateLimitError != null && !Errors.ContainsKey(UpdateChecker.Name))
+                        Errors[UpdateChecker.Name] = rateLimitError;
+                    return true;
+                }
+            }
+            catch (Exception) when (rateLimitError != null)
+            {
+                Errors[UpdateChecker.Name] = rateLimitError;
+                return false;
+            }
+
+            if (rateLimitError != null && !Errors.ContainsKey(UpdateChecker.Name))
+                Errors[UpdateChecker.Name] = rateLimitError;
+            else if (!Errors.ContainsKey(UpdateChecker.Name))
+                Errors[UpdateChecker.Name] = "GitHub did not resolve the latest release tag.";
+            return false;
+        }
+
+        return await FetchLatestApplicationFromRedirectAsync(preserveExistingOnUnresolved: false);
+    }
+
+    private static async Task<bool> FetchLatestApplicationFromRedirectAsync(bool preserveExistingOnUnresolved)
+    {
         using var client = CreateClient();
         var prefix = $"https://github.com/{UpdateChecker.Owner}/{UpdateChecker.Repo}/releases";
         using var page = await client.GetAsync(Request(prefix + "/latest"), HttpCompletionOption.ResponseHeadersRead);
         if (page.StatusCode == HttpStatusCode.NotFound)
         {
+            if (preserveExistingOnUnresolved)
+                return false;
+
             AppRelease = null;
             AppAsset = null;
             lock (CacheLock)
@@ -390,6 +479,9 @@ internal static partial class Downloads
         if (finalUri == null || string.IsNullOrWhiteSpace(tag)
             || !finalUri.AbsolutePath.TrimEnd('/').EndsWith($"/{UpdateChecker.Owner}/{UpdateChecker.Repo}/releases/tag/{tag}", StringComparison.OrdinalIgnoreCase))
         {
+            if (preserveExistingOnUnresolved)
+                return false;
+
             // Repository may only contain prereleases right now.
             AppRelease = null;
             AppAsset = null;
@@ -469,19 +561,54 @@ internal static partial class Downloads
     {
         try
         {
-            using var client = CreateClient();
-            using var response = await client.GetAsync(Request($"{PacRuleService.ReleasesUrl}/latest"), HttpCompletionOption.ResponseHeadersRead);
-            response.EnsureSuccessStatusCode();
-            var finalUri = response.RequestMessage?.RequestUri;
-            var tag = finalUri?.Segments.LastOrDefault()?.Trim('/');
-            if (finalUri == null || string.IsNullOrWhiteSpace(tag)
-                || !finalUri.AbsolutePath.TrimEnd('/').EndsWith($"/{PacRuleService.Repository}/releases/tag/{tag}", StringComparison.OrdinalIgnoreCase))
+            string? rateLimitError = null;
+            if (Global.Settings.DownloadChannel == DownloadChannel.GitHubMirror)
             {
-                throw new InvalidDataException("GitHub did not resolve the latest PAC release tag.");
+                try
+                {
+                    var apiUrl = $"https://api.github.com/repos/{PacRuleService.Repository}/releases/latest";
+                    var apiResult = await FetchApiCachedAsync(apiUrl);
+                    rateLimitError = apiResult.RateLimitError;
+                    if (apiResult.Body != null)
+                    {
+                        var release = JsonSerializer.Deserialize<Release>(apiResult.Body);
+                        var apiTag = release?.tag_name?.Trim();
+                        if (release != null && !release.draft && !string.IsNullOrWhiteSpace(apiTag))
+                        {
+                            RemotePacVersion = apiTag;
+                            return true;
+                        }
+                    }
+                }
+                catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or InvalidDataException or JsonException)
+                {
+                    Log.Debug(ex, "Mirror API lookup for PAC latest release failed, falling back to redirect");
+                }
             }
 
-            RemotePacVersion = tag;
-            return true;
+            try
+            {
+                using var client = CreateClient();
+                using var response = await client.GetAsync(Request($"{PacRuleService.ReleasesUrl}/latest"), HttpCompletionOption.ResponseHeadersRead);
+                response.EnsureSuccessStatusCode();
+                var finalUri = response.RequestMessage?.RequestUri;
+                var tag = finalUri?.Segments.LastOrDefault()?.Trim('/');
+                if (finalUri == null || string.IsNullOrWhiteSpace(tag)
+                    || !finalUri.AbsolutePath.TrimEnd('/').EndsWith($"/{PacRuleService.Repository}/releases/tag/{tag}", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new InvalidDataException("GitHub did not resolve the latest PAC release tag.");
+                }
+
+                RemotePacVersion = tag;
+                if (rateLimitError != null)
+                    Errors["PAC"] = rateLimitError;
+                return true;
+            }
+            catch (Exception) when (rateLimitError != null)
+            {
+                Errors["PAC"] = rateLimitError;
+                return false;
+            }
         }
         catch (Exception e)
         {
@@ -714,6 +841,52 @@ internal static partial class Downloads
 
     private static async Task<UpdateChoice> FetchLatestCoreAsync(CorePackage core)
     {
+        if (Global.Settings.DownloadChannel == DownloadChannel.GitHubMirror)
+        {
+            string? rateLimitError = null;
+            try
+            {
+                var apiUrl = $"https://api.github.com/repos/{core.Repo}/releases/latest";
+                var apiResult = await FetchApiCachedAsync(apiUrl);
+                rateLimitError = apiResult.RateLimitError;
+                if (apiResult.Body != null)
+                {
+                    var release = JsonSerializer.Deserialize<Release>(apiResult.Body);
+                    if (release != null && !release.draft && !string.IsNullOrWhiteSpace(release.tag_name))
+                    {
+                        if (SelectCoreChoices(core, [release]).FirstOrDefault() is { } matched)
+                            return matched;
+
+                        var tag = release.tag_name.Trim();
+                        var version = tag.TrimStart('v', 'V');
+                        var prefix = $"https://github.com/{core.Repo}/releases";
+                        var url = $"{prefix}/download/{tag}/{core.Asset(version)}";
+                        using var verifyClient = CreateClient();
+                        await VerifyAssetAsync(verifyClient, url);
+                        return new UpdateChoice(version, url, release.html_url ?? $"{prefix}/tag/{tag}");
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or InvalidDataException or JsonException)
+            {
+                Log.Debug(ex, "Mirror API lookup for {Core} latest release failed, falling back to redirect", core.Name);
+            }
+
+            try
+            {
+                return await FetchLatestCoreFromRedirectAsync(core);
+            }
+            catch (Exception) when (rateLimitError != null)
+            {
+                throw new InvalidOperationException(rateLimitError);
+            }
+        }
+
+        return await FetchLatestCoreFromRedirectAsync(core);
+    }
+
+    private static async Task<UpdateChoice> FetchLatestCoreFromRedirectAsync(CorePackage core)
+    {
         using var client = CreateClient();
         var prefix = $"https://github.com/{core.Repo}/releases";
         using var page = await client.GetAsync(Request(prefix + "/latest"), HttpCompletionOption.ResponseHeadersRead);
@@ -820,6 +993,10 @@ internal static partial class Downloads
 
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadAsStringAsync();
+        var trimmedBody = body.AsSpan().TrimStart();
+        if (trimmedBody.IsEmpty || (trimmedBody[0] != '{' && trimmedBody[0] != '['))
+            throw new InvalidDataException("GitHub API returned an unexpected non-JSON response.");
+
         var etag = response.Headers.ETag?.ToString();
         if (string.IsNullOrWhiteSpace(etag) && response.Headers.TryGetValues("ETag", out var etags))
             etag = etags.FirstOrDefault();
@@ -844,7 +1021,7 @@ internal static partial class Downloads
         {
             var server = MainController.Socks5Server;
             if (server == null)
-                throw new InvalidOperationException(Helpers.Ui.T("Connect a scene to use the current proxy.", "请先连接场景，再通过当前代理下载。"));
+                throw new InvalidOperationException(Helpers.Ui.T("Connect a scene to use the current proxy.", "请先连接场景，以通过当前代理检查更新或下载。"));
             proxy = WebUtil.BuildSocks5ProxyUri(server);
         }
         var client = WebUtil.CreateHttpClient(proxyServer: proxy);
@@ -922,7 +1099,7 @@ internal static partial class Downloads
         RemoteRuleCount = files.Length;
         var next = new List<RuleChange>();
         if (_manifest.Source != SourceKey)
-            _manifest = new RuleManifest { Source = SourceKey };
+            _manifest = new ModeRuleManifest { Source = SourceKey };
         foreach (var (path, sha) in files)
         {
             var (raw, normalized) = LocalBlobs(path);
@@ -953,7 +1130,7 @@ internal static partial class Downloads
     {
         if (Rules.FirstOrDefault(change => change.Path.Equals(path, StringComparison.OrdinalIgnoreCase)) is { } rule)
             return rule.Kind == RuleChangeKind.Conflict ? ModeOrigin.Modified : ModeOrigin.Update;
-        if (_manifest.Blobs.TryGetValue(path, out var baseline))
+        if (_manifest.Source == SourceKey && _manifest.Blobs.TryGetValue(path, out var baseline))
         {
             var (raw, normalized) = LocalBlobs(path);
             return baseline == raw || baseline == normalized ? ModeOrigin.Bundled : ModeOrigin.Modified;
@@ -964,30 +1141,11 @@ internal static partial class Downloads
     private static string? LocalBlob(string path)
     {
         var fullPath = ModeService.Instance.GetFullPath(path);
-        return File.Exists(fullPath) ? BlobId(File.ReadAllBytes(fullPath)) : null;
+        return File.Exists(fullPath) ? ModeRuleSource.GitBlobId(File.ReadAllBytes(fullPath)) : null;
     }
 
-    private static (string? Raw, string? Normalized) LocalBlobs(string path)
-    {
-        var fullPath = ModeService.Instance.GetFullPath(path);
-        if (!File.Exists(fullPath))
-            return (null, null);
-        var bytes = File.ReadAllBytes(fullPath);
-        var raw = BlobId(bytes);
-        // Windows checkout can expand LF to CRLF while GitHub keeps the original text blob.
-        if (!bytes.AsSpan().Contains((byte)'\r'))
-            return (raw, raw);
-        var lf = Encoding.Latin1.GetString(bytes).Replace("\r\n", "\n", StringComparison.Ordinal);
-        return (raw, BlobId(Encoding.Latin1.GetBytes(lf)));
-    }
-
-    internal static string BlobId(byte[] bytes)
-    {
-        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA1);
-        hash.AppendData(Encoding.ASCII.GetBytes($"blob {bytes.Length}\0"));
-        hash.AppendData(bytes);
-        return Convert.ToHexStringLower(hash.GetHashAndReset());
-    }
+    private static (string? Raw, string? Normalized) LocalBlobs(string path) =>
+        ModeRuleSource.ReadBlobs(ModeService.Instance.GetFullPath(path));
 
     public static void SourceChanged()
     {
@@ -1028,7 +1186,7 @@ internal static partial class Downloads
             foreach (var (rule, action) in selection.Where(item => item.Action != ConflictAction.Keep))
             {
                 var bytes = await client.GetByteArrayAsync(Request(RuleUrl(rule.Path)));
-                if (BlobId(bytes) != rule.Sha)
+                if (ModeRuleSource.GitBlobId(bytes) != rule.Sha)
                     throw new InvalidDataException($"The remote rule changed. Check for updates again: {rule.Path}");
                 ready.Add((rule, action, bytes));
             }
@@ -1114,7 +1272,7 @@ internal static partial class Downloads
         RunTransferAsync(core, transfer => InstallCoreAsync(core, version, transfer));
 
     public static Task<bool> UpdateApplicationAsync() =>
-        RunTransferAsync(null, async transfer => await AppUpdate.RestartAsync(await DownloadApplicationAsync(transfer)));
+        RunTransferAsync(null, UpdateApplicationAsync);
 
     public static Task<bool> UpdatePacRuleAsync(PacRulePreset preset, string? customUrl = null, bool reloadActiveScene = true) =>
         RunTransferAsync(null, transfer => DownloadPacRuleAsync(preset, customUrl, transfer, reloadActiveScene), preset);
@@ -1140,7 +1298,7 @@ internal static partial class Downloads
         if (ActiveTransfer != null || Applying || Checking)
             return false;
 
-        var transfer = new DownloadTransfer(core, pacPreset);
+        using var transfer = new DownloadTransfer(core, pacPreset);
         ActiveTransfer = transfer;
         Applying = true;
         try
@@ -1148,6 +1306,10 @@ internal static partial class Downloads
             Changed?.Invoke();
             await download(transfer);
             return true;
+        }
+        catch (OperationCanceledException) when (transfer.Token.IsCancellationRequested)
+        {
+            return false;
         }
         finally
         {
@@ -1157,11 +1319,41 @@ internal static partial class Downloads
         }
     }
 
-    private static void ReportProgress(DownloadTransfer transfer, TransferProgress progress)
+    internal static void ReportProgress(DownloadTransfer transfer, TransferProgress progress)
     {
         transfer.Progress = progress;
         ProgressChanged?.Invoke();
     }
+
+    internal static string StageLabel(TransferStage stage) => stage switch
+    {
+        TransferStage.Connecting => i18N.Translate("Connecting…"),
+        TransferStage.Downloading => i18N.Translate("Downloading…"),
+        TransferStage.Extracting => i18N.Translate("Extracting…"),
+        TransferStage.Verifying => i18N.Translate("Verifying update…"),
+        TransferStage.StoppingCore => i18N.Translate("Stopping core…"),
+        TransferStage.Replacing => i18N.Translate("Installing update…"),
+        TransferStage.Reconnecting => i18N.Translate("Reconnecting scene…"),
+        TransferStage.LaunchingUpdater => i18N.Translate("Launching installer…"),
+        _ => i18N.Translate("Restarting Netch…")
+    };
+
+    internal static IProgress<ArchiveExtractProgress> ExtractionProgress(DownloadTransfer transfer) =>
+        new ArchiveProgressReporter(transfer);
+
+    private sealed class ArchiveProgressReporter(DownloadTransfer transfer) : IProgress<ArchiveExtractProgress>
+    {
+        public void Report(ArchiveExtractProgress value)
+        {
+            var countsFiles = value.TotalBytes == 0;
+            ReportProgress(transfer, new TransferProgress(TransferStage.Extracting, value.Percent,
+                Completed: countsFiles ? value.ProcessedEntries : value.ExtractedBytes,
+                Total: countsFiles ? value.TotalEntries : value.TotalBytes, Detail: value.CurrentEntry, CountsFiles: countsFiles));
+        }
+    }
+
+    private static string FailureMessage(DownloadTransfer transfer, Exception error) =>
+        $"{StageLabel(transfer.Progress.Stage)}\n{error.Message}";
 
     private static async Task DownloadPacRuleAsync(PacRulePreset preset, string? customUrl, DownloadTransfer transfer, bool reloadActiveScene)
     {
@@ -1188,7 +1380,7 @@ internal static partial class Downloads
         try
         {
             using var client = CreateClient();
-            client.Timeout = TimeSpan.FromMilliseconds(Math.Max(Global.Settings.RequestTimeout, 20000));
+            client.Timeout = TimeSpan.FromMilliseconds(Math.Max(Global.Settings.RequestTimeout, 30000));
 
             string? content = null;
             string? usedTag = null;
@@ -1196,29 +1388,31 @@ internal static partial class Downloads
             for (var attempt = 0; attempt < candidates.Count; attempt++)
             {
                 var (url, releaseTag) = candidates[attempt];
-                if (attempt > 0)
-                    ReportProgress(transfer, new TransferProgress(-1, 0));
+                ReportProgress(transfer, new TransferProgress(TransferStage.Connecting));
 
                 try
                 {
-                    using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
+                    using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, transfer.Token);
                     if (response.StatusCode != HttpStatusCode.OK)
                         throw new HttpRequestException($"HTTP {(int)response.StatusCode} ({response.ReasonPhrase})", null, response.StatusCode);
 
                     using var buffer = new MemoryStream();
-                    await using (var source = await response.Content.ReadAsStreamAsync())
+                    await using (var source = await response.Content.ReadAsStreamAsync(transfer.Token))
                     {
                         await TransferAsync(source, buffer, response.Content.Headers.ContentLength, transfer);
                     }
 
                     buffer.Position = 0;
                     using var reader = new StreamReader(buffer, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
-                    content = await reader.ReadToEndAsync();
+                    content = await reader.ReadToEndAsync(transfer.Token);
                     usedTag = releaseTag;
                     break;
                 }
-                catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException)
+                catch (Exception ex) when (!transfer.Token.IsCancellationRequested &&
+                    ex is HttpRequestException or IOException or OperationCanceledException or TimeoutException)
                 {
+                    if (transfer.IsPaused)
+                        transfer.Receiver.TogglePause();
                     lastError = ex;
                     Log.Warning(ex, "PAC download attempt failed for {Url}", url);
                 }
@@ -1227,7 +1421,13 @@ internal static partial class Downloads
             if (content == null)
                 throw lastError ?? new HttpRequestException($"Failed to download PAC rule list {file}.");
 
-            var (_, ruleCount) = await PacRuleService.SaveValidatedContentAsync(preset, content);
+            ReportProgress(transfer, new TransferProgress(TransferStage.Verifying));
+            var rules = await Task.Run(() => PacRuleService.SaveValidatedContentAsync(preset, content,
+                cancellationToken: transfer.Token, beforeReplace: () =>
+                {
+                    transfer.BeginInstall();
+                    ReportProgress(transfer, new TransferProgress(TransferStage.Replacing));
+                }), transfer.Token);
 
             if (!string.IsNullOrWhiteSpace(usedTag))
                 _pacManifest.Versions[file] = usedTag;
@@ -1238,18 +1438,18 @@ internal static partial class Downloads
             WriteJson(PacManifestPath, _pacManifest);
             Errors.TryRemove("PAC", out _);
 
-            ReportProgress(transfer, new TransferProgress(100, 0));
             var versionLabel = !string.IsNullOrWhiteSpace(customUrl) ? "custom" : usedTag ?? PacRuleService.Branch;
-            Record($"PAC · {file}", versionLabel, true, $"{ruleCount:N0} rules");
+            Record($"PAC · {file}", versionLabel, true, $"{rules.RuleCount:N0} rules");
 
             if (reloadActiveScene)
                 ReloadActivePacSceneIfNeeded([preset]);
         }
-        catch (Exception e)
+        catch (Exception e) when (e is not OperationCanceledException || !transfer.Token.IsCancellationRequested)
         {
             var failedVersion = !string.IsNullOrWhiteSpace(customUrl) ? "custom" : RemotePacVersion ?? PacRuleService.Branch;
-            Record($"PAC · {file}", failedVersion, false, e.Message);
-            throw;
+            var message = FailureMessage(transfer, e);
+            Record($"PAC · {file}", failedVersion, false, message);
+            throw new InvalidOperationException(message, e);
         }
     }
 
@@ -1258,68 +1458,87 @@ internal static partial class Downloads
         try
         {
             using var client = CreateClient();
-            using var response = await client.GetAsync(Request(version.Url), HttpCompletionOption.ResponseHeadersRead);
+            client.Timeout = TimeSpan.FromMilliseconds(Math.Max(Global.Settings.RequestTimeout, 30000));
+            using var response = await client.GetAsync(Request(version.Url), HttpCompletionOption.ResponseHeadersRead, transfer.Token);
             response.EnsureSuccessStatusCode();
             using var archiveFile = File.Create(Path.GetTempFileName(), 81920, FileOptions.DeleteOnClose);
-            await using (var source = await response.Content.ReadAsStreamAsync())
+            await using (var source = await response.Content.ReadAsStreamAsync(transfer.Token))
             {
                 await TransferAsync(source, archiveFile, response.Content.Headers.ContentLength, transfer);
             }
-            archiveFile.Position = 0;
-            using var zip = new ZipArchive(archiveFile, ZipArchiveMode.Read);
-            var fileName = core.ArchiveFile ?? Path.GetFileName(core.File);
-            var entry = zip.Entries.SingleOrDefault(e => core.ArchiveFile?.Contains('/') == true ? e.FullName == fileName : e.Name == fileName)
-                ?? throw new InvalidDataException($"The archive is missing {fileName}.");
             var paths = CoreFiles(core);
-            Directory.CreateDirectory(Path.GetDirectoryName(paths[0])!);
             try
             {
-                entry.ExtractToFile(paths[0] + ".download", overwrite: true);
-                if (paths.Length > 1)
+                ReportProgress(transfer, new TransferProgress(TransferStage.Extracting));
+                await Task.Run(() =>
                 {
-                    var dllName = entry.FullName[..(entry.FullName.LastIndexOf('/') + 1)] + Path.GetFileName(paths[1]);
-                    var dll = zip.GetEntry(dllName) ?? throw new InvalidDataException($"The archive is missing {dllName}.");
-                    dll.ExtractToFile(paths[1] + ".download", overwrite: true);
-                }
-                await Session.Current.RunCoreReplacementAsync(() => ReplaceCoreAsync(core, paths, version.Version));
+                    archiveFile.Position = 0;
+                    using var zip = new ZipArchive(archiveFile, ZipArchiveMode.Read);
+                    var fileName = core.ArchiveFile ?? Path.GetFileName(core.File);
+                    var entry = zip.Entries.SingleOrDefault(e => core.ArchiveFile?.Contains('/') == true ? e.FullName == fileName : e.Name == fileName)
+                        ?? throw new InvalidDataException($"The archive is missing {fileName}.");
+                    var entries = new List<(ZipArchiveEntry, string)> { (entry, paths[0] + ".download") };
+                    if (paths.Length > 1)
+                    {
+                        var dllName = entry.FullName[..(entry.FullName.LastIndexOf('/') + 1)] + Path.GetFileName(paths[1]);
+                        var dll = zip.GetEntry(dllName) ?? throw new InvalidDataException($"The archive is missing {dllName}.");
+                        entries.Add((dll, paths[1] + ".download"));
+                    }
+                    UpdateArchiveExtractor.ExtractZipEntries(entries, ExtractionProgress(transfer), transfer.Token);
+                }, transfer.Token);
+                await Session.Current.RunCoreReplacementAsync(() =>
+                {
+                    transfer.BeginInstall();
+                    return ReplaceCoreAsync(core, paths, version.Version, transfer);
+                });
             }
             finally
             {
                 foreach (var path in paths)
-                    File.Delete(path + ".download");
+                    DeleteUpdateFile(path + ".download");
             }
 
-            ReportProgress(transfer, new TransferProgress(100, 0));
             Record(core.Name, version.Version, true);
         }
-        catch (Exception e)
+        catch (Exception e) when (e is not OperationCanceledException || !transfer.Token.IsCancellationRequested)
         {
-            Record(core.Name, version.Version, false, e.Message);
-            throw;
+            var message = FailureMessage(transfer, e);
+            Record(core.Name, version.Version, false, message);
+            throw new InvalidOperationException(message, e);
         }
     }
 
-    private static async Task ReplaceCoreAsync(CorePackage core, string[] paths, string? expectedVersion = null)
+    private static async Task ReplaceCoreAsync(CorePackage core, string[] paths, string? expectedVersion = null,
+        DownloadTransfer? transfer = null)
     {
         var session = Session.Current;
         var scene = InUse(core) ? session.ActiveScene : null;
         var previous = PreviousPath(core);
         var hadFiles = paths.Select(File.Exists).ToArray();
         if (scene != null)
+        {
+            ReportStage(TransferStage.StoppingCore);
             await session.StopCoreAsync();
+        }
 
         var replaced = 0;
         try
         {
-            for (; replaced < paths.Length; replaced++)
+            await Task.Run(() =>
             {
-                var path = paths[replaced];
-                if (hadFiles[replaced])
-                    File.Replace(path + ".download", path, path + ".download-backup");
-                else
-                    File.Move(path + ".download", path);
-            }
+                for (; replaced < paths.Length; replaced++)
+                {
+                    var path = paths[replaced];
+                    ReportStage(TransferStage.Replacing, replaced, Path.GetFileName(path));
+                    if (hadFiles[replaced])
+                        File.Replace(path + ".download", path, path + ".download-backup");
+                    else
+                        File.Move(path + ".download", path);
+                }
+            });
 
+            ReportStage(TransferStage.Replacing, paths.Length);
+            ReportStage(TransferStage.Verifying);
             var installed = await ReadVersionAsync(core);
             if (installed.Length == 0)
                 throw new InvalidDataException(Helpers.Ui.T("The replacement core could not report its version.",
@@ -1329,6 +1548,7 @@ internal static partial class Downloads
             Installed[core] = installed;
             if (scene != null && !App.IsExiting)
             {
+                ReportStage(TransferStage.Reconnecting);
                 await session.StartCoreAsync(scene);
                 if (!session.IsRunning || session.ActiveScene != scene)
                     throw new InvalidDataException(Helpers.Ui.T("The updated core could not reconnect the scene.",
@@ -1339,7 +1559,7 @@ internal static partial class Downloads
                 if (paths.Length == 1)
                     File.Move(paths[0] + ".download-backup", previous, overwrite: true);
                 else
-                    SavePreviousSet(paths, previous);
+                    await Task.Run(() => SavePreviousSet(paths, previous));
             }
         }
         catch
@@ -1369,6 +1589,16 @@ internal static partial class Downloads
             try { File.Delete(path + ".download-backup"); }
             catch (IOException e) { Log.Warning(e, "Remove temporary core backup {Path}", path); }
             catch (UnauthorizedAccessException e) { Log.Warning(e, "Remove temporary core backup {Path}", path); }
+        }
+
+        void ReportStage(TransferStage stage, int completed = 0, string? detail = null)
+        {
+            if (transfer != null)
+            {
+                var replacing = stage == TransferStage.Replacing;
+                ReportProgress(transfer, new TransferProgress(stage, replacing ? 100.0 * completed / paths.Length : -1,
+                    Completed: completed, Total: replacing ? paths.Length : null, Detail: detail, CountsFiles: replacing));
+            }
         }
     }
 
@@ -1420,69 +1650,68 @@ internal static partial class Downloads
         }
     }
 
+    private static async Task UpdateApplicationAsync(DownloadTransfer transfer)
+    {
+        var version = AppRelease?.tag_name ?? "";
+        try
+        {
+            var archive = await DownloadApplicationAsync(transfer);
+            await AppUpdate.RestartAsync(archive, transfer, version, HistoryPath);
+        }
+        catch (Exception e) when (e is not OperationCanceledException || !transfer.Token.IsCancellationRequested)
+        {
+            var message = FailureMessage(transfer, e);
+            Record(UpdateChecker.Name, version, false, message);
+            throw new InvalidOperationException(message, e);
+        }
+    }
+
     private static async Task<string> DownloadApplicationAsync(DownloadTransfer transfer)
     {
         var asset = AppAsset ?? throw new InvalidOperationException("This release has no WinUI x64 package.");
         var extension = asset.name.EndsWith(".7z", StringComparison.OrdinalIgnoreCase) ? ".7z" : ".zip";
         var file = Path.Combine(Path.GetTempPath(), $"Netch-update-{Guid.NewGuid():N}{extension}");
         using var client = CreateClient();
-        using var response = await client.GetAsync(Request(asset.browser_download_url), HttpCompletionOption.ResponseHeadersRead);
+        client.Timeout = TimeSpan.FromMilliseconds(Math.Max(Global.Settings.RequestTimeout, 30000));
+        using var response = await client.GetAsync(Request(asset.browser_download_url), HttpCompletionOption.ResponseHeadersRead, transfer.Token);
         response.EnsureSuccessStatusCode();
         try
         {
             await using var target = File.Create(file);
-            await using var source = await response.Content.ReadAsStreamAsync();
+            await using var source = await response.Content.ReadAsStreamAsync(transfer.Token);
             await TransferAsync(source, target, response.Content.Headers.ContentLength, transfer);
-            Record(UpdateChecker.Name, AppRelease!.tag_name, true);
             return file;
         }
         catch
         {
-            File.Delete(file);
+            DeleteUpdateFile(file);
             throw;
         }
     }
 
-    private static async Task TransferAsync(Stream source, Stream target, long? total, DownloadTransfer transfer)
+    private static Task TransferAsync(Stream source, Stream target, long? total, DownloadTransfer transfer) =>
+        transfer.Receiver.CopyAsync(source, target, total, value => ReportProgress(transfer,
+            new TransferProgress(TransferStage.Downloading, value.Percent, value.BytesPerSecond, value.BytesReceived,
+                value.TotalBytes)), transfer.Token);
+
+    internal static void DeleteUpdateFile(string path)
     {
-        var buffer = new byte[81920];
-        var reported = int.MinValue;
-        ulong speed = 0;
-        var transferred = 0L;
-        var sample = Stopwatch.StartNew();
-        while (await source.ReadAsync(buffer) is var count && count > 0)
+        try { File.Delete(path); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            sample.Stop();
-            await transfer.WaitWhilePausedAsync();
-            sample.Start();
-            await target.WriteAsync(buffer.AsMemory(0, count));
-            transferred += count;
-            var percent = total > 0 ? (int)(target.Length * 100.0 / total.Value) : -1;
-            var elapsed = sample.Elapsed.TotalSeconds;
-            var sampled = elapsed >= 0.25;
-            if (sampled)
-            {
-                speed = (ulong)(transferred / elapsed);
-                transferred = 0;
-                sample.Restart();
-            }
-            if (sampled || percent != reported)
-            {
-                reported = percent;
-                ReportProgress(transfer, new TransferProgress(percent, speed));
-            }
+            Log.Warning(e, "Could not remove temporary update file {Path}", path);
         }
-        while (transfer.IsPaused)
-            await transfer.WaitWhilePausedAsync();
-        transfer.FinishReceiving();
-        Changed?.Invoke();
     }
 
     private static void Record(string name, string version, bool ok, string? message = null)
     {
         History.Insert(0, new DownloadEntry(DateTime.Now, name, version, ok, message));
         if (History.Count > 100) History.RemoveAt(History.Count - 1);
-        WriteJson(HistoryPath, History);
+        try { WriteJson(HistoryPath, History); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Warning(e, "Could not save download history");
+        }
     }
 
     private static T? ReadJson<T>(string path)

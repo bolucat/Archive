@@ -36,17 +36,17 @@ import MediaSourceRatings from './MediaSourceRatings.vue'
 import {getLocalVideoProgress} from '../adapters/detailNative'
 import { detailResumeState, detailSeriesId, videoDurationSeconds } from './detailResume'
 import { openCustomSeries } from '../adapters/customSeries'
-import { aliFileDisplayPath } from '@/features/sources/alipan'
-import { useFileSourcesStore } from '@/stores/fileSources'
-import { localSources } from '@/platform/native'
 import type { CustomSeriesDetail, SeriesMedia } from '../adapters/customSeries'
 import CustomSeriesDetailRail from './CustomSeriesDetailRail.vue'
 import { detailCollectionTarget, detailCollectionMovies, playlistSelection, applyPlaylistSelection } from './detailCollections'
-import { ListPlus, GalleryVerticalEnd, Play, Bookmark, Star, Ellipsis, ChevronDown, Repeat, Shuffle, Eye, EyeOff, Share, Plus, RefreshCw } from 'lucide-vue-next'
+import { ListPlus, GalleryVerticalEnd, Play, Bookmark, Star, Ellipsis, ChevronDown, Repeat, Shuffle, Eye, EyeOff, Share, Plus, RefreshCw, UserRound } from 'lucide-vue-next'
 import { isContinueWatchingMember, toggleContinueWatching } from '../adapters/continueWatching'
 import { openPersonalRating } from '../adapters/detailActions'
 import { openMediaShare } from '../adapters/detailActions'
 import {mediaFileSummary} from './mediaSummary'
+import { aliFileDisplayPath } from '@/features/sources/alipan'
+import { useFileSourcesStore } from '@/stores/fileSources'
+import { localSources } from '@/platform/native'
 
 // Props
 const props = defineProps<{
@@ -60,6 +60,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   back: []
   tagClick: [tagType: string, tagValue: string, personId?: number]
+  person: [member: CastMember]
   aiRescrape: [item: MediaLibraryItem]
   metadataUpdated: [item: MediaLibraryItem]
   openPlaylistItem: [item: MediaLibraryItem]
@@ -356,8 +357,40 @@ const inferSubtitleLanguage = (name: string) => {
 }
 
 const cloudDriveLabel = (file: DriveFileItem) => {
+  const provider = String(file.cloudType || '').trim().toLowerCase()
+  const exact: Record<string, string> = {
+    local: '本地媒体库',
+    '115': '115 网盘',
+    drive115: '115 网盘',
+    '123': '123 云盘',
+    cloud123: '123 云盘',
+    baidu: '百度网盘',
+    quark: '夸克网盘',
+    guangya: '光鸭云盘',
+    pikpak: 'PikPak',
+    google: 'Google Drive',
+    dropbox: 'Dropbox',
+    onedrive: 'OneDrive',
+    box: 'Box',
+    '139': '中国移动云盘',
+    '189': '天翼云盘',
+    aliyun: '阿里云盘',
+    'alipan-open': '阿里云盘',
+    alipan: '阿里云盘',
+    webdav: 'WebDAV',
+    alist: 'AList',
+    smb: 'SMB',
+    nfs: 'NFS',
+    ftp: 'FTP',
+    emby: 'Emby',
+    jellyfin: 'Jellyfin',
+    plex: 'Plex'
+  }
+  if (provider && exact[provider]) return exact[provider]
   const drive = [file.driveServerId, file.driveId, file.cloudType].filter(Boolean).join(' ').toLowerCase()
   if (drive.includes('local')) return '本地媒体库'
+  if (drive.includes('guangya')) return '光鸭云盘'
+  if (drive.includes('google')) return 'Google Drive'
   if (drive.includes('115')) return '115 网盘'
   if (drive.includes('123')) return '123 云盘'
   if (drive.includes('baidu')) return '百度网盘'
@@ -368,7 +401,8 @@ const cloudDriveLabel = (file: DriveFileItem) => {
   if (drive.includes('box')) return 'Box'
   if (drive.includes('139')) return '中国移动云盘'
   if (drive.includes('189')) return '天翼云盘'
-  return '阿里云盘'
+  if (/(?:aliyun|alipan)/.test(drive)) return '阿里云盘'
+  return '未知来源'
 }
 
 const detailMediaInfoCards = computed<MediaServerMediaInfoCard[]>(() => {
@@ -549,7 +583,7 @@ const handleSeasonChange = (seasonNumber: number) => {
 }
 
 const handleCastClick = (cast: CastMember) => {
-  emit('tagClick', 'cast', cast.name, cast.id)
+  emit('person', cast)
 }
 
 const handleEpisodeSelect = (episode: MediaEpisode) => {
@@ -700,7 +734,14 @@ function requestDetailDownload(){if(!canDownloadCurrent.value)return;if(activeMe
 async function chooseDetailDownload(scope:'single'|'unwatched'|'all'){
  downloadChoices.value=false;if(scope==='single'){await handleDownloadCurrent();return}
  const rows=nativeItems([activeMediaItem.value]).filter(item=>!item.local&&(scope!=='unwatched'||!item.watched))
- try{for(const item of rows)await downloadFile(item.id);if(rows.length)message.success('成功创建下载任务')}catch(error){message.error(error instanceof Error?error.message:String(error))}
+ try {
+  for (const item of rows) {
+   if (!(await downloadFile(item.id))) return
+  }
+  if (rows.length) message.success('成功创建下载任务')
+ } catch (error) {
+  message.error(error instanceof Error ? error.message : String(error))
+ }
 }
 const handleDownloadCurrent = async () => {
   const driveFile = currentDownloadFile.value
@@ -709,7 +750,9 @@ const handleDownloadCurrent = async () => {
     return
   }
 
-  try {await downloadFile(driveFile.id);message.success('成功创建下载任务')}
+  try {
+    if (await downloadFile(driveFile.id)) message.success('成功创建下载任务')
+  }
   catch(error){message.error(error instanceof Error?error.message:String(error))}
 }
 
@@ -834,9 +877,10 @@ const getCastAvatarUrl = (path?: string): string => {
   return tmdbImageUrl(path)
 }
 
-const getCastInitial = (name?: string): string => {
-  if (!name) return '?'
-  return name.trim().charAt(0).toUpperCase()
+const failedCastAvatars = ref(new Set<string>())
+watch(() => props.mediaItem.id, () => { failedCastAvatars.value = new Set() })
+function castAvatarFailed(path: string) {
+  failedCastAvatars.value = new Set([...failedCastAvatars.value, path])
 }
 </script>
 
@@ -1038,23 +1082,25 @@ const getCastInitial = (name?: string): string => {
       </div>
 
       <div class="cast-list">
-        <div v-for="cast in castList" :key="cast.id" class="cast-card" @click="handleCastClick(cast)">
+        <button type="button" v-for="cast in castList" :key="cast.id" class="cast-card" @click="handleCastClick(cast)">
           <div class="cast-avatar">
             <img
-              v-if="cast.profile_path"
+              v-if="cast.profile_path && !failedCastAvatars.has(cast.profile_path)"
+              :key="cast.profile_path"
               :src="getCastAvatarUrl(cast.profile_path)"
-              :alt="cast.name"
+              alt=""
               class="cast-avatar-image"
+              @error="castAvatarFailed(cast.profile_path!)"
             />
-            <div v-else class="cast-avatar-placeholder">
-              {{ getCastInitial(cast.name) }}
+            <div v-else class="cast-avatar-placeholder" aria-hidden="true">
+              <UserRound :size="32" />
             </div>
           </div>
           <div class="cast-info">
             <div class="cast-name">{{ cast.name }}</div>
             <div v-if="cast.character" class="cast-role">饰 {{ cast.character }}</div>
           </div>
-        </div>
+        </button>
       </div>
     </div>
 

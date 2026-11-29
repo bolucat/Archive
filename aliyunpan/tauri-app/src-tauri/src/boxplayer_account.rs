@@ -17,8 +17,10 @@ fn error(message: &str) -> AppError {
 }
 struct Session {
     code: String,
+    user_code: String,
     site: String,
     verification: String,
+    ephemeral_key: Mutex<Option<crate::account_sync::EphemeralX25519Keypair>>,
     created: Instant,
     expires: Duration,
     interval: Duration,
@@ -50,6 +52,9 @@ async fn api(
     bearer: Option<String>,
 ) -> Result<(u16, Value), AppError> {
     let mut headers = Headers::from([("content-type".into(), "application/json".into())]);
+    if path == "/api/me/subscription" {
+        headers.insert("X-BoxPlayer-Platform".into(), std::env::consts::OS.into());
+    }
     if let Some(token) = bearer {
         headers.insert("Authorization".into(), format!("Bearer {token}"));
     }
@@ -96,6 +101,7 @@ fn identity(site: &str, value: &Value) -> Result<(Account, Credentials), AppErro
         .map_err(|_| error("账号服务配置无效"))?
         .origin()
         .ascii_serialization();
+    let sync_user_id = text(value, "userId").trim();
     Ok((
         Account {
             id: String::new(),
@@ -112,7 +118,11 @@ fn identity(site: &str, value: &Value) -> Result<(Account, Credentials), AppErro
                 .as_str()
                 .filter(|v| !v.is_empty())
                 .map(str::to_owned),
-            provider_data: json!({"expiresAt":value["expiresAt"],"refreshExpiresAt":value["refreshExpiresAt"]}),
+            provider_data: json!({
+                "expiresAt": value["expiresAt"],
+                "refreshExpiresAt": value["refreshExpiresAt"],
+                "syncUserId": if sync_user_id.is_empty() { Value::Null } else { json!(sync_user_id) },
+            }),
             ..Default::default()
         },
     ))
@@ -127,6 +137,7 @@ pub struct Subscription {
     entitlement_scope: String,
     current_period_end: Option<String>,
 }
+impl Subscription{pub(crate) fn allows_cloud_ai(&self)->bool{self.is_pro}}
 pub async fn subscription(
     gateway: &Arc<Gateway>,
     accounts: &Accounts,
@@ -134,6 +145,90 @@ pub async fn subscription(
 ) -> Result<Subscription, AppError> {
     subscription_at(gateway, accounts, id, &crate::provider_config::site_url()?).await
 }
+fn bearer_token(credentials: &Credentials) -> Option<String> {
+    credentials
+        .headers
+        .iter()
+        .find(|(key, _)| key.eq_ignore_ascii_case("authorization"))
+        .and_then(|(_, v)| v.strip_prefix("Bearer "))
+        .map(str::to_owned)
+}
+
+pub(crate) fn current_session_at(
+    accounts: &Accounts,
+    site: &str,
+) -> Result<Option<(Account, String, Option<String>)>, AppError> {
+    let Some(account) = accounts
+        .list()?
+        .into_iter()
+        .find(|a| a.provider_id == "boxplayer" && a.base_url == site)
+    else {
+        return Ok(None);
+    };
+    let credentials = accounts.credentials(&account.id)?;
+    let token = bearer_token(&credentials).ok_or_else(|| error("登录已失效，请重新登录"))?;
+    let sync_user_id = credentials.provider_data["syncUserId"]
+        .as_str()
+        .filter(|v| !v.is_empty())
+        .map(str::to_owned);
+    Ok(Some((account, token, sync_user_id)))
+}
+
+pub(crate) async fn refresh_session_at(
+    gateway: &Arc<Gateway>,
+    accounts: &Accounts,
+    id: &str,
+    site: &str,
+) -> Result<(Account, String, Option<String>), AppError> {
+    let account = accounts
+        .list()?
+        .into_iter()
+        .find(|a| a.id == id && a.provider_id == "boxplayer" && a.base_url == site)
+        .ok_or_else(|| error("请先登录 BoxPlayer 账号"))?;
+    let mut credentials = accounts.credentials(id)?;
+    let existing_sync_user_id = credentials.provider_data["syncUserId"]
+        .as_str()
+        .filter(|v| !v.is_empty())
+        .map(str::to_owned);
+    let refresh = credentials
+        .refresh_token
+        .as_ref()
+        .ok_or_else(|| error("登录已失效，请重新登录"))?;
+    let (refresh_status, mut refreshed) = api(
+        gateway,
+        site,
+        "/api/app/auth/refresh",
+        Some(json!({"refreshToken": refresh})),
+        None,
+    )
+    .await?;
+    if refresh_status != 200 {
+        return Err(error("登录已失效，请重新登录"));
+    }
+    if text(&refreshed, "email").is_empty() {
+        refreshed["email"] = json!(account.name);
+    }
+    let (identity, mut secret) = identity(site, &refreshed)?;
+    if identity.user_id != account.user_id {
+        return Err(error("刷新返回了其他账号，请重新登录"));
+    }
+    if secret.refresh_token.is_none() {
+        secret.refresh_token = credentials.refresh_token.take();
+    }
+    let sync_user_id = secret.provider_data["syncUserId"]
+        .as_str()
+        .filter(|v| !v.is_empty())
+        .map(str::to_owned)
+        .or(existing_sync_user_id);
+    if let Some(uid) = &sync_user_id {
+        secret.provider_data["syncUserId"] = json!(uid);
+    }
+    accounts.save(account.clone(), secret)?;
+    let fresh_creds = accounts.credentials(id)?;
+    let token = bearer_token(&fresh_creds).ok_or_else(|| error("登录已失效，请重新登录"))?;
+    Ok((account, token, sync_user_id))
+}
+
 async fn subscription_at(
     gateway: &Arc<Gateway>,
     accounts: &Accounts,
@@ -145,58 +240,23 @@ async fn subscription_at(
         .into_iter()
         .find(|a| a.id == id && a.provider_id == "boxplayer" && a.base_url == site)
         .ok_or_else(|| error("请先登录 BoxPlayer 账号"))?;
-    let mut credentials = accounts.credentials(id)?;
-    let bearer = |credentials: &Credentials| {
-        credentials
-            .headers
-            .iter()
-            .find(|(key, _)| key.eq_ignore_ascii_case("authorization"))
-            .and_then(|(_, v)| v.strip_prefix("Bearer "))
-            .map(str::to_owned)
-    };
+    let credentials = accounts.credentials(id)?;
     let (mut status, mut data) = api(
         gateway,
         site,
         "/api/me/subscription",
         None,
-        bearer(&credentials),
+        bearer_token(&credentials),
     )
     .await?;
     if status == 401 {
-        let refresh = credentials
-            .refresh_token
-            .as_ref()
-            .ok_or_else(|| error("登录已失效，请重新登录"))?;
-        let (refresh_status, mut refreshed) = api(
-            gateway,
-            site,
-            "/api/app/auth/refresh",
-            Some(json!({"refreshToken":refresh})),
-            None,
-        )
-        .await?;
-        if refresh_status != 200 {
-            return Err(error("登录已失效，请重新登录"));
-        }
-        if text(&refreshed, "email").is_empty() {
-            refreshed["email"] = json!(account.name)
-        }
-        let (identity, mut secret) = identity(site, &refreshed)?;
-        if identity.user_id != account.user_id {
-            return Err(error("刷新返回了其他账号，请重新登录"));
-        }
-        if secret.refresh_token.is_none() {
-            secret.refresh_token = credentials.refresh_token.take()
-        }
-        // save(existing) refuses a removed account: refresh cannot resurrect logout.
-        accounts.save(account, secret)?;
-        credentials = accounts.credentials(id)?;
+        let (_, token, _) = refresh_session_at(gateway, accounts, &account.id, site).await?;
         (status, data) = api(
             gateway,
             site,
             "/api/me/subscription",
             None,
-            bearer(&credentials),
+            Some(token),
         )
         .await?;
     }
@@ -254,7 +314,7 @@ impl Sessions {
         cancel: CancellationToken,
         site: String,
     ) -> Result<DeviceLogin, AppError> {
-        let result = tokio::select! {_=cancel.cancelled()=>return Err(error("登录已取消")),result=api(gateway,&site,"/api/app/device/start",Some(json!({"platform":"desktop","sessionVersion":"2"})),None)=>result?};
+        let result = tokio::select! {_=cancel.cancelled()=>return Err(error("登录已取消")),result=api(gateway,&site,"/api/app/device/start",Some(json!({"platform":std::env::consts::OS,"sessionVersion":"2"})),None)=>result?};
         if result.0 != 200 {
             return Err(error("无法创建账号二维码，请稍后重试"));
         }
@@ -270,6 +330,13 @@ impl Sessions {
         {
             return Err(error("账号二维码响应无效"));
         }
+        let ephemeral = crate::account_sync::EphemeralX25519Keypair::generate()?;
+        let pub_b64u = ephemeral.public_key_b64u();
+        let verification_with_ek = crate::account_sync::append_qr_ephemeral_key(
+            verification.as_str(),
+            &pub_b64u,
+        )?;
+        let user_code = text(&data, "userCode").to_owned();
         let expires = data["expiresIn"].as_u64().unwrap_or(600).clamp(1, 600);
         let interval = data["interval"].as_u64().unwrap_or(5).clamp(2, 30);
         let id = uuid::Uuid::new_v4().to_string();
@@ -291,8 +358,10 @@ impl Sessions {
             id.clone(),
             Arc::new(Session {
                 code: code.into(),
+                user_code: user_code.clone(),
                 site,
-                verification: verification.to_string(),
+                verification: verification_with_ek.clone(),
+                ephemeral_key: Mutex::new(Some(ephemeral)),
                 created: Instant::now(),
                 expires: Duration::from_secs(expires),
                 interval: Duration::from_secs(interval),
@@ -303,8 +372,8 @@ impl Sessions {
         );
         Ok(DeviceLogin {
             session_id: id,
-            content: verification.into(),
-            user_code: text(&data, "userCode").into(),
+            content: verification_with_ek,
+            user_code,
             expires_in: expires,
             interval,
         })
@@ -354,6 +423,24 @@ impl Sessions {
             return Err(error("账号确认失败，请重新登录"));
         }
         let (account, credentials) = identity(&session.site, &data)?;
+        let unwrapped_dek = if let Some(transfer_val) = data.get("dekTransfer").filter(|v| !v.is_null()) {
+            let sync_user_id = text(&data, "userId");
+            if !sync_user_id.is_empty() {
+                if let Ok(envelope) = serde_json::from_value::<crate::account_sync::DekTransferEnvelope>(transfer_val.clone()) {
+                    if let Some(ephemeral) = session.ephemeral_key.lock().unwrap().take() {
+                        ephemeral.open_dek_transfer(&session.user_code, sync_user_id, &envelope).ok()
+                    } else {
+                        None
+                    }
+                } else {
+                    None
+                }
+            } else {
+                None
+            }
+        } else {
+            None
+        };
         // Serialize final publication with cancel; closing must not publish a late login.
         let mut sessions = self.0.lock().unwrap();
         if !sessions.contains_key(id)
@@ -363,6 +450,9 @@ impl Sessions {
             return Err(error("登录已取消或过期"));
         }
         let account = accounts.save_login(account, credentials)?;
+        if let Some(dek) = unwrapped_dek {
+            let _ = crate::account_sync::save_local_dek(accounts, &dek.dek, dek.key_version);
+        }
         sessions.remove(id);
         session.cancel.cancel();
         Ok(LoginStatus {
@@ -427,6 +517,7 @@ mod tests {
    .route("/api/app/device/exchange",post(|Json(body):Json<Value>|async move{assert_eq!(body["deviceCode"],"synthetic-private-device");Json(json!({"email":"person@example.test","accessToken":"synthetic-private-bearer","refreshToken":"synthetic-private-refresh"}))}))
    .route("/api/app/auth/refresh",post(|Json(body):Json<Value>|async move{assert_eq!(body["refreshToken"],"synthetic-private-refresh");Json(json!({"email":"person@example.test","accessToken":"synthetic-renewed","refreshToken":"synthetic-rotated"}))}))
    .route("/api/me/subscription",axum::routing::get(|headers:axum::http::HeaderMap|async move {
+       assert_eq!(headers.get("x-boxplayer-platform").unwrap().to_str().unwrap(), std::env::consts::OS);
        let valid=headers.get("authorization").and_then(|v|v.to_str().ok())==Some("Bearer synthetic-renewed");
        (if valid{axum::http::StatusCode::OK}else{axum::http::StatusCode::UNAUTHORIZED},Json(if valid{json!({"isPro":true,"plan":"android_lifetime","entitlementScope":"android","accessToken":"synthetic-do-not-expose","orderId":"synthetic-private-order"})}else{json!({"error":"invalid_auth_token"})}))
    }));

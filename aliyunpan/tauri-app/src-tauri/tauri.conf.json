@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "BoxPlayer Dev",
-  "version": "0.1.0",
-  "identifier": "com.boxplayer.migration.dev",
+  "productName": "BoxPlayer",
+  "version": "6.0.0",
+  "identifier": "com.xbyboxplayer.app",
   "build": {
     "beforeDevCommand": "pnpm build:boxplayer && pnpm dev",
     "devUrl": "http://127.0.0.1:1428",
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "BoxPlayer Dev",
+        "title": "BoxPlayer",
         "width": 1160,
         "height": 780,
         "minWidth": 760,
@@ -23,23 +23,38 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: mscache: http://mscache.localhost https://mscache.localhost https://api.boxplayer.cc https://api.xbyvideohub.com; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'self'; frame-src 'none'"
+      "csp": "default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: mscache: http://mscache.localhost https://mscache.localhost https://api.boxplayer.cc https://api.xbyvideohub.com mediafile: http://mediafile.localhost http://127.0.0.1:*; connect-src 'self' data: blob: ipc: http://ipc.localhost http://127.0.0.1:* mediafile: http://mediafile.localhost https://mediafile.localhost; object-src 'none'; base-uri 'self'; frame-src 'self' blob: mediafile: http://mediafile.localhost; media-src 'self' blob: mediafile: http://mediafile.localhost http://127.0.0.1:*; font-src 'self' data: blob:; worker-src 'self' blob:"
     }
   },
   "plugins": {
     "deep-link": {
       "desktop": {
         "schemes": [
-          "boxplayer-migration-dev",
+          "boxplayer",
           "xbyboxplayer-oauth",
-          "boxplayer-onedriveoauth"
+          "boxplayer-onedriveoauth",
+          "boxplayer-traktoauth"
         ]
+      }
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDYwNkNCQTI0RDk1NjI2MTUKUldRVkpsYlpKTHBzWUdZaVhaNno5V0NETHpCb1VWbHF1K0x4dkVSQ3FGbTk3K3c4QUR6K25xNFkK",
+      "endpoints": [
+        "https://github.com/gaozhangmin/boxplayer/releases/latest/download/latest.json",
+        "https://gh-proxy.com/https://github.com/gaozhangmin/boxplayer/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "quiet"
       }
     }
   },
   "bundle": {
-    "active": false,
-    "externalBin": ["binaries/boxplayer-host"],
+    "active": true,
+    "copyright": "Copyright © 2026 GaoZhangMin",
+    "category": "Video",
+    "externalBin": [
+      "binaries/boxplayer-host"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -47,8 +62,21 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "template": "installer/installer.nsi",
+        "installerHooks": "installer/skin.nsh",
+        "headerImage": "installer/header.bmp",
+        "languages": ["English", "SimpChinese"],
+        "displayLanguageSelector": true
+      }
+    },
     "macOS": {
-      "minimumSystemVersion": "11.0"
+      "minimumSystemVersion": "11.0",
+      "entitlements": "entitlements.mac.plist",
+      "hardenedRuntime": true
     },
     "fileAssociations": [
       {
@@ -59,7 +87,7 @@
           "avi",
           "mov"
         ],
-        "name": "Media file (BoxPlayer Dev)",
+        "name": "Media file (BoxPlayer)",
         "role": "Viewer",
         "rank": "Alternate"
       }
