@@ -70,6 +70,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get actionFollowing => 'Folge ich';
 
   @override
+  String get actionUnfollow => 'Entfolgen';
+
+  @override
   String get actionMore => 'Mehr';
 
   @override
@@ -314,6 +317,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get menuRemoveFromPlaylist => 'Aus Playlist entfernen';
 
   @override
+  String get menuRenamePlaylist => 'Playlist umbenennen';
+
+  @override
+  String get menuDeletePlaylist => 'Playlist löschen';
+
+  @override
   String get shortcutGroupPlayback => 'Wiedergabe';
 
   @override
@@ -549,6 +558,33 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get storageClearCache => 'Cache leeren';
+
+  @override
+  String get storageCacheLimit => 'Cache-Limit';
+
+  @override
+  String get storageUnlimited => 'Unbegrenzt';
+
+  @override
+  String get storageCategoryImages => 'Bild-Cache';
+
+  @override
+  String get storageCategoryAudio => 'Audio-Cache';
+
+  @override
+  String get storageCategoryApi => 'API-Cache';
+
+  @override
+  String get storageCategoryCoverColors => 'Coverfarben-Cache';
+
+  @override
+  String get storageCacheFolder => 'Cache-Ordner';
+
+  @override
+  String get storageChangeFolder => 'Ändern';
+
+  @override
+  String get storageFolderChanged => 'Cache-Ordner aktualisiert';
 
   @override
   String get sourceMusicSource => 'Musikquelle';
@@ -878,6 +914,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pluginPermNetwork => 'Netzwerkzugriff';
 
   @override
+  String get pluginPermPlayerState => 'Wiedergabestatus lesen';
+
+  @override
+  String get pluginPermPlayerStateDetail =>
+      'Kann den aktuellen Titel, den Wiedergabe-/Pausestatus und die Position sehen';
+
+  @override
+  String get pluginPermPlayerLyrics => 'Aktuelle Songtexte lesen';
+
+  @override
+  String get pluginPermPlayerLyricsDetail =>
+      'Kann Songtexte und Übersetzungen zum aktuellen Titel sehen';
+
+  @override
   String get pluginPermSignInDetail =>
       'Öffnet eine Anmeldeseite und liest Cookies nach der Anmeldung';
 
@@ -1134,13 +1184,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sortTitleAZ => 'Titel A-Z';
 
   @override
+  String get sortTitleZA => 'Titel Z-A';
+
+  @override
   String get sortReleaseDate => 'Erscheinungsdatum';
 
   @override
   String get sortDefault => 'Standard';
 
   @override
+  String get sortAddedTime => 'Hinzugefügt';
+
+  @override
+  String get sortArtistAZ => 'Künstler A-Z';
+
+  @override
+  String get sortArtistZA => 'Künstler Z-A';
+
+  @override
   String get sortAlbumAZ => 'Album A-Z';
+
+  @override
+  String get sortAlbumZA => 'Album Z-A';
 
   @override
   String get libraryEmptyTitle => 'Ihre Mediathek ist leer';
@@ -1271,6 +1336,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get playlistSearchPlaceholder => 'In Playlist suchen';
 
   @override
+  String playlistDeleteConfirmTitle(String name) {
+    return '„$name“ löschen?';
+  }
+
+  @override
+  String get playlistDeleteConfirmMessage =>
+      'Diese Playlist wird endgültig gelöscht.';
+
+  @override
   String get playlistColTitle => 'Titel';
 
   @override
@@ -1294,6 +1368,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get searchPlaceholder => 'Titel, Alben, Künstler und Playlists suchen';
+
+  @override
+  String get searchSuggestions => 'Suchvorschläge';
 
   @override
   String get searchUnsupported => 'Dieses Plugin unterstützt keine Suche.';
@@ -1436,6 +1513,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String signInDialogTitle(String name) {
     return 'Bei $name anmelden';
+  }
+
+  @override
+  String pluginUiFrom(String name) {
+    return 'Von $name';
   }
 
   @override
@@ -1620,6 +1702,28 @@ class AppLocalizationsDe extends AppLocalizations {
       'Konnte nicht aus Playlist entfernt werden';
 
   @override
+  String toastPlaylistRenamed(String name) {
+    return 'In „$name“ umbenannt';
+  }
+
+  @override
+  String get toastRenamePlaylistFailed =>
+      'Playlist konnte nicht umbenannt werden';
+
+  @override
+  String toastPlaylistDeleted(String name) {
+    return '„$name“ gelöscht';
+  }
+
+  @override
+  String get toastDeletePlaylistFailed =>
+      'Playlist konnte nicht gelöscht werden';
+
+  @override
+  String get toastMovePlaylistTrackFailed =>
+      'Reihenfolge konnte nicht geändert werden';
+
+  @override
   String get toastNoSimilarFound => 'Keine ähnlichen Titel gefunden';
 
   @override
@@ -1748,6 +1852,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pluginErrManifestObject => 'plugin.json muss ein JSON-Objekt sein';
+
+  @override
+  String pluginErrManifestPlayer(String value) {
+    return 'permissions.player enthält den nicht unterstützten Wert \"$value\"; nur \"state\" und \"lyrics\" werden unterstützt';
+  }
 
   @override
   String pluginErrManifestIdChars(String id) {
@@ -2046,4 +2155,72 @@ class AppLocalizationsDe extends AppLocalizations {
   String shortcutConflictUsedBy(String action) {
     return 'Belegt durch „$action“';
   }
+
+  @override
+  String get pluginInstallFromZip => 'Aus .zip installieren…';
+
+  @override
+  String get pluginLocalZip => 'Lokale .zip';
+
+  @override
+  String get pluginSyncLocal => 'Lokal synchronisieren';
+
+  @override
+  String get actionSync => 'Synchronisieren';
+
+  @override
+  String get pluginSyncing => 'Wird synchronisiert…';
+
+  @override
+  String pluginSyncedToast(String name) {
+    return '„$name“ synchronisiert';
+  }
+
+  @override
+  String get pluginLocalSourceMissingTitle => 'Lokaler Ordner nicht gefunden';
+
+  @override
+  String get pluginLocalSourceMissingMessage =>
+      'Der ursprüngliche Ordner wurde verschoben oder ist nicht lesbar. Bitte wählen Sie einen neuen Ordner.';
+
+  @override
+  String get pluginChooseFolder => 'Ordner wählen';
+
+  @override
+  String get pluginErrSyncSymlink =>
+      'Symbolisch verknüpfte Plugins können nicht synchronisiert werden; laden Sie sie stattdessen neu';
+
+  @override
+  String get pluginErrSyncOverlap =>
+      'Der Quellordner überschneidet sich mit dem installierten Plugin-Verzeichnis';
+
+  @override
+  String pluginErrSyncIdMismatch(String expected, String actual) {
+    return 'Der Ordner enthält das Plugin „$actual“, erwartet wurde „$expected“';
+  }
+
+  @override
+  String get pluginDiagnostics => 'Diagnose';
+
+  @override
+  String get pluginDiagnosticsEmpty => 'Noch keine Diagnosen';
+
+  @override
+  String get pluginDiagnosticsEmptySub =>
+      'Konsolenausgaben, Lebenszyklusereignisse und Aufrufergebnisse dieser App-Sitzung erscheinen hier';
+
+  @override
+  String get pluginDiagnosticsKindConsole => 'Konsole';
+
+  @override
+  String get pluginDiagnosticsKindLifecycle => 'Lebenszyklus';
+
+  @override
+  String get pluginDiagnosticsKindCall => 'Operationsaufruf';
+
+  @override
+  String get pluginDiagnosticsOk => 'Erfolgreich';
+
+  @override
+  String get pluginDiagnosticsFailed => 'Fehlgeschlagen';
 }

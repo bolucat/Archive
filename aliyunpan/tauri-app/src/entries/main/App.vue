@@ -9,8 +9,16 @@ import GlobalSearchWorkspace from '@/features/intelligence/GlobalSearchWorkspace
 import DocumentAIHost from '@/features/intelligence/DocumentAIHost.vue'
 import PdfToolsHost from '@/features/intelligence/PdfToolsHost.vue'
 import type {GlobalSearchResult} from '@/features/media/electron/utils/globalSearch'
-import {defineAsyncComponent} from 'vue'
-const MediaWorkspace=defineAsyncComponent(()=>import('@/features/media/MediaWorkspace.vue').then(module=>module.default))
+import {defineAsyncComponent,h} from 'vue'
+const MediaWorkspace=defineAsyncComponent({
+ loader:()=>import('@/features/media/MediaWorkspace.vue').then(module=>module.default),
+ errorComponent:{
+  props:['error'],
+  setup(props:{error?:unknown}){
+   return ()=>h('div',{class:'error-banner',role:'alert'},`页面加载失败：${props.error instanceof Error?props.error.message:String(props.error||'未知错误')}`)
+  }
+ }
+})
 import { computed, onMounted, onUnmounted, ref, watch, nextTick } from 'vue'
 import {createNativeTransferExecutor} from '@/features/files/drive/nativeTransfers'
 import {registerTransferEntryExecutor} from '@/features/files/drive/transferEntry'
@@ -42,6 +50,7 @@ import MainSidebarNav from '@/features/files/MainSidebarNav.vue'
 import FileBrowser from '@/features/files/FileBrowser.vue'
 import { buildFileSidebarEntries, type FileSidebarEntry } from '@/features/files/sidebar'
 import { useI18n, type MessageKey } from '@/lib/i18n'
+import { t as tScan, useLocale as useScanLocale } from '@/features/files/electron/i18n'
 import { asAppError, isNative, openFile, openWebsite, openWindow, runtimeInfo, showContextMenu, playFile, nativeCall } from '@/platform/native'
 function openTransfers(){void run(()=>openWindow('sources','transfers'))}
 const settings = useSettingsStore()
@@ -99,6 +108,25 @@ let mediaUnlisten:(()=>void)|undefined
 const history = ref<Selection[]>([])
 const fileSources = useFileSourcesStore()
 const videoCatalog=useVideoCatalog()
+const scanLocale = useScanLocale()
+const globalScanSourceLabel = computed(() => {
+  const id = videoCatalog.scanSource
+  if (!id) return ''
+  return fileSources.accounts.find(source => source.id === id)?.name
+    || fileSources.snapshot.localFolders.find(source => source.id === id)?.name
+    || ''
+})
+const globalScanProcessedLabel = computed(() => {
+  const { music, book } = videoCatalog.scanMediaCounts
+  if (!music && !book) {
+    return scanLocale.value === 'zh-CN'
+      ? `已处理 ${videoCatalog.scanCount} 个视频`
+      : `${videoCatalog.scanCount} videos processed`
+  }
+  return scanLocale.value === 'zh-CN'
+    ? `已发现 ${videoCatalog.scanCount} 个视频、${music} 首歌曲、${book} 本书`
+    : `${videoCatalog.scanCount} videos, ${music} tracks, ${book} books found`
+})
 const autoSigner=createAutoSigner(message=>toast.info(message))
 watch(()=>[settings.ready,settings.value.autoSign,fileSources.accounts.map(a=>a.id).join(',')],()=>{if(isNative()&&settings.ready)void autoSigner(fileSources.accounts,!!settings.value.autoSign)})
 const fileEntries = computed(() => buildFileSidebarEntries(fileSources.snapshot, t('directURL')))
@@ -127,7 +155,7 @@ function navigate(next: Selection) {
 function select(key: MessageKey) { libraryPageTitle.value='';if(key==='files'){filePageTitle.value='';fileCanBack.value=false;}navigate({ key }) }
 function selectAssistant() { libraryPageTitle.value=''; navigate({ key: 'assistant' }) }
 watch(() => agentStore.openWorkspaceSignal.seq, seq => { if (seq > 0) selectAssistant() })
-function selectCatalog(route:string,origin?:'home'|'library'){libraryPageTitle.value='';if(route.startsWith('acquisition:')){agentStore.workspaceRightTab='acquisition';navigate({key:'assistant',route});return}navigate({key:origin||(route==='home'?'home':route==='favorites'?'favorites':'library'),route})}
+function selectCatalog(route:string,origin?:'home'|'library'){libraryPageTitle.value='';if(route.startsWith('acquisition:')){agentStore.workspaceRightTab='acquisition';navigate({key:'assistant',route});return}if(route==='music'){mediaPayload.value={view:'musicLibrary'};navigate({key:'home',route:'music'});return}navigate({key:origin||(route==='home'?'home':route==='favorites'?'favorites':'library'),route})}
 function selectSource(source: FileSidebarEntry) {
   if (source.kind === 'mediaServer' || source.kind === 'serverFavorite') {
     openServerSelection(source, source.serverRoute)
@@ -275,7 +303,7 @@ onMounted(async () => {
       for (const request of event.payload) { if (request.kind === 'file') void run(() => playFile(request.value)); else toast.info(t('requests')) }
     })
     reportUnlisten = await listen<import('@/platform/contracts').PlayerSnapshot>('player:state', event => {void reportServer(event.payload);void videoCatalog.recordProgress(event.payload).catch(()=>{})})
-    catalogUnlisten=await listen('catalog:changed',()=>void videoCatalog.load())
+    catalogUnlisten=await listen<number>('catalog:changed',({payload})=>void videoCatalog.handleCatalogChanged(payload))
     libraryUnlisten = await listen('library:changed', () => void run(() => fileSources.refresh()))
     stopAddedLocalScan = await listen<string>('library:scan-added-local', ({ payload }) => {
       addedLocalScans.add(payload)
@@ -368,8 +396,27 @@ onUnmounted(() => {mainDisposed=true;favoriteHandoffUnlisten?.();stopBackgroundI
 
           </template>
           <KeepAlive :max="2">
-          <LibraryWorkspace v-if="!mediaRoute&&selected.key!=='files'&&selected.key!=='search'&&selected.key!=='assistant'&&!selected.route?.startsWith('acquisition:')" :key="(selected.route||selected.key)==='home'?'home':'browse'" :origin="selected.key==='home'?'home':'library'" :route="selected.route||selected.key" :query="searchText" toolbar-target="#library-toolbar-actions" @navigate="selectCatalog" @source="selectSourceId" @server="openServer" @folder="selectFolder" @title="libraryPageTitle=$event" @detail-active="libraryDetail=$event"/>
+          <LibraryWorkspace v-if="!mediaRoute&&selected.key!=='files'&&selected.key!=='search'&&selected.key!=='assistant'&&!selected.route?.startsWith('acquisition:')" :key="(selected.route||selected.key)==='home'?'home':'browse'" :origin="selected.key==='home'?'home':'library'" :route="selected.route||selected.key" :query="searchText" toolbar-target="#library-toolbar-actions" @navigate="selectCatalog" @media="showMedia" @source="selectSourceId" @server="openServer" @folder="selectFolder" @title="libraryPageTitle=$event" @detail-active="libraryDetail=$event"/>
           </KeepAlive>
+        </div>
+        <div
+          v-if="videoCatalog.scanning"
+          class="global-scan-bottom-bar"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          data-testid="global-scan-progress-bar"
+        >
+          <div class="global-scan-meta">
+            <span class="global-scan-dot" aria-hidden="true" />
+            <span class="global-scan-label">{{ tScan('scan.scanning') }}<template v-if="globalScanSourceLabel"> {{ globalScanSourceLabel }}</template> · {{ globalScanProcessedLabel }}</span>
+          </div>
+          <div class="global-scan-track" aria-hidden="true">
+            <div class="global-scan-fill" />
+          </div>
+          <button type="button" class="global-scan-stop" :aria-label="tScan('scan.stop')" @click="videoCatalog.cancelScan">
+            {{ tScan('scan.stop') }}
+          </button>
         </div>
       </main>
     </div>
@@ -380,7 +427,7 @@ onUnmounted(() => {mainDisposed=true;favoriteHandoffUnlisten?.();stopBackgroundI
   </AppFrame>
 </template>
 
-<style scoped>.media-content{padding:0!important;overflow:hidden!important}.media-content>.media-workspace-frame{height:100%;min-height:0}</style>
+<style scoped>.media-content{padding:0!important;overflow:hidden!important}.media-content>.media-workspace-frame{flex:1;height:100%;min-height:0}</style>
 <style scoped>.library-detail-content,.assistant-content{padding:0!important;overflow:hidden!important}</style>
 <style scoped>
 .with-window-title-bar .sidebar { padding-top: 10px; }
@@ -389,4 +436,14 @@ onUnmounted(() => {mainDisposed=true;favoriteHandoffUnlisten?.();stopBackgroundI
 .files-agent-toggle.active,.files-agent-toggle:hover{border-color:var(--primary);color:var(--primary)}
 .files-with-agent-shell{display:flex;flex:1;min-width:0;min-height:0;height:100%;overflow:hidden;position:relative}
 .files-main-pane{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.global-scan-bottom-bar{display:flex;align-items:center;gap:12px;flex-shrink:0;padding:8px 16px;border-top:1px solid var(--border);background:var(--card,var(--background));color:var(--foreground);font-size:12px}
+.global-scan-meta{display:flex;align-items:center;gap:8px;min-width:0}
+.global-scan-dot{width:8px;height:8px;border-radius:999px;background:var(--primary);flex-shrink:0;animation:global-scan-pulse 1.2s ease-in-out infinite}
+.global-scan-label{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.global-scan-track{flex:1 1 auto;min-width:80px;height:4px;border-radius:999px;background:var(--secondary);overflow:hidden;position:relative}
+.global-scan-fill{position:absolute;top:0;bottom:0;width:32%;border-radius:999px;background:var(--primary);animation:global-scan-slide 1.3s ease-in-out infinite}
+.global-scan-stop{flex-shrink:0;padding:3px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--foreground);font-size:12px;cursor:pointer}
+.global-scan-stop:hover{border-color:var(--destructive,#ef4444);color:var(--destructive,#ef4444)}
+@keyframes global-scan-pulse{0%,100%{opacity:1}50%{opacity:0.35}}
+@keyframes global-scan-slide{0%{left:-32%}100%{left:100%}}
 </style>

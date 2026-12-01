@@ -8,7 +8,7 @@ The plugin protocol uses MyGo Music's field names, so existing MyGo plugins need
 
 > Security: plugins can access declared websites and local app channels, read and write their own data directory, and start local programs if the user allows it. Only install plugins you trust. See [SECURITY.md](../SECURITY.md).
 
-This guide follows `main`. Unreleased interfaces include `host.pid`, `host.ipc`, `host.files`, `testConnection`, scrobbling and playback-state callbacks, and the ReplayGain fields on `AudioStream`. When targeting 3.0.0, see the [3.0.0 plugin guide](https://github.com/qier222/YesPlayMusic/blob/v3.0.0/docs/plugins.md) (in Chinese).
+This guide follows `main` and covers the interfaces in 3.1.0, including `host.pid`, `host.ipc`, `host.files`, `host.cache.invalidate`, `testConnection`, scrobbling and playback-state callbacks, `host.player`, `host.ui`, `lyricsChanged`, and the ReplayGain fields on `AudioStream`. When targeting 3.0.0, see the [3.0.0 plugin guide](https://github.com/qier222/YesPlayMusic/blob/v3.0.0/docs/plugins.md) (in Chinese).
 
 ## Contents
 
@@ -100,7 +100,7 @@ Plugins installed from a GitHub repository or release link, or with a GitHub rep
 
 - The first time you open the Plugins page after launch, the app checks all eligible plugins if it hasn't already checked in the background. Plugins with an update show Update on their card. Clicking it opens the install dialog; confirming keeps settings and login state.
 - Choose Check for Updates from a plugin card's ⋯ menu to check that plugin immediately.
-- You can turn on Update Automatically under Updates in the plugin settings dialog (off by default). About 10 seconds after launch and every six hours thereafter, the app checks and installs eligible updates in the background. Manual confirmation is still required if a new version adds network, program or local app permissions, requires a newer app (`minAppVersion`), changes its ID, or if a song from that plugin is playing.
+- You can turn on Update Automatically under Updates in the plugin settings dialog (off by default). About 10 seconds after launch and every six hours thereafter, the app checks and installs eligible updates in the background. Manual confirmation is still required if a new version adds network, program, local app or player permissions, requires a newer app (`minAppVersion`), changes its ID, or if a song from that plugin is playing.
 
 To publish a new version, update `version` in `plugin.json` and create a GitHub release with a matching tag (`v1.2.0` or `1.2.0`).
 
@@ -162,6 +162,7 @@ The plugin data directory contains:
 | `permissions.network` | | Hosts `fetch` can access; see below. Without it, no network access is allowed. |
 | `permissions.process` | | Programs `host.spawn` can start; see [host.spawn](#hostspawncommand-args). `true` is equivalent to `["*"]`. |
 | `permissions.ipc` | | Local channels `host.ipc` can connect to; see [host.ipc](#hostipcconnectname). |
+| `permissions.player` | | Read-only player access. Supported values are `"state"` (current track, play/pause and position) and `"lyrics"` (current lyrics and the `lyricsChanged` event). Unknown values make the manifest invalid. |
 | `settings` | | Fields shown when Settings is opened from the plugin card. Values are always strings (`"true"` / `""` for `boolean`). Types are `text` (default), `password`, `boolean`, and `select`. `help` is explanatory text and `link` is a link for getting the value. |
 | `navigation` | | Sidebar entries: `{ "builtin": "home" \| "liked" \| "savedAlbums" \| "stations" \| "shows" }`, or `{ "title", "page", "icon" }` to open the plugin's `browse(page)`. |
 | `searchKinds` | | Supported search categories: `tracks`, `albums`, `artists`, `playlists`. When omitted, inferred from exported functions (always includes `tracks`, plus `album` / `artist` / `playlist` if exported); unsupported categories are hidden on the search page. |
@@ -206,6 +207,7 @@ Available globals:
 | `host.dataDir` | Absolute plugin data directory path. |
 | `host.pid` | The app's process ID. |
 | `host.storage.get(key)` / `.set(key, value)` / `.remove(key)` | Synchronous key-value store for JSON values, saved in `storage.json` (8 MB total). Useful for login state and cached data. |
+| `host.cache.invalidate(paths?)` | Invalidates this plugin's cached data (never another source's): no argument for everything, a string or an array of strings for specific logical paths. See [Caching](#caching). |
 | `host.files.write(name, data)` | Writes `data` (a UTF-8 string, `Uint8Array` or `ArrayBuffer`) to `files/<name>` under the plugin data directory, returning a `file://` URL for use as an `imageUrl` or `AudioStream.url`. Use a relative `name`; subdirectories are allowed (e.g. `covers/1.jpg`), but not `..`, `:`, empty segments or a leading `/`. Maximum 32 MB per file. Useful for cover art and data too large for `storage`. |
 | `host.files.read(name)` / `.readText(name)` | Reads `files/<name>` as a `Uint8Array` or string, or returns `null` if missing. |
 | `host.files.url(name)` | Returns the file's `file://` URL if it exists, otherwise `null`. |
@@ -217,9 +219,50 @@ Available globals:
 | `host.crypto.md5(text)` | Returns a hexadecimal string. |
 | `host.crypto.aesEcbEncrypt(key, text)` | AES-128-ECB + PKCS7, returning a hexadecimal string. |
 | `host.signInPrompt({ qr, text })` | Shows a QR code (encoding `qr`) and a message in the app's sign-in dialog. Call repeatedly from `signIn` to update the status (e.g. “Code scanned. Confirm on your phone”). |
-| `host.webSignIn({ url, cookiesOf, until, userAgent })` | Opens the service's sign-in page in a separate browser window. Once all cookies in `until` are present, it closes the window and returns `{ cookie }` (the `Cookie` header for requests to `cookiesOf`). `cookiesOf` must be allowed by `permissions.network`. The window uses separate, non-persistent storage. Throws if the user closes the window. Only macOS supports it; provide a QR-code or manual cookie option on other systems, where it throws. |
+| `host.webSignIn({ url, cookiesOf, until, userAgent })` | Opens the service's sign-in page in a separate browser window. Once all cookies in `until` are present, it closes the window and returns `{ cookie }` (the `Cookie` header for requests to `cookiesOf`). `cookiesOf` must be allowed by `permissions.network`. Throws if the user closes the window. Supported on macOS, Windows and Linux. Windows needs an up-to-date WebView2 Runtime; the app does not install it. Linux uses a separate helper process linked to WebKitGTK 4.1 (`libwebkit2gtk-4.1-0` at runtime); without it `host.webSignIn` fails but the app still runs. Every sign-in uses isolated, non-persistent browsing state: macOS uses a non-persistent store, Windows uses an InPrivate WebView2 controller with a unique temporary profile directory, and Linux uses an ephemeral WebKit context. WebView2 may create a temporary profile shell on disk even in InPrivate mode; cleanup is delayed and retried on a best-effort basis, and ownership-validated residue may remain until a later sign-in after the creating app process has exited. Provide a QR-code or manual cookie fallback for unsupported systems or missing runtimes. |
 | `host.spawn(command, args)` | See below. |
 | `host.ipc.connect(name)` | See below. |
+| `host.player.current()` | Read-only current playback snapshot; see below. Requires `permissions.player` to contain `"state"`. |
+| `host.player.lyrics()` | Read-only current lyrics snapshot; see below. Requires `permissions.player` to contain `"lyrics"`. |
+| `host.ui.toast(text)` | Shows a short toast attributed to the plugin. Fire-and-forget; no permission required. |
+| `host.ui.dialog(options)` | Shows a confirmation dialog attributed to the plugin and returns `Promise<boolean>`. No permission required. |
+
+### host.ui.toast(text) and host.ui.dialog(options)
+
+These two small UI affordances are available to every installed plugin. They do not require any entry in `permissions`; there is no `permissions.ui` capability.
+
+```js
+host.ui.toast("Playlist synchronized");
+
+const ok = await host.ui.dialog({
+  title: "Replace local playlist?",
+  message: "The server version has 12 newer tracks.",
+  confirmText: "Replace",
+  cancelText: "Keep mine",
+  danger: true,
+});
+if (ok) {
+  // The user explicitly chose the confirm button or pressed Enter.
+}
+```
+
+`toast(text)` is synchronous and fire-and-forget: valid text is dispatched to the host without waiting for the toast to be displayed or to disappear. Toast calls are not rate-limited; when calls arrive close together, a newer toast may replace the visible one, like the app's own toasts. The app presents the toast as `Plugin name · text`, using the plugin's display name.
+
+`dialog(options)` returns a Promise. It resolves `true` only when the user explicitly confirms (the confirm button or Enter). It resolves `false` for the cancel button, Escape, clicking the backdrop, and when the plugin is disabled, reloaded or uninstalled while its dialog is active or queued. Every accepted request settles exactly once. Once plugin shutdown starts, no further dialog requests are accepted; calls that have not already been accepted reject with `ui.dialog: plugin is closing` instead of appearing or entering the queue.
+
+`options` has this shape:
+
+| Field | Type | Limit | Description |
+| --- | --- | --- | --- |
+| `title` | string, required | 80 characters | Dialog title. Missing, empty or non-string values throw. |
+| `message` | string, optional | 1000 characters | Additional body text. Rendered as plain text, not HTML or Markdown. |
+| `confirmText` | string, optional | 24 characters | Confirm button label; the app's localized Confirm label is used when omitted. |
+| `cancelText` | string, optional | 24 characters | Cancel button label; the app's localized Cancel label is used when omitted. |
+| `danger` | boolean, optional | | Uses dangerous-action styling when `true`; defaults to `false`. |
+
+Invalid types, a missing title and over-limit strings throw; input is never silently truncated. Dialogs have no input fields, at most the two buttons above, and no plugin-supplied colors or icons. Every dialog carries a fixed app-rendered label saying which plugin it comes from.
+
+Dialogs are serialized. At most one plugin dialog is visible at a time, each plugin can have at most two queued dialogs in addition to its active one, and at most five dialogs can be queued globally. Calls beyond those limits throw instead of being queued.
 
 ### host.spawn(command, args)
 
@@ -256,6 +299,102 @@ Returns a Promise for a connection:
 | `close()` | Closes the connection. |
 
 Reads and writes complete in order, one at a time. Windows pipes can't write during a pending read, so only `read()` when you expect a reply. Each plugin can have at most four open connections; they all close when it stops.
+
+
+### host.player.current() and host.player.lyrics()
+
+These two read-only snapshot APIs are available since 3.1.0. They are for bridge-style plugins that forward state to another local app; they do **not** provide desktop windows, overlay UI, arbitrary plugin UI, or playback control (there is no `playPause`, `next` or `seek` host API).
+
+`host.player.current()` requires `"state"` in `permissions.player` and returns a Promise like:
+
+```js
+{
+  track: {
+    source: "netease",
+    id: "123",
+    name: "Song",
+    artists: [{ id: "a", name: "Artist" }],
+    album: { id: "al", name: "Album", imageUrl: "https://example.com/cover.jpg" },
+    duration: 213000,
+    url: "https://example.com/track/123"
+  },
+  playing: true,
+  position: 62340,
+  duration: 213000,
+  updatedAt: 1795952400000
+}
+```
+
+`track` is the public `Track` JSON shape, or `null` when nothing is playing. `position` and `duration` are integer milliseconds. `duration` is omitted when unknown, matching the app's compact JSON convention. `updatedAt` is the Unix epoch time in milliseconds when the snapshot was assembled. This is intentionally low-frequency: there is no position stream. While `playing` is true, an external app can estimate the current position as:
+
+```text
+estimated position = position + (now - updatedAt)
+```
+
+`host.player.lyrics()` requires `"lyrics"` in `permissions.player` and returns a Promise like:
+
+```js
+{
+  track: { /* same public Track shape, or null */ },
+  loading: false,
+  lyrics: {
+    lrc: "[00:12.00]第一句\n[00:15.50]第二句",
+    translation: "[00:12.00]translation",
+    lines: [
+      {
+        start: 12000,
+        end: 15500,
+        text: "第一句",
+        translation: "translation",
+        words: [{ start: 12000, end: 12400, text: "第" }]
+      }
+    ]
+  }
+}
+```
+
+`track` is `null` when nothing is playing. `lyrics` is `null` when nothing is playing, the source does not support lyrics, loading failed, or the track has no lyrics. `loading` is true only while the host is still fetching the current track's lyrics; the API does not wait for that fetch. `lrc` and `translation` are the raw LRC texts when supplied by the source. `lines` is the app's normalized line structure when available: `start` is always milliseconds, `end` is omitted when unknown, and empty optional strings and arrays are omitted. Payloads contain only public track and lyric data — never queue contents, settings, cookies, credentials, plugin storage, or internal objects.
+
+A bridge plugin can forward newline-delimited JSON over a local channel it is already allowed to use. This example is illustrative and offline: the external lyrics app owns the local socket/pipe named `example-lyrics`, and the plugin declares both permissions:
+
+```json
+{
+  "permissions": {
+    "player": ["state", "lyrics"],
+    "ipc": ["example-lyrics"]
+  }
+}
+```
+
+```js
+const encoder = new TextEncoder();
+let conn;
+
+async function send(type, payload) {
+  try {
+    conn ??= await host.ipc.connect("example-lyrics");
+    const line = JSON.stringify({ type, ...payload }) + "\n";
+    await conn.write(encoder.encode(line));
+  } catch (e) {
+    // The external app may not be running. Drop this update; the next one can reconnect.
+    try { conn?.close(); } catch {}
+    conn = null;
+  }
+}
+
+// Initial snapshot when the plugin starts. Later updates arrive in lyricsChanged.
+setTimeout(async () => send("lyrics", await host.player.lyrics()), 0);
+
+export async function lyricsChanged(snapshot) {
+  await send("lyrics", snapshot);
+}
+
+// Optional coarse playback sync. There is no high-frequency position stream;
+// receivers interpolate with position + (Date.now() - updatedAt) while playing.
+export async function playback() {
+  await send("state", await host.player.current());
+}
+```
 
 ## Exported functions
 
@@ -311,6 +450,8 @@ Use ES module `export` to expose functions by operation name. The app only calls
 | `removeFromPlaylist` | `{ id, trackIds }` | |
 | `movePlaylistTrack` | `{ id, from, to }` | |
 
+For `movePlaylistTrack`, `to` is the final zero-based position of the moved item after removing the item at `from`.
+
 ### Playback
 
 | Function | Parameters | Returns | Description |
@@ -344,9 +485,10 @@ Use ES module `export` to expose functions by operation name. The app only calls
 | --- | --- | --- | --- |
 | `nowPlaying` | `{ track }` | | A track started playing. |
 | `scrobble` | `{ track, startedAt, played }` | | A track has been heard long enough to record a listen. `startedAt` is the playback start time (ISO 8601 in UTC); `played` is the actual listening time in milliseconds. |
-| `playback` | `{ track, playing, position }` | | Playback state changed: new track, play/pause, seek or stop. `track` is `null` if nothing is playing, and `position` is the current position in milliseconds. Only the last of a burst of changes is sent. Useful for displaying what is playing in an app like Discord. |
+| `playback` | `{ track, playing, position }` | | Playback state changed: new track, play/pause, seek or stop. `track` is `null` if nothing is playing, and `position` is the current position in milliseconds. Only the last of a burst of changes is sent. Useful for displaying what is playing in an app like Discord. This existing event does not require a player permission. |
+| `lyricsChanged` | `{ track, loading, lyrics }` | | The current track's lyrics load settled (success, empty result or failure), or already loaded lyrics changed after a track/source change. The payload has the same shape as `host.player.lyrics()`. Sent at most once per lyrics load/change, never per playback frame or lyric line. Requires the plugin to export it and `permissions.player` to contain `"lyrics"`. Available since 3.1.0. |
 
-Unlike other functions, these three are called **regardless of the track's source**, including local tracks and tracks from other plugins. Any enabled plugin that exports them receives them. Scrobbling-only plugins don't need to provide music and won't appear in Music Source. `track.source` is the source that owns the track (`local` for local music).
+Unlike other functions, these events are called **regardless of the track's source**, including local tracks and tracks from other plugins. Any enabled plugin that exports `nowPlaying`, `scrobble` or `playback` receives it; `lyricsChanged` additionally requires the `"lyrics"` player permission. Scrobbling-only plugins don't need to provide music and won't appear in Music Source. `track.source` is the source that owns the track (`local` for local music).
 
 The app follows Last.fm's listening rules: tracks under 30 seconds don't count. A listen is recorded once half the track or four minutes have actually played, whichever comes first. Time skipped by seeking doesn't count. At most one scrobble is made per play.
 
@@ -399,7 +541,9 @@ export const scrobble = ({ track, startedAt }) =>
   submit("single", track, Math.floor(Date.parse(startedAt) / 1000));
 ```
 
-For Last.fm: starting December 1, 2026, the API key holder needs Last.fm Pro. The **plugin author** pays if they own the key; users don't need their own Pro subscription in that case. Use `host.crypto.md5` to calculate the `api_sig` signature. The official [Last.fm plugin](https://github.com/qier222/ypm-plugin-lastfm) is an example that asks users to supply their own API key.
+Last.fm's policy changes on December 1, 2026, but the methods needed by a scrobbler remain free without Last.fm Pro: `track.scrobble`, `track.updateNowPlaying`, `track.removeNowPlaying`, `auth.getSession` and `auth.getToken`. Creating a new API key requires the key holder to have Pro from that date, but an existing key can continue to be used for scrobbling after Pro expires. Read APIs such as `user.getRecentTracks` still require Pro. Use `host.crypto.md5` to calculate the `api_sig` signature.
+
+The official [Last.fm plugin](https://github.com/qier222/ypm-plugin-lastfm) uses the YesPlayMusic application credentials by default, with an optional user-supplied API key/shared secret override. Application credentials embedded in a desktop client cannot truly be secret: anyone can extract them from an open-source client. They only identify the application; users still authorize their own Last.fm account.
 
 ## Data structures
 
@@ -548,6 +692,36 @@ throw e;
 
 The app caches plugin data and can show it on the next visit while refetching in the background. Home data stays fresh for 5 minutes, albums for 1 day, artists for 1 hour, playlists for 10 minutes, lyrics for much longer, and searches for 5 minutes (memory only). Liked songs, the user's own playlists, the library and profiles are refetched each time they open. Accounts have separate caches. Plugins don't need their own page-level caches.
 
+### host.cache.invalidate (since 3.1.0)
+
+When remote data changes — a playlist edited on another device, a reorganized home page — a plugin can invalidate the app's cached copies instead of waiting for them to expire:
+
+```js
+host.cache.invalidate();                   // everything cached for this plugin
+host.cache.invalidate("playlist/123");     // one playlist
+host.cache.invalidate(["home", "browse"]); // several paths at once
+```
+
+- The argument is optional: no argument, a single string, or an array of strings (at most 32). Anything else throws a `TypeError`; an empty array does nothing.
+- Invalidation is scoped to the calling plugin: it never touches local music or another plugin's cache, and it never deletes the plugin's own storage, settings, files or sign-in state.
+- Matching spans all account and UI-language namespaces at once: invalidating `playlist/123` also drops copies stored for other accounts and other UI languages. Account separation itself is unchanged — new data is still fetched and stored per account.
+- Paths are prefixes: `playlist` invalidates every playlist detail while `playlist/123` targets one (`playlist/1234` is not matched); `browse` invalidates every browse page, `browse/charts` just that one. Supported roots:
+
+| Path | Covers |
+| --- | --- |
+| `home` | Home page (no subpaths) |
+| `browse`, `browse/<page>` | Browse pages |
+| `profile` | The plugin's own profile (no subpaths) |
+| `hotSearches` | Hot searches (no subpaths) |
+| `library`, `library/tracks`, `library/albums`, `library/artists`, `library/playlists` | The user's library; also drops the in-memory library snapshot so it is reloaded |
+| `album/<id>`, `artist/<id>`, `playlist/<id>` | Detail pages; the bare roots work as prefixes (`artist` covers every artist) |
+| `lyrics/<id>`, `similar/<id>` | Lyrics and similar tracks; the bare roots work as prefixes |
+| `stream`, `stream/<trackId>` | Cached audio files: `stream/<trackId>` covers one track, `stream` all cached audio of the plugin. Also drops a matching preloaded stream and cancels matching downloads in progress |
+
+- Invalid paths, unknown roots and subpaths of `home`/`profile`/`hotSearches` throw synchronously, so typos surface during development.
+- The call is fire-and-forget: it returns once the host has accepted the invalidation, not after anything is refetched. Pages refetch when they are next shown, following the usual freshness rules — invalidating never triggers a stampede of requests for pages nobody is looking at.
+- Bursts are coalesced and rate-limited: calls within 100 ms merge into one invalidation, at most one invalidation per second is applied per plugin (later calls are queued, not dropped), and more than 64 distinct pending paths collapse into a full invalidation of the plugin's cache.
+
 ## Limits
 
 | Item | Limit |
@@ -569,5 +743,7 @@ Plugins stuck in an infinite loop are stopped. The reason is shown in Settings.
   - macOS: `/Applications/YesPlayMusic.app/Contents/MacOS/YesPlayMusic`
   - Windows: run `YesPlayMusic.exe` in PowerShell
   - Linux: run `yesplaymusic` in a terminal
+- Settings → Plugins → the plugin's menu → Diagnostics shows a session-only log for that plugin. It records `console.*` output, lifecycle events (load, failure, automatic restart, stop reason), and host-to-plugin operation calls with the operation name, duration and success/failure. Expanding an error shows the plugin stack when available.
+- Diagnostics are bounded (at most 300 entries or 256 KiB per plugin, with consecutive duplicates collapsed), kept only in memory, cleared when the app exits, and never sent to analytics. Operation arguments and return values are never recorded, so sign-in data, cookies, tokens, track payloads and comments do not appear in call traces. Console output is plugin-controlled and may still contain sensitive values; keep them out of plugin logs.
 - After changing plugin code, click Reload in Settings → Plugins.
-- Load failures (invalid `plugin.json`, syntax errors in the entry module, an unmet `minAppVersion`, etc.) are shown on the plugin card in Settings.
+- Load failures (invalid `plugin.json`, syntax errors in the entry module, an unmet `minAppVersion`, etc.) are shown on the plugin card in Settings and in Diagnostics.

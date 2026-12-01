@@ -10,6 +10,7 @@ import '../cover_color.dart';
 import '../data.dart';
 import '../l10n/l10n.dart';
 import '../menus.dart';
+import '../music/models.dart' as m;
 import '../sort_order.dart';
 import '../state.dart';
 import '../theme.dart';
@@ -30,6 +31,8 @@ class LibraryPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = context.app;
+    String alphaLabel(String az, String za, LibrarySongSort sort) =>
+        app.songSort == sort && app.songSortDescending ? za : az;
     Widget body;
     Widget? right;
     if (app.pendingPluginSource) {
@@ -41,6 +44,38 @@ class LibraryPage extends StatelessWidget {
       switch (tab) {
         case 'songs':
           body = const _SongsBody();
+          right = TextTabs(
+            labels: [
+              context.l10n.sortAddedTime,
+              alphaLabel(
+                context.l10n.sortTitleAZ,
+                context.l10n.sortTitleZA,
+                LibrarySongSort.title,
+              ),
+              alphaLabel(
+                context.l10n.sortArtistAZ,
+                context.l10n.sortArtistZA,
+                LibrarySongSort.artist,
+              ),
+              alphaLabel(
+                context.l10n.sortAlbumAZ,
+                context.l10n.sortAlbumZA,
+                LibrarySongSort.album,
+              ),
+            ],
+            selected: app.songSort.index,
+            onChanged: (i) {
+              final next = LibrarySongSort.values[i];
+              app.update(() {
+                if (next != LibrarySongSort.added && app.songSort == next) {
+                  app.songSortDescending = !app.songSortDescending;
+                } else {
+                  app.songSort = next;
+                  app.songSortDescending = false;
+                }
+              });
+            },
+          );
         case 'playlists':
           body = const _PlaylistsBody();
           right = _PlaylistTabs();
@@ -308,6 +343,15 @@ double? _releasedAt(Album a) {
   return a.year > 0 ? a.year.toDouble() : null;
 }
 
+class _ShelfTimelineData {
+  const _ShelfTimelineData({required this.positions, required this.marks});
+
+  final List<double> positions;
+
+  /// Shelf index, label text, and importance level for each first-in-group mark.
+  final List<(int, String, int)> marks;
+}
+
 class _AlbumsBody extends StatefulWidget {
   const _AlbumsBody();
 
@@ -337,8 +381,20 @@ class _AlbumsBodyState extends State<_AlbumsBody>
   /// How far to drag (design pixels) per record, same as Coverflow.
   static const _dragPx = 115.0;
 
-  List<Album> _order(int sort) {
-    final list = List.of(_shelf(context.appRead));
+  List<Album>? _orderInput;
+  int _orderSort = -1;
+  List<Album> _ordered = const [];
+  List<Album>? _geometryInput;
+  ShelfGeometry? _geometry;
+  List<Album>? _timelineInput;
+  int _timelineSort = -1;
+  _ShelfTimelineData? _timelineData;
+
+  List<Album> _order(List<Album> input, int sort) {
+    // Library lists are immutable snapshots replaced as a whole, so identity
+    // is a complete invalidation key for their contents.
+    if (identical(input, _orderInput) && sort == _orderSort) return _ordered;
+    final list = List.of(input);
     if (sort == 0) {
       sortByPinyin(list, (a) => a.title);
     } else {
@@ -352,7 +408,50 @@ class _AlbumsBodyState extends State<_AlbumsBody>
         return at[a]!.compareTo(at[b]!);
       });
     }
-    return list;
+    _orderInput = input;
+    _orderSort = sort;
+    return _ordered = List.unmodifiable(list);
+  }
+
+  ShelfGeometry _geometryFor(List<Album> list) {
+    if (!identical(list, _geometryInput) || _geometry == null) {
+      _geometryInput = list;
+      _geometry = ShelfGeometry(list);
+    }
+    return _geometry!;
+  }
+
+  _ShelfTimelineData _timelineDataFor(List<Album> list, int sort) {
+    final cached = _timelineData;
+    if (cached != null &&
+        identical(list, _timelineInput) &&
+        sort == _timelineSort) {
+      return cached;
+    }
+    final List<double> positions = List.unmodifiable([
+      for (var i = 0; i < list.length; i++) i.toDouble(),
+    ]);
+    final marks = <(int, String, int)>[];
+    if (sort == 0) {
+      final seen = <String>{};
+      for (final (i, a) in list.indexed) {
+        final initial = sortInitial(a.title);
+        if (seen.add(initial)) marks.add((i, initial, 0));
+      }
+    } else {
+      int yearOf(Album a) => a.released?.year ?? a.year;
+      for (final (i, a) in list.indexed) {
+        final y = yearOf(a);
+        if (y <= 0 || (i > 0 && yearOf(list[i - 1]) == y)) continue;
+        marks.add((i, '$y', y % 10 == 0 ? 2 : (y % 5 == 0 ? 1 : 0)));
+      }
+    }
+    _timelineInput = list;
+    _timelineSort = sort;
+    return _timelineData = _ShelfTimelineData(
+      positions: positions,
+      marks: List.unmodifiable(marks),
+    );
   }
 
   /// Selects record [i] and springs over to it.
@@ -381,7 +480,7 @@ class _AlbumsBodyState extends State<_AlbumsBody>
   @override
   Widget build(BuildContext context) {
     final app = context.app;
-    final list = _order(app.shelfSort);
+    final list = _order(_shelf(app), app.shelfSort);
     final empty = _emptyState(
       context,
       app,
@@ -391,7 +490,8 @@ class _AlbumsBodyState extends State<_AlbumsBody>
     );
     if (empty != null || list.isEmpty) return empty ?? const SizedBox();
     final n = list.length;
-    final sel = math.max(0, list.indexWhere((a) => a.id == app.shelfId));
+    final shelfGeometry = _geometryFor(list);
+    final sel = math.max(0, shelfGeometry.indexById[app.shelfId] ?? -1);
     if (_target < 0) {
       // First display: stop right at the selected record
       _target = sel;
@@ -488,34 +588,43 @@ class _AlbumsBodyState extends State<_AlbumsBody>
                                   final still =
                                       _drag == null && !_anim.isAnimating;
                                   return ClipRect(
-                                    child: CustomMultiChildLayout(
-                                      delegate: _CenterShelf(n: n, pos: pos),
-                                      children: [
-                                        for (var i = 0; i < n; i++)
-                                          LayoutId(
-                                            id: i,
-                                            child: FadeIn(
-                                              key: ValueKey(list[i].id),
-                                              delay: math.min(
-                                                (i - sel).abs() * 25,
-                                                400,
+                                    child: LayoutBuilder(
+                                      builder: (_, shelfBox) {
+                                        final frame = shelfGeometry.frame(
+                                          pos,
+                                          shelfBox.maxWidth,
+                                        );
+                                        final visible = frame.visibleIndexes();
+                                        return CustomMultiChildLayout(
+                                          delegate: _CenterShelf(frame: frame),
+                                          children: [
+                                            for (final i in visible)
+                                              LayoutId(
+                                                id: i,
+                                                child: FadeIn(
+                                                  key: ValueKey(list[i].id),
+                                                  delay: math.min(
+                                                    (i - sel).abs() * 25,
+                                                    400,
+                                                  ),
+                                                  dy: 24,
+                                                  child: _ShelfItem(
+                                                    album: list[i],
+                                                    open: _shelfOpen(i, pos),
+                                                    still: still,
+                                                    onTap: () => i == _target
+                                                        ? app.go(
+                                                            AppState.albumRoute(
+                                                              list[i].id,
+                                                            ),
+                                                          )
+                                                        : _goTo(list, i),
+                                                  ),
+                                                ),
                                               ),
-                                              dy: 24,
-                                              child: _ShelfItem(
-                                                album: list[i],
-                                                open: _shelfOpen(i, pos),
-                                                still: still,
-                                                onTap: () => i == _target
-                                                    ? app.go(
-                                                        AppState.albumRoute(
-                                                          list[i].id,
-                                                        ),
-                                                      )
-                                                    : _goTo(list, i),
-                                              ),
-                                            ),
-                                          ),
-                                      ],
+                                          ],
+                                        );
+                                      },
                                     ),
                                   );
                                 },
@@ -569,25 +678,19 @@ class _AlbumsBodyState extends State<_AlbumsBody>
   /// sorted by title: spread evenly in shelf order, with initials below (final · spine timeline D′).
   Widget _timeline(List<Album> list, int sel) {
     void pick(int i) => _goTo(list, i);
-    if (context.appRead.shelfSort == 0) {
-      String initial(Album a) => sortInitial(a.title);
-
-      final cur = initial(list[sel]);
-      final seen = <String>{};
+    final sort = context.appRead.shelfSort;
+    final data = _timelineDataFor(list, sort);
+    final positions = data.positions;
+    if (sort == 0) {
+      final cur = sortInitial(list[sel].title);
       final marks = <TickMark>[
-        for (final (i, a) in list.indexed)
-          if (seen.add(initial(a)))
-            (
-              pos: i.toDouble(),
-              text: initial(a),
-              strong: initial(a) == cur,
-              level: 0,
-            ),
+        for (final (i, text, level) in data.marks)
+          (pos: i.toDouble(), text: text, strong: text == cur, level: level),
       ];
       return _Timeline(
         from: 0,
         to: math.max(1, list.length - 1).toDouble(),
-        positions: [for (var i = 0; i < list.length; i++) i.toDouble()],
+        positions: positions,
         marks: marks,
         current: sel,
         hoverLabel: (_, i) => list[i].title,
@@ -598,17 +701,15 @@ class _AlbumsBodyState extends State<_AlbumsBody>
     // Below, label the year at the first record of each year; when space is short, prefer whole decades, then half decades.
     int yearOf(Album a) => a.released?.year ?? a.year;
     final cur = yearOf(list[sel]);
-    final marks = <TickMark>[];
-    for (final (i, a) in list.indexed) {
-      final y = yearOf(a);
-      if (y <= 0 || (i > 0 && yearOf(list[i - 1]) == y)) continue;
-      marks.add((
-        pos: i.toDouble(),
-        text: '$y',
-        strong: y == cur,
-        level: y % 10 == 0 ? 2 : (y % 5 == 0 ? 1 : 0),
-      ));
-    }
+    final marks = <TickMark>[
+      for (final (i, text, level) in data.marks)
+        (
+          pos: i.toDouble(),
+          text: text,
+          strong: (int.tryParse(text) ?? 0) == cur,
+          level: level,
+        ),
+    ];
     String when(double _, int i) {
       final a = list[i], d = a.released;
       if (d != null) return '${d.year}.${d.month.toString().padLeft(2, '0')}';
@@ -618,7 +719,7 @@ class _AlbumsBodyState extends State<_AlbumsBody>
     return _Timeline(
       from: 0,
       to: math.max(1, list.length - 1).toDouble(),
-      positions: [for (var i = 0; i < list.length; i++) i.toDouble()],
+      positions: positions,
       marks: marks,
       current: sel,
       hoverLabel: when,
@@ -631,44 +732,236 @@ class _AlbumsBodyState extends State<_AlbumsBody>
 /// Like the front cover in Coverflow turning to the side, it depends only on the distance from the current position.
 double _shelfOpen(int i, double pos) => (1 - (i - pos).abs()).clamp(0.0, 1.0);
 
+const _shelfSpacing = 4.0;
+const _shelfOverscan = 160.0;
+
+double _shelfItemHeight(int i, double pos) => 512 + 36 * _shelfOpen(i, pos);
+
+/// Precomputed shelf geometry inputs for one immutable ordered album list.
+///
+/// Only records within one index of the continuous shelf position are pulled
+/// out; every other record keeps its spine width. That makes exact geometry a
+/// small adjustment over these prefix spine positions, rather than two full
+/// width/prefix passes over the whole shelf for every animation frame.
+class ShelfGeometry {
+  ShelfGeometry(List<Album> albums)
+    : spines = List.unmodifiable([for (final a in albums) a.spine]),
+      indexById = Map.unmodifiable(() {
+        final out = <String, int>{};
+        for (final (i, a) in albums.indexed) {
+          out.putIfAbsent(a.id, () => i);
+        }
+        return out;
+      }()),
+      baseLefts = List.unmodifiable(() {
+        final out = <double>[];
+        var x = 0.0;
+        for (final a in albums) {
+          out.add(x);
+          x += a.spine + _shelfSpacing;
+        }
+        return out;
+      }());
+
+  /// Closed spine widths in shelf order.
+  final List<double> spines;
+
+  /// Left edge of every record when all records are closed.
+  final List<double> baseLefts;
+
+  /// Album id to sorted shelf index, used to avoid a linear scan on rebuilds.
+  final Map<String, int> indexById;
+
+  int get length => spines.length;
+
+  ShelfGeometryFrame frame(double pos, double viewportWidth) =>
+      ShelfGeometryFrame(this, pos, viewportWidth);
+}
+
+/// Exact shelf geometry at one continuous position and viewport width.
+class ShelfGeometryFrame {
+  factory ShelfGeometryFrame(
+    ShelfGeometry geometry,
+    double pos,
+    double viewportWidth,
+  ) {
+    final affected = _affectedFor(geometry, pos);
+    return ShelfGeometryFrame._(
+      geometry,
+      pos,
+      viewportWidth,
+      affected,
+      _computeShift(geometry, pos, viewportWidth, affected),
+    );
+  }
+
+  ShelfGeometryFrame._(
+    this.geometry,
+    this.pos,
+    this.viewportWidth,
+    this.affected,
+    this.shift,
+  );
+
+  final ShelfGeometry geometry;
+  final double pos;
+  final double viewportWidth;
+
+  /// Width expansion over the closed spine for the at-most-two open records.
+  final List<(int, double)> affected;
+
+  /// Horizontal shift placing the interpolated current record at the center.
+  final double shift;
+
+  List<int>? _visible;
+
+  static List<(int, double)> _affectedFor(ShelfGeometry geometry, double pos) =>
+      [
+        for (var i = pos.floor() - 1; i <= pos.floor() + 2; i++)
+          if (i >= 0 && i < geometry.length && _shelfOpen(i, pos) > 0)
+            (i, (436 - geometry.spines[i]) * _shelfOpen(i, pos)),
+      ];
+
+  static double _expansionBefore(List<(int, double)> affected, int index) {
+    var out = 0.0;
+    for (final (i, extra) in affected) {
+      if (i < index) out += extra;
+    }
+    return out;
+  }
+
+  static double _expansionAt(List<(int, double)> affected, int index) {
+    for (final (i, extra) in affected) {
+      if (i == index) return extra;
+    }
+    return 0;
+  }
+
+  static double _widthAt(
+    ShelfGeometry geometry,
+    List<(int, double)> affected,
+    int index,
+  ) => geometry.spines[index] + _expansionAt(affected, index);
+
+  static double _leftAt(
+    ShelfGeometry geometry,
+    List<(int, double)> affected,
+    int index,
+  ) => geometry.baseLefts[index] + _expansionBefore(affected, index);
+
+  static double _centerAt(
+    ShelfGeometry geometry,
+    List<(int, double)> affected,
+    int index,
+  ) {
+    final width = _widthAt(geometry, affected, index);
+    return _leftAt(geometry, affected, index) + width / 2;
+  }
+
+  static double _computeShift(
+    ShelfGeometry geometry,
+    double pos,
+    double viewportWidth,
+    List<(int, double)> affected,
+  ) {
+    final n = geometry.length;
+    if (n == 0) return 0;
+    final double anchor;
+    if (n == 1) {
+      // Allow dragging a little past both ends (rubber band), extrapolating
+      // from the outermost slot.
+      anchor = _centerAt(geometry, affected, 0) + pos * 48;
+    } else {
+      var lo = pos.floor();
+      if (lo < 0) {
+        lo = 0;
+      } else if (lo > n - 2) {
+        lo = n - 2;
+      }
+      final a = _centerAt(geometry, affected, lo);
+      final b = _centerAt(geometry, affected, lo + 1);
+      anchor = a + (b - a) * (pos - lo);
+    }
+    return viewportWidth / 2 - anchor;
+  }
+
+  double widthAt(int index) => _widthAt(geometry, affected, index);
+
+  double leftAt(int index) => _leftAt(geometry, affected, index);
+
+  double rightAt(int index) => leftAt(index) + widthAt(index);
+
+  double centerAt(int index) => _centerAt(geometry, affected, index);
+
+  /// Indexes intersecting the viewport plus the shelf overscan. Positions are
+  /// monotonic in shelf order, so visibility is a pair of binary searches
+  /// instead of a scan over every album.
+  List<int> visibleIndexes() {
+    final cached = _visible;
+    if (cached != null) return cached;
+    final n = geometry.length;
+    if (n == 0 || !viewportWidth.isFinite || viewportWidth <= 0) {
+      return _visible = const [];
+    }
+
+    var lo = 0, hi = n;
+    while (lo < hi) {
+      final mid = (lo + hi) >> 1;
+      if (shift + rightAt(mid) > -_shelfOverscan) {
+        hi = mid;
+      } else {
+        lo = mid + 1;
+      }
+    }
+    final first = lo;
+    if (first == n) return _visible = const [];
+
+    lo = first;
+    hi = n;
+    while (lo < hi) {
+      final mid = (lo + hi) >> 1;
+      if (shift + leftAt(mid) < viewportWidth + _shelfOverscan) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
+      }
+    }
+    final end = lo;
+    return _visible = end <= first
+        ? const []
+        : [for (var i = first; i < end; i++) i];
+  }
+}
+
 /// Shelf layout: spines laid out left to right (spacing 4), shifted so the "current position" lands in the center.
-/// [pos] can be fractional, interpolating between neighbouring centers; each width is also a function of pos,
+/// [ShelfGeometryFrame.pos] can be fractional, interpolating between neighbouring centers; each width is also a function of pos,
 /// so the same pos always gives the same layout, and dragging, resting and animating never jitter.
 class _CenterShelf extends MultiChildLayoutDelegate {
-  _CenterShelf({required this.n, required this.pos});
-  final int n;
-  final double pos;
+  _CenterShelf({required this.frame});
+  final ShelfGeometryFrame frame;
 
   @override
   void performLayout(Size size) {
-    final sizes = <Size>[];
-    for (var i = 0; i < n; i++) {
-      sizes.add(layoutChild(i, BoxConstraints.loose(size)));
-    }
-    final centers = <double>[];
-    var x = 0.0;
-    for (final sz in sizes) {
-      centers.add(x + sz.width / 2);
-      x += sz.width + 4;
-    }
-    // Allow dragging a little past both ends (rubber band), extrapolating from the outermost slot
-    final double anchor;
-    if (n == 1) {
-      anchor = centers[0] + pos * 48;
-    } else {
-      final lo = pos.floor().clamp(0, n - 2);
-      anchor = centers[lo] + (centers[lo + 1] - centers[lo]) * (pos - lo);
-    }
-    final shift = size.width / 2 - anchor;
-    x = 0;
-    for (var i = 0; i < n; i++) {
-      positionChild(i, Offset(shift + x, size.height - sizes[i].height));
-      x += sizes[i].width + 4;
+    for (final i in frame.visibleIndexes()) {
+      if (!hasChild(i)) continue;
+      final childSize = layoutChild(
+        i,
+        BoxConstraints.tight(
+          Size(frame.widthAt(i), _shelfItemHeight(i, frame.pos)),
+        ),
+      );
+      positionChild(
+        i,
+        Offset(frame.shift + frame.leftAt(i), size.height - childSize.height),
+      );
     }
   }
 
   @override
-  bool shouldRelayout(_CenterShelf old) => old.n != n || old.pos != pos;
+  bool shouldRelayout(_CenterShelf old) =>
+      old.frame.pos != frame.pos ||
+      old.frame.viewportWidth != frame.viewportWidth ||
+      !identical(old.frame.geometry, frame.geometry);
 }
 
 class _ShelfItem extends StatelessWidget {
@@ -1169,13 +1462,114 @@ class _SongsBody extends StatefulWidget {
 }
 
 class _SongsBodyState extends State<_SongsBody> {
-  final _scroll = ScrollController();
+  late final ScrollController _scroll;
   final _frac = ValueNotifier(0.0);
   double _maxExtent = 0;
+  List<Track>? _sortedInput;
+  LibrarySongSort? _sortedMode;
+  bool? _sortedDescending;
+  List<Track> _sorted = const [];
+  List<Track>? _rowsInput;
+  LibrarySongSort? _rowsSort;
+  bool? _rowsDescending;
+  String? _rowsLocale;
+  String? _rowsDay;
+  _SongRowsData? _rowsData;
+
+  String _restorationKey(AppState app) => scrollRestoreKey([
+    'library',
+    app.sourceId,
+    'songs',
+    'sort',
+    app.songSort.name,
+    app.songSortDescending ? 'desc' : 'asc',
+    'vertical',
+  ]);
+
+  List<Track> _sortedFor(
+    List<Track> input,
+    LibrarySongSort mode,
+    bool descending,
+  ) {
+    if (!identical(input, _sortedInput) ||
+        mode != _sortedMode ||
+        descending != _sortedDescending) {
+      _sortedInput = input;
+      _sortedMode = mode;
+      _sortedDescending = descending;
+      _sorted = sortedLibraryTracks(input, mode, descending: descending);
+    }
+    return _sorted;
+  }
+
+  /// Prepares the row model for the lazy song list. Its invalidation key is
+  /// the immutable sorted input identity, sort mode, display locale, and the
+  /// local day (the “today/yesterday/n days ago” column is day-dependent).
+  _SongRowsData _songRowsDataFor(
+    List<Track> tracks,
+    AppLocalizations l,
+    LibrarySongSort sort,
+    bool descending,
+    Locale locale,
+  ) {
+    final now = DateTime.now();
+    final day = '${now.year}-${now.month}-${now.day}';
+    final localeKey = locale.toLanguageTag();
+    final cached = _rowsData;
+    if (cached != null &&
+        identical(tracks, _rowsInput) &&
+        sort == _rowsSort &&
+        descending == _rowsDescending &&
+        localeKey == _rowsLocale &&
+        day == _rowsDay) {
+      return cached;
+    }
+
+    final sections = _songSections(tracks, l, sort);
+    // One per row: a section header or a song. There may be thousands of songs, so build on demand.
+    final rows = <(_SongSectionData, SongRow?, int)>[];
+    final sectionRows = <(int, _SongSectionData)>[];
+    final rowStarts = <double>[];
+    final rowEnds = <double>[];
+    var y = 0.0;
+    for (final s in sections) {
+      final gap = rows.isEmpty ? 0 : 1;
+      sectionRows.add((rows.length, s));
+      rows.add((s, null, gap));
+      rowStarts.add(y);
+      y += gap == 0 ? _firstMonthH : _monthH;
+      rowEnds.add(y);
+      for (final r in s.section.rows) {
+        rows.add((s, r, 0));
+        rowStarts.add(y);
+        y += _songRowH;
+        rowEnds.add(y);
+      }
+    }
+    final seconds = tracks.fold<int>(0, (a, t) => a + t.seconds);
+    _rowsInput = tracks;
+    _rowsSort = sort;
+    _rowsDescending = descending;
+    _rowsLocale = localeKey;
+    _rowsDay = day;
+    return _rowsData = _SongRowsData(
+      rows: rows,
+      sectionRows: sectionRows,
+      rowStarts: rowStarts,
+      rowEnds: rowEnds,
+      totalHeight: y,
+      totalSeconds: seconds,
+    );
+  }
 
   @override
   void initState() {
     super.initState();
+    final app = context.appRead;
+    _scroll = RestoredScrollController(
+      store: app.scrollMemory,
+      restorationKey: _restorationKey(app),
+    );
     _scroll.addListener(() {
       final max = _maxExtent > 0
           ? _maxExtent
@@ -1204,33 +1598,29 @@ class _SongsBodyState extends State<_SongsBody> {
       l.libraryNoSongs,
     );
     if (empty != null) return empty;
-    final tracks = _byAdded(lib.tracks);
-    final months = _months(tracks, l);
-    // One per row: a month header or a song. There may be thousands of songs, so build on demand.
-    final rows =
-        <(({SongMonth month, int? year, int? monthNum}), SongRow?, int)>[];
-    final rowStarts = <double>[];
-    final rowEnds = <double>[];
-    var y = 0.0;
-    for (final m in months) {
-      final gap = rows.isEmpty ? 0 : 1;
-      rows.add((m, null, gap));
-      rowStarts.add(y);
-      y += gap == 0 ? _firstMonthH : _monthH;
-      rowEnds.add(y);
-      for (final r in m.month.rows) {
-        rows.add((m, r, 0));
-        rowStarts.add(y);
-        y += _songRowH;
-        rowEnds.add(y);
-      }
-    }
-    final rowsTotalH = y;
-    final seconds = tracks.fold<int>(0, (a, t) => a + t.seconds);
-    String monthLabel(({SongMonth month, int? year, int? monthNum}) m) =>
-        m.year == null || m.monthNum == null
-        ? m.month.label
-        : '${m.year}.${'${m.monthNum}'.padLeft(2, '0')}';
+    final sort = app.songSort;
+    (_scroll as RestoredScrollController).retune(
+      _restorationKey(app),
+      restoreToken: '${lib.tracks.length}/${lib.loading.contains('tracks')}',
+    );
+    final descending = app.songSortDescending;
+    final tracks = _sortedFor(lib.tracks, sort, descending);
+    final rowsData = _songRowsDataFor(
+      tracks,
+      l,
+      sort,
+      descending,
+      Localizations.localeOf(context),
+    );
+    final rows = rowsData.rows;
+    final rowStarts = rowsData.rowStarts;
+    final rowEnds = rowsData.rowEnds;
+    final rowsTotalH = rowsData.totalHeight;
+    final seconds = rowsData.totalSeconds;
+    String sectionLabel(_SongSectionData s) =>
+        s.year == null || s.monthNum == null
+        ? s.section.label
+        : '${s.year}.${'${s.monthNum}'.padLeft(2, '0')}';
     int rowAtOffset(double scrollY) {
       var lo = 0, hi = rows.length - 1;
       while (lo < hi) {
@@ -1278,12 +1668,12 @@ class _SongsBodyState extends State<_SongsBody> {
               final maxExtent = math.max(0.0, totalExtent - box.maxHeight);
               _maxExtent = maxExtent;
               final marks = <YearMark>[];
-              final seenYears = <int>{};
-              for (var i = 0; i < rows.length; i++) {
-                final (m, r, _) = rows[i];
-                if (r != null || m.year == null || !seenYears.add(m.year!)) {
-                  continue;
-                }
+              final seenMarks = <String>{};
+              for (final (i, s) in rowsData.sectionRows) {
+                final label = sort == LibrarySongSort.added
+                    ? (s.year == null ? null : '${s.year}')
+                    : s.section.label;
+                if (label == null || !seenMarks.add(label)) continue;
                 final target = i == 0 ? 0.0 : _songsTopPad + rowStarts[i];
                 final frac = maxExtent > 0
                     ? (target / maxExtent).clamp(0.0, 1.0)
@@ -1291,9 +1681,9 @@ class _SongsBodyState extends State<_SongsBody> {
                           ? (rowStarts[i] / rowsTotalH).clamp(0.0, 1.0)
                           : 0.0);
                 marks.add((
-                  label: '${m.year}',
+                  label: label,
                   frac: frac,
-                  hoverLabel: monthLabel(m),
+                  hoverLabel: sectionLabel(s),
                 ));
               }
               return Stack(
@@ -1314,7 +1704,7 @@ class _SongsBodyState extends State<_SongsBody> {
                         return gap == 0 ? _firstMonthH : _monthH;
                       },
                       itemBuilder: (_, i) {
-                        final (m, r, gap) = rows[i];
+                        final (s, r, gap) = rows[i];
                         if (r == null) {
                           return Padding(
                             padding: EdgeInsets.fromLTRB(
@@ -1325,9 +1715,9 @@ class _SongsBodyState extends State<_SongsBody> {
                             ),
                             child: Row(
                               children: [
-                                tx(m.month.label, 12, w: w500, c: P.faint),
+                                tx(s.section.label, 12, w: w500, c: P.faint),
                                 const Spacer(),
-                                tx(m.month.count, 12, w: w500, c: P.faint),
+                                tx(s.section.count, 12, w: w500, c: P.faint),
                               ],
                             ),
                           );
@@ -1360,7 +1750,7 @@ class _SongsBodyState extends State<_SongsBody> {
                           final scrollY = maxExtent > 0
                               ? f * maxExtent
                               : _songsTopPad + f * rowsTotalH;
-                          return monthLabel(rows[rowAtOffset(scrollY)].$1);
+                          return sectionLabel(rows[rowAtOffset(scrollY)].$1);
                         },
                         onPick: (f) {
                           if (!_scroll.hasClients || maxExtent <= 0) return;
@@ -1383,51 +1773,79 @@ class _SongsBodyState extends State<_SongsBody> {
   }
 }
 
-/// Newest first; unknown times last, keeping their original order.
-List<Track> _byAdded(List<Track> ts) {
-  final list = List.of(ts);
-  final at = {for (final (i, t) in list.indexed) t: i};
-  list.sort((a, b) {
-    final x = a.added, y = b.added;
-    if (x != null && y != null) return y.compareTo(x);
-    if (x != null) return -1;
-    if (y != null) return 1;
-    return at[a]!.compareTo(at[b]!);
+class _SongRowsData {
+  const _SongRowsData({
+    required this.rows,
+    required this.sectionRows,
+    required this.rowStarts,
+    required this.rowEnds,
+    required this.totalHeight,
+    required this.totalSeconds,
   });
-  return list;
+
+  final List<(_SongSectionData, SongRow?, int)> rows;
+  final List<(int, _SongSectionData)> sectionRows;
+  final List<double> rowStarts;
+  final List<double> rowEnds;
+  final double totalHeight;
+  final int totalSeconds;
 }
 
-/// Grouped by month added; [ts] is already sorted by time. Row numbers are the position in [ts] + 1.
-List<({SongMonth month, int? year, int? monthNum})> _months(
+class _SongSectionData {
+  const _SongSectionData(this.section, {this.year, this.monthNum});
+
+  final SongSection section;
+
+  /// Month metadata for the added-time rail; null for A–Z sections.
+  final int? year, monthNum;
+}
+
+SongRow _songRow(int n, Track t) =>
+    SongRow(n, t.title, t.artist, t.album, addedText(t.added), t.dur, t.cover);
+
+String _alphaKey(Track t, LibrarySongSort sort) => switch (sort) {
+  LibrarySongSort.title => t.title,
+  LibrarySongSort.artist => t.artist,
+  LibrarySongSort.album => t.album,
+  LibrarySongSort.added => '',
+};
+
+/// Sections in the current song order. Added time is grouped by month;
+/// A–Z orders are grouped by their Pinyin-aware initial. Row numbers are the
+/// position in [ts] + 1.
+List<_SongSectionData> _songSections(
   List<Track> ts,
   AppLocalizations l,
+  LibrarySongSort sort,
 ) {
-  final out = <({SongMonth month, int? year, int? monthNum})>[];
+  final out = <_SongSectionData>[];
   var label = '', rows = <SongRow>[];
   int? curYear, curMonth;
   void flush() {
     if (rows.isNotEmpty) {
-      out.add((
-        month: SongMonth(label, l.countTracks(rows.length), rows),
-        year: curYear,
-        monthNum: curMonth,
-      ));
+      out.add(
+        _SongSectionData(
+          SongSection(label, l.countTracks(rows.length), rows),
+          year: curYear,
+          monthNum: curMonth,
+        ),
+      );
     }
   }
 
   for (final (i, t) in ts.indexed) {
     final d = t.added;
-    final lbl = d == null ? l.libraryEarlier : l.dateYearMonth(d.year, d.month);
+    final lbl = sort == LibrarySongSort.added
+        ? (d == null ? l.libraryEarlier : l.dateYearMonth(d.year, d.month))
+        : sortInitial(_alphaKey(t, sort));
     if (lbl != label) {
       flush();
       label = lbl;
-      curYear = d?.year;
-      curMonth = d?.month;
+      curYear = sort == LibrarySongSort.added ? d?.year : null;
+      curMonth = sort == LibrarySongSort.added ? d?.month : null;
       rows = [];
     }
-    rows.add(
-      SongRow(i + 1, t.title, t.artist, t.album, addedText(d), t.dur, t.cover),
-    );
+    rows.add(_songRow(i + 1, t));
   }
   flush();
   return out;
@@ -1596,15 +2014,15 @@ class HeartSmall extends StatelessWidget {
   }
 }
 
-/// A year label on the Songs vertical scrubber rail, positioned at the
-/// scroll fraction [frac] where that year's songs begin.
+/// A section label on the Songs vertical scrubber rail (a year or an A–Z
+/// initial), positioned at the scroll fraction [frac] where it begins.
 typedef YearMark = ({String label, double frac, String hoverLabel});
 
-/// A laid-out year label on the Songs vertical rail.
+/// A laid-out section label on the Songs vertical rail.
 typedef PlacedYearMark = ({YearMark mark, int tick, double top, double bottom});
 
 /// The vertical "water column" ticks to the right of the song list, the same as the one under the album shelf (hover style D):
-/// the bulge follows only the current position; the column under the cursor becomes a white 60% pointer, with its month on the left.
+/// the bulge follows only the current position; the column under the cursor becomes a white 60% pointer, with its month or initial on the left.
 class _YearScrubber extends StatefulWidget {
   const _YearScrubber({
     required this.frac,
@@ -1614,12 +2032,12 @@ class _YearScrubber extends StatefulWidget {
   });
   final double frac;
 
-  /// Year markers from newest to oldest, each carrying the scroll fraction
-  /// where that year's songs begin.
+  /// Section markers in display order, each carrying the scroll fraction
+  /// where that section's songs begin.
   final List<YearMark> marks;
   final ValueChanged<double> onPick;
 
-  /// Time at scroll position [0, 1], written next to the pointer.
+  /// Section at scroll position [0, 1], written next to the pointer.
   final String Function(double frac)? labelAt;
 
   @override
@@ -1735,7 +2153,7 @@ class YearTicksPainter extends CustomPainter {
   static double fracForTick(int tick) => (tick / (n - 1)).clamp(0.0, 1.0);
 
   static double fracForY(double y) =>
-      ((y - step / 2) / ((n - 2) * step)).clamp(0.0, 1.0);
+      ((y - 1.5) / ((n - 1) * step)).clamp(0.0, 1.0);
 
   static List<PlacedYearMark> layoutMarks(List<YearMark> marks) {
     final placed = <PlacedYearMark>[];
@@ -1853,8 +2271,39 @@ class _PlaylistTabs extends StatelessWidget {
   }
 }
 
-class _PlaylistsBody extends StatelessWidget {
+class _PlaylistsBody extends StatefulWidget {
   const _PlaylistsBody();
+
+  @override
+  State<_PlaylistsBody> createState() => _PlaylistsBodyState();
+}
+
+class _PlaylistsBodyState extends State<_PlaylistsBody> {
+  final _controllers = <int, RestoredScrollController>{};
+
+  RestoredScrollController _controllerFor(AppState app, int tab) =>
+      _controllers.putIfAbsent(
+        tab,
+        () => RestoredScrollController(
+          store: app.scrollMemory,
+          restorationKey: scrollRestoreKey([
+            'library',
+            app.sourceId,
+            'playlists',
+            'filter',
+            tab,
+            'grid',
+          ]),
+        ),
+      );
+
+  @override
+  void dispose() {
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1864,16 +2313,19 @@ class _PlaylistsBody extends StatelessWidget {
     final source = app.sourceId;
     final all = [
       for (final p in lib.playlists)
-        PlaylistCard(
-          p.id,
-          p.name,
-          p.mine
-              ? (p.trackCount > 0
-                    ? l.countTracks(p.trackCount)
-                    : l.libraryCreatedByMe)
-              : (p.owner.isEmpty ? l.libraryCollected : p.owner),
-          p.imageUrl,
-          p.mine,
+        (
+          card: PlaylistCard(
+            p.id,
+            p.name,
+            p.mine
+                ? (p.trackCount > 0
+                      ? l.countTracks(p.trackCount)
+                      : l.libraryCreatedByMe)
+                : (p.owner.isEmpty ? l.libraryCollected : p.owner),
+            p.imageUrl,
+            p.mine,
+          ),
+          playlist: p,
         ),
     ];
     final empty = _emptyState(
@@ -1885,35 +2337,46 @@ class _PlaylistsBody extends StatelessWidget {
     );
     if (empty != null) return empty;
     final list = all
-        .where((p) => _playlistTab == 0 || (_playlistTab == 1) == p.mine)
+        .where((e) => _playlistTab == 0 || (_playlistTab == 1) == e.card.mine)
         .toList();
     return LayoutBuilder(
       builder: (context, box) {
         final cw = ((box.maxWidth - 80 - 3 * 16) / 4).floorToDouble();
+        final controller = _controllerFor(app, _playlistTab);
+        controller.retune(
+          controller.restorationKey,
+          restoreToken: '${list.length}/${lib.loading.contains('playlists')}',
+        );
         return AnimatedSwitcher(
           transitionBuilder: fadeOnly,
           duration: const Duration(milliseconds: 260),
           child: ScrollEdgeFade(
             key: ValueKey(_playlistTab),
-            child: SingleChildScrollView(
+            child: GridView.builder(
+              controller: controller,
               padding: const EdgeInsets.fromLTRB(40, 8, 40, 120),
-              child: Wrap(
-                spacing: 16,
-                runSpacing: 16,
-                children: [
-                  for (final (i, p) in list.indexed)
-                    FadeIn(
-                      delay: i * 40,
-                      dy: 16,
-                      child: _PlaylistCardView(
-                        card: p,
-                        width: cw,
-                        route: AppState.remoteRoute('playlist', source, p.id),
-                        onPlay: () => app.playPlaylist(source, p.id),
-                      ),
-                    ),
-                ],
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 4,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 16,
+                childAspectRatio: cw / 314,
               ),
+              itemCount: list.length,
+              itemBuilder: (_, i) {
+                final e = list[i];
+                return FadeIn(
+                  delay: math.min(i, 10) * 40,
+                  dy: 16,
+                  child: _PlaylistCardView(
+                    card: e.card,
+                    playlist: e.playlist,
+                    source: source,
+                    width: cw,
+                    route: AppState.remoteRoute('playlist', source, e.card.id),
+                    onPlay: () => app.playPlaylist(source, e.card.id),
+                  ),
+                );
+              },
             ),
           ),
         );
@@ -1925,11 +2388,15 @@ class _PlaylistsBody extends StatelessWidget {
 class _PlaylistCardView extends StatelessWidget {
   const _PlaylistCardView({
     required this.card,
+    required this.playlist,
+    required this.source,
     required this.width,
     required this.route,
     required this.onPlay,
   });
   final PlaylistCard card;
+  final m.Playlist playlist;
+  final String source;
   final double width;
   final String route;
   final Future<void> Function() onPlay;
@@ -1949,13 +2416,7 @@ class _PlaylistCardView extends StatelessWidget {
           onMenu: (pos) => showMenu(
             context,
             pos,
-            playlistMenu(
-              context,
-              title: p.title,
-              meta: p.meta,
-              cover: p.cover,
-              onPlay: onPlay,
-            ),
+            remotePlaylistMenu(context, source, playlist, meta: p.meta),
           ),
           builder: (_, h, _) => AnimatedSlide(
             duration: const Duration(milliseconds: 240),
@@ -2080,41 +2541,85 @@ class _ArtistCloud extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final app = context.app;
     return LayoutBuilder(
       builder: (context, box) {
         final width = box.maxWidth - 80;
         final (placed, height) = _cloud(artists, width);
         return ScrollEdgeFade(
-          child: SingleChildScrollView(
+          child: RestoredSingleChildScrollView(
+            store: context.appRead.scrollMemory,
+            restorationKey: scrollRestoreKey([
+              'library',
+              context.appRead.sourceId,
+              'artists',
+              'cloud',
+            ]),
+            restoreToken: artists.length,
             padding: const EdgeInsets.fromLTRB(40, 16, 40, 120),
             child: SizedBox(
               width: width,
               height: height,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  for (final (i, (a, c, d)) in placed.indexed)
-                    Positioned(
-                      left: c.dx - d / 2 - 40,
-                      top: c.dy - d / 2,
-                      width: d + 80,
-                      child: FadeIn(
-                        delay: math.min(i, 30) * 35,
-                        dy: 0,
-                        child: _BubbleView(
-                          bubble: Bubble(a.name, a.cover, d),
-                          route: a.route,
-                          selected: a.name == app.track.artist,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+              child: _VisibleArtistBubbles(placed: placed),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+class _VisibleArtistBubbles extends StatelessWidget {
+  const _VisibleArtistBubbles({required this.placed});
+  final List<(LibraryArtist, Offset, double)> placed;
+
+  static const _overscan = 600.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final position = Scrollable.maybeOf(context)?.position;
+    Widget buildVisible() {
+      final pixels = position != null && position.hasPixels
+          ? position.pixels
+          : 0.0;
+      final viewport = position != null && position.hasViewportDimension
+          ? position.viewportDimension
+          : MediaQuery.sizeOf(context).height;
+      final top = pixels - _overscan;
+      final bottom = pixels + viewport + _overscan;
+      final app = context.app;
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (final (i, (a, c, d)) in placed.indexed)
+            if (c.dy + d / 2 + 34 >= top && c.dy - d / 2 <= bottom)
+              Positioned(
+                left: c.dx - d / 2 - 40,
+                top: c.dy - d / 2,
+                width: d + 80,
+                child: FadeIn(
+                  delay: math.min(i, 30) * 35,
+                  dy: 0,
+                  child: _BubbleView(
+                    bubble: Bubble(a.name, a.cover, d),
+                    artist: a,
+                    source: app.sourceId,
+                    subtitle: a.weight <= 0
+                        ? ''
+                        : (app.library?.tracks.isEmpty ?? true)
+                        ? context.l10n.countAlbums(a.weight)
+                        : context.l10n.countSongs(a.weight),
+                    selected: a.name == app.track.artist,
+                  ),
+                ),
+              ),
+        ],
+      );
+    }
+
+    if (position == null) return buildVisible();
+    return AnimatedBuilder(
+      animation: position,
+      builder: (_, _) => buildVisible(),
     );
   }
 }
@@ -2134,36 +2639,74 @@ final _clouds =
 }
 
 /// The cover; a background with a music note when there's no cover.
-Widget _art(String cover, double icon) => cover.isEmpty
-    ? ColoredBox(
-        color: P.dark ? wa(0.08) : ba(0.06),
-        child: Center(
-          child: Ico('music', size: icon, color: P.faint),
+Widget _art(String cover, double icon) {
+  if (cover.isEmpty) {
+    return ColoredBox(
+      color: P.dark ? wa(0.08) : ba(0.06),
+      child: Center(
+        child: Ico('music', size: icon, color: P.faint),
+      ),
+    );
+  }
+  return LayoutBuilder(
+    builder: (context, box) {
+      final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 2;
+      final w = box.maxWidth.isFinite && box.maxWidth > 0
+          ? (box.maxWidth * dpr).ceil()
+          : null;
+      final h = box.maxHeight.isFinite && box.maxHeight > 0
+          ? (box.maxHeight * dpr).ceil()
+          : null;
+      return Image(
+        image: ResizeImage.resizeIfNeeded(
+          w,
+          w == null ? h : null,
+          coverImage(cover),
         ),
-      )
-    : Image(
-        image: coverImage(cover),
+        width: box.maxWidth.isFinite ? box.maxWidth : null,
+        height: box.maxHeight.isFinite ? box.maxHeight : null,
         fit: BoxFit.cover,
+        filterQuality: FilterQuality.medium,
+        gaplessPlayback: true,
         errorBuilder: (_, _, _) => _art('', icon),
       );
+    },
+  );
+}
 
 class _BubbleView extends StatelessWidget {
   const _BubbleView({
     required this.bubble,
+    required this.artist,
+    required this.source,
+    required this.subtitle,
     required this.selected,
-    required this.route,
   });
   final Bubble bubble;
+  final LibraryArtist artist;
+  final String source;
+  final String subtitle;
   final bool selected;
-
-  /// Artist page; not tappable when empty.
-  final String route;
 
   @override
   Widget build(BuildContext context) {
     final b = bubble;
+    final route = artist.route;
     return Tap(
       onTap: route.isEmpty ? null : () => context.appRead.go(route),
+      onMenu: (pos) => showMenu(
+        context,
+        pos,
+        remoteArtistMenu(
+          context,
+          source,
+          id: artist.id,
+          name: artist.name,
+          cover: artist.cover,
+          subtitle: subtitle,
+          route: route,
+        ),
+      ),
       builder: (_, h, p) => PressScale(
         pressed: p,
         hover: h,

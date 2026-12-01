@@ -19,23 +19,24 @@ import 'remote.dart' show Art;
 import 'links.dart';
 
 /// Components the home page recognises; unknown styles return null and the caller uses the old style.
-Widget? homeSection(String src, m.Section s) => switch (s.style) {
-  'modes' when s.modes.isNotEmpty => ModesSection(src: src, modes: s.modes),
-  'shelf'
-      when s.playlists.isNotEmpty ||
-          s.tracks.isNotEmpty ||
-          s.albums.isNotEmpty ||
-          s.artists.isNotEmpty =>
-    Shelf(src: src, section: s),
-  'songs' when s.tracks.isNotEmpty => SongGrid(src: src, section: s),
-  'charts' when s.playlists.isNotEmpty => ChartCards(src: src, section: s),
-  'grid'
-      when s.playlists.isNotEmpty ||
-          s.albums.isNotEmpty ||
-          s.artists.isNotEmpty =>
-    CardGrid(src: src, section: s),
-  _ => null,
-};
+Widget? homeSection(String src, m.Section s, {String restorationKey = ''}) =>
+    switch (s.style) {
+      'modes' when s.modes.isNotEmpty => ModesSection(src: src, modes: s.modes),
+      'shelf'
+          when s.playlists.isNotEmpty ||
+              s.tracks.isNotEmpty ||
+              s.albums.isNotEmpty ||
+              s.artists.isNotEmpty =>
+        Shelf(src: src, section: s, restorationKey: restorationKey),
+      'songs' when s.tracks.isNotEmpty => SongGrid(src: src, section: s),
+      'charts' when s.playlists.isNotEmpty => ChartCards(src: src, section: s),
+      'grid'
+          when s.playlists.isNotEmpty ||
+              s.albums.isNotEmpty ||
+              s.artists.isNotEmpty =>
+        CardGrid(src: src, section: s),
+      _ => null,
+    };
 
 Color get _card => P.dark ? wa(0.05) : ba(0.04);
 Color get _cardHover => P.dark ? wa(0.08) : ba(0.06);
@@ -234,6 +235,22 @@ class _CoversHero extends StatelessWidget {
         : () => app.go(AppState.remoteRoute('playlist', src, mode.playlist));
     return Tap(
       onTap: open,
+      onMenu: mode.playlist.isEmpty
+          ? null
+          : (pos) => showMenu(
+              context,
+              pos,
+              playlistMenu(
+                context,
+                title: mode.title,
+                meta: mode.subtitle,
+                cover: covers.firstOrNull ?? mode.imageUrl,
+                onPlay: () =>
+                    app.playPlaylist(src, mode.playlist, shuffled: false),
+                onShuffle: () =>
+                    app.playPlaylist(src, mode.playlist, shuffled: true),
+              ),
+            ),
       cursor: open == null ? MouseCursor.defer : SystemMouseCursors.click,
       builder: (_, h, _) => AnimatedContainer(
         duration: fast,
@@ -497,6 +514,22 @@ class _ModeRow extends StatelessWidget {
 
     return Tap(
       onTap: open,
+      onMenu: mode.playlist.isEmpty
+          ? null
+          : (pos) => showMenu(
+              context,
+              pos,
+              playlistMenu(
+                context,
+                title: mode.title,
+                meta: mode.subtitle,
+                cover: image,
+                onPlay: () =>
+                    app.playPlaylist(src, mode.playlist, shuffled: false),
+                onShuffle: () =>
+                    app.playPlaylist(src, mode.playlist, shuffled: true),
+              ),
+            ),
       builder: (_, h, _) => AnimatedContainer(
         duration: fast,
         padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
@@ -564,16 +597,22 @@ class _ModeRow extends StatelessWidget {
 
 /// Cards for playlists, albums, songs or artists (round avatars). 6.5 columns per screen; over one screen, two rows that scroll horizontally.
 class Shelf extends StatefulWidget {
-  const Shelf({super.key, required this.src, required this.section});
+  const Shelf({
+    super.key,
+    required this.src,
+    required this.section,
+    this.restorationKey = '',
+  });
   final String src;
   final m.Section section;
+  final String restorationKey;
 
   @override
   State<Shelf> createState() => _ShelfState();
 }
 
 class _ShelfState extends State<Shelf> {
-  final _c = ScrollController();
+  late final ScrollController _c;
   bool _prev = false, _next = true;
 
   static const gap = 24.0;
@@ -581,8 +620,22 @@ class _ShelfState extends State<Shelf> {
   @override
   void initState() {
     super.initState();
+    _c = widget.restorationKey.isEmpty
+        ? ScrollController()
+        : RestoredScrollController(
+            store: context.appRead.scrollMemory,
+            restorationKey: widget.restorationKey,
+          );
     _c.addListener(_edges);
     WidgetsBinding.instance.addPostFrameCallback((_) => _edges());
+  }
+
+  @override
+  void didUpdateWidget(Shelf oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_c is RestoredScrollController && widget.restorationKey.isNotEmpty) {
+      _c.retune(widget.restorationKey);
+    }
   }
 
   void _edges() {
@@ -630,6 +683,8 @@ class _ShelfState extends State<Shelf> {
                     : p.owner),
           plays: p.plays,
           onTap: () => app.go(AppState.remoteRoute('playlist', src, p.id)),
+          onMenu: (pos) =>
+              showMenu(context, pos, remotePlaylistMenu(context, src, p)),
         ),
       for (final a in s.albums)
         _ShelfCard(
@@ -638,6 +693,8 @@ class _ShelfState extends State<Shelf> {
           title: a.name,
           sub: a.artists.map((x) => x.name).join('、'),
           onTap: () => app.go(AppState.remoteRoute('album', src, a.id)),
+          onMenu: (pos) =>
+              showMenu(context, pos, remoteAlbumMenu(context, src, a)),
         ),
       for (var i = 0; i < ts.length; i++)
         _ShelfCard(
@@ -656,6 +713,17 @@ class _ShelfState extends State<Shelf> {
           title: a.name,
           sub: '',
           onTap: () => app.go(AppState.remoteRoute('artist', src, a.id)),
+          onMenu: (pos) => showMenu(
+            context,
+            pos,
+            remoteArtistMenu(
+              context,
+              src,
+              id: a.id,
+              name: a.name,
+              cover: a.imageUrl,
+            ),
+          ),
         ),
     ];
   }
@@ -1178,6 +1246,11 @@ class CardGrid extends StatelessWidget {
                   plays: p.plays,
                   onTap: () =>
                       app.go(AppState.remoteRoute('playlist', src, p.id)),
+                  onMenu: (pos) => showMenu(
+                    context,
+                    pos,
+                    remotePlaylistMenu(context, src, p),
+                  ),
                 ),
               for (final a in s.albums)
                 _ShelfCard(
@@ -1186,6 +1259,8 @@ class CardGrid extends StatelessWidget {
                   title: a.name,
                   sub: a.artists.map((x) => x.name).join('、'),
                   onTap: () => app.go(AppState.remoteRoute('album', src, a.id)),
+                  onMenu: (pos) =>
+                      showMenu(context, pos, remoteAlbumMenu(context, src, a)),
                 ),
               for (final a in s.artists)
                 _ShelfCard(
@@ -1196,6 +1271,17 @@ class CardGrid extends StatelessWidget {
                   sub: '',
                   onTap: () =>
                       app.go(AppState.remoteRoute('artist', src, a.id)),
+                  onMenu: (pos) => showMenu(
+                    context,
+                    pos,
+                    remoteArtistMenu(
+                      context,
+                      src,
+                      id: a.id,
+                      name: a.name,
+                      cover: a.imageUrl,
+                    ),
+                  ),
                 ),
             ];
             // Covers grow 3% on hover; leave room above and below
@@ -1464,6 +1550,16 @@ class _ChartCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Tap(
     onTap: onTap,
+    onMenu: (pos) => showMenu(
+      context,
+      pos,
+      remotePlaylistMenu(
+        context,
+        src,
+        p,
+        meta: p.description.isNotEmpty ? p.description : p.subtitle,
+      ),
+    ),
     builder: (_, h, _) => AnimatedContainer(
       duration: fast,
       padding: const EdgeInsets.all(16),

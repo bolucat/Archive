@@ -5,6 +5,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../data.dart';
@@ -26,6 +27,7 @@ import 'playlist.dart';
 import 'search_idle.dart';
 import 'page_skeletons.dart';
 import 'search_results.dart';
+import 'search_suggestions.dart';
 import 'links.dart';
 
 // ───── Loading ─────
@@ -70,7 +72,7 @@ class _LoadedState<T> extends State<Loaded<T>> {
     _loading = true;
     _error = null;
     context.appRead
-        .loadData(widget.req)
+        .getData(widget.req)
         .then(
           (_) {
             if (mounted) setState(() => _loading = false);
@@ -206,19 +208,34 @@ class Art extends StatelessWidget {
 
 /// Page scaffold: scrollable, horizontal margins, room at the bottom for the player bar.
 class _Scroll extends StatelessWidget {
-  const _Scroll({required this.children});
+  const _Scroll({
+    required this.children,
+    this.restorationKey = '',
+    this.restoreToken,
+  });
   final List<Widget> children;
+  final String restorationKey;
+  final Object? restoreToken;
 
   @override
-  Widget build(BuildContext context) => ScrollEdgeFade(
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(40, 20, 40, 140),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: children,
-      ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children,
+    );
+    const padding = EdgeInsets.fromLTRB(40, 20, 40, 140);
+    return ScrollEdgeFade(
+      child: restorationKey.isEmpty
+          ? SingleChildScrollView(padding: padding, child: body)
+          : RestoredSingleChildScrollView(
+              store: context.appRead.scrollMemory,
+              restorationKey: restorationKey,
+              restoreToken: restoreToken,
+              padding: padding,
+              child: body,
+            ),
+    );
+  }
 }
 
 Widget _heading(String s) => Padding(
@@ -378,10 +395,12 @@ class _Card extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.onMenu,
     this.round = false,
   });
   final String image, title, subtitle;
   final VoidCallback onTap;
+  final void Function(Offset)? onMenu;
   final bool round;
 
   static const width = 168.0;
@@ -389,6 +408,7 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Tap(
     onTap: onTap,
+    onMenu: onMenu,
     builder: (_, h, _) => SizedBox(
       width: width,
       child: Column(
@@ -440,6 +460,7 @@ List<Widget> _albumCards(
         );
         context.appRead.go(AppState.remoteRoute('album', src, a.id));
       },
+      onMenu: (pos) => showMenu(context, pos, remoteAlbumMenu(context, src, a)),
     ),
 ];
 
@@ -467,6 +488,17 @@ List<Widget> _artistCards(
         );
         context.appRead.go(AppState.remoteRoute('artist', src, a.id));
       },
+      onMenu: (pos) => showMenu(
+        context,
+        pos,
+        remoteArtistMenu(
+          context,
+          src,
+          id: a.id,
+          name: a.name,
+          cover: a.imageUrl,
+        ),
+      ),
     ),
 ];
 
@@ -496,6 +528,8 @@ List<Widget> _playlistCards(
         );
         context.appRead.go(AppState.remoteRoute('playlist', src, p.id));
       },
+      onMenu: (pos) =>
+          showMenu(context, pos, remotePlaylistMenu(context, src, p)),
     ),
 ];
 
@@ -606,8 +640,13 @@ class RemoteHomePage extends StatelessWidget {
       req: DataReq.home(source),
       placeholder: HomeSkeleton(head: head, layout: app.homeLayout(_key)),
       frame: (n) => _Scroll(children: [...head, n]),
-      builder: (context, b) =>
-          _BrowseBody(source: source, layoutKey: _key, browse: b, head: head),
+      builder: (context, b) => _BrowseBody(
+        source: source,
+        layoutKey: _key,
+        browse: b,
+        head: head,
+        restorationKey: scrollRestoreKey(['home', source, 'vertical']),
+      ),
     );
   }
 }
@@ -619,14 +658,25 @@ class _BrowseBody extends StatelessWidget {
     required this.layoutKey,
     required this.browse,
     required this.head,
+    required this.restorationKey,
   });
-  final String source, layoutKey;
+  final String source, layoutKey, restorationKey;
   final m.Browse browse;
   final List<Widget> head;
 
   @override
   Widget build(BuildContext context) => _Scroll(
-    children: [...head, ...browseSections(context, source, layoutKey, browse)],
+    restorationKey: restorationKey,
+    children: [
+      ...head,
+      ...browseSections(
+        context,
+        source,
+        layoutKey,
+        browse,
+        restorationPrefix: ['home', source],
+      ),
+    ],
   );
 }
 
@@ -637,6 +687,7 @@ List<Widget> browseSections(
   String layoutKey,
   m.Browse browse, {
   String? family,
+  List<String> restorationPrefix = const [],
 }) {
   final secs = browse.sections
       .where(
@@ -656,8 +707,21 @@ List<Widget> browseSections(
   context.appRead.rememberHomeLayout(layoutKey, layout);
   if (family != null) context.appRead.rememberHomeLayout(family, layout);
   return [
-    for (final x in secs)
-      if (homeSection(source, x) case final w?)
+    for (final (i, x) in secs.indexed)
+      if (homeSection(
+            source,
+            x,
+            restorationKey: restorationPrefix.isEmpty
+                ? ''
+                : scrollRestoreKey([
+                    ...restorationPrefix,
+                    'shelf',
+                    i,
+                    x.style,
+                    x.title,
+                  ]),
+          )
+          case final w?)
         Padding(
           padding: EdgeInsets.only(top: x == secs.first ? 32 : 48),
           child: w,
@@ -680,7 +744,14 @@ class _Discover extends StatefulWidget {
   State<_Discover> createState() => _DiscoverState();
 }
 
+class _DiscoverMemory {
+  const _DiscoverMemory(this.page, this.tab);
+  final String page, tab;
+}
+
 class _DiscoverState extends State<_Discover> {
+  late final ScrollRestorationStore _memory;
+
   /// The page being viewed; empty is the plugin's default page.
   String _page = '';
 
@@ -714,6 +785,12 @@ class _DiscoverState extends State<_Discover> {
       : '${widget.source}/discover:$_tab';
 
   String get _barsKey => '$_layoutKey#bars';
+
+  String get _stateKey =>
+      scrollRestoreKey(['state', 'discover', widget.source, 'selection']);
+
+  void _rememberState() =>
+      _memory.writeValue(_stateKey, _DiscoverMemory(_page, _tab));
 
   // Tabs of the same kind (same part before the colon in page, e.g. style:欧美 and style:爵士) share a structure:
   // the first time a tab opens, draw the skeleton from how a tab of the same kind last looked
@@ -752,7 +829,7 @@ class _DiscoverState extends State<_Discover> {
     final serial = ++_serial;
     if (app.sources[widget.source] == null) return;
     app
-        .loadData(_req)
+        .getData(_req)
         .then(
           (v) {
             if (mounted && serial == _serial) setState(() => _got(v));
@@ -769,15 +846,26 @@ class _DiscoverState extends State<_Discover> {
     for (final t in b.tabs) {
       if (t.selected) _tab = t.page;
     }
+    _rememberState();
     final f = _familyKey;
     _remember(_barsKey, f == null ? null : '$f#bars', [
       'chips:${b.filters.where((r) => r.isNotEmpty).length}',
     ]);
   }
 
+  void _restoreState() {
+    final saved = _memory.value(_stateKey);
+    if (saved is _DiscoverMemory) {
+      _page = saved.page;
+      _tab = saved.tab;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _memory = context.appRead.scrollMemory;
+    _restoreState();
     _load();
   }
 
@@ -787,6 +875,7 @@ class _DiscoverState extends State<_Discover> {
     if (old.source != widget.source) {
       _page = _tab = '';
       _last = null;
+      _restoreState();
       _load();
       return;
     }
@@ -806,6 +895,7 @@ class _DiscoverState extends State<_Discover> {
         _expanded = false;
         _more = false;
       }
+      _rememberState();
       _load();
     });
   }
@@ -878,10 +968,20 @@ class _DiscoverState extends State<_Discover> {
           _layoutKey,
           cur,
           family: _familyKey,
+          restorationPrefix: ['discover', widget.source, _page],
         ),
       );
     }
     return _Scroll(
+      restorationKey: scrollRestoreKey([
+        'discover',
+        widget.source,
+        _page,
+        'vertical',
+      ]),
+      restoreToken: cur != null
+          ? identityHashCode(cur)
+          : (err != null ? 'error' : 'loading'),
       children: [
         ...widget.head,
         _bars(loading),
@@ -1006,6 +1106,9 @@ class _DiscoverBarsState extends State<_DiscoverBars> {
 
 String _lastQuery = '';
 
+@visibleForTesting
+void resetSearchQueryMemory() => _lastQuery = '';
+
 class RemoteSearchPage extends StatefulWidget {
   const RemoteSearchPage({super.key, required this.source});
   final String source;
@@ -1015,9 +1118,22 @@ class RemoteSearchPage extends StatefulWidget {
 }
 
 class _RemoteSearchPageState extends State<RemoteSearchPage> {
+  static const _suggestDelay = Duration(milliseconds: 250);
+  static const _suggestLimit = 8;
+
   late final _ctl = TextEditingController(text: _lastQuery);
   final _focus = FocusNode();
+  final _fieldKey = GlobalKey();
+  final _suggestionsKey = GlobalKey();
   Timer? _debounce;
+  Timer? _suggestDebounce;
+  int _suggestGen = 0;
+  List<String> _suggestions = const [];
+  int _activeSuggestion = -1;
+
+  /// The last explicitly submitted term. Programmatically filling it must not
+  /// immediately reopen the suggestions it was chosen from.
+  String? _suggestSuppressed;
 
   /// The term whose results are shown; search history when empty.
   late String _shown = _lastQuery.trim();
@@ -1025,16 +1141,39 @@ class _RemoteSearchPageState extends State<RemoteSearchPage> {
   @override
   void initState() {
     super.initState();
-    _focus.addListener(() => setState(() {}));
+    _focus.onKeyEvent = _suggestionKey;
+    _focus.addListener(_focusChanged);
     _ctl.addListener(_valueChanged);
+  }
+
+  @override
+  void didUpdateWidget(RemoteSearchPage old) {
+    super.didUpdateWidget(old);
+    if (old.source == widget.source) return;
+    _suggestSuppressed = null;
+    _cancelSuggestWork();
+    _suggestions = const [];
+    _activeSuggestion = -1;
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
+    _cancelSuggestWork();
+    _focus.removeListener(_focusChanged);
     _ctl.dispose();
     _focus.dispose();
     super.dispose();
+  }
+
+  void _focusChanged() {
+    if (!mounted) return;
+    if (!_focus.hasFocus) {
+      _cancelSuggestWork();
+      _suggestions = const [];
+      _activeSuggestion = -1;
+    }
+    setState(() {});
   }
 
   void _search() {
@@ -1045,6 +1184,146 @@ class _RemoteSearchPageState extends State<RemoteSearchPage> {
     setState(() => _shown = q);
   }
 
+  void _cancelSuggestWork() {
+    _suggestDebounce?.cancel();
+    _suggestDebounce = null;
+    _suggestGen++;
+  }
+
+  bool _supportsSuggestions(Source? s) =>
+      s?.can(Op.search) == true && s?.can(Op.suggest) == true;
+
+  void _clearSuggestions() {
+    if (_suggestions.isEmpty && _activeSuggestion == -1) return;
+    setState(() {
+      _suggestions = const [];
+      _activeSuggestion = -1;
+    });
+  }
+
+  void _hideSuggestions() {
+    _cancelSuggestWork();
+    _clearSuggestions();
+  }
+
+  void _queueSuggestions() {
+    _cancelSuggestWork();
+    _clearSuggestions();
+    final q = _ctl.text.trim();
+    final s = _src(context, widget.source);
+    if (!_focus.hasFocus ||
+        q.isEmpty ||
+        q == _suggestSuppressed ||
+        s == null ||
+        !_supportsSuggestions(s)) {
+      return;
+    }
+    _suggestDebounce = Timer(
+      _suggestDelay,
+      () => unawaited(_loadSuggestions(s, q)),
+    );
+  }
+
+  Future<void> _loadSuggestions(Source s, String query) async {
+    final ticket = ++_suggestGen;
+    List<String> got;
+    try {
+      got = await s.suggest(query);
+    } catch (_) {
+      if (mounted && ticket == _suggestGen && _ctl.text.trim() == query) {
+        _clearSuggestions();
+      }
+      return;
+    }
+    if (!mounted || ticket != _suggestGen) return;
+    final current = _src(context, widget.source);
+    if (!_focus.hasFocus ||
+        current == null ||
+        current.id != s.id ||
+        !_supportsSuggestions(current) ||
+        _ctl.text.trim() != query) {
+      return;
+    }
+
+    final seen = <String>{};
+    final out = <String>[];
+    for (final x in got) {
+      final v = x.trim();
+      if (v.isEmpty || !seen.add(v)) continue;
+      out.add(v);
+      if (out.length == _suggestLimit) break;
+    }
+    setState(() {
+      _suggestions = out;
+      _activeSuggestion = -1;
+    });
+  }
+
+  KeyEventResult _suggestionKey(FocusNode node, KeyEvent event) {
+    if (!mounted ||
+        _suggestions.isEmpty ||
+        !_supportsSuggestions(_src(context, widget.source))) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    final pressed = event is KeyDownEvent || event is KeyRepeatEvent;
+    if (!pressed) return KeyEventResult.ignored;
+    final keyboard = HardwareKeyboard.instance;
+    if (keyboard.isShiftPressed ||
+        keyboard.isControlPressed ||
+        keyboard.isMetaPressed ||
+        keyboard.isAltPressed) {
+      return KeyEventResult.ignored;
+    }
+
+    if (key == LogicalKeyboardKey.arrowDown) {
+      _moveSuggestion(1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowUp) {
+      _moveSuggestion(-1);
+      return KeyEventResult.handled;
+    }
+    if (event is KeyDownEvent &&
+        (key == LogicalKeyboardKey.enter ||
+            key == LogicalKeyboardKey.numpadEnter) &&
+        _activeSuggestion >= 0) {
+      _word(_suggestions[_activeSuggestion]);
+      return KeyEventResult.handled;
+    }
+    if (event is KeyDownEvent && key == LogicalKeyboardKey.escape) {
+      _hideSuggestions();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  void _moveSuggestion(int delta) {
+    if (_suggestions.isEmpty) return;
+    setState(() {
+      if (_activeSuggestion < 0) {
+        _activeSuggestion = delta > 0 ? 0 : _suggestions.length - 1;
+      } else {
+        _activeSuggestion = (_activeSuggestion + delta) % _suggestions.length;
+      }
+    });
+  }
+
+  bool _inside(GlobalKey key, Offset position) {
+    final r = key.currentContext?.findRenderObject();
+    if (r is! RenderBox || !r.attached) return false;
+    return (r.localToGlobal(Offset.zero) & r.size).contains(position);
+  }
+
+  void _closeSuggestionsOutside(PointerDownEvent event) {
+    if (_suggestions.isEmpty) return;
+    if (_inside(_fieldKey, event.position) ||
+        _inside(_suggestionsKey, event.position)) {
+      return;
+    }
+    _hideSuggestions();
+  }
+
   // Search 450ms after typing stops; don't search while the IME is still composing (uncommitted pinyin).
   // Watch the whole input state rather than onChanged: when a candidate is committed the text doesn't change, only composing ends,
   // so onChanged doesn't fire.
@@ -1052,16 +1331,28 @@ class _RemoteSearchPageState extends State<RemoteSearchPage> {
 
   void _valueChanged() {
     final v = _ctl.value;
-    if (v.composing.isValid) return _debounce?.cancel();
+    if (v.composing.isValid) {
+      _debounce?.cancel();
+      _hideSuggestions();
+      return;
+    }
     if (v.text == _typed) return;
     _typed = v.text;
+    if (v.text.trim() != _suggestSuppressed) _suggestSuppressed = null;
     _debounce?.cancel();
     // Cleared: go back to search history right away
-    if (v.text.trim().isEmpty) return _search();
+    if (v.text.trim().isEmpty) {
+      _search();
+      _queueSuggestions();
+      return;
+    }
     _debounce = Timer(const Duration(milliseconds: 450), _search);
+    _queueSuggestions();
   }
 
   void _word(String w) {
+    _suggestSuppressed = w.trim();
+    _hideSuggestions();
     _ctl.text = w;
     _ctl.selection = TextSelection.collapsed(offset: w.length);
     context.appRead.rememberQuery(w);
@@ -1073,47 +1364,78 @@ class _RemoteSearchPageState extends State<RemoteSearchPage> {
   Widget build(BuildContext context) {
     final app = context.app;
     final s = _src(context, widget.source);
+    final showSuggestions = _supportsSuggestions(s) && _suggestions.isNotEmpty;
     return Padding(
       padding: const EdgeInsets.fromLTRB(40, 20, 40, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Search is a top-level sidebar page, so no back button; keep the original height so the search field doesn't jump
-          const SizedBox(height: 64),
-          SearchFieldBar(
-            controller: _ctl,
-            focusNode: _focus,
-            autofocus: true,
-            placeholder: context.l10n.searchPlaceholder,
-            onSubmitted: (_) {
-              app.rememberQuery(_ctl.text);
-              _search();
-              _focus.requestFocus();
-            },
-            onClear: () {
-              _ctl.clear();
-              _search();
-              _focus.requestFocus();
-            },
-          ),
-          Expanded(
-            child: s == null
-                ? _missing(widget.source)
-                : !s.can(Op.search)
-                ? Notice(context.l10n.searchUnsupported)
-                : _shown.isEmpty
-                ? SearchIdle(source: widget.source, onWord: _word)
-                : SearchResults(
-                    key: ValueKey('${widget.source}|$_shown'),
-                    source: widget.source,
-                    query: _shown,
-                    onHit: (h) {
-                      app.rememberQuery(_shown);
-                      app.rememberHit(h);
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: _closeSuggestionsOutside,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Search is a top-level sidebar page, so no back button; keep the original height so the search field doesn't jump
+                const SizedBox(height: 64),
+                SizedBox(
+                  key: _fieldKey,
+                  child: SearchFieldBar(
+                    controller: _ctl,
+                    focusNode: _focus,
+                    autofocus: true,
+                    placeholder: context.l10n.searchPlaceholder,
+                    onSubmitted: (_) {
+                      _suggestSuppressed = _ctl.text.trim();
+                      _hideSuggestions();
+                      app.rememberQuery(_ctl.text);
+                      _search();
+                      _focus.requestFocus();
+                    },
+                    onClear: () {
+                      _suggestSuppressed = null;
+                      _ctl.clear();
+                      _hideSuggestions();
+                      _search();
+                      _focus.requestFocus();
                     },
                   ),
-          ),
-        ],
+                ),
+                Expanded(
+                  child: s == null
+                      ? _missing(widget.source)
+                      : !s.can(Op.search)
+                      ? Notice(context.l10n.searchUnsupported)
+                      : _shown.isEmpty
+                      ? SearchIdle(source: widget.source, onWord: _word)
+                      : SearchResults(
+                          key: ValueKey('${widget.source}|$_shown'),
+                          source: widget.source,
+                          query: _shown,
+                          onHit: (h) {
+                            app.rememberQuery(_shown);
+                            app.rememberHit(h);
+                          },
+                        ),
+                ),
+              ],
+            ),
+            if (showSuggestions)
+              Positioned(
+                top: 64 + kSearchFieldBarHeight + 8,
+                left: 0,
+                right: 0,
+                child: SizedBox(
+                  key: _suggestionsKey,
+                  child: SearchSuggestionsPanel(
+                    suggestions: _suggestions,
+                    activeIndex: _activeSuggestion,
+                    onSelect: _word,
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -1170,6 +1492,7 @@ class RemoteArtistPage extends StatelessWidget {
       placeholder: const ArtistSkeleton(),
       builder: (context, page) => ArtistPage(
         key: ValueKey('$source/artist/$id'),
+        restorationKey: scrollRestoreKey(['detail', 'artist', source, id]),
         data: _artistData(context.l10n, s, page),
       ),
     );
@@ -1211,6 +1534,7 @@ ArtistData _artistData(AppLocalizations l, Source s, m.ArtistPage page) {
     kind: _discKind(l, al.kind),
     date: _localDate(l, al.released),
     meta: al.trackCount > 0 ? l.countTracks(al.trackCount) : '',
+    menu: (ctx) => remoteAlbumMenu(ctx, src, al, artistFallback: a.name),
     play: (app) => playAlbum(app, al),
   );
 
@@ -1239,6 +1563,13 @@ ArtistData _artistData(AppLocalizations l, Source s, m.ArtistPage page) {
           name: r.name,
           cover: r.imageUrl,
           route: AppState.remoteRoute('artist', src, r.id),
+          menu: (ctx) => remoteArtistMenu(
+            ctx,
+            src,
+            id: r.id,
+            name: r.name,
+            cover: r.imageUrl,
+          ),
         ),
     ],
   );
@@ -1274,6 +1605,13 @@ class RemotePlaylistPage extends StatelessWidget {
         final saved = app.savedPlaylists.contains(key);
         return PlaylistPage(
           key: ValueKey('$source/playlist/$id'),
+          restorationKey: scrollRestoreKey([
+            'detail',
+            'playlist',
+            source,
+            id,
+            'tracks',
+          ]),
           data: PlaylistData(
             name: p.name,
             owner: p.owner,
@@ -1282,6 +1620,7 @@ class RemotePlaylistPage extends StatelessWidget {
             count: p.trackCount,
             from: 'playlist:$source/$id',
             editable: p.mine && !p.fixed ? id : '',
+            source: source,
             saved: saved,
             onToggleSave: canSave
                 ? () => app.toggleSavePlaylist(source, p)

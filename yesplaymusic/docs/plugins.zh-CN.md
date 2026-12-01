@@ -8,7 +8,7 @@ YesPlayMusic 本身不带任何在线音乐服务。除了本地音乐，所有�
 
 > 安全提示：插件可以访问它声明的网站和本机应用通道、读写自己的数据目录，经用户允许后还能启动本机程序。只安装你信任的插件。详见 [SECURITY.zh-CN.md](../SECURITY.zh-CN.md)。
 
-这份指南跟随 `main` 分支。尚未发布的接口包括 `host.pid`、`host.ipc`、`host.files`、`testConnection`、听歌上报和播放状态回调，以及 `AudioStream` 的 ReplayGain 字段。为 3.0.0 开发时，请参照 [3.0.0 的插件指南](https://github.com/qier222/YesPlayMusic/blob/v3.0.0/docs/plugins.md)。
+这份指南跟随 `main` 分支，涵盖 3.1.0 中的接口，包括 `host.pid`、`host.ipc`、`host.files`、`host.cache.invalidate`、`testConnection`、听歌上报和播放状态回调、`host.player`、`host.ui`、`lyricsChanged`，以及 `AudioStream` 的 ReplayGain 字段。为 3.0.0 开发时，请参照 [3.0.0 的插件指南](https://github.com/qier222/YesPlayMusic/blob/v3.0.0/docs/plugins.md)。
 
 ## 目录
 
@@ -100,7 +100,7 @@ export async function stream({ id }) {
 
 - 每次启动后第一次打开设置里的插件页时，如果后台还没检查过更新，会把所有能检查的插件查一遍。有更新的插件卡片上显示「更新」，点了会打开安装弹窗，确认后替换，设置和登录状态保留。
 - 插件卡片的 ⋯ 菜单里有「检查更新」，立即查这一个插件。
-- 插件设置弹窗的「更新」一栏可以打开「自动更新」（默认关闭）。打开后应用启动约 10 秒后查一次，之后每 6 小时查一次，有新版本就在后台下载安装。这几种情况不会自动装，仍然只在卡片上显示「更新」，等你手动确认：新版本要了旧版本没有的网络、程序或本机应用权限、要求更新的应用版本（`minAppVersion`）、插件 id 变了，或者正在播放这个插件的歌。
+- 插件设置弹窗的「更新」一栏可以打开「自动更新」（默认关闭）。打开后应用启动约 10 秒后查一次，之后每 6 小时查一次，有新版本就在后台下载安装。这几种情况不会自动装，仍然只在卡片上显示「更新」，等你手动确认：新版本要了旧版本没有的网络、程序、本机应用或播放器权限、要求更新的应用版本（`minAppVersion`）、插件 id 变了，或者正在播放这个插件的歌。
 
 发布新版本时，先改 `plugin.json` 的 `version`，再发一个 tag 和它一致的 GitHub Release（`v1.2.0` 或 `1.2.0` 都行）。
 
@@ -162,6 +162,7 @@ export async function stream({ id }) {
 | `permissions.network` | | `fetch` 能访问的主机，见下表。不写就不能联网。 |
 | `permissions.process` | | `host.spawn` 能启动的程序，见 [host.spawn](#hostspawncommand-args)。`true` 等于 `["*"]`。 |
 | `permissions.ipc` | | `host.ipc` 能连的本机通道名字，见 [host.ipc](#hostipcconnectname)。 |
+| `permissions.player` | | 只读播放器权限。只支持 `"state"`（当前歌曲、播放/暂停和进度）和 `"lyrics"`（当前歌词及 `lyricsChanged` 事件）。写了不认识的值会让清单校验失败。 |
 | `settings` | | 插件卡片上点「设置」打开的弹窗里显示的设置项。值始终是字符串（`boolean` 是 `"true"` / `""`）。`type` 可以是 `text`（默认）、`password`、`boolean`、`select`。`help` 是说明，`link` 是一个「去获取」链接。 |
 | `navigation` | | 侧边栏条目：`{ "builtin": "home" \| "liked" \| "savedAlbums" \| "stations" \| "shows" }`，或 `{ "title", "page", "icon" }` 打开插件的 `browse(page)`。 |
 | `searchKinds` | | 搜索支持的分类列表，可选值 `tracks`、`albums`、`artists`、`playlists`。不写时按插件导出的函数推断（始终包含 `tracks`，导出 `album` / `artist` / `playlist` 则包含对应分类）；不支持的分类在搜索页会直接隐藏对应标签页。 |
@@ -206,6 +207,7 @@ export async function stream({ id }) {
 | `host.dataDir` | 插件数据目录的绝对路径。 |
 | `host.pid` | 应用的进程 id。 |
 | `host.storage.get(key)` / `.set(key, value)` / `.remove(key)` | 同步的键值存储，值是任意 JSON。存在 `storage.json`（整个最多 8 MB），适合放登录状态、缓存。 |
+| `host.cache.invalidate(paths?)` | 让这个插件的缓存失效（不会碰其他源）：不传参数表示全部，也可以传一个字符串或字符串数组指定逻辑路径。见[缓存](#缓存)。 |
 | `host.files.write(name, data)` | 把 `data`（字符串按 UTF-8 存，或 `Uint8Array` / `ArrayBuffer`）写进插件数据目录下的 `files/<name>`，返回它的 `file://` 地址，可以直接当 `imageUrl` 或 `AudioStream.url` 用。`name` 是相对路径，可以带子目录（`covers/1.jpg`），不能有 `..`、`:`、空段或开头的 `/`。单个文件最大 32 MB。适合存封面和放不进 `storage` 的大块数据。 |
 | `host.files.read(name)` / `.readText(name)` | 读 `files/<name>`，返回 `Uint8Array` / 字符串，没有这个文件返回 `null`。 |
 | `host.files.url(name)` | 文件存在时返回它的 `file://` 地址，否则 `null`。 |
@@ -217,9 +219,50 @@ export async function stream({ id }) {
 | `host.crypto.md5(text)` | 返回十六进制字符串。 |
 | `host.crypto.aesEcbEncrypt(key, text)` | AES-128-ECB + PKCS7，返回十六进制字符串。 |
 | `host.signInPrompt({ qr, text })` | 在应用的登录弹窗里显示二维码（`qr` 是要编码的内容）和一句说明。在 `signIn` 里反复调用来更新状态（比如「已扫码，请在手机上确认」）。 |
-| `host.webSignIn({ url, cookiesOf, until, userAgent })` | 在一个独立的小浏览器窗口里打开服务自己的登录页。等 `until` 里列的 Cookie 都出现后关窗，返回 `{ cookie }`（访问 `cookiesOf` 时会带的 `Cookie` 请求头）。`cookiesOf` 必须在 `permissions.network` 里。窗口用不落盘的独立存储。用户关掉窗口时抛错。目前只有 macOS 支持，其他系统会抛错，请准备二维码或手动填 Cookie 的方案。 |
+| `host.webSignIn({ url, cookiesOf, until, userAgent })` | 在一个独立的小浏览器窗口里打开服务自己的登录页。等 `until` 里列的 Cookie 都出现后关窗，返回 `{ cookie }`（访问 `cookiesOf` 时会带的 `Cookie` 请求头）。`cookiesOf` 必须在 `permissions.network` 里。用户关掉窗口时抛错。支持 macOS、Windows、Linux。Windows 需要足够新的 WebView2 Runtime，应用不会替你安装。Linux 通过单独的小助手进程使用 WebKitGTK 4.1（运行时需要 `libwebkit2gtk-4.1-0`）；没有它时只有 `host.webSignIn` 会失败，应用本身仍能运行。每次登录都用互不共享、不落盘的浏览状态：macOS 用 non-persistent store，Windows 用 InPrivate WebView2 加一次性临时 profile 目录，Linux 用 ephemeral WebKit context。WebView2 即使 InPrivate 也可能在磁盘上创建临时 profile 外壳；应用会延迟并重试、尽量删掉，若仍有残留，会在创建它的应用进程退出后、下一次登录前按所有权校验清扫。其他系统或运行库缺失时仍要准备二维码或手动填 Cookie 的方案。 |
 | `host.spawn(command, args)` | 见下文。 |
 | `host.ipc.connect(name)` | 见下文。 |
+| `host.player.current()` | 只读的当前播放状态快照，见下文。需要 `permissions.player` 包含 `"state"`。 |
+| `host.player.lyrics()` | 只读的当前歌词快照，见下文。需要 `permissions.player` 包含 `"lyrics"`。 |
+| `host.ui.toast(text)` | 显示一条带插件名字的短提示。即发即忘，不需要权限。 |
+| `host.ui.dialog(options)` | 显示带插件名字的确认弹窗，返回 `Promise<boolean>`。不需要权限。 |
+
+### host.ui.toast(text) 和 host.ui.dialog(options)
+
+这两个简单的界面能力对所有已安装插件开放，不需要在 `permissions` 里声明任何东西，也没有 `permissions.ui` 这项权限。
+
+```js
+host.ui.toast("歌单已同步");
+
+const ok = await host.ui.dialog({
+  title: "覆盖本地歌单？",
+  message: "服务器上的版本多了 12 首歌。",
+  confirmText: "覆盖",
+  cancelText: "保留我的",
+  danger: true,
+});
+if (ok) {
+  // 用户明确点了确认按钮，或按下了 Enter。
+}
+```
+
+`toast(text)` 是同步、即发即忘的：合法文本会立刻派发给宿主，不会等提示显示或消失。调用没有频率限制；调用很密集时，新提示可以像应用自己的提示一样替换正在显示的提示。提示文本会显示为 `插件名 · text`，插件名取插件的显示名称。
+
+`dialog(options)` 返回 Promise。只有用户明确确认（点确认按钮或按 Enter）时才得到 `true`；点取消、按 Esc、点击遮罩，以及插件在弹窗显示或排队期间被停用、重新加载、卸载，都得到 `false`。每个已接受的请求只会完成一次。插件开始关闭后，不再接受新的弹窗请求；尚未被接受的调用会以 `ui.dialog: plugin is closing` 拒绝，不会显示或进入队列。
+
+`options` 的形状：
+
+| 字段 | 类型 | 限制 | 说明 |
+| --- | --- | --- | --- |
+| `title` | 字符串，必填 | 80 个字符 | 弹窗标题。缺失、为空或类型不对会抛错。 |
+| `message` | 字符串，可选 | 1000 个字符 | 正文。按纯文本渲染，不支持 HTML 或 Markdown。 |
+| `confirmText` | 字符串，可选 | 24 个字符 | 确认按钮文字；省略时使用应用界面语言的「确认」。 |
+| `cancelText` | 字符串，可选 | 24 个字符 | 取消按钮文字；省略时使用应用界面语言的「取消」。 |
+| `danger` | 布尔值，可选 | | 为 `true` 时使用危险操作的样式；默认 `false`。 |
+
+类型不对、缺少标题、字符串超长都会抛错，不会静默截断。弹窗没有输入框，最多只有上面两个按钮，也不能使用插件提供的颜色或图标。每个弹窗都有应用固定渲染的来源标签，标明它来自哪个插件，插件不能隐藏。
+
+弹窗会串行显示。同一时间最多显示一个插件弹窗；除正在显示的弹窗外，每个插件最多再排 2 个，全局最多排 5 个。超过限制的调用会抛错，不会进入队列。
 
 ### host.spawn(command, args)
 
@@ -256,6 +299,102 @@ export async function stream({ id }) {
 | `close()` | 关闭连接。 |
 
 读写按调用顺序一个个完成（Windows 的管道上，读着的时候写不进去），所以请在需要回复时才 `read()`。每个插件同时最多 4 个连接，插件停止时会一起关闭。
+
+
+### host.player.current() 和 host.player.lyrics()
+
+这两个只读快照 API 从 3.1.0 起可用。它们面向桥接型插件：插件把状态转发给本机的另一个歌词应用。API **不**提供桌面窗口、悬浮层 UI、任意插件 UI，也不提供播放控制（没有 `playPause`、`next`、`seek` 这类 host API）。
+
+`host.player.current()` 需要 `permissions.player` 包含 `"state"`，返回 Promise，值形如：
+
+```js
+{
+  track: {
+    source: "netease",
+    id: "123",
+    name: "Song",
+    artists: [{ id: "a", name: "Artist" }],
+    album: { id: "al", name: "Album", imageUrl: "https://example.com/cover.jpg" },
+    duration: 213000,
+    url: "https://example.com/track/123"
+  },
+  playing: true,
+  position: 62340,
+  duration: 213000,
+  updatedAt: 1795952400000
+}
+```
+
+`track` 是公开的 `Track` JSON；什么都没在放时是 `null`。`position` 和 `duration` 都是整数毫秒；时长未知时省略 `duration`（沿用应用的紧凑 JSON 约定）。`updatedAt` 是组装这个快照时的 Unix epoch 毫秒。这里刻意不提供高频进度流。`playing` 为 true 时，外部应用可以这样估算当前进度：
+
+```text
+估算进度 = position + (now - updatedAt)
+```
+
+`host.player.lyrics()` 需要 `permissions.player` 包含 `"lyrics"`，返回 Promise，值形如：
+
+```js
+{
+  track: { /* 同一个公开 Track 形状，或 null */ },
+  loading: false,
+  lyrics: {
+    lrc: "[00:12.00]第一句\n[00:15.50]第二句",
+    translation: "[00:12.00]translation",
+    lines: [
+      {
+        start: 12000,
+        end: 15500,
+        text: "第一句",
+        translation: "translation",
+        words: [{ start: 12000, end: 12400, text: "第" }]
+      }
+    ]
+  }
+}
+```
+
+什么都没在放时 `track` 是 `null`；什么都没在放、源不支持歌词、加载失败或这首歌没有歌词时，`lyrics` 是 `null`。只有应用还在抓取当前歌曲的歌词时 `loading` 才是 true；这个 API 不会等待抓取结束。`lrc` 和 `translation` 是源给的原始 LRC 文本。`lines` 是应用整理后的逐行结构（如果可用）：`start` 一定是毫秒，`end` 未知时省略，为空的可选字符串和数组也会省略。返回内容只含公开的歌曲和歌词数据，不含队列、设置、Cookie、凭据、插件存储或内部对象。
+
+桥接插件可以通过已经获准使用的本地通道转发 newline-delimited JSON。下面的例子是说明性的、完全离线：外部歌词应用自己监听名为 `example-lyrics` 的本地套接字/管道，插件声明这两组权限：
+
+```json
+{
+  "permissions": {
+    "player": ["state", "lyrics"],
+    "ipc": ["example-lyrics"]
+  }
+}
+```
+
+```js
+const encoder = new TextEncoder();
+let conn;
+
+async function send(type, payload) {
+  try {
+    conn ??= await host.ipc.connect("example-lyrics");
+    const line = JSON.stringify({ type, ...payload }) + "\n";
+    await conn.write(encoder.encode(line));
+  } catch (e) {
+    // 外部应用可能没开：丢掉这次更新，下次再重连。
+    try { conn?.close(); } catch {}
+    conn = null;
+  }
+}
+
+// 插件启动时先取一次快照；之后由 lyricsChanged 推送更新。
+setTimeout(async () => send("lyrics", await host.player.lyrics()), 0);
+
+export async function lyricsChanged(snapshot) {
+  await send("lyrics", snapshot);
+}
+
+// 可选的粗粒度播放状态同步。没有高频进度流；
+// playing 时接收方用 position + (Date.now() - updatedAt) 自己估算。
+export async function playback() {
+  await send("state", await host.player.current());
+}
+```
 
 ## 导出的函数
 
@@ -311,6 +450,8 @@ export async function stream({ id }) {
 | `removeFromPlaylist` | `{ id, trackIds }` | |
 | `movePlaylistTrack` | `{ id, from, to }` | |
 
+在 `movePlaylistTrack` 中，`to` 是移除 `from` 处的项目后，被移动项目最终所在的从零开始的位置。
+
 ### 播放
 
 | 函数 | 参数 | 返回 | 说明 |
@@ -342,9 +483,10 @@ export async function stream({ id }) {
 | --- | --- | --- | --- |
 | `nowPlaying` | `{ track }` | | 一首歌开始播放。 |
 | `scrobble` | `{ track, startedAt, played }` | | 一首歌听够了，应该记进听歌记录。`startedAt` 是开始播放的时刻（UTC 的 ISO 8601），`played` 是实际听了多久（毫秒）。 |
-| `playback` | `{ track, playing, position }` | | 播放状态变了：换歌、播放 / 暂停、拖进度、停止。`track` 为 `null` 表示什么都没在放，`position` 是此刻的进度（毫秒）。连续的变化只发最后一次。适合用来显示 Discord 这类「正在听」状态。 |
+| `playback` | `{ track, playing, position }` | | 播放状态变了：换歌、播放 / 暂停、拖进度、停止。`track` 为 `null` 表示什么都没在放，`position` 是此刻的进度（毫秒）。连续的变化只发最后一次。适合用来显示 Discord 这类「正在听」状态。这个已有事件不需要播放器权限。 |
+| `lyricsChanged` | `{ track, loading, lyrics }` | | 当前歌曲的歌词加载结束（成功、为空或失败），或已加载的歌词因换歌 / 换源而变化。参数形状和 `host.player.lyrics()` 相同。每次歌词加载 / 变化最多发一次，不会按播放帧或逐行高亮发送。需要插件导出它，并且 `permissions.player` 包含 `"lyrics"`。从 3.1.0 起可用。 |
 
-和其他函数不同，这三个函数**不管歌来自哪个源都会调用**：本地音乐、其他插件的歌都算，只要插件启用着、导出了它们就会收到。所以只做听歌上报、不提供任何音乐的插件也可以，它不会出现在「音乐来源」里。`track.source` 是歌曲所属的源（`local` 是本地音乐）。
+和其他函数不同，这些事件**不管歌来自哪个源都会调用**：本地音乐、其他插件的歌都算，只要插件启用着、导出了 `nowPlaying`、`scrobble` 或 `playback` 就会收到；`lyricsChanged` 还需要 `"lyrics"` 播放器权限。所以只做听歌上报、不提供任何音乐的插件也可以，它不会出现在「音乐来源」里。`track.source` 是歌曲所属的源（`local` 是本地音乐）。
 
 什么时候算「听够了」沿用 Last.fm 的规则：短于 30 秒的歌不上报；实际听了一半或 4 分钟（先到哪个算哪个）就上报，拖进度条跳过的部分不算。一首歌每放一遍最多上报一次。
 
@@ -397,7 +539,9 @@ export const scrobble = ({ track, startedAt }) =>
   submit("single", track, Math.floor(Date.parse(startedAt) / 1000));
 ```
 
-对接 Last.fm 时：从 2026 年 12 月 1 日起，Last.fm 的 API key 要求持有者订阅 Last.fm Pro，费用由**插件作者**（key 的持有者）承担，用户不需要 Pro。签名用的 `api_sig` 可以用 `host.crypto.md5` 算。官方的 [Last.fm 插件](https://github.com/qier222/ypm-plugin-lastfm) 让用户填自己的 API key，可以参考。
+对接 Last.fm 时：政策从 2026 年 12 月 1 日起调整，但听歌上报需要的方法仍然不需要 Last.fm Pro：`track.scrobble`、`track.updateNowPlaying`、`track.removeNowPlaying`、`auth.getSession` 和 `auth.getToken`。从该日起，创建新的 API key 需要持有者订阅 Pro，但已有的 key 在 Pro 到期后仍能继续用于听歌上报。`user.getRecentTracks` 等读取接口仍需要 Pro。签名用的 `api_sig` 可以用 `host.crypto.md5` 算。
+
+官方的 [Last.fm 插件](https://github.com/qier222/ypm-plugin-lastfm) 默认使用 YesPlayMusic 的应用凭据，也可以在设置中改用自己的 API key/shared secret 覆盖。嵌入桌面客户端的应用凭据不可能真正保密：任何人都能从开源客户端中提取；它们只是用来标识应用，用户授权的仍然只是自己的 Last.fm 账号。
 
 ## 数据结构
 
@@ -546,6 +690,36 @@ throw e;
 
 应用会缓存插件返回的数据，下次打开先显示旧数据、后台再取新的：首页 5 分钟、专辑 1 天、歌手 1 小时、歌单 10 分钟、歌词很久、搜索 5 分钟（不存盘）；喜欢的歌、自己的歌单、音乐库和个人主页每次打开都重取。换账号后缓存会分开。插件自己不需要做页面级的缓存。
 
+### host.cache.invalidate（3.1.0 起）
+
+当远端数据变了——比如在另一台设备上改了歌单、服务方调整了首页——插件可以让应用里缓存的旧副本失效，而不是等它自然过期：
+
+```js
+host.cache.invalidate();                   // 这个插件的所有缓存
+host.cache.invalidate("playlist/123");     // 某一个歌单
+host.cache.invalidate(["home", "browse"]); // 一次失效多条路径
+```
+
+- 参数可以省略：不传、一个字符串或字符串数组（最多 32 条）都可以，其他类型会抛 `TypeError`；空数组什么都不做。
+- 失效范围仅限调用者自己：永远不会碰本地音乐或其他插件的缓存，也不会删除插件自己的 storage、设置、文件或登录状态。
+- 匹配跨越所有账号和界面语言的命名空间：失效 `playlist/123` 会同时清掉其他账号、其他界面语言下的副本。账号隔离本身不变——新数据仍按账号分别拉取和存放。
+- 路径按前缀匹配：`playlist` 让所有歌单详情失效，`playlist/123` 只针对一个（不会匹配 `playlist/1234`）；`browse` 让所有浏览页失效，`browse/charts` 只针对该页。支持的根：
+
+| 路径 | 覆盖范围 |
+| --- | --- |
+| `home` | 首页（没有子路径） |
+| `browse`、`browse/<page>` | 浏览页 |
+| `profile` | 插件自己的个人主页（没有子路径） |
+| `hotSearches` | 热搜（没有子路径） |
+| `library`、`library/tracks`、`library/albums`、`library/artists`、`library/playlists` | 音乐库；同时丢弃内存里的音乐库快照，下次打开会重新加载 |
+| `album/<id>`、`artist/<id>`、`playlist/<id>` | 详情页；裸根可以当前缀用（`artist` 覆盖所有歌手） |
+| `lyrics/<id>`、`similar/<id>` | 歌词和相似歌曲；裸根可以当前缀用 |
+| `stream`、`stream/<trackId>` | 缓存的音频文件：`stream/<trackId>` 针对一首歌，`stream` 覆盖插件的所有音频缓存。同时丢弃匹配的预加载流并取消进行中的匹配下载 |
+
+- 非法路径、未知的根、`home`/`profile`/`hotSearches` 的子路径都会同步抛错，拼写错误在开发时就能发现。
+- 调用是即发即忘的：宿主接受失效请求后就返回，不会等重新拉取。页面会在下次显示时按原有的新鲜度规则重新拉取——失效不会为没人看的页面引发请求风暴。
+- 突发调用会被合并和限速：100 毫秒内的调用合并成一次失效，每个插件每秒最多应用一次（后来的调用排队而不是丢弃），排队中不同路径超过 64 条时折叠成对整个插件缓存的失效。
+
 ## 限制
 
 | 项 | 限制 |
@@ -567,5 +741,7 @@ throw e;
   - macOS：`/Applications/YesPlayMusic.app/Contents/MacOS/YesPlayMusic`
   - Windows：在 PowerShell 里运行 `YesPlayMusic.exe`
   - Linux：在终端运行 `yesplaymusic`
+- 在 设置 → 插件 → 插件菜单 →「诊断日志」里可以查看这个插件本次运行期间的日志。里面包括 `console.*` 输出、生命周期事件（加载、加载失败、自动重启、停止原因），以及应用调用插件操作的记录：操作名、耗时、成功或失败。展开错误可以看到插件调用栈（如果有）。
+- 诊断日志有上限（每个插件最多 300 条或 256 KiB，连续重复会合并计数），只保存在内存里，应用退出后清空，也不会发送到统计。调用追踪永远不会记录参数和返回值，所以登录数据、Cookie、令牌、歌曲数据和评论内容不会出现在里面。不过 `console.*` 的内容由插件自己控制，仍然可能包含敏感信息，请不要把它们写进日志。
 - 改了插件代码后，在 设置 → 插件 里点「重新加载」。
-- 插件加载失败（`plugin.json` 写错、入口模块语法错误、`minAppVersion` 不满足等）的原因会显示在设置页的插件卡片上。
+- 插件加载失败（`plugin.json` 写错、入口模块语法错误、`minAppVersion` 不满足等）的原因会显示在设置页的插件卡片和「诊断日志」里。

@@ -373,6 +373,28 @@ const unsupported = (name) => () => {
   e.code = "unsupported";
   throw e;
 };
+const normalizeUiDialogOptions = (options) => {
+  if (options === null || typeof options !== "object" || Array.isArray(options)) {
+    throw new TypeError("ui.dialog: options must be an object");
+  }
+  const out = {};
+  for (const key of ["title", "message", "confirmText", "cancelText"]) {
+    const value = options[key];
+    if (value !== undefined) {
+      if (typeof value !== "string") {
+        throw new TypeError(`ui.dialog: ${key} must be a string`);
+      }
+      out[key] = value;
+    }
+  }
+  if (options.danger !== undefined) {
+    if (typeof options.danger !== "boolean") {
+      throw new TypeError("ui.dialog: danger must be a boolean");
+    }
+    out.danger = options.danger;
+  }
+  return out;
+};
 g.host = Object.freeze({
   platform: info.platform,
   arch: info.arch,
@@ -383,6 +405,16 @@ g.host = Object.freeze({
     get: (key) => sync("storage.get", { key: String(key) }),
     set: (key, value) => { sync("storage.set", { key: String(key), value: value === undefined ? null : value }); },
     remove: (key) => { sync("storage.remove", { key: String(key) }); },
+  }),
+  cache: Object.freeze({
+    invalidate: (paths) => {
+      let out;
+      if (paths === undefined) out = null;
+      else if (typeof paths === "string") out = [paths];
+      else if (Array.isArray(paths) && paths.every((x) => typeof x === "string")) out = [...paths];
+      else throw new TypeError("host.cache.invalidate expects no argument, a string, or an array of strings");
+      sync("cache.invalidate", { paths: out });
+    },
   }),
   files: Object.freeze({
     write: (name, data) => sync("files.write", typeof data === "string"
@@ -397,6 +429,18 @@ g.host = Object.freeze({
   t: (text) => sync("t", { text: String(text) }),
   setting: (key) => sync("setting", { key: String(key) }),
   openURL: (url) => { sync("openURL", { url: String(url) }); },
+  player: Object.freeze({
+    current: () => later("player.current", {}).promise,
+    lyrics: () => later("player.lyrics", {}).promise,
+  }),
+  ui: Object.freeze({
+    toast: (text) => {
+      if (text === undefined || text === null) throw new TypeError("ui.toast: text is required");
+      if (typeof text !== "string") throw new TypeError("ui.toast: text must be a string");
+      sync("ui.toast", { text });
+    },
+    dialog: (options) => later("ui.dialog", { options: normalizeUiDialogOptions(options) }).promise,
+  }),
   crypto: Object.freeze({
     md5: (text) => sync("md5", { text: String(text) }),
     aesEcbEncrypt: (key, text) => sync("aesEcbEncrypt", { key: String(key), text: String(text) }),
@@ -467,6 +511,7 @@ Object.defineProperty(g, "__ypm", { value: Object.freeze({
     (e) => settle(0, false, {
       message: (e && e.name ? e.name + ": " : "") + (e && e.message !== undefined ? e.message : fmt(e)) +
         (e && e.stack ? " (" + String(e.stack).trim().split("\n")[0].trim().replace(/^at /, "") + ")" : ""),
+      stack: e && e.stack ? String(e.stack) : "",
     }),
   ),
   call: (id, name, params) => {

@@ -6,6 +6,7 @@ import '../cover_color.dart';
 import '../data.dart';
 import '../l10n/l10n.dart';
 import '../menus.dart';
+import '../music/source.dart';
 import '../sort_order.dart';
 import '../state.dart';
 import '../theme.dart';
@@ -26,12 +27,16 @@ class PlaylistData {
     this.from = '',
     this.tags = const [],
     this.editable = '',
+    this.source = '',
     this.saved = false,
     this.onToggleSave,
   });
 
   /// The id in the source of the user's own playlist: enables "Remove from playlist" in the context menu. Empty for other people's playlists.
   final String editable;
+
+  /// Source this playlist belongs to.
+  final String source;
 
   final bool saved;
   final VoidCallback? onToggleSave;
@@ -50,11 +55,109 @@ class PlaylistData {
 
   int get total => count > 0 ? count : rows.length;
   int get seconds => rows.fold(0, (a, r) => a + r.track.seconds);
+
+  PlaylistData copyWith({String? name}) => PlaylistData(
+    name: name ?? this.name,
+    owner: owner,
+    description: description,
+    cover: cover,
+    rows: rows,
+    count: count,
+    from: from,
+    tags: tags,
+    editable: editable,
+    source: source,
+    saved: saved,
+    onToggleSave: onToggleSave,
+  );
+}
+
+class _PlEntry {
+  const _PlEntry(this.id, this.track, this.added);
+  final int id;
+  final Track track;
+  final String added;
+}
+
+/// Caches the expensive filtered/sorted row projection used by the playlist
+/// page. [revision] must change whenever input membership, order, removal
+/// state, or row content can change without changing [input] identity.
+class PlaylistRowCache<T> {
+  List<T>? _input;
+  int? _revision;
+  int? _sort;
+  bool? _descending;
+  String? _locale;
+  List<(T, String)>? _prepared;
+
+  String? _query;
+  List<T>? _rows;
+
+  List<T> prepare({
+    required List<T> input,
+    required int revision,
+    required String query,
+    required int sort,
+    bool descending = false,
+    required String locale,
+    required String Function(T row) title,
+    required String Function(T row) artist,
+    required String Function(T row) album,
+  }) {
+    final q = query.trim().toLowerCase();
+    final cached = _rows;
+    if (cached != null &&
+        identical(input, _input) &&
+        revision == _revision &&
+        q == _query &&
+        sort == _sort &&
+        descending == _descending &&
+        locale == _locale) {
+      return cached;
+    }
+
+    var prepared = _prepared;
+    if (prepared == null ||
+        !identical(input, _input) ||
+        revision != _revision ||
+        sort != _sort ||
+        descending != _descending ||
+        locale != _locale) {
+      // Keep the lowercase search text and the expensive Pinyin ordering with
+      // the unfiltered rows. Filtering a stably sorted list afterwards gives
+      // the same order as sorting the filtered subset, while typing in the
+      // filter box no longer repeats the sort.
+      prepared = [
+        for (final row in input)
+          (row, '${title(row)} ${artist(row)} ${album(row)}'.toLowerCase()),
+      ];
+      if (sort == 1) {
+        sortByPinyin(prepared, (p) => title(p.$1), descending: descending);
+      }
+      if (sort == 2) {
+        sortByPinyin(prepared, (p) => album(p.$1), descending: descending);
+      }
+      _input = input;
+      _revision = revision;
+      _sort = sort;
+      _descending = descending;
+      _locale = locale;
+      _prepared = prepared;
+    }
+
+    final rows = [
+      for (final (row, search) in prepared)
+        if (q.isEmpty || search.contains(q)) row,
+    ];
+    _query = q;
+    return _rows = rows;
+  }
 }
 
 class PlaylistPage extends StatefulWidget {
-  const PlaylistPage({super.key, required this.data});
+  const PlaylistPage({super.key, required this.data, this.restorationKey = ''});
   final PlaylistData data;
+  final String restorationKey;
 
   @override
   State<PlaylistPage> createState() => _PlaylistPageState();
@@ -63,37 +166,219 @@ class PlaylistPage extends StatefulWidget {
 class _PlaylistPageState extends State<PlaylistPage> {
   final _filter = TextEditingController();
   final _focus = FocusNode();
+  late final ScrollController _tracksScroll;
   int _sort = 0;
+  bool _sortDescending = false;
+
+  /// Rows in source order, with stable local ids so drag reordering keeps row
+  /// state even when the same track appears more than once.
+  var _entries = <_PlEntry>[];
+  var _nextEntryId = 0;
+  var _entriesRevision = 0;
+  var _baseRowsRevision = -1;
+  List<_PlEntry>? _baseRowsCache;
+  final _rowCache = PlaylistRowCache<_PlEntry>();
+  List<int>? _orderOverride;
+  String? _nameOverride;
+  bool _moving = false;
+
+  /// Songs (keys) removed from the playlist this time; removed from the list right away.
+  final _removed = <String>{};
+
+  static bool _sameIds(List<int> a, List<int> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  void _syncEntries(List<({Track track, String added})> rows) {
+    final incomingKeys = {for (final r in rows) r.track.key};
+    _removed.removeWhere((k) => !incomingKeys.contains(k));
+
+    // Match refreshed rows back to their stable ids by track key. Duplicate
+    // copies of the same song are interchangeable for display purposes.
+    final pools = <String, List<_PlEntry>>{};
+    for (final e in _entries) {
+      pools.putIfAbsent(e.track.key, () => []).add(e);
+    }
+    final matched = <_PlEntry>[];
+    for (final r in rows) {
+      final pool = pools[r.track.key];
+      final id = pool != null && pool.isNotEmpty
+          ? pool.removeAt(0).id
+          : ++_nextEntryId;
+      matched.add(_PlEntry(id, r.track, r.added));
+    }
+
+    final override = _orderOverride;
+    if (override == null) {
+      _entries = matched;
+    } else {
+      final byId = {for (final e in matched) e.id: e};
+      final overrideIds = [
+        for (final id in override)
+          if (byId.containsKey(id)) id,
+      ];
+      final incomingIds = [for (final e in matched) e.id];
+      if (_sameIds(incomingIds, overrideIds)) {
+        // The freshly loaded source order caught up with the user's order.
+        _orderOverride = null;
+        _entries = matched;
+      } else {
+        final used = <int>{};
+        final ordered = <_PlEntry>[];
+        for (final id in overrideIds) {
+          used.add(id);
+          ordered.add(byId[id]!);
+        }
+        ordered.addAll(matched.where((e) => !used.contains(e.id)));
+        _entries = ordered;
+        _orderOverride = [for (final e in ordered) e.id];
+      }
+    }
+    _entriesRevision++;
+  }
 
   @override
   void initState() {
     super.initState();
+    _syncEntries(widget.data.rows);
+    _tracksScroll = widget.restorationKey.isEmpty
+        ? ScrollController()
+        : RestoredScrollController(
+            store: context.appRead.scrollMemory,
+            restorationKey: _tracksRestorationKey,
+          );
     _focus.addListener(() => setState(() {}));
   }
 
   @override
+  void didUpdateWidget(PlaylistPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.data.rows, widget.data.rows)) {
+      _syncEntries(widget.data.rows);
+    }
+    if (_tracksScroll is RestoredScrollController &&
+        widget.restorationKey.isNotEmpty) {
+      _tracksScroll.retune(_tracksRestorationKey);
+    }
+  }
+
+  @override
   void dispose() {
+    _tracksScroll.dispose();
     _filter.dispose();
     _focus.dispose();
     super.dispose();
   }
 
-  PlaylistData get _data => widget.data;
+  PlaylistData get _data =>
+      widget.data.copyWith(name: _nameOverride ?? widget.data.name);
 
-  /// Songs (keys) removed from the playlist this time; removed from the list right away.
-  final _removed = <String>{};
+  List<_PlEntry> get _baseRows {
+    final cached = _baseRowsCache;
+    if (cached != null && _baseRowsRevision == _entriesRevision) return cached;
+    final rows = [
+      for (final e in _entries)
+        if (!_removed.contains(e.track.key)) e,
+    ];
+    _baseRowsRevision = _entriesRevision;
+    return _baseRowsCache = rows;
+  }
 
-  List<({Track track, String added})> get _rows {
-    final q = _filter.text.trim().toLowerCase();
-    final rows = _data.rows.where((r) {
-      final t = r.track;
-      if (_removed.contains(t.key)) return false;
-      return q.isEmpty ||
-          '${t.title} ${t.artist} ${t.album}'.toLowerCase().contains(q);
-    }).toList();
-    if (_sort == 1) sortByPinyin(rows, (r) => r.track.title);
-    if (_sort == 2) sortByPinyin(rows, (r) => r.track.album);
-    return rows;
+  String get _tracksRestorationKey =>
+      '${widget.restorationKey}|sort|$_sort|${_sortDescending ? 'desc' : 'asc'}';
+
+  void _chooseSort(int index) {
+    setState(() {
+      if (index != 0 && index == _sort) {
+        _sortDescending = !_sortDescending;
+      } else {
+        _sort = index;
+        _sortDescending = false;
+      }
+    });
+  }
+
+  List<_PlEntry> _rowsFor(Locale locale) => _rowCache.prepare(
+    input: _baseRows,
+    revision: _entriesRevision,
+    query: _filter.text,
+    sort: _sort,
+    descending: _sortDescending,
+    locale: locale.toLanguageTag(),
+    title: (r) => r.track.title,
+    artist: (r) => r.track.artist,
+    album: (r) => r.track.album,
+  );
+
+  bool get _canReorder {
+    final s = context.appRead.sources[_data.source];
+    return _data.editable.isNotEmpty &&
+        _removed.isEmpty &&
+        _sort == 0 &&
+        _filter.text.trim().isEmpty &&
+        (s?.can(Op.movePlaylistTrack) ?? false);
+  }
+
+  void _writeOrder(List<int> ids) {
+    final byId = {for (final e in _entries) e.id: e};
+    final used = <int>{};
+    final ordered = <_PlEntry>[];
+    for (final id in ids) {
+      final e = byId[id];
+      if (e != null && used.add(id)) ordered.add(e);
+    }
+    ordered.addAll(_entries.where((e) => !used.contains(e.id)));
+    _entries = ordered;
+    _orderOverride = [for (final e in ordered) e.id];
+    _entriesRevision++;
+  }
+
+  Future<void> _reorder(int oldIndex, int newIndex) async {
+    if (!_canReorder || _moving) return;
+    final base = _baseRows;
+    if (oldIndex < 0 ||
+        newIndex < 0 ||
+        oldIndex >= base.length ||
+        newIndex >= base.length) {
+      return;
+    }
+    final before = [for (final e in base) e.id];
+    final reordered = List<_PlEntry>.of(base);
+    final row = reordered.removeAt(oldIndex);
+    reordered.insert(newIndex, row);
+    final after = [for (final e in reordered) e.id];
+    final app = context.appRead;
+    final d = _data;
+    setState(() {
+      _moving = true;
+      _writeOrder(after);
+    });
+    final ok = await app.movePlaylistTrack(
+      d.source,
+      d.editable,
+      oldIndex,
+      newIndex,
+    );
+    if (!mounted) return;
+    setState(() {
+      _moving = false;
+      if (!ok) _writeOrder(before);
+    });
+  }
+
+  Future<void> _rename() async {
+    final d = _data;
+    final name = await renamePlaylistFlow(
+      context,
+      source: d.source,
+      id: d.editable,
+      currentName: d.name,
+    );
+    if (name != null && mounted) setState(() => _nameOverride = name);
   }
 
   /// Plays this playlist from [t]; songs that can't be played are left out of the queue. For [shuffled] see [AppState.playList].
@@ -101,7 +386,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
     final app = context.appRead;
     final d = _data;
     final ok = [
-      for (final r in d.rows)
+      for (final r in _baseRows)
         if (!(r.track.ref?.unavailable ?? false)) r.track,
     ];
     if (ok.isEmpty) return;
@@ -114,11 +399,109 @@ class _PlaylistPageState extends State<PlaylistPage> {
     );
   }
 
+  Widget _dragProxy(Widget child, int index, Animation<double> animation) {
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (_, child) {
+        final t = Curves.easeOut.transform(animation.value);
+        return Transform.scale(
+          scale: 1 + t * 0.015,
+          child: Container(
+            decoration: squircle(
+              12,
+              color: P.surface,
+              shadows: [
+                BoxShadow(
+                  color: ba(0.35),
+                  blurRadius: 28,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: child,
+          ),
+        );
+      },
+      child: child,
+    );
+  }
+
+  Widget _row(List<_PlEntry> rows, int i, {required bool reorderable}) {
+    final row = rows[i];
+    return Padding(
+      key: ValueKey(row.id),
+      padding: const EdgeInsets.only(bottom: 4),
+      child: FadeIn(
+        delay: math.min(i, 20) * 20,
+        child: _PlRowView(
+          i: i,
+          track: row.track,
+          added: row.added,
+          onPlay: () => _play(row.track),
+          playlist: _data.editable,
+          onRemoved: () => setState(() {
+            _removed.add(row.track.key);
+            _entriesRevision++;
+          }),
+          reorderHandle: reorderable
+              ? ReorderableDragStartListener(
+                  index: i,
+                  enabled: !_moving,
+                  child: const _DragGrip(),
+                )
+              : null,
+        ),
+      ),
+    );
+  }
+
+  int? _rowIndex(Key key, List<_PlEntry> rows) {
+    if (key is! ValueKey<int>) return null;
+    final i = rows.indexWhere((e) => e.id == key.value);
+    return i < 0 ? null : i;
+  }
+
+  Widget _trackList(List<_PlEntry> rows) {
+    const padding = EdgeInsets.only(top: 11, bottom: 200);
+    if (!_canReorder) {
+      return ListView.builder(
+        controller: _tracksScroll,
+        padding: padding,
+        itemCount: rows.length,
+        itemBuilder: (_, i) => _row(rows, i, reorderable: false),
+      );
+    }
+    return CustomScrollView(
+      controller: _tracksScroll,
+      slivers: [
+        SliverPadding(
+          padding: padding,
+          sliver: SliverReorderableList(
+            itemCount: rows.length,
+            itemExtent: 56,
+            itemBuilder: (_, i) => _row(rows, i, reorderable: true),
+            findChildIndexCallback: (key) => _rowIndex(key, rows),
+            onReorderItem: _reorder,
+            proxyDecorator: _dragProxy,
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = context.app;
     final l = context.l10n;
-    final rows = _rows;
+    final rows = _rowsFor(Localizations.localeOf(context));
+    if (_tracksScroll is RestoredScrollController &&
+        widget.restorationKey.isNotEmpty) {
+      _tracksScroll.retune(_tracksRestorationKey);
+    }
+    final source = app.sources[_data.source];
+    final own = _data.editable.isNotEmpty;
+    final canRename = own && (source?.can(Op.renamePlaylist) ?? false);
+    final canDelete = own && (source?.can(Op.deletePlaylist) ?? false);
     return Stack(
       children: [
         Positioned(left: 40, top: 20, child: BackBtn(onTap: app.back)),
@@ -131,6 +514,15 @@ class _PlaylistPageState extends State<PlaylistPage> {
               data: _data,
               onPlay: () => _play(null, shuffled: false),
               onShuffle: () => _play(null, shuffled: true),
+              onRename: canRename ? _rename : null,
+              onDelete: canDelete
+                  ? () => deletePlaylistFlow(
+                      context,
+                      source: _data.source,
+                      id: _data.editable,
+                      name: _data.name,
+                    )
+                  : null,
             ),
           ),
         ),
@@ -186,9 +578,17 @@ class _PlaylistPageState extends State<PlaylistPage> {
                     ),
                     const Spacer(),
                     TextTabs(
-                      labels: [l.sortDefault, l.sortTitleAZ, l.sortAlbumAZ],
+                      labels: [
+                        l.sortDefault,
+                        _sort == 1 && _sortDescending
+                            ? l.sortTitleZA
+                            : l.sortTitleAZ,
+                        _sort == 2 && _sortDescending
+                            ? l.sortAlbumZA
+                            : l.sortAlbumAZ,
+                      ],
                       selected: _sort,
-                      onChanged: (i) => setState(() => _sort = i),
+                      onChanged: _chooseSort,
                     ),
                   ],
                 ),
@@ -238,30 +638,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
                           )
                         : ScrollEdgeFade(
                             fadeStart: false,
-                            child: ListView.builder(
-                              padding: const EdgeInsets.only(
-                                top: 11,
-                                bottom: 200,
-                              ),
-                              itemCount: rows.length,
-                              itemBuilder: (_, i) => Padding(
-                                key: ValueKey('${rows[i].track.key}-$i-$_sort'),
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: FadeIn(
-                                  delay: math.min(i, 20) * 20,
-                                  child: _PlRowView(
-                                    i: i,
-                                    track: rows[i].track,
-                                    added: rows[i].added,
-                                    onPlay: () => _play(rows[i].track),
-                                    playlist: _data.editable,
-                                    onRemoved: () => setState(
-                                      () => _removed.add(rows[i].track.key),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
+                            child: _trackList(rows),
                           ),
                   ),
                 ),
@@ -279,10 +656,14 @@ class _Panel extends StatelessWidget {
     required this.data,
     required this.onPlay,
     required this.onShuffle,
+    this.onRename,
+    this.onDelete,
   });
   final PlaylistData data;
   final VoidCallback onPlay;
   final VoidCallback onShuffle;
+  final VoidCallback? onRename;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -447,6 +828,8 @@ class _Panel extends StatelessWidget {
                                 onPlay: () async => onPlay(),
                                 saved: d.saved,
                                 onToggleSave: d.onToggleSave,
+                                onRename: onRename,
+                                onDelete: onDelete,
                               ),
                             ),
                           ),
@@ -526,6 +909,7 @@ class _PlRowView extends StatelessWidget {
     required this.onPlay,
     this.playlist = '',
     this.onRemoved,
+    this.reorderHandle,
   });
   final int i;
   final Track track;
@@ -533,6 +917,7 @@ class _PlRowView extends StatelessWidget {
   final VoidCallback onPlay;
   final String playlist;
   final VoidCallback? onRemoved;
+  final Widget? reorderHandle;
 
   @override
   Widget build(BuildContext context) {
@@ -605,6 +990,43 @@ class _PlRowView extends StatelessWidget {
               const SizedBox(width: 8),
             ],
             tx(r.dur, 13, w: w600, c: P.faint, tnum: true),
+            if (reorderHandle != null) ...[
+              const SizedBox(width: 8),
+              Opacity(opacity: h ? 1 : 0.45, child: reorderHandle!),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Six-dot desktop drag grip shown at the trailing edge of reorderable rows.
+class _DragGrip extends StatelessWidget {
+  const _DragGrip();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget dot() => Container(
+      width: 3,
+      height: 3,
+      decoration: BoxDecoration(color: P.faint, shape: BoxShape.circle),
+    );
+    return MouseRegion(
+      cursor: SystemMouseCursors.grab,
+      child: SizedBox(
+        width: 20,
+        height: 32,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var row = 0; row < 3; row++) ...[
+              if (row > 0) const SizedBox(height: 4),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [dot(), const SizedBox(width: 4), dot()],
+              ),
+            ],
           ],
         ),
       ),

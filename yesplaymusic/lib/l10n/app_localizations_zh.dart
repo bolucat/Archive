@@ -70,6 +70,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionFollowing => '已关注';
 
   @override
+  String get actionUnfollow => '取消关注';
+
+  @override
   String get actionMore => '更多';
 
   @override
@@ -314,6 +317,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get menuRemoveFromPlaylist => '从歌单中删除';
 
   @override
+  String get menuRenamePlaylist => '重命名歌单';
+
+  @override
+  String get menuDeletePlaylist => '删除歌单';
+
+  @override
   String get shortcutGroupPlayback => '播放';
 
   @override
@@ -543,6 +552,33 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storageClearCache => '清除缓存';
+
+  @override
+  String get storageCacheLimit => '缓存上限';
+
+  @override
+  String get storageUnlimited => '不限';
+
+  @override
+  String get storageCategoryImages => '图片缓存';
+
+  @override
+  String get storageCategoryAudio => '音频缓存';
+
+  @override
+  String get storageCategoryApi => 'API 缓存';
+
+  @override
+  String get storageCategoryCoverColors => '封面取色缓存';
+
+  @override
+  String get storageCacheFolder => '缓存文件夹';
+
+  @override
+  String get storageChangeFolder => '更改';
+
+  @override
+  String get storageFolderChanged => '已更改缓存文件夹';
 
   @override
   String get sourceMusicSource => '音乐来源';
@@ -849,6 +885,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginPermNetwork => '访问网络';
 
   @override
+  String get pluginPermPlayerState => '读取播放状态';
+
+  @override
+  String get pluginPermPlayerStateDetail => '可查看当前歌曲、播放/暂停状态和进度';
+
+  @override
+  String get pluginPermPlayerLyrics => '读取当前歌词';
+
+  @override
+  String get pluginPermPlayerLyricsDetail => '可查看当前歌曲的歌词和翻译';
+
+  @override
   String get pluginPermSignInDetail => '打开登录页，读取登录后的 Cookie';
 
   @override
@@ -1094,13 +1142,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sortTitleAZ => '标题 A-Z';
 
   @override
+  String get sortTitleZA => '标题 Z-A';
+
+  @override
   String get sortReleaseDate => '发行时间';
 
   @override
   String get sortDefault => '默认';
 
   @override
+  String get sortAddedTime => '加入时间';
+
+  @override
+  String get sortArtistAZ => '艺人 A-Z';
+
+  @override
+  String get sortArtistZA => '艺人 Z-A';
+
+  @override
   String get sortAlbumAZ => '专辑 A-Z';
+
+  @override
+  String get sortAlbumZA => '专辑 Z-A';
 
   @override
   String get libraryEmptyTitle => '音乐库还是空的';
@@ -1229,6 +1292,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playlistSearchPlaceholder => '在歌单内搜索';
 
   @override
+  String playlistDeleteConfirmTitle(String name) {
+    return '删除「$name」？';
+  }
+
+  @override
+  String get playlistDeleteConfirmMessage => '这个歌单会被永久删除。';
+
+  @override
   String get playlistColTitle => '标题';
 
   @override
@@ -1252,6 +1323,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get searchPlaceholder => '搜索歌曲、专辑、歌手和歌单';
+
+  @override
+  String get searchSuggestions => '搜索建议';
 
   @override
   String get searchUnsupported => '这个插件不支持搜索。';
@@ -1393,6 +1467,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String signInDialogTitle(String name) {
     return '登录$name';
+  }
+
+  @override
+  String pluginUiFrom(String name) {
+    return '来自$name';
   }
 
   @override
@@ -1569,6 +1648,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toastRemoveFromPlaylistFailed => '没能从歌单中删除';
 
   @override
+  String toastPlaylistRenamed(String name) {
+    return '已重命名为「$name」';
+  }
+
+  @override
+  String get toastRenamePlaylistFailed => '没能重命名歌单';
+
+  @override
+  String toastPlaylistDeleted(String name) {
+    return '已删除「$name」';
+  }
+
+  @override
+  String get toastDeletePlaylistFailed => '没能删除歌单';
+
+  @override
+  String get toastMovePlaylistTrackFailed => '没能调整歌曲顺序';
+
+  @override
   String get toastNoSimilarFound => '没找到相似的歌';
 
   @override
@@ -1691,6 +1789,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pluginErrManifestObject => 'plugin.json 应该是一个对象';
+
+  @override
+  String pluginErrManifestPlayer(String value) {
+    return 'permissions.player 含有不支持的值 \"$value\"；只支持 \"state\" 和 \"lyrics\"';
+  }
 
   @override
   String pluginErrManifestIdChars(String id) {
@@ -1982,6 +2085,70 @@ class AppLocalizationsZh extends AppLocalizations {
   String shortcutConflictUsedBy(String action) {
     return '已用于「$action」';
   }
+
+  @override
+  String get pluginInstallFromZip => '从 .zip 文件安装…';
+
+  @override
+  String get pluginLocalZip => '本地 .zip';
+
+  @override
+  String get pluginSyncLocal => '从本地同步';
+
+  @override
+  String get actionSync => '同步';
+
+  @override
+  String get pluginSyncing => '同步中…';
+
+  @override
+  String pluginSyncedToast(String name) {
+    return '已同步「$name」';
+  }
+
+  @override
+  String get pluginLocalSourceMissingTitle => '找不到本地源目录';
+
+  @override
+  String get pluginLocalSourceMissingMessage => '原目录已移除或无法访问，请重新选择';
+
+  @override
+  String get pluginChooseFolder => '重新选择';
+
+  @override
+  String get pluginErrSyncSymlink => '符号链接插件无需覆盖同步，直接重新加载即可';
+
+  @override
+  String get pluginErrSyncOverlap => '源目录与已安装插件目录重叠，无法同步';
+
+  @override
+  String pluginErrSyncIdMismatch(String expected, String actual) {
+    return '目录中的插件 id 为 $actual，与当前插件 $expected 不一致';
+  }
+
+  @override
+  String get pluginDiagnostics => '诊断日志';
+
+  @override
+  String get pluginDiagnosticsEmpty => '还没有诊断记录';
+
+  @override
+  String get pluginDiagnosticsEmptySub => '本次应用运行期间的控制台输出、生命周期事件和调用结果会显示在这里';
+
+  @override
+  String get pluginDiagnosticsKindConsole => '控制台';
+
+  @override
+  String get pluginDiagnosticsKindLifecycle => '生命周期';
+
+  @override
+  String get pluginDiagnosticsKindCall => '操作调用';
+
+  @override
+  String get pluginDiagnosticsOk => '成功';
+
+  @override
+  String get pluginDiagnosticsFailed => '失败';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2047,6 +2214,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get actionFollowing => '已追蹤';
+
+  @override
+  String get actionUnfollow => '取消追蹤';
 
   @override
   String get actionMore => '更多';
@@ -2293,6 +2463,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get menuRemoveFromPlaylist => '從歌單中移除';
 
   @override
+  String get menuRenamePlaylist => '重新命名歌單';
+
+  @override
+  String get menuDeletePlaylist => '刪除歌單';
+
+  @override
   String get shortcutGroupPlayback => '播放';
 
   @override
@@ -2522,6 +2698,33 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get storageClearCache => '清除快取';
+
+  @override
+  String get storageCacheLimit => '快取上限';
+
+  @override
+  String get storageUnlimited => '不限';
+
+  @override
+  String get storageCategoryImages => '圖片快取';
+
+  @override
+  String get storageCategoryAudio => '音訊快取';
+
+  @override
+  String get storageCategoryApi => 'API 快取';
+
+  @override
+  String get storageCategoryCoverColors => '封面取色快取';
+
+  @override
+  String get storageCacheFolder => '快取資料夾';
+
+  @override
+  String get storageChangeFolder => '變更';
+
+  @override
+  String get storageFolderChanged => '已變更快取資料夾';
 
   @override
   String get sourceMusicSource => '音樂來源';
@@ -2828,6 +3031,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginPermNetwork => '存取網路';
 
   @override
+  String get pluginPermPlayerState => '讀取播放狀態';
+
+  @override
+  String get pluginPermPlayerStateDetail => '可查看目前歌曲、播放/暫停狀態和進度';
+
+  @override
+  String get pluginPermPlayerLyrics => '讀取目前歌詞';
+
+  @override
+  String get pluginPermPlayerLyricsDetail => '可查看目前歌曲的歌詞和翻譯';
+
+  @override
   String get pluginPermSignInDetail => '開啟登入頁，讀取登入後的 Cookie';
 
   @override
@@ -3073,13 +3288,28 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sortTitleAZ => '標題 A-Z';
 
   @override
+  String get sortTitleZA => '標題 Z-A';
+
+  @override
   String get sortReleaseDate => '發行時間';
 
   @override
   String get sortDefault => '預設';
 
   @override
+  String get sortAddedTime => '加入時間';
+
+  @override
+  String get sortArtistAZ => '藝人 A-Z';
+
+  @override
+  String get sortArtistZA => '藝人 Z-A';
+
+  @override
   String get sortAlbumAZ => '專輯 A-Z';
+
+  @override
+  String get sortAlbumZA => '專輯 Z-A';
 
   @override
   String get libraryEmptyTitle => '音樂庫還是空的';
@@ -3208,6 +3438,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get playlistSearchPlaceholder => '在歌單內搜尋';
 
   @override
+  String playlistDeleteConfirmTitle(String name) {
+    return '刪除「$name」？';
+  }
+
+  @override
+  String get playlistDeleteConfirmMessage => '此歌單將被永久刪除。';
+
+  @override
   String get playlistColTitle => '標題';
 
   @override
@@ -3231,6 +3469,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get searchPlaceholder => '搜尋歌曲、專輯、歌手與歌單';
+
+  @override
+  String get searchSuggestions => '搜尋建議';
 
   @override
   String get searchUnsupported => '此外掛不支援搜尋。';
@@ -3372,6 +3613,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String signInDialogTitle(String name) {
     return '登入 $name';
+  }
+
+  @override
+  String pluginUiFrom(String name) {
+    return '來自$name';
   }
 
   @override
@@ -3548,6 +3794,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get toastRemoveFromPlaylistFailed => '無法從歌單中移除';
 
   @override
+  String toastPlaylistRenamed(String name) {
+    return '已重新命名為「$name」';
+  }
+
+  @override
+  String get toastRenamePlaylistFailed => '無法重新命名歌單';
+
+  @override
+  String toastPlaylistDeleted(String name) {
+    return '已刪除「$name」';
+  }
+
+  @override
+  String get toastDeletePlaylistFailed => '無法刪除歌單';
+
+  @override
+  String get toastMovePlaylistTrackFailed => '無法調整歌曲順序';
+
+  @override
   String get toastNoSimilarFound => '找不到相似的歌';
 
   @override
@@ -3670,6 +3935,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pluginErrManifestObject => 'plugin.json 必須是一個物件';
+
+  @override
+  String pluginErrManifestPlayer(String value) {
+    return 'permissions.player 含有不支援的值 \"$value\"；僅支援 \"state\" 和 \"lyrics\"';
+  }
 
   @override
   String pluginErrManifestIdChars(String id) {
@@ -3961,4 +4231,68 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String shortcutConflictUsedBy(String action) {
     return '已用於「$action」';
   }
+
+  @override
+  String get pluginInstallFromZip => '從 .zip 檔案安裝…';
+
+  @override
+  String get pluginLocalZip => '本機 .zip';
+
+  @override
+  String get pluginSyncLocal => '從本機同步';
+
+  @override
+  String get actionSync => '同步';
+
+  @override
+  String get pluginSyncing => '同步中…';
+
+  @override
+  String pluginSyncedToast(String name) {
+    return '已同步「$name」';
+  }
+
+  @override
+  String get pluginLocalSourceMissingTitle => '找不到本機來源目錄';
+
+  @override
+  String get pluginLocalSourceMissingMessage => '原目錄已移除或無法存取，請重新選擇';
+
+  @override
+  String get pluginChooseFolder => '重新選擇';
+
+  @override
+  String get pluginErrSyncSymlink => '符號連結外掛無需覆蓋同步，直接重新載入即可';
+
+  @override
+  String get pluginErrSyncOverlap => '來源目錄與已安裝外掛目錄重疊，無法同步';
+
+  @override
+  String pluginErrSyncIdMismatch(String expected, String actual) {
+    return '目錄中的外掛 id 為 $actual，與目前外掛 $expected 不一致';
+  }
+
+  @override
+  String get pluginDiagnostics => '診斷日誌';
+
+  @override
+  String get pluginDiagnosticsEmpty => '還沒有診斷記錄';
+
+  @override
+  String get pluginDiagnosticsEmptySub => '本次應用程式執行期間的控制台輸出、生命週期事件和呼叫結果會顯示在這裡';
+
+  @override
+  String get pluginDiagnosticsKindConsole => '控制台';
+
+  @override
+  String get pluginDiagnosticsKindLifecycle => '生命週期';
+
+  @override
+  String get pluginDiagnosticsKindCall => '操作呼叫';
+
+  @override
+  String get pluginDiagnosticsOk => '成功';
+
+  @override
+  String get pluginDiagnosticsFailed => '失敗';
 }

@@ -24,6 +24,10 @@
   "actionUnsave": "取消收藏",
   "actionFollow": "关注",
   "actionFollowing": "已关注",
+  "actionUnfollow": "取消关注",
+  "@actionUnfollow": {
+    "description": "Menu item to unfollow an artist"
+  },
   "actionMore": "更多",
   "actionBack": "返回",
   "actionClose": "关闭",
@@ -130,6 +134,14 @@
   "menuPlaySimilar": "播放相似歌曲",
   "menuDislike": "不喜欢",
   "menuRemoveFromPlaylist": "从歌单中删除",
+  "menuRenamePlaylist": "重命名歌单",
+  "menuDeletePlaylist": "删除歌单",
+  "@menuRenamePlaylist": {
+    "description": "Menu item and dialog title for renaming a playlist"
+  },
+  "@menuDeletePlaylist": {
+    "description": "Menu item and confirmation action for deleting a playlist"
+  },
 
   "shortcutGroupPlayback": "播放",
   "shortcutGroupUi": "界面",
@@ -269,6 +281,42 @@
   },
   "storageClearing": "正在清除…",
   "storageClearCache": "清除缓存",
+  "storageCacheLimit": "缓存上限",
+  "@storageCacheLimit": {
+    "description": "Settings label: maximum total disk cache size"
+  },
+  "storageUnlimited": "不限",
+  "@storageUnlimited": {
+    "description": "Option label for unlimited disk cache size"
+  },
+  "storageCategoryImages": "图片缓存",
+  "@storageCategoryImages": {
+    "description": "Cache category label in the clear-cache dialog: image disk cache"
+  },
+  "storageCategoryAudio": "音频缓存",
+  "@storageCategoryAudio": {
+    "description": "Cache category label in the clear-cache dialog: audio disk cache"
+  },
+  "storageCategoryApi": "API 缓存",
+  "@storageCategoryApi": {
+    "description": "Cache category label in the clear-cache dialog: API data cache"
+  },
+  "storageCategoryCoverColors": "封面取色缓存",
+  "@storageCategoryCoverColors": {
+    "description": "Cache category label in the clear-cache dialog: extracted cover color cache"
+  },
+  "storageCacheFolder": "缓存文件夹",
+  "@storageCacheFolder": {
+    "description": "Settings label (Windows): custom cache directory"
+  },
+  "storageChangeFolder": "更改",
+  "@storageChangeFolder": {
+    "description": "Button label to change the cache folder"
+  },
+  "storageFolderChanged": "已更改缓存文件夹",
+  "@storageFolderChanged": {
+    "description": "Toast shown after switching the cache folder"
+  },
 
   "sourceMusicSource": "音乐来源",
   "sourceLocal": "本地音乐",
@@ -455,6 +503,14 @@
   "pluginPermAnyWebsiteDetail": "可连接任意网站",
   "pluginPermAnyWebsiteFull": "可以访问任意网站",
   "pluginPermNetwork": "访问网络",
+  "pluginPermPlayerState": "读取播放状态",
+  "@pluginPermPlayerState": { "description": "Install dialog permission row: the plugin reads current playback state" },
+  "pluginPermPlayerStateDetail": "可查看当前歌曲、播放/暂停状态和进度",
+  "@pluginPermPlayerStateDetail": { "description": "Install dialog permission detail for current playback state access" },
+  "pluginPermPlayerLyrics": "读取当前歌词",
+  "@pluginPermPlayerLyrics": { "description": "Install dialog permission row: the plugin reads current lyrics" },
+  "pluginPermPlayerLyricsDetail": "可查看当前歌曲的歌词和翻译",
+  "@pluginPermPlayerLyricsDetail": { "description": "Install dialog permission detail for current lyrics access" },
   "pluginPermSignInDetail": "打开登录页，读取登录后的 Cookie",
   "pluginPermProcess": "运行本机程序",
   "pluginPermProcessBadge": "需要单独允许",
@@ -602,9 +658,29 @@
   "tabArtists": "艺人",
   "tabArtistSearch": "歌手",
   "sortTitleAZ": "标题 A-Z",
+  "sortTitleZA": "标题 Z-A",
+  "@sortTitleZA": {
+    "description": "Song sort option: order by title from Z to A"
+  },
   "sortReleaseDate": "发行时间",
   "sortDefault": "默认",
+  "sortAddedTime": "加入时间",
+  "@sortAddedTime": {
+    "description": "Library songs sort option: order by when songs were added"
+  },
+  "sortArtistAZ": "艺人 A-Z",
+  "sortArtistZA": "艺人 Z-A",
+  "@sortArtistZA": {
+    "description": "Library songs sort option: order by artist name from Z to A"
+  },
+  "@sortArtistAZ": {
+    "description": "Library songs sort option: order by artist name from A to Z"
+  },
   "sortAlbumAZ": "专辑 A-Z",
+  "sortAlbumZA": "专辑 Z-A",
+  "@sortAlbumZA": {
+    "description": "Song sort option: order by album name from Z to A"
+  },
   "libraryEmptyTitle": "音乐库还是空的",
   "libraryAddSource": "添加音乐源",
   "libraryNoAlbums": "还没有专辑",
@@ -704,6 +780,17 @@
   "artistSinglesAndEps": "单曲与 EP",
 
   "playlistSearchPlaceholder": "在歌单内搜索",
+  "playlistDeleteConfirmTitle": "删除「{name}」？",
+  "playlistDeleteConfirmMessage": "这个歌单会被永久删除。",
+  "@playlistDeleteConfirmTitle": {
+    "description": "Confirmation title when deleting a playlist",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "@playlistDeleteConfirmMessage": {
+    "description": "Warning text in the delete playlist confirmation"
+  },
   "playlistColTitle": "标题",
   "playlistColAlbum": "专辑",
   "playlistColAdded": "加入时间",
@@ -723,6 +810,10 @@
   },
 
   "searchPlaceholder": "搜索歌曲、专辑、歌手和歌单",
+  "searchSuggestions": "搜索建议",
+  "@searchSuggestions": {
+    "description": "Accessibility label for the list of search suggestions"
+  },
   "searchUnsupported": "这个插件不支持搜索。",
   "searchRecent": "最近搜索",
   "searchRecentResults": "最近搜索结果",
@@ -817,6 +908,13 @@
   "signOutConfirmMessage": "退出后这个源的音乐库、歌单和推荐都看不到了，\n重新登录就能回来。",
   "signInDialogTitle": "登录{name}",
   "@signInDialogTitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "pluginUiFrom": "来自{name}",
+  "@pluginUiFrom": {
+    "description": "Fixed attribution label shown on dialogs triggered by a plugin.",
     "placeholders": {
       "name": { "type": "String" }
     }
@@ -970,6 +1068,32 @@
   "toastCreatePlaylistFailed": "没能新建歌单",
   "toastRemovedFromPlaylist": "已从歌单中删除",
   "toastRemoveFromPlaylistFailed": "没能从歌单中删除",
+  "toastPlaylistRenamed": "已重命名为「{name}」",
+  "toastRenamePlaylistFailed": "没能重命名歌单",
+  "toastPlaylistDeleted": "已删除「{name}」",
+  "toastDeletePlaylistFailed": "没能删除歌单",
+  "toastMovePlaylistTrackFailed": "没能调整歌曲顺序",
+  "@toastPlaylistRenamed": {
+    "description": "Toast after a playlist is renamed",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "@toastRenamePlaylistFailed": {
+    "description": "Toast when renaming a playlist fails"
+  },
+  "@toastPlaylistDeleted": {
+    "description": "Toast after a playlist is deleted",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "@toastDeletePlaylistFailed": {
+    "description": "Toast when deleting a playlist fails"
+  },
+  "@toastMovePlaylistTrackFailed": {
+    "description": "Toast when reordering playlist tracks fails"
+  },
   "toastNoSimilarFound": "没找到相似的歌",
   "toastSimilarQueueName": "「{title}」的相似歌曲",
   "@toastSimilarQueueName": {
@@ -1084,6 +1208,13 @@
     }
   },
   "pluginErrManifestObject": "plugin.json 应该是一个对象",
+  "pluginErrManifestPlayer": "permissions.player 含有不支持的值 \"{value}\"；只支持 \"state\" 和 \"lyrics\"",
+  "@pluginErrManifestPlayer": {
+    "description": "Manifest validation error for an unsupported permissions.player value",
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
   "pluginErrManifestIdChars": "id \"{id}\" 只能用小写字母、数字和 . _ -",
   "@pluginErrManifestIdChars": {
     "placeholders": {
@@ -1372,5 +1503,54 @@
   "@shortcutConflictUsedBy": {
     "description": "Inline conflict notice in shortcut editor showing which action already uses the key",
     "placeholders": { "action": { "type": "String" } }
-  }
+  },
+  "pluginInstallFromZip": "从 .zip 文件安装…",
+  "@pluginInstallFromZip": { "description": "Link button in install plugin dialog to pick a local .zip archive" },
+  "pluginLocalZip": "本地 .zip",
+  "@pluginLocalZip": { "description": "Source type label shown in install review step for a local .zip file" },
+  "pluginSyncLocal": "从本地同步",
+  "@pluginSyncLocal": { "description": "Menu item and settings label to re-sync a locally installed plugin from its source folder" },
+  "actionSync": "同步",
+  "@actionSync": { "description": "Short button label to sync a local plugin from its source folder" },
+  "pluginSyncing": "同步中…",
+  "@pluginSyncing": { "description": "Button label while syncing a local plugin" },
+  "pluginSyncedToast": "已同步「{name}」",
+  "@pluginSyncedToast": {
+    "description": "Toast shown after syncing a local plugin from its source folder",
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "pluginLocalSourceMissingTitle": "找不到本地源目录",
+  "@pluginLocalSourceMissingTitle": { "description": "Dialog title when a local plugin's remembered source folder is missing or unreadable" },
+  "pluginLocalSourceMissingMessage": "原目录已移除或无法访问，请重新选择",
+  "@pluginLocalSourceMissingMessage": { "description": "Dialog message asking the user to pick a new source folder for a local plugin" },
+  "pluginChooseFolder": "重新选择",
+  "@pluginChooseFolder": { "description": "Confirm button label to choose a replacement local folder" },
+  "pluginErrSyncSymlink": "符号链接插件无需覆盖同步，直接重新加载即可",
+  "@pluginErrSyncSymlink": { "description": "Error when attempting to overwrite-sync a symlinked plugin directory" },
+  "pluginErrSyncOverlap": "源目录与已安装插件目录重叠，无法同步",
+  "@pluginErrSyncOverlap": { "description": "Error when a local plugin's source directory overlaps with its installed directory" },
+  "pluginErrSyncIdMismatch": "目录中的插件 id 为 {actual}，与当前插件 {expected} 不一致",
+  "@pluginErrSyncIdMismatch": {
+    "description": "Error when the selected local folder contains a plugin with a different id",
+    "placeholders": {
+      "expected": { "type": "String" },
+      "actual": { "type": "String" }
+    }
+  },
+  "pluginDiagnostics": "诊断日志",
+  "@pluginDiagnostics": {"description": "Plugin diagnostics menu item and diagnostics dialog title"},
+  "pluginDiagnosticsEmpty": "还没有诊断记录",
+  "@pluginDiagnosticsEmpty": {"description": "Empty state title in the plugin diagnostics dialog"},
+  "pluginDiagnosticsEmptySub": "本次应用运行期间的控制台输出、生命周期事件和调用结果会显示在这里",
+  "@pluginDiagnosticsEmptySub": {"description": "Empty state explanation in the plugin diagnostics dialog"},
+  "pluginDiagnosticsKindConsole": "控制台",
+  "@pluginDiagnosticsKindConsole": {"description": "Entry kind label for plugin console output in diagnostics"},
+  "pluginDiagnosticsKindLifecycle": "生命周期",
+  "@pluginDiagnosticsKindLifecycle": {"description": "Entry kind label for plugin lifecycle events in diagnostics"},
+  "pluginDiagnosticsKindCall": "操作调用",
+  "@pluginDiagnosticsKindCall": {"description": "Entry kind label for host-to-plugin operation calls in diagnostics"},
+  "pluginDiagnosticsOk": "成功",
+  "@pluginDiagnosticsOk": {"description": "Status label for a successful plugin operation call"},
+  "pluginDiagnosticsFailed": "失败",
+  "@pluginDiagnosticsFailed": {"description": "Status label for a failed plugin operation call"}
 }

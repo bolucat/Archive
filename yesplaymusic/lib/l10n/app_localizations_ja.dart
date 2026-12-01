@@ -70,6 +70,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionFollowing => 'フォロー中';
 
   @override
+  String get actionUnfollow => 'フォロー解除';
+
+  @override
   String get actionMore => 'その他';
 
   @override
@@ -314,6 +317,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get menuRemoveFromPlaylist => 'プレイリストから削除';
 
   @override
+  String get menuRenamePlaylist => 'プレイリスト名を変更';
+
+  @override
+  String get menuDeletePlaylist => 'プレイリストを削除';
+
+  @override
   String get shortcutGroupPlayback => '再生';
 
   @override
@@ -544,6 +553,33 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storageClearCache => 'キャッシュを消去';
+
+  @override
+  String get storageCacheLimit => 'キャッシュ上限';
+
+  @override
+  String get storageUnlimited => '無制限';
+
+  @override
+  String get storageCategoryImages => '画像キャッシュ';
+
+  @override
+  String get storageCategoryAudio => '音声キャッシュ';
+
+  @override
+  String get storageCategoryApi => 'API キャッシュ';
+
+  @override
+  String get storageCategoryCoverColors => 'カバー色キャッシュ';
+
+  @override
+  String get storageCacheFolder => 'キャッシュフォルダ';
+
+  @override
+  String get storageChangeFolder => '変更';
+
+  @override
+  String get storageFolderChanged => 'キャッシュフォルダを変更しました';
 
   @override
   String get sourceMusicSource => '音楽ソース';
@@ -851,6 +887,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pluginPermNetwork => 'ネットワークアクセス';
 
   @override
+  String get pluginPermPlayerState => '再生状態の読み取り';
+
+  @override
+  String get pluginPermPlayerStateDetail => '現在の曲、再生/一時停止状態、再生位置を確認できます';
+
+  @override
+  String get pluginPermPlayerLyrics => '現在の歌詞の読み取り';
+
+  @override
+  String get pluginPermPlayerLyricsDetail => '現在の曲の歌詞と翻訳を確認できます';
+
+  @override
   String get pluginPermSignInDetail => 'ログインページを開き、ログイン後の Cookie を読み取ります';
 
   @override
@@ -1098,13 +1146,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sortTitleAZ => 'タイトル A-Z';
 
   @override
+  String get sortTitleZA => 'タイトル Z-A';
+
+  @override
   String get sortReleaseDate => 'リリース日';
 
   @override
   String get sortDefault => 'デフォルト';
 
   @override
+  String get sortAddedTime => '追加日';
+
+  @override
+  String get sortArtistAZ => 'アーティスト A-Z';
+
+  @override
+  String get sortArtistZA => 'アーティスト Z-A';
+
+  @override
   String get sortAlbumAZ => 'アルバム A-Z';
+
+  @override
+  String get sortAlbumZA => 'アルバム Z-A';
 
   @override
   String get libraryEmptyTitle => 'ライブラリは空です';
@@ -1233,6 +1296,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get playlistSearchPlaceholder => 'プレイリスト内を検索';
 
   @override
+  String playlistDeleteConfirmTitle(String name) {
+    return '「$name」を削除しますか？';
+  }
+
+  @override
+  String get playlistDeleteConfirmMessage => 'このプレイリストは完全に削除されます。';
+
+  @override
   String get playlistColTitle => 'タイトル';
 
   @override
@@ -1256,6 +1327,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchPlaceholder => '曲、アルバム、アーティスト、プレイリストを検索';
+
+  @override
+  String get searchSuggestions => '検索候補';
 
   @override
   String get searchUnsupported => 'このプラグインは検索に対応していません。';
@@ -1398,6 +1472,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String signInDialogTitle(String name) {
     return '$name にログイン';
+  }
+
+  @override
+  String pluginUiFrom(String name) {
+    return '「$name」から';
   }
 
   @override
@@ -1574,6 +1653,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get toastRemoveFromPlaylistFailed => 'プレイリストから削除できませんでした';
 
   @override
+  String toastPlaylistRenamed(String name) {
+    return '「$name」に名前を変更しました';
+  }
+
+  @override
+  String get toastRenamePlaylistFailed => 'プレイリスト名を変更できませんでした';
+
+  @override
+  String toastPlaylistDeleted(String name) {
+    return '「$name」を削除しました';
+  }
+
+  @override
+  String get toastDeletePlaylistFailed => 'プレイリストを削除できませんでした';
+
+  @override
+  String get toastMovePlaylistTrackFailed => '曲の順序を変更できませんでした';
+
+  @override
   String get toastNoSimilarFound => '似た曲が見つかりませんでした';
 
   @override
@@ -1697,6 +1795,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pluginErrManifestObject => 'plugin.json はオブジェクトである必要があります';
+
+  @override
+  String pluginErrManifestPlayer(String value) {
+    return 'permissions.player に未対応の値 \"$value\" があります。\"state\" と \"lyrics\" のみ使用できます';
+  }
 
   @override
   String pluginErrManifestIdChars(String id) {
@@ -1993,4 +2096,70 @@ class AppLocalizationsJa extends AppLocalizations {
   String shortcutConflictUsedBy(String action) {
     return '「$action」で使用中';
   }
+
+  @override
+  String get pluginInstallFromZip => '.zip ファイルからインストール…';
+
+  @override
+  String get pluginLocalZip => 'ローカル .zip';
+
+  @override
+  String get pluginSyncLocal => 'ローカルから同期';
+
+  @override
+  String get actionSync => '同期';
+
+  @override
+  String get pluginSyncing => '同期中…';
+
+  @override
+  String pluginSyncedToast(String name) {
+    return '「$name」を同期しました';
+  }
+
+  @override
+  String get pluginLocalSourceMissingTitle => 'ローカルフォルダが見つかりません';
+
+  @override
+  String get pluginLocalSourceMissingMessage =>
+      '元のフォルダが移動されたか読み取れません。新しいフォルダを選択してください。';
+
+  @override
+  String get pluginChooseFolder => 'フォルダを選択';
+
+  @override
+  String get pluginErrSyncSymlink => 'シンボリックリンクのプラグインは上書き同期できません。再読み込みしてください';
+
+  @override
+  String get pluginErrSyncOverlap => 'ソースフォルダがインストール済みプラグインのディレクトリと重複しています';
+
+  @override
+  String pluginErrSyncIdMismatch(String expected, String actual) {
+    return 'フォルダ内のプラグイン id は $actual ですが、$expected が必要です';
+  }
+
+  @override
+  String get pluginDiagnostics => '診断ログ';
+
+  @override
+  String get pluginDiagnosticsEmpty => '診断記録はまだありません';
+
+  @override
+  String get pluginDiagnosticsEmptySub =>
+      'このアプリセッションのコンソール出力、ライフサイクルイベント、呼び出し結果がここに表示されます';
+
+  @override
+  String get pluginDiagnosticsKindConsole => 'コンソール';
+
+  @override
+  String get pluginDiagnosticsKindLifecycle => 'ライフサイクル';
+
+  @override
+  String get pluginDiagnosticsKindCall => '操作呼び出し';
+
+  @override
+  String get pluginDiagnosticsOk => '成功';
+
+  @override
+  String get pluginDiagnosticsFailed => '失敗';
 }

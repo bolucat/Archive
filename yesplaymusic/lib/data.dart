@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import 'cache/image_cache.dart';
 import 'music/models.dart' as m;
+import 'sort_order.dart';
 
 // Data for the UI: Track.ref points to the song in its source.
 
@@ -75,18 +76,66 @@ class Track {
   String get key => ref?.key ?? '$title|$artist|$mv';
 }
 
+/// Sort orders available in the library song list.
+enum LibrarySongSort { added, title, artist, album }
+
+/// Returns [tracks] in the chosen library song order.
+///
+/// Added time is newest first; songs without an added time go last. A–Z sorts
+/// use the shared Pinyin-aware ordering, reversed to Z–A when [descending] is
+/// true. Ties (and songs without added time) keep their original source order,
+/// so every order is deterministic for a given input list. [descending] does
+/// not change the added-time order.
+List<Track> sortedLibraryTracks(
+  Iterable<Track> tracks,
+  LibrarySongSort sort, {
+  bool descending = false,
+}) {
+  final list = List<Track>.of(tracks);
+  if (sort == LibrarySongSort.added) {
+    final at = {for (final (i, t) in list.indexed) t: i};
+    list.sort((a, b) {
+      final x = a.added, y = b.added;
+      if (x != null && y != null) {
+        final c = y.compareTo(x);
+        if (c != 0) return c;
+      } else if (x != null) {
+        return -1;
+      } else if (y != null) {
+        return 1;
+      }
+      return at[a]!.compareTo(at[b]!);
+    });
+    return list;
+  }
+  switch (sort) {
+    case LibrarySongSort.title:
+      sortByPinyin(list, (t) => t.title, descending: descending);
+    case LibrarySongSort.artist:
+      sortByPinyin(list, (t) => t.artist, descending: descending);
+    case LibrarySongSort.album:
+      sortByPinyin(list, (t) => t.album, descending: descending);
+    case LibrarySongSort.added:
+      break;
+  }
+  return list;
+}
+
 String fmtTime(double sec) {
   final s = sec.round();
   return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 }
 
 class LyricLine {
-  const LyricLine(this.text, this.trans, [this.start = -1]);
+  const LyricLine(this.text, this.trans, [this.start = -1, this.clearAt]);
   final String text;
   final String trans;
 
   /// Start time (milliseconds).
   final int start;
+
+  /// Timestamp of a blank cue that ends this line (milliseconds), if any.
+  final int? clearAt;
 }
 
 // ───────────── Albums (record shelf) ─────────────
@@ -159,8 +208,8 @@ class SongRow {
   final String title, artist, album, added, dur, cover;
 }
 
-class SongMonth {
-  const SongMonth(this.label, this.count, this.rows);
+class SongSection {
+  const SongSection(this.label, this.count, this.rows);
   final String label, count;
   final List<SongRow> rows;
 }

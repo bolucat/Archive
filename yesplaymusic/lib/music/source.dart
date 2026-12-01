@@ -25,11 +25,14 @@ enum SourceErrorKind {
 }
 
 class SourceError implements Exception {
-  const SourceError(this.kind, [this.reason = '']);
+  const SourceError(this.kind, [this.reason = '', this.detail = '']);
   final SourceErrorKind kind;
 
   /// The source's message to the user, e.g. "Please fill in the Cookie in settings".
   final String reason;
+
+  /// Diagnostic detail (for example a plugin stack), never needed for the concise user-facing message.
+  final String detail;
 
   @override
   String toString() => reason.isEmpty
@@ -79,6 +82,10 @@ abstract final class Op {
   /// show a Discord status. Sent to every plugin that exports it, like
   /// scrobbling.
   static const playback = 'playback';
+
+  /// The current track's lyrics finished loading or changed. Sent only to
+  /// plugins that export it and have the `lyrics` player permission.
+  static const lyricsChanged = 'lyricsChanged';
 }
 
 /// A music source. Subclasses override only the methods they support and list them in [ops].
@@ -238,6 +245,11 @@ abstract class Source {
     required bool playing,
     required int positionMs,
   }) async => _no(Op.playback);
+
+  /// The current lyrics snapshot changed. [snapshot] has the same JSON shape
+  /// as `host.player.lyrics()` in the plugin runtime.
+  Future<void> lyricsChanged(Map<String, Object?> snapshot) async =>
+      _no(Op.lyricsChanged);
 
   /// [quality] is one of `standard`, `high`, or `lossless`; the source returns
   /// the closest one it has.

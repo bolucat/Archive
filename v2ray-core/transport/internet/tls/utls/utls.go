@@ -3,6 +3,9 @@ package utls
 import (
 	"context"
 	systls "crypto/tls"
+	"slices"
+	"strconv"
+	"strings"
 
 	utls "github.com/refraction-networking/utls"
 
@@ -79,6 +82,7 @@ func (e Engine) Client(conn net.Conn, opts ...security.Option) (security.Conn, e
 				}
 			}
 		}
+		keepALPSWithinALPN(utlsClientConn, filtersALPSByALPN(preset))
 	}
 
 	err = utlsClientConn.BuildHandshakeState()
@@ -91,6 +95,71 @@ func (e Engine) Client(conn net.Conn, opts ...security.Option) (security.Conn, e
 		return nil, newError("unable to finish utls handshake").Base(err)
 	}
 	return uTLSClientConnection{utlsClientConn}, nil
+}
+
+// chromiumFiltersALPSByALPNSince is the first Chromium major version that adds
+// ALPS only for the protocols it offers in ALPN. Earlier versions add ALPS for
+// every protocol they have settings for, so their WebSocket hello offers ALPN
+// http/1.1 alone next to ALPS for h2.
+const chromiumFiltersALPSByALPNSince = 122
+
+// filtersALPSByALPN reports whether the browser that preset imitates adds ALPS
+// only for the protocols it offers in ALPN. Edge versions follow Chromium's;
+// other clients, QQ Browser and 360 among them, number their versions apart
+// from Chromium and imitate releases older than the change.
+func filtersALPSByALPN(preset *utls.ClientHelloID) bool {
+	if preset.Client != "Chrome" && preset.Client != "Edge" {
+		return false
+	}
+	// The version is the major version, with a suffix in some: "120_PQ".
+	digits := strings.IndexFunc(preset.Version, func(r rune) bool { return r < '0' || r > '9' })
+	if digits < 0 {
+		digits = len(preset.Version)
+	}
+	major, err := strconv.Atoi(preset.Version[:digits])
+	return err == nil && major >= chromiumFiltersALPSByALPNSince
+}
+
+// keepALPSWithinALPN makes the ALPS of the hello follow its ALPN as the
+// imitated browser does. BoringSSL sends no ALPS extension without ALPN, so a
+// hello without ALPN never carries one. With perProtocol, which Chromium does
+// from version 122 on, application settings are left only for protocols the
+// hello offers, and no ALPS extension when none is left, so a hello that
+// offers http/1.1 alone, like the one of a WebSocket dialer, carries no ALPS
+// for h2. Without it the fingerprint's ALPS is left as it is.
+func keepALPSWithinALPN(uConn *utls.UConn, perProtocol bool) {
+	var alpn []string
+	for _, extension := range uConn.Extensions {
+		if alpnExtension, ok := extension.(*utls.ALPNExtension); ok {
+			alpn = alpnExtension.AlpnProtocols
+			break
+		}
+	}
+	if len(alpn) > 0 && !perProtocol {
+		return
+	}
+	intersectWithALPNOffered := func(protocols []string) []string {
+		return slices.DeleteFunc(slices.Clone(protocols), func(protocol string) bool {
+			return !slices.Contains(alpn, protocol)
+		})
+	}
+	extensions := make([]utls.TLSExtension, 0, len(uConn.Extensions))
+	for _, extension := range uConn.Extensions {
+		switch settings := extension.(type) {
+		case *utls.ApplicationSettingsExtension:
+			settings.SupportedProtocols = intersectWithALPNOffered(settings.SupportedProtocols)
+			if len(settings.SupportedProtocols) == 0 {
+				continue
+			}
+		case *utls.ApplicationSettingsExtensionNew:
+			settings.SupportedProtocols = intersectWithALPNOffered(settings.SupportedProtocols)
+			if len(settings.SupportedProtocols) == 0 {
+				continue
+			}
+		}
+		extensions = append(extensions, extension)
+	}
+	uConn.Extensions = extensions
 }
 
 type uTLSClientConnection struct {

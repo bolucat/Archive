@@ -15,11 +15,39 @@ English | [简体中文](releasing.zh-CN.md)
    git push origin main v3.0.1
    ```
 
-4. The GitHub Actions Release workflow builds packages for macOS (Apple Silicon arm64 and Intel x64), Windows (x64) and Linux (x64 and arm64), then creates a **draft** release. Download and install the packages to check them, then click **Publish release**. Once published and marked latest, apps built with Sparkle or WinSparkle get updates from `releases/latest/download/appcast-*.xml`; other builds show new versions in Settings → About. Apple Silicon keeps `appcast-macos.xml`; Intel uses `appcast-macos-x64.xml`. Each feed points to the ZIP for its architecture.
+4. The GitHub Actions Release workflow builds packages for macOS (Apple Silicon arm64 and Intel x64), Windows (x64 and arm64) and Linux (x64 and arm64), then creates a **draft** release. Download and install the packages to check them, then click **Publish release**. Once published and marked latest, apps built with Sparkle or WinSparkle get updates from `releases/latest/download/appcast-*.xml`; other builds show new versions in Settings → About. Apple Silicon keeps `appcast-macos.xml`; Intel uses `appcast-macos-x64.xml`. Windows x64 keeps `appcast-windows.xml` for compatibility with installed apps; Windows arm64 uses `appcast-windows-arm64.xml`. Each feed points to the package for its own architecture.
 
    The website's download page reads the assets from GitHub's latest stable release. You don't need to redeploy the site for each release.
 
    The release's `latest.yml`, `latest-mac.yml` and `latest-linux.yml` are for the old 0.4.x Electron app. When it sees them it prompts users to download the new version from Releases, so don't delete them. The old code is on the `1.x` branch. If you publish a release from that branch, clear “Set as latest release” so the 3.x updater doesn't read the wrong release.
+
+## Writing release notes
+
+There are two related but distinct outputs:
+
+- **`CHANGELOG.md`**: concise, durable entries. Bilingual on each bullet: Chinese first, then English after ` / ` on the same line. This is the long-term record, so keep bullets compact.
+- **GitHub Release body**: user-facing narrative copy. Chinese first, then `---`, then a complete English version. Follow the 3.0/3.1 releases as the style reference.
+
+Release body style:
+
+- A friendly but polished intro paragraph; no marketing filler.
+- Emoji-prefixed section titles, for example `### ✨ 新功能`, `### 🖥️ 系统集成`, `### 🔌 插件`, `### 💡 改进`, `### 🐛 修复`, `### ⚡ 性能`, `### 📦 下载` (English equivalents in the English half).
+- Bold feature names where they help scanning.
+- No separate "Highlights" section: put important items directly into the feature/system-integration/plugin/improvement/fix/performance section they belong to.
+
+Writing rules:
+
+- Write for users, not developers.
+- Don't list CI, build, test, refactor or docs-only changes unless they are user-visible.
+- Fold small or barely visible changes into concise umbrella bullets under Bug Fixes or Performance.
+- Don't overclaim unverified fixes or platform support; if something is a workaround or mitigation, say so accurately.
+- Keep Chinese and English equivalent in substance, even when phrasing differs naturally.
+- The Downloads section must match what `.github/workflows/release.yml` actually builds; never claim platforms that have not merged or built.
+
+Two automation notes:
+
+- `scripts/release/prepare.py notes` is only a raw draft grouped from commit subjects — a starting point, never final copy.
+- The Release workflow creates the draft release body from the `[x.y.z]` section of `CHANGELOG.md` plus download notes. When using richer narrative copy, paste it into the draft release body before publishing.
 
 ## Required secrets and variables
 
@@ -80,12 +108,16 @@ When changes under `landing/` land on `main`, or when you run `.github/workflows
 ```sh
 scripts/build-macos.sh arm64      # build/macos/packages/arm64/YesPlayMusic.app
 scripts/build-macos.sh x64        # build/macos/packages/x64/YesPlayMusic.app
-flutter build windows --release   # build\windows\x64\runner\Release\
+flutter build windows --release   # build\windows\x64\runner\Release\ (build\windows\arm64\runner\Release\ on arm64 machines)
 flutter build linux --release     # build/linux/x64/release/bundle/ (build/linux/arm64/... on arm64 machines)
 ```
 
-Linux builds require: `clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libmpv-dev`. On Linux arm64, install Flutter from its Git tag as in [CI](../.github/workflows/ci.yml).
+Linux builds require: `clang cmake ninja-build pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev liblzma-dev libmpv-dev`. On Linux arm64, install Flutter from its Git tag as in [CI](../.github/workflows/ci.yml). At runtime, plugin `host.webSignIn` also needs the optional `libwebkit2gtk-4.1-0` package; YesPlayMusic itself still runs without it.
 
 The macOS architectures are built separately, not as a universal package. The script forwards Flutter build arguments, for example `scripts/build-macos.sh x64 --build-name 3.0.1 --build-number 30001`. It checks that the executable contains only the requested architecture and that the bundled native libraries support it before copying the app to a separate directory. Running `flutter build macos --release` directly defaults to the current Mac's architecture.
 
 The release workflow produces `-macos.dmg` / `-macos.zip` for Apple Silicon and `-macos-x64.dmg` / `-macos-x64.zip` for Intel. Each uses its own update feed (`appcast-macos.xml` or `appcast-macos-x64.xml`), so neither downloads the other architecture's package. CI verifies each build on a runner with the matching architecture.
+
+Windows x64 and arm64 are also built natively on separate runners. The release assets are `YesPlayMusic-<version>-windows-x64-setup.exe`, `YesPlayMusic-<version>-windows-x64-portable.zip`, `YesPlayMusic-<version>-windows-arm64-setup.exe` and `YesPlayMusic-<version>-windows-arm64-portable.zip`. Windows arm64 currently depends on the temporary `media_kit_libs_windows_audio` Git override in `pubspec.yaml` until a pub.dev release includes ARM64 support. On Windows arm64, install Flutter by cloning its release tag rather than downloading the x64-only SDK archive, as CI does.
+
+The pinned media_kit CMake script verifies its downloaded libmpv archive with MD5 only. CI and release builds first run `scripts/verify-media-kit-libmpv.py <arch>` to place a SHA-256-verified archive where CMake expects it; the plugin then reuses that file. A direct local `flutter build windows` without this preparation still relies on upstream's weaker MD5 check.

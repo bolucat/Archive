@@ -66,7 +66,7 @@ describe('workspace targeted actions',()=>{
  it('updates a manually added zero-progress continue item and can remove it again',async()=>{const wrapper=page('movies/all');await flushPromises();await wrapper.find('.media-card').trigger('contextmenu');await flushPromises();menuButton('添加到继续观看');await flushPromises();expect(fixture.catalog.items[0].continueAdded).toBe(true);await wrapper.setProps({route:'continue'});expect(wrapper.findAll('.media-card')).toHaveLength(1);await wrapper.find('.media-card').trigger('contextmenu');await flushPromises();menuButton('从继续观看移除');await flushPromises();expect(wrapper.findAll('.media-card')).toHaveLength(0);expect(fixture.catalog.items[0].progress).toBeUndefined()})
  it("appends to an existing playlist without overwriting other members",async()=>{const wrapper=page('recent');await flushPromises();await wrapper.findAll('.media-card')[1]!.trigger('contextmenu');await flushPromises();menuButton('播放列表');await flushPromises();const body=new DOMWrapper(document.body);const label=body.findAll('.arco-checkbox').find(row=>row.text()==='Mix')!;await label.get('input').setValue(true);await body.findAll('.arco-modal').find(row=>row.find('.arco-modal-title').exists()&&row.find('.arco-modal-title').text()==='播放列表')!.get('.arco-modal-footer .arco-btn-primary').trigger('click');await flushPromises();expect(fixture.catalog.data.playlists.Mix).toEqual(['One','Two'])})
  it('shows movie/TV roots as indexes and keeps settings separate from the favorite library card',async()=>{const wrapper=page('movies');await flushPromises();expect(wrapper.findAll('.media-card')).toHaveLength(0);expect(wrapper.text()).toContain('按分辨率');await wrapper.setProps({route:'library'});expect(wrapper.text()).toContain('刷新元数据');expect(wrapper.find('.media-items').exists()).toBe(false);await wrapper.setProps({route:'favorites'});await wrapper.findAll('.favorite-shortcut').find(b=>b.text().startsWith('媒体库'))!.trigger('click');expect(wrapper.emitted('navigate')?.at(-1)).toEqual(['library-shortcuts'])})
- it('renders the favorite Library card destination with the original poster index in both modes',async()=>{localStorage.setItem('MediaLibrary_BrowseMode','list');const wrapper=page('library-shortcuts');await flushPromises();expect(wrapper.get('.category-grid').classes()).toContain('category-list');expect(wrapper.findAll('.category-tile')).toHaveLength(8);expect(wrapper.findAll('.category-art svg').every(icon=>icon.attributes('width')==='60')).toBe(true);expect(wrapper.find('.category-tile small').exists()).toBe(false);expect(wrapper.find('h2').exists()).toBe(false);await wrapper.get('.category-tile').trigger('click');expect(wrapper.emitted('navigate')?.at(-1)).toEqual(['playlist']);localStorage.setItem('MediaLibrary_BrowseMode','grid');window.dispatchEvent(new Event('boxplayer:browse-mode-changed'));await flushPromises();expect(wrapper.get('.category-grid').classes()).not.toContain('category-list')})
+ it('renders the favorite Library card destination with the original poster index in both modes',async()=>{localStorage.setItem('MediaLibrary_BrowseMode','list');const wrapper=page('library-shortcuts');await flushPromises();expect(wrapper.get('.category-grid').classes()).toContain('category-list');expect(wrapper.findAll('.category-tile')).toHaveLength(8);expect(wrapper.findAll('.category-art svg').every(icon=>icon.attributes('width')==='28')).toBe(true);expect(wrapper.find('.category-tile small').exists()).toBe(false);expect(wrapper.find('h2').exists()).toBe(false);await wrapper.get('.category-tile').trigger('click');expect(wrapper.emitted('navigate')?.at(-1)).toEqual(['playlist']);localStorage.setItem('MediaLibrary_BrowseMode','grid');window.dispatchEvent(new Event('boxplayer:browse-mode-changed'));await flushPromises();expect(wrapper.get('.category-grid').classes()).not.toContain('category-list');expect(wrapper.findAll('.category-art svg').every(icon=>icon.attributes('width')==='48')).toBe(true)})
  it('separates automatic and editable custom series',async()=>{Object.assign(fixture.catalog.items[0],{collectionId:42,collectionName:'Automatic'});const wrapper=page('series');await flushPromises();const cards=wrapper.findAll('.media-card,.category-grid>button');await cards.find(c=>c.text().includes('Automatic'))!.trigger('contextmenu');await flushPromises();expect(document.body.textContent).not.toContain('删除系列');document.querySelector<HTMLElement>('.category-menu-dismiss,.source-context-dismiss')!.click();await wrapper.setProps({route:'series/42'});expect(wrapper.findAll('.media-card')).toHaveLength(1);await wrapper.setProps({route:'custom-series/Saga'});expect(wrapper.find('.media-card').text()).toContain('Two')})
  it('emits the favorite subfolder identity and leaves scanning running on unmount',async()=>{const sources=useFileSourcesStore();sources.preferences.favorites.push({id:'folder1',sourceId:'cloud',path:'child/path',name:'My folder',local:false});const wrapper=page('favorites');await flushPromises();await wrapper.findAll('.favorite-shortcut').find(b=>b.text().startsWith('My folder'))!.trigger('click');expect(wrapper.emitted('folder')?.[0]).toEqual([{sourceId:'cloud',path:'child/path',local:false,favoriteId:'folder1'}]);wrapper.unmount();expect(fixture.catalog.cancelScan).not.toHaveBeenCalled()})
  it("does not persist a rating when the enabled Trakt sync fails",async()=>{fixture.catalog.items[0].tmdbId=99;fixture.native.mockImplementation(async command=>{if(command==='trakt_status')return {connected:true,settings:{enabled:true,range:-1}};if(command==='trakt_sync')throw new Error('Sync rejected')});const wrapper=page('movies/all');await flushPromises();await wrapper.get('.media-card').trigger('contextmenu');await flushPromises();menuButton('评分');await flushPromises();wrapper.findComponent({name:'Rate'}).vm.$emit('update:modelValue',8);await flushPromises();const body=new DOMWrapper(document.body);await body.get('.personal-rating__actions .arco-btn-primary').trigger('click');await flushPromises();expect(fixture.catalog.items[0].personalRating).toBeUndefined();expect(body.get('.personal-rating [role=alert]').text()).toBeTruthy()})
@@ -143,7 +143,7 @@ it('keeps an empty Home compact and the library shortcut index distinct from fix
 
 it("sorts from an anchored dropdown and repeats the selected option to reverse direction",async()=>{const target=document.createElement('div');target.id='sort-toolbar';document.body.append(target);const wrapper=page('movies/all','#sort-toolbar');await flushPromises();await new DOMWrapper(target.querySelector('[aria-label="排序方式"]')!).trigger('click');await flushPromises();const menu=new DOMWrapper(document.body);expect(menu.findAll('[role=menuitemradio]').map(row=>row.text())).toEqual(['片名','文件名','添加日期','上映日期']);await menu.get('[role=menuitemradio]').trigger('click');await flushPromises();expect(wrapper.findAll('.media-card strong').map(row=>row.text())).toEqual(['Two','One']);expect(target.querySelector('[aria-label="刷新"]')).toBeNull()})
 
-it("opens Electron Home management in sorting mode and keeps discarded visibility edits uncommitted",async()=>{const target=document.createElement('div');target.id='management-toolbar';document.body.append(target);const wrapper=page('home','#management-toolbar');await flushPromises();await new DOMWrapper(target.querySelector('[aria-label="媒体管理"]')!).trigger('click');await flushPromises();const body=new DOMWrapper(document.body),management=body.get('[data-testid="unified-home-management"]');expect(management.text()).toContain('添加到主页');expect(management.text()).toContain('显示项目');expect(management.find('input[type=checkbox]').exists()).toBe(false);await management.findAll('button').find(row=>row.text()==='编辑')!.trigger('click');await management.findAll('button').find(row=>row.attributes('aria-label')?.includes('收藏夹')&&row.classes().includes('visibility'))!.trigger('click');await management.get('[aria-label="关闭"]').trigger('click');await flushPromises();expect(wrapper.get('.source-shortcuts').text()).toContain('收藏夹');expect(wrapper.get('.source-shortcuts').isVisible()).toBe(true)})
+it("opens Electron Home management in sorting mode and keeps discarded visibility edits uncommitted",async()=>{const target=document.createElement('div');target.id='management-toolbar';document.body.append(target);const wrapper=page('home','#management-toolbar');await flushPromises();await new DOMWrapper(target.querySelector('[aria-label="媒体管理"]')!).trigger('click');await flushPromises();const body=new DOMWrapper(document.body),management=body.get('[data-testid="unified-home-management"]');expect(management.text()).toContain('添加到主页');expect(management.text()).toContain('显示项目');expect(management.find('input[type=checkbox]').exists()).toBe(false);await management.findAll('button').find(row=>row.text()==='编辑')!.trigger('click');const rows=management.findAll('.management-row');const moviesRow=rows.find(row=>row.find('.node-title').exists()&&row.find('.node-title').text()==='电影')!;const tvRow=rows.find(row=>row.find('.node-title').exists()&&row.find('.node-title').text()==='电视剧')!;expect(moviesRow.find('.visibility').exists()).toBe(false);expect(tvRow.find('.visibility').exists()).toBe(false);await moviesRow.find('.node-title').trigger('click');const childRows=management.findAll('.management-row');expect(childRows.length).toBeGreaterThan(0);expect(childRows[0]!.find('.visibility').exists()).toBe(true);const childGenres=childRows.find(row=>row.text().includes('电影类型'))!;expect(childGenres.find('.visibility').exists()).toBe(true);await management.get('[aria-label="返回"]').trigger('click');await management.findAll('button').find(row=>row.attributes('aria-label')?.includes('收藏夹')&&row.classes().includes('visibility'))!.trigger('click');await management.get('[aria-label="关闭"]').trigger('click');await flushPromises();expect(wrapper.get('.source-shortcuts').text()).toContain('收藏夹');expect(wrapper.get('.source-shortcuts').isVisible()).toBe(true)})
 
 it('restores the originating media detail after returning from a detail tag',async()=>{
  const wrapper=page('movies/all')
@@ -275,45 +275,42 @@ it('requires Trakt for the detail watchlist and persists its state only after sy
 })
 
 describe('scan progress in library toolbars',()=>{
- it.each(['home','movies/all'])('shows processed video counts and a busy refresh on %s without restarting the active scan',async route=>{
+ it.each(['home','movies/all'])('keeps a busy refresh without duplicate top scan status on %s and preserves scan state across stop',async route=>{
   const target=document.createElement('div');target.id='scan-toolbar';document.body.append(target)
   const wrapper=page(route,'#scan-toolbar');await flushPromises()
   const loads=fixture.catalog.load.mock.calls.length
-  fixture.catalog.cancelScan.mockImplementation(()=>{fixture.catalog.scanning=false})
   Object.assign(fixture.catalog,{scanning:true,scanSource:'cloud',scanCount:25})
   await flushPromises()
   const toolbar=new DOMWrapper(target)
-  const status=toolbar.get('[data-testid="library-scan-status"]')
-  expect(status.text()).toContain('Cloud');expect(status.text()).toContain('已处理 25 个视频')
-  expect(status.text()).not.toMatch(/成功|已入库|刮削完成/)
+  expect(toolbar.find('[data-testid="library-scan-status"]').exists()).toBe(false)
+  expect(toolbar.find('[aria-label="停止扫描"]').exists()).toBe(false)
   expect(wrapper.find('.scan-status').exists()).toBe(false)
   const refresh=toolbar.get<HTMLButtonElement>('[aria-label="刷新"]')
   expect(refresh.attributes('aria-busy')).toBe('true');expect(refresh.element.disabled).toBe(true)
   expect(refresh.find('.media-loading-indicator').exists()).toBe(true)
   expect(fixture.catalog.scan).not.toHaveBeenCalled();expect(fixture.catalog.cancelScan).not.toHaveBeenCalled()
   await refresh.trigger('click');await flushPromises();expect(fixture.catalog.load).toHaveBeenCalledTimes(loads)
-  fixture.catalog.scanCount=401;await flushPromises();expect(status.text()).toContain('已处理 401 个视频')
-  await toolbar.get('[aria-label="停止扫描"]').trigger('click');await flushPromises()
-  expect(fixture.catalog.cancelScan).toHaveBeenCalledOnce()
+  fixture.catalog.scanning=false;await flushPromises()
   expect(toolbar.find('[data-testid="library-scan-status"]').exists()).toBe(false)
   expect(fixture.catalog.load).toHaveBeenCalledTimes(loads)
   if(route==='home'){expect(toolbar.get<HTMLButtonElement>('[aria-label="刷新"]').element.disabled).toBe(false);await toolbar.get('[aria-label="刷新"]').trigger('click');await flushPromises();expect(fixture.catalog.load).toHaveBeenCalledTimes(loads+1)}
   else expect(toolbar.find('[aria-label="刷新"]').exists()).toBe(false)
  })
- it('keeps scan state and the assistant inside the actual detail header and restores the browse toolbar on return',async()=>{
+ it('keeps busy refresh and assistant inside the detail header without duplicate scan status',async()=>{
   const target=document.createElement('div');target.id='detail-scan-toolbar';document.body.append(target)
   const wrapper=page('movies/all','#detail-scan-toolbar');await flushPromises()
   Object.assign(fixture.catalog,{scanning:true,scanSource:'cloud',scanCount:401})
   await wrapper.get('.media-card').trigger('click')
   await vi.waitFor(()=>expect(wrapper.findComponent(MediaDetailPage).exists()).toBe(true));await flushPromises()
   const header=wrapper.get('.detail-header')
-  expect(header.get('[data-testid="library-scan-status"]').text()).toContain('已处理 401 个视频')
+  expect(header.find('[data-testid="library-scan-status"]').exists()).toBe(false)
+  expect(header.find('[aria-label="停止扫描"]').exists()).toBe(false)
   expect(header.get('[data-testid="media-detail-agent-handoff"]').text()).toContain('让助手搜源补全')
   expect(header.get('[aria-label="刷新"]').attributes('aria-busy')).toBe('true')
   expect(target.querySelector('[data-testid="library-scan-status"]')).toBeNull()
   expect(wrapper.find('.scan-status').exists()).toBe(false);expect(wrapper.find('.detail-agent-bar').exists()).toBe(false)
   await header.get('.detail-back').trigger('click');await flushPromises()
-  expect(target.querySelector('[data-testid="library-scan-status"]')?.textContent).toContain('已处理 401 个视频')
+  expect(target.querySelector('[data-testid="library-scan-status"]')).toBeNull()
   expect(wrapper.find('[data-testid="media-detail-agent-handoff"]').exists()).toBe(false)
   expect(fixture.catalog.cancelScan).not.toHaveBeenCalled();expect(fixture.catalog.scan).not.toHaveBeenCalled()
  })
@@ -331,13 +328,13 @@ describe('scan progress in library toolbars',()=>{
  it('provides a labelled toolbar when there is no external header target, without cancelling on unmount',async()=>{
   Object.assign(fixture.catalog,{scanning:true,scanSource:'cloud',scanCount:0})
   const wrapper=page('home');await flushPromises()
-  expect(wrapper.get('[role="toolbar"]').get('[data-testid="library-scan-status"]').text()).toContain('已处理 0 个视频')
-  expect(wrapper.get('[aria-label="停止扫描"]').element.tagName).toBe('BUTTON')
+  expect(wrapper.get('[role="toolbar"]').find('[data-testid="library-scan-status"]').exists()).toBe(false)
+  expect(wrapper.get('[role="toolbar"]').get<HTMLButtonElement>('[aria-label="刷新"]').element.disabled).toBe(true)
   wrapper.unmount();expect(fixture.catalog.cancelScan).not.toHaveBeenCalled()
  })
 })
 
-it('keeps scan controls in the mounted header across home, browse and detail, including a long source name',async()=>{
+it('keeps scan controls non-overlapping across home, browse and detail, including a long source name',async()=>{
  fixture.catalog.items[0].name='Long detail title '+ 'Long-title-'.repeat(14)
  fixture.catalog.items[0].originalMetadata={cast:[{id:101,name:'Missing actor'},{id:102,name:'Failed actor',profile_path:'https://fixture.invalid/failed.jpg'}]}
  const source=useFileSourcesStore().accounts[0]!
@@ -362,10 +359,10 @@ it('keeps scan controls in the mounted header across home, browse and detail, in
   css+='\n'+detailCss.code+'\n'+readFileSync(resolve('src/styles/glass-controls.css'),'utf8')
  }
  const save=(name:string)=>{if(prefix)writeFileSync(prefix+'-'+name+'.html',`<style>*{box-sizing:border-box}body{margin:0;font:15px Arial,sans-serif}:root{--background:#fff;--foreground:#222;--secondary:#eee;--border:#ccc;--muted-text:#888}#host{height:900px;margin-left:100px}${css}</style><div id="host">${header.html()}${wrapper.html()}</div>`)}
- expect(document.querySelector('#library-toolbar-actions [data-testid="library-scan-status"]')?.textContent).toContain('已处理 401 个视频');save('home')
+ expect(document.querySelector('#library-toolbar-actions [data-testid="library-scan-status"]')).toBeNull();save('home')
  await wrapper.setProps({route:'movies/all'});await flushPromises();save('browse')
  await wrapper.get('.media-card').trigger('click');await vi.waitFor(()=>expect(wrapper.findComponent(MediaDetailPage).exists()).toBe(true));await flushPromises()
- expect(wrapper.get('.detail-header').get('[data-testid="library-scan-status"]').text()).toContain('已处理 401 个视频')
+ expect(wrapper.get('.detail-header').find('[data-testid="library-scan-status"]').exists()).toBe(false)
  await wrapper.get('.cast-avatar img').trigger('error');await flushPromises();save('detail')
  fixture.catalog.scanning=false;await flushPromises();save('detail-idle')
  expect(fixture.catalog.cancelScan).not.toHaveBeenCalled();expect(fixture.catalog.scan).not.toHaveBeenCalled()
@@ -456,4 +453,80 @@ it.each(['playlist/Mix', 'custom-series/Saga'])('opens %s detail with the comple
  expect(fixture.catalog.play).toHaveBeenCalledWith(expect.objectContaining({ id: 'Two' }), [
   expect.objectContaining({ id: 'One' }), expect.objectContaining({ id: 'Two' })
  ])
+})
+
+it('exposes Music in Home management, toggles it independently of Favorites, and renders the Music shelf on Home', async () => {
+ const { default: useMusicLibraryStore } = await import('@/features/media/electron/store/musiclibrary')
+ const musicStore = useMusicLibraryStore()
+ const loadSpy = vi.spyOn(musicStore, 'loadFromDB').mockResolvedValue(undefined)
+ const target = document.createElement('div')
+ target.id = 'music-home-toolbar'
+ document.body.append(target)
+ const wrapper = mount(Workspace, { props: { route: 'home', toolbarTarget: '#music-home-toolbar' }, attachTo: document.body, global: {
+  stubs: { HomeShelfViewport: { template: '<div><slot /></div>' } }
+ } })
+ wrappers.push(wrapper)
+ await flushPromises()
+
+ try {
+  const hasMusicHeading = () => wrapper.findAll('.row-heading h2').some(node => node.text() === '音乐')
+  expect(hasMusicHeading()).toBe(false)
+  expect(wrapper.findAll('.media-card').some(card => card.text().includes('打开音乐库'))).toBe(false)
+
+  await new DOMWrapper(target.querySelector('[aria-label="媒体管理"]')!).trigger('click')
+  await flushPromises()
+  const body = new DOMWrapper(document.body)
+  const management = body.get('[data-testid="unified-home-management"]')
+  await management.findAll('button').find(row => row.text() === '编辑')!.trigger('click')
+  await flushPromises()
+  const musicToggle = () => management.findAll('button.visibility').find(btn => btn.attributes('aria-label')?.includes('音乐'))
+  expect(musicToggle()).toBeTruthy()
+  expect(musicToggle()!.classes()).not.toContain('hidden')
+  await musicToggle()!.trigger('click')
+  await management.get('.confirm').trigger('click')
+  await flushPromises()
+  expect(hasMusicHeading()).toBe(false)
+
+  musicStore.tracks = [{
+   id: 'local|local|song-1.flac',
+   user_id: 'local',
+   drive_id: 'local',
+   file_id: 'song-1.flac',
+   parent_file_id: '',
+   file_name: 'song-1.flac',
+   ext: 'flac',
+   size: 1024,
+   category: 'audio',
+   thumbnail: '',
+   cover_url: 'https://imge.kugou.com/stdmusic/test.jpg',
+   description: '',
+   encType: '',
+   scanned_at: Date.now(),
+   title: 'Midnight Song',
+   artist: 'Test Artist',
+  }]
+  await flushPromises()
+  expect(hasMusicHeading()).toBe(false)
+
+  await new DOMWrapper(target.querySelector('[aria-label="媒体管理"]')!).trigger('click')
+  await flushPromises()
+  const managementAgain = body.get('[data-testid="unified-home-management"]')
+  const editAgain = managementAgain.findAll('button').find(row => row.text() === '编辑')
+  if (editAgain) await editAgain.trigger('click')
+  await flushPromises()
+  const hiddenToggle = managementAgain.findAll('button.visibility').find(btn => btn.attributes('aria-label')?.includes('音乐'))!
+  expect(hiddenToggle.classes()).toContain('hidden')
+  await hiddenToggle.trigger('click')
+  await managementAgain.get('.confirm').trigger('click')
+  await flushPromises()
+  expect(hasMusicHeading()).toBe(true)
+
+  const trackCard = wrapper.findAll('.media-card').find(card => card.text().includes('Midnight Song'))
+  expect(trackCard).toBeTruthy()
+  expect(trackCard!.find('img').exists()).toBe(true)
+  await trackCard!.trigger('click')
+  expect(wrapper.emitted('media')?.at(-1)?.[0]).toMatchObject({ view: 'music', track: { title: 'Midnight Song' } })
+ } finally {
+  loadSpy.mockRestore()
+ }
 })

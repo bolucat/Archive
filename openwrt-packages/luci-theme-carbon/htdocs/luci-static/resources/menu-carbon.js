@@ -18,6 +18,9 @@ const callBoard = rpc.declare({ object: 'system', method: 'board', expect: { '':
 const callInfo = rpc.declare({ object: 'system', method: 'info', expect: { '': {} } });
 const callIfaces = rpc.declare({ object: 'network.interface', method: 'dump', expect: { 'interface': [] } });
 const callDevice = rpc.declare({ object: 'network.device', method: 'status', params: [ 'name' ], expect: { '': {} } });
+const callAllDevices = rpc.declare({ object: 'network.device', method: 'status', expect: { '': {} } });
+const callTopoWired = rpc.declare({ object: 'luci.carbon_topology', method: 'wired', expect: { '': {} }, reject: true, nobatch: true });
+const callTopoRoutes = rpc.declare({ object: 'luci.carbon_topology', method: 'routes', expect: { '': {} }, reject: true, nobatch: true });
 const callNetDevs = rpc.declare({ object: 'luci-rpc', method: 'getNetworkDevices', expect: { '': {} } });
 const callLeases = rpc.declare({ object: 'luci-rpc', method: 'getDHCPLeases', expect: { '': {} } });
 const callLuciWireless = rpc.declare({ object: 'luci-rpc', method: 'getWirelessDevices', reject: true });
@@ -29,7 +32,7 @@ const callUciSet = rpc.declare({ object: 'uci', method: 'set', params: [ 'config
 const callUciCommit = rpc.declare({ object: 'uci', method: 'commit', params: [ 'config' ] });
 const callSetDashboard = rpc.declare({
 	object: 'luci.carbon_update', method: 'set_dashboard',
-	params: [ 'action', 'hero', 'sections', 'monitor', 'tiles', 'details' ],
+	params: [ 'action', 'hero', 'topology', 'sections', 'monitor', 'tiles', 'details' ],
 	expect: { '': {} }, reject: true
 });
 const callSetSimpleMenu = rpc.declare({
@@ -144,6 +147,9 @@ const provider = {
 			return (d && d.stats) ? d.stats : null;
 		});
 	}),
+	allDevices: () => callAllDevices().then((r) => (r && typeof r === 'object' && !Array.isArray(r) && Object.keys(r).length) ? r : null),
+	topologyWired: () => callTopoWired(),
+	topologyRoutes: () => callTopoRoutes(),
 	netDevices: () => callNetDevs().then((r) => (r && typeof r === 'object' && Object.keys(r).length) ? r : null),
 	leases: () => callLeases().then((r) => (r && Array.isArray(r.dhcp_leases)) ? r : null),
 	wireless: () => callLuciWireless().then(parseWireless).catch(() => callWireless().then(parseWireless)),
@@ -220,7 +226,7 @@ return baseclass.extend({
 	language: language,
 
 	__init__() {
-		const version = window.Carbon && window.Carbon.version;
+		const version = window.Carbon && window.Carbon.version ? window.Carbon.version + ':overview-home' : null;
 		if (version && session.getLocalData('carbon-menu-version') !== version) {
 			ui.menu.flushCache();
 			// LuCI's flushCache clears session data only. Its instance may already
@@ -262,6 +268,20 @@ return baseclass.extend({
 		});
 
 		const app = document.querySelector('.cb-app');
+		/* Logo always opens Carbon's overview. Only an explicit preference
+		 * changes bare entry URLs; direct firmware/plugin links stay usable. */
+		const home = known[root.name + '/status/overview'];
+		if (home) {
+			const brand = document.querySelector('.cb-brand');
+			if (brand) brand.href = home.url;
+			const path = (C.initialPath || window.location?.pathname || '').replace(/\/+$/, '');
+			const entry = L.url().replace(/\/+$/, '');
+			const admin = L.url(root.name).replace(/\/+$/, '');
+			if (app?.dataset.defaultHome === '1' && (path === entry || path === admin) && L.env.dispatchpath.join('/') !== home.path) {
+				window.location.replace(home.url);
+				return;
+			}
+		}
 
 		C.initShell({
 			logoutUrl: known[root.name + '/logout'] ? L.url(root.name, 'logout') : null,
@@ -302,7 +322,7 @@ return baseclass.extend({
 		/* toolbar title: Category › Page */
 		const dp = L.env.dispatchpath;
 		const cat = known[dp.slice(0, 2).join('/')];
-		const page = known[dp.slice(0, 3).join('/')];
+		const page = dp.length >= 3 ? known[dp.slice(0, 3).join('/')] : null;
 		C.setTitle([cat && cat.title, page && page.title]);
 
 		/* third level and below → segmented tab bar */
@@ -373,7 +393,7 @@ return baseclass.extend({
 			dashboardAttr: (app && app.dataset && app.dataset.dashboard) || '',
 			saveLayout: (layout) => {
 				const s = C.dashboardLayout.serialize(layout);
-				return callSetDashboard('set', s.hero, s.sections, s.monitor, s.tiles, s.details).then((res) => {
+				return callSetDashboard('set', s.hero, s.topology, s.sections, s.monitor, s.tiles, s.details).then((res) => {
 					if (res && res.error) {
 						const err = new Error(res.error);
 						err.code = res.error;
@@ -384,7 +404,7 @@ return baseclass.extend({
 					return res;
 				}, mapRpcError);
 			},
-			resetLayout: () => callSetDashboard('reset', '', '', '', '', '').then((res) => {
+			resetLayout: () => callSetDashboard('reset', '', '', '', '', '', '').then((res) => {
 				if (res && res.error) {
 					const err = new Error(res.error);
 					err.code = res.error;

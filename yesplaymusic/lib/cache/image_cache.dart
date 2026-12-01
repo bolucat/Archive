@@ -20,7 +20,14 @@ class ImageDiskCache {
 
   /// Cache directory; when unset (in tests) images are downloaded but not stored.
   String? dir;
-  int maxBytes = 2 << 30; // 2 GB
+  int maxBytes = 5 << 30; // 5 GB
+
+  /// Changes the cache directory and resets the cached size tally.
+  void setDir(String? newDir) {
+    if (dir == newDir) return;
+    dir = newDir;
+    _bytes = null;
+  }
 
   // Some image CDNs block Dart's default UA with 403,
   // and Dart's HttpClient doesn't read the macOS system proxy on its own.
@@ -84,7 +91,10 @@ class ImageDiskCache {
       }
     }
     final b = await _download(url);
-    if (d != null) _save(_path(url), b);
+    // The write finishes before bytes() completes: otherwise a second fetch of the same image while
+    // the write is still in flight finds nothing on disk and downloads it again, and the two writers
+    // race on the same .tmp name (one rename then fails with PathNotFoundException).
+    if (d != null) await _save(_path(url), b);
     return b;
   }
 
@@ -136,7 +146,7 @@ class ImageDiskCache {
   /// Being stored: evict must wait for the write to finish, or it gets written back right after deletion.
   final Map<String, Future<void>> _saving = {};
 
-  void _save(String path, Uint8List b) {
+  Future<void> _save(String path, Uint8List b) {
     late final Future<void> w;
     w = () async {
       try {
@@ -155,6 +165,7 @@ class ImageDiskCache {
       }
     }();
     _saving[path] = w;
+    return w;
   }
 
   /// Deletes the on-disk copy of [url] (e.g. what was stored isn't actually an image and failed to decode).
@@ -175,8 +186,18 @@ class ImageDiskCache {
     final d = dir;
     if (d == null || !await Directory(d).exists()) return _bytes = 0;
     var n = 0;
-    await for (final f in Directory(d).list(recursive: true)) {
-      if (f is File) n += await f.length();
+    try {
+      await for (final f in Directory(d).list(recursive: true)) {
+        if (f is File) {
+          try {
+            n += await f.length();
+          } on FileSystemException {
+            // Just deleted
+          }
+        }
+      }
+    } on FileSystemException {
+      // Directory removed while scanning
     }
     return _bytes = n;
   }
@@ -184,7 +205,7 @@ class ImageDiskCache {
   /// Over the cap, deletes the least recently used down to 90% of the cap.
   Future<void> trim() async {
     final d = dir;
-    if (d == null || _trimming) return;
+    if (d == null || _trimming || maxBytes <= 0) return;
     _trimming = true;
     try {
       final total = _bytes ?? await size();
@@ -215,10 +236,42 @@ class ImageDiskCache {
     }
   }
 
+  /// Lists cached image files for cross-cache LRU eviction.
+  Future<List<({DateTime modified, int bytes, Future<void> Function() delete})>>
+  evictableEntries() async {
+    final d = dir;
+    if (d == null || !await Directory(d).exists()) return const [];
+    final items =
+        <({DateTime modified, int bytes, Future<void> Function() delete})>[];
+    await for (final f in Directory(d).list(recursive: true)) {
+      if (f is! File || f.path.endsWith('.tmp')) continue;
+      try {
+        final st = await f.stat();
+        items.add((
+          modified: st.modified,
+          bytes: st.size,
+          delete: () async {
+            try {
+              if (await f.exists()) await f.delete();
+            } on FileSystemException {
+              // Try next time
+            }
+            _bytes = null;
+          },
+        ));
+      } catch (_) {}
+    }
+    return items;
+  }
+
   /// Clears images on disk (images already decoded in memory are untouched).
   Future<void> clear() async {
     final d = dir;
     if (d == null) return;
+    final pending = _saving.values.toList();
+    if (pending.isNotEmpty) {
+      await Future.wait(pending.map((w) => w.catchError((Object _) {})));
+    }
     try {
       final dd = Directory(d);
       if (await dd.exists()) await dd.delete(recursive: true);

@@ -13,6 +13,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:path/path.dart' as p;
 import 'package:yesplaymusic/data.dart';
 import 'package:yesplaymusic/l10n/l10n.dart';
+import 'package:yesplaymusic/media_session.dart';
 import 'package:yesplaymusic/music/eq.dart';
 import 'package:yesplaymusic/music/models.dart' as m;
 import 'package:yesplaymusic/pages/settings.dart';
@@ -116,6 +117,31 @@ void main() {
     await _frames(t);
   }
 
+  testWidgets('sidebar logo is non-interactive', (t) async {
+    await boot(t);
+
+    final logo = find.byWidgetPredicate(
+      (w) =>
+          w is Image &&
+          w.image is AssetImage &&
+          (w.image as AssetImage).assetName == 'assets/icons/png/24/logo.png',
+    );
+    expect(logo, findsOneWidget);
+    expect(find.ancestor(of: logo, matching: find.byType(Tap)), findsNothing);
+    expect(
+      t.getSize(
+        find.ancestor(of: logo, matching: find.byType(Container)).first,
+      ),
+      const Size(40, 40),
+    );
+
+    final before = app.path;
+    await t.tap(logo);
+    await _frames(t);
+    expect(app.path, before);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('library mini-player fits in a short Linux window', (t) async {
     app.queue = [
       Track.of(const m.Track(id: 'fixture', source: 'local', name: 'Track')),
@@ -184,9 +210,8 @@ void main() {
       if (label == '快捷键') {
         expect(
           find.text('媒体键'),
-          Platform.isMacOS || Platform.isWindows
-              ? findsOneWidget
-              : findsNothing,
+          // Media keys are wired up on macOS, Windows and Linux (MPRIS)
+          MediaSession.supportsMediaKeys ? findsOneWidget : findsNothing,
         );
       }
     }
@@ -489,5 +514,34 @@ void main() {
     (t) => settingsTabs(t, 1280),
     // Known issue: Shortcuts and MCP overflow at the minimum window.
     skip: true,
+  );
+
+  testWidgets(
+    'Manage plugins in source switcher opens Plugins even when already in Settings',
+    (t) async {
+      await boot(t, width: 1440);
+      app.open('/settings');
+      await _frames(t);
+      await t.tap(find.text(L.settingsGeneral));
+      await _frames(t);
+      expect(find.byKey(const ValueKey('general')), findsOneWidget);
+      expect(find.byKey(const ValueKey('plugins')), findsNothing);
+
+      await t.tap(
+        find.byWidgetPredicate((w) => w is Tap && w.tip == L.sourceMusicSource),
+      );
+      await _frames(t);
+      await t.tap(find.text(L.actionManagePlugins));
+      await _frames(t);
+
+      expect(app.path, '/settings');
+      expect(find.byKey(const ValueKey('plugins')), findsOneWidget);
+      expect(find.byKey(const ValueKey('general')), findsNothing);
+
+      openSettings(app, SettingsTab.mcp);
+      await _frames(t);
+      expect(find.byKey(const ValueKey('mcp')), findsOneWidget);
+      expect(find.byKey(const ValueKey('plugins')), findsNothing);
+    },
   );
 }

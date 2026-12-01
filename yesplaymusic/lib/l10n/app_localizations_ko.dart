@@ -70,6 +70,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get actionFollowing => '팔로잉';
 
   @override
+  String get actionUnfollow => '팔로우 취소';
+
+  @override
   String get actionMore => '더 보기';
 
   @override
@@ -314,6 +317,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get menuRemoveFromPlaylist => '플레이리스트에서 삭제';
 
   @override
+  String get menuRenamePlaylist => '플레이리스트 이름 변경';
+
+  @override
+  String get menuDeletePlaylist => '플레이리스트 삭제';
+
+  @override
   String get shortcutGroupPlayback => '재생';
 
   @override
@@ -545,6 +554,33 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storageClearCache => '캐시 지우기';
+
+  @override
+  String get storageCacheLimit => '캐시 한도';
+
+  @override
+  String get storageUnlimited => '제한 없음';
+
+  @override
+  String get storageCategoryImages => '이미지 캐시';
+
+  @override
+  String get storageCategoryAudio => '오디오 캐시';
+
+  @override
+  String get storageCategoryApi => 'API 캐시';
+
+  @override
+  String get storageCategoryCoverColors => '커버 색상 캐시';
+
+  @override
+  String get storageCacheFolder => '캐시 폴더';
+
+  @override
+  String get storageChangeFolder => '변경';
+
+  @override
+  String get storageFolderChanged => '캐시 폴더가 변경되었습니다';
 
   @override
   String get sourceMusicSource => '음악 소스';
@@ -851,6 +887,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginPermNetwork => '네트워크 접근';
 
   @override
+  String get pluginPermPlayerState => '재생 상태 읽기';
+
+  @override
+  String get pluginPermPlayerStateDetail => '현재 트랙, 재생/일시 정지 상태와 위치를 볼 수 있습니다';
+
+  @override
+  String get pluginPermPlayerLyrics => '현재 가사 읽기';
+
+  @override
+  String get pluginPermPlayerLyricsDetail => '현재 트랙의 가사와 번역을 볼 수 있습니다';
+
+  @override
   String get pluginPermSignInDetail => '로그인 페이지를 열고 로그인 후 쿠키를 읽습니다';
 
   @override
@@ -1098,13 +1146,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sortTitleAZ => '제목 A-Z';
 
   @override
+  String get sortTitleZA => '제목 Z-A';
+
+  @override
   String get sortReleaseDate => '발매일';
 
   @override
   String get sortDefault => '기본';
 
   @override
+  String get sortAddedTime => '추가된 날짜';
+
+  @override
+  String get sortArtistAZ => '아티스트 A-Z';
+
+  @override
+  String get sortArtistZA => '아티스트 Z-A';
+
+  @override
   String get sortAlbumAZ => '앨범 A-Z';
+
+  @override
+  String get sortAlbumZA => '앨범 Z-A';
 
   @override
   String get libraryEmptyTitle => '보관함이 비어 있습니다';
@@ -1233,6 +1296,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playlistSearchPlaceholder => '플레이리스트 내 검색';
 
   @override
+  String playlistDeleteConfirmTitle(String name) {
+    return '‘$name’을(를) 삭제할까요?';
+  }
+
+  @override
+  String get playlistDeleteConfirmMessage => '이 플레이리스트는 영구적으로 삭제됩니다.';
+
+  @override
   String get playlistColTitle => '제목';
 
   @override
@@ -1256,6 +1327,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get searchPlaceholder => '노래, 앨범, 아티스트, 플레이리스트 검색';
+
+  @override
+  String get searchSuggestions => '검색 제안';
 
   @override
   String get searchUnsupported => '이 플러그인은 검색을 지원하지 않습니다.';
@@ -1398,6 +1472,11 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String signInDialogTitle(String name) {
     return '$name 로그인';
+  }
+
+  @override
+  String pluginUiFrom(String name) {
+    return '$name에서';
   }
 
   @override
@@ -1574,6 +1653,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get toastRemoveFromPlaylistFailed => '플레이리스트에서 삭제할 수 없습니다';
 
   @override
+  String toastPlaylistRenamed(String name) {
+    return '‘$name’(으)로 이름을 변경했습니다';
+  }
+
+  @override
+  String get toastRenamePlaylistFailed => '플레이리스트 이름을 변경하지 못했습니다';
+
+  @override
+  String toastPlaylistDeleted(String name) {
+    return '‘$name’을(를) 삭제했습니다';
+  }
+
+  @override
+  String get toastDeletePlaylistFailed => '플레이리스트를 삭제하지 못했습니다';
+
+  @override
+  String get toastMovePlaylistTrackFailed => '순서를 변경하지 못했습니다';
+
+  @override
   String get toastNoSimilarFound => '비슷한 곡을 찾지 못했습니다';
 
   @override
@@ -1697,6 +1795,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pluginErrManifestObject => 'plugin.json은 객체여야 합니다';
+
+  @override
+  String pluginErrManifestPlayer(String value) {
+    return 'permissions.player에 지원하지 않는 값 \"$value\"이 있습니다. \"state\"와 \"lyrics\"만 지원합니다';
+  }
 
   @override
   String pluginErrManifestIdChars(String id) {
@@ -1993,4 +2096,71 @@ class AppLocalizationsKo extends AppLocalizations {
   String shortcutConflictUsedBy(String action) {
     return '「$action」에서 사용 중';
   }
+
+  @override
+  String get pluginInstallFromZip => '.zip 파일에서 설치…';
+
+  @override
+  String get pluginLocalZip => '로컬 .zip';
+
+  @override
+  String get pluginSyncLocal => '로컬에서 동기화';
+
+  @override
+  String get actionSync => '동기화';
+
+  @override
+  String get pluginSyncing => '동기화 중…';
+
+  @override
+  String pluginSyncedToast(String name) {
+    return '“$name” 동기화됨';
+  }
+
+  @override
+  String get pluginLocalSourceMissingTitle => '로컬 폴더를 찾을 수 없음';
+
+  @override
+  String get pluginLocalSourceMissingMessage =>
+      '원본 폴더가 이동되었거나 읽을 수 없습니다. 새 폴더를 선택하세요.';
+
+  @override
+  String get pluginChooseFolder => '폴더 선택';
+
+  @override
+  String get pluginErrSyncSymlink =>
+      '심볼릭 링크 플러그인은 덮어쓰기 동기화를 지원하지 않습니다. 다시 불러오세요';
+
+  @override
+  String get pluginErrSyncOverlap => '원본 폴더가 설치된 플러그인 디렉터리와 겹칩니다';
+
+  @override
+  String pluginErrSyncIdMismatch(String expected, String actual) {
+    return '폴더의 플러그인 id가 $actual입니다($expected 필요)';
+  }
+
+  @override
+  String get pluginDiagnostics => '진단 로그';
+
+  @override
+  String get pluginDiagnosticsEmpty => '아직 진단 기록이 없습니다';
+
+  @override
+  String get pluginDiagnosticsEmptySub =>
+      '이 앱 세션의 콘솔 출력, 수명 주기 이벤트, 호출 결과가 여기에 표시됩니다';
+
+  @override
+  String get pluginDiagnosticsKindConsole => '콘솔';
+
+  @override
+  String get pluginDiagnosticsKindLifecycle => '수명 주기';
+
+  @override
+  String get pluginDiagnosticsKindCall => '작업 호출';
+
+  @override
+  String get pluginDiagnosticsOk => '성공';
+
+  @override
+  String get pluginDiagnosticsFailed => '실패';
 }

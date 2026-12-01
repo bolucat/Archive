@@ -10,6 +10,8 @@
 #include <vector>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "mpris_media_session.h"
+#include "web_sign_in.h"
 #include "window_placement.h"
 
 struct _MyApplication {
@@ -21,6 +23,10 @@ struct _MyApplication {
   FlMethodChannel* hotkey_channel;
   // "yesplaymusic/notifications": freedesktop D-Bus desktop notifications.
   FlMethodChannel* notification_channel;
+  // "yesplaymusic/websignin": isolated browser sign-in helper process.
+  WebSignInController* web_sign_in;
+  // MPRIS media-session object at /org/mpris/MediaPlayer2.
+  MprisMediaSession* media_session;
   GDBusConnection* session_bus;
   guint32 notification_id;
   // Settings → "keep running after closing the window". Without a tray icon
@@ -171,12 +177,67 @@ static gboolean window_state_event_cb(GtkWidget* widget,
 
 static void window_destroy_cb(GtkWidget* widget, MyApplication* self) {
   save_window_frame(self);
+  if (self->media_session != nullptr) self->media_session->SetWindow(nullptr);
   self->window = nullptr;
 }
 
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
   gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
+}
+
+// ── Wayland scale changes (issue #2573) ──
+// Flutter 3.50's Wayland renderer sets the wl_surface buffer scale only when
+// its subsurface is created. FlView sends the engine the new pixel ratio
+// on notify::scale-factor, but the subsurface keeps using the old scale, so
+// the frame is shown half or double size after the window crosses monitors
+// (flutter/flutter#196476). There is no public control for that subsurface,
+// so find the renderer and realize it again, which makes a new subsurface at
+// the current scale. Remove this when the oldest supported Flutter version
+// has the upstream fix.
+static void find_wayland_renderer(GtkWidget* widget, gpointer user_data) {
+  GtkWidget** found = static_cast<GtkWidget**>(user_data);
+  if (*found != nullptr) return;
+  if (g_strcmp0(G_OBJECT_TYPE_NAME(widget), "FlViewRendererSubsurface") == 0) {
+    *found = widget;
+    return;
+  }
+  if (GTK_IS_CONTAINER(widget)) {
+    gtk_container_forall(GTK_CONTAINER(widget), find_wayland_renderer,
+                         user_data);
+  }
+}
+
+static void view_scale_factor_changed_cb(GObject* object, GParamSpec*,
+                                         gpointer) {
+  FlView* view = FL_VIEW(object);
+  GtkWidget* renderer = nullptr;
+  find_wayland_renderer(GTK_WIDGET(view), &renderer);
+  if (renderer == nullptr || !gtk_widget_get_realized(renderer)) return;
+
+  // Realizing the renderer normally makes FlView start the engine. This is
+  // the same renderer re-realizing, not a new engine view, so block that one
+  // handler while GTK re-creates the renderer resources. If Flutter's
+  // internal wiring changes and no such handler is present, leave the renderer
+  // alone rather than risking an engine restart.
+  const GSignalMatchType match =
+      static_cast<GSignalMatchType>(G_SIGNAL_MATCH_ID | G_SIGNAL_MATCH_DATA);
+  const guint realize = g_signal_lookup("realize", GTK_TYPE_WIDGET);
+  if (g_signal_handlers_block_matched(renderer, match, realize, 0, nullptr,
+                                      nullptr, view) == 0) {
+    return;
+  }
+  const gboolean mapped = gtk_widget_get_mapped(renderer);
+  gtk_widget_unrealize(renderer);
+  gtk_widget_realize(renderer);
+  g_signal_handlers_unblock_matched(renderer, match, realize, 0, nullptr,
+                                    nullptr, view);
+  if (mapped) gtk_widget_map(renderer);
+
+  // Hidden unless G_MESSAGES_DEBUG is set: one line per scale change, useful
+  // when triaging upstream compositor bugs without noisy production logs.
+  g_debug("Recreated Flutter Wayland subsurface at scale factor %d",
+          gtk_widget_get_scale_factor(GTK_WIDGET(view)));
 }
 
 static void window_method_cb(FlMethodChannel* channel, FlMethodCall* call,
@@ -362,6 +423,8 @@ static void my_application_activate(GApplication* application) {
   // Requires the view to be realized so we can start rendering.
   g_signal_connect_swapped(view, "first-frame", G_CALLBACK(first_frame_cb),
                            self);
+  g_signal_connect_after(view, "notify::scale-factor",
+                         G_CALLBACK(view_scale_factor_changed_cb), nullptr);
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
@@ -385,6 +448,17 @@ static void my_application_activate(GApplication* application) {
       "yesplaymusic/notifications", FL_METHOD_CODEC(codec));
   fl_method_channel_set_method_call_handler(
       self->notification_channel, notification_method_cb, self, nullptr);
+  if (self->web_sign_in == nullptr) {
+    self->web_sign_in = new WebSignInController(
+        fl_engine_get_binary_messenger(fl_view_get_engine(view)));
+  }
+  if (self->media_session == nullptr) {
+    self->media_session = new MprisMediaSession(
+        fl_engine_get_binary_messenger(fl_view_get_engine(view)), window,
+        application);
+  } else {
+    self->media_session->SetWindow(window);
+  }
   g_signal_connect(window, "delete-event", G_CALLBACK(delete_event_cb), self);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
@@ -422,9 +496,12 @@ static void my_application_startup(GApplication* application) {
 
 // Implements GApplication::shutdown.
 static void my_application_shutdown(GApplication* application) {
-  // MyApplication* self = MY_APPLICATION(object);
+  MyApplication* self = MY_APPLICATION(application);
 
-  // Perform any actions required at application shutdown.
+  // Answer any pending sign-in method call and stop its helper before the
+  // Flutter engine disappears with the application windows.
+  delete self->web_sign_in;
+  self->web_sign_in = nullptr;
 
   G_APPLICATION_CLASS(my_application_parent_class)->shutdown(application);
 }
@@ -436,6 +513,10 @@ static void my_application_dispose(GObject* object) {
   g_clear_object(&self->window_channel);
   g_clear_object(&self->hotkey_channel);
   g_clear_object(&self->notification_channel);
+  delete self->web_sign_in;
+  self->web_sign_in = nullptr;
+  delete self->media_session;
+  self->media_session = nullptr;
   g_clear_object(&self->session_bus);
   if (self->save_frame_source != 0) {
     g_source_remove(self->save_frame_source);

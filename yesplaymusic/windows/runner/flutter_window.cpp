@@ -180,6 +180,8 @@ bool FlutterWindow::OnCreate() {
       [this](const MediaPlaybackState& state) { OnPlaybackStateChanged(state); });
   notifications_ = std::make_unique<WindowsNotifications>(
       flutter_controller_->engine()->messenger());
+  web_sign_in_ = std::make_unique<WebSignInHost>(
+      flutter_controller_->engine()->messenger(), GetHandle());
 
   window_channel_ =
       std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
@@ -215,6 +217,7 @@ bool FlutterWindow::OnCreate() {
             AssignString(*args, "unlike", tray_unlike_label_);
             AssignString(*args, "shuffle", tray_shuffle_label_);
             AssignString(*args, "repeat", tray_repeat_label_);
+            AssignString(*args, "repeatOne", tray_repeat_one_label_);
             if (taskbar_controls_) {
               taskbar_controls_->UpdateLabels(TaskbarLabels{
                   tray_prev_label_, tray_play_label_, tray_pause_label_,
@@ -412,9 +415,16 @@ void FlutterWindow::ShowTrayMenu(POINT at) {
     AppendMenu(menu,
                MF_STRING | (playback_state_.shuffle ? MF_CHECKED : MF_UNCHECKED),
                kShuffle, tray_shuffle_label_.c_str());
+    const std::wstring& repeat_label =
+        playback_state_.repeat_mode == MediaRepeatMode::kOne &&
+                !tray_repeat_one_label_.empty()
+            ? tray_repeat_one_label_
+            : tray_repeat_label_;
     AppendMenu(menu,
-               MF_STRING | (playback_state_.repeat ? MF_CHECKED : MF_UNCHECKED),
-               kRepeat, tray_repeat_label_.c_str());
+               MF_STRING | (playback_state_.repeat_mode != MediaRepeatMode::kOff
+                                ? MF_CHECKED
+                                : MF_UNCHECKED),
+               kRepeat, repeat_label.c_str());
     AppendMenu(menu, MF_SEPARATOR, 0, nullptr);
   }
   AppendMenu(menu, MF_STRING, kShow, tray_show_label_.c_str());
@@ -521,6 +531,7 @@ void FlutterWindow::OnDestroy() {
   hotkey_channel_ = nullptr;
   taskbar_controls_.reset();
   notifications_.reset();
+  web_sign_in_.reset();
   media_session_.reset();
   window_channel_ = nullptr;
   if (flutter_controller_) {

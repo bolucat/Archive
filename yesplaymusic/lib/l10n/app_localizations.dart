@@ -231,6 +231,12 @@ abstract class AppLocalizations {
   /// **'已关注'**
   String get actionFollowing;
 
+  /// Menu item to unfollow an artist
+  ///
+  /// In zh, this message translates to:
+  /// **'取消关注'**
+  String get actionUnfollow;
+
   /// No description provided for @actionMore.
   ///
   /// In zh, this message translates to:
@@ -711,6 +717,18 @@ abstract class AppLocalizations {
   /// **'从歌单中删除'**
   String get menuRemoveFromPlaylist;
 
+  /// Menu item and dialog title for renaming a playlist
+  ///
+  /// In zh, this message translates to:
+  /// **'重命名歌单'**
+  String get menuRenamePlaylist;
+
+  /// Menu item and confirmation action for deleting a playlist
+  ///
+  /// In zh, this message translates to:
+  /// **'删除歌单'**
+  String get menuDeletePlaylist;
+
   /// No description provided for @shortcutGroupPlayback.
   ///
   /// In zh, this message translates to:
@@ -1136,6 +1154,60 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'清除缓存'**
   String get storageClearCache;
+
+  /// Settings label: maximum total disk cache size
+  ///
+  /// In zh, this message translates to:
+  /// **'缓存上限'**
+  String get storageCacheLimit;
+
+  /// Option label for unlimited disk cache size
+  ///
+  /// In zh, this message translates to:
+  /// **'不限'**
+  String get storageUnlimited;
+
+  /// Cache category label in the clear-cache dialog: image disk cache
+  ///
+  /// In zh, this message translates to:
+  /// **'图片缓存'**
+  String get storageCategoryImages;
+
+  /// Cache category label in the clear-cache dialog: audio disk cache
+  ///
+  /// In zh, this message translates to:
+  /// **'音频缓存'**
+  String get storageCategoryAudio;
+
+  /// Cache category label in the clear-cache dialog: API data cache
+  ///
+  /// In zh, this message translates to:
+  /// **'API 缓存'**
+  String get storageCategoryApi;
+
+  /// Cache category label in the clear-cache dialog: extracted cover color cache
+  ///
+  /// In zh, this message translates to:
+  /// **'封面取色缓存'**
+  String get storageCategoryCoverColors;
+
+  /// Settings label (Windows): custom cache directory
+  ///
+  /// In zh, this message translates to:
+  /// **'缓存文件夹'**
+  String get storageCacheFolder;
+
+  /// Button label to change the cache folder
+  ///
+  /// In zh, this message translates to:
+  /// **'更改'**
+  String get storageChangeFolder;
+
+  /// Toast shown after switching the cache folder
+  ///
+  /// In zh, this message translates to:
+  /// **'已更改缓存文件夹'**
+  String get storageFolderChanged;
 
   /// No description provided for @sourceMusicSource.
   ///
@@ -1659,6 +1731,30 @@ abstract class AppLocalizations {
   /// **'访问网络'**
   String get pluginPermNetwork;
 
+  /// Install dialog permission row: the plugin reads current playback state
+  ///
+  /// In zh, this message translates to:
+  /// **'读取播放状态'**
+  String get pluginPermPlayerState;
+
+  /// Install dialog permission detail for current playback state access
+  ///
+  /// In zh, this message translates to:
+  /// **'可查看当前歌曲、播放/暂停状态和进度'**
+  String get pluginPermPlayerStateDetail;
+
+  /// Install dialog permission row: the plugin reads current lyrics
+  ///
+  /// In zh, this message translates to:
+  /// **'读取当前歌词'**
+  String get pluginPermPlayerLyrics;
+
+  /// Install dialog permission detail for current lyrics access
+  ///
+  /// In zh, this message translates to:
+  /// **'可查看当前歌曲的歌词和翻译'**
+  String get pluginPermPlayerLyricsDetail;
+
   /// No description provided for @pluginPermSignInDetail.
   ///
   /// In zh, this message translates to:
@@ -2097,6 +2193,12 @@ abstract class AppLocalizations {
   /// **'标题 A-Z'**
   String get sortTitleAZ;
 
+  /// Song sort option: order by title from Z to A
+  ///
+  /// In zh, this message translates to:
+  /// **'标题 Z-A'**
+  String get sortTitleZA;
+
   /// No description provided for @sortReleaseDate.
   ///
   /// In zh, this message translates to:
@@ -2109,11 +2211,35 @@ abstract class AppLocalizations {
   /// **'默认'**
   String get sortDefault;
 
+  /// Library songs sort option: order by when songs were added
+  ///
+  /// In zh, this message translates to:
+  /// **'加入时间'**
+  String get sortAddedTime;
+
+  /// Library songs sort option: order by artist name from A to Z
+  ///
+  /// In zh, this message translates to:
+  /// **'艺人 A-Z'**
+  String get sortArtistAZ;
+
+  /// Library songs sort option: order by artist name from Z to A
+  ///
+  /// In zh, this message translates to:
+  /// **'艺人 Z-A'**
+  String get sortArtistZA;
+
   /// No description provided for @sortAlbumAZ.
   ///
   /// In zh, this message translates to:
   /// **'专辑 A-Z'**
   String get sortAlbumAZ;
+
+  /// Song sort option: order by album name from Z to A
+  ///
+  /// In zh, this message translates to:
+  /// **'专辑 Z-A'**
+  String get sortAlbumZA;
 
   /// No description provided for @libraryEmptyTitle.
   ///
@@ -2319,6 +2445,18 @@ abstract class AppLocalizations {
   /// **'在歌单内搜索'**
   String get playlistSearchPlaceholder;
 
+  /// Confirmation title when deleting a playlist
+  ///
+  /// In zh, this message translates to:
+  /// **'删除「{name}」？'**
+  String playlistDeleteConfirmTitle(String name);
+
+  /// Warning text in the delete playlist confirmation
+  ///
+  /// In zh, this message translates to:
+  /// **'这个歌单会被永久删除。'**
+  String get playlistDeleteConfirmMessage;
+
   /// No description provided for @playlistColTitle.
   ///
   /// In zh, this message translates to:
@@ -2360,6 +2498,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'搜索歌曲、专辑、歌手和歌单'**
   String get searchPlaceholder;
+
+  /// Accessibility label for the list of search suggestions
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索建议'**
+  String get searchSuggestions;
 
   /// No description provided for @searchUnsupported.
   ///
@@ -2600,6 +2744,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'登录{name}'**
   String signInDialogTitle(String name);
+
+  /// Fixed attribution label shown on dialogs triggered by a plugin.
+  ///
+  /// In zh, this message translates to:
+  /// **'来自{name}'**
+  String pluginUiFrom(String name);
 
   /// No description provided for @signInQrFailed.
   ///
@@ -2871,6 +3021,36 @@ abstract class AppLocalizations {
   /// **'没能从歌单中删除'**
   String get toastRemoveFromPlaylistFailed;
 
+  /// Toast after a playlist is renamed
+  ///
+  /// In zh, this message translates to:
+  /// **'已重命名为「{name}」'**
+  String toastPlaylistRenamed(String name);
+
+  /// Toast when renaming a playlist fails
+  ///
+  /// In zh, this message translates to:
+  /// **'没能重命名歌单'**
+  String get toastRenamePlaylistFailed;
+
+  /// Toast after a playlist is deleted
+  ///
+  /// In zh, this message translates to:
+  /// **'已删除「{name}」'**
+  String toastPlaylistDeleted(String name);
+
+  /// Toast when deleting a playlist fails
+  ///
+  /// In zh, this message translates to:
+  /// **'没能删除歌单'**
+  String get toastDeletePlaylistFailed;
+
+  /// Toast when reordering playlist tracks fails
+  ///
+  /// In zh, this message translates to:
+  /// **'没能调整歌曲顺序'**
+  String get toastMovePlaylistTrackFailed;
+
   /// No description provided for @toastNoSimilarFound.
   ///
   /// In zh, this message translates to:
@@ -3062,6 +3242,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'plugin.json 应该是一个对象'**
   String get pluginErrManifestObject;
+
+  /// Manifest validation error for an unsupported permissions.player value
+  ///
+  /// In zh, this message translates to:
+  /// **'permissions.player 含有不支持的值 \"{value}\"；只支持 \"state\" 和 \"lyrics\"'**
+  String pluginErrManifestPlayer(String value);
 
   /// No description provided for @pluginErrManifestIdChars.
   ///
@@ -3542,6 +3728,126 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'已用于「{action}」'**
   String shortcutConflictUsedBy(String action);
+
+  /// Link button in install plugin dialog to pick a local .zip archive
+  ///
+  /// In zh, this message translates to:
+  /// **'从 .zip 文件安装…'**
+  String get pluginInstallFromZip;
+
+  /// Source type label shown in install review step for a local .zip file
+  ///
+  /// In zh, this message translates to:
+  /// **'本地 .zip'**
+  String get pluginLocalZip;
+
+  /// Menu item and settings label to re-sync a locally installed plugin from its source folder
+  ///
+  /// In zh, this message translates to:
+  /// **'从本地同步'**
+  String get pluginSyncLocal;
+
+  /// Short button label to sync a local plugin from its source folder
+  ///
+  /// In zh, this message translates to:
+  /// **'同步'**
+  String get actionSync;
+
+  /// Button label while syncing a local plugin
+  ///
+  /// In zh, this message translates to:
+  /// **'同步中…'**
+  String get pluginSyncing;
+
+  /// Toast shown after syncing a local plugin from its source folder
+  ///
+  /// In zh, this message translates to:
+  /// **'已同步「{name}」'**
+  String pluginSyncedToast(String name);
+
+  /// Dialog title when a local plugin's remembered source folder is missing or unreadable
+  ///
+  /// In zh, this message translates to:
+  /// **'找不到本地源目录'**
+  String get pluginLocalSourceMissingTitle;
+
+  /// Dialog message asking the user to pick a new source folder for a local plugin
+  ///
+  /// In zh, this message translates to:
+  /// **'原目录已移除或无法访问，请重新选择'**
+  String get pluginLocalSourceMissingMessage;
+
+  /// Confirm button label to choose a replacement local folder
+  ///
+  /// In zh, this message translates to:
+  /// **'重新选择'**
+  String get pluginChooseFolder;
+
+  /// Error when attempting to overwrite-sync a symlinked plugin directory
+  ///
+  /// In zh, this message translates to:
+  /// **'符号链接插件无需覆盖同步，直接重新加载即可'**
+  String get pluginErrSyncSymlink;
+
+  /// Error when a local plugin's source directory overlaps with its installed directory
+  ///
+  /// In zh, this message translates to:
+  /// **'源目录与已安装插件目录重叠，无法同步'**
+  String get pluginErrSyncOverlap;
+
+  /// Error when the selected local folder contains a plugin with a different id
+  ///
+  /// In zh, this message translates to:
+  /// **'目录中的插件 id 为 {actual}，与当前插件 {expected} 不一致'**
+  String pluginErrSyncIdMismatch(String expected, String actual);
+
+  /// Plugin diagnostics menu item and diagnostics dialog title
+  ///
+  /// In zh, this message translates to:
+  /// **'诊断日志'**
+  String get pluginDiagnostics;
+
+  /// Empty state title in the plugin diagnostics dialog
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有诊断记录'**
+  String get pluginDiagnosticsEmpty;
+
+  /// Empty state explanation in the plugin diagnostics dialog
+  ///
+  /// In zh, this message translates to:
+  /// **'本次应用运行期间的控制台输出、生命周期事件和调用结果会显示在这里'**
+  String get pluginDiagnosticsEmptySub;
+
+  /// Entry kind label for plugin console output in diagnostics
+  ///
+  /// In zh, this message translates to:
+  /// **'控制台'**
+  String get pluginDiagnosticsKindConsole;
+
+  /// Entry kind label for plugin lifecycle events in diagnostics
+  ///
+  /// In zh, this message translates to:
+  /// **'生命周期'**
+  String get pluginDiagnosticsKindLifecycle;
+
+  /// Entry kind label for host-to-plugin operation calls in diagnostics
+  ///
+  /// In zh, this message translates to:
+  /// **'操作调用'**
+  String get pluginDiagnosticsKindCall;
+
+  /// Status label for a successful plugin operation call
+  ///
+  /// In zh, this message translates to:
+  /// **'成功'**
+  String get pluginDiagnosticsOk;
+
+  /// Status label for a failed plugin operation call
+  ///
+  /// In zh, this message translates to:
+  /// **'失败'**
+  String get pluginDiagnosticsFailed;
 }
 
 class _AppLocalizationsDelegate

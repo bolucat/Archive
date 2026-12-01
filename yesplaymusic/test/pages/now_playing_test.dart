@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/rendering.dart' show RenderBox, RenderParagraph;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -12,7 +12,8 @@ import 'package:yesplaymusic/music/models.dart' as m;
 import 'package:yesplaymusic/music/source.dart';
 import 'package:yesplaymusic/pages/now_playing.dart';
 import 'package:yesplaymusic/state.dart';
-import 'package:yesplaymusic/ui.dart' show Cover, Ico;
+import 'package:yesplaymusic/theme.dart';
+import 'package:yesplaymusic/ui.dart' show Cover, Ico, Scrubber;
 
 import 'pages_smoke_test.dart' show appFor, prepareEnv;
 
@@ -86,6 +87,124 @@ void main() {
     const expectedCenterY = 80.0 + (1200.0 - 80.0 - 110.0) / 2;
     expect(rNarrowTall.center.dy, closeTo(expectedCenterY, 2.0));
   });
+
+  testWidgets(
+    'full Now Playing progress is inside a dedicated repaint boundary',
+    (t) async {
+      t.view.physicalSize = const Size(1280, 800);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+
+      await t.pumpWidget(appFor(app));
+      app.openNowPlaying(NpTab.lyrics);
+      for (var i = 0; i < 10; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(t.takeException(), isNull);
+
+      final page = find.byType(NowPlayingPage);
+      final scrubber = find.descendant(
+        of: page,
+        matching: find.byType(Scrubber),
+      );
+      expect(scrubber, findsOneWidget);
+
+      Element? boundaryElement;
+      scrubber.evaluate().single.visitAncestorElements((element) {
+        if (element.widget is RepaintBoundary) {
+          boundaryElement = element;
+          return false;
+        }
+        return true;
+      });
+      expect(boundaryElement, isNotNull);
+      final boundarySize = (boundaryElement!.renderObject as RenderBox).size;
+      expect(boundarySize.height, closeTo(72, 0.01));
+      expect(boundarySize.width, lessThan(1000));
+    },
+  );
+
+  testWidgets(
+    'position ticks within one lyric line do not rebuild lyric rows',
+    (t) async {
+      app.sources.add(_LyricsSource('[00:00.00]Line one\n[00:20.00]Line two'));
+      app.playList(const [
+        Track(
+          title: 'Line Rebuild',
+          artist: 'Artist',
+          album: 'Album',
+          cover: '',
+          seconds: 60,
+          ref: m.Track(
+            id: 'line-rebuild',
+            name: 'Line Rebuild',
+            source: 'test',
+            duration: 60000,
+          ),
+        ),
+      ]);
+
+      t.view.physicalSize = const Size(1440, 900);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+
+      await t.pumpWidget(appFor(app));
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await t.pump(const Duration(milliseconds: 350));
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      expect(app.lyricLines, hasLength(2));
+
+      app.openNowPlaying(NpTab.lyrics);
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(t.takeException(), isNull);
+
+      final page = find.byType(NowPlayingPage);
+      final lineOne = find.descendant(
+        of: page,
+        matching: find.byWidgetPredicate(
+          (w) => w is CjkText && w.data == 'Line one',
+        ),
+      );
+      expect(lineOne, findsOneWidget);
+      final lyricElement = lineOne.evaluate().single;
+      final originalWidget = lyricElement.widget;
+
+      Element? lyricsBoundaryElement;
+      lyricElement.visitAncestorElements((element) {
+        if (element.widget is RepaintBoundary) {
+          lyricsBoundaryElement = element;
+          return false;
+        }
+        return true;
+      });
+      expect(lyricsBoundaryElement, isNotNull);
+      final lyricsBoundarySize =
+          (lyricsBoundaryElement!.renderObject as RenderBox).size;
+      expect(lyricsBoundarySize.width, lessThanOrEqualTo(780));
+      expect(lyricsBoundarySize.height, greaterThan(200));
+
+      app.position = 4;
+      await t.pump();
+      expect(app.lyricIndex, 0);
+      expect(identical(lyricElement.widget, originalWidget), isTrue);
+      expect(
+        find.descendant(of: page, matching: find.text('0:04')),
+        findsNWidgets(2),
+      );
+
+      app.position = 20;
+      await t.pump();
+      expect(app.lyricIndex, 1);
+      expect(identical(lyricElement.widget, originalWidget), isFalse);
+      await t.pump(const Duration(milliseconds: 2200));
+    },
+  );
 
   testWidgets('底部播放栏与正在播放页循环按钮支持三态切换并切换单曲循环图标', (t) async {
     t.view.physicalSize = const Size(1280, 800);
@@ -328,6 +447,95 @@ void main() {
     },
   );
 
+  testWidgets('long lyrics build only the visible window and remain scrollable', (
+    t,
+  ) async {
+    String stamp(int seconds) =>
+        '[${(seconds ~/ 60).toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}.00]';
+    final lrc = [for (var i = 0; i < 160; i++) '${stamp(i)}Virtual line $i']
+        .join('\n');
+    app.sources.add(_LyricsSource(lrc));
+    app.playList(const [
+      Track(
+        title: 'Virtualized Lyrics',
+        artist: 'Artist',
+        album: 'Album',
+        cover: '',
+        seconds: 240,
+        ref: m.Track(
+          id: 'virtualized-lyrics',
+          name: 'Virtualized Lyrics',
+          source: 'test',
+          duration: 240000,
+        ),
+      ),
+    ]);
+
+    t.view.physicalSize = const Size(1440, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+
+    await t.pumpWidget(appFor(app));
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await t.pump(const Duration(milliseconds: 350));
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    expect(app.lyricLines, hasLength(160));
+
+    app.openNowPlaying(NpTab.lyrics);
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(t.takeException(), isNull);
+
+    Finder lyricRow(String text) => find.byWidgetPredicate(
+      (w) =>
+          w is Text &&
+          w.style?.fontSize == 40 &&
+          w.textSpan?.toPlainText() == text,
+    );
+    int builtRows() => t
+        .widgetList<CjkText>(find.byType(CjkText))
+        .where(
+          (w) =>
+              w.style?.fontSize == 40 &&
+              (w.data ?? '').startsWith('Virtual line '),
+        )
+        .length;
+    expect(builtRows(), greaterThan(0));
+    expect(builtRows(), lessThan(60));
+    expect(lyricRow('Virtual line 100'), findsNothing);
+    expect(lyricRow('Virtual line 0'), findsOneWidget);
+
+    final pointer = TestPointer(1, PointerDeviceKind.mouse);
+    t.binding.handlePointerEvent(
+      pointer.hover(t.getCenter(lyricRow('Virtual line 0'))),
+    );
+    bool line100InViewport() {
+      final line = lyricRow('Virtual line 100');
+      if (line.evaluate().isEmpty) return false;
+      final y = t.getRect(line).center.dy;
+      // The lyrics viewport is below the 232px header and above the bottom bar.
+      return y > 240 && y < 790;
+    }
+
+    for (var i = 0; i < 60 && !line100InViewport(); i++) {
+      t.binding.handlePointerEvent(pointer.scroll(const Offset(0, 50)));
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(line100InViewport(), isTrue);
+
+    await t.tap(lyricRow('Virtual line 100'));
+    for (var i = 0; i < 21; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(app.position, closeTo(100, 0.01));
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets(
     'lyricIndex returns -1 when empty and 0 at t=0 for [00:00.00] lyrics',
     (t) async {
@@ -367,4 +575,108 @@ void main() {
       await t.pump(const Duration(seconds: 2));
     },
   );
+
+  testWidgets('blank LRC cues clear the highlight without adding rows', (
+    t,
+  ) async {
+    // All tests in test/pages share one prefs.json; restore miniLyric when done.
+    final prefsFile = File(p.join(AppState.supportDir(), 'prefs.json'));
+    addTearDown(() {
+      if (!prefsFile.existsSync()) return;
+      final prefs = jsonDecode(prefsFile.readAsStringSync()) as Map;
+      prefs.remove('miniLyric');
+      prefsFile.writeAsStringSync(jsonEncode(prefs));
+    });
+
+    const before = 'Last line before the break';
+    const after = 'First line after the break';
+    app.sources.add(
+      _LyricsSource(
+        '[00:00.00]Opening line\n'
+        '[00:05.00]$before\n'
+        '[00:10.00]\n'
+        '[00:12.00]   \n'
+        '[00:15.00]$after\n'
+        '[00:20.00]',
+      ),
+    );
+    app.playList(const [
+      Track(
+        title: 'Interlude',
+        artist: 'Artist',
+        album: 'Album',
+        cover: '',
+        seconds: 60,
+        ref: m.Track(
+          id: 'interlude-1',
+          name: 'Interlude',
+          source: 'test',
+          duration: 60000,
+        ),
+      ),
+    ]);
+    app.miniLyric = true;
+    t.view.physicalSize = const Size(1440, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(appFor(app));
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await t.pump(const Duration(milliseconds: 350));
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    expect(app.lyricLines.map((line) => line.text), [
+      'Opening line',
+      before,
+      after,
+    ]);
+
+    app.seekTo(9.999);
+    expect(app.lyricIndex, 1);
+    app.openNowPlaying(NpTab.lyrics);
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    final beforeText = find.descendant(
+      of: find.byType(NowPlayingPage),
+      matching: find.text(before),
+    );
+    AnimatedOpacity rowOpacity() => t.widget<AnimatedOpacity>(
+      find
+          .ancestor(of: beforeText, matching: find.byType(AnimatedOpacity))
+          .first,
+    );
+    expect(rowOpacity().opacity, 1);
+    final anchor = t.getTopLeft(beforeText).dy;
+
+    app.seekTo(10);
+    expect(app.lyricIndex, -1);
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(rowOpacity().opacity, 0.5);
+    expect(t.getTopLeft(beforeText).dy, closeTo(anchor, 0.01));
+
+    app.seekTo(14.999);
+    expect(app.lyricIndex, -1);
+    app.closeNowPlaying();
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    final miniLyric = find.byKey(const ValueKey('lyric'));
+    expect(
+      find.descendant(of: miniLyric, matching: find.text(before)),
+      findsNothing,
+    );
+
+    app.seekTo(15);
+    expect(app.lyricIndex, 2);
+    await t.pump();
+    expect(
+      find.descendant(of: miniLyric, matching: find.text(after)),
+      findsOneWidget,
+    );
+    app.seekTo(20);
+    expect(app.lyricIndex, -1);
+    await t.pump(const Duration(seconds: 2));
+  });
 }

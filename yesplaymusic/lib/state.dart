@@ -12,11 +12,13 @@ import 'analytics.dart';
 import 'cover_color.dart';
 import 'data.dart';
 import 'l10n/l10n.dart';
+import 'library_pagination.dart';
 import 'music/local/local_index.dart';
 import 'music/local/local_source.dart';
 import 'music/lrc.dart' as lrc;
 import 'cache/audio_cache.dart';
 import 'cache/image_cache.dart';
+import 'cache/playlist_mutations.dart';
 import 'cache/requests.dart';
 import 'cache/swr.dart';
 import 'comments.dart';
@@ -28,15 +30,20 @@ import 'music/player.dart';
 import 'music/replay_gain.dart';
 import 'music/scrobble.dart';
 import 'music/source.dart';
+import 'player_state_store.dart';
+import 'plugin/cache_invalidation.dart';
+import 'plugin/diagnostics.dart';
 import 'plugin/installer.dart';
 import 'plugin/locale.dart';
 import 'plugin/manifest.dart';
 import 'plugin/plugin_source.dart';
+import 'plugin/ui_controller.dart';
 import 'shortcut_config.dart';
 import 'sort_order.dart';
 import 'system.dart';
 import 'theme.dart';
 import 'ui.dart' show showToast;
+import 'ui/scroll_restoration.dart';
 import 'version.dart' show compareVersions;
 import 'web_sign_in.dart';
 
@@ -49,15 +56,66 @@ enum LoopMode { off, all, one }
 /// Default tab opened when entering the Library page.
 enum LibraryDefaultTab { songs, albums, playlists }
 
+/// Cache categories that can be cleared individually.
+enum CacheCategory { images, audio, api, coverColors }
+
+/// Current disk usage of each managed cache category, in bytes.
+class CacheSizes {
+  const CacheSizes({
+    required this.api,
+    required this.images,
+    required this.audio,
+    required this.coverColors,
+  });
+
+  final int api;
+  final int images;
+  final int audio;
+  final int coverColors;
+
+  int get total => api + images + audio + coverColors;
+
+  int operator [](CacheCategory c) => switch (c) {
+    CacheCategory.images => images,
+    CacheCategory.audio => audio,
+    CacheCategory.api => api,
+    CacheCategory.coverColors => coverColors,
+  };
+
+  int sumOf(Iterable<CacheCategory> categories) =>
+      categories.fold(0, (sum, c) => sum + this[c]);
+}
+
+/// Outcome of [AppState.syncLocalPlugin].
+enum LocalSyncStatus { synced, needsReview, missingSource }
+
+/// Result returned by [AppState.syncLocalPlugin].
+class LocalSyncResult {
+  const LocalSyncResult._(this.status, {this.package, this.version = ''});
+  const LocalSyncResult.synced(String version)
+    : this._(LocalSyncStatus.synced, version: version);
+  const LocalSyncResult.needsReview(PluginPackage package)
+    : this._(LocalSyncStatus.needsReview, package: package);
+  const LocalSyncResult.missingSource() : this._(LocalSyncStatus.missingSource);
+
+  final LocalSyncStatus status;
+  final PluginPackage? package;
+  final String version;
+}
+
 /// State for the whole UI: routing, music sources, player, settings.
 class AppState extends ChangeNotifier {
   AppState() {
-    ImageDiskCache.instance.dir = p.join(supportDir(), 'cache', 'images');
-    // Shortly after launch, check whether the three disk caches are over their caps or expired
+    ImageDiskCache.instance.setDir(p.join(_cacheRoot, 'images'));
+    ImageDiskCache.instance.maxBytes = _cacheLimitBytes;
+    final coverColorsPath = p.join(_cacheRoot, 'cover_colors.json');
+    if (CoverColors.instance.diskPath != null &&
+        CoverColors.instance.diskPath != coverColorsPath) {
+      CoverColors.instance.initDiskCache(coverColorsPath);
+    }
+    // Shortly after launch, check whether the disk caches are over their caps or expired
     _trimTimer = Timer(const Duration(seconds: 20), () {
-      cache.trim().ignore();
-      ImageDiskCache.instance.trim().ignore();
-      audioCache.trim().ignore();
+      trimCaches().ignore();
     });
     // Older versions only stored page-cache for home and Discover, now replaced by cache/api
     Directory(p.join(supportDir(), 'page-cache'))
@@ -73,7 +131,10 @@ class AppState extends ChangeNotifier {
   @override
   void notifyListeners() {
     super.notifyListeners();
-    _savePlayerSoon();
+    if (_playerStructureDirty) {
+      _playerStructureDirty = false;
+      _savePlayer();
+    }
     _trackPage();
   }
 
@@ -566,6 +627,33 @@ class AppState extends ChangeNotifier {
   /// Loaded plugins.
   List<PluginSource> plugins = const [];
 
+  final PluginDiagnosticsStore _pluginDiagnostics = PluginDiagnosticsStore();
+
+  PluginDiagnostics pluginDiagnostics(String dir) => _pluginDiagnostics[dir];
+
+  PluginDiagnostics? existingPluginDiagnostics(String dir) =>
+      _pluginDiagnostics.existing(dir);
+
+  void _pluginConsole(String dir, String level, String message) {
+    pluginDiagnostics(dir).console(level, message);
+    debugPrint('[plugin ${p.basename(dir)}] $level: $message');
+  }
+
+  /// Serialized UI requested by plugins (host.ui). Owned here so plugin
+  /// lifecycle cleanup and the Shell dialog layer share the same state.
+  final pluginUi = PluginUiController();
+
+  void _instrumentPlugin(PluginSource s) {
+    s.onLog = (level, message) => _pluginConsole(s.dir, level, message);
+    s.onTrace = pluginDiagnostics(s.dir).call;
+  }
+
+  void _closePluginUiForId(String id) {
+    for (final s in plugins) {
+      if (s.id == id) pluginUi.closePlugin(s);
+    }
+  }
+
   /// The source chosen in settings, available even before plugins finish loading.
   String get chosenSource => _sourceId;
 
@@ -644,16 +732,30 @@ class AppState extends ChangeNotifier {
 
   static String pluginsDir() => p.join(supportDir(), 'plugins');
 
+  PluginAsk? _pluginAsk;
+  PluginClosing? _pluginClosing;
+
   /// (Re)loads all plugins in the plugin directory.
   Future<void> loadPlugins() async {
     _pluginGen++;
     for (final s in plugins) {
+      pluginDiagnostics(s.dir).lifecycle('reload', 'Stopped for reload');
       await sources.remove(s.id);
     }
     Directory(pluginsDir()).createSync(recursive: true);
-    PluginSource.onAsk ??= (plugin, op, args) => switch (op) {
+    if (!pluginsLoaded) {
+      await cleanupPluginTempDirs(pluginsDir());
+    }
+    PluginSource.onClosing = _pluginClosing = (plugin) =>
+        pluginUi.closePlugin(plugin);
+    PluginSource.onAsk = _pluginAsk = (plugin, op, args) => switch (op) {
       'webSignIn' => webSignIn(args),
       'signInPrompt' => _signInPrompted(plugin, args),
+      'player.current' => _playerAsk(plugin, 'state'),
+      'player.lyrics' => _playerAsk(plugin, 'lyrics'),
+      'cache.invalidate' => _pluginCacheInvalidate(plugin, args),
+      'ui.toast' => Future.value(_pluginToast(plugin, args)),
+      'ui.dialog' => _pluginDialog(plugin, args),
       _ => throw StateError('$op is not available'),
     };
     // Plugins follow the app UI language (host.language(), host.t() and plugin error messages)
@@ -670,6 +772,7 @@ class AppState extends ChangeNotifier {
       _notifySoon();
     };
     final failed = <String, String>{};
+    final failedDetails = <String, String>{};
     final skipped = <String, PluginManifest>{};
     final list = await startPlugins(
       pluginsDir(),
@@ -678,17 +781,24 @@ class AppState extends ChangeNotifier {
       disabled: _disabledIds,
       skipped: skipped,
       failed: failed,
-      onLog: (id, level, msg) => debugPrint('[plugin $id] $level: $msg'),
+      failedDetails: failedDetails,
+      onLog: _pluginConsole,
     );
     for (final s in list.toList()) {
       s.onStopped = _pluginStopped;
       try {
         sources.add(s);
+        _instrumentPlugin(s);
+        pluginDiagnostics(s.dir).lifecycle('loaded', 'Loaded');
       } on StateError {
         list.remove(s);
         failed[s.dir] = L.pluginErrIdTaken(s.id);
         await s.close();
       }
+    }
+    for (final e in failed.entries) {
+      pluginDiagnostics(e.key)
+          .lifecycle('loadFailed', e.value, detail: failedDetails[e.key] ?? '');
     }
     plugins = list;
     // The UI language may have just synced during startup, so send it again (plugins ignore it if unchanged)
@@ -733,7 +843,9 @@ class AppState extends ChangeNotifier {
   /// The music source selection stays as is.
   void _pluginStopped(PluginSource s) {
     if (!plugins.contains(s)) return;
-    debugPrint('[plugin ${s.id}] stopped: ${s.stopped}');
+    pluginUi.closePlugin(s);
+    pluginDiagnostics(s.dir)
+        .lifecycle('stopped', s.stopped ?? L.pluginErrStopped(s.info.name));
     final now = DateTime.now();
     final last = _pluginRestarts[s.dir];
     if (last == null || now.difference(last) > const Duration(seconds: 60)) {
@@ -746,6 +858,7 @@ class AppState extends ChangeNotifier {
 
   /// Moves a stopped plugin to the failure cards.
   void _dropPlugin(PluginSource s, String why) {
+    pluginDiagnostics(s.dir).lifecycle('broken', why);
     plugins = [...plugins]..remove(s);
     if (identical(sources[s.id], s)) sources.remove(s.id).ignore();
     accounts.remove(s.id);
@@ -759,19 +872,24 @@ class AppState extends ChangeNotifier {
   /// and the new one replaces it in place once up: the plugin card, current music source and account don't flash.
   Future<void> _restartPlugin(PluginSource old) async {
     final gen = _pluginGen;
-    debugPrint('[plugin ${old.id}] auto-restarting');
+    pluginDiagnostics(old.dir).lifecycle('autoRestart', 'Automatic restart');
     final PluginSource s;
     try {
       s = await PluginSource.start(
         old.dir,
         dataRoot: p.join(supportDir(), 'plugin-data'),
         allowPrograms: allowPrograms.contains(old.id),
-        onLog: (level, msg) =>
-            debugPrint('[plugin ${p.basename(old.dir)}] $level: $msg'),
+        onLog: (level, msg) => _pluginConsole(old.dir, level, msg),
       );
     } catch (e) {
       if (gen == _pluginGen && plugins.contains(old)) {
-        _dropPlugin(old, e is SourceError ? e.reason : '$e');
+        final why = e is SourceError ? e.reason : '$e';
+        pluginDiagnostics(old.dir).lifecycle(
+          'restartFailed',
+          why,
+          detail: e is SourceError ? e.detail : '$e',
+        );
+        _dropPlugin(old, why);
       }
       return;
     }
@@ -789,6 +907,9 @@ class AppState extends ChangeNotifier {
       return;
     }
     s.onStopped = _pluginStopped;
+    _instrumentPlugin(s);
+    pluginDiagnostics(s.dir)
+        .lifecycle('loaded', 'Loaded after automatic restart');
     s.setLanguage(PluginSource.language);
     plugins = [for (final x in plugins) identical(x, old) ? s : x];
     if (s.id != old.id) accounts.remove(old.id);
@@ -823,7 +944,10 @@ class AppState extends ChangeNotifier {
     Analytics.instance.event(on ? 'plugin_enable' : 'plugin_disable', {
       'plugin_id': id,
     });
-    if (!on && _sourceId == id) setSource('local');
+    if (!on) {
+      _closePluginUiForId(id);
+      if (_sourceId == id) setSource('local');
+    }
     await loadPlugins();
   }
 
@@ -832,6 +956,19 @@ class AppState extends ChangeNotifier {
     for (final e in ((_prefs()['pluginOrigins'] as Map?) ?? const {}).entries)
       '${e.key}': '${e.value}',
   };
+
+  /// The local source folder each locally-installed plugin was copied from: id → normalized path.
+  Map<String, String> get pluginLocalSources => {
+    for (final e
+        in ((_prefs()['pluginLocalSources'] as Map?) ?? const {}).entries)
+      if ('${e.value}'.isNotEmpty) '${e.key}': p.normalize('${e.value}'),
+  };
+
+  /// Whether the installed plugin with [id] is a symlinked directory.
+  bool isSymlinkPlugin(String id) {
+    final dir = _installedDir(id);
+    return dir != null && isSymlinkPluginDir(dir);
+  }
 
   /// Plugins with a new version: id → version.
   final Map<String, String> pluginUpdates = {};
@@ -974,6 +1111,9 @@ class AppState extends ChangeNotifier {
   Future<PluginPackage> fetchPluginFolder(String folder) =>
       fetchPluginFromFolder(folder, pluginsRoot: pluginsDir());
 
+  Future<PluginPackage> fetchPluginZip(String zipPath) =>
+      fetchPluginFromZip(zipPath, pluginsRoot: pluginsDir());
+
   /// Directory of the installed plugin with [id] (enabled or disabled); null when not installed.
   String? _installedDir(String id) => [
     for (final s in plugins)
@@ -984,10 +1124,11 @@ class AppState extends ChangeNotifier {
 
   /// When a plugin with the same id but from a different origin is installed, where that one came from
   /// (the link as shown to the user; empty when unknown, e.g. a local folder or placed manually).
-  /// Null when nothing with this id is installed, or it's the same plugin (an update).
+  /// Null when nothing with this id is installed, it's a local import, or it's the same plugin (an update).
   String? pluginIdConflict(PluginPackage pkg) {
     final id = pkg.manifest.id;
     if (_installedDir(id) == null) return null;
+    if (pkg.origin.isEmpty) return null;
     final old = pluginUpdateOrigin(id) ?? '';
     return sameOrigin(old, pkg.origin) ? null : originLabel(old);
   }
@@ -998,9 +1139,9 @@ class AppState extends ChangeNotifier {
     final id = pkg.manifest.id;
     final old = _installedDir(id);
     final replace = pluginIdConflict(pkg) != null;
+    // Stop the old plugin first so its isolate and child processes release any file handles before swapping files.
+    await sources.remove(id);
     if (replace) {
-      // Stop the old plugin first so it can't write into its data directory after it's deleted
-      await sources.remove(id);
       try {
         await Directory(p.join(supportDir(), 'plugin-data', id))
             .delete(recursive: true);
@@ -1014,7 +1155,14 @@ class AppState extends ChangeNotifier {
       });
       _dropCache(id);
     }
-    await installPlugin(pkg, pluginsRoot: pluginsDir(), replace: old);
+    try {
+      await installPlugin(pkg, pluginsRoot: pluginsDir(), replace: old);
+    } catch (_) {
+      if (old != null && !replace) {
+        await loadPlugins();
+      }
+      rethrow;
+    }
     Analytics.instance.event('plugin_install', {
       'plugin_id': id,
       'plugin_version': pkg.manifest.info.version,
@@ -1023,13 +1171,73 @@ class AppState extends ChangeNotifier {
     });
     final origins = pluginOrigins;
     pkg.origin.isEmpty ? origins.remove(id) : origins[id] = pkg.origin;
-    _savePrefs({'pluginOrigins': origins});
+    final localSources = pluginLocalSources;
+    if (pkg.localSource != null && pkg.localSource!.isNotEmpty) {
+      localSources[id] = p.normalize(pkg.localSource!);
+    } else if (pkg.origin.isNotEmpty) {
+      localSources.remove(id);
+    }
+    _savePrefs({'pluginOrigins': origins, 'pluginLocalSources': localSources});
     pluginUpdates.remove(id);
     await loadPlugins();
   }
 
+  /// Re-syncs a locally installed plugin from its remembered source directory (or [sourceDir]).
+  /// Returns [LocalSyncResult.missingSource] when the source folder is missing or unreadable,
+  /// [LocalSyncResult.needsReview] when permissions grew or `minAppVersion` blocks installation,
+  /// or [LocalSyncResult.synced] after upgrading and reloading.
+  Future<LocalSyncResult> syncLocalPlugin(
+    String id, {
+    String? sourceDir,
+  }) async {
+    final installedDir = _installedDir(id);
+    final current = _manifestOf(id);
+    if (installedDir == null || current == null) {
+      throw InstallError(L.sourceNotFound);
+    }
+    if (isSymlinkPluginDir(installedDir)) {
+      throw InstallError(L.pluginErrSyncSymlink);
+    }
+    final rawDir = sourceDir ?? pluginLocalSources[id];
+    if (rawDir == null || rawDir.isEmpty) {
+      return const LocalSyncResult.missingSource();
+    }
+    final srcDir = p.normalize(rawDir);
+    final dir = Directory(srcDir);
+    if (!await dir.exists()) {
+      return const LocalSyncResult.missingSource();
+    }
+    try {
+      dir.listSync(followLinks: false);
+    } on FileSystemException {
+      return const LocalSyncResult.missingSource();
+    }
+    final targetDir = p.join(pluginsDir(), id);
+    if (pluginPathsOverlap(srcDir, installedDir) ||
+        pluginPathsOverlap(srcDir, targetDir)) {
+      throw InstallError(L.pluginErrSyncOverlap);
+    }
+    final pkg = await fetchPluginFolder(srcDir);
+    if (pkg.manifest.id != id) {
+      await pkg.discard();
+      throw InstallError(L.pluginErrSyncIdMismatch(id, pkg.manifest.id));
+    }
+    if (pkg.blocked != null || permissionsGrow(current, pkg.manifest)) {
+      return LocalSyncResult.needsReview(pkg);
+    }
+    final version = pkg.manifest.info.version;
+    try {
+      await installPluginPackage(pkg);
+    } catch (_) {
+      await pkg.discard();
+      rethrow;
+    }
+    return LocalSyncResult.synced(version);
+  }
+
   /// Uninstalls a plugin: deletes the plugin directory and its data (settings, sign-in state, cache).
   Future<void> uninstallPlugin(String id, String dir) async {
+    _closePluginUiForId(id);
     if (_sourceId == id) setSource('local');
     if (id.isNotEmpty) {
       Analytics.instance.event('plugin_uninstall', {'plugin_id': id});
@@ -1050,10 +1258,12 @@ class AppState extends ChangeNotifier {
       'allowPrograms': (allowPrograms..remove(id)).toList()..sort(),
       'autoUpdatePlugins': (autoUpdatePlugins..remove(id)).toList()..sort(),
       'pluginOrigins': pluginOrigins..remove(id),
+      'pluginLocalSources': pluginLocalSources..remove(id),
     });
     pluginUpdates.remove(id);
     _dropCache(id);
     await loadPlugins();
+    _pluginDiagnostics.remove(dir);
   }
 
   // ───── Plugin accounts ─────
@@ -1097,6 +1307,28 @@ class AppState extends ChangeNotifier {
     } else {
       notifyListeners();
     }
+  }
+
+  Object? _pluginToast(PluginSource plugin, Map<String, Object?> args) {
+    showToast('${plugin.tr(plugin.info.name)} · ${args['text']}');
+    return null;
+  }
+
+  Future<Object?> _pluginDialog(
+    PluginSource plugin,
+    Map<String, Object?> args,
+  ) {
+    final name = plugin.tr(plugin.info.name);
+    return pluginUi.dialog(
+      owner: plugin,
+      pluginId: plugin.id,
+      pluginName: name,
+      title: '${args['title']}',
+      message: '${args['message']}'.isEmpty ? null : '${args['message']}',
+      confirmText: '${args['confirmText']}',
+      cancelText: '${args['cancelText']}',
+      danger: args['danger'] == true,
+    );
   }
 
   /// What to show while a plugin signs in (host.signInPrompt): a QR code and instructions.
@@ -1234,9 +1466,79 @@ class AppState extends ChangeNotifier {
   // raw JSON is stored on disk, so there's content right after a restart. Keys are "source@account/path": switching accounts switches to another
   // set of caches, and the old account's stay, so switching back needs no reload.
 
-  final SwrStore cache = SwrStore(dir: p.join(supportDir(), 'cache', 'api'));
-  final AudioDiskCache audioCache = AudioDiskCache(
-    dir: p.join(supportDir(), 'cache', 'audio'),
+  /// Default total disk cache limit: 5 GB.
+  static const int defaultCacheLimitBytes = 5 << 30;
+
+  /// Preset total cache limit options (0 = unlimited).
+  static const List<int> cacheLimitPresets = [
+    1 << 30,
+    2 << 30,
+    5 << 30,
+    10 << 30,
+    20 << 30,
+    0,
+  ];
+
+  /// Default root directory for managed caches (`api`, `images`, `audio`, `cover_colors.json`).
+  static String defaultCacheRoot() => p.join(supportDir(), 'cache');
+
+  static String _normalizeCachePath(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    return p.normalize(trimmed);
+  }
+
+  /// Compares two directory paths after normalization (and case-insensitively on Windows).
+  static bool sameCacheDirPath(String a, String b, {bool? caseInsensitive}) {
+    final ci = caseInsensitive ?? Platform.isWindows;
+    String norm(String s) {
+      var v = s.trim();
+      if (ci) v = v.replaceAll('/', '\\');
+      v = p.normalize(v);
+      while (v.length > 1 &&
+          (v.endsWith('/') || v.endsWith('\\')) &&
+          !(ci && v.length == 3 && v[1] == ':')) {
+        v = v.substring(0, v.length - 1);
+      }
+      return ci ? v.toLowerCase() : v;
+    }
+
+    return norm(a) == norm(b);
+  }
+
+  /// Active cache root directory (reads persisted custom path if configured).
+  static String resolvedCacheRoot() {
+    final raw = (_prefs()['cacheDir'] as String?)?.trim() ?? '';
+    return raw.isEmpty ? defaultCacheRoot() : _normalizeCachePath(raw);
+  }
+
+  static int _parseCacheLimit(Object? raw) {
+    if (raw is int && raw >= 0) return raw;
+    if (raw is num && raw >= 0) return raw.toInt();
+    return defaultCacheLimitBytes;
+  }
+
+  String _cacheRoot = resolvedCacheRoot();
+
+  /// Current root directory where managed caches are stored.
+  String get cacheRoot => _cacheRoot;
+
+  /// Whether a custom cache folder different from [defaultCacheRoot] is configured.
+  bool get hasCustomCacheDir =>
+      !sameCacheDirPath(_cacheRoot, defaultCacheRoot());
+
+  int _cacheLimitBytes = _parseCacheLimit(_prefs()['cacheLimitBytes']);
+
+  /// Total disk cache cap in bytes; `0` means unlimited.
+  int get cacheLimitBytes => _cacheLimitBytes;
+
+  late final SwrStore cache = SwrStore(
+    dir: p.join(_cacheRoot, 'api'),
+    maxBytes: _cacheLimitBytes,
+  );
+  late final AudioDiskCache audioCache = AudioDiskCache(
+    dir: p.join(_cacheRoot, 'audio'),
+    maxBytes: _cacheLimitBytes,
   );
   StreamSubscription<String>? _cacheSub;
 
@@ -1281,7 +1583,7 @@ class AppState extends ChangeNotifier {
     });
   }
 
-  /// The data available now (even stale); refetches in the background when stale. Returns null if none.
+  /// The data in memory now (even stale); disk entries hydrate in the background and stale data refetches in the background. Returns null if none is in memory.
   T? peekData<T>(DataReq<T> r) {
     final s = sources[r.source];
     if (s == null) return null;
@@ -1291,8 +1593,13 @@ class AppState extends ChangeNotifier {
     }
     _watchCache();
     final key = _cacheKey(r);
-    final e = cache.peek(key, r.policy);
-    cache.revalidate(key, r.policy, () => s.raw(r.op, r.params, r.trackList));
+    final e = cache.peek(key, r.policy, decode: r.decode);
+    cache.revalidate(
+      key,
+      r.policy,
+      () => s.raw(r.op, r.params, r.trackList),
+      decode: r.decode,
+    );
     return e?.value(r.decode);
   }
 
@@ -1322,16 +1629,105 @@ class AppState extends ChangeNotifier {
       return request;
     }
     _watchCache();
+    final key = _cacheKey(r);
     final raw = await cache.fetch(
-      _cacheKey(r),
+      key,
       r.policy,
       () => s.raw(r.op, r.params, r.trackList),
     );
+    final entry = cache.peek(key, r.policy, decode: r.decode);
+    if (entry != null && identical(entry.data, raw)) {
+      return entry.valueAsync(r.decode);
+    }
     return r.decode(raw);
   }
 
-  /// Data not used within a page: returns the cache right away if present (refetching in the background when stale), otherwise waits for new data.
-  Future<T> getData<T>(DataReq<T> r) async => peekData(r) ?? await loadData(r);
+  /// Returns cached data when available (memory right away, disk after hydration; stale data refetches in the background), otherwise waits for new data.
+  Future<T> getData<T>(DataReq<T> r) async {
+    final cached = peekData(r);
+    if (cached != null) return cached;
+    final s = sources[r.source];
+    if (s is PluginSource) {
+      final entry = await cache.read(_cacheKey(r), r.policy, decode: r.decode);
+      if (entry != null) return entry.valueAsync(r.decode);
+    }
+    return loadData(r);
+  }
+
+  late final PluginCacheInvalidationQueue _cacheInvalidationQueue =
+      PluginCacheInvalidationQueue(_applyPluginCacheInvalidation);
+
+  Future<Object?> _pluginCacheInvalidate(
+    PluginSource plugin,
+    Map<String, Object?> args,
+  ) async {
+    final paths = normalizePluginCachePaths(args['paths']);
+    _cacheInvalidationQueue.request(plugin.id, paths?.toSet());
+    return null;
+  }
+
+  final _streamInvalidationGen = <String, int>{};
+
+  int _streamGen(String source) => _streamInvalidationGen[source] ?? 0;
+
+  void _applyPluginCacheInvalidation(String source, Set<String>? paths) {
+    final all = paths == null;
+    final apiPaths = all
+        ? const <String>{}
+        : paths.where((x) => x != 'stream' && !x.startsWith('stream/')).toSet();
+    final streamPaths = all
+        ? const <String>{}
+        : paths.where((x) => x == 'stream' || x.startsWith('stream/')).toSet();
+
+    if (all || apiPaths.isNotEmpty) {
+      cache.invalidateWhere(
+        (key) => all
+            ? pluginCacheApiMatches(source, null, key)
+            : apiPaths.any((x) => pluginCacheApiMatches(source, x, key)),
+      );
+    }
+    if (all || streamPaths.isNotEmpty) {
+      bool audioHit(String key) => all
+          ? pluginCacheAudioMatches(source, null, key)
+          : streamPaths.any((x) => pluginCacheAudioMatches(source, x, key));
+      audioCache.invalidateWhere(audioHit);
+      _streamInvalidationGen[source] = _streamGen(source) + 1;
+
+      final preloaded = _preloadedStream;
+      if (preloaded != null && preloaded.source == source) {
+        final allStreams = all || streamPaths.contains('stream');
+        final targets = {
+          if (!allStreams)
+            for (final x in streamPaths)
+              if (x.startsWith('stream/')) x.substring('stream/'.length),
+        };
+        final prefix = '$source:';
+        final id = preloaded.key.startsWith(prefix)
+            ? preloaded.key.substring(prefix.length)
+            : '';
+        if (allStreams || targets.contains(id)) _preloadedStream = null;
+      }
+      final preloading = _preloadingAudioKey;
+      if (preloading != null && audioHit(preloading)) {
+        _preloadingAudioKey = null;
+      }
+      final caching = _cachingAudioKey;
+      if (caching != null && audioHit(caching)) _cachingAudioKey = null;
+    }
+
+    final library =
+        all || apiPaths.any((x) => x == 'library' || x.startsWith('library/'));
+    if (library && _libraries.remove(source) != null) {
+      notifyListeners();
+    }
+    final playlist =
+        all ||
+        apiPaths.any((x) => x == 'playlist' || x.startsWith('playlist/'));
+    if (playlist) {
+      _editable.remove(source);
+      if (!library) _refreshLibraryPlaylists(source).ignore();
+    }
+  }
 
   /// Invalidates this data in the cache (e.g. after changing a playlist): refetched the next time it's used.
   void dropData(DataReq<Object?> r) {
@@ -1375,6 +1771,7 @@ class AppState extends ChangeNotifier {
           _cacheKey(r),
           r.policy,
           () => s.raw(r.op, r.params, r.trackList),
+          decode: r.decode,
         );
       }
     }
@@ -1488,21 +1885,26 @@ class AppState extends ChangeNotifier {
       }
     }
 
-    // Fetch page by page, showing each page as it arrives.
+    // Fetch page by page, showing the first page right away and later pages in 150ms batches.
     Future<List<T>> pages<T>(
       Future<(List<T>, bool)> Function(int offset) load,
       void Function(List<T>) show,
     ) async {
-      final all = <T>[];
-      for (var i = 0; i < 400; i++) {
-        final (got, more) = await load(all.length);
-        if (stale()) break;
-        all.addAll(got);
-        show(List.unmodifiable(all));
-        notifyListeners();
-        if (!more || got.isEmpty) break;
+      final publisher = LibraryPagePublisher<T>(
+        publish: show,
+        notify: notifyListeners,
+      );
+      try {
+        for (var i = 0; i < 400; i++) {
+          final (got, more) = await load(publisher.items.length);
+          if (stale()) break;
+          publisher.addAll(got);
+          if (!more || got.isEmpty) break;
+        }
+        return publisher.items;
+      } finally {
+        publisher.finish(publish: !stale());
       }
-      return all;
     }
 
     final whole = s.can(Op.library);
@@ -1574,13 +1976,22 @@ class AppState extends ChangeNotifier {
       lib.artists = _libraryArtists(s.id, lib, artists);
     }
 
-    Future<void> snap(
+    List<T> each<T>(List<Object?> raw, T Function(m.Json j) f) =>
+        List.unmodifiable([
+          for (final x in raw)
+            if (x is Map) f(x.cast<String, Object?>()),
+        ]);
+    Track track(m.Json j) => Track.of(m.Track.fromJson(j).withSource(s.id));
+    Album album(m.Json j) => _shelfAlbum(s.id, m.Album.fromJson(j));
+
+    Future<void> snap<T>(
       String name,
       String op, {
       Map<String, Object?> params = const {},
       String? field,
       bool paged = true,
-      required void Function(List<Object?> raw) show,
+      required T Function(m.Json j) parse,
+      required void Function(List<T> items) show,
     }) async {
       final key = '${cacheSpace(s.id)}/library/$name';
       final had = (await cache.read(key, Policies.mine))?.data;
@@ -1588,7 +1999,7 @@ class AppState extends ChangeNotifier {
       lib.errors.remove(name);
       if (had is List) {
         try {
-          show(had);
+          show(each(had, parse));
           artistsChanged();
         } catch (_) {
           // Treat a stored copy in the wrong format as missing
@@ -1597,8 +2008,14 @@ class AppState extends ChangeNotifier {
         lib.loading.add(name);
       }
       notifyListeners();
+      final all = <Object?>[];
+      final publisher = LibraryPagePublisher<T>(
+        publish: show,
+        notify: notifyListeners,
+        progressive: had is! List,
+      );
+      var publishAtEnd = false;
       try {
-        final all = <Object?>[];
         for (var i = 0; i < 400; i++) {
           final v = await s.raw(op, {
             ...params,
@@ -1608,33 +2025,29 @@ class AppState extends ChangeNotifier {
           final items =
               (field == null ? v : (v as Map?)?[field]) as List? ?? const [];
           all.addAll(items);
+          publisher.addAll([
+            for (final x in items)
+              if (x is Map) parse(x.cast<String, Object?>()),
+          ]);
           final more =
               paged &&
               (field == null ? items.isNotEmpty : (v as Map)['more'] == true);
-          if (had is! List) {
-            show(all);
-            notifyListeners();
-          }
           if (!more || items.isEmpty) break;
         }
-        cache.put(key, Policies.mine, all);
-        show(all);
-        artistsChanged();
+        if (!stale()) {
+          cache.put(key, Policies.mine, all);
+          publisher.finish(publish: true);
+          artistsChanged();
+        }
       } catch (e) {
+        publishAtEnd = had is! List;
         if (had is! List) lib.errors[name] = e;
       } finally {
+        publisher.finish(publish: publishAtEnd && !stale());
         lib.loading.remove(name);
         if (!stale()) notifyListeners();
       }
     }
-
-    List<T> each<T>(List<Object?> raw, T Function(m.Json j) f) =>
-        List.unmodifiable([
-          for (final x in raw)
-            if (x is Map) f(x.cast<String, Object?>()),
-        ]);
-    Track track(m.Json j) => Track.of(m.Track.fromJson(j).withSource(s.id));
-    Album album(m.Json j) => _shelfAlbum(s.id, m.Album.fromJson(j));
 
     await Future.wait([
       if (whole)
@@ -1643,14 +2056,16 @@ class AppState extends ChangeNotifier {
           Op.library,
           params: const {'kind': 'tracks'},
           field: 'tracks',
-          show: (r) => lib.tracks = each(r, track),
+          parse: track,
+          show: (items) => lib.tracks = items,
         )
       else if (s.can(Op.liked))
         snap(
           'tracks',
           Op.liked,
           field: 'tracks',
-          show: (r) => lib.tracks = each(r, track),
+          parse: track,
+          show: (items) => lib.tracks = items,
         ),
       if (whole || s.can(Op.savedAlbums))
         snap(
@@ -1658,7 +2073,8 @@ class AppState extends ChangeNotifier {
           whole ? Op.library : Op.savedAlbums,
           params: whole ? const {'kind': 'albums'} : const {},
           field: whole ? 'albums' : null,
-          show: (r) => lib.albums = each(r, album),
+          parse: album,
+          show: (items) => lib.albums = items,
         ).then((_) {
           if (!stale()) return _fillReleased(s, lib, stale);
         }),
@@ -1667,9 +2083,10 @@ class AppState extends ChangeNotifier {
           'playlists',
           Op.playlists,
           paged: false,
-          show: (r) {
-            lib.playlists = each(r, m.Playlist.fromJson);
-            _syncLibraryPlaylists(s.id, lib.playlists);
+          parse: m.Playlist.fromJson,
+          show: (items) {
+            lib.playlists = items;
+            _syncLibraryPlaylists(s.id, items);
           },
         ),
       if (whole)
@@ -1678,7 +2095,8 @@ class AppState extends ChangeNotifier {
           Op.library,
           params: const {'kind': 'artists'},
           field: 'artists',
-          show: (r) => artists = each(r, m.Artist.fromJson),
+          parse: m.Artist.fromJson,
+          show: (items) => artists = items,
         ),
     ]);
     if (stale()) return;
@@ -1819,22 +2237,24 @@ class AppState extends ChangeNotifier {
   }
 
   /// Plays an album; fetches the tracks first if a plugin album's tracks haven't been fetched yet.
-  Future<void> playAlbumById(String id) async {
-    if (albumTracks(id)?.isNotEmpty ?? false) return playAlbum(id);
+  Future<void> playAlbumById(String id, {bool? shuffled}) async {
+    if (albumTracks(id)?.isNotEmpty ?? false) {
+      return playAlbum(id, shuffled: shuffled);
+    }
     final i = id.indexOf('/');
     if (!id.startsWith('@') || i < 2) return;
     final s = sources[id.substring(1, i)];
     if (s == null) return;
     try {
       putAlbum(s.id, await s.album(id.substring(i + 1)));
-      playAlbum(id);
+      playAlbum(id, shuffled: shuffled);
     } on SourceError catch (e) {
       showToast(e.reason.isEmpty ? L.toastPlayAlbumFailed : e.reason);
     }
   }
 
   /// Plays a playlist.
-  Future<void> playPlaylist(String source, String id) async {
+  Future<void> playPlaylist(String source, String id, {bool? shuffled}) async {
     final s = sources[source];
     if (s == null) return;
     try {
@@ -1846,17 +2266,20 @@ class AppState extends ChangeNotifier {
         ],
         from: 'playlist:$source/$id',
         name: p.name,
+        shuffled: shuffled,
       );
     } on SourceError catch (e) {
       showToast(e.reason.isEmpty ? L.toastPlayPlaylistFailed : e.reason);
     }
   }
 
-  /// Shuffles all songs by an artist.
-  Future<void> playArtistShuffle(
+  /// Plays songs by an artist.
+  Future<void> playArtist(
     String source, {
     required String id,
     required String name,
+    bool? shuffled,
+    bool shuffleOrder = false,
   }) async {
     final s = sources[source];
     List<Track> tracks = const [];
@@ -1879,10 +2302,17 @@ class AppState extends ChangeNotifier {
       tracks = _libraryTracksForArtist(source, id: id, name: name);
     }
     if (tracks.isEmpty) return;
-    final shuffled = List.of(tracks)..shuffle();
+    final list = shuffleOrder ? (List.of(tracks)..shuffle()) : tracks;
     final key = id.isNotEmpty ? id : name.toLowerCase();
-    playList(shuffled, from: 'artist:$source/$key', name: name);
+    playList(list, from: 'artist:$source/$key', name: name, shuffled: shuffled);
   }
+
+  /// Shuffles all songs by an artist.
+  Future<void> playArtistShuffle(
+    String source, {
+    required String id,
+    required String name,
+  }) => playArtist(source, id: id, name: name, shuffleOrder: true);
 
   List<Track> _libraryTracksForArtist(
     String source, {
@@ -2029,8 +2459,15 @@ class AppState extends ChangeNotifier {
   // Only real songs are stored; if no real song was ever played nothing is stored and the floating player isn't shown.
 
   static String _playerPath() => p.join(supportDir(), 'player.json');
+  late final _playerStore = AsyncAtomicStateStore<PlayerStateSnapshot>(
+    path: _playerPath(),
+    encode: encodePlayerStateSnapshot,
+    onError: (e) => debugPrint('player: $e'),
+  );
   Timer? _playerSave;
-  String _playerSaved = '';
+  bool _playerStateDirty = false;
+  bool _playerStructureDirty = false;
+  bool _disposed = false;
 
   void _restorePlayer() {
     try {
@@ -2080,39 +2517,53 @@ class AppState extends ChangeNotifier {
     return original;
   }
 
-  /// State changed: written at most once every 2 seconds.
+  /// Playback position changed: written at most once every 2 seconds.
   void _savePlayerSoon() {
+    if (_disposed || !hasQueue) return;
+    _playerStateDirty = true;
     if (_playerSave?.isActive ?? false) return;
     _playerSave = Timer(const Duration(seconds: 2), _savePlayer);
   }
 
-  void _savePlayer() {
-    if (!hasQueue) return;
+  PlayerStateSnapshot _playerSnapshot() {
     final real = [
       for (final t in queue)
         if (t.ref != null) t,
     ];
     final original = _unshuffled;
-    final text = jsonEncode({
-      'tracks': [for (final t in real) t.ref!.toJson()],
-      if (shuffle && original != null)
-        'unshuffled': _unshuffledIndices(real, original),
-      'index': math.max(0, real.indexOf(track)),
-      'position': position.floorToDouble(),
-      'from': queueFrom,
-      'name': _queueName,
-      'shuffle': shuffle,
-      'repeat': repeatMode.name,
-    });
-    if (text == _playerSaved) return;
-    _playerSaved = text;
-    try {
-      final f = File(_playerPath());
-      f.parent.createSync(recursive: true);
-      f.writeAsStringSync(text);
-    } catch (e) {
-      debugPrint('player: $e');
+    return PlayerStateSnapshot(
+      tracks: [for (final t in real) t.ref!],
+      unshuffled: shuffle && original != null
+          ? _unshuffledIndices(real, original)
+          : null,
+      index: math.max(0, real.indexOf(track)),
+      position: position.floorToDouble(),
+      from: queueFrom,
+      name: _queueName,
+      shuffle: shuffle,
+      repeat: repeatMode.name,
+    );
+  }
+
+  void _playerStructureChanged() {
+    if (_disposed || !hasQueue) return;
+    _playerStructureDirty = true;
+  }
+
+  void _savePlayer() {
+    if (!hasQueue) return;
+    _playerSave?.cancel();
+    _playerStateDirty = false;
+    _playerStore.schedule(_playerSnapshot());
+  }
+
+  Future<void> flushPlayerState() {
+    _playerSave?.cancel();
+    if (_playerStateDirty) {
+      _playerStateDirty = false;
+      if (hasQueue) return _playerStore.flush(_playerSnapshot());
     }
+    return _playerStore.waitForIdle();
   }
 
   List<int> _unshuffledIndices(List<Track> tracks, List<Track> original) {
@@ -2277,12 +2728,95 @@ class AppState extends ChangeNotifier {
     });
   }
 
-  void _broadcast(String op, Future<void> Function(Source s) call) {
+  void _broadcast(
+    String op,
+    Future<void> Function(Source s) call, {
+    bool Function(Source s)? allowed,
+  }) {
     for (final s in sources.all.toList()) {
-      if (!s.can(op)) continue;
+      if (!s.can(op) || (allowed != null && !allowed(s))) continue;
       // Don't bother the user when a report fails; plugins handle retries and offline backlog
       call(s).catchError((Object e) => debugPrint('$op ${s.id}: $e'));
     }
+  }
+
+  /// Read-only playback state for host.player.current(). Times are milliseconds;
+  /// updatedAt lets receivers interpolate position while playing is true.
+  Map<String, Object?> playerStateSnapshot() {
+    final ref = track.ref;
+    final durationMs = ref == null
+        ? 0
+        : ref.duration > 0
+        ? ref.duration
+        : _msFromSeconds(playbackDuration);
+    return {
+      'track': ref?.toJson(),
+      'playing': ref != null && playing,
+      'position': ref == null ? 0 : _msFromSeconds(position),
+      if (durationMs > 0) 'duration': durationMs,
+      'updatedAt': DateTime.now().millisecondsSinceEpoch,
+    };
+  }
+
+  static int _msFromSeconds(double seconds) =>
+      seconds.isFinite && seconds > 0 ? (seconds * 1000).round() : 0;
+
+  /// Current lyrics for host.player.lyrics() and the lyricsChanged event.
+  Map<String, Object?> playerLyricsSnapshot() {
+    final ref = track.ref;
+    final key = track.key;
+    final raw = ref != null && _lyricsKey == key ? _lyricsRaw : null;
+    return {
+      'track': ref?.toJson(),
+      'loading': ref != null && lyricsLoading,
+      'lyrics': raw == null ? null : _lyricsSnapshot(raw),
+    };
+  }
+
+  static Map<String, Object?>? _lyricsSnapshot(m.Lyrics lyrics) {
+    final lines = lrc.lyricLines(lyrics);
+    final out = <String, Object?>{
+      if (lyrics.lrc.isNotEmpty) 'lrc': lyrics.lrc,
+      if (lyrics.translation.isNotEmpty) 'translation': lyrics.translation,
+      if (lines.isNotEmpty)
+        'lines': [for (final line in lines) _lyricLineSnapshot(line)],
+    };
+    return out.isEmpty ? null : out;
+  }
+
+  static Map<String, Object?> _lyricLineSnapshot(m.LyricLine line) => {
+    'start': line.start,
+    if (line.end > 0) 'end': line.end,
+    if (line.text.isNotEmpty) 'text': line.text,
+    if (line.translation.isNotEmpty) 'translation': line.translation,
+    if (line.words.isNotEmpty)
+      'words': [
+        for (final word in line.words)
+          {
+            'start': word.start,
+            if (word.end > 0) 'end': word.end,
+            'text': word.text,
+          },
+      ],
+  };
+
+  /// Answers a plugin's host.player request, checking the permission again on the main isolate.
+  Future<Object?> _playerAsk(PluginSource plugin, String permission) async {
+    if (!plugin.manifest.player.contains(permission)) {
+      throw StateError('missing player permission "$permission"');
+    }
+    return permission == 'state'
+        ? playerStateSnapshot()
+        : playerLyricsSnapshot();
+  }
+
+  void _broadcastLyricsChanged() {
+    final snapshot = playerLyricsSnapshot();
+    _broadcast(
+      Op.lyricsChanged,
+      (s) => s.lyricsChanged(snapshot),
+      allowed: (s) => s is PluginSource && s.manifest.player.contains('lyrics'),
+    );
   }
 
   PlaybackEngine _makeEngine() {
@@ -2402,7 +2936,7 @@ class AppState extends ChangeNotifier {
     if (src != null && src.can(Op.lyrics)) {
       final req = DataReq.lyrics(ref.source, ref.id);
       if (peekData(req) == null) {
-        loadData(req).then((_) {}, onError: (_) {});
+        getData(req).then((_) {}, onError: (_) {});
       }
     }
 
@@ -2419,9 +2953,11 @@ class AppState extends ChangeNotifier {
       return;
     }
 
+    final streamGen = _streamGen(ref.source);
     try {
       final s = await sources.stream(ref);
       if (_preloadKey != t.key || _nextTrack?.key != t.key) return;
+      if (streamGen != _streamGen(ref.source)) return;
       _preloadedStream = (
         key: t.key,
         source: ref.source,
@@ -2580,6 +3116,7 @@ class AppState extends ChangeNotifier {
         'from_cache': '${ref.source != 'local'}',
       });
     }
+    _playerStructureChanged();
     notifyListeners();
     _schedulePreloadNext();
   }
@@ -2820,6 +3357,7 @@ class AppState extends ChangeNotifier {
       if (_loadedKey != t.key) return;
     }
     _loadLyrics(t);
+    final streamGen = _streamGen(ref.source);
     try {
       final s = cached ?? preloaded ?? await sources.stream(ref);
       // Switched to another song while fetching the URL
@@ -2850,6 +3388,7 @@ class AppState extends ChangeNotifier {
         }
         if (cached == null &&
             audioKey != null &&
+            streamGen == _streamGen(ref.source) &&
             AudioDiskCache.isCacheable(s)) {
           _cachingAudioKey = audioKey;
           audioCache.cache(audioKey, s).ignore();
@@ -2951,6 +3490,7 @@ class AppState extends ChangeNotifier {
     }
     // Pressing next while paused also starts playing right away
     _cameBackTo = null;
+    final previous = index;
     if (index + 1 < queue.length) {
       index++;
       playing = play;
@@ -2968,13 +3508,16 @@ class AppState extends ChangeNotifier {
       }
     }
     position = 0;
+    if (!completed && index != previous) _restartLoadedTrack();
+    _playerStructureChanged();
     notifyListeners();
     _sync();
   }
 
-  void prev() {
+  void prev({bool play = true}) {
     if (queue.isEmpty) return;
-    // Pressing prev while paused also starts playing right away
+    // Pressing prev while paused in the app also starts playing right away;
+    // MPRIS passes play=false because its Previous method preserves paused state.
     if (position > 3 || index == 0) {
       seek(0);
     } else {
@@ -2982,7 +3525,8 @@ class AppState extends ChangeNotifier {
       position = 0;
       _cameBackTo = track.key;
     }
-    playing = true;
+    playing = play;
+    _playerStructureChanged();
     notifyListeners();
     _sync();
   }
@@ -3010,6 +3554,7 @@ class AppState extends ChangeNotifier {
     }
     position = 0;
     playing = true;
+    _playerStructureChanged();
     notifyListeners();
     _sync();
   }
@@ -3060,6 +3605,7 @@ class AppState extends ChangeNotifier {
     position = 0;
     playing = true;
     _restartLoadedTrack();
+    _playerStructureChanged();
     notifyListeners();
     _sync();
   }
@@ -3071,6 +3617,7 @@ class AppState extends ChangeNotifier {
     position = 0;
     playing = true;
     if (index != previous) _restartLoadedTrack();
+    _playerStructureChanged();
     notifyListeners();
     _sync();
   }
@@ -3086,12 +3633,14 @@ class AppState extends ChangeNotifier {
   void addNext(Track t) {
     final entry = _newQueueEntry(t);
     queue.isEmpty ? queue.add(entry) : queue.insert(index + 1, entry);
+    _playerStructureChanged();
     notifyListeners();
     if (playing) _schedulePreloadNext();
   }
 
   void addToQueue(Track t) {
     queue.add(_newQueueEntry(t));
+    _playerStructureChanged();
     notifyListeners();
     if (playing) _schedulePreloadNext();
   }
@@ -3120,7 +3669,11 @@ class AppState extends ChangeNotifier {
     } else if (index >= queue.length) {
       index = queue.length - 1;
     }
-    if (removingCurrent) position = 0;
+    if (removingCurrent) {
+      position = 0;
+      _restartLoadedTrack();
+    }
+    _playerStructureChanged();
     notifyListeners();
     if (removingCurrent) {
       _sync();
@@ -3137,16 +3690,18 @@ class AppState extends ChangeNotifier {
     queueFrom = '';
     _queueName = '';
     _unshuffled = null;
+    _lyrics = const [];
+    _lyricsRaw = null;
+    _lyricsKey = null;
+    _lyricsRequests.clear();
     _stopEngine();
     _playbackSoon();
+    _broadcastLyricsChanged();
     // Otherwise the next launch would restore the queue from before it was cleared
     _playerSave?.cancel();
-    _playerSaved = '';
-    try {
-      File(_playerPath()).deleteSync();
-    } on FileSystemException {
-      // Wasn't there to begin with
-    }
+    _playerStateDirty = false;
+    _playerStructureDirty = false;
+    _playerStore.clear();
     notifyListeners();
   }
 
@@ -3164,6 +3719,7 @@ class AppState extends ChangeNotifier {
       index = math.max(0, queue.indexOf(cur));
       _unshuffled = null;
     }
+    _playerStructureChanged();
     notifyListeners();
     if (playing) _schedulePreloadNext();
   }
@@ -3276,6 +3832,7 @@ class AppState extends ChangeNotifier {
           for (final x in items)
             if (x is Map) m.Playlist.fromJson(x.cast<String, Object?>()),
         ]);
+        if (_libraries[source] != lib) return;
         cache.put(
           '${cacheSpace(s.id)}/library/playlists',
           Policies.mine,
@@ -3322,6 +3879,196 @@ class AppState extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       showToast(_why(e, L.toastCreatePlaylistFailed));
+    }
+  }
+
+  void _renameCachedPlaylist(String source, String id, String name) {
+    final s = sources[source];
+    if (s is PluginSource) {
+      final req = DataReq.playlist(source, id);
+      final key = _cacheKey(req);
+      cache.mutate(key, req.policy, (raw) => rawPlaylistRenamed(raw, name));
+      final listKey = '${cacheSpace(source)}/library/playlists';
+      cache.mutate(
+        listKey,
+        Policies.mine,
+        (raw) => rawPlaylistInListRenamed(raw, id, name),
+      );
+      return;
+    }
+    final k = '$source/playlist/$id';
+    final cached = _direct[k];
+    if (cached is m.Playlist) {
+      _direct[k] = cached.copyWith(name: name);
+    }
+  }
+
+  /// Renames one of the user's playlists. Returns true when the source accepts it.
+  Future<bool> renamePlaylist(String source, String id, String name) async {
+    final s = sources[source];
+    final clean = name.trim();
+    if (s == null || !s.can(Op.renamePlaylist) || clean.isEmpty) return false;
+    try {
+      await s.renamePlaylist(id, clean);
+      _renameCachedPlaylist(source, id, clean);
+      final lib = _libraries[source];
+      if (lib != null) {
+        lib.playlists = List.unmodifiable([
+          for (final p in lib.playlists)
+            p.id == id ? p.copyWith(name: clean) : p,
+        ]);
+      }
+      _editable.remove(source);
+      showToast(L.toastPlaylistRenamed(clean));
+      notifyListeners();
+      return true;
+    } catch (e) {
+      showToast(_why(e, L.toastRenamePlaylistFailed));
+      return false;
+    }
+  }
+
+  /// Deletes one of the user's playlists, updates the visible library and
+  /// leaves its detail page when that page is open. Returns true on success.
+  Future<bool> deletePlaylist(String source, String id, String name) async {
+    final s = sources[source];
+    if (s == null || !s.can(Op.deletePlaylist)) return false;
+    try {
+      await s.deletePlaylist(id);
+      dropData(DataReq.playlist(source, id));
+      if (s is PluginSource) {
+        final listKey = '${cacheSpace(source)}/library/playlists';
+        cache.mutate(
+          listKey,
+          Policies.mine,
+          (raw) => rawPlaylistInListRemoved(raw, id),
+        );
+      }
+      final lib = _libraries[source];
+      if (lib != null) {
+        lib.playlists = List.unmodifiable([
+          for (final p in lib.playlists)
+            if (p.id != id) p,
+        ]);
+      }
+      _editable.remove(source);
+      showToast(L.toastPlaylistDeleted(name));
+      notifyListeners();
+      final route = remoteRoute('playlist', source, id);
+      if (path == route) {
+        canBack ? back() : replace(defaultLibraryPath);
+      }
+      return true;
+    } catch (e) {
+      showToast(_why(e, L.toastDeletePlaylistFailed));
+      return false;
+    }
+  }
+
+  /// Applies the move to cached detail unless the expected track already sits
+  /// at [to], which makes a post-success reapplication safe and idempotent.
+  void _moveCachedPlaylistTrack(
+    String source,
+    String id,
+    int from,
+    int to, {
+    String? expectedTrack,
+  }) {
+    final s = sources[source];
+    if (s is PluginSource) {
+      final req = DataReq.playlist(source, id);
+      final key = _cacheKey(req);
+      mutateCachedPlaylistTrack(
+        cache,
+        key,
+        req.policy,
+        from,
+        to,
+        expectedTrack: expectedTrack,
+      );
+      return;
+    }
+    final k = '$source/playlist/$id';
+    final cached = _direct[k];
+    if (cached is! m.Playlist ||
+        from < 0 ||
+        to < 0 ||
+        from >= cached.tracks.length ||
+        to >= cached.tracks.length) {
+      return;
+    }
+    if (expectedTrack != null && cached.tracks[to].key == expectedTrack) {
+      return;
+    }
+    final tracks = List<m.Track>.of(cached.tracks);
+    final track = tracks.removeAt(from);
+    tracks.insert(to, track);
+    _direct[k] = cached.copyWith(tracks: tracks);
+  }
+
+  /// Playlists with a move request in flight; concurrent moves against the
+  /// same source ordering would otherwise be index conflicts.
+  final _movingPlaylistTracks = <String>{};
+
+  /// Moves a track in a playlist to its final zero-based position. Cached
+  /// playlist detail is updated optimistically and restored if the source fails.
+  Future<bool> movePlaylistTrack(
+    String source,
+    String id,
+    int from,
+    int to,
+  ) async {
+    final s = sources[source];
+    if (s == null ||
+        !s.can(Op.movePlaylistTrack) ||
+        from == to ||
+        from < 0 ||
+        to < 0) {
+      return false;
+    }
+    final movingKey = '$source/$id';
+    if (!_movingPlaylistTracks.add(movingKey)) return false;
+
+    final req = DataReq.playlist(source, id);
+    final plugin = s is PluginSource;
+    final cacheKey = plugin ? _cacheKey(req) : '';
+    final cachedEntry = plugin
+        ? cache.peek(cacheKey, req.policy, decode: req.decode)
+        : null;
+    final rawBefore = cachedEntry?.data;
+    final directKey = '$source/playlist/$id';
+    final directBefore = plugin ? null : _direct[directKey];
+
+    String? movedToken;
+    if (plugin) {
+      movedToken = rawPlaylistTrackToken(rawBefore, from);
+    } else if (directBefore is m.Playlist &&
+        from >= 0 &&
+        from < directBefore.tracks.length) {
+      movedToken = directBefore.tracks[from].key;
+    }
+    // Even without a cache entry yet, the source mutation starts here: a
+    // pre-mutation detail fetch must not be allowed to commit over later state.
+    // When an entry exists, cache.mutate provides the same protection.
+    if (plugin) cache.discardInflight(cacheKey);
+    _moveCachedPlaylistTrack(source, id, from, to, expectedTrack: movedToken);
+    try {
+      await s.movePlaylistTrack(id, from, to);
+      // A background refresh may have completed while the mutation was in
+      // flight; make sure its older ordering does not remain cached. This is
+      // skipped when the optimistic move is already present.
+      _moveCachedPlaylistTrack(source, id, from, to, expectedTrack: movedToken);
+      return true;
+    } catch (e) {
+      if (plugin && cachedEntry != null) {
+        cache.restore(cacheKey, req.policy, rawBefore);
+      } else if (!plugin && directBefore != null) {
+        _direct[directKey] = directBefore;
+      }
+      showToast(_why(e, L.toastMovePlaylistTrackFailed));
+      return false;
+    } finally {
+      _movingPlaylistTracks.remove(movingKey);
     }
   }
 
@@ -3414,6 +4161,7 @@ class AppState extends ChangeNotifier {
                 if (have.add(t.key)) t,
             ];
             queue.addAll(add);
+            if (add.isNotEmpty) _playerStructureChanged();
             checkLiked(add);
             if (_stationStalled) {
               _stationStalled = false;
@@ -3461,6 +4209,7 @@ class AppState extends ChangeNotifier {
       _removeQueueEntryAt(i);
       if (i < index) index--;
     }
+    _playerStructureChanged();
     notifyListeners();
     try {
       await s.dislike(
@@ -3526,7 +4275,7 @@ class AppState extends ChangeNotifier {
     }
     if (_similarFailed.contains(t.key)) return const [];
     if (_similarLoading.add(t.key)) {
-      loadData(req)
+      getData(req)
           .then<void>((_) {}, onError: (_) => _similarFailed.add(t.key))
           .whenComplete(() {
             _similarLoading.remove(t.key);
@@ -3539,6 +4288,7 @@ class AppState extends ChangeNotifier {
   void setLoopMode(LoopMode mode) {
     if (repeatMode == mode) return;
     repeatMode = mode;
+    _playerStructureChanged();
     notifyListeners();
     if (playing) {
       _schedulePreloadNext();
@@ -3695,7 +4445,10 @@ class AppState extends ChangeNotifier {
 
   // ───── Lyrics ─────
   List<LyricLine> _lyrics = const [];
+  m.Lyrics? _lyricsRaw;
   String? _lyricsKey;
+  final Map<String, int> _lyricsRequests = {};
+  int _lyricsRequestSerial = 0;
 
   /// Lyrics for the current song, loaded from the source (async, empty before loading).
   List<LyricLine> get lyricLines =>
@@ -3712,10 +4465,21 @@ class AppState extends ChangeNotifier {
     return src != null && src.can(Op.lyrics);
   }
 
-  List<LyricLine> _parseLyrics(m.Lyrics l) => [
-    for (final x in lrc.lyricLines(l))
-      if (x.text.isNotEmpty) LyricLine(x.text, x.translation, x.start),
-  ];
+  List<LyricLine> _parseLyrics(m.Lyrics l) {
+    final lines = lrc.lyricLines(l);
+    return [
+      for (var i = 0; i < lines.length; i++)
+        if (lines[i].text.isNotEmpty)
+          LyricLine(
+            lines[i].text,
+            lines[i].translation,
+            lines[i].start,
+            i + 1 < lines.length && lines[i + 1].text.isEmpty
+                ? lines[i + 1].start
+                : null,
+          ),
+    ];
+  }
 
   bool _applyCachedLyrics(Track t) {
     if (_lyricsKey == t.key) return false;
@@ -3725,14 +4489,24 @@ class AppState extends ChangeNotifier {
     if (src == null || !src.can(Op.lyrics)) return false;
     final cached = peekData(DataReq.lyrics(ref.source, ref.id));
     if (cached == null) return false;
+    _lyricsRaw = cached;
     _lyrics = _parseLyrics(cached);
     _lyricsKey = t.key;
+    _broadcastLyricsChanged();
     return true;
   }
 
-  /// The line being sung, or -1 before the first line starts (or when there are no lyrics).
+  /// The line being sung, or -1 when no line is active.
   /// Reads [position], so use it inside a [pos] listener.
   int get lyricIndex {
+    final i = lyricAnchorIndex;
+    if (i < 0) return -1;
+    final clearAt = lyricLines[i].clearAt;
+    return clearAt != null && (position * 1000).round() >= clearAt ? -1 : i;
+  }
+
+  /// The last visible line reached, even during an interlude.
+  int get lyricAnchorIndex {
     final ls = lyricLines;
     if (ls.isEmpty) return -1;
     final ms = (position * 1000).round();
@@ -3767,22 +4541,33 @@ class AppState extends ChangeNotifier {
     bool current() =>
         track.key == t.key &&
         (ref.source != 'local' || identical(sources[ref.source], src));
+    final request = ++_lyricsRequestSerial;
+    _lyricsRequests[t.key] = request;
+    bool currentRequest() => current() && _lyricsRequests[t.key] == request;
     try {
       final l = src == null || !src.can(Op.lyrics)
           ? const m.Lyrics()
           : await getData(DataReq.lyrics(ref.source, ref.id));
-      if (!current()) return;
-      _lyrics = _parseLyrics(l);
-      _lyricsKey = t.key;
-      notifyListeners();
+      if (!currentRequest()) return;
+      _settleLyrics(t, l);
     } catch (_) {
       // Lyrics are optional; treat a load failure as none
-      if (current()) {
-        _lyrics = const [];
-        _lyricsKey = t.key;
-        notifyListeners();
+      if (currentRequest()) _settleLyrics(t, null);
+    } finally {
+      if (_lyricsRequests[t.key] == request) {
+        _lyricsRequests.remove(t.key);
       }
     }
+  }
+
+  /// Marks the current track's lyrics request as settled and sends one
+  /// low-frequency lyricsChanged snapshot to permitted bridge plugins.
+  void _settleLyrics(Track t, m.Lyrics? lyrics) {
+    _lyricsRaw = lyrics;
+    _lyrics = lyrics == null ? const [] : _parseLyrics(lyrics);
+    _lyricsKey = t.key;
+    _broadcastLyricsChanged();
+    notifyListeners();
   }
 
   double get effectiveVolume => muted ? 0 : volume;
@@ -3888,25 +4673,145 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Bytes each of the three disk caches uses now: (data, images, audio).
-  Future<(int, int, int)> cacheSizes() async => (
-    await cache.size(),
-    await ImageDiskCache.instance.size(),
-    await audioCache.size(),
+  /// Bytes each managed disk cache uses now.
+  Future<CacheSizes> cacheSizes() async => CacheSizes(
+    api: await cache.size(),
+    images: await ImageDiskCache.instance.size(),
+    audio: await audioCache.size(),
+    coverColors: await CoverColors.instance.size(),
   );
 
-  /// Clears the data, image and audio caches; pages on screen refetch on their own once their cache is gone.
-  Future<void> clearCache() async {
+  /// Updates the total cache limit (in bytes, `0` = unlimited), persists it to prefs.json,
+  /// and immediately trims disk caches to honor the new limit.
+  Future<void> setCacheLimitBytes(int bytes) async {
+    if (bytes < 0) return;
+    if (_cacheLimitBytes == bytes) return;
+    _cacheLimitBytes = bytes;
+    _savePrefs({'cacheLimitBytes': bytes});
+    cache.maxBytes = bytes;
+    ImageDiskCache.instance.maxBytes = bytes;
+    audioCache.maxBytes = bytes;
+    notifyListeners();
+    await trimCaches(force: true);
+  }
+
+  /// Trims expired entries and evicts least-recently-used files across disk caches
+  /// when combined usage exceeds [cacheLimitBytes].
+  Future<void> trimCaches({bool force = false}) async {
+    await audioCache.trim(force: force);
+    if (_cacheLimitBytes <= 0) return;
+    await ImageDiskCache.instance.trim();
+    await cache.trim();
+
+    var total =
+        await cache.size() +
+        await ImageDiskCache.instance.size() +
+        await audioCache.size();
+    if (total <= _cacheLimitBytes) return;
+
+    final entries = [
+      ...await cache.evictableEntries(),
+      ...await ImageDiskCache.instance.evictableEntries(),
+      ...await audioCache.evictableEntries(force: force),
+    ]..sort((a, b) => a.modified.compareTo(b.modified));
+
+    final target = (_cacheLimitBytes * 0.9).floor();
+    for (final e in entries) {
+      if (total <= target) break;
+      await e.delete();
+      total -= e.bytes;
+    }
+  }
+
+  /// Clears selected cache categories (all categories when [categories] is omitted).
+  Future<void> clearCache({Set<CacheCategory>? categories}) async {
+    final targets = categories ?? CacheCategory.values.toSet();
+    if (targets.isEmpty) return;
+
+    if (targets.contains(CacheCategory.audio)) {
+      _cancelPreload();
+      _preloadedStream = null;
+      await audioCache.clear();
+    }
+    if (targets.contains(CacheCategory.images)) {
+      await ImageDiskCache.instance.clear();
+      PaintingBinding.instance.imageCache.clear();
+      PaintingBinding.instance.imageCache.clearLiveImages();
+    }
+    if (targets.contains(CacheCategory.api)) {
+      await cache.clear();
+      _direct.clear();
+      _scheduleRefresh();
+    }
+    if (targets.contains(CacheCategory.coverColors)) {
+      await CoverColors.instance.clear();
+    }
+    notifyListeners();
+  }
+
+  /// Deletes only YesPlayMusic-managed cache subdirectories/files inside [root],
+  /// never touching unrelated user files.
+  static Future<void> clearManagedCacheDir(String root) async {
+    for (final sub in const ['api', 'images', 'audio']) {
+      try {
+        final d = Directory(p.join(root, sub));
+        if (await d.exists()) await d.delete(recursive: true);
+      } on FileSystemException catch (e) {
+        debugPrint('cache dir clear ($sub): $e');
+      }
+    }
+    for (final name in const ['cover_colors.json', 'cover_colors.json.tmp']) {
+      try {
+        final f = File(p.join(root, name));
+        if (await f.exists()) await f.delete();
+      } on FileSystemException catch (e) {
+        debugPrint('cache dir clear ($name): $e');
+      }
+    }
+  }
+
+  /// Switches the cache root directory, clearing only managed cache contents in the previous
+  /// directory. Returns `false` if [newDir] is empty or resolves to the same path.
+  Future<bool> setCacheDir(String newDir, {bool? caseInsensitive}) async {
+    final normalized = _normalizeCachePath(newDir);
+    if (normalized.isEmpty) return false;
+    final oldRoot = _cacheRoot;
+    if (sameCacheDirPath(
+      oldRoot,
+      normalized,
+      caseInsensitive: caseInsensitive,
+    )) {
+      return false;
+    }
+
+    await Directory(normalized).create(recursive: true);
+
     _cancelPreload();
     _preloadedStream = null;
     await cache.clear();
     await ImageDiskCache.instance.clear();
-    await CoverColors.instance.clear();
+    PaintingBinding.instance.imageCache.clear();
+    PaintingBinding.instance.imageCache.clearLiveImages();
     await audioCache.clear();
+    await CoverColors.instance.clear();
+    await clearManagedCacheDir(oldRoot);
+
+    _cacheRoot = normalized;
+    cache.setDir(p.join(_cacheRoot, 'api'));
+    ImageDiskCache.instance.setDir(p.join(_cacheRoot, 'images'));
+    audioCache.setDir(p.join(_cacheRoot, 'audio'));
+    CoverColors.instance.initDiskCache(p.join(_cacheRoot, 'cover_colors.json'));
+
+    _savePrefs({'cacheDir': hasCustomCacheDir ? _cacheRoot : null});
     _direct.clear();
     _scheduleRefresh();
     notifyListeners();
+    return true;
   }
+
+  /// Restores the cache directory to [defaultCacheRoot], clearing the previous custom cache.
+  Future<bool> resetCacheDir({bool? caseInsensitive}) =>
+      setCacheDir(defaultCacheRoot(), caseInsensitive: caseInsensitive);
 
   /// Only the dark theme is offered (Settings no longer has a light/dark switch).
   bool get isDark => true;
@@ -3922,8 +4827,14 @@ class AppState extends ChangeNotifier {
   }
 
   // ───── A bit of page state kept across pages ─────
+  /// Session-only scroll positions and small page selections needed to restore them.
+  /// Never written to prefs; bounded by the store's LRU.
+  final scrollMemory = ScrollRestorationStore();
+
   String shelfId = '';
   int shelfSort = 1;
+  LibrarySongSort songSort = LibrarySongSort.added;
+  bool songSortDescending = false;
 
   /// Saved albums (ids as used by [albumOf]).
   final Set<String> savedAlbums = {};
@@ -4053,6 +4964,7 @@ class AppState extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _scanGen++;
     _scanSrc?.cancelScan();
     _pluginGen++; // plugins being auto-restarted aren't put back
@@ -4073,13 +4985,22 @@ class AppState extends ChangeNotifier {
       _savePrefs({'volume': volume, 'muted': muted});
     }
     _playerSave?.cancel();
-    _savePlayer();
+    _playerStateDirty = false;
+    if (hasQueue) _playerStore.writeNow(_playerSnapshot());
     _engineKey = null;
     _engine?.dispose();
+    if (identical(PluginSource.onAsk, _pluginAsk)) PluginSource.onAsk = null;
+    if (identical(PluginSource.onClosing, _pluginClosing)) {
+      PluginSource.onClosing = null;
+    }
+    pluginUi.dispose();
+    _cacheInvalidationQueue.dispose();
+    _pluginDiagnostics.dispose();
     audioCache.dispose();
     cache.dispose();
     sources.closeAll();
     pos.dispose();
+    _playerSave?.cancel();
     super.dispose();
   }
 }

@@ -2,12 +2,13 @@ import 'package:flutter/widgets.dart';
 
 import 'data.dart';
 import 'l10n/l10n.dart';
+import 'music/models.dart' as m;
 import 'music/source.dart' show Op;
-import 'pages/common.dart' show askName;
+import 'pages/common.dart' show askName, confirmAction;
 import 'state.dart';
 import 'ui.dart';
 
-// Context menus: songs, albums, playlists.
+// Context menus: songs, albums, playlists, artists.
 
 /// Song context menu. [playlist] is the id of the user's own playlist the menu was opened in (songs can be removed from it);
 /// [onRemoved] is called after removal so the playlist page can drop the row.
@@ -228,14 +229,15 @@ MenuSpec albumMenu(BuildContext context, Album al) {
     cover: al.cover,
     groups: [
       [
-        MenuItem('play', l.actionPlay, onTap: () => app.playAlbumById(al.id)),
+        MenuItem(
+          'play',
+          l.actionPlay,
+          onTap: () => app.playAlbumById(al.id, shuffled: false),
+        ),
         MenuItem(
           'shuffle',
           l.actionShuffle,
-          onTap: () async {
-            await app.playAlbumById(al.id);
-            if (!app.shuffle) app.toggleShuffle();
-          },
+          onTap: () => app.playAlbumById(al.id, shuffled: true),
         ),
       ],
       [
@@ -256,6 +258,82 @@ MenuSpec albumMenu(BuildContext context, Album al) {
   );
 }
 
+/// Album menu for a source [m.Album] model.
+MenuSpec remoteAlbumMenu(
+  BuildContext context,
+  String source,
+  m.Album al, {
+  String artistFallback = '',
+}) {
+  final app = context.appRead;
+  final id = '@$source/${al.id}';
+  final existing = app.albumOf(id);
+  if (existing != null) return albumMenu(context, existing);
+  final first = al.artists.firstOrNull;
+  final artist = al.artists.isNotEmpty
+      ? al.artists.map((x) => x.name).join(', ')
+      : artistFallback;
+  return albumMenu(
+    context,
+    Album(
+      id: id,
+      title: al.name,
+      artist: artist,
+      cover: al.imageUrl,
+      year: al.year ?? 0,
+      released: DateTime.tryParse(al.released),
+      copyright: al.copyright,
+      spine: 42,
+      artistImage: first?.imageUrl ?? '',
+      artistRoute: first == null || first.id.isEmpty
+          ? ''
+          : AppState.remoteRoute('artist', source, first.id),
+    ),
+  );
+}
+
+/// Asks for a new playlist name and renames it. Returns the accepted name.
+Future<String?> renamePlaylistFlow(
+  BuildContext context, {
+  required String source,
+  required String id,
+  required String currentName,
+}) async {
+  final app = context.appRead;
+  final l = context.l10n;
+  final name = await askName(
+    context,
+    title: l.menuRenamePlaylist,
+    placeholder: l.menuPlaylistNamePlaceholder,
+    action: l.actionConfirm,
+    initial: currentName,
+    icon: 'edit',
+  );
+  if (name == null || name == currentName) return null;
+  return await app.renamePlaylist(source, id, name) ? name : null;
+}
+
+/// Confirms and deletes a playlist. Returns true when it was deleted.
+Future<bool> deletePlaylistFlow(
+  BuildContext context, {
+  required String source,
+  required String id,
+  required String name,
+}) async {
+  final app = context.appRead;
+  final l = context.l10n;
+  final ok = await confirmAction(
+    context,
+    icon: 'trash',
+    title: l.playlistDeleteConfirmTitle(name),
+    message: l.playlistDeleteConfirmMessage,
+    action: l.menuDeletePlaylist,
+    danger: true,
+  );
+  if (!ok) return false;
+  return app.deletePlaylist(source, id, name);
+}
+
 /// Playlist menu: play, shuffle, save (when supported). [onPlay] puts the playlist in the queue and starts playing.
 MenuSpec playlistMenu(
   BuildContext context, {
@@ -263,8 +341,11 @@ MenuSpec playlistMenu(
   required String meta,
   required String cover,
   required Future<void> Function() onPlay,
+  Future<void> Function()? onShuffle,
   bool saved = false,
   VoidCallback? onToggleSave,
+  VoidCallback? onRename,
+  VoidCallback? onDelete,
 }) {
   final app = context.appRead;
   final l = context.l10n;
@@ -278,10 +359,12 @@ MenuSpec playlistMenu(
         MenuItem(
           'shuffle',
           l.actionShuffle,
-          onTap: () async {
-            await onPlay();
-            if (!app.shuffle) app.toggleShuffle();
-          },
+          onTap:
+              onShuffle ??
+              () async {
+                await onPlay();
+                if (!app.shuffle) app.toggleShuffle();
+              },
         ),
       ],
       if (onToggleSave != null)
@@ -292,7 +375,138 @@ MenuSpec playlistMenu(
             onTap: onToggleSave,
           ),
         ],
+      if (onRename != null || onDelete != null)
+        [
+          if (onRename != null)
+            MenuItem('edit', l.menuRenamePlaylist, onTap: onRename),
+          if (onDelete != null)
+            MenuItem(
+              'trash',
+              l.menuDeletePlaylist,
+              danger: true,
+              onTap: onDelete,
+            ),
+        ],
     ],
+  );
+}
+
+/// Playlist menu for a source [m.Playlist] model.
+MenuSpec remotePlaylistMenu(
+  BuildContext context,
+  String source,
+  m.Playlist pl, {
+  String? meta,
+}) {
+  final app = context.appRead;
+  final l = context.l10n;
+  final s = app.sources[source];
+  final canSave = s != null && s.can(Op.savePlaylist) && !pl.mine && !pl.fixed;
+  final saved = app.savedPlaylists.contains(
+    AppState.playlistKey(source, pl.id),
+  );
+  final subtitle =
+      meta ??
+      (pl.subtitle.isNotEmpty
+          ? pl.subtitle
+          : (pl.owner.isNotEmpty
+                ? pl.owner
+                : (pl.trackCount > 0 ? l.countTracks(pl.trackCount) : '')));
+  final editable = pl.mine && !pl.fixed;
+  return playlistMenu(
+    context,
+    title: pl.name,
+    meta: subtitle,
+    cover: pl.imageUrl,
+    onPlay: () => app.playPlaylist(source, pl.id, shuffled: false),
+    onShuffle: () => app.playPlaylist(source, pl.id, shuffled: true),
+    saved: saved,
+    onToggleSave: canSave ? () => app.toggleSavePlaylist(source, pl) : null,
+    onRename: editable && (s?.can(Op.renamePlaylist) ?? false)
+        ? () => renamePlaylistFlow(
+            context,
+            source: source,
+            id: pl.id,
+            currentName: pl.name,
+          )
+        : null,
+    onDelete: editable && (s?.can(Op.deletePlaylist) ?? false)
+        ? () => deletePlaylistFlow(
+            context,
+            source: source,
+            id: pl.id,
+            name: pl.name,
+          )
+        : null,
+  );
+}
+
+/// Artist menu: play, shuffle, follow (when supported), view artist.
+MenuSpec artistMenu(
+  BuildContext context, {
+  required String name,
+  required String cover,
+  String subtitle = '',
+  String route = '',
+  Future<void> Function()? onPlay,
+  Future<void> Function()? onShuffle,
+  bool following = false,
+  VoidCallback? onToggleFollow,
+}) {
+  final app = context.appRead;
+  final l = context.l10n;
+  return MenuSpec(
+    title: name,
+    subtitle: subtitle,
+    cover: cover,
+    round: true,
+    groups: [
+      if (onPlay != null || onShuffle != null)
+        [
+          if (onPlay != null) MenuItem('play', l.actionPlay, onTap: onPlay),
+          if (onShuffle != null)
+            MenuItem('shuffle', l.actionShuffle, onTap: onShuffle),
+        ],
+      if (onToggleFollow != null || route.isNotEmpty)
+        [
+          if (onToggleFollow != null)
+            MenuItem(
+              following ? 'check' : 'plus',
+              following ? l.actionUnfollow : l.actionFollow,
+              onTap: onToggleFollow,
+            ),
+          if (route.isNotEmpty)
+            MenuItem('user', l.npViewArtist, onTap: () => app.open(route)),
+        ],
+    ],
+  );
+}
+
+/// Artist menu for a source artist.
+MenuSpec remoteArtistMenu(
+  BuildContext context,
+  String source, {
+  required String id,
+  required String name,
+  String cover = '',
+  String subtitle = '',
+  String? route,
+  bool following = false,
+  VoidCallback? onToggleFollow,
+}) {
+  final app = context.appRead;
+  final resolvedRoute =
+      route ?? (id.isEmpty ? '' : app.artistRouteFor(source, id) ?? '');
+  return artistMenu(
+    context,
+    name: name,
+    cover: cover,
+    subtitle: subtitle,
+    route: resolvedRoute,
+    onPlay: () => app.playArtist(source, id: id, name: name, shuffled: false),
+    onShuffle: () => app.playArtist(source, id: id, name: name, shuffled: true),
+    following: following,
+    onToggleFollow: onToggleFollow,
   );
 }
 

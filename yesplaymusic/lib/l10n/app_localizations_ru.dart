@@ -70,6 +70,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get actionFollowing => 'Вы подписаны';
 
   @override
+  String get actionUnfollow => 'Отписаться';
+
+  @override
   String get actionMore => 'Ещё';
 
   @override
@@ -314,6 +317,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get menuRemoveFromPlaylist => 'Удалить из плейлиста';
 
   @override
+  String get menuRenamePlaylist => 'Переименовать плейлист';
+
+  @override
+  String get menuDeletePlaylist => 'Удалить плейлист';
+
+  @override
   String get shortcutGroupPlayback => 'Воспроизведение';
 
   @override
@@ -547,6 +556,33 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get storageClearCache => 'Очистить кэш';
+
+  @override
+  String get storageCacheLimit => 'Лимит кэша';
+
+  @override
+  String get storageUnlimited => 'Без ограничений';
+
+  @override
+  String get storageCategoryImages => 'Кэш изображений';
+
+  @override
+  String get storageCategoryAudio => 'Аудиокэш';
+
+  @override
+  String get storageCategoryApi => 'Кэш API';
+
+  @override
+  String get storageCategoryCoverColors => 'Кэш цветов обложек';
+
+  @override
+  String get storageCacheFolder => 'Папка кэша';
+
+  @override
+  String get storageChangeFolder => 'Изменить';
+
+  @override
+  String get storageFolderChanged => 'Папка кэша изменена';
 
   @override
   String get sourceMusicSource => 'Источник музыки';
@@ -874,6 +910,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pluginPermNetwork => 'Доступ к сети';
 
   @override
+  String get pluginPermPlayerState => 'Чтение состояния воспроизведения';
+
+  @override
+  String get pluginPermPlayerStateDetail =>
+      'Может видеть текущий трек, состояние воспроизведения/паузы и позицию';
+
+  @override
+  String get pluginPermPlayerLyrics => 'Чтение текущего текста песни';
+
+  @override
+  String get pluginPermPlayerLyricsDetail =>
+      'Может видеть текст песни и перевод текущего трека';
+
+  @override
   String get pluginPermSignInDetail =>
       'Открывает страницу входа и читает cookie после входа';
 
@@ -1129,13 +1179,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sortTitleAZ => 'Название А-Я';
 
   @override
+  String get sortTitleZA => 'Название Я-А';
+
+  @override
   String get sortReleaseDate => 'Дата выхода';
 
   @override
   String get sortDefault => 'По умолчанию';
 
   @override
+  String get sortAddedTime => 'Дата добавления';
+
+  @override
+  String get sortArtistAZ => 'Исполнитель А-Я';
+
+  @override
+  String get sortArtistZA => 'Исполнитель Я-А';
+
+  @override
   String get sortAlbumAZ => 'Альбом А-Я';
+
+  @override
+  String get sortAlbumZA => 'Альбом Я-А';
 
   @override
   String get libraryEmptyTitle => 'Медиатека пуста';
@@ -1264,6 +1329,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get playlistSearchPlaceholder => 'Поиск в плейлисте';
 
   @override
+  String playlistDeleteConfirmTitle(String name) {
+    return 'Удалить «$name»?';
+  }
+
+  @override
+  String get playlistDeleteConfirmMessage =>
+      'Этот плейлист будет удалён без возможности восстановления.';
+
+  @override
   String get playlistColTitle => 'Название';
 
   @override
@@ -1288,6 +1362,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get searchPlaceholder =>
       'Поиск треков, альбомов, исполнителей и плейлистов';
+
+  @override
+  String get searchSuggestions => 'Поисковые подсказки';
 
   @override
   String get searchUnsupported => 'Этот плагин не поддерживает поиск.';
@@ -1431,6 +1508,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String signInDialogTitle(String name) {
     return 'Вход в $name';
+  }
+
+  @override
+  String pluginUiFrom(String name) {
+    return 'От $name';
   }
 
   @override
@@ -1612,6 +1694,26 @@ class AppLocalizationsRu extends AppLocalizations {
   String get toastRemoveFromPlaylistFailed => 'Не удалось удалить из плейлиста';
 
   @override
+  String toastPlaylistRenamed(String name) {
+    return 'Переименовано в «$name»';
+  }
+
+  @override
+  String get toastRenamePlaylistFailed => 'Не удалось переименовать плейлист';
+
+  @override
+  String toastPlaylistDeleted(String name) {
+    return '«$name» удалён';
+  }
+
+  @override
+  String get toastDeletePlaylistFailed => 'Не удалось удалить плейлист';
+
+  @override
+  String get toastMovePlaylistTrackFailed =>
+      'Не удалось изменить порядок треков';
+
+  @override
   String get toastNoSimilarFound => 'Похожие треки не найдены';
 
   @override
@@ -1737,6 +1839,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pluginErrManifestObject => 'plugin.json должен быть объектом JSON';
+
+  @override
+  String pluginErrManifestPlayer(String value) {
+    return 'permissions.player содержит неподдерживаемое значение \"$value\"; поддерживаются только \"state\" и \"lyrics\"';
+  }
 
   @override
   String pluginErrManifestIdChars(String id) {
@@ -2034,4 +2141,72 @@ class AppLocalizationsRu extends AppLocalizations {
   String shortcutConflictUsedBy(String action) {
     return 'Занято: «$action»';
   }
+
+  @override
+  String get pluginInstallFromZip => 'Установить из .zip…';
+
+  @override
+  String get pluginLocalZip => 'Локальный .zip';
+
+  @override
+  String get pluginSyncLocal => 'Синхронизировать локально';
+
+  @override
+  String get actionSync => 'Синхронизировать';
+
+  @override
+  String get pluginSyncing => 'Синхронизация…';
+
+  @override
+  String pluginSyncedToast(String name) {
+    return '«$name» синхронизирован';
+  }
+
+  @override
+  String get pluginLocalSourceMissingTitle => 'Локальная папка не найдена';
+
+  @override
+  String get pluginLocalSourceMissingMessage =>
+      'Исходная папка перемещена или недоступна. Выберите другую папку.';
+
+  @override
+  String get pluginChooseFolder => 'Выбрать папку';
+
+  @override
+  String get pluginErrSyncSymlink =>
+      'Плагины по символической ссылке нельзя перезаписать; просто перезагрузите их';
+
+  @override
+  String get pluginErrSyncOverlap =>
+      'Исходная папка пересекается с каталогом установленного плагина';
+
+  @override
+  String pluginErrSyncIdMismatch(String expected, String actual) {
+    return 'В папке плагин «$actual», ожидался «$expected»';
+  }
+
+  @override
+  String get pluginDiagnostics => 'Диагностика';
+
+  @override
+  String get pluginDiagnosticsEmpty => 'Диагностики пока нет';
+
+  @override
+  String get pluginDiagnosticsEmptySub =>
+      'Вывод консоли, события жизненного цикла и результаты вызовов за этот сеанс приложения появятся здесь';
+
+  @override
+  String get pluginDiagnosticsKindConsole => 'Консоль';
+
+  @override
+  String get pluginDiagnosticsKindLifecycle => 'Жизненный цикл';
+
+  @override
+  String get pluginDiagnosticsKindCall => 'Вызов операции';
+
+  @override
+  String get pluginDiagnosticsOk => 'Успешно';
+
+  @override
+  String get pluginDiagnosticsFailed => 'Ошибка';
 }
