@@ -13,6 +13,7 @@ import PowerSettingsNewRounded from '~icons/material-symbols/power-settings-new-
 import PublicRounded from '~icons/material-symbols/public-rounded'
 import ReceiptLongRounded from '~icons/material-symbols/receipt-long-rounded'
 import RouterRounded from '~icons/material-symbols/router-rounded'
+import StorageRounded from '~icons/material-symbols/storage-rounded'
 import SwapHorizRounded from '~icons/material-symbols/swap-horiz-rounded'
 import SystemUpdateAltRounded from '~icons/material-symbols/system-update-alt-rounded'
 import TuneRounded from '~icons/material-symbols/tune-rounded'
@@ -37,6 +38,7 @@ import { useCoreAgentSkillsSummary, useSetting } from '@nyanpasu/query'
 import { cn } from '@nyanpasu/utils'
 import packageJson from '@root/package.json'
 import { Link, useLinkProps } from '@tanstack/react-router'
+import { useDebugPageVisibility } from './debug-visibility'
 
 const NyanpasuLogo = () => {
   return (
@@ -97,6 +99,7 @@ function SettingsNavigationItem({
 
 export default function SettingsNavigate() {
   const { hasPermission } = useCapabilities()
+  const { visible: isDebugVisible } = useDebugPageVisibility()
   const { value: currentCore } = useSetting('core')
   const { data: agentSkills } = useCoreAgentSkillsSummary(currentCore)
 
@@ -251,19 +254,19 @@ export default function SettingsNavigate() {
         />
 
         <SettingsNavigationItem
-          to="/main/settings/nyanpasu/updates"
-          color="purple"
-          icon={<SystemUpdateAltRounded />}
-          label={m.settings_label_updates()}
-          description={m.settings_label_updates_description()}
-        />
-
-        <SettingsNavigationItem
           to="/main/settings/sync"
           color="cyan"
           icon={<CloudSyncRounded />}
           label={m.settings_label_sync()}
           description={m.settings_label_sync_description()}
+        />
+
+        <SettingsNavigationItem
+          to="/main/settings/nyanpasu/storage"
+          color="purple"
+          icon={<StorageRounded />}
+          label={m.settings_label_storage()}
+          description={m.settings_label_storage_description()}
         />
 
         <RequireCapability permission="remote:write">
@@ -276,13 +279,15 @@ export default function SettingsNavigate() {
           />
         </RequireCapability>
 
-        <SettingsNavigationItem
-          to="/main/settings/debug"
-          color="red"
-          icon={<BugReportRounded />}
-          label={m.settings_label_debug()}
-          description={m.settings_label_debug_description()}
-        />
+        {isDebugVisible && (
+          <SettingsNavigationItem
+            to="/main/settings/debug"
+            color="red"
+            icon={<BugReportRounded />}
+            label={m.settings_label_debug()}
+            description={m.settings_label_debug_description()}
+          />
+        )}
       </NavigationListGroup>
 
       <NavigationListGroup label={m.settings_group_about()}>
@@ -295,6 +300,14 @@ export default function SettingsNavigate() {
           description={m.settings_label_about_version({
             version: packageJson.version,
           })}
+        />
+
+        <SettingsNavigationItem
+          to="/main/settings/about/updates"
+          color="purple"
+          icon={<SystemUpdateAltRounded />}
+          label={m.settings_label_updates()}
+          description={m.settings_label_updates_description()}
         />
 
         <SettingsNavigationItem

@@ -530,7 +530,7 @@ checksum = "c8d4a3bb8b1e0c1050499d1815f5ab16d04f0959b233085fb31653fbfc9d98f9"
 
 [[package]]
 name = "clash-api"
-version = "1.0.4"
+version = "1.0.5"
 dependencies = [
  "axum",
  "backon",
@@ -2145,7 +2145,7 @@ dependencies = [
 
 [[package]]
 name = "nyanpasu-core-manager"
-version = "1.0.4"
+version = "1.0.5"
 dependencies = [
  "backon",
  "camino",
@@ -2176,7 +2176,7 @@ dependencies = [
 
 [[package]]
 name = "nyanpasu-core-metadata"
-version = "1.0.4"
+version = "1.0.5"
 dependencies = [
  "constcat",
  "enumset",
@@ -2189,7 +2189,7 @@ dependencies = [
 
 [[package]]
 name = "nyanpasu-ipc"
-version = "2.0.4"
+version = "2.0.5"
 dependencies = [
  "anyhow",
  "axum",
@@ -2218,7 +2218,7 @@ dependencies = [
 
 [[package]]
 name = "nyanpasu-jobs"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "croner",
  "futures-util",
@@ -2241,14 +2241,14 @@ dependencies = [
 
 [[package]]
 name = "nyanpasu-log-preview"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "crc32fast",
 ]
 
 [[package]]
 name = "nyanpasu-logging"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "file-id",
  "gxhash",
@@ -2266,7 +2266,7 @@ dependencies = [
 
 [[package]]
 name = "nyanpasu-serde"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "indexmap",
  "nyanpasu-serde-derive",
@@ -2276,7 +2276,7 @@ dependencies = [
 
 [[package]]
 name = "nyanpasu-serde-derive"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -2287,7 +2287,7 @@ dependencies = [
 
 [[package]]
 name = "nyanpasu-service"
-version = "2.0.4"
+version = "2.0.5"
 dependencies = [
  "nyanpasu-service-runtime",
  "nyanpasu-utils",
@@ -2299,7 +2299,7 @@ dependencies = [
 
 [[package]]
 name = "nyanpasu-service-runtime"
-version = "2.0.4"
+version = "2.0.5"
 dependencies = [
  "ansi-str",
  "anyhow",
@@ -2390,7 +2390,7 @@ dependencies = [
 
 [[package]]
 name = "nyanpasu-windows-security"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "anyhow",
  "tokio",

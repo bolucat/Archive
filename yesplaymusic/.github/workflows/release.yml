@@ -30,7 +30,7 @@ jobs:
       version: ${{ steps.v.outputs.version }}
       build: ${{ steps.v.outputs.build }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
       - id: v
@@ -56,10 +56,10 @@ jobs:
       matrix:
         include:
           - arch: arm64
-            runner: macos-15
+            runner: xcode-27
             suffix: ""
           - arch: x64
-            runner: macos-15-intel
+            runner: xcode-27
             suffix: -x64
     env:
       MACOS_ARCH: ${{ matrix.arch }}
@@ -75,8 +75,9 @@ jobs:
       APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
       SPARKLE_PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
       SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
       - uses: subosito/flutter-action@v2
@@ -85,6 +86,8 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Print Xcode version
+        run: xcodebuild -version
       - name: Enable Sparkle
         id: sparkle
         if: env.SPARKLE_PUBLIC_KEY != '' && env.SPARKLE_PRIVATE_KEY != ''
@@ -94,6 +97,8 @@ jobs:
 
       - name: Build
         run: scripts/build-macos.sh "$MACOS_ARCH" --build-name "$VERSION" --build-number "$BUILD" ${{ steps.sparkle.outputs.define }}
+      - name: Verify macOS SDK linkage
+        run: scripts/check-macos-sdk.sh "$MACOS_APP"
 
       - name: Import signing certificate
         if: env.MACOS_CERTIFICATE_P12 != ''
@@ -158,7 +163,7 @@ jobs:
         if: always() && env.MACOS_CERTIFICATE_P12 != ''
         run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos-${{ matrix.arch }}
           path: dist/*
@@ -188,7 +193,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
       - uses: subosito/flutter-action@v2
@@ -255,7 +260,7 @@ jobs:
             --length "$(stat -c%s "$EXE")" --signature "sparkle:dsaSignature=\"$SIG\"" \
             --notes "https://github.com/${{ github.repository }}/releases/tag/$TAG" > "dist/$APPCAST"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows-${{ matrix.arch }}
           path: dist/*
@@ -274,7 +279,7 @@ jobs:
       VERSION: ${{ needs.version.outputs.version }}
       BUILD: ${{ needs.version.outputs.build }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
       - uses: subosito/flutter-action@v2
@@ -304,7 +309,7 @@ jobs:
           cp linux/packaging/yesplaymusic.desktop linux/packaging/yesplaymusic.png "$DIR/"
           tar -czf "dist/$DIR.tar.gz" "$DIR"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux-${{ matrix.arch }}
           path: dist/*
@@ -317,10 +322,10 @@ jobs:
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true

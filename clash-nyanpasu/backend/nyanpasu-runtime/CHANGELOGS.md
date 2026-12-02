@@ -1,4 +1,42 @@
 
+## [2.0.5] - 2026-12-01
+
+
+### 🐛 Bug Fixes
+
+- **service-runtime:** Enable macOS launchd service before bootstrap (#514) by @keiko233  in [#514](https://github.com/libnyanpasu/nyanpasu-runtime/pull/514)
+
+
+### 🔨 Refactor
+
+- **clash-api:** Migrate chrono timestamps to jiff 1 by @greenhat616 
+
+- **core-manager:** Migrate log and quarantine timestamps to jiff 1 by @greenhat616 
+
+- **jobs:** Migrate cron from jiff-cron to croner 5 and jiff 1 by @greenhat616 
+
+- **logging:** Parse index timestamps with jiff 1 by @greenhat616 
+
+- **service-runtime:** Migrate build dates to jiff 1 and drop chrono by @greenhat616 
+
+
+### 🧹 Miscellaneous Tasks
+
+- **deps:** Update redb to v5 by @greenhat616 
+
+- **deps:** Update specta to 2.0.0-rc.28 by @greenhat616 
+
+- Apply linting fixes with rustfmt by @github-actions[bot] 
+
+-----------------
+
+
+
+**Full Changelog**: https://github.com/libnyanpasu/nyanpasu-runtime/compare/v2.0.4...v2.0.5
+
+
+
+
 ## [2.0.4] - 2026-11-19
 
 ### 💥 Breaking Changes

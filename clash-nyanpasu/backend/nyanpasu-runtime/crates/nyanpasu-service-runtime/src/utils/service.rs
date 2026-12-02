@@ -76,11 +76,16 @@ mod macos {
         PathBuf::from("/Library/LaunchDaemons").join(format!("{}.plist", label.to_qualified_name()))
     }
 
+    fn service_target(label: &ServiceLabel) -> OsString {
+        format!("{LAUNCHD_SYSTEM_DOMAIN}/{}", label.to_qualified_name()).into()
+    }
+
     fn bootout_args(label: &ServiceLabel) -> Vec<OsString> {
-        vec![
-            "bootout".into(),
-            format!("{LAUNCHD_SYSTEM_DOMAIN}/{}", label.to_qualified_name()).into(),
-        ]
+        vec!["bootout".into(), service_target(label)]
+    }
+
+    fn enable_args(label: &ServiceLabel) -> Vec<OsString> {
+        vec!["enable".into(), service_target(label)]
     }
 
     fn bootstrap_args(label: &ServiceLabel) -> Vec<OsString> {
@@ -116,6 +121,8 @@ mod macos {
     }
 
     pub(super) fn bootstrap(label: &ServiceLabel) -> std::io::Result<()> {
+        // Clear any Disabled flag in the plist or launchd override database before bootstrapping.
+        run(&enable_args(label))?;
         run(&bootstrap_args(label))
     }
 
@@ -132,6 +139,16 @@ mod macos {
             assert_eq!(
                 bootout_args(&label()),
                 ["bootout", "system/moe.elaina.nyanpasu-service"]
+                    .map(OsString::from)
+                    .to_vec()
+            );
+        }
+
+        #[test]
+        fn builds_system_enable_command() {
+            assert_eq!(
+                enable_args(&label()),
+                ["enable", "system/moe.elaina.nyanpasu-service"]
                     .map(OsString::from)
                     .to_vec()
             );
