@@ -15,7 +15,7 @@ constexpr char kPlayerInterface[] = "org.mpris.MediaPlayer2.Player";
 constexpr char kPropertiesInterface[] = "org.freedesktop.DBus.Properties";
 constexpr char kBusInterface[] = "org.freedesktop.DBus";
 constexpr char kBusPath[] = "/org/freedesktop/DBus";
-constexpr char kBaseBusName[] = "org.mpris.MediaPlayer2.yesplaymusic";
+constexpr char kBaseBusName[] = "org.mpris.MediaPlayer2.YesPlayMusic";
 constexpr guint32 kRequestNameDoNotQueue = 4;
 constexpr guint32 kRequestNamePrimaryOwner = 1;
 constexpr guint32 kRequestNameAlreadyOwner = 4;
@@ -173,7 +173,9 @@ MprisMediaSession::~MprisMediaSession() {
     player_registration_ = 0;
   }
   ReleaseBusName();
-  g_clear_object(&node_info_);
+  // node_info_ is a boxed type, not a GObject: g_object_unref on it reads the
+  // atomic ref_count as a class pointer and segfaults (issue #2622).
+  g_clear_pointer(&node_info_, g_dbus_node_info_unref);
   g_clear_object(&connection_);
   g_clear_object(&channel_);
 }
@@ -408,6 +410,7 @@ void MprisMediaSession::Update(FlValue* args) {
   if (position_jump) {
     EmitSeeked(ypm_mpris::SecondsToMicroseconds(position_));
   }
+  if (change_listener_) change_listener_();
 }
 
 void MprisMediaSession::Clear() {
@@ -433,6 +436,7 @@ void MprisMediaSession::Clear() {
   AddProperty(&changed, "CanPause", g_variant_new_boolean(FALSE));
   AddProperty(&changed, "CanSeek", g_variant_new_boolean(FALSE));
   EmitPlayerProperties(&changed);
+  if (change_listener_) change_listener_();
 }
 
 void MprisMediaSession::SendCommand(const char* method, FlValue* args) {

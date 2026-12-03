@@ -2,7 +2,9 @@ import CheckCircleRounded from '~icons/material-symbols/check-circle-rounded'
 import DeleteRounded from '~icons/material-symbols/delete-rounded'
 import DescriptionRounded from '~icons/material-symbols/description-rounded'
 import EditRounded from '~icons/material-symbols/edit-rounded'
+import ErrorRounded from '~icons/material-symbols/error-rounded'
 import HelpRounded from '~icons/material-symbols/help-rounded'
+import InfoRounded from '~icons/material-symbols/info-rounded'
 import LanguageRounded from '~icons/material-symbols/language-rounded'
 import MoreVertRounded from '~icons/material-symbols/more-vert-rounded'
 import NotificationsRounded from '~icons/material-symbols/notifications-rounded'
@@ -10,8 +12,32 @@ import PaletteRounded from '~icons/material-symbols/palette-rounded'
 import SettingsRounded from '~icons/material-symbols/settings-rounded'
 import ShareRounded from '~icons/material-symbols/share-rounded'
 import TuneRounded from '~icons/material-symbols/tune-rounded'
-import { useState } from 'react'
+import WarningRounded from '~icons/material-symbols/warning-rounded'
+import { useState, type MouseEvent, type ReactNode } from 'react'
 import {
+  AdaptiveDialog,
+  AdaptiveDialogBody,
+  AdaptiveDialogClose,
+  AdaptiveDialogContent,
+  AdaptiveDialogDescription,
+  AdaptiveDialogFooter,
+  AdaptiveDialogHeader,
+  AdaptiveDialogTitle,
+  AdaptiveDialogTrigger,
+  Alert,
+  AlertAction,
+  AlertContent,
+  AlertDescription,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+  AlertTitle,
   Button,
   CircularProgress,
   ContextMenu,
@@ -21,6 +47,13 @@ import {
   ContextMenuShortcut,
   ContextMenuTrigger,
   Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   DialogTrigger,
   Drawer,
   DrawerClose,
@@ -43,6 +76,9 @@ import {
   DropdownMenuTrigger,
   FormDialogContent,
   FormDialogError,
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
   Input,
   ItemAction,
   ItemGroup,
@@ -63,11 +99,18 @@ import {
   SharedTooltipTrigger,
   Slider,
   Snackbar,
+  SnackbarAction,
+  SnackbarClose,
+  SnackbarDescription,
+  SnackbarTitle,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
+  useAlertDialog,
   useDialog,
   useModal,
+  useSnackbar,
+  type AlertTone,
 } from '@nyanpasu/ui'
 import { PageHeader, SpecimenCard } from '../../studio/stage'
 
@@ -197,6 +240,153 @@ function PortEditRow() {
   )
 }
 
+function ServiceLicenseDialogRow() {
+  return (
+    <>
+      <DialogTrigger asChild>
+        <ItemAction
+          title="Core Service & License Info"
+          description="2xl dialog · header & footer dividers"
+        />
+      </DialogTrigger>
+
+      <DialogContent size="2xl" divider>
+        <DialogHeader>
+          <DialogTitle>Clash Nyanpasu Core Service</DialogTitle>
+          <DialogDescription>
+            Large 2xl dialog with semantic header and footer dividers framing
+            scrollable diagnostic or license content.
+          </DialogDescription>
+        </DialogHeader>
+
+        <DialogBody>
+          <div className="bg-surface-container rounded-large flex flex-col gap-2 p-4 text-xs leading-5">
+            <div className="text-on-surface font-medium">
+              Runtime Specification
+            </div>
+            <p className="text-on-surface-variant">
+              When a dialog presents long license text, service diagnostics, or
+              structured release notes, enable the <code>divider</code> prop on{' '}
+              <code>DialogContent</code> together with <code>size="2xl"</code>{' '}
+              so the header and trailing footer anchor cleanly while the body
+              scrolls independently.
+            </p>
+          </div>
+          <div className="text-on-surface-variant grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
+            <div className="bg-surface-container rounded-large p-3">
+              <div className="text-on-surface font-medium">IPC Transport</div>
+              <div className="mt-1 font-mono">unix:///run/nyanpasu.sock</div>
+            </div>
+            <div className="bg-surface-container rounded-large p-3">
+              <div className="text-on-surface font-medium">Surface Width</div>
+              <div className="mt-1 font-mono">min(92vw, 48rem)</div>
+            </div>
+          </div>
+        </DialogBody>
+
+        <DialogFooter>
+          <DialogClose variant="stroked">Close</DialogClose>
+          <DialogClose variant="flat">Acknowledge</DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </>
+  )
+}
+
+function AsyncAlertDialogSpecimen({
+  onResult,
+}: {
+  onResult: (message: string) => void
+}) {
+  const { setOpen } = useAlertDialog()
+  const [pending, setPending] = useState(false)
+
+  const handleConfirm = async (event: MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault()
+    setPending(true)
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    setPending(false)
+    setOpen(false)
+    onResult('Purged 148 cached rule providers (async)')
+  }
+
+  return (
+    <>
+      <AlertDialogTrigger asChild>
+        <Button variant="stroked">Async Loading Confirm</Button>
+      </AlertDialogTrigger>
+
+      <AlertDialogContent tone="destructive" dismissible={!pending}>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Purge Cached Rule Providers?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This clears all downloaded GeoIP and ruleset caches from disk.
+            Escape dismissal and cancel are locked while the cleanup runs.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+
+        <AlertDialogFooter>
+          <AlertDialogCancel
+            disabled={pending}
+            onClick={() => onResult('Cancelled async cache purge')}
+          >
+            Cancel
+          </AlertDialogCancel>
+          <AlertDialogAction
+            loading={pending}
+            disabled={pending}
+            onClick={handleConfirm}
+          >
+            Purge Cache
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </>
+  )
+}
+
+const ALERT_SPECIMENS: readonly {
+  tone: AlertTone
+  title: string
+  description: string
+  icon: ReactNode
+}[] = [
+  {
+    tone: 'neutral',
+    title: 'System Proxy Ready',
+    description:
+      'Traffic is currently routed through the active local mixed port.',
+    icon: <InfoRounded />,
+  },
+  {
+    tone: 'info',
+    title: 'Core Update Available',
+    description:
+      'Mihomo v1.19.2 is staged and ready to activate on next reload.',
+    icon: <InfoRounded />,
+  },
+  {
+    tone: 'warning',
+    title: 'DNS Fallback Active',
+    description:
+      'Primary DoH upstream timed out; queries are using fallback servers.',
+    icon: <WarningRounded />,
+  },
+  {
+    tone: 'error',
+    title: 'Core Service Unreachable',
+    description:
+      'Unable to connect to the privileged service socket. Check permissions.',
+    icon: <ErrorRounded />,
+  },
+  {
+    tone: 'success',
+    title: 'Profile Validated',
+    description: 'All 42 proxy groups and rule providers passed schema checks.',
+    icon: <CheckCircleRounded />,
+  },
+]
+
 function AnchorMenuTrigger() {
   const { setOpen } = useModal()
 
@@ -225,8 +415,15 @@ function AnchorMenuTrigger() {
 }
 
 export function OverlaysFeedbackPage() {
+  const snackbar = useSnackbar()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [snackbarOpen, setSnackbarOpen] = useState(false)
+  const [alertResult, setAlertResult] = useState(
+    'No confirmation triggered yet',
+  )
+  const [lastSnackbarAction, setLastSnackbarAction] = useState<string | null>(
+    null,
+  )
   const [progress, setProgress] = useState(62)
   const [sysProxy, setSysProxy] = useState(true)
   const [tunMode, setTunMode] = useState(false)
@@ -238,13 +435,17 @@ export function OverlaysFeedbackPage() {
       <PageHeader
         eyebrow="Components · Overlays & Feedback"
         title="Modals, Drawers, Menus, Tooltips & Feedback"
-        description="Persistent modal lifecycle with shared-layout origin morphing, Android 17 surface-container-high overlays, start-aligned menu items, and M3 progress/snackbar feedback."
+        description="Persistent modal lifecycle with shared-layout origin morphing, AdaptiveDialog, Android 17 surface-container-high overlays, HoverCard previews, and M3 progress/snackbar feedback."
         badges={[
           'Dialog',
+          'AlertDialog',
+          'Alert',
           'FormDialog',
+          'AdaptiveDialog',
           'Modal',
           'Drawer',
           'Popover',
+          'HoverCard',
           'DropdownMenu',
           'ContextMenu',
           'Tooltip',
@@ -257,24 +458,28 @@ export function OverlaysFeedbackPage() {
 
       <SpecimenCard
         title="Dialog & FormDialog (Android 17 Edit-in-Dialog Pattern)"
-        description="Built on Modal to preserve shared-layout origin morphing, focus return, and persistent mounting. Uses surface-container-high, 28px corners, trailing Cancel/Confirm actions, and built-in async submission lock."
+        description="Built on Modal to preserve shared-layout origin morphing, focus return, and persistent mounting. Uses surface-container-high, 28px corners, trailing Cancel/Confirm actions, optional header/footer dividers, 2xl sizing, and built-in async submission lock."
         defaultSurface="canvas"
-        slots={['dialog-surface', 'form-dialog-form', 'form-dialog-error']}
+        slots={[
+          'dialog-surface',
+          'dialog-header',
+          'dialog-footer',
+          'form-dialog-form',
+          'form-dialog-error',
+        ]}
         code={`<Dialog>
   <DialogTrigger asChild>
-    <ItemAction title="Device Name" description={name} />
+    <ItemAction title="Core Service & License Info" />
   </DialogTrigger>
-  <FormDialogContent
-    title="Device Name"
-    submitLabel="Confirm"
-    cancelLabel="Cancel"
-    submitting={saving}
-    onOpen={() => setDraft(name)}
-    onSubmit={handleSave}
-  >
-    <Input label="Device Name" value={draft} onChange={...} />
-    <FormDialogError message={error} />
-  </FormDialogContent>
+  <DialogContent size="2xl" divider>
+    <DialogHeader>
+      <DialogTitle>Clash Nyanpasu Core Service</DialogTitle>
+    </DialogHeader>
+    <DialogBody>...</DialogBody>
+    <DialogFooter>
+      <DialogClose variant="stroked">Close</DialogClose>
+    </DialogFooter>
+  </DialogContent>
 </Dialog>`}
       >
         <div className="mx-auto max-w-2xl">
@@ -285,7 +490,192 @@ export function OverlaysFeedbackPage() {
             <Dialog>
               <PortEditRow />
             </Dialog>
+            <Dialog>
+              <ServiceLicenseDialogRow />
+            </Dialog>
           </ItemGroup>
+        </div>
+      </SpecimenCard>
+
+      <SpecimenCard
+        title="AlertDialog (Default, Destructive & Async Confirmation)"
+        description="Interruptive confirmation dialog built on Radix AlertDialog with M3E spring physics, reduced-motion instant fallback, focus-safe Cancel default, destructive error tone propagation, and async loading lock."
+        slots={[
+          'alert-dialog-overlay',
+          'alert-dialog-content',
+          'alert-dialog-header',
+          'alert-dialog-footer',
+          'alert-dialog-action',
+          'alert-dialog-cancel',
+        ]}
+        controls={
+          <div className="text-on-surface-variant text-xs">
+            Last confirmation:{' '}
+            <strong className="text-on-surface font-medium">
+              {alertResult}
+            </strong>
+          </div>
+        }
+        code={`<AlertDialog>
+  <AlertDialogTrigger asChild>
+    <Button variant="stroked">Delete Profile</Button>
+  </AlertDialogTrigger>
+  <AlertDialogContent tone="destructive">
+    <AlertDialogHeader>
+      <AlertDialogTitle>Delete Profile?</AlertDialogTitle>
+      <AlertDialogDescription>
+        This action permanently removes the profile configuration.
+      </AlertDialogDescription>
+    </AlertDialogHeader>
+    <AlertDialogFooter>
+      <AlertDialogCancel>Cancel</AlertDialogCancel>
+      <AlertDialogAction>Delete</AlertDialogAction>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>`}
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="flat">Default Confirm</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent size="sm">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Reload Core Config?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Active proxy connections may briefly reset while the updated
+                  ruleset is loaded.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel
+                  onClick={() => setAlertResult('Cancelled core reload')}
+                >
+                  Cancel
+                </AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => setAlertResult('Confirmed core reload')}
+                >
+                  Reload
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="stroked">Destructive Confirm</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent tone="destructive">
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  Delete Profile “Tokyo IEPL”?
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  This permanently deletes the local YAML file and any custom
+                  merge chains attached to it.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel
+                  onClick={() => setAlertResult('Cancelled profile deletion')}
+                >
+                  Cancel
+                </AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => setAlertResult('Deleted profile “Tokyo IEPL”')}
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
+          <AlertDialog>
+            <AsyncAlertDialogSpecimen onResult={setAlertResult} />
+          </AlertDialog>
+        </div>
+      </SpecimenCard>
+
+      <SpecimenCard
+        title="Alert (Tonal & Outline Banners)"
+        description="Inline status and error callouts using semantic M3E container pairs. Defaults to role='alert' for error tone and role='status' otherwise."
+        slots={[
+          'alert',
+          'alert-icon',
+          'alert-content',
+          'alert-title',
+          'alert-description',
+          'alert-action',
+        ]}
+        code={`<Alert tone="warning" variant="tonal" icon={<WarningRounded />}>
+  <AlertContent>
+    <AlertTitle>DNS Fallback Active</AlertTitle>
+    <AlertDescription>Primary DoH upstream timed out.</AlertDescription>
+  </AlertContent>
+  <AlertAction>
+    <Button variant="basic">Inspect</Button>
+  </AlertAction>
+</Alert>`}
+      >
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="flex flex-col gap-3">
+            <div className="text-on-surface-variant text-xs font-medium">
+              Tonal Variant
+            </div>
+            {ALERT_SPECIMENS.map((item) => (
+              <Alert
+                key={`tonal-${item.tone}`}
+                tone={item.tone}
+                variant="tonal"
+                icon={item.icon}
+              >
+                <AlertContent>
+                  <AlertTitle>{item.title}</AlertTitle>
+                  <AlertDescription>{item.description}</AlertDescription>
+                </AlertContent>
+                {item.tone === 'error' && (
+                  <AlertAction>
+                    <Button
+                      variant="basic"
+                      className="h-8 min-w-0 px-3 text-xs text-current hover:bg-current/10"
+                    >
+                      Retry
+                    </Button>
+                  </AlertAction>
+                )}
+              </Alert>
+            ))}
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <div className="text-on-surface-variant text-xs font-medium">
+              Outline Variant
+            </div>
+            {ALERT_SPECIMENS.map((item) => (
+              <Alert
+                key={`outline-${item.tone}`}
+                tone={item.tone}
+                variant="outline"
+                icon={item.icon}
+              >
+                <AlertContent>
+                  <AlertTitle>{item.title}</AlertTitle>
+                  <AlertDescription>{item.description}</AlertDescription>
+                </AlertContent>
+                {item.tone === 'warning' && (
+                  <AlertAction>
+                    <Button
+                      variant="stroked"
+                      className="h-8 min-w-0 px-3 text-xs"
+                    >
+                      Check
+                    </Button>
+                  </AlertAction>
+                )}
+              </Alert>
+            ))}
+          </div>
         </div>
       </SpecimenCard>
 
@@ -422,6 +812,92 @@ export function OverlaysFeedbackPage() {
           </div>
         </SpecimenCard>
       </div>
+
+      <SpecimenCard
+        title="AdaptiveDialog & HoverCard"
+        description="Viewport-responsive AdaptiveDialog (Dialog on medium+, bottom Drawer on compact), and floating HoverCard previews."
+        slots={['adaptive-dialog-header', 'hover-card-content']}
+        code={`<AdaptiveDialog>
+  <AdaptiveDialogTrigger asChild>
+    <Button variant="stroked">Open AdaptiveDialog</Button>
+  </AdaptiveDialogTrigger>
+  <AdaptiveDialogContent size="md">
+    <AdaptiveDialogHeader>
+      <AdaptiveDialogTitle>Adaptive Overlay</AdaptiveDialogTitle>
+      <AdaptiveDialogDescription>Dialog on desktop, Drawer on compact.</AdaptiveDialogDescription>
+    </AdaptiveDialogHeader>
+    <AdaptiveDialogBody>...</AdaptiveDialogBody>
+    <AdaptiveDialogFooter>
+      <AdaptiveDialogClose variant="flat">Apply</AdaptiveDialogClose>
+    </AdaptiveDialogFooter>
+  </AdaptiveDialogContent>
+</AdaptiveDialog>`}
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <AdaptiveDialog>
+            <AdaptiveDialogTrigger asChild>
+              <Button variant="stroked">Open AdaptiveDialog</Button>
+            </AdaptiveDialogTrigger>
+            <AdaptiveDialogContent size="md">
+              <AdaptiveDialogHeader>
+                <AdaptiveDialogTitle>Adaptive Overlay</AdaptiveDialogTitle>
+                <AdaptiveDialogDescription>
+                  Renders as a centered Dialog on medium+ viewports and
+                  automatically adapts to a swipeable bottom Drawer on compact
+                  screens.
+                </AdaptiveDialogDescription>
+              </AdaptiveDialogHeader>
+              <AdaptiveDialogBody>
+                <p className="text-on-surface-variant text-sm leading-5">
+                  Resize the window below 900px to see the same compound API
+                  switch seamlessly into a touch-friendly bottom sheet with a
+                  drag handle.
+                </p>
+              </AdaptiveDialogBody>
+              <AdaptiveDialogFooter>
+                <AdaptiveDialogClose variant="basic">
+                  Cancel
+                </AdaptiveDialogClose>
+                <AdaptiveDialogClose variant="flat">Apply</AdaptiveDialogClose>
+              </AdaptiveDialogFooter>
+            </AdaptiveDialogContent>
+          </AdaptiveDialog>
+
+          <HoverCard>
+            <HoverCardTrigger asChild>
+              <Button variant="raised">Hover Card (Solid)</Button>
+            </HoverCardTrigger>
+            <HoverCardContent surface="solid">
+              <div className="flex flex-col gap-1">
+                <span className="text-on-surface text-sm font-semibold">
+                  Mihomo Core v1.19
+                </span>
+                <span className="text-on-surface-variant text-xs leading-5">
+                  Rule-based tunnel engine supporting TUN, Fake-IP, and Sniffer
+                  pipelines.
+                </span>
+              </div>
+            </HoverCardContent>
+          </HoverCard>
+
+          <HoverCard>
+            <HoverCardTrigger asChild>
+              <Button variant="basic">Hover Card (Glass)</Button>
+            </HoverCardTrigger>
+            <HoverCardContent surface="glass">
+              <div className="flex flex-col gap-1">
+                <span className="text-on-surface text-sm font-semibold">
+                  Android 17 Frosted Preview
+                </span>
+                <span className="text-on-surface-variant text-xs leading-5">
+                  Dynamic-tinted translucency with automatic solid fallback
+                  under reduced transparency.
+                </span>
+              </div>
+            </HoverCardContent>
+          </HoverCard>
+        </div>
+      </SpecimenCard>
 
       <SpecimenCard
         title="DropdownMenu (Launcher Variant & A17 Pill Trigger)"
@@ -725,20 +1201,63 @@ export function OverlaysFeedbackPage() {
               onClick={() => setSnackbarOpen(true)}
             >
               <NotificationsRounded className="size-4" />
-              <span>Show Snackbar</span>
+              <span>Controlled Snackbar</span>
             </Button>
 
-            <Snackbar open={snackbarOpen} onOpenChange={setSnackbarOpen}>
-              <span className="flex-1">
-                Profile synchronized with 2025 M3E theme tokens.
+            <Button
+              variant="stroked"
+              className="gap-1.5"
+              onClick={() =>
+                snackbar.enqueue({
+                  title: 'Profile Synchronized',
+                  message: 'Updated 182 proxy nodes from remote subscription.',
+                  actionLabel: 'Undo',
+                  onAction: () => setLastSnackbarAction('Undid profile sync'),
+                  closeLabel: 'Dismiss snackbar',
+                })
+              }
+            >
+              <NotificationsRounded className="size-4" />
+              <span>Enqueue Snackbar</span>
+            </Button>
+
+            <Button
+              variant="stroked"
+              className="gap-1.5"
+              onClick={() =>
+                snackbar.enqueue({
+                  message:
+                    'Failed to reach Clash controller on 127.0.0.1:9090.',
+                  actionLabel: 'Retry',
+                  tone: 'error',
+                  onAction: () => setLastSnackbarAction('Retried connection'),
+                })
+              }
+            >
+              <ErrorRounded className="size-4" />
+              <span>Enqueue Error Tone</span>
+            </Button>
+
+            {lastSnackbarAction && (
+              <span className="text-on-surface-variant text-xs">
+                Last action: {lastSnackbarAction}
               </span>
-              <Button
-                variant="basic"
-                className="text-inverse-primary h-8 min-w-0 px-2"
-                onClick={() => setSnackbarOpen(false)}
+            )}
+
+            <Snackbar open={snackbarOpen} onOpenChange={setSnackbarOpen}>
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <SnackbarTitle>Theme Applied</SnackbarTitle>
+                <SnackbarDescription>
+                  Profile synchronized with 2025 M3E theme tokens.
+                </SnackbarDescription>
+              </div>
+              <SnackbarAction
+                altText="Undo theme change"
+                onClick={() => setLastSnackbarAction('Undid controlled toast')}
               >
-                Dismiss
-              </Button>
+                Undo
+              </SnackbarAction>
+              <SnackbarClose aria-label="Close snackbar" />
             </Snackbar>
           </div>
         </div>

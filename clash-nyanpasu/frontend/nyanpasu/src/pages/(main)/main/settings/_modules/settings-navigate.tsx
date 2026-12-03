@@ -34,6 +34,7 @@ import {
   useCapabilities,
 } from '@/components/auth/capabilities'
 import { m } from '@/paraglide/messages'
+import { PlatformDesktop } from '@nyanpasu/platform/react'
 import { useCoreAgentSkillsSummary, useSetting } from '@nyanpasu/query'
 import { cn } from '@nyanpasu/utils'
 import packageJson from '@root/package.json'
@@ -261,13 +262,15 @@ export default function SettingsNavigate() {
           description={m.settings_label_sync_description()}
         />
 
-        <SettingsNavigationItem
-          to="/main/settings/nyanpasu/storage"
-          color="purple"
-          icon={<StorageRounded />}
-          label={m.settings_label_storage()}
-          description={m.settings_label_storage_description()}
-        />
+        <PlatformDesktop>
+          <SettingsNavigationItem
+            to="/main/settings/nyanpasu/storage"
+            color="purple"
+            icon={<StorageRounded />}
+            label={m.settings_label_storage()}
+            description={m.settings_label_storage_description()}
+          />
+        </PlatformDesktop>
 
         <RequireCapability permission="remote:write">
           <SettingsNavigationItem
@@ -278,16 +281,6 @@ export default function SettingsNavigate() {
             description={m.settings_label_remote_access_description()}
           />
         </RequireCapability>
-
-        {isDebugVisible && (
-          <SettingsNavigationItem
-            to="/main/settings/debug"
-            color="red"
-            icon={<BugReportRounded />}
-            label={m.settings_label_debug()}
-            description={m.settings_label_debug_description()}
-          />
-        )}
       </NavigationListGroup>
 
       <NavigationListGroup label={m.settings_group_about()}>
@@ -309,6 +302,16 @@ export default function SettingsNavigate() {
           label={m.settings_label_updates()}
           description={m.settings_label_updates_description()}
         />
+
+        {isDebugVisible && (
+          <SettingsNavigationItem
+            to="/main/settings/about/developer-debug"
+            color="red"
+            icon={<BugReportRounded />}
+            label={m.settings_label_developer_options()}
+            description={m.settings_label_developer_options_description()}
+          />
+        )}
 
         <SettingsNavigationItem
           to="/main/settings/about/credits"

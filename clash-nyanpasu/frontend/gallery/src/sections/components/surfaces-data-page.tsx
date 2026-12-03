@@ -1,11 +1,15 @@
 import BoltRounded from '~icons/material-symbols/bolt-rounded'
 import Brightness6Rounded from '~icons/material-symbols/brightness-6-rounded'
+import CodeRounded from '~icons/material-symbols/code-rounded'
+import NotificationsRounded from '~icons/material-symbols/notifications-rounded'
 import RefreshRounded from '~icons/material-symbols/refresh-rounded'
 import ShieldRounded from '~icons/material-symbols/shield-rounded'
 import WifiRounded from '~icons/material-symbols/wifi-rounded'
 import { useState } from 'react'
 import {
   AnimatedItem,
+  Badge,
+  BadgeDot,
   Button,
   Card,
   CardContent,
@@ -13,8 +17,13 @@ import {
   CardHeader,
   Circle,
   CircleSVG,
+  CodeBlock,
+  CodeBlockContent,
+  CodeBlockHeader,
+  CopyButton,
   EmptyState,
   HighlightText,
+  InlineCode,
   ItemAction,
   ItemGroup,
   ItemSection,
@@ -25,18 +34,99 @@ import {
   Kbd,
   LazyImage,
   SearchField,
+  Skeleton,
   Sparkline,
+  StorageBar,
+  StorageBarLegend,
+  StorageBarLegendItem,
+  StorageBarLegendLabel,
+  StorageBarLegendValue,
+  StorageBarSegment,
+  StorageBarTrack,
   TextMarquee,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  type StorageBarTone,
 } from '@nyanpasu/ui'
 import { PageHeader, SpecimenCard } from '../../studio/stage'
 
 const INITIAL_SERIES = [18, 24, 21, 35, 42, 39, 54, 48, 63, 58, 72, 65]
+
+// Sizes in MB. Colour follows the category, never its rank by size.
+const STORAGE_CATEGORIES: readonly {
+  label: string
+  tone: StorageBarTone
+  value: number
+}[] = [
+  { label: 'Config & profiles', tone: 'series-1', value: 3.5 },
+  { label: 'Cores & rule data', tone: 'series-2', value: 182.4 },
+  { label: 'Databases', tone: 'series-3', value: 61.2 },
+  { label: 'Backups', tone: 'series-4', value: 79.6 },
+  { label: 'Logs', tone: 'series-5', value: 12.8 },
+  { label: 'Cache & other', tone: 'neutral', value: 8.3 },
+]
+
+const STORAGE_WITH_EMPTY_CATEGORY = STORAGE_CATEGORIES.map((category) =>
+  category.tone === 'series-4' ? { ...category, value: 0 } : category,
+)
+
+const formatMegabytes = (value: number) => `${value.toFixed(1)} MB`
+
+const describeStorage = (
+  categories: readonly { label: string; value: number }[],
+) =>
+  categories
+    .map(({ label, value }) => `${label} ${formatMegabytes(value)}`)
+    .join(', ')
+
+function StorageBarSpecimen({
+  categories,
+}: {
+  categories: readonly { label: string; tone: StorageBarTone; value: number }[]
+}) {
+  return (
+    <StorageBar>
+      <StorageBarTrack aria-label={describeStorage(categories)}>
+        {categories.map(({ label, tone, value }) => (
+          <Tooltip key={label}>
+            <TooltipTrigger asChild>
+              <StorageBarSegment value={value} tone={tone} />
+            </TooltipTrigger>
+
+            <TooltipContent>
+              {label} · {formatMegabytes(value)}
+            </TooltipContent>
+          </Tooltip>
+        ))}
+      </StorageBarTrack>
+
+      <StorageBarLegend>
+        {categories.map(({ label, tone, value }) => (
+          <StorageBarLegendItem key={label} tone={tone}>
+            <StorageBarLegendLabel>{label}</StorageBarLegendLabel>
+            <StorageBarLegendValue>
+              {formatMegabytes(value)}
+            </StorageBarLegendValue>
+          </StorageBarLegendItem>
+        ))}
+      </StorageBarLegend>
+    </StorageBar>
+  )
+}
 
 const INLINE_SVG_PREVIEW =
   'data:image/svg+xml,' +
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3e64a7"/><stop offset="100%" stop-color="#685781"/></linearGradient></defs><rect width="320" height="120" rx="20" fill="url(#g)"/><circle cx="250" cy="60" r="36" fill="rgba(255,255,255,0.22)"/><text x="24" y="68" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="600">LazyImage SVG</text></svg>',
   )
+
+const SAMPLE_YAML_SNIPPET = `mixed-port: 7890
+allow-lan: false
+mode: rule
+dns:
+  enable: true
+  enhanced-mode: fake-ip`
 
 export function SurfacesDataPage() {
   const [series, setSeries] = useState(INITIAL_SERIES)
@@ -66,14 +156,20 @@ export function SurfacesDataPage() {
       <PageHeader
         eyebrow="Components · Surfaces & Data"
         title="Cards, Sparklines & Data Display"
-        description="Tonal cards without shadow clutter, D3 Catmull-Rom sparklines, search highlighting, auto-marquee overflow text, keyboard badges, circular meters, and empty states."
+        description="Tonal cards without shadow clutter, code blocks & copy buttons, skeleton placeholders, D3 Catmull-Rom sparklines, search highlighting, auto-marquee overflow text, keyboard badges, circular meters, and empty states."
         badges={[
           'Card',
+          'Badge',
           'ItemGroup',
           'ItemAction',
           'ItemSwitch',
           'ItemSplitSwitch',
+          'CodeBlock',
+          'InlineCode',
+          'CopyButton',
+          'Skeleton',
           'Sparkline',
+          'StorageBar',
           'HighlightText',
           'TextMarquee',
           'Kbd',
@@ -83,6 +179,112 @@ export function SurfacesDataPage() {
           'AnimatedItem',
         ]}
       />
+
+      <SpecimenCard
+        title="Badge & BadgeDot (Status, Tags, Dots & Counts)"
+        description="Static M3E status badges, compact rounded tags, 6px unread/status dots, and 16px tabular-nums count pills."
+        slots={['badge', 'badge-dot']}
+        code={`<div className="flex items-center gap-2">
+  <Badge variant="primary">Active</Badge>
+  <Badge variant="secondary" size="sm" shape="rounded">YAML</Badge>
+  <Badge variant="error" size="count">99+</Badge>
+  <BadgeDot variant="error" />
+</div>`}
+      >
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <span className="text-on-surface-variant text-xs font-medium">
+              Pill Badges (size=&quot;md&quot;)
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="neutral">Neutral</Badge>
+              <Badge variant="primary">Primary</Badge>
+              <Badge variant="secondary">Secondary</Badge>
+              <Badge variant="tertiary">Tertiary</Badge>
+              <Badge variant="error">Error</Badge>
+              <Badge variant="outline">Outline</Badge>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-on-surface-variant text-xs font-medium">
+              Compact Rounded Tags (size=&quot;sm&quot; ·
+              shape=&quot;rounded&quot;)
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="neutral" size="sm" shape="rounded">
+                DIRECT
+              </Badge>
+              <Badge variant="primary" size="sm" shape="rounded">
+                TUN
+              </Badge>
+              <Badge variant="secondary" size="sm" shape="rounded">
+                VLESS
+              </Badge>
+              <Badge variant="tertiary" size="sm" shape="rounded">
+                BETA
+              </Badge>
+              <Badge variant="error" size="sm" shape="rounded">
+                EXPIRED
+              </Badge>
+              <Badge variant="outline" size="sm" shape="rounded">
+                v1.19
+              </Badge>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-on-surface-variant text-xs font-medium">
+              Status Dots & M3E Count Pills
+            </span>
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="flex items-center gap-2">
+                <BadgeDot variant="error" />
+                <BadgeDot variant="primary" />
+                <BadgeDot variant="secondary" />
+                <BadgeDot variant="tertiary" />
+                <BadgeDot variant="neutral" />
+              </div>
+
+              <Badge variant="primary">
+                <BadgeDot variant="primary" />
+                Connected
+              </Badge>
+
+              <Badge variant="error">
+                <BadgeDot variant="error" />
+                Offline
+              </Badge>
+
+              <div className="flex items-center gap-2">
+                <Badge variant="error" size="count">
+                  3
+                </Badge>
+                <Badge variant="primary" size="count">
+                  42
+                </Badge>
+                <Badge variant="error" size="count">
+                  99+
+                </Badge>
+                <Badge variant="neutral" size="count">
+                  128
+                </Badge>
+              </div>
+
+              <div className="bg-surface-container-highest relative inline-flex size-10 items-center justify-center rounded-full">
+                <NotificationsRounded className="text-on-surface-variant size-5" />
+                <Badge
+                  variant="error"
+                  size="count"
+                  className="absolute -top-0.5 -right-0.5"
+                >
+                  12
+                </Badge>
+              </div>
+            </div>
+          </div>
+        </div>
+      </SpecimenCard>
 
       <SpecimenCard
         title="ItemGroup, ItemAction, ItemSwitch & ItemSplitSwitch (Android 17)"
@@ -207,6 +409,77 @@ export function SurfacesDataPage() {
       </SpecimenCard>
 
       <SpecimenCard
+        title="StorageBar"
+        description="Composable usage bar: a track of proportional segments and a legend that always shows name and value. Categorical series-1…5 tokens stay fixed across seed colors; a zero segment is not drawn."
+        slots={[
+          'storage-bar',
+          'storage-bar-track',
+          'storage-bar-segment',
+          'storage-bar-legend',
+          'storage-bar-legend-item',
+        ]}
+        code={`<StorageBar>
+  <StorageBarTrack aria-label="Config 3.5 MB, Cores 182.4 MB, …">
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <StorageBarSegment value={3.5} tone="series-1" />
+      </TooltipTrigger>
+      <TooltipContent>Config · 3.5 MB</TooltipContent>
+    </Tooltip>
+    …
+  </StorageBarTrack>
+  <StorageBarLegend>
+    <StorageBarLegendItem tone="series-1">
+      <StorageBarLegendLabel>Config</StorageBarLegendLabel>
+      <StorageBarLegendValue>3.5 MB</StorageBarLegendValue>
+    </StorageBarLegendItem>
+  </StorageBarLegend>
+</StorageBar>
+
+// Measuring: compose a busy track with one neutral segment
+<StorageBarTrack aria-label="Measuring…" aria-busy>
+  <StorageBarSegment value={1} tone="neutral" />
+</StorageBarTrack>`}
+      >
+        <div
+          className="flex flex-col gap-6"
+          data-slot="gallery-storage-bar-examples"
+        >
+          <div className="flex flex-col gap-2">
+            <span className="text-on-surface-variant text-xs font-medium">
+              Six categories
+            </span>
+            <StorageBarSpecimen categories={STORAGE_CATEGORIES} />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-on-surface-variant text-xs font-medium">
+              Measuring
+            </span>
+            <StorageBar>
+              <StorageBarTrack aria-label="Measuring storage…" aria-busy>
+                <StorageBarSegment value={1} tone="neutral" />
+              </StorageBarTrack>
+            </StorageBar>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-on-surface-variant text-xs font-medium">
+              Single segment
+            </span>
+            <StorageBarSpecimen categories={STORAGE_CATEGORIES.slice(1, 2)} />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-on-surface-variant text-xs font-medium">
+              Zero-value segment (Backups = 0, not drawn)
+            </span>
+            <StorageBarSpecimen categories={STORAGE_WITH_EMPTY_CATEGORY} />
+          </div>
+        </div>
+      </SpecimenCard>
+
+      <SpecimenCard
         title="Card Variants (Basic, Raised, Outline)"
         description="Basic cards flip tone polarity cleanly between light (surface-container-lowest) and dark (surface-container)."
         defaultSurface="canvas"
@@ -314,6 +587,89 @@ export function SurfacesDataPage() {
               <Kbd>⌘</Kbd>
               <Kbd>⇧</Kbd>
               <Kbd>P</Kbd>
+            </div>
+          </div>
+        </SpecimenCard>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <SpecimenCard
+          title="CodeBlock, InlineCode & CopyButton"
+          description="Tonal monospace surfaces with built-in Shiki syntax highlighting using the custom Nyanpasu CSS variable theme, inline code chips, and animated clipboard copy feedback."
+          slots={[
+            'code-block',
+            'code-block-header',
+            'code-block-content',
+            'inline-code',
+            'copy-button',
+          ]}
+          code={`<CodeBlock>
+  <CodeBlockHeader copyValue={yaml}>
+    <span>config.yaml</span>
+  </CodeBlockHeader>
+  <CodeBlockContent language="yaml">{yaml}</CodeBlockContent>
+</CodeBlock>`}
+        >
+          <div className="flex flex-col gap-4">
+            <p className="text-on-surface-variant text-xs leading-5">
+              Bind the REST controller on{' '}
+              <InlineCode>127.0.0.1:9090</InlineCode> or copy the profile
+              snippet directly.
+            </p>
+
+            <CodeBlock>
+              <CodeBlockHeader copyValue={SAMPLE_YAML_SNIPPET}>
+                <CodeRounded className="size-4 shrink-0" aria-hidden="true" />
+                <span>config.yaml</span>
+              </CodeBlockHeader>
+              <CodeBlockContent language="yaml">
+                {SAMPLE_YAML_SNIPPET}
+              </CodeBlockContent>
+            </CodeBlock>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <CopyButton value="127.0.0.1:7890" />
+              <CopyButton variant="stroked" value="127.0.0.1:7890">
+                Copy Proxy Address
+              </CopyButton>
+            </div>
+          </div>
+        </SpecimenCard>
+
+        <SpecimenCard
+          title="Skeleton Placeholders"
+          description="Semantic surface-container-highest placeholders with motion-safe pulse across text, circular, rectangular, and rounded variants."
+          slots={['skeleton']}
+          code={`<div className="flex items-center gap-3">
+  <Skeleton variant="circular" />
+  <div className="flex-1 space-y-2">
+    <Skeleton variant="text" className="w-1/2" />
+    <Skeleton variant="text" className="w-3/4" />
+  </div>
+</div>`}
+        >
+          <div className="flex flex-col gap-4">
+            <div className="bg-surface-container-lowest dark:bg-surface-container rounded-large flex items-center gap-3 p-4">
+              <Skeleton variant="circular" className="size-12" />
+              <div className="flex flex-1 flex-col gap-2">
+                <Skeleton variant="text" className="w-2/5" />
+                <Skeleton variant="text" className="w-4/5" />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <span className="text-on-surface-variant text-[11px] font-medium">
+                  rounded
+                </span>
+                <Skeleton variant="rounded" className="h-16" />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <span className="text-on-surface-variant text-[11px] font-medium">
+                  rectangular
+                </span>
+                <Skeleton variant="rectangular" className="h-16" />
+              </div>
             </div>
           </div>
         </SpecimenCard>

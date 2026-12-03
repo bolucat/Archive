@@ -138,6 +138,18 @@ pub struct Subscription {
     current_period_end: Option<String>,
 }
 impl Subscription{pub(crate) fn allows_cloud_ai(&self)->bool{self.is_pro}}
+pub(crate) async fn can_select_pro_app_icon(
+    gateway: &Arc<Gateway>,
+    accounts: &Accounts,
+) -> Result<bool, AppError> {
+    let site = crate::provider_config::site_url()?;
+    let Some((account, _, _)) = current_session_at(accounts, &site)? else {
+        return Ok(false);
+    };
+    let membership = subscription_at(gateway, accounts, &account.id, &site).await?;
+    Ok(membership.is_pro && matches!(membership.entitlement_scope.as_str(), "all" | "desktop"))
+}
+
 pub async fn subscription(
     gateway: &Arc<Gateway>,
     accounts: &Accounts,
@@ -451,7 +463,7 @@ impl Sessions {
         }
         let account = accounts.save_login(account, credentials)?;
         if let Some(dek) = unwrapped_dek {
-            let _ = crate::account_sync::save_local_dek(accounts, &dek.dek, dek.key_version);
+            let _ = crate::account_sync::save_local_dek(accounts, text(&data, "userId"), &dek.dek, dek.key_version);
         }
         sessions.remove(id);
         session.cancel.cancel();

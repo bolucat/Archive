@@ -94,3 +94,29 @@ Rust 在设备登录和读取订阅时使用 std::env::consts::OS 发送本机�
 - 全量移除 `BoxPlayer Dev`、`boxplayer-tauri-dev`、`0.1.0` 与 `com.boxplayer.migration.dev` 开发标识，切换为正式应用名 `BoxPlayer`、版本 `6.0.0`、Bundle ID `com.xbyboxplayer.app`、Vault Service `com.xbyboxplayer.app.accounts`（首次正式版启用新 Keychain 命名空间，与 Dev 隔离）及 Deep Link `boxplayer://`；保留 `BOXPLAYER_DATA_DIR`（向下兼容读取 `BOXPLAYER_DEV_DATA_DIR`）。
 - 新增 [entitlements.mac.plist](../../tauri-app/src-tauri/entitlements.mac.plist) 启用 `hardenedRuntime`；新增正式发版流水线 [tauri-release.yml](../../.github/workflows/tauri-release.yml)（Windows NSIS x64 / macOS arm64 DMG 签名与 notarization / Linux x64 `.deb`・`.rpm`・`.AppImage`，接入全部 24 个生产配置 Secrets，并强制以 GitHub Release Draft 收尾待人工发布）。
 - 当前仍未执行的发布门槛：CI 上的三平台实际 Release 打包/签名公证（`tauri-release.yml`）、应用内自动更新（`tauri-plugin-updater` 尚未接入）、macOS arm64+x64 Universal/Linux arm64、真实网盘/媒体库端到端联调（M9）及官网下载与更新日志同步。
+
+## 2026-12-03 桌面应用图标
+
+macOS、Windows、Linux 在通用设置的外观区均可选择默认图标、四组各五色图标或琥珀影院、复古唱片、口袋放映机、街机、录像带五款 Pro 图标。新选 Pro 图标由原生端校验桌面或全平台权益。选择保存到本机设置，启动时可离线恢复，旧设置缺少字段时沿用默认图标。macOS 更新 Dock 图标，Windows 和 Linux 更新运行中的主窗口图标，安装包及系统启动器继续使用打包图标。
+
+## 2026-12-03：恢复云端音乐
+
+从账号快照恢复本机时，按媒体类型或文件扩展名将纯音频路由至音乐资料库。仅恢复能映射到本机已恢复来源且有文件定位符的曲目，沿用正常音乐播放的来源与文件 ID。视频与音乐库共用 SQLite 提交，恢复完成后按音乐库修订号通知界面刷新。再次恢复会替换上次同步恢复的曲目，保留独立导入曲目与阅读资料。音乐文件仍由原片源提供。
+
+## 2026-12-03：账号备份的密钥、音乐与视频
+
+同步密钥只按服务端验证的用户 ID 从本地 vault 读取，并核对云端密钥版本。旧版未绑定账号的设备密钥需要重新授权。扫码传回的密钥同样保存到已验证的目标账号。
+
+备份从原生媒体库导出可映射到远端来源的曲目，恢复时保留定位、标题、艺人、专辑及轨号。下载核对分片清单。导入阶段保留旧账号，遇到不支持的来源或媒体写入错误会尝试恢复原有凭据。视频、音乐与直接播放的续播记录通过一笔 SQLite 事务写入。书籍和阅读记录仍由本机媒体库管理。
+
+## 2026-12-03 同步状态与来源凭据隔离
+
+同步状态页统计本地来源时仅读取账号元数据，不再提前导出所有来源凭据。单个旧网盘的凭据不可读不能阻塞查询云快照或进入恢复解锁流程；实际上传仍严格校验并读取凭据，失败不会发布不完整快照。本地来源数为非 BoxPlayer、非 local 的配置记录数，云端来源数仍以已提交快照为准。
+
+新增 `local_sync_status_does_not_require_source_credentials` 回归用例，覆盖重新打开凭据不可读的本地账号库时，状态计数可用、真实导出仍失败。真实 macOS 界面已从凭据错误恢复为显示云快照版本及解锁入口；全量恢复及播放验收需另外记录，不由该测试推断。
+
+## 2026-12-03 真实备份恢复与上传补正
+
+恢复来源前保存账号元数据和不透明凭据槽引用，不要求先解密即将被云端替换的旧凭据。恢复期间延后凭据槽清理，失败时恢复本次触及账号的元数据、槽引用和待刷新记录。成功后清理旧槽；系统钥匙串清理失败仍保留待处理队列。
+
+音乐页重新挂载时强制读取持久化数据，覆盖页面未挂载期间错过恢复通知的情况。媒体分片逐条计算序列化字节数，避免反复序列化增长中的整片；上传回执使用已提交快照的去重作品数。Android、iOS 与 Tauri 三方向往返的 1,235 个文件身份已逐项比对无缺失。真实播放为抽样验收，不表示所有文件或 Windows/Linux 均已验证。

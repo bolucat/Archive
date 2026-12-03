@@ -3,13 +3,14 @@ import DescriptionOutlineRounded from '~icons/material-symbols/description-outli
 import RestartAltRounded from '~icons/material-symbols/restart-alt-rounded'
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useMemo } from 'react'
+import { Badge, BadgeDot } from '@nyanpasu/ui/badge'
 import { Button } from '@nyanpasu/ui/button'
 import { ScrollArea } from '@nyanpasu/ui/scroll-area'
+import PageToolbar from '@/components/page-toolbar'
 import { m } from '@/paraglide/messages'
 import { isConfigItem, scopedTransformsOf, useProfile } from '@nyanpasu/query'
 import { createFileRoute, useBlocker } from '@tanstack/react-router'
 import LeaveDialog from '../_modules/leave-dialog'
-import PageToolbar from '../_modules/page-toolbar'
 import { useTransformChainDraft } from '../_modules/use-transform-chain-draft'
 import { isChainProfile } from '../_modules/utils'
 import LibraryColumn from './_modules/library-column'
@@ -114,13 +115,16 @@ function RouteComponent() {
         actions={
           <>
             {chain.dataReady && chain.isChanged && (
-              <span
+              <Badge
                 role="status"
+                variant="tertiary"
+                size="md"
                 data-slot="profile-global-unapplied"
-                className="bg-tertiary-container text-on-tertiary-container flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap before:size-1.5 before:rounded-full before:bg-current"
+                className="h-7 font-semibold"
               >
+                <BadgeDot variant="tertiary" />
                 {m.profile_global_unapplied()}
-              </span>
+              </Badge>
             )}
           </>
         }

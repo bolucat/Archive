@@ -1,3 +1,5 @@
+import { Badge } from '@nyanpasu/ui/badge'
+import { InlineCode } from '@nyanpasu/ui/code-block'
 import { permits, type HeldPermissions } from '@/components/auth/capabilities'
 import { m } from '@/paraglide/messages'
 import { HTTP_COMMANDS } from '@nyanpasu/rpc'
@@ -65,9 +67,7 @@ export default function GrantReach({ held }: { held: HeldPermissions }) {
                   className="flex flex-wrap items-center gap-1.5"
                   data-slot="grant-reach-command"
                 >
-                  <code className="bg-surface-container-high rounded px-1.5 py-0.5 text-xs">
-                    {command.name}
-                  </code>
+                  <InlineCode className="text-xs">{command.name}</InlineCode>
 
                   <span className="text-on-surface-variant text-xs">
                     {RESOURCE_LABELS[command.permission.resource]()}{' '}
@@ -78,9 +78,14 @@ export default function GrantReach({ held }: { held: HeldPermissions }) {
                   </span>
 
                   {command.sensitive && (
-                    <span className="bg-error-container text-on-error-container rounded px-1.5 py-0.5 text-xs">
+                    <Badge
+                      variant="error"
+                      size="sm"
+                      shape="rounded"
+                      className="px-1.5 py-0.5"
+                    >
                       {m.settings_remote_access_reach_sensitive()}
-                    </span>
+                    </Badge>
                   )}
                 </li>
               ))}

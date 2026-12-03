@@ -2,6 +2,11 @@
 icon: material/alert-decagram
 ---
 
+#### 1.15.0-alpha.17
+
+* Update tailscale to v1.106.3
+* Fixes and improvements
+
 #### 1.15.0-alpha.16
 
 * Fixes and improvements

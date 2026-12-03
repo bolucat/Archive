@@ -2,13 +2,13 @@ import type zh from './zh';
 
 const pt: typeof zh = {
   htmlLang: 'pt-BR',
-  title: 'YesPlayMusic — Um player bonito para as suas próprias músicas',
-  description: 'Um player de música para desktop com visual caprichado. Arquivos locais, servidores de mídia e plugins: toda a sua música em um só lugar. Para macOS, Windows e Linux.',
+  title: 'YesPlayMusic — Toda a sua música, em um player refinado.',
+  description: 'YesPlayMusic é um player de música para desktop multiplataforma e de código aberto para macOS, Windows e Linux. Projetado com uma interface limpa e cuidadosamente lapidada, ele reúne sua biblioteca local e fontes baseadas em plugins em um só lugar — sem excessos. Seja ouvindo suas coleções pessoais ou expandindo sua experiência com plugins, o YesPlayMusic mantém o foco na sua música.',
   nav: { download: 'Baixar' },
   hero: {
-    title: ['Um player bonito', 'para a sua música'],
+    title: ['Toda a sua música,', 'em um player refinado.'],
     titlePunct: '',
-    subtitle: ['Arquivos locais, servidores de mídia e plugins. Toda a sua música em um só lugar.', 'Para macOS, Windows e Linux'],
+    subtitle: ['Um player de música para desktop de código aberto', 'para macOS, Windows e Linux — com suporte a plugins.'],
     download: 'Baixar grátis',
     local: 'Músicas locais',
     morePlugins: 'Mais plugins',
@@ -66,23 +66,16 @@ const pt: typeof zh = {
       { name: 'Nome do produto', body: 'Uma frase explicando o que ele faz e para quem é', href: '#' },
     ],
   },
-  footer: { license: 'Código aberto sob licença GPL-3.0', links: ['GitHub', 'Guia de plugins', 'Changelog', 'Feedback'] },
-  modal: {
-    title: 'Baixar YesPlayMusic',
-    pickOs: 'Escolha seu sistema',
-    pickWin: 'Instalador ou portátil?',
-    pickLinux: 'Escolha a arquitetura',
-    setup: 'Instalador (.exe)',
-    portable: 'Portátil (.zip)',
-    smartscreen: 'O instalador ainda não possui assinatura digital. Se o SmartScreen aparecer, clique em "Mais informações → Executar mesmo assim".',
-    linuxNote: 'Requer libmpv: sudo apt install libmpv2',
-    close: 'Fechar',
-    cta: { mac: 'Baixar para macOS', winSetup: 'Baixar instalador Windows', winPortable: 'Baixar versão portátil', linuxX64: 'Baixar para Linux (x64)', linuxArm64: 'Baixar para Linux (arm64)' },
-    os: { mac: ['macOS', 'macOS 12+'], win: ['Windows', '10 / 11'], linux: ['Linux', 'x64 / arm64'] },
-    pickMac: 'Escolha o chip do Mac',
-    macArm64: 'Apple Silicon (série M)',
-    macIntel: 'Intel',
-    latestRelease: 'Ver última versão no GitHub',
+  download: {
+    label: 'DOWNLOAD',
+    title: 'Escolha sua plataforma',
+    installVia: 'Ou instale via {tool}',
+    platforms: [
+      { os: 'macOS', detail: 'macOS 12+', assets: [{ label: 'Apple Silicon', url: '/download/macos.dmg' }, { label: 'Intel', url: '/download/macos-x64.dmg' }], installCmd: 'brew install --cask yesplaymusic' },
+      { os: 'Windows', detail: 'Windows 10 / 11', assets: [{ label: 'x64', url: '/download/windows-x64-setup.exe' }, { label: 'ARM64', url: '/download/windows-arm64-setup.exe' }], note: 'O instalador não possui assinatura digital; se o SmartScreen avisar, clique em “Mais informações → Executar mesmo assim”.', installCmd: 'winget install qier222.YesPlayMusic' },
+      { os: 'Linux', detail: 'x64 / arm64', assets: [{ label: 'x64', url: '/download/linux-x64.tar.gz' }, { label: 'ARM64', url: '/download/linux-arm64.tar.gz' }], noteBefore: 'Requer libmpv2. Instale com o gerenciador de pacotes da sua distribuição, por exemplo:', noteCmd: 'sudo apt install libmpv2', noteAfter: 'Em distribuições mais antigas, o pacote se chama libmpv1.', installCmd: 'flatpak install flathub io.github.qier222.YesPlayMusic' },
+    ],
   },
+  footer: { license: 'Código aberto sob licença GPL-3.0', links: ['GitHub', 'Guia de plugins', 'Changelog', 'Feedback'] },
 };
 export default pt;

@@ -2,13 +2,13 @@ import type zh from './zh';
 
 const pl: typeof zh = {
   htmlLang: 'pl',
-  title: 'YesPlayMusic — Piękny odtwarzacz dla Twojej własnej muzyki',
-  description: 'Dopracowany wizualnie desktopowy odtwarzacz muzyki. Pliki lokalne, serwery multimediów i wtyczki: cała Twoja muzyka w jednym miejscu. Na macOS, Windows i Linux.',
+  title: 'YesPlayMusic — Cała Twoja muzyka w jednym dopracowanym odtwarzaczu.',
+  description: 'YesPlayMusic to wieloplatformowy odtwarzacz muzyki na komputery o otwartym kodzie źródłowym, stworzony dla systemów macOS, Windows i Linux. Zaprojektowany z przejrzystym, starannie dopracowanym interfejsem, łączy lokalną bibliotekę oraz źródła oparte na wtyczkach w jednym miejscu — bez zbędnego chaosu. Niezależnie od tego, czy słuchasz własnych zbiorów, czy rozbudowujesz aplikację za pomocą wtyczek, YesPlayMusic skupia całą uwagę na Twojej muzyce.',
   nav: { download: 'Pobierz' },
   hero: {
-    title: ['Piękny odtwarzacz', 'dla Twojej muzyki'],
+    title: ['Cała Twoja muzyka', 'w jednym dopracowanym odtwarzaczu.'],
     titlePunct: '',
-    subtitle: ['Pliki lokalne, serwery multimediów i wtyczki. Cała Twoja muzyka w jednym miejscu.', 'Na macOS, Windows i Linux'],
+    subtitle: ['Otwartoźródłowy odtwarzacz muzyki na komputery', 'dla macOS, Windows i Linux — z obsługą wtyczek.'],
     download: 'Pobierz za darmo',
     local: 'Muzyka lokalna',
     morePlugins: 'Więcej wtyczek',
@@ -66,23 +66,16 @@ const pl: typeof zh = {
       { name: 'Nazwa produktu', body: 'Jedno zdanie o tym, co robi i dla kogo jest', href: '#' },
     ],
   },
-  footer: { license: 'Open source na licencji GPL-3.0', links: ['GitHub', 'Przewodnik po wtyczkach', 'Lista zmian', 'Zgłoś problem'] },
-  modal: {
-    title: 'Pobierz YesPlayMusic',
-    pickOs: 'Wybierz system',
-    pickWin: 'Instalator czy wersja przenośna?',
-    pickLinux: 'Wybierz architekturę',
-    setup: 'Instalator (.exe)',
-    portable: 'Wersja przenośna (.zip)',
-    smartscreen: 'Instalator nie ma jeszcze podpisu cyfrowego. Gdy pojawi się SmartScreen, kliknij „Więcej informacji → Uruchom mimo to”.',
-    linuxNote: 'Wymaga libmpv: sudo apt install libmpv2',
-    close: 'Zamknij',
-    cta: { mac: 'Pobierz na macOS', winSetup: 'Pobierz instalator Windows', winPortable: 'Pobierz wersję przenośną', linuxX64: 'Pobierz na Linux (x64)', linuxArm64: 'Pobierz na Linux (arm64)' },
-    os: { mac: ['macOS', 'macOS 12+'], win: ['Windows', '10 / 11'], linux: ['Linux', 'x64 / arm64'] },
-    pickMac: 'Wybierz układ Mac',
-    macArm64: 'Apple Silicon (seria M)',
-    macIntel: 'Intel',
-    latestRelease: 'Zobacz najnowsze wydanie na GitHub',
+  download: {
+    label: 'POBIERZ',
+    title: 'Wybierz swoją platformę',
+    installVia: 'Lub zainstaluj przez {tool}',
+    platforms: [
+      { os: 'macOS', detail: 'macOS 12+', assets: [{ label: 'Apple Silicon', url: '/download/macos.dmg' }, { label: 'Intel', url: '/download/macos-x64.dmg' }], installCmd: 'brew install --cask yesplaymusic' },
+      { os: 'Windows', detail: 'Windows 10 / 11', assets: [{ label: 'x64', url: '/download/windows-x64-setup.exe' }, { label: 'ARM64', url: '/download/windows-arm64-setup.exe' }], note: 'Instalator nie ma podpisu kodu; gdy SmartScreen wyświetli ostrzeżenie, kliknij „Więcej informacji → Uruchom mimo to”.', installCmd: 'winget install qier222.YesPlayMusic' },
+      { os: 'Linux', detail: 'x64 / arm64', assets: [{ label: 'x64', url: '/download/linux-x64.tar.gz' }, { label: 'ARM64', url: '/download/linux-arm64.tar.gz' }], noteBefore: 'Wymaga libmpv2. Zainstaluj menedżerem pakietów swojej dystrybucji, np.:', noteCmd: 'sudo apt install libmpv2', noteAfter: 'W starszych dystrybucjach pakiet nazywa się libmpv1.', installCmd: 'flatpak install flathub io.github.qier222.YesPlayMusic' },
+    ],
   },
+  footer: { license: 'Open source na licencji GPL-3.0', links: ['GitHub', 'Przewodnik po wtyczkach', 'Lista zmian', 'Zgłoś problem'] },
 };
 export default pl;

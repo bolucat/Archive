@@ -2,13 +2,13 @@ import type zh from './zh';
 
 const tr: typeof zh = {
   htmlLang: 'tr',
-  title: 'YesPlayMusic — Kendi müziğiniz için şık bir masaüstü oynatıcı',
-  description: 'Şık tasarımlı masaüstü müzik oynatıcısı. Yerel dosyalar, medya sunucuları ve eklentiler: tüm müziğiniz tek yerde. macOS, Windows ve Linux için.',
+  title: 'YesPlayMusic — Tüm müziğiniz, özenle işlenmiş tek bir oynatıcıda.',
+  description: 'YesPlayMusic; macOS, Windows ve Linux için geliştirilmiş, açık kaynaklı ve platformlar arası bir masaüstü müzik oynatıcısıdır. Sade ve özenle tasarlanmış arayüzüyle yerel arşivinizi ve eklenti destekli kaynakları karmaşadan uzak, tek bir yerde buluşturur. İster kişisel koleksiyonunuzu dinleyin ister kurulumunuzu eklentilerle genişletin, YesPlayMusic odağı her zaman müziğinizde tutar.',
   nav: { download: 'İndir' },
   hero: {
-    title: ['Şık bir oynatıcı,', 'kendi müziğiniz için'],
+    title: ['Tüm müziğiniz,', 'özenle işlenmiş tek bir oynatıcıda.'],
     titlePunct: '',
-    subtitle: ['Yerel dosyalar, medya sunucuları ve eklentiler. Tüm müziğiniz tek yerde.', 'macOS, Windows ve Linux desteği'],
+    subtitle: ['macOS, Windows ve Linux için eklenti destekli,', 'açık kaynaklı bir masaüstü müzik oynatıcısı.'],
     download: 'Ücretsiz indir',
     local: 'Yerel Müzik',
     morePlugins: 'Daha fazla eklenti',
@@ -66,23 +66,16 @@ const tr: typeof zh = {
       { name: 'Ürün adı', body: 'Ne yaptığı ve kimin için olduğuna dair tek satırlık özet', href: '#' },
     ],
   },
-  footer: { license: 'GPL-3.0 lisansı ile açık kaynak', links: ['GitHub', 'Eklenti rehberi', 'Değişiklik günlüğü', 'Geri bildirim'] },
-  modal: {
-    title: 'YesPlayMusic İndir',
-    pickOs: 'İşletim sisteminizi seçin',
-    pickWin: 'Kurulum mu, taşınabilir mi?',
-    pickLinux: 'Mimari seçin',
-    setup: 'Kurulum (.exe)',
-    portable: 'Taşınabilir (.zip)',
-    smartscreen: 'Kurulum dosyası henüz kod imzalı değil. SmartScreen uyarısı çıkarsa "Ek bilgi → Yine de çalıştır" seçeneğine tıklayın.',
-    linuxNote: 'libmpv gerekir: sudo apt install libmpv2',
-    close: 'Kapat',
-    cta: { mac: 'macOS için indir', winSetup: 'Windows kurulumunu indir', winPortable: 'Taşınabilir sürümü indir', linuxX64: 'Linux için indir (x64)', linuxArm64: 'Linux için indir (arm64)' },
-    os: { mac: ['macOS', 'macOS 12+'], win: ['Windows', '10 / 11'], linux: ['Linux', 'x64 / arm64'] },
-    pickMac: 'Mac işlemcinizi seçin',
-    macArm64: 'Apple Silicon (M serisi)',
-    macIntel: 'Intel',
-    latestRelease: 'GitHub’da son sürümü görüntüle',
+  download: {
+    label: 'İNDİR',
+    title: 'Platformunu seç',
+    installVia: 'Ya da {tool} ile kur',
+    platforms: [
+      { os: 'macOS', detail: 'macOS 12+', assets: [{ label: 'Apple Silicon', url: '/download/macos.dmg' }, { label: 'Intel', url: '/download/macos-x64.dmg' }], installCmd: 'brew install --cask yesplaymusic' },
+      { os: 'Windows', detail: 'Windows 10 / 11', assets: [{ label: 'x64', url: '/download/windows-x64-setup.exe' }, { label: 'ARM64', url: '/download/windows-arm64-setup.exe' }], note: 'Kurulum dosyasında kod imzası yok; SmartScreen uyarırsa “Ek bilgi → Yine de çalıştır”a tıklayın.', installCmd: 'winget install qier222.YesPlayMusic' },
+      { os: 'Linux', detail: 'x64 / arm64', assets: [{ label: 'x64', url: '/download/linux-x64.tar.gz' }, { label: 'ARM64', url: '/download/linux-arm64.tar.gz' }], noteBefore: 'libmpv2 gerektirir. Dağıtımınızın paket yöneticisiyle kurun, örneğin:', noteCmd: 'sudo apt install libmpv2', noteAfter: 'Eski dağıtımlarda paket adı libmpv1’dir.', installCmd: 'flatpak install flathub io.github.qier222.YesPlayMusic' },
+    ],
   },
+  footer: { license: 'GPL-3.0 lisansı ile açık kaynak', links: ['GitHub', 'Eklenti rehberi', 'Değişiklik günlüğü', 'Geri bildirim'] },
 };
 export default tr;

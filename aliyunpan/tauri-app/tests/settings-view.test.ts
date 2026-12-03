@@ -5,6 +5,8 @@ import App from '@/entries/settings/App.vue'
 import { defaultSettings, defaultPlaybackPreferences } from '@/platform/contracts'
 import * as native from '@/platform/native'
 import { resetSystemFontsCache } from '@/features/settings/systemFonts'
+import { useMembershipStore } from '@/stores/membership'
+import { useFileSourcesStore } from '@/stores/fileSources'
 import { accountsList } from '@/features/sources/transport'
 const events = vi.hoisted(() => ({ handlers: new Map<string, (event: { payload: unknown }) => void>() }))
 const catalogFixture = vi.hoisted(() => ({ ensureLoaded: vi.fn(), update: vi.fn() }))
@@ -31,8 +33,7 @@ beforeEach(() => {
   vi.mocked(native.getSettings).mockResolvedValue(defaultSettings())
   vi.mocked(native.runtimeInfo).mockResolvedValue({ schemaVersion: 1, platform: 'macos', dataDirectory: '/dev-only', version: '0.1.0', pendingOpen: [] })
 })
-async function render(stubs: Record<string, any> = {}) {
-  const pinia = createPinia()
+async function render(stubs: Record<string, any> = {}, pinia = createPinia()) {
   const wrapper = mount(App, { global: { plugins: [pinia], stubs } })
   const { useSettingsStore } = await import('@/stores/settings')
   await useSettingsStore(pinia).initialize()
@@ -40,6 +41,30 @@ async function render(stubs: Record<string, any> = {}) {
   return wrapper
 }
 describe('settings view', () => {
+  it('shows membership and account as separate settings rows', async () => {
+    const pinia = createPinia()
+    const wrapper = await render({}, pinia)
+    const rows = () => wrapper.findAll('.settings-membership-row')
+    expect(rows().map(row => row.text())).toEqual(['BoxPlayer Pro解锁 Pro', '登录'])
+
+    const account = { id: 'settings-fixture', providerId: 'boxplayer' as const,
+      name: 'fixture@example.test', baseUrl: '', authOrigins: [] }
+    useFileSourcesStore(pinia).accounts = [account]
+    useMembershipStore(pinia).membership = { accountId: account.id, isPro: true,
+      plan: '', productId: 'desktop_lifetime', entitlementScope: 'desktop', currentPeriodEnd: null }
+    await flushPromises()
+    expect(rows().map(row => row.text())).toEqual(['桌面 Pro终身查看订阅', '账号fixture@example.test'])
+    expect(rows()[0].get('.settings-membership-icon').classes()).toContain('is-pro')
+    const membership = useMembershipStore(pinia)
+    for (const [productId, expected] of [['web_yearly', '包年'], ['web_monthly', '包月'], ['com.boxplayer.account.pro', '']] as const) {
+      membership.membership = { accountId: account.id, isPro: true, plan: '',
+        productId, entitlementScope: 'all', currentPeriodEnd: null }
+      await flushPromises()
+      expect(rows()[0].find('small').exists() ? rows()[0].get('small').text() : '').toBe(expected)
+    }
+    wrapper.unmount()
+  })
+
   it('persists the selected theme through the Rust boundary', async () => {
     vi.mocked(native.updateSettings).mockResolvedValue({ ...defaultSettings(), revision: 1, theme: 'dark' })
     const wrapper = await render()
@@ -49,6 +74,35 @@ describe('settings view', () => {
     expect(wrapper.get('[data-testid="theme-dark"]').attributes('aria-checked')).toBe('true')
     wrapper.unmount()
   })
+  it('changes and resets the macOS Dock choice while locking Pro icons for free accounts', async () => {
+    const wrapper = await render()
+    const option = (id: string) => wrapper.get(`[data-testid="app-icon-${id}"]`)
+    const groups = wrapper.findAll('.app-icon-group')
+    expect(groups.map(group => group.findAll('button').length)).toEqual([1, 5, 5, 5, 5, 5])
+    expect(groups[5].findAll('button').every(button => 'disabled' in button.attributes())).toBe(true)
+    expect(option('default').attributes('aria-pressed')).toBe('true')
+    expect(option('celadon').attributes()).toHaveProperty('disabled')
+    await option('celadon').trigger('click')
+    expect(native.updateSettings).not.toHaveBeenCalled()
+    await option('invertedDark').trigger('click')
+    await flushPromises()
+    expect(native.updateSettings).toHaveBeenCalledWith(0, { appIcon: 'invertedDark' })
+    expect(option('invertedDark').attributes('aria-pressed')).toBe('true')
+    await option('default').trigger('click')
+    await flushPromises()
+    expect(native.updateSettings).toHaveBeenCalledWith(1, { appIcon: 'default' })
+    wrapper.unmount()
+  })
+
+  it.each(['windows', 'linux'] as const)('shows the app icon picker on %s', async (platform) => {
+    vi.mocked(native.runtimeInfo).mockResolvedValue({
+      schemaVersion: 1, platform, dataDirectory: '/dev-only', version: '0.1.0', pendingOpen: [],
+    })
+    const wrapper = await render()
+    expect(wrapper.find('.app-icon-picker').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
   it('disables editable settings in browser preview and states the limit', async () => {
     vi.mocked(native.isNative).mockReturnValue(false)
     const wrapper = await render()
@@ -98,18 +152,18 @@ it('opens Add provider directly from sidebar into its own full content route',as
 
 
 const orderedPanels = [
-  'general', 'language',
+  'sync', 'general', 'language',
   'providers', 'add-provider', 'ai',
   'player', 'shortcuts',
   'video', 'audio', 'subtitle', 'danmaku',
-  'sync', 'media-library', 'series-versions', 'account',
+  'media-library', 'series-versions', 'account',
   'launch', 'network', 'transfers', 'migration', 'storage', 'about',
 ] as const
 const macPanels = ['account','player','video','audio','subtitle','shortcuts','language','danmaku','media-library','series-versions','sync'] as const
 async function navigate(wrapper: Awaited<ReturnType<typeof render>>, panel: string) {
  await wrapper.get(`[data-testid="settings-nav-${panel}"]`).trigger('click'); await flushPromises()
 }
-it('puts AI navigation directly after common settings and mounts all panels',async()=>{
+it('puts sync first, keeps AI after common settings, and mounts all panels',async()=>{
  const wrapper=await render()
  expect(wrapper.findAll('.settings-nav .settings-tab').map(button=>button.attributes('data-testid')?.replace('settings-nav-',''))).toEqual([...orderedPanels])
  expect(wrapper.findAll('.settings-nav-group-title').map(el=>el.text())).toEqual(['AI 与智能','播放器','音视频','其他','桌面与网络'])

@@ -4,8 +4,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yesplaymusic/data.dart';
 import 'package:yesplaymusic/l10n/l10n.dart';
+import 'package:yesplaymusic/music/models.dart' as m;
+import 'package:yesplaymusic/pages/common.dart';
 import 'package:yesplaymusic/pages/library.dart';
 import 'package:yesplaymusic/state.dart';
+import 'package:yesplaymusic/theme.dart';
+import 'package:yesplaymusic/ui.dart';
 
 import 'pages_smoke_test.dart' show prepareEnv;
 
@@ -26,6 +30,16 @@ class _TrackedSong extends Track {
     return super.dur;
   }
 }
+
+Track _sourceTrack(String id, {bool unavailable = false}) => Track.of(
+  m.Track(
+    id: id,
+    name: 'Song $id',
+    source: 'test',
+    duration: 180000,
+    unavailable: unavailable,
+  ),
+);
 
 void main() {
   setUpAll(prepareEnv);
@@ -181,6 +195,97 @@ void main() {
     app.update(() {});
     await tester.pump();
     expect(oldSong.durationReads, descendingReads);
+  });
+
+  testWidgets(
+    'unavailable library songs are greyed out and excluded from queues',
+    (tester) async {
+      final app = _LibraryApp();
+      addTearDown(app.dispose);
+      final unavailable = _sourceTrack('bad', unavailable: true);
+      final first = _sourceTrack('first');
+      final second = _sourceTrack('second');
+      app.library.tracks = [unavailable, first, second];
+      await pumpSongs(tester, app);
+
+      final unavailableTitle = find.byWidgetPredicate(
+        (w) => w is CjkText && w.data == unavailable.title,
+      );
+      expect(unavailableTitle, findsOneWidget);
+      expect(tester.widget<CjkText>(unavailableTitle).style!.color, P.faint);
+      final unavailableRow = tester.widget<Tap>(
+        find.ancestor(of: unavailableTitle, matching: find.byType(Tap)).last,
+      );
+      expect(unavailableRow.onDoubleTap, isNull);
+
+      tester.widget<PlayPill>(find.byType(PlayPill)).onTap!();
+      expect([for (final t in app.queue) t.ref!.id], ['first', 'second']);
+      expect(app.index, 0);
+      app.clearQueue();
+
+      tester.widget<SoftPill>(find.byType(SoftPill)).onTap!();
+      expect([
+        for (final t in app.queue) t.ref!.id,
+      ], unorderedEquals(['first', 'second']));
+      app.clearQueue();
+
+      final secondTitle = find.byWidgetPredicate(
+        (w) => w is CjkText && w.data == second.title,
+      );
+      final secondRow = tester.widget<Tap>(
+        find.ancestor(of: secondTitle, matching: find.byType(Tap)).last,
+      );
+      secondRow.onDoubleTap!();
+      expect([for (final t in app.queue) t.ref!.id], ['first', 'second']);
+      expect(app.index, 1);
+    },
+  );
+
+  testWidgets('with every song unavailable the pills build no queue', (
+    tester,
+  ) async {
+    final app = _LibraryApp();
+    addTearDown(app.dispose);
+    // AppState restores the persisted player queue, which other tests in this
+    // file may have populated: start from an empty one.
+    app.clearQueue();
+    app.library.tracks = [
+      _sourceTrack('gone-a', unavailable: true),
+      _sourceTrack('gone-b', unavailable: true),
+    ];
+    await pumpSongs(tester, app);
+
+    tester.widget<PlayPill>(find.byType(PlayPill)).onTap!();
+    expect(app.queue, isEmpty);
+    expect(app.playing, isFalse);
+    tester.widget<SoftPill>(find.byType(SoftPill)).onTap!();
+    expect(app.queue, isEmpty);
+    expect(app.playing, isFalse);
+  });
+
+  testWidgets('the row-index play affordance is disabled when unavailable', (
+    tester,
+  ) async {
+    final app = _LibraryApp();
+    addTearDown(app.dispose);
+    final unavailable = _sourceTrack('bad', unavailable: true);
+    final good = _sourceTrack('good');
+    app.library.tracks = [unavailable, good];
+    await pumpSongs(tester, app);
+
+    for (final (track, enabled) in [(unavailable, false), (good, true)]) {
+      final title = find.byWidgetPredicate(
+        (w) => w is CjkText && w.data == track.title,
+      );
+      final row = find.ancestor(of: title, matching: find.byType(Tap)).last;
+      final index = find.descendant(of: row, matching: find.byType(RowIndex));
+      expect(index, findsOneWidget);
+      if (enabled) {
+        expect(tester.widget<RowIndex>(index).onTap, isNotNull);
+      } else {
+        expect(tester.widget<RowIndex>(index).onTap, isNull);
+      }
+    }
   });
 
   Finder findRail() => find.byWidgetPredicate(

@@ -31,6 +31,7 @@ import { Route as editorEditorProfileIndexRouteImport } from './pages/(editor)/e
 import { Route as mainMainConnectionsIndexRouteImport } from './pages/(main)/main/connections/index'
 import { Route as mainMainDashboardIndexRouteImport } from './pages/(main)/main/dashboard/index'
 import { Route as mainMainLogsIndexRouteImport } from './pages/(main)/main/logs/index'
+import { Route as mainMainMoreIndexRouteImport } from './pages/(main)/main/more/index'
 import { Route as mainMainProfilesIndexRouteImport } from './pages/(main)/main/profiles/index'
 import { Route as mainMainProfilesGlobalRouteRouteImport } from './pages/(main)/main/profiles/global/route'
 import { Route as mainMainProfilesInspectRouteRouteImport } from './pages/(main)/main/profiles/inspect/route'
@@ -39,17 +40,19 @@ import { Route as mainMainProxiesIndexRouteImport } from './pages/(main)/main/pr
 import { Route as mainMainRulesIndexRouteImport } from './pages/(main)/main/rules/index'
 import { Route as mainMainSettingsIndexRouteImport } from './pages/(main)/main/settings/index'
 import { Route as mainMainSettingsAboutRouteRouteImport } from './pages/(main)/main/settings/about/route'
-import { Route as mainMainSettingsDebugRouteRouteImport } from './pages/(main)/main/settings/debug/route'
 import { Route as mainMainTopologyIndexRouteImport } from './pages/(main)/main/topology/index'
 import { Route as trayMenuTrayMenuProxiesIndexRouteImport } from './pages/(tray-menu)/tray-menu/proxies/index'
 import { Route as trayMenuTrayMenuProxiesGroupRouteRouteImport } from './pages/(tray-menu)/tray-menu/proxies/group/route'
+import { Route as mainMainConnectionsListIndexRouteImport } from './pages/(main)/main/connections/list/index'
+import { Route as mainMainLogsListIndexRouteImport } from './pages/(main)/main/logs/list/index'
 import { Route as mainMainProfilesTypeIndexRouteImport } from './pages/(main)/main/profiles/$type/index'
 import { Route as mainMainProfilesFolderIndexRouteImport } from './pages/(main)/main/profiles/folder/index'
 import { Route as mainMainProvidersProxiesKeyRouteImport } from './pages/(main)/main/providers/proxies/$key'
 import { Route as mainMainProvidersRulesKeyRouteImport } from './pages/(main)/main/providers/rules/$key'
 import { Route as mainMainProxiesGroupNameRouteImport } from './pages/(main)/main/proxies/group/$name'
+import { Route as mainMainRulesListIndexRouteImport } from './pages/(main)/main/rules/list/index'
 import { Route as mainMainSettingsAboutIndexRouteImport } from './pages/(main)/main/settings/about/index'
-import { Route as mainMainSettingsDebugIndexRouteImport } from './pages/(main)/main/settings/debug/index'
+import { Route as mainMainSettingsAboutDeveloperDebugRouteRouteImport } from './pages/(main)/main/settings/about/developer-debug/route'
 import { Route as mainMainSettingsNyanpasuInterfaceRouteRouteImport } from './pages/(main)/main/settings/nyanpasu/interface/route'
 import { Route as mainMainSettingsSyncIndexRouteImport } from './pages/(main)/main/settings/sync/index'
 import { Route as mainMainSettingsSystemProxyRouteRouteImport } from './pages/(main)/main/settings/system/proxy/route'
@@ -57,10 +60,12 @@ import { Route as mainMainTopologyDimensionIndexRouteImport } from './pages/(mai
 import { Route as mainMainTopologyFlowIndexRouteImport } from './pages/(main)/main/topology/flow/index'
 import { Route as mainMainTopologyMapIndexRouteImport } from './pages/(main)/main/topology/map/index'
 import { Route as mainMainTopologyMeowIndexRouteImport } from './pages/(main)/main/topology/meow/index'
+import { Route as mainMainTopologyOverviewIndexRouteImport } from './pages/(main)/main/topology/overview/index'
 import { Route as trayMenuTrayMenuProxiesGroupNameRouteImport } from './pages/(tray-menu)/tray-menu/proxies/group/$name'
 import { Route as mainMainProfilesTypeDetailUidRouteImport } from './pages/(main)/main/profiles/$type/detail/$uid'
 import { Route as mainMainProfilesFolderFolderIdIndexRouteImport } from './pages/(main)/main/profiles/folder/$folderId/index'
 import { Route as mainMainSettingsAboutCreditsIndexRouteImport } from './pages/(main)/main/settings/about/credits/index'
+import { Route as mainMainSettingsAboutDeveloperDebugIndexRouteImport } from './pages/(main)/main/settings/about/developer-debug/index'
 import { Route as mainMainSettingsAboutUpdatesIndexRouteImport } from './pages/(main)/main/settings/about/updates/index'
 import { Route as mainMainSettingsClashAiIndexRouteImport } from './pages/(main)/main/settings/clash/ai/index'
 import { Route as mainMainSettingsClashControlIndexRouteImport } from './pages/(main)/main/settings/clash/control/index'
@@ -200,6 +205,11 @@ const mainMainLogsIndexRoute = mainMainLogsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => mainMainLogsRouteRoute,
 } as any)
+const mainMainMoreIndexRoute = mainMainMoreIndexRouteImport.update({
+  id: '/main/more/',
+  path: '/main/more/',
+  getParentRoute: () => mainRouteRoute,
+} as any)
 const mainMainProfilesIndexRoute = mainMainProfilesIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -243,12 +253,6 @@ const mainMainSettingsAboutRouteRoute =
     path: '/about',
     getParentRoute: () => mainMainSettingsRouteRoute,
   } as any)
-const mainMainSettingsDebugRouteRoute =
-  mainMainSettingsDebugRouteRouteImport.update({
-    id: '/debug',
-    path: '/debug',
-    getParentRoute: () => mainMainSettingsRouteRoute,
-  } as any)
 const mainMainTopologyIndexRoute = mainMainTopologyIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -266,6 +270,17 @@ const trayMenuTrayMenuProxiesGroupRouteRoute =
     path: '/group',
     getParentRoute: () => trayMenuTrayMenuProxiesRouteRoute,
   } as any)
+const mainMainConnectionsListIndexRoute =
+  mainMainConnectionsListIndexRouteImport.update({
+    id: '/list/',
+    path: '/list/',
+    getParentRoute: () => mainMainConnectionsRouteRoute,
+  } as any)
+const mainMainLogsListIndexRoute = mainMainLogsListIndexRouteImport.update({
+  id: '/list/',
+  path: '/list/',
+  getParentRoute: () => mainMainLogsRouteRoute,
+} as any)
 const mainMainProfilesTypeIndexRoute =
   mainMainProfilesTypeIndexRouteImport.update({
     id: '/$type/',
@@ -296,17 +311,22 @@ const mainMainProxiesGroupNameRoute =
     path: '/group/$name',
     getParentRoute: () => mainMainProxiesRouteRoute,
   } as any)
+const mainMainRulesListIndexRoute = mainMainRulesListIndexRouteImport.update({
+  id: '/list/',
+  path: '/list/',
+  getParentRoute: () => mainMainRulesRouteRoute,
+} as any)
 const mainMainSettingsAboutIndexRoute =
   mainMainSettingsAboutIndexRouteImport.update({
     id: '/',
     path: '/',
     getParentRoute: () => mainMainSettingsAboutRouteRoute,
   } as any)
-const mainMainSettingsDebugIndexRoute =
-  mainMainSettingsDebugIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => mainMainSettingsDebugRouteRoute,
+const mainMainSettingsAboutDeveloperDebugRouteRoute =
+  mainMainSettingsAboutDeveloperDebugRouteRouteImport.update({
+    id: '/developer-debug',
+    path: '/developer-debug',
+    getParentRoute: () => mainMainSettingsAboutRouteRoute,
   } as any)
 const mainMainSettingsNyanpasuInterfaceRouteRoute =
   mainMainSettingsNyanpasuInterfaceRouteRouteImport.update({
@@ -350,6 +370,12 @@ const mainMainTopologyMeowIndexRoute =
     path: '/meow/',
     getParentRoute: () => mainMainTopologyRouteRoute,
   } as any)
+const mainMainTopologyOverviewIndexRoute =
+  mainMainTopologyOverviewIndexRouteImport.update({
+    id: '/overview/',
+    path: '/overview/',
+    getParentRoute: () => mainMainTopologyRouteRoute,
+  } as any)
 const trayMenuTrayMenuProxiesGroupNameRoute =
   trayMenuTrayMenuProxiesGroupNameRouteImport.update({
     id: '/$name',
@@ -373,6 +399,12 @@ const mainMainSettingsAboutCreditsIndexRoute =
     id: '/credits/',
     path: '/credits/',
     getParentRoute: () => mainMainSettingsAboutRouteRoute,
+  } as any)
+const mainMainSettingsAboutDeveloperDebugIndexRoute =
+  mainMainSettingsAboutDeveloperDebugIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => mainMainSettingsAboutDeveloperDebugRouteRoute,
   } as any)
 const mainMainSettingsAboutUpdatesIndexRoute =
   mainMainSettingsAboutUpdatesIndexRouteImport.update({
@@ -534,13 +566,13 @@ export interface FileRoutesByFullPath {
   '/main/profiles/global': typeof mainMainProfilesGlobalRouteRoute
   '/main/profiles/inspect': typeof mainMainProfilesInspectRouteRoute
   '/main/settings/about': typeof mainMainSettingsAboutRouteRouteWithChildren
-  '/main/settings/debug': typeof mainMainSettingsDebugRouteRouteWithChildren
   '/tray-menu/proxies/group': typeof trayMenuTrayMenuProxiesGroupRouteRouteWithChildren
   '/editor/css/': typeof editorEditorCssIndexRoute
   '/editor/profile/': typeof editorEditorProfileIndexRoute
   '/main/connections/': typeof mainMainConnectionsIndexRoute
   '/main/dashboard/': typeof mainMainDashboardIndexRoute
   '/main/logs/': typeof mainMainLogsIndexRoute
+  '/main/more/': typeof mainMainMoreIndexRoute
   '/main/profiles/': typeof mainMainProfilesIndexRoute
   '/main/providers/': typeof mainMainProvidersIndexRoute
   '/main/proxies/': typeof mainMainProxiesIndexRoute
@@ -548,24 +580,29 @@ export interface FileRoutesByFullPath {
   '/main/settings/': typeof mainMainSettingsIndexRoute
   '/main/topology/': typeof mainMainTopologyIndexRoute
   '/tray-menu/proxies/': typeof trayMenuTrayMenuProxiesIndexRoute
+  '/main/settings/about/developer-debug': typeof mainMainSettingsAboutDeveloperDebugRouteRouteWithChildren
   '/main/settings/nyanpasu/interface': typeof mainMainSettingsNyanpasuInterfaceRouteRouteWithChildren
   '/main/settings/system/proxy': typeof mainMainSettingsSystemProxyRouteRouteWithChildren
   '/main/providers/proxies/$key': typeof mainMainProvidersProxiesKeyRoute
   '/main/providers/rules/$key': typeof mainMainProvidersRulesKeyRoute
   '/main/proxies/group/$name': typeof mainMainProxiesGroupNameRoute
   '/tray-menu/proxies/group/$name': typeof trayMenuTrayMenuProxiesGroupNameRoute
+  '/main/connections/list/': typeof mainMainConnectionsListIndexRoute
+  '/main/logs/list/': typeof mainMainLogsListIndexRoute
   '/main/profiles/$type/': typeof mainMainProfilesTypeIndexRoute
   '/main/profiles/folder/': typeof mainMainProfilesFolderIndexRoute
+  '/main/rules/list/': typeof mainMainRulesListIndexRoute
   '/main/settings/about/': typeof mainMainSettingsAboutIndexRoute
-  '/main/settings/debug/': typeof mainMainSettingsDebugIndexRoute
   '/main/settings/sync/': typeof mainMainSettingsSyncIndexRoute
   '/main/topology/$dimension/': typeof mainMainTopologyDimensionIndexRoute
   '/main/topology/flow/': typeof mainMainTopologyFlowIndexRoute
   '/main/topology/map/': typeof mainMainTopologyMapIndexRoute
   '/main/topology/meow/': typeof mainMainTopologyMeowIndexRoute
+  '/main/topology/overview/': typeof mainMainTopologyOverviewIndexRoute
   '/main/profiles/$type/detail/$uid': typeof mainMainProfilesTypeDetailUidRoute
   '/main/profiles/folder/$folderId/': typeof mainMainProfilesFolderFolderIdIndexRoute
   '/main/settings/about/credits/': typeof mainMainSettingsAboutCreditsIndexRoute
+  '/main/settings/about/developer-debug/': typeof mainMainSettingsAboutDeveloperDebugIndexRoute
   '/main/settings/about/updates/': typeof mainMainSettingsAboutUpdatesIndexRoute
   '/main/settings/clash/ai/': typeof mainMainSettingsClashAiIndexRoute
   '/main/settings/clash/control/': typeof mainMainSettingsClashControlIndexRoute
@@ -604,6 +641,7 @@ export interface FileRoutesByTo {
   '/main/connections': typeof mainMainConnectionsIndexRoute
   '/main/dashboard': typeof mainMainDashboardIndexRoute
   '/main/logs': typeof mainMainLogsIndexRoute
+  '/main/more': typeof mainMainMoreIndexRoute
   '/main/profiles': typeof mainMainProfilesIndexRoute
   '/main/providers': typeof mainMainProvidersIndexRoute
   '/main/proxies': typeof mainMainProxiesIndexRoute
@@ -615,18 +653,22 @@ export interface FileRoutesByTo {
   '/main/providers/rules/$key': typeof mainMainProvidersRulesKeyRoute
   '/main/proxies/group/$name': typeof mainMainProxiesGroupNameRoute
   '/tray-menu/proxies/group/$name': typeof trayMenuTrayMenuProxiesGroupNameRoute
+  '/main/connections/list': typeof mainMainConnectionsListIndexRoute
+  '/main/logs/list': typeof mainMainLogsListIndexRoute
   '/main/profiles/$type': typeof mainMainProfilesTypeIndexRoute
   '/main/profiles/folder': typeof mainMainProfilesFolderIndexRoute
+  '/main/rules/list': typeof mainMainRulesListIndexRoute
   '/main/settings/about': typeof mainMainSettingsAboutIndexRoute
-  '/main/settings/debug': typeof mainMainSettingsDebugIndexRoute
   '/main/settings/sync': typeof mainMainSettingsSyncIndexRoute
   '/main/topology/$dimension': typeof mainMainTopologyDimensionIndexRoute
   '/main/topology/flow': typeof mainMainTopologyFlowIndexRoute
   '/main/topology/map': typeof mainMainTopologyMapIndexRoute
   '/main/topology/meow': typeof mainMainTopologyMeowIndexRoute
+  '/main/topology/overview': typeof mainMainTopologyOverviewIndexRoute
   '/main/profiles/$type/detail/$uid': typeof mainMainProfilesTypeDetailUidRoute
   '/main/profiles/folder/$folderId': typeof mainMainProfilesFolderFolderIdIndexRoute
   '/main/settings/about/credits': typeof mainMainSettingsAboutCreditsIndexRoute
+  '/main/settings/about/developer-debug': typeof mainMainSettingsAboutDeveloperDebugIndexRoute
   '/main/settings/about/updates': typeof mainMainSettingsAboutUpdatesIndexRoute
   '/main/settings/clash/ai': typeof mainMainSettingsClashAiIndexRoute
   '/main/settings/clash/control': typeof mainMainSettingsClashControlIndexRoute
@@ -673,13 +715,13 @@ export interface FileRoutesById {
   '/(main)/main/profiles/global': typeof mainMainProfilesGlobalRouteRoute
   '/(main)/main/profiles/inspect': typeof mainMainProfilesInspectRouteRoute
   '/(main)/main/settings/about': typeof mainMainSettingsAboutRouteRouteWithChildren
-  '/(main)/main/settings/debug': typeof mainMainSettingsDebugRouteRouteWithChildren
   '/(tray-menu)/tray-menu/proxies/group': typeof trayMenuTrayMenuProxiesGroupRouteRouteWithChildren
   '/(editor)/editor/css/': typeof editorEditorCssIndexRoute
   '/(editor)/editor/profile/': typeof editorEditorProfileIndexRoute
   '/(main)/main/connections/': typeof mainMainConnectionsIndexRoute
   '/(main)/main/dashboard/': typeof mainMainDashboardIndexRoute
   '/(main)/main/logs/': typeof mainMainLogsIndexRoute
+  '/(main)/main/more/': typeof mainMainMoreIndexRoute
   '/(main)/main/profiles/': typeof mainMainProfilesIndexRoute
   '/(main)/main/providers/': typeof mainMainProvidersIndexRoute
   '/(main)/main/proxies/': typeof mainMainProxiesIndexRoute
@@ -687,24 +729,29 @@ export interface FileRoutesById {
   '/(main)/main/settings/': typeof mainMainSettingsIndexRoute
   '/(main)/main/topology/': typeof mainMainTopologyIndexRoute
   '/(tray-menu)/tray-menu/proxies/': typeof trayMenuTrayMenuProxiesIndexRoute
+  '/(main)/main/settings/about/developer-debug': typeof mainMainSettingsAboutDeveloperDebugRouteRouteWithChildren
   '/(main)/main/settings/nyanpasu/interface': typeof mainMainSettingsNyanpasuInterfaceRouteRouteWithChildren
   '/(main)/main/settings/system/proxy': typeof mainMainSettingsSystemProxyRouteRouteWithChildren
   '/(main)/main/providers/proxies/$key': typeof mainMainProvidersProxiesKeyRoute
   '/(main)/main/providers/rules/$key': typeof mainMainProvidersRulesKeyRoute
   '/(main)/main/proxies/group/$name': typeof mainMainProxiesGroupNameRoute
   '/(tray-menu)/tray-menu/proxies/group/$name': typeof trayMenuTrayMenuProxiesGroupNameRoute
+  '/(main)/main/connections/list/': typeof mainMainConnectionsListIndexRoute
+  '/(main)/main/logs/list/': typeof mainMainLogsListIndexRoute
   '/(main)/main/profiles/$type/': typeof mainMainProfilesTypeIndexRoute
   '/(main)/main/profiles/folder/': typeof mainMainProfilesFolderIndexRoute
+  '/(main)/main/rules/list/': typeof mainMainRulesListIndexRoute
   '/(main)/main/settings/about/': typeof mainMainSettingsAboutIndexRoute
-  '/(main)/main/settings/debug/': typeof mainMainSettingsDebugIndexRoute
   '/(main)/main/settings/sync/': typeof mainMainSettingsSyncIndexRoute
   '/(main)/main/topology/$dimension/': typeof mainMainTopologyDimensionIndexRoute
   '/(main)/main/topology/flow/': typeof mainMainTopologyFlowIndexRoute
   '/(main)/main/topology/map/': typeof mainMainTopologyMapIndexRoute
   '/(main)/main/topology/meow/': typeof mainMainTopologyMeowIndexRoute
+  '/(main)/main/topology/overview/': typeof mainMainTopologyOverviewIndexRoute
   '/(main)/main/profiles/$type/detail/$uid': typeof mainMainProfilesTypeDetailUidRoute
   '/(main)/main/profiles/folder/$folderId/': typeof mainMainProfilesFolderFolderIdIndexRoute
   '/(main)/main/settings/about/credits/': typeof mainMainSettingsAboutCreditsIndexRoute
+  '/(main)/main/settings/about/developer-debug/': typeof mainMainSettingsAboutDeveloperDebugIndexRoute
   '/(main)/main/settings/about/updates/': typeof mainMainSettingsAboutUpdatesIndexRoute
   '/(main)/main/settings/clash/ai/': typeof mainMainSettingsClashAiIndexRoute
   '/(main)/main/settings/clash/control/': typeof mainMainSettingsClashControlIndexRoute
@@ -752,13 +799,13 @@ export interface FileRouteTypes {
     | '/main/profiles/global'
     | '/main/profiles/inspect'
     | '/main/settings/about'
-    | '/main/settings/debug'
     | '/tray-menu/proxies/group'
     | '/editor/css/'
     | '/editor/profile/'
     | '/main/connections/'
     | '/main/dashboard/'
     | '/main/logs/'
+    | '/main/more/'
     | '/main/profiles/'
     | '/main/providers/'
     | '/main/proxies/'
@@ -766,24 +813,29 @@ export interface FileRouteTypes {
     | '/main/settings/'
     | '/main/topology/'
     | '/tray-menu/proxies/'
+    | '/main/settings/about/developer-debug'
     | '/main/settings/nyanpasu/interface'
     | '/main/settings/system/proxy'
     | '/main/providers/proxies/$key'
     | '/main/providers/rules/$key'
     | '/main/proxies/group/$name'
     | '/tray-menu/proxies/group/$name'
+    | '/main/connections/list/'
+    | '/main/logs/list/'
     | '/main/profiles/$type/'
     | '/main/profiles/folder/'
+    | '/main/rules/list/'
     | '/main/settings/about/'
-    | '/main/settings/debug/'
     | '/main/settings/sync/'
     | '/main/topology/$dimension/'
     | '/main/topology/flow/'
     | '/main/topology/map/'
     | '/main/topology/meow/'
+    | '/main/topology/overview/'
     | '/main/profiles/$type/detail/$uid'
     | '/main/profiles/folder/$folderId/'
     | '/main/settings/about/credits/'
+    | '/main/settings/about/developer-debug/'
     | '/main/settings/about/updates/'
     | '/main/settings/clash/ai/'
     | '/main/settings/clash/control/'
@@ -822,6 +874,7 @@ export interface FileRouteTypes {
     | '/main/connections'
     | '/main/dashboard'
     | '/main/logs'
+    | '/main/more'
     | '/main/profiles'
     | '/main/providers'
     | '/main/proxies'
@@ -833,18 +886,22 @@ export interface FileRouteTypes {
     | '/main/providers/rules/$key'
     | '/main/proxies/group/$name'
     | '/tray-menu/proxies/group/$name'
+    | '/main/connections/list'
+    | '/main/logs/list'
     | '/main/profiles/$type'
     | '/main/profiles/folder'
+    | '/main/rules/list'
     | '/main/settings/about'
-    | '/main/settings/debug'
     | '/main/settings/sync'
     | '/main/topology/$dimension'
     | '/main/topology/flow'
     | '/main/topology/map'
     | '/main/topology/meow'
+    | '/main/topology/overview'
     | '/main/profiles/$type/detail/$uid'
     | '/main/profiles/folder/$folderId'
     | '/main/settings/about/credits'
+    | '/main/settings/about/developer-debug'
     | '/main/settings/about/updates'
     | '/main/settings/clash/ai'
     | '/main/settings/clash/control'
@@ -890,13 +947,13 @@ export interface FileRouteTypes {
     | '/(main)/main/profiles/global'
     | '/(main)/main/profiles/inspect'
     | '/(main)/main/settings/about'
-    | '/(main)/main/settings/debug'
     | '/(tray-menu)/tray-menu/proxies/group'
     | '/(editor)/editor/css/'
     | '/(editor)/editor/profile/'
     | '/(main)/main/connections/'
     | '/(main)/main/dashboard/'
     | '/(main)/main/logs/'
+    | '/(main)/main/more/'
     | '/(main)/main/profiles/'
     | '/(main)/main/providers/'
     | '/(main)/main/proxies/'
@@ -904,24 +961,29 @@ export interface FileRouteTypes {
     | '/(main)/main/settings/'
     | '/(main)/main/topology/'
     | '/(tray-menu)/tray-menu/proxies/'
+    | '/(main)/main/settings/about/developer-debug'
     | '/(main)/main/settings/nyanpasu/interface'
     | '/(main)/main/settings/system/proxy'
     | '/(main)/main/providers/proxies/$key'
     | '/(main)/main/providers/rules/$key'
     | '/(main)/main/proxies/group/$name'
     | '/(tray-menu)/tray-menu/proxies/group/$name'
+    | '/(main)/main/connections/list/'
+    | '/(main)/main/logs/list/'
     | '/(main)/main/profiles/$type/'
     | '/(main)/main/profiles/folder/'
+    | '/(main)/main/rules/list/'
     | '/(main)/main/settings/about/'
-    | '/(main)/main/settings/debug/'
     | '/(main)/main/settings/sync/'
     | '/(main)/main/topology/$dimension/'
     | '/(main)/main/topology/flow/'
     | '/(main)/main/topology/map/'
     | '/(main)/main/topology/meow/'
+    | '/(main)/main/topology/overview/'
     | '/(main)/main/profiles/$type/detail/$uid'
     | '/(main)/main/profiles/folder/$folderId/'
     | '/(main)/main/settings/about/credits/'
+    | '/(main)/main/settings/about/developer-debug/'
     | '/(main)/main/settings/about/updates/'
     | '/(main)/main/settings/clash/ai/'
     | '/(main)/main/settings/clash/control/'
@@ -1110,6 +1172,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof mainMainLogsIndexRouteImport
       parentRoute: typeof mainMainLogsRouteRoute
     }
+    '/(main)/main/more/': {
+      id: '/(main)/main/more/'
+      path: '/main/more'
+      fullPath: '/main/more/'
+      preLoaderRoute: typeof mainMainMoreIndexRouteImport
+      parentRoute: typeof mainRouteRoute
+    }
     '/(main)/main/profiles/': {
       id: '/(main)/main/profiles/'
       path: '/'
@@ -1166,13 +1235,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof mainMainSettingsAboutRouteRouteImport
       parentRoute: typeof mainMainSettingsRouteRoute
     }
-    '/(main)/main/settings/debug': {
-      id: '/(main)/main/settings/debug'
-      path: '/debug'
-      fullPath: '/main/settings/debug'
-      preLoaderRoute: typeof mainMainSettingsDebugRouteRouteImport
-      parentRoute: typeof mainMainSettingsRouteRoute
-    }
     '/(main)/main/topology/': {
       id: '/(main)/main/topology/'
       path: '/'
@@ -1193,6 +1255,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/tray-menu/proxies/group'
       preLoaderRoute: typeof trayMenuTrayMenuProxiesGroupRouteRouteImport
       parentRoute: typeof trayMenuTrayMenuProxiesRouteRoute
+    }
+    '/(main)/main/connections/list/': {
+      id: '/(main)/main/connections/list/'
+      path: '/list'
+      fullPath: '/main/connections/list/'
+      preLoaderRoute: typeof mainMainConnectionsListIndexRouteImport
+      parentRoute: typeof mainMainConnectionsRouteRoute
+    }
+    '/(main)/main/logs/list/': {
+      id: '/(main)/main/logs/list/'
+      path: '/list'
+      fullPath: '/main/logs/list/'
+      preLoaderRoute: typeof mainMainLogsListIndexRouteImport
+      parentRoute: typeof mainMainLogsRouteRoute
     }
     '/(main)/main/profiles/$type/': {
       id: '/(main)/main/profiles/$type/'
@@ -1229,6 +1305,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof mainMainProxiesGroupNameRouteImport
       parentRoute: typeof mainMainProxiesRouteRoute
     }
+    '/(main)/main/rules/list/': {
+      id: '/(main)/main/rules/list/'
+      path: '/list'
+      fullPath: '/main/rules/list/'
+      preLoaderRoute: typeof mainMainRulesListIndexRouteImport
+      parentRoute: typeof mainMainRulesRouteRoute
+    }
     '/(main)/main/settings/about/': {
       id: '/(main)/main/settings/about/'
       path: '/'
@@ -1236,12 +1319,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof mainMainSettingsAboutIndexRouteImport
       parentRoute: typeof mainMainSettingsAboutRouteRoute
     }
-    '/(main)/main/settings/debug/': {
-      id: '/(main)/main/settings/debug/'
-      path: '/'
-      fullPath: '/main/settings/debug/'
-      preLoaderRoute: typeof mainMainSettingsDebugIndexRouteImport
-      parentRoute: typeof mainMainSettingsDebugRouteRoute
+    '/(main)/main/settings/about/developer-debug': {
+      id: '/(main)/main/settings/about/developer-debug'
+      path: '/developer-debug'
+      fullPath: '/main/settings/about/developer-debug'
+      preLoaderRoute: typeof mainMainSettingsAboutDeveloperDebugRouteRouteImport
+      parentRoute: typeof mainMainSettingsAboutRouteRoute
     }
     '/(main)/main/settings/nyanpasu/interface': {
       id: '/(main)/main/settings/nyanpasu/interface'
@@ -1292,6 +1375,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof mainMainTopologyMeowIndexRouteImport
       parentRoute: typeof mainMainTopologyRouteRoute
     }
+    '/(main)/main/topology/overview/': {
+      id: '/(main)/main/topology/overview/'
+      path: '/overview'
+      fullPath: '/main/topology/overview/'
+      preLoaderRoute: typeof mainMainTopologyOverviewIndexRouteImport
+      parentRoute: typeof mainMainTopologyRouteRoute
+    }
     '/(tray-menu)/tray-menu/proxies/group/$name': {
       id: '/(tray-menu)/tray-menu/proxies/group/$name'
       path: '/$name'
@@ -1319,6 +1409,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/main/settings/about/credits/'
       preLoaderRoute: typeof mainMainSettingsAboutCreditsIndexRouteImport
       parentRoute: typeof mainMainSettingsAboutRouteRoute
+    }
+    '/(main)/main/settings/about/developer-debug/': {
+      id: '/(main)/main/settings/about/developer-debug/'
+      path: '/'
+      fullPath: '/main/settings/about/developer-debug/'
+      preLoaderRoute: typeof mainMainSettingsAboutDeveloperDebugIndexRouteImport
+      parentRoute: typeof mainMainSettingsAboutDeveloperDebugRouteRoute
     }
     '/(main)/main/settings/about/updates/': {
       id: '/(main)/main/settings/about/updates/'
@@ -1486,11 +1583,13 @@ declare module '@tanstack/react-router' {
 
 interface mainMainConnectionsRouteRouteChildren {
   mainMainConnectionsIndexRoute: typeof mainMainConnectionsIndexRoute
+  mainMainConnectionsListIndexRoute: typeof mainMainConnectionsListIndexRoute
 }
 
 const mainMainConnectionsRouteRouteChildren: mainMainConnectionsRouteRouteChildren =
   {
     mainMainConnectionsIndexRoute: mainMainConnectionsIndexRoute,
+    mainMainConnectionsListIndexRoute: mainMainConnectionsListIndexRoute,
   }
 
 const mainMainConnectionsRouteRouteWithChildren =
@@ -1514,10 +1613,12 @@ const mainMainDashboardRouteRouteWithChildren =
 
 interface mainMainLogsRouteRouteChildren {
   mainMainLogsIndexRoute: typeof mainMainLogsIndexRoute
+  mainMainLogsListIndexRoute: typeof mainMainLogsListIndexRoute
 }
 
 const mainMainLogsRouteRouteChildren: mainMainLogsRouteRouteChildren = {
   mainMainLogsIndexRoute: mainMainLogsIndexRoute,
+  mainMainLogsListIndexRoute: mainMainLogsListIndexRoute,
 }
 
 const mainMainLogsRouteRouteWithChildren =
@@ -1582,16 +1683,34 @@ const mainMainProxiesRouteRouteWithChildren =
 
 interface mainMainRulesRouteRouteChildren {
   mainMainRulesIndexRoute: typeof mainMainRulesIndexRoute
+  mainMainRulesListIndexRoute: typeof mainMainRulesListIndexRoute
 }
 
 const mainMainRulesRouteRouteChildren: mainMainRulesRouteRouteChildren = {
   mainMainRulesIndexRoute: mainMainRulesIndexRoute,
+  mainMainRulesListIndexRoute: mainMainRulesListIndexRoute,
 }
 
 const mainMainRulesRouteRouteWithChildren =
   mainMainRulesRouteRoute._addFileChildren(mainMainRulesRouteRouteChildren)
 
+interface mainMainSettingsAboutDeveloperDebugRouteRouteChildren {
+  mainMainSettingsAboutDeveloperDebugIndexRoute: typeof mainMainSettingsAboutDeveloperDebugIndexRoute
+}
+
+const mainMainSettingsAboutDeveloperDebugRouteRouteChildren: mainMainSettingsAboutDeveloperDebugRouteRouteChildren =
+  {
+    mainMainSettingsAboutDeveloperDebugIndexRoute:
+      mainMainSettingsAboutDeveloperDebugIndexRoute,
+  }
+
+const mainMainSettingsAboutDeveloperDebugRouteRouteWithChildren =
+  mainMainSettingsAboutDeveloperDebugRouteRoute._addFileChildren(
+    mainMainSettingsAboutDeveloperDebugRouteRouteChildren,
+  )
+
 interface mainMainSettingsAboutRouteRouteChildren {
+  mainMainSettingsAboutDeveloperDebugRouteRoute: typeof mainMainSettingsAboutDeveloperDebugRouteRouteWithChildren
   mainMainSettingsAboutIndexRoute: typeof mainMainSettingsAboutIndexRoute
   mainMainSettingsAboutCreditsIndexRoute: typeof mainMainSettingsAboutCreditsIndexRoute
   mainMainSettingsAboutUpdatesIndexRoute: typeof mainMainSettingsAboutUpdatesIndexRoute
@@ -1599,6 +1718,8 @@ interface mainMainSettingsAboutRouteRouteChildren {
 
 const mainMainSettingsAboutRouteRouteChildren: mainMainSettingsAboutRouteRouteChildren =
   {
+    mainMainSettingsAboutDeveloperDebugRouteRoute:
+      mainMainSettingsAboutDeveloperDebugRouteRouteWithChildren,
     mainMainSettingsAboutIndexRoute: mainMainSettingsAboutIndexRoute,
     mainMainSettingsAboutCreditsIndexRoute:
       mainMainSettingsAboutCreditsIndexRoute,
@@ -1609,20 +1730,6 @@ const mainMainSettingsAboutRouteRouteChildren: mainMainSettingsAboutRouteRouteCh
 const mainMainSettingsAboutRouteRouteWithChildren =
   mainMainSettingsAboutRouteRoute._addFileChildren(
     mainMainSettingsAboutRouteRouteChildren,
-  )
-
-interface mainMainSettingsDebugRouteRouteChildren {
-  mainMainSettingsDebugIndexRoute: typeof mainMainSettingsDebugIndexRoute
-}
-
-const mainMainSettingsDebugRouteRouteChildren: mainMainSettingsDebugRouteRouteChildren =
-  {
-    mainMainSettingsDebugIndexRoute: mainMainSettingsDebugIndexRoute,
-  }
-
-const mainMainSettingsDebugRouteRouteWithChildren =
-  mainMainSettingsDebugRouteRoute._addFileChildren(
-    mainMainSettingsDebugRouteRouteChildren,
   )
 
 interface mainMainSettingsNyanpasuInterfaceRouteRouteChildren {
@@ -1672,7 +1779,6 @@ const mainMainSettingsSystemProxyRouteRouteWithChildren =
 
 interface mainMainSettingsRouteRouteChildren {
   mainMainSettingsAboutRouteRoute: typeof mainMainSettingsAboutRouteRouteWithChildren
-  mainMainSettingsDebugRouteRoute: typeof mainMainSettingsDebugRouteRouteWithChildren
   mainMainSettingsIndexRoute: typeof mainMainSettingsIndexRoute
   mainMainSettingsNyanpasuInterfaceRouteRoute: typeof mainMainSettingsNyanpasuInterfaceRouteRouteWithChildren
   mainMainSettingsSystemProxyRouteRoute: typeof mainMainSettingsSystemProxyRouteRouteWithChildren
@@ -1696,7 +1802,6 @@ interface mainMainSettingsRouteRouteChildren {
 
 const mainMainSettingsRouteRouteChildren: mainMainSettingsRouteRouteChildren = {
   mainMainSettingsAboutRouteRoute: mainMainSettingsAboutRouteRouteWithChildren,
-  mainMainSettingsDebugRouteRoute: mainMainSettingsDebugRouteRouteWithChildren,
   mainMainSettingsIndexRoute: mainMainSettingsIndexRoute,
   mainMainSettingsNyanpasuInterfaceRouteRoute:
     mainMainSettingsNyanpasuInterfaceRouteRouteWithChildren,
@@ -1743,6 +1848,7 @@ interface mainMainTopologyRouteRouteChildren {
   mainMainTopologyFlowIndexRoute: typeof mainMainTopologyFlowIndexRoute
   mainMainTopologyMapIndexRoute: typeof mainMainTopologyMapIndexRoute
   mainMainTopologyMeowIndexRoute: typeof mainMainTopologyMeowIndexRoute
+  mainMainTopologyOverviewIndexRoute: typeof mainMainTopologyOverviewIndexRoute
 }
 
 const mainMainTopologyRouteRouteChildren: mainMainTopologyRouteRouteChildren = {
@@ -1751,6 +1857,7 @@ const mainMainTopologyRouteRouteChildren: mainMainTopologyRouteRouteChildren = {
   mainMainTopologyFlowIndexRoute: mainMainTopologyFlowIndexRoute,
   mainMainTopologyMapIndexRoute: mainMainTopologyMapIndexRoute,
   mainMainTopologyMeowIndexRoute: mainMainTopologyMeowIndexRoute,
+  mainMainTopologyOverviewIndexRoute: mainMainTopologyOverviewIndexRoute,
 }
 
 const mainMainTopologyRouteRouteWithChildren =
@@ -1769,6 +1876,7 @@ interface mainRouteRouteChildren {
   mainMainSettingsRouteRoute: typeof mainMainSettingsRouteRouteWithChildren
   mainMainTopologyRouteRoute: typeof mainMainTopologyRouteRouteWithChildren
   mainMainIndexRoute: typeof mainMainIndexRoute
+  mainMainMoreIndexRoute: typeof mainMainMoreIndexRoute
 }
 
 const mainRouteRouteChildren: mainRouteRouteChildren = {
@@ -1782,6 +1890,7 @@ const mainRouteRouteChildren: mainRouteRouteChildren = {
   mainMainSettingsRouteRoute: mainMainSettingsRouteRouteWithChildren,
   mainMainTopologyRouteRoute: mainMainTopologyRouteRouteWithChildren,
   mainMainIndexRoute: mainMainIndexRoute,
+  mainMainMoreIndexRoute: mainMainMoreIndexRoute,
 }
 
 const mainRouteRouteWithChildren = mainRouteRoute._addFileChildren(

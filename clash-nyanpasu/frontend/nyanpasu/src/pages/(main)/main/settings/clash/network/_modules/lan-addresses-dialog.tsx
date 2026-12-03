@@ -1,16 +1,20 @@
-import ContentCopyRounded from '~icons/material-symbols/content-copy-rounded'
 import LanRounded from '~icons/material-symbols/lan-rounded'
 import { useMemo, useState } from 'react'
+import { Alert } from '@nyanpasu/ui/alert'
 import { Button } from '@nyanpasu/ui/button'
-import { Card, CardContent, CardFooter, CardHeader } from '@nyanpasu/ui/card'
+import { InlineCode } from '@nyanpasu/ui/code-block'
+import { CopyButton } from '@nyanpasu/ui/copy-button'
 import {
-  Modal,
-  ModalClose,
-  ModalContent,
-  ModalTitle,
-  ModalTrigger,
-  useModal,
-} from '@nyanpasu/ui/modal'
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  useDialog,
+} from '@nyanpasu/ui/dialog'
 import { m } from '@/paraglide/messages'
 import { formatError } from '@/utils'
 import { writeClipboardText } from '@/utils/clipboard'
@@ -42,13 +46,13 @@ function AllowLanDisabledNotice({ allowLan }: { allowLan: boolean }) {
   }
 
   return (
-    <p
-      role="note"
+    <Alert
       data-slot="allow-lan-addresses-disabled-notice"
-      className="bg-secondary-container text-on-secondary-container rounded-medium px-4 py-3 text-sm"
+      role="note"
+      tone="info"
     >
       {m.settings_clash_settings_allow_lan_addresses_disabled_notice()}
-    </p>
+    </Alert>
   )
 }
 
@@ -58,15 +62,15 @@ function ControllerLoopbackNotice({ address }: { address: string | null }) {
   }
 
   return (
-    <p
-      role="note"
+    <Alert
       data-slot="allow-lan-addresses-controller-loopback-notice"
-      className="bg-surface-container-high text-on-surface-variant rounded-medium px-4 py-3 text-sm"
+      role="note"
+      className="text-on-surface-variant"
     >
       {m.settings_clash_settings_allow_lan_addresses_controller_loopback_notice(
         { address },
       )}
-    </p>
+    </Alert>
   )
 }
 
@@ -75,11 +79,7 @@ function CopyErrorAlert({ error }: { error: string | null }) {
     return null
   }
 
-  return (
-    <p role="alert" className="text-error text-sm">
-      {error}
-    </p>
-  )
+  return <Alert tone="error">{error}</Alert>
 }
 
 function LanAddressRow({
@@ -87,26 +87,25 @@ function LanAddressRow({
   onCopy,
 }: {
   entry: LanAddressItem
-  onCopy: (address: string) => void
+  onCopy: (address: string) => Promise<void>
 }) {
   return (
     <li className="flex items-center gap-3" data-slot="allow-lan-address-item">
       <span className="flex min-w-0 flex-1 flex-col">
-        <code className="text-sm break-all select-text">{entry.address}</code>
+        <InlineCode className="w-fit max-w-full text-sm break-all select-text">
+          {entry.address}
+        </InlineCode>
 
         <span className="text-on-surface-variant text-xs">
           {PORT_LABELS[entry.kind]()}
         </span>
       </span>
 
-      <Button
-        type="button"
-        icon
+      <CopyButton
+        value={entry.address}
         aria-label={`${m.common_copy()} ${entry.address}`}
-        onClick={() => onCopy(entry.address)}
-      >
-        <ContentCopyRounded />
-      </Button>
+        onCopy={() => onCopy(entry.address)}
+      />
     </li>
   )
 }
@@ -116,7 +115,7 @@ function LanAddressGroupCard({
   onCopy,
 }: {
   group: LanAddressGroup
-  onCopy: (address: string) => void
+  onCopy: (address: string) => Promise<void>
 }) {
   return (
     <section
@@ -126,9 +125,9 @@ function LanAddressGroupCard({
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-sm font-medium">{group.interfaceName}</h3>
 
-        <code className="text-on-surface-variant text-xs select-text">
+        <InlineCode className="text-on-surface-variant text-xs select-text">
           {group.ip}
-        </code>
+        </InlineCode>
       </div>
 
       <ul className="flex flex-col gap-1">
@@ -155,7 +154,7 @@ function LanAddressesBody({
   isSuccess: boolean
   groups: readonly LanAddressGroup[]
   hasPorts: boolean
-  onCopy: (address: string) => void
+  onCopy: (address: string) => Promise<void>
 }) {
   if (isError) {
     return (
@@ -207,7 +206,7 @@ function LanAddressesModalContent({
   allowLan: boolean
   liveConfig: ClashApiSettings | undefined
 }) {
-  const { open } = useModal()
+  const { open } = useDialog()
   const [error, setError] = useState<string | null>(null)
 
   const networks = useLocalNetworks({ enabled: open })
@@ -230,55 +229,55 @@ function LanAddressesModalContent({
     [networks.data, resolved],
   )
 
-  const handleCopy = (address: string) => {
+  const handleCopy = async (address: string) => {
     setError(null)
-    writeClipboardText(address).catch((failure) =>
-      setError(formatError(failure)),
-    )
+    try {
+      await writeClipboardText(address)
+    } catch (failure) {
+      setError(formatError(failure))
+      throw failure
+    }
   }
 
   return (
-    <ModalContent onOpenAutoFocus={() => setError(null)}>
-      <Card
-        className={cn(
-          'flex max-h-[85vh] w-[32rem] max-w-[calc(100vw-2rem)] flex-col',
-          'overflow-hidden',
-        )}
-        data-slot="allow-lan-addresses-dialog"
-      >
-        <CardHeader className="shrink-0">
-          <ModalTitle>
-            {m.settings_clash_settings_allow_lan_addresses_title()}
-          </ModalTitle>
-        </CardHeader>
+    <DialogContent
+      size="lg"
+      onOpenAutoFocus={() => setError(null)}
+      surfaceClassName={cn('max-h-[85vh]', 'overflow-hidden')}
+      data-slot="allow-lan-addresses-dialog"
+    >
+      <DialogHeader>
+        <DialogTitle>
+          {m.settings_clash_settings_allow_lan_addresses_title()}
+        </DialogTitle>
+      </DialogHeader>
 
-        <CardContent className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
-          <p className="text-on-surface-variant text-sm">
-            {m.settings_clash_settings_allow_lan_addresses_description()}
-          </p>
+      <DialogBody className="gap-4">
+        <p className="text-on-surface-variant text-sm">
+          {m.settings_clash_settings_allow_lan_addresses_description()}
+        </p>
 
-          <AllowLanDisabledNotice allowLan={allowLan} />
+        <AllowLanDisabledNotice allowLan={allowLan} />
 
-          <ControllerLoopbackNotice
-            address={resolved.controllerLoopbackAddress}
-          />
+        <ControllerLoopbackNotice
+          address={resolved.controllerLoopbackAddress}
+        />
 
-          <LanAddressesBody
-            isError={networks.isError}
-            isSuccess={networks.isSuccess}
-            groups={groups}
-            hasPorts={resolved.ports.length > 0}
-            onCopy={handleCopy}
-          />
+        <LanAddressesBody
+          isError={networks.isError}
+          isSuccess={networks.isSuccess}
+          groups={groups}
+          hasPorts={resolved.ports.length > 0}
+          onCopy={handleCopy}
+        />
 
-          <CopyErrorAlert error={error} />
-        </CardContent>
+        <CopyErrorAlert error={error} />
+      </DialogBody>
 
-        <CardFooter className="shrink-0">
-          <ModalClose>{m.common_close()}</ModalClose>
-        </CardFooter>
-      </Card>
-    </ModalContent>
+      <DialogFooter>
+        <DialogClose>{m.common_close()}</DialogClose>
+      </DialogFooter>
+    </DialogContent>
   )
 }
 
@@ -290,8 +289,8 @@ export default function LanAddressesDialog({
   liveConfig: ClashApiSettings | undefined
 }) {
   return (
-    <Modal>
-      <ModalTrigger asChild>
+    <Dialog>
+      <DialogTrigger asChild>
         <Button
           type="button"
           variant="stroked"
@@ -301,9 +300,9 @@ export default function LanAddressesDialog({
           <LanRounded className="size-4" />
           <span>{m.settings_clash_settings_allow_lan_addresses_button()}</span>
         </Button>
-      </ModalTrigger>
+      </DialogTrigger>
 
       <LanAddressesModalContent allowLan={allowLan} liveConfig={liveConfig} />
-    </Modal>
+    </Dialog>
   )
 }

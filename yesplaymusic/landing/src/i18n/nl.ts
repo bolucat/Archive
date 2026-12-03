@@ -2,13 +2,13 @@ import type zh from './zh';
 
 const nl: typeof zh = {
   htmlLang: 'nl',
-  title: 'YesPlayMusic — Een strakke speler voor jouw eigen muziek',
-  description: 'Een fraai vormgegeven desktop-muziekspeler. Lokale bestanden, mediaservers en plug-ins: al je muziek op één plek. Voor macOS, Windows en Linux.',
+  title: 'YesPlayMusic — Al je muziek, in één verfijnde speler.',
+  description: 'YesPlayMusic is een open-source, platformonafhankelijke desktop-muziekspeler voor macOS, Windows en Linux. Ontworpen met een rustige, zorgvuldig afgewerkte interface brengt de app je lokale bibliotheek en bronnen via plug-ins samen op één plek — zonder overbodige drukte. Of je nu je eigen collectie afspeelt of je set-up uitbreidt met plug-ins, YesPlayMusic houdt de aandacht bij je muziek.',
   nav: { download: 'Downloaden' },
   hero: {
-    title: ['Een strakke speler', 'voor jouw eigen muziek'],
+    title: ['Al je muziek,', 'in één verfijnde speler.'],
     titlePunct: '',
-    subtitle: ['Lokale bestanden, mediaservers en plug-ins. Al je muziek op één plek.', 'Voor macOS, Windows en Linux'],
+    subtitle: ['Een open-source desktop-muziekspeler', 'voor macOS, Windows en Linux — met ondersteuning voor plug-ins.'],
     download: 'Gratis downloaden',
     local: 'Lokale muziek',
     morePlugins: 'Meer plug-ins',
@@ -66,23 +66,16 @@ const nl: typeof zh = {
       { name: 'Productnaam', body: 'Eén zin over wat het doet en voor wie het is', href: '#' },
     ],
   },
-  footer: { license: 'Open source onder GPL-3.0', links: ['GitHub', 'Plug-ingids', 'Changelog', 'Feedback'] },
-  modal: {
-    title: 'YesPlayMusic downloaden',
-    pickOs: 'Kies je platform',
-    pickWin: 'Installatieprogramma of portable?',
-    pickLinux: 'Kies je architectuur',
-    setup: 'Installatie (.exe)',
-    portable: 'Portable (.zip)',
-    smartscreen: 'Het installatieprogramma is nog niet digitaal ondertekend. Klik bij SmartScreen op "Meer informatie → Toch uitvoeren".',
-    linuxNote: 'Vereist libmpv: sudo apt install libmpv2',
-    close: 'Sluiten',
-    cta: { mac: 'Downloaden voor macOS', winSetup: 'Windows-installatie downloaden', winPortable: 'Portable-versie downloaden', linuxX64: 'Downloaden voor Linux (x64)', linuxArm64: 'Downloaden voor Linux (arm64)' },
-    os: { mac: ['macOS', 'macOS 12+'], win: ['Windows', '10 / 11'], linux: ['Linux', 'x64 / arm64'] },
-    pickMac: 'Kies je Mac-chip',
-    macArm64: 'Apple Silicon (M-serie)',
-    macIntel: 'Intel',
-    latestRelease: 'Bekijk nieuwste release op GitHub',
+  download: {
+    label: 'DOWNLOADEN',
+    title: 'Kies je platform',
+    installVia: 'Of installeer via {tool}',
+    platforms: [
+      { os: 'macOS', detail: 'macOS 12+', assets: [{ label: 'Apple Silicon', url: '/download/macos.dmg' }, { label: 'Intel', url: '/download/macos-x64.dmg' }], installCmd: 'brew install --cask yesplaymusic' },
+      { os: 'Windows', detail: 'Windows 10 / 11', assets: [{ label: 'x64', url: '/download/windows-x64-setup.exe' }, { label: 'ARM64', url: '/download/windows-arm64-setup.exe' }], note: 'De installer is niet digitaal ondertekend; als SmartScreen waarschuwt, klik dan op “Meer informatie → Toch uitvoeren”.', installCmd: 'winget install qier222.YesPlayMusic' },
+      { os: 'Linux', detail: 'x64 / arm64', assets: [{ label: 'x64', url: '/download/linux-x64.tar.gz' }, { label: 'ARM64', url: '/download/linux-arm64.tar.gz' }], noteBefore: 'Vereist libmpv2. Installeer het met de pakketbeheerder van je distributie, bijv.:', noteCmd: 'sudo apt install libmpv2', noteAfter: 'Op oudere distributies heet het pakket libmpv1.', installCmd: 'flatpak install flathub io.github.qier222.YesPlayMusic' },
+    ],
   },
+  footer: { license: 'Open source onder GPL-3.0', links: ['GitHub', 'Plug-ingids', 'Changelog', 'Feedback'] },
 };
 export default nl;

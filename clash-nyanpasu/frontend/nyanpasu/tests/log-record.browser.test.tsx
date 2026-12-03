@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { LogRecord } from '../src/pages/(main)/main/logs/_modules/log-viewer'
+import { LogRecord } from '../src/pages/(main)/main/logs/list/_modules/log-viewer'
 import { m } from '../src/paraglide/messages'
 
 const log = { type: 'info', time: '12:00:00', payload: 'dial example.com' }
@@ -131,5 +131,47 @@ test('the copy button returns to copy after confirming', async ({
     .element(view.getByRole('button', { name: m.logs_copy() }), {
       timeout: 4000,
     })
+    .toBeVisible()
+})
+
+test('a failed raw load clears the cached promise and keeps Copy unconfirmed until retry succeeds', async ({
+  onTestFinished,
+}) => {
+  const writeText = vi
+    .spyOn(navigator.clipboard, 'writeText')
+    .mockResolvedValue(undefined)
+  onTestFinished(() => writeText.mockRestore())
+
+  const loadRaw = vi
+    .fn()
+    .mockRejectedValueOnce(new Error('load failed'))
+    .mockResolvedValueOnce({ ...log, payload: 'recovered body' })
+
+  const view = await render(
+    <LogRecord
+      time={log.time}
+      level={log.type}
+      message="preview"
+      raw={log}
+      search=""
+      loadRaw={loadRaw}
+      expanded
+      onInspect={() => {}}
+    />,
+  )
+  onTestFinished(() => view.unmount())
+
+  await expect.poll(() => loadRaw.mock.calls.length).toBe(1)
+
+  const copyBtn = view.getByRole('button', { name: m.logs_copy() })
+  await expect.element(copyBtn).toBeEnabled()
+  await copyBtn.click()
+
+  await expect.poll(() => loadRaw.mock.calls.length).toBe(2)
+  expect(writeText).toHaveBeenCalledWith(
+    JSON.stringify({ ...log, payload: 'recovered body' }, null, 2),
+  )
+  await expect
+    .element(view.getByRole('button', { name: m.logs_copied() }))
     .toBeVisible()
 })

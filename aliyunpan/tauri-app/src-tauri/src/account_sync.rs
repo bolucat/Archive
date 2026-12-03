@@ -34,7 +34,7 @@ pub const MAX_SNAPSHOT_BYTES: usize = 20 * 1024 * 1024;
 const RECOVERY_SALT: &[u8] = b"boxplayer-sync-recovery-v1";
 const TRANSFER_SALT: &[u8] = b"boxplayer-dek-transfer-v1";
 const CHUNK_MAGIC: &[u8; 4] = b"BPS1";
-const LOCAL_DEK_SLOT: &str = "boxplayer-account-sync-dek-v1";
+const LOCAL_DEK_SLOT: &str = "boxplayer-account-sync-dek-v2";
 const BASE32_ALPHABET: &[u8; 32] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
 struct LenKeyType(usize);
@@ -50,7 +50,8 @@ fn sync_err(code: &'static str, message: &str, retryable: bool) -> AppError {
 
 #[derive(Clone, Serialize, Deserialize, PartialEq, Eq, Debug)]
 #[serde(rename_all = "camelCase")]
-pub struct LocalDekRecord {
+struct LocalDekRecord {
+    user_id: String,
     pub dek_b64u: String,
     pub key_version: u32,
 }
@@ -606,31 +607,38 @@ pub fn extract_qr_ephemeral_key(qr_url: &str) -> Option<String> {
         .filter(|v| v.len() == 43)
 }
 
-pub fn save_local_dek(accounts: &Accounts, dek: &[u8; 32], key_version: u32) -> Result<(), AppError> {
+fn local_dek_slot(user_id: &str) -> Result<String, AppError> {
+    if user_id.trim().is_empty() {
+        return Err(sync_err("SYNC_USER_ID", "无法获取账号同步标识，请重新登录", true));
+    }
+    Ok(format!("{LOCAL_DEK_SLOT}:{}", sha256_hex(user_id.as_bytes())))
+}
+
+pub fn save_local_dek(accounts: &Accounts, user_id: &str, dek: &[u8; 32], key_version: u32) -> Result<(), AppError> {
     let record = LocalDekRecord {
+        user_id: user_id.to_owned(),
         dek_b64u: URL_SAFE_NO_PAD.encode(dek),
         key_version,
     };
     let encoded = serde_json::to_string(&record)
         .map_err(|_| sync_err("SYNC_VAULT", "无法编码同步密钥", false))?;
-    accounts.write_vault_secret(LOCAL_DEK_SLOT, &encoded)
+    accounts.write_vault_secret(&local_dek_slot(user_id)?, &encoded)
 }
 
-pub fn load_local_dek(accounts: &Accounts) -> Result<Option<UnwrappedDek>, AppError> {
-    let raw = match accounts.read_vault_secret(LOCAL_DEK_SLOT) {
+fn load_local_dek(accounts: &Accounts, user_id: &str) -> Result<Option<UnwrappedDek>, AppError> {
+    let raw = match accounts.read_vault_secret(&local_dek_slot(user_id)?) {
         Ok(val) => val,
         Err(_) => return Ok(None),
     };
     let record: LocalDekRecord = serde_json::from_str(&raw)
         .map_err(|_| sync_err("SYNC_VAULT", "本地同步密钥已损坏", false))?;
+    if record.user_id != user_id || record.key_version == 0 {
+        return Ok(None);
+    }
     Ok(Some(UnwrappedDek {
         dek: decode_fixed_32(&record.dek_b64u)?,
         key_version: record.key_version,
     }))
-}
-
-pub fn clear_local_dek(accounts: &Accounts) -> Result<(), AppError> {
-    accounts.remove_vault_secret(LOCAL_DEK_SLOT)
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -766,6 +774,8 @@ pub struct CanonicalSourcesSnapshot {
     pub network_shares: Vec<SourceEntryEnvelope<CanonicalNetworkShareEntry>>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub favorite_folders: Vec<CanonicalFavoriteFolderEntry>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub music_complete: Option<bool>,
 }
 
 fn is_media_server_provider(provider_id: &str) -> bool {
@@ -1040,7 +1050,7 @@ fn try_restore_tauri_ext(
     );
     Some(
         accounts
-            .save_login(record.account, record.credentials)
+            .save_synced_login(record.account, record.credentials)
             .map(|saved| (saved, drive_id)),
     )
 }
@@ -1219,6 +1229,7 @@ pub fn export_sources_snapshot_with_map(
         media_servers,
         network_shares,
         favorite_folders: Vec::new(),
+        music_complete: None,
     };
     Ok((snapshot, source_map))
 }
@@ -1532,7 +1543,7 @@ fn import_canonical_cloud_drive(
         },
         ..Default::default()
     };
-    let saved = accounts.save_login(account, credentials)?;
+    let saved = accounts.save_synced_login(account, credentials)?;
     Ok(Some((saved, keys, drive_id)))
 }
 
@@ -1611,7 +1622,7 @@ fn import_canonical_media_server(
         },
         ..Default::default()
     };
-    let saved = accounts.save_login(account, credentials)?;
+    let saved = accounts.save_synced_login(account, credentials)?;
     Ok(Some((saved, keys, None)))
 }
 
@@ -1698,7 +1709,7 @@ fn import_canonical_network_share(
             }),
             ..Default::default()
         };
-        let saved = accounts.save_login(account, credentials)?;
+        let saved = accounts.save_synced_login(account, credentials)?;
         return Ok(Some((saved, keys, None)));
     }
 
@@ -1754,7 +1765,7 @@ fn import_canonical_network_share(
         },
         ..Default::default()
     };
-    let saved = accounts.save_login(account, credentials)?;
+    let saved = accounts.save_synced_login(account, credentials)?;
     Ok(Some((saved, keys, None)))
 }
 
@@ -1782,25 +1793,61 @@ pub fn import_sources_snapshot_with_map(
     accounts: &Accounts,
     snapshot: &CanonicalSourcesSnapshot,
 ) -> Result<(usize, HashMap<String, RestoredSourceBinding>), AppError> {
+    apply_sources_snapshot(accounts, snapshot, |_, _| Ok(()))
+        .map(|(count, source_map, ())| (count, source_map))
+}
+
+fn apply_sources_snapshot<T>(
+    accounts: &Accounts,
+    snapshot: &CanonicalSourcesSnapshot,
+    apply_media: impl FnOnce(&HashMap<String, RestoredSourceBinding>, &std::collections::HashSet<String>) -> Result<T, AppError>,
+) -> Result<(usize, HashMap<String, RestoredSourceBinding>, T), AppError> {
     if snapshot.schema_version != SYNC_SCHEMA_VERSION {
         return Err(sync_err("SYNC_SCHEMA", "不支持的同步来源格式版本", false));
     }
-    let existing = accounts.list()?;
-    for account in existing {
-        if account.provider_id != "boxplayer" && account.provider_id != "local" {
-            accounts.remove(&account.id)?;
+    let checkpoint = accounts.restore_checkpoint()?;
+    let mut source_map = HashMap::new();
+    let result = (|| {
+        let count = stage_sources_snapshot(accounts, snapshot, &mut source_map)?;
+        let retained: std::collections::HashSet<&str> = source_map.values()
+            .map(|source| source.account_id.as_str()).collect();
+        if snapshot.favorite_folders.iter().any(|folder| !source_map.contains_key(&folder.canonical_source_id)) {
+            return Err(sync_err("SYNC_SOURCE_BINDING", "快照中的收藏目录无法匹配媒体来源", false));
+        }
+        let stale = checkpoint.ids().filter(|id| !retained.contains(id.as_str())).cloned().collect();
+        let media = apply_media(&source_map, &stale)?;
+        Ok((count, media, stale))
+    })();
+    match result {
+        Ok((count, media, stale)) => {
+            for id in stale {
+                accounts.remove(&id)?;
+            }
+            Ok((count, source_map, media))
+        }
+        Err(error) => {
+            let touched = source_map.values().map(|source| source.account_id.clone()).collect();
+            checkpoint.rollback(&touched)
+                .map_err(|_| sync_err("SYNC_SOURCE_ROLLBACK", "恢复失败，且本机来源回滚未完成", true))?;
+            Err(error)
         }
     }
+}
 
+fn stage_sources_snapshot(
+    accounts: &Accounts,
+    snapshot: &CanonicalSourcesSnapshot,
+    source_map: &mut HashMap<String, RestoredSourceBinding>,
+) -> Result<usize, AppError> {
     let mut restored = 0usize;
-    let mut source_map = HashMap::new();
     for envelope in &snapshot.cloud_drives {
         match envelope {
             SourceEntryEnvelope::Legacy(item) => {
                 let old_id = item.account.id.clone();
                 let mut account = item.account.clone();
                 account.id = String::new();
-                if let Ok(saved) = accounts.save_login(account, item.credentials.clone()) {
+                {
+                    let saved = accounts.save_synced_login(account, item.credentials.clone())?;
                     restored += 1;
                     let did = non_empty_string(
                         item.credentials.provider_data["driveId"]
@@ -1817,13 +1864,15 @@ pub fn import_sources_snapshot_with_map(
                     if !old_id.is_empty() {
                         keys.push(old_id);
                     }
-                    register_restored_binding(&mut source_map, keys, saved, did);
+                    register_restored_binding(source_map, keys, saved, did);
                 }
             }
             SourceEntryEnvelope::Canonical(entry) => {
-                if let Ok(Some((saved, keys, did))) = import_canonical_cloud_drive(accounts, entry) {
+                let (saved, keys, did) = import_canonical_cloud_drive(accounts, entry)?
+                    .ok_or_else(|| sync_err("SYNC_UNSUPPORTED_SOURCE", "此设备无法恢复快照中的网盘", false))?;
+                {
                     restored += 1;
-                    register_restored_binding(&mut source_map, keys, saved, did);
+                    register_restored_binding(source_map, keys, saved, did);
                 }
             }
         }
@@ -1835,7 +1884,8 @@ pub fn import_sources_snapshot_with_map(
                 let mut account = item.account.clone();
                 account.id = String::new();
                 account.device_id = uuid::Uuid::new_v4().to_string();
-                if let Ok(saved) = accounts.save_login(account, item.credentials.clone()) {
+                {
+                    let saved = accounts.save_synced_login(account, item.credentials.clone())?;
                     restored += 1;
                     let cid = compute_media_server_canonical_id(
                         &saved.provider_id,
@@ -1847,13 +1897,15 @@ pub fn import_sources_snapshot_with_map(
                     if !old_id.is_empty() {
                         keys.push(old_id);
                     }
-                    register_restored_binding(&mut source_map, keys, saved, None);
+                    register_restored_binding(source_map, keys, saved, None);
                 }
             }
             SourceEntryEnvelope::Canonical(entry) => {
-                if let Ok(Some((saved, keys, did))) = import_canonical_media_server(accounts, entry) {
+                let (saved, keys, did) = import_canonical_media_server(accounts, entry)?
+                    .ok_or_else(|| sync_err("SYNC_UNSUPPORTED_SOURCE", "此设备无法恢复快照中的媒体服务器", false))?;
+                {
                     restored += 1;
-                    register_restored_binding(&mut source_map, keys, saved, did);
+                    register_restored_binding(source_map, keys, saved, did);
                 }
             }
         }
@@ -1864,24 +1916,27 @@ pub fn import_sources_snapshot_with_map(
                 let old_id = item.account.id.clone();
                 let mut account = item.account.clone();
                 account.id = String::new();
-                if let Ok(saved) = accounts.save_login(account, item.credentials.clone()) {
+                {
+                    let saved = accounts.save_synced_login(account, item.credentials.clone())?;
                     restored += 1;
                     let mut keys = Vec::new();
                     if !old_id.is_empty() {
                         keys.push(old_id);
                     }
-                    register_restored_binding(&mut source_map, keys, saved, None);
+                    register_restored_binding(source_map, keys, saved, None);
                 }
             }
             SourceEntryEnvelope::Canonical(entry) => {
-                if let Ok(Some((saved, keys, did))) = import_canonical_network_share(accounts, entry) {
+                let (saved, keys, did) = import_canonical_network_share(accounts, entry)?
+                    .ok_or_else(|| sync_err("SYNC_UNSUPPORTED_SOURCE", "此设备无法恢复快照中的网络共享", false))?;
+                {
                     restored += 1;
-                    register_restored_binding(&mut source_map, keys, saved, did);
+                    register_restored_binding(source_map, keys, saved, did);
                 }
             }
         }
     }
-    Ok((restored, source_map))
+    Ok(restored)
 }
 
 pub fn import_sources_snapshot(
@@ -1889,136 +1944,6 @@ pub fn import_sources_snapshot(
     snapshot: &CanonicalSourcesSnapshot,
 ) -> Result<usize, AppError> {
     Ok(import_sources_snapshot_with_map(accounts, snapshot)?.0)
-}
-
-pub async fn upload_overwrite_at(
-    gateway: &Arc<Gateway>,
-    accounts: &Accounts,
-    site: &str,
-    bearer_token: &str,
-    user_id: &str,
-    expected_revision: u64,
-    recovery_key: &[u8; 32],
-) -> Result<Value, AppError> {
-    let dek_record = match load_local_dek(accounts)? {
-        Some(existing) => existing,
-        None => {
-            let fresh = generate_dek()?;
-            save_local_dek(accounts, &fresh, 1)?;
-            UnwrappedDek {
-                dek: fresh,
-                key_version: 1,
-            }
-        }
-    };
-
-    let snapshot = export_sources_snapshot(accounts)?;
-    let source_count =
-        snapshot.cloud_drives.len() + snapshot.media_servers.len() + snapshot.network_shares.len();
-    let plain = serde_json::to_vec(&snapshot)
-        .map_err(|_| sync_err("SYNC_SERIALIZE", "无法序列化来源快照", false))?;
-
-    // Client selects a fresh UUID v4 snapshotId before encrypting chunks so BPS1 AAD
-    // binds the exact snapshotId and prepare/commit share identical sha256 + cipherBytes.
-    let snapshot_id = uuid::Uuid::new_v4().to_string();
-    let wire = encrypt_chunk_bps1(
-        &dek_record.dek,
-        user_id,
-        &snapshot_id,
-        "sources.enc",
-        0,
-        SYNC_SCHEMA_VERSION,
-        &plain,
-    )?;
-    let wire_sha = sha256_hex(&wire);
-
-    let prepare_req = json!({
-        "snapshotId": snapshot_id,
-        "expectedRevision": expected_revision,
-        "schemaVersion": SYNC_SCHEMA_VERSION,
-        "keyVersion": dek_record.key_version,
-        "devicePlatform": std::env::consts::OS,
-        "sourceCount": source_count,
-        "mediaWorkCount": 0,
-        "chunks": [{
-            "chunkName": "sources.enc",
-            "chunkIndex": 0,
-            "sha256": wire_sha,
-            "cipherBytes": wire.len()
-        }]
-    });
-    let (prep_status, prep_data) = site_api(
-        gateway,
-        site,
-        "/api/app/sync/snapshots/prepare",
-        "POST",
-        Some(prepare_req),
-        bearer_token,
-    )
-    .await?;
-    if prep_status == 409 {
-        return Err(sync_err("REVISION_CONFLICT", "云端存在更新的同步快照，请重试", true));
-    }
-    if prep_status != 200 {
-        return Err(sync_err("SYNC_PREPARE", "准备账号云端同步失败", true));
-    }
-    let returned_snapshot_id = prep_data["snapshotId"]
-        .as_str()
-        .ok_or_else(|| sync_err("SYNC_PREPARE", "同步服务未返回快照标识", true))?;
-    if !returned_snapshot_id.eq_ignore_ascii_case(&snapshot_id) {
-        return Err(sync_err("SYNC_PREPARE", "同步服务返回的快照标识不匹配", true));
-    }
-    let upload_url = prep_data["uploads"][0]["uploadUrl"]
-        .as_str()
-        .ok_or_else(|| sync_err("SYNC_PREPARE", "同步服务未返回上传地址", true))?;
-
-    let client = reqwest::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .map_err(|_| sync_err("SYNC_UPLOAD", "无法建立上传客户端", true))?;
-    let put_resp = client
-        .put(upload_url)
-        .body(wire.clone())
-        .send()
-        .await
-        .map_err(|_| sync_err("SYNC_UPLOAD", "分片上传失败", true))?;
-    if !put_resp.status().is_success() {
-        return Err(sync_err("SYNC_UPLOAD", "分片上传被存储服务拒绝", true));
-    }
-
-    let wrapped_rec = wrap_dek_with_recovery_key(
-        recovery_key,
-        &dek_record.dek,
-        user_id,
-        dek_record.key_version,
-    )?;
-    let manifest = json!({
-        "schemaVersion": SYNC_SCHEMA_VERSION,
-        "keyVersion": dek_record.key_version,
-        "wrappedDekByRecoveryKey": wrapped_rec,
-        "chunks": [{
-            "chunkName": "sources.enc",
-            "chunkIndex": 0,
-            "sha256": wire_sha,
-            "cipherBytes": wire.len()
-        }]
-    });
-    let (commit_status, commit_data) = site_api(
-        gateway,
-        site,
-        "/api/app/sync/snapshots/commit",
-        "POST",
-        Some(json!({
-            "snapshotId": snapshot_id,
-            "manifest": manifest
-        })),
-        bearer_token,
-    )
-    .await?;
-    if commit_status != 200 {
-        return Err(sync_err("SYNC_COMMIT", "提交账号云端快照失败", true));
-    }
-    Ok(commit_data)
 }
 
 #[derive(Clone, Serialize, Deserialize, Debug, PartialEq, Default)]
@@ -2051,6 +1976,8 @@ pub struct CanonicalWork {
     pub year: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub metadata: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub music: Option<Value>,
 }
 
 #[derive(Clone, Serialize, Deserialize, Debug, PartialEq, Default)]
@@ -2083,6 +2010,12 @@ pub struct MediaBinding {
     pub episode_number: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source_item: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent_folder_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub favorite_folder_ids: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub subtitles: Vec<Value>,
 }
 
 #[derive(Clone, Serialize, Deserialize, Debug, PartialEq)]
@@ -2395,53 +2328,41 @@ pub fn split_scraped_media_into_chunks(
     if works.is_empty() && bindings.is_empty() && collections.is_empty() && watch_states.is_empty() {
         return Ok(Vec::new());
     }
-    let mut chunks = Vec::new();
-    let mut current = ScrapedMediaChunk {
+    let empty = || ScrapedMediaChunk {
         schema_version: SYNC_SCHEMA_VERSION,
-        chunk_index: 0,
-        total_chunks: 1,
-        canonical_works: Vec::new(),
-        media_bindings: Vec::new(),
-        collections,
-        watch_states,
+        // Reserve the maximum header width before assigning final indices.
+        chunk_index: MAX_SCRAPED_CHUNKS - 1,
+        total_chunks: MAX_SCRAPED_CHUNKS,
+        canonical_works: Vec::new(), media_bindings: Vec::new(),
+        collections: Vec::new(), watch_states: Vec::new(),
     };
-
-    for work in works {
-        current.canonical_works.push(work);
-        let size = serde_json::to_vec(&current).map(|b| b.len()).unwrap_or(0);
-        if size > max_chunk_bytes && current.canonical_works.len() > 1 {
-            let overflow = current.canonical_works.pop().unwrap();
-            chunks.push(current);
-            current = ScrapedMediaChunk {
-                schema_version: SYNC_SCHEMA_VERSION,
-                chunk_index: chunks.len(),
-                total_chunks: 1,
-                canonical_works: vec![overflow],
-                media_bindings: Vec::new(),
-                collections: Vec::new(),
-                watch_states: Vec::new(),
-            };
-        }
+    let encoded_size = |value: &ScrapedMediaChunk| serde_json::to_vec(value)
+        .map(|bytes| bytes.len())
+        .map_err(|_| sync_err("SYNC_SERIALIZE", "无法序列化媒体分片", false));
+    let base_size = encoded_size(&empty())?;
+    let mut chunks = Vec::new();
+    let mut current = empty();
+    let mut current_size = base_size;
+    // Serialize each record once instead of the growing chunk after every insert.
+    macro_rules! append_records {
+        ($records:expr, $field:ident) => {
+            for record in $records {
+                let size = serde_json::to_vec(&record).map_err(|_| sync_err("SYNC_SERIALIZE", "无法序列化媒体记录", false))?.len();
+                let comma = usize::from(!current.$field.is_empty());
+                if current_size > base_size && current_size + size + comma > max_chunk_bytes {
+                    chunks.push(current);
+                    current = empty();
+                    current_size = base_size;
+                }
+                current_size += size + usize::from(!current.$field.is_empty());
+                current.$field.push(record);
+            }
+        };
     }
-    for binding in bindings {
-        current.media_bindings.push(binding);
-        let size = serde_json::to_vec(&current).map(|b| b.len()).unwrap_or(0);
-        if size > max_chunk_bytes
-            && (current.canonical_works.len() + current.media_bindings.len() > 1)
-        {
-            let overflow = current.media_bindings.pop().unwrap();
-            chunks.push(current);
-            current = ScrapedMediaChunk {
-                schema_version: SYNC_SCHEMA_VERSION,
-                chunk_index: chunks.len(),
-                total_chunks: 1,
-                canonical_works: Vec::new(),
-                media_bindings: vec![overflow],
-                collections: Vec::new(),
-                watch_states: Vec::new(),
-            };
-        }
-    }
+    append_records!(works, canonical_works);
+    append_records!(bindings, media_bindings);
+    append_records!(collections, collections);
+    append_records!(watch_states, watch_states);
     chunks.push(current);
     if chunks.len() > MAX_SCRAPED_CHUNKS {
         return Err(sync_err("SYNC_QUOTA", "已刮削媒体分片数量超出云端上限", false));
@@ -2458,6 +2379,7 @@ pub fn export_scraped_media_chunks_with_sources(
     catalog: &Catalog,
     resume: &[DirectVideoResume],
     source_map: &HashMap<String, ExportedSourceInfo>,
+    music: &[Value],
 ) -> Result<Vec<ScrapedMediaChunk>, AppError> {
     let mut work_index_by_key: HashMap<String, usize> = HashMap::new();
     let mut works: Vec<CanonicalWork> = Vec::new();
@@ -2525,6 +2447,7 @@ pub fn export_scraped_media_chunks_with_sources(
             genres,
             year: extract_year_num(item),
             metadata: Some(item.clone()),
+            music: None,
         };
         if let Some(&idx) = work_index_by_key.get(&work_key) {
             merge_canonical_work_fields(&mut works[idx], work);
@@ -2573,6 +2496,10 @@ pub fn export_scraped_media_chunks_with_sources(
                 season_number,
                 episode_number,
                 source_item: None,
+                parent_folder_id: item["parentFolderId"].as_str().map(str::to_owned),
+                favorite_folder_ids: item["favoriteFolderIds"].as_array().into_iter().flatten()
+                    .filter_map(Value::as_str).map(str::to_owned).collect(),
+                subtitles: item["syncSubtitles"].as_array().cloned().unwrap_or_default(),
             });
         }
 
@@ -2649,17 +2576,33 @@ pub fn export_scraped_media_chunks_with_sources(
         })
         .collect();
     for entry in resume {
-        if entry.source_id == "local" {
-            continue;
-        }
+        let Some(source) = source_map.get(&entry.source_id) else { continue; };
+        let locator = json!([source.canonical_source_id, entry.file_id, entry.title]);
         watch_states.push(SyncedWatchState {
-            work_key: format!("resume:{}:{}", entry.source_id, entry.file_id),
+            work_key: format!("resume:v2:{}", URL_SAFE_NO_PAD.encode(locator.to_string())),
             position_ms: (entry.position * 1000.0).round() as i64,
             duration_ms: (entry.duration * 1000.0).round() as i64,
             completed: entry.duration > 0.0 && entry.position / entry.duration >= 0.95,
             updated_at: entry.updated_at,
         });
     }
+
+    let mut seen_music = std::collections::HashSet::new();
+    let mut music_bindings = Vec::new();
+    for track in music {
+        if let Some((work, binding)) = export_music_track(track, source_map) {
+            if seen_music.insert((binding.canonical_source_id.clone(), binding.drive_id.clone(), binding.remote_file_key.clone())) {
+                works.push(work);
+                music_bindings.push(binding);
+            }
+        }
+    }
+    bindings.retain(|binding| !seen_music.contains(&(
+        binding.canonical_source_id.clone(), binding.drive_id.clone(), binding.remote_file_key.clone(),
+    )));
+    bindings.extend(music_bindings);
+    let bound_keys: std::collections::HashSet<&str> = bindings.iter().map(|binding| binding.work_key.as_str()).collect();
+    works.retain(|work| bound_keys.contains(work.work_key.as_str()));
 
     split_scraped_media_into_chunks(
         works,
@@ -2670,11 +2613,59 @@ pub fn export_scraped_media_chunks_with_sources(
     )
 }
 
+fn export_music_track(track: &Value, sources: &HashMap<String, ExportedSourceInfo>) -> Option<(CanonicalWork, MediaBinding)> {
+    let account_id = track["user_id"].as_str().or_else(|| track["drive_id"].as_str())?;
+    let source = sources.get(account_id)?;
+    let file_id = track["file_id"].as_str()?;
+    let filename = track["file_name"].as_str().filter(|name| !name.is_empty())?;
+    let parent = track["parent_path"].as_str().filter(|path| !path.is_empty());
+    let locator = json!({"fileId": file_id, "fileName": filename, "folderPath": parent,
+        "remotePath": parent.map(|path| format!("{}/{}", path.trim_end_matches('/'), filename))});
+    let (key, path, drive_id) = extract_export_binding_locator(&locator, Some(source));
+    if key.is_empty() {
+        return None;
+    }
+    let fingerprint = format!("{}\0{}\0{}", source.canonical_source_id, drive_id.as_deref().unwrap_or_default(), key);
+    let work_key = format!("music:{}", sha256_hex(fingerprint.as_bytes()));
+    let artwork = ["artwork_url", "cover", "poster", "artwork"].into_iter()
+        .filter_map(|name| track[name].as_str())
+        .find(|url| url.starts_with("https://") || url.starts_with("http://"))
+        .map(str::to_owned);
+    let title = track["title"].as_str().filter(|title| !title.is_empty()).unwrap_or(filename);
+    let mut metadata = serde_json::Map::new();
+    for (source_field, wire_field) in [
+        ("artist", "artist"), ("album", "album"), ("album_artist", "albumArtist"),
+        ("genre", "genre"), ("track_number", "trackNumber"), ("disc_number", "discNumber")
+    ] {
+        if let Some(value) = track.get(source_field).filter(|value| !value.is_null()) {
+            metadata.insert(wire_field.to_owned(), value.clone());
+        }
+    }
+    Some((
+        CanonicalWork {
+            work_key: work_key.clone(), kind: "music".into(), title: title.to_owned(),
+            poster_url: artwork, music: Some(Value::Object(metadata)), ..Default::default()
+        },
+        MediaBinding {
+            work_key, canonical_source_id: source.canonical_source_id.clone(), remote_file_key: key,
+            remote_path: path, file_name: Some(filename.to_owned()), drive_id,
+            pick_code: track["pick_code"].as_str().or_else(|| track["pickCode"].as_str()).map(str::to_owned),
+            file_hash: track["file_hash"].as_str().or_else(|| track["fileHash"].as_str()).map(str::to_owned),
+            file_size: track["size"].as_i64(), duration_ms: track["duration_ms"].as_i64(),
+            entry_type: Some("media".into()),
+            parent_folder_id: track["parent_file_id"].as_str().map(str::to_owned),
+            favorite_folder_ids: track["favorite_folder_ids"].as_array().into_iter().flatten()
+                .filter_map(Value::as_str).map(str::to_owned).collect(),
+            ..Default::default()
+        }
+    ))
+}
+
 pub fn export_scraped_media_chunks(
     catalog: &Catalog,
     resume: &[DirectVideoResume],
 ) -> Result<Vec<ScrapedMediaChunk>, AppError> {
-    export_scraped_media_chunks_with_sources(catalog, resume, &HashMap::new())
+    export_scraped_media_chunks_with_sources(catalog, resume, &HashMap::new(), &[])
 }
 
 pub fn merge_scraped_media_chunks(
@@ -2682,7 +2673,7 @@ pub fn merge_scraped_media_chunks(
 ) -> Result<ScrapedMediaAggregate, AppError> {
     let mut agg = ScrapedMediaAggregate::default();
     for (idx, chunk) in chunks.iter().enumerate() {
-        if chunk.schema_version != SYNC_SCHEMA_VERSION || chunk.chunk_index != idx {
+        if chunk.schema_version != SYNC_SCHEMA_VERSION || chunk.chunk_index != idx || chunk.total_chunks != chunks.len() {
             return Err(sync_err("SYNC_SCHEMA", "已刮削分片版本或序号不匹配", false));
         }
         agg.canonical_works.extend(chunk.canonical_works.iter().cloned());
@@ -2701,7 +2692,7 @@ fn has_positive_episode_coords(binding: &MediaBinding) -> bool {
 fn has_audio_extension(value: Option<&str>) -> bool {
     const AUDIO_EXTENSIONS: &[&str] = &[
         ".mp3", ".flac", ".wav", ".wma", ".aac", ".m4a", ".ogg", ".opus", ".ape", ".alac", ".aiff",
-        ".dsf", ".dff",
+        ".dsf", ".dff", ".aif", ".ac3", ".dts",
     ];
     let Some(raw) = value else {
         return false;
@@ -2710,10 +2701,82 @@ fn has_audio_extension(value: Option<&str>) -> bool {
     AUDIO_EXTENSIONS.iter().any(|ext| normalized.ends_with(ext))
 }
 
+fn is_audio_work(kind: &str) -> bool {
+    matches!(kind.trim().to_ascii_lowercase().as_str(), "music" | "audio" | "song" | "track")
+}
+
 fn is_audio_only_media(work_kind: &str, binding: &MediaBinding) -> bool {
-    work_kind.trim().eq_ignore_ascii_case("music")
-        || has_audio_extension(binding.file_name.as_deref())
-        || has_audio_extension(binding.remote_path.as_deref())
+    is_audio_work(work_kind)
+        || [
+            binding.file_name.as_deref(),
+            binding.remote_path.as_deref(),
+            Some(binding.remote_file_key.as_str()),
+        ]
+        .into_iter()
+        .any(has_audio_extension)
+}
+
+fn restored_music_track(
+    work: &CanonicalWork,
+    binding: &MediaBinding,
+    source: &RestoredSourceBinding,
+    file_id: &str,
+    item_id: &str,
+) -> Value {
+    let file_name = binding.file_name.as_deref().filter(|name| !name.trim().is_empty())
+        .or_else(|| {
+            [binding.remote_path.as_deref(), Some(binding.remote_file_key.as_str())]
+                .into_iter()
+                .flatten()
+                .find(|path| has_audio_extension(Some(path)))
+                .and_then(|path| path.rsplit(['/','\\']).next())
+        })
+        .unwrap_or(&work.title);
+    let title = binding.title.as_deref().filter(|title| !title.trim().is_empty())
+        .or_else(|| (!work.title.trim().is_empty()).then_some(work.title.as_str()))
+        .unwrap_or(file_name);
+    let parent = binding.remote_path.as_deref()
+        .and_then(|path| path.rsplit_once('/'))
+        .map(|(parent, _)| parent)
+        .unwrap_or_default();
+    let ext = file_name.rsplit_once('.').map(|(_, ext)| ext.to_ascii_lowercase()).unwrap_or_default();
+    let mut track = json!({
+        "id": item_id,
+        "user_id": source.account_id,
+        "drive_id": source.account_id,
+        "file_id": file_id,
+        "parent_file_id": binding.parent_folder_id.as_deref().unwrap_or(parent),
+        "favorite_folder_ids": binding.favorite_folder_ids,
+        "parent_path": parent,
+        "file_name": file_name,
+        "ext": ext,
+        "size": binding.file_size.unwrap_or_default().max(0),
+        "category": "audio",
+        "title": title,
+        "duration_ms": binding.duration_ms.filter(|ms| *ms > 0),
+        "scanned_at": chrono::Utc::now().timestamp_millis(),
+        "account_sync_restored": true,
+    });
+    if let Some(metadata) = work.music.as_ref().or(work.metadata.as_ref()) {
+        for (field, wire_field) in [
+            ("artist", "artist"), ("album", "album"), ("album_artist", "albumArtist"),
+            ("genre", "genre"), ("track_number", "trackNumber"), ("disc_number", "discNumber")
+        ] {
+            if let Some(value) = metadata.get(wire_field).or_else(|| metadata.get(field)).filter(|v| !v.is_null()) {
+                track[field] = value.clone();
+            }
+        }
+    }
+    if let Some(artwork) = work.poster_url.as_deref().filter(|url| url.starts_with("http://") || url.starts_with("https://")) {
+        track["artwork_url"] = json!(artwork);
+    }
+    if let Some(pick_code) = &binding.pick_code {
+        track["pick_code"] = json!(pick_code);
+    }
+    if let Some(file_hash) = &binding.file_hash {
+        track["file_hash"] = json!(file_hash);
+    }
+    track
 }
 
 fn parse_tmdb_id_from_work_key(work_key: &str) -> Option<String> {
@@ -2923,6 +2986,30 @@ pub fn import_scraped_media_to_catalog_with_sources(
     aggregate: &ScrapedMediaAggregate,
     source_map: &HashMap<String, RestoredSourceBinding>,
 ) -> Result<usize, AppError> {
+    restore_scraped_media(library, aggregate, source_map).map(|restored| restored.video_count)
+}
+
+struct RestoredMedia {
+    video_count: usize,
+    music_count: usize,
+    music_revision: Option<u64>,
+}
+
+fn restore_scraped_media(
+    library: &Library,
+    aggregate: &ScrapedMediaAggregate,
+    source_map: &HashMap<String, RestoredSourceBinding>,
+) -> Result<RestoredMedia, AppError> {
+    restore_scraped_media_with_music_policy(library, aggregate, source_map, true, &Default::default())
+}
+
+fn restore_scraped_media_with_music_policy(
+    library: &Library,
+    aggregate: &ScrapedMediaAggregate,
+    source_map: &HashMap<String, RestoredSourceBinding>,
+    music_complete: bool,
+    stale_source_ids: &std::collections::HashSet<String>,
+) -> Result<RestoredMedia, AppError> {
     let current = catalog::load(library)?;
     let mut merged_items: Vec<Value> = current
         .items
@@ -2959,14 +3046,17 @@ pub fn import_scraped_media_to_catalog_with_sources(
     }
 
     let mut imported_count = 0usize;
+    let mut music_tracks = Vec::new();
+    let mut music_ids = std::collections::HashSet::new();
     let mut seen_bindings = std::collections::HashSet::new();
+    let mut restored_ids_by_work: HashMap<String, Vec<String>> = HashMap::new();
     if !aggregate.media_bindings.is_empty() {
         for binding in &aggregate.media_bindings {
             let Some(restored_source) = source_map.get(&binding.canonical_source_id) else {
-                continue;
+                return Err(sync_err("SYNC_SOURCE_BINDING", "快照中的媒体来源无法映射到此设备", false));
             };
             let Some(file_id) = resolve_tauri_file_id(binding, restored_source) else {
-                continue;
+                return Err(sync_err("SYNC_FILE_LOCATOR", "快照中有媒体缺少文件定位", false));
             };
             let dedup_key = (
                 binding.work_key.clone(),
@@ -2980,9 +3070,6 @@ pub fn import_scraped_media_to_catalog_with_sources(
             }
             let item_id = serde_json::to_string(&[&restored_source.account_id, &file_id])
                 .unwrap_or_else(|_| format!("{}:{file_id}", restored_source.account_id));
-            if !seen_ids.insert(item_id.clone()) {
-                continue;
-            }
             let has_ep_coords = has_positive_episode_coords(binding);
             let fallback_kind = if binding.work_key.starts_with("series:") || has_ep_coords {
                 "series"
@@ -3004,11 +3091,21 @@ pub fn import_scraped_media_to_catalog_with_sources(
             };
             let work = work_map.get(&binding.work_key).unwrap_or(&fallback_work);
             if is_audio_only_media(&work.kind, binding) {
+                if music_ids.insert(item_id.clone()) {
+                    music_tracks.push(restored_music_track(work, binding, restored_source, &file_id, &item_id));
+                }
+                continue;
+            }
+            if !seen_ids.insert(item_id.clone()) {
                 continue;
             }
             let is_favorite = favorite_keys.contains(&binding.work_key);
-            let watch = watch_map.get(&binding.work_key).copied();
-            let item = build_tauri_item_from_work_and_binding(
+            let episode_key = binding.episode_number.filter(|episode| *episode > 0)
+                .map(|episode| format!("episode:{}:{}:{episode}", binding.work_key, binding.season_number.unwrap_or(0)));
+            let watch = episode_key.as_deref().and_then(|key| watch_map.get(key))
+                .or_else(|| watch_map.get(&binding.work_key)).copied();
+            restored_ids_by_work.entry(binding.work_key.clone()).or_default().push(item_id.clone());
+            let mut item = build_tauri_item_from_work_and_binding(
                 work,
                 binding,
                 restored_source,
@@ -3017,12 +3114,15 @@ pub fn import_scraped_media_to_catalog_with_sources(
                 is_favorite,
                 watch,
             );
+            item["parentFolderId"] = json!(binding.parent_folder_id);
+            item["favoriteFolderIds"] = json!(binding.favorite_folder_ids);
+            item["syncSubtitles"] = json!(binding.subtitles);
             merged_items.push(item);
             imported_count += 1;
         }
     } else {
         for work in work_map.values() {
-            if work.kind.trim().eq_ignore_ascii_case("music") {
+            if is_audio_work(&work.kind) {
                 continue;
             }
             let mut item = work.metadata.clone().unwrap_or_else(|| {
@@ -3082,35 +3182,52 @@ pub fn import_scraped_media_to_catalog_with_sources(
         Value::Object(out)
     };
 
+    let restore_groups = |kind: &str, mut existing: Value| {
+        for group in aggregate.collections.iter().filter(|group| group.kind.eq_ignore_ascii_case(kind)) {
+            if group.name.trim().is_empty() { continue; }
+            let mut seen = std::collections::HashSet::new();
+            let ids: Vec<&String> = group.work_keys.iter()
+                .flat_map(|key| restored_ids_by_work.get(key).into_iter().flatten())
+                .filter(|id| seen.insert((*id).clone())).collect();
+            if !ids.is_empty() {
+                existing[&group.name] = json!(ids);
+            }
+        }
+        existing
+    };
     let next_catalog = Catalog {
         schema_version: current.schema_version,
         revision: current.revision,
         items: merged_items,
-        playlists: filter_groups(current.playlists),
-        series: filter_groups(current.series),
+        playlists: restore_groups("playlist", filter_groups(current.playlists)),
+        series: restore_groups("series", filter_groups(current.series)),
     };
-    catalog::save(library, current.revision, next_catalog)?;
-
+    let music_count = music_tracks.len();
+    let mut resumes = Vec::new();
     for ws in &aggregate.watch_states {
-        if let Some(rest) = ws.work_key.strip_prefix("resume:") {
-            if let Some((source_id, file_id)) = rest.split_once(':') {
-                let remapped_sid = source_map
-                    .get(source_id)
-                    .map(|b| b.account_id.as_str())
-                    .unwrap_or(source_id);
-                let entry = DirectVideoResume {
-                    source_id: remapped_sid.to_string(),
-                    file_id: file_id.to_string(),
-                    title: ws.work_key.clone(),
-                    position: ws.position_ms as f64 / 1000.0,
-                    duration: ws.duration_ms as f64 / 1000.0,
-                    updated_at: ws.updated_at,
-                };
-                library.save_direct_video(&entry, ws.completed)?;
-            }
-        }
+        let Some(rest) = ws.work_key.strip_prefix("resume:") else { continue; };
+        let decoded = if let Some(encoded) = rest.strip_prefix("v2:") {
+            URL_SAFE_NO_PAD.decode(encoded).ok()
+                .and_then(|bytes| serde_json::from_slice::<(String, String, String)>(&bytes).ok())
+        } else {
+            rest.split_once(':').map(|(source, file)| (source.to_owned(), file.to_owned(), file.to_owned()))
+        };
+        let Some((source, file_id, title)) = decoded else { continue; };
+        let Some(restored) = source_map.get(&source) else { continue; };
+        let entry = DirectVideoResume {
+            source_id: restored.account_id.clone(), file_id, title,
+            position: ws.position_ms as f64 / 1000.0, duration: ws.duration_ms as f64 / 1000.0,
+            updated_at: ws.updated_at,
+        };
+        resumes.push((entry, ws.completed));
     }
-    Ok(imported_count)
+    let music_revision = catalog::save_restored(library, current.revision, next_catalog, catalog::MediaRestore {
+        music: music_tracks,
+        music_complete,
+        stale_source_ids,
+        resumes,
+    })?;
+    Ok(RestoredMedia { video_count: imported_count, music_count, music_revision })
 }
 
 pub fn import_scraped_media_to_catalog(
@@ -3120,35 +3237,8 @@ pub fn import_scraped_media_to_catalog(
     import_scraped_media_to_catalog_with_sources(library, aggregate, &HashMap::new())
 }
 
-pub async fn upload_full_overwrite_at(
-    gateway: &Arc<Gateway>,
-    accounts: &Accounts,
-    library: &Library,
-    site: &str,
-    bearer_token: &str,
-    user_id: &str,
-    expected_revision: u64,
-    recovery_key: &[u8; 32],
-    passphrase_envelope: Option<WrappedPassphraseEnvelope>,
-) -> Result<Value, AppError> {
-    upload_full_overwrite_with_wrapped_at(
-        gateway,
-        accounts,
-        library,
-        site,
-        bearer_token,
-        user_id,
-        expected_revision,
-        recovery_key,
-        None,
-        passphrase_envelope.and_then(|v| serde_json::to_value(v).ok()),
-        &[],
-    )
-    .await
-}
-
 #[allow(clippy::too_many_arguments)]
-pub async fn upload_full_overwrite_with_wrapped_at(
+async fn upload_full_overwrite_with_wrapped_at(
     gateway: &Arc<Gateway>,
     accounts: &Accounts,
     library: &Library,
@@ -3157,24 +3247,14 @@ pub async fn upload_full_overwrite_with_wrapped_at(
     user_id: &str,
     expected_revision: u64,
     recovery_key: &[u8; 32],
+    dek_record: &UnwrappedDek,
     existing_wrapped_recovery: Option<Value>,
     passphrase_envelope: Option<Value>,
     favorite_folders: &[RestoredFavoriteFolder],
-) -> Result<Value, AppError> {
-    let dek_record = match load_local_dek(accounts)? {
-        Some(existing) => existing,
-        None => {
-            let fresh = generate_dek()?;
-            save_local_dek(accounts, &fresh, 1)?;
-            UnwrappedDek {
-                dek: fresh,
-                key_version: 1,
-            }
-        }
-    };
-
+) -> Result<(Value, usize, usize), AppError> {
     let (mut snapshot, source_map) = export_sources_snapshot_with_map(accounts)?;
     snapshot.favorite_folders = build_exported_favorite_folders(favorite_folders, &source_map);
+    snapshot.music_complete = Some(true);
     let source_count =
         snapshot.cloud_drives.len() + snapshot.media_servers.len() + snapshot.network_shares.len();
     let sources_plain = serde_json::to_vec(&snapshot)
@@ -3182,8 +3262,10 @@ pub async fn upload_full_overwrite_with_wrapped_at(
 
     let catalog_data = catalog::load(library)?;
     let resume_data = library.direct_video_history()?;
+    let music_document = crate::media_store::load(library)?;
+    let music = music_document.data["music"].as_array().map(Vec::as_slice).unwrap_or_default();
     let scraped_chunks =
-        export_scraped_media_chunks_with_sources(&catalog_data, &resume_data, &source_map)?;
+        export_scraped_media_chunks_with_sources(&catalog_data, &resume_data, &source_map, music)?;
     let media_work_count: usize = scraped_chunks.iter().map(|c| c.canonical_works.len()).sum();
 
     let snapshot_id = uuid::Uuid::new_v4().to_string();
@@ -3319,7 +3401,7 @@ pub async fn upload_full_overwrite_with_wrapped_at(
     if commit_status != 200 {
         return Err(sync_err("SYNC_COMMIT", "提交账号云端快照失败", true));
     }
-    Ok(commit_data)
+    Ok((commit_data, source_count, media_work_count))
 }
 
 pub async fn fetch_latest_snapshot_at(
@@ -3379,6 +3461,22 @@ pub async fn download_and_decrypt_chunks(
     let chunks = latest_data["chunks"]
         .as_array()
         .ok_or_else(|| sync_err("SYNC_LATEST", "快照缺少分片清单", false))?;
+    let expected = latest_data["manifest"]["chunks"].as_array()
+        .ok_or_else(|| sync_err("SYNC_MANIFEST", "快照缺少分片清单", false))?;
+    if latest_data["userId"].as_str() != Some(user_id)
+        || chunks.first().and_then(|item| item["chunkName"].as_str()) != Some("sources.enc")
+        || chunks.len() > MAX_SCRAPED_CHUNKS + 1
+        || chunks.len() != expected.len()
+        || chunks.iter().enumerate().any(|(index, received)| {
+            let expected_name = if index == 0 { "sources.enc".to_owned() } else { format!("scraped_{:03}.enc", index - 1) };
+            received["chunkIndex"].as_u64() != Some(index as u64)
+                || received["chunkName"].as_str() != Some(expected_name.as_str())
+                || !expected.iter().any(|item| ["chunkName", "chunkIndex", "sha256", "cipherBytes"]
+                    .iter().all(|field| item[*field] == received[*field]))
+        })
+    {
+        return Err(sync_err("SYNC_MANIFEST", "快照分片缺失或与清单不一致", false));
+    }
     let client = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .build()
@@ -3405,7 +3503,8 @@ pub async fn download_and_decrypt_chunks(
             .bytes()
             .await
             .map_err(|_| sync_err("SYNC_DOWNLOAD", "读取分片响应失败", true))?;
-        if !sha256_hex(&wire).eq_ignore_ascii_case(expected_sha) {
+        if item["cipherBytes"].as_u64() != Some(wire.len() as u64)
+            || !sha256_hex(&wire).eq_ignore_ascii_case(expected_sha) {
             return Err(sync_err("SYNC_INTEGRITY", "分片 SHA-256 校验失败", false));
         }
         let plain = decrypt_chunk_bps1(
@@ -3514,6 +3613,9 @@ pub struct AccountSyncRestoreResult {
     pub revision: u64,
     pub source_count: usize,
     pub media_work_count: usize,
+    pub music_track_count: usize,
+    #[serde(skip)]
+    pub music_revision: Option<u64>,
     #[serde(default)]
     pub favorite_folders: Vec<RestoredFavoriteFolder>,
 }
@@ -3527,9 +3629,11 @@ pub struct AccountSyncRollbackResult {
 }
 
 fn count_local_syncable_state(accounts: &Accounts, library: &Library) -> Result<(usize, usize), AppError> {
-    let sources = export_sources_snapshot(accounts)?;
-    let source_count =
-        sources.cloud_drives.len() + sources.media_servers.len() + sources.network_shares.len();
+    // Querying status must remain available when an old source credential
+    // cannot be read. Only export needs to unlock provider credentials.
+    let source_count = accounts.list()?.iter()
+        .filter(|account| account.provider_id != "boxplayer" && account.provider_id != "local")
+        .count();
     let catalog_data = catalog::load(library)?;
     let media_count = catalog_data
         .items
@@ -3539,20 +3643,25 @@ fn count_local_syncable_state(accounts: &Accounts, library: &Library) -> Result<
     Ok((source_count, media_count))
 }
 
-fn resolve_sync_user_id(latest: &Value, cached: Option<&str>) -> Option<String> {
+fn resolve_sync_user_id(latest: &Value) -> Option<String> {
     latest["userId"]
         .as_str()
         .filter(|v| !v.is_empty())
-        .or(cached.filter(|v| !v.is_empty()))
         .map(str::to_owned)
+}
+
+fn snapshot_key_version(latest: &Value) -> u32 {
+    latest["keyVersion"].as_u64()
+        .or_else(|| latest["manifest"]["keyVersion"].as_u64())
+        .unwrap_or(1) as u32
 }
 
 async fn session_and_latest(
     gateway: &Arc<Gateway>,
     accounts: &Accounts,
     site: &str,
-) -> Result<(Account, String, Option<String>, Value), AppError> {
-    let (mut account, mut token, mut cached_uid) =
+) -> Result<(Account, String, Value), AppError> {
+    let (mut account, mut token, _) =
         crate::boxplayer_account::current_session_at(accounts, site)?
             .ok_or_else(|| sync_err("ACCOUNT_REQUIRED", "请先登录 BoxPlayer 账号", false))?;
     let (mut status, mut latest) =
@@ -3563,7 +3672,6 @@ async fn session_and_latest(
                 .await?;
         account = refreshed.0;
         token = refreshed.1;
-        cached_uid = refreshed.2;
         (status, latest) =
             site_api(gateway, site, "/api/app/sync/snapshots/latest", "GET", None, &token).await?;
     }
@@ -3578,7 +3686,7 @@ async fn session_and_latest(
             status != 401,
         ));
     }
-    Ok((account, token, cached_uid, latest))
+    Ok((account, token, latest))
 }
 
 pub async fn status(
@@ -3588,13 +3696,12 @@ pub async fn status(
     site: &str,
 ) -> Result<AccountSyncStatus, AppError> {
     let (local_source_count, local_media_count) = count_local_syncable_state(accounts, library)?;
-    let has_local_dek = load_local_dek(accounts)?.is_some();
     let Some(_) = crate::boxplayer_account::current_session_at(accounts, site)? else {
         return Ok(AccountSyncStatus {
             signed_in: false,
             email: String::new(),
             user_id: None,
-            has_local_dek,
+            has_local_dek: false,
             local_source_count,
             local_media_count,
             cloud_exists: false,
@@ -3610,12 +3717,18 @@ pub async fn status(
             has_recovery_envelope: false,
         });
     };
-    let (account, _token, cached_uid, latest) = session_and_latest(gateway, accounts, site).await?;
+    let (account, _token, latest) = session_and_latest(gateway, accounts, site).await?;
     let cloud_exists = latest["exists"].as_bool().unwrap_or(false);
+    let user_id = resolve_sync_user_id(&latest);
+    let has_local_dek = match user_id.as_deref() {
+        Some(id) => load_local_dek(accounts, id)?.is_some_and(|key|
+            !cloud_exists || key.key_version == snapshot_key_version(&latest)),
+        None => false,
+    };
     Ok(AccountSyncStatus {
         signed_in: true,
         email: account.name,
-        user_id: resolve_sync_user_id(&latest, cached_uid.as_deref()),
+        user_id,
         has_local_dek,
         local_source_count,
         local_media_count,
@@ -3649,11 +3762,11 @@ pub async fn unlock(
     if trimmed.is_empty() {
         return Err(sync_err("SYNC_INPUT", "请输入恢复密钥或同步密码", false));
     }
-    let (_account, _token, cached_uid, latest) = session_and_latest(gateway, accounts, site).await?;
+    let (_account, _token, latest) = session_and_latest(gateway, accounts, site).await?;
     if !latest["exists"].as_bool().unwrap_or(false) {
         return Err(sync_err("SYNC_EMPTY", "云端尚未保存可解锁的同步快照", false));
     }
-    let user_id = resolve_sync_user_id(&latest, cached_uid.as_deref())
+    let user_id = resolve_sync_user_id(&latest)
         .ok_or_else(|| sync_err("SYNC_USER_ID", "无法获取账号同步标识，请重新登录", true))?;
     let key_version = latest["keyVersion"]
         .as_u64()
@@ -3672,7 +3785,7 @@ pub async fn unlock(
         let recovery_key = parse_recovery_key(trimmed)?;
         unwrap_dek_with_recovery_key(&recovery_key, &user_id, key_version, &envelope)?
     };
-    save_local_dek(accounts, &dek, key_version)?;
+    save_local_dek(accounts, &user_id, &dek, key_version)?;
     Ok(AccountSyncUnlockResult { key_version })
 }
 
@@ -3684,15 +3797,15 @@ pub async fn overwrite_cloud(
     optional_passphrase: Option<&str>,
     favorite_folders: Option<&[RestoredFavoriteFolder]>,
 ) -> Result<AccountSyncUploadResult, AppError> {
-    let (_account, token, cached_uid, latest) = session_and_latest(gateway, accounts, site).await?;
-    let user_id = resolve_sync_user_id(&latest, cached_uid.as_deref())
+    let (_account, token, latest) = session_and_latest(gateway, accounts, site).await?;
+    let user_id = resolve_sync_user_id(&latest)
         .ok_or_else(|| sync_err("SYNC_USER_ID", "无法获取账号同步标识，请重新登录", true))?;
     let cloud_exists = latest["exists"].as_bool().unwrap_or(false);
     let expected_revision = latest["revision"].as_u64().unwrap_or(0);
-    let cloud_key_version = latest["keyVersion"].as_u64().unwrap_or(1) as u32;
+    let cloud_key_version = snapshot_key_version(&latest);
 
-    let existing_dek = load_local_dek(accounts)?;
-    if existing_dek.is_none() && cloud_exists {
+    let existing_dek = load_local_dek(accounts, &user_id)?;
+    if cloud_exists && !existing_dek.as_ref().is_some_and(|key| key.key_version == cloud_key_version) {
         return Err(sync_err(
             "SYNC_KEY_REQUIRED",
             "检测到云端已有加密同步数据，请先使用恢复密钥或同步密码解锁此设备",
@@ -3704,7 +3817,7 @@ pub async fn overwrite_cloud(
         Some(record) => record,
         None => {
             let fresh = generate_dek()?;
-            save_local_dek(accounts, &fresh, 1)?;
+            save_local_dek(accounts, &user_id, &fresh, 1)?;
             UnwrappedDek {
                 dek: fresh,
                 key_version: 1,
@@ -3750,7 +3863,7 @@ pub async fn overwrite_cloud(
         None
     };
 
-    let committed = upload_full_overwrite_with_wrapped_at(
+    let (committed, source_count, media_work_count) = upload_full_overwrite_with_wrapped_at(
         gateway,
         accounts,
         library,
@@ -3759,13 +3872,13 @@ pub async fn overwrite_cloud(
         &user_id,
         expected_revision,
         &created_recovery_key,
+        &dek_record,
         existing_recovery_env,
         passphrase_value,
         favorite_folders.unwrap_or(&[]),
     )
     .await?;
 
-    let (source_count, media_work_count) = count_local_syncable_state(accounts, library)?;
     Ok(AccountSyncUploadResult {
         snapshot_id: committed["snapshotId"].as_str().unwrap_or("").to_owned(),
         revision: committed["revision"].as_u64().unwrap_or(expected_revision + 1),
@@ -3781,31 +3894,37 @@ pub async fn overwrite_device(
     library: &Library,
     site: &str,
 ) -> Result<AccountSyncRestoreResult, AppError> {
-    let (_account, _token, cached_uid, latest) = session_and_latest(gateway, accounts, site).await?;
+    let (account, token, latest) = session_and_latest(gateway, accounts, site).await?;
     if !latest["exists"].as_bool().unwrap_or(false) {
         return Err(sync_err("SYNC_EMPTY", "账号云端还没有同步快照", false));
     }
-    let Some(dek_record) = load_local_dek(accounts)? else {
+    let user_id = resolve_sync_user_id(&latest)
+        .ok_or_else(|| sync_err("SYNC_USER_ID", "无法获取账号同步标识，请重新登录", true))?;
+    let Some(dek_record) = load_local_dek(accounts, &user_id)?.filter(|key| key.key_version == snapshot_key_version(&latest)) else {
         return Err(sync_err(
             "SYNC_KEY_REQUIRED",
             "请先输入恢复密钥或同步密码解锁此设备",
             false,
         ));
     };
-    let user_id = resolve_sync_user_id(&latest, cached_uid.as_deref())
-        .ok_or_else(|| sync_err("SYNC_USER_ID", "无法获取账号同步标识，请重新登录", true))?;
     let (sources, scraped_chunks) =
         download_and_decrypt_chunks(&latest, &user_id, &dek_record.dek).await?;
+    let current = crate::boxplayer_account::current_session_at(accounts, site)?;
+    if !current.is_some_and(|(active, access_token, _)| active.id == account.id && access_token == token) {
+        return Err(sync_err("SYNC_SESSION_CHANGED", "BoxPlayer 登录会话已变化，请重试恢复", true));
+    }
     let aggregate = merge_scraped_media_chunks(&scraped_chunks)?;
-    let (source_count, source_map) = import_sources_snapshot_with_map(accounts, &sources)?;
+    let (source_count, source_map, restored) = apply_sources_snapshot(accounts, &sources, |map, stale| {
+        restore_scraped_media_with_music_policy(library, &aggregate, map, sources.music_complete == Some(true), stale)
+    })?;
     let favorite_folders = resolve_restored_favorite_folders(&sources.favorite_folders, &source_map);
-    let media_work_count =
-        import_scraped_media_to_catalog_with_sources(library, &aggregate, &source_map)?;
     Ok(AccountSyncRestoreResult {
         snapshot_id: latest["snapshotId"].as_str().unwrap_or("").to_owned(),
         revision: latest["revision"].as_u64().unwrap_or(0),
         source_count,
-        media_work_count,
+        media_work_count: restored.video_count,
+        music_track_count: restored.music_count,
+        music_revision: restored.music_revision,
         favorite_folders,
     })
 }
@@ -3815,7 +3934,7 @@ pub async fn rollback_cloud(
     accounts: &Accounts,
     site: &str,
 ) -> Result<AccountSyncRollbackResult, AppError> {
-    let (_account, token, _cached_uid, latest) = session_and_latest(gateway, accounts, site).await?;
+    let (_account, token, latest) = session_and_latest(gateway, accounts, site).await?;
     if !latest["hasRollback"].as_bool().unwrap_or(false) {
         return Err(sync_err(
             "NO_ROLLBACK_SNAPSHOT",
@@ -3881,6 +4000,68 @@ mod tests {
             self.0.lock().unwrap().remove(id);
             Ok(())
         }
+    }
+
+    #[test]
+    fn local_sync_status_does_not_require_source_credentials() {
+        let dir = tempfile::tempdir().unwrap();
+        let accounts = Accounts::with_vault(dir.path(), Box::<MemoryVault>::default()).unwrap();
+        accounts.save_login(Account {
+            id: String::new(), provider_id: "webdav".into(), name: "Existing share".into(),
+            base_url: "https://example.test".into(), user_id: String::new(),
+            device_id: String::new(), auth_origins: vec!["https://example.test".into()],
+        }, Credentials::default()).unwrap();
+        // Reopen metadata with a vault that cannot read the saved credentials.
+        let locked = Accounts::with_vault(dir.path(), Box::<MemoryVault>::default()).unwrap();
+        let library = Library::open(dir.path()).unwrap();
+        assert!(export_sources_snapshot(&locked).is_err());
+        assert_eq!(count_local_syncable_state(&locked, &library).unwrap(), (1, 0));
+    }
+
+    #[test]
+    fn chunk_sizing_preserves_large_libraries_and_all_record_types() {
+        let works: Vec<_> = (0..1000).map(|id| CanonicalWork {
+            work_key: format!("movie:{id}"), kind: "movie".into(),
+            title: format!("片名\"{id}\n"), ..Default::default()
+        }).collect();
+        let collections = vec![SyncedCollection { collection_key:"favorites".into(), kind:"favorite".into(), name:"Favorites".into(), work_keys:vec!["movie:1".into()] }];
+        let watches = vec![SyncedWatchState {work_key:"movie:1".into(),position_ms:1200,duration_ms:3000,completed:false,updated_at:1}];
+        let chunks = split_scraped_media_into_chunks(works.clone(), vec![], collections.clone(), watches.clone(), 32_000).unwrap();
+        assert!(chunks.len() > 1);
+        assert!(chunks.iter().all(|chunk| serde_json::to_vec(chunk).unwrap().len() <= 32_000));
+        let merged = merge_scraped_media_chunks(&chunks).unwrap();
+        assert_eq!(merged.canonical_works, works);
+        assert_eq!(merged.collections, collections);
+        assert_eq!(merged.watch_states, watches);
+    }
+
+    #[test]
+    fn cloud_restore_replaces_unreadable_credentials_and_rolls_back_opaque_slots() {
+        let dir = tempfile::tempdir().unwrap();
+        let old = Accounts::with_vault(dir.path(), Box::<MemoryVault>::default()).unwrap();
+        let account = old.save_login(Account {
+            id: String::new(), provider_id: "webdav".into(), name: "Old share".into(),
+            base_url: "https://example.test".into(), user_id: "user".into(),
+            device_id: String::new(), auth_origins: vec!["https://example.test".into()],
+        }, Credentials::default()).unwrap();
+        let db = rusqlite::Connection::open(dir.path().join("accounts.sqlite")).unwrap();
+        let original_slot: String = db.query_row("SELECT slot FROM credential_slots WHERE id=?1", [&account.id], |r|r.get(0)).unwrap();
+        let restored = Accounts::with_vault(dir.path(), Box::<MemoryVault>::default()).unwrap();
+        assert!(restored.credentials(&account.id).is_err());
+        let snapshot: CanonicalSourcesSnapshot = serde_json::from_value(json!({
+            "schemaVersion":1,"cloudDrives":[],"mediaServers":[],
+            "networkShares":[{"shareType":"webdav","name":"Recovered share","host":"example.test","tls":true,"username":"user","password":"fixture-only"}]
+        })).unwrap();
+        let failure = apply_sources_snapshot(&restored, &snapshot, |_,_| Err::<(),_>(sync_err("TEST_MEDIA_FAILURE", "fixture", false)));
+        assert_eq!(failure.unwrap_err().code, "TEST_MEDIA_FAILURE");
+        assert!(restored.list().unwrap() == vec![account.clone()]);
+        let rolled_back_slot: String = db.query_row("SELECT slot FROM credential_slots WHERE id=?1", [&account.id], |r|r.get(0)).unwrap();
+        assert_eq!(rolled_back_slot, original_slot);
+        assert!(restored.credentials(&account.id).is_err());
+        let (count, map) = import_sources_snapshot_with_map(&restored, &snapshot).unwrap();
+        assert_eq!(count, 1);
+        assert_eq!(restored.list().unwrap().len(),1);
+        assert!(restored.credentials(&map.values().next().unwrap().account_id).is_ok());
     }
 
     fn from_hex(hex_str: &str) -> Vec<u8> {
@@ -4171,7 +4352,13 @@ mod tests {
                 updated_at: 20,
             },
         ];
-        let chunks = export_scraped_media_chunks(&catalog, &resume).unwrap();
+        let source_map = HashMap::from([("aliyun:u1".into(), ExportedSourceInfo {
+            canonical_source_id: "drive:aliyun:u1:main".into(),
+            provider_id: "alipan-open".into(),
+            base_url: "https://openapi.alipan.com".into(),
+            drive_id: None,
+        })]);
+        let chunks = export_scraped_media_chunks_with_sources(&catalog, &resume, &source_map, &[]).unwrap();
         assert_eq!(chunks.len(), 1);
         assert_eq!(chunks[0].canonical_works.len(), 2);
         assert_eq!(chunks[0].collections.len(), 1);
@@ -4301,8 +4488,9 @@ mod tests {
         assert!(!restored_emby.device_id.is_empty());
         assert_ne!(restored_emby.device_id, "old-device-id");
         assert!(list.iter().any(|a| a.provider_id == "boxplayer" && a.name == "target@example.com"));
-        save_local_dek(&target_accounts, &dek, 1).unwrap();
-        assert_eq!(load_local_dek(&target_accounts).unwrap().unwrap().dek, dek);
+        save_local_dek(&target_accounts, "account-a", &dek, 1).unwrap();
+        assert!(load_local_dek(&target_accounts, "account-b").unwrap().is_none());
+        assert_eq!(load_local_dek(&target_accounts, "account-a").unwrap().unwrap().dek, dek);
     }
 
     #[test]
@@ -4359,9 +4547,13 @@ mod tests {
             ]
         });
 
-        let parsed: CanonicalSourcesSnapshot = serde_json::from_value(apple_sources_json).unwrap();
+        let mut parsed: CanonicalSourcesSnapshot = serde_json::from_value(apple_sources_json).unwrap();
         let dir = tempfile::tempdir().unwrap();
         let accounts = Accounts::with_vault(dir.path(), Box::<MemoryVault>::default()).unwrap();
+        let error = import_sources_snapshot(&accounts, &parsed).unwrap_err();
+        assert_eq!(error.code, "SYNC_UNSUPPORTED_SOURCE");
+        assert!(accounts.list().unwrap().is_empty());
+        parsed.cloud_drives.pop();
         let restored = import_sources_snapshot(&accounts, &parsed).unwrap();
         assert_eq!(restored, 4);
 
@@ -4445,15 +4637,9 @@ mod tests {
     }
 
     #[test]
-    fn resolves_canonical_sync_user_id_preferring_cloud_response() {
-        let empty = json!({ "exists": false });
-        assert_eq!(resolve_sync_user_id(&empty, Some("cached-uuid")), Some("cached-uuid".into()));
-        let from_latest = json!({ "exists": true, "userId": "auth-uuid-123" });
-        assert_eq!(
-            resolve_sync_user_id(&from_latest, Some("cached-uuid")),
-            Some("auth-uuid-123".into())
-        );
-        assert_eq!(resolve_sync_user_id(&empty, None), None);
+    fn requires_a_server_verified_sync_user_id() {
+        assert_eq!(resolve_sync_user_id(&json!({"exists": false})), None);
+        assert_eq!(resolve_sync_user_id(&json!({"exists": false, "userId": "server-user"})), Some("server-user".into()));
     }
 
     #[test]
@@ -4556,7 +4742,7 @@ mod tests {
             series: json!({}),
         };
 
-        let chunks = export_scraped_media_chunks_with_sources(&cat, &[], &export_map).unwrap();
+        let chunks = export_scraped_media_chunks_with_sources(&cat, &[], &export_map, &[]).unwrap();
         assert_eq!(chunks.len(), 1);
         // Same TMDB ID across Aliyun + SMB -> 1 deduplicated canonicalWork + 2 distinct playable bindings; local omitted.
         assert_eq!(chunks[0].canonical_works.len(), 1);
@@ -4698,6 +4884,64 @@ mod tests {
             ep["fileId"],
             json!({"driveId": "d_apple", "fileId": "f_ep_1"}).to_string()
         );
+    }
+
+    #[test]
+    fn shared_snapshot_roundtrips_through_native_music_and_video_stores() {
+        let bytes = include_str!("../tests/fixtures/boxplayer-sync-roundtrip.json").trim();
+        assert_eq!(sha256_hex(bytes.as_bytes()), "571971a57d704129357744643509768a37ceca134678fadfeea3dc4977b63df1");
+        let received = std::env::var_os("BOXPLAYER_SYNC_QA_INPUT")
+            .map(|path| std::fs::read_to_string(path).unwrap());
+        let value: Value = serde_json::from_str(received.as_deref().unwrap_or(bytes)).unwrap();
+        let sources: CanonicalSourcesSnapshot = serde_json::from_value(value["sources"].clone()).unwrap();
+        let media: ScrapedMediaChunk = serde_json::from_value(value["media"].clone()).unwrap();
+        let aggregate = merge_scraped_media_chunks(&[media]).unwrap();
+        let directory = tempfile::tempdir().unwrap();
+        let accounts = Accounts::with_vault(directory.path(), Box::<MemoryVault>::default()).unwrap();
+        let library = Library::open(directory.path()).unwrap();
+        let (_, first_map, restored) = apply_sources_snapshot(&accounts, &sources, |map, stale| {
+            restore_scraped_media_with_music_policy(&library, &aggregate, map, true, stale)
+        }).unwrap();
+        assert_eq!(restored.video_count, 3);
+        assert_eq!(restored.music_count, 2);
+        let (_, second_map) = import_sources_snapshot_with_map(&accounts, &sources).unwrap();
+        assert_eq!(first_map, second_map);
+        let stored = crate::media_store::load(&library).unwrap();
+        let tracks = stored.data["music"].as_array().unwrap();
+        assert_eq!(tracks.len(), 2);
+        for track in tracks {
+            assert_eq!(track["artist"], "QA");
+            assert!(track["file_id"].as_str().unwrap().starts_with("http://127.0.0.1:18756/"));
+        }
+        if std::env::var("BOXPLAYER_SYNC_QA_PLAYBACK").as_deref() == Ok("1") {
+            let track = tracks.iter().find(|track| track["title"] == "Tone A").unwrap();
+            let runtime = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.local/runtime/macos");
+            let mut player = crate::player::ffi::Mpv::audio(&runtime).unwrap();
+            player.set("volume", "0").unwrap();
+            player.command(&["loadfile", track["file_id"].as_str().unwrap(), "replace"]).unwrap();
+            player.set("pause", "no").unwrap();
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(8);
+            while player.number("time-pos").unwrap_or(0.0) < 0.25 && std::time::Instant::now() < deadline {
+                player.wait(0.02);
+            }
+            assert!(player.number("time-pos").unwrap_or(0.0) >= 0.25);
+        }
+        let (mut exported_sources, export_map) = export_sources_snapshot_with_map(&accounts).unwrap();
+        exported_sources.music_complete = Some(true);
+        let catalog = catalog::load(&library).unwrap();
+        assert_eq!(catalog.playlists["QA"].as_array().unwrap().len(), 3);
+        let exported_chunks = export_scraped_media_chunks_with_sources(&catalog, &[], &export_map, tracks).unwrap();
+        let exported = merge_scraped_media_chunks(&exported_chunks).unwrap();
+        if let Some(dir) = std::env::var_os("BOXPLAYER_SYNC_QA_OUTPUT_DIR") {
+            let value = json!({"sources": exported_sources, "media": exported_chunks[0]});
+            let file = std::path::PathBuf::from(dir).join("tauri-roundtrip.json");
+            std::fs::write(file, serde_json::to_vec(&value).unwrap()).unwrap();
+        }
+        assert_eq!(exported.canonical_works.iter().filter(|work| work.kind == "music").count(), 2);
+        assert_eq!(exported.media_bindings.iter().filter(|binding| binding.work_key == "movie:tmdb:603")
+            .map(|binding| &binding.canonical_source_id)
+            .collect::<std::collections::HashSet<_>>().len(), 2);
+        assert!(exported.media_bindings.iter().any(|binding| binding.file_name.as_deref() == Some("other.mp4")));
     }
 
     #[test]
@@ -4862,10 +5106,48 @@ mod tests {
         }))
         .unwrap();
 
-        let agg = merge_scraped_media_chunks(&[android_chunk]).unwrap();
-        let count =
-            import_scraped_media_to_catalog_with_sources(&library, &agg, &import_map).unwrap();
-        assert_eq!(count, 3);
+        let mut agg = merge_scraped_media_chunks(&[android_chunk]).unwrap();
+        let ali_source = "drive:aliyun:ali_u1:55307005";
+        let remote_audio = MediaBinding {
+            work_key: "entry:outside-music-kind".into(),
+            canonical_source_id: ali_source.into(),
+            remote_file_key: "music/second.FLAC".into(),
+            ..Default::default()
+        };
+        agg.media_bindings.extend([remote_audio.clone(), remote_audio]);
+        agg.media_bindings.push(MediaBinding {
+            work_key: "entry:missing-source".into(),
+            canonical_source_id: "missing".into(),
+            remote_file_key: "unknown.mp3".into(),
+            ..Default::default()
+        });
+        let before = crate::media_store::upsert_batch(&library, crate::media_store::MediaLibraryBatch {
+            music: Some(vec![json!({"id":"local-track","user_id":"local"})]),
+            books: Some(vec![json!({"id":"keep-book"})]),
+            ..Default::default()
+        }).unwrap();
+
+        let error = restore_scraped_media(&library, &agg, &import_map).err().unwrap();
+        assert_eq!(error.code, "SYNC_SOURCE_BINDING");
+        assert_eq!(crate::media_store::load(&library).unwrap().revision, before.revision);
+        agg.media_bindings.pop();
+        let restored = restore_scraped_media(&library, &agg, &import_map).unwrap();
+        assert_eq!(restored.video_count, 3);
+        assert_eq!(restored.music_count, 2);
+        assert_eq!(restored.music_revision, Some(before.revision + 1));
+        let music = crate::media_store::load(&library).unwrap();
+        assert_eq!(music.data["music"].as_array().unwrap().len(), 3);
+        assert_eq!(music.data["books"][0]["id"], "keep-book");
+        let restored_track = music.data["music"].as_array().unwrap().iter()
+            .find(|row| row["file_name"] == "一路向北.wma").unwrap();
+        assert_eq!(restored_track["user_id"], ali_acc.id);
+        assert_eq!(restored_track["drive_id"], ali_acc.id);
+        assert_eq!(restored_track["title"], "一路向北");
+        assert_eq!(restored_track["file_id"], json!({"driveId":"55307005","fileId":"f_music_1"}).to_string());
+
+        let repeated = restore_scraped_media(&library, &agg, &import_map).unwrap();
+        assert_eq!(repeated.music_revision, None);
+        assert_eq!(crate::media_store::load(&library).unwrap().data, music.data);
 
         let loaded = catalog::load(&library).unwrap();
         assert!(!loaded.items.iter().any(|it| it["fileName"] == "一路向北.wma"));
@@ -4885,6 +5167,22 @@ mod tests {
         assert_eq!(unmatched["type"], "unmatched");
         assert_eq!(unmatched["metadataSource"], "filename");
         assert!(unmatched.get("seriesId").is_none());
+
+        let mut remapped = import_map.clone();
+        remapped.get_mut(ali_source).unwrap().account_id = "new-restored-account".into();
+        restore_scraped_media(&library, &agg, &remapped).unwrap();
+        let after = crate::media_store::load(&library).unwrap();
+        let tracks = after.data["music"].as_array().unwrap();
+        assert_eq!(tracks.len(), 3);
+        assert_eq!(tracks.iter().filter(|row| row["user_id"] == "new-restored-account").count(), 2);
+        assert!(tracks.iter().any(|row| row["id"] == "local-track"));
+        assert_eq!(after.data["books"][0]["id"], "keep-book");
+
+        // A corrupt music document must roll back the video write in the same transaction.
+        let video_revision = catalog::load(&library).unwrap().revision;
+        library.connect().unwrap().execute("UPDATE media_library_document SET body='broken'", []).unwrap();
+        assert_eq!(restore_scraped_media(&library, &agg, &remapped).err().unwrap().code, "MEDIA_STORE_CORRUPT");
+        assert_eq!(catalog::load(&library).unwrap().revision, video_revision);
 
         // Verify export round-trip for favorite folders.
         let (_, export_map) = export_sources_snapshot_with_map(&accounts).unwrap();

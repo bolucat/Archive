@@ -1,5 +1,6 @@
 mod accounts;
 mod app_update;
+mod app_icon;
 mod favorite_handoff;
 mod agent;
 mod transfer_entry;
@@ -158,14 +159,46 @@ fn settings_get(state: State<'_, ShellState>) -> Result<Settings, AppError> {
     Ok(state.store.lock().map_err(|_| poisoned())?.current.clone())
 }
 #[tauri::command]
-fn settings_update(
+async fn settings_update(
     app: tauri::AppHandle,
-    state: State<'_, ShellState>,
     expected_revision: u64,
     patch: SettingsPatch,
 ) -> Result<Settings, AppError> {
+    if patch.app_icon.is_some_and(settings::AppIcon::requires_pro) {
+        let backend = app.state::<commands::Backend>();
+        if !boxplayer_account::can_select_pro_app_icon(&backend.gateway, &backend.accounts).await? {
+            return Err(AppError::new(
+                "APP_ICON_PRO_REQUIRED",
+                "This icon requires BoxPlayer Pro for desktop",
+                false,
+            ));
+        }
+    }
+    let (sender, receiver) = tokio::sync::oneshot::channel();
+    let handle = app.clone();
+    app.run_on_main_thread(move || {
+        let _ = sender.send(commit_settings(&handle, expected_revision, patch));
+    })
+    .map_err(|_| platform_error("Unable to schedule settings update"))?;
+    receiver.await.map_err(|_| platform_error("Unable to finish settings update"))?
+}
+
+fn commit_settings(
+    app: &tauri::AppHandle,
+    expected_revision: u64,
+    patch: SettingsPatch,
+) -> Result<Settings, AppError> {
+    let state = app.state::<ShellState>();
     let mut store = state.store.lock().map_err(|_| poisoned())?;
     let next = store.prepare(expected_revision, patch)?;
+    let icons = (next.app_icon != store.current.app_icon)
+        .then(|| -> Result<_, AppError> {
+            Ok((
+                app_icon::PreparedIcon::new(next.app_icon)?,
+                app_icon::PreparedIcon::new(store.current.app_icon)?,
+            ))
+        })
+        .transpose()?;
     let previous_autostart = store.current.launch_at_login;
     let changed_autostart = next.launch_at_login != previous_autostart;
     if changed_autostart {
@@ -177,9 +210,20 @@ fn settings_update(
         };
         result.map_err(|_| platform_error("Unable to change launch-at-login registration"))?;
     }
-    let saved = match store.commit(next) {
+    let saved = (|| {
+        if let Some((icon, _)) = &icons {
+            icon.apply(app)?;
+        }
+        store.commit(next)
+    })();
+    let saved = match saved {
         Ok(saved) => saved,
         Err(error) => {
+            if let Some((_, previous)) = &icons {
+                if let Err(rollback) = previous.apply(app) {
+                    log::warn!("Unable to restore the previous app icon: {}", rollback.code);
+                }
+            }
             if changed_autostart {
                 let rollback = if previous_autostart {
                     app.autolaunch().enable()
@@ -954,9 +998,23 @@ pub fn run() {
                     }
                 }
             }
-            #[cfg(target_os = "macos")]
             match event {
+                tauri::RunEvent::Ready => {
+                    let state = app.state::<ShellState>();
+                    let Ok(store) = state.store.lock() else {
+                        return;
+                    };
+                    if !store.current.app_icon.is_default() {
+                        if let Err(error) = app_icon::PreparedIcon::new(store.current.app_icon)
+                            .and_then(|icon| icon.apply(app))
+                        {
+                            log::warn!("Unable to restore the app icon: {}", error.code);
+                        }
+                    }
+                }
+                #[cfg(target_os = "macos")]
                 tauri::RunEvent::Reopen { .. } => show_main(app),
+                #[cfg(target_os = "macos")]
                 tauri::RunEvent::Opened { urls } => accept_open(
                     app,
                     urls.into_iter().filter_map(|url| {

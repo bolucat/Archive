@@ -1,0 +1,403 @@
+import ChatInfoRounded from '~icons/material-symbols/chat-info-rounded'
+import CloseRounded from '~icons/material-symbols/close-rounded'
+import { sentenceCase } from 'change-case'
+import { isValid, parseISO } from 'date-fns'
+import { ComponentProps, memo } from 'react'
+import { Badge } from '@nyanpasu/ui/badge'
+import { Button } from '@nyanpasu/ui/button'
+import { ContextMenuItem } from '@nyanpasu/ui/context-menu'
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@nyanpasu/ui/dialog'
+import { ScrollArea } from '@nyanpasu/ui/scroll-area'
+import {
+  RegisterContextMenu,
+  RegisterContextMenuContent,
+  RegisterContextMenuTrigger,
+} from '@/components/providers/context-menu-provider'
+import { m } from '@/paraglide/messages'
+import { formatBytes } from '@/utils/format-bytes'
+import { useLockFn } from '@nyanpasu/hooks'
+import {
+  type ClosedConnection,
+  type Connection_Serialize,
+  type ConnectionMetadataFields_Serialize,
+} from '@nyanpasu/rpc/types'
+import { cn } from '@nyanpasu/utils'
+import { ruleLabel } from '../../../_modules/traffic-filters'
+import { RelativeTimeCell } from './cells'
+import type { ConnectionRow } from './use-connection-rows'
+
+// Keys added by ConnectionRow, plus the two wrapper fields, that should not
+// be rendered as their own dialog row: `metadata` and `_extra` get their own
+// sections below.
+const INTERNAL_KEYS = new Set([
+  'downloadSpeed',
+  'uploadSpeed',
+  'startMs',
+  'metadata',
+  '_extra',
+])
+
+const FIELD_LABELS = {
+  id: m.connections_field_id,
+  upload: m.connections_field_upload,
+  download: m.connections_field_download,
+  start: m.connections_field_start,
+  chains: m.connections_field_chains,
+  rule: m.connections_field_rule,
+  rulePayload: m.connections_field_rule_payload,
+  network: m.connections_field_network,
+  type: m.connections_field_type,
+  host: m.connections_field_host,
+  sourceIP: m.connections_field_source_ip,
+  sourcePort: m.connections_field_source_port,
+  destinationIP: m.connections_field_destination_ip,
+  destinationPort: m.connections_field_destination_port,
+  destinationIPASN: m.connections_field_destination_ip_asn,
+  sourceGeoIP: m.connections_field_source_geo_ip,
+  destinationGeoIP: m.connections_field_destination_geo_ip,
+  process: m.connections_field_process,
+  processPath: m.connections_field_process_path,
+  dnsMode: m.connections_field_dns_mode,
+  dscp: m.connections_field_dscp,
+  inboundIP: m.connections_field_inbound_ip,
+  inboundName: m.connections_field_inbound_name,
+  inboundPort: m.connections_field_inbound_port,
+  inboundUser: m.connections_field_inbound_user,
+  remoteDestination: m.connections_field_remote_destination,
+  sniffHost: m.connections_field_sniff_host,
+  specialProxy: m.connections_field_special_proxy,
+  specialRules: m.connections_field_special_rules,
+} satisfies Partial<
+  Record<
+    | Exclude<keyof Connection_Serialize, 'metadata' | '_extra'>
+    | keyof ConnectionMetadataFields_Serialize,
+    () => string
+  >
+>
+
+// Fields only a closed record has
+const CLOSED_FIELD_LABELS = {
+  source: m.connections_column_source,
+  closed: m.connections_column_closed_time,
+}
+
+// Fields the core adds later have no message yet, so show the key itself
+function fieldLabel(key: string) {
+  if (Object.hasOwn(FIELD_LABELS, key)) {
+    return FIELD_LABELS[key as keyof typeof FIELD_LABELS]()
+  }
+
+  if (Object.hasOwn(CLOSED_FIELD_LABELS, key)) {
+    return CLOSED_FIELD_LABELS[key as keyof typeof CLOSED_FIELD_LABELS]()
+  }
+
+  return sentenceCase(key)
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function formatValue(key: string, value: any): React.ReactNode {
+  if (Array.isArray(value)) {
+    return <span>{value.join(' / ')}</span>
+  }
+
+  const k = key.toLowerCase()
+
+  if (k.includes('speed')) {
+    return <span>{formatBytes(value)}/s</span>
+  }
+
+  if (k.includes('download') || k.includes('upload')) {
+    return <span>{formatBytes(value)}</span>
+  }
+
+  if (k.includes('port') || k === 'id' || k.includes('ip')) {
+    return <span>{value}</span>
+  }
+
+  if (typeof value === 'string' && value.includes('T')) {
+    const date = parseISO(value)
+    if (isValid(date)) {
+      return <RelativeTimeCell ms={date.getTime()} />
+    }
+  }
+
+  // An unknown (`_extra`) field's value can itself be a nested JSON object.
+  if (value !== null && typeof value === 'object') {
+    return <span>{JSON.stringify(value)}</span>
+  }
+
+  return <span>{String(value)}</span>
+}
+
+// Memoized: a new sample re-renders only the fields whose values changed,
+// while relative times follow the tick on their own.
+const RowRender = memo(function RowRender({
+  label,
+  value,
+}: {
+  label: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  value: any
+}) {
+  const key = label.toLowerCase()
+
+  return (
+    <>
+      <div className="w-fit text-sm font-semibold">{fieldLabel(label)}</div>
+      <div
+        className={cn(
+          'text-sm break-all',
+          (key === 'id' ||
+            key.includes('ip') ||
+            key.includes('port') ||
+            key.includes('destination') ||
+            key.includes('path')) &&
+            'font-mono',
+        )}
+      >
+        {formatValue(key, value)}
+      </div>
+    </>
+  )
+})
+
+// A connection's fields as dialog rows, keyed for `RowRender`'s labels.
+type DetailFields = Array<[key: string, value: unknown]>
+
+export type ConnectionDetail = {
+  fields: DetailFields
+  metadata?: DetailFields
+  // The connection is gone: a closed record, or a live connection's last
+  // sample kept after it closed.
+  closed: boolean
+  // The rule the connection matched, as the rules and traffic pages name it.
+  ruleLabel: string
+  // The row's id in the table that opened the dialog, to focus on return.
+  rowId: string
+}
+
+const isShown = (value: unknown) =>
+  value !== undefined && value !== null && value !== ''
+
+export function activeConnectionDetail(
+  row: ConnectionRow,
+  closed: boolean,
+  rowId: string,
+): ConnectionDetail {
+  return {
+    fields: [
+      ...Object.entries(row).filter(
+        ([key, value]) => !INTERNAL_KEYS.has(key) && isShown(value),
+      ),
+      ...Object.entries(row._extra).filter(
+        ([, value]) => value !== undefined && value !== null,
+      ),
+    ],
+    metadata: [
+      ...Object.entries(row.metadata ?? {}).filter(
+        ([key, value]) => key !== '_extra' && isShown(value),
+      ),
+      ...Object.entries(row.metadata?._extra ?? {}).filter(
+        ([, value]) => value !== undefined && value !== null,
+      ),
+    ],
+    closed,
+    ruleLabel: ruleLabel(row.rule, row.rulePayload),
+    rowId,
+  }
+}
+
+export function closedConnectionDetail(
+  row: ClosedConnection,
+  rowId: string,
+): ConnectionDetail {
+  const { dimensions } = row
+
+  return {
+    fields: (
+      [
+        ['id', row.id],
+        ['host', dimensions.target],
+        ['chains', dimensions.chains],
+        ['rule', dimensions.rule.kind],
+        ['rulePayload', dimensions.rule.payload],
+        ['type', dimensions.protocol],
+        ['source', dimensions.source],
+        ['process', dimensions.process],
+        ['upload', row.bytes.upload],
+        ['download', row.bytes.download],
+        // ISO strings, so `formatValue` shows them as times
+        ['start', new Date(row.started_at).toISOString()],
+        ['closed', new Date(row.closed_at).toISOString()],
+      ] satisfies DetailFields
+    ).filter(([, value]) => isShown(value)),
+    closed: true,
+    ruleLabel: ruleLabel(dimensions.rule.kind, dimensions.rule.payload),
+    rowId,
+  }
+}
+
+// One dialog for the whole table, selected by connection id: a dialog owned by
+// a virtualized row would follow the row's position, and every row would build
+// its hidden dialog content on each sample. Memoized, so a sample re-renders it
+// only while it shows that connection.
+export const ConnectionDetailModal = memo(function ConnectionDetailModal({
+  detail,
+  onClose,
+  onCloseConnection,
+  onLocateRule,
+  onViewRuleUsage,
+}: {
+  detail?: ConnectionDetail
+  onClose: () => void
+  onCloseConnection?: () => Promise<unknown>
+  onLocateRule?: (detail: ConnectionDetail) => void
+  onViewRuleUsage?: (detail: ConnectionDetail) => void
+}) {
+  const handleCloseConnection = useLockFn(async () => {
+    // frist close the dialog to avoid showing stale data when the deletion is slow
+    onClose()
+
+    await onCloseConnection?.()
+  })
+
+  return (
+    <Dialog
+      open={detail !== undefined}
+      onOpenChange={(open) => {
+        if (!open) {
+          onClose()
+        }
+      }}
+    >
+      <DialogContent divider size="xl">
+        {detail && (
+          <>
+            <DialogHeader className="flex-row items-center gap-2">
+              <DialogTitle>{m.connections_view_details()}</DialogTitle>
+
+              {detail.closed && (
+                <Badge size="sm" variant="neutral">
+                  {m.connections_tab_closed()}
+                </Badge>
+              )}
+            </DialogHeader>
+
+            <DialogBody className="p-0">
+              <ScrollArea className="max-h-[70vh] select-text">
+                <div className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2 p-4">
+                  {detail.fields.map(([key, value]) => (
+                    <RowRender key={key} label={key} value={value} />
+                  ))}
+
+                  {detail.metadata && (
+                    <>
+                      <h3 className="col-span-2 pt-4 pb-1 text-base font-semibold">
+                        {m.connections_field_metadata()}
+                      </h3>
+
+                      {detail.metadata.map(([key, value]) => (
+                        <RowRender key={key} label={key} value={value} />
+                      ))}
+                    </>
+                  )}
+                </div>
+              </ScrollArea>
+            </DialogBody>
+
+            <DialogFooter className="gap-2">
+              {/* The jumps sit apart at the start while closing stays at the
+                  end. A jump closes the dialog first, so it does not stay over
+                  the next page. */}
+              {(onLocateRule || onViewRuleUsage) && (
+                <div
+                  className="mr-auto flex gap-2"
+                  data-slot="connections-detail-jumps"
+                >
+                  {onLocateRule && (
+                    <Button
+                      variant="basic"
+                      onClick={() => {
+                        onClose()
+                        onLocateRule(detail)
+                      }}
+                    >
+                      {m.connections_locate_rule()}
+                    </Button>
+                  )}
+
+                  {onViewRuleUsage && (
+                    <Button
+                      variant="basic"
+                      onClick={() => {
+                        onClose()
+                        onViewRuleUsage(detail)
+                      }}
+                    >
+                      {m.connections_view_rule_usage()}
+                    </Button>
+                  )}
+                </div>
+              )}
+
+              {!detail.closed && onCloseConnection && (
+                <Button onClick={handleCloseConnection}>
+                  {m.connections_close_connection()}
+                </Button>
+              )}
+
+              <DialogClose variant="flat">{m.common_close()}</DialogClose>
+            </DialogFooter>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+})
+
+export default function TableRow({
+  onDoubleClick,
+  onViewDetails,
+  onCloseConnection,
+  ...props
+}: ComponentProps<'tr'> & {
+  onViewDetails: () => void
+  // Absent for a connection that is already closed
+  onCloseConnection?: () => void
+}) {
+  return (
+    <RegisterContextMenu>
+      <RegisterContextMenuTrigger asChild>
+        <tr
+          onDoubleClick={(e) => {
+            onDoubleClick?.(e)
+            onViewDetails()
+          }}
+          {...props}
+        />
+      </RegisterContextMenuTrigger>
+
+      <RegisterContextMenuContent>
+        <ContextMenuItem onSelect={onViewDetails}>
+          <ChatInfoRounded className="size-4" />
+          <span>{m.connections_view_details()}</span>
+        </ContextMenuItem>
+
+        {onCloseConnection && (
+          <ContextMenuItem onSelect={onCloseConnection}>
+            <CloseRounded className="size-4" />
+            <span>{m.connections_close_connection()}</span>
+          </ContextMenuItem>
+        )}
+      </RegisterContextMenuContent>
+    </RegisterContextMenu>
+  )
+}

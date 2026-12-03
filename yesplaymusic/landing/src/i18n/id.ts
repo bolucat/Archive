@@ -2,13 +2,13 @@ import type zh from './zh';
 
 const id: typeof zh = {
   htmlLang: 'id',
-  title: 'YesPlayMusic — Pemutar musik elegan untuk koleksi Anda sendiri',
-  description: 'Pemutar musik desktop berdesain menawan. File lokal, server media, dan plugin pihak ketiga: semua musik Anda di satu tempat. Untuk macOS, Windows, dan Linux.',
+  title: 'YesPlayMusic — Semua musik Anda, dalam satu pemutar yang apik.',
+  description: 'YesPlayMusic adalah pemutar musik desktop lintas platform yang bersumber terbuka untuk macOS, Windows, dan Linux. Dirancang dengan antarmuka yang bersih dan digarap dengan cermat, aplikasi ini menyatukan pustaka lokal dan sumber musik berbasis plugin di satu tempat — tanpa kerumitan yang mengganggu. Baik saat memutar koleksi pribadi maupun memperluas kemampuan dengan plugin, YesPlayMusic menjaga fokus tetap pada musik Anda.',
   nav: { download: 'Unduh' },
   hero: {
-    title: ['Pemutar musik elegan', 'untuk koleksi Anda sendiri'],
+    title: ['Semua musik Anda,', 'dalam satu pemutar yang apik.'],
     titlePunct: '',
-    subtitle: ['File lokal, server media, dan plugin pihak ketiga. Semua musik Anda di satu tempat.', 'Untuk macOS, Windows, dan Linux'],
+    subtitle: ['Pemutar musik desktop sumber terbuka', 'untuk macOS, Windows, dan Linux — dengan dukungan plugin.'],
     download: 'Unduh gratis',
     local: 'Musik lokal',
     morePlugins: 'Plugin lainnya',
@@ -66,23 +66,16 @@ const id: typeof zh = {
       { name: 'Nama produk', body: 'Satu kalimat tentang fungsi produk ini dan untuk siapa', href: '#' },
     ],
   },
-  footer: { license: 'Sumber terbuka di bawah lisensi GPL-3.0', links: ['GitHub', 'Panduan plugin', 'Catatan rilis', 'Masukan'] },
-  modal: {
-    title: 'Unduh YesPlayMusic',
-    pickOs: 'Pilih sistem operasi',
-    pickWin: 'Installer atau portabel?',
-    pickLinux: 'Pilih arsitektur',
-    setup: 'Installer (.exe)',
-    portable: 'Portabel (.zip)',
-    smartscreen: 'Installer belum ditandatangani secara digital. Jika SmartScreen muncul, klik "Info selengkapnya → Tetap jalankan".',
-    linuxNote: 'Memerlukan libmpv: sudo apt install libmpv2',
-    close: 'Tutup',
-    cta: { mac: 'Unduh untuk macOS', winSetup: 'Unduh installer Windows', winPortable: 'Unduh versi portabel', linuxX64: 'Unduh untuk Linux (x64)', linuxArm64: 'Unduh untuk Linux (arm64)' },
-    os: { mac: ['macOS', 'macOS 12+'], win: ['Windows', '10 / 11'], linux: ['Linux', 'x64 / arm64'] },
-    pickMac: 'Pilih chip Mac',
-    macArm64: 'Apple Silicon (seri M)',
-    macIntel: 'Intel',
-    latestRelease: 'Lihat rilis terbaru di GitHub',
+  download: {
+    label: 'UNDUH',
+    title: 'Pilih platform Anda',
+    installVia: 'Atau instal lewat {tool}',
+    platforms: [
+      { os: 'macOS', detail: 'macOS 12+', assets: [{ label: 'Apple Silicon', url: '/download/macos.dmg' }, { label: 'Intel', url: '/download/macos-x64.dmg' }], installCmd: 'brew install --cask yesplaymusic' },
+      { os: 'Windows', detail: 'Windows 10 / 11', assets: [{ label: 'x64', url: '/download/windows-x64-setup.exe' }, { label: 'ARM64', url: '/download/windows-arm64-setup.exe' }], note: 'Installer belum memiliki code signing; jika SmartScreen memperingatkan, klik “More info → Run anyway”.', installCmd: 'winget install qier222.YesPlayMusic' },
+      { os: 'Linux', detail: 'x64 / arm64', assets: [{ label: 'x64', url: '/download/linux-x64.tar.gz' }, { label: 'ARM64', url: '/download/linux-arm64.tar.gz' }], noteBefore: 'Memerlukan libmpv2. Pasang dengan manajer paket distribusi Anda, misalnya:', noteCmd: 'sudo apt install libmpv2', noteAfter: 'Di distribusi lama, nama paketnya libmpv1.', installCmd: 'flatpak install flathub io.github.qier222.YesPlayMusic' },
+    ],
   },
+  footer: { license: 'Sumber terbuka di bawah lisensi GPL-3.0', links: ['GitHub', 'Panduan plugin', 'Catatan rilis', 'Masukan'] },
 };
 export default id;

@@ -2,7 +2,7 @@
 import ContentLoading from '@/features/files/electron/ContentLoading.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { listen } from '@tauri-apps/api/event'
-import { ArrowDownUp, FolderOpen, SlidersHorizontal, AppWindow, Globe, Database, HardDrive, Info, Download, Sparkles, ArrowLeft, ChevronsLeft, ChevronsRight, Monitor, Sun, Moon, ChevronRight, ChevronDown, Plus, Bot, Play, Volume2, Subtitles, Keyboard, Languages, Film, Layers, MessageSquare, CircleUserRound, RefreshCw, ExternalLink } from 'lucide-vue-next'
+import { ArrowDownUp, FolderOpen, SlidersHorizontal, AppWindow, Globe, Database, HardDrive, Info, Download, Sparkles, ArrowLeft, ChevronsLeft, ChevronsRight, Monitor, Sun, Moon, ChevronRight, ChevronDown, Plus, Bot, Play, Volume2, Subtitles, Keyboard, Languages, Film, Layers, MessageSquare, CircleUserRound, RefreshCw, ExternalLink, Trophy, LockKeyhole } from 'lucide-vue-next'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { SwitchRoot, SwitchThumb } from 'reka-ui'
 import { toast } from 'vue-sonner'
@@ -11,6 +11,8 @@ import IntelligenceSettings from '@/features/intelligence/IntelligencePreference
 import TransferSettings from '@/features/files/drive/TransferSettings.vue'
 import NetworkProxySettings from '@/features/sources/NetworkProxySettings.vue'
 import MacPlaybackPreferences from '@/features/settings/MacPlaybackPreferences.vue'
+import AppIconPreferences from '@/features/settings/AppIconPreferences.vue'
+import { appIcons } from '@/features/settings/appIcons'
 import LibraryPreferences from '@/features/settings/LibraryPreferences.vue'
 import LanguagePreferences from '@/features/settings/LanguagePreferences.vue'
 import DanmakuPreferences from '@/features/settings/DanmakuPreferences.vue'
@@ -25,21 +27,32 @@ import AppFrame from '@/components/AppFrame.vue'
 import WindowBar from '@/components/WindowBar.vue'
 import { Button } from '@/components/ui/button'
 import { useSettingsStore } from '@/stores/settings'
+import { membershipBillingPeriod, useMembershipStore } from '@/stores/membership'
 import { useI18n } from '@/lib/i18n'
 import { asAppError, checkAppUpdate, installAppUpdate, isNative, onAppUpdateProgress, revealData, runtimeInfo, exportMigration, importMigration, inspectMigration, openWebsite } from '@/platform/native'
 import type { AppUpdateInfo, AppUpdateProgress, RuntimeInfo, SettingsPatch, Theme, Language } from '@/platform/contracts'
 const settings = useSettingsStore()
+const membership = useMembershipStore()
+const settingsAccount = computed(() => membership.accounts.find(account => account.id === membership.selectedId))
+const membershipTitle = computed(() => ({
+  standard: 'BoxPlayer Pro',
+  all: en.value ? 'All-platform Pro' : '全平台 Pro',
+  desktop: en.value ? 'Desktop Pro' : '桌面 Pro',
+  apple: 'Apple Pro',
+  android: 'Android Pro',
+})[membership.tier])
+const proIcons = computed(() => membership.tier === 'all' || membership.tier === 'desktop')
 const { t } = useI18n()
 const migrationResult=ref('')
 async function inspect(){try{const result=await inspectMigration();if(result)migrationResult.value=`${result.sourceVersion} · `+Object.entries(result.tables).map(([name,count])=>`${name}: ${count}`).join(' · ')}catch(error){toast.error(asAppError(error).message)}}
 
-// Keep the common settings first and AI & Intelligence immediately below them.
 const panelGroups = [
   {
     id: 'base',
     zh: '',
     en: '',
     items: [
+      { id: 'sync', zh: '同步', en: 'Sync', icon: RefreshCw, tint: 'teal' },
       { id: 'general', label: 'general' as const, icon: SlidersHorizontal, tint: 'gray' },
       { id: 'language', zh: '语言', en: 'Language', icon: Languages, tint: 'blue' },
     ],
@@ -79,7 +92,6 @@ const panelGroups = [
     zh: '其他',
     en: 'Others',
     items: [
-      { id: 'sync', zh: '同步', en: 'Sync', icon: RefreshCw, tint: 'teal' },
       { id: 'media-library', zh: '媒体库', en: 'Media library', icon: Film, tint: 'red' },
       { id: 'series-versions', zh: '系列与版本', en: 'Series & versions', icon: Layers, tint: 'teal' },
       { id: 'account', zh: '账号', en: 'Account', icon: CircleUserRound, tint: 'blue' },
@@ -124,8 +136,30 @@ const collapsed=ref(false)
 const providerPanel=computed(()=>selectedPanel.value==='providers'||selectedPanel.value==='add-provider')
 const activePanel=computed(()=>panels.find(panel=>panel.id===selectedPanel.value)!)
 const en=computed(()=>settings.value.language==='en')
+const membershipPeriodLabel = computed(() => {
+  const period = membershipBillingPeriod(membership.membership)
+  if (!period) return ''
+  return (en.value ? { lifetime: 'Lifetime', yearly: 'Yearly', monthly: 'Monthly' }
+    : { lifetime: '终身', yearly: '包年', monthly: '包月' })[period]
+})
+const membershipAction = computed(() => {
+  if (membership.loading || membership.accountsLoading) return en.value ? 'Loading' : '加载中'
+  if (membership.membership?.isPro || membership.error || membership.accountsError) {
+    return en.value ? 'View plan' : '查看订阅'
+  }
+  return en.value ? 'Unlock Pro' : '解锁 Pro'
+})
+const settingsAccountTitle = computed(() => settingsAccount.value || membership.accountsLoading || membership.accountsError
+  ? (en.value ? 'Account' : '账号')
+  : (en.value ? 'Sign in' : '登录'))
+
 async function close() { if(isNative()) {try {await getCurrentWindow().close()} catch(e) {toast.error(asAppError(e).message)}} }
 const info = ref<RuntimeInfo>()
+const supportsAppIcons = computed(() => ['macos', 'windows', 'linux'].includes(info.value?.platform ?? ''))
+const selectedAppIcon = computed(() => settings.value.appIcon ?? 'default')
+const settingsBrandIcon = computed(() => supportsAppIcons.value
+  ? (appIcons.find(icon => icon.id === selectedAppIcon.value) ?? appIcons[0]).src
+  : '/app-icon.png')
 async function save(patch: SettingsPatch) { try { await settings.save(patch); toast.success(t('saved')) } catch (e) { toast.error(asAppError(e).message) } }
 async function migrate(kind: 'import' | 'export') { try { const result = kind === 'import' ? await importMigration() : await exportMigration(); if (result) { if(typeof result==='object')migrationResult.value=`${result.applied?'已导入':'已导入过，未重复写入'} · ${result.mediaCount||0} 个视频 · ${result.sourceCount} 个本地来源 · ${result.positionCount} 条进度`;if(typeof result==='object'&&result.preferences){for(const [key,value]of Object.entries(result.preferences)){if(localStorage.getItem(key)===null)localStorage.setItem(key,value)}window.dispatchEvent(new Event('boxplayer:series-preferences'));window.dispatchEvent(new Event('boxplayer:general-preferences'))}toast.success(t('migrationDone')) } } catch (e) { toast.error(asAppError(e).message) } }
 async function reveal() { try { await revealData() } catch (e) { toast.error(asAppError(e).message) } }
@@ -191,10 +225,28 @@ onUnmounted(() => { disposed=true;stopPanelListener?.();stopUpdateProgressListen
   <AppFrame>
     <div class="settings-layout" :class="{'settings-collapsed':collapsed}">
       <aside class="settings-nav">
-        <WindowBar :controls="false" class="settings-brand-header"><div class="settings-brand-title"><img src="/app-icon.png" alt="" width="25" height="25"/><strong v-if="!collapsed">BoxPlayer</strong><button class="settings-collapse" :aria-label="collapsed?t('expand'):t('collapse')" @click="collapsed=!collapsed"><component :is="collapsed?ChevronsRight:ChevronsLeft" :size="17"/></button></div></WindowBar>
+        <WindowBar :controls="false" class="settings-brand-header"><div class="settings-brand-title"><img :src="settingsBrandIcon" alt="" width="25" height="25"/><strong v-if="!collapsed">BoxPlayer</strong><button class="settings-collapse" :aria-label="collapsed?t('expand'):t('collapse')" @click="collapsed=!collapsed"><component :is="collapsed?ChevronsRight:ChevronsLeft" :size="17"/></button></div></WindowBar>
         <button class="settings-back" :title="t('back')" @click="close"><ArrowLeft :size="17"/><span v-if="!collapsed">{{t('back')}}</span></button>
         <div v-if="!collapsed" class="settings-nav-caption">{{t('settings')}}</div>
         <nav :aria-label="t('preferences')">
+          <div v-if="!collapsed" class="settings-membership-rows">
+            <button data-glass-control="off" class="settings-membership-row" @click="accountOpen=true">
+              <span class="settings-membership-icon" :class="{ 'is-pro': membership.tier !== 'standard' }" aria-hidden="true">
+                <component :is="membership.tier === 'standard' ? LockKeyhole : Trophy" :size="15" />
+              </span>
+              <div class="settings-membership-copy">
+                <strong>{{ membershipTitle }}</strong>
+                <small v-if="membershipPeriodLabel">{{ membershipPeriodLabel }}</small>
+              </div>
+              <span>{{ membershipAction }}</span>
+              <ChevronRight :size="14" aria-hidden="true" />
+            </button>
+            <button data-glass-control="off" class="settings-membership-row" @click="accountOpen=true">
+              <strong>{{ settingsAccountTitle }}</strong>
+              <span v-if="settingsAccount" :title="settingsAccount.name">{{ settingsAccount.name }}</span>
+              <ChevronRight :size="14" aria-hidden="true" />
+            </button>
+          </div>
           <div v-for="group in panelGroups" :key="group.id" class="settings-nav-group" :data-testid="'settings-group-' + group.id">
             <div v-if="group.zh && !collapsed" class="settings-nav-group-title">{{ en ? group.en : group.zh }}</div>
             <div v-else-if="group.zh && collapsed" class="settings-nav-group-divider" aria-hidden="true" />
@@ -227,6 +279,15 @@ onUnmounted(() => { disposed=true;stopPanelListener?.();stopUpdateProgressListen
               <section class="settings-section"><h2>{{t('appearance')}}</h2><div class="settings-card">
                 <label class="setting-row"><span>{{en?'Interface language':'界面语言'}}</span><span class="settings-select"><select :value="settings.value.language" data-testid="language" @change="save({ language: ($event.target as HTMLSelectElement).value as Language })"><option value="zh-CN">简体中文</option><option value="en">English</option></select><ChevronDown :size="14"/></span></label>
                 <div class="setting-row"><span>{{t('theme')}}</span><div class="settings-segment" role="radiogroup" :aria-label="t('theme')"><button v-for="option in ([{value:'system',label:t('system'),icon:Monitor},{value:'light',label:t('light'),icon:Sun},{value:'dark',label:t('dark'),icon:Moon}] as const)" :key="option.value" type="button" role="radio" :aria-checked="settings.value.theme===option.value" :data-testid="'theme-'+option.value" @click="save({theme:option.value as Theme})"><component :is="option.icon" :size="15"/>{{option.label}}</button></div></div>
+                <AppIconPreferences
+                  v-if="supportsAppIcons"
+                  :selected="selectedAppIcon"
+                  :dock="info?.platform === 'macos'"
+                  :english="en"
+                  :saving="settings.saving"
+                  :has-pro="proIcons"
+                  @select="save({ appIcon: $event })"
+                />
               </div></section>
               <section class="settings-section"><h2>{{en?'Accounts & library':'账号与媒体库'}}</h2><div class="settings-card">
                 <label class="setting-row"><span>{{en?'Automatically check in to Aliyun web accounts':'自动签到阿里网页账号'}}</span><SwitchRoot class="settings-switch" :model-value="!!settings.value.autoSign" @update:model-value="save({autoSign:$event})"><SwitchThumb class="settings-switch-thumb"/></SwitchRoot></label>
@@ -236,7 +297,7 @@ onUnmounted(() => { disposed=true;stopPanelListener?.();stopUpdateProgressListen
               </div></section>
               <section class="settings-section"><h2>{{en?'Help & support':'帮助与支持'}}</h2><div class="settings-card">
                 <div class="setting-row"><span>{{en?'Help center':'帮助中心'}}</span><Button variant="outline" :disabled="settings.preview" @click="openSupport('help')"><ExternalLink :size="14"/>{{en?'Open':'打开'}}</Button></div>
-                <div class="setting-row"><span>{{en?'Feedback & support tickets':'反馈与工单支持'}}</span><Button variant="outline" :disabled="settings.preview" @click="openSupport('feedback')"><ExternalLink :size="14"/>{{en?'Open support page':'打开支持页面'}}</Button></div>
+                <div class="setting-row"><span>{{en?'Support Tickets':'工单支持'}}</span><Button variant="outline" :disabled="settings.preview" @click="openSupport('feedback')"><ExternalLink :size="14"/>{{en?'Open support page':'打开支持页面'}}</Button></div>
               </div></section>
             </template>
             <MacPlaybackPreferences v-if="playbackMode" :mode="playbackMode" />
@@ -271,7 +332,7 @@ onUnmounted(() => { disposed=true;stopPanelListener?.();stopUpdateProgressListen
             <div class="settings-card about-card">
               <div class="about-header">
                 <div class="about-identity">
-                  <img src="/app-icon.png" alt="BoxPlayer" width="44" height="44" class="about-app-icon" />
+                  <img :src="settingsBrandIcon" alt="BoxPlayer" width="44" height="44" class="about-app-icon" />
                   <div class="about-title-block">
                     <div class="about-app-name">BoxPlayer</div>
                     <div class="about-app-version" data-testid="about-version">{{en?'Version':'版本'}} v{{info?.version??updateInfo?.currentVersion??'6.0.0'}}</div>
@@ -359,3 +420,24 @@ onUnmounted(() => { disposed=true;stopPanelListener?.();stopUpdateProgressListen
     </div>
   </AppFrame>
 </template>
+
+<style scoped>
+.settings-membership-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding-bottom: 12px; }
+.settings-membership-row {
+  display: flex; align-items: center; gap: 8px;
+  min-height: var(--settings-row-min-height); padding: 4px 12px; border-radius: 24px;
+  background: color-mix(in srgb, currentColor 7%, transparent); text-align: start;
+}
+.settings-membership-row:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.settings-membership-row strong { margin-inline-end: auto; }
+.settings-membership-row svg { flex: none; opacity: .65; }
+.settings-membership-row .settings-membership-icon {
+  display: grid; place-items: center; flex: none; width: 26px; height: 26px;
+  border-radius: 8px; color: white; background: #61656d; opacity: 1;
+}
+.settings-membership-icon.is-pro { background: #ab5412; }
+.settings-membership-icon svg { opacity: 1; }
+.settings-membership-copy { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.2; }
+.settings-membership-copy small { opacity: .76; }
+.settings-membership-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .76; }
+</style>

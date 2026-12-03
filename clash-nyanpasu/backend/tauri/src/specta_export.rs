@@ -94,6 +94,9 @@ pub(crate) fn build_specta_builder() -> (String, tauri_specta::Builder<tauri::Wr
             commands::system::core::inspect_updater,
             commands::system::core::inspect_updater_summary,
             ipc::system::core::get_core_version,
+            ipc::system::app_dirs::get_storage_locations,
+            ipc::system::app_dirs::measure_storage_usage,
+            ipc::settings::backup::list_config_backups,
             commands::settings::app::get_app_settings,
             commands::settings::app::get_app_config,
             commands::settings::clash::get_clash_settings,
@@ -184,7 +187,9 @@ pub(crate) fn build_specta_builder() -> (String, tauri_specta::Builder<tauri::Wr
             ipc::system::os::open_app_config_dir,
             ipc::system::os::open_app_data_dir,
             ipc::system::os::open_backups_dir,
+            ipc::system::os::open_config_backup,
             ipc::settings::backup::create_config_backup,
+            ipc::settings::backup::delete_config_backup,
             ipc::system::os::open_logs_dir,
             ipc::system::os::open_web_url,
             ipc::remote::open_remote_access_certificate,
@@ -708,7 +713,7 @@ mod tests {
     #[test]
     fn tray_icon_wire_mode_matches_existing_schema() {
         use nyanpasu_rpc_protocol::values::TrayIcon;
-        let expected = ["normal", "tun", "system_proxy"];
+        let expected = ["normal", "tun", "system_proxy", "transparent_proxy"];
         assert_eq!(TrayIcon::default().as_str(), expected[0]);
         assert_eq!(TrayIcon::all_supported().len(), expected.len());
         for (mode, expected) in TrayIcon::all_supported().iter().zip(expected) {
@@ -729,9 +734,16 @@ mod tests {
         builder.export(Typescript::default(), &path).unwrap();
         let generated = std::fs::read_to_string(path).unwrap();
         let declaration = exported_type(&generated, "TrayIcon");
+        // The union is wrapped once it outgrows a line, with each variant's
+        // doc comment before it.
+        let mut declaration = declaration[..=declaration.find(';').unwrap()].to_owned();
+        while let Some(start) = declaration.find("/**") {
+            let end = start + declaration[start..].find("*/").unwrap() + 2;
+            declaration.replace_range(start..end, "");
+        }
         assert_eq!(
-            declaration.lines().next().unwrap(),
-            "export type TrayIcon = \"normal\" | \"tun\" | \"system_proxy\";"
+            declaration.split_whitespace().collect::<Vec<_>>().join(" "),
+            "export type TrayIcon = \"normal\" | \"tun\" | \"system_proxy\" | \"transparent_proxy\";"
         );
     }
 

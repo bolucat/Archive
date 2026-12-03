@@ -2,15 +2,20 @@ import { startCase } from 'es-toolkit/compat'
 import { AnimatePresence } from 'motion/react'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@nyanpasu/ui/button'
-import { Card, CardContent, CardFooter, CardHeader } from '@nyanpasu/ui/card'
+import { Collapsible, CollapsibleContent } from '@nyanpasu/ui/collapsible'
+import { CopyButton } from '@nyanpasu/ui/copy-button'
 import {
-  Modal,
-  ModalClose,
-  ModalContent,
-  ModalTitle,
-  ModalTrigger,
-} from '@nyanpasu/ui/modal'
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@nyanpasu/ui/dialog'
 import { ScrollArea } from '@nyanpasu/ui/scroll-area'
+import { HighlightedCode } from '@/components/ui/highlighted-code'
 import { m } from '@/paraglide/messages'
 import { rpc } from '@/services/rpc'
 import { formatError } from '@/utils'
@@ -24,7 +29,6 @@ import type {
   CoreState,
   CoreType,
 } from '@nyanpasu/rpc/types'
-import { cn } from '@nyanpasu/utils'
 import {
   SettingsCard,
   SettingsCardAnimatedItem,
@@ -107,13 +111,7 @@ const ServiceDetailSection = ({
   )
 }
 
-// Rendered only while expanded: highlighting loads shiki and its WASM engine.
 const ServiceDetailRawJson = ({ code }: { code: string }) => {
-  const [highlighted, setHighlighted] = useState<{
-    code: string
-    html: string
-  }>()
-
   const ref = useRef<HTMLDivElement>(null)
 
   // The block opens below the fields, out of view in a short window.
@@ -121,35 +119,16 @@ const ServiceDetailRawJson = ({ code }: { code: string }) => {
     ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [])
 
-  useEffect(() => {
-    let cancelled = false
-    import('@/utils/shiki')
-      .then(({ highlightJson }) => highlightJson(code))
-      .then((html) => {
-        if (!cancelled) setHighlighted({ code, html })
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [code])
-
   return (
-    <div
-      ref={ref}
-      className={cn(
-        'bg-surface-container-high rounded-medium p-3 text-xs select-text',
-        '[&_.shiki]:bg-transparent! [&_.shiki_span]:bg-transparent!',
-        '[&_pre]:font-mono [&_pre]:leading-relaxed [&_pre]:wrap-anywhere [&_pre]:whitespace-pre-wrap',
-      )}
-      data-slot="service-detail-raw-json"
-    >
-      {highlighted?.code === code ? (
-        <div dangerouslySetInnerHTML={{ __html: highlighted.html }} />
-      ) : (
-        <pre>
-          <code>{code}</code>
-        </pre>
-      )}
+    <div ref={ref} data-slot="service-detail-raw-json">
+      <HighlightedCode
+        code={code}
+        lang="json"
+        className="select-text"
+        contentProps={{
+          className: 'wrap-anywhere whitespace-pre-wrap',
+        }}
+      />
     </div>
   )
 }
@@ -166,26 +145,26 @@ const ServiceDetailButton = () => {
   const rawJson = useMemo(() => JSON.stringify(data, null, 2), [data])
 
   return (
-    <Modal onOpenChange={(open) => open && setShowRawJson(false)}>
-      <ModalTrigger asChild>
+    <Dialog onOpenChange={(open) => open && setShowRawJson(false)}>
+      <DialogTrigger asChild>
         <Button data-slot="system-service-detail-button">
           {m.settings_system_proxy_system_service_ctrl_detail()}
         </Button>
-      </ModalTrigger>
+      </DialogTrigger>
 
-      <ModalContent>
-        <Card
-          className="flex max-h-[90dvh] w-[min(48rem,calc(100vw-2rem))] flex-col"
+      <DialogContent size="2xl" surfaceClassName="max-h-[90dvh]">
+        <div
+          className="flex min-h-0 flex-1 flex-col gap-5"
           data-slot="service-detail"
         >
-          <CardHeader className="shrink-0">
-            <ModalTitle>
+          <DialogHeader>
+            <DialogTitle>
               {m.settings_system_proxy_system_service_ctrl_detail()}
-            </ModalTitle>
-          </CardHeader>
+            </DialogTitle>
+          </DialogHeader>
 
-          <ScrollArea className="min-h-0 flex-1">
-            <CardContent>
+          <DialogBody className="overflow-hidden">
+            <ScrollArea className="min-h-0 flex-1">
               {/* Sections share one label column through subgrid. */}
               <div
                 className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-4"
@@ -270,22 +249,26 @@ const ServiceDetailButton = () => {
                 )}
               </div>
 
-              {showRawJson && <ServiceDetailRawJson code={rawJson} />}
-            </CardContent>
-          </ScrollArea>
+              <Collapsible open={showRawJson}>
+                <CollapsibleContent>
+                  <ServiceDetailRawJson code={rawJson} />
+                </CollapsibleContent>
+              </Collapsible>
+            </ScrollArea>
+          </DialogBody>
 
-          <CardFooter className="shrink-0 gap-2">
-            <ModalClose>{m.common_close()}</ModalClose>
+          <DialogFooter>
+            <DialogClose>{m.common_close()}</DialogClose>
 
             <Button variant="flat" onClick={() => setShowRawJson((v) => !v)}>
               {showRawJson
                 ? m.settings_system_proxy_system_service_ctrl_detail_hide_raw_json()
                 : m.settings_system_proxy_system_service_ctrl_detail_show_raw_json()}
             </Button>
-          </CardFooter>
-        </Card>
-      </ModalContent>
-    </Modal>
+          </DialogFooter>
+        </div>
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -375,47 +358,15 @@ const ServiceUninstallButton = () => {
     </Button>
   )
 }
-// Rendered in the open prompt only: highlighting loads shiki and its WASM
-// engine.
 const ServicePromptCode = ({ code }: { code: string }) => {
-  const [highlighted, setHighlighted] = useState<{
-    code: string
-    html: string
-  }>()
-
-  useEffect(() => {
-    let cancelled = false
-    import('@/utils/shiki')
-      .then(({ highlightShell }) => highlightShell(code))
-      .then((html) => {
-        if (!cancelled) setHighlighted({ code, html })
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [code])
-
-  const className = cn(
-    'overflow-clip rounded select-text',
-    '[&>pre]:overflow-auto [&>pre]:p-2',
-    '[&>pre]:bg-surface-container-lowest!',
-  )
-
-  if (highlighted?.code !== code) {
-    return (
-      <div className={className}>
-        <pre>
-          <code>{code}</code>
-        </pre>
-      </div>
-    )
-  }
-
   return (
-    <div
-      className={className}
-      dangerouslySetInnerHTML={{
-        __html: highlighted.html,
+    <HighlightedCode
+      code={code}
+      lang="bash"
+      variant="outlined"
+      className="select-text"
+      contentProps={{
+        className: 'bg-surface-container-lowest p-2',
       }}
     />
   )
@@ -447,50 +398,52 @@ const ServicePromptButton = () => {
       return `cd "${coreDir}"\n${!isWindows ? 'sudo ' : ''}./nyanpasu-service ${operation}`
     }
     return ''
-  }, [systemService?.status, serviceInstallPrompt, coreDir, platform])
-
-  const handleCopyToClipboard = useLockFn(async () => {
-    if (!userOperationCommands) {
-      return
-    }
-
-    await writeClipboardText(userOperationCommands)
-  })
+  }, [
+    systemService?.status,
+    serviceInstallPrompt,
+    coreDir,
+    platform,
+    isWindows,
+  ])
 
   return (
-    <Modal>
-      <ModalTrigger asChild>
+    <Dialog>
+      <DialogTrigger asChild>
         <Button variant="flat">
           {m.settings_system_proxy_system_service_ctrl_prompt()}
         </Button>
-      </ModalTrigger>
+      </DialogTrigger>
 
-      <ModalContent>
-        <Card className="max-w-3xl min-w-96">
-          <CardHeader>
-            <ModalTitle>
-              {m.settings_system_proxy_system_service_ctrl_manual_prompt()}
-            </ModalTitle>
-          </CardHeader>
+      <DialogContent size="2xl">
+        <DialogHeader>
+          <DialogTitle>
+            {m.settings_system_proxy_system_service_ctrl_manual_prompt()}
+          </DialogTitle>
+        </DialogHeader>
 
-          <CardContent>
-            <p className="leading-6">
-              {m.settings_system_proxy_system_service_ctrl_manual_operation_prompt()}
-            </p>
+        <DialogBody>
+          <p className="leading-6">
+            {m.settings_system_proxy_system_service_ctrl_manual_operation_prompt()}
+          </p>
 
-            <ServicePromptCode code={userOperationCommands} />
-          </CardContent>
+          <ServicePromptCode code={userOperationCommands} />
+        </DialogBody>
 
-          <CardFooter className="gap-2">
-            <Button variant="flat" onClick={handleCopyToClipboard}>
-              {m.common_copy()}
-            </Button>
+        <DialogFooter>
+          <DialogClose>{m.common_close()}</DialogClose>
 
-            <ModalClose>{m.common_close()}</ModalClose>
-          </CardFooter>
-        </Card>
-      </ModalContent>
-    </Modal>
+          <CopyButton
+            variant="flat"
+            disabled={!userOperationCommands}
+            onCopy={async () => {
+              await writeClipboardText(userOperationCommands)
+            }}
+          >
+            {m.common_copy()}
+          </CopyButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 

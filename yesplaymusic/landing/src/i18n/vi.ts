@@ -2,13 +2,13 @@ import type zh from './zh';
 
 const vi: typeof zh = {
   htmlLang: 'vi',
-  title: 'YesPlayMusic — Trình phát nhạc đẹp mắt cho bộ sưu tập của riêng bạn',
-  description: 'Trình phát nhạc máy tính có thiết kế tinh tế. Tệp cục bộ, máy chủ phương tiện, plugin bên thứ ba: mọi bản nhạc của bạn đều ở đây. Hỗ trợ macOS, Windows và Linux.',
+  title: 'YesPlayMusic — Toàn bộ âm nhạc của bạn, trong một trình phát tinh tế.',
+  description: 'YesPlayMusic là trình phát nhạc máy tính mã nguồn mở, đa nền tảng dành cho macOS, Windows và Linux. Được thiết kế với giao diện gọn gàng và chăm chút tỉ mỉ, ứng dụng đưa thư viện nhạc cục bộ cùng các nguồn nhạc từ plugin về chung một nơi — không rườm rà, rối mắt. Dù đang thưởng thức bộ sưu tập cá nhân hay mở rộng trải nghiệm với plugin, YesPlayMusic luôn giữ trọn sự tập trung vào âm nhạc của bạn.',
   nav: { download: 'Tải xuống' },
   hero: {
-    title: ['Trình phát đẹp mắt,', 'phát nhạc của riêng bạn'],
+    title: ['Toàn bộ âm nhạc của bạn,', 'trong một trình phát tinh tế.'],
     titlePunct: '',
-    subtitle: ['Tệp cục bộ, máy chủ phương tiện, plugin bên thứ ba. Mọi bản nhạc của bạn đều ở đây.', 'Hỗ trợ macOS, Windows và Linux'],
+    subtitle: ['Trình phát nhạc máy tính mã nguồn mở', 'cho macOS, Windows và Linux — hỗ trợ plugin.'],
     download: 'Tải miễn phí',
     local: 'Nhạc trên máy',
     morePlugins: 'Thêm plugin',
@@ -66,23 +66,16 @@ const vi: typeof zh = {
       { name: 'Tên sản phẩm', body: 'Một câu giới thiệu sản phẩm làm gì và dành cho ai', href: '#' },
     ],
   },
-  footer: { license: 'Mã nguồn mở theo giấy phép GPL-3.0', links: ['GitHub', 'Hướng dẫn plugin', 'Nhật ký cập nhật', 'Báo lỗi'] },
-  modal: {
-    title: 'Tải YesPlayMusic',
-    pickOs: 'Chọn hệ điều hành',
-    pickWin: 'Bản cài đặt hay bản di động?',
-    pickLinux: 'Chọn kiến trúc',
-    setup: 'Bản cài đặt (.exe)',
-    portable: 'Bản di động (.zip)',
-    smartscreen: 'Trình cài đặt chưa được ký số. Nếu SmartScreen xuất hiện, hãy chọn "Thông tin thêm → Vẫn chạy".',
-    linuxNote: 'Cần có libmpv: sudo apt install libmpv2',
-    close: 'Đóng',
-    cta: { mac: 'Tải cho macOS', winSetup: 'Tải bản cài đặt Windows', winPortable: 'Tải bản di động Windows', linuxX64: 'Tải cho Linux (x64)', linuxArm64: 'Tải cho Linux (arm64)' },
-    os: { mac: ['macOS', 'macOS 12+'], win: ['Windows', '10 / 11'], linux: ['Linux', 'x64 / arm64'] },
-    pickMac: 'Chọn chip Mac',
-    macArm64: 'Apple Silicon (dòng M)',
-    macIntel: 'Intel',
-    latestRelease: 'Xem phiên bản mới nhất trên GitHub',
+  download: {
+    label: 'TẢI VỀ',
+    title: 'Chọn nền tảng của bạn',
+    installVia: 'Hoặc cài qua {tool}',
+    platforms: [
+      { os: 'macOS', detail: 'macOS 12+', assets: [{ label: 'Apple Silicon', url: '/download/macos.dmg' }, { label: 'Intel', url: '/download/macos-x64.dmg' }], installCmd: 'brew install --cask yesplaymusic' },
+      { os: 'Windows', detail: 'Windows 10 / 11', assets: [{ label: 'x64', url: '/download/windows-x64-setup.exe' }, { label: 'ARM64', url: '/download/windows-arm64-setup.exe' }], note: 'Bộ cài chưa có chữ ký số; nếu SmartScreen cảnh báo, hãy bấm “More info → Run anyway”.', installCmd: 'winget install qier222.YesPlayMusic' },
+      { os: 'Linux', detail: 'x64 / arm64', assets: [{ label: 'x64', url: '/download/linux-x64.tar.gz' }, { label: 'ARM64', url: '/download/linux-arm64.tar.gz' }], noteBefore: 'Cần libmpv2. Cài bằng trình quản lý gói của bản phân phối, ví dụ:', noteCmd: 'sudo apt install libmpv2', noteAfter: 'Trên các bản phân phối cũ, gói có tên libmpv1.', installCmd: 'flatpak install flathub io.github.qier222.YesPlayMusic' },
+    ],
   },
+  footer: { license: 'Mã nguồn mở theo giấy phép GPL-3.0', links: ['GitHub', 'Hướng dẫn plugin', 'Nhật ký cập nhật', 'Báo lỗi'] },
 };
 export default vi;
