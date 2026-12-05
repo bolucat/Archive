@@ -1,0 +1,115 @@
+import { accountsList, endpoint, json } from '@/features/sources/transport'
+import type { Account } from '@/features/sources/contracts'
+import { loadCommunitySegments } from './communitySegments'
+
+export type ServerSegment = { kind: 'intro' | 'outro' | 'recap'; start: number; end: number }
+
+export function parseServerSegments(response: unknown): ServerSegment[] {
+  if (!response || typeof response !== 'object' || !('Items' in response) || !Array.isArray(response.Items)) return []
+  const segments: ServerSegment[] = []
+  for (const row of response.Items) {
+    if (!row || (row.Type !== 'Intro' && row.Type !== 'Outro' && row.Type !== 'Recap')) continue
+    const { StartTicks: start, EndTicks: end } = row
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end <= start) continue
+    const kind = row.Type === 'Intro' ? 'intro' : row.Type === 'Outro' ? 'outro' : 'recap'
+    segments.push({ kind, start: start / 10_000_000, end: end / 10_000_000 })
+  }
+  return segments.sort((left, right) => left.start - right.start || right.end - left.end)
+}
+
+export function isJellyfinID(value: string): boolean {
+  return /^[a-f0-9]{32}$/i.test(value.replaceAll('-', ''))
+}
+
+type PlexMarker = { type?: string; startTimeOffset?: number; endTimeOffset?: number }
+type PlexMarkerItem = {
+  ratingKey?: number | string
+  Media?: { id?: number | string; Part?: { key?: string }[] }[]
+  Marker?: PlexMarker[]
+}
+
+function plexSegments(item: PlexMarkerItem | undefined, itemId: string, mediaSourceId: string): ServerSegment[] {
+  if (!item || String(item.ratingKey) !== itemId || !Array.isArray(item.Media) || item.Media.length !== 1) return []
+  const media = item.Media[0]
+  const parts = media?.Part
+  if (!media || !Array.isArray(parts) || parts.length !== 1 || !parts[0]?.key ||
+      String(media.id ?? parts[0].key) !== mediaSourceId || !Array.isArray(item.Marker)) return []
+  const segments: ServerSegment[] = []
+  for (const marker of item.Marker) {
+    if (marker?.type !== 'intro' && marker?.type !== 'credits') continue
+    const { startTimeOffset: start, endTimeOffset: end } = marker
+    if (typeof start !== 'number' || typeof end !== 'number' ||
+        !Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end <= start) continue
+    segments.push({ kind: marker.type === 'intro' ? 'intro' : 'outro', start: start / 1000, end: end / 1000 })
+  }
+  return segments.sort((left, right) => left.start - right.start || right.end - left.end)
+}
+
+type EmbyChapter = { MarkerType?: string; Name?: string; StartPositionTicks?: number }
+type EmbyChapterItem = {
+  Id?: string
+  Chapters?: EmbyChapter[]
+  MediaSources?: { Id?: string; Chapters?: EmbyChapter[] }[]
+}
+
+function embySegments(item: EmbyChapterItem, itemId: string, mediaSourceId: string): ServerSegment[] {
+  if (item?.Id !== itemId || !Array.isArray(item.MediaSources)) return []
+  const sources = item.MediaSources.filter(source => source?.Id === mediaSourceId)
+  if (sources.length !== 1) return []
+  const chapters = sources[0]?.Chapters ?? (item.MediaSources.length === 1 ? item.Chapters : undefined)
+  if (!Array.isArray(chapters)) return []
+  const position = (match: (chapter: EmbyChapter) => boolean) => {
+    const markers = chapters.filter(chapter => chapter && match(chapter))
+    const ticks = markers.length === 1 ? markers[0]?.StartPositionTicks : undefined
+    return typeof ticks === 'number' && Number.isSafeInteger(ticks) && ticks >= 0 ? ticks : undefined
+  }
+  const segments: ServerSegment[] = []
+  const introStart = position(chapter => chapter.MarkerType === 'IntroStart')
+  const introEnd = position(chapter => chapter.MarkerType === 'IntroEnd')
+  const recapStart = position(chapter => chapter.Name === 'Recap (TheIntroDB)')
+  const recapEnd = position(chapter => chapter.Name === 'Recap End (TheIntroDB)')
+  if (introStart !== undefined && introEnd !== undefined && introEnd > introStart) {
+    segments.push({ kind: 'intro', start: introStart / 10_000_000, end: introEnd / 10_000_000 })
+  }
+  if (recapStart !== undefined && recapEnd !== undefined && recapEnd > recapStart) {
+    segments.push({ kind: 'recap', start: recapStart / 10_000_000, end: recapEnd / 10_000_000 })
+  }
+  return segments.sort((left, right) => left.start - right.start)
+}
+
+export async function loadServerSegments(accountId: string, itemId: string, mediaSourceId: string, signal: AbortSignal, communityEnabled = false) {
+  if (!/^[a-zA-Z0-9_-]{1,256}$/.test(itemId)) return []
+  const account = (await accountsList()).find(account => account.id === accountId)
+  if (!account || signal.aborted || !['emby', 'jellyfin', 'plex'].includes(account.providerId)) return []
+  const native = await loadNativeSegments(account, itemId, mediaSourceId, signal).catch(error => {
+    if (communityEnabled) return []
+    throw error
+  })
+  if (native.length || !communityEnabled || signal.aborted) return native
+  return loadCommunitySegments(account, itemId, mediaSourceId, signal)
+}
+
+async function loadNativeSegments(account: Account, itemId: string, mediaSourceId: string, signal: AbortSignal) {
+  const jellyfin = isJellyfinID(itemId) && isJellyfinID(mediaSourceId)
+  const plex = /^[0-9]+$/.test(itemId)
+  if (account.providerId === 'emby' && account.userId) {
+    const path = `Users/${encodeURIComponent(account.userId)}/Items/${encodeURIComponent(itemId)}?Fields=Chapters,MediaSources`
+    const result = await json<EmbyChapterItem>(account, 'GET', endpoint(account, path), undefined, JSON.parse, {}, signal)
+    return embySegments(result, itemId, mediaSourceId)
+  }
+  if (plex && account.providerId === 'plex') {
+    const response = await json<{ MediaContainer?: { Metadata?: PlexMarkerItem[] } }>(account, 'GET',
+      endpoint(account, `library/metadata/${itemId}?includeMarkers=1`), undefined, JSON.parse, { Accept: 'application/json' }, signal)
+    const rows = response?.MediaContainer?.Metadata
+    return Array.isArray(rows) && rows.length === 1 ? plexSegments(rows[0], itemId, mediaSourceId) : []
+  }
+  if (!jellyfin || account.providerId !== 'jellyfin') return []
+  // Jellyfin segments are keyed by the video item's ID, including alternate versions.
+  const response = await json<unknown>(account, 'GET', endpoint(account, `MediaSegments/${encodeURIComponent(mediaSourceId)}`), undefined, JSON.parse, {}, signal)
+  return parseServerSegments(response)
+}
+
+export function activeServerSegment(segments: ServerSegment[], position: number, duration: number): ServerSegment | undefined {
+  if (!Number.isFinite(position) || !Number.isFinite(duration) || duration <= 0) return
+  return segments.find(segment => position >= segment.start && position < segment.end && segment.end <= duration + 0.5)
+}

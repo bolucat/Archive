@@ -52,6 +52,8 @@ struct Config {
     password: String,
     #[serde(default)]
     mount_port: Option<u16>,
+    #[serde(default)]
+    backup_addresses: Vec<String>,
 }
 fn path(value: &str) -> Result<String, AppError> {
     if value.len() > 8192
@@ -120,6 +122,7 @@ impl Config {
             username,
             password,
             mount_port: None,
+            backup_addresses: Vec::new(),
         })
     }
     fn endpoint(&self) -> String {
@@ -134,6 +137,26 @@ impl Config {
         url.set_path(&self.root);
         url.into()
     }
+    fn routes(&self) -> Result<Vec<Self>, AppError> {
+        let mut routes = vec![self.clone()];
+        if self.backup_addresses.len() > MAX_BACKUPS {
+            return Err(invalid());
+        }
+        let base = url::Url::parse(&self.endpoint()).map_err(|_| invalid())?;
+        for address in &self.backup_addresses {
+            let url = backup_url(&base, address)?;
+            let mut route = self.clone();
+            route.host = url.host_str().ok_or_else(invalid)?.trim_matches(['[', ']']).into();
+            route.port = url.port().unwrap_or(match self.provider.as_str() {
+                "smb" => 445,
+                "nfs" => 2049,
+                _ => 21,
+            });
+            routes.push(route);
+        }
+        Ok(routes)
+    }
+
     fn full(&self, relative: &str) -> Result<String, AppError> {
         let relative = path(relative)?;
         Ok([self.root.as_str(), &relative]
@@ -150,6 +173,59 @@ impl Config {
         }
     }
 }
+const MAX_BACKUPS: usize = 4;
+const ROUTE_TIMEOUT: Duration = Duration::from_secs(6);
+
+fn backup_url(base: &url::Url, address: &str) -> Result<url::Url, AppError> {
+    let candidate = if address.contains("://") { address.to_owned() }
+        else { format!("{}://{}", base.scheme(), address) };
+    let target = url::Url::parse(&candidate).map_err(|_| invalid())?;
+    if target.scheme() != base.scheme() || target.host_str().is_none() || target.port() == Some(0)
+        || !target.username().is_empty() || target.password().is_some() || target.query().is_some()
+        || target.fragment().is_some()
+        || (!matches!(target.path(), "" | "/") && target.path() != base.path())
+    {
+        return Err(invalid());
+    }
+    let mut destination = base.clone();
+    destination.set_host(target.host_str()).map_err(|_| invalid())?;
+    destination.set_port(target.port()).map_err(|_| invalid())?;
+    Ok(destination)
+}
+
+pub(crate) fn backup_addresses(base: &url::Url, input: &str) -> Result<Vec<String>, AppError> {
+    if input.len() > 2048 { return Err(invalid()); }
+    let mut authorities = Vec::new();
+    for value in input.split([',', '\r', '\n']).map(str::trim).filter(|value| !value.is_empty()) {
+        let target = backup_url(base, value)?;
+        if target == *base { continue; }
+        let host = target.host_str().ok_or_else(invalid)?;
+        let authority = target.port().map_or_else(|| host.to_owned(), |port| format!("{host}:{port}"));
+        if !authorities.contains(&authority) { authorities.push(authority); }
+        if authorities.len() > MAX_BACKUPS { return Err(invalid()); }
+    }
+    Ok(authorities)
+}
+
+pub(crate) fn webdav_backup_urls(base: &url::Url, values: &[String]) -> Result<Vec<url::Url>, AppError> {
+    if values.len() > MAX_BACKUPS { return Err(invalid()); }
+    values.iter().map(|value| backup_url(base, value)).collect()
+}
+
+async fn list_with_routes(config: &Config, relative: &str) -> Result<Vec<Entry>, AppError> {
+    let routes = config.routes()?;
+    let timeout = if routes.len() == 1 { TIMEOUT } else { ROUTE_TIMEOUT };
+    let mut first = None;
+    for route in routes {
+        match tokio::time::timeout(timeout, list(&route, relative)).await.unwrap_or_else(|_| Err(fail())) {
+            Ok(entries) => return Ok(entries),
+            Err(error) if error.code == "NETWORK_PATH" => return Err(error),
+            Err(error) => { first.get_or_insert(error); }
+        }
+    }
+    Err(first.unwrap_or_else(fail))
+}
+
 fn urlencoding_path(value: &str) -> Result<String, AppError> {
     // URL path segments must be decoded exactly once, with no encoded separators.
     let mut result = Vec::new();
@@ -219,18 +295,7 @@ fn entry(
             format!("{parent}/{name}")
         }
     );
-    let playable = !is_directory
-        && [
-            "mp4", "mkv", "mov", "avi", "m4v", "webm", "ts", "m2ts", "mpg", "mpeg", "wmv", "flv",
-        ]
-        .contains(
-            &name
-                .rsplit('.')
-                .next()
-                .unwrap_or("")
-                .to_ascii_lowercase()
-                .as_str(),
-        );
+    let playable = !is_directory && crate::storage::is_video(std::path::Path::new(&name));
     Ok(Some(Entry {
         id,
         name,
@@ -465,12 +530,17 @@ pub async fn network_share_connect(
     password: String,
     root_path: String,
     mount_port: Option<u16>,
+    backup_addresses: Option<String>,
 ) -> Result<Account, AppError> {
     let mut c = Config::parse(&provider, &address, username, password, &root_path)?;
     if mount_port == Some(0) {
         return Err(invalid());
     }
     c.mount_port = mount_port;
+    if let Some(input) = backup_addresses {
+        let base = url::Url::parse(&c.endpoint()).map_err(|_| invalid())?;
+        c.backup_addresses = self::backup_addresses(&base, &input)?;
+    }
     let job=crate::commands::AuthJob::start(&state,request_id)?;
     tokio::select!{result=tokio::time::timeout(TIMEOUT,list(&c,""))=>{result.map_err(|_|fail())??;},_=job.cancel.cancelled()=>return Err(AppError::new("LOGIN_CANCELLED","登录已取消",false))};
     if job.cancel.is_cancelled(){return Err(AppError::new("LOGIN_CANCELLED","登录已取消",false))}
@@ -502,9 +572,8 @@ pub async fn network_share_list(
     } else {
         parent.strip_prefix("network:/").ok_or_else(invalid)?
     };
-    let entries = tokio::time::timeout(TIMEOUT, list(&c, relative))
-        .await
-        .map_err(|_| fail())??;
+    path(relative)?;
+    let entries = list_with_routes(&c, relative).await?;
     Ok(serde_json::json!({"entries":entries}))
 }
 
@@ -517,7 +586,7 @@ pub fn network_share_connection_info(
     let mut url = url::Url::parse(&c.endpoint()).map_err(|_| invalid())?;
     url.set_path("");
     Ok(
-        serde_json::json!({"username":c.username,"rootPath":format!("/{}",c.root),"url":url.to_string()}),
+        serde_json::json!({"username":c.username,"rootPath":format!("/{}",c.root),"url":url.to_string(),"backupAddresses":c.backup_addresses.join(", ")}),
     )
 }
 #[tauri::command]
@@ -529,6 +598,7 @@ pub async fn network_share_update_connection(
     username: String,
     password: Option<String>,
     root_path: String,
+    backup_addresses: Option<String>,
 ) -> Result<Account, AppError> {
     let old = config(&state.accounts, &account_id)?;
     let mut c = Config::parse(
@@ -539,9 +609,11 @@ pub async fn network_share_update_connection(
         &root_path,
     )?;
     c.mount_port = old.mount_port;
-    tokio::time::timeout(TIMEOUT, list(&c, ""))
-        .await
-        .map_err(|_| fail())??;
+    c.backup_addresses = match backup_addresses {
+        Some(input) => self::backup_addresses(&url::Url::parse(&c.endpoint()).map_err(|_| invalid())?, &input)?,
+        None => old.backup_addresses,
+    };
+    list_with_routes(&c, "").await?;
     let mut account = state
         .accounts
         .list()?
@@ -574,6 +646,7 @@ impl Shares {
 struct Grant {
     account: String,
     file: String,
+    endpoint: Option<String>,
     created: Instant,
 }
 #[tauri::command]
@@ -589,6 +662,11 @@ pub async fn network_share_resolve(
         return Err(invalid());
     }
     c.full(&file)?;
+    let endpoint = if c.backup_addresses.is_empty() { None } else {
+        let (route, reader, _) = open_with_routes(&c, &file).await?;
+        close_probe(reader).await;
+        Some(route.endpoint())
+    };
     let addr = state
         .network_shares
         .addr
@@ -617,6 +695,7 @@ pub async fn network_share_resolve(
         Grant {
             account: account_id.clone(),
             file: file.clone(),
+            endpoint,
             created: Instant::now(),
         },
     );
@@ -722,6 +801,24 @@ impl Reader {
         }
     }
 }
+async fn open_with_routes(config: &Config, file: &str) -> Result<(Config, Reader, u64), AppError> {
+    let routes = config.routes()?;
+    let timeout = if routes.len() == 1 { TIMEOUT } else { ROUTE_TIMEOUT };
+    let mut first = None;
+    for route in routes {
+        match tokio::time::timeout(timeout, Reader::open(&route, file, 0)).await.unwrap_or_else(|_| Err(fail())) {
+            Ok((reader, size)) => return Ok((route, reader, size)),
+            Err(error) if error.code == "NETWORK_PATH" => return Err(error),
+            Err(error) => { first.get_or_insert(error); }
+        }
+    }
+    Err(first.unwrap_or_else(fail))
+}
+
+async fn close_probe(reader: Reader) {
+    let _ = tokio::time::timeout(Duration::from_secs(1), reader.close()).await;
+}
+
 pub async fn read_file_bounded(
     state: &Backend,
     account_id: &str,
@@ -734,7 +831,7 @@ pub async fn read_file_bounded(
         return Err(invalid());
     }
     c.full(&file)?;
-    let (mut reader, size) = Reader::open(&c, &file, 0).await?;
+    let (_, mut reader, size) = open_with_routes(&c, &file).await?;
     if size > max_bytes as u64 {
         reader.close().await;
         return Err(AppError::new("FILE_TOO_LARGE", "File exceeds read limit", false));
@@ -816,7 +913,14 @@ async fn serve(
     let Ok(c) = config(&backend.accounts, &grant.account) else {
         return StatusCode::FORBIDDEN.into_response();
     };
-    serve_file(c, &grant.file, method, headers).await
+    let route = if let Some(endpoint) = grant.endpoint {
+        let Ok(routes) = c.routes() else { return StatusCode::FORBIDDEN.into_response(); };
+        let Some(route) = routes.into_iter().find(|route| route.endpoint() == endpoint) else {
+            return StatusCode::FORBIDDEN.into_response();
+        };
+        route
+    } else { c };
+    serve_file(route, &grant.file, method, headers).await
 }
 async fn serve_file(c: Config, file: &str, method: Method, headers: HeaderMap) -> Response {
     // Probe size, then reopen FTP at the requested offset (SMB/NFS use positioned reads).
@@ -913,6 +1017,31 @@ mod tests {
         assert!(urlencoding_path("/a%2fb").is_err());
     }
     #[test]
+    fn dvd_content_lists_vob_files_as_videos_and_ifo_files_as_metadata() {
+        let vob = entry("Movie/VIDEO_TS", "VTS_01_1.VOB".into(), false, 1).unwrap().unwrap();
+        let ifo = entry("Movie/VIDEO_TS", "VIDEO_TS.IFO".into(), false, 1).unwrap().unwrap();
+        assert!(vob.playable);
+        assert!(!ifo.playable);
+        assert_eq!(vob.id, "network:/Movie/VIDEO_TS/VTS_01_1.VOB");
+    }
+
+    #[test]
+    fn backup_addresses_keep_the_primary_share_path() {
+        let base = url::Url::parse("https://main.invalid/Film%20Archive").unwrap();
+        let addresses = backup_addresses(
+            &base,
+            "main.invalid, vpn.invalid:8443, https://[2001:db8::2]/Film%20Archive\nvpn.invalid:8443",
+        ).unwrap();
+        assert_eq!(addresses, ["vpn.invalid:8443", "[2001:db8::2]"]);
+        let urls = webdav_backup_urls(&base, &addresses).unwrap();
+        assert_eq!(urls[0].as_str(), "https://vpn.invalid:8443/Film%20Archive");
+        for input in ["http://backup.invalid", "https://user:pass@backup.invalid",
+            "backup.invalid/another", "backup.invalid?x=y", "b.invalid:0", "a,b,c,d,e"] {
+            assert!(backup_addresses(&base, input).is_err(), "{input}");
+        }
+    }
+
+    #[test]
     fn range_seek_and_suffix() {
         assert_eq!(range(Some("bytes=10-19"), 100), Ok((10, 20, true)));
         assert_eq!(range(Some("bytes=-12"), 100), Ok((88, 100, true)));
@@ -926,6 +1055,29 @@ mod tests {
 #[cfg(test)]
 mod protocol_tests {
     use super::*;
+
+    #[test]
+    fn disc_image_is_classified_as_video_without_changing_its_share_path() {
+        let disc = entry("movies", "Disc.ISO".into(), false, 2048)
+            .unwrap()
+            .unwrap();
+        assert_eq!(disc.id, "network:/movies/Disc.ISO");
+        assert!(disc.playable);
+
+        let folder = entry("movies", "Folder.ISO".into(), true, 0)
+            .unwrap()
+            .unwrap();
+        assert!(!folder.playable);
+    }
+
+    async fn unavailable_primary(backup: &Config) -> Config {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let mut primary = backup.clone();
+        primary.port = listener.local_addr().unwrap().port();
+        primary.backup_addresses = vec![format!("127.0.0.1:{}", backup.port)];
+        primary
+    }
+
     #[tokio::test]
     async fn nfs_protocol_lists_children_and_reads_at_offsets() {
         use nfs3_server::{
@@ -953,17 +1105,20 @@ mod protocol_tests {
         let rows = list(&c, "").await.unwrap();
         assert_eq!(rows.len(), 2);
         assert!(rows.iter().any(|e| e.name == "movies" && e.is_directory));
-        let rows = list(&c, "movies").await.unwrap();
+        let primary = unavailable_primary(&c).await;
+        let rows = list_with_routes(&primary, "movies").await.unwrap();
         assert_eq!(rows.len(), 1);
         assert!(rows[0].playable);
         assert_eq!(rows[0].id, "network:/movies/演示.mp4");
-        let (mut r, size) = Reader::open(&c, "movies/演示.mp4", 0).await.unwrap();
+        let (route, mut r, size) = open_with_routes(&primary, "movies/演示.mp4").await.unwrap();
+        assert_eq!(route.port, port);
+        assert_ne!(primary.port, port);
         assert_eq!(size, 16);
         assert_eq!(r.read(5, 4).await.unwrap(), b"5678");
         assert_eq!(r.read(0, 3).await.unwrap(), b"012");
         r.close().await;
         let response = serve_file(
-            c.clone(),
+            route,
             "movies/演示.mp4",
             Method::GET,
             HeaderMap::from_iter([(axum::http::header::RANGE, "bytes=5-8".parse().unwrap())]),
@@ -999,16 +1154,20 @@ mod protocol_tests {
             "/",
         )
         .unwrap();
-        let rows = list(&c, "").await.unwrap();
+        let primary = unavailable_primary(&c).await;
+        let rows = list_with_routes(&primary, "").await.unwrap();
         assert!(rows.iter().any(|e| e.name == "movies" && e.is_directory));
-        let rows = list(&c, "movies").await.unwrap();
+        let rows = list_with_routes(&primary, "movies").await.unwrap();
         assert!(rows.iter().any(|e| e.name == "演示.mp4" && e.playable));
-        let (mut r, size) = Reader::open(&c, "movies/演示.mp4", 5).await.unwrap();
+        let (route, probe, _) = open_with_routes(&primary, "movies/演示.mp4").await.unwrap();
+        assert_eq!(route.port, c.port);
+        close_probe(probe).await;
+        let (mut r, size) = Reader::open(&route, "movies/演示.mp4", 5).await.unwrap();
         assert_eq!(size, 16);
         assert_eq!(r.read(5, 4).await.unwrap(), b"5678");
         r.close().await;
         let response = serve_file(
-            c.clone(),
+            route,
             "movies/演示.mp4",
             Method::GET,
             HeaderMap::from_iter([(axum::http::header::RANGE, "bytes=-4".parse().unwrap())]),
@@ -1047,17 +1206,19 @@ mod protocol_tests {
             "/",
         )
         .unwrap();
-        let rows = list(&c, "").await.unwrap();
+        let primary = unavailable_primary(&c).await;
+        let rows = list_with_routes(&primary, "").await.unwrap();
         assert!(rows.iter().any(|e| e.name == "movies" && e.is_directory));
-        let rows = list(&c, "movies").await.unwrap();
+        let rows = list_with_routes(&primary, "movies").await.unwrap();
         assert!(rows.iter().any(|e| e.name == "演示.mp4" && e.playable));
-        let (mut r, size) = Reader::open(&c, "movies/演示.mp4", 0).await.unwrap();
+        let (route, mut r, size) = open_with_routes(&primary, "movies/演示.mp4").await.unwrap();
+        assert_eq!(route.port, c.port);
         assert_eq!(size, 16);
         assert_eq!(r.read(5, 4).await.unwrap(), b"5678");
         assert_eq!(r.read(0, 3).await.unwrap(), b"012");
         r.close().await;
         let response = serve_file(
-            c.clone(),
+            route,
             "movies/演示.mp4",
             Method::GET,
             HeaderMap::from_iter([(axum::http::header::RANGE, "bytes=-4".parse().unwrap())]),

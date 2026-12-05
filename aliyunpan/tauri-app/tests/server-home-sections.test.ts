@@ -1,6 +1,7 @@
 import {beforeEach,expect,it,vi} from 'vitest'
 import {mount,flushPromises} from '@vue/test-utils'
 import {createPinia} from 'pinia'
+import {useFileSourcesStore} from '@/stores/fileSources'
 import ServerHomeSections from '@/features/servers/ServerHomeSections.vue'
 import {browseServer,normalizeItem,type ServerPage} from '@/features/servers/workspace'
 import {preferenceKey,readPreferences} from '@/features/servers/preferences'
@@ -21,6 +22,22 @@ it('keeps source cards and hidden favorites available on Favorites while Home re
  expect(wrapper.text()).toContain('Hidden');await wrapper.get('.server-source-card').trigger('click')
  expect(wrapper.emitted('navigate')?.at(-1)).toEqual([account.id,{kind:'root',title:'媒体库'}])
  await wrapper.setProps({favoritesOnly:false});await flushPromises();expect(wrapper.text()).not.toContain('Hidden');wrapper.unmount()
+})
+it('renders a saved cover on the server source card and clears it when reset', async () => {
+ const pinia = createPinia()
+ const sources = useFileSourcesStore(pinia)
+ sources.accounts = [account]
+ sources.preferences.covers[account.id] = 'https://images.example.test/cover.png'
+ const wrapper = mount(ServerHomeSections, {
+  props: { accounts: [account], favoritesOnly: true },
+  global: { plugins: [pinia] },
+ })
+ await flushPromises()
+ expect(wrapper.get('.server-source-card img').attributes('src')).toBe('https://images.example.test/cover.png')
+ delete sources.preferences.covers[account.id]
+ await flushPromises()
+ expect(wrapper.find('.server-source-card img').exists()).toBe(false)
+ wrapper.unmount()
 })
 it('Home row management changes Home independently of category favorites',async()=>{
  const wrapper=mount(ServerHomeSections,{props:{accounts:[account],manager:true},global:{plugins:[createPinia()],stubs:{ServerArtwork:true,SourceCardMenu:true,SourceManager:true,ServerRating:true,ServerShare:true}}});await flushPromises()
@@ -225,4 +242,35 @@ it('keeps existing cards after a failed refresh and drops late results from the 
   await flushPromises()
   expect(wrapper.text()).not.toContain('Old endpoint movie')
  }finally{wrapper.unmount();browse.mockReset();vi.unstubAllGlobals()}
+})
+
+it('opens the existing playlist picker for the server and item that own the Home poster', async () => {
+ const other = {...account, id:'other', name:'Other server'}
+ for (const source of [account, other]) {
+  localStorage.setItem(preferenceKey(source.id), JSON.stringify({version:1, home:['latest'], favorites:[]}))
+ }
+ const wrapper = mount(ServerHomeSections, {
+  attachTo: document.body, props:{accounts:[account, other], hideFavorites:true},
+  global:{plugins:[createPinia()], stubs:{
+   HomeShelfViewport:viewportStub,
+   ServerPlaylistPicker:{name:'ServerPlaylistPicker', props:['account','item'], emits:['close'], template:'<button data-testid="close-picker" @click="$emit(\'close\')">Close</button>'},
+  }},
+ })
+ try {
+  await flushPromises()
+  const shelf = wrapper.findAll('.home-row').find(row => row.text().includes(other.name))!
+  await shelf.get('.media-card').trigger('contextmenu')
+  const button = [...document.body.querySelectorAll<HTMLButtonElement>('.home-poster-popup button')]
+   .find(button => button.textContent?.includes('播放列表'))
+  expect(button?.disabled).toBe(false)
+  button!.click()
+  await flushPromises()
+  const picker = wrapper.getComponent({name:'ServerPlaylistPicker'})
+  expect(picker.props('account')).toEqual(other)
+  expect(picker.props('item')).toMatchObject({id:'movie',name:'Film'})
+  await picker.get('[data-testid="close-picker"]').trigger('click')
+  expect(wrapper.findComponent({name:'ServerPlaylistPicker'}).exists()).toBe(false)
+ } finally {
+  wrapper.unmount()
+ }
 })

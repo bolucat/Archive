@@ -275,6 +275,20 @@ export function createQueryBindings(rpc: RpcClient) {
         queryKey: ['measureStorageUsage', ...args],
         queryFn: () => commands.measureStorageUsage(...args),
       }),
+    getStorageRelocation: (
+      ...args: Parameters<typeof commands.getStorageRelocation>
+    ) =>
+      queryOptions({
+        queryKey: ['getStorageRelocation', ...args],
+        queryFn: () => commands.getStorageRelocation(...args),
+      }),
+    checkStorageRelocation: (
+      ...args: Parameters<typeof commands.checkStorageRelocation>
+    ) =>
+      queryOptions({
+        queryKey: ['checkStorageRelocation', ...args],
+        queryFn: () => commands.checkStorageRelocation(...args),
+      }),
     listConfigBackups: (
       ...args: Parameters<typeof commands.listConfigBackups>
     ) =>
@@ -380,11 +394,6 @@ export function createQueryBindings(rpc: RpcClient) {
         queryKey: ['readProfileFile', ...args],
         queryFn: () => commands.readProfileFile(...args),
       }),
-    getCustomAppDir: (...args: Parameters<typeof commands.getCustomAppDir>) =>
-      queryOptions({
-        queryKey: ['getCustomAppDir', ...args],
-        queryFn: () => commands.getCustomAppDir(...args),
-      }),
     statusService: (...args: Parameters<typeof commands.statusService>) =>
       queryOptions({
         queryKey: ['statusService', ...args],
@@ -443,6 +452,13 @@ export function createQueryBindings(rpc: RpcClient) {
       queryOptions({
         queryKey: ['isAppimage', ...args],
         queryFn: () => commands.isAppimage(...args),
+      }),
+    getCliIntegration: (
+      ...args: Parameters<typeof commands.getCliIntegration>
+    ) =>
+      queryOptions({
+        queryKey: ['getCliIntegration', ...args],
+        queryFn: () => commands.getCliIntegration(...args),
       }),
     getServiceInstallPrompt: (
       ...args: Parameters<typeof commands.getServiceInstallPrompt>
@@ -785,6 +801,12 @@ export function createQueryBindings(rpc: RpcClient) {
     measureStorageUsage: (
       ...args: Partial<Parameters<typeof commands.measureStorageUsage>>
     ) => ['measureStorageUsage', ...args],
+    getStorageRelocation: (
+      ...args: Partial<Parameters<typeof commands.getStorageRelocation>>
+    ) => ['getStorageRelocation', ...args],
+    checkStorageRelocation: (
+      ...args: Partial<Parameters<typeof commands.checkStorageRelocation>>
+    ) => ['checkStorageRelocation', ...args],
     listConfigBackups: (
       ...args: Partial<Parameters<typeof commands.listConfigBackups>>
     ) => ['listConfigBackups', ...args],
@@ -836,9 +858,6 @@ export function createQueryBindings(rpc: RpcClient) {
     readProfileFile: (
       ...args: Partial<Parameters<typeof commands.readProfileFile>>
     ) => ['readProfileFile', ...args],
-    getCustomAppDir: (
-      ...args: Partial<Parameters<typeof commands.getCustomAppDir>>
-    ) => ['getCustomAppDir', ...args],
     statusService: (
       ...args: Partial<Parameters<typeof commands.statusService>>
     ) => ['statusService', ...args],
@@ -876,6 +895,9 @@ export function createQueryBindings(rpc: RpcClient) {
       'isAppimage',
       ...args,
     ],
+    getCliIntegration: (
+      ...args: Partial<Parameters<typeof commands.getCliIntegration>>
+    ) => ['getCliIntegration', ...args],
     getServiceInstallPrompt: (
       ...args: Partial<Parameters<typeof commands.getServiceInstallPrompt>>
     ) => ['getServiceInstallPrompt', ...args],
@@ -1028,6 +1050,13 @@ export function createQueryBindings(rpc: RpcClient) {
           title: Parameters<typeof commands.openNativeFileDialog>[0]
           filters: Parameters<typeof commands.openNativeFileDialog>[1]
         }) => commands.openNativeFileDialog(input.title, input.filters),
+      }),
+    openNativeFolderDialog: () =>
+      mutationOptions({
+        mutationKey: ['openNativeFolderDialog'],
+        mutationFn: (input: {
+          title: Parameters<typeof commands.openNativeFolderDialog>[0]
+        }) => commands.openNativeFolderDialog(input.title),
       }),
     retryConfigurationRuntime: () =>
       mutationOptions({
@@ -1185,6 +1214,25 @@ export function createQueryBindings(rpc: RpcClient) {
           name: Parameters<typeof commands.deleteConfigBackup>[0]
         }) => commands.deleteConfigBackup(input.name),
       }),
+    scheduleStorageRelocation: () =>
+      mutationOptions({
+        mutationKey: ['scheduleStorageRelocation'],
+        mutationFn: (input: {
+          request: Parameters<typeof commands.scheduleStorageRelocation>[0]
+        }) => commands.scheduleStorageRelocation(input.request),
+      }),
+    retryStorageCleanup: () =>
+      mutationOptions({
+        mutationKey: ['retryStorageCleanup'],
+        mutationFn: () => commands.retryStorageCleanup(),
+      }),
+    dismissStorageNotice: () =>
+      mutationOptions({
+        mutationKey: ['dismissStorageNotice'],
+        mutationFn: (input: {
+          notice: Parameters<typeof commands.dismissStorageNotice>[0]
+        }) => commands.dismissStorageNotice(input.notice),
+      }),
     openLogsDir: () =>
       mutationOptions({
         mutationKey: ['openLogsDir'],
@@ -1216,6 +1264,14 @@ export function createQueryBindings(rpc: RpcClient) {
       mutationOptions({
         mutationKey: ['installCli'],
         mutationFn: () => commands.installCli(),
+      }),
+    installAgentSkill: () =>
+      mutationOptions({
+        mutationKey: ['installAgentSkill'],
+        mutationFn: (input: {
+          agent: Parameters<typeof commands.installAgentSkill>[0]
+          force: Parameters<typeof commands.installAgentSkill>[1]
+        }) => commands.installAgentSkill(input.agent, input.force),
       }),
     restartSidecar: () =>
       mutationOptions({
@@ -1529,13 +1585,6 @@ export function createQueryBindings(rpc: RpcClient) {
           fileData: Parameters<typeof commands.saveProfileFile>[1]
         }) => commands.saveProfileFile(input.uid, input.fileData),
       }),
-    setCustomAppDir: () =>
-      mutationOptions({
-        mutationKey: ['setCustomAppDir'],
-        mutationFn: (input: {
-          path: Parameters<typeof commands.setCustomAppDir>[0]
-        }) => commands.setCustomAppDir(input.path),
-      }),
     installService: () =>
       mutationOptions({
         mutationKey: ['installService'],
@@ -1819,6 +1868,7 @@ export function createQueryBindings(rpc: RpcClient) {
     showNativeMessageDialog: () => ['showNativeMessageDialog'],
     askNativeDialog: () => ['askNativeDialog'],
     openNativeFileDialog: () => ['openNativeFileDialog'],
+    openNativeFolderDialog: () => ['openNativeFolderDialog'],
     retryConfigurationRuntime: () => ['retryConfigurationRuntime'],
     retryConfigurationEffect: () => ['retryConfigurationEffect'],
     setReleaseChannel: () => ['setReleaseChannel'],
@@ -1846,12 +1896,16 @@ export function createQueryBindings(rpc: RpcClient) {
     openConfigBackup: () => ['openConfigBackup'],
     createConfigBackup: () => ['createConfigBackup'],
     deleteConfigBackup: () => ['deleteConfigBackup'],
+    scheduleStorageRelocation: () => ['scheduleStorageRelocation'],
+    retryStorageCleanup: () => ['retryStorageCleanup'],
+    dismissStorageNotice: () => ['dismissStorageNotice'],
     openLogsDir: () => ['openLogsDir'],
     openWebUrl: () => ['openWebUrl'],
     openRemoteAccessCertificate: () => ['openRemoteAccessCertificate'],
     exportRemoteAccessAuthority: () => ['exportRemoteAccessAuthority'],
     openCoreDir: () => ['openCoreDir'],
     installCli: () => ['installCli'],
+    installAgentSkill: () => ['installAgentSkill'],
     restartSidecar: () => ['restartSidecar'],
     patchAppConfig: () => ['patchAppConfig'],
     patchSystemSettings: () => ['patchSystemSettings'],
@@ -1895,7 +1949,6 @@ export function createQueryBindings(rpc: RpcClient) {
     openProfile: () => ['openProfile'],
     setProfileFileOpener: () => ['setProfileFileOpener'],
     saveProfileFile: () => ['saveProfileFile'],
-    setCustomAppDir: () => ['setCustomAppDir'],
     installService: () => ['installService'],
     uninstallService: () => ['uninstallService'],
     startService: () => ['startService'],

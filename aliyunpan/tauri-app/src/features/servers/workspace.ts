@@ -58,11 +58,11 @@ function mediaVersions(row: Record<string, any>, plex: boolean): ServerVersion[]
   return (sources.length ? sources : fallback ? [{ Id: '' }] : []).map((source: any, index: number) => {
     const path = plex ? source.Part?.[0]?.file : source.Path?.trim() || fallback
     return {
-      id: String(plex ? source.id ?? index : source.Id),
+      id: String(plex ? source.id ?? source.Part?.[0]?.key ?? '' : source.Id),
       title: source.Name || [source.videoResolution ? source.videoResolution + 'p' : '', source.Container || source.container, source.videoCodec].filter(Boolean).join(' · ') || '版本 ' + (index + 1),
       filePath: path, fileLabel: path?.split(/[\\/]/).at(-1), mediaInfoCards: streamCards(source, plex)
     }
-  })
+  }).filter((source: ServerVersion) => !plex || source.id !== '')
 }
 export interface ServerItem extends SourceEntry {
   externalLinks?:{title:string;url:string}[];
@@ -73,6 +73,10 @@ export interface ServerItem extends SourceEntry {
   genres: string[]; studios: string[]; season?: number; episode?: number; sortValues?: Partial<Record<keyof typeof sortFields, string | number>>
 }
 export interface ServerPerson { id: string; name: string; role?: string; imagePath?: string }
+export function isServerPlaylistCandidate(item: ServerItem) {
+  return item.playable || ['series', 'show', 'season'].includes(item.kind)
+}
+
 export type Category = 'all' | 'movies' | 'shows' | 'collections' | 'playlists' | 'resume' | 'nextup' | 'latest' | 'favorites' | 'music'
 export interface BrowseRoute { kind: 'home' | 'root' | 'category' | 'children' | 'detail' | 'search' | 'person'; title: string; id?: string; category?: Category; query?: string; favoriteType?: string; facet?: 'genre' | 'studio' | 'year' | 'certification' | 'rating' | 'network'; value?: string; personId?: string; libraryId?: string }
 export const categories: { id: Category; title: string }[] = [
@@ -83,7 +87,7 @@ export const categories: { id: Category; title: string }[] = [
 export const favoriteTypes = ['Series', 'Episode', 'Movie', 'Video', 'BoxSet', 'Playlist', 'Person']
 export const sortFields = {
  premiereDate: ['首映日期', 'PremiereDate', 'originallyAvailableAt'], title: ['名称', 'Name', 'titleSort'], createdAt: ['创建日期', 'DateCreated', 'addedAt'],
- rating: ['社区评分', 'CommunityRating', 'rating'], criticRating: ['评论家评分', 'CriticRating', 'audienceRating'], runtimeMinutes: ['时长', 'Runtime', 'duration'],
+ rating: ['社区评分', 'CommunityRating', 'audienceRating'], criticRating: ['评论家评分', 'CriticRating', 'rating'], runtimeMinutes: ['时长', 'Runtime', 'duration'],
  year: ['制作年份', 'ProductionYear', 'year'], playCount: ['播放次数', 'PlayCount', 'viewCount'], sortName: ['排序名称', 'SortName', 'titleSort'],
  addedAt: ['添加日期', 'DateCreated', 'addedAt'], random: ['随机', 'SortName', 'titleSort'], videoBitrate: ['视频码率', 'VideoBitRate', 'titleSort'],
  airTime: ['播出时间', 'AirTime', 'titleSort'], studio: ['工作室', 'Studio', 'studio.titleSort'], artist: ['艺术家', 'Artist', 'titleSort'],
@@ -95,22 +99,40 @@ export function randomRank(id: string, seed: number) { let hash = seed | 0; for 
 export interface BrowseOptions { offset?: number; limit?: number; sort?: keyof typeof sortFields; descending?: boolean; type?: string; genre?: string; studio?: string; year?: string; certification?: string; watched?: string; minRating?: string; maxRating?: string; signal?: AbortSignal }
 const enc = encodeURIComponent
 const videoKinds = new Set(['movie', 'series', 'show', 'season', 'episode', 'video', 'clip', 'musicvideo', 'boxset', 'collection', 'playlist', 'person', 'folder', 'collectionfolder', 'userview'])
+function publicRating(value: unknown, maximum: number) {
+  if (typeof value !== 'number' && typeof value !== 'string') return undefined
+  const score = Number(value)
+  return Number.isFinite(score) && score > 0 && score <= maximum ? score : undefined
+}
+function plexPublicRating(row: Record<string, any>, type: 'audience' | 'critic', fallback: unknown) {
+  const ratings = Array.isArray(row.Rating) ? row.Rating : []
+  for (const rating of ratings) {
+    if (rating?.type !== type) continue
+    const score = publicRating(rating.value, 10)
+    if (score !== undefined) return score
+  }
+  return publicRating(fallback, 10)
+}
+
 export function normalizeItem(row: Record<string, any>, plex: boolean, root = false): ServerItem {
   const kind = root ? 'folder' : String(plex ? row.type || '' : row.Type || '').toLowerCase()
   const rawId = String(plex ? row.ratingKey ?? row.key : row.Id)
   const id = root && plex ? `section:${rawId}` : kind === 'playlist' ? `playlist:${rawId}` : rawId
+  const rating = plex ? plexPublicRating(row, 'audience', row.audienceRating) : publicRating(row.CommunityRating, 10)
+  const plexCritic = plex ? plexPublicRating(row, 'critic', row.rating) : undefined
+  const criticRating = plex ? (plexCritic === undefined ? undefined : plexCritic * 10) : publicRating(row.CriticRating, 100)
   const primaryTag = row.ImageTags?.Primary || row.PrimaryImageTag
   const thumbTag = root && row.ImageTags?.Thumb
   return { id, ...serverIdentity(row, plex), parentId: (plex ? row.parentRatingKey : row.SeasonId || row.ParentId)?.toString(), libraryType: root ? String(plex ? row.type : row.CollectionType || '') : undefined, people: (plex ? [...(row.Role || []), ...(row.Director || []), ...(row.Writer || [])] : row.People || []).filter((p: any) => plex ? p.id != null || p.key : p.Id).map((p: any) => ({ id: String(plex ? p.id ?? p.key : p.Id), name: String(plex ? p.tag : p.Name), role: plex ? p.role : p.Role || p.Type, imagePath: plex ? p.thumb : p.PrimaryImageTag ? `Items/${enc(p.Id)}/Images/Primary?maxWidth=180&tag=${enc(p.PrimaryImageTag)}` : undefined })), name: String(plex ? row.title : row.Name), kind, serverType: kind, size: Number(plex?row.Media?.[0]?.Part?.[0]?.size||0:row.MediaSources?.[0]?.Size||row.Size||0),
     isDirectory: root || ['show', 'series', 'season', 'folder', 'collectionfolder', 'userview', 'boxset', 'collection', 'playlist'].includes(kind),
     playable: ['movie', 'episode', 'video', 'clip', 'musicvideo'].includes(kind),
     overview: String((plex ? row.summary : row.Overview) || ''), year: String((plex ? row.year : row.ProductionYear) || '') || undefined,
-    rating: plex ? row.rating : row.CommunityRating, watched: plex ? Number(row.viewCount || 0) > 0 : !!row.UserData?.Played,
+    rating, watched: plex ? Number(row.viewCount || 0) > 0 : !!row.UserData?.Played,
     favorite: plex ? Number(row.userRating || 0) >= 9 : !!row.UserData?.IsFavorite,
     imagePath: plex ? row.thumb : primaryTag ? `Items/${enc(rawId)}/Images/Primary?maxWidth=${root ? 1200 : 400}&tag=${enc(primaryTag)}` : thumbTag ? `Items/${enc(rawId)}/Images/Thumb?maxWidth=1200&tag=${enc(thumbTag)}` : undefined,
     externalLinks:((row.ExternalUrls||[]).map((link:any)=>({title:link.Name||'外部链接',url:link.Url})).filter((link:any)=>{try{const url=new URL(link.url);return ['http:','https:'].includes(url.protocol)&&!url.username&&!url.password}catch{return false}})),
     birthday:row.PremiereDate?.slice(0,10),birthPlace:row.ProductionLocations?.[0],deathDate:row.EndDate?.slice(0,10),
-    versions:mediaVersions(row,plex),criticRating:plex?row.audienceRating:row.CriticRating,
+    versions:mediaVersions(row,plex),criticRating,
     backdropPath:plex?row.art:row.BackdropImageTags?.[0]?`Items/${enc(rawId)}/Images/Backdrop?maxWidth=1920&tag=${enc(row.BackdropImageTags[0])}`:undefined,
     logoPath:!plex&&row.ImageTags?.Logo?`Items/${enc(rawId)}/Images/Logo?tag=${enc(row.ImageTags.Logo)}`:undefined,
     duration:plex?Number(row.duration||0)/1000:Number(row.RunTimeTicks||0)/10000000,
@@ -122,7 +144,7 @@ export function normalizeItem(row: Record<string, any>, plex: boolean, root = fa
     season: plex ? row.parentIndex : row.ParentIndexNumber, episode: plex ? row.index : row.IndexNumber,
     sortValues: { title: plex ? row.title : row.Name, sortName: plex ? row.titleSort || row.title : row.SortName || row.Name,
       premiereDate: plex ? row.originallyAvailableAt : row.PremiereDate, createdAt: plex ? row.addedAt : row.DateCreated, addedAt: plex ? row.addedAt : row.DateCreated,
-      rating: plex ? row.rating : row.CommunityRating, criticRating: plex ? row.audienceRating : row.CriticRating, runtimeMinutes: plex ? row.duration : row.RunTimeTicks,
+      rating, criticRating, runtimeMinutes: plex ? row.duration : row.RunTimeTicks,
       year: plex ? row.year : row.ProductionYear, playCount: plex ? row.viewCount : row.UserData?.PlayCount, videoBitrate: plex ? row.Media?.[0]?.bitrate : row.MediaSources?.[0]?.Bitrate,
       airTime: plex ? undefined : row.AirTime, studio: plex ? row.studio : row.Studios?.[0]?.Name, artist: plex ? row.Artist?.[0]?.tag : row.Artists?.[0],
       officialRating: plex ? row.contentRating : row.OfficialRating, seriesTitle: plex ? row.grandparentTitle || row.parentTitle : row.SeriesName,
@@ -216,14 +238,26 @@ export async function browseServer(account: Account, route: BrowseRoute, options
   const nextPage = next && (!collectionIndex || items.length > 0)
   return { items, total: collectionIndex && items.length !== rows.length ? undefined : total, nextOffset: nextPage && rows.length && (typeof total === 'number' ? offset + rows.length < total : rows.length === limit) ? offset + rows.length : undefined }
 }
+export class ServerItemNotFoundError extends Error {}
+
 export async function serverDetail(account: Account, id: string, type?: 'person') {
   mediaServerAccount(account)
   const plex = account.providerId === 'plex'
   const fields = type === 'person' ? '?Fields=Overview,ProviderIds,ProductionLocations,ExternalUrls' : ''
   const data = await json<Record<string, any>>(account, 'GET', endpoint(account, plex ? `library/metadata/${enc(serverItemId(id))}?includeGuids=1&includeMeta=1` : `Users/${enc(account.userId!)}/Items/${enc(serverItemId(id))}${fields}`))
-  const row = plex ? data.MediaContainer?.Metadata?.[0] : data
-  if (!row || !(plex ? row.ratingKey : row.Id)) throw new Error('服务器条目不存在')
-  return normalizeItem(row, plex)
+  if (plex) {
+    const container = data?.MediaContainer
+    const metadata = container?.Metadata
+    if ((Array.isArray(metadata) && metadata.length === 0) || (metadata === undefined && container?.size === 0)) {
+      throw new ServerItemNotFoundError('服务器条目不存在')
+    }
+    if (!Array.isArray(metadata) || metadata.length !== 1 || !metadata[0]?.ratingKey) {
+      throw new Error('服务器详情响应无效')
+    }
+    return normalizeItem(metadata[0], true)
+  }
+  if (!data?.Id) throw new Error('服务器详情响应无效')
+  return normalizeItem(data, false)
 }
 export async function setWatched(account: Account, id: string, watched: boolean) {
   mediaServerAccount(account); id = serverItemId(id)
@@ -332,6 +366,48 @@ export async function similarServerItems(account: Account, id: string): Promise<
  const rows = plex ? data.MediaContainer?.Metadata : data.Items
  if (!Array.isArray(rows)) return []
  return rows.filter((row: any) => videoKinds.has(String(plex ? row.type : row.Type).toLowerCase())).map((row: any) => normalizeItem(row,plex))
+}
+
+export async function serverExtras(account: Account, id: string, signal?: AbortSignal) {
+  mediaServerAccount(account)
+  const owner = enc(serverItemId(id))
+  const plex = account.providerId === 'plex'
+  const extras = new Map<string, { item: ServerItem; trailer: boolean }>()
+  const add = (rows: unknown, trailers = false) => {
+    if (!Array.isArray(rows)) return
+    for (const row of rows) {
+      if (!row || typeof row !== 'object') continue
+      const rawId = plex ? row.ratingKey : row.Id
+      const title = plex ? row.title : row.Name
+      const type = String(plex ? row.type : row.Type).toLowerCase()
+      const subtype = plex ? String(row.subtype).toLowerCase() : ''
+      const extra = String(plex ? row.extraType : row.ExtraType).toLowerCase()
+      if (rawId == null || !String(rawId) || typeof title !== 'string' || !title.trim() || extra === 'themesong' || subtype === 'themesong') continue
+      if (plex && (!['clip', 'video', 'trailer'].includes(type) || !Array.isArray(row.Media) ||
+          !row.Media.some((media: { Part?: { key?: string }[] } | null) => media?.Part?.[0]?.key?.startsWith?.('/library/parts/')))) continue
+      const playable = type === 'trailer' ? (plex ? { ...row, type: 'clip' } : { ...row, Type: 'Video' }) : row
+      const item = normalizeItem(playable, plex)
+      if (item.playable && item.id !== id) {
+        const trailer = trailers || [extra, type, subtype].includes('trailer') || (plex && extra === '1')
+        extras.set(item.id, { item, trailer })
+      }
+    }
+  }
+  if (plex) {
+    const data = await json<{ MediaContainer?: { Metadata?: unknown } }>(account, 'GET', endpoint(account, `library/metadata/${owner}/extras`), undefined, JSON.parse, {}, signal)
+    add(data?.MediaContainer?.Metadata)
+  } else {
+    const path = `Users/${enc(account.userId!)}/Items/${owner}`
+    const shelves = await Promise.allSettled(['SpecialFeatures', 'LocalTrailers'].map(shelf =>
+      json<unknown>(account, 'GET', endpoint(account, `${path}/${shelf}`), undefined, JSON.parse, {}, signal)))
+    for (const [index, shelf] of shelves.entries()) {
+      if (shelf.status === 'fulfilled') {
+        const data = shelf.value
+        add(Array.isArray(data) ? data : (data as { Items?: unknown } | null)?.Items, index === 1)
+      }
+    }
+  }
+  return [...extras.values()]
 }
 
 export async function serverHomeStatistics(account:Account,libraries:ServerItem[]){if(account.providerId==='plex')return {libraryCount:libraries.length,movieCount:libraries.filter(i=>i.libraryType==='movie').reduce((n,i)=>n+(i.childCount||0),0),seriesCount:libraries.filter(i=>i.libraryType==='show').reduce((n,i)=>n+(i.childCount||0),0),episodeCount:0};const counts=await json<{MovieCount?:number;SeriesCount?:number;EpisodeCount?:number}>(account,'GET',endpoint(account,'Items/Counts'));return {libraryCount:libraries.length,movieCount:counts.MovieCount||0,seriesCount:counts.SeriesCount||0,episodeCount:counts.EpisodeCount||0}}

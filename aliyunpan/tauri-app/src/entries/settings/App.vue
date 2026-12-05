@@ -34,14 +34,9 @@ import type { AppUpdateInfo, AppUpdateProgress, RuntimeInfo, SettingsPatch, Them
 const settings = useSettingsStore()
 const membership = useMembershipStore()
 const settingsAccount = computed(() => membership.accounts.find(account => account.id === membership.selectedId))
-const membershipTitle = computed(() => ({
-  standard: 'BoxPlayer Pro',
-  all: en.value ? 'All-platform Pro' : '全平台 Pro',
-  desktop: en.value ? 'Desktop Pro' : '桌面 Pro',
-  apple: 'Apple Pro',
-  android: 'Android Pro',
-})[membership.tier])
-const proIcons = computed(() => membership.tier === 'all' || membership.tier === 'desktop')
+const membershipTitle = 'BoxPlayer Pro'
+// The subscription API already evaluates access for this device; tier is a purchase badge.
+const proIcons = computed(() => membership.membership?.isPro === true)
 const { t } = useI18n()
 const migrationResult=ref('')
 async function inspect(){try{const result=await inspectMigration();if(result)migrationResult.value=`${result.sourceVersion} · `+Object.entries(result.tables).map(([name,count])=>`${name}: ${count}`).join(' · ')}catch(error){toast.error(asAppError(error).message)}}
@@ -94,7 +89,6 @@ const panelGroups = [
     items: [
       { id: 'media-library', zh: '媒体库', en: 'Media library', icon: Film, tint: 'red' },
       { id: 'series-versions', zh: '系列与版本', en: 'Series & versions', icon: Layers, tint: 'teal' },
-      { id: 'account', zh: '账号', en: 'Account', icon: CircleUserRound, tint: 'blue' },
     ],
   },
   {
@@ -120,7 +114,7 @@ const initialPanel = new URL(window.location.href).searchParams.get('panel')
 const selectedPanel = ref<PanelId>(isPanelId(initialPanel) ? initialPanel : 'general')
 function panelLabel(panel: PanelItem) { return 'label' in panel ? t(panel.label) : en.value ? panel.en : panel.zh }
 const playbackMode = computed(() => ['player','video','audio','subtitle'].includes(selectedPanel.value) ? selectedPanel.value as 'player'|'video'|'audio'|'subtitle' : undefined)
-const accountOpen = ref(false), traktOpen = ref(false), syncError = ref(''), syncBusy = ref(false), accountSyncRefreshTick = ref(0)
+const accountOpen = ref(initialPanel === 'account'), traktOpen = ref(false), syncError = ref(''), syncBusy = ref(false), accountSyncRefreshTick = ref(0)
 watch(selectedPanel, () => { accountOpen.value = false; traktOpen.value = false; syncError.value = '' })
 async function importTraktProgress(records: PlaybackProgress[]) {
   if(syncBusy.value)return
@@ -143,7 +137,7 @@ const membershipPeriodLabel = computed(() => {
     : { lifetime: '终身', yearly: '包年', monthly: '包月' })[period]
 })
 const membershipAction = computed(() => {
-  if (membership.loading || membership.accountsLoading) return en.value ? 'Loading' : '加载中'
+  if (!membership.membership && (membership.loading || membership.accountsLoading)) return en.value ? 'Loading' : '加载中'
   if (membership.membership?.isPro || membership.error || membership.accountsError) {
     return en.value ? 'View plan' : '查看订阅'
   }
@@ -214,7 +208,7 @@ onMounted(async () => {
   if(!isNative())return
   await Promise.all([
     runtimeInfo().then(value=>{if(!disposed)info.value=value}).catch(error=>toast.error(asAppError(error).message)),
-    listen<unknown>('settings:panel', event=>{if(isPanelId(event.payload))selectedPanel.value=event.payload}).then(stop=>{if(disposed)stop();else stopPanelListener=stop}).catch(error=>toast.error(asAppError(error).message)),
+    listen<unknown>('settings:panel', event=>{if(event.payload==='account')accountOpen.value=true;else if(isPanelId(event.payload))selectedPanel.value=event.payload}).then(stop=>{if(disposed)stop();else stopPanelListener=stop}).catch(error=>toast.error(asAppError(error).message)),
     onAppUpdateProgress(progress=>{if(!disposed)updateProgress.value=progress}).then(stop=>{if(disposed)stop();else stopUpdateProgressListener=stop}).catch(()=>{}),
   ])
   if (!disposed) void runUpdateCheck({ silent: true })
@@ -235,15 +229,21 @@ onUnmounted(() => { disposed=true;stopPanelListener?.();stopUpdateProgressListen
                 <component :is="membership.tier === 'standard' ? LockKeyhole : Trophy" :size="15" />
               </span>
               <div class="settings-membership-copy">
-                <strong>{{ membershipTitle }}</strong>
-                <small v-if="membershipPeriodLabel">{{ membershipPeriodLabel }}</small>
+                <strong :title="membershipTitle">{{ membershipTitle }}</strong>
+                <small>
+                  <span v-if="membershipPeriodLabel" class="settings-membership-period">{{ membershipPeriodLabel }}</span>
+                  <span v-if="membershipPeriodLabel" aria-hidden="true"> · </span>
+                  <span>{{ membershipAction }}</span>
+                </small>
               </div>
-              <span>{{ membershipAction }}</span>
               <ChevronRight :size="14" aria-hidden="true" />
             </button>
             <button data-glass-control="off" class="settings-membership-row" @click="accountOpen=true">
-              <strong>{{ settingsAccountTitle }}</strong>
-              <span v-if="settingsAccount" :title="settingsAccount.name">{{ settingsAccount.name }}</span>
+              <span class="settings-membership-icon settings-account-icon" aria-hidden="true"><CircleUserRound :size="18" /></span>
+              <div class="settings-membership-copy">
+                <strong>{{ settingsAccountTitle }}</strong>
+                <small v-if="settingsAccount" :title="settingsAccount.name">{{ settingsAccount.name }}</small>
+              </div>
               <ChevronRight :size="14" aria-hidden="true" />
             </button>
           </div>
@@ -309,7 +309,6 @@ onUnmounted(() => { disposed=true;stopPanelListener?.();stopUpdateProgressListen
             <LanguagePreferences v-if="selectedPanel==='language'" />
             <DanmakuPreferences v-if="selectedPanel==='danmaku'" />
             <ShortcutsPreferences v-if="selectedPanel==='shortcuts'" />
-            <section v-if="selectedPanel==='account'" class="settings-section"><h2>BoxPlayer</h2><div class="settings-card"><div class="setting-row"><span>{{en?'Sign in, manage accounts and membership':'登录、账号与会员管理'}}</span><Button data-testid="settings-open-account" @click="accountOpen=true">{{en?'Open account':'打开账号'}}</Button></div></div></section>
             <template v-if="selectedPanel==='sync'">
               <AccountSyncSection :refresh-trigger="accountSyncRefreshTick" @open-account="accountOpen=true" />
               <section class="settings-section"><h2>Trakt</h2><div class="settings-card"><div class="setting-row"><span>{{en?'Watch progress, watchlist and personal ratings':'观看进度、待看列表与个人评分'}}</span><Button data-testid="settings-open-trakt" @click="traktOpen=true">{{en?'Open Trakt sync':'打开 Trakt 同步'}}</Button></div></div><p v-if="syncError" role="alert">{{syncError}}</p><p v-if="syncBusy" role="status">{{en?'Importing matched playback progress…':'正在导入匹配的观看进度…'}}</p></section>
@@ -422,22 +421,23 @@ onUnmounted(() => { disposed=true;stopPanelListener?.();stopUpdateProgressListen
 </template>
 
 <style scoped>
-.settings-membership-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding-bottom: 12px; }
+.settings-membership-rows { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; padding-bottom:12px; }
 .settings-membership-row {
-  display: flex; align-items: center; gap: 8px;
-  min-height: var(--settings-row-min-height); padding: 4px 12px; border-radius: 24px;
-  background: color-mix(in srgb, currentColor 7%, transparent); text-align: start;
+  display:grid; grid-template-columns:26px minmax(0,1fr) 14px; align-items:center; gap:8px;
+  width:100%; min-width:0; min-height:56px; padding:8px; border:0; border-radius:10px;
+  background:transparent; color:var(--foreground); text-align:start; cursor:pointer;
 }
-.settings-membership-row:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
-.settings-membership-row strong { margin-inline-end: auto; }
-.settings-membership-row svg { flex: none; opacity: .65; }
-.settings-membership-row .settings-membership-icon {
-  display: grid; place-items: center; flex: none; width: 26px; height: 26px;
-  border-radius: 8px; color: white; background: #61656d; opacity: 1;
+.settings-membership-row:hover { background:var(--settings-selected); }
+.settings-membership-row:focus-visible { outline:2px solid var(--primary); outline-offset:-2px; }
+.settings-membership-row > svg { color:var(--muted-text); }
+.settings-membership-icon {
+  display:grid; place-items:center; width:26px; height:26px; border-radius:8px;
+  color:var(--muted-text); background:var(--secondary);
 }
-.settings-membership-icon.is-pro { background: #ab5412; }
-.settings-membership-icon svg { opacity: 1; }
-.settings-membership-copy { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.2; }
-.settings-membership-copy small { opacity: .76; }
-.settings-membership-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .76; }
+.settings-membership-icon.is-pro { color:#b66d20; background:color-mix(in srgb,#b66d20 14%,transparent); }
+.dark .settings-membership-icon.is-pro { color:#e3ad67; background:#e3ad671c; }
+.settings-account-icon { background:transparent; }
+.settings-membership-copy { min-width:0; display:grid; gap:3px; line-height:1.35; }
+.settings-membership-copy strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:600; }
+.settings-membership-copy small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; color:var(--muted-text); }
 </style>

@@ -77,6 +77,7 @@ impl Backend {
                 };
                 let (send, receive) = tokio::sync::oneshot::channel();
                 pending.lock().unwrap().insert(request_id.clone(), send);
+                let request_account = media.account_id.clone();
                 let request = RefreshRequest {
                     request_id: request_id.clone(),
                     source_id: media.source_id,
@@ -90,7 +91,14 @@ impl Backend {
                         true,
                     ));
                 }
-                let mut media = match tokio::time::timeout(std::time::Duration::from_secs(12), receive).await {
+                let backend = app.state::<Backend>();
+                let has_backups = backend.accounts.credentials(&request_account).ok().is_some_and(|credentials| {
+                    ["backupAddresses", "shareBackupAddresses"].iter().any(|key| {
+                        credentials.provider_data[*key].as_array().is_some_and(|values| !values.is_empty())
+                    })
+                });
+                let seconds = if has_backups { 33 } else { 12 };
+                let mut media = match tokio::time::timeout(std::time::Duration::from_secs(seconds), receive).await {
                     Ok(Ok(Some(media))) => media,
                     Ok(Ok(None)) => return Err(AppError::new(
                         "PROVIDER_PENDING",
@@ -103,7 +111,6 @@ impl Backend {
                         true,
                     )),
                 };
-                let backend = app.state::<Backend>();
                 backend.prepared_media.hydrate(&mut media)?;
                 backend.accounts.media_headers(&mut media)?;
                 Ok(media)
@@ -268,6 +275,117 @@ pub async fn network_share_read_text(
     let limit = max_bytes.unwrap_or(MAX_NFO_TEXT_BYTES).clamp(1, MAX_NFO_TEXT_BYTES);
     let bytes = crate::network_share::read_file_bounded(&state, &account_id, &file_id, limit).await?;
     Ok(String::from_utf8_lossy(&bytes).into_owned())
+}
+#[tauri::command]
+pub async fn local_video_playlist_entries(
+    state: State<'_, Backend>,
+    source_id: String,
+    relative_path: String,
+) -> Result<Vec<RemoteQueueEntry>, AppError> {
+    let library = state.library.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        local_playlist_snapshot(&library, &source_id, &relative_path)
+    })
+    .await
+    .map_err(|_| AppError::new("LOCAL_OPEN", "无法读取本地清单", true))?
+}
+
+fn local_playlist_snapshot(
+    library: &storage::Library,
+    source_id: &str,
+    relative_path: &str,
+) -> Result<Vec<RemoteQueueEntry>, AppError> {
+    let root = library.resolve(source_id, "")?;
+    let manifest = library.resolve(source_id, relative_path)?;
+    let invalid = || AppError::new("LOCAL_PATH", "播放列表路径无效", false);
+    let parent = manifest.parent().ok_or_else(invalid)?;
+    if !crate::video_playlist::matches(&manifest) || !manifest.is_file() {
+        return Err(invalid());
+    }
+
+    crate::video_playlist::read(&manifest, parent)?
+        .into_iter()
+        .map(|entry| {
+            let relative = entry.path.strip_prefix(&root).map_err(|_| invalid())?;
+            let parts = relative
+                .iter()
+                .map(|part| part.to_str().ok_or_else(invalid))
+                .collect::<Result<Vec<_>, _>>()?;
+            let title = entry.title.unwrap_or_else(|| {
+                parts.last().copied().unwrap_or_default().to_owned()
+            });
+            Ok(RemoteQueueEntry { file_id: parts.join("/"), title, subtitles: Vec::new() })
+        })
+        .collect()
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct RemoteVideoPlaylistSnapshot {
+    manifest_id: String,
+    name: String,
+    entries: Vec<RemoteQueueEntry>,
+}
+
+#[tauri::command]
+pub(crate) async fn remote_video_playlist_snapshot(
+    address: String,
+) -> Result<RemoteVideoPlaylistSnapshot, AppError> {
+    let url = crate::video_playlist::remote_url(address.trim())?;
+    if !crate::video_playlist::matches(Path::new(url.path())) {
+        return Err(AppError::new("VIDEO_PLAYLIST_FORMAT", "请输入 M3U 或 M3U8 清单地址", false));
+    }
+    let entries = crate::video_playlist::read_remote_manifest(&url)
+        .await?
+        .ok_or_else(|| AppError::new(
+            "VIDEO_PLAYLIST_HLS", "这是 HLS 串流清单，请通过原串流地址播放", false,
+        ))?
+        .into_iter()
+        .map(|entry| RemoteQueueEntry {
+            file_id: entry.url.to_string(), title: entry.title, subtitles: Vec::new(),
+        })
+        .collect();
+    Ok(RemoteVideoPlaylistSnapshot {
+        manifest_id: storage::identity(url.as_str()),
+        name: crate::video_playlist::remote_name(&url).to_owned(),
+        entries,
+    })
+}
+
+#[cfg(test)]
+#[test]
+fn saved_local_video_playlist_uses_authorized_relative_paths_and_reopens_without_manifest() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("sources");
+    let media = root.join("Media");
+    std::fs::create_dir_all(&media).unwrap();
+    std::fs::write(media.join("first.mkv"), b"").unwrap();
+    std::fs::write(media.join("second.mp4"), b"").unwrap();
+    std::fs::write(root.join("outside.mp4"), b"").unwrap();
+    let manifest = media.join("videos.m3u");
+    std::fs::write(&manifest, "#EXTM3U\n#EXTINF:5,Second title\nsecond.mp4\n../outside.mp4\nfirst.mkv").unwrap();
+    let library = storage::Library::open(&temp.path().join("database")).unwrap();
+    let source = library.add_source(&root).unwrap();
+
+    let entries = local_playlist_snapshot(&library, &source.id, "Media/videos.m3u").unwrap();
+    assert_eq!(entries[0].title, "Second title");
+    assert_eq!(entries.iter().map(|entry| entry.file_id.as_str()).collect::<Vec<_>>(),
+               ["Media/second.mp4", "Media/first.mkv"]);
+    std::fs::remove_file(manifest).unwrap();
+    for entry in entries {
+        let path = library.resolve(&source.id, &entry.file_id).unwrap();
+        assert!(local_item(&path, &source.id).is_ok());
+    }
+    assert!(local_playlist_snapshot(&library, "unregistered", "Media/videos.m3u").is_err());
+}
+
+#[tauri::command]
+pub async fn source_video_playlist_references(
+    state: State<'_, Backend>,
+    account_id: String,
+    file_id: String,
+) -> Result<Vec<crate::video_playlist::MountedReference>, AppError> {
+    crate::video_playlist::load_mounted(&state, &account_id, &file_id).await
 }
 #[tauri::command]
 pub async fn network_share_cache_artwork(
@@ -512,10 +630,68 @@ pub async fn player_open_local(
 }
 #[tauri::command]
 pub async fn player_open_file(app: tauri::AppHandle, path: String) -> Result<(), AppError> {
-    let path = PathBuf::from(path).canonicalize().map_err(AppError::io)?;
-    let source = storage::identity(&path.parent().unwrap_or(Path::new("/")).to_string_lossy());
-    let item = local_item(&path, &source)?;
-    start(app, vec![item], 0).await
+    let queue = tauri::async_runtime::spawn_blocking(move || {
+        let path = PathBuf::from(path).canonicalize().map_err(AppError::io)?;
+        let parent = path.parent().unwrap_or(Path::new("/"));
+        if crate::video_playlist::matches(&path) {
+            let entries = crate::video_playlist::read(&path, parent)?;
+            let mut queue = Vec::with_capacity(entries.len());
+            for entry in entries {
+                let source =
+                    storage::identity(&entry.path.parent().unwrap_or(parent).to_string_lossy());
+                let mut item = local_item(&entry.path, &source)?;
+                if let Some(title) = entry.title {
+                    item.title = title;
+                }
+                queue.push(item);
+            }
+            return Ok(queue);
+        }
+        let source = storage::identity(&parent.to_string_lossy());
+        Ok(vec![local_item(&path, &source)?])
+    })
+    .await
+    .map_err(|_| AppError::new("LOCAL_OPEN", "无法读取本地媒体", true))??;
+    start(app, queue, 0).await
+}
+
+#[tauri::command]
+pub async fn player_open_video_url(app: tauri::AppHandle, address: String) -> Result<(), AppError> {
+    let entries = crate::video_playlist::load_remote(address.trim()).await?;
+    start(app, public_video_queue(entries), 0).await
+}
+
+fn public_video_queue(entries: Vec<crate::video_playlist::RemoteEntry>) -> Vec<PlayItem> {
+    entries.into_iter().map(|entry| {
+        let url = entry.url.to_string();
+        PlayItem {
+            direct_file: false,
+            media: ResolvedMedia {
+                schema_version: 1, source_id: "public".into(), account_id: "public".into(),
+                file_id: storage::identity(&url), url, headers: Default::default(), expires_at: None,
+            },
+            title: entry.title,
+            subtitles: Vec::new(),
+            tracks: None,
+        }
+    }).collect()
+}
+
+#[tauri::command]
+pub async fn player_open_saved_web_playlist(app: tauri::AppHandle, entries: Vec<RemoteQueueEntry>) -> Result<(), AppError> {
+    if entries.is_empty() || entries.len() > 500 {
+        return Err(AppError::new("QUEUE_INVALID", "播放列表无效或超过500项", false));
+    }
+    let entries = entries.into_iter()
+        .map(|entry| {
+            let url = crate::video_playlist::remote_url(&entry.file_id)?;
+            if entry.title.len() > 2048 || !entry.subtitles.is_empty() {
+                return Err(AppError::new("QUEUE_INVALID", "播放列表条目无效", false));
+            }
+            Ok(crate::video_playlist::RemoteEntry { url, title: entry.title })
+        })
+        .collect::<Result<Vec<_>, AppError>>()?;
+    start(app, public_video_queue(entries), 0).await
 }
 #[tauri::command]
 pub async fn player_open_remote(
@@ -587,7 +763,7 @@ fn validate_subtitle_identity(
 pub fn player_show_main(app: tauri::AppHandle) {
     crate::show_main(&app);
 }
-#[derive(serde::Deserialize)]
+#[derive(serde::Deserialize, serde::Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RemoteQueueEntry {
     file_id: String,
@@ -595,7 +771,7 @@ pub struct RemoteQueueEntry {
     #[serde(default)]
     subtitles: Vec<RemoteSubtitleEntry>,
 }
-#[derive(serde::Deserialize)]
+#[derive(serde::Deserialize, serde::Serialize)]
 #[serde(rename_all="camelCase",deny_unknown_fields)]
 pub struct RemoteSubtitleEntry{file_id:String,title:String}
 #[tauri::command]
@@ -1069,9 +1245,28 @@ pub fn accounts_list(state: State<'_, Backend>) -> Result<Vec<crate::accounts::A
 #[tauri::command]
 pub fn account_save(
     state: State<'_, Backend>,
-    account: crate::accounts::Account,
-    credentials: crate::accounts::Credentials,
+    mut account: crate::accounts::Account,
+    mut credentials: crate::accounts::Credentials,
+    backup_addresses: Option<String>,
 ) -> Result<crate::accounts::Account, AppError> {
+    if account.provider_id == "webdav" {
+        if let Some(input) = backup_addresses {
+            let base = url::Url::parse(&account.base_url)
+                .map_err(|_| AppError::new("SOURCE_CONNECTION", "WebDAV 地址无效", false))?;
+            let addresses = crate::network_share::backup_addresses(&base, &input)?;
+            let backups = crate::network_share::webdav_backup_urls(&base, &addresses)?;
+            if !credentials.provider_data.is_object() {
+                credentials.provider_data = serde_json::json!({});
+            }
+            credentials.provider_data["shareBackupAddresses"] = serde_json::json!(addresses);
+            for backup in backups {
+                let origin = backup.origin().ascii_serialization();
+                if !account.auth_origins.contains(&origin) {
+                    account.auth_origins.push(origin);
+                }
+            }
+        }
+    }
     state.accounts.save(account, credentials)
 }
 
@@ -2006,7 +2201,7 @@ pub async fn catalog_metadata(
                 err
             })?;
         if response.status == 200 {
-            let parsed: serde_json::Value = serde_json::from_slice(&response.body).map_err(|_| {
+            let mut parsed: serde_json::Value = serde_json::from_slice(&response.body).map_err(|_| {
                 log::warn!(
                     target: "video_scrape",
                     "[VideoScrape] tmdb_error kind={} attempt={} status=200 errorCode=METADATA_RESPONSE elapsedMs={}",
@@ -2029,6 +2224,10 @@ pub async fn catalog_metadata(
                 if matched_id > 0 { matched_id.to_string() } else { String::new() },
                 req_started.elapsed().as_millis()
             );
+            if api_code == 0 && matched_id > 0 && matches!(kind.as_str(), "movie" | "tv")
+                && catalog_metadata_language::prefers_original_poster(&app) {
+                catalog_metadata_language::apply_original_poster(&state.gateway, &kind, &mut parsed).await;
+            }
             return Ok(parsed);
         }
         if response.status == 404 {
@@ -2243,10 +2442,11 @@ pub fn webdav_connection_info(state:State<'_,Backend>,account_id:String)->Result
  let account=state.accounts.list()?.into_iter().find(|a|a.id==account_id&&a.provider_id=="webdav").ok_or_else(||AppError::new("SOURCE_CONNECTION","WebDAV 来源不存在",false))?;
  let credentials=state.accounts.credentials(&account_id)?;
  let username=credentials.headers.iter().find(|(key,_)|key.eq_ignore_ascii_case("Authorization")).and_then(|(_,value)|value.strip_prefix("Basic ")).and_then(|value|base64::engine::general_purpose::STANDARD.decode(value).ok()).and_then(|bytes|String::from_utf8(bytes).ok()).and_then(|value|value.split_once(':').map(|(name,_)|name.to_owned())).unwrap_or_default();
- Ok(serde_json::json!({"username":username,"rootPath":credentials.provider_data["webdavRootPath"].as_str().unwrap_or(""),"url":credentials.provider_data["webdavConnectionUrl"].as_str().unwrap_or(&account.base_url)}))
+ Ok(serde_json::json!({"username":username,"rootPath":credentials.provider_data["webdavRootPath"].as_str().unwrap_or(""),"url":credentials.provider_data["webdavConnectionUrl"].as_str().unwrap_or(&account.base_url),
+ "backupAddresses": webdav_share_backup_addresses(&credentials).join(", ")}))
 }
 #[tauri::command]
-pub async fn webdav_update_connection(app:tauri::AppHandle,state:State<'_,Backend>,account_id:String,name:String,url:String,username:String,password:Option<String>,root_path:String)->Result<crate::accounts::Account,AppError>{
+pub async fn webdav_update_connection(app:tauri::AppHandle,state:State<'_,Backend>,account_id:String,name:String,url:String,username:String,password:Option<String>,root_path:String,backup_addresses:Option<String>)->Result<crate::accounts::Account,AppError>{
  use base64::Engine;
  let mut account=state.accounts.list()?.into_iter().find(|a|a.id==account_id&&a.provider_id=="webdav").ok_or_else(||AppError::new("SOURCE_CONNECTION","WebDAV 来源不存在",false))?;
  let fail=||AppError::new("SOURCE_CONNECTION","请输入无账号、查询参数和片段的 HTTP(S) 地址",false);
@@ -2261,8 +2461,30 @@ pub async fn webdav_update_connection(app:tauri::AppHandle,state:State<'_,Backen
  credentials.headers.retain(|key,_|!key.eq_ignore_ascii_case("Authorization"));
  credentials.headers.insert("Authorization".into(),format!("Basic {}",base64::engine::general_purpose::STANDARD.encode(format!("{}:{}",username,password))));
  if !credentials.provider_data.is_object(){credentials.provider_data=serde_json::json!({})}credentials.provider_data["webdavRootPath"]=root_path.into();credentials.provider_data["webdavConnectionUrl"]=connection_url.into();
- account.name=name.trim().into();account.base_url=base.to_string().trim_end_matches('/').to_owned();let origin=base.origin().ascii_serialization();if !account.auth_origins.contains(&origin){account.auth_origins.push(origin)}
+ let old_addresses = webdav_share_backup_addresses(&credentials);
+ if let Ok(old_base) = url::Url::parse(&account.base_url) {
+  if let Ok(old_urls) = crate::network_share::webdav_backup_urls(&old_base, &old_addresses) {
+   let old_backup_origins:std::collections::HashSet<_> = old_urls.into_iter().map(|value|value.origin().ascii_serialization()).collect();
+   account.auth_origins.retain(|origin|!old_backup_origins.contains(origin));
+  }
+ }
+ let addresses = match backup_addresses {
+  Some(addresses) => crate::network_share::backup_addresses(&base, &addresses)?,
+  None => old_addresses,
+ };
+ let backups = crate::network_share::webdav_backup_urls(&base,&addresses)?;
+ credentials.provider_data["shareBackupAddresses"] = serde_json::json!(addresses);
+ account.name=name.trim().into();
+ account.base_url=base.to_string().trim_end_matches('/').to_owned();
+ for address in std::iter::once(base).chain(backups) {
+  let origin=address.origin().ascii_serialization();
+  if !account.auth_origins.contains(&origin) { account.auth_origins.push(origin) }
+ }
  let saved=state.accounts.save(account,credentials)?;state.gateway.revoke_account(&account_id).await;let _=app.emit("library:changed",());Ok(saved)
+}
+
+fn webdav_share_backup_addresses(credentials: &crate::accounts::Credentials) -> Vec<String> {
+    serde_json::from_value(credentials.provider_data["shareBackupAddresses"].clone()).unwrap_or_default()
 }
 
 #[derive(serde::Deserialize)]

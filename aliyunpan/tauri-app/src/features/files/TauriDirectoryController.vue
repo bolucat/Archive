@@ -10,6 +10,7 @@ import MediaCollectionPicker from './electron/MediaCollectionPicker.vue'
 import type {MediaLibraryItem} from './electron/mediaTypes'
 import {openMediaShare} from './electron/mediaShare'
 import FilesFolderToolbar from './electron/FilesFolderToolbar.vue'
+import SavedVideoPlaylists from './SavedVideoPlaylists.vue'
 import MediaEmptyFolder from './electron/MediaEmptyFolder.vue'
 import NativeFilesDialogs from './adapters/NativeFilesDialogs.vue'
 import {useFilesPorts} from './adapters/filesPorts'
@@ -30,6 +31,7 @@ import { sortedFiles } from './preferences'
 import {matchesFileFilter,entryTimes,timestamp} from './fileSorting'
 import { nativeCall } from '@/platform/native'
 import { driver, playSource } from '@/features/sources/drivers'
+import { isMountedPlaylist, supportsMountedPlaylists } from '@/features/sources/mountedPlaylist'
 import type { SourceEntry } from '@/features/sources/contracts'
 import { useI18n } from '@/lib/i18n'
 import { useFileSourcesStore } from '@/stores/fileSources'
@@ -142,7 +144,7 @@ const presentationIndex=computed(()=>{
  return {files,folders}
 })
 function metadataFor(path:string,directory=false,sourceId=props.source?.sourceId){return (directory?presentationIndex.value.folders:presentationIndex.value.files).get(JSON.stringify([sourceId,path]))}
-const browserFiles=computed<BrowserFile[]>(()=>{const sourceId=props.source?.sourceId||'';return (canBrowse.value?localEntries.value:orderedRemoteEntries.value).map(row=>{const local='relativePath'in row,id=local?row.relativePath:row.id;return {file_id:local?encodeLocal(sourceId,id):id,drive_id:local?'local':sourceId,name:row.name,isDir:row.isDirectory,category:row.playable?'video':'',thumbnail:'thumbnail'in row&&row.thumbnail?row.thumbnail:'electronModel'in row?row.electronModel?.thumbnail:undefined,size:row.size,sizeStr:size(row.size),timeStr:'modified'in row?modifiedDate(Number(row.modified)||0):'',path:local?encodeLocal(sourceId,id):id}})})
+const browserFiles=computed<BrowserFile[]>(()=>{const sourceId=props.source?.sourceId||'';return (canBrowse.value?localEntries.value:orderedRemoteEntries.value).map(row=>{const local='relativePath'in row,id=local?row.relativePath:row.id;return {file_id:local?encodeLocal(sourceId,id):id,drive_id:local?'local':sourceId,name:row.name,isDir:row.isDirectory,category:row.playable||!local&&isMountedPlaylist(remoteAccount.value,row)?'video':'',thumbnail:'thumbnail'in row&&row.thumbnail?row.thumbnail:'electronModel'in row?row.electronModel?.thumbnail:undefined,size:row.size,sizeStr:size(row.size),timeStr:'modified'in row?modifiedDate(Number(row.modified)||0):'',path:local?encodeLocal(sourceId,id):id}})})
 const rawBrowserId=(id:string)=>canBrowse.value?decodeLocal(id)[1]:id
 const browserMedia=computed(()=>new Map(browserFiles.value.flatMap(file=>{const item=metadataFor(rawBrowserId(file.file_id),file.isDir);return item?[[file.file_id,item] as const]:[]})))
 const browserPosters = computed(() => new Map([...browserMedia.value].flatMap(([id, item]) => {
@@ -208,7 +210,23 @@ function remoteBack() {
  }
  return true
 }
-async function openRemote(entry:SourceEntry){if(selection.value){selected.value=selected.value.includes(entry.id)?selected.value.filter(id=>id!==entry.id):[...selected.value,entry.id];return}if(entry.isDirectory){await browseRemote(entry.id,undefined,'',entry.name,true)}else if(remoteAccount.value){try{if(await openMediaFile({sourceId:remoteAccount.value.id,fileId:entry.id,name:entry.name,size:entry.size,parentId:remotePath.value}))return;await playSource(remoteAccount.value,entry,remoteEntries.value)}catch(e){error.value=asAppError(e).message}}}
+let remotePlaybackRevision = 0
+async function openRemote(entry: SourceEntry) {
+  const playback = ++remotePlaybackRevision
+  if (selection.value) {
+    selected.value = selected.value.includes(entry.id) ? selected.value.filter(id => id !== entry.id) : [...selected.value, entry.id]
+    return
+  }
+  if (entry.isDirectory) { await browseRemote(entry.id, undefined, '', entry.name, true); return }
+  const account = remoteAccount.value
+  if (!account) return
+  const navigation = requestSequence
+  const current = () => navigation === requestSequence && playback === remotePlaybackRevision && remoteAccount.value?.id === account.id
+  try {
+    if (!isMountedPlaylist(account, entry) && await openMediaFile({sourceId: account.id, fileId: entry.id, name: entry.name, size: entry.size, parentId: remotePath.value})) return
+    if (current()) await playSource(account, entry, remoteEntries.value, current)
+  } catch (cause) { if (current()) error.value = asAppError(cause).message }
+}
 const listing = ref<LocalListing>()
 const directoryElement = ref<HTMLElement>()
 watch([() => props.source?.id, () => props.source?.sourceId, () => listing.value?.relativePath, remotePath], () => {
@@ -312,7 +330,7 @@ watch(
 </script>
 <template>
   <section ref="directoryElement" class="files-browser" :aria-label="t('files')">
-    <Teleport v-if="toolbarReady" :to="toolbarTarget||'body'" :disabled="!toolbarTarget"><FilesFolderToolbar :mode="gridView?'grid':'list'" :descending="sources.preferences.descending" :sort="sources.preferences.sort" :filter="sources.preferences.filter" @sort="sources.preferences.sort=$event" @filter="sources.preferences.filter=$event;selected=[]" :selection="selection" :manage-favorite="manageCurrentFavorite" @mode="gridView=$event==='grid'" @direction="sources.preferences.descending=!sources.preferences.descending" @selection="selection=!selection;selected=[]" @play="playFolder" @remove="currentFolderAction('removeFavoriteFolder')" @rename="currentFolderAction('renameCollection')"/></Teleport>
+    <Teleport v-if="toolbarReady" :to="toolbarTarget||'body'" :disabled="!toolbarTarget"><FilesFolderToolbar :mode="gridView?'grid':'list'" :descending="sources.preferences.descending" :sort="sources.preferences.sort" :filter="sources.preferences.filter" @sort="sources.preferences.sort=$event" @filter="sources.preferences.filter=$event;selected=[]" :selection="selection" :manage-favorite="manageCurrentFavorite" @mode="gridView=$event==='grid'" @direction="sources.preferences.descending=!sources.preferences.descending" @selection="selection=!selection;selected=[]" @play="playFolder" @remove="currentFolderAction('removeFavoriteFolder')" @rename="currentFolderAction('renameCollection')"/><SavedVideoPlaylists v-if="canBrowse && source?.sourceId" :source="{localSourceId:source.sourceId}" :rows="localEntries" :folder="listing?.relativePath" /><SavedVideoPlaylists v-else-if="supportsMountedPlaylists(remoteAccount)" :source="remoteAccount" :rows="orderedRemoteEntries" :folder="remotePath" /></Teleport>
     <div v-if="stagingBadgeSummary" class="na-dir-staging-banner" data-testid="dir-staging-banner">
       <span>网盘助手 Staging Diff：{{ stagingBadgeSummary }}</span>
       <button type="button" @click="agentStore.drawerOpen = true">查看审批 / 执行</button>

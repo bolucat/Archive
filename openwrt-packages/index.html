@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>openwrt-packages · OpenWrt 常用软件包</title>
-<meta name="description" content="kenzok8 维护的 OpenWrt 常用软件包集合，52 个包，按源码目录浏览。">
+<meta name="description" content="kenzok8 维护的 OpenWrt 常用软件包集合，55 个包，按源码目录浏览。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
 <style>
 :root {
@@ -72,8 +72,8 @@ footer a { color: var(--accent); }
   <h1>openwrt-packages</h1>
   <p class="sub">kenzok8 维护的 OpenWrt 常用软件包集合。下面按源码目录列出全部包，点卡片直接进对应仓库目录。</p>
   <div class="stats">
-    <span class="stat">共 <b>52</b> 个包</span>
-    <span class="stat">LuCI 应用 <b>30</b></span>
+    <span class="stat">共 <b>55</b> 个包</span>
+    <span class="stat">LuCI 应用 <b>33</b></span>
     <span class="stat">独立服务 <b>12</b></span>
     <span class="stat">主题与组件 <b>10</b></span>
     <span class="stat"><a href="https://github.com/kenzok8/openwrt-packages">GitHub</a></span>
@@ -83,13 +83,13 @@ footer a { color: var(--accent); }
 <div class="toolbar">
   <div class="wrap">
     <input type="search" id="q" placeholder="搜索包名或说明…" autocomplete="off">
-    <span class="hint">共 52 个</span>
+    <span class="hint">共 55 个</span>
   </div>
 </div>
 
 <main class="wrap">
   <section>
-    <h2>LuCI 应用 · 30</h2>
+    <h2>LuCI 应用 · 33</h2>
     <div class="grid">
       <a class="card" data-search="luci-app-adguardhome luci app for adguardhome luci-app-adguardhome" href="https://github.com/kenzok8/openwrt-packages/tree/master/luci-app-adguardhome">
         <div class="name">luci-app-adguardhome<span class="ver">1.0</span></div>
@@ -232,8 +232,23 @@ footer a { color: var(--accent); }
         <div class="foot"><span class="lic"></span><span class="src">源码 ↗</span></div>
       </a>
       <a class="card" data-search="luci-app-vantage vantage dashboard luci-app-vantage" href="https://github.com/kenzok8/openwrt-packages/tree/master/luci-app-vantage">
-        <div class="name">luci-app-vantage<span class="ver">1.3.0</span></div>
+        <div class="name">luci-app-vantage<span class="ver">1.3.1</span></div>
         <div class="desc">Vantage dashboard</div>
+        <div class="foot"><span class="lic">GPL-3.0-or-later</span><span class="src">源码 ↗</span></div>
+      </a>
+      <a class="card" data-search="luci-app-vantage-aps vantage access points (pairing over ssh) luci-app-vantage-aps" href="https://github.com/kenzok8/openwrt-packages/tree/master/luci-app-vantage-aps">
+        <div class="name">luci-app-vantage-aps<span class="ver">1.3.1</span></div>
+        <div class="desc">Vantage access points (pairing over SSH)</div>
+        <div class="foot"><span class="lic">GPL-3.0-or-later</span><span class="src">源码 ↗</span></div>
+      </a>
+      <a class="card" data-search="luci-app-vantage-tailscale vantage tailscale tile luci-app-vantage-tailscale" href="https://github.com/kenzok8/openwrt-packages/tree/master/luci-app-vantage-tailscale">
+        <div class="name">luci-app-vantage-tailscale<span class="ver">1.3.1</span></div>
+        <div class="desc">Vantage Tailscale tile</div>
+        <div class="foot"><span class="lic">GPL-3.0-or-later</span><span class="src">源码 ↗</span></div>
+      </a>
+      <a class="card" data-search="luci-app-vantage-traffic vantage per-device traffic (experimental) luci-app-vantage-traffic" href="https://github.com/kenzok8/openwrt-packages/tree/master/luci-app-vantage-traffic">
+        <div class="name">luci-app-vantage-traffic<span class="ver">1.3.1</span></div>
+        <div class="desc">Vantage per-device traffic (experimental)</div>
         <div class="foot"><span class="lic">GPL-3.0-or-later</span><span class="src">源码 ↗</span></div>
       </a>
       <a class="card" data-search="luci-app-serverchan luci support for serverchan luci-app-wechatpush" href="https://github.com/kenzok8/openwrt-packages/tree/master/luci-app-wechatpush">
@@ -267,7 +282,7 @@ footer a { color: var(--accent); }
         <div class="foot"><span class="lic"></span><span class="src">源码 ↗</span></div>
       </a>
       <a class="card" data-search="luci-theme-carbon carbon theme (apple-style, beginner friendly) luci-theme-carbon" href="https://github.com/kenzok8/openwrt-packages/tree/master/luci-theme-carbon">
-        <div class="name">luci-theme-carbon<span class="ver">1.2.1</span></div>
+        <div class="name">luci-theme-carbon<span class="ver">1.2.2</span></div>
         <div class="desc">Carbon Theme (Apple-style, beginner friendly)</div>
         <div class="foot"><span class="lic">Apache-2.0</span><span class="src">源码 ↗</span></div>
       </a>
@@ -292,7 +307,7 @@ footer a { color: var(--accent); }
         <div class="foot"><span class="lic">Apache-2.0</span><span class="src">源码 ↗</span></div>
       </a>
       <a class="card" data-search="luci-theme-vantage vantage theme luci-theme-vantage" href="https://github.com/kenzok8/openwrt-packages/tree/master/luci-theme-vantage">
-        <div class="name">luci-theme-vantage<span class="ver">1.3.0</span></div>
+        <div class="name">luci-theme-vantage<span class="ver">1.3.1</span></div>
         <div class="desc">Vantage theme</div>
         <div class="foot"><span class="lic">GPL-3.0-or-later OFL-1.1</span><span class="src">源码 ↗</span></div>
       </a>

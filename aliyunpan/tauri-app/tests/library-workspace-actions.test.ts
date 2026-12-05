@@ -18,6 +18,7 @@ import Workspace from '@/features/library/LibraryWorkspace.vue'
 import {appendMembers,renameCollection,moveMember,objectMenu,posterMenu,playbackItems} from '@/features/library/workspaceMenus'
 import {generalPreferences,seriesPreferences} from '@/features/library/displayPreferences'
 import type {VideoItem} from '@/features/library/catalog'
+import type {IMusicTrack} from '@/features/media/electron/types/music'
 import {useFileSourcesStore} from '@/stores/fileSources'
 vi.mock('@/features/servers/ServerHomeSections.vue',()=>({default:{name:'ServerHomeSections',props:{hideFavorites:Boolean,hasLocalResume:Boolean},setup:()=>({card:{key:'remote-film',title:'Remote film',duration:300,progress:20,action:()=>{}}}),template:`<div><slot name="lead" :kind="hasLocalResume ? 'resume' : 'latest'" :cards="[card]" /></div>`}}))
 vi.mock('vue-sonner',()=>({toast:{error:vi.fn(),dismiss:vi.fn()}}))
@@ -28,6 +29,9 @@ vi.mock('@/platform/native', async original => ({
  localList: (...args: unknown[]) => fixture.list(...args),
  nativeCall: async (...args: unknown[]) => {
    const response = await fixture.native(...args)
+   if (args[0] === 'media_library_load' && response === undefined) {
+    return { revision: 0, data: { music: [], books: [], notes: [], bookmarks: [], sources: [] } }
+   }
    return args[0] === 'player_direct_video_history' ? response ?? [] : response
  },
 }))
@@ -44,6 +48,38 @@ function menuButton(label:string){const button=[...document.querySelectorAll<HTM
 beforeEach(()=>{for(const w of wrappers)w.unmount();wrappers=[];document.body.innerHTML='';localStorage.clear();generalPreferences.fileManagement=true;seriesPreferences.mergeVersions=true;seriesPreferences.defaultVersion='auto';seriesPreferences.playbackVersion='auto';seriesPreferences.showMovies=false;seriesPreferences.useCustom=true;seriesPreferences.useTMDB=true;setActivePinia(createPinia());fixture.browse.mockReset();fixture.list.mockReset();fixture.native.mockReset();fixture.native.mockImplementation(async command=>command==='player_direct_video_history'?[]:command==='trakt_status'?{connected:false,settings:{enabled:true,range:-1}}:undefined);const data=reactive({revision:1,items:[item('One'),item('Two')],playlists:{Mix:['One']} as Record<string,string[]>,series:{Saga:['Two']} as Record<string,string[]>});useFileSourcesStore().accounts.push({id:'cloud',providerId:'webdav',name:'Cloud',baseUrl:'https://example.org',authOrigins:[]});fixture.catalog=reactive({data,scanMediaCounts:{music:0,book:0},get items(){return data.items},dailyRanking:[],ensureLoaded:vi.fn(()=>fixture.catalog.load()),load:vi.fn(),loadRanking:vi.fn(),cancelScan:vi.fn(),play:vi.fn(),playMany:vi.fn(),patch:vi.fn(async(id:string,patch:Partial<VideoItem>)=>{Object.assign(data.items.find(i=>i.id===id)!,patch);data.revision++}),update:vi.fn(async(action:any)=>{action(data);data.revision++}),scan:vi.fn(),remove:vi.fn()})})
 afterEach(()=>{for(const w of wrappers)w.unmount();wrappers=[]})
 describe('workspace targeted actions',()=>{
+ it('renders rating and release-date banner backgrounds from existing catalog artwork',async()=>{
+  const legacy='https://boxplayer-api-673444103572.europe-west1.run.app/api/tmdb/image/original/'
+  const current='https://api.boxplayer.cc/api/tmdb/image/w780/'
+  Object.assign(fixture.catalog.items[0],{rating:8.5,year:'2024',backdrop:legacy+'wide.jpg',poster:legacy+'poster.jpg'})
+  Object.assign(fixture.catalog.items[1],{rating:8.0,year:'2014',poster:legacy+'older.jpg'})
+  await usePlacement().applyHome({...defaultHomeSettings(),order:['movies/ratings','movies/years'].map(libraryHomeId)})
+  const wrapper=mount(Workspace,{props:{route:'home'},attachTo:document.body,global:{
+   stubs:{HomeShelfViewport:{template:'<div><slot /></div>'}},
+  }})
+  wrappers.push(wrapper)
+  await flushPromises()
+  const banner=(title:string)=>{
+   const card=wrapper.findAll('.home-category-row .media-card').find(card=>card.find('.group-title').text()===title)
+   expect(card?.exists(),title).toBe(true)
+   return card!
+  }
+  const rating=banner('8–10 星')
+  expect(rating.get('img').attributes('src')).toBe(current+'wide.jpg')
+  expect(banner('2020+').get('img').attributes('src')).toBe(current+'wide.jpg')
+  expect(banner('2010s').get('img').attributes('src')).toBe(current+'older.jpg')
+  await rating.get('img').trigger('error')
+  expect(rating.get('img').attributes('src')).toBe(current+'poster.jpg')
+  await rating.get('img').trigger('error')
+  expect(rating.find('img').exists()).toBe(false)
+  await rating.trigger('contextmenu')
+  menuButton('刷新类别封面')
+  await flushPromises()
+  expect(rating.get('img').attributes('src')).toBe(current+'older.jpg')
+  await rating.trigger('click')
+  expect(wrapper.emitted('navigate')?.at(-1)).toEqual(['movies/ratings/rating%3A8-10'])
+ })
+
  it('opens scraped movies in the shared detail page and returns to the library',async()=>{
    const wrapper=page('movies/all')
    await flushPromises()
@@ -460,7 +496,7 @@ it.each(['playlist/Mix', 'custom-series/Saga'])('opens %s detail with the comple
 it('exposes Music in Home management, toggles it independently of Favorites, and renders the Music shelf on Home', async () => {
  const { default: useMusicLibraryStore } = await import('@/features/media/electron/store/musiclibrary')
  const musicStore = useMusicLibraryStore()
- const loadSpy = vi.spyOn(musicStore, 'loadFromDB').mockResolvedValue(undefined)
+ const loadSpy = vi.spyOn(musicStore, 'loadHomePreview').mockResolvedValue(undefined)
  const target = document.createElement('div')
  target.id = 'music-home-toolbar'
  document.body.append(target)
@@ -489,7 +525,7 @@ it('exposes Music in Home management, toggles it independently of Favorites, and
   await flushPromises()
   expect(hasMusicHeading()).toBe(false)
 
-  musicStore.tracks = [{
+  musicStore.homePreview = [{
    id: 'local|local|song-1.flac',
    user_id: 'local',
    drive_id: 'local',
@@ -531,4 +567,51 @@ it('exposes Music in Home management, toggles it independently of Favorites, and
  } finally {
   loadSpy.mockRestore()
  }
+})
+
+it('fills the Home music shelf with up to 50 tracks, giving covers priority across the library', async () => {
+ const music = Array.from({ length: 120 }, (_, index): IMusicTrack => ({
+  id: `local|local|song-${index}.flac`,
+  user_id: 'local',
+  drive_id: 'local',
+  file_id: `song-${index}.flac`,
+  parent_file_id: '',
+  file_name: `song-${index}.flac`,
+  ext: 'flac',
+  size: 1024,
+  category: 'audio',
+  thumbnail: '',
+  description: '',
+  encType: '',
+  scanned_at: 120 - index,
+  title: `Song ${index}`,
+  artist: 'Test Artist',
+  metadata_source: 'online',
+  cover_url: index === 0 || index >= 110 ? `https://example.test/cover-${index}.jpg` : undefined,
+ }))
+ const native = fixture.native.getMockImplementation()!
+ fixture.native.mockImplementation((command, ...args) => command === 'media_library_load'
+  ? { revision: 1, data: { music, books: [], notes: [], bookmarks: [], sources: [] } }
+  : native(command, ...args))
+ const wrapper = mount(Workspace, { props: { route: 'home' }, attachTo: document.body, global: {
+  stubs: { HomeShelfViewport: { template: '<div><slot /></div>' } },
+ } })
+ wrappers.push(wrapper)
+ await flushPromises()
+
+ const row = wrapper.findAll('.home-row').find(section => section.find('.row-heading h2').exists()
+  && section.get('.row-heading h2').text() === '音乐')!
+ const cards = row.findAll('.media-card')
+ const expected = [music[0], ...music.slice(110), ...music.slice(1, 40)]
+ expect(cards).toHaveLength(50)
+ expect(cards.map(card => card.get('strong').text())).toEqual(expected.map(track => track.title))
+ expect(cards.filter(card => card.find('img').exists())).toHaveLength(11)
+ await cards[1].trigger('click')
+ expect(wrapper.emitted('media')?.at(-1)?.[0]).toMatchObject({
+  view: 'music',
+  track: { id: music[110].id },
+  playlist: expected.map(track => ({ id: track.id })),
+ })
+ await row.get('.row-heading button').trigger('click')
+ expect(wrapper.emitted('navigate')?.at(-1)).toEqual(['music', 'home'])
 })

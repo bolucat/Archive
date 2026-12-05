@@ -6,7 +6,7 @@ import { cn } from '@nyanpasu/utils'
 import packageJson from '@root/package.json'
 import { createFileRoute } from '@tanstack/react-router'
 import Header from './_modules/header'
-import { DefaultNavbar, MobileNavbar } from './_modules/navbar'
+import { DefaultNavbar, MobileNavbarDock } from './_modules/navbar'
 
 export const Route = createFileRoute('/(main)')({
   component: RouteComponent,
@@ -16,8 +16,17 @@ const AppContent = () => {
   return (
     <AnimatedOutletPreset
       className={cn(
-        'flex min-h-0 flex-1 flex-col overflow-hidden',
+        'isolate flex min-h-0 flex-1 flex-col overflow-hidden',
         '[&>div]:min-h-0 [&>div]:flex-1',
+        // Isolated, so no page layer can stack over the floating navbar.
+        // Pages keep their content and bottom docks clear of the navbar
+        // (--app-bottom-inset, set while it shows). A scrolling page instead
+        // pads its scroll content, so the content scrolls on under the glass.
+        // A leaving page keeps the size it had, so only the pages that stay
+        // decide: the entering page then has its final size for the slide.
+        'pb-(--app-bottom-inset)',
+        'has-[[data-app-content-scroll-area]:not([data-layout=fill]):not([data-outlet-leaving]_*)]:pb-0',
+        '[&_[data-app-content-scroll-area]:not([data-layout=fill])>[data-slot=scroll-area-viewport]>div]:pb-(--app-bottom-inset)',
       )}
       data-slot="app-content"
     />
@@ -41,7 +50,7 @@ function RouteComponent() {
           <Header className="shrink-0" />
 
           <div
-            className="flex min-h-0 flex-1 flex-col"
+            className="relative flex min-h-0 flex-1 flex-col"
             data-slot="app-content-container"
           >
             {!isMobile && (
@@ -59,18 +68,7 @@ function RouteComponent() {
 
             <AppContent />
 
-            {isMobile && (
-              <div
-                className={cn(
-                  'flex h-16 shrink-0 items-center gap-2 px-3',
-                  'bg-on-primary text-on-secondary-container',
-                  'justify-between',
-                )}
-                data-slot="app-navbar-mobile"
-              >
-                {isMobile ? <MobileNavbar /> : <DefaultNavbar />}
-              </div>
-            )}
+            {isMobile && <MobileNavbarDock />}
           </div>
         </div>
       </ContextMenuProvider>

@@ -12,10 +12,13 @@ import ElectronPlayback from '@/features/player/ElectronPlayback.vue'
 import { defaultDanmakuPresentation, type DanmakuPresentation } from '@/features/player/electronPlaybackModel'
 import { formatTime } from '@/features/player/formatTime'
 import { usePlayer } from '@/features/player/usePlayer'
+import { activeServerSegment, loadServerSegments, type ServerSegment } from '@/features/player/serverSegments'
 import { usePlaybackPreferences } from '@/features/player/usePlaybackPreferences'
 import { resolvePlayerShortcut } from '@/features/player/shortcutPreferences'
 import { useI18n } from '@/lib/i18n'
+import { useSettingsStore } from '@/stores/settings'
 import { asAppError, isNative, openFile, playFile } from '@/platform/native'
+import type { PlaybackStats } from '@/platform/contracts'
 import type { BoxPlayer } from '@/vendor/soia/types/media'
 import type { MediaInfo } from '@/vendor/soia/mock/mediaInfo'
 import '@/vendor/soia/styles/app-theme.css'
@@ -23,7 +26,50 @@ import '@/vendor/soia/styles/app-shell.css'
 import '@/vendor/soia/styles/player.css'
 const { t } = useI18n()
 const { snapshot, error, control } = usePlayer()
+const settings = useSettingsStore()
 const active = computed(() => snapshot.value && !['idle', 'error'].includes(snapshot.value.state))
+const serverSegments = ref<ServerSegment[]>([])
+const skipSegmentLabel = { intro: 'skipIntroSegment', outro: 'skipOutroSegment', recap: 'skipRecapSegment' } as const
+const skipPending = ref(false)
+const segmentMediaSource = computed(() => snapshot.value?.serverMediaSourceId ?? snapshot.value?.serverPlayback?.mediaSourceId)
+const catalogSegmentDuration = computed(() => !segmentMediaSource.value && snapshot.value?.videoReady
+  ? Math.round(snapshot.value.duration) * 1_000 : 0)
+watch(
+  [() => snapshot.value?.sessionId, () => snapshot.value?.sourceId, () => snapshot.value?.itemId, segmentMediaSource,
+    () => settings.value.playbackPreferences?.communitySegments === true, catalogSegmentDuration],
+  async ([session, account, item, mediaSource, communityEnabled, durationMs], _, onCleanup) => {
+    serverSegments.value = []
+    skipPending.value = false
+    if (!session || !account || !item || (!mediaSource && (!communityEnabled || !durationMs))) return
+    const request = new AbortController()
+    onCleanup(() => request.abort())
+    try {
+      const segments = mediaSource
+        ? await loadServerSegments(account, item, mediaSource, request.signal, communityEnabled)
+        : await nativeCall<ServerSegment[]>('catalog_community_segment_lookup', {sourceId: account, fileId: item, durationMs})
+      if (!request.signal.aborted) serverSegments.value = segments
+    } catch {
+      // Segments are optional. Playback and the user's fixed offsets still work.
+    }
+  },
+)
+const skipSegment = computed(() => {
+  const media = snapshot.value
+  if (!media || !['playing', 'paused'].includes(media.state)) return
+  return activeServerSegment(serverSegments.value, media.position, media.duration)
+})
+async function skipCurrentServerSegment() {
+  const segment = skipSegment.value
+  const current = snapshot.value
+  if (!segment || !current || skipPending.value) return
+  const version = segmentMediaSource.value
+  skipPending.value = true
+  try {
+    await control('seek', Math.min(segment.end, current.duration))
+  } finally {
+    if (isCurrentFile(current.sessionId, current.itemId) && segmentMediaSource.value === version) skipPending.value = false
+  }
+}
 const videoReady = computed(() => {
   const media = snapshot.value
   return Boolean(media && active.value && media.embedded && media.videoReady && media.state !== 'loading' && media.videoWidth > 0 && media.videoHeight > 0)
@@ -39,11 +85,59 @@ const primaryShortcutSubtitles = computed(() => {
   return [{ id: 0, title: 'Off', lang: '', selected: !available.some(track => track.selected) }, ...available]
 })
 const subtitles = computed(() => [{ id: 0, track_type: 'sub', title: 'Off', selected: !tracks.value.some(track => track.track_type === 'sub' && track.selected) }, ...tracks.value.filter(track => track.track_type === 'sub')])
-const video = computed<BoxPlayer[]>(() => [{ id: 1, track_type: 'video', title: '', selected: true, w: snapshot.value?.videoWidth, h: snapshot.value?.videoHeight }])
+const infoOpen = ref(false)
+const playbackStats = ref<PlaybackStats | null>(null)
+watch(
+  [infoOpen, () => snapshot.value?.sessionId, () => snapshot.value?.sourceId, () => snapshot.value?.itemId,
+    () => !!active.value && snapshot.value?.state !== 'loading'],
+  ([open, sessionId, sourceId, itemId, ready], _, onCleanup) => {
+    playbackStats.value = null
+    if (!open || !ready || !sessionId || !sourceId || !itemId || !isNative()) return
+    let cancelled = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    onCleanup(() => {
+      cancelled = true
+      clearTimeout(timer)
+    })
+    const refresh = async () => {
+      const result = await nativeCall<PlaybackStats | null>('player_panel_stats', { sessionId, sourceId, itemId }).catch(() => null)
+      if (cancelled) return
+      playbackStats.value = result
+      timer = setTimeout(refresh, 1000)
+    }
+    void refresh()
+  },
+)
+const statsRows = computed(() => {
+  const value = playbackStats.value
+  if (!value) return []
+  return [
+    { label: t('playerOutputDrops'), value: value.outputDroppedFrames },
+    { label: t('playerDecoderDrops'), value: value.decoderDroppedFrames },
+    { label: t('playerAvSync'), value: value.avSyncSeconds == null ? null : `${Math.round(value.avSyncSeconds * 1000)} ms` },
+  ].filter(row => row.value != null)
+})
+const video = computed<BoxPlayer[]>(() => (snapshot.value?.tracks || [])
+  .filter(track => track.kind === 'video' && !track.albumart)
+  .map(track => ({ ...track, track_type: 'video', lang: track.language,
+    w: track.width || snapshot.value?.videoWidth, h: track.height || snapshot.value?.videoHeight,
+    fps: track.selected ? playbackStats.value?.videoFps ?? undefined : undefined })))
 const info = computed<MediaInfo | null>(() => snapshot.value ? { title: snapshot.value.title, path: snapshot.value.title, container: '', size: '', duration: formatTime(snapshot.value.duration), badges: [], video: { codec: '', resolution: `${snapshot.value.videoWidth} × ${snapshot.value.videoHeight}`, fps: '', bitRate: '', color: '', aspect: '' }, audio: { codec: '', channels: '', sampleRate: '', language: '' }, subtitles: subtitles.value.map(track => track.title) } : null)
 const isMac = /mac|darwin/i.test(navigator.userAgent)
+const isWindows = /\bwindows\b/i.test(navigator.userAgent)
 const hasLinuxSystemControls = /Linux/i.test(navigator.platform)
 const fullscreen = ref(false)
+async function dragPlayerHeader(event: MouseEvent) {
+  if (!isWindows || !isNative() || fullscreen.value || event.button !== 0 || event.ctrlKey) return
+  if (!(event.target instanceof Element)) return
+  if (event.target.closest('button, a, select, textarea, [role="menu"], [role="menuitem"], [contenteditable="true"], [data-window-no-drag]')) return
+  if (event.target instanceof HTMLInputElement && !event.target.readOnly) return
+  try {
+    await getCurrentWindow().startDragging()
+  } catch (cause) {
+    error.value = asAppError(cause).message
+  }
+}
 const miniMode = ref(false)
 const alwaysOnTop = ref(false)
 const lastSubTrackId = ref<number | null>(null)
@@ -54,7 +148,6 @@ function showOsd(message: string) {
   if (osdTimer) clearTimeout(osdTimer)
   osdTimer = setTimeout(() => { osdMessage.value = '' }, 1400)
 }
-const infoOpen = ref(false)
 const castOpen = ref(false)
 const playbackPinned = ref(false)
 const settingsRequest = ref(0)
@@ -255,7 +348,7 @@ function key(event: KeyboardEvent) {
       void control('nextChapter'); showOsd('后一章'); break
     case 'previousChapter':
       void control('previousChapter'); showOsd('前一章'); break
-    case 'info': infoOpen.value = !infoOpen.value; break
+    case 'info': infoOpen.value = !infoOpen.value; wake(); break
     case 'advancedOptions': settingsRequest.value++; break
     case 'fullscreen': void toggleFullscreen(); break
     case 'pictureInPicture': void toggleMiniMode(); break
@@ -281,11 +374,14 @@ onUnmounted(() => { window.removeEventListener('keydown', key, true); if (hideTi
     <div class="soia-container" :class="{ 'video-mode': videoReady, 'video-background': !videoReady, 'electron-playing': active, 'cursor-hidden': !controlsVisible, 'system-window-controls': hasLinuxSystemControls }" @mousemove="wake" @mouseleave="wake" @click.self="wake">
       <DanmakuOverlay :comments="danmaku" :position="snapshot?.position||0" :playing="!paused" :speed="snapshot?.speed||1" :enabled="danmakuEnabled" :filter="danmakuFilter" :presentation="danmakuPresentation"/>
       <SubtitleTools v-if="subtitleTools&&snapshot?.sessionId" :session-id="snapshot.sessionId" :title="snapshot.title" :initial-tab="searchTab" :filter="danmakuFilter" :enabled="danmakuEnabled" @enabled="setDanmakuEnabled" @filter="setDanmakuFilter" @close="subtitleTools=false" @comments="danmaku=$event"/>
-      <PlayerHeader v-show="controlsVisible" :is-mac-os="isMac" :url="url || snapshot?.displayPath || snapshot?.title || ''" :media-title="snapshot?.title || ''" :is-url-modified="!!url" :is-file-loaded="!!active" :is-info-open="infoOpen" hide-playlist :is-playlist-open="false" :is-loading="snapshot?.state === 'loading'" :playback-title-mode="playbackPreferences.playbackTitleMode" :compact-mode-enabled="playbackPreferences.compactModeEnabled" :is-fullscreen="fullscreen" :info="info" :current-time="snapshot?.position || 0" :duration="snapshot?.duration || 0" :is-playing="!paused" :video-bitrate="0" hwdec-current="" :playback-speed="snapshot?.speed || 1" :video-tracks="video" :audio-tracks="audio" :sub-tracks="subtitles" @update:url="url = $event" @open-file-picker="choose" @load-file="choose" @toggle-info="infoOpen = !infoOpen" @cast-popover-toggle="toggleCast" @window-error="error = asAppError($event).message" />
+      <PlayerHeader v-show="controlsVisible" :is-mac-os="isMac" :url="url || snapshot?.displayPath || snapshot?.title || ''" :media-title="snapshot?.title || ''" :is-url-modified="!!url" :is-file-loaded="!!active" :is-info-open="infoOpen" hide-playlist :is-playlist-open="false" :is-loading="snapshot?.state === 'loading'" :playback-title-mode="playbackPreferences.playbackTitleMode" :compact-mode-enabled="playbackPreferences.compactModeEnabled" :is-fullscreen="fullscreen" :info="info" :current-time="snapshot?.position || 0" :duration="snapshot?.duration || 0" :is-playing="!paused" :video-bitrate="playbackStats?.videoBitrate ?? 0" :hwdec-current="playbackStats?.hardwareDecoder ?? ''" :stats-rows="statsRows" :playback-speed="snapshot?.speed || 1" :video-tracks="video" :audio-tracks="audio" :sub-tracks="subtitles" @update:url="url = $event" @open-file-picker="choose" @load-file="choose" @toggle-info="infoOpen = !infoOpen" @cast-popover-toggle="toggleCast" @window-error="error = asAppError($event).message" @mousedown="dragPlayerHeader" />
       <ContentLoading v-if="waitingForVideo" class="soia-loading" :label="t('loadingVideo')" />
       <p v-else-if="snapshot?.state === 'error' && snapshot.error" class="soia-playback-error" role="alert">{{ snapshot.error }}</p>
       <p v-if="osdMessage" class="soia-osd" data-testid="player-osd" role="status">{{ osdMessage }}</p>
       <p v-if="error || danmakuPreferencesError" class="soia-notice" role="alert" @click="error = ''">{{ error || danmakuPreferencesError }}</p>
+      <button v-if="skipSegment && !miniMode" class="soia-skip-segment" :disabled="skipPending" @click.stop="skipCurrentServerSegment">
+        {{ t(skipSegmentLabel[skipSegment.kind]) }}
+      </button>
       <ElectronPlayback v-if="active && snapshot?.sessionId" :snapshot="snapshot" :visible="controlsVisible"
         :fullscreen="fullscreen" :mini="miniMode" :danmaku="danmakuPresentation" :danmaku-enabled="danmakuEnabled"
         :hardware-decode="playbackPreferences.hardwareDecode" :default-audio-delay="adjustments.audioDelay"
@@ -306,6 +402,7 @@ onUnmounted(() => { window.removeEventListener('keydown', key, true); if (hideTi
 .system-window-controls :deep(.top-bar__window-controls) { display: none; }
 .soia-container.video-mode { transition: none; }
 .soia-container.video-background { background: #000; transition: none; }
+.soia-skip-segment{position:absolute;right:32px;bottom:112px;z-index:2040;border-radius:999px;padding:8px 18px;background:rgba(20,22,26,.88);color:#fff;border:1px solid rgba(255,255,255,.25);cursor:pointer}
 .soia-loading{position:absolute;inset:0;pointer-events:none}
 .soia-playback-error { margin: auto; text-align: center; color: #fff; }
 .soia-osd { position: absolute; top: 68px; left: 50%; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(20, 22, 26, .82); color: #fff; font-size: 13px; font-weight: 500; pointer-events: none; z-index: 2050; backdrop-filter: blur(8px); }

@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "BoxPlayer",
-  "version": "6.0.1",
+  "version": "6.0.3",
   "identifier": "com.xbyboxplayer.app",
   "build": {
     "beforeDevCommand": "pnpm build:boxplayer && pnpm dev",
@@ -88,6 +88,12 @@
           "mov"
         ],
         "name": "Media file (BoxPlayer)",
+        "role": "Viewer",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["m3u", "m3u8"],
+        "name": "Media playlist (BoxPlayer)",
         "role": "Viewer",
         "rank": "Alternate"
       }

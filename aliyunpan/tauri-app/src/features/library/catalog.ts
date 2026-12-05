@@ -1,6 +1,7 @@
 import {acquisitionDescriptor,type AcquisitionMetadata} from './acquisitionMetadata'
 import {createSourceMediaIndex,removeSourceMedia,sourceMediaKind,type DiscoveredMediaFile} from '@/features/media/sourceMediaIndex'
 import {catalogQueueEntries} from '@/features/player/catalogQueue'
+import {discExtraLayout,extraScanDirectory,folderExtraLayout,isFolderExtraVideo,readExtraDirectory,supportsFolderExtras} from './folderExtras'
 import { computed,ref,shallowRef } from 'vue'
 import {defineStore} from 'pinia'
 import {nativeCall,isNative,localList} from '@/platform/native'
@@ -8,9 +9,9 @@ import {useFileSourcesStore} from '@/stores/fileSources'
 import {useSettingsStore} from '@/stores/settings'
 import {driver} from '@/features/sources/drivers'
 import {aliFileDisplayPath} from '@/features/sources/alipan'
-import type {Account} from '@/features/sources/contracts'
+import type {Account, SourceEntry} from '@/features/sources/contracts'
 import {serverMetadata} from '@/features/sources/serverMetadata'
-import type {PlayerSnapshot} from '@/platform/contracts'
+import type {LocalEntry, PlayerSnapshot} from '@/platform/contracts'
 import {mediaFileNormalizer} from './mediaFileNormalizer'
 import {tmdbCertification} from './tmdbCertification'
 import type {TmdbRankedEntry} from './recommendations'
@@ -35,7 +36,7 @@ import {
 export const SCAN_BATCH_SIZE=32
 export const SCAN_FLUSH_INTERVAL_MS=3000
 const SCAN_CONCURRENCY=6
-export interface VideoItem {tracks?:import('@/features/servers/workspace').StreamSelection;originalMetadata?:import('@/features/files/electron/mediaTypes').MediaLibraryItem;id:string;sourceId:string;fileId:string;fileName:string;name:string;type:'movie'|'tv'|'unmatched';local:boolean;addedAt:string;year?:string;releaseDate?:string;rating?:number;genres:string[];certification?:string;overview?:string;poster?:string;backdrop?:string;duration?:number;mediaSubtype?:string;isMiniseries?:boolean;networks?:string[];watched?:boolean;favorite?:boolean;progress?:number;lastWatched?:string;size:number;height?:number;tmdbId?:number;collectionMovies?:VideoItem[];seriesId?:string;seriesName?:string;seasonNumber?:number;episodeNumber?:number;folderPath?:string;folderAncestors?:string[];catalogRoots?:string[];personalRating?:number;continueHidden?:boolean;continueAdded?:boolean;collectionId?:number;collectionName?:string;metadataSource?:'tmdb'|'manual'|'filename'|'nfo'|'server';scrapeRetrying?:boolean}
+export interface VideoItem {communityTvdbId?:string;tracks?:import('@/features/servers/workspace').StreamSelection;originalMetadata?:import('@/features/files/electron/mediaTypes').MediaLibraryItem;id:string;sourceId:string;fileId:string;fileName:string;name:string;type:'movie'|'tv'|'unmatched';local:boolean;addedAt:string;year?:string;releaseDate?:string;rating?:number;genres:string[];certification?:string;overview?:string;poster?:string;backdrop?:string;duration?:number;mediaSubtype?:string;isMiniseries?:boolean;networks?:string[];watched?:boolean;favorite?:boolean;progress?:number;lastWatched?:string;size:number;height?:number;tmdbId?:number;collectionMovies?:VideoItem[];seriesId?:string;seriesName?:string;seasonNumber?:number;episodeNumber?:number;folderPath?:string;folderAncestors?:string[];catalogRoots?:string[];personalRating?:number;continueHidden?:boolean;continueAdded?:boolean;collectionId?:number;collectionName?:string;metadataSource?:'tmdb'|'manual'|'filename'|'nfo'|'server';scrapeRetrying?:boolean}
 interface Snapshot{schemaVersion:1;revision:number;items:VideoItem[];playlists:Record<string,string[]>;series:Record<string,string[]>}
 const blank=():Snapshot=>({schemaVersion:1,revision:0,items:[],playlists:{},series:{}})
 function applyItemsToSnapshot(snapshot:Snapshot,upserts:VideoItem[],revision:number):Snapshot{
@@ -220,6 +221,12 @@ export const useVideoCatalog=defineStore('video-catalog',()=>{
     try{rootDisplay=await aliFileDisplayPath(account,rootPath)}catch{rootDisplay=''}
    }
    const pending=[rootPath],parents=new Map<string,string[]>([[rootPath,[]]]),displayPaths=new Map<string,string>([[rootPath,rootDisplay]]),visited=new Set<string>();let batch:VideoItem[]=[];let committed=false,lastCommit=Date.now(),flushing=false;const seen=new Set<string>();const addedAt=new Date().toISOString()
+   const excludedDirectories=new Set<string>()
+   const folderExtras=local || (account && supportsFolderExtras(account.providerId))
+   const extraFolders=new Set<string>()
+   const excludedWrites=new Map<string,VideoItem>()
+   let activeDirectory=rootPath
+   let directoryWrites=new Map<string,VideoItem>()
    const flush=async(complete=false)=>{
     if(current!==scanGeneration||!batch.length&&!complete)return
     if(sourceIdentity()!==identity)throw new Error('扫描期间来源已移除或账号已变化')
@@ -234,7 +241,8 @@ export const useVideoCatalog=defineStore('video-catalog',()=>{
        const removed=new Set<string>()
        // Only a complete traversal can remove an unchanged membership that existed at scan start.
        // Concurrent additions/edits and all other roots remain outside this cleanup set.
-       for(const [id,before]of previousFiles){const item=existing.get(id);if(before.sourceId!==sourceId||seen.has(id)||!item||!(before.catalogRoots||['']).includes(rootPath)||JSON.stringify(item)!==JSON.stringify(before))continue
+       const cleanupCandidates = new Map([...previousFiles, ...excludedWrites])
+       for(const [id,before]of cleanupCandidates){const item=existing.get(id);if(before.sourceId!==sourceId||seen.has(id)||!item||!(before.catalogRoots||['']).includes(rootPath)||JSON.stringify(item)!==JSON.stringify(before))continue
         const roots=(item.catalogRoots||['']).filter(root=>root!==rootPath);if(roots.length)existing.set(id,{...item,catalogRoots:roots});else{existing.delete(id);removed.add(id)}
        }
        removedCount=removed.size
@@ -259,6 +267,7 @@ export const useVideoCatalog=defineStore('video-catalog',()=>{
         pendingCommitTargetRevision=base.revision+1
         try{
          const receipt=await nativeCall<{revision:number}>('catalog_scan_commit_batch',{token,expectedRevision:base.revision,items:toUpsert})
+         for(const item of toUpsert)if(item.folderPath===activeDirectory)directoryWrites.set(item.id,item)
          if(stillCurrent()&&receipt.revision>=data.value.revision){generation++;data.value=applyItemsToSnapshot(base,toUpsert,receipt.revision);loaded=true;error.value=scanStopNotice}
          return
         }catch(cause){if((cause as {code?:string}).code!=='CATALOG_CONFLICT'||attempt===2)throw cause}
@@ -276,14 +285,44 @@ export const useVideoCatalog=defineStore('video-catalog',()=>{
      flushing=false
     }
    }
-   while(pending.length){if(current!==scanGeneration)return;const parent=pending.shift()!;if(visited.has(parent))continue;visited.add(parent);if(visited.size>10000)throw new Error('目录超过扫描上限，请选择更小的来源')
+   directories: while(pending.length){if(current!==scanGeneration)return;const parent=pending.shift()!;if(visited.has(parent))continue;visited.add(parent);if(visited.size>10000)throw new Error('目录超过扫描上限，请选择更小的来源')
+    if((parents.get(parent)||[]).some(ancestor=>excludedDirectories.has(ancestor)))continue
+    activeDirectory=parent
+    directoryWrites=new Map()
+    const directoryVideoIds=new Set<string>()
+    const directoryMedia:DiscoveredMediaFile[]=[]
     const displayParent=displayPaths.get(parent)??parent
     const dirStart=Date.now();let dirVideos=0,dirReused=0,dirSubdirs=0
     const dirSidecarRefs:SidecarRef[]=[];const parentShowIndex=showSidecarParents.get(parent);const seasonChildren:string[]=[]
+    const isExtraFolder=extraFolders.has(parent)
     let cursor:string|undefined;const cursors=new Set<string>();do{
      if(current!==scanGeneration)return
      const page=local?await localList(sourceId,parent):await driver(account!).list(account!,parent,cursor)
      if(current!==scanGeneration)return
+     if (('scanExcluded' in page && page.scanExcluded) ||
+         page.entries.some(row => !row.isDirectory && row.name === '.nomedia')) {
+      excludedDirectories.add(parent)
+      for(const id of directoryVideoIds)seen.delete(id)
+      for(const [id,item] of directoryWrites)excludedWrites.set(id,item)
+      batch=batch.filter(item=>!directoryVideoIds.has(item.id))
+      for(const file of directoryMedia)seenMedia.delete(file.id)
+      scanCount.value=seen.size
+      continue directories
+     }
+     const layout=folderExtras && !isExtraFolder ? folderExtraLayout<LocalEntry|SourceEntry>(page.entries) : undefined
+     const extraIds=new Set(layout?.extras.map(row=>row.id))
+     if(layout && !cursor && !('nextCursor' in page && page.nextCursor)){
+      const provider=local?'local':account!.providerId
+      const directory=extraScanDirectory(local?undefined:account,parent)
+      const disc=await discExtraLayout<LocalEntry|SourceEntry>(provider,directory,page.entries,path=>
+       readExtraDirectory(sourceId,account,local,path,()=>{if(!stillCurrent())throw new Error('Scan cancelled')})
+      ).catch(()=>undefined)
+      if(!stillCurrent())return
+      for(const extra of disc?.extras??[])extraIds.add(extra.id)
+      for(const folder of disc?.folders??layout.folders){
+       extraFolders.add('relativePath' in folder ? folder.relativePath : folder.id)
+      }
+     }
      for(const row of page.entries){
       if(row.isDirectory)continue
       const refId='relativePath'in row?row.relativePath:row.id
@@ -291,16 +330,19 @@ export const useVideoCatalog=defineStore('video-catalog',()=>{
       if(kind&&!seenMedia.has(refId)){
        seenMedia.add(refId)
        if(seenMedia.size>100000)throw new Error('音乐和书籍数量超过上限，请缩小扫描范围')
-       scanMediaCounts.value[kind]++
-       pendingMediaFiles.push({id:refId,name:row.name,parent,size:row.size,thumbnail:'thumbnail'in row?row.thumbnail:undefined})
+       directoryMedia.push({id:refId,name:row.name,parent,size:row.size,thumbnail:'thumbnail'in row?row.thumbnail:undefined})
       }
       if(nfoEnabled&&(isNfoFileName(row.name)||isArtworkFileName(row.name)))dirSidecarRefs.push({id:refId,name:row.name,size:row.size||0,rawRow:row})
      }
-     if(pendingMediaFiles.length&&(lastMediaCommit===0||Date.now()-lastMediaCommit>=MEDIA_FLUSH_INTERVAL_MS||pendingMediaFiles.length>=MEDIA_FLUSH_BATCH_SIZE))await flushMedia()
      const dirIndex=nfoEnabled?buildDirectorySidecarIndex(dirSidecarRefs):undefined
      const pageVideos:Array<(typeof page.entries)[number]>=[]
      for(const row of page.entries){if(current!==scanGeneration)return;if(row.isDirectory){dirSubdirs++;const child='relativePath'in row?row.relativePath:row.id;pending.push(child);if(!parents.has(child))parents.set(child,[...(parents.get(parent)||[]),parent]);if(!displayPaths.has(child)){const base=displayPaths.get(parent)??'';displayPaths.set(child,local?child:(base?`${base.replace(/\/+$/,'')}/${row.name}`:row.name))}if(isSeasonDirectoryName(row.name))seasonChildren.push(child);continue}if(!row.playable||mediaIndex&&sourceMediaKind(row.name))continue
-      const id=JSON.stringify([sourceId,row.id]);if(seen.has(id))continue;seen.add(id);stats.discovered++;dirVideos++;pageVideos.push(row)
+      const id=JSON.stringify([sourceId,row.id]);if(seen.has(id))continue
+      if(extraIds.has(row.id) || (isExtraFolder && isFolderExtraVideo(row))){
+       if(previousFiles.has(id)){seen.add(id);directoryVideoIds.add(id)}
+       continue
+      }
+      seen.add(id);directoryVideoIds.add(id);stats.discovered++;dirVideos++;pageVideos.push(row)
      }
      const processVideoRow=async(row:(typeof page.entries)[number])=>{
       if(current!==scanGeneration)return
@@ -429,6 +471,10 @@ export const useVideoCatalog=defineStore('video-catalog',()=>{
          }else if(transientFailure){item.scrapeRetrying=true}
         }
        }
+       if(nfo?.tvdbId && /^[1-9][0-9]{0,17}$/.test(nfo.tvdbId) && (
+         (item.type==='movie' && nfo.kind==='movie') ||
+         (item.type==='tv' && nfo.kind==='tvshow' && (item.episodeNumber??0)>0 && (normalized.episodeNumbers?.length??0)<=1)
+       )) item.communityTvdbId=nfo.tvdbId
        if(item.type==='unmatched'){if(item.scrapeRetrying)stats.retryPending++;else stats.unmatched++}else{stats.matched++}
        logScrapeEvent('file_outcome',{scan:scanId,file:safeScrapeName(row.name),status:item.scrapeRetrying?'retry_pending':(item.type==='unmatched'?'unmatched':'matched'),mediaType:item.type,provider:item.metadataSource||'',tmdbId:item.tmdbId??'',poster:scrapeArtworkKind(item.poster),backdrop:scrapeArtworkKind(item.backdrop)})
       }
@@ -455,6 +501,13 @@ export const useVideoCatalog=defineStore('video-catalog',()=>{
      cursor='nextCursor'in page?page.nextCursor:undefined;if(cursor){if(cursors.has(cursor))throw new Error('来源分页重复，扫描已停止');cursors.add(cursor)}
      if(cursor&&batch.length)await flush()
     }while(cursor)
+    for(const file of directoryMedia){
+     const kind=sourceMediaKind(file.name)
+     if(kind)scanMediaCounts.value[kind]++
+     pendingMediaFiles.push(file)
+     if(pendingMediaFiles.length>=MEDIA_FLUSH_BATCH_SIZE)await flushMedia()
+    }
+    if(pendingMediaFiles.length&&(lastMediaCommit===0||Date.now()-lastMediaCommit>=MEDIA_FLUSH_INTERVAL_MS))await flushMedia()
     logScrapeEvent('dir_list',{scan:scanId,dir:safeScrapeName(displayParent||parent||rootPath),videos:dirVideos,reused:dirReused,subdirs:dirSubdirs,sidecars:dirSidecarRefs.length,elapsedMs:Date.now()-dirStart})
     if(nfoEnabled&&seasonChildren.length){
      const completedIndex=buildDirectorySidecarIndex(dirSidecarRefs)
@@ -520,5 +573,16 @@ function mergeScanItem(candidate:VideoItem,latest:VideoItem|undefined,before:Vid
 }
 
 export function applyMetadata(item:VideoItem,info:Record<string,any>,tv:boolean){
+ const tmdbId=Number(info.id)
+ if(item.tmdbId!==tmdbId||item.type!==(tv?'tv':'movie'))delete item.communityTvdbId
+ if(tv){
+  const externalIds=info.external_ids
+  const tvdbId=externalIds?.tvdb_id
+  if((item.episodeNumber??0)<=0||(mediaFileNormalizer.normalize(item.fileName).episodeNumbers?.length??0)>1){
+   delete item.communityTvdbId
+  }else if(Number.isSafeInteger(tvdbId)&&tvdbId>0&&(externalIds.id==null||externalIds.id===tmdbId)){
+   item.communityTvdbId=String(tvdbId)
+  }
+ }
  item.backdrop=info.backdrop_path?'https://api.boxplayer.cc/api/tmdb/image/w780/'+String(info.backdrop_path).replace(/^\//,''):undefined;item.duration=Number(info.runtime||info.episode_run_time?.[0]||0)*60||item.duration;item.tmdbId=Number(info.id);item.name=info.title||info.name||item.name;item.type=tv?'tv':'movie';item.metadataSource='tmdb';item.year=String(info.release_date||info.first_air_date||'').slice(0,4)||item.year;item.releaseDate=info.release_date||info.first_air_date;item.rating=typeof info.vote_average==='number'?info.vote_average:undefined;item.overview=info.overview;item.genres=(info.genres||[]).map((genre:any)=>typeof genre==='string'?genre:genre.name).filter(Boolean);item.poster=info.poster_path?'https://api.boxplayer.cc/api/tmdb/image/w500/'+String(info.poster_path).replace(/^\//,''):undefined;item.certification=tmdbCertification(info,tv);item.networks=(info.networks||[]).map((network:any)=>network.name);item.isMiniseries=info.type==='Miniseries';item.collectionId=info.belongs_to_collection?.id;item.collectionName=info.belongs_to_collection?.name;item.scrapeRetrying=false;item.originalMetadata={...(item.originalMetadata||{}),id:item.id,parentId:'',type:item.type,name:item.name,genres:item.genres,addedAt:new Date(item.addedAt),driveFiles:[],credits:info.credits,productionCountries:(info.production_countries||[]).map((country:any)=>country.name||country.iso_3166_1).filter(Boolean),logoUrl:info.logo_path?'https://api.boxplayer.cc/api/tmdb/image/w500/'+String(info.logo_path).replace(/^\//,''):item.originalMetadata?.logoUrl,expectedSeasons:tv?(info.seasons||[]).filter((season:any)=>season.season_number>0).map((season:any)=>({seasonNumber:season.season_number,episodeCount:season.episode_count||0,airDate:season.air_date})):undefined}
 }

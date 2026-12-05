@@ -7,7 +7,7 @@ packages are listed at
 <https://github.com/anothaDev/luci-theme-vantage/releases> and in the
 [signed repositories](https://anothadev.github.io/luci-theme-vantage/).
 
-## 1.3.1 - unreleased
+## 1.3.1 - 2026-12-04
 
 - **Dashboard: name a port** (#196,
   [@Avinava](https://github.com/Avinava)). A port can carry a name for
@@ -38,11 +38,21 @@ packages are listed at
   [@HyperdrivzZ](https://github.com/HyperdrivzZ)). The theme wraps the
   log's long lines on a narrow screen, and the wrapped log scrolled
   inside its box, so the two buttons stopped at the box's edge. The log
-  now grows to its text. Browsers without CSS `field-sizing` (before
-  Chrome and Edge 123, Firefox 152, Safari 26.2) behave as before.
+  now grows to its text. A browser that cannot grow it (before Chrome
+  and Edge 123, Firefox 152 and Safari 26.2, which is every browser on
+  an iPhone below iOS 26.2) shows the log's lines unwrapped there, as
+  LuCI does, and the buttons work in it too.
 - **Dashboard: a client that moved between two of the router's Wi-Fi
   networks** no longer shows one wrong traffic rate right after the move
   (the difference between the two connections' counters).
+- **Names: a new name could take the place of another saved one.** On a
+  router whose Vantage settings had been restored from an export that
+  writes out section names (`uci -n export`), a name given after
+  another had been removed could overwrite one that was still saved.
+  Device names and the "Don't warn about its signal" list were affected
+  in every release, and port names would have been. A new entry now
+  gets a section name of its own, such as `config port 'port1'`; saved
+  entries stay as they are.
 
 ## 1.3.0 - 2026-12-01
 

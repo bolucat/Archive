@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect, test, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
+import { m } from '@/paraglide/messages'
 import {
   createMemoryHistory,
   createRootRoute,
@@ -14,6 +15,7 @@ import { MORE_DESTINATION_GROUPS } from '../src/pages/(main)/_modules/more-desti
 import {
   DefaultNavbar,
   MobileNavbar,
+  MobileNavbarDock,
 } from '../src/pages/(main)/_modules/navbar'
 import { Route as ConnectionsRoute } from '../src/pages/(main)/main/connections/route'
 import { Route as ProxiesRoute } from '../src/pages/(main)/main/proxies/route'
@@ -219,6 +221,29 @@ test('mobile settings navbar links to the settings menu and stays active on subp
   await view.unmount()
 })
 
+test('mobile navbar names its icon-only destinations', async () => {
+  proxies.publish(snapshot(0))
+  const router = createRouter({
+    routeTree: createRootRoute({ component: MobileNavbar }),
+    history: createMemoryHistory({ initialEntries: ['/main/dashboard'] }),
+  })
+  const view = await render(<RouterProvider router={router} />)
+  await expect
+    .poll(() => view.container.querySelectorAll('[role="tab"]').length)
+    .toBe(5)
+  const tabs = [...view.container.querySelectorAll('[role="tab"]')]
+
+  expect(tabs.map((tab) => tab.getAttribute('aria-label'))).toEqual([
+    m.navbar_label_dashboard(),
+    m.navbar_label_proxies(),
+    m.navbar_label_connections(),
+    m.navbar_label_settings(),
+    m.navbar_label_more(),
+  ])
+  expect(tabs.map((tab) => tab.textContent)).toEqual(['', '', '', '', ''])
+  await view.unmount()
+})
+
 test('mobile more destinations link profiles to the profiles navigation menu', () => {
   const profilesDestination = MORE_DESTINATION_GROUPS.flatMap(
     (group) => group.destinations,
@@ -226,4 +251,47 @@ test('mobile more destinations link profiles to the profiles navigation menu', (
 
   expect(profilesDestination?.to).toBe('/main/profiles')
   expect(profilesDestination?.params).toBeUndefined()
+})
+
+test('the mobile navbar slides away on a subpage and returns on its hub', async () => {
+  proxies.publish(snapshot(0))
+  const root = createRootRoute({
+    component: () => (
+      <>
+        <MobileNavbarDock />
+        <Outlet />
+      </>
+    ),
+  })
+  const connections = createRoute({
+    getParentRoute: () => root,
+    path: '/main/connections',
+    component: Outlet,
+    staticData: { crumb: { title: () => 'Connections', hub: true } },
+  })
+  const list = createRoute({
+    getParentRoute: () => connections,
+    path: 'list',
+    staticData: { crumb: { title: () => 'All' } },
+  })
+  const router = createRouter({
+    routeTree: root.addChildren([connections.addChildren([list])]),
+    history: createMemoryHistory({ initialEntries: ['/main/connections'] }),
+  })
+  const view = await render(<RouterProvider router={router} />)
+  const dock = () =>
+    view.container.querySelector<HTMLElement>(
+      '[data-slot="app-navbar-mobile"]',
+    )!
+
+  await expect.poll(() => dock()?.hasAttribute('data-hidden')).toBe(false)
+  expect(dock().inert).toBe(false)
+
+  await router.navigate({ to: '/main/connections/list' })
+  await expect.poll(() => dock().hasAttribute('data-hidden')).toBe(true)
+  expect(dock().inert).toBe(true)
+
+  await router.navigate({ to: '/main/connections' })
+  await expect.poll(() => dock().hasAttribute('data-hidden')).toBe(false)
+  await view.unmount()
 })

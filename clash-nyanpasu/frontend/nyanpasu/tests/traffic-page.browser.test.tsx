@@ -1548,12 +1548,16 @@ test('the toolbar shows the connections on demand and starts with its slot', asy
   await view.getByRole('button', { name: m.traffic_view_connections() }).click()
   expect(onViewConnections).toHaveBeenCalledTimes(1)
 
-  // The slot leads the top page toolbar, before the title.
+  // The slot leads the controls, before the scope.
   const start = view.getByTestId('toolbar-start').element()
-  const title = document.querySelector('[data-slot="page-toolbar-title"]')
-  expect(start.closest('[data-slot="page-toolbar"]')).not.toBeNull()
+  const scope = view
+    .getByRole('radiogroup', { name: m.traffic_scope_label() })
+    .element()
+  const scopeGroup = scope.closest('[data-slot="traffic-scope"]')
+  expect(start.closest('[data-slot=traffic-toolbar]')).not.toBeNull()
   expect(start.parentElement!.firstElementChild).toBe(start)
-  expect(start.nextElementSibling).toBe(title)
+  expect(scopeGroup?.contains(scope)).toBe(true)
+  expect(start.nextElementSibling).toBe(scopeGroup)
 })
 
 test('desktop traffic URLs redirect to the overview and keep traffic state', async ({
@@ -1727,6 +1731,13 @@ test('the mobile hub groups its pages and opens one with the traffic state', asy
     .poll(() => router.state.location.pathname.replace(/\/$/, ''))
     .toBe('/main/topology')
   expect(router.state.location.search).toEqual(expect.objectContaining(search))
+  // The page slides out back to the hub in its own frame, rather than
+  // vanishing or turning into the hub first.
+  await expect
+    .poll(() =>
+      document.querySelector('[data-outlet-leaving] [data-slot="page-title"]'),
+    )
+    .not.toBeNull()
 
   const navigation = view.getByRole('navigation', { name: m.traffic_sidebar() })
 
@@ -1739,7 +1750,9 @@ test('the mobile hub groups its pages and opens one with the traffic state', asy
       .element(navigation.getByRole('heading', { name: label }))
       .toBeInTheDocument()
   }
-  expect(document.querySelector('[data-slot="traffic-toolbar"]')).toBeNull()
+  await expect
+    .poll(() => document.querySelector('[data-slot="traffic-toolbar"]'))
+    .toBeNull()
   expect(
     view.getByRole('complementary', { name: m.traffic_sidebar() }).query(),
   ).toBeNull()
@@ -1962,7 +1975,7 @@ test('a view switch keeps the figures but never draws the other columns', async 
     ),
   ).toHaveLength(0)
   const totalSummary = document.querySelector(
-    '[data-slot="page-toolbar-context"] > p',
+    '[data-slot="traffic-content"] > div > p',
   )
   expect(totalSummary?.textContent).toContain('5.00 KiB')
   expect(totalSummary?.textContent).toContain(

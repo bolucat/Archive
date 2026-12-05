@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import SubtitleTrackSelect from './SubtitleTrackSelect.vue'
 import { usePlaybackQuality } from './usePlaybackQuality'
+import { useTrickplayPreview } from './trickplay'
 import { computed, ref, watch, type CSSProperties } from 'vue'
 import { Captions, Check, ChevronLeft, ChevronRight, Flag, Gauge, ListVideo, ListEnd, Maximize2, MessageSquare, Minimize2, Monitor, Pause, PictureInPicture2, Play, RectangleHorizontal, RotateCcw, RotateCw, Settings, SkipBack, SkipForward, Volume2, VolumeX, X } from 'lucide-vue-next'
 import { toSimplified, toTraditional } from 'chinese-simple2traditional'
@@ -64,6 +65,7 @@ const outroSeconds = ref(0)
 let introApplied = false
 let outroApplied = false
 const previewSeek = ref<number | null>(null)
+const trickplayPreview = useTrickplayPreview(computed(() => props.snapshot), previewSeek)
 const position = computed(() => previewSeek.value ?? props.snapshot.position)
 const playing = computed(() => props.snapshot.state === 'playing')
 const loaded = computed(() => playing.value || props.snapshot.state === 'paused' || props.snapshot.state === 'ended')
@@ -166,8 +168,10 @@ function captionStyle(index: 0 | 1): CSSProperties {
 watch([() => props.snapshot.sessionId, () => props.snapshot.itemId, loaded, () => overlays.value.join(',')], ([,, ready]) => {
   if (ready) void setNative({ kind: 'subtitleVisibility', value: [!overlays.value[0], !overlays.value[1]] })
 })
-watch(() => props.snapshot.sessionId, () => {
+watch([() => props.snapshot.sessionId, () => props.snapshot.itemId, () => props.snapshot.serverPlayback?.mediaSourceId], () => {
   previewSeek.value = null
+})
+watch(() => props.snapshot.sessionId, () => {
   introApplied = false
   outroApplied = false
   tuning.value.audioDelay = props.defaultAudioDelay ?? 0
@@ -205,6 +209,27 @@ watch([() => props.snapshot.position, playing], ([current, running]) => {
     else void seek(duration)
   }
 })
+const serverTrackBusy = ref(false)
+let serverTrackRequest = 0
+watch([() => props.snapshot.sessionId, () => props.snapshot.itemId, () => props.snapshot.sourceId], () => {
+  serverTrackRequest++
+  serverTrackBusy.value = false
+})
+async function setServerTrack(kind: 'audio' | 'subtitle', index: number) {
+  if (serverTrackBusy.value || props.snapshot.state === 'loading') return
+  const { sessionId, itemId, serverPlayback } = props.snapshot
+  const current = kind === 'audio' ? serverPlayback?.audioStreamIndex : serverPlayback?.subtitleStreamIndex
+  if (current === index) return
+  const request = ++serverTrackRequest
+  serverTrackBusy.value = true
+  try {
+    await nativeCall('player_set_server_track', { sessionId, itemId, track: { kind, index } })
+  } catch (cause) {
+    if (request === serverTrackRequest) emit('error', asAppError(cause).message)
+  } finally {
+    if (request === serverTrackRequest) serverTrackBusy.value = false
+  }
+}
 async function setTrack(kind: 'audio' | 'subtitle' | 'subtitleSecondary', id: number) {
   if (kind === 'subtitleSecondary' && id >= 0 && id === trackId('subtitle')) {
     if (!(await act('subtitle', undefined, -1))) return
@@ -368,6 +393,11 @@ function closeLayer(event: KeyboardEvent) {
           </div>
         </div>
         <div class="electron-playback-progress">
+          <div v-if="trickplayPreview" class="electron-trickplay-preview"
+            :style="{ left: `clamp(88px, ${progress}%, calc(100% - 88px))` }" aria-hidden="true">
+            <div class="electron-trickplay-tile" :style="trickplayPreview" />
+            <span>{{ formatTime(position) }}</span>
+          </div>
           <span>{{ formatTime(position) }}</span>
           <input aria-label="播放进度" type="range" min="0" :max="Math.max(snapshot.duration, 1)" step=".1" :disabled="snapshot.duration <= 0"
             :value="position" :style="{ '--played': progress + '%', '--buffered': buffered + '%' }"
@@ -385,9 +415,9 @@ function closeLayer(event: KeyboardEvent) {
       </div>
     </aside>
     <PlaybackSettings v-else-if="panel" :tab="panel" :snapshot="snapshot" :tuning="tuning" :bitmap="bitmap" :danmaku="danmaku" :danmaku-enabled="danmakuEnabled" :loop-one="loopOne"
-      :native-font="defaultSubtitleFont" :native-size="defaultSubtitleSize" :native-color="defaultSubtitleColor"
+      :server-track-busy="serverTrackBusy" :native-font="defaultSubtitleFont" :native-size="defaultSubtitleSize" :native-color="defaultSubtitleColor"
       @tab="panel = $event" @close="panel = null" @tune="tune" @filter="applyFilter" @equalizer="applyEqualizer"
-      @style="applyStyle" @reset-style="resetStyle" @track="setTrack" @speed="setNative({ kind: 'speed', value: $event })"
+      @style="applyStyle" @reset-style="resetStyle" @track="setTrack" @server-track="setServerTrack" @speed="setNative({ kind: 'speed', value: $event })"
       @add-audio="addAudio" @add-subtitle="emit('addSubtitle')" @search-subtitle="openSearch('subtitle')" @match-danmaku="openSearch('danmaku')"
       @show-danmaku="emit('showDanmaku', $event)" @danmaku-setting="(key, value) => emit('danmakuSetting', key, value)"
       @native-subtitle-style="(key, value) => emit('nativeSubtitleStyle', key, value)"

@@ -26,7 +26,7 @@ import { serverFavorite } from '../sources/mediaServer'
 import { nativeCall } from '@/platform/native'
 import { useVideoCatalog, type VideoItem } from '../library/catalog'
 import { createServerPlaylist, deleteServerPlaylist, deleteServerMedia, listServerPlaylists, serverPlaylistMembership, setServerPlaylistMembership, type ServerPlaylist } from '../sources/playlists'
-import { browseServer, serverHomeStatistics, serverDetail, setWatched, collectPlayable, collectEpisodeQueue, categories, favoriteTypes, sortFields, facetNames, serverFacets, similarServerItems, needsLocalSort, compareItems, allServerItems, type BrowseRoute, type BrowseOptions, type ServerItem, type Category, type FacetEntry, type ServerPerson } from './workspace'
+import { browseServer, serverHomeStatistics, serverDetail, setWatched, isServerPlaylistCandidate, collectPlayable, collectEpisodeQueue, categories, favoriteTypes, sortFields, facetNames, serverFacets, similarServerItems, needsLocalSort, compareItems, allServerItems, type BrowseRoute, type BrowseOptions, type ServerItem, type Category, type FacetEntry, type ServerPerson } from './workspace'
 import { readPreferences, writePreferences, putFavorite, routeKey, type ServerPreferences, type Favorite } from './preferences'
 import { isLocalCoverData, validServerCover } from './cover'
 import ServerArtwork from './ServerArtwork.vue'
@@ -164,8 +164,9 @@ async function loadSeason(item:ServerItem){const current=generation,account={...
 async function moreDetailChildren() { const item = detail.value, offset = childrenOffset.value, account = { ...props.account }, current = generation; if (!item || offset == null || loading.value) return; loading.value = true; try { const page = await browseServer(account, { kind: 'children', id: item.id, title: item.name }, { offset }); if (current !== generation) return; const ids = new Set(detailChildren.value.map(i=>i.id)), fresh = page.items.filter(i=>!ids.has(i.id)); if (page.nextOffset != null && !fresh.length) throw new Error('服务器未推进分页'); detailChildren.value.push(...fresh); childrenOffset.value = page.nextOffset } catch(e) { if (current === generation) detailError.value = message(e) } finally { if (current === generation) loading.value = false } }
 
 function openMenu(target: BrowseRoute, item?: ServerItem, favorite?: Favorite,toolbar=false) { menu.value = { target, item,toolbar, favorite: favorite || preferences.value.favorites.find(f => f.key === routeKey(target)) } }
-const serverSearch=ref(props.searchQuery||'')
+const serverSearch=ref(route.value.query || props.searchQuery || '')
 watch(()=>props.searchQuery,value=>serverSearch.value=value||'')
+watch(()=>route.value.query,value=>{if (route.value.kind === 'search') serverSearch.value=value||''})
 const searchSections=computed(()=>!route.value.query?.trim()?[{key:'suggestions',title:'推荐剧集',items:visibleItems.value}]:[{key:'series',title:'电视剧',items:visibleItems.value.filter(i=>['series','show'].includes(i.kind))},{key:'movie',title:'电影',items:visibleItems.value.filter(i=>i.kind==='movie')},{key:'episode',title:'剧集',items:visibleItems.value.filter(i=>i.kind==='episode')},{key:'person',title:'演职人员',items:visibleItems.value.filter(i=>i.kind==='person')},{key:'other',title:'其他',items:visibleItems.value.filter(i=>!['series','show','movie','episode','person'].includes(i.kind))}].filter(s=>s.items.length))
 const detailMenuEntries=computed(()=>detail.value?videoPosterMenu(toVideo(detail.value,props.account),true,false,true):[])
 function detailAction(action:string,item:ServerItem){if(action==='download-season'||action==='download-series'){void downloadCollection(action==='download-season'?'season':'series');return}if(action==='menu'){openMenu(itemRoute(item),item);return}if(action==='watched'||action==='favorite'){void updateItem(item,action);return}if(action==='rating'){ratingItem.value=item;return}if(action==='share'){shareItem.value=item;return}if(action==='download'){if(['show','series','season','episode'].includes(item.kind)||['show','series','season'].includes(detail.value?.kind||''))downloadChoice.value=item;else void download(item);return}if(action==='playlist'){void openPlaylists(item);return}if(['play','loop','shuffle'].includes(action)){void play(itemRoute(item),action as 'play'|'loop'|'shuffle',item);return}if(action==='refresh'){void load();return}if(action==='delete')prompt.value={kind:'delete',route:itemRoute(item),item,value:item.name}}
@@ -262,7 +263,25 @@ function setHome(key: string, visible: boolean) { changePreference({ home: visib
 function moveHome(key: string, delta: number) { const keys = [...preferences.value.home], index = keys.indexOf(key), to = index + delta; if (index < 0 || to < 0 || to >= keys.length) return; [keys[index], keys[to]] = [keys[to]!, keys[index]!]; changePreference({ home: keys }); if (route.value.kind === 'home') void load() }
 function changeLayout() { try { setLayout(layout.value === 'grid' ? 'list' : 'grid') } catch(e) { error.value = message(e) } }
 function changeSort() { seed.value = Date.now(); void load() }
-async function batchWatched(value: boolean) { const rows = [...selectedItems.value], account = { ...props.account }; await safely(async () => { for (const item of rows) await setWatched(account, item.id, value); if (isCurrentAccount(account)) await load() }) }
+async function batchWatched(value: boolean) {
+  const rows = [...selectedItems.value]
+  const account = { ...props.account }
+  const target = route.value
+  await safely(async () => {
+    try {
+      for (const item of rows) {
+        if (!isCurrentAccount(account) || route.value !== target) break
+        await setWatched(account, item.id, value)
+      }
+    } finally {
+      // A write may have reached the server even if its response failed.
+      if (isCurrentAccount(account)) {
+        window.dispatchEvent(new CustomEvent('boxplayer:server-home-changed', { detail: account.id }))
+        if (route.value === target) await load()
+      }
+    }
+  })
+}
 
 watch(title, value => emit('title', value), { immediate: true })
 watch(() => history.value.length, value => emit('can-go-back', value > 0), { immediate: true })
@@ -322,6 +341,7 @@ defineExpose({ goBack, navigate, refresh: load, openLibraryRoot: () => navigate(
     :item="detail" :account="account" :children="detailChildren" :episodes="seasonEpisodes"
     :selected-season-id="selectedSeasonId" :similar="similar" :busy="working" :menu-entries="detailMenuEntries"
     @back="goBack" @play="(item, tracks) => play(itemRoute(item), 'play', item, tracks)" @action="detailAction"
+    @play-extra="clip => safely(() => useVideoCatalog().play(toVideo(clip, account)))"
     @select="select" @person="openPerson" @season="loadSeason"
     @facet="(facet, value) => navigate({ kind: 'category', category: 'all', id: route.libraryId, libraryId: route.libraryId, facet, value, title: value })">
     <section v-if="childrenOffset != null || detailError || status" class="tags-section">
@@ -338,7 +358,12 @@ defineExpose({ goBack, navigate, refresh: load, openLibraryRoot: () => navigate(
       <li v-for="track in visibleItems" :key="track.id">{{ track.name }}</li>
     </ul>
     <ServerListing v-else-if="route.kind!=='person'&&route.kind!=='search'&&(!route.facet||route.value)&&visibleItems.length" :items="visibleItems" :account="account" :mode="layout" :root="route.kind==='root'" :landscape="!preferences.portrait" :selection="selecting?selected:undefined" :busy="working" @select="select" @context="(event,item)=>{captureMenu(event);openMenu(itemRoute(item),item)}" @watched="item=>updateItem(item,'watched')" @download="download"/>
-    <div v-if="selecting&&route.kind!=='root'" class="selection-bar"><span>已选择 {{ selected.length }} 项</span><button @click="selected = selected.length === items.length ? [] : items.map(i => i.id)">全选／取消全选</button><template><button :disabled="!selected.length || working" @click="batchWatched(true)">标记为已观看</button><button :disabled="!selected.length || working" @click="batchWatched(false)">标记为未观看</button></template></div>
+    <div v-if="selecting&&route.kind!=='root'" class="selection-bar">
+      <span>已选择 {{ selected.length }} 项</span>
+      <button @click="selected = selected.length === items.length ? [] : items.map(i => i.id)">全选／取消全选</button>
+      <button :disabled="!selected.length || working" @click="batchWatched(true)">标记为已观看</button>
+      <button :disabled="!selected.length || working" @click="batchWatched(false)">标记为未观看</button>
+    </div>
     <div v-if="nextOffset !== undefined" ref="pageEnd" class="server-page-end">
       <ContentLoading v-if="loading" />
       <p v-else-if="appendError" role="alert">{{ appendError }} <button type="button" @click="load(true)">重试</button></p>
@@ -349,8 +374,8 @@ defineExpose({ goBack, navigate, refresh: load, openLibraryRoot: () => navigate(
   </template>
   <AnchoredMenu v-if="menu" :x="menuAnchor.x" :y="menuAnchor.y" :label="menu.target.title+'菜单'" @close="menu=undefined">
     <template v-if="menu.target.kind === 'root'"><button role="menuitem" @click="selecting = !selecting; selected = []; menu = undefined">{{ selecting ? '完成选择' : '选择' }}</button><button role="menuitem" @click="options.sort = 'title'; options.descending = !options.descending; menu = undefined; load()">排序方式: 名称</button><button role="menuitem" :disabled="!selecting" @click="favoriteSelectedLibraries(); menu = undefined">添加到收藏夹</button><button role="menuitem" disabled>启用密码锁</button></template>
-    <template v-else-if="menu.toolbar&&!menu.item"><button role="menuitem" disabled><SquareCheck :size="14"/>选择</button><button role="menuitem" @click="cycleToolbarSort"><ArrowDown v-if="options.descending" :size="14"/><ArrowUp v-else :size="14"/>排序方式: {{{title:'片名',addedAt:'添加日期',premiereDate:'上映日期'}[toolbarBrowseSort]}}</button><button v-for="id in ['play','loop','shuffle']" :key="id" role="menuitem" disabled><component :is="id==='play'?Play:id==='loop'?Repeat:Shuffle" :size="14"/>{{{play:'播放',loop:'循环播放',shuffle:'随机播放'}[id]}}</button><template v-if="menu.favorite"><button role="menuitem" @click="mutateFavorite(menu!.favorite!)">从收藏夹中移除</button><button role="menuitem" @click="prompt={kind:'rename',route:menu!.target,favorite:menu!.favorite,value:menu!.favorite!.title};menu=undefined">重命名收藏夹</button><button role="menuitem" @click="safely(async()=>mutateFavorite(menu!.favorite!,{hiddenOnHome:!menu!.favorite!.hiddenOnHome}))">{{menu.favorite.hiddenOnHome?'在主屏幕显示':'在主屏幕隐藏'}}</button><button role="menuitem" @click="openCover(menu.favorite)">选择封面</button></template><button v-else role="menuitem" @click="askFavorite(menu!.target)"><Star :size="14"/>添加到收藏夹</button></template>
-    <template v-else-if="menu.item&&!['folder','collectionfolder','userview'].includes(menu.item.kind)"><MediaPosterMenu server :tv="['series','show','season'].includes(menu.item.kind)" :watched="menu.item.watched" :favorite="menu.item.favorite" :disabled="menu.item.kind==='season'?['rating','playlist']:['playlist']" @action="action=>{const item=menu!.item!;menu=undefined;detailAction(action,item)}"/></template>
+    <template v-else-if="menu.toolbar&&!menu.item"><button role="menuitem" :disabled="working || (!selecting && (!['category','children'].includes(route.kind) || route.category === 'music' || !visibleItems.length || (route.facet && !route.value)))" @click="selecting = !selecting; selected = []; menu = undefined"><SquareCheck :size="14"/>{{ selecting ? '完成选择' : '选择' }}</button><button role="menuitem" @click="cycleToolbarSort"><ArrowDown v-if="options.descending" :size="14"/><ArrowUp v-else :size="14"/>排序方式: {{{title:'片名',addedAt:'添加日期',premiereDate:'上映日期'}[toolbarBrowseSort]}}</button><button v-for="id in ['play','loop','shuffle']" :key="id" role="menuitem" disabled><component :is="id==='play'?Play:id==='loop'?Repeat:Shuffle" :size="14"/>{{{play:'播放',loop:'循环播放',shuffle:'随机播放'}[id]}}</button><template v-if="menu.favorite"><button role="menuitem" @click="mutateFavorite(menu!.favorite!)">从收藏夹中移除</button><button role="menuitem" @click="prompt={kind:'rename',route:menu!.target,favorite:menu!.favorite,value:menu!.favorite!.title};menu=undefined">重命名收藏夹</button><button role="menuitem" @click="safely(async()=>mutateFavorite(menu!.favorite!,{hiddenOnHome:!menu!.favorite!.hiddenOnHome}))">{{menu.favorite.hiddenOnHome?'在主屏幕显示':'在主屏幕隐藏'}}</button><button role="menuitem" @click="openCover(menu.favorite)">选择封面</button></template><button v-else role="menuitem" @click="askFavorite(menu!.target)"><Star :size="14"/>添加到收藏夹</button></template>
+    <template v-else-if="menu.item&&!['folder','collectionfolder','userview'].includes(menu.item.kind)"><MediaPosterMenu server :tv="['series','show','season'].includes(menu.item.kind)" :watched="menu.item.watched" :favorite="menu.item.favorite" :disabled="[...(menu.item.kind==='season'?['rating' as const]:[]),...(!isServerPlaylistCandidate(menu.item)?['playlist' as const]:[])]" @action="action=>{const item=menu!.item!;menu=undefined;detailAction(action,item)}"/></template>
     <template v-else><button v-for="mode in (['play','loop','shuffle'] as const)" :key="mode" role="menuitem" :disabled="working" @click="play(menu.target,mode,menu.item);menu=undefined">{{{play:'播放',loop:'循环播放',shuffle:'随机播放'}[mode]}}</button><template v-if="menu.favorite?.content"><button role="menuitem" @click="toggleContentFavorite">收藏</button><button role="menuitem" @click="openCover(menu.favorite)">选择封面</button></template><template v-else-if="menu.favorite"><button role="menuitem" @click="safely(async()=>mutateFavorite(menu!.favorite!))">从收藏夹中移除</button><button role="menuitem" @click="prompt={kind:'rename',route:menu.target,favorite:menu.favorite,value:menu.favorite.title};menu=undefined">重命名收藏夹</button><button role="menuitem" @click="safely(async()=>mutateFavorite(menu!.favorite!,{hiddenOnHome:!menu!.favorite!.hiddenOnHome}))">{{menu.favorite.hiddenOnHome?'在主屏幕显示':'在主屏幕隐藏'}}</button><button role="menuitem" @click="openCover(menu.favorite)">选择封面</button></template><button v-else role="menuitem" @click="askFavorite(menu.target,menu.item)">添加到收藏夹</button></template>
 
   </AnchoredMenu>

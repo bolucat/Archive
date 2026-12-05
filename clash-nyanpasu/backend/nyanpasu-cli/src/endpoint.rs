@@ -11,7 +11,7 @@ use std::{
     sync::Arc,
 };
 
-use nyanpasu_paths::{HostInputs, InstallDirError, PathResolver};
+use nyanpasu_paths::{HostInputs, InstallDirError, PathResolver, StorageEnvironment};
 use nyanpasu_single_instance::endpoint::{Endpoint, Namespace};
 
 use crate::error::CliError;
@@ -44,20 +44,41 @@ fn default_data_directory() -> Result<PathBuf, CliError> {
         install_dir,
         portable,
         development_binaries: BTreeMap::new(),
+        // The location file and the desktop's variables move the data dir, and with it the
+        // endpoint; a variable set only for the desktop process is not seen here.
+        environment: StorageEnvironment::from_process(APP_NAME),
     })
     .map_err(|error| CliError::Unreachable {
         target: "the local socket".to_owned(),
         detail: format!("cannot resolve the app data directory: {error}"),
     })?;
-    Ok(resolver.app_data_dir().as_std_path().to_owned())
+    Ok(endpoint_directory(&resolver))
+}
+
+/// The directory whose listener the CLI looks for: the data dir, wherever its source put it.
+fn endpoint_directory(resolver: &PathResolver) -> PathBuf {
+    resolver.app_data_dir().as_std_path().to_owned()
+}
+
+/// The existing directory discovery needs beside an explicit location. The location replaces the
+/// one the directory would derive, so any existing directory serves: a Unix socket's own.
+#[cfg(unix)]
+fn explicit_location_directory(path: &Path) -> Result<PathBuf, CliError> {
+    path.parent()
+        .map(Path::to_path_buf)
+        .ok_or_else(|| CliError::usage("the socket endpoint has no parent directory"))
+}
+
+/// A named pipe has no directory on disk, and the app data directory need not exist where the
+/// CLI runs, so the temporary directory stands in.
+#[cfg(windows)]
+fn explicit_location_directory(_path: &Path) -> Result<PathBuf, CliError> {
+    Ok(std::env::temp_dir())
 }
 
 fn discover_blocking(location: Option<PathBuf>) -> Result<Endpoint, CliError> {
     let directory = match &location {
-        Some(path) => path
-            .parent()
-            .map(Path::to_path_buf)
-            .ok_or_else(|| CliError::usage("the socket endpoint has no parent directory"))?,
+        Some(path) => explicit_location_directory(path)?,
         None => default_data_directory()?,
     };
     Endpoint::discover(RPC_NAMESPACE, &directory, location.as_deref()).map_err(|error| {
@@ -92,6 +113,38 @@ pub(crate) fn private_test_directory(parent: &Path) -> PathBuf {
     directory
 }
 
+#[cfg(test)]
+mod location_tests {
+    use super::*;
+
+    #[test]
+    fn a_location_file_naming_only_the_data_dir_moves_the_endpoint_directory() {
+        let base = tempfile::tempdir().unwrap();
+        let base = camino::Utf8PathBuf::from_path_buf(base.path().to_owned()).unwrap();
+        let moved = base.join("moved-data");
+        std::fs::create_dir_all(&moved).unwrap();
+        nyanpasu_paths::location::write(
+            &base.join("config").join(nyanpasu_paths::LOCATION_FILE),
+            &nyanpasu_paths::LocationFile {
+                config: None,
+                data: Some(moved.clone()),
+            },
+        )
+        .unwrap();
+
+        let resolver =
+            nyanpasu_paths::test_support::resolve(&nyanpasu_paths::test_support::Sources {
+                app_name: APP_NAME.to_owned(),
+                default_config: base.join("config"),
+                default_data: base.join("data"),
+                ..Default::default()
+            })
+            .unwrap();
+
+        assert_eq!(endpoint_directory(&resolver), moved.as_std_path());
+    }
+}
+
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
@@ -113,5 +166,35 @@ mod tests {
             matches!(error, CliError::Unreachable { .. } | CliError::Usage { .. }),
             "{error}"
         );
+    }
+}
+
+#[cfg(all(test, windows))]
+mod windows_tests {
+    use super::*;
+
+    /// The pipe `remote status` prints for another data directory, as `context add --endpoint`
+    /// stores it.
+    fn listener_pipe() -> PathBuf {
+        let directory = tempfile::tempdir().unwrap();
+        Endpoint::discover(RPC_NAMESPACE, directory.path(), None)
+            .unwrap()
+            .path()
+            .to_owned()
+    }
+
+    #[tokio::test]
+    async fn an_explicit_pipe_is_used_verbatim() {
+        let pipe = listener_pipe();
+        let endpoint = locate(Some(pipe.clone())).await.unwrap();
+        assert_eq!(endpoint.path(), pipe);
+    }
+
+    #[tokio::test]
+    async fn a_pipe_outside_the_rpc_namespace_is_refused() {
+        let error = locate(Some(PathBuf::from(r"\.\pipe\another-app")))
+            .await
+            .expect_err("a foreign pipe is refused");
+        assert!(matches!(error, CliError::Unreachable { .. }), "{error}");
     }
 }

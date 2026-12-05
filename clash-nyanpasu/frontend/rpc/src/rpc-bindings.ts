@@ -314,6 +314,23 @@ export function createRpcClient(
         { onProgress },
         options,
       ),
+    /**  Where both directories are, how they were chosen, and what past relocations left. */
+    getStorageRelocation: (options?: InvokeOptions) =>
+      __RPC_INVOKE<StorageRelocationInfo_Serialize>(
+        'get_storage_relocation',
+        undefined,
+        options,
+      ),
+    /**  Checks a request: each target, the space on each volume, and the system service. */
+    checkStorageRelocation: (
+      request: RelocationRequest_Deserialize,
+      options?: InvokeOptions,
+    ) =>
+      __RPC_INVOKE<RelocationCheck_Serialize>(
+        'check_storage_relocation',
+        { request },
+        options,
+      ),
     listConfigBackups: (options?: InvokeOptions) =>
       __RPC_INVOKE<ConfigBackupEntry_Serialize[]>(
         'list_config_backups',
@@ -445,8 +462,6 @@ export function createRpcClient(
       ),
     readProfileFile: (uid: ProfileId, options?: InvokeOptions) =>
       __RPC_INVOKE<string>('read_profile_file', { uid }, options),
-    getCustomAppDir: (options?: InvokeOptions) =>
-      __RPC_INVOKE<string | null>('get_custom_app_dir', undefined, options),
     statusService: (options?: InvokeOptions) =>
       __RPC_INVOKE<ServiceStatusInfo_Serialize>(
         'status_service',
@@ -501,6 +516,16 @@ export function createRpcClient(
       __RPC_INVOKE<any>('get_ipsb_asn', undefined, options),
     isAppimage: (options?: InvokeOptions) =>
       __RPC_INVOKE<boolean>('is_appimage', undefined, options),
+    /**
+     *  What the bundled `nyanpasu-cli` reports about itself and the agent skill. The paths are on
+     *  this computer, so only the desktop asks.
+     */
+    getCliIntegration: (options?: InvokeOptions) =>
+      __RPC_INVOKE<CliIntegration_Serialize>(
+        'get_cli_integration',
+        undefined,
+        options,
+      ),
     getServiceInstallPrompt: (options?: InvokeOptions) =>
       __RPC_INVOKE<string>('get_service_install_prompt', undefined, options),
     getStorageItem: (key: string, options?: InvokeOptions) =>
@@ -776,6 +801,13 @@ export function createRpcClient(
         { title, filters },
         options,
       ),
+    /**  Asks the user to pick a folder; `None` when the dialog was dismissed. */
+    openNativeFolderDialog: (title: string | null, options?: InvokeOptions) =>
+      __RPC_INVOKE<string | null>(
+        'open_native_folder_dialog',
+        { title },
+        options,
+      ),
     retryConfigurationRuntime: (options?: InvokeOptions) =>
       __RPC_INVOKE<null>('retry_configuration_runtime', undefined, options),
     retryConfigurationEffect: (kind: EffectKind, options?: InvokeOptions) =>
@@ -904,6 +936,20 @@ export function createRpcClient(
       ),
     deleteConfigBackup: (name: string, options?: InvokeOptions) =>
       __RPC_INVOKE<null>('delete_config_backup', { name }, options),
+    /**  Schedules the request for the next launch, then restarts the application to run it. */
+    scheduleStorageRelocation: (
+      request: RelocationRequest_Deserialize,
+      options?: InvokeOptions,
+    ) =>
+      __RPC_INVOKE<null>('schedule_storage_relocation', { request }, options),
+    /**  Tries again to delete the originals a relocation left. */
+    retryStorageCleanup: (options?: InvokeOptions) =>
+      __RPC_INVOKE<CleanupOutcome>('retry_storage_cleanup', undefined, options),
+    /**  Hides a notice; dismissing leftovers keeps the files on disk. */
+    dismissStorageNotice: (
+      notice: StorageNoticeKind,
+      options?: InvokeOptions,
+    ) => __RPC_INVOKE<null>('dismiss_storage_notice', { notice }, options),
     openLogsDir: (options?: InvokeOptions) =>
       __RPC_INVOKE<null>('open_logs_dir', undefined, options),
     openWebUrl: (url: string, options?: InvokeOptions) =>
@@ -929,6 +975,17 @@ export function createRpcClient(
     /**  Links the bundled `nyanpasu-cli` onto the user's `PATH`, for the macOS app and the AppImage. */
     installCli: (options?: InvokeOptions) =>
       __RPC_INVOKE<CliInstallation>('install_cli', undefined, options),
+    /**  Links (or, where links are refused, copies) the agent skill into one agent's folder. */
+    installAgentSkill: (
+      agent: SkillAgent,
+      force: boolean,
+      options?: InvokeOptions,
+    ) =>
+      __RPC_INVOKE<AgentSkillInstallation>(
+        'install_agent_skill',
+        { agent, force },
+        options,
+      ),
     /**  restart the sidecar */
     restartSidecar: (options?: InvokeOptions) =>
       __RPC_INVOKE<null>('restart_sidecar', undefined, options),
@@ -1250,8 +1307,6 @@ export function createRpcClient(
         { uid, fileData },
         options,
       ),
-    setCustomAppDir: (path: string, options?: InvokeOptions) =>
-      __RPC_INVOKE<null>('set_custom_app_dir', { path }, options),
     installService: (options?: InvokeOptions) =>
       __RPC_INVOKE<null>('install_service', undefined, options),
     uninstallService: (options?: InvokeOptions) =>
@@ -2528,6 +2583,61 @@ export type AccessTokenSummary_Serialize = {
   /**  Current status at inspection time. */
   status: AccessTokenStatus
 }
+
+/**  What `nyanpasu-cli --json skill install` reports. */
+export type AgentSkillInstallation = {
+  /**  The agent the skill was installed for. */
+  agent: SkillAgent
+  /**  The skill's entry in the agent's skill folder. */
+  directory: string
+  /**  What the install did. */
+  outcome: SkillInstallOutcome
+}
+
+/**  One agent's line of `nyanpasu-cli --json skill status`. */
+export type AgentSkillReport =
+  AgentSkillReport_Serialize | AgentSkillReport_Deserialize
+
+/**  One agent's line of `nyanpasu-cli --json skill status`. */
+export type AgentSkillReport_Deserialize = {
+  /**  The agent. */
+  agent: SkillAgent
+  /**  The skill's entry in the agent's skill folder. */
+  directory: string
+  /**  What the entry is. */
+  state: AgentSkillState
+  /**  Where the entry links, when it is a link. */
+  target?: string | null
+}
+
+/**  One agent's line of `nyanpasu-cli --json skill status`. */
+export type AgentSkillReport_Serialize = {
+  /**  The agent. */
+  agent: SkillAgent
+  /**  The skill's entry in the agent's skill folder. */
+  directory: string
+  /**  What the entry is. */
+  state: AgentSkillState
+  /**  Where the entry links, when it is a link. */
+  target: string | null
+}
+
+/**  What an agent's skill folder holds under the skill's name; the CLI's `AgentSkillState`. */
+export type AgentSkillState =
+  /**  Nothing. */
+  | 'not_installed'
+  /**  A link (on Windows, a junction) to the app's skill folder. */
+  | 'linked'
+  /**  A copy of the skill as it is now. */
+  | 'copy_current'
+  /**  A copy of an older skill, which installing again refreshes. */
+  | 'copy_stale'
+  /**  A link to another folder that exists, which only a forced install replaces. */
+  | 'linked_elsewhere'
+  /**  A link whose target is gone, which installing again replaces. */
+  | 'dangling'
+  /**  A file or folder the tool did not place, which it never replaces. */
+  | 'conflict'
 
 export type AppUpdateChangelog =
   AppUpdateChangelog_Serialize | AppUpdateChangelog_Deserialize
@@ -3811,6 +3921,13 @@ export type ClashWsUpdate_Serialize =
   | { kind: 'recording_changed'; data: ClashWsRecording }
   | { kind: 'history_cleared'; data: ClashWsKind }
 
+/**  The result of a cleanup pass. */
+export type CleanupOutcome = {
+  removed: number
+  /**  Entries that could not be deleted, as absolute paths. */
+  leftovers: string[]
+}
+
 /**  What `nyanpasu-cli --json install` reports. The field names are the CLI's `Installed`. */
 export type CliInstallation = {
   /**  The link on `PATH`. */
@@ -3824,6 +3941,86 @@ export type CliInstallation = {
   /**  A command that links the executable for every user, which needs elevation. */
   system_command: string
 }
+
+/**  The command-line tool and the agent skill, as the Integrations page shows them. */
+export type CliIntegration =
+  CliIntegration_Serialize | CliIntegration_Deserialize
+
+/**  The command-line tool and the agent skill, as the Integrations page shows them. */
+export type CliIntegration_Deserialize = {
+  /**  Whether the tool can be called by name. */
+  cli: CliPathReport_Deserialize
+  /**  Where each agent stands with the skill. */
+  skill: SkillReport_Deserialize
+}
+
+/**  The command-line tool and the agent skill, as the Integrations page shows them. */
+export type CliIntegration_Serialize = {
+  /**  Whether the tool can be called by name. */
+  cli: CliPathReport_Serialize
+  /**  Where each agent stands with the skill. */
+  skill: SkillReport_Serialize
+}
+
+/**  What `nyanpasu-cli --json install --check` reports. */
+export type CliPathReport = CliPathReport_Serialize | CliPathReport_Deserialize
+
+/**  What `nyanpasu-cli --json install --check` reports. */
+export type CliPathReport_Deserialize = {
+  /**  The bundled executable. */
+  executable: string
+  /**  Whether it can be called by name. */
+  state: CliPathState
+  /**  `~/.local/bin/nyanpasu-cli`, on platforms that link. */
+  link?: string | null
+  /**
+   *  Whether the directory that makes it callable is on `PATH`. `None` on macOS, where an
+   *  app started from Finder does not see the `PATH` of the user's terminal.
+   */
+  on_path?: boolean | null
+  /**
+   *  A command that makes it callable: the PowerShell line that appends the app's
+   *  directory to the user `PATH` on Windows, the shell `export` line elsewhere.
+   */
+  path_command?: string | null
+  /**  The elevated command that links it for every user, on platforms that link. */
+  system_command?: string | null
+}
+
+/**  What `nyanpasu-cli --json install --check` reports. */
+export type CliPathReport_Serialize = {
+  /**  The bundled executable. */
+  executable: string
+  /**  Whether it can be called by name. */
+  state: CliPathState
+  /**  `~/.local/bin/nyanpasu-cli`, on platforms that link. */
+  link: string | null
+  /**
+   *  Whether the directory that makes it callable is on `PATH`. `None` on macOS, where an
+   *  app started from Finder does not see the `PATH` of the user's terminal.
+   */
+  on_path: boolean | null
+  /**
+   *  A command that makes it callable: the PowerShell line that appends the app's
+   *  directory to the user `PATH` on Windows, the shell `export` line elsewhere.
+   */
+  path_command: string | null
+  /**  The elevated command that links it for every user, on platforms that link. */
+  system_command: string | null
+}
+
+/**  Whether the tool can be called by name; the CLI's `CliPathState`. */
+export type CliPathState =
+  /**  The executable's own directory is on `PATH`: an installer or package put it there. */
+  | 'on_path'
+  /**  `~/.local/bin/nyanpasu-cli` links to this app's executable. */
+  | 'linked'
+  /**  The link or the AppImage copy belongs to an app that was moved or updated. */
+  | 'stale'
+  /**  Nothing is placed. */
+  | 'not_installed'
+  /**  `~/.local/bin/nyanpasu-cli` is a file or link the tool did not place. */
+  | 'conflict'
 
 export type ClosedConnection =
   ClosedConnection_Serialize | ClosedConnection_Deserialize
@@ -5658,6 +5855,86 @@ export type Dimensions_Serialize = {
   destination_basis: GeoBasis | null
 }
 
+/**  Why one directory cannot move to its target. */
+export type DirBlocker =
+  /**  The portable layout or an environment variable fixes the directory. */
+  | { kind: 'not_changeable'; source: DirSource }
+  /**
+   *  The target is where the directory already is. It stays, and does not hold up the
+   *  other directory of the request.
+   */
+  | { kind: 'unchanged' }
+  | { kind: 'not_absolute' }
+  /**  The target is the root of a volume. */
+  | { kind: 'volume_root' }
+  /**  The target holds files that are not this directory's. */
+  | { kind: 'not_empty' }
+  | { kind: 'not_writable' }
+  /**  An update or uninstall would delete the target with the program. */
+  | { kind: 'inside_install_dir' }
+  /**  The target lies inside the current directory. */
+  | { kind: 'inside_current' }
+  /**  The target contains the current directory. */
+  | { kind: 'contains_current' }
+  /**  After the move the two directories would be the same or nested. */
+  | { kind: 'overlaps_other'; other: StorageRoot }
+
+/**  The verdict for one directory. */
+export type DirCheck = DirCheck_Serialize | DirCheck_Deserialize
+
+/**  The verdict for one directory. */
+export type DirCheck_Deserialize = {
+  root: StorageRoot
+  from: string
+  from_source: DirSource
+  to: string
+  /**  `None` when blocked. */
+  mode?: MoveMode | null
+  blockers: DirBlocker[]
+  /**  A subdirectory to use instead, when the target is not empty or a volume root. */
+  suggestion?: string | null
+  /**  The bytes a move copies; zero when the files are adopted. */
+  bytes: number
+}
+
+/**  The verdict for one directory. */
+export type DirCheck_Serialize = {
+  root: StorageRoot
+  from: string
+  from_source: DirSource
+  to: string
+  /**  `None` when blocked. */
+  mode: MoveMode | null
+  blockers: DirBlocker[]
+  /**  A subdirectory to use instead, when the target is not empty or a volume root. */
+  suggestion: string | null
+  /**  The bytes a move copies; zero when the files are adopted. */
+  bytes: number
+}
+
+export type DirLocationInfo = {
+  path: string
+  source: DirSource
+  default: string
+  /**  The portable layout and environment variables fix a directory. */
+  changeable: boolean
+  /**  Lower sources that name another directory and are ignored. */
+  shadowed: ShadowedSource[]
+}
+
+/**  The source a base directory was resolved from, in priority order. */
+export type DirSource =
+  /**  The portable layout beside the executable; it fixes both directories. */
+  | { kind: 'portable' }
+  /**  An environment variable the host read for this process. */
+  | { kind: 'environment'; variable: string }
+  /**  A field of the location file. */
+  | { kind: 'location_file'; file: string }
+  /**  The registry value older versions wrote (`AppDir`); config only, Windows only. */
+  | { kind: 'legacy_registry' }
+  /**  The platform default. */
+  | { kind: 'default' }
+
 export type DirectEgress = DirectEgress_Serialize | DirectEgress_Deserialize
 
 export type DirectEgress_Deserialize =
@@ -7429,6 +7706,16 @@ export type MipsConfig_Serialize = {
 }
 
 export type Mode = 'rule' | 'global' | 'direct'
+
+/**  How a directory changes location. */
+export type MoveMode =
+  /**  Copy, verify, switch, then delete the original files. */
+  | 'move'
+  /**
+   *  The target already holds this application's files: switch to them and leave the
+   *  current files where they are.
+   */
+  | 'adopt'
 
 export type MutationOutcome<T> =
   MutationOutcome_Serialize<T> | MutationOutcome_Deserialize<T>
@@ -11019,6 +11306,81 @@ export type ReleaseChannelInfo = {
   installed: ReleaseChannel
 }
 
+/**  Why the request as a whole cannot be carried out. */
+export type RelocationBlocker =
+  | { kind: 'nothing_requested' }
+  /**  A volume in [`RelocationCheck::volumes`] lacks space. */
+  | { kind: 'insufficient_space' }
+  /**
+   *  A system service runs the core with these directories; it has to be uninstalled
+   *  first.
+   */
+  | { kind: 'service_installed' }
+
+/**  The verdict for a request. */
+export type RelocationCheck =
+  RelocationCheck_Serialize | RelocationCheck_Deserialize
+
+/**  The verdict for a request. */
+export type RelocationCheck_Deserialize = {
+  /**  The requested directories, config first. */
+  dirs: DirCheck_Deserialize[]
+  /**  The volumes the moved directories are copied to. */
+  volumes: VolumeSpace[]
+  blockers: RelocationBlocker[]
+}
+
+/**  The verdict for a request. */
+export type RelocationCheck_Serialize = {
+  /**  The requested directories, config first. */
+  dirs: DirCheck_Serialize[]
+  /**  The volumes the moved directories are copied to. */
+  volumes: VolumeSpace[]
+  blockers: RelocationBlocker[]
+}
+
+/**  Why a relocation left both directories where they were. */
+export type RelocationFailure =
+  /**  A volume no longer has the space the copy needs. */
+  | { kind: 'insufficient_space'; volume: VolumeSpace }
+  /**  A target is no longer empty. */
+  | { kind: 'target_not_empty'; path: string }
+  /**  A file or directory could not be copied. */
+  | { kind: 'copy'; path: string; message: string }
+  /**  A copy differs from its original. */
+  | { kind: 'verify'; path: string }
+  /**  The cleanup ledger or the location file could not be written. */
+  | { kind: 'commit'; path: string; message: string }
+  /**  The relocation was interrupted twice, so it is not tried again. */
+  | { kind: 'interrupted' }
+  /**  A directory changed location by other means after the relocation was scheduled. */
+  | { kind: 'stale' }
+
+/**
+ *  Which directories to move. At least one is `Some`; moving both together is the same
+ *  request with both set, and switches them in one commit.
+ */
+export type RelocationRequest =
+  RelocationRequest_Serialize | RelocationRequest_Deserialize
+
+/**
+ *  Which directories to move. At least one is `Some`; moving both together is the same
+ *  request with both set, and switches them in one commit.
+ */
+export type RelocationRequest_Deserialize = {
+  config?: Target | null
+  data?: Target | null
+}
+
+/**
+ *  Which directories to move. At least one is `Some`; moving both together is the same
+ *  request with both set, and switches them in one commit.
+ */
+export type RelocationRequest_Serialize = {
+  config: Target | null
+  data: Target | null
+}
+
 /**  The local root clients trust, and the short-lived certificate it issued to the listener. */
 export type RemoteAccessCertificates =
   RemoteAccessCertificates_Serialize | RemoteAccessCertificates_Deserialize
@@ -12276,6 +12638,53 @@ export type ServiceStatusSummary = {
 
 export type ServiceStatusSummaryChangedEvent = ServiceStatusSummary
 
+/**  A lower-priority source that also names a directory, elsewhere. */
+export type ShadowedSource = {
+  source: DirSource
+  path: string
+}
+
+/**  An agent with a known skill folder; the CLI's `--agent` values. */
+export type SkillAgent =
+  /**  Claude Code: `~/.claude/skills`. */
+  | 'claude'
+  /**  Codex: `~/.codex/skills`. */
+  | 'codex'
+  /**  The shared `~/.agents/skills` folder. */
+  | 'agents'
+
+/**  What `nyanpasu-cli skill install` did. */
+export type SkillInstallOutcome =
+  /**  A new link (on Windows, a junction) now points at the skill folder. */
+  | 'linked'
+  /**  The link already pointed there. */
+  | 'already_linked'
+  /**  Links are refused, so the folder was copied; installing again refreshes it. */
+  | 'copied'
+
+/**  What `nyanpasu-cli --json skill status` reports. */
+export type SkillReport = SkillReport_Serialize | SkillReport_Deserialize
+
+/**  What `nyanpasu-cli --json skill status` reports. */
+export type SkillReport_Deserialize = {
+  /**  The skill folder agents link to. */
+  skill: string
+  /**  `sha256:<hex>` of its content. */
+  digest: string
+  /**  Claude Code, Codex and the shared folder, in that order. */
+  agents: AgentSkillReport_Deserialize[]
+}
+
+/**  What `nyanpasu-cli --json skill status` reports. */
+export type SkillReport_Serialize = {
+  /**  The skill folder agents link to. */
+  skill: string
+  /**  `sha256:<hex>` of its content. */
+  digest: string
+  /**  Claude Code, Codex and the shared folder, in that order. */
+  agents: AgentSkillReport_Serialize[]
+}
+
 export type SnapshotDiffHunk = {
   old_start: number
   old_lines: number
@@ -12534,6 +12943,13 @@ export type StorageLocationsInfo_Serialize = {
   install: string | null
 }
 
+/**  A storage page notice the user can dismiss. */
+export type StorageNoticeKind =
+  /**  The last relocation failed. */
+  | 'relocation_failed'
+  /**  Originals that could not be deleted; they stay on disk. */
+  | 'cleanup_leftovers'
+
 /**
  *  What a storage operation failed with. Library causes stay in `source`
  *  (skipped on the wire); they reach the user only through the copied detail.
@@ -12552,6 +12968,31 @@ export type StorageOperationError =
   | { kind: 'commit_transaction' }
   | { kind: 'decode_value'; key: string }
   | { kind: 'encode_value'; key: string }
+
+export type StorageRelocationInfo =
+  StorageRelocationInfo_Serialize | StorageRelocationInfo_Deserialize
+
+export type StorageRelocationInfo_Deserialize = {
+  config: DirLocationInfo
+  data: DirLocationInfo
+  /**  A relocation is scheduled for the next launch. */
+  scheduled: boolean
+  /**  The last relocation failed and the user has not dismissed it. */
+  last_failure?: RelocationFailure | null
+  /**  Originals a relocation could not delete. */
+  leftovers: string[]
+}
+
+export type StorageRelocationInfo_Serialize = {
+  config: DirLocationInfo
+  data: DirLocationInfo
+  /**  A relocation is scheduled for the next launch. */
+  scheduled: boolean
+  /**  The last relocation failed and the user has not dismissed it. */
+  last_failure: RelocationFailure | null
+  /**  Originals a relocation could not delete. */
+  leftovers: string[]
+}
 
 /**
  *  Event emitted to all windows when storage changes were dropped, so every
@@ -13138,6 +13579,13 @@ export type SystemSettingsPatch_Serialize = {
   network_automation?: NetworkAutomation_Serialize
 }
 
+/**  Where one directory should go. */
+export type Target =
+  /**  This directory. */
+  | { kind: 'folder'; path: string }
+  /**  The platform default of the directory. */
+  | { kind: 'default' }
+
 export type ThemeMode = 'light' | 'dark' | 'system'
 
 /**  The Material color specification the application theme follows. */
@@ -13643,6 +14091,16 @@ export type UsagePage_Serialize = {
 }
 
 export type VehicleType = 'File' | 'HTTP' | 'Compatible' | 'Inline' | string
+
+/**  The free space of one volume against what the move copies onto it. */
+export type VolumeSpace = {
+  /**  A target on the volume, to name it to the user. */
+  path: string
+  /**  The bytes copied there, before [`required_bytes`] adds its margin. */
+  copied: number
+  required: number
+  available: number
+}
 
 export type WebGl = WebGl_Serialize | WebGl_Deserialize
 

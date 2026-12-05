@@ -53,14 +53,21 @@ describe('settings view', () => {
     useMembershipStore(pinia).membership = { accountId: account.id, isPro: true,
       plan: '', productId: 'desktop_lifetime', entitlementScope: 'desktop', currentPeriodEnd: null }
     await flushPromises()
-    expect(rows().map(row => row.text())).toEqual(['桌面 Pro终身查看订阅', '账号fixture@example.test'])
+    expect(rows().map(row => row.text())).toEqual(['BoxPlayer Pro终身 · 查看订阅', '账号fixture@example.test'])
     expect(rows()[0].get('.settings-membership-icon').classes()).toContain('is-pro')
     const membership = useMembershipStore(pinia)
+    membership.loading = true
+    membership.accountsLoading = true
+    await flushPromises()
+    expect(rows()[0].text()).toBe('BoxPlayer Pro终身 · 查看订阅')
+    expect(rows()[0].get('.settings-membership-icon').classes()).toContain('is-pro')
+    membership.loading = false
+    membership.accountsLoading = false
     for (const [productId, expected] of [['web_yearly', '包年'], ['web_monthly', '包月'], ['com.boxplayer.account.pro', '']] as const) {
       membership.membership = { accountId: account.id, isPro: true, plan: '',
         productId, entitlementScope: 'all', currentPeriodEnd: null }
       await flushPromises()
-      expect(rows()[0].find('small').exists() ? rows()[0].get('small').text() : '').toBe(expected)
+      expect(rows()[0].find('.settings-membership-period').exists() ? rows()[0].get('.settings-membership-period').text() : '').toBe(expected)
     }
     wrapper.unmount()
   })
@@ -74,13 +81,16 @@ describe('settings view', () => {
     expect(wrapper.get('[data-testid="theme-dark"]').attributes('aria-checked')).toBe('true')
     wrapper.unmount()
   })
-  it('changes and resets the macOS Dock choice while locking Pro icons for free accounts', async () => {
+  it('changes the macOS Dock choice without a default button while locking Pro icons for free accounts', async () => {
     const wrapper = await render()
     const option = (id: string) => wrapper.get(`[data-testid="app-icon-${id}"]`)
     const groups = wrapper.findAll('.app-icon-group')
-    expect(groups.map(group => group.findAll('button').length)).toEqual([1, 5, 5, 5, 5, 5])
-    expect(groups[5].findAll('button').every(button => 'disabled' in button.attributes())).toBe(true)
-    expect(option('default').attributes('aria-pressed')).toBe('true')
+    expect(groups.map(group => group.findAll('button').length)).toEqual([5, 5, 5, 5, 5])
+    expect(groups[0].findAll('button').every(button => 'disabled' in button.attributes())).toBe(true)
+    expect(groups[0].get('summary').text()).toContain('BoxPlayer Pro')
+    expect(groups.every(group => group.element.tagName === 'DETAILS')).toBe(true)
+    expect(wrapper.find('[data-testid="app-icon-default"]').exists()).toBe(false)
+    expect(wrapper.find('.app-icon-option[aria-pressed="true"]').exists()).toBe(false)
     expect(option('celadon').attributes()).toHaveProperty('disabled')
     await option('celadon').trigger('click')
     expect(native.updateSettings).not.toHaveBeenCalled()
@@ -88,9 +98,34 @@ describe('settings view', () => {
     await flushPromises()
     expect(native.updateSettings).toHaveBeenCalledWith(0, { appIcon: 'invertedDark' })
     expect(option('invertedDark').attributes('aria-pressed')).toBe('true')
-    await option('default').trigger('click')
+    wrapper.unmount()
+  })
+
+  it.each([
+    ['apple_all', 'com.boxplayer.lifetimely'],
+    ['apple_mac', 'com.macos.boxplayer.lifetimely'],
+    ['android', 'android_lifetime'],
+    ['desktop', 'desktop_lifetime'],
+  ])('uses device-authorized Pro instead of the %s purchase badge for icons', async (scope, productId) => {
+    const pinia = createPinia()
+    const wrapper = await render({}, pinia)
+    const account = { id: 'icon-pro', providerId: 'boxplayer' as const, name: 'Fixture', baseUrl: '', authOrigins: [] }
+    useFileSourcesStore(pinia).accounts = [account]
+    const member = useMembershipStore(pinia)
+    member.membership = { accountId: account.id, isPro: true, plan: 'lifetime', productId,
+      entitlementScope: scope, currentPeriodEnd: null }
     await flushPromises()
-    expect(native.updateSettings).toHaveBeenCalledWith(1, { appIcon: 'default' })
+    const icon = () => wrapper.get('[data-testid="app-icon-celadon"]')
+    expect(icon().attributes()).not.toHaveProperty('disabled')
+    await icon().trigger('click')
+    await flushPromises()
+    expect(native.updateSettings).toHaveBeenCalledWith(0, { appIcon: 'celadon' })
+    member.membership = { ...member.membership!, isPro: false }
+    await flushPromises()
+    expect(icon().attributes()).toHaveProperty('disabled')
+    member.membership = undefined
+    await flushPromises()
+    expect(icon().attributes()).toHaveProperty('disabled')
     wrapper.unmount()
   })
 
@@ -156,10 +191,10 @@ const orderedPanels = [
   'providers', 'add-provider', 'ai',
   'player', 'shortcuts',
   'video', 'audio', 'subtitle', 'danmaku',
-  'media-library', 'series-versions', 'account',
+  'media-library', 'series-versions',
   'launch', 'network', 'transfers', 'migration', 'storage', 'about',
 ] as const
-const macPanels = ['account','player','video','audio','subtitle','shortcuts','language','danmaku','media-library','series-versions','sync'] as const
+const macPanels = ['player','video','audio','subtitle','shortcuts','language','danmaku','media-library','series-versions','sync'] as const
 async function navigate(wrapper: Awaited<ReturnType<typeof render>>, panel: string) {
  await wrapper.get(`[data-testid="settings-nav-${panel}"]`).trigger('click'); await flushPromises()
 }
@@ -233,7 +268,7 @@ it('reads server accounts once while moving between playback modes and reuses th
 })
 it('opens the complete account and Trakt components and loads the catalog before applying sync progress',async()=>{
  const wrapper=await render({BoxPlayerAccount:{name:'BoxPlayerAccount',template:'<div data-testid="account-component" />'},TraktAccount:{name:'TraktAccount',props:['visible'],emits:['close','progress'],template:'<div data-testid="trakt-component" />'}})
- await navigate(wrapper,'account');await wrapper.get('[data-testid="settings-open-account"]').trigger('click');expect(wrapper.find('[data-testid="account-component"]').exists()).toBe(true)
+ await wrapper.findAll('.settings-membership-row')[1].trigger('click');expect(wrapper.find('[data-testid="account-component"]').exists()).toBe(true)
  await navigate(wrapper,'sync');expect(wrapper.find('[data-testid="account-component"]').exists()).toBe(false)
  await wrapper.get('[data-testid="settings-open-trakt"]').trigger('click');expect(wrapper.getComponent({name:'TraktAccount'}).props('visible')).toBe(true)
  const calls:string[]=[];catalogFixture.ensureLoaded.mockImplementation(async()=>{calls.push('load')});catalogFixture.update.mockImplementation(async()=>{calls.push('update')})
@@ -283,5 +318,20 @@ it('defaults NFO scraping off and shows a rate-limit warning when enabled in gen
  await wrapper.get('[data-testid="media-library-nfo-scraping-switch"]').trigger('click');await flushPromises()
  expect(native.updateSettings).toHaveBeenLastCalledWith(1,{nfoScrapingEnabled:false})
  expect(wrapper.find('[data-testid="media-library-nfo-scraping-warning"]').exists()).toBe(false)
+ wrapper.unmount()
+})
+
+it('opens legacy account URLs and events directly without an account settings page', async () => {
+ window.history.replaceState({}, '', '/settings.html?panel=account')
+ const wrapper = await render({ BoxPlayerAccount: { name: 'BoxPlayerAccount', template: '<div data-testid="account-component" />' } })
+ expect(wrapper.find('[data-testid="settings-nav-account"]').exists()).toBe(false)
+ expect(wrapper.find('[data-testid="settings-open-account"]').exists()).toBe(false)
+ expect(wrapper.find('[data-testid="account-component"]').exists()).toBe(true)
+ await navigate(wrapper, 'sync')
+ expect(wrapper.find('[data-testid="account-component"]').exists()).toBe(false)
+ events.handlers.get('settings:panel')!({ payload: 'account' })
+ await flushPromises()
+ expect(wrapper.find('[data-testid="account-component"]').exists()).toBe(true)
+ expect(wrapper.get('[data-testid="settings-nav-sync"]').attributes('aria-current')).toBe('page')
  wrapper.unmount()
 })

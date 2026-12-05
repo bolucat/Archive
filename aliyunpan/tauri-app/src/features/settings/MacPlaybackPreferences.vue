@@ -139,6 +139,13 @@ watch(() => props.mode, mode => {
               <span>{{ text('秒', 's') }}</span>
             </span>
           </label>
+          <label class="setting-row">
+            <span>{{ text('查询 TheIntroDB 社区片段', 'Look up TheIntroDB segments') }}</span>
+            <SwitchRoot class="settings-switch" :disabled="disabled" :model-value="preferences.communitySegments"
+                        data-testid="playback-communitySegments" @update:model-value="save('communitySegments', $event)">
+              <SwitchThumb class="settings-switch-thumb" />
+            </SwitchRoot>
+          </label>
         </div>
         <p class="settings-card-note">{{ text('续播回退和片头片尾设置用于之后打开的视频，设为 0 秒时关闭对应行为。', 'Resume rewind and intro/outro skipping apply to videos opened afterwards. Set to 0 to turn off.') }}</p>
       </section>
@@ -269,6 +276,13 @@ watch(() => props.mode, mode => {
               </select>
               <ChevronDown :size="14" />
             </span>
+          </label>
+          <label class="setting-row">
+            <span>{{ text('Plex 转码使用独立文本字幕', 'Separate text subtitles in Plex transcodes') }}</span>
+            <SwitchRoot class="settings-switch" :disabled="disabled" :model-value="preferences.plexTextSubtitles"
+                        data-testid="playback-plexTextSubtitles" @update:model-value="save('plexTextSubtitles', $event)">
+              <SwitchThumb class="settings-switch-thumb" />
+            </SwitchRoot>
           </label>
         </div>
         <p class="settings-card-note">{{ text('新打开视频时优先选择匹配的字幕轨道；选“默认”时使用文件默认轨道，并与“语言”页同步。', 'Automatically picks a matching subtitle track for newly opened videos. Choose Default for standard selection; synced with the Language tab.') }}</p>

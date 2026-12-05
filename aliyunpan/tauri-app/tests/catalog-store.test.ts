@@ -46,6 +46,52 @@ it('opens an exact mixed-source queue and preserves each account identity',async
  await catalog.playMany([first,remote],'loop')
  expect(nativeCall).toHaveBeenLastCalledWith('player_open_catalog_queue',{entries:[{sourceId:'s',fileId:'local',title:'local',local:true},{sourceId:'other',fileId:'remote',title:'remote',local:false}],index:0,loopPlayback:true})
 })
+it('skips newly discovered extras while preserving existing catalog memberships',async()=>{
+ vi.mocked(localSources).mockResolvedValue([{id:'s',name:'Synthetic',path:'/synthetic'}])
+ const row=(path:string,isDirectory=false)=>({
+  id:path,name:path.split('/').at(-1)!,relativePath:path,isDirectory,playable:!isDirectory,size:1,modified:0,
+ })
+ vi.mocked(localList).mockImplementation(async(sourceId,relativePath='')=>({
+  sourceId,relativePath,parentPath:null,
+  entries:relativePath==='Extras'?[row('Extras/Old.mp4'),row('Extras/New.mp4')]:
+   [row('Film.mkv'),row('Film-trailer.mp4'),row('Extras',true)],
+ }))
+ const old=video('Extras/Old.mp4',{catalogRoots:[''],folderPath:'Extras',progress:83})
+ state.snapshot.items=[old]
+ state.snapshot.playlists={mix:[old.id]}
+ const catalog=useVideoCatalog()
+ await catalog.scan('s')
+ expect(catalog.items.map(item=>item.fileId).sort()).toEqual(['Extras/Old.mp4','Film.mkv'])
+ expect(catalog.items.find(item=>item.id===old.id)?.progress).toBe(83)
+ expect(catalog.data.playlists.mix).toEqual([old.id])
+})
+it('skips newly discovered disc extras and preserves previously saved media and playlists', async () => {
+ const movie='Library/Disc Movie'
+ const disc=movie+'/VIDEO_TS'
+ const extras=movie+'/Interviews'
+ const part=disc+'/VTS_01_1.VOB'
+ const oldPath=extras+'/Previously indexed.mp4'
+ const row=(path:string,isDirectory=false,playable=!isDirectory)=>({
+  id:path,name:path.split('/').at(-1)!,relativePath:path,isDirectory,playable,size:1,modified:0,
+ })
+ const listing:Record<string,ReturnType<typeof row>[]>={
+  [movie]:[row(disc,true),row(extras,true),row(movie+'/Disc Movie-trailer.mp4')],
+  [disc]:[row(disc+'/VIDEO_TS.IFO',false,false),row(part)],
+  [extras]:[row(oldPath),row(extras+'/New interview.mp4')],
+ }
+ vi.mocked(localSources).mockResolvedValue([{id:'s',name:'Synthetic',path:'/synthetic'}])
+ vi.mocked(localList).mockImplementation(async(sourceId,relativePath='')=>({
+  sourceId,relativePath,parentPath:null,entries:listing[relativePath]??[],
+ }))
+ const old=video(oldPath,{catalogRoots:[movie],folderPath:extras,progress:83})
+ state.snapshot.items=[old]
+ state.snapshot.playlists={mix:[old.id]}
+ const catalog=useVideoCatalog()
+ await catalog.scan('s',movie)
+ expect(catalog.items.map(item=>item.fileId).sort()).toEqual([oldPath,part])
+ expect(catalog.items.find(item=>item.id===old.id)?.progress).toBe(83)
+ expect(catalog.data.playlists.mix).toEqual([old.id])
+})
 it('records progress for matching native local identity only',async()=>{
  const first=video('hash',{fileId:'folder/movie.mkv'});state.snapshot.items=[first];const catalog=useVideoCatalog();await catalog.load()
  await catalog.recordProgress({sourceId:'s',itemId:'hash',sessionId:'p',state:'paused',position:50,duration:100} as any)
@@ -111,10 +157,10 @@ it('never writes non-finite native progress values',async()=>{state.snapshot.ite
 it('scrapes actual season and episode details in one TV request while preserving expected coverage and cast',async()=>{
  const {localList,localSources}=await import('@/platform/native');vi.mocked(localSources).mockResolvedValue([{id:'s',name:'Synthetic',path:'/synthetic'}]);vi.mocked(localList).mockResolvedValue({sourceId:'s',relativePath:'',parentPath:null,entries:[{id:'episode1',name:'Show.S01E01.mkv',relativePath:'Show.S01E01.mkv',isDirectory:false,playable:true,size:42,modified:0},{id:'episode2',name:'Show.S01E02.mkv',relativePath:'Show.S01E02.mkv',isDirectory:false,playable:true,size:43,modified:0}]})
  const original=vi.mocked(nativeCall).getMockImplementation()!
- vi.mocked(nativeCall).mockImplementation(async(command,args:any)=>{if(command!=='catalog_metadata')return original(command,args);return {data:{tv:{id:42,name:'Show',seasons:[{season_number:1,episode_count:10}],credits:{cast:[{name:'Actor'}]}},current_season:{id:10,season_number:1,name:'Season One',episodes:[{id:101,episode_number:1,name:'Episode One',runtime:45},{id:102,episode_number:2,name:'Actual Episode',runtime:50,still_path:'/still.jpg'}]}}}})
+ vi.mocked(nativeCall).mockImplementation(async(command,args:any)=>{if(command!=='catalog_metadata')return original(command,args);return {data:{tv:{id:42,name:'Show',external_ids:{tvdb_id:81189},seasons:[{season_number:1,episode_count:10}],credits:{cast:[{name:'Actor'}]}},current_season:{id:10,season_number:1,name:'Season One',episodes:[{id:101,episode_number:1,name:'Episode One',runtime:45},{id:102,episode_number:2,name:'Actual Episode',runtime:50,still_path:'/still.jpg'}]}}}})
  const catalog=useVideoCatalog();await catalog.scan('s')
  expect(vi.mocked(nativeCall).mock.calls.filter(([c])=>c==='catalog_metadata')).toHaveLength(1)
- expect(catalog.items[1]).toMatchObject({type:'tv',tmdbId:42,seasonNumber:1,episodeNumber:2,duration:3000,originalMetadata:{credits:{cast:[{name:'Actor'}]},expectedSeasons:[{seasonNumber:1,episodeCount:10}],seasons:[{seasonNumber:1,episodes:[{episodeNumber:2,name:'Actual Episode'}]}]}})
+ expect(catalog.items[1]).toMatchObject({type:'tv',tmdbId:42,communityTvdbId:'81189',seasonNumber:1,episodeNumber:2,duration:3000,originalMetadata:{credits:{cast:[{name:'Actor'}]},expectedSeasons:[{seasonNumber:1,episodeCount:10}],seasons:[{seasonNumber:1,episodes:[{episodeNumber:2,name:'Actual Episode'}]}]}})
 })
 
 it('reuses the initial catalog snapshot while allowing explicit refresh and failed-load retry',async()=>{
@@ -131,6 +177,24 @@ const deferred=<T=any>()=>{let resolve!:(value:T)=>void,reject!:(reason:unknown)
 const waitFor=async(check:()=>boolean)=>{for(let n=0;n<300&&!check();n++)await Promise.resolve();expect(check()).toBe(true)}
 const entry=(id:string)=>({id,name:id+'.mkv',isDirectory:false,playable:true,size:42})
 const cloud={id:'s',providerId:'115' as const,name:'Synthetic cloud',baseUrl:'',userId:'fixture-user',authOrigins:[]}
+
+it('reconciles early batches and skips children when a later page reports .nomedia', async () => {
+ vi.mocked(accountsList).mockResolvedValue([cloud])
+ const folder=(id:string)=>({id,name:id,isDirectory:true,playable:false,size:0})
+ state.snapshot.items=[video('shared',{folderPath:'excluded',folderAncestors:['root','excluded'],catalogRoots:['root','other']})]
+ state.remoteList.mockImplementation(async(_account,parent,cursor)=>{
+  if(parent==='root')return {entries:[folder('excluded'),folder('visible')]}
+  if(parent==='visible')return {entries:[entry('Keep')]}
+  if(parent==='excluded'&&!cursor)return {entries:[entry('Early'),folder('do-not-read')],nextCursor:'marked'}
+  if(parent==='excluded')return {entries:[{...entry('marker'),name:'.nomedia',playable:false}]}
+  throw Error('entered an excluded directory')
+ })
+ const catalog=useVideoCatalog()
+ await catalog.scan('s','root')
+ expect(catalog.items.map(item=>item.fileId)).toEqual(['shared','Keep'])
+ expect(catalog.items[0]?.catalogRoots).toEqual(['other'])
+ expect(state.snapshot.items.map(item=>item.fileId)).toEqual(['shared','Keep'])
+})
 
 it('persists and publishes completed batches while the next cloud page is still pending',async()=>{
  vi.mocked(accountsList).mockResolvedValue([cloud]);const next=deferred();let pending=false

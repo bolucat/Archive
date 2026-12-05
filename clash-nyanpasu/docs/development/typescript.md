@@ -292,7 +292,11 @@ page-specific data selection in its route.
   with `flex-1`. Carry this height chain through scroll-area content wrappers;
   `h-full` on a child of an auto-height parent is insufficient. Keep long content
   scrollable rather than fixing every page to the viewport height. See the
-  component's JSDoc for the layout contract.
+  component's JSDoc for the layout contract. A layout that frames the routed
+  page differently per page (through `renderOutlet` or a branch around the
+  outlet) decides the frame from `useMatches`, not the location: the location
+  changes a render before the outlet switches pages, so a page sliding out
+  would otherwise slide out in the next page's frame.
 - A tool page may opt in to the fill layout instead of scrolling as a whole, but
   only when every region of the page scrolls internally. It declares
   `staticData: { layout: 'fill' }` on its route (the option is typed in
@@ -305,22 +309,35 @@ page-specific data selection in its route.
   instead of a scrolling `PageTitle`, and every region below it is `min-h-0 flex-1`
   with its own `ScrollArea`, like `DataPage`. Do not use it for a page whose
   content only happens to be short.
-- Every routed page and narrow/mobile navigation hub must use a unified top
-  header rather than ad-hoc `<h1>` headings or placing `BackButton` /
-  `ReturnButton` in a bottom floating toolbar:
-  - **Scrolling pages and mobile navigation hubs** (including `profiles`,
-    `providers`, `rules`, `logs`, `topology`, `proxies`, `connections`, and
-    `settings`) use `PageTitle` from `@/components/page-title` inside
-    `AppContentScrollArea`. Hubs reached from `/main/more` pass
-    `backTo="/main/more"` so narrow views show a back button to More while
+- Scrolling pages and mobile navigation hubs must use `PageTitle` from
+  `@/components/page-title` inside `AppContentScrollArea` rather than ad-hoc
+  `<h1>` headings; full-height tool pages without a bottom dock use
+  `PageToolbar` from `@/components/page-toolbar`:
+  - **Scrolling pages and mobile navigation hubs** (including `more`,
+    `profiles`, `providers`, `rules`, `logs`, `topology`, `proxies`,
+    `connections`, `settings`, and profile detail) use `PageTitle` inside
+    `AppContentScrollArea` (or `ScrollArea`). Hubs reached from `/main/more`
+    pass `backTo="/main/more"` so narrow views show a back button to More while
     desktop hides it (`md:hidden`).
-  - **Full-height tool and data pages** (`DataPage` and `layout: 'fill'` pages
-    such as `connections/list`, `rules/list`, `logs/list`, `topology/*`,
-    `profiles/global`, and `profiles/inspect`) use `PageToolbar` from
-    `@/components/page-toolbar` at the top of the page. `DataPage` renders
-    `PageToolbar` above `DataPageSurface` and hosts `BackButton` and
-    `ReturnButton` in `headerStart`, keeping the bottom floating dock strictly for
-    filters, tabs, search, and page actions.
+  - **Full-height tool pages with a top toolbar** (`profiles/global` and
+    `profiles/inspect`) use `PageToolbar` from `@/components/page-toolbar` at
+    the top of the page. A narrow `profiles/global` stacks its columns in one
+    scroll area and puts a `PageTitle` at its top instead, so the title
+    scrolls away with them.
+  - **`DataPage` views with a bottom floating dock** (`connections/list`,
+    `rules/list`, `logs/list`, and `topology/*`) omit `PageToolbar`. On a wide
+    window they keep `BackButton` and `ReturnButton` inside their bottom
+    floating `DataPageToolbar` dock alongside filters, tabs, search, and page
+    actions. On a narrow window the way back, `ReturnButton` and the page
+    actions move into a `PageTitle` at the top of the list's own scroll area,
+    so its large title scrolls away with the cards, and the dock keeps search,
+    tabs, filters and an action on the whole list, such as closing all
+    connections. A virtual list below the title offsets its rows by
+    `useScrollMargin`, and a control it owns, such as its sort menu, renders
+    into a slot in the title's actions.
+  - **Subpages hide the narrow-window navbar**: a page whose crumb has a parent
+    has its own way back, so the floating navbar slides away and the page's
+    bottom dock takes its place and margins.
   - **ScrollArea sticky contract**: `ScrollArea` / `AppContentScrollArea` viewports
     must allow their inner wrapper to grow past the viewport height
     (`min-h-full! shrink-0!`) on scrolling pages so `PageTitle`'s `sticky top-0`
@@ -347,6 +364,13 @@ page-specific data selection in its route.
   state and cross-navigation return ticket. Keep shared query and polling owners
   in the parent so child navigation does not reset pause state or duplicate
   subscriptions. Redirect existing shared URLs when paths change.
+- The back button goes to the page's semantic parent: the nearest earlier
+  `crumb` on the route chain. When a page is reached from somewhere other than
+  the route it is nested under, such as a settings page listed beside its
+  URL parent in the navigation, declare `crumb.parent` so Back returns to where
+  the user came from. A routed detail page needs a `crumb` of its own; without
+  one it has no parent and shows no Back. Do not use `history.back()` for a
+  static parent, and do not pass `backTo` to reach a crumb parent.
 - Regenerate the route tree through the app's existing Vite route plugin; never
   hand-edit generated route declarations.
 

@@ -1,10 +1,10 @@
-import AutoAwesomeRounded from '~icons/material-symbols/auto-awesome-rounded'
 import BugReportRounded from '~icons/material-symbols/bug-report-rounded'
 import CloudSyncRounded from '~icons/material-symbols/cloud-sync-rounded'
 import DataObjectRounded from '~icons/material-symbols/data-object-rounded'
 import DeployedCodeRounded from '~icons/material-symbols/deployed-code-rounded'
 import DesktopWindowsRounded from '~icons/material-symbols/desktop-windows-rounded'
 import DnsRounded from '~icons/material-symbols/dns-rounded'
+import HubRounded from '~icons/material-symbols/hub-rounded'
 import KeyboardRounded from '~icons/material-symbols/keyboard-rounded'
 import LanRounded from '~icons/material-symbols/lan-rounded'
 import LicenseRounded from '~icons/material-symbols/license-rounded'
@@ -35,7 +35,6 @@ import {
 } from '@/components/auth/capabilities'
 import { m } from '@/paraglide/messages'
 import { PlatformDesktop } from '@nyanpasu/platform/react'
-import { useCoreAgentSkillsSummary, useSetting } from '@nyanpasu/query'
 import { cn } from '@nyanpasu/utils'
 import packageJson from '@root/package.json'
 import { Link, useLinkProps } from '@tanstack/react-router'
@@ -101,12 +100,6 @@ function SettingsNavigationItem({
 export default function SettingsNavigate() {
   const { hasPermission } = useCapabilities()
   const { visible: isDebugVisible } = useDebugPageVisibility()
-  const { value: currentCore } = useSetting('core')
-  const { data: agentSkills } = useCoreAgentSkillsSummary(currentCore)
-
-  // The AI page hands agents the skills the current core ships.
-  const hasAgentSkills = !!agentSkills?.length
-
   // These pages edit the core's control plane, the service and the runtime
   // from full documents, so each is listed only for a caller that reads them.
   const canReadSystem = hasPermission('system:read')
@@ -193,16 +186,6 @@ export default function SettingsNavigate() {
             description={m.settings_label_runtime_description()}
           />
         )}
-
-        {canReadSystem && hasAgentSkills && (
-          <SettingsNavigationItem
-            to="/main/settings/clash/ai"
-            color="green"
-            icon={<AutoAwesomeRounded />}
-            label={m.settings_label_ai()}
-            description={m.settings_label_ai_description()}
-          />
-        )}
       </NavigationListGroup>
 
       <NavigationListGroup label={m.settings_group_nyanpasu()}>
@@ -281,6 +264,14 @@ export default function SettingsNavigate() {
             description={m.settings_label_remote_access_description()}
           />
         </RequireCapability>
+
+        <SettingsNavigationItem
+          to="/main/settings/nyanpasu/integrations"
+          color="blue"
+          icon={<HubRounded />}
+          label={m.settings_label_integrations()}
+          description={m.settings_label_integrations_description()}
+        />
       </NavigationListGroup>
 
       <NavigationListGroup label={m.settings_group_about()}>

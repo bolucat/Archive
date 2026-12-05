@@ -14,6 +14,8 @@ export interface PlaybackPreferences {
   resumeOffsetSeconds: number
   skipIntroSeconds: number
   skipOutroSeconds: number
+  communitySegments: boolean
+  plexTextSubtitles: boolean
   hardwareDecode: boolean
   subtitleFont: string
   subtitleSize: number
@@ -28,7 +30,7 @@ export interface PlaybackPreferences {
   subtitleLanguage: string
 }
 export const defaultPlaybackPreferences = (): PlaybackPreferences => ({
-  seekForwardSeconds:5, seekBackwardSeconds:5, resumeOffsetSeconds:0, skipIntroSeconds:0, skipOutroSeconds:0,
+  seekForwardSeconds:5, seekBackwardSeconds:5, resumeOffsetSeconds:0, skipIntroSeconds:0, skipOutroSeconds:0, communitySegments:false, plexTextSubtitles:false,
   hardwareDecode:true, subtitleFont:'', subtitleSize:55, subtitleColor:'#FFFFFF', subtitlePosition:100, audioDelay:0, subtitleDelay:0,
   autoHideSeconds:2.5, playbackTitleMode:'Show', compactModeEnabled:true, audioLanguage:'', subtitleLanguage:''
 })
@@ -39,6 +41,7 @@ export interface Settings {
   appIcon?: AppIcon
   language: Language
   metadataLanguage?: string
+  preferOriginalLanguagePosters?: boolean
   sidebarCollapsed: boolean
   closeToTray: boolean
   launchAtLogin: boolean
@@ -78,19 +81,35 @@ export interface AppUpdateProgress {
 }
 export interface OpenRequest { kind: 'file' | 'deepLink'; value: string }
 export interface PlayerProgress { schemaVersion: 1; sessionId: string; itemId: string; positionSeconds: number; durationSeconds: number; state: 'playing' | 'paused' | 'ended' }
-export const defaultSettings = (): Settings => ({ schemaVersion: 1, revision: 0, theme: 'system', language: 'zh-CN', metadataLanguage:'zh-CN', sidebarCollapsed: false, closeToTray: true, launchAtLogin: false, startHidden: false, nfoScrapingEnabled: false, proxy: {mode:'system',url:''}, serverPlayback: defaultServerPlayback(), playbackPreferences: defaultPlaybackPreferences() })
+export const defaultSettings = (): Settings => ({ schemaVersion: 1, revision: 0, theme: 'system', language: 'zh-CN', metadataLanguage:'zh-CN', preferOriginalLanguagePosters: false, sidebarCollapsed: false, closeToTray: true, launchAtLogin: false, startHidden: false, nfoScrapingEnabled: false, proxy: {mode:'system',url:''}, serverPlayback: defaultServerPlayback(), playbackPreferences: defaultPlaybackPreferences() })
 
 export interface LocalSource { id: string; name: string; path: string }
 export interface LocalEntry { id: string; name: string; relativePath: string; isDirectory: boolean; size: number; modified: number; playable: boolean }
-export interface LocalListing { sourceId: string; relativePath: string; parentPath: string | null; entries: LocalEntry[] }
+export interface LocalListing { sourceId: string; relativePath: string; parentPath: string | null; scanExcluded?: boolean; entries: LocalEntry[] }
 export interface PlayerTrack { id: number; kind: string; title: string; language: string; codec?: string; selected: boolean; width?: number; height?: number; albumart?: boolean }
+export interface PlaybackStats {
+  videoBitrate: number | null
+  videoFps: number | null
+  hardwareDecoder: string | null
+  outputDroppedFrames: number | null
+  decoderDroppedFrames: number | null
+  avSyncSeconds: number | null
+}
 export interface PlayerSnapshot {
   schemaVersion: 1; sessionId: string; itemId: string; sourceId: string; title: string; displayPath?: string
   state: 'idle' | 'loading' | 'playing' | 'paused' | 'ended' | 'error'
   position: number; duration: number; bufferedPosition?: number; volume: number; speed: number; tracks: PlayerTrack[]
   videoReady?: boolean; videoWidth: number; videoHeight: number; queueIndex: number; queueLength: number; queue?: {itemId: string; title: string}[]
   cloudQuality?: string | null
-  serverPlayback?: { mediaSourceId: string; playSessionId: string; playMethod: string } | null
+  serverMediaSourceId?: string | null
+  serverPlayback?: {
+    mediaSourceId: string
+    playSessionId: string
+    playMethod: string
+    tracks?: { kind: 'Audio' | 'Subtitle'; index: number; label: string }[]
+    audioStreamIndex?: number | null
+    subtitleStreamIndex?: number | null
+  } | null
   chapters?: { start: number; title: string }[]
   captions?: { primary: string; secondary: string; secondaryId: number }
   error: string | null; runtime: string; engineVersion?: string; embedded: boolean; sequence: number

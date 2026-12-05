@@ -1,10 +1,27 @@
 import { beforeEach, expect, it, vi } from 'vitest'
-import { allServerItems, browseServer, collectPlayable, compareItems, normalizeItem, randomRank, serverFacets, similarServerItems, serverDetail, setWatched, sortFields } from '@/features/servers/workspace'
+import { allServerItems, browseServer, collectPlayable, compareItems, normalizeItem, randomRank, serverFacets, similarServerItems, serverDetail, serverExtras, setWatched, sortFields } from '@/features/servers/workspace'
 import type { Account } from '@/features/sources/contracts'
 import { json, request } from '@/features/sources/transport'
 vi.mock('@/features/sources/transport', async original => ({ ...await original<typeof import('@/features/sources/transport')>(), json: vi.fn(), request: vi.fn() }))
 const account = (providerId: Account['providerId'] = 'jellyfin'): Account => ({ id: providerId + '-account', providerId, name: 'Synthetic', baseUrl: 'https://synthetic.test/prefix', authOrigins: ['https://synthetic.test'], userId: 'u/a' })
 beforeEach(() => vi.clearAllMocks())
+it('separates playable extras and trailers using the owning media server', async () => {
+  const plex = account('plex')
+  const media = [{ id: 1, Part: [{ key: '/library/parts/7/file.mp4' }] }]
+  vi.mocked(json).mockResolvedValueOnce({ MediaContainer: { Metadata: [
+    { ratingKey: '11', type: 'clip', subtype: 'trailer', title: 'Trailer', Media: media },
+    { ratingKey: '12', type: 'clip', title: 'Behind the scenes', Media: media },
+    { ratingKey: '13', type: 'clip', extraType: 'themeSong', title: 'Theme', Media: media },
+    { ratingKey: '14', type: 'clip', title: 'Unavailable online extra' },
+    { ratingKey: '15', type: 'clip', extraType: 1, title: 'Trailer 2', Media: media },
+  ] } })
+  expect((await serverExtras(plex, '42')).map(row => [row.item.id, row.trailer])).toEqual([['11', true], ['12', false], ['15', true]])
+  expect(vi.mocked(json).mock.calls[0]?.slice(0, 3)).toEqual([plex, 'GET', 'https://synthetic.test/prefix/library/metadata/42/extras'])
+  const emby = account('emby')
+  vi.mocked(json).mockRejectedValueOnce(Error('Extras unavailable'))
+    .mockResolvedValueOnce([{ Id: 'trailer', Type: 'Trailer', Name: 'Trailer' }])
+  expect((await serverExtras(emby, 'series')).map(row => [row.item.id, row.trailer])).toEqual([['trailer', true]])
+})
 it('exports exactly the Electron 19 sorting keys', () => {
  expect(Object.keys(sortFields)).toEqual(['premiereDate','title','createdAt','rating','criticRating','runtimeMinutes','year','playCount','sortName','addedAt','random','videoBitrate','airTime','studio','artist','officialRating','seriesTitle','seriesDatePlayed','airOrder'])
 })
@@ -114,4 +131,14 @@ it('requests movies and episodes for Emby continue watching', async () => {
  const url=new URL(vi.mocked(json).mock.lastCall![2])
  expect(url.pathname).toBe('/prefix/Users/u%2Fa/Items/Resume')
  expect(url.searchParams.get('IncludeItemTypes')).toBe('Movie,Episode')
+})
+
+it('uses Plex audience and critic ratings in their original categories', () => {
+ const base = {ratingKey: 'movie', type: 'movie', title: 'Movie', rating: 7.2, audienceRating: 9.1}
+ expect(normalizeItem(base, true)).toMatchObject({rating: 9.1, criticRating: 72,
+   sortValues: {rating: 9.1, criticRating: 72}})
+ expect(normalizeItem({...base, Rating: [{type: 'critic', value: 0.7}, {type: 'audience', value: 999}]}, true))
+   .toMatchObject({rating: 9.1, criticRating: 7})
+ expect(normalizeItem({Id: 'movie', Type: 'Movie', Name: 'Movie', CriticRating: 7}, false))
+   .toMatchObject({criticRating: 7})
 })

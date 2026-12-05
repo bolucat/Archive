@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { defineComponent } from 'vue'
 import ServerWorkspace from '@/features/servers/ServerWorkspace.vue'
 import ServerArtwork from '@/features/servers/ServerArtwork.vue'
-import { browseServer, normalizeItem, collectPlayable, collectEpisodeQueue, serverDetail, similarServerItems, serverFacets, setWatched } from '@/features/servers/workspace'
+import { browseServer, normalizeItem, collectPlayable, collectEpisodeQueue, serverDetail, serverExtras, similarServerItems, serverFacets, setWatched } from '@/features/servers/workspace'
 import { serverArtwork } from '@/features/sources/serverMetadata'
 import { nativeCall } from '@/platform/native'
 import { preferenceKey, readPreferences } from '@/features/servers/preferences'
@@ -13,8 +13,9 @@ vi.mock('@/features/library/catalog', () => ({ useVideoCatalog: () => ({ play, p
 vi.mock('@/platform/native', () => ({ nativeCall: vi.fn() }))
 vi.mock('@/features/sources/serverMetadata', () => ({ serverArtwork: vi.fn() }))
 vi.mock('@/features/sources/mediaServer', () => ({ serverFavorite: vi.fn() }))
+vi.mock('@/lib/i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
 vi.mock('@/features/sources/playlists', () => ({ createServerPlaylist: vi.fn(), deleteServerPlaylist: vi.fn(), deleteServerMedia: vi.fn(), listServerPlaylists: vi.fn(), serverPlaylistMembership: vi.fn(), setServerPlaylistMembership: vi.fn() }))
-vi.mock('@/features/servers/workspace', async original => ({ ...await original<typeof import('@/features/servers/workspace')>(), browseServer: vi.fn(), collectPlayable: vi.fn(), collectEpisodeQueue: vi.fn(), serverDetail: vi.fn(), similarServerItems: vi.fn(), serverFacets: vi.fn(), setWatched: vi.fn() }))
+vi.mock('@/features/servers/workspace', async original => ({ ...await original<typeof import('@/features/servers/workspace')>(), browseServer: vi.fn(), collectPlayable: vi.fn(), collectEpisodeQueue: vi.fn(), serverDetail: vi.fn(), serverExtras: vi.fn(), similarServerItems: vi.fn(), serverFacets: vi.fn(), setWatched: vi.fn() }))
 const account = { id: 'synthetic-a', providerId: 'jellyfin' as const, userId: 'u', name: 'Synthetic', baseUrl: 'https://synthetic.test', authOrigins: ['https://synthetic.test'] }
 const film = normalizeItem({ Id: 'film', Name: 'Film', Type: 'Movie' }, false), library = normalizeItem({ Id: 'lib', Name: 'Films', Type: 'CollectionFolder' }, false, true)
 const button = (wrapper: ReturnType<typeof mount>, label: string) => { const value = wrapper.findAll('button').find(b => b.text() === label); if (!value) throw new Error('Missing button: '+label); return value }
@@ -22,6 +23,19 @@ const stubs = { AnchoredMenu: defineComponent({props:['label'],template:'<div ro
 beforeEach(() => {
  vi.clearAllMocks(); const entries = new Map<string,string>(); vi.stubGlobal('localStorage', { getItem: (key:string) => entries.get(key) ?? null, setItem: (key:string,value:string) => entries.set(key,value) })
  vi.mocked(serverDetail).mockRejectedValue(new Error('Virtual folder')); vi.mocked(similarServerItems).mockResolvedValue([]); vi.mocked(serverFacets).mockResolvedValue([]); vi.mocked(browseServer).mockResolvedValue({ items: [library] }); vi.mocked(collectPlayable).mockResolvedValue([film]); vi.mocked(nativeCall).mockResolvedValue(true)
+ vi.mocked(serverExtras).mockResolvedValue([])
+})
+it('plays a supplemental clip in its own queue', async () => {
+ const clip = normalizeItem({ Id: 'clip', Name: 'Behind the scenes', Type: 'Video' }, false)
+ vi.mocked(serverDetail).mockResolvedValueOnce(film)
+ vi.mocked(serverExtras).mockResolvedValueOnce([{ item: clip, trailer: false }])
+ const wrapper = mount(ServerWorkspace, { props: { account, initialRoute: { kind: 'detail', id: film.id, title: film.name } }, global: { stubs } })
+ try {
+  await flushPromises()
+  await button(wrapper, clip.name).trigger('click')
+  expect(play).toHaveBeenCalledWith(expect.objectContaining({ sourceId: account.id, fileId: clip.id }))
+  expect(collectEpisodeQueue).not.toHaveBeenCalled()
+ } finally { wrapper.unmount() }
 })
 it('defaults to library-root, emits title/back state, disables favoriteSelected and password until selection', async () => {
  const wrapper = mount(ServerWorkspace, { props: { account }, global: { stubs } }); await flushPromises()
@@ -104,6 +118,31 @@ it('category menus offer Favorites only and queue loop calls the shared playMany
  const wrapper = mount(ServerWorkspace, { props: { account, initialRoute: { kind: 'category', category: 'movies', title: 'Movies' } }, global: { stubs } }); await flushPromises()
  await wrapper.get('.library-card').trigger('contextmenu'); const menu = wrapper.find('[role=menu]'); expect(menu.text()).toContain('添加到收藏夹'); expect(menu.text()).not.toContain('添加到主页')
  await button(wrapper,'循环播放').trigger('click'); await flushPromises(); expect(playMany).toHaveBeenCalledWith([expect.objectContaining({ sourceId: account.id, fileId: film.id, local: false })], 'loop'); wrapper.unmount()
+})
+it('refreshes the list and Home when marking a selection partly fails', async () => {
+ const second = normalizeItem({ Id: 'film2', Name: 'Second film', Type: 'Movie' }, false)
+ vi.mocked(browseServer).mockResolvedValue({ items: [film, second] })
+ vi.mocked(setWatched).mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('Second write failed'))
+ const changed = vi.fn()
+ window.addEventListener('boxplayer:server-home-changed', changed)
+ const wrapper = mount(ServerWorkspace, {
+  props: { account, initialRoute: { kind: 'category', category: 'movies', title: 'Movies' } }, global: { stubs },
+ })
+ try {
+  await flushPromises()
+  await wrapper.get('[aria-label="更多媒体操作"]').trigger('click')
+  await button(wrapper, '选择').trigger('click')
+  await button(wrapper, '全选／取消全选').trigger('click')
+  await button(wrapper, '标记为已观看').trigger('click')
+  await flushPromises()
+  expect(vi.mocked(setWatched).mock.calls.map(([, id]) => id)).toEqual([film.id, second.id])
+  expect(vi.mocked(browseServer)).toHaveBeenCalledTimes(2)
+  expect(changed).toHaveBeenCalledWith(expect.objectContaining({ detail: account.id }))
+  expect(wrapper.text()).toContain('Second write failed')
+ } finally {
+  wrapper.unmount()
+  window.removeEventListener('boxplayer:server-home-changed', changed)
+ }
 })
 it('video download uses the owning account native save command and handles cancel without completion', async () => {
  vi.mocked(browseServer).mockResolvedValue({ items: [film] }); vi.mocked(nativeCall).mockResolvedValue(false)

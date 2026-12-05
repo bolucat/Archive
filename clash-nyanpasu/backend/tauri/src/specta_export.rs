@@ -96,6 +96,8 @@ pub(crate) fn build_specta_builder() -> (String, tauri_specta::Builder<tauri::Wr
             ipc::system::core::get_core_version,
             ipc::system::app_dirs::get_storage_locations,
             ipc::system::app_dirs::measure_storage_usage,
+            ipc::system::app_dirs::get_storage_relocation,
+            ipc::system::app_dirs::check_storage_relocation,
             ipc::settings::backup::list_config_backups,
             commands::settings::app::get_app_settings,
             commands::settings::app::get_app_config,
@@ -113,7 +115,6 @@ pub(crate) fn build_specta_builder() -> (String, tauri_specta::Builder<tauri::Wr
             commands::profile::sync::get_profile_sync_runs_summary,
             commands::profile::sync::get_profile_sync_logs,
             commands::profile::content::read_profile_file,
-            ipc::system::os::get_custom_app_dir,
             commands::system::service::status_service,
             commands::system::os::is_portable,
             commands::proxy::groups::get_proxies,
@@ -125,6 +126,7 @@ pub(crate) fn build_specta_builder() -> (String, tauri_specta::Builder<tauri::Wr
             ipc::proxy::delay::url_delay_test,
             ipc::system::network::get_ipsb_asn,
             commands::system::os::is_appimage,
+            ipc::system::os::get_cli_integration,
             commands::system::service::get_service_install_prompt,
             commands::settings::storage::get_storage_item,
             commands::settings::storage::get_all_storage_items,
@@ -163,6 +165,7 @@ pub(crate) fn build_specta_builder() -> (String, tauri_specta::Builder<tauri::Wr
             ipc::system::os::show_native_message_dialog,
             ipc::system::os::ask_native_dialog,
             ipc::system::os::open_native_file_dialog,
+            ipc::system::os::open_native_folder_dialog,
             commands::system::status::retry_configuration_runtime,
             commands::system::status::retry_configuration_effect,
             ipc::settings::app::set_release_channel,
@@ -190,12 +193,16 @@ pub(crate) fn build_specta_builder() -> (String, tauri_specta::Builder<tauri::Wr
             ipc::system::os::open_config_backup,
             ipc::settings::backup::create_config_backup,
             ipc::settings::backup::delete_config_backup,
+            ipc::system::app_dirs::schedule_storage_relocation,
+            ipc::system::app_dirs::retry_storage_cleanup,
+            ipc::system::app_dirs::dismiss_storage_notice,
             ipc::system::os::open_logs_dir,
             ipc::system::os::open_web_url,
             ipc::remote::open_remote_access_certificate,
             ipc::remote::export_remote_access_authority,
             ipc::system::core::open_core_dir,
             ipc::system::os::install_cli,
+            ipc::system::os::install_agent_skill,
             commands::system::core::restart_sidecar,
             commands::settings::app::patch_app_config,
             commands::system::proxy::patch_system_settings,
@@ -239,7 +246,6 @@ pub(crate) fn build_specta_builder() -> (String, tauri_specta::Builder<tauri::Wr
             ipc::system::os::open_profile,
             ipc::system::os::set_profile_file_opener,
             commands::profile::content::save_profile_file,
-            ipc::system::os::set_custom_app_dir,
             ipc::system::service::install_service,
             ipc::system::service::uninstall_service,
             ipc::system::service::start_service,
@@ -640,6 +646,7 @@ mod tests {
     #[test]
     fn protocol_event_names_match_desktop_names() {
         use nyanpasu_rpc_protocol::EventName;
+        use strum::VariantArray as _;
         use tauri_specta::Event as _;
 
         use crate::{adapters::events, ipc, window};
@@ -702,8 +709,9 @@ mod tests {
                 events::SyncStatusChanged::NAME,
             ),
         ];
-        assert_eq!(EventName::ALL.len(), desktop_names.len());
-        for (event, (expected_event, desktop_name)) in EventName::ALL.into_iter().zip(desktop_names)
+        assert_eq!(EventName::VARIANTS.len(), desktop_names.len());
+        for (&event, (expected_event, desktop_name)) in
+            EventName::VARIANTS.iter().zip(desktop_names)
         {
             assert_eq!(event, expected_event);
             assert_eq!(event.as_str(), desktop_name);

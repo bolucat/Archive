@@ -50,6 +50,22 @@ pub fn load(library: &Library) -> Result<Catalog, AppError> {
     })
     .unwrap_or_else(|| Ok(Catalog::default()))
 }
+pub(crate) fn community_identity(
+    library: &Library, source_id: &str, file_id: &str,
+) -> Result<Option<Value>, AppError> {
+    let db = connect(library)?;
+    let row: Option<String> = db.query_row(
+        "SELECT MIN(item.value) FROM video_catalog, json_each(video_catalog.body, '$.items') AS item
+         WHERE video_catalog.id=1 AND json_extract(item.value, '$.sourceId')=?1
+         AND json_extract(item.value, '$.fileId')=?2
+         HAVING COUNT(*)=1 AND json_type(MIN(item.value), '$.communityTvdbId')='text'",
+        params![source_id, file_id], |row| row.get(0),
+    ).optional().map_err(|_| error("CATALOG_STORAGE", "无法读取媒体库"))?;
+    row.map(|body| serde_json::from_str(&body)
+        .map_err(|_| error("CATALOG_CORRUPT", "媒体库数据损坏，未覆盖原数据")))
+        .transpose()
+}
+
 pub fn validate(catalog: &Catalog) -> Result<(), AppError> {
     if catalog.schema_version != 1
         || catalog.items.len() > 100000
@@ -292,6 +308,16 @@ pub enum ScanPhase { Active, Cancelled, Committed }
 #[serde(rename_all="camelCase")]
 pub struct ScanCancelReceipt { pub phase: ScanPhase }
 impl ScanRegistry {
+    pub fn has_active_scan(&self) -> bool {
+        self.sessions.lock().is_ok_and(|sessions| {
+            sessions.values().any(|lease| match lease.phase.try_lock() {
+                Ok(phase) => *phase == ScanPhase::Active,
+                Err(std::sync::TryLockError::WouldBlock) => true,
+                Err(std::sync::TryLockError::Poisoned(_)) => false,
+            })
+        })
+    }
+
     pub fn begin(&self, library:&Library, accounts:&crate::accounts::Accounts, source_id:&str, expected:Option<crate::accounts::Account>) -> Result<String,AppError> {
         let register = |source| {
             let mut sessions=self.sessions.lock().map_err(|_|error("CATALOG_SCAN_LOCK", "扫描状态不可用"))?;
@@ -374,6 +400,26 @@ impl ScanRegistry {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn running_scan_keeps_background_work_alive_until_cancel_or_commit() {
+        let directory = tempfile::tempdir().unwrap();
+        let library = Library::open(directory.path()).unwrap();
+        let accounts = crate::accounts::Accounts::open(directory.path()).unwrap();
+        let folder = directory.path().join("media");
+        std::fs::create_dir(&folder).unwrap();
+        let source = library.add_source(&folder).unwrap();
+        let scans = ScanRegistry::default();
+        assert!(!scans.has_active_scan());
+        let token = scans.begin(&library, &accounts, &source.id, None).unwrap();
+        assert!(scans.has_active_scan());
+        scans.cancel(&token).unwrap();
+        assert!(!scans.has_active_scan());
+        let token = scans.begin(&library, &accounts, &source.id, None).unwrap();
+        let current = load(&library).unwrap();
+        scans.save(&library, &accounts, &token, current.revision, current, true).unwrap();
+        assert!(!scans.has_active_scan());
+    }
+
     #[test]
     fn source_removal_cleans_only_its_items_and_memberships() {
         let directory = tempfile::tempdir().unwrap();

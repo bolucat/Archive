@@ -63,6 +63,8 @@ mod network_share;
 mod oauth;
 mod oauth_route;
 mod open_requests;
+mod community_segments;
+mod video_playlist;
 mod pikpak;
 mod player;
 mod plex_auth;
@@ -355,6 +357,15 @@ fn runtime_info(state: State<'_, ShellState>) -> Result<RuntimeInfo, AppError> {
         pending_open,
     })
 }
+
+#[tauri::command]
+fn take_open_requests(window: tauri::WebviewWindow, state: State<'_, ShellState>) -> Result<Vec<OpenRequest>, AppError> {
+    if window.label() != "main" {
+        return Err(AppError::new("WINDOW_NOT_ALLOWED", "此窗口不能领取打开请求", false));
+    }
+    let mut inbox = state.pending.lock().map_err(|_| poisoned())?;
+    Ok(inbox.take_pending())
+}
 // Creating a WebView2 window from the IPC thread can deadlock on Windows.
 #[tauri::command(async)]
 fn window_open(app: tauri::AppHandle, kind: String, view: Option<String>) -> Result<(), AppError> {
@@ -637,10 +648,13 @@ pub fn run() {
             agent::commands::agent_mcp_set_enabled,
             agent::commands::agent_mcp_rotate_token,
             settings_get,
+            community_segments::community_segment_lookup,
+            community_segments::catalog_community_segment_lookup,
             network_proxy::network_proxy_test,
             settings_update,
             system_fonts,
             runtime_info,
+            take_open_requests,
             window_open,
             choose_file,
             transfer_entry::choose_transfer_paths,
@@ -680,6 +694,9 @@ pub fn run() {
             commands::local_read_text,
             commands::local_cache_artwork,
             commands::network_share_read_text,
+            commands::source_video_playlist_references,
+            commands::local_video_playlist_entries,
+            commands::remote_video_playlist_snapshot,
             commands::network_share_cache_artwork,
             commands::catalog_cache_artwork_bytes,
             commands::local_operations_recover,
@@ -690,6 +707,8 @@ pub fn run() {
             commands::local_operation_ack,
             commands::player_open_local,
             commands::player_open_file,
+            commands::player_open_video_url,
+            commands::player_open_saved_web_playlist,
             commands::player_open_remote,
             commands::player_open_source_queue,
             commands::player_direct_video_history,
@@ -698,9 +717,11 @@ pub fn run() {
             commands::player_show_main,
             commands::player_control,
             player::panel::player_panel_set,
+            player::panel::player_panel_stats,
             player::panel::player_panel_add_track,
             player::quality::player_cloud_qualities,
             player::quality::player_set_cloud_quality,
+            player::quality::player_set_server_track,
             commands::player_close,
             commands::accounts_list,
             commands::account_save,
@@ -825,10 +846,12 @@ pub fn run() {
                 if window.label() == "main" {
                     if let Some(state) = window.app_handle().try_state::<ShellState>() {
                         if let Ok(store) = state.store.lock() {
-                            if store.current.close_to_tray {
+                            let scanning = window.app_handle().try_state::<commands::Backend>()
+                                .is_some_and(|backend| backend.catalog_scans.has_active_scan());
+                            if store.current.close_to_tray || scanning {
                                 api.prevent_close();
                                 let _ = window.hide();
-                                log::info!("Main window hidden to tray");
+                                log::info!("Main window hidden to tray (scan active: {scanning})");
                             } else {
                                 window.app_handle().exit(0);
                             }

@@ -10,9 +10,11 @@ import SettingsRounded from '~icons/material-symbols/settings-rounded'
 import TerminalRounded from '~icons/material-symbols/terminal-rounded'
 import { ComponentProps, ReactElement, useMemo } from 'react'
 import AnimatedTabs, { AnimatedTabsItem } from '@nyanpasu/ui/animated-tabs'
+import { useCrumbParent } from '@/components/router/route-crumbs'
 import { m } from '@/paraglide/messages'
 import type { FileRoutesByTo } from '@/route-tree.gen'
 import { useClashProxies } from '@nyanpasu/query'
+import { glassSurfaceVariants } from '@nyanpasu/ui'
 import { cn } from '@nyanpasu/utils'
 import {
   Link,
@@ -85,24 +87,6 @@ const NavbarLabel = ({ className, ...props }: ComponentProps<'span'>) => {
     <span
       className={cn('text-sm font-medium text-nowrap', className)}
       data-slot="navbar-label"
-      {...props}
-    />
-  )
-}
-
-const MoblieNavbarContainer = ({
-  className,
-  ...props
-}: ComponentProps<'div'>) => {
-  return (
-    <div
-      className={cn(
-        'flex flex-col items-center gap-1',
-        'min-w-0 flex-1',
-        // '**:data-[slot=animated-tabs-item]:py-1!',
-        className,
-      )}
-      data-slot="mobile-navbar-container"
       {...props}
     />
   )
@@ -217,51 +201,68 @@ export const MobileNavbar = () => {
   return (
     <AnimatedTabs
       className={cn(
-        'h-full w-full bg-transparent! py-2',
+        'h-full w-full bg-transparent!',
         '**:data-[slot=animated-tabs-indicator]:bg-primary-container',
+        '[&_[data-slot=animated-tabs-item]_svg]:size-6',
       )}
       variant="pill"
-      size="sm"
     >
-      <MoblieNavbarContainer>
-        <NavbarButton to="/main/dashboard">
-          <DashboardRounded />
-        </NavbarButton>
+      <NavbarButton
+        to="/main/dashboard"
+        aria-label={m.navbar_label_dashboard()}
+      >
+        <DashboardRounded />
+      </NavbarButton>
 
-        {m.navbar_label_dashboard()}
-      </MoblieNavbarContainer>
+      <NavbarButton to="/main/proxies" aria-label={m.navbar_label_proxies()}>
+        <Public />
+      </NavbarButton>
 
-      <MoblieNavbarContainer>
-        <NavbarButton to="/main/proxies">
-          <Public />
-        </NavbarButton>
+      <NavbarButton
+        to="/main/connections"
+        aria-label={m.navbar_label_connections()}
+      >
+        <SettingsEthernetRounded />
+      </NavbarButton>
 
-        {m.navbar_label_proxies()}
-      </MoblieNavbarContainer>
+      <NavbarButton to="/main/settings" aria-label={m.navbar_label_settings()}>
+        <SettingsRounded />
+      </NavbarButton>
 
-      <MoblieNavbarContainer>
-        <NavbarButton to="/main/connections">
-          <SettingsEthernetRounded />
-        </NavbarButton>
-
-        {m.navbar_label_connections()}
-      </MoblieNavbarContainer>
-
-      <MoblieNavbarContainer>
-        <NavbarButton to="/main/settings">
-          <SettingsRounded />
-        </NavbarButton>
-
-        {m.navbar_label_settings()}
-      </MoblieNavbarContainer>
-
-      <MoblieNavbarContainer>
-        <NavbarButton to="/main/more" section={MORE_SECTIONS}>
-          <MenuRounded />
-        </NavbarButton>
-
-        {m.navbar_label_more()}
-      </MoblieNavbarContainer>
+      <NavbarButton
+        to="/main/more"
+        section={MORE_SECTIONS}
+        aria-label={m.navbar_label_more()}
+      >
+        <MenuRounded />
+      </NavbarButton>
     </AnimatedTabs>
+  )
+}
+
+/**
+ * The floating narrow-window navbar. A subpage has a way back to its parent,
+ * so the navbar slides away there and leaves the bottom of the window to the
+ * page's own controls.
+ */
+export const MobileNavbarDock = () => {
+  const isSubpage = useCrumbParent() !== undefined
+
+  return (
+    <div
+      className={cn(
+        'absolute inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40',
+        'h-16 p-2',
+        glassSurfaceVariants(),
+        'transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none',
+        'data-hidden:translate-y-[calc(100%+1rem+env(safe-area-inset-bottom))] data-hidden:opacity-0',
+      )}
+      data-slot="app-navbar-mobile"
+      // Kept mounted so it slides away and back.
+      data-hidden={isSubpage ? '' : undefined}
+      inert={isSubpage}
+    >
+      <MobileNavbar />
+    </div>
   )
 }

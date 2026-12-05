@@ -122,7 +122,7 @@ jobs:
           rustup target add ${{ inputs.arch }}-pc-windows-msvc
 
       - name: Install Node latest
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: latest
 
@@ -285,7 +285,7 @@ jobs:
             }
           }
 
-          $version = '158.0.4370.45'
+          $version = '158.0.4370.61'
           $uri = "https://github.com/libnyanpasu/webview2-runtime-archive/releases/download/$version/Microsoft.WebView2.FixedVersionRuntime.$arch.cab"
           $outfile = "Microsoft.WebView2.FixedVersionRuntime.$arch.cab"
           echo "Downloading $uri to $outfile"

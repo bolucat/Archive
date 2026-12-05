@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed,ref } from 'vue'
-import { BookOpen, Music, Play, Library, Heart, Music2, Film, Tv, ChevronDown,CalendarDays,EyeOff,History,Star,Drama,GalleryVerticalEnd,Folder,List,TvMinimal } from 'lucide-vue-next'
+import { BookOpen, Music2, ChevronDown } from 'lucide-vue-next'
+import {sidebarRootIcons,sidebarHomeIcon,sidebarCategoryIcon} from './sidebarIcons'
+import './sidebarIconStyle.css'
 import type {BrowseRoute} from '@/features/servers/workspace'
 import FilesSidebar from './FilesSidebar.vue'
+import CloudDriveSidebar from './CloudDriveSidebar.vue'
 import type { FileSidebarEntry } from './sidebar'
 import { useI18n, type MessageKey } from '@/lib/i18n'
 import {useLibraryNavigation} from '@/stores/libraryNavigation'
@@ -10,44 +13,22 @@ import useHome from '@/stores/unifiedHomePreferences'
 import {visibleHomeItems,withFixedHomeMenus} from '@/features/library/unifiedHomeManagement'
 import {libraryHomeId,categoryRouteForHomeId} from '@/features/library/categoryPlacement'
 import {libraryTitle} from '@/features/library/navigation'
-import {librarySidebarCategoryIcon,libraryCategoryIcon} from '@/features/library/electron/libraryCategoryIcon'
 import {videoLibraryRoutes} from '@/features/library/navigation'
-const props=defineProps<{ entries: FileSidebarEntry[]; collapsed: boolean; selectedKey: MessageKey; selectedSourceId?: string; selectedRoute?:string }>()
-const emit = defineEmits<{ select: [key: MessageKey]; selectSource: [entry: FileSidebarEntry]; catalog:[route:string,origin?:'home'|'library'];server:[id:string,route:BrowseRoute] }>()
+const props=defineProps<{ entries: FileSidebarEntry[]; cloudEntries?: FileSidebarEntry[]; collapsed: boolean; selectedKey: MessageKey; selectedSourceId?: string; selectedRoute?:string }>()
+const emit = defineEmits<{ openCloud:[id?:string]; select: [key: MessageKey]; selectSource: [entry: FileSidebarEntry]; catalog:[route:string,origin?:'home'|'library'];server:[id:string,route:BrowseRoute] }>()
 const { t } = useI18n()
 const home=useHome()
 const navigation=useLibraryNavigation()
 const homeMenus=computed(()=>visibleHomeItems(withFixedHomeMenus([{id:'sources',title:t('favorites'),sourceId:'local',available:true},...navigation.items]),home.$state).map(item=>({route:item.id==='sources'?'favorites':categoryRouteForHomeId(item.id),id:item.id,title:home.titles[item.id]||item.title})))
-function homeIcon(id:string){if(id==='recent'||id.includes(':recent')||id.includes(':next'))return History;if(id==='local:daily')return CalendarDays;if(id==='local:unwatched')return EyeOff;if(['local:top-rated','sources','local:favorites'].includes(id))return Star;if(id==='local:genres')return Drama;if(['local:movies','local:animation','local:documentary'].includes(id))return Film;if(id==='local:tv')return TvMinimal;if(id==='local:unmatched')return Play;if(id==='local:playlist')return List;if(id.startsWith('custom-series'))return GalleryVerticalEnd;return Folder}
+
 const serverMenus=computed(()=>navigation.serverMenus.filter(item=>props.entries.some(entry=>entry.sourceId===item.accountId)))
 const expanded = ref<Record<string, boolean>>({ home: true, library: true })
-const groups = [
-  { key: 'home', icon: Play, children: [] },
-  { key: 'library', icon: Library, children: [] }
-] as const
-
-function homeNavigationIcon(id: string) {
-  if (id === 'recent' || id.includes(':recent') || id.includes(':next')) return History
-  if (id === 'local:daily') return CalendarDays
-  if (id === 'local:unwatched') return EyeOff
-  if (id === 'local:top-rated' || id === 'sources' || id === 'local:favorites') return Star
-  if (id === 'local:genres') return Drama
-  if (id === 'local:movies' || id === 'local:animation' || id === 'local:documentary') return Film
-  if (id === 'local:tv') return TvMinimal
-  if (id === 'local:unmatched') return Play
-  if (id === 'local:playlist') return List
-  if (id.startsWith('custom-series')) return GalleryVerticalEnd
-  if (id === 'music') return Music
-  if (id === 'books') return BookOpen
-  return Folder
-}
-
 const section=computed<string>(()=>props.selectedKey==='home'&&(!props.selectedRoute||props.selectedRoute==='home')?'home':props.selectedKey==='files'?'files':'collection')
 const selectedHomeRowKey=computed(()=>'catalog:'+props.selectedRoute)
 const isCatalogPage=computed(()=>props.selectedKey==='library')
 const isLibrarySettingsPage=computed(()=>props.selectedKey==='library'&&(!props.selectedRoute||props.selectedRoute==='library'))
 const visibleHomeMenu=computed(()=>[...homeMenus.value.filter(item=>!['music','books'].includes(item.route)).map(item=>({...item,action:()=>emit('catalog',item.route,'home')})),...serverMenus.value.map(item=>({...item,action:()=>emit('server',item.accountId,item.route)}))])
-const librarySidebarCards=computed(()=>videoLibraryRoutes.map(([key,title])=>({key:key as string,title:home.titles[libraryHomeId(key)]||title,icon:librarySidebarCategoryIcon(key),action:()=>emit('catalog',key,'library')})))
+const librarySidebarCards=computed(()=>videoLibraryRoutes.map(([key,title])=>({key:key as string,title:home.titles[libraryHomeId(key)]||title,icon:sidebarCategoryIcon(key),action:()=>emit('catalog',key,'library')})))
 function showHome(){emit('select','home')}
 function showHomeRow(_id:string){emit('select','library')}
 function openHomeMenu(id:string){visibleHomeMenu.value.find(item=>item.id===id)?.action()}
@@ -56,18 +37,18 @@ function isHomeMenuSelected(id:string){return props.selectedKey==='home'&&props.
 import { scrollVerticallyOnWebKitGtk } from '@/platform/webkitGtkScroll'
 import {t as electronT} from '@/features/files/electron/i18n'
 </script>
-<template><nav class="electron-library-sidebar" @wheel="scrollVerticallyOnWebKitGtk" :class="{collapsed}" :aria-label="t('library')"><section data-sidebar-root="home">      <div class="group-header"><button class="group-heading" :class="{ selected: section === 'home' }" :aria-label="electronT('unified.home')" :title="collapsed ? electronT('unified.home') : undefined" @click="showHome"><Play :size="20" /><span>{{ electronT('unified.home') }}</span></button><button class="group-toggle" :aria-expanded="expanded.home" :aria-label="electronT('unified.expandGroup', { name: electronT('unified.home') })" @click="expanded.home = !expanded.home"><ChevronDown :size="14" /></button></div>
+<template><nav class="electron-library-sidebar" @wheel="scrollVerticallyOnWebKitGtk" :class="{collapsed}" :aria-label="t('library')"><section data-sidebar-root="home">      <div class="group-header"><button class="group-heading" :class="{ selected: section === 'home' }" :aria-label="electronT('unified.home')" :title="collapsed ? electronT('unified.home') : undefined" @click="showHome"><component :is="sidebarRootIcons.home" :size="18" /><span>{{ electronT('unified.home') }}</span></button><button class="group-toggle" :aria-expanded="expanded.home" :aria-label="electronT('unified.expandGroup', { name: electronT('unified.home') })" @click="expanded.home = !expanded.home"><ChevronDown :size="14" /></button></div>
       <div v-show="expanded.home" class="nav-children">
-        <button v-for="item in visibleHomeMenu" :key="item.id" :class="{ selected: isHomeMenuSelected(item.id) }" @click="openHomeMenu(item.id)"><component :is="homeNavigationIcon(item.id)" :size="18" /><span :title="item.title">{{ item.title }}</span></button>
-        <button :class="{selected:selectedKey==='home'&&selectedRoute==='music'}" data-testid="unified-nav-music" @click="emit('catalog','music','home')"><Music :size="18"/><span>音乐</span></button>
+        <button v-for="item in visibleHomeMenu" :key="item.id" :class="{ selected: isHomeMenuSelected(item.id) }" @click="openHomeMenu(item.id)"><component :is="sidebarHomeIcon(item.id)" :size="18" /><span :title="item.title">{{ item.title }}</span></button>
+        <button :class="{selected:selectedKey==='home'&&selectedRoute==='music'}" data-testid="unified-nav-music" @click="emit('catalog','music','home')"><Music2 :size="18"/><span>音乐</span></button>
         <button :class="{selected:selectedKey==='home'&&selectedRoute==='books'}" data-testid="unified-nav-book" @click="emit('catalog','books','home')"><BookOpen :size="18"/><span>图书</span></button>
       </div>
-</section><section data-sidebar-root="library">      <div class="group-header"><button class="group-heading" :class="{ selected: isLibrarySettingsPage }" :aria-label="electronT('media.library')" :title="collapsed ? electronT('media.library') : undefined" @click="showHomeRow('library-index')"><Library :size="20" /><span>{{ electronT('media.library') }}</span></button><button class="group-toggle" :aria-expanded="expanded.library" :aria-label="electronT('unified.expandGroup', { name: electronT('media.library') })" @click="expanded.library = !expanded.library"><ChevronDown :size="14" /></button></div>
+</section><section data-sidebar-root="library">      <div class="group-header"><button class="group-heading" :class="{ selected: isLibrarySettingsPage }" :aria-label="electronT('media.library')" :title="collapsed ? electronT('media.library') : undefined" @click="showHomeRow('library-index')"><component :is="sidebarRootIcons.library" :size="18" /><span>{{ electronT('media.library') }}</span></button><button class="group-toggle" :aria-expanded="expanded.library" :aria-label="electronT('unified.expandGroup', { name: electronT('media.library') })" @click="expanded.library = !expanded.library"><ChevronDown :size="14" /></button></div>
       <div v-show="expanded.library" class="nav-children">
         <button v-for="item in librarySidebarCards" :key="item.key" :class="{ selected: selectedHomeRowKey === 'catalog:' + item.key && isCatalogPage || item.key === 'music' && section === 'music' || item.key === 'books' && section === 'book' }" :data-testid="item.key === 'music' ? 'unified-nav-music' : item.key === 'books' ? 'unified-nav-book' : undefined" @click="item.action()"><component :is="item.icon" :size="18" /><span>{{ item.title }}</span></button>
 
       </div>
-</section><FilesSidebar :entries="entries" :collapsed="collapsed" :selected-id="selectedSourceId ?? (selectedKey === 'files' ? 'files' : null)" @select-files="emit('select', 'files')" @select-source="emit('selectSource', $event)" /></nav></template>
+</section><CloudDriveSidebar :entries="cloudEntries||[]" :collapsed="collapsed" :active="selectedRoute==='cloud-drives'" :selected-id="selectedSourceId" @open="emit('openCloud',$event)"/><FilesSidebar :entries="entries.filter(entry=>!cloudEntries?.some(cloud=>cloud.id===entry.id))" :collapsed="collapsed" :selected-id="selectedRoute==='cloud-drives'?null:selectedSourceId ?? (selectedKey === 'files' ? 'files' : null)" @select-files="emit('select', 'files')" @select-source="emit('selectSource', $event)" /></nav></template>
 <style scoped>
 .source-reorder-hint{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:16px;color:var(--color-text-3);font-size:13px}
 .source-reorder-hint button{background:transparent;border:0;color:#ff8700;font:inherit;cursor:pointer;padding:8px 12px}
@@ -180,3 +161,12 @@ body[arco-theme='dark'] .source-context-menu{background: var(--app-overlay-bg);c
 </style>
 
 <style scoped>.electron-library-sidebar.collapsed .nav-children,.electron-library-sidebar.collapsed .group-heading span,.electron-library-sidebar.collapsed .group-toggle{display:none}.electron-library-sidebar{flex:1;min-height:0;overflow:auto}.group-header{flex-shrink:0}.electron-library-sidebar.collapsed .group-header{margin-top:0}.electron-library-sidebar.collapsed .group-heading{margin:0 0 4px}</style>
+
+<style scoped>
+/* One scroll surface for the complete navigation; groups keep their natural height. */
+.electron-library-sidebar { display:flex; flex-direction:column; gap:16px; overflow-x:hidden; overflow-y:auto; }
+.electron-library-sidebar > section { flex:0 0 auto; }
+.electron-library-sidebar > section > .nav-children { max-height:none; overflow:visible; }
+.electron-library-sidebar :deep(.electron-files-sidebar) { flex:0 0 auto; min-height:0; overflow:visible; }
+.electron-library-sidebar.collapsed { gap:0; }
+</style>
