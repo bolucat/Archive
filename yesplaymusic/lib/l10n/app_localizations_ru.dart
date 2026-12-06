@@ -960,10 +960,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pluginCapabilitiesProvided => 'Предоставляемые возможности';
 
   @override
-  String get pluginNavIconHint =>
-      'Пункты со значками добавляются на боковую панель';
-
-  @override
   String get pluginTrustHint =>
       'Устанавливайте плагины только из надёжных источников';
 
@@ -1571,10 +1567,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get localRecentlyAdded => 'Недавно добавленные';
-
-  @override
-  String get localEmptyHint =>
-      'Треков пока нет. Добавьте папку с музыкой в настройках';
 
   @override
   String get localArtistNotFound => 'Исполнитель не найден';
@@ -2198,19 +2190,4 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Вывод консоли, события жизненного цикла и результаты вызовов за этот сеанс приложения появятся здесь';
-
-  @override
-  String get pluginDiagnosticsKindConsole => 'Консоль';
-
-  @override
-  String get pluginDiagnosticsKindLifecycle => 'Жизненный цикл';
-
-  @override
-  String get pluginDiagnosticsKindCall => 'Вызов операции';
-
-  @override
-  String get pluginDiagnosticsOk => 'Успешно';
-
-  @override
-  String get pluginDiagnosticsFailed => 'Ошибка';
 }

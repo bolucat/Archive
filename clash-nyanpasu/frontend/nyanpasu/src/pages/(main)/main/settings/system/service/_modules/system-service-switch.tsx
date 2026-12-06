@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { AlertDialog, AlertDialogAnchor } from '@nyanpasu/ui/alert-dialog'
 import {
   Item,
   ItemContent,
@@ -6,90 +8,130 @@ import {
   ItemTrailing,
 } from '@nyanpasu/ui/item-group'
 import { Switch } from '@nyanpasu/ui/switch'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@nyanpasu/ui/tooltip'
-import ServiceFallbackWarning from '@/components/settings/service-fallback-warning'
+import { ReadOnlyScope } from '@/components/auth/read-only-scope'
 import { m } from '@/paraglide/messages'
-import { formatError } from '@/utils'
-import { message } from '@/utils/notification'
-import { useLockFn } from '@nyanpasu/hooks'
 import { usePlatform } from '@nyanpasu/platform/react'
-import { useServiceMode, useSystemService } from '@nyanpasu/query'
+import {
+  useServiceMode,
+  useServiceView,
+  type ServiceViewKind,
+} from '@nyanpasu/query'
+import {
+  ServiceModeEnableDialog,
+  type ServiceModeEnableAction,
+} from './service-mode-enable-dialog'
+import { useServiceOperation } from './service-operation-context'
+
+const getSwitchDescription = (kind: ServiceViewKind, isDesktop: boolean) => {
+  if (!isDesktop) {
+    return m.settings_system_proxy_service_mode_desktop_only_tooltip()
+  }
+
+  if (kind === 'incompatible') {
+    return m.settings_system_proxy_service_mode_requires_update()
+  }
+
+  if (kind === 'unknown') {
+    return m.settings_system_proxy_service_mode_unknown()
+  }
+
+  return m.settings_system_proxy_service_mode_description()
+}
+
+const isSwitchDisabled = (
+  kind: ServiceViewKind,
+  checked: boolean,
+  isDesktop: boolean,
+  loading: boolean,
+) => {
+  if (!isDesktop || kind === 'loading' || loading) {
+    return true
+  }
+
+  if (!checked && (kind === 'incompatible' || kind === 'unknown')) {
+    return true
+  }
+
+  return false
+}
+
+const getEnableAction = (
+  kind: ServiceViewKind,
+): ServiceModeEnableAction | null => {
+  if (kind === 'not_installed') {
+    return 'install'
+  }
+
+  if (kind === 'stopped' || kind === 'exhausted') {
+    return 'start'
+  }
+
+  return null
+}
 
 export default function SystemServiceSwitch() {
   const serviceMode = useServiceMode()
-  const browser = usePlatform().surface === 'browser'
+  const view = useServiceView()
+  const isDesktop = usePlatform().surface === 'desktop'
+  const { pending, run } = useServiceOperation()
 
-  const { query } = useSystemService()
+  // The switch decides whether to confirm first, so it opens the dialog itself.
+  // The action is kept from the opening so the text holds while it closes.
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [confirmAction, setConfirmAction] =
+    useState<ServiceModeEnableAction>('install')
 
-  const notInstalled = query.data?.status === 'not_installed'
+  const checked = Boolean(serviceMode.value)
+  const loading =
+    view.kind === 'busy' || pending !== null || serviceMode.isPending
+  const disabled = isSwitchDisabled(view.kind, checked, isDesktop, loading)
+  const description = getSwitchDescription(view.kind, isDesktop)
+  const enableAction = getEnableAction(view.kind)
 
-  // fail-closed 兼容门（backend/tauri/src/core/service/compat.rs）：这两态下
-  // RunType::classify 永远退回 Normal，开关打开也不会走 Service backend。
-  const compatKind = query.data?.compat.kind
-
-  const compatBlocked =
-    compatKind === 'incompatible' || compatKind === 'unparsable'
-
-  // 未安装或不兼容时只拦「打开」，已开启的仍可关闭；开启期间内核回退到本地运行，
-  // 原因由开关旁的警告图标说明。
-  const disabled =
-    browser || (!serviceMode.value && (notInstalled || compatBlocked))
-
-  const hint = browser
-    ? m.settings_system_proxy_service_mode_desktop_only_tooltip()
-    : !disabled
-      ? null
-      : compatBlocked
-        ? m.settings_system_proxy_service_mode_incompatible_tooltip()
-        : m.settings_system_proxy_service_mode_disabled_tooltip()
-
-  const handleServiceMode = useLockFn(async () => {
-    try {
-      await serviceMode.mutate(!serviceMode.value)
-    } catch (error) {
-      message(
-        `Activation Service Mode failed!\n Error: ${formatError(error)}`,
-        {
-          title: 'Error',
-          kind: 'error',
-          error,
-        },
-      )
+  const handleCheckedChange = (next: boolean) => {
+    if (!next) {
+      run('disable_mode')
+      return
     }
-  })
+
+    if (enableAction) {
+      setConfirmAction(enableAction)
+      setConfirmOpen(true)
+      return
+    }
+
+    run('enable_mode')
+  }
 
   return (
-    <Item data-slot="system-service-switch-container">
-      <ItemContent>
-        <ItemTitle>{m.settings_system_proxy_service_mode_label()}</ItemTitle>
+    <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+      <Item data-slot="system-service-switch-container">
+        <ItemContent>
+          <ItemTitle>{m.settings_system_proxy_service_mode_label()}</ItemTitle>
 
-        <ItemDescription>
-          {m.settings_system_proxy_service_mode_description()}
-        </ItemDescription>
-      </ItemContent>
+          <ItemDescription>{description}</ItemDescription>
+        </ItemContent>
 
-      <ItemTrailing data-slot="system-service-switch-control">
-        <ServiceFallbackWarning />
-
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div data-slot="system-service-switch-trigger-wrapper">
+        <ItemTrailing data-slot="system-service-switch-control">
+          <AlertDialogAnchor className="w-fit">
+            <ReadOnlyScope permissions={['system:write']} banner={false}>
               <Switch
-                checked={Boolean(serviceMode.value)}
-                onCheckedChange={handleServiceMode}
-                loading={serviceMode.isPending}
+                checked={checked}
+                onCheckedChange={handleCheckedChange}
+                loading={loading}
                 disabled={disabled}
               />
-            </div>
-          </TooltipTrigger>
+            </ReadOnlyScope>
+          </AlertDialogAnchor>
+        </ItemTrailing>
+      </Item>
 
-          {hint && (
-            <TooltipContent>
-              <span>{hint}</span>
-            </TooltipContent>
-          )}
-        </Tooltip>
-      </ItemTrailing>
-    </Item>
+      <ServiceModeEnableDialog
+        action={confirmAction}
+        onConfirm={() => {
+          run('enable_mode')
+        }}
+      />
+    </AlertDialog>
   )
 }

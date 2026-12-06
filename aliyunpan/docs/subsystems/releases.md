@@ -10,7 +10,13 @@
 
 `main` 使用 [Tauri QA](../../.github/workflows/tauri-qa.yml) 验证新桌面端。旧 Electron 构建与发布工作流保留在 [`electron` 分支](https://github.com/gaozhangmin/boxplayer/tree/electron/.github/workflows)。GitHub 的手动触发要求工作流存在于默认分支。旧 Electron 流程从 `main` 移除后，原有手动发布入口停用。Tauri 正式产物须采用独立的发布流程。[GitHub 手动触发说明](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
 
-三端 QA 稀疏检出 `tauri-app/`，用合成应用注册配置调用 Tauri CLI。Windows 使用 LZMA 生成 NSIS 安装程序，随包附带 Soia v0.41.0-r20 对应的 libmpv、libsoia_utils 及 DLL 依赖。Windows 原生窗口测试运行从安装器提取的程序，打开生成的样片并检查视频尺寸和播放进度。Linux 生成依赖 `libmpv2` 的 deb，使用移除调试符号的优化构建，原生窗口测试运行从 deb 提取的程序。macOS 生成包含 libmpv 及其动态库的应用压缩包。工作流核对原生程序和 sidecar，并运行前端、sidecar、Rust、UI 与播放器测试。Actions 产物供调试验收，正式发行的签名、公证和可再分发依赖另按发布流程核对。
+三端 QA 稀疏检出 `tauri-app/`，用合成应用注册配置调用 Tauri CLI。Windows 使用 LZMA 生成 NSIS 安装程序，和 Linux 一样随包附带 Soia v0.41.0-r20 对应的 libmpv、libsoia_utils 及依赖。Linux 按架构核对上游归档 SHA-256，使用包内成对运行库。Windows 与 Linux 原生窗口测试运行从安装器提取的程序，打开生成的样片并检查视频尺寸和播放进度。macOS 生成包含 libmpv 及其动态库的应用压缩包。工作流核对原生程序和 sidecar，并运行前端、sidecar、Rust、UI 与播放器测试。
+
+发行工作流在上传产物前，从每个最终 NSIS、DEB、RPM、AppImage、DMG 和 macOS 更新归档中验证运行库。检查已暂存的依赖是否都进入包内，再由对应原生架构加载 libmpv 和所需的 Soia 导出符号，确认生成样片的播放时间推进。Universal DMG 另检查双架构切片。恢复既有草稿时同样要求来源工作流的七个构建任务均已通过这一步；来源未执行、跳过或失败均停止。
+
+手动运行发行工作流时，可指定 `verify_only=true` 执行相同的打包和验证。产物只保存在工作流中，GitHub Release 保持原状。
+
+已完成的发行运行中，若六个架构的最终安装包已通过播放检查，可用 `source_run` 恢复 Universal 打包。工作流核对原始运行、提交、版本和六项播放检查，复用原始包并重新合并、签名和验证 Universal DMG。草稿继续指向原始包的源码提交。
 
 桌面安装包仅携带一份编译后的 Bun 宿主 `boxplayer-host`。媒体获取与传输分别启动独立进程，传输以 `--transfer` 进入上传协议。
 
@@ -34,16 +40,16 @@ python3 scripts/tauri-release-notes.py collect --base <上一正式版标签> --
 
 Tauri 发布 CI 以 GitHub 上一正式版为基线，验证源码指纹后才开始打包。GitHub Release 草稿和 `latest.json` 复用同一份三语说明，包恢复流程复用原构建所验证的说明。官网发布代理使用同一份审核内容生成官网分组记录。
 
-## 正式发布通知
+## 发布通知
 
-GitHub Release 的 `published` 事件启动 Tauri 的 Discord 和 Telegram 通知。两个频道独立运行，以版本标签和频道保存发送回执。流程只处理带安装包和更新清单的已发布正式版。通过 GitHub Actions 自带令牌完成公开发布时，发布代理显式调用同一通知工作流。
+GitHub Release 公开时，Discord 和 Telegram 独立发送并记录消息 ID。预发布和稳定版各有回执，同一标签转为稳定版时会发送正式发布通知。CI 自带令牌发布时显式调用通知工作流，每半小时补查发布记录以覆盖漏掉的事件。草稿不会发送。
 
 ```sh
-gh workflow run tauri-release-announcement.yml --ref main -f tag=<已发布标签> -F verify_only=true
-gh workflow run tauri-release-announcement.yml --ref main -f tag=<已发布标签> -F verify_only=false
+gh workflow run tauri-release-announcement.yml --ref main -f tag=<已公开标签> -F verify_only=true
+gh workflow run tauri-release-announcement.yml --ref main -f tag=<已公开标签> -F verify_only=false
 ```
 
-第一条核对版本、说明、频道配置和已有发送回执。第二条用于已获授权的群通知或补发，只发送没有回执的频道。遇到缺少确认回执的网络错误，先核对群里是否已收到，再决定重试。
+第一条检查说明、产物、频道配置和已有回执。第二条发送缺少回执的频道。提供方明确拒绝的请求可自动重试。超时、取消或回执保存失败会留下未确认状态并使工作流报错，需先核对群消息。确认群内无该消息后，用相同标签及 `-f retry_unconfirmed=discord` 或 `-f retry_unconfirmed=telegram` 重试指定频道。若群内已有消息，使用实际消息 ID 补记对应提交状态（context 为 `tauri-release/<标签>/<频道>` 或 `tauri-prerelease/<标签>/<频道>`）。
 
 ### Release publication authorization
 

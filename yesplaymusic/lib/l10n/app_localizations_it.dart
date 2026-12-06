@@ -960,10 +960,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pluginCapabilitiesProvided => 'Funzionalità fornite';
 
   @override
-  String get pluginNavIconHint =>
-      'Gli elementi con icona vengono aggiunti alla barra laterale';
-
-  @override
   String get pluginTrustHint => 'Installa solo plugin da fonti affidabili';
 
   @override
@@ -1571,10 +1567,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get localRecentlyAdded => 'Aggiunti di recente';
-
-  @override
-  String get localEmptyHint =>
-      'Nessun brano. Aggiungi una cartella musicale nelle Impostazioni';
 
   @override
   String get localArtistNotFound => 'Artista non trovato';
@@ -2204,19 +2196,4 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Output della console, eventi del ciclo di vita e risultati delle chiamate di questa sessione appariranno qui';
-
-  @override
-  String get pluginDiagnosticsKindConsole => 'Console';
-
-  @override
-  String get pluginDiagnosticsKindLifecycle => 'Ciclo di vita';
-
-  @override
-  String get pluginDiagnosticsKindCall => 'Chiamata';
-
-  @override
-  String get pluginDiagnosticsOk => 'Riuscito';
-
-  @override
-  String get pluginDiagnosticsFailed => 'Non riuscito';
 }

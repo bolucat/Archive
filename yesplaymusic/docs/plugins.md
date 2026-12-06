@@ -21,6 +21,7 @@ This guide follows `main` and covers the interfaces in 3.1.0, including `host.pi
 - [Host API](#host-api)
 - [Exported functions](#exported-functions)
 - [Data structures](#data-structures)
+  - [Image sizes](#image-sizes)
 - [Errors](#errors)
 - [Caching](#caching)
 - [Limits](#limits)
@@ -142,8 +143,7 @@ The plugin data directory contains:
         { "value": "lossless", "label": "Lossless" }
       ]
     }
-  ],
-  "navigation": [{ "builtin": "home" }, { "builtin": "liked" }, { "title": "Charts", "page": "charts" }]
+  ]
 }
 ```
 
@@ -164,7 +164,6 @@ The plugin data directory contains:
 | `permissions.ipc` | | Local channels `host.ipc` can connect to; see [host.ipc](#hostipcconnectname). |
 | `permissions.player` | | Read-only player access. Supported values are `"state"` (current track, play/pause and position) and `"lyrics"` (current lyrics and the `lyricsChanged` event). Unknown values make the manifest invalid. |
 | `settings` | | Fields shown when Settings is opened from the plugin card. Values are always strings (`"true"` / `""` for `boolean`). Types are `text` (default), `password`, `boolean`, and `select`. `help` is explanatory text and `link` is a link for getting the value. |
-| `navigation` | | Sidebar entries: `{ "builtin": "home" \| "liked" \| "savedAlbums" \| "stations" \| "shows" }`, or `{ "title", "page", "icon" }` to open the plugin's `browse(page)`. |
 | `searchKinds` | | Supported search categories: `tracks`, `albums`, `artists`, `playlists`. When omitted, inferred from exported functions (always includes `tracks`, plus `album` / `artist` / `playlist` if exported); unsupported categories are hidden on the search page. |
 
 Patterns for `permissions.network`:
@@ -214,7 +213,7 @@ Available globals:
 | `host.files.remove(name)` | Deletes the file. Doesn't error if it is missing. |
 | `host.setting(key)` | Reads the user's setting (a string, or `""` if unset). Changes take effect without reloading the plugin. |
 | `host.language()` | UI language, e.g. `zh-CN`, `zh-TW`, `en` or `ja`. |
-| `host.t(text)` | Translates using `locales/<language>.json` with locale fallbacks (e.g. `zh-CN` → `zh`, `zh-TW` → `zh-Hant`, `en` → `en-US`). Returns the original if untranslated. The same table translates `name`, `description`, `settings` (`label`, `help`, `options[].label`) and `navigation[].title` in `plugin.json`. |
+| `host.t(text)` | Translates using `locales/<language>.json` with locale fallbacks (e.g. `zh-CN` → `zh`, `zh-TW` → `zh-Hant`, `en` → `en-US`). Returns the original if untranslated. The same table translates `name`, `description`, `settings` (`label`, `help`, `options[].label`) in `plugin.json`. |
 | `host.openURL(url)` | Opens an HTTP(S) URL in the system browser. |
 | `host.crypto.md5(text)` | Returns a hexadecimal string. |
 | `host.crypto.aesEcbEncrypt(key, text)` | AES-128-ECB + PKCS7, returning a hexadecimal string. |
@@ -415,7 +414,7 @@ Use ES module `export` to expose functions by operation name. The app only calls
 | Function | Parameters | Returns | Description |
 | --- | --- | --- | --- |
 | `home` | | `Browse` | Home. If omitted, the sidebar has no Home entry. |
-| `browse` | `{ page }` | `Browse` | Explore (empty `page`) and other plugin pages (`page` is the string supplied in a `Link`, `Choice` or `navigation`). If omitted, the sidebar has no Explore entry. |
+| `browse` | `{ page }` | `Browse` | Explore (empty `page`) and other plugin pages (`page` is the string supplied in a `Choice`). If omitted, the sidebar has no Explore entry. |
 | `search` | `{ query, kind, offset }` | `SearchResult` | `kind`: `tracks`, `albums`, `artists`, `playlists` or `shows`. `offset` is the number already fetched. Return `more: true` if another page is available. |
 | `suggest` | `{ query }` | `string[]` | Search suggestions. |
 | `hotSearches` | | `(string \| { word, hint })[]` | Popular searches shown when the search box is empty. |
@@ -550,10 +549,12 @@ The official [Last.fm plugin](https://github.com/qier222/ypm-plugin-lastfm) uses
 All fields can be omitted; the app uses empty values. Durations are in milliseconds, and dates are ISO 8601 strings. IDs only need to be unique within your plugin.
 
 ```ts
-type Artist = { id: string; name: string; imageUrl?: string; following?: boolean };
+type Images = { small?: string; medium?: string; large?: string };  // See Image sizes below
+
+type Artist = { id: string; name: string; imageUrl?: string; images?: Images; following?: boolean };
 
 type Album = {
-  id: string; name: string; imageUrl?: string; artists?: Artist[];
+  id: string; name: string; imageUrl?: string; images?: Images; artists?: Artist[];
   released?: string;          // "2024-03-01" or "2024"
   kind?: "album" | "single" | "ep" | "compilation";
   trackCount?: number; saved?: boolean;
@@ -570,7 +571,7 @@ type Track = {
 };
 
 type Playlist = {
-  id: string; name: string; imageUrl?: string; description?: string;
+  id: string; name: string; imageUrl?: string; images?: Images; description?: string;
   owner?: string; subtitle?: string; trackCount?: number; plays?: number;
   mine?: boolean;             // Created by the user
   saved?: boolean;            // Saved from another user
@@ -578,7 +579,7 @@ type Playlist = {
   tracks?: Track[];
 };
 
-type Account = { id: string; name: string; imageUrl?: string };
+type Account = { id: string; name: string; imageUrl?: string; images?: Images };
 
 type SearchResult = {
   tracks?: Track[]; albums?: Album[]; artists?: Artist[]; playlists?: Playlist[];
@@ -607,7 +608,6 @@ type Lyrics = {
 };
 
 type Browse = {
-  title?: string; subtitle?: string; imageUrl?: string; description?: string;
   sections: Section[];
   tabs?: Choice[];            // Top tabs; clicking one calls browse with its page
   filters?: Choice[][];       // Rows of labels under the tabs
@@ -621,20 +621,17 @@ type Section = {
   style?: "modes" | "shelf" | "songs" | "charts" | "grid";
   tracks?: Track[]; albums?: Album[]; artists?: Artist[]; playlists?: Playlist[];
   modes?: Mode[];
-  links?: { title: string; page: string; subtitle?: string; imageUrl?: string }[];
-  morePage?: string;          // The browse page opened by View All
-  empty?: string;             // Message when there is no content
 };
 
 type Mode = {                 // Special-mode cards at the top of Home (daily recommendations, personal radio, etc.)
-  title: string; subtitle?: string; note?: string; imageUrl?: string;
+  title: string; subtitle?: string; note?: string; imageUrl?: string; images?: Images;
   tracks?: Track[];           // A set of tracks
   playlist?: string;          // Or a playlist ID
   station?: string;           // Or a station ID, passed to station() to fetch tracks in batches
 };
 
 type Profile = {
-  name: string; imageUrl?: string; signature?: string;
+  name: string; imageUrl?: string; images?: Images; signature?: string;
   badges?: string[];                          // Labels next to the name, e.g. "Lv.9"
   facts?: { label: string; value: string }[]; // Example: { label: "Following", value: "32" }
   stats?: { label: string; value: number; unit?: string;
@@ -644,7 +641,7 @@ type Profile = {
   playlists?: Playlist[];                     // Playlists created by this user
 };
 
-type Comment = { id: string; text: string; user?: { id?: string; name?: string; imageUrl?: string };
+type Comment = { id: string; text: string; user?: { id?: string; name?: string; imageUrl?: string; images?: Images };
                  time?: number; likes?: number; liked?: boolean;
                  replyTo?: { id?: string; user?: { name: string }; text: string } };
 type CommentPage = { comments: Comment[]; total?: number; more?: boolean };
@@ -669,6 +666,34 @@ type MenuResult = {
 | `charts` | Chart cards; the playlist's `tracks` are the top entries. |
 | `grid` | Rows of cards that fill the width and extend down the page. |
 | Omitted | Standard lists and cards. |
+
+### Image sizes
+
+`Artist`, `Album`, `Playlist`, `Account`, `Mode`, `Profile` and `Comment.user` can carry an optional `images` object next to `imageUrl`, so the app downloads a small image for a list row and a large one for Now Playing. Every field is optional, and plugins that only send `imageUrl` work as before.
+
+| Tier | Recommended source size | Used when the image is drawn at |
+| --- | --- | --- |
+| `small` | 256 × 256 px | up to 256 device pixels wide |
+| `medium` | 512 × 512 px | 257–512 device pixels wide |
+| `large` | 1024 × 1024 px or larger | more than 512 device pixels wide |
+
+The drawn width is in device pixels: the on-screen size × the display's pixel ratio × any zoom (a 44 pt list row on a 2× display is 88 px, so it uses `small`). The app picks the tier for that width; if it's missing, it uses the next larger tier, then `imageUrl`, then the largest smaller tier. A large view is never forced onto `small` while a larger image exists. When the app doesn't know the drawn width (system media controls, cover colors), it uses `imageUrl`.
+
+Keep sending `imageUrl`: it's the full image, and it's what the app stores in queues and shows outside its own pages. If you leave it out, the largest tier you send takes its place. Each tier should be the same image at a different size; the app doesn't check that.
+
+```js
+album: {
+  id: "al1", name: "Example Album",
+  imageUrl: "https://example.com/cover.jpg",
+  images: {
+    small: "https://example.com/cover-256.jpg",
+    medium: "https://example.com/cover-512.jpg",
+    large: "https://example.com/cover-1024.jpg",
+  },
+}
+```
+
+`Choice.images` (the stacked covers on a group card) stays a plain list of URLs.
 
 ## Errors
 
@@ -743,7 +768,7 @@ Plugins stuck in an infinite loop are stopped. The reason is shown in Settings.
   - macOS: `/Applications/YesPlayMusic.app/Contents/MacOS/YesPlayMusic`
   - Windows: run `YesPlayMusic.exe` in PowerShell
   - Linux: run `yesplaymusic` in a terminal
-- Settings → Plugins → the plugin's menu → Diagnostics shows a session-only log for that plugin. It records `console.*` output, lifecycle events (load, failure, automatic restart, stop reason), and host-to-plugin operation calls with the operation name, duration and success/failure. Expanding an error shows the plugin stack when available.
+- Settings → Plugins → the plugin's menu → Diagnostics shows a session-only log for that plugin. It records `console.*` output, lifecycle events (load, failure, automatic restart, stop reason), and host-to-plugin operation calls with the operation name, duration and success/failure. It reads as a plain-text log: each line carries the time, kind, level or event or operation, duration, ok/failed status and repeat count (`×N`), followed by the full message and, when available, the plugin stack. The text can be selected directly, and Copy copies the whole log.
 - Diagnostics are bounded (at most 300 entries or 256 KiB per plugin, with consecutive duplicates collapsed), kept only in memory, cleared when the app exits, and never sent to analytics. Operation arguments and return values are never recorded, so sign-in data, cookies, tokens, track payloads and comments do not appear in call traces. Console output is plugin-controlled and may still contain sensitive values; keep them out of plugin logs.
 - After changing plugin code, click Reload in Settings → Plugins.
 - Load failures (invalid `plugin.json`, syntax errors in the entry module, an unmet `minAppVersion`, etc.) are shown on the plugin card in Settings and in Diagnostics.

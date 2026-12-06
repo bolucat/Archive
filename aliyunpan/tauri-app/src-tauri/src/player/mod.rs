@@ -1,5 +1,9 @@
 #[cfg(any(target_os = "linux", target_os = "windows"))]
 mod soia;
+#[cfg(target_os = "linux")]
+mod software_linux;
+#[cfg(target_os = "linux")]
+mod disc_linux;
 #[cfg(debug_assertions)]
 mod audit;
 #[cfg(all(debug_assertions, target_os = "macos"))]
@@ -450,6 +454,15 @@ fn save(library: &Library, item: &PlayItem, snapshot: &Snapshot) {
         }
     }
 }
+fn is_remote_disc(item: &PlayItem) -> bool {
+    !item.media.url.starts_with("file://")
+        && [&item.title, &item.media.file_id].into_iter().any(|name| {
+            std::path::Path::new(name)
+                .extension()
+                .is_some_and(|extension| extension.eq_ignore_ascii_case("iso"))
+        })
+}
+
 fn load(
     mpv: &mut ffi::Mpv,
     item: &PlayItem,
@@ -531,7 +544,7 @@ fn load(
     for property in ["vid", "aid", "sid"] {
         mpv.set(property, "auto")?;
     }
-    mpv.command(&["loadfile", &url, "replace"])?;
+    mpv.load_media(&url, is_remote_disc(item))?;
     Ok(preferences)
 }
 fn tracks(mpv: &ffi::Mpv) -> Vec<Track> {
@@ -563,13 +576,14 @@ async fn retry_initial_load(
     gateway: &Gateway,
     proxy: &str,
     position: f64,
+    remote_disc: bool,
 ) -> Result<bool, AppError> {
     if !gateway.refresh_failed_start(proxy).await? {
         return Ok(false);
     }
     mpv.set("pause", "yes")?;
     mpv.set("start", &position.to_string())?;
-    mpv.command(&["loadfile", proxy, "replace"])?;
+    mpv.load_media(proxy, remote_disc)?;
     Ok(true)
 }
 
@@ -673,6 +687,8 @@ fn run_worker(
         VideoOutput::Embedded(host) => ffi::Mpv::new(runtime, Some(host))?,
         #[cfg(any(target_os = "linux", target_os = "windows"))]
         VideoOutput::Soia(target) => ffi::Mpv::soia(runtime, target)?,
+        #[cfg(target_os = "linux")]
+        VideoOutput::Software(target) => ffi::Mpv::software(runtime, target)?,
         #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
         _ => return Err(AppError::new("RENDER_PLATFORM", "Native video output is unavailable", false)),
     };
@@ -1074,7 +1090,7 @@ fn run_worker(
                                     {
                                         if let Some(url) = proxies.urls.first() {
                                             match tauri::async_runtime::block_on(retry_initial_load(
-                                                &mut mpv, gateway, url, state.position,
+                                                &mut mpv, gateway, url, state.position, is_remote_disc(&queue[index]),
                                             )) {
                                                 Ok(true) => {
                                                     log::info!("Retrying initial media load with a refreshed link");
@@ -1281,6 +1297,8 @@ pub(crate) enum VideoOutput {
     Unsupported,
     #[cfg(any(target_os = "linux", target_os = "windows"))]
     Soia(soia::Target),
+    #[cfg(target_os = "linux")]
+    Software(software_linux::Target),
 }
 
 pub async fn render_host(window: tauri::WebviewWindow) -> Result<VideoOutput, AppError> {
@@ -1318,11 +1336,14 @@ pub async fn render_host(window: tauri::WebviewWindow) -> Result<VideoOutput, Ap
         let (send, receive) = tokio::sync::oneshot::channel();
         let target_window = window.clone();
         window.run_on_main_thread(move || {
-            let _ = send.send(soia::target(&target_window));
+            #[cfg(target_os = "windows")]
+            let target = soia::target(&target_window).map(VideoOutput::Soia);
+            #[cfg(target_os = "linux")]
+            let target = software_linux::target(&target_window);
+            let _ = send.send(target);
         }).map_err(|_| AppError::new("RENDER_HOST", "无法读取播放窗口", true))?;
         receive.await
             .map_err(|_| AppError::new("RENDER_HOST", "播放窗口已关闭", true))?
-            .map(VideoOutput::Soia)
     }
     #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
     {

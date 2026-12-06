@@ -297,7 +297,6 @@
   "pluginPermStorage": "Lưu trữ cục bộ",
   "pluginPermStorageDetail": "Lưu cài đặt, trạng thái đăng nhập và bộ nhớ đệm",
   "pluginCapabilitiesProvided": "Tính năng cung cấp",
-  "pluginNavIconHint": "Mục có biểu tượng sẽ được thêm vào thanh bên",
   "pluginTrustHint": "Chỉ cài đặt plugin từ nguồn bạn tin cậy",
   "pluginInstalling": "Đang cài đặt…",
   "pluginYourServer": "máy chủ bạn đã cấu hình",
@@ -486,7 +485,6 @@
   "greetingEvening": "Chào buổi tối",
 
   "localRecentlyAdded": "Mới thêm gần đây",
-  "localEmptyHint": "Chưa có bài hát nào. Hãy thêm thư mục nhạc trong Cài đặt",
   "localArtistNotFound": "Không tìm thấy nghệ sĩ này",
   "localFileMovedOrDeleted": "Tệp đã bị di chuyển hoặc xóa",
 
@@ -658,10 +656,5 @@
 
   "pluginDiagnostics": "Chẩn đoán",
   "pluginDiagnosticsEmpty": "Chưa có bản ghi chẩn đoán",
-  "pluginDiagnosticsEmptySub": "Đầu ra bảng điều khiển, sự kiện vòng đời và kết quả gọi hàm trong phiên này sẽ hiển thị tại đây",
-  "pluginDiagnosticsKindConsole": "Bảng điều khiển",
-  "pluginDiagnosticsKindLifecycle": "Vòng đời",
-  "pluginDiagnosticsKindCall": "Lệnh gọi",
-  "pluginDiagnosticsOk": "Thành công",
-  "pluginDiagnosticsFailed": "Thất bại"
+  "pluginDiagnosticsEmptySub": "Đầu ra bảng điều khiển, sự kiện vòng đời và kết quả gọi hàm trong phiên này sẽ hiển thị tại đây"
 }

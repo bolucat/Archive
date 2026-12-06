@@ -219,7 +219,7 @@ pub struct ProxyProvider {
     pub subscription_info: Option<SubscriptionInfo>,
 }
 
-/// Allowed response status expression such as `200/204/401-429`.
+/// Allowed response status expression such as `200/204/401-429`, or `*` for any status.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, specta::Type)]
 #[specta(transparent)]
 pub struct ExpectedStatus(String);
@@ -227,6 +227,9 @@ pub struct ExpectedStatus(String);
 impl ExpectedStatus {
     pub fn new(value: impl Into<String>) -> Result<Self> {
         let value = value.into();
+        if value.trim() == "*" {
+            return Ok(Self("*".to_owned()));
+        }
         validate_expected_status(&value)?;
         Ok(Self(value))
     }
@@ -283,7 +286,11 @@ impl DelayQuery {
             ("url", self.url.as_str().to_owned()),
             ("timeout", self.timeout.as_millis().to_string()),
         ];
-        if let Some(expected) = &self.expected {
+        // An unrestricted status is equivalent to omitting the optional parameter.
+        // Other Clash-compatible cores need not understand Mihomo's wildcard syntax.
+        if let Some(expected) = &self.expected
+            && expected.as_str() != "*"
+        {
             pairs.push(("expected", expected.as_str().to_owned()));
         }
         pairs
@@ -552,9 +559,51 @@ mod tests {
 
     #[test]
     fn expected_status_validates_ranges() {
+        assert!(ExpectedStatus::new("200").is_ok());
+        assert!(ExpectedStatus::new("200/204").is_ok());
+        assert!(ExpectedStatus::new("401-429").is_ok());
         assert!(ExpectedStatus::new("200/204/401-429").is_ok());
         assert!(ExpectedStatus::new("429-401").is_err());
         assert!(ExpectedStatus::new("200/").is_err());
+    }
+
+    #[test]
+    fn expected_status_accepts_only_a_standalone_wildcard() {
+        for value in ["*", " \t*\n"] {
+            assert_eq!(ExpectedStatus::new(value).unwrap().as_str(), "*");
+        }
+        for value in ["200/*", "*/302", "2**", "*-299", "", "  "] {
+            assert!(
+                matches!(
+                    ExpectedStatus::new(value),
+                    Err(Error::InvalidArgument {
+                        argument: "expected",
+                        ..
+                    })
+                ),
+                "{value:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn delay_query_omits_wildcard_expected_status() {
+        let query = DelayQuery::new(
+            Url::parse("https://example.com").unwrap(),
+            Duration::from_secs(1),
+        )
+        .unwrap();
+        let wildcard = query
+            .clone()
+            .with_expected(ExpectedStatus::new("*").unwrap());
+        assert_eq!(wildcard.query_pairs(), query.query_pairs());
+
+        let restricted = query.with_expected(ExpectedStatus::new("200/204").unwrap());
+        assert!(
+            restricted
+                .query_pairs()
+                .contains(&("expected", "200/204".to_owned()))
+        );
     }
 
     #[test]
