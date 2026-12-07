@@ -5,7 +5,8 @@ import MediaPosterPlaceholder from './MediaPosterPlaceholder.vue'
 import PosterRatingBadge from './PosterRatingBadge.vue'
 import { Star, Ban, ChevronRight } from 'lucide-vue-next'
 import HomeRefreshIndicator from '../HomeRefreshIndicator.vue'
-import { computed, nextTick, ref, onMounted, onUnmounted, watch } from 'vue'
+import ServerArtwork from '../../servers/ServerArtwork.vue'
+import { computed, nextTick, ref, onActivated, onDeactivated, onMounted, onUnmounted, watch } from 'vue'
 import { virtualCardRange } from './virtualCardRange'
 import WatchedIndicator from './WatchedIndicator.vue'
 import MediaPosterMenu from './MediaPosterMenu.vue'
@@ -48,7 +49,9 @@ const visibleCards = computed(() => Array.from({ length: range.value.end - range
   return { index, card, image: image && !failedImages.value.has(image) ? image : undefined }
 }))
 let frame = 0
-let resizeObserver: ResizeObserver | undefined
+const active = ref(true)
+onActivated(() => { active.value = true })
+onDeactivated(() => { active.value = false })
 function measureWindow() {
   frame = 0
   const element = cardsElement.value
@@ -65,14 +68,24 @@ function measureWindow() {
     top: Math.max(0, (viewport?.top || 0) - bounds.top), height: parent?.clientHeight || window.innerHeight, gap }
   if (Object.keys(next).some(key => next[key as keyof typeof next] !== geometry.value[key as keyof typeof next])) geometry.value = next
 }
-function scheduleMeasure() { if (!frame) frame = requestAnimationFrame(measureWindow) }
-onMounted(() => {
-  resizeObserver = new ResizeObserver(scheduleMeasure)
-  if (cardsElement.value) resizeObserver.observe(cardsElement.value)
+function scheduleMeasure() {
+  if (active.value && virtual.value && cardsElement.value && !frame) frame = requestAnimationFrame(measureWindow)
+}
+watch(() => active.value && virtual.value ? cardsElement.value : undefined, (element, _, onCleanup) => {
+  if (!element) return
+  const resizeObserver = new ResizeObserver(scheduleMeasure)
+  resizeObserver.observe(element)
   window.addEventListener('scroll', scheduleMeasure, true)
   window.addEventListener('resize', scheduleMeasure)
   scheduleMeasure()
-})
+  onCleanup(() => {
+    resizeObserver.disconnect()
+    window.removeEventListener('scroll', scheduleMeasure, true)
+    window.removeEventListener('resize', scheduleMeasure)
+    if (frame) cancelAnimationFrame(frame)
+    frame = 0
+  })
+}, { flush: 'post' })
 watch(() => props.row.key, () => {
   if (props.mode === 'horizontal') return
   void nextTick(() => {
@@ -82,13 +95,7 @@ watch(() => props.row.key, () => {
     scheduleMeasure()
   })
 })
-watch(() => [props.row.key, props.mode, itemCount.value, props.row.landscape, props.row.grouped], () => { void nextTick(scheduleMeasure) }, { flush: 'post' })
-onUnmounted(() => {
-  resizeObserver?.disconnect()
-  cancelAnimationFrame(frame)
-  window.removeEventListener('scroll', scheduleMeasure, true)
-  window.removeEventListener('resize', scheduleMeasure)
-})
+watch(() => [props.mode, itemCount.value, props.row.landscape, props.row.grouped], scheduleMeasure, { flush: 'post' })
 const emit = defineEmits<{ reorder: [source: string, target: string] }>()
 const menuCard = ref<UnifiedLibraryCard>()
 const position = ref({ x: 0, y: 0 })
@@ -129,7 +136,8 @@ onUnmounted(() => { clearTimeout(clickTimer); document.removeEventListener('clic
         <div class="artwork">
           <input v-if="selection" type="checkbox" :checked="selection.includes(card.key)" :aria-label="card.title" tabindex="-1" style="position:absolute;top:8px;left:8px;z-index:4" @click.stop="card.action()" />
           <MediaPosterPlaceholder v-if="!row.grouped" :kind="row.key === 'resume' ? 'resume' : row.key === 'music' ? 'music' : row.key === 'books' ? 'book' : 'film'" />
-          <img v-if="image" :key="image" :src="image" :alt="card.title" loading="lazy" @error="failedImages.add(image)" />
+          <ServerArtwork v-if="card.homeArtwork" :home-source="card.homeArtwork" :alt="card.title" defer-until-visible />
+          <img v-else-if="image" :key="image" :src="image" :alt="card.title" loading="lazy" @error="failedImages.add(image)" />
           <WatchedIndicator v-if="generalPreferences.watchIndicators && row.key !== 'resume' && card.posterMenu" corner :watched="card.posterMenu.watched" />
           <PosterRatingBadge :rating="card.rating" :is-movie="card.posterMenu ? !card.posterMenu.tv : undefined" />
           <span v-if="row.key === 'resume'" class="resume-play" aria-hidden="true">▶</span>

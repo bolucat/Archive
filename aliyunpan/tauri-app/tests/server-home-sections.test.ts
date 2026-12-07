@@ -1,8 +1,10 @@
 import {beforeEach,expect,it,vi} from 'vitest'
 import {mount,flushPromises} from '@vue/test-utils'
 import {createPinia} from 'pinia'
+import {h,KeepAlive,ref} from 'vue'
 import {useFileSourcesStore} from '@/stores/fileSources'
 import ServerHomeSections from '@/features/servers/ServerHomeSections.vue'
+import UnifiedMediaRow from '@/features/library/electron/UnifiedMediaRow.vue'
 import {browseServer,normalizeItem,type ServerPage} from '@/features/servers/workspace'
 import {preferenceKey,readPreferences} from '@/features/servers/preferences'
 import {serverArtwork} from '@/features/sources/serverMetadata'
@@ -10,11 +12,22 @@ vi.mock('@/features/sources/serverMetadata',async original=>({
  ...await original<typeof import('@/features/sources/serverMetadata')>(),serverArtwork:vi.fn()
 }))
 vi.mock('@/features/servers/workspace',async original=>({...await original<typeof import('@/features/servers/workspace')>(),browseServer:vi.fn(async(_account,route)=>({items:route.kind==='root'?[{id:'lib',name:'Library',isDirectory:true}]:[{id:'movie',name:'Film',kind:'movie',year:'2026',genres:[],isDirectory:false,playable:true}]}))}))
-vi.mock('@/features/library/catalog',()=>({useVideoCatalog:()=>({playMany:vi.fn()})}))
+const { playMany } = vi.hoisted(() => ({ playMany: vi.fn() }))
+vi.mock('@/features/library/catalog',()=>({useVideoCatalog:()=>({playMany})}))
 vi.mock('@/features/sources/mediaServer',async original=>({...await original<typeof import('@/features/sources/mediaServer')>(),serverFavorite:vi.fn()}))
 const account={id:'server',providerId:'jellyfin' as const,name:'Living Room',baseUrl:'https://server.test',authOrigins:['https://server.test'],userId:'user'}
 beforeEach(()=>{const values=new Map<string,string>();vi.stubGlobal('localStorage',{getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>values.set(key,value)});vi.clearAllMocks()})
-const viewportStub={template:'<div><slot/></div>'}
+const viewportStub={template:'<div><slot/></div>',mounted(){(this as unknown as {$emit: (name:string,visible:boolean)=>void}).$emit('visible',true)}}
+function mockVisibleArtwork() {
+ vi.stubGlobal('IntersectionObserver', class {
+  constructor(private callback: IntersectionObserverCallback) {}
+  observe(target: Element) {
+   queueMicrotask(() => this.callback([{ target, isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver))
+  }
+  unobserve() {}
+  disconnect() {}
+ })
+}
 function media(id:string,name:string){return normalizeItem({Id:id,Name:name,Type:'Movie'},false)}
 it('keeps source cards and hidden favorites available on Favorites while Home respects hiding',async()=>{
  localStorage.setItem(preferenceKey(account.id),JSON.stringify({version:1,home:[],favorites:[{key:'hidden',title:'Hidden',hiddenOnHome:true,route:{kind:'category',category:'movies',title:'Movies'}}]}))
@@ -62,6 +75,28 @@ it('does not restart an unchanged account refresh and releases loading on the di
  } finally {
   wrapper.unmount()
   vi.useRealTimers()
+ }
+})
+
+it('passes the server-only resume position when playing a home card', async () => {
+ const plex = { ...account, providerId: 'plex' as const }
+ localStorage.setItem(preferenceKey(plex.id), JSON.stringify({ version: 1, home: ['resume'], favorites: [] }))
+ vi.mocked(browseServer).mockResolvedValueOnce({ items: [] })
+ vi.mocked(browseServer).mockResolvedValueOnce({ items: [normalizeItem({
+  ratingKey: 'resume', type: 'movie', title: 'Resume film', duration: 60000, viewOffset: 15321,
+ }, true)] })
+ const wrapper = mount(ServerHomeSections, {
+  props: { accounts: [plex], hideFavorites: true },
+  global: { plugins: [createPinia()], stubs: { HomeShelfViewport: viewportStub } },
+ })
+ try {
+  await flushPromises()
+  await wrapper.get('.media-card').trigger('click')
+  await vi.waitFor(() => expect(playMany).toHaveBeenCalledWith([
+   expect.objectContaining({ sourceId: plex.id, fileId: 'resume', serverResume: { position: 15.321, duration: 60 } }),
+  ], 'play'))
+ } finally {
+  wrapper.unmount()
  }
 })
 
@@ -164,6 +199,83 @@ it('shows ready shelves while another server and a sibling shelf are still loadi
  }finally{wrapper.unmount();browse.mockReset();vi.useRealTimers()}
 })
 
+it('bounds a 12-server refresh and still publishes healthy shelves while one source is slow', async () => {
+ const accounts=Array.from({length:12},(_,index)=>({...account,id:`server-${index}`,name:`Room ${index}`}))
+ const libraries=Array.from({length:8},(_,index)=>normalizeItem({Id:`lib-${index}`,Name:`Library ${index}`,Type:'CollectionFolder',IsFolder:true},false,true))
+ for(const source of accounts){
+  localStorage.setItem(preferenceKey(source.id),JSON.stringify({version:1,home:libraries.map(library=>`library:${library.id}`),favorites:[]}))
+ }
+ const browse=vi.mocked(browseServer)
+ const activeBySource=new Map<string,number>()
+ let active=0, peak=0, sourcePeak=0
+ vi.useFakeTimers()
+ browse.mockImplementation(async (source,route)=>{
+  const sourceActive=(activeBySource.get(source.id)??0)+1
+  activeBySource.set(source.id,sourceActive)
+  peak=Math.max(peak,++active)
+  sourcePeak=Math.max(sourcePeak,sourceActive)
+  try{
+   await new Promise(resolve=>setTimeout(resolve,source.id==='server-0'?1000:40))
+   if(route.kind==='root')return {items:libraries}
+   if(source.id==='server-1'&&route.id==='lib-1')throw new Error('Fixture HTTP 503')
+   return {items:[media(`${source.id}:${route.id}`,`Film from ${source.name}`)]}
+  }finally{
+   active--
+   activeBySource.set(source.id,(activeBySource.get(source.id)??0)-1)
+  }
+ })
+ const wrapper=mount(ServerHomeSections,{props:{accounts,hideFavorites:true},global:{
+  plugins:[createPinia()],stubs:{HomeShelfViewport:viewportStub}
+ }})
+ try{
+  expect(browse.mock.calls.map(([,route])=>route.kind)).toEqual(Array(4).fill('root'))
+  await vi.advanceTimersByTimeAsync(400)
+  expect(wrapper.text()).toContain('Film from Room 1')
+  expect(wrapper.text()).not.toContain('Film from Room 0')
+  expect(wrapper.emitted('loading')?.at(-1)).toEqual([true])
+  await vi.advanceTimersByTimeAsync(6000)
+  expect(wrapper.text()).toContain('Fixture HTTP 503')
+  expect(wrapper.text()).toContain('Film from Room 0')
+  expect(wrapper.emitted('loading')?.at(-1)).toEqual([false])
+  expect(browse).toHaveBeenCalledTimes(108)
+  expect({peak,sourcePeak}).toEqual({peak:6,sourcePeak:2})
+ }finally{wrapper.unmount();browse.mockReset();vi.useRealTimers()}
+}, 15000)
+
+it('reads selected library shelves on viewport demand and refreshes only the visible ones', async () => {
+ const libraries=['first','second','third'].map(id=>normalizeItem({Id:id,Name:id,Type:'CollectionFolder',IsFolder:true},false,true))
+ localStorage.setItem(preferenceKey(account.id),JSON.stringify({version:1,home:libraries.map(library=>`library:${library.id}`),favorites:[]}))
+ const browse=vi.mocked(browseServer)
+ browse.mockImplementation(async (_account,route)=>({items:route.kind==='root'?libraries:[media(route.id!,`Film ${route.id}`)]}))
+ const wrapper=mount(ServerHomeSections,{props:{accounts:[account],hideFavorites:true},global:{
+  plugins:[createPinia()],stubs:{HomeShelfViewport:{
+   name:'HomeShelfViewport',emits:['visible'],template:'<div><slot/></div>',
+  }},
+ }})
+ const viewport=()=>wrapper.findAllComponents({name:'HomeShelfViewport'})
+ try{
+  await flushPromises()
+  expect(viewport()).toHaveLength(3)
+  expect(browse.mock.calls.map(([,route])=>route.id)).toEqual([undefined])
+  expect(wrapper.emitted('loading')?.at(-1)).toEqual([false])
+  viewport()[0]!.vm.$emit('visible',true)
+  await flushPromises()
+  expect(wrapper.text()).toContain('Film first')
+  expect(browse.mock.calls.map(([,route])=>route.id)).toEqual([undefined,'first'])
+  viewport()[0]!.vm.$emit('visible',false)
+  viewport()[1]!.vm.$emit('visible',true)
+  await flushPromises()
+  expect(wrapper.text()).toContain('Film second')
+  window.dispatchEvent(new Event('boxplayer:server-home-changed'))
+  await flushPromises()
+  expect(wrapper.text()).toContain('Film first')
+  expect(browse.mock.calls.map(([,route])=>route.id)).toEqual([undefined,'first','second',undefined,'second'])
+  viewport()[0]!.vm.$emit('visible',true)
+  await flushPromises()
+  expect(browse.mock.calls.at(-1)?.[1].id).toBe('first')
+ }finally{wrapper.unmount();browse.mockReset()}
+})
+
 it('starts built-in reads during discovery and gives a discovered library its full deadline', async () => {
  localStorage.setItem(preferenceKey(account.id),JSON.stringify({version:1,home:['latest','library:lib'],favorites:[]}))
  const browse=vi.mocked(browseServer)
@@ -187,8 +299,10 @@ it('starts built-in reads during discovery and gives a discovered library its fu
   await flushPromises()
   expect(wrapper.text()).toContain('Latest film')
   expect(browse.mock.calls).toHaveLength(2)
-  await vi.advanceTimersByTimeAsync(12000)
+  await vi.advanceTimersByTimeAsync(10000)
+  await flushPromises()
   expect(browse.mock.calls.some(([,route])=>route.id===library.id)).toBe(true)
+  await vi.advanceTimersByTimeAsync(2000)
   expect(wrapper.emitted('loading')?.at(-1)).toEqual([true])
   expect(wrapper.find('.shelf-error').exists()).toBe(false)
   await vi.advanceTimersByTimeAsync(3000)
@@ -197,7 +311,161 @@ it('starts built-in reads during discovery and gives a discovered library its fu
  }finally{wrapper.unmount();browse.mockReset();vi.useRealTimers()}
 })
 
+it('cancels stale aggregate Home poster reads when the server endpoint changes', async () => {
+ mockVisibleArtwork()
+ localStorage.setItem(preferenceKey(account.id), JSON.stringify({ version: 1, home: ['latest'], favorites: [] }))
+ const browse = vi.mocked(browseServer)
+ browse.mockImplementation(async (_account, route) => ({
+  items: route.kind === 'root' ? [] : [{ ...media('film', 'Fixture'), imagePath: 'Items/film/Images/Primary' }],
+ }))
+ const load = vi.mocked(serverArtwork)
+ load.mockImplementation(() => new Promise(() => {}))
+ const wrapper = mount(ServerHomeSections, {
+  props: { accounts: [account], hideFavorites: true },
+  global: { plugins: [createPinia()], stubs: { HomeShelfViewport: viewportStub } },
+ })
+ try {
+  await flushPromises()
+  const old = load.mock.calls[0]?.[2]
+  await wrapper.setProps({ accounts: [{ ...account, baseUrl: 'https://replacement.test' }] })
+  await flushPromises()
+  expect(old?.aborted).toBe(true)
+  const next = load.mock.calls.at(-1)?.[2]
+  expect(next?.aborted).toBe(false)
+  wrapper.unmount()
+  expect(next?.aborted).toBe(true)
+ } finally {
+  if (wrapper.exists()) wrapper.unmount()
+  load.mockReset()
+  browse.mockReset()
+  vi.unstubAllGlobals()
+ }
+})
+
+it('releases decoded and pending server artwork while Home is cached and reloads images without browsing again', async () => {
+ mockVisibleArtwork()
+ localStorage.setItem(preferenceKey(account.id), JSON.stringify({ version: 1, home: ['latest'], favorites: [] }))
+ const browse = vi.mocked(browseServer)
+ const load = vi.mocked(serverArtwork)
+ browse.mockImplementation(async (_account, route) => ({
+  items: route.kind === 'root' ? [] : [
+   { ...media('ready', 'Ready'), imagePath: 'Items/ready/Images/Primary' },
+   { ...media('pending', 'Pending'), imagePath: 'Items/pending/Images/Primary' },
+  ],
+ }))
+ let finishOld!: (url: string) => void
+ load.mockResolvedValueOnce('blob:ready')
+  .mockImplementationOnce(() => new Promise(resolve => { finishOld = resolve }))
+  .mockResolvedValueOnce('blob:restored')
+  .mockResolvedValueOnce('blob:completed')
+ const revoke = vi.spyOn(URL, 'revokeObjectURL')
+ const shown = ref(true)
+ const accounts = [account]
+ const wrapper = mount({
+  setup: () => () => h(KeepAlive, null, {
+   default: () => shown.value ? h(ServerHomeSections, { accounts, hideFavorites: true }) : h('main', 'Files'),
+  }),
+ }, { attachTo: document.body, global: { plugins: [createPinia()], stubs: { HomeShelfViewport: viewportStub } } })
+ try {
+  await flushPromises()
+  expect(wrapper.get('img[alt="Ready"]').attributes('src')).toBe('blob:ready')
+  const oldSignal = load.mock.calls[1]?.[2]
+  const browseCount = browse.mock.calls.length
+  shown.value = false
+  await flushPromises()
+  expect(wrapper.text()).toBe('Files')
+  expect(oldSignal?.aborted).toBe(true)
+  expect(revoke).toHaveBeenCalledWith('blob:ready')
+  finishOld('blob:obsolete')
+  await flushPromises()
+  expect(revoke).toHaveBeenCalledWith('blob:obsolete')
+  expect(load).toHaveBeenCalledTimes(2)
+
+  shown.value = true
+  await flushPromises()
+  expect(wrapper.get('img[alt="Ready"]').attributes('src')).toBe('blob:restored')
+  expect(wrapper.get('img[alt="Pending"]').attributes('src')).toBe('blob:completed')
+  expect(browse).toHaveBeenCalledTimes(browseCount)
+ } finally {
+  wrapper.unmount()
+  load.mockReset()
+  browse.mockReset()
+  revoke.mockRestore()
+  vi.unstubAllGlobals()
+ }
+})
+
+it('reads only displayed aggregate lead and shelf cards and shares requests for the same account artwork', async () => {
+ localStorage.setItem(preferenceKey(account.id), JSON.stringify({ version: 1, home: ['movies'], favorites: [] }))
+ const other = { ...account, id: 'other', name: 'Other server' }
+ localStorage.setItem(preferenceKey(other.id), JSON.stringify({ version: 1, home: ['movies'], favorites: [] }))
+ const shared = { ...media('shared', 'Shared'), imagePath: 'Items/shared/Images/Primary' }
+ const clipped = { ...media('clipped', 'Clipped'), imagePath: 'Items/clipped/Images/Primary' }
+ const load = vi.mocked(serverArtwork)
+ const browse = vi.mocked(browseServer)
+ browse.mockImplementation(async (_account, route) => ({
+  items: route.kind === 'root' || route.category === 'resume' ? [] : [shared, clipped],
+ }))
+ let finishCancelled!: (url: string) => void
+ load.mockImplementationOnce(() => new Promise(resolve => { finishCancelled = resolve }))
+ load.mockImplementation(() => new Promise(() => {}))
+ const revoke = vi.spyOn(URL, 'revokeObjectURL')
+ const observed = new Map<Element, IntersectionObserverCallback>()
+ vi.stubGlobal('IntersectionObserver', class {
+  constructor(private callback: IntersectionObserverCallback) {}
+  observe(target: Element) { observed.set(target, this.callback) }
+  unobserve(target: Element) { observed.delete(target) }
+  disconnect() {}
+ })
+ const wrapper = mount(ServerHomeSections, {
+  attachTo: document.body,
+  props: { accounts: [account, other], hideFavorites: true, unifiedLead: true },
+  slots: { lead: ({ cards }) => h(UnifiedMediaRow, {
+   row: { key: 'lead', title: 'Mixed lead', cards: cards.slice(0, 1), more: () => {} },
+  }) },
+  global: { plugins: [createPinia()], stubs: { HomeShelfViewport: viewportStub } },
+ })
+ const inView = async (target: Element, isIntersecting: boolean) => {
+  const callback = observed.get(target)
+  expect(callback).toBeDefined()
+  callback?.([{ target, isIntersecting } as IntersectionObserverEntry], {} as IntersectionObserver)
+  await flushPromises()
+ }
+ try {
+  await flushPromises()
+  expect(load).not.toHaveBeenCalled()
+  const [lead, shelf, otherShelf] = wrapper.findAll('.home-row')
+  const leadArtwork = lead!.get('.artwork').element
+  const [sharedArtwork, clippedArtwork] = shelf!.findAll('.artwork').map(card => card.element)
+  await inView(leadArtwork, true)
+  await inView(sharedArtwork!, true)
+  expect(load).toHaveBeenCalledTimes(1)
+  expect(load.mock.calls[0]?.[0].id).toBe(account.id)
+  expect(load.mock.calls[0]?.[1]).toBe(shared.imagePath)
+  const signal = load.mock.calls[0]?.[2]
+  await inView(leadArtwork, false)
+  expect(signal?.aborted).toBe(false)
+  await inView(sharedArtwork!, false)
+  expect(signal?.aborted).toBe(true)
+  finishCancelled('blob:cancelled')
+  await flushPromises()
+  expect(revoke).toHaveBeenCalledWith('blob:cancelled')
+  expect(wrapper.find('img').exists()).toBe(false)
+  await inView(clippedArtwork!, true)
+  expect(load.mock.calls[1]?.[1]).toBe(clipped.imagePath)
+  await inView(otherShelf!.get('.artwork').element, true)
+  expect(load.mock.calls[2]?.[0].id).toBe(other.id)
+  expect(load.mock.calls[2]?.[1]).toBe(shared.imagePath)
+ } finally {
+  wrapper.unmount()
+  load.mockReset()
+  browse.mockReset()
+  revoke.mockRestore()
+  vi.unstubAllGlobals()
+ }
+})
 it('keeps existing cards after a failed refresh and drops late results from the old endpoint', async () => {
+ mockVisibleArtwork()
  localStorage.setItem(preferenceKey(account.id),JSON.stringify({version:1,home:['latest'],favorites:[]}))
  const browse=vi.mocked(browseServer)
  const replacement={...account,baseUrl:'https://replacement.test'}

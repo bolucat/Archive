@@ -68,7 +68,7 @@ export interface ServerItem extends SourceEntry {
   externalLinks?:{title:string;url:string}[];
   birthday?:string;birthPlace?:string;deathDate?:string;
   versions?:ServerVersion[];criticRating?:number;
-  backdropPath?:string;logoPath?:string;duration?:number;progress?:number;height?:number;childCount?:number;
+  backdropPath?:string;logoPath?:string;duration?:number;resumePosition?:number;progress?:number;height?:number;childCount?:number;
   tmdbId?: number; imdbId?: string; parentId?: string; libraryType?: string; people?: ServerPerson[]; kind: string; overview: string; year?: string; rating?: number; watched: boolean; imagePath?: string
   genres: string[]; studios: string[]; season?: number; episode?: number; sortValues?: Partial<Record<keyof typeof sortFields, string | number>>
 }
@@ -114,6 +114,11 @@ function plexPublicRating(row: Record<string, any>, type: 'audience' | 'critic',
   return publicRating(fallback, 10)
 }
 
+function plexNonnegativeInteger(value: unknown) {
+  const number = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value
+  return typeof number === 'number' && Number.isSafeInteger(number) && number >= 0 ? number : undefined
+}
+
 export function normalizeItem(row: Record<string, any>, plex: boolean, root = false): ServerItem {
   const kind = root ? 'folder' : String(plex ? row.type || '' : row.Type || '').toLowerCase()
   const rawId = String(plex ? row.ratingKey ?? row.key : row.Id)
@@ -123,6 +128,8 @@ export function normalizeItem(row: Record<string, any>, plex: boolean, root = fa
   const criticRating = plex ? (plexCritic === undefined ? undefined : plexCritic * 10) : publicRating(row.CriticRating, 100)
   const primaryTag = row.ImageTags?.Primary || row.PrimaryImageTag
   const thumbTag = root && row.ImageTags?.Thumb
+  const plexDuration = plex ? plexNonnegativeInteger(row.duration) ?? 0 : 0
+  const plexOffset = plex ? Math.min(plexNonnegativeInteger(row.viewOffset) ?? 0, plexDuration) : 0
   return { id, ...serverIdentity(row, plex), parentId: (plex ? row.parentRatingKey : row.SeasonId || row.ParentId)?.toString(), libraryType: root ? String(plex ? row.type : row.CollectionType || '') : undefined, people: (plex ? [...(row.Role || []), ...(row.Director || []), ...(row.Writer || [])] : row.People || []).filter((p: any) => plex ? p.id != null || p.key : p.Id).map((p: any) => ({ id: String(plex ? p.id ?? p.key : p.Id), name: String(plex ? p.tag : p.Name), role: plex ? p.role : p.Role || p.Type, imagePath: plex ? p.thumb : p.PrimaryImageTag ? `Items/${enc(p.Id)}/Images/Primary?maxWidth=180&tag=${enc(p.PrimaryImageTag)}` : undefined })), name: String(plex ? row.title : row.Name), kind, serverType: kind, size: Number(plex?row.Media?.[0]?.Part?.[0]?.size||0:row.MediaSources?.[0]?.Size||row.Size||0),
     isDirectory: root || ['show', 'series', 'season', 'folder', 'collectionfolder', 'userview', 'boxset', 'collection', 'playlist'].includes(kind),
     playable: ['movie', 'episode', 'video', 'clip', 'musicvideo'].includes(kind),
@@ -135,8 +142,9 @@ export function normalizeItem(row: Record<string, any>, plex: boolean, root = fa
     versions:mediaVersions(row,plex),criticRating,
     backdropPath:plex?row.art:row.BackdropImageTags?.[0]?`Items/${enc(rawId)}/Images/Backdrop?maxWidth=1920&tag=${enc(row.BackdropImageTags[0])}`:undefined,
     logoPath:!plex&&row.ImageTags?.Logo?`Items/${enc(rawId)}/Images/Logo?tag=${enc(row.ImageTags.Logo)}`:undefined,
-    duration:plex?Number(row.duration||0)/1000:Number(row.RunTimeTicks||0)/10000000,
-    progress:plex?(row.duration?Number(row.viewOffset||0)/row.duration*100:0):(row.RunTimeTicks?Number(row.UserData?.PlaybackPositionTicks||0)/row.RunTimeTicks*100:0),
+    duration:plex?plexDuration/1000:Number(row.RunTimeTicks||0)/10000000,
+    resumePosition: plex ? plexOffset / 1000 : Number(row.UserData?.PlaybackPositionTicks || 0) / 10000000,
+    progress:plex?(plexDuration?plexOffset/plexDuration*100:0):(row.RunTimeTicks?Number(row.UserData?.PlaybackPositionTicks||0)/row.RunTimeTicks*100:0),
     height:plex?row.Media?.[0]?.height:row.MediaSources?.[0]?.MediaStreams?.find((stream:any)=>stream.Type==='Video')?.Height,
     childCount:plex?row.leafCount:row.ChildCount,
     genres: plex ? (row.Genre || []).map((g: any) => g.tag) : row.Genres || [],
@@ -144,11 +152,11 @@ export function normalizeItem(row: Record<string, any>, plex: boolean, root = fa
     season: plex ? row.parentIndex : row.ParentIndexNumber, episode: plex ? row.index : row.IndexNumber,
     sortValues: { title: plex ? row.title : row.Name, sortName: plex ? row.titleSort || row.title : row.SortName || row.Name,
       premiereDate: plex ? row.originallyAvailableAt : row.PremiereDate, createdAt: plex ? row.addedAt : row.DateCreated, addedAt: plex ? row.addedAt : row.DateCreated,
-      rating, criticRating, runtimeMinutes: plex ? row.duration : row.RunTimeTicks,
+      rating, criticRating, runtimeMinutes: plex ? plexDuration || undefined : row.RunTimeTicks,
       year: plex ? row.year : row.ProductionYear, playCount: plex ? row.viewCount : row.UserData?.PlayCount, videoBitrate: plex ? row.Media?.[0]?.bitrate : row.MediaSources?.[0]?.Bitrate,
       airTime: plex ? undefined : row.AirTime, studio: plex ? row.studio : row.Studios?.[0]?.Name, artist: plex ? row.Artist?.[0]?.tag : row.Artists?.[0],
       officialRating: plex ? row.contentRating : row.OfficialRating, seriesTitle: plex ? row.grandparentTitle || row.parentTitle : row.SeriesName,
-      seriesDatePlayed: plex ? row.lastViewedAt : row.UserData?.LastPlayedDate,
+      seriesDatePlayed: plex ? plexNonnegativeInteger(row.lastViewedAt) || undefined : row.UserData?.LastPlayedDate,
       airOrder: plex ? row.parentIndex == null || row.index == null ? undefined : row.parentIndex * 100000 + row.index : row.ParentIndexNumber == null || row.IndexNumber == null ? undefined : row.ParentIndexNumber * 100000 + row.IndexNumber } }
 }
 export interface ServerPage { items: ServerItem[]; nextOffset?: number; total?: number }
@@ -163,6 +171,9 @@ export async function browseServer(account: Account, route: BrowseRoute, options
     const roots = await browseServer(account, { kind: 'root', title: '' }, { signal: options.signal })
     const types = category === 'movies' ? ['movie'] : category === 'shows' ? ['show'] : ['movie', 'show', 'video']
     const selected = roots.items.filter(item => types.includes(item.libraryType || ''))
+    if (category === 'latest' && (!options.sort || options.sort === 'addedAt') && options.descending !== false) {
+      return browsePlexRecent(account, route, selected, options, offset, limit)
+    }
     const merged: ServerItem[] = []
     for (const library of selected) merged.push(...await allServerItems(account, { ...route, id: library.id }, options))
     const unique = [...new Map(merged.map(item => [item.id, item])).values()].sort((a,b) => compareItems(a,b,options.sort || (category === 'latest' ? 'addedAt' : 'sortName'),options.descending ?? category === 'latest'))
@@ -238,6 +249,58 @@ export async function browseServer(account: Account, route: BrowseRoute, options
   const nextPage = next && (!collectionIndex || items.length > 0)
   return { items, total: collectionIndex && items.length !== rows.length ? undefined : total, nextOffset: nextPage && rows.length && (typeof total === 'number' ? offset + rows.length < total : rows.length === limit) ? offset + rows.length : undefined }
 }
+
+function plexAddedAt(item: ServerItem) {
+  const value = item.sortValues?.addedAt
+  if (value == null || value === '') return Number.NEGATIVE_INFINITY
+  return plexNonnegativeInteger(value)
+}
+
+async function readPlexRecentPrefix(account: Account, route: BrowseRoute, options: BrowseOptions, needed: number) {
+  const pageSize = Math.min(needed + 1, 100)
+  const seen = new Map<string, ServerItem>()
+  let offset = 0, lastAddedAt = Number.POSITIVE_INFINITY
+  let cutoff: number | undefined
+  while (true) {
+    options.signal?.throwIfAborted()
+    const page = await browseServer(account, route, { ...options, sort: 'addedAt', descending: true, offset, limit: pageSize })
+    const previousCount = seen.size
+    for (const item of page.items) {
+      const addedAt = plexAddedAt(item)
+      if (addedAt === undefined || addedAt > lastAddedAt) {
+        // Preserve the full local sort for servers that return unusable date ordering.
+        return { items: await allServerItems(account, route, options), complete: true }
+      }
+      lastAddedAt = addedAt
+      if (seen.has(item.id)) continue
+      seen.set(item.id, item)
+      if (seen.size === needed) cutoff = addedAt
+    }
+    if (page.nextOffset === undefined) return { items: [...seen.values()], complete: true }
+    if (seen.size === previousCount || page.nextOffset <= offset) throw new Error('服务器未推进分页')
+    // The server orders by timestamp. Read beyond equal timestamps so the
+    // local name and ID tie-breakers still determine the selected cards.
+    if (cutoff !== undefined && lastAddedAt < cutoff) return { items: [...seen.values()], complete: false }
+    offset = page.nextOffset
+  }
+}
+
+async function browsePlexRecent(account: Account, route: BrowseRoute, libraries: ServerItem[], options: BrowseOptions, offset: number, limit: number): Promise<ServerPage> {
+  const end = offset + limit
+  // One extra distinct item establishes whether there is a next page.
+  const needed = end + 1
+  if (!Number.isSafeInteger(needed)) throw new Error('分页参数无效')
+  const merged = new Map<string, ServerItem>()
+  let complete = true
+  for (const library of libraries) {
+    const result = await readPlexRecentPrefix(account, { ...route, id: library.id }, options, needed)
+    complete &&= result.complete
+    for (const item of result.items) merged.set(item.id, item)
+  }
+  const ordered = [...merged.values()].sort((a, b) => compareItems(a, b, 'addedAt', true))
+  return { items: ordered.slice(offset, end), nextOffset: end < ordered.length ? end : undefined, total: complete ? ordered.length : undefined }
+}
+
 export class ServerItemNotFoundError extends Error {}
 
 export async function serverDetail(account: Account, id: string, type?: 'person') {
@@ -288,7 +351,13 @@ export async function collectEpisodeQueue(account: Account, episode: ServerItem,
   const parentId = seasonId || episode.parentId || (await serverDetail(account, episode.id)).parentId
   if (!parentId) return [episode]
   const episodes = await collectPlayable(account, { kind: 'children', id: parentId, title: episode.name }, { sort: 'sortName' })
-  return episodes.some(item => item.id === episode.id) ? episodes : [episode]
+  const selected = episodes.findIndex(item => item.id === episode.id)
+  if (selected === -1) return [episode]
+  if (episode.resumePosition && episode.duration) {
+    const item = episodes[selected]!
+    episodes[selected] = { ...item, resumePosition: episode.resumePosition, duration: episode.duration }
+  }
+  return episodes
 }
 
 export function needsLocalSort(account: Account, sort?: keyof typeof sortFields) { return sort === 'random' || account.providerId === 'plex' && ['videoBitrate', 'airTime', 'artist', 'seriesTitle', 'airOrder'].includes(sort || '') }
@@ -410,4 +479,17 @@ export async function serverExtras(account: Account, id: string, signal?: AbortS
   return [...extras.values()]
 }
 
-export async function serverHomeStatistics(account:Account,libraries:ServerItem[]){if(account.providerId==='plex')return {libraryCount:libraries.length,movieCount:libraries.filter(i=>i.libraryType==='movie').reduce((n,i)=>n+(i.childCount||0),0),seriesCount:libraries.filter(i=>i.libraryType==='show').reduce((n,i)=>n+(i.childCount||0),0),episodeCount:0};const counts=await json<{MovieCount?:number;SeriesCount?:number;EpisodeCount?:number}>(account,'GET',endpoint(account,'Items/Counts'));return {libraryCount:libraries.length,movieCount:counts.MovieCount||0,seriesCount:counts.SeriesCount||0,episodeCount:counts.EpisodeCount||0}}
+export async function serverHomeStatistics(account: Account, libraries: ServerItem[], signal?: AbortSignal) {
+  if (account.providerId === 'plex') {
+    return {
+      libraryCount: libraries.length,
+      movieCount: libraries.filter(item => item.libraryType === 'movie').reduce((total, item) => total + (item.childCount || 0), 0),
+      seriesCount: libraries.filter(item => item.libraryType === 'show').reduce((total, item) => total + (item.childCount || 0), 0),
+      episodeCount: 0,
+    }
+  }
+  const counts = await json<{ MovieCount?: number; SeriesCount?: number; EpisodeCount?: number }>(
+    account, 'GET', endpoint(account, 'Items/Counts'), undefined, JSON.parse, {}, signal,
+  )
+  return { libraryCount: libraries.length, movieCount: counts.MovieCount || 0, seriesCount: counts.SeriesCount || 0, episodeCount: counts.EpisodeCount || 0 }
+}

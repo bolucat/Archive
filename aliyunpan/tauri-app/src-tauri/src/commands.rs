@@ -14,7 +14,18 @@ use std::{
 };
 use tauri::{Emitter, Manager, State};
 use tauri_plugin_dialog::DialogExt;
-type RefreshSender = tokio::sync::oneshot::Sender<Option<ResolvedMedia>>;
+use tokio_util::sync::CancellationToken;
+
+struct PendingMediaRefresh {
+    sender: tokio::sync::oneshot::Sender<Option<ResolvedMedia>>,
+    account_id: String,
+    cancel: CancellationToken,
+}
+
+tokio::task_local! {
+    static MEDIA_REFRESH_CANCEL: CancellationToken;
+}
+type SubtitleRequests = Mutex<HashMap<String, tokio::sync::oneshot::Sender<Vec<RemoteSubtitleEntry>>>>;
 pub struct Backend {
     pub library: Library,
     pub catalog_scans: crate::catalog::ScanRegistry,
@@ -24,7 +35,8 @@ pub struct Backend {
     pub gateway: Arc<Gateway>,
     pub transfers: Arc<crate::transfer::runtime::Service>,
     pub player: Arc<Player>,
-    refresh: Arc<Mutex<HashMap<String, RefreshSender>>>,
+    refresh: Arc<Mutex<HashMap<String, PendingMediaRefresh>>>,
+    subtitle_requests: SubtitleRequests,
     pub exiting: AtomicBool,
     pub playback_transition: tokio::sync::Mutex<()>,
     pub token_refresh: tokio::sync::Mutex<()>,
@@ -50,7 +62,7 @@ struct RefreshRequest {
 }
 impl Backend {
     pub fn new(app: tauri::AppHandle, dir: &Path) -> Result<Self, AppError> {
-        let refresh: Arc<Mutex<HashMap<String, RefreshSender>>> =
+        let refresh: Arc<Mutex<HashMap<String, PendingMediaRefresh>>> =
             Arc::new(Mutex::new(HashMap::new()));
         let transfer_app=app.clone();
         let pending = refresh.clone();
@@ -63,21 +75,34 @@ impl Backend {
             Box::pin(async move {
                 let request_id = uuid::Uuid::new_v4().to_string();
                 struct PendingGuard {
-                    pending: Arc<Mutex<HashMap<String, RefreshSender>>>,
+                    app: tauri::AppHandle,
+                    pending: Arc<Mutex<HashMap<String, PendingMediaRefresh>>>,
                     id: String,
+                    cancel: CancellationToken,
                 }
                 impl Drop for PendingGuard {
                     fn drop(&mut self) {
-                        self.pending.lock().unwrap().remove(&self.id);
+                        self.cancel.cancel();
+                        let was_pending = self.pending.lock().unwrap().remove(&self.id).is_some();
+                        if was_pending {
+                            let _ = self.app.emit_to("main", "media:refresh-cancelled", &self.id);
+                        }
                     }
                 }
+                let cancel = CancellationToken::new();
                 let _guard = PendingGuard {
+                    app: app.clone(),
                     pending: pending.clone(),
                     id: request_id.clone(),
+                    cancel: cancel.clone(),
                 };
-                let (send, receive) = tokio::sync::oneshot::channel();
-                pending.lock().unwrap().insert(request_id.clone(), send);
+                let (sender, receive) = tokio::sync::oneshot::channel();
                 let request_account = media.account_id.clone();
+                pending.lock().unwrap().insert(request_id.clone(), PendingMediaRefresh {
+                    sender,
+                    account_id: request_account.clone(),
+                    cancel,
+                });
                 let request = RefreshRequest {
                     request_id: request_id.clone(),
                     source_id: media.source_id,
@@ -131,6 +156,7 @@ impl Backend {
             gateway,
             player: Player::new(),
             refresh,
+            subtitle_requests: SubtitleRequests::default(),
             exiting: AtomicBool::new(false),
             playback_transition: tokio::sync::Mutex::new(()),
             token_refresh: tokio::sync::Mutex::new(()),
@@ -260,10 +286,13 @@ pub async fn local_cache_artwork(
     relative_path: String,
 ) -> Result<String, AppError> {
     let library = state.library.clone();
-    let bytes = tauri::async_runtime::spawn_blocking(move || library.read_file_bounded(&source_id, &relative_path, MAX_LOCAL_ARTWORK_BYTES))
+    let cache = app.state::<crate::artwork_cache::ArtworkCache>().inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let bytes = library.read_file_bounded(&source_id, &relative_path, MAX_LOCAL_ARTWORK_BYTES)?;
+        cache.store_local_artwork(&bytes)
+    })
         .await
-        .map_err(|_| AppError::new("LOCAL_READ", "Unable to read local artwork", true))??;
-    app.state::<crate::artwork_cache::ArtworkCache>().store_local_artwork(&bytes)
+        .map_err(|_| AppError::new("ARTWORK_CACHE", "Unable to import local artwork", true))?
 }
 #[tauri::command]
 pub async fn network_share_read_text(
@@ -314,7 +343,9 @@ fn local_playlist_snapshot(
             let title = entry.title.unwrap_or_else(|| {
                 parts.last().copied().unwrap_or_default().to_owned()
             });
-            Ok(RemoteQueueEntry { file_id: parts.join("/"), title, subtitles: Vec::new() })
+            Ok(RemoteQueueEntry {
+                file_id: parts.join("/"), title, subtitles: Vec::new(), subtitle_discovery: None,
+            })
         })
         .collect()
 }
@@ -342,7 +373,7 @@ pub(crate) async fn remote_video_playlist_snapshot(
         ))?
         .into_iter()
         .map(|entry| RemoteQueueEntry {
-            file_id: entry.url.to_string(), title: entry.title, subtitles: Vec::new(),
+            file_id: entry.url.to_string(), title: entry.title, subtitles: Vec::new(), subtitle_discovery: None,
         })
         .collect();
     Ok(RemoteVideoPlaylistSnapshot {
@@ -395,14 +426,21 @@ pub async fn network_share_cache_artwork(
     file_id: String,
 ) -> Result<String, AppError> {
     let bytes = crate::network_share::read_file_bounded(&state, &account_id, &file_id, MAX_LOCAL_ARTWORK_BYTES).await?;
-    app.state::<crate::artwork_cache::ArtworkCache>().store_local_artwork(&bytes)
+    store_imported_artwork(app, bytes).await
 }
 #[tauri::command]
-pub fn catalog_cache_artwork_bytes(
+pub async fn catalog_cache_artwork_bytes(
     app: tauri::AppHandle,
     bytes: Vec<u8>,
 ) -> Result<String, AppError> {
-    app.state::<crate::artwork_cache::ArtworkCache>().store_local_artwork(&bytes)
+    store_imported_artwork(app, bytes).await
+}
+
+async fn store_imported_artwork(app: tauri::AppHandle, bytes: Vec<u8>) -> Result<String, AppError> {
+    let cache = app.state::<crate::artwork_cache::ArtworkCache>().inner().clone();
+    tauri::async_runtime::spawn_blocking(move || cache.store_local_artwork(&bytes))
+        .await
+        .map_err(|_| AppError::new("ARTWORK_CACHE", "Unable to import local artwork", true))?
 }
 #[cfg(test)]
 #[derive(serde::Deserialize)]
@@ -562,9 +600,16 @@ fn local_item(path: &Path, source_id: &str) -> Result<PlayItem, AppError> {
             .into_owned(),
         subtitles,
         tracks: None,
+        server_resume: None,
+        subtitle_discovery: None,
     })
 }
-async fn start(app: tauri::AppHandle, queue: Vec<PlayItem>, index: usize) -> Result<(), AppError> {
+async fn start(
+    app: tauri::AppHandle,
+    queue: Vec<PlayItem>,
+    index: usize,
+    loop_playback: bool,
+) -> Result<(), AppError> {
     let backend = app.state::<Backend>();
     let _transition = backend.playback_transition.lock().await;
     if backend.exiting.load(std::sync::atomic::Ordering::SeqCst) {
@@ -587,7 +632,7 @@ async fn start(app: tauri::AppHandle, queue: Vec<PlayItem>, index: usize) -> Res
     drop(state);
     let playback_app = app.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        player.start(playback_app, host, runtime, library, gateway, queue, index)
+        player.start(playback_app, host, runtime, library, gateway, queue, index, loop_playback)
     })
     .await
     .map_err(|_| AppError::new("PLAYER_START", "Unable to start player", true))?
@@ -625,6 +670,7 @@ pub async fn player_open_local(
         index.ok_or_else(|| {
             AppError::new("VIDEO_MISSING", "Video is no longer in this folder", true)
         })?,
+        false,
     )
     .await
 }
@@ -652,13 +698,13 @@ pub async fn player_open_file(app: tauri::AppHandle, path: String) -> Result<(),
     })
     .await
     .map_err(|_| AppError::new("LOCAL_OPEN", "无法读取本地媒体", true))??;
-    start(app, queue, 0).await
+    start(app, queue, 0, false).await
 }
 
 #[tauri::command]
 pub async fn player_open_video_url(app: tauri::AppHandle, address: String) -> Result<(), AppError> {
     let entries = crate::video_playlist::load_remote(address.trim()).await?;
-    start(app, public_video_queue(entries), 0).await
+    start(app, public_video_queue(entries), 0, false).await
 }
 
 fn public_video_queue(entries: Vec<crate::video_playlist::RemoteEntry>) -> Vec<PlayItem> {
@@ -673,6 +719,8 @@ fn public_video_queue(entries: Vec<crate::video_playlist::RemoteEntry>) -> Vec<P
             title: entry.title,
             subtitles: Vec::new(),
             tracks: None,
+            server_resume: None,
+            subtitle_discovery: None,
         }
     }).collect()
 }
@@ -691,7 +739,7 @@ pub async fn player_open_saved_web_playlist(app: tauri::AppHandle, entries: Vec<
             Ok(crate::video_playlist::RemoteEntry { url, title: entry.title })
         })
         .collect::<Result<Vec<_>, AppError>>()?;
-    start(app, public_video_queue(entries), 0).await
+    start(app, public_video_queue(entries), 0, false).await
 }
 #[tauri::command]
 pub async fn player_open_remote(
@@ -741,8 +789,11 @@ pub async fn player_open_remote(
             title,
             subtitles,
             tracks: None,
+            server_resume: None,
+            subtitle_discovery: None,
         }],
         0,
+        false,
     )
     .await
 }
@@ -770,10 +821,80 @@ pub struct RemoteQueueEntry {
     title: String,
     #[serde(default)]
     subtitles: Vec<RemoteSubtitleEntry>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    subtitle_discovery: Option<player::SubtitleDiscovery>,
 }
 #[derive(serde::Deserialize, serde::Serialize)]
 #[serde(rename_all="camelCase",deny_unknown_fields)]
 pub struct RemoteSubtitleEntry{file_id:String,title:String}
+impl RemoteSubtitleEntry {
+    fn valid(&self) -> bool {
+        !self.file_id.is_empty() && self.file_id.len() <= 4096 && !self.title.contains('\0')
+            && self.title.len() <= 2048 && !self.file_id.contains('\0')
+    }
+}
+
+pub(crate) async fn discover_media_subtitles(
+    app: &tauri::AppHandle,
+    queue_id: String,
+    media: ResolvedMedia,
+    hint: player::SubtitleDiscovery,
+) -> Vec<Subtitle> {
+    let state = app.state::<Backend>();
+    let request_id = uuid::Uuid::new_v4().to_string();
+    struct Registration<'a> {
+        pending: &'a SubtitleRequests,
+        id: &'a str,
+    }
+    impl Drop for Registration<'_> {
+        fn drop(&mut self) {
+            self.pending.lock().unwrap().remove(self.id);
+        }
+    }
+
+    let (sender, receive) = tokio::sync::oneshot::channel();
+    state.subtitle_requests.lock().unwrap().insert(request_id.clone(), sender);
+    let _registration = Registration { pending: &state.subtitle_requests, id: &request_id };
+    if app.emit_to("main", "media:subtitle-request", serde_json::json!({
+        "requestId": request_id, "queueId": queue_id,
+        "accountId": media.account_id, "fileId": media.file_id,
+        "hint": hint
+    })).is_err() {
+        return Vec::new();
+    }
+    let Ok(Ok(entries)) = tokio::time::timeout(std::time::Duration::from_secs(35), receive).await else {
+        return Vec::new();
+    };
+    entries.into_iter().take(32).filter(RemoteSubtitleEntry::valid).map(|entry| Subtitle {
+        title: entry.title,
+        media: ResolvedMedia {
+            schema_version: 1,
+            source_id: media.source_id.clone(),
+            account_id: media.account_id.clone(),
+            file_id: entry.file_id,
+            url: "boxplayer-queue:".into(),
+            headers: Default::default(),
+            expires_at: None,
+        },
+    }).collect()
+}
+
+#[tauri::command]
+pub fn media_subtitles_complete(
+    window: tauri::WebviewWindow,
+    state: State<'_, Backend>,
+    request_id: String,
+    subtitles: Vec<RemoteSubtitleEntry>,
+) {
+    if window.label() != "main" {
+        return;
+    }
+    let sender = state.subtitle_requests.lock().unwrap().remove(&request_id);
+    if let Some(sender) = sender {
+        let _ = sender.send(subtitles);
+    }
+}
+
 #[tauri::command]
 pub async fn player_open_source_queue(
     app: tauri::AppHandle,
@@ -811,6 +932,8 @@ pub async fn player_open_source_queue(
             },
             title: entry.title,
             tracks: None,
+            server_resume: None,
+            subtitle_discovery: entry.subtitle_discovery.filter(|hint| direct_file && hint.valid()),
             subtitles: {
                 if entry.subtitles.len()>32||entry.subtitles.iter().any(|s|s.file_id.is_empty()||s.file_id.len()>4096||s.title.len()>2048){return Err(AppError::new("SUBTITLE_INVALID","同目录字幕列表无效",false))}
                 entry.subtitles.into_iter().map(|subtitle|Subtitle{title:subtitle.title,media:ResolvedMedia{schema_version:1,source_id:account_id.clone(),account_id:account_id.clone(),file_id:subtitle.file_id,url:"boxplayer-queue:".into(),headers:Default::default(),expires_at:None}}).collect()
@@ -818,11 +941,20 @@ pub async fn player_open_source_queue(
         });
     }
     drop(backend);
-    start(app, queue, index).await
+    start(app, queue, index, false).await
 }
 #[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct CatalogQueueEntry { source_id: String, file_id: String, title: String, local: bool, tracks: Option<player::StreamSelection>, #[serde(default)]subtitles:Vec<RemoteSubtitleEntry> }
+pub struct CatalogQueueEntry {
+    source_id: String,
+    file_id: String,
+    title: String,
+    local: bool,
+    tracks: Option<player::StreamSelection>,
+    #[serde(default)] subtitles: Vec<RemoteSubtitleEntry>,
+    subtitle_discovery: Option<player::SubtitleDiscovery>,
+    server_resume: Option<player::ServerResume>,
+}
 #[tauri::command]
 pub async fn player_open_catalog_queue(app: tauri::AppHandle, entries: Vec<CatalogQueueEntry>, index: usize, loop_playback: bool) -> Result<(), AppError> {
     if entries.is_empty() || entries.len() > 1000 || index >= entries.len() { return Err(AppError::new("QUEUE_INVALID", "播放列表无效或超过1000项", false)); }
@@ -834,15 +966,43 @@ pub async fn player_open_catalog_queue(app: tauri::AppHandle, entries: Vec<Catal
         let mut item = if entry.local {
             local_item(&backend.library.resolve(&entry.source_id,&entry.file_id)?,&entry.source_id)?
         } else {
-            if !accounts.iter().any(|account| account.id==entry.source_id && account.provider_id!="boxplayer") { return Err(AppError::new("ACCOUNT_MISSING", "来源账号不存在", false)); }
-            {if entry.subtitles.len()>32||entry.subtitles.iter().any(|s|s.file_id.is_empty()||s.file_id.len()>4096||s.title.len()>2048){return Err(AppError::new("SUBTITLE_INVALID","字幕列表无效",false))}let subtitles=entry.subtitles.into_iter().map(|sub|Subtitle{title:sub.title,media:ResolvedMedia{schema_version:1,source_id:entry.source_id.clone(),account_id:entry.source_id.clone(),file_id:sub.file_id,url:"boxplayer-queue:".into(),headers:Default::default(),expires_at:None}}).collect();PlayItem { direct_file: false, media: ResolvedMedia { schema_version:1,source_id:entry.source_id.clone(),account_id:entry.source_id,file_id:entry.file_id,url:"boxplayer-queue:".into(),headers:Default::default(),expires_at:None },title:String::new(),subtitles,tracks:None }}
+            let account = accounts.iter().find(|account| account.id == entry.source_id && account.provider_id != "boxplayer")
+                .ok_or_else(|| AppError::new("ACCOUNT_MISSING", "来源账号不存在", false))?;
+            let server_resume = entry.server_resume.filter(|_| matches!(account.provider_id.as_str(), "plex" | "emby" | "jellyfin"));
+            if entry.subtitles.len() > 32 || entry.subtitles.iter().any(|sub| {
+                sub.file_id.is_empty() || sub.file_id.len() > 4096 || sub.title.len() > 2048
+            }) {
+                return Err(AppError::new("SUBTITLE_INVALID", "字幕列表无效", false));
+            }
+            let queued_media = |file_id: String| ResolvedMedia {
+                schema_version: 1,
+                source_id: account.id.clone(),
+                account_id: account.id.clone(),
+                file_id,
+                url: "boxplayer-queue:".into(),
+                headers: Default::default(),
+                expires_at: None,
+            };
+            let subtitles = entry.subtitles.into_iter().map(|sub| Subtitle {
+                title: sub.title,
+                media: queued_media(sub.file_id),
+            }).collect();
+            PlayItem {
+                direct_file: false,
+                media: queued_media(entry.file_id),
+                title: String::new(),
+                subtitles,
+                tracks: None,
+                server_resume,
+                subtitle_discovery: entry.subtitle_discovery.filter(|hint| {
+                    !matches!(account.provider_id.as_str(), "plex" | "emby" | "jellyfin") && hint.valid()
+                }),
+            }
         };
         item.title=entry.title;item.tracks=entry.tracks;queue.push(item);
     }
     drop(backend);
-    start(app.clone(),queue,index).await?;
-    if loop_playback { let backend=app.state::<Backend>();let snapshot=backend.player.snapshot();backend.player.control(player::Control { session_id:snapshot.session_id,action:"queueLoop".into(),value:Some(1.0),track_id:None })?; }
-    Ok(())
+    start(app, queue, index, loop_playback).await
 }
 #[tauri::command]
 pub fn player_direct_video_history(state: State<'_, Backend>) -> Result<Vec<crate::storage::DirectVideoResume>, AppError> {
@@ -853,8 +1013,8 @@ pub fn player_direct_video_history(state: State<'_, Backend>) -> Result<Vec<crat
 }
 
 #[tauri::command]
-pub fn player_state(state: State<'_, Backend>) -> Snapshot {
-    state.player.snapshot()
+pub fn player_state(state: State<'_, Backend>, known_queue_revision: Option<String>) -> Snapshot {
+    state.player.snapshot().without_known_queue(known_queue_revision.as_deref())
 }
 #[tauri::command]
 pub fn player_control(state: State<'_, Backend>, control: player::Control) -> Result<(), AppError> {
@@ -1024,6 +1184,7 @@ mod response_url_tests {
 pub async fn http_request(
     state: State<'_, Backend>,
     request: HttpRequest,
+    refresh_id: Option<String>,
 ) -> Result<HttpResponse, AppError> {
     let baidu = request.provider_id == "baidu";
     let cloud189 = request.provider_id == "189";
@@ -1034,7 +1195,8 @@ pub async fn http_request(
         .ok()
         .map(|u| u.path().to_string())
         .unwrap_or_default();
-    let mut response = state.request(request).await?;
+    let cancel = media_refresh_token(&state.refresh, refresh_id.as_deref(), &request.account_id)?;
+    let mut response = state.request_for_media_refresh(request, cancel).await?;
     if guangya_media {
         if let Ok(value) = serde_json::from_slice::<serde_json::Value>(&response.body) {
             let code = value["code"]
@@ -1087,16 +1249,38 @@ pub fn media_refresh_complete(
     deliver_media_refresh(&state.refresh, &request_id, media);
 }
 
+#[tauri::command]
+pub fn media_refresh_pending(window: tauri::WebviewWindow, state: State<'_, Backend>, request_id: String) -> bool {
+    window.label() == "main" && state.refresh.lock().unwrap().contains_key(&request_id)
+}
+
+fn media_refresh_cancelled() -> AppError {
+    AppError::new("CANCELLED", "Media resolution cancelled", false)
+}
+
+fn media_refresh_token(
+    pending: &Mutex<HashMap<String, PendingMediaRefresh>>,
+    refresh_id: Option<&str>,
+    account_id: &str,
+) -> Result<Option<CancellationToken>, AppError> {
+    let Some(id) = refresh_id else { return Ok(None) };
+    pending.lock().unwrap().get(id)
+        .filter(|entry| entry.account_id == account_id && !entry.cancel.is_cancelled())
+        .map(|entry| Some(entry.cancel.clone()))
+        .ok_or_else(media_refresh_cancelled)
+}
+
 fn deliver_media_refresh(
-    pending: &Mutex<HashMap<String, RefreshSender>>,
+    pending: &Mutex<HashMap<String, PendingMediaRefresh>>,
     request_id: &str,
     media: Option<ResolvedMedia>,
 ) {
-    let sender = pending.lock().unwrap().remove(request_id);
-    if let Some(sender) = sender {
+    let entry = pending.lock().unwrap().remove(request_id);
+    if let Some(entry) = entry {
+        entry.cancel.cancel();
         // The requester owns the timeout and prepares credentials after receiving
         // the reply. Late or duplicate completions can be acknowledged silently.
-        let _ = sender.send(media);
+        let _ = entry.sender.send(media);
     }
 }
 
@@ -1104,13 +1288,19 @@ fn deliver_media_refresh(
 mod media_refresh_tests {
     use super::*;
 
+    fn request(
+        sender: tokio::sync::oneshot::Sender<Option<ResolvedMedia>>,
+    ) -> PendingMediaRefresh {
+        PendingMediaRefresh { sender, account_id: "test".into(), cancel: CancellationToken::new() }
+    }
+
     #[test]
     fn obsolete_refresh_completions_do_not_affect_the_current_request() {
         let (cancelled, closed) = tokio::sync::oneshot::channel();
         let (current, mut waiting) = tokio::sync::oneshot::channel();
         let pending = Mutex::new(HashMap::from([
-            ("cancelled".into(), cancelled),
-            ("current".into(), current),
+            ("cancelled".into(), request(cancelled)),
+            ("current".into(), request(current)),
         ]));
         drop(closed);
 
@@ -1139,9 +1329,14 @@ mod media_refresh_tests {
     #[test]
     fn an_active_resolution_failure_reaches_the_requester() {
         let (send, mut waiting) = tokio::sync::oneshot::channel();
-        let pending = Mutex::new(HashMap::from([("active".into(), send)]));
+        let pending = Mutex::new(HashMap::from([("active".into(), request(send))]));
+        let token = media_refresh_token(&pending, Some("active"), "test").unwrap().unwrap();
+        assert!(media_refresh_token(&pending, Some("active"), "another-account").is_err());
         deliver_media_refresh(&pending, "active", None);
         assert!(waiting.try_recv().unwrap().is_none());
+        assert!(token.is_cancelled());
+        assert!(media_refresh_token(&pending, Some("active"), "test").is_err());
+        assert!(media_refresh_token(&pending, None, "test").unwrap().is_none());
     }
 }
 #[derive(Serialize)]
@@ -1450,84 +1645,143 @@ pub async fn server_login(
 }
 
 impl Backend {
+    async fn request_for_media_refresh(
+        &self, request: HttpRequest, cancel: Option<CancellationToken>,
+    ) -> Result<HttpResponse, AppError> {
+        let response = self.request(request);
+        match cancel {
+            Some(cancel) => MEDIA_REFRESH_CANCEL.scope(cancel, response).await,
+            None => response.await,
+        }
+    }
+
+    pub(crate) async fn run_media_resolution<T>(
+        &self,
+        refresh_id: Option<&str>,
+        account_id: &str,
+        resolve: impl std::future::Future<Output = Result<T, AppError>>,
+    ) -> Result<T, AppError> {
+        match media_refresh_token(&self.refresh, refresh_id, account_id)? {
+            Some(cancel) => cancel.run_until_cancelled(resolve).await.ok_or_else(media_refresh_cancelled)?,
+            None => resolve.await,
+        }
+    }
+
     pub async fn request(&self,request:HttpRequest)->Result<HttpResponse,AppError>{self.request_controlled(request,None).await}
-    pub(crate) async fn request_controlled(&self,mut request:HttpRequest,flow:Option<crate::transfer::upload::UploadFlow>)->Result<HttpResponse,AppError>{
+    pub(crate) async fn request_controlled(
+        &self,
+        request: HttpRequest,
+        flow: Option<crate::transfer::upload::UploadFlow>,
+    ) -> Result<HttpResponse, AppError> {
+        Self::provider_request(&self.accounts, &self.gateway, &self.token_refresh, request, flow).await
+    }
+
+    async fn provider_request(
+        accounts: &crate::accounts::Accounts,
+        gateway: &Arc<Gateway>,
+        token_refresh: &tokio::sync::Mutex<()>,
+        request: HttpRequest,
+        flow: Option<crate::transfer::upload::UploadFlow>,
+    ) -> Result<HttpResponse, AppError> {
+        let parent = MEDIA_REFRESH_CANCEL.try_with(Clone::clone).ok();
+        let active = gateway.start_child_request(&request, parent.as_ref())?;
+        active.check_cancelled()?;
+        let result =
+            Self::send_provider_request(accounts, gateway, token_refresh, request, flow, &active)
+                .await;
+        active.check_cancelled()?;
+        result
+    }
+
+    async fn send_provider_request(
+        accounts: &crate::accounts::Accounts,
+        gateway: &Arc<Gateway>,
+        token_refresh: &tokio::sync::Mutex<()>,
+        mut request: HttpRequest,
+        flow: Option<crate::transfer::upload::UploadFlow>,
+        active: &crate::gateway::ActiveRequest<'_>,
+    ) -> Result<HttpResponse, AppError> {
         if request.provider_id == "aliyun" && !request.account_id.is_empty() && !crate::alipan::paired_open_request(&request) {
-            let _lock = self.token_refresh.lock().await;
+            let _lock = wait_for_provider_credentials(token_refresh, active).await?;
             crate::aliyun_web::ensure_session(
-                &self.accounts,
-                &self.gateway,
+                accounts,
+                gateway,
                 &request.account_id,
                 false,
             )
             .await?;
+            active.check_cancelled()?;
         }
-        if let Err(error) = self.accounts.authorize(&mut request) {
+        if let Err(error) = accounts.authorize(&mut request) {
             if error.code != "AUTH_EXPIRED" {
                 return Err(error);
             }
-            let _lock = self.token_refresh.lock().await;
+            let _lock = wait_for_provider_credentials(token_refresh, active).await?;
             // Another concurrent request may already have refreshed this account.
-            if self.accounts.authorize(&mut request).is_err() {
-                if crate::alipan::paired_open_request(&request){crate::alipan::refresh_paired(&self.accounts,&self.gateway,&request.account_id).await?;}else{crate::oauth::refresh(&self.accounts, &self.gateway, &request.account_id).await?;}
-                self.accounts.authorize(&mut request)?;
+            if accounts.authorize(&mut request).is_err() {
+                refresh_provider_credentials(accounts, gateway, &request).await?;
+                active.check_cancelled()?;
+                accounts.authorize(&mut request)?;
             }
         }
         if request.provider_id == "quark" && !request.account_id.is_empty() {
-            let credentials = self.accounts.credentials(&request.account_id)?;
-            self.gateway
+            let credentials = accounts.credentials(&request.account_id)?;
+            gateway
                 .cookies
                 .ensure(&request.account_id, credentials.cookie_store.as_deref())?;
         }
         crate::cloud139::sign_request(&mut request)?;
-        if let Err(error) = crate::cloud189::sign_request(&self.accounts, &mut request) {
+        if let Err(error) = crate::cloud189::sign_request(accounts, &mut request) {
             if error.code != "AUTH_EXPIRED" {
                 return Err(error);
             }
-            let _lock = self.token_refresh.lock().await;
-            if crate::cloud189::sign_request(&self.accounts, &mut request).is_err() {
-                if crate::alipan::paired_open_request(&request){crate::alipan::refresh_paired(&self.accounts,&self.gateway,&request.account_id).await?;}else{crate::oauth::refresh(&self.accounts, &self.gateway, &request.account_id).await?;}
-                self.accounts.authorize(&mut request)?;
-                crate::cloud189::sign_request(&self.accounts, &mut request)?;
+            let _lock = wait_for_provider_credentials(token_refresh, active).await?;
+            if crate::cloud189::sign_request(accounts, &mut request).is_err() {
+                refresh_provider_credentials(accounts, gateway, &request).await?;
+                active.check_cancelled()?;
+                accounts.authorize(&mut request)?;
+                crate::cloud189::sign_request(accounts, &mut request)?;
             }
         }
-        let mut response = self.gateway.request_controlled(request.clone(),flow.clone()).await?;
+        let mut response = active.send(request.clone(), flow.clone()).await?;
         if request.provider_id == "aliyun"
             && !request.account_id.is_empty()
             && !crate::alipan::paired_open_request(&request)
             && crate::aliyun_web::needs_session(&response)
         {
-            let _lock = self.token_refresh.lock().await;
+            let _lock = wait_for_provider_credentials(token_refresh, active).await?;
             crate::aliyun_web::ensure_session(
-                &self.accounts,
-                &self.gateway,
+                accounts,
+                gateway,
                 &request.account_id,
                 true,
             )
             .await?;
-            self.accounts.authorize(&mut request)?;
-            response = self.gateway.request_controlled(request.clone(),flow.clone()).await?;
+            active.check_cancelled()?;
+            accounts.authorize(&mut request)?;
+            response = active.send(request.clone(), flow.clone()).await?;
         }
         if request.provider_id == "quark" && !request.account_id.is_empty() {
-            let _lock = self.token_refresh.lock().await;
-            if let Some(account) = self
-                .accounts
+            // Persist any Set-Cookie already accepted by the HTTP client.
+            let _lock = token_refresh.lock().await;
+            if let Some(account) = accounts
                 .list()?
                 .into_iter()
                 .find(|a| a.id == request.account_id)
             {
-                let mut credentials = self.accounts.credentials(&account.id)?;
-                let snapshot = self.gateway.cookies.snapshot(&account.id)?;
+                let mut credentials = accounts.credentials(&account.id)?;
+                let snapshot = gateway.cookies.snapshot(&account.id)?;
                 if credentials.cookie_store.as_deref() != Some(snapshot.as_str()) {
                     credentials.cookie_store = Some(snapshot);
-                    self.accounts.save(account, credentials)?;
+                    accounts.save(account, credentials)?;
                 }
             }
         }
+        active.check_cancelled()?;
         if !crate::oauth::needs_refresh(&request.provider_id, &response)
             || request.account_id.is_empty()
             || {
-                let credentials = self.accounts.credentials(&request.account_id)?;
+                let credentials = accounts.credentials(&request.account_id)?;
                 credentials.oauth.is_none()
                     && !(credentials.refresh_token.is_some()
                         && (matches!(request.provider_id.as_str(), "guangya" | "pikpak" | "189")
@@ -1536,12 +1790,12 @@ impl Backend {
         {
             return Ok(response);
         }
-        let _lock = self.token_refresh.lock().await;
+        let _lock = wait_for_provider_credentials(token_refresh, active).await?;
         let mut latest = request.clone();
-        let must_refresh = match self.accounts.authorize(&mut latest) {
+        let must_refresh = match accounts.authorize(&mut latest) {
             Ok(()) => {
                 if request.provider_id == "189" {
-                    crate::cloud189::same_session(&self.accounts, &request)?
+                    crate::cloud189::same_session(accounts, &request)?
                 } else {
                     latest.headers == request.headers && latest.url == request.url
                 }
@@ -1550,22 +1804,204 @@ impl Backend {
             Err(error) => return Err(error),
         };
         if must_refresh {
-            if crate::alipan::paired_open_request(&request){crate::alipan::refresh_paired(&self.accounts,&self.gateway,&request.account_id).await?;}else{crate::oauth::refresh(&self.accounts, &self.gateway, &request.account_id).await?;}
+            refresh_provider_credentials(accounts, gateway, &request).await?;
+            active.check_cancelled()?;
             if request.provider_id == "aliyun" && !crate::alipan::paired_open_request(&request) {
                 crate::aliyun_web::ensure_session(
-                    &self.accounts,
-                    &self.gateway,
+                    accounts,
+                    gateway,
                     &request.account_id,
                     false,
                 )
                 .await?;
             }
 
-            self.accounts.authorize(&mut latest)?;
+            accounts.authorize(&mut latest)?;
         }
         // Retry once only; all calls retain the original provider/account/request identity.
-        crate::cloud189::sign_request(&self.accounts, &mut latest)?;
-        self.gateway.request_controlled(latest,flow).await
+        crate::cloud189::sign_request(accounts, &mut latest)?;
+        active.send(latest, flow).await
+    }
+}
+
+async fn wait_for_provider_credentials<'a>(
+    refresh: &'a tokio::sync::Mutex<()>,
+    active: &crate::gateway::ActiveRequest<'_>,
+) -> Result<tokio::sync::MutexGuard<'a, ()>, AppError> {
+    tokio::select! {
+        biased;
+        error = active.cancelled() => Err(error),
+        lock = refresh.lock() => Ok(lock),
+    }
+}
+
+async fn refresh_provider_credentials(
+    accounts: &crate::accounts::Accounts,
+    gateway: &Arc<Gateway>,
+    request: &HttpRequest,
+) -> Result<(), AppError> {
+    // An exchange can rotate a remote token before its replacement is saved locally.
+    if crate::alipan::paired_open_request(request) {
+        crate::alipan::refresh_paired(accounts, gateway, &request.account_id).await
+    } else {
+        crate::oauth::refresh(accounts, gateway, &request.account_id).await
+    }
+}
+
+#[cfg(test)]
+mod provider_request_tests {
+    use super::*;
+    use crate::accounts::{tests::MemoryVault, Account, Accounts, Credentials};
+
+    #[tokio::test]
+    async fn provider_request_cancels_while_waiting_to_refresh() {
+        let dir = tempfile::tempdir().unwrap();
+        let accounts = Accounts::with_vault(dir.path(), Box::<MemoryVault>::default()).unwrap();
+        let origin = "http://127.0.0.1:1";
+        let account = accounts.save(
+            Account {
+                id: String::new(),
+                provider_id: "alist".into(),
+                name: "fixture".into(),
+                base_url: origin.into(),
+                user_id: "fixture".into(),
+                device_id: String::new(),
+                auth_origins: vec![origin.into()],
+            },
+            Credentials { expires_at: Some(0), ..Default::default() },
+        ).unwrap();
+        let gateway = Gateway::new(Arc::new(|media| Box::pin(async move { Ok(media) }))).unwrap();
+        let refresh = tokio::sync::Mutex::new(());
+        let held_refresh = refresh.lock().await;
+        let request = HttpRequest {
+            request_id: "old-search".into(),
+            provider_id: account.provider_id,
+            account_id: account.id,
+            method: "GET".into(),
+            url: format!("{origin}/search"),
+            headers: Default::default(),
+            body: None,
+            timeout_ms: Some(1000),
+            proxy: None,
+        };
+
+        let old = Backend::provider_request(&accounts, &gateway, &refresh, request.clone(), None);
+        tokio::pin!(old);
+        assert!(futures_util::poll!(&mut old).is_pending());
+        assert!(gateway.cancel(&request.request_id), "the waiting request must be registered");
+        let duplicate =
+            Backend::provider_request(&accounts, &gateway, &refresh, request.clone(), None).await;
+        assert_eq!(duplicate.err().unwrap().code, "REQUEST_DUPLICATE");
+        let result = tokio::time::timeout(std::time::Duration::from_secs(1), old).await.unwrap();
+        assert_eq!(result.err().unwrap().code, "CANCELLED");
+        assert!(!gateway.cancel(&request.request_id));
+
+        let revoked = Backend::provider_request(&accounts, &gateway, &refresh, request.clone(), None);
+        tokio::pin!(revoked);
+        assert!(futures_util::poll!(&mut revoked).is_pending());
+        gateway.revoke_account(&request.account_id).await;
+        let result = tokio::time::timeout(std::time::Duration::from_secs(1), revoked).await.unwrap();
+        assert_eq!(result.err().unwrap().code, "CANCELLED");
+        assert!(!gateway.cancel(&request.request_id));
+        drop(held_refresh);
+    }
+
+    #[derive(Default)]
+    struct ObservedVault {
+        inner: MemoryVault,
+        reads: std::sync::atomic::AtomicUsize,
+        response_checked: tokio::sync::Notify,
+    }
+
+    impl crate::accounts::Vault for Arc<ObservedVault> {
+        fn get(&self, id: &str) -> Result<String, AppError> {
+            if self.reads.fetch_add(1, std::sync::atomic::Ordering::Relaxed) == 1 {
+                self.response_checked.notify_one();
+            }
+            self.inner.get(id)
+        }
+
+        fn put(&self, id: &str, value: &str) -> Result<(), AppError> {
+            self.inner.put(id, value)
+        }
+
+        fn remove(&self, id: &str) -> Result<(), AppError> {
+            self.inner.remove(id)
+        }
+    }
+
+    #[tokio::test]
+    async fn provider_request_cancels_before_retry_and_next_query_succeeds() {
+        use axum::{http::StatusCode, routing::get, Router};
+        use std::{sync::atomic::{AtomicUsize, Ordering}, time::Duration};
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let origin = format!("http://{}", listener.local_addr().unwrap());
+        let old_hits = Arc::new(AtomicUsize::new(0));
+        let hits = old_hits.clone();
+        let server = tokio::spawn(async move {
+            let app = Router::new()
+                .route("/old", get(move || async move {
+                    hits.fetch_add(1, Ordering::Relaxed);
+                    StatusCode::UNAUTHORIZED
+                }))
+                .route("/latest", get(|| async { "latest" }));
+            axum::serve(listener, app).await.unwrap();
+        });
+        let dir = tempfile::tempdir().unwrap();
+        let vault = Arc::new(ObservedVault::default());
+        let accounts = Accounts::with_vault(dir.path(), Box::new(vault.clone())).unwrap();
+        let account = accounts.save(
+            Account {
+                id: String::new(),
+                provider_id: "alist".into(),
+                name: "fixture".into(),
+                base_url: origin.clone(),
+                user_id: "fixture".into(),
+                device_id: String::new(),
+                auth_origins: vec![origin.clone()],
+            },
+            Credentials {
+                oauth: Some(Default::default()),
+                ..Default::default()
+            },
+        ).unwrap();
+        let gateway = Gateway::new(Arc::new(|media| Box::pin(async move { Ok(media) }))).unwrap();
+        let refresh = tokio::sync::Mutex::new(());
+        let held_refresh = refresh.lock().await;
+        let mut request = HttpRequest {
+            request_id: "old-query".into(),
+            provider_id: account.provider_id,
+            account_id: account.id,
+            method: "GET".into(),
+            url: format!("{origin}/old"),
+            headers: Default::default(),
+            body: None,
+            timeout_ms: Some(3000),
+            proxy: None,
+        };
+        let old = Backend::provider_request(&accounts, &gateway, &refresh, request.clone(), None);
+        tokio::pin!(old);
+        tokio::select! {
+            _ = &mut old => panic!("the old request should be waiting to retry"),
+            signal = tokio::time::timeout(Duration::from_secs(5), vault.response_checked.notified()) => {
+                signal.expect("the 401 response should reach the credential check");
+            }
+        }
+        assert!(gateway.cancel(&request.request_id));
+        let result = tokio::time::timeout(Duration::from_secs(1), old).await.unwrap();
+        assert_eq!(result.err().unwrap().code, "CANCELLED");
+        assert!(!gateway.cancel(&request.request_id));
+
+        request.request_id = "latest-query".into();
+        request.url = format!("{origin}/latest");
+        let latest = Backend::provider_request(&accounts, &gateway, &refresh, request, None)
+            .await
+            .unwrap();
+        assert_eq!(latest.body, b"latest");
+        assert_eq!(old_hits.load(Ordering::Relaxed), 1);
+        drop(held_refresh);
+        server.abort();
     }
 }
 
@@ -1602,6 +2038,22 @@ pub async fn resolve_protected_media(
     state: State<'_, Backend>,
     account_id: String,
     file_id: String,
+    refresh_id: Option<String>,
+) -> Result<ResolvedMedia, AppError> {
+    let cancel = media_refresh_token(&state.refresh, refresh_id.as_deref(), &account_id)?;
+    let resolve = resolve_protected_media_inner(&state, &account_id, &file_id);
+    // Provider requests inherit cancellation. Allow an already-started
+    // credential rotation to finish saving credentials before returning.
+    match cancel {
+        Some(cancel) => MEDIA_REFRESH_CANCEL.scope(cancel, resolve).await,
+        None => resolve.await,
+    }
+}
+
+async fn resolve_protected_media_inner(
+    state: &Backend,
+    account_id: &str,
+    file_id: &str,
 ) -> Result<ResolvedMedia, AppError> {
     let provider = state
         .accounts
@@ -1611,10 +2063,10 @@ pub async fn resolve_protected_media(
         .map(|a| a.provider_id)
         .ok_or_else(|| AppError::new("ACCOUNT_MISSING", "账号不存在", false))?;
     match provider.as_str() {
-        "115" => crate::drive115::resolve(&state, &account_id, &file_id).await,
-        "quark" => crate::quark::resolve(&state, &account_id, &file_id).await,
-        "baidu" => crate::baidu::resolve(&state, &account_id, &file_id).await,
-        "pikpak" => crate::pikpak::resolve(&state, &account_id, &file_id).await,
+        "115" => crate::drive115::resolve(state, account_id, file_id).await,
+        "quark" => crate::quark::resolve(state, account_id, file_id).await,
+        "baidu" => crate::baidu::resolve(state, account_id, file_id).await,
+        "pikpak" => crate::pikpak::resolve(state, account_id, file_id).await,
         _ => Err(AppError::new(
             "PROVIDER_INVALID",
             "不支持此来源取链方式",
@@ -1784,8 +2236,9 @@ pub async fn server_resolve(
     direct_only: bool,
     auto_bitrate: bool,
     preferred_source_id: Option<String>,
+    refresh_id: Option<String>,
 ) -> Result<crate::server_playback::Resolution, AppError> {
-    crate::server_playback::resolve_selected(
+    let resolve = crate::server_playback::resolve_selected(
         &state.accounts,
         &state.gateway,
         &state.prepared_media,
@@ -1796,8 +2249,8 @@ pub async fn server_resolve(
         direct_only,
         auto_bitrate,
         preferred_source_id.as_deref(),
-    )
-    .await
+    );
+    state.run_media_resolution(refresh_id.as_deref(), &account_id, resolve).await
 }
 #[tauri::command]
 pub async fn server_bitrate_test(
@@ -1913,8 +2366,11 @@ pub async fn auto_sign_date(
 }
 
 #[tauri::command]
-pub fn catalog_load(state: State<'_, Backend>) -> Result<crate::catalog::Catalog, AppError> {
-    crate::catalog::load(&state.library)
+pub async fn catalog_load(state: State<'_, Backend>) -> Result<crate::catalog::Catalog, AppError> {
+    let library = state.library.clone();
+    tauri::async_runtime::spawn_blocking(move || crate::catalog::load(&library))
+        .await
+        .map_err(|_| AppError::new("CATALOG_STORAGE", "媒体库读取线程失败", true))?
 }
 fn ensure_catalog_scan_window(window:&tauri::WebviewWindow)->Result<(),AppError>{
     if window.label()!="main" { return Err(AppError::new("CATALOG_SCAN_WINDOW", "仅主窗口允许管理扫描提交",false)); }
@@ -2052,16 +2508,20 @@ pub async fn catalog_scan_commit_batch(
     }
 }
 #[tauri::command]
-pub fn catalog_save(
+pub async fn catalog_save(
     app: tauri::AppHandle,
-    state: State<'_, Backend>,
     expected_revision: u64,
     catalog: crate::catalog::Catalog,
 ) -> Result<crate::catalog::Catalog, AppError> {
-    validate_catalog_sources(&state,&catalog)?;
-    let saved = crate::catalog::save(&state.library, expected_revision, catalog)?;
-    let _ = app.emit("catalog:changed", saved.revision);
-    Ok(saved)
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<Backend>();
+        validate_catalog_sources(&state, &catalog)?;
+        let saved = crate::catalog::save(&state.library, expected_revision, catalog)?;
+        let _ = app.emit("catalog:changed", saved.revision);
+        Ok(saved)
+    })
+    .await
+    .map_err(|_| AppError::new("CATALOG_STORAGE", "媒体库保存线程失败", true))?
 }
 
 #[tauri::command]
@@ -2304,14 +2764,19 @@ pub async fn account_update_metadata(app:tauri::AppHandle,state:State<'_,Backend
 }
 
 #[tauri::command]
-pub async fn server_artwork(app:tauri::AppHandle,account_id:String,path:String)->Result<String,AppError>{
+pub async fn server_artwork(
+    app: tauri::AppHandle,
+    account_id: String,
+    path: String,
+    request_id: Option<String>,
+) -> Result<String, AppError> {
  if path.len()>4096||path.contains('\\')||path.contains('\r')||path.contains('\n')||path.starts_with("//")||url::Url::parse(&path).is_ok(){return Err(AppError::new("ARTWORK_PATH","服务器封面路径无效",false))}
  let backend=app.state::<Backend>();let account=backend.accounts.list()?.into_iter().find(|a|a.id==account_id&&matches!(a.provider_id.as_str(),"plex"|"emby"|"jellyfin")).ok_or_else(||AppError::new("ACCOUNT_MISSING","服务器账号不存在",false))?;
  let url=format!("{}/{}",account.base_url.trim_end_matches('/'),path.trim_start_matches('/'));let parsed=url::Url::parse(&url).map_err(|_|AppError::new("ARTWORK_PATH","服务器封面路径无效",false))?;
  if parsed.query_pairs().any(|(key,_)|matches!(key.to_lowercase().as_str(),"token"|"api_key"|"access_token"|"x-plex-token"|"authorization")){return Err(AppError::new("ARTWORK_PATH","封面路径不能携带账号凭据",false))}
  let identity=format!("{}|{}|{}",account.base_url,account.user_id,url);let cache=app.state::<crate::artwork_cache::ArtworkCache>().account_cache(&account_id);
  let bytes=if let Some(bytes)=cache.read_private(&identity)?{bytes}else{
-  let response=backend.request(HttpRequest{request_id:uuid::Uuid::new_v4().to_string(),provider_id:account.provider_id,account_id:account_id.clone(),method:"GET".into(),url,headers:Default::default(),body:None,timeout_ms:Some(30000),proxy:None}).await?;
+  let response=backend.request(HttpRequest{request_id: request_id.unwrap_or_else(|| uuid::Uuid::new_v4().to_string()),provider_id:account.provider_id,account_id:account_id.clone(),method:"GET".into(),url,headers:Default::default(),body:None,timeout_ms:Some(30000),proxy:None}).await?;
   if response.status!=200||response.body.len()>8*1024*1024||crate::artwork_cache::mime(&response.body).is_none(){return Err(AppError::new("ARTWORK_FORMAT","服务器封面格式无效或过大",false))}
   // A logout while HTTP is pending must not repopulate that account's cache.
   if !backend.accounts.list()?.iter().any(|a|a.id==account_id){return Err(AppError::new("ACCOUNT_MISSING","服务器账号已退出",false))}

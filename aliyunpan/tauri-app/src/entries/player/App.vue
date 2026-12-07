@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sameTimeline, timelineArgument } from '@/features/player/timelineTarget'
 import ContentLoading from '@/features/files/electron/ContentLoading.vue'
 import {danmakuPreferences,danmakuPreferencesError,initializeDanmakuPreferences,setDanmakuPreference} from '@/features/player/danmakuPreferences'
 import SubtitleTools from '@/features/player/SubtitleTools.vue'
@@ -9,6 +10,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window'
 import AppFrame from '@/components/AppFrame.vue'
 import PlayerHeader from '@/vendor/soia/components/PlayerHeader.vue'
 import ElectronPlayback from '@/features/player/ElectronPlayback.vue'
+import PlaybackQueue from '@/features/player/PlaybackQueue.vue'
 import { defaultDanmakuPresentation, type DanmakuPresentation } from '@/features/player/electronPlaybackModel'
 import { formatTime } from '@/features/player/formatTime'
 import { usePlayer } from '@/features/player/usePlayer'
@@ -74,7 +76,8 @@ const videoReady = computed(() => {
   const media = snapshot.value
   return Boolean(media && active.value && media.embedded && media.videoReady && media.state !== 'loading' && media.videoWidth > 0 && media.videoHeight > 0)
 })
-const waitingForVideo = computed(() => snapshot.value?.state === 'loading' ||
+const buffering = computed(() => snapshot.value?.state === 'playing' && snapshot.value.buffering === true)
+const waitingForVideo = computed(() => snapshot.value?.state === 'loading' || buffering.value ||
   Boolean(active.value && snapshot.value?.embedded && snapshot.value.videoWidth > 0 && !videoReady.value && snapshot.value.state !== 'ended'))
 const paused = computed(() => snapshot.value?.state !== 'playing')
 const tracks = computed<BoxPlayer[]>(() => snapshot.value?.tracks.map(track => ({ ...track, track_type: track.kind, lang: track.language })) ?? [])
@@ -124,16 +127,16 @@ const video = computed<BoxPlayer[]>(() => (snapshot.value?.tracks || [])
     fps: track.selected ? playbackStats.value?.videoFps ?? undefined : undefined })))
 const info = computed<MediaInfo | null>(() => snapshot.value ? { title: snapshot.value.title, path: snapshot.value.title, container: '', size: '', duration: formatTime(snapshot.value.duration), badges: [], video: { codec: '', resolution: `${snapshot.value.videoWidth} × ${snapshot.value.videoHeight}`, fps: '', bitRate: '', color: '', aspect: '' }, audio: { codec: '', channels: '', sampleRate: '', language: '' }, subtitles: subtitles.value.map(track => track.title) } : null)
 const isMac = /mac|darwin/i.test(navigator.userAgent)
-const isWindows = /\bwindows\b/i.test(navigator.userAgent)
 const hasLinuxSystemControls = /Linux/i.test(navigator.platform)
 const fullscreen = ref(false)
 async function dragPlayerHeader(event: MouseEvent) {
-  if (!isWindows || !isNative() || fullscreen.value || event.button !== 0 || event.ctrlKey) return
+  if (!isNative() || fullscreen.value || event.button !== 0 || event.ctrlKey) return
   if (!(event.target instanceof Element)) return
-  if (event.target.closest('button, a, select, textarea, [role="menu"], [role="menuitem"], [contenteditable="true"], [data-window-no-drag]')) return
+  if (event.target.closest('button, a, label, select, textarea, [role="button"], [role="menu"], [role="menuitem"], [contenteditable]:not([contenteditable="false"]), [data-window-no-drag], .top-bar__info-panel')) return
   if (event.target instanceof HTMLInputElement && !event.target.readOnly) return
+  event.preventDefault()
   try {
-    await getCurrentWindow().startDragging()
+    await nativeCall('player_start_window_drag')
   } catch (cause) {
     error.value = asAppError(cause).message
   }
@@ -172,7 +175,16 @@ const danmakuFilter=computed(()=>danmakuPreferences.filter),danmakuEnabled=compu
 const subtitleTools = ref(false), danmaku = ref<any[]>([])
 const subAppearance=ref({font:'',size:55,color:'#FFFFFF',position:100})
 watch([()=>snapshot.value?.sessionId,()=>snapshot.value?.itemId],()=>{danmaku.value=[];subtitleTools.value=false})
-async function chooseSubtitle(){if(!snapshot.value?.sessionId)return;try{await nativeCall('player_choose_subtitle',{sessionId:snapshot.value.sessionId})}catch(e){error.value=asAppError(e).message}}
+async function chooseSubtitle() {
+  const target = snapshot.value
+  if (!target?.sessionId) return
+  try {
+    await nativeCall('player_choose_subtitle', { sessionId: target.sessionId, ...timelineArgument(target.timelineRevision) })
+  } catch (cause) {
+    const current = snapshot.value
+    if (current && sameTimeline(target, current)) error.value = asAppError(cause).message
+  }
+}
 function isCurrentFile(sessionId: string, itemId: string) { return snapshot.value?.sessionId === sessionId && snapshot.value?.itemId === itemId }
 async function appearance(key: 'font'|'size'|'color'|'position', value: string|number) {
   const current = snapshot.value
@@ -328,7 +340,7 @@ function key(event: KeyboardEvent) {
     }
     return
   }
-  if (event.target instanceof Element && event.target.closest('input,select,textarea,[contenteditable="true"]')) return
+  if (event.target instanceof Element && event.target.closest('input,select,textarea,[contenteditable="true"],[role="listbox"]')) return
   if (event.code === 'Escape') { infoOpen.value = false; error.value = '' }
   if (event.code === 'Space' && event.target instanceof Element && event.target.closest('button,[role="button"]')) return
   const action = resolvePlayerShortcut(event)
@@ -338,7 +350,15 @@ function key(event: KeyboardEvent) {
   }
   switch (action) {
     case 'pause': void control('pause', paused.value ? 0 : 1); break
-    case 'stop': void control('pause', 1).then(() => control('seek', 0)); showOsd('已停止'); break
+    case 'stop': {
+      const target = snapshot.value
+      void control('pause', 1).then(() => {
+        const current = snapshot.value
+        if (target && current && sameTimeline(target, current)) return control('seek', 0)
+      })
+      showOsd('已停止')
+      break
+    }
     case 'nextVideo': void control('next'); break
     case 'previousVideo': void control('previous'); break
     case 'seekForward':
@@ -372,11 +392,15 @@ onUnmounted(() => { window.removeEventListener('keydown', key, true); if (hideTi
 <template>
   <AppFrame>
     <div class="soia-container" :class="{ 'video-mode': videoReady, 'video-background': !videoReady, 'electron-playing': active, 'cursor-hidden': !controlsVisible, 'system-window-controls': hasLinuxSystemControls }" @mousemove="wake" @mouseleave="wake" @click.self="wake">
-      <DanmakuOverlay :comments="danmaku" :position="snapshot?.position||0" :playing="!paused" :speed="snapshot?.speed||1" :enabled="danmakuEnabled" :filter="danmakuFilter" :presentation="danmakuPresentation"/>
-      <SubtitleTools v-if="subtitleTools&&snapshot?.sessionId" :session-id="snapshot.sessionId" :title="snapshot.title" :initial-tab="searchTab" :filter="danmakuFilter" :enabled="danmakuEnabled" @enabled="setDanmakuEnabled" @filter="setDanmakuFilter" @close="subtitleTools=false" @comments="danmaku=$event"/>
-      <PlayerHeader v-show="controlsVisible" :is-mac-os="isMac" :url="url || snapshot?.displayPath || snapshot?.title || ''" :media-title="snapshot?.title || ''" :is-url-modified="!!url" :is-file-loaded="!!active" :is-info-open="infoOpen" hide-playlist :is-playlist-open="false" :is-loading="snapshot?.state === 'loading'" :playback-title-mode="playbackPreferences.playbackTitleMode" :compact-mode-enabled="playbackPreferences.compactModeEnabled" :is-fullscreen="fullscreen" :info="info" :current-time="snapshot?.position || 0" :duration="snapshot?.duration || 0" :is-playing="!paused" :video-bitrate="playbackStats?.videoBitrate ?? 0" :hwdec-current="playbackStats?.hardwareDecoder ?? ''" :stats-rows="statsRows" :playback-speed="snapshot?.speed || 1" :video-tracks="video" :audio-tracks="audio" :sub-tracks="subtitles" @update:url="url = $event" @open-file-picker="choose" @load-file="choose" @toggle-info="infoOpen = !infoOpen" @cast-popover-toggle="toggleCast" @window-error="error = asAppError($event).message" @mousedown="dragPlayerHeader" />
+      <DanmakuOverlay :comments="danmaku" :position="snapshot?.position||0" :playing="!paused && !buffering" :speed="snapshot?.speed||1" :enabled="danmakuEnabled" :filter="danmakuFilter" :presentation="danmakuPresentation"/>
+      <SubtitleTools v-if="subtitleTools&&snapshot?.sessionId" :session-id="snapshot.sessionId" :timeline-revision="snapshot.timelineRevision" :title="snapshot.title" :initial-tab="searchTab" :filter="danmakuFilter" :enabled="danmakuEnabled" @enabled="setDanmakuEnabled" @filter="setDanmakuFilter" @close="subtitleTools=false" @comments="danmaku=$event"/>
+      <PlayerHeader v-show="controlsVisible" :is-mac-os="isMac" :url="url || snapshot?.displayPath || snapshot?.title || ''" :media-title="snapshot?.title || ''" :is-url-modified="!!url" :is-file-loaded="!!active" :is-info-open="infoOpen" hide-playlist :is-playlist-open="false" :is-loading="snapshot?.state === 'loading'" :playback-title-mode="playbackPreferences.playbackTitleMode" :compact-mode-enabled="playbackPreferences.compactModeEnabled" :is-fullscreen="fullscreen" :info="info" :current-time="snapshot?.position || 0" :duration="snapshot?.duration || 0" :is-playing="!paused" :video-bitrate="playbackStats?.videoBitrate ?? 0" :hwdec-current="playbackStats?.hardwareDecoder ?? ''" :stats-rows="statsRows" :playback-speed="snapshot?.speed || 1" :video-tracks="video" :audio-tracks="audio" :sub-tracks="subtitles" @update:url="url = $event" @open-file-picker="choose" @load-file="choose" @toggle-info="infoOpen = !infoOpen" @cast-popover-toggle="toggleCast" @window-error="error = asAppError($event).message" @mousedown.capture="dragPlayerHeader" />
       <ContentLoading v-if="waitingForVideo" class="soia-loading" :label="t('loadingVideo')" />
-      <p v-else-if="snapshot?.state === 'error' && snapshot.error" class="soia-playback-error" role="alert">{{ snapshot.error }}</p>
+      <div v-else-if="snapshot?.state === 'error' && snapshot.error" class="soia-playback-failure">
+        <p class="soia-playback-error" role="alert">{{ snapshot.error }}</p>
+        <PlaybackQueue v-if="snapshot.queueRecoverable && snapshot.queue?.length" :items="snapshot.queue"
+          :current-index="snapshot.queueIndex" @select="control('queue', $event)" />
+      </div>
       <p v-if="osdMessage" class="soia-osd" data-testid="player-osd" role="status">{{ osdMessage }}</p>
       <p v-if="error || danmakuPreferencesError" class="soia-notice" role="alert" @click="error = ''">{{ error || danmakuPreferencesError }}</p>
       <button v-if="skipSegment && !miniMode" class="soia-skip-segment" :disabled="skipPending" @click.stop="skipCurrentServerSegment">
@@ -404,7 +428,8 @@ onUnmounted(() => { window.removeEventListener('keydown', key, true); if (hideTi
 .soia-container.video-background { background: #000; transition: none; }
 .soia-skip-segment{position:absolute;right:32px;bottom:112px;z-index:2040;border-radius:999px;padding:8px 18px;background:rgba(20,22,26,.88);color:#fff;border:1px solid rgba(255,255,255,.25);cursor:pointer}
 .soia-loading{position:absolute;inset:0;pointer-events:none}
-.soia-playback-error { margin: auto; text-align: center; color: #fff; }
+.soia-playback-failure { margin: auto; text-align: center; color: #fff; }
+.soia-playback-failure :deep(.electron-queue-popover) { position: static; margin: 12px auto 0; text-align: left; }
 .soia-osd { position: absolute; top: 68px; left: 50%; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(20, 22, 26, .82); color: #fff; font-size: 13px; font-weight: 500; pointer-events: none; z-index: 2050; backdrop-filter: blur(8px); }
 .soia-notice { position: absolute; bottom: 100px; left: 15%; right: 15%; padding: 16px; background: #161b22e8; color: white; border-radius: 10px; z-index: 2100; text-align: center; }
 </style>

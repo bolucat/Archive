@@ -259,7 +259,7 @@ it('selects a secondary subtitle in settings and preserves it when cycling the p
   const secondary = panel.findAll('label').find(label => label.find('span').exists() && label.get('span').text() === '副字幕')
   await secondary!.get('select').setValue('11')
   await flushPromises()
-  expect(native.playerControl).toHaveBeenCalledWith('session-a', 'subtitleSecondary', undefined, 11)
+  expect(native.playerControl).toHaveBeenCalledWith('session-a', 'subtitleSecondary', undefined, 11, expect.objectContaining({ sessionId: 'session-a' }))
   host.listeners.get('player:state')!({ payload: {
     ...initial, sequence: 2,
     tracks: tracks.map(track => ({ ...track, selected: track.id !== 12 })),
@@ -268,7 +268,7 @@ it('selects a secondary subtitle in settings and preserves it when cycling the p
   await flushPromises()
   keyboard('KeyS', { ctrlKey: true, metaKey: true })
   await flushPromises()
-  expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'subtitle', undefined, 12)
+  expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'subtitle', undefined, 12, expect.objectContaining({ sessionId: 'session-a' }))
   expect((secondary!.get('select').element as HTMLSelectElement).value).toBe('11')
 })
 
@@ -396,7 +396,7 @@ it('uses the live shortcut resolver, respects exact modifiers/input exclusions, 
   keyboard('ArrowRight'); keyboard('KeyL'); keyboard('KeyP', { shiftKey: true }); await flushPromises()
   expect(native.playerControl).not.toHaveBeenCalled()
   keyboard('KeyL', { ctrlKey: true }); await flushPromises()
-  expect(native.playerControl).toHaveBeenCalledWith('session-a', 'seekForward', undefined, undefined)
+  expect(native.playerControl).toHaveBeenCalledWith('session-a', 'seekForward', undefined, undefined, expect.objectContaining({ sessionId: 'session-a' }))
   vi.mocked(native.playerControl).mockClear()
   await view.get('input.top-bar__input').trigger('keydown', { code: 'KeyP' })
   expect(native.playerControl).not.toHaveBeenCalled()
@@ -478,10 +478,10 @@ it('executes all 22 macOS-aligned shortcuts against real player controls and win
   expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'pause', 1, undefined)
 
   keyboard('ArrowRight'); await flushPromises()
-  expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'seekForward', undefined, undefined)
+  expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'seekForward', undefined, undefined, expect.objectContaining({ sessionId: 'session-a' }))
 
   keyboard('ArrowLeft'); await flushPromises()
-  expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'seekBackward', undefined, undefined)
+  expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'seekBackward', undefined, undefined, expect.objectContaining({ sessionId: 'session-a' }))
 
   keyboard('ArrowRight', { shiftKey: true }); await flushPromises()
   expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'next', undefined, undefined)
@@ -490,10 +490,10 @@ it('executes all 22 macOS-aligned shortcuts against real player controls and win
   expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'previous', undefined, undefined)
 
   keyboard('ArrowRight', { metaKey: true }); await flushPromises()
-  expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'nextChapter', undefined, undefined)
+  expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'nextChapter', undefined, undefined, expect.objectContaining({ sessionId: 'session-a' }))
 
   keyboard('ArrowLeft', { metaKey: true }); await flushPromises()
-  expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'previousChapter', undefined, undefined)
+  expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'previousChapter', undefined, undefined, expect.objectContaining({ sessionId: 'session-a' }))
 
   keyboard('KeyS', { metaKey: true }); await flushPromises()
   expect(view.find('.electron-panel-open').exists()).toBe(true)
@@ -534,14 +534,14 @@ it('executes all 22 macOS-aligned shortcuts against real player controls and win
   expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'volume', 0, undefined)
 
   keyboard('KeyA', { ctrlKey: true, metaKey: true }); await flushPromises()
-  expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'audio', undefined, 2)
+  expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'audio', undefined, 2, expect.objectContaining({ sessionId: 'session-a' }))
 
   // Subtitle section: cycleSubtitle, toggleSubtitle
   keyboard('KeyS', { ctrlKey: true, metaKey: true }); await flushPromises()
-  expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'subtitle', undefined, 11)
+  expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'subtitle', undefined, 11, expect.objectContaining({ sessionId: 'session-a' }))
 
   keyboard('KeyG', { ctrlKey: true, metaKey: true }); await flushPromises()
-  expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'subtitle', undefined, -1)
+  expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'subtitle', undefined, -1, expect.objectContaining({ sessionId: 'session-a' }))
 
   // Custom-bound stop shortcut
   storage.set('tauri.playerShortcuts', JSON.stringify({ ...defaultPlayerShortcuts, stop: 'KeyX' }))
@@ -549,5 +549,49 @@ it('executes all 22 macOS-aligned shortcuts against real player controls and win
   vi.mocked(native.playerControl).mockClear()
   keyboard('KeyX'); await flushPromises()
   expect(native.playerControl).toHaveBeenNthCalledWith(1, 'session-a', 'pause', 1, undefined)
-  expect(native.playerControl).toHaveBeenNthCalledWith(2, 'session-a', 'seek', 0, undefined)
+  expect(native.playerControl).toHaveBeenNthCalledWith(2, 'session-a', 'seek', 0, undefined, expect.objectContaining({ sessionId: 'session-a' }))
+})
+
+it('does not rewind the replacement stream when the stop shortcut is still waiting for pause', async () => {
+  await render()
+  storage.set('tauri.playerShortcuts', JSON.stringify({ ...defaultPlayerShortcuts, stop: 'KeyX' }))
+  window.dispatchEvent(new StorageEvent('storage', { key: 'tauri.playerShortcuts' }))
+  let finishPause!: () => void
+  vi.mocked(native.playerControl).mockImplementationOnce(() => new Promise<void>(resolve => { finishPause = resolve }))
+  keyboard('KeyX')
+  expect(native.playerControl).toHaveBeenCalledExactlyOnceWith('session-a', 'pause', 1, undefined)
+  host.listeners.get('player:state')!({ payload: { ...initial, sequence: 2, timelineRevision: 2 } })
+  await flushPromises()
+  finishPause()
+  await flushPromises()
+  expect(native.playerControl).toHaveBeenCalledTimes(1)
+})
+
+it.each([
+  { name: 'queue entry', change: { itemId: 'video-b', queueIndex: 1 } },
+  { name: 'same-item stream', change: { timelineRevision: 2 } },
+])('discards a drag started on the previous $name and still accepts a new seek', async ({ change }) => {
+  const view = await render()
+  const slider = view.get<HTMLInputElement>('input[aria-label="播放进度"]')
+  await slider.trigger('pointerdown')
+  slider.element.value = '50'
+  await slider.trigger('input')
+  const changed = { ...initial, ...change, sequence: 2 }
+  host.listeners.get('player:state')!({ payload: changed })
+  await flushPromises()
+  const seekCalls = () => vi.mocked(native.playerControl).mock.calls.filter(([, action]) => action === 'seek')
+  await slider.trigger('keydown', { key: 'Shift' })
+  const arrow = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })
+  slider.element.dispatchEvent(arrow)
+  expect(arrow.defaultPrevented).toBe(true)
+  slider.element.value = '55'
+  await slider.trigger('input')
+  window.dispatchEvent(new Event('pointerup'))
+  await slider.trigger('change')
+  expect(seekCalls()).toHaveLength(0)
+  await slider.trigger('keydown', { key: 'End' })
+  slider.element.value = '100'
+  await slider.trigger('input')
+  await slider.trigger('change')
+  expect(seekCalls()).toEqual([['session-a', 'seek', 100, undefined, changed]])
 })

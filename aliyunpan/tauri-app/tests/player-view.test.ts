@@ -5,16 +5,21 @@ import Player from '@/entries/player/App.vue'
 import type { PlayerSnapshot } from '@/platform/contracts'
 import * as native from '@/platform/native'
 let listener: (event: { payload: PlayerSnapshot }) => void
-const { startDragging } = vi.hoisted(() => ({ startDragging: vi.fn(async () => undefined) }))
+const { isFullscreen } = vi.hoisted(() => ({ isFullscreen: vi.fn(async () => false) }))
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async (_name, callback) => { if (_name === 'player:state') listener = callback; return vi.fn() }) }))
 vi.mock('@/platform/native', async original => ({ ...await original<typeof import('@/platform/native')>(), isNative: () => true, playerState: vi.fn(), playerControl: vi.fn(), nativeCall: vi.fn() }))
-vi.mock('@tauri-apps/api/window', () => ({ getCurrentWindow: () => ({ isFullscreen: async () => false, isMaximized: async () => false, onResized: async () => vi.fn(), startDragging }) }))
+vi.mock('@tauri-apps/api/window', () => ({ getCurrentWindow: () => ({ isFullscreen, isMaximized: async () => false, onResized: async () => vi.fn() }) }))
 vi.mock('vue-sonner', () => ({ Toaster: { template: '<div />' } }))
 const initial: PlayerSnapshot = { schemaVersion: 1, sessionId: 'session-a', itemId: 'video-a', sourceId: 'source-a', title: 'video.mp4', displayPath: '/Users/tester/Videos/video.mp4', state: 'paused', position: 2, duration: 10, volume: 70, speed: 1, tracks: [], videoWidth: 640, videoHeight: 360, queueIndex: 0, queueLength: 1, error: null, runtime: '/runtime', embedded: true, sequence: 1 }
 afterEach(()=>vi.unstubAllGlobals())
 beforeEach(() => { vi.stubGlobal('localStorage',{getItem:()=>null,setItem:vi.fn()}); vi.clearAllMocks(); vi.mocked(native.playerState).mockResolvedValue(initial) })
-it('drags the Windows player header and readonly title while leaving controls interactive', async () => {
-  vi.stubGlobal('navigator', { userAgent: 'Windows NT', platform: 'Win32' })
+it.each([
+  { userAgent: 'Windows NT', platform: 'Win32' },
+  { userAgent: 'Macintosh', platform: 'MacIntel' },
+  { userAgent: 'Linux', platform: 'Linux x86_64' },
+])('drags the $platform player header and readonly title while leaving controls interactive', async platform => {
+  vi.stubGlobal('navigator', platform)
+  const dragCalls = () => vi.mocked(native.nativeCall).mock.calls.filter(([cmd]) => cmd === 'player_start_window_drag')
   const wrapper = mount(Player, { global: { plugins: [createPinia()] } })
   try {
     await flushPromises()
@@ -22,19 +27,83 @@ it('drags the Windows player header and readonly title while leaving controls in
     const title = header.get('input')
     await header.get('button[title="Open File"]').trigger('mousedown', { button: 0 })
     await title.trigger('mousedown', { button: 2 })
-    expect(startDragging).not.toHaveBeenCalled()
+    await title.trigger('mousedown', { button: 0, ctrlKey: true })
+    expect(dragCalls()).toHaveLength(0)
     await header.trigger('mousedown', { button: 0 })
     await title.trigger('mousedown', { button: 0 })
-    expect(startDragging).toHaveBeenCalledTimes(2)
+    expect(dragCalls()).toHaveLength(2)
     listener({ payload: { ...initial, state: 'idle', sequence: 2 } })
     await flushPromises()
     expect((title.element as HTMLInputElement).readOnly).toBe(false)
     await title.trigger('mousedown', { button: 0 })
-    expect(startDragging).toHaveBeenCalledTimes(2)
+    expect(dragCalls()).toHaveLength(2)
   } finally {
     wrapper.unmount()
   }
 })
+it('does not drag the fullscreen player', async () => {
+  isFullscreen.mockResolvedValueOnce(true)
+  const wrapper = mount(Player, { global: { plugins: [createPinia()] } })
+  try {
+    await flushPromises()
+    await wrapper.get('.top-bar').trigger('mousedown', { button: 0 })
+    expect(native.nativeCall).not.toHaveBeenCalledWith('player_start_window_drag')
+  } finally {
+    wrapper.unmount()
+  }
+})
+
+it('shows a buffering overlay over the current frame and preserves the pause control', async () => {
+  const ready = { ...initial, state: 'playing', videoReady: true } satisfies PlayerSnapshot
+  vi.mocked(native.playerState).mockResolvedValue(ready)
+  const wrapper = mount(Player, { global: { plugins: [createPinia()] } })
+  try {
+    await flushPromises()
+    expect(wrapper.find('.soia-loading').exists()).toBe(false)
+
+    listener({ payload: { ...ready, buffering: true, sequence: 2 } })
+    await flushPromises()
+    expect(wrapper.find('.soia-loading').exists()).toBe(true)
+    expect(wrapper.get('.soia-container').classes()).toContain('video-mode')
+    expect(wrapper.get('.soia-container').classes()).not.toContain('video-background')
+    await wrapper.get('button[title="暂停"]').trigger('click')
+    expect(native.playerControl).toHaveBeenCalledWith(ready.sessionId, 'pause', 1, undefined)
+
+    listener({ payload: { ...ready, state: 'paused', buffering: true, sequence: 3 } })
+    await flushPromises()
+    expect(wrapper.find('.soia-loading').exists()).toBe(false)
+    listener({ payload: { ...ready, buffering: false, sequence: 4 } })
+    listener({ payload: { ...ready, buffering: true, sequence: 2 } })
+    await flushPromises()
+    expect(wrapper.find('.soia-loading').exists()).toBe(false)
+    expect(wrapper.get('.soia-container').classes()).toContain('video-mode')
+  } finally {
+    wrapper.unmount()
+  }
+})
+
+it('keeps episode selection available after a recoverable queue error', async () => {
+  const queue = [{itemId: 'a', title: 'First'}, {itemId: 'b', title: 'Unavailable'}]
+  vi.mocked(native.playerState).mockResolvedValue({ ...initial, queue, queueLength: queue.length })
+  const wrapper = mount(Player, { global: { plugins: [createPinia()] } })
+  try {
+    await flushPromises()
+    const failure: PlayerSnapshot = { ...initial, queue, queueLength: queue.length, queueIndex: 1,
+      error: 'The source is unavailable', state: 'error', sessionId: 'failed-item', sequence: 2 }
+    listener({ payload: { ...failure, queueRecoverable: true } })
+    await flushPromises()
+    expect(wrapper.get('.soia-playback-error[role="alert"]').text()).toBe(failure.error)
+    await wrapper.get('[role="option"][title="First"]').trigger('click')
+    expect(native.playerControl).toHaveBeenCalledWith('failed-item', 'queue', 0, undefined)
+
+    listener({ payload: { ...failure, sequence: 3 } })
+    await flushPromises()
+    expect(wrapper.find('[role="listbox"]').exists()).toBe(false)
+  } finally {
+    wrapper.unmount()
+  }
+})
+
 it('sends play controls with the current session and rejects an older event', async () => {
   const wrapper = mount(Player, { global: { plugins: [createPinia()] } }); await flushPromises()
   listener({ payload: { ...initial, sequence: 3, sessionId: 'session-b' } }); await flushPromises()
@@ -93,6 +162,52 @@ it('sends play controls with the current session and rejects an older event', as
   await gear().trigger('click')
   expect(option('更多 BoxPlayer 控制')).toBeUndefined()
   wrapper.unmount()
+})
+
+it('only mounts nearby playback queue rows and navigates by absolute index', async () => {
+  const items = Array.from({ length: 5000 }, (_, index) => ({ itemId: String(index), title: `Episode ${index}` }))
+  const playing = { ...initial, queue: items, queueIndex: 2500, queueLength: items.length, queueRevision: 'big' }
+  vi.mocked(native.playerState).mockResolvedValue(playing)
+  const wrapper = mount(Player, { attachTo: document.body, global: { plugins: [createPinia()] } })
+  try {
+    await flushPromises()
+    const toggle = wrapper.get('.electron-queue-toggle')
+    await toggle.trigger('click')
+    const list = wrapper.get<HTMLElement>('[role="listbox"]')
+    const active = () => list.get(`[id="${list.attributes('aria-activedescendant')}"]`)
+    expect(list.findAll('[role="option"]').length).toBeLessThan(20)
+    expect(active().text()).toBe('Episode 2500')
+    expect(active().attributes('aria-selected')).toBe('true')
+
+    list.element.focus()
+    await list.trigger('keydown', { key: 'End', code: 'End' })
+    expect(active().text()).toBe('Episode 4999')
+    expect(active().attributes('aria-posinset')).toBe('5000')
+    expect(active().attributes('aria-setsize')).toBe('5000')
+    expect(active().attributes('aria-selected')).toBe('false')
+    await list.trigger('keydown', { key: 'ArrowUp', code: 'ArrowUp' })
+    expect(active().text()).toBe('Episode 4998')
+    expect(native.playerControl).not.toHaveBeenCalled()
+    await list.trigger('keydown', { key: ' ', code: 'Space' })
+    expect(native.playerControl).toHaveBeenCalledExactlyOnceWith(playing.sessionId, 'queue', 4998, undefined)
+
+    listener({ payload: { ...playing, queue: undefined, queueIndex: 4998, sequence: 2 } })
+    await flushPromises()
+    expect(active().attributes('aria-selected')).toBe('true')
+    await list.trigger('keydown', { key: 'Escape', code: 'Escape' })
+    expect(wrapper.find('[role="listbox"]').exists()).toBe(false)
+    expect(document.activeElement).toBe(toggle.element)
+    await toggle.trigger('click')
+    expect(wrapper.get('.electron-queue-option[aria-current="true"]').text()).toBe('Episode 4998')
+
+    const reopened = wrapper.get<HTMLElement>('[role="listbox"]')
+    reopened.element.scrollTop = 0
+    await reopened.trigger('scroll')
+    await reopened.get('[aria-posinset="1"]').trigger('click')
+    expect(native.playerControl).toHaveBeenLastCalledWith(playing.sessionId, 'queue', 0, undefined)
+  } finally {
+    wrapper.unmount()
+  }
 })
 
 it('keeps the same playback controls when opening a catalog item after a direct file', async () => {
@@ -213,8 +328,8 @@ it('switches primary and secondary subtitles directly from the playback controls
     expect(secondary.element.value).toBe('-1')
     await primary.setValue('11')
     await secondary.setValue('12')
-    expect(native.playerControl).toHaveBeenCalledWith('session-a', 'subtitle', undefined, 11)
-    expect(native.playerControl).toHaveBeenCalledWith('session-a', 'subtitleSecondary', undefined, 12)
+    expect(native.playerControl).toHaveBeenCalledWith('session-a', 'subtitle', undefined, 11, expect.objectContaining({ itemId: 'video-a' }))
+    expect(native.playerControl).toHaveBeenCalledWith('session-a', 'subtitleSecondary', undefined, 12, expect.objectContaining({ itemId: 'video-a' }))
     listener({ payload: {
       ...initial, sequence: 2,
       tracks: tracks.map(track => ({ ...track, selected: track.id !== 10 })),
@@ -227,5 +342,57 @@ it('switches primary and secondary subtitles directly from the playback controls
     expect(wrapper.find('.electron-subtitle-popover').exists()).toBe(false)
   } finally {
     wrapper.unmount()
+  }
+})
+
+it.each([
+  { name: 'changes the visible quality', next: { cloudQuality: 'LD', timelineRevision: 2 } },
+  { name: 'keeps the same visible quality', next: { timelineRevision: 2 } },
+  { name: 'updates progress on the original stream', next: { position: 4 } },
+])('keeps the two subtitle commands on the original stream when playback $name', async ({ next }) => {
+  const playing: PlayerSnapshot = {
+    ...initial, cloudQuality: 'original', timelineRevision: 1,
+    tracks: [{ id: 10, kind: 'sub', title: '中文', language: 'zh', selected: true }],
+  }
+  vi.mocked(native.playerState).mockResolvedValue(playing)
+  const wrapper = mount(Player, { global: { plugins: [createPinia()] } })
+  try {
+    await flushPromises()
+    let finishDisable!: () => void
+    vi.mocked(native.playerControl).mockImplementationOnce(() => new Promise<void>(resolve => { finishDisable = resolve }))
+    await wrapper.get('.electron-window-actions button[aria-label="字幕轨道"]').trigger('click')
+    const [, secondary] = wrapper.get('.electron-subtitle-popover').findAll('select')
+    await secondary.setValue('10')
+    expect(native.playerControl).toHaveBeenCalledTimes(1)
+    listener({ payload: { ...playing, ...next, sequence: 2 } })
+    await flushPromises()
+    finishDisable()
+    await flushPromises()
+    expect(native.playerControl).toHaveBeenCalledTimes(next.timelineRevision === undefined ? 2 : 1)
+    if (next.timelineRevision === undefined) {
+      expect(native.playerControl).toHaveBeenLastCalledWith('session-a', 'subtitleSecondary', undefined, 10, playing)
+    }
+  } finally {
+    wrapper.unmount()
+  }
+})
+
+it('keeps one snapshot read in flight and ignores duplicate and out-of-order snapshots', async () => {
+  vi.useFakeTimers()
+  let finishRead!: (value: PlayerSnapshot) => void
+  vi.mocked(native.playerState).mockReturnValue(new Promise(resolve => { finishRead = resolve }))
+  const wrapper = mount(Player, { global: { plugins: [createPinia()] } })
+  try {
+    await flushPromises()
+    await vi.advanceTimersByTimeAsync(3_000)
+    expect(native.playerState).toHaveBeenCalledTimes(1)
+    listener({ payload: { ...initial, displayPath: undefined, title: 'Current', sequence: 3 } })
+    finishRead({ ...initial, displayPath: undefined, title: 'Old', sequence: 2 })
+    listener({ payload: { ...initial, displayPath: undefined, title: 'Duplicate', sequence: 3 } })
+    await flushPromises()
+    expect((wrapper.get('input.top-bar__input').element as HTMLInputElement).value).toBe('Current')
+  } finally {
+    wrapper.unmount()
+    vi.useRealTimers()
   }
 })

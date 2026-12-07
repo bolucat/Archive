@@ -1,11 +1,555 @@
 use super::*;
 use crate::gateway::tests::{fixture, gateway, media};
 
+/// Unlike the libmpv tests below, cancellation only needs the real gateway and worker.
+#[test]
+fn stopping_a_waiting_worker_drops_its_gateway_resolution() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    struct ObserveDrop(Arc<AtomicBool>);
+    impl Drop for ObserveDrop {
+        fn drop(&mut self) {
+            self.0.store(true, Ordering::SeqCst);
+        }
+    }
+
+    let runtime = tokio::runtime::Runtime::new().unwrap();
+    let (old_started, started) = mpsc::channel();
+    let dropped = Arc::new(AtomicBool::new(false));
+    let refresh_dropped = dropped.clone();
+    let gateway = Gateway::new(Arc::new(move |mut item| {
+        let dropped = refresh_dropped.clone();
+        let old_started = old_started.clone();
+        Box::pin(async move {
+            if item.file_id == "old" {
+                let _guard = ObserveDrop(dropped);
+                old_started.send(()).unwrap();
+                // If the worker waits for its resolver, stop can only join after this delay.
+                tokio::time::sleep(Duration::from_secs(2)).await;
+            }
+            item.url = format!("http://127.0.0.1:8080/{}", item.file_id);
+            Ok(item)
+        })
+    })).unwrap();
+    let mut old = media("http://127.0.0.1:8080", "/old");
+    old.file_id = "old".into();
+    old.url = "boxplayer-queue:".into();
+    let cancel = CancellationToken::new();
+    let thread_cancel = cancel.clone();
+    let thread_gateway = gateway.clone();
+    let handle = runtime.handle().clone();
+    let (sender, _receiver) = mpsc::channel();
+    let (result, resolved) = mpsc::channel();
+    let thread = std::thread::spawn(move || {
+        let resolution = handle.block_on(source_or_stop(
+            &thread_cancel, thread_gateway.resolve_queue_item(old),
+        ));
+        result.send(resolution).unwrap();
+    });
+
+    started.recv_timeout(Duration::from_secs(2)).unwrap();
+    let stop_at = Instant::now();
+    let queue = Arc::new(queue_load::QueueLoads::new(cancel.clone(), 0, 1));
+    Worker { sender, thread, cancel, queue }.stop();
+    let elapsed = stop_at.elapsed();
+    println!("Joining the worker with a pending 2 s source took {elapsed:?}");
+    assert_eq!(resolved.recv().unwrap().unwrap_err().code, "PLAYER_STOPPED");
+    assert!(dropped.load(Ordering::SeqCst));
+    assert!(elapsed < Duration::from_secs(1), "stop waited {:?} for the old source", elapsed);
+
+    let mut new = media("http://127.0.0.1:8080", "/new");
+    new.file_id = "new".into();
+    new.url = "boxplayer-queue:".into();
+    let replacement = runtime.block_on(source_or_stop(
+        &CancellationToken::new(), gateway.resolve_queue_item(new),
+    )).unwrap();
+    assert_eq!(replacement.file_id, "new");
+    assert_eq!(replacement.url, "http://127.0.0.1:8080/new");
+    assert_eq!(runtime.block_on(gateway.test_resource_count()), 0);
+}
+
 fn test_mpv_runtime() -> PathBuf {
     if let Some(dir) = std::env::var_os("BOXPLAYER_MPV_RUNTIME") {
         return PathBuf::from(dir);
     }
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.local/runtime/macos")
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "Requires prepared libmpv runtime; verifies delayed and cancelled subtitles"]
+async fn libmpv_sidecars_allow_playback_and_respect_selection_and_replacement() {
+    use axum::{http::{HeaderMap, StatusCode}, response::IntoResponse, routing::get, Router};
+
+    let fixture = fixture().await;
+    let gateway = gateway(&fixture);
+    let video = gateway.register(media(&fixture.base, "/media")).await.unwrap();
+    let mut next_media = media(&fixture.base, "/media");
+    next_media.file_id = "next".into();
+    let replacement = gateway.register(next_media).await.unwrap();
+    let received = Arc::new(tokio::sync::Semaphore::new(0));
+    let requests = received.clone();
+    let router = Router::new().route("/sidecar.srt", get(move |headers: HeaderMap| {
+        let requests = requests.clone();
+        async move {
+            if headers.get("authorization").and_then(|value| value.to_str().ok()) != Some("Bearer test-account") {
+                return StatusCode::FORBIDDEN.into_response();
+            }
+            requests.add_permits(1);
+            tokio::time::sleep(Duration::from_secs(2)).await;
+            ([("content-type", "application/x-subrip")],
+                "1\n00:00:00,000 --> 00:00:10,000\nDelayed fixture\n").into_response()
+        }
+    }));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let mut subtitle = media(&base, "/sidecar.srt");
+    subtitle.file_id = "sidecar".into();
+    let candidate = Subtitle { title: "Delayed fixture".into(), media: subtitle };
+
+    for mode in ["automatic", "manual off", "replacement"] {
+        let mut player = ffi::Mpv::new(&test_mpv_runtime(), None).unwrap();
+        let mut sidecars = Sidecars::default();
+        let cancel = CancellationToken::new();
+        player.load_media(&video, false).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(12);
+        loop {
+            if unsafe { player.wait(0.02).as_ref() }.is_some_and(|event| event.id == 8) { break; }
+            assert!(Instant::now() < deadline, "FILE_LOADED was not delivered");
+        }
+
+        let loaded_at = Instant::now();
+        sidecars.primary = Some(SidecarSelection::First);
+        if mode == "automatic" {
+            let found = candidate.clone();
+            sidecars.start(gateway.clone(), &cancel, vec![], Some(Box::pin(async move {
+                tokio::time::sleep(Duration::from_millis(250)).await;
+                vec![found]
+            })));
+        } else {
+            sidecars.start(gateway.clone(), &cancel, vec![candidate.clone()], None);
+        }
+        player.set("pause", "no").unwrap();
+        let mut acted = false;
+        let mut advanced = false;
+        loop {
+            sidecars.poll(&mut player);
+            if let Some(event) = unsafe { player.wait(0.02).as_ref() } {
+                if event.id == ffi::EVENT_COMMAND_REPLY {
+                    sidecars.complete(&mut player, event.userdata, event.error >= 0);
+                }
+            }
+            if !advanced && player.number("time-pos").is_some_and(|pos| pos > 0.08) {
+                advanced = true;
+                println!("{mode}: video advanced in {:.2}ms", loaded_at.elapsed().as_secs_f64() * 1000.0);
+                assert!(loaded_at.elapsed() < Duration::from_millis(1600));
+                assert!(!tracks(&player).iter().any(|track| track.kind == "sub"));
+            }
+            if advanced && !acted {
+                if let Ok(request) = received.try_acquire() {
+                    request.forget();
+                    acted = true;
+                    if mode == "manual off" {
+                        player.set("sid", "no").unwrap();
+                        sidecars.primary = None;
+                    } else if mode == "replacement" {
+                        sidecars.reset(&mut player);
+                        player.load_media(&replacement, false).unwrap();
+                        player.set("pause", "no").unwrap();
+                    }
+                }
+            }
+            if acted && mode == "replacement" {
+                assert!(!tracks(&player).iter().any(|track| track.kind == "sub"));
+                if player.string("path").as_deref() == Some(replacement.as_str())
+                    && player.number("time-pos").is_some_and(|pos| pos > 2.1)
+                {
+                    break;
+                }
+            } else if acted && tracks(&player).iter().any(|track| {
+                track.kind == "sub" && track.title == candidate.title &&
+                track.selected == (mode == "automatic")
+            }) {
+                println!("{mode}: subtitle delivered in {:.2}ms", loaded_at.elapsed().as_secs_f64() * 1000.0);
+                break;
+            }
+            assert!(Instant::now() < deadline, "{mode}: subtitle selection or queue transition did not finish");
+        }
+        sidecars.reset(&mut player);
+        drop(player);
+        let cleanup_deadline = Instant::now() + Duration::from_secs(2);
+        while gateway.test_resource_count().await != 2 {
+            assert!(Instant::now() < cleanup_deadline, "subtitle gateway lease was not released");
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    }
+    gateway.revoke(&replacement).await;
+    gateway.revoke(&video).await;
+    server.abort();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "Requires prepared libmpv runtime and the authenticated fixture"]
+async fn libmpv_uses_server_resume_then_preserves_local_history() {
+    let fixture = fixture().await;
+    let gateway = gateway(&fixture);
+    let media = media(&fixture.base, "/media");
+    let url = gateway.register(media.clone()).await.unwrap();
+    let item = PlayItem {
+        direct_file: false,
+        title: "Resume fixture".into(),
+        media,
+        subtitles: vec![],
+        subtitle_discovery: None,
+        tracks: None,
+        server_resume: Some(ServerResume { position: 15.321, duration: 30.0 }),
+    };
+    let profile = tempfile::tempdir().unwrap();
+    let library = Library::open(profile.path()).unwrap();
+    let settings = crate::settings::PlaybackPreferences {
+        resume_offset_seconds: 2,
+        ..Default::default()
+    };
+    for (local, expected) in [(None, 13.321_f64), (Some(7.0), 5.0)] {
+        if let Some(position) = local {
+            library.save_position(&Position {
+                key: item.media.key(),
+                position,
+                duration: 30.0,
+            }).unwrap();
+        }
+        let start = resume_position(&settings, &library, &item, &item.media).unwrap();
+        assert!((start - expected).abs() < 0.001);
+        let mut mpv = ffi::Mpv::new(&test_mpv_runtime(), None).unwrap();
+        mpv.set("start", &start.to_string()).unwrap();
+        mpv.load_media(&url, false).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        loop {
+            mpv.wait(0.02);
+            if mpv.number("width").is_some_and(|width| width > 0.0)
+                && mpv.number("time-pos").is_some_and(|p| (p - expected).abs() < 0.15)
+            {
+                break;
+            }
+            assert!(Instant::now() < deadline, "libmpv position is {:?}, expected {expected}", mpv.number("time-pos"));
+        }
+        assert_eq!(mpv.flag("pause"), Some(true));
+        println!("Decoded authenticated video at {:.3}s (local history: {local:?})", mpv.number("time-pos").unwrap());
+    }
+    gateway.revoke(&url).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "Requires prepared libmpv runtime; interrupts an authenticated video after playback starts"]
+async fn libmpv_continues_playing_after_an_upstream_connection_drops() {
+    use axum::{
+        body::{Body, Bytes}, http::{HeaderMap, StatusCode}, response::Response, routing::get,
+        Router,
+    };
+    use crate::gateway::{tests::SAMPLE, Gateway};
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    const CUT: usize = 120_000;
+    let stop_upstream = Arc::new(tokio::sync::Notify::new());
+    let resumed = Arc::new(AtomicBool::new(false));
+    let upstream = Router::new().route("/video", get({
+        let stop_upstream = stop_upstream.clone();
+        let resumed = resumed.clone();
+        move |headers: HeaderMap| {
+            let stop_upstream = stop_upstream.clone();
+            let resumed = resumed.clone();
+            async move {
+                assert_eq!(headers["authorization"], "Bearer test-account");
+                let end = SAMPLE.len() - 1;
+                let mut response = Response::builder()
+                    .header("accept-ranges", "bytes")
+                    .header("content-type", "video/mp4")
+                    .header("etag", "\"sample-video\"");
+                if let Some(if_range) = headers.get("if-range") {
+                    assert_eq!(if_range, "\"sample-video\"");
+                    assert_eq!(headers["range"], format!("bytes={CUT}-{end}"));
+                    resumed.store(true, Ordering::SeqCst);
+                    return response.status(StatusCode::PARTIAL_CONTENT)
+                        .header("content-length", SAMPLE.len() - CUT)
+                        .header("content-range", format!("bytes {CUT}-{end}/{}", SAMPLE.len()))
+                        .body(Body::from(&SAMPLE[CUT..])).unwrap();
+                }
+                if let Some(range) = headers.get("range") {
+                    assert_eq!(range, "bytes=0-");
+                    response = response.status(StatusCode::PARTIAL_CONTENT)
+                        .header("content-range", format!("bytes 0-{end}/{}", SAMPLE.len()));
+                }
+                let stream = async_stream::stream! {
+                    yield Ok::<_, std::io::Error>(Bytes::from_static(&SAMPLE[..CUT]));
+                    stop_upstream.notified().await;
+                    yield Err(std::io::Error::from(std::io::ErrorKind::ConnectionReset));
+                };
+                response.header("content-length", SAMPLE.len()).body(Body::from_stream(stream)).unwrap()
+            }
+        }
+    }));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let server = tokio::spawn(async move { axum::serve(listener, upstream).await.unwrap() });
+    let gateway = Gateway::new(Arc::new(|media| Box::pin(async move { Ok(media) }))).unwrap();
+    let url = gateway.register(media(&format!("http://{address}"), "/video")).await.unwrap();
+    let mut mpv = ffi::Mpv::new(&test_mpv_runtime(), None).unwrap();
+    mpv.set("cache-pause-initial", "no").unwrap();
+    mpv.load_media(&url, false).unwrap();
+    mpv.set("pause", "no").unwrap();
+    let deadline = Instant::now() + Duration::from_secs(15);
+    while !mpv.number("time-pos").is_some_and(|position| position >= 0.4) {
+        assert!(Instant::now() < deadline, "Video did not start from the upstream prefix");
+        mpv.wait(0.02);
+    }
+    assert!(mpv.number("width").is_some_and(|width| width > 0.0));
+    let interrupted_at = mpv.number("time-pos").unwrap();
+    let interruption = Instant::now();
+    stop_upstream.notify_one();
+    while !mpv.number("time-pos").is_some_and(|position| position >= 6.0) {
+        assert!(Instant::now() < deadline, "Playback did not reach video beyond the prefix");
+        mpv.wait(0.02);
+    }
+    assert!(resumed.load(Ordering::SeqCst));
+    println!("Playback crossed cut at {CUT} bytes: {interrupted_at:.3}s to {:.3}s in {}ms",
+        mpv.number("time-pos").unwrap(), interruption.elapsed().as_millis());
+    drop(mpv);
+    gateway.revoke(&url).await;
+    server.abort();
+}
+
+#[test]
+#[ignore = "Requires the staged playback runtime"]
+fn mpv_notifies_when_chapters_and_subtitle_tracks_change() {
+    let temporary = tempfile::tempdir().unwrap();
+    let video = temporary.path().join("video.y4m");
+    let metadata = temporary.path().join("chapters.ffmetadata");
+    let subtitle = temporary.path().join("sidecar.srt");
+    let mut frames = b"YUV4MPEG2 W16 H16 F25:1 Ip A1:1 C420jpeg\n".to_vec();
+    for _ in 0..100 {
+        frames.extend_from_slice(b"FRAME\n");
+        frames.extend_from_slice(&[128; 384]);
+    }
+    std::fs::write(&video, frames).unwrap();
+    std::fs::write(
+        &metadata,
+        ";FFMETADATA1\n[CHAPTER]\nTIMEBASE=1/1000\nSTART=0\nEND=4000\ntitle=Test chapter\n",
+    ).unwrap();
+    std::fs::write(
+        &subtitle,
+        "1\n00:00:00,000 --> 00:00:02,000\nTest subtitle\n",
+    )
+    .unwrap();
+    let mut mpv = ffi::Mpv::new(&test_mpv_runtime(), None).unwrap();
+    mpv.set("pause", "yes").unwrap();
+    mpv.set("chapters-file", metadata.to_str().unwrap()).unwrap();
+    assert!(mpv.observe_changes("track-list", TRACK_LIST_OBSERVER));
+    assert!(mpv.observe_changes("chapter-list", CHAPTER_LIST_OBSERVER));
+
+    let drain_events = |mpv: &mut ffi::Mpv| {
+        while unsafe { mpv.wait(0.0).as_ref() }.is_some_and(|event| event.id != 0) {}
+    };
+    let await_update = |mpv: &mut ffi::Mpv, observer, visible: &dyn Fn(&ffi::Mpv) -> bool| {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let mut notified = false;
+        while Instant::now() < deadline {
+            if let Some(event) = unsafe { mpv.wait(0.025).as_ref() } {
+                notified |= event.id == ffi::EVENT_PROPERTY_CHANGE && event.userdata == observer;
+            }
+            if notified && visible(mpv) {
+                return;
+            }
+        }
+        panic!("libmpv observer {observer} did not notify for the expected metadata");
+    };
+
+    drain_events(&mut mpv);
+    mpv.load_media(video.to_str().unwrap(), false).unwrap();
+    await_update(&mut mpv, CHAPTER_LIST_OBSERVER, &|mpv| panel::chapters(mpv).len() == 1);
+    assert_eq!(
+        serde_json::to_value(panel::chapters(&mpv)).unwrap()[0]["title"],
+        "Test chapter"
+    );
+
+    drain_events(&mut mpv);
+    mpv.command(&["sub-add", subtitle.to_str().unwrap(), "select"]).unwrap();
+    await_update(&mut mpv, TRACK_LIST_OBSERVER, &|mpv| {
+        tracks(mpv).iter().any(|track| track.kind == "sub" && track.selected)
+    });
+    let track_id = tracks(&mpv)
+        .into_iter()
+        .find(|track| track.kind == "sub")
+        .unwrap()
+        .id;
+
+    drain_events(&mut mpv);
+    mpv.set("sid", "no").unwrap();
+    await_update(&mut mpv, TRACK_LIST_OBSERVER, &|mpv| {
+        tracks(mpv).iter().any(|track| track.kind == "sub" && !track.selected)
+    });
+
+    drain_events(&mut mpv);
+    mpv.command(&["sub-remove", &track_id.to_string()]).unwrap();
+    await_update(&mut mpv, TRACK_LIST_OBSERVER, &|mpv| {
+        tracks(mpv).iter().all(|track| track.kind != "sub")
+    });
+
+    drain_events(&mut mpv);
+    mpv.set("chapters-file", "").unwrap();
+    mpv.load_media(video.to_str().unwrap(), false).unwrap();
+    await_update(&mut mpv, CHAPTER_LIST_OBSERVER, &|mpv| panel::chapters(mpv).is_empty());
+}
+
+#[test]
+#[ignore = "Requires the staged playback runtime and BOXPLAYER_TEST_BLURAY_ISO"]
+fn local_iso_uses_disc_timing_and_falls_back_for_non_bluray_media() {
+    let disc = std::env::var("BOXPLAYER_TEST_BLURAY_ISO").unwrap();
+    let mut mpv = ffi::Mpv::new(&test_mpv_runtime(), None).unwrap();
+    let native_bluray = mpv.string("options/bluray-device").is_some();
+    let wait_for_file = |mpv: &mut ffi::Mpv| {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while Instant::now() < deadline {
+            let event = mpv.wait(0.05);
+            if !event.is_null() {
+                let event = unsafe { &*event };
+                if matches!(event.id, 7 | 8) {
+                    return (event.id, (!event.data.is_null() && event.id == 7).then(|| {
+                        let end = unsafe { &*event.data.cast::<ffi::EndFile>() };
+                        (end.error, end.playlist_entry_id)
+                    }));
+                }
+            }
+        }
+        panic!("Expected a file load or failure event");
+    };
+
+    mpv.load_media(&disc, false).unwrap();
+    assert_eq!(wait_for_file(&mut mpv), (8, None));
+    let path = mpv.string("path").unwrap();
+    assert!(path.starts_with(if native_bluray { "bd://" } else { "boxplayer-bluray://" }));
+    let duration = mpv.number("duration").unwrap();
+    assert!(duration >= 4.0);
+    mpv.command(&["seek", "1", "absolute+exact"]).unwrap();
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        mpv.wait(0.05);
+        if mpv.number("time-pos").is_some_and(|position| (0.9..1.2).contains(&position)) {
+            break;
+        }
+        assert!(Instant::now() < deadline, "Blu-ray seek did not reach one second");
+    }
+
+    let temporary = tempfile::tempdir().unwrap();
+    let path = temporary.path().join("fallback sample.iso");
+    let mut fixture = b"YUV4MPEG2 W16 H16 F25:1 Ip A1:1 C420jpeg\n".to_vec();
+    for _ in 0..50 {
+        fixture.extend_from_slice(b"FRAME\n");
+        fixture.extend_from_slice(&[128; 384]);
+    }
+    std::fs::write(&path, fixture).unwrap();
+    // A fresh client isolates the expected load error from the prior disc's stop event.
+    let mut mpv = ffi::Mpv::new(&test_mpv_runtime(), None).unwrap();
+    mpv.load_media(path.to_str().unwrap(), false).unwrap();
+    let (event, end) = wait_for_file(&mut mpv);
+    assert_eq!(event, 7);
+    let (error, entry) = end.unwrap();
+    assert_eq!(error, ffi::ERROR_LOADING_FAILED);
+    assert!(!mpv.retry_non_bluray_iso(entry + 1).unwrap());
+    assert!(mpv.retry_non_bluray_iso(entry).unwrap());
+    assert!(!mpv.retry_non_bluray_iso(entry).unwrap());
+    assert_eq!(wait_for_file(&mut mpv), (8, None));
+    assert_eq!(mpv.string("file-format").as_deref(), Some("yuv4mpegpipe"));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "Requires the staged playback runtime and BOXPLAYER_TEST_BLURAY_ISO"]
+async fn remote_iso_uses_authenticated_gateway_ranges_and_decodes() {
+    use axum::{body::Bytes, http::{HeaderMap, StatusCode}, response::IntoResponse, routing::get, Router};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    let path = std::env::var("BOXPLAYER_TEST_BLURAY_ISO").unwrap();
+    let bytes = Bytes::from(std::fs::read(path).unwrap());
+    let requests = Arc::new(AtomicUsize::new(0));
+    let observed = Arc::clone(&requests);
+    let source = Router::new().route("/disc.iso", get(move |headers: HeaderMap| {
+        let bytes = bytes.clone();
+        let observed = Arc::clone(&observed);
+        async move {
+            if headers.get("authorization").and_then(|value| value.to_str().ok()) != Some("Bearer disc-fixture") {
+                return StatusCode::FORBIDDEN.into_response();
+            }
+            let Some((start, end)) = headers.get("range").and_then(|value| value.to_str().ok())
+                .and_then(|value| value.strip_prefix("bytes="))
+                .and_then(|value| value.split_once('-'))
+                .and_then(|(start, end)| Some((start.parse::<usize>().ok()?, end.parse::<usize>().ok()?)))
+            else {
+                return StatusCode::RANGE_NOT_SATISFIABLE.into_response();
+            };
+            let end = end.min(bytes.len() - 1);
+            if start > end || end - start >= 1024 * 1024 {
+                return StatusCode::RANGE_NOT_SATISFIABLE.into_response();
+            }
+            observed.fetch_add(1, Ordering::Relaxed);
+            (StatusCode::PARTIAL_CONTENT,
+             [("content-range", format!("bytes {start}-{end}/{}", bytes.len()))],
+             bytes.slice(start..=end)).into_response()
+        }
+    }));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, source).await.unwrap() });
+    let mock = fixture().await;
+    let gateway = gateway(&mock);
+    let mut media = media(&base, "/disc.iso");
+    media.headers.insert("authorization".into(), "Bearer disc-fixture".into());
+    let proxy = gateway.register(media).await.unwrap();
+    let mut mpv = ffi::Mpv::new(&test_mpv_runtime(), None).unwrap();
+    mpv.set("hwdec", "no").unwrap();
+    mpv.set("pause", "no").unwrap();
+    mpv.load_media(&proxy, true).unwrap();
+    wait_for_remote_disc_playback(&mut mpv);
+    assert!(requests.load(Ordering::Relaxed) >= 1);
+    drop(mpv);
+    gateway.revoke(&proxy).await;
+    server.abort();
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "Requires the staged playback runtime and BOXPLAYER_TEST_BLURAY_ISO"]
+async fn nfs_iso_lists_and_plays_through_the_range_bridge() {
+    let path = std::env::var("BOXPLAYER_TEST_BLURAY_ISO").unwrap();
+    let (base, nfs_job, range_job) =
+        crate::network_share::protocol_tests::nfs_iso_range_fixture(std::fs::read(path).unwrap()).await;
+    let mock = fixture().await;
+    let gateway = gateway(&mock);
+    let proxy = gateway.register(media(&base, "/Disc.ISO")).await.unwrap();
+    let mut mpv = ffi::Mpv::new(&test_mpv_runtime(), None).unwrap();
+    mpv.set("hwdec", "no").unwrap();
+    mpv.set("pause", "no").unwrap();
+    mpv.load_media(&proxy, true).unwrap();
+    wait_for_remote_disc_playback(&mut mpv);
+    drop(mpv);
+    gateway.revoke(&proxy).await;
+    range_job.abort();
+    nfs_job.abort();
+}
+
+fn wait_for_remote_disc_playback(mpv: &mut ffi::Mpv) {
+    let deadline = Instant::now() + Duration::from_secs(10);
+    loop {
+        let event = mpv.wait(0.05);
+        if !event.is_null() && unsafe { (*event).id } == 7 {
+            let end = unsafe { &*(*event).data.cast::<ffi::EndFile>() };
+            assert!(end.error >= 0, "remote Blu-ray ended with error {}", end.error);
+        }
+        if mpv.number("time-pos").unwrap_or_default() > 0.3
+            && mpv.number("width").unwrap_or_default() > 0.0
+            && mpv.number("height").unwrap_or_default() > 0.0
+        {
+            break;
+        }
+        assert!(Instant::now() < deadline, "remote Blu-ray failed to decode and advance");
+    }
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -218,7 +762,7 @@ async fn libmpv_decodes_authenticated_nested_hls_without_exposing_segment_creden
     assert!(mpv.number("time-pos").unwrap_or(0.0) > 0.0);
     let resume = mpv.number("time-pos").unwrap();
     mpv.set("sid", "no").unwrap();
-    let selection = RecoveryTracks::capture(&mpv);
+    let selection = RecoveryTracks::capture(&mpv, &Sidecars::default());
     reload_hls_session(&mut mpv, &url).unwrap();
     let deadline = Instant::now() + Duration::from_secs(15);
     let mut reloaded = false;

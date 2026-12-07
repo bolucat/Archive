@@ -26,6 +26,50 @@ use url::Url;
 
 pub type Headers = BTreeMap<String, String>;
 const EMBY_COMPAT_USER_AGENT: &str = "senplayer";
+const MEDIA_RANGE_RETRIES: usize = 2;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct MediaByteRange {
+    start: u64,
+    end: u64,
+    total: u64,
+}
+
+impl MediaByteRange {
+    fn from_response(response: &reqwest::Response) -> Option<Self> {
+        let headers = response.headers();
+        if headers.get_all("content-encoding").iter().any(|value| value != "identity") {
+            return None;
+        }
+        let length = headers.get("content-length")?.to_str().ok()?.parse::<u64>().ok()?;
+        match response.status() {
+            StatusCode::OK if headers.get("accept-ranges")? == "bytes" && length > 0 => {
+                Some(Self { start: 0, end: length - 1, total: length })
+            }
+            StatusCode::PARTIAL_CONTENT => {
+                let value = headers.get("content-range")?.to_str().ok()?.strip_prefix("bytes ")?;
+                let (bounds, total) = value.split_once('/')?;
+                let (start, end) = bounds.split_once('-')?;
+                let start = start.parse::<u64>().ok()?;
+                let end = end.parse::<u64>().ok()?;
+                let total = total.parse::<u64>().ok()?;
+                if start <= end && end < total && end - start + 1 == length {
+                    Some(Self { start, end, total })
+                } else {
+                    None
+                }
+            }
+            _ => None,
+        }
+    }
+}
+
+fn strong_etag(headers: &HeaderMap) -> Option<&str> {
+    let mut values = headers.get_all("etag").iter();
+    let value = values.next()?.to_str().ok()?;
+    let tag = value.strip_prefix('"')?.strip_suffix('"')?;
+    (values.next().is_none() && !tag.contains('"')).then_some(value)
+}
 
 fn uses_emby_compat_user_agent(url: &Url) -> bool {
     url.host_str().is_some_and(|host| {
@@ -99,6 +143,41 @@ struct RequestCancellation {
     account_id: String,
     cancel: CancellationToken,
 }
+
+pub(crate) struct ActiveRequest<'a> {
+    owner: &'a Gateway,
+    id: String,
+    cancel: CancellationToken,
+}
+
+impl ActiveRequest<'_> {
+    pub(crate) async fn cancelled(&self) -> AppError {
+        self.cancel.cancelled().await;
+        failure("CANCELLED", "Request cancelled")
+    }
+
+    pub(crate) fn check_cancelled(&self) -> Result<(), AppError> {
+        if self.cancel.is_cancelled() {
+            return Err(failure("CANCELLED", "Request cancelled"));
+        }
+        Ok(())
+    }
+
+    pub(crate) async fn send(
+        &self,
+        request: HttpRequest,
+        flow: Option<crate::transfer::upload::UploadFlow>,
+    ) -> Result<HttpResponse, AppError> {
+        self.owner.send_request_attempt(request, flow, self).await
+    }
+}
+
+impl Drop for ActiveRequest<'_> {
+    fn drop(&mut self) {
+        self.owner.requests.lock().unwrap().remove(&self.id);
+    }
+}
+
 pub struct Gateway {
     subtitles: Mutex<HashMap<String, (std::time::Instant, ResolvedMedia, Vec<crate::player::Subtitle>)>>,
     pub cookies: crate::cookie_sessions::CookieSessions,
@@ -271,25 +350,62 @@ impl Gateway {
         Ok(base.clone())
     }
     pub async fn register(self: &Arc<Self>, media: ResolvedMedia) -> Result<String, AppError> {
-        self.register_mode(media, true, None).await
+        self.register_mode(media, true, None, CancellationToken::new()).await
     }
     pub(crate) async fn register_variant(self: &Arc<Self>, media: ResolvedMedia, refresh: RefreshHook) -> Result<String, AppError> {
-        self.register_mode(media, true, Some(refresh)).await
+        self.register_mode(media, true, Some(refresh), CancellationToken::new()).await
     }
     // Public streams have no account credentials or refresh hook.
-    pub(crate) async fn register_public(self:&Arc<Self>,media:ResolvedMedia)->Result<String,AppError>{if media.account_id!="public"||media.source_id!="public"||!media.headers.is_empty(){return Err(failure("PUBLIC_MEDIA","Invalid public media identity"))}self.register_mode(media,false,None).await}
+    pub(crate) async fn register_public(
+        self: &Arc<Self>,
+        media: ResolvedMedia,
+    ) -> Result<String, AppError> {
+        self.register_public_mode(media, CancellationToken::new()).await
+    }
+    async fn register_public_mode(
+        self: &Arc<Self>,
+        media: ResolvedMedia,
+        cancel: CancellationToken,
+    ) -> Result<String, AppError> {
+        if media.account_id != "public" || media.source_id != "public" || !media.headers.is_empty() {
+            return Err(failure("PUBLIC_MEDIA", "Invalid public media identity"));
+        }
+        self.register_mode(media, false, None, cancel).await
+    }
+    pub(crate) async fn register_for_playback(
+        self: &Arc<Self>,
+        media: ResolvedMedia,
+        owner: &CancellationToken,
+    ) -> Result<String, AppError> {
+        if media.account_id == "public" && media.source_id == "public" {
+            self.register_public_mode(media, owner.child_token()).await
+        } else {
+            self.register_scoped(media, owner).await
+        }
+    }
+    pub(crate) async fn register_scoped(
+        self: &Arc<Self>,
+        media: ResolvedMedia,
+        owner: &CancellationToken,
+    ) -> Result<String, AppError> {
+        self.register_mode(media, true, None, owner.child_token()).await
+    }
     pub(crate) async fn register_test(
         self: &Arc<Self>,
         media: ResolvedMedia,
     ) -> Result<String, AppError> {
-        self.register_mode(media, false, None).await
+        self.register_mode(media, false, None, CancellationToken::new()).await
     }
     async fn register_mode(
         self: &Arc<Self>,
         media: ResolvedMedia,
         refresh_allowed: bool,
         variant_refresh: Option<RefreshHook>,
+        cancel: CancellationToken,
     ) -> Result<String, AppError> {
+        if cancel.is_cancelled() {
+            return Err(failure("CANCELLED", "Media cancelled"));
+        }
         let canonical=self.canonical_media(&media)?;
         let media=if canonical.file_id!=media.file_id||canonical.url=="boxplayer-queue:" {
             self.resolve_media(canonical, variant_refresh.as_ref().unwrap_or(&self.refresh)).await?
@@ -308,6 +424,9 @@ impl Gateway {
         let base = self.start().await?;
         let token = uuid::Uuid::new_v4().simple().to_string();
         let mut resources = self.resources.write().await;
+        if cancel.is_cancelled() {
+            return Err(failure("CANCELLED", "Media cancelled"));
+        }
         if resources.len() >= 64 {
             return Err(failure("MEDIA_LIMIT", "Too many active media resources"));
         }
@@ -322,7 +441,7 @@ impl Gateway {
                 hls: crate::hls::HlsKey::new()?,
                 media: AsyncMutex::new(media),
                 refresh_lock: AsyncMutex::new(()),
-                cancel: CancellationToken::new(),
+                cancel,
             }),
         );
         Ok(format!("{base}/media/{token}"))
@@ -423,10 +542,23 @@ impl Gateway {
     }
     pub async fn request(self: &Arc<Self>,request:HttpRequest)->Result<HttpResponse,AppError>{self.request_controlled(request,None).await}
     pub(crate) async fn request_controlled(self: &Arc<Self>, request: HttpRequest,flow:Option<crate::transfer::upload::UploadFlow>) -> Result<HttpResponse, AppError> {
+        let active = self.start_request(&request)?;
+        active.send(request, flow).await
+    }
+
+    pub(crate) fn start_request(&self, request: &HttpRequest) -> Result<ActiveRequest<'_>, AppError> {
+        self.start_child_request(request, None)
+    }
+
+    pub(crate) fn start_child_request(
+        &self,
+        request: &HttpRequest,
+        parent: Option<&CancellationToken>,
+    ) -> Result<ActiveRequest<'_>, AppError> {
         if request.request_id.is_empty() {
             return Err(failure("REQUEST_INVALID", "Request ID is required"));
         }
-        let cancel = CancellationToken::new();
+        let cancel = parent.map_or_else(CancellationToken::new, CancellationToken::child_token);
         {
             let mut requests = self.requests.lock().unwrap();
             if requests.contains_key(&request.request_id) {
@@ -440,19 +572,19 @@ impl Gateway {
                 },
             );
         }
-        struct Guard {
-            owner: Arc<Gateway>,
-            id: String,
-        }
-        impl Drop for Guard {
-            fn drop(&mut self) {
-                self.owner.requests.lock().unwrap().remove(&self.id);
-            }
-        }
-        let _guard = Guard {
-            owner: self.clone(),
+        Ok(ActiveRequest {
+            owner: self,
             id: request.request_id.clone(),
-        };
+            cancel,
+        })
+    }
+
+    async fn send_request_attempt(
+        &self,
+        request: HttpRequest,
+        flow: Option<crate::transfer::upload::UploadFlow>,
+        active: &ActiveRequest<'_>,
+    ) -> Result<HttpResponse, AppError> {
         let timeout = if flow.is_some(){Duration::from_secs(86400)}else{Duration::from_millis(request.timeout_ms.unwrap_or(30000).clamp(1,120000))};
         let future = async {
             let method = Method::from_bytes(request.method.as_bytes())
@@ -512,7 +644,13 @@ impl Gateway {
                 final_url,
             })
         };
-        tokio::select! {_=cancel.cancelled()=>Err(failure("CANCELLED","Request cancelled")), result=tokio::time::timeout(timeout,future)=>result.map_err(|_|failure("TIMEOUT","Request timed out"))?}
+        tokio::select! {
+            biased;
+            error = active.cancelled() => Err(error),
+            result = tokio::time::timeout(timeout, future) => {
+                result.map_err(|_| failure("TIMEOUT", "Request timed out"))?
+            }
+        }
     }
     pub(crate) async fn send(&self,client:&Client,method:Method,url:String,headers:Headers,body:Option<Vec<u8>>,emby_compat:bool)->Result<reqwest::Response,AppError>{self.send_controlled(client,method,url,headers,body,None,emby_compat).await}
     async fn send_controlled(
@@ -613,7 +751,7 @@ impl Gateway {
         unreachable!()
     }
     async fn stream(
-        &self,
+        self: &Arc<Self>,
         resource: Arc<Resource>,
         method: Method,
         incoming: HeaderMap,
@@ -646,11 +784,13 @@ impl Gateway {
                 headers.insert(name.into(), value.into());
             }
         }
+        let mut request_url = original.url.clone();
+        let client = crate::network_proxy::client()?;
         let mut response = self
             .send(
-                &crate::network_proxy::client()?,
+                &client,
                 method.clone(),
-                original.url.clone(),
+                request_url.clone(),
                 headers.clone(),
                 None,
                 true,
@@ -683,7 +823,7 @@ impl Gateway {
                     "HLS session changed; reopen media",
                 ));
             }
-            let retry_url = if child {
+            request_url = if child {
                 original.url.clone()
             } else {
                 refreshed.url.clone()
@@ -696,7 +836,7 @@ impl Gateway {
                 }
             }
             response = self
-                .send(&crate::network_proxy::client()?, method.clone(), retry_url, headers, None, true)
+                .send(&client, method.clone(), request_url.clone(), headers.clone(), None, true)
                 .await?;
         }
         let manifest = response.status().is_success()
@@ -750,9 +890,72 @@ impl Gateway {
             }
         }
         let cancel = resource.cancel.clone();
-        let stream = response.bytes_stream().take_until(cancel.cancelled_owned());
+        let can_resume = !child && method == Method::GET
+            && response.headers().get("content-type").and_then(|value| value.to_str().ok())
+                .is_some_and(|value| value.starts_with("video/") || value.starts_with("audio/")
+                    || value.split(';').next() == Some("application/octet-stream"));
+        let body = if let (true, Some(range), Some(etag)) = (
+            can_resume,
+            MediaByteRange::from_response(&response),
+            strong_etag(response.headers()),
+        ) {
+            let gateway = self.clone();
+            let response_url = response.url().clone();
+            let etag = etag.to_owned();
+            headers.retain(|name, _| !name.eq_ignore_ascii_case("range") && !name.eq_ignore_ascii_case("if-range"));
+            headers.insert("if-range".into(), etag.clone());
+            let stream = async_stream::stream! {
+                let mut upstream = response.bytes_stream();
+                let mut offset = range.start;
+                let mut remaining_attempts = MEDIA_RANGE_RETRIES;
+                while offset <= range.end {
+                    match upstream.next().await {
+                        Some(Ok(chunk)) if chunk.len() as u64 <= range.end - offset + 1 => {
+                            offset += chunk.len() as u64;
+                            yield Ok(chunk);
+                            continue;
+                        }
+                        Some(Ok(_)) => {
+                            yield Err(std::io::Error::other("Upstream exceeded the media range"));
+                            return;
+                        }
+                        _ => (),
+                    }
+                    let resumed_range = MediaByteRange { start: offset, ..range };
+                    headers.insert("range".into(), format!("bytes={offset}-{}", range.end));
+                    loop {
+                        tokio::time::sleep(Duration::from_millis(150)).await;
+                        if remaining_attempts == 0 || resource.hls.generation() != generation {
+                            yield Err(std::io::Error::other("Unable to resume the media range"));
+                            return;
+                        }
+                        remaining_attempts -= 1;
+                        let reopened = tokio::time::timeout(Duration::from_secs(3), gateway.send(
+                            &client, Method::GET, request_url.clone(), headers.clone(), None, true,
+                        )).await;
+                        let Ok(Ok(next)) = reopened else { continue };
+                        if matches!(next.status(), StatusCode::BAD_GATEWAY | StatusCode::SERVICE_UNAVAILABLE | StatusCode::GATEWAY_TIMEOUT) {
+                            continue;
+                        }
+                        if next.status() != StatusCode::PARTIAL_CONTENT || next.url() != &response_url
+                            || MediaByteRange::from_response(&next) != Some(resumed_range)
+                            || strong_etag(next.headers()) != Some(etag.as_str())
+                            || resource.hls.generation() != generation
+                        {
+                            yield Err(std::io::Error::other("Upstream changed the media range"));
+                            return;
+                        }
+                        upstream = next.bytes_stream();
+                        break;
+                    }
+                }
+            };
+            Body::from_stream(stream.take_until(cancel.cancelled_owned()))
+        } else {
+            Body::from_stream(response.bytes_stream().take_until(cancel.cancelled_owned()))
+        };
         builder
-            .body(Body::from_stream(stream))
+            .body(body)
             .map_err(|_| failure("PROXY_RESPONSE", "Unable to build media response"))
     }
 }
@@ -791,7 +994,12 @@ async fn proxy(
         return Response::builder().status(404).body(Body::empty()).unwrap();
     };
     let cancelled = resource.cancel.clone();
-    let result = tokio::select! {_=cancelled.cancelled()=>Err(failure("CANCELLED","Media cancelled")),result=tokio::time::timeout(Duration::from_secs(45),gateway.stream(resource.clone(),method,headers,&token,None))=>result.map_err(|_|failure("TIMEOUT","Media request timed out")).and_then(|r|r)};
+    let result = tokio::select! {
+        biased;
+        _ = cancelled.cancelled() => Err(failure("CANCELLED", "Media cancelled")),
+        result = tokio::time::timeout(Duration::from_secs(45), gateway.stream(resource.clone(), method, headers, &token, None)) =>
+            result.map_err(|_| failure("TIMEOUT", "Media request timed out")).and_then(|r| r),
+    };
     // A 2xx response can still fail during demuxer startup if its body
     // is truncated. Keep a terminal HTTP rejection distinct from that case.
     let retryable = match &result {
@@ -812,7 +1020,9 @@ async fn proxy(
             response
         },
         Err(error) => {
-            log::warn!("Media proxy failed: {}", error.code);
+            if error.code != "CANCELLED" {
+                log::warn!("Media proxy failed: {}", error.code);
+            }
             Response::builder()
             .status(if error.code == "CANCELLED" { 410 } else { 502 })
             .header("content-type", "text/plain")
@@ -837,7 +1047,12 @@ async fn proxy_hls(
         Err(_) => return Response::builder().status(404).body(Body::empty()).unwrap(),
     };
     let cancelled = resource.cancel.clone();
-    let result = tokio::select! {_=cancelled.cancelled()=>Err(failure("CANCELLED","Media cancelled")),result=tokio::time::timeout(Duration::from_secs(45),gateway.stream(resource,method,headers,&token,Some((target,generation))))=>result.map_err(|_|failure("TIMEOUT","Media request timed out")).and_then(|value|value)};
+    let result = tokio::select! {
+        biased;
+        _ = cancelled.cancelled() => Err(failure("CANCELLED", "Media cancelled")),
+        result = tokio::time::timeout(Duration::from_secs(45), gateway.stream(resource, method, headers, &token, Some((target, generation)))) =>
+            result.map_err(|_| failure("TIMEOUT", "Media request timed out")).and_then(|value| value),
+    };
     match result {
         Ok(response) => response,
         Err(error) => Response::builder()

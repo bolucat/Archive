@@ -35,6 +35,9 @@ import BoxPlayerAccount from '@/features/sources/BoxPlayerAccount.vue'
 import { useMembershipStore } from '@/stores/membership'
 import { createAutoSigner } from '@/features/sources/autoSign'
 import {useVideoCatalog} from '@/features/library/catalog'
+import {createQueueSubtitleLookup, type QueueSubtitleRequest} from '@/features/player/catalogQueue'
+import { listenForMediaRefresh } from '@/features/player/mediaRefresh'
+import type {SubtitleCandidate} from '@/features/player/subtitleCandidates'
 import ServerWorkspace from '@/features/servers/ServerWorkspace.vue'
 import type {BrowseRoute} from '@/features/servers/workspace'
 import {parseMediaDeepLink, resolveMediaDeepLink} from '@/features/servers/mediaDeepLink'
@@ -42,7 +45,6 @@ import type {OpenRequest} from '@/platform/contracts'
 import LibraryWorkspace from '@/features/library/LibraryWorkspace.vue'
 import {libraryTitle} from '@/features/library/navigation'
 import { createServerReporter } from '@/features/sources/reporting'
-import { driver } from '@/features/sources/drivers'
 import AppFrame from '@/components/AppFrame.vue'
 import WindowBar from '@/components/WindowBar.vue'
 import LibraryHeader from '@/features/library/electron/LibraryHeader.vue'
@@ -335,6 +337,11 @@ function drainOpenRequests() {
   }))
   return openRequests
 }
+function startOpenRequests() {
+  if (mainDisposed || openRequestsReady) return
+  openRequestsReady = true
+  void drainOpenRequests()
+}
 let catalogUnlisten:(()=>void)|undefined
 let libraryUnlisten: (() => void) | undefined
 let stopLandingScan:(()=>void)|undefined
@@ -342,6 +349,8 @@ let stopBackgroundIndex:(()=>void)|undefined
 let favoriteHandoffUnlisten:(()=>void)|undefined
 let mainDisposed=false
 let refreshUnlisten: (() => void) | undefined
+let subtitleUnlisten: (() => void) | undefined
+const lookupQueueSubtitles = createQueueSubtitleLookup()
 const reportServer = createServerReporter(() => fileSources.accounts, e => {const error=asAppError(e);if(error.code!=='ACCOUNT_MISSING')toast.error(error.message)})
 let reportUnlisten: (() => void) | undefined
 onMounted(async () => {
@@ -369,7 +378,9 @@ onMounted(async () => {
       }catch(error){message=asAppError(error).message}
       await nativeCall('favorite_handoff_complete',{id,message}).catch(()=>{})
     })()})
-    unlisten = await listen('shell:open', () => { if (openRequestsReady) void drainOpenRequests() })
+    const stopOpenRequests = await listen('shell:open', () => { if (openRequestsReady) void drainOpenRequests() })
+    if (mainDisposed) { stopOpenRequests(); return }
+    unlisten = stopOpenRequests
     reportUnlisten = await listen<import('@/platform/contracts').PlayerSnapshot>('player:state', event => {void reportServer(event.payload);void videoCatalog.recordProgress(event.payload).catch(()=>{})})
     catalogUnlisten=await listen<number>('catalog:changed',({payload})=>void videoCatalog.handleCatalogChanged(payload))
     libraryUnlisten = await listen('library:changed', () => void run(() => fileSources.refresh()))
@@ -377,25 +388,27 @@ onMounted(async () => {
       addedLocalScans.add(payload)
       void scanAddedLocalFolders()
     })
-    refreshUnlisten = await listen<import('@/platform/contracts').RefreshRequest>('media:refresh-request', event => {
+    const stopMediaRefresh = await listenForMediaRefresh(fileSources)
+    if (mainDisposed) { stopMediaRefresh(); return }
+    refreshUnlisten = stopMediaRefresh
+    subtitleUnlisten = await listen<QueueSubtitleRequest>('media:subtitle-request', ({ payload }) => {
       void run(async () => {
-        let media = null
+        let subtitles: SubtitleCandidate[] = []
         try {
-          const { accountId, sourceId } = event.payload
-          if (accountId !== sourceId) return
-          let account = fileSources.accounts.find(a => a.id === accountId)
-          // A source saved in the Sources window can be played before main regains focus.
+          let account = fileSources.accounts.find(value => value.id === payload.accountId)
           if (!account) {
             await fileSources.refresh()
-            account = fileSources.accounts.find(a => a.id === accountId)
+            account = fileSources.accounts.find(value => value.id === payload.accountId)
           }
-          if (account) media = await driver(account).resolve(account, { id: event.payload.fileId, name: '', isDirectory: false, size: 0, playable: true })
+          if (account) subtitles = await lookupQueueSubtitles(account, payload)
         } catch {
-          // The requester handles an unavailable refresh (including optional
-          // background thumbnails). Do not turn that failure into a global toast.
-        } finally { await nativeCall('media_refresh_complete', { requestId: event.payload.requestId, media }) }
+          // A directory lookup failure leaves the video and any known tracks playable.
+        } finally {
+          await nativeCall('media_subtitles_complete', {requestId: payload.requestId, subtitles})
+        }
       })
     })
+    startOpenRequests()
     await recoverFileState()
     transferSystemUnlisten=await listen<{message:string}>('transfer:system-error',event=>toast.error(event.payload.message))
     transferShutdownUnlisten=await listen<number>('transfer:shutdown-pending',()=>toast.warning(settings.value.language==='en'?'All transfers completed. Shutting down in 60 seconds.':'传输已完成，将在 60 秒后关机。',{id:'transfer-shutdown',duration:Infinity,action:{label:settings.value.language==='en'?'Cancel':'取消关机',onClick:()=>{void nativeCall('transfer_cancel_shutdown').then(()=>toast.dismiss('transfer-shutdown')).catch(error=>toast.error(asAppError(error).message))}}}))
@@ -408,10 +421,7 @@ onMounted(async () => {
     if(recoveryReady)void scanScheduler.tick()
     await membership.refresh()
   } catch (e) { toast.error(asAppError(e).message) }
-  finally {
-    openRequestsReady = true
-    await drainOpenRequests()
-  }
+  finally { startOpenRequests() }
 })
 function openSearchResult(event:Event){const result=(event as CustomEvent<GlobalSearchResult>).detail;void run(async()=>{if(result.source==='media_server'&&result.mediaServerId){openServer(result.mediaServerId,{kind:'detail',id:result.file_id,title:result.name});return}selectSourceId(result.user_id);await nextTick();await fileWorkspace.value?.revealTransferLocation({fileId:result.file_id,parentId:result.parent_file_id,isDirectory:result.isDir,name:result.name,providerId:result.provider})})}
 function onAgentKeydown(event: KeyboardEvent) {
@@ -424,7 +434,7 @@ function onAgentKeydown(event: KeyboardEvent) {
 onMounted(()=>{window.addEventListener('boxplayer:search-open-result',openSearchResult);window.addEventListener('keydown',onAgentKeydown);void agentStore.init()})
 onUnmounted(() => { stopAddedLocalScan?.(); addedLocalScans.clear() })
 onUnmounted(()=>{window.removeEventListener('boxplayer:search-open-result',openSearchResult);window.removeEventListener('keydown',onAgentKeydown);agentStore.dispose()})
-onUnmounted(() => {mainDisposed=true;favoriteHandoffUnlisten?.();stopBackgroundIndex?.();stopLandingScan?.();window.removeEventListener('boxplayer:open-transfers',openTransfers);mediaUnlisten?.();transferSystemUnlisten?.();transferShutdownUnlisten?.();transferShutdownCancelledUnlisten?.();transferRevealUnlisten?.();stopTransfers?.();scanScheduler.stop();if(scanTimer)clearInterval(scanTimer);if(searchTimer)clearTimeout(searchTimer); window.removeEventListener('focus',onMembershipFocus);catalogUnlisten?.();reportUnlisten?.(); unlisten?.(); libraryUnlisten?.(); refreshUnlisten?.() })
+onUnmounted(() => {mainDisposed=true;favoriteHandoffUnlisten?.();stopBackgroundIndex?.();stopLandingScan?.();window.removeEventListener('boxplayer:open-transfers',openTransfers);mediaUnlisten?.();transferSystemUnlisten?.();transferShutdownUnlisten?.();transferShutdownCancelledUnlisten?.();transferRevealUnlisten?.();stopTransfers?.();scanScheduler.stop();if(scanTimer)clearInterval(scanTimer);if(searchTimer)clearTimeout(searchTimer); window.removeEventListener('focus',onMembershipFocus);catalogUnlisten?.();reportUnlisten?.(); unlisten?.(); libraryUnlisten?.(); refreshUnlisten?.(); subtitleUnlisten?.() })
 </script>
 <template>
   <AppFrame>

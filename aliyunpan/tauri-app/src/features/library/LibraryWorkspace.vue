@@ -30,7 +30,7 @@ import MediaServerIcon from '@/features/files/electron/MediaServerIcon.vue'
 import SourceEmptyState from '@/features/files/electron/SourceEmptyState.vue'
 import MediaLoadingIndicator from '@/features/files/electron/MediaLoadingIndicator.vue'
 import LibraryObjectActions from './electron/LibraryObjectActions.vue'
-import {originalItem,originalLibrary,nativeItem,nativeItems,updateOriginal} from './adapters/libraryData'
+import {originalItem,originalLibrary,nativeItem,nativeItems,setCatalogWatched,updateOriginal} from './adapters/libraryData'
 import type {CastMember,MediaLibraryItem} from '@/features/files/electron/mediaTypes'
 import {libraryPlaylistMembers,libraryMovieSeries} from './electron/unifiedLibraryCategories'
 import {movieVersionItems} from './electron/seriesVersionPreferences'
@@ -70,7 +70,7 @@ import {fileThumbnail} from '@/features/files/thumbnails'
 import {Button} from '@/components/ui/button'
 import {useVideoCatalog,applyMetadata,type VideoItem} from './catalog'
 import {libraryTitle,videoLibraryRoutes,homeRouteTitle} from './navigation'
-import {compareMediaBrowseValues,type MediaBrowseSort} from './mediaBrowseSort'
+import {sortMediaBrowseItems,type MediaBrowseSort} from './mediaBrowseSort'
 import {videoGroups} from './presentation'
 import {categoryItems,categoryGroups} from './categories'
 import {matchDailyLibraryRanking} from './recommendations'
@@ -247,7 +247,7 @@ async function menuAction(action:string){const target=context.value;if(!target)r
  if(action==='share'){openOriginalMediaShare({id:item.id,title:item.name,year:item.year,overview:item.overview,files:items.map(nativeFileForShare)});return}
  if(action==='download'){void run(()=>nativeCall('source_download',{accountId:item.sourceId,fileId:item.fileId,name:item.fileName}));return}
  if(action==='favorite'){void run(()=>favorite(item));return}
- if(action==='watched'){void run(async()=>{for(const member of items)await watched(member,!item.watched)});return}
+ if(action==='watched'){void run(()=>watchItems(items,!item.watched));return}
  if(action==='continue'){const hidden=!item.continueHidden&&((item.progress||0)>0||!!item.continueAdded);void run(async()=>{await syncPersonal(items,hidden?'watchlist-remove':'watchlist-add');await catalog.update(draft=>{for(const member of draft.items.filter(i=>items.some(v=>v.id===i.id)))Object.assign(member,{continueHidden:hidden,continueAdded:!hidden})})});return}
  if(action==='delete'){prompt.value={kind:'remove',value:item.name,ids:items.map(i=>i.id)};return}
  if(action==='removeMember'){const {kind,name}=collectionAddress(target.route);void run(()=>catalog.update(draft=>{draft[kind][name]=(draft[kind][name]||[]).filter(id=>!items.some(i=>i.id===id))}));return}
@@ -255,7 +255,7 @@ async function menuAction(action:string){const target=context.value;if(!target)r
  if(action==='series'){const first=items[0];if(first)openCustomSeries({id:first.id,title:first.name});return}if(action==='playlist'){assignCollection(action,items.map(i=>i.id));return}
  if(['home','favorite','remove','renameFavorite'].includes(action)){placeRoute(target.route,action==='renameFavorite'?'rename':action as CategoryPlacementAction);return}
  if(action==='cover'){void run(()=>cycleCover(target.route));return}
- if(action==='watched'||action==='unwatched'){void run(async()=>{for(const member of items)await watched(member,action==='watched')});return}
+ if(action==='watched'||action==='unwatched'){void run(()=>watchItems(items,action==='watched'));return}
  if(action==='reorder'){reorderRoute.value=target.route;return}
  if(action==='renameCollection'||action==='deleteCollection'){prompt.value={kind:action,value:collectionAddress(target.route).name,route:target.route};return}
 }
@@ -334,15 +334,37 @@ function filter(route:string,eligible=scoped.value){const [root,category,value='
  if(root==='continue')items=items.filter(item=>!item.continueHidden&&((item.progress||0)>0||!!item.continueAdded))
  if(root==='favorites')items=items.filter(item=>item.favorite)
  if(root==='search'){const query=(props.query||'').trim().toLocaleLowerCase();items=query?items.filter(item=>[item.name,item.fileName,item.overview,...item.genres].some(value=>value?.toLocaleLowerCase().includes(query))):[]}
- if(root==='playlist'&&category){const ids=catalog.data.playlists[decode(category)]||[];items=ids.flatMap(id=>items.find(item=>item.id===id)||[])}
- if(root==='custom-series'&&category){const ids=catalog.data.series[decode(category)]||[];items=ids.flatMap(id=>items.find(item=>item.id===id)||[])}
+ if (category && (root === 'playlist' || root === 'custom-series')) {
+  const collections = root === 'playlist' ? catalog.data.playlists : catalog.data.series
+  return resolveCollectionMembers(firstItemsById(items), collections[decode(category)] || [])
+ }
  if(root==='series'&&category)items=movieCollections(items).find(group=>group.id===decode(category))?.members||[]
  if(root==='recent'||category==='recent')return [...items].sort((a,b)=>b.addedAt.localeCompare(a.addedAt))
  if(root==='daily')return matchDailyLibraryRanking(items.filter(i=>['movie','movies'].includes(generalPreferences.dailyPicks)?i.type==='movie':generalPreferences.dailyPicks==='tv'?i.type==='tv':true),catalog.dailyRanking)
  return items
 }
-const rows=computed(()=>filter(props.route).sort((a,b)=>!explicitSort.value&&['daily','playlist','series','custom-series','recent','continue'].includes(props.route.split('/')[0]!)?0:compareMediaBrowseValues({...a,title:a.name,premiereDate:a.releaseDate},{...b,title:b.name,premiereDate:b.releaseDate},sort.value,descending.value)))
-const inlineSeries=computed(()=>{const [root,category='all']=props.route.split('/');const showMovies=(root==='movies'&&['all','unwatched','recent'].includes(category))||['unwatched','recent'].includes(root);const showTV=root==='tv'&&category==='all';if(!((showMovies&&seriesPreferences.showMovies)||(showTV&&seriesPreferences.showTV)))return [];const allowed=new Set(rows.value.map(item=>item.id));const isUnwatchedRoute=root==='unwatched'||category==='unwatched';const custom=seriesPreferences.useCustom?Object.entries(catalog.data.series).map(([title,ids])=>({route:'custom-series/'+encodeURIComponent(title),title,members:ids.flatMap(id=>rows.value.find(item=>item.id===id)||[])})).filter(group=>group.members.length):[];const customIds=new Set(custom.flatMap(g=>g.members.map(i=>i.id)));const automatic=showMovies&&seriesPreferences.useTMDB?movieCollections(rows.value).map(group=>({route:'series/'+group.id,title:group.title,members:group.members.filter(i=>(!isUnwatchedRoute||allowed.has(i.id))&&!customIds.has(i.id))})).filter(g=>g.members.length):[];return [...custom,...automatic]})
+function firstItemsById(items: readonly VideoItem[]) {
+ const index = new Map<string, VideoItem>()
+ for (const item of items) if (!index.has(item.id)) index.set(item.id, item)
+ return index
+}
+function resolveCollectionMembers(index: ReadonlyMap<string, VideoItem>, ids: readonly string[]) {
+ const members: VideoItem[] = []
+ for (const id of ids) {
+  const item = index.get(id)
+  if (item) members.push(item)
+ }
+ return members
+}
+const rows = computed(() => {
+ const items = filter(props.route)
+ const root = props.route.split('/')[0]!
+ if (!explicitSort.value && ['daily','playlist','series','custom-series','recent','continue'].includes(root)) return items
+ return sortMediaBrowseItems(items, item => ({
+  title: item.name, fileName: item.fileName, addedAt: item.addedAt, premiereDate: item.releaseDate,
+ }), sort.value, descending.value)
+})
+const inlineSeries=computed(()=>{const [root,category='all']=props.route.split('/');const showMovies=(root==='movies'&&['all','unwatched','recent'].includes(category))||['unwatched','recent'].includes(root);const showTV=root==='tv'&&category==='all';if(!((showMovies&&seriesPreferences.showMovies)||(showTV&&seriesPreferences.showTV)))return [];const allowed=new Set(rows.value.map(item=>item.id));const isUnwatchedRoute=root==='unwatched'||category==='unwatched';const itemIndex=seriesPreferences.useCustom?firstItemsById(rows.value):undefined;const custom=itemIndex?Object.entries(catalog.data.series).map(([title,ids])=>({route:'custom-series/'+encodeURIComponent(title),title,members:resolveCollectionMembers(itemIndex,ids)})).filter(group=>group.members.length):[];const customIds=new Set(custom.flatMap(g=>g.members.map(i=>i.id)));const automatic=showMovies&&seriesPreferences.useTMDB?movieCollections(rows.value).map(group=>({route:'series/'+group.id,title:group.title,members:group.members.filter(i=>(!isUnwatchedRoute||allowed.has(i.id))&&!customIds.has(i.id))})).filter(g=>g.members.length):[];return [...custom,...automatic]})
 const displayRows=computed(()=>{const hidden=new Set(inlineSeries.value.flatMap(group=>group.members.map(item=>item.id)));const values=rows.value.filter(item=>!hidden.has(item.id));return seriesPreferences.mergeVersions?videoGroups(values).map(group=>({...group,item:group.item.type==='movie'?orderedWorkspaceVersions(group.files,seriesPreferences.defaultVersion)[0]!:group.item})):orderedWorkspaceVersions(values,seriesPreferences.defaultVersion).map(item=>({key:item.id,item,files:[item]}))})
 const nativePreviews=ref<Record<string,string|null>>({}),pendingPreviews=new Set<string>()
 let previewGeneration=0
@@ -416,7 +438,34 @@ const shelves=computed(()=>visibleHomeItems(withFixedHomeMenus(routes.value),hom
  if (grouped ? !groups.length : !homeItemsFor(route).length) return []
  return [{ route, title: home.titles[item.id] || item.title, grouped, groups }]
 }))
-function homeItemsFor(route:string){return filter(route).filter(item=>{if(home.hidden.includes('source:'+item.sourceId)||home.hidden.includes('source:server:'+item.sourceId))return false;const roots=sources.cards.filter(card=>!card.serverFavorite&&(card.local||card.favorite)&&card.sourceId===item.sourceId&&(!card.path||item.folderPath===card.path||item.folderAncestors?.includes(card.path)||item.catalogRoots?.includes(card.path)));return !roots.length||roots.some(card=>!home.hidden.includes('source:folder:'+card.id))})}
+const hiddenHomeItems = computed(() => new Set(home.hidden))
+const homeRootsBySource = computed(() => {
+ const roots = new Map<string, Array<{ path?: string; hidden: boolean }>>()
+ for (const card of sources.cards) {
+  if (card.serverFavorite || (!card.local && !card.favorite)) continue
+  const group = roots.get(card.sourceId) ?? []
+  group.push({ path: card.path, hidden: hiddenHomeItems.value.has('source:folder:' + card.id) })
+  roots.set(card.sourceId, group)
+ }
+ return roots
+})
+function homeItemsFor(route: string) {
+ const hidden = hiddenHomeItems.value
+ const rootsBySource = homeRootsBySource.value
+ return filter(route).filter(item => {
+  if (hidden.has('source:' + item.sourceId) || hidden.has('source:server:' + item.sourceId)) return false
+  const roots = rootsBySource.get(item.sourceId)
+  if (!roots) return true
+  let hasHiddenRoot = false
+  for (const root of roots) {
+   if (root.path && item.folderPath !== root.path && !item.folderAncestors?.includes(root.path)
+    && !item.catalogRoots?.includes(root.path)) continue
+   if (!root.hidden) return true
+   hasHiddenRoot = true
+  }
+  return !hasHiddenRoot
+ })
+}
 const homeCoverItems=computed(()=>homeItemsFor('all'))
 function homeGroups(route:string) {
  if (route === 'playlist') return Object.keys(catalog.data.playlists)
@@ -460,9 +509,16 @@ function routeLabel(route:string){if(bookmarks.titles[route])return bookmarks.ti
 function sourceName(id:string){return sources.accounts.find(source=>source.id===id)?.name||sources.snapshot.localFolders.find(source=>source.id===id)?.name||'来源未连接'}
 function toggle(id:string){selected.value=selected.value.includes(id)?selected.value.filter(value=>value!==id):[...selected.value,id]}
 async function favorite(item:VideoItem){const account=sources.accounts.find(account=>account.id===item.sourceId);if(account&&['jellyfin','emby','plex'].includes(account.providerId))await serverFavorite(account,item.fileId,!item.favorite);await catalog.patch(item.id,{favorite:!item.favorite})}
+async function watchItems(items: VideoItem[], watchedValue: boolean) {
+ if (!items.some(isServer)) {
+  await setCatalogWatched(items.map(item => item.id), watchedValue)
+  return
+ }
+ for (const item of items) await watched(item, watchedValue)
+}
 async function watched(item:VideoItem,value:boolean){const account=sources.accounts.find(account=>account.id===item.sourceId);if(account&&['jellyfin','emby'].includes(account.providerId))await request(account,value?'POST':'DELETE',endpoint(account,`Users/${encodeURIComponent(account.userId||'')}/PlayedItems/${encodeURIComponent(item.fileId)}`));if(account?.providerId==='plex')await request(account,'GET',endpoint(account,`:/`+(value?'scrobble':'unscrobble')+'?'+new URLSearchParams({key:item.fileId,identifier:'com.plexapp.plugins.library'})));await catalog.patch(item.id,{watched:value,progress:value?100:0})}
 function place(action:CategoryPlacementAction){if(action==='remove'||action==='removeFavorite'){void run(()=>placement.change(props.route,action));return}prompt.value={kind:action==='rename'?'rename':action==='home'?'home':'favorite',value:title.value,route:props.route}}
-async function savePrompt(){const value=prompt.value;if(!value)return;await run(async()=>{if(value.kind==='rating'){const rating=value.value.trim()===''?undefined:Number(value.value);if(rating!==undefined&&(!Number.isInteger(rating)||rating<1||rating>10))throw new Error('评分必须为 1–10 的整数');await syncPersonal(catalog.items.filter(item=>value.ids?.includes(item.id)),rating===undefined?'rating-remove':'rating',rating);await catalog.update(draft=>{for(const item of draft.items)if(value.ids?.includes(item.id))item.personalRating=rating})}else if(value.kind==='playlist'||value.kind==='series')await catalog.update(draft=>appendMembers(draft[value.kind==='playlist'?'playlists':'series'],value.value,value.ids||[]));else if(value.kind==='renameCollection'||value.kind==='deleteCollection'){const route=value.route!,{kind,name}=collectionAddress(route);const next=route.split('/')[0]+'/'+encodeURIComponent(value.value.trim());await catalog.update(draft=>{if(value.kind==='deleteCollection')delete draft[kind][name];else renameCollection(draft[kind],name,value.value)});if(value.kind==='renameCollection'){await placement.renameRoute(route,next);if(coverOffsets.value[route]!==undefined){coverOffsets.value[next]=coverOffsets.value[route]!;delete coverOffsets.value[route];localStorage.setItem('video-library-cover-offsets',JSON.stringify(coverOffsets.value))}if(props.route===route)emit('navigate',next)}else{await placement.change(route,'remove');if(props.route===route)emit('navigate',kind==='playlists'?'playlist':'series')}}else if(value.kind==='remove'){for(const id of value.ids||[])await catalog.remove(id);detail.value=undefined;selected.value=[]}else if(value.kind==='homeTitle')await placement.renameHome(value.route!,value.value);else await placement.change(value.route!,value.kind,value.value);prompt.value=undefined})}
+async function savePrompt(){const value=prompt.value;if(!value)return;await run(async()=>{if(value.kind==='rating'){const rating=value.value.trim()===''?undefined:Number(value.value);if(rating!==undefined&&(!Number.isInteger(rating)||rating<1||rating>10))throw new Error('评分必须为 1–10 的整数');await syncPersonal(catalog.items.filter(item=>value.ids?.includes(item.id)),rating===undefined?'rating-remove':'rating',rating);await catalog.update(draft=>{for(const item of draft.items)if(value.ids?.includes(item.id))item.personalRating=rating})}else if(value.kind==='playlist'||value.kind==='series')await catalog.update(draft=>appendMembers(draft[value.kind==='playlist'?'playlists':'series'],value.value,value.ids||[]));else if(value.kind==='renameCollection'||value.kind==='deleteCollection'){const route=value.route!,{kind,name}=collectionAddress(route);const next=route.split('/')[0]+'/'+encodeURIComponent(value.value.trim());await catalog.update(draft=>{if(value.kind==='deleteCollection')delete draft[kind][name];else renameCollection(draft[kind],name,value.value)});if(value.kind==='renameCollection'){await placement.renameRoute(route,next);if(coverOffsets.value[route]!==undefined){coverOffsets.value[next]=coverOffsets.value[route]!;delete coverOffsets.value[route];localStorage.setItem('video-library-cover-offsets',JSON.stringify(coverOffsets.value))}if(props.route===route)emit('navigate',next)}else{await placement.change(route,'remove');if(props.route===route)emit('navigate',kind==='playlists'?'playlist':'series')}}else if(value.kind==='remove'){await catalog.remove(value.ids||[]);detail.value=undefined;selected.value=[]}else if(value.kind==='homeTitle')await placement.renameHome(value.route!,value.value);else await placement.change(value.route!,value.kind,value.value);prompt.value=undefined})}
 function collection(kind:'playlist'|'series'){assignCollection(kind,current.value?[current.value.id]:[...selected.value])}
 function edit(item:VideoItem){editing.value=structuredClone(toRaw(item))}
 async function saveEdit(){const item=editing.value;if(item)await run(async()=>{await catalog.patch(item.id,{...item,metadataSource:'manual'});editing.value=undefined})}
@@ -538,7 +594,7 @@ watch([() => props.route, () => !!current.value], ([route, showingDetail]) => {
 onMounted(() => { if (props.route === 'home' && homeElement.value) homeElement.value.scrollTop = homeScrollTop.value })
 onActivated(async()=>{toolbarReady.value=true;emit('title',title.value);emit('detailActive',!!current.value);await nextTick();if(props.route==='home'&&homeElement.value)homeElement.value.scrollTop=homeScrollTop.value})
 onDeactivated(()=>{toolbarReady.value=false;menu.value=false;context.value=undefined;sourceContext.value=undefined;serverFavoriteContext.value=undefined})
-const homeLibrary=computed(()=>videoGroups(homeItemsFor('all')).map(group=>originalItem(group.item,group.files)))
+const homeLibrary=computed(()=>videoGroups(homeCoverItems.value).map(group=>originalItem(group.item,group.files)))
 const customSeriesGroups=computed(()=>loadCustomSeries())
 function openVideo(item:MediaLibraryItem){const native=nativeItem(item);if(native)openItemDetail(native.id,props.route)}
 function localRow(items: MediaLibraryItem[], row: Omit<Row, 'cards'>, card: (item: MediaLibraryItem) => Card = localCard): Row {

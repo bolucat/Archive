@@ -2,13 +2,15 @@
 import SubtitleTrackSelect from './SubtitleTrackSelect.vue'
 import { usePlaybackQuality } from './usePlaybackQuality'
 import { useTrickplayPreview } from './trickplay'
-import { computed, ref, watch, type CSSProperties } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch, type CSSProperties } from 'vue'
 import { Captions, Check, ChevronLeft, ChevronRight, Flag, Gauge, ListVideo, ListEnd, Maximize2, MessageSquare, Minimize2, Monitor, Pause, PictureInPicture2, Play, RectangleHorizontal, RotateCcw, RotateCw, Settings, SkipBack, SkipForward, Volume2, VolumeX, X } from 'lucide-vue-next'
 import { toSimplified, toTraditional } from 'chinese-simple2traditional'
 import { asAppError, nativeCall, playerControl } from '@/platform/native'
 import type { PlayerSnapshot, PlayerTrack } from '@/platform/contracts'
 import { formatTime } from './formatTime'
+import { sameTimeline, targetsTimeline, timelineArgument } from './timelineTarget'
 import PlaybackSettings from './ElectronPlaybackSettings.vue'
+import PlaybackQueue from './PlaybackQueue.vue'
 import SkipDialog from './PlaybackSkipDialog.vue'
 import { aspectRatios, defaultSubtitleStyle, defaultTuning, playbackSpeeds, type DanmakuPresentation, type PlaybackPanelRequest, type PlaybackTab, type PlaybackTuning, type SubtitleStyle, type VideoFilter } from './electronPlaybackModel'
 import './electronPlayback.css'
@@ -52,6 +54,7 @@ const emit = defineEmits<{
 
 const tuning = ref(defaultTuning())
 const menu = ref<'more' | 'volume' | 'speed' | 'aspect' | 'quality' | 'queue' | 'subtitles' | null>(null)
+const queueToggle = ref<HTMLButtonElement>()
 const hasQueue = computed(() => props.snapshot.queueLength >= 2)
 watch(hasQueue, available => {
   if (!available && menu.value === 'queue') menu.value = null
@@ -65,6 +68,9 @@ const outroSeconds = ref(0)
 let introApplied = false
 let outroApplied = false
 const previewSeek = ref<number | null>(null)
+let scrubTarget: PlayerSnapshot | undefined
+let scrubPointerId: number | null = null
+const seekKeys = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'])
 const trickplayPreview = useTrickplayPreview(computed(() => props.snapshot), previewSeek)
 const position = computed(() => previewSeek.value ?? props.snapshot.position)
 const playing = computed(() => props.snapshot.state === 'playing')
@@ -103,23 +109,34 @@ watch(() => props.settingsRequest, () => {
 })
 watch([menu, panel, skipOpen, previewSeek], ([activeMenu, activePanel, skipping, seeking]) => emit('pinned', Boolean(activeMenu || activePanel || skipping || seeking !== null)))
 
-async function act(action: string, value?: number, id?: number) {
-  const { sessionId, itemId } = props.snapshot
+async function act(action: string, value?: number, id?: number, target = props.snapshot) {
+  const timeline = targetsTimeline(action)
+  const isCurrent = () => timeline
+    ? sameTimeline(target, props.snapshot)
+    : target.sessionId === props.snapshot.sessionId && target.itemId === props.snapshot.itemId
+  if (!isCurrent()) return false
   try {
-    await playerControl(sessionId, action, value, id)
-    return sessionId === props.snapshot.sessionId && itemId === props.snapshot.itemId
+    if (timeline) await playerControl(target.sessionId, action, value, id, target)
+    else await playerControl(target.sessionId, action, value, id)
+    return isCurrent()
   } catch (cause) {
-    if (sessionId === props.snapshot.sessionId && itemId === props.snapshot.itemId) emit('error', asAppError(cause).message)
+    if (isCurrent()) emit('error', asAppError(cause).message)
     return false
   }
 }
 async function setNative(setting: PlaybackPanelRequest) {
-  const { sessionId, itemId } = props.snapshot
+  const target = props.snapshot
+  const streamSpecific = setting.kind === 'videoTrack' || setting.kind === 'crop'
+  const isCurrent = () => streamSpecific
+    ? sameTimeline(target, props.snapshot)
+    : target.sessionId === props.snapshot.sessionId && target.itemId === props.snapshot.itemId
   try {
-    await nativeCall('player_panel_set', { sessionId, setting })
-    return sessionId === props.snapshot.sessionId && itemId === props.snapshot.itemId
+    await nativeCall('player_panel_set', {
+      sessionId: target.sessionId, setting, ...timelineArgument(streamSpecific ? target.timelineRevision : undefined),
+    })
+    return isCurrent()
   } catch (cause) {
-    if (sessionId === props.snapshot.sessionId && itemId === props.snapshot.itemId) emit('error', asAppError(cause).message)
+    if (isCurrent()) emit('error', asAppError(cause).message)
     return false
   }
 }
@@ -128,6 +145,52 @@ function seek(value: number) {
   return act('seek', Math.max(0, Math.min(props.snapshot.duration, value)))
 }
 const numeric = (event: Event) => Number((event.target as HTMLInputElement).value)
+
+function beginPointerScrub(event: PointerEvent) {
+  if (event.button !== 0 || scrubPointerId !== null) return
+  scrubPointerId = event.pointerId
+  scrubTarget = props.snapshot
+}
+function beginKeyboardScrub(event: KeyboardEvent) {
+  if (!seekKeys.has(event.key)) return
+  if (scrubPointerId !== null) {
+    event.preventDefault()
+    return
+  }
+  scrubTarget = props.snapshot
+}
+function endPointerScrub(event: PointerEvent) {
+  if (event.pointerId !== scrubPointerId) return
+  scrubPointerId = null
+  if (event.type === 'pointercancel') cancelScrub()
+}
+function cancelActivePointerScrub() {
+  if (scrubPointerId !== null) cancelScrub()
+}
+onMounted(() => {
+  window.addEventListener('pointerup', endPointerScrub, true)
+  window.addEventListener('pointercancel', endPointerScrub, true)
+  window.addEventListener('blur', cancelActivePointerScrub)
+})
+onUnmounted(() => {
+  window.removeEventListener('pointerup', endPointerScrub, true)
+  window.removeEventListener('pointercancel', endPointerScrub, true)
+  window.removeEventListener('blur', cancelActivePointerScrub)
+})
+function cancelScrub() {
+  scrubPointerId = null
+  scrubTarget = undefined
+  previewSeek.value = null
+}
+function scrub(event: Event) {
+  scrubTarget ??= props.snapshot
+  if (sameTimeline(scrubTarget, props.snapshot)) previewSeek.value = numeric(event)
+}
+function commitScrub(event: Event) {
+  const target = scrubTarget
+  cancelScrub()
+  if (target && sameTimeline(target, props.snapshot)) void seek(numeric(event))
+}
 
 function trackId(kind: string) {
   if (kind === 'subtitleSecondary') return props.snapshot.captions?.secondaryId ?? -1
@@ -168,8 +231,8 @@ function captionStyle(index: 0 | 1): CSSProperties {
 watch([() => props.snapshot.sessionId, () => props.snapshot.itemId, loaded, () => overlays.value.join(',')], ([,, ready]) => {
   if (ready) void setNative({ kind: 'subtitleVisibility', value: [!overlays.value[0], !overlays.value[1]] })
 })
-watch([() => props.snapshot.sessionId, () => props.snapshot.itemId, () => props.snapshot.serverPlayback?.mediaSourceId], () => {
-  previewSeek.value = null
+watch(() => props.snapshot, current => {
+  if (scrubTarget && !sameTimeline(scrubTarget, current)) previewSeek.value = null
 })
 watch(() => props.snapshot.sessionId, () => {
   introApplied = false
@@ -217,13 +280,15 @@ watch([() => props.snapshot.sessionId, () => props.snapshot.itemId, () => props.
 })
 async function setServerTrack(kind: 'audio' | 'subtitle', index: number) {
   if (serverTrackBusy.value || props.snapshot.state === 'loading') return
-  const { sessionId, itemId, serverPlayback } = props.snapshot
+  const { sessionId, itemId, timelineRevision, serverPlayback } = props.snapshot
   const current = kind === 'audio' ? serverPlayback?.audioStreamIndex : serverPlayback?.subtitleStreamIndex
   if (current === index) return
   const request = ++serverTrackRequest
   serverTrackBusy.value = true
   try {
-    await nativeCall('player_set_server_track', { sessionId, itemId, track: { kind, index } })
+    await nativeCall('player_set_server_track', {
+      sessionId, itemId, ...timelineArgument(timelineRevision), track: { kind, index },
+    })
   } catch (cause) {
     if (request === serverTrackRequest) emit('error', asAppError(cause).message)
   } finally {
@@ -231,13 +296,14 @@ async function setServerTrack(kind: 'audio' | 'subtitle', index: number) {
   }
 }
 async function setTrack(kind: 'audio' | 'subtitle' | 'subtitleSecondary', id: number) {
+  const target = props.snapshot
   if (kind === 'subtitleSecondary' && id >= 0 && id === trackId('subtitle')) {
-    if (!(await act('subtitle', undefined, -1))) return
+    if (!(await act('subtitle', undefined, -1, target))) return
   }
   if (kind === 'subtitle' && id >= 0 && id === trackId('subtitleSecondary')) {
-    if (!(await act('subtitleSecondary', undefined, -1))) return
+    if (!(await act('subtitleSecondary', undefined, -1, target))) return
   }
-  await act(kind, undefined, id)
+  await act(kind, undefined, id, target)
 }
 async function tune(key: keyof PlaybackTuning, value: string | number | boolean) {
   let applied = true
@@ -298,9 +364,12 @@ function resetStyle(index: 0 | 1) {
   tuning.value.subtitles[index] = { ...defaultSubtitleStyle(), opacity, conversion }
 }
 async function addAudio() {
-  const { sessionId, itemId } = props.snapshot
-  try { await nativeCall('player_panel_add_track', { sessionId, audio: true }) }
-  catch (cause) { if (sessionId === props.snapshot.sessionId && itemId === props.snapshot.itemId) emit('error', asAppError(cause).message) }
+  const target = props.snapshot
+  try {
+    await nativeCall('player_panel_add_track', { sessionId: target.sessionId, ...timelineArgument(target.timelineRevision), audio: true })
+  } catch (cause) {
+    if (sameTimeline(target, props.snapshot)) emit('error', asAppError(cause).message)
+  }
 }
 function openSearch(kind: 'subtitle' | 'danmaku') {
   panel.value = null
@@ -310,6 +379,7 @@ function openSearch(kind: 'subtitle' | 'danmaku') {
 function closeLayer(event: KeyboardEvent) {
   if (!menu.value && !panel.value) return
   event.stopPropagation()
+  if (menu.value === 'queue') queueToggle.value?.focus()
   if (menu.value === 'aspect' || menu.value === 'speed') menu.value = 'more'
   else if (menu.value) menu.value = null
   else panel.value = null
@@ -339,24 +409,20 @@ function closeLayer(event: KeyboardEvent) {
             <button class="electron-icon" title="下一个" aria-label="下一个" type="button" :disabled="snapshot.queueIndex + 1 >= snapshot.queueLength" @click="act('next')"><SkipForward :size="21" fill="currentColor" /></button>
           </div>
           <div class="electron-window-actions">
-            <button v-if="hasQueue" class="electron-icon electron-queue-toggle" title="播放列表" aria-label="播放列表" type="button" :aria-expanded="menu === 'queue'" @click="toggleMenu('queue')"><ListEnd :size="21" /></button>
+            <button v-if="hasQueue" ref="queueToggle" class="electron-icon electron-queue-toggle" title="播放列表" aria-label="播放列表" type="button" aria-haspopup="listbox" :aria-expanded="menu === 'queue'" @click="toggleMenu('queue')"><ListEnd :size="21" /></button>
+            <PlaybackQueue v-if="menu === 'queue'" :items="snapshot.queue" :current-index="snapshot.queueIndex" @select="act('queue', $event)" />
             <button class="electron-icon" title="画质" aria-label="画质" type="button" :aria-expanded="menu === 'quality'" @click="toggleMenu('quality')"><Monitor :size="21" /></button>
             <button class="electron-icon" title="字幕轨道" aria-label="字幕轨道" type="button" :aria-expanded="menu === 'subtitles'" @click="toggleMenu('subtitles')"><Captions :size="21" /></button>
             <button class="electron-icon" title="播放选项" aria-label="播放选项" type="button" :aria-expanded="menu === 'more' || menu === 'speed' || menu === 'aspect'" @click="toggleMenu('more')"><Settings :size="21" /></button>
             <button class="electron-icon" title="画中画" aria-label="画中画" type="button" :aria-pressed="Boolean(mini)" @click="emit('mini')"><PictureInPicture2 :size="23" /></button>
             <button class="electron-icon" :title="fullscreen ? '退出全屏' : '全屏'" :aria-label="fullscreen ? '退出全屏' : '全屏'" type="button" @click="emit('fullscreen')"><Minimize2 v-if="fullscreen" :size="23" /><Maximize2 v-else :size="23" /></button>
           </div>
-          <section v-if="menu === 'queue'" class="electron-queue-popover" aria-label="播放队列">
-            <h2>播放队列</h2>
-            <button v-for="(item, index) in snapshot.queue" :key="index" type="button" class="electron-queue-option" :aria-current="index === snapshot.queueIndex" :title="item.title" @click="act('queue', index)">{{ item.title }}</button>
-            <p v-if="!snapshot.queue?.length" class="electron-playback-empty">暂无播放列表</p>
-          </section>
-          <section v-else-if="menu === 'subtitles'" class="electron-options-menu electron-subtitle-popover" aria-label="字幕轨道">
+          <section v-if="menu === 'subtitles'" class="electron-options-menu electron-subtitle-popover" aria-label="字幕轨道">
             <h2>字幕轨道</h2>
             <SubtitleTrackSelect :snapshot="snapshot" @track="setTrack" />
             <button type="button" @click="menu = null; emit('addSubtitle')">加载字幕…</button>
           </section>
-          <div v-else-if="menu && menu !== 'volume'" class="electron-options-menu" :aria-label="menu === 'quality' ? '画质选项' : '播放选项'">
+          <div v-else-if="menu && menu !== 'volume' && menu !== 'queue'" class="electron-options-menu" :aria-label="menu === 'quality' ? '画质选项' : '播放选项'">
             <template v-if="menu === 'quality'">
               <p class="electron-quality-resolution">{{ currentResolution ? `当前画质 · ${currentResolution}` : '等待视频信息' }}</p>
               <p v-if="qualityLoading || qualityChanging" class="electron-quality-resolution" role="status">{{ qualityChanging ? '正在切换画质' : '正在获取画质' }}</p>
@@ -401,7 +467,7 @@ function closeLayer(event: KeyboardEvent) {
           <span>{{ formatTime(position) }}</span>
           <input aria-label="播放进度" type="range" min="0" :max="Math.max(snapshot.duration, 1)" step=".1" :disabled="snapshot.duration <= 0"
             :value="position" :style="{ '--played': progress + '%', '--buffered': buffered + '%' }"
-            @input="previewSeek = numeric($event)" @change="seek(numeric($event))" @pointercancel="previewSeek = null" />
+            @pointerdown="beginPointerScrub" @keydown="beginKeyboardScrub" @input="scrub" @change="commitScrub" />
           <span>−{{ formatTime(Math.max(0, snapshot.duration - position)) }}</span>
         </div>
       </div>

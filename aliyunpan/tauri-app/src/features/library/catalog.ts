@@ -36,7 +36,7 @@ import {
 export const SCAN_BATCH_SIZE=32
 export const SCAN_FLUSH_INTERVAL_MS=3000
 const SCAN_CONCURRENCY=6
-export interface VideoItem {communityTvdbId?:string;tracks?:import('@/features/servers/workspace').StreamSelection;originalMetadata?:import('@/features/files/electron/mediaTypes').MediaLibraryItem;id:string;sourceId:string;fileId:string;fileName:string;name:string;type:'movie'|'tv'|'unmatched';local:boolean;addedAt:string;year?:string;releaseDate?:string;rating?:number;genres:string[];certification?:string;overview?:string;poster?:string;backdrop?:string;duration?:number;mediaSubtype?:string;isMiniseries?:boolean;networks?:string[];watched?:boolean;favorite?:boolean;progress?:number;lastWatched?:string;size:number;height?:number;tmdbId?:number;collectionMovies?:VideoItem[];seriesId?:string;seriesName?:string;seasonNumber?:number;episodeNumber?:number;folderPath?:string;folderAncestors?:string[];catalogRoots?:string[];personalRating?:number;continueHidden?:boolean;continueAdded?:boolean;collectionId?:number;collectionName?:string;metadataSource?:'tmdb'|'manual'|'filename'|'nfo'|'server';scrapeRetrying?:boolean}
+export interface VideoItem {serverResume?:{position:number;duration:number};communityTvdbId?:string;tracks?:import('@/features/servers/workspace').StreamSelection;originalMetadata?:import('@/features/files/electron/mediaTypes').MediaLibraryItem;id:string;sourceId:string;fileId:string;fileName:string;name:string;type:'movie'|'tv'|'unmatched';local:boolean;addedAt:string;year?:string;releaseDate?:string;rating?:number;genres:string[];certification?:string;overview?:string;poster?:string;backdrop?:string;duration?:number;mediaSubtype?:string;isMiniseries?:boolean;networks?:string[];watched?:boolean;favorite?:boolean;progress?:number;lastWatched?:string;size:number;height?:number;tmdbId?:number;collectionMovies?:VideoItem[];seriesId?:string;seriesName?:string;seasonNumber?:number;episodeNumber?:number;folderPath?:string;folderAncestors?:string[];catalogRoots?:string[];personalRating?:number;continueHidden?:boolean;continueAdded?:boolean;collectionId?:number;collectionName?:string;metadataSource?:'tmdb'|'manual'|'filename'|'nfo'|'server';scrapeRetrying?:boolean}
 interface Snapshot{schemaVersion:1;revision:number;items:VideoItem[];playlists:Record<string,string[]>;series:Record<string,string[]>}
 const blank=():Snapshot=>({schemaVersion:1,revision:0,items:[],playlists:{},series:{}})
 function applyItemsToSnapshot(snapshot:Snapshot,upserts:VideoItem[],revision:number):Snapshot{
@@ -92,7 +92,18 @@ export const useVideoCatalog=defineStore('video-catalog',()=>{
  }
 
  function patch(id:string,patch:Partial<VideoItem>){return update(draft=>{const item=draft.items.find(item=>item.id===id);if(!item)throw new Error('媒体条目已移除');Object.assign(item,patch)})}
- function remove(id:string){return update(draft=>{draft.items=draft.items.filter(item=>item.id!==id);for(const group of [draft.playlists,draft.series])for(const name of Object.keys(group))group[name]=group[name]!.filter(member=>member!==id)})}
+ async function remove(ids: string | readonly string[]) {
+  const removed = new Set(typeof ids === 'string' ? [ids] : ids)
+  if (!removed.size) return
+  await update(draft => {
+   draft.items = draft.items.filter(item => !removed.has(item.id))
+   for (const groups of [draft.playlists, draft.series]) {
+    for (const [name, members] of Object.entries(groups)) {
+     groups[name] = members.filter(id => !removed.has(id))
+    }
+   }
+  })
+ }
  function collection(kind:'playlists'|'series',name:string,ids:string[]){name=name.trim();if(!name)return Promise.reject(new Error('请输入名称'));return update(draft=>{const known=new Set(draft.items.map(item=>item.id));draft[kind][name]=[...new Set([...(draft[kind][name]||[]),...ids.filter(id=>known.has(id))])]})}
  function cancelScan(){
   const run=activeScan,current=++scanGeneration;scanning.value=false
@@ -118,7 +129,11 @@ export const useVideoCatalog=defineStore('video-catalog',()=>{
    run={token:nativeCall<string>('catalog_scan_begin',{sourceId,expectedAccount:account?JSON.parse(JSON.stringify(account)):null})};activeScan=run
    const token=await run.token;if(current!==scanGeneration)return
    await load();if(current!==scanGeneration)return;if(error.value)throw new Error(error.value)
-   const previousFiles=new Map<string,VideoItem>(JSON.parse(JSON.stringify(data.value.items)).map((item:VideoItem)=>[item.id,item]));
+   // Only this source participates in scan reuse and reconciliation. Keep a
+   // detached baseline for conflict checks while edits to the catalog continue.
+   const sourceItems = data.value.items.filter(item => item.sourceId === sourceId)
+   const scanBaseline: VideoItem[] = JSON.parse(JSON.stringify(sourceItems))
+   const previousFiles = new Map(scanBaseline.map(item => [item.id, item]))
    const metadataCache=new Map<string,Record<string,any>>();
    const metadataInFlight=new Map<string,Promise<Record<string,any>>>();
    const cachedMetadata=async(args:{kind:string;query:string;year:string|null;tmdbId:string|null;page:null;season?:number|null;fingerprintNamespace?:string;fingerprint?:string;fileSize?:number;fileName?:string}):Promise<Record<string,any>>=>{
@@ -349,7 +364,7 @@ export const useVideoCatalog=defineStore('video-catalog',()=>{
       const fileId='relativePath'in row?row.relativePath:row.id;const id=JSON.stringify([sourceId,row.id])
       const item:VideoItem={id,sourceId,fileId,fileName:row.name,name:row.name,type:'unmatched',local,addedAt,genres:[],size:row.size,folderPath:parent,folderAncestors:[...(parents.get(parent)||[]),parent],catalogRoots:[rootPath]}
       const previous=previousFiles.get(id)
-      if(previous&&previous.size===row.size&&((previous.fileName===row.name&&previous.type!=='unmatched')||previous.metadataSource==='manual')&&!previous.scrapeRetrying){stats.reused++;dirReused++;Object.assign(item,structuredClone(JSON.parse(JSON.stringify(previous))),{fileName:row.name,fileId,size:row.size,folderPath:parent,folderAncestors:[...(parents.get(parent)||[]),parent],catalogRoots:[rootPath]})}
+      if(previous&&previous.size===row.size&&((previous.fileName===row.name&&previous.type!=='unmatched')||previous.metadataSource==='manual')&&!previous.scrapeRetrying){stats.reused++;dirReused++;Object.assign(item,structuredClone(previous),{fileName:row.name,fileId,size:row.size,folderPath:parent,folderAncestors:[...(parents.get(parent)||[]),parent],catalogRoots:[rootPath]})}
       else if(account&&['jellyfin','emby','plex'].includes(account.providerId)){
        const info=await serverMetadata(account,row.id);Object.assign(item,info);item.metadataSource='server'
       }else{
@@ -537,11 +552,11 @@ export const useVideoCatalog=defineStore('video-catalog',()=>{
   const removed=new Set<string>();draft.items=draft.items.filter(item=>{if(item.sourceId!==sourceId)return true;const roots=item.catalogRoots||[''];item.catalogRoots=roots.filter(root=>root!==path);const belongs=item.folderPath===path||item.folderAncestors?.includes(path)||path==='';if(belongs&&!item.catalogRoots.length){removed.add(item.id);return false}return true})
   for(const groups of [draft.playlists,draft.series])for(const name of Object.keys(groups))groups[name]=groups[name]!.filter(id=>!removed.has(id))
  });await removeSourceMedia(sourceId,path)}
- async function play(item:VideoItem,siblings:VideoItem[]=[item]){const rows=siblings.some(value=>value.id===item.id)?siblings:[item];await nativeCall('player_open_catalog_queue',{entries:await catalogQueueEntries(rows),index:rows.findIndex(value=>value.id===item.id),loopPlayback:false})}
+ async function play(item:VideoItem,siblings:VideoItem[]=[item]){const rows=siblings.some(value=>value.id===item.id)?siblings:[item];await nativeCall('player_open_catalog_queue',{entries:catalogQueueEntries(rows),index:rows.findIndex(value=>value.id===item.id),loopPlayback:false})}
  async function playMany(items:VideoItem[],mode:'play'|'loop'|'shuffle'='play'){
   const rows=[...items];if(!rows.length)throw new Error('没有可播放的视频');if(rows.length>1000)throw new Error('播放列表超过1000项，请缩小范围')
   if(mode==='shuffle')for(let index=rows.length-1;index>0;index--){const target=Math.floor(Math.random()*(index+1));[rows[index],rows[target]]=[rows[target]!,rows[index]!]}
-  await nativeCall('player_open_catalog_queue',{entries:await catalogQueueEntries(rows),index:0,loopPlayback:mode==='loop'})
+  await nativeCall('player_open_catalog_queue',{entries:catalogQueueEntries(rows),index:0,loopPlayback:mode==='loop'})
  }
  let lastProgressKey='',lastProgressTime=0
  async function recordProgress(snapshot:PlayerSnapshot){

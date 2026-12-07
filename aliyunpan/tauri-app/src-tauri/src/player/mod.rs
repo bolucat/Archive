@@ -2,8 +2,7 @@
 mod soia;
 #[cfg(target_os = "linux")]
 mod software_linux;
-#[cfg(target_os = "linux")]
-mod disc_linux;
+mod disc;
 #[cfg(debug_assertions)]
 mod audit;
 #[cfg(all(debug_assertions, target_os = "macos"))]
@@ -13,6 +12,8 @@ mod hdr;
 pub(crate) mod panel;
 pub(crate) mod quality;
 mod preferences;
+mod queue_load;
+mod sidecars;
 pub(crate) mod thumbnail;
 #[cfg(target_os = "macos")]
 mod native_output_macos;
@@ -22,13 +23,17 @@ use crate::{
     storage::{Library, Position},
 };
 use serde::{Deserialize, Serialize};
+use sidecars::{Selection as SidecarSelection, Sidecars};
+pub(crate) use sidecars::Discovery as SubtitleDiscovery;
 use std::{
+    future::Future,
     path::PathBuf,
     sync::{mpsc, Arc, Mutex},
     thread::JoinHandle,
     time::{Duration, Instant},
 };
 use tauri::{Emitter, Manager};
+use tokio_util::sync::CancellationToken;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -42,8 +47,18 @@ pub struct PlayItem {
     pub media: ResolvedMedia,
     pub title: String,
     pub subtitles: Vec<Subtitle>,
+    pub(crate) subtitle_discovery: Option<SubtitleDiscovery>,
     pub tracks: Option<StreamSelection>,
+    pub server_resume: Option<ServerResume>,
 }
+
+#[derive(Clone, Copy, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ServerResume {
+    position: f64,
+    duration: f64,
+}
+
 #[derive(Clone, serde::Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct StreamChoice {
@@ -119,6 +134,7 @@ pub struct Snapshot {
     pub position: f64,
     pub duration: f64,
     pub buffered_position: f64,
+    pub buffering: bool,
     pub volume: f64,
     pub speed: f64,
     pub tracks: Vec<Track>,
@@ -128,8 +144,12 @@ pub struct Snapshot {
     pub video_width: u32,
     pub video_height: u32,
     pub queue_index: usize,
+    pub timeline_revision: u64,
     pub queue_length: usize,
-    pub queue: Vec<QueueEntry>,
+    pub queue_recoverable: bool,
+    queue_revision: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    queue: Option<Arc<Vec<QueueEntry>>>,
     pub error: Option<String>,
     pub runtime: String,
     pub engine_version: String,
@@ -153,6 +173,7 @@ impl Default for Snapshot {
             position: 0.0,
             duration: 0.0,
             buffered_position: 0.0,
+            buffering: false,
             volume: 70.0,
             speed: 1.0,
             tracks: Vec::new(),
@@ -162,14 +183,36 @@ impl Default for Snapshot {
             video_width: 0,
             video_height: 0,
             queue_index: 0,
+            timeline_revision: 0,
             queue_length: 0,
-            queue: vec![],
+            queue_recoverable: false,
+            queue_revision: String::new(),
+            queue: Some(Arc::default()),
             error: None,
             runtime: String::new(),
             engine_version: String::new(),
             embedded: false,
             sequence: 0,
         }
+    }
+}
+
+impl Snapshot {
+    fn replace_queue(&mut self, items: &[PlayItem]) {
+        let entries = items.iter().map(|item| QueueEntry {
+            item_id: item.media.file_id.clone(),
+            title: item.title.clone(),
+        }).collect();
+        self.queue = Some(Arc::new(entries));
+        self.queue_length = items.len();
+        self.queue_revision = uuid::Uuid::new_v4().to_string();
+    }
+
+    pub(crate) fn without_known_queue(mut self, known_revision: Option<&str>) -> Self {
+        if known_revision == Some(self.queue_revision.as_str()) {
+            self.queue = None;
+        }
+        self
     }
 }
 #[derive(Clone, Deserialize)]
@@ -179,10 +222,74 @@ pub struct Control {
     pub action: String,
     pub value: Option<f64>,
     pub track_id: Option<i64>,
+    pub expected: Option<ControlTarget>,
 }
+
+#[derive(Clone, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ControlTarget {
+    item_id: String,
+    source_id: String,
+    queue_index: usize,
+    server_media_source_id: Option<String>,
+    cloud_quality: Option<String>,
+    timeline_revision: Option<u64>,
+}
+
+impl From<&Snapshot> for ControlTarget {
+    fn from(state: &Snapshot) -> Self {
+        Self {
+            item_id: state.item_id.clone(),
+            source_id: state.source_id.clone(),
+            queue_index: state.queue_index,
+            server_media_source_id: state.server_media_source_id.clone(),
+            cloud_quality: state.cloud_quality.clone(),
+            timeline_revision: Some(state.timeline_revision),
+        }
+    }
+}
+
+impl Control {
+    fn targets_timeline(&self) -> bool {
+        matches!(self.action.as_str(),
+            "seek" | "seekForward" | "seekBackward" | "nextChapter" | "previousChapter"
+            | "audio" | "subtitle" | "subtitleSecondary")
+    }
+
+    fn matches(&self, state: &Snapshot) -> bool {
+        self.session_id == state.session_id && self.expected.as_ref().is_none_or(|expected| {
+            expected.item_id == state.item_id && expected.source_id == state.source_id
+                && expected.queue_index == state.queue_index
+                && expected.server_media_source_id == state.server_media_source_id
+                && expected.cloud_quality == state.cloud_quality
+                && expected.timeline_revision.is_none_or(|revision| revision == state.timeline_revision)
+        })
+    }
+}
+
+pub(crate) struct PlaybackTarget {
+    session: String,
+    timeline_revision: Option<u64>,
+}
+
+impl PlaybackTarget {
+    fn session(session: String) -> Self {
+        Self { session, timeline_revision: None }
+    }
+
+    fn validate(&self, state: &Snapshot) -> Result<(), AppError> {
+        if self.session.is_empty() || self.session != state.session_id
+            || self.timeline_revision.is_some_and(|revision| revision != state.timeline_revision)
+        {
+            return Err(AppError::new("SESSION_STALE", "播放会话已变化", true));
+        }
+        Ok(())
+    }
+}
+
 enum Message {
     Control(Control),
-    Panel { session: String, request: panel::Request, reply: mpsc::Sender<Result<(), AppError>> },
+    Panel { target: PlaybackTarget, request: panel::Request, reply: mpsc::Sender<Result<(), AppError>> },
     PanelStats {
         session: String,
         source: String,
@@ -192,7 +299,7 @@ enum Message {
     #[cfg(any(target_os = "linux", target_os = "windows"))]
     Resize(u32, u32),
     Reconcile(mpsc::Sender<Result<(), AppError>>),
-    SubtitleFile{session:String,title:String,path:PathBuf,reply:mpsc::Sender<Result<(),AppError>>},
+    SubtitleFile { target: PlaybackTarget, title: String, path: PathBuf, reply: mpsc::Sender<Result<(), AppError>> },
     Appearance{session:String,key:String,value:String,reply:mpsc::Sender<Result<(),AppError>>},
     SwitchStream {
         expected: Box<Snapshot>,
@@ -203,7 +310,28 @@ enum Message {
 }
 struct Worker {
     sender: mpsc::Sender<Message>,
+    cancel: CancellationToken,
+    queue: Arc<queue_load::QueueLoads>,
     thread: JoinHandle<()>,
+}
+impl Worker {
+    fn stop(self) {
+        self.cancel.cancel();
+        let _ = self.sender.send(Message::Stop);
+        if self.thread.join().is_err() {
+            log::error!("Player thread terminated unexpectedly");
+        }
+    }
+}
+async fn source_or_stop<T>(
+    cancel: &CancellationToken,
+    source: impl Future<Output = Result<T, AppError>>,
+) -> Result<T, AppError> {
+    tokio::select! {
+        biased;
+        _ = cancel.cancelled() => Err(AppError::new("PLAYER_STOPPED", "Playback was stopped", false)),
+        result = source => result,
+    }
 }
 pub struct Player {
     snapshot: Mutex<Snapshot>,
@@ -222,11 +350,13 @@ impl Player {
         self.snapshot.lock().unwrap().clone()
     }
     fn publish(&self, app: &tauri::AppHandle, mut snapshot: Snapshot) {
+        snapshot.buffering &= snapshot.state == "playing";
         let mut current = self.snapshot.lock().unwrap();
         snapshot.sequence = current.sequence + 1;
-        *current = snapshot.clone();
+        let event = snapshot.clone().without_known_queue(Some(&current.queue_revision));
+        *current = snapshot;
         drop(current);
-        let _ = app.emit("player:state", snapshot);
+        let _ = app.emit("player:state", event);
     }
     #[cfg(any(target_os = "linux", target_os = "windows"))]
     pub(crate) fn resize(&self, width: u32, height: u32) {
@@ -238,10 +368,7 @@ impl Player {
     }
     pub fn stop(&self) {
         if let Some(worker) = self.worker.lock().unwrap().take() {
-            let _ = worker.sender.send(Message::Stop);
-            if worker.thread.join().is_err() {
-                log::error!("Player thread terminated unexpectedly");
-            }
+            worker.stop();
         }
     }
     /// Called under the backend playback transition lock after a durable identity commit.
@@ -252,9 +379,9 @@ impl Player {
         worker.sender.send(Message::Reconcile(send)).map_err(|_|AppError::new("PLAYER_IDENTITY","播放器身份同步通道已关闭",true))?;
         receive.recv_timeout(Duration::from_secs(5)).map_err(|_|AppError::new("PLAYER_IDENTITY","播放器身份同步尚未确认，请重试同步",true))?
     }
-    pub fn control(&self, control: Control) -> Result<(), AppError> {
+    pub fn control(&self, mut control: Control) -> Result<(), AppError> {
         let current = self.snapshot();
-        if current.session_id != control.session_id {
+        if !control.matches(&current) {
             return Err(AppError::new(
                 "SESSION_STALE",
                 "Player session changed",
@@ -299,28 +426,74 @@ impl Player {
                 ))
             }
         }
+        if control.targets_timeline() {
+            if !matches!(current.state.as_str(), "playing" | "paused" | "ended") {
+                return Err(AppError::new("PLAYER_LOADING", "请等待当前视频加载完成", true));
+            }
+            // Legacy callers still need an identity between IPC validation and worker dispatch.
+            control.expected = Some(ControlTarget::from(&current));
+        }
         let guard = self.worker.lock().unwrap();
         let worker = guard
             .as_ref()
             .ok_or_else(|| AppError::new("PLAYER_IDLE", "Player is not running", false))?;
+        use queue_load::Move;
+        let direction = match control.action.as_str() {
+            "queue" => Some(Move::To(control.value.unwrap_or(0.0).max(0.0) as usize)),
+            "next" => Some(Move::Next),
+            "previous" => Some(Move::Previous),
+            _ => None,
+        };
+        if let Some(direction) = direction {
+            // A different playback worker may have replaced the one whose
+            // snapshot was first read, while we waited for its mutex.
+            let latest = self.snapshot();
+            if latest.queue_revision != current.queue_revision || worker.thread.is_finished() {
+                return Err(AppError::new("SESSION_STALE", "Player session changed", true));
+            }
+            worker.queue.select(direction);
+            return Ok(());
+        }
         worker
             .sender
             .send(Message::Control(control))
             .map_err(|_| AppError::new("PLAYER_CLOSED", "Player has closed", true))
     }
-    pub fn add_subtitle(&self,session:String,title:String,path:PathBuf)->Result<(),AppError>{
-        if self.snapshot().session_id!=session{return Err(AppError::new("SESSION_STALE","播放会话已变化",true))}
-        let (reply,receive)=mpsc::channel();let guard=self.worker.lock().unwrap();let worker=guard.as_ref().ok_or_else(||AppError::new("PLAYER_IDLE","播放器未运行",false))?;worker.sender.send(Message::SubtitleFile{session,title,path,reply}).map_err(|_|AppError::new("PLAYER_CLOSED","播放器已关闭",true))?;drop(guard);receive.recv_timeout(Duration::from_secs(5)).map_err(|_|AppError::new("SUBTITLE_TIMEOUT","字幕添加未确认",true))?
+    pub(crate) fn capture_timeline(
+        &self, session: String, timeline_revision: Option<u64>,
+    ) -> Result<PlaybackTarget, AppError> {
+        let state = self.snapshot.lock().unwrap();
+        let target = PlaybackTarget {
+            session,
+            timeline_revision: timeline_revision.or(Some(state.timeline_revision)),
+        };
+        target.validate(&state)?;
+        Ok(target)
+    }
+
+    pub(crate) fn add_subtitle(
+        &self, target: PlaybackTarget, title: String, path: PathBuf,
+    ) -> Result<(), AppError> {
+        target.validate(&self.snapshot.lock().unwrap())?;
+        let (reply, receive) = mpsc::channel();
+        let guard = self.worker.lock().unwrap();
+        let worker = guard.as_ref().ok_or_else(|| AppError::new("PLAYER_IDLE", "播放器未运行", false))?;
+        worker.sender.send(Message::SubtitleFile { target, title, path, reply })
+            .map_err(|_| AppError::new("PLAYER_CLOSED", "播放器已关闭", true))?;
+        drop(guard);
+        receive.recv_timeout(Duration::from_secs(5))
+            .map_err(|_| AppError::new("SUBTITLE_TIMEOUT", "字幕添加未确认", true))?
     }
     pub fn subtitle_appearance(&self,session:String,key:String,value:String)->Result<(),AppError>{
         if !valid_subtitle_appearance(&key,&value){return Err(AppError::new("SUBTITLE_STYLE","字幕外观参数无效",false))}
         let (reply,receive)=mpsc::channel();let guard=self.worker.lock().unwrap();let worker=guard.as_ref().ok_or_else(||AppError::new("PLAYER_IDLE","播放器未运行",false))?;worker.sender.send(Message::Appearance{session,key,value,reply}).map_err(|_|AppError::new("PLAYER_CLOSED","播放器已关闭",true))?;drop(guard);receive.recv_timeout(Duration::from_secs(5)).map_err(|_|AppError::new("SUBTITLE_TIMEOUT","字幕设置未确认",true))?
     }
-    fn apply_panel(&self, session: String, request: panel::Request) -> Result<(), AppError> {
+    fn apply_panel(&self, target: PlaybackTarget, request: panel::Request) -> Result<(), AppError> {
+        target.validate(&self.snapshot.lock().unwrap())?;
         let (reply, receive) = mpsc::channel();
         let guard = self.worker.lock().unwrap();
         let worker = guard.as_ref().ok_or_else(|| AppError::new("PLAYER_IDLE", "播放器未运行", false))?;
-        worker.sender.send(Message::Panel { session, request, reply })
+        worker.sender.send(Message::Panel { target, request, reply })
             .map_err(|_| AppError::new("PLAYER_CLOSED", "播放器已关闭", true))?;
         drop(guard);
         receive.recv_timeout(Duration::from_secs(5))
@@ -364,6 +537,7 @@ impl Player {
         gateway: Arc<Gateway>,
         queue: Vec<PlayItem>,
         index: usize,
+        loop_playback: bool,
     ) -> Result<(), AppError> {
         if queue.is_empty() || index >= queue.len() {
             return Err(AppError::new(
@@ -374,8 +548,7 @@ impl Player {
         }
         let mut worker = self.worker.lock().unwrap();
         if let Some(old) = worker.take() {
-            let _ = old.sender.send(Message::Stop);
-            let _ = old.thread.join();
+            old.stop();
         }
         let mut initial = Snapshot::default();
         initial.state = "loading".into();
@@ -383,19 +556,16 @@ impl Player {
         initial.item_id = queue[index].media.file_id.clone();
         initial.source_id = queue[index].media.source_id.clone();
         initial.title = queue[index].title.clone();
-        initial.queue_length = queue.len();
-        initial.queue = queue
-            .iter()
-            .map(|item| QueueEntry {
-                item_id: item.media.file_id.clone(),
-                title: item.title.clone(),
-            })
-            .collect();
+        initial.replace_queue(&queue);
         initial.queue_index = index;
         initial.runtime = runtime.to_string_lossy().into_owned();
         initial.embedded = true;
         self.publish(&app, initial.clone());
         let (sender, receiver) = mpsc::channel();
+        let cancel = CancellationToken::new();
+        let worker_cancel = cancel.clone();
+        let selection = Arc::new(queue_load::QueueLoads::new(cancel.clone(), index, queue.len()));
+        let worker_selection = selection.clone();
         let owner = self.clone();
         let thread = std::thread::Builder::new()
             .name("boxplayer-mpv".into())
@@ -409,18 +579,28 @@ impl Player {
                     &gateway,
                     queue,
                     index,
+                    loop_playback,
                     initial.clone(),
                     receiver,
+                    &worker_cancel,
+                    &worker_selection,
                 );
                 if let Err(error) = result {
                     let mut current = owner.snapshot();
-                    current.state = "error".into();
-                    current.error = Some(error.message);
+                    current.queue_recoverable = false;
+                    if worker_cancel.is_cancelled() {
+                        current.state = "idle".into();
+                        current.video_ready = false;
+                        current.error = None;
+                    } else {
+                        current.state = "error".into();
+                        current.error = Some(error.message);
+                    }
                     owner.publish(&app, current);
                 }
             })
             .map_err(AppError::io)?;
-        *worker = Some(Worker { sender, thread });
+        *worker = Some(Worker { sender, cancel, queue: selection, thread });
         Ok(())
     }
 }
@@ -455,12 +635,15 @@ fn save(library: &Library, item: &PlayItem, snapshot: &Snapshot) {
     }
 }
 fn is_remote_disc(item: &PlayItem) -> bool {
-    !item.media.url.starts_with("file://")
-        && [&item.title, &item.media.file_id].into_iter().any(|name| {
-            std::path::Path::new(name)
-                .extension()
-                .is_some_and(|extension| extension.eq_ignore_ascii_case("iso"))
-        })
+    if item.media.url.starts_with("file://") {
+        return false;
+    }
+    let is_iso = |name: &str| {
+        std::path::Path::new(name).extension()
+            .is_some_and(|extension| extension.eq_ignore_ascii_case("iso"))
+    };
+    is_iso(&item.title) || is_iso(&item.media.file_id)
+        || url::Url::parse(&item.media.url).is_ok_and(|url| is_iso(url.path()))
 }
 
 fn load(
@@ -468,9 +651,10 @@ fn load(
     item: &PlayItem,
     gateway: &Arc<Gateway>,
     library: &Library,
-    proxies: &mut Vec<String>,
+    proxies: &mut ProxyLease,
     snapshot: &mut Snapshot,
     app: &tauri::AppHandle,
+    cancel: &CancellationToken,
 ) -> Result<crate::settings::PlaybackPreferences, AppError> {
     let preferences=preferences::current(app)?;
     let mut current=item.clone();
@@ -478,10 +662,7 @@ fn load(
     for subtitle in &mut current.subtitles {subtitle.media=gateway.canonical_media(&subtitle.media)?;}
     let original_media = &item.media;
     let item=&current;
-    for url in proxies.drain(..) {
-        tauri::async_runtime::block_on(gateway.revoke(&url));
-    }
-    snapshot.server_selection = None;
+    proxies.clear();
     let url = if item.media.url.starts_with("file://") {
         url::Url::parse(&item.media.url)
             .ok()
@@ -491,17 +672,17 @@ fn load(
             .into_owned()
     } else {
         let media = if item.media.url == "boxplayer-queue:" {
-            tauri::async_runtime::block_on(gateway.resolve_queue_item(item.media.clone()))?
+            tauri::async_runtime::block_on(source_or_stop(
+                cancel, gateway.resolve_queue_item(item.media.clone()),
+            ))?
         } else {
             item.media.clone()
         };
         snapshot.server_selection = gateway.server_selection(&media);
-        let url = if media.account_id == "public" && media.source_id == "public" {
-            tauri::async_runtime::block_on(gateway.register_public(media))?
-        } else {
-            tauri::async_runtime::block_on(gateway.register(media))?
-        };
-        proxies.push(url.clone());
+        let url = tauri::async_runtime::block_on(source_or_stop(
+            cancel, gateway.register_for_playback(media, cancel),
+        ))?;
+        proxies.urls.push(url.clone());
         url
     };
     snapshot.display_path = if item.media.url.starts_with("file://") {
@@ -509,44 +690,45 @@ fn load(
     } else {
         item.title.clone()
     };
-    let saved_position = if item.direct_file {
-        library.direct_video_position(&original_media.source_id, &original_media.file_id)?
-    } else {
-        library.position(&item.media.key())?.map(|position| (position.position, position.duration))
-    };
-    let resume = preferences::start_position(&preferences, saved_position);
+    let resume = resume_position(&preferences, library, item, original_media)?;
     snapshot.item_id = item.media.file_id.clone();
     snapshot.source_id = item.media.source_id.clone();
-    snapshot.title = item.title.clone();
     snapshot.position = resume;
     if resume > 0.0 {
         log::info!("Resuming playback at {:.3} seconds", resume);
     }
-    snapshot.duration = 0.0;
-    snapshot.buffered_position = 0.0;
-    snapshot.video_ready = false;
-    snapshot.video_width = 0;
-    snapshot.video_height = 0;
     snapshot.cloud_quality = snapshot.server_selection.as_ref().map(|selection| selection.quality.clone());
     snapshot.server_playback = snapshot.server_selection.as_ref().and_then(|selection| selection.context.clone());
     snapshot.server_media_source_id = snapshot.server_selection.as_ref().map(|selection| selection.source_id().to_owned());
-    snapshot.tracks.clear();
-    snapshot.chapters.clear();
-    snapshot.captions = panel::Captions::default();
     mpv.set("sub-visibility", "yes")?;
     mpv.set("secondary-sub-visibility", "yes")?;
     mpv.set("secondary-sid", "no")?;
-    snapshot.state = "loading".into();
-    snapshot.error = None;
     preferences::apply(&preferences,|key,value|mpv.set(key,value))?;
     mpv.set("pause", "yes")?;
     mpv.set("start", &resume.to_string())?;
     for property in ["vid", "aid", "sid"] {
         mpv.set(property, "auto")?;
     }
+    if cancel.is_cancelled() {
+        return Err(AppError::new("PLAYER_STOPPED", "Playback was stopped", false));
+    }
     mpv.load_media(&url, is_remote_disc(item))?;
     Ok(preferences)
 }
+fn resume_position(
+    settings: &crate::settings::PlaybackPreferences,
+    library: &Library,
+    item: &PlayItem,
+    original_media: &ResolvedMedia,
+) -> Result<f64, AppError> {
+    let saved = if item.direct_file {
+        library.direct_video_position(&original_media.source_id, &original_media.file_id)?
+    } else {
+        library.position(&item.media.key())?.map(|row| (row.position, row.duration))
+    };
+    Ok(preferences::start_position(settings, saved, item.server_resume))
+}
+
 fn tracks(mpv: &ffi::Mpv) -> Vec<Track> {
     mpv.json("track-list")
         .and_then(|v| v.as_array().cloned())
@@ -614,13 +796,17 @@ struct RecoveryTracks {
     audio: Option<String>,
     subtitle: Option<String>,
     secondary_subtitle: Option<String>,
+    external_subtitle: Option<SidecarSelection>,
+    external_secondary: Option<SidecarSelection>,
 }
 impl RecoveryTracks {
-    fn capture(mpv: &ffi::Mpv) -> Self {
+    fn capture(mpv: &ffi::Mpv, sidecars: &Sidecars) -> Self {
         Self {
             audio: mpv.string("aid"),
             subtitle: mpv.string("sid"),
             secondary_subtitle: mpv.string("secondary-sid"),
+            external_subtitle: sidecars.selection(mpv, "sid"),
+            external_secondary: sidecars.selection(mpv, "secondary-sid"),
         }
     }
     fn restore(self, mpv: &mut ffi::Mpv) -> Result<(), AppError> {
@@ -647,12 +833,15 @@ impl RecoveryTracks {
         Ok(())
     }
 }
-impl Drop for ProxyLease {
-    fn drop(&mut self) {
+impl ProxyLease {
+    fn clear(&mut self) {
         for url in self.urls.drain(..) {
             tauri::async_runtime::block_on(self.gateway.revoke(&url));
         }
     }
+}
+impl Drop for ProxyLease {
+    fn drop(&mut self) { self.clear(); }
 }
 fn reconcile_queue(queue:&mut Vec<PlayItem>,remote_subtitles:&mut Vec<Subtitle>,state:&mut Snapshot,resolve:impl Fn(&ResolvedMedia)->Result<ResolvedMedia,AppError>)->Result<(),AppError>{
     let mut next=queue.clone();let mut subtitles=remote_subtitles.clone();
@@ -663,9 +852,12 @@ fn reconcile_queue(queue:&mut Vec<PlayItem>,remote_subtitles:&mut Vec<Subtitle>,
     for subtitle in &mut subtitles {subtitle.media=resolve(&subtitle.media)?;}
     let current=next.get(state.queue_index).ok_or_else(||AppError::new("PLAYER_IDENTITY","播放队列位置无效",false))?;
     state.item_id=current.media.file_id.clone();state.source_id=current.media.source_id.clone();
-    state.queue=next.iter().map(|item|QueueEntry{item_id:item.media.file_id.clone(),title:item.title.clone()}).collect();
-    state.queue_length=next.len();*queue=next;*remote_subtitles=subtitles;Ok(())
+    state.replace_queue(&next);
+    *queue=next;*remote_subtitles=subtitles;Ok(())
 }
+const TRACK_LIST_OBSERVER: u64 = 1;
+const CHAPTER_LIST_OBSERVER: u64 = 2;
+
 fn run_worker(
     owner: &Player,
     app: &tauri::AppHandle,
@@ -675,13 +867,12 @@ fn run_worker(
     gateway: &Arc<Gateway>,
     mut queue: Vec<PlayItem>,
     mut index: usize,
+    mut queue_loop: bool,
     mut state: Snapshot,
     receiver: mpsc::Receiver<Message>,
+    cancel: &CancellationToken,
+    selection: &queue_load::QueueLoads,
 ) -> Result<(), AppError> {
-    let mut proxies = ProxyLease {
-        gateway: gateway.clone(),
-        urls: Vec::new(),
-    };
     let mut mpv = match host {
         #[cfg(target_os = "macos")]
         VideoOutput::Embedded(host) => ffi::Mpv::new(runtime, Some(host))?,
@@ -692,6 +883,14 @@ fn run_worker(
         #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
         _ => return Err(AppError::new("RENDER_PLATFORM", "Native video output is unavailable", false)),
     };
+    let mut proxies = ProxyLease {
+        gateway: gateway.clone(),
+        urls: Vec::new(),
+    };
+    let observes_tracks = mpv.observe_changes("track-list", TRACK_LIST_OBSERVER);
+    let observes_chapters = mpv.observe_changes("chapter-list", CHAPTER_LIST_OBSERVER);
+    let mut tracks_changed = true;
+    let mut chapters_changed = true;
     let mut hdr = hdr::HdrOutput::default();
     #[cfg(target_os = "macos")]
     let sdr_cleanup_done = Arc::new(std::sync::atomic::AtomicBool::new(true));
@@ -699,15 +898,10 @@ fn run_worker(
     let mut audit = audit::Audit::new();
     state.engine_version = mpv.string("mpv-version").unwrap_or_default();
     log::info!("Player engine: {}", state.engine_version);
-    let mut playback_defaults=load(
-        &mut mpv,
-        &queue[index],
-        gateway,
-        library,
-        &mut proxies.urls,
-        &mut state,
-        app,
-    )?;
+    let mut playback_defaults = preferences::current(app)?;
+    let mut first_load = true;
+    let mut load_failed = false;
+    let mut load_cancel = cancel.child_token();
     let mut published = Instant::now();
     let mut persisted = Instant::now();
     let mut loaded = false;
@@ -715,19 +909,101 @@ fn run_worker(
     let mut intro_pending = false;
     let mut want_paused = false;
     let mut stopping = false;
-    let mut queue_loop = false;
     let mut hls_recoveries = 0usize;
     let mut recovery_position: Option<f64> = None;
     let mut remote_subtitles: Vec<Subtitle> = Vec::new();
+    let mut sidecars = Sidecars::default();
+    let subtitle_queue = state.session_id.clone();
     let mut recovery_tracks: Option<RecoveryTracks> = None;
     let mut last_tracks: Option<RecoveryTracks> = None;
     let mut pending_quality: Option<PendingQuality> = None;
     let quality_unavailable = || AppError::new("PLAYER_QUALITY", "无法播放所选画质，已尝试恢复原播放", true);
-    while !stopping {
+    'playback: while !stopping && !cancel.is_cancelled() {
+        if let Some(request) = selection.take() {
+            if loaded {
+                save(library, &queue[index], &state);
+            }
+            if let Some(change) = pending_quality.take() {
+                let _ = change.reply.send(Err(quality::stale()));
+            }
+            index = request.index;
+            load_cancel = request.cancel;
+            if request.automatic { want_paused = false; }
+            if !first_load || index != state.queue_index {
+                state.session_id = uuid::Uuid::new_v4().to_string();
+            }
+            first_load = false;
+            state.queue_index = index;
+            state.queue_recoverable = false;
+            state.item_id = queue[index].media.file_id.clone();
+            state.source_id = queue[index].media.source_id.clone();
+            state.title = queue[index].title.clone();
+            state.display_path = state.title.clone();
+            state.position = 0.0;
+            state.duration = 0.0;
+            state.buffered_position = 0.0;
+            state.buffering = false;
+            state.video_ready = false;
+            state.video_width = 0;
+            state.video_height = 0;
+            state.tracks.clear();
+            state.chapters.clear();
+            state.captions = panel::Captions::default();
+            state.cloud_quality = None;
+            state.server_playback = None;
+            state.server_media_source_id = None;
+            state.server_selection = None;
+            state.state = "loading".into();
+            state.error = None;
+            loaded = false;
+            load_failed = false;
+            hls_recoveries = 0;
+            recovery_position = None;
+            recovery_tracks = None;
+            last_tracks = None;
+            remote_subtitles.clear();
+            sidecars.reset(&mut mpv);
+            owner.publish(app, state.clone());
+            let result = load(&mut mpv, &queue[index], gateway, library, &mut proxies,
+                &mut state, app, &load_cancel);
+            if load_cancel.is_cancelled() {
+                continue 'playback;
+            }
+            match result {
+                Ok(defaults) => playback_defaults = defaults,
+                Err(error) => {
+                    load_failed = true;
+                    let _ = mpv.command(&["stop"]);
+                    proxies.clear();
+                    state.state = "error".into();
+                    state.queue_recoverable = state.queue_length > 1;
+                    state.error = Some(error.message);
+                    owner.publish(app, state.clone());
+                }
+            }
+        }
         while let Ok(message) = receiver.try_recv() {
             match message {
-                Message::SubtitleFile{session,title,path,reply}=>{
-                    let result=if state.session_id!=session{Err(AppError::new("SESSION_STALE","播放会话已变化",true))}else if !loaded{Err(AppError::new("PLAYER_LOADING","视频加载中，请稍后添加字幕",true))}else{let path_text=path.to_string_lossy();mpv.command(&["sub-add",&path_text,"select",&title]).and_then(|_|{let mut media=queue[index].media.clone();media.file_id=crate::storage::identity(&path_text);media.url=url::Url::from_file_path(&path).map_err(|_|AppError::new("SUBTITLE_PATH","字幕路径无效",false))?.to_string();media.headers.clear();remote_subtitles.push(Subtitle{title,media});Ok(())})};let _=reply.send(result);
+                Message::SubtitleFile { target, title, path, reply } => {
+                    let result = if let Err(error) = target.validate(&state) {
+                        Err(error)
+                    } else if !loaded {
+                        Err(AppError::new("PLAYER_LOADING", "视频加载中，请稍后添加字幕", true))
+                    } else {
+                        let path_text = path.to_string_lossy();
+                        mpv.command(&["sub-add", &path_text, "select", &title]).and_then(|_| {
+                            let mut media = queue[index].media.clone();
+                            media.file_id = crate::storage::identity(&path_text);
+                            media.url = url::Url::from_file_path(&path)
+                                .map_err(|_| AppError::new("SUBTITLE_PATH", "字幕路径无效", false))?.to_string();
+                            media.headers.clear();
+                            sidecars.primary = None;
+                            sidecars.remember_local(&mpv, path_text.into_owned(), media.file_id.clone());
+                            remote_subtitles.push(Subtitle { title, media });
+                            Ok(())
+                        })
+                    };
+                    let _ = reply.send(result);
                 }
                 Message::Appearance{session,key,value,reply}=>{let result=if state.session_id!=session{Err(AppError::new("SESSION_STALE","播放会话已变化",true))}else{mpv.set(&key,&value)};let _=reply.send(result);}
                 Message::Reconcile(reply)=>{
@@ -741,9 +1017,9 @@ fn run_worker(
                     stopping = true;
                     break;
                 }
-                Message::Panel { session, request, reply } => {
-                    let result = if session != state.session_id {
-                        Err(AppError::new("SESSION_STALE", "播放会话已变化", true))
+                Message::Panel { target, request, reply } => {
+                    let result = if let Err(error) = target.validate(&state) {
+                        Err(error)
                     } else if !loaded {
                         Err(AppError::new("PLAYER_LOADING", "视频加载中，请稍后调整", true))
                     } else {
@@ -761,13 +1037,15 @@ fn run_worker(
                     if expected.session_id != state.session_id || expected.item_id != state.item_id
                         || expected.source_id != state.source_id || expected.queue_index != state.queue_index
                         || expected.cloud_quality != state.cloud_quality || expected.server_playback != state.server_playback
+                        || expected.timeline_revision != state.timeline_revision
                     {
                         let _ = reply.send(Err(quality::stale()));
                     } else if !loaded || pending_quality.is_some() || proxies.urls.is_empty() {
                         let _ = reply.send(Err(AppError::new("PLAYER_LOADING", "请等待当前视频加载完成", true)));
                     } else {
                         let position = mpv.number("time-pos").unwrap_or(state.position).max(0.0);
-                        let tracks = RecoveryTracks::capture(&mpv);
+                        let tracks = RecoveryTracks::capture(&mpv, &sidecars);
+                        sidecars.cancel_pending(&mut mpv);
                         match reload_hls_session(&mut mpv, &replacement.proxy) {
                             Ok(()) => {
                                 pending_quality = Some(PendingQuality {
@@ -783,6 +1061,7 @@ fn run_worker(
                                 state.error = None;
                                 state.buffered_position = position;
                                 loaded = false;
+                                state.timeline_revision += 1;
                                 owner.publish(app, state.clone());
                             }
                             Err(error) => {
@@ -793,7 +1072,7 @@ fn run_worker(
                     }
                 }
                 Message::Control(control) => {
-                    if control.session_id != state.session_id {
+                    if !control.matches(&state) || (!loaded && control.targets_timeline()) {
                         continue;
                     }
                     let value = control.value.unwrap_or(0.0);
@@ -839,7 +1118,16 @@ fn run_worker(
                             } else {
                                 control.track_id.unwrap_or(-1).to_string()
                             };
-                            mpv.set(if control.action=="subtitleSecondary"{"secondary-sid"}else{"sid"}, &id)
+                            let (property, planned) = if control.action == "subtitleSecondary" {
+                                ("secondary-sid", &mut sidecars.secondary)
+                            } else {
+                                ("sid", &mut sidecars.primary)
+                            };
+                            let result = mpv.set(property, &id);
+                            if result.is_ok() {
+                                *planned = None;
+                            }
+                            result
                         }
                         "nextChapter" | "previousChapter" => {
                             let count = mpv.number("chapters").map(|n| n as i64).unwrap_or(0);
@@ -856,40 +1144,6 @@ fn run_worker(
                                 }
                             }
                         }
-                        "next" | "previous" | "queue" => {
-                            let next = if control.action == "queue" {
-                                (value.max(0.0) as usize).min(queue.len() - 1)
-                            } else if control.action == "next" {
-                                index.saturating_add(1).min(queue.len() - 1)
-                            } else {
-                                index.saturating_sub(1)
-                            };
-                            if next != index {
-                                if let Some(change) = pending_quality.take() {
-                                    let _ = change.reply.send(Err(quality::stale()));
-                                }
-                                hls_recoveries = 0;
-                                recovery_position = None;
-                                remote_subtitles.clear();
-                                recovery_tracks = None;
-                                last_tracks = None;
-                                save(library, &queue[index], &state);
-                                index = next;
-                                state.queue_index = index;
-                                state.session_id = uuid::Uuid::new_v4().to_string();
-                                loaded = false;
-                                playback_defaults=load(
-                                    &mut mpv,
-                                    &queue[index],
-                                    gateway,
-                                    library,
-                                    &mut proxies.urls,
-                                    &mut state,
-                                    app,
-                                )?;
-                            }
-                            Ok(())
-                        }
                         _ => Ok(()),
                     };
                     if result.is_err() {
@@ -901,6 +1155,9 @@ fn run_worker(
         if stopping {
             break;
         }
+        if loaded {
+            sidecars.poll(&mut mpv);
+        }
         #[cfg(any(target_os = "linux", target_os = "windows"))]
         mpv.update_renderer();
         if pending_quality.as_ref().is_some_and(|change| Instant::now() >= change.deadline) {
@@ -909,10 +1166,26 @@ fn run_worker(
             reload_hls_session(&mut mpv, &proxies.urls[0])?;
         }
         let event = mpv.wait(if cfg!(target_os = "linux") { 0.008 } else { 0.04 });
+        if load_cancel.is_cancelled() {
+            continue 'playback;
+        }
         if !event.is_null() {
             unsafe {
                 match (*event).id {
-                    6 => { // MPV_EVENT_START_FILE
+                    ffi::EVENT_PROPERTY_CHANGE => match (*event).userdata {
+                        TRACK_LIST_OBSERVER => tracks_changed = true,
+                        CHAPTER_LIST_OBSERVER => chapters_changed = true,
+                        _ => {}
+                    },
+                    ffi::EVENT_QUEUE_OVERFLOW => {
+                        tracks_changed = true;
+                        chapters_changed = true;
+                    }
+                    ffi::EVENT_COMMAND_REPLY => {
+                        sidecars.complete(&mut mpv, (*event).userdata, (*event).error >= 0);
+                    }
+                    6 if !load_failed => { // MPV_EVENT_START_FILE
+                        sidecars.reset(&mut mpv);
                         state.video_ready = false;
                     }
                     21 if loaded => { // MPV_EVENT_PLAYBACK_RESTART, after initial buffering or a seek.
@@ -920,7 +1193,7 @@ fn run_worker(
                         mpv.update_renderer();
                         state.video_ready = true;
                     }
-                    8 => {
+                    8 if !load_failed => {
                         if let Some(change) = &pending_quality {
                             if mpv.string("path").as_deref() != Some(&change.replacement.proxy) {
                                 continue;
@@ -950,6 +1223,9 @@ fn run_worker(
                             }
                         }
                         loaded = true;
+                        state.buffering = false;
+                        tracks_changed = true;
+                        chapters_changed = true;
                         if let Some(position) = recovery_position.take() {
                             intro_pending=false; // Recovery restores the session, not per-file start defaults.
                             mpv.command(&["seek", &position.to_string(), "absolute+exact"])?;
@@ -969,70 +1245,57 @@ fn run_worker(
                             selected_subtitle.and_then(|track| track.external_id.as_ref())
                                 .map(|id| format!("{}:subtitle:{id}", queue[index].media.file_id))
                         };
-                        let mut sidecar_added = false;
-                        for subtitle in queue[index].subtitles.iter().chain(remote_subtitles.iter()) {
-                            let is_local = subtitle.media.url.starts_with("file://");
-                            let prepared = if is_local {
-                                url::Url::parse(&subtitle.media.url)
-                                    .ok()
-                                    .and_then(|u| u.to_file_path().ok())
-                                    .map(|p| p.to_string_lossy().into_owned())
-                                    .ok_or_else(|| {
-                                        AppError::new("SUBTITLE_URL", "Invalid subtitle URL", false)
-                                    })
-                            } else {
-                                tauri::async_runtime::block_on(
-                                    gateway.register(subtitle.media.clone()),
-                                )
-                            };
-                            let Ok(url) = prepared else {
-                                log::warn!("Optional subtitle source could not be resolved");
-                                continue;
-                            };
-                            let result = mpv.command(&[
-                                "sub-add",
-                                &url,
-                                if external_id.as_ref().map_or(selected_subtitle.is_none() && !sidecar_added, |id| *id == subtitle.media.file_id) {
-                                    "select"
-                                } else {
-                                    "auto"
-                                },
-                                &subtitle.title,
-                            ]);
-                            if result.is_err() {
-                                if !is_local { tauri::async_runtime::block_on(gateway.revoke(&url)); }
-                                log::warn!("Optional subtitle could not be added");
-                                continue;
-                            }
-                            if !is_local { proxies.urls.push(url); }
-                            sidecar_added = true;
-                        }
+                        sidecars.primary = external_id.clone().map(SidecarSelection::File)
+                            .or_else(|| selected_subtitle.is_none().then_some(SidecarSelection::First));
                         if let Some(mut selection) = recovery_tracks.take() {
+                            sidecars.primary = selection.external_subtitle.take();
+                            sidecars.secondary = selection.external_secondary.take();
+                            if sidecars.primary.is_some() {
+                                selection.subtitle = None;
+                            }
+                            if sidecars.secondary.is_some() {
+                                selection.secondary_subtitle = None;
+                            }
                             if let Some(track) = completed_quality.as_ref().and_then(|change| change.replacement.track) {
                                 match track.kind {
                                     crate::server_playback::TrackKind::Audio => selection.audio = Some("auto".into()),
                                     crate::server_playback::TrackKind::Subtitle => {
+                                        sidecars.primary = external_id.filter(|id| track.index >= 0 &&
+                                            queue[index].subtitles.iter().chain(remote_subtitles.iter())
+                                                .any(|subtitle| subtitle.media.file_id == *id))
+                                            .map(SidecarSelection::File);
                                         selection.subtitle = if track.index == -1 {
                                             Some("no".into())
-                                        } else if external_id.as_ref().is_some_and(|id| {
-                                            queue[index].subtitles.iter().chain(remote_subtitles.iter())
-                                                .any(|subtitle| subtitle.media.file_id == *id)
-                                        }) {
-                                            None // sub-add selected the requested sidecar.
-                                        } else {
+                                        } else if sidecars.primary.is_none() {
                                             Some("auto".into())
+                                        } else {
+                                            None
                                         };
                                     }
                                 }
                             }
                             if completed_quality.as_ref().and_then(|change| change.replacement.context.as_ref())
                                 .is_some_and(|context| context.plex_segmented_subtitle) {
+                                sidecars.primary = None;
                                 selection.subtitle = Some("auto".into());
                             }
                             selection.restore(&mut mpv)?
                         } else if let Some(selection) = selection {
                             selection.apply_embedded(&mut mpv)?;
                         }
+                        let discovery = queue[index].subtitle_discovery.clone().map(|hint| {
+                            let app = app.clone();
+                            let queue_id = subtitle_queue.clone();
+                            let media = queue[index].media.clone();
+                            Box::pin(async move {
+                                crate::commands::discover_media_subtitles(&app, queue_id, media, hint).await
+                            }) as sidecars::DiscoveryTask
+                        });
+                        sidecars.start(
+                            gateway.clone(), &load_cancel,
+                            queue[index].subtitles.iter().chain(remote_subtitles.iter()).cloned().collect(),
+                            discovery,
+                        );
                         mpv.set("pause", if want_paused { "yes" } else { "no" })?;
                         state.state = if want_paused { "paused" } else { "playing" }.into();
                         if let Some(change) = completed_quality {
@@ -1043,7 +1306,7 @@ fn run_worker(
                         }
                         log::info!("Player file loaded into native view");
                     }
-                    7 => {
+                    7 if !load_failed => {
                         if !(*event).data.is_null() {
                             let end = &*((*event).data as *const ffi::EndFile);
                             if let Some(change) = &pending_quality {
@@ -1055,6 +1318,12 @@ fn run_worker(
                                 continue;
                             }
                             if end.error < 0 {
+                                if !loaded && end.error == ffi::ERROR_LOADING_FAILED
+                                    && mpv.retry_non_bluray_iso(end.playlist_entry_id)?
+                                {
+                                    log::info!("Retrying local ISO through the regular media reader");
+                                    continue;
+                                }
                                 let recovery = proxies
                                     .urls
                                     .first()
@@ -1074,10 +1343,12 @@ fn run_worker(
                                     recovery_tracks = Some(
                                         last_tracks
                                             .clone()
-                                            .unwrap_or_else(|| RecoveryTracks::capture(&mpv)),
+                                            .unwrap_or_else(|| RecoveryTracks::capture(&mpv, &sidecars)),
                                     );
+                                    sidecars.cancel_pending(&mut mpv);
                                     loaded = false;
                                     reload_hls_session(&mut mpv, &url)?;
+                                    state.timeline_revision += 1;
                                     state.video_ready = false;
                                     state.state = "loading".into();
                                     state.error = None;
@@ -1089,14 +1360,19 @@ fn run_worker(
                                         && state.cloud_quality.is_none()
                                     {
                                         if let Some(url) = proxies.urls.first() {
-                                            match tauri::async_runtime::block_on(retry_initial_load(
-                                                &mut mpv, gateway, url, state.position, is_remote_disc(&queue[index]),
+                                            match tauri::async_runtime::block_on(source_or_stop(
+                                                &load_cancel, retry_initial_load(
+                                                    &mut mpv, gateway, url, state.position,
+                                                    is_remote_disc(&queue[index]),
+                                                ),
                                             )) {
                                                 Ok(true) => {
                                                     log::info!("Retrying initial media load with a refreshed link");
                                                     continue;
                                                 }
                                                 Ok(false) => {}
+                                                Err(_) if cancel.is_cancelled() => break 'playback,
+                                                Err(_) if load_cancel.is_cancelled() => continue 'playback,
                                                 Err(error) => log::warn!("Initial media refresh failed: {}", error.code),
                                             }
                                         }
@@ -1104,6 +1380,7 @@ fn run_worker(
                                     loaded = false;
                                     state.video_ready = false;
                                     state.state = "error".into();
+                                    state.queue_recoverable = state.queue_length > 1;
                                     state.error = Some(format!("mpv playback failed ({})", end.error));
                                     log::warn!("Media playback ended with mpv error {}", end.error);
                                     owner.publish(app, state.clone());
@@ -1144,11 +1421,17 @@ fn run_worker(
             state.speed = mpv.number("speed").unwrap_or(state.speed);
             state.video_width = mpv.number("width").unwrap_or(0.0) as u32;
             state.video_height = mpv.number("height").unwrap_or(0.0) as u32;
-            state.tracks = tracks(&mpv);
-            state.chapters = panel::chapters(&mpv);
+            if tracks_changed || !observes_tracks {
+                state.tracks = tracks(&mpv);
+                tracks_changed = false;
+            }
+            if chapters_changed || !observes_chapters {
+                state.chapters = panel::chapters(&mpv);
+                chapters_changed = false;
+            }
             state.captions = panel::captions(&mpv, capture_captions);
             if state.state != "error" {
-                last_tracks = Some(RecoveryTracks::capture(&mpv));
+                last_tracks = Some(RecoveryTracks::capture(&mpv, &sidecars));
             }
             if state.state != "error" {
                 state.state = if mpv.flag("eof-reached") == Some(true) {
@@ -1167,6 +1450,7 @@ fn run_worker(
                 mpv.command(&["seek",&state.duration.to_string(),"absolute+exact"])?;
                 state.position=state.duration;state.state="ended".into();
             }
+            state.buffering = state.state == "playing" && mpv.flag("paused-for-cache") == Some(true);
             #[cfg(target_os = "macos")]
             let was_hdr = hdr.enabled();
             if loaded {
@@ -1188,45 +1472,27 @@ fn run_worker(
             owner.publish(app, state.clone());
             published = Instant::now();
             if let Some(next) = (state.state == "ended").then(|| next_queue_index(index,queue.len(),queue_loop)).flatten() {
-                save(library, &queue[index], &state);
-                index = next;
-                state.queue_index = index;
-                state.session_id = uuid::Uuid::new_v4().to_string();
-                loaded = false;
-                want_paused = false;
-                hls_recoveries = 0;
-                recovery_position = None;
-                remote_subtitles.clear();
-                recovery_tracks = None;
-                last_tracks = None;
-                playback_defaults=load(
-                    &mut mpv,
-                    &queue[index],
-                    gateway,
-                    library,
-                    &mut proxies.urls,
-                    &mut state,
-                    app,
-                )?;
-                // Publish loading under the new identity before any new progress.
-                owner.publish(app, state.clone());
+                selection.advance(next, &load_cancel);
             }
         }
-        if persisted.elapsed() >= Duration::from_secs(2) {
+        if loaded && persisted.elapsed() >= Duration::from_secs(2) {
             save(library, &queue[index], &state);
             persisted = Instant::now();
         }
     }
-    if let Some(position) = mpv.number("time-pos") {
-        state.position = position
+    if loaded {
+        if let Some(position) = mpv.number("time-pos") {
+            state.position = position
+        }
+        if let Some(duration) = mpv.number("duration") {
+            state.duration = duration
+        }
+        save(library, &queue[index], &state);
     }
-    if let Some(duration) = mpv.number("duration") {
-        state.duration = duration
-    }
-    save(library, &queue[index], &state);
+    sidecars.reset(&mut mpv);
+    drop(proxies);
     // Destroy mpv before its host window; native render callbacks can synchronously touch AppKit.
     drop(mpv);
-    drop(proxies);
     state.state = "idle".into();
     owner.publish(app, state);
     Ok(())
@@ -1365,21 +1631,22 @@ mod integration_tests;
 mod identity_tests {
     use super::*;
     fn media(source:&str,id:&str)->ResolvedMedia {ResolvedMedia{schema_version:1,source_id:source.into(),account_id:source.into(),file_id:id.into(),url:"https://example.invalid/old".into(),headers:Default::default(),expires_at:Some(1)}}
-    fn item(source:&str,id:&str)->PlayItem {PlayItem{direct_file:false,media:media(source,id),title:format!("Title {id}"),tracks:None,subtitles:vec![Subtitle{title:"Custom subtitle".into(),media:media(source,"sub")}]}}
+    fn item(source:&str,id:&str)->PlayItem {PlayItem{direct_file:false,media:media(source,id),title:format!("Title {id}"),tracks:None,server_resume:None,subtitle_discovery:None,subtitles:vec![Subtitle{title:"Custom subtitle".into(),media:media(source,"sub")}]}}
     fn resolve(value:&ResolvedMedia)->Result<ResolvedMedia,AppError>{let mut next=value.clone();if next.source_id=="ali" {next.file_id=format!("mapped-{}",next.file_id);next.url="boxplayer-queue:".into();next.headers.clear();next.expires_at=None;}Ok(next)}
     #[test]
     fn remaps_active_queue_and_subtitles_without_restarting_or_losing_controls(){
         let mut queue=vec![item("ali","first"),item("other","foreign"),item("ali","last")];let mut subtitles=vec![Subtitle{title:"Loaded subtitle".into(),media:media("ali","external")}];
         let mut state=Snapshot::default();state.queue_index=2;state.session_id="session".into();state.state="paused".into();state.position=42.;state.volume=31.;state.speed=1.5;state.item_id="last".into();
         reconcile_queue(&mut queue,&mut subtitles,&mut state,resolve).unwrap();
-        assert_eq!(state.item_id,"mapped-last");assert_eq!(state.source_id,"ali");assert_eq!(state.queue[0].item_id,"mapped-first");assert_eq!(state.queue[1].item_id,"foreign");assert_eq!(state.queue[2].title,"Title last");assert_eq!(state.session_id,"session");assert_eq!(state.state,"paused");assert_eq!(state.position,42.);assert_eq!(state.volume,31.);assert_eq!(state.speed,1.5);
+        let entries = state.queue.as_ref().unwrap();
+        assert_eq!(state.item_id,"mapped-last");assert_eq!(state.source_id,"ali");assert_eq!(entries[0].item_id,"mapped-first");assert_eq!(entries[1].item_id,"foreign");assert_eq!(entries[2].title,"Title last");assert_eq!(state.session_id,"session");assert_eq!(state.state,"paused");assert_eq!(state.position,42.);assert_eq!(state.volume,31.);assert_eq!(state.speed,1.5);
         assert_eq!(queue[0].subtitles[0].media.file_id,"mapped-sub");assert_eq!(subtitles[0].media.file_id,"mapped-external");assert_eq!(queue[1].media.url,"https://example.invalid/old");
     }
     #[test]
     fn failed_projection_keeps_every_live_reference_unchanged(){
         let mut queue=vec![item("ali","first"),item("ali","last")];let mut subtitles=vec![];let mut state=Snapshot::default();state.item_id="first".into();
         let result=reconcile_queue(&mut queue,&mut subtitles,&mut state,|media|{if media.file_id=="last"{Err(AppError::new("TEST","Fail",false))}else{resolve(media)}});
-        assert!(result.is_err());assert_eq!(queue[0].media.file_id,"first");assert_eq!(queue[0].subtitles[0].media.file_id,"sub");assert_eq!(state.item_id,"first");assert!(state.queue.is_empty());
+        assert!(result.is_err());assert_eq!(queue[0].media.file_id,"first");assert_eq!(queue[0].subtitles[0].media.file_id,"sub");assert_eq!(state.item_id,"first");assert!(state.queue.as_ref().unwrap().is_empty());
     }
     #[test]
     fn invalid_queue_position_does_not_publish_partial_identity(){
@@ -1390,7 +1657,38 @@ mod identity_tests {
     fn coordinator_waits_for_worker_ack_and_idle_player_is_noop(){
         let player=Player::new();player.reconcile_identities().unwrap();let(send,receive)=mpsc::channel();
         let thread=std::thread::spawn(move||match receive.recv().unwrap(){Message::Reconcile(reply)=>reply.send(Ok(())).unwrap(),_=>panic!("wrong message")});
-        *player.worker.lock().unwrap()=Some(Worker{sender:send,thread});player.reconcile_identities().unwrap();player.stop();
+        let cancel = CancellationToken::new();
+        let queue = Arc::new(queue_load::QueueLoads::new(cancel.clone(), 0, 1));
+        *player.worker.lock().unwrap() = Some(Worker { sender: send, cancel, queue, thread });
+        player.reconcile_identities().unwrap();
+        player.stop();
+    }
+
+    #[test]
+    fn sends_the_large_queue_only_to_consumers_that_need_its_revision() {
+        let items: Vec<_> = (0..5_000).map(|index| item("nas", &format!("episode-{index:05}"))).collect();
+        let mut state = Snapshot::default();
+        state.replace_queue(&items);
+        let first_revision = state.queue_revision.clone();
+        let full = serde_json::to_vec(&state.clone().without_known_queue(None)).unwrap();
+
+        state.session_id = "next-episode".into();
+        state.queue_index = 1;
+        state.position = 42.0;
+        let progress = state.clone().without_known_queue(Some(&first_revision));
+        let compact = serde_json::to_vec(&progress).unwrap();
+        assert!(full.len() > 100 * compact.len());
+        let event: serde_json::Value = serde_json::from_slice(&compact).unwrap();
+        assert!(event.get("queue").is_none());
+        assert_eq!(event["queueLength"], 5_000);
+        assert_eq!(event["queueIndex"], 1);
+        assert_eq!(event["position"], 42.0);
+
+        state.replace_queue(&items[..2]);
+        let changed = serde_json::to_value(state.without_known_queue(Some(&first_revision))).unwrap();
+        assert_eq!(changed["queue"].as_array().unwrap().len(), 2);
+        assert_ne!(changed["queueRevision"], first_revision);
+        println!("5,000 items: {} bytes full, {} bytes for an unchanged queue", full.len(), compact.len());
     }
 }
 
@@ -1405,5 +1703,88 @@ mod playback_appearance_defaults_tests {
         assert!(valid_subtitle_appearance("sub-font","Example Font"));
         assert!(!valid_subtitle_appearance("sub-font","line\nbreak"));
         assert!(!valid_subtitle_appearance("sub-font",&"x".repeat(129)));
+    }
+}
+
+#[cfg(test)]
+mod timeline_target_tests {
+    use super::{panel, Control, ControlTarget, PlaybackTarget, Player, Snapshot};
+    use serde_json::json;
+
+    #[test]
+    fn deferred_attachments_keep_the_timeline_that_started_them() {
+        let player = Player::new();
+        {
+            let mut state = player.snapshot.lock().unwrap();
+            state.session_id = "session".into();
+            state.timeline_revision = 1;
+        }
+        let subtitle = player.capture_timeline("session".into(), None).unwrap();
+        let audio = player.capture_timeline("session".into(), Some(1)).unwrap();
+        assert!(subtitle.validate(&player.snapshot()).is_ok());
+
+        player.snapshot.lock().unwrap().timeline_revision = 2;
+        assert!(player.capture_timeline("session".into(), Some(1)).is_err());
+        assert_eq!(player.add_subtitle(subtitle, "subtitle".into(), "fixture.srt".into()).unwrap_err().code, "SESSION_STALE");
+        assert_eq!(player.apply_panel(audio, panel::Request::AddTrack {
+            path: "fixture.mka".into(), audio: true,
+        }).unwrap_err().code, "SESSION_STALE");
+        assert!(player.capture_timeline("session".into(), Some(2)).is_ok());
+        assert!(PlaybackTarget::session("session".into()).validate(&player.snapshot()).is_ok());
+    }
+
+    #[test]
+    fn queued_controls_cannot_reach_a_replacement_with_the_same_visible_identity() {
+        let mut state = Snapshot {
+            session_id: "session".into(), item_id: "movie".into(), source_id: "nas".into(),
+            timeline_revision: 1, ..Snapshot::default()
+        };
+        let mut controls = Vec::new();
+        for action in ["seek", "seekForward", "seekBackward", "nextChapter", "previousChapter",
+            "audio", "subtitle", "subtitleSecondary"]
+        {
+            let mut control: Control = serde_json::from_value(json!({
+                "sessionId": "session", "action": action, "value": 20.0, "trackId": 1,
+            })).unwrap();
+            assert!(control.targets_timeline());
+            control.expected = Some(ControlTarget::from(&state));
+            assert!(control.matches(&state));
+            controls.push(control);
+        }
+        let pause: Control = serde_json::from_value(json!({
+            "sessionId": "session", "action": "pause", "value": 1.0,
+        })).unwrap();
+        state.timeline_revision += 1;
+        assert!(controls.iter().all(|control| !control.matches(&state)));
+        assert!(!pause.targets_timeline());
+        assert!(pause.matches(&state));
+    }
+
+    #[test]
+    fn rejects_a_seek_after_advancing_to_the_same_item_again() {
+        let control: Control = serde_json::from_value(json!({
+            "sessionId": "session", "action": "seek", "value": 20.0,
+            "expected": {
+                "itemId": "movie", "sourceId": "nas", "queueIndex": 0,
+                "serverMediaSourceId": "original", "cloudQuality": null
+            }
+        })).unwrap();
+        let mut state = Snapshot {
+            session_id: "session".into(), item_id: "movie".into(), source_id: "nas".into(),
+            server_media_source_id: Some("original".into()), ..Snapshot::default()
+        };
+        assert!(control.matches(&state));
+        state.queue_index = 1;
+        assert!(!control.matches(&state));
+        state.queue_index = 0;
+        state.server_media_source_id = Some("alternate".into());
+        assert!(!control.matches(&state));
+
+        let old: Control = serde_json::from_value(json!({
+            "sessionId": "session", "action": "pause", "value": 1.0
+        })).unwrap();
+        assert!(old.matches(&state));
+        state.session_id = "new-session".into();
+        assert!(!old.matches(&state));
     }
 }

@@ -56,6 +56,7 @@ mod office_preview;
 mod subtitle_tools;
 mod web_preview;
 mod player_mini;
+mod player_window_drag;
 mod guangya;
 mod hls;
 mod network_proxy;
@@ -656,6 +657,7 @@ pub fn run() {
             runtime_info,
             take_open_requests,
             window_open,
+            player_window_drag::player_start_window_drag,
             choose_file,
             transfer_entry::choose_transfer_paths,
             transfer::runtime::transfer_snapshot,
@@ -819,6 +821,8 @@ pub fn run() {
             ali_text::ali_text_cancel,
             commands::http_cancel,
             commands::media_refresh_complete,
+            commands::media_refresh_pending,
+            commands::media_subtitles_complete,
             commands::migration_export,
             commands::migration_import,
             commands::migration_inspect

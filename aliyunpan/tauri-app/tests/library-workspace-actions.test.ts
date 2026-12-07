@@ -615,3 +615,76 @@ it('fills the Home music shelf with up to 50 tracks, giving covers priority acro
  await row.get('.row-heading button').trigger('click')
  expect(wrapper.emitted('navigate')?.at(-1)).toEqual(['music', 'home'])
 })
+
+it('keeps a mixed-version movie in the unwatched browse page until all its files are watched', async () => {
+ const episode = fixture.catalog.items[0]
+ const version = fixture.catalog.items[1]
+ Object.assign(episode, { tmdbId: 100, watched: true })
+ Object.assign(version, { tmdbId: 100, watched: false, name: 'One' })
+ const wrapper = page('movies/unwatched')
+ await flushPromises()
+ expect(wrapper.findAll('.media-card')).toHaveLength(1)
+ await fixture.catalog.patch(version.id, { watched: true })
+ await flushPromises()
+ expect(wrapper.findAll('.media-card')).toHaveLength(0)
+})
+
+it('marks all movie versions from the catalog menu in one transaction', async () => {
+ const [first, second] = fixture.catalog.items
+ Object.assign(first, {tmdbId: 888})
+ Object.assign(second, {name: first.name, tmdbId: 888})
+ const wrapper = page('movies/all')
+ await flushPromises()
+ expect(wrapper.findAll('.media-card')).toHaveLength(1)
+ await wrapper.get('.media-card').trigger('contextmenu')
+ await flushPromises()
+ menuButton('标记为已观看')
+ await flushPromises()
+ expect(fixture.catalog.update).toHaveBeenCalledOnce()
+ expect(fixture.catalog.patch).not.toHaveBeenCalled()
+ expect(fixture.catalog.items.map((item: VideoItem) => [item.watched, item.progress]))
+  .toEqual([[true, 100], [true, 100]])
+})
+
+it('submits all selected movie versions to one catalog removal', async () => {
+ const [first, second] = fixture.catalog.items
+ Object.assign(first, {tmdbId: 888})
+ Object.assign(second, {name: first.name, tmdbId: 888})
+ const wrapper = page('movies/all')
+ await flushPromises()
+ await wrapper.get('.media-card').trigger('contextmenu')
+ await flushPromises()
+ menuButton('删除')
+ await flushPromises()
+ const dialog = new DOMWrapper(document.body).findAll('.arco-modal')
+  .find(row => row.find('.arco-modal-title').exists() && row.find('.arco-modal-title').text() === '从媒体库移除')!
+ await dialog.get('.arco-modal-footer .arco-btn-primary').trigger('click')
+ await flushPromises()
+ expect(fixture.catalog.remove).toHaveBeenCalledExactlyOnceWith([first.id, second.id])
+})
+
+it('looks up episode watched state by file identity while retaining the artwork node', async () => {
+ const {originalItem} = await import('@/features/library/adapters/libraryData')
+ const first = item('share_file_title', {
+  type: 'tv', tmdbId: 271, seasonNumber: 1, episodeNumber: 1, watched: true,
+  poster: 'https://example.invalid/art.jpg',
+ })
+ const alternate = {...first, id: 'alternate_file', watched: false}
+ const second = {...first, id: 'second_file', episodeNumber: 2}
+ fixture.catalog.data.items = [first, alternate, second]
+ const wrapper = mount(LibraryMediaDetail, {
+  props: {mediaItem: originalItem(first, [first, alternate, second])},
+  attachTo: document.body,
+ })
+ wrappers.push(wrapper)
+ await flushPromises()
+ const cards = wrapper.findAll('.episodes-grid .episode-card')
+ expect(cards).toHaveLength(2)
+ expect(cards[0]!.find('.watched-corner').exists()).toBe(true)
+ expect(cards[1]!.find('.watched-corner').exists()).toBe(false)
+ const artwork = cards[0]!.get('.episode-image').element
+ await fixture.catalog.patch(alternate.id, {watched: true})
+ await flushPromises()
+ expect(cards[0]!.find('.watched-corner').exists()).toBe(false)
+ expect(cards[0]!.get('.episode-image').element).toBe(artwork)
+})

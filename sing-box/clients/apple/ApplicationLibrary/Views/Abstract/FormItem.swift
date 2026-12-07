@@ -1,13 +1,48 @@
 import Foundation
 import SwiftUI
 
-public func FormView(@ViewBuilder content: () -> some View) -> some View {
-    Form {
-        content()
-    }
-    #if os(macOS)
-    .formStyle(.grouped)
+public struct FormView<Content: View>: View {
+    #if os(iOS)
+        @Environment(\.tabBottomInset) private var bottomInset
     #endif
+    private let content: Content
+
+    public init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    public var body: some View {
+        #if os(iOS)
+            if #available(iOS 17.0, *) {
+                Form {
+                    content
+                        .environment(\.tabBottomInset, 0)
+                }
+                .contentMargins(.bottom, bottomInset > 0 ? bottomInset : nil, for: .scrollContent)
+                .contentMargins(.bottom, bottomInset > 0 ? bottomInset : nil, for: .scrollIndicators)
+            } else {
+                Form {
+                    content
+                        .environment(\.tabBottomInset, 0)
+                }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if bottomInset > 0 {
+                        Color.clear.frame(height: bottomInset)
+                    }
+                }
+            }
+        #elseif os(macOS)
+            Form {
+                content
+            }
+            .formStyle(.grouped)
+            .unboundedFormWidth()
+        #else
+            Form {
+                content
+            }
+        #endif
+    }
 }
 
 public func FormTextItem(_ name: LocalizedStringKey, _ value: String) -> some View {
@@ -172,9 +207,9 @@ public func FormLink(destination: URL, @ViewBuilder label: () -> some View) -> s
 
 public func FormNavigationLink(@ViewBuilder destination: () -> some View, @ViewBuilder label: () -> some View) -> some View {
     #if !os(tvOS)
-        return NavigationLink(destination: destination, label: label)
+        NavigationLink(destination: destination, label: label)
     #else
-        return NavigationLink(destination: {
+        NavigationLink(destination: {
             destination()
                 .toolbar {
                     ToolbarItemGroup(placement: .topBarLeading) {

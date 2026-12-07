@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { isLocalCoverData, validServerCover } from './cover'
 import {useErrorNotice} from '@/lib/useErrorNotice'
-import {computed,onMounted,onUnmounted,ref,watch} from 'vue'
+import {computed,onDeactivated,onMounted,onUnmounted,ref,watch} from 'vue'
 import type {Account} from '../sources/contracts'
 import {serverItemRoute} from './itemRoute'
-import {browseServer,categories,collectPlayable,collectEpisodeQueue,isServerPlaylistCandidate,setWatched,type BrowseRoute,type ServerItem} from './workspace'
-import {useVideoCatalog,type VideoItem} from '../library/catalog'
+import {categories,collectPlayable,collectEpisodeQueue,isServerPlaylistCandidate,setWatched,type BrowseRoute,type ServerItem} from './workspace'
+import {createServerHomeRequestQueue} from './homeRequests'
+import {useVideoCatalog} from '../library/catalog'
+import {serverPlaybackItem} from './playbackItem'
 import {serverFavorite} from '../sources/mediaServer'
-import {serverArtwork} from '../sources/serverMetadata'
+import {createHomeArtwork,homeArtworkKey} from './homeArtwork'
 import {deleteServerMedia} from '../sources/playlists'
 import {generalPreferences} from '../library/displayPreferences'
 import {asAppError,nativeCall} from '@/platform/native'
@@ -22,8 +24,6 @@ import SourceCardMenu from '../files/SourceCardMenu.vue'
 import ServerRating from './ServerRating.vue'
 import ServerPlaylistPicker from './ServerPlaylistPicker.vue'
 import ServerShare from './ServerShare.vue'
-import ServerResumeRow from './electron/ServerResumeRow.vue'
-import ServerPosterRow from './electron/ServerPosterRow.vue'
 import UnifiedMediaRow from '../library/electron/UnifiedMediaRow.vue'
 import HomeShelfViewport from '../library/electron/HomeShelfViewport.vue'
 import type {UnifiedLibraryRow} from '../library/electron/types'
@@ -31,7 +31,7 @@ import ServerArtwork from './ServerArtwork.vue'
 const props=defineProps<{accounts:Account[];manager?:boolean;favoritesOnly?:boolean;hideFavorites?:boolean;unifiedLead?:boolean;hasLocalResume?:boolean}>()
 const emit=defineEmits<{navigate:[accountId:string,route:BrowseRoute];items:[items:HomeManagementItem[]];loading:[value:boolean];content:[visible:boolean];leadKind:[kind:'resume'|'latest']}>()
 interface HomeChoice { key: string; title: string; route: BrowseRoute }
-interface HomeRow extends HomeChoice { items: ServerItem[]; error?: string; loading: boolean }
+interface HomeRow extends HomeChoice { items: ServerItem[]; error?: string; loading: boolean; needsPreview: boolean }
 interface ServerHome {
  account: Account
  preferences: ServerPreferences
@@ -44,7 +44,7 @@ const navigation=useLibraryNavigation(),sources=useFileSourcesStore(),sourceMana
 const servers=ref<ServerHome[]>([])
 const loading=computed(()=>servers.value.some(server=>server.discovering || server.rows.some(row=>row.loading)))
 watch(() => loading.value && props.accounts.length > 0, value => emit('loading', value), { immediate: true })
-watch(() => servers.value.some(server => !!server.error || server.rows.some(row => row.loading || !!row.error || row.items.length > 0)),
+watch(() => servers.value.some(server => !!server.error || server.rows.some(row => row.needsPreview || row.loading || !!row.error || row.items.length > 0)),
   visible => emit('content', visible), { immediate: true })
 
 const sourceContext=ref<{id:string;x:number;y:number}>(),ratingItem=ref<ServerItem>(),ratingAccount=ref(''),shareItem=ref<ServerItem>()
@@ -62,11 +62,7 @@ async function action(id:string){const target=context.value;if(!target)return;co
   const episode = target.item?.kind === 'episode' && target.item.playable ? target.item : undefined
   const rows = episode ? await collectEpisodeQueue(account, episode)
     : target.item?.playable ? [target.item] : await collectPlayable(account, target.route)
-  const items: VideoItem[] = rows.map(item => ({
-    id: JSON.stringify([account.id, item.id]), sourceId: account.id, fileId: item.id,
-    fileName: item.name, name: item.name, type: item.kind === 'movie' ? 'movie' : 'tv',
-    local: false, addedAt: '', genres: item.genres || [], size: 0,
-  }))
+  const items = rows.map(item => serverPlaybackItem(item, account))
   const index = episode ? rows.findIndex(row => row.id === episode.id) : -1
   const selected = items[index]
   if (selected && id === 'play') await catalog.play(selected, items)
@@ -102,55 +98,66 @@ function savePrompt(){const value=prompt.value;if(!value||busy.value)return;if(v
 function sourceCover(id: string) { return sources.cards.find(card => card.id === id)?.cover }
 const orderedServers=computed(()=>[...servers.value].sort((a,b)=>{const order=sources.preferences.order,ai=order.indexOf(a.account.id),bi=order.indexOf(b.account.id);return (ai<0?99999:ai)-(bi<0?99999:bi)}))
 function moveSource(id:string,offset:number){const order=sources.cards.map(card=>card.id),index=order.indexOf(id),target=index+offset;if(index<0||target<0||target>=order.length)return;[order[index],order[target]]=[order[target]!,order[index]!];sources.reorder(order)}
-const artwork=ref<Record<string,string>>({})
-const pendingArtwork=new Map<string,number>(),visibleShelves=new Set<string>()
-function clearArtwork(){for(const value of Object.values(artwork.value))URL.revokeObjectURL(value);artwork.value={};pendingArtwork.clear()}
+const homeArtwork=createHomeArtwork()
+const visibleShelves=new Set<string>()
 function artworkPath(row: HomeRow,item: ServerItem) {
  return row.key==='resume' ? item.backdropPath||item.imagePath : item.imagePath
 }
-function artworkKey(account: Account,path: string|undefined) {
- return JSON.stringify([account.id,account.providerId,account.baseUrl,account.userId,path])
-}
 function pruneArtwork() {
- const entries=Object.entries(artwork.value)
- if(!entries.length)return
- const retained=new Set(servers.value.flatMap(server=>server.rows.flatMap(row=>
-  row.items.map(item=>artworkKey(server.account,artworkPath(row,item))))))
- const next=Object.fromEntries(entries.filter(([key,url])=>{
-  if(retained.has(key))return true
-  URL.revokeObjectURL(url)
-  return false
- }))
- if(Object.keys(next).length!==entries.length)artwork.value=next
+ homeArtwork.retain(() => {
+  const keys=new Set<string>()
+  for(const server of servers.value) {
+   for(const row of server.rows) {
+    for(const item of row.items) {
+     const path=artworkPath(row,item)
+     if(path)keys.add(homeArtworkKey(server.account,path))
+    }
+   }
+  }
+  return keys
+ })
 }
-async function visibleArtwork(server: ServerHome, row: HomeRow, visible: boolean) {
- const shelfKey=server.account.id+':'+row.key
- if(!visible){visibleShelves.delete(shelfKey);return}
- if(!servers.value.includes(server))return
- visibleShelves.add(shelfKey)
- const attempt=generation
- const items=row.items
- for(const item of items){
-  if(attempt!==generation||items!==row.items||!server.rows.includes(row))return
-  const path=artworkPath(row,item)
-  const key=artworkKey(server.account,path)
-  if(!path||artwork.value[key]||pendingArtwork.has(key))continue
-  pendingArtwork.set(key,attempt)
-  try{
-   const url=await serverArtwork(server.account,path)
-   const stillUsed=server.rows.some(shelf=>shelf.items.some(entry=>artworkPath(shelf,entry)===path))
-   if(attempt!==generation||!stillUsed)URL.revokeObjectURL(url)
-   else artwork.value={...artwork.value,[key]:url}
-  }catch{}finally{if(pendingArtwork.get(key)===attempt)pendingArtwork.delete(key)}
- }
-}
-onUnmounted(clearArtwork)
+function releaseArtwork() { homeArtwork.retain(() => new Set()) }
+onDeactivated(releaseArtwork)
+onUnmounted(releaseArtwork)
 const shelfSnapshots=new Map<string,{height?:number;scrollLeft?:number}>()
 function snapshot(key:string){let value=shelfSnapshots.get(key);if(!value){value={};shelfSnapshots.set(key,value)}return value}
-function originalServerRow(server:ServerHome,row:ServerHome['rows'][number]):UnifiedLibraryRow{return {key:row.key==='resume'?'resume':server.account.id+':'+row.key,title:row.title+' - '+server.account.name,landscape:row.key==='resume'||!server.preferences.portrait,error:row.error,loading:row.loading&&!row.error,retry:()=>retryRow(server,row),more:()=>emit('navigate',server.account.id,row.route),cards:row.items.map(item=>({key:server.account.id+':'+item.id,title:item.name,sortValues:{title:item.name,addedAt:item.sortValues?.[row.key==='resume'?'seriesDatePlayed':'addedAt']},duration:item.duration,image:artwork.value[artworkKey(server.account,artworkPath(row,item))],rating:item.rating,overview:item.overview,progress:item.progress,action:()=>row.key==='resume'?playResume(server,row.route,item):emit('navigate',server.account.id,serverItemRoute(item,row.route.libraryId)),posterMenu:{server:true,tv:['series','show','season'].includes(item.kind),watched:!!item.watched,favorite:!!item.favorite,disabled:[...(!isServerPlaylistCandidate(item)?['playlist' as const]:[]),...(!item.playable?['download' as const]:[])],action:id=>{context.value={server,route:row.route,item,x:0,y:0};void action(id)}}}))}}
+function originalServerRow(server:ServerHome,row:HomeRow):UnifiedLibraryRow {
+ return {
+  key:row.key==='resume'?'resume':server.account.id+':'+row.key,
+  title:row.title+' - '+server.account.name,
+  landscape:row.key==='resume'||!server.preferences.portrait,
+  error:row.error,
+  loading:row.loading&&!row.error,
+  retry:()=>retryRow(server,row),
+  more:()=>emit('navigate',server.account.id,row.route),
+  cards:row.items.map(item=>{
+   const path=artworkPath(row,item)
+   return {
+    key:server.account.id+':'+item.id,
+    title:item.name,
+    sortValues:{title:item.name,addedAt:item.sortValues?.[row.key==='resume'?'seriesDatePlayed':'addedAt']},
+    duration:item.duration,
+    homeArtwork:path ? {account:server.account,path,revision:generation,read:homeArtwork.read} : undefined,
+    rating:item.rating,
+    overview:item.overview,
+    progress:item.progress,
+    action:()=>row.key==='resume'?playResume(server,row.route,item):emit('navigate',server.account.id,serverItemRoute(item,row.route.libraryId)),
+    posterMenu:{
+     server:true,tv:['series','show','season'].includes(item.kind),watched:!!item.watched,favorite:!!item.favorite,
+     disabled:[...(!isServerPlaylistCandidate(item)?['playlist' as const]:[]),...(!item.playable?['download' as const]:[])],
+     action:id=>{context.value={server,route:row.route,item,x:0,y:0};void action(id)},
+    },
+   }
+  }),
+ }
+}
 let generation=0
-let homeLoad:AbortController|undefined
-const homeRequestTimeoutMs=12000
+interface HomeLoad {
+ controller: AbortController
+ request: ReturnType<typeof createServerHomeRequestQueue>
+}
+let homeLoad: HomeLoad | undefined
 const standardChoices: HomeChoice[] = categories.map(category=>({
  key:category.id,title:category.title,route:{kind:'category',category:category.id,title:category.title}
 }))
@@ -168,47 +175,34 @@ function selectedRows(server: ServerHome): HomeRow[] {
   const choice=available.find(option=>option.key===key)
   if(!choice)return []
   const row=server.rows.find(previous=>previous.key===key)
-  return row ? Object.assign(row,choice) : {...choice,items:[],loading:false}
+  return row ? Object.assign(row,choice) : {...choice,items:[],loading:false,needsPreview:key.startsWith('library:')}
  })
 }
 
-async function homeRequest(account: Account, route: BrowseRoute, limit: number, session: AbortSignal) {
- const request=new AbortController()
- const cancel=()=>request.abort(session.reason)
- if(session.aborted)throw session.reason
- session.addEventListener('abort',cancel,{once:true})
- const timeout=setTimeout(()=>request.abort(new Error('服务器请求超时，可以重试')),homeRequestTimeoutMs)
- try{
-  const aborted=new Promise<never>((_,reject)=>{
-   request.signal.addEventListener('abort',()=>reject(request.signal.reason),{once:true})
-  })
-  return await Promise.race([browseServer(account,route,{limit,signal:request.signal}),aborted])
- }finally{
-  clearTimeout(timeout)
-  session.removeEventListener('abort',cancel)
- }
-}
-
-async function loadRow(server: ServerHome, row: HomeRow, session: AbortSignal) {
+async function loadRow(server: ServerHome, row: HomeRow, { controller, request }: HomeLoad) {
+ const session=controller.signal
  if(row.loading||session.aborted||!servers.value.includes(server)||!server.rows.includes(row))return
  row.loading=true
  try{
-  const result=await homeRequest(server.account,row.route,24,session)
+  const result=await request(server.account,row.route,24,visibleShelves.has(server.account.id+':'+row.key))
   if(session.aborted||!server.rows.includes(row))return
   row.items=result.items
   row.error=undefined
   pruneArtwork()
-  if(visibleShelves.has(server.account.id+':'+row.key))void visibleArtwork(server,row,true)
  }catch(cause){
   if(!session.aborted&&server.rows.includes(row))row.error=asAppError(cause).message
- }finally{row.loading=false}
+ }finally{
+  row.needsPreview=false
+  row.loading=false
+ }
 }
 
-async function discover(server: ServerHome, session: AbortSignal) {
+async function discover(server: ServerHome, sessionLoad: HomeLoad) {
+ const session=sessionLoad.controller.signal
  if(server.discovering||session.aborted||!servers.value.includes(server))return
  server.discovering=true
  try{
-  const result=await homeRequest(server.account,{kind:'root',title:'媒体库'},100,session)
+  const result=await sessionLoad.request(server.account,{kind:'root',title:'媒体库'},100)
   if(session.aborted)return
   server.libraries=result.items
   server.error=undefined
@@ -218,22 +212,31 @@ async function discover(server: ServerHome, session: AbortSignal) {
  if(session.aborted)return
  server.rows=selectedRows(server)
  pruneArtwork()
- await Promise.all(server.rows.filter(row=>row.key.startsWith('library:')).map(row=>loadRow(server,row,session)))
+ await Promise.all(server.rows.filter(row=>row.needsPreview && visibleShelves.has(server.account.id+':'+row.key))
+  .map(row=>loadRow(server,row,sessionLoad)))
+}
+
+function setShelfVisibility(server: ServerHome,row: HomeRow,visible: boolean) {
+ if(visible && !servers.value.includes(server))return
+ const key=server.account.id+':'+row.key
+ if(visible)visibleShelves.add(key)
+ else visibleShelves.delete(key)
+ if(visible && row.needsPreview && !server.discovering && homeLoad)void loadRow(server,row,homeLoad)
 }
 
 function retryRow(server: ServerHome,row: HomeRow) {
- if(homeLoad)void loadRow(server,row,homeLoad.signal)
+ if(homeLoad)void loadRow(server,row,homeLoad)
 }
 function retryDiscovery(server: ServerHome) {
- if(homeLoad)void discover(server,homeLoad.signal)
+ if(homeLoad)void discover(server,homeLoad)
 }
 
 async function load() {
  generation++
- homeLoad?.abort()
- pendingArtwork.clear()
- homeLoad=new AbortController()
- const session=homeLoad.signal
+ homeLoad?.controller.abort()
+ homeArtwork.cancelPending()
+ const controller=new AbortController()
+ const sessionLoad=homeLoad={controller,request:createServerHomeRequestQueue(controller.signal)}
  const previous=servers.value
  servers.value=props.accounts.filter(account=>['jellyfin','emby','plex'].includes(account.providerId)).map(account=>{
   const cached=previous.find(server=>server.account.id===account.id &&
@@ -242,7 +245,7 @@ async function load() {
    server.account.userId===account.userId)
   const server: ServerHome = {
    account,preferences:readPreferences(account.id),libraries:cached?.libraries??[],
-   rows:cached?.rows.map(row=>({...row,loading:false}))??[],
+   rows:cached?.rows.map(row=>({...row,loading:false,needsPreview:row.key.startsWith('library:')}))??[],
    discovering:false,error:cached?.error
   }
   server.rows=selectedRows(server)
@@ -252,8 +255,8 @@ async function load() {
  // Built-in categories already have their routes. Discovered library rows
  // get their own timeout when their routes are available.
  await Promise.all(servers.value.flatMap(server=>[
-  discover(server,session),
-  ...server.rows.filter(row=>!row.key.startsWith('library:')).map(row=>loadRow(server,row,session))
+  discover(server,sessionLoad),
+  ...server.rows.filter(row=>!row.key.startsWith('library:')).map(row=>loadRow(server,row,sessionLoad))
  ]))
 }
 function save(server:ServerHome,value:ServerPreferences){try{writePreferences(server.account.id,value);server.preferences=value;window.dispatchEvent(new CustomEvent('boxplayer:server-home-changed',{detail:server.account.id}))}catch(cause){server.error=(cause as Error).message}}
@@ -275,20 +278,18 @@ const leadCards = computed(() => leadSources.value.flatMap(({server,row}) =>
  originalServerRow(server, leadKind.value==='resume'
    ? {...row,items:row.items.filter(item=>canResume(item))}
    : row).cards))
-watch(leadSources, sources => {
- for (const {server,row} of sources) void visibleArtwork(server,row,true)
-}, { flush:'post' })
 function shownRows(server: ServerHome) {
  return server.rows.filter(row=> {
-  if (!props.unifiedLead) return row.items.length || row.error || row.loading
+  const shown = row.items.length || row.error || row.loading || row.needsPreview
+  if (!props.unifiedLead) return shown
   if (row.key==='resume' || row.key==='latest' && leadKind.value==='latest') return row.error && !row.items.length
-  return server.preferences.home.includes(row.key) && (row.items.length || row.error || row.loading)
+  return server.preferences.home.includes(row.key) && shown
  })
 }
 watch([()=>JSON.stringify(props.accounts.map(account=>[account.id,account.providerId,account.baseUrl,account.userId])),()=>props.manager,()=>props.favoritesOnly,()=>props.unifiedLead],()=>void load(),{immediate:true})
 function refresh(event?:Event){if(event instanceof StorageEvent&&!event.key?.startsWith('boxplayer:server-workspace:'))return;void load()}
 onMounted(()=>{window.addEventListener('storage',refresh);window.addEventListener('boxplayer:server-home-changed',refresh)})
-onUnmounted(()=>{generation++;homeLoad?.abort();window.removeEventListener('storage',refresh);window.removeEventListener('boxplayer:server-home-changed',refresh)})
+onUnmounted(()=>{generation++;homeLoad?.controller.abort();window.removeEventListener('storage',refresh);window.removeEventListener('boxplayer:server-home-changed',refresh)})
 useErrorNotice(()=>error.value,{title:'服务器操作未完成'})
 </script>
 <template>
@@ -301,7 +302,7 @@ useErrorNotice(()=>error.value,{title:'服务器操作未完成'})
     <section v-if="!hideFavorites" class="server-home-favorites"><header><h2>{{server.account.name}}</h2><button @click="emit('navigate',server.account.id,{kind:'root',title:'媒体库'})">查看全部</button></header><div class="server-home-cards"><div role="button" tabindex="0" class="server-source-card" @contextmenu.prevent="sourceContext={id:server.account.id,x:$event.clientX,y:$event.clientY}" @click="emit('navigate',server.account.id,{kind:'root',title:'媒体库'})"><img v-if="sourceCover(server.account.id)" class="source-symbol source-cover-image" :src="sourceCover(server.account.id)" alt=""/><span v-else class="source-symbol">▣</span><strong>{{server.account.name}}</strong><span v-if="reordering"><button aria-label="前移来源" @click.stop="moveSource(server.account.id,-1)">↑</button><button aria-label="后移来源" @click.stop="moveSource(server.account.id,1)">↓</button><button @click.stop="reordering=false">完成</button></span></div><button v-for="favorite in server.preferences.favorites.filter(favorite=>favoritesOnly||!favorite.hiddenOnHome)" :key="favorite.key" @click="emit('navigate',server.account.id,favorite.route)" @contextmenu.prevent="openMenu($event,server,favorite.route,undefined,favorite)"><div class="favorite-art"><ServerArtwork v-if="favorite.cover" :account="server.account" :path="favorite.cover" :alt="favorite.title"/><span v-else>☆</span></div><strong>{{favorite.title}}</strong></button></div></section>
     <UnifiedMediaRow v-if="server.error && !server.rows.some(row => row.error)" :retrying="server.discovering"
       :row="{ key: server.account.id, title: server.account.name, cards: [], error: server.error, retry: () => retryDiscovery(server), more: () => emit('navigate', server.account.id, { kind: 'root', title: '媒体库' }) }" />
-    <template v-for="row in shownRows(server)" :key="row.key"><HomeShelfViewport @visible="visible=>visibleArtwork(server,row,visible)" :snapshot="snapshot(server.account.id+':'+row.key)" :landscape="row.key==='resume'||!server.preferences.portrait"><UnifiedMediaRow :row="originalServerRow(server,row)" :retrying="row.loading"/></HomeShelfViewport></template>
+    <template v-for="row in shownRows(server)" :key="row.key"><HomeShelfViewport @visible="visible=>setShelfVisibility(server,row,visible)" :snapshot="snapshot(server.account.id+':'+row.key)" :landscape="row.key==='resume'||!server.preferences.portrait" :reserve-height="row.needsPreview&&!row.items.length"><UnifiedMediaRow :row="originalServerRow(server,row)" :retrying="row.loading"/></HomeShelfViewport></template>
 
    </template>
   </template>
