@@ -75,6 +75,58 @@ fn test_mpv_runtime() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.local/runtime/macos")
 }
 
+#[test]
+#[ignore = "Requires prepared libmpv runtime and ffmpeg"]
+fn libmpv_applies_every_step_in_a_seek_burst() {
+    let temp = tempfile::tempdir().unwrap();
+    let video = temp.path().join("seek.mp4");
+    let output = std::process::Command::new(
+        std::env::var_os("BOXPLAYER_FFMPEG").unwrap_or_else(|| "ffmpeg".into()),
+    )
+    .args(["-v", "error", "-f", "lavfi", "-i", "testsrc2=size=96x54:rate=24:duration=30", "-c:v", "mpeg4"])
+    .arg(&video)
+    .output()
+    .unwrap();
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    let mut mpv = ffi::Mpv::new(&test_mpv_runtime(), None).unwrap();
+    assert!(mpv.flag("pause").unwrap_or(true));
+    mpv.load_media(video.to_str().unwrap(), false).unwrap();
+
+    let wait_position = |mpv: &mut ffi::Mpv, target: f64| {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        loop {
+            mpv.wait(0.02);
+            let position = mpv.number("time-pos");
+            if mpv.flag("seeking") == Some(false)
+                && position.is_some_and(|value| (value - target).abs() < 0.1)
+            {
+                break;
+            }
+            assert!(Instant::now() < deadline, "expected {target}s, got {position:?}");
+        }
+    };
+    wait_position(&mut mpv, 0.0);
+    let defaults = crate::settings::PlaybackPreferences::default();
+    let duration = mpv.number("duration").unwrap();
+
+    for (start, steps, expected) in [
+        (1.0, [true, true, true], 16.0),
+        (1.0, [false, false, true], 5.0),
+        (29.0, [true, true, false], 25.0),
+    ] {
+        let mut pending = None;
+        let snapshot = Snapshot { position: start, duration, ..Snapshot::default() };
+        // Model a drag release immediately followed by keyboard input before publication.
+        seek_exact(&mut mpv, &mut pending, start).unwrap();
+        let started = Instant::now();
+        for forward in steps {
+            seek_step(&mut mpv, &mut pending, &defaults, forward, &snapshot, duration).unwrap();
+        }
+        wait_position(&mut mpv, expected);
+        println!("seek burst from {start:.2}s to {expected:.2}s settled in {:?}", started.elapsed());
+    }
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "Requires prepared libmpv runtime; verifies delayed and cancelled subtitles"]
 async fn libmpv_sidecars_allow_playback_and_respect_selection_and_replacement() {
@@ -247,17 +299,20 @@ async fn libmpv_continues_playing_after_an_upstream_connection_drops() {
         Router,
     };
     use crate::gateway::{tests::SAMPLE, Gateway};
-    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::{atomic::{AtomicBool, Ordering}, OnceLock};
 
     const CUT: usize = 120_000;
     let stop_upstream = Arc::new(tokio::sync::Notify::new());
     let resumed = Arc::new(AtomicBool::new(false));
+    let disconnected_at = Arc::new(OnceLock::new());
     let upstream = Router::new().route("/video", get({
         let stop_upstream = stop_upstream.clone();
         let resumed = resumed.clone();
+        let disconnected_at = disconnected_at.clone();
         move |headers: HeaderMap| {
             let stop_upstream = stop_upstream.clone();
             let resumed = resumed.clone();
+            let disconnected_at = disconnected_at.clone();
             async move {
                 assert_eq!(headers["authorization"], "Bearer test-account");
                 let end = SAMPLE.len() - 1;
@@ -268,6 +323,9 @@ async fn libmpv_continues_playing_after_an_upstream_connection_drops() {
                 if let Some(if_range) = headers.get("if-range") {
                     assert_eq!(if_range, "\"sample-video\"");
                     assert_eq!(headers["range"], format!("bytes={CUT}-{end}"));
+                    if disconnected_at.get().is_some_and(|time: &Instant| time.elapsed() < Duration::from_millis(900)) {
+                        return Response::builder().status(StatusCode::SERVICE_UNAVAILABLE).body(Body::empty()).unwrap();
+                    }
                     resumed.store(true, Ordering::SeqCst);
                     return response.status(StatusCode::PARTIAL_CONTENT)
                         .header("content-length", SAMPLE.len() - CUT)
@@ -305,6 +363,7 @@ async fn libmpv_continues_playing_after_an_upstream_connection_drops() {
     assert!(mpv.number("width").is_some_and(|width| width > 0.0));
     let interrupted_at = mpv.number("time-pos").unwrap();
     let interruption = Instant::now();
+    disconnected_at.set(interruption).unwrap();
     stop_upstream.notify_one();
     while !mpv.number("time-pos").is_some_and(|position| position >= 6.0) {
         assert!(Instant::now() < deadline, "Playback did not reach video beyond the prefix");
@@ -528,6 +587,15 @@ async fn nfs_iso_lists_and_plays_through_the_range_bridge() {
     mpv.set("pause", "no").unwrap();
     mpv.load_media(&proxy, true).unwrap();
     wait_for_remote_disc_playback(&mut mpv);
+    assert!(mpv.string("path").is_some_and(|path| path.starts_with("boxplayer-bluray://")));
+    assert!(mpv.number("duration").is_some_and(|duration| duration >= 4.0));
+    mpv.set("pause", "yes").unwrap();
+    mpv.command(&["seek", "2", "absolute+exact"]).unwrap();
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while !mpv.number("time-pos").is_some_and(|position| (1.9..2.2).contains(&position)) {
+        mpv.wait(0.05);
+        assert!(Instant::now() < deadline, "NFS Blu-ray seek did not reach two seconds");
+    }
     drop(mpv);
     gateway.revoke(&proxy).await;
     range_job.abort();

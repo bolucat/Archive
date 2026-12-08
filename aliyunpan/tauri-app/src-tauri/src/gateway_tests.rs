@@ -309,9 +309,15 @@ async fn media_range_does_not_join_unvalidated_or_cancelled_bytes() {
     check_media_range_recovery(RangeRecovery::Cancelled).await;
 }
 
+#[tokio::test]
+async fn media_range_recovers_after_brief_service_unavailability() {
+    check_media_range_recovery(RangeRecovery::BriefOutage).await;
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum RangeRecovery {
     Continue,
+    BriefOutage,
     ChangedTag,
     WrongRange,
     IgnoredRange,
@@ -322,14 +328,17 @@ enum RangeRecovery {
 async fn check_media_range_recovery(scenario: RangeRecovery) {
     let client_received_prefix = Arc::new(tokio::sync::Notify::new());
     let reopen_count = Arc::new(AtomicUsize::new(0));
+    let disconnected_at = Arc::new(std::sync::OnceLock::new());
     let upstream = Router::new().route(
         "/video",
         get({
             let client_received_prefix = client_received_prefix.clone();
             let reopen_count = reopen_count.clone();
+            let disconnected_at = disconnected_at.clone();
             move |headers: HeaderMap| {
                 let client_received_prefix = client_received_prefix.clone();
                 let reopen_count = reopen_count.clone();
+                let disconnected_at = disconnected_at.clone();
                 async move {
                     assert_eq!(headers["authorization"], "Bearer test-account");
                     let (start, body, etag) = match headers["range"].to_str().unwrap() {
@@ -345,6 +354,11 @@ async fn check_media_range_recovery(scenario: RangeRecovery) {
                             assert_eq!(headers["if-range"], "\"original-video\"");
                             reopen_count.fetch_add(1, Ordering::SeqCst);
                             match scenario {
+                                RangeRecovery::BriefOutage
+                                    if disconnected_at.get().is_some_and(|time: &Instant| time.elapsed() < Duration::from_millis(900)) =>
+                                {
+                                    return StatusCode::SERVICE_UNAVAILABLE.into_response();
+                                }
                                 RangeRecovery::Unavailable => return StatusCode::SERVICE_UNAVAILABLE.into_response(),
                                 RangeRecovery::IgnoredRange => return Body::from(SAMPLE).into_response(),
                                 RangeRecovery::WrongRange => (19, Body::from(&SAMPLE[19..40]), "\"original-video\""),
@@ -381,8 +395,9 @@ async fn check_media_range_recovery(scenario: RangeRecovery) {
     if scenario == RangeRecovery::Cancelled {
         gateway.revoke(&proxy).await;
     }
+    disconnected_at.set(Instant::now()).unwrap();
     client_received_prefix.notify_one();
-    if scenario == RangeRecovery::Continue {
+    if matches!(scenario, RangeRecovery::Continue | RangeRecovery::BriefOutage) {
         while let Some(chunk) = response.chunk().await.expect("The gateway should resume the media range") {
             body.extend_from_slice(&chunk);
         }
@@ -392,7 +407,8 @@ async fn check_media_range_recovery(scenario: RangeRecovery) {
     }
     let expected_reopens = match scenario {
         RangeRecovery::Cancelled => 0,
-        RangeRecovery::Unavailable => MEDIA_RANGE_RETRIES,
+        RangeRecovery::BriefOutage => 3,
+        RangeRecovery::Unavailable => MEDIA_RANGE_RETRY_DELAYS.len(),
         _ => 1,
     };
     assert_eq!(reopen_count.load(Ordering::SeqCst), expected_reopens, "{scenario:?}");
@@ -481,13 +497,24 @@ async fn api_timeout_and_cancel_are_distinct() {
     let id = r.request_id.clone();
     let cloned = g.clone();
     let task = tokio::spawn(async move { cloned.request(r).await });
-    while !g.requests.lock().unwrap().contains_key(&id) {
+    while !g.requests.lock().unwrap().active.contains_key(&id) {
         tokio::task::yield_now().await;
     }
     assert!(g.cancel(&id));
     assert_eq!(task.await.unwrap().err().unwrap().code, "CANCELLED");
     assert!(!g.cancel(&id));
 }
+#[tokio::test]
+async fn cancelling_before_registration_prevents_the_request_from_starting() {
+    let f = fixture().await;
+    let gateway = gateway(&f);
+    let request = request(&f.base, "/slow");
+    assert!(!gateway.cancel(&request.request_id));
+    let error = gateway.start_request(&request).err().unwrap();
+    assert_eq!(error.code, "CANCELLED");
+    assert!(gateway.start_request(&request).is_ok());
+}
+
 #[tokio::test]
 async fn proxy_refreshes_expired_url_preserves_range_and_subtitle_identity() {
     let f = fixture().await;
@@ -537,7 +564,7 @@ async fn logging_out_one_account_cancels_its_requests_and_revokes_only_its_media
     let id = slow.request_id.clone();
     let owner = g.clone();
     let task = tokio::spawn(async move { owner.request(slow).await });
-    while !g.requests.lock().unwrap().contains_key(&id) {
+    while !g.requests.lock().unwrap().active.contains_key(&id) {
         tokio::task::yield_now().await;
     }
     g.revoke_account(&account_id).await;

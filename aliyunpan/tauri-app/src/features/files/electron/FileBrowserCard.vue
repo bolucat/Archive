@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
+import { computed, ref, watch, onUnmounted } from 'vue'
 import { Folder, Download } from 'lucide-vue-next'
 import FileTypeIcon from './FileTypeIcon.vue'
+import { useFilePreviewVisibility } from '../adapters/observeFilePreview'
 import {sourceArtwork,remoteThumbnail} from '../thumbnails'
 
 const props = withDefaults(defineProps<{
@@ -23,23 +24,28 @@ const props = withDefaults(defineProps<{
   selected?: boolean
   downloadable?: boolean
   downloadLabel?: string
+  deferArtwork?: boolean
 }>(), { mode: 'grid', thumbnail: '', sizeText: '', selection: false, selected: false })
 
 const failedPoster = ref<string>()
 const poster = computed(() => props.poster && props.poster !== failedPoster.value ? props.poster : '')
 watch(() => props.poster, () => { failedPoster.value = undefined })
 
-const root=ref<HTMLElement>(),resolved=ref('')
-let observer:IntersectionObserver|undefined,version=0,visible=false
-async function load(){const current=++version;resolved.value='';if(poster.value||props.directory||!props.sourceId||!props.fileId)return
- const active=()=>current===version
- let image=nativeImage(props.thumbnail)?props.thumbnail!:await sourceArtwork(props.sourceId,props.fileId,props.thumbnail||'',active)
- if(!image&&props.video&&active())image=await remoteThumbnail(props.sourceId,props.fileId,active)
- if(active())resolved.value=image||''
+const resolved = ref('')
+const { root, showArtwork: mountArtwork, loadPreview, focusIn, focusOut } = useFilePreviewVisibility(() => props.deferArtwork)
+let version = 0
+async function load() {
+  const current = ++version
+  resolved.value = ''
+  if (!loadPreview.value || poster.value || props.directory || !props.sourceId || !props.fileId) return
+  const active = () => current === version && loadPreview.value
+  let image = nativeImage(props.thumbnail) ? props.thumbnail : await sourceArtwork(props.sourceId, props.fileId, props.thumbnail || '', active)
+  if (!image && props.video && active()) image = await remoteThumbnail(props.sourceId, props.fileId, active)
+  if (active()) resolved.value = image || ''
 }
-watch(()=>[props.sourceId,props.fileId,props.directory,props.thumbnail,poster.value],()=>{if(visible)void load()})
-onMounted(()=>{observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){visible=true;observer?.disconnect();void load()}},{rootMargin:'200px'});if(root.value)observer.observe(root.value)})
-onUnmounted(()=>{version++;observer?.disconnect()})
+watch([loadPreview, () => props.sourceId, () => props.fileId, () => props.directory,
+  () => props.thumbnail, () => props.video, poster], () => void load())
+onUnmounted(() => { version++ })
 const nativeImage=(value:string|undefined)=>!!value&&(/^(data:image\/|mscache:\/\/localhost\/file-thumbnail\?)/.test(value)||/^https?:\/\/mscache\.localhost\/file-thumbnail\?/.test(value))
 const image=computed(()=>poster.value||resolved.value||(nativeImage(props.thumbnail)?props.thumbnail!:''))
 const imageFailed = ref(false)
@@ -55,12 +61,14 @@ const emit = defineEmits<{ open: [event: MouseEvent]; context: [event: MouseEven
 </script>
 
 <template>
-  <div ref="root" class="folder-browser-entry" :class="{ 'folder-browser-entry-list': mode === 'list' }">
+  <div ref="root" class="folder-browser-entry" :class="{ 'folder-browser-entry-list': mode === 'list' }" @focusin="focusIn" @focusout="focusOut">
   <button type="button" class="folder-browser-card" :class="{ 'folder-browser-card-list': mode === 'list' }" :aria-label="name" @click="emit('open', $event)" @contextmenu.prevent="emit('context', $event)">
     <span class="folder-browser-art">
-      <img v-if="showThumbnail" :src="image" loading="lazy" alt="" @error="onImageError" />
-      <Folder v-else-if="directory" :size="mode === 'list' ? 28 : 56" aria-hidden="true" />
-      <FileTypeIcon v-else :filename="filename || name" :icon="icon" :category="category" :file-size="fileSize" :size="mode === 'list' ? 28 : 56" />
+      <template v-if="mountArtwork">
+        <img v-if="showThumbnail" :src="image" loading="lazy" alt="" @error="onImageError" />
+        <Folder v-else-if="directory" :size="mode === 'list' ? 28 : 56" aria-hidden="true" />
+        <FileTypeIcon v-else :filename="filename || name" :icon="icon" :category="category" :file-size="fileSize" :size="mode === 'list' ? 28 : 56" />
+      </template>
       <input v-if="selection" type="checkbox" :checked="selected" tabindex="-1" :aria-label="name" />
     </span>
     <span class="folder-browser-info">

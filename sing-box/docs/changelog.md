@@ -2,6 +2,23 @@
 icon: material/alert-decagram
 ---
 
+#### 1.15.0-alpha.18
+
+* Add `file_descriptor` TUN option **1**
+* Add reauthentication support for Tailscale endpoint **2**
+* Fixes and improvements
+
+**1**:
+
+You can now use an existing TUN interface on Linux through an inherited file descriptor.
+
+See [TUN](/configuration/inbound/tun/#file_descriptor).
+
+**2**:
+
+You can now reauthenticate a [Tailscale](/configuration/endpoint/tailscale/) endpoint without logging out
+through the graphical clients, the Dashboard, or `sing-box api tailscale reauthenticate`.
+
 #### 1.15.0-alpha.17
 
 * Update tailscale to v1.106.3

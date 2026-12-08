@@ -4,6 +4,8 @@ import { link, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { measureDirectoryArtwork, startDirectoryFixture } from './ci-tauri-directory-l2.mjs'
+import { measureSearchPage, startSearchFixture } from './ci-tauri-search-l2.mjs'
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 const tauriAppRoot = resolve(scriptDir, '..')
@@ -216,6 +218,33 @@ async function verifyPlayerTimeline(sessionId, platform) {
   const first = await waitForPlayback(sessionId, 'The first timeline episode did not load',
     s => s.queueIndex === 0 && s.videoReady && (state.queueIndex === 0 || s.sessionId !== state.sessionId))
   await control(first, 'pause', 1)
+  const burstCases = [
+    { start: 1, actions: ['seekForward', 'seekForward', 'seekForward'], target: 16 },
+    { start: 1, actions: ['seekBackward', 'seekBackward', 'seekForward'], target: 5 },
+    { start: first.duration - 1, actions: ['seekForward', 'seekForward', 'seekBackward'], target: first.duration - 5 },
+  ]
+  const seekBursts = []
+  for (const { start, actions, target } of burstCases) {
+    const sentAt = performance.now()
+    const result = await wdReq('POST', `/session/${sessionId}/execute/async`, {
+      script: `
+        const [sessionId, start, actions, done] = arguments
+        const send = (action, value) => window.__TAURI_INTERNALS__.invoke('player_control', {
+          control: { sessionId, action, value },
+        })
+        ;(async () => {
+          await send('seek', start)
+          for (const action of actions) await send(action)
+        })().then(() => done({ ok: true }), error => done({ error: String(error?.message || error) }))
+      `,
+      args: [first.sessionId, start, actions],
+    })
+    if (!result?.ok) throw new Error(`Could not send the seek burst: ${JSON.stringify(result)}`)
+    const seeked = await waitForPlayback(sessionId, `The seek burst did not reach ${target}s`,
+      s => s.sessionId === first.sessionId && s.state === 'paused' && Math.abs(s.position - target) < 0.2)
+    seekBursts.push({ start, actions, target, position: seeked.position, toPositionMs: Math.round(performance.now() - sentAt) })
+  }
+  await waitForFrameColor(platform, 'green', 'magenta')
   await control(first, 'seek', 0.5)
   const paused = await waitForPlayback(sessionId, 'The first video did not pause near the start',
     s => s.sessionId === first.sessionId && s.queueIndex === 0 && s.state === 'paused'
@@ -293,6 +322,7 @@ async function verifyPlayerTimeline(sessionId, platform) {
     const nextColor = await waitForFrameColor(platform, 'magenta', 'green')
     return {
       before: paused.position, target: seeked.position, releaseToPositionMs, releaseToColorMs,
+      seekBursts,
       beforeColor, afterColor, nextColor, newEpisodeBeforeRelease: nextPaused.position,
       newEpisodeAfterRelease: afterRelease.position,
     }
@@ -367,7 +397,39 @@ async function verifyPlayerQueue(sessionId, mainHandle, video) {
   }
 }
 
-async function runNativeWebdriver(bin, dataDir, platform) {
+async function verifyPaginatedSearch(sessionId, fixture) {
+  const measure = async (term, count, newQuery = false) => {
+    const result = await wdReq('POST', `/session/${sessionId}/execute/async`, {
+      script: `
+        const [args, done] = arguments;
+        (${measureSearchPage.toString()})(args).then(done, error => done({ error: String(error) }));
+      `,
+      args: [{ term, count, newQuery }],
+    })
+    if (result?.error || result?.count !== count) throw new Error(`Native search fixture failed: ${JSON.stringify(result)}`)
+    return result
+  }
+
+  const firstPage = await measure('QaPaging', 100, true)
+  await fixture.waitForPage('QaPaging', 100)
+  await wdScreenshot(sessionId, 'l2-native-search-first-page.png')
+  const requests = fixture.release('QaPaging')
+  const finalPage = await measure('QaPaging', 101)
+  const titleShift = finalPage.firstTitleTop - firstPage.firstTitleTop
+  if (Math.abs(titleShift) > 1) {
+    throw new Error(`The first search result moved ${titleShift}px after pagination completed`)
+  }
+
+  await measure('QaRetired', 100, true)
+  await fixture.waitForPage('QaRetired', 100)
+  const newQuery = await measure('QaCurrent', 1, true)
+  fixture.release('QaRetired')
+  await new Promise(resolve => setTimeout(resolve, 250))
+  await measure('QaCurrent', 1)
+  return { firstPage, finalPage, newQuery, titleShift, ...requests }
+}
+
+async function runNativeWebdriver(bin, dataDir, platform, directoryFixture, searchFixture) {
   const summary = { mode: `${platform}-webdriver`, dataDir, windows: [], screenshots: [] }
   await waitForHttp(`${WD_URL}/status`, 30000)
 
@@ -403,6 +465,7 @@ async function runNativeWebdriver(bin, dataDir, platform) {
   }
 
   let sid = await createSession()
+  let searchAccount
   try {
     await waitForMounted(sid)
     await new Promise(r => setTimeout(r, 500))
@@ -436,6 +499,11 @@ async function runNativeWebdriver(bin, dataDir, platform) {
     if (!darkApplied) {
       throw new Error('Expected <html class="dark"> after dark theme update')
     }
+    searchAccount = await wdInvoke(sid, 'account_save', {
+      account: { id: '', providerId: 'jellyfin', name: searchFixture.accountName,
+        baseUrl: searchFixture.origin, userId: 'qa', authOrigins: [searchFixture.origin] },
+      credentials: { headers: { 'X-Emby-Token': 'fixture-only' } },
+    })
     await new Promise(r => setTimeout(r, 300))
     await wdScreenshot(sid, 'l2-native-main-dark.png')
     summary.screenshots.push('l2-native-main-dark.png')
@@ -519,7 +587,38 @@ async function runNativeWebdriver(bin, dataDir, platform) {
     }
     summary.restartPersisted = true
     summary.persistedRevision = persisted.revision
+
+    await wdInvoke(sid, 'settings_update', {
+      expectedRevision: persisted.revision,
+      patch: { sidebarCollapsed: false },
+    })
+    summary.directoryArtwork = []
+    for (const fixtureCase of directoryFixture.cases) {
+      const result = await wdReq('POST', `/session/${sid}/execute/async`, {
+        script: `
+          const [fixture, done] = arguments;
+          (${measureDirectoryArtwork.toString()})(fixture)
+            .then(done, error => done({ error: String(error) }));
+        `,
+        args: [fixtureCase],
+      })
+      console.log('Native directory artwork:', JSON.stringify({
+        ...result, requestsAfterScroll: directoryFixture.requests[fixtureCase.layout],
+      }))
+      if (result?.error || result?.count !== fixtureCase.count || !result.tabCrossedWindow ||
+          result.firstPosterCards >= fixtureCase.count / 4 || result.bottomCards >= fixtureCase.count / 4 ||
+          result.initialArtwork >= fixtureCase.count / 4 ||
+          result.completedPosters < 1 || result.completedPosters >= fixtureCase.count / 4 ||
+          !result.initialPosterDetached || result.retainedArtwork < 1 || result.retainedArtwork >= fixtureCase.count / 4) {
+        throw new Error(`Native directory artwork fixture failed: ${JSON.stringify(result)}`)
+      }
+      summary.directoryArtwork.push(result)
+    }
+    summary.paginatedSearch = await verifyPaginatedSearch(sid, searchFixture)
+    summary.screenshots.push('l2-native-search-first-page.png')
   } finally {
+    if (searchAccount) await wdInvoke(sid, 'account_remove', { accountId: searchAccount.id })
+      .catch(error => console.warn('Could not remove the isolated QA account:', String(error)))
     await wdReq('DELETE', `/session/${sid}`).catch(() => {})
   }
 
@@ -589,11 +688,14 @@ async function main() {
     { cwd: tauriAppRoot, stdio: ['ignore', 'pipe', 'pipe'] },
   )
 
-  let result
+  let result, directoryFixture, searchFixture
   try {
     await waitForHttp(`${BASE_URL}/index.html`, 30000)
-    if (mode === 'windows-webdriver') result = await runNativeWebdriver(bin, dataDir, 'windows')
-    else if (mode === 'linux-webdriver') result = await runNativeWebdriver(bin, dataDir, 'linux')
+    if (mode === 'windows-webdriver' || mode === 'linux-webdriver') {
+      directoryFixture = await startDirectoryFixture(dataDir)
+      searchFixture = await startSearchFixture()
+      result = await runNativeWebdriver(bin, dataDir, mode.split('-')[0], directoryFixture, searchFixture)
+    }
     else if (mode === 'macos-native') result = await runMacosNative(bin, dataDir)
     else throw new Error(`Unknown mode: ${mode}`)
 
@@ -603,6 +705,8 @@ async function main() {
     console.error(`Tauri L2 native test (${mode}) failed:`, err)
     process.exitCode = 1
   } finally {
+    await searchFixture?.close()
+    await directoryFixture?.close()
     await killProcess(server)
     if (!process.env.BOXPLAYER_DEV_DATA_DIR) {
       await rm(dataDir, { recursive: true, force: true }).catch(() => {})

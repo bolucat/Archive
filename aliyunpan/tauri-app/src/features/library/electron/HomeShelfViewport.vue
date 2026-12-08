@@ -1,3 +1,63 @@
+<script lang="ts">
+const retainedOffscreenShelves = new Set<() => void>()
+const offscreenShelfLimit = 2
+
+type VisibilityHandler = (visible: boolean) => void
+const visibilityObservers = new Map<Element | null, {
+  observer: IntersectionObserver
+  targets: Map<Element, VisibilityHandler>
+}>()
+
+function observeShelfVisibility(element: Element, handler: VisibilityHandler) {
+  const root = element.closest('.unified-home')
+  let group = visibilityObservers.get(root)
+  if (!group) {
+    const targets = new Map<Element, VisibilityHandler>()
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) targets.get(entry.target)?.(entry.isIntersecting)
+    }, { root, rootMargin: '700px 0px' })
+    group = { observer, targets }
+    visibilityObservers.set(root, group)
+  }
+  const { observer, targets } = group
+  targets.set(element, handler)
+  observer.observe(element)
+  return () => {
+    targets.delete(element)
+    observer.unobserve(element)
+    if (!targets.size) {
+      observer.disconnect()
+      visibilityObservers.delete(root)
+    }
+  }
+}
+
+type SizeHandler = (height: number) => void
+let sizeObservation: { observer: ResizeObserver; targets: Map<Element, SizeHandler> } | undefined
+function observeShelfSize(element: Element, onHeight: SizeHandler) {
+  if (!sizeObservation) {
+    const targets = new Map<Element, SizeHandler>()
+    const observer = new ResizeObserver(entries => {
+      for (const entry of entries) {
+        targets.get(entry.target)?.(entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height)
+      }
+    })
+    sizeObservation = { observer, targets }
+  }
+  const { observer, targets } = sizeObservation
+  targets.set(element, onHeight)
+  observer.observe(element, { box: 'border-box' })
+  return () => {
+    targets.delete(element)
+    observer.unobserve(element)
+    if (!targets.size) {
+      observer.disconnect()
+      sizeObservation = undefined
+    }
+  }
+}
+</script>
+
 <script setup lang="ts">
 import { nextTick, onMounted, onBeforeUnmount, ref } from 'vue'
 const props = defineProps<{ landscape?: boolean; reserveHeight?: boolean; snapshot: { height?: number; scrollLeft?: number } }>()
@@ -9,36 +69,74 @@ function saveScroll() {
   const row = host.value?.querySelector('.horizontal-row')
   if (row) props.snapshot.scrollLeft = row.scrollLeft
 }
+function measureHeight(observedHeight?: number) {
+  const element = host.value
+  if (!mounted.value || props.reserveHeight || !element?.firstElementChild) return
+  const measured = observedHeight ?? element.getBoundingClientRect().height
+  if (measured > 0) props.snapshot.height = height.value = measured
+}
 let visible = false
-let observer: IntersectionObserver | undefined
-let resize: ResizeObserver | undefined
+let stopVisibility: (() => void) | undefined
+let stopSize: (() => void) | undefined
+
+function evict() {
+  saveScroll()
+  measureHeight()
+  stopSize?.()
+  stopSize = undefined
+  mounted.value = false
+}
+
+function keepMounted() {
+  retainedOffscreenShelves.delete(evict)
+}
+
+function retainOffscreen() {
+  if (visible || !mounted.value || !host.value || host.value.contains(document.activeElement)) return
+  retainedOffscreenShelves.add(evict)
+  if (retainedOffscreenShelves.size <= offscreenShelfLimit) return
+  const oldest = retainedOffscreenShelves.values().next().value!
+  retainedOffscreenShelves.delete(oldest)
+  oldest()
+}
+
+function onFocusOut(event: FocusEvent) {
+  if (event.relatedTarget instanceof Node && host.value?.contains(event.relatedTarget)) return
+  void nextTick(retainOffscreen)
+}
+
 onMounted(() => {
-  observer = new IntersectionObserver(async entries => {
-    const nextVisible = entries.some(entry => entry.isIntersecting)
+  const element = host.value
+  if (!element) return
+  stopVisibility = observeShelfVisibility(element, async nextVisible => {
     if (nextVisible === visible) return
     visible = nextVisible
     emit('visible', visible)
-    // Keep the measured row in the layout after its first appearance.
-    // Swapping it back to a placeholder can move the scroll boundary.
-    if (visible && !mounted.value) {
+    if (!visible) {
+      retainOffscreen()
+      return
+    }
+    keepMounted()
+    if (!mounted.value) {
       mounted.value = true
+      // The wrapper includes the row's bottom margin. Placeholders keep their
+      // last measured height without receiving resize notifications.
+      stopSize = observeShelfSize(element, measureHeight)
       await nextTick()
-      const row = host.value?.querySelector('.horizontal-row')
+      const row = element.querySelector('.horizontal-row')
       if (row) row.scrollLeft = props.snapshot.scrollLeft ?? 0
     }
-  }, { root: host.value?.closest('.unified-home') || null, rootMargin: '700px 0px' })
-  if (host.value) observer.observe(host.value)
-  resize = new ResizeObserver(() => {
-    // Measure the natural mounted height, including the row's bottom margin.
-    // A minimum height here would prevent shorter shelves from ever shrinking.
-    const measured = !props.reserveHeight && host.value?.firstElementChild ? host.value.getBoundingClientRect().height : 0
-    if (measured > 0) props.snapshot.height = height.value = measured
   })
-  if (host.value) resize.observe(host.value)
 })
-onBeforeUnmount(() => { saveScroll(); observer?.disconnect(); resize?.disconnect(); emit('visible', false) })
+onBeforeUnmount(() => {
+  keepMounted()
+  saveScroll()
+  stopVisibility?.()
+  stopSize?.()
+  emit('visible', false)
+})
 </script>
-<template><div ref="host" class="home-shelf-viewport" :style="!mounted ? { height: height + 'px' } : reserveHeight ? { minHeight: height + 'px' } : undefined"><slot v-if="mounted" /></div></template>
+<template><div ref="host" class="home-shelf-viewport" :style="!mounted ? { height: height + 'px' } : reserveHeight ? { minHeight: height + 'px' } : undefined" @focusin="keepMounted" @focusout="onFocusOut"><slot v-if="mounted" /></div></template>
 <style scoped>
 /* Keep the shelf margin inside its measured placeholder rather than allowing
    it to collapse through the wrapper when content is mounted. */

@@ -111,15 +111,13 @@ type BlockCipher interface {
 	CloneStatelessFast() BlockCipher
 
 	// SetImplicitNonceMode enables or disables implicit nonce mode.
-	// Under implicit nonce mode, the nonce is set exactly once on the first
-	// Encrypt() or Decrypt() call. After that, all Encrypt() or Decrypt()
-	// calls will not look up nonce in the data. Each Encrypt() or Decrypt()
-	// will cause the nonce value to be increased by 1.
+	// In implicit nonce mode, the nonce is sent or read only on the first
+	// successful Encrypt() or Decrypt() call, then incremented by 1 on each
+	// subsequent successful call. Failed calls leave the implicit nonce unchanged.
 	//
 	// Implicit nonce mode is disabled by default.
 	//
-	// Disabling implicit nonce mode removes the implicit nonce (state)
-	// from the block cipher.
+	// Disabling implicit nonce mode clears the stored implicit nonce.
 	SetImplicitNonceMode(enable bool)
 
 	// IsStateless returns true if the BlockCipher can do arbitrary Encrypt()
@@ -193,7 +191,7 @@ func TryDecrypt(data, password []byte, stateless bool) (BlockCipher, []byte, err
 	if stateless {
 		entry, err := getCachedCiphers(string(password), time.Now())
 		if err != nil {
-			return nil, nil, fmt.Errorf("getBlockCipherList() failed: %w", err)
+			return nil, nil, fmt.Errorf("getCachedCiphers() failed: %w", err)
 		}
 		block, plaintext, err := selectDecryptStateless(data, nil, entry.cipherList)
 		if err != nil {

@@ -26,10 +26,12 @@
         "2026-11-14: Replace hover brightness filter with light/dark host surface tokens, a visible border, and primary selection outlines; avoid whitening folder art against light backgrounds."
       ],
       "snapshot": "src/vendor/electron-files/upstream/components__FileBrowserCard.vue.source",
-      "targetSha256": "2f4578c366509656ac1ec27770f896d99371e7c55774bb707f346e7a9d52ca07",
+      "targetSha256": "30e51ac529eda550b0b503136d49c7a1819461f52a83cf4be82a915788a47efc",
       "templatePolicy": "extended",
-      "templateSha256": "9cd2ad10845848043eed0339c427401a73b807a833dd12cceff59baef5e09aff",
+      "templateSha256": "36e02d57eefde904f8b71b87cb30ec505f33db33bee50f7ac56c111bdece1c7d",
       "nativeExtensions": [
+        "Defer artwork and file glyphs near the viewport in large directories, including on keyboard focus.",
+        "Share viewport tracking and release artwork outside the viewport when the card is unfocused.",
         "Account-scoped lazy artwork and real libmpv duration/resolution/HDR/Dolby Vision preview; scraped posters retain priority."
       ],
       "templateReplacements": [
@@ -44,6 +46,18 @@
         {
           "from": "      <FileVideo v-else :size=\"mode === 'list' ? 28 : 56\" aria-hidden=\"true\" />\n",
           "to": "      <FileVideo v-else-if=\"video\" :size=\"mode === 'list' ? 28 : 56\" aria-hidden=\"true\" />\n      <File v-else :size=\"mode === 'list' ? 28 : 56\" aria-hidden=\"true\" />\n"
+        },
+        {
+          "from": "  <div ref=\"root\" class=\"folder-browser-entry\" :class=\"{ 'folder-browser-entry-list': mode === 'list' }\">\n",
+          "to": "  <div ref=\"root\" class=\"folder-browser-entry\" :class=\"{ 'folder-browser-entry-list': mode === 'list' }\" @focusin=\"focusIn\" @focusout=\"focusOut\">\n"
+        },
+        {
+          "from": "      <img v-if=\"showThumbnail\" :src=\"image\" alt=\"\" @error=\"imageFailed = true\" />\n      <Folder v-else-if=\"directory\" :size=\"mode === 'list' ? 28 : 56\" aria-hidden=\"true\" />\n      <FileVideo v-else-if=\"video\" :size=\"mode === 'list' ? 28 : 56\" aria-hidden=\"true\" />\n      <File v-else :size=\"mode === 'list' ? 28 : 56\" aria-hidden=\"true\" />\n",
+          "to": "      <template v-if=\"mountArtwork\">\n        <img v-if=\"showThumbnail\" :src=\"image\" loading=\"lazy\" alt=\"\" @error=\"onImageError\" />\n        <Folder v-else-if=\"directory\" :size=\"mode === 'list' ? 28 : 56\" aria-hidden=\"true\" />\n        <FileTypeIcon v-else :filename=\"filename || name\" :icon=\"icon\" :category=\"category\" :file-size=\"fileSize\" :size=\"mode === 'list' ? 28 : 56\" />\n      </template>\n"
+        },
+        {
+          "from": "  <button v-if=\"downloadable && !selection && mode === 'list'\" type=\"button\" class=\"folder-browser-download\" :aria-label=\"downloadLabel\" @click.stop=\"emit('download')\"><Download :size=\"22\" /></button>\n",
+          "to": "  <button v-if=\"downloadable && !selection && mode === 'list'\" type=\"button\" class=\"folder-browser-download\" data-glass-control=\"off\" :aria-label=\"downloadLabel\" @click.stop=\"emit('download')\"><Download :size=\"22\" /></button>\n"
         }
       ]
     },
@@ -70,16 +84,30 @@
         }
       ],
       "snapshot": "src/vendor/electron-files/upstream/components__LocalMediaFileCard.vue.source",
-      "targetSha256": "5022507ea54b50fa2485d06ebad482a767f21c215de269e4a6a5c280bae0230f",
+      "targetSha256": "3cd039a4bab98482e72ad9db22f0219e47bcb28c753ac9fe49a0859d6f037559",
       "templatePolicy": "extended",
-      "templateSha256": "21d9acaad49a156778cdf0f58bd51200c4742fdc3d0274d99d51b592c8258b9e",
+      "templateSha256": "e065057842829886c84ddc1bfc7fa384b11a676330e0f8b5fb13301320c29a88",
       "nativeExtensions": [
+        "Defer artwork, file glyphs, and the watched marker near the viewport in large directories, including on keyboard focus.",
+        "Share viewport tracking and release artwork outside the viewport when the card is unfocused.",
         "Account-scoped lazy artwork and real libmpv duration/resolution/HDR/Dolby Vision preview; scraped posters retain priority."
       ],
       "templateReplacements": [
         {
           "from": "      <template v-if=\"mode === 'list' && !directory && !portraitList\">\n        <small><span v-if=\"Number(duration) || preview.duration\">{{ t('unified.durationMinutes', { count: Math.max(1, Math.ceil((Number(duration) || preview.duration) / 60)) }) }}</span><span v-if=\"height || preview.height\">{{ height || preview.height }}p</span></small>\n        <button v-if=\"!selection\" :class=\"['local-file-watched', { 'is-watched': watched }]\" :aria-pressed=\"!!watched\" :aria-label=\"t(watched ? 'mediaServer.markUnwatched' : 'mediaServer.markWatched')\" @click.stop=\"emit('watched')\" @keydown.stop><Check :size=\"14\" />{{ t(watched ? 'unified.watched' : 'mediaServer.markWatched') }}</button>\n",
           "to": "      <template v-if=\"mode === 'list' && !directory\">\n        <small><span v-if=\"Number(duration) || preview.duration\">{{ t('unified.durationMinutes', { count: Math.max(1, Math.ceil((Number(duration) || preview.duration) / 60)) }) }}</span><span v-if=\"height || preview.height\">{{ Math.max(preview.width || 0, height || preview.height) >= 3840 || (height || preview.height) >= 2160 ? '4K' : (height || preview.height) + 'p' }}</span><span v-if=\"preview.dolbyVision\" class=\"video-range-badge\">DV</span><span v-else-if=\"preview.hdr\" class=\"video-range-badge\">HDR</span></small>\n        <button v-if=\"!selection && !portraitList\" :class=\"['local-file-watched', { 'is-watched': watched }]\" :aria-pressed=\"!!watched\" :aria-label=\"t(watched ? 'mediaServer.markUnwatched' : 'mediaServer.markWatched')\" @click.stop=\"emit('watched')\" @keydown.stop><Check :size=\"14\" />{{ t(watched ? 'unified.watched' : 'mediaServer.markWatched') }}</button>\n"
+        },
+        {
+          "from": "  <div ref=\"root\" class=\"local-file-card\" :class=\"{ 'local-file-list': mode === 'list', 'local-file-portrait-list': mode === 'list' && portraitList }\" role=\"button\" tabindex=\"0\" :aria-label=\"name\" :aria-pressed=\"selection ? !!selected : undefined\" @click=\"emit('open')\" @keydown.enter.prevent=\"emit('open')\" @keydown.space.prevent=\"emit('open')\" @contextmenu.prevent=\"emit('context', $event)\">\n",
+          "to": "  <div ref=\"root\" class=\"local-file-card\" :class=\"{ 'local-file-list': mode === 'list', 'local-file-portrait-list': mode === 'list' && portraitList }\" role=\"button\" tabindex=\"0\" :aria-label=\"name\" :aria-pressed=\"selection ? !!selected : undefined\" @focusin=\"focusIn\" @focusout=\"focusOut\" @click=\"emit('open')\" @keydown.enter.prevent=\"emit('open')\" @keydown.space.prevent=\"emit('open')\" @contextmenu.prevent=\"emit('context', $event)\">\n"
+        },
+        {
+          "from": "      <img v-if=\"thumbnail || preview.thumbnail\" :src=\"thumbnail || preview.thumbnail\" alt=\"\" />\n      <Folder v-else-if=\"directory\" :size=\"mode === 'list' ? 30 : 56\" />\n      <MediaPosterPlaceholder v-else />\n      <WatchedIndicator v-if=\"!directory\" corner :watched=\"!!watched\" />\n",
+          "to": "      <template v-if=\"mountArtwork\">\n        <img v-if=\"artwork && !imageFailed\" :src=\"artwork\" alt=\"\" @error=\"onArtworkError\" />\n        <Folder v-else-if=\"directory\" :size=\"mode === 'list' ? 30 : 56\" aria-hidden=\"true\" />\n        <FileTypeIcon v-else :filename=\"path ? previewFileName(path) : name\" :size=\"mode === 'list' ? 30 : 56\" />\n        <WatchedIndicator v-if=\"!directory\" corner :watched=\"!!watched\" />\n      </template>\n"
+        },
+        {
+          "from": "        <small><span v-if=\"Number(duration) || preview.duration\">{{ t('unified.durationMinutes', { count: Math.max(1, Math.ceil((Number(duration) || preview.duration) / 60)) }) }}</span><span v-if=\"height || preview.height\">{{ Math.max(preview.width || 0, height || preview.height) >= 3840 || (height || preview.height) >= 2160 ? '4K' : (height || preview.height) + 'p' }}</span><span v-if=\"preview.dolbyVision\" class=\"video-range-badge\">DV</span><span v-else-if=\"preview.hdr\" class=\"video-range-badge\">HDR</span></small>\n",
+          "to": "        <small><span v-if=\"Number(duration) || preview.duration\">{{ t('unified.durationMinutes', { count: Math.max(1, Math.ceil((Number(duration) || preview.duration) / 60)) }) }}</span><span v-if=\"resolution\">{{ resolution }}</span><span v-if=\"preview.dolbyVision\" class=\"video-range-badge\">DV</span><span v-else-if=\"preview.hdr\" class=\"video-range-badge\">HDR</span></small>\n"
         }
       ]
     },
@@ -395,9 +423,11 @@
       "sha256": "cf40512373f95128862048a3537270269e8f80e0ee427e6f5a98c13eae5ef768",
       "extraction": "unifiedFiles template, original fileMenuActions/runFileAction, select/open handlers, folder/menu CSS. Data store and metadata enter as typed native props.",
       "snapshot": "src/vendor/electron-files/upstream/components__MediaPanRight.vue.source",
-      "targetSha256": "450794ec4288cc2b8ad14cf395618d9cbac53d0ebd0dcb293be232c759079492",
+      "targetSha256": "05d1853cba41858cae3577b6fa5bbd47abc7a0cef96673acaccad93e535f3437",
       "m5Adaptation": "Use unchanged Electron selection helpers via pane adapter; preserve parent ordering instead of re-sorting every view by name. Capture original pointer modifiers at the pane boundary because the unchanged local card emits an argumentless open event.",
       "nativeExtensions": [
+        "Window whole rows for directories with more than 80 entries and retain focus, selection, and deferred artwork.",
+        "Reuse the selection membership index across all cards and event handlers.",
         "Account-scoped lazy artwork and real libmpv duration/resolution/HDR/Dolby Vision preview; scraped posters retain priority.",
         "M7 favorites include supported music/book/document/preview files as well as videos; preserve original file open handlers.",
         "User-requested repeat-click sort direction, four real time/name fields with missing values last, More submenu file filtering and responsive grid columns (2026-11-19)."
@@ -556,9 +586,10 @@
       "sha256": "808b59342e4b20225ca7b86c599807ada01d5bcd033e6481603ca6329f4b31ab",
       "changes": [],
       "snapshot": "src/vendor/electron-files/upstream/components__IconFont.vue.source",
-      "targetSha256": "808b59342e4b20225ca7b86c599807ada01d5bcd033e6481603ca6329f4b31ab",
+      "targetSha256": "786e55bab80fcaacf87548a1cc930c38c5dc6161128efbd0c23bf275bb2a8eb0",
       "templatePolicy": "exact",
-      "templateSha256": "1466415038f74d49927d270c86fb8d5c2722e4275e03f705abf390ec0f38d736"
+      "templateSha256": "1466415038f74d49927d270c86fb8d5c2722e4275e03f705abf390ec0f38d736",
+      "adaptation": "Reuse the module-level icon mapping shared with media views and guard unknown names."
     },
     {
       "source": "src/components/MediaEmptyFolder.vue",
@@ -2227,8 +2258,9 @@
       "target": "src/features/files/drive/electron/aliapi/fileicon.ts",
       "snapshot": "src/vendor/electron-files/upstream/aliapi__fileicon.ts.source",
       "sha256": "ba6dca896e3c3282707e4a5375316a4478126c2f7950bb4f410e7218a00b22ce",
-      "targetSha256": "ba6dca896e3c3282707e4a5375316a4478126c2f7950bb4f410e7218a00b22ce",
-      "changes": []
+      "targetSha256": "4f1ecf4b54e14de2ad13e5bb6a85062b7afea3526958a21894ff5c77ec7d944c",
+      "changes": [],
+      "adaptation": "Reuse the same audio-extension set for all lookups."
     },
     {
       "source": "src/aliapi/share.ts",

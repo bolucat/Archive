@@ -290,6 +290,94 @@ func TestAEADBlockCipherIncreaseNonce(t *testing.T) {
 	}
 }
 
+func TestAEADBlockCipherDecreaseNonce(t *testing.T) {
+	testdata := []struct {
+		input  []byte
+		output []byte
+	}{
+		{[]byte{0x89, 0x65}, []byte{0x89, 0x64}},
+		{[]byte{0xff, 0x00, 0x00, 0x00}, []byte{0xfe, 0xff, 0xff, 0xff}},
+		{[]byte{0x00, 0x00, 0x00, 0x00}, []byte{0xff, 0xff, 0xff, 0xff}},
+	}
+
+	cipher := &aeadBlockCipher{enableImplicitNonce: true}
+	for _, tc := range testdata {
+		cipher.implicitNonce = append([]byte(nil), tc.input...)
+		cipher.decreaseNonce()
+		if !bytes.Equal(cipher.implicitNonce, tc.output) {
+			t.Errorf("got %v, want %v", cipher.implicitNonce, tc.output)
+		}
+	}
+}
+
+func TestAEADBlockCipherDecryptImplicitModeFailurePreservesState(t *testing.T) {
+	key := make([]byte, DefaultKeyLen)
+	if _, err := crand.Read(key); err != nil {
+		t.Fatalf("fail to generate key: %v", err)
+	}
+	sendCipher, err := newXChaCha20Poly1305BlockCipher(key)
+	if err != nil {
+		t.Fatalf("newXChaCha20Poly1305BlockCipher() failed: %v", err)
+	}
+	sendCipher.SetImplicitNonceMode(true)
+	recvCipher := sendCipher.Clone().(*aeadBlockCipher)
+
+	msg1 := []byte("first valid message")
+	ct1 := make([]byte, sendCipher.NonceSize()+len(msg1)+sendCipher.Overhead())
+	if err := sendCipher.Encrypt(ct1[:0], msg1); err != nil {
+		t.Fatalf("Encrypt() failed: %v", err)
+	}
+
+	// Corrupting the first ciphertext must not initialize implicitNonce.
+	badCT1 := append([]byte(nil), ct1...)
+	badCT1[len(badCT1)-1] ^= 0xff
+	if _, err := recvCipher.Decrypt(badCT1); err == nil {
+		t.Fatal("Decrypt() on corrupted first ciphertext succeeded, want error")
+	}
+	if len(recvCipher.implicitNonce) != 0 {
+		t.Fatalf("implicitNonce len = %d after failed first Decrypt(), want 0", len(recvCipher.implicitNonce))
+	}
+
+	// A valid first ciphertext must still succeed afterwards.
+	pt1, err := recvCipher.Decrypt(ct1)
+	if err != nil {
+		t.Fatalf("Decrypt() on valid first ciphertext failed: %v", err)
+	}
+	if !bytes.Equal(pt1, msg1) {
+		t.Fatalf("decrypted first plaintext = %q, want %q", pt1, msg1)
+	}
+
+	// Prepare second message at a rollover boundary to verify borrow restoration.
+	boundaryNonce := bytes.Repeat([]byte{0xff}, sendCipher.NonceSize())
+	copy(sendCipher.implicitNonce, boundaryNonce)
+	copy(recvCipher.implicitNonce, boundaryNonce)
+
+	msg2 := []byte("second valid message")
+	ct2 := make([]byte, len(msg2)+sendCipher.Overhead())
+	if err := sendCipher.Encrypt(ct2[:0], msg2); err != nil {
+		t.Fatalf("Encrypt() second message failed: %v", err)
+	}
+
+	// Corrupting the second ciphertext must not advance implicitNonce.
+	badCT2 := append([]byte(nil), ct2...)
+	badCT2[len(badCT2)-1] ^= 0xff
+	if _, err := recvCipher.Decrypt(badCT2); err == nil {
+		t.Fatal("Decrypt() on corrupted second ciphertext succeeded, want error")
+	}
+	if !bytes.Equal(recvCipher.implicitNonce, boundaryNonce) {
+		t.Fatalf("implicitNonce changed after failed Decrypt(): got %x, want %x", recvCipher.implicitNonce, boundaryNonce)
+	}
+
+	// Valid second ciphertext must still decrypt cleanly.
+	pt2, err := recvCipher.Decrypt(ct2)
+	if err != nil {
+		t.Fatalf("Decrypt() on valid second ciphertext failed: %v", err)
+	}
+	if !bytes.Equal(pt2, msg2) {
+		t.Fatalf("decrypted second plaintext = %q, want %q", pt2, msg2)
+	}
+}
+
 func TestAEADBlockCipherNewNonce(t *testing.T) {
 	key := make([]byte, DefaultKeyLen)
 	if _, err := crand.Read(key); err != nil {

@@ -32,19 +32,6 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-type AEADType uint8
-
-const (
-	// Not supported.
-	AES128GCM AEADType = iota + 1
-	// Not supported.
-	AES256GCM
-	// Not supported.
-	ChaCha20Poly1305
-	// Supported.
-	XChaCha20Poly1305
-)
-
 var (
 	_ BlockCipher = &aeadBlockCipher{}
 
@@ -55,7 +42,6 @@ var (
 // aeadBlockCipher implements BlockCipher interface with one AEAD algorithm.
 type aeadBlockCipher struct {
 	aead                cipher.AEAD
-	aeadType            AEADType
 	key                 [DefaultKeyLen]byte
 	enableImplicitNonce bool
 	implicitNonce       []byte
@@ -81,7 +67,6 @@ func newXChaCha20Poly1305BlockCipher(key []byte) (*aeadBlockCipher, error) {
 
 	return &aeadBlockCipher{
 		aead:                aead,
-		aeadType:            XChaCha20Poly1305,
 		enableImplicitNonce: false,
 		key:                 ownedKey,
 		implicitNonce:       nil,
@@ -161,18 +146,21 @@ func (c *aeadBlockCipher) Decrypt(ciphertext []byte) ([]byte, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	var nonce []byte
+	setInitialImplicitNonce := false
+	increasedImplicitNonce := false
 	if c.enableImplicitNonce {
 		if len(c.implicitNonce) == 0 {
 			if len(ciphertext) < c.NonceSize() {
 				return nil, errCiphertextTooShort
 			}
-			c.implicitNonce = make([]byte, c.NonceSize())
-			copy(c.implicitNonce, []byte(ciphertext[:c.NonceSize()]))
+			nonce = ciphertext[:c.NonceSize()]
 			ciphertext = ciphertext[c.NonceSize():]
+			setInitialImplicitNonce = true
 		} else {
 			c.increaseNonce()
+			nonce = c.implicitNonce
+			increasedImplicitNonce = true
 		}
-		nonce = c.implicitNonce
 	} else {
 		if len(ciphertext) < c.NonceSize() {
 			return nil, errCiphertextTooShort
@@ -183,7 +171,15 @@ func (c *aeadBlockCipher) Decrypt(ciphertext []byte) ([]byte, error) {
 
 	plaintext, err := c.aead.Open(nil, nonce, ciphertext, nil)
 	if err != nil {
+		if increasedImplicitNonce {
+			// Decryption failed. Revert the state of implicit nonce.
+			c.decreaseNonce()
+		}
 		return nil, fmt.Errorf("cipher.AEAD.Open() failed: %w", err)
+	}
+	if setInitialImplicitNonce {
+		c.implicitNonce = make([]byte, len(nonce))
+		copy(c.implicitNonce, nonce)
 	}
 	return plaintext, nil
 }
@@ -216,13 +212,7 @@ func (c *aeadBlockCipher) Clone() BlockCipher {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
-	var newCipher *aeadBlockCipher
-	var err error
-	if c.aeadType == XChaCha20Poly1305 {
-		newCipher, err = newXChaCha20Poly1305BlockCipher(c.key[:])
-	} else {
-		panic("invalid AEAD type")
-	}
+	newCipher, err := newXChaCha20Poly1305BlockCipher(c.key[:])
 	if err != nil {
 		panic(err)
 	}
@@ -234,6 +224,7 @@ func (c *aeadBlockCipher) Clone() BlockCipher {
 	}
 	newCipher.ctx = c.ctx
 	newCipher.noncePattern = proto.Clone(c.noncePattern).(*appctlpb.NoncePattern)
+	newCipher.noncePatternApplied = c.noncePatternApplied
 	return newCipher
 }
 
@@ -278,6 +269,7 @@ func (c *aeadBlockCipher) SetNoncePattern(pattern *appctlpb.NoncePattern) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.noncePattern = proto.Clone(pattern).(*appctlpb.NoncePattern)
+	c.noncePatternApplied = false
 }
 
 // newNonce generates a new nonce.
@@ -369,11 +361,23 @@ func (c *aeadBlockCipher) increaseNonce() {
 	}
 }
 
+func (c *aeadBlockCipher) decreaseNonce() {
+	if !c.enableImplicitNonce || len(c.implicitNonce) == 0 {
+		panic("implicit nonce mode is not enabled")
+	}
+	for i := range c.implicitNonce {
+		j := len(c.implicitNonce) - 1 - i
+		c.implicitNonce[j] -= 1
+		if c.implicitNonce[j] != 0xff {
+			break
+		}
+	}
+}
+
 func (c *aeadBlockCipher) cloneStatelessFast() *aeadBlockCipher {
 	return &aeadBlockCipher{
-		aead:     c.aead,
-		aeadType: c.aeadType,
-		key:      c.key,
+		aead: c.aead,
+		key:  c.key,
 	}
 }
 
