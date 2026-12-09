@@ -204,7 +204,11 @@ return baseclass.extend({
 	/* ------------------------------------------------------ top talkers */
 
 	/* clients + rates { mac: { rx, tx } } (AP view: tx = to the client)
-	   -> top n [ { mac, name, down, up, total, share } ] with total > 0.
+	   -> top n [ { mac, name, down, up, total, share, pct } ] with total > 0.
+	   pct: the share in whole percentage points, to show: each rounded
+	   down, and the points that leaves handed out by the largest
+	   remainders, the higher row first, so that the rows never add up to
+	   more than 100 (33.5, 33.5 and 33 % read 34, 33 and 33).
 	   This device's clients and its paired access points' (c.ap) alike,
 	   as the Clients list has them (#204); not a mesh peer (c.peer),
 	   which carries its node's traffic, not its own.
@@ -213,11 +217,13 @@ return baseclass.extend({
 	   point), ranked with the stations and marked wired. A port counts as a radio does, from this side of
 	   the link: its tx went to the device, so down is tx in every row */
 	topTalkers: function(clients, rates, n, hosts, hostRates) {
-		var list = [], sum = 0;
+		var list = [], sum = 0, seen = Object.create(null);
 		function add(c, r, wired) {
 			if (!r) return;
 			var down = num(r.tx), up = num(r.rx), total = down + up;
-			if (!(total > 0)) return;
+			/* a device once: its rate is kept by MAC, whichever list has it twice */
+			if (!(total > 0) || seen[c.mac]) return;
+			seen[c.mac] = true;
 			sum += total;
 			var t = { mac: c.mac, name: c.name, down: down, up: up, total: total };
 			if (wired) t.wired = true;
@@ -226,7 +232,17 @@ return baseclass.extend({
 		(clients || []).forEach(function(c) { add(c, !c.peer && own(rates, c.mac) ? rates[c.mac] : null, false); });
 		(hosts || []).forEach(function(h) { add(h, own(hostRates, h.mac) ? hostRates[h.mac] : null, true); });
 		list.sort(function(a, b) { return b.total - a.total || (a.mac < b.mac ? -1 : 1); });
-		list.forEach(function(t) { t.share = sum > 0 ? t.total / sum : 0; });
+		var left = 100;
+		list.forEach(function(t) {
+			t.share = sum > 0 ? t.total / sum : 0;
+			t.pct = sum > 0 ? Math.floor(100 * t.total / sum) : 0;
+			left -= t.pct;
+		});
+		/* the remainders in the rates' own units, not as shares: two alike
+		   (57.5 and 42.5 %) stay alike, and the higher row has the point */
+		list.map(function(t, i) { return { t: t, i: i, rest: 100 * t.total - t.pct * sum }; })
+			.sort(function(a, b) { return b.rest - a.rest || a.i - b.i; })
+			.slice(0, Math.max(0, left)).forEach(function(x) { x.t.pct++; });
 		return list.slice(0, n > 0 ? n : 5);
 	},
 

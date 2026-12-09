@@ -5,6 +5,7 @@ import { defineComponent } from 'vue'
 import { createPinia } from 'pinia'
 import ServerWorkspace from '@/features/servers/ServerWorkspace.vue'
 import ServerArtwork from '@/features/servers/ServerArtwork.vue'
+import ServerListing from '@/features/servers/electron/ServerListing.vue'
 import { browseServer, normalizeItem, collectPlayable, collectEpisodeQueue, serverDetail, serverExtras, similarServerItems, serverFacets, setWatched, type ServerPage } from '@/features/servers/workspace'
 import { serverArtwork } from '@/features/sources/serverMetadata'
 import { nativeCall } from '@/platform/native'
@@ -15,7 +16,10 @@ vi.mock('@/platform/native', () => ({ nativeCall: vi.fn() }))
 vi.mock('@/features/sources/serverMetadata', () => ({ serverArtwork: vi.fn() }))
 vi.mock('@/features/sources/mediaServer', () => ({ serverFavorite: vi.fn() }))
 vi.mock('@/lib/i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
-vi.mock('@/features/sources/playlists', () => ({ createServerPlaylist: vi.fn(), deleteServerPlaylist: vi.fn(), deleteServerMedia: vi.fn(), listServerPlaylists: vi.fn(), serverPlaylistMembership: vi.fn(), setServerPlaylistMembership: vi.fn() }))
+vi.mock('@/features/sources/playlists', async original => ({
+ ...await original<typeof import('@/features/sources/playlists')>(),
+ createServerPlaylist: vi.fn(), deleteServerPlaylist: vi.fn(), deleteServerMedia: vi.fn(), listServerPlaylists: vi.fn(), serverPlaylistMembership: vi.fn(), setServerPlaylistMembership: vi.fn(),
+}))
 vi.mock('@/features/servers/workspace', async original => ({ ...await original<typeof import('@/features/servers/workspace')>(), browseServer: vi.fn(), collectPlayable: vi.fn(), collectEpisodeQueue: vi.fn(), serverDetail: vi.fn(), serverExtras: vi.fn(), similarServerItems: vi.fn(), serverFacets: vi.fn(), setWatched: vi.fn() }))
 const account = { id: 'synthetic-a', providerId: 'jellyfin' as const, userId: 'u', name: 'Synthetic', baseUrl: 'https://synthetic.test', authOrigins: ['https://synthetic.test'] }
 const film = normalizeItem({ Id: 'film', Name: 'Film', Type: 'Movie' }, false), library = normalizeItem({ Id: 'lib', Name: 'Films', Type: 'CollectionFolder' }, false, true)
@@ -93,6 +97,59 @@ it('renders a ready Home shelf while another is pending and aborts the old reads
   expect(wrapper.text()).not.toContain('Stale film')
   expect(browse.mock.calls.map(([,route])=>route.category)).toEqual([undefined,'nextup','latest','movies',undefined])
  }finally{wrapper.unmount()}
+})
+it('shows built-in Home rows before discovering libraries and preserves their cards', async () => {
+ localStorage.setItem(preferenceKey(account.id), JSON.stringify({
+  version: 1, home: ['library:lib', 'latest'], favorites: [],
+ }))
+ let finishDirectory!: (page: ServerPage) => void
+ const directory = new Promise<ServerPage>(resolve => { finishDirectory = resolve })
+ const browse = vi.mocked(browseServer)
+ browse.mockImplementation(async (_account, route) => route.kind === 'root'
+  ? directory : { items: [route.id === library.id ? { ...film, id: 'lib-film', name: 'Library film' } : film] })
+ const wrapper = mount(ServerWorkspace, {
+  props: { account, initialRoute: { kind: 'home', title: 'Home' } },
+  global: { stubs: { ...stubs, HomeShelfViewport: visibleHomeShelf }, plugins: [createPinia()] },
+ })
+ try {
+  await flushPromises()
+  const ready = wrapper.get('.server-home .poster-tile')
+  expect(ready.text()).toContain(film.name)
+  expect(browse.mock.calls.map(([, route]) => route.kind)).toEqual(['root', 'category'])
+  finishDirectory({ items: [library] })
+  await flushPromises()
+  const cards = wrapper.findAll('.server-home .poster-tile')
+  expect(cards.map(card => card.get('.poster-meta h5').text())).toEqual(['Library film', film.name])
+  expect(cards[1]?.element).toBe(ready.element)
+  expect(browse.mock.calls.filter(([, route]) => route.category === 'latest')).toHaveLength(1)
+ } finally {
+  finishDirectory({ items: [] })
+  wrapper.unmount()
+ }
+})
+it('retries Home directory discovery without replacing the ready built-in row', async () => {
+ localStorage.setItem(preferenceKey(account.id), JSON.stringify({
+  version: 1, home: ['latest'], favorites: [],
+ }))
+ const browse = vi.mocked(browseServer)
+ browse.mockImplementation(async (_account, route) => route.kind === 'root' ? { items: [library] } : { items: [film] })
+ browse.mockRejectedValueOnce(new Error('Directory unavailable'))
+ const wrapper = mount(ServerWorkspace, {
+  props: { account, initialRoute: { kind: 'home', title: 'Home' } },
+  global: { stubs: { ...stubs, HomeShelfViewport: visibleHomeShelf }, plugins: [createPinia()] },
+ })
+ try {
+  await flushPromises()
+  expect(wrapper.get('.server-load-error').text()).toContain('Directory unavailable')
+  const ready = wrapper.get('.server-home .poster-tile').element
+  await wrapper.get('.server-load-retry').trigger('click')
+  await flushPromises()
+  expect(wrapper.find('.server-load-error').exists()).toBe(false)
+  expect(wrapper.get('.server-home .poster-tile').element).toBe(ready)
+  expect(browse.mock.calls.map(([, route]) => route.kind)).toEqual(['root', 'category', 'root'])
+ } finally {
+  wrapper.unmount()
+ }
 })
 it('loads only server Home shelves that approach the viewport', async () => {
  const libraries = Array.from({ length: 12 }, (_, index) => normalizeItem({
@@ -331,6 +388,36 @@ it('revokes replaced, stale and unmounted artwork blobs while preserving owning-
  expect(revoke).toHaveBeenCalledWith('blob:old'); expect(wrapper.find('img').attributes('src')).toBe('blob:new'); expect(vi.mocked(serverArtwork).mock.calls[1]?.[0].id).toBe(account.id); wrapper.unmount(); expect(revoke).toHaveBeenCalledWith('blob:new')
 })
 
+it('only starts artwork for server listing cards that approach the viewport', async () => {
+ const load = vi.mocked(serverArtwork).mockResolvedValue('blob:listing-artwork')
+ let notify!: IntersectionObserverCallback
+ const targets: Element[] = []
+ vi.stubGlobal('IntersectionObserver', class {
+  constructor(callback: IntersectionObserverCallback) { notify = callback }
+  observe(element: Element) { targets.push(element) }
+  unobserve() {}
+  disconnect() {}
+ })
+ const items = [
+  { ...film, imagePath: 'Items/film/Images/Primary' },
+  { ...film, id: 'second', name: 'Second', imagePath: 'Items/second/Images/Primary' },
+ ]
+ const wrapper = mount(ServerListing, { props: { account, items, mode: 'grid' }, attachTo: document.body })
+ try {
+  await flushPromises()
+  expect(targets).toHaveLength(2)
+  expect(load).not.toHaveBeenCalled()
+  notify([{ target: targets[1]!, isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver)
+  await flushPromises()
+  expect(load).toHaveBeenCalledExactlyOnceWith(account, items[1]!.imagePath, expect.any(AbortSignal))
+  expect(wrapper.get('img').attributes('alt')).toBe('Second')
+ } finally {
+  wrapper.unmount()
+  load.mockReset()
+  vi.unstubAllGlobals()
+ }
+})
+
 it('reads shelf artwork on entry, cancels it on exit and keeps completed posters during scrolling', async () => {
  const load = vi.mocked(serverArtwork)
  let notify!: IntersectionObserverCallback
@@ -492,6 +579,109 @@ it('appends near the bottom and retries failed pages without resetting the list'
   expect(browse.mock.calls.at(-1)?.[2]).toMatchObject({offset:1})
   expect(wrapper.findAll('.library-card')).toHaveLength(2)
   expect(wrapper.find('.server-page-end').exists()).toBe(false)
+ } finally {
+  wrapper.unmount()
+  vi.unstubAllGlobals()
+ }
+})
+
+it.each(['append', 'navigate'])('%s keeps playback bound to its original server listing', async action => {
+ const callbacks: IntersectionObserverCallback[] = []
+ vi.stubGlobal('IntersectionObserver', class {
+  constructor(callback: IntersectionObserverCallback) { callbacks.push(callback) }
+  observe() {}
+  disconnect() {}
+ })
+ let finishQueue!: (value: typeof film[]) => void
+ vi.mocked(collectPlayable).mockImplementationOnce(() => new Promise(resolve => { finishQueue = resolve }))
+ const folder = normalizeItem({ Id: 'folder', Name: 'Folder', Type: 'Folder' }, false)
+ vi.mocked(browseServer).mockResolvedValueOnce({ items: [folder], nextOffset: 1 }).mockResolvedValueOnce({ items: [film] })
+ const wrapper = mount(ServerWorkspace, {
+  props: { account, initialRoute: { kind: 'children', id: 'section:1', title: 'Films' } },
+  global: { stubs, plugins: [createPinia()] },
+ })
+ try {
+  await flushPromises()
+  await wrapper.get('.library-card').trigger('contextmenu')
+  await button(wrapper, '播放').trigger('click')
+  expect(collectPlayable).toHaveBeenCalledOnce()
+  if (action === 'append') {
+   callbacks.at(-1)!([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver)
+   await flushPromises()
+   expect(wrapper.findAll('.library-card')).toHaveLength(2)
+  } else {
+   await wrapper.setProps({ initialRoute: { kind: 'children', id: 'section:2', title: 'Other films' } })
+   await flushPromises()
+   expect(wrapper.get('.library-card h4').text()).toBe(film.name)
+   expect(wrapper.findAll('.library-card')).toHaveLength(1)
+  }
+  finishQueue([film])
+  await flushPromises()
+  if (action === 'append') {
+   expect(playMany).toHaveBeenCalledExactlyOnceWith([expect.objectContaining({ sourceId: account.id, fileId: film.id })], 'play')
+  } else {
+   expect(playMany).not.toHaveBeenCalled()
+  }
+ } finally {
+  wrapper.unmount()
+  vi.unstubAllGlobals()
+ }
+})
+
+it('reuses Plex aggregate pages until the browsing query or connection changes', async () => {
+ const owner = { ...account, providerId: 'plex' as const }
+ const initialRoute = { kind: 'category', category: 'movies', title: 'Movies' } as const
+ const callbacks: IntersectionObserverCallback[] = []
+ vi.stubGlobal('IntersectionObserver', class {
+  constructor(callback: IntersectionObserverCallback) { callbacks.push(callback) }
+  observe() {}
+  disconnect() {}
+ })
+ const calls: URL[] = []
+ vi.mocked(nativeCall).mockImplementation(async (command, args) => {
+  if (command !== 'http_request') return true
+  const url = new URL((args?.request as { url: string }).url)
+  calls.push(url)
+  const offset = Number(url.searchParams.get('X-Plex-Container-Start'))
+  const metadata = Array.from({ length: Math.min(100, 130 - offset) }, (_, index) => {
+   const id = offset + index + 1
+   return { ratingKey: String(id), title: `Film ${id} ${url.hostname}`, type: 'movie' }
+  })
+  const MediaContainer = url.pathname.endsWith('/sections')
+   ? { Directory: [{ key: '1', title: 'Films', type: 'movie' }] }
+   : { Metadata: metadata, totalSize: 130 }
+  return { status: 200, finalUrl: url.href, headers: {}, body: [...new TextEncoder().encode(JSON.stringify({ MediaContainer }))] }
+ })
+ const wrapper = mount(ServerWorkspace, { props: { account: owner, initialRoute }, global: { stubs } })
+ const titles = () => wrapper.findAll('.library-card h4').map(card => card.text())
+ try {
+  await flushPromises()
+  expect(titles(), wrapper.text()).toHaveLength(60)
+  expect(calls).toHaveLength(3)
+  const next = callbacks.at(-1)!
+  next([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver)
+  await flushPromises()
+  expect(titles()).toHaveLength(120)
+  expect(titles()[119]).toBe('Film 120 synthetic.test')
+  expect(calls).toHaveLength(3)
+
+  const workspace = wrapper.vm as unknown as { navigate: (route: typeof initialRoute & { facet: 'year'; value: string }) => void }
+  workspace.navigate({ ...initialRoute, facet: 'year', value: '2026' })
+  await flushPromises()
+  expect(titles()).toHaveLength(60)
+  expect(calls).toHaveLength(6)
+  expect(calls.at(-1)?.searchParams.get('year')).toBe('2026')
+
+  await wrapper.setProps({ account: { ...owner, baseUrl: 'https://backup.test/prefix', authOrigins: ['https://backup.test'] } })
+  await flushPromises()
+  expect(titles()[0]).toBe('Film 1 backup.test')
+  expect(calls.slice(-3).every(url => url.hostname === 'backup.test')).toBe(true)
+  expect(calls).toHaveLength(9)
+
+  await wrapper.setProps({ navigationRevision: 1 })
+  await flushPromises()
+  expect(titles()).toHaveLength(60)
+  expect(calls).toHaveLength(12)
  } finally {
   wrapper.unmount()
   vi.unstubAllGlobals()

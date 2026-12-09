@@ -179,6 +179,7 @@ public static class MainController
                 case FileNotFoundException:
                     throw new Exception(e.Message + "\n\n" + i18N.Translate("Missing File or runtime components"));
                 case MessageException:
+                    Log.Warning("MainController start failed: {Message}", e.Message);
                     throw;
                 default:
                     Log.Error(e, "Unhandled Exception When Start MainController");
@@ -192,6 +193,17 @@ public static class MainController
     {
         using var _ = await Lock.EnterAsync();
         await StopCoreAsync();
+    }
+
+    public static Task UninstallNFDriverAsync() => UninstallNFDriverAsync(NFController.UninstallDriver);
+
+    internal static async Task UninstallNFDriverAsync(Action uninstallDriver)
+    {
+        using var _ = await Lock.EnterAsync();
+        if (Server != null)
+            throw new MessageException(i18N.Translate("Disconnect before maintenance."));
+
+        await Task.Run(uninstallDriver);
     }
 
     private static async Task StopCoreAsync()

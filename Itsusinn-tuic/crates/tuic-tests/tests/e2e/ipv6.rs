@@ -25,10 +25,7 @@ use deadlines::UDP_RELAY_TIMEOUT;
 #[tracing_test::traced_test]
 async fn ipv6_server_client_relay() -> eyre::Result<()> {
 	use std::{collections::HashMap, net::SocketAddr, path::PathBuf};
-	#[cfg(feature = "aws-lc-rs")]
 	let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
-	#[cfg(feature = "ring")]
-	let _ = rustls::crypto::ring::default_provider().install_default();
 
 	info!("\n[IPv6 Test] ========================================");
 	info!("[IPv6 Test] Starting IPv6 E2E Test");
@@ -57,7 +54,6 @@ async fn ipv6_server_client_relay() -> eyre::Result<()> {
 			users
 		},
 		tls: tuic_server::config::TlsConfig {
-			ech: None,
 			self_sign: true,
 			certificate: PathBuf::from("./test_cert_ipv6.pem"),
 			private_key: PathBuf::from("./test_key_ipv6.pem"),
@@ -66,6 +62,7 @@ async fn ipv6_server_client_relay() -> eyre::Result<()> {
 			auto_ssl: false,
 			acme_email: "admin@example.com".to_string(),
 			acme_staging: false,
+			..Default::default()
 		},
 		data_dir: std::env::temp_dir(),
 		backend: tuic_server::config::BackendConfig::default(),
@@ -102,6 +99,7 @@ async fn ipv6_server_client_relay() -> eyre::Result<()> {
 	info!("[IPv6 Test] TUIC server listening on {}", server.local_addr);
 
 	let client_config = tuic_client::Config {
+		sniffer: Default::default(),
 		relay: tuic_client::config::Relay {
 			server: ("[::1]".to_string(), server.local_addr.port()),
 			uuid: Uuid::parse_str("00000000-0000-0000-0000-000000000000")?,

@@ -179,10 +179,7 @@ async fn build_outbound(ctx: Arc<AppContext>, relay: Relay) -> eyre::Result<Arc<
 fn install_crypto_provider() {
 	static PROVIDER_INSTALLED: std::sync::OnceLock<()> = std::sync::OnceLock::new();
 	PROVIDER_INSTALLED.get_or_init(|| {
-		#[cfg(feature = "aws-lc-rs")]
 		let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
-		#[cfg(feature = "ring")]
-		let _ = rustls::crypto::ring::default_provider().install_default();
 	});
 }
 
@@ -259,6 +256,8 @@ async fn build_quinn_outbound_inner(ctx: Arc<AppContext>, relay: Relay) -> eyre:
 			max_idle_time: None,
 			udp_relay_mode: relay.udp_relay_mode,
 			socket_factory,
+			socket_wrapper: None,
+			crypto_wrapper: None,
 		};
 		let outbound = TuicOutbound::new_with_transport(ctx, opts, transport).await?;
 		Ok(ConnectedRelay::Quinn(Arc::new(outbound)))
@@ -337,7 +336,8 @@ async fn build_quiche_outbound_inner(ctx: Arc<AppContext>, relay: Relay) -> eyre
 	};
 
 	path.connect(relay.timeout, |ctx, socket_factory| async move {
-		let outbound = TuicheOutbound::new_with_socket_factory(ctx, opts, socket_factory).await?;
+		let outbound =
+			TuicheOutbound::new_with_socket_factory_and_pq(ctx, opts, socket_factory, relay.prefer_post_quantum).await?;
 		Ok(ConnectedRelay::Quiche(Arc::new(outbound)))
 	})
 	.await
@@ -414,6 +414,7 @@ impl Plugin<ClientRouter> for TuicClientPlugin {
 			None => AuthMode::NoAuth,
 		};
 		let ctx = app.context().clone();
+		let sniffer = self.cfg.sniffer.build()?;
 		let local = self.cfg.local;
 		let forwarders = BoundForwarders::bind(local.tcp_forward, local.udp_forward, &ctx)?;
 		let relay = self.cfg.relay;
@@ -441,7 +442,7 @@ impl Plugin<ClientRouter> for TuicClientPlugin {
 		};
 
 		let app = app.add_outbound("default", handler);
-		let app = app.set_router(ClientRouter);
+		let app = app.set_router(ClientRouter).set_tls_sniffer(sniffer);
 
 		// SOCKS5 inbound
 

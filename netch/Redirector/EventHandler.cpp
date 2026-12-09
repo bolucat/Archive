@@ -35,6 +35,7 @@ namespace
 	{
 		ENDPOINT_ID id = 0;
 		DWORD pid = 0;
+		atomic<uint16_t> localPort{ 0 };
 		string processName;
 		string processPath;
 		string parentName;
@@ -53,16 +54,23 @@ namespace
 	struct UdpEndpointMeta
 	{
 		DWORD pid = 0;
+		atomic<uint16_t> localPort{ 0 };
 		string processName;
 		string processPath;
 		string parentName;
 		bool isHandledProcess = false;
+		bool bypass = false;
+		bool lookupPending = false;
+		string matchedRule;
+		string ruleSource;
+		uint64_t generation = 0;
+		chrono::steady_clock::time_point retryProcessLookup = (chrono::steady_clock::time_point::max)();
 	};
 
 	mutex udpContextLock;
 	map<ENDPOINT_ID, shared_ptr<UdpContext>> udpContext;
 	mutex g_udpMetaLock;
-	unordered_map<ENDPOINT_ID, UdpEndpointMeta> g_udpMeta;
+	unordered_map<ENDPOINT_ID, shared_ptr<UdpEndpointMeta>> g_udpMeta;
 
 	mutex g_udpDispatchLock;
 	condition_variable g_udpDispatchCv;
@@ -92,6 +100,20 @@ namespace
 		g_udpTotalBytes = g_udpTotalBytes >= ctx.queuedBytes ? (g_udpTotalBytes - ctx.queuedBytes) : 0;
 		ctx.queue.clear();
 		ctx.queuedBytes = 0;
+	}
+
+	IpFilterDecision EvaluateUdpIpFilter(const sockaddr* target)
+	{
+		shared_lock<shared_mutex> sl(ruleLock);
+		return EvaluateIpFilter(target, bypassIpList, handleIpList);
+	}
+
+	void CloseUdpTarget(ENDPOINT_ID id, const sockaddr* target)
+	{
+		string ip;
+		uint16_t port = 0;
+		if (FormatNormalizedIpPort(target, ip, port))
+			ConnectionTracker::CloseUdpFlow(id, ip, port, "UDP IP rule changed");
 	}
 
 	void ProcessUdpContext(const shared_ptr<UdpContext>& ctx)
@@ -171,15 +193,26 @@ namespace
 				}
 
 				weak_ptr<UdpContext> weakCtx = ctx;
+				weak_ptr<SocksHelper::UDP> weakRemote = remote;
 				const ENDPOINT_ID endpointId = ctx->id;
-				auto onPacket = [weakCtx, endpointId, opts = std::move(optionsSnapshot)](
+				auto onPacket = [weakCtx, weakRemote, endpointId, opts = std::move(optionsSnapshot)](
 					const SOCKADDR_IN6& sender, const char* data, int len) mutable
 				{
 					if (g_udpStopping.load() || len < 0)
 						return;
 					auto locked = weakCtx.lock();
-					if (!locked || locked->closing.load())
+					if (!locked)
 						return;
+					lock_guard<mutex> cl(locked->lock);
+					const auto current = weakRemote.lock();
+					if (!current || locked->closing.load() || locked->remote != current || current->stopping.load())
+						return;
+					const auto* source = reinterpret_cast<const sockaddr*>(&sender);
+					if (EvaluateUdpIpFilter(source).action != IpFilterAction::Proxy)
+					{
+						CloseUdpTarget(endpointId, source);
+						return;
+					}
 
 					DL += static_cast<unsigned long long>(len);
 					if (trackConnections.load())
@@ -194,7 +227,16 @@ namespace
 					nf_udpPostReceive(endpointId, reinterpret_cast<unsigned char*>(&senderCopy), data, len, optPtr);
 				};
 
-				if (!remote->StartAsync(std::move(onPacket)))
+				auto onClose = [weakCtx, weakRemote, endpointId]()
+				{
+					const auto locked = weakCtx.lock();
+					if (!locked)
+						return;
+					lock_guard<mutex> cl(locked->lock);
+					if (!locked->closing.load() && locked->remote == weakRemote.lock())
+						ConnectionTracker::CloseUdpEndpoint(endpointId, "UDP relay disconnected");
+				};
+				if (!remote->StartAsync(std::move(onPacket), std::move(onClose)))
 				{
 					remote->Stop();
 					{
@@ -229,6 +271,15 @@ namespace
 				g_udpTotalBytes = g_udpTotalBytes >= sz ? (g_udpTotalBytes - sz) : 0;
 			}
 
+			const auto* target = reinterpret_cast<const sockaddr*>(&packet.target);
+			const auto ipDecision = EvaluateUdpIpFilter(target);
+			if (ipDecision.action != IpFilterAction::Proxy)
+			{
+				CloseUdpTarget(ctx->id, target);
+				continue;
+			}
+			packet.matchedRule = ipDecision.matchedRule.empty() ? ctx->matchedRule : ipDecision.matchedRule;
+			packet.ruleSource = ipDecision.matchedRule.empty() ? ctx->ruleSource : "IP.Handle";
 			int sent = SOCKET_ERROR;
 			{
 				lock_guard<mutex> sl(remote->sendLock);
@@ -239,6 +290,9 @@ namespace
 			}
 			if (sent == static_cast<int>(packet.payload.size()))
 			{
+				lock_guard<mutex> cl(ctx->lock);
+				if (ctx->closing.load() || remote->stopping.load())
+					continue;
 				UP += static_cast<unsigned long long>(sent);
 				if (trackConnections.load())
 				{
@@ -246,6 +300,7 @@ namespace
 					openInfo.protocol = ConnectionTracker::Protocol::Udp;
 					openInfo.endpointId = ctx->id;
 					openInfo.pid = ctx->pid;
+					openInfo.localPort = ctx->localPort.load();
 					openInfo.processName = ctx->processName;
 					openInfo.processPath = ctx->processPath;
 					openInfo.parentName = ctx->parentName;
@@ -293,16 +348,6 @@ namespace
 		}
 	}
 
-	struct ProcessInfo
-	{
-		wstring name;
-		DWORD parentId = 0;
-		// Creation time (FILETIME ticks) detects a parent PID that was recycled by a
-		// newer, unrelated process. 0 when unknown.
-		ULONGLONG createTime = 0;
-		bool parentLoaded = false;
-	};
-
 	constexpr int MaxParentDepth = 6;
 
 	struct ProcessCacheEntry
@@ -317,19 +362,10 @@ namespace
 		HANDLE processHandle = NULL;
 	};
 
-	struct ProcessDecision
-	{
-		ProcessInfo info;
-		bool bypass = false;
-		bool handle = false;
-		string matchedRule;
-		string ruleSource;
-		string parentName;
-	};
 
 	mutex processCacheLock;
 	unordered_map<DWORD, ProcessCacheEntry> processCache;
-	uint64_t g_cacheGeneration = 0;
+	atomic<uint64_t> g_cacheGeneration{ 0 };
 
 	wstring ConvertIP(PSOCKADDR addr)
 	{
@@ -348,6 +384,11 @@ namespace
 		return buffer;
 	}
 
+	bool IsKnownProcessName(wstring_view name)
+	{
+		return !name.empty() && name != L"Unknown";
+	}
+
 	wstring GetProcessNameUncached(DWORD id)
 	{
 		if (id == 0)
@@ -361,11 +402,18 @@ namespace
 		}
 
 		wchar_t name[1024]{};
-		if (!nf_getProcessNameFromKernel(id, name, static_cast<DWORD>(std::size(name))))
+		if (!nf_getProcessNameFromKernel(id, name, static_cast<DWORD>(std::size(name))) || !IsKnownProcessName(name))
 		{
-			if (!nf_getProcessNameW(id, name, static_cast<DWORD>(std::size(name))))
+			if (!nf_getProcessNameW(id, name, static_cast<DWORD>(std::size(name))) || !IsKnownProcessName(name))
 			{
-				return L"Unknown";
+				const auto process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, id);
+				if (process == NULL)
+					return L"Unknown";
+				DWORD size = static_cast<DWORD>(std::size(name));
+				const bool resolved = QueryFullProcessImageNameW(process, 0, name, &size) && size != 0;
+				CloseHandle(process);
+				if (!resolved)
+					return L"Unknown";
 			}
 		}
 
@@ -379,7 +427,7 @@ namespace
 		return name;
 	}
 
-	DWORD GetParentProcessId(DWORD id)
+	bool TryGetParentProcessId(DWORD id, DWORD& parentId)
 	{
 		PROCESSENTRY32W process;
 		memset(&process, 0, sizeof(process));
@@ -387,9 +435,9 @@ namespace
 
 		const auto snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
 		if (snapshot == INVALID_HANDLE_VALUE)
-			return 0;
+			return false;
 
-		DWORD parentId = 0;
+		bool found = false;
 		if (Process32FirstW(snapshot, &process))
 		{
 			do
@@ -397,13 +445,14 @@ namespace
 				if (process.th32ProcessID == id)
 				{
 					parentId = process.th32ParentProcessID;
+					found = true;
 					break;
 				}
 			} while (Process32NextW(snapshot, &process));
 		}
 
 		CloseHandle(snapshot);
-		return parentId;
+		return found;
 	}
 
 	struct ProcessBasicInformationRaw
@@ -494,7 +543,7 @@ namespace
 			{
 				if (IsProcessAlive(it->second.processHandle))
 				{
-					if (!includeParent || it->second.info.parentLoaded)
+					if (!includeParent || (it->second.info.parentLoaded && it->second.info.createTime != 0))
 					{
 						outGeneration = generation;
 						return it->second.info;
@@ -514,17 +563,21 @@ namespace
 		info.name = cached ? cached->name : GetProcessNameUncached(id);
 		if (includeParent)
 		{
-			if (!QueryProcessLineage(id, info.parentId, info.createTime))
-			{
-				info.parentId = GetParentProcessId(id);
-				info.createTime = 0;
-			}
-			info.parentLoaded = true;
+			info.parentLoaded = QueryProcessLineage(id, info.parentId, info.createTime) ||
+				TryGetParentProcessId(id, info.parentId);
 		}
 
 		const auto processHandle = OpenProcess(SYNCHRONIZE, FALSE, id);
 		if (processHandle == NULL)
 		{
+			info.exited = GetLastError() == ERROR_INVALID_PARAMETER;
+			outGeneration = generation;
+			return info;
+		}
+		info.exited = WaitForSingleObject(processHandle, 0) == WAIT_OBJECT_0;
+		if (info.exited || !IsKnownProcessName(info.name))
+		{
+			CloseHandle(processHandle);
 			outGeneration = generation;
 			return info;
 		}
@@ -544,8 +597,13 @@ namespace
 			if (IsProcessAlive(it->second.processHandle))
 			{
 				CloseHandle(processHandle);
-				if (info.parentLoaded && !it->second.info.parentLoaded)
-					it->second.info = info;
+				if (info.parentLoaded)
+				{
+					it->second.info.parentId = info.parentId;
+					it->second.info.parentLoaded = true;
+				}
+				if (info.createTime != 0)
+					it->second.info.createTime = info.createTime;
 				return it->second.info;
 			}
 
@@ -565,6 +623,11 @@ namespace
 
 	bool MatchesAnyRule(const vector<ProcessRuleEntry>& rules, const wstring& name, string& outPattern)
 	{
+		if (!IsKnownProcessName(name))
+		{
+			outPattern.clear();
+			return false;
+		}
 		for (const auto& rule : rules)
 		{
 			if (regex_search(name, rule.regex))
@@ -594,98 +657,280 @@ namespace
 			}
 		}
 
-		bool bypass = false;
-		bool handle = false;
-		string bypassPattern;
-		string handlePattern;
+		const auto decision = ClassifyProcessRules(info, parentEnabled, [](DWORD parentId)
 		{
-			shared_lock<shared_mutex> sl(ruleLock);
-			bypass = MatchesAnyRule(bypassList, info.name, bypassPattern);
-			handle = MatchesAnyRule(handleList, info.name, handlePattern);
-		}
+			uint64_t parentGeneration = 0;
+			return LoadProcessInfo(parentId, true, parentGeneration);
+		});
 
-		string matchedRule;
-		string ruleSource;
-		string parentName;
-
-		if (bypass)
+		if (!decision.lookupPending)
 		{
-			matchedRule = std::move(bypassPattern);
-			ruleSource = "Process.Bypass";
-		}
-		else if (handle)
-		{
-			matchedRule = std::move(handlePattern);
-			ruleSource = "Process.Handle";
-		}
-		else if (parentEnabled)
-		{
-			auto child = info;
-			for (int depth = 0; depth < MaxParentDepth && child.parentId != 0 && child.parentId != 4; depth++)
+			lock_guard<mutex> lg(processCacheLock);
+			if (generation == g_cacheGeneration)
 			{
-				uint64_t parentGen = 0;
-				const auto parent = LoadProcessInfo(child.parentId, true, parentGen);
-				UNREFERENCED_PARAMETER(parentGen);
-
-				const bool lineageKnown = child.createTime != 0 && parent.createTime != 0;
-				if (lineageKnown && parent.createTime > child.createTime)
-					break;
-
-				bool parentBypassed = false;
-				bool parentHandled = false;
-				string parentPattern;
+				auto it = processCache.find(id);
+				if (it != processCache.end() && IsProcessAlive(it->second.processHandle))
 				{
-					shared_lock<shared_mutex> sl(ruleLock);
-					parentBypassed = MatchesAnyRule(bypassList, parent.name, parentPattern);
-					if (!parentBypassed)
-						parentHandled = MatchesAnyRule(handleList, parent.name, parentPattern);
+					it->second.bypass = decision.bypass;
+					it->second.handle = decision.handle;
+					it->second.matchedRule = decision.matchedRule;
+					it->second.ruleSource = decision.ruleSource;
+					it->second.parentName = decision.parentName;
+					it->second.classified = true;
 				}
-
-				if (parentBypassed)
-				{
-					matchedRule = std::move(parentPattern);
-					ruleSource = "Parent.Bypass";
-					parentName = ConnectionTracker::ExtractProcessBaseName(parent.name);
-					break;
-				}
-
-				if (parentHandled)
-				{
-					handle = true;
-					matchedRule = std::move(parentPattern);
-					ruleSource = "Parent.Handle";
-					parentName = ConnectionTracker::ExtractProcessBaseName(parent.name);
-					break;
-				}
-
-				if (!lineageKnown)
-					break;
-
-				child = parent;
 			}
 		}
-
-		if (ruleSource.empty())
-			ruleSource = "Process.Unmatched";
-
-		lock_guard<mutex> lg(processCacheLock);
-		if (generation == g_cacheGeneration)
-		{
-			auto it = processCache.find(id);
-			if (it != processCache.end() && IsProcessAlive(it->second.processHandle))
-			{
-				it->second.bypass = bypass;
-				it->second.handle = handle;
-				it->second.matchedRule = matchedRule;
-				it->second.ruleSource = ruleSource;
-				it->second.parentName = parentName;
-				it->second.classified = true;
-				return { it->second.info, bypass, handle, matchedRule, ruleSource, parentName };
-			}
-		}
-
-		return { info, bypass, handle, matchedRule, ruleSource, parentName };
+		return decision;
 	}
+
+	shared_ptr<UdpEndpointMeta> ClassifyUdpEndpoint(DWORD pid, uint16_t localPort)
+	{
+		const auto generation = g_cacheGeneration.load();
+		const auto decision = ClassifyProcess(pid);
+		auto meta = make_shared<UdpEndpointMeta>();
+		meta->pid = pid;
+		meta->localPort = localPort;
+		meta->processName = ConnectionTracker::ExtractProcessBaseName(decision.info.name);
+		meta->processPath = ConnectionTracker::WideToUtf8(decision.info.name);
+		meta->parentName = decision.parentName;
+		meta->isHandledProcess = decision.handle && !decision.bypass;
+		meta->bypass = decision.bypass;
+		meta->lookupPending = decision.lookupPending;
+		meta->matchedRule = decision.matchedRule;
+		meta->ruleSource = decision.ruleSource;
+		meta->generation = generation;
+		if (decision.lookupPending)
+			meta->retryProcessLookup = chrono::steady_clock::now() + chrono::milliseconds(250);
+		const bool unresolved = meta->ruleSource == "Process.Unknown";
+		if (!meta->isHandledProcess && trackConnections.load() && (unresolved || trackUnmatched.load()))
+		{
+			ConnectionTracker::ConnectionEventInput ev{};
+			ev.action = unresolved ? ConnectionTracker::EventAction::Error : ConnectionTracker::EventAction::BypassProc;
+			if (unresolved)
+				ev.detail = "Process or parent lookup failed; waiting to classify UDP socket";
+			ev.protocol = ConnectionTracker::Protocol::Udp;
+			ev.pid = pid;
+			ev.localPort = localPort;
+			ev.processName = meta->processName;
+			ev.processPath = meta->processPath;
+			ev.parentName = meta->parentName;
+			ev.matchedRule = meta->matchedRule;
+			ev.ruleSource = meta->ruleSource;
+			ev.deduplicate = true;
+			ConnectionTracker::RecordEvent(ev);
+		}
+		return meta;
+	}
+
+	uint16_t UdpLocalPort(const NF_UDP_CONN_INFO& info)
+	{
+		return ntohs(reinterpret_cast<const sockaddr_in*>(info.localAddress)->sin_port);
+	}
+
+	shared_ptr<UdpContext> GetOrCreateUdpContext(ENDPOINT_ID id, const UdpEndpointMeta& meta)
+	{
+		lock_guard<mutex> lg(udpContextLock);
+		auto it = udpContext.find(id);
+		if (it != udpContext.end())
+		{
+			it->second->localPort = meta.localPort.load();
+			return it->second;
+		}
+		if (udpContext.size() >= MaxUdpContexts)
+		{
+			for (auto candidate = udpContext.begin(); candidate != udpContext.end(); ++candidate)
+			{
+				const auto stale = candidate->second;
+				lock_guard<mutex> cl(stale->lock);
+				if (!stale->scheduled && stale->remote && stale->remote->stopping.load())
+				{
+					stale->closing = true;
+					ConnectionTracker::CloseUdpEndpoint(stale->id, "UDP relay stopped");
+					udpContext.erase(candidate);
+					break;
+				}
+			}
+			if (udpContext.size() >= MaxUdpContexts)
+				return nullptr;
+		}
+
+		auto ctx = make_shared<UdpContext>();
+		ctx->id = id;
+		ctx->pid = meta.pid;
+		ctx->localPort = meta.localPort.load();
+		ctx->processName = meta.processName;
+		ctx->processPath = meta.processPath;
+		ctx->parentName = meta.parentName;
+		ctx->matchedRule = meta.matchedRule;
+		ctx->ruleSource = meta.ruleSource;
+		ctx->remote = make_shared<SocksHelper::UDP>();
+		udpContext[id] = ctx;
+		return ctx;
+	}
+
+	void StopUdpContext(const shared_ptr<UdpContext>& ctx)
+	{
+		shared_ptr<SocksHelper::UDP> remote;
+		{
+			lock_guard<mutex> cl(ctx->lock);
+			ctx->closing = true;
+			remote = ctx->remote;
+			DropQueueLocked(*ctx);
+		}
+		if (remote)
+			remote->Stop();
+	}
+
+	bool RemoveUdpContext(ENDPOINT_ID id)
+	{
+		shared_ptr<UdpContext> ctx;
+		{
+			lock_guard<mutex> lg(udpContextLock);
+			auto it = udpContext.find(id);
+			if (it == udpContext.end())
+				return false;
+			ctx = std::move(it->second);
+			udpContext.erase(it);
+		}
+		StopUdpContext(ctx);
+		return true;
+	}
+
+	bool TryGetUdpEndpointMeta(ENDPOINT_ID id, shared_ptr<UdpEndpointMeta>& meta)
+	{
+		lock_guard<mutex> lg(g_udpMetaLock);
+		auto it = g_udpMeta.find(id);
+		if (it == g_udpMeta.end())
+		{
+			NF_UDP_CONN_INFO info{};
+			if (nf_getUDPConnInfo(id, &info) != NF_STATUS_SUCCESS)
+				return false;
+			if (info.processId == 0 || info.processId == 4 || info.processId == CurrentID)
+			{
+				nf_udpDisableFiltering(id);
+				return true;
+			}
+			it = g_udpMeta.emplace(id, ClassifyUdpEndpoint(info.processId, UdpLocalPort(info))).first;
+		}
+		if (it->second->generation != g_cacheGeneration.load() ||
+			chrono::steady_clock::now() >= it->second->retryProcessLookup)
+		{
+			const auto previous = it->second;
+			it->second = ClassifyUdpEndpoint(previous->pid, previous->localPort.load());
+			if (previous->isHandledProcess &&
+				(!it->second->isHandledProcess || previous->matchedRule != it->second->matchedRule ||
+				 previous->ruleSource != it->second->ruleSource || previous->parentName != it->second->parentName))
+			{
+				RemoveUdpContext(id);
+				ConnectionTracker::CloseUdpEndpoint(id, "Process rules updated");
+			}
+		}
+		meta = it->second;
+		if (meta->localPort.load() == 0)
+		{
+			NF_UDP_CONN_INFO info{};
+			if (nf_getUDPConnInfo(id, &info) == NF_STATUS_SUCCESS)
+				meta->localPort = UdpLocalPort(info);
+		}
+		return true;
+	}
+
+
+	bool IsUnresolvedUdpRoute(const UdpEndpointMeta& meta, const unsigned char* target)
+	{
+		if (!meta.lookupPending)
+			return false;
+		if (DNSHandler::IsDNS((PSOCKADDR_IN6)target))
+		{
+			if (!filterDNS.load())
+				return false;
+			if (meta.ruleSource == "Process.Unknown")
+				return true;
+			// Global DNS interception also depends on resolving possible process bypass rules.
+			shared_lock<shared_mutex> sl(ruleLock);
+			return !dnsOnly.load() && !bypassList.empty();
+		}
+		return meta.ruleSource == "Process.Unknown" && filterUDP.load() &&
+			EvaluateUdpIpFilter(reinterpret_cast<const sockaddr*>(target)).action == IpFilterAction::Proxy;
+	}
+
+	bool ShouldRedirectUdpDns(const UdpEndpointMeta& meta)
+	{
+		return filterDNS.load() && !meta.bypass &&
+			(meta.isHandledProcess || !dnsOnly.load());
+	}
+
+}
+
+ProcessDecision ClassifyProcessRules(const ProcessInfo& info, bool parentEnabled,
+	const function<ProcessInfo(DWORD)>& loadParent)
+{
+	ProcessDecision decision{};
+	decision.info = info;
+	bool hasHandleRules = false;
+	auto match = [&](const wstring& name, const char* bypassSource, const char* handleSource)
+	{
+		shared_lock<shared_mutex> sl(ruleLock);
+		hasHandleRules = !handleList.empty();
+		if (MatchesAnyRule(bypassList, name, decision.matchedRule))
+		{
+			decision.bypass = true;
+			decision.ruleSource = bypassSource;
+		}
+		else if (MatchesAnyRule(handleList, name, decision.matchedRule))
+		{
+			decision.handle = true;
+			decision.ruleSource = handleSource;
+		}
+		return decision.bypass || decision.handle;
+	};
+
+	if (match(info.name, "Process.Bypass", "Process.Handle"))
+		return decision;
+	if (!IsKnownProcessName(info.name))
+		decision.lookupPending = true;
+	else if (parentEnabled)
+	{
+		auto child = info;
+		for (int depth = 0; depth < MaxParentDepth; ++depth)
+		{
+			if (!child.parentLoaded)
+			{
+				decision.lookupPending = !child.exited;
+				break;
+			}
+			if (child.parentId == 0 || child.parentId == 4)
+				break;
+			const auto parent = loadParent(child.parentId);
+			const bool lineageKnown = child.createTime != 0 && parent.createTime != 0;
+			if (parent.exited || (lineageKnown && parent.createTime > child.createTime))
+				break;
+			if (!IsKnownProcessName(parent.name))
+			{
+				decision.lookupPending = true;
+				break;
+			}
+			const bool matched = match(parent.name, "Parent.Bypass", "Parent.Handle");
+			if (!lineageKnown)
+			{
+				// A parent PID alone cannot establish an inherited rule or a deeper lineage.
+				decision.lookupPending = matched || !parent.parentLoaded || (parent.parentId != 0 && parent.parentId != 4);
+				decision.bypass = false;
+				decision.handle = false;
+				decision.matchedRule.clear();
+				decision.ruleSource.clear();
+				break;
+			}
+			if (matched)
+			{
+				decision.parentName = ConnectionTracker::ExtractProcessBaseName(parent.name);
+				return decision;
+			}
+			child = parent;
+		}
+	}
+	decision.ruleSource = decision.lookupPending && hasHandleRules ? "Process.Unknown" : "Process.Unmatched";
+	return decision;
 }
 
 void eh_clearProcessCache()
@@ -758,24 +1003,7 @@ void eh_free()
 	g_udpStopping = true;
 	g_udpDispatchCv.notify_all();
 
-	map<ENDPOINT_ID, shared_ptr<UdpContext>> connections;
-	{
-		lock_guard<mutex> lg(udpContextLock);
-		connections.swap(udpContext);
-	}
-	for (const auto& [id, ctx] : connections)
-	{
-		UNREFERENCED_PARAMETER(id);
-		shared_ptr<SocksHelper::UDP> remote;
-		{
-			lock_guard<mutex> cl(ctx->lock);
-			ctx->closing = true;
-			remote = ctx->remote;
-			DropQueueLocked(*ctx);
-		}
-		if (remote)
-			remote->Stop();
-	}
+	eh_closeAllUdpFlows();
 
 	for (auto& w : g_udpWorkers)
 	{
@@ -811,52 +1039,20 @@ void eh_free()
 bool eh_closeUdpFlow(ENDPOINT_ID id, uint64_t connId)
 {
 	UNREFERENCED_PARAMETER(connId);
-
-	shared_ptr<UdpContext> ctx;
-	{
-		lock_guard<mutex> lg(udpContextLock);
-		auto it = udpContext.find(id);
-		if (it != udpContext.end())
-			ctx = it->second;
-	}
-
-	if (!ctx)
-		return false;
-
-	shared_ptr<SocksHelper::UDP> remote;
-	{
-		lock_guard<mutex> cl(ctx->lock);
-		remote = ctx->remote;
-	}
-	if (remote)
-		remote->Stop();
-
-	return true;
+	return RemoveUdpContext(id);
 }
 
 void eh_closeAllUdpFlows()
 {
-	vector<shared_ptr<UdpContext>> snapshot;
+	map<ENDPOINT_ID, shared_ptr<UdpContext>> connections;
 	{
 		lock_guard<mutex> lg(udpContextLock);
-		snapshot.reserve(udpContext.size());
-		for (const auto& [id, ctx] : udpContext)
-		{
-			UNREFERENCED_PARAMETER(id);
-			if (ctx)
-				snapshot.push_back(ctx);
-		}
+		connections.swap(udpContext);
 	}
-
-	for (const auto& ctx : snapshot)
+	for (const auto& [id, ctx] : connections)
 	{
-		shared_ptr<SocksHelper::UDP> remote;
-		{
-			lock_guard<mutex> cl(ctx->lock);
-			remote = ctx->remote;
-		}
-		if (remote)
-			remote->Stop();
+		UNREFERENCED_PARAMETER(id);
+		StopUdpContext(ctx);
 	}
 }
 
@@ -917,6 +1113,32 @@ void tcpConnectRequest(ENDPOINT_ID id, PNF_TCP_CONN_INFO info)
 		ev.deduplicate = true;
 		ConnectionTracker::RecordEvent(ev);
 	};
+
+	if (decision.ruleSource == "Process.Unknown")
+	{
+		if (validFamily && EvaluateUdpIpFilter(reinterpret_cast<const sockaddr*>(info->remoteAddress)).action != IpFilterAction::Proxy)
+		{
+			nf_tcpDisableFiltering(id);
+			return;
+		}
+		info->filteringFlag = NF_BLOCK;
+		if (trackConnections.load())
+		{
+			ConnectionTracker::ConnectionEventInput ev{};
+			ev.action = ConnectionTracker::EventAction::Error;
+			ev.protocol = ConnectionTracker::Protocol::Tcp;
+			ev.pid = info->processId;
+			ev.processName = ConnectionTracker::ExtractProcessBaseName(decision.info.name);
+			ev.processPath = ConnectionTracker::WideToUtf8(decision.info.name);
+			ev.ruleSource = decision.ruleSource;
+			ev.detail = "Process or parent lookup failed; TCP connection blocked";
+			ev.deduplicate = true;
+			if (validFamily)
+				FormatNormalizedIpPort(reinterpret_cast<const sockaddr*>(info->remoteAddress), ev.remoteIp, ev.remotePort);
+			ConnectionTracker::RecordEvent(ev);
+		}
+		return;
+	}
 
 	if (decision.bypass)
 	{
@@ -1078,7 +1300,9 @@ void tcpClosed(ENDPOINT_ID id, PNF_TCP_CONN_INFO info)
 
 void udpCreated(ENDPOINT_ID id, PNF_UDP_CONN_INFO info)
 {
-	if (info == nullptr || info->processId == 0 || info->processId == 4 || CurrentID == info->processId)
+	if (info == nullptr)
+		return;
+	if (info->processId == 0 || info->processId == 4 || CurrentID == info->processId)
 	{
 		nf_udpDisableFiltering(id);
 		return;
@@ -1092,95 +1316,12 @@ void udpCreated(ENDPOINT_ID id, PNF_UDP_CONN_INFO info)
 		return;
 	}
 
-	const auto decision = ClassifyProcess(info->processId);
-	const string procBaseName = ConnectionTracker::ExtractProcessBaseName(decision.info.name);
-	const string procFullPath = ConnectionTracker::WideToUtf8(decision.info.name);
-
-	if (decision.bypass)
+	auto meta = ClassifyUdpEndpoint(info->processId, UdpLocalPort(*info));
 	{
-		nf_udpDisableFiltering(id);
-		if (trackConnections.load() && trackUnmatched.load())
-		{
-			ConnectionTracker::ConnectionEventInput ev{};
-			ev.action = ConnectionTracker::EventAction::BypassProc;
-			ev.protocol = ConnectionTracker::Protocol::Udp;
-			ev.pid = info->processId;
-			ev.processName = procBaseName;
-			ev.processPath = procFullPath;
-			ev.parentName = decision.parentName;
-			ev.matchedRule = decision.matchedRule;
-			ev.ruleSource = !decision.ruleSource.empty() ? decision.ruleSource : "Process.Bypass";
-			ev.deduplicate = true;
-			ConnectionTracker::RecordEvent(ev);
-		}
-
-		REDIRECTOR_TRACE_W("[Redirector][EventHandler][udpCreated][" << id << "][" << info->processId << "][checkBypassName] " << decision.info.name);
-		return;
+		lock_guard<mutex> lg(g_udpMetaLock);
+		g_udpMeta[id] = meta;
 	}
-
-	if (!decision.handle)
-	{
-		if (dnsOnly.load() || !dnsEnabled)
-		{
-			nf_udpDisableFiltering(id);
-		}
-		else
-		{
-			lock_guard<mutex> mlg(g_udpMetaLock);
-			if (g_udpMeta.size() < MaxUdpContexts)
-				g_udpMeta[id] = { info->processId, procBaseName, procFullPath, decision.parentName, false };
-		}
-
-		if (trackConnections.load() && trackUnmatched.load())
-		{
-			ConnectionTracker::ConnectionEventInput ev{};
-			ev.action = ConnectionTracker::EventAction::BypassProc;
-			ev.protocol = ConnectionTracker::Protocol::Udp;
-			ev.pid = info->processId;
-			ev.processName = procBaseName;
-			ev.processPath = procFullPath;
-			ev.parentName = decision.parentName;
-			ev.matchedRule = decision.matchedRule;
-			ev.ruleSource = "Process.Unmatched";
-			ev.deduplicate = true;
-			ConnectionTracker::RecordEvent(ev);
-		}
-
-		REDIRECTOR_TRACE_W("[Redirector][EventHandler][udpCreated][" << id << "][" << info->processId << "][!checkHandleName] " << decision.info.name);
-		return;
-	}
-
-	if (!udpEnabled)
-	{
-		if (dnsEnabled && !dnsOnly.load())
-		{
-			lock_guard<mutex> mlg(g_udpMetaLock);
-			if (g_udpMeta.size() < MaxUdpContexts)
-				g_udpMeta[id] = { info->processId, procBaseName, procFullPath, decision.parentName, true };
-		}
-		REDIRECTOR_TRACE_W("[Redirector][EventHandler][udpCreated][" << id << "][" << info->processId << "][!filterUDP] " << decision.info.name);
-		return;
-	}
-
-	REDIRECTOR_TRACE_W("[Redirector][EventHandler][udpCreated][" << id << "][" << info->processId << "] " << decision.info.name);
-
-	lock_guard<mutex> lg(udpContextLock);
-	if (udpContext.size() >= MaxUdpContexts)
-	{
-		nf_udpDisableFiltering(id);
-		return;
-	}
-
-	auto ctx = make_shared<UdpContext>();
-	ctx->id = id;
-	ctx->pid = info->processId;
-	ctx->processName = procBaseName;
-	ctx->processPath = procFullPath;
-	ctx->parentName = decision.parentName;
-	ctx->matchedRule = decision.matchedRule;
-	ctx->ruleSource = decision.ruleSource;
-	ctx->remote = make_shared<SocksHelper::UDP>();
-	udpContext[id] = std::move(ctx);
+	// Keep filtering for hot rules; allocate a relay only on the first proxied send.
 }
 
 void udpConnectRequest(ENDPOINT_ID id, PNF_UDP_CONN_REQUEST info)
@@ -1201,111 +1342,74 @@ void udpSend(ENDPOINT_ID id, const unsigned char* target, const char* buffer, in
 
 	const auto targetFamily = reinterpret_cast<const SOCKADDR*>(target)->sa_family;
 	if (targetFamily != AF_INET && targetFamily != AF_INET6)
+		return;
+
+	shared_ptr<UdpEndpointMeta> meta;
+	if (!TryGetUdpEndpointMeta(id, meta))
+		return;
+	if (!meta)
 	{
 		nf_udpPostSend(id, target, buffer, length, options);
 		return;
 	}
+
+	if (IsUnresolvedUdpRoute(*meta, target))
+		return;
 
 	if (DNSHandler::IsDNS((PSOCKADDR_IN6)target))
 	{
-		const bool proxiedDns = filterDNS.load();
-		if (!proxiedDns)
+		const bool redirectDns = ShouldRedirectUdpDns(*meta);
+		const bool proxiedDns = redirectDns && dnsProx.load();
+		if (redirectDns)
 		{
-			nf_udpPostSend(id, target, buffer, length, options);
-			REDIRECTOR_TRACE_W("[Redirector][EventHandler][udpSend][" << id << "] B DNS to " << ConvertIP((PSOCKADDR)target));
+			if (proxiedDns)
+				UP += length;
+			DNSHandler::CreateHandler(id, (PSOCKADDR_IN6)target, buffer, length, options);
 		}
 		else
-		{
-			UP += length;
-			DNSHandler::CreateHandler(id, (PSOCKADDR_IN6)target, buffer, length, options);
-			REDIRECTOR_TRACE_W("[Redirector][EventHandler][udpSend][" << id << "] H DNS to " << ConvertIP((PSOCKADDR)target));
-		}
+			nf_udpPostSend(id, target, buffer, length, options);
 
-		if (trackConnections.load())
+		if (trackConnections.load() && (meta->isHandledProcess || trackUnmatched.load()))
 		{
-			shared_ptr<UdpContext> dnsCtx;
-			{
-				lock_guard<mutex> lg(udpContextLock);
-				auto it = udpContext.find(id);
-				if (it != udpContext.end())
-					dnsCtx = it->second;
-			}
-
-			bool hasMeta = false;
-			bool handledProc = false;
 			ConnectionTracker::ConnectionEventInput ev{};
 			ev.action = proxiedDns ? ConnectionTracker::EventAction::DnsProxy : ConnectionTracker::EventAction::DnsDirect;
 			ev.protocol = ConnectionTracker::Protocol::Udp;
+			ev.pid = meta->pid;
+			ev.localPort = meta->localPort.load();
+			ev.processName = meta->processName;
+			ev.processPath = meta->processPath;
+			ev.parentName = meta->parentName;
 			ev.matchedRule = "DNS";
 			ev.ruleSource = proxiedDns ? "DNS.Proxy" : "DNS.Direct";
 			ev.deduplicate = true;
-
-			if (dnsCtx)
-			{
-				hasMeta = true;
-				handledProc = true;
-				ev.pid = dnsCtx->pid;
-				ev.processName = dnsCtx->processName;
-				ev.processPath = dnsCtx->processPath;
-				ev.parentName = dnsCtx->parentName;
-			}
-			else
-			{
-				lock_guard<mutex> mlg(g_udpMetaLock);
-				auto mit = g_udpMeta.find(id);
-				if (mit != g_udpMeta.end())
-				{
-					hasMeta = true;
-					handledProc = mit->second.isHandledProcess;
-					ev.pid = mit->second.pid;
-					ev.processName = mit->second.processName;
-					ev.processPath = mit->second.processPath;
-					ev.parentName = mit->second.parentName;
-				}
-			}
-
-			if (handledProc || trackUnmatched.load())
-			{
-				if (!hasMeta)
-					ev.ruleSource = proxiedDns ? "DNS.Proxy (unmatched)" : "DNS.Direct (unmatched)";
-				FormatNormalizedIpPort(reinterpret_cast<const sockaddr*>(target), ev.remoteIp, ev.remotePort);
-				ConnectionTracker::RecordEvent(ev);
-			}
+			FormatNormalizedIpPort(reinterpret_cast<const sockaddr*>(target), ev.remoteIp, ev.remotePort);
+			ConnectionTracker::RecordEvent(ev);
 		}
 		return;
 	}
 
-	shared_ptr<UdpContext> ctx;
-	{
-		lock_guard<mutex> lg(udpContextLock);
-		auto it = udpContext.find(id);
-		if (it != udpContext.end())
-			ctx = it->second;
-	}
-	if (!ctx)
+	if (!filterUDP.load() || !meta->isHandledProcess)
 	{
 		nf_udpPostSend(id, target, buffer, length, options);
 		return;
 	}
 
-	IpFilterDecision ipDecision{};
-	{
-		shared_lock<shared_mutex> sl(ruleLock);
-		ipDecision = EvaluateIpFilter(reinterpret_cast<const sockaddr*>(target), bypassIpList, handleIpList);
-	}
+	const auto ipDecision = EvaluateUdpIpFilter(reinterpret_cast<const sockaddr*>(target));
 
 	if (ipDecision.action != IpFilterAction::Proxy)
 	{
+		CloseUdpTarget(id, reinterpret_cast<const sockaddr*>(target));
 		nf_udpPostSend(id, target, buffer, length, options);
 		if (trackConnections.load())
 		{
 			ConnectionTracker::ConnectionEventInput ev{};
 			ev.action = ConnectionTracker::EventAction::BypassIp;
 			ev.protocol = ConnectionTracker::Protocol::Udp;
-			ev.pid = ctx->pid;
-			ev.processName = ctx->processName;
-			ev.processPath = ctx->processPath;
-			ev.parentName = ctx->parentName;
+			ev.pid = meta->pid;
+			ev.localPort = meta->localPort.load();
+			ev.processName = meta->processName;
+			ev.processPath = meta->processPath;
+			ev.parentName = meta->parentName;
 			FormatNormalizedIpPort(reinterpret_cast<const sockaddr*>(target), ev.remoteIp, ev.remotePort);
 			if (ipDecision.action == IpFilterAction::BypassByRule)
 			{
@@ -1323,8 +1427,31 @@ void udpSend(ENDPOINT_ID id, const unsigned char* target, const char* buffer, in
 		return;
 	}
 
-	const string effectiveRule = !ipDecision.matchedRule.empty() ? ipDecision.matchedRule : ctx->matchedRule;
-	const string effectiveSource = !ipDecision.matchedRule.empty() ? string("IP.Handle") : ctx->ruleSource;
+	const auto ctx = GetOrCreateUdpContext(id, *meta);
+	if (!ctx)
+	{
+		if (trackConnections.load())
+		{
+			ConnectionTracker::ConnectionEventInput ev{};
+			ev.action = ConnectionTracker::EventAction::Error;
+			ev.protocol = ConnectionTracker::Protocol::Udp;
+			ev.pid = meta->pid;
+			ev.localPort = meta->localPort.load();
+			ev.processName = meta->processName;
+			ev.processPath = meta->processPath;
+			ev.parentName = meta->parentName;
+			ev.matchedRule = meta->matchedRule;
+			ev.ruleSource = meta->ruleSource;
+			ev.detail = "UDP relay context limit reached";
+			ev.deduplicate = true;
+			FormatNormalizedIpPort(reinterpret_cast<const sockaddr*>(target), ev.remoteIp, ev.remotePort);
+			ConnectionTracker::RecordEvent(ev);
+		}
+		return;
+	}
+
+	const string effectiveRule = !ipDecision.matchedRule.empty() ? ipDecision.matchedRule : meta->matchedRule;
+	const string effectiveSource = !ipDecision.matchedRule.empty() ? string("IP.Handle") : meta->ruleSource;
 
 	shared_ptr<SocksHelper::UDP> fastRemote;
 	bool enqueue = false;
@@ -1397,6 +1524,9 @@ void udpSend(ENDPOINT_ID id, const unsigned char* target, const char* buffer, in
 		}
 		if (sent == length)
 		{
+			lock_guard<mutex> cl(ctx->lock);
+			if (ctx->closing.load() || fastRemote->stopping.load())
+				return;
 			UP += length;
 			if (trackConnections.load())
 			{
@@ -1404,6 +1534,7 @@ void udpSend(ENDPOINT_ID id, const unsigned char* target, const char* buffer, in
 				openInfo.protocol = ConnectionTracker::Protocol::Udp;
 				openInfo.endpointId = id;
 				openInfo.pid = ctx->pid;
+				openInfo.localPort = ctx->localPort.load();
 				openInfo.processName = ctx->processName;
 				openInfo.processPath = ctx->processPath;
 				openInfo.parentName = ctx->parentName;
@@ -1438,6 +1569,32 @@ void udpCanReceive(ENDPOINT_ID id)
 
 void udpReceive(ENDPOINT_ID id, const unsigned char* target, const char* buffer, int length, PNF_UDP_OPTIONS options)
 {
+	if (target == nullptr || length < 0)
+		return;
+	const auto* address = reinterpret_cast<const sockaddr*>(target);
+	if (address->sa_family != AF_INET && address->sa_family != AF_INET6)
+		return;
+
+	shared_ptr<UdpEndpointMeta> meta;
+	if (!TryGetUdpEndpointMeta(id, meta))
+		return;
+	if (meta)
+	{
+		if (IsUnresolvedUdpRoute(*meta, target))
+			return;
+		if (DNSHandler::IsDNS((PSOCKADDR_IN6)target))
+		{
+			if (ShouldRedirectUdpDns(*meta))
+				return;
+		}
+		else if (filterUDP.load() && meta->isHandledProcess)
+		{
+			if (EvaluateUdpIpFilter(address).action == IpFilterAction::Proxy)
+				return;
+			CloseUdpTarget(id, address);
+		}
+	}
+	// SOCKS and intercepted DNS replies are injected directly by their handlers.
 	nf_udpPostReceive(id, target, buffer, length, options);
 }
 
@@ -1452,28 +1609,7 @@ void udpClosed(ENDPOINT_ID id, PNF_UDP_CONN_INFO info)
 		g_udpMeta.erase(id);
 	}
 
-	shared_ptr<UdpContext> ctx;
-	{
-		lock_guard<mutex> lg(udpContextLock);
-		auto it = udpContext.find(id);
-		if (it != udpContext.end())
-		{
-			ctx = std::move(it->second);
-			udpContext.erase(it);
-		}
-	}
-	if (ctx)
-	{
-		shared_ptr<SocksHelper::UDP> remote;
-		{
-			lock_guard<mutex> cl(ctx->lock);
-			ctx->closing = true;
-			remote = ctx->remote;
-			DropQueueLocked(*ctx);
-		}
-		if (remote)
-			remote->Stop();
-	}
+	RemoveUdpContext(id);
 
 	ConnectionTracker::CloseUdpEndpoint(id, "Socket closed");
 }

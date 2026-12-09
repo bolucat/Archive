@@ -12,10 +12,7 @@ use uuid::Uuid;
 
 /// Install the rustls crypto provider (idempotent; safe to call repeatedly).
 pub fn install_crypto_provider() {
-	#[cfg(feature = "aws-lc-rs")]
 	let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
-	#[cfg(feature = "ring")]
-	let _ = rustls::crypto::ring::default_provider().install_default();
 }
 
 /// Build a `tuic-server` config that uses the tokio-quiche backend with a
@@ -110,6 +107,7 @@ pub fn tuic_client_config(
 	client_backend: Backend,
 ) -> tuic_client::Config {
 	let mut cfg = tuic_client::Config {
+		sniffer: Default::default(),
 		relay: tuic_client::config::Relay {
 			server: ("127.0.0.1".to_string(), server_port),
 			uuid,
@@ -830,6 +828,8 @@ pub fn low_level_outbound_opts(
 		max_idle_time: None,
 		udp_relay_mode: wind_tuic::quinn::UdpRelayMode::Native,
 		socket_factory: None,
+		socket_wrapper: None,
+		crypto_wrapper: None,
 	}
 }
 

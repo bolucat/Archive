@@ -104,7 +104,8 @@ impl Plugin<TuicRouter> for TuicServerPlugin {
 
 		// Router
 		let router = wind_adapter::TuicRouter::new(&cfg, resolver.clone(), geodata.clone())?;
-		let app = app.set_router(router);
+		let sniffer = std::mem::take(&mut cfg.sniffer).build_with_geodata(geodata.clone())?;
+		let app = app.set_router(router).set_tls_sniffer(sniffer);
 
 		// Outbound handlers
 		let stream_timeout = cfg.stream_timeout;
@@ -155,6 +156,7 @@ impl Plugin<TuicRouter> for TuicServerPlugin {
 		let server = cfg.server;
 		let auth_timeout = cfg.auth_timeout;
 		let zero_rtt = cfg.zero_rtt_handshake;
+		let prefer_post_quantum = cfg.tls.prefer_post_quantum;
 		let bound_addr = self.bound_addr;
 
 		// Inbound factory
@@ -232,11 +234,12 @@ impl Plugin<TuicRouter> for TuicServerPlugin {
 						bound_addr: bound_addr.clone(),
 						..Default::default()
 					};
-					ServerInbound::Tuic(TuicInbound::new(ctx, opts).with_pmtu(quinn.pmtu).with_runtime_options(
-						cfg.dual_stack,
-						cfg.gc_interval,
-						cfg.gc_lifetime,
-					))
+					ServerInbound::Tuic(
+						TuicInbound::new(ctx, opts)
+							.with_prefer_post_quantum(prefer_post_quantum)
+							.with_pmtu(quinn.pmtu)
+							.with_runtime_options(cfg.dual_stack, cfg.gc_interval, cfg.gc_lifetime),
+					)
 				});
 			}
 			#[cfg(target_arch = "loongarch64")]
@@ -273,6 +276,7 @@ impl Plugin<TuicRouter> for TuicServerPlugin {
 							"tuic".into(),
 							bound_addr.clone(),
 						)
+						.with_prefer_post_quantum(prefer_post_quantum)
 						.with_auth_timeout(auth_timeout)
 						.with_runtime_options(cfg.dual_stack, cfg.gc_interval, cfg.gc_lifetime),
 					)

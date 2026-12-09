@@ -28,7 +28,7 @@ import { nativeCall } from '@/platform/native'
 import { useVideoCatalog } from '../library/catalog'
 import { serverPlaybackItem } from './playbackItem'
 import { createServerPlaylist, deleteServerPlaylist, deleteServerMedia, listServerPlaylists, serverPlaylistMembership, setServerPlaylistMembership, type ServerPlaylist } from '../sources/playlists'
-import { browseServer, serverHomeStatistics, serverDetail, setWatched, isServerPlaylistCandidate, collectPlayable, collectEpisodeQueue, categories, favoriteTypes, sortFields, facetNames, serverFacets, similarServerItems, needsLocalSort, compareItems, allServerItems, type BrowseRoute, type BrowseOptions, type ServerItem, type Category, type FacetEntry, type ServerPerson } from './workspace'
+import { browseServer, createPlexCatalogPager, serverHomeStatistics, serverDetail, setWatched, isServerPlaylistCandidate, collectPlayable, collectEpisodeQueue, categories, favoriteTypes, sortFields, facetNames, serverFacets, similarServerItems, needsLocalSort, compareItems, allServerItems, type BrowseRoute, type BrowseOptions, type ServerItem, type ServerPage, type Category, type FacetEntry, type ServerPerson } from './workspace'
 import { readPreferences, writePreferences, putFavorite, routeKey, type ServerPreferences, type Favorite } from './preferences'
 import { isLocalCoverData, validServerCover } from './cover'
 import ServerArtwork from './ServerArtwork.vue'
@@ -67,6 +67,7 @@ interface HomeRow {
 const homeRows = ref<HomeRow[]>([])
 const visibleHomeRows = new WeakSet<HomeRow>()
 let activeLoad: AbortController | undefined
+let plexCatalogPager: ReturnType<typeof createPlexCatalogPager>
 let homeLoad: ReturnType<typeof createServerHomeRequestQueue> | undefined
 const homeStatistics=ref<Awaited<ReturnType<typeof serverHomeStatistics>>>()
 const seasonEpisodes=ref<ServerItem[]>(),selectedSeasonId=ref('')
@@ -83,7 +84,7 @@ const { layout, setLayout } = useServerBrowseMode()
 const coverChoices = ref<{ path: string; title: string }[]>([])
 const ratingItem = ref<ServerItem>(), shareItem = ref<ServerItem>()
 let generation = 0, operation = 0, alive = true
-function isCurrentAccount(account: Account) { return alive && account.id === props.account.id && account.baseUrl === props.account.baseUrl && account.userId === props.account.userId }
+function isCurrentAccount(account: Account) { return alive && account.id === props.account.id && account.providerId === props.account.providerId && account.baseUrl === props.account.baseUrl && account.userId === props.account.userId }
 const title = computed(() => ['home', 'root'].includes(route.value.kind) ? props.account.name : route.value.title)
 const choices = computed(() => [...categories.map(c => ({ key: c.id, title: c.title, route: categoryRoute(c.id, c.title) })), ...libraries.value.map(item => ({ key: `library:${item.id}`, title: item.name, route: serverContainerRoute(item) }))])
 const visibleItems = computed(() => route.value.kind === 'root' || needsLocalSort(props.account, options.value.sort) ? [...items.value].sort((a, b) => compareItems(a, b, options.value.sort || 'sortName', options.value.descending, seed.value)) : items.value)
@@ -130,6 +131,7 @@ function setHomeRowVisibility(row: HomeRow, visible: boolean) {
   if (visible) visibleHomeRows.add(row)
   else visibleHomeRows.delete(row)
   if (visible && !row.requested) void loadHomeRow(row)
+  homeLoad?.prioritiesChanged()
 }
 async function loadHomeRow(row: HomeRow, interactive = false) {
   if (!homeLoad || row.loading || !homeRows.value.includes(row)) return
@@ -154,14 +156,59 @@ async function loadHomeRow(row: HomeRow, interactive = false) {
   }
   if (current === generation && leftViewport && visibleHomeRows.has(row)) void loadHomeRow(row)
 }
+function syncHomeRows() {
+  const available = new Map(choices.value.map(choice => [choice.key, choice]))
+  const existing = new Map(homeRows.value.map(row => [row.key, row]))
+  homeRows.value = preferences.value.home.flatMap(key => {
+    const choice = available.get(key)
+    return choice ? [existing.get(key) ?? { ...choice, items: [], viewport: {}, requested: false, loading: false }] : []
+  })
+}
+
+async function discoverHomeLibraries(
+  account: Account, current: number, request: ReturnType<typeof createServerHomeRequestQueue>, signal: AbortSignal,
+) {
+  try {
+    const root = await request(account, libraryRoot, 60)
+    if (current !== generation) return
+    libraries.value = root.items
+    syncHomeRows()
+    void serverHomeStatistics(account, root.items, signal).then(value => {
+      if (current === generation) homeStatistics.value = value
+    }).catch(() => {})
+  } catch (cause) {
+    if (current === generation) {
+      pageLoadFailed.value = true
+      error.value = message(cause)
+    }
+  }
+}
+
+async function retryPageLoad() {
+  if (route.value.kind !== 'home' || !homeLoad || !activeLoad) return load()
+  if (loading.value) return
+  const current = generation
+  loading.value = true
+  pageLoadFailed.value = false
+  error.value = ''
+  try {
+    await discoverHomeLibraries({ ...props.account }, current, homeLoad, activeLoad.signal)
+  } finally {
+    if (current === generation) loading.value = false
+  }
+}
+
 async function load(append = false) {
   if (append && (loading.value || nextOffset.value === undefined)) return
-  const current = ++generation, account = { ...props.account }, target = { ...route.value }, offset = append ? nextOffset.value! : 0
+  // Appending keeps the same route and its in-flight actions.
+  const current = append ? generation : ++generation
+  const account = { ...props.account }, target = { ...route.value }, offset = append ? nextOffset.value! : 0
   activeLoad?.abort()
   const controller = activeLoad = new AbortController()
   homeLoad = undefined
   const cacheKey = JSON.stringify([account.id, account.providerId, account.baseUrl, account.userId])
   loading.value = true; error.value = ''; appendError.value = ''; pageLoadFailed.value = false
+  if (!append) plexCatalogPager = undefined
   if (!append) {homeStatistics.value=undefined; items.value = []; detail.value = undefined; nextOffset.value = undefined; total.value = undefined; homeRows.value = []; facets.value = []; detailChildren.value = []; similar.value = [];seasonEpisodes.value=undefined;selectedSeasonId.value=''; childrenOffset.value = undefined; detailError.value = '' }
   if (!append && target.kind === 'root') items.value = serverRootCache.get(cacheKey) || []
   try {
@@ -178,15 +225,10 @@ async function load(append = false) {
     if (target.kind === 'home') {
       const request = createServerHomeRequestQueue(controller.signal)
       homeLoad = request
-      const root = await request(account, { kind: 'root', title: '媒体库' }, 60)
-      if (current !== generation) return
-      libraries.value = root.items
-      void serverHomeStatistics(account,root.items,controller.signal).then(value=>{if(current===generation)homeStatistics.value=value}).catch(()=>{if(current===generation)homeStatistics.value=undefined})
-      const available = new Map(choices.value.map(choice => [choice.key, choice]))
-      homeRows.value = preferences.value.home.flatMap(key => {
-        const choice = available.get(key)
-        return choice ? [{ ...choice, items: [], viewport: {}, requested: false, loading: false }] : []
-      })
+      // Built-in routes exist before their server has returned its library directory.
+      libraries.value = []
+      syncHomeRows()
+      await discoverHomeLibraries(account, current, request, controller.signal)
     } else if(target.kind==='search'&&!target.query?.trim()){const page=await browseServer(account,{kind:'category',category:'nextup',title:'推荐剧集'},{limit:20});if(current===generation){items.value=page.items;total.value=page.total}} else if (target.kind === 'detail') {
       const value = await serverDetail(account, target.id!); if (current !== generation) return; detail.value = value
       if (value.isDirectory) {
@@ -200,9 +242,18 @@ async function load(append = false) {
     }
     else {
       const browseOptions = { ...options.value, signal: controller.signal }
-      const result = needsLocalSort(account, options.value.sort) ? { items: await allServerItems(account, target, browseOptions), nextOffset: undefined, total: undefined } : await browseServer(account, target, { ...browseOptions, offset })
+      let result: ServerPage
+      if (needsLocalSort(account, browseOptions.sort)) {
+        result = { items: await allServerItems(account, target, browseOptions) }
+      } else {
+        plexCatalogPager ??= createPlexCatalogPager(account, target, options.value)
+        result = await (plexCatalogPager
+          ? plexCatalogPager({ offset, signal: controller.signal })
+          : browseServer(account, target, { ...browseOptions, offset }))
+      }
       if (current !== generation) return
       applyPage(result, append, offset)
+      if (result.nextOffset === undefined) plexCatalogPager = undefined
       if (target.kind === 'root') {
         libraries.value = items.value
         serverRootCache.set(cacheKey, items.value)
@@ -356,7 +407,7 @@ watch(() => props.searchRevision, () => {
   }
   navigate({ kind: 'search', title: `搜索：${query}`, query }, {}, route.value.kind === 'search')
 })
-watch([() => props.account.id, () => props.account.baseUrl, () => props.account.userId, () => JSON.stringify(props.initialRoute), () => props.navigationRevision], () => {
+watch([() => props.account.id, () => props.account.providerId, () => props.account.baseUrl, () => props.account.userId, () => JSON.stringify(props.initialRoute), () => props.navigationRevision], () => {
   generation++; operation++; working.value = false; route.value = { ...(props.initialRoute || libraryRoot) }; history.value = route.value.kind === 'root' ? [] : [{ route: { ...libraryRoot }, options: defaultBrowseOptions(libraryRoot), seed: seed.value }]; preferences.value = readPreferences(props.account.id); options.value = defaultBrowseOptions(route.value); selected.value = []; selecting.value = false; menu.value = undefined; prompt.value = undefined; manager.value = false; playlistDialog.value = false; ratingItem.value = undefined; shareItem.value = undefined; libraries.value = []; favoriteQueue.value = []; status.value = ''
   const query = props.searchQuery?.trim()
   if (query && route.value.kind !== 'search') {
@@ -368,7 +419,7 @@ watch([() => props.account.id, () => props.account.baseUrl, () => props.account.
 }, { immediate: true })
 function syncPreferences(event: Event) { if (event instanceof CustomEvent && event.detail !== props.account.id || event instanceof StorageEvent && event.key !== preferenceKey(props.account.id)) return; const value = readPreferences(props.account.id); if (JSON.stringify(value) === JSON.stringify(preferences.value)) return; preferences.value = value; if (route.value.kind === 'home') void load() }
 window.addEventListener('boxplayer:server-home-changed', syncPreferences); window.addEventListener('storage', syncPreferences)
-onBeforeUnmount(() => { alive = false; generation++; operation++; activeLoad?.abort(); window.removeEventListener('boxplayer:server-home-changed', syncPreferences); window.removeEventListener('storage', syncPreferences) })
+onBeforeUnmount(() => { alive = false; generation++; operation++; activeLoad?.abort(); plexCatalogPager = undefined; window.removeEventListener('boxplayer:server-home-changed', syncPreferences); window.removeEventListener('storage', syncPreferences) })
 defineExpose({ goBack, navigate, refresh: load, openLibraryRoot: () => navigate({ kind: 'root', title: '媒体库' }), openCategory: (category: Category, title?: string) => navigate(categoryRoute(category, title || categories.find(c => c.id === category)?.title || category)), playServerCategory, favoriteSelectedLibraries, openFavorite: (favorite: Favorite) => navigate(favorite.content ? { ...favorite.route, kind: 'detail' } : favorite.route), getPreferences: () => JSON.parse(JSON.stringify(preferences.value)) as ServerPreferences })
 </script>
 
@@ -387,11 +438,11 @@ defineExpose({ goBack, navigate, refresh: load, openLibraryRoot: () => navigate(
   <h1 v-if="!toolbarTarget && !detailActive">{{ title }}</h1>
   <div v-if="pageLoadFailed" class="server-load-error" role="alert">
     <span>{{ error }}</span>
-    <button type="button" class="server-load-retry" :disabled="loading" @click="load()">重试</button>
+    <button type="button" class="server-load-retry" :disabled="loading" @click="retryPageLoad()">重试</button>
   </div>
   <p v-else-if="error" role="alert">{{ error }} <button :disabled="loading" @click="load()">重试</button></p>
   <p v-if="status && route.kind !== 'detail'" role="status">{{ status }}</p>
-  <ContentLoading v-if="loading && !detailActive && nextOffset === undefined" class="server-load-indicator" />
+  <ContentLoading v-if="loading && !detailActive && nextOffset === undefined && (route.kind !== 'home' || !homeRows.length)" class="server-load-indicator" />
   <div v-if="route.kind === 'home'" class="server-home">
     <nav class="workspace-tabs"><button :class="{active:route.kind==='home'}" @click="navigate({kind:'home',title:account.name})">主屏幕</button><button @click="navigate({kind:'search',title:'搜索',query:''})">搜索</button><button @click="navigate({kind:'root',title:'媒体库'})">媒体库</button></nav>
     <section v-if="preferences.favorites.some(f => !f.hiddenOnHome)"><h2>收藏夹</h2><div class="category-grid"><article v-for="favorite in preferences.favorites.filter(f => !f.hiddenOnHome)" :key="favorite.key"><button @click="navigate(favorite.content ? { ...favorite.route, kind: 'detail' } : favorite.route)" @contextmenu.prevent="openMenu(favorite.route, undefined, favorite)"><span v-if="favorite.cover" class="favorite-art"><ServerArtwork :account="account" :path="favorite.cover" :alt="favorite.title" /></span>{{ favorite.title }}</button><button :aria-label="favorite.title + '菜单'" @click="openMenu(favorite.route, undefined, favorite)">⋯</button></article></div></section>

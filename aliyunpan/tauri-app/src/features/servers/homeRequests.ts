@@ -35,13 +35,44 @@ export function createServerHomeRequestQueue(session: AbortSignal) {
     cancel: (reason: unknown) => void
   }
   const pending: Job[] = []
+  const running = new Set<Job>()
   const activeByAccount = new Map<string, number>()
   let active = 0, activeDirectories = 0
   let preferVisible = true
+  let checkingViewport = false
+  let releasingPreview: Job | undefined
 
   session.addEventListener('abort', () => {
     for (const job of pending.splice(0)) job.cancel(session.reason)
+    for (const job of running) job.cancel(session.reason)
   }, { once: true })
+
+  function prioritiesChanged() {
+    if (session.aborted || checkingViewport || !pending.length) return
+    checkingViewport = true
+    // A single observer delivery can mark several shelves as entering or leaving.
+    queueMicrotask(() => {
+      checkingViewport = false
+      dispatch()
+      releaseOffscreenPreview()
+    })
+  }
+
+  function releaseOffscreenPreview() {
+    if (session.aborted || releasingPreview) return
+    for (const next of pending) {
+      if (next.directory || next.priority() !== 'visible') continue
+      const accountFull = (activeByAccount.get(next.accountId) ?? 0) >= maxRequestsPerAccount
+      if (!accountFull && active < maxRequests) continue
+      for (const job of running) {
+        if (job.directory || job.priority() !== 'offscreen' ||
+            (accountFull && job.accountId !== next.accountId)) continue
+        releasingPreview = job
+        job.cancel(homePreviewOutOfView)
+        return
+      }
+    }
+  }
 
   function dispatch() {
     while (!session.aborted && active < maxRequests) {
@@ -65,29 +96,56 @@ export function createServerHomeRequestQueue(session: AbortSignal) {
       if (index < 0) return
       const job = pending.splice(index, 1)[0]!
       preferVisible = !useVisible
+      running.add(job)
       active++
       if (job.directory) activeDirectories++
       activeByAccount.set(job.accountId, (activeByAccount.get(job.accountId) ?? 0) + 1)
       void job.run().finally(() => {
+        running.delete(job)
         active--
         if (job.directory) activeDirectories--
         const remaining = (activeByAccount.get(job.accountId) ?? 1) - 1
         if (remaining) activeByAccount.set(job.accountId, remaining)
         else activeByAccount.delete(job.accountId)
+        if (releasingPreview === job) {
+          releasingPreview = undefined
+          preferVisible = true
+        }
         dispatch()
+        prioritiesChanged()
       })
     }
   }
 
-  return (account: Account, route: BrowseRoute, limit: number, priority: () => HomeRequestPriority = () => 'background') => new Promise<ServerPage>((resolve, reject) => {
-    session.throwIfAborted()
-    pending.push({
-      accountId: account.id,
-      directory: route.kind === 'root',
-      priority,
-      run: () => browseHome(account, route, limit, session).then(resolve, reject),
-      cancel: reject,
+  function request(account: Account, route: BrowseRoute, limit: number, priority: () => HomeRequestPriority = () => 'background') {
+    return new Promise<ServerPage>((resolve, reject) => {
+      session.throwIfAborted()
+      const controller = new AbortController()
+      pending.push({
+        accountId: account.id,
+        directory: route.kind === 'root',
+        priority,
+        run: () => browseHome(account, route, limit, controller.signal).then(resolve, reject),
+        cancel(reason) {
+          controller.abort(reason)
+          reject(reason)
+        },
+      })
+      dispatch()
+      prioritiesChanged()
     })
+  }
+
+  function cancelAccount(accountId: string) {
+    const reason = new DOMException('Home source refreshed', 'AbortError')
+    for (let i = pending.length - 1; i >= 0; i--) {
+      if (pending[i]?.accountId === accountId) pending.splice(i, 1)[0]!.cancel(reason)
+    }
+    for (const job of running) {
+      if (job.accountId === accountId) job.cancel(reason)
+    }
     dispatch()
-  })
+  }
+
+  return Object.assign(request, { cancelAccount, prioritiesChanged })
 }
