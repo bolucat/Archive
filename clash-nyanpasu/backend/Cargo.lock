@@ -905,7 +905,7 @@ dependencies = [
  "regex",
  "rustc-hash 2.1.4",
  "shlex 2.0.1",
- "syn 3.0.10",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -1120,7 +1120,7 @@ dependencies = [
  "oneshot",
  "pastey 0.2.3",
  "portable-atomic",
- "rand 0.10.4",
+ "rand 0.10.5",
  "regress",
  "rustc-hash 2.1.4",
  "ryu-js",
@@ -1871,7 +1871,7 @@ dependencies = [
  "futures-util",
  "indexmap 2.14.2",
  "ipnet",
- "jiff 1.1.0",
+ "jiff 1.1.1",
  "nyanpasu-serde",
  "nyanpasu-utils",
  "reqwest 0.13.5",
@@ -1927,7 +1927,7 @@ dependencies = [
  "indexmap 2.14.2",
  "inventory",
  "itertools 0.15.0",
- "jiff 1.1.0",
+ "jiff 1.1.1",
  "log",
  "md-5",
  "mime",
@@ -1979,7 +1979,7 @@ dependencies = [
  "percent-encoding",
  "postcard",
  "ractor",
- "rand 0.10.4",
+ "rand 0.10.5",
  "rayon",
  "redb",
  "reqwest 0.13.5",
@@ -2413,7 +2413,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ecc2cf2521b1ad228da5c87b135855eb146b4aed7a2da389afc682c540e5d515"
 dependencies = [
  "chrono",
- "jiff 1.1.0",
+ "jiff 1.1.1",
  "serde",
 ]
 
@@ -2517,7 +2517,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d045de693cb712d0b22c6a64be5b953f67b3ce00ab5ad3dd5d8b441886ab8e1a"
 dependencies = [
  "quote",
- "syn 3.0.10",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -3546,7 +3546,7 @@ version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5e87b74024da93123949cca26cb6e366744234fdd4d7914eb3dfeab0baa82d51"
 dependencies = [
- "jiff 1.1.0",
+ "jiff 1.1.1",
  "log",
  "thiserror 2.0.21",
 ]
@@ -5621,12 +5621,12 @@ dependencies = [
 
 [[package]]
 name = "jiff"
-version = "1.1.0"
+version = "1.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "379ed44bd4e16d3926160e2b3a78b79ca0952ef5c037f124f554842ba272ef92"
+checksum = "9d5393684dfd5427b4d4082e58d89fcbf1d7ed781ccb099fa4abd2274a77c2ec"
 dependencies = [
- "jiff-core 1.1.0",
- "jiff-static 1.1.0",
+ "jiff-core 1.1.1",
+ "jiff-static 1.1.1",
  "jiff-tzdb-platform 1.0.0",
  "log",
  "portable-atomic",
@@ -5646,9 +5646,9 @@ dependencies = [
 
 [[package]]
 name = "jiff-core"
-version = "1.1.0"
+version = "1.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0df46fc314b4f458aee614afcd8676ed6cb3637413aa359d47d2646cbc038b79"
+checksum = "b1f918f02a7e79250969f68b51dd20caaf737427f9d48d66067690338cbce62c"
 dependencies = [
  "log",
 ]
@@ -5667,11 +5667,11 @@ dependencies = [
 
 [[package]]
 name = "jiff-static"
-version = "1.1.0"
+version = "1.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "27b729c549d3efb5855b3c80b0ee8ee1850d56330a127382fe2760965741c1f3"
+checksum = "b59343d353d716f83000dd6cb7aad197cdb44001e4ada78d71f93d4e57bb851b"
 dependencies = [
- "jiff-core 1.1.0",
+ "jiff-core 1.1.1",
  "proc-macro2",
  "quote",
  "syn 3.0.10",
@@ -7092,7 +7092,7 @@ dependencies = [
  "hex",
  "indexmap 2.14.2",
  "ipnet",
- "jiff 1.1.0",
+ "jiff 1.1.1",
  "json-patch",
  "language-tags",
  "nyanpasu-helper",
@@ -7168,7 +7168,7 @@ dependencies = [
  "gxhash",
  "hex",
  "indexmap 2.14.2",
- "jiff 1.1.0",
+ "jiff 1.1.1",
  "memmap2",
  "mockall",
  "nanoid",
@@ -7234,7 +7234,7 @@ dependencies = [
  "camino",
  "clash-api",
  "enumset",
- "jiff 1.1.0",
+ "jiff 1.1.1",
  "libc",
  "nyanpasu-core-metadata",
  "nyanpasu-utils",
@@ -7290,7 +7290,7 @@ name = "nyanpasu-diagnose"
 version = "0.1.0"
 dependencies = [
  "gpu-info",
- "jiff 1.1.0",
+ "jiff 1.1.1",
  "nyanpasu-config",
  "serde",
  "serde_json",
@@ -7358,7 +7358,7 @@ version = "0.1.6"
 dependencies = [
  "croner",
  "futures-util",
- "jiff 1.1.0",
+ "jiff 1.1.1",
  "ractor",
  "redb",
  "serde",
@@ -7404,7 +7404,7 @@ version = "0.1.6"
 dependencies = [
  "file-id",
  "gxhash",
- "jiff 1.1.0",
+ "jiff 1.1.1",
  "lasso",
  "ractor",
  "serde",
@@ -7433,7 +7433,7 @@ dependencies = [
  "fs-err",
  "fs4",
  "fs_extra",
- "jiff 1.1.0",
+ "jiff 1.1.1",
  "nyanpasu-config",
  "nyanpasu-contracts",
  "nyanpasu-macro",
@@ -7466,7 +7466,7 @@ dependencies = [
  "base64 0.23.1",
  "bytes",
  "getrandom 0.4.4",
- "jiff 1.1.0",
+ "jiff 1.1.1",
  "nyanpasu-config",
  "nyanpasu-contracts",
  "percent-encoding",
@@ -7608,7 +7608,7 @@ dependencies = [
  "anyhow",
  "atomicwrites",
  "backon",
- "jiff 1.1.0",
+ "jiff 1.1.1",
  "nix 0.32.0",
  "nyanpasu-utils",
  "serde",
@@ -7676,7 +7676,7 @@ dependencies = [
  "interprocess",
  "inventory",
  "ipnet",
- "jiff 1.1.0",
+ "jiff 1.1.1",
  "mockall",
  "nyanpasu-config",
  "nyanpasu-contracts",
@@ -7855,7 +7855,7 @@ dependencies = [
  "flexi_logger",
  "futures",
  "inventory",
- "jiff 1.1.0",
+ "jiff 1.1.1",
  "mlua",
  "nyanpasu-config",
  "nyanpasu-contracts",
@@ -9785,7 +9785,7 @@ dependencies = [
  "chacha20",
  "core_detect",
  "num-traits",
- "rand 0.10.4",
+ "rand 0.10.5",
  "rand_xorshift",
  "regex-syntax",
  "unarray",
@@ -9895,7 +9895,7 @@ dependencies = [
  "bytes",
  "getrandom 0.4.4",
  "lru-slab",
- "rand 0.10.4",
+ "rand 0.10.5",
  "rand_pcg",
  "ring",
  "rustc-hash 2.1.4",
@@ -9992,9 +9992,9 @@ dependencies = [
 
 [[package]]
 name = "rand"
-version = "0.10.4"
+version = "0.10.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8f6fa277c67e6ea590466f04c3fe82cb509f0864fe470643e5570de9514a9b11"
+checksum = "c3c39e495a89562f371647a166266ac5e2e5e1734a9961edbf41222eab2697d7"
 dependencies = [
  "chacha20",
  "getrandom 0.4.4",
@@ -11075,9 +11075,9 @@ checksum = "1bc711410fbe7399f390ca1c3b60ad0f53f80e95c5eb935e52268a0e2cd49acc"
 
 [[package]]
 name = "serde"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
+checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
 dependencies = [
  "serde_core",
  "serde_derive",
@@ -11124,18 +11124,18 @@ dependencies = [
 
 [[package]]
 name = "serde_core"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
+checksum = "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28"
 dependencies = [
  "serde_derive",
 ]
 
 [[package]]
 name = "serde_derive"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
+checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -11244,7 +11244,7 @@ dependencies = [
  "indexmap 1.9.3",
  "indexmap 2.14.2",
  "jiff 0.2.46",
- "jiff 1.1.0",
+ "jiff 1.1.1",
  "schemars 0.9.0",
  "schemars 1.2.2",
  "serde_core",
@@ -12556,7 +12556,7 @@ checksum = "14a226bfb8189ec4ab2c1936e66330ad06c44d9f6c54a674338208491dee177f"
 dependencies = [
  "log",
  "notify-rust",
- "rand 0.10.4",
+ "rand 0.10.5",
  "serde",
  "serde_json",
  "serde_repr",
@@ -13693,7 +13693,7 @@ dependencies = [
  "http",
  "httparse",
  "log",
- "rand 0.10.4",
+ "rand 0.10.5",
  "sha1 0.11.0",
  "thiserror 2.0.21",
 ]

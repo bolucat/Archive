@@ -61,6 +61,8 @@
     "generate:git-info": "node scripts/src/generate/generate-git-info.ts",
     "generate:completions": "node scripts/src/release/generate-completions.ts",
     "generate:data-slots": "node scripts/src/generate/extract-data-slots.ts",
+    "generate:script-types": "node scripts/src/generate/script-types/generate-script-types.ts",
+    "lint:script-types": "node scripts/src/generate/script-types/generate-script-types.ts --check",
     "generate:credits": "node scripts/src/generate/credits/generate-credits.ts",
     "generate:tray-icons": "node scripts/src/generate/tray-icons/generate-tray-icons.ts",
     "generate:manifest": "pnpm run generate:manifest:latest-version",
@@ -120,7 +122,7 @@
     "@types/node": "26.6.11",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/browser-playwright": "5.1.2",
-    "knip": "6.53.0",
+    "knip": "6.55.0",
     "lint-staged": "17.7.0",
     "npm-run-all2": "9.1.0",
     "oxlint": "1.97.0",
@@ -152,8 +154,8 @@
     "tailwind-merge": "3.7.3",
     "react-use": "17.6.1"
   },
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.28.0",
   "engines": {
-    "node": "26.14.0"
+    "node": "26.15.0"
   }
 }
