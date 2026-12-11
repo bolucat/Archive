@@ -58,6 +58,16 @@ const customStyle = () => document.getElementById('custom-theme')?.innerHTML
 const press = (locator: { element: () => Element }) =>
   (locator.element() as HTMLElement).click()
 
+type View = Awaited<ReturnType<typeof renderPage>>['view']
+
+// Opens the chip select named `label` and presses its option `option`.
+async function pick(view: View, label: string, option: string) {
+  press(view.getByRole('combobox', { name: label }))
+  const choice = view.getByRole('option', { name: option })
+  await expect.element(choice).toBeInTheDocument()
+  press(choice)
+}
+
 async function renderPage(
   onTestFinished: (fn: () => void | Promise<void>) => void,
 ) {
@@ -92,21 +102,19 @@ async function renderPage(
     discard: page.getByRole('button', {
       name: m.settings_user_interface_theme_discard(),
     }),
-    dockStatus: () =>
-      document.querySelector(
-        '[data-slot="theme-save-dock"] [data-slot="action-swap-text"]',
-      )?.textContent ?? null,
+    dockVisible: () =>
+      document.querySelector('[data-slot="theme-save-dock"]') !== null,
   }
 }
 
 test('editing previews on the mockups and leaves the app theme alone', async ({
   onTestFinished,
 }) => {
-  const { view, hex, apply, dockStatus } = await renderPage(onTestFinished)
+  const { view, hex, apply, dockVisible } = await renderPage(onTestFinished)
 
   // The saved color differs from the picker's lowercase hex only in case,
   // so there is nothing to save and no dock.
-  expect(dockStatus()).toBeNull()
+  expect(dockVisible()).toBe(false)
   expect(
     view
       .getByRole('radio', {
@@ -123,33 +131,33 @@ test('editing previews on the mockups and leaves the app theme alone', async ({
   await hex.fill('#00ff00')
 
   await expect.poll(mockup).not.toBe(before)
-  await expect.poll(dockStatus).toBe(m.settings_user_interface_theme_unsaved())
+  await expect.poll(dockVisible).toBe(true)
   await expect.element(apply).toBeEnabled()
   expect(customStyle()).toBe(createTheme(SAVED).cssVars)
   expect(backend.save).not.toHaveBeenCalled()
 })
 
-test('Apply saves every changed option in one patch, then the dock confirms and leaves', async ({
+test('Apply saves every changed option in one patch, then the dock leaves', async ({
   onTestFinished,
 }) => {
-  const { view, apply, dockStatus } = await renderPage(onTestFinished)
+  const { view, apply, dockVisible } = await renderPage(onTestFinished)
 
   press(
     view.getByRole('radio', {
       name: m.settings_user_interface_theme_style_fruit_salad(),
     }),
   )
-  press(
-    view.getByRole('radio', {
-      name: m.settings_user_interface_theme_contrast_high(),
-    }),
+  await pick(
+    view,
+    m.settings_user_interface_theme_contrast_label(),
+    m.settings_user_interface_theme_contrast_high(),
   )
-  press(
-    view.getByRole('radio', {
-      name: m.settings_user_interface_theme_spec_2021(),
-    }),
+  await pick(
+    view,
+    m.settings_user_interface_theme_spec_label(),
+    m.settings_user_interface_theme_spec_2021(),
   )
-  await expect.poll(dockStatus).toBe(m.settings_user_interface_theme_unsaved())
+  await expect.poll(dockVisible).toBe(true)
 
   await apply.click()
 
@@ -171,22 +179,21 @@ test('Apply saves every changed option in one patch, then the dock confirms and 
       specVersion: '2021',
     }).cssVars,
   )
-  await expect.poll(dockStatus).toBe(m.settings_user_interface_theme_applied())
-  await expect.poll(dockStatus, { timeout: 4000 }).toBeNull()
+  await expect.poll(dockVisible).toBe(false)
 })
 
 test('Discard drops the draft and the dock leaves', async ({
   onTestFinished,
 }) => {
-  const { hex, apply, discard, dockStatus } = await renderPage(onTestFinished)
+  const { hex, apply, discard, dockVisible } = await renderPage(onTestFinished)
 
   await hex.fill('#00ff00')
   await expect.element(apply).toBeEnabled()
 
   await discard.click()
 
-  // Nothing is left to save or confirm, so the dock leaves.
-  await expect.poll(dockStatus).toBeNull()
+  // Nothing is left to save, so the dock leaves.
+  await expect.poll(dockVisible).toBe(false)
   await expect
     .poll(() => (hex.element() as HTMLInputElement).value)
     .toBe('#1867c0')
@@ -196,7 +203,7 @@ test('Discard drops the draft and the dock leaves', async ({
 test('a failed save reports the error and keeps the draft', async ({
   onTestFinished,
 }) => {
-  const { hex, apply, dockStatus } = await renderPage(onTestFinished)
+  const { hex, apply, dockVisible } = await renderPage(onTestFinished)
   backend.save.mockRejectedValue(new Error('boom'))
 
   await hex.fill('#00ff00')
@@ -204,8 +211,8 @@ test('a failed save reports the error and keeps the draft', async ({
 
   await expect.poll(() => notify.mock.calls.length).toBe(1)
   await expect.element(apply).toBeEnabled()
-  // The status rolls back from "Applying…" once the save has failed.
-  await expect.poll(dockStatus).toBe(m.settings_user_interface_theme_unsaved())
+  // The dock stays, since the draft is still there to save.
+  await expect.poll(dockVisible).toBe(true)
   expect((hex.element() as HTMLInputElement).value).toBe('#00ff00')
   expect(customStyle()).toBe(createTheme(SAVED).cssVars)
 })

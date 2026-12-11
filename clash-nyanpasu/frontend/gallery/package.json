@@ -17,14 +17,14 @@
     "@nyanpasu/ui": "workspace:^",
     "@nyanpasu/utils": "workspace:^",
     "class-variance-authority": "0.7.1",
-    "es-toolkit": "1.53.2",
+    "es-toolkit": "1.54.0",
     "motion": "15.0.2",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@csstools/normalize.css": "12.1.1",
-    "@iconify/json": "2.2.567",
+    "@iconify/json": "2.2.568",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
