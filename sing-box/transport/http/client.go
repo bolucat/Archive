@@ -28,8 +28,6 @@ import (
 	M "github.com/sagernet/sing/common/metadata"
 	N "github.com/sagernet/sing/common/network"
 	aTLS "github.com/sagernet/sing/common/tls"
-
-	"golang.org/x/net/http2"
 )
 
 type tlsDialer interface {
@@ -55,7 +53,7 @@ type ClientOptions struct {
 
 type http3Client interface {
 	DialContext(ctx context.Context, destination M.Socksaddr) (net.Conn, error)
-	OpenTunnel(ctx context.Context, request tunnelRequest) (DatagramStream, error)
+	OpenTunnel(ctx context.Context, request *ClientTunnelRequest) (DatagramStream, error)
 	CloseIdleConnections()
 	ResetConnection()
 	Close() error
@@ -98,7 +96,7 @@ func NewClientWithTLS(ctx context.Context, logger logger.ContextLogger, outbound
 		if options.Version == 1 {
 			tlsOptions.ALPN = []string{"http/1.1"}
 		} else {
-			tlsOptions.ALPN = []string{http2.NextProtoTLS, "http/1.1"}
+			tlsOptions.ALPN = []string{"h2", "http/1.1"}
 		}
 	}
 	baseTLSConfig, err := tls.NewClientWithOptions(tls.ClientOptions{
@@ -121,6 +119,7 @@ func NewClientWithTLS(ctx context.Context, logger logger.ContextLogger, outbound
 		}
 		if options.Version == 3 {
 			http3TLSConfig := baseTLSConfig.Clone()
+			http3TLSConfig.SetHandshakeTimeout(tlsOptions.HandshakeTimeout.Build())
 			if alpnIsDefault {
 				http3TLSConfig.SetNextProtos([]string{"h3"})
 			}
@@ -161,14 +160,13 @@ func NewClient(options ClientOptions) (*Client, error) {
 		client.http1Dialer = client.dialer
 	}
 	if dialer, isTLSDialer := options.Dialer.(tlsDialer); isTLSDialer && client.version >= 2 {
-		http2Transport, err := httpclient.ConfigureHTTP2Transport(options.HTTP2Options)
+		http2Client, err := http2client.NewTunnelClient(httpclient.NewHTTP2Config(options.HTTP2Options), func(ctx context.Context) (net.Conn, bool, error) {
+			return client.dialHTTP2(ctx, dialer)
+		})
 		if err != nil {
 			return nil, err
 		}
-		http2Transport.DisableCompression = true
-		client.http2 = http2client.NewClient(http2Transport, func(ctx context.Context) (net.Conn, bool, error) {
-			return client.dialHTTP2(ctx, dialer)
-		})
+		client.http2 = http2Client
 	} else if client.version == 2 && options.DisableVersionFallback {
 		return nil, E.New("HTTP/2 requires TLS")
 	}
@@ -410,10 +408,9 @@ func (c *Client) ListenPacket(ctx context.Context, destination M.Socksaddr) (net
 }
 
 func (c *Client) listenPacket(ctx context.Context, destination M.Socksaddr) (N.PacketConn, error) {
-	conn, stream, err := c.openTunnel(ctx, tunnelRequest{
-		protocol:    connectUDPProtocol,
-		url:         connectUDPURL(destination),
-		destination: destination,
+	conn, stream, err := c.openTunnel(ctx, &ClientTunnelRequest{
+		protocol: connectUDPProtocol,
+		url:      connectUDPURL(destination),
 	})
 	if err != nil {
 		return nil, err

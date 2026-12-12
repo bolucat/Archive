@@ -41,6 +41,7 @@ import { Route as mainMainProxiesIndexRouteImport } from './pages/(main)/main/pr
 import { Route as mainMainRulesIndexRouteImport } from './pages/(main)/main/rules/index'
 import { Route as mainMainSettingsIndexRouteImport } from './pages/(main)/main/settings/index'
 import { Route as mainMainSettingsAboutRouteRouteImport } from './pages/(main)/main/settings/about/route'
+import { Route as mainMainSettingsSyncRouteRouteImport } from './pages/(main)/main/settings/sync/route'
 import { Route as mainMainTopologyIndexRouteImport } from './pages/(main)/main/topology/index'
 import { Route as trayMenuTrayMenuProxiesIndexRouteImport } from './pages/(tray-menu)/tray-menu/proxies/index'
 import { Route as trayMenuTrayMenuProxiesGroupRouteRouteImport } from './pages/(tray-menu)/tray-menu/proxies/group/route'
@@ -53,6 +54,7 @@ import { Route as mainMainProvidersRulesKeyRouteImport } from './pages/(main)/ma
 import { Route as mainMainProxiesGroupNameRouteImport } from './pages/(main)/main/proxies/group/$name'
 import { Route as mainMainRulesListIndexRouteImport } from './pages/(main)/main/rules/list/index'
 import { Route as mainMainSettingsAboutIndexRouteImport } from './pages/(main)/main/settings/about/index'
+import { Route as mainMainSettingsAboutCreditsRouteRouteImport } from './pages/(main)/main/settings/about/credits/route'
 import { Route as mainMainSettingsAboutDeveloperDebugRouteRouteImport } from './pages/(main)/main/settings/about/developer-debug/route'
 import { Route as mainMainSettingsClashDnsRouteRouteImport } from './pages/(main)/main/settings/clash/dns/route'
 import { Route as mainMainSettingsClashNetworkRouteRouteImport } from './pages/(main)/main/settings/clash/network/route'
@@ -87,6 +89,7 @@ import { Route as mainMainSettingsNyanpasuShortcutsIndexRouteImport } from './pa
 import { Route as mainMainSettingsNyanpasuStorageIndexRouteImport } from './pages/(main)/main/settings/nyanpasu/storage/index'
 import { Route as mainMainSettingsNyanpasuTrayIndexRouteImport } from './pages/(main)/main/settings/nyanpasu/tray/index'
 import { Route as mainMainSettingsNyanpasuWidgetIndexRouteImport } from './pages/(main)/main/settings/nyanpasu/widget/index'
+import { Route as mainMainSettingsSyncConflictsIndexRouteImport } from './pages/(main)/main/settings/sync/conflicts/index'
 import { Route as mainMainSettingsSystemProxyIndexRouteImport } from './pages/(main)/main/settings/system/proxy/index'
 import { Route as mainMainSettingsSystemServiceIndexRouteImport } from './pages/(main)/main/settings/system/service/index'
 import { Route as mainMainSettingsClashDnsBasicIndexRouteImport } from './pages/(main)/main/settings/clash/dns/basic/index'
@@ -103,6 +106,7 @@ import { Route as mainMainSettingsNyanpasuInterfaceThemeIndexRouteImport } from 
 import { Route as mainMainSettingsNyanpasuTrayIconIndexRouteImport } from './pages/(main)/main/settings/nyanpasu/tray/icon/index'
 import { Route as mainMainSettingsSystemProxyGuardIndexRouteImport } from './pages/(main)/main/settings/system/proxy/guard/index'
 import { Route as mainMainSettingsSystemProxyNetworkRulesIndexRouteImport } from './pages/(main)/main/settings/system/proxy/network-rules/index'
+import { Route as mainMainSettingsAboutCreditsSourcePackageIndexRouteImport } from './pages/(main)/main/settings/about/credits/$source/$package/index'
 
 const mainRouteRoute = mainRouteRouteImport.update({
   id: '/(main)',
@@ -273,6 +277,12 @@ const mainMainSettingsAboutRouteRoute =
     path: '/about',
     getParentRoute: () => mainMainSettingsRouteRoute,
   } as any)
+const mainMainSettingsSyncRouteRoute =
+  mainMainSettingsSyncRouteRouteImport.update({
+    id: '/sync',
+    path: '/sync',
+    getParentRoute: () => mainMainSettingsRouteRoute,
+  } as any)
 const mainMainTopologyIndexRoute = mainMainTopologyIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -342,6 +352,12 @@ const mainMainSettingsAboutIndexRoute =
     path: '/',
     getParentRoute: () => mainMainSettingsAboutRouteRoute,
   } as any)
+const mainMainSettingsAboutCreditsRouteRoute =
+  mainMainSettingsAboutCreditsRouteRouteImport.update({
+    id: '/credits',
+    path: '/credits',
+    getParentRoute: () => mainMainSettingsAboutRouteRoute,
+  } as any)
 const mainMainSettingsAboutDeveloperDebugRouteRoute =
   mainMainSettingsAboutDeveloperDebugRouteRouteImport.update({
     id: '/developer-debug',
@@ -380,9 +396,9 @@ const mainMainSettingsNyanpasuTrayRouteRoute =
   } as any)
 const mainMainSettingsSyncIndexRoute =
   mainMainSettingsSyncIndexRouteImport.update({
-    id: '/sync/',
-    path: '/sync/',
-    getParentRoute: () => mainMainSettingsRouteRoute,
+    id: '/',
+    path: '/',
+    getParentRoute: () => mainMainSettingsSyncRouteRoute,
   } as any)
 const mainMainSettingsSystemProxyRouteRoute =
   mainMainSettingsSystemProxyRouteRouteImport.update({
@@ -440,9 +456,9 @@ const mainMainProfilesFolderFolderIdIndexRoute =
   } as any)
 const mainMainSettingsAboutCreditsIndexRoute =
   mainMainSettingsAboutCreditsIndexRouteImport.update({
-    id: '/credits/',
-    path: '/credits/',
-    getParentRoute: () => mainMainSettingsAboutRouteRoute,
+    id: '/',
+    path: '/',
+    getParentRoute: () => mainMainSettingsAboutCreditsRouteRoute,
   } as any)
 const mainMainSettingsAboutDeveloperDebugIndexRoute =
   mainMainSettingsAboutDeveloperDebugIndexRouteImport.update({
@@ -546,6 +562,12 @@ const mainMainSettingsNyanpasuWidgetIndexRoute =
     path: '/nyanpasu/widget/',
     getParentRoute: () => mainMainSettingsRouteRoute,
   } as any)
+const mainMainSettingsSyncConflictsIndexRoute =
+  mainMainSettingsSyncConflictsIndexRouteImport.update({
+    id: '/conflicts/',
+    path: '/conflicts/',
+    getParentRoute: () => mainMainSettingsSyncRouteRoute,
+  } as any)
 const mainMainSettingsSystemProxyIndexRoute =
   mainMainSettingsSystemProxyIndexRouteImport.update({
     id: '/',
@@ -642,6 +664,12 @@ const mainMainSettingsSystemProxyNetworkRulesIndexRoute =
     path: '/network-rules/',
     getParentRoute: () => mainMainSettingsSystemProxyRouteRoute,
   } as any)
+const mainMainSettingsAboutCreditsSourcePackageIndexRoute =
+  mainMainSettingsAboutCreditsSourcePackageIndexRouteImport.update({
+    id: '/$source/$package/',
+    path: '/$source/$package/',
+    getParentRoute: () => mainMainSettingsAboutCreditsRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof mainRouteRouteWithChildren
@@ -664,6 +692,7 @@ export interface FileRoutesByFullPath {
   '/main/profiles/global': typeof mainMainProfilesGlobalRouteRoute
   '/main/profiles/inspect': typeof mainMainProfilesInspectRouteRoute
   '/main/settings/about': typeof mainMainSettingsAboutRouteRouteWithChildren
+  '/main/settings/sync': typeof mainMainSettingsSyncRouteRouteWithChildren
   '/tray-menu/proxies/group': typeof trayMenuTrayMenuProxiesGroupRouteRouteWithChildren
   '/editor/css/': typeof editorEditorCssIndexRoute
   '/editor/dns-hosts/': typeof editorEditorDnsHostsIndexRoute
@@ -679,6 +708,7 @@ export interface FileRoutesByFullPath {
   '/main/settings/': typeof mainMainSettingsIndexRoute
   '/main/topology/': typeof mainMainTopologyIndexRoute
   '/tray-menu/proxies/': typeof trayMenuTrayMenuProxiesIndexRoute
+  '/main/settings/about/credits': typeof mainMainSettingsAboutCreditsRouteRouteWithChildren
   '/main/settings/about/developer-debug': typeof mainMainSettingsAboutDeveloperDebugRouteRouteWithChildren
   '/main/settings/clash/dns': typeof mainMainSettingsClashDnsRouteRouteWithChildren
   '/main/settings/clash/network': typeof mainMainSettingsClashNetworkRouteRouteWithChildren
@@ -722,6 +752,7 @@ export interface FileRoutesByFullPath {
   '/main/settings/nyanpasu/storage/': typeof mainMainSettingsNyanpasuStorageIndexRoute
   '/main/settings/nyanpasu/tray/': typeof mainMainSettingsNyanpasuTrayIndexRoute
   '/main/settings/nyanpasu/widget/': typeof mainMainSettingsNyanpasuWidgetIndexRoute
+  '/main/settings/sync/conflicts/': typeof mainMainSettingsSyncConflictsIndexRoute
   '/main/settings/system/proxy/': typeof mainMainSettingsSystemProxyIndexRoute
   '/main/settings/system/service/': typeof mainMainSettingsSystemServiceIndexRoute
   '/main/settings/clash/dns/basic/': typeof mainMainSettingsClashDnsBasicIndexRoute
@@ -738,6 +769,7 @@ export interface FileRoutesByFullPath {
   '/main/settings/nyanpasu/tray/icon/': typeof mainMainSettingsNyanpasuTrayIconIndexRoute
   '/main/settings/system/proxy/guard/': typeof mainMainSettingsSystemProxyGuardIndexRoute
   '/main/settings/system/proxy/network-rules/': typeof mainMainSettingsSystemProxyNetworkRulesIndexRoute
+  '/main/settings/about/credits/$source/$package/': typeof mainMainSettingsAboutCreditsSourcePackageIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof mainRouteRouteWithChildren
@@ -798,6 +830,7 @@ export interface FileRoutesByTo {
   '/main/settings/nyanpasu/storage': typeof mainMainSettingsNyanpasuStorageIndexRoute
   '/main/settings/nyanpasu/tray': typeof mainMainSettingsNyanpasuTrayIndexRoute
   '/main/settings/nyanpasu/widget': typeof mainMainSettingsNyanpasuWidgetIndexRoute
+  '/main/settings/sync/conflicts': typeof mainMainSettingsSyncConflictsIndexRoute
   '/main/settings/system/proxy': typeof mainMainSettingsSystemProxyIndexRoute
   '/main/settings/system/service': typeof mainMainSettingsSystemServiceIndexRoute
   '/main/settings/clash/dns/basic': typeof mainMainSettingsClashDnsBasicIndexRoute
@@ -814,6 +847,7 @@ export interface FileRoutesByTo {
   '/main/settings/nyanpasu/tray/icon': typeof mainMainSettingsNyanpasuTrayIconIndexRoute
   '/main/settings/system/proxy/guard': typeof mainMainSettingsSystemProxyGuardIndexRoute
   '/main/settings/system/proxy/network-rules': typeof mainMainSettingsSystemProxyNetworkRulesIndexRoute
+  '/main/settings/about/credits/$source/$package': typeof mainMainSettingsAboutCreditsSourcePackageIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -837,6 +871,7 @@ export interface FileRoutesById {
   '/(main)/main/profiles/global': typeof mainMainProfilesGlobalRouteRoute
   '/(main)/main/profiles/inspect': typeof mainMainProfilesInspectRouteRoute
   '/(main)/main/settings/about': typeof mainMainSettingsAboutRouteRouteWithChildren
+  '/(main)/main/settings/sync': typeof mainMainSettingsSyncRouteRouteWithChildren
   '/(tray-menu)/tray-menu/proxies/group': typeof trayMenuTrayMenuProxiesGroupRouteRouteWithChildren
   '/(editor)/editor/css/': typeof editorEditorCssIndexRoute
   '/(editor)/editor/dns-hosts/': typeof editorEditorDnsHostsIndexRoute
@@ -852,6 +887,7 @@ export interface FileRoutesById {
   '/(main)/main/settings/': typeof mainMainSettingsIndexRoute
   '/(main)/main/topology/': typeof mainMainTopologyIndexRoute
   '/(tray-menu)/tray-menu/proxies/': typeof trayMenuTrayMenuProxiesIndexRoute
+  '/(main)/main/settings/about/credits': typeof mainMainSettingsAboutCreditsRouteRouteWithChildren
   '/(main)/main/settings/about/developer-debug': typeof mainMainSettingsAboutDeveloperDebugRouteRouteWithChildren
   '/(main)/main/settings/clash/dns': typeof mainMainSettingsClashDnsRouteRouteWithChildren
   '/(main)/main/settings/clash/network': typeof mainMainSettingsClashNetworkRouteRouteWithChildren
@@ -895,6 +931,7 @@ export interface FileRoutesById {
   '/(main)/main/settings/nyanpasu/storage/': typeof mainMainSettingsNyanpasuStorageIndexRoute
   '/(main)/main/settings/nyanpasu/tray/': typeof mainMainSettingsNyanpasuTrayIndexRoute
   '/(main)/main/settings/nyanpasu/widget/': typeof mainMainSettingsNyanpasuWidgetIndexRoute
+  '/(main)/main/settings/sync/conflicts/': typeof mainMainSettingsSyncConflictsIndexRoute
   '/(main)/main/settings/system/proxy/': typeof mainMainSettingsSystemProxyIndexRoute
   '/(main)/main/settings/system/service/': typeof mainMainSettingsSystemServiceIndexRoute
   '/(main)/main/settings/clash/dns/basic/': typeof mainMainSettingsClashDnsBasicIndexRoute
@@ -911,6 +948,7 @@ export interface FileRoutesById {
   '/(main)/main/settings/nyanpasu/tray/icon/': typeof mainMainSettingsNyanpasuTrayIconIndexRoute
   '/(main)/main/settings/system/proxy/guard/': typeof mainMainSettingsSystemProxyGuardIndexRoute
   '/(main)/main/settings/system/proxy/network-rules/': typeof mainMainSettingsSystemProxyNetworkRulesIndexRoute
+  '/(main)/main/settings/about/credits/$source/$package/': typeof mainMainSettingsAboutCreditsSourcePackageIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -935,6 +973,7 @@ export interface FileRouteTypes {
     | '/main/profiles/global'
     | '/main/profiles/inspect'
     | '/main/settings/about'
+    | '/main/settings/sync'
     | '/tray-menu/proxies/group'
     | '/editor/css/'
     | '/editor/dns-hosts/'
@@ -950,6 +989,7 @@ export interface FileRouteTypes {
     | '/main/settings/'
     | '/main/topology/'
     | '/tray-menu/proxies/'
+    | '/main/settings/about/credits'
     | '/main/settings/about/developer-debug'
     | '/main/settings/clash/dns'
     | '/main/settings/clash/network'
@@ -993,6 +1033,7 @@ export interface FileRouteTypes {
     | '/main/settings/nyanpasu/storage/'
     | '/main/settings/nyanpasu/tray/'
     | '/main/settings/nyanpasu/widget/'
+    | '/main/settings/sync/conflicts/'
     | '/main/settings/system/proxy/'
     | '/main/settings/system/service/'
     | '/main/settings/clash/dns/basic/'
@@ -1009,6 +1050,7 @@ export interface FileRouteTypes {
     | '/main/settings/nyanpasu/tray/icon/'
     | '/main/settings/system/proxy/guard/'
     | '/main/settings/system/proxy/network-rules/'
+    | '/main/settings/about/credits/$source/$package/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1069,6 +1111,7 @@ export interface FileRouteTypes {
     | '/main/settings/nyanpasu/storage'
     | '/main/settings/nyanpasu/tray'
     | '/main/settings/nyanpasu/widget'
+    | '/main/settings/sync/conflicts'
     | '/main/settings/system/proxy'
     | '/main/settings/system/service'
     | '/main/settings/clash/dns/basic'
@@ -1085,6 +1128,7 @@ export interface FileRouteTypes {
     | '/main/settings/nyanpasu/tray/icon'
     | '/main/settings/system/proxy/guard'
     | '/main/settings/system/proxy/network-rules'
+    | '/main/settings/about/credits/$source/$package'
   id:
     | '__root__'
     | '/(main)'
@@ -1107,6 +1151,7 @@ export interface FileRouteTypes {
     | '/(main)/main/profiles/global'
     | '/(main)/main/profiles/inspect'
     | '/(main)/main/settings/about'
+    | '/(main)/main/settings/sync'
     | '/(tray-menu)/tray-menu/proxies/group'
     | '/(editor)/editor/css/'
     | '/(editor)/editor/dns-hosts/'
@@ -1122,6 +1167,7 @@ export interface FileRouteTypes {
     | '/(main)/main/settings/'
     | '/(main)/main/topology/'
     | '/(tray-menu)/tray-menu/proxies/'
+    | '/(main)/main/settings/about/credits'
     | '/(main)/main/settings/about/developer-debug'
     | '/(main)/main/settings/clash/dns'
     | '/(main)/main/settings/clash/network'
@@ -1165,6 +1211,7 @@ export interface FileRouteTypes {
     | '/(main)/main/settings/nyanpasu/storage/'
     | '/(main)/main/settings/nyanpasu/tray/'
     | '/(main)/main/settings/nyanpasu/widget/'
+    | '/(main)/main/settings/sync/conflicts/'
     | '/(main)/main/settings/system/proxy/'
     | '/(main)/main/settings/system/service/'
     | '/(main)/main/settings/clash/dns/basic/'
@@ -1181,6 +1228,7 @@ export interface FileRouteTypes {
     | '/(main)/main/settings/nyanpasu/tray/icon/'
     | '/(main)/main/settings/system/proxy/guard/'
     | '/(main)/main/settings/system/proxy/network-rules/'
+    | '/(main)/main/settings/about/credits/$source/$package/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1416,6 +1464,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof mainMainSettingsAboutRouteRouteImport
       parentRoute: typeof mainMainSettingsRouteRoute
     }
+    '/(main)/main/settings/sync': {
+      id: '/(main)/main/settings/sync'
+      path: '/sync'
+      fullPath: '/main/settings/sync'
+      preLoaderRoute: typeof mainMainSettingsSyncRouteRouteImport
+      parentRoute: typeof mainMainSettingsRouteRoute
+    }
     '/(main)/main/topology/': {
       id: '/(main)/main/topology/'
       path: '/'
@@ -1500,6 +1555,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof mainMainSettingsAboutIndexRouteImport
       parentRoute: typeof mainMainSettingsAboutRouteRoute
     }
+    '/(main)/main/settings/about/credits': {
+      id: '/(main)/main/settings/about/credits'
+      path: '/credits'
+      fullPath: '/main/settings/about/credits'
+      preLoaderRoute: typeof mainMainSettingsAboutCreditsRouteRouteImport
+      parentRoute: typeof mainMainSettingsAboutRouteRoute
+    }
     '/(main)/main/settings/about/developer-debug': {
       id: '/(main)/main/settings/about/developer-debug'
       path: '/developer-debug'
@@ -1544,10 +1606,10 @@ declare module '@tanstack/react-router' {
     }
     '/(main)/main/settings/sync/': {
       id: '/(main)/main/settings/sync/'
-      path: '/sync'
+      path: '/'
       fullPath: '/main/settings/sync/'
       preLoaderRoute: typeof mainMainSettingsSyncIndexRouteImport
-      parentRoute: typeof mainMainSettingsRouteRoute
+      parentRoute: typeof mainMainSettingsSyncRouteRoute
     }
     '/(main)/main/settings/system/proxy': {
       id: '/(main)/main/settings/system/proxy'
@@ -1614,10 +1676,10 @@ declare module '@tanstack/react-router' {
     }
     '/(main)/main/settings/about/credits/': {
       id: '/(main)/main/settings/about/credits/'
-      path: '/credits'
+      path: '/'
       fullPath: '/main/settings/about/credits/'
       preLoaderRoute: typeof mainMainSettingsAboutCreditsIndexRouteImport
-      parentRoute: typeof mainMainSettingsAboutRouteRoute
+      parentRoute: typeof mainMainSettingsAboutCreditsRouteRoute
     }
     '/(main)/main/settings/about/developer-debug/': {
       id: '/(main)/main/settings/about/developer-debug/'
@@ -1738,6 +1800,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof mainMainSettingsNyanpasuWidgetIndexRouteImport
       parentRoute: typeof mainMainSettingsRouteRoute
     }
+    '/(main)/main/settings/sync/conflicts/': {
+      id: '/(main)/main/settings/sync/conflicts/'
+      path: '/conflicts'
+      fullPath: '/main/settings/sync/conflicts/'
+      preLoaderRoute: typeof mainMainSettingsSyncConflictsIndexRouteImport
+      parentRoute: typeof mainMainSettingsSyncRouteRoute
+    }
     '/(main)/main/settings/system/proxy/': {
       id: '/(main)/main/settings/system/proxy/'
       path: '/'
@@ -1849,6 +1918,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/main/settings/system/proxy/network-rules/'
       preLoaderRoute: typeof mainMainSettingsSystemProxyNetworkRulesIndexRouteImport
       parentRoute: typeof mainMainSettingsSystemProxyRouteRoute
+    }
+    '/(main)/main/settings/about/credits/$source/$package/': {
+      id: '/(main)/main/settings/about/credits/$source/$package/'
+      path: '/$source/$package'
+      fullPath: '/main/settings/about/credits/$source/$package/'
+      preLoaderRoute: typeof mainMainSettingsAboutCreditsSourcePackageIndexRouteImport
+      parentRoute: typeof mainMainSettingsAboutCreditsRouteRoute
     }
   }
 }
@@ -1966,6 +2042,24 @@ const mainMainRulesRouteRouteChildren: mainMainRulesRouteRouteChildren = {
 const mainMainRulesRouteRouteWithChildren =
   mainMainRulesRouteRoute._addFileChildren(mainMainRulesRouteRouteChildren)
 
+interface mainMainSettingsAboutCreditsRouteRouteChildren {
+  mainMainSettingsAboutCreditsIndexRoute: typeof mainMainSettingsAboutCreditsIndexRoute
+  mainMainSettingsAboutCreditsSourcePackageIndexRoute: typeof mainMainSettingsAboutCreditsSourcePackageIndexRoute
+}
+
+const mainMainSettingsAboutCreditsRouteRouteChildren: mainMainSettingsAboutCreditsRouteRouteChildren =
+  {
+    mainMainSettingsAboutCreditsIndexRoute:
+      mainMainSettingsAboutCreditsIndexRoute,
+    mainMainSettingsAboutCreditsSourcePackageIndexRoute:
+      mainMainSettingsAboutCreditsSourcePackageIndexRoute,
+  }
+
+const mainMainSettingsAboutCreditsRouteRouteWithChildren =
+  mainMainSettingsAboutCreditsRouteRoute._addFileChildren(
+    mainMainSettingsAboutCreditsRouteRouteChildren,
+  )
+
 interface mainMainSettingsAboutDeveloperDebugRouteRouteChildren {
   mainMainSettingsAboutDeveloperDebugIndexRoute: typeof mainMainSettingsAboutDeveloperDebugIndexRoute
 }
@@ -1982,19 +2076,19 @@ const mainMainSettingsAboutDeveloperDebugRouteRouteWithChildren =
   )
 
 interface mainMainSettingsAboutRouteRouteChildren {
+  mainMainSettingsAboutCreditsRouteRoute: typeof mainMainSettingsAboutCreditsRouteRouteWithChildren
   mainMainSettingsAboutDeveloperDebugRouteRoute: typeof mainMainSettingsAboutDeveloperDebugRouteRouteWithChildren
   mainMainSettingsAboutIndexRoute: typeof mainMainSettingsAboutIndexRoute
-  mainMainSettingsAboutCreditsIndexRoute: typeof mainMainSettingsAboutCreditsIndexRoute
   mainMainSettingsAboutUpdatesIndexRoute: typeof mainMainSettingsAboutUpdatesIndexRoute
 }
 
 const mainMainSettingsAboutRouteRouteChildren: mainMainSettingsAboutRouteRouteChildren =
   {
+    mainMainSettingsAboutCreditsRouteRoute:
+      mainMainSettingsAboutCreditsRouteRouteWithChildren,
     mainMainSettingsAboutDeveloperDebugRouteRoute:
       mainMainSettingsAboutDeveloperDebugRouteRouteWithChildren,
     mainMainSettingsAboutIndexRoute: mainMainSettingsAboutIndexRoute,
-    mainMainSettingsAboutCreditsIndexRoute:
-      mainMainSettingsAboutCreditsIndexRoute,
     mainMainSettingsAboutUpdatesIndexRoute:
       mainMainSettingsAboutUpdatesIndexRoute,
   }
@@ -2002,6 +2096,23 @@ const mainMainSettingsAboutRouteRouteChildren: mainMainSettingsAboutRouteRouteCh
 const mainMainSettingsAboutRouteRouteWithChildren =
   mainMainSettingsAboutRouteRoute._addFileChildren(
     mainMainSettingsAboutRouteRouteChildren,
+  )
+
+interface mainMainSettingsSyncRouteRouteChildren {
+  mainMainSettingsSyncIndexRoute: typeof mainMainSettingsSyncIndexRoute
+  mainMainSettingsSyncConflictsIndexRoute: typeof mainMainSettingsSyncConflictsIndexRoute
+}
+
+const mainMainSettingsSyncRouteRouteChildren: mainMainSettingsSyncRouteRouteChildren =
+  {
+    mainMainSettingsSyncIndexRoute: mainMainSettingsSyncIndexRoute,
+    mainMainSettingsSyncConflictsIndexRoute:
+      mainMainSettingsSyncConflictsIndexRoute,
+  }
+
+const mainMainSettingsSyncRouteRouteWithChildren =
+  mainMainSettingsSyncRouteRoute._addFileChildren(
+    mainMainSettingsSyncRouteRouteChildren,
   )
 
 interface mainMainSettingsClashDnsRouteRouteChildren {
@@ -2137,6 +2248,7 @@ const mainMainSettingsSystemProxyRouteRouteWithChildren =
 
 interface mainMainSettingsRouteRouteChildren {
   mainMainSettingsAboutRouteRoute: typeof mainMainSettingsAboutRouteRouteWithChildren
+  mainMainSettingsSyncRouteRoute: typeof mainMainSettingsSyncRouteRouteWithChildren
   mainMainSettingsIndexRoute: typeof mainMainSettingsIndexRoute
   mainMainSettingsClashDnsRouteRoute: typeof mainMainSettingsClashDnsRouteRouteWithChildren
   mainMainSettingsClashNetworkRouteRoute: typeof mainMainSettingsClashNetworkRouteRouteWithChildren
@@ -2144,7 +2256,6 @@ interface mainMainSettingsRouteRouteChildren {
   mainMainSettingsNyanpasuInterfaceRouteRoute: typeof mainMainSettingsNyanpasuInterfaceRouteRouteWithChildren
   mainMainSettingsNyanpasuTrayRouteRoute: typeof mainMainSettingsNyanpasuTrayRouteRouteWithChildren
   mainMainSettingsSystemProxyRouteRoute: typeof mainMainSettingsSystemProxyRouteRouteWithChildren
-  mainMainSettingsSyncIndexRoute: typeof mainMainSettingsSyncIndexRoute
   mainMainSettingsClashControlIndexRoute: typeof mainMainSettingsClashControlIndexRoute
   mainMainSettingsClashCoreManagerIndexRoute: typeof mainMainSettingsClashCoreManagerIndexRoute
   mainMainSettingsClashCoreIndexRoute: typeof mainMainSettingsClashCoreIndexRoute
@@ -2160,6 +2271,7 @@ interface mainMainSettingsRouteRouteChildren {
 
 const mainMainSettingsRouteRouteChildren: mainMainSettingsRouteRouteChildren = {
   mainMainSettingsAboutRouteRoute: mainMainSettingsAboutRouteRouteWithChildren,
+  mainMainSettingsSyncRouteRoute: mainMainSettingsSyncRouteRouteWithChildren,
   mainMainSettingsIndexRoute: mainMainSettingsIndexRoute,
   mainMainSettingsClashDnsRouteRoute:
     mainMainSettingsClashDnsRouteRouteWithChildren,
@@ -2173,7 +2285,6 @@ const mainMainSettingsRouteRouteChildren: mainMainSettingsRouteRouteChildren = {
     mainMainSettingsNyanpasuTrayRouteRouteWithChildren,
   mainMainSettingsSystemProxyRouteRoute:
     mainMainSettingsSystemProxyRouteRouteWithChildren,
-  mainMainSettingsSyncIndexRoute: mainMainSettingsSyncIndexRoute,
   mainMainSettingsClashControlIndexRoute:
     mainMainSettingsClashControlIndexRoute,
   mainMainSettingsClashCoreManagerIndexRoute:
