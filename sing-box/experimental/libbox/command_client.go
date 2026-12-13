@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/sagernet/sing-box/daemon"
+	"github.com/sagernet/sing-box/experimental/deprecated"
 	"github.com/sagernet/sing/common"
 	E "github.com/sagernet/sing/common/exceptions"
 
@@ -37,12 +38,8 @@ type CommandClient struct {
 }
 
 type CommandClientOptions struct {
-	commands       []int32
+	Commands       []int32
 	StatusInterval int64
-}
-
-func (o *CommandClientOptions) AddCommand(command int32) {
-	o.commands = append(o.commands, command)
 }
 
 type CommandClientHandler interface {
@@ -50,11 +47,11 @@ type CommandClientHandler interface {
 	Disconnected(message string)
 	SetDefaultLogLevel(level int32)
 	ClearLogs()
-	WriteLogs(messageList LogIterator)
-	WriteStatus(message *StatusMessage)
-	WriteGroups(message OutboundGroupIterator)
-	WriteOutbounds(message OutboundGroupItemIterator)
-	InitializeClashMode(modeList StringIterator, currentMode string)
+	WriteLogs(messageList []LogEntry)
+	WriteStatus(message StatusMessage)
+	WriteGroups(message []OutboundGroup)
+	WriteOutbounds(message []OutboundGroupItem)
+	InitializeClashMode(modeList []string, currentMode string)
 	UpdateClashMode(newMode string)
 	WriteConnectionEvents(events *ConnectionEvents)
 }
@@ -62,12 +59,6 @@ type CommandClientHandler interface {
 type LogEntry struct {
 	Level   int32
 	Message string
-}
-
-type LogIterator interface {
-	Len() int32
-	HasNext() bool
-	Next() *LogEntry
 }
 
 type XPCDialer interface {
@@ -89,11 +80,11 @@ func NewStandaloneCommandClient() *CommandClient {
 	}
 }
 
-func NewCommandClient(handler CommandClientHandler, options *CommandClientOptions) *CommandClient {
+func NewCommandClient(handler CommandClientHandler, options CommandClientOptions) *CommandClient {
 	ctx, cancel := context.WithCancel(context.Background())
 	return &CommandClient{
 		handler: handler,
-		options: common.PtrValueOrDefault(options),
+		options: options,
 		ctx:     ctx,
 		cancel:  cancel,
 	}
@@ -319,7 +310,7 @@ func (c *CommandClient) connect(dial func(context.Context) (*grpc.ClientConn, da
 }
 
 func (c *CommandClient) dispatchCommands(client daemon.StartedServiceClient, ctx context.Context) error {
-	for _, command := range c.options.commands {
+	for _, command := range c.options.Commands {
 		switch command {
 		case CommandLog:
 			go c.handleLogStream(client, ctx)
@@ -453,14 +444,14 @@ func (c *CommandClient) handleLogStream(client daemon.StartedServiceClient, ctx 
 		if logMessage.Reset_ {
 			c.handler.ClearLogs()
 		}
-		var messages []*LogEntry
+		messages := make([]LogEntry, 0, len(logMessage.Messages))
 		for _, msg := range logMessage.Messages {
-			messages = append(messages, &LogEntry{
+			messages = append(messages, LogEntry{
 				Level:   int32(msg.Level),
 				Message: msg.Message,
 			})
 		}
-		c.handler.WriteLogs(newIterator(messages))
+		c.handler.WriteLogs(messages)
 	}
 }
 
@@ -481,7 +472,9 @@ func (c *CommandClient) handleStatusStream(client daemon.StartedServiceClient, c
 			c.handler.Disconnected(E.Cause(err, "status stream recv").Error())
 			return
 		}
-		c.handler.WriteStatus(statusMessageFromGRPC(status))
+		if status != nil {
+			c.handler.WriteStatus(statusMessageFromGRPC(status))
+		}
 	}
 }
 
@@ -498,7 +491,7 @@ func (c *CommandClient) handleGroupStream(client daemon.StartedServiceClient, ct
 			c.handler.Disconnected(E.Cause(err, "groups stream recv").Error())
 			return
 		}
-		c.handler.WriteGroups(outboundGroupIteratorFromGRPC(groups))
+		c.handler.WriteGroups(outboundGroupsFromGRPC(groups))
 	}
 }
 
@@ -513,9 +506,9 @@ func (c *CommandClient) handleClashModeStream(client daemon.StartedServiceClient
 	}
 
 	if sFixAndroidStack {
-		go c.handler.InitializeClashMode(newIterator(modeStatus.ModeList), modeStatus.CurrentMode)
+		go c.handler.InitializeClashMode(modeStatus.ModeList, modeStatus.CurrentMode)
 	} else {
-		c.handler.InitializeClashMode(newIterator(modeStatus.ModeList), modeStatus.CurrentMode)
+		c.handler.InitializeClashMode(modeStatus.ModeList, modeStatus.CurrentMode)
 	}
 
 	if len(modeStatus.ModeList) == 0 {
@@ -561,8 +554,9 @@ func (c *CommandClient) handleConnectionsStream(client daemon.StartedServiceClie
 			c.handler.Disconnected(E.Cause(err, "connections stream recv").Error())
 			return
 		}
-		libboxEvents := connectionEventsFromGRPC(events)
-		c.handler.WriteConnectionEvents(libboxEvents)
+		if events != nil {
+			c.handler.WriteConnectionEvents(&ConnectionEvents{batch: events})
+		}
 	}
 }
 
@@ -579,7 +573,7 @@ func (c *CommandClient) handleOutboundsStream(client daemon.StartedServiceClient
 			c.handler.Disconnected(E.Cause(err, "outbounds stream recv").Error())
 			return
 		}
-		c.handler.WriteOutbounds(outboundGroupItemListFromGRPC(list))
+		c.handler.WriteOutbounds(outboundGroupItemsFromGRPC(list))
 	}
 }
 
@@ -728,22 +722,31 @@ func (c *CommandClient) TriggerOOMReport() error {
 	return nil
 }
 
-func (c *CommandClient) GetDeprecatedNotes() (DeprecatedNoteIterator, error) {
-	return callWithResult(c, func(ctx context.Context, client daemon.StartedServiceClient) (DeprecatedNoteIterator, error) {
+func (c *CommandClient) GetDeprecatedNotes() ([]DeprecatedNote, error) {
+	return callWithResult(c, func(ctx context.Context, client daemon.StartedServiceClient) ([]DeprecatedNote, error) {
 		warnings, err := client.GetDeprecatedWarnings(ctx, &emptypb.Empty{})
 		if err != nil {
 			return nil, E.Cause(err, "get deprecated warnings")
 		}
-		var notes []*DeprecatedNote
+		notes := make([]DeprecatedNote, 0, len(warnings.Warnings))
 		for _, warning := range warnings.Warnings {
-			notes = append(notes, &DeprecatedNote{
+			note := deprecated.Note{
 				Description:       warning.Description,
 				DeprecatedVersion: warning.DeprecatedVersion,
 				ScheduledVersion:  warning.ScheduledVersion,
 				MigrationLink:     warning.MigrationLink,
+			}
+			notes = append(notes, DeprecatedNote{
+				Description:       note.Description,
+				DeprecatedVersion: note.DeprecatedVersion,
+				ScheduledVersion:  note.ScheduledVersion,
+				MigrationLink:     note.MigrationLink,
+				Impending:         note.Impending(),
+				Message:           note.Message(),
+				MessageWithLink:   note.MessageWithLink(),
 			})
 		}
-		return newIterator(notes), nil
+		return notes, nil
 	})
 }
 
@@ -835,7 +838,7 @@ func (c *CommandClient) StartNetworkQualityTest(configURL string, outboundTag st
 				if event.Error != "" {
 					handler.OnError(event.Error)
 				} else {
-					handler.OnResult(&NetworkQualityResult{
+					handler.OnResult(NetworkQualityResult{
 						DownloadCapacity:         event.DownloadCapacity,
 						UploadCapacity:           event.UploadCapacity,
 						DownloadRPM:              event.DownloadRPM,
@@ -908,7 +911,7 @@ func (c *CommandClient) StartSTUNTest(server string, outboundTag string, handler
 				if event.Error != "" {
 					handler.OnError(event.Error)
 				} else {
-					handler.OnResult(&STUNTestResult{
+					handler.OnResult(STUNTestResult{
 						ExternalAddr:     event.ExternalAddr,
 						LatencyMs:        event.LatencyMs,
 						NATMapping:       event.NatMapping,
@@ -1012,27 +1015,23 @@ func (c *CommandClient) SubscribeOpenConnectStatus(handler OpenConnectStatusHand
 	return session, nil
 }
 
-func (c *CommandClient) SubmitOpenConnectAuthResponse(endpointTag string, challengeID string, response *OpenConnectAuthResponse) error {
-	submission := &daemon.OpenConnectAuthResponseSubmission{
+func (c *CommandClient) SubmitOpenConnectAuthFormResponse(endpointTag string, challengeID string, values []OpenConnectFormValue) error {
+	return c.submitOpenConnectAuthResponse(&daemon.OpenConnectAuthResponseSubmission{
 		EndpointTag: endpointTag,
 		ChallengeID: challengeID,
-	}
-	if response.formValues != nil {
-		submission.Response = &daemon.OpenConnectAuthResponseSubmission_Form{Form: &daemon.OpenConnectAuthFormResponse{
-			Values: response.formValues.values,
-		}}
-	}
-	if response.browserResult != nil {
-		submission.Response = &daemon.OpenConnectAuthResponseSubmission_Browser{Browser: &daemon.OpenConnectBrowserResult{
-			FinalURL: response.browserResult.FinalURL,
-			Cookies: common.Map(response.browserResult.cookies, func(cookie openConnectBrowserCookie) *daemon.OpenConnectBrowserCookie {
-				return &daemon.OpenConnectBrowserCookie{Name: cookie.Name, Value: cookie.Value}
-			}),
-			Headers: common.Map(response.browserResult.headers, func(header openConnectBrowserHeader) *daemon.OpenConnectBrowserHeader {
-				return &daemon.OpenConnectBrowserHeader{Name: header.Name, Values: header.Values}
-			}),
-		}}
-	}
+		Response:    &daemon.OpenConnectAuthResponseSubmission_Form{Form: openConnectFormResponseToProto(values)},
+	})
+}
+
+func (c *CommandClient) SubmitOpenConnectBrowserAuthResponse(endpointTag string, challengeID string, result OpenConnectBrowserResult) error {
+	return c.submitOpenConnectAuthResponse(&daemon.OpenConnectAuthResponseSubmission{
+		EndpointTag: endpointTag,
+		ChallengeID: challengeID,
+		Response:    &daemon.OpenConnectAuthResponseSubmission_Browser{Browser: result.toProto()},
+	})
+}
+
+func (c *CommandClient) submitOpenConnectAuthResponse(submission *daemon.OpenConnectAuthResponseSubmission) error {
 	_, err := callWithResult(c, func(ctx context.Context, client daemon.StartedServiceClient) (*emptypb.Empty, error) {
 		return client.SubmitOpenConnectAuthResponse(ctx, submission)
 	})
@@ -1073,8 +1072,8 @@ func (c *CommandClient) SubscribeIKEv2Status(handler IKEv2StatusHandler) (*IKEv2
 	err := subscribeStatus(c, &session.streamSession, "ikev2 status", func(ctx context.Context, client daemon.StartedServiceClient) (grpc.ServerStreamingClient[daemon.IKEv2StatusUpdate], error) {
 		return client.SubscribeIKEv2Status(ctx, &emptypb.Empty{})
 	}, func(update *daemon.IKEv2StatusUpdate) {
-		handler.OnStatusUpdate(&IKEv2StatusUpdate{
-			endpoints: common.Map(update.Endpoints, ikev2EndpointStatusFromGRPC),
+		handler.OnStatusUpdate(IKEv2StatusUpdate{
+			Endpoints: common.Map(update.Endpoints, ikev2EndpointStatusFromGRPC),
 		})
 	}, handler.OnError)
 	if err != nil {
@@ -1234,7 +1233,7 @@ func (c *CommandClient) StartTailscaleSSHSession(opts *TailscaleSSHOptions, hand
 			Rows:         opts.Rows,
 			WidthPixels:  opts.WidthPixels,
 			HeightPixels: opts.HeightPixels,
-			HostKeys:     iteratorToArray[string](opts.HostKeys),
+			HostKeys:     opts.HostKeys,
 			ForwardAgent: opts.ForwardAgent,
 		}},
 	})
@@ -1391,7 +1390,7 @@ func (c *CommandClient) SubscribeTaildropInbox(endpointTag string, handler Taild
 	return session, nil
 }
 
-func (c *CommandClient) SendTaildropFiles(options *TaildropSendOptions, handler TaildropSendHandler) (*TaildropSendSession, error) {
+func (c *CommandClient) SendTaildropFiles(options TaildropSendOptions, handler TaildropSendHandler) (*TaildropSendSession, error) {
 	client, parentCtx, err := c.getClientForCall()
 	if err != nil {
 		return nil, E.Cause(err, "send taildrop files")
@@ -1415,7 +1414,12 @@ func (c *CommandClient) SendTaildropFiles(options *TaildropSendOptions, handler 
 		Message: &daemon.TaildropSendClientMessage_Start{Start: &daemon.TaildropSendStart{
 			EndpointTag:  options.EndpointTag,
 			PeerStableID: options.PeerStableID,
-			Files:        options.files,
+			Files: common.Map(options.Files, func(file TaildropOutgoingFile) *daemon.TaildropOutgoingFile {
+				return &daemon.TaildropOutgoingFile{
+					Name: file.Name,
+					Size: file.Size,
+				}
+			}),
 		}},
 	})
 	if sendErr != nil {
