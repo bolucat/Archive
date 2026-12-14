@@ -1,0 +1,51 @@
+<ContentDialog
+    x:Class="SFW.Terminal.SshOptionsDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:settings="using:SFW.Settings"
+    Opened="OnOpened">
+    <ContentDialog.Resources>
+        <Thickness x:Key="ContentDialogSeparatorThickness">0</Thickness>
+    </ContentDialog.Resources>
+    <Grid RowDefinitions="Auto,Auto">
+        <settings:SettingsGroup Width="420">
+            <settings:SettingsCard Header="Username">
+                <TextBox
+                    x:Name="UsernameBox"
+                    AutomationProperties.Name="Username"
+                    IsSpellCheckEnabled="False"
+                    IsTextPredictionEnabled="False"
+                    KeyDown="OnFieldKeyDown"
+                    Style="{StaticResource SettingsTextBoxStyle}"
+                    TextChanged="OnUsernameChanged" />
+            </settings:SettingsCard>
+            <settings:SettingsCard Header="Terminal type">
+                <TextBox
+                    x:Name="TerminalTypeBox"
+                    AutomationProperties.Name="Terminal type"
+                    IsSpellCheckEnabled="False"
+                    IsTextPredictionEnabled="False"
+                    KeyDown="OnFieldKeyDown"
+                    PlaceholderText="xterm-256color"
+                    Style="{StaticResource SettingsTextBoxStyle}" />
+            </settings:SettingsCard>
+            <settings:SettingsCard Header="Remember options">
+                <ToggleSwitch
+                    x:Name="RememberSwitch"
+                    AutomationProperties.Name="Remember options"
+                    Style="{StaticResource SettingsToggleSwitchStyle}" />
+            </settings:SettingsCard>
+        </settings:SettingsGroup>
+        <Grid Grid.Row="1" Style="{StaticResource DialogFooterStyle}">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+                <Button
+                    x:Name="ConnectButton"
+                    MinWidth="96"
+                    Click="OnConnectClick"
+                    Content="Connect"
+                    Style="{StaticResource AccentButtonStyle}" />
+                <Button MinWidth="96" Click="OnCancelClick" Content="Cancel" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</ContentDialog>

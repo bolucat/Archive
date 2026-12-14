@@ -1,0 +1,56 @@
+---
+title: V2Ray API
+---
+
+<Callout type="info">
+
+V2Ray API nije zadano uključen; pogledajte [Instalacija](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "listen": "127.0.0.1:8080",
+  "stats": {
+    "enabled": true,
+    "inbounds": [
+      "socks-in"
+    ],
+    "outbounds": [
+      "proxy",
+      "direct"
+    ],
+    "users": [
+      "sekai"
+    ]
+  }
+}
+```
+
+### Polja [#fields]
+
+#### listen
+
+Adresa osluškivanja za gRPC API. Ako je prazno, V2Ray API je onemogućen.
+
+#### stats
+
+Postavke usluge statistike prometa.
+
+#### stats.enabled
+
+Omogućuje uslugu statistike.
+
+#### stats.inbounds
+
+Popis dolaznih veza za praćenje prometa.
+
+#### stats.outbounds
+
+Popis odlaznih veza za praćenje prometa.
+
+#### stats.users
+
+Popis korisnika za praćenje prometa.

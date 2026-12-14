@@ -1,0 +1,841 @@
+---
+title: Κανόνας DNS
+---
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.15.0">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.14.0">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [preferred_by](#preferred_by)
+- ➕ [match_response](#match_response)
+- ⏳ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [response_rcode](#response_rcode)
+- ➕ [response_answer](#response_answer)
+- ➕ [response_ns](#response_ns)
+- ➕ [response_extra](#response_extra)
+- ➕ [package_name_regex](#package_name_regex)
+- ➕ [query_client_subnet](#query_client_subnet)
+- ➕ [query_dnssec](#query_dnssec)
+- ⚠️ [ip_version](#ip_version)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.13.0">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.12.0">
+
+- ➕ [ip_accept_any](#ip_accept_any)
+- ⏳ [outbound](#outbound)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.11.0">
+
+- ➕ [action](#action)
+- ⚠️ [server](#server)
+- ⚠️ [disable_cache](#disable_cache)
+- ⚠️ [rewrite_ttl](#rewrite_ttl)
+- ⚠️ [client_subnet](#client_subnet)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.10.0">
+
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.9.0">
+
+- ➕ [geoip](#geoip)
+- ➕ [ip_cidr](#ip_cidr)
+- ➕ [ip_is_private](#ip_is_private)
+- ➕ [client_subnet](#client_subnet)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### Δομή [#structure]
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "query_type": [
+          "A",
+          "HTTPS",
+          32768
+        ],
+        "query_client_subnet": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "query_dnssec": false,
+        "network": "tcp",
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "preferred_by": [
+          "local",
+          "ts-dns"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        "rule_set_ip_cidr_match_source": false,
+        "match_response": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "ip_accept_any": false,
+        "response_rcode": "",
+        "response_answer": [],
+        "response_ns": [],
+        "response_extra": [],
+        "invert": false,
+        "outbound": [
+          "direct"
+        ],
+        "action": "route",
+        "server": "local",
+
+        // Παρωχημένο
+
+        "rule_set_ip_cidr_accept_empty": false,
+        "rule_set_ipcidr_match_source": false,
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ]
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "action": "route",
+        "server": "local"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+Μπορείτε να παραλείψετε τον πίνακα JSON [] όταν το περιεχόμενο είναι μόνο ένα στοιχείο
+
+</Callout>
+
+### Προεπιλεγμένα πεδία [#default-fields]
+
+<Callout type="info">
+
+Ο προεπιλεγμένος κανόνας χρησιμοποιεί την ακόλουθη λογική αντιστοίχισης:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `ip_cidr` || `ip_is_private` || `ip_accept_any`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`άλλα πεδία`
+
+Όταν ένα rule-set περιέχει μόνο έναν προεπιλεγμένο κανόνα χωρίς `invert`, τα πεδία του θεωρούνται συγχωνευμένα στον εξωτερικό κανόνα σύμφωνα με την παραπάνω λογική· διαφορετικά, αντιστοιχίζεται ως `other field`. Διαφορετικά rule-sets διατηρούν πάντα σημασιολογία OR.
+
+</Callout>
+
+#### inbound
+
+Tags των [εισερχόμενων συνδέσεων](/configuration/inbound/).
+
+#### ip_version
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.14.0">
+
+Αυτό το πεδίο ισχύει πλέον και όταν ένας κανόνας DNS αντιστοιχίζεται από εσωτερική
+επίλυση τομέα που δεν στοχεύει συγκεκριμένο διακομιστή DNS, όπως μια ενέργεια κανόνα
+δρομολόγησης [`resolve`](/configuration/route/rule_action/#resolve) χωρίς ορισμένο
+`server`. Δείτε τη
+[Μετάβαση](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Ο ορισμός αυτού του πεδίου καθιστά τον κανόνα DNS ασύμβατο, στην ίδια ρύθμιση DNS, με
+τα παλαιού τύπου πεδία φιλτραρίσματος διευθύνσεων στους κανόνες DNS, την παλαιού τύπου
+επιλογή ενέργειας κανόνα DNS `strategy` και το παλαιού τύπου στοιχείο κανόνα DNS
+`rule_set_ip_cidr_accept_empty`. Για συνδυασμό με φιλτράρισμα βάσει διευθύνσεων,
+χρησιμοποιήστε την ενέργεια [`evaluate`](/configuration/dns/rule_action/#evaluate)
+και το [`match_response`](#match_response).
+
+</Callout>
+
+4 (ερώτημα DNS τύπου A) ή 6 (ερώτημα DNS τύπου AAAA).
+
+Αν είναι κενό, δεν υπάρχει περιορισμός.
+
+#### query_type
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.14.0">
+
+Αυτό το πεδίο ισχύει πλέον και όταν ένας κανόνας DNS αντιστοιχίζεται από εσωτερική
+επίλυση τομέα που δεν στοχεύει συγκεκριμένο διακομιστή DNS, όπως μια ενέργεια κανόνα
+δρομολόγησης [`resolve`](/configuration/route/rule_action/#resolve) χωρίς ορισμένο
+`server`. Δείτε τη
+[Μετάβαση](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Ο ορισμός αυτού του πεδίου καθιστά τον κανόνα DNS ασύμβατο, στην ίδια ρύθμιση DNS, με
+τα παλαιού τύπου πεδία φιλτραρίσματος διευθύνσεων στους κανόνες DNS, την παλαιού τύπου
+επιλογή ενέργειας κανόνα DNS `strategy` και το παλαιού τύπου στοιχείο κανόνα DNS
+`rule_set_ip_cidr_accept_empty`. Για συνδυασμό με φιλτράρισμα βάσει διευθύνσεων,
+χρησιμοποιήστε την ενέργεια [`evaluate`](/configuration/dns/rule_action/#evaluate)
+και το [`match_response`](#match_response).
+
+</Callout>
+
+Τύπος ερωτήματος DNS. Οι τιμές μπορεί να είναι ακέραιοι ή συμβολοσειρές με το όνομα του τύπου.
+
+#### query_client_subnet
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Αντιστοιχίζει την πρόσθετη εγγραφή OPT `edns0-subnet` (EDNS Client Subnet) του ερωτήματος.
+
+Ένα πρόθεμα της λίστας ταιριάζει όταν δεν είναι πιο συγκεκριμένο από το ληφθέν υποδίκτυο πελάτη και περιέχει τη διεύθυνσή του.
+
+Αν η τιμή είναι διεύθυνση IP αντί για πρόθεμα, προστίθεται αυτόματα `/32` ή `/128`.
+
+#### query_dnssec
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Αντιστοιχίζει ερωτήματα με ενεργοποιημένο το bit DNSSEC OK (`DO`).
+
+#### network
+
+`tcp` ή `udp`.
+
+#### auth_user
+
+Όνομα χρήστη· για λεπτομέρειες δείτε κάθε inbound.
+
+#### protocol
+
+Πρωτόκολλο που εντοπίστηκε μέσω sniffing· για λεπτομέρειες δείτε την ενότητα [Ανίχνευση πρωτοκόλλου](/configuration/route/sniff/).
+
+#### domain
+
+Αντιστοίχιση πλήρους τομέα.
+
+#### domain_suffix
+
+Αντιστοίχιση επιθέματος τομέα.
+
+#### domain_keyword
+
+Αντιστοίχιση τομέα με λέξη-κλειδί.
+
+#### domain_regex
+
+Αντιστοίχιση τομέα με κανονική έκφραση.
+
+#### geosite
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.8.0">
+
+Το Geosite είναι παρωχημένο και θα αφαιρεθεί στο sing-box 1.12.0· δείτε τη [Μετάβαση](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+Αντιστοίχιση geosite.
+
+#### source_geoip
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.8.0">
+
+Το GeoIP είναι παρωχημένο και θα αφαιρεθεί στο sing-box 1.12.0· δείτε τη [Μετάβαση](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Αντιστοίχιση geoip προέλευσης.
+
+#### source_ip_cidr
+
+Αντιστοίχιση IP CIDR προέλευσης.
+
+#### source_ip_is_private
+
+Αντιστοίχιση μη δημόσιας IP προέλευσης.
+
+#### source_port
+
+Αντιστοίχιση θύρας προέλευσης.
+
+#### source_port_range
+
+Αντιστοίχιση εύρους θυρών προέλευσης.
+
+#### port
+
+Αντιστοίχιση θύρας.
+
+#### port_range
+
+Αντιστοίχιση εύρους θυρών.
+
+#### process_name
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux, Windows και macOS.
+
+</Callout>
+
+Αντιστοίχιση ονόματος διεργασίας.
+
+#### process_path
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux, Windows και macOS.
+
+</Callout>
+
+Αντιστοίχιση διαδρομής διεργασίας.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux, Windows και macOS.
+
+</Callout>
+
+Αντιστοίχιση διαδρομής διεργασίας με κανονική έκφραση.
+
+#### package_name
+
+Αντιστοίχιση ονόματος πακέτου Android.
+
+#### package_name_regex
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Αντιστοίχιση ονόματος πακέτου Android με κανονική έκφραση.
+
+#### user
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux.
+
+</Callout>
+
+Αντιστοίχιση ονόματος χρήστη.
+
+#### user_id
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux.
+
+</Callout>
+
+Αντιστοίχιση αναγνωριστικού χρήστη.
+
+#### clash_mode
+
+Αντιστοίχιση λειτουργίας Clash.
+
+#### network_type
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο στα γραφικά προγράμματα-πελάτες σε Android και πλατφόρμες Apple.
+
+</Callout>
+
+Αντιστοίχιση τύπου δικτύου.
+
+Διαθέσιμες τιμές: `wifi`, `cellular`, `ethernet` και `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο στα γραφικά προγράμματα-πελάτες σε Android και πλατφόρμες Apple.
+
+</Callout>
+
+Ταιριάζει αν το δίκτυο θεωρείται με χρέωση βάσει χρήσης (σε Android) ή ακριβό,
+όπως δίκτυο κινητής τηλεφωνίας ή Προσωπικό hotspot (σε πλατφόρμες Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο στα γραφικά προγράμματα-πελάτες σε πλατφόρμες Apple.
+
+</Callout>
+
+Ταιριάζει αν το δίκτυο βρίσκεται σε λειτουργία χαμηλής κατανάλωσης δεδομένων.
+
+#### interface_address
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux, Windows και macOS.
+
+</Callout>
+
+Αντιστοίχιση διεύθυνσης διεπαφής.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο στα γραφικά προγράμματα-πελάτες σε Android και πλατφόρμες Apple.
+
+</Callout>
+
+Αντιστοιχίζει τη διεύθυνση της διεπαφής δικτύου (ίδιες τιμές με το `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux, Windows και macOS.
+
+</Callout>
+
+Αντιστοίχιση διεύθυνσης της προεπιλεγμένης διεπαφής.
+
+#### source_mac_address
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux, macOS ή στα γραφικά προγράμματα-πελάτες σε Android και macOS. Για τη ρύθμιση δείτε την [Επίλυση γειτόνων](/configuration/shared/neighbor/).
+
+</Callout>
+
+Αντιστοίχιση διεύθυνσης MAC της συσκευής προέλευσης.
+
+#### source_hostname
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux, macOS ή στα γραφικά προγράμματα-πελάτες σε Android και macOS. Για τη ρύθμιση δείτε την [Επίλυση γειτόνων](/configuration/shared/neighbor/).
+
+</Callout>
+
+Αντιστοίχιση ονόματος κεντρικού υπολογιστή της συσκευής προέλευσης από τις μισθώσεις DHCP.
+
+#### preferred_by
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Αντιστοιχίζει τους προτιμώμενους τομείς των καθορισμένων διακομιστών DNS.
+
+| Τύπος         | Αντιστοίχιση                                                                 |
+|---------------|------------------------------------------------------------------------------|
+| `hosts`       | Αντιστοιχίζει προκαθορισμένες καταχωρίσεις και καταχωρίσεις αρχείων hosts    |
+| `local`       | Αντιστοιχίζει καταχωρίσεις hosts, hosts από επίλυση γειτόνων και τοπικούς τομείς mDNS |
+| `mdns`        | Αντιστοιχίζει τοπικούς τομείς mDNS (`*.local.` και ζώνες αντίστροφης αναζήτησης link-local IPv4/IPv6) |
+| `tailscale`   | Αντιστοιχίζει hosts MagicDNS και επιθέματα δρομολόγησης DNS                  |
+| `openvpn`     | Αντιστοιχίζει split DNS και τομείς αναζήτησης που προωθούνται από τον διακομιστή VPN |
+| `openconnect` | Αντιστοιχίζει split DNS και τομείς αναζήτησης που προωθούνται από τον διακομιστή VPN |
+| `ikev2`       | Αντιστοιχίζει τομείς split DNS που προωθούνται από τον διακομιστή VPN        |
+| `resolved`    | Αντιστοιχίζει split DNS και τομείς αναζήτησης από συνδέσμους του systemd-resolved |
+
+#### dns_server_address
+
+<Callout type="info" title="Από το sing-box 1.15.0" />
+
+Αντιστοιχίζει τις διευθύνσεις των καθορισμένων διακομιστών DNS.
+
+| Τύπος         | Αντιστοίχιση                                  |
+|---------------|-----------------------------------------------|
+| `local`       | Αντιστοιχίζει τους διακομιστές DNS του συστήματος |
+| `dhcp`        | Αντιστοιχίζει διακομιστές DNS από DHCP        |
+| `resolved`    | Αντιστοιχίζει διακομιστές DNS από συνδέσμους του systemd-resolved |
+| `tailscale`   | Αντιστοιχίζει τους επιλυτές DNS του tailnet   |
+| `openvpn`     | Αντιστοιχίζει διακομιστές DNS που προωθούνται από τον διακομιστή VPN |
+| `openconnect` | Αντιστοιχίζει διακομιστές DNS που προωθούνται από τον διακομιστή VPN |
+| `ikev2`       | Αντιστοιχίζει διακομιστές DNS που προωθούνται από τον διακομιστή VPN |
+
+#### dns_search_domain
+
+<Callout type="info" title="Από το sing-box 1.15.0" />
+
+Αντιστοιχίζει τους τομείς αναζήτησης των καθορισμένων διακομιστών DNS.
+
+| Τύπος         | Αντιστοίχιση                                     |
+|---------------|--------------------------------------------------|
+| `local`       | Αντιστοιχίζει τους τομείς αναζήτησης του συστήματος |
+| `dhcp`        | Αντιστοιχίζει τομείς αναζήτησης από DHCP         |
+| `resolved`    | Αντιστοιχίζει τομείς αναζήτησης από συνδέσμους του systemd-resolved |
+| `tailscale`   | Αντιστοιχίζει τους τομείς αναζήτησης του tailnet |
+| `openvpn`     | Αντιστοιχίζει τομείς αναζήτησης που προωθούνται από τον διακομιστή VPN |
+| `openconnect` | Αντιστοιχίζει τομείς αναζήτησης που προωθούνται από τον διακομιστή VPN |
+| `ikev2`       | Αντιστοιχίζει τομείς split DNS που προωθούνται από τον διακομιστή VPN |
+
+#### wifi_ssid
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο στα γραφικά προγράμματα-πελάτες σε Android και πλατφόρμες Apple ή σε Linux.
+
+</Callout>
+
+Αντιστοίχιση SSID του WiFi.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο στα γραφικά προγράμματα-πελάτες σε Android και πλατφόρμες Apple ή σε Linux.
+
+</Callout>
+
+Αντιστοίχιση BSSID του WiFi.
+
+#### rule_set
+
+Αντιστοίχιση [συνόλου κανόνων](/configuration/route/#rule_set).
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.10.0">
+
+Το `rule_set_ipcidr_match_source` μετονομάστηκε σε `rule_set_ip_cidr_match_source` και θα αφαιρεθεί στο sing-box 1.11.0.
+
+</Callout>
+
+Κάνει τα στοιχεία κανόνων `ip_cidr` των rule-sets να αντιστοιχίζουν την IP προέλευσης.
+
+#### rule_set_ip_cidr_match_source
+
+Κάνει τα στοιχεία κανόνων `ip_cidr` των rule-sets να αντιστοιχίζουν την IP προέλευσης.
+
+#### match_response
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Ενεργοποιεί την αντιστοίχιση βάσει απόκρισης. Όταν είναι ενεργοποιημένο, αυτός ο κανόνας αντιστοιχίζεται με την αξιολογημένη απόκριση
+(που ορίζεται από προηγούμενη ενέργεια [`evaluate`](/configuration/dns/rule_action/#evaluate))
+αντί να αντιστοιχίζει μόνο το αρχικό ερώτημα.
+
+`true` ή το `tag` μιας ενέργειας `evaluate`: το `true` αντιστοιχίζεται με την απόκριση της πιο πρόσφατης ενέργειας
+`evaluate` χωρίς `tag`· ένα tag αντιστοιχίζεται με την απόκριση της ενέργειας `evaluate` με αυτό το tag.
+
+Η αξιολογημένη απόκριση μπορεί επίσης να επιστραφεί απευθείας από μια μεταγενέστερη ενέργεια [`respond`](/configuration/dns/rule_action/#respond)·
+σε κανόνα με tag στο `match_response`, το `respond` επιστρέφει την απόκριση με αυτό το tag.
+
+Απαιτείται για τα πεδία αντιστοίχισης απόκρισης (`response_rcode`, `response_answer`, `response_ns`, `response_extra`).
+Απαιτείται επίσης για τα `ip_cidr`, `ip_is_private` και `ip_accept_any` όταν χρησιμοποιούνται με `evaluate` ή με πεδία αντιστοίχισης απόκρισης.
+
+#### ip_accept_any
+
+Ταιριάζει όταν η απόκριση του ερωτήματος DNS περιέχει τουλάχιστον μία διεύθυνση.
+
+#### invert
+
+Αντιστροφή του αποτελέσματος αντιστοίχισης.
+
+#### outbound
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.12.0">
+
+Τα στοιχεία κανόνων `outbound` είναι παρωχημένα και θα αφαιρεθούν στο sing-box 1.14.0· δείτε τη [Μετάβαση](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver). 
+
+</Callout>
+
+Αντιστοίχιση outbound.
+
+Η τιμή `any` μπορεί να χρησιμοποιηθεί για αντιστοίχιση οποιουδήποτε outbound.
+
+#### action
+
+**Υποχρεωτικό**
+
+Για λεπτομέρειες, ανατρέξτε στις [Ενέργειες κανόνων DNS](/configuration/dns/rule_action/).
+
+#### server
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.11.0">
+
+Μεταφέρθηκε στην [Ενέργεια κανόνα DNS](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### disable_cache
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.11.0">
+
+Μεταφέρθηκε στην [Ενέργεια κανόνα DNS](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### rewrite_ttl
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.11.0">
+
+Μεταφέρθηκε στην [Ενέργεια κανόνα DNS](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### client_subnet
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.11.0">
+
+Μεταφέρθηκε στην [Ενέργεια κανόνα DNS](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+### Παλαιού τύπου πεδία φιλτραρίσματος διευθύνσεων [#legacy-address-filter-fields]
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.14.0">
+
+Τα παλαιού τύπου πεδία φιλτραρίσματος διευθύνσεων είναι παρωχημένα και θα αφαιρεθούν στο sing-box 1.16.0·
+δείτε τη [Μετάβαση](/migration/#migrate-address-filter-fields-to-response-matching).
+
+</Callout>
+
+Ισχύει μόνο για αιτήματα διευθύνσεων (A/AAAA/HTTPS). Όταν τα αποτελέσματα του ερωτήματος δεν ταιριάζουν με τα στοιχεία κανόνα φιλτραρίσματος διευθύνσεων, ο τρέχων κανόνας παραλείπεται.
+
+<Callout type="info">
+
+Τα στοιχεία `ip_cidr` των rule-sets που περιλαμβάνονται ισχύουν επίσης ως πεδίο φιλτραρίσματος διευθύνσεων.
+
+</Callout>
+
+<Callout type="info">
+
+Ενεργοποιήστε το `experimental.cache_file.store_rdrc` για αποθήκευση των αποτελεσμάτων στην κρυφή μνήμη.
+
+</Callout>
+
+#### geoip
+
+<Callout type="error" title="Αφαιρέθηκε στο sing-box 1.12.0">
+
+Το GeoIP έγινε παρωχημένο στο sing-box 1.8.0 και αφαιρέθηκε στο sing-box 1.12.0· δείτε τη [Μετάβαση](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Αντιστοίχιση GeoIP με την απόκριση του ερωτήματος.
+
+#### ip_cidr
+
+Αντιστοίχιση IP CIDR με την απόκριση του ερωτήματος.
+
+Ως παλαιού τύπου πεδίο φιλτραρίσματος διευθύνσεων είναι παρωχημένο. Χρησιμοποιήστε το αντ’ αυτού μαζί με το `match_response`·
+δείτε τη [Μετάβαση](/migration/#migrate-address-filter-fields-to-response-matching).
+
+#### ip_is_private
+
+Αντιστοίχιση ιδιωτικής IP με την απόκριση του ερωτήματος.
+
+Ως παλαιού τύπου πεδίο φιλτραρίσματος διευθύνσεων είναι παρωχημένο. Χρησιμοποιήστε το αντ’ αυτού μαζί με το `match_response`·
+δείτε τη [Μετάβαση](/migration/#migrate-address-filter-fields-to-response-matching).
+
+#### rule_set_ip_cidr_accept_empty
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.14.0">
+
+Το `rule_set_ip_cidr_accept_empty` είναι παρωχημένο και θα αφαιρεθεί στο sing-box 1.16.0·
+δείτε τη [Μετάβαση](/migration/#migrate-address-filter-fields-to-response-matching).
+
+</Callout>
+
+Κάνει τους κανόνες `ip_cidr` των rule-sets να δέχονται κενή απόκριση ερωτήματος.
+
+### Πεδία αντιστοίχισης απόκρισης [#response-match-fields]
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Πεδία αντιστοίχισης για την αξιολογημένη απόκριση. Απαιτούν το `match_response` να έχει οριστεί σε `true`
+και έναν προηγούμενο κανόνα με ενέργεια [`evaluate`](/configuration/dns/rule_action/#evaluate) που παράγει την απόκριση.
+
+Η αξιολογημένη απόκριση μπορεί επίσης να επιστραφεί απευθείας από μια μεταγενέστερη ενέργεια [`respond`](/configuration/dns/rule_action/#respond).
+
+#### response_rcode
+
+Αντιστοίχιση κωδικού απόκρισης DNS.
+
+Οι αποδεκτές τιμές είναι ίδιες με του [rcode της ενέργειας predefined](/configuration/dns/rule_action/#rcode).
+
+#### response_answer
+
+Αντιστοίχιση εγγραφών απάντησης DNS.
+
+Η μορφή των εγγραφών είναι ίδια με του [answer της ενέργειας predefined](/configuration/dns/rule_action/#answer).
+
+#### response_ns
+
+Αντιστοίχιση εγγραφών διακομιστή ονομάτων DNS.
+
+Η μορφή των εγγραφών είναι ίδια με του [ns της ενέργειας predefined](/configuration/dns/rule_action/#ns).
+
+#### response_extra
+
+Αντιστοίχιση πρόσθετων εγγραφών DNS.
+
+Η μορφή των εγγραφών είναι ίδια με του [extra της ενέργειας predefined](/configuration/dns/rule_action/#extra).
+
+### Λογικά πεδία [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+`and` ή `or`
+
+#### rules
+
+Κανόνες που περιλαμβάνονται.

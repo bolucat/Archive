@@ -1,0 +1,285 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="sing-box 1.14.0 માં ફેરફારો">
+
+- ➕ [hop_interval_max](#hop_interval_max)
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [disable_chrome_parrot](#disable_chrome_parrot)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 માં ફેરફારો">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### માળખું [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "hop_interval_max": "",
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "password": "goofy_ahh_password",
+  "network": "tcp",
+  "tls": {},
+
+  ... // QUIC ફીલ્ડ
+
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "disable_chrome_parrot": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  },
+
+  ... // ડાયલ ફીલ્ડ
+}
+```
+
+<Callout type="info">
+
+જ્યારે સામગ્રીમાં ફક્ત એક જ આઇટમ હોય, ત્યારે તમે JSON Array [] ટૅગ અવગણી શકો છો
+
+</Callout>
+
+<Callout type="warn" title="સત્તાવાર Hysteria2થી તફાવત">
+
+સત્તાવાર Hysteria2 **userpass** નામની પ્રમાણીકરણ પદ્ધતિને સમર્થન આપે છે,
+જે મૂળભૂત રીતે `<username>:<password>`ના સંયોજનને વાસ્તવિક પાસવર્ડ તરીકે વાપરે છે,
+જ્યારે sing-box આ ઉપનામ આપતું નથી.
+જો તમે સત્તાવાર પ્રોગ્રામ સાથે sing-box વાપરવાનું આયોજન કરી રહ્યાં છો,
+તો નોંધ લો કે તમારે તે સંયોજન પાસવર્ડ તરીકે ભરવું પડશે.
+
+</Callout>
+
+### ફીલ્ડ [#fields]
+
+#### server
+
+**આવશ્યક**
+
+સર્વરનું ઍડ્રેસ.
+
+`realm` સાથે અસંગત.
+
+#### server_port
+
+**આવશ્યક**
+
+સર્વરનો પોર્ટ.
+
+`server_ports` સેટ હોય તો અવગણવામાં આવે છે.
+
+`realm` સાથે અસંગત.
+
+#### server_ports
+
+સર્વર પોર્ટ રેન્જ સૂચિ.
+
+`server_port` અને `realm` સાથે અસંગત.
+
+#### hop_interval
+
+પોર્ટ હૉપિંગ અંતરાલ.
+
+ડિફૉલ્ટ રૂપે `30s` વપરાય છે.
+
+#### hop_interval_max
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+મહત્તમ પોર્ટ હૉપિંગ અંતરાલ, રૅન્ડમાઇઝેશન માટે વપરાય છે.
+
+સેટ હોય ત્યારે, વાસ્તવિક હૉપ અંતરાલ `hop_interval` અને `hop_interval_max` વચ્ચે રૅન્ડમ રીતે પસંદ થશે.
+
+#### up_mbps, down_mbps
+
+મહત્તમ બૅન્ડવિડ્થ, Mbpsમાં.
+
+ખાલી હોય તો, Hysteria CCને બદલે BBR કન્જેશન કંટ્રોલ અલ્ગોરિધમ વપરાશે.
+
+#### obfs.type
+
+QUIC ટ્રૅફિક ઑબ્ફસ્કેટર પ્રકાર, `salamander`, `gecko`માંથી કોઈ એક.
+
+ખાલી હોય તો અક્ષમ.
+
+#### obfs.password
+
+QUIC ટ્રૅફિક ઑબ્ફસ્કેટર પાસવર્ડ.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+બાઇટમાં ન્યૂનતમ ઑન-વાયર પૅકેટ કદ. ફક્ત Gecko માટે.
+
+ડિફૉલ્ટ રૂપે `512` વપરાય છે.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+બાઇટમાં મહત્તમ ઑન-વાયર પૅકેટ કદ. ફક્ત Gecko માટે.
+
+ડિફૉલ્ટ રૂપે `1200` વપરાય છે.
+
+#### password
+
+પ્રમાણીકરણ પાસવર્ડ.
+
+#### network
+
+સક્ષમ નેટવર્ક
+
+`tcp`, `udp`માંથી કોઈ એક.
+
+ડિફૉલ્ટ રૂપે બંને સક્ષમ છે.
+
+#### tls
+
+**આવશ્યક**
+
+TLS કન્ફિગરેશન, [TLS](/configuration/shared/tls/#outbound) જુઓ.
+
+### QUIC ફીલ્ડ [#quic-fields]
+
+વિગતો માટે [QUIC ફીલ્ડ](/configuration/shared/quic/) જુઓ.
+
+#### bbr_profile
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+BBR કન્જેશન કંટ્રોલ અલ્ગોરિધમ પ્રોફાઇલ, `conservative`, `standard`, `aggressive`માંથી કોઈ એક.
+
+ડિફૉલ્ટ રૂપે `standard` વપરાય છે.
+
+#### brutal_debug
+
+Hysteria Brutal CC માટે ડીબગ માહિતી લૉગિંગ સક્ષમ કરો.
+
+#### disable_chrome_parrot
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+Chrome QUIC ફિંગરપ્રિન્ટ પૅરોટિંગ અક્ષમ કરો.
+
+જો તે અક્ષમ ન હોય, તો ક્લાયન્ટનો QUIC હૅન્ડશેક Chromeની નકલ કરવા બનાવાય છે, જેથી હૅન્ડશેક ફિંગરપ્રિન્ટિંગ દ્વારા Hysteria ટ્રૅફિક
+ઓળખવો મુશ્કેલ બને.
+
+Chrome સાથે મૅચ કરવા માટે, ક્લાયન્ટ Chromeના પોતાના QUIC પૅરામીટર વાપરે છે, જે કેટલીક સેટિંગ્સ ઓવરરાઇડ કરે છે :
+`idle_timeout` 30 સેકન્ડ પર નિશ્ચિત રહે છે, `max_concurrent_streams` અને `initial_packet_size`ની જગ્યાએ
+Chromeનાં મૂલ્યો આવે છે, અને રિસીવ વિન્ડો કન્ફિગર કરેલા મહત્તમ સુધી વધતાં પહેલાં Chromeનાં પ્રારંભિક મૂલ્યોથી શરૂ થાય છે.
+
+<Callout type="warn">
+
+Chrome Ed25519 માટે સમર્થન જાહેર કરતું નથી, તેથી Ed25519 પ્રમાણપત્ર વાપરતા સર્વર પર
+હૅન્ડશેક નિષ્ફળ જશે. તેની જગ્યાએ ECDSA અથવા RSA પ્રમાણપત્ર વાપરો.
+
+</Callout>
+
+#### realm
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+Hysteria Realm રૉન્ડેવૂ સેવા દ્વારા Hysteria2 સર્વર સાથે કનેક્ટ કરો.
+
+`server`, `server_port` અને `server_ports` સાથે અસંગત.
+
+TLS SNI ડિફૉલ્ટ રૂપે `server_url`ના હોસ્ટ ભાગ પર સેટ થાય છે. Hysteria2 સર્વર રજૂ કરેલા પ્રમાણપત્ર સાથે મૅચ કરવા માટે `tls.server_name` સેટ કરો.
+
+રૉન્ડેવૂ સેવા માટે [Hysteria Realm](/configuration/service/hysteria-realm/) જુઓ.
+
+#### realm.server_url
+
+**આવશ્યક**
+
+Realm રૉન્ડેવૂ સેવા URL.
+
+#### realm.token
+
+રેલ્મ માટે Bearer ટોકન. રેલ્મ પર કન્ફિગર કરાયેલા `users[].token`માંથી કોઈ એક સાથે મૅચ થવું જોઈએ.
+
+#### realm.realm_id
+
+**આવશ્યક**
+
+લક્ષ્ય Hysteria2 સર્વરે નોંધાવેલો તે જ સ્લૉટ આઇડેન્ટિફાયર.
+
+#### realm.stun_servers
+
+**આવશ્યક**
+
+આ ક્લાયન્ટના પબ્લિક ઍડ્રેસ શોધવા માટે વપરાતાં STUN સર્વર (`host` અથવા `host:port`)ની સૂચિ.
+
+ડોમેન નામો ડાયલ ફીલ્ડમાંથી [`domain_resolver`](/configuration/shared/dial/#domain_resolver) દ્વારા રિઝૉલ્વ કરાય છે.
+
+#### realm.ip_version
+
+રેલ્મ કનેક્શન (STUN, હોલ પંચિંગ અને પરિણામી QUIC પાથ)ને એક જ IP વર્ઝન સુધી મર્યાદિત કરો.
+
+`4` અથવા `6`. ખાલી હોય તો બંને વપરાય છે.
+
+#### realm.port_mapping
+
+UPnP અથવા NAT-PMP દ્વારા લોકલ ગેટવે પર UDP પોર્ટ મૅપિંગ જાળવી રાખો.
+
+તેને સમર્થન આપતા ગેટવે પાછળ હોલ-પંચિંગની વિશ્વસનીયતા વધારે છે.
+
+IPv4 આવશ્યક : `"ip_version": 6` સાથે અસંગત.
+
+#### realm.port_mapping.enabled
+
+પોર્ટ મૅપિંગ સક્ષમ કરો.
+
+#### realm.port_mapping.timeout
+
+ગેટવે શોધ અને મૅપિંગ કામગીરી માટે ટાઇમઆઉટ.
+
+ડિફૉલ્ટ રૂપે `10s` વપરાય છે.
+
+#### realm.port_mapping.lifetime
+
+મૅપિંગનું લીઝ આયુષ્ય.
+
+ડિફૉલ્ટ રૂપે `10m` વપરાય છે.
+
+#### realm.http_client
+
+રેલ્મ સાથે સંવાદ કરવા માટે વપરાતો HTTP ક્લાયન્ટ.
+
+વિગતો માટે [HTTP ક્લાયન્ટ](/configuration/shared/http-client/) જુઓ.
+
+### ડાયલ ફીલ્ડ [#dial-fields]
+
+વિગતો માટે [ડાયલ ફીલ્ડ](/configuration/shared/dial/) જુઓ.

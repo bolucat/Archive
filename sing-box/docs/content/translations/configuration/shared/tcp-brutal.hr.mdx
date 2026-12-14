@@ -1,0 +1,32 @@
+---
+title: TCP Brutal
+---
+
+### Zahtjevi za poslužitelj [#server-requirements]
+
+* Linux
+* instaliran je modul jezgre za algoritam kontrole zagušenja `brutal`
+
+Pojedinosti potražite u projektu [tcp-brutal](https://github.com/apernet/tcp-brutal).
+
+### Struktura [#structure]
+
+```json
+{
+  "enabled": true,
+  "up_mbps": 100,
+  "down_mbps": 100
+}
+```
+
+### Polja [#fields]
+
+#### enabled
+
+Omogućuje algoritam kontrole zagušenja TCP Brutal.
+
+#### up_mbps, down_mbps
+
+**Obavezno**
+
+Propusnost slanja i preuzimanja u Mbps.

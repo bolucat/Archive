@@ -1,0 +1,56 @@
+---
+title: Funksjoner
+---
+
+#### Alternativer for grensesnitt [#ui-options]
+
+* Alltid på
+* Inkluder alle nettverk (send trafikk for LAN og mobiltjenester via proxy)
+* (Apple tvOS) Importer profil fra iPhone/iPad
+
+#### Tjeneste [#service]
+
+Med SFI/SFM/SFT kan du kjøre sing-box via NetworkExtension med Application Extension eller System Extension.
+
+#### TUN
+
+SFI/SFM/SFT tilbyr en TUN-implementering uten særskilte rettigheter via NetworkExtension.
+
+| Alternativ for TUN-inbound | Tilgjengelig | Merknad |
+|-------------------------------|-------------------|-------------------|
+| `interface_name` | ❌ | Administreres av Darwin |
+| `inet4_address`               | ✅  | /                 |
+| `inet6_address`               | ✅  | /                 |
+| `mtu`                         | ✅  | /                 |
+| `gso` | ❌ | Ikke implementert |
+| `auto_route`                  | ✅  | /                 |
+| `strict_route` | ❌ | Ikke implementert |
+| `inet4_route_address`         | ✅  | /                 |
+| `inet6_route_address`         | ✅  | /                 |
+| `inet4_route_exclude_address` | ✅  | /                 |
+| `inet6_route_exclude_address` | ✅  | /                 |
+| `stack`                       | ✅  | /                 |
+| `include_interface` | ❌ | Ikke implementert |
+| `exclude_interface` | ❌ | Ikke implementert |
+| `include_uid` | ❌ | Ikke implementert |
+| `exclude_uid` | ❌ | Ikke implementert |
+| `include_android_user` | ❌ | Ikke implementert |
+| `include_package` | ❌ | Ikke implementert |
+| `exclude_package` | ❌ | Ikke implementert |
+| `platform`                    | ✅  | /                 |
+
+| Alternativ for rute-/DNS-regel | Tilgjengelig | Merknad |
+|-----------------------|------------------|-----------------------|
+| `process_name` | ⚠️ | Støttes bare i den frittstående macOS-versjonen og i versjonen for jailbreaket iOS |
+| `process_path` | ⚠️ | Støttes bare i den frittstående macOS-versjonen og i versjonen for jailbreaket iOS |
+| `process_path_regex` | ⚠️ | Støttes bare i den frittstående macOS-versjonen og i versjonen for jailbreaket iOS |
+| `package_name`        | ❌ | /                     |
+| `package_name_regex`  | ❌ | /                     |
+| `user` | ⚠️ | Støttes bare i den frittstående macOS-versjonen og i versjonen for jailbreaket iOS |
+| `user_id` | ⚠️ | Støttes bare i den frittstående macOS-versjonen og i versjonen for jailbreaket iOS |
+| `wifi_ssid` | ⚠️ | Støttes bare på iOS |
+| `wifi_bssid` | ⚠️ | Støttes bare på iOS |
+
+### Diverse [#chore]
+
+* Krasjlogger finnes under `Innstillinger` -> `Vis tjenestelogg`

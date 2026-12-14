@@ -1,0 +1,201 @@
+---
+title: Trojan
+---
+
+Trojan چین میں بنایا گیا سب سے زیادہ استعمال ہونے والا TLS پراکسی ہے۔ اسے مختلف امتزاجات میں استعمال کیا جا سکتا ہے۔
+
+| پروٹوکول اور نفاذ کا امتزاج         | تفصیلات                                                              | غیر فعال شناخت کے خلاف مزاحمت | فعال جانچ کے خلاف مزاحمت |
+|-----------------------------------------|----------------------------------------------------------------------|---------------------------|-----------------------|
+| اصل / trojan-gfw                     | [trojan-gfw.github.io](https://trojan-gfw.github.io/trojan/protocol) | ✅                           | ✅                       |
+| بنیادی Go نفاذ                       | /                                                                    | ⚠️                           | ✅                       |
+| V2Ray کے نجی ٹرانسپورٹ کے ساتھ     | کوئی رسمی تعریف نہیں                                                 | ⚠️                           | ⚠️                       |
+| uTLS فعال کے ساتھ                  | کوئی رسمی تعریف نہیں                                                 | ❓                            | ✅                       |
+
+## پاس ورڈ جنریٹر [#password-generator]
+
+<PasswordGenerator />
+
+## سرور کی مثال [#server-example]
+
+<Tabs items={["مقامی سرٹیفکیٹ کے ساتھ", "ACME کے ساتھ", "ACME اور Cloudflare API کے ساتھ"]}>
+<Tab value="مقامی سرٹیفکیٹ کے ساتھ">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME کے ساتھ">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME اور Cloudflare API کے ساتھ">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## کلائنٹ کی مثال [#client-example]
+
+<Tabs items={["درست سرٹیفکیٹ کے ساتھ", "خود دستخط شدہ سرٹیفکیٹ کے ساتھ", "سرٹیفکیٹ کی توثیق نظر انداز کریں"]}>
+<Tab value="درست سرٹیفکیٹ کے ساتھ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="خود دستخط شدہ سرٹیفکیٹ کے ساتھ">
+
+<Callout type="info" title="مشورہ">
+
+کنفیگریشن اور سرٹیفکیٹ کو ایک فائل میں ضم کرنے کے لیے `sing-box merge` کمانڈ استعمال کریں۔
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="سرٹیفکیٹ کی توثیق نظر انداز کریں">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

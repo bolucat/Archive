@@ -1,0 +1,77 @@
+---
+title: USB/IP সার্ভার
+---
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+USB/IP সার্ভার সার্ভিস লোকাল USB ডিভাইসগুলি [USB/IP](https://usbip.sourceforge.net/)-এর মাধ্যমে এক্সপোর্ট করে,
+যা [USB/IP ক্লায়েন্ট](/configuration/service/usbip-client/) অথবা একটি স্ট্যান্ডার্ড USB/IP ক্লায়েন্ট
+ইমপোর্ট করতে পারে।
+
+Linux, Windows ও macOS-এ উপলব্ধ (macOS-এ CGO সহ বিল্ড আবশ্যক, এবং ডিভাইস এক্সপোর্ট করতে
+System Integrity Protection বন্ধ করতে হয়)। iOS-এ উপলব্ধ নয়।
+
+### গঠন [#structure]
+
+```json
+{
+  "type": "usbip-server",
+
+  ... // লিসেন ফিল্ড
+
+  "provider": "",
+  "devices": []
+}
+```
+
+### লিসেন ফিল্ড [#listen-fields]
+
+বিস্তারিত জানতে [লিসেন ফিল্ড](/configuration/shared/listen/) দেখুন।
+
+`listen_port`-এর ডিফল্ট `3240`।
+
+### ফিল্ড [#fields]
+
+#### provider
+
+ডিভাইস সোর্স প্রোভাইডার।
+
+- `default`: `devices` দ্বারা ম্যাচ হওয়া লোকাল ডিভাইসগুলি এক্সপোর্ট করে। এটি ডিফল্ট মান।
+- `dynamic`: সমর্থিত প্ল্যাটফর্মগুলিতে কনফিগারেশনের পরিবর্তে রানটাইমে একটি [sing-box API](/configuration/service/api/)
+  ক্লায়েন্টের মাধ্যমে ডিভাইস সরবরাহ করা হয়: [macOS](/clients/apple/) ও [Android](/clients/android/)-এ
+  sing-box গ্রাফিক্যাল ক্লায়েন্ট, এবং [sing-box ড্যাশবোর্ড](https://github.com/SagerNet/sing-box-dashboard)-সহ
+  Chromium-ভিত্তিক ব্রাউজার।
+
+<Callout type="info">
+
+`default` প্রোভাইডার শুধুমাত্র Linux, Windows ও macOS-এ সরাসরি CLI-এর মাধ্যমে চালানোর সময় সমর্থিত,
+এবং এর জন্য উচ্চতর প্রিভিলেজ আবশ্যক।
+
+</Callout>
+
+#### devices
+
+`default` প্রোভাইডারের সাথে **আবশ্যক**।
+
+কোন লোকাল USB ডিভাইসগুলি এক্সপোর্ট করা হবে তা নির্বাচন করার জন্য ডিভাইস ম্যাচের তালিকা।
+
+অবজেক্ট ফরম্যাট:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+অবজেক্ট ফিল্ড:
+
+- `bus_id`: USB বাস ID, যেমন `1-2`।
+- `vendor_id`: USB ভেন্ডর ID, সংখ্যা হিসেবে।
+- `product_id`: USB প্রোডাক্ট ID, সংখ্যা হিসেবে।
+- `serial`: ডিভাইসের সিরিয়াল নম্বর।
+
+একটি অবজেক্টের ভেতরে নির্দিষ্ট করা সব ফিল্ড ম্যাচ হতে হবে; একাধিক অবজেক্ট ইউনিয়ন হিসেবে একত্রিত হয়।
+কমপক্ষে একটি ফিল্ড আবশ্যক।

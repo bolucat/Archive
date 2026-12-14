@@ -1,0 +1,62 @@
+---
+title: تعارف
+---
+
+sing-box کنفیگریشن فائلوں کے لیے JSON استعمال کرتا ہے۔
+### ساخت [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {},
+  "dns": {},
+  "ntp": {},
+  "certificate": {},
+  "certificate_providers": [],
+  "http_clients": [],
+  "network_namespaces": [],
+  "endpoints": [],
+  "inbounds": [],
+  "outbounds": [],
+  "route": {},
+  "services": [],
+  "experimental": {}
+}
+```
+
+### فیلڈز [#fields]
+
+| کلید            | فارمیٹ                         |
+|----------------|---------------------------------|
+| `$schema`      | [JSON اسکیمہ](/configuration/schema/)         |
+| `log`          | [لاگ](/configuration/log/)                    |
+| `dns`          | [DNS](/configuration/dns/)                   |
+| `ntp`          | [NTP](/configuration/ntp/)                   |
+| `certificate`  | [سرٹیفکیٹ](/configuration/certificate/)       |
+| `certificate_providers` | [سرٹیفکیٹ فراہم کنندہ](/configuration/shared/certificate-provider/) |
+| `http_clients` | [HTTP کلائنٹ](/configuration/shared/http-client/) |
+| `network_namespaces` | [نیٹ ورک نیم اسپیس](/configuration/network-namespace/) |
+| `endpoints`    | [اینڈ پوائنٹ](/configuration/endpoint/)       |
+| `inbounds`     | [ان باؤنڈ](/configuration/inbound/)           |
+| `outbounds`    | [آؤٹ باؤنڈ](/configuration/outbound/)         |
+| `route`        | [روٹنگ](/configuration/route/)                |
+| `services`     | [سروس](/configuration/service/)               |
+| `experimental` | [تجرباتی](/configuration/experimental/)       |
+
+### جانچ [#check]
+
+```bash
+sing-box check
+```
+
+### فارمیٹ [#format]
+
+```bash
+sing-box format -w -c config.json -D config_directory
+```
+
+### ضم کریں [#merge]
+
+```bash
+sing-box merge output.json -c config.json -D config_directory
+```

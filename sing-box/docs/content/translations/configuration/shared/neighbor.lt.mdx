@@ -1,0 +1,49 @@
+---
+title: Kaimyninių įrenginių nustatymas
+---
+
+Atitikti LAN įrenginius pagal MAC adresą ir pagrindinio kompiuterio vardą naudojant
+[`source_mac_address`](/configuration/route/rule/#source_mac_address) ir
+[`source_hostname`](/configuration/route/rule/#source_hostname) taisyklių elementus.
+
+Kaimyninių įrenginių nustatymas įjungiamas automatiškai, kai yra šių taisyklių elementų
+arba kai [vietinis DNS serveris](/configuration/dns/server/local/) nustato
+[neighbor_domain](/configuration/dns/server/local/#neighbor_domain).
+Naudokite [`route.find_neighbor`](/configuration/route/#find_neighbor), kad priverstinai įjungtumėte jį žurnalavimui be taisyklių.
+
+## Linux
+
+Veikia natyviai. Nereikia jokios specialios sąrankos.
+
+Pagrindinio kompiuterio vardo nustatymui reikia DHCP nuomos failų,
+kurie automatiškai aptinkami iš įprastų DHCP serverių (dnsmasq, odhcpd, ISC dhcpd, Kea).
+Pasirinktinius kelius galima nustatyti per [`route.dhcp_lease_files`](/configuration/route/#dhcp_lease_files).
+
+## Android
+
+<Callout type="info">
+
+Palaikoma tik grafinėse programose.
+
+</Callout>
+
+Reikia Android 11 arba naujesnės versijos ir ROOT.
+
+Būtina naudoti [VPNHotspot](https://github.com/Mygod/VPNHotspot) VPN ryšiui bendrinti.
+Įtaisytosios ROM funkcijos, pvz., „Naudoti VPN prijungtiems įrenginiams”, gali bendrinti VPN,
+tačiau negali pateikti MAC adreso ar pagrindinio kompiuterio vardo informacijos.
+
+VPNHotspot nustatymuose nustatykite **IP Masquerade Mode** į **None**.
+
+Palaikomos tik maršrutizavimo / DNS taisyklės. TUN įtraukimo / išskyrimo maršrutai nepalaikomi.
+
+### Pagrindinio kompiuterio vardo matomumas [#hostname-visibility]
+
+Pagrindinio kompiuterio vardas sing-box matomas tik tada, jei jis matomas VPNHotspot.
+„Apple” įrenginiuose prijungto tinklo Wi-Fi nustatymuose pakeiskite **Privatus Wi-Fi adresas** iš **Kintantis** į **Fiksuotas**.
+Ne „Apple” įrenginiai matomi visada.
+
+## macOS
+
+Reikia savarankiškos (standalone) versijos (macOS sistemos plėtinio).
+„App Store” versija gali bendrinti VPN kaip prieigos tašką, tačiau nepalaiko MAC adreso ar pagrindinio kompiuterio vardo skaitymo.

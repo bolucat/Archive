@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="Canvis a sing-box 1.14.0">
+
+- ➕ [hop_interval_max](#hop_interval_max)
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [disable_chrome_parrot](#disable_chrome_parrot)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="Canvis a sing-box 1.11.0">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "hop_interval_max": "",
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "password": "goofy_ahh_password",
+  "network": "tcp",
+  "tls": {},
+
+  ... // Camps QUIC
+
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "disable_chrome_parrot": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  },
+
+  ... // Camps de connexió
+}
+```
+
+<Callout type="info">
+
+Pots ometre els claudàtors [] de la matriu JSON quan el contingut és un sol element
+
+</Callout>
+
+<Callout type="warn" title="Diferència amb el Hysteria2 oficial">
+
+El Hysteria2 oficial admet un mètode d’autenticació anomenat **userpass**,
+que en essència utilitza la combinació `<username>:<password>` com a contrasenya real,
+mentre que sing-box no proporciona aquest àlies.
+Si vols utilitzar sing-box amb el programa oficial,
+tingues en compte que hauràs d’introduir aquesta combinació com a contrasenya.
+
+</Callout>
+
+### Camps [#fields]
+
+#### server
+
+**Obligatori**
+
+L’adreça del servidor.
+
+Entra en conflicte amb `realm`.
+
+#### server_port
+
+**Obligatori**
+
+El port del servidor.
+
+S’ignora si es defineix `server_ports`.
+
+Entra en conflicte amb `realm`.
+
+#### server_ports
+
+Llista d’intervals de ports del servidor.
+
+Entra en conflicte amb `server_port` i `realm`.
+
+#### hop_interval
+
+Interval de salt de ports.
+
+Per defecte s’utilitza `30s`.
+
+#### hop_interval_max
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Interval màxim de salt de ports, utilitzat per a l’aleatorització.
+
+Si es defineix, l’interval real de salt es tria aleatòriament entre `hop_interval` i `hop_interval_max`.
+
+#### up_mbps, down_mbps
+
+Amplada de banda màxima, en Mbps.
+
+Si és buit, s’utilitza l’algorisme de control de congestió BBR en lloc del CC Hysteria.
+
+#### obfs.type
+
+Tipus d’ofuscador del trànsit QUIC, un de `salamander` `gecko`.
+
+Si és buit, està desactivat.
+
+#### obfs.password
+
+Contrasenya de l’ofuscador del trànsit QUIC.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Mida mínima dels paquets a la xarxa, en bytes. Només Gecko.
+
+Per defecte s’utilitza `512`.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Mida màxima dels paquets a la xarxa, en bytes. Només Gecko.
+
+Per defecte s’utilitza `1200`.
+
+#### password
+
+Contrasenya d’autenticació.
+
+#### network
+
+Xarxa activada.
+
+Una de `tcp` `udp`.
+
+Per defecte s’activen totes dues.
+
+#### tls
+
+**Obligatori**
+
+Configuració TLS; consulta [TLS](/configuration/shared/tls/#outbound).
+
+### Camps QUIC [#quic-fields]
+
+Consulta [Camps QUIC](/configuration/shared/quic/) per a més detalls.
+
+#### bbr_profile
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Perfil de l’algorisme de control de congestió BBR, un de `conservative` `standard` `aggressive`.
+
+Per defecte s’utilitza `standard`.
+
+#### brutal_debug
+
+Activa el registre d’informació de depuració per al CC Hysteria Brutal.
+
+#### disable_chrome_parrot
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Desactiva la imitació de l’empremta QUIC de Chrome.
+
+Si no es desactiva, l’encaixada QUIC del client imita la de Chrome, de manera que el trànsit de Hysteria
+és més difícil d’identificar per l’empremta de l’encaixada.
+
+Per coincidir amb Chrome, el client utilitza els paràmetres QUIC propis de Chrome, que substitueixen algunes opcions:
+`idle_timeout` es fixa en 30 segons, `max_concurrent_streams` i `initial_packet_size` se substitueixen pels
+valors de Chrome, i les finestres de recepció comencen amb els valors inicials de Chrome abans de créixer fins als màxims
+configurats.
+
+<Callout type="warn">
+
+Chrome no declara compatibilitat amb Ed25519; per tant, amb un servidor que utilitzi un certificat Ed25519 l’encaixada
+fallarà. Utilitza un certificat ECDSA o RSA en el seu lloc.
+
+</Callout>
+
+#### realm
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Es connecta a un servidor Hysteria2 a través d’un servei de trobada Hysteria Realm.
+
+Entra en conflicte amb `server`, `server_port` i `server_ports`.
+
+Per defecte, l’SNI de TLS és la part de l’amfitrió de `server_url`. Defineix `tls.server_name` perquè coincideixi amb el certificat que presenta el servidor Hysteria2.
+
+Consulta [Hysteria Realm](/configuration/service/hysteria-realm/) per al servei de trobada.
+
+#### realm.server_url
+
+**Obligatori**
+
+URL del servei de trobada del realm.
+
+#### realm.token
+
+Testimoni portador per al realm. Ha de coincidir amb un dels `users[].token` configurats al realm.
+
+#### realm.realm_id
+
+**Obligatori**
+
+El mateix identificador de ranura que ha registrat el servidor Hysteria2 de destinació.
+
+#### realm.stun_servers
+
+**Obligatori**
+
+Llista de servidors STUN (`host` o `host:port`) utilitzats per descobrir les adreces públiques d’aquest client.
+
+Els noms de domini es resolen amb [`domain_resolver`](/configuration/shared/dial/#domain_resolver) dels camps de connexió.
+
+#### realm.ip_version
+
+Limita les connexions del realm (STUN, perforació de NAT i el camí QUIC resultant) a una sola versió d’IP.
+
+`4` o `6`. Si és buit, s’utilitzen totes dues.
+
+#### realm.port_mapping
+
+Manté una assignació de port UDP a la passarel·la local mitjançant UPnP o NAT-PMP.
+
+Millora la fiabilitat de la perforació de NAT darrere de passarel·les que ho admeten.
+
+Requereix IPv4: entra en conflicte amb `"ip_version": 6`.
+
+#### realm.port_mapping.enabled
+
+Activa l’assignació de ports.
+
+#### realm.port_mapping.timeout
+
+Temps d’espera per a la detecció de la passarel·la i les operacions d’assignació.
+
+Per defecte s’utilitza `10s`.
+
+#### realm.port_mapping.lifetime
+
+Durada de la concessió de l’assignació.
+
+Per defecte s’utilitza `10m`.
+
+#### realm.http_client
+
+Client HTTP utilitzat per comunicar-se amb el realm.
+
+Consulta [Client HTTP](/configuration/shared/http-client/) per a més detalls.
+
+### Camps de connexió [#dial-fields]
+
+Consulta [Camps de connexió](/configuration/shared/dial/) per a més detalls.

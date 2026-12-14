@@ -1,0 +1,60 @@
+---
+title: Lähdemuoto
+---
+
+<Callout type="info" title="Muutokset sing-box 1.14.0:ssa">
+
+➕ versio `5`
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.13.0:ssa">
+
+➕ versio `4`
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.11.0:ssa">
+
+➕ versio `3`
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.10.0:ssa">
+
+➕ versio `2`
+
+</Callout>
+
+### Rakenne [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### Käännä [#compile]
+
+Käännä lähdemuoto binääriseksi sääntöjoukoksi komennolla `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json`.
+
+### Kentät [#fields]
+
+#### version
+
+**Pakollinen**
+
+Sääntöjoukon versio.
+
+* 1: sing-box 1.8.0: Ensimmäinen sääntöjoukkoversio.
+* 2: sing-box 1.10.0: Optimoitu `domain_suffix`-sääntöjen muistinkäyttö binäärisissä sääntöjoukoissa.
+* 3: sing-box 1.11.0: Lisätty sääntökohdat `network_type`, `network_is_expensive` ja `network_is_constrained`.
+* 4: sing-box 1.13.0: Lisätty sääntökohdat `network_interface_address` ja `default_interface_address`.
+* 5: sing-box 1.14.0: Lisätty sääntökohta `package_name_regex`.
+
+#### rules
+
+**Pakollinen**
+
+Luettelo [päättömistä säännöistä](/configuration/rule-set/headless-rule/).

@@ -1,0 +1,43 @@
+---
+title: नेटवर्क नेमस्पेस
+---
+
+<Callout type="info" title="sing-box 1.14.0 पासून" />
+
+<Callout type="info">
+
+फक्त Linux वर समर्थित.
+
+</Callout>
+
+नेटवर्क नेमस्पेस इनबाउंड आणि आउटबाउंडना वेगळ्या Linux नेटवर्क नेमस्पेसमध्ये चालवू देतात,
+ज्यांना [tun](/configuration/inbound/tun/#netns),
+[लिसन फील्ड](/configuration/shared/listen/#netns) आणि [डायल फील्ड](/configuration/shared/dial/#netns) मधून टॅगद्वारे संदर्भ दिला जातो.
+
+### रचना [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+नेटवर्क नेमस्पेसचा प्रकार, डिफॉल्टनुसार `default` वापरले जाते.
+
+| प्रकार      | फॉरमॅट                 |
+|-----------|------------------------|
+| `default` | [डिफॉल्ट](/configuration/network-namespace/default/)  |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/)  |
+
+#### tag
+
+**आवश्यक**
+
+नेटवर्क नेमस्पेसचा टॅग.

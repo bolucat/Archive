@@ -1,0 +1,86 @@
+---
+title: VLESS
+---
+
+### Структура
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "flow": "xtls-rprx-vision",
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "multiplex": {},
+  "transport": {},
+
+  ... // Поля підключення
+}
+```
+
+### Поля
+
+#### server
+
+**Обов’язково**
+
+Адреса сервера.
+
+#### server_port
+
+**Обов’язково**
+
+Порт сервера.
+
+#### uuid
+
+**Обов’язково**
+
+Ідентифікатор користувача VLESS.
+
+#### flow
+
+Підпротокол VLESS.
+
+Доступні значення:
+
+* `xtls-rprx-vision`
+
+#### network
+
+Увімкнена мережа
+
+Одне зі значень: `tcp`, `udp`.
+
+За замовчуванням увімкнено обидві.
+
+#### tls
+
+Конфігурація TLS, див. [TLS](/configuration/shared/tls/#outbound).
+
+#### packet_encoding
+
+Кодування UDP-пакетів; за замовчуванням використовується xudp.
+
+| Кодування   | Опис                        |
+|-------------|-----------------------------|
+| (немає)     | Вимкнено                    |
+| packetaddr  | Підтримується v2ray 5+      |
+| xudp        | Підтримується xray          |
+
+#### multiplex
+
+Докладніше див. у розділі [Мультиплексування](/configuration/shared/multiplex/#outbound).
+
+#### transport
+
+Конфігурація V2Ray Transport, див. [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### Поля підключення
+
+Докладніше див. у розділі [Поля підключення](/configuration/shared/dial/).

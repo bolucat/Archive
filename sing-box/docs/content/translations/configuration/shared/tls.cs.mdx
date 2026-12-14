@@ -1,0 +1,856 @@
+---
+title: TLS
+---
+
+<Callout type="info" title="Změny v sing-box 1.15.0">
+
+- ➕ [certificate_sha256](#certificate_sha256)
+- ➕ [client_certificate_sha256](#client_certificate_sha256)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.14.0">
+
+- ➕ [certificate_provider](#certificate_provider)
+- ➕ [handshake_timeout](#handshake_timeout)
+- ➕ [spoof](#spoof)
+- ➕ [spoof_method](#spoof_method)
+- ➕ [engine](#engine)
+- ⏳ [acme](#acme-fields)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.13.0">
+
+- ➕ [kernel_tx](#kernel_tx)
+- ➕ [kernel_rx](#kernel_rx)
+- ➕ [curve_preferences](#curve_preferences)
+- ➕ [certificate_public_key_sha256](#certificate_public_key_sha256)
+- ➕ [client_certificate](#client_certificate)
+- ➕ [client_certificate_path](#client_certificate_path)
+- ➕ [client_key](#client_key)
+- ➕ [client_key_path](#client_key_path)
+- ➕ [client_authentication](#client_authentication)
+- ➕ [client_certificate_public_key_sha256](#client_certificate_public_key_sha256)
+- ➕ [ech.query_server_name](#query_server_name)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.12.0">
+
+- ➕ [fragment](#fragment)
+- ➕ [fragment_fallback_delay](#fragment_fallback_delay)
+- ➕ [record_fragment](#record_fragment)
+- ⏳ [ech.pq_signature_schemes_enabled](#pq_signature_schemes_enabled)
+- ⏳ [ech.dynamic_record_sizing_disabled](#dynamic_record_sizing_disabled)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.10.0">
+
+- ⚠️ [utls](#utls)
+
+</Callout>
+
+### Příchozí spojení [#inbound]
+
+```json
+{
+  "enabled": true,
+  "server_name": "",
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": [],
+  "certificate_path": "",
+  "client_authentication": "",
+  "client_certificate": [],
+  "client_certificate_path": [],
+  "client_certificate_sha256": [],
+  "client_certificate_public_key_sha256": [],
+  "key": [],
+  "key_path": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "certificate_provider": "",
+
+  // Zastaralé
+
+  "acme": {
+    "domain": [],
+    "data_directory": "",
+    "default_server_name": "",
+    "email": "",
+    "provider": "",
+    "disable_http_challenge": false,
+    "disable_tls_alpn_challenge": false,
+    "alternative_http_port": 0,
+    "alternative_tls_port": 0,
+    "external_account": {
+      "key_id": "",
+      "mac_key": ""
+    },
+    "dns01_challenge": {}
+  },
+  "ech": {
+    "enabled": false,
+    "key": [],
+    "key_path": "",
+
+    // Zastaralé
+    
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "reality": {
+    "enabled": false,
+    "handshake": {
+      "server": "google.com",
+      "server_port": 443,
+
+      ... // Pole vytáčení
+    },
+    "private_key": "UuMBgl7MXTPx9inmQp2UC7Jcnwc6XYbwDNebonM-FCc",
+    "short_id": [
+      "0123456789abcdef"
+    ],
+    "max_time_difference": "1m"
+  }
+}
+```
+
+### Odchozí spojení [#outbound]
+
+```json
+{
+  "enabled": true,
+  "engine": "",
+  "disable_sni": false,
+  "server_name": "",
+  "insecure": false,
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": "",
+  "certificate_path": "",
+  "certificate_sha256": [],
+  "certificate_public_key_sha256": [],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "fragment": false,
+  "fragment_fallback_delay": "",
+  "record_fragment": false,
+  "spoof": "",
+  "spoof_method": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "ech": {
+    "enabled": false,
+    "config": [],
+    "config_path": "",
+    "query_server_name": "",
+
+    // Zastaralé
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "utls": {
+    "enabled": false,
+    "fingerprint": ""
+  },
+  "reality": {
+    "enabled": false,
+    "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
+    "short_id": "0123456789abcdef"
+  }
+}
+```
+
+Hodnoty verze TLS:
+
+* `1.0`
+* `1.1`
+* `1.2`
+* `1.3`
+
+Hodnoty šifrovacích sad:
+
+* `TLS_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_AES_128_GCM_SHA256`
+* `TLS_AES_256_GCM_SHA384`
+* `TLS_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`
+
+<Callout type="info">
+
+Pokud obsah obsahuje jen jednu položku, můžete vynechat závorky pole JSON []
+
+</Callout>
+
+### Pole [#fields]
+
+#### enabled
+
+Povolí TLS.
+
+#### engine
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+**Pouze klient**
+
+Použitý engine TLS.
+
+Hodnoty:
+
+* `go` (výchozí)
+* `apple`
+* `windows`
+
+Podporovaná pole:
+
+* `server_name`
+* `insecure`
+* `alpn`
+* `min_version`
+* `max_version`
+* `certificate` / `certificate_path`
+* `certificate_sha256`
+* `certificate_public_key_sha256`
+* `handshake_timeout`
+
+Nepodporovaná pole:
+
+* `disable_sni`
+* `cipher_suites`
+* `curve_preferences`
+* `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
+* `fragment` / `record_fragment`
+* `kernel_tx` / `kernel_rx`
+* `ech`
+* `utls`
+* `reality`
+
+<Callout type="info">
+
+`windows` používá Schannel přes SSPI. K dispozici pouze ve Windows sestavení 17763 nebo novějším (Windows 10 verze 1809, Windows Server 2019 nebo novější).
+
+</Callout>
+
+<Callout type="info">
+
+TLS 1.3 se vyjednává pouze ve Windows 11 nebo Windows Server 2022 a novějších.
+
+</Callout>
+
+Výchozí rozsah verzí je TLS 1.2 až TLS 1.3, stejně jako u enginu `go`.
+
+#### disable_sni
+
+**Pouze klient**
+
+Neodesílá název serveru v ClientHello.
+
+#### server_name
+
+Slouží k ověření názvu hostitele ve vrácených certifikátech, pokud není zadáno insecure.
+
+Je také součástí handshaku klienta pro podporu virtuálního hostingu, pokud nejde o IP adresu.
+
+#### insecure
+
+**Pouze klient**
+
+Přijme jakýkoli certifikát serveru.
+
+#### alpn
+
+Seznam podporovaných protokolů aplikační vrstvy v pořadí preference.
+
+Pokud obě strany podporují ALPN, vybraný protokol bude jeden z tohoto seznamu, a pokud neexistuje
+protokol podporovaný oběma stranami, spojení selže.
+
+Viz [Application-Layer Protocol Negotiation](https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation).
+
+#### min_version
+
+Minimální přijatelná verze TLS.
+
+Ve výchozím stavu se používá TLS 1.2.
+
+#### max_version
+
+Maximální přijatelná verze TLS.
+
+Ve výchozím stavu je maximální verzí aktuálně TLS 1.3.
+
+#### cipher_suites
+
+Seznam povolených šifrovacích sad TLS 1.0–1.2. Pořadí v seznamu se ignoruje.
+Šifrovací sady TLS 1.3 nelze konfigurovat.
+
+Pokud je prázdný, použije se bezpečný výchozí seznam. Výchozí šifrovací sady se mohou časem měnit.
+
+#### curve_preferences
+
+Sada podporovaných mechanismů výměny klíčů. Pořadí v seznamu se ignoruje a mechanismy výměny klíčů se vybírají
+z tohoto seznamu podle interního pořadí preferencí Golang.
+
+Dostupné hodnoty, zároveň výchozí seznam:
+
+* `P256`
+* `P384`
+* `P521`
+* `X25519`
+* `X25519MLKEM768`
+
+#### certificate
+
+Pole řádků řetězu certifikátů serveru ve formátu PEM.
+
+#### certificate_path
+
+<Callout type="info">
+
+Při změně souboru se automaticky znovu načte.
+
+</Callout>
+
+Cesta k řetězu certifikátů serveru ve formátu PEM.
+
+#### certificate_sha256
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+**Pouze klient**
+
+Seznam hashů SHA-256 certifikátů serveru ve formátu base64.
+
+Hash se počítá z celého certifikátu kódovaného v DER. Chcete-li připnout pouze veřejný klíč, použijte `certificate_public_key_sha256`.
+
+Hash SHA-256 certifikátu vygenerujete následujícími příkazy:
+
+```bash
+# Pro soubor s certifikátem
+openssl x509 -in certificate.pem -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Pro certifikát ze vzdáleného serveru
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### certificate_public_key_sha256
+
+**Pouze klient**
+
+Seznam hashů SHA-256 veřejných klíčů certifikátů serveru ve formátu base64.
+
+Hash SHA-256 veřejného klíče certifikátu vygenerujete následujícími příkazy:
+
+```bash
+# Pro soubor s certifikátem
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Pro certifikát ze vzdáleného serveru
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### client_certificate
+
+**Pouze klient**
+
+Pole řádků řetězu certifikátů klienta ve formátu PEM.
+
+#### client_certificate_path
+
+**Pouze klient**
+
+Cesta k řetězu certifikátů klienta ve formátu PEM.
+
+#### client_key
+
+**Pouze klient**
+
+Pole řádků soukromého klíče klienta ve formátu PEM.
+
+#### client_key_path
+
+**Pouze klient**
+
+Cesta k soukromému klíči klienta ve formátu PEM.
+
+#### key
+
+**Pouze server**
+
+Pole řádků soukromého klíče serveru ve formátu PEM.
+
+#### key_path
+
+**Pouze server**
+
+<Callout type="info">
+
+Při změně souboru se automaticky znovu načte.
+
+</Callout>
+
+Cesta k soukromému klíči serveru ve formátu PEM.
+
+#### client_authentication
+
+**Pouze server**
+
+Použitý typ ověřování klienta.
+
+Dostupné hodnoty:
+
+* `no` (výchozí)
+* `request`
+* `require-any`
+* `verify-if-given`
+* `require-and-verify`
+
+Pokud má tato volba hodnotu `verify-if-given` nebo `require-and-verify`, je vyžadována jedna z hodnot `client_certificate`, `client_certificate_path`, `client_certificate_sha256` nebo `client_certificate_public_key_sha256`.
+
+#### client_certificate
+
+**Pouze server**
+
+Pole řádků řetězu certifikátů klienta ve formátu PEM.
+
+#### client_certificate_path
+
+**Pouze server**
+
+<Callout type="info">
+
+Při změně souboru se automaticky znovu načte.
+
+</Callout>
+
+Seznam cest k řetězům certifikátů klienta ve formátu PEM.
+
+#### client_certificate_sha256
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+**Pouze server**
+
+Seznam hashů SHA-256 certifikátů klienta ve formátu base64.
+
+Hash se počítá z celého certifikátu kódovaného v DER, viz [certificate_sha256](#certificate_sha256).
+
+#### client_certificate_public_key_sha256
+
+**Pouze server**
+
+Seznam hashů SHA-256 veřejných klíčů certifikátů klienta ve formátu base64.
+
+Hash SHA-256 veřejného klíče certifikátu vygenerujete následujícími příkazy:
+
+```bash
+# Pro soubor s certifikátem
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Pro certifikát ze vzdáleného serveru
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### kernel_tx
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu 5.1+, pokud možno použijte novější jádro.
+
+</Callout>
+
+<Callout type="info">
+
+Podporováno je pouze TLS 1.3.
+
+</Callout>
+
+<Callout type="warn">
+
+kTLS TX může zlepšit výkon pouze tehdy, je-li k dispozici `splice(2)` (oba konce musí být TCP nebo TLS bez dalších protokolů po handshaku); jinak výkon určitě zhorší.
+
+</Callout>
+
+Povolí podporu odesílání přes kernel TLS.
+
+#### kernel_rx
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu 5.1+, pokud možno použijte novější jádro.
+
+</Callout>
+
+<Callout type="info">
+
+Podporováno je pouze TLS 1.3.
+
+</Callout>
+
+<Callout type="error">
+
+kTLS RX výkon určitě zhorší i při použití `splice(2)`, proto se jeho povolení nedoporučuje.
+
+</Callout>
+
+Povolí podporu příjmu přes kernel TLS.
+
+#### handshake_timeout
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Časový limit handshaku TLS ve formátu Duration jazyka Go.
+
+Ve výchozím stavu se používá `15s`.
+
+#### certificate_provider
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+**Pouze server**
+
+Řetězec nebo objekt.
+
+V případě řetězce jde o tag sdíleného [poskytovatele certifikátů](/configuration/shared/certificate-provider/).
+
+V případě objektu jde o vložený poskytovatel certifikátů. Dostupné typy a pole viz [Poskytovatel certifikátů](/configuration/shared/certificate-provider/).
+
+## Podpora vlastního TLS [#custom-tls-support]
+
+<Callout type="info" title="Podpora QUIC">
+
+V QUIC je podporováno pouze ECH.
+
+</Callout>
+
+#### utls
+
+**Pouze klient**
+
+<Callout type="error" title="Nedoporučeno">
+
+Výzkumníci v uTLS opakovaně objevili zranitelnosti umožňující rozpoznání otisku.
+
+uTLS je knihovna Go, která se snaží napodobit otisky TLS prohlížečů kopírováním
+struktury ClientHello. Prohlížeče však používají zcela odlišné zásobníky TLS
+(Chrome používá BoringSSL, Firefox používá NSS) s odlišným chováním implementace,
+které nelze napodobit pouhým zkopírováním formátu handshaku, takže detekce je možná.
+Knihovna navíc není aktivně udržována a má nekvalitní kód,
+a proto se nehodí k obcházení cenzury.
+
+Pro odolnost vůči rozpoznání otisku TLS použijte místo toho [NaiveProxy](/configuration/inbound/naive/).
+
+</Callout>
+
+uTLS je fork "crypto/tls", který poskytuje odolnost vůči rozpoznání otisku ClientHello.
+
+Dostupné hodnoty otisků:
+
+<Callout type="warn" title="Odstraněno od sing-box 1.10.0">
+
+Některé starší otisky chrome byly odstraněny a nahradí je chrome:
+
+- ❌ chrome_psk
+- ❌ chrome_psk_shuffle
+- ❌ chrome_padding_psk_shuffle
+- ❌ chrome_pq
+- ❌ chrome_pq_psk
+
+</Callout>
+
+* chrome
+* firefox
+* edge
+* safari
+* 360
+* qq
+* ios
+* android
+* random
+* randomized
+
+Pokud je prázdné, použije se otisk Chrome.
+
+### Pole ECH [#ech-fields]
+
+ECH (Encrypted Client Hello) je rozšíření TLS, které klientovi umožňuje zašifrovat první část zprávy
+ClientHello.
+
+Klíč a konfiguraci ECH lze vygenerovat příkazem `sing-box generate ech-keypair`.
+
+#### pq_signature_schemes_enabled
+
+<Callout type="error" title="Zastaralé v sing-box 1.12.0">
+
+`pq_signature_schemes_enabled` je v sing-box 1.12.0 zastaralé a v sing-box 1.13.0 odstraněno.
+
+</Callout>
+
+Povolí podporu postkvantových podpisových schémat certifikátů protistrany.
+
+#### dynamic_record_sizing_disabled
+
+<Callout type="error" title="Zastaralé v sing-box 1.12.0">
+
+`dynamic_record_sizing_disabled` je v sing-box 1.12.0 zastaralé a v sing-box 1.13.0 odstraněno.
+
+</Callout>
+
+Zakáže adaptivní velikost záznamů TLS.
+
+Při true se vždy použije největší možná velikost záznamu TLS.  
+Při false se velikost záznamů TLS může upravovat ve snaze zlepšit latenci.
+
+#### key
+
+**Pouze server**
+
+Pole řádků klíče ECH ve formátu PEM.
+
+#### key_path
+
+**Pouze server**
+
+<Callout type="info">
+
+Při změně souboru se automaticky znovu načte.
+
+</Callout>
+
+Cesta ke klíči ECH ve formátu PEM.
+
+#### config
+
+**Pouze klient**
+
+Pole řádků konfigurace ECH ve formátu PEM.
+
+Pokud je prázdné, pokusí se ji načíst z DNS.
+
+#### config_path
+
+**Pouze klient**
+
+Cesta ke konfiguraci ECH ve formátu PEM.
+
+Pokud je prázdné, pokusí se ji načíst z DNS.
+
+#### query_server_name
+
+**Pouze klient**
+
+Přepíše doménové jméno používané pro dotazy na záznamy HTTPS pro ECH.
+
+Pokud je prázdné, pro dotazy se použije `server_name`.
+
+#### fragment
+
+**Pouze klient**
+
+Fragmentuje handshake TLS za účelem obejití firewallů.
+
+Tato funkce je určena k obcházení jednoduchých firewallů založených na **porovnávání paketů v otevřeném textu**
+a neměla by se používat k obcházení skutečné cenzury.
+
+Kvůli slabému výkonu nejprve vyzkoušejte `record_fragment` a používejte ji pouze pro názvy serverů, o kterých je známo, že jsou blokovány.
+
+V Linuxu, na platformách Apple a (s oprávněními správce) ve Windows
+lze dobu čekání zjistit automaticky. Jinak se přejde na
+čekání po pevnou dobu určenou v `fragment_fallback_delay`.
+
+Pokud je navíc skutečná doba čekání kratší než 20 ms, také se přejde na čekání po pevnou dobu,
+protože cíl je považován za místní nebo za transparentní proxy.
+
+#### fragment_fallback_delay
+
+**Pouze klient**
+
+Záložní hodnota, která se použije, když segmentace TLS nedokáže automaticky určit dobu čekání.
+
+Ve výchozím stavu se používá `500ms`.
+
+#### record_fragment
+
+**Pouze klient**
+
+Fragmentuje handshake TLS do více záznamů TLS za účelem obejití firewallů.
+
+#### spoof
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+**Pouze klient**
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu, macOS a Windows; vyžaduje zvýšená oprávnění.
+
+</Callout>
+
+Před skutečný ClientHello vloží podvržený TLS ClientHello se SNI z bílé listiny,
+aby oklamal prostředníky filtrující SNI, kteří propouštějí konkrétní názvy hostitelů.
+
+Vyžaduje `CAP_NET_RAW` a `CAP_NET_ADMIN` v Linuxu, root v macOS a
+oprávnění správce ve Windows. Windows na ARM64 není podporováno.
+
+#### spoof_method
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+**Pouze klient**
+
+Způsob, jakým skutečný server podvržený segment odmítne.
+
+| Hodnota | Chování |
+|---|---|
+| `wrong-sequence` (výchozí) | Pořadové číslo TCP podvrženého segmentu je umístěno před přijímací okno serveru. |
+| `wrong-checksum` | Kontrolní součet TCP podvrženého segmentu je záměrně neplatný. |
+| `wrong-ack` | Číslo potvrzení TCP podvrženého segmentu je umístěno před vysílací okno serveru. |
+| `wrong-md5` | Podvržený segment obsahuje volbu podpisu TCP-MD5. |
+| `wrong-timestamp` | Podvržený segment obsahuje zpětně datované časové razítko TCP. Pouze Linux/Windows; v macOS nepodporováno. |
+
+### Pole ACME [#acme-fields]
+
+<Callout type="error" title="Zastaralé v sing-box 1.14.0">
+
+Vložené volby ACME jsou v sing-box 1.14.0 zastaralé a budou odstraněny v sing-box 1.16.0, viz [Migrace](/migration/#migrate-inline-acme-to-certificate-provider).
+
+</Callout>
+
+#### domain
+
+Seznam domén.
+
+Pokud je prázdný, ACME je zakázáno.
+
+#### data_directory
+
+Adresář pro ukládání dat ACME.
+
+Pokud je prázdné, použije se `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic`.
+
+#### default_server_name
+
+Název serveru, který se použije při výběru certifikátu, pokud je pole ServerName v ClientHello prázdné.
+
+#### email
+
+E-mailová adresa používaná při vytváření nebo výběru existujícího účtu na serveru ACME
+
+#### provider
+
+Použitý poskytovatel ACME CA.
+
+| Hodnota | Poskytovatel |
+|---|---|
+| `letsencrypt` (výchozí) | Let's Encrypt |
+| `zerossl` | ZeroSSL |
+| `https://...` | Vlastní |
+
+#### disable_http_challenge
+
+Zakáže všechny výzvy HTTP.
+
+#### disable_tls_alpn_challenge
+
+Zakáže všechny výzvy TLS-ALPN
+
+#### alternative_http_port
+
+Alternativní port pro výzvu ACME HTTP; pokud není prázdný, použije se místo portu 80 ke spuštění
+naslouchání pro výzvu HTTP.
+
+#### alternative_tls_port
+
+Alternativní port pro výzvu ACME TLS-ALPN; aby výzva uspěla, musí systém přesměrovat port 443 na tento
+port.
+
+#### external_account
+
+EAB (External Account Binding) obsahuje informace potřebné k navázání nebo namapování účtu ACME na jiný účet, který
+CA zná.
+
+Vazby externích účtů slouží k přiřazení účtu ACME k existujícímu účtu v systému mimo ACME, například
+v zákaznické databázi CA.
+
+Chcete-li povolit vazbu účtu ACME, musí CA provozující server ACME poskytnout klientovi ACME klíč MAC a
+identifikátor klíče prostřednictvím mechanismu mimo ACME. §7.3.4
+
+#### external_account.key_id
+
+Identifikátor klíče.
+
+#### external_account.mac_key
+
+Klíč MAC.
+
+#### dns01_challenge
+
+Pole výzvy ACME DNS01. Pokud je nakonfigurováno, ostatní metody výzev budou zakázány.
+
+Podrobnosti viz [Pole výzvy DNS01](/configuration/shared/dns01_challenge/).
+
+### Pole Reality [#reality-fields]
+
+#### handshake
+
+**Pouze server**
+
+**Povinné**
+
+Adresa serveru pro handshake a [pole vytáčení](/configuration/shared/dial/).
+
+#### private_key
+
+**Pouze server**
+
+**Povinné**
+
+Soukromý klíč vygenerovaný příkazem `sing-box generate reality-keypair`.
+
+#### public_key
+
+**Pouze klient**
+
+**Povinné**
+
+Veřejný klíč vygenerovaný příkazem `sing-box generate reality-keypair`.
+
+#### short_id
+
+**Povinné**
+
+Šestnáctkový řetězec s nula až osmi číslicemi.
+
+#### max_time_difference
+
+**Pouze server**
+
+Maximální časový rozdíl mezi serverem a klientem.
+
+Pokud je prázdné, kontrola je zakázána.

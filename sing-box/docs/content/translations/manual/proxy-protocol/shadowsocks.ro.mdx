@@ -1,0 +1,118 @@
+---
+title: Shadowsocks
+---
+
+Shadowsocks este cel mai cunoscut protocol proxy de origine chineză.
+Există în mai multe versiuni, însă sunt recomandate doar cifrurile AEAD 2022
+prin TCP cu multiplexare.
+
+| Cifruri           | Specificație                                               | Solid criptografic | Rezistă la detectarea pasivă | Rezistă la sondarea activă |
+|-------------------|------------------------------------------------------------|--------------------|------------------------------|----------------------------|
+| Cifruri de flux   | [shadowsocks.org](https://shadowsocks.org/doc/stream.html) | ⚠️        | ⚠️          | ⚠️      |
+| AEAD              | [shadowsocks.org](https://shadowsocks.org/doc/aead.html)   | ✅        | ⚠️          | ⚠️      |
+| AEAD 2022         | [shadowsocks.org](https://shadowsocks.org/doc/sip022.html) | ✅        | ✅          | ❓       |
+
+(Recomandăm cu tărie utilizarea multiplexării pentru a trimite traficul UDP prin TCP, deoarece
+altfel este vulnerabil la detectarea pasivă.)
+
+## Generator de parole [#password-generator]
+
+<PasswordGenerator dual={true} />
+
+## Exemplu de server [#server-example]
+
+<Tabs items={["Un singur utilizator", "Mai mulți utilizatori"]}>
+<Tab value="Un singur utilizator">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Mai mulți utilizatori">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>",
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<user_password>"
+        }
+      ],
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Exemplu de client [#client-example]
+
+<Tabs items={["Un singur utilizator", "Mai mulți utilizatori"]}>
+<Tab value="Un singur utilizator">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Mai mulți utilizatori">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>:<user_password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

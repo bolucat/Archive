@@ -1,0 +1,98 @@
+---
+title: OpenConnect
+---
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+### Struktūra [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "tag": "",
+
+        "endpoint": "oc-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Laukai [#fields]
+
+#### endpoint
+
+**Privaloma**
+
+[OpenConnect endpoint](/configuration/endpoint/openconnect/) žymė.
+
+DNS užklausos per OpenConnect endpoint siunčiamos VPN serverio perduotiems sprendikliams.
+
+#### accept_default_resolvers
+
+Priimti VPN serverio perduotus bendruosius sprendiklius neatitikusioms užklausoms.
+
+Įjungus, bendrieji sprendikliai naudojami kaip numatytieji tik tada, kai serveris reikalauja viso DNS srauto per tunelį arba nepateikia split DNS taisyklių ar priesagų. Kitu atveju neatitikusioms užklausoms grąžinamas `NXDOMAIN`.
+
+#### accept_search_domain
+
+Įjungus ir esant perduotiems paieškos domenams, vienos žymės užklausos (pavyzdžiui, `intranet`) kartojamos su kiekvienu paieškos domenu, kol kuri nors išsprendžiama.
+
+Jei kiekvienas papildymas paieškos domenu grąžina `NXDOMAIN`, pradinis nekvalifikuotas vardas apdorojamas įprasta numatytojo sprendiklio elgsena.
+
+### Pavyzdžiai [#examples]
+
+<Tabs items={["Tik split DNS", "Priimti perduotus numatytuosius sprendiklius"]}>
+<Tab value="Tik split DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openconnect",
+        "tag": "oc",
+        "endpoint": "oc-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "oc",
+        "action": "route",
+        "server": "oc"
+      }
+    ],
+    "final": "local"
+  }
+}
+```
+
+</Tab>
+<Tab value="Priimti perduotus numatytuosius sprendiklius">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "endpoint": "oc-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

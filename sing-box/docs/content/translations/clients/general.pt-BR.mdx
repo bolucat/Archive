@@ -1,0 +1,61 @@
+---
+title: Geral
+---
+
+Descreve e explica as funções implementadas de forma unificada pelos clientes gráficos do sing-box.
+
+### Perfil
+
+Um perfil descreve um arquivo de configuração do sing-box e o seu estado.
+
+#### Local
+
+* Um perfil local representa uma configuração local do sing-box com estado mínimo
+* O cliente gráfico deve oferecer um editor para modificar o conteúdo da configuração
+
+#### iCloud (no iOS e no macOS)
+
+* Um perfil do iCloud representa uma configuração remota do sing-box que usa o iCloud como origem de atualização
+* O arquivo de configuração é armazenado na pasta sing-box do iCloud
+* O cliente gráfico deve oferecer um editor para modificar o conteúdo da configuração
+
+#### Remoto
+
+* Um perfil remoto representa uma configuração remota do sing-box que usa uma URL como origem de atualização.
+* O cliente gráfico deveria oferecer um visualizador do conteúdo da configuração
+* O cliente gráfico deve implementar a atualização automática do perfil (o intervalo padrão é de 60 minutos) e a
+  autorização HTTP Basic.
+
+Além disso, o cliente gráfico deve permitir a importação de perfis remotos
+por meio de um esquema de URL específico. A URL é definida da seguinte forma:
+
+```
+sing-box://import-remote-profile?url=urlEncodedURL#urlEncodedName
+```
+
+### Painel
+
+Enquanto o serviço do sing-box estiver em execução, o cliente gráfico deveria oferecer uma interface de painel para gerenciar o serviço.
+
+#### Status
+
+O painel deveria exibir informações de status, como memória, conexões e tráfego.
+
+#### Modo
+
+O painel deveria oferecer um seletor de modo para alternar entre modos quando a configuração usa pelo menos dois valores de `clash_mode`.
+
+#### Grupos
+
+Quando a configuração inclui saídas de grupo (especificamente, Selector ou URLTest),
+o painel deveria oferecer um seletor de grupo para exibir o status ou alternar a seleção.
+
+### Diversos
+
+#### Núcleo
+
+Os clientes gráficos deveriam oferecer uma seção de núcleo que:
+
+* Exiba a versão atual do sing-box
+* Ofereça um botão para limpar o diretório de trabalho
+* Ofereça um botão para ativar o limitador de memória

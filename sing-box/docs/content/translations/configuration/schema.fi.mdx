@@ -1,0 +1,44 @@
+---
+title: JSON Schema
+---
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+sing-box tarjoaa määritystiedostoille JSON Schema -skeeman (Draft 2020-12).
+Yhteensopivat editorit voivat käyttää sitä automaattiseen täydennykseen ja validointiin.
+
+### Rakenne [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json"
+}
+```
+
+### Kentät [#fields]
+
+#### $schema
+
+Yhteensopivien editorien käyttämä skeeman URI.
+
+Tämän dokumentaation mukana julkaistu skeema on saatavilla osoitteessa
+[sing-box.sagernet.org/schema.json](https://sing-box.sagernet.org/schema.json).
+
+### Generoi [#generate]
+
+Generoi asennettua binääriä vastaava skeema seuraavalla komennolla:
+
+```bash
+sing-box schema -o schema.json
+```
+
+Ilman `--output`-valitsinta skeema kirjoitetaan vakiotulosteeseen.
+Generoitu skeema vastaa nykyiseen käännökseen sisältyviä ominaisuuksia.
+
+Tämän jälkeen voit viitata paikalliseen skeemaan määritystiedostosta:
+
+```json
+{
+  "$schema": "./schema.json"
+}
+```

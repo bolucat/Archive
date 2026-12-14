@@ -1,0 +1,52 @@
+---
+title: Mixed
+---
+
+`mixed` įeinantysis ryšys yra socks4, socks4a, socks5 ir http serveris.
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "mixed",
+  "tag": "mixed-in",
+
+  ... // Listen laukai
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "set_system_proxy": false
+}
+```
+
+### Listen laukai [#listen-fields]
+
+Išsamiau žr. [Listen laukai](/configuration/shared/listen/).
+
+### Laukai [#fields]
+
+#### users
+
+SOCKS ir HTTP naudotojai.
+
+Jei tuščia, autentifikavimo nereikia.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Palaikoma tik Linux, Android, Windows ir macOS sistemose.
+
+</Callout>
+
+<Callout type="warn">
+
+Norėdami veikti Android ir „Apple” platformose be privilegijų, vietoj to naudokite tun.platform.http_proxy.
+
+</Callout>
+
+Automatiškai nustatyti sistemos tarpinio serverio konfigūraciją paleidžiant ir išvalyti stabdant.

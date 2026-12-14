@@ -1,0 +1,65 @@
+---
+title: AnyTLS-klientmetadata
+---
+
+AnyTLS-protokollen har en designfejl: dens indstillingsramme kræver, at klienten
+sender sit programnavn og sin version til serveren, og protokolspecifikationen
+kræver, at klienter ikke skjuler disse oplysninger.
+
+Dette felt tjener intet protokolformål — AnyTLS har allerede et separat versionsfelt
+til forhandling af kompatibilitet, og open source-serverimplementationen
+bruger ikke klientmetadata. Feltet gør det derimod muligt for udbydere at indsamle og spore klienttyper, og for
+platformsspecifikke klienter potentielt at udlede private oplysninger som operativsystemtype og versionsområde —
+noget der ikke bør forekomme, og som brugere ikke forventer, i en
+anti-censurprotokol. Vi har modtaget rapporter om, at
+kommercielle proxyudbydere bruger disse oplysninger til at identificere og blokere
+forbindelser fra det officielle bibliotek, som AnyTLS leverer til sing-box-integration,
+angiveligt fordi misbrugende brugere opretter forbindelse til deres servere med
+sing-box eller med klienter, der bruger det samme officielle bibliotek. Det viser, at
+klientmetadata indsamles og bruges til forskelsbehandling i praksis.
+
+Protokolspecifikationen angiver, at “at skjule det har ingen værdi”. Vi er
+uenige: situationen svarer til browsere, der implementerer TLS ECH GREASE —
+uden det kan privatlivsbeskyttende klienter fingeraftryksidentificeres og behandles
+anderledes.
+
+## Status
+
+### 2025-02-20
+
+Vi flettede den
+[pull request, der tilføjede denne protokol](https://github.com/SagerNet/sing-box/pull/2615).
+Da metadata var fastsat til `sing-anytls/<library version>` i den
+implementation, vi fik stillet til rådighed, og vi ikke gennemgik
+protokolspecifikationen og andre implementationer grundigt, troede vi fejlagtigt, at det
+ikke var private oplysninger.
+
+### 2025-04-05
+
+Protokoldokumentet
+[tilføjede](https://github.com/anytls/anytls-go/commit/8812aae7ab29dd88bb89067b9ca676e2e7e29171)
+kravet om, at tredjepartsimplementationer udfylder det faktiske programnavn
+og den faktiske version med påstanden om, at “at skjule det har ingen værdi”.
+
+### 2026-07-18
+
+En [pull request indsendt til sing-box](https://github.com/SagerNet/sing-box/pull/4311)
+blev opdaget i derudover at uploade navnet `sing-box` og den faktiske version;
+ændringen blev efterfølgende rullet tilbage og blev aldrig udgivet.
+
+### 2026-08-03
+
+sing-box 1.13.16 og 1.14.0-beta.5 er blevet udgivet; klientmetadata i
+AnyTLS-anmodninger er nu tom som standard. Af hensyn til kompatibilitet giver outbound-indstillingen
+[client_metadata](/configuration/outbound/anytls/#client_metadata)
+brugere mulighed for at angive en tilpasset værdi.
+
+Da open source-serverimplementationen ikke bruger disse oplysninger, og de
+ikke har nogen legitim anvendelse, betragtes dette ikke som en brudændring.
+
+## Anbefalinger [#recommendations]
+
+Vi anbefaler, at AnyTLS-protokollen fjerner klientmetadata eller erstatter
+den med en indstilling, som ikke sendes som standard og kan tilpasses af
+brugeren, samt at andre klientimplementationer også handler for i fællesskab at stoppe
+statistikindsamling og forskelsbehandling baseret på klientmetadata.

@@ -1,0 +1,69 @@
+---
+title: UDP NAT-felt
+---
+
+<Callout type="info" title="Endringer i sing-box 1.14.0">
+
+- ➕ [udp_mapping](#udp_mapping)
+- ➕ [udp_filtering](#udp_filtering)
+- ➕ [udp_nat_max](#udp_nat_max)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "udp_timeout": "5m",
+  "udp_mapping": "endpoint_independent",
+  "udp_filtering": "endpoint_independent",
+  "udp_nat_max": 0
+}
+```
+
+### Felt [#fields]
+
+#### udp_timeout
+
+Utløpstid for UDP NAT.
+
+`5m` brukes som standard.
+
+#### udp_mapping
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Tilordningsatferd for UDP NAT.
+
+| Verdi | Atferd |
+|------------------------------|-------------------------------------------------------------------------------|
+| `endpoint_independent` | Gjenbruk samme tilordning for samme kildeadresse og port for alle mål. |
+| `address_dependent` | Bruk en separat tilordning for hver måladresse. |
+| `address_and_port_dependent` | Bruk en separat tilordning for hver måladresse og port. |
+
+`endpoint_independent` brukes som standard.
+
+#### udp_filtering
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Filtreringsatferd for UDP NAT.
+
+| Verdi | Atferd |
+|------------------------------|-----------------------------------------------------------------------------|
+| `endpoint_independent` | Godta pakker fra alle eksterne endepunkter. |
+| `address_dependent` | Godta bare pakker fra eksterne adresser som det er sendt pakker til. |
+| `address_and_port_dependent` | Godta bare pakker fra eksterne adresser og porter som det er sendt pakker til. |
+
+`endpoint_independent` brukes som standard.
+
+#### udp_nat_max
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Maksimalt antall UDP NAT-økter.
+
+Når grensen er nådd, lukkes økten som er brukt minst nylig.
+
+Hvis verdien ikke er angitt eller er `0`, brukes `4096` på iOS. På andre plattformer velges en verdi fra `4096` til `16384` basert på totalt minne;
+`16384` brukes hvis totalt minne ikke kan oppdages.

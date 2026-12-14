@@ -1,0 +1,627 @@
+---
+title: Regulă de rutare
+---
+
+<Callout type="info" title="Modificări în sing-box 1.15.0">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.14.0">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [package_name_regex](#package_name_regex)
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.13.0">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+- ➕ [preferred_by](#preferred_by)
+- ⚠️ [network](#network)
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.11.0">
+
+- ➕ [action](#action)
+- ⚠️ [outbound](#outbound)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.10.0">
+
+- ➕ [client](#client)
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ➕ [ip_is_private](#ip_is_private)
+- ⏳ [source_geoip](#source_geoip)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### Structură [#structure]
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "network": [
+          "tcp"
+        ],
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "client": [
+          "chromium",
+          "safari",
+          "firefox",
+          "quic-go"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "preferred_by": [
+          "tailscale",
+          "wireguard"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        // Învechit
+        "rule_set_ipcidr_match_source": false,
+        "rule_set_ip_cidr_match_source": false,
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+Puteți omite eticheta de matrice JSON `[]` atunci când conținutul are un singur element.
+
+</Callout>
+
+### Câmpuri implicite [#default-fields]
+
+<Callout type="info">
+
+Regula implicită folosește următoarea logică de potrivire:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `geoip` || `ip_cidr` || `ip_is_private`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`alte câmpuri`
+
+Atunci când un set de reguli conține o singură regulă implicită fără `invert`, câmpurile sale sunt considerate îmbinate în regula exterioară conform logicii de mai sus; în caz contrar, este potrivit ca `alt câmp`; seturile de reguli diferite păstrează întotdeauna semantica OR.
+
+</Callout>
+
+#### inbound
+
+Etichete de [intrări](/configuration/inbound/).
+
+#### ip_version
+
+4 sau 6.
+
+Nelimitat dacă este gol.
+
+#### auth_user
+
+Verifică dacă numele utilizatorului autentificat corespunde valorii specificate. Pentru detalii, consultați descrierea fiecărei intrări.
+
+#### protocol
+
+Protocol detectat; consultați [Detectare protocol](/configuration/route/sniff/) pentru detalii.
+
+#### client
+
+Tipul de client detectat; consultați [Detectare protocol](/configuration/route/sniff/) pentru detalii.
+
+#### network
+
+<Callout type="info" title="Modificări în sing-box 1.13.0">
+
+Puteți potrivi cererile ICMP echo (ping) prin noua rețea `icmp`.
+
+Acest trafic provine din intrările `TUN`, `WireGuard` și `Tailscale` și poate fi rutat către ieșirile `Direct`, `WireGuard` și `Tailscale`.
+
+</Callout>
+
+Potrivește tipul de rețea.
+
+`tcp`, `udp` sau `icmp`.
+
+#### domain
+
+Potrivește domeniul complet.
+
+#### domain_suffix
+
+Potrivește sufixul domeniului.
+
+#### domain_keyword
+
+Potrivește domeniul folosind un cuvânt cheie.
+
+#### domain_regex
+
+Potrivește domeniul folosind o expresie regulată.
+
+#### geosite
+
+<Callout type="error" title="Învechit în sing-box 1.8.0">
+
+Geosite este învechit și va fi eliminat în sing-box 1.12.0; consultați [Migrare](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+Potrivește geosite.
+
+#### source_geoip
+
+<Callout type="error" title="Învechit în sing-box 1.8.0">
+
+GeoIP este învechit și va fi eliminat în sing-box 1.12.0; consultați [Migrare](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Potrivește geoip sursă.
+
+#### geoip
+
+<Callout type="error" title="Învechit în sing-box 1.8.0">
+
+GeoIP este învechit și va fi eliminat în sing-box 1.12.0; consultați [Migrare](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Potrivește geoip.
+
+#### source_ip_cidr
+
+Potrivește IP CIDR sursă.
+
+#### ip_is_private
+
+Potrivește IP nepublic.
+
+#### ip_cidr
+
+Potrivește IP CIDR.
+
+#### source_ip_is_private
+
+Potrivește IP sursă nepublic.
+
+#### source_port
+
+Potrivește portul sursă.
+
+#### source_port_range
+
+Potrivește intervalul de porturi sursă.
+
+#### port
+
+Potrivește portul.
+
+#### port_range
+
+Potrivește intervalul de porturi.
+
+#### process_name
+
+<Callout type="info">
+
+Acceptat doar pe Linux, Windows și macOS.
+
+</Callout>
+
+Potrivește numele procesului.
+
+#### process_path
+
+<Callout type="info">
+
+Acceptat doar pe Linux, Windows și macOS.
+
+</Callout>
+
+Potrivește calea procesului.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Acceptat doar pe Linux, Windows și macOS.
+
+</Callout>
+
+Potrivește calea procesului folosind o expresie regulată.
+
+#### package_name
+
+Potrivește numele pachetului Android.
+
+#### package_name_regex
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Potrivește numele pachetului Android folosind o expresie regulată.
+
+#### user
+
+<Callout type="info">
+
+Acceptat doar pe Linux.
+
+</Callout>
+
+Potrivește numele de utilizator.
+
+#### user_id
+
+<Callout type="info">
+
+Acceptat doar pe Linux.
+
+</Callout>
+
+Potrivește ID-ul utilizatorului.
+
+#### clash_mode
+
+Potrivește modul Clash.
+
+#### network_type
+
+<Callout type="info">
+
+Acceptat doar în clienții grafici pe platformele Android și Apple.
+
+</Callout>
+
+Potrivește tipul de rețea.
+
+Valori disponibile: `wifi`, `cellular`, `ethernet` și `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Acceptat doar în clienții grafici pe platformele Android și Apple.
+
+</Callout>
+
+Potrivește dacă rețeaua este considerată contorizată (Metered pe Android) sau costisitoare,
+cum ar fi rețeaua celulară sau un hotspot personal (pe platformele Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Acceptat doar în clienții grafici pe platformele Apple.
+
+</Callout>
+
+Potrivește dacă rețeaua este în modul de consum redus de date (Low Data Mode).
+
+#### interface_address
+
+<Callout type="info">
+
+Acceptat doar pe Linux, Windows și macOS.
+
+</Callout>
+
+Potrivește adresa interfeței.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Acceptat doar în clienții grafici pe platformele Android și Apple.
+
+</Callout>
+
+Potrivește adresa interfeței de rețea (aceleași valori ca `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Acceptat doar pe Linux, Windows și macOS.
+
+</Callout>
+
+Potrivește adresa interfeței implicite.
+
+#### wifi_ssid
+
+Potrivește SSID-ul Wi-Fi.
+
+Consultați [Starea Wi-Fi](/configuration/shared/wifi-state/) pentru detalii.
+
+#### wifi_bssid
+
+Potrivește BSSID-ul Wi-Fi.
+
+Consultați [Starea Wi-Fi](/configuration/shared/wifi-state/) pentru detalii.
+
+#### preferred_by
+
+Potrivește rutele preferate ale ieșirilor specificate.
+
+| Tip | Potrivire |
+|---|---|
+| `tailscale` | Potrivește domeniile MagicDNS și adresele IP permise ale peer-ilor |
+| `wireguard` | Potrivește adresele IP permise ale peer-ilor |
+| `openvpn-client` | Potrivește rutele tunelului, domeniile split DNS și domeniile de căutare |
+| `openconnect` | Potrivește rutele tunelului, domeniile split DNS și domeniile de căutare |
+| `masque-client` | Potrivește rutele anunțate de server |
+| `masque-server` | Potrivește adresele atribuite clienților și rutele anunțate de clienți |
+| `ikev2-client` | Potrivește rutele negociate și domeniile split DNS |
+| `ikev2-server` | Potrivește adresele atribuite clienților |
+| `bridge` | Potrivește toate adresele cu excepția adreselor locale ale mașinii, doar în [pre-potrivire](/configuration/shared/pre-match/) |
+
+#### dns_server_address
+
+<Callout type="info" title="Începând cu sing-box 1.15.0" />
+
+Potrivește adresele serverelor DNS specificate.
+
+| Tip | Potrivire |
+|---|---|
+| `local` | Potrivește serverele DNS ale sistemului |
+| `dhcp` | Potrivește serverele DNS din DHCP |
+| `resolved` | Potrivește serverele DNS din legăturile systemd-resolved |
+| `tailscale` | Potrivește rezolvatoarele DNS ale tailnet-ului |
+| `openvpn` | Potrivește serverele DNS transmise de serverul VPN |
+| `openconnect` | Potrivește serverele DNS transmise de serverul VPN |
+| `ikev2` | Potrivește serverele DNS transmise de serverul VPN |
+
+#### dns_search_domain
+
+<Callout type="info" title="Începând cu sing-box 1.15.0" />
+
+Potrivește domeniile de căutare ale serverelor DNS specificate.
+
+| Tip | Potrivire |
+|---|---|
+| `local` | Potrivește domeniile de căutare ale sistemului |
+| `dhcp` | Potrivește domeniile de căutare din DHCP |
+| `resolved` | Potrivește domeniile de căutare din legăturile systemd-resolved |
+| `tailscale` | Potrivește domeniile de căutare ale tailnet-ului |
+| `openvpn` | Potrivește domeniile de căutare transmise de serverul VPN |
+| `openconnect` | Potrivește domeniile de căutare transmise de serverul VPN |
+| `ikev2` | Potrivește domeniile split DNS transmise de serverul VPN |
+
+#### source_mac_address
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+<Callout type="info">
+
+Acceptat doar pe Linux, macOS sau în clienții grafici pe Android și macOS. Consultați [Rezolvarea vecinilor](/configuration/shared/neighbor/) pentru configurare.
+
+</Callout>
+
+Potrivește adresa MAC a dispozitivului sursă.
+
+#### source_hostname
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+<Callout type="info">
+
+Acceptat doar pe Linux, macOS sau în clienții grafici pe Android și macOS. Consultați [Rezolvarea vecinilor](/configuration/shared/neighbor/) pentru configurare.
+
+</Callout>
+
+Potrivește numele de gazdă al dispozitivului sursă din alocările DHCP.
+
+#### rule_set
+
+Potrivește [setul de reguli](/configuration/route/#rule_set).
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="Învechit în sing-box 1.10.0">
+
+`rule_set_ipcidr_match_source` a fost redenumit în `rule_set_ip_cidr_match_source` și va fi eliminat în sing-box 1.11.0.
+
+</Callout>
+
+Face ca `ip_cidr` din seturile de reguli să potrivească adresa IP sursă.
+
+#### rule_set_ip_cidr_match_source
+
+Face ca `ip_cidr` din seturile de reguli să potrivească adresa IP sursă.
+
+#### invert
+
+Inversează rezultatul potrivirii.
+
+#### action
+
+**Obligatoriu**
+
+Consultați [Acțiuni de regulă](/configuration/route/rule_action/) pentru detalii.
+
+#### outbound
+
+<Callout type="error" title="Învechit în sing-box 1.11.0">
+
+Mutat în [Acțiune de regulă](/configuration/route/rule_action/#route).
+
+</Callout>
+
+### Câmpuri logice [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**Obligatoriu**
+
+`and` sau `or`
+
+#### rules
+
+**Obligatoriu**
+
+Reguli incluse.

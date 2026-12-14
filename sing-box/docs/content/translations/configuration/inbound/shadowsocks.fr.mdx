@@ -1,0 +1,100 @@
+---
+title: Shadowsocks
+---
+
+### Structure
+
+```json
+{
+  "type": "shadowsocks",
+  "tag": "ss-in",
+
+  ... // Champs d’écoute
+
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "managed": false,
+  "multiplex": {}
+}
+```
+
+### Structure multi-utilisateur [#multi-user-structure]
+
+```json
+{
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "users": [
+    {
+      "name": "sekai",
+      "password": "PCD2Z4o12bKUoFa3cC97Hw=="
+    }
+  ],
+  "multiplex": {}
+}
+```
+
+### Structure de relais [#relay-structure]
+
+```json
+{
+  "type": "shadowsocks",
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "destinations": [
+    {
+      "name": "test",
+      "server": "example.com",
+      "server_port": 8080,
+      "password": "PCD2Z4o12bKUoFa3cC97Hw=="
+    }
+  ],
+  "multiplex": {}
+}
+```
+
+### Champs d’écoute [#listen-fields]
+
+Voir [Champs d’écoute](/configuration/shared/listen/) pour plus de détails.
+
+### Champs [#fields]
+
+#### network
+
+Réseau d’écoute : `tcp` ou `udp`.
+
+Les deux si ce champ est vide.
+
+#### method
+
+**Obligatoire**
+
+| Méthode                       | Longueur de clé |
+|-------------------------------|------------|
+| 2022-blake3-aes-128-gcm       | 16         |
+| 2022-blake3-aes-256-gcm       | 32         |
+| 2022-blake3-chacha20-poly1305 | 32         |
+| none                          | /          |
+| aes-128-gcm                   | /          |
+| aes-192-gcm                   | /          |
+| aes-256-gcm                   | /          |
+| chacha20-ietf-poly1305        | /          |
+| xchacha20-ietf-poly1305       | /          |
+
+#### password
+
+**Obligatoire**
+
+| Méthode       | Format du mot de passe                         |
+|---------------|------------------------------------------------|
+| none          | /                                              |
+| Méthodes 2022 | `sing-box generate rand --base64 <Longueur de clé>` |
+| Autres méthodes | N’importe quelle chaîne                      |
+
+#### managed
+
+`false` par défaut. Activez cette option lorsque l’entrant est géré par l’[API SSM](/configuration/service/ssm-api/) pour des utilisateurs dynamiques.
+
+#### multiplex
+
+Voir [Multiplex](/configuration/shared/multiplex/#inbound) pour plus de détails.

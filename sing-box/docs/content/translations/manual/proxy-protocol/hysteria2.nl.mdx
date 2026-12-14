@@ -1,0 +1,219 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2 is een eenvoudig, in China ontwikkeld protocol op basis van QUIC.
+Het belangrijkste kenmerk is Brutal, een congestiebeheersingsalgoritme dat
+ondanks pakketverlies een door de gebruiker opgegeven bandbreedte probeert te halen.
+
+<Callout type="warn">
+
+Hoewel de GFW zelden UDP-gebaseerde proxy’s blokkeert, hebben dergelijke protocollen in werkelijkheid veel duidelijkere kenmerken dan TCP-gebaseerde proxy’s.
+
+</Callout>
+
+| Specificatie                                                              | Bestand tegen passieve detectie | Bestand tegen actieve probes |
+|---------------------------------------------------------------------------|---------------------------------|------------------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️                              | ✅                           |
+
+## Wachtwoordgenerator [#password-generator]
+
+<PasswordGenerator />
+
+## Verschil met de officiële Hysteria [#difference-from-official-hysteria]
+
+Het officiële programma ondersteunt een verificatiemethode genaamd **userpass**,
+die in feite de combinatie `<username>:<password>` als het werkelijke wachtwoord gebruikt,
+terwijl sing-box deze alias niet biedt.
+Om sing-box met het officiële programma te gebruiken, moet je die combinatie als het werkelijke wachtwoord invullen.
+
+## Servervoorbeeld [#server-example]
+
+<Callout type="info">
+
+Vervang de waarden voor `up_mbps` en `down_mbps` door de werkelijke bandbreedte van je server.
+
+</Callout>
+
+<Tabs items={["Met lokaal certificaat", "Met ACME", "Met ACME en Cloudflare API"]}>
+<Tab value="Met lokaal certificaat">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Met ACME">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Met ACME en Cloudflare API">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Clientvoorbeeld [#client-example]
+
+<Callout type="info">
+
+Vervang de waarden voor `up_mbps` en `down_mbps` door de werkelijke bandbreedte van je client.
+
+</Callout>
+
+<Tabs items={["Met geldig certificaat", "Met zelfondertekend certificaat", "Certificaatverificatie negeren"]}>
+<Tab value="Met geldig certificaat">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Met zelfondertekend certificaat">
+
+<Callout type="info" title="Tip">
+
+Gebruik de opdracht `sing-box merge` om configuratie en certificaat samen te voegen tot één bestand.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Certificaatverificatie negeren">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

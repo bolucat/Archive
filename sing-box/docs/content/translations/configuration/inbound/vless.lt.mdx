@@ -1,0 +1,63 @@
+---
+title: VLESS
+---
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-in",
+
+  ... // Listen laukai
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "flow": ""
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Listen laukai [#listen-fields]
+
+Išsamiau žr. [Listen laukai](/configuration/shared/listen/).
+
+### Laukai [#fields]
+
+#### users
+
+**Privaloma**
+
+VLESS naudotojai.
+
+#### users.uuid
+
+**Privaloma**
+
+VLESS naudotojo ID.
+
+#### users.flow
+
+VLESS paprotokolis.
+
+Galimos reikšmės:
+
+* `xtls-rprx-vision`
+
+#### tls
+
+TLS konfigūracija; žr. [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Išsamiau žr. [Multiplex](/configuration/shared/multiplex/#inbound).
+
+#### transport
+
+V2Ray Transport konfigūracija; žr. [V2Ray Transport](/configuration/shared/v2ray-transport/).

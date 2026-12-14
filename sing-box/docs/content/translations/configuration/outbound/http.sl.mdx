@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+Odhodna povezava `http` je odjemalec proxyja HTTP CONNECT.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // Polja HTTP2 / Polja QUIC
+  ... // Polja za povezovanje
+}
+```
+
+### Polja [#fields]
+
+#### server
+
+**Obvezno**
+
+Naslov strežnika.
+
+#### server_port
+
+**Obvezno**
+
+Vrata strežnika.
+
+#### username
+
+Uporabniško ime za osnovno avtorizacijo (Basic).
+
+#### password
+
+Geslo za osnovno avtorizacijo (Basic).
+
+#### path
+
+Pot zahteve HTTP.
+
+#### headers
+
+Dodatne glave zahteve HTTP.
+
+#### version
+
+<Callout type="info" title="Od različice sing-box 1.15.0" />
+
+Različica HTTP.
+
+Razpoložljive vrednosti: `1`, `2`, `3`.
+
+Privzeto se uporablja `2`, ali `1`, če sta nastavljeni `path` ali glava `Host`.
+
+`path` in glava `Host` sta na voljo samo za `1`.
+
+Kadar je `3`, [Polja HTTP2](#http2-fields) nadomestijo [Polja QUIC](#quic-fields).
+
+#### disable_version_fallback
+
+<Callout type="info" title="Od različice sing-box 1.15.0" />
+
+Onemogoči samodejni prehod na nižjo različico HTTP.
+
+#### tls
+
+Konfiguracija TLS, glejte [TLS](/configuration/shared/tls/#outbound).
+
+### Polja HTTP2 [#http2-fields]
+
+<Callout type="info" title="Od različice sing-box 1.15.0" />
+
+Kadar je `version` nastavljen na `2` (privzeto).
+
+Podrobnosti so v [Polja HTTP2](/configuration/shared/http2/).
+
+### Polja QUIC [#quic-fields]
+
+<Callout type="info" title="Od različice sing-box 1.15.0" />
+
+Kadar je `version` nastavljen na `3`.
+
+Podrobnosti so v [Polja QUIC](/configuration/shared/quic/).
+
+### Polja za povezovanje [#dial-fields]
+
+Podrobnosti so v [Polja za povezovanje](/configuration/shared/dial/).

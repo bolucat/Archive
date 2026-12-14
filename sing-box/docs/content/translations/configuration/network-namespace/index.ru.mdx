@@ -1,0 +1,43 @@
+---
+title: Сетевое пространство имен
+---
+
+<Callout type="info" title="Начиная с sing-box 1.14.0" />
+
+<Callout type="info">
+
+Поддерживается только в Linux.
+
+</Callout>
+
+Сетевые пространства имен позволяют входящим и исходящим работать внутри отдельного сетевого пространства имен Linux,
+на которое ссылаются по тегу из [tun](/configuration/inbound/tun/#netns),
+[полей прослушивания](/configuration/shared/listen/#netns) и [полей подключения](/configuration/shared/dial/#netns).
+
+### Структура [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+Тип сетевого пространства имен; по умолчанию используется `default`.
+
+| Тип       | Формат                 |
+|-----------|------------------------|
+| `default` | [По умолчанию](/configuration/network-namespace/default/)  |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/)  |
+
+#### tag
+
+**Обязательно**
+
+Тег сетевого пространства имен.

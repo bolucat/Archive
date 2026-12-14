@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+### Struktura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Polja
+
+#### endpoint
+
+**Obavezno**
+
+Oznaka [OpenVPN klijentske krajnje točke](/configuration/endpoint/openvpn-client/).
+
+DNS upiti šalju se kroz krajnju točku razrješivačima koje šalje OpenVPN poslužitelj.
+
+Podržane su i moderne opcije `dns` i naslijeđene opcije `dhcp-option DNS`/`DNS6` i `DOMAIN-ROUTE`. `dnssec yes` nije podržano.
+
+#### accept_default_resolvers
+
+Koristi poslane razrješivače za upite koji se ne podudaraju s poslanim sufiksom `resolve-domains`, `DOMAIN-ROUTE` ili domene pretraživanja.
+
+Kada je onemogućeno, nepodudarni upiti vraćaju `NXDOMAIN`.
+
+#### accept_search_domain
+
+Kada je omogućeno i dostupne su poslane domene pretraživanja, upiti s jednom oznakom (na primjer `intranet`) ponavljaju se sa svakom domenom pretraživanja dok se jedan ne razriješi.
+
+Ako nijedna domena pretraživanja nije dostupna, izvorni upit s jednom oznakom slijedi uobičajeno ponašanje zadanog razrješivača.
+
+### Primjer
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

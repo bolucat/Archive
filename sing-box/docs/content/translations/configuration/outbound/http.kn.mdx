@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+`http` ಔಟ್‌ಬೌಂಡ್ ಒಂದು HTTP CONNECT ಪ್ರಾಕ್ಸಿ ಕ್ಲೈಂಟ್ ಆಗಿದೆ.
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // HTTP2 ಕ್ಷೇತ್ರಗಳು / QUIC ಕ್ಷೇತ್ರಗಳು
+  ... // ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### server
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಸರ್ವರ್ ವಿಳಾಸ.
+
+#### server_port
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಸರ್ವರ್ ಪೋರ್ಟ್.
+
+#### username
+
+ಮೂಲ ದೃಢೀಕರಣ ಬಳಕೆದಾರರ ಹೆಸರು.
+
+#### password
+
+ಮೂಲ ದೃಢೀಕರಣ ಪಾಸ್‌ವರ್ಡ್.
+
+#### path
+
+HTTP ವಿನಂತಿಯ ಮಾರ್ಗ.
+
+#### headers
+
+HTTP ವಿನಂತಿಯ ಹೆಚ್ಚುವರಿ ಹೆಡರ್‌ಗಳು.
+
+#### version
+
+<Callout type="info" title="sing-box 1.15.0 ರಿಂದ" />
+
+HTTP ಆವೃತ್ತಿ.
+
+ಲಭ್ಯವಿರುವ ಮೌಲ್ಯಗಳು: `1`, `2`, `3`.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `2` ಬಳಸಲಾಗುತ್ತದೆ, ಅಥವಾ `path` ಅಥವಾ `Host` ಹೆಡರ್ ಹೊಂದಿಸಿದ್ದರೆ `1`.
+
+`path` ಮತ್ತು `Host` ಹೆಡರ್ `1` ಗಾಗಿ ಮಾತ್ರ ಲಭ್ಯವಿದೆ.
+
+`3` ಆದಾಗ, [HTTP2 ಕ್ಷೇತ್ರಗಳು](#http2-fields) ಅನ್ನು [QUIC ಕ್ಷೇತ್ರಗಳು](#quic-fields) ಇಂದ ಬದಲಾಯಿಸಲಾಗುತ್ತದೆ.
+
+#### disable_version_fallback
+
+<Callout type="info" title="sing-box 1.15.0 ರಿಂದ" />
+
+ಕೆಳಗಿನ HTTP ಆವೃತ್ತಿಗೆ ಸ್ವಯಂಚಾಲಿತ ಫಾಲ್‌ಬ್ಯಾಕ್ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ.
+
+#### tls
+
+TLS ಕಾನ್ಫಿಗರೇಶನ್, [TLS](/configuration/shared/tls/#outbound) ನೋಡಿ.
+
+### HTTP2 ಕ್ಷೇತ್ರಗಳು [#http2-fields]
+
+<Callout type="info" title="sing-box 1.15.0 ರಿಂದ" />
+
+`version` ಎಂಬುದು `2` (ಡೀಫಾಲ್ಟ್) ಆದಾಗ.
+
+ವಿವರಗಳಿಗಾಗಿ [HTTP2 ಕ್ಷೇತ್ರಗಳು](/configuration/shared/http2/) ನೋಡಿ.
+
+### QUIC ಕ್ಷೇತ್ರಗಳು [#quic-fields]
+
+<Callout type="info" title="sing-box 1.15.0 ರಿಂದ" />
+
+`version` ಎಂಬುದು `3` ಆದಾಗ.
+
+ವಿವರಗಳಿಗಾಗಿ [QUIC ಕ್ಷೇತ್ರಗಳು](/configuration/shared/quic/) ನೋಡಿ.
+
+### ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು [#dial-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/) ನೋಡಿ.

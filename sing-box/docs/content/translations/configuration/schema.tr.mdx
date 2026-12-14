@@ -1,0 +1,44 @@
+---
+title: JSON Schema
+---
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+sing-box, yapılandırma dosyaları için bir JSON Schema Draft 2020-12 şeması sunar.
+Uyumlu düzenleyiciler bu şemayı otomatik tamamlama ve doğrulama için kullanabilir.
+
+### Yapı [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json"
+}
+```
+
+### Alanlar [#fields]
+
+#### $schema
+
+Uyumlu düzenleyicilerin kullandığı şema URI’si.
+
+Bu belgelerle birlikte yayımlanan şemaya şu adresten ulaşabilirsiniz:
+[sing-box.sagernet.org/schema.json](https://sing-box.sagernet.org/schema.json).
+
+### Oluşturma [#generate]
+
+Kurulu ikili dosyayla eşleşen bir şema oluşturmak için aşağıdaki komutu kullanın:
+
+```bash
+sing-box schema -o schema.json
+```
+
+`--output` belirtilmezse şema standart çıktıya yazılır.
+Oluşturulan şema, mevcut derlemede bulunan özellikleri yansıtır.
+
+Ardından yerel şemaya bir yapılandırma dosyasından başvurabilirsiniz:
+
+```json
+{
+  "$schema": "./schema.json"
+}
+```

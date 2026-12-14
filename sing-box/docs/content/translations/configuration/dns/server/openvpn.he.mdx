@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+### מבנה [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### שדות [#fields]
+
+#### endpoint
+
+**חובה**
+
+‏tag של [נקודת קצה של לקוח OpenVPN](/configuration/endpoint/openvpn-client/).
+
+שאילתות DNS נשלחות דרך נקודת הקצה אל ה-resolvers שנדחפו על ידי שרת OpenVPN.
+
+יש תמיכה גם באפשרויות `dns` המודרניות וגם באפשרויות הישנות `dhcp-option DNS`/`DNS6` ו-`DOMAIN-ROUTE`. אין תמיכה ב-`dnssec yes`.
+
+#### accept_default_resolvers
+
+שימוש ב-resolvers שנדחפו עבור שאילתות שאינן תואמות ל-`resolve-domains`, ל-`DOMAIN-ROUTE` או לסיומת של דומיין חיפוש שנדחפו.
+
+כאשר האפשרות מושבתת, שאילתות שאינן תואמות מחזירות `NXDOMAIN`.
+
+#### accept_search_domain
+
+כאשר האפשרות מופעלת ויש דומייני חיפוש שנדחפו, שאילתות בעלות תווית אחת (לדוגמה, `intranet`) נשלחות שוב עם כל דומיין חיפוש עד שאחת מהן נפתרת.
+
+אם אין דומיין חיפוש זמין, השאילתה המקורית בעלת התווית האחת מתנהגת לפי ההתנהגות הרגילה של ה-resolver המוגדר כברירת מחדל.
+
+### דוגמה [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

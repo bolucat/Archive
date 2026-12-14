@@ -1,0 +1,86 @@
+---
+title: VLESS
+---
+
+### 구조
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "flow": "xtls-rprx-vision",
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "multiplex": {},
+  "transport": {},
+
+  ... // 다이얼 필드
+}
+```
+
+### 필드
+
+#### server
+
+**필수**
+
+서버 주소입니다.
+
+#### server_port
+
+**필수**
+
+서버 포트입니다.
+
+#### uuid
+
+**필수**
+
+VLESS 사용자 ID입니다.
+
+#### flow
+
+VLESS 하위 프로토콜입니다.
+
+사용 가능한 값:
+
+* `xtls-rprx-vision`
+
+#### network
+
+활성화할 네트워크입니다.
+
+`tcp` 또는 `udp` 중 하나입니다.
+
+기본적으로 둘 다 활성화됩니다.
+
+#### tls
+
+TLS 설정입니다. [TLS](/configuration/shared/tls/#아웃바운드)를 참조하세요.
+
+#### packet_encoding
+
+UDP 패킷 인코딩입니다. 기본적으로 xudp가 사용됩니다.
+
+| 인코딩       | 설명                    |
+|------------|-----------------------|
+| (없음)      | 비활성화됨               |
+| packetaddr | v2ray 5+에서 지원       |
+| xudp       | xray에서 지원           |
+
+#### multiplex
+
+자세한 내용은 [멀티플렉스](/configuration/shared/multiplex/#아웃바운드)를 참조하세요.
+
+#### transport
+
+V2Ray 전송 설정입니다. [V2Ray 전송](/configuration/shared/v2ray-transport/)을 참조하세요.
+
+### 다이얼 필드
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/)를 참조하세요.

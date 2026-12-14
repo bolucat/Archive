@@ -1,0 +1,156 @@
+---
+title: Hysteria
+---
+
+<Callout type="info" title="sing-box 1.12.0 में बदलाव">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### संरचना [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+  "auth": "",
+  "auth_str": "password",
+  "network": "",
+  "tls": {},
+
+  ... // QUIC फ़ील्ड
+
+  ... // डायल फ़ील्ड
+
+  // अप्रचलित
+
+  "recv_window_conn": 0,
+  "recv_window": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### फ़ील्ड [#fields]
+
+#### server
+
+**ज़रूरी**
+
+सर्वर का एड्रेस।
+
+#### server_port
+
+**ज़रूरी**
+
+सर्वर का पोर्ट।
+
+#### server_ports
+
+सर्वर पोर्ट रेंज सूची।
+
+`server_port` के साथ असंगत।
+
+#### hop_interval
+
+पोर्ट हॉपिंग अंतराल।
+
+डिफ़ॉल्ट रूप से `30s` इस्तेमाल होता है।
+
+#### up, down
+
+**ज़रूरी**
+
+फ़ॉर्मैट : `[पूर्णांक] [इकाई]` जैसे `100 Mbps, 640 KBps, 2 Gbps`
+
+समर्थित इकाइयाँ (केस सेंसिटिव, b = बिट्स, B = बाइट्स, 8b=1B) :
+
+    bps (बिट्स प्रति सेकंड)
+    Bps (बाइट्स प्रति सेकंड)
+    Kbps (किलोबिट्स प्रति सेकंड)
+    KBps (किलोबाइट्स प्रति सेकंड)
+    Mbps (मेगाबिट्स प्रति सेकंड)
+    MBps (मेगाबाइट्स प्रति सेकंड)
+    Gbps (गीगाबिट्स प्रति सेकंड)
+    GBps (गीगाबाइट्स प्रति सेकंड)
+    Tbps (टेराबिट्स प्रति सेकंड)
+    TBps (टेराबाइट्स प्रति सेकंड)
+
+#### up_mbps, down_mbps
+
+**ज़रूरी**
+
+Mbps में `up, down`।
+
+#### obfs
+
+ऑब्फ़स्केटेड पासवर्ड।
+
+#### auth
+
+प्रमाणीकरण पासवर्ड, base64 में।
+
+#### auth_str
+
+प्रमाणीकरण पासवर्ड।
+
+#### network
+
+सक्षम नेटवर्क
+
+`tcp`, `udp` में से कोई एक।
+
+डिफ़ॉल्ट रूप से दोनों चालू हैं।
+
+#### tls
+
+**ज़रूरी**
+
+TLS कॉन्फ़िगरेशन, [TLS](/configuration/shared/tls/#outbound) देखें।
+
+### QUIC फ़ील्ड [#quic-fields]
+
+विवरण के लिए [QUIC फ़ील्ड](/configuration/shared/quic/) देखें।
+
+### डायल फ़ील्ड [#dial-fields]
+
+विवरण के लिए [डायल फ़ील्ड](/configuration/shared/dial/) देखें।
+
+### अप्रचलित फ़ील्ड [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="sing-box 1.14.0 में अप्रचलित">
+
+इसकी जगह QUIC फ़ील्ड `stream_receive_window` इस्तेमाल करें।
+
+</Callout>
+
+#### recv_window
+
+<Callout type="error" title="sing-box 1.14.0 में अप्रचलित">
+
+इसकी जगह QUIC फ़ील्ड `connection_receive_window` इस्तेमाल करें।
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="sing-box 1.14.0 में अप्रचलित">
+
+इसकी जगह QUIC फ़ील्ड `disable_path_mtu_discovery` इस्तेमाल करें।
+
+</Callout>

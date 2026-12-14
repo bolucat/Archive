@@ -1,0 +1,510 @@
+---
+title: İstemci
+---
+
+### Giriş [#introduction]
+
+Uzun süredir grafik işletim sistemleri için proxy istemcilerinin modern kullanımı ve ilkeleri açık bir şekilde tanımlanmamıştır.
+Ancak bunları üç türe ayırabiliriz:
+sistem proxy’si, güvenlik duvarı yönlendirmesi ve sanal arabirim.
+
+### Sistem Proxy’si [#system-proxy]
+
+Neredeyse tüm grafik ortamlar, temelde yalnızca TCP’yi destekleyen sıradan HTTP proxy’leri olan sistem düzeyi proxy’leri destekler.
+
+| İşletim Sistemi / Masaüstü Ortamı            | Sistem Proxy’si                        | Uygulama Desteği |
+|:---------------------------------------------|:---------------------------------------|:-----------------|
+| Windows                                      | ✅                                     | ✅               |
+| macOS                                        | ✅                                     | ✅               |
+| GNOME/KDE                                    | ✅                                     | ✅               |
+| Android                                      | ROOT veya adb (izin) gereklidir        | ✅               |
+| Android/iOS (sing-box grafik istemcisi ile)  | `tun.platform.http_proxy` aracılığıyla | ✅               |
+
+En bilinen proxy yöntemlerinden biri olmasına rağmen pek çok eksikliği vardır:
+HTTP tabanlı olmayan birçok TCP istemcisi sistem proxy’sini denetlemez ve kullanmaz.
+Ayrıca UDP ve ICMP trafiği proxy’yi atlar.
+
+<Mermaid chart={`flowchart LR
+    dns[DNS sorgusu] -- HTTP isteği mi? --> proxy[HTTP proxy]
+    dns --> leak[Sızıntı]
+    tcp[TCP bağlantısı] -- HTTP isteği mi? --> proxy
+    tcp -- HTTP CONNECT denetlenip kullanılıyor mu? --> proxy
+    tcp --> leak
+    udp[UDP paketi] --> leak`} />
+
+### Güvenlik Duvarı Yönlendirmesi [#firewall-redirection]
+
+Bu kullanım türü genellikle işletim sistemi tarafından sağlanan güvenlik duvarı veya kanca arabirimine dayanır; örneğin Windows’un WFP’si, Linux’un redirect, TProxy ve eBPF’si ile macOS’in pf’si.
+Müdahaleci ve yapılandırması zahmetli olmasına rağmen yazılıma getirdiği düşük teknik gereksinimler nedeniyle V2Ray gibi amatör açık kaynaklı proxy projeleri topluluğunda popülerliğini korumaktadır.
+
+### Sanal Arabirim [#virtual-interface]
+
+Tüm L2/L3 proxy’leri (OpenVPN, WireGuard gibi gerçek anlamda VPN’ler) sanal ağ arabirimlerine dayanır; bu aynı zamanda tüm L4 proxy’lerinin Android ve iOS gibi mobil platformlarda VPN olarak çalışmasının tek yoludur.
+
+sing-box, saydam proxy gerçekleştirmenin en mantıklı yöntemi olarak clash-premium’un TUN gelen bağlantısını (L3’ten L4’e dönüştürme) devralır ve geliştirir.
+
+<Mermaid chart={`flowchart TB
+    packet[IP Paketi]
+    packet --> windows[Windows / macOS]
+    packet --> linux[Linux]
+    tun[TUN arabirimi]
+    windows -. rota .-> tun
+    linux -. iproute2 rota/kural .-> tun
+    tun --> stack[sing-tun TCP/IP yığını]
+    assemble([L3’ten L4’e birleştirme])
+    stack --> assemble
+    assemble --> conn[TCP ve UDP bağlantıları]
+    conn --> router[sing-box Yönlendirici]
+    router --> direct[Doğrudan giden]
+    router --> proxy[Proxy gidenleri]
+    router -- DNS ele geçirme --> dns_out[DNS gideni]
+    dns_out --> dns_router[DNS yönlendirici]
+    dns_router --> router
+    direct --> adi([otomatik arabirim algılama])
+    proxy --> adi
+    adi --> default[Sistemdeki varsayılan ağ arabirimi]
+    default --> destination[Hedef sunucu]
+    default --> proxy_server[Proxy sunucusu]
+    proxy_server --> destination`} />
+
+## Örnekler [#examples]
+
+### Çinli kullanıcılar için temel TUN kullanımı [#basic-tun-usage-for-chinese-users]
+
+<Tabs items={["Yalnızca IPv4", "IPv4 ve IPv6", "FakeIP"]}>
+<Tab value="Yalnızca IPv4">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "udp",
+        "server": "223.5.5.5"
+      }
+    ],
+    "strategy": "ipv4_only"
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.19.0.1/30"],
+      "auto_route": true,
+      // "auto_redirect": true, // Linux’ta
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    // ...
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "default_domain_resolver": "local",
+    "auto_detect_interface": true
+  }
+}
+```
+
+</Tab>
+<Tab value="IPv4 ve IPv6">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "udp",
+        "server": "223.5.5.5"
+      }
+    ]
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.19.0.1/30", "fdfe:dcba:9876::1/126"],
+      "auto_route": true,
+      // "auto_redirect": true, // Linux’ta
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    // ...
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "default_domain_resolver": "local",
+    "auto_detect_interface": true
+  }
+}
+```
+
+</Tab>
+<Tab value="FakeIP">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "udp",
+        "server": "223.5.5.5"
+      },
+      {
+        "tag": "remote",
+        "type": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "remote"
+      }
+    ],
+    "independent_cache": true
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.19.0.1/30","fdfe:dcba:9876::1/126"],
+      "auto_route": true,
+      // "auto_redirect": true, // Linux’ta
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    // ...
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "default_domain_resolver": "local",
+    "auto_detect_interface": true
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Çinli kullanıcılar için trafik atlama kullanımı [#traffic-bypass-usage-for-chinese-users]
+
+<Tabs items={["DNS kuralları", "Yönlendirme kuralları"]}>
+<Tab value="DNS kuralları">
+
+<Tabs items={["DNS sızıntılı", "DNS sızıntısız, ancak daha yavaş"]}>
+<Tab value="DNS sızıntılı">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "https",
+        "server": "223.5.5.5"
+      }
+    ],
+    "rules": [
+      {
+        "rule_set": "geosite-geolocation-cn",
+        "server": "local"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "rule_set": "geosite-geolocation-!cn",
+            "invert": true
+          },
+          {
+            "rule_set": "geoip-cn"
+          }
+        ],
+        "server": "local"
+      }
+    ]
+  },
+  "route": {
+    "default_domain_resolver": "local",
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-!cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-!cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    },
+    "clash_api": {
+      "default_mode": "Enhanced"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="DNS sızıntısız, ancak daha yavaş">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "https",
+        "server": "223.5.5.5"
+      }
+    ],
+    "rules": [
+      {
+        "rule_set": "geosite-geolocation-cn",
+        "server": "local"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "rule_set": "geosite-geolocation-!cn",
+            "invert": true
+          },
+          {
+            "rule_set": "geoip-cn"
+          }
+        ],
+        "server": "google",
+        "client_subnet": "114.114.114.114/24" // Çin’deki herhangi bir istemcinin IP adresi
+      }
+    ]
+  },
+  "route": {
+    "default_domain_resolver": "local",
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-!cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-!cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    },
+    "clash_api": {
+      "default_mode": "Enhanced"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Yönlendirme kuralları">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "protocol": "dns"
+          },
+          {
+            "port": 53
+          }
+        ],
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "port": 853
+          },
+          {
+            "network": "udp",
+            "port": 443
+          },
+          {
+            "protocol": "stun"
+          }
+        ],
+        "action": "reject"
+      },
+      {
+        "rule_set": "geosite-geolocation-cn",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "rule_set": "geoip-cn"
+          },
+          {
+            "rule_set": "geosite-geolocation-!cn",
+            "invert": true
+          }
+        ],
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-!cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-!cn.srs"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

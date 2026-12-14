@@ -1,0 +1,130 @@
+---
+title: Hysteria
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-in",
+  
+  ... // Field Listen
+
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+
+  "users": [
+    {
+      "name": "sekai",
+      "auth": "",
+      "auth_str": "password"
+    }
+  ],
+  
+  "tls": {},
+
+  ... // Field QUIC
+
+  // Usang
+
+  "recv_window_conn": 0,
+  "recv_window_client": 0,
+  "max_conn_client": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### Field Listen [#listen-fields]
+
+Lihat [Field Listen](/configuration/shared/listen/) untuk detailnya.
+
+### Field [#fields]
+
+#### up, down
+
+**Wajib**
+
+Format: `[Bilangan bulat] [Satuan]`, misalnya `100 Mbps, 640 KBps, 2 Gbps`
+
+Satuan yang didukung (peka huruf besar/kecil, b = bit, B = byte, 8b=1B):
+
+    bps (bit per detik)
+    Bps (byte per detik)
+    Kbps (kilobit per detik)
+    KBps (kilobyte per detik)
+    Mbps (megabit per detik)
+    MBps (megabyte per detik)
+    Gbps (gigabit per detik)
+    GBps (gigabyte per detik)
+    Tbps (terabit per detik)
+    TBps (terabyte per detik)
+
+#### up_mbps, down_mbps
+
+**Wajib**
+
+`up, down` dalam Mbps.
+
+#### obfs
+
+Kata sandi obfuskasi.
+
+#### users
+
+Pengguna Hysteria.
+
+#### users.auth
+
+Kata sandi autentikasi, dalam base64.
+
+#### users.auth_str
+
+Kata sandi autentikasi.
+
+#### tls
+
+**Wajib**
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#inbound).
+
+### Field QUIC [#quic-fields]
+
+Lihat [Field QUIC](/configuration/shared/quic/) untuk detailnya.
+
+### Field Tidak Lagi Digunakan [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="Tidak lagi digunakan di sing-box 1.14.0">
+
+Gunakan field QUIC `stream_receive_window` sebagai gantinya.
+
+</Callout>
+
+#### recv_window_client
+
+<Callout type="error" title="Tidak lagi digunakan di sing-box 1.14.0">
+
+Gunakan field QUIC `connection_receive_window` sebagai gantinya.
+
+</Callout>
+
+#### max_conn_client
+
+<Callout type="error" title="Tidak lagi digunakan di sing-box 1.14.0">
+
+Gunakan field QUIC `max_concurrent_streams` sebagai gantinya.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="Tidak lagi digunakan di sing-box 1.14.0">
+
+Gunakan field QUIC `disable_path_mtu_discovery` sebagai gantinya.
+
+</Callout>

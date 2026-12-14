@@ -1,0 +1,230 @@
+---
+title: 패키지 관리자
+---
+
+## 저장소에서 설치 [#repository-installation]
+
+공식 APT 또는 DNF 저장소를 사용하면 패키지 관리자를 통해 업데이트를 받을 수 있습니다.
+아래 명령은 안정 버전을 설치합니다. 다른 브랜치의 업데이트를 받으려면 마지막 설치 명령에서 `sing-box`를 해당 패키지 이름으로 바꾸세요.
+
+| 패키지 이름 | 릴리스 |
+|---------|----------|
+| `sing-box` | `stable` 브랜치의 안정 버전 |
+| `sing-box-testing` | 알파, 베타, 릴리스 후보 버전을 포함한 `testing` 브랜치의 개발 버전 |
+| `sing-box-beta` | `stable` 브랜치의 사전 릴리스 |
+| `sing-box-oldstable` | 이전 안정 브랜치(`oldstable`)의 릴리스(제공되는 경우) |
+
+<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tab value="Debian / APT">
+
+시스템에 `systemd-sysusers`가 없다면 sing-box 1.14를 설치하기 전에 `systemd-standalone-sysusers`를 설치하세요.
+
+```bash
+sudo apt-get update &&
+sudo apt-get install ca-certificates curl &&
+sudo install -d -m 0755 /etc/apt/keyrings &&
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &&
+sudo apt-get install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 5">
+
+```bash
+sudo dnf install dnf5-plugins &&
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 4">
+
+```bash
+sudo dnf install dnf-plugins-core &&
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+위 패키지 중 하나만 설치하세요. `sing-box-beta`에서 개발 브랜치로 전환하려면 `/etc/sing-box/` 디렉터리를 백업한 후 시스템에 맞는 명령을 실행하세요.
+
+- APT — `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
+- DNF — `sudo dnf swap sing-box-beta sing-box-testing`
+
+APT에서는 `purge`를 사용하지 마세요. 설정 파일을 어떻게 처리할지 묻는 메시지가 나타나면 기존 파일을 유지하세요.
+전환한 후 `/etc/sing-box/config.json`을 확인하세요. 서비스가 실행 중이었다면 `sudo systemctl restart sing-box` 명령으로 재시작하세요.
+
+</Callout>
+
+## 수동 설치 [#manual-installation]
+
+[설치 스크립트][installer]는 저장소를 추가하지 않고 [GitHub Releases][releases]에서 패키지를 다운로드하여 설치합니다.
+Debian 계열 배포판과 RPM 기반 배포판, Arch Linux, Alpine Linux 및 OpenWrt(`opkg` 또는 `apk`)를 지원합니다.
+`sudo`를 사용할 수 없다면 root 권한으로 실행하세요.
+
+다음 명령으로 최신 안정 버전을 설치하세요.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh
+```
+
+`--beta` 옵션을 지정하면 GitHub 릴리스 목록의 첫 번째 항목이 선택됩니다. 브랜치에 관계없이 안정 버전이나 사전 릴리스가 선택될 수 있습니다.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+```
+
+특정 버전을 설치하려면 맨 앞의 `v`를 제외한 버전 번호를 입력하세요. 예시의 `1.14.9`를 원하는 버전 번호로 바꾸세요.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+```
+
+## 관리형 설치 [#managed-installation]
+
+<Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
+<Tab value="Linux">
+
+| 패키지 관리자 | 플랫폼 | 명령 | 버전 |
+|-----------------|----------|---------|---------|
+| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
+| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
+| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+
+</Tab>
+<Tab value="macOS">
+
+| 패키지 관리자 | 명령 | 버전 |
+|-----------------|---------|---------|
+| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+
+</Tab>
+<Tab value="Windows">
+
+| 패키지 관리자 | 명령 | 버전 |
+|-----------------|---------|---------|
+| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
+| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
+| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+
+</Tab>
+<Tab value="Android">
+
+| 패키지 관리자 | 명령 | 버전 |
+|-----------------|---------|---------|
+| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+
+</Tab>
+<Tab value="FreeBSD">
+
+| 패키지 관리자 | 명령 | 버전 |
+|-----------------|---------|---------|
+| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+
+</Tab>
+</Tabs>
+
+## 문제가 있는 소스 [#problematic-sources]
+
+`sing-box version`을 실행하면 설치된 버전과 빌드에 사용된 Go 도구 모음 및 빌드 태그를 확인할 수 있습니다.
+패키징 관련 문제는 해당 패키지의 유지 관리자에게 보고하세요.
+
+| 제공처 | 공식 릴리스와의 차이점 |
+|--------|------------------------------------|
+| [Alpine Linux][alpine] | NaiveProxy 아웃바운드, CCM, OCM이 포함되지 않습니다. |
+| [Termux][termux] | ACME, Tailscale 등의 기능이 포함되지 않습니다. |
+| [FreeBSD ports][ports] | 기본적으로 `with_quic`과 `with_utls`만 활성화됩니다. |
+| [Chocolatey][choco] | 최신 안정 버전의 배포가 늦어질 수 있습니다. |
+
+패키지 유지 관리자는 최신 안정 버전, 지원되는 Go 버전, 대상 플랫폼에 맞는 `release/DEFAULT_BUILD_TAGS*` 파일과 `release/LDFLAGS`를 사용해야 합니다.
+빌드 태그를 변경하면 일부 기능이 비활성화되거나 성능이 저하될 수 있습니다. 자세한 내용은 [소스에서 빌드](/installation/build-from-source/)를 참조하세요.
+
+## 서비스 관리 [#service-management]
+
+공식 Linux 패키지는 `/etc/sing-box/config.json` 파일에 예제 설정을 제공합니다.
+서비스를 시작하기 전에 이 파일을 실제로 사용할 설정 파일로 바꾸세요.
+
+<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
+<Tab value="systemd">
+
+기본 [systemd][systemd] 서비스는 `/etc/sing-box/` 디렉터리의 모든 `.json` 파일을 불러옵니다.
+여러 인스턴스를 개별적으로 실행하려면 대신 템플릿 유닛을 사용하세요. 예를 들어 `sing-box@home`은 `/etc/sing-box/home.json`만 불러옵니다.
+
+| 작업 | 명령 |
+|-----------|---------|
+| 설정 확인 | `sudo sing-box check -C /etc/sing-box` |
+| 부팅 시 자동 시작 활성화 | `sudo systemctl enable sing-box` |
+| 부팅 시 자동 시작 비활성화 | `sudo systemctl disable sing-box` |
+| 시작 | `sudo systemctl start sing-box` |
+| 중지 | `sudo systemctl stop sing-box` |
+| 설정 다시 불러오기 | `sudo systemctl reload sing-box` |
+| 재시작 | `sudo systemctl restart sing-box` |
+| 상태 확인 | `sudo systemctl status sing-box` |
+| 로그 보기 | `sudo journalctl -u sing-box --output cat -e` |
+| 실시간 로그 보기 | `sudo journalctl -u sing-box --output cat -f` |
+
+</Tab>
+<Tab value="OpenRC">
+
+Alpine Linux에서 [OpenRC][openrc]는 기본적으로 `/etc/sing-box/`에서 설정을 불러옵니다.
+다른 파일이나 디렉터리를 사용하려면 `/etc/conf.d/sing-box`에서 `SINGBOX_CONFIG`를 설정하세요.
+
+| 작업 | 명령 |
+|-----------|---------|
+| 설정 확인 | `rc-service sing-box checkconfig` |
+| 부팅 시 자동 시작 활성화 | `rc-update add sing-box default` |
+| 부팅 시 자동 시작 비활성화 | `rc-update del sing-box default` |
+| 시작 | `rc-service sing-box start` |
+| 중지 | `rc-service sing-box stop` |
+| 설정 다시 불러오기 | `rc-service sing-box reload` |
+| 재시작 | `rc-service sing-box restart` |
+
+</Tab>
+<Tab value="OpenWrt">
+
+[OpenWrt][openwrt-procd]에서는 `/etc/config/sing-box` 파일로 서비스를 제어합니다.
+`enabled`는 반드시 `1`로 설정해야 합니다. `conffile`의 기본값은 `/etc/sing-box/config.json`입니다.
+
+| 작업 | 명령 |
+|-----------|---------|
+| 부팅 시 자동 시작 활성화 | `/etc/init.d/sing-box enable` |
+| 부팅 시 자동 시작 비활성화 | `/etc/init.d/sing-box disable` |
+| 시작 | `/etc/init.d/sing-box start` |
+| 중지 | `/etc/init.d/sing-box stop` |
+| 재시작 | `/etc/init.d/sing-box restart` |
+| 로그 보기 | `logread -e sing-box` |
+| 실시간 로그 보기 | `logread -f -e sing-box` |
+
+</Tab>
+</Tabs>
+
+[installer]: https://sing-box.app/install.sh
+[releases]: https://github.com/SagerNet/sing-box/releases
+[alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+[arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+[nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+[brew]: https://formulae.brew.sh/formula/sing-box
+[choco]: https://community.chocolatey.org/packages/sing-box
+[scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+[winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+[termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
+[ports]: https://www.freshports.org/net/sing-box/
+[aosc]: https://packages.aosc.io/packages/sing-box
+[systemd]: https://systemd.io/
+[openrc]: https://github.com/OpenRC/openrc
+[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

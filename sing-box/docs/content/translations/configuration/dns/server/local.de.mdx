@@ -1,0 +1,79 @@
+---
+title: Lokal
+---
+
+<Callout type="info" title="Änderungen in sing-box 1.14.0">
+
+- ➕ [neighbor_domain](#neighbor_domain)
+
+</Callout>
+
+<Callout type="info" title="Änderungen in sing-box 1.13.0">
+
+- ➕ [prefer_go](#prefer_go)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "",
+        "prefer_go": false,
+        "neighbor_domain": []
+
+        // Dial-Felder
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Unterschied zum alten lokalen Server">
+
+* Der alte lokale Server verarbeitet nur IP-Anfragen; der neue verarbeitet alle Anfragetypen und unterstützt Nebenläufigkeit bei IP-Anfragen.
+* Der alte lokale Server verwendet standardmäßig den Standard-Outbound, sofern kein detour angegeben ist; der neue baut Verbindungen wie ein Outbound auf, was standardmäßig einem leeren direct-Outbound entspricht.
+
+</Callout>
+
+### Felder [#fields]
+
+#### prefer_go
+
+Wenn aktiviert, löst der `local`-DNS-Server DNS nach Möglichkeit selbst durch eigene Verbindungen auf.
+
+Konkret deaktiviert dies folgende Verhaltensweisen, die in sing-box 1.13.0 als Funktionen hinzugefügt wurden:
+
+1. Auf Apple-Plattformen: Versucht, A/AAAA-Anfragen mit `getaddrinfo` in NetworkExtension aufzulösen.
+2. Unter Linux: Löst über die DBus-Schnittstelle von `systemd-resolved` auf, sofern verfügbar.
+
+Als einzige Ausnahme kann folgendes Verhalten nicht deaktiviert werden:
+
+1. Im grafischen Android-Client
+löst `local` DNS immer über die Plattformschnittstelle auf,
+da es keine andere Möglichkeit gibt, die Upstream-DNS-Server zu ermitteln;
+auf Geräten mit einer Android-Version unter 10 kann diese Schnittstelle nur A/AAAA-Anfragen auflösen.
+
+2. Unter macOS versucht `local` in Network Extension zuerst DHCP; da DHCP die Dial-Felder berücksichtigt,
+wird dies durch `prefer_go` nicht deaktiviert.
+
+#### neighbor_domain
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+Eine Liste von Domainsuffixen, für die A/AAAA-Anfragen vom
+[Nachbar-Resolver](/configuration/shared/neighbor/) statt vom Upstream beantwortet werden.
+
+Jeder Eintrag muss mit `.` beginnen. Nur Anfragen, deren Host-Teil (der Teil
+vor dem Suffix) keine Punkte enthält, werden abgeglichen; `.` passt auf jeden
+Namen mit nur einem Label, etwa `nas`.
+
+Beispiel: `[".", ".lan"]`.
+
+### Dial-Felder [#dial-fields]
+
+Details findest du unter [Dial-Felder](/configuration/shared/dial/).

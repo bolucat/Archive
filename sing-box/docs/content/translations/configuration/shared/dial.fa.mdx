@@ -1,0 +1,295 @@
+---
+title: فیلدهای Dial
+---
+
+<Callout type="info" title="تغییرات در sing-box 1.14.0">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.12.0">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.11.0">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### ساختار [#structure]
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // یا {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // منسوخ‌شده
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+وقتی محتوا فقط یک آیتم است، می‌توانید نشانهٔ آرایهٔ JSON یعنی [] را حذف کنید
+
+</Callout>
+
+### فیلدها [#fields]
+
+#### detour
+
+برچسب خروجی بالادستی.
+
+در صورت فعال بودن، همهٔ فیلدهای دیگر نادیده گرفته می‌شوند.
+
+#### bind_interface
+
+رابط شبکه‌ای که باید به آن متصل (bind) شود.
+
+#### inet4_bind_address
+
+نشانی IPv4 که باید به آن متصل (bind) شود.
+
+#### inet6_bind_address
+
+نشانی IPv6 که باید به آن متصل (bind) شود.
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+فقط در Linux پشتیبانی می‌شود.
+
+</Callout>
+
+هنگام bind کردن به یک نشانی مبدأ، پورت رزرو نشود.
+
+این امکان استفادهٔ مجدد از همان پورت مبدأ را برای چندین اتصال فراهم می‌کند، به شرط آنکه چهارتایی کامل (IP مبدأ، پورت مبدأ، IP مقصد، پورت مقصد) یکتا باقی بماند.
+
+#### routing_mark
+
+<Callout type="info">
+
+فقط در Linux پشتیبانی می‌شود.
+
+</Callout>
+
+تنظیم علامت مسیریابی netfilter.
+
+اعداد صحیح (مثلاً `1234`) و رشته‌های شانزده‌شانزدهی (مثلاً `"0x1234"`) پشتیبانی می‌شوند.
+
+#### reuse_addr
+
+استفادهٔ مجدد از آدرس شنونده.
+
+#### netns
+
+<Callout type="info">
+
+فقط در Linux پشتیبانی می‌شود.
+
+</Callout>
+
+تنظیم فضای نام شبکه (network namespace)، نام یا مسیر.
+
+از sing-box 1.14.0، برچسب یک [فضای نام شبکه](/configuration/network-namespace/) نیز می‌تواند استفاده شود.
+از ارجاع به یک فضای نام شبکهٔ `unshare` باید خودداری شود.
+
+#### connect_timeout
+
+مهلت اتصال، با قالب Duration در golang.
+
+رشتهٔ مدت زمان، دنباله‌ای احتمالی با علامت از
+اعداد اعشاری است که هر کدام دارای بخش کسری اختیاری و پسوند یکا هستند،
+مانند `"300ms"`، `"-1.5h"` یا `"2h45m"`.
+یکاهای زمانی معتبر عبارت‌اند از `"ns"`، `"us"` (یا `"µs"`)، `"ms"`، `"s"`، `"m"`، `"h"`.
+
+#### tcp_fast_open
+
+فعال کردن TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+نیازمند Go 1.21 است.
+
+</Callout>
+
+فعال کردن TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+غیرفعال کردن TCP keep alive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+مقدار پیش‌فرض از `10m` به `5m` تغییر کرد.
+
+</Callout>
+
+دورهٔ اولیهٔ TCP keep alive.
+
+به‌طور پیش‌فرض از `5m` استفاده می‌شود.
+
+#### tcp_keep_alive_interval
+
+فاصلهٔ زمانی TCP keep alive.
+
+به‌طور پیش‌فرض از `75s` استفاده می‌شود.
+
+#### udp_fragment
+
+فعال کردن تکه‌تکه‌سازی (fragmentation) UDP.
+
+#### domain_resolver
+
+<Callout type="warn">
+
+آیتم‌های قاعدهٔ DNS از نوع `outbound` منسوخ شده‌اند و در sing-box 1.14.0 حذف خواهند شد؛ بنابراین از sing-box 1.14.0 این آیتم برای خروجی‌ها/endpointهایی که در آدرس سرور از نام دامنه استفاده می‌کنند الزامی خواهد بود.
+
+</Callout>
+
+<Callout type="info">
+
+هنگامی که فقط یک سرور DNS پیکربندی شده باشد، `domain_resolver` یا `route.default_domain_resolver` اختیاری است.
+
+</Callout>
+
+تنظیم تفکیک‌کنندهٔ دامنه (domain resolver) برای تفکیک نام‌های دامنه.
+
+این گزینه از همان قالب [عمل قاعدهٔ DNS از نوع route](/configuration/dns/rule_action/#route) بدون فیلد `action` استفاده می‌کند.
+
+تنظیم مستقیم این گزینه روی یک رشته معادل تنظیم `server` در این گزینه است.
+
+| خروجی‌ها/Endpointها | دامنه‌های تحت تأثیر |
+|---------------------|----------------------|
+| `direct`            | دامنهٔ موجود در درخواست |
+| سایر موارد          | دامنهٔ موجود در آدرس سرور، دامنهٔ پرس‌وجوی پیکربندی ECH |
+
+#### network_strategy
+
+<Callout type="info">
+
+فقط در کلاینت‌های گرافیکی روی Android و سکوهای Apple با `auto_detect_interface` فعال پشتیبانی می‌شود.
+
+</Callout>
+
+راهبرد انتخاب رابط‌های شبکه.
+
+مقادیر مجاز:
+
+- `default` (پیش‌فرض): اتصال متوالی به شبکهٔ پیش‌فرض یا شبکه‌های مشخص‌شده در `network_type`.
+- `hybrid`: اتصال هم‌زمان به همهٔ شبکه‌ها یا شبکه‌های مشخص‌شده در `network_type`.
+- `fallback`: اتصال هم‌زمان به شبکهٔ پیش‌فرض یا شبکه‌های ترجیحی مشخص‌شده در `network_type` و امتحان شبکه‌های جایگزین هنگام در دسترس نبودن یا اتمام مهلت.
+
+در حالت fallback، هنگامی که رابط‌های ترجیحی دچار شکست یا اتمام مهلت شوند،
+وارد وضعیت ۱۵ ثانیه‌ای fast fallback می‌شود (اتصال هم‌زمان به همهٔ شبکه‌های ترجیحی و جایگزین)
+و در صورت بازیابی شبکه‌های ترجیحی بلافاصله از آن خارج می‌شود.
+
+با `bind_interface`، `inet4_bind_address` و `inet6_bind_address` تداخل دارد.
+
+#### network_type
+
+<Callout type="info">
+
+فقط در کلاینت‌های گرافیکی روی Android و سکوهای Apple با `auto_detect_interface` فعال پشتیبانی می‌شود.
+
+</Callout>
+
+انواع شبکه برای استفاده هنگام به‌کارگیری راهبرد شبکهٔ `default` یا `hybrid`، یا
+انواع شبکهٔ ترجیحی برای استفاده هنگام به‌کارگیری راهبرد شبکهٔ `fallback`.
+
+مقادیر مجاز: `wifi`، `cellular`، `ethernet`، `other`.
+
+به‌طور پیش‌فرض از شبکهٔ پیش‌فرض دستگاه استفاده می‌شود.
+
+#### fallback_network_type
+
+<Callout type="info">
+
+فقط در کلاینت‌های گرافیکی روی Android و سکوهای Apple با `auto_detect_interface` فعال پشتیبانی می‌شود.
+
+</Callout>
+
+انواع شبکهٔ جایگزین هنگامی که شبکه‌های ترجیحی در راهبرد شبکهٔ `fallback` در دسترس نباشند یا دچار اتمام مهلت شوند.
+
+به‌طور پیش‌فرض از همهٔ شبکه‌های دیگر به جز شبکه‌های ترجیحی استفاده می‌شود.
+
+#### fallback_delay
+
+<Callout type="info">
+
+فقط در کلاینت‌های گرافیکی روی Android و سکوهای Apple با `auto_detect_interface` فعال پشتیبانی می‌شود.
+
+</Callout>
+
+مدت زمان انتظار پیش از ایجاد یک اتصال RFC 6555 Fast Fallback.
+
+برای `domain_strategy`، مدت زمان انتظار برای موفقیت اتصال پیش از آن است که فرض شود
+IPv4/IPv6 به‌درستی پیکربندی نشده است و به نوع دیگری از نشانی‌ها بازگشت داده شود.
+
+برای `network_strategy`، مدت زمان انتظار برای موفقیت اتصال پیش از بازگشت
+به سایر رابط‌ها است.
+
+فقط زمانی اعمال می‌شود که `domain_strategy` یا `network_strategy` تنظیم شده باشد.
+
+به‌طور پیش‌فرض از `300ms` استفاده می‌شود.
+
+#### domain_strategy
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.12.0">
+
+`domain_strategy` منسوخ شده است و در sing-box 1.14.0 حذف خواهد شد؛ [مهاجرت](/migration/#migrate-outbound-domain-strategy-option-to-domain-resolver) را بررسی کنید.
+
+</Callout>
+
+مقادیر مجاز: `prefer_ipv4`، `prefer_ipv6`، `ipv4_only`، `ipv6_only`.
+
+در صورت تنظیم، نام دامنهٔ درخواستی پیش از اتصال به IP تفکیک می‌شود.
+
+| خروجی      | دامنه‌های تحت تأثیر |
+|------------|---------------------|
+| `direct`   | دامنهٔ موجود در درخواست |
+| سایر موارد | دامنهٔ موجود در آدرس سرور |

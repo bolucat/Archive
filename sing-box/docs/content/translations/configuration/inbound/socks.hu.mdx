@@ -1,0 +1,35 @@
+---
+title: SOCKS
+---
+
+A `socks` inbound egy socks4, socks4a, socks5 szerver.
+
+### Szerkezet [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-in",
+
+  ... // Listen-mezők
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ]
+}
+```
+
+### Listen-mezők [#listen-fields]
+
+Részletekért lásd: [Listen-mezők](/configuration/shared/listen/).
+
+### Mezők [#fields]
+
+#### users
+
+SOCKS felhasználók.
+
+Üres érték esetén nincs szükség hitelesítésre.

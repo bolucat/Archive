@@ -1,0 +1,130 @@
+---
+title: ಮೂಲದಿಂದ ನಿರ್ಮಿಸಿ
+---
+
+## ಅವಶ್ಯಕತೆಗಳು [#requirements]
+
+### sing-box 1.15 [#sing-box-115]
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14 [#sing-box-114]
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11 [#sing-box-111]
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10 [#sing-box-110]
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9 [#sing-box-19]
+
+* Go 1.18.5 - 1.22.x
+* `with_quic` ಅಥವಾ `with_utls` ಟ್ಯಾಗ್ ಸಕ್ರಿಯಗೊಳಿಸಿದ Go 1.20.0 - 1.22.x
+
+## ಸರಳ ಬಿಲ್ಡ್ [#simple-build]
+
+```bash
+make
+```
+
+ಅಥವಾ ಬೈನರಿಯನ್ನು ನಿರ್ಮಿಸಿ ಮತ್ತು `$GOBIN` ಗೆ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ:
+
+```bash
+make install
+```
+
+## ಕಸ್ಟಮ್ ಬಿಲ್ಡ್ [#custom-build]
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+ಅಥವಾ
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## ಬಿಲ್ಡ್ ಟ್ಯಾಗ್‌ಗಳು [#build-tags]
+
+| ಬಿಲ್ಡ್ ಟ್ಯಾಗ್ | ಡೀಫಾಲ್ಟ್ ಆಗಿ ಸಕ್ರಿಯ | ವಿವರಣೆ |
+|---|---|---|
+| `with_quic` | ✅ | QUIC ಬೆಂಬಲದೊಂದಿಗೆ ನಿರ್ಮಿಸಿ, [QUIC ಮತ್ತು HTTP3 DNS ಟ್ರಾನ್ಸ್‌ಪೋರ್ಟ್‌ಗಳು](/configuration/dns/server/), [Naive ಇನ್‌ಬೌಂಡ್](/configuration/inbound/naive/), [Hysteria ಇನ್‌ಬೌಂಡ್](/configuration/inbound/hysteria/), [Hysteria ಔಟ್‌ಬೌಂಡ್](/configuration/outbound/hysteria/) ಮತ್ತು [V2Ray ಟ್ರಾನ್ಸ್‌ಪೋರ್ಟ್#QUIC](/configuration/shared/v2ray-transport/#quic) ನೋಡಿ. |
+| `with_grpc` | ❌ | ಪ್ರಮಾಣಿತ gRPC ಬೆಂಬಲದೊಂದಿಗೆ ನಿರ್ಮಿಸಿ, [V2Ray ಟ್ರಾನ್ಸ್‌ಪೋರ್ಟ್#gRPC](/configuration/shared/v2ray-transport/#grpc) ನೋಡಿ. |
+| `with_dhcp` | ✅ | DHCP ಬೆಂಬಲದೊಂದಿಗೆ ನಿರ್ಮಿಸಿ, [DHCP DNS ಟ್ರಾನ್ಸ್‌ಪೋರ್ಟ್](/configuration/dns/server/) ನೋಡಿ. |
+| `with_wireguard` | ✅ | WireGuard ಬೆಂಬಲದೊಂದಿಗೆ ನಿರ್ಮಿಸಿ, [WireGuard ಔಟ್‌ಬೌಂಡ್](/configuration/outbound/wireguard/) ನೋಡಿ. |
+| `with_ikev2` | ✅ | IKEv2 ಬೆಂಬಲದೊಂದಿಗೆ ನಿರ್ಮಿಸಿ, [IKEv2 ಕ್ಲೈಂಟ್ ಎಂಡ್‌ಪಾಯಿಂಟ್](/configuration/endpoint/ikev2-client/), [IKEv2 ಸರ್ವರ್ ಎಂಡ್‌ಪಾಯಿಂಟ್](/configuration/endpoint/ikev2-server/) ಮತ್ತು [IKEv2 DNS ಸರ್ವರ್](/configuration/dns/server/ikev2/) ನೋಡಿ. |
+| `with_utls` | ✅ | TLS ಔಟ್‌ಬೌಂಡ್‌ಗಾಗಿ [uTLS](https://github.com/refraction-networking/utls) ಬೆಂಬಲದೊಂದಿಗೆ ನಿರ್ಮಿಸಿ, [TLS](/configuration/shared/tls/#utls) ನೋಡಿ. |
+| `with_acme` | ✅ | ACME TLS ಪ್ರಮಾಣಪತ್ರ ವಿತರಕ ಬೆಂಬಲದೊಂದಿಗೆ ನಿರ್ಮಿಸಿ, [TLS](/configuration/shared/tls/) ನೋಡಿ. |
+| `with_clash_api` | ✅ | Clash API ಬೆಂಬಲದೊಂದಿಗೆ ನಿರ್ಮಿಸಿ, [Clash API](/configuration/experimental/clash-api/) ನೋಡಿ. |
+| `with_v2ray_api` | ❌ | V2Ray API ಬೆಂಬಲದೊಂದಿಗೆ ನಿರ್ಮಿಸಿ, [V2Ray API](/configuration/experimental/v2ray-api/) ನೋಡಿ. |
+| `with_gvisor` | ❌ | gVisor ಬೆಂಬಲದೊಂದಿಗೆ ನಿರ್ಮಿಸಿ, ಅಸಮ್ಮತಗೊಳಿಸಿದ `gvisor` / `mixed` [Tun ಸ್ಟ್ಯಾಕ್‌ಗಳಿಗೆ](/configuration/inbound/tun/#stack) ಅಗತ್ಯವಿದೆ. |
+| `with_embedded_tor` (CGO ಅಗತ್ಯವಿದೆ) | ❌ | ಎಂಬೆಡೆಡ್ Tor ಬೆಂಬಲದೊಂದಿಗೆ ನಿರ್ಮಿಸಿ, [Tor ಔಟ್‌ಬೌಂಡ್](/configuration/outbound/tor/) ನೋಡಿ. |
+| `with_tailscale` | ✅ | Tailscale ಬೆಂಬಲದೊಂದಿಗೆ ನಿರ್ಮಿಸಿ, [Tailscale ಎಂಡ್‌ಪಾಯಿಂಟ್](/configuration/endpoint/tailscale/) ನೋಡಿ. |
+| `with_naive_outbound` | ✅ | NaiveProxy ಔಟ್‌ಬೌಂಡ್ ಬೆಂಬಲದೊಂದಿಗೆ ನಿರ್ಮಿಸಿ, [NaiveProxy ಔಟ್‌ಬೌಂಡ್](/configuration/outbound/naive/) ನೋಡಿ. |
+| `with_cloudflared` | ✅ | Cloudflare Tunnel ಇನ್‌ಬೌಂಡ್ ಬೆಂಬಲದೊಂದಿಗೆ ನಿರ್ಮಿಸಿ, [Cloudflared ಇನ್‌ಬೌಂಡ್](/configuration/inbound/cloudflared/) ನೋಡಿ. |
+| `badlinkname` | ✅ | ಆಂತರಿಕ ಸ್ಟ್ಯಾಂಡರ್ಡ್ ಲೈಬ್ರರಿ ಫಂಕ್ಷನ್‌ಗಳಿಗೆ `go:linkname` ಪ್ರವೇಶ ಸಕ್ರಿಯಗೊಳಿಸಿ. |
+| `tfogo_checklinkname0` | ✅ | ಬಿಲ್ಡ್ `-checklinkname=0` ಲಿಂಕರ್ ಫ್ಲ್ಯಾಗ್ ಬಳಸುತ್ತದೆ ಎಂದು ಸೂಚಿಸುತ್ತದೆ. `badlinkname` ಜೊತೆಗೆ ಅಗತ್ಯವಿದೆ. |
+
+ನೀವು ಏನನ್ನು ಸೇರಿಸುತ್ತಿದ್ದೀರಿ ಎಂದು ನಿಮಗೆ ನಿಜವಾಗಿಯೂ ತಿಳಿದಿಲ್ಲದಿದ್ದರೆ ಡೀಫಾಲ್ಟ್ ಬಿಲ್ಡ್ ಟ್ಯಾಗ್ ಪಟ್ಟಿಯನ್ನು ಬದಲಾಯಿಸಲು ಶಿಫಾರಸು ಮಾಡಲಾಗುವುದಿಲ್ಲ.
+
+## ಲಿಂಕರ್ ಫ್ಲ್ಯಾಗ್‌ಗಳು [#linker-flags]
+
+ಅಧಿಕೃತ ಬಿಲ್ಡ್‌ಗಳಿಗೆ ಅಗತ್ಯವಿರುವ ಲಿಂಕರ್ ಫ್ಲ್ಯಾಗ್‌ಗಳನ್ನು `release/LDFLAGS` ನಲ್ಲಿ ನಿರ್ವಹಿಸಲಾಗುತ್ತದೆ. ಡೌನ್‌ಸ್ಟ್ರೀಮ್ ಬಿಲ್ಡ್‌ಗಳು ಆ ಫೈಲ್ ಅನ್ನು ಬದಲಾಯಿಸದೆ ಬಳಸಬೇಕು.
+
+| ಫ್ಲ್ಯಾಗ್ | ವಿವರಣೆ |
+|---|---|
+| `-checklinkname=0` | `badlinkname` ಬಿಲ್ಡ್ ಟ್ಯಾಗ್ ಜೊತೆಗೆ ಅಗತ್ಯವಿದೆ. |
+
+## ಡೌನ್‌ಸ್ಟ್ರೀಮ್ ಪ್ಯಾಕೇಜರ್‌ಗಳಿಗಾಗಿ [#for-downstream-packagers]
+
+ಡೌನ್‌ಸ್ಟ್ರೀಮ್ ಪ್ಯಾಕೇಜರ್‌ಗಳು ನೇರವಾಗಿ ಉಲ್ಲೇಖಿಸಲು ಡೀಫಾಲ್ಟ್ ಬಿಲ್ಡ್ ಟ್ಯಾಗ್ ಪಟ್ಟಿಗಳು ಮತ್ತು ಲಿಂಕರ್ ಫ್ಲ್ಯಾಗ್‌ಗಳು ರೆಪೊಸಿಟರಿಯಲ್ಲಿ ಫೈಲ್‌ಗಳಾಗಿ ಲಭ್ಯವಿವೆ:
+
+| ಫೈಲ್ | ವಿವರಣೆ |
+|---|---|
+| `release/DEFAULT_BUILD_TAGS` | Linux (ಸಾಮಾನ್ಯ ಆರ್ಕಿಟೆಕ್ಚರ್‌ಗಳು), Darwin ಮತ್ತು Android ಗಾಗಿ ಡೀಫಾಲ್ಟ್. |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | Windows ಗಾಗಿ ಡೀಫಾಲ್ಟ್ (`with_purego` ಒಳಗೊಂಡಿದೆ). |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | ಇತರ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್‌ಗಳಿಗಾಗಿ ಡೀಫಾಲ್ಟ್ (`with_naive_outbound` ಇಲ್ಲ). |
+| `release/LDFLAGS` | ಅಗತ್ಯವಿರುವ ಲಿಂಕರ್ ಫ್ಲ್ಯಾಗ್‌ಗಳು (ಮೇಲೆ ನೋಡಿ). |
+
+## with_naive_outbound
+
+NaiveProxy ಔಟ್‌ಬೌಂಡ್‌ಗೆ ನಿಮ್ಮ ಗುರಿ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಅನ್ನು ಅವಲಂಬಿಸಿ ವಿಶೇಷ ಬಿಲ್ಡ್ ಕಾನ್ಫಿಗರೇಶನ್‌ಗಳು ಅಗತ್ಯವಿದೆ.
+
+### ಬೆಂಬಲಿತ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್‌ಗಳು [#supported-platforms]
+
+| ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ | ಆರ್ಕಿಟೆಕ್ಚರ್‌ಗಳು | ಮೋಡ್ | ಅವಶ್ಯಕತೆಗಳು |
+|---|---|---|---|
+| Linux | amd64, arm64 | purego | ಯಾವುದೂ ಇಲ್ಲ (ಅಧಿಕೃತ ಬಿಡುಗಡೆಗಳಲ್ಲಿ ಲೈಬ್ರರಿ ಒಳಗೊಂಡಿದೆ) |
+| Linux | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO | Chromium ಟೂಲ್‌ಚೈನ್, ರನ್‌ಟೈಮ್‌ನಲ್ಲಿ glibc >= 2.31 (loong64: >= 2.36) |
+| Linux (musl) | 386, amd64, arm, arm64, mipsle, riscv64, loong64 | CGO | Chromium ಟೂಲ್‌ಚೈನ್ |
+| Windows | amd64, arm64 | purego | ಯಾವುದೂ ಇಲ್ಲ (ಅಧಿಕೃತ ಬಿಡುಗಡೆಗಳಲ್ಲಿ ಲೈಬ್ರರಿ ಒಳಗೊಂಡಿದೆ) |
+| Apple ಪ್ಲಾಟ್‌ಫಾರ್ಮ್‌ಗಳು | * | CGO | Xcode |
+| Android | * | CGO | Android NDK |
+
+### Windows
+
+`with_purego` ಟ್ಯಾಗ್ ಬಳಸಿ.
+
+ಅಧಿಕೃತ ಬಿಡುಗಡೆಗಳಿಗಾಗಿ, `libcronet.dll` ಆರ್ಕೈವ್‌ನಲ್ಲಿ ಒಳಗೊಂಡಿದೆ. ಸ್ವಯಂ-ನಿರ್ಮಿತ ಬೈನರಿಗಳಿಗಾಗಿ, [cronet-go ಆವೃತ್ತಿಗಳ ಪುಟ](https://github.com/sagernet/cronet-go/releases) ನಿಂದ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಮತ್ತು `sing-box.exe` ಇರುವ ಅದೇ ಡೈರೆಕ್ಟರಿಯಲ್ಲಿ ಅಥವಾ `PATH` ನಲ್ಲಿ ಪಟ್ಟಿ ಮಾಡಲಾದ ಡೈರೆಕ್ಟರಿಯಲ್ಲಿ ಇರಿಸಿ.
+
+### Linux (purego, amd64/arm64 ಮಾತ್ರ) [#linux-purego-amd64arm64-only]
+
+`with_purego` ಟ್ಯಾಗ್ ಬಳಸಿ.
+
+ಅಧಿಕೃತ ಬಿಡುಗಡೆಗಳಿಗಾಗಿ, `libcronet.so` ಆರ್ಕೈವ್‌ನಲ್ಲಿ ಒಳಗೊಂಡಿದೆ. ಸ್ವಯಂ-ನಿರ್ಮಿತ ಬೈನರಿಗಳಿಗಾಗಿ, [cronet-go ಆವೃತ್ತಿಗಳ ಪುಟ](https://github.com/sagernet/cronet-go/releases) ನಿಂದ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಮತ್ತು sing-box ಬೈನರಿ ಇರುವ ಅದೇ ಡೈರೆಕ್ಟರಿಯಲ್ಲಿ ಅಥವಾ ಸಿಸ್ಟಮ್ ಲೈಬ್ರರಿ ಮಾರ್ಗದಲ್ಲಿ ಇರಿಸಿ.
+
+### Linux (CGO) [#linux-cgo]
+
+[cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions) ನೋಡಿ.
+
+- **glibc ಬಿಲ್ಡ್**: ರನ್‌ಟೈಮ್‌ನಲ್ಲಿ glibc >= 2.31 ಅಗತ್ಯವಿದೆ
+- **musl ಬಿಲ್ಡ್**: `with_musl` ಟ್ಯಾಗ್ ಬಳಸಿ, ಸ್ಟ್ಯಾಟಿಕ್ ಆಗಿ ಲಿಂಕ್ ಮಾಡಲಾಗಿದೆ, ಯಾವುದೇ ರನ್‌ಟೈಮ್ ಅವಶ್ಯಕತೆಗಳಿಲ್ಲ
+
+### Apple ಪ್ಲಾಟ್‌ಫಾರ್ಮ್‌ಗಳು / Android [#apple-platforms--android]
+
+[cronet-go](https://github.com/sagernet/cronet-go) ನೋಡಿ.

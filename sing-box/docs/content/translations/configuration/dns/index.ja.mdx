@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0での変更">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0での変更">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### 構造
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // または {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // 非推奨
+
+    "independent_cache": false,
+
+    // 削除済み
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### フィールド
+
+| キー      | 形式                            |
+|-----------|---------------------------------|
+| `servers` | [DNSサーバ](/configuration/dns/server/)のリスト |
+| `rules`   | [DNSルール](/configuration/dns/rule/)のリスト     |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/) |
+
+#### final
+
+デフォルトのDNSサーバのタグ。
+
+空の場合は最初のサーバが使用されます。
+
+#### strategy
+
+ドメイン名を解決するためのデフォルトのドメインストラテジ。
+
+`prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`のいずれか。
+
+#### disable_cache
+
+DNSキャッシュを無効にします。
+
+`optimistic`と競合します。
+
+#### disable_expire
+
+DNSキャッシュの有効期限切れを無効にします。
+
+`optimistic`と競合します。
+
+#### independent_cache
+
+<Callout type="error" title="sing-box 1.14.0で非推奨">
+
+`independent_cache`は非推奨であり、sing-box 1.16.0で削除される予定です。[移行](/migration/#独立dnsキャッシュの移行)を参照してください。
+
+</Callout>
+
+特別な目的のために、各DNSサーバのキャッシュを独立させます。有効にすると、パフォーマンスがわずかに低下します。
+
+#### cache_capacity
+
+LRUキャッシュの容量。
+
+1024未満の値は無視されます。
+
+#### optimistic
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+楽観的DNSキャッシュを有効にします。キャッシュされたDNSエントリの有効期限が切れていても、まだタイムアウト期間内であれば、
+古い応答を即座に返すと同時に、バックグラウンドで更新を開始します。
+
+`disable_cache`および`disable_expire`と競合します。
+
+ブール値またはオブジェクトを指定できます。`true`に設定した場合は、デフォルトのタイムアウト`3d`が使用されます。
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+楽観的DNSキャッシュを有効にします。
+
+##### timeout
+
+有効期限が切れたキャッシュエントリを楽観的に提供できる最大時間。
+
+デフォルトでは`3d`が使用されます。
+
+#### timeout
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+各DNSクエリのデフォルトのタイムアウト。
+
+デフォルトでは`10s`が使用されます。
+
+`rules.[].timeout`（DNSルールアクション）、`resolve.timeout`（ルートルールアクション）、または`domain_resolver.timeout`によって上書きできます。
+
+#### reverse_mapping
+
+ルーティング時にドメイン名を提供するため、DNSクエリへの応答後にIPアドレスの逆引きマッピングを保存します。
+
+この処理は、アプリケーションがリクエストを行う前にドメイン名を解決する動作に依存するため、
+macOSのようにDNSがシステムによってプロキシおよびキャッシュされる環境では問題が生じる可能性があります。
+
+#### client_subnet
+
+デフォルトで、指定したIPプレフィックスを含む`edns0-subnet` OPT追加レコードをすべてのクエリに付加します。
+
+値がプレフィックスではなくIPアドレスの場合は、`/32`または`/128`が自動的に付加されます。
+
+`rules.[].client_subnet`（DNSルールアクション）、`resolve.client_subnet`（ルートルールアクション）、または`domain_resolver.client_subnet`によって上書きできます。

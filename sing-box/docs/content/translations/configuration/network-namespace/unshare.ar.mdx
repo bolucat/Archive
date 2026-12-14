@@ -1,0 +1,36 @@
+---
+title: Unshare
+---
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+إنشاء نطاق أسماء شبكة جديد، دون صلاحيات root.
+
+<Callout type="info">
+
+يتطلب التشغيل دون root أن تسمح النواة بإنشاء نطاقات أسماء مستخدمين دون صلاحيات مرتفعة.
+
+</Callout>
+
+### الهيكل [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "unshare",
+      "tag": "",
+      "pid_file": ""
+    }
+  ]
+}
+```
+
+### الحقول [#fields]
+
+#### pid_file
+
+إذا عُيِّن، يُكتَب معرّف PID للعملية التي تُبقي نطاق الأسماء مفتوحًا في هذا المسار.
+
+ويمكن الدخول إلى نطاق الأسماء باستخدام `nsenter -t <pid> -n` عند تشغيل sing-box بصلاحيات root،
+أو باستخدام `nsenter -t <pid> -U --preserve-credentials -n` في غير ذلك.

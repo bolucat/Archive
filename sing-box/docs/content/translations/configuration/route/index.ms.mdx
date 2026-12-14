@@ -1,0 +1,208 @@
+---
+title: Penghalaan
+---
+
+<Callout type="info" title="Perubahan dalam sing-box 1.14.0">
+
+- ➕ [default_http_client](#default_http_client)
+- ➕ [find_neighbor](#find_neighbor)
+- ➕ [dhcp_lease_files](#dhcp_lease_files)
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.12.0">
+
+- ➕ [default_domain_resolver](#default_domain_resolver)
+- 🗑️ [geoip](/configuration/route/geoip/)
+- 🗑️ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.11.0">
+
+- ➕ [default_network_strategy](#default_network_strategy)
+- ➕ [default_network_type](#default_network_type)
+- ➕ [default_fallback_network_type](#default_fallback_network_type)
+- ➕ [default_fallback_delay](#default_fallback_delay)
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ⏳ [geoip](/configuration/route/geoip/)
+- ⏳ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "route": {
+    "rules": [],
+    "rule_set": [],
+    "final": "",
+    "auto_detect_interface": false,
+    "override_android_vpn": false,
+    "default_interface": "",
+    "default_mark": 0,
+    "find_process": false,
+    "find_neighbor": false,
+    "dhcp_lease_files": [],
+    "default_http_client": "",
+    "default_domain_resolver": "", // atau {}
+    "default_network_strategy": "",
+    "default_network_type": [],
+    "default_fallback_network_type": [],
+    "default_fallback_delay": "",
+    
+    // Dialih keluar
+
+    "geoip": {},
+    "geosite": {}
+  }
+}
+```
+
+<Callout type="info">
+
+Anda boleh mengabaikan tanda JSON Array `[]` apabila kandungannya hanya satu item.
+
+</Callout>
+
+### Medan [#fields]
+
+#### rules
+
+Senarai [Peraturan Penghalaan](/configuration/route/rule/).
+
+#### rule_set
+
+Senarai [set peraturan](/configuration/rule-set/).
+
+#### final
+
+Tag outbound lalai. Outbound pertama akan digunakan jika kosong.
+
+#### auto_detect_interface
+
+<Callout type="info">
+
+Hanya disokong pada Linux, Windows dan macOS.
+
+</Callout>
+
+Ikat sambungan outbound ke NIC lalai secara lalai untuk mengelakkan gelung penghalaan di bawah TUN.
+
+Tiada kesan jika `outbound.bind_interface` ditetapkan.
+
+#### override_android_vpn
+
+<Callout type="info">
+
+Hanya disokong pada Android.
+
+</Callout>
+
+Terima VPN Android sebagai NIC huluan apabila `auto_detect_interface` didayakan.
+
+#### default_interface
+
+<Callout type="info">
+
+Hanya disokong pada Linux, Windows dan macOS.
+
+</Callout>
+
+Ikat sambungan outbound ke NIC yang ditentukan secara lalai untuk mengelakkan gelung penghalaan di bawah TUN.
+
+Tiada kesan jika `auto_detect_interface` ditetapkan.
+
+#### default_mark
+
+<Callout type="info">
+
+Hanya disokong pada Linux.
+
+</Callout>
+
+Tetapkan tanda penghalaan secara lalai.
+
+Tiada kesan jika `outbound.routing_mark` ditetapkan.
+
+#### find_process
+
+<Callout type="info">
+
+Hanya disokong pada Linux, Windows dan macOS.
+
+</Callout>
+
+Dayakan carian laluan proses untuk pengelogan.
+
+Carian laluan proses didayakan secara automatik apabila peraturan `process_name`, `process_path` atau `process_path_regex` wujud.
+
+#### find_neighbor
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+<Callout type="info">
+
+Hanya disokong pada Linux dan macOS.
+
+</Callout>
+
+Dayakan penyelesaian jiran untuk pengelogan apabila tiada peraturan `source_mac_address` atau `source_hostname` wujud.
+
+Lihat [Penyelesaian Jiran](/configuration/shared/neighbor/) untuk persediaan.
+
+#### dhcp_lease_files
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+<Callout type="info">
+
+Hanya disokong pada Linux dan macOS.
+
+</Callout>
+
+Laluan fail pajakan DHCP tersuai untuk penyelesaian nama hos dan alamat MAC.
+
+Dikesan secara automatik daripada pelayan DHCP biasa (dnsmasq, odhcpd, ISC dhcpd, Kea) jika kosong.
+
+#### default_http_client
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Tag [Klien HTTP](/configuration/shared/http-client/) lalai yang digunakan oleh set peraturan jauh.
+
+Jika kosong dan `http_clients` ditakrifkan, klien HTTP pertama digunakan.
+
+#### default_domain_resolver
+
+Lihat [Medan Dail](/configuration/shared/dial/#domain_resolver) untuk butiran.
+
+Boleh ditulis ganti oleh `outbound.domain_resolver`.
+
+#### default_network_strategy
+
+Lihat [Medan Dail](/configuration/shared/dial/#network_strategy) untuk butiran.
+
+Tiada kesan jika `outbound.bind_interface`, `outbound.inet4_bind_address` atau `outbound.inet6_bind_address` ditetapkan.
+
+Boleh ditulis ganti oleh `outbound.network_strategy`.
+
+Bercanggah dengan `default_interface`.
+
+#### default_network_type
+
+Lihat [Medan Dail](/configuration/shared/dial/#network_type) untuk butiran.
+
+#### default_fallback_network_type
+
+Lihat [Medan Dail](/configuration/shared/dial/#fallback_network_type) untuk butiran.
+
+#### default_fallback_delay
+
+Lihat [Medan Dail](/configuration/shared/dial/#fallback_delay) untuk butiran.

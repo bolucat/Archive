@@ -1,0 +1,46 @@
+---
+title: ਨੇਬਰ ਹੱਲ
+---
+
+[`source_mac_address`](/configuration/route/rule/#source_mac_address) ਅਤੇ
+[`source_hostname`](/configuration/route/rule/#source_hostname) ਨਿਯਮ ਆਈਟਮਾਂ ਵਰਤ ਕੇ LAN ਡਿਵਾਈਸਾਂ ਨੂੰ MAC ਪਤੇ ਅਤੇ ਹੋਸਟਨਾਮ ਰਾਹੀਂ ਮੇਲ ਕਰੋ।
+
+ਜਦੋਂ ਇਹ ਨਿਯਮ ਆਈਟਮਾਂ ਮੌਜੂਦ ਹੋਣ ਜਾਂ ਜਦੋਂ ਕੋਈ [ਲੋਕਲ DNS ਸਰਵਰ](/configuration/dns/server/local/)
+[neighbor_domain](/configuration/dns/server/local/#neighbor_domain) ਸੈੱਟ ਕਰੇ ਤਾਂ ਨੇਬਰ ਹੱਲ ਆਪਣੇ ਆਪ ਸਮਰੱਥ ਹੋ ਜਾਂਦਾ ਹੈ।
+ਨਿਯਮਾਂ ਤੋਂ ਬਿਨਾਂ ਲੌਗਿੰਗ ਲਈ ਇਸ ਨੂੰ ਜ਼ਬਰਦਸਤੀ ਸਮਰੱਥ ਕਰਨ ਵਾਸਤੇ [`route.find_neighbor`](/configuration/route/#find_neighbor) ਵਰਤੋ।
+
+## Linux
+
+ਮੂਲ ਰੂਪ ਵਿੱਚ ਕੰਮ ਕਰਦਾ ਹੈ। ਕਿਸੇ ਖ਼ਾਸ ਸੈੱਟਅੱਪ ਦੀ ਲੋੜ ਨਹੀਂ।
+
+ਹੋਸਟਨਾਮ ਹੱਲ ਕਰਨ ਲਈ DHCP ਲੀਜ਼ ਫ਼ਾਈਲਾਂ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ,
+ਜੋ ਆਮ DHCP ਸਰਵਰਾਂ (dnsmasq, odhcpd, ISC dhcpd, Kea) ਤੋਂ ਆਪਣੇ ਆਪ ਖੋਜੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।
+[`route.dhcp_lease_files`](/configuration/route/#dhcp_lease_files) ਰਾਹੀਂ ਕਸਟਮ ਪਾਥ ਸੈੱਟ ਕੀਤੇ ਜਾ ਸਕਦੇ ਹਨ।
+
+## Android
+
+<Callout type="info">
+
+ਸਿਰਫ਼ ਗ੍ਰਾਫ਼ਿਕਲ ਕਲਾਇੰਟਾਂ ਵਿੱਚ ਸਮਰਥਿਤ।
+
+</Callout>
+
+Android 11 ਜਾਂ ਇਸ ਤੋਂ ਉੱਪਰ ਅਤੇ ROOT ਲੋੜੀਂਦਾ ਹੈ।
+
+VPN ਕਨੈਕਸ਼ਨ ਸਾਂਝਾ ਕਰਨ ਲਈ [VPNHotspot](https://github.com/Mygod/VPNHotspot) ਵਰਤਣਾ ਲਾਜ਼ਮੀ ਹੈ।
+"ਕਨੈਕਟ ਕੀਤੇ ਡਿਵਾਈਸਾਂ ਲਈ VPN ਵਰਤੋ" ਵਰਗੀਆਂ ROM ਦੀਆਂ ਬਿਲਟ-ਇਨ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ VPN ਸਾਂਝਾ ਕਰ ਸਕਦੀਆਂ ਹਨ
+ਪਰ MAC ਪਤਾ ਜਾਂ ਹੋਸਟਨਾਮ ਜਾਣਕਾਰੀ ਪ੍ਰਦਾਨ ਨਹੀਂ ਕਰ ਸਕਦੀਆਂ।
+
+VPNHotspot ਸੈਟਿੰਗਾਂ ਵਿੱਚ **IP Masquerade Mode** ਨੂੰ **None** 'ਤੇ ਸੈੱਟ ਕਰੋ।
+
+ਸਿਰਫ਼ ਰੂਟ/DNS ਨਿਯਮ ਸਮਰਥਿਤ ਹਨ। TUN ਸ਼ਾਮਲ/ਬਾਹਰ ਰੱਖੇ ਰੂਟ ਸਮਰਥਿਤ ਨਹੀਂ ਹਨ।
+
+### ਹੋਸਟਨਾਮ ਦ੍ਰਿਸ਼ਟਤਾ [#hostname-visibility]
+
+ਹੋਸਟਨਾਮ sing-box ਵਿੱਚ ਸਿਰਫ਼ ਉਦੋਂ ਹੀ ਦਿਖਾਈ ਦਿੰਦਾ ਹੈ ਜੇ ਇਹ VPNHotspot ਵਿੱਚ ਦਿਖਾਈ ਦੇਵੇ।
+Apple ਡਿਵਾਈਸਾਂ ਲਈ, ਕਨੈਕਟ ਕੀਤੇ ਨੈੱਟਵਰਕ ਦੀਆਂ Wi-Fi ਸੈਟਿੰਗਾਂ ਵਿੱਚ **ਨਿੱਜੀ Wi-Fi ਪਤਾ** ਨੂੰ **ਬਦਲਦਾ ਹੋਇਆ** ਤੋਂ **ਸਥਿਰ** ਵਿੱਚ ਬਦਲੋ। ਗ਼ੈਰ-Apple ਡਿਵਾਈਸ ਹਮੇਸ਼ਾਂ ਦਿਖਾਈ ਦਿੰਦੇ ਹਨ।
+
+## macOS
+
+ਸਟੈਂਡਅਲੋਨ ਵਰਜਨ (macOS ਸਿਸਟਮ ਐਕਸਟੈਂਸ਼ਨ) ਲੋੜੀਂਦਾ ਹੈ।
+App Store ਵਰਜਨ VPN ਨੂੰ ਹੌਟਸਪੌਟ ਵਜੋਂ ਸਾਂਝਾ ਕਰ ਸਕਦਾ ਹੈ ਪਰ MAC ਪਤਾ ਜਾਂ ਹੋਸਟਨਾਮ ਪੜ੍ਹਨ ਦਾ ਸਮਰਥਨ ਨਹੀਂ ਕਰਦਾ।

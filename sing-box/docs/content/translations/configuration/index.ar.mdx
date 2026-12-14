@@ -1,0 +1,62 @@
+---
+title: مقدمة
+---
+
+يستخدم sing-box تنسيق JSON لملفات الإعدادات.
+### الهيكل [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {},
+  "dns": {},
+  "ntp": {},
+  "certificate": {},
+  "certificate_providers": [],
+  "http_clients": [],
+  "network_namespaces": [],
+  "endpoints": [],
+  "inbounds": [],
+  "outbounds": [],
+  "route": {},
+  "services": [],
+  "experimental": {}
+}
+```
+
+### الحقول [#fields]
+
+| المفتاح        | التنسيق                         |
+|----------------|---------------------------------|
+| `$schema`      | [JSON Schema](/configuration/schema/)        |
+| `log`          | [السجل](/configuration/log/)                   |
+| `dns`          | [DNS](/configuration/dns/)                   |
+| `ntp`          | [NTP](/configuration/ntp/)                   |
+| `certificate`  | [الشهادة](/configuration/certificate/)   |
+| `certificate_providers` | [موفّر الشهادات](/configuration/shared/certificate-provider/) |
+| `http_clients` | [عميل HTTP](/configuration/shared/http-client/) |
+| `network_namespaces` | [نطاق أسماء الشبكة](/configuration/network-namespace/) |
+| `endpoints`    | [نقطة النهاية](/configuration/endpoint/)         |
+| `inbounds`     | [الوارد](/configuration/inbound/)           |
+| `outbounds`    | [الصادر](/configuration/outbound/)         |
+| `route`        | [التوجيه](/configuration/route/)               |
+| `services`     | [الخدمة](/configuration/service/)           |
+| `experimental` | [تجريبي](/configuration/experimental/) |
+
+### التحقق [#check]
+
+```bash
+sing-box check
+```
+
+### التنسيق [#format]
+
+```bash
+sing-box format -w -c config.json -D config_directory
+```
+
+### الدمج [#merge]
+
+```bash
+sing-box merge output.json -c config.json -D config_directory
+```

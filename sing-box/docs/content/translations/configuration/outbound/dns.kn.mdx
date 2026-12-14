@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="sing-box 1.11.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+ಲೆಗಸಿ ವಿಶೇಷ ಔಟ್‌ಬೌಂಡ್‌ಗಳನ್ನು ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು sing-box 1.13.0 ನಲ್ಲಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ, [ವಲಸೆ](/migration/#migrate-legacy-special-outbounds-to-rule-actions) ನೋಡಿ.
+
+</Callout>
+
+`dns` ಔಟ್‌ಬೌಂಡ್ ಒಂದು ಆಂತರಿಕ DNS ಸರ್ವರ್ ಆಗಿದೆ.
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+DNS ಔಟ್‌ಬೌಂಡ್ ಮೂಲಕ ಯಾವುದೇ ಬಾಹ್ಯ ಸಂಪರ್ಕಗಳಿಲ್ಲ, ಎಲ್ಲಾ ವಿನಂತಿಗಳನ್ನು ಆಂತರಿಕವಾಗಿ ನಿರ್ವಹಿಸಲಾಗುತ್ತದೆ.
+
+</Callout>
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+ಯಾವುದೇ ಕ್ಷೇತ್ರಗಳಿಲ್ಲ.

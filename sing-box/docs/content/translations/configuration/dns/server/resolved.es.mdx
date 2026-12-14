@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### Campos
+
+#### service
+
+**Obligatorio**
+
+La etiqueta del [servicio Resolved](/configuration/service/resolved/).
+
+#### accept_default_resolvers
+
+Indica si se deben aceptar los resolutores DNS predeterminados para las consultas de respaldo, además de los dominios coincidentes.
+
+En concreto, los resolutores DNS predeterminados son los servidores DNS que tienen establecido `SetLinkDefaultRoute` o `SetLinkDomains ~.`.
+
+Si no se activa, se devuelve `NXDOMAIN` para las solicitudes que no coinciden con los dominios de búsqueda o de coincidencia.
+
+### Ejemplos
+
+<Tabs items={["Solo DNS dividido", "Usar como DNS global"]}>
+<Tab value="Solo DNS dividido">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Usar como DNS global">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

@@ -1,0 +1,98 @@
+---
+title: OpenConnect
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+### Struktura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "tag": "",
+
+        "endpoint": "oc-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Pola [#fields]
+
+#### endpoint
+
+**Wymagane**
+
+Tag [punktu końcowego OpenConnect](/configuration/endpoint/openconnect/).
+
+Zapytania DNS są wysyłane przez punkt końcowy OpenConnect do serwerów rozpoznawania nazw przekazanych przez serwer VPN.
+
+#### accept_default_resolvers
+
+Akceptuje ogólne serwery rozpoznawania nazw przekazane przez serwer VPN dla niedopasowanych zapytań.
+
+Gdy opcja jest włączona, ogólne serwery rozpoznawania nazw są używane jako domyślne tylko wtedy, gdy serwer wymaga przesyłania całego ruchu DNS przez tunel lub gdy nie dostarcza reguł ani sufiksów split-DNS. W przeciwnym razie niedopasowane zapytania zwracają `NXDOMAIN`.
+
+#### accept_search_domain
+
+Gdy opcja jest włączona i dostępne są przekazane domeny wyszukiwania, zapytania jednoczłonowe (np. `intranet`) są ponawiane z każdą domeną wyszukiwania, dopóki jedno nie zostanie rozwiązane.
+
+Jeśli każde rozwinięcie domeny wyszukiwania zwróci `NXDOMAIN`, pierwotna nazwa niekwalifikowana podlega standardowemu zachowaniu domyślnego serwera rozpoznawania nazw.
+
+### Przykłady [#examples]
+
+<Tabs items={["Tylko Split DNS", "Akceptuj przekazane domyślne serwery rozpoznawania nazw"]}>
+<Tab value="Tylko Split DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openconnect",
+        "tag": "oc",
+        "endpoint": "oc-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "oc",
+        "action": "route",
+        "server": "oc"
+      }
+    ],
+    "final": "local"
+  }
+}
+```
+
+</Tab>
+<Tab value="Akceptuj przekazane domyślne serwery rozpoznawania nazw">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "endpoint": "oc-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

@@ -1,0 +1,60 @@
+---
+title: ShadowTLS
+---
+
+### Структура [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "tls": {},
+
+  ... // Полета за свързване
+}
+```
+
+### Полета [#fields]
+
+#### server
+
+**Задължително**
+
+Адрес на сървъра.
+
+#### server_port
+
+**Задължително**
+
+Порт на сървъра.
+
+#### version
+
+Версия на протокола ShadowTLS.
+
+| Стойност | Версия на протокола |
+|---|---|
+| `1` (по подразбиране) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2` | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3` | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+Задава парола.
+
+Налично само в протокол ShadowTLS v2/v3.
+
+#### tls
+
+**Задължително**
+
+TLS конфигурация, вижте [TLS](/configuration/shared/tls/#outbound).
+
+### Полета за свързване [#dial-fields]
+
+Вижте [Полета за свързване](/configuration/shared/dial/) за подробности.

@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Hysteria Realm ialah perkhidmatan pertemuan untuk penembusan NAT Hysteria2.
+
+Pelayan Hysteria2 di belakang NAT mendaftar pada realm melalui medan inbound [`realm`](/configuration/inbound/hysteria2/#realm), dan klien bersambung kepadanya melalui realm menerusi medan outbound [`realm`](/configuration/outbound/hysteria2/#realm).
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // Medan Dengar
+
+  "tls": {},
+
+  ... // Medan HTTP2
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### Medan Dengar [#listen-fields]
+
+Lihat [Medan Dengar](/configuration/shared/listen/) untuk butiran.
+
+### Medan HTTP2 [#http2-fields]
+
+Lihat [Medan HTTP2](/configuration/shared/http2/) untuk butiran.
+
+### Medan [#fields]
+
+#### tls
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#inbound).
+
+Apabila dikonfigurasi, realm menyajikan HTTP/2 melalui TLS; jika tidak, HTTP/1.1 biasa.
+
+#### users
+
+**Wajib**
+
+Pengguna yang dibenarkan.
+
+#### users.name
+
+**Wajib**
+
+Nama pengguna, digunakan dalam log dan sebagai kunci kuota.
+
+#### users.token
+
+**Wajib**
+
+Token Bearer yang dikemukakan oleh inbound dan outbound Hysteria2 melalui `Authorization: Bearer <token>`.
+
+#### users.max_realms
+
+Bilangan maksimum slot realm yang boleh dipegang serentak oleh pengguna ini.

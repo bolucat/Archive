@@ -1,0 +1,35 @@
+---
+title: SOCKS
+---
+
+`socks`-inbound är en server för SOCKS4, SOCKS4a och SOCKS5.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-in",
+
+  ... // Listen-fält
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ]
+}
+```
+
+### Listen-fält [#listen-fields]
+
+Se [Listen-fält](/configuration/shared/listen/) för mer information.
+
+### Fält [#fields]
+
+#### users
+
+SOCKS-användare.
+
+Ingen autentisering krävs om fältet är tomt.

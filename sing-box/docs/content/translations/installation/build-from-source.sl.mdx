@@ -1,0 +1,130 @@
+---
+title: Gradnja iz izvorne kode
+---
+
+## Zahteve [#requirements]
+
+### sing-box 1.15
+
+* Go 1.26.11 – ~
+
+### sing-box 1.14
+
+* Go 1.26.0 – ~
+
+### sing-box 1.11
+
+* Go 1.23.1 – ~
+
+### sing-box 1.10
+
+* Go 1.20.0 – ~
+
+### sing-box 1.9
+
+* Go 1.18.5 – 1.22.x
+* Go 1.20.0 – 1.22.x z omogočeno oznako `with_quic` ali `with_utls`
+
+## Preprosta gradnja [#simple-build]
+
+```bash
+make
+```
+
+Ali zgradite in namestite izvedljivo datoteko v `$GOBIN`:
+
+```bash
+make install
+```
+
+## Gradnja po meri [#custom-build]
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+ali
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## Oznake gradnje [#build-tags]
+
+| Oznaka gradnje                     | Privzeto omogočeno   | Opis                                                                                                                                                                                                                                                                                                                           |
+|------------------------------------|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `with_quic`                        | ✅     | Gradnja s podporo za QUIC; glejte [prenose DNS QUIC in HTTP3](/configuration/dns/server/), [dohodno povezavo Naive](/configuration/inbound/naive/), [dohodno povezavo Hysteria](/configuration/inbound/hysteria/), [odhodno povezavo Hysteria](/configuration/outbound/hysteria/) in [Prenos V2Ray#QUIC](/configuration/shared/v2ray-transport/#quic). |
+| `with_grpc`                        | ❌    | Gradnja s podporo za standardni gRPC; glejte [Prenos V2Ray#gRPC](/configuration/shared/v2ray-transport/#grpc).                                                                                                                                                                                                             |
+| `with_dhcp`                        | ✅     | Gradnja s podporo za DHCP; glejte [prenos DNS DHCP](/configuration/dns/server/).                                                                                                                                                                                                                                               |
+| `with_wireguard`                   | ✅     | Gradnja s podporo za WireGuard; glejte [odhodno povezavo WireGuard](/configuration/outbound/wireguard/).                                                                                                                                                                                                                       |
+| `with_ikev2`                       | ✅     | Gradnja s podporo za IKEv2; glejte [odjemalsko končno točko IKEv2](/configuration/endpoint/ikev2-client/), [strežniško končno točko IKEv2](/configuration/endpoint/ikev2-server/) in [strežnik DNS IKEv2](/configuration/dns/server/ikev2/).                                                                                   |
+| `with_utls`                        | ✅     | Gradnja s podporo za [uTLS](https://github.com/refraction-networking/utls) za odhodne povezave TLS; glejte [TLS](/configuration/shared/tls/#utls).                                                                                                                                                                             |
+| `with_acme`                        | ✅     | Gradnja s podporo za izdajatelja potrdil ACME TLS; glejte [TLS](/configuration/shared/tls/).                                                                                                                                                                                                                                   |
+| `with_clash_api`                   | ✅     | Gradnja s podporo za Clash API; glejte [Clash API](/configuration/experimental/clash-api/).                                                                                                                                                                                                                                    |
+| `with_v2ray_api`                   | ❌    | Gradnja s podporo za V2Ray API; glejte [V2Ray API](/configuration/experimental/v2ray-api/).                                                                                                                                                                                                                                    |
+| `with_gvisor`                      | ❌    | Gradnja s podporo za gVisor, potrebna za opuščena [sklada TUN](/configuration/inbound/tun/#stack) `gvisor` / `mixed`.                                                                                                                                                                                                          |
+| `with_embedded_tor` (zahtevan CGO) | ❌    | Gradnja s podporo za vgrajeni Tor; glejte [odhodno povezavo Tor](/configuration/outbound/tor/).                                                                                                                                                                                                                                |
+| `with_tailscale`                   | ✅     | Gradnja s podporo za Tailscale; glejte [končno točko Tailscale](/configuration/endpoint/tailscale/).                                                                                                                                                                                                                           |
+| `with_naive_outbound`              | ✅     | Gradnja s podporo za odhodno povezavo NaiveProxy; glejte [odhodno povezavo NaiveProxy](/configuration/outbound/naive/).                                                                                                                                                                                                        |
+| `with_cloudflared`                 | ✅     | Gradnja s podporo za dohodno povezavo Cloudflare Tunnel; glejte [dohodno povezavo Cloudflared](/configuration/inbound/cloudflared/).                                                                                                                                                                                           |
+| `badlinkname`                      | ✅     | Omogoči dostop `go:linkname` do notranjih funkcij standardne knjižnice.                                                                                                                                                                                                                                                        |
+| `tfogo_checklinkname0`             | ✅     | Označuje, da gradnja uporablja zastavico povezovalnika `-checklinkname=0`. Obvezno skupaj z `badlinkname`.                                                                                                                                                                                                                     |
+
+Spreminjanje privzetega seznama oznak gradnje ni priporočeno, razen če natančno veste, kaj dodajate.
+
+## Zastavice povezovalnika [#linker-flags]
+
+Zahtevane zastavice povezovalnika za uradne gradnje so vzdrževane v datoteki `release/LDFLAGS`. Nadaljnje distribucije naj to datoteko uporabljajo nespremenjeno.
+
+| Zastavica                                                   | Opis                                                                                                                                                                                                                    |
+|-------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `-checklinkname=0`                                          | Obvezno skupaj z oznako gradnje `badlinkname`.                                                                                                                                                                          |
+
+## Za vzdrževalce paketov [#for-downstream-packagers]
+
+Privzeti seznami oznak gradnje in zastavice povezovalnika so v skladišču na voljo kot datoteke za neposredno uporabo s strani vzdrževalcev paketov:
+
+| Datoteka | Opis |
+|----------|------|
+| `release/DEFAULT_BUILD_TAGS` | Privzeto za Linux (običajne arhitekture), Darwin in Android. |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | Privzeto za Windows (vključuje `with_purego`). |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | Privzeto za druge platforme (brez `with_naive_outbound`). |
+| `release/LDFLAGS` | Zahtevane zastavice povezovalnika (glejte zgoraj). |
+
+## with_naive_outbound
+
+Odhodna povezava NaiveProxy zahteva posebne nastavitve gradnje glede na ciljno platformo.
+
+### Podprte platforme [#supported-platforms]
+
+| Platforma       | Arhitekture                                             | Način  | Zahteve                                                          |
+|-----------------|---------------------------------------------------------|--------|------------------------------------------------------------------|
+| Linux           | amd64, arm64                                            | purego | Brez (knjižnica je vključena v uradne izdaje)                    |
+| Linux           | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO | Orodjarna Chromium, glibc >= 2.31 (loong64: >= 2.36) ob izvajanju |
+| Linux (musl)    | 386, amd64, arm, arm64, mipsle, riscv64, loong64        | CGO    | Orodjarna Chromium                                               |
+| Windows         | amd64, arm64                                            | purego | Brez (knjižnica je vključena v uradne izdaje)                    |
+| Platforme Apple | *                                                       | CGO    | Xcode                                                            |
+| Android         | *                                                       | CGO    | Android NDK                                                      |
+
+### Windows
+
+Uporabite oznako `with_purego`.
+
+Pri uradnih izdajah je `libcronet.dll` vključen v arhiv. Pri lastnih gradnjah ga prenesite z [izdaj cronet-go](https://github.com/sagernet/cronet-go/releases) in ga shranite v isti imenik kot `sing-box.exe` ali v imenik, naveden v `PATH`.
+
+### Linux (purego, samo amd64/arm64) [#linux-purego-amd64arm64-only]
+
+Uporabite oznako `with_purego`.
+
+Pri uradnih izdajah je `libcronet.so` vključen v arhiv. Pri lastnih gradnjah ga prenesite z [izdaj cronet-go](https://github.com/sagernet/cronet-go/releases) in ga shranite v isti imenik kot izvedljivo datoteko sing-box ali v sistemsko pot knjižnic.
+
+### Linux (CGO)
+
+Glejte [cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions).
+
+- **Gradnja z glibc**: Ob izvajanju zahteva glibc >= 2.31
+- **Gradnja z musl**: Uporabite oznako `with_musl`, statično povezano, brez zahtev ob izvajanju
+
+### Platforme Apple / Android [#apple-platforms--android]
+
+Glejte [cronet-go](https://github.com/sagernet/cronet-go).

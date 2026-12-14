@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // ฟิลด์ Dial
+}
+```
+
+### ฟิลด์ [#fields]
+
+#### server
+
+**จำเป็น**
+
+ที่อยู่เซิร์ฟเวอร์
+
+#### server_port
+
+**จำเป็น**
+
+พอร์ตเซิร์ฟเวอร์
+
+#### password
+
+**จำเป็น**
+
+รหัสผ่าน AnyTLS
+
+#### idle_session_check_interval
+
+ช่วงเวลาการตรวจสอบเซสชันที่ไม่ได้ใช้งาน ค่าเริ่มต้น: 30s
+
+#### idle_session_timeout
+
+ในการตรวจสอบ ให้ปิดเซสชันที่ไม่ได้ใช้งานนานกว่าเวลานี้ ค่าเริ่มต้น: 30s
+
+#### min_idle_session
+
+ในการตรวจสอบ ให้คงเซสชันที่ไม่ได้ใช้งานอย่างน้อย `n` เซสชันแรกเปิดไว้ ค่าเริ่มต้น: `n`=0
+
+#### client_metadata
+
+ดู [ข้อมูลเมตาไคลเอนต์ AnyTLS](/manual/misc/anytls-client-metadata/)
+
+#### tls
+
+**จำเป็น**
+
+การกำหนดค่า TLS ดู [TLS](/configuration/shared/tls/#outbound)
+
+### ฟิลด์ Dial [#dial-fields]
+
+ดูรายละเอียดที่[ฟิลด์ Dial](/configuration/shared/dial/)

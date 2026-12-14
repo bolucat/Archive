@@ -1,0 +1,74 @@
+---
+title: Trojan
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-in",
+
+  ... // Pola nasłuchiwania
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "tls": {},
+  "fallback": {
+    "server": "127.0.0.1",
+    "server_port": 8080
+  },
+  "fallback_for_alpn": {
+    "http/1.1": {
+      "server": "127.0.0.1",
+      "server_port": 8081
+    }
+  },
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Pola nasłuchiwania [#listen-fields]
+
+Szczegóły w sekcji [Pola nasłuchiwania](/configuration/shared/listen/).
+
+### Pola [#fields]
+
+#### users
+
+**Wymagane**
+
+Użytkownicy Trojan.
+
+#### tls
+
+Konfiguracja TLS, zobacz [TLS](/configuration/shared/tls/#inbound).
+
+#### fallback
+
+<Callout type="error">
+
+Nie ma dowodów na to, że GFW wykrywa i blokuje serwery Trojan na podstawie odpowiedzi HTTP, a otwarcie standardowego portu http/s na serwerze jest znacznie wyraźniejszą sygnaturą.
+
+</Callout>
+
+Konfiguracja serwera rezerwowego. Wyłączona, jeśli `fallback` i `fallback_for_alpn` są puste.
+
+#### fallback_for_alpn
+
+Konfiguracja serwera rezerwowego dla określonego ALPN.
+
+Jeśli nie jest pusta, żądania rezerwowe TLS z ALPN spoza tej tabeli będą odrzucane.
+
+#### multiplex
+
+Szczegóły w sekcji [Multipleksowanie](/configuration/shared/multiplex/#inbound).
+
+#### transport
+
+Konfiguracja transportu V2Ray, zobacz [V2Ray Transport](/configuration/shared/v2ray-transport/).

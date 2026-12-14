@@ -1,0 +1,343 @@
+---
+title: Fejléc nélküli szabály
+---
+
+<Callout type="info" title="Változások a sing-box 1.14.0 verziójában">
+
+- ➕ [package_name_regex](#package_name_regex)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.13.0 verziójában">
+
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.11.0 verziójában">
+
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+### Szerkezet [#structure]
+
+```json
+{
+  "rules": [
+    {
+      "query_type": [
+        "A",
+        "HTTPS",
+        32768
+      ],
+      "network": [
+        "tcp"
+      ],
+      "domain": [
+        "test.com"
+      ],
+      "domain_suffix": [
+        ".cn"
+      ],
+      "domain_keyword": [
+        "test"
+      ],
+      "domain_regex": [
+        "^stun\\..+"
+      ],
+      "source_ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "source_port": [
+        12345
+      ],
+      "source_port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "port": [
+        80,
+        443
+      ],
+      "port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "process_name": [
+        "curl"
+      ],
+      "process_path": [
+        "/usr/bin/curl"
+      ],
+      "process_path_regex": [
+        "^/usr/bin/.+"
+      ],
+      "package_name": [
+        "com.termux"
+      ],
+      "package_name_regex": [
+        "^com\\.termux.*"
+      ],
+      "network_type": [
+        "wifi"
+      ],
+      "network_is_expensive": false,
+      "network_is_constrained": false,
+      "network_interface_address": {
+        "wifi": [
+          "2000::/3"
+        ]
+      },
+      "default_interface_address": [
+        "2000::/3"
+      ],
+      "wifi_ssid": [
+        "My WIFI"
+      ],
+      "wifi_bssid": [
+        "00:00:00:00:00:00"
+      ],
+      "invert": false
+    },
+    {
+      "type": "logical",
+      "mode": "and",
+      "rules": [],
+      "invert": false
+    }
+  ]
+}
+```
+
+<Callout type="info">
+
+A JSON-tömb [] jelölése elhagyható, ha a tartalom csak egyetlen elemből áll.
+
+</Callout>
+
+### Alapértelmezett mezők [#default-fields]
+
+<Callout type="info">
+
+Az alapértelmezett szabály az alábbi illesztési logikát használja:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `ip_cidr`) &&  
+(`port` || `port_range`) &&  
+`source_ip_cidr` &&\
+(`source_port` || `source_port_range`) &&  
+`egyéb mezők`
+
+</Callout>
+
+#### query_type
+
+<Callout type="info" title="Változások a sing-box 1.14.0 verziójában">
+
+Amikor egy DNS-szabály erre a szabálykészletre hivatkozik, ez a mező mostantól akkor is
+érvényesül, ha a DNS-szabály egy olyan belső tartományfeloldás során illeszkedik, amely
+nem irányul konkrét DNS-kiszolgálóra. Lásd:
+[Migráció](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Ha egy DNS-szabály olyan szabálykészletre hivatkozik, amely tartalmazza ezt a mezőt, a DNS-szabály
+ugyanabban a DNS-konfigurációban nem kompatibilis a DNS-szabályok Régi címszűrő mezőivel,
+a régi `strategy` DNS-szabályművelet-beállítással és a régi `rule_set_ip_cidr_accept_empty` DNS-szabályelemmel.
+
+</Callout>
+
+DNS-lekérdezés típusa. Az értékek egész számok vagy típusnév karakterláncok lehetnek.
+
+#### network
+
+`tcp` vagy `udp`.
+
+#### domain
+
+Teljes tartománynév illesztése.
+
+#### domain_suffix
+
+Tartománynév-utótag illesztése.
+
+#### domain_keyword
+
+Tartománynév illesztése kulcsszó alapján.
+
+#### domain_regex
+
+Tartománynév illesztése reguláris kifejezéssel.
+
+#### source_ip_cidr
+
+Forrás IP CIDR illesztése.
+
+#### ip_cidr
+
+<Callout type="info">
+
+Az `ip_cidr` a `source_ip_cidr` álneve, ha az útválasztási/DNS-szabályokban a `rule_set_ipcidr_match_source` engedélyezve van.
+
+</Callout>
+
+IP CIDR illesztése.
+
+#### source_port
+
+Forrásport illesztése.
+
+#### source_port_range
+
+Forrásport-tartomány illesztése.
+
+#### port
+
+Port illesztése.
+
+#### port_range
+
+Porttartomány illesztése.
+
+#### process_name
+
+<Callout type="info">
+
+Csak Linux, Windows és macOS rendszeren támogatott.
+
+</Callout>
+
+Folyamatnév illesztése.
+
+#### process_path
+
+<Callout type="info">
+
+Csak Linux, Windows és macOS rendszeren támogatott.
+
+</Callout>
+
+Folyamat elérési útjának illesztése.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Csak Linux, Windows és macOS rendszeren támogatott.
+
+</Callout>
+
+Folyamat elérési útjának illesztése reguláris kifejezéssel.
+
+#### package_name
+
+Android csomagnév illesztése.
+
+#### package_name_regex
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+Android csomagnév illesztése reguláris kifejezéssel.
+
+#### network_type
+
+<Callout type="info">
+
+Csak Android és Apple-platformok grafikus klienseiben támogatott.
+
+</Callout>
+
+Hálózattípus illesztése.
+
+Elérhető értékek: `wifi`, `cellular`, `ethernet` és `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Csak Android és Apple-platformok grafikus klienseiben támogatott.
+
+</Callout>
+
+Akkor illeszkedik, ha a hálózat forgalmi díjasnak (Androidon Metered) vagy költségesnek minősül,
+például mobilhálózat vagy személyes hotspot (Apple-platformokon).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Csak az Apple-platformok grafikus klienseiben támogatott.
+
+</Callout>
+
+Akkor illeszkedik, ha a hálózat Alacsony adatforgalmi módban van.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Csak Android és Apple-platformok grafikus klienseiben támogatott.
+
+</Callout>
+
+A hálózati interfész (a `network_type` értékeivel megegyező) címére illeszkedik.
+
+#### default_interface_address
+
+<Callout type="info">
+
+Csak Linux, Windows és macOS rendszeren támogatott.
+
+</Callout>
+
+Az alapértelmezett interfész címének illesztése.
+
+#### wifi_ssid
+
+<Callout type="info">
+
+Csak Android és Apple-platformok grafikus klienseiben támogatott.
+
+</Callout>
+
+Wi-Fi SSID illesztése.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+Csak Android és Apple-platformok grafikus klienseiben támogatott.
+
+</Callout>
+
+Wi-Fi BSSID illesztése.
+
+#### invert
+
+Az illesztési eredmény megfordítása.
+
+### Logikai mezők [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**Kötelező**
+
+`and` vagy `or`
+
+#### rules
+
+**Kötelező**
+
+A befoglalt szabályok.

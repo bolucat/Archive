@@ -1,0 +1,32 @@
+---
+title: TCP Brutal
+---
+
+### متطلبات الخادم [#server-requirements]
+
+* Linux
+* تثبيت وحدة النواة لخوارزمية التحكم في الازدحام `brutal`
+
+راجع [tcp-brutal](https://github.com/apernet/tcp-brutal) للتفاصيل.
+
+### الهيكل [#structure]
+
+```json
+{
+  "enabled": true,
+  "up_mbps": 100,
+  "down_mbps": 100
+}
+```
+
+### الحقول [#fields]
+
+#### enabled
+
+تمكين خوارزمية التحكم في الازدحام TCP Brutal.
+
+#### up_mbps, down_mbps
+
+**مطلوب**
+
+عرض نطاق الرفع والتنزيل، بوحدة Mbps.

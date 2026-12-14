@@ -1,0 +1,32 @@
+---
+title: TCP Brutal
+---
+
+### Cerințe server [#server-requirements]
+
+* Linux
+* modulul de nucleu pentru algoritmul de control al congestiei `brutal` instalat
+
+Consultați [tcp-brutal](https://github.com/apernet/tcp-brutal) pentru detalii.
+
+### Structură [#structure]
+
+```json
+{
+  "enabled": true,
+  "up_mbps": 100,
+  "down_mbps": 100
+}
+```
+
+### Câmpuri [#fields]
+
+#### enabled
+
+Activează algoritmul de control al congestiei TCP Brutal.
+
+#### up_mbps, down_mbps
+
+**Obligatoriu**
+
+Lățimea de bandă pentru încărcare și descărcare, în Mbps.

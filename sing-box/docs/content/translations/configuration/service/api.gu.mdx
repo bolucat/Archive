@@ -1,0 +1,103 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+sing-box API સેવા ચાલુ sing-box ઇન્સ્ટન્સનું અવલોકન અને નિયંત્રણ કરવા માટેનો gRPC સર્વર છે.
+
+તેને iOS, macOS અને Android માટેના [sing-box ગ્રાફિકલ ક્લાયન્ટ](/clients/) (રિમોટ કંટ્રોલ સુવિધા દ્વારા),
+અથવા [sing-box ડૅશબોર્ડ](https://github.com/SagerNet/sing-box-dashboard) દ્વારા
+ઍક્સેસ કરી શકાય છે.
+
+સર્વર [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md) વિનંતીઓ પણ સ્વીકારે છે.
+
+### માળખું [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // લિસન ફીલ્ડ
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // અથવા {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### લિસન ફીલ્ડ [#listen-fields]
+
+વિગતો માટે [લિસન ફીલ્ડ](/configuration/shared/listen/) જુઓ.
+
+### ફીલ્ડ [#fields]
+
+#### secret
+
+API માટે સીક્રેટ.
+
+ક્લાયન્ટ માનક `authorization: Bearer <secret>` gRPC મેટાડેટા હેડર દ્વારા પ્રમાણિત થાય છે.
+
+ખાલી હોય તો પ્રમાણીકરણ અક્ષમ રહે છે.
+
+#### access_control_allow_origin
+
+CORS માન્ય ઑરિજિન, ખાલી હોય તો `*` વપરાશે.
+
+#### access_control_allow_private_network
+
+પ્રાઇવેટ નેટવર્કમાંથી ઍક્સેસની મંજૂરી આપો.
+
+#### dashboard
+
+વેબ ડૅશબોર્ડ ડાઉનલોડ થઈને API લિસનર પર `/dashboard/` પર સર્વ થાય છે; અન્ય બ્રાઉઝર
+વિનંતીઓ ત્યાં રીડાયરેક્ટ થાય છે.
+
+<Callout type="info">
+
+આ ઑબ્જેક્ટને બુલિયન મૂલ્ય (`{ "enabled": <bool> }` સમાન),
+અથવા સ્ટ્રિંગ પાથ (`{ "enabled": true, "path": "<string>" }` સમાન)થી બદલી શકાય છે.
+
+</Callout>
+
+##### enabled
+
+ડૅશબોર્ડ સક્ષમ કરો.
+
+##### path
+
+ડૅશબોર્ડ ફાઇલો સંગ્રહિત કરાતી ડિરેક્ટરી.
+
+ડિફૉલ્ટ રૂપે વર્કિંગ ડિરેક્ટરીમાં `dashboard` વપરાશે.
+
+જો ડિરેક્ટરીમાં sing-box દ્વારા ડાઉનલોડ ન કરાયેલી ફાઇલો હોય, તો તે યથાવત્ સર્વ કરાય છે.
+
+##### download_url
+
+ડૅશબોર્ડ આર્કાઇવ (zip)નું ડાઉનલોડ URL.
+
+ડિફૉલ્ટ રૂપે `https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip` વપરાશે.
+
+##### http_client
+
+ડૅશબોર્ડ ડાઉનલોડ કરવા માટે વપરાતો HTTP ક્લાયન્ટ.
+
+વિગતો માટે [HTTP ક્લાયન્ટ ફીલ્ડ](/configuration/shared/http-client/) જુઓ.
+
+##### update_interval
+
+ડૅશબોર્ડનો અપડેટ અંતરાલ.
+
+ડિફૉલ્ટ રૂપે `1d` વપરાશે.
+
+#### tls
+
+TLS કન્ફિગરેશન, [TLS](/configuration/shared/tls/#inbound) જુઓ.

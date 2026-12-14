@@ -1,0 +1,208 @@
+---
+title: ניתוב
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.14.0">
+
+- ➕ [default_http_client](#default_http_client)
+- ➕ [find_neighbor](#find_neighbor)
+- ➕ [dhcp_lease_files](#dhcp_lease_files)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.12.0">
+
+- ➕ [default_domain_resolver](#default_domain_resolver)
+- 🗑️ [geoip](/configuration/route/geoip/)
+- 🗑️ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.11.0">
+
+- ➕ [default_network_strategy](#default_network_strategy)
+- ➕ [default_network_type](#default_network_type)
+- ➕ [default_fallback_network_type](#default_fallback_network_type)
+- ➕ [default_fallback_delay](#default_fallback_delay)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ⏳ [geoip](/configuration/route/geoip/)
+- ⏳ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+### מבנה [#structure]
+
+```json
+{
+  "route": {
+    "rules": [],
+    "rule_set": [],
+    "final": "",
+    "auto_detect_interface": false,
+    "override_android_vpn": false,
+    "default_interface": "",
+    "default_mark": 0,
+    "find_process": false,
+    "find_neighbor": false,
+    "dhcp_lease_files": [],
+    "default_http_client": "",
+    "default_domain_resolver": "", // או {}
+    "default_network_strategy": "",
+    "default_network_type": [],
+    "default_fallback_network_type": [],
+    "default_fallback_delay": "",
+    
+    // הוסר
+
+    "geoip": {},
+    "geosite": {}
+  }
+}
+```
+
+<Callout type="info">
+
+ניתן להשמיט את סימון מערך ה-JSON ‏[] כאשר התוכן כולל פריט אחד בלבד
+
+</Callout>
+
+### שדות [#fields]
+
+#### rules
+
+רשימת [כללי ניתוב](/configuration/route/rule/)
+
+#### rule_set
+
+רשימת [rule-sets](/configuration/rule-set/)
+
+#### final
+
+ה-tag של ה-Outbound המוגדר כברירת מחדל. אם ריק, ייעשה שימוש ב-Outbound הראשון.
+
+#### auto_detect_interface
+
+<Callout type="info">
+
+נתמך רק ב-Linux, ‏Windows ו-macOS.
+
+</Callout>
+
+קשירת חיבורים יוצאים לכרטיס הרשת (NIC) המוגדר כברירת מחדל, כדי למנוע לולאות ניתוב במצב tun.
+
+אין לכך השפעה אם `outbound.bind_interface` מוגדר.
+
+#### override_android_vpn
+
+<Callout type="info">
+
+נתמך רק ב-Android.
+
+</Callout>
+
+קבלת ה-VPN של Android ככרטיס רשת במעלה הזרם כאשר `auto_detect_interface` מופעל.
+
+#### default_interface
+
+<Callout type="info">
+
+נתמך רק ב-Linux, ‏Windows ו-macOS.
+
+</Callout>
+
+קשירת חיבורים יוצאים לכרטיס הרשת שצוין כברירת מחדל, כדי למנוע לולאות ניתוב במצב tun.
+
+אין לכך השפעה אם `auto_detect_interface` מוגדר.
+
+#### default_mark
+
+<Callout type="info">
+
+נתמך רק ב-Linux.
+
+</Callout>
+
+הגדרת סימון ניתוב (routing mark) כברירת מחדל.
+
+אין לכך השפעה אם `outbound.routing_mark` מוגדר.
+
+#### find_process
+
+<Callout type="info">
+
+נתמך רק ב-Linux, ‏Windows ו-macOS.
+
+</Callout>
+
+הפעלת חיפוש נתיב התהליך לצורך רישום ביומן.
+
+חיפוש נתיב התהליך מופעל אוטומטית כאשר קיימים כללי `process_name`, ‏`process_path` או `process_path_regex`.
+
+#### find_neighbor
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+<Callout type="info">
+
+נתמך רק ב-Linux וב-macOS.
+
+</Callout>
+
+הפעלת זיהוי שכנים (neighbor resolution) לצורך רישום ביומן כאשר אין כללי `source_mac_address` או `source_hostname`.
+
+להגדרה ראו [פתרון שכנים](/configuration/shared/neighbor/).
+
+#### dhcp_lease_files
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+<Callout type="info">
+
+נתמך רק ב-Linux וב-macOS.
+
+</Callout>
+
+נתיבים מותאמים אישית לקובצי החכירה של DHCP לצורך זיהוי שם המארח וכתובת ה-MAC.
+
+אם ריק, מזוהים אוטומטית משרתי DHCP נפוצים (dnsmasq, ‏odhcpd, ‏ISC dhcpd, ‏Kea).
+
+#### default_http_client
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+ה-tag של [לקוח ה-HTTP](/configuration/shared/http-client/) המוגדר כברירת מחדל, שבו משתמשים rule-sets מרוחקים.
+
+אם ריק ו-`http_clients` מוגדר, ייעשה שימוש בלקוח ה-HTTP הראשון.
+
+#### default_domain_resolver
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/#domain_resolver).
+
+ניתן לדרוס באמצעות `outbound.domain_resolver`.
+
+#### default_network_strategy
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/#network_strategy).
+
+אין לכך השפעה אם `outbound.bind_interface`, ‏`outbound.inet4_bind_address` או `outbound.inet6_bind_address` מוגדרים.
+
+ניתן לדרוס באמצעות `outbound.network_strategy`.
+
+מתנגש עם `default_interface`.
+
+#### default_network_type
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/#network_type).
+
+#### default_fallback_network_type
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/#fallback_network_type).
+
+#### default_fallback_delay
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/#fallback_delay).

@@ -1,0 +1,201 @@
+---
+title: Trojan
+---
+
+Trojan हा चीनमध्ये बनवलेला सर्वाधिक वापरला जाणारा TLS प्रॉक्सी आहे. तो विविध संयोजनांमध्ये वापरता येतो.
+
+| प्रोटोकॉल आणि अंमलबजावणी संयोजन | तपशील                                                        | निष्क्रिय ओळखीचा प्रतिकार | सक्रिय तपासणीचा प्रतिकार |
+|-----------------------------------------|----------------------------------------------------------------------|---------------------------|-----------------------|
+| मूळ आवृत्ती / trojan-gfw                     | [trojan-gfw.github.io](https://trojan-gfw.github.io/trojan/protocol) | ✅          | ✅      |
+| मूलभूत Go अंमलबजावणी                 | /                                                                    | ⚠️          | ✅      |
+| V2Ray च्या खाजगी ट्रान्सपोर्टसह        | औपचारिक व्याख्या नाही                                                 | ⚠️          | ⚠️      |
+| uTLS सक्षम असताना                       | औपचारिक व्याख्या नाही                                                 | ❓           | ✅      |
+
+## पासवर्ड जनरेटर [#password-generator]
+
+<PasswordGenerator />
+
+## सर्व्हर उदाहरण [#server-example]
+
+<Tabs items={["लोकल प्रमाणपत्रासह", "ACME सह", "ACME आणि Cloudflare API सह"]}>
+<Tab value="लोकल प्रमाणपत्रासह">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME सह">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME आणि Cloudflare API सह">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## क्लायंट उदाहरण [#client-example]
+
+<Tabs items={["वैध प्रमाणपत्रासह", "सेल्फ-साइंड प्रमाणपत्रासह", "प्रमाणपत्र पडताळणी दुर्लक्षित करा"]}>
+<Tab value="वैध प्रमाणपत्रासह">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="सेल्फ-साइंड प्रमाणपत्रासह">
+
+<Callout type="info" title="टीप">
+
+कॉन्फिगरेशन आणि प्रमाणपत्र एकाच फाइलमध्ये विलीन करण्यासाठी `sing-box merge` कमांड वापरा.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="प्रमाणपत्र पडताळणी दुर्लक्षित करा">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

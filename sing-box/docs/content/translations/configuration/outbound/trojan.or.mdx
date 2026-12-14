@@ -1,0 +1,66 @@
+---
+title: Trojan
+---
+
+### ଗଠନ
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "network": "tcp",
+  "tls": {},
+  "multiplex": {},
+  "transport": {},
+
+  ... // ଡାଏଲ୍ ଫିଲ୍ଡଗୁଡ଼ିକ
+}
+```
+
+### ଫିଲ୍ଡଗୁଡ଼ିକ
+
+#### server
+
+**ଆବଶ୍ୟକ**
+
+ସର୍ଭର ଠିକଣା।
+
+#### server_port
+
+**ଆବଶ୍ୟକ**
+
+ସର୍ଭର ପୋର୍ଟ।
+
+#### password
+
+**ଆବଶ୍ୟକ**
+
+Trojan ପାସୱାର୍ଡ।
+
+#### network
+
+ସକ୍ଷମ ନେଟୱର୍କ
+
+`tcp` `udp` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+ଡିଫଲ୍ଟ ଭାବରେ ଉଭୟ ସକ୍ଷମ ଥାଏ।
+
+#### tls
+
+TLS କନଫିଗରେସନ୍, [TLS](/configuration/shared/tls/#ଆଉଟବାଉଣ୍ଡ) ଦେଖନ୍ତୁ।
+
+#### multiplex
+
+ବିବରଣୀ ପାଇଁ [ମଲ୍ଟିପ୍ଲେକ୍ସ](/configuration/shared/multiplex/#ଆଉଟବାଉଣ୍ଡ) ଦେଖନ୍ତୁ।
+
+#### transport
+
+V2Ray ପରିବହନ କନଫିଗରେସନ୍, [V2Ray ପରିବହନ](/configuration/shared/v2ray-transport/) ଦେଖନ୍ତୁ।
+
+### ଡାଏଲ୍ ଫିଲ୍ଡଗୁଡ଼ିକ
+
+ବିବରଣୀ ପାଇଁ [ଡାଏଲ୍ ଫିଲ୍ଡଗୁଡ଼ିକ](/configuration/shared/dial/) ଦେଖନ୍ତୁ।

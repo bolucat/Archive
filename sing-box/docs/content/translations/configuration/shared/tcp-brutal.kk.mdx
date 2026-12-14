@@ -1,0 +1,32 @@
+---
+title: TCP Brutal
+---
+
+### Сервер талаптары [#server-requirements]
+
+* Linux
+* `brutal` кептелісті басқару алгоритмінің ядро модулі орнатылған
+
+Толығырақ: [tcp-brutal](https://github.com/apernet/tcp-brutal).
+
+### Құрылым [#structure]
+
+```json
+{
+  "enabled": true,
+  "up_mbps": 100,
+  "down_mbps": 100
+}
+```
+
+### Өрістер [#fields]
+
+#### enabled
+
+TCP Brutal кептелісті басқару алгоритмін қосу.
+
+#### up_mbps, down_mbps
+
+**Міндетті**
+
+Жүктеп салу және жүктеп алу өткізу қабілеті, Mbps бірлігінде.

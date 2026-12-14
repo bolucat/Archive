@@ -1,0 +1,339 @@
+---
+title: DNS taisyklės veiksmas
+---
+
+<Callout type="info" title="Pakeitimai sing-box 1.14.0 versijoje">
+
+- ⏳ [strategy](#strategy)
+- ➕ [evaluate](#evaluate)
+- ➕ [respond](#respond)
+- ➕ [disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [timeout](#timeout)
+- ➕ [race](#race)
+- ➕ [speculative](#speculative)
+- ➕ [remove_client_subnet](#remove_client_subnet)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.12.0 versijoje">
+
+- ➕ [strategy](#strategy)
+- ➕ [predefined](#predefined)
+
+</Callout>
+
+### Struktūra [#structure]
+
+```json
+{
+  "action": "",
+  "race": false,
+
+  ... // Veiksmo laukai
+}
+```
+
+#### action
+
+Atliktinas veiksmas. Numatytoji reikšmė – `route`.
+
+#### race
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Prieinama tik su veiksmais `route`, `respond`, `reject` ir `predefined`.
+
+Reikalingas [`match_response`](/configuration/dns/rule/#match_response) (loginėms taisyklėms – potaisyklėse).
+Nesuderinama su `speculative`.
+
+Pagal numatytuosius nustatymus taisyklės tikrinamos viena po kitos nurodyta tvarka: taisyklė su `match_response`
+laukia nurodytų atsakymų, ir jokia vėlesnė taisyklė netikrinama, kol ši neįvertinta.
+
+Taisyklė su įjungtu `race` šios tvarkos nesilaiko: taisyklių tikrinimas tęsiamas toliau, kol jos nurodyti atsakymai dar
+laukiami, todėl race taisyklių tikrinimas vyksta lygiagrečiai – tarpusavyje ir su po jų einančiomis taisyklėmis. Kiekviena
+race taisyklė įvertinama, kai tik gaunami jos nurodyti atsakymai, o pirmoji atitikusi race taisyklė iš karto nutraukia
+taisyklių vertinimą; likusios užklausos atšaukiamos.
+
+Taisyklės be `race` vis tiek įsigalioja griežtai nurodyta tvarka: kol ankstesnė race taisyklė dar neįvertinta, bet kurios
+kitos atitikusios taisyklės veiksmas sulaikomas, kol paaiškėja, kad nė viena race taisyklė neatitiko.
+
+### route
+
+```json
+{
+  "action": "route",  // numatytoji reikšmė
+  "server": "",
+  "speculative": false,
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route` paveldi klasikinį taisyklių elgesį – DNS užklausas nukreipia į nurodytą serverį.
+
+#### server
+
+**Privaloma**
+
+Tikslinio serverio žymė.
+
+#### speculative
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Nesuderinama su `race`. Neturi poveikio, jei prieš tai nėra `race` taisyklės.
+
+Pagal numatytuosius nustatymus jokia užklausa nesiunčiama lygiagrečiai su laukiančiomis race taisyklėmis: atitikęs `route`
+veiksmas sulaiko savo užklausą, kol paaiškėja, kad nė viena race taisyklė neatitiko.
+
+Įjungus `speculative`, užklausa išsiunčiama vos tik taisyklė atitinka, lygiagrečiai su laukiančiomis race taisyklėmis;
+jos atsakymas naudojamas tik paaiškėjus, kad nė viena race taisyklė neatitiko.
+
+#### strategy
+
+<Callout type="error" title="Nenaudotina nuo sing-box 1.14.0">
+
+`strategy` tapo nenaudotinas sing-box 1.14.0 versijoje ir bus pašalintas sing-box 1.16.0 versijoje.
+
+</Callout>
+
+Nustato šios užklausos domenų strategiją.
+
+Viena iš `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+#### disable_cache
+
+Šiai užklausai išjungti podėlio naudojimą ir įrašymą.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Šiai užklausai išjungti optimistinį DNS podėlį.
+
+#### rewrite_ttl
+
+Perrašyti TTL DNS atsakymuose.
+
+#### timeout
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Perrašo DNS užklausos laukimo laiką atitikusioms užklausoms.
+
+Perrašo `dns.timeout`.
+
+#### client_subnet
+
+Pagal numatytuosius nustatymus prie kiekvienos užklausos prideda `edns0-subnet` OPT papildomą įrašą su nurodytu IP prefiksu.
+
+Jei reikšmė yra IP adresas, o ne prefiksas, automatiškai pridedama `/32` arba `/128`.
+
+Perrašo `dns.client_subnet`.
+
+#### remove_client_subnet
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Pašalina `edns0-subnet` OPT papildomą įrašą iš užklausos ir nepaiso `dns.client_subnet`.
+
+Nesuderinama su `client_subnet`.
+
+### evaluate
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+```json
+{
+  "action": "evaluate",
+  "server": "",
+  "tag": "",
+  "speculative": false,
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`evaluate` išsiunčia DNS užklausą nurodytam serveriui ir išsaugo įvertintą atsakymą, kad vėlesnės taisyklės galėtų jį
+tikrinti naudodamos [`match_response`](/configuration/dns/rule/#match_response) ir atsakymo laukus.
+Skirtingai nuo `route`, jis **nenutraukia** taisyklių vertinimo.
+
+Leidžiama tik aukščiausio lygio DNS taisyklėse (ne loginėse potaisyklėse).
+Taisyklėms, kuriose naudojamas [`match_response`](/configuration/dns/rule/#match_response) arba atsakymo atitikimo laukai,
+reikia ankstesnės aukščiausio lygio taisyklės su veiksmu `evaluate`.
+
+#### server [#server-1]
+
+**Privaloma**
+
+Tikslinio serverio žymė.
+
+#### tag
+
+Įvertinto atsakymo žymė.
+
+Į pažymėtą atsakymą galima kreiptis tik per [`match_response`](/configuration/dns/rule/#match_response) su ta žyme;
+`match_response: true` nurodo paskutinio `evaluate` veiksmo be `tag` atsakymą.
+
+#### speculative [#speculative-1]
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Neturi poveikio, jei prieš tai nėra `race` taisyklės.
+
+Pagal numatytuosius nustatymus jokia užklausa nesiunčiama lygiagrečiai su laukiančiomis race taisyklėmis: atitikęs `evaluate`
+veiksmas sulaiko savo užklausą, o taisyklių tikrinimas ten sustoja, kol paaiškėja, kad nė viena race taisyklė neatitiko.
+
+Įjungus `speculative`, užklausa išsiunčiama vos tik taisyklė atitinka, lygiagrečiai su laukiančiomis race taisyklėmis,
+o taisyklių tikrinimas tęsiamas jų nelaukiant.
+
+#### disable_cache [#disable_cache-1]
+
+Šiai užklausai išjungti podėlio naudojimą ir įrašymą.
+
+#### disable_optimistic_cache [#disable_optimistic_cache-1]
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Šiai užklausai išjungti optimistinį DNS podėlį.
+
+#### rewrite_ttl [#rewrite_ttl-1]
+
+Perrašyti TTL DNS atsakymuose.
+
+#### timeout [#timeout-1]
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Perrašo DNS užklausos laukimo laiką atitikusioms užklausoms.
+
+Perrašo `dns.timeout`.
+
+#### client_subnet [#client_subnet-1]
+
+Pagal numatytuosius nustatymus prie kiekvienos užklausos prideda `edns0-subnet` OPT papildomą įrašą su nurodytu IP prefiksu.
+
+Jei reikšmė yra IP adresas, o ne prefiksas, automatiškai pridedama `/32` arba `/128`.
+
+Perrašo `dns.client_subnet`.
+
+#### remove_client_subnet [#remove_client_subnet-1]
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Pašalina `edns0-subnet` OPT papildomą įrašą iš užklausos ir nepaiso `dns.client_subnet`.
+
+Nesuderinama su `client_subnet`.
+
+### respond
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+```json
+{
+  "action": "respond"
+}
+```
+
+`respond` nutraukia taisyklių vertinimą ir grąžina ankstesnio [`evaluate`](/configuration/dns/rule_action/#evaluate) veiksmo įvertintą atsakymą.
+
+Leidžiama tik po ankstesnės aukščiausio lygio `evaluate` taisyklės. Jei vykdymo metu veiksmas pasiekiamas neturint įvertinto atsakymo, užklausa nepavyksta su klaida, užuot perėjus prie vėlesnių taisyklių.
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route-options` nustato maršruto parinkimo parinktis.
+
+### reject
+
+```json
+{
+  "action": "reject",
+  "method": "",
+  "no_drop": false
+}
+```
+
+`reject` atmeta DNS užklausas.
+
+#### method
+
+- `default`: Atsakyti REFUSED.
+- `drop`: Atmesti užklausą neatsakant.
+
+Numatytoji reikšmė – `default`.
+
+#### no_drop
+
+Jei neįjungta, po 50 suveikimų per 30 s `method` laikinai pakeičiamas į `drop`.
+
+Neprieinama, kai `method` nustatytas į drop.
+
+### predefined
+
+```json
+{
+  "action": "predefined",
+  "rcode": "",
+  "answer": [],
+  "ns": [],
+  "extra": []
+}
+```
+
+`predefined` atsako iš anksto apibrėžtais DNS įrašais.
+
+#### rcode
+
+Atsakymo kodas.
+
+| Reikšmė    | Reikšmė senajame rcode serveryje | Aprašas         |
+|------------|----------------------------------|-----------------|
+| `NOERROR`  | `success`                        | Gerai           |
+| `FORMERR`  | `format_error`                   | Bloga užklausa  |
+| `SERVFAIL` | `server_failure`                 | Serverio klaida |
+| `NXDOMAIN` | `name_error`                     | Nerasta         |
+| `NOTIMP`   | `not_implemented`                | Neįgyvendinta   |
+| `REFUSED`  | `refused`                        | Atmesta         |
+
+Numatytoji reikšmė – `NOERROR`.
+
+#### answer
+
+Tekstinių DNS įrašų, grąžinamų kaip atsakymai, sąrašas.
+
+Pavyzdžiai:
+
+| Įrašo tipas | Pavyzdys                      |
+|-------------|-------------------------------|
+| `A`         | `localhost. IN A 127.0.0.1`   |
+| `AAAA`      | `localhost. IN AAAA ::1`      |
+| `TXT`       | `localhost. IN TXT \"Hello\"` |
+
+#### ns
+
+Tekstinių DNS įrašų, grąžinamų kaip vardų serveriai, sąrašas.
+
+#### extra
+
+Tekstinių DNS įrašų, grąžinamų kaip papildomi įrašai, sąrašas.

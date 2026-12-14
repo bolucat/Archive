@@ -1,0 +1,124 @@
+---
+title: Velden voor de DNS01-challenge
+---
+
+<Callout type="info" title="Wijzigingen in sing-box 1.14.0">
+
+- ➕ [ttl](#ttl)
+- ➕ [propagation_delay](#propagation_delay)
+- ➕ [propagation_timeout](#propagation_timeout)
+- ➕ [resolvers](#resolvers)
+- ➕ [override_domain](#override_domain)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.13.0">
+
+- ➕ [alidns.security_token](#security_token)
+- ➕ [cloudflare.zone_token](#zone_token)
+- ➕ [acmedns](#acme-dns)
+
+</Callout>
+
+### Structuur [#structure]
+
+```json
+{
+  "ttl": "",
+  "propagation_delay": "",
+  "propagation_timeout": "",
+  "resolvers": [],
+  "override_domain": "",
+  "provider": "",
+
+  ... // Providervelden
+}
+```
+
+### Velden [#fields]
+
+#### ttl
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+De TTL van het tijdelijke TXT-record dat voor de DNS-challenge wordt gebruikt.
+
+#### propagation_delay
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Hoe lang na het aanmaken van het challengerecord wordt gewacht voordat de propagatiecontroles beginnen.
+
+#### propagation_timeout
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+De maximale wachttijd tot het challengerecord is gepropageerd.
+
+Stel in op `-1` om propagatiecontroles uit te schakelen.
+
+#### resolvers
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Voorkeurs-DNS-resolvers voor de DNS-propagatiecontroles.
+
+#### override_domain
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Overschrijf de domeinnaam die voor het DNS-challengerecord wordt gebruikt.
+
+Handig als `_acme-challenge` naar een andere zone is gedelegeerd.
+
+#### provider
+
+De DNS-provider. Zie hieronder voor providerspecifieke velden.
+
+### Providervelden [#provider-fields]
+
+#### Alibaba Cloud DNS
+
+```json
+{
+  "provider": "alidns",
+  "access_key_id": "",
+  "access_key_secret": "",
+  "region_id": "",
+  "security_token": ""
+}
+```
+
+##### security_token
+
+Het Security Token voor tijdelijke STS-inloggegevens.
+
+#### Cloudflare
+
+```json
+{
+  "provider": "cloudflare",
+  "api_token": "",
+  "zone_token": ""
+}
+```
+
+##### zone_token
+
+Optioneel API-token met de toestemming `Zone:Read`.
+
+Indien opgegeven, kan `api_token` tot één zone worden beperkt.
+
+#### ACME-DNS
+
+```json
+{
+  "provider": "acmedns",
+  "username": "",
+  "password": "",
+  "subdomain": "",
+  "server_url": ""
+}
+```
+
+Zie [ACME-DNS](https://github.com/joohoi/acme-dns) voor meer informatie.

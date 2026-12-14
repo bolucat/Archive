@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+Hysteria Realm Hysteria2 NAT ٹریورسل کے لیے ایک رینڈیزو سروس ہے۔
+
+NAT کے پیچھے Hysteria2 سرورز [`realm`](/configuration/inbound/hysteria2/#realm) ان باؤنڈ فیلڈ کے ذریعے realm پر رجسٹر ہوتے ہیں، اور کلائنٹس [`realm`](/configuration/outbound/hysteria2/#realm) آؤٹ باؤنڈ فیلڈ کے ذریعے realm کے توسط سے ان سے منسلک ہوتے ہیں۔
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // لسن فیلڈز
+
+  "tls": {},
+
+  ... // HTTP2 فیلڈز
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### لسن فیلڈز [#listen-fields]
+
+تفصیلات کے لیے [لسن فیلڈز](/configuration/shared/listen/) دیکھیں۔
+
+### HTTP2 فیلڈز [#http2-fields]
+
+تفصیلات کے لیے [HTTP2 فیلڈز](/configuration/shared/http2/) دیکھیں۔
+
+### فیلڈز [#fields]
+
+#### tls
+
+TLS کنفیگریشن، [TLS](/configuration/shared/tls/#inbound) دیکھیں۔
+
+کنفیگر ہونے پر، realm TLS پر HTTP/2 پیش کرتا ہے؛ بصورت دیگر سادہ HTTP/1.1۔
+
+#### users
+
+**لازمی**
+
+مجاز صارفین۔
+
+#### users.name
+
+**لازمی**
+
+صارف نام، لاگز میں اور بطور کوٹہ کلید استعمال ہوتا ہے۔
+
+#### users.token
+
+**لازمی**
+
+Hysteria2 ان باؤنڈز اور آؤٹ باؤنڈز کی جانب سے `Authorization: Bearer <token>` کے ذریعے پیش کردہ Bearer ٹوکن۔
+
+#### users.max_realms
+
+زیادہ سے زیادہ realm سلاٹس کی تعداد جو یہ صارف بیک وقت رکھ سکتا ہے۔

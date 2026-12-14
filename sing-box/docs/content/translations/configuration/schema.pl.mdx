@@ -1,0 +1,44 @@
+---
+title: JSON Schema
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+sing-box udostępnia JSON Schema Draft 2020-12 dla plików konfiguracyjnych.
+Zgodne edytory mogą jej używać do podpowiadania i walidacji.
+
+### Struktura [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json"
+}
+```
+
+### Pola [#fields]
+
+#### $schema
+
+URI schematu używany przez zgodne edytory.
+
+Schemat opublikowany wraz z tą dokumentacją jest dostępny pod adresem
+[sing-box.sagernet.org/schema.json](https://sing-box.sagernet.org/schema.json).
+
+### Generowanie [#generate]
+
+Użyj następującego polecenia, aby wygenerować schemat odpowiadający zainstalowanemu plikowi binarnemu:
+
+```bash
+sing-box schema -o schema.json
+```
+
+Bez `--output` schemat jest zapisywany na standardowe wyjście.
+Wygenerowany schemat odzwierciedla funkcje zawarte w bieżącej kompilacji.
+
+Następnie możesz odwołać się do lokalnego schematu w pliku konfiguracyjnym:
+
+```json
+{
+  "$schema": "./schema.json"
+}
+```

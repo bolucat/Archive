@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="Zastarané v sing-box 1.11.0">
+
+Staršie špeciálne odchádzajúce spojenia sú zastarané a budú odstránené v sing-box 1.13.0, pozrite [Migrácia](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+</Callout>
+
+Odchádzajúce spojenie `dns` je interný server DNS.
+
+### Štruktúra [#structure]
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+Odchádzajúce spojenie DNS nenadväzuje žiadne odchádzajúce spojenia, všetky požiadavky sa spracúvajú interne.
+
+</Callout>
+
+### Polia [#fields]
+
+Žiadne polia.

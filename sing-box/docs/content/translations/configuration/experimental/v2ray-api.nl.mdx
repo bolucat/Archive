@@ -1,0 +1,56 @@
+---
+title: V2Ray API
+---
+
+<Callout type="info">
+
+De V2Ray API is standaard niet inbegrepen, zie [Installatie](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Structuur [#structure]
+
+```json
+{
+  "listen": "127.0.0.1:8080",
+  "stats": {
+    "enabled": true,
+    "inbounds": [
+      "socks-in"
+    ],
+    "outbounds": [
+      "proxy",
+      "direct"
+    ],
+    "users": [
+      "sekai"
+    ]
+  }
+}
+```
+
+### Velden [#fields]
+
+#### listen
+
+Luisteradres van de gRPC-API. Als dit leeg is, wordt de V2Ray API uitgeschakeld.
+
+#### stats
+
+Instellingen van de service voor verkeersstatistieken.
+
+#### stats.enabled
+
+Schakel de statistiekenservice in.
+
+#### stats.inbounds
+
+Lijst met inbounds waarvan het verkeer wordt geteld.
+
+#### stats.outbounds
+
+Lijst met outbounds waarvan het verkeer wordt geteld.
+
+#### stats.users
+
+Lijst met gebruikers waarvan het verkeer wordt geteld.

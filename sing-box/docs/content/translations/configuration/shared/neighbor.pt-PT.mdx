@@ -1,0 +1,49 @@
+---
+title: Resolução de vizinhos
+---
+
+Identifique dispositivos da LAN por endereço MAC e nome de anfitrião através dos itens de regra
+[`source_mac_address`](/configuration/route/rule/#source_mac_address) e
+[`source_hostname`](/configuration/route/rule/#source_hostname).
+
+A resolução de vizinhos é ativada automaticamente quando estes itens de regra existem
+ou quando um [servidor DNS local](/configuration/dns/server/local/) define
+[neighbor_domain](/configuration/dns/server/local/#neighbor_domain).
+Utilize [`route.find_neighbor`](/configuration/route/#find_neighbor) para forçar a ativação para fins de registo sem regras.
+
+## Linux
+
+Funciona nativamente. Não requer nenhuma configuração especial.
+
+A resolução de nomes de anfitrião requer ficheiros de concessão DHCP,
+detetados automaticamente nos servidores DHCP mais comuns (dnsmasq, odhcpd, ISC dhcpd, Kea).
+É possível definir caminhos personalizados através de [`route.dhcp_lease_files`](/configuration/route/#dhcp_lease_files).
+
+## Android
+
+<Callout type="info">
+
+Suportado apenas nos clientes gráficos.
+
+</Callout>
+
+Requer Android 11 ou posterior e ROOT.
+
+É necessário utilizar o [VPNHotspot](https://github.com/Mygod/VPNHotspot) para partilhar a ligação VPN.
+As funcionalidades integradas da ROM, como "Utilizar VPN para dispositivos ligados", podem partilhar a VPN,
+mas não fornecem o endereço MAC nem o nome de anfitrião.
+
+Defina **IP Masquerade Mode** como **None** nas definições do VPNHotspot.
+
+Só são suportadas regras de encaminhamento/DNS. As rotas de inclusão/exclusão do TUN não são suportadas.
+
+### Visibilidade do nome de anfitrião
+
+O nome de anfitrião só fica visível no sing-box se estiver visível no VPNHotspot.
+Nos dispositivos Apple, altere **Endereço Wi-Fi privado** de **Rotativo** para **Fixo** nas definições de Wi-Fi
+da rede ligada. Os dispositivos que não são da Apple são sempre visíveis.
+
+## macOS
+
+Requer a versão autónoma (extensão de sistema do macOS).
+A versão da App Store pode partilhar a VPN como ponto de acesso, mas não permite ler o endereço MAC nem o nome de anfitrião.

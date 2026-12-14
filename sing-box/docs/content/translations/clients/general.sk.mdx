@@ -1,0 +1,60 @@
+---
+title: Všeobecné
+---
+
+Opisuje a vysvetľuje funkcie, ktoré grafickí klienti sing-box implementujú jednotne.
+
+### Profil [#profile]
+
+Profil opisuje konfiguračný súbor sing-box a jeho stav.
+
+#### Lokálny [#local]
+
+* Lokálny profil predstavuje lokálnu konfiguráciu sing-box s minimálnym stavom
+* Grafický klient musí poskytovať editor na úpravu obsahu konfigurácie
+
+#### iCloud (v iOS a macOS) [#icloud-on-ios-and-macos]
+
+* Profil iCloud predstavuje vzdialenú konfiguráciu sing-box, ktorej zdrojom aktualizácií je iCloud
+* Konfiguračný súbor je uložený v priečinku sing-box na iCloude
+* Grafický klient musí poskytovať editor na úpravu obsahu konfigurácie
+
+#### Vzdialený [#remote]
+
+* Vzdialený profil predstavuje vzdialenú konfiguráciu sing-box, ktorej zdrojom aktualizácií je URL.
+* Grafický klient by mal poskytovať prehliadač obsahu konfigurácie
+* Grafický klient musí implementovať automatickú aktualizáciu profilu (predvolený interval je 60 minút) a overovanie HTTP Basic.
+
+Grafický klient zároveň musí podporovať import vzdialených profilov
+prostredníctvom špecifickej schémy URL. URL je definovaná takto:
+
+```
+sing-box://import-remote-profile?url=urlEncodedURL#urlEncodedName
+```
+
+### Ovládací panel [#dashboard]
+
+Keď služba sing-box beží, grafický klient by mal poskytovať rozhranie ovládacieho panela na správu služby.
+
+#### Stav [#status]
+
+Ovládací panel by mal zobrazovať stavové informácie, ako sú pamäť, pripojenia a prevádzka.
+
+#### Režim [#mode]
+
+Ovládací panel by mal poskytovať prepínač režimu, ak konfigurácia používa aspoň dve hodnoty `clash_mode`.
+
+#### Skupiny [#groups]
+
+Ak konfigurácia obsahuje skupinové odchádzajúce spojenia (konkrétne Selector alebo URLTest),
+ovládací panel by mal poskytovať výber skupiny na zobrazenie stavu alebo prepínanie.
+
+### Ostatné [#chore]
+
+#### Jadro [#core]
+
+Grafickí klienti by mali poskytovať sekciu Jadro:
+
+* Zobrazenie aktuálnej verzie sing-box
+* Tlačidlo na vyčistenie pracovného adresára
+* Prepínač obmedzovača pamäte

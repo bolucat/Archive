@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="sing-box 1.15.0 ਤੋਂ" />
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### endpoint
+
+**ਲੋੜੀਂਦਾ**
+
+[IKEv2 ਕਲਾਇੰਟ ਐਂਡਪੁਆਇੰਟ](/configuration/endpoint/ikev2-client/) ਦਾ ਟੈਗ।
+
+ਹਰੇਕ ਕਲਾਇੰਟ ਐਂਡਪੁਆਇੰਟ ਨੂੰ ਸਿਰਫ਼ ਇੱਕ IKEv2 DNS ਸਰਵਰ ਵਰਤ ਸਕਦਾ ਹੈ।
+
+DNS ਪੁੱਛਗਿੱਛਾਂ ਐਂਡਪੁਆਇੰਟ ਰਾਹੀਂ IKEv2 ਸਰਵਰ ਵੱਲੋਂ ਪੁਸ਼ ਕੀਤੇ DNS ਸਰਵਰਾਂ ਨੂੰ ਭੇਜੀਆਂ ਜਾਂਦੀਆਂ ਹਨ। ਪੁਸ਼ ਕੀਤੇ ਸਪਲਿਟ DNS ਡੋਮੇਨਾਂ ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) ਅਧੀਨ ਪੁੱਛਗਿੱਛਾਂ ਹਮੇਸ਼ਾਂ ਉਹਨਾਂ ਨੂੰ ਵਰਤਦੀਆਂ ਹਨ।
+
+ਪੁਸ਼ ਕੀਤੀਆਂ DNS ਸੈਟਿੰਗਾਂ ਓਪਰੇਟਿੰਗ ਸਿਸਟਮ ਵਿੱਚ ਇੰਸਟਾਲ ਨਹੀਂ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ।
+
+#### accept_default_resolvers
+
+ਜਦੋਂ ਕੋਈ ਸਪਲਿਟ DNS ਡੋਮੇਨ ਪੁਸ਼ ਨਾ ਕੀਤੇ ਜਾਣ ਤਾਂ ਪੁਸ਼ ਕੀਤੇ DNS ਸਰਵਰਾਂ ਨੂੰ ਡਿਫ਼ੌਲਟ ਰਿਜ਼ਾਲਵਰਾਂ ਵਜੋਂ ਵਰਤੋ।
+
+ਨਹੀਂ ਤਾਂ, ਪੁਸ਼ ਕੀਤੇ ਸਪਲਿਟ DNS ਡੋਮੇਨਾਂ ਤੋਂ ਬਾਹਰ ਦੀਆਂ ਪੁੱਛਗਿੱਛਾਂ `NXDOMAIN` ਵਾਪਸ ਕਰਦੀਆਂ ਹਨ।
+
+#### accept_search_domain
+
+ਜਦੋਂ ਸਮਰੱਥ ਹੋਵੇ, ਤਾਂ ਪੁਸ਼ ਕੀਤੇ ਸਪਲਿਟ DNS ਡੋਮੇਨਾਂ ਨੂੰ ਖੋਜ ਡੋਮੇਨਾਂ ਵਜੋਂ ਵੀ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ: ਸਿੰਗਲ-ਲੇਬਲ ਪੁੱਛਗਿੱਛਾਂ (ਉਦਾਹਰਨ ਲਈ `intranet`) ਨੂੰ ਉਹਨਾਂ ਵਿੱਚੋਂ ਹਰੇਕ ਨਾਲ ਉਦੋਂ ਤੱਕ ਮੁੜ ਅਜ਼ਮਾਇਆ ਜਾਂਦਾ ਹੈ ਜਦੋਂ ਤੱਕ ਕੋਈ ਹੱਲ ਨਾ ਹੋ ਜਾਵੇ।
+
+ਜੇ ਹਰੇਕ ਵਿਸਤਾਰ `NXDOMAIN` ਵਾਪਸ ਕਰਦਾ ਹੈ, ਤਾਂ ਮੂਲ ਸਿੰਗਲ-ਲੇਬਲ ਪੁੱਛਗਿੱਛ ਆਮ ਡਿਫ਼ੌਲਟ-ਰਿਜ਼ਾਲਵਰ ਵਿਵਹਾਰ ਦੀ ਪਾਲਣਾ ਕਰਦੀ ਹੈ।
+
+### ਉਦਾਹਰਨ [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+Hysteria Realm은 Hysteria2 NAT 통과를 위한 랑데부 서비스입니다.
+
+NAT 뒤에 있는 Hysteria2 서버는 [`realm`](/configuration/inbound/hysteria2/#realm) 인바운드 필드로 realm에 등록하고, 클라이언트는 [`realm`](/configuration/outbound/hysteria2/#realm) 아웃바운드 필드로 realm을 통해 해당 서버에 연결합니다.
+
+### 구조
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // 수신 대기 필드
+
+  "tls": {},
+
+  ... // HTTP2 필드
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### 수신 대기 필드
+
+자세한 내용은 [수신 대기 필드](/configuration/shared/listen/)를 참조하십시오.
+
+### HTTP2 필드
+
+자세한 내용은 [HTTP2 필드](/configuration/shared/http2/)를 참조하십시오.
+
+### 필드
+
+#### tls
+
+TLS 설정입니다. [TLS](/configuration/shared/tls/#인바운드)를 참조하십시오.
+
+설정하면 realm은 TLS 위의 HTTP/2로 제공되고, 그렇지 않으면 일반 HTTP/1.1로 제공됩니다.
+
+#### users
+
+**필수**
+
+인증된 사용자입니다.
+
+#### users.name
+
+**필수**
+
+사용자 이름입니다. 로그와 할당량 키로 사용됩니다.
+
+#### users.token
+
+**필수**
+
+Hysteria2 인바운드와 아웃바운드가 `Authorization: Bearer <token>`으로 제시하는 Bearer 토큰입니다.
+
+#### users.max_realms
+
+이 사용자가 동시에 보유할 수 있는 realm 슬롯의 최대 수입니다.

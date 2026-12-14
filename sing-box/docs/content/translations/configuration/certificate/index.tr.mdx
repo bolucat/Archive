@@ -1,0 +1,63 @@
+---
+title: Sertifika
+---
+
+<Callout type="info" title="sing-box 1.13.0 sürümündeki değişiklikler">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### Yapı [#structure]
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+İçerik yalnızca tek bir öğeden oluşuyorsa JSON dizisi [] işaretini kullanmayabilirsiniz
+
+</Callout>
+
+### Alanlar [#fields]
+
+#### store
+
+Varsayılan güvenilir X509 CA sertifikası listesi.
+
+| Tür                    | Açıklama                                                                                                       |
+|------------------------|----------------------------------------------------------------------------------------------------------------|
+| `system` (varsayılan)  | Sistemin güvendiği CA sertifikaları                                                                            |
+| `mozilla`              | Çin CA sertifikaları çıkarılmış [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates)    |
+| `chrome`               | Çin CA sertifikaları çıkarılmış [Chrome Root Store](https://g.co/chrome/root-policy)                           |
+| `none`                 | Boş liste                                                                                                      |
+
+#### certificate
+
+Güvenilecek sertifikanın PEM biçimindeki satır dizisi.
+
+#### certificate_path
+
+<Callout type="info">
+
+Dosya değiştirilirse otomatik olarak yeniden yüklenir.
+
+</Callout>
+
+Güvenilecek sertifikaların PEM biçimindeki yolları.
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+Dosya değiştirilirse otomatik olarak yeniden yüklenir.
+
+</Callout>
+
+Güvenilecek PEM biçimindeki sertifikaların aranacağı dizinin yolu.

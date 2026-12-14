@@ -1,0 +1,43 @@
+---
+title: HTTP2-fält
+---
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### Fält [#fields]
+
+#### idle_timeout
+
+Tidsgräns för inaktiva anslutningar, i Go-formatet Duration.
+
+#### keep_alive_period
+
+Period för keep alive, i Go-formatet Duration.
+
+#### stream_receive_window
+
+Storlek på mottagningsfönstret för flödeskontroll på strömnivå i HTTP2.
+
+Accepterar format för minnesstorlek, t.ex. `"64 MB"`.
+
+#### connection_receive_window
+
+Storlek på mottagningsfönstret för flödeskontroll på anslutningsnivå i HTTP2.
+
+Accepterar format för minnesstorlek, t.ex. `"64 MB"`.
+
+#### max_concurrent_streams
+
+Högsta antal samtidiga strömmar per anslutning.

@@ -1,0 +1,91 @@
+---
+title: TUIC
+---
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-in",
+  
+  ... // ਲਿਸਨ ਫ਼ੀਲਡ
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "059032A9-7D40-4A96-9BB1-36823D848068",
+      "password": "hello"
+    }
+  ],
+  "congestion_control": "cubic",
+  "auth_timeout": "3s",
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "tls": {},
+
+  ... // QUIC ਫ਼ੀਲਡ
+}
+```
+
+### ਲਿਸਨ ਫ਼ੀਲਡ [#listen-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [ਲਿਸਨ ਫ਼ੀਲਡ](/configuration/shared/listen/) ਦੇਖੋ।
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### users
+
+TUIC ਵਰਤੋਂਕਾਰ
+
+#### users.uuid
+
+**ਲੋੜੀਂਦਾ**
+
+TUIC ਵਰਤੋਂਕਾਰ uuid
+
+#### users.password
+
+TUIC ਵਰਤੋਂਕਾਰ ਪਾਸਵਰਡ
+
+#### congestion_control
+
+QUIC ਭੀੜ ਨਿਯੰਤਰਣ ਐਲਗੋਰਿਦਮ
+
+ਇਹਨਾਂ ਵਿੱਚੋਂ ਇੱਕ: `cubic`, `new_reno`, `bbr`
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `cubic` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+#### auth_timeout
+
+ਸਰਵਰ ਨੂੰ ਕਲਾਇੰਟ ਵੱਲੋਂ ਪ੍ਰਮਾਣੀਕਰਨ ਕਮਾਂਡ ਭੇਜਣ ਲਈ ਕਿੰਨਾ ਸਮਾਂ ਉਡੀਕ ਕਰਨੀ ਚਾਹੀਦੀ ਹੈ
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `3s` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+#### zero_rtt_handshake
+
+ਕਲਾਇੰਟ ਪਾਸੇ 0-RTT QUIC ਕਨੈਕਸ਼ਨ ਹੈਂਡਸ਼ੇਕ ਸਮਰੱਥ ਕਰੋ  
+ਇਸ ਦਾ ਪ੍ਰਦਰਸ਼ਨ 'ਤੇ ਜ਼ਿਆਦਾ ਪ੍ਰਭਾਵ ਨਹੀਂ ਪੈਂਦਾ, ਕਿਉਂਕਿ ਪ੍ਰੋਟੋਕੋਲ ਪੂਰੀ ਤਰ੍ਹਾਂ ਮਲਟੀਪਲੈਕਸ ਹੈ  
+
+<Callout type="warn">
+
+ਇਸ ਨੂੰ ਅਸਮਰੱਥ ਕਰਨ ਦੀ ਜ਼ੋਰਦਾਰ ਸਿਫ਼ਾਰਸ਼ ਕੀਤੀ ਜਾਂਦੀ ਹੈ, ਕਿਉਂਕਿ ਇਹ ਰੀਪਲੇਅ ਹਮਲਿਆਂ ਪ੍ਰਤੀ ਸੰਵੇਦਨਸ਼ੀਲ ਹੈ।
+[Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones) ਦੇਖੋ।
+
+</Callout>
+
+#### heartbeat
+
+ਕਨੈਕਸ਼ਨ ਨੂੰ ਜ਼ਿੰਦਾ ਰੱਖਣ ਲਈ ਹਾਰਟਬੀਟ ਪੈਕੇਟ ਭੇਜਣ ਦਾ ਅੰਤਰਾਲ
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `10s` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+#### tls
+
+**ਲੋੜੀਂਦਾ**
+
+TLS ਸੰਰਚਨਾ, [TLS](/configuration/shared/tls/#inbound) ਦੇਖੋ।
+
+### QUIC ਫ਼ੀਲਡ [#quic-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [QUIC ਫ਼ੀਲਡ](/configuration/shared/quic/) ਦੇਖੋ।

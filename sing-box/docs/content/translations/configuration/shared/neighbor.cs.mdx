@@ -1,0 +1,49 @@
+---
+title: Rozpoznávání sousedů
+---
+
+Porovnává zařízení v síti LAN podle adresy MAC a názvu hostitele pomocí
+položek pravidel [`source_mac_address`](/configuration/route/rule/#source_mac_address) a
+[`source_hostname`](/configuration/route/rule/#source_hostname).
+
+Rozpoznávání sousedů se automaticky povolí, pokud tyto položky pravidel existují
+nebo pokud [místní server DNS](/configuration/dns/server/local/) nastavuje
+[neighbor_domain](/configuration/dns/server/local/#neighbor_domain).
+Pomocí [`route.find_neighbor`](/configuration/route/#find_neighbor) jej můžete vynutit pro protokolování i bez pravidel.
+
+## Linux
+
+Funguje nativně. Není nutné žádné zvláštní nastavení.
+
+Rozpoznávání názvů hostitelů vyžaduje soubory zápůjček DHCP,
+které se automaticky detekují u běžných serverů DHCP (dnsmasq, odhcpd, ISC dhcpd, Kea).
+Vlastní cesty lze nastavit pomocí [`route.dhcp_lease_files`](/configuration/route/#dhcp_lease_files).
+
+## Android
+
+<Callout type="info">
+
+Podporováno pouze v grafických klientech.
+
+</Callout>
+
+Vyžaduje Android 11 nebo novější a ROOT.
+
+Ke sdílení připojení VPN je nutné použít [VPNHotspot](https://github.com/Mygod/VPNHotspot).
+Vestavěné funkce ROM, například „Používat VPN pro připojená zařízení“, mohou VPN sdílet,
+ale neposkytují informace o adrese MAC ani názvu hostitele.
+
+V nastavení VPNHotspot nastavte **IP Masquerade Mode** na **None**.
+
+Podporována jsou pouze pravidla směrování/DNS. Trasy include/exclude v TUN nejsou podporovány.
+
+### Viditelnost názvu hostitele [#hostname-visibility]
+
+Název hostitele je v sing-box viditelný pouze tehdy, pokud je viditelný ve VPNHotspot.
+U zařízení Apple změňte v nastavení Wi-Fi připojené sítě **Soukromou adresu Wi-Fi** z **Rotující** na **Pevnou**.
+Zařízení jiných výrobců jsou viditelná vždy.
+
+## macOS
+
+Vyžaduje samostatnou verzi (systémové rozšíření macOS).
+Verze z App Store může sdílet VPN jako hotspot, ale nepodporuje čtení adresy MAC ani názvu hostitele.

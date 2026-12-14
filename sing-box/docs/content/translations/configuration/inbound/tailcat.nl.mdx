@@ -1,0 +1,100 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="Sinds sing-box 1.15.0" />
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-in",
+
+  "private_key": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "name": "",
+      "public_key": ""
+    }
+  ],
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Verbindingsvelden
+}
+```
+
+### Velden [#fields]
+
+#### private_key
+
+**Vereist**
+
+Privésleutel.
+
+Genereer deze met `sing-box generate tailcat-keypair`.
+
+#### pre_shared_key
+
+Vooraf gedeelde sleutel.
+
+#### users
+
+Tailcat-gebruikers.
+
+Als dit leeg is, worden clients niet gecontroleerd.
+
+Om een DERP-server met clientcontrole te gebruiken, stel je `verify_client_inbound` of `verify_client_key` in de
+[DERP-service](/configuration/service/derp/#verify_client_inbound) in. Clients moeten dan vaste
+privésleutels gebruiken.
+
+#### users.public_key
+
+**Vereist**
+
+Publieke sleutel van de client.
+
+#### derp_map_url
+
+URL van de [DERP-map](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap).
+
+Standaard wordt `https://tailcat.dev/derpmap.json` gebruikt.
+
+#### derp_region
+
+ID van de DERP-regio in de DERP-map.
+
+Conflicteert met `derp_servers`.
+
+#### derp_servers
+
+Aangepaste DERP-servers in [DERPNode](https://pkg.go.dev/tailscale.com/tailcfg#DERPNode)-indeling, met
+veldnamen in snake_case.
+
+Conflicteert met `derp_map_url` en `derp_region`.
+
+Een arraywaarde instellen op de tekenreeks `__HOST__` staat gelijk aan het configureren van:
+
+```json
+{ "host": __HOST__ }
+```
+
+#### http_client
+
+HTTP-client waarmee de DERP-map wordt opgehaald.
+
+Zie [HTTP-client](/configuration/shared/http-client/) voor meer informatie.
+
+### Verbindingsvelden [#dial-fields]
+
+<Callout type="info">
+
+In Tailcat-inbounds bepalen de verbindingsvelden alleen hoe verbinding wordt gemaakt met DERP-servers en hebben ze niets te maken met de daadwerkelijke verbindingen.
+
+</Callout>
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor meer informatie.

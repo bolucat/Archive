@@ -1,0 +1,130 @@
+---
+title: Byg fra kildekode
+---
+
+## Krav [#requirements]
+
+### sing-box 1.15
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9
+
+* Go 1.18.5 - 1.22.x
+* Go 1.20.0 - 1.22.x med tagget `with_quic` eller `with_utls` aktiveret
+
+## Simpelt build [#simple-build]
+
+```bash
+make
+```
+
+Eller byg og installer binærfilen i `$GOBIN`:
+
+```bash
+make install
+```
+
+## Tilpasset build [#custom-build]
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+eller
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## Build-tags
+
+| Build-tag | Aktiveret som standard | Beskrivelse |
+|------------------------------------|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `with_quic` | ✅ | Byg med QUIC-understøttelse, se [DNS-transporterne QUIC og HTTP3](/configuration/dns/server/), [Naive-inbound](/configuration/inbound/naive/), [Hysteria-inbound](/configuration/inbound/hysteria/), [Hysteria-outbound](/configuration/outbound/hysteria/) og [V2Ray-transport#QUIC](/configuration/shared/v2ray-transport/#quic). |
+| `with_grpc` | ❌ | Byg med understøttelse af standard-gRPC, se [V2Ray-transport#gRPC](/configuration/shared/v2ray-transport/#grpc). |
+| `with_dhcp` | ✅ | Byg med DHCP-understøttelse, se [DNS-transporten DHCP](/configuration/dns/server/). |
+| `with_wireguard` | ✅ | Byg med WireGuard-understøttelse, se [WireGuard-outbound](/configuration/outbound/wireguard/). |
+| `with_ikev2` | ✅ | Byg med IKEv2-understøttelse, se [IKEv2-klientendpoint](/configuration/endpoint/ikev2-client/), [IKEv2-serverendpoint](/configuration/endpoint/ikev2-server/) og [IKEv2-DNS-server](/configuration/dns/server/ikev2/). |
+| `with_utls` | ✅ | Byg med [uTLS](https://github.com/refraction-networking/utls)-understøttelse til udgående TLS, se [TLS](/configuration/shared/tls/#utls). |
+| `with_acme` | ✅ | Byg med understøttelse af ACME-udsteder af TLS-certifikater, se [TLS](/configuration/shared/tls/). |
+| `with_clash_api` | ✅ | Byg med understøttelse af Clash API, se [Clash API](/configuration/experimental/clash-api/). |
+| `with_v2ray_api` | ❌ | Byg med understøttelse af V2Ray API, se [V2Ray API](/configuration/experimental/v2ray-api/). |
+| `with_gvisor` | ❌ | Byg med gVisor-understøttelse, kræves af de forældede [Tun-stakke](/configuration/inbound/tun/#stack) `gvisor` / `mixed`. |
+| `with_embedded_tor` (kræver CGO) | ❌ | Byg med understøttelse af indlejret Tor, se [Tor-outbound](/configuration/outbound/tor/). |
+| `with_tailscale` | ✅ | Byg med Tailscale-understøttelse, se [Tailscale-endpoint](/configuration/endpoint/tailscale/). |
+| `with_naive_outbound` | ✅ | Byg med understøttelse af NaiveProxy-outbound, se [NaiveProxy-outbound](/configuration/outbound/naive/). |
+| `with_cloudflared` | ✅ | Byg med understøttelse af Cloudflare Tunnel-inbound, se [Cloudflared-inbound](/configuration/inbound/cloudflared/). |
+| `badlinkname` | ✅ | Aktivér `go:linkname`-adgang til interne funktioner i standardbiblioteket. |
+| `tfogo_checklinkname0` | ✅ | Angiver, at buildet bruger linker-flaget `-checklinkname=0`. Kræves sammen med `badlinkname`. |
+
+Det anbefales ikke at ændre standardlisten over build-tags, medmindre du virkelig ved, hvad du tilføjer.
+
+## Linker-flag [#linker-flags]
+
+De linker-flag, der kræves til officielle builds, vedligeholdes i `release/LDFLAGS`. Downstream-builds bør bruge filen uændret.
+
+| Flag | Beskrivelse |
+|-------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `-checklinkname=0` | Kræves sammen med build-tagget `badlinkname`. |
+
+## Til downstream-pakkere [#for-downstream-packagers]
+
+Standardlisterne over build-tags og linker-flagene findes som filer i repositoriet, så downstream-pakkere kan henvise direkte til dem:
+
+| Fil | Beskrivelse |
+|------|-------------|
+| `release/DEFAULT_BUILD_TAGS` | Standard for Linux (almindelige arkitekturer), Darwin og Android. |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | Standard for Windows (inkluderer `with_purego`). |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | Standard for andre platforme (uden `with_naive_outbound`). |
+| `release/LDFLAGS` | Påkrævede linker-flag (se ovenfor). |
+
+## with_naive_outbound
+
+NaiveProxy-outbound kræver særlige build-konfigurationer afhængigt af målplatformen.
+
+### Understøttede platforme [#supported-platforms]
+
+| Platform | Arkitekturer | Tilstand | Krav |
+|-----------------|--------------------------------------------------------|--------|-----------------------------------------------------------------|
+| Linux | amd64, arm64 | purego | Ingen (biblioteket er inkluderet i officielle udgivelser) |
+| Linux | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO | Chromium-værktøjskæde, glibc >= 2.31 (loong64: >= 2.36) ved kørsel |
+| Linux (musl) | 386, amd64, arm, arm64, mipsle, riscv64, loong64 | CGO | Chromium-værktøjskæde |
+| Windows | amd64, arm64 | purego | Ingen (biblioteket er inkluderet i officielle udgivelser) |
+| Apple-platforme | * | CGO | Xcode |
+| Android         | *                                                      | CGO    | Android NDK                                                     |
+
+### Windows
+
+Brug tagget `with_purego`.
+
+I officielle udgivelser er `libcronet.dll` inkluderet i arkivet. Til selvbyggede binærfiler skal du hente den fra [cronet-go-udgivelserne](https://github.com/sagernet/cronet-go/releases) og placere den i samme mappe som `sing-box.exe` eller i en mappe, der er angivet i `PATH`.
+
+### Linux (purego, kun amd64/arm64) [#linux-purego-amd64arm64-only]
+
+Brug tagget `with_purego`.
+
+I officielle udgivelser er `libcronet.so` inkluderet i arkivet. Til selvbyggede binærfiler skal du hente den fra [cronet-go-udgivelserne](https://github.com/sagernet/cronet-go/releases) og placere den i samme mappe som sing-box-binærfilen eller i systemets bibliotekssti.
+
+### Linux (CGO)
+
+Se [cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions).
+
+- **glibc-build**: Kræver glibc >= 2.31 ved kørsel
+- **musl-build**: Brug tagget `with_musl`, statisk linket, ingen krav ved kørsel
+
+### Apple-platforme / Android [#apple-platforms--android]
+
+Se [cronet-go](https://github.com/sagernet/cronet-go).

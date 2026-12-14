@@ -1,0 +1,154 @@
+---
+title: WireGuard
+---
+
+<Callout type="info" title="Perubahan di sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="Perubahan di sing-box 1.14.0">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wg-ep",
+  
+  "system": false,
+  "name": "",
+  "mtu": 1408,
+  "address": [],
+  "private_key": "",
+  "listen_port": 10000,
+  "peers": [
+    {
+      "address": "127.0.0.1",
+      "port": 10001,
+      "public_key": "",
+      "pre_shared_key": "",
+      "allowed_ips": [],
+      "persistent_keepalive_interval": 0,
+      "reserved": [0, 0, 0]
+    }
+  ],
+
+  ... // Field UDP NAT
+
+  "workers": 0,
+  "on_demand": false,
+ 
+  ... // Field Dial
+}
+```
+
+<Callout type="info">
+
+Jika hanya ada satu item, tanda kurung siku `[]` pada larik JSON dapat dihilangkan.
+
+</Callout>
+
+### Field [#fields]
+
+#### system
+
+Menggunakan antarmuka sistem.
+
+Memerlukan hak akses dan tidak boleh bertentangan dengan antarmuka sistem yang ada.
+
+#### name
+
+Nama antarmuka kustom untuk antarmuka sistem.
+
+#### mtu
+
+MTU WireGuard.
+
+`1408` akan digunakan secara default.
+
+#### address
+
+**Wajib**
+
+Daftar prefiks alamat IP (v4 atau v6) yang akan ditetapkan ke antarmuka.
+
+#### private_key
+
+**Wajib**
+
+WireGuard memerlukan kunci publik dan privat berenkode base64. Kunci ini dapat dibuat menggunakan utilitas wg(8):
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+atau `sing-box generate wg-keypair`.
+
+#### peers
+
+**Wajib**
+
+Daftar peer WireGuard.
+
+#### peers.address
+
+Alamat peer WireGuard.
+
+#### peers.port
+
+Port peer WireGuard.
+
+#### peers.public_key
+
+**Wajib**
+
+Kunci publik peer WireGuard.
+
+#### peers.pre_shared_key
+
+Kunci pra-berbagi peer WireGuard.
+
+#### peers.allowed_ips
+
+**Wajib**
+
+IP yang diizinkan untuk peer WireGuard.
+
+#### peers.persistent_keepalive_interval
+
+Interval keepalive persisten WireGuard, dalam detik.
+
+Dinonaktifkan secara default.
+
+#### peers.reserved
+
+Byte field cadangan WireGuard.
+
+#### workers
+
+Jumlah worker WireGuard.
+
+Jumlah CPU digunakan secara default.
+
+#### on_demand
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Mengizinkan endpoint diputus koneksinya saat diperlukan.
+
+### Field UDP NAT [#udp-nat-fields]
+
+Lihat [Field UDP NAT](/configuration/shared/udp-nat/) untuk detailnya.
+
+### Field Dial [#dial-fields]
+
+Lihat [Field Dial](/configuration/shared/dial/) untuk detailnya.

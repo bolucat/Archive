@@ -1,0 +1,130 @@
+---
+title: സോഴ്സിൽ നിന്ന് ബിൽഡ് ചെയ്യുക
+---
+
+## ആവശ്യകതകൾ [#requirements]
+
+### sing-box 1.15 [#sing-box-115]
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14 [#sing-box-114]
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11 [#sing-box-111]
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10 [#sing-box-110]
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9 [#sing-box-19]
+
+* Go 1.18.5 - 1.22.x
+* `with_quic` അല്ലെങ്കിൽ `with_utls` ടാഗ് പ്രവർത്തനക്ഷമമാക്കിയ Go 1.20.0 - 1.22.x
+
+## ലളിതമായ ബിൽഡ് [#simple-build]
+
+```bash
+make
+```
+
+അല്ലെങ്കിൽ ബൈനറി ബിൽഡ് ചെയ്ത് `$GOBIN`-ലേക്ക് ഇൻസ്റ്റാൾ ചെയ്യുക:
+
+```bash
+make install
+```
+
+## ഇഷ്ടാനുസൃത ബിൽഡ് [#custom-build]
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+അല്ലെങ്കിൽ
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## ബിൽഡ് ടാഗുകൾ [#build-tags]
+
+| ബിൽഡ് ടാഗ് | ഡിഫോൾട്ടായി പ്രവർത്തനക്ഷമം | വിവരണം |
+|---|---|---|
+| `with_quic` | ✅ | QUIC പിന്തുണയോടെ ബിൽഡ് ചെയ്യുക, [QUIC, HTTP3 DNS ട്രാൻസ്പോർട്ടുകൾ](/configuration/dns/server/), [Naive ഇൻബൗണ്ട്](/configuration/inbound/naive/), [Hysteria ഇൻബൗണ്ട്](/configuration/inbound/hysteria/), [Hysteria ഔട്ട്‌ബൗണ്ട്](/configuration/outbound/hysteria/), [V2Ray ട്രാൻസ്പോർട്ട്#QUIC](/configuration/shared/v2ray-transport/#quic) എന്നിവ കാണുക. |
+| `with_grpc` | ❌ | സ്റ്റാൻഡേർഡ് gRPC പിന്തുണയോടെ ബിൽഡ് ചെയ്യുക, [V2Ray ട്രാൻസ്പോർട്ട്#gRPC](/configuration/shared/v2ray-transport/#grpc) കാണുക. |
+| `with_dhcp` | ✅ | DHCP പിന്തുണയോടെ ബിൽഡ് ചെയ്യുക, [DHCP DNS ട്രാൻസ്പോർട്ട്](/configuration/dns/server/) കാണുക. |
+| `with_wireguard` | ✅ | WireGuard പിന്തുണയോടെ ബിൽഡ് ചെയ്യുക, [WireGuard ഔട്ട്‌ബൗണ്ട്](/configuration/outbound/wireguard/) കാണുക. |
+| `with_ikev2` | ✅ | IKEv2 പിന്തുണയോടെ ബിൽഡ് ചെയ്യുക, [IKEv2 ക്ലയന്റ് എൻഡ്‌പോയിന്റ്](/configuration/endpoint/ikev2-client/), [IKEv2 സെർവർ എൻഡ്‌പോയിന്റ്](/configuration/endpoint/ikev2-server/), [IKEv2 DNS സെർവർ](/configuration/dns/server/ikev2/) എന്നിവ കാണുക. |
+| `with_utls` | ✅ | TLS ഔട്ട്‌ബൗണ്ടിനായി [uTLS](https://github.com/refraction-networking/utls) പിന്തുണയോടെ ബിൽഡ് ചെയ്യുക, [TLS](/configuration/shared/tls/#utls) കാണുക. |
+| `with_acme` | ✅ | ACME TLS സർട്ടിഫിക്കറ്റ് വിതരണക്കാരൻ പിന്തുണയോടെ ബിൽഡ് ചെയ്യുക, [TLS](/configuration/shared/tls/) കാണുക. |
+| `with_clash_api` | ✅ | Clash API പിന്തുണയോടെ ബിൽഡ് ചെയ്യുക, [Clash API](/configuration/experimental/clash-api/) കാണുക. |
+| `with_v2ray_api` | ❌ | V2Ray API പിന്തുണയോടെ ബിൽഡ് ചെയ്യുക, [V2Ray API](/configuration/experimental/v2ray-api/) കാണുക. |
+| `with_gvisor` | ❌ | gVisor പിന്തുണയോടെ ബിൽഡ് ചെയ്യുക, ഒഴിവാക്കിയ `gvisor` / `mixed` [Tun സ്റ്റാക്കുകൾക്ക്](/configuration/inbound/tun/#stack) ആവശ്യമാണ്. |
+| `with_embedded_tor` (CGO ആവശ്യമാണ്) | ❌ | എംബെഡഡ് Tor പിന്തുണയോടെ ബിൽഡ് ചെയ്യുക, [Tor ഔട്ട്‌ബൗണ്ട്](/configuration/outbound/tor/) കാണുക. |
+| `with_tailscale` | ✅ | Tailscale പിന്തുണയോടെ ബിൽഡ് ചെയ്യുക, [Tailscale എൻഡ്‌പോയിന്റ്](/configuration/endpoint/tailscale/) കാണുക. |
+| `with_naive_outbound` | ✅ | NaiveProxy ഔട്ട്‌ബൗണ്ട് പിന്തുണയോടെ ബിൽഡ് ചെയ്യുക, [NaiveProxy ഔട്ട്‌ബൗണ്ട്](/configuration/outbound/naive/) കാണുക. |
+| `with_cloudflared` | ✅ | Cloudflare Tunnel ഇൻബൗണ്ട് പിന്തുണയോടെ ബിൽഡ് ചെയ്യുക, [Cloudflared ഇൻബൗണ്ട്](/configuration/inbound/cloudflared/) കാണുക. |
+| `badlinkname` | ✅ | ആന്തരിക സ്റ്റാൻഡേർഡ് ലൈബ്രറി ഫംഗ്ഷനുകളിലേക്ക് `go:linkname` ആക്സസ് പ്രവർത്തനക്ഷമമാക്കുക. |
+| `tfogo_checklinkname0` | ✅ | ബിൽഡ് `-checklinkname=0` ലിങ്കർ ഫ്ലാഗ് ഉപയോഗിക്കുന്നു എന്ന് സൂചിപ്പിക്കുന്നു. `badlinkname`-നൊപ്പം ആവശ്യമാണ്. |
+
+നിങ്ങൾ എന്താണ് ചേർക്കുന്നതെന്ന് കൃത്യമായി അറിയാത്തപക്ഷം ഡിഫോൾട്ട് ബിൽഡ് ടാഗ് ലിസ്റ്റ് മാറ്റുന്നത് ശുപാർശ ചെയ്യുന്നില്ല.
+
+## ലിങ്കർ ഫ്ലാഗുകൾ [#linker-flags]
+
+ഔദ്യോഗിക ബിൽഡുകൾക്ക് ആവശ്യമായ ലിങ്കർ ഫ്ലാഗുകൾ `release/LDFLAGS`-ൽ പരിപാലിക്കുന്നു. ഡൗൺസ്ട്രീം ബിൽഡുകൾ ആ ഫയൽ മാറ്റമില്ലാതെ ഉപയോഗിക്കണം.
+
+| ഫ്ലാഗ് | വിവരണം |
+|---|---|
+| `-checklinkname=0` | `badlinkname` ബിൽഡ് ടാഗിനൊപ്പം ആവശ്യമാണ്. |
+
+## ഡൗൺസ്ട്രീം പാക്കേജർമാർക്കായി [#for-downstream-packagers]
+
+ഡൗൺസ്ട്രീം പാക്കേജർമാർക്ക് നേരിട്ട് പരാമർശിക്കാൻ ഡിഫോൾട്ട് ബിൽഡ് ടാഗ് ലിസ്റ്റുകളും ലിങ്കർ ഫ്ലാഗുകളും റിപ്പോസിറ്ററിയിൽ ഫയലുകളായി ലഭ്യമാണ്:
+
+| ഫയൽ | വിവരണം |
+|---|---|
+| `release/DEFAULT_BUILD_TAGS` | Linux (സാധാരണ ആർക്കിടെക്ചറുകൾ), Darwin, Android എന്നിവയ്ക്കുള്ള ഡിഫോൾട്ട്. |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | Windows-നുള്ള ഡിഫോൾട്ട് (`with_purego` ഉൾപ്പെടുന്നു). |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | മറ്റ് പ്ലാറ്റ്‌ഫോമുകൾക്കുള്ള ഡിഫോൾട്ട് (`with_naive_outbound` ഇല്ല). |
+| `release/LDFLAGS` | ആവശ്യമായ ലിങ്കർ ഫ്ലാഗുകൾ (മുകളിൽ കാണുക). |
+
+## with_naive_outbound
+
+നിങ്ങളുടെ ലക്ഷ്യ പ്ലാറ്റ്‌ഫോം അനുസരിച്ച് NaiveProxy ഔട്ട്‌ബൗണ്ടിന് പ്രത്യേക ബിൽഡ് കോൺഫിഗറേഷനുകൾ ആവശ്യമാണ്.
+
+### പിന്തുണയ്ക്കുന്ന പ്ലാറ്റ്‌ഫോമുകൾ [#supported-platforms]
+
+| പ്ലാറ്റ്‌ഫോം | ആർക്കിടെക്ചറുകൾ | മോഡ് | ആവശ്യകതകൾ |
+|---|---|---|---|
+| Linux | amd64, arm64 | purego | ഒന്നുമില്ല (ഔദ്യോഗിക റിലീസുകളിൽ ലൈബ്രറി ഉൾപ്പെടുത്തിയിരിക്കുന്നു) |
+| Linux | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO | Chromium ടൂൾചെയിൻ, റൺടൈമിൽ glibc >= 2.31 (loong64: >= 2.36) |
+| Linux (musl) | 386, amd64, arm, arm64, mipsle, riscv64, loong64 | CGO | Chromium ടൂൾചെയിൻ |
+| Windows | amd64, arm64 | purego | ഒന്നുമില്ല (ഔദ്യോഗിക റിലീസുകളിൽ ലൈബ്രറി ഉൾപ്പെടുത്തിയിരിക്കുന്നു) |
+| Apple പ്ലാറ്റ്‌ഫോമുകൾ | * | CGO | Xcode |
+| Android | * | CGO | Android NDK |
+
+### Windows
+
+`with_purego` ടാഗ് ഉപയോഗിക്കുക.
+
+ഔദ്യോഗിക റിലീസുകൾക്കായി, `libcronet.dll` ആർക്കൈവിൽ ഉൾപ്പെടുത്തിയിരിക്കുന്നു. സ്വയം ബിൽഡ് ചെയ്ത ബൈനറികൾക്കായി, [cronet-go റിലീസ് പേജ്](https://github.com/sagernet/cronet-go/releases)-ൽ നിന്ന് ഡൗൺലോഡ് ചെയ്ത് `sing-box.exe`-ന്റെ അതേ ഡയറക്ടറിയിലോ `PATH`-ൽ ലിസ്റ്റ് ചെയ്തിട്ടുള്ള ഒരു ഡയറക്ടറിയിലോ സ്ഥാപിക്കുക.
+
+### Linux (purego, amd64/arm64 മാത്രം) [#linux-purego-amd64arm64-only]
+
+`with_purego` ടാഗ് ഉപയോഗിക്കുക.
+
+ഔദ്യോഗിക റിലീസുകൾക്കായി, `libcronet.so` ആർക്കൈവിൽ ഉൾപ്പെടുത്തിയിരിക്കുന്നു. സ്വയം ബിൽഡ് ചെയ്ത ബൈനറികൾക്കായി, [cronet-go റിലീസ് പേജ്](https://github.com/sagernet/cronet-go/releases)-ൽ നിന്ന് ഡൗൺലോഡ് ചെയ്ത് sing-box ബൈനറിയുടെ അതേ ഡയറക്ടറിയിലോ സിസ്റ്റം ലൈബ്രറി പാതയിലോ സ്ഥാപിക്കുക.
+
+### Linux (CGO) [#linux-cgo]
+
+[cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions) കാണുക.
+
+- **glibc ബിൽഡ്**: റൺടൈമിൽ glibc >= 2.31 ആവശ്യമാണ്
+- **musl ബിൽഡ്**: `with_musl` ടാഗ് ഉപയോഗിക്കുക, സ്റ്റാറ്റിക്കായി ലിങ്ക് ചെയ്തത്, റൺടൈം ആവശ്യകതകളില്ല
+
+### Apple പ്ലാറ്റ്‌ഫോമുകൾ / Android [#apple-platforms--android]
+
+[cronet-go](https://github.com/sagernet/cronet-go) കാണുക.

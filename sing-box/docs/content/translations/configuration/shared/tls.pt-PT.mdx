@@ -1,0 +1,857 @@
+---
+title: TLS
+---
+
+<Callout type="info" title="Alterações no sing-box 1.15.0">
+
+- ➕ [certificate_sha256](#certificate_sha256)
+- ➕ [client_certificate_sha256](#client_certificate_sha256)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.14.0">
+
+- ➕ [certificate_provider](#certificate_provider)
+- ➕ [handshake_timeout](#handshake_timeout)
+- ➕ [spoof](#spoof)
+- ➕ [spoof_method](#spoof_method)
+- ➕ [engine](#engine)
+- ⏳ [acme](#acme-fields)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.13.0">
+
+- ➕ [kernel_tx](#kernel_tx)
+- ➕ [kernel_rx](#kernel_rx)
+- ➕ [curve_preferences](#curve_preferences)
+- ➕ [certificate_public_key_sha256](#certificate_public_key_sha256)
+- ➕ [client_certificate](#client_certificate)
+- ➕ [client_certificate_path](#client_certificate_path)
+- ➕ [client_key](#client_key)
+- ➕ [client_key_path](#client_key_path)
+- ➕ [client_authentication](#client_authentication)
+- ➕ [client_certificate_public_key_sha256](#client_certificate_public_key_sha256)
+- ➕ [ech.query_server_name](#query_server_name)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.12.0">
+
+- ➕ [fragment](#fragment)
+- ➕ [fragment_fallback_delay](#fragment_fallback_delay)
+- ➕ [record_fragment](#record_fragment)
+- ⏳ [ech.pq_signature_schemes_enabled](#pq_signature_schemes_enabled)
+- ⏳ [ech.dynamic_record_sizing_disabled](#dynamic_record_sizing_disabled)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.10.0">
+
+- ⚠️ [utls](#utls)
+
+</Callout>
+
+### Entrada [#inbound]
+
+```json
+{
+  "enabled": true,
+  "server_name": "",
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": [],
+  "certificate_path": "",
+  "client_authentication": "",
+  "client_certificate": [],
+  "client_certificate_path": [],
+  "client_certificate_sha256": [],
+  "client_certificate_public_key_sha256": [],
+  "key": [],
+  "key_path": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "certificate_provider": "",
+
+  // Obsoleto
+
+  "acme": {
+    "domain": [],
+    "data_directory": "",
+    "default_server_name": "",
+    "email": "",
+    "provider": "",
+    "disable_http_challenge": false,
+    "disable_tls_alpn_challenge": false,
+    "alternative_http_port": 0,
+    "alternative_tls_port": 0,
+    "external_account": {
+      "key_id": "",
+      "mac_key": ""
+    },
+    "dns01_challenge": {}
+  },
+  "ech": {
+    "enabled": false,
+    "key": [],
+    "key_path": "",
+
+    // Obsoleto
+    
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "reality": {
+    "enabled": false,
+    "handshake": {
+      "server": "google.com",
+      "server_port": 443,
+
+      ... // Campos de marcação
+    },
+    "private_key": "UuMBgl7MXTPx9inmQp2UC7Jcnwc6XYbwDNebonM-FCc",
+    "short_id": [
+      "0123456789abcdef"
+    ],
+    "max_time_difference": "1m"
+  }
+}
+```
+
+### Saída [#outbound]
+
+```json
+{
+  "enabled": true,
+  "engine": "",
+  "disable_sni": false,
+  "server_name": "",
+  "insecure": false,
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": "",
+  "certificate_path": "",
+  "certificate_sha256": [],
+  "certificate_public_key_sha256": [],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "fragment": false,
+  "fragment_fallback_delay": "",
+  "record_fragment": false,
+  "spoof": "",
+  "spoof_method": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "ech": {
+    "enabled": false,
+    "config": [],
+    "config_path": "",
+    "query_server_name": "",
+
+    // Obsoleto
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "utls": {
+    "enabled": false,
+    "fingerprint": ""
+  },
+  "reality": {
+    "enabled": false,
+    "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
+    "short_id": "0123456789abcdef"
+  }
+}
+```
+
+Valores de versão do TLS:
+
+* `1.0`
+* `1.1`
+* `1.2`
+* `1.3`
+
+Valores de conjuntos de cifras:
+
+* `TLS_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_AES_128_GCM_SHA256`
+* `TLS_AES_256_GCM_SHA384`
+* `TLS_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`
+
+<Callout type="info">
+
+Pode omitir os parênteses retos de array JSON [] quando o conteúdo tiver apenas um item
+
+</Callout>
+
+### Campos [#fields]
+
+#### enabled
+
+Ativa o TLS.
+
+#### engine
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+**Apenas cliente**
+
+Motor TLS a utilizar.
+
+Valores:
+
+* `go` (predefinição)
+* `apple`
+* `windows`
+
+Campos suportados:
+
+* `server_name`
+* `insecure`
+* `alpn`
+* `min_version`
+* `max_version`
+* `certificate` / `certificate_path`
+* `certificate_sha256`
+* `certificate_public_key_sha256`
+* `handshake_timeout`
+
+Campos não suportados:
+
+* `disable_sni`
+* `cipher_suites`
+* `curve_preferences`
+* `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
+* `fragment` / `record_fragment`
+* `kernel_tx` / `kernel_rx`
+* `ech`
+* `utls`
+* `reality`
+
+<Callout type="info">
+
+`windows` utiliza o Schannel através de SSPI. Disponível apenas no Windows build 17763 ou posterior (Windows 10 versão 1809, Windows Server 2019 ou mais recente).
+
+</Callout>
+
+<Callout type="info">
+
+O TLS 1.3 só é negociado no Windows 11 ou no Windows Server 2022 e mais recentes.
+
+</Callout>
+
+O intervalo de versões predefinido é do TLS 1.2 ao TLS 1.3, tal como no motor `go`.
+
+#### disable_sni
+
+**Apenas cliente**
+
+Não envia o nome do servidor no ClientHello.
+
+#### server_name
+
+Utilizado para verificar o nome de anfitrião nos certificados devolvidos, a menos que seja indicado insecure.
+
+Também é incluído no handshake do cliente para suportar alojamento virtual, a menos que seja um endereço IP.
+
+#### insecure
+
+**Apenas cliente**
+
+Aceita qualquer certificado de servidor.
+
+#### alpn
+
+Lista de protocolos de nível de aplicação suportados, por ordem de preferência.
+
+Se ambas as partes suportarem ALPN, o protocolo selecionado será um desta lista, e a ligação falhará se não existir
+nenhum protocolo suportado por ambas.
+
+Consulte [Application-Layer Protocol Negotiation](https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation).
+
+#### min_version
+
+A versão mínima aceitável do TLS.
+
+Por predefinição, é utilizado o TLS 1.2.
+
+#### max_version
+
+A versão máxima aceitável do TLS.
+
+Por predefinição, a versão máxima é atualmente o TLS 1.3.
+
+#### cipher_suites
+
+Lista de conjuntos de cifras do TLS 1.0–1.2 ativados. A ordem da lista é ignorada.
+Tenha em atenção que os conjuntos de cifras do TLS 1.3 não são configuráveis.
+
+Se estiver vazia, é utilizada uma lista predefinida segura. Os conjuntos de cifras predefinidos podem mudar ao longo do tempo.
+
+#### curve_preferences
+
+Conjunto de mecanismos de troca de chaves suportados. A ordem da lista é ignorada, e os mecanismos de troca de chaves são escolhidos
+desta lista segundo uma ordem de preferência interna do Golang.
+
+Valores disponíveis, que também constituem a lista predefinida:
+
+* `P256`
+* `P384`
+* `P521`
+* `X25519`
+* `X25519MLKEM768`
+
+#### certificate
+
+Array de linhas da cadeia de certificados do servidor, no formato PEM.
+
+#### certificate_path
+
+<Callout type="info">
+
+É recarregado automaticamente se o ficheiro for modificado.
+
+</Callout>
+
+O caminho da cadeia de certificados do servidor, no formato PEM.
+
+#### certificate_sha256
+
+<Callout type="info" title="Desde o sing-box 1.15.0" />
+
+**Apenas cliente**
+
+Lista de hashes SHA-256 dos certificados do servidor, no formato base64.
+
+O hash é calculado sobre todo o certificado codificado em DER. Utilize `certificate_public_key_sha256` para fixar apenas a chave pública.
+
+Para gerar o hash SHA-256 de um certificado, utilize os seguintes comandos:
+
+```bash
+# Para um ficheiro de certificado
+openssl x509 -in certificate.pem -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Para um certificado de um servidor remoto
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### certificate_public_key_sha256
+
+**Apenas cliente**
+
+Lista de hashes SHA-256 das chaves públicas dos certificados do servidor, no formato base64.
+
+Para gerar o hash SHA-256 da chave pública de um certificado, utilize os seguintes comandos:
+
+```bash
+# Para um ficheiro de certificado
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Para um certificado de um servidor remoto
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### client_certificate
+
+**Apenas cliente**
+
+Array de linhas da cadeia de certificados do cliente, no formato PEM.
+
+#### client_certificate_path
+
+**Apenas cliente**
+
+O caminho da cadeia de certificados do cliente, no formato PEM.
+
+#### client_key
+
+**Apenas cliente**
+
+Array de linhas da chave privada do cliente, no formato PEM.
+
+#### client_key_path
+
+**Apenas cliente**
+
+O caminho da chave privada do cliente, no formato PEM.
+
+#### key
+
+**Apenas servidor**
+
+Array de linhas da chave privada do servidor, no formato PEM.
+
+#### key_path
+
+**Apenas servidor**
+
+<Callout type="info">
+
+É recarregado automaticamente se o ficheiro for modificado.
+
+</Callout>
+
+O caminho da chave privada do servidor, no formato PEM.
+
+#### client_authentication
+
+**Apenas servidor**
+
+O tipo de autenticação de cliente a utilizar.
+
+Valores disponíveis:
+
+* `no` (predefinição)
+* `request`
+* `require-any`
+* `verify-if-given`
+* `require-and-verify`
+
+É obrigatório um de `client_certificate`, `client_certificate_path`, `client_certificate_sha256` ou `client_certificate_public_key_sha256`
+se esta opção estiver definida como `verify-if-given` ou `require-and-verify`.
+
+#### client_certificate
+
+**Apenas servidor**
+
+Array de linhas da cadeia de certificados do cliente, no formato PEM.
+
+#### client_certificate_path
+
+**Apenas servidor**
+
+<Callout type="info">
+
+É recarregado automaticamente se o ficheiro for modificado.
+
+</Callout>
+
+Lista de caminhos da cadeia de certificados do cliente, no formato PEM.
+
+#### client_certificate_sha256
+
+<Callout type="info" title="Desde o sing-box 1.15.0" />
+
+**Apenas servidor**
+
+Lista de hashes SHA-256 dos certificados do cliente, no formato base64.
+
+O hash é calculado sobre todo o certificado codificado em DER; consulte [certificate_sha256](#certificate_sha256).
+
+#### client_certificate_public_key_sha256
+
+**Apenas servidor**
+
+Lista de hashes SHA-256 das chaves públicas dos certificados do cliente, no formato base64.
+
+Para gerar o hash SHA-256 da chave pública de um certificado, utilize os seguintes comandos:
+
+```bash
+# Para um ficheiro de certificado
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Para um certificado de um servidor remoto
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### kernel_tx
+
+<Callout type="info">
+
+Suportado apenas em Linux 5.1 ou posterior; se possível, utilize um kernel mais recente.
+
+</Callout>
+
+<Callout type="info">
+
+Só é suportado o TLS 1.3.
+
+</Callout>
+
+<Callout type="warn">
+
+O kTLS TX só pode melhorar o desempenho quando `splice(2)` está disponível (ambas as extremidades têm de ser TCP ou TLS sem protocolos adicionais após o handshake); caso contrário, irá certamente reduzir o desempenho.
+
+</Callout>
+
+Ativa o suporte para a transmissão TLS do kernel.
+
+#### kernel_rx
+
+<Callout type="info">
+
+Suportado apenas em Linux 5.1 ou posterior; se possível, utilize um kernel mais recente.
+
+</Callout>
+
+<Callout type="info">
+
+Só é suportado o TLS 1.3.
+
+</Callout>
+
+<Callout type="error">
+
+O kTLS RX irá certamente reduzir o desempenho mesmo que `splice(2)` esteja em utilização, pelo que não é recomendado ativá-lo.
+
+</Callout>
+
+Ativa o suporte para a receção TLS do kernel.
+
+#### handshake_timeout
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+Tempo limite do handshake TLS, no formato Duration do Go.
+
+Por predefinição, é utilizado `15s`.
+
+#### certificate_provider
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+**Apenas servidor**
+
+Uma cadeia ou um objeto.
+
+Quando é uma cadeia, a etiqueta de um [fornecedor de certificados](/configuration/shared/certificate-provider/) partilhado.
+
+Quando é um objeto, um fornecedor de certificados inline. Consulte [Fornecedor de certificados](/configuration/shared/certificate-provider/) para ver os tipos e campos disponíveis.
+
+## Suporte para TLS personalizado [#custom-tls-support]
+
+<Callout type="info" title="Suporte para QUIC">
+
+No QUIC, só é suportado o ECH.
+
+</Callout>
+
+#### utls
+
+**Apenas cliente**
+
+<Callout type="error" title="Não recomendado">
+
+Os investigadores têm descoberto repetidamente vulnerabilidades de identificação por impressão digital no uTLS.
+
+O uTLS é uma biblioteca Go que tenta imitar as impressões digitais TLS dos navegadores copiando a
+estrutura do ClientHello. No entanto, os navegadores utilizam pilhas TLS completamente diferentes
+(o Chrome utiliza BoringSSL, o Firefox utiliza NSS) com comportamentos de implementação distintos
+que não podem ser reproduzidos simplesmente copiando o formato do handshake, o que possibilita a deteção.
+Além disso, a biblioteca não tem manutenção ativa e tem código de fraca qualidade,
+o que a torna inadequada para contornar a censura.
+
+Para resistir à identificação por impressão digital TLS, utilize antes o [NaiveProxy](/configuration/inbound/naive/).
+
+</Callout>
+
+O uTLS é um fork de "crypto/tls" que proporciona resistência à identificação por impressão digital do ClientHello.
+
+Valores de impressão digital disponíveis:
+
+<Callout type="warn" title="Removido desde o sing-box 1.10.0">
+
+Algumas impressões digitais antigas do Chrome foram removidas e passam a recorrer a chrome:
+
+- ❌ chrome_psk
+- ❌ chrome_psk_shuffle
+- ❌ chrome_padding_psk_shuffle
+- ❌ chrome_pq
+- ❌ chrome_pq_psk
+
+</Callout>
+
+* chrome
+* firefox
+* edge
+* safari
+* 360
+* qq
+* ios
+* android
+* random
+* randomized
+
+Se estiver vazio, é utilizada a impressão digital do Chrome.
+
+### Campos de ECH [#ech-fields]
+
+O ECH (Encrypted Client Hello) é uma extensão do TLS que permite ao cliente encriptar a primeira parte da mensagem
+ClientHello.
+
+A chave e a configuração do ECH podem ser geradas com `sing-box generate ech-keypair`.
+
+#### pq_signature_schemes_enabled
+
+<Callout type="error" title="Obsoleto no sing-box 1.12.0">
+
+`pq_signature_schemes_enabled` foi descontinuado no sing-box 1.12.0 e removido no sing-box 1.13.0.
+
+</Callout>
+
+Ativa o suporte para esquemas de assinatura pós-quânticos nos certificados da outra parte.
+
+#### dynamic_record_sizing_disabled
+
+<Callout type="error" title="Obsoleto no sing-box 1.12.0">
+
+`dynamic_record_sizing_disabled` foi descontinuado no sing-box 1.12.0 e removido no sing-box 1.13.0.
+
+</Callout>
+
+Desativa o dimensionamento adaptativo dos registos TLS.
+
+Quando true, é sempre utilizado o maior tamanho possível de registo TLS.  
+Quando false, o tamanho dos registos TLS pode ser ajustado para tentar melhorar a latência.
+
+#### key
+
+**Apenas servidor**
+
+Array de linhas da chave ECH, no formato PEM.
+
+#### key_path
+
+**Apenas servidor**
+
+<Callout type="info">
+
+É recarregado automaticamente se o ficheiro for modificado.
+
+</Callout>
+
+O caminho da chave ECH, no formato PEM.
+
+#### config
+
+**Apenas cliente**
+
+Array de linhas da configuração do ECH, no formato PEM.
+
+Se estiver vazio, é feita uma tentativa de carregamento a partir do DNS.
+
+#### config_path
+
+**Apenas cliente**
+
+O caminho da configuração do ECH, no formato PEM.
+
+Se estiver vazio, é feita uma tentativa de carregamento a partir do DNS.
+
+#### query_server_name
+
+**Apenas cliente**
+
+Substitui o nome de domínio utilizado nas consultas de registos HTTPS do ECH.
+
+Se estiver vazio, é utilizado `server_name` nas consultas.
+
+#### fragment
+
+**Apenas cliente**
+
+Fragmenta os handshakes TLS para contornar firewalls.
+
+Esta funcionalidade destina-se a contornar firewalls simples baseadas na **correspondência de pacotes em texto simples**
+e não deve ser utilizada para contornar censura real.
+
+Devido ao fraco desempenho, experimente primeiro `record_fragment` e aplique apenas a nomes de servidor que se saiba estarem bloqueados.
+
+Em Linux, nas plataformas Apple e em Windows (requer privilégios de administrador),
+o tempo de espera pode ser detetado automaticamente. Caso contrário, recorre a
+esperar um tempo fixo especificado por `fragment_fallback_delay`.
+
+Além disso, se o tempo de espera real for inferior a 20 ms, também recorre a esperar um tempo fixo,
+uma vez que se considera que o destino é local ou está atrás de um proxy transparente.
+
+#### fragment_fallback_delay
+
+**Apenas cliente**
+
+O valor de recurso utilizado quando a segmentação TLS não consegue determinar automaticamente o tempo de espera.
+
+Por predefinição, é utilizado `500ms`.
+
+#### record_fragment
+
+**Apenas cliente**
+
+Fragmenta o handshake TLS em vários registos TLS para contornar firewalls.
+
+#### spoof
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+**Apenas cliente**
+
+<Callout type="info">
+
+Suportado apenas em Linux, macOS e Windows, e requer privilégios elevados.
+
+</Callout>
+
+Injeta um TLS ClientHello forjado com um SNI da lista de permitidos antes do real,
+para enganar equipamentos intermédios de filtragem por SNI que permitem nomes de anfitrião específicos.
+
+Requer `CAP_NET_RAW` e `CAP_NET_ADMIN` em Linux, root em macOS e
+Administrador em Windows. O Windows em ARM64 não é suportado.
+
+#### spoof_method
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+**Apenas cliente**
+
+Como o segmento forjado é rejeitado pelo servidor real.
+
+| Valor                      | Comportamento                                                                                                  |
+|----------------------------|----------------------------------------------------------------------------------------------------------------|
+| `wrong-sequence` (predefinição) | O número de sequência TCP do segmento forjado é colocado antes da janela de receção do servidor.          |
+| `wrong-checksum`           | A soma de verificação TCP do segmento forjado é deliberadamente inválida.                                                     |
+| `wrong-ack`                | O número de confirmação TCP do segmento forjado é colocado antes da janela de envio do servidor.                      |
+| `wrong-md5`                | O segmento forjado inclui uma opção de assinatura TCP-MD5.                                                         |
+| `wrong-timestamp`          | O segmento forjado inclui uma marca temporal TCP antedatada. Apenas Linux/Windows; não suportado em macOS.              |
+
+### Campos de ACME [#acme-fields]
+
+<Callout type="error" title="Obsoleto no sing-box 1.14.0">
+
+As opções de ACME inline estão obsoletas no sing-box 1.14.0 e serão removidas no sing-box 1.16.0; consulte [Migração](/migration/#migrate-inline-acme-to-certificate-provider).
+
+</Callout>
+
+#### domain
+
+Lista de domínios.
+
+Se estiver vazio, o ACME é desativado.
+
+#### data_directory
+
+O diretório onde são guardados os dados do ACME.
+
+Se estiver vazio, é utilizado `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic`.
+
+#### default_server_name
+
+Nome do servidor a utilizar na escolha de um certificado se o campo ServerName do ClientHello estiver vazio.
+
+#### email
+
+O endereço de e-mail a utilizar ao criar ou selecionar uma conta existente no servidor ACME
+
+#### provider
+
+O fornecedor de AC ACME a utilizar.
+
+| Valor                   | Fornecedor    |
+|-------------------------|---------------|
+| `letsencrypt` (predefinição) | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | Personalizado |
+
+#### disable_http_challenge
+
+Desativa todos os desafios HTTP.
+
+#### disable_tls_alpn_challenge
+
+Desativa todos os desafios TLS-ALPN
+
+#### alternative_http_port
+
+A porta alternativa a utilizar no desafio HTTP do ACME; se não estiver vazia, esta porta é utilizada em vez da 80 para iniciar
+um serviço de escuta para o desafio HTTP.
+
+#### alternative_tls_port
+
+A porta alternativa a utilizar no desafio TLS-ALPN do ACME; o sistema tem de reencaminhar a 443 para esta porta para que o desafio
+tenha êxito.
+
+#### external_account
+
+O EAB (External Account Binding) contém as informações necessárias para associar ou mapear uma conta ACME a outra conta conhecida
+pela AC.
+
+As associações de contas externas são "utilizadas para associar uma conta ACME a uma conta existente num sistema que não é ACME, como
+uma base de dados de clientes da AC.
+
+Para ativar a associação de contas ACME, a AC que opera o servidor ACME tem de fornecer ao cliente ACME uma chave MAC e um
+identificador de chave, através de algum mecanismo externo ao ACME. §7.3.4
+
+#### external_account.key_id
+
+O identificador da chave.
+
+#### external_account.mac_key
+
+A chave MAC.
+
+#### dns01_challenge
+
+Campo do desafio DNS01 do ACME. Se estiver configurado, os outros métodos de desafio são desativados.
+
+Consulte [Campos do desafio DNS01](/configuration/shared/dns01_challenge/) para obter mais detalhes.
+
+### Campos do Reality [#reality-fields]
+
+#### handshake
+
+**Apenas servidor**
+
+**Obrigatório**
+
+Endereço do servidor de handshake e [Campos de marcação](/configuration/shared/dial/).
+
+#### private_key
+
+**Apenas servidor**
+
+**Obrigatório**
+
+Chave privada, gerada com `sing-box generate reality-keypair`.
+
+#### public_key
+
+**Apenas cliente**
+
+**Obrigatório**
+
+Chave pública, gerada com `sing-box generate reality-keypair`.
+
+#### short_id
+
+**Obrigatório**
+
+Uma cadeia hexadecimal de zero a oito dígitos.
+
+#### max_time_difference
+
+**Apenas servidor**
+
+A diferença de tempo máxima entre o servidor e o cliente.
+
+Se estiver vazio, a verificação é desativada.

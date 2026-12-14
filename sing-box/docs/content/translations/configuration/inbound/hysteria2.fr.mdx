@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="Modifications dans sing-box 1.14.0">
+
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="Modifications dans sing-box 1.11.0">
+
+- ⚠️ [masquerade](#masquerade)
+- ⚠️ [ignore_client_bandwidth](#ignore_client_bandwidth)
+
+</Callout>
+
+### Structure
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-in",
+  
+  ... // Champs d’écoute
+
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "users": [
+    {
+      "name": "tobyxdd",
+      "password": "goofy_ahh_password"
+    }
+  ],
+  "ignore_client_bandwidth": false,
+  "tls": {},
+
+  ... // Champs QUIC
+
+  "masquerade": "", // ou {}
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "stun_domain_resolver": "", // ou {}
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  }
+}
+```
+
+<Callout type="warn" title="Différence avec Hysteria2 officiel">
+
+Le programme officiel prend en charge une méthode d’authentification appelée **userpass**,
+qui utilise en fait la combinaison `<username>:<password>` comme mot de passe réel,
+alors que sing-box ne fournit pas cet alias.
+Pour utiliser sing-box avec le programme officiel, vous devez renseigner cette combinaison comme mot de passe réel.
+
+</Callout>
+
+### Champs d’écoute [#listen-fields]
+
+Voir [Champs d’écoute](/configuration/shared/listen/) pour plus de détails.
+
+### Champs [#fields]
+
+#### up_mbps, down_mbps
+
+Bande passante maximale, en Mbps.
+
+Aucune limite si ce champ est vide.
+
+Incompatible avec `ignore_client_bandwidth`.
+
+#### obfs.type
+
+Type d’obfuscation du trafic QUIC : `salamander` ou `gecko`.
+
+Désactivé si ce champ est vide.
+
+#### obfs.password
+
+Mot de passe d’obfuscation du trafic QUIC.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="Depuis sing-box 1.14.0" />
+
+Taille minimale des paquets transmis, en octets. Gecko uniquement.
+
+`512` est utilisé par défaut.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="Depuis sing-box 1.14.0" />
+
+Taille maximale des paquets transmis, en octets. Gecko uniquement.
+
+`1200` est utilisé par défaut.
+
+#### users
+
+Utilisateurs Hysteria2
+
+#### users.password
+
+Mot de passe d’authentification
+
+#### ignore_client_bandwidth
+
+*Lorsque `up_mbps` et `down_mbps` ne sont pas définis* :
+
+Demande aux clients d’utiliser le contrôle de congestion BBR au lieu du contrôle de congestion Hysteria.
+
+*Lorsque `up_mbps` et `down_mbps` sont définis* :
+
+Interdit aux clients d’utiliser le contrôle de congestion BBR.
+
+#### tls
+
+**Obligatoire**
+
+Configuration TLS ; voir [TLS](/configuration/shared/tls/#inbound).
+
+### Champs QUIC [#quic-fields]
+
+Voir [Champs QUIC](/configuration/shared/quic/) pour plus de détails.
+
+#### masquerade
+
+Comportement du serveur HTTP3 (configuration sous forme de chaîne d’URL) en cas d’échec de l’authentification.
+
+| Schéma       | Exemple                 | Description        |
+|--------------|-------------------------|--------------------|
+| `file`       | `file:///var/www`       | Comme serveur de fichiers |
+| `http/https` | `http://127.0.0.1:8080` | Comme proxy inverse |
+
+Incompatible avec `masquerade.type`.
+
+Une page 404 est renvoyée si masquerade n’est pas configuré.
+
+#### masquerade.type
+
+Comportement du serveur HTTP3 (configuration sous forme d’objet) en cas d’échec de l’authentification.
+
+| Type     | Description                 | Champs                              |
+|----------|-----------------------------|-------------------------------------|
+| `file`   | Comme serveur de fichiers   | `directory`                         |
+| `proxy`  | Comme proxy inverse         | `url`, `rewrite_host`               |
+| `string` | Répond avec une réponse fixe | `status_code`, `headers`, `content` |
+
+Incompatible avec `masquerade`.
+
+Une page 404 est renvoyée si masquerade n’est pas configuré.
+
+#### masquerade.directory
+
+Répertoire racine du serveur de fichiers.
+
+#### masquerade.url
+
+URL cible du proxy inverse.
+
+#### masquerade.rewrite_host
+
+Réécrit l’en-tête `Host` avec l’URL cible.
+
+#### masquerade.status_code
+
+Code d’état de la réponse fixe.
+
+#### masquerade.headers
+
+En-têtes de la réponse fixe.
+
+#### masquerade.content
+
+Contenu de la réponse fixe.
+
+#### bbr_profile
+
+<Callout type="info" title="Depuis sing-box 1.14.0" />
+
+Profil de l’algorithme de contrôle de congestion BBR : `conservative`, `standard` ou `aggressive`.
+
+`standard` est utilisé par défaut.
+
+#### brutal_debug
+
+Active la journalisation des informations de débogage du contrôle de congestion Hysteria Brutal.
+
+#### realm
+
+<Callout type="info" title="Depuis sing-box 1.14.0" />
+
+Enregistre cet entrant auprès d’un service de rendez-vous Hysteria Realm pour permettre la traversée de NAT.
+
+Voir [Hysteria Realm](/configuration/service/hysteria-realm/) pour le service de rendez-vous.
+
+#### realm.server_url
+
+**Obligatoire**
+
+URL du service de rendez-vous Realm.
+
+#### realm.token
+
+Jeton Bearer du realm. Doit correspondre à l’un des `users[].token` configurés sur le realm.
+
+#### realm.realm_id
+
+**Obligatoire**
+
+Identifiant d’emplacement sur le realm.
+
+1 à 64 caractères, doit correspondre à `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`.
+
+Les sortants doivent utiliser le même `realm_id` pour trouver ce serveur.
+
+#### realm.stun_servers
+
+**Obligatoire**
+
+Liste des serveurs STUN (`host` ou `host:port`) utilisés pour découvrir les adresses publiques.
+
+#### realm.stun_domain_resolver
+
+Définit le résolveur de domaine à utiliser pour résoudre les noms de domaine des serveurs STUN.
+
+Cette option utilise le même format que l’[action de règle DNS route](/configuration/dns/rule_action/#route), sans le champ `action`.
+
+Définir directement cette option sur une chaîne équivaut à définir le champ `server` de ces options.
+
+Si ce champ est vide, le résolveur de domaine par défaut est utilisé.
+
+#### realm.ip_version
+
+Restreint les connexions realm (STUN, perçage de trous et chemin QUIC résultant) à une seule version IP.
+
+`4` ou `6`. Les deux sont utilisées si ce champ est vide.
+
+L’adresse `listen` doit être compatible avec la version sélectionnée.
+
+#### realm.port_mapping
+
+Maintient une redirection de port UDP sur la passerelle locale via UPnP ou NAT-PMP.
+
+Améliore la fiabilité du perçage de trous derrière les passerelles qui le prennent en charge.
+
+Nécessite IPv4 : incompatible avec `"ip_version": 6`.
+
+#### realm.port_mapping.enabled
+
+Active la redirection de port.
+
+#### realm.port_mapping.timeout
+
+Délai d’expiration des opérations de découverte de la passerelle et de redirection.
+
+`10s` est utilisé par défaut.
+
+#### realm.port_mapping.lifetime
+
+Durée du bail de la redirection.
+
+`10m` est utilisé par défaut.
+
+#### realm.http_client
+
+Client HTTP utilisé pour communiquer avec le realm.
+
+Voir [Client HTTP](/configuration/shared/http-client/) pour plus de détails.

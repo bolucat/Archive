@@ -1,0 +1,124 @@
+---
+title: TUIC
+---
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "2DD61D93-75D8-4DA4-AC0E-6AECE7EAC365",
+  "password": "hello",
+  "congestion_control": "cubic",
+  "udp_relay_mode": "native",
+  "udp_over_stream": false,
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "network": "tcp",
+  "tls": {},
+
+  ... // فیلدهای QUIC
+
+  ... // فیلدهای Dial
+}
+```
+
+### فیلدها [#fields]
+
+#### server
+
+**الزامی**
+
+آدرس سرور.
+
+#### server_port
+
+**الزامی**
+
+پورت سرور.
+
+#### uuid
+
+**الزامی**
+
+uuid کاربر TUIC
+
+#### password
+
+گذرواژهٔ کاربر TUIC
+
+#### congestion_control
+
+الگوریتم کنترل ازدحام QUIC
+
+یکی از: `cubic`، `new_reno`، `bbr`
+
+به‌طور پیش‌فرض از `cubic` استفاده می‌شود.
+
+#### udp_relay_mode
+
+حالت رله بستهٔ UDP
+
+| حالت   | توضیح                                                                    |
+|:-------|:-------------------------------------------------------------------------|
+| native | ویژگی‌های بومی UDP                                                       |
+| quic   | رله بدون اتلاف UDP با استفاده از جریان‌های QUIC، با سربار اضافی            |
+
+به‌طور پیش‌فرض از `native` استفاده می‌شود.
+
+با `udp_over_stream` تداخل دارد.
+
+#### udp_over_stream
+
+این نسخهٔ TUIC از [پروتکل UDP over TCP](/configuration/shared/udp-over-tcp/) است که برای ارائهٔ حالت رله UDP مبتنی بر
+جریان QUIC طراحی شده، حالتی که TUIC ارائه نمی‌کند. از آنجا که این یک پروتکل افزوده است، باید از sing-box یا
+برنامهٔ دیگری که با این پروتکل سازگار است به‌عنوان سرور استفاده کنید.
+
+این حالت در یک سناریوی پراکسی UDP معمولی هیچ اثر مثبتی ندارد و فقط باید برای رله ترافیک UDP جریانی
+(اساساً جریان‌های QUIC) به کار رود.
+
+با `udp_relay_mode` تداخل دارد.
+
+#### zero_rtt_handshake
+
+فعال کردن handshake اتصال QUIC با 0-RTT در سمت کلاینت  
+این گزینه تأثیر چندانی بر کارایی ندارد، زیرا پروتکل به‌طور کامل multiplex شده است  
+
+<Callout type="warn">
+
+غیرفعال کردن آن اکیداً توصیه می‌شود، زیرا در برابر حملات بازپخش آسیب‌پذیر است.
+[Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones) را ببینید
+
+</Callout>
+
+#### heartbeat
+
+فاصلهٔ ارسال بسته‌های heartbeat برای زنده نگه داشتن اتصال
+
+به‌طور پیش‌فرض از `10s` استفاده می‌شود.
+
+#### network
+
+شبکهٔ فعال
+
+یکی از `tcp` `udp`.
+
+به‌طور پیش‌فرض هر دو فعال‌اند.
+
+#### tls
+
+**الزامی**
+
+پیکربندی TLS؛ [TLS](/configuration/shared/tls/#outbound) را ببینید.
+
+### فیلدهای QUIC [#quic-fields]
+
+برای جزئیات، [فیلدهای QUIC](/configuration/shared/quic/) را ببینید.
+
+### فیلدهای Dial [#dial-fields]
+
+برای جزئیات، [فیلدهای Dial](/configuration/shared/dial/) را ببینید.

@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+`socks`-outbound er en socks4/socks4a/socks5-klient.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // Dial-felter
+}
+```
+
+### Felter [#fields]
+
+#### server
+
+**Påkrævet**
+
+Serveradressen.
+
+#### server_port
+
+**Påkrævet**
+
+Serverporten.
+
+#### version
+
+SOCKS-version, en af `4` `4a` `5`.
+
+SOCKS5 bruges som standard.
+
+#### username
+
+SOCKS-brugernavn.
+
+#### password
+
+SOCKS5-adgangskode.
+
+#### network
+
+Aktiveret netværk
+
+En af `tcp` `udp`.
+
+Begge er aktiveret som standard.
+
+#### udp_over_tcp
+
+Indstillinger for UDP over TCP-protokollen.
+
+Se [UDP Over TCP](/configuration/shared/udp-over-tcp/) for detaljer.
+
+### Dial-felter [#dial-fields]
+
+Se [Dial-felter](/configuration/shared/dial/) for detaljer.

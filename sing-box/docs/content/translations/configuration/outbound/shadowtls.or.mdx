@@ -1,0 +1,60 @@
+---
+title: ShadowTLS
+---
+
+### ଗଠନ
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "tls": {},
+
+  ... // ଡାଏଲ୍ ଫିଲ୍ଡଗୁଡ଼ିକ
+}
+```
+
+### ଫିଲ୍ଡଗୁଡ଼ିକ
+
+#### server
+
+**ଆବଶ୍ୟକ**
+
+ସର୍ଭର ଠିକଣା।
+
+#### server_port
+
+**ଆବଶ୍ୟକ**
+
+ସର୍ଭର ପୋର୍ଟ।
+
+#### version
+
+ShadowTLS ପ୍ରୋଟୋକଲ୍ ସଂସ୍କରଣ।
+
+| ମୂଲ୍ୟ         | ପ୍ରୋଟୋକଲ୍ ସଂସ୍କରଣ                                                                        |
+|---------------|-----------------------------------------------------------------------------------------|
+| `1` (ଡିଫଲ୍ଟ) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2`           | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3`           | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+ପାସୱାର୍ଡ ସେଟ୍ କରନ୍ତୁ।
+
+କେବଳ ShadowTLS v2/v3 ପ୍ରୋଟୋକଲ୍‌ରେ ଉପଲବ୍ଧ।
+
+#### tls
+
+**ଆବଶ୍ୟକ**
+
+TLS କନଫିଗରେସନ୍, [TLS](/configuration/shared/tls/#ଆଉଟବାଉଣ୍ଡ) ଦେଖନ୍ତୁ।
+
+### ଡାଏଲ୍ ଫିଲ୍ଡଗୁଡ଼ିକ
+
+ବିବରଣୀ ପାଇଁ [ଡାଏଲ୍ ଫିଲ୍ଡଗୁଡ଼ିକ](/configuration/shared/dial/) ଦେଖନ୍ତୁ।

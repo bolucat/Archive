@@ -1,0 +1,80 @@
+---
+title: Cloudflare Origin CA
+---
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+### Structură [#structure]
+
+```json
+{
+  "type": "cloudflare-origin-ca",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "api_token": "",
+  "origin_ca_key": "",
+  "request_type": "",
+  "requested_validity": 0,
+  "http_client": "" // sau {}
+}
+```
+
+### Câmpuri [#fields]
+
+#### domain
+
+**Obligatoriu**
+
+Listă de nume de domenii sau nume de domenii wildcard de inclus în certificat.
+
+#### data_directory
+
+Directorul rădăcină utilizat pentru stocarea certificatului emis, a cheii private și a metadatelor.
+
+Dacă este gol, sing-box folosește același director implicit de date ca furnizorul de certificate ACME:
+`$XDG_DATA_HOME/certmagic` sau `$HOME/.local/share/certmagic`.
+
+#### api_token
+
+Jeton Cloudflare API utilizat pentru crearea certificatului.
+
+Obțineți sau creați unul în [Cloudflare Dashboard > My Profile > API Tokens](https://dash.cloudflare.com/profile/api-tokens).
+
+Necesită permisiunea `Zone / SSL and Certificates / Edit`.
+
+Intră în conflict cu `origin_ca_key`.
+
+#### origin_ca_key
+
+Cheie Cloudflare Origin CA.
+
+Obțineți-o din [Cloudflare Dashboard > My Profile > API Tokens > API Keys > Origin CA Key](https://dash.cloudflare.com/profile/api-tokens).
+
+Intră în conflict cu `api_token`.
+
+#### request_type
+
+Tipul de semnătură solicitat de la Cloudflare.
+
+| Valoare              | Tip         |
+|----------------------|-------------|
+| `origin-rsa`         | RSA         |
+| `origin-ecc`         | ECDSA P-256 |
+
+Dacă este gol, se folosește `origin-rsa`.
+
+#### requested_validity
+
+Valabilitatea solicitată a certificatului în zile.
+
+Valori disponibile: `7`, `30`, `90`, `365`, `730`, `1095`, `5475`.
+
+Dacă este gol, se folosesc `5475` de zile (15 ani).
+
+#### http_client
+
+Clientul HTTP pentru toate solicitările HTTP ale furnizorului.
+
+Consultați [Câmpuri client HTTP](/configuration/shared/http-client/) pentru detalii.

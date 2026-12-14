@@ -1,0 +1,43 @@
+---
+title: Polia HTTP2
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+### Štruktúra [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### Polia [#fields]
+
+#### idle_timeout
+
+Časový limit nečinného spojenia vo formáte Duration jazyka Go.
+
+#### keep_alive_period
+
+Interval keep-alive vo formáte Duration jazyka Go.
+
+#### stream_receive_window
+
+Veľkosť prijímacieho okna riadenia toku HTTP2 na úrovni streamu.
+
+Prijíma formát veľkosti pamäte, napr. `"64 MB"`.
+
+#### connection_receive_window
+
+Veľkosť prijímacieho okna riadenia toku HTTP2 na úrovni spojenia.
+
+Prijíma formát veľkosti pamäte, napr. `"64 MB"`.
+
+#### max_concurrent_streams
+
+Maximálny počet súbežných streamov na spojenie.

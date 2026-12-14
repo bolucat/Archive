@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="sing-box 1.11.0 માં અપ્રચલિત">
+
+લેગસી વિશેષ આઉટબાઉન્ડ અપ્રચલિત છે અને sing-box 1.13.0 માં દૂર કરાશે, [સ્થાનાંતરણ](/migration/#migrate-legacy-special-outbounds-to-rule-actions) જુઓ.
+
+</Callout>
+
+`dns` આઉટબાઉન્ડ એ આંતરિક DNS સર્વર છે.
+
+### માળખું [#structure]
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+DNS આઉટબાઉન્ડ દ્વારા કોઈ આઉટબાઉન્ડ કનેક્શન બનાવવામાં આવતું નથી, તમામ વિનંતીઓ આંતરિક રીતે સંભાળાય છે.
+
+</Callout>
+
+### ફીલ્ડ [#fields]
+
+કોઈ ફીલ્ડ નથી.

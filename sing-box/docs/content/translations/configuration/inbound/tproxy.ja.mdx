@@ -1,0 +1,48 @@
+---
+title: TProxy
+---
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info">
+
+Linuxでのみサポートされています。
+
+</Callout>
+
+### 構造
+
+```json
+{
+  "type": "tproxy",
+  "tag": "tproxy-in",
+
+  ... // リッスンフィールド
+
+  "network": "udp",
+
+  ... // UDP NATフィールド
+}
+```
+
+### リッスンフィールド
+
+詳細は[リッスンフィールド](/configuration/shared/listen/)を参照してください。
+
+### フィールド
+
+#### network
+
+リッスンするネットワーク。`tcp`、`udp`のいずれかです。
+
+空の場合は両方を使用します。
+
+### UDP NATフィールド
+
+詳細は[UDP NATフィールド](/configuration/shared/udp-nat/)を参照してください。

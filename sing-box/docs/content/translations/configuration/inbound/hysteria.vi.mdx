@@ -1,0 +1,130 @@
+---
+title: Hysteria
+---
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-in",
+  
+  ... // Trường Listen
+
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+
+  "users": [
+    {
+      "name": "sekai",
+      "auth": "",
+      "auth_str": "password"
+    }
+  ],
+  
+  "tls": {},
+
+  ... // Trường QUIC
+
+  // Không còn khuyến nghị sử dụng
+
+  "recv_window_conn": 0,
+  "recv_window_client": 0,
+  "max_conn_client": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### Trường Listen [#listen-fields]
+
+Xem [Trường Listen](/configuration/shared/listen/) để biết chi tiết.
+
+### Các trường [#fields]
+
+#### up, down
+
+**Bắt buộc**
+
+Định dạng: `[Số nguyên] [Đơn vị]` ví dụ `100 Mbps, 640 KBps, 2 Gbps`
+
+Các đơn vị được hỗ trợ (phân biệt chữ hoa chữ thường, b = bit, B = byte, 8b=1B):
+
+    bps (bit trên giây)
+    Bps (byte trên giây)
+    Kbps (kilobit trên giây)
+    KBps (kilobyte trên giây)
+    Mbps (megabit trên giây)
+    MBps (megabyte trên giây)
+    Gbps (gigabit trên giây)
+    GBps (gigabyte trên giây)
+    Tbps (terabit trên giây)
+    TBps (terabyte trên giây)
+
+#### up_mbps, down_mbps
+
+**Bắt buộc**
+
+`up, down` tính bằng Mbps.
+
+#### obfs
+
+Mật khẩu làm nhiễu.
+
+#### users
+
+Người dùng Hysteria.
+
+#### users.auth
+
+Mật khẩu xác thực, ở dạng base64.
+
+#### users.auth_str
+
+Mật khẩu xác thực.
+
+#### tls
+
+**Bắt buộc**
+
+Cấu hình TLS, xem [TLS](/configuration/shared/tls/#inbound).
+
+### Trường QUIC [#quic-fields]
+
+Xem [Trường QUIC](/configuration/shared/quic/) để biết chi tiết.
+
+### Các trường đã ngừng hỗ trợ [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.14.0">
+
+Sử dụng trường QUIC `stream_receive_window` thay thế.
+
+</Callout>
+
+#### recv_window_client
+
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.14.0">
+
+Sử dụng trường QUIC `connection_receive_window` thay thế.
+
+</Callout>
+
+#### max_conn_client
+
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.14.0">
+
+Sử dụng trường QUIC `max_concurrent_streams` thay thế.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.14.0">
+
+Sử dụng trường QUIC `disable_path_mtu_discovery` thay thế.
+
+</Callout>

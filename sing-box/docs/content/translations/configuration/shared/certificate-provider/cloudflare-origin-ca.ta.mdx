@@ -1,0 +1,79 @@
+---
+title: Cloudflare Origin CA
+---
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "type": "cloudflare-origin-ca",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "api_token": "",
+  "origin_ca_key": "",
+  "request_type": "",
+  "requested_validity": 0,
+  "http_client": "" // அல்லது {}
+}
+```
+
+### புலங்கள் [#fields]
+
+#### domain
+
+**அவசியம்**
+
+சான்றிதழில் சேர்க்க வேண்டிய டொமைன் பெயர்கள் அல்லது வைல்ட்கார்டு டொமைன் பெயர்களின் பட்டியல்.
+
+#### data_directory
+
+வழங்கப்பட்ட சான்றிதழ், தனிப்பட்ட விசை மற்றும் மெட்டாடேட்டாவைச் சேமிக்கப் பயன்படும் மூலக் கோப்பகம்.
+
+காலியாக இருந்தால், ACME சான்றிதழ் வழங்குநரின் அதே இயல்புநிலைத் தரவுக் கோப்பகத்தை sing-box பயன்படுத்தும்: `$XDG_DATA_HOME/certmagic` அல்லது `$HOME/.local/share/certmagic`.
+
+#### api_token
+
+சான்றிதழை உருவாக்கப் பயன்படும் Cloudflare API டோக்கன்.
+
+[Cloudflare Dashboard > My Profile > API Tokens](https://dash.cloudflare.com/profile/api-tokens) இல் ஒன்றைப் பெறவும் அல்லது உருவாக்கவும்.
+
+`Zone / SSL and Certificates / Edit` அனுமதி தேவை.
+
+`origin_ca_key` உடன் முரண்படுகிறது.
+
+#### origin_ca_key
+
+Cloudflare Origin CA விசை.
+
+[Cloudflare Dashboard > My Profile > API Tokens > API Keys > Origin CA Key](https://dash.cloudflare.com/profile/api-tokens) இல் இதைப் பெறவும்.
+
+`api_token` உடன் முரண்படுகிறது.
+
+#### request_type
+
+Cloudflare இலிருந்து கோர வேண்டிய கையொப்ப வகை.
+
+| மதிப்பு        | வகை         |
+|----------------|-------------|
+| `origin-rsa`   | RSA         |
+| `origin-ecc`   | ECDSA P-256 |
+
+காலியாக இருந்தால் `origin-rsa` பயன்படுத்தப்படும்.
+
+#### requested_validity
+
+கோரப்படும் சான்றிதழ் செல்லுபடியாகும் காலம், நாட்களில்.
+
+கிடைக்கும் மதிப்புகள்: `7`, `30`, `90`, `365`, `730`, `1095`, `5475`.
+
+காலியாக இருந்தால் `5475` நாட்கள் (15 ஆண்டுகள்) பயன்படுத்தப்படும்.
+
+#### http_client
+
+வழங்குநரின் அனைத்து HTTP கோரிக்கைகளுக்கும் பயன்படும் HTTP கிளையன்ட்.
+
+விவரங்களுக்கு [HTTP கிளையன்ட் புலங்கள்](/configuration/shared/http-client/) ஐப் பார்க்கவும்.

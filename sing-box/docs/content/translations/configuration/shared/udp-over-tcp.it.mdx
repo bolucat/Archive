@@ -1,0 +1,90 @@
+---
+title: UDP over TCP
+---
+
+<Callout type="warn">
+
+È un protocollo proprietario creato da SagerNet, non fa parte di shadowsocks.
+
+</Callout>
+
+Il protocollo UDP over TCP serve a trasmettere pacchetti UDP tramite TCP.
+
+### Struttura [#structure]
+
+```json
+{
+  "enabled": true,
+  "version": 2
+}
+```
+
+<Callout type="info">
+
+La struttura può essere sostituita da un valore booleano quando la versione non è specificata.
+
+</Callout>
+
+### Campi [#fields]
+
+#### enabled
+
+Abilita il protocollo UDP over TCP.
+
+#### version
+
+La versione del protocollo, `1` o `2`.
+
+Per impostazione predefinita viene usata la 2.
+
+### Supporto nelle applicazioni [#application-support]
+
+| Progetto     | UoT v1               | UoT v2               |
+|--------------|----------------------|----------------------|
+| sing-box     | v0 (2022/08/11)      | v1.2-beta9           |
+| Clash.Meta   | v1.12.0 (2022/07/02) | v1.14.3 (2023/03/31) |
+| Shadowrocket | v2.2.12 (2022/08/13) | /                    |
+
+### Dettagli del protocollo [#protocol-details]
+
+#### Versione 1 del protocollo [#protocol-version-1]
+
+Il client richiede l’indirizzo magico al protocollo proxy di livello superiore per indicare la richiesta: `sp.udp-over-tcp.arpa`
+
+#### Formato dello stream [#stream-format]
+
+| ATYP | indirizzo | porta | lunghezza | dati |
+|------|----------|-------|--------|----------|
+| u8   | variabile | u16be | u16be  | variabile |
+
+**ATYP / indirizzo / porta**: usa il formato degli indirizzi SOCKS, ma con tipi di indirizzo diversi:
+
+| ATYP   | Tipo di indirizzo |
+|--------|--------------|
+| `0x00` | Indirizzo IPv4 |
+| `0x01` | Indirizzo IPv6 |
+| `0x02` | Nome di dominio |
+
+#### Versione 2 del protocollo [#protocol-version-2]
+
+La versione 2 del protocollo usa un nuovo indirizzo magico: `sp.v2.udp-over-tcp.arpa`
+
+##### Formato della richiesta [#request-format]
+
+| isConnect | ATYP | indirizzo | porta |
+|-----------|------|----------|-------|
+| u8        | u8   | variabile | u16be |
+
+**isConnect**: imposta a 1 per indicare che lo stream usa il formato connect, a 0 per disabilitarlo.
+
+**ATYP / indirizzo / porta**: destinazione della richiesta, usa il formato degli indirizzi SOCKS.
+
+##### Formato dello stream connect [#connect-stream-format]
+
+| lunghezza | dati |
+|--------|----------|
+| u16be  | variabile |
+
+##### Formato dello stream non connect [#non-connect-stream-format]
+
+Identico al formato dello stream della versione 1 del protocollo.

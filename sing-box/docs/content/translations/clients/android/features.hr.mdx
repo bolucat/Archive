@@ -1,0 +1,86 @@
+---
+title: Značajke
+---
+
+#### Opcije sučelja
+
+* Prikaz brzine mreže u stvarnom vremenu u obavijesti
+
+#### Usluga
+
+SFA omogućuje pokretanje sing-boxa putem usluge ForegroundService ili VpnService (kada je potreban TUN).
+
+#### TUN
+
+SFA pruža neprivilegiranu implementaciju TUN-a putem Androidove usluge VpnService.
+
+| Opcija ulaznog TUN-a    | Dostupno         | Napomena           |
+|-------------------------|------------------|--------------------|
+| `interface_name`        | ❌ | Upravlja Android   |
+| `address`               | ✅ | /                  |
+| `mtu`                   | ✅ | /                  |
+| `auto_route`            | ✅ | /                  |
+| `strict_route`          | ❌ | Nije implementirano |
+| `route_address`         | ✅ | /                  |
+| `route_exclude_address` | ✅ | /                  |
+| `stack`                 | ✅ | /                  |
+| `include_interface`     | ❌ | Nema dopuštenja    |
+| `exclude_interface`     | ❌ | Nema dopuštenja    |
+| `include_uid`           | ❌ | Nema dopuštenja    |
+| `exclude_uid`           | ❌ | Nema dopuštenja    |
+| `include_android_user`  | ❌ | Nema dopuštenja    |
+| `include_package`       | ✅ | /                  |
+| `exclude_package`       | ✅ | /                  |
+| `platform`              | ✅ | /                  |
+
+| Opcija pravila usmjeravanja/DNS-a | Dostupno | Napomena                          |
+|-----------------------|------------------|-----------------------------------|
+| `process_name`        | ❌ | Nema dopuštenja                   |
+| `process_path`        | ❌ | Nema dopuštenja                   |
+| `process_path_regex`  | ❌ | Nema dopuštenja                   |
+| `package_name`        | ✅ | /                                 |
+| `package_name_regex`  | ✅ | /                                 |
+| `user`                | ❌ | Umjesto toga koristite `package_name` |
+| `user_id`             | ❌ | Umjesto toga koristite `package_name` |
+| `wifi_ssid`           | ✅ | Potrebno je dopuštenje za preciznu lokaciju |
+| `wifi_bssid`          | ✅ | Potrebno je dopuštenje za preciznu lokaciju |
+
+<Callout type="info" title="Verzija za Google Play">
+
+Google Play ne dopušta SFA-u korištenje dopuštenja `QUERY_ALL_PACKAGES`,
+pa verzija za Google Play zahtijeva Shizuku, Root ili Xposed za proxy po aplikaciji i pravila `package_name`.
+
+</Callout>
+
+<Callout type="info" title="Sustavski DNS">
+
+Standardne sustavske DNS upite na Androidu šalje `netd` u ime aplikacija,
+pa izvorna aplikacija nije vidljiva DNS pravilima; umjesto toga konfigurirajte `package_name` u `route.rules`.
+
+</Callout>
+
+### Nadjačavanje
+
+Nadjačava stavke konfiguracije profila vrijednostima specifičnima za platformu.
+
+#### Proxy po aplikaciji
+
+SFA vam omogućuje da u grafičkom sučelju odaberete popis Android aplikacija koje treba usmjeriti kroz proxy ili zaobići
+kako biste nadjačali stavke konfiguracije `include_package` i `exclude_package`.
+
+Konkretno, birač pruža i značajku skeniranja „kineskih aplikacija”, čime kineski korisnici dobivaju izvrsno
+iskustvo zaobilaženja aplikacija kojima proxy nije potreban. Budući da se značajke kineskih aplikacija ili SDK-ova
+skeniraju putem putanja dex klasa i drugih metoda, gotovo da neće biti propuštenih aplikacija.
+
+<Callout type="warn" title="Zaključavanje">
+
+Proxy po aplikaciji ne može se koristiti zajedno sa sustavskim opcijama *Uvijek uključen VPN* i *Blokiraj veze bez VPN-a* (zaključavanje),
+jer Android blokira mrežni pristup aplikacijama izuzetima iz VPN-a.
+Umjesto toga zaobiđite aplikacije pomoću `package_name` u `route.rules` i usmjerite ih na izlazni `direct`.
+
+</Callout>
+
+### Ostalo
+
+* Radni direktorij nalazi se u `/sdcard/Android/data/io.nekohasekai.sfa/files` (direktorij vanjskih datoteka)
+* Zapisnici rušenja arhiviraju se u `$working_directory/crash_reports`

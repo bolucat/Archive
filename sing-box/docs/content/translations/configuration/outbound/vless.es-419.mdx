@@ -1,0 +1,86 @@
+---
+title: VLESS
+---
+
+### Estructura
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "flow": "xtls-rprx-vision",
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "multiplex": {},
+  "transport": {},
+
+  ... // Campos de marcación
+}
+```
+
+### Campos
+
+#### server
+
+**Obligatorio**
+
+La dirección del servidor.
+
+#### server_port
+
+**Obligatorio**
+
+El puerto del servidor.
+
+#### uuid
+
+**Obligatorio**
+
+ID del usuario de VLESS.
+
+#### flow
+
+Subprotocolo de VLESS.
+
+Valores disponibles:
+
+* `xtls-rprx-vision`
+
+#### network
+
+Red habilitada
+
+`tcp` o `udp`.
+
+Ambas están habilitadas de forma predeterminada.
+
+#### tls
+
+Configuración de TLS; consulta [TLS](/configuration/shared/tls/#outbound).
+
+#### packet_encoding
+
+Codificación de los paquetes UDP; se usa xudp de forma predeterminada.
+
+| Codificación | Descripción         |
+|------------|-----------------------|
+| (ninguna)  | Deshabilitada           |
+| packetaddr | Compatible con v2ray 5+ |
+| xudp       | Compatible con xray   |
+
+#### multiplex
+
+Consulta [Multiplexación](/configuration/shared/multiplex/#outbound) para más detalles.
+
+#### transport
+
+Configuración del transporte de V2Ray; consulta [Transporte de V2Ray](/configuration/shared/v2ray-transport/).
+
+### Campos de marcación
+
+Consulta [Campos de marcación](/configuration/shared/dial/) para más detalles.

@@ -1,0 +1,133 @@
+---
+title: CCM
+---
+
+<Callout type="error" title="הוסר ב-sing-box 1.14.10">
+
+שירות CCM הוסר ב-sing-box 1.14.10. לשימוש זה אין ערך; יש להשתמש ב-ADE במקום זאת. השירות אינו מסוגל לפעול כראוי מזה זמן רב וטומן בחובו סיכונים.
+
+</Callout>
+
+שירות CCM (‏Claude Code Multiplexer) הוא שירות ריבוב המאפשר גישה מרחוק למנוי Claude Code המקומי באמצעות אסימונים מותאמים אישית.
+
+הוא מטפל באימות OAuth מול ה-API של Claude במחשב המקומי, ובמקביל מאפשר ל-Claude Code מרוחק להתאמת באמצעות אסימוני אימות דרך משתנה הסביבה `ANTHROPIC_AUTH_TOKEN`.
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "ccm",
+
+  ... // שדות האזנה
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### שדות האזנה [#listen-fields]
+
+לפרטים ראו [שדות האזנה](/configuration/shared/listen/).
+
+### שדות [#fields]
+
+#### credential_path
+
+נתיב לקובץ פרטי האימות של OAuth עבור Claude Code.
+
+אם לא צוין, ברירת המחדל היא:
+- `$CLAUDE_CONFIG_DIR/.credentials.json` אם משתנה הסביבה `CLAUDE_CONFIG_DIR` מוגדר
+- `~/.claude/.credentials.json` אחרת
+
+ב-macOS, פרטי האימות נקראים תחילה מ-keychain של המערכת, ורק אם אינם זמינים נעשה שימוש בקובץ.
+
+אסימונים שרועננו נכתבים אוטומטית חזרה לאותו מיקום.
+
+#### usages_path
+
+נתיב לקובץ לאחסון נתוני סטטיסטיקה מצטברים של שימוש ב-API.
+
+מעקב השימוש מושבת אם לא צוין.
+
+כאשר מופעל, השירות עוקב ושומר סטטיסטיקות מקיפות הכוללות:
+- מספר בקשות
+- צריכת אסימונים (קלט, פלט, קריאה מהמטמון, יצירת מטמון)
+- עלויות מחושבות בדולר ארה״ב על בסיס תמחור ה-API של Claude
+
+הסטטיסטיקות מסודרות לפי מודל, חלון הקשר (200k רגיל לעומת 1M פרימיום), ובאופן אופציונלי לפי משתמש כאשר האימות מופעל.
+
+קובץ הסטטיסטיקות נשמר אוטומטית מדי דקה ובעת כיבוי השירות.
+
+#### users
+
+רשימת משתמשים מורשים לאימות באמצעות אסימון.
+
+אם ריקה, לא נדרש אימות.
+
+פורמט האובייקט:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+שדות האובייקט:
+
+- `name`: מזהה שם משתמש לצורכי מעקב.
+- `token`: אסימון Bearer לאימות. Claude Code מתאמת על ידי הגדרת משתנה הסביבה `ANTHROPIC_AUTH_TOKEN` לערך האסימון.
+
+#### headers
+
+כותרות HTTP מותאמות אישית לשליחה אל ה-API של Claude.
+
+כותרות אלו ידרסו כל כותרת קיימת בעלת אותו שם.
+
+#### detour
+
+ה-tag של ה-Outbound המשמש לחיבור אל ה-API של Claude.
+
+#### tls
+
+תצורת TLS, ראו [TLS](/configuration/shared/tls/#inbound).
+
+### דוגמה [#example]
+
+#### שרת [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ccm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./claude-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "ak-ccm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "ak-ccm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### לקוח [#client]
+
+```bash
+export ANTHROPIC_BASE_URL="http://127.0.0.1:8080"
+export ANTHROPIC_AUTH_TOKEN="ak-ccm-hello-world"
+
+claude
+```

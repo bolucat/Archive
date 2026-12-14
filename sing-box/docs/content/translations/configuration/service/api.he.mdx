@@ -1,0 +1,103 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+שירות sing-box API הוא שרת gRPC לצפייה ושליטה במופע הפעיל של sing-box.
+
+ניתן לגשת אליו באמצעות [הלקוחות הגרפיים של sing-box](/clients/) עבור iOS, macOS
+ו-Android (דרך תכונת שליטה מרחוק), או באמצעות
+[לוח הבקרה של sing-box](https://github.com/SagerNet/sing-box-dashboard).
+
+השרת מקבל גם בקשות [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md).
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // שדות האזנה
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // או {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### שדות האזנה [#listen-fields]
+
+לפרטים ראו [שדות האזנה](/configuration/shared/listen/).
+
+### שדות [#fields]
+
+#### secret
+
+הסוד (secret) עבור ה-API.
+
+לקוחות מאמתים את עצמם באמצעות כותרת ה-metadata התקנית של gRPC: ‏`authorization: Bearer <secret>`.
+
+אם השדה ריק, האימות מושבת.
+
+#### access_control_allow_origin
+
+מקורות CORS מותרים; אם ריק, ייעשה שימוש ב-`*`.
+
+#### access_control_allow_private_network
+
+אפשור גישה מרשת פרטית.
+
+#### dashboard
+
+לוח בקרה מבוסס-אינטרנט שמורד ומוגש דרך מאזין ה-API בכתובת `/dashboard/`; בקשות דפדפן
+אחרות מופנות אליו.
+
+<Callout type="info">
+
+ניתן להחליף אובייקט זה בערך בוליאני (שקול ל-`{ "enabled": <bool> }`),
+או במחרוזת נתיב (שקול ל-`{ "enabled": true, "path": "<string>" }`).
+
+</Callout>
+
+##### enabled
+
+הפעלת לוח הבקרה.
+
+##### path
+
+התיקייה שבה מאוחסנים קובצי לוח הבקרה.
+
+כברירת מחדל נעשה שימוש ב-`dashboard` בתיקיית העבודה.
+
+אם התיקייה מכילה קבצים שלא הורדו על ידי sing-box, הם מוגשים כפי שהם.
+
+##### download_url
+
+כתובת ה-URL להורדת ארכיון לוח הבקרה (zip).
+
+כברירת מחדל נעשה שימוש ב-`https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip`.
+
+##### http_client
+
+לקוח ה-HTTP המשמש להורדת לוח הבקרה.
+
+לפרטים ראו [שדות לקוח HTTP](/configuration/shared/http-client/).
+
+##### update_interval
+
+מרווח העדכון של לוח הבקרה.
+
+כברירת מחדל נעשה שימוש ב-`1d`.
+
+#### tls
+
+תצורת TLS, ראו [TLS](/configuration/shared/tls/#inbound).

@@ -1,0 +1,44 @@
+---
+title: Selector
+---
+
+### संरचना [#structure]
+
+```json
+{
+  "type": "selector",
+  "tag": "select",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "default": "proxy-c",
+  "interrupt_exist_connections": false
+}
+```
+
+<Callout type="info">
+
+सेलेक्टर को फ़िलहाल केवल [Clash API](/configuration/experimental/clash-api/) के ज़रिए नियंत्रित किया जा सकता है।
+
+</Callout>
+
+### फ़ील्ड [#fields]
+
+#### outbounds
+
+**ज़रूरी**
+
+चुनने के लिए आउटबाउंड टैग की सूची।
+
+#### default
+
+डिफ़ॉल्ट आउटबाउंड टैग। खाली होने पर पहला आउटबाउंड इस्तेमाल होगा।
+
+#### interrupt_exist_connections
+
+चुना गया आउटबाउंड बदलने पर मौजूदा कनेक्शन रोकें।
+
+इस सेटिंग से केवल इनबाउंड कनेक्शन प्रभावित होते हैं, आंतरिक कनेक्शन हमेशा रोके जाएँगे।

@@ -1,0 +1,66 @@
+---
+title: Trojan
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "network": "tcp",
+  "tls": {},
+  "multiplex": {},
+  "transport": {},
+
+  ... // Pola wybierania
+}
+```
+
+### Pola [#fields]
+
+#### server
+
+**Wymagane**
+
+Adres serwera.
+
+#### server_port
+
+**Wymagane**
+
+Port serwera.
+
+#### password
+
+**Wymagane**
+
+Hasło Trojan.
+
+#### network
+
+Włączona sieć
+
+Jedno z `tcp` `udp`.
+
+Domyślnie włączone są oba.
+
+#### tls
+
+Konfiguracja TLS, zobacz [TLS](/configuration/shared/tls/#outbound).
+
+#### multiplex
+
+Szczegóły w sekcji [Multipleksowanie](/configuration/shared/multiplex/#outbound).
+
+#### transport
+
+Konfiguracja transportu V2Ray, zobacz [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### Pola wybierania [#dial-fields]
+
+Szczegóły w sekcji [Pola wybierania](/configuration/shared/dial/).

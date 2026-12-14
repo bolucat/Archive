@@ -1,0 +1,130 @@
+---
+title: Hosts
+---
+
+### Estructura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "hosts",
+        "tag": "",
+
+        "path": [],
+        "predefined": {}
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+Puedes omitir los corchetes del array JSON [] cuando el contenido tiene un solo elemento
+
+</Callout>
+
+### Campos
+
+#### path
+
+Lista de rutas a archivos hosts.
+
+Se usa `/etc/hosts` de forma predeterminada.
+
+En Windows, se usa `C:\Windows\System32\Drivers\etc\hosts` de forma predeterminada.
+
+Ejemplo:
+
+```json
+{
+  // "path": "/etc/hosts"
+  
+  "path": [
+    "/etc/hosts",
+    "$HOME/.hosts"
+  ]
+}
+```
+
+#### predefined
+
+Hosts predefinidos.
+
+Ejemplo:
+
+```json
+{
+  "predefined": {
+    "www.google.com": "127.0.0.1",
+    "localhost": [
+      "127.0.0.1",
+      "::1"
+    ]
+  }
+}
+```
+
+### Ejemplos
+
+<Tabs items={["Usar hosts si están disponibles"]}>
+<Tab value="Usar hosts si están disponibles">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        ...
+      },
+      {
+        "type": "hosts",
+        "tag": "hosts"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "hosts",
+        "action": "route",
+        "server": "hosts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        ...
+      },
+      {
+        "type": "hosts",
+        "tag": "hosts"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "hosts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>

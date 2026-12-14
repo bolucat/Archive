@@ -1,0 +1,246 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="sing-box 1.15.0での変更">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+- ➕ [listen_port](#listen_port)
+- ➕ [ssh_server](#ssh_server)
+- ➕ [taildrop_directory](#taildrop_directory)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0での変更">
+
+- ➕ [relay_server_port](#relay_server_port)
+- ➕ [relay_server_static_endpoints](#relay_server_static_endpoints)
+- ➕ [system_interface](#system_interface)
+- ➕ [system_interface_name](#system_interface_name)
+- ➕ [system_interface_mtu](#system_interface_mtu)
+- ➕ [advertise_tags](#advertise_tags)
+
+</Callout>
+
+### 構造
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-ep",
+  "state_directory": "",
+  "auth_key": "",
+  "control_url": "",
+  "ephemeral": false,
+  "hostname": "",
+  "accept_routes": false,
+  "exit_node": "",
+  "exit_node_allow_lan_access": false,
+  "advertise_routes": [],
+  "advertise_exit_node": false,
+  "advertise_tags": [],
+  "listen_port": 0,
+  "relay_server_port": 0,
+  "relay_server_static_endpoints": [],
+  "system_interface": false,
+  "system_interface_name": "",
+  "system_interface_mtu": 0,
+  "udp_timeout": "5m",
+  "ssh_server": false, // または {}
+  "taildrop_directory": "",
+  "on_demand": false,
+
+  ... // ダイヤルフィールド
+}
+```
+
+### フィールド
+
+#### state_directory
+
+Tailscaleの状態を保存するディレクトリ。
+
+デフォルトでは`tailscale`が使用されます。
+
+例: `$HOME/.tailscale`
+
+#### auth_key
+
+<Callout type="info">
+
+認証キーは必須ではありません。デフォルトでは、sing-boxはログインURLをログに出力します。
+
+</Callout>
+
+ノードの作成に使用する認証キー。ノードがすでに作成されている場合（以前に保存された状態から）、このフィールドは使用されません。
+
+#### control_url
+
+コーディネーションサーバのURL。
+
+デフォルトでは`https://controlplane.tailscale.com`が使用されます。
+
+#### ephemeral
+
+インスタンスを[エフェメラルノード](https://tailscale.com/s/ephemeral-nodes)として登録するかどうかを示します。
+
+#### hostname
+
+ノードのホスト名。
+
+デフォルトではシステムのホスト名が使用されます。
+
+<Callout type="info" title="sing-box 1.14.0以降">
+
+iOS、tvOS、Androidでは、デフォルトでデバイス名が使用されます。
+
+</Callout>
+
+例: `localhost`
+
+#### accept_routes
+
+ノードがほかのノードからアドバタイズされたルートを受け入れるかどうかを示します。
+
+#### exit_node
+
+使用する出口ノードの名前またはIPアドレス。
+
+#### exit_node_allow_lan_access
+
+<Callout type="info">
+
+出口ノードに対応するアドバタイズされたルートがない場合、`exit_node_allow_lan_access`が設定されていても、プライベートトラフィックを出口ノードにルーティングすることはできません。
+
+</Callout>
+
+ローカルからアクセス可能なサブネットを、直接ルーティングするか出口ノード経由でルーティングするかを示します。
+
+#### advertise_routes
+
+現在のノード経由で到達可能なものとしてTailscaleネットワークにアドバタイズするCIDRプレフィックス。
+
+例: `["192.168.1.1/24"]`
+
+#### advertise_exit_node
+
+ノードが自身を出口ノードとしてアドバタイズするかどうかを示します。
+
+#### advertise_tags
+
+ACLの適用を目的として、このノードにアドバタイズするタグ。
+
+例: `["tag:server"]`
+
+#### listen_port
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+WireGuardおよびピアツーピアのトラフィックをリッスンするUDPポート。
+
+デフォルトではポートが自動的に選択されます。
+
+#### relay_server_port
+
+ほかのTailscaleノードからのリレー接続を受け付けるためにリッスンするポート。
+
+#### relay_server_static_endpoints
+
+リレーサーバ用にアドバタイズする静的エンドポイント。
+
+#### system_interface
+
+Tailscale用のシステムTUNインターフェイスを作成します。
+
+#### system_interface_name
+
+カスタムTUNインターフェイス名。デフォルトでは`tailscale`（macOSでは`utun`）が使用されます。
+
+#### system_interface_mtu
+
+TUNのMTUを上書きします。デフォルトではTailscale独自のMTUが使用されます。
+
+#### udp_timeout
+
+UDP NATの有効期限。
+
+デフォルトでは`5m`が使用されます。
+
+#### ssh_server
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+tailnetのポート22でTailscale SSHサーバを実行します。
+
+アクセスはTailscale管理コンソールのSSH ACLによって制御され、各接続はローカルユーザに対応付けられます。そのユーザの解決方法と許可されるユーザは、プラットフォームによって異なります:
+
+- **Linux**と**macOS**: sing-boxを実行しているユーザ以外のユーザに切り替えるには、rootとして実行する必要があります。
+- **Windows**: コマンドラインクライアントでは、sing-boxを実行しているアカウント以外のローカルアカウントに対応付けられたセッションは拒否されます。GUIクライアントにはこの制限はありません。
+- **Android**: `root`はスーパーユーザ（UID 0）、`shell`はADBシェルユーザ（UID 2000）です。それ以外の名前はインストール済みアプリケーションのパッケージ名として解決され、そのアプリケーションのUIDで、そのデータディレクトリをホームディレクトリとして実行されます。`termux`は`com.termux`の、`sing-box`はアプリ自身のパッケージ名の短縮形です。Termuxがインストールされている場合、`root`ユーザと`termux`ユーザはTermux環境を読み込みます。sing-boxアプリケーション自身として実行する場合はrootは不要ですが、それ以外のユーザではroot権限の付与が必要です。
+- **macOS**: SSHサーバはスタンドアロン版でのみ利用可能で、ヘルパーサービスが必要です。App Store版には対応していません。
+- **iOS**: SSHサーバは脱獄版ビルドでのみ利用可能です。App Store版とTestFlight版には対応していません。
+- **tvOS**: まだ対応していません。
+
+オブジェクト形式:
+
+```json
+{
+  "enabled": true,
+  "disable_pty": false,
+  "disable_sftp": false,
+  "disable_forwarding": false
+}
+```
+
+`ssh_server`の値を`true`に設定することは、`{ "enabled": true }`と同等です。
+
+#### ssh_server.enabled
+
+SSHサーバを有効にします。
+
+#### ssh_server.disable_pty
+
+PTYの割り当て要求を拒否します。
+
+#### ssh_server.disable_sftp
+
+SFTPサブシステムを拒否します。
+
+#### ssh_server.disable_forwarding
+
+SSHエージェント転送を含む、ローカルおよびリモートのTCP転送とUnixソケット転送を拒否します。
+
+#### taildrop_directory
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+tailnetのピアから受信したファイルを保存するディレクトリ。
+
+相対パスは、[state_directory](#state_directory)と同様に作業ディレクトリを基準に解決されます。
+
+デフォルトでは`Taildrop`が使用されます。
+
+#### on_demand
+
+<Callout type="info" title="sing-box 1.15.0以降" />
+
+必要に応じてエンドポイントの切断を許可します。
+
+### ダイヤルフィールド
+
+<Callout type="info">
+
+Tailscaleエンドポイントのダイヤルフィールドは、コントロールプレーンへの接続方法のみを制御し、実際の接続とは関係ありません。
+
+</Callout>
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/)を参照してください。
+
+### 対話型認証
+
+sing-boxダッシュボードまたは任意のsing-box GUIクライアントの`ツール`＞`エンドポイント`で、エンドポイントの認証と管理を行います。

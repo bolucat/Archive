@@ -1,0 +1,276 @@
+---
+title: Servidor IKEv2
+---
+
+<Callout type="info" title="Des de sing-box 1.15.0" />
+
+El punt final `ikev2-server` és un servidor IKEv2/IPsec ([RFC 7296](https://datatracker.ietf.org/doc/html/rfc7296)).
+
+## Estructura [#structure]
+
+```json
+{
+  "type": "ikev2-server",
+  "tag": "ikev2-server",
+
+  ... // Camps d'escolta
+
+  "nat_traversal_port": 4500,
+  "tcp_encapsulation": false,
+  "tcp_port": 4500,
+  "local_id": "",
+  "certificate": [],
+  "certificate_path": "",
+  "key": [],
+  "key_path": "",
+  "certificate_provider": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "eap_tls": {
+    "client_certificate": [],
+    "client_certificate_path": ""
+  },
+  "ike_proposals": [],
+  "esp_proposals": [],
+  "post_quantum": "",
+  "dpd_interval": "2m",
+  "ike_lifetime": "4h",
+  "child_lifetime": "2h",
+  "address": [],
+  "advertise_routes": [],
+  "dns": [],
+  "split_dns_domains": [],
+  "system": false,
+  "name": "",
+  "mtu": 0,
+
+  ... // Camps de NAT UDP
+}
+```
+
+## Camps d’escolta [#listen-fields]
+
+Consulta [Camps d’escolta](/configuration/shared/listen/) per a més detalls. `udp_timeout` forma part dels [Camps de NAT UDP](#udp-nat-fields) que trobaràs més avall.
+
+`listen_port` és el port UDP per a IKE, `500` per defecte.
+
+Els clients IKEv2 natius, com els d’iOS, macOS i Windows, només es connecten als ports per defecte.
+
+<Callout type="info" title="Windows">
+
+Si Windows només proposa el grup MODP de 1024 bits, no es pot connectar amb les propostes per defecte del servidor.
+L’ordre següent configura Windows perquè utilitzi un grup més robust.
+
+```powershell
+Set-VpnConnectionIPsecConfiguration -ConnectionName <name> -AuthenticationTransformConstants GCMAES256 -CipherTransformConstants GCMAES256 -EncryptionMethod AES256 -IntegrityCheckMethod SHA256 -DHGroup Group14 -PfsGroup None -Force
+```
+
+</Callout>
+
+## Camps [#fields]
+
+### nat_traversal_port
+
+Port UDP per al travessament de NAT ([RFC 3948](https://datatracker.ietf.org/doc/html/rfc3948)).
+
+Per defecte s’utilitza `4500`.
+
+Si és igual a `listen_port`, només s’utilitza aquest port i els clients han d’utilitzar l’entramat de travessament de NAT des del primer missatge.
+
+### tcp_encapsulation
+
+Accepta també connexions per TCP ([RFC 9329](https://datatracker.ietf.org/doc/html/rfc9329)).
+
+### tcp_port
+
+Port TCP per a `tcp_encapsulation`.
+
+Per defecte s’utilitza `4500`.
+
+### local_id
+
+Identitat IKE del servidor; per al format, consulta [local_id](/configuration/endpoint/ikev2-client/#local_id) del client IKEv2.
+
+Per defecte s’utilitza la identitat del certificat.
+
+Sense certificat, per defecte s’utilitza l’adreça local a la qual es connecta el client.
+
+Amb un certificat, ha de coincidir amb el certificat.
+
+Els clients que especifiquen una identitat remota han d’utilitzar aquest valor.
+
+### certificate
+
+Matriu de línies de la cadena de certificats del servidor, en format PEM.
+
+### certificate_path
+
+El camí de la cadena de certificats del servidor, en format PEM.
+
+### key
+
+Matriu de línies de la clau privada del servidor, en format PEM.
+
+### key_path
+
+Camí de la clau privada del servidor, en format PEM.
+
+### certificate_provider
+
+Una cadena o un objecte.
+
+Si és una cadena, és l’etiqueta d’un [Proveïdor de certificats](/configuration/shared/certificate-provider/) compartit.
+
+Si és un objecte, és un proveïdor de certificats en línia. Consulta [Proveïdor de certificats](/configuration/shared/certificate-provider/) per als tipus i camps disponibles.
+
+Entra en conflicte amb `certificate`, `certificate_path`, `key` i `key_path`.
+
+El certificat se sol·licita amb la identitat de nom de domini que sol·licita el client (el seu `remote_id`) com a nom del servidor.
+Quan el client no sol·licita cap identitat o en sol·licita una que no és un domini, el nom del servidor és buit;
+per tant, el proveïdor ha de servir un certificat sense nom, per exemple amb [default_server_name](/configuration/shared/certificate-provider/acme/#default_server_name) del proveïdor ACME.
+
+### pre_shared_key
+
+Accepta els clients autenticats amb aquesta clau precompartida.
+
+S’ha de definir com a mínim un de `pre_shared_key`, `users`, `client_certificate` o `client_certificate_path`, i `eap_tls`.
+
+### users
+
+Accepta els usuaris d’EAP-MSCHAPv2.
+
+Requereix un certificat del servidor.
+
+### users.address
+
+Llista de prefixos IP dins d’[address](#address) reservats per a l’usuari.
+
+### client_certificate
+
+Matriu de línies de certificats de CA de confiança per verificar els certificats dels clients, en format PEM.
+
+Accepta els clients autenticats mitjançant l’autenticació IKEv2 amb certificat.
+
+Requereix un certificat del servidor.
+
+### client_certificate_path
+
+Camí dels certificats de CA de confiança per verificar els certificats dels clients, en format PEM.
+
+### eap_tls
+
+Accepta els clients autenticats amb EAP-TLS.
+
+El certificat del servidor s’utilitza com a certificat del servidor TLS intern.
+
+Per verificar els certificats de client EAP-TLS, defineix `eap_tls.client_certificate` o `eap_tls.client_certificate_path`.
+
+#### client_certificate
+
+Matriu de línies de certificats de CA de confiança per verificar els certificats dels clients, en format PEM.
+
+#### client_certificate_path
+
+Camí dels certificats de CA de confiança per verificar els certificats dels clients, en format PEM.
+
+### ike_proposals
+
+Propostes d’IKE SA en format strongSwan.
+
+Per als iguals més antics, les propostes IKE i ESP admeten `sha1` i `modp1024`. Les propostes IKE també admeten `prfsha1`. Aquests algorismes estan desactivats per defecte.
+
+Mútuament excloent amb `post_quantum`.
+
+### esp_proposals
+
+Propostes ESP (Child SA) en format strongSwan. Els mètodes d’intercanvi de claus d’aquestes propostes s’apliquen en renovar les claus d’una Child SA.
+
+### post_quantum
+
+Utilitza ML-KEM com a intercanvi de claus addicional per a l’IKE SA ([RFC 9370](https://datatracker.ietf.org/doc/html/rfc9370)).
+
+| Valor       | Comportament |
+|-------------|----------|
+| `preferred` | Prefereix l’intercanvi de claus híbrid i permet l’intercanvi clàssic. |
+| `required`  | Requereix l’intercanvi de claus híbrid. |
+
+Desactivat per defecte. Aquesta opció no modifica les propostes ESP.
+
+### dpd_interval
+
+Interval d’inactivitat abans de sondejar l’igual. Per defecte és `2m`.
+
+### ike_lifetime
+
+Durada màxima d’una IKE SA. Per defecte és `4h`.
+
+### child_lifetime
+
+Durada màxima d’una Child SA. Per defecte és `2h`.
+
+### address
+
+**Obligatori**
+
+Llista de prefixos IP de la xarxa del túnel.
+
+L’adreça del prefix la utilitza el mateix servidor; les altres adreces del prefix s’assignen als clients.
+
+### advertise_routes
+
+Llista de prefixos IP que s’anuncien als clients, a més de la xarxa del túnel.
+
+Es rebutja el trànsit dels clients cap a altres destinacions.
+
+Per defecte s’anuncien totes les adreces.
+
+### dns
+
+Adreces de servidors DNS que s’envien als clients.
+
+### split_dns_domains
+
+Llista de dominis de DNS dividit que s’envien als clients ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)).
+
+Els noms sota aquests dominis es resolen amb els servidors DNS enviats.
+
+Requereix `dns`.
+
+### system
+
+Utilitza una interfície del sistema.
+
+Requereix privilegis i no pot entrar en conflicte amb les interfícies del sistema existents.
+
+El punt final configura les adreces i l’MTU de la interfície, però no instal·la
+rutes ni configuració DNS del sistema operatiu.
+
+Si està desactivat, sing-box utilitza la pila de xarxa interna.
+
+### name
+
+Nom personalitzat de la interfície del sistema.
+
+Per defecte s’utilitza un nom d’interfície `ikev2` generat automàticament.
+
+### mtu
+
+MTU del túnel.
+
+Si es defineix, s’utilitza encara que un camí de 1500 bytes no la pugui transportar (per exemple, en enllaços amb trames jumbo).
+
+Per defecte s’utilitza l’MTU més gran que cap en un camí de 1500 bytes.
+
+En tots dos casos, quan es detecta una MTU de camí més petita per a un client, només es redueix per a aquell client.
+
+## Camps de NAT UDP [#udp-nat-fields]
+
+Consulta [Camps de NAT UDP](/configuration/shared/udp-nat/) per a més detalls.

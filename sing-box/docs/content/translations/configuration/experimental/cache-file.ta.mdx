@@ -1,0 +1,112 @@
+---
+title: தற்காலிகச் சேமிப்பு கோப்பு
+---
+
+<Callout type="info" title="sing-box 1.15.0 இல் மாற்றங்கள்">
+
+- ➕ [buffer_size](#buffer_size)
+- ➕ [flush_interval](#flush_interval)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 இல் மாற்றங்கள்">
+
+- ⏳ [store_rdrc](#store_rdrc)
+- ⏳ [rdrc_timeout](#rdrc_timeout)
+- ➕ [store_dns](#store_dns)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.9.0 இல் மாற்றங்கள்">
+
+- ➕ [store_rdrc](#store_rdrc)
+- ➕ [rdrc_timeout](#rdrc_timeout)
+
+</Callout>
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "enabled": true,
+  "path": "",
+  "cache_id": "",
+  "store_fakeip": false,
+  "store_dns": false,
+  "buffer_size": "",
+  "flush_interval": "",
+
+  // வழக்கொழிந்தது
+
+  "store_rdrc": false,
+  "rdrc_timeout": ""
+}
+```
+
+### புலங்கள் [#fields]
+
+#### enabled
+
+தற்காலிகச் சேமிப்பு கோப்பை இயக்கு.
+
+#### path
+
+தற்காலிகச் சேமிப்பு கோப்பிற்கான பாதை.
+
+காலியாக இருந்தால் `cache.db` பயன்படுத்தப்படும்.
+
+#### cache_id
+
+தற்காலிகச் சேமிப்பு கோப்பில் உள்ள அடையாளங்காட்டி.
+
+காலியாக இல்லாவிட்டால், உள்ளமைவில் குறிப்பிடப்பட்ட தரவு இதனை விசையாகக் கொண்டு தனி சேமிப்பகத்தைப் பயன்படுத்தும்.
+
+#### store_fakeip
+
+தற்காலிகச் சேமிப்பு கோப்பில் fakeip ஐச் சேமி.
+
+#### store_rdrc
+
+<Callout type="error" title="sing-box 1.14.0 இல் வழக்கொழிந்தது">
+
+`store_rdrc` வழக்கொழிந்தது, sing-box 1.16.0 இல் அகற்றப்படும்; [இடம்பெயர்வு](/migration/#migrate-store_rdrc) ஐப் பார்க்கவும்.
+
+</Callout>
+
+தற்காலிகச் சேமிப்பு கோப்பில் நிராகரிக்கப்பட்ட DNS பதில் தற்காலிகச் சேமிப்பைச் சேமி.
+
+[பழைய முகவரி வடிகட்டிப் புலங்கள்](/configuration/dns/rule/#legacy-address-filter-fields) இன் சரிபார்ப்பு முடிவுகள் காலாவதியாகும் வரை தற்காலிகச் சேமிப்பில் வைக்கப்படும்.
+
+#### rdrc_timeout
+
+<Callout type="error" title="sing-box 1.14.0 இல் வழக்கொழிந்தது">
+
+`rdrc_timeout` வழக்கொழிந்தது, sing-box 1.16.0 இல் அகற்றப்படும்; [இடம்பெயர்வு](/migration/#migrate-store_rdrc) ஐப் பார்க்கவும்.
+
+</Callout>
+
+நிராகரிக்கப்பட்ட DNS பதில் தற்காலிகச் சேமிப்பின் காலாவதி நேரம்.
+
+இயல்புநிலையாக `7d` பயன்படுத்தப்படும்.
+
+#### store_dns
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+தற்காலிகச் சேமிப்பு கோப்பில் DNS தற்காலிகச் சேமிப்பைச் சேமி.
+
+#### buffer_size
+
+<Callout type="info" title="sing-box 1.15.0 முதல்" />
+
+எழுது இடையகத்தின் (write buffer) அளவு.
+
+இயல்புநிலையாக `1MB` பயன்படுத்தப்படும்.
+
+#### flush_interval
+
+<Callout type="info" title="sing-box 1.15.0 முதல்" />
+
+எழுது இடையகத்தைத் தானாக வெளியேற்றுவதற்கான இடைவெளி.
+
+இயல்புநிலையாக முடக்கப்பட்டுள்ளது.

@@ -1,0 +1,48 @@
+---
+title: ネイバー解決
+---
+
+[`source_mac_address`](/configuration/route/rule/#source_mac_address)と
+[`source_hostname`](/configuration/route/rule/#source_hostname)のルール項目を使用して、LAN上のデバイスをMACアドレスとホスト名で照合します。
+
+これらのルール項目が存在する場合、
+または[ローカルDNSサーバ](/configuration/dns/server/local/)で
+[neighbor_domain](/configuration/dns/server/local/#neighbor_domain)が設定されている場合、ネイバー解決は自動的に有効になります。
+ルールがなくてもログ出力のために強制的に有効にするには、[`route.find_neighbor`](/configuration/route/#find_neighbor)を使用します。
+
+## Linux
+
+追加の設定なしでネイティブに動作します。
+
+ホスト名の解決にはDHCPリースファイルが必要です。
+リースファイルは一般的なDHCPサーバ（dnsmasq、odhcpd、ISC dhcpd、Kea）から自動的に検出されます。
+カスタムパスは[`route.dhcp_lease_files`](/configuration/route/#dhcp_lease_files)で設定できます。
+
+## Android
+
+<Callout type="info">
+
+グラフィカルクライアントでのみサポートされます。
+
+</Callout>
+
+Android 11以降とROOTが必要です。
+
+VPN接続を共有するには[VPNHotspot](https://github.com/Mygod/VPNHotspot)を使用する必要があります。
+“接続済みデバイスにVPNを使用”などのROM内蔵機能でもVPNを共有できますが、
+MACアドレスやホスト名の情報は提供できません。
+
+VPNHotspotの設定で**IP Masquerade Mode**を**None**に設定してください。
+
+サポートされるのはルート/DNSルールのみです。TUNのinclude/excludeルートはサポートされません。
+
+### ホスト名の可視性
+
+ホスト名は、VPNHotspotで表示される場合にのみsing-boxでも表示されます。
+Appleデバイスの場合は、接続先ネットワークのWi-Fi設定で**プライベートWi-Fiアドレス**を**ローテーション**から**固定**に変更してください。
+Apple以外のデバイスは常に表示されます。
+
+## macOS
+
+スタンドアロン版（macOSシステム拡張）が必要です。
+App Store版はVPNをホットスポットとして共有できますが、MACアドレスやホスト名の読み取りには対応していません。

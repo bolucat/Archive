@@ -1,0 +1,32 @@
+---
+title: TCP Brutal
+---
+
+### சர்வர் தேவைகள் [#server-requirements]
+
+* Linux
+* `brutal` நெரிசல் கட்டுப்பாட்டு வழிமுறை கர்னல் தொகுதி நிறுவப்பட்டிருக்க வேண்டும்
+
+விவரங்களுக்கு [tcp-brutal](https://github.com/apernet/tcp-brutal) ஐப் பார்க்கவும்.
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "enabled": true,
+  "up_mbps": 100,
+  "down_mbps": 100
+}
+```
+
+### புலங்கள் [#fields]
+
+#### enabled
+
+TCP Brutal நெரிசல் கட்டுப்பாட்டு வழிமுறையை இயக்கு.
+
+#### up_mbps, down_mbps [#up_mbps-down_mbps]
+
+**அவசியம்**
+
+பதிவேற்ற மற்றும் பதிவிறக்க அலைவரிசை, Mbps இல்.

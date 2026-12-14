@@ -1,0 +1,50 @@
+---
+title: TCP
+---
+
+### الهيكل [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tcp",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 53,
+        
+        // حقول الاتصال
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="الاختلاف عن خادم TCP القديم">
+
+* يستخدم الخادم القديم الصادر الافتراضي افتراضيًا ما لم يُحدَّد detour؛ أما الجديد فيستخدم dialer تمامًا مثل الصادر، وهو ما يعادل استخدام صادر direct فارغ افتراضيًا.
+* يستخدم الخادم القديم `address_resolver` و`address_strategy` لتحليل اسم النطاق في الخادم؛ أما الجديد فيستخدم `domain_resolver` و`domain_strategy` في [حقول الاتصال](/configuration/shared/dial/) بدلًا من ذلك.
+
+</Callout>
+
+### الحقول [#fields]
+
+#### server
+
+**مطلوب**
+
+عنوان خادم DNS.
+
+إذا استُخدم اسم نطاق، فيجب أيضًا تعيين `domain_resolver` لتحليل عنوان IP.
+
+#### server_port
+
+منفذ خادم DNS.
+
+يُستخدم `53` افتراضيًا.
+
+### حقول الاتصال [#dial-fields]
+
+راجع [حقول الاتصال](/configuration/shared/dial/) للتفاصيل.

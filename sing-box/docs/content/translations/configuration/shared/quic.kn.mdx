@@ -1,0 +1,30 @@
+---
+title: QUIC ಕ್ಷೇತ್ರಗಳು
+---
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "initial_packet_size": 0,
+  "disable_path_mtu_discovery": false,
+
+  ... // HTTP2 ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### initial_packet_size
+
+ಆರಂಭಿಕ QUIC ಪ್ಯಾಕೆಟ್ ಗಾತ್ರ.
+
+#### disable_path_mtu_discovery
+
+QUIC ಮಾರ್ಗ MTU ಪತ್ತೆ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ.
+
+### HTTP2 ಕ್ಷೇತ್ರಗಳು [#http2-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [HTTP2 ಕ್ಷೇತ್ರಗಳು](/configuration/shared/http2/) ನೋಡಿ.

@@ -1,0 +1,116 @@
+---
+title: Klient HTTP
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+### Štruktúra [#structure]
+
+Reťazec alebo objekt.
+
+V prípade reťazca ide o tag zdieľaného [klienta HTTP](/configuration/shared/http-client/) definovaného v `http_clients` najvyššej úrovne.
+
+V prípade objektu:
+
+```json
+{
+  "engine": "",
+  "version": 0,
+  "disable_version_fallback": false,
+  "headers": {},
+
+  ... // Polia HTTP2
+
+  "tls": {},
+
+  ... // Polia vytáčania
+}
+```
+
+### Polia [#fields]
+
+#### engine
+
+Použitý HTTP engine.
+
+Hodnoty:
+
+* `go` (predvolené)
+* `apple`
+
+`apple` používa NSURLSession a je dostupný iba na platformách Apple.
+
+<Callout type="warn">
+
+Iba experimentálne: nepoužívajte v kritických cestách v iOS a tvOS.
+
+</Callout>
+
+Podporované polia:
+
+* `headers`
+* `tls.server_name` (musí zodpovedať hostiteľovi požiadavky)
+* `tls.insecure`
+* `tls.min_version` / `tls.max_version`
+* `tls.certificate` / `tls.certificate_path`
+* `tls.certificate_sha256`
+* `tls.certificate_public_key_sha256`
+* Polia vytáčania
+
+Nepodporované polia:
+
+* `version`
+* `disable_version_fallback`
+* Polia HTTP2
+* Polia QUIC
+* `tls.engine`
+* `tls.alpn`
+* `tls.disable_sni`
+* `tls.cipher_suites`
+* `tls.curve_preferences`
+* `tls.client_certificate` / `tls.client_certificate_path` / `tls.client_key` / `tls.client_key_path`
+* `tls.fragment` / `tls.record_fragment`
+* `tls.kernel_tx` / `tls.kernel_rx`
+* `tls.ech`
+* `tls.utls`
+* `tls.reality`
+
+#### version
+
+Verzia HTTP.
+
+Dostupné hodnoty: `1`, `2`, `3`.
+
+Predvolene sa používa `2`.
+
+Pri `3` sú [polia HTTP2](#http2-fields) nahradené [poľami QUIC](#quic-fields).
+
+#### disable_version_fallback
+
+Vypne automatický návrat na nižšiu verziu HTTP.
+
+#### headers
+
+Vlastné HTTP hlavičky.
+
+Hlavička `Host` sa použije ako hostiteľ požiadavky.
+
+### Polia HTTP2 [#http2-fields]
+
+Keď má `version` hodnotu `2` (predvolené).
+
+Podrobnosti sú uvedené v časti [Polia HTTP2](/configuration/shared/http2/).
+
+### Polia QUIC [#quic-fields]
+
+Keď má `version` hodnotu `3`.
+
+Podrobnosti sú uvedené v časti [Polia QUIC](/configuration/shared/quic/).
+
+### Polia TLS [#tls-fields]
+
+Podrobnosti sú uvedené v časti [TLS](/configuration/shared/tls/#outbound).
+
+### Polia vytáčania [#dial-fields]
+
+Podrobnosti sú uvedené v časti [Polia vytáčania](/configuration/shared/dial/).

@@ -1,0 +1,74 @@
+---
+title: Trojan
+---
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-in",
+
+  ... // Trường Listen
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "tls": {},
+  "fallback": {
+    "server": "127.0.0.1",
+    "server_port": 8080
+  },
+  "fallback_for_alpn": {
+    "http/1.1": {
+      "server": "127.0.0.1",
+      "server_port": 8081
+    }
+  },
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Trường Listen [#listen-fields]
+
+Xem [Trường Listen](/configuration/shared/listen/) để biết chi tiết.
+
+### Các trường [#fields]
+
+#### users
+
+**Bắt buộc**
+
+Người dùng Trojan.
+
+#### tls
+
+Cấu hình TLS, xem [TLS](/configuration/shared/tls/#inbound).
+
+#### fallback
+
+<Callout type="error">
+
+Không có bằng chứng nào cho thấy GFW phát hiện và chặn máy chủ Trojan dựa trên phản hồi HTTP, và việc mở cổng http/s tiêu chuẩn trên máy chủ còn là dấu hiệu nhận diện lớn hơn nhiều.
+
+</Callout>
+
+Cấu hình máy chủ dự phòng. Bị tắt nếu `fallback` và `fallback_for_alpn` đều trống.
+
+#### fallback_for_alpn
+
+Cấu hình máy chủ dự phòng cho ALPN được chỉ định.
+
+Nếu không trống, các yêu cầu dự phòng TLS có ALPN không nằm trong bảng này sẽ bị từ chối.
+
+#### multiplex
+
+Xem [Multiplex](/configuration/shared/multiplex/#inbound) để biết chi tiết.
+
+#### transport
+
+Cấu hình V2Ray Transport, xem [V2Ray Transport](/configuration/shared/v2ray-transport/).

@@ -1,0 +1,66 @@
+---
+title: Trojan
+---
+
+### Structură [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "network": "tcp",
+  "tls": {},
+  "multiplex": {},
+  "transport": {},
+
+  ... // Câmpuri de conectare
+}
+```
+
+### Câmpuri [#fields]
+
+#### server
+
+**Obligatoriu**
+
+Adresa serverului.
+
+#### server_port
+
+**Obligatoriu**
+
+Portul serverului.
+
+#### password
+
+**Obligatoriu**
+
+Parola Trojan.
+
+#### network
+
+Rețea activată.
+
+Una dintre `tcp` `udp`.
+
+Ambele sunt activate implicit.
+
+#### tls
+
+Configurare TLS, consultați [TLS](/configuration/shared/tls/#outbound).
+
+#### multiplex
+
+Consultați [Multiplex](/configuration/shared/multiplex/#outbound) pentru detalii.
+
+#### transport
+
+Configurare V2Ray Transport, consultați [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### Câmpuri de conectare [#dial-fields]
+
+Consultați [Câmpuri de conectare](/configuration/shared/dial/) pentru detalii.

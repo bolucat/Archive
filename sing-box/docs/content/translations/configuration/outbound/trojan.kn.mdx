@@ -1,0 +1,66 @@
+---
+title: Trojan
+---
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "network": "tcp",
+  "tls": {},
+  "multiplex": {},
+  "transport": {},
+
+  ... // ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### server
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಸರ್ವರ್ ವಿಳಾಸ.
+
+#### server_port
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಸರ್ವರ್ ಪೋರ್ಟ್.
+
+#### password
+
+**ಅಗತ್ಯವಿದೆ**
+
+Trojan ಪಾಸ್‌ವರ್ಡ್.
+
+#### network
+
+ಸಕ್ರಿಯಗೊಳಿಸಿದ ನೆಟ್‌ವರ್ಕ್.
+
+`tcp` ಅಥವಾ `udp` ಗಳಲ್ಲಿ ಒಂದು.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ ಎರಡನ್ನೂ ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.
+
+#### tls
+
+TLS ಕಾನ್ಫಿಗರೇಶನ್, [TLS](/configuration/shared/tls/#outbound) ನೋಡಿ.
+
+#### multiplex
+
+ವಿವರಗಳಿಗಾಗಿ [ಮಲ್ಟಿಪ್ಲೆಕ್ಸ್](/configuration/shared/multiplex/#outbound) ನೋಡಿ.
+
+#### transport
+
+V2Ray ಟ್ರಾನ್ಸ್‌ಪೋರ್ಟ್ ಕಾನ್ಫಿಗರೇಶನ್, [V2Ray ಟ್ರಾನ್ಸ್‌ಪೋರ್ಟ್](/configuration/shared/v2ray-transport/) ನೋಡಿ.
+
+### ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು [#dial-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/) ನೋಡಿ.

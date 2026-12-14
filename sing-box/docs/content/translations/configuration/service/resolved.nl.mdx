@@ -1,0 +1,40 @@
+---
+title: Resolved
+---
+
+De Resolved-service is een nagebootste systemd-resolved D-Bus-service om DNS-instellingen van andere programma’s
+(bijvoorbeeld NetworkManager) te ontvangen en DNS-resolutie te bieden.
+
+Zie ook: [Resolved-DNS-server](/configuration/dns/server/resolved/)
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "resolved",
+  
+  ... // Luistervelden
+}
+```
+
+### Luistervelden [#listen-fields]
+
+Zie [Luistervelden](/configuration/shared/listen/) voor details.
+
+### Velden [#fields]
+
+#### listen
+
+**Vereist**
+
+Luisteradres.
+
+Standaard wordt `127.0.0.53` gebruikt.
+
+#### listen_port
+
+**Vereist**
+
+Luisterpoort.
+
+Standaard wordt `53` gebruikt.

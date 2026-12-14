@@ -1,0 +1,107 @@
+---
+title: ShadowTLS
+---
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.12.0">
+
+- ➕ [wildcard_sni](#wildcard_sni)
+
+</Callout>
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-in",
+
+  ... // Πεδία Listen
+
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "handshake": {
+    "server": "google.com",
+    "server_port": 443,
+    
+    ... // Πεδία Dial
+  },
+  "handshake_for_server_name": {
+    "example.com": {
+      "server": "example.com",
+      "server_port": 443,
+
+      ... // Πεδία Dial
+    }
+  },
+  "strict_mode": false,
+  "wildcard_sni": ""
+}
+```
+
+### Πεδία Listen [#listen-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Listen](/configuration/shared/listen/).
+
+### Πεδία [#fields]
+
+#### version
+
+Έκδοση πρωτοκόλλου ShadowTLS.
+
+| Τιμή              | Έκδοση πρωτοκόλλου                                                                      |
+|-------------------|-----------------------------------------------------------------------------------------|
+| `1` (προεπιλογή)  | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2`               | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3`               | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+Κωδικός πρόσβασης ShadowTLS.
+
+Διαθέσιμο μόνο στο πρωτόκολλο ShadowTLS 2.
+
+#### users
+
+Χρήστες ShadowTLS.
+
+Διαθέσιμο μόνο στο πρωτόκολλο ShadowTLS 3.
+
+#### handshake
+
+**Υποχρεωτικό**
+
+Όταν το `wildcard_sni` έχει διαμορφωθεί σε `all`, η διεύθυνση διακομιστή είναι προαιρετική.
+
+Διεύθυνση διακομιστή χειραψίας και [Πεδία Dial](/configuration/shared/dial/).
+
+#### handshake_for_server_name
+
+Διεύθυνση διακομιστή χειραψίας και [Πεδία Dial](/configuration/shared/dial/) για συγκεκριμένο όνομα διακομιστή.
+
+Διαθέσιμο μόνο στο πρωτόκολλο ShadowTLS 2/3.
+
+#### strict_mode
+
+Αυστηρή λειτουργία ShadowTLS.
+
+Διαθέσιμο μόνο στο πρωτόκολλο ShadowTLS 3.
+
+#### wildcard_sni
+
+Λειτουργία wildcard SNI του ShadowTLS.
+
+Οι διαθέσιμες τιμές είναι:
+
+* `off`: (προεπιλογή) Απενεργοποιημένο.
+* `authed`: Στις επαληθευμένες συνδέσεις ο προορισμός αντικαθίσταται με `(servername):443`
+* `all`: Σε όλες τις συνδέσεις ο προορισμός αντικαθίσταται με `(servername):443`
+
+Επιπλέον, οι συνδέσεις που αντιστοιχούν στο `handshake_for_server_name` δεν επηρεάζονται.
+
+Διαθέσιμο μόνο στο πρωτόκολλο ShadowTLS 3.

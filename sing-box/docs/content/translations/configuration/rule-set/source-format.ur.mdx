@@ -1,0 +1,60 @@
+---
+title: سورس فارمیٹ
+---
+
+<Callout type="info" title="sing-box 1.14.0 میں تبدیلیاں">
+
+➕ ورژن `5`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 میں تبدیلیاں">
+
+➕ ورژن `4`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 میں تبدیلیاں">
+
+➕ ورژن `3`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 میں تبدیلیاں">
+
+➕ ورژن `2`
+
+</Callout>
+
+### ساخت [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### کمپائل کریں [#compile]
+
+سورس کو بائنری رول سیٹ میں کمپائل کرنے کے لیے `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json` استعمال کریں۔
+
+### فیلڈز [#fields]
+
+#### version
+
+**لازمی**
+
+رول سیٹ کا ورژن۔
+
+* 1: sing-box 1.8.0: ابتدائی رول سیٹ ورژن۔
+* 2: sing-box 1.10.0: بائنری رول سیٹس میں `domain_suffix` اصولوں کے میموری استعمال کو بہتر بنایا گیا۔
+* 3: sing-box 1.11.0: `network_type`، `network_is_expensive` اور `network_is_constrained` اصول آئٹمز شامل کیے گئے۔
+* 4: sing-box 1.13.0: `network_interface_address` اور `default_interface_address` اصول آئٹمز شامل کیے گئے۔
+* 5: sing-box 1.14.0: `package_name_regex` اصول آئٹم شامل کیا گیا۔
+
+#### rules
+
+**لازمی**
+
+[ہیڈلیس اصول](/configuration/rule-set/headless-rule/) کی فہرست۔

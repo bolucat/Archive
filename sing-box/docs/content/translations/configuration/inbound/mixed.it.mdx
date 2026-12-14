@@ -1,0 +1,52 @@
+---
+title: Mixed
+---
+
+L’inbound `mixed` è un server socks4, socks4a, socks5 e http.
+
+### Struttura [#structure]
+
+```json
+{
+  "type": "mixed",
+  "tag": "mixed-in",
+
+  ... // Campi di ascolto
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "set_system_proxy": false
+}
+```
+
+### Campi di ascolto [#listen-fields]
+
+Consulta [Campi di ascolto](/configuration/shared/listen/) per i dettagli.
+
+### Campi [#fields]
+
+#### users
+
+Utenti SOCKS e HTTP.
+
+Se vuoto, non è richiesta alcuna autenticazione.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Supportato solo su Linux, Android, Windows e macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+Per funzionare su Android e sulle piattaforme Apple senza privilegi, usa invece tun.platform.http_proxy.
+
+</Callout>
+
+Imposta automaticamente la configurazione del proxy di sistema all’avvio e la ripulisce all’arresto.

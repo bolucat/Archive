@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="sing-box 1.14.0 ରେ ପରିବର୍ତ୍ତନ">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 ରେ ପରିବର୍ତ୍ତନ">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 ରେ ପରିବର୍ତ୍ତନ">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### ଗଠନ
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // କିମ୍ବା {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // ଅପ୍ରଚଳିତ
+
+    "independent_cache": false,
+
+    // ଅପସାରିତ
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### ଫିଲ୍ଡଗୁଡ଼ିକ
+
+| କି       | ଫର୍ମାଟ                          |
+|-----------|---------------------------------|
+| `servers` | [DNS ସର୍ଭର](/configuration/dns/server/) ର ତାଲିକା |
+| `rules`   | [DNS ନିୟମ](/configuration/dns/rule/) ର ତାଲିକା     |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/) |
+
+#### final
+
+ଡିଫଲ୍ଟ DNS ସର୍ଭର ଟ୍ୟାଗ୍।
+
+ଖାଲି ଥିଲେ ପ୍ରଥମ ସର୍ଭର ବ୍ୟବହୃତ ହେବ।
+
+#### strategy
+
+ଡୋମେନ୍ ନାମ ସମାଧାନ ପାଇଁ ଡିଫଲ୍ଟ ଡୋମେନ୍ ରଣନୀତି।
+
+`prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+#### disable_cache
+
+DNS କ୍ୟାଶ୍ ଅକ୍ଷମ କରନ୍ତୁ।
+
+`optimistic` ସହ ବିରୋଧ କରେ।
+
+#### disable_expire
+
+DNS କ୍ୟାଶ୍ ମିଆଦ ଶେଷ ଅକ୍ଷମ କରନ୍ତୁ।
+
+`optimistic` ସହ ବିରୋଧ କରେ।
+
+#### independent_cache
+
+<Callout type="error" title="sing-box 1.14.0 ରେ ଅପ୍ରଚଳିତ">
+
+`independent_cache` ଅପ୍ରଚଳିତ ଏବଂ sing-box 1.16.0 ରେ ହଟାଯିବ, [ସ୍ଥାନାନ୍ତରଣ](/migration/#migrate-independent-dns-cache) ଦେଖନ୍ତୁ।
+
+</Callout>
+
+ବିଶେଷ ଉଦ୍ଦେଶ୍ୟରେ ପ୍ରତ୍ୟେକ DNS ସର୍ଭରର କ୍ୟାଶ୍ ସ୍ୱାଧୀନ କରନ୍ତୁ। ସକ୍ଷମ ହେଲେ, କାର୍ଯ୍ୟଦକ୍ଷତା ସାମାନ୍ୟ କମିଯିବ।
+
+#### cache_capacity
+
+LRU କ୍ୟାଶ୍ କ୍ଷମତା।
+
+1024 ରୁ କମ୍ ମୂଲ୍ୟ ଉପେକ୍ଷା କରାଯିବ।
+
+#### optimistic
+
+<Callout type="info" title="sing-box 1.14.0 ଠାରୁ" />
+
+ଆଶାବାଦୀ DNS କ୍ୟାଶିଂ ସକ୍ଷମ କରନ୍ତୁ। ଯେତେବେଳେ ଏକ କ୍ୟାଶ୍ ହୋଇଥିବା DNS ଏଣ୍ଟ୍ରିର ମିଆଦ ଶେଷ ହୋଇଯାଇଛି କିନ୍ତୁ ତଥାପି ଟାଇମଆଉଟ୍ ୱିଣ୍ଡୋ ମଧ୍ୟରେ ଅଛି,
+ପୁରୁଣା ଉତ୍ତର ତୁରନ୍ତ ଫେରାଯାଏ ଏବଂ ପୃଷ୍ଠଭୂମିରେ ଏକ ରିଫ୍ରେସ୍ ଆରମ୍ଭ ହୁଏ।
+
+`disable_cache` ଏବଂ `disable_expire` ସହ ବିରୋଧ କରେ।
+
+ଏକ boolean କିମ୍ବା ଏକ object ଗ୍ରହଣ କରେ। `true` ସେଟ୍ ହେଲେ, `3d` ର ଡିଫଲ୍ଟ ଟାଇମଆଉଟ୍ ବ୍ୟବହୃତ ହୁଏ।
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+ଆଶାବାଦୀ DNS କ୍ୟାଶିଂ ସକ୍ଷମ କରନ୍ତୁ।
+
+##### timeout
+
+ମିଆଦ ଶେଷ ହୋଇଥିବା କ୍ୟାଶ୍ ଏଣ୍ଟ୍ରିକୁ ଆଶାବାଦୀ ଭାବରେ ପରିବେଷଣ କରାଯାଇପାରୁଥିବା ସର୍ବାଧିକ ସମୟ।
+
+ଡିଫଲ୍ଟ ଭାବରେ `3d` ବ୍ୟବହୃତ ହୁଏ।
+
+#### timeout
+
+<Callout type="info" title="sing-box 1.14.0 ଠାରୁ" />
+
+ପ୍ରତ୍ୟେକ DNS କ୍ୱେରୀ ପାଇଁ ଡିଫଲ୍ଟ ଟାଇମଆଉଟ୍।
+
+ଡିଫଲ୍ଟ ଭାବରେ `10s` ବ୍ୟବହୃତ ହୁଏ।
+
+`rules.[].timeout` (DNS ନିୟମ କାର୍ଯ୍ୟ), `resolve.timeout` (ରୁଟ୍ ନିୟମ କାର୍ଯ୍ୟ) କିମ୍ବା `domain_resolver.timeout` ଦ୍ୱାରା ଓଭରରାଇଡ୍ କରାଯାଇପାରେ।
+
+#### reverse_mapping
+
+ରାଉଟିଂ ସମୟରେ ଡୋମେନ୍ ନାମ ପ୍ରଦାନ କରିବା ପାଇଁ, DNS କ୍ୱେରୀର ଉତ୍ତର ଦେବା ପରେ IP ଠିକଣାଗୁଡ଼ିକର ଏକ ରିଭର୍ସ ମ୍ୟାପିଂ ସଂରକ୍ଷଣ କରେ।
+
+ଯେହେତୁ ଏହି ପ୍ରକ୍ରିୟା ଅନୁରୋଧ କରିବା ପୂର୍ବରୁ ଏକ ଆପ୍ଲିକେସନ୍ ଦ୍ୱାରା ଡୋମେନ୍ ନାମ ସମାଧାନ କରିବା ଉପରେ ନିର୍ଭର କରେ, ଏହା
+macOS ପରି ପରିବେଶରେ ସମସ୍ୟାଜନକ ହୋଇପାରେ, ଯେଉଁଠାରେ DNS ସିଷ୍ଟମ୍ ଦ୍ୱାରା ପ୍ରକ୍ସି ଏବଂ କ୍ୟାଶ୍ କରାଯାଏ।
+
+#### client_subnet
+
+ଡିଫଲ୍ଟ ଭାବରେ ପ୍ରତ୍ୟେକ କ୍ୱେରୀରେ ନିର୍ଦ୍ଦିଷ୍ଟ IP ପ୍ରିଫିକ୍ସ ସହ ଏକ `edns0-subnet` OPT ଅତିରିକ୍ତ ରେକର୍ଡ ଯୋଡ଼ନ୍ତୁ।
+
+ଯଦି ମୂଲ୍ୟ ପ୍ରିଫିକ୍ସ ବଦଳରେ ଏକ IP ଠିକଣା ହୁଏ, `/32` କିମ୍ବା `/128` ସ୍ୱୟଂଚାଳିତ ଭାବରେ ଯୋଡ଼ାଯିବ।
+
+`rules.[].client_subnet` (DNS ନିୟମ କାର୍ଯ୍ୟ), `resolve.client_subnet` (ରୁଟ୍ ନିୟମ କାର୍ଯ୍ୟ) କିମ୍ବା `domain_resolver.client_subnet` ଦ୍ୱାରା ଓଭରରାଇଡ୍ କରାଯାଇପାରେ।

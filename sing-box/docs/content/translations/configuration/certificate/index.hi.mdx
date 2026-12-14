@@ -1,0 +1,63 @@
+---
+title: सर्टिफ़िकेट
+---
+
+<Callout type="info" title="sing-box 1.13.0 में बदलाव">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### संरचना [#structure]
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+अगर सिर्फ़ एक आइटम है, तो आप JSON ऐरे के कोष्ठक [] छोड़ सकते हैं।
+
+</Callout>
+
+### फ़ील्ड [#fields]
+
+#### store
+
+डिफ़ॉल्ट X509 भरोसेमंद CA सर्टिफ़िकेट सूची।
+
+| प्रकार | विवरण |
+|---|---|
+| `system` (डिफ़ॉल्ट) | सिस्टम के भरोसेमंद CA सर्टिफ़िकेट |
+| `mozilla` | चीनी CA सर्टिफ़िकेट हटाकर [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates) |
+| `chrome` | चीनी CA सर्टिफ़िकेट हटाकर [Chrome Root Store](https://g.co/chrome/root-policy) |
+| `none` | खाली सूची |
+
+#### certificate
+
+भरोसा करने के लिए सर्टिफ़िकेट लाइनों का ऐरे, PEM फ़ॉर्मैट में।
+
+#### certificate_path
+
+<Callout type="info">
+
+फ़ाइल बदलने पर अपने आप फिर से लोड हो जाएगा।
+
+</Callout>
+
+भरोसा करने के लिए सर्टिफ़िकेट के पाथ, PEM फ़ॉर्मैट में।
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+फ़ाइल बदलने पर अपने आप फिर से लोड हो जाएगा।
+
+</Callout>
+
+भरोसा करने के लिए सर्टिफ़िकेट खोजने का डायरेक्टरी पाथ, PEM फ़ॉर्मैट में।

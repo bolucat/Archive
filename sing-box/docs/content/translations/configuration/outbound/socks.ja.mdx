@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+`socks`アウトバウンドはsocks4/socks4a/socks5クライアントです。
+
+### 構造
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // ダイヤルフィールド
+}
+```
+
+### フィールド
+
+#### server
+
+**必須**
+
+サーバアドレス。
+
+#### server_port
+
+**必須**
+
+サーバポート。
+
+#### version
+
+SOCKSのバージョン。`4`、`4a`、`5`のいずれか。
+
+デフォルトではSOCKS5が使用されます。
+
+#### username
+
+SOCKSのユーザ名。
+
+#### password
+
+SOCKS5のパスワード。
+
+#### network
+
+有効にするネットワーク。
+
+`tcp`または`udp`のいずれか。
+
+デフォルトでは両方が有効です。
+
+#### udp_over_tcp
+
+UDP over TCPプロトコルの設定。
+
+詳細は[UDP Over TCP](/configuration/shared/udp-over-tcp/)を参照してください。
+
+### ダイヤルフィールド
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/)を参照してください。

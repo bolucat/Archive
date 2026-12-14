@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="Pakeitimai sing-box 1.14.0 versijoje">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.12.0 versijoje">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.11.0 versijoje">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### Struktūra [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // arba {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // Pasenę
+
+    "independent_cache": false,
+
+    // Pašalinta
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### Laukai [#fields]
+
+| Raktas    | Formatas                        |
+|-----------|---------------------------------|
+| `servers` | [DNS serverių](/configuration/dns/server/) sąrašas |
+| `rules`   | [DNS taisyklių](/configuration/dns/rule/) sąrašas  |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/) |
+
+#### final
+
+Numatytojo DNS serverio žymė.
+
+Jei tuščia, naudojamas pirmasis serveris.
+
+#### strategy
+
+Numatytoji domenų vardų skyrimo strategija.
+
+Viena iš `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+#### disable_cache
+
+Išjungti DNS podėlį.
+
+Nesuderinama su `optimistic`.
+
+#### disable_expire
+
+Išjungti DNS podėlio galiojimo pabaigą.
+
+Nesuderinama su `optimistic`.
+
+#### independent_cache
+
+<Callout type="error" title="Nenaudotina nuo sing-box 1.14.0">
+
+`independent_cache` nebenaudotinas ir bus pašalintas sing-box 1.16.0 versijoje; žr. [Migracija](/migration/#migrate-independent-dns-cache).
+
+</Callout>
+
+Specialiems tikslams kiekvieno DNS serverio podėlį padaro nepriklausomą. Įjungus šiek tiek sumažėja našumas.
+
+#### cache_capacity
+
+LRU podėlio talpa.
+
+Mažesnės nei 1024 reikšmės ignoruojamos.
+
+#### optimistic
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Įjungti optimistinį DNS podėlį. Kai podėlyje esančio DNS įrašo galiojimas baigėsi, bet jis vis dar patenka į laukimo
+laiko langą, pasenęs atsakymas grąžinamas iš karto, o fone paleidžiamas atnaujinimas.
+
+Nesuderinama su `disable_cache` ir `disable_expire`.
+
+Priima loginę reikšmę arba objektą. Nustačius `true`, naudojamas numatytasis `3d` laukimo laikas.
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+Įjungti optimistinį DNS podėlį.
+
+##### timeout
+
+Ilgiausias laikas, kurį pasibaigusio galiojimo podėlio įrašas gali būti optimistiškai teikiamas.
+
+Numatytoji reikšmė – `3d`.
+
+#### timeout [#timeout-1]
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Numatytasis kiekvienos DNS užklausos laukimo laikas.
+
+Numatytoji reikšmė – `10s`.
+
+Gali būti perrašytas naudojant `rules.[].timeout` (DNS taisyklės veiksmas), `resolve.timeout` (maršruto taisyklės veiksmas) arba `domain_resolver.timeout`.
+
+#### reverse_mapping
+
+Atsakius į DNS užklausą, išsaugo atvirkštinį IP adresų susiejimą, kad maršruto parinkimo metu būtų galima pateikti domenų vardus.
+
+Kadangi šis procesas priklauso nuo to, ar programa prieš siųsdama užklausą išsprendžia domeno vardą, jis gali kelti
+problemų tokiose aplinkose kaip macOS, kur DNS per tarpinį serverį perduoda ir podėlyje laiko sistema.
+
+#### client_subnet
+
+Pagal numatytuosius nustatymus prie kiekvienos užklausos prideda `edns0-subnet` OPT papildomą įrašą su nurodytu IP prefiksu.
+
+Jei reikšmė yra IP adresas, o ne prefiksas, automatiškai pridedama `/32` arba `/128`.
+
+Gali būti perrašytas naudojant `rules.[].client_subnet` (DNS taisyklės veiksmas), `resolve.client_subnet` (maršruto taisyklės veiksmas) arba `domain_resolver.client_subnet`.

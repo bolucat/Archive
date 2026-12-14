@@ -1,0 +1,61 @@
+---
+title: Genel
+---
+
+sing-box grafik istemcilerinin ortak olarak uyguladığı işlevleri tanımlar ve açıklar.
+
+### Profil [#profile]
+
+Profil, bir sing-box yapılandırma dosyasını ve durumunu tanımlar.
+
+#### Yerel [#local]
+
+* Yerel profil, minimum durum bilgisine sahip yerel bir sing-box yapılandırmasını temsil eder
+* Grafik istemci, yapılandırma içeriğini değiştirmek için bir düzenleyici sunmalıdır
+
+#### iCloud (iOS ve macOS’ta) [#icloud-on-ios-and-macos]
+
+* iCloud profili, güncelleme kaynağı iCloud olan uzak bir sing-box yapılandırmasını temsil eder
+* Yapılandırma dosyası iCloud’daki sing-box klasöründe saklanır
+* Grafik istemci, yapılandırma içeriğini değiştirmek için bir düzenleyici sunmalıdır
+
+#### Uzak [#remote]
+
+* Uzak profil, güncelleme kaynağı bir URL olan uzak bir sing-box yapılandırmasını temsil eder.
+* Grafik istemci, yapılandırma içeriği için bir görüntüleyici sunmalıdır
+* Grafik istemci, otomatik profil güncellemesini (varsayılan aralık 60 dakikadır) ve HTTP Basic yetkilendirmesini
+  uygulamalıdır.
+
+Aynı zamanda grafik istemci, belirli bir URL şeması aracılığıyla uzak profillerin içe aktarılmasını
+desteklemelidir. URL şu şekilde tanımlanır:
+
+```
+sing-box://import-remote-profile?url=urlEncodedURL#urlEncodedName
+```
+
+### Pano [#dashboard]
+
+sing-box hizmeti çalışırken grafik istemci, hizmeti yönetmek için bir pano arayüzü sunmalıdır.
+
+#### Durum [#status]
+
+Pano; bellek, bağlantı ve trafik gibi durum bilgilerini göstermelidir.
+
+#### Mod [#mode]
+
+Yapılandırma en az iki `clash_mode` değeri kullandığında pano, geçiş yapmak için bir mod seçici sunmalıdır.
+
+#### Gruplar [#groups]
+
+Yapılandırma grup outbound’ları (özellikle Selector veya URLTest) içerdiğinde
+pano, durumu göstermek veya geçiş yapmak için bir grup seçici sunmalıdır.
+
+### Diğer [#chore]
+
+#### Çekirdek [#core]
+
+Grafik istemciler bir Çekirdek bölümü sunmalıdır:
+
+* Geçerli sing-box sürümünü gösterme
+* Çalışma dizinini temizlemek için bir düğme
+* Bellek sınırlayıcı anahtarı

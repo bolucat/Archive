@@ -1,0 +1,98 @@
+---
+title: OpenConnect
+---
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+### Yapı [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "tag": "",
+
+        "endpoint": "oc-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Alanlar [#fields]
+
+#### endpoint
+
+**Zorunlu**
+
+[OpenConnect endpoint’inin](/configuration/endpoint/openconnect/) etiketi.
+
+DNS sorguları, OpenConnect endpoint’i üzerinden VPN sunucusunun gönderdiği çözümleyicilere iletilir.
+
+#### accept_default_resolvers
+
+Eşleşmeyen sorgular için VPN sunucusunun gönderdiği genel çözümleyicileri kabul eder.
+
+Etkinleştirildiğinde genel çözümleyiciler yalnızca sunucu tüm DNS trafiğinin tünelden geçmesini istiyorsa veya split DNS kuralları ya da sonekleri sağlamıyorsa varsayılan olarak kullanılır. Aksi hâlde eşleşmeyen sorgular `NXDOMAIN` döndürür.
+
+#### accept_search_domain
+
+Etkinleştirildiğinde ve gönderilmiş arama alan adları varsa tek etiketli sorgular (örneğin `intranet`), biri çözümlenene kadar her arama alan adıyla yeniden denenir.
+
+Her arama alan adı genişletmesi `NXDOMAIN` döndürürse özgün, nitelenmemiş ad normal varsayılan çözümleyici davranışını izler.
+
+### Örnekler [#examples]
+
+<Tabs items={["Yalnızca split DNS", "Gönderilen varsayılan çözümleyicileri kabul et"]}>
+<Tab value="Yalnızca split DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openconnect",
+        "tag": "oc",
+        "endpoint": "oc-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "oc",
+        "action": "route",
+        "server": "oc"
+      }
+    ],
+    "final": "local"
+  }
+}
+```
+
+</Tab>
+<Tab value="Gönderilen varsayılan çözümleyicileri kabul et">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "endpoint": "oc-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

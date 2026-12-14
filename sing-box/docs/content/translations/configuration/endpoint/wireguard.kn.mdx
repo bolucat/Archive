@@ -1,0 +1,154 @@
+---
+title: WireGuard
+---
+
+<Callout type="info" title="sing-box 1.15.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wg-ep",
+  
+  "system": false,
+  "name": "",
+  "mtu": 1408,
+  "address": [],
+  "private_key": "",
+  "listen_port": 10000,
+  "peers": [
+    {
+      "address": "127.0.0.1",
+      "port": 10001,
+      "public_key": "",
+      "pre_shared_key": "",
+      "allowed_ips": [],
+      "persistent_keepalive_interval": 0,
+      "reserved": [0, 0, 0]
+    }
+  ],
+
+  ... // UDP NAT ಕ್ಷೇತ್ರಗಳು
+
+  "workers": 0,
+  "on_demand": false,
+ 
+  ... // ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+<Callout type="info">
+
+ಒಂದೇ ಒಂದು ಐಟಂ ಇದ್ದರೆ, JSON ಅರೇಯ ಚೌಕ ಬ್ರಾಕೆಟ್‌ಗಳನ್ನು `[]` ಬಿಟ್ಟುಬಿಡಬಹುದು.
+
+</Callout>
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### system
+
+ಸಿಸ್ಟಮ್ ಇಂಟರ್‌ಫೇಸ್ ಬಳಸಿ.
+
+ವಿಶೇಷಾಧಿಕಾರ ಅಗತ್ಯವಿದೆ ಮತ್ತು ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ ಸಿಸ್ಟಮ್ ಇಂಟರ್‌ಫೇಸ್‌ಗಳೊಂದಿಗೆ ಸಂಘರ್ಷಿಸಬಾರದು.
+
+#### name
+
+ಸಿಸ್ಟಮ್ ಇಂಟರ್‌ಫೇಸ್‌ಗಾಗಿ ಕಸ್ಟಮ್ ಇಂಟರ್‌ಫೇಸ್ ಹೆಸರು.
+
+#### mtu
+
+WireGuard ಇಂಟರ್‌ಫೇಸ್ MTU.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `1408` ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### address
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಇಂಟರ್‌ಫೇಸ್‌ಗೆ ನಿಯೋಜಿಸಬೇಕಾದ IP (v4 ಅಥವಾ v6) ವಿಳಾಸ ಪೂರ್ವಪ್ರತ್ಯಯಗಳ ಪಟ್ಟಿ.
+
+#### private_key
+
+**ಅಗತ್ಯವಿದೆ**
+
+WireGuard ಗೆ base64-ಎನ್‌ಕೋಡ್ ಮಾಡಲಾದ ಸಾರ್ವಜನಿಕ ಮತ್ತು ಖಾಸಗಿ ಕೀಗಳು ಅಗತ್ಯವಿದೆ. ಇವುಗಳನ್ನು wg(8) ಯುಟಿಲಿಟಿ ಬಳಸಿ ರಚಿಸಬಹುದು:
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+ಅಥವಾ `sing-box generate wg-keypair`.
+
+#### peers
+
+**ಅಗತ್ಯವಿದೆ**
+
+WireGuard ಪೀರ್‌ಗಳ ಪಟ್ಟಿ.
+
+#### peers.address
+
+WireGuard ಪೀರ್ ವಿಳಾಸ.
+
+#### peers.port
+
+WireGuard ಪೀರ್ ಪೋರ್ಟ್.
+
+#### peers.public_key
+
+**ಅಗತ್ಯವಿದೆ**
+
+WireGuard ಪೀರ್ ಸಾರ್ವಜನಿಕ ಕೀ.
+
+#### peers.pre_shared_key
+
+WireGuard ಪೀರ್ ಪೂರ್ವ-ಹಂಚಿದ ಕೀ.
+
+#### peers.allowed_ips
+
+**ಅಗತ್ಯವಿದೆ**
+
+WireGuard ಅನುಮತಿಸಲಾದ IP ಗಳು.
+
+#### peers.persistent_keepalive_interval
+
+WireGuard ನಿರಂತರ ಕೀಪ್‌ಅಲೈವ್ ಮಧ್ಯಂತರ, ಸೆಕೆಂಡುಗಳಲ್ಲಿ.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.
+
+#### peers.reserved
+
+WireGuard ಕಾಯ್ದಿರಿಸಿದ ಕ್ಷೇತ್ರ ಬೈಟ್‌ಗಳು.
+
+#### workers
+
+WireGuard ವರ್ಕರ್ ಎಣಿಕೆ.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ CPU ಎಣಿಕೆಯನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### on_demand
+
+<Callout type="info" title="sing-box 1.15.0 ರಿಂದ" />
+
+ಅಗತ್ಯವಿದ್ದಾಗ ಎಂಡ್‌ಪಾಯಿಂಟ್ ಅನ್ನು ಸಂಪರ್ಕ ಕಡಿತಗೊಳಿಸಲು ಅನುಮತಿಸಿ.
+
+### UDP NAT ಕ್ಷೇತ್ರಗಳು [#udp-nat-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [UDP NAT ಕ್ಷೇತ್ರಗಳು](/configuration/shared/udp-nat/) ನೋಡಿ.
+
+### ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು [#dial-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/) ನೋಡಿ.

@@ -1,0 +1,224 @@
+---
+title: Medan Dengar
+---
+
+<Callout type="info" title="Perubahan dalam sing-box 1.14.0">
+
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ⚠️ [tcp_keep_alive](#tcp_keep_alive)
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.12.0">
+
+- ➕ [netns](#netns)
+- ➕ [bind_interface](#bind_interface)
+- ➕ [routing_mark](#routing_mark)
+- ➕ [reuse_addr](#reuse_addr)
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.11.0">
+
+- ⏳ [sniff](#sniff)
+- ⏳ [sniff_override_destination](#sniff_override_destination)
+- ⏳ [sniff_timeout](#sniff_timeout)
+- ⏳ [domain_strategy](#domain_strategy)
+- ⏳ [udp_disable_domain_unmapping](#udp_disable_domain_unmapping)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "listen": "",
+  "listen_port": 0,
+  "bind_interface": "",
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+  "udp_timeout": "",
+  "detour": "",
+
+  // Tidak lagi disarankan
+  
+  "sniff": false,
+  "sniff_override_destination": false,
+  "sniff_timeout": "",
+  "domain_strategy": "",
+  "udp_disable_domain_unmapping": false
+}
+```
+
+### Medan [#fields]
+
+#### listen
+
+**Wajib**
+
+Alamat pendengaran.
+
+#### listen_port
+
+Port pendengaran.
+
+#### bind_interface
+
+Antara muka rangkaian untuk diikat.
+
+#### routing_mark
+
+<Callout type="info">
+
+Hanya disokong pada Linux.
+
+</Callout>
+
+Tetapkan tanda penghalaan netfilter.
+
+Integer (contohnya `1234`) dan rentetan perenambelasan (contohnya `"0x1234"`) disokong.
+
+#### reuse_addr
+
+Gunakan semula alamat pendengar.
+
+#### netns
+
+<Callout type="info">
+
+Hanya disokong pada Linux.
+
+</Callout>
+
+Tetapkan ruang nama rangkaian, nama atau laluan.
+
+Sejak sing-box 1.14.0, tag bagi [ruang nama rangkaian](/configuration/network-namespace/) juga boleh digunakan.
+
+#### tcp_fast_open
+
+Dayakan TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Memerlukan Go 1.21.
+
+</Callout>
+
+Dayakan TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Nyahaktifkan TCP keep-alive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Nilai lalai berubah daripada `10m` kepada `5m`.
+
+</Callout>
+
+Tempoh awal TCP keep-alive.
+
+`5m` akan digunakan secara lalai.
+
+#### tcp_keep_alive_interval
+
+Selang TCP keep-alive.
+
+`75s` akan digunakan secara lalai.
+
+#### udp_fragment
+
+Dayakan pemecahan UDP.
+
+#### udp_timeout
+
+Masa tamat tempoh UDP NAT.
+
+`5m` akan digunakan secara lalai.
+
+#### detour
+
+Jika ditetapkan, sambungan akan dimajukan kepada inbound yang ditentukan.
+
+Memerlukan sokongan inbound sasaran, lihat [Boleh Disuntik](/configuration/inbound/#fields).
+
+#### sniff
+
+<Callout type="error" title="Lapuk dalam sing-box 1.11.0">
+
+Medan inbound telah lapuk dan akan dialih keluar dalam sing-box 1.13.0, semak [Migrasi](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Dayakan penghiduan.
+
+Lihat [Hidu Protokol](/configuration/route/sniff/) untuk butiran.
+
+#### sniff_override_destination
+
+<Callout type="error" title="Lapuk dalam sing-box 1.11.0">
+
+Medan inbound telah lapuk dan akan dialih keluar dalam sing-box 1.13.0.
+
+</Callout>
+
+Tulis ganti alamat destinasi sambungan dengan domain yang dihidu.
+
+Jika nama domain tidak sah (seperti tor), ini tidak akan berfungsi.
+
+#### sniff_timeout
+
+<Callout type="error" title="Lapuk dalam sing-box 1.11.0">
+
+Medan inbound telah lapuk dan akan dialih keluar dalam sing-box 1.13.0, semak [Migrasi](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Tamat masa untuk penghiduan.
+
+`300ms` digunakan secara lalai.
+
+#### domain_strategy
+
+<Callout type="error" title="Lapuk dalam sing-box 1.11.0">
+
+Medan inbound telah lapuk dan akan dialih keluar dalam sing-box 1.13.0, semak [Migrasi](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Salah satu daripada `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Jika ditetapkan, nama domain yang diminta akan diselesaikan kepada IP sebelum penghalaan.
+
+Jika `sniff_override_destination` berkuat kuasa, nilainya akan diambil sebagai sandaran.
+
+#### udp_disable_domain_unmapping
+
+<Callout type="error" title="Lapuk dalam sing-box 1.11.0">
+
+Medan inbound telah lapuk dan akan dialih keluar dalam sing-box 1.13.0, semak [Migrasi](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Jika didayakan, bagi permintaan proksi UDP yang dialamatkan kepada domain,
+alamat paket asal akan dihantar dalam respons dan bukannya domain yang dipetakan.
+
+Pilihan ini digunakan untuk keserasian dengan klien yang
+tidak menyokong penerimaan paket UDP dengan alamat domain, seperti Surge.

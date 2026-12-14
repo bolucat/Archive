@@ -1,0 +1,30 @@
+---
+title: QUIC өрістері
+---
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+### Құрылым [#structure]
+
+```json
+{
+  "initial_packet_size": 0,
+  "disable_path_mtu_discovery": false,
+
+  ... // HTTP2 өрістері
+}
+```
+
+### Өрістер [#fields]
+
+#### initial_packet_size
+
+Бастапқы QUIC пакетінің өлшемі.
+
+#### disable_path_mtu_discovery
+
+QUIC жол MTU анықтауын өшіру.
+
+### HTTP2 өрістері [#http2-fields]
+
+Толығырақ: [HTTP2 өрістері](/configuration/shared/http2/).

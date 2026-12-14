@@ -1,0 +1,714 @@
+---
+title: OpenVPN-Client
+---
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+<Callout type="info" title="Änderungen in sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+## Struktur [#structure]
+
+```json
+{
+  "type": "openvpn-client",
+  "tag": "ovpn-client",
+
+  "mode": "tls",
+  "server": "127.0.0.1",
+  "server_port": 1194,
+  "servers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1194,
+      "network": "udp"
+    }
+  ],
+  "remote_random": false,
+  "network": "udp",
+  "address": [],
+  "peer_address": "",
+  "peer_address_ipv6": "",
+  "topology": "",
+  "username": "",
+  "password": "",
+  "auth_retry": "none",
+  "static_challenge": "",
+  "static_challenge_echo": false,
+  "static_key": [],
+  "static_key_path": "",
+  "key_direction": "",
+  "tls": {
+    "server_name": "",
+    "server_name_type": "name",
+    "certificate": [],
+    "certificate_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": "",
+    "peer_fingerprint": [],
+    "crl_path": "",
+    "remote_certificate_ku": [],
+    "remote_certificate_eku": "",
+    "remote_certificate_tls": "",
+    "certificate_profile": "",
+    "ns_certificate_type": "",
+    "version_min": "1.2",
+    "version_max": "",
+    "cipher": "",
+    "groups": "",
+    "control_wrap": {
+      "type": "",
+      "key": [],
+      "key_path": "",
+      "direction": ""
+    }
+  },
+  "cipher": "",
+  "data_ciphers": [],
+  "data_ciphers_fallback": "",
+  "auth": "",
+  "mss_fix": 0,
+  "mss_fix_disabled": false,
+  "mss_fix_mode": "",
+  "fragment": 0,
+  "replay_window": 0,
+  "replay_window_time": "",
+  "compression": "",
+  "compression_lzo": "",
+  "allow_compression": "no",
+  "route_no_pull": false,
+  "pull_filters": [
+    {
+      "action": "ignore",
+      "text": "route "
+    }
+  ],
+  "routes": [],
+  "route_gateway": "",
+  "route_metric": 0,
+  "redirect_gateway": false,
+  "redirect_gateway_flags": [],
+  "redirect_private": false,
+  "block_ipv6": false,
+  "ping_interval": "",
+  "ping_restart": "",
+  "ping_restart_disabled": false,
+  "renegotiate_interval": "",
+  "renegotiate_disabled": false,
+  "renegotiate_bytes": 0,
+  "renegotiate_packets": 0,
+  "tls_timeout": "",
+  "handshake_window": "",
+  "explicit_exit_notify": 0,
+  "system": false,
+  "name": "",
+  "mtu": 1500,
+  "on_demand": false,
+
+  ... // UDP-NAT-Felder
+
+  ... // Dial-Felder
+}
+```
+
+<Callout type="info">
+
+Die JSON-Array-Klammern [] können weggelassen werden, wenn der Inhalt nur ein Element enthält.
+
+</Callout>
+
+## Felder [#fields]
+
+### mode
+
+OpenVPN-Sitzungsmodus, entweder `tls` oder `static_key`.
+
+Standardmäßig wird `tls` verwendet.
+
+`static_key` ist ein veralteter OpenVPN-Modus ohne TLS-Steuerkanal und ohne
+Forward Secrecy.
+
+### server
+
+Adresse des OpenVPN-Servers.
+
+Entweder `server` oder `servers` ist erforderlich.
+
+Nicht kombinierbar mit `servers`.
+
+### server_port
+
+Port des OpenVPN-Servers.
+
+Erforderlich, wenn `server` gesetzt ist.
+
+### servers
+
+Liste der OpenVPN-Server.
+
+Der Client probiert die Server der Reihe nach aus und wechselt zum nächsten Server, wenn eine Verbindung fehlschlägt.
+
+Entweder `server` oder `servers` ist erforderlich.
+
+Nicht kombinierbar mit `server`.
+
+### servers.server
+
+**Erforderlich**
+
+Adresse des OpenVPN-Servers.
+
+### servers.server_port
+
+**Erforderlich**
+
+Port des OpenVPN-Servers.
+
+### servers.network
+
+OpenVPN-Transportnetzwerk für diesen Server, entweder `udp` oder `tcp`.
+
+Standardmäßig wird das übergeordnete `network` verwendet.
+
+### remote_random
+
+Mischt die Reihenfolge von `servers` vor dem Verbinden zufällig.
+
+Standardmäßig deaktiviert.
+
+### network
+
+Standard-Transportnetzwerk für OpenVPN, entweder `udp` oder `tcp`.
+
+Standardmäßig wird `udp` verwendet.
+
+Dieser Wert gilt für `server` und für Einträge in `servers` ohne eigenes `network`.
+
+### address
+
+Lokale IPv4- und IPv6-Tunnelpräfixe.
+
+Im Modus `static_key` ist mindestens eine Adresse erforderlich. Im TLS-Modus sind diese
+Adressen optional und können durch vom Server übernommene Adressen ersetzt
+werden.
+
+### peer_address
+
+IPv4-Tunnel-Peer-Adresse und VPN-Gateway.
+
+Erforderlich, wenn im Modus `static_key` eine IPv4-`address` konfiguriert ist.
+
+### peer_address_ipv6
+
+IPv6-Tunnel-Peer-Adresse und VPN-Gateway.
+
+Erforderlich, wenn im Modus `static_key` eine IPv6-`address` konfiguriert ist.
+
+### topology
+
+Tunneltopologie, einer der Werte `net30`, `p2p` oder `subnet`.
+
+Im TLS-Modus wird bei leerem Wert die vom Server übernommene Topologie verwendet.
+
+### username
+
+Benutzername für die OpenVPN-Authentifizierung per Benutzername und Passwort.
+
+Nur im TLS-Modus verfügbar.
+
+### password
+
+Passwort für die OpenVPN-Authentifizierung per Benutzername und Passwort.
+
+### auth_retry
+
+Verhalten nach fehlgeschlagener Authentifizierung per Benutzername und Passwort, einer der Werte `none`, `nointeract` oder `interact`.
+
+Standardmäßig wird `none` verwendet; ein dauerhafter Authentifizierungsfehler gilt dann als endgültig.
+
+`nointeract` und `interact` erlauben erneute Authentifizierungsversuche.
+
+### static_challenge
+
+Statischer Challenge-Text, der beim Anfordern einer Authentifizierungsantwort angezeigt wird.
+
+### static_challenge_echo
+
+Zeigt die Antwort auf die statische Challenge als Klartext an.
+
+### static_key
+
+Inhalt des statischen OpenVPN-Schlüssels.
+
+Im Modus `static_key` erforderlich.
+
+Nicht kombinierbar mit `static_key_path`.
+
+### static_key_path
+
+Pfad des statischen OpenVPN-Schlüssels.
+
+Im Modus `static_key` erforderlich, wenn `static_key` nicht gesetzt ist.
+
+Nicht kombinierbar mit `static_key`.
+
+### key_direction
+
+Richtung des statischen Schlüssels, entweder `server` oder `client`.
+
+Wenn leer, wird der Schlüssel bidirektional verwendet. Nur im Modus `static_key` verfügbar.
+
+### tls
+
+Im TLS-Modus erforderlich.
+
+TLS-Konfiguration des OpenVPN-Steuerkanals.
+
+### tls.server_name
+
+Erwarteter Name des Serverzertifikats.
+
+Wenn leer, ist die Prüfung des Zertifikatsnamens deaktiviert.
+
+### tls.server_name_type
+
+Zertifikatsfeld, das mit `tls.server_name` abgeglichen wird, einer der Werte `subject`, `name` oder `name-prefix`.
+
+Wenn `tls.server_name` gesetzt ist, wird standardmäßig `name` verwendet.
+
+`subject` gleicht das vollständige Zertifikatssubjekt ab, `name` den Common Name exakt und `name-prefix` ein Präfix des Common Name.
+
+### tls.certificate
+
+Inhalt des vertrauenswürdigen CA-Zertifikats.
+
+Eines von `tls.certificate`, `tls.certificate_path` oder `tls.peer_fingerprint` ist erforderlich.
+
+Nicht kombinierbar mit `tls.certificate_path`.
+
+### tls.certificate_path
+
+Pfad des vertrauenswürdigen CA-Zertifikats.
+
+Eines von `tls.certificate`, `tls.certificate_path` oder `tls.peer_fingerprint` ist erforderlich.
+
+Nicht kombinierbar mit `tls.certificate`.
+
+### tls.client_certificate
+
+Inhalt des Client-Zertifikats.
+
+Nicht kombinierbar mit `tls.client_certificate_path`.
+
+### tls.client_certificate_path
+
+Pfad des Client-Zertifikats.
+
+Nicht kombinierbar mit `tls.client_certificate`.
+
+### tls.client_key
+
+Inhalt des privaten Client-Schlüssels.
+
+Nicht kombinierbar mit `tls.client_key_path`.
+
+### tls.client_key_path
+
+Pfad des privaten Client-Schlüssels.
+
+Nicht kombinierbar mit `tls.client_key`.
+
+Client-Zertifikat und -Schlüssel müssen entweder beide gesetzt oder beide leer sein.
+
+### tls.peer_fingerprint
+
+Erlaubte SHA-256-Fingerabdrücke des Server-Leaf-Zertifikats.
+
+Jeder Fingerabdruck muss aus 64 hexadezimalen Kleinbuchstaben ohne Trennzeichen bestehen.
+
+### tls.crl_path
+
+Pfad zu einer Zertifikatssperrliste im PEM- oder DER-Format, mit der widerrufene Serverzertifikate abgelehnt werden.
+
+Standardmäßig deaktiviert.
+
+### tls.remote_certificate_ku
+
+Erforderliche Key-Usage-Masken des Serverzertifikats, als Hexadezimalwerte im OpenVPN-Format `remote-cert-ku`.
+
+Das Zertifikat muss alle Bits aus mindestens einer konfigurierten Maske enthalten.
+
+Standardmäßig deaktiviert.
+
+### tls.remote_certificate_eku
+
+Erforderliche Extended Key Usage des Serverzertifikats.
+
+OpenSSL-Namen, Objektkennungen sowie die Aliasse `server` und `client` werden akzeptiert.
+
+Wenn gesetzt, ersetzt dieses Feld die standardmäßige Prüfung `tls.remote_certificate_tls`.
+
+Nicht kombinierbar mit einem explizit konfigurierten `tls.remote_certificate_tls`.
+
+### tls.remote_certificate_tls
+
+Prüfung des Verwendungszwecks des Peer-Zertifikats, einer der Werte `server`, `client` oder `none`.
+
+Standardmäßig wird `server` verwendet.
+
+`none` deaktiviert die Prüfung des Verwendungszwecks.
+
+Nicht kombinierbar mit `tls.remote_certificate_eku`.
+
+### tls.certificate_profile
+
+Zertifikatsprofil, einer der Werte `insecure`, `legacy`, `preferred` oder `suiteb`.
+
+Standardmäßig wird `legacy` verwendet.
+
+`insecure` akzeptiert mit MD5 und SHA-1 signierte Zertifikatsketten sowie kleinere alte
+Schlüssel, um die Kompatibilität mit nicht aktualisierbaren Peers zu gewährleisten. Verwende es nur, wenn der Peer nicht
+aktualisiert werden kann. `legacy` akzeptiert SHA-1, lehnt aber MD5-Signaturen ab; `preferred`
+erfordert stärkere Signaturen und Schlüssel.
+
+Wenn `suiteb` gewählt ist, entspricht die TLS-1.2-Cipher-Liste bei leerem `tls.cipher` standardmäßig den Suite-B-Suites ECDHE-ECDSA AES-GCM, und die TLS-Gruppen sind bei leerem `tls.groups` standardmäßig `secp256r1` und `secp384r1`.
+
+### tls.ns_certificate_type
+
+Veraltete Prüfung des Netscape-Zertifikatstyps, entweder `server` oder `client`.
+
+Standardmäßig deaktiviert. Verwende lieber `tls.remote_certificate_tls`.
+
+### tls.version_min
+
+Minimale TLS-Version, einer der Werte `1.0`, `1.1`, `1.2` oder `1.3`.
+
+Standardmäßig wird `1.2` verwendet.
+
+### tls.version_max
+
+Maximale TLS-Version, einer der Werte `1.0`, `1.1`, `1.2` oder `1.3`.
+
+Standardmäßig wird die höchste unterstützte Version verwendet.
+
+Der Wert darf nicht niedriger als `tls.version_min` sein.
+
+### tls.cipher
+
+Durch Doppelpunkte getrennte OpenSSL- oder IANA-Namen von Cipher-Suites, die für TLS 1.2 und früher erlaubt sind, etwa `ECDHE-ECDSA-AES256-GCM-SHA384` oder `TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384`. Die Reihenfolge der Liste wird ignoriert.
+
+Wenn leer, werden die Standard-Cipher-Suites für TLS verwendet.
+
+### tls.groups
+
+Durch Doppelpunkte getrennte TLS-Schlüsselaustauschgruppen. Die Reihenfolge der Liste wird ignoriert.
+
+Unterstützte Gruppen sind `X25519`, `X25519MLKEM768`, `secp256r1`, `secp384r1` und `secp521r1`, einschließlich ihrer gängigen OpenSSL- und NIST-Aliasse. Groß-/Kleinschreibung wird bei den Namen nicht beachtet.
+
+Wenn leer, werden die Standard-TLS-Gruppen verwendet.
+
+### tls.control_wrap
+
+Kapselung des OpenVPN-Steuerkanals.
+
+Entspricht `tls-auth`, `tls-crypt` und `tls-crypt-v2` von OpenVPN.
+
+Wenn leer, deaktiviert.
+
+### tls.control_wrap.type
+
+Kapselungstyp des Steuerkanals, einer der Werte `tls_auth`, `tls_crypt` oder `tls_crypt_v2`.
+
+### tls.control_wrap.key
+
+Inhalt des Kapselungsschlüssels für den Steuerkanal.
+
+Nicht kombinierbar mit `tls.control_wrap.key_path`.
+
+### tls.control_wrap.key_path
+
+Pfad des Kapselungsschlüssels für den Steuerkanal.
+
+Nicht kombinierbar mit `tls.control_wrap.key`.
+
+### tls.control_wrap.direction
+
+Schlüsselrichtung für `tls-auth`, entweder `server` oder `client`.
+
+Nur verfügbar, wenn `tls.control_wrap.type` den Wert `tls_auth` hat. Wenn leer, wird der Schlüssel bidirektional verwendet.
+
+### cipher
+
+Cipher des Datenkanals im Modus `static_key`.
+
+Wenn leer, wird der Upstream-Standard für statische Schlüssel, `BF-CBC`, verwendet. Ciphers für statische Schlüssel umfassen `BF-CBC`,
+`CAST5-CBC`, `DES-CBC`, `DES-EDE-CBC`, `DES-EDE3-CBC`, die Familien AES-CBC,
+ARIA-CBC und Camellia-CBC, `SEED-CBC`, `SM4-CBC` und `NONE`.
+
+Nur im Modus `static_key` verfügbar.
+
+### data_ciphers
+
+Erlaubte Ciphers für den OpenVPN-Datenkanal.
+
+Nur im TLS-Modus verfügbar.
+
+Standardmäßig werden `AES-256-GCM`, `AES-128-GCM` und `CHACHA20-POLY1305` verwendet.
+
+Die AES-GCM-Familie umfasst `AES-192-GCM`. Beibehaltene Ciphers umfassen die CBC-,
+CFB- und OFB-Formen von AES, ARIA, Camellia, DES, Blowfish und CAST5, die CBC-,
+CFB- und OFB-Formen von SEED und SM4 sowie `NONE`. CFB und OFB sind nur
+im TLS-Modus verfügbar.
+
+### data_ciphers_fallback
+
+Datenkanal-Cipher für Peers, die keine Cipher-Aushandlung unterstützen.
+
+Standardmäßig deaktiviert.
+
+Nur im TLS-Modus verfügbar.
+
+### auth
+
+Authentifizierungs-Digest des OpenVPN-Datenkanals.
+
+Standardmäßig wird `SHA1` verwendet. Gilt nur für Nicht-AEAD-Datenciphers und `tls_auth`.
+
+### mss_fix
+
+Maximale OpenVPN-UDP-Paketgröße, mit der die MSS von TCP-Verbindungen durch den Tunnel begrenzt wird.
+
+Wenn leer, wird der Upstream-Standard von OpenVPN verwendet: `fragment`, sofern konfiguriert,
+andernfalls `1492` für die Standard-Tunnel-MTU bzw. die konfigurierte Tunnel-MTU.
+
+### mss_fix_disabled
+
+Deaktiviert das MSS-Clamping, einschließlich des Standard-Clampings.
+
+Nicht kombinierbar mit `mss_fix` und `mss_fix_mode`.
+
+### mss_fix_mode
+
+MSS-Berechnungsmodus von OpenVPN für ein explizites `mss_fix`, entweder `mtu` oder `fixed`.
+
+Ein leerer Wert verwendet die normale OpenVPN-Berechnung unter Berücksichtigung der Kapselung. `mtu` berücksichtigt zusätzlich die äußeren IP- und UDP/TCP-Transport-Header. `fixed` behandelt `mss_fix` als Größe eines inneren IPv4-Pakets.
+
+Erfordert `mss_fix`.
+
+### fragment
+
+Maximale OpenVPN-UDP-Paketgröße für die Fragmentierung des OpenVPN-Datenkanals.
+
+Bei `0` deaktiviert. Ein Wert ungleich null muss mindestens `68` betragen.
+
+Nicht kombinierbar mit TCP-Transport.
+
+### replay_window
+
+Größe des Replay-Fensters für den UDP-Datenkanal. Standardmäßig wird `64` verwendet. Das Maximum ist `65536`.
+
+### replay_window_time
+
+Dauer des Replay-Fensters für den UDP-Datenkanal. Standardmäßig wird `15s` verwendet, das Maximum ist `10m`.
+
+Der Wert muss aus ganzen Sekunden bestehen.
+
+### compression
+
+`compress`-Framing-Modus von OpenVPN, einer der Werte `none`, `no`, `lz4`, `lz4-v2`, `stub`, `stub-v2`, `disabled` oder `off`.
+
+Standardmäßig deaktiviert.
+
+### compression_lzo
+
+`comp-lzo`-Modus von OpenVPN, einer der Werte `none`, `no`, `yes`, `adaptive`, `asym`, `disabled` oder `off`.
+
+Standardmäßig deaktiviert.
+
+### allow_compression
+
+Richtlinie für vom Server übermittelte Komprimierung, einer der Werte `no`, `asym` oder `yes`.
+
+Standardmäßig wird `no` verwendet; dabei ist nur Stub-Framing für Komprimierung erlaubt. `asym` akzeptiert komprimierte Pakete vom Server, komprimiert ausgehende Pakete aber nicht. `yes` ist ein alter Alias für `asym`.
+
+Bei `no` nicht kombinierbar mit Nicht-Stub-Komprimierung, die über `compression` oder `compression_lzo` aktiviert ist.
+
+### route_no_pull
+
+Ignoriert vom Server übermittelte Routen, DNS- und DHCP-Einstellungen, Routenmetriken, `redirect-gateway`,
+`redirect-private`, `block-ipv6` und `block-outside-dns`.
+
+Standardmäßig deaktiviert.
+
+### pull_filters
+
+Geordnete Filter für vom Server übermittelte Optionen.
+
+Angewendet wird der erste Filter, dessen `text` ein Präfix der vollständigen übermittelten Option ist (unter Beachtung der Groß-/Kleinschreibung). Optionen, auf die kein Filter passt, werden akzeptiert.
+
+### pull_filters.action
+
+**Erforderlich**
+
+Filteraktion, einer der Werte `accept`, `ignore` oder `reject`.
+
+`accept` übernimmt die Option, `ignore` verwirft sie und `reject` beendet die Verbindung.
+
+### pull_filters.text
+
+**Erforderlich**
+
+Präfix (Groß-/Kleinschreibung wird beachtet), das mit Name und Wert der übermittelten Option abgeglichen wird.
+
+Zum Beispiel passt `route ` auf übermittelte IPv4-Routenoptionen, ohne auf `route-gateway` zu passen.
+
+### routes
+
+IPv4- und IPv6-Präfixe, die das sing-box-Routing für diesen OpenVPN-Endpunkt bevorzugt.
+
+Diese Routen werden zusätzlich zu den vom Server akzeptierten Routen verwendet.
+
+### route_gateway
+
+IPv4-Gateway für Routen über den OpenVPN-Endpunkt.
+
+Wenn leer, wird das vom Server empfangene VPN-Gateway verwendet.
+
+### route_metric
+
+Standardmetrik für Routen über den OpenVPN-Endpunkt.
+
+Bei `0` wird der Plattformstandard verwendet.
+
+### redirect_gateway
+
+Bevorzugt im sing-box-Routing den OpenVPN-Endpunkt für alle IPv4-Ziele.
+
+Standardmäßig deaktiviert.
+
+### redirect_gateway_flags
+
+`redirect-gateway`-Flags von OpenVPN.
+
+`!ipv4` deaktiviert die IPv4-Bevorzugung, `def1` bildet sie mit zwei `/1`-Präfixen ab,
+und `ipv6` bevorzugt zusätzlich die Upstream-spezifischen IPv6-Präfixe.
+`local`, `autolocal`, `bypass-dhcp` und `bypass-dns` haben keine Wirkung.
+`block-local` wird nicht unterstützt.
+
+Standardmäßig leer.
+
+### redirect_private
+
+Akzeptiert `redirect_gateway_flags`, ohne eine Bevorzugung der Standardroute hinzuzufügen.
+
+Standardmäßig deaktiviert.
+
+### block_ipv6
+
+Lehnt IPv6-Datenverkehr lokal ab, statt ihn über das VPN zu senden.
+
+Standardmäßig deaktiviert.
+
+### ping_interval
+
+Intervall, nach dem der Client einen Datenkanal-Ping sendet, wenn kein Paket an den Server gesendet wurde.
+
+Ein vom Server übermittelter OpenVPN-`ping`-Wert überschreibt diesen Wert.
+
+Der Wert muss aus ganzen Sekunden bestehen.
+
+Standardmäßig deaktiviert.
+
+### ping_restart
+
+Zeit ohne empfangenes Paket, nach der sich der Client erneut mit dem Server verbindet.
+
+Ein vom Server übermittelter OpenVPN-`ping-restart`-Wert überschreibt diesen Wert.
+
+Der Wert muss aus ganzen Sekunden bestehen.
+
+Wenn leer, wird für UDP-Verbindungen mit aktiviertem Pull `120s` verwendet, bis der
+Server einen anderen Wert übermittelt. Für TCP gibt es kein standardmäßiges Empfangszeitlimit.
+
+### ping_restart_disabled
+
+Deaktiviert das anfängliche UDP-Pull-Zeitlimit von `120s` und jedes lokal konfigurierte Ping-Restart-Zeitlimit.
+
+Nicht kombinierbar mit `ping_restart`.
+
+### renegotiate_interval
+
+Intervall für die TLS-Neuaushandlung von OpenVPN.
+
+Wenn leer, wird der OpenVPN-Standard `1h` verwendet.
+
+### renegotiate_disabled
+
+Deaktiviert die zeitbasierte TLS-Neuaushandlung, einschließlich des Standardintervalls.
+
+Nicht kombinierbar mit `renegotiate_interval`.
+
+### renegotiate_bytes
+
+Handelt die Datenkanalschlüssel nach dieser Anzahl von Bytes neu aus. `0` verwendet den Cipher-abhängigen OpenVPN-Standard.
+
+### renegotiate_packets
+
+Handelt die Datenkanalschlüssel nach dieser Anzahl von Paketen neu aus. `0` verwendet den Cipher-abhängigen OpenVPN-Standard.
+
+### tls_timeout
+
+Anfängliches Zeitlimit für die erneute Übertragung von TLS-Steuerpaketen. Wenn leer, wird der OpenVPN-Standard `2s` verwendet.
+
+### handshake_window
+
+Maximale Zeit für den anfänglichen TLS-Handshake und jede Neuaushandlung. Wenn leer, wird der OpenVPN-Standard `1m` verwendet.
+
+### explicit_exit_notify
+
+Anzahl der OpenVPN-Exit-Benachrichtigungen, die beim Schließen einer UDP-Verbindung gesendet werden.
+
+Die Benachrichtigungen werden im Abstand von einer Sekunde gesendet. Bei `0` deaktiviert.
+
+### system
+
+Verwendet eine Systemschnittstelle.
+
+Erfordert Privilegien und darf nicht mit vorhandenen Systemschnittstellen kollidieren.
+
+Wenn deaktiviert, verwendet sing-box den internen Netzwerkstack.
+
+### name
+
+Benutzerdefinierter Name der Systemschnittstelle.
+
+Standardmäßig wird ein automatisch generierter `ovpn`-Schnittstellenname verwendet.
+
+### mtu
+
+MTU der OpenVPN-Schnittstelle.
+
+Wenn leer, wird `1500` verwendet, bis eine vom Server übermittelte MTU empfangen wird.
+
+### on_demand
+
+<Callout type="info" title="Seit sing-box 1.15.0" />
+
+Erlaubt, dass der Endpunkt bei Bedarf getrennt wird.
+
+## UDP-NAT-Felder [#udp-nat-fields]
+
+Details findest du unter [UDP-NAT-Felder](/configuration/shared/udp-nat/).
+
+## Dial-Felder [#dial-fields]
+
+Details findest du unter [Dial-Felder](/configuration/shared/dial/).
+
+## Interaktive Authentifizierung [#interactive-authentication]
+
+Verwende `Werkzeuge` > `Endpunkte` im sing-box-Dashboard oder in einem beliebigen grafischen sing-box-Client, um den Endpunkt zu authentifizieren und zu verwalten.

@@ -1,0 +1,246 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="Pakeitimai sing-box 1.15.0 versijoje">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.14.0 versijoje">
+
+- ➕ [listen_port](#listen_port)
+- ➕ [ssh_server](#ssh_server)
+- ➕ [taildrop_directory](#taildrop_directory)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.13.0 versijoje">
+
+- ➕ [relay_server_port](#relay_server_port)
+- ➕ [relay_server_static_endpoints](#relay_server_static_endpoints)
+- ➕ [system_interface](#system_interface)
+- ➕ [system_interface_name](#system_interface_name)
+- ➕ [system_interface_mtu](#system_interface_mtu)
+- ➕ [advertise_tags](#advertise_tags)
+
+</Callout>
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-ep",
+  "state_directory": "",
+  "auth_key": "",
+  "control_url": "",
+  "ephemeral": false,
+  "hostname": "",
+  "accept_routes": false,
+  "exit_node": "",
+  "exit_node_allow_lan_access": false,
+  "advertise_routes": [],
+  "advertise_exit_node": false,
+  "advertise_tags": [],
+  "listen_port": 0,
+  "relay_server_port": 0,
+  "relay_server_static_endpoints": [],
+  "system_interface": false,
+  "system_interface_name": "",
+  "system_interface_mtu": 0,
+  "udp_timeout": "5m",
+  "ssh_server": false, // arba {}
+  "taildrop_directory": "",
+  "on_demand": false,
+
+  ... // Dial laukai
+}
+```
+
+### Laukai [#fields]
+
+#### state_directory
+
+Katalogas, kuriame saugoma Tailscale būsena.
+
+Numatytoji reikšmė – `tailscale`.
+
+Pavyzdys: `$HOME/.tailscale`
+
+#### auth_key
+
+<Callout type="info">
+
+Autentifikavimo raktas nėra privalomas. Pagal numatytuosius nustatymus sing-box įrašys prisijungimo URL į žurnalą.
+
+</Callout>
+
+Autentifikavimo raktas mazgui sukurti. Jei mazgas jau sukurtas (iš anksčiau išsaugotos būsenos), šis laukas nenaudojamas.
+
+#### control_url
+
+Koordinavimo serverio URL.
+
+Numatytoji reikšmė – `https://controlplane.tailscale.com`.
+
+#### ephemeral
+
+Nurodo, ar egzempliorius turi registruotis kaip laikinas (ephemeral) mazgas (https://tailscale.com/s/ephemeral-nodes).
+
+#### hostname
+
+Mazgo pagrindinio kompiuterio vardas.
+
+Pagal numatytuosius nustatymus naudojamas sistemos pagrindinio kompiuterio vardas.
+
+<Callout type="info" title="Nuo sing-box 1.14.0">
+
+iOS, tvOS ir Android sistemose pagal numatytuosius nustatymus naudojamas įrenginio pavadinimas.
+
+</Callout>
+
+Pavyzdys: `localhost`
+
+#### accept_routes
+
+Nurodo, ar mazgas turi priimti kitų mazgų skelbiamus maršrutus.
+
+#### exit_node
+
+Naudojamo išėjimo mazgo (exit node) pavadinimas arba IP adresas.
+
+#### exit_node_allow_lan_access
+
+<Callout type="info">
+
+Kai išėjimo mazgas neturi atitinkamo skelbiamo maršruto, privatus srautas negali būti nukreiptas į išėjimo mazgą, net jei `exit_node_allow_lan_access` yra nustatytas.
+
+</Callout>
+
+Nurodo, ar vietiškai pasiekiami potinkliai turi būti nukreipiami tiesiogiai, ar per išėjimo mazgą.
+
+#### advertise_routes
+
+CIDR prefiksai, skelbiami Tailscale tinkle kaip pasiekiami per dabartinį mazgą.
+
+Pavyzdys: `["192.168.1.1/24"]`
+
+#### advertise_exit_node
+
+Nurodo, ar mazgas turi skelbti save kaip išėjimo mazgą.
+
+#### advertise_tags
+
+Šiam mazgui skelbiamos žymės ACL vykdymo tikslais.
+
+Pavyzdys: `["tag:server"]`
+
+#### listen_port
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+UDP prievadas, skirtas klausytis WireGuard ir lygiaverčio (peer-to-peer) srauto.
+
+Pagal numatytuosius nustatymus prievadas parenkamas automatiškai.
+
+#### relay_server_port
+
+Prievadas, skirtas klausytis gaunamų perdavimo (relay) ryšių iš kitų Tailscale mazgų.
+
+#### relay_server_static_endpoints
+
+Statiniai galiniai taškai, skelbiami perdavimo serveriui.
+
+#### system_interface
+
+Sukurti sistemos TUN sąsają, skirtą Tailscale.
+
+#### system_interface_name
+
+Pasirinktinis TUN sąsajos pavadinimas. Pagal numatytuosius nustatymus naudojama `tailscale` (arba `utun` macOS sistemoje).
+
+#### system_interface_mtu
+
+Perrašyti TUN MTU. Pagal numatytuosius nustatymus naudojamas paties Tailscale MTU.
+
+#### udp_timeout
+
+UDP NAT galiojimo pabaigos laikas.
+
+Numatytoji reikšmė – `5m`.
+
+#### ssh_server
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Paleisti Tailscale SSH serverį tailnet 22 prievade.
+
+Prieigą kontroliuoja SSH ACL Tailscale administravimo konsolėje, kuri kiekvieną ryšį susieja su vietiniu naudotoju. Tai, kaip tas naudotojas nustatomas ir kurie naudotojai leidžiami, priklauso nuo platformos:
+
+- **Linux** ir **macOS**: norint persijungti į kitą naudotoją nei tas, kuriuo paleistas sing-box, reikia paleisti su root teisėmis.
+- **Windows**: komandinės eilutės kliente seansai, susieti su kita vietine paskyra nei ta, kuria paleistas sing-box, atmetami. Grafinėje programoje tokio apribojimo nėra.
+- **Android**: `root` yra supernaudotojas (UID 0), o `shell` – ADB shell naudotojas (UID 2000); bet kuris kitas vardas nustatomas kaip įdiegtos programos paketo pavadinimas ir paleidžiamas su tos programos UID bei jos duomenų katalogu kaip namų katalogu. `termux` yra trumpinys `com.termux`, o `sing-box` – pačios programos paketo pavadinimui; kai įdiegtas Termux, `root` ir `termux` naudotojai įkelia Termux aplinką. Paleidžiant pačios sing-box programos vardu root teisių nereikia, o bet kuriam kitam naudotojui būtina suteikta root prieiga.
+- **macOS**: SSH serveris pasiekiamas tik savarankiškoje (standalone) versijoje ir reikalauja Helper Service; „App Store” versija nepalaikoma.
+- **iOS**: SSH serveris pasiekiamas tik jailbreak leidime; „App Store” ir „TestFlight” versijos nepalaikomos.
+- **tvOS**: dar nepalaikoma.
+
+Objekto formatas:
+
+```json
+{
+  "enabled": true,
+  "disable_pty": false,
+  "disable_sftp": false,
+  "disable_forwarding": false
+}
+```
+
+`ssh_server` reikšmės nustatymas į `true` atitinka `{ "enabled": true }`.
+
+#### ssh_server.enabled
+
+Įjungti SSH serverį.
+
+#### ssh_server.disable_pty
+
+Atmesti PTY skyrimo užklausas.
+
+#### ssh_server.disable_sftp
+
+Atmesti SFTP posistemį.
+
+#### ssh_server.disable_forwarding
+
+Atmesti vietinį ir nuotolinį TCP bei Unix lizdų persiuntimą, įskaitant SSH agento persiuntimą.
+
+#### taildrop_directory
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Katalogas, kuriame saugomi iš tailnet partnerių gauti failai.
+
+Santykiniai keliai sprendžiami darbinio katalogo atžvilgiu, kaip ir [state_directory](#state_directory).
+
+Numatytoji reikšmė – `Taildrop`.
+
+#### on_demand
+
+<Callout type="info" title="Nuo sing-box 1.15.0" />
+
+Leisti prireikus atjungti galinį tašką.
+
+### Dial laukai [#dial-fields]
+
+<Callout type="info">
+
+Tailscale galinių taškų Dial laukai valdo tik tai, kaip jungiamasi prie valdymo plokštumos (control plane), ir neturi nieko bendro su faktiniais ryšiais.
+
+</Callout>
+
+Išsamiau žr. [Dial laukai](/configuration/shared/dial/).
+
+### Interaktyvus autentifikavimas [#interactive-authentication]
+
+Norėdami autentifikuoti ir valdyti galinį tašką, naudokite `Įrankiai` > `Galiniai taškai` sing-box valdymo skydelyje arba bet kurioje sing-box grafinėje programoje.

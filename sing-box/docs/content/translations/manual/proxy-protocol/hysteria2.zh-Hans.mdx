@@ -1,0 +1,218 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2 是一个简单的、中国制造的基于 QUIC 的协议。
+其卖点是 Brutal，一种试图在丢包情况下仍达到用户定义带宽的拥塞控制算法。
+
+<Callout type="warn">
+
+尽管 GFW 很少封锁基于 UDP 的代理，但这类协议实际上比基于 TCP 的代理具有明显得多的特征。
+
+</Callout>
+
+| 规范                                                                      | 抵抗被动检测              | 抵抗主动探测          |
+|---------------------------------------------------------------------------|---------------------------|-----------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️          | ✅      |
+
+## 密码生成器
+
+<PasswordGenerator />
+
+## 与官方 Hysteria 的区别
+
+官方程序支持一种名为 **userpass** 的认证方式，
+本质上是将 `<username>:<password>` 组合用作实际密码，
+而 sing-box 不提供此别名。
+要将 sing-box 与官方程序配合使用，你需要将该组合填写为实际密码。
+
+## 服务器示例
+
+<Callout type="info">
+
+将 `up_mbps` 和 `down_mbps` 的值替换为你的服务器的实际带宽。
+
+</Callout>
+
+<Tabs items={["使用本地证书", "使用 ACME", "使用 ACME 和 Cloudflare API"]}>
+<Tab value="使用本地证书">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="使用 ACME">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="使用 ACME 和 Cloudflare API">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 客户端示例
+
+<Callout type="info">
+
+将 `up_mbps` 和 `down_mbps` 的值替换为你的客户端的实际带宽。
+
+</Callout>
+
+<Tabs items={["使用有效证书", "使用自签名证书", "忽略证书验证"]}>
+<Tab value="使用有效证书">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="使用自签名证书">
+
+<Callout type="info" title="提示">
+
+使用 `sing-box merge` 命令将配置和证书合并为一个文件。
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="忽略证书验证">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

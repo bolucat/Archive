@@ -1,0 +1,74 @@
+---
+title: Trojan
+---
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-in",
+
+  ... // లిజెన్ ఫీల్డ్‌లు
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "tls": {},
+  "fallback": {
+    "server": "127.0.0.1",
+    "server_port": 8080
+  },
+  "fallback_for_alpn": {
+    "http/1.1": {
+      "server": "127.0.0.1",
+      "server_port": 8081
+    }
+  },
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### లిజెన్ ఫీల్డ్‌లు [#listen-fields]
+
+వివరాల కోసం [లిజెన్ ఫీల్డ్‌లు](/configuration/shared/listen/) చూడండి.
+
+### ఫీల్డ్‌లు [#fields]
+
+#### users
+
+**అవసరం**
+
+Trojan వినియోగదారులు.
+
+#### tls
+
+TLS కాన్ఫిగరేషన్, [TLS](/configuration/shared/tls/#inbound) చూడండి.
+
+#### fallback
+
+<Callout type="error">
+
+HTTP ప్రతిస్పందనల ఆధారంగా GFW Trojan సర్వర్‌లను గుర్తించి బ్లాక్ చేస్తుందనడానికి ఆధారం లేదు, మరియు సర్వర్‌లో ప్రామాణిక http/s పోర్ట్ తెరవడం అంతకంటే చాలా పెద్ద గుర్తు.
+
+</Callout>
+
+ఫాల్‌బ్యాక్ సర్వర్ కాన్ఫిగరేషన్. `fallback` మరియు `fallback_for_alpn` ఖాళీగా ఉంటే నిలిపివేయబడుతుంది.
+
+#### fallback_for_alpn
+
+నిర్దేశించిన ALPN కోసం ఫాల్‌బ్యాక్ సర్వర్ కాన్ఫిగరేషన్.
+
+ఖాళీగా లేకపోతే, ఈ పట్టికలో లేని ALPN ఉన్న TLS ఫాల్‌బ్యాక్ అభ్యర్థనలు తిరస్కరించబడతాయి.
+
+#### multiplex
+
+వివరాల కోసం [మల్టీప్లెక్స్](/configuration/shared/multiplex/#inbound) చూడండి.
+
+#### transport
+
+V2Ray ట్రాన్స్‌పోర్ట్ కాన్ఫిగరేషన్, [V2Ray ట్రాన్స్‌పోర్ట్](/configuration/shared/v2ray-transport/) చూడండి.

@@ -1,0 +1,44 @@
+---
+title: JSON Schema
+---
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+sing-box tilbyr et JSON Schema (Draft 2020-12) for konfigurasjonsfiler.
+Kompatible redigeringsprogrammer kan bruke det til autofullføring og validering.
+
+### Struktur [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json"
+}
+```
+
+### Felt [#fields]
+
+#### $schema
+
+Skjema-URI-en som brukes av kompatible redigeringsprogrammer.
+
+Skjemaet som publiseres sammen med denne dokumentasjonen, finnes på
+[sing-box.sagernet.org/schema.json](https://sing-box.sagernet.org/schema.json).
+
+### Generer [#generate]
+
+Bruk følgende kommando for å generere et skjema som samsvarer med den installerte binærfilen:
+
+```bash
+sing-box schema -o schema.json
+```
+
+Uten `--output` skrives skjemaet til standard utdata.
+Det genererte skjemaet gjenspeiler funksjonene som er inkludert i gjeldende bygg.
+
+Deretter kan du referere til det lokale skjemaet fra en konfigurasjonsfil:
+
+```json
+{
+  "$schema": "./schema.json"
+}
+```

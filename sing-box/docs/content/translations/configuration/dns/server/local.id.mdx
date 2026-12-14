@@ -1,0 +1,79 @@
+---
+title: Lokal
+---
+
+<Callout type="info" title="Perubahan di sing-box 1.14.0">
+
+- ➕ [neighbor_domain](#neighbor_domain)
+
+</Callout>
+
+<Callout type="info" title="Perubahan di sing-box 1.13.0">
+
+- ➕ [prefer_go](#prefer_go)
+
+</Callout>
+
+### Struktur
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "",
+        "prefer_go": false,
+        "neighbor_domain": []
+
+        // Field Dial
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Perbedaan dari server local lama">
+
+* Server local lama hanya menangani permintaan IP; server baru menangani semua jenis permintaan dan mendukung konkurensi untuk permintaan IP.
+* Server local lama menggunakan outbound default secara default kecuali detour ditentukan; server baru menggunakan dialer seperti outbound, yang setara dengan menggunakan outbound direct kosong secara default.
+
+</Callout>
+
+### Field
+
+#### prefer_go
+
+Jika diaktifkan, server DNS `local` akan me-resolve DNS dengan melakukan dial sendiri bila memungkinkan.
+
+Secara khusus, opsi ini menonaktifkan perilaku berikut yang ditambahkan sebagai fitur di sing-box 1.13.0:
+
+1. Di platform Apple: Mencoba me-resolve permintaan A/AAAA menggunakan `getaddrinfo` di NetworkExtension.
+2. Di Linux: Me-resolve melalui antarmuka DBus `systemd-resolved` bila tersedia.
+
+Sebagai satu-satunya pengecualian, opsi ini tidak dapat menonaktifkan perilaku berikut:
+
+1. Di klien grafis Android,
+`local` akan selalu me-resolve DNS melalui antarmuka platform,
+karena tidak ada cara lain untuk mendapatkan server DNS upstream;
+Pada perangkat dengan Android versi di bawah 10, antarmuka ini hanya dapat me-resolve permintaan A/AAAA.
+
+2. Di macOS, `local` akan mencoba DHCP terlebih dahulu di Network Extension, karena DHCP mematuhi Field Dial,
+perilaku ini tidak akan dinonaktifkan oleh `prefer_go`.
+
+#### neighbor_domain
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Daftar sufiks domain yang kueri A/AAAA-nya dijawab dari
+[neighbor resolver](/configuration/shared/neighbor/) alih-alih dari upstream.
+
+Setiap entri harus diawali dengan `.`. Hanya kueri yang bagian host-nya (bagian
+sebelum sufiks) tidak mengandung titik yang dicocokkan; `.` mencocokkan nama
+label tunggal apa pun seperti `nas`.
+
+Contoh: `[".", ".lan"]`.
+
+### Field Dial
+
+Lihat [Field Dial](/configuration/shared/dial/) untuk detailnya.

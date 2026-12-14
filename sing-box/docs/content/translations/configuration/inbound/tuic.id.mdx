@@ -1,0 +1,91 @@
+---
+title: TUIC
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-in",
+  
+  ... // Field Listen
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "059032A9-7D40-4A96-9BB1-36823D848068",
+      "password": "hello"
+    }
+  ],
+  "congestion_control": "cubic",
+  "auth_timeout": "3s",
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "tls": {},
+
+  ... // Field QUIC
+}
+```
+
+### Field Listen [#listen-fields]
+
+Lihat [Field Listen](/configuration/shared/listen/) untuk detailnya.
+
+### Field [#fields]
+
+#### users
+
+Pengguna TUIC.
+
+#### users.uuid
+
+**Wajib**
+
+UUID pengguna TUIC.
+
+#### users.password
+
+Kata sandi pengguna TUIC.
+
+#### congestion_control
+
+Algoritma kontrol kemacetan QUIC.
+
+Salah satu dari: `cubic`, `new_reno`, `bbr`.
+
+`cubic` digunakan secara default.
+
+#### auth_timeout
+
+Berapa lama server harus menunggu klien mengirim perintah autentikasi.
+
+`3s` digunakan secara default.
+
+#### zero_rtt_handshake
+
+Mengaktifkan jabat tangan koneksi QUIC 0-RTT di sisi klien.  
+Opsi ini tidak banyak memengaruhi performa karena protokol sudah sepenuhnya dimultiplex.
+
+<Callout type="warn">
+
+Sangat disarankan untuk menonaktifkan opsi ini karena rentan terhadap serangan replay.
+Lihat [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones)
+
+</Callout>
+
+#### heartbeat
+
+Interval pengiriman paket heartbeat untuk menjaga koneksi tetap aktif.
+
+`10s` digunakan secara default.
+
+#### tls
+
+**Wajib**
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#inbound).
+
+### Field QUIC [#quic-fields]
+
+Lihat [Field QUIC](/configuration/shared/quic/) untuk detailnya.

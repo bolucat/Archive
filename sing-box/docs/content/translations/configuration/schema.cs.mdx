@@ -1,0 +1,44 @@
+---
+title: JSON Schema
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+sing-box poskytuje pro konfigurační soubory JSON Schema Draft 2020-12.
+Kompatibilní editory ji mohou používat pro doplňování a ověřování.
+
+### Struktura [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json"
+}
+```
+
+### Pole [#fields]
+
+#### $schema
+
+URI schématu používané kompatibilními editory.
+
+Schéma publikované spolu s touto dokumentací je k dispozici na adrese
+[sing-box.sagernet.org/schema.json](https://sing-box.sagernet.org/schema.json).
+
+### Generování [#generate]
+
+Pomocí následujícího příkazu vygenerujete schéma odpovídající nainstalovanému binárnímu souboru:
+
+```bash
+sing-box schema -o schema.json
+```
+
+Bez `--output` se schéma zapíše na standardní výstup.
+Vygenerované schéma odráží funkce zahrnuté v aktuálním sestavení.
+
+Na lokální schéma pak můžete odkázat z konfiguračního souboru:
+
+```json
+{
+  "$schema": "./schema.json"
+}
+```

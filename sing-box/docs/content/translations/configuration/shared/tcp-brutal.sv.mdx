@@ -1,0 +1,32 @@
+---
+title: TCP Brutal
+---
+
+### Serverkrav [#server-requirements]
+
+* Linux
+* Kärnmodulen för algoritmen för överbelastningskontroll `brutal` installerad
+
+Se [tcp-brutal](https://github.com/apernet/tcp-brutal) för mer information.
+
+### Struktur [#structure]
+
+```json
+{
+  "enabled": true,
+  "up_mbps": 100,
+  "down_mbps": 100
+}
+```
+
+### Fält [#fields]
+
+#### enabled
+
+Aktivera algoritmen för överbelastningskontroll TCP Brutal.
+
+#### up_mbps, down_mbps
+
+**Obligatoriskt**
+
+Bandbredd för uppladdning och nedladdning, i Mbit/s.

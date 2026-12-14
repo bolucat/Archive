@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+<Callout type="info">
+
+ಎಂಬೆಡೆಡ್ Tor ಡೀಫಾಲ್ಟ್ ಆಗಿ ಒಳಗೊಂಡಿಲ್ಲ, [ಇನ್‌ಸ್ಟಾಲೇಶನ್](/installation/build-from-source/#build-tags) ನೋಡಿ.
+
+</Callout>
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### executable_path
+
+Tor ಕಾರ್ಯಗತಗೊಳಿಸಬಹುದಾದ ಫೈಲ್‌ನ ಮಾರ್ಗ.
+
+ಹೊಂದಿಸಿದರೆ ಎಂಬೆಡೆಡ್ Tor ಅನ್ನು ನಿರ್ಲಕ್ಷಿಸಲಾಗುತ್ತದೆ.
+
+#### extra_args
+
+ಪ್ರಾರಂಭಿಸಿದಾಗ Tor ಇನ್‌ಸ್ಟನ್ಸ್‌ಗೆ ರವಾನಿಸಲಾದ ಹೆಚ್ಚುವರಿ ಆರ್ಗ್ಯುಮೆಂಟ್‌ಗಳ ಪಟ್ಟಿ.
+
+#### data_directory
+
+**ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ**
+
+Tor ನ ಡೇಟಾ ಡೈರೆಕ್ಟರಿ.
+
+ನಿರ್ದಿಷ್ಟಪಡಿಸದಿದ್ದರೆ ಪ್ರತಿ ಪ್ರಾರಂಭವು ತುಂಬಾ ನಿಧಾನವಾಗಿರುತ್ತದೆ.
+
+#### torrc
+
+torrc ಆಯ್ಕೆಗಳ ನಕ್ಷೆ.
+
+ವಿವರಗಳಿಗಾಗಿ [tor(1)](https://linux.die.net/man/1/tor) ನೋಡಿ.
+
+### ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು [#dial-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/) ನೋಡಿ.

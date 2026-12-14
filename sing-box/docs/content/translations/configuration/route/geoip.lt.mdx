@@ -1,0 +1,43 @@
+---
+title: GeoIP
+---
+
+<Callout type="error" title="Pašalinta sing-box 1.12.0 versijoje">
+
+GeoIP pripažintas nebenaudotinu sing-box 1.8.0 versijoje ir pašalintas sing-box 1.12.0 versijoje; žr. [Perkėlimas](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+### Struktūra [#structure]
+
+```json
+{
+  "route": {
+    "geoip": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### Laukai [#fields]
+
+#### path
+
+Kelias iki sing-geoip duomenų bazės.
+
+Jei tuščias, bus naudojamas `geoip.db`.
+
+#### download_url
+
+sing-geoip duomenų bazės atsisiuntimo URL.
+
+Numatytoji reikšmė – `https://github.com/SagerNet/sing-geoip/releases/latest/download/geoip.db`.
+
+#### download_detour
+
+Išeinančiojo ryšio žymė duomenų bazei atsisiųsti.
+
+Jei tuščia, bus naudojamas numatytasis išeinantysis ryšys.

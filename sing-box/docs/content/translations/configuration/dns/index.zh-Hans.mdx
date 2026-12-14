@@ -1,0 +1,152 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="sing-box 1.14.0 中的更改">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 中的更改">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 中的更改">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### 结构
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // 或 {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // 已弃用
+
+    "independent_cache": false,
+
+    // 已移除
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### 字段
+
+| 键         | 格式                      |
+|-----------|-------------------------|
+| `servers` | 一组 [DNS 服务器](/configuration/dns/server/) |
+| `rules`   | 一组 [DNS 规则](/configuration/dns/rule/)    |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/) |
+
+#### final
+
+默认 DNS 服务器的标签。
+
+如果为空，将使用第一个服务器。
+
+#### strategy
+
+解析域名的默认域策略。
+
+可选值：`prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`。
+
+#### disable_cache
+
+禁用 DNS 缓存。
+
+与 `optimistic` 冲突。
+
+#### disable_expire
+
+禁用 DNS 缓存过期。
+
+与 `optimistic` 冲突。
+
+#### independent_cache
+
+<Callout type="error" title="已在 sing-box 1.14.0 废弃">
+
+`independent_cache` 已废弃，且将在 sing-box 1.16.0 中被移除，参阅 [迁移指南](/migration/#迁移-independent-dns-cache)。
+
+</Callout>
+
+使每个 DNS 服务器的缓存独立，以满足特殊目的。如果启用，将轻微降低性能。
+
+#### cache_capacity
+
+LRU 缓存容量。
+
+小于 1024 的值将被忽略。
+
+#### optimistic
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+启用乐观 DNS 缓存。当缓存的 DNS 条目已过期但仍在超时窗口内时，
+立即返回过期的响应，同时在后台触发刷新。
+
+与 `disable_cache` 和 `disable_expire` 冲突。
+
+接受布尔值或对象。当设置为 `true` 时，使用默认超时 `3d`。
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+启用乐观 DNS 缓存。
+
+##### timeout
+
+过期缓存条目可被乐观提供的最长时间。
+
+默认使用 `3d`。
+
+#### timeout
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+每次 DNS 查询的默认超时时间。
+
+默认使用 `10s`。
+
+可被 `rules.[].timeout`（DNS 规则动作）、`resolve.timeout`（路由规则动作）或 `domain_resolver.timeout` 覆盖。
+
+#### reverse_mapping
+
+在响应 DNS 查询后存储 IP 地址的反向映射以在路由时提供域名。
+
+由于此过程依赖于应用程序在发出请求之前解析域名的行为，因此在 macOS 等 DNS 由系统代理和缓存的环境中可能会出现问题。
+
+#### client_subnet
+
+默认情况下，将带有指定 IP 前缀的 `edns0-subnet` OPT 附加记录附加到每个查询。
+
+如果值是 IP 地址而不是前缀，则会自动附加 `/32` 或 `/128`。
+
+可被 `rules.[].client_subnet`（DNS 规则动作）、`resolve.client_subnet`（路由规则动作）或 `domain_resolver.client_subnet` 覆盖。

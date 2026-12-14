@@ -1,0 +1,104 @@
+---
+title: SSH
+---
+
+<Callout type="info" title="sing-box 1.14.0 இல் மாற்றங்கள்">
+
+- ➕ [cipher](#cipher)
+- ➕ [mac](#mac)
+- ➕ [kex_algorithm](#kex_algorithm)
+
+</Callout>
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "type": "ssh",
+  "tag": "ssh-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 22,
+  "user": "root",
+  "password": "admin",
+  "private_key": "",
+  "private_key_path": "$HOME/.ssh/id_rsa",
+  "private_key_passphrase": "",
+  "host_key": [
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdH..."
+  ],
+  "host_key_algorithms": [],
+  "client_version": "SSH-2.0-OpenSSH_7.4p1",
+  "cipher": [],
+  "mac": [],
+  "kex_algorithm": [],
+
+  ... // டயல் புலங்கள்
+}
+```
+
+### புலங்கள் [#fields]
+
+#### server
+
+**அவசியம்**
+
+சர்வர் முகவரி.
+
+#### server_port
+
+சர்வர் போர்ட். காலியாக இருந்தால் 22 பயன்படுத்தப்படும்.
+
+#### user
+
+SSH பயனர்; காலியாக இருந்தால் root பயன்படுத்தப்படும்.
+
+#### password
+
+கடவுச்சொல்.
+
+#### private_key
+
+தனிப்பட்ட விசை.
+
+#### private_key_path
+
+தனிப்பட்ட விசைப் பாதை.
+
+#### private_key_passphrase
+
+தனிப்பட்ட விசைக் கடவுச்சொற்றொடர்.
+
+#### host_key
+
+ஹோஸ்ட் விசை. காலியாக இருந்தால் எதையும் ஏற்கும்.
+
+#### host_key_algorithms
+
+ஹோஸ்ட் விசை வழிமுறைகள்.
+
+#### client_version
+
+கிளையன்ட் பதிப்பு. காலியாக இருந்தால் சீரற்ற பதிப்பு பயன்படுத்தப்படும்.
+
+#### cipher
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+அனுமதிக்கப்பட்ட சைஃபர்கள். காலியாக இருந்தால் இயல்புநிலை மதிப்புகள் பயன்படுத்தப்படும்.
+
+#### mac
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+அனுமதிக்கப்பட்ட MAC வழிமுறைகள். காலியாக இருந்தால் இயல்புநிலை மதிப்புகள் பயன்படுத்தப்படும்.
+
+#### kex_algorithm
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+அனுமதிக்கப்பட்ட விசை பரிமாற்ற வழிமுறைகள். காலியாக இருந்தால் இயல்புநிலை மதிப்புகள் பயன்படுத்தப்படும்.
+
+### டயல் புலங்கள் [#dial-fields]
+
+விவரங்களுக்கு [டயல் புலங்கள்](/configuration/shared/dial/) ஐப் பார்க்கவும்.

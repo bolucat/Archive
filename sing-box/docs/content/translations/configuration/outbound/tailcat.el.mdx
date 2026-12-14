@@ -1,0 +1,85 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="Από το sing-box 1.15.0" />
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-out",
+
+  "private_key": "",
+  "server_public_key": "",
+  "server_disco_key": "",
+  "pre_shared_key": "",
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Πεδία Dial
+}
+```
+
+### Πεδία [#fields]
+
+#### private_key
+
+Ιδιωτικό κλειδί.
+
+Από προεπιλογή χρησιμοποιείται τυχαίο κλειδί.
+
+Απαιτείται όταν ο διακομιστής επαληθεύει τα προγράμματα-πελάτες με `users` ή ο διακομιστής DERP επαληθεύει τα προγράμματα-πελάτες με `verify_client_inbound` ή `verify_client_key`.
+
+#### server_public_key
+
+**Υποχρεωτικό**
+
+Δημόσιο κλειδί διακομιστή.
+
+#### server_disco_key
+
+**Υποχρεωτικό**
+
+Δημόσιο κλειδί disco διακομιστή.
+
+#### pre_shared_key
+
+Προκαθορισμένο κλειδί.
+
+#### derp_map_url
+
+URL του [χάρτη DERP](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap).
+
+Από προεπιλογή χρησιμοποιείται `https://tailcat.dev/derpmap.json`.
+
+#### derp_region
+
+Αναγνωριστικό περιοχής DERP στον χάρτη DERP.
+
+Έρχεται σε διένεξη με το `derp_servers`.
+
+#### derp_servers
+
+Προσαρμοσμένοι διακομιστές DERP· δείτε το [derp_servers](/configuration/inbound/tailcat/#derp_servers) στο inbound Tailcat.
+
+Έρχεται σε διένεξη με τα `derp_map_url` και `derp_region`.
+
+#### http_client
+
+Πρόγραμμα-πελάτης HTTP που χρησιμοποιείται για την ανάκτηση του χάρτη DERP.
+
+Για λεπτομέρειες, ανατρέξτε στο [Πρόγραμμα-πελάτης HTTP](/configuration/shared/http-client/).
+
+### Πεδία Dial [#dial-fields]
+
+<Callout type="info">
+
+Τα Πεδία Dial στα outbounds Tailcat ελέγχουν μόνο τον τρόπο σύνδεσης στους διακομιστές DERP και δεν έχουν καμία σχέση με τις πραγματικές συνδέσεις.
+
+</Callout>
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Dial](/configuration/shared/dial/).

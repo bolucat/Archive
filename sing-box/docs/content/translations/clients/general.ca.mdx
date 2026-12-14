@@ -1,0 +1,61 @@
+---
+title: General
+---
+
+Descriu i explica les funcions que els clients gràfics de sing-box implementen de manera uniforme.
+
+### Perfil [#profile]
+
+Un perfil descriu un fitxer de configuració de sing-box i el seu estat.
+
+#### Local
+
+* Un perfil local representa una configuració local de sing-box amb un estat mínim
+* El client gràfic ha de proporcionar un editor per modificar el contingut de la configuració
+
+#### iCloud (a iOS i macOS) [#icloud-on-ios-and-macos]
+
+* Un perfil d’iCloud representa una configuració remota de sing-box amb iCloud com a font d’actualització
+* El fitxer de configuració es desa a la carpeta sing-box d’iCloud
+* El client gràfic ha de proporcionar un editor per modificar el contingut de la configuració
+
+#### Remot [#remote]
+
+* Un perfil remot representa una configuració remota de sing-box amb un URL com a font d’actualització.
+* El client gràfic ha de proporcionar un visualitzador del contingut de la configuració
+* El client gràfic ha d’implementar l’actualització automàtica del perfil (l’interval per defecte és de 60 minuts) i
+  l’autenticació HTTP Basic.
+
+Alhora, el client gràfic ha de permetre importar perfils remots
+mitjançant un esquema d’URL específic. L’URL es defineix així:
+
+```
+sing-box://import-remote-profile?url=urlEncodedURL#urlEncodedName
+```
+
+### Tauler [#dashboard]
+
+Mentre el servei de sing-box s’executa, el client gràfic ha de proporcionar una interfície de tauler per gestionar el servei.
+
+#### Estat [#status]
+
+El tauler ha de mostrar informació d’estat com ara la memòria, les connexions i el trànsit.
+
+#### Mode
+
+El tauler ha de proporcionar un selector de mode per canviar-lo quan la configuració utilitza com a mínim dos valors de `clash_mode`.
+
+#### Grups [#groups]
+
+Quan la configuració inclou sortides de grup (concretament, Selector o URLTest),
+el tauler ha de proporcionar un selector de grup per mostrar-ne l’estat o canviar la selecció.
+
+### Altres [#chore]
+
+#### Nucli [#core]
+
+Els clients gràfics han de proporcionar una secció de nucli:
+
+* Mostra la versió actual de sing-box
+* Proporciona un botó per netejar el directori de treball
+* Proporciona un interruptor per al limitador de memòria

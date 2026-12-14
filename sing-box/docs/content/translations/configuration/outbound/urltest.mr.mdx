@@ -1,0 +1,53 @@
+---
+title: URLTest
+---
+
+### रचना [#structure]
+
+```json
+{
+  "type": "urltest",
+  "tag": "auto",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "url": "",
+  "interval": "",
+  "tolerance": 0,
+  "idle_timeout": "",
+  "interrupt_exist_connections": false
+}
+```
+
+### फील्ड [#fields]
+
+#### outbounds
+
+**आवश्यक**
+
+चाचणीसाठी आउटबाउंड टॅगची यादी.
+
+#### url
+
+चाचणीसाठी URL. रिकामी असल्यास `https://www.gstatic.com/generate_204` वापरली जाईल.
+
+#### interval
+
+चाचणी कालावधी. रिकामा असल्यास `3m` वापरला जाईल.
+
+#### tolerance
+
+मिलिसेकंदांमध्ये चाचणी सहनशीलता. रिकामी असल्यास `50` वापरले जाईल.
+
+#### idle_timeout
+
+निष्क्रिय टाइमआउट. रिकामा असल्यास `30m` वापरला जाईल.
+
+#### interrupt_exist_connections
+
+निवडलेला आउटबाउंड बदलल्यावर विद्यमान कनेक्शन खंडित करा.
+
+या सेटिंगचा परिणाम फक्त इनबाउंड कनेक्शनवर होतो, अंतर्गत कनेक्शन नेहमी खंडित केली जातील.

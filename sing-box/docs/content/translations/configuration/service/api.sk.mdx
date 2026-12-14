@@ -1,0 +1,103 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Služba sing-box API je gRPC server na sledovanie a ovládanie bežiacej inštancie sing-box.
+
+Pristupovať k nej možno prostredníctvom [grafických klientov sing-box](/clients/) pre iOS, macOS a
+Android (pomocou funkcie vzdialeného ovládania) alebo cez
+[sing-box dashboard](https://github.com/SagerNet/sing-box-dashboard).
+
+Server prijíma aj požiadavky [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md).
+
+### Štruktúra [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // Polia počúvania
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // alebo {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### Polia počúvania [#listen-fields]
+
+Podrobnosti pozrite v [Poliach počúvania](/configuration/shared/listen/).
+
+### Polia [#fields]
+
+#### secret
+
+Tajný kľúč pre API.
+
+Klienti sa overujú štandardnou hlavičkou gRPC metadát `authorization: Bearer <secret>`.
+
+Ak je prázdny, overovanie je vypnuté.
+
+#### access_control_allow_origin
+
+Povolené zdroje CORS; ak je prázdne, použije sa `*`.
+
+#### access_control_allow_private_network
+
+Povolí prístup z privátnej siete.
+
+#### dashboard
+
+Webový panel stiahnutý a obsluhovaný na počúvaní API na ceste `/dashboard/`; ostatné požiadavky
+prehliadača sú na ňu presmerované.
+
+<Callout type="info">
+
+Objekt možno nahradiť logickou hodnotou (ekvivalent `{ "enabled": <bool> }`)
+alebo reťazcom cesty (ekvivalent `{ "enabled": true, "path": "<string>" }`).
+
+</Callout>
+
+##### enabled
+
+Zapne webový panel.
+
+##### path
+
+Adresár, v ktorom sú uložené súbory panela.
+
+Predvolene sa použije `dashboard` v pracovnom adresári.
+
+Ak adresár obsahuje súbory, ktoré nestiahol sing-box, poskytujú sa bez zmeny.
+
+##### download_url
+
+URL na stiahnutie archívu panela (zip).
+
+Predvolene sa použije `https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip`.
+
+##### http_client
+
+Klient HTTP použitý na stiahnutie panela.
+
+Podrobnosti pozrite v [Poliach klienta HTTP](/configuration/shared/http-client/).
+
+##### update_interval
+
+Interval aktualizácie panela.
+
+Predvolene sa použije `1d`.
+
+#### tls
+
+Konfigurácia TLS, pozrite [TLS](/configuration/shared/tls/#inbound).

@@ -1,0 +1,36 @@
+---
+title: Slutpunkt
+---
+
+En slutpunkt är ett protokoll som hanterar både inkommande och utgående anslutningar.
+
+### Struktur [#structure]
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### Fält [#fields]
+
+| Typ | Format |
+|------------------|-----------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)               |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)               |
+| `openconnect` | [OpenConnect-klient](/configuration/endpoint/openconnect/) |
+| `openvpn-client` | [OpenVPN-klient](/configuration/endpoint/openvpn-client/) |
+| `openvpn-server` | [OpenVPN-server](/configuration/endpoint/openvpn-server/) |
+| `ikev2-client` | [IKEv2-klient](/configuration/endpoint/ikev2-client/) |
+| `ikev2-server` | [IKEv2-server](/configuration/endpoint/ikev2-server/) |
+| `masque-client` | [MASQUE-klient](/configuration/endpoint/masque-client/) |
+| `masque-server` | [MASQUE-server](/configuration/endpoint/masque-server/) |
+
+#### tag
+
+Slutpunktens tagg.

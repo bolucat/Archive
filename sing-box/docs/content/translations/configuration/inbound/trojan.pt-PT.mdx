@@ -1,0 +1,74 @@
+---
+title: Trojan
+---
+
+### Estrutura
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-in",
+
+  ... // Campos de escuta
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "tls": {},
+  "fallback": {
+    "server": "127.0.0.1",
+    "server_port": 8080
+  },
+  "fallback_for_alpn": {
+    "http/1.1": {
+      "server": "127.0.0.1",
+      "server_port": 8081
+    }
+  },
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Campos de escuta
+
+Consulte [Campos de escuta](/configuration/shared/listen/) para obter mais detalhes.
+
+### Campos
+
+#### users
+
+**Obrigatório**
+
+Utilizadores do Trojan.
+
+#### tls
+
+Configuração de TLS; consulte [TLS](/configuration/shared/tls/#inbound).
+
+#### fallback
+
+<Callout type="error">
+
+Não existem provas de que o GFW detete e bloqueie servidores Trojan com base em respostas HTTP, e abrir a porta http/s padrão no servidor é uma assinatura muito mais evidente.
+
+</Callout>
+
+Configuração do servidor de recurso. Desativado se `fallback` e `fallback_for_alpn` estiverem vazios.
+
+#### fallback_for_alpn
+
+Configuração do servidor de recurso para o ALPN especificado.
+
+Se não estiver vazio, os pedidos de recurso TLS com ALPN fora desta tabela são rejeitados.
+
+#### multiplex
+
+Consulte [Multiplexação](/configuration/shared/multiplex/#inbound) para obter mais detalhes.
+
+#### transport
+
+Configuração do transporte do V2Ray; consulte [Transporte do V2Ray](/configuration/shared/v2ray-transport/).

@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // Dial-kentät
+}
+```
+
+<Callout type="info">
+
+Upotettu Tor ei sisälly oletuksena, katso [Asennus](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Kentät [#fields]
+
+#### executable_path
+
+Polku suoritettavaan Tor-tiedostoon.
+
+Jos tämä on asetettu, upotettu Tor ohitetaan.
+
+#### extra_args
+
+Luettelo lisäargumenteista, jotka välitetään Tor-instanssille käynnistyksen yhteydessä.
+
+#### data_directory
+
+**Suositeltu**
+
+Torin tietohakemisto.
+
+Jokainen käynnistys on erittäin hidas, jos tätä ei määritetä.
+
+#### torrc
+
+Kuvaus torrc-asetuksista.
+
+Katso lisätietoja sivulta [tor(1)](https://linux.die.net/man/1/tor).
+
+### Dial-kentät [#dial-fields]
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/).

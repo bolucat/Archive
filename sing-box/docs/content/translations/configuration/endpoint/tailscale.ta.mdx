@@ -1,0 +1,246 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="sing-box 1.15.0 இல் மாற்றங்கள்">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 இல் மாற்றங்கள்">
+
+- ➕ [listen_port](#listen_port)
+- ➕ [ssh_server](#ssh_server)
+- ➕ [taildrop_directory](#taildrop_directory)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 இல் மாற்றங்கள்">
+
+- ➕ [relay_server_port](#relay_server_port)
+- ➕ [relay_server_static_endpoints](#relay_server_static_endpoints)
+- ➕ [system_interface](#system_interface)
+- ➕ [system_interface_name](#system_interface_name)
+- ➕ [system_interface_mtu](#system_interface_mtu)
+- ➕ [advertise_tags](#advertise_tags)
+
+</Callout>
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-ep",
+  "state_directory": "",
+  "auth_key": "",
+  "control_url": "",
+  "ephemeral": false,
+  "hostname": "",
+  "accept_routes": false,
+  "exit_node": "",
+  "exit_node_allow_lan_access": false,
+  "advertise_routes": [],
+  "advertise_exit_node": false,
+  "advertise_tags": [],
+  "listen_port": 0,
+  "relay_server_port": 0,
+  "relay_server_static_endpoints": [],
+  "system_interface": false,
+  "system_interface_name": "",
+  "system_interface_mtu": 0,
+  "udp_timeout": "5m",
+  "ssh_server": false, // அல்லது {}
+  "taildrop_directory": "",
+  "on_demand": false,
+
+  ... // டயல் புலங்கள்
+}
+```
+
+### புலங்கள் [#fields]
+
+#### state_directory
+
+Tailscale நிலை சேமிக்கப்படும் கோப்பகம்.
+
+இயல்புநிலையாக `tailscale` பயன்படுத்தப்படும்.
+
+எடுத்துக்காட்டு: `$HOME/.tailscale`
+
+#### auth_key
+
+<Callout type="info">
+
+அங்கீகார விசை அவசியமில்லை. இயல்புநிலையாக, sing-box உள்நுழைவு URL ஐப் பதிவு செய்யும்.
+
+</Callout>
+
+முனையை (node) உருவாக்கப் பயன்படும் அங்கீகார விசை. முனை ஏற்கனவே உருவாக்கப்பட்டிருந்தால் (முன்பு சேமிக்கப்பட்ட நிலையிலிருந்து), இந்தப் புலம் பயன்படுத்தப்படாது.
+
+#### control_url
+
+ஒருங்கிணைப்பு சர்வர் URL.
+
+இயல்புநிலையாக `https://controlplane.tailscale.com` பயன்படுத்தப்படும்.
+
+#### ephemeral
+
+நிகழ்வு ஒரு தற்காலிக முனையாக (Ephemeral node: https://tailscale.com/s/ephemeral-nodes) பதிவு செய்யப்பட வேண்டுமா என்பதைக் குறிக்கிறது.
+
+#### hostname
+
+முனையின் ஹோஸ்ட்பெயர்.
+
+இயல்புநிலையாக கணினி ஹோஸ்ட்பெயர் பயன்படுத்தப்படும்.
+
+<Callout type="info" title="sing-box 1.14.0 முதல்">
+
+iOS, tvOS மற்றும் Android இல் இயல்புநிலையாக சாதனப் பெயர் பயன்படுத்தப்படும்.
+
+</Callout>
+
+எடுத்துக்காட்டு: `localhost`
+
+#### accept_routes
+
+பிற முனைகள் விளம்பரப்படுத்தும் வழித்தடங்களை இந்த முனை ஏற்க வேண்டுமா என்பதைக் குறிக்கிறது.
+
+#### exit_node
+
+பயன்படுத்த வேண்டிய வெளியேறும் முனையின் (exit node) பெயர் அல்லது IP முகவரி.
+
+#### exit_node_allow_lan_access
+
+<Callout type="info">
+
+வெளியேறும் முனையில் தொடர்புடைய விளம்பரப்படுத்தப்பட்ட வழித்தடம் இல்லாதபோது, `exit_node_allow_lan_access` அமைக்கப்பட்டிருந்தாலும் தனிப்பட்ட போக்குவரத்தை வெளியேறும் முனைக்கு வழிநடத்த முடியாது.
+
+</Callout>
+
+உள்ளூரில் அணுகக்கூடிய சப்நெட்கள் நேரடியாகவா அல்லது வெளியேறும் முனை வழியாகவா வழிநடத்தப்பட வேண்டும் என்பதைக் குறிக்கிறது.
+
+#### advertise_routes
+
+தற்போதைய முனை வழியாக அணுகக்கூடியவையாக Tailscale பிணையத்தில் விளம்பரப்படுத்த வேண்டிய CIDR முன்னொட்டுகள்.
+
+எடுத்துக்காட்டு: `["192.168.1.1/24"]`
+
+#### advertise_exit_node
+
+இந்த முனை தன்னை ஒரு வெளியேறும் முனையாக விளம்பரப்படுத்த வேண்டுமா என்பதைக் குறிக்கிறது.
+
+#### advertise_tags
+
+ACL அமலாக்க நோக்கங்களுக்காக இந்த முனைக்கு விளம்பரப்படுத்த வேண்டிய குறிச்சொற்கள்.
+
+எடுத்துக்காட்டு: `["tag:server"]`
+
+#### listen_port
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+WireGuard மற்றும் peer-to-peer போக்குவரத்திற்காகக் கேட்க வேண்டிய UDP போர்ட்.
+
+இயல்புநிலையாக ஒரு போர்ட் தானாகத் தேர்ந்தெடுக்கப்படும்.
+
+#### relay_server_port
+
+பிற Tailscale முனைகளிலிருந்து வரும் ரிலே இணைப்புகளுக்காகக் கேட்க வேண்டிய போர்ட்.
+
+#### relay_server_static_endpoints
+
+ரிலே சர்வருக்கு விளம்பரப்படுத்த வேண்டிய நிலையான எண்ட்பாயின்ட்கள்.
+
+#### system_interface
+
+Tailscale க்கு ஒரு கணினி TUN இடைமுகத்தை உருவாக்கு.
+
+#### system_interface_name
+
+தனிப்பயன் TUN இடைமுகப் பெயர். இயல்புநிலையாக `tailscale` (அல்லது macOS இல் `utun`) பயன்படுத்தப்படும்.
+
+#### system_interface_mtu
+
+TUN MTU ஐ மேலெழுது. இயல்புநிலையாக Tailscale இன் சொந்த MTU பயன்படுத்தப்படும்.
+
+#### udp_timeout
+
+UDP NAT காலாவதி நேரம்.
+
+இயல்புநிலையாக `5m` பயன்படுத்தப்படும்.
+
+#### ssh_server
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+tailnet போர்ட் 22 இல் Tailscale SSH சர்வரை இயக்கு.
+
+அணுகல் Tailscale நிர்வாகக் கன்சோலில் உள்ள SSH ACL ஆல் கட்டுப்படுத்தப்படுகிறது; இது ஒவ்வொரு இணைப்பையும் ஒரு உள்ளூர் பயனருடன் இணைக்கிறது. அந்தப் பயனர் எவ்வாறு தீர்க்கப்படுகிறார் மற்றும் எந்தப் பயனர்கள் அனுமதிக்கப்படுகிறார்கள் என்பது இயங்குதளத்தைப் பொறுத்தது:
+
+- **Linux** மற்றும் **macOS**: sing-box இயங்கும் பயனரைத் தவிர வேறு பயனருக்கு மாறுவதற்கு root ஆக இயக்க வேண்டும்.
+- **Windows**: கட்டளை வரி கிளையன்ட்டில், sing-box இயங்கும் கணக்கைத் தவிர வேறு உள்ளூர் கணக்குடன் இணைக்கப்பட்ட அமர்வுகள் மறுக்கப்படும். வரைகலை கிளையன்ட்டில் அத்தகைய கட்டுப்பாடு இல்லை.
+- **Android**: `root` என்பது மீப்பயனர் (UID 0) மற்றும் `shell` என்பது ADB ஷெல் பயனர் (UID 2000); மற்ற ஒவ்வொரு பெயரும் நிறுவப்பட்ட பயன்பாட்டின் தொகுப்புப் பெயராகத் தீர்க்கப்பட்டு, அந்தப் பயன்பாட்டின் UID ஆகவும் அதன் தரவுக் கோப்பகத்தை முகப்புக் கோப்பகமாகவும் கொண்டு இயங்கும். `termux` என்பது `com.termux` க்கான குறுக்குவழி, மற்றும் `sing-box` என்பது பயன்பாட்டின் சொந்தத் தொகுப்புப் பெயருக்கான குறுக்குவழி; Termux நிறுவப்பட்டிருக்கும்போது, `root` மற்றும் `termux` பயனர்கள் Termux சூழலை ஏற்றும். sing-box பயன்பாடாகவே இயக்குவதற்கு root தேவையில்லை, ஆனால் வேறு எந்தப் பயனருக்கும் வழங்கப்பட்ட root அணுகல் தேவை.
+- **macOS**: SSH சர்வர் தனித்தப் பதிப்பில் மட்டுமே கிடைக்கும் மற்றும் Helper Service தேவை; App Store பதிப்பு ஆதரிக்கப்படாது.
+- **iOS**: SSH சர்வர் jailbreak பதிப்பில் மட்டுமே கிடைக்கும்; App Store மற்றும் TestFlight பதிப்புகள் ஆதரிக்கப்படாது.
+- **tvOS**: இன்னும் ஆதரிக்கப்படவில்லை.
+
+பொருள் வடிவம்:
+
+```json
+{
+  "enabled": true,
+  "disable_pty": false,
+  "disable_sftp": false,
+  "disable_forwarding": false
+}
+```
+
+`ssh_server` மதிப்பை `true` என அமைப்பது `{ "enabled": true }` என்பதற்குச் சமம்.
+
+#### ssh_server.enabled
+
+SSH சர்வரை இயக்கு.
+
+#### ssh_server.disable_pty
+
+PTY ஒதுக்கீட்டுக் கோரிக்கைகளை மறு.
+
+#### ssh_server.disable_sftp
+
+SFTP துணை அமைப்பை மறு.
+
+#### ssh_server.disable_forwarding
+
+SSH முகவர் முன்னனுப்புதல் உட்பட உள்ளூர் மற்றும் தொலை TCP மற்றும் Unix-socket முன்னனுப்புதலை மறு.
+
+#### taildrop_directory
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+tailnet சகாக்களிடமிருந்து பெறப்பட்ட கோப்புகள் சேமிக்கப்படும் கோப்பகம்.
+
+[state_directory](#state_directory) போலவே, சார்புப் பாதைகள் பணி கோப்பகத்திற்கு எதிராகத் தீர்க்கப்படும்.
+
+இயல்புநிலையாக `Taildrop` பயன்படுத்தப்படும்.
+
+#### on_demand
+
+<Callout type="info" title="sing-box 1.15.0 முதல்" />
+
+தேவைப்படும்போது எண்ட்பாயின்ட் துண்டிக்கப்பட அனுமதி.
+
+### டயல் புலங்கள் [#dial-fields]
+
+<Callout type="info">
+
+Tailscale எண்ட்பாயின்ட்களில் உள்ள டயல் புலங்கள் கட்டுப்பாட்டுத் தளத்துடன் எவ்வாறு இணைகிறது என்பதை மட்டுமே கட்டுப்படுத்துகின்றன, மேலும் உண்மையான இணைப்புகளுடன் எந்தத் தொடர்பும் இல்லை.
+
+</Callout>
+
+விவரங்களுக்கு [டயல் புலங்கள்](/configuration/shared/dial/) ஐப் பார்க்கவும்.
+
+### ஊடாடும் அங்கீகாரம் [#interactive-authentication]
+
+எண்ட்பாயின்ட்டை அங்கீகரிக்கவும் நிர்வகிக்கவும் sing-box டாஷ்போர்டில் அல்லது எந்தவொரு sing-box வரைகலை கிளையன்ட்டிலும் `கருவிகள்` > `எண்ட்பாயிண்டுகள்` ஐப் பயன்படுத்தவும்.

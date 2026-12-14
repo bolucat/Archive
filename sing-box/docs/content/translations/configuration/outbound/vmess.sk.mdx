@@ -1,0 +1,111 @@
+---
+title: VMess
+---
+
+### Štruktúra [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "security": "auto",
+  "alter_id": 0,
+  "global_padding": false,
+  "authenticated_length": true,
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "transport": {},
+  "multiplex": {},
+
+  ... // Polia vytáčania
+}
+```
+
+### Polia [#fields]
+
+#### server
+
+**Povinné**
+
+Adresa servera.
+
+#### server_port
+
+**Povinné**
+
+Port servera.
+
+#### uuid
+
+**Povinné**
+
+ID používateľa VMess.
+
+#### security
+
+Šifrovacie metódy:
+
+* `auto`
+* `none`
+* `zero`
+* `aes-128-gcm`
+* `chacha20-poly1305`
+
+Staršie šifrovacie metódy:
+
+* `aes-128-ctr`
+
+#### alter_id
+
+| Alter ID | Popis |
+|----------|---------------------|
+| 0        | Použije protokol AEAD |
+| 1        | Použije starší protokol |
+| > 1      | Nepoužité, rovnaké ako 1 |
+
+#### global_padding
+
+Parameter protokolu. Ak je zapnutý, náhodne plytvá prevádzkou (vo v2ray je predvolene zapnutý a nemožno ho vypnúť).
+
+#### authenticated_length
+
+Parameter protokolu. Zapne šifrovanie bloku dĺžky.
+
+#### network
+
+Zapnutá sieť
+
+Jedna z hodnôt `tcp` `udp`.
+
+Predvolene sú zapnuté obe.
+
+#### tls
+
+Konfigurácia TLS, pozrite [TLS](/configuration/shared/tls/#outbound).
+
+#### packet_encoding
+
+Kódovanie paketov UDP.
+
+| Kódovanie | Popis |
+|------------|-----------------------|
+| (žiadne) | Vypnuté |
+| packetaddr | Podporuje v2ray 5+ |
+| xudp       | Podporuje xray     |
+
+#### multiplex
+
+Podrobnosti sú uvedené v časti [Multiplex](/configuration/shared/multiplex/#outbound).
+
+#### transport
+
+Konfigurácia transportu V2Ray, pozrite [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### Polia vytáčania [#dial-fields]
+
+Podrobnosti sú uvedené v časti [Polia vytáčania](/configuration/shared/dial/).

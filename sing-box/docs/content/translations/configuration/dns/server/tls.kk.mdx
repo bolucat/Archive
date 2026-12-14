@@ -1,0 +1,56 @@
+---
+title: DNS over TLS (DoT)
+---
+
+### Құрылым [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 853,
+        
+        "tls": {},
+        
+        // Dial өрістері
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Ескі TLS серверінен айырмашылығы">
+
+* Ескі сервер detour көрсетілмесе, әдепкі бойынша әдепкі outbound-ты пайдаланады; жаңасы outbound сияқты dialer пайдаланады, бұл әдепкі бойынша бос direct outbound пайдаланумен бірдей.
+* Ескі сервер сервердегі домен атауын шешу үшін `address_resolver` және `address_strategy` пайдаланады; жаңасы олардың орнына [Dial өрістері](/configuration/shared/dial/) ішіндегі `domain_resolver` және `domain_strategy` өрістерін пайдаланады.
+
+</Callout>
+
+### Өрістер [#fields]
+
+#### server
+
+**Міндетті**
+
+DNS серверінің мекенжайы.
+
+Домен атауы пайдаланылса, IP мекенжайын шешу үшін `domain_resolver` өрісін де орнату керек.
+
+#### server_port
+
+DNS серверінің порты.
+
+Әдепкі бойынша `853` қолданылады.
+
+#### tls
+
+TLS конфигурациясы, қараңыз: [TLS](/configuration/shared/tls/#outbound).
+
+### Dial өрістері [#dial-fields]
+
+Толығырақ: [Dial өрістері](/configuration/shared/dial/).

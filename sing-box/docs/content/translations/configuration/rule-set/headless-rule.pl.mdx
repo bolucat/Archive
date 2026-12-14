@@ -1,0 +1,344 @@
+---
+title: Reguła bez nagłówka
+---
+
+<Callout type="info" title="Zmiany w sing-box 1.14.0">
+
+- ➕ [package_name_regex](#package_name_regex)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="Zmiany w sing-box 1.13.0">
+
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="Zmiany w sing-box 1.11.0">
+
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "rules": [
+    {
+      "query_type": [
+        "A",
+        "HTTPS",
+        32768
+      ],
+      "network": [
+        "tcp"
+      ],
+      "domain": [
+        "test.com"
+      ],
+      "domain_suffix": [
+        ".cn"
+      ],
+      "domain_keyword": [
+        "test"
+      ],
+      "domain_regex": [
+        "^stun\\..+"
+      ],
+      "source_ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "source_port": [
+        12345
+      ],
+      "source_port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "port": [
+        80,
+        443
+      ],
+      "port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "process_name": [
+        "curl"
+      ],
+      "process_path": [
+        "/usr/bin/curl"
+      ],
+      "process_path_regex": [
+        "^/usr/bin/.+"
+      ],
+      "package_name": [
+        "com.termux"
+      ],
+      "package_name_regex": [
+        "^com\\.termux.*"
+      ],
+      "network_type": [
+        "wifi"
+      ],
+      "network_is_expensive": false,
+      "network_is_constrained": false,
+      "network_interface_address": {
+        "wifi": [
+          "2000::/3"
+        ]
+      },
+      "default_interface_address": [
+        "2000::/3"
+      ],
+      "wifi_ssid": [
+        "My WIFI"
+      ],
+      "wifi_bssid": [
+        "00:00:00:00:00:00"
+      ],
+      "invert": false
+    },
+    {
+      "type": "logical",
+      "mode": "and",
+      "rules": [],
+      "invert": false
+    }
+  ]
+}
+```
+
+<Callout type="info">
+
+Można pominąć nawiasy tablicy JSON `[]`, gdy zawiera ona tylko jeden element
+
+</Callout>
+
+### Pola domyślne [#default-fields]
+
+<Callout type="info">
+
+Reguła domyślna korzysta z następującej logiki dopasowywania:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `ip_cidr`) &&  
+(`port` || `port_range`) &&  
+`source_ip_cidr` &&\
+(`source_port` || `source_port_range`) &&  
+`pozostałe pola`
+
+</Callout>
+
+#### query_type
+
+<Callout type="info" title="Zmiany w sing-box 1.14.0">
+
+Gdy reguła DNS odwołuje się do tego zestawu reguł, to pole ma teraz zastosowanie również wtedy,
+gdy reguła DNS jest dopasowywana podczas wewnętrznego rozwiązywania domeny, które
+nie wskazuje konkretnego serwera DNS. Zobacz
+[Migracja](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Gdy reguła DNS odwołuje się do zestawu reguł zawierającego to pole, reguła DNS
+jest niekompatybilna w tej samej konfiguracji DNS ze starszymi polami
+filtrowania adresów w regułach DNS, starszą opcją akcji reguły DNS `strategy`
+oraz starszym elementem reguły DNS `rule_set_ip_cidr_accept_empty`.
+
+</Callout>
+
+Typ zapytania DNS. Wartości mogą być liczbami całkowitymi lub ciągami nazw typów.
+
+#### network
+
+`tcp` lub `udp`.
+
+#### domain
+
+Dopasowuje pełną domenę.
+
+#### domain_suffix
+
+Dopasowuje sufiks domeny.
+
+#### domain_keyword
+
+Dopasowuje domenę za pomocą słowa kluczowego.
+
+#### domain_regex
+
+Dopasowuje domenę za pomocą wyrażenia regularnego.
+
+#### source_ip_cidr
+
+Dopasowuje źródłowy zakres IP CIDR.
+
+#### ip_cidr
+
+<Callout type="info">
+
+`ip_cidr` jest aliasem dla `source_ip_cidr`, gdy w regułach routingu lub DNS włączono `rule_set_ipcidr_match_source`.
+
+</Callout>
+
+Dopasowuje zakres IP CIDR.
+
+#### source_port
+
+Dopasowuje port źródłowy.
+
+#### source_port_range
+
+Dopasowuje zakres portów źródłowych.
+
+#### port
+
+Dopasowuje port.
+
+#### port_range
+
+Dopasowuje zakres portów.
+
+#### process_name
+
+<Callout type="info">
+
+Obsługiwane wyłącznie w systemach Linux, Windows i macOS.
+
+</Callout>
+
+Dopasowuje nazwę procesu.
+
+#### process_path
+
+<Callout type="info">
+
+Obsługiwane wyłącznie w systemach Linux, Windows i macOS.
+
+</Callout>
+
+Dopasowuje ścieżkę procesu.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Obsługiwane wyłącznie w systemach Linux, Windows i macOS.
+
+</Callout>
+
+Dopasowuje ścieżkę procesu za pomocą wyrażenia regularnego.
+
+#### package_name
+
+Dopasowuje nazwę pakietu w systemie Android.
+
+#### package_name_regex
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Dopasowuje nazwę pakietu w systemie Android za pomocą wyrażenia regularnego.
+
+#### network_type
+
+<Callout type="info">
+
+Obsługiwane wyłącznie w klientach graficznych na platformach Android i Apple.
+
+</Callout>
+
+Dopasowuje typ sieci.
+
+Dostępne wartości: `wifi`, `cellular`, `ethernet` i `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Obsługiwane wyłącznie w klientach graficznych na platformach Android i Apple.
+
+</Callout>
+
+Dopasowuje, jeśli sieć jest uznawana za taryfową (w Androidzie) lub kosztowną,
+np. sieć komórkowa albo Hotspot osobisty (na platformach Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Obsługiwane wyłącznie w klientach graficznych na platformach Apple.
+
+</Callout>
+
+Dopasowuje, jeśli sieć działa w trybie niskiego transferu danych (Low Data Mode).
+
+#### network_interface_address
+
+<Callout type="info">
+
+Obsługiwane wyłącznie w klientach graficznych na platformach Android i Apple.
+
+</Callout>
+
+Dopasowuje adres interfejsu sieciowego (te same wartości co w `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Obsługiwane wyłącznie w systemach Linux, Windows i macOS.
+
+</Callout>
+
+Dopasowuje adres domyślnego interfejsu.
+
+#### wifi_ssid
+
+<Callout type="info">
+
+Obsługiwane wyłącznie w klientach graficznych na platformach Android i Apple.
+
+</Callout>
+
+Dopasowuje SSID sieci Wi‑Fi.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+Obsługiwane wyłącznie w klientach graficznych na platformach Android i Apple.
+
+</Callout>
+
+Dopasowuje BSSID sieci Wi‑Fi.
+
+#### invert
+
+Odwraca wynik dopasowania.
+
+### Pola logiczne [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**Wymagane**
+
+`and` lub `or`
+
+#### rules
+
+**Wymagane**
+
+Dołączone reguły.

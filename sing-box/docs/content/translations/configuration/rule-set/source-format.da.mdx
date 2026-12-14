@@ -1,0 +1,60 @@
+---
+title: Kildeformat
+---
+
+<Callout type="info" title="Ændringer i sing-box 1.14.0">
+
+➕ version `5`
+
+</Callout>
+
+<Callout type="info" title="Ændringer i sing-box 1.13.0">
+
+➕ version `4`
+
+</Callout>
+
+<Callout type="info" title="Ændringer i sing-box 1.11.0">
+
+➕ version `3`
+
+</Callout>
+
+<Callout type="info" title="Ændringer i sing-box 1.10.0">
+
+➕ version `2`
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### Kompiler [#compile]
+
+Brug `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json` for at kompilere kildeformatet til et binært regelsæt.
+
+### Felter [#fields]
+
+#### version
+
+**Påkrævet**
+
+Version af regelsættet.
+
+* 1: sing-box 1.8.0: Første version af regelsæt.
+* 2: sing-box 1.10.0: Optimeret hukommelsesforbrug for `domain_suffix`-regler i binære regelsæt.
+* 3: sing-box 1.11.0: Tilføjede regelelementerne `network_type`, `network_is_expensive` og `network_is_constrained`.
+* 4: sing-box 1.13.0: Tilføjede regelelementerne `network_interface_address` og `default_interface_address`.
+* 5: sing-box 1.14.0: Tilføjede regelelementet `package_name_regex`.
+
+#### rules
+
+**Påkrævet**
+
+Liste over [hovedløse regler](/configuration/rule-set/headless-rule/).

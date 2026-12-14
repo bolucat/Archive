@@ -1,0 +1,107 @@
+---
+title: ShadowTLS
+---
+
+<Callout type="info" title="Thay đổi trong sing-box 1.12.0">
+
+- ➕ [wildcard_sni](#wildcard_sni)
+
+</Callout>
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-in",
+
+  ... // Trường Listen
+
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "handshake": {
+    "server": "google.com",
+    "server_port": 443,
+    
+    ... // Trường Dial
+  },
+  "handshake_for_server_name": {
+    "example.com": {
+      "server": "example.com",
+      "server_port": 443,
+
+      ... // Trường Dial
+    }
+  },
+  "strict_mode": false,
+  "wildcard_sni": ""
+}
+```
+
+### Trường Listen [#listen-fields]
+
+Xem [Trường Listen](/configuration/shared/listen/) để biết chi tiết.
+
+### Các trường [#fields]
+
+#### version
+
+Phiên bản giao thức ShadowTLS.
+
+| Giá trị        | Phiên bản giao thức                                                                     |
+|----------------|-----------------------------------------------------------------------------------------|
+| `1` (mặc định) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2`            | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3`            | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+Mật khẩu ShadowTLS.
+
+Chỉ khả dụng trong giao thức ShadowTLS 2.
+
+#### users
+
+Người dùng ShadowTLS.
+
+Chỉ khả dụng trong giao thức ShadowTLS 3.
+
+#### handshake
+
+**Bắt buộc**
+
+Khi `wildcard_sni` được cấu hình thành `all`, địa chỉ máy chủ là tùy chọn.
+
+Địa chỉ máy chủ bắt tay và [Trường Dial](/configuration/shared/dial/).
+
+#### handshake_for_server_name
+
+Địa chỉ máy chủ bắt tay và [Trường Dial](/configuration/shared/dial/) cho tên máy chủ cụ thể.
+
+Chỉ khả dụng trong giao thức ShadowTLS 2/3.
+
+#### strict_mode
+
+Chế độ nghiêm ngặt của ShadowTLS.
+
+Chỉ khả dụng trong giao thức ShadowTLS 3.
+
+#### wildcard_sni
+
+Chế độ SNI ký tự đại diện của ShadowTLS.
+
+Các giá trị khả dụng là:
+
+* `off`: (mặc định) Tắt.
+* `authed`: Các kết nối đã xác thực sẽ bị ghi đè đích thành `(servername):443`
+* `all`: Tất cả các kết nối sẽ bị ghi đè đích thành `(servername):443`
+
+Ngoài ra, các kết nối khớp với `handshake_for_server_name` không bị ảnh hưởng.
+
+Chỉ khả dụng trong giao thức ShadowTLS 3.

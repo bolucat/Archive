@@ -1,0 +1,65 @@
+---
+title: Metadata klien AnyTLS
+---
+
+Protokol AnyTLS memiliki cacat desain: frame pengaturannya mengharuskan klien
+mengirimkan nama dan versi perangkat lunaknya ke server, dan spesifikasi
+protokol mengharuskan klien untuk tidak menyamarkan informasi ini.
+
+Field ini tidak memiliki fungsi protokol apa pun — AnyTLS sudah memiliki field
+versi terpisah untuk negosiasi kompatibilitas, dan implementasi server sumber terbuka
+tidak menggunakan metadata klien. Namun, field ini memungkinkan vendor mengumpulkan dan melacak jenis klien, dan untuk
+klien khusus platform, berpotensi menyimpulkan informasi pribadi seperti jenis sistem operasi dan rentang versinya —
+sesuatu yang tidak seharusnya, dan tidak diharapkan oleh pengguna, muncul dalam
+protokol anti-sensor. Kami telah menerima laporan bahwa
+penyedia proxy komersial menggunakan informasi ini untuk mengidentifikasi dan memblokir
+koneksi dari pustaka resmi yang disediakan AnyTLS untuk integrasi sing-box,
+konon karena pengguna yang menyalahgunakan layanan terhubung ke server mereka dengan
+sing-box atau dengan klien yang menggunakan pustaka resmi yang sama. Ini menunjukkan bahwa
+metadata klien dalam praktiknya dikumpulkan dan digunakan untuk diskriminasi.
+
+Spesifikasi protokol menyatakan bahwa "menyamarkannya tidak ada nilainya." Kami
+tidak setuju: situasinya serupa dengan browser yang mengimplementasikan TLS ECH GREASE —
+tanpanya, klien yang melindungi privasi dapat dikenali sidik jarinya dan diperlakukan
+secara berbeda.
+
+## Status
+
+### 2025-02-20
+
+Kami menggabungkan
+[pull request yang menambahkan protokol ini](https://github.com/SagerNet/sing-box/pull/2615).
+Karena metadata ditetapkan tetap sebagai `sing-anytls/<library version>` dalam
+implementasi yang disediakan untuk kami, dan kami tidak meninjau dengan cermat
+spesifikasi protokol maupun implementasi lainnya, kami keliru menganggap bahwa itu
+bukan informasi pribadi.
+
+### 2025-04-05
+
+Dokumen protokol
+[menambahkan](https://github.com/anytls/anytls-go/commit/8812aae7ab29dd88bb89067b9ca676e2e7e29171)
+persyaratan bahwa implementasi pihak ketiga harus mengisi nama dan versi
+perangkat lunak yang sebenarnya, dengan klaim bahwa "menyamarkannya tidak ada nilainya".
+
+### 2026-07-18
+
+Sebuah [pull request yang diajukan ke sing-box](https://github.com/SagerNet/sing-box/pull/4311)
+ditemukan juga mengunggah nama `sing-box` dan versi sebenarnya;
+perubahan tersebut kemudian dibatalkan dan tidak pernah dirilis.
+
+### 2026-08-03
+
+sing-box 1.13.16 dan 1.14.0-beta.5 telah dirilis; metadata klien dalam
+permintaan AnyTLS kini kosong secara default. Untuk kompatibilitas, opsi outbound
+[client_metadata](/configuration/outbound/anytls/#client_metadata)
+memungkinkan pengguna menetapkan nilai kustom.
+
+Karena implementasi server sumber terbuka tidak menggunakan informasi ini dan
+informasi ini tidak memiliki kegunaan yang sah, perubahan ini tidak dianggap sebagai perubahan yang merusak kompatibilitas.
+
+## Rekomendasi
+
+Kami merekomendasikan agar protokol AnyTLS menghapus metadata klien, atau menggantinya
+dengan opsi yang tidak dikirim secara default dan dapat dikustomisasi oleh
+pengguna; serta agar implementasi klien lainnya juga mengambil tindakan, untuk bersama-sama menghentikan
+pengumpulan statistik dan diskriminasi berdasarkan metadata klien.

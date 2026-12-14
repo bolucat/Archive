@@ -1,0 +1,181 @@
+---
+title: Bộ quy tắc
+---
+
+<Callout type="info" title="Thay đổi trong sing-box 1.14.0">
+
+- ➕ [http_client](#http_client)
+- ⏳ [download_detour](#download_detour)
+- ⚠️ [tag](#tag)
+- ➕ [initial_path](#initial_path)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.10.0">
+
+➕ `type: inline`
+
+</Callout>
+
+### Cấu trúc [#structure]
+
+<Tabs items={["Nội tuyến", "Tệp cục bộ", "Tệp từ xa"]}>
+<Tab value="Nội tuyến">
+
+```json
+{
+  "type": "inline", // không bắt buộc
+  "tag": "",
+  "rules": []
+}
+```
+
+</Tab>
+<Tab value="Tệp cục bộ">
+
+```json
+{
+  "type": "local",
+  "tag": "", // hoặc []
+  "format": "source", // hoặc binary
+  "path": ""
+}
+```
+
+</Tab>
+<Tab value="Tệp từ xa">
+
+<Callout type="info">
+
+Bộ quy tắc từ xa sẽ được lưu vào bộ nhớ đệm nếu bật `experimental.cache_file.enabled`.
+
+</Callout>
+
+```json
+{
+  "type": "remote",
+  "tag": "", // hoặc []
+  "format": "source", // hoặc binary
+  "url": "",
+  "initial_path": "",
+  "http_client": "", // hoặc {}
+  "update_interval": "",
+
+  // Không còn khuyến nghị sử dụng
+
+  "download_detour": ""
+}
+```
+
+</Tab>
+</Tabs>
+
+### Các trường [#fields]
+
+#### type
+
+**Bắt buộc**
+
+Loại bộ quy tắc, `local` hoặc `remote`.
+
+#### tag
+
+**Bắt buộc**
+
+Tag của bộ quy tắc.
+
+<Callout type="info" title="Kể từ sing-box 1.14.0">
+
+`tag` cũng chấp nhận một danh sách các tag để định nghĩa đồng thời nhiều bộ quy tắc dùng chung các tùy chọn khác.
+
+Ký tự giữ chỗ `{tag}` trong `path`, `url` hoặc `initial_path` sẽ được thay thế bằng từng tag,
+và là bắt buộc khi đặt nhiều tag.
+
+Nhiều tag xung đột với `type: inline`.
+
+</Callout>
+
+### Các trường nội tuyến [#inline-fields]
+
+#### rules
+
+**Bắt buộc**
+
+Danh sách [Quy tắc không đầu](/configuration/rule-set/headless-rule/).
+
+### Các trường cục bộ hoặc từ xa [#local-or-remote-fields]
+
+#### format
+
+**Bắt buộc**
+
+Định dạng của tệp bộ quy tắc, `source` hoặc `binary`.
+
+Tùy chọn khi `path` hoặc `url` sử dụng phần mở rộng `json` hoặc `srs`.
+
+### Các trường cục bộ [#local-fields]
+
+#### path
+
+**Bắt buộc**
+
+<Callout type="info">
+
+Sẽ tự động tải lại nếu tệp thay đổi.
+
+</Callout>
+
+Đường dẫn tệp của bộ quy tắc.
+
+### Các trường từ xa [#remote-fields]
+
+#### url
+
+**Bắt buộc**
+
+URL tải xuống của bộ quy tắc.
+
+#### initial_path
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Đường dẫn tệp chứa nội dung bộ quy tắc ban đầu.
+
+Được sử dụng khi khởi động nếu chưa có bộ quy tắc nào trong bộ nhớ đệm.
+
+#### http_client
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Ứng dụng khách HTTP dùng để tải xuống bộ quy tắc.
+
+Xem [Ứng dụng khách HTTP](/configuration/shared/http-client/) để biết chi tiết.
+
+Khi để trống, ứng dụng khách HTTP mặc định sẽ được dùng: ứng dụng khách có tên trong
+[`default_http_client`](/configuration/route/#default_http_client), hoặc mục `http_clients` cấp cao nhất đầu tiên
+khi `default_http_client` để trống.
+
+<Callout type="error" title="Mặc định ngầm đã ngừng hỗ trợ trong sing-box 1.14.0">
+
+Khi không cấu hình cả `http_clients` lẫn `default_http_client`, một ứng dụng khách HTTP ngầm
+kết nối qua outbound mặc định sẽ được dùng. Mặc định ngầm này đã
+ngừng hỗ trợ trong sing-box 1.14.0 và sẽ bị xóa trong sing-box 1.16.0; hãy định nghĩa
+`http_clients` thay thế.
+
+</Callout>
+
+#### update_interval
+
+Khoảng thời gian cập nhật bộ quy tắc.
+
+Mặc định sử dụng `1d` nếu để trống.
+
+#### download_detour
+
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.14.0">
+
+`download_detour` đã ngừng hỗ trợ trong sing-box 1.14.0 và sẽ bị xóa trong sing-box 1.16.0, hãy sử dụng `http_client` thay thế.
+
+</Callout>
+
+Tag của outbound dùng để tải xuống bộ quy tắc.

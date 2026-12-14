@@ -1,0 +1,52 @@
+---
+title: Mixed
+---
+
+Intrarea `mixed` este un server socks4, socks4a, socks5 și http.
+
+### Structură [#structure]
+
+```json
+{
+  "type": "mixed",
+  "tag": "mixed-in",
+
+  ... // Câmpuri de ascultare
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "set_system_proxy": false
+}
+```
+
+### Câmpuri de ascultare [#listen-fields]
+
+Consultați [Câmpuri de ascultare](/configuration/shared/listen/) pentru detalii.
+
+### Câmpuri [#fields]
+
+#### users
+
+Utilizatori SOCKS și HTTP.
+
+Nu este necesară autentificarea dacă este gol.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Acceptat doar pe Linux, Android, Windows și macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+Pentru a funcționa pe platformele Android și Apple fără privilegii, folosiți `tun.platform.http_proxy` în schimb.
+
+</Callout>
+
+Setează automat configurarea proxy-ului de sistem la pornire și o curăță la oprire.

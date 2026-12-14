@@ -1,0 +1,34 @@
+---
+title: DHCP
+---
+
+### Szerkezet [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+        "tag": "",
+
+        "interface": "",
+        
+        // Dial-mezők
+      }
+    ]
+  }
+}
+```
+
+### Mezők [#fields]
+
+#### interface
+
+A figyeléshez használt interfész neve.
+
+Ha nincs megadva, az alapértelmezett interfész lesz használva.
+
+### Dial-mezők [#dial-fields]
+
+Részletekért lásd: [Dial-mezők](/configuration/shared/dial/).

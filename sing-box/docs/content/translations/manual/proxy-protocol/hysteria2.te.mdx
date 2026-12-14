@@ -1,0 +1,215 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2 అనేది QUIC ఆధారిత సరళమైన, చైనీస్-నిర్మిత ప్రోటోకాల్.
+దీని ప్రధాన ఆకర్షణ Brutal, ఇది ప్యాకెట్ లాస్ ఉన్నప్పటికీ వినియోగదారు నిర్వచించిన బ్యాండ్‌విడ్త్‌ను సాధించడానికి ప్రయత్నించే కంజెషన్ కంట్రోల్ అల్గోరిథం.
+
+<Callout type="warn">
+
+GFW UDP-ఆధారిత ప్రాక్సీలను అరుదుగా బ్లాక్ చేసినప్పటికీ, అలాంటి ప్రోటోకాల్‌లు వాస్తవానికి TCP ఆధారిత ప్రాక్సీల కంటే చాలా స్పష్టమైన లక్షణాలను కలిగి ఉంటాయి.
+
+</Callout>
+
+| స్పెసిఫికేషన్ | పాసివ్ డిటెక్షన్‌ను నిరోధిస్తుంది | యాక్టివ్ ప్రోబ్‌లను నిరోధిస్తుంది |
+|---|---|---|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️ | ✅ |
+
+## పాస్‌వర్డ్ జనరేటర్ [#password-generator]
+
+<PasswordGenerator />
+
+## అధికారిక Hysteria నుండి వ్యత్యాసం [#difference-from-official-hysteria]
+
+అధికారిక ప్రోగ్రామ్ **userpass** అనే ప్రమాణీకరణ పద్ధతికి మద్దతు ఇస్తుంది; ఇది ప్రాథమికంగా `<username>:<password>` కలయికను అసలు పాస్‌వర్డ్‌గా ఉపయోగిస్తుంది, కానీ sing-box ఈ మారుపేరును అందించదు. అధికారిక ప్రోగ్రామ్‌తో sing-box ఉపయోగించడానికి, మీరు ఆ కలయికను అసలు పాస్‌వర్డ్‌గా పూరించాలి.
+
+## సర్వర్ ఉదాహరణ [#server-example]
+
+<Callout type="info">
+
+`up_mbps` మరియు `down_mbps` విలువలను మీ సర్వర్ యొక్క అసలు బ్యాండ్‌విడ్త్‌తో భర్తీ చేయండి.
+
+</Callout>
+
+<Tabs items={["స్థానిక సర్టిఫికెట్‌తో", "ACME తో", "ACME మరియు Cloudflare API తో"]}>
+<Tab value="స్థానిక సర్టిఫికెట్‌తో">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME తో">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME మరియు Cloudflare API తో">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## క్లయింట్ ఉదాహరణ [#client-example]
+
+<Callout type="info">
+
+`up_mbps` మరియు `down_mbps` విలువలను మీ క్లయింట్ యొక్క అసలు బ్యాండ్‌విడ్త్‌తో భర్తీ చేయండి.
+
+</Callout>
+
+<Tabs items={["చెల్లుబాటు అయ్యే సర్టిఫికెట్‌తో", "స్వీయ-సంతకం చేసిన సర్టిఫికెట్‌తో", "సర్టిఫికెట్ ధృవీకరణను విస్మరించండి"]}>
+<Tab value="చెల్లుబాటు అయ్యే సర్టిఫికెట్‌తో">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="స్వీయ-సంతకం చేసిన సర్టిఫికెట్‌తో">
+
+<Callout type="info" title="చిట్కా">
+
+కాన్ఫిగరేషన్ మరియు సర్టిఫికెట్‌ను ఒకే ఫైల్‌లో విలీనం చేయడానికి `sing-box merge` ఆదేశాన్ని ఉపయోగించండి.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="సర్టిఫికెట్ ధృవీకరణను విస్మరించండి">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

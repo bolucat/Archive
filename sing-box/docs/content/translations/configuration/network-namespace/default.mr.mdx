@@ -1,0 +1,29 @@
+---
+title: डिफॉल्ट
+---
+
+<Callout type="info" title="sing-box 1.14.0 पासून" />
+
+विद्यमान नेटवर्क नेमस्पेसशी जोडा.
+
+### रचना [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "default", // पर्यायी
+      "tag": "",
+      "path": ""
+    }
+  ]
+}
+```
+
+### फील्ड [#fields]
+
+#### path
+
+**आवश्यक**
+
+नेटवर्क नेमस्पेसचे नाव किंवा पाथ, उदाहरणार्थ `sing` किंवा `/run/netns/sing`.

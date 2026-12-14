@@ -1,0 +1,230 @@
+---
+title: தொகுப்பு மேலாளர்
+---
+
+## களஞ்சியத்திலிருந்து நிறுவுதல் [#repository-installation]
+
+தொகுப்பு மேலாளர் மூலம் புதுப்பிப்புகளைப் பெற, அதிகாரப்பூர்வ APT அல்லது DNF களஞ்சியத்தைப் பயன்படுத்தவும்.
+கீழே உள்ள கட்டளைகள் நிலையான வெளியீட்டை நிறுவும். வேறொரு கிளையின் வெளியீடுகளைப் பெற, கடைசி நிறுவல் கட்டளையில் `sing-box` என்பதற்குப் பதிலாக அந்தக் கிளைக்குரிய தொகுப்பின் பெயரைக் குறிப்பிடவும்.
+
+| தொகுப்பு | வெளியீடுகள் |
+|---------|----------|
+| `sing-box` | `stable` கிளையின் நிலையான வெளியீடுகள் |
+| `sing-box-testing` | `testing` கிளையின் மேம்பாட்டு வெளியீடுகள் (ஆல்ஃபா, பீட்டா மற்றும் இறுதி வெளியீட்டுக்கான தேர்வுப் பதிப்புகள் உட்பட) |
+| `sing-box-beta` | `stable` கிளையின் முன்வெளியீடுகள் |
+| `sing-box-oldstable` | முந்தைய நிலையான கிளையின் (`oldstable`) வெளியீடுகள், கிடைக்கும்போது |
+
+<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tab value="Debian / APT">
+
+உங்கள் கணினியில் `systemd-sysusers` இல்லையெனில், sing-box 1.14 ஐ நிறுவும் முன் `systemd-standalone-sysusers` தொகுப்பை நிறுவவும்.
+
+```bash
+sudo apt-get update &&
+sudo apt-get install ca-certificates curl &&
+sudo install -d -m 0755 /etc/apt/keyrings &&
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &&
+sudo apt-get install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 5">
+
+```bash
+sudo dnf install dnf5-plugins &&
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 4">
+
+```bash
+sudo dnf install dnf-plugins-core &&
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+ஒரு நேரத்தில் ஒரு தொகுப்பை மட்டுமே நிறுவவும். `sing-box-beta` இலிருந்து மேம்பாட்டுக் கிளைக்கு மாற, முதலில் `/etc/sing-box/` கோப்பகத்தைக் காப்புப் பிரதி எடுக்கவும். பிறகு உங்கள் கணினிக்குரிய கட்டளையை இயக்கவும்.
+
+- APT — `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
+- DNF — `sudo dnf swap sing-box-beta sing-box-testing`
+
+APT இல் `purge` கட்டளையைப் பயன்படுத்த வேண்டாம். கேட்கப்பட்டால், ஏற்கெனவே உள்ள உள்ளமைவுக் கோப்பைத் தக்கவைக்கவும்.
+கிளையை மாற்றிய பிறகு `/etc/sing-box/config.json` கோப்பைச் சரிபார்க்கவும். சேவை ஏற்கெனவே இயங்கிக்கொண்டிருந்தால், `sudo systemctl restart sing-box` கட்டளை மூலம் அதை மறுதொடக்கம் செய்யவும்.
+
+</Callout>
+
+## கைமுறை நிறுவல் [#manual-installation]
+
+[நிறுவல் ஸ்கிரிப்ட்][installer] ஒரு களஞ்சியத்தையும் சேர்க்காமல் [GitHub Releases][releases] இலிருந்து தொகுப்பைப் பதிவிறக்கி நிறுவுகிறது.
+இது Debian மற்றும் RPM அடிப்படையிலான விநியோகங்கள், Arch Linux, Alpine Linux மற்றும் OpenWrt (`opkg` அல்லது `apk`) ஆகியவற்றை ஆதரிக்கிறது.
+`sudo` கிடைக்காவிட்டால், ஸ்கிரிப்ட்டை root பயனராக இயக்கவும்.
+
+சமீபத்திய நிலையான வெளியீட்டை நிறுவப் பின்வரும் கட்டளையை இயக்கவும்.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh
+```
+
+`--beta` விருப்பம் GitHub வெளியீட்டுப் பட்டியலில் முதலில் உள்ள வெளியீட்டைத் தேர்ந்தெடுக்கிறது. இது எந்தக் கிளையிலிருந்தும் வந்த நிலையான வெளியீடாகவோ முன்வெளியீடாகவோ இருக்கலாம்.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+```
+
+ஒரு குறிப்பிட்ட வெளியீட்டை நிறுவ, தொடக்கத்தில் உள்ள `v` எழுத்தை நீக்கிப் பதிப்பு எண்ணைக் குறிப்பிடவும். `1.14.9` என்பதற்குப் பதிலாக நீங்கள் விரும்பும் பதிப்பு எண்ணைப் பயன்படுத்தவும்.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+```
+
+## நிர்வகிக்கப்பட்ட நிறுவல் [#managed-installation]
+
+<Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
+<Tab value="Linux">
+
+| தொகுப்பு மேலாளர் | இயங்குதளம் | கட்டளை | பதிப்பு |
+|-----------------|----------|---------|---------|
+| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
+| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
+| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+
+</Tab>
+<Tab value="macOS">
+
+| தொகுப்பு மேலாளர் | கட்டளை | பதிப்பு |
+|-----------------|---------|---------|
+| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+
+</Tab>
+<Tab value="Windows">
+
+| தொகுப்பு மேலாளர் | கட்டளை | பதிப்பு |
+|-----------------|---------|---------|
+| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
+| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
+| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+
+</Tab>
+<Tab value="Android">
+
+| தொகுப்பு மேலாளர் | கட்டளை | பதிப்பு |
+|-----------------|---------|---------|
+| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+
+</Tab>
+<Tab value="FreeBSD">
+
+| தொகுப்பு மேலாளர் | கட்டளை | பதிப்பு |
+|-----------------|---------|---------|
+| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+
+</Tab>
+</Tabs>
+
+## சிக்கலான மூலங்கள் [#problematic-sources]
+
+நிறுவப்பட்ட பதிப்பு, Go கருவித்தொகுப்பு மற்றும் உருவாக்கக் குறிச்சொற்களைச் சரிபார்க்க `sing-box version` கட்டளையை இயக்கவும்.
+தொகுப்பாக்கம் தொடர்பான சிக்கல்களை அந்தந்தத் தொகுப்பின் பராமரிப்பாளர்களிடம் தெரிவிக்கவும்.
+
+| மூலம் | அதிகாரப்பூர்வ வெளியீடுகளிலிருந்து வேறுபடும் அம்சங்கள் |
+|--------|------------------------------------|
+| [Alpine Linux][alpine] | NaiveProxy வெளிச்செல்லும் இணைப்பு, CCM மற்றும் OCM சேர்க்கப்படவில்லை. |
+| [Termux][termux] | ACME, Tailscale போன்ற அம்சங்கள் சேர்க்கப்படவில்லை. |
+| [FreeBSD ports][ports] | இயல்பாக `with_quic` மற்றும் `with_utls` மட்டுமே இயக்கப்பட்டிருக்கும். |
+| [Chocolatey][choco] | சமீபத்திய நிலையான வெளியீடு கிடைப்பதில் தாமதம் ஏற்படலாம். |
+
+தொகுப்புப் பராமரிப்பாளர்கள் சமீபத்திய நிலையான வெளியீடு, ஆதரிக்கப்படும் Go பதிப்பு, பொருத்தமான `release/DEFAULT_BUILD_TAGS*` கோப்பு மற்றும் `release/LDFLAGS` ஆகியவற்றைப் பயன்படுத்த வேண்டும்.
+உருவாக்கக் குறிச்சொற்களை மாற்றினால் சில அம்சங்கள் முடக்கப்படலாம் அல்லது செயல்திறன் குறையலாம். [மூலத்திலிருந்து உருவாக்குதல்](/installation/build-from-source/) பகுதியைப் பார்க்கவும்.
+
+## சேவை மேலாண்மை [#service-management]
+
+அதிகாரப்பூர்வ Linux தொகுப்புகளில் `/etc/sing-box/config.json` கோப்பில் மாதிரி உள்ளமைவு உள்ளது.
+சேவையைத் தொடங்கும் முன் அதன் இடத்தில் உங்கள் சொந்த உள்ளமைவைப் பயன்படுத்தவும்.
+
+<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
+<Tab value="systemd">
+
+இயல்புநிலை [systemd][systemd] சேவை `/etc/sing-box/` கோப்பகத்தில் உள்ள அனைத்து `.json` கோப்புகளையும் ஏற்றுகிறது.
+தனித்தனி நிகழ்வுகளை இயக்க வார்ப்புரு அலகைப் பயன்படுத்தவும். எடுத்துக்காட்டாக, `sing-box@home` அலகு `/etc/sing-box/home.json` கோப்பை மட்டுமே ஏற்றுகிறது.
+
+| செயல்பாடு | கட்டளை |
+|-----------|---------|
+| உள்ளமைவைச் சரிபார் | `sudo sing-box check -C /etc/sing-box` |
+| கணினி தொடங்கும்போது தானாக இயக்கு | `sudo systemctl enable sing-box` |
+| தானியங்கித் தொடக்கத்தை முடக்கு | `sudo systemctl disable sing-box` |
+| தொடங்கு | `sudo systemctl start sing-box` |
+| நிறுத்து | `sudo systemctl stop sing-box` |
+| மீண்டும் ஏற்று | `sudo systemctl reload sing-box` |
+| மறுதொடக்கம் செய் | `sudo systemctl restart sing-box` |
+| நிலையைக் காட்டு | `sudo systemctl status sing-box` |
+| பதிவுகளைக் காட்டு | `sudo journalctl -u sing-box --output cat -e` |
+| புதிய பதிவுகள் வரும்போதே காட்டு | `sudo journalctl -u sing-box --output cat -f` |
+
+</Tab>
+<Tab value="OpenRC">
+
+Alpine Linux இல் [OpenRC][openrc] இயல்பாக `/etc/sing-box/` கோப்பகத்திலிருந்து உள்ளமைவை ஏற்றுகிறது.
+வேறொரு கோப்பை அல்லது கோப்பகத்தைப் பயன்படுத்த, `/etc/conf.d/sing-box` கோப்பில் `SINGBOX_CONFIG` என்பதற்கு அதன் பாதையை அமைக்கவும்.
+
+| செயல்பாடு | கட்டளை |
+|-----------|---------|
+| உள்ளமைவைச் சரிபார் | `rc-service sing-box checkconfig` |
+| கணினி தொடங்கும்போது தானாக இயக்கு | `rc-update add sing-box default` |
+| தானியங்கித் தொடக்கத்தை முடக்கு | `rc-update del sing-box default` |
+| தொடங்கு | `rc-service sing-box start` |
+| நிறுத்து | `rc-service sing-box stop` |
+| மீண்டும் ஏற்று | `rc-service sing-box reload` |
+| மறுதொடக்கம் செய் | `rc-service sing-box restart` |
+
+</Tab>
+<Tab value="OpenWrt">
+
+[OpenWrt][openwrt-procd] இல் `/etc/config/sing-box` கோப்பு சேவையைக் கட்டுப்படுத்துகிறது.
+`enabled` விருப்பத்தின் மதிப்பை `1` என அமைக்க வேண்டும். `conffile` விருப்பத்தின் இயல்புநிலை மதிப்பு `/etc/sing-box/config.json` ஆகும்.
+
+| செயல்பாடு | கட்டளை |
+|-----------|---------|
+| கணினி தொடங்கும்போது தானாக இயக்கு | `/etc/init.d/sing-box enable` |
+| தானியங்கித் தொடக்கத்தை முடக்கு | `/etc/init.d/sing-box disable` |
+| தொடங்கு | `/etc/init.d/sing-box start` |
+| நிறுத்து | `/etc/init.d/sing-box stop` |
+| மறுதொடக்கம் செய் | `/etc/init.d/sing-box restart` |
+| பதிவுகளைக் காட்டு | `logread -e sing-box` |
+| புதிய பதிவுகள் வரும்போதே காட்டு | `logread -f -e sing-box` |
+
+</Tab>
+</Tabs>
+
+[installer]: https://sing-box.app/install.sh
+[releases]: https://github.com/SagerNet/sing-box/releases
+[alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+[arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+[nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+[brew]: https://formulae.brew.sh/formula/sing-box
+[choco]: https://community.chocolatey.org/packages/sing-box
+[scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+[winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+[termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
+[ports]: https://www.freshports.org/net/sing-box/
+[aosc]: https://packages.aosc.io/packages/sing-box
+[systemd]: https://systemd.io/
+[openrc]: https://github.com/OpenRC/openrc
+[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

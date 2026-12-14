@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="sing-box 1.14.0 पासून" />
+
+### रचना [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### फील्ड [#fields]
+
+#### endpoint
+
+**आवश्यक**
+
+[OpenVPN क्लायंट एंडपॉइंट](/configuration/endpoint/openvpn-client/) चा टॅग.
+
+DNS क्वेरी एंडपॉइंटद्वारे OpenVPN सर्व्हरने पुश केलेल्या रिझॉल्व्हरकडे पाठवल्या जातात.
+
+आधुनिक `dns` पर्याय आणि लेगसी `dhcp-option DNS`/`DNS6` तसेच `DOMAIN-ROUTE` पर्याय दोन्ही समर्थित आहेत. `dnssec yes` समर्थित नाही.
+
+#### accept_default_resolvers
+
+पुश केलेल्या `resolve-domains`, `DOMAIN-ROUTE` किंवा सर्च-डोमेन सफिक्सशी न जुळणाऱ्या क्वेरींसाठी पुश केलेले रिझॉल्व्हर वापरा.
+
+अक्षम असल्यास, न जुळलेल्या क्वेरी `NXDOMAIN` परत करतात.
+
+#### accept_search_domain
+
+सक्षम असल्यास आणि पुश केलेले सर्च डोमेन उपलब्ध असल्यास, सिंगल-लेबल क्वेरी (उदाहरणार्थ, `intranet`) प्रत्येक सर्च डोमेनसह एक तरी रिझॉल्व्ह होईपर्यंत पुन्हा प्रयत्न केल्या जातात.
+
+कोणतेही सर्च डोमेन उपलब्ध नसल्यास, मूळ सिंगल-लेबल क्वेरी नेहमीच्या डिफॉल्ट-रिझॉल्व्हर वर्तनानुसार हाताळली जाते.
+
+### उदाहरण [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

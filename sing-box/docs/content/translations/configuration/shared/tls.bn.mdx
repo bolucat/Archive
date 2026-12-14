@@ -1,0 +1,852 @@
+---
+title: TLS
+---
+
+<Callout type="info" title="sing-box 1.15.0-এ পরিবর্তন">
+
+- ➕ [certificate_sha256](#certificate_sha256)
+- ➕ [client_certificate_sha256](#client_certificate_sha256)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0-এ পরিবর্তন">
+
+- ➕ [certificate_provider](#certificate_provider)
+- ➕ [handshake_timeout](#handshake_timeout)
+- ➕ [spoof](#spoof)
+- ➕ [spoof_method](#spoof_method)
+- ➕ [engine](#engine)
+- ⏳ [acme](#acme-fields)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0-এ পরিবর্তন">
+
+- ➕ [kernel_tx](#kernel_tx)
+- ➕ [kernel_rx](#kernel_rx)
+- ➕ [curve_preferences](#curve_preferences)
+- ➕ [certificate_public_key_sha256](#certificate_public_key_sha256)
+- ➕ [client_certificate](#client_certificate)
+- ➕ [client_certificate_path](#client_certificate_path)
+- ➕ [client_key](#client_key)
+- ➕ [client_key_path](#client_key_path)
+- ➕ [client_authentication](#client_authentication)
+- ➕ [client_certificate_public_key_sha256](#client_certificate_public_key_sha256)
+- ➕ [ech.query_server_name](#query_server_name)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0-এ পরিবর্তন">
+
+- ➕ [fragment](#fragment)
+- ➕ [fragment_fallback_delay](#fragment_fallback_delay)
+- ➕ [record_fragment](#record_fragment)
+- ⏳ [ech.pq_signature_schemes_enabled](#pq_signature_schemes_enabled)
+- ⏳ [ech.dynamic_record_sizing_disabled](#dynamic_record_sizing_disabled)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0-এ পরিবর্তন">
+
+- ⚠️ [utls](#utls)
+
+</Callout>
+
+### ইনবাউন্ড [#inbound]
+
+```json
+{
+  "enabled": true,
+  "server_name": "",
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": [],
+  "certificate_path": "",
+  "client_authentication": "",
+  "client_certificate": [],
+  "client_certificate_path": [],
+  "client_certificate_sha256": [],
+  "client_certificate_public_key_sha256": [],
+  "key": [],
+  "key_path": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "certificate_provider": "",
+
+  // অপ্রচলিত
+
+  "acme": {
+    "domain": [],
+    "data_directory": "",
+    "default_server_name": "",
+    "email": "",
+    "provider": "",
+    "disable_http_challenge": false,
+    "disable_tls_alpn_challenge": false,
+    "alternative_http_port": 0,
+    "alternative_tls_port": 0,
+    "external_account": {
+      "key_id": "",
+      "mac_key": ""
+    },
+    "dns01_challenge": {}
+  },
+  "ech": {
+    "enabled": false,
+    "key": [],
+    "key_path": "",
+
+    // অপ্রচলিত
+    
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "reality": {
+    "enabled": false,
+    "handshake": {
+      "server": "google.com",
+      "server_port": 443,
+
+      ... // ডায়াল ফিল্ড
+    },
+    "private_key": "UuMBgl7MXTPx9inmQp2UC7Jcnwc6XYbwDNebonM-FCc",
+    "short_id": [
+      "0123456789abcdef"
+    ],
+    "max_time_difference": "1m"
+  }
+}
+```
+
+### আউটবাউন্ড [#outbound]
+
+```json
+{
+  "enabled": true,
+  "engine": "",
+  "disable_sni": false,
+  "server_name": "",
+  "insecure": false,
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": "",
+  "certificate_path": "",
+  "certificate_sha256": [],
+  "certificate_public_key_sha256": [],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "fragment": false,
+  "fragment_fallback_delay": "",
+  "record_fragment": false,
+  "spoof": "",
+  "spoof_method": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "ech": {
+    "enabled": false,
+    "config": [],
+    "config_path": "",
+    "query_server_name": "",
+
+    // অপ্রচলিত
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "utls": {
+    "enabled": false,
+    "fingerprint": ""
+  },
+  "reality": {
+    "enabled": false,
+    "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
+    "short_id": "0123456789abcdef"
+  }
+}
+```
+
+TLS সংস্করণের মান:
+
+* `1.0`
+* `1.1`
+* `1.2`
+* `1.3`
+
+সাইফার স্যুটের মান:
+
+* `TLS_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_AES_128_GCM_SHA256`
+* `TLS_AES_256_GCM_SHA384`
+* `TLS_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`
+
+<Callout type="info">
+
+বিষয়বস্তুতে শুধুমাত্র একটি আইটেম থাকলে আপনি JSON অ্যারে `[]` ট্যাগ উপেক্ষা করতে পারেন।
+
+</Callout>
+
+### ফিল্ড [#fields]
+
+#### enabled
+
+TLS চালু করে।
+
+#### engine
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+ব্যবহারের জন্য TLS ইঞ্জিন।
+
+মান:
+
+* `go` (ডিফল্ট)
+* `apple`
+* `windows`
+
+সমর্থিত ফিল্ড:
+
+* `server_name`
+* `insecure`
+* `alpn`
+* `min_version`
+* `max_version`
+* `certificate` / `certificate_path`
+* `certificate_sha256`
+* `certificate_public_key_sha256`
+* `handshake_timeout`
+
+অসমর্থিত ফিল্ড:
+
+* `disable_sni`
+* `cipher_suites`
+* `curve_preferences`
+* `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
+* `fragment` / `record_fragment`
+* `kernel_tx` / `kernel_rx`
+* `ech`
+* `utls`
+* `reality`
+
+<Callout type="info">
+
+`windows` SSPI-এর মাধ্যমে Schannel ব্যবহার করে। শুধুমাত্র Windows বিল্ড 17763 বা পরবর্তী সংস্করণে উপলব্ধ (Windows 10 সংস্করণ 1809, Windows Server 2019 বা নতুনতর)।
+
+</Callout>
+
+<Callout type="info">
+
+TLS 1.3 শুধুমাত্র Windows 11 অথবা Windows Server 2022 ও নতুনতর সংস্করণে নেগোশিয়েট হয়।
+
+</Callout>
+
+ডিফল্ট সংস্করণের পরিসর হলো TLS 1.2 থেকে TLS 1.3, যা `go` ইঞ্জিনের সাথে সামঞ্জস্যপূর্ণ।
+
+#### disable_sni
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+ClientHello-তে সার্ভার নেম পাঠায় না।
+
+#### server_name
+
+`insecure` দেওয়া না থাকলে ফেরত আসা সার্টিফিকেটগুলিতে হোস্টনেম যাচাই করতে ব্যবহৃত হয়।
+
+এটি IP অ্যাড্রেস না হলে ভার্চুয়াল হোস্টিং সমর্থনের জন্য ক্লায়েন্টের হ্যান্ডশেকেও অন্তর্ভুক্ত থাকে।
+
+#### insecure
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+যেকোনো সার্ভার সার্টিফিকেট গ্রহণ করে।
+
+#### alpn
+
+পছন্দের ক্রমানুসারে সমর্থিত অ্যাপ্লিকেশন-লেভেল প্রোটোকলের তালিকা।
+
+উভয় পিয়ার ALPN সমর্থন করলে নির্বাচিত প্রোটোকলটি এই তালিকা থেকে নেওয়া হবে, এবং পারস্পরিকভাবে সমর্থিত কোনো
+প্রোটোকল না থাকলে সংযোগ ব্যর্থ হবে।
+
+দেখুন [Application-Layer Protocol Negotiation](https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation)।
+
+#### min_version
+
+গ্রহণযোগ্য সর্বনিম্ন TLS সংস্করণ।
+
+ডিফল্টভাবে TLS 1.2 ব্যবহৃত হয়।
+
+#### max_version
+
+গ্রহণযোগ্য সর্বোচ্চ TLS সংস্করণ।
+
+ডিফল্টভাবে সর্বোচ্চ সংস্করণ বর্তমানে TLS 1.3।
+
+#### cipher_suites
+
+চালু থাকা TLS 1.0–1.2 সাইফার স্যুটের তালিকা। তালিকার ক্রম উপেক্ষা করা হয়।
+লক্ষ্য করুন যে TLS 1.3 সাইফার স্যুট কনফিগারযোগ্য নয়।
+
+খালি থাকলে একটি নিরাপদ ডিফল্ট তালিকা ব্যবহৃত হয়। ডিফল্ট সাইফার স্যুট সময়ের সাথে পরিবর্তিত হতে পারে।
+
+#### curve_preferences
+
+সমর্থিত কী এক্সচেঞ্জ পদ্ধতির সেট। তালিকার ক্রম উপেক্ষা করা হয় এবং Golang-এর অভ্যন্তরীণ পছন্দের ক্রম অনুযায়ী
+এই তালিকা থেকে কী এক্সচেঞ্জ পদ্ধতি নির্বাচিত হয়।
+
+উপলব্ধ মান, যা ডিফল্ট তালিকাও বটে:
+
+* `P256`
+* `P384`
+* `P521`
+* `X25519`
+* `X25519MLKEM768`
+
+#### certificate
+
+PEM ফরম্যাটে সার্ভার সার্টিফিকেট চেইন লাইন অ্যারে।
+
+#### certificate_path
+
+<Callout type="info">
+
+ফাইল পরিবর্তিত হলে স্বয়ংক্রিয়ভাবে রিলোড হবে।
+
+</Callout>
+
+PEM ফরম্যাটে সার্ভার সার্টিফিকেট চেইনের পাথ।
+
+#### certificate_sha256
+
+<Callout type="info" title="sing-box 1.15.0 থেকে" />
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+base64 ফরম্যাটে সার্ভার সার্টিফিকেটের SHA-256 হ্যাশের তালিকা।
+
+সম্পূর্ণ DER-এনকোডেড সার্টিফিকেটের ওপর হ্যাশ গণনা করা হয়। শুধুমাত্র পাবলিক কী পিন করতে `certificate_public_key_sha256` ব্যবহার করুন।
+
+একটি সার্টিফিকেটের SHA-256 হ্যাশ তৈরি করতে নিম্নলিখিত কমান্ডগুলি ব্যবহার করুন:
+
+```bash
+# সার্টিফিকেট ফাইলের জন্য
+openssl x509 -in certificate.pem -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# দূরবর্তী সার্ভার থেকে পাওয়া সার্টিফিকেটের জন্য
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### certificate_public_key_sha256
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+base64 ফরম্যাটে সার্ভার সার্টিফিকেটের পাবলিক কী-এর SHA-256 হ্যাশের তালিকা।
+
+একটি সার্টিফিকেটের পাবলিক কী-এর SHA-256 হ্যাশ তৈরি করতে নিম্নলিখিত কমান্ডগুলি ব্যবহার করুন:
+
+```bash
+# সার্টিফিকেট ফাইলের জন্য
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# দূরবর্তী সার্ভার থেকে পাওয়া সার্টিফিকেটের জন্য
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### client_certificate
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+PEM ফরম্যাটে ক্লায়েন্ট সার্টিফিকেট চেইন লাইন অ্যারে।
+
+#### client_certificate_path
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+PEM ফরম্যাটে ক্লায়েন্ট সার্টিফিকেট চেইনের পাথ।
+
+#### client_key
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+PEM ফরম্যাটে ক্লায়েন্ট প্রাইভেট কী লাইন অ্যারে।
+
+#### client_key_path
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+PEM ফরম্যাটে ক্লায়েন্ট প্রাইভেট কী-এর পাথ।
+
+#### key
+
+**শুধুমাত্র সার্ভার**
+
+PEM ফরম্যাটে সার্ভার প্রাইভেট কী লাইন অ্যারে।
+
+#### key_path
+
+**শুধুমাত্র সার্ভার**
+
+<Callout type="info">
+
+ফাইল পরিবর্তিত হলে স্বয়ংক্রিয়ভাবে রিলোড হবে।
+
+</Callout>
+
+PEM ফরম্যাটে সার্ভার প্রাইভেট কী-এর পাথ।
+
+#### client_authentication
+
+**শুধুমাত্র সার্ভার**
+
+ব্যবহারের জন্য ক্লায়েন্ট অথেনটিকেশনের ধরন।
+
+উপলব্ধ মান:
+
+* `no` (ডিফল্ট)
+* `request`
+* `require-any`
+* `verify-if-given`
+* `require-and-verify`
+
+এই অপশনটি `verify-if-given` বা `require-and-verify`-এ সেট থাকলে `client_certificate`, `client_certificate_path`, `client_certificate_sha256` অথবা `client_certificate_public_key_sha256`-এর মধ্যে একটি আবশ্যক।
+
+#### client_certificate [#client_certificate-1]
+
+**শুধুমাত্র সার্ভার**
+
+PEM ফরম্যাটে ক্লায়েন্ট সার্টিফিকেট চেইন লাইন অ্যারে।
+
+#### client_certificate_path [#client_certificate_path-1]
+
+**শুধুমাত্র সার্ভার**
+
+<Callout type="info">
+
+ফাইল পরিবর্তিত হলে স্বয়ংক্রিয়ভাবে রিলোড হবে।
+
+</Callout>
+
+PEM ফরম্যাটে ক্লায়েন্ট সার্টিফিকেট চেইনের পাথের তালিকা।
+
+#### client_certificate_sha256
+
+<Callout type="info" title="sing-box 1.15.0 থেকে" />
+
+**শুধুমাত্র সার্ভার**
+
+base64 ফরম্যাটে ক্লায়েন্ট সার্টিফিকেটের SHA-256 হ্যাশের তালিকা।
+
+সম্পূর্ণ DER-এনকোডেড সার্টিফিকেটের ওপর হ্যাশ গণনা করা হয়, দেখুন [certificate_sha256](#certificate_sha256)।
+
+#### client_certificate_public_key_sha256
+
+**শুধুমাত্র সার্ভার**
+
+base64 ফরম্যাটে ক্লায়েন্ট সার্টিফিকেটের পাবলিক কী-এর SHA-256 হ্যাশের তালিকা।
+
+একটি সার্টিফিকেটের পাবলিক কী-এর SHA-256 হ্যাশ তৈরি করতে নিম্নলিখিত কমান্ডগুলি ব্যবহার করুন:
+
+```bash
+# সার্টিফিকেট ফাইলের জন্য
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# দূরবর্তী সার্ভার থেকে পাওয়া সার্টিফিকেটের জন্য
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### kernel_tx
+
+<Callout type="info">
+
+শুধুমাত্র Linux 5.1+-এ সমর্থিত; সম্ভব হলে নতুন কার্নেল ব্যবহার করুন।
+
+</Callout>
+
+<Callout type="info">
+
+শুধুমাত্র TLS 1.3 সমর্থিত।
+
+</Callout>
+
+<Callout type="warn">
+
+kTLS TX শুধুমাত্র তখনই পারফরম্যান্স উন্নত করতে পারে যখন `splice(2)` উপলব্ধ থাকে (হ্যান্ডশেকের পর অতিরিক্ত প্রোটোকল ছাড়াই উভয় প্রান্ত TCP বা TLS হতে হবে); অন্যথায় এটি নিশ্চিতভাবে পারফরম্যান্স কমিয়ে দেবে।
+
+</Callout>
+
+কার্নেল TLS ট্রান্সমিট সমর্থন চালু করে।
+
+#### kernel_rx
+
+<Callout type="info">
+
+শুধুমাত্র Linux 5.1+-এ সমর্থিত; সম্ভব হলে নতুন কার্নেল ব্যবহার করুন।
+
+</Callout>
+
+<Callout type="info">
+
+শুধুমাত্র TLS 1.3 সমর্থিত।
+
+</Callout>
+
+<Callout type="error">
+
+`splice(2)` ব্যবহৃত হলেও kTLS RX নিশ্চিতভাবে পারফরম্যান্স কমিয়ে দেবে, তাই এটি চালু করার পরামর্শ দেওয়া হয় না।
+
+</Callout>
+
+কার্নেল TLS রিসিভ সমর্থন চালু করে।
+
+#### handshake_timeout
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+TLS হ্যান্ডশেক টাইমআউট, golang-এর Duration ফরম্যাটে।
+
+ডিফল্টভাবে `15s` ব্যবহৃত হয়।
+
+#### certificate_provider
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+**শুধুমাত্র সার্ভার**
+
+একটি স্ট্রিং বা একটি অবজেক্ট।
+
+স্ট্রিং হলে এটি একটি শেয়ার্ড [সার্টিফিকেট প্রোভাইডার](/configuration/shared/certificate-provider/)-এর ট্যাগ।
+
+অবজেক্ট হলে এটি একটি ইনলাইন সার্টিফিকেট প্রোভাইডার। উপলব্ধ ধরন ও ফিল্ডের জন্য [সার্টিফিকেট প্রোভাইডার](/configuration/shared/certificate-provider/) দেখুন।
+
+## কাস্টম TLS সমর্থন [#custom-tls-support]
+
+<Callout type="info" title="QUIC সমর্থন">
+
+QUIC-এ শুধুমাত্র ECH সমর্থিত।
+
+</Callout>
+
+#### utls
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+<Callout type="error" title="সুপারিশকৃত নয়">
+
+গবেষকদের দ্বারা uTLS-এ বারবার ফিঙ্গারপ্রিন্টিং দুর্বলতা আবিষ্কৃত হয়েছে।
+
+uTLS হলো একটি Go লাইব্রেরি যা ClientHello গঠন কপি করে ব্রাউজারের TLS ফিঙ্গারপ্রিন্ট অনুকরণ করার চেষ্টা করে।
+তবে ব্রাউজারগুলি সম্পূর্ণ ভিন্ন TLS স্ট্যাক ব্যবহার করে (Chrome BoringSSL ব্যবহার করে, Firefox NSS ব্যবহার করে)
+যাদের স্বতন্ত্র ইমপ্লিমেন্টেশন আচরণ রয়েছে এবং শুধুমাত্র হ্যান্ডশেক ফরম্যাট কপি করে তা অনুকরণ করা সম্ভব নয়, ফলে শনাক্তকরণ সম্ভব হয়।
+অতিরিক্তভাবে, লাইব্রেরিটিতে সক্রিয় রক্ষণাবেক্ষণের অভাব রয়েছে এবং কোডের মান দুর্বল,
+ফলে এটি সেন্সরশিপ এড়ানোর জন্য অনুপযুক্ত।
+
+TLS ফিঙ্গারপ্রিন্ট প্রতিরোধের জন্য এর পরিবর্তে [NaiveProxy](/configuration/inbound/naive/) ব্যবহার করুন।
+
+</Callout>
+
+uTLS হলো "crypto/tls"-এর একটি ফর্ক, যা ClientHello ফিঙ্গারপ্রিন্টিং প্রতিরোধ ক্ষমতা প্রদান করে।
+
+উপলব্ধ ফিঙ্গারপ্রিন্ট মান:
+
+<Callout type="warn" title="sing-box 1.10.0 থেকে সরানো হয়েছে">
+
+কিছু লিগ্যাসি chrome ফিঙ্গারপ্রিন্ট সরানো হয়েছে এবং সেগুলি chrome-এ ফলব্যাক করবে:
+
+- ❌ chrome_psk
+- ❌ chrome_psk_shuffle
+- ❌ chrome_padding_psk_shuffle
+- ❌ chrome_pq
+- ❌ chrome_pq_psk
+
+</Callout>
+
+* chrome
+* firefox
+* edge
+* safari
+* 360
+* qq
+* ios
+* android
+* random
+* randomized
+
+খালি থাকলে Chrome ফিঙ্গারপ্রিন্ট ব্যবহার করা হবে।
+
+### ECH ফিল্ড [#ech-fields]
+
+ECH (Encrypted Client Hello) হলো একটি TLS এক্সটেনশন যা ক্লায়েন্টকে তার ClientHello মেসেজের প্রথম অংশ
+এনক্রিপ্ট করার সুযোগ দেয়।
+
+`sing-box generate ech-keypair` দিয়ে ECH কী ও কনফিগারেশন তৈরি করা যায়।
+
+#### pq_signature_schemes_enabled
+
+<Callout type="error" title="sing-box 1.12.0-এ অপ্রচলিত">
+
+`pq_signature_schemes_enabled` sing-box 1.12.0-এ অপ্রচলিত এবং sing-box 1.13.0-এ সরানো হয়েছে।
+
+</Callout>
+
+পোস্ট-কোয়ান্টাম পিয়ার সার্টিফিকেট সিগনেচার স্কিমের সমর্থন চালু করে।
+
+#### dynamic_record_sizing_disabled
+
+<Callout type="error" title="sing-box 1.12.0-এ অপ্রচলিত">
+
+`dynamic_record_sizing_disabled` sing-box 1.12.0-এ অপ্রচলিত এবং sing-box 1.13.0-এ সরানো হয়েছে।
+
+</Callout>
+
+TLS রেকর্ডের অ্যাডাপ্টিভ সাইজিং বন্ধ করে।
+
+true হলে সর্বদা সম্ভাব্য বৃহত্তম TLS রেকর্ড আকার ব্যবহৃত হয়।  
+false হলে ল্যাটেন্সি উন্নত করার চেষ্টায় TLS রেকর্ডের আকার সমন্বয় করা হতে পারে।
+
+#### key [#key-1]
+
+**শুধুমাত্র সার্ভার**
+
+PEM ফরম্যাটে ECH কী লাইন অ্যারে।
+
+#### key_path [#key_path-1]
+
+**শুধুমাত্র সার্ভার**
+
+<Callout type="info">
+
+ফাইল পরিবর্তিত হলে স্বয়ংক্রিয়ভাবে রিলোড হবে।
+
+</Callout>
+
+PEM ফরম্যাটে ECH কী-এর পাথ।
+
+#### config
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+PEM ফরম্যাটে ECH কনফিগারেশন লাইন অ্যারে।
+
+খালি থাকলে DNS থেকে লোড করার চেষ্টা করা হবে।
+
+#### config_path
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+PEM ফরম্যাটে ECH কনফিগারেশনের পাথ।
+
+খালি থাকলে DNS থেকে লোড করার চেষ্টা করা হবে।
+
+#### query_server_name
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+ECH HTTPS রেকর্ড কোয়েরির জন্য ব্যবহৃত ডোমেইন নেম ওভাররাইড করে।
+
+খালি থাকলে কোয়েরির জন্য `server_name` ব্যবহৃত হয়।
+
+#### fragment
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+ফায়ারওয়াল বাইপাস করতে TLS হ্যান্ডশেক খণ্ডিত করে।
+
+এই ফিচারটি **প্লেইনটেক্সট প্যাকেট ম্যাচিং**-এর ওপর ভিত্তি করে তৈরি সাধারণ ফায়ারওয়াল এড়ানোর জন্য,
+এবং প্রকৃত সেন্সরশিপ এড়ানোর জন্য এটি ব্যবহার করা উচিত নয়।
+
+দুর্বল পারফরম্যান্সের কারণে প্রথমে `record_fragment` চেষ্টা করুন এবং শুধুমাত্র ব্লক করা হিসেবে পরিচিত সার্ভার নামগুলিতে প্রয়োগ করুন।
+
+Linux, Apple প্ল্যাটফর্ম ও (অ্যাডমিনিস্ট্রেটর প্রিভিলেজ আবশ্যক) Windows-এ
+অপেক্ষার সময় স্বয়ংক্রিয়ভাবে শনাক্ত করা যায়। অন্যথায় এটি `fragment_fallback_delay`
+দ্বারা নির্দিষ্ট স্থির সময় অপেক্ষা করার পদ্ধতিতে ফিরে যাবে।
+
+এছাড়াও প্রকৃত অপেক্ষার সময় 20ms-এর কম হলে, এটিও স্থির সময় অপেক্ষা করার পদ্ধতিতে ফিরে যাবে,
+কারণ টার্গেটটি লোকাল বা কোনো ট্রান্সপারেন্ট প্রক্সির পেছনে রয়েছে বলে গণ্য করা হয়।
+
+#### fragment_fallback_delay
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+TLS সেগমেন্টেশন স্বয়ংক্রিয়ভাবে অপেক্ষার সময় নির্ধারণ করতে না পারলে ব্যবহৃত ফলব্যাক মান।
+
+ডিফল্টভাবে `500ms` ব্যবহৃত হয়।
+
+#### record_fragment
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+ফায়ারওয়াল বাইপাস করতে TLS হ্যান্ডশেককে একাধিক TLS রেকর্ডে খণ্ডিত করে।
+
+#### spoof
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+<Callout type="info">
+
+শুধুমাত্র Linux, macOS ও Windows-এ সমর্থিত এবং এর জন্য উচ্চতর প্রিভিলেজ আবশ্যক।
+
+</Callout>
+
+নির্দিষ্ট হোস্টনেম অনুমোদনকারী SNI-ফিল্টারিং মিডলবক্সগুলিকে বিভ্রান্ত করতে
+আসলটির আগে একটি হোয়াইটলিস্টেড SNI বহনকারী নকল TLS ClientHello ইনজেক্ট করে।
+
+Linux-এ `CAP_NET_RAW` ও `CAP_NET_ADMIN`, macOS-এ রুট এবং Windows-এ Administrator আবশ্যক।
+ARM64-এ Windows সমর্থিত নয়।
+
+#### spoof_method
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+আসল সার্ভার কীভাবে নকল সেগমেন্টটি প্রত্যাখ্যান করে।
+
+| মান                        | আচরণ                                                                                                         |
+|----------------------------|--------------------------------------------------------------------------------------------------------------|
+| `wrong-sequence` (ডিফল্ট)  | নকল সেগমেন্টের TCP সিকোয়েন্স নম্বর সার্ভারের রিসিভ উইন্ডোর আগে স্থাপন করা হয়।                              |
+| `wrong-checksum`           | নকল সেগমেন্টের TCP চেকসাম ইচ্ছাকৃতভাবে অবৈধ করা হয়।                                                         |
+| `wrong-ack`                | নকল সেগমেন্টের TCP অ্যাকনলেজমেন্ট নম্বর সার্ভারের সেন্ড উইন্ডোর আগে স্থাপন করা হয়।                          |
+| `wrong-md5`                | নকল সেগমেন্টে একটি TCP-MD5 সিগনেচার অপশন থাকে।                                                               |
+| `wrong-timestamp`          | নকল সেগমেন্টে একটি পুরানো তারিখের TCP টাইমস্ট্যাম্প থাকে। শুধুমাত্র Linux/Windows; macOS-এ সমর্থিত নয়।     |
+
+### ACME ফিল্ড [#acme-fields]
+
+<Callout type="error" title="sing-box 1.14.0-এ অপ্রচলিত">
+
+ইনলাইন ACME অপশনগুলি sing-box 1.14.0-এ অপ্রচলিত এবং sing-box 1.16.0-এ সরানো হবে, [মাইগ্রেশন](/migration/#migrate-inline-acme-to-certificate-provider) দেখুন।
+
+</Callout>
+
+#### domain
+
+ডোমেইনের তালিকা।
+
+খালি থাকলে ACME বন্ধ থাকবে।
+
+#### data_directory
+
+ACME ডেটা সংরক্ষণের ডিরেক্টরি।
+
+খালি থাকলে `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic` ব্যবহার করা হবে।
+
+#### default_server_name
+
+ClientHello-এর ServerName ফিল্ড খালি থাকলে সার্টিফিকেট নির্বাচনের জন্য ব্যবহৃত সার্ভার নেম।
+
+#### email
+
+নতুন ACME সার্ভার অ্যাকাউন্ট তৈরি বা বিদ্যমান অ্যাকাউন্ট নির্বাচন করার সময় ব্যবহৃত ইমেল অ্যাড্রেস।
+
+#### provider
+
+ব্যবহারের জন্য ACME CA প্রোভাইডার।
+
+| মান                     | প্রোভাইডার    |
+|-------------------------|---------------|
+| `letsencrypt (ডিফল্ট)`  | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | কাস্টম        |
+
+#### disable_http_challenge
+
+সকল HTTP চ্যালেঞ্জ বন্ধ করে।
+
+#### disable_tls_alpn_challenge
+
+সকল TLS-ALPN চ্যালেঞ্জ বন্ধ করে।
+
+#### alternative_http_port
+
+ACME HTTP চ্যালেঞ্জের জন্য বিকল্প পোর্ট; খালি না থাকলে HTTP চ্যালেঞ্জের লিসেনার চালু করতে 80-এর পরিবর্তে এই পোর্টটি ব্যবহৃত হবে।
+
+#### alternative_tls_port
+
+ACME TLS-ALPN চ্যালেঞ্জের জন্য বিকল্প পোর্ট; চ্যালেঞ্জ সফল হওয়ার জন্য সিস্টেমকে অবশ্যই 443 থেকে এই পোর্টে ফরোয়ার্ড করতে হবে।
+
+#### external_account
+
+EAB (External Account Binding)-এ একটি ACME অ্যাকাউন্টকে CA-এর পরিচিত অন্য কোনো অ্যাকাউন্টের সাথে বাইন্ড বা ম্যাপ করার প্রয়োজনীয় তথ্য থাকে।
+
+একটি ACME অ্যাকাউন্টকে নন-ACME সিস্টেমের বিদ্যমান অ্যাকাউন্টের (যেমন CA-এর গ্রাহক ডেটাবেস) সাথে যুক্ত করতে
+এক্সটারনাল অ্যাকাউন্ট বাইন্ডিং ব্যবহৃত হয়।
+
+ACME অ্যাকাউন্ট বাইন্ডিং চালু করতে, ACME সার্ভার পরিচালনাকারী CA-কে ACME-এর বাইরের কোনো পদ্ধতির মাধ্যমে
+ACME ক্লায়েন্টকে একটি MAC কী ও একটি কী আইডেন্টিফায়ার সরবরাহ করতে হয়। §7.3.4
+
+#### external_account.key_id
+
+কী আইডেন্টিফায়ার।
+
+#### external_account.mac_key
+
+MAC কী।
+
+#### dns01_challenge
+
+ACME DNS01 চ্যালেঞ্জ ফিল্ড। কনফিগার করা থাকলে অন্যান্য চ্যালেঞ্জ পদ্ধতি বন্ধ থাকবে।
+
+বিস্তারিত জানতে [DNS01 চ্যালেঞ্জ ফিল্ড](/configuration/shared/dns01_challenge/) দেখুন।
+
+### Reality ফিল্ড [#reality-fields]
+
+#### handshake
+
+**শুধুমাত্র সার্ভার**
+
+**আবশ্যক**
+
+হ্যান্ডশেক সার্ভার অ্যাড্রেস ও [ডায়াল ফিল্ড](/configuration/shared/dial/)।
+
+#### private_key
+
+**শুধুমাত্র সার্ভার**
+
+**আবশ্যক**
+
+প্রাইভেট কী, `sing-box generate reality-keypair` দিয়ে তৈরি।
+
+#### public_key
+
+**শুধুমাত্র ক্লায়েন্ট**
+
+**আবশ্যক**
+
+পাবলিক কী, `sing-box generate reality-keypair` দিয়ে তৈরি।
+
+#### short_id
+
+**আবশ্যক**
+
+শূন্য থেকে আট অঙ্কের একটি হেক্সাডেসিমেল স্ট্রিং।
+
+#### max_time_difference
+
+**শুধুমাত্র সার্ভার**
+
+সার্ভার ও ক্লায়েন্টের মধ্যে সর্বোচ্চ সময়ের পার্থক্য।
+
+খালি থাকলে যাচাইকরণ বন্ধ থাকে।

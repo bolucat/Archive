@@ -1,0 +1,350 @@
+---
+title: Action de règle
+---
+
+<Callout type="info" title="Modifications dans sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="Modifications dans sing-box 1.14.0">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="Modifications dans sing-box 1.12.0">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## Actions finales [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // par défaut
+  "outbound": "",
+ 
+  ... // Champs route-options
+}
+```
+
+`route` reprend le comportement classique des règles, qui consiste à acheminer la connexion vers le sortant indiqué.
+
+#### outbound
+
+**Obligatoire**
+
+Étiquette du sortant cible.
+
+#### Champs route-options [#route-options-fields]
+
+Voir les champs `route-options` ci-dessous.
+
+### bypass
+
+<Callout type="info">
+
+Pris en charge uniquement sous Linux avec `auto_redirect` activé.
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // Champs route-options
+}
+```
+
+`bypass` contourne sing-box au niveau du noyau pour les connexions auto redirect lors de la pré-correspondance.
+
+Pour les connexions qui ne passent pas par auto redirect et les connexions déjà établies,
+si `outbound` est indiqué, le comportement est le même que `route`;
+sinon, la règle est ignorée.
+
+#### outbound
+
+Étiquette du sortant cible.
+
+S’il n’est pas indiqué, la règle ne correspond que lors de la [pré-correspondance](/configuration/shared/pre-match/)
+d’auto redirect et est ignorée dans les autres contextes.
+
+#### Champs route-options [#route-options-fields-1]
+
+Voir les champs `route-options` ci-dessous.
+
+### reject
+
+<Callout type="info" title="Modifications dans sing-box 1.13.0">
+
+Vous pouvez rejeter les requêtes ICMP echo (ping), ou y répondre directement, avec l’action `reject`.
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // par défaut
+  "no_drop": false
+}
+```
+
+`reject` rejette les connexions.
+
+La méthode indiquée est utilisée pour rejeter les connexions tun si l’action `sniff` n’a pas encore été effectuée.
+
+Les connexions autres que tun et les connexions déjà établies sont simplement fermées.
+
+#### method
+
+Pour les connexions TCP et UDP :
+
+- `default` : répond par un TCP RST pour les connexions TCP et par un ICMP port unreachable pour les paquets UDP.
+- `drop` : abandonne les paquets.
+
+Pour les requêtes ICMP echo :
+
+- `default` : répond par un ICMP host unreachable.
+- `drop` : abandonne les paquets.
+- `reply` : répond par un ICMP echo reply.
+
+#### no_drop
+
+Si cette option n’est pas activée, `method` est temporairement remplacé par `drop` après 50 déclenchements en 30 s.
+
+Non disponible lorsque `method` est défini sur drop.
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+`hijack-dns` détourne les requêtes DNS vers le module DNS de sing-box.
+
+## Actions non finales [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+`route-options` définit des options de routage.
+
+#### override_address
+
+Remplace l’adresse de destination de la connexion.
+
+#### override_port
+
+Remplace le port de destination de la connexion.
+
+#### network_strategy
+
+Voir [Champs de connexion](/configuration/shared/dial/#network_strategy) pour plus de détails.
+
+Ne s’applique que si le sortant est direct, sans `outbound.bind_interface`,
+`outbound.inet4_bind_address` ni `outbound.inet6_bind_address` définis.
+
+#### fallback_delay
+
+Voir [Champs de connexion](/configuration/shared/dial/#fallback_delay) pour plus de détails.
+
+#### udp_disable_domain_unmapping
+
+Si cette option est activée, pour les requêtes proxy UDP adressées à un domaine,
+l’adresse d’origine du paquet est renvoyée dans la réponse au lieu du domaine associé.
+
+Cette option assure la compatibilité avec les clients qui
+ne prennent pas en charge la réception de paquets UDP avec des adresses de domaine, comme Surge.
+
+#### udp_connect
+
+Si cette option est activée, tente de connecter (connect) la connexion UDP à la destination au lieu d’écouter (listen).
+
+#### udp_timeout
+
+Délai d’expiration des connexions UDP.
+
+Une valeur supérieure au délai d’expiration UDP des entrants n’a aucun effet.
+
+Valeur par défaut pour les connexions dont le protocole a été détecté :
+
+| Délai   | Protocole            |
+|---------|----------------------|
+| `10s`   | `dns`, `ntp`, `stun` |
+| `30s`   | `quic`, `dtls`       |
+
+Si aucun protocole n’est détecté, les ports suivants sont reconnus par défaut comme protocoles :
+
+| Port | Protocole |
+|------|----------|
+| 53   | `dns`    |
+| 123  | `ntp`    |
+| 443  | `quic`   |
+| 3478 | `stun`   |
+
+#### tls_fragment
+
+Fragmente les poignées de main TLS pour contourner les pare-feu.
+
+Cette fonctionnalité vise à contourner les pare-feu simples fondés sur la **correspondance de paquets en clair**
+et ne doit pas servir à contourner une véritable censure.
+
+En raison de ses faibles performances, essayez d’abord `tls_record_fragment`, et ne l’appliquez qu’aux noms de serveur connus pour être bloqués.
+
+Sous Linux, sur les plateformes Apple et sous Windows (privilèges administrateur requis),
+le temps d’attente peut être détecté automatiquement. Sinon, une attente
+d’une durée fixe définie par `tls_fragment_fallback_delay` est utilisée.
+
+De plus, si le temps d’attente réel est inférieur à 20 ms, une attente de durée fixe est également utilisée,
+car la cible est considérée comme locale ou située derrière un proxy transparent.
+
+#### tls_fragment_fallback_delay
+
+Valeur de repli utilisée lorsque la segmentation TLS ne peut pas déterminer automatiquement le temps d’attente.
+
+`500ms` est utilisé par défaut.
+
+#### tls_record_fragment
+
+Fragmente la poignée de main TLS en plusieurs enregistrements TLS pour contourner les pare-feu.
+
+#### tls_spoof
+
+<Callout type="info" title="Depuis sing-box 1.14.0" />
+
+<Callout type="info">
+
+Pris en charge uniquement sous Linux, macOS et Windows, et nécessite des privilèges élevés.
+
+</Callout>
+
+Injecte un ClientHello TLS falsifié portant ce SNI avant le véritable,
+afin de tromper les équipements intermédiaires de filtrage SNI qui autorisent certains noms d’hôte.
+
+Voir l’option TLS sortante [`spoof`](/configuration/shared/tls/#spoof) pour plus de détails
+et les privilèges requis.
+
+#### tls_spoof_method
+
+<Callout type="info" title="Depuis sing-box 1.14.0" />
+
+Façon dont le segment falsifié est rejeté par le véritable serveur. Voir l’option TLS sortante
+[`spoof_method`](/configuration/shared/tls/#spoof_method) pour le tableau complet
+des valeurs acceptées et les remarques propres à chaque plateforme.
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+`sniff` effectue la détection de protocole sur les connexions.
+
+#### sniffer
+
+Détecteurs activés.
+
+Tous les détecteurs sont activés par défaut.
+
+Les valeurs de protocole disponibles figurent dans [Détection de protocole](/configuration/route/sniff/).
+
+#### timeout
+
+Délai d’expiration de la détection.
+
+`300ms` est utilisé par défaut.
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+`resolve` résout la destination de la requête d’un domaine en adresses IP.
+
+#### server
+
+Indique l’étiquette du serveur DNS à utiliser au lieu de le sélectionner par le routage DNS.
+
+#### strategy
+
+Stratégie de résolution DNS; valeurs disponibles : `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+`dns.strategy` est utilisé par défaut.
+
+#### disable_cache
+
+Désactive le cache et l’enregistrement en cache pour cette requête.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Depuis sing-box 1.14.0" />
+
+Désactive la mise en cache DNS optimiste pour cette requête.
+
+#### rewrite_ttl
+
+Réécrit le TTL des réponses DNS.
+
+#### timeout
+
+<Callout type="info" title="Depuis sing-box 1.14.0" />
+
+Remplace le délai d’expiration de la requête DNS pour cette résolution.
+
+Remplace `dns.timeout`.
+
+#### client_subnet
+
+Ajoute par défaut à chaque requête un enregistrement supplémentaire OPT `edns0-subnet` avec le préfixe IP indiqué.
+
+Si la valeur est une adresse IP et non un préfixe, `/32` ou `/128` est ajouté automatiquement.
+
+Remplace `dns.client_subnet`.

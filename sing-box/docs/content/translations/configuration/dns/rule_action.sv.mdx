@@ -1,0 +1,341 @@
+---
+title: DNS-regelåtgärd
+---
+
+<Callout type="info" title="Ändringar i sing-box 1.14.0">
+
+- ⏳ [strategy](#strategy)
+- ➕ [evaluate](#evaluate)
+- ➕ [respond](#respond)
+- ➕ [disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [timeout](#timeout)
+- ➕ [race](#race)
+- ➕ [speculative](#speculative)
+- ➕ [remove_client_subnet](#remove_client_subnet)
+
+</Callout>
+
+<Callout type="info" title="Ändringar i sing-box 1.12.0">
+
+- ➕ [strategy](#strategy)
+- ➕ [predefined](#predefined)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "action": "",
+  "race": false,
+
+  ... // Åtgärdsfält
+}
+```
+
+#### action
+
+Åtgärden som ska utföras. `route` används som standard.
+
+#### race
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Endast tillgängligt med åtgärderna `route`, `respond`, `reject` och `predefined`.
+
+Kräver [`match_response`](/configuration/dns/rule/#match_response) (för logiska regler i underreglerna).
+Står i konflikt med `speculative`.
+
+Som standard matchas reglerna en i taget i den angivna ordningen: en regel med `match_response`
+väntar på de svar den refererar till, och inga senare regler matchas förrän den har bedömts.
+
+En regel med `race` aktiverat håller inte denna ordning: regelmatchningen fortsätter förbi den medan
+de svar den refererar till fortfarande väntar, så matchningen av race-regler sker parallellt – både
+med varandra och med reglerna efter dem. Varje race-regel bedöms när de svar den refererar
+till är tillgängliga, och den första race-regel som matchar avslutar regelutvärderingen
+omedelbart; återstående frågor avbryts.
+
+Regler utan `race` verkställs fortfarande strikt i den angivna ordningen: medan en föregående race-regel
+inte har bedömts än hålls åtgärden för alla andra matchade regler kvar tills ingen av race-reglerna
+har matchat.
+
+### route
+
+```json
+{
+  "action": "route",  // standard
+  "server": "",
+  "speculative": false,
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route` ärver det klassiska regelbeteendet att dirigera DNS-förfrågningar till den angivna servern.
+
+#### server
+
+**Obligatoriskt**
+
+Taggen för målservern.
+
+#### speculative
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Står i konflikt med `race`. Har ingen effekt utan en föregående `race`-regel.
+
+Som standard skickas ingen fråga parallellt med väntande race-regler: en matchad `route`-åtgärd
+håller kvar sin fråga tills ingen av race-reglerna har matchat.
+
+När `speculative` är aktiverat skickas frågan så snart regeln matchar, parallellt med
+de väntande race-reglerna; svaret används först när ingen av race-reglerna har matchat.
+
+#### strategy
+
+<Callout type="error" title="Föråldrat i sing-box 1.14.0">
+
+`strategy` föråldrades i sing-box 1.14.0 och tas bort i sing-box 1.16.0.
+
+</Callout>
+
+Ange domänstrategi för den här frågan.
+
+En av `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+#### disable_cache
+
+Inaktivera cachning och cachelagring för den här frågan.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Inaktivera optimistisk DNS-cachning för den här frågan.
+
+#### rewrite_ttl
+
+Skriv om TTL i DNS-svar.
+
+#### timeout
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Åsidosätt tidsgränsen för DNS-frågor för matchade frågor.
+
+Åsidosätter `dns.timeout`.
+
+#### client_subnet
+
+Lägg som standard till en extra OPT-post av typen `edns0-subnet` med det angivna IP-prefixet i varje fråga.
+
+Om värdet är en IP-adress i stället för ett prefix läggs `/32` eller `/128` till automatiskt.
+
+Åsidosätter `dns.client_subnet`.
+
+#### remove_client_subnet
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Ta bort den extra OPT-posten `edns0-subnet` från frågan och undertryck `dns.client_subnet`.
+
+Står i konflikt med `client_subnet`.
+
+### evaluate
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+```json
+{
+  "action": "evaluate",
+  "server": "",
+  "tag": "",
+  "speculative": false,
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`evaluate` skickar en DNS-fråga till den angivna servern och sparar det utvärderade svaret så att efterföljande regler
+kan matcha mot det med [`match_response`](/configuration/dns/rule/#match_response) och svarsfält.
+Till skillnad från `route` avslutar den **inte** regelutvärderingen.
+
+Endast tillåtet i DNS-regler på översta nivån (inte i logiska underregler).
+Regler som använder [`match_response`](/configuration/dns/rule/#match_response) eller fält för svarsmatchning
+kräver en föregående regel på översta nivån med åtgärden `evaluate`.
+
+#### server
+
+**Obligatoriskt**
+
+Taggen för målservern.
+
+#### tag
+
+Taggen för det utvärderade svaret.
+
+Ett taggat svar refereras endast via [`match_response`](/configuration/dns/rule/#match_response) med taggen;
+`match_response: true` refererar till svaret från den senaste `evaluate`-åtgärden utan `tag`.
+
+#### speculative
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Har ingen effekt utan en föregående `race`-regel.
+
+Som standard skickas ingen fråga parallellt med väntande race-regler: en matchad `evaluate`-åtgärd
+håller kvar sin fråga, och regelmatchningen stannar där, tills ingen av race-reglerna har matchat.
+
+När `speculative` är aktiverat skickas frågan så snart regeln matchar, parallellt med
+de väntande race-reglerna, och regelmatchningen fortsätter utan att vänta på dem.
+
+#### disable_cache
+
+Inaktivera cachning och cachelagring för den här frågan.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Inaktivera optimistisk DNS-cachning för den här frågan.
+
+#### rewrite_ttl
+
+Skriv om TTL i DNS-svar.
+
+#### timeout
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Åsidosätt tidsgränsen för DNS-frågor för matchade frågor.
+
+Åsidosätter `dns.timeout`.
+
+#### client_subnet
+
+Lägg som standard till en extra OPT-post av typen `edns0-subnet` med det angivna IP-prefixet i varje fråga.
+
+Om värdet är en IP-adress i stället för ett prefix läggs `/32` eller `/128` till automatiskt.
+
+Åsidosätter `dns.client_subnet`.
+
+#### remove_client_subnet
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Ta bort den extra OPT-posten `edns0-subnet` från frågan och undertryck `dns.client_subnet`.
+
+Står i konflikt med `client_subnet`.
+
+### respond
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+```json
+{
+  "action": "respond"
+}
+```
+
+`respond` avslutar regelutvärderingen och returnerar det utvärderade svaret från en föregående [`evaluate`](/configuration/dns/rule_action/#evaluate)-åtgärd.
+
+Endast tillåtet efter en föregående `evaluate`-regel på översta nivån. Om åtgärden nås utan ett utvärderat svar vid körning misslyckas förfrågan med ett fel i stället för att gå vidare till senare regler.
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route-options` anger alternativ för routning.
+
+### reject
+
+```json
+{
+  "action": "reject",
+  "method": "",
+  "no_drop": false
+}
+```
+
+`reject` avvisar DNS-förfrågningar.
+
+#### method
+
+- `default`: Svara med REFUSED.
+- `drop`: Släpp förfrågan.
+
+`default` används som standard.
+
+#### no_drop
+
+Om det inte är aktiverat skrivs `method` tillfälligt över till `drop` efter 50 utlösningar inom 30 s.
+
+Inte tillgängligt när `method` är satt till drop.
+
+### predefined
+
+```json
+{
+  "action": "predefined",
+  "rcode": "",
+  "answer": [],
+  "ns": [],
+  "extra": []
+}
+```
+
+`predefined` svarar med fördefinierade DNS-poster.
+
+#### rcode
+
+Svarskoden.
+
+| Värde | Värde i den äldre rcode-servern | Beskrivning |
+|------------|----------------------------------|-----------------|
+| `NOERROR` | `success` | OK |
+| `FORMERR` | `format_error` | Felaktig förfrågan |
+| `SERVFAIL` | `server_failure` | Serverfel |
+| `NXDOMAIN` | `name_error` | Hittades inte |
+| `NOTIMP` | `not_implemented` | Inte implementerat |
+| `REFUSED` | `refused` | Avvisad |
+
+`NOERROR` används som standard.
+
+#### answer
+
+Lista med DNS-poster i textform som ska returneras som svar.
+
+Exempel:
+
+| Posttyp | Exempel |
+|-------------|-------------------------------|
+| `A`         | `localhost. IN A 127.0.0.1`   |
+| `AAAA`      | `localhost. IN AAAA ::1`      |
+| `TXT`       | `localhost. IN TXT \"Hello\"` |
+
+#### ns
+
+Lista med DNS-poster i textform som ska returneras som namnservrar.
+
+#### extra
+
+Lista med DNS-poster i textform som ska returneras som extra poster.

@@ -1,0 +1,208 @@
+---
+title: Routing
+---
+
+<Callout type="info" title="Zmiany w sing-box 1.14.0">
+
+- ➕ [default_http_client](#default_http_client)
+- ➕ [find_neighbor](#find_neighbor)
+- ➕ [dhcp_lease_files](#dhcp_lease_files)
+
+</Callout>
+
+<Callout type="info" title="Zmiany w sing-box 1.12.0">
+
+- ➕ [default_domain_resolver](#default_domain_resolver)
+- 🗑️ [geoip](/configuration/route/geoip/)
+- 🗑️ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+<Callout type="info" title="Zmiany w sing-box 1.11.0">
+
+- ➕ [default_network_strategy](#default_network_strategy)
+- ➕ [default_network_type](#default_network_type)
+- ➕ [default_fallback_network_type](#default_fallback_network_type)
+- ➕ [default_fallback_delay](#default_fallback_delay)
+
+</Callout>
+
+<Callout type="info" title="Zmiany w sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ⏳ [geoip](/configuration/route/geoip/)
+- ⏳ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "route": {
+    "rules": [],
+    "rule_set": [],
+    "final": "",
+    "auto_detect_interface": false,
+    "override_android_vpn": false,
+    "default_interface": "",
+    "default_mark": 0,
+    "find_process": false,
+    "find_neighbor": false,
+    "dhcp_lease_files": [],
+    "default_http_client": "",
+    "default_domain_resolver": "", // lub {}
+    "default_network_strategy": "",
+    "default_network_type": [],
+    "default_fallback_network_type": [],
+    "default_fallback_delay": "",
+    
+    // Usunięte
+
+    "geoip": {},
+    "geosite": {}
+  }
+}
+```
+
+<Callout type="info">
+
+Można pominąć nawiasy tablicy JSON `[]`, gdy zawiera ona tylko jeden element
+
+</Callout>
+
+### Pola [#fields]
+
+#### rules
+
+Lista [reguł routingu](/configuration/route/rule/)
+
+#### rule_set
+
+Lista [zestawów reguł](/configuration/rule-set/)
+
+#### final
+
+Tag domyślnego połączenia wychodzącego. Jeśli puste, zostanie użyte pierwsze połączenie wychodzące.
+
+#### auto_detect_interface
+
+<Callout type="info">
+
+Obsługiwane wyłącznie w systemach Linux, Windows i macOS.
+
+</Callout>
+
+Domyślnie wiąże połączenia wychodzące z domyślnym interfejsem sieciowym, aby zapobiec pętlom routingu w trybie tun.
+
+Nie ma zastosowania, jeśli ustawiono `outbound.bind_interface`.
+
+#### override_android_vpn
+
+<Callout type="info">
+
+Obsługiwane wyłącznie w systemie Android.
+
+</Callout>
+
+Akceptuje VPN systemu Android jako nadrzędny interfejs sieciowy, gdy włączono `auto_detect_interface`.
+
+#### default_interface
+
+<Callout type="info">
+
+Obsługiwane wyłącznie w systemach Linux, Windows i macOS.
+
+</Callout>
+
+Domyślnie wiąże połączenia wychodzące ze wskazanym interfejsem sieciowym, aby zapobiec pętlom routingu w trybie tun.
+
+Nie ma zastosowania, jeśli ustawiono `auto_detect_interface`.
+
+#### default_mark
+
+<Callout type="info">
+
+Obsługiwane wyłącznie w systemie Linux.
+
+</Callout>
+
+Domyślnie ustawia znacznik routingu (routing mark).
+
+Nie ma zastosowania, jeśli ustawiono `outbound.routing_mark`.
+
+#### find_process
+
+<Callout type="info">
+
+Obsługiwane wyłącznie w systemach Linux, Windows i macOS.
+
+</Callout>
+
+Włącza wyszukiwanie ścieżki procesu na potrzeby dziennika.
+
+Wyszukiwanie ścieżki procesu jest włączane automatycznie, gdy istnieją reguły `process_name`, `process_path` lub `process_path_regex`.
+
+#### find_neighbor
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+<Callout type="info">
+
+Obsługiwane wyłącznie w systemach Linux i macOS.
+
+</Callout>
+
+Włącza rozpoznawanie sąsiadów na potrzeby dziennika, gdy nie istnieją reguły `source_mac_address` ani `source_hostname`.
+
+Zobacz [Rozwiązywanie sąsiadów](/configuration/shared/neighbor/), aby poznać konfigurację.
+
+#### dhcp_lease_files
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+<Callout type="info">
+
+Obsługiwane wyłącznie w systemach Linux i macOS.
+
+</Callout>
+
+Niestandardowe ścieżki plików dzierżaw DHCP do rozpoznawania nazw hostów i adresów MAC.
+
+Jeśli puste, są wykrywane automatycznie z popularnych serwerów DHCP (dnsmasq, odhcpd, ISC dhcpd, Kea).
+
+#### default_http_client
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Tag domyślnego [klienta HTTP](/configuration/shared/http-client/) używanego przez zdalne zestawy reguł.
+
+Jeśli puste, a zdefiniowano `http_clients`, używany jest pierwszy klient HTTP.
+
+#### default_domain_resolver
+
+Szczegóły zobacz w [Polach wybierania](/configuration/shared/dial/#domain_resolver).
+
+Może zostać nadpisane przez `outbound.domain_resolver`.
+
+#### default_network_strategy
+
+Szczegóły zobacz w [Polach wybierania](/configuration/shared/dial/#network_strategy).
+
+Nie ma zastosowania, jeśli ustawiono `outbound.bind_interface`, `outbound.inet4_bind_address` lub `outbound.inet6_bind_address`.
+
+Może zostać nadpisane przez `outbound.network_strategy`.
+
+Koliduje z `default_interface`.
+
+#### default_network_type
+
+Szczegóły zobacz w [Polach wybierania](/configuration/shared/dial/#network_type).
+
+#### default_fallback_network_type
+
+Szczegóły zobacz w [Polach wybierania](/configuration/shared/dial/#fallback_network_type).
+
+#### default_fallback_delay
+
+Szczegóły zobacz w [Polach wybierania](/configuration/shared/dial/#fallback_delay).

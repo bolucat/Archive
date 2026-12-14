@@ -1,0 +1,116 @@
+---
+title: HTTP క్లయింట్
+---
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+### నిర్మాణం [#structure]
+
+స్ట్రింగ్ లేదా ఆబ్జెక్ట్.
+
+స్ట్రింగ్ అయినప్పుడు, టాప్-లెవల్ `http_clients` లో నిర్వచించబడిన షేర్డ్ [HTTP క్లయింట్](/configuration/shared/http-client/) ట్యాగ్.
+
+ఆబ్జెక్ట్ అయినప్పుడు:
+
+```json
+{
+  "engine": "",
+  "version": 0,
+  "disable_version_fallback": false,
+  "headers": {},
+
+  ... // HTTP2 ఫీల్డ్‌లు
+
+  "tls": {},
+
+  ... // డయల్ ఫీల్డ్‌లు
+}
+```
+
+### ఫీల్డ్‌లు [#fields]
+
+#### engine
+
+ఉపయోగించాల్సిన HTTP ఇంజిన్.
+
+విలువలు:
+
+* `go` (డిఫాల్ట్)
+* `apple`
+
+`apple` అనేది NSURLSession ను ఉపయోగిస్తుంది, Apple ప్లాట్‌ఫారమ్‌లలో మాత్రమే అందుబాటులో ఉంటుంది.
+
+<Callout type="warn">
+
+ప్రయోగాత్మకం మాత్రమే: iOS మరియు tvOS లో హాట్ పాత్‌లలో ఉపయోగించవద్దు.
+
+</Callout>
+
+మద్దతు ఉన్న ఫీల్డ్‌లు:
+
+* `headers`
+* `tls.server_name` (అభ్యర్థన హోస్ట్‌తో సరిపోలాలి)
+* `tls.insecure`
+* `tls.min_version` / `tls.max_version`
+* `tls.certificate` / `tls.certificate_path`
+* `tls.certificate_sha256`
+* `tls.certificate_public_key_sha256`
+* డయల్ ఫీల్డ్‌లు
+
+మద్దతు లేని ఫీల్డ్‌లు:
+
+* `version`
+* `disable_version_fallback`
+* HTTP2 ఫీల్డ్‌లు
+* QUIC ఫీల్డ్‌లు
+* `tls.engine`
+* `tls.alpn`
+* `tls.disable_sni`
+* `tls.cipher_suites`
+* `tls.curve_preferences`
+* `tls.client_certificate` / `tls.client_certificate_path` / `tls.client_key` / `tls.client_key_path`
+* `tls.fragment` / `tls.record_fragment`
+* `tls.kernel_tx` / `tls.kernel_rx`
+* `tls.ech`
+* `tls.utls`
+* `tls.reality`
+
+#### version
+
+HTTP వెర్షన్.
+
+అందుబాటులో ఉన్న విలువలు: `1`, `2`, `3`.
+
+డిఫాల్ట్‌గా `2` ఉపయోగించబడుతుంది.
+
+`3` అయినప్పుడు, [HTTP2 ఫీల్డ్‌లు](#http2-fields) స్థానంలో [QUIC ఫీల్డ్‌లు](#quic-fields) ఉపయోగించబడతాయి.
+
+#### disable_version_fallback
+
+తక్కువ HTTP వెర్షన్‌కు స్వయంచాలక ఫాల్‌బ్యాక్‌ను నిలిపివేయండి.
+
+#### headers
+
+కస్టమ్ HTTP హెడర్‌లు.
+
+`Host` హెడర్ అభ్యర్థన హోస్ట్‌గా ఉపయోగించబడుతుంది.
+
+### HTTP2 ఫీల్డ్‌లు [#http2-fields]
+
+`version` విలువ `2` (డిఫాల్ట్) అయినప్పుడు.
+
+వివరాల కోసం [HTTP2 ఫీల్డ్‌లు](/configuration/shared/http2/) చూడండి.
+
+### QUIC ఫీల్డ్‌లు [#quic-fields]
+
+`version` విలువ `3` అయినప్పుడు.
+
+వివరాల కోసం [QUIC ఫీల్డ్‌లు](/configuration/shared/quic/) చూడండి.
+
+### TLS ఫీల్డ్‌లు [#tls-fields]
+
+వివరాల కోసం [TLS](/configuration/shared/tls/#outbound) చూడండి.
+
+### డయల్ ఫీల్డ్‌లు [#dial-fields]
+
+వివరాల కోసం [డయల్ ఫీల్డ్‌లు](/configuration/shared/dial/) చూడండి.

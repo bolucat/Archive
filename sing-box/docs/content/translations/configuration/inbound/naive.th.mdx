@@ -1,0 +1,64 @@
+---
+title: Naive
+---
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.13.0">
+
+- ➕ [quic_congestion_control](#quic_congestion_control)
+
+</Callout>
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-in",
+  "network": "udp",
+
+  ... // ฟิลด์ Listen
+
+  "users": [
+    {
+      "username": "sekai",
+      "password": "password"
+    }
+  ],
+  "quic_congestion_control": "",
+  "tls": {}
+}
+```
+
+### ฟิลด์ Listen [#listen-fields]
+
+ดูรายละเอียดที่[ฟิลด์ Listen](/configuration/shared/listen/)
+
+### ฟิลด์ [#fields]
+
+#### network
+
+เครือข่ายที่รับฟัง เลือกได้หนึ่งค่าจาก `tcp` `udp`
+
+หากเว้นว่างจะรับฟังทั้งสองเครือข่าย
+
+#### users
+
+**จำเป็น**
+
+ผู้ใช้ Naive
+
+#### quic_congestion_control
+
+อัลกอริทึมควบคุมความแออัดของ QUIC
+
+| อัลกอริทึม      | คำอธิบาย                     |
+|----------------|---------------------------------|
+| `bbr`          | BBR                             |
+| `cubic`        | CUBIC                           |
+| `reno`         | New Reno                        |
+
+ค่าเริ่มต้นคือ `bbr`
+
+#### tls
+
+การกำหนดค่า TLS ดู [TLS](/configuration/shared/tls/#inbound)

@@ -1,0 +1,93 @@
+---
+title: ಮಲ್ಟಿಪ್ಲೆಕ್ಸ್
+---
+
+### ಇನ್‌ಬೌಂಡ್ [#inbound]
+
+```json
+{
+  "enabled": true,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### ಔಟ್‌ಬೌಂಡ್ [#outbound]
+
+```json
+{
+  "enabled": true,
+  "protocol": "smux",
+  "max_connections": 4,
+  "min_streams": 4,
+  "max_streams": 0,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### ಇನ್‌ಬೌಂಡ್ ಕ್ಷೇತ್ರಗಳು [#inbound-fields]
+
+#### enabled
+
+ಮಲ್ಟಿಪ್ಲೆಕ್ಸ್ ಬೆಂಬಲ ಸಕ್ರಿಯಗೊಳಿಸಿ.
+
+#### padding
+
+ಸಕ್ರಿಯಗೊಳಿಸಿದರೆ, ಪ್ಯಾಡಿಂಗ್ ಇಲ್ಲದ ಸಂಪರ್ಕಗಳನ್ನು ತಿರಸ್ಕರಿಸಲಾಗುತ್ತದೆ.
+
+#### brutal
+
+ವಿವರಗಳಿಗಾಗಿ [TCP Brutal](/configuration/shared/tcp-brutal/) ನೋಡಿ.
+
+### ಔಟ್‌ಬೌಂಡ್ ಕ್ಷೇತ್ರಗಳು [#outbound-fields]
+
+#### enabled
+
+ಮಲ್ಟಿಪ್ಲೆಕ್ಸ್ ಸಕ್ರಿಯಗೊಳಿಸಿ.
+
+#### protocol
+
+ಮಲ್ಟಿಪ್ಲೆಕ್ಸ್ ಪ್ರೋಟೋಕಾಲ್.
+
+| ಪ್ರೋಟೋಕಾಲ್ | ವಿವರಣೆ |
+|---|---|
+| smux | https://github.com/xtaci/smux |
+| yamux | https://github.com/hashicorp/yamux |
+| h2mux | https://golang.org/x/net/http2 |
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ h2mux ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### max_connections
+
+ಗರಿಷ್ಠ ಸಂಪರ್ಕಗಳು.
+
+`max_streams` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+#### min_streams
+
+ಹೊಸ ಸಂಪರ್ಕವನ್ನು ತೆರೆಯುವ ಮೊದಲು ಸಂಪರ್ಕದಲ್ಲಿ ಕನಿಷ್ಠ ಮಲ್ಟಿಪ್ಲೆಕ್ಸ್ ಸ್ಟ್ರೀಮ್‌ಗಳು.
+
+`max_connections` ಅಥವಾ `max_streams` ಎರಡನ್ನೂ ಹೊಂದಿಸದಿದ್ದಾಗ ಡೀಫಾಲ್ಟ್ ಆಗಿ `8` ಬಳಸಲಾಗುತ್ತದೆ.
+
+`max_streams` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+#### max_streams
+
+ಹೊಸ ಸಂಪರ್ಕವನ್ನು ತೆರೆಯುವ ಮೊದಲು ಸಂಪರ್ಕದಲ್ಲಿ ಗರಿಷ್ಠ ಮಲ್ಟಿಪ್ಲೆಕ್ಸ್ ಸ್ಟ್ರೀಮ್‌ಗಳು.
+
+`max_connections` ಮತ್ತು `min_streams` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+#### padding
+
+<Callout type="info">
+
+sing-box ಸರ್ವರ್ ಆವೃತ್ತಿ 1.3-beta9 ಅಥವಾ ನಂತರದ್ದು ಅಗತ್ಯವಿದೆ.
+
+</Callout>
+
+ಪ್ಯಾಡಿಂಗ್ ಸಕ್ರಿಯಗೊಳಿಸಿ.
+
+#### brutal
+
+ವಿವರಗಳಿಗಾಗಿ [TCP Brutal](/configuration/shared/tcp-brutal/) ನೋಡಿ.

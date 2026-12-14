@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### Szerkezet [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // Dial-mezők
+}
+```
+
+### Mezők [#fields]
+
+#### server
+
+**Kötelező**
+
+A szerver címe.
+
+#### server_port
+
+**Kötelező**
+
+A szerver portja.
+
+#### password
+
+**Kötelező**
+
+Az AnyTLS jelszó.
+
+#### idle_session_check_interval
+
+Az üresjárati munkamenetek ellenőrzésének időköze. Alapértelmezés szerint 30s.
+
+#### idle_session_timeout
+
+Az ellenőrzés során lezárja az ennél hosszabb ideje tétlen munkameneteket. Alapértelmezés szerint 30s.
+
+#### min_idle_session
+
+Az ellenőrzés során legalább az első `n` tétlen munkamenet nyitva marad. Alapértelmezett érték: `n`=0.
+
+#### client_metadata
+
+Lásd: [AnyTLS kliens metaadatok](/manual/misc/anytls-client-metadata/).
+
+#### tls
+
+**Kötelező**
+
+TLS-konfiguráció, lásd: [TLS](/configuration/shared/tls/#outbound).
+
+### Dial-mezők [#dial-fields]
+
+Részletekért lásd: [Dial-mezők](/configuration/shared/dial/).

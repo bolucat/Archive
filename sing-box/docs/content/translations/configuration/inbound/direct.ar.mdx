@@ -1,0 +1,40 @@
+---
+title: Direct
+---
+
+الوارد `direct` هو خادم نفق.
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // حقول الاستماع
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### حقول الاستماع [#listen-fields]
+
+راجع [حقول الاستماع](/configuration/shared/listen/) للتفاصيل.
+
+### الحقول [#fields]
+
+#### network
+
+شبكة الاستماع، أحد `tcp` `udp`.
+
+كلاهما إذا كان فارغًا.
+
+#### override_address
+
+تجاوز عنوان وجهة الاتصال.
+
+#### override_port
+
+تجاوز منفذ وجهة الاتصال.

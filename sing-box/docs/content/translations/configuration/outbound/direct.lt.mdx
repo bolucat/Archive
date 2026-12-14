@@ -1,0 +1,52 @@
+---
+title: Direct
+---
+
+<Callout type="info" title="Pakeitimai sing-box 1.11.0 versijoje">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+`direct` išeinantysis ryšys siunčia užklausas tiesiogiai.
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // Dial laukai
+}
+```
+
+### Laukai [#fields]
+
+#### override_address
+
+<Callout type="error" title="Nenaudotina nuo sing-box 1.11.0">
+
+Paskirties perrašymo laukai pripažinti nebenaudotinais sing-box 1.11.0 versijoje ir bus pašalinti sing-box 1.13.0 versijoje; žr. [Perkėlimas](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Perrašyti ryšio paskirties adresą.
+
+#### override_port
+
+<Callout type="error" title="Nenaudotina nuo sing-box 1.11.0">
+
+Paskirties perrašymo laukai pripažinti nebenaudotinais sing-box 1.11.0 versijoje ir bus pašalinti sing-box 1.13.0 versijoje; žr. [Perkėlimas](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Perrašyti ryšio paskirties prievadą.
+
+### Dial laukai [#dial-fields]
+
+Išsamiau žr. [Dial laukai](/configuration/shared/dial/).

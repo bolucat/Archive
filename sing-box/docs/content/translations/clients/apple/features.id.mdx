@@ -1,0 +1,56 @@
+---
+title: Fitur
+---
+
+#### Opsi UI
+
+* Selalu Aktif
+* Sertakan Semua Jaringan (Proksikan lalu lintas untuk LAN dan layanan seluler)
+* (Apple tvOS) Impor profil dari iPhone/iPad
+
+#### Layanan
+
+SFI/SFM/SFT memungkinkan Anda menjalankan sing-box melalui NetworkExtension dengan Application Extension atau System Extension.
+
+#### TUN
+
+SFI/SFM/SFT menyediakan implementasi TUN tanpa hak istimewa melalui NetworkExtension.
+
+| Opsi inbound TUN            | Tersedia         | Catatan              |
+|-------------------------------|-------------------|-------------------|
+| `interface_name`              | ❌ | Dikelola oleh Darwin |
+| `inet4_address`               | ✅  | /                 |
+| `inet6_address`               | ✅  | /                 |
+| `mtu`                         | ✅  | /                 |
+| `gso`                         | ❌  | Tidak diimplementasikan   |
+| `auto_route`                  | ✅  | /                 |
+| `strict_route`                | ❌ | Tidak diimplementasikan   |
+| `inet4_route_address`         | ✅  | /                 |
+| `inet6_route_address`         | ✅  | /                 |
+| `inet4_route_exclude_address` | ✅  | /                 |
+| `inet6_route_exclude_address` | ✅  | /                 |
+| `stack`                       | ✅  | /                 |
+| `include_interface`           | ❌ | Tidak diimplementasikan   |
+| `exclude_interface`           | ❌ | Tidak diimplementasikan   |
+| `include_uid`                 | ❌ | Tidak diimplementasikan   |
+| `exclude_uid`                 | ❌ | Tidak diimplementasikan   |
+| `include_android_user`        | ❌ | Tidak diimplementasikan   |
+| `include_package`             | ❌ | Tidak diimplementasikan   |
+| `exclude_package`             | ❌ | Tidak diimplementasikan   |
+| `platform`                    | ✅  | /                 |
+
+| Opsi aturan Rute/DNS | Tersedia        | Catatan                  |
+|-----------------------|------------------|-----------------------|
+| `process_name`        | ⚠️ | Hanya didukung di versi mandiri macOS dan versi jailbreak iOS |
+| `process_path`        | ⚠️ | Hanya didukung di versi mandiri macOS dan versi jailbreak iOS |
+| `process_path_regex`  | ⚠️ | Hanya didukung di versi mandiri macOS dan versi jailbreak iOS |
+| `package_name`        | ❌ | /                     |
+| `package_name_regex`  | ❌ | /                     |
+| `user`                | ⚠️ | Hanya didukung di versi mandiri macOS dan versi jailbreak iOS |
+| `user_id`             | ⚠️ | Hanya didukung di versi mandiri macOS dan versi jailbreak iOS |
+| `wifi_ssid`           | ⚠️ | Hanya didukung di iOS |
+| `wifi_bssid`          | ⚠️ | Hanya didukung di iOS |
+
+### Lain-lain
+
+* Log crash terletak di `Pengaturan` -> `Lihat Log Layanan`

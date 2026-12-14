@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="sing-box 1.14.0-ലെ മാറ്റങ്ങൾ">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0-ലെ മാറ്റങ്ങൾ">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0-ലെ മാറ്റങ്ങൾ">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### ഘടന
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // അല്ലെങ്കിൽ {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // കാലഹരണപ്പെട്ടത്
+
+    "independent_cache": false,
+
+    // നീക്കം ചെയ്‌തവ
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### ഫീൽഡുകൾ
+
+| കീ       | ഫോർമാറ്റ്                          |
+|-----------|---------------------------------|
+| `servers` | [DNS സെർവർ](/configuration/dns/server/) ലിസ്റ്റ് |
+| `rules`   | [DNS നിയമം](/configuration/dns/rule/) ലിസ്റ്റ്     |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/) |
+
+#### final
+
+സ്ഥിരസ്ഥിതി DNS സെർവർ ടാഗ്.
+
+ശൂന്യമാണെങ്കിൽ ആദ്യ സെർവർ ഉപയോഗിക്കും.
+
+#### strategy
+
+ഡൊമെയ്ൻ നാമങ്ങൾ റിസോൾവ് ചെയ്യുന്നതിനുള്ള സ്ഥിരസ്ഥിതി ഡൊമെയ്ൻ തന്ത്രം.
+
+`prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only` എന്നിവയിൽ ഒന്ന്.
+
+#### disable_cache
+
+DNS കാഷെ പ്രവർത്തനരഹിതമാക്കുക.
+
+`optimistic`-മായി വൈരുദ്ധ്യമുണ്ട്.
+
+#### disable_expire
+
+DNS കാഷെ കാലഹരണപ്പെടൽ പ്രവർത്തനരഹിതമാക്കുക.
+
+`optimistic`-മായി വൈരുദ്ധ്യമുണ്ട്.
+
+#### independent_cache
+
+<Callout type="error" title="sing-box 1.14.0-ൽ ഒഴിവാക്കി">
+
+`independent_cache` ഒഴിവാക്കിയിരിക്കുന്നു, sing-box 1.16.0-ൽ നീക്കം ചെയ്യും, [മൈഗ്രേഷൻ](/migration/#migrate-independent-dns-cache) കാണുക.
+
+</Callout>
+
+പ്രത്യേക ആവശ്യങ്ങൾക്കായി ഓരോ DNS സെർവറിന്റെയും കാഷെ സ്വതന്ത്രമാക്കുക. പ്രവർത്തനക്ഷമമാക്കിയാൽ, പ്രകടനം അൽപ്പം കുറയും.
+
+#### cache_capacity
+
+LRU കാഷെ ശേഷി.
+
+1024-ൽ താഴെയുള്ള മൂല്യം അവഗണിക്കും.
+
+#### optimistic
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ" />
+
+ഓപ്റ്റിമിസ്റ്റിക് DNS കാഷിംഗ് പ്രവർത്തനക്ഷമമാക്കുക. കാഷെ ചെയ്ത ഒരു DNS എൻട്രി കാലഹരണപ്പെട്ടെങ്കിലും ഇപ്പോഴും timeout വിൻഡോയ്ക്കുള്ളിലാണെങ്കിൽ,
+പഴയ പ്രതികരണം ഉടനടി നൽകുകയും പശ്ചാത്തലത്തിൽ ഒരു പുതുക്കൽ ആരംഭിക്കുകയും ചെയ്യുന്നു.
+
+`disable_cache`, `disable_expire` എന്നിവയുമായി വൈരുദ്ധ്യമുണ്ട്.
+
+ഒരു boolean അല്ലെങ്കിൽ object സ്വീകരിക്കുന്നു. `true` ആയി സജ്ജമാക്കിയാൽ, `3d` എന്ന സ്ഥിരസ്ഥിതി timeout ഉപയോഗിക്കും.
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+ഓപ്റ്റിമിസ്റ്റിക് DNS കാഷിംഗ് പ്രവർത്തനക്ഷമമാക്കുക.
+
+##### timeout
+
+കാലഹരണപ്പെട്ട ഒരു കാഷെ എൻട്രി ഓപ്റ്റിമിസ്റ്റിക്കായി നൽകാവുന്ന പരമാവധി സമയം.
+
+സ്ഥിരസ്ഥിതിയായി `3d` ഉപയോഗിക്കുന്നു.
+
+#### timeout
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ" />
+
+ഓരോ DNS ക്വറിക്കുമുള്ള സ്ഥിരസ്ഥിതി timeout.
+
+സ്ഥിരസ്ഥിതിയായി `10s` ഉപയോഗിക്കുന്നു.
+
+`rules.[].timeout` (DNS നിയമ പ്രവർത്തനം), `resolve.timeout` (route നിയമ പ്രവർത്തനം) അല്ലെങ്കിൽ `domain_resolver.timeout` വഴി ഓവർറൈഡ് ചെയ്യാം.
+
+#### reverse_mapping
+
+റൂട്ടിംഗ് സമയത്ത് ഡൊമെയ്ൻ നാമങ്ങൾ നൽകുന്നതിനായി, DNS ക്വറിക്ക് മറുപടി നൽകിയ ശേഷം IP വിലാസങ്ങളുടെ ഒരു റിവേഴ്സ് മാപ്പിംഗ് സംഭരിക്കുന്നു.
+
+ഒരു അഭ്യർത്ഥന നടത്തുന്നതിന് മുമ്പ് ഒരു ആപ്ലിക്കേഷൻ ഡൊമെയ്ൻ നാമങ്ങൾ റിസോൾവ് ചെയ്യുന്നതിനെ ഈ പ്രക്രിയ ആശ്രയിക്കുന്നതിനാൽ, DNS
+സിസ്റ്റം പ്രോക്സി ചെയ്യുകയും കാഷെ ചെയ്യുകയും ചെയ്യുന്ന macOS പോലുള്ള പരിതസ്ഥിതികളിൽ ഇത് പ്രശ്നമുണ്ടാക്കിയേക്കാം.
+
+#### client_subnet
+
+സ്ഥിരസ്ഥിതിയായി ഓരോ ക്വറിയിലും വ്യക്തമാക്കിയ IP പ്രിഫിക്സുള്ള ഒരു `edns0-subnet` OPT അധിക റെക്കോർഡ് ചേർക്കുക.
+
+മൂല്യം പ്രിഫിക്സിന് പകരം ഒരു IP വിലാസമാണെങ്കിൽ, `/32` അല്ലെങ്കിൽ `/128` സ്വയമേവ ചേർക്കും.
+
+`rules.[].client_subnet` (DNS നിയമ പ്രവർത്തനം), `resolve.client_subnet` (route നിയമ പ്രവർത്തനം) അല്ലെങ്കിൽ `domain_resolver.client_subnet` വഴി ഓവർറൈഡ് ചെയ്യാം.

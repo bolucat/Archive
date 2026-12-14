@@ -1,0 +1,66 @@
+---
+title: Trojan
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "network": "tcp",
+  "tls": {},
+  "multiplex": {},
+  "transport": {},
+
+  ... // Polja za povezivanje
+}
+```
+
+### Polja [#fields]
+
+#### server
+
+**Obavezno**
+
+Adresa poslužitelja.
+
+#### server_port
+
+**Obavezno**
+
+Port poslužitelja.
+
+#### password
+
+**Obavezno**
+
+Lozinka za Trojan.
+
+#### network
+
+Omogućena mreža.
+
+Jedna od `tcp` `udp`.
+
+Zadano su omogućene obje.
+
+#### tls
+
+TLS konfiguracija, pogledajte [TLS](/configuration/shared/tls/#outbound).
+
+#### multiplex
+
+Pojedinosti potražite u [Multiplex](/configuration/shared/multiplex/#outbound).
+
+#### transport
+
+Konfiguracija prijenosa V2Ray, pogledajte [Prijenos V2Ray](/configuration/shared/v2ray-transport/).
+
+### Polja za povezivanje [#dial-fields]
+
+Pojedinosti potražite u [Polja za povezivanje](/configuration/shared/dial/).

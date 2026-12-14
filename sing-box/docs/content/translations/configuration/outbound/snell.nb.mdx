@@ -1,0 +1,127 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 4,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "obfs_mode": "",
+  "obfs_host": "",
+
+  ... // Dial-felt
+}
+```
+
+### Struktur for versjon 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 6,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "mode": "",
+
+  ... // Dial-felt
+}
+```
+
+### Felt [#fields]
+
+#### server
+
+**Påkrevd**
+
+Serveradressen.
+
+#### server_port
+
+**Påkrevd**
+
+Serverporten.
+
+#### version
+
+**Påkrevd**
+
+Snell-protokollversjonen, enten `4` eller `6`.
+
+Versjon `4` støtter HTTP-obfuskering (`obfs_mode` / `obfs_host`); versjon `6`
+erstatter det med trafikkforming (`mode`) og krever en `psk` på 12 til 255
+byte.
+
+<Callout type="info">
+
+Ettersom vi bevisst ikke støtter QUIC-proxymodusen i Snell v5, er v5-trådprotokollen
+i praksis identisk med v4, så ingen separat v4-server eller v5-klient tilbys.
+
+</Callout>
+
+#### psk
+
+**Påkrevd**
+
+Den forhåndsdelte nøkkelen (pre-shared key).
+
+#### userkey
+
+Brukernøkkelen som brukes til autentisering mot en flerbrukerserver.
+
+#### reuse
+
+Aktiver gjenbruk av tilkoblinger (Snell v2-kommandoen `CONNECT`).
+
+#### network
+
+Aktivert nettverk
+
+En av `tcp` `udp`.
+
+Begge er aktivert som standard.
+
+#### obfs_mode
+
+**Bare versjon 4**
+
+Modus for HTTP-obfuskering, enten `none` eller `http`.
+
+`none` brukes som standard.
+
+#### obfs_host
+
+**Bare versjon 4**
+
+HTTP-headeren `Host` som sendes når `obfs_mode` er `http`.
+
+`bing.com` brukes som standard.
+
+#### mode
+
+**Bare versjon 6**
+
+Modus for trafikkforming, en av `default` `unshaped` `unsafe-raw`.
+
+`default` brukes som standard.
+
+### Dial-felt [#dial-fields]
+
+Se [Dial-felt](/configuration/shared/dial/) for detaljer.

@@ -1,0 +1,66 @@
+---
+title: Trojan
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "network": "tcp",
+  "tls": {},
+  "multiplex": {},
+  "transport": {},
+
+  ... // Pole vytáčení
+}
+```
+
+### Pole [#fields]
+
+#### server
+
+**Povinné**
+
+Adresa serveru.
+
+#### server_port
+
+**Povinné**
+
+Port serveru.
+
+#### password
+
+**Povinné**
+
+Heslo Trojan.
+
+#### network
+
+Povolená síť
+
+Jedna z hodnot `tcp` `udp`.
+
+Ve výchozím stavu jsou povoleny obě.
+
+#### tls
+
+Konfigurace TLS, viz [TLS](/configuration/shared/tls/#outbound).
+
+#### multiplex
+
+Podrobnosti viz [Multiplex](/configuration/shared/multiplex/#outbound).
+
+#### transport
+
+Konfigurace transportu V2Ray, viz [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### Pole vytáčení [#dial-fields]
+
+Podrobnosti viz [Pole vytáčení](/configuration/shared/dial/).

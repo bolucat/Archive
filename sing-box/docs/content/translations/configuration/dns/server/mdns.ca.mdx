@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+### Estructura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // Camps de connexió
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+`*.local.` i les zones inverses d’enllaç local IPv4/IPv6 també les resol el servidor [Local](/configuration/dns/server/local/).
+
+</Callout>
+
+### Camps [#fields]
+
+#### interface
+
+Llista de noms d’interfícies de xarxa per on enviar consultes mDNS.
+
+Quan és buit, s’utilitzen totes les interfícies actives, compatibles amb multicast i que no siguin de bucle local.
+
+### Camps de connexió [#dial-fields]
+
+Consulta [Camps de connexió](/configuration/shared/dial/) per obtenir més detalls.

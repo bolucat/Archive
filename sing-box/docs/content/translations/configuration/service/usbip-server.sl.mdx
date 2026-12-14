@@ -1,0 +1,76 @@
+---
+title: Strežnik USB/IP
+---
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Storitev Strežnik USB/IP izvaža lokalne naprave USB prek protokola [USB/IP](https://usbip.sourceforge.net/),
+da jih lahko uvozi [Odjemalec USB/IP](/configuration/service/usbip-client/) ali standardni odjemalec
+USB/IP.
+
+Na voljo v sistemih Linux, Windows in macOS (macOS zahteva gradnjo s CGO, izvoz naprav pa
+zahteva onemogočenje zaščite System Integrity Protection). Ni na voljo v sistemu iOS.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "usbip-server",
+
+  ... // Polja za poslušanje
+
+  "provider": "",
+  "devices": []
+}
+```
+
+### Polja za poslušanje [#listen-fields]
+
+Podrobnosti so v [Polja za poslušanje](/configuration/shared/listen/).
+
+`listen_port` je privzeto `3240`.
+
+### Polja [#fields]
+
+#### provider
+
+Ponudnik vira naprav.
+
+- `default`: Izvozi lokalne naprave, ki se ujemajo s poljem `devices`. Privzeta vrednost.
+- `dynamic`: Naprave se zagotovijo med izvajanjem prek odjemalca [sing-box API](/configuration/service/api/)
+  namesto iz konfiguracije na podprtih platformah: v grafičnih odjemalcih sing-box v sistemih
+  [macOS](/clients/apple/) in [Android](/clients/android/) ter v brskalnikih na osnovi Chromiuma z
+  [nadzorno ploščo sing-box](https://github.com/SagerNet/sing-box-dashboard).
+
+<Callout type="info">
+
+Ponudnik `default` je podprt samo pri neposrednem zagonu prek ukazne vrstice (CLI) v sistemih Linux, Windows
+in macOS ter zahteva povišane pravice.
+
+</Callout>
+
+#### devices
+
+**Obvezno** pri ponudniku `default`.
+
+Seznam pravil ujemanja za izbiro lokalnih naprav USB za izvoz.
+
+Oblika objekta:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Polja objekta:
+
+- `bus_id`: ID vodila USB, na primer `1-2`.
+- `vendor_id`: ID proizvajalca USB kot število.
+- `product_id`: ID izdelka USB kot število.
+- `serial`: Serijska številka naprave.
+
+V enem objektu se morajo ujemati vsa navedena polja; več objektov se združi kot unija. Obvezno je vsaj eno polje.

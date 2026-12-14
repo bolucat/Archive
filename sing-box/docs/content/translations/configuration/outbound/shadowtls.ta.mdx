@@ -1,0 +1,60 @@
+---
+title: ShadowTLS
+---
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "tls": {},
+
+  ... // டயல் புலங்கள்
+}
+```
+
+### புலங்கள் [#fields]
+
+#### server
+
+**அவசியம்**
+
+சர்வர் முகவரி.
+
+#### server_port
+
+**அவசியம்**
+
+சர்வர் போர்ட்.
+
+#### version
+
+ShadowTLS நெறிமுறைப் பதிப்பு.
+
+| மதிப்பு             | நெறிமுறைப் பதிப்பு                                                                      |
+|---------------------|-----------------------------------------------------------------------------------------|
+| `1` (இயல்புநிலை)    | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2`                 | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3`                 | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+கடவுச்சொல்லை அமை.
+
+ShadowTLS v2/v3 நெறிமுறையில் மட்டுமே கிடைக்கும்.
+
+#### tls
+
+**அவசியம்**
+
+TLS உள்ளமைவு; [TLS](/configuration/shared/tls/#outbound) ஐப் பார்க்கவும்.
+
+### டயல் புலங்கள் [#dial-fields]
+
+விவரங்களுக்கு [டயல் புலங்கள்](/configuration/shared/dial/) ஐப் பார்க்கவும்.

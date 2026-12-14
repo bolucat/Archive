@@ -1,0 +1,61 @@
+---
+title: Algemeen
+---
+
+Beschrijft en verklaart de functies die de grafische clients van sing-box op uniforme wijze implementeren.
+
+### Profiel [#profile]
+
+Een profiel beschrijft een sing-box-configuratiebestand en de status ervan.
+
+#### Lokaal [#local]
+
+* Een lokaal profiel staat voor een lokale sing-box-configuratie met een minimale status
+* De grafische client moet een editor bieden om de inhoud van de configuratie te wijzigen
+
+#### iCloud (op iOS en macOS) [#icloud-on-ios-and-macos]
+
+* Een iCloud-profiel staat voor een externe sing-box-configuratie met iCloud als updatebron
+* Het configuratiebestand wordt bewaard in de map sing-box in iCloud
+* De grafische client moet een editor bieden om de inhoud van de configuratie te wijzigen
+
+#### Extern [#remote]
+
+* Een extern profiel staat voor een externe sing-box-configuratie met een URL als updatebron.
+* De grafische client moet een weergave van de configuratie-inhoud bieden
+* De grafische client moet automatische profielupdates (standaardinterval is 60 minuten) en HTTP Basic-authenticatie
+  implementeren.
+
+Daarnaast moet de grafische client het importeren van externe profielen
+via een specifiek URL-schema ondersteunen. De URL is als volgt gedefinieerd:
+
+```
+sing-box://import-remote-profile?url=urlEncodedURL#urlEncodedName
+```
+
+### Dashboard
+
+Terwijl de sing-box-service actief is, moet de grafische client een dashboardinterface bieden om de service te beheren.
+
+#### Status
+
+Het dashboard moet statusinformatie tonen, zoals geheugen, verbindingen en verkeer.
+
+#### Modus [#mode]
+
+Het dashboard moet een moduskiezer bieden om te wisselen wanneer de configuratie ten minste twee `clash_mode`-waarden gebruikt.
+
+#### Groepen [#groups]
+
+Wanneer de configuratie groepsoutbounds bevat (met name Selector of URLTest),
+moet het dashboard een groepskiezer bieden om de status te tonen of te wisselen.
+
+### Overig [#chore]
+
+#### Kern [#core]
+
+Grafische clients moeten een kernsectie bieden:
+
+* Toont de huidige sing-box-versie
+* Biedt een knop om de werkmap op te schonen
+* Biedt een schakelaar voor de geheugenbegrenzer

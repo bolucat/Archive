@@ -1,0 +1,106 @@
+---
+title: Shadowsocks
+---
+
+### रचना [#structure]
+
+```json
+{
+  "type": "shadowsocks",
+  "tag": "ss-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "plugin": "",
+  "plugin_opts": "",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+  "multiplex": {},
+
+  ... // डायल फील्ड
+}
+```
+
+### फील्ड [#fields]
+
+#### server
+
+**आवश्यक**
+
+सर्व्हरचा ॲड्रेस.
+
+#### server_port
+
+**आवश्यक**
+
+सर्व्हरचा पोर्ट.
+
+#### method
+
+**आवश्यक**
+
+एन्क्रिप्शन पद्धती :
+
+* `2022-blake3-aes-128-gcm`
+* `2022-blake3-aes-256-gcm`
+* `2022-blake3-chacha20-poly1305`
+* `none`
+* `aes-128-gcm`
+* `aes-192-gcm`
+* `aes-256-gcm`
+* `chacha20-ietf-poly1305`
+* `xchacha20-ietf-poly1305`
+
+लेगसी एन्क्रिप्शन पद्धती :
+
+* `aes-128-ctr`
+* `aes-192-ctr`
+* `aes-256-ctr`
+* `aes-128-cfb`
+* `aes-192-cfb`
+* `aes-256-cfb`
+* `rc4-md5`
+* `chacha20-ietf`
+* `xchacha20`
+
+#### password
+
+**आवश्यक**
+
+Shadowsocks पासवर्ड.
+
+#### plugin
+
+Shadowsocks SIP003 प्लगइन, अंतर्गतरीत्या कार्यान्वित.
+
+फक्त `obfs-local` आणि `v2ray-plugin` समर्थित आहेत.
+
+#### plugin_opts
+
+Shadowsocks SIP003 प्लगइन पर्याय.
+
+#### network
+
+सक्षम नेटवर्क
+
+`tcp`, `udp` पैकी एक.
+
+डिफॉल्टनुसार दोन्ही सक्षम आहेत.
+
+#### udp_over_tcp
+
+UDP over TCP कॉन्फिगरेशन.
+
+तपशीलांसाठी [UDP Over TCP](/configuration/shared/udp-over-tcp/) पहा.
+
+`multiplex` सोबत विसंगत.
+
+#### multiplex
+
+तपशीलांसाठी [मल्टीप्लेक्स](/configuration/shared/multiplex/#outbound) पहा.
+
+### डायल फील्ड [#dial-fields]
+
+तपशीलांसाठी [डायल फील्ड](/configuration/shared/dial/) पहा.

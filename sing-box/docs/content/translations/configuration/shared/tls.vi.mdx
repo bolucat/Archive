@@ -1,0 +1,856 @@
+---
+title: TLS
+---
+
+<Callout type="info" title="Thay đổi trong sing-box 1.15.0">
+
+- ➕ [certificate_sha256](#certificate_sha256)
+- ➕ [client_certificate_sha256](#client_certificate_sha256)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.14.0">
+
+- ➕ [certificate_provider](#certificate_provider)
+- ➕ [handshake_timeout](#handshake_timeout)
+- ➕ [spoof](#spoof)
+- ➕ [spoof_method](#spoof_method)
+- ➕ [engine](#engine)
+- ⏳ [acme](#acme-fields)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.13.0">
+
+- ➕ [kernel_tx](#kernel_tx)
+- ➕ [kernel_rx](#kernel_rx)
+- ➕ [curve_preferences](#curve_preferences)
+- ➕ [certificate_public_key_sha256](#certificate_public_key_sha256)
+- ➕ [client_certificate](#client_certificate)
+- ➕ [client_certificate_path](#client_certificate_path)
+- ➕ [client_key](#client_key)
+- ➕ [client_key_path](#client_key_path)
+- ➕ [client_authentication](#client_authentication)
+- ➕ [client_certificate_public_key_sha256](#client_certificate_public_key_sha256)
+- ➕ [ech.query_server_name](#query_server_name)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.12.0">
+
+- ➕ [fragment](#fragment)
+- ➕ [fragment_fallback_delay](#fragment_fallback_delay)
+- ➕ [record_fragment](#record_fragment)
+- ⏳ [ech.pq_signature_schemes_enabled](#pq_signature_schemes_enabled)
+- ⏳ [ech.dynamic_record_sizing_disabled](#dynamic_record_sizing_disabled)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.10.0">
+
+- ⚠️ [utls](#utls)
+
+</Callout>
+
+### Đầu vào [#inbound]
+
+```json
+{
+  "enabled": true,
+  "server_name": "",
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": [],
+  "certificate_path": "",
+  "client_authentication": "",
+  "client_certificate": [],
+  "client_certificate_path": [],
+  "client_certificate_sha256": [],
+  "client_certificate_public_key_sha256": [],
+  "key": [],
+  "key_path": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "certificate_provider": "",
+
+  // Không còn khuyến nghị sử dụng
+
+  "acme": {
+    "domain": [],
+    "data_directory": "",
+    "default_server_name": "",
+    "email": "",
+    "provider": "",
+    "disable_http_challenge": false,
+    "disable_tls_alpn_challenge": false,
+    "alternative_http_port": 0,
+    "alternative_tls_port": 0,
+    "external_account": {
+      "key_id": "",
+      "mac_key": ""
+    },
+    "dns01_challenge": {}
+  },
+  "ech": {
+    "enabled": false,
+    "key": [],
+    "key_path": "",
+
+    // Không còn khuyến nghị sử dụng
+    
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "reality": {
+    "enabled": false,
+    "handshake": {
+      "server": "google.com",
+      "server_port": 443,
+
+      ... // Trường Dial
+    },
+    "private_key": "UuMBgl7MXTPx9inmQp2UC7Jcnwc6XYbwDNebonM-FCc",
+    "short_id": [
+      "0123456789abcdef"
+    ],
+    "max_time_difference": "1m"
+  }
+}
+```
+
+### Đầu ra [#outbound]
+
+```json
+{
+  "enabled": true,
+  "engine": "",
+  "disable_sni": false,
+  "server_name": "",
+  "insecure": false,
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": "",
+  "certificate_path": "",
+  "certificate_sha256": [],
+  "certificate_public_key_sha256": [],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "fragment": false,
+  "fragment_fallback_delay": "",
+  "record_fragment": false,
+  "spoof": "",
+  "spoof_method": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "ech": {
+    "enabled": false,
+    "config": [],
+    "config_path": "",
+    "query_server_name": "",
+
+    // Không còn khuyến nghị sử dụng
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "utls": {
+    "enabled": false,
+    "fingerprint": ""
+  },
+  "reality": {
+    "enabled": false,
+    "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
+    "short_id": "0123456789abcdef"
+  }
+}
+```
+
+Giá trị phiên bản TLS:
+
+* `1.0`
+* `1.1`
+* `1.2`
+* `1.3`
+
+Giá trị bộ mã hóa:
+
+* `TLS_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_AES_128_GCM_SHA256`
+* `TLS_AES_256_GCM_SHA384`
+* `TLS_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`
+
+<Callout type="info">
+
+Bạn có thể bỏ qua dấu mảng JSON `[]` khi nội dung chỉ có một mục.
+
+</Callout>
+
+### Các trường [#fields]
+
+#### enabled
+
+Bật TLS.
+
+#### engine
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+**Chỉ dành cho ứng dụng khách**
+
+Công cụ TLS sẽ sử dụng.
+
+Giá trị:
+
+* `go` (mặc định)
+* `apple`
+* `windows`
+
+Các trường được hỗ trợ:
+
+* `server_name`
+* `insecure`
+* `alpn`
+* `min_version`
+* `max_version`
+* `certificate` / `certificate_path`
+* `certificate_sha256`
+* `certificate_public_key_sha256`
+* `handshake_timeout`
+
+Các trường không được hỗ trợ:
+
+* `disable_sni`
+* `cipher_suites`
+* `curve_preferences`
+* `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
+* `fragment` / `record_fragment`
+* `kernel_tx` / `kernel_rx`
+* `ech`
+* `utls`
+* `reality`
+
+<Callout type="info">
+
+`windows` sử dụng Schannel qua SSPI. Chỉ khả dụng trên Windows build 17763 trở lên (Windows 10 phiên bản 1809, Windows Server 2019 trở lên).
+
+</Callout>
+
+<Callout type="info">
+
+TLS 1.3 chỉ được thương lượng trên Windows 11 hoặc Windows Server 2022 trở lên.
+
+</Callout>
+
+Phạm vi phiên bản mặc định là TLS 1.2 đến TLS 1.3, khớp với công cụ `go`.
+
+#### disable_sni
+
+**Chỉ dành cho ứng dụng khách**
+
+Không gửi tên máy chủ trong ClientHello.
+
+#### server_name
+
+Dùng để xác minh tên máy chủ trên chứng chỉ trả về trừ khi đặt insecure.
+
+Tên này cũng được đưa vào quá trình bắt tay của ứng dụng khách để hỗ trợ lưu trữ ảo trừ khi đó là địa chỉ IP.
+
+#### insecure
+
+**Chỉ dành cho ứng dụng khách**
+
+Chấp nhận mọi chứng chỉ máy chủ.
+
+#### alpn
+
+Danh sách các giao thức tầng ứng dụng được hỗ trợ, theo thứ tự ưu tiên.
+
+Nếu cả hai bên đều hỗ trợ ALPN, giao thức được chọn sẽ là một giao thức trong danh sách này và kết nối sẽ thất bại nếu
+không có giao thức nào cùng được hỗ trợ.
+
+Xem [Application-Layer Protocol Negotiation](https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation).
+
+#### min_version
+
+Phiên bản TLS tối thiểu được chấp nhận.
+
+Mặc định sử dụng TLS 1.2.
+
+#### max_version
+
+Phiên bản TLS tối đa được chấp nhận.
+
+Theo mặc định, phiên bản tối đa hiện tại là TLS 1.3.
+
+#### cipher_suites
+
+Danh sách các bộ mã hóa TLS 1.0–1.2 được bật. Thứ tự danh sách bị bỏ qua.
+Lưu ý rằng các bộ mã hóa TLS 1.3 không thể cấu hình.
+
+Nếu để trống, một danh sách mặc định an toàn sẽ được sử dụng. Danh sách bộ mã hóa mặc định có thể thay đổi theo thời gian.
+
+#### curve_preferences
+
+Tập hợp các cơ chế trao đổi khóa được hỗ trợ. Thứ tự danh sách bị bỏ qua và cơ chế trao đổi khóa sẽ được chọn
+từ danh sách này theo thứ tự ưu tiên nội bộ của Golang.
+
+Các giá trị khả dụng, cũng là danh sách mặc định:
+
+* `P256`
+* `P384`
+* `P521`
+* `X25519`
+* `X25519MLKEM768`
+
+#### certificate
+
+Mảng dòng chuỗi chứng chỉ máy chủ, ở định dạng PEM.
+
+#### certificate_path
+
+<Callout type="info">
+
+Sẽ tự động tải lại nếu tệp thay đổi.
+
+</Callout>
+
+Đường dẫn đến chuỗi chứng chỉ máy chủ, ở định dạng PEM.
+
+#### certificate_sha256
+
+<Callout type="info" title="Kể từ sing-box 1.15.0" />
+
+**Chỉ dành cho ứng dụng khách**
+
+Danh sách mã băm SHA-256 của chứng chỉ máy chủ, ở định dạng base64.
+
+Mã băm được tính trên toàn bộ chứng chỉ mã hóa DER. Sử dụng `certificate_public_key_sha256` nếu chỉ muốn ghim khóa công khai.
+
+Để tạo mã băm SHA-256 cho chứng chỉ, hãy sử dụng các lệnh sau:
+
+```bash
+# Đối với tệp chứng chỉ
+openssl x509 -in certificate.pem -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Đối với chứng chỉ từ máy chủ từ xa
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### certificate_public_key_sha256
+
+**Chỉ dành cho ứng dụng khách**
+
+Danh sách mã băm SHA-256 của khóa công khai chứng chỉ máy chủ, ở định dạng base64.
+
+Để tạo mã băm SHA-256 cho khóa công khai của chứng chỉ, hãy sử dụng các lệnh sau:
+
+```bash
+# Đối với tệp chứng chỉ
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Đối với chứng chỉ từ máy chủ từ xa
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### client_certificate
+
+**Chỉ dành cho ứng dụng khách**
+
+Mảng dòng chuỗi chứng chỉ ứng dụng khách, ở định dạng PEM.
+
+#### client_certificate_path
+
+**Chỉ dành cho ứng dụng khách**
+
+Đường dẫn đến chuỗi chứng chỉ ứng dụng khách, ở định dạng PEM.
+
+#### client_key
+
+**Chỉ dành cho ứng dụng khách**
+
+Mảng dòng khóa riêng tư ứng dụng khách, ở định dạng PEM.
+
+#### client_key_path
+
+**Chỉ dành cho ứng dụng khách**
+
+Đường dẫn đến khóa riêng tư ứng dụng khách, ở định dạng PEM.
+
+#### key
+
+**Chỉ dành cho máy chủ**
+
+Mảng dòng khóa riêng tư máy chủ, ở định dạng PEM.
+
+#### key_path
+
+**Chỉ dành cho máy chủ**
+
+<Callout type="info">
+
+Sẽ tự động tải lại nếu tệp thay đổi.
+
+</Callout>
+
+Đường dẫn đến khóa riêng tư máy chủ, ở định dạng PEM.
+
+#### client_authentication
+
+**Chỉ dành cho máy chủ**
+
+Loại xác thực ứng dụng khách sẽ sử dụng.
+
+Các giá trị khả dụng:
+
+* `no` (mặc định)
+* `request`
+* `require-any`
+* `verify-if-given`
+* `require-and-verify`
+
+Cần có một trong các trường `client_certificate`, `client_certificate_path`, `client_certificate_sha256` hoặc `client_certificate_public_key_sha256`
+nếu tùy chọn này được đặt thành `verify-if-given` hoặc `require-and-verify`.
+
+#### client_certificate
+
+**Chỉ dành cho máy chủ**
+
+Mảng dòng chuỗi chứng chỉ ứng dụng khách, ở định dạng PEM.
+
+#### client_certificate_path
+
+**Chỉ dành cho máy chủ**
+
+<Callout type="info">
+
+Sẽ tự động tải lại nếu tệp thay đổi.
+
+</Callout>
+
+Danh sách đường dẫn đến chuỗi chứng chỉ ứng dụng khách, ở định dạng PEM.
+
+#### client_certificate_sha256
+
+<Callout type="info" title="Kể từ sing-box 1.15.0" />
+
+**Chỉ dành cho máy chủ**
+
+Danh sách mã băm SHA-256 của chứng chỉ ứng dụng khách, ở định dạng base64.
+
+Mã băm được tính trên toàn bộ chứng chỉ mã hóa DER, xem [certificate_sha256](#certificate_sha256).
+
+#### client_certificate_public_key_sha256
+
+**Chỉ dành cho máy chủ**
+
+Danh sách mã băm SHA-256 của khóa công khai chứng chỉ ứng dụng khách, ở định dạng base64.
+
+Để tạo mã băm SHA-256 cho khóa công khai của chứng chỉ, hãy sử dụng các lệnh sau:
+
+```bash
+# Đối với tệp chứng chỉ
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Đối với chứng chỉ từ máy chủ từ xa
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### kernel_tx
+
+<Callout type="info">
+
+Chỉ hỗ trợ trên Linux 5.1+, hãy sử dụng nhân mới hơn nếu có thể.
+
+</Callout>
+
+<Callout type="info">
+
+Chỉ hỗ trợ TLS 1.3.
+
+</Callout>
+
+<Callout type="warn">
+
+kTLS TX chỉ có thể cải thiện hiệu năng khi có `splice(2)` (cả hai đầu phải là TCP hoặc TLS không có giao thức bổ sung sau khi bắt tay); nếu không, chắc chắn sẽ làm giảm hiệu năng.
+
+</Callout>
+
+Bật hỗ trợ truyền TLS trong nhân.
+
+#### kernel_rx
+
+<Callout type="info">
+
+Chỉ hỗ trợ trên Linux 5.1+, hãy sử dụng nhân mới hơn nếu có thể.
+
+</Callout>
+
+<Callout type="info">
+
+Chỉ hỗ trợ TLS 1.3.
+
+</Callout>
+
+<Callout type="error">
+
+kTLS RX chắc chắn sẽ làm giảm hiệu năng ngay cả khi đang sử dụng `splice(2)`, vì vậy không khuyến nghị bật tùy chọn này.
+
+</Callout>
+
+Bật hỗ trợ nhận TLS trong nhân.
+
+#### handshake_timeout
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Thời gian chờ bắt tay TLS, theo định dạng Duration của golang.
+
+Mặc định sử dụng `15s`.
+
+#### certificate_provider
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+**Chỉ dành cho máy chủ**
+
+Một chuỗi hoặc một đối tượng.
+
+Khi là chuỗi, đó là tag của một [Nhà cung cấp chứng chỉ](/configuration/shared/certificate-provider/) dùng chung.
+
+Khi là đối tượng, đó là nhà cung cấp chứng chỉ nội tuyến. Xem [Nhà cung cấp chứng chỉ](/configuration/shared/certificate-provider/) để biết các loại và trường khả dụng.
+
+## Hỗ trợ TLS tùy chỉnh [#custom-tls-support]
+
+<Callout type="info" title="Hỗ trợ QUIC">
+
+Chỉ ECH được hỗ trợ trong QUIC.
+
+</Callout>
+
+#### utls
+
+**Chỉ dành cho ứng dụng khách**
+
+<Callout type="error" title="Không khuyến nghị">
+
+uTLS đã nhiều lần bị các nhà nghiên cứu phát hiện lỗ hổng nhận diện dấu vân tay.
+
+uTLS là một thư viện Go cố gắng bắt chước dấu vân tay TLS của trình duyệt bằng cách sao chép
+cấu trúc ClientHello. Tuy nhiên, các trình duyệt sử dụng ngăn xếp TLS hoàn toàn khác nhau
+(Chrome dùng BoringSSL, Firefox dùng NSS) với các hành vi triển khai riêng biệt
+không thể sao chép chỉ bằng cách mô phỏng định dạng bắt tay, khiến việc phát hiện trở nên khả thi.
+Ngoài ra, thư viện này thiếu bảo trì tích cực và có chất lượng mã kém,
+khiến nó không phù hợp để vượt kiểm duyệt.
+
+Để chống nhận diện dấu vân tay TLS, hãy sử dụng [NaiveProxy](/configuration/inbound/naive/) thay thế.
+
+</Callout>
+
+uTLS là một nhánh của "crypto/tls", cung cấp khả năng chống nhận diện dấu vân tay ClientHello.
+
+Các giá trị dấu vân tay khả dụng:
+
+<Callout type="warn" title="Đã xóa kể từ sing-box 1.10.0">
+
+Một số dấu vân tay chrome cũ đã bị xóa và sẽ chuyển về chrome:
+
+- ❌ chrome_psk
+- ❌ chrome_psk_shuffle
+- ❌ chrome_padding_psk_shuffle
+- ❌ chrome_pq
+- ❌ chrome_pq_psk
+
+</Callout>
+
+* chrome
+* firefox
+* edge
+* safari
+* 360
+* qq
+* ios
+* android
+* random
+* randomized
+
+Dấu vân tay Chrome sẽ được sử dụng nếu để trống.
+
+### Các trường ECH [#ech-fields]
+
+ECH (Encrypted Client Hello) là một phần mở rộng TLS cho phép ứng dụng khách mã hóa phần đầu của thông điệp ClientHello.
+
+Khóa và cấu hình ECH có thể được tạo bằng `sing-box generate ech-keypair`.
+
+#### pq_signature_schemes_enabled
+
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.12.0">
+
+`pq_signature_schemes_enabled` đã ngừng hỗ trợ trong sing-box 1.12.0 và đã bị xóa trong sing-box 1.13.0.
+
+</Callout>
+
+Bật hỗ trợ các lược đồ chữ ký chứng chỉ đồng cấp hậu lượng tử.
+
+#### dynamic_record_sizing_disabled
+
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.12.0">
+
+`dynamic_record_sizing_disabled` đã ngừng hỗ trợ trong sing-box 1.12.0 và đã bị xóa trong sing-box 1.13.0.
+
+</Callout>
+
+Tắt điều chỉnh kích thước thích ứng của các bản ghi TLS.
+
+Khi true, kích thước bản ghi TLS lớn nhất có thể luôn được sử dụng.  
+Khi false, kích thước bản ghi TLS có thể được điều chỉnh nhằm cải thiện độ trễ.
+
+#### key
+
+**Chỉ dành cho máy chủ**
+
+Mảng dòng khóa ECH, ở định dạng PEM.
+
+#### key_path
+
+**Chỉ dành cho máy chủ**
+
+<Callout type="info">
+
+Sẽ tự động tải lại nếu tệp thay đổi.
+
+</Callout>
+
+Đường dẫn đến khóa ECH, ở định dạng PEM.
+
+#### config
+
+**Chỉ dành cho ứng dụng khách**
+
+Mảng dòng cấu hình ECH, ở định dạng PEM.
+
+Nếu để trống, sẽ thử tải từ DNS.
+
+#### config_path
+
+**Chỉ dành cho ứng dụng khách**
+
+Đường dẫn đến cấu hình ECH, ở định dạng PEM.
+
+Nếu để trống, sẽ thử tải từ DNS.
+
+#### query_server_name
+
+**Chỉ dành cho ứng dụng khách**
+
+Ghi đè tên miền dùng cho truy vấn bản ghi ECH HTTPS.
+
+Nếu để trống, `server_name` sẽ được dùng cho truy vấn.
+
+#### fragment
+
+**Chỉ dành cho ứng dụng khách**
+
+Phân mảnh quá trình bắt tay TLS để vượt tường lửa.
+
+Tính năng này nhằm vượt qua các tường lửa đơn giản dựa trên **khớp gói tin văn bản thuần**,
+và không nên dùng để vượt kiểm duyệt thực sự.
+
+Do hiệu năng kém, hãy thử `record_fragment` trước và chỉ áp dụng cho các tên máy chủ đã biết bị chặn.
+
+Trên Linux, nền tảng Apple và Windows (yêu cầu quyền quản trị viên),
+thời gian chờ có thể được tự động phát hiện. Nếu không, sẽ chuyển sang
+chờ một khoảng thời gian cố định do `fragment_fallback_delay` chỉ định.
+
+Ngoài ra, nếu thời gian chờ thực tế nhỏ hơn 20ms, cũng sẽ chuyển sang chờ thời gian cố định,
+vì đích được coi là cục bộ hoặc đứng sau proxy trong suốt.
+
+#### fragment_fallback_delay
+
+**Chỉ dành cho ứng dụng khách**
+
+Giá trị dự phòng được dùng khi phân đoạn TLS không thể tự động xác định thời gian chờ.
+
+Mặc định sử dụng `500ms`.
+
+#### record_fragment
+
+**Chỉ dành cho ứng dụng khách**
+
+Phân mảnh quá trình bắt tay TLS thành nhiều bản ghi TLS để vượt tường lửa.
+
+#### spoof
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+**Chỉ dành cho ứng dụng khách**
+
+<Callout type="info">
+
+Chỉ hỗ trợ trên Linux, macOS và Windows, và yêu cầu quyền nâng cao.
+
+</Callout>
+
+Chèn một TLS ClientHello giả mạo mang SNI nằm trong danh sách cho phép trước gói thật,
+để đánh lừa các hộp trung gian lọc SNI chỉ cho phép một số tên máy chủ cụ thể.
+
+Yêu cầu `CAP_NET_RAW` và `CAP_NET_ADMIN` trên Linux, quyền root trên macOS và
+quyền Administrator trên Windows. Không hỗ trợ Windows trên ARM64.
+
+#### spoof_method
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+**Chỉ dành cho ứng dụng khách**
+
+Cách phân đoạn giả mạo bị máy chủ thật từ chối.
+
+| Giá trị                     | Hành vi                                                                                                           |
+|-----------------------------|-------------------------------------------------------------------------------------------------------------------|
+| `wrong-sequence` (mặc định) | Số thứ tự TCP của phân đoạn giả mạo được đặt trước cửa sổ nhận của máy chủ.                                       |
+| `wrong-checksum`            | Tổng kiểm tra TCP của phân đoạn giả mạo cố tình không hợp lệ.                                                     |
+| `wrong-ack`                 | Số xác nhận TCP của phân đoạn giả mạo được đặt trước cửa sổ gửi của máy chủ.                                      |
+| `wrong-md5`                 | Phân đoạn giả mạo mang tùy chọn chữ ký TCP-MD5.                                                                   |
+| `wrong-timestamp`           | Phân đoạn giả mạo mang dấu thời gian TCP lùi về trước. Chỉ Linux/Windows; không hỗ trợ trên macOS.                |
+
+### Các trường ACME [#acme-fields]
+
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.14.0">
+
+Các tùy chọn ACME nội tuyến đã ngừng hỗ trợ trong sing-box 1.14.0 và sẽ bị xóa trong sing-box 1.16.0, xem [Di chuyển](/migration/#migrate-inline-acme-to-certificate-provider).
+
+</Callout>
+
+#### domain
+
+Danh sách tên miền.
+
+ACME sẽ bị tắt nếu để trống.
+
+#### data_directory
+
+Thư mục lưu trữ dữ liệu ACME.
+
+Mặc định sử dụng `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic` nếu để trống.
+
+#### default_server_name
+
+Tên máy chủ được dùng khi chọn chứng chỉ nếu trường ServerName của ClientHello để trống.
+
+#### email
+
+Địa chỉ email dùng khi tạo mới hoặc chọn một tài khoản máy chủ ACME đã tồn tại.
+
+#### provider
+
+Nhà cung cấp CA ACME sẽ sử dụng.
+
+| Giá trị                 | Nhà cung cấp  |
+|-------------------------|---------------|
+| `letsencrypt (mặc định)` | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | Tùy chỉnh     |
+
+#### disable_http_challenge
+
+Tắt tất cả các thử thách HTTP.
+
+#### disable_tls_alpn_challenge
+
+Tắt tất cả các thử thách TLS-ALPN.
+
+#### alternative_http_port
+
+Cổng thay thế dùng cho thử thách HTTP của ACME; nếu không trống, cổng này sẽ được dùng thay cho cổng 80 để mở
+bộ lắng nghe cho thử thách HTTP.
+
+#### alternative_tls_port
+
+Cổng thay thế dùng cho thử thách TLS-ALPN của ACME; hệ thống phải chuyển tiếp cổng 443 đến cổng này để thử thách
+thành công.
+
+#### external_account
+
+EAB (External Account Binding) chứa thông tin cần thiết để liên kết hoặc ánh xạ một tài khoản ACME với một tài khoản khác mà
+CA biết.
+
+Liên kết tài khoản bên ngoài được dùng để gắn tài khoản ACME với một tài khoản hiện có trong hệ thống không dùng ACME, chẳng hạn
+như cơ sở dữ liệu khách hàng của CA.
+
+Để bật liên kết tài khoản ACME, CA vận hành máy chủ ACME cần cung cấp cho ứng dụng khách ACME một khóa MAC và một
+mã định danh khóa thông qua cơ chế bên ngoài ACME. §7.3.4
+
+#### external_account.key_id
+
+Mã định danh khóa.
+
+#### external_account.mac_key
+
+Khóa MAC.
+
+#### dns01_challenge
+
+Trường thử thách DNS01 của ACME. Nếu được cấu hình, các phương thức thử thách khác sẽ bị tắt.
+
+Xem [Trường thử thách DNS01](/configuration/shared/dns01_challenge/) để biết chi tiết.
+
+### Các trường Reality [#reality-fields]
+
+#### handshake
+
+**Chỉ dành cho máy chủ**
+
+**Bắt buộc**
+
+Địa chỉ máy chủ bắt tay và [Trường Dial](/configuration/shared/dial/).
+
+#### private_key
+
+**Chỉ dành cho máy chủ**
+
+**Bắt buộc**
+
+Khóa riêng tư, được tạo bằng `sing-box generate reality-keypair`.
+
+#### public_key
+
+**Chỉ dành cho ứng dụng khách**
+
+**Bắt buộc**
+
+Khóa công khai, được tạo bằng `sing-box generate reality-keypair`.
+
+#### short_id
+
+**Bắt buộc**
+
+Chuỗi thập lục phân gồm từ 0 đến 8 chữ số.
+
+#### max_time_difference
+
+**Chỉ dành cho máy chủ**
+
+Độ lệch thời gian tối đa giữa máy chủ và ứng dụng khách.
+
+Tắt kiểm tra nếu để trống.

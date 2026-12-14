@@ -1,0 +1,98 @@
+---
+title: OpenConnect
+---
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+### Cấu trúc
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "tag": "",
+
+        "endpoint": "oc-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Các trường
+
+#### endpoint
+
+**Bắt buộc**
+
+Tag của [Điểm cuối OpenConnect](/configuration/endpoint/openconnect/).
+
+Truy vấn DNS được gửi đến các bộ phân giải do máy chủ VPN đẩy xuống thông qua điểm cuối OpenConnect.
+
+#### accept_default_resolvers
+
+Chấp nhận các bộ phân giải chung do máy chủ VPN đẩy xuống cho các truy vấn không khớp.
+
+Khi bật, các bộ phân giải chung chỉ được dùng làm mặc định nếu máy chủ yêu cầu toàn bộ DNS đi qua đường hầm, hoặc nếu máy chủ không cung cấp quy tắc hay hậu tố split-DNS. Ngược lại, các truy vấn không khớp sẽ trả về `NXDOMAIN`.
+
+#### accept_search_domain
+
+Khi bật và có các tên miền tìm kiếm được đẩy xuống, các truy vấn một nhãn (ví dụ `intranet`) sẽ được thử lại với từng tên miền tìm kiếm cho đến khi phân giải được.
+
+Nếu mọi lần mở rộng tên miền tìm kiếm đều trả về `NXDOMAIN`, tên không đầy đủ ban đầu sẽ tuân theo hành vi bộ phân giải mặc định thông thường.
+
+### Các ví dụ
+
+<Tabs items={["Chỉ split DNS", "Chấp nhận bộ phân giải mặc định được đẩy xuống"]}>
+<Tab value="Chỉ split DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openconnect",
+        "tag": "oc",
+        "endpoint": "oc-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "oc",
+        "action": "route",
+        "server": "oc"
+      }
+    ],
+    "final": "local"
+  }
+}
+```
+
+</Tab>
+<Tab value="Chấp nhận bộ phân giải mặc định được đẩy xuống">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "endpoint": "oc-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

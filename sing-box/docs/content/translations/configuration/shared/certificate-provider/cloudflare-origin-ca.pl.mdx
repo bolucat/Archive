@@ -1,0 +1,80 @@
+---
+title: Cloudflare Origin CA
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "cloudflare-origin-ca",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "api_token": "",
+  "origin_ca_key": "",
+  "request_type": "",
+  "requested_validity": 0,
+  "http_client": "" // lub {}
+}
+```
+
+### Pola [#fields]
+
+#### domain
+
+**Wymagane**
+
+Lista nazw domen lub domen wieloznacznych, które mają zostać uwzględnione w certyfikacie.
+
+#### data_directory
+
+Katalog główny używany do przechowywania wystawionego certyfikatu, klucza prywatnego i metadanych.
+
+Jeśli pusty, sing-box używa tego samego domyślnego katalogu danych co dostawca certyfikatów ACME:
+`$XDG_DATA_HOME/certmagic` lub `$HOME/.local/share/certmagic`.
+
+#### api_token
+
+Token API Cloudflare używany do utworzenia certyfikatu.
+
+Pobierz lub utwórz go w [Cloudflare Dashboard > My Profile > API Tokens](https://dash.cloudflare.com/profile/api-tokens).
+
+Wymaga uprawnienia `Zone / SSL and Certificates / Edit`.
+
+Wyklucza się z `origin_ca_key`.
+
+#### origin_ca_key
+
+Klucz Cloudflare Origin CA.
+
+Pobierz go w [Cloudflare Dashboard > My Profile > API Tokens > API Keys > Origin CA Key](https://dash.cloudflare.com/profile/api-tokens).
+
+Wyklucza się z `api_token`.
+
+#### request_type
+
+Typ podpisu, o który należy poprosić Cloudflare.
+
+| Wartość | Typ |
+|---|---|
+| `origin-rsa` | RSA |
+| `origin-ecc` | ECDSA P-256 |
+
+Jeśli puste, używane jest `origin-rsa`.
+
+#### requested_validity
+
+Żądany okres ważności certyfikatu w dniach.
+
+Dostępne wartości: `7`, `30`, `90`, `365`, `730`, `1095`, `5475`.
+
+Jeśli puste, używane jest `5475` dni (15 lat).
+
+#### http_client
+
+Klient HTTP dla wszystkich żądań HTTP dostawcy.
+
+Szczegóły w sekcji [Pola klienta HTTP](/configuration/shared/http-client/).

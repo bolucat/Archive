@@ -1,0 +1,175 @@
+---
+title: రూల్ సెట్
+---
+
+<Callout type="info" title="sing-box 1.14.0 లో మార్పులు">
+
+- ➕ [http_client](#http_client)
+- ⏳ [download_detour](#download_detour)
+- ⚠️ [tag](#tag)
+- ➕ [initial_path](#initial_path)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 లో మార్పులు">
+
+➕ `type: inline`
+
+</Callout>
+
+### నిర్మాణం [#structure]
+
+<Tabs items={["ఇన్‌లైన్", "స్థానిక ఫైల్", "రిమోట్ ఫైల్"]}>
+<Tab value="ఇన్‌లైన్">
+
+```json
+{
+  "type": "inline", // ఐచ్ఛికం
+  "tag": "",
+  "rules": []
+}
+```
+
+</Tab>
+<Tab value="స్థానిక ఫైల్">
+
+```json
+{
+  "type": "local",
+  "tag": "", // లేదా []
+  "format": "source", // లేదా binary
+  "path": ""
+}
+```
+
+</Tab>
+<Tab value="రిమోట్ ఫైల్">
+
+<Callout type="info">
+
+`experimental.cache_file.enabled` ప్రారంభించబడితే రిమోట్ రూల్ సెట్ క్యాష్ చేయబడుతుంది.
+
+</Callout>
+
+```json
+{
+  "type": "remote",
+  "tag": "", // లేదా []
+  "format": "source", // లేదా binary
+  "url": "",
+  "initial_path": "",
+  "http_client": "", // లేదా {}
+  "update_interval": "",
+
+  // వాడుకలో లేదు
+
+  "download_detour": ""
+}
+```
+
+</Tab>
+</Tabs>
+
+### ఫీల్డ్‌లు [#fields]
+
+#### type
+
+**అవసరం**
+
+రూల్ సెట్ రకం, `local` లేదా `remote`.
+
+#### tag
+
+**అవసరం**
+
+రూల్ సెట్ ట్యాగ్.
+
+<Callout type="info" title="sing-box 1.14.0 నుండి">
+
+ఇతర ఎంపికలను పంచుకునే బహుళ రూల్ సెట్‌లను ఒకేసారి నిర్వచించడానికి `tag` ట్యాగ్‌ల జాబితాను కూడా అంగీకరిస్తుంది.
+
+`path`, `url` లేదా `initial_path` లోని `{tag}` ప్లేస్‌హోల్డర్ ప్రతి ట్యాగ్‌తో భర్తీ చేయబడుతుంది మరియు బహుళ ట్యాగ్‌లు సెట్ చేయబడినప్పుడు ఇది అవసరం.
+
+బహుళ ట్యాగ్‌లు `type: inline` తో విభేదిస్తాయి.
+
+</Callout>
+
+### ఇన్‌లైన్ ఫీల్డ్‌లు [#inline-fields]
+
+#### rules
+
+**అవసరం**
+
+[హెడ్‌లెస్ నియమాల](/configuration/rule-set/headless-rule/) జాబితా.
+
+### స్థానిక లేదా రిమోట్ ఫీల్డ్‌లు [#local-or-remote-fields]
+
+#### format
+
+**అవసరం**
+
+రూల్ సెట్ ఫైల్ ఫార్మాట్, `source` లేదా `binary`.
+
+`path` లేదా `url` పొడిగింపుగా `json` లేదా `srs` ను ఉపయోగించినప్పుడు ఐచ్ఛికం.
+
+### స్థానిక ఫీల్డ్‌లు [#local-fields]
+
+#### path
+
+**అవసరం**
+
+<Callout type="info">
+
+ఫైల్ మార్చబడితే స్వయంచాలకంగా రీలోడ్ చేయబడుతుంది.
+
+</Callout>
+
+రూల్ సెట్ యొక్క ఫైల్ మార్గం.
+
+### రిమోట్ ఫీల్డ్‌లు [#remote-fields]
+
+#### url
+
+**అవసరం**
+
+రూల్ సెట్ యొక్క డౌన్‌లోడ్ URL.
+
+#### initial_path
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+ప్రారంభ రూల్ సెట్ కంటెంట్ యొక్క ఫైల్ మార్గం.
+
+క్యాష్ చేసిన రూల్ సెట్ అందుబాటులో లేనప్పుడు స్టార్టప్‌లో ఉపయోగించబడుతుంది.
+
+#### http_client
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+రూల్ సెట్‌ను డౌన్‌లోడ్ చేయడానికి HTTP క్లయింట్.
+
+వివరాల కోసం [HTTP క్లయింట్ ఫీల్డ్‌లు](/configuration/shared/http-client/) చూడండి.
+
+ఖాళీగా ఉన్నప్పుడు, డిఫాల్ట్ HTTP క్లయింట్ ఉపయోగించబడుతుంది: [`default_http_client`](/configuration/route/#default_http_client) ద్వారా పేరు పెట్టబడినది, లేదా `default_http_client` ఖాళీగా ఉన్నప్పుడు మొదటి టాప్-లెవల్ `http_clients` ఎంట్రీ.
+
+<Callout type="error" title="sing-box 1.14.0 లో అవ్యక్త డిఫాల్ట్ నిలిపివేయబడింది">
+
+`http_clients` లేదా `default_http_client` రెండూ కాన్ఫిగర్ చేయబడనప్పుడు, డిఫాల్ట్ అవుట్‌బౌండ్ ద్వారా కనెక్ట్ అయ్యే అవ్యక్త HTTP క్లయింట్ ఉపయోగించబడుతుంది. ఈ అవ్యక్త డిఫాల్ట్ sing-box 1.14.0 లో నిలిపివేయబడింది మరియు sing-box 1.16.0 లో తొలగించబడుతుంది; బదులుగా `http_clients` ను నిర్వచించండి.
+
+</Callout>
+
+#### update_interval
+
+రూల్ సెట్ యొక్క నవీకరణ వ్యవధి.
+
+ఖాళీగా ఉంటే `1d` ఉపయోగించబడుతుంది.
+
+#### download_detour
+
+<Callout type="error" title="sing-box 1.14.0 లో నిలిపివేయబడింది">
+
+`download_detour` sing-box 1.14.0 లో నిలిపివేయబడింది మరియు sing-box 1.16.0 లో తొలగించబడుతుంది, బదులుగా `http_client` ఉపయోగించండి.
+
+</Callout>
+
+రూల్ సెట్‌ను డౌన్‌లోడ్ చేయడానికి అవుట్‌బౌండ్ ట్యాగ్.

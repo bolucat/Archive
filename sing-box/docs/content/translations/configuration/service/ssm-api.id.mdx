@@ -1,0 +1,54 @@
+---
+title: SSM API
+---
+
+Layanan SSM API adalah server API RESTful untuk mengelola server Shadowsocks.
+
+Lihat https://github.com/Shadowsocks-NET/shadowsocks-specs/blob/main/2023-1-shadowsocks-server-management-api-v1.md
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "ssm-api",
+  
+  ... // Field Listen
+  
+  "servers": {},
+  "cache_path": "",
+  "tls": {}
+}
+```
+
+### Field Listen [#listen-fields]
+
+Lihat [Field Listen](/configuration/shared/listen/) untuk detailnya.
+
+### Field [#fields]
+
+#### servers
+
+**Wajib**
+
+Objek pemetaan dari endpoint HTTP ke tag [Koneksi masuk Shadowsocks](/configuration/inbound/shadowsocks/).
+
+Koneksi masuk Shadowsocks yang dipilih harus dikonfigurasi dengan [managed](/configuration/inbound/shadowsocks/#managed) diaktifkan.
+
+Contoh:
+
+```json
+{
+  "servers": {
+    "/": "ss-in"
+  }
+}
+```
+
+#### cache_path
+
+Jika diatur, saat server hendak berhenti, status lalu lintas dan pengguna akan disimpan ke berkas JSON yang ditentukan
+untuk dipulihkan pada permulaan berikutnya.
+
+#### tls
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#inbound).

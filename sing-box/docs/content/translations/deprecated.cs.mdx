@@ -1,0 +1,216 @@
+---
+title: Seznam zastaralých funkcí
+---
+
+## 1.15.0
+
+#### Volba `stack` v TUN [#tun-stack-option]
+
+Volba `stack` v TUN je zastaralá a bude odstraněna v sing-box 1.17.0.
+
+Od verze 1.15.0 používá sing-tun vlastní zásobník TCP/IP, který oproti všem předchozím
+implementacím výrazně zlepšuje špičkový výkon, energetickou účinnost i využití paměti.
+Chcete-li jej použít, odstraňte volbu `stack`, viz [Migrace](/migration/#migrate-tun-stack).
+
+[Značka sestavení](/installation/build-from-source/#build-tags) `with_gvisor` již není ve výchozím stavu zahrnuta;
+nastavení `gvisor` nebo `mixed` bez ní vyvolá varování o zastarání a přepne se na vlastní zásobník TCP/IP sing-tun.
+
+#### Číselné `fallback_delay` v akcích pravidel směrování [#numeric-fallback_delay-in-route-rule-actions]
+
+Číselné `fallback_delay` v akcích pravidel směrování je zastaralé,
+místo toho použijte řetězec doby trvání (například `"300ms"`).
+
+Starý formát bude odstraněn v sing-box 1.17.0.
+
+## 1.14.10
+
+#### Služby CCM a OCM
+
+Služby CCM a OCM byly odstraněny v sing-box 1.14.10.
+
+Toto použití nemá žádnou hodnotu; místo něj použijte ADE. Obě služby již delší dobu nemohou správně fungovat a představují rizika.
+
+## 1.14.0
+
+#### Starší volba `download_detour` vzdálené sady pravidel [#legacy-download_detour-remote-rule-set-option]
+
+Starší volba `download_detour` vzdálené sady pravidel je zastaralá,
+místo ní použijte `http_client`.
+
+Staré pole bude odstraněno v sing-box 1.16.0.
+
+#### Implicitní výchozí HTTP klient [#implicit-default-http-client]
+
+Implicitní výchozí HTTP klient, který pro vzdálené sady pravidel používá výchozí odchozí spojení, je zastaralý.
+Nastavte `http_clients` a `route.default_http_client` explicitně.
+
+Staré chování bude odstraněno v sing-box 1.16.0.
+
+#### Vložené volby ACME v TLS [#inline-acme-options-in-tls]
+
+Vložené volby ACME (`tls.acme`) jsou zastaralé
+a lze je nahradit poskytovatelem certifikátů ACME,
+viz [Migrace](/migration/#migrate-inline-acme-to-certificate-provider).
+
+Stará pole budou odstraněna v sing-box 1.16.0.
+
+#### Starší volba `strategy` akce pravidla DNS [#legacy-strategy-dns-rule-action-option]
+
+Starší volba `strategy` akce pravidla DNS je zastaralá.
+
+Stará pole budou odstraněna v sing-box 1.16.0.
+
+#### Starší položka pravidla DNS `rule_set_ip_cidr_accept_empty` [#legacy-rule_set_ip_cidr_accept_empty-dns-rule-item]
+
+Starší položka pravidla DNS `rule_set_ip_cidr_accept_empty` je zastaralá,
+viz [Migrace](/migration/#migrate-address-filter-fields-to-response-matching).
+
+Stará pole budou odstraněna v sing-box 1.16.0.
+
+#### Volba DNS `independent_cache` [#independent_cache-dns-option]
+
+Volba DNS `independent_cache` je zastaralá,
+viz [Migrace](/migration/#migrate-independent-dns-cache).
+
+Stará pole budou odstraněna v sing-box 1.16.0.
+
+#### Volba souboru mezipaměti `store_rdrc` [#store_rdrc-cache-file-option]
+
+Volba souboru mezipaměti `store_rdrc` je zastaralá,
+viz [Migrace](/migration/#migrate-store_rdrc).
+
+Stará pole budou odstraněna v sing-box 1.16.0.
+
+#### Starší pole filtru adres v pravidlech DNS [#legacy-address-filter-fields-in-dns-rules]
+
+Starší pole filtru adres (`ip_cidr`, `ip_is_private` bez `match_response`)
+v pravidlech DNS jsou zastaralá,
+viz [Migrace](/migration/#migrate-address-filter-fields-to-response-matching).
+
+Staré chování bude odstraněno v sing-box 1.16.0.
+
+## 1.12.0
+
+#### Starší formáty serverů DNS [#legacy-dns-server-formats]
+
+Servery DNS byly přepracovány,
+viz [Migrace](/migration/#migrate-to-new-dns-server-formats).
+
+Staré formáty byly odstraněny v sing-box 1.14.0.
+
+#### Položka pravidla DNS `outbound` [#outbound-dns-rule-item]
+
+Starší pravidla DNS `outbound` jsou zastaralá
+a lze je nahradit poli pro vytáčení (dial),
+viz [Migrace](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver).
+
+#### Starší pole ECH [#legacy-ech-fields]
+
+Podpora ECH byla v sing-box 1.12.0 převedena na standardní knihovnu,
+která nepodporuje podpisová schémata PQ,
+proto bylo `pq_signature_schemes_enabled` označeno jako zastaralé a již nefunguje.
+
+Navíc `dynamic_record_sizing_disabled` nemá s ECH nic společného,
+bylo přidáno omylem, je zastaralé a již nefunguje.
+
+Tato pole byla odstraněna v sing-box 1.13.0.
+
+## 1.11.0
+
+#### Starší speciální odchozí spojení [#legacy-special-outbounds]
+
+Starší speciální odchozí spojení (`block` / `dns`) jsou zastaralá
+a lze je nahradit akcemi pravidel,
+viz [Migrace](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+Stará pole byla odstraněna v sing-box 1.13.0.
+
+#### Starší pole příchozích spojení [#legacy-inbound-fields]
+
+Starší pole příchozích spojení （`inbound.<sniff/domain_strategy/...>` jsou zastaralá
+a lze je nahradit akcemi pravidel,
+viz [Migrace](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+Stará pole byla odstraněna v sing-box 1.13.0.
+
+#### Pole přepsání cíle v odchozím spojení direct [#destination-override-fields-in-direct-outbound]
+
+Pole přepsání cíle (`override_address` / `override_port`) v odchozím spojení direct jsou zastaralá
+a lze je nahradit akcemi pravidel,
+viz [Migrace](/migration/#migrate-destination-override-fields-to-route-options).
+
+Stará pole byla odstraněna v sing-box 1.13.0.
+
+#### Odchozí spojení WireGuard [#wireguard-outbound]
+
+Odchozí spojení WireGuard je zastaralé a lze jej nahradit koncovým bodem,
+viz [Migrace](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+Staré odchozí spojení bylo odstraněno v sing-box 1.13.0.
+
+#### Volba GSO v TUN [#gso-option-in-tun]
+
+GSO nepřináší ve scénářích transparentní proxy žádné výhody, je zastaralé a v TUN již nefunguje.
+
+Stará pole byla odstraněna v sing-box 1.13.0.
+
+## 1.10.0
+
+#### Sloučení polí adres TUN [#tun-address-fields-are-merged]
+
+`inet4_address` a `inet6_address` byly sloučeny do `address`,
+`inet4_route_address` a `inet6_route_address` byly sloučeny do `route_address`,
+`inet4_route_exclude_address` a `inet6_route_exclude_address` byly sloučeny do `route_exclude_address`.
+
+Stará pole byla odstraněna v sing-box 1.12.0.
+
+#### Přejmenování položek pravidel pro shodu se zdrojem [#match-source-rule-items-are-renamed]
+
+Položky pravidel směrování a DNS `rule_set_ipcidr_match_source` byly přejmenovány na
+`rule_set_ip_cidr_match_source` a odstraněny v sing-box 1.11.0.
+
+#### Ukončení podpory go1.18 a go1.19 [#drop-support-for-go118-and-go119]
+
+Kvůli obtížné údržbě vyžaduje sing-box 1.10.0 ke kompilaci alespoň Go 1.20.
+
+## 1.8.0
+
+#### Soubor mezipaměti a související funkce v Clash API [#cache-file-and-related-features-in-clash-api]
+
+`cache_file` a související funkce v Clash API byly přesunuty do samostatných voleb `cache_file`,
+viz [Migrace](/migration/#migrate-cache-file-from-clash-api-to-independent-options).
+
+#### GeoIP
+
+GeoIP je zastaralé a bylo odstraněno v sing-box 1.12.0.
+
+Národní databáze maxmind GeoIP jako databáze klasifikace IP adres
+není pro obcházení provozu zcela vhodná
+a všechny existující implementace trpí vysokým využitím paměti a obtížnou správou.
+
+sing-box 1.8.0 zavádí [sadu pravidel](/configuration/rule-set/), která může GeoIP zcela nahradit,
+viz [Migrace](/migration/#migrate-geoip-to-rule-sets).
+
+#### Geosite
+
+Geosite je zastaralé a bylo odstraněno v sing-box 1.12.0.
+
+Geosite, tedy projekt `domain-list-community` spravovaný V2Ray jako rané řešení pro obcházení provozu,
+trpí řadou problémů, včetně chybějící údržby, nepřesných pravidel a obtížné správy.
+
+sing-box 1.8.0 zavádí [sadu pravidel](/configuration/rule-set/), která může Geosite zcela nahradit,
+viz [Migrace](/migration/#migrate-geosite-to-rule-sets).
+
+## 1.6.0
+
+Následující funkce budou ve verzi 1.5.0 označeny jako zastaralé a ve verzi 1.6.0 zcela odstraněny.
+
+#### ShadowsocksR
+
+Podpora ShadowsocksR nikdy nebyla ve výchozím stavu povolena, a protože nejpoužívanější panel pro prodej proxy
+v nelegálním odvětví přestal tento protokol používat, nemá smysl jej dále udržovat.
+
+#### Proxy Protocol
+
+Proxy Protocol byl přidán prostřednictvím Pull Requestu, má problémy, používá jej pouze backend HTTP multiplexerů, jako je nginx,
+je invazivní a pro účely proxy nemá smysl.

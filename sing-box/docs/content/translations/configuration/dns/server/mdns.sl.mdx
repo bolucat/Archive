@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+### Struktura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // Polja za povezovanje
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+`*.local.` in povratne cone IPv4/IPv6 link-local razrešuje tudi [lokalni](/configuration/dns/server/local/) strežnik.
+
+</Callout>
+
+### Polja
+
+#### interface
+
+Seznam imen omrežnih vmesnikov, prek katerih se pošiljajo poizvedbe mDNS.
+
+Če je prazno, se uporabijo vsi vmesniki, ki so vklopljeni, podpirajo večvrstno oddajanje in niso povratna zanka.
+
+### Polja za povezovanje
+
+Podrobnosti so v [Polja za povezovanje](/configuration/shared/dial/).

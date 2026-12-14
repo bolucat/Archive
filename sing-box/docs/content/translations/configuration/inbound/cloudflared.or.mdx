@@ -1,0 +1,87 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="sing-box 1.14.0 ଠାରୁ" />
+
+`cloudflared` ଇନବାଉଣ୍ଡ ଏକ ଏମ୍ବେଡେଡ୍ Cloudflare Tunnel କ୍ଲାଏଣ୍ଟ ଚଲାଏ ଏବଂ ସମସ୍ତ
+ଆଗତ ଟନେଲ୍ ଟ୍ରାଫିକ୍ (TCP, UDP, ICMP) କୁ sing-box ର ରାଉଟିଂ ଇଞ୍ଜିନ୍ ମାଧ୍ୟମରେ ରୁଟ୍ କରେ।
+
+### ଗଠନ
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // ଡାଏଲ୍ ଫିଲ୍ଡଗୁଡ଼ିକ
+  },
+  "tunnel_dialer": {
+    ... // ଡାଏଲ୍ ଫିଲ୍ଡଗୁଡ଼ିକ
+  }
+}
+```
+
+### ଫିଲ୍ଡଗୁଡ଼ିକ
+
+#### token
+
+**ଆବଶ୍ୟକ**
+
+Cloudflare Zero Trust ଡ୍ୟାସବୋର୍ଡ (`Networks → Tunnels → Install connector`) ରୁ
+Base64-ଏନକୋଡେଡ୍ ଟନେଲ୍ ଟୋକେନ୍।
+
+#### ha_connections
+
+Cloudflare ଏଜ୍ ସହ ଉଚ୍ଚ-ଉପଲବ୍ଧତା ସଂଯୋଗ ସଂଖ୍ୟା।
+
+ଆବିଷ୍କୃତ ଏଜ୍ ଠିକଣା ସଂଖ୍ୟା ଦ୍ୱାରା ସୀମିତ।
+
+#### protocol
+
+ଏଜ୍ ସଂଯୋଗ ପାଇଁ ପରିବହନ ପ୍ରୋଟୋକଲ୍।
+
+`quic` `http2` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+#### post_quantum
+
+କଣ୍ଟ୍ରୋଲ୍ ସଂଯୋଗରେ ପୋଷ୍ଟ-କ୍ୱାଣ୍ଟମ୍ କି ବିନିମୟ ସକ୍ଷମ କରନ୍ତୁ।
+
+#### edge_ip_version
+
+Cloudflare ଏଜ୍ ସହ ସଂଯୋଗ କରିବା ସମୟରେ ବ୍ୟବହୃତ IP ସଂସ୍କରଣ।
+
+`0` (ସ୍ୱୟଂଚାଳିତ) `4` `6` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+#### datagram_version
+
+QUIC ଉପରେ UDP ପ୍ରକ୍ସିଂ ପାଇଁ ବ୍ୟବହୃତ ଡାଟାଗ୍ରାମ୍ ପ୍ରୋଟୋକଲ୍ ସଂସ୍କରଣ।
+
+`v2` `v3` ମଧ୍ୟରୁ ଗୋଟିଏ। କେବଳ `protocol` `quic` ଥିଲେ ଅର୍ଥପୂର୍ଣ୍ଣ।
+
+#### grace_period
+
+ଚାଲୁଥିବା ଏଜ୍ ସଂଯୋଗଗୁଡ଼ିକ ପାଇଁ ଗ୍ରେସଫୁଲ୍ ସଟଡାଉନ୍ ୱିଣ୍ଡୋ।
+
+#### region
+
+Cloudflare ଏଜ୍ ଅଞ୍ଚଳ ଚୟନକର୍ତ୍ତା।
+
+`token` ରେ ଏମ୍ବେଡ୍ ହୋଇଥିବା ଏଣ୍ଡପଏଣ୍ଟ ସହ ବିରୋଧ କରେ।
+
+#### control_dialer
+
+ଟନେଲ୍ କ୍ଲାଏଣ୍ଟ Cloudflare କଣ୍ଟ୍ରୋଲ୍ ପ୍ଲେନ୍ ଡାଏଲ୍ କରିବା ସମୟରେ ବ୍ୟବହୃତ [ଡାଏଲ୍ ଫିଲ୍ଡଗୁଡ଼ିକ](/configuration/shared/dial/)।
+
+#### tunnel_dialer
+
+ଟନେଲ୍ କ୍ଲାଏଣ୍ଟ Cloudflare ଏଜ୍ ଡାଟା ପ୍ଲେନ୍ ଡାଏଲ୍ କରିବା ସମୟରେ ବ୍ୟବହୃତ [ଡାଏଲ୍ ଫିଲ୍ଡଗୁଡ଼ିକ](/configuration/shared/dial/)।

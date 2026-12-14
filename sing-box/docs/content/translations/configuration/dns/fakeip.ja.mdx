@@ -1,0 +1,33 @@
+---
+title: FakeIP
+---
+
+<Callout type="error" title="sing-box 1.14.0で削除">
+
+旧形式のfake-ip設定はsing-box 1.12.0で非推奨となり、sing-box 1.14.0で削除されました。[移行](/migration/#新しいdnsサーバ形式への移行)を参照してください。
+
+</Callout>
+
+### 構造
+
+```json
+{
+  "enabled": true,
+  "inet4_range": "198.18.0.0/15",
+  "inet6_range": "2001:2::/48"
+}
+```
+
+### フィールド
+
+#### enabled
+
+FakeIPサービスを有効にします。
+
+#### inet4_range
+
+FakeIPのIPv4アドレス範囲。
+
+#### inet6_range
+
+FakeIPのIPv6アドレス範囲。

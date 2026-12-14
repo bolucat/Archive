@@ -1,0 +1,130 @@
+---
+title: Biên dịch từ mã nguồn
+---
+
+## Yêu cầu [#requirements]
+
+### sing-box 1.15
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9
+
+* Go 1.18.5 - 1.22.x
+* Go 1.20.0 - 1.22.x khi bật thẻ `with_quic` hoặc `with_utls`
+
+## Biên dịch đơn giản [#simple-build]
+
+```bash
+make
+```
+
+Hoặc biên dịch và cài đặt tệp thực thi vào `$GOBIN`:
+
+```bash
+make install
+```
+
+## Biên dịch tùy chỉnh [#custom-build]
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+hoặc
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## Thẻ biên dịch [#build-tags]
+
+| Thẻ biên dịch                          | Bật mặc định         | Mô tả                                                                                                                                                                                                                                                                                                                    |
+|------------------------------------|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `with_quic`                        | ✅     | Biên dịch với hỗ trợ QUIC, xem [các transport DNS QUIC và HTTP3](/configuration/dns/server/), [Inbound Naive](/configuration/inbound/naive/), [Inbound Hysteria](/configuration/inbound/hysteria/), [Outbound Hysteria](/configuration/outbound/hysteria/) và [Lớp truyền tải V2Ray#QUIC](/configuration/shared/v2ray-transport/#quic). |
+| `with_grpc`                        | ❌    | Biên dịch với hỗ trợ gRPC tiêu chuẩn, xem [Lớp truyền tải V2Ray#gRPC](/configuration/shared/v2ray-transport/#grpc).                                                                                                                                                                                                                      |
+| `with_dhcp`                        | ✅     | Biên dịch với hỗ trợ DHCP, xem [transport DNS DHCP](/configuration/dns/server/).                                                                                                                                                                                                                                                 |
+| `with_wireguard`                   | ✅     | Biên dịch với hỗ trợ WireGuard, xem [outbound WireGuard](/configuration/outbound/wireguard/).                                                                                                                                                                                                                                    |
+| `with_ikev2`                       | ✅     | Biên dịch với hỗ trợ IKEv2, xem [Điểm cuối máy khách IKEv2](/configuration/endpoint/ikev2-client/), [Điểm cuối máy chủ IKEv2](/configuration/endpoint/ikev2-server/) và [Máy chủ DNS IKEv2](/configuration/dns/server/ikev2/).                                                                                                         |
+| `with_utls`                        | ✅     | Biên dịch với hỗ trợ [uTLS](https://github.com/refraction-networking/utls) cho TLS outbound, xem [TLS](/configuration/shared/tls/#utls).                                                                                                                                                                                          |
+| `with_acme`                        | ✅     | Biên dịch với hỗ trợ cấp chứng chỉ TLS qua ACME, xem [TLS](/configuration/shared/tls/).                                                                                                                                                                                                                                         |
+| `with_clash_api`                   | ✅     | Biên dịch với hỗ trợ Clash API, xem [Clash API](/configuration/experimental/clash-api/).                                                                                                                                                                                                                                         |
+| `with_v2ray_api`                   | ❌    | Biên dịch với hỗ trợ V2Ray API, xem [V2Ray API](/configuration/experimental/v2ray-api/).                                                                                                                                                                                                                                         |
+| `with_gvisor`                      | ❌     | Biên dịch với hỗ trợ gVisor, cần thiết cho các [stack Tun](/configuration/inbound/tun/#stack) `gvisor` / `mixed` đã ngừng khuyến nghị.                                                                                                                                                                   |
+| `with_embedded_tor` (cần CGO) | ❌    | Biên dịch với hỗ trợ Tor nhúng, xem [outbound Tor](/configuration/outbound/tor/).                                                                                                                                                                                                                                             |
+| `with_tailscale`                   | ✅     | Biên dịch với hỗ trợ Tailscale, xem [điểm cuối Tailscale](/configuration/endpoint/tailscale/).                                                                                                                                                                                                                                     |
+| `with_naive_outbound`              | ✅     | Biên dịch với hỗ trợ outbound NaiveProxy, xem [outbound NaiveProxy](/configuration/outbound/naive/).                                                                                                                                                                                                                             |
+| `with_cloudflared`                 | ✅     | Biên dịch với hỗ trợ inbound Cloudflare Tunnel, xem [inbound Cloudflared](/configuration/inbound/cloudflared/).                                                                                                                                                                                                                  |
+| `badlinkname`                      | ✅     | Cho phép truy cập `go:linkname` vào các hàm nội bộ của thư viện chuẩn.                                                                                                                                                                                                                                                            |
+| `tfogo_checklinkname0`             | ✅     | Cho biết bản dựng sử dụng cờ linker `-checklinkname=0`. Bắt buộc dùng cùng với `badlinkname`.                                                                                                                                                                                                                            |
+
+Không khuyến nghị thay đổi danh sách thẻ biên dịch mặc định trừ khi bạn thực sự biết mình đang thêm gì.
+
+## Cờ linker [#linker-flags]
+
+Các cờ linker bắt buộc cho bản dựng chính thức được duy trì trong `release/LDFLAGS`. Các bản dựng downstream nên sử dụng tệp đó mà không thay đổi.
+
+| Cờ                                                          | Mô tả                                                                                                                                                                                                             |
+|-------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `-checklinkname=0`                                          | Bắt buộc dùng cùng với thẻ biên dịch `badlinkname`.                                                                                                                                                                     |
+
+## Dành cho người đóng gói downstream [#for-downstream-packagers]
+
+Danh sách thẻ biên dịch mặc định và cờ linker có sẵn dưới dạng tệp trong kho mã để người đóng gói downstream tham chiếu trực tiếp:
+
+| Tệp | Mô tả |
+|------|-------------|
+| `release/DEFAULT_BUILD_TAGS` | Mặc định cho Linux (các kiến trúc phổ biến), Darwin và Android. |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | Mặc định cho Windows (bao gồm `with_purego`). |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | Mặc định cho các nền tảng khác (không có `with_naive_outbound`). |
+| `release/LDFLAGS` | Các cờ linker bắt buộc (xem ở trên). |
+
+## with_naive_outbound
+
+Outbound NaiveProxy yêu cầu cấu hình biên dịch đặc biệt tùy theo nền tảng đích của bạn.
+
+### Nền tảng được hỗ trợ [#supported-platforms]
+
+| Nền tảng        | Kiến trúc                                              | Chế độ | Yêu cầu                                                    |
+|-----------------|--------------------------------------------------------|--------|-----------------------------------------------------------------|
+| Linux           | amd64, arm64                                           | purego | Không có (thư viện đã được kèm trong bản phát hành chính thức)                    |
+| Linux           | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO    | Bộ công cụ Chromium, glibc >= 2.31 (loong64: >= 2.36) khi chạy |
+| Linux (musl)    | 386, amd64, arm, arm64, mipsle, riscv64, loong64       | CGO    | Bộ công cụ Chromium                                              |
+| Windows         | amd64, arm64                                           | purego | Không có (thư viện đã được kèm trong bản phát hành chính thức)                    |
+| Nền tảng Apple | *                                                      | CGO    | Xcode                                                           |
+| Android         | *                                                      | CGO    | Android NDK                                                     |
+
+### Windows
+
+Sử dụng thẻ `with_purego`.
+
+Với bản phát hành chính thức, `libcronet.dll` đã được kèm trong tệp nén. Với tệp thực thi tự biên dịch, hãy tải xuống từ [trang phát hành cronet-go](https://github.com/sagernet/cronet-go/releases) và đặt vào cùng thư mục với `sing-box.exe` hoặc vào một thư mục có trong `PATH`.
+
+### Linux (purego, chỉ amd64/arm64) [#linux-purego-amd64arm64-only]
+
+Sử dụng thẻ `with_purego`.
+
+Với bản phát hành chính thức, `libcronet.so` đã được kèm trong tệp nén. Với tệp thực thi tự biên dịch, hãy tải xuống từ [trang phát hành cronet-go](https://github.com/sagernet/cronet-go/releases) và đặt vào cùng thư mục với tệp thực thi sing-box hoặc vào đường dẫn thư viện hệ thống.
+
+### Linux (CGO)
+
+Xem [cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions).
+
+- **Bản dựng glibc**: Yêu cầu glibc >= 2.31 khi chạy
+- **Bản dựng musl**: Sử dụng thẻ `with_musl`, liên kết tĩnh, không có yêu cầu khi chạy
+
+### Nền tảng Apple / Android [#apple-platforms--android]
+
+Xem [cronet-go](https://github.com/sagernet/cronet-go).

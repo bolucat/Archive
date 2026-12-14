@@ -1,0 +1,111 @@
+---
+title: VMess
+---
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "security": "auto",
+  "alter_id": 0,
+  "global_padding": false,
+  "authenticated_length": true,
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "transport": {},
+  "multiplex": {},
+
+  ... // Verbindingsvelden
+}
+```
+
+### Velden [#fields]
+
+#### server
+
+**Vereist**
+
+Het serveradres.
+
+#### server_port
+
+**Vereist**
+
+De serverpoort.
+
+#### uuid
+
+**Vereist**
+
+De VMess-gebruikers-ID.
+
+#### security
+
+Versleutelingsmethoden:
+
+* `auto`
+* `none`
+* `zero`
+* `aes-128-gcm`
+* `chacha20-poly1305`
+
+Verouderde versleutelingsmethoden:
+
+* `aes-128-ctr`
+
+#### alter_id
+
+| Alter ID | Beschrijving                   |
+|----------|--------------------------------|
+| 0        | AEAD-protocol gebruiken        |
+| 1        | Verouderd protocol gebruiken   |
+| > 1      | Ongebruikt, hetzelfde als 1    |
+
+#### global_padding
+
+Protocolparameter. Verspilt willekeurig verkeer als dit is ingeschakeld (standaard ingeschakeld in v2ray en kan niet worden uitgeschakeld).
+
+#### authenticated_length
+
+Protocolparameter. Schakel versleuteling van het lengteblok in.
+
+#### network
+
+Ingeschakeld netwerk.
+
+Een van `tcp` `udp`.
+
+Standaard zijn beide ingeschakeld.
+
+#### tls
+
+TLS-configuratie, zie [TLS](/configuration/shared/tls/#outbound).
+
+#### packet_encoding
+
+Codering van UDP-pakketten.
+
+| Codering   | Beschrijving              |
+|------------|---------------------------|
+| (geen)     | Uitgeschakeld             |
+| packetaddr | Ondersteund door v2ray 5+ |
+| xudp       | Ondersteund door xray     |
+
+#### multiplex
+
+Zie [Multiplex](/configuration/shared/multiplex/#outbound) voor meer informatie.
+
+#### transport
+
+Configuratie van het V2Ray-transport, zie [V2Ray-transport](/configuration/shared/v2ray-transport/).
+
+### Verbindingsvelden [#dial-fields]
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor meer informatie.

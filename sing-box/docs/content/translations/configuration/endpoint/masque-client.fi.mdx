@@ -1,0 +1,176 @@
+---
+title: MASQUE-asiakas
+---
+
+<Callout type="info" title="sing-box 1.15.0:sta alkaen" />
+
+`masque-client`-päätepiste on IP-välityksen HTTP:n yli toteuttava asiakas ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## Rakenne [#structure]
+
+```json
+{
+  "type": "masque-client",
+  "tag": "masque-client",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "",
+  "password": "",
+  "protocol": "connect-ip",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "http2_connect_mode": "extended",
+  "capsule_include_context_id": true,
+  "tls": {},
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+  "on_demand": false,
+
+  ... // HTTP2-kentät / QUIC-kentät
+  ... // UDP NAT -kentät
+  ... // Dial-kentät
+}
+```
+
+<Callout type="info">
+
+Voit jättää JSON-taulukon []-merkit pois, kun sisältönä on vain yksi kohde
+
+</Callout>
+
+## Kentät [#fields]
+
+### server
+
+**Pakollinen**
+
+Palvelimen osoite.
+
+### server_port
+
+**Pakollinen**
+
+Palvelimen portti.
+
+### username
+
+Basic-valtuutuksen käyttäjänimi.
+
+### password
+
+Basic-valtuutuksen salasana.
+
+### protocol
+
+Protokollatunnus, joka lähetetään HTTP/1.1:n `Upgrade`-otsakkeessa tai HTTP/2:n ja HTTP/3:n Extended CONNECT -pyynnön `:protocol`-pseudo-otsakkeessa.
+
+Oletusarvo on `connect-ip`.
+
+### path
+
+IP-välitysresurssin URI-mallipolku, voi sisältää muuttujat `target` ja `ipproto`.
+
+Oletuksena käytetään arvoa `/.well-known/masque/ip/{target}/{ipproto}/`.
+
+### headers
+
+HTTP-pyynnön lisäotsakkeet.
+
+### version
+
+HTTP-versio.
+
+Käytettävissä olevat arvot: `1`, `2`, `3`.
+
+Oletuksena käytetään arvoa `3`.
+
+Kun arvo on `2`, [QUIC-kentät](#quic-fields) korvataan [HTTP2-kentillä](#http2-fields).
+
+### disable_version_fallback
+
+Poista käytöstä automaattinen paluu alempaan HTTP-versioon.
+
+### http2_connect_mode
+
+Valitsee HTTP/2:n CONNECT-pyynnön muodon, myös HTTP/3:sta palattaessa.
+
+- `extended` (oletus) käyttää Extended CONNECT -pyyntöä kenttien [protocol](#protocol) ja [path](#path) kanssa.
+- `plain` lähettää tavallisen CONNECT-pyynnön isäntään ja porttiin. Se jättää pois kentät `:protocol`, `:scheme` ja `:path` eikä lisää `Capsule-Protocol`-otsaketta.
+  Käytä kenttää [headers](#headers) palvelimen vaatimille otsakkeille.
+
+### capsule_include_context_id
+
+Sisällytä Context ID 0 ennen jokaista IP-pakettia DATAGRAM-kapseleissa. Oletuksena käytössä.
+
+Poista tämä asetus käytöstä palvelimilla, jotka lähettävät ja vastaanottavat raakoja IP-paketteja DATAGRAM-kapseleissa.
+Natiivit HTTP/3-datagrammit sisältävät aina Context ID:n.
+
+### tls
+
+TLS-määritykset, katso [TLS](/configuration/shared/tls/#outbound).
+
+Pakollinen HTTP/3:lle.
+
+### address
+
+Staattiset paikalliset tunneliosoitteet CIDR-merkinnällä, esimerkiksi `192.0.2.2/32` ja `2001:db8::2/128`.
+
+Jos kenttä on tyhjä, asiakas pyytää osoitteet palvelimelta.
+Kun kenttä on määritetty, asiakas käyttää näitä osoitteita jokaisessa yhteydessä ja ohittaa palvelimen osoitemääritykset.
+Asiakas hyväksyy näihin etuliitteisiin osoitetut paketit [advertise_routes](#advertise_routes)-kentän lisäksi.
+
+### advertise_routes
+
+Luettelo palvelimelle mainostettavista IP-etuliitteistä.
+
+Palvelin reitittää näiden etuliitteiden liikenteen tähän päätepisteeseen, jossa sitä käsitellään saapuvana liikenteenä.
+
+### system
+
+Käytä järjestelmän liitäntää.
+
+Vaatii käyttöoikeudet, eikä se saa olla ristiriidassa olemassa olevien järjestelmäliitäntöjen kanssa.
+
+Jos tämä ei ole käytössä, sing-box käyttää sisäistä verkkopinoa.
+
+### name
+
+Järjestelmäliitännän mukautettu nimi.
+
+Oletuksena käytetään automaattisesti luotua `masque`-liitännän nimeä.
+
+### mtu
+
+Tunnelin MTU.
+
+Oletuksena käytetään arvoa `1280`.
+
+### on_demand
+
+Salli päätepisteen yhteyden katkaiseminen tarvittaessa.
+
+## HTTP2-kentät [#http2-fields]
+
+Kun `version` on `2`.
+
+Katso lisätietoja kohdasta [HTTP2-kentät](/configuration/shared/http2/).
+
+## QUIC-kentät [#quic-fields]
+
+Kun `version` on `3` (oletus).
+
+Katso lisätietoja kohdasta [QUIC-kentät](/configuration/shared/quic/).
+
+## UDP NAT -kentät [#udp-nat-fields]
+
+Katso lisätietoja kohdasta [UDP NAT -kentät](/configuration/shared/udp-nat/).
+
+## Dial-kentät [#dial-fields]
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/).

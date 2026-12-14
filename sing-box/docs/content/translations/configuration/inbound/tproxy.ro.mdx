@@ -1,0 +1,48 @@
+---
+title: TProxy
+---
+
+<Callout type="info" title="Modificări în sing-box 1.14.0">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info">
+
+Acceptat doar pe Linux.
+
+</Callout>
+
+### Structură [#structure]
+
+```json
+{
+  "type": "tproxy",
+  "tag": "tproxy-in",
+
+  ... // Câmpuri de ascultare
+
+  "network": "udp",
+
+  ... // Câmpuri UDP NAT
+}
+```
+
+### Câmpuri de ascultare [#listen-fields]
+
+Consultați [Câmpuri de ascultare](/configuration/shared/listen/) pentru detalii.
+
+### Câmpuri [#fields]
+
+#### network
+
+Rețeaua de ascultare, una dintre `tcp` `udp`.
+
+Ambele dacă este gol.
+
+### Câmpuri UDP NAT [#udp-nat-fields]
+
+Consultați [Câmpuri UDP NAT](/configuration/shared/udp-nat/) pentru detalii.

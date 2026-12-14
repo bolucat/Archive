@@ -1,0 +1,36 @@
+---
+title: エンドポイント
+---
+
+エンドポイントは、インバウンドとアウトバウンドの両方の動作を持つプロトコルです。
+
+### 構造
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### フィールド
+
+| タイプ              | 形式                                      |
+|------------------|-----------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)               |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)               |
+| `openconnect`    | [OpenConnectクライアント](/configuration/endpoint/openconnect/)    |
+| `openvpn-client` | [OpenVPNクライアント](/configuration/endpoint/openvpn-client/)     |
+| `openvpn-server` | [OpenVPNサーバ](/configuration/endpoint/openvpn-server/)       |
+| `ikev2-client`   | [IKEv2クライアント](/configuration/endpoint/ikev2-client/)         |
+| `ikev2-server`   | [IKEv2サーバ](/configuration/endpoint/ikev2-server/)           |
+| `masque-client`  | [MASQUEクライアント](/configuration/endpoint/masque-client/)       |
+| `masque-server`  | [MASQUEサーバ](/configuration/endpoint/masque-server/)         |
+
+#### tag
+
+エンドポイントのタグ。

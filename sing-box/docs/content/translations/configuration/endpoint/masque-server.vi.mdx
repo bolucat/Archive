@@ -1,0 +1,133 @@
+---
+title: Máy chủ MASQUE
+---
+
+<Callout type="info" title="Kể từ sing-box 1.15.0" />
+
+Điểm cuối `masque-server` là máy chủ proxy IP qua HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## Cấu trúc [#structure]
+
+```json
+{
+  "type": "masque-server",
+  "tag": "masque-server",
+
+  ... // Trường Listen
+
+  "version": [],
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "tls": {},
+  "path": "",
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+
+  ... // Trường HTTP2 / Trường QUIC
+  ... // Trường UDP NAT
+}
+```
+
+<Callout type="info">
+
+Bạn có thể bỏ qua dấu mảng JSON `[]` khi nội dung chỉ có một mục.
+
+</Callout>
+
+## Trường Listen [#listen-fields]
+
+Xem [Trường Listen](/configuration/shared/listen/) để biết chi tiết. `udp_timeout` là một phần của [Trường UDP NAT](#udp-nat-fields) bên dưới.
+
+## Các trường [#fields]
+
+### version
+
+Danh sách các phiên bản HTTP cần phục vụ.
+
+Các giá trị khả dụng: `1`, `2`, `3`.
+
+Mặc định sử dụng tất cả các phiên bản.
+
+Bắt buộc có TLS cho `3`.
+
+### users
+
+Người dùng HTTP, được xác minh bằng tiêu đề `Authorization`.
+
+Không yêu cầu xác thực nếu để trống.
+
+### users.address
+
+Danh sách các tiền tố IP trong [address](#address) được dành riêng cho người dùng.
+
+### tls
+
+Cấu hình TLS, xem [TLS](/configuration/shared/tls/#inbound).
+
+Proxy IP phải được vận hành qua TLS hoặc QUIC. Chỉ tắt khi máy chủ được đặt phía sau một trung gian HTTP xử lý kết thúc TLS.
+
+### path
+
+Đường dẫn mẫu URI của tài nguyên proxy IP, có thể chứa các biến `target` và `ipproto`.
+
+Mặc định sử dụng `/.well-known/masque/ip/{target}/{ipproto}/`.
+
+### address
+
+**Bắt buộc**
+
+Danh sách các tiền tố IP của mạng đường hầm, tối đa một tiền tố cho mỗi phiên bản IP.
+
+Địa chỉ của tiền tố được chính máy chủ sử dụng, các địa chỉ khác trong tiền tố được cấp cho ứng dụng khách.
+
+### advertise_routes
+
+Danh sách các tiền tố IP để quảng bá tới ứng dụng khách, bên cạnh mạng đường hầm.
+
+Lưu lượng từ ứng dụng khách tới các đích khác sẽ bị từ chối.
+
+Mặc định quảng bá tất cả các địa chỉ.
+
+### system
+
+Sử dụng giao diện hệ thống.
+
+Yêu cầu quyền nâng cao và không thể xung đột với các giao diện hệ thống hiện có.
+
+Nếu tắt, sing-box sử dụng ngăn xếp mạng nội bộ.
+
+### name
+
+Tên giao diện tùy chỉnh cho giao diện hệ thống.
+
+Mặc định sử dụng tên giao diện `masque` được tạo tự động.
+
+### mtu
+
+MTU của đường hầm.
+
+Mặc định sử dụng `1280`.
+
+## Trường HTTP2 [#http2-fields]
+
+Khi `version` chứa `2`.
+
+Xem [Trường HTTP2](/configuration/shared/http2/) để biết chi tiết.
+
+## Trường QUIC [#quic-fields]
+
+Khi `version` chứa `3` (mặc định), [Trường HTTP2](#http2-fields) được thay thế bằng Trường QUIC.
+
+Xem [Trường QUIC](/configuration/shared/quic/) để biết chi tiết.
+
+## Trường UDP NAT [#udp-nat-fields]
+
+Xem [Trường UDP NAT](/configuration/shared/udp-nat/) để biết chi tiết.

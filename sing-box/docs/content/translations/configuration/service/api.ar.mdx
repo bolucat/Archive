@@ -1,0 +1,103 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+خدمة sing-box API هي خادم gRPC لمراقبة نسخة sing-box قيد التشغيل والتحكم بها.
+
+يمكن الوصول إليها عبر [عملاء sing-box الرسوميين](/clients/) على iOS و macOS و Android
+(عبر ميزة التحكم عن بُعد)، أو عبر
+[لوحة تحكم sing-box](https://github.com/SagerNet/sing-box-dashboard).
+
+يقبل الخادم أيضًا طلبات [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md).
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // حقول الاستماع
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // أو {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### حقول الاستماع [#listen-fields]
+
+راجع [حقول الاستماع](/configuration/shared/listen/) للتفاصيل.
+
+### الحقول [#fields]
+
+#### secret
+
+السر (secret) الخاص بواجهة API.
+
+يصادق العملاء باستخدام ترويسة بيانات التعريف القياسية في gRPC وهي `authorization: Bearer <secret>`.
+
+إذا كان فارغًا، تُعطَّل المصادقة.
+
+#### access_control_allow_origin
+
+المصادر المسموح بها في CORS؛ يُستخدم `*` إذا كان فارغًا.
+
+#### access_control_allow_private_network
+
+السماح بالوصول من الشبكة الخاصة.
+
+#### dashboard
+
+لوحة تحكم ويب تُنزَّل وتُقدَّم عبر مستمع API على المسار `/dashboard/`؛ وتُعاد توجيه طلبات
+المتصفح الأخرى إليها.
+
+<Callout type="info">
+
+يمكن استبدال هذا الكائن بقيمة منطقية (مكافئة لـ `{ "enabled": <bool> }`)،
+أو بمسار نصي (مكافئ لـ `{ "enabled": true, "path": "<string>" }`).
+
+</Callout>
+
+##### enabled
+
+تمكين لوحة التحكم.
+
+##### path
+
+الدليل الذي تُخزَّن فيه ملفات لوحة التحكم.
+
+يُستخدم `dashboard` في دليل العمل افتراضيًا.
+
+إذا احتوى الدليل على ملفات لم يُنزِّلها sing-box، فستُقدَّم كما هي.
+
+##### download_url
+
+عنوان URL لتنزيل أرشيف لوحة التحكم (zip).
+
+يُستخدم `https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip` افتراضيًا.
+
+##### http_client
+
+عميل HTTP المستخدم لتنزيل لوحة التحكم.
+
+راجع [حقول عميل HTTP](/configuration/shared/http-client/) للتفاصيل.
+
+##### update_interval
+
+الفاصل الزمني لتحديث لوحة التحكم.
+
+يُستخدم `1d` افتراضيًا.
+
+#### tls
+
+إعدادات TLS، راجع [TLS](/configuration/shared/tls/#inbound).

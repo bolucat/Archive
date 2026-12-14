@@ -1,0 +1,68 @@
+---
+title: USB/IP-klient
+---
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Tjenesten USB/IP-klient importerer eksterne USB-enheder over [USB/IP](https://usbip.sourceforge.net/),
+som eksporteres af [USB/IP-serveren](/configuration/service/usbip-server/).
+
+Tilgængelig på Linux, Windows og macOS (macOS kræver et build med CGO). Ikke tilgængelig på iOS.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "usbip-client",
+
+  ... // Dial-felter
+
+  "server": "",
+  "server_port": 0,
+  "devices": []
+}
+```
+
+### Dial-felter [#dial-fields]
+
+Se [Dial-felter](/configuration/shared/dial/) for detaljer.
+
+Kun `detour` har virkning.
+
+### Felter [#fields]
+
+#### server
+
+**Påkrævet**
+
+Adressen til den eksterne `usbip-server`.
+
+#### server_port
+
+Porten til den eksterne `usbip-server`. Standard er `3240`.
+
+#### devices
+
+Liste over enhedsmatch, der vælger, hvilke eksterne enheder der skal importeres. Hvis listen er tom, importeres
+alle eksporterede enheder.
+
+Objektformat:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Objektfelter:
+
+- `bus_id`: USB-bus-id, f.eks. `1-2`.
+- `vendor_id`: USB-producent-id som et tal.
+- `product_id`: USB-produkt-id som et tal.
+- `serial`: Enhedens serienummer.
+
+Inden for ét objekt skal alle angivne felter matche; flere objekter kombineres som en foreningsmængde. Mindst
+ét felt er påkrævet.

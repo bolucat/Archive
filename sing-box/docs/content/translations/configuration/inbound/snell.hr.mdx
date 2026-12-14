@@ -1,0 +1,98 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // Polja za osluškivanje
+
+  "version": 5,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "obfs_mode": ""
+}
+```
+
+### Struktura verzije 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // Polja za osluškivanje
+
+  "version": 6,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "mode": ""
+}
+```
+
+### Polja za osluškivanje [#listen-fields]
+
+Pojedinosti potražite u [Polja za osluškivanje](/configuration/shared/listen/).
+
+### Polja [#fields]
+
+#### version
+
+**Obavezno**
+
+Verzija protokola Snell, jedna od `5` `6`.
+
+Verzija `5` podržava HTTP zamagljivanje (`obfs_mode`); verzija `6` zamjenjuje ga
+oblikovanjem prometa (`mode`) i zahtijeva `psk` duljine od 12 do 255 bajtova.
+
+<Callout type="info">
+
+Budući da namjerno ne podržavamo QUIC proxy način rada protokola Snell v5, mrežni protokol v5
+praktički je identičan verziji v4, pa nije osiguran zaseban v4 poslužitelj niti v5 klijent.
+
+</Callout>
+
+#### psk
+
+**Obavezno**
+
+Unaprijed podijeljeni ključ.
+
+#### users
+
+Korisnici Snell.
+
+Kada je postavljeno, poslužitelj radi u višekorisničkom načinu: svaki unos ima `name` (neobavezno, koristi se u
+zapisnicima) i `userkey` (ključ korisnika).
+
+#### obfs_mode
+
+**Samo verzija 5**
+
+Način HTTP zamagljivanja, jedan od `none` `http`.
+
+Zadano se koristi `none`.
+
+#### mode
+
+**Samo verzija 6**
+
+Način oblikovanja prometa, jedan od `default` `unshaped` `unsafe-raw`.
+
+Zadano se koristi `default`.

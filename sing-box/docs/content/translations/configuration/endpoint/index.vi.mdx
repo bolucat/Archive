@@ -1,0 +1,36 @@
+---
+title: Điểm cuối
+---
+
+Điểm cuối là giao thức xử lý cả kết nối đến và kết nối đi.
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### Các trường [#fields]
+
+| Loại             | Định dạng                               |
+|------------------|-----------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)               |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)               |
+| `openconnect`    | [Ứng dụng khách OpenConnect](/configuration/endpoint/openconnect/)    |
+| `openvpn-client` | [Ứng dụng khách OpenVPN](/configuration/endpoint/openvpn-client/)     |
+| `openvpn-server` | [Máy chủ OpenVPN](/configuration/endpoint/openvpn-server/)     |
+| `ikev2-client`   | [Ứng dụng khách IKEv2](/configuration/endpoint/ikev2-client/)         |
+| `ikev2-server`   | [Máy chủ IKEv2](/configuration/endpoint/ikev2-server/)         |
+| `masque-client`  | [Ứng dụng khách MASQUE](/configuration/endpoint/masque-client/)       |
+| `masque-server`  | [Máy chủ MASQUE](/configuration/endpoint/masque-server/)       |
+
+#### tag
+
+Tag của điểm cuối.

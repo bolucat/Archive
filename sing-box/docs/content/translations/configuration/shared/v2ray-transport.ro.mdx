@@ -1,0 +1,245 @@
+---
+title: Transport V2Ray
+---
+
+V2Ray Transport este un set de protocoale private inventate de v2ray, care au contaminat numele altor protocoale, cum ar fi
+`trojan-grpc` în clash.
+
+### Structură [#structure]
+
+```json
+{
+  "type": ""
+}
+```
+
+Transporturi disponibile:
+
+* HTTP
+* WebSocket
+* QUIC
+* gRPC
+* HTTPUpgrade
+
+<Callout type="warn" title="Diferență față de v2ray-core">
+
+* Nu există transport TCP; HTTP simplu este integrat în transportul HTTP.
+* Nu există transport mKCP.
+* Nu există transport DomainSocket.
+
+</Callout>
+
+<Callout type="info">
+
+Puteți omite eticheta de matrice JSON [] atunci când conținutul are un singur element
+
+</Callout>
+
+### HTTP
+
+```json
+{
+  "type": "http",
+  "host": [],
+  "path": "",
+  "method": "",
+  "headers": {},
+  "idle_timeout": "15s",
+  "ping_timeout": "15s"
+}
+```
+
+<Callout type="warn" title="Diferență față de v2ray-core">
+
+TLS nu este impus. Dacă TLS nu este configurat, se utilizează HTTP 1.1 simplu.
+
+</Callout>
+
+#### host
+
+Listă de domenii gazdă.
+
+Clientul va alege aleatoriu, iar serverul va verifica dacă lista nu este goală.
+
+#### path
+
+<Callout type="warn">
+
+Documentația V2Ray afirmă că traseul dintre server și client trebuie să fie identic,
+însă codul real îi permite clientului să adauge orice sufix la cale.
+sing-box are același comportament ca V2Ray, însă rețineți că acest comportament nu există în transporturile `WebSocket` și `HTTPUpgrade`.
+
+</Callout>
+
+Calea solicitării HTTP.
+
+Serverul o va verifica.
+
+#### method
+
+Metoda solicitării HTTP.
+
+Serverul o va verifica dacă nu este goală.
+
+#### headers
+
+Antete suplimentare ale solicitării HTTP.
+
+Serverul le va scrie în răspuns dacă nu sunt goale.
+
+#### idle_timeout
+
+În serverul HTTP2:
+
+Specifică durata până când clienții inactivi sunt închiși cu un cadru GOAWAY. Cadrele PING nu sunt considerate activitate.
+
+În clientul HTTP2:
+
+Specifică perioada de timp după care se efectuează o verificare a stării printr-un cadru ping dacă nu au fost primite cadre
+pe conexiune. Rețineți că un răspuns ping este considerat cadru primit, astfel încât, dacă nu există alt
+trafic pe conexiune, verificarea stării se va executa la fiecare interval. Dacă valoarea este zero, nu se va efectua
+nicio verificare a stării.
+
+Implicit se utilizează zero.
+
+#### ping_timeout
+
+În clientul HTTP2:
+
+Specifică durata de expirare după trimiterea unui cadru PING, în care trebuie primit un răspuns.
+Dacă nu se primește un răspuns la cadrul PING în durata specificată, conexiunea va fi închisă.
+Durata implicită de expirare este de 15 secunde.
+
+### WebSocket
+
+```json
+{
+  "type": "ws",
+  "path": "",
+  "headers": {},
+  "max_early_data": 0,
+  "early_data_header_name": ""
+}
+```
+
+#### path
+
+Calea solicitării HTTP.
+
+Serverul o va verifica.
+
+#### headers
+
+Antete suplimentare ale solicitării HTTP.
+
+Serverul le va scrie în răspuns dacă nu sunt goale.
+
+#### max_early_data
+
+Dimensiunea permisă a sarcinii utile în solicitare. Activat dacă nu este zero.
+
+#### early_data_header_name
+
+Datele timpurii sunt trimise implicit în cale în locul antetului.
+
+Pentru compatibilitate cu Xray-core, setați această valoare la `Sec-WebSocket-Protocol`.
+
+Trebuie să coincidă cu serverul.
+
+### QUIC
+
+```json
+{
+  "type": "quic"
+}
+```
+
+<Callout type="warn" title="Diferență față de v2ray-core">
+
+Nu există suport pentru criptare suplimentară:
+este practic o criptare dublă. În plus, Xray-core nu este compatibil cu v2ray-core în această privință.
+
+</Callout>
+
+### gRPC
+
+<Callout type="info">
+
+gRPC standard are o compatibilitate bună, dar performanță slabă și nu este inclus implicit; consultați [Instalare](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+```json
+{
+  "type": "grpc",
+  "service_name": "TunService",
+  "idle_timeout": "15s",
+  "ping_timeout": "15s",
+  "permit_without_stream": false
+}
+```
+
+#### service_name
+
+Numele serviciului gRPC.
+
+#### idle_timeout
+
+În serverul/clientul gRPC standard:
+
+Dacă transportul nu detectează nicio activitate după această durată,
+trimite un ping partenerului pentru a verifica dacă conexiunea este încă activă.
+
+În serverul/clientul gRPC implicit:
+
+Are același comportament ca setarea corespunzătoare din transportul HTTP.
+
+#### ping_timeout
+
+În serverul/clientul gRPC standard:
+
+Durata de expirare pe care clientul o așteaptă pentru activitate după o verificare keep-alive.
+Dacă nu este detectată activitate, conexiunea va fi închisă.
+
+În serverul/clientul gRPC implicit:
+
+Are același comportament ca setarea corespunzătoare din transportul HTTP.
+
+#### permit_without_stream
+
+În clientul gRPC standard:
+
+Dacă este activat, transportul clientului trimite ping-uri keep-alive chiar și fără conexiuni active.
+Dacă este dezactivat, când nu există conexiuni active, `idle_timeout` și `ping_timeout` sunt ignorate și nu se
+trimit ping-uri keep-alive.
+
+Dezactivat implicit.
+
+### HTTPUpgrade
+
+```json
+{
+  "type": "httpupgrade",
+  "host": "",
+  "path": "",
+  "headers": {}
+}
+```
+
+#### host
+
+Domeniul gazdă.
+
+Serverul îl va verifica dacă nu este gol.
+
+#### path
+
+Calea solicitării HTTP.
+
+Serverul o va verifica.
+
+#### headers
+
+Antete suplimentare ale solicitării HTTP.
+
+Serverul le va scrie în răspuns dacă nu sunt goale.

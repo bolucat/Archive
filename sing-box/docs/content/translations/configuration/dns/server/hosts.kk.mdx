@@ -1,0 +1,130 @@
+---
+title: Hosts
+---
+
+### Құрылым [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "hosts",
+        "tag": "",
+
+        "path": [],
+        "predefined": {}
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+Мазмұн бір ғана элементтен тұрса, JSON массивінің [] белгісін жазбауға болады
+
+</Callout>
+
+### Өрістер [#fields]
+
+#### path
+
+hosts файлдары жолдарының тізімі.
+
+Әдепкі бойынша `/etc/hosts` қолданылады.
+
+Windows жүйесінде әдепкі бойынша `C:\Windows\System32\Drivers\etc\hosts` қолданылады.
+
+Мысал:
+
+```json
+{
+  // "path": "/etc/hosts"
+  
+  "path": [
+    "/etc/hosts",
+    "$HOME/.hosts"
+  ]
+}
+```
+
+#### predefined
+
+Алдын ала анықталған hosts жазбалары.
+
+Мысал:
+
+```json
+{
+  "predefined": {
+    "www.google.com": "127.0.0.1",
+    "localhost": [
+      "127.0.0.1",
+      "::1"
+    ]
+  }
+}
+```
+
+### Мысалдар [#examples]
+
+<Tabs items={["Қолжетімді болса, hosts пайдалану"]}>
+<Tab value="Қолжетімді болса, hosts пайдалану">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        ...
+      },
+      {
+        "type": "hosts",
+        "tag": "hosts"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "hosts",
+        "action": "route",
+        "server": "hosts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        ...
+      },
+      {
+        "type": "hosts",
+        "tag": "hosts"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "hosts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>

@@ -1,0 +1,80 @@
+---
+title: 功能
+---
+
+#### UI 選項
+
+* 在通知中顯示實時網絡速度
+
+#### 服務
+
+SFA 讓你透過 ForegroundService 或 VpnService（需要 TUN 時）執行 sing-box。
+
+#### TUN
+
+SFA 透過 Android VpnService 提供非特權的 TUN 實現。
+
+| TUN 入站選項            | 可用             | 備註             |
+|-------------------------|------------------|------------------|
+| `interface_name`        | ❌ | 由 Android 管理  |
+| `address`               | ✅ | /                |
+| `mtu`                   | ✅ | /                |
+| `auto_route`            | ✅ | /                |
+| `strict_route`          | ❌ | 未實現           |
+| `route_address`         | ✅ | /                |
+| `route_exclude_address` | ✅ | /                |
+| `stack`                 | ✅ | /                |
+| `include_interface`     | ❌ | 沒有權限         |
+| `exclude_interface`     | ❌ | 沒有權限         |
+| `include_uid`           | ❌ | 沒有權限         |
+| `exclude_uid`           | ❌ | 沒有權限         |
+| `include_android_user`  | ❌ | 沒有權限         |
+| `include_package`       | ✅ | /                |
+| `exclude_package`       | ✅ | /                |
+| `platform`              | ✅ | /                |
+
+| 路由/DNS 規則選項     | 可用             | 備註                     |
+|-----------------------|------------------|--------------------------|
+| `process_name`        | ❌ | 沒有權限                 |
+| `process_path`        | ❌ | 沒有權限                 |
+| `process_path_regex`  | ❌ | 沒有權限                 |
+| `package_name`        | ✅ | /                        |
+| `package_name_regex`  | ✅ | /                        |
+| `user`                | ❌ | 改用 `package_name`      |
+| `user_id`             | ❌ | 改用 `package_name`      |
+| `wifi_ssid`           | ✅ | 需要精確位置權限         |
+| `wifi_bssid`          | ✅ | 需要精確位置權限         |
+
+<Callout type="info" title="Google Play 版本">
+
+Google Play 不允許 SFA 使用 `QUERY_ALL_PACKAGES` 權限，因此 Google Play 版本需要配合 Shizuku、Root 或 Xposed，才能使用個別應用程式代理與 `package_name` 規則。
+
+</Callout>
+
+<Callout type="info" title="系統 DNS">
+
+Android 標準系統 DNS 查詢由 `netd` 代替 App 發出，
+DNS 規則無法得知發起查詢的 App；請改為在 `route.rules` 中設定 `package_name`。
+
+</Callout>
+
+### 覆寫
+
+使用平台專屬的值覆寫設定檔中的設定項目。
+
+#### 個別應用程式代理
+
+SFA 讓你在圖形介面中選擇需要代理或繞過的 Android App 列表，以覆寫 `include_package` 與 `exclude_package` 設定項目。
+
+特別的是，選擇器還提供「中國 App」掃描功能，為中國用戶帶來繞過無需代理的 App 的出色體驗。具體而言，透過 dex 類別路徑等方式掃描中國應用程式或 SDK 特徵，幾乎不會有遺漏。
+
+<Callout type="warn" title="封鎖模式">
+
+個別應用程式代理無法與系統的「永遠開啟的 VPN」及「封鎖沒有 VPN 的連線」（Lockdown）同時使用，因為 Android 會封鎖被排除在 VPN 以外的 App 存取網絡。請改為在 `route.rules` 中使用 `package_name` 繞過 App，並將其路由到 `direct` 出站。
+
+</Callout>
+
+### 雜項
+
+* 工作目錄位於 `/sdcard/Android/data/io.nekohasekai.sfa/files`（外部檔案目錄）
+* 崩潰日誌封存於 `$working_directory/crash_reports` 下

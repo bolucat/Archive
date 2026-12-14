@@ -1,0 +1,107 @@
+---
+title: ShadowTLS
+---
+
+<Callout type="info" title="Промени в sing-box 1.12.0">
+
+- ➕ [wildcard_sni](#wildcard_sni)
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-in",
+
+  ... // Полета за слушане
+
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "handshake": {
+    "server": "google.com",
+    "server_port": 443,
+    
+    ... // Полета за свързване
+  },
+  "handshake_for_server_name": {
+    "example.com": {
+      "server": "example.com",
+      "server_port": 443,
+
+      ... // Полета за свързване
+    }
+  },
+  "strict_mode": false,
+  "wildcard_sni": ""
+}
+```
+
+### Полета за слушане [#listen-fields]
+
+Вижте [Полета за слушане](/configuration/shared/listen/) за подробности.
+
+### Полета [#fields]
+
+#### version
+
+Версия на протокола ShadowTLS.
+
+| Стойност | Версия на протокола |
+|---|---|
+| `1` (по подразбиране) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2` | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3` | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+Парола за ShadowTLS.
+
+Налично само в протокол ShadowTLS 2.
+
+#### users
+
+Потребители за ShadowTLS.
+
+Налично само в протокол ShadowTLS 3.
+
+#### handshake
+
+**Задължително**
+
+Когато `wildcard_sni` е зададено на `all`, адресът на сървъра не е задължителен.
+
+Адрес на сървъра за ръкостискане и [Полета за свързване](/configuration/shared/dial/).
+
+#### handshake_for_server_name
+
+Адрес на сървъра за ръкостискане и [Полета за свързване](/configuration/shared/dial/) за конкретно име на сървър.
+
+Налично само в протокол ShadowTLS 2/3.
+
+#### strict_mode
+
+Строг режим за ShadowTLS.
+
+Налично само в протокол ShadowTLS 3.
+
+#### wildcard_sni
+
+Режим с заместващ SNI (wildcard SNI) за ShadowTLS.
+
+Налични стойности:
+
+* `off`: (по подразбиране) Деактивирано.
+* `authed`: Удостоверените връзки ще имат местоназначението си презаписано на `(servername):443`.
+* `all`: Всички връзки ще имат местоназначението си презаписано на `(servername):443`.
+
+Освен това връзките, съответстващи на `handshake_for_server_name`, не се засягат.
+
+Налично само в протокол ShadowTLS 3.

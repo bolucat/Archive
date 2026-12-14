@@ -1,0 +1,124 @@
+---
+title: TUIC
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "2DD61D93-75D8-4DA4-AC0E-6AECE7EAC365",
+  "password": "hello",
+  "congestion_control": "cubic",
+  "udp_relay_mode": "native",
+  "udp_over_stream": false,
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "network": "tcp",
+  "tls": {},
+
+  ... // QUIC-felt
+
+  ... // Dial-felt
+}
+```
+
+### Felt [#fields]
+
+#### server
+
+**Påkrevd**
+
+Serveradressen.
+
+#### server_port
+
+**Påkrevd**
+
+Serverporten.
+
+#### uuid
+
+**Påkrevd**
+
+TUIC-bruker-UUID
+
+#### password
+
+TUIC-brukerpassord
+
+#### congestion_control
+
+Algoritme for QUIC-overbelastningskontroll
+
+En av: `cubic`, `new_reno`, `bbr`
+
+`cubic` brukes som standard.
+
+#### udp_relay_mode
+
+Relémodus for UDP-pakker
+
+| Modus | Beskrivelse |
+|:-------|:-------------------------------------------------------------------------|
+| native | Innebygde UDP-egenskaper |
+| quic | Tapsfri UDP-videresending med QUIC-strømmer, medfører ekstra overhead |
+
+`native` brukes som standard.
+
+Er i konflikt med `udp_over_stream`.
+
+#### udp_over_stream
+
+Dette er TUIC-porteringen av [UDP over TCP-protokollen](/configuration/shared/udp-over-tcp/), laget for å tilby en
+QUIC-strømbasert UDP-relémodus som TUIC ikke tilbyr selv. Siden det er en tilleggsprotokoll, må du bruke sing-box eller
+et annet program som støtter protokollen som server.
+
+Denne modusen har ingen positiv effekt i vanlige UDP-proxyscenarier og bør bare brukes til å videresende strømmende
+UDP-trafikk (i hovedsak QUIC-strømmer).
+
+Er i konflikt med `udp_relay_mode`.
+
+#### zero_rtt_handshake
+
+Aktiver 0-RTT QUIC-tilkoblingshåndtrykk på klientsiden  
+Dette har liten innvirkning på ytelsen, siden protokollen er fullstendig multiplekset  
+
+<Callout type="warn">
+
+Det anbefales sterkt å deaktivere dette, da det er sårbart for gjentakelsesangrep (replay attacks).
+Se [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones)
+
+</Callout>
+
+#### heartbeat
+
+Intervall for sending av hjerteslagspakker for å holde tilkoblingen i live
+
+`10s` brukes som standard.
+
+#### network
+
+Aktivert nettverk
+
+En av `tcp` `udp`.
+
+Begge er aktivert som standard.
+
+#### tls
+
+**Påkrevd**
+
+TLS-konfigurasjon, se [TLS](/configuration/shared/tls/#outbound).
+
+### QUIC-felt [#quic-fields]
+
+Se [QUIC-felt](/configuration/shared/quic/) for detaljer.
+
+### Dial-felt [#dial-fields]
+
+Se [Dial-felt](/configuration/shared/dial/) for detaljer.

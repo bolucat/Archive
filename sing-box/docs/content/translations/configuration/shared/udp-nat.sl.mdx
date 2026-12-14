@@ -1,0 +1,69 @@
+---
+title: Polja UDP NAT
+---
+
+<Callout type="info" title="Spremembe v različici sing-box 1.14.0">
+
+- ➕ [udp_mapping](#udp_mapping)
+- ➕ [udp_filtering](#udp_filtering)
+- ➕ [udp_nat_max](#udp_nat_max)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "udp_timeout": "5m",
+  "udp_mapping": "endpoint_independent",
+  "udp_filtering": "endpoint_independent",
+  "udp_nat_max": 0
+}
+```
+
+### Polja [#fields]
+
+#### udp_timeout
+
+Čas poteka UDP NAT.
+
+Privzeto se uporabi `5m`.
+
+#### udp_mapping
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Vedenje preslikave UDP NAT.
+
+| Vrednost                     | Vedenje                                                                            |
+|------------------------------|------------------------------------------------------------------------------------|
+| `endpoint_independent`       | Ponovno uporabi isto preslikavo za isti izvorni naslov in vrata za vse cilje.      |
+| `address_dependent`          | Uporabi ločeno preslikavo za vsak ciljni naslov.                                   |
+| `address_and_port_dependent` | Uporabi ločeno preslikavo za vsak ciljni naslov in vrata.                          |
+
+Privzeto se uporabi `endpoint_independent`.
+
+#### udp_filtering
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Vedenje filtriranja UDP NAT.
+
+| Vrednost                     | Vedenje                                                                            |
+|------------------------------|------------------------------------------------------------------------------------|
+| `endpoint_independent`       | Sprejme pakete iz katere koli oddaljene končne točke.                              |
+| `address_dependent`          | Sprejme pakete samo iz oddaljenih naslovov, na katere so bili poslani paketi.      |
+| `address_and_port_dependent` | Sprejme pakete samo iz oddaljenih naslovov in vrat, na katera so bili poslani paketi. |
+
+Privzeto se uporabi `endpoint_independent`.
+
+#### udp_nat_max
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Največje število sej UDP NAT.
+
+Ko je omejitev dosežena, se zapre najdlje neuporabljena seja.
+
+Kadar ni nastavljeno ali je nastavljeno na `0`, se v sistemu iOS uporabi `4096`. Na drugih platformah se na podlagi celotnega pomnilnika izbere vrednost med `4096` in `16384`;
+če celotnega pomnilnika ni mogoče zaznati, se uporabi `16384`.

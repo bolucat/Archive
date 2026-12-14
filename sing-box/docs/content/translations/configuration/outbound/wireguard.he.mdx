@@ -1,0 +1,174 @@
+---
+title: WireGuard
+---
+
+<Callout type="error" title="הוצא משימוש ב-sing-box 1.11.0">
+
+ה-Outbound של WireGuard הוצא משימוש ויוסר ב-sing-box 1.13.0; ראו [הגירה](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.11.0">
+
+- 🗑️ [gso](#gso)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.8.0">
+
+- ➕ [gso](#gso)
+
+</Callout>
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wireguard-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "system_interface": false,
+  "interface_name": "wg0",
+  "local_address": [
+    "10.0.0.1/32"
+  ],
+  "private_key": "YNXtAzepDqRv9H52osJVDQnznT5AM11eCK3ESpwSt04=",
+  "peers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1080,
+      "public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+      "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+      "allowed_ips": [
+        "0.0.0.0/0"
+      ],
+      "reserved": [0, 0, 0]
+    }
+  ],
+  "peer_public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+  "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+  "reserved": [0, 0, 0],
+  "workers": 4,
+  "mtu": 1408,
+  "network": "tcp",
+
+  // הוצא משימוש
+  
+  "gso": false,
+
+  ... // שדות חיוג
+}
+```
+
+### שדות [#fields]
+
+#### server
+
+**נדרש אם ריבוי עמיתים מושבת**
+
+כתובת השרת.
+
+#### server_port
+
+**נדרש אם ריבוי עמיתים מושבת**
+
+פורט השרת.
+
+#### system_interface
+
+שימוש בממשק מערכת.
+
+דורש הרשאות ואסור שיתנגש עם ממשקי מערכת קיימים.
+
+#### interface_name
+
+שם ממשק מותאם אישית עבור ממשק המערכת.
+
+#### gso
+
+<Callout type="error" title="הוצא משימוש ב-sing-box 1.11.0">
+
+‏GSO יופעל אוטומטית כשהוא זמין.
+
+</Callout>
+
+<Callout type="info">
+
+נתמך רק ב-Linux.
+
+</Callout>
+
+ניסיון להפעיל generic segmentation offload.
+
+#### local_address
+
+**חובה**
+
+רשימת קידומות כתובות IP ‏(v4 או v6) שיוקצו לממשק.
+
+#### private_key
+
+**חובה**
+
+‏WireGuard דורש מפתחות ציבוריים ופרטיים בקידוד base64. ניתן ליצור אותם באמצעות הכלי wg(8):
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+#### peers
+
+תמיכה בריבוי עמיתים.
+
+אם האפשרות מופעלת, המערכת תתעלם מ-`server, server_port, peer_public_key, pre_shared_key`.
+
+#### peers.allowed_ips
+
+כתובות ה-IP המותרות של WireGuard.
+
+#### peers.reserved
+
+בתי השדה השמור של WireGuard.
+
+אם השדה ריק, ייעשה שימוש ב-`$outbound.reserved`.
+
+#### peer_public_key
+
+**נדרש אם ריבוי עמיתים מושבת**
+
+המפתח הציבורי של העמית ב-WireGuard.
+
+#### pre_shared_key
+
+המפתח המשותף מראש של WireGuard.
+
+#### reserved
+
+בתי השדה השמור של WireGuard.
+
+#### workers
+
+מספר ה-workers של WireGuard.
+
+כברירת מחדל נעשה שימוש במספר ה-CPU.
+
+#### mtu
+
+ה-MTU של WireGuard.
+
+אם השדה ריק, ייעשה שימוש ב-1408.
+
+#### network
+
+הרשת המופעלת
+
+אחד מ-`tcp` `udp`.
+
+שתיהן מופעלות כברירת מחדל.
+
+### שדות חיוג [#dial-fields]
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).

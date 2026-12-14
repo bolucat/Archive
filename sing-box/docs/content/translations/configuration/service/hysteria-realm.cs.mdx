@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Hysteria Realm je zprostředkovatelská služba (rendezvous) pro procházení NAT v protokolu Hysteria2.
+
+Servery Hysteria2 za NAT se registrují na realm prostřednictvím příchozího pole [`realm`](/configuration/inbound/hysteria2/#realm) a klienti se k nim přes realm připojují prostřednictvím odchozího pole [`realm`](/configuration/outbound/hysteria2/#realm).
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // Pole naslouchání
+
+  "tls": {},
+
+  ... // Pole HTTP2
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### Pole naslouchání [#listen-fields]
+
+Podrobnosti viz [Pole naslouchání](/configuration/shared/listen/).
+
+### Pole HTTP2 [#http2-fields]
+
+Podrobnosti viz [Pole HTTP2](/configuration/shared/http2/).
+
+### Pole [#fields]
+
+#### tls
+
+Konfigurace TLS, viz [TLS](/configuration/shared/tls/#inbound).
+
+Pokud je nakonfigurováno, realm obsluhuje HTTP/2 přes TLS; jinak prostý HTTP/1.1.
+
+#### users
+
+**Povinné**
+
+Oprávnění uživatelé.
+
+#### users.name
+
+**Povinné**
+
+Uživatelské jméno používané v protokolech a jako klíč kvóty.
+
+#### users.token
+
+**Povinné**
+
+Bearer token předávaný příchozími a odchozími spojeními Hysteria2 prostřednictvím hlavičky `Authorization: Bearer <token>`.
+
+#### users.max_realms
+
+Maximální počet slotů realm, které může tento uživatel souběžně držet.

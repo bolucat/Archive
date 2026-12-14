@@ -1,0 +1,60 @@
+---
+title: VMess
+---
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-in",
+
+  ... // Πεδία Listen
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "alterId": 0
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Πεδία Listen [#listen-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Listen](/configuration/shared/listen/).
+
+### Πεδία [#fields]
+
+#### users
+
+**Υποχρεωτικό**
+
+Χρήστες VMess.
+
+| Alter ID | Περιγραφή                               |
+|----------|-----------------------------------------|
+| 0        | Απενεργοποίηση παλαιού πρωτοκόλλου      |
+| > 0      | Ενεργοποίηση παλαιού πρωτοκόλλου        |
+
+<Callout type="warn">
+
+Η υποστήριξη παλαιού πρωτοκόλλου (έλεγχος ταυτότητας VMess MD5) παρέχεται μόνο για λόγους συμβατότητας· δεν συνιστάται η χρήση alterId > 1.
+
+</Callout>
+
+#### tls
+
+Ρυθμίσεις TLS, δείτε το [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Για λεπτομέρειες, ανατρέξτε στην [Πολυπλεξία](/configuration/shared/multiplex/#inbound).
+
+#### transport
+
+Διαμόρφωση V2Ray Transport, δείτε το [V2Ray Transport](/configuration/shared/v2ray-transport/).

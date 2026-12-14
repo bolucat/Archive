@@ -1,0 +1,90 @@
+---
+title: UDP cez TCP
+---
+
+<Callout type="warn">
+
+Ide o proprietárny protokol vytvorený SagerNet, ktorý nie je súčasťou shadowsocks.
+
+</Callout>
+
+Protokol UDP cez TCP slúži na prenos paketov UDP v TCP.
+
+### Štruktúra [#structure]
+
+```json
+{
+  "enabled": true,
+  "version": 2
+}
+```
+
+<Callout type="info">
+
+Ak verzia nie je zadaná, štruktúru možno nahradiť logickou hodnotou.
+
+</Callout>
+
+### Polia [#fields]
+
+#### enabled
+
+Zapne protokol UDP cez TCP.
+
+#### version
+
+Verzia protokolu, `1` alebo `2`.
+
+Predvolene sa používa 2.
+
+### Podpora v aplikáciách [#application-support]
+
+| Projekt | UoT v1 | UoT v2 |
+|---|---|---|
+| sing-box | v0 (2022/08/11) | v1.2-beta9 |
+| Clash.Meta | v1.12.0 (2022/07/02) | v1.14.3 (2023/03/31) |
+| Shadowrocket | v2.2.12 (2022/08/13) | / |
+
+### Podrobnosti protokolu [#protocol-details]
+
+#### Protokol verzie 1 [#protocol-version-1]
+
+Klient si od proxy protokolu vyššej vrstvy vyžiada magickú adresu, ktorá požiadavku označí: `sp.udp-over-tcp.arpa`
+
+#### Formát streamu [#stream-format]
+
+| ATYP | adresa | port | dĺžka | údaje |
+|---|---|---|---|---|
+| u8 | premenlivá | u16be | u16be | premenlivá |
+
+**ATYP / adresa / port**: používa formát adresy SOCKS, ale s inými typmi adries:
+
+| ATYP | Typ adresy |
+|---|---|
+| `0x00` | Adresa IPv4 |
+| `0x01` | Adresa IPv6 |
+| `0x02` | Doménové meno |
+
+#### Protokol verzie 2 [#protocol-version-2]
+
+Protokol verzie 2 používa novú magickú adresu: `sp.v2.udp-over-tcp.arpa`
+
+##### Formát požiadavky [#request-format]
+
+| isConnect | ATYP | adresa | port |
+|---|---|---|---|
+| u8 | u8 | premenlivá | u16be |
+
+**isConnect**: nastavením na 1 označíte, že stream používa formát connect, 0 to vypne.
+
+**ATYP / adresa / port**: cieľ požiadavky, používa formát adresy SOCKS.
+
+##### Formát streamu connect [#connect-stream-format]
+
+| dĺžka | údaje |
+|---|---|
+| u16be | premenlivá |
+
+##### Formát streamu bez connect [#non-connect-stream-format]
+
+Rovnaký ako formát streamu v protokole verzie 1.

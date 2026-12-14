@@ -1,0 +1,130 @@
+---
+title: Hysteria
+---
+
+### Struttura [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-in",
+  
+  ... // Campi di ascolto
+
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+
+  "users": [
+    {
+      "name": "sekai",
+      "auth": "",
+      "auth_str": "password"
+    }
+  ],
+  
+  "tls": {},
+
+  ... // Campi QUIC
+
+  // Deprecati
+
+  "recv_window_conn": 0,
+  "recv_window_client": 0,
+  "max_conn_client": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### Campi di ascolto [#listen-fields]
+
+Consulta [Campi di ascolto](/configuration/shared/listen/) per i dettagli.
+
+### Campi [#fields]
+
+#### up, down
+
+**Obbligatorio**
+
+Formato: `[Intero] [Unità]`, ad es. `100 Mbps, 640 KBps, 2 Gbps`
+
+Unità supportate (distinzione tra maiuscole e minuscole, b = bit, B = byte, 8b=1B):
+
+    bps (bit al secondo)
+    Bps (byte al secondo)
+    Kbps (kilobit al secondo)
+    KBps (kilobyte al secondo)
+    Mbps (megabit al secondo)
+    MBps (megabyte al secondo)
+    Gbps (gigabit al secondo)
+    GBps (gigabyte al secondo)
+    Tbps (terabit al secondo)
+    TBps (terabyte al secondo)
+
+#### up_mbps, down_mbps
+
+**Obbligatorio**
+
+`up, down` in Mbps.
+
+#### obfs
+
+Password di offuscamento.
+
+#### users
+
+Utenti Hysteria.
+
+#### users.auth
+
+Password di autenticazione, in base64.
+
+#### users.auth_str
+
+Password di autenticazione.
+
+#### tls
+
+**Obbligatorio**
+
+Configurazione TLS, vedi [TLS](/configuration/shared/tls/#inbound).
+
+### Campi QUIC [#quic-fields]
+
+Consulta [Campi QUIC](/configuration/shared/quic/) per i dettagli.
+
+### Campi deprecati [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="Deprecato in sing-box 1.14.0">
+
+Usa invece il campo QUIC `stream_receive_window`.
+
+</Callout>
+
+#### recv_window_client
+
+<Callout type="error" title="Deprecato in sing-box 1.14.0">
+
+Usa invece il campo QUIC `connection_receive_window`.
+
+</Callout>
+
+#### max_conn_client
+
+<Callout type="error" title="Deprecato in sing-box 1.14.0">
+
+Usa invece il campo QUIC `max_concurrent_streams`.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="Deprecato in sing-box 1.14.0">
+
+Usa invece il campo QUIC `disable_path_mtu_discovery`.
+
+</Callout>

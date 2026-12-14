@@ -1,0 +1,124 @@
+---
+title: ฟิลด์ DNS01 Challenge
+---
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.14.0">
+
+- ➕ [ttl](#ttl)
+- ➕ [propagation_delay](#propagation_delay)
+- ➕ [propagation_timeout](#propagation_timeout)
+- ➕ [resolvers](#resolvers)
+- ➕ [override_domain](#override_domain)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.13.0">
+
+- ➕ [alidns.security_token](#security_token)
+- ➕ [cloudflare.zone_token](#zone_token)
+- ➕ [acmedns](#acme-dns)
+
+</Callout>
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "ttl": "",
+  "propagation_delay": "",
+  "propagation_timeout": "",
+  "resolvers": [],
+  "override_domain": "",
+  "provider": "",
+
+  ... // ฟิลด์ผู้ให้บริการ
+}
+```
+
+### ฟิลด์ [#fields]
+
+#### ttl
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+ค่า TTL ของเรคคอร์ด TXT ชั่วคราวที่ใช้สำหรับ DNS challenge
+
+#### propagation_delay
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+ระยะเวลาที่รอหลังจากสร้างเรคคอร์ด challenge ก่อนเริ่มตรวจสอบการเผยแพร่
+
+#### propagation_timeout
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+ระยะเวลาสูงสุดที่รอให้เรคคอร์ด challenge เผยแพร่
+
+ตั้งค่าเป็น `-1` เพื่อปิดใช้งานการตรวจสอบการเผยแพร่
+
+#### resolvers
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+DNS resolver ที่ต้องการใช้สำหรับการตรวจสอบการเผยแพร่ DNS
+
+#### override_domain
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+แทนที่ชื่อโดเมนที่ใช้สำหรับเรคคอร์ด DNS challenge
+
+มีประโยชน์เมื่อ `_acme-challenge` ถูกมอบหมายไปยังโซนอื่น
+
+#### provider
+
+ผู้ให้บริการ DNS ดูฟิลด์เฉพาะของผู้ให้บริการด้านล่าง
+
+### ฟิลด์ผู้ให้บริการ [#provider-fields]
+
+#### Alibaba Cloud DNS
+
+```json
+{
+  "provider": "alidns",
+  "access_key_id": "",
+  "access_key_secret": "",
+  "region_id": "",
+  "security_token": ""
+}
+```
+
+##### security_token
+
+Security Token สำหรับข้อมูลประจำตัวชั่วคราวของ STS
+
+#### Cloudflare
+
+```json
+{
+  "provider": "cloudflare",
+  "api_token": "",
+  "zone_token": ""
+}
+```
+
+##### zone_token
+
+โทเคน API เสริมที่มีสิทธิ์ `Zone:Read`
+
+เมื่อระบุไว้ จะช่วยให้สามารถจำกัดขอบเขตของ `api_token` ไว้เฉพาะโซนเดียวได้
+
+#### ACME-DNS
+
+```json
+{
+  "provider": "acmedns",
+  "username": "",
+  "password": "",
+  "subdomain": "",
+  "server_url": ""
+}
+```
+
+ดูรายละเอียดที่ [ACME-DNS](https://github.com/joohoi/acme-dns)

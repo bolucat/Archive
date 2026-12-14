@@ -1,0 +1,162 @@
+---
+title: ACME
+---
+
+<Callout type="info" title="Perubahan dalam sing-box 1.14.0">
+
+- ➕ [account_key](#account_key)
+- ➕ [key_type](#key_type)
+- ➕ [profile](#profile)
+- ➕ [http_client](#http_client)
+
+</Callout>
+
+<Callout type="info">
+
+Tag binaan `with_acme` diperlukan.
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "acme",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "default_server_name": "",
+  "email": "",
+  "provider": "",
+  "account_key": "",
+  "disable_http_challenge": false,
+  "disable_tls_alpn_challenge": false,
+  "alternative_http_port": 0,
+  "alternative_tls_port": 0,
+  "external_account": {
+    "key_id": "",
+    "mac_key": ""
+  },
+  "dns01_challenge": {},
+  "key_type": "",
+  "profile": "",
+  "http_client": "" // atau {}
+}
+```
+
+### Medan [#fields]
+
+#### domain
+
+**Wajib**
+
+Senarai domain.
+
+#### data_directory
+
+Direktori untuk menyimpan data ACME.
+
+`$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic` akan digunakan jika kosong.
+
+#### default_server_name
+
+Nama pelayan yang digunakan semasa memilih sijil jika medan ServerName ClientHello kosong.
+
+#### email
+
+Alamat e-mel yang digunakan semasa mencipta atau memilih akaun pelayan ACME sedia ada.
+
+#### provider
+
+Penyedia CA ACME untuk digunakan.
+
+| Nilai                   | Penyedia      |
+|-------------------------|---------------|
+| `letsencrypt` (lalai) | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | Tersuai       |
+
+Apabila `provider` ialah `zerossl`, sing-box akan meminta kelayakan EAB ZeroSSL secara automatik jika `email` ditetapkan dan
+`external_account` kosong.
+
+Apabila `provider` ialah `zerossl`, sekurang-kurangnya satu daripada `external_account`, `email` atau `account_key` diperlukan.
+
+#### account_key
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Kunci peribadi berkod PEM bagi akaun ACME sedia ada.
+
+#### disable_http_challenge
+
+Nyahaktifkan semua cabaran HTTP.
+
+#### disable_tls_alpn_challenge
+
+Nyahaktifkan semua cabaran TLS-ALPN.
+
+#### alternative_http_port
+
+Port alternatif untuk cabaran HTTP ACME; jika tidak kosong, port ini akan digunakan sebagai ganti 80 untuk memulakan
+pendengar bagi cabaran HTTP.
+
+#### alternative_tls_port
+
+Port alternatif untuk cabaran TLS-ALPN ACME; sistem mesti memajukan port 443 ke port ini agar cabaran
+berjaya.
+
+#### external_account
+
+EAB (External Account Binding) mengandungi maklumat yang diperlukan untuk mengikat atau memetakan akaun ACME kepada akaun lain yang dikenali
+oleh CA.
+
+Pengikatan akaun luaran digunakan untuk mengaitkan akaun ACME dengan akaun sedia ada dalam sistem bukan ACME, seperti
+pangkalan data pelanggan CA.
+
+Untuk mendayakan pengikatan akaun ACME, CA yang mengendalikan pelayan ACME perlu memberikan kunci MAC dan
+pengecam kunci kepada klien ACME menggunakan mekanisme di luar ACME. §7.3.4
+
+#### external_account.key_id
+
+Pengecam kunci.
+
+#### external_account.mac_key
+
+Kunci MAC.
+
+#### dns01_challenge
+
+Medan cabaran DNS01 ACME. Jika dikonfigurasi, kaedah cabaran lain akan dinyahaktifkan.
+
+Lihat [Medan Cabaran DNS01](/configuration/shared/dns01_challenge/) untuk butiran.
+
+#### key_type
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Jenis kunci peribadi untuk dijana bagi sijil baharu.
+
+| Nilai     | Jenis   |
+|-----------|---------|
+| `ed25519` | Ed25519 |
+| `p256`    | P-256   |
+| `p384`    | P-384   |
+| `rsa2048` | RSA     |
+| `rsa4096` | RSA     |
+
+#### profile
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Profil ACME untuk digunakan bagi pengeluaran sijil.
+
+Apabila kosong dan `provider` ialah Let's Encrypt, `shortlived` akan digunakan secara automatik jika mana-mana domain ialah alamat IP.
+
+#### http_client
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Klien HTTP untuk semua permintaan HTTP penyedia.
+
+Lihat [Medan Klien HTTP](/configuration/shared/http-client/) untuk butiran.

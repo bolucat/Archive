@@ -1,0 +1,62 @@
+---
+title: Introduzione
+---
+
+sing-box usa JSON per i file di configurazione.
+### Struttura [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {},
+  "dns": {},
+  "ntp": {},
+  "certificate": {},
+  "certificate_providers": [],
+  "http_clients": [],
+  "network_namespaces": [],
+  "endpoints": [],
+  "inbounds": [],
+  "outbounds": [],
+  "route": {},
+  "services": [],
+  "experimental": {}
+}
+```
+
+### Campi [#fields]
+
+| Chiave         | Formato                         |
+|----------------|---------------------------------|
+| `$schema`      | [JSON Schema](/configuration/schema/)        |
+| `log`          | [Log](/configuration/log/)                   |
+| `dns`          | [DNS](/configuration/dns/)                   |
+| `ntp`          | [NTP](/configuration/ntp/)                   |
+| `certificate`  | [Certificato](/configuration/certificate/)   |
+| `certificate_providers` | [Provider di certificati](/configuration/shared/certificate-provider/) |
+| `http_clients` | [Client HTTP](/configuration/shared/http-client/) |
+| `network_namespaces` | [Namespace di rete](/configuration/network-namespace/) |
+| `endpoints`    | [Endpoint](/configuration/endpoint/)         |
+| `inbounds`     | [In entrata](/configuration/inbound/)           |
+| `outbounds`    | [In uscita](/configuration/outbound/)         |
+| `route`        | [Instradamento](/configuration/route/)       |
+| `services`     | [Servizio](/configuration/service/)          |
+| `experimental` | [Sperimentale](/configuration/experimental/) |
+
+### Verifica [#check]
+
+```bash
+sing-box check
+```
+
+### Formattazione [#format]
+
+```bash
+sing-box format -w -c config.json -D config_directory
+```
+
+### Unione [#merge]
+
+```bash
+sing-box merge output.json -c config.json -D config_directory
+```

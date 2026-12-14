@@ -1,0 +1,43 @@
+---
+title: מרחב שמות רשת
+---
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+<Callout type="info">
+
+נתמך רק ב-Linux.
+
+</Callout>
+
+מרחבי שמות רשת מאפשרים ל-Inbounds ול-Outbounds לפעול בתוך מרחב שמות רשת נפרד של Linux,
+ומפנים אליהם לפי tag מתוך [tun](/configuration/inbound/tun/#netns),
+[שדות האזנה](/configuration/shared/listen/#netns) ו-[שדות חיוג](/configuration/shared/dial/#netns).
+
+### מבנה [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+סוג מרחב שמות הרשת; כברירת מחדל נעשה שימוש ב-`default`.
+
+| סוג       | פורמט                  |
+|-----------|------------------------|
+| `default` | [ברירת מחדל](/configuration/network-namespace/default/)  |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/)  |
+
+#### tag
+
+**חובה**
+
+ה-tag של מרחב שמות הרשת.

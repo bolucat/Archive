@@ -1,0 +1,224 @@
+---
+title: Camps d’escolta
+---
+
+<Callout type="info" title="Canvis a sing-box 1.14.0">
+
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Canvis a sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ⚠️ [tcp_keep_alive](#tcp_keep_alive)
+
+</Callout>
+
+<Callout type="info" title="Canvis a sing-box 1.12.0">
+
+- ➕ [netns](#netns)
+- ➕ [bind_interface](#bind_interface)
+- ➕ [routing_mark](#routing_mark)
+- ➕ [reuse_addr](#reuse_addr)
+
+</Callout>
+
+<Callout type="info" title="Canvis a sing-box 1.11.0">
+
+- ⏳ [sniff](#sniff)
+- ⏳ [sniff_override_destination](#sniff_override_destination)
+- ⏳ [sniff_timeout](#sniff_timeout)
+- ⏳ [domain_strategy](#domain_strategy)
+- ⏳ [udp_disable_domain_unmapping](#udp_disable_domain_unmapping)
+
+</Callout>
+
+### Estructura [#structure]
+
+```json
+{
+  "listen": "",
+  "listen_port": 0,
+  "bind_interface": "",
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+  "udp_timeout": "",
+  "detour": "",
+
+  // Obsolets
+  
+  "sniff": false,
+  "sniff_override_destination": false,
+  "sniff_timeout": "",
+  "domain_strategy": "",
+  "udp_disable_domain_unmapping": false
+}
+```
+
+### Camps [#fields]
+
+#### listen
+
+**Obligatori**
+
+Adreça d’escolta.
+
+#### listen_port
+
+Port d’escolta.
+
+#### bind_interface
+
+La interfície de xarxa a la qual s’enllaça.
+
+#### routing_mark
+
+<Callout type="info">
+
+Només compatible amb Linux.
+
+</Callout>
+
+Defineix la marca d’encaminament de netfilter.
+
+S’admeten enters (p. ex. `1234`) i cadenes hexadecimals (p. ex. `"0x1234"`).
+
+#### reuse_addr
+
+Reutilitza l’adreça de l’oient.
+
+#### netns
+
+<Callout type="info">
+
+Només compatible amb Linux.
+
+</Callout>
+
+Defineix l’espai de noms de xarxa, pel nom o pel camí.
+
+Des de sing-box 1.14.0, també es pot utilitzar l’etiqueta d’un [espai de noms de xarxa](/configuration/network-namespace/).
+
+#### tcp_fast_open
+
+Activa TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Requereix Go 1.21.
+
+</Callout>
+
+Activa TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Desactiva el keep alive de TCP.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+El valor per defecte ha canviat de `10m` a `5m`.
+
+</Callout>
+
+Període inicial del keep alive de TCP.
+
+Per defecte s’utilitza `5m`.
+
+#### tcp_keep_alive_interval
+
+Interval del keep alive de TCP.
+
+Per defecte s’utilitza `75s`.
+
+#### udp_fragment
+
+Activa la fragmentació UDP.
+
+#### udp_timeout
+
+Temps de caducitat del NAT UDP.
+
+Per defecte s’utilitza `5m`.
+
+#### detour
+
+Si es defineix, les connexions es reenvien a l’entrada especificada.
+
+Requereix que l’entrada de destinació ho admeti; consulta [Injectable](/configuration/inbound/#fields).
+
+#### sniff
+
+<Callout type="error" title="Obsolet a sing-box 1.11.0">
+
+Els camps d’entrada són obsolets i s’eliminaran a sing-box 1.13.0; consulta [Migració](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Activa la detecció de protocol (sniffing).
+
+Consulta [Detecció de protocols](/configuration/route/sniff/) per a més detalls.
+
+#### sniff_override_destination
+
+<Callout type="error" title="Obsolet a sing-box 1.11.0">
+
+Els camps d’entrada són obsolets i s’eliminaran a sing-box 1.13.0.
+
+</Callout>
+
+Substitueix l’adreça de destinació de la connexió pel domini detectat.
+
+Si el nom de domini no és vàlid (com en el cas de tor), no funciona.
+
+#### sniff_timeout
+
+<Callout type="error" title="Obsolet a sing-box 1.11.0">
+
+Els camps d’entrada són obsolets i s’eliminaran a sing-box 1.13.0; consulta [Migració](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Temps d’espera de la detecció.
+
+Per defecte s’utilitza `300ms`.
+
+#### domain_strategy
+
+<Callout type="error" title="Obsolet a sing-box 1.11.0">
+
+Els camps d’entrada són obsolets i s’eliminaran a sing-box 1.13.0; consulta [Migració](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Un de `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+Si es defineix, el nom de domini sol·licitat es resol a IP abans de l’encaminament.
+
+Si `sniff_override_destination` és efectiu, el seu valor s’utilitza com a alternativa.
+
+#### udp_disable_domain_unmapping
+
+<Callout type="error" title="Obsolet a sing-box 1.11.0">
+
+Els camps d’entrada són obsolets i s’eliminaran a sing-box 1.13.0; consulta [Migració](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Si s’activa, per a les sol·licituds UDP del servidor intermediari adreçades a un domini,
+la resposta envia l’adreça original del paquet en lloc del domini assignat.
+
+Aquesta opció serveix per a la compatibilitat amb clients
+que no admeten rebre paquets UDP amb adreces de domini, com ara Surge.

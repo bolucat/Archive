@@ -1,0 +1,138 @@
+---
+title: Naive
+---
+
+### संरचना [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-out",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "sekai",
+  "password": "password",
+  "insecure_concurrency": 0,
+  "extra_headers": {},
+  "stream_receive_window": "",
+  "udp_over_tcp": false | {},
+  "quic": false,
+  "quic_congestion_control": "",
+  "quic_session_receive_window": "",
+  "tls": {},
+
+  ... // डायल फ़ील्ड
+}
+```
+
+<Callout type="warn" title="प्लैटफ़ॉर्म समर्थन">
+
+NaiveProxy आउटबाउंड केवल Apple प्लैटफ़ॉर्म, Android, Windows और कुछ Linux बिल्ड पर उपलब्ध है।
+
+**आधिकारिक रिलीज़ बिल्ड वेरिएंट :**
+
+| बिल्ड वेरिएंट | प्लैटफ़ॉर्म | विवरण |
+|---------------|-----------|-------------|
+| (कोई सफ़िक्स नहीं) | Linux amd64/arm64 | purego बिल्ड, `libcronet.so` शामिल |
+| `-glibc` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | CGO बिल्ड, glibc के साथ डायनामिक रूप से लिंक्ड, glibc >= 2.31 ज़रूरी (loong64: >= 2.36) |
+| `-musl` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | CGO बिल्ड, musl के साथ स्टैटिक रूप से लिंक्ड |
+| (कोई सफ़िक्स नहीं) | Windows amd64/arm64 | purego बिल्ड, `libcronet.dll` शामिल |
+
+Linux के लिए, अपने डिस्ट्रीब्यूशन के libc प्रकार के आधार पर glibc या musl वेरिएंट चुनें।
+
+**रनटाइम आवश्यकताएँ :**
+
+- **Linux purego**: `libcronet.so` sing-box बाइनरी वाली ही डायरेक्टरी में या सिस्टम लाइब्रेरी पाथ में होनी चाहिए
+- **Windows**: `libcronet.dll` `sing-box.exe` वाली ही डायरेक्टरी में या `PATH` में सूचीबद्ध किसी डायरेक्टरी में होनी चाहिए
+
+स्वयं बिल्ड की गई बाइनरी के लिए, [सोर्स से बिल्ड करें](/installation/build-from-source/#with_naive_outbound) देखें।
+
+</Callout>
+
+### फ़ील्ड [#fields]
+
+#### server
+
+**ज़रूरी**
+
+सर्वर का एड्रेस।
+
+#### server_port
+
+**ज़रूरी**
+
+सर्वर का पोर्ट।
+
+#### username
+
+प्रमाणीकरण यूज़रनेम।
+
+#### password
+
+प्रमाणीकरण पासवर्ड।
+
+#### insecure_concurrency
+
+समानांतर टनल कनेक्शन की संख्या। कई कनेक्शन ट्रैफ़िक विश्लेषण के ज़रिए टनलिंग का पता लगाना आसान बना देते हैं, जो ट्रैफ़िक विश्लेषण का प्रतिरोध करने के NaiveProxy के डिज़ाइन उद्देश्य के विपरीत है।
+
+#### extra_headers
+
+HTTP रिक्वेस्ट में भेजने के लिए अतिरिक्त हेडर।
+
+#### stream_receive_window
+
+फ़्लो कंट्रोल विंडो।
+
+`quic` चालू होने पर, यह शुरुआती QUIC स्ट्रीम रिसीव विंडो सेट करता है, और डिफ़ॉल्ट रूप से `6 MB` इस्तेमाल होता है।
+
+वरना, यह HTTP/2 सत्र रिसीव विंडो सेट करता है, स्ट्रीम रिसीव विंडो इसकी आधी सेट होती है, और डिफ़ॉल्ट रूप से iOS पर `4 MB`, अन्य प्लैटफ़ॉर्म पर `128 MB` इस्तेमाल होता है।
+
+#### udp_over_tcp
+
+UDP over TCP प्रोटोकॉल सेटिंग्स।
+
+विवरण के लिए [UDP Over TCP](/configuration/shared/udp-over-tcp/) देखें।
+
+#### quic
+
+HTTP/2 के बजाय QUIC इस्तेमाल करें।
+
+#### quic_congestion_control
+
+QUIC कंजेशन कंट्रोल एल्गोरिदम।
+
+| एल्गोरिदम | विवरण |
+|-----------|-------------|
+| `bbr` | BBR |
+| `bbr2` | BBRv2 |
+| `cubic` | CUBIC |
+| `reno` | New Reno |
+
+डिफ़ॉल्ट रूप से `cubic` इस्तेमाल होता है (Chromium का डिफ़ॉल्ट, जिस पर NaiveProxy आधारित है)।
+
+#### quic_session_receive_window
+
+<Callout type="info">
+
+केवल `quic` चालू होने पर इस्तेमाल होता है।
+
+</Callout>
+
+शुरुआती QUIC सत्र रिसीव विंडो।
+
+डिफ़ॉल्ट रूप से `15 MB` इस्तेमाल होता है।
+
+#### tls
+
+**ज़रूरी**
+
+TLS कॉन्फ़िगरेशन, [TLS](/configuration/shared/tls/#outbound) देखें।
+
+केवल `server_name`, `certificate`, `certificate_path` और `ech` समर्थित हैं।
+
+सेल्फ़-साइन्ड सर्टिफ़िकेट ट्रैफ़िक व्यवहार को काफ़ी बदल देते हैं, जो ट्रैफ़िक विश्लेषण का प्रतिरोध करने के NaiveProxy के डिज़ाइन उद्देश्य के विपरीत है, और इन्हें प्रोडक्शन में इस्तेमाल नहीं किया जाना चाहिए।
+
+### डायल फ़ील्ड [#dial-fields]
+
+विवरण के लिए [डायल फ़ील्ड](/configuration/shared/dial/) देखें।

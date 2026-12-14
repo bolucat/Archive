@@ -1,0 +1,60 @@
+---
+title: ShadowTLS
+---
+
+### 구조
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "tls": {},
+
+  ... // 다이얼 필드
+}
+```
+
+### 필드
+
+#### server
+
+**필수**
+
+서버 주소입니다.
+
+#### server_port
+
+**필수**
+
+서버 포트입니다.
+
+#### version
+
+ShadowTLS 프로토콜 버전입니다.
+
+| 값            | 프로토콜 버전                                                                             |
+|---------------|-----------------------------------------------------------------------------------------|
+| `1`(기본값)    | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2`           | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3`           | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+비밀번호를 설정합니다.
+
+ShadowTLS v2/v3 프로토콜에서만 사용할 수 있습니다.
+
+#### tls
+
+**필수**
+
+TLS 설정입니다. [TLS](/configuration/shared/tls/#아웃바운드)를 참조하세요.
+
+### 다이얼 필드
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/)를 참조하세요.

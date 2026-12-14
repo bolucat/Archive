@@ -1,0 +1,100 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+sing-box API 服務是用於觀察與控制執行中的 sing-box 實例的 gRPC 伺服器。
+
+可透過 iOS、macOS 與 Android 上的 [sing-box 圖形介面用戶端](/clients/)（經由「遙距控制」功能），或
+[sing-box 儀表板](https://github.com/SagerNet/sing-box-dashboard) 存取。
+
+伺服器也接受 [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md) 請求。
+
+### 結構
+
+```json
+{
+  "type": "api",
+  
+  ... // 監聽欄位
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // 或 {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### 監聽欄位
+
+請參閱[監聽欄位](/configuration/shared/listen/)以了解詳情。
+
+### 欄位
+
+#### secret
+
+API 的密鑰。
+
+用戶端透過標準的 `authorization: Bearer <secret>` gRPC 元數據標頭進行認證。
+
+若為空，則停用認證。
+
+#### access_control_allow_origin
+
+允許的 CORS 來源，若為空，則使用 `*`。
+
+#### access_control_allow_private_network
+
+允許從私人網絡存取。
+
+#### dashboard
+
+下載後透過 API 監聽器在 `/dashboard/` 提供的 Web 儀表板；其他瀏覽器請求會重新導向至該處。
+
+<Callout type="info">
+
+此物件可替換為布爾值（等同於 `{ "enabled": <bool> }`），或字串路徑（等同於 `{ "enabled": true, "path": "<string>" }`）。
+
+</Callout>
+
+##### enabled
+
+啟用儀表板。
+
+##### path
+
+存放儀表板檔案的目錄。
+
+預設使用工作目錄中的 `dashboard`。
+
+若目錄中包含並非由 sing-box 下載的檔案，這些檔案會按原樣提供。
+
+##### download_url
+
+儀表板壓縮檔（zip）的下載 URL。
+
+預設使用 `https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip`。
+
+##### http_client
+
+用於下載儀表板的 HTTP 用戶端。
+
+請參閱 [HTTP 用戶端欄位](/configuration/shared/http-client/)以了解詳情。
+
+##### update_interval
+
+儀表板的更新間隔。
+
+預設使用 `1d`。
+
+#### tls
+
+TLS 設定，請參閱 [TLS](/configuration/shared/tls/#入站)。

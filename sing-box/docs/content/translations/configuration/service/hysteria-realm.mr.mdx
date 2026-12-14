@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="sing-box 1.14.0 पासून" />
+
+Hysteria Realm ही Hysteria2 NAT ट्रॅव्हर्सलसाठी एक रँडेझवू सेवा आहे.
+
+NAT मागील Hysteria2 सर्व्हर [`realm`](/configuration/inbound/hysteria2/#realm) इनबाउंड फील्डद्वारे रेल्मवर नोंदणी करतात, आणि क्लायंट [`realm`](/configuration/outbound/hysteria2/#realm) आउटबाउंड फील्डद्वारे रेल्ममधून त्यांच्याशी कनेक्ट होतात.
+
+### रचना [#structure]
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // लिसन फील्ड
+
+  "tls": {},
+
+  ... // HTTP2 फील्ड
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### लिसन फील्ड [#listen-fields]
+
+तपशीलांसाठी [लिसन फील्ड](/configuration/shared/listen/) पहा.
+
+### HTTP2 फील्ड [#http2-fields]
+
+तपशीलांसाठी [HTTP2 फील्ड](/configuration/shared/http2/) पहा.
+
+### फील्ड [#fields]
+
+#### tls
+
+TLS कॉन्फिगरेशन, [TLS](/configuration/shared/tls/#inbound) पहा.
+
+कॉन्फिगर केल्यावर, रेल्म TLS वर HTTP/2 सर्व्ह करतो; अन्यथा साधे HTTP/1.1.
+
+#### users
+
+**आवश्यक**
+
+अधिकृत वापरकर्ते.
+
+#### users.name
+
+**आवश्यक**
+
+वापरकर्तानाव, लॉगमध्ये आणि कोटा की म्हणून वापरले जाते.
+
+#### users.token
+
+**आवश्यक**
+
+Hysteria2 इनबाउंड आणि आउटबाउंडद्वारे `Authorization: Bearer <token>` ने सादर केलेले Bearer टोकन.
+
+#### users.max_realms
+
+हा वापरकर्ता एकाच वेळी ठेवू शकणाऱ्या रेल्म स्लॉटची कमाल संख्या.

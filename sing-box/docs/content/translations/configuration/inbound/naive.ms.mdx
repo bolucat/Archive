@@ -1,0 +1,64 @@
+---
+title: Naive
+---
+
+<Callout type="info" title="Perubahan dalam sing-box 1.13.0">
+
+- ➕ [quic_congestion_control](#quic_congestion_control)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-in",
+  "network": "udp",
+
+  ... // Medan Dengar
+
+  "users": [
+    {
+      "username": "sekai",
+      "password": "password"
+    }
+  ],
+  "quic_congestion_control": "",
+  "tls": {}
+}
+```
+
+### Medan Dengar [#listen-fields]
+
+Lihat [Medan Dengar](/configuration/shared/listen/) untuk butiran.
+
+### Medan [#fields]
+
+#### network
+
+Rangkaian pendengaran, salah satu daripada `tcp` `udp`.
+
+Kedua-duanya jika kosong.
+
+#### users
+
+**Wajib**
+
+Pengguna Naive.
+
+#### quic_congestion_control
+
+Algoritma kawalan kesesakan QUIC.
+
+| Algoritma      | Perihalan                       |
+|----------------|---------------------------------|
+| `bbr`          | BBR                             |
+| `cubic`        | CUBIC                           |
+| `reno`         | New Reno                        |
+
+`bbr` digunakan secara lalai.
+
+#### tls
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#inbound).

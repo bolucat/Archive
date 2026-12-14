@@ -1,0 +1,69 @@
+---
+title: DNS over HTTP3 (DoH3)
+---
+
+### Rakenne [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 443,
+        
+        "path": "",
+        "headers": {},
+        
+        "tls": {},
+        
+        // Dial-kentät
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Ero vanhaan H3-palvelimeen">
+
+* Vanha palvelin käyttää oletuksena oletus-outboundia, ellei detouria ole määritetty; uusi käyttää dialeria samoin kuin outbound, mikä vastaa oletuksena tyhjän direct-outboundin käyttämistä.
+* Vanha palvelin käyttää `address_resolver`- ja `address_strategy`-kenttiä palvelimen verkkotunnuksen selvittämiseen; uusi käyttää sen sijaan [Dial-kenttien](/configuration/shared/dial/) `domain_resolver`- ja `domain_strategy`-kenttiä.
+
+</Callout>
+
+### Kentät [#fields]
+
+#### server
+
+**Pakollinen**
+
+DNS-palvelimen osoite.
+
+Jos käytetään verkkotunnusta, myös `domain_resolver` on määritettävä IP-osoitteen selvittämistä varten.
+
+#### server_port
+
+DNS-palvelimen portti.
+
+Oletuksena käytetään arvoa `443`.
+
+#### path
+
+DNS-palvelimen polku.
+
+Oletuksena käytetään arvoa `/dns-query`.
+
+#### headers
+
+DNS-palvelimelle lähetettävät lisäotsakkeet.
+
+#### tls
+
+TLS-määritykset, katso [TLS](/configuration/shared/tls/#outbound).
+
+### Dial-kentät [#dial-fields]
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/).

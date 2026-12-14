@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+### الهيكل [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### الحقول [#fields]
+
+#### endpoint
+
+**مطلوب**
+
+وسم [نقطة نهاية عميل OpenVPN](/configuration/endpoint/openvpn-client/).
+
+تُرسَل استعلامات DNS عبر نقطة النهاية إلى المحلّلات التي يدفعها خادم OpenVPN.
+
+يتم دعم خيارات `dns` الحديثة وكذلك الخيارات القديمة `dhcp-option DNS`/`DNS6` و`DOMAIN-ROUTE`. الخيار `dnssec yes` غير مدعوم.
+
+#### accept_default_resolvers
+
+استخدام المحلّلات المدفوعة للاستعلامات التي لا تطابق `resolve-domains` أو `DOMAIN-ROUTE` أو لاحقة نطاق بحث مدفوعة.
+
+عند التعطيل، تُرجع الاستعلامات غير المطابقة `NXDOMAIN`.
+
+#### accept_search_domain
+
+عند التفعيل وتوفر نطاقات بحث مدفوعة، يُعاد تجربة الاستعلامات ذات التسمية الواحدة (مثل `intranet`) مع كل نطاق بحث حتى يتم حل أحدها.
+
+إذا لم يتوفر أي نطاق بحث، يتبع الاستعلام الأصلي ذو التسمية الواحدة السلوك العادي للمحلّل الافتراضي.
+
+### مثال [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

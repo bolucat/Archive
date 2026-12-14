@@ -1,0 +1,86 @@
+---
+title: VLESS
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "flow": "xtls-rprx-vision",
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "multiplex": {},
+  "transport": {},
+
+  ... // Polja za povezovanje
+}
+```
+
+### Polja [#fields]
+
+#### server
+
+**Obvezno**
+
+Naslov strežnika.
+
+#### server_port
+
+**Obvezno**
+
+Vrata strežnika.
+
+#### uuid
+
+**Obvezno**
+
+ID uporabnika VLESS.
+
+#### flow
+
+Podprotokol VLESS.
+
+Razpoložljive vrednosti:
+
+* `xtls-rprx-vision`
+
+#### network
+
+Omogočeno omrežje.
+
+Eno izmed `tcp` `udp`.
+
+Privzeto sta omogočeni obe.
+
+#### tls
+
+Konfiguracija TLS, glejte [TLS](/configuration/shared/tls/#outbound).
+
+#### packet_encoding
+
+Kodiranje paketov UDP; privzeto se uporablja `xudp`.
+
+| Kodiranje | Opis |
+|---|---|
+| (brez) | Onemogočeno |
+| packetaddr | Podprto v v2ray 5+ |
+| xudp | Podprto v xray |
+
+#### multiplex
+
+Podrobnosti so v [Multiplex](/configuration/shared/multiplex/#outbound).
+
+#### transport
+
+Konfiguracija prenosa V2Ray, glejte [Prenos V2Ray](/configuration/shared/v2ray-transport/).
+
+### Polja za povezovanje [#dial-fields]
+
+Podrobnosti so v [Polja za povezovanje](/configuration/shared/dial/).

@@ -1,0 +1,36 @@
+---
+title: ਐਂਡਪੁਆਇੰਟ
+---
+
+ਐਂਡਪੁਆਇੰਟ ਇੱਕ ਅਜਿਹਾ ਪ੍ਰੋਟੋਕੋਲ ਹੈ ਜਿਸ ਵਿੱਚ ਇਨਬਾਊਂਡ ਅਤੇ ਆਊਟਬਾਊਂਡ ਦੋਵੇਂ ਵਿਵਹਾਰ ਹੁੰਦੇ ਹਨ।
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### ਫ਼ੀਲਡ [#fields]
+
+| ਕਿਸਮ             | ਫ਼ਾਰਮੈਟ                                 |
+|------------------|-----------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)               |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)               |
+| `openconnect`    | [OpenConnect ਕਲਾਇੰਟ](/configuration/endpoint/openconnect/)    |
+| `openvpn-client` | [OpenVPN ਕਲਾਇੰਟ](/configuration/endpoint/openvpn-client/)     |
+| `openvpn-server` | [OpenVPN ਸਰਵਰ](/configuration/endpoint/openvpn-server/)     |
+| `ikev2-client`   | [IKEv2 ਕਲਾਇੰਟ](/configuration/endpoint/ikev2-client/)         |
+| `ikev2-server`   | [IKEv2 ਸਰਵਰ](/configuration/endpoint/ikev2-server/)         |
+| `masque-client`  | [MASQUE ਕਲਾਇੰਟ](/configuration/endpoint/masque-client/)       |
+| `masque-server`  | [MASQUE ਸਰਵਰ](/configuration/endpoint/masque-server/)       |
+
+#### tag
+
+ਐਂਡਪੁਆਇੰਟ ਦਾ ਟੈਗ।

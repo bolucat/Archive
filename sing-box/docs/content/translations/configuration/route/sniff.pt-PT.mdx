@@ -1,0 +1,38 @@
+---
+title: Deteção de protocolo
+---
+
+<Callout type="info" title="Alterações no sing-box 1.10.0">
+
+➕ Deteção do tipo de cliente QUIC  
+➕ Suporte para Chromium em QUIC  
+➕ Suporte para BitTorrent  
+➕ Suporte para DTLS  
+➕ Suporte para SSH  
+➕ Suporte para RDP
+
+</Callout>
+
+A ação de regra de encaminhamento [`sniff`](/configuration/route/rule_action/#sniff) deteta o protocolo e o nome de domínio (se existir) da ligação.
+
+#### Protocolos suportados
+
+|  Rede   |  Protocolo   | Nome de domínio | Cliente      |
+|:-------:|:------------:|:-----------:|:----------------:|
+|   TCP   |    `http`    |    Host     |        /         |
+|   TCP   |    `tls`     | Nome do servidor |        /         |
+|   UDP   |    `quic`    | Nome do servidor | Tipo de cliente QUIC |
+|   UDP   |    `stun`    |      /      |        /         |
+| TCP/UDP |    `dns`     |      /      |        /         |
+| TCP/UDP | `bittorrent` |      /      |        /         |
+|   UDP   |    `dtls`    |      /      |        /         |
+|   TCP   |    `ssh`     |      /      | Nome do cliente SSH |
+|   TCP   |    `rdp`     |      /      |        /         |
+|   UDP   |    `ntp`     |      /      |        /         |
+
+|       Cliente QUIC       |    Tipo    |
+|:------------------------:|:----------:|
+|     Chromium/Cronet      | `chromium` |
+| Safari/Apple Network API |  `safari`  |
+| Firefox / uquic firefox  | `firefox`  |
+|  quic-go / uquic chrome  | `quic-go`  |

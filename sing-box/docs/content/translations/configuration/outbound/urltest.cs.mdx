@@ -1,0 +1,53 @@
+---
+title: URLTest
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "urltest",
+  "tag": "auto",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "url": "",
+  "interval": "",
+  "tolerance": 0,
+  "idle_timeout": "",
+  "interrupt_exist_connections": false
+}
+```
+
+### Pole [#fields]
+
+#### outbounds
+
+**Povinné**
+
+Seznam tagů odchozích spojení k testování.
+
+#### url
+
+Testovaná URL. Pokud je prázdné, použije se `https://www.gstatic.com/generate_204`.
+
+#### interval
+
+Interval testů. Pokud je prázdné, použije se `3m`.
+
+#### tolerance
+
+Tolerance testu v milisekundách. Pokud je prázdné, použije se `50`.
+
+#### idle_timeout
+
+Časový limit nečinnosti. Pokud je prázdné, použije se `30m`.
+
+#### interrupt_exist_connections
+
+Přeruší existující spojení, když se změní vybrané odchozí spojení.
+
+Toto nastavení ovlivňuje pouze příchozí spojení, interní spojení budou přerušena vždy.

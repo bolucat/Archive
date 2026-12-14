@@ -1,0 +1,60 @@
+---
+title: Format sursă
+---
+
+<Callout type="info" title="Modificări în sing-box 1.14.0">
+
+➕ versiunea `5`
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.13.0">
+
+➕ versiunea `4`
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.11.0">
+
+➕ versiunea `3`
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.10.0">
+
+➕ versiunea `2`
+
+</Callout>
+
+### Structură [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### Compilare [#compile]
+
+Utilizați `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json` pentru a compila formatul sursă într-un set de reguli binar.
+
+### Câmpuri [#fields]
+
+#### version
+
+**Obligatoriu**
+
+Versiunea setului de reguli.
+
+* 1: sing-box 1.8.0: Versiunea inițială a setului de reguli.
+* 2: sing-box 1.10.0: Optimizarea consumului de memorie pentru regulile `domain_suffix` în seturile de reguli binare.
+* 3: sing-box 1.11.0: Adăugarea elementelor de regulă `network_type`, `network_is_expensive` și `network_is_constrained`.
+* 4: sing-box 1.13.0: Adăugarea elementelor de regulă `network_interface_address` și `default_interface_address`.
+* 5: sing-box 1.14.0: Adăugarea elementului de regulă `package_name_regex`.
+
+#### rules
+
+**Obligatoriu**
+
+Listă de [reguli fără antet](/configuration/rule-set/headless-rule/).

@@ -1,0 +1,60 @@
+---
+title: Šaltinio formatas
+---
+
+<Callout type="info" title="Pakeitimai sing-box 1.14.0 versijoje">
+
+➕ versija `5`
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.13.0 versijoje">
+
+➕ versija `4`
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.11.0 versijoje">
+
+➕ versija `3`
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.10.0 versijoje">
+
+➕ versija `2`
+
+</Callout>
+
+### Struktūra [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### Kompiliavimas [#compile]
+
+Naudokite `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json`, kad sukompiliuotumėte šaltinį į dvejetainį taisyklių rinkinį.
+
+### Laukai [#fields]
+
+#### version
+
+**Privaloma**
+
+Taisyklių rinkinio versija.
+
+* 1: sing-box 1.8.0: Pradinė taisyklių rinkinio versija.
+* 2: sing-box 1.10.0: Optimizuotas `domain_suffix` taisyklių atminties naudojimas dvejetainiuose taisyklių rinkiniuose.
+* 3: sing-box 1.11.0: Pridėti `network_type`, `network_is_expensive` ir `network_is_constrained` taisyklių elementai.
+* 4: sing-box 1.13.0: Pridėti `network_interface_address` ir `default_interface_address` taisyklių elementai.
+* 5: sing-box 1.14.0: Pridėtas `package_name_regex` taisyklės elementas.
+
+#### rules
+
+**Privaloma**
+
+[Taisyklių be antraštės](/configuration/rule-set/headless-rule/) sąrašas.

@@ -1,0 +1,90 @@
+---
+title: UDP over TCP
+---
+
+<Callout type="warn">
+
+Es handelt sich um ein proprietäres Protokoll von SagerNet, das nicht Teil von shadowsocks ist.
+
+</Callout>
+
+Das Protokoll UDP over TCP dient dazu, UDP-Pakete über TCP zu übertragen.
+
+### Struktur [#structure]
+
+```json
+{
+  "enabled": true,
+  "version": 2
+}
+```
+
+<Callout type="info">
+
+Die Struktur kann durch einen booleschen Wert ersetzt werden, wenn keine Version angegeben ist.
+
+</Callout>
+
+### Felder [#fields]
+
+#### enabled
+
+Aktiviert das Protokoll UDP over TCP.
+
+#### version
+
+Protokollversion, `1` oder `2`.
+
+Standardmäßig wird 2 verwendet.
+
+### Unterstützung in Anwendungen [#application-support]
+
+| Projekt      | UoT v1               | UoT v2               |
+|--------------|----------------------|----------------------|
+| sing-box     | v0 (2022/08/11)      | v1.2-beta9           |
+| Clash.Meta   | v1.12.0 (2022/07/02) | v1.14.3 (2023/03/31) |
+| Shadowrocket | v2.2.12 (2022/08/13) | /                    |
+
+### Protokolldetails [#protocol-details]
+
+#### Protokollversion 1 [#protocol-version-1]
+
+Der Client fordert beim übergeordneten Proxy-Protokoll die magische Adresse an, um die Anfrage zu kennzeichnen: `sp.udp-over-tcp.arpa`
+
+#### Stream-Format [#stream-format]
+
+| ATYP | Adresse  | Port  | Länge  | Daten    |
+|------|----------|-------|--------|----------|
+| u8   | variabel | u16be | u16be  | variabel |
+
+**ATYP / Adresse / Port**: Verwendet das SOCKS-Adressformat, jedoch mit anderen Adresstypen:
+
+| ATYP   | Adresstyp    |
+|--------|--------------|
+| `0x00` | IPv4-Adresse |
+| `0x01` | IPv6-Adresse |
+| `0x02` | Domainname   |
+
+#### Protokollversion 2 [#protocol-version-2]
+
+Protokollversion 2 verwendet eine neue magische Adresse: `sp.v2.udp-over-tcp.arpa`
+
+##### Anfrageformat [#request-format]
+
+| isConnect | ATYP | Adresse  | Port  |
+|-----------|------|----------|-------|
+| u8        | u8   | variabel | u16be |
+
+**isConnect**: Auf 1 setzen, um anzuzeigen, dass der Stream das connect-Format verwendet, auf 0 zum Deaktivieren.
+
+**ATYP / Adresse / Port**: Ziel der Anfrage im SOCKS-Adressformat.
+
+##### Connect-Stream-Format [#connect-stream-format]
+
+| Länge  | Daten    |
+|--------|----------|
+| u16be  | variabel |
+
+##### Nicht-Connect-Stream-Format [#non-connect-stream-format]
+
+Entspricht dem Stream-Format von Protokollversion 1.

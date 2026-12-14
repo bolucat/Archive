@@ -1,0 +1,201 @@
+---
+title: Trojan
+---
+
+Trojan پرکاربردترین پراکسی TLS ساخت چین است. می‌توان آن را در ترکیب‌های گوناگون استفاده کرد.
+
+| ترکیب پروتکل و پیاده‌سازی               | مشخصات                                                               | مقاوم در برابر شناسایی غیرفعال | مقاوم در برابر کاوش فعال |
+|-----------------------------------------|----------------------------------------------------------------------|---------------------------|-----------------------|
+| اصلی / trojan-gfw | [trojan-gfw.github.io](https://trojan-gfw.github.io/trojan/protocol) | ✅          | ✅      |
+| پیاده‌سازی پایهٔ Go | /                                                                    | ⚠️          | ✅      |
+| همراه با انتقال اختصاصی V2Ray | بدون تعریف رسمی                                                 | ⚠️          | ⚠️      |
+| با uTLS فعال | بدون تعریف رسمی                                                 | ❓           | ✅      |
+
+## تولیدکنندهٔ گذرواژه [#password-generator]
+
+<PasswordGenerator />
+
+## نمونهٔ سرور [#server-example]
+
+<Tabs items={["با گواهی محلی", "با ACME", "با ACME و Cloudflare API"]}>
+<Tab value="با گواهی محلی">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="با ACME">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="با ACME و Cloudflare API">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## نمونهٔ کلاینت [#client-example]
+
+<Tabs items={["با گواهی معتبر", "با گواهی خودامضا", "نادیده‌گرفتن تأیید گواهی"]}>
+<Tab value="با گواهی معتبر">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="با گواهی خودامضا">
+
+<Callout type="info" title="نکته">
+
+برای ادغام پیکربندی و گواهی در یک فایل از دستور `sing-box merge` استفاده کنید.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="نادیده‌گرفتن تأیید گواهی">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

@@ -1,0 +1,68 @@
+---
+title: Klien USB/IP
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Layanan Klien USB/IP mengimpor perangkat USB jarak jauh melalui [USB/IP](https://usbip.sourceforge.net/),
+yang diekspor oleh [Server USB/IP](/configuration/service/usbip-server/).
+
+Tersedia di Linux, Windows, dan macOS (macOS memerlukan build dengan CGO). Tidak tersedia di iOS.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "usbip-client",
+
+  ... // Field Dial
+
+  "server": "",
+  "server_port": 0,
+  "devices": []
+}
+```
+
+### Field Dial [#dial-fields]
+
+Lihat [Field Dial](/configuration/shared/dial/) untuk detailnya.
+
+Hanya `detour` yang berpengaruh.
+
+### Field [#fields]
+
+#### server
+
+**Wajib**
+
+Alamat `usbip-server` jarak jauh.
+
+#### server_port
+
+Port `usbip-server` jarak jauh. Defaultnya `3240`.
+
+#### devices
+
+Daftar pencocokan perangkat yang memilih perangkat jarak jauh mana yang akan diimpor. Jika kosong, semua perangkat yang diekspor
+akan diimpor.
+
+Format objek:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Field objek:
+
+- `bus_id`: ID bus USB, misalnya `1-2`.
+- `vendor_id`: ID vendor USB, berupa angka.
+- `product_id`: ID produk USB, berupa angka.
+- `serial`: Nomor seri perangkat.
+
+Dalam satu objek, semua field yang ditentukan harus cocok; beberapa objek digabungkan sebagai gabungan (union). Setidaknya
+satu field wajib diisi.

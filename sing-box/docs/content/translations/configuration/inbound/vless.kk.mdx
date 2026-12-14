@@ -1,0 +1,63 @@
+---
+title: VLESS
+---
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-in",
+
+  ... // Listen өрістері
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "flow": ""
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Listen өрістері [#listen-fields]
+
+Толығырақ: [Listen өрістері](/configuration/shared/listen/).
+
+### Өрістер [#fields]
+
+#### users
+
+**Міндетті**
+
+VLESS пайдаланушылары.
+
+#### users.uuid
+
+**Міндетті**
+
+VLESS пайдаланушы идентификаторы.
+
+#### users.flow
+
+VLESS қосалқы протоколы.
+
+Қолжетімді мәндер:
+
+* `xtls-rprx-vision`
+
+#### tls
+
+TLS конфигурациясы; қараңыз: [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Толығырақ: [Multiplex](/configuration/shared/multiplex/#inbound).
+
+#### transport
+
+V2Ray тасымалдау конфигурациясы; қараңыз: [V2Ray тасымалдауы](/configuration/shared/v2ray-transport/).

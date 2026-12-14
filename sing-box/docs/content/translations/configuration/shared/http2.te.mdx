@@ -1,0 +1,43 @@
+---
+title: HTTP2 ఫీల్డ్‌లు
+---
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### ఫీల్డ్‌లు [#fields]
+
+#### idle_timeout
+
+ఐడిల్ కనెక్షన్ టైమ్‌అవుట్, గోలాంగ్ Duration ఫార్మాట్‌లో.
+
+#### keep_alive_period
+
+కీప్ అలైవ్ వ్యవధి, గోలాంగ్ Duration ఫార్మాట్‌లో.
+
+#### stream_receive_window
+
+HTTP2 స్ట్రీమ్-లెవల్ ఫ్లో-కంట్రోల్ రిసీవ్ విండో పరిమాణం.
+
+మెమరీ సైజు ఫార్మాట్‌ను అంగీకరిస్తుంది, ఉదా. `"64 MB"`.
+
+#### connection_receive_window
+
+HTTP2 కనెక్షన్-లెవల్ ఫ్లో-కంట్రోల్ రిసీవ్ విండో పరిమాణం.
+
+మెమరీ సైజు ఫార్మాట్‌ను అంగీకరిస్తుంది, ఉదా. `"64 MB"`.
+
+#### max_concurrent_streams
+
+ఒక కనెక్షన్‌కు గరిష్ట ఏకకాల స్ట్రీమ్‌లు.

@@ -1,0 +1,43 @@
+---
+title: Geosite
+---
+
+<Callout type="error" title="sing-box 1.12.0 میں ہٹا دیا گیا">
+
+Geosite sing-box 1.8.0 میں فرسودہ ہو چکا ہے اور sing-box 1.12.0 میں ہٹا دیا گیا ہے، [منتقلی](/migration/#migrate-geosite-to-rule-sets) دیکھیں۔
+
+</Callout>
+
+### ساخت [#structure]
+
+```json
+{
+  "route": {
+    "geosite": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### فیلڈز [#fields]
+
+#### path
+
+sing-geosite ڈیٹا بیس کا پاتھ۔
+
+خالی ہونے پر `geosite.db` استعمال ہوگی۔
+
+#### download_url
+
+sing-geosite ڈیٹا بیس کا ڈاؤن لوڈ URL۔
+
+ڈیفالٹ `https://github.com/SagerNet/sing-geosite/releases/latest/download/geosite.db` ہے۔
+
+#### download_detour
+
+ڈیٹا بیس ڈاؤن لوڈ کرنے کے لیے آؤٹ باؤنڈ کا ٹیگ۔
+
+خالی ہونے پر ڈیفالٹ آؤٹ باؤنڈ استعمال ہوگا۔

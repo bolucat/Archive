@@ -1,0 +1,60 @@
+---
+title: VMess
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-in",
+
+  ... // Pola nasłuchiwania
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "alterId": 0
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Pola nasłuchiwania [#listen-fields]
+
+Szczegóły w sekcji [Pola nasłuchiwania](/configuration/shared/listen/).
+
+### Pola [#fields]
+
+#### users
+
+**Wymagane**
+
+Użytkownicy VMess.
+
+| Alter ID | Opis |
+|---|---|
+| 0 | Wyłącza starszy protokół |
+| > 0 | Włącza starszy protokół |
+
+<Callout type="warn">
+
+Obsługa starszego protokołu (uwierzytelnianie VMess MD5) jest zapewniona wyłącznie ze względów zgodności, nie zaleca się używania alterId > 1.
+
+</Callout>
+
+#### tls
+
+Konfiguracja TLS, zobacz [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Szczegóły w sekcji [Multipleksowanie](/configuration/shared/multiplex/#inbound).
+
+#### transport
+
+Konfiguracja transportu V2Ray, zobacz [V2Ray Transport](/configuration/shared/v2ray-transport/).

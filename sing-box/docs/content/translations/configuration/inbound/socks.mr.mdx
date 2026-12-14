@@ -1,0 +1,35 @@
+---
+title: SOCKS
+---
+
+`socks` इनबाउंड हा socks4, socks4a, socks5 सर्व्हर आहे.
+
+### रचना [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-in",
+
+  ... // लिसन फील्ड
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ]
+}
+```
+
+### लिसन फील्ड [#listen-fields]
+
+तपशीलांसाठी [लिसन फील्ड](/configuration/shared/listen/) पहा.
+
+### फील्ड [#fields]
+
+#### users
+
+SOCKS वापरकर्ते.
+
+रिकामे असल्यास कोणत्याही प्रमाणीकरणाची आवश्यकता नाही.

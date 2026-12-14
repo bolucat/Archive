@@ -1,0 +1,60 @@
+---
+title: Định dạng nguồn
+---
+
+<Callout type="info" title="Thay đổi trong sing-box 1.14.0">
+
+➕ phiên bản `5`
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.13.0">
+
+➕ phiên bản `4`
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.11.0">
+
+➕ phiên bản `3`
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.10.0">
+
+➕ phiên bản `2`
+
+</Callout>
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### Biên dịch [#compile]
+
+Sử dụng `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json` để biên dịch nguồn sang bộ quy tắc nhị phân.
+
+### Các trường [#fields]
+
+#### version
+
+**Bắt buộc**
+
+Phiên bản của bộ quy tắc.
+
+* 1: sing-box 1.8.0: Phiên bản bộ quy tắc đầu tiên.
+* 2: sing-box 1.10.0: Tối ưu mức sử dụng bộ nhớ của quy tắc `domain_suffix` trong bộ quy tắc nhị phân.
+* 3: sing-box 1.11.0: Thêm các mục quy tắc `network_type`, `network_is_expensive` và `network_is_constrained`.
+* 4: sing-box 1.13.0: Thêm các mục quy tắc `network_interface_address` và `default_interface_address`.
+* 5: sing-box 1.14.0: Thêm mục quy tắc `package_name_regex`.
+
+#### rules
+
+**Bắt buộc**
+
+Danh sách [Quy tắc không đầu](/configuration/rule-set/headless-rule/).

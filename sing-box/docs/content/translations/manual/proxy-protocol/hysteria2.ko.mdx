@@ -1,0 +1,219 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2는 QUIC 기반의 간단한 중국산 프로토콜입니다.
+가장 큰 특징은 Brutal로, 패킷 손실이 있어도 사용자가 정의한 대역폭을
+달성하려고 하는 혼잡 제어 알고리즘입니다.
+
+<Callout type="warn">
+
+GFW가 UDP 기반 프록시를 차단하는 경우는 드물지만, 이러한 프로토콜은 실제로 TCP 기반 프록시보다 훨씬 뚜렷한 특징을 가지고 있습니다.
+
+</Callout>
+
+| 사양                                                                      | 수동 탐지 저항 | 능동 프로브 저항 |
+|---------------------------------------------------------------------------|---------------------------|-----------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️          | ✅      |
+
+## 암호 생성기
+
+<PasswordGenerator />
+
+## 공식 Hysteria와의 차이점
+
+공식 프로그램은 **userpass**라는 인증 방식을 지원합니다.
+이는 본질적으로 `<username>:<password>` 조합을 실제 암호로 사용하는 것이며,
+sing-box는 이 별칭을 제공하지 않습니다.
+sing-box를 공식 프로그램과 함께 사용하려면 해당 조합을 실제 암호로 입력해야 합니다.
+
+## 서버 예시
+
+<Callout type="info">
+
+`up_mbps` 및 `down_mbps` 값을 서버의 실제 대역폭으로 바꾸십시오.
+
+</Callout>
+
+<Tabs items={["로컬 인증서 사용", "ACME 사용", "ACME 및 Cloudflare API 사용"]}>
+<Tab value="로컬 인증서 사용">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME 사용">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME 및 Cloudflare API 사용">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 클라이언트 예시
+
+<Callout type="info">
+
+`up_mbps` 및 `down_mbps` 값을 클라이언트의 실제 대역폭으로 바꾸십시오.
+
+</Callout>
+
+<Tabs items={["유효한 인증서 사용", "자체 서명 인증서 사용", "인증서 확인 무시"]}>
+<Tab value="유효한 인증서 사용">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="자체 서명 인증서 사용">
+
+<Callout type="info" title="팁">
+
+`sing-box merge` 명령을 사용하여 구성과 인증서를 하나의 파일로 병합할 수 있습니다.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="인증서 확인 무시">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

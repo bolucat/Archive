@@ -1,0 +1,30 @@
+---
+title: Πεδία QUIC
+---
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+### Δομή [#structure]
+
+```json
+{
+  "initial_packet_size": 0,
+  "disable_path_mtu_discovery": false,
+
+  ... // Πεδία HTTP2
+}
+```
+
+### Πεδία [#fields]
+
+#### initial_packet_size
+
+Αρχικό μέγεθος πακέτου QUIC.
+
+#### disable_path_mtu_discovery
+
+Απενεργοποίηση εντοπισμού path MTU του QUIC.
+
+### Πεδία HTTP2 [#http2-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία HTTP2](/configuration/shared/http2/).

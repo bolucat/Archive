@@ -1,0 +1,60 @@
+---
+title: ShadowTLS
+---
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "tls": {},
+
+  ... // فیلدهای Dial
+}
+```
+
+### فیلدها [#fields]
+
+#### server
+
+**الزامی**
+
+آدرس سرور.
+
+#### server_port
+
+**الزامی**
+
+پورت سرور.
+
+#### version
+
+نسخهٔ پروتکل ShadowTLS.
+
+| مقدار         | نسخهٔ پروتکل                                                                            |
+|---------------|-----------------------------------------------------------------------------------------|
+| `1` (پیش‌فرض) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2`           | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3`           | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+تنظیم گذرواژه.
+
+فقط در پروتکل ShadowTLS نسخهٔ v2/v3 در دسترس است.
+
+#### tls
+
+**الزامی**
+
+پیکربندی TLS؛ [TLS](/configuration/shared/tls/#outbound) را ببینید.
+
+### فیلدهای Dial [#dial-fields]
+
+برای جزئیات، [فیلدهای Dial](/configuration/shared/dial/) را ببینید.

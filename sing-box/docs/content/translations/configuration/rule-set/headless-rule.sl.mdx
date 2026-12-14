@@ -1,0 +1,344 @@
+---
+title: Pravilo brez glave
+---
+
+<Callout type="info" title="Spremembe v različici sing-box 1.14.0">
+
+- ➕ [package_name_regex](#package_name_regex)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="Spremembe v različici sing-box 1.13.0">
+
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="Spremembe v različici sing-box 1.11.0">
+
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "rules": [
+    {
+      "query_type": [
+        "A",
+        "HTTPS",
+        32768
+      ],
+      "network": [
+        "tcp"
+      ],
+      "domain": [
+        "test.com"
+      ],
+      "domain_suffix": [
+        ".cn"
+      ],
+      "domain_keyword": [
+        "test"
+      ],
+      "domain_regex": [
+        "^stun\\..+"
+      ],
+      "source_ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "source_port": [
+        12345
+      ],
+      "source_port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "port": [
+        80,
+        443
+      ],
+      "port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "process_name": [
+        "curl"
+      ],
+      "process_path": [
+        "/usr/bin/curl"
+      ],
+      "process_path_regex": [
+        "^/usr/bin/.+"
+      ],
+      "package_name": [
+        "com.termux"
+      ],
+      "package_name_regex": [
+        "^com\\.termux.*"
+      ],
+      "network_type": [
+        "wifi"
+      ],
+      "network_is_expensive": false,
+      "network_is_constrained": false,
+      "network_interface_address": {
+        "wifi": [
+          "2000::/3"
+        ]
+      },
+      "default_interface_address": [
+        "2000::/3"
+      ],
+      "wifi_ssid": [
+        "My WIFI"
+      ],
+      "wifi_bssid": [
+        "00:00:00:00:00:00"
+      ],
+      "invert": false
+    },
+    {
+      "type": "logical",
+      "mode": "and",
+      "rules": [],
+      "invert": false
+    }
+  ]
+}
+```
+
+<Callout type="info">
+
+Oznako polja JSON [] lahko izpustite, kadar vsebina vsebuje samo en element
+
+</Callout>
+
+### Privzeta polja [#default-fields]
+
+<Callout type="info">
+
+Privzeto pravilo uporablja naslednjo logiko ujemanja:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `ip_cidr`) &&  
+(`port` || `port_range`) &&  
+`source_ip_cidr` &&\
+(`source_port` || `source_port_range`) &&  
+`druga polja`
+
+</Callout>
+
+#### query_type
+
+<Callout type="info" title="Spremembe v različici sing-box 1.14.0">
+
+Kadar se pravilo DNS sklicuje na ta nabor pravil, to polje zdaj velja tudi,
+ko se pravilo DNS ujema pri notranjem razreševanju domene, ki
+ni usmerjeno na določen strežnik DNS. Glejte
+[Selitev](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Kadar se pravilo DNS sklicuje na nabor pravil, ki vsebuje to polje, to pravilo
+DNS v isti konfiguraciji DNS ni združljivo s starimi polji filtra naslovov
+v pravilih DNS, staro možnostjo dejanja pravila DNS `strategy`
+in staro postavko pravila DNS `rule_set_ip_cidr_accept_empty`.
+
+</Callout>
+
+Vrsta poizvedbe DNS. Vrednosti so lahko cela števila ali nizi imen vrst.
+
+#### network
+
+`tcp` ali `udp`.
+
+#### domain
+
+Ujema se s celotno domeno.
+
+#### domain_suffix
+
+Ujema se s pripono domene.
+
+#### domain_keyword
+
+Ujema se z domeno po ključni besedi.
+
+#### domain_regex
+
+Ujema se z domeno z regularnim izrazom.
+
+#### source_ip_cidr
+
+Ujema se z izvornim IP CIDR.
+
+#### ip_cidr
+
+<Callout type="info">
+
+`ip_cidr` je vzdevek za `source_ip_cidr`, kadar je v pravilih usmerjanja ali pravilih DNS omogočeno `rule_set_ipcidr_match_source`.
+
+</Callout>
+
+Ujema se z IP CIDR.
+
+#### source_port
+
+Ujema se z izvornimi vrati.
+
+#### source_port_range
+
+Ujema se z razponom izvornih vrat.
+
+#### port
+
+Ujema se z vrati.
+
+#### port_range
+
+Ujema se z razponom vrat.
+
+#### process_name
+
+<Callout type="info">
+
+Podprto samo v sistemih Linux, Windows in macOS.
+
+</Callout>
+
+Ujema se z imenom procesa.
+
+#### process_path
+
+<Callout type="info">
+
+Podprto samo v sistemih Linux, Windows in macOS.
+
+</Callout>
+
+Ujema se s potjo procesa.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Podprto samo v sistemih Linux, Windows in macOS.
+
+</Callout>
+
+Ujema se s potjo procesa z regularnim izrazom.
+
+#### package_name
+
+Ujema se z imenom paketa Android.
+
+#### package_name_regex
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Ujema se z imenom paketa Android z regularnim izrazom.
+
+#### network_type
+
+<Callout type="info">
+
+Podprto samo v grafičnih odjemalcih za Android in platforme Apple.
+
+</Callout>
+
+Ujema se z vrsto omrežja.
+
+Razpoložljive vrednosti: `wifi`, `cellular`, `ethernet` in `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Podprto samo v grafičnih odjemalcih za Android in platforme Apple.
+
+</Callout>
+
+Ujema se, če se omrežje šteje za merjeno (v sistemu Android) ali dražje,
+na primer mobilno omrežje ali osebna dostopna točka (na platformah Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Podprto samo v grafičnih odjemalcih za platforme Apple.
+
+</Callout>
+
+Ujema se, če je omrežje v načinu nizke porabe podatkov.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Podprto samo v grafičnih odjemalcih za Android in platforme Apple.
+
+</Callout>
+
+Ujema se z naslovom omrežnega vmesnika (enake vrednosti kot za `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Podprto samo v sistemih Linux, Windows in macOS.
+
+</Callout>
+
+Ujema se z naslovom privzetega vmesnika.
+
+#### wifi_ssid
+
+<Callout type="info">
+
+Podprto samo v grafičnih odjemalcih za Android in platforme Apple.
+
+</Callout>
+
+Ujema se z Wi-Fi SSID.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+Podprto samo v grafičnih odjemalcih za Android in platforme Apple.
+
+</Callout>
+
+Ujema se z Wi-Fi BSSID.
+
+#### invert
+
+Obrne rezultat ujemanja.
+
+### Logična polja [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**Obvezno**
+
+`and` ali `or`
+
+#### rules
+
+**Obvezno**
+
+Vključena pravila.

@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+`socks` آؤٹ باؤنڈ ایک socks4/socks4a/socks5 کلائنٹ ہے۔
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // ڈائل فیلڈز
+}
+```
+
+### فیلڈز [#fields]
+
+#### server
+
+**لازمی**
+
+سرور کا پتہ۔
+
+#### server_port
+
+**لازمی**
+
+سرور کا پورٹ۔
+
+#### version
+
+SOCKS ورژن، `4`، `4a` یا `5` میں سے کوئی ایک۔
+
+ڈیفالٹ طور پر SOCKS5 استعمال ہوتا ہے۔
+
+#### username
+
+SOCKS صارف نام۔
+
+#### password
+
+SOCKS5 پاس ورڈ۔
+
+#### network
+
+فعال نیٹ ورک
+
+`tcp` یا `udp` میں سے کوئی ایک۔
+
+ڈیفالٹ طور پر دونوں فعال ہیں۔
+
+#### udp_over_tcp
+
+UDP over TCP پروٹوکول سیٹنگز۔
+
+تفصیلات کے لیے [UDP Over TCP](/configuration/shared/udp-over-tcp/) دیکھیں۔
+
+### ڈائل فیلڈز [#dial-fields]
+
+تفصیلات کے لیے [ڈائل فیلڈز](/configuration/shared/dial/) دیکھیں۔

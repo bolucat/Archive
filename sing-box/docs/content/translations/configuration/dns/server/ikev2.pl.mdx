@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+### Struktura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Pola [#fields]
+
+#### endpoint
+
+**Wymagane**
+
+Tag [punktu końcowego klienta IKEv2](/configuration/endpoint/ikev2-client/).
+
+Z każdego punktu końcowego klienta może korzystać tylko jeden serwer DNS IKEv2.
+
+Zapytania DNS są wysyłane przez ten punkt końcowy do serwerów DNS przekazanych przez serwer IKEv2. Zapytania w przekazanych domenach split DNS ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) zawsze z nich korzystają.
+
+Przekazane ustawienia DNS nie są instalowane w systemie operacyjnym.
+
+#### accept_default_resolvers
+
+Używa przekazanych serwerów DNS jako domyślnych serwerów rozpoznawania nazw, gdy nie przekazano domen split DNS.
+
+W przeciwnym razie zapytania spoza przekazanych domen split DNS zwracają `NXDOMAIN`.
+
+#### accept_search_domain
+
+Gdy opcja jest włączona, przekazane domeny split DNS są również używane jako domeny wyszukiwania: zapytania jednoczłonowe (np. `intranet`) są ponawiane z każdą z nich, dopóki jedno nie zostanie rozwiązane.
+
+Jeśli każde rozwinięcie zwróci `NXDOMAIN`, pierwotne zapytanie jednoczłonowe podlega standardowemu zachowaniu domyślnego serwera rozpoznawania nazw.
+
+### Przykład [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

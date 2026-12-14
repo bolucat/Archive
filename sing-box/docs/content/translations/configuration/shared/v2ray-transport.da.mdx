@@ -1,0 +1,244 @@
+---
+title: V2Ray-transport
+---
+
+V2Ray-transport er et sæt private protokoller, som v2ray har opfundet, og de har forurenet navnene på andre protokoller, f.eks.
+`trojan-grpc` i clash.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": ""
+}
+```
+
+Tilgængelige transporter:
+
+* HTTP
+* WebSocket
+* QUIC
+* gRPC
+* HTTPUpgrade
+
+<Callout type="warn" title="Forskel fra v2ray-core">
+
+* Ingen TCP-transport, ukrypteret HTTP er lagt sammen med HTTP-transporten.
+* Ingen mKCP-transport.
+* Ingen DomainSocket-transport.
+
+</Callout>
+
+<Callout type="info">
+
+Du kan udelade JSON-arrayens [] når indholdet kun består af ét element
+
+</Callout>
+
+### HTTP
+
+```json
+{
+  "type": "http",
+  "host": [],
+  "path": "",
+  "method": "",
+  "headers": {},
+  "idle_timeout": "15s",
+  "ping_timeout": "15s"
+}
+```
+
+<Callout type="warn" title="Forskel fra v2ray-core">
+
+TLS gennemtvinges ikke. Hvis TLS ikke er konfigureret, bruges ukrypteret HTTP 1.1.
+
+</Callout>
+
+#### host
+
+Liste over værtsdomæner.
+
+Klienten vælger tilfældigt, og serveren verificerer, hvis værdien ikke er tom.
+
+#### path
+
+<Callout type="warn">
+
+Ifølge V2Rays dokumentation skal stien være den samme på serveren og klienten,
+men den faktiske kode tillader klienten at tilføje et vilkårligt suffiks til stien.
+sing-box opfører sig på samme måde som V2Ray, men bemærk, at adfærden ikke findes i transporterne `WebSocket` og `HTTPUpgrade`.
+
+</Callout>
+
+Sti til HTTP-anmodningen.
+
+Serveren verificerer.
+
+#### method
+
+HTTP-anmodningens metode.
+
+Serveren verificerer, hvis værdien ikke er tom.
+
+#### headers
+
+Ekstra headere i HTTP-anmodningen.
+
+Serveren skriver dem i svaret, hvis værdien ikke er tom.
+
+#### idle_timeout
+
+I HTTP2-server:
+
+Angiver tiden, før inaktive klienter skal lukkes med en GOAWAY-ramme. PING-rammer betragtes ikke som aktivitet.
+
+I HTTP2-klient:
+
+Angiver tidsrummet, hvorefter der udføres et sundhedstjek med en ping-ramme, hvis der ikke er
+modtaget nogen rammer på forbindelsen. Bemærk, at et ping-svar betragtes som en modtaget ramme, så hvis der ikke er anden
+trafik på forbindelsen, udføres sundhedstjekket ved hvert interval. Hvis værdien er nul, udføres der intet sundhedstjek.
+
+Nul bruges som standard.
+
+#### ping_timeout
+
+I HTTP2-klient:
+
+Angiver timeoutvarigheden efter afsendelse af en PING-ramme, inden for hvilken et svar skal modtages.
+Hvis der ikke modtages et svar på PING-rammen inden for den angivne timeoutvarighed, lukkes forbindelsen.
+Standardtimeoutvarigheden er 15 sekunder.
+
+### WebSocket
+
+```json
+{
+  "type": "ws",
+  "path": "",
+  "headers": {},
+  "max_early_data": 0,
+  "early_data_header_name": ""
+}
+```
+
+#### path
+
+Sti til HTTP-anmodningen.
+
+Serveren verificerer.
+
+#### headers
+
+Ekstra headere i HTTP-anmodningen.
+
+Serveren skriver dem i svaret, hvis værdien ikke er tom.
+
+#### max_early_data
+
+Tilladt størrelse på nyttelast i anmodningen. Aktiveres, hvis værdien ikke er nul.
+
+#### early_data_header_name
+
+Tidlige data sendes som standard i stien i stedet for i headeren.
+
+Angiv `Sec-WebSocket-Protocol` for at være kompatibel med Xray-core.
+
+Skal være den samme som på serveren.
+
+### QUIC
+
+```json
+{
+  "type": "quic"
+}
+```
+
+<Callout type="warn" title="Forskel fra v2ray-core">
+
+Ingen understøttelse af yderligere kryptering:
+Det er grundlæggende dobbelt kryptering. Desuden er Xray-core ikke kompatibel med v2ray-core her.
+
+</Callout>
+
+### gRPC
+
+<Callout type="info">
+
+Standard-gRPC har god kompatibilitet, men dårlig ydeevne og er ikke inkluderet som standard, se [Installation](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+```json
+{
+  "type": "grpc",
+  "service_name": "TunService",
+  "idle_timeout": "15s",
+  "ping_timeout": "15s",
+  "permit_without_stream": false
+}
+```
+
+#### service_name
+
+gRPC-tjenestens navn.
+
+#### idle_timeout
+
+I standard-gRPC-server/-klient:
+
+Hvis transporten ikke ser nogen aktivitet i dette tidsrum,
+pinger den klienten for at kontrollere, om forbindelsen stadig er aktiv.
+
+I standardvalgets gRPC-server/-klient:
+
+Fungerer på samme måde som den tilsvarende indstilling i HTTP-transporten.
+
+#### ping_timeout
+
+I standard-gRPC-server/-klient:
+
+Den timeout, klienten venter på aktivitet efter at have udført et keepalive-tjek.
+Hvis der ikke registreres nogen aktivitet, lukkes forbindelsen.
+
+I standardvalgets gRPC-server/-klient:
+
+Fungerer på samme måde som den tilsvarende indstilling i HTTP-transporten.
+
+#### permit_without_stream
+
+I standard-gRPC-klient:
+
+Hvis aktiveret, sender klienttransporten keepalive-pings, selv uden aktive forbindelser.
+Hvis deaktiveret, ignoreres `idle_timeout` og `ping_timeout`, når der ikke er nogen aktive forbindelser, og der sendes ingen keepalive-
+pings.
+
+Deaktiveret som standard.
+
+### HTTPUpgrade
+
+```json
+{
+  "type": "httpupgrade",
+  "host": "",
+  "path": "",
+  "headers": {}
+}
+```
+
+#### host
+
+Værtsdomæne.
+
+Serveren verificerer, hvis værdien ikke er tom.
+
+#### path
+
+Sti til HTTP-anmodningen.
+
+Serveren verificerer.
+
+#### headers
+
+Ekstra headere i HTTP-anmodningen.
+
+Serveren skriver dem i svaret, hvis værdien ikke er tom.

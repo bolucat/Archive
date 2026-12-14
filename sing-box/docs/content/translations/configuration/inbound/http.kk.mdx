@@ -1,0 +1,86 @@
+---
+title: HTTP
+---
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-in",
+  
+  ... // Listen өрістері
+  
+  "version": [],
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "tls": {},
+  "set_system_proxy": false,
+
+  ... // HTTP2 өрістері / QUIC өрістері
+}
+```
+
+### Listen өрістері [#listen-fields]
+
+Толығырақ: [Listen өрістері](/configuration/shared/listen/).
+
+### Өрістер [#fields]
+
+#### version
+
+<Callout type="info" title="sing-box 1.15.0 нұсқасынан бастап" />
+
+Қызмет көрсетілетін HTTP нұсқаларының тізімі.
+
+Қолжетімді мәндер: `1`, `2`, `3`.
+
+Әдепкі бойынша `1` және `2` қолданылады.
+
+`3` үшін TLS қажет.
+
+#### tls
+
+TLS конфигурациясы; қараңыз: [TLS](/configuration/shared/tls/#inbound).
+
+#### users
+
+HTTP пайдаланушылары.
+
+Бос болса, аутентификация қажет емес.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Тек Linux, Android, Windows және macOS жүйелерінде қолдау көрсетіледі.
+
+</Callout>
+
+<Callout type="warn">
+
+Android және Apple платформаларында артықшылықтарсыз жұмыс істеу үшін оның орнына tun.platform.http_proxy пайдаланыңыз.
+
+</Callout>
+
+Іске қосылғанда жүйелік прокси конфигурациясын автоматты түрде орнатып, тоқтатылғанда тазалайды.
+
+### HTTP2 өрістері [#http2-fields]
+
+<Callout type="info" title="sing-box 1.15.0 нұсқасынан бастап" />
+
+`version` құрамында `2` болғанда.
+
+Толығырақ: [HTTP2 өрістері](/configuration/shared/http2/).
+
+### QUIC өрістері [#quic-fields]
+
+<Callout type="info" title="sing-box 1.15.0 нұсқасынан бастап" />
+
+`version` құрамында `3` болғанда [HTTP2 өрістері](#http2-fields) QUIC өрістерімен алмастырылады.
+
+Толығырақ: [QUIC өрістері](/configuration/shared/quic/).

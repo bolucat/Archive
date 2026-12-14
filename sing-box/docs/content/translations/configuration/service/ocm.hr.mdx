@@ -1,0 +1,187 @@
+---
+title: OCM
+---
+
+<Callout type="error" title="Uklonjeno u verziji sing-box 1.14.10">
+
+Usluga OCM uklonjena je u verziji sing-box 1.14.10. Ova upotreba nema vrijednost; umjesto toga koristite ADE. Usluga već dugo ne može ispravno raditi i nosi rizike.
+
+</Callout>
+
+Usluga OCM (OpenAI Codex Multiplexer) usluga je za multipleksiranje koja vam omogućuje daljinski pristup lokalnoj pretplati za OpenAI Codex putem prilagođenih tokena.
+
+Ona upravlja OAuth autentifikacijom s OpenAI API-jem na vašem lokalnom računalu, dok udaljenim klijentima omogućuje autentifikaciju pomoću prilagođenih tokena.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "ocm",
+
+  ... // Polja za osluškivanje
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### Polja za osluškivanje [#listen-fields]
+
+Pojedinosti potražite u [Polja za osluškivanje](/configuration/shared/listen/).
+
+### Polja [#fields]
+
+#### credential_path
+
+Putanja do datoteke OpenAI OAuth vjerodajnica.
+
+Ako nije navedena, zadano se koristi:
+- `$CODEX_HOME/auth.json` ako je postavljena varijabla okruženja `CODEX_HOME`
+- `~/.codex/auth.json` u suprotnom
+
+Osvježeni tokeni automatski se zapisuju natrag na isto mjesto.
+
+#### usages_path
+
+Putanja do datoteke za pohranu objedinjenih statistika upotrebe API-ja.
+
+Ako nije navedena, praćenje upotrebe je onemogućeno.
+
+Kada je omogućeno, usluga prati i sprema sveobuhvatnu statistiku, uključujući:
+- Broj zahtjeva
+- Potrošnju tokena (ulazni, izlazni, predmemorirani)
+- Izračunate troškove u USD na temelju cijena OpenAI API-ja
+
+Statistika je organizirana prema modelu i neobavezno po korisniku kada je uključena autentifikacija.
+
+Datoteka sa statistikom automatski se sprema svake minute i pri gašenju usluge.
+
+#### users
+
+Popis ovlaštenih korisnika za autentifikaciju tokenom.
+
+Ako je prazan, autentifikacija nije potrebna.
+
+Format objekta:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+Polja objekta:
+
+- `name`: Korisničko ime za praćenje.
+- `token`: Bearer token za autentifikaciju. Klijenti se autentificiraju postavljanjem zaglavlja `Authorization: Bearer <token>`.
+
+#### headers
+
+Prilagođena HTTP zaglavlja za slanje prema OpenAI API-ju.
+
+Ta će zaglavlja nadjačati sva postojeća zaglavlja istog naziva.
+
+#### detour
+
+Oznaka odlazne veze za povezivanje s OpenAI API-jem.
+
+#### tls
+
+Konfiguracija TLS-a, pogledajte [TLS](/configuration/shared/tls/#inbound).
+
+### Primjer [#example]
+
+#### Poslužitelj [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "127.0.0.1",
+      "listen_port": 8080
+    }
+  ]
+}
+```
+
+#### Klijent [#client]
+
+Dodajte u `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # postavi kao zadani profil
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # ako najnoviji model još nije javno dostupan
+# model_reasoning_effort = "xhigh"
+```
+
+Zatim pokrenite:
+
+```bash
+codex --profile ocm
+```
+
+### Primjer s autentifikacijom [#example-with-authentication]
+
+#### Poslužitelj [#server-1]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./codex-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "sk-ocm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "sk-ocm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Klijent [#client-1]
+
+Dodajte u `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # postavi kao zadani profil
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+experimental_bearer_token = "sk-ocm-hello-world"
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # ako najnoviji model još nije javno dostupan
+# model_reasoning_effort = "xhigh"
+```
+
+Zatim pokrenite:
+
+```bash
+codex --profile ocm
+```

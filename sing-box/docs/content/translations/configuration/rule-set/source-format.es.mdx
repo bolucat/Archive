@@ -1,0 +1,60 @@
+---
+title: Formato de origen
+---
+
+<Callout type="info" title="Cambios en sing-box 1.14.0">
+
+➕ versión `5`
+
+</Callout>
+
+<Callout type="info" title="Cambios en sing-box 1.13.0">
+
+➕ versión `4`
+
+</Callout>
+
+<Callout type="info" title="Cambios en sing-box 1.11.0">
+
+➕ versión `3`
+
+</Callout>
+
+<Callout type="info" title="Cambios en sing-box 1.10.0">
+
+➕ versión `2`
+
+</Callout>
+
+### Estructura
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### Compilar
+
+Usa `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json` para compilar el origen en un conjunto de reglas binario.
+
+### Campos
+
+#### version
+
+**Obligatorio**
+
+Versión del conjunto de reglas.
+
+* 1: sing-box 1.8.0: versión inicial del conjunto de reglas.
+* 2: sing-box 1.10.0: se ha optimizado el uso de memoria de las reglas `domain_suffix` en los conjuntos de reglas binarios.
+* 3: sing-box 1.11.0: se han añadido los elementos de regla `network_type`, `network_is_expensive` y `network_is_constrained`.
+* 4: sing-box 1.13.0: se han añadido los elementos de regla `network_interface_address` y `default_interface_address`.
+* 5: sing-box 1.14.0: se ha añadido el elemento de regla `package_name_regex`.
+
+#### rules
+
+**Obligatorio**
+
+Lista de [reglas headless](/configuration/rule-set/headless-rule/).

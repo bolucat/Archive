@@ -1,0 +1,86 @@
+---
+title: HTTP
+---
+
+### Estructura
+
+```json
+{
+  "type": "http",
+  "tag": "http-in",
+  
+  ... // Campos de escucha
+  
+  "version": [],
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "tls": {},
+  "set_system_proxy": false,
+
+  ... // Campos de HTTP2 / Campos de QUIC
+}
+```
+
+### Campos de escucha
+
+Consulta [Campos de escucha](/configuration/shared/listen/) para más detalles.
+
+### Campos
+
+#### version
+
+<Callout type="info" title="Desde sing-box 1.15.0" />
+
+Lista de versiones de HTTP que se sirven.
+
+Valores disponibles: `1`, `2`, `3`.
+
+Se usan `1` y `2` de forma predeterminada.
+
+`3` requiere TLS.
+
+#### tls
+
+Configuración de TLS; consulta [TLS](/configuration/shared/tls/#inbound).
+
+#### users
+
+Usuarios HTTP.
+
+Si está vacío, no se requiere autenticación.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Solo compatible con Linux, Android, Windows y macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+Para que funcione en Android y en las plataformas de Apple sin privilegios, usa tun.platform.http_proxy en su lugar.
+
+</Callout>
+
+Establece automáticamente la configuración del proxy del sistema al iniciar y la limpia al detener.
+
+### Campos de HTTP2 [#http2-fields]
+
+<Callout type="info" title="Desde sing-box 1.15.0" />
+
+Cuando `version` contiene `2`.
+
+Consulta [Campos de HTTP2](/configuration/shared/http2/) para más detalles.
+
+### Campos de QUIC
+
+<Callout type="info" title="Desde sing-box 1.15.0" />
+
+Cuando `version` contiene `3`, los [campos de HTTP2](#http2-fields) se sustituyen por los campos de QUIC.
+
+Consulta [Campos de QUIC](/configuration/shared/quic/) para más detalles.

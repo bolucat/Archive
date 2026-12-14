@@ -1,0 +1,52 @@
+---
+title: Direct
+---
+
+<Callout type="info" title="Změny v sing-box 1.11.0">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+Odchozí spojení `direct` odesílá požadavky přímo.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // Pole vytáčení
+}
+```
+
+### Pole [#fields]
+
+#### override_address
+
+<Callout type="error" title="Zastaralé v sing-box 1.11.0">
+
+Pole pro přepsání cíle jsou v sing-box 1.11.0 zastaralá a budou odstraněna v sing-box 1.13.0, viz [Migrace](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Přepíše cílovou adresu spojení.
+
+#### override_port
+
+<Callout type="error" title="Zastaralé v sing-box 1.11.0">
+
+Pole pro přepsání cíle jsou v sing-box 1.11.0 zastaralá a budou odstraněna v sing-box 1.13.0, viz [Migrace](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Přepíše cílový port spojení.
+
+### Pole vytáčení [#dial-fields]
+
+Podrobnosti viz [Pole vytáčení](/configuration/shared/dial/).

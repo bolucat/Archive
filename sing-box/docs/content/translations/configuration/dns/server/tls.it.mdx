@@ -1,0 +1,56 @@
+---
+title: DNS su TLS (DoT)
+---
+
+### Struttura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 853,
+        
+        "tls": {},
+        
+        // Campi di connessione
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Differenze rispetto al server TLS legacy">
+
+* Il vecchio server utilizza l’outbound predefinito a meno che non venga specificato `detour`; il nuovo utilizza il dialer esattamente come un outbound, il che equivale a usare per impostazione predefinita un outbound direct vuoto.
+* Il vecchio server utilizza `address_resolver` e `address_strategy` per risolvere il nome di dominio del server; il nuovo utilizza invece `domain_resolver` e `domain_strategy` nei [Campi di connessione](/configuration/shared/dial/).
+
+</Callout>
+
+### Campi [#fields]
+
+#### server
+
+**Obbligatorio**
+
+L’indirizzo del server DNS.
+
+Se viene usato un nome di dominio, è necessario impostare anche `domain_resolver` per risolvere l’indirizzo IP.
+
+#### server_port
+
+La porta del server DNS.
+
+Per impostazione predefinita viene usato `853`.
+
+#### tls
+
+Configurazione TLS, vedi [TLS](/configuration/shared/tls/#outbound).
+
+### Campi di connessione [#dial-fields]
+
+Vedi [Campi di connessione](/configuration/shared/dial/) per i dettagli.

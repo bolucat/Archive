@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### Campos
+
+#### service
+
+**Obrigatório**
+
+A etiqueta do [serviço Resolved](/configuration/service/resolved/).
+
+#### accept_default_resolvers
+
+Indica se os resolvedores DNS predefinidos devem ser aceites para consultas de recurso, além dos domínios correspondentes.
+
+Concretamente, os resolvedores DNS predefinidos são os servidores DNS que têm `SetLinkDefaultRoute` ou `SetLinkDomains ~.` definido.
+
+Se não estiver ativado, é devolvido `NXDOMAIN` para os pedidos que não correspondam aos domínios de pesquisa ou de correspondência.
+
+### Exemplos
+
+<Tabs items={["Apenas DNS dividido", "Utilizar como DNS global"]}>
+<Tab value="Apenas DNS dividido">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Utilizar como DNS global">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

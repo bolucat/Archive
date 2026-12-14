@@ -1,0 +1,48 @@
+---
+title: TProxy
+---
+
+<Callout type="info" title="Perubahan di sing-box 1.14.0">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info">
+
+Hanya didukung di Linux.
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tproxy",
+  "tag": "tproxy-in",
+
+  ... // Field Listen
+
+  "network": "udp",
+
+  ... // Field UDP NAT
+}
+```
+
+### Field Listen [#listen-fields]
+
+Lihat [Field Listen](/configuration/shared/listen/) untuk detailnya.
+
+### Field [#fields]
+
+#### network
+
+Jaringan pendengaran, salah satu dari `tcp` atau `udp`.
+
+Keduanya jika kosong.
+
+### Field UDP NAT [#udp-nat-fields]
+
+Lihat [Field UDP NAT](/configuration/shared/udp-nat/) untuk detailnya.

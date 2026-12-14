@@ -1,0 +1,276 @@
+---
+title: IKEv2 સર્વર
+---
+
+<Callout type="info" title="sing-box 1.15.0 થી" />
+
+`ikev2-server` એન્ડપોઇન્ટ એ IKEv2/IPsec ([RFC 7296](https://datatracker.ietf.org/doc/html/rfc7296)) સર્વર છે.
+
+## માળખું [#structure]
+
+```json
+{
+  "type": "ikev2-server",
+  "tag": "ikev2-server",
+
+  ... // લિસન ફીલ્ડ
+
+  "nat_traversal_port": 4500,
+  "tcp_encapsulation": false,
+  "tcp_port": 4500,
+  "local_id": "",
+  "certificate": [],
+  "certificate_path": "",
+  "key": [],
+  "key_path": "",
+  "certificate_provider": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "eap_tls": {
+    "client_certificate": [],
+    "client_certificate_path": ""
+  },
+  "ike_proposals": [],
+  "esp_proposals": [],
+  "post_quantum": "",
+  "dpd_interval": "2m",
+  "ike_lifetime": "4h",
+  "child_lifetime": "2h",
+  "address": [],
+  "advertise_routes": [],
+  "dns": [],
+  "split_dns_domains": [],
+  "system": false,
+  "name": "",
+  "mtu": 0,
+
+  ... // UDP NAT ફીલ્ડ
+}
+```
+
+## લિસન ફીલ્ડ [#listen-fields]
+
+વિગતો માટે [લિસન ફીલ્ડ](/configuration/shared/listen/) જુઓ. `udp_timeout` નીચેના [UDP NAT ફીલ્ડ](#udp-nat-fields)નો ભાગ છે.
+
+`listen_port` IKE માટે UDP પોર્ટ છે, ડિફૉલ્ટ રૂપે `500`.
+
+iOS, macOS અને Windows જેવા નેટિવ IKEv2 ક્લાયન્ટ ફક્ત ડિફૉલ્ટ પોર્ટ સાથે જ કનેક્ટ થાય છે.
+
+<Callout type="info" title="Windows">
+
+જો Windows ફક્ત 1024-બિટ MODP ગ્રુપ પ્રસ્તાવિત કરે, તો તે ડિફૉલ્ટ સર્વર પ્રસ્તાવો સાથે કનેક્ટ થઈ શકતું નથી.
+નીચેનો કમાન્ડ Windowsને વધુ મજબૂત ગ્રુપ વાપરવા માટે કન્ફિગર કરે છે.
+
+```powershell
+Set-VpnConnectionIPsecConfiguration -ConnectionName <name> -AuthenticationTransformConstants GCMAES256 -CipherTransformConstants GCMAES256 -EncryptionMethod AES256 -IntegrityCheckMethod SHA256 -DHGroup Group14 -PfsGroup None -Force
+```
+
+</Callout>
+
+## ફીલ્ડ [#fields]
+
+### nat_traversal_port
+
+NAT ટ્રૅવર્સલ માટે UDP પોર્ટ ([RFC 3948](https://datatracker.ietf.org/doc/html/rfc3948)).
+
+ડિફૉલ્ટ રૂપે `4500`નો ઉપયોગ થાય છે.
+
+જો `listen_port` બરાબર હોય, તો ફક્ત તે જ પોર્ટ વપરાય છે અને ક્લાયન્ટે પ્રથમ સંદેશથી જ NAT ટ્રૅવર્સલ ફ્રેમિંગ વાપરવું આવશ્યક છે.
+
+### tcp_encapsulation
+
+TCP પર પણ કનેક્શન સ્વીકારો ([RFC 9329](https://datatracker.ietf.org/doc/html/rfc9329)).
+
+### tcp_port
+
+`tcp_encapsulation` માટે TCP પોર્ટ.
+
+ડિફૉલ્ટ રૂપે `4500`નો ઉપયોગ થાય છે.
+
+### local_id
+
+સર્વરની IKE ઓળખ, ફૉર્મેટ માટે IKEv2 ક્લાયન્ટનું [local_id](/configuration/endpoint/ikev2-client/#local_id) જુઓ.
+
+ડિફૉલ્ટ રૂપે પ્રમાણપત્ર ઓળખ વપરાય છે.
+
+પ્રમાણપત્ર વિના, ડિફૉલ્ટ રૂપે ક્લાયન્ટ જે લોકલ ઍડ્રેસ સાથે કનેક્ટ થાય છે તે વપરાય છે.
+
+પ્રમાણપત્ર સાથે, તે પ્રમાણપત્ર સાથે મૅચ થવું જોઈએ.
+
+જે ક્લાયન્ટ રિમોટ ઓળખ સ્પષ્ટ કરે છે તેમણે આ જ મૂલ્ય વાપરવું જોઈએ.
+
+### certificate
+
+સર્વર પ્રમાણપત્ર ચેઇન લાઇન ઍરે, PEM ફૉર્મેટમાં.
+
+### certificate_path
+
+સર્વર પ્રમાણપત્ર ચેઇનનો પાથ, PEM ફૉર્મેટમાં.
+
+### key
+
+સર્વર પ્રાઇવેટ કી લાઇન ઍરે, PEM ફૉર્મેટમાં.
+
+### key_path
+
+સર્વર પ્રાઇવેટ કીનો પાથ, PEM ફૉર્મેટમાં.
+
+### certificate_provider
+
+સ્ટ્રિંગ અથવા ઑબ્જેક્ટ.
+
+સ્ટ્રિંગ હોય ત્યારે, સામાન્ય [પ્રમાણપત્ર પ્રદાતા](/configuration/shared/certificate-provider/)નો ટૅગ.
+
+ઑબ્જેક્ટ હોય ત્યારે, ઇનલાઇન પ્રમાણપત્ર પ્રદાતા. ઉપલબ્ધ પ્રકારો અને ફીલ્ડ માટે [પ્રમાણપત્ર પ્રદાતા](/configuration/shared/certificate-provider/) જુઓ.
+
+`certificate`, `certificate_path`, `key` અને `key_path` સાથે અસંગત.
+
+ક્લાયન્ટે વિનંતી કરેલી ડોમેન નામ ઓળખ (તેનું `remote_id`) સર્વર નામ તરીકે લઈને પ્રમાણપત્રની વિનંતી કરાય છે.
+જ્યારે ક્લાયન્ટ કોઈ ઓળખ કે બિન-ડોમેન ઓળખ વિનંતી ન કરે, ત્યારે સર્વર નામ ખાલી રહે છે,
+તેથી પ્રદાતાએ તે વિના પ્રમાણપત્ર આપવું આવશ્યક છે, ઉદાહરણ તરીકે ACME પ્રદાતાનું [default_server_name](/configuration/shared/certificate-provider/acme/#default_server_name).
+
+### pre_shared_key
+
+આ પ્રી-શેર્ડ કી દ્વારા પ્રમાણિત ક્લાયન્ટ સ્વીકારો.
+
+`pre_shared_key`, `users`, `client_certificate` અથવા `client_certificate_path`, અને `eap_tls`માંથી ઓછામાં ઓછું એક સેટ હોવું આવશ્યક છે.
+
+### users
+
+EAP-MSCHAPv2 યુઝર સ્વીકારો.
+
+સર્વર પ્રમાણપત્ર આવશ્યક છે.
+
+### users.address
+
+વપરાશકર્તા માટે અનામત રાખેલા, [address](#address)ની અંદરના IP પ્રિફિક્સની યાદી.
+
+### client_certificate
+
+ક્લાયન્ટ પ્રમાણપત્રો ચકાસવા માટે વિશ્વસનીય CA પ્રમાણપત્ર લાઇન ઍરે, PEM ફૉર્મેટમાં.
+
+IKEv2 પ્રમાણપત્ર પ્રમાણીકરણ દ્વારા પ્રમાણિત ક્લાયન્ટ સ્વીકારો.
+
+સર્વર પ્રમાણપત્ર આવશ્યક છે.
+
+### client_certificate_path
+
+ક્લાયન્ટ પ્રમાણપત્રો ચકાસવા માટે વિશ્વસનીય CA પ્રમાણપત્રોનો પાથ, PEM ફૉર્મેટમાં.
+
+### eap_tls
+
+EAP-TLS દ્વારા પ્રમાણિત ક્લાયન્ટ સ્વીકારો.
+
+સર્વર પ્રમાણપત્રનો ઉપયોગ આંતરિક TLS સર્વર પ્રમાણપત્ર તરીકે થાય છે.
+
+EAP-TLS ક્લાયન્ટ પ્રમાણપત્રો ચકાસવા માટે, `eap_tls.client_certificate` અથવા `eap_tls.client_certificate_path` સેટ કરો.
+
+#### client_certificate
+
+ક્લાયન્ટ પ્રમાણપત્રો ચકાસવા માટે વિશ્વસનીય CA પ્રમાણપત્ર લાઇન ઍરે, PEM ફૉર્મેટમાં.
+
+#### client_certificate_path
+
+ક્લાયન્ટ પ્રમાણપત્રો ચકાસવા માટે વિશ્વસનીય CA પ્રમાણપત્રોનો પાથ, PEM ફૉર્મેટમાં.
+
+### ike_proposals
+
+strongSwan ફૉર્મેટમાં IKE SA પ્રસ્તાવો.
+
+જૂના પીઅર માટે, IKE અને ESP પ્રસ્તાવો `sha1` અને `modp1024`ને સમર્થન આપે છે. IKE પ્રસ્તાવો `prfsha1`ને પણ સમર્થન આપે છે. આ અલ્ગોરિધમ ડિફૉલ્ટ રૂપે અક્ષમ હોય છે.
+
+`post_quantum` સાથે પરસ્પર અસંગત.
+
+### esp_proposals
+
+strongSwan ફૉર્મેટમાં ESP (Child SA) પ્રસ્તાવો. આ પ્રસ્તાવોમાં કી એક્સચેન્જ પદ્ધતિઓ Child SA રીકી કરતી વખતે લાગુ થાય છે.
+
+### post_quantum
+
+IKE SA માટે વધારાના કી એક્સચેન્જ તરીકે ML-KEM વાપરો ([RFC 9370](https://datatracker.ietf.org/doc/html/rfc9370)).
+
+| મૂલ્ય       | વર્તન |
+|-------------|----------|
+| `preferred` | હાઇબ્રિડ કી એક્સચેન્જને પ્રાધાન્ય આપો અને ક્લાસિકલ કી એક્સચેન્જને મંજૂરી આપો. |
+| `required`  | હાઇબ્રિડ કી એક્સચેન્જ આવશ્યક કરો. |
+
+ડિફૉલ્ટ રૂપે અક્ષમ. આ સેટિંગ ESP પ્રસ્તાવો બદલતી નથી.
+
+### dpd_interval
+
+પીઅરની તપાસ પહેલાંનો નિષ્ક્રિય અંતરાલ. ડિફૉલ્ટ રૂપે `2m`.
+
+### ike_lifetime
+
+IKE SAનું મહત્તમ આયુષ્ય. ડિફૉલ્ટ રૂપે `4h`.
+
+### child_lifetime
+
+Child SAનું મહત્તમ આયુષ્ય. ડિફૉલ્ટ રૂપે `2h`.
+
+### address
+
+**આવશ્યક**
+
+ટનલ નેટવર્કના IP પ્રિફિક્સની સૂચિ.
+
+પ્રિફિક્સનું ઍડ્રેસ સર્વર પોતે વાપરે છે, પ્રિફિક્સના અન્ય ઍડ્રેસ ક્લાયન્ટને સોંપવામાં આવે છે.
+
+### advertise_routes
+
+ટનલ નેટવર્ક ઉપરાંત ક્લાયન્ટને જાહેર કરવા માટેના IP પ્રિફિક્સની સૂચિ.
+
+ક્લાયન્ટ તરફથી અન્ય ગંતવ્યો પર જતો ટ્રૅફિક નકારવામાં આવે છે.
+
+ડિફૉલ્ટ રૂપે તમામ ઍડ્રેસ જાહેર કરાય છે.
+
+### dns
+
+ક્લાયન્ટને પુશ કરવા માટેના DNS સર્વર ઍડ્રેસ.
+
+### split_dns_domains
+
+ક્લાયન્ટને પુશ કરવા માટેના split DNS ડોમેનની સૂચિ ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)).
+
+આ ડોમેન હેઠળના નામો પુશ કરાયેલા DNS સર્વર દ્વારા રિઝૉલ્વ થાય છે.
+
+`dns` આવશ્યક છે.
+
+### system
+
+સિસ્ટમ ઇન્ટરફેસ વાપરો.
+
+વિશેષાધિકાર આવશ્યક છે અને હાલના સિસ્ટમ ઇન્ટરફેસ સાથે સંઘર્ષ ન હોવો જોઈએ.
+
+એન્ડપોઇન્ટ ઇન્ટરફેસ ઍડ્રેસ અને MTU કન્ફિગર કરે છે પરંતુ ઑપરેટિંગ-સિસ્ટમ રૂટ
+અથવા DNS સેટિંગ્સ ઇન્સ્ટૉલ કરતું નથી.
+
+અક્ષમ હોય તો, sing-box આંતરિક નેટવર્ક સ્ટૅક વાપરે છે.
+
+### name
+
+સિસ્ટમ ઇન્ટરફેસ માટે કસ્ટમ ઇન્ટરફેસ નામ.
+
+ડિફૉલ્ટ રૂપે આપમેળે બનેલું `ikev2` ઇન્ટરફેસ નામ વપરાય છે.
+
+### mtu
+
+ટનલ MTU.
+
+સેટ હોય ત્યારે, 1500-બાઇટ પાથ તેને વહન ન કરી શકે તો પણ (ઉદાહરણ તરીકે, જમ્બો-ફ્રેમ લિંક પર) તે વપરાય છે.
+
+ડિફૉલ્ટ રૂપે, 1500-બાઇટ પાથમાં બંધબેસતો સૌથી મોટો MTU વપરાય છે.
+
+બંને કિસ્સામાં, જ્યારે કોઈ ક્લાયન્ટ માટે નાનો પાથ MTU જણાય, ત્યારે તે ફક્ત તે ક્લાયન્ટ માટે જ ઘટાડવામાં આવે છે.
+
+## UDP NAT ફીલ્ડ [#udp-nat-fields]
+
+વિગતો માટે [UDP NAT ફીલ્ડ](/configuration/shared/udp-nat/) જુઓ.

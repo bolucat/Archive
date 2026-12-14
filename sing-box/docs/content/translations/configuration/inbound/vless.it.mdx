@@ -1,0 +1,63 @@
+---
+title: VLESS
+---
+
+### Struttura [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-in",
+
+  ... // Campi di ascolto
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "flow": ""
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Campi di ascolto [#listen-fields]
+
+Consulta [Campi di ascolto](/configuration/shared/listen/) per i dettagli.
+
+### Campi [#fields]
+
+#### users
+
+**Obbligatorio**
+
+Utenti VLESS.
+
+#### users.uuid
+
+**Obbligatorio**
+
+ID utente VLESS.
+
+#### users.flow
+
+Sottoprotocollo VLESS.
+
+Valori disponibili:
+
+* `xtls-rprx-vision`
+
+#### tls
+
+Configurazione TLS, vedi [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Consulta [Multiplex](/configuration/shared/multiplex/#inbound) per i dettagli.
+
+#### transport
+
+Configurazione del trasporto V2Ray, vedi [Trasporto V2Ray](/configuration/shared/v2ray-transport/).

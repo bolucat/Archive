@@ -1,0 +1,67 @@
+---
+title: Filtro DNS AdGuard
+---
+
+sing-box supporta alcuni formati di set di regole di altri progetti che non possono essere tradotti completamente in sing-box;
+attualmente solo il filtro DNS AdGuard.
+
+Questi formati non sono supportati direttamente come formati sorgente:
+è necessario invece convertirli in un set di regole binario.
+
+## Conversione [#convert]
+
+Usa `sing-box rule-set convert --type adguard [--output <file-name>.srs] <file-name>.txt` per convertire in un set di regole binario.
+
+## Prestazioni [#performance]
+
+AdGuard mantiene tutte le regole in memoria e le valuta in sequenza,
+mentre sing-box privilegia prestazioni elevate e un minore consumo di memoria.
+Come compromesso, non è possibile sapere quale elemento di regola ha prodotto la corrispondenza.
+
+## Compatibilità [#compatibility]
+
+Quasi tutte le regole in [AdGuardSDNSFilter](https://github.com/AdguardTeam/AdGuardSDNSFilter)
+e le regole nei set di regole elencati in [adguard-filter-list](https://github.com/ppfeufer/adguard-filter-list)
+sono supportate.
+
+## Formati supportati [#supported-formats]
+
+### Filtro AdGuard [#adguard-filter]
+
+#### Sintassi di base delle regole [#basic-rule-syntax]
+
+| Sintassi | Supportato     |
+|--------|------------------|
+| `@@`   | ✅ | 
+| `\|\|` | ✅ | 
+| `\|`   | ✅ |
+| `^`    | ✅ |
+| `*`    | ✅ |
+
+#### Sintassi degli host [#host-syntax]
+
+| Sintassi    | Esempio                  | Supportato               |
+|-------------|--------------------------|--------------------------|
+| Schema      | `https://`               | ⚠️ Ignorato |
+| Host dominio | `example.org`           | ✅         |
+| Host IP     | `1.1.1.1`, `10.0.0.`     | ❌         |
+| Espressione regolare      | `/regexp/`               | ✅         |
+| Porta       | `example.org:80`         | ❌         |
+| Percorso    | `example.org/path/ad.js` | ❌         |
+
+#### Sintassi dei modificatori [#modifier-syntax]
+
+| Modificatore          | Supportato               |
+|-----------------------|--------------------------|
+| `$important`          | ✅         |
+| `$dnsrewrite=0.0.0.0` | ⚠️ Ignorato |
+| Qualsiasi altro modificatore | ❌  |
+
+### Hosts
+
+Vengono accettate solo le voci con indirizzo IP `0.0.0.0`.
+
+### Semplice [#simple]
+
+Quando tutte le righe delle regole sono domini validi, vengono trattate come semplici regole di dominio riga per riga che,
+come i file hosts, corrispondono solo esattamente allo stesso dominio.

@@ -1,0 +1,187 @@
+---
+title: OCM
+---
+
+<Callout type="error" title="Verwijderd in sing-box 1.14.10">
+
+De OCM-service is verwijderd in sing-box 1.14.10. Dit gebruik heeft geen waarde; gebruik in plaats daarvan ADE. De service kan al geruime tijd niet goed werken en brengt risico’s met zich mee.
+
+</Callout>
+
+De OCM-service (OpenAI Codex Multiplexer) is een multiplexingservice waarmee je op afstand toegang krijgt tot je lokale OpenAI Codex-abonnement via aangepaste tokens.
+
+Deze handelt OAuth-verificatie met de OpenAI-API af op je lokale machine, terwijl externe clients zich kunnen verifiëren met aangepaste tokens.
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "ocm",
+
+  ... // Luistervelden
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### Luistervelden [#listen-fields]
+
+Zie [Luistervelden](/configuration/shared/listen/) voor details.
+
+### Velden [#fields]
+
+#### credential_path
+
+Pad naar het bestand met OpenAI OAuth-inloggegevens.
+
+Indien niet opgegeven wordt standaard gebruikt:
+- `$CODEX_HOME/auth.json` als de omgevingsvariabele `CODEX_HOME` is ingesteld
+- `~/.codex/auth.json` in andere gevallen
+
+Vernieuwde tokens worden automatisch teruggeschreven naar dezelfde locatie.
+
+#### usages_path
+
+Pad naar het bestand voor het opslaan van geaggregeerde API-gebruiksstatistieken.
+
+Gebruiksregistratie is uitgeschakeld indien niet opgegeven.
+
+Indien ingeschakeld houdt de service uitgebreide statistieken bij en slaat deze op, waaronder:
+- Aantal verzoeken
+- Tokengebruik (invoer, uitvoer, gecachet)
+- Berekende kosten in USD op basis van de tarieven van de OpenAI-API
+
+Statistieken worden geordend per model en optioneel per gebruiker wanneer verificatie is ingeschakeld.
+
+Het statistiekenbestand wordt elke minuut en bij het afsluiten van de service automatisch opgeslagen.
+
+#### users
+
+Lijst met geautoriseerde gebruikers voor tokenverificatie.
+
+Indien leeg is er geen verificatie vereist.
+
+Objectindeling:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+Objectvelden:
+
+- `name`: Gebruikersnaam voor registratiedoeleinden.
+- `token`: Bearertoken voor verificatie. Clients verifiëren zich door de header `Authorization: Bearer <token>` in te stellen.
+
+#### headers
+
+Aangepaste HTTP-headers om naar de OpenAI-API te verzenden.
+
+Deze headers overschrijven bestaande headers met dezelfde naam.
+
+#### detour
+
+Outbound-tag om verbinding te maken met de OpenAI-API.
+
+#### tls
+
+TLS-configuratie, zie [TLS](/configuration/shared/tls/#inbound).
+
+### Voorbeeld [#example]
+
+#### Server
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "127.0.0.1",
+      "listen_port": 8080
+    }
+  ]
+}
+```
+
+#### Client
+
+Voeg toe aan `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # instellen als standaardprofiel
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # als het nieuwste model nog niet openbaar beschikbaar is
+# model_reasoning_effort = "xhigh"
+```
+
+Voer vervolgens uit:
+
+```bash
+codex --profile ocm
+```
+
+### Voorbeeld met verificatie [#example-with-authentication]
+
+#### Server
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./codex-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "sk-ocm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "sk-ocm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Client
+
+Voeg toe aan `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # instellen als standaardprofiel
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+experimental_bearer_token = "sk-ocm-hello-world"
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # als het nieuwste model nog niet openbaar beschikbaar is
+# model_reasoning_effort = "xhigh"
+```
+
+Voer vervolgens uit:
+
+```bash
+codex --profile ocm
+```

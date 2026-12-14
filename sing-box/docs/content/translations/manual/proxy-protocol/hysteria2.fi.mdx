@@ -1,0 +1,219 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2 on yksinkertainen, Kiinassa kehitetty QUIC-pohjainen protokolla.
+Sen myyntivaltti on Brutal, ruuhkanhallinta-algoritmi, joka
+pyrkii saavuttamaan käyttäjän määrittämän kaistanleveyden pakettihäviöstä huolimatta.
+
+<Callout type="warn">
+
+Vaikka GFW estää harvoin UDP-pohjaisia välityspalvelimia, tällaisilla protokollilla on itse asiassa huomattavasti selvemmät tunnuspiirteet kuin TCP-pohjaisilla välityspalvelimilla.
+
+</Callout>
+
+| Määrittely | Kestää passiivisen tunnistuksen | Kestää aktiivisen koestuksen |
+|---------------------------------------------------------------------------|---------------------------|-----------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️ | ✅ |
+
+## Salasanageneraattori [#password-generator]
+
+<PasswordGenerator />
+
+## Ero viralliseen Hysteriaan [#difference-from-official-hysteria]
+
+Virallinen ohjelma tukee todennusmenetelmää nimeltä **userpass**,
+joka käytännössä käyttää yhdistelmää `<username>:<password>` varsinaisena salasanana,
+kun taas sing-box ei tarjoa tätä aliasta.
+Jotta voit käyttää sing-boxia virallisen ohjelman kanssa, sinun on syötettävä tämä yhdistelmä varsinaiseksi salasanaksi.
+
+## Palvelinesimerkki [#server-example]
+
+<Callout type="info">
+
+Korvaa `up_mbps`- ja `down_mbps`-arvot palvelimesi todellisella kaistanleveydellä.
+
+</Callout>
+
+<Tabs items={["Paikallisella varmenteella", "ACME:lla", "ACME:lla ja Cloudflare API:lla"]}>
+<Tab value="Paikallisella varmenteella">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME:lla">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME:lla ja Cloudflare API:lla">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Asiakasesimerkki [#client-example]
+
+<Callout type="info">
+
+Korvaa `up_mbps`- ja `down_mbps`-arvot asiakkaan todellisella kaistanleveydellä.
+
+</Callout>
+
+<Tabs items={["Kelvollisella varmenteella", "Itse allekirjoitetulla varmenteella", "Ohita varmenteen tarkistus"]}>
+<Tab value="Kelvollisella varmenteella">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Itse allekirjoitetulla varmenteella">
+
+<Callout type="info" title="Vinkki">
+
+Yhdistä määritys ja varmenne yhdeksi tiedostoksi komennolla `sing-box merge`.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Ohita varmenteen tarkistus">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

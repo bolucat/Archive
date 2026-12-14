@@ -1,0 +1,138 @@
+---
+title: Naive
+---
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-out",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "sekai",
+  "password": "password",
+  "insecure_concurrency": 0,
+  "extra_headers": {},
+  "stream_receive_window": "",
+  "udp_over_tcp": false | {},
+  "quic": false,
+  "quic_congestion_control": "",
+  "quic_session_receive_window": "",
+  "tls": {},
+
+  ... // Dial laukai
+}
+```
+
+<Callout type="warn" title="Platformų palaikymas">
+
+NaiveProxy išeinantysis ryšys prieinamas tik „Apple” platformose, Android, Windows ir tam tikruose Linux leidimuose.
+
+**Oficialūs leidimo variantai:**
+
+| Leidimo variantas | Platformos | Aprašymas |
+|-------------------|------------|-----------|
+| (be priesagos) | Linux amd64/arm64 | purego kompiliacija, įtraukta `libcronet.so` |
+| `-glibc` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | CGO kompiliacija, dinamiškai susieta su glibc, reikia glibc >= 2.31 (loong64: >= 2.36) |
+| `-musl` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | CGO kompiliacija, statiškai susieta su musl |
+| (be priesagos) | Windows amd64/arm64 | purego kompiliacija, įtraukta `libcronet.dll` |
+
+Linux sistemai pasirinkite glibc arba musl variantą pagal savo platinamojo paketo libc tipą.
+
+**Vykdymo laiko reikalavimai:**
+
+- **Linux purego**: `libcronet.so` turi būti tame pačiame kataloge kaip sing-box vykdomasis failas arba sistemos bibliotekų kelyje
+- **Windows**: `libcronet.dll` turi būti tame pačiame kataloge kaip `sing-box.exe` arba kataloge, nurodytame `PATH`
+
+Apie savarankiškai sukompiliuotus dvejetainius failus žr. [Kompiliavimas iš šaltinio kodo](/installation/build-from-source/#with_naive_outbound).
+
+</Callout>
+
+### Laukai [#fields]
+
+#### server
+
+**Privaloma**
+
+Serverio adresas.
+
+#### server_port
+
+**Privaloma**
+
+Serverio prievadas.
+
+#### username
+
+Autentifikavimo naudotojo vardas.
+
+#### password
+
+Autentifikavimo slaptažodis.
+
+#### insecure_concurrency
+
+Lygiagrečių tunelio ryšių skaičius. Keli ryšiai palengvina tunelio aptikimą taikant srauto analizę, o tai prieštarauja NaiveProxy paskirčiai atsispirti srauto analizei.
+
+#### extra_headers
+
+Papildomos antraštės, siunčiamos HTTP užklausose.
+
+#### stream_receive_window
+
+Srauto valdymo langas.
+
+Kai įjungtas `quic`, jis nustato pradinį QUIC srauto priėmimo langą; numatytoji reikšmė – `6 MB`.
+
+Kitu atveju jis nustato HTTP/2 seanso priėmimo langą, srauto priėmimo langas nustatomas perpus mažesnis; pagal numatytuosius nustatymus `4 MB` iOS sistemoje ir `128 MB` kitose platformose.
+
+#### udp_over_tcp
+
+UDP over TCP protokolo nustatymai.
+
+Išsamiau žr. [UDP over TCP](/configuration/shared/udp-over-tcp/).
+
+#### quic
+
+Naudoti QUIC vietoj HTTP/2.
+
+#### quic_congestion_control
+
+QUIC spūsčių valdymo algoritmas.
+
+| Algoritmas | Aprašymas |
+|------------|-----------|
+| `bbr` | BBR |
+| `bbr2` | BBRv2 |
+| `cubic` | CUBIC |
+| `reno` | New Reno |
+
+Numatytoji reikšmė – `cubic` (Chromium, kuriuo pagrįstas NaiveProxy, numatytoji reikšmė).
+
+#### quic_session_receive_window
+
+<Callout type="info">
+
+Naudojama tik kai įjungtas `quic`.
+
+</Callout>
+
+Pradinis QUIC seanso priėmimo langas.
+
+Numatytoji reikšmė – `15 MB`.
+
+#### tls
+
+**Privaloma**
+
+TLS konfigūracija; žr. [TLS](/configuration/shared/tls/#outbound).
+
+Palaikomi tik `server_name`, `certificate`, `certificate_path` ir `ech`.
+
+Savirašiai (self-signed) sertifikatai reikšmingai pakeičia srauto elgseną, o tai prieštarauja NaiveProxy paskirčiai atsispirti srauto analizei, todėl jų nereikėtų naudoti gamybinėje aplinkoje.
+
+### Dial laukai [#dial-fields]
+
+Išsamiau žr. [Dial laukai](/configuration/shared/dial/).

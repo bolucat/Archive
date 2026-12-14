@@ -1,0 +1,344 @@
+---
+title: כלל ללא כותרת
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.14.0">
+
+- ➕ [package_name_regex](#package_name_regex)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.13.0">
+
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.11.0">
+
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+### מבנה [#structure]
+
+```json
+{
+  "rules": [
+    {
+      "query_type": [
+        "A",
+        "HTTPS",
+        32768
+      ],
+      "network": [
+        "tcp"
+      ],
+      "domain": [
+        "test.com"
+      ],
+      "domain_suffix": [
+        ".cn"
+      ],
+      "domain_keyword": [
+        "test"
+      ],
+      "domain_regex": [
+        "^stun\\..+"
+      ],
+      "source_ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "source_port": [
+        12345
+      ],
+      "source_port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "port": [
+        80,
+        443
+      ],
+      "port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "process_name": [
+        "curl"
+      ],
+      "process_path": [
+        "/usr/bin/curl"
+      ],
+      "process_path_regex": [
+        "^/usr/bin/.+"
+      ],
+      "package_name": [
+        "com.termux"
+      ],
+      "package_name_regex": [
+        "^com\\.termux.*"
+      ],
+      "network_type": [
+        "wifi"
+      ],
+      "network_is_expensive": false,
+      "network_is_constrained": false,
+      "network_interface_address": {
+        "wifi": [
+          "2000::/3"
+        ]
+      },
+      "default_interface_address": [
+        "2000::/3"
+      ],
+      "wifi_ssid": [
+        "My WIFI"
+      ],
+      "wifi_bssid": [
+        "00:00:00:00:00:00"
+      ],
+      "invert": false
+    },
+    {
+      "type": "logical",
+      "mode": "and",
+      "rules": [],
+      "invert": false
+    }
+  ]
+}
+```
+
+<Callout type="info">
+
+ניתן להשמיט את סימון מערך ה-JSON ‏[] כאשר התוכן כולל פריט אחד בלבד
+
+</Callout>
+
+### שדות ברירת מחדל [#default-fields]
+
+<Callout type="info">
+
+כלל ברירת המחדל משתמש בלוגיקת ההתאמה הבאה:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `ip_cidr`) &&  
+(`port` || `port_range`) &&  
+`source_ip_cidr` &&\
+(`source_port` || `source_port_range`) &&  
+`שדות אחרים`
+
+</Callout>
+
+#### query_type
+
+<Callout type="info" title="שינויים ב-sing-box 1.14.0">
+
+כאשר כלל DNS מפנה ל-rule-set זה, השדה חל כעת גם
+כאשר כלל ה-DNS מותאם במסגרת תרגום דומיין פנימי
+שאינו מכוון לשרת DNS מסוים. ראו
+[הגירה](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+כאשר כלל DNS מפנה ל-rule-set שמכיל שדה זה, כלל ה-DNS
+אינו תואם, באותה תצורת DNS, לשדות סינון כתובות ישנים בכללי DNS,
+לאפשרות הישנה `strategy` בפעולת כלל DNS,
+ולפריט כלל ה-DNS הישן `rule_set_ip_cidr_accept_empty`.
+
+</Callout>
+
+סוג שאילתת ה-DNS. הערכים יכולים להיות מספרים שלמים או מחרוזות של שמות סוגים.
+
+#### network
+
+`tcp` או `udp`.
+
+#### domain
+
+התאמה לדומיין המלא.
+
+#### domain_suffix
+
+התאמה לסיומת הדומיין.
+
+#### domain_keyword
+
+התאמה לדומיין באמצעות מילת מפתח.
+
+#### domain_regex
+
+התאמה לדומיין באמצעות ביטוי רגולרי.
+
+#### source_ip_cidr
+
+התאמה ל-IP CIDR של המקור.
+
+#### ip_cidr
+
+<Callout type="info">
+
+‏`ip_cidr` הוא כינוי ל-`source_ip_cidr` כאשר `rule_set_ipcidr_match_source` מופעל בכללי ניתוב/DNS.
+
+</Callout>
+
+התאמה ל-IP CIDR.
+
+#### source_port
+
+התאמה לפורט המקור.
+
+#### source_port_range
+
+התאמה לטווח פורטי המקור.
+
+#### port
+
+התאמה לפורט.
+
+#### port_range
+
+התאמה לטווח פורטים.
+
+#### process_name
+
+<Callout type="info">
+
+נתמך רק ב-Linux, ‏Windows ו-macOS.
+
+</Callout>
+
+התאמה לשם התהליך.
+
+#### process_path
+
+<Callout type="info">
+
+נתמך רק ב-Linux, ‏Windows ו-macOS.
+
+</Callout>
+
+התאמה לנתיב התהליך.
+
+#### process_path_regex
+
+<Callout type="info">
+
+נתמך רק ב-Linux, ‏Windows ו-macOS.
+
+</Callout>
+
+התאמה לנתיב התהליך באמצעות ביטוי רגולרי.
+
+#### package_name
+
+התאמה לשם החבילה של Android.
+
+#### package_name_regex
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+התאמה לשם החבילה של Android באמצעות ביטוי רגולרי.
+
+#### network_type
+
+<Callout type="info">
+
+נתמך רק בלקוחות הגרפיים ל-Android ולפלטפורמות Apple.
+
+</Callout>
+
+התאמה לפי סוג הרשת.
+
+ערכים זמינים: `wifi`, ‏`cellular`, ‏`ethernet` ו-`other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+נתמך רק בלקוחות הגרפיים ל-Android ולפלטפורמות Apple.
+
+</Callout>
+
+התאמה אם הרשת נחשבת מוגבלת (Metered, ב-Android) או יקרה,
+כגון רשת סלולרית או נקודה חמה אישית (בפלטפורמות Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+נתמך רק בלקוחות הגרפיים לפלטפורמות Apple.
+
+</Callout>
+
+התאמה אם הרשת נמצאת במצב Low Data Mode.
+
+#### network_interface_address
+
+<Callout type="info">
+
+נתמך רק בלקוחות הגרפיים ל-Android ולפלטפורמות Apple.
+
+</Callout>
+
+התאמה לכתובת של ממשק הרשת (אותם ערכים כמו ב-`network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+נתמך רק ב-Linux, ‏Windows ו-macOS.
+
+</Callout>
+
+התאמה לכתובת ממשק ברירת המחדל.
+
+#### wifi_ssid
+
+<Callout type="info">
+
+נתמך רק בלקוחות הגרפיים ל-Android ולפלטפורמות Apple.
+
+</Callout>
+
+התאמה ל-SSID של WiFi.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+נתמך רק בלקוחות הגרפיים ל-Android ולפלטפורמות Apple.
+
+</Callout>
+
+התאמה ל-BSSID של WiFi.
+
+#### invert
+
+היפוך תוצאת ההתאמה.
+
+### שדות לוגיים [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**חובה**
+
+‏`and` או `or`
+
+#### rules
+
+**חובה**
+
+הכללים הכלולים.

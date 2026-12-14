@@ -1,0 +1,508 @@
+---
+title: Πρόγραμμα-πελάτης
+---
+
+### Εισαγωγή [#introduction]
+
+Για μεγάλο χρονικό διάστημα, η σύγχρονη χρήση και οι αρχές λειτουργίας των προγραμμάτων-πελατών διακομιστή μεσολάβησης για γραφικά λειτουργικά συστήματα δεν είχαν περιγραφεί με σαφήνεια.
+Ωστόσο, μπορούμε να τα κατηγοριοποιήσουμε σε τρεις τύπους: διακομιστή μεσολάβησης συστήματος, ανακατεύθυνση τείχους προστασίας και εικονική διεπαφή.
+
+### Διακομιστής μεσολάβησης συστήματος [#system-proxy]
+
+Σχεδόν όλα τα γραφικά περιβάλλοντα υποστηρίζουν διακομιστές μεσολάβησης σε επίπεδο συστήματος, οι οποίοι είναι ουσιαστικά κοινοί διακομιστές μεσολάβησης HTTP που υποστηρίζουν μόνο TCP.
+
+| Λειτουργικό σύστημα / Περιβάλλον επιφάνειας εργασίας | Διακομιστής μεσολάβησης συστήματος       | Υποστήριξη εφαρμογών |
+|:-----------------------------------------------------|:-----------------------------------------|:---------------------|
+| Windows                                              | ✅                                       | ✅                   |
+| macOS                                                | ✅                                       | ✅                   |
+| GNOME/KDE                                            | ✅                                       | ✅                   |
+| Android                                              | Απαιτείται ROOT ή adb (δικαίωμα)         | ✅                   |
+| Android/iOS (με γραφικό πρόγραμμα-πελάτη sing-box)   | μέσω `tun.platform.http_proxy`           | ✅                   |
+
+Ως μία από τις πιο γνωστές μεθόδους διακομιστή μεσολάβησης, έχει πολλά μειονεκτήματα: πολλά προγράμματα-πελάτες TCP που δεν βασίζονται σε HTTP δεν ελέγχουν ούτε χρησιμοποιούν τον διακομιστή μεσολάβησης συστήματος.
+Επιπλέον, η κίνηση UDP και ICMP παρακάμπτει τον διακομιστή μεσολάβησης.
+
+<Mermaid chart={`flowchart LR
+    dns[Ερώτημα DNS] -- Είναι αίτημα HTTP; --> proxy[Διακομιστής μεσολάβησης HTTP]
+    dns --> leak[Διαρροή]
+    tcp[Σύνδεση TCP] -- Είναι αίτημα HTTP; --> proxy
+    tcp -- Έλεγχος και χρήση HTTP CONNECT; --> proxy
+    tcp --> leak
+    udp[Πακέτο UDP] --> leak`} />
+
+### Ανακατεύθυνση τείχους προστασίας [#firewall-redirection]
+
+Αυτός ο τύπος χρήσης βασίζεται συνήθως στο τείχος προστασίας ή στη διεπαφή άγκιστρου (hook) που παρέχεται από το λειτουργικό σύστημα, όπως το WFP των Windows, τα redirect, TProxy και eBPF του Linux και το pf του macOS.
+Παρόλο που είναι παρεμβατικός και δύσχρηστος στη διαμόρφωση, παραμένει δημοφιλής στην κοινότητα ερασιτεχνικών έργων ανοιχτού κώδικα διακομιστών μεσολάβησης όπως το V2Ray, λόγω των χαμηλών τεχνικών απαιτήσεων που επιβάλλει στο λογισμικό.
+
+### Εικονική διεπαφή [#virtual-interface]
+
+Όλοι οι διακομιστές μεσολάβησης L2/L3 (ουσιαστικά VPN, όπως OpenVPN, WireGuard) βασίζονται σε εικονικές διεπαφές δικτύου, που είναι επίσης ο μόνος τρόπος για να λειτουργούν όλοι οι διακομιστές μεσολάβησης L4 ως VPN σε κινητές πλατφόρμες όπως Android και iOS.
+
+Το sing-box κληρονομεί και εξελίσσει το inbound TUN του clash-premium (μετατροπή L3 σε L4) ως την πιο εύλογη μέθοδο για διαφανή διαμεσολάβηση.
+
+<Mermaid chart={`flowchart TB
+    packet[Πακέτο IP]
+    packet --> windows[Windows / macOS]
+    packet --> linux[Linux]
+    tun[Διεπαφή TUN]
+    windows -. διαδρομή .-> tun
+    linux -. iproute2 διαδρομή/κανόνας .-> tun
+    tun --> stack[Στοίβα TCP/IP sing-tun]
+    assemble([Συναρμολόγηση L3 σε L4])
+    stack --> assemble
+    assemble --> conn[Συνδέσεις TCP και UDP]
+    conn --> router[Δρομολογητής sing-box]
+    router --> direct[Outbound Direct]
+    router --> proxy[Outbounds διακομιστή μεσολάβησης]
+    router -- Υποκλοπή DNS --> dns_out[Outbound DNS]
+    dns_out --> dns_router[Δρομολογητής DNS]
+    dns_router --> router
+    direct --> adi([Αυτόματος εντοπισμός διεπαφής])
+    proxy --> adi
+    adi --> default[Προεπιλεγμένη διεπαφή δικτύου συστήματος]
+    default --> destination[Διακομιστής προορισμού]
+    default --> proxy_server[Διακομιστής μεσολάβησης]
+    proxy_server --> destination`} />
+
+## Παραδείγματα [#examples]
+
+### Βασική χρήση TUN για χρήστες στην Κίνα [#basic-tun-usage-for-chinese-users]
+
+<Tabs items={["Μόνο IPv4", "IPv4 και IPv6", "FakeIP"]}>
+<Tab value="Μόνο IPv4">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "udp",
+        "server": "223.5.5.5"
+      }
+    ],
+    "strategy": "ipv4_only"
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.19.0.1/30"],
+      "auto_route": true,
+      // "auto_redirect": true, // Σε Linux
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    // ...
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "default_domain_resolver": "local",
+    "auto_detect_interface": true
+  }
+}
+```
+
+</Tab>
+<Tab value="IPv4 και IPv6">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "udp",
+        "server": "223.5.5.5"
+      }
+    ]
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.19.0.1/30", "fdfe:dcba:9876::1/126"],
+      "auto_route": true,
+      // "auto_redirect": true, // Σε Linux
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    // ...
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "default_domain_resolver": "local",
+    "auto_detect_interface": true
+  }
+}
+```
+
+</Tab>
+<Tab value="FakeIP">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "udp",
+        "server": "223.5.5.5"
+      },
+      {
+        "tag": "remote",
+        "type": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "remote"
+      }
+    ],
+    "independent_cache": true
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.19.0.1/30","fdfe:dcba:9876::1/126"],
+      "auto_route": true,
+      // "auto_redirect": true, // Σε Linux
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    // ...
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "default_domain_resolver": "local",
+    "auto_detect_interface": true
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Χρήση παράκαμψης κίνησης για χρήστες στην Κίνα [#traffic-bypass-usage-for-chinese-users]
+
+<Tabs items={["Κανόνες DNS", "Κανόνες δρομολόγησης"]}>
+<Tab value="Κανόνες DNS">
+
+<Tabs items={["Με διαρροές DNS", "Χωρίς διαρροές DNS, αλλά πιο αργό"]}>
+<Tab value="Με διαρροές DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "https",
+        "server": "223.5.5.5"
+      }
+    ],
+    "rules": [
+      {
+        "rule_set": "geosite-geolocation-cn",
+        "server": "local"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "rule_set": "geosite-geolocation-!cn",
+            "invert": true
+          },
+          {
+            "rule_set": "geoip-cn"
+          }
+        ],
+        "server": "local"
+      }
+    ]
+  },
+  "route": {
+    "default_domain_resolver": "local",
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-!cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-!cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    },
+    "clash_api": {
+      "default_mode": "Enhanced"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Χωρίς διαρροές DNS, αλλά πιο αργό">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "https",
+        "server": "223.5.5.5"
+      }
+    ],
+    "rules": [
+      {
+        "rule_set": "geosite-geolocation-cn",
+        "server": "local"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "rule_set": "geosite-geolocation-!cn",
+            "invert": true
+          },
+          {
+            "rule_set": "geoip-cn"
+          }
+        ],
+        "server": "google",
+        "client_subnet": "114.114.114.114/24" // Οποιαδήποτε διεύθυνση IP πελάτη στην Κίνα
+      }
+    ]
+  },
+  "route": {
+    "default_domain_resolver": "local",
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-!cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-!cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    },
+    "clash_api": {
+      "default_mode": "Enhanced"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Κανόνες δρομολόγησης">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "protocol": "dns"
+          },
+          {
+            "port": 53
+          }
+        ],
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "port": 853
+          },
+          {
+            "network": "udp",
+            "port": 443
+          },
+          {
+            "protocol": "stun"
+          }
+        ],
+        "action": "reject"
+      },
+      {
+        "rule_set": "geosite-geolocation-cn",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "rule_set": "geoip-cn"
+          },
+          {
+            "rule_set": "geosite-geolocation-!cn",
+            "invert": true
+          }
+        ],
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-!cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-!cn.srs"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

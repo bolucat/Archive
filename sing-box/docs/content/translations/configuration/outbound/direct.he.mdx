@@ -1,0 +1,52 @@
+---
+title: Direct
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.11.0">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+ה-Outbound מסוג `direct` שולח בקשות ישירות.
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // שדות חיוג
+}
+```
+
+### שדות [#fields]
+
+#### override_address
+
+<Callout type="error" title="הוצא משימוש ב-sing-box 1.11.0">
+
+שדות עקיפת היעד הוצאו משימוש ב-sing-box 1.11.0 ויוסרו ב-sing-box 1.13.0; ראו [הגירה](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+עקיפת כתובת היעד של החיבור.
+
+#### override_port
+
+<Callout type="error" title="הוצא משימוש ב-sing-box 1.11.0">
+
+שדות עקיפת היעד הוצאו משימוש ב-sing-box 1.11.0 ויוסרו ב-sing-box 1.13.0; ראו [הגירה](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+עקיפת פורט היעד של החיבור.
+
+### שדות חיוג [#dial-fields]
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).

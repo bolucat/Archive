@@ -1,0 +1,201 @@
+---
+title: Trojan
+---
+
+Trojan ialah proksi TLS buatan China yang paling biasa digunakan. Ia boleh digunakan dalam pelbagai kombinasi.
+
+| Kombinasi protokol dan pelaksanaan      | Spesifikasi                                                          | Tahan pengesanan pasif | Tahan probe aktif |
+|-----------------------------------------|----------------------------------------------------------------------|---------------------------|-----------------------|
+| Pelaksanaan asal / trojan-gfw                     | [trojan-gfw.github.io](https://trojan-gfw.github.io/trojan/protocol) | ✅          | ✅      |
+| Pelaksanaan Go asas                     | /                                                                    | ⚠️          | ✅      |
+| dengan pengangkutan persendirian oleh V2Ray | Tiada takrifan formal                                                 | ⚠️          | ⚠️      |
+| dengan uTLS didayakan                   | Tiada takrifan formal                                                 | ❓           | ✅      |
+
+## Penjana Kata Laluan
+
+<PasswordGenerator />
+
+## Contoh Pelayan
+
+<Tabs items={["Dengan sijil setempat", "Dengan ACME", "Dengan ACME dan Cloudflare API"]}>
+<Tab value="Dengan sijil setempat">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Dengan ACME">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Dengan ACME dan Cloudflare API">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Contoh Klien
+
+<Tabs items={["Dengan sijil sah", "Dengan sijil tandatangan sendiri", "Abaikan pengesahan sijil"]}>
+<Tab value="Dengan sijil sah">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Dengan sijil tandatangan sendiri">
+
+<Callout type="info" title="Petua">
+
+Gunakan arahan `sing-box merge` untuk menggabungkan konfigurasi dan sijil ke dalam satu fail.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Abaikan pengesahan sijil">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+### Structură
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Câmpuri
+
+#### endpoint
+
+**Obligatoriu**
+
+Eticheta [punctului final client OpenVPN](/configuration/endpoint/openvpn-client/).
+
+Interogările DNS sunt trimise prin punctul final către resolverele trimise de serverul OpenVPN.
+
+Sunt acceptate atât opțiunile moderne `dns`, cât și opțiunile vechi `dhcp-option DNS`/`DNS6` și `DOMAIN-ROUTE`. `dnssec yes` nu este acceptat.
+
+#### accept_default_resolvers
+
+Folosește resolverele trimise pentru interogările care nu se potrivesc cu un sufix `resolve-domains`, `DOMAIN-ROUTE` sau de domeniu de căutare trimis.
+
+Când este dezactivat, interogările nepotrivite returnează `NXDOMAIN`.
+
+#### accept_search_domain
+
+Când este activat și sunt disponibile domenii de căutare trimise, interogările cu o singură etichetă (de exemplu, `intranet`) sunt reîncercate cu fiecare domeniu de căutare până când una se rezolvă.
+
+Dacă nu este disponibil niciun domeniu de căutare, interogarea originală cu o singură etichetă urmează comportamentul normal al resolverului implicit.
+
+### Exemplu
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

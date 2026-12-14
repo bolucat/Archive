@@ -1,0 +1,90 @@
+---
+title: UDP przez TCP
+---
+
+<Callout type="warn">
+
+Jest to autorski protokół stworzony przez SagerNet, niebędący częścią shadowsocks.
+
+</Callout>
+
+Protokół UDP przez TCP służy do przesyłania pakietów UDP w TCP.
+
+### Struktura [#structure]
+
+```json
+{
+  "enabled": true,
+  "version": 2
+}
+```
+
+<Callout type="info">
+
+Gdy wersja nie jest określona, strukturę można zastąpić wartością logiczną.
+
+</Callout>
+
+### Pola [#fields]
+
+#### enabled
+
+Włącza protokół UDP przez TCP.
+
+#### version
+
+Wersja protokołu, `1` lub `2`.
+
+Domyślnie używana jest wersja 2.
+
+### Obsługa w aplikacjach [#application-support]
+
+| Projekt | UoT v1 | UoT v2 |
+|---|---|---|
+| sing-box | v0 (2022/08/11) | v1.2-beta9 |
+| Clash.Meta | v1.12.0 (2022/07/02) | v1.14.3 (2023/03/31) |
+| Shadowrocket | v2.2.12 (2022/08/13) | / |
+
+### Szczegóły protokołu [#protocol-details]
+
+#### Protokół w wersji 1 [#protocol-version-1]
+
+Klient żąda od protokołu proxy wyższej warstwy magicznego adresu, aby zasygnalizować żądanie: `sp.udp-over-tcp.arpa`
+
+#### Format strumienia [#stream-format]
+
+| ATYP | adres | port | długość | dane |
+|---|---|---|---|---|
+| u8 | zmienny | u16be | u16be | zmienny |
+
+**ATYP / adres / port**: używa formatu adresu SOCKS, ale z innymi typami adresów:
+
+| ATYP | Typ adresu |
+|---|---|
+| `0x00` | Adres IPv4 |
+| `0x01` | Adres IPv6 |
+| `0x02` | Nazwa domeny |
+
+#### Protokół w wersji 2 [#protocol-version-2]
+
+Protokół w wersji 2 używa nowego magicznego adresu: `sp.v2.udp-over-tcp.arpa`
+
+##### Format żądania [#request-format]
+
+| isConnect | ATYP | adres | port |
+|---|---|---|---|
+| u8 | u8 | zmienny | u16be |
+
+**isConnect**: ustaw na 1, aby wskazać, że strumień używa formatu connect, lub 0, aby to wyłączyć.
+
+**ATYP / adres / port**: cel żądania, używa formatu adresu SOCKS.
+
+##### Format strumienia connect [#connect-stream-format]
+
+| długość | dane |
+|---|---|
+| u16be | zmienny |
+
+##### Format strumienia innego niż connect [#non-connect-stream-format]
+
+Taki sam jak format strumienia w protokole w wersji 1.

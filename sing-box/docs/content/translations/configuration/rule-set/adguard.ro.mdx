@@ -1,0 +1,67 @@
+---
+title: Filtru AdGuard DNS
+---
+
+sing-box acceptă unele formate de seturi de reguli din alte proiecte care nu pot fi traduse complet în sing-box,
+în prezent doar filtrul AdGuard DNS.
+
+Aceste formate nu sunt acceptate direct ca formate sursă;
+în schimb, trebuie să le convertiți într-un set de reguli binar.
+
+## Conversie [#convert]
+
+Utilizați `sing-box rule-set convert --type adguard [--output <file-name>.srs] <file-name>.txt` pentru a converti într-un set de reguli binar.
+
+## Performanță [#performance]
+
+AdGuard păstrează toate regulile în memorie și le verifică secvențial,
+în timp ce sing-box alege performanța ridicată și consumul mai mic de memorie.
+Ca compromis, nu se poate ști exact ce element de regulă s-a potrivit.
+
+## Compatibilitate [#compatibility]
+
+Aproape toate regulile din [AdGuardSDNSFilter](https://github.com/AdguardTeam/AdGuardSDNSFilter)
+și regulile din seturile de reguli enumerate în [adguard-filter-list](https://github.com/ppfeufer/adguard-filter-list)
+sunt acceptate.
+
+## Formate acceptate [#supported-formats]
+
+### Filtru AdGuard [#adguard-filter]
+
+#### Sintaxă de bază a regulilor [#basic-rule-syntax]
+
+| Sintaxă | Acceptat         |
+|---------|------------------|
+| `@@`    | ✅ | 
+| `\|\|`  | ✅ | 
+| `\|`    | ✅ | 
+| `^`     | ✅ | 
+| `*`     | ✅ | 
+
+#### Sintaxă gazdă [#host-syntax]
+
+| Sintaxă           | Exemplu                  | Acceptat                |
+|-------------------|--------------------------|-------------------------|
+| Schemă            | `https://`               | ⚠️ Ignorat    |
+| Domeniu gazdă     | `example.org`            | ✅            |
+| Adresă IP gazdă   | `1.1.1.1`, `10.0.0.`     | ❌            |
+| Expresie regulată | `/regexp/`               | ✅            |
+| Port              | `example.org:80`         | ❌            |
+| Cale              | `example.org/path/ad.js` | ❌            |
+
+#### Sintaxă modificatori [#modifier-syntax]
+
+| Modificator           | Acceptat                |
+|-----------------------|-------------------------|
+| `$important`          | ✅            |
+| `$dnsrewrite=0.0.0.0` | ⚠️ Ignorat    |
+| Orice alți modificatori | ❌          |
+
+### Hosts [#hosts]
+
+Sunt acceptate doar intrările cu adrese IP `0.0.0.0`.
+
+### Simplu [#simple]
+
+Când toate liniile de reguli sunt domenii valide, acestea sunt tratate ca reguli simple de domenii linie cu linie care,
+la fel ca fișierul hosts, potrivesc doar exact același domeniu.

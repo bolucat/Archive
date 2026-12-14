@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ" />
+
+Hysteria2 NAT ട്രാവേഴ്സലിനുള്ള ഒരു റെൻഡെവൂ സേവനമാണ് Hysteria Realm.
+
+NAT-ന് പിന്നിലുള്ള Hysteria2 സെർവറുകൾ [`realm`](/configuration/inbound/hysteria2/#realm) ഇൻബൗണ്ട് ഫീൽഡ് വഴി റെലത്തിൽ രജിസ്റ്റർ ചെയ്യുന്നു, ക്ലയന്റുകൾ [`realm`](/configuration/outbound/hysteria2/#realm) ഔട്ട്‌ബൗണ്ട് ഫീൽഡ് വഴി റെലത്തിലൂടെ അവയിലേക്ക് കണക്റ്റ് ചെയ്യുന്നു.
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // ലിസൺ ഫീൽഡുകൾ
+
+  "tls": {},
+
+  ... // HTTP2 ഫീൽഡുകൾ
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### ലിസൺ ഫീൽഡുകൾ [#listen-fields]
+
+വിശദാംശങ്ങൾക്ക് [ലിസൺ ഫീൽഡുകൾ](/configuration/shared/listen/) കാണുക.
+
+### HTTP2 ഫീൽഡുകൾ [#http2-fields]
+
+വിശദാംശങ്ങൾക്ക് [HTTP2 ഫീൽഡുകൾ](/configuration/shared/http2/) കാണുക.
+
+### ഫീൽഡുകൾ [#fields]
+
+#### tls
+
+TLS കോൺഫിഗറേഷൻ, [TLS](/configuration/shared/tls/#inbound) കാണുക.
+
+കോൺഫിഗർ ചെയ്യുമ്പോൾ, റെലം TLS വഴി HTTP/2 നൽകുന്നു; അല്ലാത്തപക്ഷം പ്ലെയിൻ HTTP/1.1.
+
+#### users
+
+**ആവശ്യമാണ്**
+
+അധികാരമുള്ള ഉപയോക്താക്കൾ.
+
+#### users.name
+
+**ആവശ്യമാണ്**
+
+ഉപയോക്തൃനാമം, ലോഗുകളിലും ക്വാട്ട കീ ആയും ഉപയോഗിക്കുന്നു.
+
+#### users.token
+
+**ആവശ്യമാണ്**
+
+`Authorization: Bearer <token>` വഴി Hysteria2 ഇൻബൗണ്ടുകളും ഔട്ട്‌ബൗണ്ടുകളും സമർപ്പിക്കുന്ന ബെയറർ ടോക്കൺ.
+
+#### users.max_realms
+
+ഈ ഉപയോക്താവിന് ഒരേസമയം കൈവശം വയ്ക്കാൻ കഴിയുന്ന പരമാവധി റെലം സ്ലോട്ടുകളുടെ എണ്ണം.

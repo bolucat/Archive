@@ -1,0 +1,124 @@
+---
+title: DNS01 驗證欄位
+---
+
+<Callout type="info" title="sing-box 1.14.0 中的變更">
+
+- ➕ [ttl](#ttl)
+- ➕ [propagation_delay](#propagation_delay)
+- ➕ [propagation_timeout](#propagation_timeout)
+- ➕ [resolvers](#resolvers)
+- ➕ [override_domain](#override_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 中的變更">
+
+- ➕ [alidns.security_token](#security_token)
+- ➕ [cloudflare.zone_token](#zone_token)
+- ➕ [acmedns](#acme-dns)
+
+</Callout>
+
+### 結構
+
+```json
+{
+  "ttl": "",
+  "propagation_delay": "",
+  "propagation_timeout": "",
+  "resolvers": [],
+  "override_domain": "",
+  "provider": "",
+
+  ... // 供應商欄位
+}
+```
+
+### 欄位
+
+#### ttl
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+DNS 驗證所用暫時 TXT 記錄的 TTL。
+
+#### propagation_delay
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+建立驗證記錄後，開始檢查傳播狀態前要等待的時間。
+
+#### propagation_timeout
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+等待驗證記錄傳播完成的最長時間。
+
+設為 `-1` 可停用傳播檢查。
+
+#### resolvers
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+檢查 DNS 傳播狀態時優先使用的 DNS 解析器。
+
+#### override_domain
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+覆寫 DNS 驗證記錄所用的網域名稱。
+
+適用於 `_acme-challenge` 已委派至其他區域（zone）的情況。
+
+#### provider
+
+DNS 供應商。各供應商專屬的欄位請見下文。
+
+### 供應商欄位
+
+#### Alibaba Cloud DNS
+
+```json
+{
+  "provider": "alidns",
+  "access_key_id": "",
+  "access_key_secret": "",
+  "region_id": "",
+  "security_token": ""
+}
+```
+
+##### security_token
+
+用於 STS 暫時憑據的 Security Token。
+
+#### Cloudflare
+
+```json
+{
+  "provider": "cloudflare",
+  "api_token": "",
+  "zone_token": ""
+}
+```
+
+##### zone_token
+
+具有 `Zone:Read` 權限的選用 API 權杖。
+
+提供後，`api_token` 的範圍可限定於單一區域。
+
+#### ACME-DNS
+
+```json
+{
+  "provider": "acmedns",
+  "username": "",
+  "password": "",
+  "subdomain": "",
+  "server_url": ""
+}
+```
+
+詳情請參閱 [ACME-DNS](https://github.com/joohoi/acme-dns)。

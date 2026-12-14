@@ -1,0 +1,33 @@
+---
+title: FakeIP
+---
+
+<Callout type="error" title="sing-box 1.14.0 இல் அகற்றப்பட்டது">
+
+பழைய fake-ip உள்ளமைவு sing-box 1.12.0 இல் வழக்கொழிந்தது, sing-box 1.14.0 இல் அகற்றப்பட்டது; [இடம்பெயர்வு](/migration/#migrate-to-new-dns-server-formats) ஐப் பார்க்கவும்.
+
+</Callout>
+
+### கட்டமைப்பு
+
+```json
+{
+  "enabled": true,
+  "inet4_range": "198.18.0.0/15",
+  "inet6_range": "2001:2::/48"
+}
+```
+
+### புலங்கள்
+
+#### enabled
+
+FakeIP சேவையை இயக்கு.
+
+#### inet4_range
+
+FakeIP க்கான IPv4 முகவரி வரம்பு.
+
+#### inet6_range
+
+FakeIP க்கான IPv6 முகவரி வரம்பு.

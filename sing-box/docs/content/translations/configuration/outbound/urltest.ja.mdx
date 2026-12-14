@@ -1,0 +1,53 @@
+---
+title: URLTest
+---
+
+### 構造
+
+```json
+{
+  "type": "urltest",
+  "tag": "auto",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "url": "",
+  "interval": "",
+  "tolerance": 0,
+  "idle_timeout": "",
+  "interrupt_exist_connections": false
+}
+```
+
+### フィールド
+
+#### outbounds
+
+**必須**
+
+テスト対象のアウトバウンドタグのリスト。
+
+#### url
+
+テストに使用するURL。空の場合は`https://www.gstatic.com/generate_204`が使用されます。
+
+#### interval
+
+テストの間隔。空の場合は`3m`が使用されます。
+
+#### tolerance
+
+テストの許容差（ミリ秒）。空の場合は`50`が使用されます。
+
+#### idle_timeout
+
+アイドルタイムアウト。空の場合は`30m`が使用されます。
+
+#### interrupt_exist_connections
+
+選択されたアウトバウンドが変更されたときに、既存の接続を中断します。
+
+この設定の影響を受けるのはインバウンド接続のみで、内部接続は常に中断されます。

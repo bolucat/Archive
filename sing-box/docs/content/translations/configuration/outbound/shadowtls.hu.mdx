@@ -1,0 +1,60 @@
+---
+title: ShadowTLS
+---
+
+### Szerkezet [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "tls": {},
+
+  ... // Dial-mezők
+}
+```
+
+### Mezők [#fields]
+
+#### server
+
+**Kötelező**
+
+A szerver címe.
+
+#### server_port
+
+**Kötelező**
+
+A szerver portja.
+
+#### version
+
+ShadowTLS protokollverzió.
+
+| Érték                 | Protokollverzió                                                                         |
+|-----------------------|-----------------------------------------------------------------------------------------|
+| `1` (alapértelmezett) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2`                   | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3`                   | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+Jelszó beállítása.
+
+Csak a ShadowTLS v2/v3 protokollban érhető el.
+
+#### tls
+
+**Kötelező**
+
+TLS-konfiguráció, lásd: [TLS](/configuration/shared/tls/#outbound).
+
+### Dial-mezők [#dial-fields]
+
+Részletekért lásd: [Dial-mezők](/configuration/shared/dial/).

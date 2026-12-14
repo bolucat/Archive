@@ -1,0 +1,53 @@
+---
+title: URLTest
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "urltest",
+  "tag": "auto",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "url": "",
+  "interval": "",
+  "tolerance": 0,
+  "idle_timeout": "",
+  "interrupt_exist_connections": false
+}
+```
+
+### Felt [#fields]
+
+#### outbounds
+
+**Påkrevd**
+
+Liste over outbound-tagger som skal testes.
+
+#### url
+
+URL som skal testes. `https://www.gstatic.com/generate_204` brukes hvis feltet er tomt.
+
+#### interval
+
+Testintervall. `3m` brukes hvis feltet er tomt.
+
+#### tolerance
+
+Testtoleranse i millisekunder. `50` brukes hvis feltet er tomt.
+
+#### idle_timeout
+
+Tidsavbrudd ved inaktivitet. `30m` brukes hvis feltet er tomt.
+
+#### interrupt_exist_connections
+
+Avbryt eksisterende tilkoblinger når valgt outbound endres.
+
+Bare innkommende tilkoblinger påvirkes av denne innstillingen; interne tilkoblinger avbrytes alltid.

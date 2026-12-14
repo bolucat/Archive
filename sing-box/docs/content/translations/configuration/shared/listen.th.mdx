@@ -1,0 +1,224 @@
+---
+title: ฟิลด์ Listen
+---
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.14.0">
+
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ⚠️ [tcp_keep_alive](#tcp_keep_alive)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.12.0">
+
+- ➕ [netns](#netns)
+- ➕ [bind_interface](#bind_interface)
+- ➕ [routing_mark](#routing_mark)
+- ➕ [reuse_addr](#reuse_addr)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.11.0">
+
+- ⏳ [sniff](#sniff)
+- ⏳ [sniff_override_destination](#sniff_override_destination)
+- ⏳ [sniff_timeout](#sniff_timeout)
+- ⏳ [domain_strategy](#domain_strategy)
+- ⏳ [udp_disable_domain_unmapping](#udp_disable_domain_unmapping)
+
+</Callout>
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "listen": "",
+  "listen_port": 0,
+  "bind_interface": "",
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+  "udp_timeout": "",
+  "detour": "",
+
+  // เลิกใช้แล้ว
+  
+  "sniff": false,
+  "sniff_override_destination": false,
+  "sniff_timeout": "",
+  "domain_strategy": "",
+  "udp_disable_domain_unmapping": false
+}
+```
+
+### ฟิลด์ [#fields]
+
+#### listen
+
+**จำเป็น**
+
+ที่อยู่รับฟัง
+
+#### listen_port
+
+พอร์ตรับฟัง
+
+#### bind_interface
+
+อินเทอร์เฟซเครือข่ายที่จะผูก
+
+#### routing_mark
+
+<Callout type="info">
+
+รองรับบน Linux เท่านั้น
+
+</Callout>
+
+ตั้งค่าเครื่องหมายการกำหนดเส้นทาง netfilter
+
+รองรับจำนวนเต็ม (เช่น `1234`) และสตริงเลขฐานสิบหก (เช่น `"0x1234"`)
+
+#### reuse_addr
+
+ใช้ที่อยู่ listener ซ้ำ
+
+#### netns
+
+<Callout type="info">
+
+รองรับบน Linux เท่านั้น
+
+</Callout>
+
+ตั้งค่าเนมสเปซเครือข่าย ชื่อ หรือพาธ
+
+ตั้งแต่ sing-box 1.14.0 สามารถใช้ tag ของ[เนมสเปซเครือข่าย](/configuration/network-namespace/)ได้ด้วย
+
+#### tcp_fast_open
+
+เปิดใช้งาน TCP Fast Open
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+ต้องใช้ Go 1.21
+
+</Callout>
+
+เปิดใช้งาน TCP Multi Path
+
+#### disable_tcp_keep_alive
+
+ปิดใช้งาน TCP keep alive
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+ค่าเริ่มต้นเปลี่ยนจาก `10m` เป็น `5m`
+
+</Callout>
+
+ช่วงเวลาเริ่มต้นของ TCP keep alive
+
+ใช้ `5m` โดยค่าเริ่มต้น
+
+#### tcp_keep_alive_interval
+
+ช่วงเวลาของ TCP keep alive
+
+ใช้ `75s` โดยค่าเริ่มต้น
+
+#### udp_fragment
+
+เปิดใช้งานการแบ่งส่วน UDP
+
+#### udp_timeout
+
+เวลาหมดอายุของ UDP NAT
+
+ใช้ `5m` โดยค่าเริ่มต้น
+
+#### detour
+
+หากตั้งค่า การเชื่อมต่อจะถูกส่งต่อไปยัง inbound ที่ระบุ
+
+ต้องได้รับการรองรับจาก inbound ปลายทาง ดู[รองรับการแทรก](/configuration/inbound/#fields)
+
+#### sniff
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.11.0">
+
+ฟิลด์ inbound เลิกใช้แล้วและจะถูกลบออกใน sing-box 1.13.0 ดู[การย้ายระบบ](/migration/#migrate-legacy-inbound-fields-to-rule-actions)
+
+</Callout>
+
+เปิดใช้งานการดักจับโปรโตคอล
+
+ดูรายละเอียดที่[การดักจับโปรโตคอล](/configuration/route/sniff/)
+
+#### sniff_override_destination
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.11.0">
+
+ฟิลด์ inbound เลิกใช้แล้วและจะถูกลบออกใน sing-box 1.13.0
+
+</Callout>
+
+แทนที่ที่อยู่ปลายทางของการเชื่อมต่อด้วยโดเมนที่ดักจับได้
+
+หากชื่อโดเมนไม่ถูกต้อง (เช่น tor) ตัวเลือกนี้จะไม่ทำงาน
+
+#### sniff_timeout
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.11.0">
+
+ฟิลด์ inbound เลิกใช้แล้วและจะถูกลบออกใน sing-box 1.13.0 ดู[การย้ายระบบ](/migration/#migrate-legacy-inbound-fields-to-rule-actions)
+
+</Callout>
+
+ระยะเวลาหมดเวลาสำหรับการดักจับโปรโตคอล
+
+ใช้ `300ms` โดยค่าเริ่มต้น
+
+#### domain_strategy
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.11.0">
+
+ฟิลด์ inbound เลิกใช้แล้วและจะถูกลบออกใน sing-box 1.13.0 ดู[การย้ายระบบ](/migration/#migrate-legacy-inbound-fields-to-rule-actions)
+
+</Callout>
+
+หนึ่งใน `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`
+
+หากตั้งค่า ชื่อโดเมนที่ร้องขอจะถูกแปลงเป็น IP ก่อนกำหนดเส้นทาง
+
+หาก `sniff_override_destination` มีผล ค่านี้จะถูกใช้เป็นตัวสำรอง
+
+#### udp_disable_domain_unmapping
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.11.0">
+
+ฟิลด์ inbound เลิกใช้แล้วและจะถูกลบออกใน sing-box 1.13.0 ดู[การย้ายระบบ](/migration/#migrate-legacy-inbound-fields-to-rule-actions)
+
+</Callout>
+
+หากเปิดใช้งาน สำหรับคำขอพร็อกซี UDP ที่ส่งไปยังโดเมน
+จะส่งที่อยู่แพ็กเก็ตเดิมกลับในการตอบกลับแทนโดเมนที่แมปไว้
+
+ตัวเลือกนี้ใช้เพื่อความเข้ากันได้กับไคลเอนต์ที่
+ไม่รองรับการรับแพ็กเก็ต UDP ที่มีที่อยู่โดเมน เช่น Surge

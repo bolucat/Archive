@@ -1,0 +1,216 @@
+---
+title: Liste over avviklede funksjoner
+---
+
+## 1.15.0
+
+#### TUN-alternativet `stack` [#tun-stack-option]
+
+TUN-alternativet `stack` er avviklet og fjernes i sing-box 1.17.0.
+
+Siden 1.15.0 bruker sing-tun sin egen TCP/IP-stakk med betydelige forbedringer sammenlignet med alle tidligere
+implementeringer når det gjelder toppytelse, energieffektivitet og minnebruk.
+Fjern alternativet `stack` for å bruke den, se [Migrering](/migration/#migrate-tun-stack).
+
+[Byggetaggen](/installation/build-from-source/#build-tags) `with_gvisor` er ikke lenger inkludert som standard.
+Konfigurering av `gvisor` eller `mixed` uten den utløser en advarsel om avvikling og faller tilbake til sing-tuns egen TCP/IP-stakk.
+
+#### Numerisk `fallback_delay` i handlinger for rutingsregler [#numeric-fallback_delay-in-route-rule-actions]
+
+Numerisk `fallback_delay` i handlinger for rutingsregler er avviklet.
+Bruk en varighetsstreng (f.eks. `"300ms"`) i stedet.
+
+Det gamle formatet fjernes i sing-box 1.17.0.
+
+## 1.14.10
+
+#### CCM- og OCM-tjenester
+
+CCM- og OCM-tjenestene ble fjernet i sing-box 1.14.10.
+
+Denne bruken har ingen verdi; bruk ADE i stedet. Begge tjenestene har lenge ikke kunnet fungere skikkelig og medfører risiko.
+
+## 1.14.0
+
+#### Eldre `download_detour`-alternativ for eksterne regelsett [#legacy-download_detour-remote-rule-set-option]
+
+Det eldre `download_detour`-alternativet for eksterne regelsett er avviklet.
+Bruk `http_client` i stedet.
+
+Det gamle feltet fjernes i sing-box 1.16.0.
+
+#### Implisitt standard-HTTP-klient [#implicit-default-http-client]
+
+Implisitt standard-HTTP-klient som bruker standard-outbound for eksterne regelsett er avviklet.
+Konfigurer `http_clients` og `route.default_http_client` eksplisitt.
+
+Den gamle virkemåten fjernes i sing-box 1.16.0.
+
+#### Innebygde ACME-alternativer i TLS [#inline-acme-options-in-tls]
+
+Innebygde ACME-alternativer (`tls.acme`) er avviklet
+og kan erstattes av ACME-sertifikatleverandøren,
+se [Migrering](/migration/#migrate-inline-acme-to-certificate-provider).
+
+De gamle feltene fjernes i sing-box 1.16.0.
+
+#### Eldre `strategy`-alternativ for handlinger i DNS-regler [#legacy-strategy-dns-rule-action-option]
+
+Det eldre `strategy`-alternativet for handlinger i DNS-regler er avviklet.
+
+De gamle feltene fjernes i sing-box 1.16.0.
+
+#### Eldre `rule_set_ip_cidr_accept_empty`-element i DNS-regler [#legacy-rule_set_ip_cidr_accept_empty-dns-rule-item]
+
+Det eldre `rule_set_ip_cidr_accept_empty`-elementet i DNS-regler er avviklet,
+se [Migrering](/migration/#migrate-address-filter-fields-to-response-matching).
+
+De gamle feltene fjernes i sing-box 1.16.0.
+
+#### DNS-alternativet `independent_cache` [#independent_cache-dns-option]
+
+DNS-alternativet `independent_cache` er avviklet,
+se [Migrering](/migration/#migrate-independent-dns-cache).
+
+De gamle feltene fjernes i sing-box 1.16.0.
+
+#### Hurtigbufferfilalternativet `store_rdrc` [#store_rdrc-cache-file-option]
+
+Hurtigbufferfilalternativet `store_rdrc` er avviklet,
+se [Migrering](/migration/#migrate-store_rdrc).
+
+De gamle feltene fjernes i sing-box 1.16.0.
+
+#### Eldre adressefilterfelt i DNS-regler [#legacy-address-filter-fields-in-dns-rules]
+
+Eldre adressefilterfelt (`ip_cidr`, `ip_is_private` uten `match_response`)
+i DNS-regler er avviklet,
+se [Migrering](/migration/#migrate-address-filter-fields-to-response-matching).
+
+Den gamle virkemåten fjernes i sing-box 1.16.0.
+
+## 1.12.0
+
+#### Eldre formater for DNS-servere [#legacy-dns-server-formats]
+
+DNS-servere er omskrevet,
+se [Migrering](/migration/#migrate-to-new-dns-server-formats).
+
+De gamle formatene ble fjernet i sing-box 1.14.0.
+
+#### DNS-regelelementet `outbound` [#outbound-dns-rule-item]
+
+Eldre `outbound`-DNS-regler er avviklet
+og kan erstattes av Dial-felt,
+se [Migrering](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver).
+
+#### Eldre ECH-felt [#legacy-ech-fields]
+
+ECH-støtte ble migrert til standardbiblioteket i sing-box 1.12.0,
+som ikke har støtte for PQ-signaturordninger,
+så `pq_signature_schemes_enabled` er avviklet og fungerer ikke lenger.
+
+I tillegg har `dynamic_record_sizing_disabled` ingenting med ECH å gjøre,
+ble lagt til ved en feil, er avviklet og fungerer ikke lenger.
+
+Disse feltene ble fjernet i sing-box 1.13.0.
+
+## 1.11.0
+
+#### Eldre spesielle outbounds [#legacy-special-outbounds]
+
+Eldre spesielle outbounds (`block` / `dns`) er avviklet
+og kan erstattes av regelhandlinger,
+se [Migrering](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+De gamle feltene ble fjernet i sing-box 1.13.0.
+
+#### Eldre inbound-felt [#legacy-inbound-fields]
+
+Eldre inbound-felt (`inbound.<sniff/domain_strategy/...>`) er avviklet
+og kan erstattes av regelhandlinger,
+se [Migrering](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+De gamle feltene ble fjernet i sing-box 1.13.0.
+
+#### Felt for overstyring av mål i direct-outbound [#destination-override-fields-in-direct-outbound]
+
+Felt for overstyring av mål (`override_address` / `override_port`) i direct-outbound er avviklet
+og kan erstattes av regelhandlinger,
+se [Migrering](/migration/#migrate-destination-override-fields-to-route-options).
+
+De gamle feltene ble fjernet i sing-box 1.13.0.
+
+#### WireGuard-outbound [#wireguard-outbound]
+
+WireGuard-outbound er avviklet og kan erstattes av endpoint,
+se [Migrering](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+Den gamle outbound-typen ble fjernet i sing-box 1.13.0.
+
+#### GSO-alternativet i TUN [#gso-option-in-tun]
+
+GSO har ingen fordeler i scenarier med gjennomsiktig proxy, er avviklet og fungerer ikke lenger i TUN.
+
+De gamle feltene ble fjernet i sing-box 1.13.0.
+
+## 1.10.0
+
+#### TUN-adressefeltene er slått sammen [#tun-address-fields-are-merged]
+
+`inet4_address` og `inet6_address` er slått sammen til `address`,
+`inet4_route_address` og `inet6_route_address` er slått sammen til `route_address`,
+`inet4_route_exclude_address` og `inet6_route_exclude_address` er slått sammen til `route_exclude_address`.
+
+De gamle feltene ble fjernet i sing-box 1.12.0.
+
+#### Regelelementer for kildesamsvar har fått nytt navn [#match-source-rule-items-are-renamed]
+
+Rutings- og DNS-regelelementet `rule_set_ipcidr_match_source` har fått det nye navnet
+`rule_set_ip_cidr_match_source` og ble fjernet i sing-box 1.11.0.
+
+#### Avviklet støtte for Go 1.18 og Go 1.19 [#drop-support-for-go118-and-go119]
+
+På grunn av vedlikeholdsutfordringer krever sing-box 1.10.0 minst Go 1.20 for å kompilere.
+
+## 1.8.0
+
+#### Hurtigbufferfil og relaterte funksjoner i Clash API [#cache-file-and-related-features-in-clash-api]
+
+`cache_file` og relaterte funksjoner i Clash API er migrert til frittstående `cache_file`-alternativer,
+se [Migrering](/migration/#migrate-cache-file-from-clash-api-to-independent-options).
+
+#### GeoIP
+
+GeoIP er avviklet og ble fjernet i sing-box 1.12.0.
+
+MaxMinds nasjonale GeoIP-database er som IP-klassifiseringsdatabase
+ikke helt egnet til trafikkomgåelse,
+og alle eksisterende implementeringer lider av høyt minneforbruk og vanskelig administrasjon.
+
+sing-box 1.8.0 introduserer [regelsett](/configuration/rule-set/), som helt kan erstatte GeoIP,
+se [Migrering](/migration/#migrate-geoip-to-rule-sets).
+
+#### Geosite
+
+Geosite er avviklet og ble fjernet i sing-box 1.12.0.
+
+Geosite, prosjektet `domain-list-community` som vedlikeholdes av V2Ray som en tidlig løsning for trafikkomgåelse,
+lider av en rekke problemer, blant annet manglende vedlikehold, unøyaktige regler og vanskelig administrasjon.
+
+sing-box 1.8.0 introduserer [regelsett](/configuration/rule-set/), som helt kan erstatte Geosite,
+se [Migrering](/migration/#migrate-geosite-to-rule-sets).
+
+## 1.6.0
+
+Følgende funksjoner ble merket som avviklet i 1.5.0 og fjernet helt i 1.6.0.
+
+#### ShadowsocksR
+
+Støtte for ShadowsocksR har aldri vært aktivert som standard. Siden det mest brukte proxysalgspanelet i den
+ulovlige bransjen sluttet å bruke denne protokollen, gir det ikke mening å fortsette vedlikeholdet.
+
+#### Proxy Protocol
+
+Proxy Protocol ble lagt til via en Pull Request, har problemer, brukes bare i bakenden av HTTP-multipleksere som nginx,
+er påtrengende og gir ingen mening til proxyformål.

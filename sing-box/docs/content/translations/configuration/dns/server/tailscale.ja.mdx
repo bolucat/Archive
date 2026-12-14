@@ -1,0 +1,131 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+- ➕ [accept_search_domain](#accept_search_domain)
+
+</Callout>
+
+### 構造
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "tag": "",
+
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### フィールド
+
+#### endpoint
+
+**必須**
+
+[Tailscaleエンドポイント](/configuration/endpoint/tailscale/)のタグ。
+
+#### accept_default_resolvers
+
+MagicDNSに加えて、フォールバッククエリにデフォルトのDNSリゾルバを受け入れるかどうか。
+
+有効でない場合、Tailscale以外のドメインのクエリには`NXDOMAIN`が返されます。
+
+#### accept_search_domain
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+有効にすると、単一ラベルのクエリ（例: `my-device`）は、いずれかで解決されるまで各Tailscale検索ドメインに対して再試行されます。
+
+### 例
+
+<Tabs items={["MagicDNSのみ", "グローバルDNSとして使用"]}>
+<Tab value="MagicDNSのみ">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ts",
+        "action": "route",
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="グローバルDNSとして使用">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

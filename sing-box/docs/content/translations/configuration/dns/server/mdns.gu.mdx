@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+### માળખું [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // ડાયલ ફીલ્ડ
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+`*.local.` અને IPv4/IPv6 link-local રિવર્સ ઝોન [લોકલ](/configuration/dns/server/local/) સર્વર દ્વારા પણ રિઝૉલ્વ થાય છે.
+
+</Callout>
+
+### ફીલ્ડ [#fields]
+
+#### interface
+
+જેના પર mDNS ક્વેરી મોકલવાની છે તે નેટવર્ક ઇન્ટરફેસ નામોની સૂચિ.
+
+ખાલી હોય ત્યારે, ચાલુ, મલ્ટિકાસ્ટ-સક્ષમ અને નૉન-લૂપબૅક હોય તેવા તમામ ઇન્ટરફેસનો ઉપયોગ થાય છે.
+
+### ડાયલ ફીલ્ડ [#dial-fields]
+
+વિગતો માટે [ડાયલ ફીલ્ડ](/configuration/shared/dial/) જુઓ.

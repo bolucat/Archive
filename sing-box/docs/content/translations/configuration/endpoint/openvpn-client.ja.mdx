@@ -1,0 +1,697 @@
+---
+title: OpenVPNクライアント
+---
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+<Callout type="info" title="sing-box 1.15.0での変更">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+## 構造
+
+```json
+{
+  "type": "openvpn-client",
+  "tag": "ovpn-client",
+
+  "mode": "tls",
+  "server": "127.0.0.1",
+  "server_port": 1194,
+  "servers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1194,
+      "network": "udp"
+    }
+  ],
+  "remote_random": false,
+  "network": "udp",
+  "address": [],
+  "peer_address": "",
+  "peer_address_ipv6": "",
+  "topology": "",
+  "username": "",
+  "password": "",
+  "auth_retry": "none",
+  "static_challenge": "",
+  "static_challenge_echo": false,
+  "static_key": [],
+  "static_key_path": "",
+  "key_direction": "",
+  "tls": {
+    "server_name": "",
+    "server_name_type": "name",
+    "certificate": [],
+    "certificate_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": "",
+    "peer_fingerprint": [],
+    "crl_path": "",
+    "remote_certificate_ku": [],
+    "remote_certificate_eku": "",
+    "remote_certificate_tls": "",
+    "certificate_profile": "",
+    "ns_certificate_type": "",
+    "version_min": "1.2",
+    "version_max": "",
+    "cipher": "",
+    "groups": "",
+    "control_wrap": {
+      "type": "",
+      "key": [],
+      "key_path": "",
+      "direction": ""
+    }
+  },
+  "cipher": "",
+  "data_ciphers": [],
+  "data_ciphers_fallback": "",
+  "auth": "",
+  "mss_fix": 0,
+  "mss_fix_disabled": false,
+  "mss_fix_mode": "",
+  "fragment": 0,
+  "replay_window": 0,
+  "replay_window_time": "",
+  "compression": "",
+  "compression_lzo": "",
+  "allow_compression": "no",
+  "route_no_pull": false,
+  "pull_filters": [
+    {
+      "action": "ignore",
+      "text": "route "
+    }
+  ],
+  "routes": [],
+  "route_gateway": "",
+  "route_metric": 0,
+  "redirect_gateway": false,
+  "redirect_gateway_flags": [],
+  "redirect_private": false,
+  "block_ipv6": false,
+  "ping_interval": "",
+  "ping_restart": "",
+  "ping_restart_disabled": false,
+  "renegotiate_interval": "",
+  "renegotiate_disabled": false,
+  "renegotiate_bytes": 0,
+  "renegotiate_packets": 0,
+  "tls_timeout": "",
+  "handshake_window": "",
+  "explicit_exit_notify": 0,
+  "system": false,
+  "name": "",
+  "mtu": 1500,
+  "on_demand": false,
+
+  ... // UDP NATフィールド
+
+  ... // ダイヤルフィールド
+}
+```
+
+<Callout type="info">
+
+内容が1項目のみの場合、JSON配列の[]は省略できます
+
+</Callout>
+
+## フィールド
+
+### mode
+
+OpenVPNのセッションモード。`tls`または`static_key`のいずれかです。
+
+デフォルトでは`tls`が使用されます。
+
+`static_key`は、TLS制御チャネルも前方秘匿性も持たない、非推奨のOpenVPNモードです。
+
+### server
+
+OpenVPNサーバのアドレス。
+
+`server`または`servers`のいずれかが必須です。
+
+`servers`とは同時に指定できません。
+
+### server_port
+
+OpenVPNサーバのポート。
+
+`server`を設定した場合は必須です。
+
+### servers
+
+OpenVPNサーバのリスト。
+
+クライアントはサーバを順番に試行し、接続に失敗すると次のサーバに移ります。
+
+`server`または`servers`のいずれかが必須です。
+
+`server`とは同時に指定できません。
+
+### servers.server
+
+**必須**
+
+OpenVPNサーバのアドレス。
+
+### servers.server_port
+
+**必須**
+
+OpenVPNサーバのポート。
+
+### servers.network
+
+このサーバで使用するOpenVPNのトランスポートネットワーク。`udp`または`tcp`のいずれかです。
+
+デフォルトではトップレベルの`network`が使用されます。
+
+### remote_random
+
+接続前に`servers`の順序をランダムにします。
+
+デフォルトでは無効です。
+
+### network
+
+デフォルトのOpenVPNトランスポートネットワーク。`udp`または`tcp`のいずれかです。
+
+デフォルトでは`udp`が使用されます。
+
+この値は、`server`と、独自の`network`を持たない`servers`のエントリに適用されます。
+
+### address
+
+ローカルのIPv4およびIPv6トンネルプレフィックス。
+
+`static_key`モードでは少なくとも1つのアドレスが必須です。TLSモードではこれらのアドレスは省略可能で、サーバからプルしたアドレスで置き換えることができます。
+
+### peer_address
+
+IPv4トンネルのピアアドレスおよびVPNゲートウェイ。
+
+`static_key`モードでIPv4の`address`を設定した場合は必須です。
+
+### peer_address_ipv6
+
+IPv6トンネルのピアアドレスおよびVPNゲートウェイ。
+
+`static_key`モードでIPv6の`address`を設定した場合は必須です。
+
+### topology
+
+トンネルのトポロジ。`net30`、`p2p`、`subnet`のいずれかです。
+
+TLSモードで空の場合は、サーバからプルしたトポロジが使用されます。
+
+### username
+
+OpenVPNのユーザ名/パスワード認証に使用するユーザ名。
+
+TLSモードでのみ使用できます。
+
+### password
+
+OpenVPNのユーザ名/パスワード認証に使用するパスワード。
+
+### auth_retry
+
+ユーザ名/パスワード認証に失敗した後の動作。`none`、`nointeract`、`interact`のいずれかです。
+
+デフォルトでは`none`が使用され、永続的な認証失敗は致命的なエラーとして扱われます。
+
+`nointeract`と`interact`では、認証の再試行が許可されます。
+
+### static_challenge
+
+認証レスポンスを要求する際に表示する静的チャレンジのテキスト。
+
+### static_challenge_echo
+
+静的チャレンジへのレスポンスをプレーンテキストで表示します。
+
+### static_key
+
+OpenVPN静的鍵の内容。
+
+`static_key`モードでは必須です。
+
+`static_key_path`とは同時に指定できません。
+
+### static_key_path
+
+OpenVPN静的鍵のパス。
+
+`static_key`モードで`static_key`が設定されていない場合は必須です。
+
+`static_key`とは同時に指定できません。
+
+### key_direction
+
+静的鍵の方向。`server`または`client`のいずれかです。
+
+空の場合、鍵は双方向で使用されます。`static_key`モードでのみ使用できます。
+
+### tls
+
+TLSモードでは必須です。
+
+OpenVPN制御チャネルのTLS設定。
+
+### tls.server_name
+
+想定するサーバ証明書の名前。
+
+空の場合、証明書名の検証は無効になります。
+
+### tls.server_name_type
+
+`tls.server_name`と照合する証明書のフィールド。`subject`、`name`、`name-prefix`のいずれかです。
+
+`tls.server_name`を設定した場合、デフォルトでは`name`が使用されます。
+
+`subject`は証明書のサブジェクト全体と、`name`はコモンネームと完全一致で、`name-prefix`はコモンネームのプレフィックスと照合します。
+
+### tls.certificate
+
+信頼するCA証明書の内容。
+
+`tls.certificate`、`tls.certificate_path`、`tls.peer_fingerprint`のいずれかが必須です。
+
+`tls.certificate_path`とは同時に指定できません。
+
+### tls.certificate_path
+
+信頼するCA証明書のパス。
+
+`tls.certificate`、`tls.certificate_path`、`tls.peer_fingerprint`のいずれかが必須です。
+
+`tls.certificate`とは同時に指定できません。
+
+### tls.client_certificate
+
+クライアント証明書の内容。
+
+`tls.client_certificate_path`とは同時に指定できません。
+
+### tls.client_certificate_path
+
+クライアント証明書のパス。
+
+`tls.client_certificate`とは同時に指定できません。
+
+### tls.client_key
+
+クライアント秘密鍵の内容。
+
+`tls.client_key_path`とは同時に指定できません。
+
+### tls.client_key_path
+
+クライアント秘密鍵のパス。
+
+`tls.client_key`とは同時に指定できません。
+
+クライアント証明書と鍵は、両方とも設定するか、両方とも空にする必要があります。
+
+### tls.peer_fingerprint
+
+許可するサーバのリーフ証明書のSHA-256フィンガープリント。
+
+各フィンガープリントは、区切り文字を含まない64文字の小文字の16進数である必要があります。
+
+### tls.crl_path
+
+失効したサーバ証明書を拒否するために使用する、PEMまたはDER形式の証明書失効リストのパス。
+
+デフォルトでは無効です。
+
+### tls.remote_certificate_ku
+
+サーバ証明書に要求する鍵用途（Key Usage）のマスク。OpenVPNの`remote-cert-ku`形式で16進数値として記述します。
+
+証明書には、設定したマスクのうち少なくとも1つのすべてのビットが含まれている必要があります。
+
+デフォルトでは無効です。
+
+### tls.remote_certificate_eku
+
+サーバ証明書に要求する拡張鍵用途（Extended Key Usage）。
+
+OpenSSLの名前、オブジェクト識別子、およびエイリアス`server`と`client`を指定できます。
+
+設定した場合、このフィールドはデフォルトの`tls.remote_certificate_tls`チェックを置き換えます。
+
+明示的に設定した`tls.remote_certificate_tls`とは同時に指定できません。
+
+### tls.remote_certificate_tls
+
+ピア証明書の用途チェック。`server`、`client`、`none`のいずれかです。
+
+デフォルトでは`server`が使用されます。
+
+`none`を指定すると、証明書の用途チェックが無効になります。
+
+`tls.remote_certificate_eku`とは同時に指定できません。
+
+### tls.certificate_profile
+
+証明書プロファイル。`insecure`、`legacy`、`preferred`、`suiteb`のいずれかです。
+
+デフォルトでは`legacy`が使用されます。
+
+`insecure`は、更新できないピアとの互換性のために、MD5およびSHA-1で署名された証明書チェーンと、より小さいレガシーな鍵を受け入れます。ピアをアップグレードできない場合にのみ使用してください。`legacy`はSHA-1を受け入れますがMD5署名は拒否し、`preferred`はより強力な署名と鍵を要求します。
+
+`suiteb`を選択した場合、`tls.cipher`が空であればTLS 1.2の暗号スイートリストはデフォルトでSuite BのECDHE-ECDSA AES-GCMスイートになり、`tls.groups`が空であればTLSグループはデフォルトで`secp256r1`と`secp384r1`になります。
+
+### tls.ns_certificate_type
+
+非推奨のNetscape証明書タイプのチェック。`server`または`client`のいずれかです。
+
+デフォルトでは無効です。`tls.remote_certificate_tls`の使用を推奨します。
+
+### tls.version_min
+
+TLSの最小バージョン。`1.0`、`1.1`、`1.2`、`1.3`のいずれかです。
+
+デフォルトでは`1.2`が使用されます。
+
+### tls.version_max
+
+TLSの最大バージョン。`1.0`、`1.1`、`1.2`、`1.3`のいずれかです。
+
+デフォルトでは、サポートされている最大のバージョンが使用されます。
+
+この値は`tls.version_min`より低くすることはできません。
+
+### tls.cipher
+
+TLS 1.2以前で許可する、コロン区切りのOpenSSLまたはIANA暗号スイート名。例: `ECDHE-ECDSA-AES256-GCM-SHA384`、`TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384`。リストの順序は無視されます。
+
+空の場合は、デフォルトのTLS暗号スイートが使用されます。
+
+### tls.groups
+
+コロン区切りのTLS鍵交換グループ。リストの順序は無視されます。
+
+サポートされているグループは`X25519`、`X25519MLKEM768`、`secp256r1`、`secp384r1`、`secp521r1`で、一般的なOpenSSLおよびNISTのエイリアスも使用できます。名前の大文字と小文字は区別されません。
+
+空の場合は、デフォルトのTLSグループが使用されます。
+
+### tls.control_wrap
+
+OpenVPN制御チャネルのラッピング。
+
+OpenVPNの`tls-auth`、`tls-crypt`、`tls-crypt-v2`に相当します。
+
+空の場合は無効です。
+
+### tls.control_wrap.type
+
+制御チャネルのラッピングの種類。`tls_auth`、`tls_crypt`、`tls_crypt_v2`のいずれかです。
+
+### tls.control_wrap.key
+
+制御チャネルのラッピング鍵の内容。
+
+`tls.control_wrap.key_path`とは同時に指定できません。
+
+### tls.control_wrap.key_path
+
+制御チャネルのラッピング鍵のパス。
+
+`tls.control_wrap.key`とは同時に指定できません。
+
+### tls.control_wrap.direction
+
+`tls-auth`の鍵の方向。`server`または`client`のいずれかです。
+
+`tls.control_wrap.type`が`tls_auth`の場合にのみ使用できます。空の場合、鍵は双方向で使用されます。
+
+### cipher
+
+`static_key`モードで使用するデータチャネルの暗号方式。
+
+空の場合は、アップストリームの静的鍵モードのデフォルトである`BF-CBC`が使用されます。静的鍵モードの暗号方式には、`BF-CBC`、`CAST5-CBC`、`DES-CBC`、`DES-EDE-CBC`、`DES-EDE3-CBC`、AES-CBC、ARIA-CBC、Camellia-CBCの各ファミリー、`SEED-CBC`、`SM4-CBC`、`NONE`があります。
+
+`static_key`モードでのみ使用できます。
+
+### data_ciphers
+
+許可するOpenVPNデータチャネルの暗号方式。
+
+TLSモードでのみ使用できます。
+
+デフォルトでは`AES-256-GCM`、`AES-128-GCM`、`CHACHA20-POLY1305`が使用されます。
+
+AES-GCMファミリーには`AES-192-GCM`が含まれます。引き続きサポートされる暗号方式には、AES、ARIA、Camellia、DES、Blowfish、CAST5のCBC、CFB、OFB形式、SEEDとSM4のCBC、CFB、OFB形式、および`NONE`があります。CFBとOFBはTLSモードでのみ使用できます。
+
+### data_ciphers_fallback
+
+暗号方式のネゴシエーションをサポートしないピア向けのデータチャネル暗号方式。
+
+デフォルトでは無効です。
+
+TLSモードでのみ使用できます。
+
+### auth
+
+OpenVPNデータチャネルの認証ダイジェスト。
+
+デフォルトでは`SHA1`が使用されます。非AEADのデータ暗号方式と`tls_auth`にのみ適用されます。
+
+### mss_fix
+
+トンネルを通過するTCP接続のMSSをクランプするために使用する、OpenVPN UDPパケットの最大サイズ。
+
+空の場合は、アップストリームのOpenVPNのデフォルトが使用されます。`fragment`が設定されている場合はその値、それ以外の場合はデフォルトのトンネルMTUでは`1492`、または設定したトンネルMTUです。
+
+### mss_fix_disabled
+
+デフォルトのクランプを含め、MSSクランプを無効にします。
+
+`mss_fix`および`mss_fix_mode`とは同時に指定できません。
+
+### mss_fix_mode
+
+明示的な`mss_fix`に対するOpenVPNのMSS計算モード。`mtu`または`fixed`のいずれかです。
+
+空の場合は、カプセル化を考慮した通常のOpenVPNの計算が使用されます。`mtu`は外側のIPヘッダとUDP/TCPトランスポートヘッダも考慮します。`fixed`は`mss_fix`を内側のIPv4パケットサイズとして扱います。
+
+`mss_fix`が必要です。
+
+### fragment
+
+OpenVPNデータチャネルのフラグメンテーションに使用する、OpenVPN UDPパケットの最大サイズ。
+
+`0`の場合は無効です。0以外の値は`68`以上である必要があります。
+
+TCPトランスポートとは同時に使用できません。
+
+### replay_window
+
+UDPデータチャネルのリプレイウインドウのサイズ。デフォルトでは`64`が使用されます。最大値は`65536`です。
+
+### replay_window_time
+
+UDPデータチャネルのリプレイウインドウの期間。デフォルトでは`15s`が使用され、最大値は`10m`です。
+
+値は秒単位の整数である必要があります。
+
+### compression
+
+OpenVPNの`compress`フレーミングモード。`none`、`no`、`lz4`、`lz4-v2`、`stub`、`stub-v2`、`disabled`、`off`のいずれかです。
+
+デフォルトでは無効です。
+
+### compression_lzo
+
+OpenVPNの`comp-lzo`モード。`none`、`no`、`yes`、`adaptive`、`asym`、`disabled`、`off`のいずれかです。
+
+デフォルトでは無効です。
+
+### allow_compression
+
+サーバからプッシュされる圧縮に対するポリシー。`no`、`asym`、`yes`のいずれかです。
+
+デフォルトでは`no`が使用され、圧縮スタブのフレーミングのみが許可されます。`asym`はサーバからの圧縮パケットを受け入れますが、送信パケットは圧縮しません。`yes`は`asym`のレガシーなエイリアスです。
+
+`no`に設定した場合、`compression`または`compression_lzo`で有効にしたスタブ以外の圧縮とは同時に指定できません。
+
+### route_no_pull
+
+サーバからプッシュされるルート、DNSおよびDHCP設定、ルートメトリック、`redirect-gateway`、`redirect-private`、`block-ipv6`、`block-outside-dns`を無視します。
+
+デフォルトでは無効です。
+
+### pull_filters
+
+サーバからプッシュされるオプションに対する、順序付きのフィルタ。
+
+プッシュされたオプション全体に対して、`text`が大文字と小文字を区別するプレフィックスとして一致する最初のフィルタが適用されます。どのフィルタにも一致しないオプションは受け入れられます。
+
+### pull_filters.action
+
+**必須**
+
+フィルタのアクション。`accept`、`ignore`、`reject`のいずれかです。
+
+`accept`はオプションを適用し、`ignore`は破棄し、`reject`は接続を終了します。
+
+### pull_filters.text
+
+**必須**
+
+プッシュされたオプションの名前と値に対して照合する、大文字と小文字を区別するプレフィックス。
+
+たとえば、`route `はプッシュされたIPv4ルートのオプションに一致しますが、`route-gateway`には一致しません。
+
+### routes
+
+sing-boxのルーティングで、このOpenVPNエンドポイントを優先するIPv4およびIPv6のプレフィックス。
+
+これらのルートは、サーバから受け入れたルートに加えて使用されます。
+
+### route_gateway
+
+OpenVPNエンドポイントを経由するルートのIPv4ゲートウェイ。
+
+空の場合は、サーバから受信したVPNゲートウェイが使用されます。
+
+### route_metric
+
+OpenVPNエンドポイントを経由するルートのデフォルトのメトリック。
+
+`0`の場合は、プラットフォームのデフォルトが使用されます。
+
+### redirect_gateway
+
+sing-boxのルーティングで、すべてのIPv4宛先に対してOpenVPNエンドポイントを優先します。
+
+デフォルトでは無効です。
+
+### redirect_gateway_flags
+
+OpenVPNの`redirect-gateway`フラグ。
+
+`!ipv4`はIPv4の優先を無効にし、`def1`はそれを2つの`/1`プレフィックスで表現し、`ipv6`はアップストリーム固有のIPv6プレフィックスも優先します。`local`、`autolocal`、`bypass-dhcp`、`bypass-dns`は効果がありません。`block-local`はサポートされていません。
+
+デフォルトでは空です。
+
+### redirect_private
+
+デフォルトルートの優先を追加せずに、`redirect_gateway_flags`を受け入れます。
+
+デフォルトでは無効です。
+
+### block_ipv6
+
+IPv6トラフィックをVPN経由で送信せずに、ローカルで拒否します。
+
+デフォルトでは無効です。
+
+### ping_interval
+
+サーバにパケットが送信されていない場合に、クライアントがデータチャネルのpingを送信するまでの間隔。
+
+サーバからプッシュされたOpenVPNの`ping`値がこの値を上書きします。
+
+値は秒単位の整数である必要があります。
+
+デフォルトでは無効です。
+
+### ping_restart
+
+パケットを受信しない状態がこの時間続くと、クライアントはサーバに再接続します。
+
+サーバからプッシュされたOpenVPNの`ping-restart`値がこの値を上書きします。
+
+値は秒単位の整数である必要があります。
+
+空の場合、プルが有効なUDP接続では、サーバが別の値をプッシュするまで`120s`が使用されます。TCPではデフォルトの受信タイムアウトは使用されません。
+
+### ping_restart_disabled
+
+初期の`120s`のUDPプルタイムアウトと、ローカルで設定したpingリスタートのタイムアウトを無効にします。
+
+`ping_restart`とは同時に指定できません。
+
+### renegotiate_interval
+
+OpenVPNのTLS再ネゴシエーションの間隔。
+
+空の場合は、OpenVPNのデフォルトである`1h`が使用されます。
+
+### renegotiate_disabled
+
+デフォルトの間隔を含め、時間ベースのTLS再ネゴシエーションを無効にします。
+
+`renegotiate_interval`とは同時に指定できません。
+
+### renegotiate_bytes
+
+このバイト数を超えるとデータチャネルの鍵を再ネゴシエーションします。`0`の場合は、暗号方式に応じたOpenVPNのデフォルトが使用されます。
+
+### renegotiate_packets
+
+このパケット数を超えるとデータチャネルの鍵を再ネゴシエーションします。`0`の場合は、暗号方式に応じたOpenVPNのデフォルトが使用されます。
+
+### tls_timeout
+
+TLS制御パケットの初期再送タイムアウト。空の場合は、OpenVPNのデフォルトである`2s`が使用されます。
+
+### handshake_window
+
+初回のTLSハンドシェイクおよび各再ネゴシエーションに許可される最大時間。空の場合は、OpenVPNのデフォルトである`1m`が使用されます。
+
+### explicit_exit_notify
+
+UDP接続を閉じる際に送信するOpenVPN終了通知の回数。
+
+通知は1秒間隔で送信されます。`0`の場合は無効です。
+
+### system
+
+システムインターフェイスを使用します。
+
+特権が必要で、既存のシステムインターフェイスと競合してはなりません。
+
+無効の場合、sing-boxは内部ネットワークスタックを使用します。
+
+### name
+
+システムインターフェイスのカスタムインターフェイス名。
+
+デフォルトでは、自動生成された`ovpn`インターフェイス名が使用されます。
+
+### mtu
+
+OpenVPNインターフェイスのMTU。
+
+空の場合は、サーバからプッシュされたMTUを受信するまで`1500`が使用されます。
+
+### on_demand
+
+<Callout type="info" title="sing-box 1.15.0以降" />
+
+必要に応じてエンドポイントの切断を許可します。
+
+## UDP NATフィールド
+
+詳細は[UDP NATフィールド](/configuration/shared/udp-nat/)を参照してください。
+
+## ダイヤルフィールド
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/)を参照してください。
+
+## 対話型認証
+
+sing-boxダッシュボードまたは任意のsing-box GUIクライアントの`ツール`＞`エンドポイント`で、エンドポイントの認証と管理を行います。

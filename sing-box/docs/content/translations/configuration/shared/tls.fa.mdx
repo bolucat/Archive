@@ -1,0 +1,856 @@
+---
+title: TLS
+---
+
+<Callout type="info" title="تغییرات در sing-box 1.15.0">
+
+- ➕ [certificate_sha256](#certificate_sha256)
+- ➕ [client_certificate_sha256](#client_certificate_sha256)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.14.0">
+
+- ➕ [certificate_provider](#certificate_provider)
+- ➕ [handshake_timeout](#handshake_timeout)
+- ➕ [spoof](#spoof)
+- ➕ [spoof_method](#spoof_method)
+- ➕ [engine](#engine)
+- ⏳ [acme](#acme-fields)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.13.0">
+
+- ➕ [kernel_tx](#kernel_tx)
+- ➕ [kernel_rx](#kernel_rx)
+- ➕ [curve_preferences](#curve_preferences)
+- ➕ [certificate_public_key_sha256](#certificate_public_key_sha256)
+- ➕ [client_certificate](#client_certificate)
+- ➕ [client_certificate_path](#client_certificate_path)
+- ➕ [client_key](#client_key)
+- ➕ [client_key_path](#client_key_path)
+- ➕ [client_authentication](#client_authentication)
+- ➕ [client_certificate_public_key_sha256](#client_certificate_public_key_sha256)
+- ➕ [ech.query_server_name](#query_server_name)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.12.0">
+
+- ➕ [fragment](#fragment)
+- ➕ [fragment_fallback_delay](#fragment_fallback_delay)
+- ➕ [record_fragment](#record_fragment)
+- ⏳ [ech.pq_signature_schemes_enabled](#pq_signature_schemes_enabled)
+- ⏳ [ech.dynamic_record_sizing_disabled](#dynamic_record_sizing_disabled)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.10.0">
+
+- ⚠️ [utls](#utls)
+
+</Callout>
+
+### ورودی [#inbound]
+
+```json
+{
+  "enabled": true,
+  "server_name": "",
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": [],
+  "certificate_path": "",
+  "client_authentication": "",
+  "client_certificate": [],
+  "client_certificate_path": [],
+  "client_certificate_sha256": [],
+  "client_certificate_public_key_sha256": [],
+  "key": [],
+  "key_path": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "certificate_provider": "",
+
+  // منسوخ‌شده
+
+  "acme": {
+    "domain": [],
+    "data_directory": "",
+    "default_server_name": "",
+    "email": "",
+    "provider": "",
+    "disable_http_challenge": false,
+    "disable_tls_alpn_challenge": false,
+    "alternative_http_port": 0,
+    "alternative_tls_port": 0,
+    "external_account": {
+      "key_id": "",
+      "mac_key": ""
+    },
+    "dns01_challenge": {}
+  },
+  "ech": {
+    "enabled": false,
+    "key": [],
+    "key_path": "",
+
+    // منسوخ‌شده
+    
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "reality": {
+    "enabled": false,
+    "handshake": {
+      "server": "google.com",
+      "server_port": 443,
+
+      ... // فیلدهای Dial
+    },
+    "private_key": "UuMBgl7MXTPx9inmQp2UC7Jcnwc6XYbwDNebonM-FCc",
+    "short_id": [
+      "0123456789abcdef"
+    ],
+    "max_time_difference": "1m"
+  }
+}
+```
+
+### خروجی [#outbound]
+
+```json
+{
+  "enabled": true,
+  "engine": "",
+  "disable_sni": false,
+  "server_name": "",
+  "insecure": false,
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": "",
+  "certificate_path": "",
+  "certificate_sha256": [],
+  "certificate_public_key_sha256": [],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "fragment": false,
+  "fragment_fallback_delay": "",
+  "record_fragment": false,
+  "spoof": "",
+  "spoof_method": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "ech": {
+    "enabled": false,
+    "config": [],
+    "config_path": "",
+    "query_server_name": "",
+
+    // منسوخ‌شده
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "utls": {
+    "enabled": false,
+    "fingerprint": ""
+  },
+  "reality": {
+    "enabled": false,
+    "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
+    "short_id": "0123456789abcdef"
+  }
+}
+```
+
+مقادیر نسخهٔ TLS:
+
+* `1.0`
+* `1.1`
+* `1.2`
+* `1.3`
+
+مقادیر مجموعهٔ رمزنگاری (Cipher suite):
+
+* `TLS_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_AES_128_GCM_SHA256`
+* `TLS_AES_256_GCM_SHA384`
+* `TLS_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`
+
+<Callout type="info">
+
+وقتی محتوا فقط یک آیتم است، می‌توانید نشانهٔ آرایهٔ JSON یعنی [] را حذف کنید
+
+</Callout>
+
+### فیلدها [#fields]
+
+#### enabled
+
+فعال کردن TLS.
+
+#### engine
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+**فقط کلاینت**
+
+موتور TLS مورد استفاده.
+
+مقادیر:
+
+* `go` (پیش‌فرض)
+* `apple`
+* `windows`
+
+فیلدهای پشتیبانی‌شده:
+
+* `server_name`
+* `insecure`
+* `alpn`
+* `min_version`
+* `max_version`
+* `certificate` / `certificate_path`
+* `certificate_sha256`
+* `certificate_public_key_sha256`
+* `handshake_timeout`
+
+فیلدهای پشتیبانی‌نشده:
+
+* `disable_sni`
+* `cipher_suites`
+* `curve_preferences`
+* `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
+* `fragment` / `record_fragment`
+* `kernel_tx` / `kernel_rx`
+* `ech`
+* `utls`
+* `reality`
+
+<Callout type="info">
+
+‏`windows` از Schannel از طریق SSPI استفاده می‌کند. فقط در ساخت 17763 یا جدیدتر Windows (نسخهٔ 1809 از Windows 10،‏ Windows Server 2019 یا جدیدتر) در دسترس است.
+
+</Callout>
+
+<Callout type="info">
+
+TLS 1.3 فقط در Windows 11 یا Windows Server 2022 و نسخه‌های جدیدتر مذاکره می‌شود.
+
+</Callout>
+
+بازهٔ نسخهٔ پیش‌فرض از TLS 1.2 تا TLS 1.3 است که با موتور `go` مطابقت دارد.
+
+#### disable_sni
+
+**فقط کلاینت**
+
+نام سرور در ClientHello ارسال نشود.
+
+#### server_name
+
+برای راستی‌آزمایی نام میزبان در گواهی‌های بازگشتی استفاده می‌شود، مگر آنکه `insecure` تنظیم شده باشد.
+
+همچنین برای پشتیبانی از میزبانی مجازی در دست‌تکانی کلاینت گنجانده می‌شود، مگر آنکه یک نشانی IP باشد.
+
+#### insecure
+
+**فقط کلاینت**
+
+هر گواهی سروری را می‌پذیرد.
+
+#### alpn
+
+فهرست پروتکل‌های سطح کاربرد پشتیبانی‌شده، به ترتیب اولویت.
+
+اگر هر دو همتا از ALPN پشتیبانی کنند، پروتکل انتخابی یکی از موارد این فهرست خواهد بود و اگر
+پروتکل مشترکی پشتیبانی نشود، اتصال با خطا مواجه خواهد شد.
+
+[Application-Layer Protocol Negotiation](https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation) را ببینید.
+
+#### min_version
+
+کمینه نسخهٔ قابل قبول TLS.
+
+به‌طور پیش‌فرض از TLS 1.2 استفاده می‌شود.
+
+#### max_version
+
+بیشینه نسخهٔ قابل قبول TLS.
+
+به‌طور پیش‌فرض، بیشینه نسخه در حال حاضر TLS 1.3 است.
+
+#### cipher_suites
+
+فهرست مجموعه‌های رمزنگاری فعال برای TLS 1.0–1.2. ترتیب فهرست نادیده گرفته می‌شود.
+توجه داشته باشید که مجموعه‌های رمزنگاری TLS 1.3 قابل پیکربندی نیستند.
+
+در صورت خالی بودن، از یک فهرست پیش‌فرض امن استفاده می‌شود. مجموعه‌های رمزنگاری پیش‌فرض ممکن است به مرور زمان تغییر کنند.
+
+#### curve_preferences
+
+مجموعه‌ای از سازوکارهای تبادل کلید پشتیبانی‌شده. ترتیب فهرست نادیده گرفته می‌شود و سازوکارهای تبادل کلید
+از این فهرست بر اساس ترتیب اولویت داخلی Golang انتخاب می‌شوند.
+
+مقادیر موجود (که فهرست پیش‌فرض نیز هست):
+
+* `P256`
+* `P384`
+* `P521`
+* `X25519`
+* `X25519MLKEM768`
+
+#### certificate
+
+آرایهٔ خطوط زنجیرهٔ گواهی‌های سرور، در قالب PEM.
+
+#### certificate_path
+
+<Callout type="info">
+
+در صورت تغییر فایل، به‌طور خودکار بارگذاری مجدد می‌شود.
+
+</Callout>
+
+مسیر زنجیرهٔ گواهی سرور، در قالب PEM.
+
+#### certificate_sha256
+
+<Callout type="info" title="از sing-box 1.15.0" />
+
+**فقط کلاینت**
+
+فهرست درهم‌سازهای SHA-256 گواهی‌های سرور، در قالب base64.
+
+درهم‌ساز روی کل گواهی کدگذاری‌شده با DER محاسبه می‌شود. برای سنجاق کردن فقط کلید عمومی، از `certificate_public_key_sha256` استفاده کنید.
+
+برای تولید درهم‌ساز SHA-256 یک گواهی، از دستورهای زیر استفاده کنید:
+
+```bash
+# برای فایل گواهی
+openssl x509 -in certificate.pem -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# برای گواهی دریافت‌شده از یک سرور راه دور
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### certificate_public_key_sha256
+
+**فقط کلاینت**
+
+فهرست درهم‌سازهای SHA-256 کلیدهای عمومی گواهی سرور، در قالب base64.
+
+برای تولید درهم‌ساز SHA-256 کلید عمومی یک گواهی، از دستورهای زیر استفاده کنید:
+
+```bash
+# برای فایل گواهی
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# برای گواهی دریافت‌شده از یک سرور راه دور
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### client_certificate
+
+**فقط کلاینت**
+
+آرایهٔ خطوط زنجیرهٔ گواهی کلاینت، در قالب PEM.
+
+#### client_certificate_path
+
+**فقط کلاینت**
+
+مسیر زنجیرهٔ گواهی کلاینت، در قالب PEM.
+
+#### client_key
+
+**فقط کلاینت**
+
+آرایهٔ خطوط کلید خصوصی کلاینت، در قالب PEM.
+
+#### client_key_path
+
+**فقط کلاینت**
+
+مسیر کلید خصوصی کلاینت، در قالب PEM.
+
+#### key
+
+**فقط سرور**
+
+آرایهٔ خطوط کلید خصوصی سرور، در قالب PEM.
+
+#### key_path
+
+**فقط سرور**
+
+<Callout type="info">
+
+در صورت تغییر فایل، به‌طور خودکار بارگذاری مجدد می‌شود.
+
+</Callout>
+
+مسیر کلید خصوصی سرور، در قالب PEM.
+
+#### client_authentication
+
+**فقط سرور**
+
+نوع احراز هویت کلاینت مورد استفاده.
+
+مقادیر موجود:
+
+* `no` (پیش‌فرض)
+* `request`
+* `require-any`
+* `verify-if-given`
+* `require-and-verify`
+
+اگر این گزینه روی `verify-if-given` یا `require-and-verify` تنظیم شده باشد، یکی از فیلدهای `client_certificate`، `client_certificate_path`، `client_certificate_sha256` یا `client_certificate_public_key_sha256`
+الزامی است.
+
+#### client_certificate
+
+**فقط سرور**
+
+آرایهٔ خطوط زنجیرهٔ گواهی کلاینت، در قالب PEM.
+
+#### client_certificate_path
+
+**فقط سرور**
+
+<Callout type="info">
+
+در صورت تغییر فایل، به‌طور خودکار بارگذاری مجدد می‌شود.
+
+</Callout>
+
+فهرست مسیرهای زنجیرهٔ گواهی کلاینت، در قالب PEM.
+
+#### client_certificate_sha256
+
+<Callout type="info" title="از sing-box 1.15.0" />
+
+**فقط سرور**
+
+فهرست درهم‌سازهای SHA-256 گواهی‌های کلاینت، در قالب base64.
+
+درهم‌ساز روی کل گواهی کدگذاری‌شده با DER محاسبه می‌شود؛ [certificate_sha256](#certificate_sha256) را ببینید.
+
+#### client_certificate_public_key_sha256
+
+**فقط سرور**
+
+فهرست درهم‌سازهای SHA-256 کلیدهای عمومی گواهی کلاینت، در قالب base64.
+
+برای تولید درهم‌ساز SHA-256 کلید عمومی یک گواهی، از دستورهای زیر استفاده کنید:
+
+```bash
+# برای فایل گواهی
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# برای گواهی دریافت‌شده از یک سرور راه دور
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### kernel_tx
+
+<Callout type="info">
+
+فقط در Linux 5.1+ پشتیبانی می‌شود؛ در صورت امکان از هستهٔ جدیدتری استفاده کنید.
+
+</Callout>
+
+<Callout type="info">
+
+فقط TLS 1.3 پشتیبانی می‌شود.
+
+</Callout>
+
+<Callout type="warn">
+
+‏kTLS TX تنها زمانی ممکن است کارایی را بهبود دهد که `splice(2)` در دسترس باشد (هر دو سر اتصال باید TCP یا TLS بدون پروتکل‌های اضافی پس از دست‌تکانی باشند)؛ در غیر این صورت قطعاً باعث افت کارایی خواهد شد.
+
+</Callout>
+
+فعال کردن پشتیبانی ارسال TLS در هسته (kernel TLS TX).
+
+#### kernel_rx
+
+<Callout type="info">
+
+فقط در Linux 5.1+ پشتیبانی می‌شود؛ در صورت امکان از هستهٔ جدیدتری استفاده کنید.
+
+</Callout>
+
+<Callout type="info">
+
+فقط TLS 1.3 پشتیبانی می‌شود.
+
+</Callout>
+
+<Callout type="error">
+
+‏kTLS RX حتی در صورت استفاده از `splice(2)` نیز قطعاً باعث افت کارایی می‌شود، بنابراین فعال کردن آن توصیه نمی‌شود.
+
+</Callout>
+
+فعال کردن پشتیبانی دریافت TLS در هسته (kernel TLS RX).
+
+#### handshake_timeout
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+مهلت دست‌تکانی TLS، با قالب Duration در golang.
+
+به‌طور پیش‌فرض از `15s` استفاده می‌شود.
+
+#### certificate_provider
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+**فقط سرور**
+
+یک رشته یا یک شیء.
+
+در صورت رشته بودن، برچسب یک [ارائه‌دهندهٔ گواهی](/configuration/shared/certificate-provider/) مشترک است.
+
+در صورت شیء بودن، یک ارائه‌دهندهٔ گواهی درون‌خطی است. برای انواع و فیلدهای موجود، [ارائه‌دهندهٔ گواهی](/configuration/shared/certificate-provider/) را ببینید.
+
+## پشتیبانی سفارشی TLS [#custom-tls-support]
+
+<Callout type="info" title="پشتیبانی QUIC">
+
+در QUIC فقط ECH پشتیبانی می‌شود.
+
+</Callout>
+
+#### utls
+
+**فقط کلاینت**
+
+<Callout type="error" title="توصیه نمی‌شود">
+
+پژوهشگران بارها آسیب‌پذیری‌های انگشت‌نگاری (fingerprinting) را در uTLS کشف کرده‌اند.
+
+‏uTLS یک کتابخانهٔ Go است که تلاش می‌کند با کپی کردن ساختار ClientHello، اثر انگشت TLS مرورگرها را تقلید کند.
+با این حال، مرورگرها از پشته‌های TLS کاملاً متفاوتی استفاده می‌کنند
+(Chrome از BoringSSL و Firefox از NSS استفاده می‌کند) که رفتارهای پیاده‌سازی متمایزی دارند
+و صرفاً با کپی کردن قالب دست‌تکانی قابل بازتولید نیستند و همین امر شناسایی آن را ممکن می‌سازد.
+علاوه بر این، این کتابخانه فاقد نگهداری فعال است و کیفیت کد پایینی دارد،
+که آن را برای دور زدن سانسور نامناسب می‌کند.
+
+برای مقاومت در برابر انگشت‌نگاری TLS، به جای آن از [NaiveProxy](/configuration/inbound/naive/) استفاده کنید.
+
+</Callout>
+
+‏uTLS انشعابی از "crypto/tls" است که مقاومت در برابر انگشت‌نگاری ClientHello را فراهم می‌کند.
+
+مقادیر اثر انگشت موجود:
+
+<Callout type="warn" title="حذف‌شده از sing-box 1.10.0">
+
+برخی اثر انگشت‌های قدیمی chrome حذف شده‌اند و به chrome بازمی‌گردند:
+
+- ❌ chrome_psk
+- ❌ chrome_psk_shuffle
+- ❌ chrome_padding_psk_shuffle
+- ❌ chrome_pq
+- ❌ chrome_pq_psk
+
+</Callout>
+
+* chrome
+* firefox
+* edge
+* safari
+* 360
+* qq
+* ios
+* android
+* random
+* randomized
+
+در صورت خالی بودن، از اثر انگشت Chrome استفاده می‌شود.
+
+### فیلدهای ECH [#ech-fields]
+
+‏ECH (مخفف Encrypted Client Hello) یک افزونهٔ TLS است که به کلاینت اجازه می‌دهد بخش نخست پیام ClientHello
+خود را رمزنگاری کند.
+
+کلید و پیکربندی ECH را می‌توان با دستور `sing-box generate ech-keypair` تولید کرد.
+
+#### pq_signature_schemes_enabled
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.12.0">
+
+‏`pq_signature_schemes_enabled` در sing-box 1.12.0 منسوخ شده و در sing-box 1.13.0 حذف شده است.
+
+</Callout>
+
+فعال کردن پشتیبانی از طرح‌های امضای گواهی همتای پساکوانتومی.
+
+#### dynamic_record_sizing_disabled
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.12.0">
+
+‏`dynamic_record_sizing_disabled` در sing-box 1.12.0 منسوخ شده و در sing-box 1.13.0 حذف شده است.
+
+</Callout>
+
+اندازه‌گذاری تطبیقی رکوردهای TLS را غیرفعال می‌کند.
+
+در صورت true بودن، همیشه بزرگ‌ترین اندازهٔ ممکن برای رکورد TLS استفاده می‌شود.  
+در صورت false بودن، اندازهٔ رکوردهای TLS ممکن است برای بهبود تأخیر تنظیم شود.
+
+#### key
+
+**فقط سرور**
+
+آرایهٔ خطوط کلید ECH، در قالب PEM.
+
+#### key_path
+
+**فقط سرور**
+
+<Callout type="info">
+
+در صورت تغییر فایل، به‌طور خودکار بارگذاری مجدد می‌شود.
+
+</Callout>
+
+مسیر کلید ECH، در قالب PEM.
+
+#### config
+
+**فقط کلاینت**
+
+آرایهٔ خطوط پیکربندی ECH، در قالب PEM.
+
+در صورت خالی بودن، برای بارگذاری از DNS تلاش خواهد شد.
+
+#### config_path
+
+**فقط کلاینت**
+
+مسیر پیکربندی ECH، در قالب PEM.
+
+در صورت خالی بودن، برای بارگذاری از DNS تلاش خواهد شد.
+
+#### query_server_name
+
+**فقط کلاینت**
+
+نام دامنهٔ مورد استفاده برای پرس‌وجوهای رکورد HTTPS مربوط به ECH را جایگزین می‌کند.
+
+در صورت خالی بودن، از `server_name` برای پرس‌وجوها استفاده می‌شود.
+
+#### fragment
+
+**فقط کلاینت**
+
+قطعه‌بندی دست‌تکانی‌های TLS برای دور زدن دیوارهای آتش.
+
+این ویژگی برای دور زدن دیوارهای آتش ساده مبتنی بر **تطبیق بسته‌های متن ساده** در نظر گرفته شده است
+و نباید برای دور زدن سانسور واقعی استفاده شود.
+
+به دلیل کارایی پایین، ابتدا `record_fragment` را امتحان کنید و آن را فقط برای نام سرورهایی که مسدود بودنشان مشخص است اعمال کنید.
+
+در Linux، سکوهای Apple و Windows (نیازمند دسترسی مدیر سیستم)،
+زمان انتظار به‌طور خودکار قابل تشخیص است. در غیر این صورت، به
+انتظار برای زمان ثابتی که در `fragment_fallback_delay` مشخص شده بازمی‌گردد.
+
+افزون بر این، اگر زمان انتظار واقعی کمتر از 20ms باشد، باز هم به انتظار برای زمان ثابت بازمی‌گردد،
+زیرا مقصد به‌عنوان محلی یا پشت یک پراکسی شفاف در نظر گرفته می‌شود.
+
+#### fragment_fallback_delay
+
+**فقط کلاینت**
+
+مقدار جایگزینی که وقتی قطعه‌بندی TLS نتواند زمان انتظار را به‌طور خودکار تعیین کند، استفاده می‌شود.
+
+به‌طور پیش‌فرض از `500ms` استفاده می‌شود.
+
+#### record_fragment
+
+**فقط کلاینت**
+
+قطعه‌بندی دست‌تکانی TLS به چند رکورد TLS برای دور زدن دیوارهای آتش.
+
+#### spoof
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+**فقط کلاینت**
+
+<Callout type="info">
+
+فقط در Linux،‏ macOS و Windows پشتیبانی می‌شود و به سطح دسترسی بالاتر نیاز دارد.
+
+</Callout>
+
+تزریق یک TLS ClientHello جعلی حاوی یک SNI موجود در فهرست سفید پیش از بستهٔ واقعی،
+برای فریب دادن سامانه‌های میانی فیلترینگ SNI که به نام‌های میزبان خاصی اجازه عبور می‌دهند.
+
+به `CAP_NET_RAW` و `CAP_NET_ADMIN` در Linux، دسترسی root در macOS و
+دسترسی Administrator در Windows نیاز دارد. Windows روی ARM64 پشتیبانی نمی‌شود.
+
+#### spoof_method
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+**فقط کلاینت**
+
+نحوهٔ رد شدن قطعهٔ جعلی توسط سرور واقعی.
+
+| مقدار                      | رفتار                                                                                                          |
+|----------------------------|----------------------------------------------------------------------------------------------------------------|
+| `wrong-sequence` (پیش‌فرض) | شمارهٔ توالی TCP قطعهٔ جعلی پیش از پنجرهٔ دریافت سرور قرار می‌گیرد.                                           |
+| `wrong-checksum`           | جمع کنترلی (checksum) TCP قطعهٔ جعلی عمداً نامعتبر است.                                                        |
+| `wrong-ack`                | شمارهٔ تأیید (ACK) TCP قطعهٔ جعلی پیش از پنجرهٔ ارسال سرور قرار می‌گیرد.                                      |
+| `wrong-md5`                | قطعهٔ جعلی حامل گزینهٔ امضای TCP-MD5 است.                                                                      |
+| `wrong-timestamp`          | قطعهٔ جعلی حامل برچسب زمانی TCP با تاریخ گذشته است. فقط در Linux/Windows؛ در macOS پشتیبانی نمی‌شود.          |
+
+### فیلدهای ACME [#acme-fields]
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.14.0">
+
+گزینه‌های درون‌خطی ACME در sing-box 1.14.0 منسوخ شده‌اند و در sing-box 1.16.0 حذف خواهند شد؛ [مهاجرت](/migration/#migrate-inline-acme-to-certificate-provider) را ببینید.
+
+</Callout>
+
+#### domain
+
+فهرست دامنه‌ها.
+
+در صورت خالی بودن، ACME غیرفعال خواهد شد.
+
+#### data_directory
+
+پوشه‌ای برای ذخیرهٔ داده‌های ACME.
+
+در صورت خالی بودن، از `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic` استفاده می‌شود.
+
+#### default_server_name
+
+نام سرور مورد استفاده هنگام انتخاب گواهی در صورتی که فیلد ServerName در ClientHello خالی باشد.
+
+#### email
+
+نشانی ایمیل مورد استفاده هنگام ایجاد یا انتخاب یک حساب موجود در سرور ACME.
+
+#### provider
+
+ارائه‌دهندهٔ ACME CA مورد استفاده.
+
+| مقدار                     | ارائه‌دهنده   |
+|-------------------------|---------------|
+| `letsencrypt (پیش‌فرض)`   | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`             | سفارشی        |
+
+#### disable_http_challenge
+
+غیرفعال کردن همهٔ چالش‌های HTTP.
+
+#### disable_tls_alpn_challenge
+
+غیرفعال کردن همهٔ چالش‌های TLS-ALPN.
+
+#### alternative_http_port
+
+پورت جایگزین مورد استفاده برای چالش ACME HTTP؛ در صورت غیرخالی بودن، به جای پورت 80 از این پورت برای راه‌اندازی
+شنوندهٔ چالش HTTP استفاده می‌شود.
+
+#### alternative_tls_port
+
+پورت جایگزین مورد استفاده برای چالش ACME TLS-ALPN؛ سیستم باید برای موفقیت چالش، پورت 443 را به این پورت هدایت کند.
+
+#### external_account
+
+‏EAB (مخفف External Account Binding) شامل اطلاعات لازم برای پیوند یا نگاشت یک حساب ACME به حساب دیگری است که نزد CA
+شناخته شده است.
+
+پیوندهای حساب خارجی برای مرتبط کردن یک حساب ACME با یک حساب موجود در یک سیستم غیر ACME، مانند
+پایگاه دادهٔ مشتریان CA، استفاده می‌شوند.
+
+برای فعال کردن پیوند حساب ACME، مرجع صدور گواهی (CA) گردانندهٔ سرور ACME باید از طریق سازوکاری خارج از ACME یک کلید MAC و یک
+شناسهٔ کلید در اختیار کلاینت ACME قرار دهد. §7.3.4
+
+#### external_account.key_id
+
+شناسهٔ کلید.
+
+#### external_account.mac_key
+
+کلید MAC.
+
+#### dns01_challenge
+
+فیلد چالش ACME DNS01. در صورت پیکربندی، سایر روش‌های چالش غیرفعال خواهند شد.
+
+برای جزئیات بیشتر، [فیلدهای چالش DNS01](/configuration/shared/dns01_challenge/) را ببینید.
+
+### فیلدهای Reality [#reality-fields]
+
+#### handshake
+
+**فقط سرور**
+
+**الزامی**
+
+نشانی سرور دست‌تکانی و [فیلدهای Dial](/configuration/shared/dial/).
+
+#### private_key
+
+**فقط سرور**
+
+**الزامی**
+
+کلید خصوصی، تولیدشده با `sing-box generate reality-keypair`.
+
+#### public_key
+
+**فقط کلاینت**
+
+**الزامی**
+
+کلید عمومی، تولیدشده با `sing-box generate reality-keypair`.
+
+#### short_id
+
+**الزامی**
+
+یک رشتهٔ هگزادسیمال با صفر تا هشت رقم.
+
+#### max_time_difference
+
+**فقط سرور**
+
+بیشینه اختلاف زمانی بین سرور و کلاینت.
+
+در صورت خالی بودن، بررسی غیرفعال می‌شود.

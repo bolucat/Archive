@@ -1,0 +1,834 @@
+---
+title: DNS ਨਿਯਮ
+---
+
+<Callout type="info" title="sing-box 1.15.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [preferred_by](#preferred_by)
+- ➕ [match_response](#match_response)
+- ⏳ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [response_rcode](#response_rcode)
+- ➕ [response_answer](#response_answer)
+- ➕ [response_ns](#response_ns)
+- ➕ [response_extra](#response_extra)
+- ➕ [package_name_regex](#package_name_regex)
+- ➕ [query_client_subnet](#query_client_subnet)
+- ➕ [query_dnssec](#query_dnssec)
+- ⚠️ [ip_version](#ip_version)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [ip_accept_any](#ip_accept_any)
+- ⏳ [outbound](#outbound)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [action](#action)
+- ⚠️ [server](#server)
+- ⚠️ [disable_cache](#disable_cache)
+- ⚠️ [rewrite_ttl](#rewrite_ttl)
+- ⚠️ [client_subnet](#client_subnet)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.9.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [geoip](#geoip)
+- ➕ [ip_cidr](#ip_cidr)
+- ➕ [ip_is_private](#ip_is_private)
+- ➕ [client_subnet](#client_subnet)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "query_type": [
+          "A",
+          "HTTPS",
+          32768
+        ],
+        "query_client_subnet": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "query_dnssec": false,
+        "network": "tcp",
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "preferred_by": [
+          "local",
+          "ts-dns"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        "rule_set_ip_cidr_match_source": false,
+        "match_response": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "ip_accept_any": false,
+        "response_rcode": "",
+        "response_answer": [],
+        "response_ns": [],
+        "response_extra": [],
+        "invert": false,
+        "outbound": [
+          "direct"
+        ],
+        "action": "route",
+        "server": "local",
+
+        // ਬਰਤਰਫ਼ ਕੀਤਾ ਗਿਆ
+
+        "rule_set_ip_cidr_accept_empty": false,
+        "rule_set_ipcidr_match_source": false,
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ]
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "action": "route",
+        "server": "local"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+ਜਦੋਂ ਸਮੱਗਰੀ ਵਿੱਚ ਸਿਰਫ਼ ਇੱਕ ਆਈਟਮ ਹੋਵੇ, ਤਾਂ ਤੁਸੀਂ JSON Array [] ਟੈਗ ਛੱਡ ਸਕਦੇ ਹੋ
+
+</Callout>
+
+### ਡਿਫ਼ੌਲਟ ਫ਼ੀਲਡ [#default-fields]
+
+<Callout type="info">
+
+ਡਿਫ਼ੌਲਟ ਨਿਯਮ ਹੇਠਾਂ ਦਿੱਤਾ ਮੈਚਿੰਗ ਲਾਜਿਕ ਵਰਤਦਾ ਹੈ:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `ip_cidr` || `ip_is_private` || `ip_accept_any`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`ਹੋਰ ਫ਼ੀਲਡ`
+
+ਜਦੋਂ ਕਿਸੇ ਰੂਲ-ਸੈੱਟ ਵਿੱਚ `invert` ਤੋਂ ਬਿਨਾਂ ਸਿਰਫ਼ ਇੱਕ ਡਿਫ਼ੌਲਟ ਨਿਯਮ ਹੋਵੇ, ਤਾਂ ਉੱਪਰ ਦਿੱਤੇ ਲਾਜਿਕ ਮੁਤਾਬਕ ਉਸਦੇ ਫ਼ੀਲਡ ਬਾਹਰੀ ਨਿਯਮ ਵਿੱਚ ਮਿਲੇ ਹੋਏ ਮੰਨੇ ਜਾਂਦੇ ਹਨ; ਨਹੀਂ ਤਾਂ, ਉਸਨੂੰ `other field` ਵਜੋਂ ਮੈਚ ਕੀਤਾ ਜਾਂਦਾ ਹੈ; ਵੱਖ-ਵੱਖ ਰੂਲ-ਸੈੱਟ ਹਮੇਸ਼ਾ OR ਅਰਥ ਕਾਇਮ ਰੱਖਦੇ ਹਨ।
+
+</Callout>
+
+#### inbound
+
+[ਇਨਬਾਊਂਡ](/configuration/inbound/) ਦੇ ਟੈਗ।
+
+#### ip_version
+
+<Callout type="info" title="sing-box 1.14.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+ਇਹ ਫ਼ੀਲਡ ਹੁਣ ਉਦੋਂ ਵੀ ਲਾਗੂ ਹੁੰਦਾ ਹੈ ਜਦੋਂ DNS ਨਿਯਮ ਕਿਸੇ ਖ਼ਾਸ DNS ਸਰਵਰ ਨੂੰ ਨਿਸ਼ਾਨਾ ਨਾ ਬਣਾਉਣ ਵਾਲੇ
+ਅੰਦਰੂਨੀ ਡੋਮੇਨ ਰੈਜ਼ੋਲਿਊਸ਼ਨ ਤੋਂ ਮੈਚ ਹੁੰਦਾ ਹੈ, ਜਿਵੇਂ ਕਿ `server` ਸੈੱਟ ਕੀਤੇ ਬਿਨਾਂ
+[`resolve`](/configuration/route/rule_action/#resolve) ਰੂਟ ਨਿਯਮ ਐਕਸ਼ਨ।
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules) ਦੇਖੋ।
+
+ਇਹ ਫ਼ੀਲਡ ਸੈੱਟ ਕਰਨ ਨਾਲ ਉਸੇ DNS ਕੌਂਫ਼ਿਗਰੇਸ਼ਨ ਵਿੱਚ ਇਹ DNS ਨਿਯਮ DNS ਨਿਯਮਾਂ ਦੇ ਪੁਰਾਣੇ ਐਡਰੈੱਸ ਫ਼ਿਲਟਰ ਫ਼ੀਲਡਾਂ,
+ਪੁਰਾਣੇ `strategy` DNS ਨਿਯਮ ਐਕਸ਼ਨ ਵਿਕਲਪ ਅਤੇ ਪੁਰਾਣੀ `rule_set_ip_cidr_accept_empty` DNS ਨਿਯਮ ਆਈਟਮ ਨਾਲ
+ਅਸੰਗਤ ਹੋ ਜਾਂਦਾ ਹੈ। ਐਡਰੈੱਸ-ਆਧਾਰਿਤ ਫ਼ਿਲਟਰਿੰਗ ਨਾਲ ਜੋੜਨ ਲਈ,
+[`evaluate`](/configuration/dns/rule_action/#evaluate) ਐਕਸ਼ਨ ਅਤੇ [`match_response`](#match_response) ਵਰਤੋ।
+
+</Callout>
+
+4 (A DNS ਕੁਐਰੀ) ਜਾਂ 6 (AAAA DNS ਕੁਐਰੀ)।
+
+ਖ਼ਾਲੀ ਹੋਣ 'ਤੇ ਕੋਈ ਸੀਮਾ ਨਹੀਂ।
+
+#### query_type
+
+<Callout type="info" title="sing-box 1.14.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+ਇਹ ਫ਼ੀਲਡ ਹੁਣ ਉਦੋਂ ਵੀ ਲਾਗੂ ਹੁੰਦਾ ਹੈ ਜਦੋਂ DNS ਨਿਯਮ ਕਿਸੇ ਖ਼ਾਸ DNS ਸਰਵਰ ਨੂੰ ਨਿਸ਼ਾਨਾ ਨਾ ਬਣਾਉਣ ਵਾਲੇ
+ਅੰਦਰੂਨੀ ਡੋਮੇਨ ਰੈਜ਼ੋਲਿਊਸ਼ਨ ਤੋਂ ਮੈਚ ਹੁੰਦਾ ਹੈ, ਜਿਵੇਂ ਕਿ `server` ਸੈੱਟ ਕੀਤੇ ਬਿਨਾਂ
+[`resolve`](/configuration/route/rule_action/#resolve) ਰੂਟ ਨਿਯਮ ਐਕਸ਼ਨ।
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules) ਦੇਖੋ।
+
+ਇਹ ਫ਼ੀਲਡ ਸੈੱਟ ਕਰਨ ਨਾਲ ਉਸੇ DNS ਕੌਂਫ਼ਿਗਰੇਸ਼ਨ ਵਿੱਚ ਇਹ DNS ਨਿਯਮ DNS ਨਿਯਮਾਂ ਦੇ ਪੁਰਾਣੇ ਐਡਰੈੱਸ ਫ਼ਿਲਟਰ ਫ਼ੀਲਡਾਂ,
+ਪੁਰਾਣੇ `strategy` DNS ਨਿਯਮ ਐਕਸ਼ਨ ਵਿਕਲਪ ਅਤੇ ਪੁਰਾਣੀ `rule_set_ip_cidr_accept_empty` DNS ਨਿਯਮ ਆਈਟਮ ਨਾਲ
+ਅਸੰਗਤ ਹੋ ਜਾਂਦਾ ਹੈ। ਐਡਰੈੱਸ-ਆਧਾਰਿਤ ਫ਼ਿਲਟਰਿੰਗ ਨਾਲ ਜੋੜਨ ਲਈ,
+[`evaluate`](/configuration/dns/rule_action/#evaluate) ਐਕਸ਼ਨ ਅਤੇ [`match_response`](#match_response) ਵਰਤੋ।
+
+</Callout>
+
+DNS ਕੁਐਰੀ ਦੀ ਕਿਸਮ। ਮੁੱਲ ਪੂਰਨ ਅੰਕ ਜਾਂ ਕਿਸਮ ਦੇ ਨਾਮ ਵਾਲੀਆਂ ਸਟ੍ਰਿੰਗਾਂ ਹੋ ਸਕਦੇ ਹਨ।
+
+#### query_client_subnet
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+ਕੁਐਰੀ ਵਿੱਚ `edns0-subnet` OPT ਵਾਧੂ ਰਿਕਾਰਡ (EDNS Client Subnet) ਨਾਲ ਮੇਲ ਕਰੋ।
+
+ਸੂਚੀ ਵਿਚਲਾ ਪ੍ਰੀਫ਼ਿਕਸ ਉਦੋਂ ਮੇਲ ਖਾਂਦਾ ਹੈ ਜਦੋਂ ਉਹ ਪ੍ਰਾਪਤ ਕਲਾਇੰਟ ਸਬਨੈੱਟ ਤੋਂ ਵੱਧ ਵਿਸ਼ੇਸ਼ ਨਾ ਹੋਵੇ ਅਤੇ ਉਸਦਾ ਐਡਰੈੱਸ ਸ਼ਾਮਲ ਕਰਦਾ ਹੋਵੇ।
+
+ਜੇ ਮੁੱਲ ਪ੍ਰੀਫ਼ਿਕਸ ਦੀ ਬਜਾਏ IP ਐਡਰੈੱਸ ਹੈ, ਤਾਂ `/32` ਜਾਂ `/128` ਆਪਣੇ-ਆਪ ਜੋੜ ਦਿੱਤਾ ਜਾਵੇਗਾ।
+
+#### query_dnssec
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+DNSSEC OK (`DO`) ਬਿੱਟ ਸੈੱਟ ਵਾਲੀਆਂ ਕੁਐਰੀਆਂ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### network
+
+`tcp` ਜਾਂ `udp`।
+
+#### auth_user
+
+ਯੂਜ਼ਰਨੇਮ, ਵੇਰਵਿਆਂ ਲਈ ਹਰੇਕ ਇਨਬਾਊਂਡ ਦੇਖੋ।
+
+#### protocol
+
+ਸਨਿੱਫ਼ ਕੀਤਾ ਪ੍ਰੋਟੋਕੋਲ, ਵੇਰਵਿਆਂ ਲਈ [ਸਨਿੱਫ਼](/configuration/route/sniff/) ਦੇਖੋ।
+
+#### domain
+
+ਪੂਰੇ ਡੋਮੇਨ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### domain_suffix
+
+ਡੋਮੇਨ ਸਫ਼ਿਕਸ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### domain_keyword
+
+ਕੀਵਰਡ ਨਾਲ ਡੋਮੇਨ ਮੇਲ ਕਰੋ।
+
+#### domain_regex
+
+ਰੈਗੂਲਰ ਐਕਸਪ੍ਰੈਸ਼ਨ ਨਾਲ ਡੋਮੇਨ ਮੇਲ ਕਰੋ।
+
+#### geosite
+
+<Callout type="error" title="sing-box 1.8.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+Geosite ਬਰਤਰਫ਼ ਹੈ ਅਤੇ sing-box 1.12.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ, [ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-geosite-to-rule-sets) ਦੇਖੋ।
+
+</Callout>
+
+geosite ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### source_geoip
+
+<Callout type="error" title="sing-box 1.8.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+GeoIP ਬਰਤਰਫ਼ ਹੈ ਅਤੇ sing-box 1.12.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ, [ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-geoip-to-rule-sets) ਦੇਖੋ।
+
+</Callout>
+
+ਸੋਰਸ geoip ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### source_ip_cidr
+
+ਸੋਰਸ IP CIDR ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### source_ip_is_private
+
+ਗ਼ੈਰ-ਜਨਤਕ ਸੋਰਸ IP ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### source_port
+
+ਸੋਰਸ ਪੋਰਟ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### source_port_range
+
+ਸੋਰਸ ਪੋਰਟ ਰੇਂਜ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### port
+
+ਪੋਰਟ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### port_range
+
+ਪੋਰਟ ਰੇਂਜ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### process_name
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux, Windows ਅਤੇ macOS 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਪ੍ਰੋਸੈਸ ਦੇ ਨਾਮ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### process_path
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux, Windows ਅਤੇ macOS 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਪ੍ਰੋਸੈਸ ਪਾਥ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### process_path_regex
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux, Windows ਅਤੇ macOS 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਰੈਗੂਲਰ ਐਕਸਪ੍ਰੈਸ਼ਨ ਨਾਲ ਪ੍ਰੋਸੈਸ ਪਾਥ ਮੇਲ ਕਰੋ।
+
+#### package_name
+
+Android ਪੈਕੇਜ ਨਾਮ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### package_name_regex
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+ਰੈਗੂਲਰ ਐਕਸਪ੍ਰੈਸ਼ਨ ਨਾਲ Android ਪੈਕੇਜ ਨਾਮ ਮੇਲ ਕਰੋ।
+
+#### user
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਯੂਜ਼ਰ ਨੇਮ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### user_id
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਯੂਜ਼ਰ ID ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### clash_mode
+
+Clash ਮੋਡ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### network_type
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Android ਅਤੇ Apple ਪਲੇਟਫ਼ਾਰਮਾਂ ਦੇ ਗ੍ਰਾਫ਼ਿਕਲ ਕਲਾਇੰਟਾਂ ਵਿੱਚ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਨੈੱਟਵਰਕ ਕਿਸਮ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+ਉਪਲਬਧ ਮੁੱਲ: `wifi`, `cellular`, `ethernet` ਅਤੇ `other`।
+
+#### network_is_expensive
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Android ਅਤੇ Apple ਪਲੇਟਫ਼ਾਰਮਾਂ ਦੇ ਗ੍ਰਾਫ਼ਿਕਲ ਕਲਾਇੰਟਾਂ ਵਿੱਚ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਮੇਲ ਕਰੋ ਜੇ ਨੈੱਟਵਰਕ ਮੀਟਰਡ (Android 'ਤੇ) ਜਾਂ ਮਹਿੰਗਾ ਮੰਨਿਆ ਜਾਂਦਾ ਹੈ,
+ਜਿਵੇਂ ਕਿ ਸੈਲੂਲਰ ਜਾਂ ਪਰਸਨਲ ਹੌਟਸਪੌਟ (Apple ਪਲੇਟਫ਼ਾਰਮਾਂ 'ਤੇ)।
+
+#### network_is_constrained
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Apple ਪਲੇਟਫ਼ਾਰਮਾਂ ਦੇ ਗ੍ਰਾਫ਼ਿਕਲ ਕਲਾਇੰਟਾਂ ਵਿੱਚ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਮੇਲ ਕਰੋ ਜੇ ਨੈੱਟਵਰਕ ਲੋ ਡਾਟਾ ਮੋਡ ਵਿੱਚ ਹੈ।
+
+#### interface_address
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux, Windows ਅਤੇ macOS 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਇੰਟਰਫ਼ੇਸ ਐਡਰੈੱਸ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### network_interface_address
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Android ਅਤੇ Apple ਪਲੇਟਫ਼ਾਰਮਾਂ ਦੇ ਗ੍ਰਾਫ਼ਿਕਲ ਕਲਾਇੰਟਾਂ ਵਿੱਚ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਨੈੱਟਵਰਕ ਇੰਟਰਫ਼ੇਸ (ਮੁੱਲ `network_type` ਵਾਲੇ ਹੀ) ਦੇ ਐਡਰੈੱਸ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### default_interface_address
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux, Windows ਅਤੇ macOS 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਡਿਫ਼ੌਲਟ ਇੰਟਰਫ਼ੇਸ ਐਡਰੈੱਸ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### source_mac_address
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux, macOS 'ਤੇ, ਜਾਂ Android ਅਤੇ macOS ਦੇ ਗ੍ਰਾਫ਼ਿਕਲ ਕਲਾਇੰਟਾਂ ਵਿੱਚ ਸਮਰਥਿਤ। ਸੈੱਟਅੱਪ ਲਈ [ਨੇਬਰ ਰੈਜ਼ੋਲਿਊਸ਼ਨ](/configuration/shared/neighbor/) ਦੇਖੋ।
+
+</Callout>
+
+ਸੋਰਸ ਡਿਵਾਈਸ ਦੇ MAC ਐਡਰੈੱਸ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### source_hostname
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux, macOS 'ਤੇ, ਜਾਂ Android ਅਤੇ macOS ਦੇ ਗ੍ਰਾਫ਼ਿਕਲ ਕਲਾਇੰਟਾਂ ਵਿੱਚ ਸਮਰਥਿਤ। ਸੈੱਟਅੱਪ ਲਈ [ਨੇਬਰ ਰੈਜ਼ੋਲਿਊਸ਼ਨ](/configuration/shared/neighbor/) ਦੇਖੋ।
+
+</Callout>
+
+DHCP ਲੀਜ਼ਾਂ ਤੋਂ ਸੋਰਸ ਡਿਵਾਈਸ ਦੇ ਹੋਸਟਨੇਮ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### preferred_by
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+ਦਿੱਤੇ DNS ਸਰਵਰਾਂ ਦੇ ਤਰਜੀਹੀ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+| ਕਿਸਮ | ਮੇਲ |
+|---|---|
+| `hosts`       | ਪਹਿਲਾਂ ਤੋਂ ਨਿਰਧਾਰਿਤ ਐਂਟਰੀਆਂ ਅਤੇ hosts ਫ਼ਾਈਲਾਂ ਦੀਆਂ ਐਂਟਰੀਆਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `local`       | hosts ਐਂਟਰੀਆਂ, ਨੇਬਰ-ਰਿਜ਼ੌਲਵਡ ਹੋਸਟਾਂ ਅਤੇ mDNS ਲੋਕਲ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `mdns`        | mDNS ਲੋਕਲ ਡੋਮੇਨਾਂ (`*.local.` ਅਤੇ IPv4/IPv6 link-local ਰਿਵਰਸ ਜ਼ੋਨਾਂ) ਨਾਲ ਮੇਲ ਕਰੋ |
+| `tailscale`   | MagicDNS ਹੋਸਟਾਂ ਅਤੇ DNS ਰੂਟ ਸਫ਼ਿਕਸਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `openvpn`     | VPN ਸਰਵਰ ਵੱਲੋਂ ਪੁਸ਼ ਕੀਤੇ split DNS ਅਤੇ ਸਰਚ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `openconnect` | VPN ਸਰਵਰ ਵੱਲੋਂ ਪੁਸ਼ ਕੀਤੇ split DNS ਅਤੇ ਸਰਚ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `ikev2`       | VPN ਸਰਵਰ ਵੱਲੋਂ ਪੁਸ਼ ਕੀਤੇ split DNS ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `resolved`    | systemd-resolved ਲਿੰਕਾਂ ਦੇ split DNS ਅਤੇ ਸਰਚ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+
+#### dns_server_address
+
+<Callout type="info" title="sing-box 1.15.0 ਤੋਂ" />
+
+ਦਿੱਤੇ DNS ਸਰਵਰਾਂ ਦੇ ਸਰਵਰ ਐਡਰੈੱਸਾਂ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+| ਕਿਸਮ | ਮੇਲ |
+|---|---|
+| `local`       | ਸਿਸਟਮ DNS ਸਰਵਰਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `dhcp`        | DHCP ਤੋਂ ਮਿਲੇ DNS ਸਰਵਰਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `resolved`    | systemd-resolved ਲਿੰਕਾਂ ਦੇ DNS ਸਰਵਰਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `tailscale`   | tailnet ਦੇ DNS ਰਿਜ਼ੌਲਵਰਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `openvpn`     | VPN ਸਰਵਰ ਵੱਲੋਂ ਪੁਸ਼ ਕੀਤੇ DNS ਸਰਵਰਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `openconnect` | VPN ਸਰਵਰ ਵੱਲੋਂ ਪੁਸ਼ ਕੀਤੇ DNS ਸਰਵਰਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `ikev2`       | VPN ਸਰਵਰ ਵੱਲੋਂ ਪੁਸ਼ ਕੀਤੇ DNS ਸਰਵਰਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+
+#### dns_search_domain
+
+<Callout type="info" title="sing-box 1.15.0 ਤੋਂ" />
+
+ਦਿੱਤੇ DNS ਸਰਵਰਾਂ ਦੇ ਸਰਚ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+| ਕਿਸਮ | ਮੇਲ |
+|---|---|
+| `local`       | ਸਿਸਟਮ ਸਰਚ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `dhcp`        | DHCP ਤੋਂ ਮਿਲੇ ਸਰਚ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `resolved`    | systemd-resolved ਲਿੰਕਾਂ ਦੇ ਸਰਚ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `tailscale`   | tailnet ਦੇ ਸਰਚ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `openvpn`     | VPN ਸਰਵਰ ਵੱਲੋਂ ਪੁਸ਼ ਕੀਤੇ ਸਰਚ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `openconnect` | VPN ਸਰਵਰ ਵੱਲੋਂ ਪੁਸ਼ ਕੀਤੇ ਸਰਚ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `ikev2`       | VPN ਸਰਵਰ ਵੱਲੋਂ ਪੁਸ਼ ਕੀਤੇ split DNS ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+
+#### wifi_ssid
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Android ਅਤੇ Apple ਪਲੇਟਫ਼ਾਰਮਾਂ ਦੇ ਗ੍ਰਾਫ਼ਿਕਲ ਕਲਾਇੰਟਾਂ ਵਿੱਚ, ਜਾਂ Linux 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+WiFi SSID ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### wifi_bssid
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Android ਅਤੇ Apple ਪਲੇਟਫ਼ਾਰਮਾਂ ਦੇ ਗ੍ਰਾਫ਼ਿਕਲ ਕਲਾਇੰਟਾਂ ਵਿੱਚ, ਜਾਂ Linux 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+WiFi BSSID ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### rule_set
+
+[ਰੂਲ-ਸੈੱਟ](/configuration/route/#rule_set) ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="sing-box 1.10.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+`rule_set_ipcidr_match_source` ਦਾ ਨਾਮ ਬਦਲ ਕੇ `rule_set_ip_cidr_match_source` ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ ਅਤੇ ਇਹ sing-box 1.11.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ।
+
+</Callout>
+
+ਰੂਲ-ਸੈੱਟਾਂ ਦੀਆਂ `ip_cidr` ਨਿਯਮ ਆਈਟਮਾਂ ਨੂੰ ਸੋਰਸ IP ਨਾਲ ਮੇਲ ਕਰਾਓ।
+
+#### rule_set_ip_cidr_match_source
+
+ਰੂਲ-ਸੈੱਟਾਂ ਦੀਆਂ `ip_cidr` ਨਿਯਮ ਆਈਟਮਾਂ ਨੂੰ ਸੋਰਸ IP ਨਾਲ ਮੇਲ ਕਰਾਓ।
+
+#### match_response
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+ਰਿਸਪਾਂਸ-ਆਧਾਰਿਤ ਮੈਚਿੰਗ ਚਾਲੂ ਕਰੋ। ਚਾਲੂ ਹੋਣ 'ਤੇ, ਇਹ ਨਿਯਮ ਸਿਰਫ਼ ਮੂਲ ਕੁਐਰੀ ਨਾਲ ਮੇਲ ਕਰਨ ਦੀ ਬਜਾਏ
+ਮੁਲਾਂਕਣ ਕੀਤੇ ਰਿਸਪਾਂਸ ਨਾਲ ਮੇਲ ਕਰਦਾ ਹੈ (ਜੋ ਪਹਿਲਾਂ ਵਾਲੇ [`evaluate`](/configuration/dns/rule_action/#evaluate) ਐਕਸ਼ਨ ਵੱਲੋਂ ਸੈੱਟ ਹੁੰਦਾ ਹੈ)।
+
+`true` ਜਾਂ ਕਿਸੇ `evaluate` ਐਕਸ਼ਨ ਦਾ `tag`: `true` ਬਿਨਾਂ `tag` ਵਾਲੇ ਸਭ ਤੋਂ ਤਾਜ਼ਾ `evaluate` ਐਕਸ਼ਨ ਦੇ
+ਰਿਸਪਾਂਸ ਨਾਲ ਮੇਲ ਕਰਦਾ ਹੈ; ਟੈਗ ਦੇਣ 'ਤੇ ਉਸ ਟੈਗ ਵਾਲੇ `evaluate` ਐਕਸ਼ਨ ਦੇ ਰਿਸਪਾਂਸ ਨਾਲ ਮੇਲ ਹੁੰਦਾ ਹੈ।
+
+ਮੁਲਾਂਕਣ ਕੀਤਾ ਰਿਸਪਾਂਸ ਬਾਅਦ ਵਾਲੇ [`respond`](/configuration/dns/rule_action/#respond) ਐਕਸ਼ਨ ਰਾਹੀਂ ਸਿੱਧਾ ਵਾਪਸ ਵੀ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ;
+`match_response` ਟੈਗ ਵਾਲੇ ਨਿਯਮ ਵਿੱਚ, `respond` ਟੈਗ ਕੀਤਾ ਰਿਸਪਾਂਸ ਵਾਪਸ ਕਰਦਾ ਹੈ।
+
+ਰਿਸਪਾਂਸ ਮੈਚ ਫ਼ੀਲਡਾਂ (`response_rcode`, `response_answer`, `response_ns`, `response_extra`) ਲਈ ਲੋੜੀਂਦਾ ਹੈ।
+`evaluate` ਜਾਂ ਰਿਸਪਾਂਸ ਮੈਚ ਫ਼ੀਲਡਾਂ ਨਾਲ ਵਰਤਣ 'ਤੇ `ip_cidr`, `ip_is_private` ਅਤੇ `ip_accept_any` ਲਈ ਵੀ ਲੋੜੀਂਦਾ ਹੈ।
+
+#### ip_accept_any
+
+ਮੇਲ ਕਰੋ ਜਦੋਂ DNS ਕੁਐਰੀ ਰਿਸਪਾਂਸ ਵਿੱਚ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਐਡਰੈੱਸ ਹੋਵੇ।
+
+#### invert
+
+ਮੇਲ ਦਾ ਨਤੀਜਾ ਉਲਟਾਓ।
+
+#### outbound
+
+<Callout type="error" title="sing-box 1.12.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+`outbound` ਨਿਯਮ ਆਈਟਮਾਂ ਬਰਤਰਫ਼ ਹਨ ਅਤੇ sing-box 1.14.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤੀਆਂ ਜਾਣਗੀਆਂ, [ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver) ਦੇਖੋ।
+
+</Callout>
+
+ਆਊਟਬਾਊਂਡ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+ਕਿਸੇ ਵੀ ਆਊਟਬਾਊਂਡ ਨਾਲ ਮੇਲ ਕਰਨ ਲਈ ਮੁੱਲ ਵਜੋਂ `any` ਵਰਤਿਆ ਜਾ ਸਕਦਾ ਹੈ।
+
+#### action
+
+**ਲੋੜੀਂਦਾ**
+
+ਵੇਰਵਿਆਂ ਲਈ [DNS ਨਿਯਮ ਐਕਸ਼ਨ](/configuration/dns/rule_action/) ਦੇਖੋ।
+
+#### server
+
+<Callout type="error" title="sing-box 1.11.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+[DNS ਨਿਯਮ ਐਕਸ਼ਨ](/configuration/dns/rule_action/#route) ਵਿੱਚ ਭੇਜਿਆ ਗਿਆ।
+
+</Callout>
+
+#### disable_cache
+
+<Callout type="error" title="sing-box 1.11.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+[DNS ਨਿਯਮ ਐਕਸ਼ਨ](/configuration/dns/rule_action/#route) ਵਿੱਚ ਭੇਜਿਆ ਗਿਆ।
+
+</Callout>
+
+#### rewrite_ttl
+
+<Callout type="error" title="sing-box 1.11.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+[DNS ਨਿਯਮ ਐਕਸ਼ਨ](/configuration/dns/rule_action/#route) ਵਿੱਚ ਭੇਜਿਆ ਗਿਆ।
+
+</Callout>
+
+#### client_subnet
+
+<Callout type="error" title="sing-box 1.11.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+[DNS ਨਿਯਮ ਐਕਸ਼ਨ](/configuration/dns/rule_action/#route) ਵਿੱਚ ਭੇਜਿਆ ਗਿਆ।
+
+</Callout>
+
+### ਪੁਰਾਣੇ ਐਡਰੈੱਸ ਫ਼ਿਲਟਰ ਫ਼ੀਲਡ [#legacy-address-filter-fields]
+
+<Callout type="error" title="sing-box 1.14.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+ਪੁਰਾਣੇ ਐਡਰੈੱਸ ਫ਼ਿਲਟਰ ਫ਼ੀਲਡ ਬਰਤਰਫ਼ ਹਨ ਅਤੇ sing-box 1.16.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤੇ ਜਾਣਗੇ,
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-address-filter-fields-to-response-matching) ਦੇਖੋ।
+
+</Callout>
+
+ਸਿਰਫ਼ ਐਡਰੈੱਸ ਰਿਕੁਐਸਟਾਂ (A/AAAA/HTTPS) 'ਤੇ ਲਾਗੂ ਹੁੰਦੇ ਹਨ। ਜਦੋਂ ਕੁਐਰੀ ਦੇ ਨਤੀਜੇ ਐਡਰੈੱਸ ਫ਼ਿਲਟਰਿੰਗ ਨਿਯਮ ਆਈਟਮਾਂ ਨਾਲ ਮੇਲ ਨਹੀਂ ਖਾਂਦੇ, ਤਾਂ ਮੌਜੂਦਾ ਨਿਯਮ ਛੱਡ ਦਿੱਤਾ ਜਾਵੇਗਾ।
+
+<Callout type="info">
+
+ਸ਼ਾਮਲ ਕੀਤੇ ਰੂਲ-ਸੈੱਟਾਂ ਦੀਆਂ `ip_cidr` ਆਈਟਮਾਂ ਵੀ ਐਡਰੈੱਸ ਫ਼ਿਲਟਰਿੰਗ ਫ਼ੀਲਡ ਵਜੋਂ ਲਾਗੂ ਹੁੰਦੀਆਂ ਹਨ।
+
+</Callout>
+
+<Callout type="info">
+
+ਨਤੀਜੇ ਕੈਸ਼ ਕਰਨ ਲਈ `experimental.cache_file.store_rdrc` ਚਾਲੂ ਕਰੋ।
+
+</Callout>
+
+#### geoip
+
+<Callout type="error" title="sing-box 1.12.0 ਵਿੱਚ ਹਟਾਇਆ ਗਿਆ">
+
+GeoIP sing-box 1.8.0 ਵਿੱਚ ਬਰਤਰਫ਼ ਕੀਤਾ ਗਿਆ ਅਤੇ sing-box 1.12.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਗਿਆ, [ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-geoip-to-rule-sets) ਦੇਖੋ।
+
+</Callout>
+
+ਕੁਐਰੀ ਰਿਸਪਾਂਸ ਨਾਲ GeoIP ਮੇਲ ਕਰੋ।
+
+#### ip_cidr
+
+ਕੁਐਰੀ ਰਿਸਪਾਂਸ ਨਾਲ IP CIDR ਮੇਲ ਕਰੋ।
+
+ਪੁਰਾਣੇ ਐਡਰੈੱਸ ਫ਼ਿਲਟਰ ਫ਼ੀਲਡ ਵਜੋਂ ਬਰਤਰਫ਼। ਇਸਦੀ ਬਜਾਏ `match_response` ਨਾਲ ਵਰਤੋ,
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-address-filter-fields-to-response-matching) ਦੇਖੋ।
+
+#### ip_is_private
+
+ਕੁਐਰੀ ਰਿਸਪਾਂਸ ਨਾਲ ਪ੍ਰਾਈਵੇਟ IP ਮੇਲ ਕਰੋ।
+
+ਪੁਰਾਣੇ ਐਡਰੈੱਸ ਫ਼ਿਲਟਰ ਫ਼ੀਲਡ ਵਜੋਂ ਬਰਤਰਫ਼। ਇਸਦੀ ਬਜਾਏ `match_response` ਨਾਲ ਵਰਤੋ,
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-address-filter-fields-to-response-matching) ਦੇਖੋ।
+
+#### rule_set_ip_cidr_accept_empty
+
+<Callout type="error" title="sing-box 1.14.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+`rule_set_ip_cidr_accept_empty` ਬਰਤਰਫ਼ ਹੈ ਅਤੇ sing-box 1.16.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ,
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-address-filter-fields-to-response-matching) ਦੇਖੋ।
+
+</Callout>
+
+ਰੂਲ-ਸੈੱਟਾਂ ਦੇ `ip_cidr` ਨਿਯਮਾਂ ਨੂੰ ਖ਼ਾਲੀ ਕੁਐਰੀ ਰਿਸਪਾਂਸ ਸਵੀਕਾਰ ਕਰਾਓ।
+
+### ਰਿਸਪਾਂਸ ਮੈਚ ਫ਼ੀਲਡ [#response-match-fields]
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+ਮੁਲਾਂਕਣ ਕੀਤੇ ਰਿਸਪਾਂਸ ਲਈ ਮੈਚ ਫ਼ੀਲਡ। ਇਹਨਾਂ ਲਈ `match_response` ਨੂੰ `true` 'ਤੇ ਸੈੱਟ ਕਰਨਾ
+ਅਤੇ ਰਿਸਪਾਂਸ ਭਰਨ ਲਈ [`evaluate`](/configuration/dns/rule_action/#evaluate) ਐਕਸ਼ਨ ਵਾਲਾ ਪਹਿਲਾਂ ਦਾ ਨਿਯਮ ਲੋੜੀਂਦਾ ਹੈ।
+
+ਉਹ ਮੁਲਾਂਕਣ ਕੀਤਾ ਰਿਸਪਾਂਸ ਬਾਅਦ ਵਾਲੇ [`respond`](/configuration/dns/rule_action/#respond) ਐਕਸ਼ਨ ਰਾਹੀਂ ਸਿੱਧਾ ਵਾਪਸ ਵੀ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ।
+
+#### response_rcode
+
+DNS ਰਿਸਪਾਂਸ ਕੋਡ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+ਸਵੀਕਾਰਯੋਗ ਮੁੱਲ [ਪਹਿਲਾਂ ਤੋਂ ਨਿਰਧਾਰਿਤ ਐਕਸ਼ਨ rcode](/configuration/dns/rule_action/#rcode) ਵਾਲੇ ਹੀ ਹਨ।
+
+#### response_answer
+
+DNS answer ਰਿਕਾਰਡਾਂ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+ਰਿਕਾਰਡ ਫ਼ਾਰਮੈਟ [ਪਹਿਲਾਂ ਤੋਂ ਨਿਰਧਾਰਿਤ ਐਕਸ਼ਨ answer](/configuration/dns/rule_action/#answer) ਵਾਲਾ ਹੀ ਹੈ।
+
+#### response_ns
+
+DNS ਨੇਮ ਸਰਵਰ ਰਿਕਾਰਡਾਂ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+ਰਿਕਾਰਡ ਫ਼ਾਰਮੈਟ [ਪਹਿਲਾਂ ਤੋਂ ਨਿਰਧਾਰਿਤ ਐਕਸ਼ਨ ns](/configuration/dns/rule_action/#ns) ਵਾਲਾ ਹੀ ਹੈ।
+
+#### response_extra
+
+DNS extra ਰਿਕਾਰਡਾਂ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+ਰਿਕਾਰਡ ਫ਼ਾਰਮੈਟ [ਪਹਿਲਾਂ ਤੋਂ ਨਿਰਧਾਰਿਤ ਐਕਸ਼ਨ extra](/configuration/dns/rule_action/#extra) ਵਾਲਾ ਹੀ ਹੈ।
+
+### ਲਾਜਿਕਲ ਫ਼ੀਲਡ [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+`and` ਜਾਂ `or`
+
+#### rules
+
+ਸ਼ਾਮਲ ਕੀਤੇ ਨਿਯਮ।

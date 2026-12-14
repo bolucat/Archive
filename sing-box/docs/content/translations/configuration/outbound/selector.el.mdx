@@ -1,0 +1,44 @@
+---
+title: Selector
+---
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "selector",
+  "tag": "select",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "default": "proxy-c",
+  "interrupt_exist_connections": false
+}
+```
+
+<Callout type="info">
+
+Το selector μπορεί προς το παρόν να ελεγχθεί μόνο μέσω του [Clash API](/configuration/experimental/clash-api/).
+
+</Callout>
+
+### Πεδία [#fields]
+
+#### outbounds
+
+**Υποχρεωτικό**
+
+Λίστα ετικετών outbound προς επιλογή.
+
+#### default
+
+Η προεπιλεγμένη ετικέτα outbound. Αν είναι κενή, χρησιμοποιείται το πρώτο outbound.
+
+#### interrupt_exist_connections
+
+Διακοπή υπαρχουσών συνδέσεων όταν αλλάζει το επιλεγμένο outbound.
+
+Μόνο οι εισερχόμενες συνδέσεις επηρεάζονται από αυτήν τη ρύθμιση· οι εσωτερικές συνδέσεις διακόπτονται πάντα.

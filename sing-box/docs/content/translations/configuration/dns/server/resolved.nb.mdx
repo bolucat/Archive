@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### Felt [#fields]
+
+#### service
+
+**Påkrevd**
+
+Taggen for [Resolved-tjenesten](/configuration/service/resolved/).
+
+#### accept_default_resolvers
+
+Angir om standard-DNS-resolverne skal godtas for reserveforespørsler i tillegg til samsvarende domener.
+
+Standard-DNS-resolvere er DNS-servere som har `SetLinkDefaultRoute` eller `SetLinkDomains ~.` angitt.
+
+Hvis det ikke er aktivert, returneres `NXDOMAIN` for forespørsler som ikke samsvarer med søke- eller samsvarsdomener.
+
+### Eksempler [#examples]
+
+<Tabs items={["Bare split DNS", "Bruk som global DNS"]}>
+<Tab value="Bare split DNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Bruk som global DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

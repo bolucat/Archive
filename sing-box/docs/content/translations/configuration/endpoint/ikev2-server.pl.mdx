@@ -1,0 +1,276 @@
+---
+title: Serwer IKEv2
+---
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Punkt końcowy `ikev2-server` to serwer IKEv2/IPsec ([RFC 7296](https://datatracker.ietf.org/doc/html/rfc7296)).
+
+## Struktura [#structure]
+
+```json
+{
+  "type": "ikev2-server",
+  "tag": "ikev2-server",
+
+  ... // Pola nasłuchiwania
+
+  "nat_traversal_port": 4500,
+  "tcp_encapsulation": false,
+  "tcp_port": 4500,
+  "local_id": "",
+  "certificate": [],
+  "certificate_path": "",
+  "key": [],
+  "key_path": "",
+  "certificate_provider": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "eap_tls": {
+    "client_certificate": [],
+    "client_certificate_path": ""
+  },
+  "ike_proposals": [],
+  "esp_proposals": [],
+  "post_quantum": "",
+  "dpd_interval": "2m",
+  "ike_lifetime": "4h",
+  "child_lifetime": "2h",
+  "address": [],
+  "advertise_routes": [],
+  "dns": [],
+  "split_dns_domains": [],
+  "system": false,
+  "name": "",
+  "mtu": 0,
+
+  ... // Pola UDP NAT
+}
+```
+
+## Pola nasłuchiwania [#listen-fields]
+
+Szczegóły znajdziesz w [Polach nasłuchiwania](/configuration/shared/listen/). Pole `udp_timeout` jest częścią [Pól UDP NAT](#udp-nat-fields) poniżej.
+
+`listen_port` to port UDP dla IKE, domyślnie `500`.
+
+Natywni klienci IKEv2, tacy jak w systemach iOS, macOS i Windows, łączą się wyłącznie z domyślnymi portami.
+
+<Callout type="info" title="Windows">
+
+Jeśli Windows proponuje wyłącznie 1024-bitową grupę MODP, nie może połączyć się z domyślnymi propozycjami serwera.
+Poniższe polecenie konfiguruje system Windows do użycia silniejszej grupy.
+
+```powershell
+Set-VpnConnectionIPsecConfiguration -ConnectionName <name> -AuthenticationTransformConstants GCMAES256 -CipherTransformConstants GCMAES256 -EncryptionMethod AES256 -IntegrityCheckMethod SHA256 -DHGroup Group14 -PfsGroup None -Force
+```
+
+</Callout>
+
+## Pola [#fields]
+
+### nat_traversal_port
+
+Port UDP do przechodzenia przez NAT ([RFC 3948](https://datatracker.ietf.org/doc/html/rfc3948)).
+
+Domyślnie używana jest wartość `4500`.
+
+Jeśli wartość jest równa `listen_port`, używany jest wyłącznie ten port, a klienci muszą stosować ramkowanie NAT traversal od pierwszego komunikatu.
+
+### tcp_encapsulation
+
+Akceptuje również połączenia przez TCP ([RFC 9329](https://datatracker.ietf.org/doc/html/rfc9329)).
+
+### tcp_port
+
+Port TCP dla `tcp_encapsulation`.
+
+Domyślnie używana jest wartość `4500`.
+
+### local_id
+
+Tożsamość IKE serwera; format opisano w [local_id](/configuration/endpoint/ikev2-client/#local_id) klienta IKEv2.
+
+Domyślnie używana jest tożsamość certyfikatu.
+
+Bez certyfikatu domyślnie używany jest lokalny adres, z którym łączy się klient.
+
+W przypadku użycia certyfikatu wartość ta musi odpowiadać certyfikatowi.
+
+Klienci określający zdalną tożsamość muszą używać tej wartości.
+
+### certificate
+
+Tablica wierszy łańcucha certyfikatów serwera w formacie PEM.
+
+### certificate_path
+
+Ścieżka do łańcucha certyfikatów serwera w formacie PEM.
+
+### key
+
+Tablica wierszy klucza prywatnego serwera w formacie PEM.
+
+### key_path
+
+Ścieżka do klucza prywatnego serwera w formacie PEM.
+
+### certificate_provider
+
+Ciąg znaków lub obiekt.
+
+Jako ciąg znaków — tag współdzielonego [dostawcy certyfikatów](/configuration/shared/certificate-provider/).
+
+Jako obiekt — wbudowany dostawca certyfikatów. Zobacz [Dostawca certyfikatów](/configuration/shared/certificate-provider/), aby poznać dostępne typy i pola.
+
+Koliduje z `certificate`, `certificate_path`, `key` oraz `key_path`.
+
+Certyfikat jest żądany z nazwą domeny żądaną przez klienta (jego `remote_id`) jako nazwą serwera.
+Gdy klient nie żąda żadnej tożsamości lub żąda tożsamości niebędącej domeną, nazwa serwera jest pusta,
+dlatego dostawca musi udostępniać certyfikat bez niej, np. przez [default_server_name](/configuration/shared/certificate-provider/acme/#default_server_name) dostawcy ACME.
+
+### pre_shared_key
+
+Akceptuje klientów uwierzytelnianych tym kluczem współdzielonym.
+
+Należy ustawić co najmniej jedno z pól: `pre_shared_key`, `users`, `client_certificate` lub `client_certificate_path` albo `eap_tls`.
+
+### users
+
+Akceptuje użytkowników EAP-MSCHAPv2.
+
+Wymaga certyfikatu serwera.
+
+### users.address
+
+Lista prefiksów IP w obrębie [address](#address) zarezerwowanych dla użytkownika.
+
+### client_certificate
+
+Tablica wierszy zaufanych certyfikatów CA do weryfikacji certyfikatów klientów w formacie PEM.
+
+Akceptuje klientów uwierzytelnianych certyfikatem IKEv2.
+
+Wymaga certyfikatu serwera.
+
+### client_certificate_path
+
+Ścieżka do zaufanych certyfikatów CA do weryfikacji certyfikatów klientów w formacie PEM.
+
+### eap_tls
+
+Akceptuje klientów uwierzytelnianych za pomocą EAP-TLS.
+
+Certyfikat serwera jest używany jako wewnętrzny certyfikat serwera TLS.
+
+Aby weryfikować certyfikaty klientów EAP-TLS, ustaw `eap_tls.client_certificate` lub `eap_tls.client_certificate_path`.
+
+#### client_certificate
+
+Tablica wierszy zaufanych certyfikatów CA do weryfikacji certyfikatów klientów w formacie PEM.
+
+#### client_certificate_path
+
+Ścieżka do zaufanych certyfikatów CA do weryfikacji certyfikatów klientów w formacie PEM.
+
+### ike_proposals
+
+Propozycje IKE SA w formacie strongSwan.
+
+Dla starszych peerów propozycje IKE i ESP obsługują `sha1` oraz `modp1024`. Propozycje IKE obsługują również `prfsha1`. Te algorytmy są domyślnie wyłączone.
+
+Wzajemnie wykluczające się z `post_quantum`.
+
+### esp_proposals
+
+Propozycje ESP (Child SA) w formacie strongSwan. Metody wymiany kluczy w tych propozycjach mają zastosowanie przy renegocjacji kluczy Child SA.
+
+### post_quantum
+
+Używa ML-KEM jako dodatkowej wymiany kluczy dla IKE SA ([RFC 9370](https://datatracker.ietf.org/doc/html/rfc9370)).
+
+| Wartość | Zachowanie |
+|---|---|
+| `preferred` | Preferuje hybrydową wymianę kluczy i dopuszcza klasyczną wymianę kluczy. |
+| `required` | Wymaga hybrydowej wymiany kluczy. |
+
+Domyślnie wyłączone. To ustawienie nie zmienia propozycji ESP.
+
+### dpd_interval
+
+Czas bezczynności przed sprawdzeniem dostępności peera. Domyślnie `2m`.
+
+### ike_lifetime
+
+Maksymalny czas życia IKE SA. Domyślnie `4h`.
+
+### child_lifetime
+
+Maksymalny czas życia Child SA. Domyślnie `2h`.
+
+### address
+
+**Wymagane**
+
+Lista prefiksów IP sieci tunelowej.
+
+Adres z prefiksu jest używany przez sam serwer, a pozostałe adresy w prefiksie są przydzielane klientom.
+
+### advertise_routes
+
+Lista prefiksów IP rozgłaszanych klientom oprócz sieci tunelowej.
+
+Ruch od klientów do innych celów jest odrzucany.
+
+Domyślnie rozgłaszane są wszystkie adresy.
+
+### dns
+
+Adresy serwerów DNS przekazywane klientom.
+
+### split_dns_domains
+
+Lista domen split DNS przekazywanych klientom ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)).
+
+Nazwy w tych domenach są rozwiązywane przy użyciu przekazanych serwerów DNS.
+
+Wymaga `dns`.
+
+### system
+
+Używa interfejsu systemowego.
+
+Wymaga uprawnień administratora i nie może kolidować z istniejącymi interfejsami systemowymi.
+
+Punkt końcowy konfiguruje adresy interfejsu oraz MTU, ale nie instaluje
+tras ani ustawień DNS w systemie operacyjnym.
+
+Jeśli wyłączone, sing-box używa wewnętrznego stosu sieciowego.
+
+### name
+
+Niestandardowa nazwa interfejsu dla interfejsu systemowego.
+
+Domyślnie używana jest automatycznie wygenerowana nazwa interfejsu `ikev2`.
+
+### mtu
+
+MTU tunelu.
+
+Gdy ustawiono, wartość ta jest używana nawet wtedy, gdy ścieżka 1500-bajtowa nie może jej obsłużyć (np. na łączach jumbo-frame).
+
+Domyślnie używane jest największe MTU mieszczące się w ścieżce 1500-bajtowej.
+
+W obu przypadkach po wykryciu mniejszego MTU ścieżki dla konkretnego klienta wartość jest obniżana wyłącznie dla tego klienta.
+
+## Pola UDP NAT [#udp-nat-fields]
+
+Szczegóły znajdziesz w [Polach UDP NAT](/configuration/shared/udp-nat/).

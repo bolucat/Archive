@@ -1,0 +1,154 @@
+---
+title: WireGuard
+---
+
+<Callout type="info" title="Muutokset sing-box 1.15.0:ssa">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.14.0:ssa">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wg-ep",
+  
+  "system": false,
+  "name": "",
+  "mtu": 1408,
+  "address": [],
+  "private_key": "",
+  "listen_port": 10000,
+  "peers": [
+    {
+      "address": "127.0.0.1",
+      "port": 10001,
+      "public_key": "",
+      "pre_shared_key": "",
+      "allowed_ips": [],
+      "persistent_keepalive_interval": 0,
+      "reserved": [0, 0, 0]
+    }
+  ],
+
+  ... // UDP NAT -kentät
+
+  "workers": 0,
+  "on_demand": false,
+ 
+  ... // Dial-kentät
+}
+```
+
+<Callout type="info">
+
+Voit jättää JSON-taulukon `[]`-hakasulkeet pois, kun sisältö koostuu vain yhdestä kohteesta.
+
+</Callout>
+
+### Kentät [#fields]
+
+#### system
+
+Käytä järjestelmän verkkoliitäntää.
+
+Vaatii pääkäyttäjän oikeudet eikä saa olla ristiriidassa olemassa olevien järjestelmäliitäntöjen kanssa.
+
+#### name
+
+Mukautettu nimi järjestelmän verkkoliitännälle.
+
+#### mtu
+
+WireGuardin MTU.
+
+Oletuksena käytetään arvoa `1408`.
+
+#### address
+
+**Pakollinen**
+
+Luettelo liitännälle määritettävistä IP-osoiteetuliitteistä (v4 tai v6).
+
+#### private_key
+
+**Pakollinen**
+
+WireGuard vaatii base64-koodatut julkisen ja yksityisen avaimen. Ne voidaan luoda `wg(8)`-työkalulla:
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+tai komennolla `sing-box generate wg-keypair`.
+
+#### peers
+
+**Pakollinen**
+
+Luettelo WireGuard-vertaisista.
+
+#### peers.address
+
+WireGuard-vertaisen osoite.
+
+#### peers.port
+
+WireGuard-vertaisen portti.
+
+#### peers.public_key
+
+**Pakollinen**
+
+WireGuard-vertaisen julkinen avain.
+
+#### peers.pre_shared_key
+
+WireGuard-vertaisen esijaettu avain.
+
+#### peers.allowed_ips
+
+**Pakollinen**
+
+WireGuardin sallitut IP-osoitteet.
+
+#### peers.persistent_keepalive_interval
+
+WireGuardin pysyvän keepalive-viestin aikaväli sekunteina.
+
+Poissa käytöstä oletuksena.
+
+#### peers.reserved
+
+WireGuardin varatut kenttätavut.
+
+#### workers
+
+WireGuard-työntekijöiden määrä.
+
+Oletuksena käytetään suorittimen ydinten määrää.
+
+#### on_demand
+
+<Callout type="info" title="sing-box 1.15.0:sta alkaen" />
+
+Salli päätepisteen yhteyden katkaiseminen tarvittaessa.
+
+### UDP NAT -kentät [#udp-nat-fields]
+
+Katso lisätietoja kohdasta [UDP NAT -kentät](/configuration/shared/udp-nat/).
+
+### Dial-kentät [#dial-fields]
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/).

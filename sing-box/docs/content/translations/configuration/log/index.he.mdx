@@ -1,0 +1,35 @@
+---
+title: יומן
+---
+
+### מבנה [#structure]
+
+```json
+{
+  "log": {
+    "disabled": false,
+    "level": "info",
+    "output": "box.log",
+    "timestamp": true
+  }
+}
+
+```
+
+### שדות [#fields]
+
+#### disabled
+
+השבתת הרישום ביומן; אין פלט לאחר ההפעלה.
+
+#### level
+
+רמת היומן. אחת מ: `trace` `debug` `info` `warn` `error` `fatal` `panic`.
+
+#### output
+
+נתיב קובץ הפלט. לאחר ההפעלה, היומן לא ייכתב למסוף.
+
+#### timestamp
+
+הוספת זמן לכל שורה.

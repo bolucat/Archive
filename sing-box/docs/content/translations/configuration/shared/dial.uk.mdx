@@ -1,0 +1,295 @@
+---
+title: Поля підключення
+---
+
+<Callout type="info" title="Зміни в sing-box 1.14.0">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.12.0">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.11.0">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // або {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // Застаріло
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+Якщо вміст складається лише з одного елемента, JSON-масив [] можна не вказувати
+
+</Callout>
+
+### Поля [#fields]
+
+#### detour
+
+Тег вищого вихідного.
+
+Якщо задано, усі інші поля ігноруються.
+
+#### bind_interface
+
+Мережевий інтерфейс для привʼязки.
+
+#### inet4_bind_address
+
+IPv4-адреса для привʼязки.
+
+#### inet6_bind_address
+
+IPv6-адреса для привʼязки.
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+Підтримується лише в Linux.
+
+</Callout>
+
+Не резервувати порт під час привʼязки до адреси джерела.
+
+Це дає змогу повторно використовувати той самий порт джерела для кількох підключень, якщо повний кортеж із чотирьох елементів (IP джерела, порт джерела, IP призначення, порт призначення) залишається унікальним.
+
+#### routing_mark
+
+<Callout type="info">
+
+Підтримується лише в Linux.
+
+</Callout>
+
+Задати мітку маршрутизації netfilter.
+
+Підтримуються цілі числа (наприклад, `1234`) і шістнадцяткові рядки (наприклад, `"0x1234"`).
+
+#### reuse_addr
+
+Повторно використовувати адресу прослуховувача.
+
+#### netns
+
+<Callout type="info">
+
+Підтримується лише в Linux.
+
+</Callout>
+
+Задати мережевий простір імен: імʼя або шлях.
+
+Починаючи з sing-box 1.14.0, також можна використовувати тег [мережевого простору імен](/configuration/network-namespace/).
+Посилатися на мережевий простір імен `unshare` не рекомендується.
+
+#### connect_timeout
+
+Тайм-аут підключення у форматі Duration мови Go.
+
+Рядок тривалості — це послідовність десяткових чисел (можливо, зі знаком),
+кожне з яких може мати дробову частину й суфікс одиниці,
+наприклад «300ms», «-1.5h» або «2h45m».
+Допустимі одиниці часу: «ns», «us» (або «µs»), «ms», «s», «m», «h».
+
+#### tcp_fast_open
+
+Увімкнути TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Потрібен Go 1.21.
+
+</Callout>
+
+Увімкнути TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Вимкнути TCP keep alive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Стандартне значення змінено з `10m` на `5m`.
+
+</Callout>
+
+Початковий період TCP keep alive.
+
+За замовчуванням використовується `5m`.
+
+#### tcp_keep_alive_interval
+
+Інтервал TCP keep alive.
+
+За замовчуванням використовується `75s`.
+
+#### udp_fragment
+
+Увімкнути фрагментацію UDP.
+
+#### domain_resolver
+
+<Callout type="warn">
+
+Елементи правил DNS `outbound` застаріли й будуть видалені в sing-box 1.14.0, тому починаючи з sing-box 1.14.0 цей параметр буде обовʼязковим для вихідних/кінцевих точок, що використовують доменне імʼя в адресі сервера.
+
+</Callout>
+
+<Callout type="info">
+
+`domain_resolver` або `route.default_domain_resolver` необовʼязкові, якщо налаштовано лише один DNS-сервер.
+
+</Callout>
+
+Задати резолвер доменів для розвʼязання доменних імен.
+
+Цей параметр використовує той самий формат, що й [дія правила DNS route](/configuration/dns/rule_action/#route), але без поля `action`.
+
+Якщо задати цьому параметру рядок, це еквівалентно заданню `server` у цьому параметрі.
+
+| Вихідні/кінцеві точки | Домени, яких це стосується |
+|-----------------------|----------------------------|
+| `direct`              | Домен у запиті             |
+| інші                  | Домен в адресі сервера, домен запиту конфігурації ECH |
+
+#### network_strategy
+
+<Callout type="info">
+
+Підтримується лише в графічних клієнтах для Android і платформ Apple з увімкненим `auto_detect_interface`.
+
+</Callout>
+
+Стратегія вибору мережевих інтерфейсів.
+
+Доступні значення:
+
+- `default` (за замовчуванням): послідовно підключатися до стандартної мережі або до мереж, вказаних у `network_type`.
+- `hybrid`: одночасно підключатися до всіх мереж або до мереж, вказаних у `network_type`.
+- `fallback`: одночасно підключатися до стандартної мережі або до пріоритетних мереж, вказаних у `network_type`, а в разі їхньої недоступності чи тайм-ауту пробувати резервні мережі.
+
+У режимі fallback у разі збою або тайм-ауту пріоритетних інтерфейсів
+вмикається 15-секундний стан швидкого переходу на резерв (одночасне підключення до всіх пріоритетних і резервних мереж),
+з якого виконується негайний вихід після відновлення пріоритетних мереж.
+
+Конфліктує з `bind_interface`, `inet4_bind_address` і `inet6_bind_address`.
+
+#### network_type
+
+<Callout type="info">
+
+Підтримується лише в графічних клієнтах для Android і платформ Apple з увімкненим `auto_detect_interface`.
+
+</Callout>
+
+Типи мереж, що використовуються за мережевої стратегії `default` або `hybrid`, або
+пріоритетні типи мереж за мережевої стратегії `fallback`.
+
+Доступні значення: `wifi`, `cellular`, `ethernet`, `other`.
+
+За замовчуванням використовується стандартна мережа пристрою.
+
+#### fallback_network_type
+
+<Callout type="info">
+
+Підтримується лише в графічних клієнтах для Android і платформ Apple з увімкненим `auto_detect_interface`.
+
+</Callout>
+
+Резервні типи мереж у разі недоступності або тайм-ауту пріоритетних мереж за мережевої стратегії `fallback`.
+
+За замовчуванням використовуються всі мережі, крім пріоритетних.
+
+#### fallback_delay
+
+<Callout type="info">
+
+Підтримується лише в графічних клієнтах для Android і платформ Apple з увімкненим `auto_detect_interface`.
+
+</Callout>
+
+Час очікування перед створенням підключення RFC 6555 Fast Fallback.
+
+Для `domain_strategy` — час очікування успішного підключення, після якого
+вважається, що IPv4/IPv6 налаштовано неправильно, і виконується перехід на адреси іншого типу.
+
+Для `network_strategy` — час очікування успішного підключення, після якого виконується перехід
+на інші інтерфейси.
+
+Діє, лише якщо задано `domain_strategy` або `network_strategy`.
+
+За замовчуванням використовується `300ms`.
+
+#### domain_strategy
+
+<Callout type="error" title="Застаріло в sing-box 1.12.0">
+
+`domain_strategy` застарів і буде видалений у sing-box 1.14.0, див. розділ [Міграція](/migration/#migrate-outbound-domain-strategy-option-to-domain-resolver).
+
+</Callout>
+
+Доступні значення: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Якщо задано, запитане доменне імʼя розвʼязується в IP перед підключенням.
+
+| Вихідне   | Домени, яких це стосується |
+|-----------|----------------------------|
+| `direct`  | Домен у запиті             |
+| інші      | Домен в адресі сервера     |

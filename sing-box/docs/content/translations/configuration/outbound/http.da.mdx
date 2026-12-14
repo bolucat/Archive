@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+`http`-outbound er en HTTP CONNECT-proxyklient.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // HTTP2-felter / QUIC-felter
+  ... // Dial-felter
+}
+```
+
+### Felter [#fields]
+
+#### server
+
+**Påkrævet**
+
+Serveradressen.
+
+#### server_port
+
+**Påkrævet**
+
+Serverporten.
+
+#### username
+
+Brugernavn til Basic-godkendelse.
+
+#### password
+
+Adgangskode til Basic-godkendelse.
+
+#### path
+
+Sti for HTTP-anmodning.
+
+#### headers
+
+Ekstra headere til HTTP-anmodning.
+
+#### version
+
+<Callout type="info" title="Siden sing-box 1.15.0" />
+
+HTTP-version.
+
+Tilgængelige værdier: `1`, `2`, `3`.
+
+`2` bruges som standard, eller `1` hvis `path` eller headeren `Host` er angivet.
+
+`path` og headeren `Host` er kun tilgængelige for `1`.
+
+Når værdien er `3`, erstattes [HTTP2-felter](#http2-fields) af [QUIC-felter](#quic-fields).
+
+#### disable_version_fallback
+
+<Callout type="info" title="Siden sing-box 1.15.0" />
+
+Deaktiver automatisk fallback til lavere HTTP-version.
+
+#### tls
+
+TLS-konfiguration, se [TLS](/configuration/shared/tls/#outbound).
+
+### HTTP2-felter [#http2-fields]
+
+<Callout type="info" title="Siden sing-box 1.15.0" />
+
+Når `version` er `2` (standard).
+
+Se [HTTP2-felter](/configuration/shared/http2/) for detaljer.
+
+### QUIC-felter [#quic-fields]
+
+<Callout type="info" title="Siden sing-box 1.15.0" />
+
+Når `version` er `3`.
+
+Se [QUIC-felter](/configuration/shared/quic/) for detaljer.
+
+### Dial-felter [#dial-fields]
+
+Se [Dial-felter](/configuration/shared/dial/) for detaljer.

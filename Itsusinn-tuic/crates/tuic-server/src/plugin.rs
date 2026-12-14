@@ -83,6 +83,7 @@ impl Plugin<TuicRouter> for TuicServerPlugin {
 		if cfg.tls.ech.is_some() && cfg.backend.mode != crate::config::BackendMode::Quiche {
 			eyre::bail!("tls.ech currently requires the quiche backend; rustls has no server ECH support");
 		}
+		cfg.validate_early_auth()?;
 		cfg.validate_outbound_rules()?;
 
 		// DNS resolver
@@ -111,17 +112,11 @@ impl Plugin<TuicRouter> for TuicServerPlugin {
 		let stream_timeout = cfg.stream_timeout;
 		let app = app.add_outbound(
 			"default",
-			wind_adapter::make_guarded_outbound_action(
-				&cfg.outbound.default,
-				resolver.clone(),
-				stream_timeout,
-				&cfg.experimental,
-			),
+			wind_adapter::make_guarded_outbound_action(&cfg.outbound.default, resolver.clone(), stream_timeout, &cfg.security),
 		);
 		let mut app = app;
 		for (name, rule) in std::mem::take(&mut cfg.outbound.named) {
-			let handler =
-				wind_adapter::make_guarded_outbound_action(&rule, resolver.clone(), stream_timeout, &cfg.experimental);
+			let handler = wind_adapter::make_guarded_outbound_action(&rule, resolver.clone(), stream_timeout, &cfg.security);
 			app = app.add_outbound(name, handler);
 		}
 
@@ -156,7 +151,7 @@ impl Plugin<TuicRouter> for TuicServerPlugin {
 		let server = cfg.server;
 		let auth_timeout = cfg.auth_timeout;
 		let zero_rtt = cfg.zero_rtt_handshake;
-		let prefer_post_quantum = cfg.tls.prefer_post_quantum;
+		let prefer_post_quantum = cfg.security.prefer_post_quantum;
 		let bound_addr = self.bound_addr;
 
 		// Inbound factory
@@ -223,6 +218,11 @@ impl Plugin<TuicRouter> for TuicServerPlugin {
 						send_window: quinn.send_window,
 						receive_window: quinn.receive_window,
 						zero_rtt,
+						early_auth: cfg.experimental.early_auth,
+						handshake_buffer: cfg.experimental.handshake_buffer,
+						fast_handshake_recovery: cfg.experimental.fast_handshake_recovery,
+						handshake_copy: cfg.experimental.handshake_copy,
+						handshake_copy_delay: cfg.experimental.handshake_copy_delay,
 						initial_mtu: quinn.initial_mtu,
 						min_mtu: quinn.min_mtu,
 						gso: quinn.gso,

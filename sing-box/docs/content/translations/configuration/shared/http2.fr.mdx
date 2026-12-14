@@ -1,0 +1,43 @@
+---
+title: Champs HTTP2
+---
+
+<Callout type="info" title="Depuis sing-box 1.14.0" />
+
+### Structure
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### Champs [#fields]
+
+#### idle_timeout
+
+Délai d’inactivité des connexions, au format Duration de Go.
+
+#### keep_alive_period
+
+Période de keep-alive, au format Duration de Go.
+
+#### stream_receive_window
+
+Taille de la fenêtre de réception du contrôle de flux HTTP2 au niveau du flux.
+
+Accepte le format de taille mémoire, par exemple `"64 MB"`.
+
+#### connection_receive_window
+
+Taille de la fenêtre de réception du contrôle de flux HTTP2 au niveau de la connexion.
+
+Accepte le format de taille mémoire, par exemple `"64 MB"`.
+
+#### max_concurrent_streams
+
+Nombre maximal de flux simultanés par connexion.

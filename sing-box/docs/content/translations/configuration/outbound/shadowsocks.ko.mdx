@@ -1,0 +1,106 @@
+---
+title: Shadowsocks
+---
+
+### 구조
+
+```json
+{
+  "type": "shadowsocks",
+  "tag": "ss-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "plugin": "",
+  "plugin_opts": "",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+  "multiplex": {},
+
+  ... // 다이얼 필드
+}
+```
+
+### 필드
+
+#### server
+
+**필수**
+
+서버 주소입니다.
+
+#### server_port
+
+**필수**
+
+서버 포트입니다.
+
+#### method
+
+**필수**
+
+암호화 방식:
+
+* `2022-blake3-aes-128-gcm`
+* `2022-blake3-aes-256-gcm`
+* `2022-blake3-chacha20-poly1305`
+* `none`
+* `aes-128-gcm`
+* `aes-192-gcm`
+* `aes-256-gcm`
+* `chacha20-ietf-poly1305`
+* `xchacha20-ietf-poly1305`
+
+레거시 암호화 방식:
+
+* `aes-128-ctr`
+* `aes-192-ctr`
+* `aes-256-ctr`
+* `aes-128-cfb`
+* `aes-192-cfb`
+* `aes-256-cfb`
+* `rc4-md5`
+* `chacha20-ietf`
+* `xchacha20`
+
+#### password
+
+**필수**
+
+Shadowsocks 비밀번호입니다.
+
+#### plugin
+
+Shadowsocks SIP003 플러그인으로, 내부에 구현되어 있습니다.
+
+`obfs-local`과 `v2ray-plugin`만 지원됩니다.
+
+#### plugin_opts
+
+Shadowsocks SIP003 플러그인 옵션입니다.
+
+#### network
+
+활성화할 네트워크입니다.
+
+`tcp` 또는 `udp` 중 하나입니다.
+
+기본적으로 둘 다 활성화됩니다.
+
+#### udp_over_tcp
+
+UDP over TCP 설정입니다.
+
+자세한 내용은 [UDP Over TCP](/configuration/shared/udp-over-tcp/)를 참조하세요.
+
+`multiplex`와 충돌합니다.
+
+#### multiplex
+
+자세한 내용은 [멀티플렉스](/configuration/shared/multiplex/#아웃바운드)를 참조하세요.
+
+### 다이얼 필드
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/)를 참조하세요.

@@ -1,0 +1,63 @@
+---
+title: VLESS
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-in",
+
+  ... // Listen-Felder
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "flow": ""
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Listen-Felder [#listen-fields]
+
+Details findest du unter [Listen-Felder](/configuration/shared/listen/).
+
+### Felder [#fields]
+
+#### users
+
+**Erforderlich**
+
+VLESS-Benutzer:innen.
+
+#### users.uuid
+
+**Erforderlich**
+
+VLESS-Benutzer-ID.
+
+#### users.flow
+
+VLESS-Unterprotokoll.
+
+Verfügbare Werte:
+
+* `xtls-rprx-vision`
+
+#### tls
+
+TLS-Konfiguration, siehe [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Details findest du unter [Multiplex](/configuration/shared/multiplex/#inbound).
+
+#### transport
+
+V2Ray-Transport-Konfiguration, siehe [V2Ray-Transport](/configuration/shared/v2ray-transport/).

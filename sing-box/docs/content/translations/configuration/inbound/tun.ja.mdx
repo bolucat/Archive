@@ -1,0 +1,770 @@
+---
+title: Tun
+---
+
+<Callout type="info" title="sing-box 1.15.0での変更">
+
+- ➕ [multi_queue](#multi_queue)
+- ⏳ [stack](#stack)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+- ➕ [include_mac_address](#include_mac_address)
+- ➕ [exclude_mac_address](#exclude_mac_address)
+- ➕ [dns_mode](#dns_mode)
+- ➕ [dns_address](#dns_address)
+- ➕ [netns](#netns)
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.3での変更">
+
+- ⚠️ [strict_route](#strict_route)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0での変更">
+
+- ➕ [auto_redirect_reset_mark](#auto_redirect_reset_mark)
+- ➕ [auto_redirect_nfqueue](#auto_redirect_nfqueue)
+- ➕ [exclude_mptcp](#exclude_mptcp)
+- ➕ [auto_redirect_iproute2_fallback_rule_index](#auto_redirect_iproute2_fallback_rule_index)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0での変更">
+
+- ➕ [loopback_address](#loopback_address)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0での変更">
+
+- 🗑️ [gso](#gso)
+- ⚠️ [route_address_set](#route_address_set)
+- ⚠️ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0での変更">
+
+- ➕ [address](#address)
+- ⏳ [inet4_address](#inet4_address)
+- ⏳ [inet6_address](#inet6_address)
+- ➕ [route_address](#route_address)
+- ⏳ [inet4_route_address](#inet4_route_address)
+- ⏳ [inet6_route_address](#inet6_route_address)
+- ➕ [route_exclude_address](#route_exclude_address)
+- ⏳ [inet4_route_exclude_address](#inet4_route_exclude_address)
+- ⏳ [inet6_route_exclude_address](#inet6_route_exclude_address)
+- ➕ [iproute2_table_index](#iproute2_table_index)
+- ➕ [iproute2_rule_index](#iproute2_rule_index)
+- ➕ [auto_redirect](#auto_redirect)
+- ➕ [auto_redirect_input_mark](#auto_redirect_input_mark)
+- ➕ [auto_redirect_output_mark](#auto_redirect_output_mark)
+- ➕ [route_address_set](#route_address_set)
+- ➕ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.9.0での変更">
+
+- ➕ [platform.http_proxy.bypass_domain](#platformhttp_proxybypass_domain)
+- ➕ [platform.http_proxy.match_domain](#platformhttp_proxymatch_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0での変更">
+
+- ➕ [gso](#gso)
+- ⚠️ [stack](#stack)
+
+</Callout>
+
+<Callout type="info">
+
+Linux、Windows、およびmacOSでのみサポートされています。
+
+</Callout>
+
+### 構造
+
+```json
+{
+  "type": "tun",
+  "tag": "tun-in",
+  "interface_name": "tun0",
+  "netns": "",
+  "address": [
+    "172.18.0.1/30",
+    "fdfe:dcba:9876::1/126"
+  ],
+  "mtu": 9000,
+  "dns_mode": "hijack",
+  "dns_address": [
+    "172.18.0.2",
+    "fdfe:dcba:9876::2"
+  ],
+  "auto_route": true,
+  "iproute2_table_index": 2022,
+  "iproute2_rule_index": 9000,
+  "auto_redirect": true,
+  "auto_redirect_input_mark": "0x2023",
+  "auto_redirect_output_mark": "0x2024",
+  "auto_redirect_reset_mark": "0x2025",
+  "auto_redirect_nfqueue": 100,
+  "auto_redirect_iproute2_fallback_rule_index": 32768,
+  "exclude_mptcp": false,
+  "loopback_address": [
+    "10.7.0.1"
+  ],
+  "strict_route": true,
+  "route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1",
+    "::/1",
+    "8000::/1"
+  ],
+  "route_exclude_address": [
+    "192.168.0.0/16",
+    "fc00::/7"
+  ],
+  "route_address_set": [
+    "geoip-cloudflare"
+  ],
+  "route_exclude_address_set": [
+    "geoip-cn"
+  ],
+  "endpoint_independent_nat": false,
+
+  ... // UDP NATフィールド
+
+  "multi_queue": false,
+  "include_interface": [
+    "lan0"
+  ],
+  "exclude_interface": [
+    "lan1"
+  ],
+  "include_uid": [
+    0
+  ],
+  "include_uid_range": [
+    "1000:99999"
+  ],
+  "exclude_uid": [
+    1000
+  ],
+  "exclude_uid_range": [
+    "1000:99999"
+  ],
+  "include_android_user": [
+    0,
+    10
+  ],
+  "include_package": [
+    "com.android.chrome"
+  ],
+  "exclude_package": [
+    "com.android.captiveportallogin"
+  ],
+  "include_mac_address": [
+    "00:11:22:33:44:55"
+  ],
+  "exclude_mac_address": [
+    "66:77:88:99:aa:bb"
+  ],
+  "platform": {
+    "http_proxy": {
+      "enabled": false,
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "bypass_domain": [],
+      "match_domain": []
+    }
+  },
+  // 非推奨
+  "stack": "system",
+  "gso": false,
+  "inet4_address": [
+    "172.19.0.1/30"
+  ],
+  "inet6_address": [
+    "fdfe:dcba:9876::1/126"
+  ],
+  "inet4_route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1"
+  ],
+  "inet6_route_address": [
+    "::/1",
+    "8000::/1"
+  ],
+  "inet4_route_exclude_address": [
+    "192.168.0.0/16"
+  ],
+  "inet6_route_exclude_address": [
+    "fc00::/7"
+  ]
+}
+```
+
+<Callout type="info">
+
+内容が1項目のみの場合は、JSON配列の[]を省略できます。
+
+</Callout>
+
+<Callout type="warn">
+
+tunが非特権モードで動作している場合、アドレスとMTUは自動的に設定されないため、設定が正しいことを確認してください。
+
+</Callout>
+
+### フィールド
+
+#### interface_name
+
+仮想デバイス名。空の場合は自動的に選択されます。
+
+#### netns
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+<Callout type="info">
+
+Linuxでのみサポートされています。
+
+</Callout>
+
+指定したネットワーク名前空間（名前、パス、または[ネットワーク名前空間](/configuration/network-namespace/)のタグ）内にtunインターフェイスを作成します。
+
+設定すると、`auto_route`と`auto_redirect`は名前空間内で動作します。名前空間が現在のユーザの所有であれば、root権限は不要です。
+
+`platform`と競合します。
+
+#### address
+
+tunインターフェイスのIPv4およびIPv6プレフィックス。
+
+#### inet4_address
+
+<Callout type="error" title="sing-box 1.10.0で非推奨">
+
+`inet4_address`は`address`に統合されました。sing-box 1.12.0で削除される予定です。
+
+</Callout>
+
+tunインターフェイスのIPv4プレフィックス。
+
+#### inet6_address
+
+<Callout type="error" title="sing-box 1.10.0で非推奨">
+
+`inet6_address`は`address`に統合されました。sing-box 1.12.0で削除される予定です。
+
+</Callout>
+
+tunインターフェイスのIPv6プレフィックス。
+
+#### mtu
+
+最大転送単位（MTU）。
+
+#### dns_mode
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+TUNインターフェイスでのDNSの処理方法。
+
+| モード     | 説明                                                                                                                                                       |
+|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `disabled` | ネイティブDNSを設定せず、DNSトラフィックもハイジャックしません。                                                                                            |
+| `native`   | 可能な場合、プラットフォームのネイティブなインターフェイスDNSを設定します。WindowsとAppleプラットフォームではインターフェイスごとのDNS、Linuxでは`systemd-resolved`のインターフェイスDNSです。 |
+| `hijack`   | `native`と同じですが、以下で説明するポート53のハイジャックが追加されます。                                                                                  |
+
+[`auto_route`](#auto_route)が有効な場合のデフォルトは`hijack`、それ以外の場合のデフォルトは`disabled`です。
+
+`hijack`は`native`に加えて以下を行います:
+
+*Linuxの場合*: ホスト自身から自身のインターフェイス上のアドレス
+（`127.0.0.53`やホストのLAN側IPなど）に送信されたDNSはハイジャックされません。
+
+- `auto_redirect`なしの場合、直接接続されたサブネット宛てのポート53のトラフィックも
+  TUN経由でルーティングされます。他のデバイスからホストのインターフェイス上のアドレスに
+  送信されたDNS（ゲートウェイのLAN側IPをDNSサーバとして使用するLANクライアントなど）は
+  ハイジャックされません。
+- `auto_redirect`ありの場合、ポート53のトラフィックは
+  [`dns_address`](#dns_address)にリダイレクトされます。他のデバイスからホストの
+  インターフェイス上のアドレスに送信されたDNSも含まれます。
+
+*Windowsで[`strict_route`](#strict_route)を有効にしている場合*: TUN以外のインターフェイスを
+経由するポート53のトラフィックはブロックされます。
+
+#### dns_address
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+[`dns_mode`](#dns_mode)で使用するDNSサーバアドレスのリスト。
+
+未設定の場合、[`address`](#address)の最初のIPv4およびIPv6エントリの次のアドレスが使用され、
+そのアドレスへの接続は[`hijack-dns`](/configuration/route/rule_action/#hijack-dns)ルートアクションとして処理されます。
+
+設定した場合は、これらのアドレス宛てのDNSトラフィックを処理する
+[`hijack-dns`](/configuration/route/rule_action/#hijack-dns)ルートルールを設定してください。
+
+#### gso
+
+<Callout type="error" title="sing-box 1.11.0で非推奨">
+
+GSOは透過プロキシのシナリオでは利点がないため非推奨となり、すでに機能しません。sing-box 1.12.0で削除される予定です。
+
+</Callout>
+
+<Callout type="info">
+
+`auto_route`が有効なLinuxでのみサポートされています。
+
+</Callout>
+
+Generic Segmentation Offloadを有効にします。
+
+#### auto_route
+
+デフォルトルートをTunに設定します。
+
+<Callout type="info">
+
+トラフィックのループを避けるため、`route.auto_detect_interface`、`route.default_interface`、または`outbound.bind_interface`を設定してください。
+
+</Callout>
+
+<Callout type="info" title="Android VPNとの併用">
+
+デフォルトでは、VPNがtunより優先されます。tunがVPNを経由するようにするには、`route.override_android_vpn`を有効にしてください。
+
+</Callout>
+
+<Callout type="info" title="auto_redirectも有効化">
+
+Linuxでは常に`auto_redirect`の使用を推奨します。より優れたルーティングと高いパフォーマンス（tproxyより優れています）を提供し、TUNとDockerブリッジネットワークの競合も回避できます。
+
+</Callout>
+
+#### iproute2_table_index
+
+`auto_route`によって生成されるLinux iproute2のテーブルインデックス。
+
+デフォルトは`2022`です。
+
+#### iproute2_rule_index
+
+`auto_route`によって生成されるLinux iproute2のルール開始インデックス。
+
+デフォルトは`9000`です。
+
+#### auto_redirect
+
+<Callout type="info">
+
+`auto_route`が有効なLinuxでのみサポートされています。
+
+</Callout>
+
+nftablesを使用してTUNのルーティングとパフォーマンスを改善します。
+
+Linuxでは常に`auto_redirect`の使用を推奨します。より優れたルーティングと
+高いパフォーマンス（tproxyより優れています）を提供し、
+TUNとDockerブリッジネットワークの競合も回避できます。
+
+事前マッチングには、カーネルのnfqueueサポート（`nfnetlink_queue`）が必要です。
+
+Androidでは、グラフィカルクライアントのrootサービスまたはrootシェルを通じて`auto_redirect`を完全にサポートしており、
+転送されたトラフィック（ホットスポット、リピーター）も含まれます。
+
+`auto_redirect`はOpenWrtのfw4テーブルに互換性ルールも自動的に挿入するため、
+ルーター上で追加の設定なしで動作します。
+
+`route.default_mark`および`[dialOptions].routing_mark`と競合します。
+
+#### auto_redirect_input_mark
+
+`auto_redirect`で使用する接続の入力マーク。
+
+デフォルトは`0x2023`です（Androidでは`0x400000`）。
+
+#### auto_redirect_output_mark
+
+`auto_redirect`で使用する接続の出力マーク。
+
+デフォルトは`0x2024`です（Androidでは`0x200000`）。
+
+#### auto_redirect_reset_mark
+
+`auto_redirect`の事前マッチングで使用する接続のリセットマーク。
+
+デフォルトは`0x2025`です（Androidでは`0x600000`）。
+
+#### auto_redirect_nfqueue
+
+`auto_redirect`の事前マッチングで使用するNFQueue番号。
+
+デフォルトは`100`です。
+
+#### auto_redirect_iproute2_fallback_rule_index
+
+`auto_redirect`によって生成されるLinux iproute2のフォールバックルールのインデックス。
+
+このルールはシステムのデフォルトルール（32766: main、32767: default）の後に評価され、
+システムのテーブルにルートが見つからない場合にのみ、トラフィックをsing-boxのテーブルにルーティングします。
+
+デフォルトは`32768`です。
+
+#### exclude_mptcp
+
+<Callout type="info">
+
+nftablesを使用するLinuxでのみサポートされており、`auto_route`と`auto_redirect`の有効化が必要です。
+
+</Callout>
+
+MPTCPはプロトコルの制約により透過プロキシできません。
+
+このようなトラフィックは通常、Appleのシステムによって生成されます。
+
+有効にすると、MPTCP接続はsing-boxをバイパスして直接接続します。無効の場合、エラーを避けるためにデフォルトで拒否されます。
+
+#### loopback_address
+
+ループバックアドレスは、指定したアドレスへのTCP接続を送信元アドレスに接続させます。
+
+オプションの値を`10.7.0.1`に設定すると、SideStore/StosVPNと同じ動作になります。
+
+`auto_redirect`が有効な場合、ゲートウェイとして（ローカルだけでなく）LANデバイスに対しても同じ動作を実現できます。
+
+#### strict_route
+
+`auto_route`が有効な場合に、厳格なルーティングルールを適用します:
+
+*Linuxの場合*:
+
+* サポートされていないネットワークを到達不能にします
+* 互換性上の理由により、`strict_route`と`auto_redirect`のどちらも有効でない場合、すべてのICMPトラフィックはTUNを経由しません。
+* `auto_redirect`が有効な場合、`strict_route`は`SO_BINDTODEVICE`のトラフィックにも影響します:
+    * 有効: `SO_BINDTODEVICE`のトラフィックはsing-boxを経由するようにリダイレクトされます。
+    * 無効: `SO_BINDTODEVICE`のトラフィックはsing-boxをバイパスします。
+
+*Windowsの場合*:
+
+* サポートされていないネットワークを到達不能にします
+* Windowsの[通常のマルチホームDNS解決動作](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd197552%28v%3Dws.10%29)
+  によるDNSリークを防止します
+
+特定の状況では、一部のWindowsアプリケーション（VirtualBoxなど）が正常に動作しなくなる可能性があります。
+
+#### route_address
+
+`auto_route`が有効な場合に、デフォルトの代わりにカスタムルートを使用します。
+
+#### inet4_route_address
+
+<Callout type="error" title="sing-box 1.10.0で非推奨">
+
+`inet4_route_address`は非推奨となり、sing-box 1.12.0で削除される予定です。代わりに[route_address](#route_address)
+を使用してください。
+
+</Callout>
+
+`auto_route`が有効な場合に、デフォルトの代わりにカスタムルートを使用します。
+
+#### inet6_route_address
+
+<Callout type="error" title="sing-box 1.10.0で非推奨">
+
+`inet6_route_address`は非推奨となり、sing-box 1.12.0で削除される予定です。代わりに[route_address](#route_address)
+を使用してください。
+
+</Callout>
+
+`auto_route`が有効な場合に、デフォルトの代わりにカスタムルートを使用します。
+
+#### route_exclude_address
+
+`auto_route`が有効な場合に、カスタムルートを除外します。
+
+#### inet4_route_exclude_address
+
+<Callout type="error" title="sing-box 1.10.0で非推奨">
+
+`inet4_route_exclude_address`は非推奨となり、sing-box 1.12.0で削除される予定です。代わりに
+[route_exclude_address](#route_exclude_address)を使用してください。
+
+</Callout>
+
+`auto_route`が有効な場合に、カスタムルートを除外します。
+
+#### inet6_route_exclude_address
+
+<Callout type="error" title="sing-box 1.10.0で非推奨">
+
+`inet6_route_exclude_address`は非推奨となり、sing-box 1.12.0で削除される予定です。代わりに
+[route_exclude_address](#route_exclude_address)を使用してください。
+
+</Callout>
+
+`auto_route`が有効な場合に、カスタムルートを除外します。
+
+#### route_address_set
+
+<Tabs items={["auto_redirectが有効な場合", "auto_redirectが無効な場合"]}>
+<Tab value="auto_redirectが有効な場合">
+
+<Callout type="info">
+
+Linuxでのみサポートされており、`auto_route`と`auto_redirect`の有効化が必要です。
+
+</Callout>
+
+事前マッチングの際に、指定したルールセット内の宛先IP CIDRルールに対してマッチングを行います。
+一致しないトラフィックはsing-boxのルートをバイパスします。
+
+`route.default_mark`および`[dialOptions].routing_mark`と競合します。
+
+</Tab>
+<Tab value="auto_redirectが無効な場合">
+
+指定したルールセット内の宛先IP CIDRルールをルートに追加します。`route_address`への追加と同等です。
+一致しないトラフィックはsing-boxのルートをバイパスします。
+
+なお、AndroidおよびAppleのグラフィカルクライアントは大量のルートを処理できないため、**これらでは動作しません**。
+それ以外のすべてのコマンドラインクライアント、およびLinuxとWindowsのグラフィカルクライアントでは正常に動作します。
+
+</Tab>
+</Tabs>
+
+#### route_exclude_address_set
+
+<Tabs items={["auto_redirectが有効な場合", "auto_redirectが無効な場合"]}>
+<Tab value="auto_redirectが有効な場合">
+
+<Callout type="info">
+
+Linuxでのみサポートされており、`auto_route`と`auto_redirect`の有効化が必要です。
+
+</Callout>
+
+事前マッチングの際に、指定したルールセット内の宛先IP CIDRルールに対してマッチングを行います。
+一致したトラフィックはsing-boxのルートをバイパスします。
+
+</Tab>
+<Tab value="auto_redirectが無効な場合">
+
+指定したルールセット内の宛先IP CIDRルールをルートに追加します。`route_exclude_address`への追加と同等です。
+一致したトラフィックはsing-boxのルートをバイパスします。
+
+なお、AndroidおよびAppleのグラフィカルクライアントは大量のルートを処理できないため、**これらでは動作しません**。
+それ以外のすべてのコマンドラインクライアント、およびLinuxとWindowsのグラフィカルクライアントでは正常に動作します。
+
+</Tab>
+</Tabs>
+
+#### endpoint_independent_nat
+
+このオプションは効果がなく、設定から削除できます。
+
+sing-box 1.14.0以降は、[UDP NATフィールド](/configuration/shared/udp-nat/)を使用して
+マッピングとフィルタリングの動作をカスタマイズしてください。
+
+#### stack
+
+<Callout type="error" title="sing-box 1.15.0で非推奨">
+
+`stack`は非推奨となり、sing-box 1.17.0で削除される予定です。
+`stack`オプションを削除すると、sing-tun独自のTCP/IPスタックが使用されます。
+[移行](/migration/#tunスタックの移行)を参照してください。
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.15.0での変更">
+
+1.15.0以降、sing-tunは独自のTCP/IPスタックを使用します。ピークパフォーマンス、エネルギー効率、メモリ使用量のいずれにおいても、
+これまでのすべての実装から大幅に改善されています。
+
+⚠️ `with_gvisor`[ビルドタグ](/installation/build-from-source/#ビルドタグ)はデフォルトで含まれなくなりました。
+これなしで`gvisor`または`mixed`を設定すると、非推奨の警告が出され、sing-tun独自のTCP/IPスタックにフォールバックします。
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0での変更">
+
+🗑️ レガシーのLWIPスタックは非推奨となり、削除されました。
+
+</Callout>
+
+TCP/IPスタック。
+
+| スタック | 説明                                                                                                  | 
+|----------|-------------------------------------------------------------------------------------------------------|
+| `system` | システムのネットワークスタックを使用してL3からL4への変換を行います                                    |
+| `gvisor` | [gVisor](https://github.com/google/gvisor)の仮想ネットワークスタックを使用してL3からL4への変換を行います |
+| `mixed`  | `system`のTCPスタックと`gvisor`のUDPスタックを組み合わせて使用します                                  |
+
+#### multi_queue
+
+<Callout type="info">
+
+Linuxでのみサポートされており、sing-tun独自のTCP/IPスタックが必要です。
+
+</Callout>
+
+`IFF_MULTI_QUEUE`に基づくマルチキューのサポートを有効にし、CPUコア数に応じてスループットをスケールできるようにします。
+
+#### include_interface
+
+<Callout type="info">
+
+インターフェイスルールはLinuxでのみサポートされており、auto_routeが必要です。
+
+</Callout>
+
+ルーティング対象のインターフェイスを制限します。デフォルトでは制限されません。
+
+`exclude_interface`と競合します。
+
+#### exclude_interface
+
+<Callout type="warn">
+
+`strict_route`が有効な場合、除外したインターフェイスへの戻りトラフィックは自動的には除外されないため、それらも追加してください（例: `br-lan`と`pppoe-wan`）。
+
+</Callout>
+
+ルーティング対象からインターフェイスを除外します。
+
+`include_interface`と競合します。
+
+#### include_uid
+
+<Callout type="info">
+
+UIDルールはLinuxでのみサポートされており、auto_routeが必要です。
+
+</Callout>
+
+ルーティング対象のユーザを制限します。デフォルトでは制限されません。
+
+#### include_uid_range
+
+ルーティング対象のユーザを範囲で制限します。
+
+#### exclude_uid
+
+ルーティング対象からユーザを除外します。
+
+#### exclude_uid_range
+
+ルーティング対象からユーザを範囲で除外します。
+
+#### include_android_user
+
+<Callout type="info">
+
+AndroidユーザとパッケージのルールはAndroidでのみサポートされており、auto_routeが必要です。
+
+</Callout>
+
+ルーティング対象のAndroidユーザを制限します。
+
+| 一般的なユーザ   | ID |
+|------------------|----|
+| メイン           | 0  |
+| 仕事用プロファイル | 10 |
+
+#### include_package
+
+ルーティング対象のAndroidパッケージを制限します。
+
+#### exclude_package
+
+ルーティング対象からAndroidパッケージを除外します。
+
+#### include_mac_address
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+<Callout type="info">
+
+`auto_route`と`auto_redirect`が有効なLinuxでのみサポートされています。
+
+</Callout>
+
+ルーティング対象のMACアドレスを制限します。デフォルトでは制限されません。
+
+`exclude_mac_address`と競合します。
+
+#### exclude_mac_address
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+<Callout type="info">
+
+`auto_route`と`auto_redirect`が有効なLinuxでのみサポートされています。
+
+</Callout>
+
+ルーティング対象からMACアドレスを除外します。
+
+`include_mac_address`と競合します。
+
+#### platform
+
+クライアントアプリケーションによって提供される、プラットフォーム固有の設定。
+
+#### platform.http_proxy
+
+システムHTTPプロキシの設定。
+
+#### platform.http_proxy.enabled
+
+システムHTTPプロキシを有効にします。
+
+#### platform.http_proxy.server
+
+**必須**
+
+HTTPプロキシサーバのアドレス。
+
+#### platform.http_proxy.server_port
+
+**必須**
+
+HTTPプロキシサーバのポート。
+
+#### platform.http_proxy.bypass_domain
+
+<Callout type="info">
+
+Appleプラットフォームでは、`bypass_domain`の項目はホスト名の**サフィックス**に一致します。
+
+</Callout>
+
+HTTPプロキシをバイパスするホスト名。
+
+#### platform.http_proxy.match_domain
+
+<Callout type="info">
+
+Appleプラットフォームのグラフィカルクライアントでのみサポートされています。
+
+</Callout>
+
+HTTPプロキシを使用するホスト名。
+
+### UDP NATフィールド
+
+詳細は[UDP NATフィールド](/configuration/shared/udp-nat/)を参照してください。

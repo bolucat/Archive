@@ -1,0 +1,60 @@
+---
+title: VMess
+---
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-in",
+
+  ... // Luistervelden
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "alterId": 0
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Luistervelden [#listen-fields]
+
+Zie [Luistervelden](/configuration/shared/listen/) voor meer informatie.
+
+### Velden [#fields]
+
+#### users
+
+**Vereist**
+
+VMess-gebruikers.
+
+| Alter ID | Beschrijving                     |
+|----------|----------------------------------|
+| 0        | Schakel het verouderde protocol uit |
+| > 0      | Schakel het verouderde protocol in  |
+
+<Callout type="warn">
+
+Ondersteuning voor het verouderde protocol (VMess MD5-verificatie) is er alleen voor compatibiliteit. Het gebruik van alterId > 1 wordt afgeraden.
+
+</Callout>
+
+#### tls
+
+TLS-configuratie, zie [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Zie [Multiplex](/configuration/shared/multiplex/#inbound) voor meer informatie.
+
+#### transport
+
+Configuratie van het V2Ray-transport, zie [V2Ray-transport](/configuration/shared/v2ray-transport/).

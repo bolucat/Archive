@@ -1,0 +1,32 @@
+---
+title: TCP Brutal
+---
+
+### ಸರ್ವರ್ ಅವಶ್ಯಕತೆಗಳು [#server-requirements]
+
+* Linux
+* `brutal` ದಟ್ಟಣೆ ನಿಯಂತ್ರಣ ಅಲ್ಗಾರಿದಮ್ ಕರ್ನಲ್ ಮಾಡ್ಯೂಲ್ ಇನ್‌ಸ್ಟಾಲ್ ಆಗಿರಬೇಕು
+
+ವಿವರಗಳಿಗಾಗಿ [tcp-brutal](https://github.com/apernet/tcp-brutal) ನೋಡಿ.
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "enabled": true,
+  "up_mbps": 100,
+  "down_mbps": 100
+}
+```
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### enabled
+
+TCP Brutal ದಟ್ಟಣೆ ನಿಯಂತ್ರಣ ಅಲ್ಗಾರಿದಮ್ ಸಕ್ರಿಯಗೊಳಿಸಿ.
+
+#### up_mbps, down_mbps [#up_mbps-down_mbps]
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಅಪ್‌ಲೋಡ್ ಮತ್ತು ಡೌನ್‌ಲೋಡ್ ಬ್ಯಾಂಡ್‌ವಿಡ್ತ್, Mbps ನಲ್ಲಿ.

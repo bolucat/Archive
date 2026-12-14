@@ -1,0 +1,43 @@
+---
+title: HTTP2 फ़ील्ड
+---
+
+<Callout type="info" title="sing-box 1.14.0 से" />
+
+### संरचना [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### फ़ील्ड [#fields]
+
+#### idle_timeout
+
+निष्क्रिय कनेक्शन टाइमआउट, golang के Duration फ़ॉर्मैट में।
+
+#### keep_alive_period
+
+कीप अलाइव अवधि, golang के Duration फ़ॉर्मैट में।
+
+#### stream_receive_window
+
+HTTP2 स्ट्रीम-स्तर फ़्लो-कंट्रोल रिसीव विंडो आकार।
+
+मेमोरी आकार फ़ॉर्मैट स्वीकार करता है, जैसे `"64 MB"`।
+
+#### connection_receive_window
+
+HTTP2 कनेक्शन-स्तर फ़्लो-कंट्रोल रिसीव विंडो आकार।
+
+मेमोरी आकार फ़ॉर्मैट स्वीकार करता है, जैसे `"64 MB"`।
+
+#### max_concurrent_streams
+
+प्रति कनेक्शन अधिकतम समानांतर स्ट्रीम।

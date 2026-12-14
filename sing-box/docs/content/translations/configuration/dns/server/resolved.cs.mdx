@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### Pole [#fields]
+
+#### service
+
+**Povinné**
+
+Značka [služby Resolved](/configuration/service/resolved/).
+
+#### accept_default_resolvers
+
+Určuje, zda mají být výchozí DNS překladače přijaty pro záložní dotazy kromě odpovídajících domén.
+
+Konkrétně jsou výchozími DNS překladači DNS servery, které mají nastaveno `SetLinkDefaultRoute` nebo `SetLinkDomains ~.`.
+
+Pokud není povoleno, pro požadavky neodpovídající vyhledávacím ani odpovídajícím doménám se vrátí `NXDOMAIN`.
+
+### Příklady [#examples]
+
+<Tabs items={["Pouze Split DNS", "Použít jako globální DNS"]}>
+<Tab value="Pouze Split DNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Použít jako globální DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

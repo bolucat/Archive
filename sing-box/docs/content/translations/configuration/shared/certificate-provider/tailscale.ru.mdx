@@ -1,0 +1,25 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="Начиная с sing-box 1.14.0" />
+
+### Структура [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-cert",
+  "endpoint": "ts-ep"
+}
+```
+
+### Поля [#fields]
+
+#### endpoint
+
+**Обязательно**
+
+Тег повторно используемой [конечной точки Tailscale](/configuration/endpoint/tailscale/).
+
+В консоли администратора Tailscale должны быть включены [MagicDNS и HTTPS](https://tailscale.com/kb/1153/enabling-https).

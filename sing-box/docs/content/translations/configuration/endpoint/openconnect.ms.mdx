@@ -1,0 +1,654 @@
+---
+title: Klien OpenConnect
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+<Callout type="info" title="Perubahan dalam sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+**Klien sahaja**
+
+## Struktur [#structure]
+
+```json
+{
+  "type": "openconnect",
+  "tag": "oc-client",
+
+  "system": false,
+  "name": "",
+
+  ... // Medan UDP NAT
+
+  "server": "vpn.example.com",
+  "flavor": "anyconnect",
+  "username": "",
+  "password": "",
+  "auth_group": "",
+  "cookie": "",
+  "token": {
+    "mode": "",
+    "secret": "",
+    "secret_path": "",
+    "pin": "",
+    "password": "",
+    "device_id": "",
+    "counter": 0
+  },
+  "reported_os": "",
+  "user_agent": "",
+  "version": "",
+  "local_hostname": "",
+  "mobile": {
+    "platform_version": "",
+    "device_type": "",
+    "device_unique_id": ""
+  },
+  "csd": {
+    "wrapper_path": ""
+  },
+  "hip": {
+    "wrapper_path": ""
+  },
+  "tncc": {
+    "wrapper_path": "",
+    "device_id": "",
+    "user_agent": "",
+    "machine_identification_enabled": false,
+    "certificates": [
+      {
+        "certificate": [],
+        "certificate_path": ""
+      }
+    ]
+  },
+  "fortinet_host_check": {
+    "hostcheck": "",
+    "check_virtual_desktop": ""
+  },
+  "no_udp": false,
+  "dtls_local_port": 0,
+  "compression_disabled": false,
+  "compression_mode": "",
+  "ipv6_disabled": false,
+  "http_keepalive_disabled": false,
+  "xml_post_disabled": false,
+  "external_auth_disabled": false,
+  "password_authentication_disabled": false,
+  "tcp_keep_alive_enabled": false,
+  "pfs": false,
+  "mtu": 0,
+  "base_mtu": 0,
+  "dpd_interval": "",
+  "reconnect_timeout": "",
+  "trojan_interval": "",
+  "queue_length": 0,
+  "allow_insecure_crypto": false,
+  "tls": {
+    "insecure": false,
+    "server_name": "",
+    "peer_fingerprint": [],
+    "system_trust_disabled": false,
+    "certificate_authority": [],
+    "certificate_authority_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": "",
+    "client_key_password": "",
+    "mca_certificate": [],
+    "mca_certificate_path": "",
+    "mca_key": [],
+    "mca_key_path": "",
+    "mca_key_password": ""
+  },
+  "form_entries": [
+    {
+      "form_id": "",
+      "submission_key": "",
+      "name": "",
+      "value": "",
+      "promote": false
+    }
+  ],
+  "on_demand": false,
+
+  ... // Medan Dail
+}
+```
+
+<Callout type="info">
+
+Jika hanya ada satu item, tanda kurung siku `[]` pada tatasusunan JSON boleh diabaikan.
+
+</Callout>
+
+## Medan [#fields]
+
+### system
+
+Gunakan antara muka sistem.
+
+Memerlukan keistimewaan dan tidak boleh bercanggah dengan antara muka sistem sedia ada.
+
+Jika dinyahaktifkan, sing-box menggunakan tindanan rangkaian dalaman.
+
+### name
+
+Nama antara muka tersuai untuk antara muka sistem.
+
+Nama antara muka `oc` yang dijana secara automatik digunakan secara lalai.
+
+### server
+
+**Wajib**
+
+URL HTTPS pelayan VPN OpenConnect.
+
+Skema `https://` ditambah jika ditinggalkan. Maklumat pengguna URL, pertanyaan dan fragmen tidak disokong.
+
+### flavor
+
+Varian protokol OpenConnect, salah satu daripada `anyconnect`, `gp`, `fortinet`, `f5`, `pulse` atau `nc`.
+
+`anyconnect` digunakan secara lalai.
+
+### username
+
+Nama pengguna yang digunakan untuk mengisi medan borang pengesahan yang sepadan.
+
+### password
+
+Kata laluan yang digunakan untuk mengisi medan borang pengesahan yang sepadan.
+
+### auth_group
+
+Kumpulan pengesahan yang digunakan untuk prapilih kumpulan, alam, domain atau gerbang yang sepadan apabila disokong oleh varian yang dipilih.
+
+### cookie
+
+Sesi pengesahan sedia ada yang digunakan untuk menyambung tanpa meminta kelayakan terlebih dahulu.
+
+Format yang diterima bergantung pada `flavor`:
+
+- `anyconnect`: Nilai `webvpn`, atau senarai kuki dipisahkan koma bernoktah yang mengandungi `webvpn`.
+- `gp`: Rentetan pertanyaan teresah lengkap yang dikembalikan oleh pengesahan GlobalProtect.
+- `nc`: Nilai `DSID`, atau senarai kuki dipisahkan koma bernoktah yang mengandungi `DSID`.
+- `pulse`: Nilai kuki pengesahan Pulse mentah.
+- `f5`: Nilai `MRHSession`, atau senarai kuki dipisahkan koma bernoktah yang mengandungi `MRHSession` dan secara pilihan `F5_ST`.
+- `fortinet`: Nilai `SVPNCOOKIE`, atau senarai kuki dipisahkan koma bernoktah yang mengandungi `SVPNCOOKIE`.
+
+Jika pelayan menolak sesi yang dibekalkan, pengesahan biasa akan dicuba.
+
+### token
+
+Konfigurasi token untuk menjawab medan token yang sepadan secara automatik atau pengesahan HTTP Bearer.
+
+Salah satu daripada `token.secret` atau `token.secret_path` wajib ditetapkan.
+
+### token.mode
+
+**Wajib**
+
+Mod token, salah satu daripada:
+
+- `totp`: Kata Laluan Sekali Guna Berasaskan Masa (Time-based One-Time Password).
+- `hotp`: Kata Laluan Sekali Guna Berasaskan HMAC (HMAC-based One-Time Password).
+- `stoken`: Token perisian RSA SecurID.
+- `oidc`: Token akses OIDC yang digunakan untuk pengesahan HTTP Bearer.
+
+### token.secret
+
+Rahsia token perisian.
+
+Untuk `totp` dan `hotp`, ini boleh berupa rahsia Base32, rahsia berawalan `base32:` atau URI `otpauth://` jenis yang sepadan.
+
+Untuk `stoken`, ini ialah kandungan token CTF RSA SecurID yang dikodkan.
+
+Untuk `oidc`, ini ialah nilai token akses.
+
+Bercanggah dengan `token.secret_path`.
+
+### token.secret_path
+
+Laluan ke rahsia token perisian atau token akses OIDC.
+
+Bercanggah dengan `token.secret`.
+
+### token.pin
+
+PIN RSA SecurID untuk mod `stoken`.
+
+### token.password
+
+Kata laluan untuk menyahsulit token RSA SecurID yang dilindungi kata laluan dalam mod `stoken`.
+
+### token.device_id
+
+ID peranti untuk menyahsulit token RSA SecurID yang diikat kepada peranti dalam mod `stoken`.
+
+### token.counter
+
+Pembilang awal untuk mod `hotp`.
+
+Jika sifar, pembilang daripada URI `otpauth://` digunakan apabila ada; jika tidak, pembilang bermula pada sifar.
+
+### reported_os
+
+Identiti sistem pengendalian yang dilaporkan kepada pelayan VPN apabila disokong oleh varian yang dipilih.
+
+Untuk `anyconnect`, `gp` dan `pulse`, nilai yang disokong ialah `linux`, `linux-64`, `win`, `mac-intel`, `android` dan `apple-ios`.
+
+Lalai dipilih berdasarkan platform sistem: `win` pada Windows, `mac-intel` pada macOS, `android` pada Android, `apple-ios` pada iOS, dan `linux-64` atau `linux` pada sistem 64-bit atau 32-bit lain.
+
+### user_agent
+
+Ejen pengguna yang dilaporkan kepada pelayan VPN apabila disokong oleh varian yang dipilih.
+
+Lalai bergantung pada varian. AnyConnect, Network Connect, Pulse dan F5 menggunakan `AnyConnect-compatible OpenConnect VPN Agent v9.21`; GlobalProtect menggunakan `PAN GlobalProtect`; Fortinet menggunakan `Mozilla/5.0 SV1`.
+
+### version
+
+Versi klien yang dilaporkan secara berasingan daripada `user_agent` apabila disokong oleh varian yang dipilih.
+
+`v9.21` digunakan secara lalai.
+
+### local_hostname
+
+Nama hos setempat yang dilaporkan kepada pelayan VPN apabila disokong oleh varian yang dipilih.
+
+Nama hos sistem digunakan secara lalai, atau `localhost` jika ia tidak tersedia.
+
+### mobile
+
+Identiti klien mudah alih AnyConnect. Apabila dikonfigurasi, ketiga-tiga medan adalah wajib.
+
+### mobile.platform_version
+
+Versi sistem pengendalian mudah alih yang dilaporkan kepada pelayan AnyConnect.
+
+### mobile.device_type
+
+Model atau jenis peranti mudah alih yang dilaporkan kepada pelayan AnyConnect.
+
+### mobile.device_unique_id
+
+Pengecam peranti mudah alih yang dilaporkan kepada pelayan AnyConnect.
+
+### csd
+
+Pilihan pematuhan CSD/imbasan hos AnyConnect.
+
+Pengendalian CSD terbina dalam digunakan secara lalai apabila diminta oleh pelayan.
+
+### csd.wrapper_path
+
+Laluan ke fail boleh laku pembalut CSD AnyConnect luaran.
+
+Pengendalian CSD terbina dalam digunakan jika kosong.
+
+### hip
+
+Pilihan semakan dan laporan HIP GlobalProtect.
+
+Pelaporan HIP terbina dalam digunakan secara lalai apabila diminta oleh pelayan.
+
+### hip.wrapper_path
+
+Laluan ke fail boleh laku pembalut laporan HIP GlobalProtect luaran.
+
+Pelaporan HIP terbina dalam digunakan jika kosong.
+
+### tncc
+
+Pilihan pematuhan TNCC Network Connect.
+
+Pengendalian TNCC terbina dalam digunakan secara lalai apabila diminta oleh pelayan.
+
+### tncc.wrapper_path
+
+Laluan ke fail boleh laku pembalut TNCC Network Connect luaran.
+
+Pengendalian TNCC terbina dalam digunakan jika kosong.
+
+Bercanggah dengan `tncc.device_id`, `tncc.user_agent`, `tncc.machine_identification_enabled` dan `tncc.certificates`.
+
+### tncc.device_id
+
+ID peranti yang dilaporkan oleh pengendali TNCC terbina dalam.
+
+Bercanggah dengan `tncc.wrapper_path`.
+
+### tncc.user_agent
+
+Ejen pengguna yang digunakan oleh pengendali TNCC terbina dalam.
+
+`Neoteris HC Http` digunakan secara lalai.
+
+Bercanggah dengan `tncc.wrapper_path`.
+
+### tncc.machine_identification_enabled
+
+Dayakan pengenalpastian mesin TNCC terbina dalam, termasuk platform, nama hos dan alamat MAC yang diperhatikan.
+
+Bercanggah dengan `tncc.wrapper_path`.
+
+### tncc.certificates
+
+Sijil mesin yang digunakan oleh pengendali TNCC terbina dalam untuk menjawab permintaan sijil.
+
+Memerlukan `tncc.machine_identification_enabled`.
+
+Bercanggah dengan `tncc.wrapper_path`.
+
+### tncc.certificates.certificate
+
+Kandungan sijil mesin TNCC dalam format PEM.
+
+Bercanggah dengan `tncc.certificates.certificate_path`.
+
+### tncc.certificates.certificate_path
+
+Laluan sijil mesin TNCC dalam format PEM.
+
+Bercanggah dengan `tncc.certificates.certificate`.
+
+### fortinet_host_check
+
+Tulis ganti keputusan hostcheck Fortinet, diserahkan apabila diminta oleh pelayan.
+
+Dinyahaktifkan jika `fortinet_host_check.hostcheck` kosong.
+
+Sesetengah pelayan Fortinet hanya meminta hostcheck daripada ejen pengguna FortiClient yang dikenali. Konfigurasikan `user_agent` apabila diperlukan oleh dasar pelayan.
+
+### fortinet_host_check.hostcheck
+
+Rentetan keputusan hostcheck Fortinet.
+
+Format lazim ialah `<security-status>,<os-version>`, contohnya `0100,10.0.19042`. `security-status` mengandungi empat aksara `0` atau `1` yang mewakili, mengikut turutan, tembok api pihak ketiga, antivirus pihak ketiga, tembok api FortiClient dan antivirus FortiClient.
+
+### fortinet_host_check.check_virtual_desktop
+
+Rentetan keputusan semakan desktop maya Fortinet.
+
+FortiClient lazimnya menghantar alamat MAC dipisahkan titik bertindih yang digabungkan dengan `|`, contohnya `74:78:27:4d:81:93|84:1b:77:3a:95:84`.
+
+### no_udp
+
+Nyahaktifkan saluran data sekunder DTLS atau ESP dan gunakan saluran data TLS sahaja.
+
+### dtls_local_port
+
+Port UDP setempat yang digunakan oleh saluran data sekunder DTLS atau ESP terus.
+
+Port sementara yang dipilih secara automatik digunakan secara lalai.
+
+### compression_disabled
+
+Nyahaktifkan perundingan pemampatan AnyConnect.
+
+Secara lalai, pemampatan tanpa keadaan `oc-lz4` dan `lzs` dirundingkan untuk CSTP dan DTLS apabila disokong oleh pelayan.
+
+Bercanggah dengan `compression_mode` yang ditetapkan kepada `all`.
+
+### compression_mode
+
+Mod pemampatan AnyConnect, salah satu daripada:
+
+- `stateless`: Iklankan pemampatan tanpa keadaan `oc-lz4` dan `lzs`.
+- `all`: Tambahan lagi, iklankan pemampatan berkeadaan `deflate` untuk CSTP.
+
+`stateless` digunakan secara lalai.
+
+### ipv6_disabled
+
+Nyahaktifkan permintaan dan penggunaan konfigurasi terowong IPv6.
+
+### http_keepalive_disabled
+
+Nyahaktifkan penggunaan semula sambungan HTTP semasa permintaan pengesahan dan konfigurasi.
+
+### xml_post_disabled
+
+Nyahaktifkan pengesahan XML POST AnyConnect dan mulakan pengesahan dengan aliran GET legasi.
+
+### external_auth_disabled
+
+Nyahaktifkan pengesahan pelayar luaran seperti SSO dan SAML untuk AnyConnect, GlobalProtect dan Fortinet.
+
+### password_authentication_disabled
+
+Batalkan pengesahan AnyConnect jika pelayan mengembalikan borang pengesahan tidak berjaya, sepadan dengan tingkah laku `--no-passwd` OpenConnect.
+
+### tcp_keep_alive_enabled
+
+Dayakan TCP keep alive untuk sambungan terus pelayan VPN.
+
+Menetapkan `tcp_keep_alive` atau `tcp_keep_alive_interval` turut mendayakannya. Apabila didayakan tanpa salah satu tempoh tersebut, nilai lalai sistem pengendalian digunakan.
+
+Bercanggah dengan `disable_tcp_keep_alive`.
+
+### pfs
+
+Wajibkan suit sifer TLS rahsia ke hadapan untuk TLS 1.2 dan lebih awal.
+
+### mtu
+
+MTU terowong pilihan.
+
+MTU yang dirundingkan dihadkan kepada nilai ini.
+
+Nilai bukan sifar di bawah `576` dianggap sebagai `576`. Nilai maksimum ialah `65535`.
+
+### base_mtu
+
+MTU laluan asas yang digunakan untuk mengira MTU terowong AnyConnect, GlobalProtect, F5 dan Fortinet selepas overhed IP luaran, pengangkutan dan protokol.
+
+`1406` digunakan secara lalai.
+
+Varian ini menganggap nilai di bawah `1280` sebagai `1280`. Nilai maksimum ialah `65535`.
+
+### dpd_interval
+
+Tulis ganti selang Pengesanan Rakan Mati (Dead Peer Detection).
+
+Selang yang disediakan oleh pelayan atau khusus varian digunakan secara lalai.
+
+Nilai positif di bawah `2s` dianggap sebagai `2s`. Nilai tidak boleh negatif.
+
+### reconnect_timeout
+
+Jumlah maksimum masa undur terkumpul selepas percubaan penyambungan semula gagal.
+
+`300s` digunakan secara lalai.
+
+Nilai tidak boleh negatif.
+
+### trojan_interval
+
+Tulis ganti selang antara laporan HIP GlobalProtect atau semakan TNCC Network Connect.
+
+Selang yang disediakan oleh pelayan digunakan secara lalai. GlobalProtect menggunakan `1h` apabila pelayan tidak menyediakannya.
+
+Nilai tidak boleh negatif.
+
+### queue_length
+
+Panjang baris gilir paket inbound dan outbound antara pengangkutan VPN dan antara muka terowong.
+
+`32` digunakan secara lalai.
+
+### allow_insecure_crypto
+
+Dayakan suit sifer TLS dan DTLS yang lemah serta keserasian TLS 1.0 yang diperlukan oleh pelayan VPN legasi.
+
+Dinyahaktifkan secara lalai; versi TLS di bawah 1.2 akan ditolak.
+
+### tls
+
+Konfigurasi TLS OpenConnect.
+
+### tls.insecure
+
+Nyahaktifkan pengesahan sijil dan nama hos pelayan VPN.
+
+Dinyahaktifkan secara lalai. Utamakan `tls.certificate_authority` atau `tls.peer_fingerprint` apabila boleh.
+
+### tls.server_name
+
+Nama pelayan yang digunakan untuk SNI TLS dan pengesahan nama hos sijil.
+
+Nama hos daripada `server` digunakan secara lalai.
+
+### tls.peer_fingerprint
+
+Cap jari sijil pelayan yang dibenarkan. Rentetan tunggal atau senarai boleh dinyatakan.
+
+Format yang disokong:
+
+- Cap jari sijil SHA-1 tanpa awalan yang serasi dengan `--servercert` OpenConnect.
+- `sha1:<hex>`: Cap jari SPKI SHA-1.
+- `sha256:<hex>`: Cap jari SPKI SHA-256.
+- `pin-sha256:<base64>`: Pin SPKI SHA-256 berkod Base64.
+
+Cap jari berkod dalam setiap format boleh disingkatkan kepada awalan sekurang-kurangnya empat aksara. Apabila dikonfigurasi, sijil rakan mesti sepadan dengan salah satu cap jari ini; padanan boleh membenarkan sijil yang sebaliknya tidak dipercayai.
+
+### tls.system_trust_disabled
+
+Nyahaktifkan kumpulan sijil CA sistem.
+
+Gunakan `tls.certificate_authority` atau `tls.peer_fingerprint` untuk mewujudkan kepercayaan apabila didayakan.
+
+### tls.certificate_authority
+
+Kandungan sijil CA dipercayai tambahan dalam format PEM.
+
+Sijil ditambah ke dalam kumpulan sijil sistem.
+
+Bercanggah dengan `tls.certificate_authority_path`.
+
+### tls.certificate_authority_path
+
+Laluan ke sijil CA dipercayai tambahan dalam format PEM.
+
+Sijil ditambah ke dalam kumpulan sijil sistem.
+
+Bercanggah dengan `tls.certificate_authority`.
+
+### tls.client_certificate
+
+Kandungan rantaian sijil klien dalam format PEM.
+
+Bercanggah dengan `tls.client_certificate_path`.
+
+### tls.client_certificate_path
+
+Laluan rantaian sijil klien dalam format PEM.
+
+Bercanggah dengan `tls.client_certificate`.
+
+### tls.client_key
+
+Kandungan kunci peribadi klien dalam format PEM.
+
+Bercanggah dengan `tls.client_key_path`.
+
+### tls.client_key_path
+
+Laluan kunci peribadi klien dalam format PEM.
+
+Bercanggah dengan `tls.client_key`.
+
+Sijil dan kunci klien mesti kedua-duanya ditetapkan atau kedua-duanya kosong.
+
+### tls.client_key_password
+
+Kata laluan untuk kunci peribadi klien yang disulitkan.
+
+### tls.mca_certificate
+
+Kandungan rantaian sijil pengesahan berbilang sijil (MCA) AnyConnect dalam format PEM.
+
+Bercanggah dengan `tls.mca_certificate_path`.
+
+### tls.mca_certificate_path
+
+Laluan rantaian sijil pengesahan berbilang sijil (MCA) AnyConnect dalam format PEM.
+
+Bercanggah dengan `tls.mca_certificate`.
+
+### tls.mca_key
+
+Kandungan kunci peribadi pengesahan berbilang sijil (MCA) AnyConnect dalam format PEM.
+
+Bercanggah dengan `tls.mca_key_path`.
+
+### tls.mca_key_path
+
+Laluan kunci peribadi pengesahan berbilang sijil (MCA) AnyConnect dalam format PEM.
+
+Bercanggah dengan `tls.mca_key`.
+
+Sijil dan kunci MCA mesti kedua-duanya ditetapkan atau kedua-duanya kosong.
+
+### tls.mca_key_password
+
+Kata laluan untuk kunci peribadi MCA yang disulitkan.
+
+### form_entries
+
+Tulis ganti medan borang pengesahan.
+
+Sesuatu entri dipadankan melalui `submission_key` apabila ditetapkan, atau melalui gabungan `form_id` dan `name`. Entri yang sepadan kemudian mengambil keutamaan.
+
+### form_entries.form_id
+
+Pengecam borang pengesahan yang digunakan bersama `form_entries.name` apabila `form_entries.submission_key` kosong.
+
+### form_entries.submission_key
+
+Kunci penyerahan medan pengesahan.
+
+Sama ada `form_entries.submission_key` atau kedua-dua `form_entries.form_id` dan `form_entries.name` adalah wajib.
+
+### form_entries.name
+
+Nama medan pengesahan yang digunakan bersama `form_entries.form_id` apabila `form_entries.submission_key` kosong.
+
+### form_entries.value
+
+Nilai yang dibekalkan secara automatik untuk medan pengesahan yang sepadan.
+
+Bercanggah dengan `form_entries.promote`.
+
+### form_entries.promote
+
+Minta medan pengesahan yang sepadan secara interaktif dan bukannya membekalkan nilai automatik.
+
+Bercanggah dengan `form_entries.value`.
+
+### on_demand
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Benarkan titik akhir diputuskan sambungannya apabila perlu.
+
+## Medan UDP NAT [#udp-nat-fields]
+
+Lihat [Medan UDP NAT](/configuration/shared/udp-nat/) untuk butiran.
+
+## Medan Dail [#dial-fields]
+
+Lihat [Medan Dail](/configuration/shared/dial/) untuk butiran.
+
+## Pengesahan interaktif [#interactive-authentication]
+
+Gunakan `Alatan` > `Titik Akhir` dalam papan pemuka sing-box atau mana-mana klien grafik sing-box untuk mengesahkan dan mengurus titik akhir.
+
+## DNS
+
+Konfigurasikan [pelayan DNS OpenConnect](/configuration/dns/server/openconnect/) untuk menggunakan tetapan DNS yang ditolak.

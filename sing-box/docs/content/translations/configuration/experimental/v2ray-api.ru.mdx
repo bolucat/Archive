@@ -1,0 +1,56 @@
+---
+title: V2Ray API
+---
+
+<Callout type="info">
+
+V2Ray API по умолчанию не включен в сборку, см. [Установка](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "listen": "127.0.0.1:8080",
+  "stats": {
+    "enabled": true,
+    "inbounds": [
+      "socks-in"
+    ],
+    "outbounds": [
+      "proxy",
+      "direct"
+    ],
+    "users": [
+      "sekai"
+    ]
+  }
+}
+```
+
+### Поля [#fields]
+
+#### listen
+
+Адрес прослушивания gRPC API. Если не задан, V2Ray API отключен.
+
+#### stats
+
+Параметры службы статистики трафика.
+
+#### stats.enabled
+
+Включить службу статистики.
+
+#### stats.inbounds
+
+Список входящих для подсчета трафика.
+
+#### stats.outbounds
+
+Список исходящих для подсчета трафика.
+
+#### stats.users
+
+Список пользователей для подсчета трафика.

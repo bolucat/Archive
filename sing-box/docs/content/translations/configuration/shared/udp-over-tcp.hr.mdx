@@ -1,0 +1,90 @@
+---
+title: UDP over TCP
+---
+
+<Callout type="warn">
+
+Ovo je vlasnički protokol koji je izradio SagerNet i nije dio protokola shadowsocks.
+
+</Callout>
+
+Protokol UDP over TCP koristi se za prijenos UDP paketa unutar TCP-a.
+
+### Struktura [#structure]
+
+```json
+{
+  "enabled": true,
+  "version": 2
+}
+```
+
+<Callout type="info">
+
+Struktura se može zamijeniti Booleovom vrijednošću kada verzija nije navedena.
+
+</Callout>
+
+### Polja [#fields]
+
+#### enabled
+
+Omogućuje protokol UDP over TCP.
+
+#### version
+
+Verzija protokola: `1` ili `2`.
+
+Zadano se koristi 2.
+
+### Podrška u aplikacijama [#application-support]
+
+| Projekt      | UoT v1               | UoT v2               |
+|--------------|----------------------|----------------------|
+| sing-box     | v0 (2022/08/11)      | v1.2-beta9           |
+| Clash.Meta   | v1.12.0 (2022/07/02) | v1.14.3 (2023/03/31) |
+| Shadowrocket | v2.2.12 (2022/08/13) | /                    |
+
+### Pojedinosti protokola [#protocol-details]
+
+#### Verzija protokola 1 [#protocol-version-1]
+
+Klijent traži posebnu adresu prema gornjem proxy protokolu kako bi označio zahtjev: `sp.udp-over-tcp.arpa`
+
+#### Format toka [#stream-format]
+
+| ATYP | adresa     | port  | duljina | podaci     |
+|------|------------|-------|---------|------------|
+| u8   | promjenjiv | u16be | u16be   | promjenjiv |
+
+**ATYP / adresa / port**: Koristi format SOCKS adrese, ali s različitim vrstama adresa:
+
+| ATYP   | Vrsta adrese |
+|--------|--------------|
+| `0x00` | IPv4 adresa  |
+| `0x01` | IPv6 adresa  |
+| `0x02` | Naziv domene |
+
+#### Verzija protokola 2 [#protocol-version-2]
+
+Verzija protokola 2 koristi novu posebnu adresu: `sp.v2.udp-over-tcp.arpa`
+
+##### Format zahtjeva [#request-format]
+
+| isConnect | ATYP | adresa     | port  |
+|-----------|------|------------|-------|
+| u8        | u8   | promjenjiv | u16be |
+
+**isConnect**: Postavite na 1 kako biste označili da tok koristi format connect, odnosno na 0 za onemogućivanje.
+
+**ATYP / adresa / port**: Odredište zahtjeva, koristi format SOCKS adrese.
+
+##### Format toka connect [#connect-stream-format]
+
+| duljina | podaci     |
+|---------|------------|
+| u16be   | promjenjiv |
+
+##### Format toka bez connecta [#non-connect-stream-format]
+
+Isti kao format toka u verziji protokola 1.

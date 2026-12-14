@@ -1,0 +1,119 @@
+---
+title: Lama
+---
+
+<Callout type="error" title="Dialih keluar dalam sing-box 1.14.0">
+
+Pelayan DNS lama telah ditamatkan dalam sing-box 1.12.0 dan dialih keluar dalam sing-box 1.14.0, lihat [Migrasi](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.9.0">
+
+- ➕ [client_subnet](#client_subnet)
+
+</Callout>
+
+### Struktur
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "",
+        "address": "",
+        "address_resolver": "",
+        "address_strategy": "",
+        "strategy": "",
+        "detour": "",
+        "client_subnet": ""
+      }
+    ]
+  }
+}
+```
+
+### Medan
+
+#### tag
+
+Tag pelayan DNS.
+
+#### address
+
+**Wajib**
+
+Alamat pelayan DNS.
+
+| Protokol                             | Format                        |
+|--------------------------------------|-------------------------------|
+| `System`                             | `local`                       |
+| `TCP`                                | `tcp://1.0.0.1`               |
+| `UDP`                                | `8.8.8.8` `udp://8.8.4.4`     |
+| `TLS`                                | `tls://dns.google`            |
+| `HTTPS`                              | `https://1.1.1.1/dns-query`   |
+| `QUIC`                               | `quic://dns.adguard.com`      |
+| `HTTP3`                              | `h3://8.8.8.8/dns-query`      |
+| `RCode`                              | `rcode://refused`             |
+| `DHCP`                               | `dhcp://auto` atau `dhcp://en0` |
+| [FakeIP](/configuration/dns/fakeip/) | `fakeip`                      |
+
+<Callout type="warn">
+
+Untuk memastikan DNS sistem Android berkuat kuasa, dan bukan penyelesai lalai terbina dalam Go, dayakan CGO semasa kompilasi.
+
+</Callout>
+
+<Callout type="info">
+
+Pengangkutan RCode sering digunakan untuk menyekat pertanyaan. Gunakan bersama peraturan dan pilihan peraturan `disable_cache`.
+
+</Callout>
+
+| RCode             | Penerangan           |
+|-------------------|-----------------------|
+| `success`         | `Tiada ralat`            |
+| `format_error`    | `Ralat format`        |
+| `server_failure`  | `Kegagalan pelayan`      |
+| `name_error`      | `Domain tidak wujud` |
+| `not_implemented` | `Tidak dilaksanakan`     |
+| `refused`         | `Pertanyaan ditolak`       |
+
+#### address_resolver
+
+**Wajib jika alamat mengandungi domain**
+
+Tag pelayan lain untuk menyelesaikan nama domain dalam alamat.
+
+#### address_strategy
+
+Strategi domain untuk menyelesaikan nama domain dalam alamat.
+
+Salah satu daripada `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+`dns.strategy` akan digunakan jika kosong.
+
+#### strategy
+
+Strategi domain lalai untuk menyelesaikan nama domain.
+
+Salah satu daripada `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+Tidak berkesan jika digantikan oleh tetapan lain.
+
+#### detour
+
+Tag outbound untuk menyambung ke pelayan DNS.
+
+Outbound lalai akan digunakan jika kosong.
+
+#### client_subnet
+
+Tambah rekod tambahan OPT `edns0-subnet` dengan awalan IP yang ditentukan pada setiap pertanyaan secara lalai.
+
+Jika nilai ialah alamat IP dan bukan awalan, `/32` atau `/128` akan ditambah secara automatik.
+
+Boleh digantikan oleh `rules.[].client_subnet`.
+
+Akan menggantikan `dns.client_subnet`.

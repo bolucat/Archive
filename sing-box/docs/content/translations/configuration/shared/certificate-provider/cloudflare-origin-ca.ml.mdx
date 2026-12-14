@@ -1,0 +1,80 @@
+---
+title: Cloudflare Origin CA
+---
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ" />
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "cloudflare-origin-ca",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "api_token": "",
+  "origin_ca_key": "",
+  "request_type": "",
+  "requested_validity": 0,
+  "http_client": "" // അല്ലെങ്കിൽ {}
+}
+```
+
+### ഫീൽഡുകൾ [#fields]
+
+#### domain
+
+**ആവശ്യമാണ്**
+
+സർട്ടിഫിക്കറ്റിൽ ഉൾപ്പെടുത്തേണ്ട ഡൊമെയ്ൻ നാമങ്ങളുടെയോ വൈൽഡ്‌കാർഡ് ഡൊമെയ്ൻ നാമങ്ങളുടെയോ ലിസ്റ്റ്.
+
+#### data_directory
+
+വിതരണം ചെയ്ത സർട്ടിഫിക്കറ്റ്, പ്രൈവറ്റ് കീ, മെറ്റാഡാറ്റ എന്നിവ സംഭരിക്കാൻ ഉപയോഗിക്കുന്ന റൂട്ട് ഡയറക്ടറി.
+
+ശൂന്യമാണെങ്കിൽ, ACME സർട്ടിഫിക്കറ്റ് ദാതാവിന്റെ അതേ ഡിഫോൾട്ട് ഡാറ്റ ഡയറക്ടറി sing-box ഉപയോഗിക്കുന്നു:
+`$XDG_DATA_HOME/certmagic` അല്ലെങ്കിൽ `$HOME/.local/share/certmagic`.
+
+#### api_token
+
+സർട്ടിഫിക്കറ്റ് സൃഷ്ടിക്കാൻ ഉപയോഗിക്കുന്ന Cloudflare API ടോക്കൺ.
+
+[Cloudflare Dashboard > My Profile > API Tokens](https://dash.cloudflare.com/profile/api-tokens) എന്നതിൽ നിന്ന് നേടുക അല്ലെങ്കിൽ സൃഷ്ടിക്കുക.
+
+`Zone / SSL and Certificates / Edit` അനുമതി ആവശ്യമാണ്.
+
+`origin_ca_key`-മായി വൈരുദ്ധ്യമുണ്ട്.
+
+#### origin_ca_key
+
+Cloudflare Origin CA കീ.
+
+[Cloudflare Dashboard > My Profile > API Tokens > API Keys > Origin CA Key](https://dash.cloudflare.com/profile/api-tokens) എന്നതിൽ നിന്ന് നേടുക.
+
+`api_token`-മായി വൈരുദ്ധ്യമുണ്ട്.
+
+#### request_type
+
+Cloudflare-ൽ നിന്ന് അഭ്യർത്ഥിക്കേണ്ട സിഗ്നേച്ചർ തരം.
+
+| മൂല്യം | തരം |
+|---|---|
+| `origin-rsa` | RSA |
+| `origin-ecc` | ECDSA P-256 |
+
+ശൂന്യമാണെങ്കിൽ `origin-rsa` ഉപയോഗിക്കുന്നു.
+
+#### requested_validity
+
+അഭ്യർത്ഥിച്ച സർട്ടിഫിക്കറ്റ് സാധുത ദിവസങ്ങളിൽ.
+
+ലഭ്യമായ മൂല്യങ്ങൾ: `7`, `30`, `90`, `365`, `730`, `1095`, `5475`.
+
+ശൂന്യമാണെങ്കിൽ `5475` ദിവസങ്ങൾ (15 വർഷം) ഉപയോഗിക്കുന്നു.
+
+#### http_client
+
+എല്ലാ ദാതാവ് HTTP അഭ്യർത്ഥനകൾക്കുമുള്ള HTTP ക്ലയന്റ്.
+
+വിശദാംശങ്ങൾക്ക് [HTTP ക്ലയന്റ് ഫീൽഡുകൾ](/configuration/shared/http-client/) കാണുക.

@@ -1,0 +1,79 @@
+---
+title: Local
+---
+
+<Callout type="info" title="Alterações no sing-box 1.14.0">
+
+- ➕ [neighbor_domain](#neighbor_domain)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.13.0">
+
+- ➕ [prefer_go](#prefer_go)
+
+</Callout>
+
+### Estrutura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "",
+        "prefer_go": false,
+        "neighbor_domain": []
+
+        // Campos de marcação
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Diferença em relação ao servidor local antigo">
+
+* O antigo servidor local só processa pedidos de IP; o novo processa todos os tipos de pedidos e suporta pedidos de IP em simultâneo.
+* O antigo servidor local utiliza por predefinição a saída predefinida, a menos que `detour` seja especificado; o novo utiliza um marcador (dialer) tal como uma saída, o que equivale a utilizar por predefinição uma saída `direct` vazia.
+
+</Callout>
+
+### Campos
+
+#### prefer_go
+
+Quando ativado, o servidor DNS `local` resolve o DNS estabelecendo as próprias ligações sempre que possível.
+
+Concretamente, desativa os seguintes comportamentos, adicionados como funcionalidades no sing-box 1.13.0:
+
+1. Nas plataformas Apple: tentar resolver pedidos A/AAAA com `getaddrinfo` no NetworkExtension.
+2. Em Linux: resolver através da interface DBus do `systemd-resolved`, quando disponível.
+
+Como única exceção, não pode desativar o seguinte comportamento:
+
+1. No cliente gráfico para Android,
+`local` resolve sempre o DNS através da interface da plataforma,
+uma vez que não existe outra forma de obter os servidores DNS a montante;
+em dispositivos com versões do Android anteriores à 10, esta interface só consegue resolver pedidos A/AAAA.
+
+2. No macOS, `local` tenta primeiro o DHCP no Network Extension; como o DHCP respeita os campos de marcação,
+não é desativado por `prefer_go`.
+
+#### neighbor_domain
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+Uma lista de sufixos de domínio para os quais as consultas A/AAAA são respondidas pelo
+[resolvedor de vizinhos](/configuration/shared/neighbor/) em vez do servidor a montante.
+
+Cada entrada tem de começar por `.`. Só correspondem as consultas cuja parte de anfitrião (a parte
+anterior ao sufixo) não contém pontos; `.` corresponde a qualquer
+nome de etiqueta única, como `nas`.
+
+Exemplo: `[".", ".lan"]`.
+
+### Campos de marcação
+
+Consulte [Campos de marcação](/configuration/shared/dial/) para obter mais detalhes.

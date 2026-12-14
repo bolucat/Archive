@@ -1,0 +1,86 @@
+---
+title: Ominaisuudet
+---
+
+#### Käyttöliittymän asetukset [#ui-options]
+
+* Näytä verkon reaaliaikainen nopeus ilmoituksessa
+
+#### Palvelu [#service]
+
+SFA:lla voit suorittaa sing-boxia ForegroundServicen tai VpnServicen kautta (kun TUN vaaditaan).
+
+#### TUN
+
+SFA tarjoaa ilman erityisoikeuksia toimivan TUN-toteutuksen Androidin VpnServicen kautta.
+
+| TUN-inboundin asetus | Käytettävissä | Huomautus |
+|-------------------------|------------------|--------------------|
+| `interface_name` | ❌ | Androidin hallinnoima |
+| `address`               | ✅ | /                  |
+| `mtu`                   | ✅ | /                  |
+| `auto_route`            | ✅ | /                  |
+| `strict_route` | ❌ | Ei toteutettu |
+| `route_address`         | ✅ | /                  |
+| `route_exclude_address` | ✅ | /                  |
+| `stack`                 | ✅ | /                  |
+| `include_interface` | ❌ | Ei käyttöoikeutta |
+| `exclude_interface` | ❌ | Ei käyttöoikeutta |
+| `include_uid` | ❌ | Ei käyttöoikeutta |
+| `exclude_uid` | ❌ | Ei käyttöoikeutta |
+| `include_android_user` | ❌ | Ei käyttöoikeutta |
+| `include_package`       | ✅ | /                  |
+| `exclude_package`       | ✅ | /                  |
+| `platform`              | ✅ | /                  |
+
+| Reititys-/DNS-säännön asetus | Käytettävissä | Huomautus |
+|-----------------------|------------------|-----------------------------------|
+| `process_name` | ❌ | Ei käyttöoikeutta |
+| `process_path` | ❌ | Ei käyttöoikeutta |
+| `process_path_regex` | ❌ | Ei käyttöoikeutta |
+| `package_name`        | ✅ | /                                 |
+| `package_name_regex`  | ✅ | /                                 |
+| `user` | ❌ | Käytä sen sijaan `package_name`-kenttää |
+| `user_id` | ❌ | Käytä sen sijaan `package_name`-kenttää |
+| `wifi_ssid` | ✅ | Vaatii tarkan sijainnin käyttöoikeuden |
+| `wifi_bssid` | ✅ | Vaatii tarkan sijainnin käyttöoikeuden |
+
+<Callout type="info" title="Google Play -versio">
+
+Google Play ei salli SFA:n käyttää `QUERY_ALL_PACKAGES`-käyttöoikeutta,
+joten Google Play -versio vaatii Shizukun, rootin tai Xposedin appikohtaisen välityksen ja `package_name`-sääntöjen käyttämiseen.
+
+</Callout>
+
+<Callout type="info" title="Järjestelmän DNS">
+
+Androidin tavalliset järjestelmän DNS-kyselyt lähettää `netd` appien puolesta,
+joten alkuperäinen appi ei näy DNS-säännöille. Määritä sen sijaan `package_name` kohdassa `route.rules`.
+
+</Callout>
+
+### Ohitus [#override]
+
+Ohittaa profiilin määrityskohteet alustakohtaisilla arvoilla.
+
+#### Appikohtainen välitys [#per-app-proxy]
+
+SFA:n graafisessa käyttöliittymässä voit valita luettelon Android-apeista, jotka välitetään tai ohitetaan, jolloin
+määritykset `include_package` ja `exclude_package` ohitetaan.
+
+Valitsimessa on lisäksi “Kiinalaiset apit” -skannaustoiminto, jonka avulla kiinalaiset käyttäjät voivat kätevästi
+ohittaa apit, jotka eivät tarvitse välityspalvelinta. Koska kiinalaisten appien tai SDK:iden tunnuspiirteet
+skannataan muun muassa dex-luokkapolkujen kautta, lähes mikään appi ei jää huomaamatta.
+
+<Callout type="warn" title="Lukitustila">
+
+Appikohtaista välitystä ei voi käyttää yhdessä järjestelmän asetusten *Aina päällä oleva VPN* ja *Estä yhteydet ilman VPN:ää* (Lockdown) kanssa,
+koska Android estää VPN:n ulkopuolelle jätettyjen appien verkkoyhteyden.
+Ohita apit sen sijaan `package_name`-kentällä kohdassa `route.rules` ja reititä ne `direct`-outboundiin.
+
+</Callout>
+
+### Muut [#chore]
+
+* Työhakemisto sijaitsee polussa `/sdcard/Android/data/io.nekohasekai.sfa/files` (ulkoisten tiedostojen hakemisto)
+* Kaatumislokit arkistoidaan hakemistoon `$working_directory/crash_reports`

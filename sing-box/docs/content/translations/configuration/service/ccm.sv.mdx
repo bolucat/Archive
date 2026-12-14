@@ -1,0 +1,133 @@
+---
+title: CCM
+---
+
+<Callout type="error" title="Borttaget i sing-box 1.14.10">
+
+Tjänsten CCM togs bort i sing-box 1.14.10. Den här användningen har inget värde; använd ADE istället. Tjänsten har länge inte kunnat fungera korrekt och medför risker.
+
+</Callout>
+
+Tjänsten CCM (Claude Code Multiplexer) är en multiplexeringstjänst som låter dig komma åt din lokala Claude Code-prenumeration på distans via anpassade token.
+
+Den hanterar OAuth-autentisering mot Claudes API på din lokala dator samtidigt som fjärransluten Claude Code kan autentisera med Auth-token via miljövariabeln `ANTHROPIC_AUTH_TOKEN`.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "ccm",
+
+  ... // Listen-fält
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### Listen-fält [#listen-fields]
+
+Se [Listen-fält](/configuration/shared/listen/) för mer information.
+
+### Fält [#fields]
+
+#### credential_path
+
+Sökväg till filen med OAuth-inloggningsuppgifter för Claude Code.
+
+Om detta inte anges används som standard:
+- `$CLAUDE_CONFIG_DIR/.credentials.json` om miljövariabeln `CLAUDE_CONFIG_DIR` är angiven
+- `~/.claude/.credentials.json` annars
+
+På macOS läses inloggningsuppgifter först från systemets nyckelring och faller tillbaka på filen om de inte är tillgängliga.
+
+Förnyade token skrivs automatiskt tillbaka till samma plats.
+
+#### usages_path
+
+Sökväg till filen där samlad API-användningsstatistik sparas.
+
+Användningsspårning är inaktiverad om detta inte anges.
+
+När det är aktiverat spårar och sparar tjänsten omfattande statistik, inklusive:
+- Antal förfrågningar
+- Tokenanvändning (inmatning, utmatning, cacheläsning, cacheskapande)
+- Beräknade kostnader i USD baserat på Claude API:s prissättning
+
+Statistiken organiseras efter modell, kontextfönster (200k standard jämfört med 1M premium) och valfritt efter användare när autentisering är aktiverad.
+
+Statistikfilen sparas automatiskt varje minut och när tjänsten stängs av.
+
+#### users
+
+Lista med behöriga användare för tokenautentisering.
+
+Om listan är tom krävs ingen autentisering.
+
+Objektformat:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+Objektfält:
+
+- `name`: Användarnamnsidentifierare för spårning.
+- `token`: Bearer-token för autentisering. Claude Code autentiserar genom att sätta miljövariabeln `ANTHROPIC_AUTH_TOKEN` till sitt tokenvärde.
+
+#### headers
+
+Anpassade HTTP-huvuden som skickas till Claude API.
+
+De här huvudena åsidosätter befintliga huvuden med samma namn.
+
+#### detour
+
+Outbound-tagg för anslutning till Claude API.
+
+#### tls
+
+TLS-konfiguration, se [TLS](/configuration/shared/tls/#inbound).
+
+### Exempel [#example]
+
+#### Server
+
+```json
+{
+  "services": [
+    {
+      "type": "ccm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./claude-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "ak-ccm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "ak-ccm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Klient [#client]
+
+```bash
+export ANTHROPIC_BASE_URL="http://127.0.0.1:8080"
+export ANTHROPIC_AUTH_TOKEN="ak-ccm-hello-world"
+
+claude
+```

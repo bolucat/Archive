@@ -1,0 +1,69 @@
+---
+title: DNS sobre HTTPS (DoH)
+---
+
+### Estrutura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 443,
+        
+        "path": "",
+        "headers": {},
+        
+        "tls": {},
+        
+        // Campos de discagem
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Diferença em relação ao servidor HTTPS legado">
+
+* O servidor antigo usa a saída padrão por padrão, a menos que `detour` seja especificado; o novo usa um discador (dialer) assim como uma saída, o que equivale a usar por padrão uma saída `direct` vazia.
+* O servidor antigo usa `address_resolver` e `address_strategy` para resolver o nome de domínio do servidor; o novo usa `domain_resolver` e `domain_strategy` dos [Campos de discagem](/configuration/shared/dial/).
+
+</Callout>
+
+### Campos
+
+#### server
+
+**Obrigatório**
+
+O endereço do servidor DNS.
+
+Se for usado um nome de domínio, `domain_resolver` também deve ser definido para resolver o endereço IP.
+
+#### server_port
+
+A porta do servidor DNS.
+
+`443` é usado por padrão.
+
+#### path
+
+O caminho do servidor DNS.
+
+`/dns-query` é usado por padrão.
+
+#### headers
+
+Cabeçalhos adicionais a serem enviados ao servidor DNS.
+
+#### tls
+
+Configuração de TLS; consulte [TLS](/configuration/shared/tls/#outbound).
+
+### Campos de discagem
+
+Consulte [Campos de discagem](/configuration/shared/dial/) para mais detalhes.

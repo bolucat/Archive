@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### Structură [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // Câmpuri de conectare
+}
+```
+
+### Câmpuri [#fields]
+
+#### server
+
+**Obligatoriu**
+
+Adresa serverului.
+
+#### server_port
+
+**Obligatoriu**
+
+Portul serverului.
+
+#### password
+
+**Obligatoriu**
+
+Parola AnyTLS.
+
+#### idle_session_check_interval
+
+Intervalul de verificare a sesiunilor inactive. Implicit: 30s.
+
+#### idle_session_timeout
+
+La verificare, închide sesiunile care au fost inactive mai mult decât această durată. Implicit: 30s.
+
+#### min_idle_session
+
+La verificare, cel puțin primele `n` sesiuni inactive sunt menținute deschise. Valoare implicită: `n`=0.
+
+#### client_metadata
+
+Consultați [Metadate client AnyTLS](/manual/misc/anytls-client-metadata/).
+
+#### tls
+
+**Obligatoriu**
+
+Configurare TLS, consultați [TLS](/configuration/shared/tls/#outbound).
+
+### Câmpuri de conectare [#dial-fields]
+
+Consultați [Câmpuri de conectare](/configuration/shared/dial/) pentru detalii.

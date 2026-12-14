@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+`http` आउटबाउंड एक HTTP CONNECT प्रॉक्सी क्लाइंट है।
+
+### संरचना [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // HTTP2 फ़ील्ड / QUIC फ़ील्ड
+  ... // डायल फ़ील्ड
+}
+```
+
+### फ़ील्ड [#fields]
+
+#### server
+
+**ज़रूरी**
+
+सर्वर का एड्रेस।
+
+#### server_port
+
+**ज़रूरी**
+
+सर्वर का पोर्ट।
+
+#### username
+
+Basic प्रमाणीकरण यूज़रनेम।
+
+#### password
+
+Basic प्रमाणीकरण पासवर्ड।
+
+#### path
+
+HTTP रिक्वेस्ट का पाथ।
+
+#### headers
+
+HTTP रिक्वेस्ट के अतिरिक्त हेडर।
+
+#### version
+
+<Callout type="info" title="sing-box 1.15.0 से" />
+
+HTTP वर्शन।
+
+उपलब्ध मान : `1`, `2`, `3`।
+
+डिफ़ॉल्ट रूप से `2` इस्तेमाल होता है, या अगर `path` या `Host` हेडर सेट हो तो `1`।
+
+`path` और `Host` हेडर केवल `1` के लिए उपलब्ध हैं।
+
+`3` होने पर, [HTTP2 फ़ील्ड](#http2-fields) की जगह [QUIC फ़ील्ड](#quic-fields) आ जाते हैं।
+
+#### disable_version_fallback
+
+<Callout type="info" title="sing-box 1.15.0 से" />
+
+निचले HTTP वर्शन पर ऑटोमैटिक फ़ॉलबैक बंद करें।
+
+#### tls
+
+TLS कॉन्फ़िगरेशन, [TLS](/configuration/shared/tls/#outbound) देखें।
+
+### HTTP2 फ़ील्ड [#http2-fields]
+
+<Callout type="info" title="sing-box 1.15.0 से" />
+
+जब `version` `2` (डिफ़ॉल्ट) हो।
+
+विवरण के लिए [HTTP2 फ़ील्ड](/configuration/shared/http2/) देखें।
+
+### QUIC फ़ील्ड [#quic-fields]
+
+<Callout type="info" title="sing-box 1.15.0 से" />
+
+जब `version` `3` हो।
+
+विवरण के लिए [QUIC फ़ील्ड](/configuration/shared/quic/) देखें।
+
+### डायल फ़ील्ड [#dial-fields]
+
+विवरण के लिए [डायल फ़ील्ड](/configuration/shared/dial/) देखें।

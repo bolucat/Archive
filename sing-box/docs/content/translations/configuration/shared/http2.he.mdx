@@ -1,0 +1,43 @@
+---
+title: שדות HTTP2
+---
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+### מבנה [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### שדות [#fields]
+
+#### idle_timeout
+
+זמן תפוגת חיבור לא פעיל, בפורמט Duration של golang.
+
+#### keep_alive_period
+
+מחזור keep alive, בפורמט Duration של golang.
+
+#### stream_receive_window
+
+גודל חלון הקליטה לבקרת זרימה ברמת הזרם (stream) ב-HTTP2.
+
+מקבל פורמט גודל זיכרון, לדוגמה `"64 MB"`.
+
+#### connection_receive_window
+
+גודל חלון הקליטה לבקרת זרימה ברמת החיבור (connection) ב-HTTP2.
+
+מקבל פורמט גודל זיכרון, לדוגמה `"64 MB"`.
+
+#### max_concurrent_streams
+
+מספר מרבי של זרמים במקביל לכל חיבור.

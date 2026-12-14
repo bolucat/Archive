@@ -1,0 +1,350 @@
+---
+title: Regelactie
+---
+
+<Callout type="info" title="Wijzigingen in sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.14.0">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.12.0">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## Definitieve acties [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // standaard
+  "outbound": "",
+ 
+  ... // route-options-velden
+}
+```
+
+`route` neemt het klassieke regelgedrag over om de verbinding naar de opgegeven outbound te routeren.
+
+#### outbound
+
+**Vereist**
+
+Tag van de doeloutbound.
+
+#### route-options-velden [#route-options-fields]
+
+Zie de velden van `route-options` hieronder.
+
+### bypass
+
+<Callout type="info">
+
+Alleen ondersteund op Linux wanneer `auto_redirect` is ingeschakeld.
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // route-options-velden
+}
+```
+
+`bypass` omzeilt sing-box op kernelniveau voor auto-redirect-verbindingen tijdens pre-match.
+
+Voor niet-auto-redirect-verbindingen en reeds opgezette verbindingen
+is het gedrag gelijk aan `route` als `outbound` is opgegeven;
+anders wordt de regel overgeslagen.
+
+#### outbound
+
+Tag van de doeloutbound.
+
+Indien niet opgegeven komt de regel alleen overeen tijdens [pre-match](/configuration/shared/pre-match/)
+vanuit auto-redirect en wordt deze in andere contexten overgeslagen.
+
+#### route-options-velden [#route-options-fields-1]
+
+Zie de velden van `route-options` hieronder.
+
+### reject
+
+<Callout type="info" title="Wijzigingen in sing-box 1.13.0">
+
+Je kunt ICMP-echoverzoeken (ping) weigeren (of er direct op antwoorden) met de actie `reject`.
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // standaard
+  "no_drop": false
+}
+```
+
+`reject` weigert verbindingen.
+
+De opgegeven methode wordt gebruikt om TUN-verbindingen te weigeren als de actie `sniff` nog niet is uitgevoerd.
+
+Niet-TUN-verbindingen en reeds opgezette verbindingen worden eenvoudigweg gesloten.
+
+#### method
+
+Voor TCP- en UDP-verbindingen:
+
+- `default`: Antwoordt met TCP RST voor TCP-verbindingen en ICMP-poort onbereikbaar voor UDP-pakketten.
+- `drop`: Laat pakketten vallen.
+
+Voor ICMP-echoverzoeken:
+
+- `default`: Antwoordt met ICMP-host onbereikbaar.
+- `drop`: Laat pakketten vallen.
+- `reply`: Antwoordt met een ICMP-echoantwoord.
+
+#### no_drop
+
+Indien niet ingeschakeld, wordt `method` tijdelijk overschreven naar `drop` na 50 activeringen binnen 30s.
+
+Niet beschikbaar wanneer `method` is ingesteld op `drop`.
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+`hijack-dns` kaapt DNS-verzoeken naar de DNS-module van sing-box.
+
+## Niet-definitieve acties [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+`route-options` stelt opties voor routering in.
+
+#### override_address
+
+Overschrijft het bestemmingsadres van de verbinding.
+
+#### override_port
+
+Overschrijft de bestemmingspoort van de verbinding.
+
+#### network_strategy
+
+Zie [Verbindingsvelden](/configuration/shared/dial/#network_strategy) voor details.
+
+Alleen van kracht als de outbound direct is zonder dat `outbound.bind_interface`,
+`outbound.inet4_bind_address` en `outbound.inet6_bind_address` zijn ingesteld.
+
+#### fallback_delay
+
+Zie [Verbindingsvelden](/configuration/shared/dial/#fallback_delay) voor details.
+
+#### udp_disable_domain_unmapping
+
+Indien ingeschakeld wordt bij UDP-proxyverzoeken gericht aan een domein
+het oorspronkelijke pakketadres teruggestuurd in het antwoord in plaats van het gekoppelde domein.
+
+Deze optie wordt gebruikt voor compatibiliteit met clients die
+geen UDP-pakketten met domeinadressen ondersteunen, zoals Surge.
+
+#### udp_connect
+
+Indien ingeschakeld wordt geprobeerd de UDP-verbinding met de bestemming te verbinden in plaats van te luisteren.
+
+#### udp_timeout
+
+Time-out voor UDP-verbindingen.
+
+Een grotere waarde instellen dan de UDP-time-out in inbounds heeft geen effect.
+
+Standaardwaarde voor verbindingen met gesnifft protocol:
+
+| Time-out | Protocol            |
+|---------|----------------------|
+| `10s`   | `dns`, `ntp`, `stun` |
+| `30s`   | `quic`, `dtls`       |
+
+Als er geen protocol is gesnifft, worden de volgende poorten standaard als protocol herkend:
+
+| Poort | Protocol |
+|------|----------|
+| 53   | `dns`    |
+| 123  | `ntp`    |
+| 443  | `quic`   |
+| 3478 | `stun`   |
+
+#### tls_fragment
+
+Fragmenteert TLS-handshakes om firewalls te omzeilen.
+
+Deze functie is bedoeld om eenvoudige firewalls op basis van **pakketmatching in leesbare tekst** te omzeilen
+en mag niet worden gebruikt om echte censuur te omzeilen.
+
+Probeer vanwege de lage prestaties eerst `tls_record_fragment` en pas dit alleen toe op servernamen waarvan bekend is dat ze worden geblokkeerd.
+
+Op Linux, Apple-platforms en Windows (beheerdersrechten vereist)
+kan de wachttijd automatisch worden gedetecteerd. Anders wordt teruggevallen op
+een vaste wachttijd opgegeven door `tls_fragment_fallback_delay`.
+
+Daarnaast wordt ook teruggevallen op een vaste wachttijd als de werkelijke wachttijd korter is dan 20ms,
+omdat het doel dan als lokaal of achter een transparante proxy wordt beschouwd.
+
+#### tls_fragment_fallback_delay
+
+De terugvalwaarde die wordt gebruikt wanneer TLS-segmentatie de wachttijd niet automatisch kan bepalen.
+
+Standaard wordt `500ms` gebruikt.
+
+#### tls_record_fragment
+
+Fragmenteert de TLS-handshake in meerdere TLS-records om firewalls te omzeilen.
+
+#### tls_spoof
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+<Callout type="info">
+
+Alleen ondersteund op Linux, macOS en Windows, en vereist verhoogde rechten.
+
+</Callout>
+
+Injecteert vóór de echte een vervalste TLS ClientHello met deze SNI
+om SNI-filterende middleboxes die bepaalde hostnamen toestaan te misleiden.
+
+Zie outbound-TLS [`spoof`](/configuration/shared/tls/#spoof) voor details
+en vereiste rechten.
+
+#### tls_spoof_method
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Hoe het vervalste segment door de echte server wordt geweigerd. Zie outbound-TLS
+[`spoof_method`](/configuration/shared/tls/#spoof_method) voor de volledige tabel
+met geaccepteerde waarden en platformopmerkingen.
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+`sniff` voert protocolsniffing uit op verbindingen.
+
+#### sniffer
+
+Ingeschakelde sniffers.
+
+Alle sniffers zijn standaard ingeschakeld.
+
+Beschikbare protocolwaarden staan vermeld in [Protocolsniffing](/configuration/route/sniff/).
+
+#### timeout
+
+Time-out voor sniffing.
+
+Standaard wordt `300ms` gebruikt.
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+`resolve` zet de verzoekbestemming om van domein naar IP-adressen.
+
+#### server
+
+Geeft de tag van de te gebruiken DNS-server op in plaats van selectie via DNS-routering.
+
+#### strategy
+
+DNS-resolutiestrategie; beschikbare waarden: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Standaard wordt `dns.strategy` gebruikt.
+
+#### disable_cache
+
+Schakelt het lezen en opslaan van cache voor deze aanvraag uit.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Schakelt optimistische DNS-caching voor deze aanvraag uit.
+
+#### rewrite_ttl
+
+Herschrijft de TTL in DNS-antwoorden.
+
+#### timeout
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Overschrijft de DNS-aanvraagtime-out voor deze opzoeking.
+
+Overschrijft `dns.timeout`.
+
+#### client_subnet
+
+Voegt standaard een extra OPT-record `edns0-subnet` met het opgegeven IP-voorvoegsel toe aan elke aanvraag.
+
+Als de waarde een IP-adres is in plaats van een voorvoegsel, wordt automatisch `/32` of `/128` toegevoegd.
+
+Overschrijft `dns.client_subnet`.

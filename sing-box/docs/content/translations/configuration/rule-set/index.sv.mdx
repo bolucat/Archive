@@ -1,0 +1,181 @@
+---
+title: Regeluppsättning
+---
+
+<Callout type="info" title="Ändringar i sing-box 1.14.0">
+
+- ➕ [http_client](#http_client)
+- ⏳ [download_detour](#download_detour)
+- ⚠️ [tag](#tag)
+- ➕ [initial_path](#initial_path)
+
+</Callout>
+
+<Callout type="info" title="Ändringar i sing-box 1.10.0">
+
+➕ `type: inline`
+
+</Callout>
+
+### Struktur [#structure]
+
+<Tabs items={["Infogad", "Lokal fil", "Fjärrfil"]}>
+<Tab value="Infogad">
+
+```json
+{
+  "type": "inline", // valfritt
+  "tag": "",
+  "rules": []
+}
+```
+
+</Tab>
+<Tab value="Lokal fil">
+
+```json
+{
+  "type": "local",
+  "tag": "", // eller []
+  "format": "source", // eller binary
+  "path": ""
+}
+```
+
+</Tab>
+<Tab value="Fjärrfil">
+
+<Callout type="info">
+
+Fjärranslutna regeluppsättningar cachelagras om `experimental.cache_file.enabled` är aktiverat.
+
+</Callout>
+
+```json
+{
+  "type": "remote",
+  "tag": "", // eller []
+  "format": "source", // eller binary
+  "url": "",
+  "initial_path": "",
+  "http_client": "", // eller {}
+  "update_interval": "",
+
+  // Föråldrat
+
+  "download_detour": ""
+}
+```
+
+</Tab>
+</Tabs>
+
+### Fält [#fields]
+
+#### type
+
+**Obligatoriskt**
+
+Typ av regeluppsättning, `local` eller `remote`.
+
+#### tag
+
+**Obligatoriskt**
+
+Tagg för regeluppsättning.
+
+<Callout type="info" title="Sedan sing-box 1.14.0">
+
+`tag` tar också emot en lista med taggar för att definiera flera regeluppsättningar som delar övriga alternativ på en gång.
+
+Platshållaren `{tag}` i `path`, `url` eller `initial_path` ersätts med respektive tagg
+och krävs när flera taggar har angetts.
+
+Flera taggar står i konflikt med `type: inline`.
+
+</Callout>
+
+### Infogade fält [#inline-fields]
+
+#### rules
+
+**Obligatoriskt**
+
+Lista med [fristående regler](/configuration/rule-set/headless-rule/).
+
+### Lokala eller fjärrfält [#local-or-remote-fields]
+
+#### format
+
+**Obligatoriskt**
+
+Format för regeluppsättningsfilen, `source` eller `binary`.
+
+Valfritt när `path` eller `url` använder filändelsen `json` eller `srs`.
+
+### Lokala fält [#local-fields]
+
+#### path
+
+**Obligatoriskt**
+
+<Callout type="info">
+
+Läses in på nytt automatiskt om filen ändras.
+
+</Callout>
+
+Filsökväg till regeluppsättningen.
+
+### Fjärrfält [#remote-fields]
+
+#### url
+
+**Obligatoriskt**
+
+Hämtnings-URL för regeluppsättningen.
+
+#### initial_path
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Filsökväg till initialt innehåll för regeluppsättningen.
+
+Används vid start när ingen cachelagrad regeluppsättning är tillgänglig.
+
+#### http_client
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+HTTP-klient för att hämta regeluppsättningen.
+
+Se [HTTP-klientfält](/configuration/shared/http-client/) för mer information.
+
+Om fältet är tomt används standard-HTTP-klienten: den som anges av
+[`default_http_client`](/configuration/route/#default_http_client), eller den första posten på toppnivå
+i `http_clients` när `default_http_client` är tomt.
+
+<Callout type="error" title="Implicit standard föråldrad i sing-box 1.14.0">
+
+När varken `http_clients` eller `default_http_client` är konfigurerat används en implicit
+HTTP-klient som ansluter via standard-outbound. Den implicita standarden är
+föråldrad i sing-box 1.14.0 och tas bort i sing-box 1.16.0; definiera
+`http_clients` istället.
+
+</Callout>
+
+#### update_interval
+
+Uppdateringsintervall för regeluppsättningen.
+
+`1d` används om fältet är tomt.
+
+#### download_detour
+
+<Callout type="error" title="Föråldrat i sing-box 1.14.0">
+
+`download_detour` är föråldrat i sing-box 1.14.0 och tas bort i sing-box 1.16.0, använd `http_client` istället.
+
+</Callout>
+
+Tagg för den outbound som används för att hämta regeluppsättningen.

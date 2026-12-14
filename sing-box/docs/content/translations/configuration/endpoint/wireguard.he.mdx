@@ -1,0 +1,154 @@
+---
+title: WireGuard
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.14.0">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wg-ep",
+  
+  "system": false,
+  "name": "",
+  "mtu": 1408,
+  "address": [],
+  "private_key": "",
+  "listen_port": 10000,
+  "peers": [
+    {
+      "address": "127.0.0.1",
+      "port": 10001,
+      "public_key": "",
+      "pre_shared_key": "",
+      "allowed_ips": [],
+      "persistent_keepalive_interval": 0,
+      "reserved": [0, 0, 0]
+    }
+  ],
+
+  ... // שדות UDP NAT
+
+  "workers": 0,
+  "on_demand": false,
+ 
+  ... // שדות חיוג
+}
+```
+
+<Callout type="info">
+
+ניתן להשמיט את סימון מערך ה-JSON ‏[] כאשר התוכן כולל פריט אחד בלבד
+
+</Callout>
+
+### שדות [#fields]
+
+#### system
+
+שימוש בממשק מערכת.
+
+דורש הרשאות מוגברות ואינו יכול להתנגש עם ממשקי מערכת קיימים.
+
+#### name
+
+שם ממשק מותאם אישית עבור ממשק המערכת.
+
+#### mtu
+
+‏MTU של WireGuard.
+
+כברירת מחדל נעשה שימוש ב-`1408`.
+
+#### address
+
+**חובה**
+
+רשימת קידומות כתובות IP (‏v4 או v6) להקצאה לממשק.
+
+#### private_key
+
+**חובה**
+
+‏WireGuard דורש מפתחות ציבוריים ופרטיים בקידוד base64. ניתן ליצור אותם באמצעות הכלי wg(8):
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+או באמצעות `sing-box generate wg-keypair`.
+
+#### peers
+
+**חובה**
+
+רשימת עמיתים (peers) של WireGuard.
+
+#### peers.address
+
+כתובת עמית WireGuard.
+
+#### peers.port
+
+פורט עמית WireGuard.
+
+#### peers.public_key
+
+**חובה**
+
+המפתח הציבורי של עמית WireGuard.
+
+#### peers.pre_shared_key
+
+המפתח המשותף מראש של עמית WireGuard.
+
+#### peers.allowed_ips
+
+**חובה**
+
+כתובות ה-IP המותרות של WireGuard.
+
+#### peers.persistent_keepalive_interval
+
+מרווח ה-keepalive המתמיד של WireGuard, בשניות.
+
+מושבת כברירת מחדל.
+
+#### peers.reserved
+
+בתי השדה השמור (reserved) של WireGuard.
+
+#### workers
+
+מספר תהליכי העבודה (workers) של WireGuard.
+
+כברירת מחדל נעשה שימוש במספר ליבות ה-CPU.
+
+#### on_demand
+
+<Callout type="info" title="החל מ-sing-box 1.15.0" />
+
+אפשור ניתוק נקודת הקצה בעת הצורך.
+
+### שדות UDP NAT [#udp-nat-fields]
+
+לפרטים ראו [שדות UDP NAT](/configuration/shared/udp-nat/).
+
+### שדות חיוג [#dial-fields]
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).

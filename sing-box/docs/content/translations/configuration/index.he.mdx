@@ -1,0 +1,62 @@
+---
+title: מבוא
+---
+
+‏sing-box משתמש ב-JSON עבור קובצי התצורה.
+### מבנה [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {},
+  "dns": {},
+  "ntp": {},
+  "certificate": {},
+  "certificate_providers": [],
+  "http_clients": [],
+  "network_namespaces": [],
+  "endpoints": [],
+  "inbounds": [],
+  "outbounds": [],
+  "route": {},
+  "services": [],
+  "experimental": {}
+}
+```
+
+### שדות [#fields]
+
+| מפתח           | פורמט                           |
+|----------------|---------------------------------|
+| `$schema`      | [JSON Schema](/configuration/schema/)        |
+| `log`          | [יומן](/configuration/log/)                   |
+| `dns`          | [DNS](/configuration/dns/)                   |
+| `ntp`          | [NTP](/configuration/ntp/)                   |
+| `certificate`  | [תעודה](/configuration/certificate/)   |
+| `certificate_providers` | [ספק תעודות](/configuration/shared/certificate-provider/) |
+| `http_clients` | [לקוח HTTP](/configuration/shared/http-client/) |
+| `network_namespaces` | [מרחב שמות רשת](/configuration/network-namespace/) |
+| `endpoints`    | [נקודת קצה](/configuration/endpoint/)         |
+| `inbounds`     | [נכנס](/configuration/inbound/)           |
+| `outbounds`    | [יוצא](/configuration/outbound/)         |
+| `route`        | [ניתוב](/configuration/route/)               |
+| `services`     | [שירות](/configuration/service/)           |
+| `experimental` | [ניסיוני](/configuration/experimental/) |
+
+### בדיקה [#check]
+
+```bash
+sing-box check
+```
+
+### עיצוב [#format]
+
+```bash
+sing-box format -w -c config.json -D config_directory
+```
+
+### מיזוג [#merge]
+
+```bash
+sing-box merge output.json -c config.json -D config_directory
+```

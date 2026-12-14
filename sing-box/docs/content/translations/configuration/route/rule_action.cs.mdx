@@ -1,0 +1,349 @@
+---
+title: Akce pravidla
+---
+
+<Callout type="info" title="Změny v sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.14.0">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.12.0">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## Koncové akce [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // výchozí
+  "outbound": "",
+ 
+  ... // Pole route-options
+}
+```
+
+`route` dědí klasické chování pravidla pro směrování spojení do zadaného odchozího spojení.
+
+#### outbound
+
+**Povinné**
+
+Značka cílového odchozího spojení.
+
+#### Pole route-options [#route-options-fields]
+
+Viz pole `route-options` níže.
+
+### bypass
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu s povolenou volbou `auto_redirect`.
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // Pole route-options
+}
+```
+
+`bypass` obchází sing-box na úrovni jádra pro spojení s automatickým přesměrováním v předběžné shodě.
+
+U spojení bez automatického přesměrování a již navázaných spojení platí, že
+pokud je zadáno `outbound`, chování je stejné jako u `route`;
+jinak bude pravidlo přeskočeno.
+
+#### outbound
+
+Značka cílového odchozího spojení.
+
+Pokud není zadána, pravidlo vyhovuje pouze v [předběžné shodě](/configuration/shared/pre-match/)
+z automatického přesměrování a v ostatních kontextech bude přeskočeno.
+
+#### Pole route-options [#route-options-fields-1]
+
+Viz pole `route-options` níže.
+
+### reject
+
+<Callout type="info" title="Změny v sing-box 1.13.0">
+
+Můžete pomocí akce `reject` odmítat požadavky ICMP echo (ping) nebo na ně přímo odpovídat.
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // výchozí
+  "no_drop": false
+}
+```
+
+`reject` odmítá spojení.
+
+Zadaná metoda se použije k odmítnutí spojení tun, pokud ještě nebyla provedena akce `sniff`.
+
+Spojení mimo tun a již navázaná spojení budou jednoduše uzavřena.
+
+#### method
+
+Pro spojení TCP a UDP:
+
+- `default`: Odpoví paketem TCP RST pro TCP spojení a zprávou ICMP port unreachable pro UDP pakety.
+- `drop`: Zahodí pakety.
+
+Pro požadavky ICMP echo:
+
+- `default`: Odpoví zprávou ICMP host unreachable.
+- `drop`: Zahodí pakety.
+- `reply`: Odpoví paketem ICMP echo reply.
+
+#### no_drop
+
+Pokud není povoleno, `method` se po 50 spuštěních během 30 s dočasně přepíše na `drop`.
+
+Není dostupné, pokud je `method` nastaveno na `drop`.
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+`hijack-dns` zachytí DNS požadavky a předá je modulu DNS v sing-box.
+
+## Nekoncové akce [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+`route-options` nastavuje možnosti směrování.
+
+#### override_address
+
+Přepíše cílovou adresu spojení.
+
+#### override_port
+
+Přepíše cílový port spojení.
+
+#### network_strategy
+
+Podrobnosti viz [Pole vytáčení](/configuration/shared/dial/#network_strategy).
+
+Uplatní se pouze tehdy, když je odchozí spojení typu direct bez nastavených `outbound.bind_interface`,
+`outbound.inet4_bind_address` a `outbound.inet6_bind_address`.
+
+#### fallback_delay
+
+Podrobnosti viz [Pole vytáčení](/configuration/shared/dial/#fallback_delay).
+
+#### udp_disable_domain_unmapping
+
+Pokud je povoleno, u požadavků UDP proxy adresovaných na doménu
+se v odpovědi odešle původní adresa paketu místo namapované domény.
+
+Tato volba slouží ke kompatibilitě s klienty, které
+nepodporují příjem UDP paketů s doménovými adresami, například Surge.
+
+#### udp_connect
+
+Pokud je povoleno, pokusí se navázat UDP spojení s cílem místo naslouchání.
+
+#### udp_timeout
+
+Časový limit pro UDP spojení.
+
+Nastavení vyšší hodnoty, než je časový limit UDP v příchozích spojeních, nebude mít žádný účinek.
+
+Výchozí hodnoty pro spojení s detekovaným protokolem:
+
+| Časový limit | Protokol |
+|---|---|
+| `10s` | `dns`, `ntp`, `stun` |
+| `30s` | `quic`, `dtls` |
+
+Pokud nebyl detekován žádný protokol, budou jako příslušné protokoly výchozím nastavením rozpoznány následující porty:
+
+| Port | Protokol |
+|---|---|
+| 53 | `dns` |
+| 123 | `ntp` |
+| 443 | `quic` |
+| 3478 | `stun` |
+
+#### tls_fragment
+
+Fragmentuje TLS handshake za účelem obejití firewallů.
+
+Tato funkce je určena k obejití jednoduchých firewallů založených na **porovnávání nešifrovaných paketů**
+a neměla by být používána k obcházení skutečné cenzury.
+
+Vzhledem k nižšímu výkonu vyzkoušejte nejprve `tls_record_fragment` a používejte ji pouze pro názvy serverů, o nichž je známo, že jsou blokovány.
+
+V Linuxu, na platformách Apple a ve Windows (vyžaduje oprávnění správce)
+lze dobu čekání detekovat automaticky. V opačném případě se použije náhradní
+čekání po pevnou dobu určenou parametrem `tls_fragment_fallback_delay`.
+
+Kromě toho pokud je skutečná doba čekání kratší než 20 ms, rovněž se použije čekání po pevnou dobu,
+protože cíl je považován za místní nebo umístěný za transparentní proxy.
+
+#### tls_fragment_fallback_delay
+
+Náhradní hodnota použitá v případě, že segmentace TLS nemůže automaticky určit dobu čekání.
+
+Ve výchozím nastavení se používá `500ms`.
+
+#### tls_record_fragment
+
+Fragmentuje TLS handshake do více záznamů TLS za účelem obejití firewallů.
+
+#### tls_spoof
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu, macOS a Windows a vyžaduje zvýšená oprávnění.
+
+</Callout>
+
+Vloží podvržený TLS ClientHello s tímto SNI před skutečný paket,
+aby zmátl prostředníky filtrující SNI, které povolují určité názvy hostitelů.
+
+Podrobnosti a požadovaná oprávnění viz odchozí TLS [`spoof`](/configuration/shared/tls/#spoof).
+
+#### tls_spoof_method
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Způsob, jakým skutečný server odmítne podvržený segment. Úplnou tabulku
+přijímaných hodnot a poznámky k platformám viz odchozí TLS
+[`spoof_method`](/configuration/shared/tls/#spoof_method).
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+`sniff` provádí detekci protokolu u spojení.
+
+#### sniffer
+
+Povolené detektory protokolu.
+
+Ve výchozím nastavení jsou povoleny všechny detektory.
+
+Dostupné hodnoty protokolů naleznete v [Detekce protokolu](/configuration/route/sniff/).
+
+#### timeout
+
+Časový limit pro detekci protokolu.
+
+Ve výchozím nastavení se používá `300ms`.
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+`resolve` přeloží cíl požadavku z domény na IP adresy.
+
+#### server
+
+Určuje značku DNS serveru, který se použije místo výběru prostřednictvím směrování DNS.
+
+#### strategy
+
+Strategie překladu DNS, dostupné hodnoty jsou: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Ve výchozím nastavení se použije `dns.strategy`.
+
+#### disable_cache
+
+Zakáže čtení i ukládání do mezipaměti pro tento dotaz.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Zakáže optimistické ukládání DNS do mezipaměti pro tento dotaz.
+
+#### rewrite_ttl
+
+Přepíše hodnotu TTL v odpovědích DNS.
+
+#### timeout
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Přepíše časový limit DNS dotazu pro tento překlad.
+
+Přepíše `dns.timeout`.
+
+#### client_subnet
+
+Ve výchozím nastavení připojí ke každému dotazu doplňkový záznam OPT `edns0-subnet` se zadaným IP prefixem.
+
+Pokud je hodnotou IP adresa místo prefixu, automaticky se připojí `/32` nebo `/128`.
+
+Přepíše `dns.client_subnet`.

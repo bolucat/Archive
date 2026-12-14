@@ -1,0 +1,53 @@
+---
+title: URLTest
+---
+
+### Estructura
+
+```json
+{
+  "type": "urltest",
+  "tag": "auto",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "url": "",
+  "interval": "",
+  "tolerance": 0,
+  "idle_timeout": "",
+  "interrupt_exist_connections": false
+}
+```
+
+### Campos
+
+#### outbounds
+
+**Obligatorio**
+
+Lista de etiquetas de salientes que se prueban.
+
+#### url
+
+La URL de prueba. Si está vacía, se usa `https://www.gstatic.com/generate_204`.
+
+#### interval
+
+El intervalo de prueba. Si está vacío, se usa `3m`.
+
+#### tolerance
+
+La tolerancia de la prueba, en milisegundos. Si está vacía, se usa `50`.
+
+#### idle_timeout
+
+El tiempo de espera de inactividad. Si está vacío, se usa `30m`.
+
+#### interrupt_exist_connections
+
+Interrumpe las conexiones existentes cuando cambia el saliente seleccionado.
+
+Este ajuste solo afecta a las conexiones entrantes; las conexiones internas siempre se interrumpen.

@@ -1,0 +1,53 @@
+---
+title: URLTest
+---
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "urltest",
+  "tag": "auto",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "url": "",
+  "interval": "",
+  "tolerance": 0,
+  "idle_timeout": "",
+  "interrupt_exist_connections": false
+}
+```
+
+### Alanlar [#fields]
+
+#### outbounds
+
+**Zorunlu**
+
+Sınanacak giden bağlantı etiketlerinin listesi.
+
+#### url
+
+Sınanacak URL. Boş bırakılırsa `https://www.gstatic.com/generate_204` kullanılır.
+
+#### interval
+
+Sınama aralığı. Boş bırakılırsa `3m` kullanılır.
+
+#### tolerance
+
+Milisaniye cinsinden sınama toleransı. Boş bırakılırsa `50` kullanılır.
+
+#### idle_timeout
+
+Boşta kalma zaman aşımı. Boş bırakılırsa `30m` kullanılır.
+
+#### interrupt_exist_connections
+
+Seçili giden bağlantı değiştiğinde mevcut bağlantıları keser.
+
+Bu ayardan yalnızca gelen bağlantılar etkilenir; dâhilî bağlantılar her zaman kesilir.

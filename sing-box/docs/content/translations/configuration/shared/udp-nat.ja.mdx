@@ -1,0 +1,69 @@
+---
+title: UDP NATフィールド
+---
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+- ➕ [udp_mapping](#udp_mapping)
+- ➕ [udp_filtering](#udp_filtering)
+- ➕ [udp_nat_max](#udp_nat_max)
+
+</Callout>
+
+### 構造
+
+```json
+{
+  "udp_timeout": "5m",
+  "udp_mapping": "endpoint_independent",
+  "udp_filtering": "endpoint_independent",
+  "udp_nat_max": 0
+}
+```
+
+### フィールド
+
+#### udp_timeout
+
+UDP NATの有効期限。
+
+デフォルトでは`5m`が使用されます。
+
+#### udp_mapping
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+UDP NATのマッピング動作。
+
+| 値                           | 動作                                                                      |
+|------------------------------|-------------------------------------------------------------------------------|
+| `endpoint_independent`       | 同じ送信元アドレスとポートに対して、すべての宛先で同じマッピングを再利用します。 |
+| `address_dependent`          | 宛先アドレスごとに個別のマッピングを使用します。                          |
+| `address_and_port_dependent` | 宛先アドレスとポートの組み合わせごとに個別のマッピングを使用します。                 |
+
+デフォルトでは`endpoint_independent`が使用されます。
+
+#### udp_filtering
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+UDP NATのフィルタリング動作。
+
+| 値                           | 動作                                                                    |
+|------------------------------|-----------------------------------------------------------------------------|
+| `endpoint_independent`       | 任意のリモートエンドポイントからのパケットを受け入れます。                                    |
+| `address_dependent`          | パケットを送信したことのあるリモートアドレスからのパケットのみを受け入れます。  |
+| `address_and_port_dependent` | パケットを送信したことのあるリモートアドレスとポートからのパケットのみを受け入れます。 |
+
+デフォルトでは`endpoint_independent`が使用されます。
+
+#### udp_nat_max
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+UDP NATセッションの最大数。
+
+上限に達すると、最も長く使用されていないセッションが閉じられます。
+
+未設定または`0`の場合、iOSでは`4096`が使用されます。ほかのプラットフォームでは、総メモリ量に基づいて`4096`〜`16384`の値が選択されます。
+総メモリ量を検出できない場合は`16384`が使用されます。

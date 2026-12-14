@@ -1,0 +1,63 @@
+---
+title: VLESS
+---
+
+### रचना [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-in",
+
+  ... // लिसन फील्ड
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "flow": ""
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### लिसन फील्ड [#listen-fields]
+
+तपशीलांसाठी [लिसन फील्ड](/configuration/shared/listen/) पहा.
+
+### फील्ड [#fields]
+
+#### users
+
+**आवश्यक**
+
+VLESS वापरकर्ते.
+
+#### users.uuid
+
+**आवश्यक**
+
+VLESS वापरकर्ता id.
+
+#### users.flow
+
+VLESS उप-प्रोटोकॉल.
+
+उपलब्ध मूल्ये :
+
+* `xtls-rprx-vision`
+
+#### tls
+
+TLS कॉन्फिगरेशन, [TLS](/configuration/shared/tls/#inbound) पहा.
+
+#### multiplex
+
+तपशीलांसाठी [मल्टीप्लेक्स](/configuration/shared/multiplex/#inbound) पहा.
+
+#### transport
+
+V2Ray ट्रान्सपोर्ट कॉन्फिगरेशन, [V2Ray ट्रान्सपोर्ट](/configuration/shared/v2ray-transport/) पहा.

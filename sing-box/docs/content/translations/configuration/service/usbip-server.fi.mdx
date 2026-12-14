@@ -1,0 +1,76 @@
+---
+title: USB/IP-palvelin
+---
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+USB/IP-palvelinpalvelu vie paikallisia USB-laitteita [USB/IP](https://usbip.sourceforge.net/)-protokollan yli
+[USB/IP-asiakkaan](/configuration/service/usbip-client/) tai vakiomuotoisen USB/IP-asiakkaan tuotaviksi.
+
+Saatavilla Linuxissa, Windowsissa ja macOS:ssä (macOS edellyttää CGO-käännöstä, ja laitteiden vieminen
+edellyttää System Integrity Protectionin poistamista käytöstä). Ei saatavilla iOS:ssä.
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "usbip-server",
+
+  ... // Listen-kentät
+
+  "provider": "",
+  "devices": []
+}
+```
+
+### Listen-kentät [#listen-fields]
+
+Katso lisätietoja kohdasta [Listen-kentät](/configuration/shared/listen/).
+
+`listen_port` saa oletuksena arvon `3240`.
+
+### Kentät [#fields]
+
+#### provider
+
+Laitelähteen tarjoaja.
+
+- `default`: Vie paikalliset laitteet, jotka täsmäävät kenttään `devices`. Oletusarvo.
+- `dynamic`: Laitteet tarjotaan ajonaikaisesti [sing-box API](/configuration/service/api/) -asiakkaan kautta
+  määrityksen sijaan tuetuilla alustoilla: [macOS:n](/clients/apple/) ja [Androidin](/clients/android/)
+  graafisissa sing-box-asiakasohjelmissa sekä Chromium-pohjaisissa selaimissa
+  [sing-box Dashboardin](https://github.com/SagerNet/sing-box-dashboard) kanssa.
+
+<Callout type="info">
+
+`default`-tarjoaja on tuettu vain ajettaessa suoraan komentoriviltä Linuxissa, Windowsissa
+ja macOS:ssä, ja se edellyttää laajennettuja oikeuksia.
+
+</Callout>
+
+#### devices
+
+**Pakollinen** `default`-tarjoajalla.
+
+Luettelo laitetäsmäytyksistä, jotka valitsevat vietävät paikalliset USB-laitteet.
+
+Objektimuoto:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Objektikentät:
+
+- `bus_id`: USB-väylätunnus, esim. `1-2`.
+- `vendor_id`: USB-valmistajatunnus numerona.
+- `product_id`: USB-tuotetunnus numerona.
+- `serial`: Laitteen sarjanumero.
+
+Yhden objektin sisällä kaikkien määritettyjen kenttien on täsmättävä; useat objektit yhdistetään unionina. Vähintään
+yksi kenttä on pakollinen.

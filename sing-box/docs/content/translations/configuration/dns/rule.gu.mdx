@@ -1,0 +1,834 @@
+---
+title: DNS નિયમ
+---
+
+<Callout type="info" title="sing-box 1.15.0 માં ફેરફારો">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 માં ફેરફારો">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [preferred_by](#preferred_by)
+- ➕ [match_response](#match_response)
+- ⏳ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [response_rcode](#response_rcode)
+- ➕ [response_answer](#response_answer)
+- ➕ [response_ns](#response_ns)
+- ➕ [response_extra](#response_extra)
+- ➕ [package_name_regex](#package_name_regex)
+- ➕ [query_client_subnet](#query_client_subnet)
+- ➕ [query_dnssec](#query_dnssec)
+- ⚠️ [ip_version](#ip_version)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 માં ફેરફારો">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 માં ફેરફારો">
+
+- ➕ [ip_accept_any](#ip_accept_any)
+- ⏳ [outbound](#outbound)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 માં ફેરફારો">
+
+- ➕ [action](#action)
+- ⚠️ [server](#server)
+- ⚠️ [disable_cache](#disable_cache)
+- ⚠️ [rewrite_ttl](#rewrite_ttl)
+- ⚠️ [client_subnet](#client_subnet)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 માં ફેરફારો">
+
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.9.0 માં ફેરફારો">
+
+- ➕ [geoip](#geoip)
+- ➕ [ip_cidr](#ip_cidr)
+- ➕ [ip_is_private](#ip_is_private)
+- ➕ [client_subnet](#client_subnet)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 માં ફેરફારો">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### માળખું [#structure]
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "query_type": [
+          "A",
+          "HTTPS",
+          32768
+        ],
+        "query_client_subnet": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "query_dnssec": false,
+        "network": "tcp",
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "preferred_by": [
+          "local",
+          "ts-dns"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        "rule_set_ip_cidr_match_source": false,
+        "match_response": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "ip_accept_any": false,
+        "response_rcode": "",
+        "response_answer": [],
+        "response_ns": [],
+        "response_extra": [],
+        "invert": false,
+        "outbound": [
+          "direct"
+        ],
+        "action": "route",
+        "server": "local",
+
+        // અપ્રચલિત
+
+        "rule_set_ip_cidr_accept_empty": false,
+        "rule_set_ipcidr_match_source": false,
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ]
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "action": "route",
+        "server": "local"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+જ્યારે સામગ્રીમાં ફક્ત એક જ આઇટમ હોય, ત્યારે તમે JSON Array [] ટૅગ અવગણી શકો છો
+
+</Callout>
+
+### ડિફૉલ્ટ ફીલ્ડ [#default-fields]
+
+<Callout type="info">
+
+ડિફૉલ્ટ નિયમ નીચેના મૅચિંગ લૉજિકનો ઉપયોગ કરે છે :  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `ip_cidr` || `ip_is_private` || `ip_accept_any`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`અન્ય ફીલ્ડ`
+
+જ્યારે કોઈ રૂલ-સેટમાં `invert` વિના ફક્ત એક જ ડિફૉલ્ટ નિયમ હોય, ત્યારે ઉપરના લૉજિક મુજબ તેના ફીલ્ડ બહારના નિયમમાં ભળી ગયેલા ગણાય છે; નહીંતર, તેને `other field` તરીકે મૅચ કરવામાં આવે છે; અલગ અલગ રૂલ-સેટ હંમેશા OR અર્થ જાળવે છે.
+
+</Callout>
+
+#### inbound
+
+[ઇનબાઉન્ડ](/configuration/inbound/)ના ટૅગ.
+
+#### ip_version
+
+<Callout type="info" title="sing-box 1.14.0 માં ફેરફારો">
+
+આ ફીલ્ડ હવે ત્યારે પણ લાગુ પડે છે જ્યારે DNS નિયમ કોઈ ચોક્કસ DNS સર્વરને લક્ષ્ય ન કરતા
+આંતરિક ડોમેન રિઝોલ્યુશનમાંથી મૅચ થાય છે, જેમ કે `server` સેટ કર્યા વિનાની
+[`resolve`](/configuration/route/rule_action/#resolve) રૂટ નિયમ ઍક્શન.
+[માઇગ્રેશન](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules) જુઓ.
+
+આ ફીલ્ડ સેટ કરવાથી એ જ DNS કૉન્ફિગરેશનમાં આ DNS નિયમ DNS નિયમોના લેગસી ઍડ્રેસ ફિલ્ટર ફીલ્ડ,
+લેગસી `strategy` DNS નિયમ ઍક્શન વિકલ્પ અને લેગસી `rule_set_ip_cidr_accept_empty` DNS નિયમ આઇટમ સાથે
+અસંગત બને છે. ઍડ્રેસ-આધારિત ફિલ્ટરિંગ સાથે જોડવા માટે,
+[`evaluate`](/configuration/dns/rule_action/#evaluate) ઍક્શન અને [`match_response`](#match_response) વાપરો.
+
+</Callout>
+
+4 (A DNS ક્વેરી) અથવા 6 (AAAA DNS ક્વેરી).
+
+ખાલી હોય તો કોઈ મર્યાદા નથી.
+
+#### query_type
+
+<Callout type="info" title="sing-box 1.14.0 માં ફેરફારો">
+
+આ ફીલ્ડ હવે ત્યારે પણ લાગુ પડે છે જ્યારે DNS નિયમ કોઈ ચોક્કસ DNS સર્વરને લક્ષ્ય ન કરતા
+આંતરિક ડોમેન રિઝોલ્યુશનમાંથી મૅચ થાય છે, જેમ કે `server` સેટ કર્યા વિનાની
+[`resolve`](/configuration/route/rule_action/#resolve) રૂટ નિયમ ઍક્શન.
+[માઇગ્રેશન](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules) જુઓ.
+
+આ ફીલ્ડ સેટ કરવાથી એ જ DNS કૉન્ફિગરેશનમાં આ DNS નિયમ DNS નિયમોના લેગસી ઍડ્રેસ ફિલ્ટર ફીલ્ડ,
+લેગસી `strategy` DNS નિયમ ઍક્શન વિકલ્પ અને લેગસી `rule_set_ip_cidr_accept_empty` DNS નિયમ આઇટમ સાથે
+અસંગત બને છે. ઍડ્રેસ-આધારિત ફિલ્ટરિંગ સાથે જોડવા માટે,
+[`evaluate`](/configuration/dns/rule_action/#evaluate) ઍક્શન અને [`match_response`](#match_response) વાપરો.
+
+</Callout>
+
+DNS ક્વેરીનો પ્રકાર. મૂલ્યો પૂર્ણાંક અથવા પ્રકારના નામની સ્ટ્રિંગ હોઈ શકે છે.
+
+#### query_client_subnet
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+ક્વેરીમાંના `edns0-subnet` OPT વધારાના રેકૉર્ડ (EDNS Client Subnet)ને મૅચ કરો.
+
+યાદીમાંનો પ્રીફિક્સ ત્યારે જ મૅચ થાય છે જ્યારે તે મળેલા ક્લાયન્ટ સબનેટ કરતાં વધુ ચોક્કસ ન હોય અને તેનો ઍડ્રેસ સમાવતો હોય.
+
+જો મૂલ્ય પ્રીફિક્સને બદલે IP ઍડ્રેસ હોય, તો `/32` અથવા `/128` આપમેળે ઉમેરાશે.
+
+#### query_dnssec
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+DNSSEC OK (`DO`) બિટ સેટ હોય તેવી ક્વેરી મૅચ કરો.
+
+#### network
+
+`tcp` અથવા `udp`.
+
+#### auth_user
+
+યુઝરનેમ, વિગતો માટે દરેક ઇનબાઉન્ડ જુઓ.
+
+#### protocol
+
+સ્નિફ કરેલો પ્રોટોકૉલ, વિગતો માટે [સ્નિફ](/configuration/route/sniff/) જુઓ.
+
+#### domain
+
+પૂરું ડોમેન મૅચ કરો.
+
+#### domain_suffix
+
+ડોમેન સફિક્સ મૅચ કરો.
+
+#### domain_keyword
+
+કીવર્ડ વડે ડોમેન મૅચ કરો.
+
+#### domain_regex
+
+રેગ્યુલર એક્સપ્રેશન વડે ડોમેન મૅચ કરો.
+
+#### geosite
+
+<Callout type="error" title="sing-box 1.8.0 માં અપ્રચલિત">
+
+Geosite અપ્રચલિત છે અને sing-box 1.12.0 માં દૂર કરવામાં આવશે, [માઇગ્રેશન](/migration/#migrate-geosite-to-rule-sets) જુઓ.
+
+</Callout>
+
+geosite મૅચ કરો.
+
+#### source_geoip
+
+<Callout type="error" title="sing-box 1.8.0 માં અપ્રચલિત">
+
+GeoIP અપ્રચલિત છે અને sing-box 1.12.0 માં દૂર કરવામાં આવશે, [માઇગ્રેશન](/migration/#migrate-geoip-to-rule-sets) જુઓ.
+
+</Callout>
+
+સોર્સ geoip મૅચ કરો.
+
+#### source_ip_cidr
+
+સોર્સ IP CIDR મૅચ કરો.
+
+#### source_ip_is_private
+
+નૉન-પબ્લિક સોર્સ IP મૅચ કરો.
+
+#### source_port
+
+સોર્સ પોર્ટ મૅચ કરો.
+
+#### source_port_range
+
+સોર્સ પોર્ટ રેન્જ મૅચ કરો.
+
+#### port
+
+પોર્ટ મૅચ કરો.
+
+#### port_range
+
+પોર્ટ રેન્જ મૅચ કરો.
+
+#### process_name
+
+<Callout type="info">
+
+ફક્ત Linux, Windows અને macOS પર સમર્થિત.
+
+</Callout>
+
+પ્રોસેસનું નામ મૅચ કરો.
+
+#### process_path
+
+<Callout type="info">
+
+ફક્ત Linux, Windows અને macOS પર સમર્થિત.
+
+</Callout>
+
+પ્રોસેસ પાથ મૅચ કરો.
+
+#### process_path_regex
+
+<Callout type="info">
+
+ફક્ત Linux, Windows અને macOS પર સમર્થિત.
+
+</Callout>
+
+રેગ્યુલર એક્સપ્રેશન વડે પ્રોસેસ પાથ મૅચ કરો.
+
+#### package_name
+
+Android પૅકેજનું નામ મૅચ કરો.
+
+#### package_name_regex
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+રેગ્યુલર એક્સપ્રેશન વડે Android પૅકેજનું નામ મૅચ કરો.
+
+#### user
+
+<Callout type="info">
+
+ફક્ત Linux પર સમર્થિત.
+
+</Callout>
+
+યુઝર નેમ મૅચ કરો.
+
+#### user_id
+
+<Callout type="info">
+
+ફક્ત Linux પર સમર્થિત.
+
+</Callout>
+
+યુઝર ID મૅચ કરો.
+
+#### clash_mode
+
+Clash મોડ મૅચ કરો.
+
+#### network_type
+
+<Callout type="info">
+
+ફક્ત Android અને Apple પ્લેટફૉર્મ પરના ગ્રાફિકલ ક્લાયન્ટમાં સમર્થિત.
+
+</Callout>
+
+નેટવર્કનો પ્રકાર મૅચ કરો.
+
+ઉપલબ્ધ મૂલ્યો : `wifi`, `cellular`, `ethernet` અને `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+ફક્ત Android અને Apple પ્લેટફૉર્મ પરના ગ્રાફિકલ ક્લાયન્ટમાં સમર્થિત.
+
+</Callout>
+
+જો નેટવર્ક મીટર્ડ (Android પર) અથવા ખર્ચાળ ગણાતું હોય, જેમ કે સેલ્યુલર
+અથવા પર્સનલ હૉટસ્પૉટ (Apple પ્લેટફૉર્મ પર), તો મૅચ કરો.
+
+#### network_is_constrained
+
+<Callout type="info">
+
+ફક્ત Apple પ્લેટફૉર્મ પરના ગ્રાફિકલ ક્લાયન્ટમાં સમર્થિત.
+
+</Callout>
+
+જો નેટવર્ક લો ડેટા મોડમાં હોય તો મૅચ કરો.
+
+#### interface_address
+
+<Callout type="info">
+
+ફક્ત Linux, Windows અને macOS પર સમર્થિત.
+
+</Callout>
+
+ઇન્ટરફેસ ઍડ્રેસ મૅચ કરો.
+
+#### network_interface_address
+
+<Callout type="info">
+
+ફક્ત Android અને Apple પ્લેટફૉર્મ પરના ગ્રાફિકલ ક્લાયન્ટમાં સમર્થિત.
+
+</Callout>
+
+નેટવર્ક ઇન્ટરફેસ (મૂલ્યો `network_type` જેવાં જ)નો ઍડ્રેસ મૅચ કરો.
+
+#### default_interface_address
+
+<Callout type="info">
+
+ફક્ત Linux, Windows અને macOS પર સમર્થિત.
+
+</Callout>
+
+ડિફૉલ્ટ ઇન્ટરફેસ ઍડ્રેસ મૅચ કરો.
+
+#### source_mac_address
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+<Callout type="info">
+
+ફક્ત Linux, macOS પર, અથવા Android અને macOS પરના ગ્રાફિકલ ક્લાયન્ટમાં સમર્થિત. સેટઅપ માટે [નેબર રિઝોલ્યુશન](/configuration/shared/neighbor/) જુઓ.
+
+</Callout>
+
+સોર્સ ડિવાઇસનો MAC ઍડ્રેસ મૅચ કરો.
+
+#### source_hostname
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+<Callout type="info">
+
+ફક્ત Linux, macOS પર, અથવા Android અને macOS પરના ગ્રાફિકલ ક્લાયન્ટમાં સમર્થિત. સેટઅપ માટે [નેબર રિઝોલ્યુશન](/configuration/shared/neighbor/) જુઓ.
+
+</Callout>
+
+DHCP લીઝમાંથી સોર્સ ડિવાઇસનું હોસ્ટનેમ મૅચ કરો.
+
+#### preferred_by
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+ઉલ્લેખિત DNS સર્વરના પસંદગીના ડોમેન મૅચ કરો.
+
+| પ્રકાર | મૅચ |
+|---|---|
+| `hosts`       | પૂર્વનિર્ધારિત એન્ટ્રી અને hosts ફાઇલોમાંની એન્ટ્રી મૅચ કરો |
+| `local`       | hosts એન્ટ્રી, નેબર-રિઝૉલ્વ્ડ હોસ્ટ અને mDNS લોકલ ડોમેન મૅચ કરો |
+| `mdns`        | mDNS લોકલ ડોમેન (`*.local.` અને IPv4/IPv6 link-local રિવર્સ ઝોન) મૅચ કરો |
+| `tailscale`   | MagicDNS હોસ્ટ અને DNS રૂટ સફિક્સ મૅચ કરો |
+| `openvpn`     | VPN સર્વર દ્વારા પુશ કરાયેલા split DNS અને સર્ચ ડોમેન મૅચ કરો |
+| `openconnect` | VPN સર્વર દ્વારા પુશ કરાયેલા split DNS અને સર્ચ ડોમેન મૅચ કરો |
+| `ikev2`       | VPN સર્વર દ્વારા પુશ કરાયેલા split DNS ડોમેન મૅચ કરો |
+| `resolved`    | systemd-resolved લિંકના split DNS અને સર્ચ ડોમેન મૅચ કરો |
+
+#### dns_server_address
+
+<Callout type="info" title="sing-box 1.15.0 થી" />
+
+ઉલ્લેખિત DNS સર્વરના સર્વર ઍડ્રેસ મૅચ કરો.
+
+| પ્રકાર | મૅચ |
+|---|---|
+| `local`       | સિસ્ટમ DNS સર્વર મૅચ કરો |
+| `dhcp`        | DHCPમાંથી મળેલા DNS સર્વર મૅચ કરો |
+| `resolved`    | systemd-resolved લિંકના DNS સર્વર મૅચ કરો |
+| `tailscale`   | tailnetના DNS રિઝૉલ્વર મૅચ કરો |
+| `openvpn`     | VPN સર્વર દ્વારા પુશ કરાયેલા DNS સર્વર મૅચ કરો |
+| `openconnect` | VPN સર્વર દ્વારા પુશ કરાયેલા DNS સર્વર મૅચ કરો |
+| `ikev2`       | VPN સર્વર દ્વારા પુશ કરાયેલા DNS સર્વર મૅચ કરો |
+
+#### dns_search_domain
+
+<Callout type="info" title="sing-box 1.15.0 થી" />
+
+ઉલ્લેખિત DNS સર્વરના સર્ચ ડોમેન મૅચ કરો.
+
+| પ્રકાર | મૅચ |
+|---|---|
+| `local`       | સિસ્ટમ સર્ચ ડોમેન મૅચ કરો |
+| `dhcp`        | DHCPમાંથી મળેલા સર્ચ ડોમેન મૅચ કરો |
+| `resolved`    | systemd-resolved લિંકના સર્ચ ડોમેન મૅચ કરો |
+| `tailscale`   | tailnetના સર્ચ ડોમેન મૅચ કરો |
+| `openvpn`     | VPN સર્વર દ્વારા પુશ કરાયેલા સર્ચ ડોમેન મૅચ કરો |
+| `openconnect` | VPN સર્વર દ્વારા પુશ કરાયેલા સર્ચ ડોમેન મૅચ કરો |
+| `ikev2`       | VPN સર્વર દ્વારા પુશ કરાયેલા split DNS ડોમેન મૅચ કરો |
+
+#### wifi_ssid
+
+<Callout type="info">
+
+ફક્ત Android અને Apple પ્લેટફૉર્મ પરના ગ્રાફિકલ ક્લાયન્ટમાં અથવા Linux પર સમર્થિત.
+
+</Callout>
+
+WiFi SSID મૅચ કરો.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+ફક્ત Android અને Apple પ્લેટફૉર્મ પરના ગ્રાફિકલ ક્લાયન્ટમાં અથવા Linux પર સમર્થિત.
+
+</Callout>
+
+WiFi BSSID મૅચ કરો.
+
+#### rule_set
+
+[રૂલ-સેટ](/configuration/route/#rule_set) મૅચ કરો.
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="sing-box 1.10.0 માં અપ્રચલિત">
+
+`rule_set_ipcidr_match_source`નું નામ બદલીને `rule_set_ip_cidr_match_source` કરવામાં આવ્યું છે અને તે sing-box 1.11.0 માં દૂર કરવામાં આવશે.
+
+</Callout>
+
+રૂલ-સેટમાંની `ip_cidr` નિયમ આઇટમને સોર્સ IP સાથે મૅચ કરાવો.
+
+#### rule_set_ip_cidr_match_source
+
+રૂલ-સેટમાંની `ip_cidr` નિયમ આઇટમને સોર્સ IP સાથે મૅચ કરાવો.
+
+#### match_response
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+રિસ્પૉન્સ-આધારિત મૅચિંગ સક્ષમ કરો. સક્ષમ હોય ત્યારે, આ નિયમ ફક્ત મૂળ ક્વેરી સાથે મૅચ કરવાને બદલે
+મૂલ્યાંકિત રિસ્પૉન્સ સાથે મૅચ કરે છે (જે અગાઉની [`evaluate`](/configuration/dns/rule_action/#evaluate) ઍક્શન દ્વારા સેટ થાય છે).
+
+`true` અથવા કોઈ `evaluate` ઍક્શનનો `tag`: `true` હોય તો `tag` વિનાની સૌથી તાજેતરની `evaluate` ઍક્શનના
+રિસ્પૉન્સ સાથે મૅચ કરે છે; ટૅગ હોય તો તે ટૅગવાળી `evaluate` ઍક્શનના રિસ્પૉન્સ સાથે મૅચ કરે છે.
+
+મૂલ્યાંકિત રિસ્પૉન્સ પછીની [`respond`](/configuration/dns/rule_action/#respond) ઍક્શન દ્વારા સીધો પરત પણ કરી શકાય છે;
+`match_response` ટૅગવાળા નિયમમાં, `respond` ટૅગ કરેલો રિસ્પૉન્સ પરત કરે છે.
+
+રિસ્પૉન્સ મૅચ ફીલ્ડ (`response_rcode`, `response_answer`, `response_ns`, `response_extra`) માટે આવશ્યક.
+`evaluate` અથવા રિસ્પૉન્સ મૅચ ફીલ્ડ સાથે વપરાય ત્યારે `ip_cidr`, `ip_is_private` અને `ip_accept_any` માટે પણ આવશ્યક.
+
+#### ip_accept_any
+
+જ્યારે DNS ક્વેરી રિસ્પૉન્સમાં ઓછામાં ઓછો એક ઍડ્રેસ હોય ત્યારે મૅચ કરો.
+
+#### invert
+
+મૅચનું પરિણામ ઉલટાવો.
+
+#### outbound
+
+<Callout type="error" title="sing-box 1.12.0 માં અપ્રચલિત">
+
+`outbound` નિયમ આઇટમ અપ્રચલિત છે અને sing-box 1.14.0 માં દૂર કરવામાં આવશે, [માઇગ્રેશન](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver) જુઓ.
+
+</Callout>
+
+આઉટબાઉન્ડ મૅચ કરો.
+
+કોઈપણ આઉટબાઉન્ડ મૅચ કરવા માટે મૂલ્ય તરીકે `any` વાપરી શકાય છે.
+
+#### action
+
+**આવશ્યક**
+
+વિગતો માટે [DNS નિયમ ઍક્શન](/configuration/dns/rule_action/) જુઓ.
+
+#### server
+
+<Callout type="error" title="sing-box 1.11.0 માં અપ્રચલિત">
+
+[DNS નિયમ ઍક્શન](/configuration/dns/rule_action/#route)માં ખસેડાયું.
+
+</Callout>
+
+#### disable_cache
+
+<Callout type="error" title="sing-box 1.11.0 માં અપ્રચલિત">
+
+[DNS નિયમ ઍક્શન](/configuration/dns/rule_action/#route)માં ખસેડાયું.
+
+</Callout>
+
+#### rewrite_ttl
+
+<Callout type="error" title="sing-box 1.11.0 માં અપ્રચલિત">
+
+[DNS નિયમ ઍક્શન](/configuration/dns/rule_action/#route)માં ખસેડાયું.
+
+</Callout>
+
+#### client_subnet
+
+<Callout type="error" title="sing-box 1.11.0 માં અપ્રચલિત">
+
+[DNS નિયમ ઍક્શન](/configuration/dns/rule_action/#route)માં ખસેડાયું.
+
+</Callout>
+
+### લેગસી ઍડ્રેસ ફિલ્ટર ફીલ્ડ [#legacy-address-filter-fields]
+
+<Callout type="error" title="sing-box 1.14.0 માં અપ્રચલિત">
+
+લેગસી ઍડ્રેસ ફિલ્ટર ફીલ્ડ અપ્રચલિત છે અને sing-box 1.16.0 માં દૂર કરવામાં આવશે,
+[માઇગ્રેશન](/migration/#migrate-address-filter-fields-to-response-matching) જુઓ.
+
+</Callout>
+
+ફક્ત ઍડ્રેસ રિક્વેસ્ટ (A/AAAA/HTTPS) માટે અસરકારક. જ્યારે ક્વેરીનાં પરિણામો ઍડ્રેસ ફિલ્ટરિંગ નિયમ આઇટમ સાથે મૅચ ન થાય, ત્યારે વર્તમાન નિયમ છોડી દેવામાં આવશે.
+
+<Callout type="info">
+
+સમાવિષ્ટ રૂલ-સેટમાંની `ip_cidr` આઇટમ પણ ઍડ્રેસ ફિલ્ટરિંગ ફીલ્ડ તરીકે અસરકારક બને છે.
+
+</Callout>
+
+<Callout type="info">
+
+પરિણામો કૅશ કરવા માટે `experimental.cache_file.store_rdrc` સક્ષમ કરો.
+
+</Callout>
+
+#### geoip
+
+<Callout type="error" title="sing-box 1.12.0 માં દૂર કરાયું">
+
+GeoIP sing-box 1.8.0 માં અપ્રચલિત થયું અને sing-box 1.12.0 માં દૂર કરાયું, [માઇગ્રેશન](/migration/#migrate-geoip-to-rule-sets) જુઓ.
+
+</Callout>
+
+ક્વેરી રિસ્પૉન્સ સાથે GeoIP મૅચ કરો.
+
+#### ip_cidr
+
+ક્વેરી રિસ્પૉન્સ સાથે IP CIDR મૅચ કરો.
+
+લેગસી ઍડ્રેસ ફિલ્ટર ફીલ્ડ તરીકે અપ્રચલિત. તેના બદલે `match_response` સાથે વાપરો,
+[માઇગ્રેશન](/migration/#migrate-address-filter-fields-to-response-matching) જુઓ.
+
+#### ip_is_private
+
+ક્વેરી રિસ્પૉન્સ સાથે પ્રાઇવેટ IP મૅચ કરો.
+
+લેગસી ઍડ્રેસ ફિલ્ટર ફીલ્ડ તરીકે અપ્રચલિત. તેના બદલે `match_response` સાથે વાપરો,
+[માઇગ્રેશન](/migration/#migrate-address-filter-fields-to-response-matching) જુઓ.
+
+#### rule_set_ip_cidr_accept_empty
+
+<Callout type="error" title="sing-box 1.14.0 માં અપ્રચલિત">
+
+`rule_set_ip_cidr_accept_empty` અપ્રચલિત છે અને sing-box 1.16.0 માં દૂર કરવામાં આવશે,
+[માઇગ્રેશન](/migration/#migrate-address-filter-fields-to-response-matching) જુઓ.
+
+</Callout>
+
+રૂલ-સેટમાંના `ip_cidr` નિયમોને ખાલી ક્વેરી રિસ્પૉન્સ સ્વીકારવા દો.
+
+### રિસ્પૉન્સ મૅચ ફીલ્ડ [#response-match-fields]
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+મૂલ્યાંકિત રિસ્પૉન્સ માટેના મૅચ ફીલ્ડ. આ માટે `match_response`ને `true` પર સેટ કરવું
+અને રિસ્પૉન્સ ભરવા માટે [`evaluate`](/configuration/dns/rule_action/#evaluate) ઍક્શનવાળો અગાઉનો નિયમ જરૂરી છે.
+
+તે મૂલ્યાંકિત રિસ્પૉન્સ પછીની [`respond`](/configuration/dns/rule_action/#respond) ઍક્શન દ્વારા સીધો પરત પણ કરી શકાય છે.
+
+#### response_rcode
+
+DNS રિસ્પૉન્સ કોડ મૅચ કરો.
+
+સ્વીકાર્ય મૂલ્યો [પૂર્વનિર્ધારિત ઍક્શન rcode](/configuration/dns/rule_action/#rcode) જેવાં જ છે.
+
+#### response_answer
+
+DNS answer રેકૉર્ડ મૅચ કરો.
+
+રેકૉર્ડ ફૉર્મેટ [પૂર્વનિર્ધારિત ઍક્શન answer](/configuration/dns/rule_action/#answer) જેવું જ છે.
+
+#### response_ns
+
+DNS નેમ સર્વર રેકૉર્ડ મૅચ કરો.
+
+રેકૉર્ડ ફૉર્મેટ [પૂર્વનિર્ધારિત ઍક્શન ns](/configuration/dns/rule_action/#ns) જેવું જ છે.
+
+#### response_extra
+
+DNS extra રેકૉર્ડ મૅચ કરો.
+
+રેકૉર્ડ ફૉર્મેટ [પૂર્વનિર્ધારિત ઍક્શન extra](/configuration/dns/rule_action/#extra) જેવું જ છે.
+
+### લૉજિકલ ફીલ્ડ [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+`and` અથવા `or`
+
+#### rules
+
+સમાવિષ્ટ નિયમો.

@@ -1,0 +1,44 @@
+---
+title: JSON Schema
+---
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+sing-box stellt ein JSON Schema (Draft 2020-12) für Konfigurationsdateien bereit.
+Kompatible Editoren können es für Autovervollständigung und Validierung nutzen.
+
+### Struktur [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json"
+}
+```
+
+### Felder [#fields]
+
+#### $schema
+
+Die Schema-URI, die von kompatiblen Editoren verwendet wird.
+
+Das mit dieser Dokumentation veröffentlichte Schema ist verfügbar unter
+[sing-box.sagernet.org/schema.json](https://sing-box.sagernet.org/schema.json).
+
+### Generieren [#generate]
+
+Mit dem folgenden Befehl generierst du ein Schema, das zur installierten Binärdatei passt:
+
+```bash
+sing-box schema -o schema.json
+```
+
+Ohne `--output` wird das Schema in die Standardausgabe geschrieben.
+Das generierte Schema spiegelt die im aktuellen Build enthaltenen Funktionen wider.
+
+Anschließend kannst du in einer Konfigurationsdatei auf das lokale Schema verweisen:
+
+```json
+{
+  "$schema": "./schema.json"
+}
+```

@@ -1,0 +1,776 @@
+---
+title: Tun
+---
+
+<Callout type="info" title="تغییرات در sing-box 1.15.0">
+
+- ➕ [multi_queue](#multi_queue)
+- ⏳ [stack](#stack)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.14.0">
+
+- ➕ [include_mac_address](#include_mac_address)
+- ➕ [exclude_mac_address](#exclude_mac_address)
+- ➕ [dns_mode](#dns_mode)
+- ➕ [dns_address](#dns_address)
+- ➕ [netns](#netns)
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.13.3">
+
+- ⚠️ [strict_route](#strict_route)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.13.0">
+
+- ➕ [auto_redirect_reset_mark](#auto_redirect_reset_mark)
+- ➕ [auto_redirect_nfqueue](#auto_redirect_nfqueue)
+- ➕ [exclude_mptcp](#exclude_mptcp)
+- ➕ [auto_redirect_iproute2_fallback_rule_index](#auto_redirect_iproute2_fallback_rule_index)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.12.0">
+
+- ➕ [loopback_address](#loopback_address)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.11.0">
+
+- 🗑️ [gso](#gso)
+- ⚠️ [route_address_set](#route_address_set)
+- ⚠️ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.10.0">
+
+- ➕ [address](#address)
+- ⏳ [inet4_address](#inet4_address)
+- ⏳ [inet6_address](#inet6_address)
+- ➕ [route_address](#route_address)
+- ⏳ [inet4_route_address](#inet4_route_address)
+- ⏳ [inet6_route_address](#inet6_route_address)
+- ➕ [route_exclude_address](#route_exclude_address)
+- ⏳ [inet4_route_exclude_address](#inet4_route_exclude_address)
+- ⏳ [inet6_route_exclude_address](#inet6_route_exclude_address)
+- ➕ [iproute2_table_index](#iproute2_table_index)
+- ➕ [iproute2_rule_index](#iproute2_rule_index)
+- ➕ [auto_redirect](#auto_redirect)
+- ➕ [auto_redirect_input_mark](#auto_redirect_input_mark)
+- ➕ [auto_redirect_output_mark](#auto_redirect_output_mark)
+- ➕ [route_address_set](#route_address_set)
+- ➕ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.9.0">
+
+- ➕ [platform.http_proxy.bypass_domain](#platformhttp_proxybypass_domain)
+- ➕ [platform.http_proxy.match_domain](#platformhttp_proxymatch_domain)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.8.0">
+
+- ➕ [gso](#gso)
+- ⚠️ [stack](#stack)
+
+</Callout>
+
+<Callout type="info">
+
+فقط در Linux، Windows و macOS پشتیبانی می‌شود.
+
+</Callout>
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "tun",
+  "tag": "tun-in",
+  "interface_name": "tun0",
+  "netns": "",
+  "address": [
+    "172.18.0.1/30",
+    "fdfe:dcba:9876::1/126"
+  ],
+  "mtu": 9000,
+  "dns_mode": "hijack",
+  "dns_address": [
+    "172.18.0.2",
+    "fdfe:dcba:9876::2"
+  ],
+  "auto_route": true,
+  "iproute2_table_index": 2022,
+  "iproute2_rule_index": 9000,
+  "auto_redirect": true,
+  "auto_redirect_input_mark": "0x2023",
+  "auto_redirect_output_mark": "0x2024",
+  "auto_redirect_reset_mark": "0x2025",
+  "auto_redirect_nfqueue": 100,
+  "auto_redirect_iproute2_fallback_rule_index": 32768,
+  "exclude_mptcp": false,
+  "loopback_address": [
+    "10.7.0.1"
+  ],
+  "strict_route": true,
+  "route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1",
+    "::/1",
+    "8000::/1"
+  ],
+  "route_exclude_address": [
+    "192.168.0.0/16",
+    "fc00::/7"
+  ],
+  "route_address_set": [
+    "geoip-cloudflare"
+  ],
+  "route_exclude_address_set": [
+    "geoip-cn"
+  ],
+  "endpoint_independent_nat": false,
+
+  ... // فیلدهای UDP NAT
+
+  "multi_queue": false,
+  "include_interface": [
+    "lan0"
+  ],
+  "exclude_interface": [
+    "lan1"
+  ],
+  "include_uid": [
+    0
+  ],
+  "include_uid_range": [
+    "1000:99999"
+  ],
+  "exclude_uid": [
+    1000
+  ],
+  "exclude_uid_range": [
+    "1000:99999"
+  ],
+  "include_android_user": [
+    0,
+    10
+  ],
+  "include_package": [
+    "com.android.chrome"
+  ],
+  "exclude_package": [
+    "com.android.captiveportallogin"
+  ],
+  "include_mac_address": [
+    "00:11:22:33:44:55"
+  ],
+  "exclude_mac_address": [
+    "66:77:88:99:aa:bb"
+  ],
+  "platform": {
+    "http_proxy": {
+      "enabled": false,
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "bypass_domain": [],
+      "match_domain": []
+    }
+  },
+  // منسوخ‌شده
+  "stack": "system",
+  "gso": false,
+  "inet4_address": [
+    "172.19.0.1/30"
+  ],
+  "inet6_address": [
+    "fdfe:dcba:9876::1/126"
+  ],
+  "inet4_route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1"
+  ],
+  "inet6_route_address": [
+    "::/1",
+    "8000::/1"
+  ],
+  "inet4_route_exclude_address": [
+    "192.168.0.0/16"
+  ],
+  "inet6_route_exclude_address": [
+    "fc00::/7"
+  ]
+}
+```
+
+<Callout type="info">
+
+وقتی محتوا فقط یک آیتم است، می‌توانید نشانهٔ آرایهٔ JSON یعنی [] را حذف کنید
+
+</Callout>
+
+<Callout type="warn">
+
+اگر tun در حالت بدون دسترسی ویژه اجرا شود، نشانی‌ها و MTU به‌طور خودکار پیکربندی نمی‌شوند؛ لطفاً از درستی تنظیمات اطمینان حاصل کنید.
+
+</Callout>
+
+### فیلدها [#fields]
+
+#### interface_name
+
+نام دستگاه مجازی؛ اگر خالی باشد به‌طور خودکار انتخاب می‌شود.
+
+#### netns
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+<Callout type="info">
+
+فقط در Linux پشتیبانی می‌شود.
+
+</Callout>
+
+رابط tun را در فضای نام شبکهٔ مشخص‌شده ایجاد می‌کند؛ مقدار می‌تواند نام، مسیر یا tag یک
+[فضای نام شبکه](/configuration/network-namespace/) باشد.
+
+در صورت تنظیم، `auto_route` و `auto_redirect` درون این فضای نام عمل می‌کنند و اگر مالک فضای نام کاربر فعلی باشد،
+به دسترسی root نیازی نیست.
+
+با `platform` تداخل دارد.
+
+#### address
+
+پیشوند IPv4 و IPv6 برای رابط tun.
+
+#### inet4_address
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.10.0">
+
+`inet4_address` در `address` ادغام شده است و در sing-box 1.12.0 حذف خواهد شد.
+
+</Callout>
+
+پیشوند IPv4 برای رابط tun.
+
+#### inet6_address
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.10.0">
+
+`inet6_address` در `address` ادغام شده است و در sing-box 1.12.0 حذف خواهد شد.
+
+</Callout>
+
+پیشوند IPv6 برای رابط tun.
+
+#### mtu
+
+بیشینهٔ واحد انتقال (MTU).
+
+#### dns_mode
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+نحوهٔ رسیدگی به DNS روی رابط TUN.
+
+| حالت       | توضیح                                                                                                                                                      |
+|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `disabled` | DNS بومی را پیکربندی نمی‌کند و ترافیک DNS را ربایش نمی‌کند.                                                                                                 |
+| `native`   | در صورت امکان DNS بومی رابط را روی سکو تنظیم می‌کند: DNS هر رابط در Windows و سکوهای Apple، و DNS رابط در `systemd-resolved` روی Linux.   |
+| `hijack`   | مانند `native`، به‌همراه ربایش پورت 53 که در ادامه توضیح داده شده است.                                                                                       |
+
+وقتی [`auto_route`](#auto_route) فعال باشد، به‌طور پیش‌فرض از `hijack` استفاده می‌شود؛ در غیر این صورت به‌طور پیش‌فرض از `disabled` استفاده می‌شود.
+
+`hijack` موارد زیر را به `native` می‌افزاید:
+
+*در Linux*: DNSای که خود میزبان به نشانی‌های روی رابط‌های خودش می‌فرستد
+(مانند `127.0.0.53` یا IP سمت LAN میزبان) ربایش نمی‌شود.
+
+- بدون `auto_redirect`، ترافیک پورت 53 به زیرشبکه‌های مستقیماً متصل
+  نیز از طریق TUN مسیریابی می‌شود. DNSای که دستگاه‌های دیگر به نشانی‌های روی
+  رابط‌های میزبان می‌فرستند (مانند کلاینت‌های LAN که IP سمت LAN دروازه را به‌عنوان
+  سرور DNS خود استفاده می‌کنند) ربایش نمی‌شود.
+- با `auto_redirect`، ترافیک پورت 53 به
+  [`dns_address`](#dns_address) هدایت می‌شود، از جمله DNSای که دستگاه‌های دیگر به
+  نشانی‌های روی رابط‌های میزبان می‌فرستند.
+
+*در Windows با [`strict_route`](#strict_route)*: ترافیک پورت 53 که از
+رابط‌هایی غیر از TUN عبور می‌کند مسدود می‌شود.
+
+#### dns_address
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+فهرست نشانی‌های سرور DNS مورد استفادهٔ [`dns_mode`](#dns_mode).
+
+اگر تنظیم نشود، نشانی بعد از نخستین مدخل IPv4 و IPv6 در
+[`address`](#address) استفاده می‌شود و اتصال‌ها به آن به‌عنوان کنش مسیریابی
+[`hijack-dns`](/configuration/route/rule_action/#hijack-dns) رسیدگی می‌شوند.
+
+در صورت تنظیم، یک قانون مسیریابی [`hijack-dns`](/configuration/route/rule_action/#hijack-dns)
+پیکربندی کنید تا ترافیک DNS به این نشانی‌ها رسیدگی شود.
+
+#### gso
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.11.0">
+
+GSO هیچ مزیتی برای سناریوهای پراکسی شفاف ندارد، منسوخ شده است و دیگر کار نمی‌کند، و در sing-box 1.12.0 حذف خواهد شد.
+
+</Callout>
+
+<Callout type="info">
+
+فقط در Linux با `auto_route` فعال پشتیبانی می‌شود.
+
+</Callout>
+
+فعال کردن generic segmentation offload ‏(GSO).
+
+#### auto_route
+
+تنظیم مسیر پیش‌فرض به Tun.
+
+<Callout type="info">
+
+برای جلوگیری از حلقهٔ ترافیک، `route.auto_detect_interface` یا `route.default_interface` یا `outbound.bind_interface` را تنظیم کنید
+
+</Callout>
+
+<Callout type="info" title="استفاده همراه با VPN در Android">
+
+به‌طور پیش‌فرض، VPN بر tun اولویت دارد. برای عبور tun از VPN، `route.override_android_vpn` را فعال کنید.
+
+</Callout>
+
+<Callout type="info" title="auto_redirect را نیز فعال کنید">
+
+`auto_redirect` همیشه در Linux توصیه می‌شود؛ مسیریابی بهتر و کارایی بالاتری (بهتر از tproxy) فراهم می‌کند و از تداخل میان TUN و شبکه‌های bridge در Docker جلوگیری می‌کند.
+
+</Callout>
+
+#### iproute2_table_index
+
+شاخص جدول iproute2 در Linux که توسط `auto_route` تولید می‌شود.
+
+به‌طور پیش‌فرض از `2022` استفاده می‌شود.
+
+#### iproute2_rule_index
+
+شاخص شروع قوانین iproute2 در Linux که توسط `auto_route` تولید می‌شود.
+
+به‌طور پیش‌فرض از `9000` استفاده می‌شود.
+
+#### auto_redirect
+
+<Callout type="info">
+
+فقط در Linux با `auto_route` فعال پشتیبانی می‌شود.
+
+</Callout>
+
+بهبود مسیریابی و کارایی TUN با استفاده از nftables.
+
+`auto_redirect` همیشه در Linux توصیه می‌شود؛ مسیریابی بهتر،
+کارایی بالاتر (بهتر از tproxy) فراهم می‌کند
+و از تداخل میان TUN و شبکه‌های bridge در Docker جلوگیری می‌کند.
+
+پیش‌تطبیق به پشتیبانی nfqueue در کرنل (`nfnetlink_queue`) نیاز دارد.
+
+`auto_redirect` در Android از طریق سرویس root کلاینت گرافیکی
+یا یک shell با دسترسی root به‌طور کامل پشتیبانی می‌شود، از جمله ترافیک بازارسال‌شده (hotspot، repeater).
+
+`auto_redirect` همچنین به‌طور خودکار قوانین سازگاری را
+در جدول fw4 در OpenWrt درج می‌کند، یعنی
+روی روترها بدون هیچ پیکربندی اضافه‌ای کار می‌کند.
+
+با `route.default_mark` و `[dialOptions].routing_mark` تداخل دارد.
+
+#### auto_redirect_input_mark
+
+علامت ورودی اتصال مورد استفادهٔ `auto_redirect`.
+
+به‌طور پیش‌فرض از `0x2023` استفاده می‌شود (در Android ‏`0x400000`).
+
+#### auto_redirect_output_mark
+
+علامت خروجی اتصال مورد استفادهٔ `auto_redirect`.
+
+به‌طور پیش‌فرض از `0x2024` استفاده می‌شود (در Android ‏`0x200000`).
+
+#### auto_redirect_reset_mark
+
+علامت بازنشانی اتصال مورد استفادهٔ پیش‌تطبیق `auto_redirect`.
+
+به‌طور پیش‌فرض از `0x2025` استفاده می‌شود (در Android ‏`0x600000`).
+
+#### auto_redirect_nfqueue
+
+شمارهٔ NFQueue مورد استفادهٔ پیش‌تطبیق `auto_redirect`.
+
+به‌طور پیش‌فرض از `100` استفاده می‌شود.
+
+#### auto_redirect_iproute2_fallback_rule_index
+
+شاخص قانون fallback در iproute2 لینوکس که توسط `auto_redirect` تولید می‌شود.
+
+این قانون پس از قوانین پیش‌فرض سیستم (32766: main، 32767: default) بررسی می‌شود
+و ترافیک را فقط زمانی به جدول sing-box می‌فرستد که هیچ مسیری در جدول‌های سیستم یافت نشود.
+
+به‌طور پیش‌فرض از `32768` استفاده می‌شود.
+
+#### exclude_mptcp
+
+<Callout type="info">
+
+فقط در Linux با nftables پشتیبانی می‌شود و نیازمند فعال بودن `auto_route` و `auto_redirect` است.
+
+</Callout>
+
+MPTCP به دلیل محدودیت‌های پروتکل نمی‌تواند به‌صورت شفاف پراکسی شود.
+
+چنین ترافیکی معمولاً توسط سیستم‌های Apple ایجاد می‌شود.
+
+اگر فعال باشد، اتصال‌های MPTCP از sing-box عبور نکرده و مستقیماً متصل می‌شوند؛ در غیر این صورت، به‌طور پیش‌فرض برای جلوگیری از خطا رد می‌شوند.
+
+#### loopback_address
+
+نشانی‌های loopback باعث می‌شوند اتصال‌های TCP به نشانی مشخص‌شده به نشانی مبدأ متصل شوند.
+
+تنظیم مقدار این گزینه به `10.7.0.1` همان رفتار SideStore/StosVPN را ایجاد می‌کند.
+
+وقتی `auto_redirect` فعال باشد، همین رفتار را می‌توان به‌عنوان دروازه برای دستگاه‌های LAN (نه فقط محلی) نیز به دست آورد.
+
+#### strict_route
+
+اعمال قوانین مسیریابی سخت‌گیرانه وقتی `auto_route` فعال است:
+
+*در Linux*:
+
+* شبکه‌های پشتیبانی‌نشده را غیرقابل دسترس می‌کند
+* به دلایل قدیمی، وقتی نه `strict_route` و نه `auto_redirect` فعال باشند، هیچ ترافیک ICMPای از TUN عبور نمی‌کند.
+* وقتی `auto_redirect` فعال باشد، `strict_route` بر ترافیک `SO_BINDTODEVICE` نیز اثر می‌گذارد:
+    * فعال: ترافیک `SO_BINDTODEVICE` از طریق sing-box هدایت می‌شود.
+    * غیرفعال: ترافیک `SO_BINDTODEVICE` از sing-box عبور نمی‌کند.
+
+*در Windows*:
+
+* شبکه‌های پشتیبانی‌نشده را غیرقابل دسترس می‌کند
+* جلوگیری از نشت DNS ناشی از
+  [رفتار معمول تفکیک DNS چندخانه‌ای](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd197552%28v%3Dws.10%29) در Windows
+
+ممکن است در برخی موقعیت‌ها مانع کارکرد درست برخی برنامه‌های Windows (مانند VirtualBox) شود.
+
+#### route_address
+
+وقتی `auto_route` فعال است، به‌جای مسیر پیش‌فرض از مسیرهای سفارشی استفاده می‌کند.
+
+#### inet4_route_address
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.10.0">
+
+`inet4_route_address` منسوخ شده است و در sing-box 1.12.0 حذف خواهد شد؛ لطفاً به‌جای آن از [route_address](#route_address)
+استفاده کنید.
+
+</Callout>
+
+وقتی `auto_route` فعال است، به‌جای مسیر پیش‌فرض از مسیرهای سفارشی استفاده می‌کند.
+
+#### inet6_route_address
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.10.0">
+
+`inet6_route_address` منسوخ شده است و در sing-box 1.12.0 حذف خواهد شد؛ لطفاً به‌جای آن از [route_address](#route_address)
+استفاده کنید.
+
+</Callout>
+
+وقتی `auto_route` فعال است، به‌جای مسیر پیش‌فرض از مسیرهای سفارشی استفاده می‌کند.
+
+#### route_exclude_address
+
+وقتی `auto_route` فعال است، مسیرهای سفارشی را مستثنا می‌کند.
+
+#### inet4_route_exclude_address
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.10.0">
+
+`inet4_route_exclude_address` منسوخ شده است و در sing-box 1.12.0 حذف خواهد شد؛ لطفاً
+به‌جای آن از [route_exclude_address](#route_exclude_address) استفاده کنید.
+
+</Callout>
+
+وقتی `auto_route` فعال است، مسیرهای سفارشی را مستثنا می‌کند.
+
+#### inet6_route_exclude_address
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.10.0">
+
+`inet6_route_exclude_address` منسوخ شده است و در sing-box 1.12.0 حذف خواهد شد؛ لطفاً
+به‌جای آن از [route_exclude_address](#route_exclude_address) استفاده کنید.
+
+</Callout>
+
+وقتی `auto_route` فعال است، مسیرهای سفارشی را مستثنا می‌کند.
+
+#### route_address_set
+
+<Tabs items={["با فعال بودن auto_redirect", "بدون فعال بودن auto_redirect"]}>
+<Tab value="با فعال بودن auto_redirect">
+
+<Callout type="info">
+
+فقط در Linux پشتیبانی می‌شود و نیازمند فعال بودن `auto_route` و `auto_redirect` است.
+
+</Callout>
+
+قوانین IP CIDR مقصد در rule-setهای مشخص‌شده را در طول پیش‌تطبیق تطبیق می‌دهد.
+ترافیک تطبیق‌نیافته از مسیرهای sing-box عبور نمی‌کند.
+
+با `route.default_mark` و `[dialOptions].routing_mark` تداخل دارد.
+
+</Tab>
+<Tab value="بدون فعال بودن auto_redirect">
+
+قوانین IP CIDR مقصد در rule-setهای مشخص‌شده را به مسیرها اضافه می‌کند؛ معادل افزودن به `route_address`.
+ترافیک تطبیق‌نیافته از مسیرهای sing-box عبور نمی‌کند.
+
+توجه داشته باشید که این گزینه **در کلاینت‌های گرافیکی Android و Apple کار نمی‌کند**،
+زیرا آن‌ها نمی‌توانند تعداد زیادی مسیر را مدیریت کنند،
+اما در سایر موارد روی همهٔ کلاینت‌های خط فرمان و کلاینت‌های گرافیکی Linux و Windows به‌خوبی کار می‌کند.
+
+</Tab>
+</Tabs>
+
+#### route_exclude_address_set
+
+<Tabs items={["با فعال بودن auto_redirect", "بدون فعال بودن auto_redirect"]}>
+<Tab value="با فعال بودن auto_redirect">
+
+<Callout type="info">
+
+فقط در Linux پشتیبانی می‌شود و نیازمند فعال بودن `auto_route` و `auto_redirect` است.
+
+</Callout>
+
+قوانین IP CIDR مقصد در rule-setهای مشخص‌شده را در طول پیش‌تطبیق تطبیق می‌دهد.
+ترافیک تطبیق‌یافته از مسیرهای sing-box عبور نمی‌کند.
+
+</Tab>
+<Tab value="بدون فعال بودن auto_redirect">
+
+قوانین IP CIDR مقصد در rule-setهای مشخص‌شده را به مسیرها اضافه می‌کند؛ معادل افزودن به `route_exclude_address`.
+ترافیک تطبیق‌یافته از مسیرهای sing-box عبور نمی‌کند.
+
+توجه داشته باشید که این گزینه **در کلاینت‌های گرافیکی Android و Apple کار نمی‌کند**،
+زیرا آن‌ها نمی‌توانند تعداد زیادی مسیر را مدیریت کنند،
+اما در سایر موارد روی همهٔ کلاینت‌های خط فرمان و کلاینت‌های گرافیکی Linux و Windows به‌خوبی کار می‌کند.
+
+</Tab>
+</Tabs>
+
+#### endpoint_independent_nat
+
+این گزینه هیچ اثری ندارد و می‌توان آن را از پیکربندی حذف کرد.
+
+از sing-box 1.14.0، برای سفارشی‌سازی رفتار نگاشت و فیلترینگ از
+[فیلدهای UDP NAT](/configuration/shared/udp-nat/) استفاده کنید.
+
+#### stack
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.15.0">
+
+`stack` منسوخ شده است و در sing-box 1.17.0 حذف خواهد شد.
+گزینهٔ `stack` را حذف کنید تا از پشتهٔ TCP/IP خود sing-tun استفاده شود.
+[مهاجرت](/migration/#migrate-tun-stack) را ببینید.
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.15.0">
+
+از 1.15.0، sing-tun از پشتهٔ TCP/IP خودش استفاده می‌کند که نسبت به همهٔ پیاده‌سازی‌های
+پیشین در کارایی اوج، بهره‌وری انرژی و مصرف حافظه بهبود چشمگیری دارد.
+
+⚠️ [برچسب build](/installation/build-from-source/#build-tags) ‏`with_gvisor` دیگر به‌طور پیش‌فرض گنجانده نمی‌شود؛
+پیکربندی `gvisor` یا `mixed` بدون آن یک هشدار منسوخ‌شدن ایجاد می‌کند و به پشتهٔ TCP/IP خود sing-tun بازمی‌گردد.
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.8.0">
+
+🗑️ پشتهٔ قدیمی LWIP منسوخ و حذف شده است.
+
+</Callout>
+
+پشتهٔ TCP/IP.
+
+| پشته     | توضیح                                                                                                 | 
+|----------|-------------------------------------------------------------------------------------------------------|
+| `system` | ترجمهٔ L3 به L4 با استفاده از پشتهٔ شبکهٔ سیستم                                           |
+| `gvisor` | ترجمهٔ L3 به L4 با استفاده از پشتهٔ شبکهٔ مجازی [gVisor](https://github.com/google/gvisor) |
+| `mixed`  | ترکیب پشتهٔ TCP از `system` و پشتهٔ UDP از `gvisor`                                                       |
+
+#### multi_queue
+
+<Callout type="info">
+
+فقط در Linux پشتیبانی می‌شود و به پشتهٔ TCP/IP خود sing-tun نیاز دارد.
+
+</Callout>
+
+فعال کردن پشتیبانی چندصفی بر پایهٔ `IFF_MULTI_QUEUE` تا توان عملیاتی با تعداد هسته‌های CPU مقیاس‌پذیر باشد.
+
+#### include_interface
+
+<Callout type="info">
+
+قوانین رابط فقط در Linux پشتیبانی می‌شوند و به auto_route نیاز دارند.
+
+</Callout>
+
+محدود کردن رابط‌ها در مسیر. به‌طور پیش‌فرض محدود نیست.
+
+با `exclude_interface` تداخل دارد.
+
+#### exclude_interface
+
+<Callout type="warn">
+
+وقتی `strict_route` فعال باشد، ترافیک بازگشتی به رابط‌های مستثناشده به‌طور خودکار مستثنا نمی‌شود؛ بنابراین آن‌ها را نیز اضافه کنید (برای مثال: `br-lan` و `pppoe-wan`).
+
+</Callout>
+
+مستثنا کردن رابط‌ها از مسیر.
+
+با `include_interface` تداخل دارد.
+
+#### include_uid
+
+<Callout type="info">
+
+قوانین UID فقط در Linux پشتیبانی می‌شوند و به auto_route نیاز دارند.
+
+</Callout>
+
+محدود کردن کاربران در مسیر. به‌طور پیش‌فرض محدود نیست.
+
+#### include_uid_range
+
+محدود کردن کاربران در مسیر، به‌صورت بازه.
+
+#### exclude_uid
+
+مستثنا کردن کاربران از مسیر.
+
+#### exclude_uid_range
+
+مستثنا کردن کاربران از مسیر، به‌صورت بازه.
+
+#### include_android_user
+
+<Callout type="info">
+
+قوانین کاربر و بستهٔ Android فقط در Android پشتیبانی می‌شوند و به auto_route نیاز دارند.
+
+</Callout>
+
+محدود کردن کاربران Android در مسیر.
+
+| کاربر رایج   | ID |
+|--------------|----|
+| اصلی         | 0  |
+| نمایهٔ کاری   | 10 |
+
+#### include_package
+
+محدود کردن بسته‌های Android در مسیر.
+
+#### exclude_package
+
+مستثنا کردن بسته‌های Android از مسیر.
+
+#### include_mac_address
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+<Callout type="info">
+
+فقط در Linux با `auto_route` و `auto_redirect` فعال پشتیبانی می‌شود.
+
+</Callout>
+
+محدود کردن نشانی‌های MAC در مسیر. به‌طور پیش‌فرض محدود نیست.
+
+با `exclude_mac_address` تداخل دارد.
+
+#### exclude_mac_address
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+<Callout type="info">
+
+فقط در Linux با `auto_route` و `auto_redirect` فعال پشتیبانی می‌شود.
+
+</Callout>
+
+مستثنا کردن نشانی‌های MAC از مسیر.
+
+با `include_mac_address` تداخل دارد.
+
+#### platform
+
+تنظیمات ویژهٔ سکو که توسط برنامه‌های کلاینت ارائه می‌شوند.
+
+#### platform.http_proxy
+
+تنظیمات پراکسی HTTP سیستم.
+
+#### platform.http_proxy.enabled
+
+فعال کردن پراکسی HTTP سیستم.
+
+#### platform.http_proxy.server
+
+**الزامی**
+
+نشانی سرور پراکسی HTTP.
+
+#### platform.http_proxy.server_port
+
+**الزامی**
+
+پورت سرور پراکسی HTTP.
+
+#### platform.http_proxy.bypass_domain
+
+<Callout type="info">
+
+در سکوهای Apple، آیتم‌های `bypass_domain` با **پسوندهای** نام میزبان تطبیق داده می‌شوند.
+
+</Callout>
+
+نام‌های میزبانی که از پراکسی HTTP عبور نمی‌کنند.
+
+#### platform.http_proxy.match_domain
+
+<Callout type="info">
+
+فقط در کلاینت‌های گرافیکی سکوهای Apple پشتیبانی می‌شود.
+
+</Callout>
+
+نام‌های میزبانی که از پراکسی HTTP استفاده می‌کنند.
+
+### فیلدهای UDP NAT [#udp-nat-fields]
+
+برای جزئیات، [فیلدهای UDP NAT](/configuration/shared/udp-nat/) را ببینید.

@@ -1,0 +1,75 @@
+---
+title: เซิร์ฟเวอร์ USB/IP
+---
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+บริการเซิร์ฟเวอร์ USB/IP ส่งออกอุปกรณ์ USB ในเครื่องผ่าน [USB/IP](https://usbip.sourceforge.net/)
+เพื่อให้นำเข้าโดย[ไคลเอนต์ USB/IP](/configuration/service/usbip-client/) หรือไคลเอนต์ USB/IP มาตรฐาน
+
+ใช้งานได้บน Linux, Windows และ macOS (macOS ต้องใช้บิลด์ที่เปิด CGO และการส่งออกอุปกรณ์
+ต้องปิด System Integrity Protection) ไม่รองรับบน iOS
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "type": "usbip-server",
+
+  ... // ฟิลด์ Listen
+
+  "provider": "",
+  "devices": []
+}
+```
+
+### ฟิลด์ Listen [#listen-fields]
+
+ดูรายละเอียดที่[ฟิลด์ Listen](/configuration/shared/listen/)
+
+`listen_port` มีค่าเริ่มต้นเป็น `3240`
+
+### ฟิลด์ [#fields]
+
+#### provider
+
+ผู้ให้บริการแหล่งอุปกรณ์
+
+- `default`: ส่งออกอุปกรณ์ในเครื่องที่ตรงกับ `devices` เป็นค่าเริ่มต้น
+- `dynamic`: อุปกรณ์จะถูกส่งเข้ามาขณะรันไทม์ผ่านไคลเอนต์ [sing-box API](/configuration/service/api/)
+  แทนที่จะมาจากการกำหนดค่า บนแพลตฟอร์มที่รองรับ: ไคลเอนต์แบบกราฟิกของ sing-box บน
+  [macOS](/clients/apple/) และ [Android](/clients/android/) รวมถึงเบราว์เซอร์ที่ใช้ Chromium ร่วมกับ
+  [sing-box Dashboard](https://github.com/SagerNet/sing-box-dashboard)
+
+<Callout type="info">
+
+ผู้ให้บริการ `default` รองรับเฉพาะเมื่อรันผ่าน CLI โดยตรงบน Linux, Windows
+และ macOS และต้องใช้สิทธิ์ระดับสูง
+
+</Callout>
+
+#### devices
+
+**จำเป็น**เมื่อใช้ผู้ให้บริการ `default`
+
+รายการตัวจับคู่อุปกรณ์เพื่อเลือกว่าจะส่งออกอุปกรณ์ USB ในเครื่องใดบ้าง
+
+รูปแบบออบเจ็กต์:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+ฟิลด์ของออบเจ็กต์:
+
+- `bus_id`: รหัสบัส USB เช่น `1-2`
+- `vendor_id`: รหัสผู้ผลิต USB ในรูปแบบตัวเลข
+- `product_id`: รหัสผลิตภัณฑ์ USB ในรูปแบบตัวเลข
+- `serial`: หมายเลขซีเรียลของอุปกรณ์
+
+ภายในหนึ่งออบเจ็กต์ ทุกฟิลด์ที่ระบุต้องตรงกันทั้งหมด หลายออบเจ็กต์จะรวมกันแบบยูเนียน ต้องระบุอย่างน้อยหนึ่งฟิลด์

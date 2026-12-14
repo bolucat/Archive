@@ -1,0 +1,124 @@
+---
+title: Polia výzvy DNS01
+---
+
+<Callout type="info" title="Zmeny v sing-box 1.14.0">
+
+- ➕ [ttl](#ttl)
+- ➕ [propagation_delay](#propagation_delay)
+- ➕ [propagation_timeout](#propagation_timeout)
+- ➕ [resolvers](#resolvers)
+- ➕ [override_domain](#override_domain)
+
+</Callout>
+
+<Callout type="info" title="Zmeny v sing-box 1.13.0">
+
+- ➕ [alidns.security_token](#security_token)
+- ➕ [cloudflare.zone_token](#zone_token)
+- ➕ [acmedns](#acme-dns)
+
+</Callout>
+
+### Štruktúra [#structure]
+
+```json
+{
+  "ttl": "",
+  "propagation_delay": "",
+  "propagation_timeout": "",
+  "resolvers": [],
+  "override_domain": "",
+  "provider": "",
+
+  ... // Polia poskytovateľov
+}
+```
+
+### Polia [#fields]
+
+#### ttl
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+TTL dočasného záznamu TXT používaného na výzvu DNS.
+
+#### propagation_delay
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Ako dlho čakať po vytvorení záznamu výzvy, kým sa začnú kontroly propagácie.
+
+#### propagation_timeout
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Maximálny čas čakania na propagáciu záznamu výzvy.
+
+Nastavením na `-1` kontroly propagácie vypnete.
+
+#### resolvers
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Preferované DNS resolvery na kontroly propagácie DNS.
+
+#### override_domain
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Prepíše doménové meno použité pre záznam výzvy DNS.
+
+Užitočné, ak je `_acme-challenge` delegované do inej zóny.
+
+#### provider
+
+Poskytovateľ DNS. Polia špecifické pre poskytovateľov sú opísané nižšie.
+
+### Polia poskytovateľov [#provider-fields]
+
+#### Alibaba Cloud DNS
+
+```json
+{
+  "provider": "alidns",
+  "access_key_id": "",
+  "access_key_secret": "",
+  "region_id": "",
+  "security_token": ""
+}
+```
+
+##### security_token
+
+Bezpečnostný token (Security Token) pre dočasné prihlasovacie údaje STS.
+
+#### Cloudflare
+
+```json
+{
+  "provider": "cloudflare",
+  "api_token": "",
+  "zone_token": ""
+}
+```
+
+##### zone_token
+
+Voliteľný API token s oprávnením `Zone:Read`.
+
+Ak je zadaný, umožňuje obmedziť `api_token` na jedinú zónu.
+
+#### ACME-DNS
+
+```json
+{
+  "provider": "acmedns",
+  "username": "",
+  "password": "",
+  "subdomain": "",
+  "server_url": ""
+}
+```
+
+Podrobnosti nájdete v [ACME-DNS](https://github.com/joohoi/acme-dns).

@@ -1,0 +1,62 @@
+---
+title: పరిచయం
+---
+
+sing-box కాన్ఫిగరేషన్ ఫైల్‌ల కోసం JSON ఉపయోగిస్తుంది.
+### నిర్మాణం [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {},
+  "dns": {},
+  "ntp": {},
+  "certificate": {},
+  "certificate_providers": [],
+  "http_clients": [],
+  "network_namespaces": [],
+  "endpoints": [],
+  "inbounds": [],
+  "outbounds": [],
+  "route": {},
+  "services": [],
+  "experimental": {}
+}
+```
+
+### ఫీల్డ్‌లు [#fields]
+
+| కీ                     | ఫార్మాట్                                                               |
+|------------------------|------------------------------------------------------------------------|
+| `$schema`              | [JSON స్కీమా](/configuration/schema/)                                  |
+| `log`                  | [లాగ్](/configuration/log/)                                            |
+| `dns`                  | [DNS](/configuration/dns/)                                             |
+| `ntp`                  | [NTP](/configuration/ntp/)                                             |
+| `certificate`          | [సర్టిఫికెట్](/configuration/certificate/)                             |
+| `certificate_providers`| [సర్టిఫికెట్ ప్రొవైడర్](/configuration/shared/certificate-provider/)   |
+| `http_clients`         | [HTTP క్లయెంట్](/configuration/shared/http-client/)                    |
+| `network_namespaces`   | [నెట్‌వర్క్ నేమ్‌స్పేస్](/configuration/network-namespace/)            |
+| `endpoints`            | [ఎండ్‌పాయింట్](/configuration/endpoint/)                               |
+| `inbounds`             | [ఇన్‌బౌండ్](/configuration/inbound/)                                   |
+| `outbounds`            | [అవుట్‌బౌండ్](/configuration/outbound/)                                |
+| `route`                | [రూట్](/configuration/route/)                                          |
+| `services`             | [సేవ](/configuration/service/)                                         |
+| `experimental`         | [ప్రయోగాత్మకం](/configuration/experimental/)                           |
+
+### తనిఖీ [#check]
+
+```bash
+sing-box check
+```
+
+### ఫార్మాట్ [#format]
+
+```bash
+sing-box format -w -c config.json -D config_directory
+```
+
+### విలీనం [#merge]
+
+```bash
+sing-box merge output.json -c config.json -D config_directory
+```

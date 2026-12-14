@@ -1,0 +1,34 @@
+---
+title: DHCP
+---
+
+### Structură
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+        "tag": "",
+
+        "interface": "",
+        
+        // Câmpuri de conectare
+      }
+    ]
+  }
+}
+```
+
+### Câmpuri
+
+#### interface
+
+Numele interfeței pe care se ascultă. 
+
+Dacă este omis, se folosește interfața implicită.
+
+### Câmpuri de conectare
+
+Consultați [Câmpuri de conectare](/configuration/shared/dial/) pentru detalii. 

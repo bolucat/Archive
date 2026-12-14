@@ -1,0 +1,156 @@
+---
+title: Hysteria
+---
+
+<Callout type="info" title="Perubahan dalam sing-box 1.12.0">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+  "auth": "",
+  "auth_str": "password",
+  "network": "",
+  "tls": {},
+
+  ... // Medan QUIC
+
+  ... // Medan Dail
+
+  // Tidak lagi disarankan
+
+  "recv_window_conn": 0,
+  "recv_window": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### Medan [#fields]
+
+#### server
+
+**Wajib**
+
+Alamat pelayan.
+
+#### server_port
+
+**Wajib**
+
+Port pelayan.
+
+#### server_ports
+
+Senarai julat port pelayan.
+
+Bercanggah dengan `server_port`.
+
+#### hop_interval
+
+Selang lompatan port.
+
+`30s` digunakan secara lalai.
+
+#### up, down
+
+**Wajib**
+
+Format: `[Integer] [Unit]` contohnya `100 Mbps, 640 KBps, 2 Gbps`
+
+Unit yang disokong (peka huruf besar/kecil, b = bit, B = bait, 8b=1B):
+
+    bps (bit sesaat)
+    Bps (bait sesaat)
+    Kbps (kilobit sesaat)
+    KBps (kilobait sesaat)
+    Mbps (megabit sesaat)
+    MBps (megabait sesaat)
+    Gbps (gigabit sesaat)
+    GBps (gigabait sesaat)
+    Tbps (terabit sesaat)
+    TBps (terabait sesaat)
+
+#### up_mbps, down_mbps
+
+**Wajib**
+
+`up, down` dalam Mbps.
+
+#### obfs
+
+Kata laluan pengaburan.
+
+#### auth
+
+Kata laluan pengesahan dalam base64.
+
+#### auth_str
+
+Kata laluan pengesahan.
+
+#### network
+
+Rangkaian didayakan.
+
+Salah satu daripada `tcp` `udp`.
+
+Kedua-duanya didayakan secara lalai.
+
+#### tls
+
+**Wajib**
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#outbound).
+
+### Medan QUIC [#quic-fields]
+
+Lihat [Medan QUIC](/configuration/shared/quic/) untuk butiran.
+
+### Medan Dail [#dial-fields]
+
+Lihat [Medan Dail](/configuration/shared/dial/) untuk butiran.
+
+### Medan Ditamatkan [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="Ditamatkan dalam sing-box 1.14.0">
+
+Gunakan medan QUIC `stream_receive_window` sebaliknya.
+
+</Callout>
+
+#### recv_window
+
+<Callout type="error" title="Ditamatkan dalam sing-box 1.14.0">
+
+Gunakan medan QUIC `connection_receive_window` sebaliknya.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="Ditamatkan dalam sing-box 1.14.0">
+
+Gunakan medan QUIC `disable_path_mtu_discovery` sebaliknya.
+
+</Callout>

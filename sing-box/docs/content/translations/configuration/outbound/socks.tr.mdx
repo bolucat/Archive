@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+`socks` giden bağlantısı bir socks4/socks4a/socks5 istemcisidir.
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // Dial alanları
+}
+```
+
+### Alanlar [#fields]
+
+#### server
+
+**Zorunlu**
+
+Sunucu adresi.
+
+#### server_port
+
+**Zorunlu**
+
+Sunucu bağlantı noktası.
+
+#### version
+
+SOCKS sürümü; `4`, `4a` veya `5` değerlerinden biri.
+
+Varsayılan olarak SOCKS5 kullanılır.
+
+#### username
+
+SOCKS kullanıcı adı.
+
+#### password
+
+SOCKS5 parolası.
+
+#### network
+
+Etkin ağ.
+
+`tcp` veya `udp` değerlerinden biri.
+
+Varsayılan olarak her ikisi de etkindir.
+
+#### udp_over_tcp
+
+UDP over TCP protokolü ayarları.
+
+Ayrıntılar için [UDP Over TCP](/configuration/shared/udp-over-tcp/) bölümüne bakın.
+
+### Dial alanları [#dial-fields]
+
+Ayrıntılar için [Dial alanları](/configuration/shared/dial/) bölümüne bakın.

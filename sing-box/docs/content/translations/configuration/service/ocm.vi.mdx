@@ -1,0 +1,187 @@
+---
+title: OCM
+---
+
+<Callout type="error" title="Đã xóa trong sing-box 1.14.10">
+
+Dịch vụ OCM đã bị xóa trong sing-box 1.14.10. Cách sử dụng này không có giá trị; hãy dùng ADE thay thế. Dịch vụ này từ lâu đã không thể hoạt động bình thường và tiềm ẩn rủi ro.
+
+</Callout>
+
+Dịch vụ OCM (OpenAI Codex Multiplexer) là một dịch vụ ghép kênh cho phép bạn truy cập gói đăng ký OpenAI Codex cục bộ của mình từ xa thông qua các token tùy chỉnh.
+
+Dịch vụ xử lý xác thực OAuth với API của OpenAI trên máy cục bộ của bạn trong khi cho phép các ứng dụng khách từ xa xác thực bằng token tùy chỉnh.
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "ocm",
+
+  ... // Trường Listen
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### Trường Listen [#listen-fields]
+
+Xem [Trường Listen](/configuration/shared/listen/) để biết chi tiết.
+
+### Các trường [#fields]
+
+#### credential_path
+
+Đường dẫn đến tệp thông tin xác thực OAuth của OpenAI.
+
+Nếu không được chỉ định, mặc định là:
+- `$CODEX_HOME/auth.json` nếu biến môi trường `CODEX_HOME` được đặt
+- `~/.codex/auth.json` trong trường hợp khác
+
+Các token đã làm mới sẽ tự động được ghi lại vào cùng vị trí.
+
+#### usages_path
+
+Đường dẫn đến tệp lưu trữ thống kê sử dụng API tổng hợp.
+
+Tính năng theo dõi mức sử dụng sẽ bị tắt nếu không được chỉ định.
+
+Khi bật, dịch vụ theo dõi và lưu thống kê toàn diện bao gồm:
+- Số lượng yêu cầu
+- Mức sử dụng token (đầu vào, đầu ra, đã lưu đệm)
+- Chi phí ước tính bằng USD dựa trên bảng giá API OpenAI
+
+Thống kê được phân loại theo mô hình và tùy chọn theo người dùng khi bật xác thực.
+
+Tệp thống kê được tự động lưu mỗi phút và khi tắt dịch vụ.
+
+#### users
+
+Danh sách người dùng được ủy quyền để xác thực bằng token.
+
+Nếu để trống, không yêu cầu xác thực.
+
+Định dạng đối tượng:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+Các trường đối tượng:
+
+- `name`: Định danh tên người dùng nhằm mục đích theo dõi.
+- `token`: Bearer token để xác thực. Ứng dụng khách xác thực bằng cách đặt tiêu đề `Authorization: Bearer <token>`.
+
+#### headers
+
+Các tiêu đề HTTP tùy chỉnh gửi tới OpenAI API.
+
+Các tiêu đề này sẽ ghi đè mọi tiêu đề hiện có có cùng tên.
+
+#### detour
+
+Tag outbound dùng để kết nối tới OpenAI API.
+
+#### tls
+
+Cấu hình TLS, xem [TLS](/configuration/shared/tls/#inbound).
+
+### Ví dụ [#example]
+
+#### Máy chủ [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "127.0.0.1",
+      "listen_port": 8080
+    }
+  ]
+}
+```
+
+#### Ứng dụng khách [#client]
+
+Thêm vào `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # đặt làm hồ sơ mặc định
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # nếu mô hình mới nhất chưa được phát hành công khai
+# model_reasoning_effort = "xhigh"
+```
+
+Sau đó chạy:
+
+```bash
+codex --profile ocm
+```
+
+### Ví dụ có xác thực [#example-with-authentication]
+
+#### Máy chủ [#server-1]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./codex-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "sk-ocm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "sk-ocm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Ứng dụng khách [#client-1]
+
+Thêm vào `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # đặt làm hồ sơ mặc định
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+experimental_bearer_token = "sk-ocm-hello-world"
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # nếu mô hình mới nhất chưa được phát hành công khai
+# model_reasoning_effort = "xhigh"
+```
+
+Sau đó chạy:
+
+```bash
+codex --profile ocm
+```

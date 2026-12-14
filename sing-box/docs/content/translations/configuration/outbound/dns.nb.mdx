@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="Avviklet i sing-box 1.11.0">
+
+Eldre spesielle outbounds er avviklet og fjernes i sing-box 1.13.0, se [Migrering](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+</Callout>
+
+`dns`-outbound er en intern DNS-server.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+DNS-outbound oppretter ingen utgående tilkoblinger; alle forespørsler håndteres internt.
+
+</Callout>
+
+### Felt [#fields]
+
+Ingen felt.

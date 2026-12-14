@@ -41,6 +41,10 @@ pub struct Settings {
 }
 
 fn default_metadata_language()->String { "zh-CN".into() }
+fn default_true()->bool { true }
+fn default_skip_mode()->String { "button".into() }
+fn default_resume_mode()->String { "auto".into() }
+fn default_player_engine()->String { "mpv".into() }
 fn valid_track_language(value:&str)->bool {
     value.is_empty() || value.len()<=35 && value.split('-').all(|part|!part.is_empty()&&part.len()<=8&&part.bytes().all(|c|c.is_ascii_alphanumeric()))
 }
@@ -58,8 +62,17 @@ pub struct PlaybackPreferences {
     pub seek_forward_seconds: u32,
     pub seek_backward_seconds: u32,
     pub resume_offset_seconds: u32,
+    #[serde(default = "default_resume_mode")]
+    pub resume_mode: String,
     pub skip_intro_seconds: u32,
     pub skip_outro_seconds: u32,
+    #[serde(default = "default_skip_mode")]
+    pub intro_skip_mode: String,
+    #[serde(default = "default_skip_mode")]
+    pub recap_skip_mode: String,
+    #[serde(default = "default_skip_mode")]
+    pub outro_skip_mode: String,
+    #[serde(default = "default_true")]
     pub community_segments: bool,
     pub plex_text_subtitles: bool,
     pub hardware_decode: bool,
@@ -74,7 +87,14 @@ pub struct PlaybackPreferences {
     pub compact_mode_enabled: bool,
     pub audio_language: String,
     pub subtitle_language: String,
+    pub ai_subtitle_enabled: bool,
+    pub ai_subtitle_target_lang: String,
+    pub ai_subtitle_mode: String,
+    #[serde(default = "default_true")]
+    pub ai_subtitle_translated_on_top: bool,
+    #[serde(default = "default_player_engine")]
     pub player_engine: String,
+    #[serde(default)]
     pub custom_player_path: String,
 }
 impl Default for PlaybackPreferences {
@@ -82,9 +102,13 @@ impl Default for PlaybackPreferences {
         seek_forward_seconds: 5,
         seek_backward_seconds: 5,
         resume_offset_seconds: 0,
+        resume_mode: default_resume_mode(),
         skip_intro_seconds: 0,
         skip_outro_seconds: 0,
-        community_segments: false,
+        intro_skip_mode: default_skip_mode(),
+        recap_skip_mode: default_skip_mode(),
+        outro_skip_mode: default_skip_mode(),
+        community_segments: true,
         plex_text_subtitles: false,
         hardware_decode: true,
         subtitle_font: String::new(),
@@ -98,24 +122,16 @@ impl Default for PlaybackPreferences {
         compact_mode_enabled: true,
         audio_language: String::new(),
         subtitle_language: String::new(),
-        player_engine: "embedded".into(),
+        ai_subtitle_enabled: false,
+        ai_subtitle_target_lang: String::new(),
+        ai_subtitle_mode: "bilingual".into(),
+        ai_subtitle_translated_on_top: true,
+        player_engine: default_player_engine(),
         custom_player_path: String::new(),
     } }
 }
-pub(crate) fn normalize_custom_player_path(raw: &str) -> String {
-    let trimmed = raw.trim();
-    if trimmed.len() >= 2
-        && ((trimmed.starts_with('"') && trimmed.ends_with('"'))
-            || (trimmed.starts_with('\'') && trimmed.ends_with('\'')))
-    {
-        trimmed[1..trimmed.len() - 1].trim().to_owned()
-    } else {
-        trimmed.to_owned()
-    }
-}
 impl PlaybackPreferences {
     pub fn validate(&self) -> Result<(), AppError> {
-        let custom_path = normalize_custom_player_path(&self.custom_player_path);
         if !(1..=600).contains(&self.seek_forward_seconds) || !(1..=600).contains(&self.seek_backward_seconds)
             || self.resume_offset_seconds > 600 || self.skip_intro_seconds > 600 || self.skip_outro_seconds > 600
             || !(8..=120).contains(&self.subtitle_size) || self.subtitle_position > 100
@@ -124,10 +140,15 @@ impl PlaybackPreferences {
             || !self.subtitle_color[1..].bytes().all(|b|b.is_ascii_hexdigit())
             || !self.auto_hide_seconds.is_finite() || !(0.0..=60.0).contains(&self.auto_hide_seconds)
             || !["Show","Editable","Hidden"].contains(&self.playback_title_mode.as_str())
+            || !["off","button","auto"].contains(&self.intro_skip_mode.as_str())
+            || !["off","button","auto"].contains(&self.recap_skip_mode.as_str())
+            || !["off","button","auto"].contains(&self.outro_skip_mode.as_str())
+            || !["auto","ask","fromBeginning"].contains(&self.resume_mode.as_str())
             || !valid_track_language(&self.audio_language) || !valid_track_language(&self.subtitle_language)
-            || !["embedded", "custom"].contains(&self.player_engine.as_str())
-            || custom_path.len() > 1024
-            || custom_path.chars().any(char::is_control)
+            || !valid_track_language(&self.ai_subtitle_target_lang)
+            || !["bilingual","translatedOnly","originalOnly"].contains(&self.ai_subtitle_mode.as_str())
+            || !["mpv","custom"].contains(&self.player_engine.as_str())
+            || self.custom_player_path.len() > 1024 || self.custom_player_path.chars().any(char::is_control)
             || !self.audio_delay.is_finite() || !(-30.0..=30.0).contains(&self.audio_delay)
             || !self.subtitle_delay.is_finite() || !(-120.0..=120.0).contains(&self.subtitle_delay) {
             return Err(AppError::new("PLAYBACK_PREFERENCES", "播放默认设置超出允许范围", false));
@@ -142,8 +163,12 @@ pub struct PlaybackPreferencesPatch {
     pub seek_forward_seconds: Option<u32>,
     pub seek_backward_seconds: Option<u32>,
     pub resume_offset_seconds: Option<u32>,
+    pub resume_mode: Option<String>,
     pub skip_intro_seconds: Option<u32>,
     pub skip_outro_seconds: Option<u32>,
+    pub intro_skip_mode: Option<String>,
+    pub recap_skip_mode: Option<String>,
+    pub outro_skip_mode: Option<String>,
     pub community_segments: Option<bool>,
     pub plex_text_subtitles: Option<bool>,
     pub hardware_decode: Option<bool>,
@@ -158,6 +183,10 @@ pub struct PlaybackPreferencesPatch {
     pub compact_mode_enabled: Option<bool>,
     pub audio_language: Option<String>,
     pub subtitle_language: Option<String>,
+    pub ai_subtitle_enabled: Option<bool>,
+    pub ai_subtitle_target_lang: Option<String>,
+    pub ai_subtitle_mode: Option<String>,
+    pub ai_subtitle_translated_on_top: Option<bool>,
     pub player_engine: Option<String>,
     pub custom_player_path: Option<String>,
 }
@@ -166,8 +195,12 @@ impl PlaybackPreferencesPatch {
         if let Some(value)=self.seek_forward_seconds { target.seek_forward_seconds=value; }
         if let Some(value)=self.seek_backward_seconds { target.seek_backward_seconds=value; }
         if let Some(value)=self.resume_offset_seconds { target.resume_offset_seconds=value; }
+        if let Some(value)=self.resume_mode { target.resume_mode=value; }
         if let Some(value)=self.skip_intro_seconds { target.skip_intro_seconds=value; }
         if let Some(value)=self.skip_outro_seconds { target.skip_outro_seconds=value; }
+        if let Some(value)=self.intro_skip_mode { target.intro_skip_mode=value; }
+        if let Some(value)=self.recap_skip_mode { target.recap_skip_mode=value; }
+        if let Some(value)=self.outro_skip_mode { target.outro_skip_mode=value; }
         if let Some(value)=self.community_segments { target.community_segments=value; }
         if let Some(value)=self.plex_text_subtitles { target.plex_text_subtitles=value; }
         if let Some(value)=self.hardware_decode { target.hardware_decode=value; }
@@ -182,8 +215,12 @@ impl PlaybackPreferencesPatch {
         if let Some(value)=self.compact_mode_enabled { target.compact_mode_enabled=value; }
         if let Some(value)=self.audio_language { target.audio_language=value; }
         if let Some(value)=self.subtitle_language { target.subtitle_language=value; }
+        if let Some(value)=self.ai_subtitle_enabled { target.ai_subtitle_enabled=value; }
+        if let Some(value)=self.ai_subtitle_target_lang { target.ai_subtitle_target_lang=value; }
+        if let Some(value)=self.ai_subtitle_mode { target.ai_subtitle_mode=value; }
+        if let Some(value)=self.ai_subtitle_translated_on_top { target.ai_subtitle_translated_on_top=value; }
         if let Some(value)=self.player_engine { target.player_engine=value; }
-        if let Some(value)=self.custom_player_path { target.custom_player_path=normalize_custom_player_path(&value); }
+        if let Some(value)=self.custom_player_path { target.custom_player_path=value; }
         target.validate()
     }
 }
@@ -841,46 +878,34 @@ mod common_player_language_tests {
         assert!(reloaded.current.nfo_scraping_enabled);
     }
     #[test]
-    fn custom_player_preferences_default_persist_and_validate() {
-        let dir = tempfile::tempdir().unwrap();
-        let mut old = serde_json::to_value(Settings::default()).unwrap();
-        assert_eq!(Settings::default().playback_preferences.player_engine, "embedded");
-        assert!(Settings::default().playback_preferences.custom_player_path.is_empty());
-        old["playbackPreferences"].as_object_mut().unwrap().remove("playerEngine");
-        old["playbackPreferences"].as_object_mut().unwrap().remove("customPlayerPath");
-        std::fs::write(dir.path().join("settings.json"), serde_json::to_vec(&old).unwrap()).unwrap();
-
-        let mut store = SettingsStore::open(dir.path()).unwrap();
-        assert_eq!(store.current.playback_preferences.player_engine, "embedded");
-        assert_eq!(store.current.playback_preferences.custom_player_path, "");
-
-        let patch: SettingsPatch = serde_json::from_value(serde_json::json!({
-            "playbackPreferences": {
-                "playerEngine": "custom",
-                "customPlayerPath": "  \"C:\\Program Files\\PotPlayer\\PotPlayerMini64.exe\"  "
-            }
-        }))
-        .unwrap();
-        let next = store.prepare(0, patch).unwrap();
+    fn ai_subtitle_translated_on_top_defaults_true_and_persists_false(){
+        let dir=tempfile::tempdir().unwrap();
+        let mut old=serde_json::to_value(Settings::default()).unwrap();
+        old["playbackPreferences"].as_object_mut().unwrap().remove("aiSubtitleTranslatedOnTop");
+        std::fs::write(dir.path().join("settings.json"),serde_json::to_vec(&old).unwrap()).unwrap();
+        let mut store=SettingsStore::open(dir.path()).unwrap();
+        assert!(store.current.playback_preferences.ai_subtitle_translated_on_top);
+        let patch:SettingsPatch=serde_json::from_value(serde_json::json!({"playbackPreferences":{"aiSubtitleTranslatedOnTop":false}})).unwrap();
+        let next=store.prepare(0,patch).unwrap();
         store.commit(next).unwrap();
-
-        let reloaded = SettingsStore::open(dir.path()).unwrap();
-        assert_eq!(reloaded.current.playback_preferences.player_engine, "custom");
-        assert_eq!(
-            reloaded.current.playback_preferences.custom_player_path,
-            "C:\\Program Files\\PotPlayer\\PotPlayerMini64.exe"
-        );
-
-        let invalid_engine: SettingsPatch = serde_json::from_value(serde_json::json!({
-            "playbackPreferences": { "playerEngine": "vlc" }
-        }))
-        .unwrap();
-        assert_eq!(store.prepare(1, invalid_engine).unwrap_err().code, "PLAYBACK_PREFERENCES");
-
-        let invalid_path: SettingsPatch = serde_json::from_value(serde_json::json!({
-            "playbackPreferences": { "customPlayerPath": "PotPlayer\n--evil" }
-        }))
-        .unwrap();
-        assert_eq!(store.prepare(1, invalid_path).unwrap_err().code, "PLAYBACK_PREFERENCES");
+        let reloaded=SettingsStore::open(dir.path()).unwrap();
+        assert!(!reloaded.current.playback_preferences.ai_subtitle_translated_on_top);
+    }
+    #[test]
+    fn custom_player_preferences_default_persist_and_reject_invalid_values(){
+        let dir=tempfile::tempdir().unwrap();
+        let mut store=SettingsStore::open(dir.path()).unwrap();
+        assert_eq!(store.current.playback_preferences.player_engine,"mpv");
+        assert!(store.current.playback_preferences.custom_player_path.is_empty());
+        let patch:SettingsPatch=serde_json::from_value(serde_json::json!({"playbackPreferences":{"playerEngine":"custom","customPlayerPath":"/Applications/IINA.app"}})).unwrap();
+        let next=store.prepare(0,patch).unwrap();
+        store.commit(next).unwrap();
+        let reloaded=SettingsStore::open(dir.path()).unwrap();
+        assert_eq!(reloaded.current.playback_preferences.player_engine,"custom");
+        assert_eq!(reloaded.current.playback_preferences.custom_player_path,"/Applications/IINA.app");
+        for invalid in [serde_json::json!({"playerEngine":"vlc"}),serde_json::json!({"customPlayerPath":"/bad\npath"})] {
+            let patch:SettingsPatch=serde_json::from_value(serde_json::json!({"playbackPreferences":invalid})).unwrap();
+            assert_eq!(reloaded.prepare(1,patch).unwrap_err().code,"PLAYBACK_PREFERENCES");
+        }
     }
 }

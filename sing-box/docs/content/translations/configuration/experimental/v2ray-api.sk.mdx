@@ -1,0 +1,56 @@
+---
+title: V2Ray API
+---
+
+<Callout type="info">
+
+V2Ray API nie je predvolene zahrnuté, pozrite [Inštalácia](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Štruktúra [#structure]
+
+```json
+{
+  "listen": "127.0.0.1:8080",
+  "stats": {
+    "enabled": true,
+    "inbounds": [
+      "socks-in"
+    ],
+    "outbounds": [
+      "proxy",
+      "direct"
+    ],
+    "users": [
+      "sekai"
+    ]
+  }
+}
+```
+
+### Polia [#fields]
+
+#### listen
+
+Adresa počúvania gRPC API. Ak je prázdna, V2Ray API je vypnuté.
+
+#### stats
+
+Nastavenia služby štatistík prevádzky.
+
+#### stats.enabled
+
+Zapne službu štatistík.
+
+#### stats.inbounds
+
+Zoznam prichádzajúcich spojení, pre ktoré sa počíta prevádzka.
+
+#### stats.outbounds
+
+Zoznam odchádzajúcich spojení, pre ktoré sa počíta prevádzka.
+
+#### stats.users
+
+Zoznam používateľov, pre ktorých sa počíta prevádzka.

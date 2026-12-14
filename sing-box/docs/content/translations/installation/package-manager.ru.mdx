@@ -1,0 +1,230 @@
+---
+title: Менеджер пакетов
+---
+
+## Установка из репозитория [#repository-installation]
+
+Чтобы получать обновления через менеджер пакетов, подключите официальный репозиторий APT или DNF.
+Приведённые ниже команды устанавливают стабильную версию. Чтобы получать обновления из другой ветки, замените `sing-box` в последней команде установки на имя соответствующего пакета.
+
+| Пакет | Выпуски |
+|---------|----------|
+| `sing-box` | Стабильные версии из ветки `stable` |
+| `sing-box-testing` | Версии из ветки разработки `testing`, включая альфа-версии, бета-версии и релиз-кандидаты |
+| `sing-box-beta` | Предварительные версии из ветки `stable` |
+| `sing-box-oldstable` | Выпуски из предыдущей стабильной ветки (`oldstable`), если они доступны |
+
+<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tab value="Debian / APT">
+
+Если в системе нет `systemd-sysusers`, перед установкой sing-box 1.14 установите `systemd-standalone-sysusers`.
+
+```bash
+sudo apt-get update &&
+sudo apt-get install ca-certificates curl &&
+sudo install -d -m 0755 /etc/apt/keyrings &&
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &&
+sudo apt-get install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 5">
+
+```bash
+sudo dnf install dnf5-plugins &&
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 4">
+
+```bash
+sudo dnf install dnf-plugins-core &&
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+Устанавливайте только один из этих пакетов. Чтобы перейти с `sing-box-beta` на ветку разработки, создайте резервную копию каталога `/etc/sing-box/` и выполните команду для своей системы.
+
+- APT — `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
+- DNF — `sudo dnf swap sing-box-beta sing-box-testing`
+
+При работе с APT не используйте `purge`. Если появится запрос, сохраните существующий файл конфигурации.
+После перехода проверьте `/etc/sing-box/config.json`. Если служба была запущена, перезапустите её командой `sudo systemctl restart sing-box`.
+
+</Callout>
+
+## Ручная установка [#manual-installation]
+
+[Скрипт установки][installer] загружает пакет из [GitHub Releases][releases] и устанавливает его без добавления репозитория.
+Скрипт поддерживает дистрибутивы на базе Debian и дистрибутивы с пакетами RPM, а также Arch Linux, Alpine Linux и OpenWrt (`opkg` или `apk`).
+Если команда `sudo` недоступна, запустите скрипт от имени root.
+
+Чтобы установить последнюю стабильную версию, выполните следующую команду.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh
+```
+
+С параметром `--beta` скрипт выбирает первый выпуск в списке на GitHub. Это может быть стабильная или предварительная версия из любой ветки.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+```
+
+Чтобы установить конкретную версию, укажите её номер без начальной буквы `v`. Замените `1.14.9` на нужный номер версии.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+```
+
+## Установка через менеджеры пакетов [#managed-installation]
+
+<Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
+<Tab value="Linux">
+
+| Менеджер пакетов | Платформа | Команда | Версия |
+|-----------------|----------|---------|---------|
+| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
+| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
+| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+
+</Tab>
+<Tab value="macOS">
+
+| Менеджер пакетов | Команда | Версия |
+|-----------------|---------|---------|
+| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+
+</Tab>
+<Tab value="Windows">
+
+| Менеджер пакетов | Команда | Версия |
+|-----------------|---------|---------|
+| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
+| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
+| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+
+</Tab>
+<Tab value="Android">
+
+| Менеджер пакетов | Команда | Версия |
+|-----------------|---------|---------|
+| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+
+</Tab>
+<Tab value="FreeBSD">
+
+| Менеджер пакетов | Команда | Версия |
+|-----------------|---------|---------|
+| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+
+</Tab>
+</Tabs>
+
+## Проблемные источники [#problematic-sources]
+
+Выполните `sing-box version`, чтобы узнать установленную версию, версию инструментов Go и теги сборки.
+О проблемах с пакетом сообщайте тем, кто его сопровождает.
+
+| Источник | Отличия от официальных выпусков |
+|--------|------------------------------------|
+| [Alpine Linux][alpine] | Нет поддержки исходящих подключений NaiveProxy, CCM и OCM. |
+| [Termux][termux] | Отсутствует ряд функций, в том числе поддержка ACME и Tailscale. |
+| [Порты FreeBSD][ports] | По умолчанию включены только `with_quic` и `with_utls`. |
+| [Chocolatey][choco] | Версия пакета может отставать от последней стабильной версии. |
+
+Сопровождающим пакетов следует использовать последнюю стабильную версию sing-box, поддерживаемую версию Go, подходящий файл `release/DEFAULT_BUILD_TAGS*` и файл `release/LDFLAGS`.
+Изменение тегов сборки может отключить некоторые функции или снизить производительность. Подробнее см. в разделе [Сборка из исходного кода](/installation/build-from-source/).
+
+## Управление службой [#service-management]
+
+В официальных пакетах для Linux пример конфигурации находится в файле `/etc/sing-box/config.json`.
+Перед запуском службы замените его своей конфигурацией.
+
+<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
+<Tab value="systemd">
+
+Стандартная служба [systemd][systemd] загружает все файлы `.json` из каталога `/etc/sing-box/`.
+Для запуска отдельных экземпляров используйте шаблонный юнит. Например, `sing-box@home` загружает только `/etc/sing-box/home.json`.
+
+| Действие | Команда |
+|-----------|---------|
+| Проверить конфигурацию | `sudo sing-box check -C /etc/sing-box` |
+| Включить автозапуск | `sudo systemctl enable sing-box` |
+| Отключить автозапуск | `sudo systemctl disable sing-box` |
+| Запустить | `sudo systemctl start sing-box` |
+| Остановить | `sudo systemctl stop sing-box` |
+| Перечитать конфигурацию | `sudo systemctl reload sing-box` |
+| Перезапустить | `sudo systemctl restart sing-box` |
+| Проверить состояние | `sudo systemctl status sing-box` |
+| Просмотреть журнал | `sudo journalctl -u sing-box --output cat -e` |
+| Следить за журналом | `sudo journalctl -u sing-box --output cat -f` |
+
+</Tab>
+<Tab value="OpenRC">
+
+В Alpine Linux [OpenRC][openrc] по умолчанию загружает конфигурацию из каталога `/etc/sing-box/`.
+Чтобы использовать другой файл или каталог, задайте его путь в переменной `SINGBOX_CONFIG` в файле `/etc/conf.d/sing-box`.
+
+| Действие | Команда |
+|-----------|---------|
+| Проверить конфигурацию | `rc-service sing-box checkconfig` |
+| Включить автозапуск | `rc-update add sing-box default` |
+| Отключить автозапуск | `rc-update del sing-box default` |
+| Запустить | `rc-service sing-box start` |
+| Остановить | `rc-service sing-box stop` |
+| Перечитать конфигурацию | `rc-service sing-box reload` |
+| Перезапустить | `rc-service sing-box restart` |
+
+</Tab>
+<Tab value="OpenWrt">
+
+В [OpenWrt][openwrt-procd] параметры службы задаются в файле `/etc/config/sing-box`.
+Параметр `enabled` должен иметь значение `1`. По умолчанию параметр `conffile` указывает на `/etc/sing-box/config.json`.
+
+| Действие | Команда |
+|-----------|---------|
+| Включить автозапуск | `/etc/init.d/sing-box enable` |
+| Отключить автозапуск | `/etc/init.d/sing-box disable` |
+| Запустить | `/etc/init.d/sing-box start` |
+| Остановить | `/etc/init.d/sing-box stop` |
+| Перезапустить | `/etc/init.d/sing-box restart` |
+| Просмотреть журнал | `logread -e sing-box` |
+| Следить за журналом | `logread -f -e sing-box` |
+
+</Tab>
+</Tabs>
+
+[installer]: https://sing-box.app/install.sh
+[releases]: https://github.com/SagerNet/sing-box/releases
+[alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+[arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+[nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+[brew]: https://formulae.brew.sh/formula/sing-box
+[choco]: https://community.chocolatey.org/packages/sing-box
+[scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+[winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+[termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
+[ports]: https://www.freshports.org/net/sing-box/
+[aosc]: https://packages.aosc.io/packages/sing-box
+[systemd]: https://systemd.io/
+[openrc]: https://github.com/OpenRC/openrc
+[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

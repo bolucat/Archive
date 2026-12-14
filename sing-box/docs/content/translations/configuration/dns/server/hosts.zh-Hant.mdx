@@ -1,0 +1,130 @@
+---
+title: Hosts
+---
+
+### 結構
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "hosts",
+        "tag": "",
+
+        "path": [],
+        "predefined": {}
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+當內容只有一項時，可以省略 JSON 陣列 [] 標記。
+
+</Callout>
+
+### 欄位
+
+#### path
+
+hosts 檔案的路徑清單。
+
+預設使用 `/etc/hosts`。
+
+在 Windows 上預設使用 `C:\Windows\System32\Drivers\etc\hosts`。
+
+範例：
+
+```json
+{
+  // "path": "/etc/hosts"
+  
+  "path": [
+    "/etc/hosts",
+    "$HOME/.hosts"
+  ]
+}
+```
+
+#### predefined
+
+預先定義的 hosts。
+
+範例：
+
+```json
+{
+  "predefined": {
+    "www.google.com": "127.0.0.1",
+    "localhost": [
+      "127.0.0.1",
+      "::1"
+    ]
+  }
+}
+```
+
+### 範例
+
+<Tabs items={["若可用則使用 hosts"]}>
+<Tab value="若可用則使用 hosts">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        ...
+      },
+      {
+        "type": "hosts",
+        "tag": "hosts"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "hosts",
+        "action": "route",
+        "server": "hosts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        ...
+      },
+      {
+        "type": "hosts",
+        "tag": "hosts"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "hosts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>

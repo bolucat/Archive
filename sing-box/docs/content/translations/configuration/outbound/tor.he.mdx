@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // שדות חיוג
+}
+```
+
+<Callout type="info">
+
+‏Tor המוטמע אינו נכלל כברירת מחדל; ראו [התקנה](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### שדות [#fields]
+
+#### executable_path
+
+הנתיב לקובץ ההפעלה של Tor.
+
+אם השדה מוגדר, המערכת תתעלם מ-Tor המוטמע.
+
+#### extra_args
+
+רשימת ארגומנטים נוספים שמועברים למופע של Tor בעת ההפעלה.
+
+#### data_directory
+
+**מומלץ**
+
+תיקיית הנתונים של Tor.
+
+אם לא תצוין, כל הפעלה תהיה איטית מאוד.
+
+#### torrc
+
+מיפוי של אפשרויות torrc.
+
+לפרטים ראו [tor(1)](https://linux.die.net/man/1/tor).
+
+### שדות חיוג [#dial-fields]
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).

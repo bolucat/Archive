@@ -1,0 +1,51 @@
+---
+title: NTP
+---
+
+Serviciu client NTP integrat.
+
+Dacă este activat, furnizează ora pentru protocoale precum TLS/Shadowsocks/VMess, ceea ce este util în medii în care sincronizarea orei nu este posibilă.
+
+### Structură [#structure]
+
+```json
+{
+  "ntp": {
+    "enabled": false,
+    "server": "time.apple.com",
+    "server_port": 123,
+    "interval": "30m",
+    
+    ... // Câmpuri de conectare
+  }
+}
+
+```
+
+### Câmpuri [#fields]
+
+#### enabled
+
+Activează serviciul NTP.
+
+#### server
+
+**Obligatoriu**
+
+Adresa serverului NTP.
+
+#### server_port
+
+Portul serverului NTP.
+
+Implicit se folosește 123.
+
+#### interval
+
+Intervalul de sincronizare a orei.
+
+Implicit se folosesc 30 de minute.
+
+### Câmpuri de conectare [#dial-fields]
+
+Consultați [Câmpuri de conectare](/configuration/shared/dial/) pentru detalii.

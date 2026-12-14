@@ -1,0 +1,36 @@
+---
+title: Τελικό σημείο
+---
+
+Ένα τελικό σημείο είναι ένα πρωτόκολλο που χειρίζεται τόσο εισερχόμενες όσο και εξερχόμενες συνδέσεις.
+
+### Δομή [#structure]
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### Πεδία [#fields]
+
+| Τύπος            | Μορφή                                   |
+|------------------|-----------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)               |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)               |
+| `openconnect`    | [Πρόγραμμα-πελάτης OpenConnect](/configuration/endpoint/openconnect/) |
+| `openvpn-client` | [Πρόγραμμα-πελάτης OpenVPN](/configuration/endpoint/openvpn-client/) |
+| `openvpn-server` | [Διακομιστής OpenVPN](/configuration/endpoint/openvpn-server/) |
+| `ikev2-client`   | [Πρόγραμμα-πελάτης IKEv2](/configuration/endpoint/ikev2-client/) |
+| `ikev2-server`   | [Διακομιστής IKEv2](/configuration/endpoint/ikev2-server/)     |
+| `masque-client`  | [Πρόγραμμα-πελάτης MASQUE](/configuration/endpoint/masque-client/) |
+| `masque-server`  | [Διακομιστής MASQUE](/configuration/endpoint/masque-server/)   |
+
+#### tag
+
+Η ετικέτα του τελικού σημείου.

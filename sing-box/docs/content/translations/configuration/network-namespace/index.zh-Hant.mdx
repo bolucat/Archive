@@ -1,0 +1,41 @@
+---
+title: 網路命名空間
+---
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+<Callout type="info">
+
+僅支援 Linux。
+
+</Callout>
+
+網路命名空間可讓入站與出站在獨立的 Linux 網路命名空間中執行，並透過標籤由 [tun](/configuration/inbound/tun/#netns)、[監聽欄位](/configuration/shared/listen/#netns)與[撥號欄位](/configuration/shared/dial/#netns)引用。
+
+### 結構
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+網路命名空間的類型，預設使用 `default`。
+
+| 類型 | 格式 |
+|------|------|
+| `default` | [預設](/configuration/network-namespace/default/) |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/) |
+
+#### tag
+
+**必填**
+
+網路命名空間的標籤。

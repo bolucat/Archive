@@ -1,0 +1,124 @@
+---
+title: TUIC
+---
+
+### માળખું [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "2DD61D93-75D8-4DA4-AC0E-6AECE7EAC365",
+  "password": "hello",
+  "congestion_control": "cubic",
+  "udp_relay_mode": "native",
+  "udp_over_stream": false,
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "network": "tcp",
+  "tls": {},
+
+  ... // QUIC ફીલ્ડ
+
+  ... // ડાયલ ફીલ્ડ
+}
+```
+
+### ફીલ્ડ [#fields]
+
+#### server
+
+**આવશ્યક**
+
+સર્વરનું ઍડ્રેસ.
+
+#### server_port
+
+**આવશ્યક**
+
+સર્વરનો પોર્ટ.
+
+#### uuid
+
+**આવશ્યક**
+
+TUIC યુઝર uuid
+
+#### password
+
+TUIC યુઝર પાસવર્ડ
+
+#### congestion_control
+
+QUIC કન્જેશન કંટ્રોલ અલ્ગોરિધમ
+
+આમાંથી એક : `cubic`, `new_reno`, `bbr`
+
+ડિફૉલ્ટ રૂપે `cubic` વપરાય છે.
+
+#### udp_relay_mode
+
+UDP પૅકેટ રિલે મોડ
+
+| મોડ   | વર્ણન                                                              |
+|:-------|:-------------------------------------------------------------------------|
+| native | નેટિવ UDP લાક્ષણિકતાઓ                                               |
+| quic   | QUIC સ્ટ્રીમ દ્વારા લૉસલેસ UDP રિલે, વધારાનો ઓવરહેડ ઉમેરાય છે |
+
+ડિફૉલ્ટ રૂપે `native` વપરાય છે.
+
+`udp_over_stream` સાથે અસંગત.
+
+#### udp_over_stream
+
+આ [UDP over TCP પ્રોટોકૉલ](/configuration/shared/udp-over-tcp/)નો TUIC પોર્ટ છે, જે TUICમાં ન મળતો QUIC
+સ્ટ્રીમ આધારિત UDP રિલે મોડ આપવા માટે બનાવાયો છે. આ ઍડ-ઑન પ્રોટોકૉલ હોવાથી, તમારે સર્વર તરીકે sing-box અથવા
+આ પ્રોટોકૉલ સાથે સુસંગત અન્ય પ્રોગ્રામ વાપરવો પડશે.
+
+યોગ્ય UDP પ્રોક્સી પરિસ્થિતિમાં આ મોડની કોઈ સકારાત્મક અસર નથી અને તેને ફક્ત સ્ટ્રીમિંગ UDP
+ટ્રૅફિક (મૂળભૂત રીતે QUIC સ્ટ્રીમ) રિલે કરવા માટે જ લાગુ કરવો જોઈએ.
+
+`udp_relay_mode` સાથે અસંગત.
+
+#### zero_rtt_handshake
+
+ક્લાયન્ટ બાજુએ 0-RTT QUIC કનેક્શન હૅન્ડશેક સક્ષમ કરો  
+પ્રોટોકૉલ સંપૂર્ણપણે મલ્ટિપ્લેક્સ્ડ હોવાથી પ્રદર્શન પર આની ખાસ અસર થતી નથી  
+
+<Callout type="warn">
+
+આને અક્ષમ કરવાની ભારપૂર્વક ભલામણ કરાય છે, કારણ કે તે રીપ્લે હુમલાઓ માટે અસુરક્ષિત છે.
+[Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones) જુઓ
+
+</Callout>
+
+#### heartbeat
+
+કનેક્શન જીવંત રાખવા માટે હાર્ટબીટ પૅકેટ મોકલવાનો અંતરાલ
+
+ડિફૉલ્ટ રૂપે `10s` વપરાય છે.
+
+#### network
+
+સક્ષમ નેટવર્ક
+
+`tcp`, `udp`માંથી કોઈ એક.
+
+ડિફૉલ્ટ રૂપે બંને સક્ષમ છે.
+
+#### tls
+
+**આવશ્યક**
+
+TLS કન્ફિગરેશન, [TLS](/configuration/shared/tls/#outbound) જુઓ.
+
+### QUIC ફીલ્ડ [#quic-fields]
+
+વિગતો માટે [QUIC ફીલ્ડ](/configuration/shared/quic/) જુઓ.
+
+### ડાયલ ફીલ્ડ [#dial-fields]
+
+વિગતો માટે [ડાયલ ફીલ્ડ](/configuration/shared/dial/) જુઓ.

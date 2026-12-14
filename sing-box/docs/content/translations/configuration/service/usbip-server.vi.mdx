@@ -1,0 +1,77 @@
+---
+title: Máy chủ USB/IP
+---
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Dịch vụ Máy chủ USB/IP xuất các thiết bị USB cục bộ qua [USB/IP](https://usbip.sourceforge.net/),
+để được nhập bởi [Ứng dụng khách USB/IP](/configuration/service/usbip-client/) hoặc một ứng dụng khách USB/IP
+tiêu chuẩn.
+
+Khả dụng trên Linux, Windows và macOS (macOS yêu cầu bản dựng có CGO, và việc xuất thiết bị
+yêu cầu tắt System Integrity Protection). Không khả dụng trên iOS.
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "usbip-server",
+
+  ... // Trường Listen
+
+  "provider": "",
+  "devices": []
+}
+```
+
+### Trường Listen [#listen-fields]
+
+Xem [Trường Listen](/configuration/shared/listen/) để biết chi tiết.
+
+`listen_port` mặc định là `3240`.
+
+### Các trường [#fields]
+
+#### provider
+
+Nhà cung cấp nguồn thiết bị.
+
+- `default`: Xuất các thiết bị cục bộ khớp với `devices`. Giá trị mặc định.
+- `dynamic`: Thiết bị được cung cấp trong thời gian chạy thông qua ứng dụng khách [sing-box API](/configuration/service/api/)
+  thay vì từ cấu hình, trên các nền tảng được hỗ trợ: ứng dụng khách đồ họa sing-box trên
+  [macOS](/clients/apple/) và [Android](/clients/android/), cùng các trình duyệt dựa trên Chromium với
+  [sing-box Dashboard](https://github.com/SagerNet/sing-box-dashboard).
+
+<Callout type="info">
+
+Nhà cung cấp `default` chỉ được hỗ trợ khi chạy trực tiếp qua CLI trên Linux, Windows
+và macOS, và yêu cầu quyền nâng cao.
+
+</Callout>
+
+#### devices
+
+**Bắt buộc** với nhà cung cấp `default`.
+
+Danh sách bộ lọc thiết bị để chọn thiết bị USB cục bộ nào sẽ xuất.
+
+Định dạng đối tượng:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Các trường đối tượng:
+
+- `bus_id`: ID bus USB, ví dụ: `1-2`.
+- `vendor_id`: ID nhà cung cấp USB, dạng số.
+- `product_id`: ID sản phẩm USB, dạng số.
+- `serial`: Số sê-ri của thiết bị.
+
+Trong cùng một đối tượng, tất cả các trường được chỉ định phải khớp; nhiều đối tượng được kết hợp theo phép hợp. Cần
+có ít nhất một trường.

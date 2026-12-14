@@ -1,0 +1,86 @@
+---
+title: VLESS
+---
+
+### માળખું [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "flow": "xtls-rprx-vision",
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "multiplex": {},
+  "transport": {},
+
+  ... // ડાયલ ફીલ્ડ
+}
+```
+
+### ફીલ્ડ [#fields]
+
+#### server
+
+**આવશ્યક**
+
+સર્વરનું ઍડ્રેસ.
+
+#### server_port
+
+**આવશ્યક**
+
+સર્વરનો પોર્ટ.
+
+#### uuid
+
+**આવશ્યક**
+
+VLESS યુઝર id.
+
+#### flow
+
+VLESS સબ-પ્રોટોકૉલ.
+
+ઉપલબ્ધ મૂલ્યો :
+
+* `xtls-rprx-vision`
+
+#### network
+
+સક્ષમ નેટવર્ક
+
+`tcp`, `udp`માંથી કોઈ એક.
+
+ડિફૉલ્ટ રૂપે બંને સક્ષમ છે.
+
+#### tls
+
+TLS કન્ફિગરેશન, [TLS](/configuration/shared/tls/#outbound) જુઓ.
+
+#### packet_encoding
+
+UDP પૅકેટ એનકોડિંગ, ડિફૉલ્ટ રૂપે xudp વપરાય છે.
+
+| એનકોડિંગ   | વર્ણન           |
+|------------|-----------------------|
+| (કોઈ નહીં)     | અક્ષમ              |
+| packetaddr | v2ray 5+ દ્વારા સમર્થિત |
+| xudp       | xray દ્વારા સમર્થિત     |
+
+#### multiplex
+
+વિગતો માટે [મલ્ટિપ્લેક્સ](/configuration/shared/multiplex/#outbound) જુઓ.
+
+#### transport
+
+V2Ray ટ્રાન્સપોર્ટ કન્ફિગરેશન, [V2Ray ટ્રાન્સપોર્ટ](/configuration/shared/v2ray-transport/) જુઓ.
+
+### ડાયલ ફીલ્ડ [#dial-fields]
+
+વિગતો માટે [ડાયલ ફીલ્ડ](/configuration/shared/dial/) જુઓ.

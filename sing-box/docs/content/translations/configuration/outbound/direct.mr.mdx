@@ -1,0 +1,52 @@
+---
+title: Direct
+---
+
+<Callout type="info" title="sing-box 1.11.0 मधील बदल">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+`direct` आउटबाउंड विनंत्या थेट पाठवतो.
+
+### रचना [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // डायल फील्ड
+}
+```
+
+### फील्ड [#fields]
+
+#### override_address
+
+<Callout type="error" title="sing-box 1.11.0 मध्ये कालबाह्य">
+
+गंतव्य ओव्हरराइड फील्ड sing-box 1.11.0 मध्ये कालबाह्य झाली आहेत आणि sing-box 1.13.0 मध्ये काढून टाकली जातील, [स्थलांतर](/migration/#migrate-destination-override-fields-to-route-options) पहा.
+
+</Callout>
+
+कनेक्शनचा गंतव्य ॲड्रेस ओव्हरराइड करा.
+
+#### override_port
+
+<Callout type="error" title="sing-box 1.11.0 मध्ये कालबाह्य">
+
+गंतव्य ओव्हरराइड फील्ड sing-box 1.11.0 मध्ये कालबाह्य झाली आहेत आणि sing-box 1.13.0 मध्ये काढून टाकली जातील, [स्थलांतर](/migration/#migrate-destination-override-fields-to-route-options) पहा.
+
+</Callout>
+
+कनेक्शनचा गंतव्य पोर्ट ओव्हरराइड करा.
+
+### डायल फील्ड [#dial-fields]
+
+तपशीलांसाठी [डायल फील्ड](/configuration/shared/dial/) पहा.

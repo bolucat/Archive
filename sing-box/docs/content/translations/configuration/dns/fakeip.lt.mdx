@@ -1,0 +1,33 @@
+---
+title: FakeIP
+---
+
+<Callout type="error" title="Pašalinta sing-box 1.14.0 versijoje">
+
+Senoji fake-ip konfigūracija tapo nenaudotina sing-box 1.12.0 versijoje ir buvo pašalinta sing-box 1.14.0 versijoje; žr. [Migracija](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+### Struktūra [#structure]
+
+```json
+{
+  "enabled": true,
+  "inet4_range": "198.18.0.0/15",
+  "inet6_range": "2001:2::/48"
+}
+```
+
+### Laukai [#fields]
+
+#### enabled
+
+Įjungti FakeIP tarnybą.
+
+#### inet4_range
+
+FakeIP IPv4 adresų diapazonas.
+
+#### inet6_range
+
+FakeIP IPv6 adresų diapazonas.

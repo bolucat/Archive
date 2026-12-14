@@ -1,0 +1,98 @@
+---
+title: OpenConnect
+---
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+### Struktura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "tag": "",
+
+        "endpoint": "oc-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Polja
+
+#### endpoint
+
+**Obvezno**
+
+Oznaka [končne točke OpenConnect](/configuration/endpoint/openconnect/).
+
+Poizvedbe DNS se prek končne točke OpenConnect pošiljajo razreševalnikom, ki jih potisne strežnik VPN.
+
+#### accept_default_resolvers
+
+Za neujemajoče se poizvedbe sprejme splošne razreševalnike, ki jih potisne strežnik VPN.
+
+Če je omogočeno, se splošni razreševalniki uporabijo kot privzeti samo, če strežnik zahteva ves DNS skozi tunel ali če ne zagotavlja pravil ali pripon split DNS. Sicer neujemajoče se poizvedbe vrnejo `NXDOMAIN`.
+
+#### accept_search_domain
+
+Če je omogočeno in so na voljo potisnjene iskalne domene, se poizvedbe z eno oznako (na primer `intranet`) ponovijo z vsako iskalno domeno, dokler se ena ne razreši.
+
+Če vsaka razširitev z iskalno domeno vrne `NXDOMAIN`, se izvirno nekvalificirano ime obravnava po običajnem vedenju privzetega razreševalnika.
+
+### Primeri
+
+<Tabs items={["Samo split DNS", "Sprejem potisnjenih privzetih razreševalnikov"]}>
+<Tab value="Samo split DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openconnect",
+        "tag": "oc",
+        "endpoint": "oc-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "oc",
+        "action": "route",
+        "server": "oc"
+      }
+    ],
+    "final": "local"
+  }
+}
+```
+
+</Tab>
+<Tab value="Sprejem potisnjenih privzetih razreševalnikov">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "endpoint": "oc-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

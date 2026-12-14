@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+Hysteria Realm 是用於 Hysteria2 NAT 穿透的會合服務。
+
+位於 NAT 背後的 Hysteria2 伺服器透過 [`realm`](/configuration/inbound/hysteria2/#realm) 入站欄位在 realm 上註冊，用戶端則透過 [`realm`](/configuration/outbound/hysteria2/#realm) 出站欄位經由 realm 連線至這些伺服器。
+
+### 結構
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // 監聽欄位
+
+  "tls": {},
+
+  ... // HTTP2 欄位
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### 監聽欄位
+
+請參閱[監聽欄位](/configuration/shared/listen/)以了解詳情。
+
+### HTTP2 欄位
+
+請參閱 [HTTP2 欄位](/configuration/shared/http2/)以了解詳情。
+
+### 欄位
+
+#### tls
+
+TLS 設定，請參閱 [TLS](/configuration/shared/tls/#入站)。
+
+設定後，realm 會透過 TLS 提供 HTTP/2 服務；否則提供明文 HTTP/1.1。
+
+#### users
+
+**必填**
+
+授權用戶。
+
+#### users.name
+
+**必填**
+
+用戶名稱，用於日誌及作為配額鍵。
+
+#### users.token
+
+**必填**
+
+Hysteria2 入站與出站透過 `Authorization: Bearer <token>` 出示的 Bearer 權杖。
+
+#### users.max_realms
+
+此用戶可同時持有的 realm 槽位數量上限。

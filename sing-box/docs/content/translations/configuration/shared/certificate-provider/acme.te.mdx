@@ -1,0 +1,156 @@
+---
+title: ACME
+---
+
+<Callout type="info" title="sing-box 1.14.0 లో మార్పులు">
+
+- ➕ [account_key](#account_key)
+- ➕ [key_type](#key_type)
+- ➕ [profile](#profile)
+- ➕ [http_client](#http_client)
+
+</Callout>
+
+<Callout type="info">
+
+`with_acme` బిల్డ్ ట్యాగ్ అవసరం.
+
+</Callout>
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "type": "acme",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "default_server_name": "",
+  "email": "",
+  "provider": "",
+  "account_key": "",
+  "disable_http_challenge": false,
+  "disable_tls_alpn_challenge": false,
+  "alternative_http_port": 0,
+  "alternative_tls_port": 0,
+  "external_account": {
+    "key_id": "",
+    "mac_key": ""
+  },
+  "dns01_challenge": {},
+  "key_type": "",
+  "profile": "",
+  "http_client": "" // లేదా {}
+}
+```
+
+### ఫీల్డ్‌లు [#fields]
+
+#### domain
+
+**అవసరం**
+
+డొమైన్‌ల జాబితా.
+
+#### data_directory
+
+ACME డేటాను నిల్వ చేయడానికి డైరెక్టరీ.
+
+ఖాళీగా ఉంటే `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic` ఉపయోగించబడుతుంది.
+
+#### default_server_name
+
+ClientHello యొక్క ServerName ఫీల్డ్ ఖాళీగా ఉంటే సర్టిఫికెట్‌ను ఎంచుకునేటప్పుడు ఉపయోగించాల్సిన సర్వర్ పేరు.
+
+#### email
+
+కొత్త ACME సర్వర్ ఖాతాను సృష్టించేటప్పుడు లేదా ఇప్పటికే ఉన్న దానిని ఎంచుకునేటప్పుడు ఉపయోగించాల్సిన ఇమెయిల్ చిరునామా.
+
+#### provider
+
+ఉపయోగించాల్సిన ACME CA ప్రొవైడర్.
+
+| విలువ | ప్రొవైడర్ |
+|---|---|
+| `letsencrypt` (డిఫాల్ట్) | Let's Encrypt |
+| `zerossl` | ZeroSSL |
+| `https://...` | కస్టమ్ |
+
+`provider` అనేది `zerossl` అయినప్పుడు, `email` సెట్ చేయబడి `external_account` ఖాళీగా ఉంటే sing-box స్వయంచాలకంగా ZeroSSL EAB క్రెడెన్షియల్స్‌ను అభ్యర్థిస్తుంది.
+
+`provider` అనేది `zerossl` అయినప్పుడు, `external_account`, `email` లేదా `account_key` లలో కనీసం ఒకటి అవసరం.
+
+#### account_key
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+ఇప్పటికే ఉన్న ACME ఖాతా యొక్క PEM-ఎన్‌కోడ్ చేయబడిన ప్రైవేట్ కీ.
+
+#### disable_http_challenge
+
+అన్ని HTTP ఛాలెంజ్‌లను నిలిపివేయండి.
+
+#### disable_tls_alpn_challenge
+
+అన్ని TLS-ALPN ఛాలెంజ్‌లను నిలిపివేయండి.
+
+#### alternative_http_port
+
+ACME HTTP ఛాలెంజ్ కోసం ఉపయోగించే ప్రత్యామ్నాయ పోర్ట్; ఖాళీగా లేకపోతే, HTTP ఛాలెంజ్ కోసం లిజనర్‌ను ప్రారంభించడానికి 80 కు బదులుగా ఈ పోర్ట్ ఉపయోగించబడుతుంది.
+
+#### alternative_tls_port
+
+ACME TLS-ALPN ఛాలెంజ్ కోసం ఉపయోగించే ప్రత్యామ్నాయ పోర్ట్; ఛాలెంజ్ విజయవంతం కావడానికి సిస్టమ్ 443 ను ఈ పోర్ట్‌కు ఫార్వార్డ్ చేయాలి.
+
+#### external_account
+
+EAB (External Account Binding) అనేది ఒక ACME ఖాతాను CA కి తెలిసిన మరొక ఖాతాకు బైండ్ చేయడానికి లేదా మ్యాప్ చేయడానికి అవసరమైన సమాచారాన్ని కలిగి ఉంటుంది.
+
+CA కస్టమర్ డేటాబేస్ వంటి ACME-యేతర సిస్టమ్‌లో ఇప్పటికే ఉన్న ఖాతాతో ACME ఖాతాను అనుబంధించడానికి బాహ్య ఖాతా బైండింగ్‌లు ఉపయోగించబడతాయి.
+
+ACME ఖాతా బైండింగ్‌ను ప్రారంభించడానికి, ACME సర్వర్‌ను నిర్వహించే CA ACME వెలుపల ఉన్న ఏదైనా యంత్రాంగాన్ని ఉపయోగించి ACME క్లయింట్‌కు MAC కీ మరియు కీ ఐడెంటిఫైయర్‌ను అందించాలి. §7.3.4
+
+#### external_account.key_id
+
+కీ ఐడెంటిఫైయర్.
+
+#### external_account.mac_key
+
+MAC కీ.
+
+#### dns01_challenge
+
+ACME DNS01 ఛాలెంజ్ ఫీల్డ్. కాన్ఫిగర్ చేయబడితే, ఇతర ఛాలెంజ్ పద్ధతులు నిలిపివేయబడతాయి.
+
+వివరాల కోసం [DNS01 ఛాలెంజ్ ఫీల్డ్‌లు](/configuration/shared/dns01_challenge/) చూడండి.
+
+#### key_type
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+కొత్త సర్టిఫికెట్‌ల కోసం రూపొందించాల్సిన ప్రైవేట్ కీ రకం.
+
+| విలువ | రకం |
+|---|---|
+| `ed25519` | Ed25519 |
+| `p256` | P-256 |
+| `p384` | P-384 |
+| `rsa2048` | RSA |
+| `rsa4096` | RSA |
+
+#### profile
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+సర్టిఫికెట్ జారీ కోసం ఉపయోగించే ACME ప్రొఫైల్.
+
+ఖాళీగా ఉండి మరియు `provider` Let's Encrypt అయినప్పుడు, ఏదైనా డొమైన్ IP చిరునామా అయితే `shortlived` స్వయంచాలకంగా ఉపయోగించబడుతుంది.
+
+#### http_client
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+అన్ని ప్రొవైడర్ HTTP అభ్యర్థనల కోసం HTTP క్లయింట్.
+
+వివరాల కోసం [HTTP క్లయింట్ ఫీల్డ్‌లు](/configuration/shared/http-client/) చూడండి.

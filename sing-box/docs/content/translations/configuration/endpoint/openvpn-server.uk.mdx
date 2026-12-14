@@ -1,0 +1,635 @@
+---
+title: Сервер OpenVPN
+---
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+<Callout type="info" title="Зміни в sing-box 1.15.0">
+
+- ➕ [users.address](#usersaddress)
+
+</Callout>
+
+## Структура [#structure]
+
+```json
+{
+  "type": "openvpn-server",
+  "tag": "ovpn-server",
+
+  ... // Поля прослуховування
+
+  "system": false,
+  "name": "",
+  "mtu": 1500,
+  "mode": "tls",
+  "network": "udp",
+  "remote": "",
+  "remote_port": 0,
+  "max_clients": 1024,
+  "address": [],
+  "peer_address": "",
+  "peer_address_ipv6": "",
+  "topology": "subnet",
+  "duplicate_cn": false,
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "static_key": [],
+  "static_key_path": "",
+  "key_direction": "",
+  "tls": {
+    "certificate": [],
+    "certificate_path": "",
+    "key": [],
+    "key_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "verify_client_certificate": "require",
+    "client_name": "",
+    "client_name_type": "name",
+    "peer_fingerprint": [],
+    "crl_path": "",
+    "remote_certificate_ku": [],
+    "remote_certificate_eku": "",
+    "remote_certificate_tls": "",
+    "certificate_profile": "",
+    "ns_certificate_type": "",
+    "version_min": "1.2",
+    "version_max": "",
+    "cipher": "",
+    "groups": "",
+    "control_wrap": {
+      "type": "tls_crypt",
+      "key": [],
+      "key_path": "",
+      "direction": "",
+      "force_cookie": false
+    }
+  },
+  "cipher": "",
+  "data_ciphers": [],
+  "data_ciphers_fallback": "",
+  "auth": "",
+  "mss_fix": 0,
+  "mss_fix_disabled": false,
+  "mss_fix_mode": "",
+  "replay_window": 0,
+  "replay_window_time": "",
+  "push": {
+    "routes": [],
+    "dns": [],
+    "dns_servers": [],
+    "search_domains": [],
+    "dhcp_options": [],
+    "redirect_gateway": false,
+    "redirect_gateway_flags": [],
+    "block_outside_dns": false,
+    "ping_interval": "",
+    "ping_restart": ""
+  },
+  "ping_interval": "",
+  "ping_restart": "",
+  "renegotiate_interval": "",
+  "renegotiate_disabled": false,
+  "renegotiate_bytes": 0,
+  "renegotiate_packets": 0,
+  "handshake_window": "1m",
+
+  ... // Поля UDP NAT
+}
+```
+
+<Callout type="info">
+
+Якщо вміст складається лише з одного елемента, JSON-масив [] можна не вказувати
+
+</Callout>
+
+## Поля прослуховування [#listen-fields]
+
+Докладніше див. у розділі [Поля прослуховування](/configuration/shared/listen/). `udp_timeout` входить до [полів UDP NAT](#udp-nat-fields) нижче.
+
+## Поля [#fields]
+
+### system
+
+Використовувати системний інтерфейс.
+
+Потрібні привілеї; не повинен конфліктувати з наявними системними інтерфейсами.
+
+Якщо вимкнено, sing-box використовує внутрішній мережевий стек.
+
+### name
+
+Користувацьке імʼя системного інтерфейсу.
+
+За замовчуванням використовується автоматично згенероване імʼя інтерфейсу `ovpn`.
+
+### mtu
+
+MTU інтерфейсу OpenVPN.
+
+За замовчуванням використовується `1500`.
+
+### mode
+
+Режим сеансу OpenVPN: `tls` або `static_key`.
+
+За замовчуванням використовується `tls`.
+
+`static_key` обслуговує один вузол без керувального каналу TLS і прямої секретності.
+
+### network
+
+Транспортна мережа OpenVPN: `udp` або `tcp`.
+
+За замовчуванням використовується `udp`.
+
+Кожна кінцева точка обслуговує лише одну транспортну мережу; щоб обслуговувати і TCP, і UDP,
+налаштуйте дві кінцеві точки з різними підмережами `address`.
+
+### remote
+
+Фіксована адреса віддаленого вузла для UDP-сервера `static_key`.
+
+Обовʼязково разом із `remote_port` у режимі UDP `static_key`.
+
+### remote_port
+
+Фіксований порт віддаленого вузла для UDP-сервера `static_key`.
+
+Обовʼязково разом із `remote` у режимі UDP `static_key`.
+
+### max_clients
+
+Максимальна кількість установлених і очікуваних клієнтських сеансів TLS.
+
+За замовчуванням — `1024`. Максимальне значення — `16777215`.
+
+У режимі `static_key` має бути `0` або `1`.
+
+### address
+
+**Обов’язково**
+
+Список префіксів адрес сервера OpenVPN.
+
+Підтримується не більше одного префікса IPv4 і одного префікса IPv6.
+
+Адреса префікса призначається інтерфейсу сервера. Префікс із маскою використовується як пул адрес клієнтів і маршрут.
+
+Перші адреси префіксів IPv4 та IPv6 використовуються як локальні адреси кінцевої точки.
+
+У режимі `static_key` це локальні префікси тунелю, а не пули адрес.
+
+### peer_address
+
+Адреса вузла тунелю IPv4.
+
+Обовʼязково, якщо в режимі `static_key` задано IPv4-адресу в `address`.
+
+### peer_address_ipv6
+
+Адреса вузла тунелю IPv6.
+
+Обовʼязково, якщо в режимі `static_key` задано IPv6-адресу в `address`.
+
+### topology
+
+Топологія OpenVPN, що передається клієнтам: `subnet`, `p2p` або `net30`.
+
+У режимі TLS за замовчуванням використовується `subnet`. У режимі
+`static_key` за замовчуванням використовується `p2p`.
+
+### duplicate_cn
+
+Дозволити кілька активних клієнтів з однаковим загальним іменем автентифікованого сертифіката або іменем користувача.
+
+Якщо вимкнено, новий автентифікований сеанс замінює наявний сеанс із тим самим ідентифікатором і за можливості повторно використовує його адресу тунелю.
+
+За замовчуванням вимкнено.
+
+Доступно лише в режимі TLS.
+
+### users
+
+Список користувачів OpenVPN з іменем користувача й паролем.
+
+Якщо задано, клієнти мають пройти автентифікацію за іменем користувача й паролем на додачу до політики сертифікатів, заданої в `tls.verify_client_certificate`.
+
+Доступно лише в режимі TLS.
+
+### users.username
+
+Імʼя користувача.
+
+### users.password
+
+Пароль.
+
+### users.address
+
+<Callout type="info" title="Починаючи з sing-box 1.15.0" />
+
+Список IP-префіксів у межах [address](#address), зарезервованих за користувачем.
+
+### static_key
+
+Вміст статичного ключа OpenVPN.
+
+Обовʼязково в режимі `static_key`.
+
+Конфліктує з `static_key_path`.
+
+### static_key_path
+
+Шлях до статичного ключа OpenVPN.
+
+Обовʼязково в режимі `static_key`, якщо не задано `static_key`.
+
+Конфліктує з `static_key`.
+
+### key_direction
+
+Напрямок статичного ключа: `server` або `client`.
+
+Якщо не задано, ключ використовується в обох напрямках. Зазвичай сервер використовує
+`server`, а вузол — `client`.
+
+Доступно лише в режимі `static_key`.
+
+### tls
+
+Обовʼязково в режимі TLS.
+
+Конфігурація TLS керувального каналу OpenVPN.
+
+### tls.certificate
+
+Вміст сертифіката TLS-сервера.
+
+Потрібен `tls.certificate` або `tls.certificate_path`.
+
+Конфліктує з `tls.certificate_path`.
+
+### tls.certificate_path
+
+Шлях до сертифіката TLS-сервера.
+
+Потрібен `tls.certificate` або `tls.certificate_path`.
+
+Конфліктує з `tls.certificate`.
+
+### tls.key
+
+Вміст закритого ключа TLS-сервера.
+
+Потрібен `tls.key` або `tls.key_path`.
+
+Конфліктує з `tls.key_path`.
+
+### tls.key_path
+
+Шлях до закритого ключа TLS-сервера.
+
+Потрібен `tls.key` або `tls.key_path`.
+
+Конфліктує з `tls.key`.
+
+### tls.client_certificate
+
+Вміст сертифіката CA TLS для перевірки сертифікатів клієнтів.
+
+Якщо `tls.verify_client_certificate` має значення `require` або `optional`, потрібен один із параметрів `tls.client_certificate`, `tls.client_certificate_path` або `tls.peer_fingerprint`.
+
+Конфліктує з `tls.client_certificate_path`.
+
+### tls.client_certificate_path
+
+Шлях до сертифіката CA TLS для перевірки сертифікатів клієнтів.
+
+Якщо `tls.verify_client_certificate` має значення `require` або `optional`, потрібен один із параметрів `tls.client_certificate`, `tls.client_certificate_path` або `tls.peer_fingerprint`.
+
+Конфліктує з `tls.client_certificate`.
+
+### tls.verify_client_certificate
+
+Політика сертифікатів клієнтів OpenVPN: `require`, `optional` або `none`.
+
+За замовчуванням використовується `require`.
+
+За значення `optional` сертифікат клієнта перевіряється, якщо його надано, але клієнти без сертифіката допускаються.
+
+За значення `none` сертифікати клієнтів не запитуються.
+
+### tls.client_name
+
+Очікуване імʼя сертифіката клієнта. Якщо не задано, вимкнено.
+
+### tls.client_name_type
+
+Поле сертифіката, що зіставляється з `tls.client_name`: `subject`, `name` або `name-prefix`.
+
+Якщо задано `tls.client_name`, за замовчуванням використовується `name`.
+
+### tls.peer_fingerprint
+
+Дозволені відбитки SHA-256 кінцевих сертифікатів клієнтів. Перевірку лише за відбитком можна використовувати без CA клієнтів.
+
+### tls.crl_path
+
+Шлях до списку відкликання сертифікатів для відхилення відкликаних сертифікатів клієнтів.
+
+### tls.remote_certificate_ku
+
+Обовʼязкові маски використання ключа сертифіката клієнта у форматі `remote-cert-ku` OpenVPN.
+
+### tls.remote_certificate_eku
+
+Обовʼязкове розширене використання ключа сертифіката клієнта. Конфліктує з явно заданим `tls.remote_certificate_tls`.
+
+### tls.remote_certificate_tls
+
+Перевірка призначення сертифіката клієнта: `server`, `client` або `none`. За замовчуванням використовується `client`.
+
+### tls.certificate_profile
+
+Профіль сертифікатів: `insecure`, `legacy`, `preferred` або `suiteb`.
+
+За замовчуванням використовується `legacy`.
+
+`insecure` приймає ланцюжки сертифікатів із підписами MD5 і SHA-1 та застарілі ключі
+меншої довжини для сумісності з вузлами, які не можна змінити. Використовуйте його, лише якщо вузол
+неможливо оновити. `legacy` приймає SHA-1, але відхиляє підписи MD5; `preferred`
+вимагає стійкіших підписів і ключів.
+
+Якщо вибрано `suiteb`, за порожнього `tls.cipher` список шифрів TLS 1.2 за замовчуванням складається з наборів Suite B ECDHE-ECDSA AES-GCM, а за порожнього `tls.groups` групами TLS за замовчуванням є `secp256r1` і `secp384r1`.
+
+### tls.ns_certificate_type
+
+Застаріла перевірка типу сертифіката Netscape: `server` або `client`.
+
+### tls.version_min
+
+Мінімальна версія TLS. За замовчуванням — `1.2`.
+
+### tls.version_max
+
+Максимальна версія TLS. За замовчуванням використовується максимальна підтримувана версія.
+
+### tls.cipher
+
+Розділені двокрапками імена наборів шифрів OpenSSL або IANA, дозволених для TLS 1.2 і раніших версій, наприклад `ECDHE-ECDSA-AES256-GCM-SHA384` або `TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384`. Порядок у списку ігнорується.
+
+Якщо не задано, використовуються набори шифрів TLS за замовчуванням.
+
+### tls.groups
+
+Розділені двокрапками групи обміну ключами TLS. Порядок у списку ігнорується.
+
+Підтримуються групи `X25519`, `X25519MLKEM768`, `secp256r1`, `secp384r1` і `secp521r1`, зокрема їхні поширені псевдоніми OpenSSL і NIST. Імена нечутливі до регістру.
+
+Якщо не задано, використовуються групи TLS за замовчуванням.
+
+### tls.control_wrap
+
+Обгортання керувального каналу OpenVPN.
+
+Еквівалентно `tls-auth`, `tls-crypt` і `tls-crypt-v2` в OpenVPN.
+
+За замовчуванням вимкнено.
+
+### tls.control_wrap.type
+
+**Обов’язково**
+
+Тип обгортання керувального каналу: `tls_auth`, `tls_crypt` або `tls_crypt_v2`.
+
+Для `tls_crypt_v2` ключем є ключ сервера.
+
+### tls.control_wrap.key
+
+Вміст ключа обгортання керувального каналу.
+
+Потрібен `tls.control_wrap.key` або `tls.control_wrap.key_path`.
+
+Конфліктує з `tls.control_wrap.key_path`.
+
+### tls.control_wrap.key_path
+
+Шлях до ключа обгортання керувального каналу.
+
+Потрібен `tls.control_wrap.key` або `tls.control_wrap.key_path`.
+
+Конфліктує з `tls.control_wrap.key`.
+
+### tls.control_wrap.direction
+
+Напрямок ключа `tls-auth` OpenVPN: `server` або `client`.
+
+Доступно, лише якщо `tls.control_wrap.type` має значення `tls_auth`.
+
+`server` відповідає напрямку ключа OpenVPN `0`, а `client` — `1`; за домовленістю сервери використовують `0`, а клієнти — `1`.
+
+Якщо не задано, ключ використовується в обох напрямках, що відповідає відсутності `key-direction` на обох вузлах.
+
+### tls.control_wrap.force_cookie
+
+Вимагати від клієнтів `tls-crypt-v2` через UDP підтримки cookie сеансів без збереження стану.
+
+Доступно, лише якщо `tls.control_wrap.type` має значення `tls_crypt_v2`. Якщо вимкнено,
+клієнти без підтримки cookie приймаються згідно з поведінкою `allow-noncookie` оригінального OpenVPN.
+
+За замовчуванням вимкнено.
+
+### cipher
+
+Шифр каналу даних, що використовується в режимі `static_key`.
+
+Якщо не задано, використовується шифр за замовчуванням оригінального OpenVPN для статичного ключа — `BF-CBC`. Підтримувані
+шифри для статичного ключа: сімейства AES-CBC, ARIA-CBC, Camellia-CBC, DES-CBC,
+Blowfish-CBC, CAST5-CBC, а також `SEED-CBC`, `SM4-CBC` і `NONE`.
+
+Доступно лише в режимі `static_key`.
+
+### data_ciphers
+
+Дозволені шифри каналу даних OpenVPN.
+
+За замовчуванням використовуються `AES-256-GCM`, `AES-128-GCM` і `CHACHA20-POLY1305`.
+
+Сімейство AES-GCM містить `AES-192-GCM`. Збережено також форми CBC,
+CFB і OFB для AES, ARIA, Camellia, DES, Blowfish і CAST5, форми CBC,
+CFB і OFB для SEED і SM4, а також `NONE`. CFB і OFB доступні лише
+в режимі TLS.
+
+Доступно лише в режимі TLS.
+
+### data_ciphers_fallback
+
+Шифр каналу даних OpenVPN для застарілих клієнтів, які не підтримують узгодження шифрів.
+
+Еквівалентно `data-ciphers-fallback` в OpenVPN.
+
+За замовчуванням вимкнено.
+
+Доступно лише в режимі TLS.
+
+### auth
+
+Дайджест автентифікації каналу даних OpenVPN.
+
+За замовчуванням використовується `SHA1`. Застосовується лише до шифрів даних без AEAD і до `tls_auth`.
+
+### mss_fix
+
+Максимальний розмір інкапсульованого пакета для обмеження TCP MSS. Розрахунок за замовчуванням оригінального OpenVPN використовує `1492` за MTU за замовчуванням.
+
+### mss_fix_disabled
+
+Вимкнути обмеження MSS, зокрема обмеження за замовчуванням.
+
+### mss_fix_mode
+
+Режим розрахунку для явно заданого `mss_fix`: `mtu` або `fixed`. Потрібен `mss_fix`.
+
+### replay_window
+
+Розмір вікна захисту від повторів каналу даних UDP. За замовчуванням — `64`.
+
+### replay_window_time
+
+Тривалість вікна захисту від повторів UDP. За замовчуванням — `15s`. Значення має бути задане в цілих секундах.
+
+### push
+
+Параметри, що передаються клієнтам.
+
+### push.routes
+
+Маршрути, що передаються клієнтам.
+
+Префікси IPv4 та IPv6 можна змішувати.
+
+### push.dns
+
+Адреси DNS-серверів, що передаються клієнтам.
+
+Використовуються застарілі `dhcp-option DNS`/`DNS6`. На сумісних клієнтах передана сучасна група DNS-серверів перевизначає ці адреси.
+
+### push.dns_servers
+
+Сучасні групи DNS-серверів OpenVPN, що передаються. Кожен запис містить `priority`, `addresses` і необовʼязкові `resolve_domains`, `dnssec`, `transport` та `sni`.
+
+Адреси приймають IP-адресу або `IP:port` (порти IPv6 записуються як `[IPv6]:port`). `transport` — одне з `plain`, `dot` або `doh`; `dnssec` — одне з `yes`, `optional` або `no`. Клієнти OpenVPN застосовують лише групу з найменшим номером пріоритету.
+
+### push.search_domains
+
+Сучасні домени пошуку OpenVPN, що передаються.
+
+### push.dhcp_options
+
+Додаткові застарілі значення `dhcp-option`, що передаються, без префікса `dhcp-option`.
+
+### push.redirect_gateway
+
+Передавати клієнтам `redirect-gateway`, який спрямовує трафік клієнтів через VPN згідно з `push.redirect_gateway_flags`.
+
+Якщо `push.redirect_gateway_flags` порожній, за замовчуванням використовується `def1`.
+
+### push.redirect_gateway_flags
+
+Прапорці `redirect-gateway` OpenVPN, що передаються клієнтам.
+
+Доступно, лише якщо ввімкнено `push.redirect_gateway`.
+
+За замовчуванням використовується `def1`.
+
+### push.block_outside_dns
+
+Передавати клієнтам `block-outside-dns`, який блокує DNS-запити поза VPN на клієнтах Windows.
+
+### push.ping_interval
+
+Інтервал `ping` OpenVPN, що передається клієнтам.
+
+Якщо протягом інтервалу не було надіслано жодного пакета, клієнт надсилає серверу ping каналом даних.
+
+Значення має бути задане в цілих секундах.
+
+За замовчуванням вимкнено.
+
+### push.ping_restart
+
+Тайм-аут `ping-restart` OpenVPN, що передається клієнтам.
+
+Якщо протягом тайм-ауту не було отримано жодного пакета, клієнт повторно підключається до сервера.
+
+Значення має бути задане в цілих секундах.
+
+За замовчуванням вимкнено.
+
+### ping_interval
+
+Інтервал, після якого сервер надсилає ping каналом даних, якщо клієнту не було надіслано жодного пакета.
+
+Це значення застосовується до сервера. Для налаштування клієнтів використовуйте `push.ping_interval`.
+
+Значення має бути задане в цілих секундах.
+
+За замовчуванням вимкнено.
+
+### ping_restart
+
+Час без отримання пакетів, після якого сервер закриває сеанс клієнта.
+
+Це значення застосовується до сервера. Для налаштування клієнтів використовуйте `push.ping_restart`.
+
+Значення має бути задане в цілих секундах.
+
+За замовчуванням вимкнено.
+
+### renegotiate_interval
+
+Інтервал повторного узгодження TLS OpenVPN.
+
+Якщо не задано, використовується значення OpenVPN за замовчуванням — `1h`.
+
+Доступно лише в режимі TLS.
+
+### renegotiate_disabled
+
+Вимкнути повторне узгодження TLS за часом, зокрема з інтервалом за замовчуванням.
+
+Доступно лише в режимі TLS.
+
+### renegotiate_bytes
+
+Повторно узгоджувати ключі каналу даних після вказаної кількості байтів. `0` означає залежне від шифру значення OpenVPN за замовчуванням.
+
+Доступно лише в режимі TLS.
+
+### renegotiate_packets
+
+Повторно узгоджувати ключі каналу даних після вказаної кількості пакетів. `0` означає залежне від шифру значення OpenVPN за замовчуванням.
+
+Доступно лише в режимі TLS.
+
+### handshake_window
+
+Максимальний час, відведений на початкове рукостискання TLS і кожне повторне узгодження TLS.
+
+За замовчуванням використовується `1m`.
+
+Доступно лише в режимі TLS.
+
+## Поля UDP NAT [#udp-nat-fields]
+
+Ці поля налаштовують UDP-сеанси для трафіку через інтерфейс OpenVPN.
+
+Докладніше див. у розділі [Поля UDP NAT](/configuration/shared/udp-nat/).

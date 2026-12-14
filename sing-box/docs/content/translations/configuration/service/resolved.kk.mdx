@@ -1,0 +1,39 @@
+---
+title: Resolved
+---
+
+Resolved қызметі – басқа бағдарламалардан (мысалы, NetworkManager) DNS параметрлерін қабылдап, DNS шешуін қамтамасыз ететін жалған systemd-resolved DBUS қызметі.
+
+Сондай-ақ қараңыз: [Resolved DNS сервері](/configuration/dns/server/resolved/)
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "resolved",
+  
+  ... // Listen өрістері
+}
+```
+
+### Listen өрістері [#listen-fields]
+
+Толығырақ: [Listen өрістері](/configuration/shared/listen/).
+
+### Өрістер [#fields]
+
+#### listen
+
+**Міндетті**
+
+Тыңдау мекенжайы.
+
+Әдепкі бойынша `127.0.0.53` қолданылады.
+
+#### listen_port
+
+**Міндетті**
+
+Тыңдау порты.
+
+Әдепкі бойынша `53` қолданылады.

@@ -1,0 +1,49 @@
+---
+title: Grannupplösning
+---
+
+Matcha enheter i det lokala nätverket efter MAC-adress och värdnamn med
+regelposterna [`source_mac_address`](/configuration/route/rule/#source_mac_address) och
+[`source_hostname`](/configuration/route/rule/#source_hostname).
+
+Grannupplösning aktiveras automatiskt när dessa regelposter finns
+eller när en [lokal DNS-server](/configuration/dns/server/local/) anger
+[neighbor_domain](/configuration/dns/server/local/#neighbor_domain).
+Använd [`route.find_neighbor`](/configuration/route/#find_neighbor) för att tvinga fram aktivering för loggning utan regler.
+
+## Linux
+
+Fungerar direkt. Ingen särskild konfiguration krävs.
+
+Upplösning av värdnamn kräver DHCP-lånefiler,
+som identifieras automatiskt från vanliga DHCP-servrar (dnsmasq, odhcpd, ISC dhcpd, Kea).
+Anpassade sökvägar kan anges via [`route.dhcp_lease_files`](/configuration/route/#dhcp_lease_files).
+
+## Android
+
+<Callout type="info">
+
+Stöds endast i grafiska klienter.
+
+</Callout>
+
+Kräver Android 11 eller senare samt root.
+
+[VPNHotspot](https://github.com/Mygod/VPNHotspot) måste användas för att dela VPN-anslutningen.
+Inbyggda ROM-funktioner som “Använd VPN för anslutna enheter” kan dela VPN
+men kan inte tillhandahålla information om MAC-adress eller värdnamn.
+
+Ställ in **IP Masquerade Mode** på **None** i VPNHotspots inställningar.
+
+Endast route-/DNS-regler stöds. TUN-vägar för inkludering/exkludering stöds inte.
+
+### Värdnamnens synlighet [#hostname-visibility]
+
+Värdnamnet syns endast i sing-box om det syns i VPNHotspot.
+För Apple-enheter ändrar du **Privat Wi-Fi-adress** från **Roterande** till **Fast** i Wi-Fi-inställningarna
+för det anslutna nätverket. Enheter som inte är från Apple är alltid synliga.
+
+## macOS
+
+Kräver den fristående versionen (systemtillägg för macOS).
+App Store-versionen kan dela VPN:et som en hotspot men har inte stöd för att läsa MAC-adresser eller värdnamn.

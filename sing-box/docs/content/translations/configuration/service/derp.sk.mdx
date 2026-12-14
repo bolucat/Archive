@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+Služba DERP je Tailscale DERP server podobný [derper](https://pkg.go.dev/tailscale.com/cmd/derper).
+
+### Štruktúra [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // Polia počúvania
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### Polia počúvania [#listen-fields]
+
+Podrobnosti pozrite v [Poliach počúvania](/configuration/shared/listen/).
+
+### Polia [#fields]
+
+#### tls
+
+Konfigurácia TLS, pozrite [TLS](/configuration/shared/tls/#inbound).
+
+#### config_path
+
+**Povinné**
+
+Cesta ku konfiguračnému súboru derper.
+
+Príklad: `derper.key`
+
+#### verify_client_endpoint
+
+Značky koncových bodov Tailscale na overenie klientov.
+
+#### verify_client_url
+
+URL na overenie klientov.
+
+Formát objektu:
+
+```json
+{
+  "url": "",
+
+  ... // Polia klienta HTTP
+}
+```
+
+Nastavenie hodnoty v poli na reťazec `__URL__` zodpovedá konfigurácii:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Značky prichádzajúcich spojení Tailcat na overenie klientov.
+
+#### verify_client_key
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Verejné kľúče Tailcat na overenie klientov.
+
+#### home
+
+Obsah poskytovaný na koreňovej ceste. Možno ponechať prázdne (predvolené nastavenie pre predvolenú domovskú stránku), nastaviť `blank` pre prázdnu stránku alebo zadať URL na presmerovanie.
+
+#### mesh_with
+
+Prepojenie do siete mesh s ďalšími servermi DERP.
+
+Formát objektu:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // Polia vytáčania
+}
+```
+
+Polia objektu:
+
+- `server`: **Povinné** Adresa servera DERP.
+- `server_port`: **Povinné** Port servera DERP.
+- `host`: Vlastný názov hostiteľa DERP.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `Polia vytáčania`: [Polia vytáčania](/configuration/shared/dial/)
+
+#### mesh_psk
+
+Predzdieľaný kľúč (pre-shared key) pre sieť mesh DERP.
+
+#### mesh_psk_file
+
+Súbor predzdieľaného kľúča (pre-shared key) pre sieť mesh DERP.
+
+#### stun
+
+Možnosti počúvania STUN servera.
+
+Formát objektu:
+
+```json
+{
+  "enabled": true,
+  
+  ... // Polia počúvania
+}
+```
+
+Polia objektu:
+
+- `enabled`: **Povinné** Zapne STUN server.
+- `listen`: **Povinné** Adresa počúvania STUN servera, predvolená hodnota `::`.
+- `listen_port`: **Povinné** Port počúvania STUN servera, predvolená hodnota `3478`.
+- `ostatné polia počúvania`: [Polia počúvania](/configuration/shared/listen/)
+
+Nastavenie hodnoty `stun` na číslo `__PORT__` zodpovedá konfigurácii:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

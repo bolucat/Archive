@@ -1,0 +1,103 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+Il servizio sing-box API è un server gRPC per monitorare e controllare l’istanza sing-box in esecuzione.
+
+È accessibile dai [client grafici di sing-box](/clients/) per iOS, macOS e
+Android (tramite la funzione Controllo remoto), oppure dalla
+[dashboard di sing-box](https://github.com/SagerNet/sing-box-dashboard).
+
+Il server accetta anche richieste [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md).
+
+### Struttura [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // Campi di ascolto
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // o {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### Campi di ascolto [#listen-fields]
+
+Vedi [Campi di ascolto](/configuration/shared/listen/) per i dettagli.
+
+### Campi [#fields]
+
+#### secret
+
+Chiave segreta per l’API.
+
+I client si autenticano tramite l’intestazione standard dei metadati gRPC `authorization: Bearer <secret>`.
+
+Se vuoto, l’autenticazione è disabilitata.
+
+#### access_control_allow_origin
+
+Origini CORS consentite; se vuoto, viene usato `*`.
+
+#### access_control_allow_private_network
+
+Consente l’accesso dalla rete privata.
+
+#### dashboard
+
+Dashboard web scaricata e servita tramite il listener API su `/dashboard/`; le altre richieste del browser
+vengono reindirizzate lì.
+
+<Callout type="info">
+
+L’oggetto può essere sostituito da un valore booleano (equivalente a `{ "enabled": <bool> }`)
+o da una stringa di percorso (equivalente a `{ "enabled": true, "path": "<string>" }`).
+
+</Callout>
+
+##### enabled
+
+Abilita la dashboard.
+
+##### path
+
+Directory in cui vengono archiviati i file della dashboard.
+
+Per impostazione predefinita viene usata la cartella `dashboard` nella directory di lavoro.
+
+Se la directory contiene file non scaricati da sing-box, vengono serviti così come sono.
+
+##### download_url
+
+URL di download dell’archivio (zip) della dashboard.
+
+Per impostazione predefinita viene usato `https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip`.
+
+##### http_client
+
+Client HTTP usato per scaricare la dashboard.
+
+Vedi [Campi del client HTTP](/configuration/shared/http-client/) per i dettagli.
+
+##### update_interval
+
+Intervallo di aggiornamento della dashboard.
+
+Per impostazione predefinita viene usato `1d`.
+
+#### tls
+
+Configurazione TLS, vedi [TLS](/configuration/shared/tls/#inbound).

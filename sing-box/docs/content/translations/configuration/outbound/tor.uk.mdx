@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### Структура
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // Поля підключення
+}
+```
+
+<Callout type="info">
+
+Вбудований Tor за замовчуванням не включено, див. розділ [Встановлення](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Поля
+
+#### executable_path
+
+Шлях до виконуваного файлу Tor.
+
+Якщо задано, вбудований Tor ігнорується.
+
+#### extra_args
+
+Список додаткових аргументів, що передаються екземпляру Tor під час запуску.
+
+#### data_directory
+
+**Рекомендовано**
+
+Каталог даних Tor.
+
+Якщо не вказано, кожен запуск буде дуже повільним.
+
+#### torrc
+
+Словник параметрів torrc.
+
+Докладніше див. [tor(1)](https://linux.die.net/man/1/tor).
+
+### Поля підключення
+
+Докладніше див. у розділі [Поля підключення](/configuration/shared/dial/).

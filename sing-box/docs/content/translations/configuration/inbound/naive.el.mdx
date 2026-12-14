@@ -1,0 +1,64 @@
+---
+title: Naive
+---
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.13.0">
+
+- ➕ [quic_congestion_control](#quic_congestion_control)
+
+</Callout>
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-in",
+  "network": "udp",
+
+  ... // Πεδία Listen
+
+  "users": [
+    {
+      "username": "sekai",
+      "password": "password"
+    }
+  ],
+  "quic_congestion_control": "",
+  "tls": {}
+}
+```
+
+### Πεδία Listen [#listen-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Listen](/configuration/shared/listen/).
+
+### Πεδία [#fields]
+
+#### network
+
+Δίκτυο ακρόασης, ένα από τα `tcp`, `udp`.
+
+Και τα δύο αν είναι κενό.
+
+#### users
+
+**Υποχρεωτικό**
+
+Χρήστες Naive.
+
+#### quic_congestion_control
+
+Αλγόριθμος ελέγχου συμφόρησης QUIC.
+
+| Αλγόριθμος     | Περιγραφή                       |
+|----------------|---------------------------------|
+| `bbr`          | BBR                             |
+| `cubic`        | CUBIC                           |
+| `reno`         | New Reno                        |
+
+Από προεπιλογή χρησιμοποιείται `bbr`.
+
+#### tls
+
+Ρυθμίσεις TLS, δείτε το [TLS](/configuration/shared/tls/#inbound).

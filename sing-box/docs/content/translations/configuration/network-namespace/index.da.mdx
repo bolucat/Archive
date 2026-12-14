@@ -1,0 +1,43 @@
+---
+title: Netværksnavnerum
+---
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+<Callout type="info">
+
+Understøttes kun på Linux.
+
+</Callout>
+
+Netværksnavnerum lader inbounds og outbounds køre i et separat Linux-netværksnavnerum,
+hvortil der henvises via tag fra [tun](/configuration/inbound/tun/#netns),
+[Listen-felter](/configuration/shared/listen/#netns) og [Dial-felter](/configuration/shared/dial/#netns).
+
+### Struktur [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+Typen af netværksnavnerum; `default` bruges som standard.
+
+| Type      | Format                                                |
+|-----------|-------------------------------------------------------|
+| `default` | [Standard](/configuration/network-namespace/default/)  |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/)  |
+
+#### tag
+
+**Påkrævet**
+
+Tagget for netværksnavnerummet.

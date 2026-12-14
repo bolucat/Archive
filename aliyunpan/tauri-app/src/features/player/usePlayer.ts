@@ -4,6 +4,16 @@ import { asAppError, isNative, playerControl, playerState } from '@/platform/nat
 import type { PlayerSnapshot } from '@/platform/contracts'
 import { sameTimeline, targetsTimeline } from './timelineTarget'
 
+export type QueueAction = 'queue' | 'next' | 'previous'
+
+function queueOwner(state: PlayerSnapshot | null) {
+  if (state?.sessionId && state.state !== 'idle') return state.queueRevision || state.sessionId
+}
+
+function readSnapshot(previous: PlayerSnapshot | null) {
+  return playerState(previous?.queue === undefined ? undefined : previous.queueRevision)
+}
+
 export function usePlayer() {
   const snapshot = shallowRef<PlayerSnapshot | null>(null)
   const error = ref('')
@@ -12,6 +22,7 @@ export function usePlayer() {
   let disposed = false
   let reading = false
   let controlRevision = 0
+  let queueCommands = Promise.resolve()
 
   function accept(next: PlayerSnapshot) {
     if (disposed) return
@@ -24,7 +35,9 @@ export function usePlayer() {
       }
       return
     }
-    snapshot.value = sameQueue && next.queue === undefined ? { ...next, queue: current.queue } : next
+    if (queueOwner(next) !== queueOwner(current)) queueCommands = Promise.resolve()
+    // A read started before the queue arrived can return another copy of its rows.
+    snapshot.value = sameQueue && current.queue !== undefined ? { ...next, queue: current.queue } : next
   }
 
   async function refresh() {
@@ -33,7 +46,7 @@ export function usePlayer() {
     const previous = snapshot.value
     const revision = controlRevision
     try {
-      accept(await playerState(previous?.queue === undefined ? undefined : previous.queueRevision))
+      accept(await readSnapshot(previous))
     } catch (cause) {
       if (!disposed && snapshot.value === previous && revision === controlRevision) {
         error.value = asAppError(cause).message
@@ -43,9 +56,52 @@ export function usePlayer() {
     }
   }
 
-  async function control(action: string, value?: number, trackId?: number) {
+  function navigateQueue(action: QueueAction, value?: number, origin = snapshot.value) {
+    const owner = queueOwner(origin)
+    if (disposed || !owner || owner !== queueOwner(snapshot.value)) return
+    const revision = ++controlRevision
+    queueCommands = queueCommands.then(async () => {
+      let current = snapshot.value
+      while (!disposed && current && queueOwner(current) === owner) {
+        try {
+          await playerControl(current.sessionId, action, value, undefined)
+          if (!disposed && queueOwner(snapshot.value) === owner && revision === controlRevision) {
+            error.value = ''
+            void refresh()
+          }
+          return
+        } catch (cause) {
+          const failure = asAppError(cause)
+          if (disposed || queueOwner(snapshot.value) !== owner) return
+          if (failure.code === 'SESSION_STALE' && current.queueRevision) {
+            // Native rejected this command before applying it. The new episode's
+            // event may still be in transit, so read state after the rejection.
+            if (snapshot.value?.sessionId === current.sessionId) {
+              try {
+                accept(await readSnapshot(current))
+              } catch {
+                // Keep the original command error when state is unavailable.
+              }
+            }
+            const latest = snapshot.value
+            if (latest && latest.sessionId !== current.sessionId) {
+              current = latest
+              continue
+            }
+          }
+          if (!disposed && queueOwner(snapshot.value) === owner && snapshot.value?.sessionId === current.sessionId
+            && revision === controlRevision) {
+            error.value = failure.message
+          }
+          return
+        }
+      }
+    })
+  }
+
+  async function control(action: string, value?: number, trackId?: number, failurePrefix = '') {
     const current = snapshot.value
-    if (disposed || !current?.sessionId) return
+    if (disposed || !current?.sessionId) return false
     const revision = ++controlRevision
     const timeline = targetsTimeline(action)
     const isCurrent = () => {
@@ -58,11 +114,13 @@ export function usePlayer() {
     try {
       if (timeline) await playerControl(current.sessionId, action, value, trackId, current)
       else await playerControl(current.sessionId, action, value, trackId)
-      if (!isCurrent()) return
+      if (!isCurrent()) return false
       error.value = ''
       await refresh()
+      return isCurrent()
     } catch (cause) {
-      if (isCurrent()) error.value = asAppError(cause).message
+      if (isCurrent()) error.value = failurePrefix + asAppError(cause).message
+      return false
     }
   }
 
@@ -88,5 +146,5 @@ export function usePlayer() {
     stop?.()
     if (timer) clearInterval(timer)
   })
-  return { snapshot, error, control }
+  return { snapshot, error, control, navigateQueue }
 }

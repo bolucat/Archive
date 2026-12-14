@@ -1,0 +1,230 @@
+---
+title: Trình quản lý gói
+---
+
+## Cài đặt từ kho gói [#repository-installation]
+
+Bạn có thể nhận bản cập nhật qua trình quản lý gói bằng cách sử dụng kho APT hoặc DNF chính thức.
+Các lệnh dưới đây cài đặt bản ổn định. Để nhận bản cập nhật từ nhánh khác, hãy thay `sing-box` trong lệnh cài đặt cuối cùng bằng tên gói tương ứng.
+
+| Tên gói | Bản phát hành |
+|---------|----------|
+| `sing-box` | Các bản ổn định từ nhánh `stable` |
+| `sing-box-testing` | Các bản phát triển từ nhánh `testing`, bao gồm bản alpha, bản beta và bản ứng viên phát hành |
+| `sing-box-beta` | Các bản tiền phát hành từ nhánh `stable` |
+| `sing-box-oldstable` | Các bản phát hành từ nhánh ổn định trước đó (`oldstable`), nếu có |
+
+<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tab value="Debian / APT">
+
+Nếu hệ thống chưa có `systemd-sysusers`, hãy cài đặt `systemd-standalone-sysusers` trước khi cài đặt sing-box 1.14.
+
+```bash
+sudo apt-get update &&
+sudo apt-get install ca-certificates curl &&
+sudo install -d -m 0755 /etc/apt/keyrings &&
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &&
+sudo apt-get install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 5">
+
+```bash
+sudo dnf install dnf5-plugins &&
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 4">
+
+```bash
+sudo dnf install dnf-plugins-core &&
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+Bạn chỉ nên cài một trong các gói trên. Để chuyển từ `sing-box-beta` sang nhánh phát triển, hãy sao lưu thư mục `/etc/sing-box/` rồi chạy lệnh phù hợp với hệ thống của bạn.
+
+- APT – `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
+- DNF – `sudo dnf swap sing-box-beta sing-box-testing`
+
+Khi dùng APT, hãy tránh dùng `purge` và chọn giữ lại tệp cấu hình hiện có nếu được hỏi.
+Sau khi chuyển nhánh, hãy kiểm tra `/etc/sing-box/config.json`. Nếu dịch vụ đang chạy trước khi chuyển, hãy khởi động lại dịch vụ bằng lệnh `sudo systemctl restart sing-box`.
+
+</Callout>
+
+## Cài đặt thủ công [#manual-installation]
+
+[Tập lệnh cài đặt][installer] tải gói từ [GitHub Releases][releases] rồi cài đặt mà không thêm kho gói vào hệ thống.
+Tập lệnh hỗ trợ các bản phân phối dựa trên Debian hoặc sử dụng RPM, Arch Linux, Alpine Linux và OpenWrt (`opkg` hoặc `apk`).
+Nếu không có `sudo`, hãy chạy tập lệnh với quyền root.
+
+Hãy chạy lệnh sau để cài đặt bản ổn định mới nhất.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh
+```
+
+Tùy chọn `--beta` chọn mục đầu tiên trong danh sách bản phát hành trên GitHub. Đó có thể là bản ổn định hoặc bản tiền phát hành từ bất kỳ nhánh nào.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+```
+
+Để cài đặt một phiên bản cụ thể, hãy nhập số phiên bản và bỏ chữ `v` ở đầu. Thay `1.14.9` trong ví dụ bằng số phiên bản bạn muốn.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+```
+
+## Cài đặt qua trình quản lý gói [#managed-installation]
+
+<Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
+<Tab value="Linux">
+
+| Trình quản lý gói | Nền tảng | Lệnh | Phiên bản |
+|-----------------|----------|---------|---------|
+| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
+| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
+| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+
+</Tab>
+<Tab value="macOS">
+
+| Trình quản lý gói | Lệnh | Phiên bản |
+|-----------------|---------|---------|
+| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+
+</Tab>
+<Tab value="Windows">
+
+| Trình quản lý gói | Lệnh | Phiên bản |
+|-----------------|---------|---------|
+| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
+| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
+| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+
+</Tab>
+<Tab value="Android">
+
+| Trình quản lý gói | Lệnh | Phiên bản |
+|-----------------|---------|---------|
+| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+
+</Tab>
+<Tab value="FreeBSD">
+
+| Trình quản lý gói | Lệnh | Phiên bản |
+|-----------------|---------|---------|
+| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+
+</Tab>
+</Tabs>
+
+## Nguồn có vấn đề [#problematic-sources]
+
+Chạy `sing-box version` để kiểm tra phiên bản đã cài đặt, bộ công cụ Go và các thẻ biên dịch.
+Nếu gặp vấn đề liên quan đến việc đóng gói, hãy báo cho người bảo trì gói tương ứng.
+
+| Nguồn | Khác biệt so với bản phát hành chính thức |
+|--------|------------------------------------|
+| [Alpine Linux][alpine] | Không bao gồm outbound NaiveProxy, CCM và OCM. |
+| [Termux][termux] | Không bao gồm một số tính năng như ACME và Tailscale. |
+| [FreeBSD ports][ports] | Theo mặc định, chỉ bật `with_quic` và `with_utls`. |
+| [Chocolatey][choco] | Có thể chưa cập nhật lên bản ổn định mới nhất. |
+
+Người bảo trì gói nên sử dụng bản ổn định mới nhất, phiên bản Go còn được hỗ trợ, tệp `release/DEFAULT_BUILD_TAGS*` phù hợp với nền tảng đích và tệp `release/LDFLAGS`.
+Việc thay đổi thẻ biên dịch có thể vô hiệu hóa một số tính năng hoặc làm giảm hiệu năng. Xem [Biên dịch từ mã nguồn](/installation/build-from-source/).
+
+## Quản lý dịch vụ [#service-management]
+
+Các gói Linux chính thức có sẵn cấu hình mẫu tại `/etc/sing-box/config.json`.
+Hãy thay cấu hình mẫu bằng cấu hình của bạn trước khi khởi động dịch vụ.
+
+<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
+<Tab value="systemd">
+
+Dịch vụ [systemd][systemd] mặc định nạp tất cả các tệp `.json` trong thư mục `/etc/sing-box/`.
+Để chạy nhiều tiến trình dịch vụ độc lập, hãy dùng đơn vị mẫu của systemd. Ví dụ, `sing-box@home` chỉ nạp tệp `/etc/sing-box/home.json`.
+
+| Thao tác | Lệnh |
+|-----------|---------|
+| Kiểm tra cấu hình | `sudo sing-box check -C /etc/sing-box` |
+| Bật tự động khởi động cùng hệ thống | `sudo systemctl enable sing-box` |
+| Tắt tự động khởi động cùng hệ thống | `sudo systemctl disable sing-box` |
+| Khởi động | `sudo systemctl start sing-box` |
+| Dừng | `sudo systemctl stop sing-box` |
+| Tải lại cấu hình | `sudo systemctl reload sing-box` |
+| Khởi động lại | `sudo systemctl restart sing-box` |
+| Xem trạng thái | `sudo systemctl status sing-box` |
+| Xem nhật ký | `sudo journalctl -u sing-box --output cat -e` |
+| Theo dõi nhật ký | `sudo journalctl -u sing-box --output cat -f` |
+
+</Tab>
+<Tab value="OpenRC">
+
+Trên Alpine Linux, [OpenRC][openrc] mặc định nạp cấu hình từ `/etc/sing-box/`.
+Để dùng tệp hoặc thư mục khác, hãy đặt giá trị cho `SINGBOX_CONFIG` trong `/etc/conf.d/sing-box`.
+
+| Thao tác | Lệnh |
+|-----------|---------|
+| Kiểm tra cấu hình | `rc-service sing-box checkconfig` |
+| Bật tự động khởi động cùng hệ thống | `rc-update add sing-box default` |
+| Tắt tự động khởi động cùng hệ thống | `rc-update del sing-box default` |
+| Khởi động | `rc-service sing-box start` |
+| Dừng | `rc-service sing-box stop` |
+| Tải lại cấu hình | `rc-service sing-box reload` |
+| Khởi động lại | `rc-service sing-box restart` |
+
+</Tab>
+<Tab value="OpenWrt">
+
+Trên [OpenWrt][openwrt-procd], bạn có thể điều khiển dịch vụ qua tệp `/etc/config/sing-box`.
+Bạn phải đặt `enabled` thành `1`. Giá trị mặc định của `conffile` là `/etc/sing-box/config.json`.
+
+| Thao tác | Lệnh |
+|-----------|---------|
+| Bật tự động khởi động cùng hệ thống | `/etc/init.d/sing-box enable` |
+| Tắt tự động khởi động cùng hệ thống | `/etc/init.d/sing-box disable` |
+| Khởi động | `/etc/init.d/sing-box start` |
+| Dừng | `/etc/init.d/sing-box stop` |
+| Khởi động lại | `/etc/init.d/sing-box restart` |
+| Xem nhật ký | `logread -e sing-box` |
+| Theo dõi nhật ký | `logread -f -e sing-box` |
+
+</Tab>
+</Tabs>
+
+[installer]: https://sing-box.app/install.sh
+[releases]: https://github.com/SagerNet/sing-box/releases
+[alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+[arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+[nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+[brew]: https://formulae.brew.sh/formula/sing-box
+[choco]: https://community.chocolatey.org/packages/sing-box
+[scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+[winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+[termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
+[ports]: https://www.freshports.org/net/sing-box/
+[aosc]: https://packages.aosc.io/packages/sing-box
+[systemd]: https://systemd.io/
+[openrc]: https://github.com/OpenRC/openrc
+[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

@@ -1,0 +1,130 @@
+---
+title: Hosts
+---
+
+### Cấu trúc
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "hosts",
+        "tag": "",
+
+        "path": [],
+        "predefined": {}
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+Bạn có thể bỏ qua thẻ mảng JSON [] khi nội dung chỉ có một mục
+
+</Callout>
+
+### Các trường
+
+#### path
+
+Danh sách đường dẫn đến các tệp hosts.
+
+Mặc định sử dụng `/etc/hosts`.
+
+Trên Windows, mặc định sử dụng `C:\Windows\System32\Drivers\etc\hosts`.
+
+Ví dụ:
+
+```json
+{
+  // "path": "/etc/hosts"
+  
+  "path": [
+    "/etc/hosts",
+    "$HOME/.hosts"
+  ]
+}
+```
+
+#### predefined
+
+Hosts được định nghĩa sẵn.
+
+Ví dụ:
+
+```json
+{
+  "predefined": {
+    "www.google.com": "127.0.0.1",
+    "localhost": [
+      "127.0.0.1",
+      "::1"
+    ]
+  }
+}
+```
+
+### Các ví dụ
+
+<Tabs items={["Dùng hosts nếu có"]}>
+<Tab value="Dùng hosts nếu có">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        ...
+      },
+      {
+        "type": "hosts",
+        "tag": "hosts"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "hosts",
+        "action": "route",
+        "server": "hosts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        ...
+      },
+      {
+        "type": "hosts",
+        "tag": "hosts"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "hosts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>

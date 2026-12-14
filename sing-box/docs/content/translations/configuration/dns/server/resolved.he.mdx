@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### שדות [#fields]
+
+#### service
+
+**חובה**
+
+‏tag של [שירות Resolved](/configuration/service/resolved/).
+
+#### accept_default_resolvers
+
+מציין אם יש לקבל את ה-resolvers של DNS המוגדרים כברירת מחדל עבור שאילתות גיבוי, בנוסף לדומיינים התואמים.
+
+באופן ספציפי, resolvers של DNS המוגדרים כברירת מחדל הם שרתי DNS שהוגדר להם `SetLinkDefaultRoute` או `SetLinkDomains ~.`.
+
+אם האפשרות אינה מופעלת, יוחזר `NXDOMAIN` עבור בקשות שאינן תואמות לדומייני חיפוש או לדומייני התאמה.
+
+### דוגמאות [#examples]
+
+<Tabs items={["DNS מפוצל בלבד", "שימוש כשרת DNS כללי"]}>
+<Tab value="DNS מפוצל בלבד">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="שימוש כשרת DNS כללי">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

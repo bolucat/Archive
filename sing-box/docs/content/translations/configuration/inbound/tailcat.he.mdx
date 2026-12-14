@@ -1,0 +1,100 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="החל מ-sing-box 1.15.0" />
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-in",
+
+  "private_key": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "name": "",
+      "public_key": ""
+    }
+  ],
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // שדות חיוג
+}
+```
+
+### שדות [#fields]
+
+#### private_key
+
+**חובה**
+
+מפתח פרטי.
+
+יש ליצור באמצעות `sing-box generate tailcat-keypair`.
+
+#### pre_shared_key
+
+מפתח משותף מראש.
+
+#### users
+
+משתמשי Tailcat.
+
+אם השדה ריק, לקוחות אינם מאומתים.
+
+כדי להשתמש בשרת DERP עם אימות לקוחות, יש להגדיר את `verify_client_inbound` או את `verify_client_key`
+ב[שירות DERP](/configuration/service/derp/#verify_client_inbound), והלקוחות חייבים להשתמש במפתחות פרטיים
+קבועים.
+
+#### users.public_key
+
+**חובה**
+
+המפתח הציבורי של הלקוח.
+
+#### derp_map_url
+
+כתובת ה-URL של [מפת DERP](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap).
+
+כברירת מחדל נעשה שימוש ב-`https://tailcat.dev/derpmap.json`.
+
+#### derp_region
+
+מזהה אזור ה-DERP במפת ה-DERP.
+
+מתנגש עם `derp_servers`.
+
+#### derp_servers
+
+שרתי DERP מותאמים אישית בפורמט [DERPNode](https://pkg.go.dev/tailscale.com/tailcfg#DERPNode), עם
+שמות שדות בסגנון snake_case.
+
+מתנגש עם `derp_map_url` ו-`derp_region`.
+
+הגדרת ערך המערך למחרוזת `__HOST__` שקולה להגדרה הבאה:
+
+```json
+{ "host": __HOST__ }
+```
+
+#### http_client
+
+לקוח ה-HTTP שמשמש לאחזור מפת ה-DERP.
+
+לפרטים ראו [לקוח HTTP](/configuration/shared/http-client/).
+
+### שדות חיוג [#dial-fields]
+
+<Callout type="info">
+
+שדות החיוג ב-Inbounds מסוג Tailcat קובעים רק את האופן שבו הוא מתחבר לשרתי DERP, ואין להם קשר לחיבורים בפועל.
+
+</Callout>
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).

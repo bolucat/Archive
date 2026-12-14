@@ -1,0 +1,66 @@
+---
+title: Trojan
+---
+
+### 구조
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "network": "tcp",
+  "tls": {},
+  "multiplex": {},
+  "transport": {},
+
+  ... // 다이얼 필드
+}
+```
+
+### 필드
+
+#### server
+
+**필수**
+
+서버 주소입니다.
+
+#### server_port
+
+**필수**
+
+서버 포트입니다.
+
+#### password
+
+**필수**
+
+Trojan 비밀번호입니다.
+
+#### network
+
+활성화할 네트워크입니다.
+
+`tcp` 또는 `udp` 중 하나입니다.
+
+기본적으로 둘 다 활성화됩니다.
+
+#### tls
+
+TLS 설정입니다. [TLS](/configuration/shared/tls/#아웃바운드)를 참조하세요.
+
+#### multiplex
+
+자세한 내용은 [멀티플렉스](/configuration/shared/multiplex/#아웃바운드)를 참조하세요.
+
+#### transport
+
+V2Ray 전송 설정입니다. [V2Ray 전송](/configuration/shared/v2ray-transport/)을 참조하세요.
+
+### 다이얼 필드
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/)를 참조하세요.

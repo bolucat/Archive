@@ -1,0 +1,119 @@
+---
+title: Ældre
+---
+
+<Callout type="error" title="Fjernet i sing-box 1.14.0">
+
+Ældre DNS-servere blev forældet i sing-box 1.12.0 og fjernet i sing-box 1.14.0, se [Migrering](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+<Callout type="info" title="Ændringer i sing-box 1.9.0">
+
+- ➕ [client_subnet](#client_subnet)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "",
+        "address": "",
+        "address_resolver": "",
+        "address_strategy": "",
+        "strategy": "",
+        "detour": "",
+        "client_subnet": ""
+      }
+    ]
+  }
+}
+```
+
+### Felter [#fields]
+
+#### tag
+
+DNS-serverens tag.
+
+#### address
+
+**Påkrævet**
+
+DNS-serverens adresse.
+
+| Protokol | Format |
+|--------------------------------------|-------------------------------|
+| `System`                             | `local`                       |
+| `TCP`                                | `tcp://1.0.0.1`               |
+| `UDP`                                | `8.8.8.8` `udp://8.8.4.4`     |
+| `TLS`                                | `tls://dns.google`            |
+| `HTTPS`                              | `https://1.1.1.1/dns-query`   |
+| `QUIC`                               | `quic://dns.adguard.com`      |
+| `HTTP3`                              | `h3://8.8.8.8/dns-query`      |
+| `RCode`                              | `rcode://refused`             |
+| `DHCP` | `dhcp://auto` eller `dhcp://en0` |
+| [FakeIP](/configuration/dns/fakeip/) | `fakeip`                      |
+
+<Callout type="warn">
+
+Aktivér CGO ved kompilering for at sikre, at Androids system-DNS bruges i stedet for Go's indbyggede standardresolver.
+
+</Callout>
+
+<Callout type="info">
+
+RCode-transporten bruges ofte til at blokere forespørgsler. Brug den sammen med regler og regelindstillingen `disable_cache`.
+
+</Callout>
+
+| RCode | Beskrivelse |
+|-------------------|-----------------------|
+| `success`         | `Ingen fejl`            |
+| `format_error`    | `Formatfejl`        |
+| `server_failure`  | `Serverfejl`      |
+| `name_error`      | `Domænet findes ikke` |
+| `not_implemented` | `Ikke implementeret`     |
+| `refused`         | `Forespørgsel afvist`       |
+
+#### address_resolver
+
+**Påkrævet, hvis adressen indeholder et domæne**
+
+Tagget for en anden server, der slår domænenavnet i adressen op.
+
+#### address_strategy
+
+Domænestrategien for opslag af domænenavnet i adressen.
+
+En af `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+Hvis feltet er tomt, bruges `dns.strategy`.
+
+#### strategy
+
+Standardstrategi for opslag af domænenavne.
+
+En af `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+Har ingen effekt, hvis den tilsidesættes af andre indstillinger.
+
+#### detour
+
+Tagget for en outbound, der bruges til at oprette forbindelse til DNS-serveren.
+
+Hvis feltet er tomt, bruges standard-outbound.
+
+#### client_subnet
+
+Tilføj som standard en ekstra OPT-post af typen `edns0-subnet` med det angivne IP-præfiks til hver forespørgsel.
+
+Hvis værdien er en IP-adresse i stedet for et præfiks, tilføjes `/32` eller `/128` automatisk.
+
+Kan tilsidesættes af `rules.[].client_subnet`.
+
+Tilsidesætter `dns.client_subnet`.

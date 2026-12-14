@@ -1,0 +1,30 @@
+---
+title: Provedor de certificados
+---
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+### Estrutura
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### Campos
+
+| Tipo   | Formato          |
+|--------|------------------|
+| `acme` | [ACME](/configuration/shared/certificate-provider/acme/)   |
+| `tailscale` | [Tailscale](/configuration/shared/certificate-provider/tailscale/) |
+| `cloudflare-origin-ca` | [Cloudflare Origin CA](/configuration/shared/certificate-provider/cloudflare-origin-ca/) |
+
+#### tag
+
+A tag do provedor de certificados.

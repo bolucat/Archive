@@ -1,0 +1,35 @@
+---
+title: 로그
+---
+
+### 구조
+
+```json
+{
+  "log": {
+    "disabled": false,
+    "level": "info",
+    "output": "box.log",
+    "timestamp": true
+  }
+}
+
+```
+
+### 필드
+
+#### disabled
+
+로그를 비활성화하며, 시작 후 아무것도 출력하지 않습니다.
+
+#### level
+
+로그 레벨입니다. `trace` `debug` `info` `warn` `error` `fatal` `panic` 중 하나입니다.
+
+#### output
+
+출력 파일 경로입니다. 활성화하면 로그가 콘솔에 기록되지 않습니다.
+
+#### timestamp
+
+각 줄에 시간을 추가합니다.

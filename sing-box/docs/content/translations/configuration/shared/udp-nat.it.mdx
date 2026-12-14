@@ -1,0 +1,69 @@
+---
+title: Campi NAT UDP
+---
+
+<Callout type="info" title="Modifiche in sing-box 1.14.0">
+
+- ➕ [udp_mapping](#udp_mapping)
+- ➕ [udp_filtering](#udp_filtering)
+- ➕ [udp_nat_max](#udp_nat_max)
+
+</Callout>
+
+### Struttura [#structure]
+
+```json
+{
+  "udp_timeout": "5m",
+  "udp_mapping": "endpoint_independent",
+  "udp_filtering": "endpoint_independent",
+  "udp_nat_max": 0
+}
+```
+
+### Campi [#fields]
+
+#### udp_timeout
+
+Tempo di scadenza del NAT UDP.
+
+Per impostazione predefinita viene usato `5m`.
+
+#### udp_mapping
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+Comportamento di mappatura del NAT UDP.
+
+| Valore                       | Comportamento                                                                 |
+|------------------------------|-------------------------------------------------------------------------------|
+| `endpoint_independent`       | Riutilizza la stessa mappatura per lo stesso indirizzo e porta di origine verso tutte le destinazioni. |
+| `address_dependent`          | Usa una mappatura separata per ogni indirizzo di destinazione.                |
+| `address_and_port_dependent` | Usa una mappatura separata per ogni indirizzo e porta di destinazione.        |
+
+Per impostazione predefinita viene usato `endpoint_independent`.
+
+#### udp_filtering
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+Comportamento di filtraggio del NAT UDP.
+
+| Valore                       | Comportamento                                                               |
+|------------------------------|-----------------------------------------------------------------------------|
+| `endpoint_independent`       | Accetta pacchetti da qualsiasi endpoint remoto.                             |
+| `address_dependent`          | Accetta pacchetti solo dagli indirizzi remoti a cui sono stati inviati pacchetti. |
+| `address_and_port_dependent` | Accetta pacchetti solo dagli indirizzi e dalle porte remoti a cui sono stati inviati pacchetti. |
+
+Per impostazione predefinita viene usato `endpoint_independent`.
+
+#### udp_nat_max
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+Numero massimo di sessioni NAT UDP.
+
+Quando si raggiunge il limite, viene chiusa la sessione usata meno di recente.
+
+Se non è impostato o è impostato su `0`, su iOS viene usato `4096`. Sulle altre piattaforme viene scelto un valore compreso tra `4096` e `16384` in base alla memoria totale;
+se la memoria totale non può essere rilevata, viene usato `16384`.

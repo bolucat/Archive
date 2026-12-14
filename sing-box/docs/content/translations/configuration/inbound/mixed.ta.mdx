@@ -1,0 +1,52 @@
+---
+title: Mixed
+---
+
+`mixed` உள்வரும் அமைப்பு ஒரு socks4, socks4a, socks5 மற்றும் http சர்வர் ஆகும்.
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "type": "mixed",
+  "tag": "mixed-in",
+
+  ... // கேட்டல் புலங்கள்
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "set_system_proxy": false
+}
+```
+
+### கேட்டல் புலங்கள் [#listen-fields]
+
+விவரங்களுக்கு [கேட்டல் புலங்கள்](/configuration/shared/listen/) ஐப் பார்க்கவும்.
+
+### புலங்கள் [#fields]
+
+#### users
+
+SOCKS மற்றும் HTTP பயனர்கள்.
+
+காலியாக இருந்தால் அங்கீகாரம் தேவையில்லை.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Linux, Android, Windows மற்றும் macOS இல் மட்டுமே ஆதரிக்கப்படுகிறது.
+
+</Callout>
+
+<Callout type="warn">
+
+சிறப்புரிமைகள் இன்றி Android மற்றும் Apple இயங்குதளங்களில் வேலை செய்ய, இதற்குப் பதிலாக `tun.platform.http_proxy` ஐப் பயன்படுத்தவும்.
+
+</Callout>
+
+தொடங்கும்போது கணினி ப்ராக்ஸி உள்ளமைவைத் தானாக அமைத்து, நிறுத்தும்போது சுத்தம் செய்.

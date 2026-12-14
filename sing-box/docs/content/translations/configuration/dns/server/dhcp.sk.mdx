@@ -1,0 +1,34 @@
+---
+title: DHCP
+---
+
+### Štruktúra [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+        "tag": "",
+
+        "interface": "",
+        
+        // Polia vytáčania
+      }
+    ]
+  }
+}
+```
+
+### Polia [#fields]
+
+#### interface
+
+Názov rozhrania, na ktorom sa má počúvať.
+
+Ak je vynechaný, použije sa predvolené rozhranie.
+
+### Polia vytáčania [#dial-fields]
+
+Podrobnosti pozrite v [Poliach vytáčania](/configuration/shared/dial/).

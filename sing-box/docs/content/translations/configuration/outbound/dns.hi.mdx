@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="sing-box 1.11.0 में अप्रचलित">
+
+लेगेसी विशेष आउटबाउंड अप्रचलित हैं और sing-box 1.13.0 में हटा दिए जाएँगे, [माइग्रेशन](/migration/#migrate-legacy-special-outbounds-to-rule-actions) देखें।
+
+</Callout>
+
+`dns` आउटबाउंड एक आंतरिक DNS सर्वर है।
+
+### संरचना [#structure]
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+DNS आउटबाउंड द्वारा कोई आउटबाउंड कनेक्शन नहीं बनाया जाता, सभी अनुरोध आंतरिक रूप से संभाले जाते हैं।
+
+</Callout>
+
+### फ़ील्ड [#fields]
+
+कोई फ़ील्ड नहीं।

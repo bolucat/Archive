@@ -1,0 +1,48 @@
+---
+title: TProxy
+---
+
+<Callout type="info" title="sing-box 1.14.0 میں تبدیلیاں">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info">
+
+صرف Linux پر حمایت یافتہ۔
+
+</Callout>
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "tproxy",
+  "tag": "tproxy-in",
+
+  ... // لسن فیلڈز
+
+  "network": "udp",
+
+  ... // UDP NAT فیلڈز
+}
+```
+
+### لسن فیلڈز [#listen-fields]
+
+تفصیلات کے لیے [لسن فیلڈز](/configuration/shared/listen/) دیکھیں۔
+
+### فیلڈز [#fields]
+
+#### network
+
+سننے والا نیٹ ورک، `tcp` یا `udp` میں سے کوئی ایک۔
+
+خالی ہونے پر دونوں۔
+
+### UDP NAT فیلڈز [#udp-nat-fields]
+
+تفصیلات کے لیے [UDP NAT فیلڈز](/configuration/shared/udp-nat/) دیکھیں۔

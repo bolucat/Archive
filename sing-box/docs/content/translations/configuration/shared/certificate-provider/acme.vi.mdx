@@ -1,0 +1,162 @@
+---
+title: ACME
+---
+
+<Callout type="info" title="Thay đổi trong sing-box 1.14.0">
+
+- ➕ [account_key](#account_key)
+- ➕ [key_type](#key_type)
+- ➕ [profile](#profile)
+- ➕ [http_client](#http_client)
+
+</Callout>
+
+<Callout type="info">
+
+Yêu cầu build tag `with_acme`.
+
+</Callout>
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "acme",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "default_server_name": "",
+  "email": "",
+  "provider": "",
+  "account_key": "",
+  "disable_http_challenge": false,
+  "disable_tls_alpn_challenge": false,
+  "alternative_http_port": 0,
+  "alternative_tls_port": 0,
+  "external_account": {
+    "key_id": "",
+    "mac_key": ""
+  },
+  "dns01_challenge": {},
+  "key_type": "",
+  "profile": "",
+  "http_client": "" // hoặc {}
+}
+```
+
+### Các trường [#fields]
+
+#### domain
+
+**Bắt buộc**
+
+Danh sách các tên miền.
+
+#### data_directory
+
+Thư mục lưu trữ dữ liệu ACME.
+
+Mặc định sử dụng `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic` nếu để trống.
+
+#### default_server_name
+
+Tên máy chủ được dùng khi chọn chứng chỉ nếu trường ServerName của ClientHello để trống.
+
+#### email
+
+Địa chỉ email dùng khi tạo mới hoặc chọn một tài khoản máy chủ ACME đã tồn tại.
+
+#### provider
+
+Nhà cung cấp CA ACME sẽ sử dụng.
+
+| Giá trị                 | Nhà cung cấp  |
+|-------------------------|---------------|
+| `letsencrypt (mặc định)` | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | Tùy chỉnh     |
+
+Khi `provider` là `zerossl`, sing-box sẽ tự động yêu cầu thông tin xác thực ZeroSSL EAB nếu `email` được đặt và
+`external_account` để trống.
+
+Khi `provider` là `zerossl`, cần có ít nhất một trong các trường `external_account`, `email` hoặc `account_key`.
+
+#### account_key
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Khóa riêng tư mã hóa PEM của một tài khoản ACME hiện có.
+
+#### disable_http_challenge
+
+Tắt tất cả các thử thách HTTP.
+
+#### disable_tls_alpn_challenge
+
+Tắt tất cả các thử thách TLS-ALPN.
+
+#### alternative_http_port
+
+Cổng thay thế dùng cho thử thách HTTP của ACME; nếu không trống, cổng này sẽ được dùng thay cho cổng 80 để mở
+bộ lắng nghe cho thử thách HTTP.
+
+#### alternative_tls_port
+
+Cổng thay thế dùng cho thử thách TLS-ALPN của ACME; hệ thống phải chuyển tiếp cổng 443 đến cổng này để thử thách
+thành công.
+
+#### external_account
+
+EAB (External Account Binding) chứa thông tin cần thiết để liên kết hoặc ánh xạ một tài khoản ACME với một tài khoản khác mà
+CA biết.
+
+Liên kết tài khoản bên ngoài được dùng để gắn tài khoản ACME với một tài khoản hiện có trong hệ thống không dùng ACME, chẳng hạn
+như cơ sở dữ liệu khách hàng của CA.
+
+Để bật liên kết tài khoản ACME, CA vận hành máy chủ ACME cần cung cấp cho ứng dụng khách ACME một khóa MAC và một
+mã định danh khóa thông qua cơ chế bên ngoài ACME. §7.3.4
+
+#### external_account.key_id
+
+Mã định danh khóa.
+
+#### external_account.mac_key
+
+Khóa MAC.
+
+#### dns01_challenge
+
+Trường thử thách DNS01 của ACME. Nếu được cấu hình, các phương thức thử thách khác sẽ bị tắt.
+
+Xem [Trường thử thách DNS01](/configuration/shared/dns01_challenge/) để biết chi tiết.
+
+#### key_type
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Loại khóa riêng tư sẽ tạo cho chứng chỉ mới.
+
+| Giá trị    | Loại    |
+|------------|---------|
+| `ed25519`  | Ed25519 |
+| `p256`     | P-256   |
+| `p384`     | P-384   |
+| `rsa2048`  | RSA     |
+| `rsa4096`  | RSA     |
+
+#### profile
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Hồ sơ ACME dùng để cấp phát chứng chỉ.
+
+Khi để trống và `provider` là Let's Encrypt, `shortlived` sẽ được sử dụng tự động nếu bất kỳ tên miền nào là địa chỉ IP.
+
+#### http_client
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Ứng dụng khách HTTP dùng cho mọi yêu cầu HTTP của nhà cung cấp.
+
+Xem [Ứng dụng khách HTTP](/configuration/shared/http-client/) để biết chi tiết.

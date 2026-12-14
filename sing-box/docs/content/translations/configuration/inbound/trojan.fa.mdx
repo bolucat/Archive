@@ -1,0 +1,74 @@
+---
+title: Trojan
+---
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-in",
+
+  ... // فیلدهای Listen
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "tls": {},
+  "fallback": {
+    "server": "127.0.0.1",
+    "server_port": 8080
+  },
+  "fallback_for_alpn": {
+    "http/1.1": {
+      "server": "127.0.0.1",
+      "server_port": 8081
+    }
+  },
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### فیلدهای Listen [#listen-fields]
+
+برای جزئیات، [فیلدهای Listen](/configuration/shared/listen/) را ببینید.
+
+### فیلدها [#fields]
+
+#### users
+
+**الزامی**
+
+کاربران Trojan.
+
+#### tls
+
+پیکربندی TLS؛ [TLS](/configuration/shared/tls/#inbound) را ببینید.
+
+#### fallback
+
+<Callout type="error">
+
+هیچ شاهدی وجود ندارد که GFW سرورهای Trojan را بر اساس پاسخ‌های HTTP شناسایی و مسدود کند، و باز کردن پورت استاندارد http/s روی سرور نشانهٔ بسیار بزرگ‌تری است.
+
+</Callout>
+
+پیکربندی سرور fallback. اگر `fallback` و `fallback_for_alpn` خالی باشند غیرفعال است.
+
+#### fallback_for_alpn
+
+پیکربندی سرور fallback برای ALPN مشخص‌شده.
+
+اگر خالی نباشد، درخواست‌های fallback در TLS که ALPN آن‌ها در این جدول نیست رد می‌شوند.
+
+#### multiplex
+
+برای جزئیات، [Multiplex](/configuration/shared/multiplex/#inbound) را ببینید.
+
+#### transport
+
+پیکربندی V2Ray Transport؛ [V2Ray Transport](/configuration/shared/v2ray-transport/) را ببینید.

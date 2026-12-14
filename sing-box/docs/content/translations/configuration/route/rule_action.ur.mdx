@@ -1,0 +1,349 @@
+---
+title: اصول ایکشن
+---
+
+<Callout type="info" title="sing-box 1.13.0 میں تبدیلیاں">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 میں تبدیلیاں">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 میں تبدیلیاں">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## حتمی ایکشنز [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // ڈیفالٹ
+  "outbound": "",
+ 
+  ... // route-options فیلڈز
+}
+```
+
+`route` کنکشن کو متعین کردہ آؤٹ باؤنڈ کی طرف روٹ کرنے کا کلاسک اصول رویہ وراثت میں لیتا ہے۔
+
+#### outbound
+
+**لازمی**
+
+ہدف آؤٹ باؤنڈ کا ٹیگ۔
+
+#### route-options فیلڈز [#route-options-fields]
+
+نیچے دیے گئے `route-options` فیلڈز دیکھیں۔
+
+### bypass
+
+<Callout type="info">
+
+صرف `auto_redirect` فعال والے Linux پر حمایت یافتہ۔
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // route-options فیلڈز
+}
+```
+
+`bypass` پری میچ میں آٹو ری ڈائریکٹ کنکشنز کے لیے کرنل کی سطح پر sing-box کو بائی پاس کرتا ہے۔
+
+غیر آٹو ری ڈائریکٹ کنکشنز اور پہلے سے قائم کنکشنز کے لیے،
+اگر `outbound` متعین ہو تو رویہ `route` جیسا ہوتا ہے؛
+بصورت دیگر اصول کو چھوڑ دیا جائے گا۔
+
+#### outbound
+
+ہدف آؤٹ باؤنڈ کا ٹیگ۔
+
+اگر متعین نہ ہو تو اصول صرف آٹو ری ڈائریکٹ سے [پری میچ](/configuration/shared/pre-match/)
+میں میچ ہوتا ہے، اور دیگر سیاق و سباق میں چھوڑ دیا جائے گا۔
+
+#### route-options فیلڈز [#route-options-fields-1]
+
+نیچے دیے گئے `route-options` فیلڈز دیکھیں۔
+
+### reject
+
+<Callout type="info" title="sing-box 1.13.0 میں تبدیلیاں">
+
+آپ `reject` ایکشن استعمال کرتے ہوئے ICMP ایکو (پنگ) درخواستوں کو مسترد (یا براہ راست جواب) کر سکتے ہیں۔
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // ڈیفالٹ
+  "no_drop": false
+}
+```
+
+`reject` کنکشنز کو مسترد کرتا ہے
+
+اگر ابھی تک `sniff` ایکشن انجام نہ دیا گیا ہو تو متعین کردہ طریقہ tun کنکشنز کو مسترد کرنے کے لیے استعمال ہوتا ہے۔
+
+غیر tun کنکشنز اور پہلے سے قائم کنکشنز کے لیے، بس بند کر دیا جائے گا۔
+
+#### method
+
+TCP اور UDP کنکشنز کے لیے:
+
+- `default`: TCP کنکشنز کے لیے TCP RST اور UDP پیکٹس کے لیے ICMP port unreachable کے ساتھ جواب دیں۔
+- `drop`: پیکٹس گرا دیں۔
+
+ICMP ایکو درخواستوں کے لیے:
+
+- `default`: ICMP host unreachable کے ساتھ جواب دیں۔
+- `drop`: پیکٹس گرا دیں۔
+- `reply`: ICMP echo reply کے ساتھ جواب دیں۔
+
+#### no_drop
+
+اگر فعال نہ ہو تو 30s میں 50 ٹرگرز کے بعد `method` کو عارضی طور پر `drop` پر اوور رائٹ کر دیا جائے گا۔
+
+جب `method` drop پر سیٹ ہو تو دستیاب نہیں۔
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+`hijack-dns` DNS درخواستوں کو sing-box DNS ماڈیول کی طرف ہائی جیک کرتا ہے۔
+
+## غیر حتمی ایکشنز [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+`route-options` روٹنگ کے لیے اختیارات سیٹ کرتا ہے۔
+
+#### override_address
+
+کنکشن کی منزل کا پتہ اوور رائیڈ کریں۔
+
+#### override_port
+
+کنکشن کی منزل کا پورٹ اوور رائیڈ کریں۔
+
+#### network_strategy
+
+تفصیلات کے لیے [ڈائل فیلڈز](/configuration/shared/dial/#network_strategy) دیکھیں۔
+
+صرف اس صورت میں مؤثر ہوتا ہے جب آؤٹ باؤنڈ بغیر `outbound.bind_interface`،
+`outbound.inet4_bind_address` اور `outbound.inet6_bind_address` سیٹ کیے ڈائریکٹ ہو۔
+
+#### fallback_delay
+
+تفصیلات کے لیے [ڈائل فیلڈز](/configuration/shared/dial/#fallback_delay) دیکھیں۔
+
+#### udp_disable_domain_unmapping
+
+فعال ہونے پر، کسی ڈومین کی طرف بھیجی گئی UDP پراکسی درخواستوں کے لیے،
+جواب میں میپ شدہ ڈومین کے بجائے اصل پیکٹ پتہ بھیجا جائے گا۔
+
+یہ اختیار ان کلائنٹس کے ساتھ مطابقت کے لیے استعمال ہوتا ہے
+جو ڈومین پتوں والے UDP پیکٹس وصول کرنے کی حمایت نہیں کرتے، جیسے Surge۔
+
+#### udp_connect
+
+فعال ہونے پر، سننے کے بجائے UDP کنکشن کو منزل سے منسلک کرنے کی کوشش کرتا ہے۔
+
+#### udp_timeout
+
+UDP کنکشنز کے لیے ٹائم آؤٹ۔
+
+ان باؤنڈز میں UDP ٹائم آؤٹ سے بڑی قدر سیٹ کرنے کا کوئی اثر نہیں ہوگا۔
+
+پروٹوکول اسنف شدہ کنکشنز کے لیے ڈیفالٹ قدر:
+
+| ٹائم آؤٹ | پروٹوکول             |
+|---------|----------------------|
+| `10s`    | `dns`, `ntp`, `stun` |
+| `30s`    | `quic`, `dtls`       |
+
+اگر کوئی پروٹوکول اسنف نہ ہو تو درج ذیل پورٹس کو ڈیفالٹ طور پر پروٹوکولز کے طور پر پہچانا جائے گا:
+
+| پورٹ | پروٹوکول |
+|------|----------|
+| 53   | `dns`    |
+| 123  | `ntp`    |
+| 443  | `quic`   |
+| 3478 | `stun`   |
+
+#### tls_fragment
+
+فائر والز کو بائی پاس کرنے کے لیے TLS ہینڈ شیکس کو ٹکڑوں میں تقسیم کریں۔
+
+یہ خصوصیت **سادہ متن پیکٹ میچنگ** پر مبنی سادہ فائر والز کو بائی پاس کرنے کے لیے ہے،
+اور حقیقی سنسرشپ کو بائی پاس کرنے کے لیے استعمال نہیں کی جانی چاہیے۔
+
+خراب کارکردگی کے باعث، پہلے `tls_record_fragment` آزمائیں، اور صرف ان سرور ناموں پر لاگو کریں جن کے بلاک ہونے کا علم ہو۔
+
+Linux، Apple پلیٹ فارمز اور (ایڈمنسٹریٹر اختیارات درکار) Windows پر،
+انتظار کا وقت خودکار طور پر معلوم کیا جا سکتا ہے۔ بصورت دیگر، یہ
+`tls_fragment_fallback_delay` کے متعین کردہ مقررہ وقت تک انتظار پر فال بیک کرے گا۔
+
+مزید برآں، اگر اصل انتظار کا وقت 20ms سے کم ہو تو یہ مقررہ وقت تک انتظار پر بھی فال بیک کرے گا،
+کیونکہ ہدف کو مقامی یا شفاف پراکسی کے پیچھے سمجھا جاتا ہے۔
+
+#### tls_fragment_fallback_delay
+
+وہ فال بیک قدر جو اس وقت استعمال ہوتی ہے جب TLS سیگمنٹیشن خودکار طور پر انتظار کے وقت کا تعین نہ کر سکے۔
+
+ڈیفالٹ طور پر `500ms` استعمال ہوتا ہے۔
+
+#### tls_record_fragment
+
+فائر والز کو بائی پاس کرنے کے لیے TLS ہینڈ شیک کو متعدد TLS ریکارڈز میں تقسیم کریں۔
+
+#### tls_spoof
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+<Callout type="info">
+
+صرف Linux، macOS اور Windows پر حمایت یافتہ، اور اعلیٰ اختیارات درکار ہیں۔
+
+</Callout>
+
+مخصوص ہوسٹ ناموں کی اجازت دینے والے SNI فلٹرنگ مڈل باکسز کو دھوکہ دینے کے لیے،
+اصل سے پہلے یہ SNI لے جانے والا جعلی TLS ClientHello انجیکٹ کریں۔
+
+تفصیلات اور درکار اختیارات کے لیے آؤٹ باؤنڈ TLS
+[`spoof`](/configuration/shared/tls/#spoof) دیکھیں۔
+
+#### tls_spoof_method
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+اصل سرور کی جانب سے جعلی سیگمنٹ کو کیسے مسترد کیا جاتا ہے۔ مجاز اقدار اور پلیٹ فارم نوٹس کے مکمل جدول کے لیے
+آؤٹ باؤنڈ TLS [`spoof_method`](/configuration/shared/tls/#spoof_method) دیکھیں۔
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+`sniff` کنکشنز پر پروٹوکول اسنفنگ انجام دیتا ہے۔
+
+#### sniffer
+
+فعال اسنفرز۔
+
+ڈیفالٹ طور پر تمام اسنفرز فعال ہیں۔
+
+دستیاب پروٹوکول اقدار [پروٹوکول اسنف](/configuration/route/sniff/) میں دیکھی جا سکتی ہیں
+
+#### timeout
+
+اسنفنگ کے لیے ٹائم آؤٹ۔
+
+ڈیفالٹ طور پر `300ms` استعمال ہوتا ہے۔
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+`resolve` درخواست کی منزل کو ڈومین سے IP پتوں میں حل کرتا ہے۔
+
+#### server
+
+DNS روٹنگ کے ذریعے انتخاب کرنے کے بجائے استعمال کرنے کے لیے DNS سرور ٹیگ متعین کرتا ہے۔
+
+#### strategy
+
+DNS حل کی حکمت عملی، دستیاب اقدار یہ ہیں: `prefer_ipv4`، `prefer_ipv6`، `ipv4_only`، `ipv6_only`۔
+
+ڈیفالٹ طور پر `dns.strategy` استعمال ہوگا۔
+
+#### disable_cache
+
+اس کیوری میں کیش اور کیش محفوظ کرنا غیر فعال کریں۔
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+اس کیوری میں پرامید DNS کیشنگ غیر فعال کریں۔
+
+#### rewrite_ttl
+
+DNS جوابات میں TTL دوبارہ لکھیں۔
+
+#### timeout
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+اس تلاش کے لیے DNS کیوری ٹائم آؤٹ اوور رائیڈ کریں۔
+
+`dns.timeout` کو اوور رائیڈ کرے گا۔
+
+#### client_subnet
+
+ڈیفالٹ طور پر ہر کیوری میں متعین IP پریفکس کے ساتھ ایک `edns0-subnet` OPT اضافی ریکارڈ شامل کریں۔
+
+اگر قدر پریفکس کے بجائے IP پتہ ہو تو خودکار طور پر `/32` یا `/128` شامل کر دیا جائے گا۔
+
+`dns.client_subnet` کو اوور رائیڈ کرے گا۔

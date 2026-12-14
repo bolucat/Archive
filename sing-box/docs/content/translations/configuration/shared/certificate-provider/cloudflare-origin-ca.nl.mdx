@@ -1,0 +1,80 @@
+---
+title: Cloudflare Origin CA
+---
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "cloudflare-origin-ca",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "api_token": "",
+  "origin_ca_key": "",
+  "request_type": "",
+  "requested_validity": 0,
+  "http_client": "" // of {}
+}
+```
+
+### Velden [#fields]
+
+#### domain
+
+**Vereist**
+
+Lijst met domeinnamen of wildcarddomeinnamen die in het certificaat worden opgenomen.
+
+#### data_directory
+
+Hoofdmap waarin het uitgegeven certificaat, de privésleutel en de metadata worden opgeslagen.
+
+Als dit leeg is, gebruikt sing-box dezelfde standaardgegevensmap als de ACME-certificaatprovider:
+`$XDG_DATA_HOME/certmagic` of `$HOME/.local/share/certmagic`.
+
+#### api_token
+
+Cloudflare-API-token waarmee het certificaat wordt aangemaakt.
+
+Haal er een op of maak er een aan in [Cloudflare Dashboard > My Profile > API Tokens](https://dash.cloudflare.com/profile/api-tokens).
+
+Vereist de toestemming `Zone / SSL and Certificates / Edit`.
+
+Conflicteert met `origin_ca_key`.
+
+#### origin_ca_key
+
+Sleutel voor Cloudflare Origin CA.
+
+Haal deze op in [Cloudflare Dashboard > My Profile > API Tokens > API Keys > Origin CA Key](https://dash.cloudflare.com/profile/api-tokens).
+
+Conflicteert met `api_token`.
+
+#### request_type
+
+Het handtekeningtype dat bij Cloudflare wordt aangevraagd.
+
+| Waarde               | Type        |
+|----------------------|-------------|
+| `origin-rsa`         | RSA         |
+| `origin-ecc`         | ECDSA P-256 |
+
+Als dit leeg is, wordt `origin-rsa` gebruikt.
+
+#### requested_validity
+
+De gevraagde geldigheid van het certificaat, in dagen.
+
+Beschikbare waarden: `7`, `30`, `90`, `365`, `730`, `1095`, `5475`.
+
+Als dit leeg is, wordt `5475` dagen (15 jaar) gebruikt.
+
+#### http_client
+
+HTTP-client voor alle HTTP-verzoeken van de provider.
+
+Zie [Velden van de HTTP-client](/configuration/shared/http-client/) voor meer informatie.

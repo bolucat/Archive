@@ -1,0 +1,100 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="منذ sing-box 1.15.0" />
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-in",
+
+  "private_key": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "name": "",
+      "public_key": ""
+    }
+  ],
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // حقول الاتصال
+}
+```
+
+### الحقول [#fields]
+
+#### private_key
+
+**مطلوب**
+
+المفتاح الخاص.
+
+أنشئه باستخدام `sing-box generate tailcat-keypair`.
+
+#### pre_shared_key
+
+المفتاح المشترك مسبقًا.
+
+#### users
+
+مستخدمو Tailcat.
+
+لا يتم التحقق من العملاء إذا كان فارغًا.
+
+لاستخدام خادم DERP مع التحقق من العملاء، عيّن `verify_client_inbound` أو `verify_client_key` في
+[خدمة DERP](/configuration/service/derp/#verify_client_inbound)، ويجب أن يستخدم العملاء مفاتيح خاصة
+ثابتة.
+
+#### users.public_key
+
+**مطلوب**
+
+المفتاح العام للعميل.
+
+#### derp_map_url
+
+عنوان URL لـ [خريطة DERP](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap).
+
+يُستخدم `https://tailcat.dev/derpmap.json` افتراضيًا.
+
+#### derp_region
+
+معرّف منطقة DERP في خريطة DERP.
+
+يتعارض مع `derp_servers`.
+
+#### derp_servers
+
+خوادم DERP مخصصة بتنسيق [DERPNode](https://pkg.go.dev/tailscale.com/tailcfg#DERPNode)، مع
+أسماء حقول بنمط snake_case.
+
+يتعارض مع `derp_map_url` و`derp_region`.
+
+تعيين قيمة المصفوفة إلى السلسلة `__HOST__` يعادل الإعداد التالي:
+
+```json
+{ "host": __HOST__ }
+```
+
+#### http_client
+
+عميل HTTP المستخدم لجلب خريطة DERP.
+
+راجع [عميل HTTP](/configuration/shared/http-client/) للتفاصيل.
+
+### حقول الاتصال [#dial-fields]
+
+<Callout type="info">
+
+تتحكم حقول الاتصال في واردات Tailcat فقط في كيفية اتصاله بخوادم DERP، ولا علاقة لها بالاتصالات الفعلية.
+
+</Callout>
+
+راجع [حقول الاتصال](/configuration/shared/dial/) للتفاصيل.

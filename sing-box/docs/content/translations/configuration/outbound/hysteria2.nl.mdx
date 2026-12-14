@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="Wijzigingen in sing-box 1.14.0">
+
+- ➕ [hop_interval_max](#hop_interval_max)
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [disable_chrome_parrot](#disable_chrome_parrot)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.11.0">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "hop_interval_max": "",
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "password": "goofy_ahh_password",
+  "network": "tcp",
+  "tls": {},
+
+  ... // QUIC-velden
+
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "disable_chrome_parrot": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  },
+
+  ... // Verbindingsvelden
+}
+```
+
+<Callout type="info">
+
+Je kunt de haken [] van de JSON-array weglaten als de inhoud uit één item bestaat
+
+</Callout>
+
+<Callout type="warn" title="Verschil met de officiële Hysteria2">
+
+De officiële Hysteria2 ondersteunt een verificatiemethode genaamd **userpass**,
+die in feite de combinatie `<username>:<password>` als echt wachtwoord gebruikt.
+sing-box biedt deze alias niet.
+Als je sing-box met het officiële programma wilt gebruiken,
+houd er dan rekening mee dat je die combinatie als wachtwoord moet invullen.
+
+</Callout>
+
+### Velden [#fields]
+
+#### server
+
+**Vereist**
+
+Het serveradres.
+
+Conflicteert met `realm`.
+
+#### server_port
+
+**Vereist**
+
+De serverpoort.
+
+Wordt genegeerd als `server_ports` is ingesteld.
+
+Conflicteert met `realm`.
+
+#### server_ports
+
+Lijst met poortbereiken van de server.
+
+Conflicteert met `server_port` en `realm`.
+
+#### hop_interval
+
+Interval voor port hopping.
+
+Standaard wordt `30s` gebruikt.
+
+#### hop_interval_max
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Maximaal interval voor port hopping, gebruikt voor randomisatie.
+
+Als dit is ingesteld, wordt het werkelijke interval willekeurig gekozen tussen `hop_interval` en `hop_interval_max`.
+
+#### up_mbps, down_mbps
+
+Maximale bandbreedte, in Mbps.
+
+Als dit leeg is, wordt het BBR-algoritme voor congestiebeheer gebruikt in plaats van Hysteria-CC.
+
+#### obfs.type
+
+Type QUIC-verkeersobfuscator, een van `salamander` `gecko`.
+
+Als dit leeg is, uitgeschakeld.
+
+#### obfs.password
+
+Wachtwoord van de QUIC-verkeersobfuscator.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Minimale pakketgrootte op de lijn in bytes. Alleen Gecko.
+
+Standaard wordt `512` gebruikt.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Maximale pakketgrootte op de lijn in bytes. Alleen Gecko.
+
+Standaard wordt `1200` gebruikt.
+
+#### password
+
+Wachtwoord voor verificatie.
+
+#### network
+
+Ingeschakeld netwerk.
+
+Een van `tcp` `udp`.
+
+Standaard zijn beide ingeschakeld.
+
+#### tls
+
+**Vereist**
+
+TLS-configuratie, zie [TLS](/configuration/shared/tls/#outbound).
+
+### QUIC-velden [#quic-fields]
+
+Zie [QUIC-velden](/configuration/shared/quic/) voor meer informatie.
+
+#### bbr_profile
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Profiel van het BBR-algoritme voor congestiebeheer, een van `conservative` `standard` `aggressive`.
+
+Standaard wordt `standard` gebruikt.
+
+#### brutal_debug
+
+Schakel het loggen van foutopsporingsinformatie voor Hysteria Brutal-CC in.
+
+#### disable_chrome_parrot
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Schakel het nabootsen van de QUIC-vingerafdruk van Chrome uit.
+
+Als dit niet is uitgeschakeld, bootst de QUIC-handshake van de client die van Chrome na, zodat Hysteria-verkeer
+moeilijker te herkennen is via de vingerafdruk van de handshake.
+
+Om op Chrome te lijken, gebruikt de client de eigen QUIC-parameters van Chrome, die sommige instellingen overschrijven:
+`idle_timeout` staat vast op 30 seconden, `max_concurrent_streams` en `initial_packet_size` worden vervangen door
+de waarden van Chrome, en de ontvangstvensters beginnen bij de beginwaarden van Chrome voordat ze groeien tot de ingestelde
+maxima.
+
+<Callout type="warn">
+
+Chrome geeft geen ondersteuning voor Ed25519 op, dus bij een server met een Ed25519-certificaat mislukt de
+handshake. Gebruik in plaats daarvan een ECDSA- of RSA-certificaat.
+
+</Callout>
+
+#### realm
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Maak verbinding met een Hysteria2-server via een Hysteria Realm-rendezvousservice.
+
+Conflicteert met `server`, `server_port` en `server_ports`.
+
+De TLS-SNI is standaard het hostgedeelte van `server_url`. Stel `tls.server_name` in zodat deze overeenkomt met het certificaat dat de Hysteria2-server presenteert.
+
+Zie [Hysteria Realm](/configuration/service/hysteria-realm/) voor de rendezvousservice.
+
+#### realm.server_url
+
+**Vereist**
+
+URL van de rendezvousservice van de realm.
+
+#### realm.token
+
+Bearertoken voor de realm. Moet overeenkomen met een van de `users[].token` die op de realm zijn geconfigureerd.
+
+#### realm.realm_id
+
+**Vereist**
+
+Dezelfde slot-ID die de doel-Hysteria2-server heeft geregistreerd.
+
+#### realm.stun_servers
+
+**Vereist**
+
+Lijst met STUN-servers (`host` of `host:port`) waarmee de publieke adressen van deze client worden ontdekt.
+
+Domeinnamen worden omgezet met [`domain_resolver`](/configuration/shared/dial/#domain_resolver) uit de verbindingsvelden.
+
+#### realm.ip_version
+
+Beperk realmverbindingen (STUN, hole punching en het resulterende QUIC-pad) tot één IP-versie.
+
+`4` of `6`. Als dit leeg is, worden beide gebruikt.
+
+#### realm.port_mapping
+
+Houd via UPnP of NAT-PMP een UDP-poorttoewijzing op de lokale gateway bij.
+
+Verbetert de betrouwbaarheid van hole punching achter gateways die dit ondersteunen.
+
+Vereist IPv4: conflicteert met `"ip_version": 6`.
+
+#### realm.port_mapping.enabled
+
+Schakel poorttoewijzing in.
+
+#### realm.port_mapping.timeout
+
+Time-out voor gatewaydetectie en toewijzingsbewerkingen.
+
+Standaard wordt `10s` gebruikt.
+
+#### realm.port_mapping.lifetime
+
+Leaseduur van de toewijzing.
+
+Standaard wordt `10m` gebruikt.
+
+#### realm.http_client
+
+HTTP-client voor de communicatie met de realm.
+
+Zie [HTTP-client](/configuration/shared/http-client/) voor meer informatie.
+
+### Verbindingsvelden [#dial-fields]
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor meer informatie.

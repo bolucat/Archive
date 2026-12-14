@@ -1,0 +1,85 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="sing-box 1.15.0부터" />
+
+### 구조
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-out",
+
+  "private_key": "",
+  "server_public_key": "",
+  "server_disco_key": "",
+  "pre_shared_key": "",
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // 다이얼 필드
+}
+```
+
+### 필드
+
+#### private_key
+
+개인 키입니다.
+
+기본적으로 임의의 키가 사용됩니다.
+
+서버가 `users`로 클라이언트를 검증하거나, DERP 서버가 `verify_client_inbound` 또는 `verify_client_key`로 클라이언트를 검증하는 경우 필수입니다.
+
+#### server_public_key
+
+**필수**
+
+서버 공개 키입니다.
+
+#### server_disco_key
+
+**필수**
+
+서버 disco 공개 키입니다.
+
+#### pre_shared_key
+
+사전 공유 키입니다.
+
+#### derp_map_url
+
+[DERP 맵](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap)의 URL입니다.
+
+기본적으로 `https://tailcat.dev/derpmap.json`이 사용됩니다.
+
+#### derp_region
+
+DERP 맵의 DERP 리전 ID입니다.
+
+`derp_servers`와 충돌합니다.
+
+#### derp_servers
+
+사용자 지정 DERP 서버입니다. Tailcat 인바운드의 [derp_servers](/configuration/inbound/tailcat/#derp_servers)를 참조하세요.
+
+`derp_map_url` 및 `derp_region`과 충돌합니다.
+
+#### http_client
+
+DERP 맵을 가져오는 데 사용되는 HTTP 클라이언트입니다.
+
+자세한 내용은 [HTTP 클라이언트](/configuration/shared/http-client/)를 참조하세요.
+
+### 다이얼 필드
+
+<Callout type="info">
+
+Tailcat 아웃바운드의 다이얼 필드는 DERP 서버에 연결하는 방식만 제어하며 실제 연결과는 관련이 없습니다.
+
+</Callout>
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/)를 참조하세요.

@@ -1,0 +1,25 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-cert",
+  "endpoint": "ts-ep"
+}
+```
+
+### Felter [#fields]
+
+#### endpoint
+
+**Påkrævet**
+
+Tagget for det [Tailscale-endpoint](/configuration/endpoint/tailscale/), der skal genbruges.
+
+[MagicDNS og HTTPS](https://tailscale.com/kb/1153/enabling-https) skal være aktiveret i Tailscales administrationskonsol.

@@ -1,0 +1,60 @@
+---
+title: ShadowTLS
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "tls": {},
+
+  ... // Dial-felter
+}
+```
+
+### Felter [#fields]
+
+#### server
+
+**Påkrævet**
+
+Serveradressen.
+
+#### server_port
+
+**Påkrævet**
+
+Serverporten.
+
+#### version
+
+Protokolversion for ShadowTLS.
+
+| Værdi | Protokolversion |
+|---------------|-----------------------------------------------------------------------------------------|
+| `1` (standard) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2` | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3` | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+Angiv adgangskode.
+
+Kun tilgængelig i protokollen ShadowTLS v2/v3.
+
+#### tls
+
+**Påkrævet**
+
+TLS-konfiguration, se [TLS](/configuration/shared/tls/#outbound).
+
+### Dial-felter [#dial-fields]
+
+Se [Dial-felter](/configuration/shared/dial/) for detaljer.

@@ -1,0 +1,90 @@
+---
+title: UDP over TCP
+---
+
+<Callout type="warn">
+
+És un protocol propietari creat per SagerNet; no forma part de shadowsocks.
+
+</Callout>
+
+El protocol UDP over TCP s’utilitza per transmetre paquets UDP per TCP.
+
+### Estructura [#structure]
+
+```json
+{
+  "enabled": true,
+  "version": 2
+}
+```
+
+<Callout type="info">
+
+L’estructura es pot substituir per un valor booleà quan no s’especifica la versió.
+
+</Callout>
+
+### Camps [#fields]
+
+#### enabled
+
+Activa el protocol UDP over TCP.
+
+#### version
+
+La versió del protocol, `1` o `2`.
+
+Per defecte s’utilitza la 2.
+
+### Compatibilitat de les aplicacions [#application-support]
+
+| Projecte     | UoT v1               | UoT v2               |
+|--------------|----------------------|----------------------|
+| sing-box     | v0 (2022/08/11)      | v1.2-beta9           |
+| Clash.Meta   | v1.12.0 (2022/07/02) | v1.14.3 (2023/03/31) |
+| Shadowrocket | v2.2.12 (2022/08/13) | /                    |
+
+### Detalls del protocol [#protocol-details]
+
+#### Versió 1 del protocol [#protocol-version-1]
+
+El client sol·licita l’adreça màgica al protocol de servidor intermediari de la capa superior per indicar la sol·licitud: `sp.udp-over-tcp.arpa`
+
+#### Format del flux [#stream-format]
+
+| ATYP | adreça | port  | longitud | dades |
+|------|----------|-------|--------|----------|
+| u8   | variable | u16be | u16be  | variable |
+
+**ATYP / adreça / port**: utilitza el format d’adreces de SOCKS, però amb tipus d’adreça diferents:
+
+| ATYP   | Tipus d’adreça |
+|--------|--------------|
+| `0x00` | Adreça IPv4  |
+| `0x01` | Adreça IPv6  |
+| `0x02` | Nom de domini |
+
+#### Versió 2 del protocol [#protocol-version-2]
+
+La versió 2 del protocol utilitza una adreça màgica nova: `sp.v2.udp-over-tcp.arpa`
+
+##### Format de la sol·licitud [#request-format]
+
+| isConnect | ATYP | adreça | port  |
+|-----------|------|----------|-------|
+| u8        | u8   | variable | u16be |
+
+**isConnect**: defineix-lo a 1 per indicar que el flux utilitza el format connect, o a 0 per desactivar-lo.
+
+**ATYP / adreça / port**: destinació de la sol·licitud; utilitza el format d’adreces de SOCKS.
+
+##### Format del flux connect [#connect-stream-format]
+
+| longitud | dades |
+|--------|----------|
+| u16be  | variable |
+
+##### Format del flux no connect [#non-connect-stream-format]
+
+Igual que el format del flux de la versió 1 del protocol.

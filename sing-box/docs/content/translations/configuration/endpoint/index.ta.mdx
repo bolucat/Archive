@@ -1,0 +1,36 @@
+---
+title: எண்ட்பாயின்ட்
+---
+
+எண்ட்பாயின்ட் என்பது உள்வரும் மற்றும் வெளிச்செல்லும் நடத்தையைக் கொண்ட ஒரு நெறிமுறை ஆகும்.
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### புலங்கள் [#fields]
+
+| வகை              | வடிவம்                                                          |
+|------------------|-----------------------------------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)                 |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)                 |
+| `openconnect`    | [OpenConnect கிளையன்ட்](/configuration/endpoint/openconnect/)    |
+| `openvpn-client` | [OpenVPN கிளையன்ட்](/configuration/endpoint/openvpn-client/)     |
+| `openvpn-server` | [OpenVPN சர்வர்](/configuration/endpoint/openvpn-server/)        |
+| `ikev2-client`   | [IKEv2 கிளையன்ட்](/configuration/endpoint/ikev2-client/)         |
+| `ikev2-server`   | [IKEv2 சர்வர்](/configuration/endpoint/ikev2-server/)            |
+| `masque-client`  | [MASQUE கிளையன்ட்](/configuration/endpoint/masque-client/)       |
+| `masque-server`  | [MASQUE சர்வர்](/configuration/endpoint/masque-server/)          |
+
+#### tag
+
+எண்ட்பாயின்ட்டின் குறிச்சொல்.

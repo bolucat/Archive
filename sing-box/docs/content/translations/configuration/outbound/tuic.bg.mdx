@@ -1,0 +1,124 @@
+---
+title: TUIC
+---
+
+### Структура [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "2DD61D93-75D8-4DA4-AC0E-6AECE7EAC365",
+  "password": "hello",
+  "congestion_control": "cubic",
+  "udp_relay_mode": "native",
+  "udp_over_stream": false,
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "network": "tcp",
+  "tls": {},
+
+  ... // Полета за QUIC
+
+  ... // Полета за свързване
+}
+```
+
+### Полета [#fields]
+
+#### server
+
+**Задължително**
+
+Адрес на сървъра.
+
+#### server_port
+
+**Задължително**
+
+Порт на сървъра.
+
+#### uuid
+
+**Задължително**
+
+UUID на потребител на TUIC.
+
+#### password
+
+Парола на потребител на TUIC.
+
+#### congestion_control
+
+Алгоритъм за контрол на претоварването за QUIC.
+
+Един от: `cubic`, `new_reno`, `bbr`.
+
+По подразбиране се използва `cubic`.
+
+#### udp_relay_mode
+
+Режим на препредаване на UDP пакети.
+
+| Режим | Описание |
+|:---|:---|
+| native | стандартни UDP характеристики |
+| quic | препредаване на UDP без загуби чрез QUIC потоци, добавя допълнителен трафик |
+
+По подразбиране се използва `native`.
+
+В конфликт с `udp_over_stream`.
+
+#### udp_over_stream
+
+Това е TUIC вариантът на [протокола UDP over TCP](/configuration/shared/udp-over-tcp/), създаден да осигури режим на
+препредаване на UDP чрез QUIC потоци, който TUIC не предоставя. Тъй като е допълнителен протокол, трябва да използвате sing-box или
+друга съвместима програма като сървър.
+
+Този режим няма положителен ефект при стандартен UDP прокси сценарий и трябва да се използва само за препредаване на поточен UDP
+трафик (основно QUIC потоци).
+
+В конфликт с `udp_relay_mode`.
+
+#### zero_rtt_handshake
+
+Активира 0-RTT QUIC ръкостискане на връзката от страна на клиента.
+Това няма съществено влияние върху производителността, тъй като протоколът е напълно мултиплексиран.
+
+<Callout type="warn">
+
+Силно се препоръчва да деактивирате тази опция, тъй като е уязвима на атаки с повторно изпращане (replay attacks).
+Вижте [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones).
+
+</Callout>
+
+#### heartbeat
+
+Интервал за изпращане на heartbeat пакети за поддържане на връзката активна.
+
+По подразбиране се използва `10s`.
+
+#### network
+
+Активирана мрежа.
+
+Една от `tcp` `udp`.
+
+По подразбиране са активирани и двете.
+
+#### tls
+
+**Задължително**
+
+TLS конфигурация, вижте [TLS](/configuration/shared/tls/#outbound).
+
+### Полета за QUIC [#quic-fields]
+
+Вижте [Полета за QUIC](/configuration/shared/quic/) за подробности.
+
+### Полета за свързване [#dial-fields]
+
+Вижте [Полета за свързване](/configuration/shared/dial/) за подробности.

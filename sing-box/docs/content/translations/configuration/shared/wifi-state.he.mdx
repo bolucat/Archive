@@ -1,0 +1,37 @@
+---
+title: מצב Wi-Fi
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.13.0">
+
+➕ תמיכה ב-Linux  
+➕ תמיכה ב-Windows
+
+</Callout>
+
+‏sing-box יכול לנטר את מצב ה-Wi-Fi כדי לאפשר כללי ניתוב המבוססים על `wifi_ssid` ו-`wifi_bssid`.
+
+### תמיכה בפלטפורמות [#platform-support]
+
+| פלטפורמה        | תמיכה            | הערות                     |
+|-----------------|------------------|---------------------------|
+| Android         | ✅ | בלקוח הגרפי               |
+| פלטפורמות Apple | ✅ | בלקוחות הגרפיים           |
+| Linux           | ✅ | דורש daemon נתמך          |
+| Windows         | ✅ | WLAN API                  |
+| אחר             | ❌ |                           |
+
+### Linux
+
+מנגנוני העורף הבאים נתמכים ויזוהו אוטומטית לפי סדר העדיפויות:
+
+| מנגנון עורף      | ממשק        |
+|------------------|-------------|
+| NetworkManager   | D-Bus       |
+| IWD              | D-Bus       |
+| wpa_supplicant   | שקע Unix |
+| ConnMan          | D-Bus       |
+
+### Windows
+
+משתמש ב-Windows WLAN API.

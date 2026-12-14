@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+`http` ഔട്ട്‌ബൗണ്ട് ഒരു HTTP CONNECT പ്രോക്സി ക്ലയന്റാണ്.
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // HTTP2 ഫീൽഡുകൾ / QUIC ഫീൽഡുകൾ
+  ... // ഡയൽ ഫീൽഡുകൾ
+}
+```
+
+### ഫീൽഡുകൾ [#fields]
+
+#### server
+
+**ആവശ്യമാണ്**
+
+സെർവർ വിലാസം.
+
+#### server_port
+
+**ആവശ്യമാണ്**
+
+സെർവർ പോർട്ട്.
+
+#### username
+
+ബേസിക് ഓതറൈസേഷൻ ഉപയോക്തൃനാമം.
+
+#### password
+
+ബേസിക് ഓതറൈസേഷൻ പാസ്‌വേഡ്.
+
+#### path
+
+HTTP അഭ്യർത്ഥനയുടെ പാത.
+
+#### headers
+
+HTTP അഭ്യർത്ഥനയുടെ അധിക ഹെഡറുകൾ.
+
+#### version
+
+<Callout type="info" title="sing-box 1.15.0 മുതൽ" />
+
+HTTP പതിപ്പ്.
+
+ലഭ്യമായ മൂല്യങ്ങൾ: `1`, `2`, `3`.
+
+ഡിഫോൾട്ടായി `2` ഉപയോഗിക്കുന്നു, അല്ലെങ്കിൽ `path` അല്ലെങ്കിൽ `Host` ഹെഡർ സജ്ജീകരിച്ചിട്ടുണ്ടെങ്കിൽ `1`.
+
+`path`, `Host` ഹെഡർ എന്നിവ `1`-ന് മാത്രമേ ലഭ്യമാകൂ.
+
+`3` ആകുമ്പോൾ, [HTTP2 ഫീൽഡുകൾ](#http2-fields) എന്നതിന് പകരം [QUIC ഫീൽഡുകൾ](#quic-fields) ഉപയോഗിക്കുന്നു.
+
+#### disable_version_fallback
+
+<Callout type="info" title="sing-box 1.15.0 മുതൽ" />
+
+താഴ്ന്ന HTTP പതിപ്പിലേക്കുള്ള സ്വയമേവയുള്ള ഫോൾബാക്ക് പ്രവർത്തനരഹിതമാക്കുക.
+
+#### tls
+
+TLS കോൺഫിഗറേഷൻ, [TLS](/configuration/shared/tls/#outbound) കാണുക.
+
+### HTTP2 ഫീൽഡുകൾ [#http2-fields]
+
+<Callout type="info" title="sing-box 1.15.0 മുതൽ" />
+
+`version` എന്നത് `2` (ഡിഫോൾട്ട്) ആകുമ്പോൾ.
+
+വിശദാംശങ്ങൾക്ക് [HTTP2 ഫീൽഡുകൾ](/configuration/shared/http2/) കാണുക.
+
+### QUIC ഫീൽഡുകൾ [#quic-fields]
+
+<Callout type="info" title="sing-box 1.15.0 മുതൽ" />
+
+`version` എന്നത് `3` ആകുമ്പോൾ.
+
+വിശദാംശങ്ങൾക്ക് [QUIC ഫീൽഡുകൾ](/configuration/shared/quic/) കാണുക.
+
+### ഡയൽ ഫീൽഡുകൾ [#dial-fields]
+
+വിശദാംശങ്ങൾക്ക് [ഡയൽ ഫീൽഡുകൾ](/configuration/shared/dial/) കാണുക.

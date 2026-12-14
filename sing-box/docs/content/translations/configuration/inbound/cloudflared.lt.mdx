@@ -1,0 +1,87 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+`cloudflared` įeinantysis ryšys paleidžia įtaisytąjį Cloudflare Tunnel klientą ir visą
+gaunamą tunelio srautą (TCP, UDP, ICMP) nukreipia per sing-box maršrutizavimo variklį.
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // Dial laukai
+  },
+  "tunnel_dialer": {
+    ... // Dial laukai
+  }
+}
+```
+
+### Laukai [#fields]
+
+#### token
+
+**Privaloma**
+
+Base64 koduotas tunelio žetonas iš Cloudflare Zero Trust valdymo skydelio
+(`Networks → Tunnels → Install connector`).
+
+#### ha_connections
+
+Aukšto pasiekiamumo ryšių su Cloudflare edge skaičius.
+
+Ribojamas aptiktų edge adresų skaičiumi.
+
+#### protocol
+
+Transporto protokollas edge ryšiams.
+
+Vienas iš `quic` `http2`.
+
+#### post_quantum
+
+Įjungti pokvantinius raktų mainus valdymo ryšyje.
+
+#### edge_ip_version
+
+IP versija, naudojama jungiantis prie Cloudflare edge.
+
+Viena iš `0` (automatinė) `4` `6`.
+
+#### datagram_version
+
+Datagramų protokolo versija, naudojama UDP tarpiniam perdavimui per QUIC.
+
+Viena iš `v2` `v3`. Turi reikšmės tik tada, kai `protocol` yra `quic`.
+
+#### grace_period
+
+Sklandaus uždarymo laiko langas vykdomiems edge ryšiams.
+
+#### region
+
+Cloudflare edge regiono parinkiklis.
+
+Nesuderinama su `token` viduje įterptais galiniais taškais.
+
+#### control_dialer
+
+[Dial laukai](/configuration/shared/dial/), naudojami tunelio klientui jungiantis prie Cloudflare valdymo plokštumos.
+
+#### tunnel_dialer
+
+[Dial laukai](/configuration/shared/dial/), naudojami tunelio klientui jungiantis prie Cloudflare edge duomenų plokštumos.

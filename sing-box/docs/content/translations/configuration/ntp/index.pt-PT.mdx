@@ -1,0 +1,52 @@
+---
+title: NTP
+---
+
+Serviço de cliente NTP integrado.
+
+Quando ativado, fornece a hora a protocolos como TLS/Shadowsocks/VMess, o que é útil em ambientes onde não é possível
+sincronizar a hora.
+
+### Estrutura
+
+```json
+{
+  "ntp": {
+    "enabled": false,
+    "server": "time.apple.com",
+    "server_port": 123,
+    "interval": "30m",
+    
+    ... // Campos de marcação
+  }
+}
+
+```
+
+### Campos
+
+#### enabled
+
+Ativa o serviço NTP.
+
+#### server
+
+**Obrigatório**
+
+Endereço do servidor NTP.
+
+#### server_port
+
+Porta do servidor NTP.
+
+Por predefinição, é utilizado 123.
+
+#### interval
+
+Intervalo de sincronização da hora.
+
+Por predefinição, são utilizados 30 minutos.
+
+### Campos de marcação
+
+Consulte [Campos de marcação](/configuration/shared/dial/) para obter mais detalhes.

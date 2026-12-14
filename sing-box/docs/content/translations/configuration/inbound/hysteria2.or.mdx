@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="sing-box 1.14.0 ରେ ପରିବର୍ତ୍ତନ">
+
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 ରେ ପରିବର୍ତ୍ତନ">
+
+- ⚠️ [masquerade](#masquerade)
+- ⚠️ [ignore_client_bandwidth](#ignore_client_bandwidth)
+
+</Callout>
+
+### ଗଠନ
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-in",
+  
+  ... // ଶୁଣିବା ଫିଲ୍ଡଗୁଡ଼ିକ
+
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "users": [
+    {
+      "name": "tobyxdd",
+      "password": "goofy_ahh_password"
+    }
+  ],
+  "ignore_client_bandwidth": false,
+  "tls": {},
+
+  ... // QUIC ଫିଲ୍ଡଗୁଡ଼ିକ
+
+  "masquerade": "", // କିମ୍ବା {}
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "stun_domain_resolver": "", // କିମ୍ବା {}
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  }
+}
+```
+
+<Callout type="warn" title="ଆନୁଷ୍ଠାନିକ Hysteria2 ଠାରୁ ପାର୍ଥକ୍ୟ">
+
+ଆନୁଷ୍ଠାନିକ ପ୍ରୋଗ୍ରାମ୍ **userpass** ନାମକ ଏକ ପ୍ରମାଣୀକରଣ ପଦ୍ଧତି ସମର୍ଥନ କରେ,
+ଯାହା ମୂଳତଃ ପ୍ରକୃତ ପାସୱାର୍ଡ ଭାବରେ `<username>:<password>` ର ମିଶ୍ରଣ ବ୍ୟବହାର କରେ,
+ଯେତେବେଳେ କି sing-box ଏହି ଉପନାମ ପ୍ରଦାନ କରେ ନାହିଁ।
+ଆନୁଷ୍ଠାନିକ ପ୍ରୋଗ୍ରାମ୍ ସହ sing-box ବ୍ୟବହାର କରିବାକୁ, ଆପଣଙ୍କୁ ପ୍ରକୃତ ପାସୱାର୍ଡ ଭାବରେ ସେହି ମିଶ୍ରଣ ପୂରଣ କରିବାକୁ ପଡ଼ିବ।
+
+</Callout>
+
+### ଶୁଣିବା ଫିଲ୍ଡଗୁଡ଼ିକ
+
+ବିବରଣୀ ପାଇଁ [ଶୁଣିବା ଫିଲ୍ଡଗୁଡ଼ିକ](/configuration/shared/listen/) ଦେଖନ୍ତୁ।
+
+### ଫିଲ୍ଡଗୁଡ଼ିକ
+
+#### up_mbps, down_mbps
+
+ସର୍ବାଧିକ ବ୍ୟାଣ୍ଡୱିଡ୍ଥ, Mbps ରେ।
+
+ଖାଲି ଥିଲେ ସୀମିତ ନୁହେଁ।
+
+`ignore_client_bandwidth` ସହ ବିରୋଧ କରେ।
+
+#### obfs.type
+
+QUIC ଟ୍ରାଫିକ୍ ଅବଫସ୍କେଟର୍ ପ୍ରକାର, `salamander` `gecko` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+ଖାଲି ଥିଲେ ଅକ୍ଷମ।
+
+#### obfs.password
+
+QUIC ଟ୍ରାଫିକ୍ ଅବଫସ୍କେଟର୍ ପାସୱାର୍ଡ।
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 ଠାରୁ" />
+
+ବାଇଟ୍‌ରେ ସର୍ବନିମ୍ନ ଅନ-ୱାୟାର୍ ପ୍ୟାକେଟ୍ ଆକାର। କେବଳ Gecko।
+
+ଡିଫଲ୍ଟ ଭାବରେ `512` ବ୍ୟବହୃତ ହୁଏ।
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 ଠାରୁ" />
+
+ବାଇଟ୍‌ରେ ସର୍ବାଧିକ ଅନ-ୱାୟାର୍ ପ୍ୟାକେଟ୍ ଆକାର। କେବଳ Gecko।
+
+ଡିଫଲ୍ଟ ଭାବରେ `1200` ବ୍ୟବହୃତ ହୁଏ।
+
+#### users
+
+Hysteria2 ବ୍ୟବହାରକାରୀ
+
+#### users.password
+
+ପ୍ରମାଣୀକରଣ ପାସୱାର୍ଡ
+
+#### ignore_client_bandwidth
+
+*ଯେତେବେଳେ `up_mbps` ଏବଂ `down_mbps` ସେଟ୍ ନଥାଏ*:
+
+କ୍ଲାଏଣ୍ଟଗୁଡ଼ିକୁ Hysteria CC ବଦଳରେ BBR CC ବ୍ୟବହାର କରିବାକୁ ନିର୍ଦ୍ଦେଶ ଦିଏ।
+
+*ଯେତେବେଳେ `up_mbps` ଏବଂ `down_mbps` ସେଟ୍ ଥାଏ*:
+
+କ୍ଲାଏଣ୍ଟଗୁଡ଼ିକୁ BBR CC ବ୍ୟବହାର କରିବାକୁ ମନା କରେ।
+
+#### tls
+
+**ଆବଶ୍ୟକ**
+
+TLS କନଫିଗରେସନ୍, [TLS](/configuration/shared/tls/#ଇନବାଉଣ୍ଡ) ଦେଖନ୍ତୁ।
+
+### QUIC ଫିଲ୍ଡଗୁଡ଼ିକ
+
+ବିବରଣୀ ପାଇଁ [QUIC ଫିଲ୍ଡଗୁଡ଼ିକ](/configuration/shared/quic/) ଦେଖନ୍ତୁ।
+
+#### masquerade
+
+ପ୍ରମାଣୀକରଣ ବିଫଳ ହେଲେ HTTP3 ସର୍ଭର ଆଚରଣ (URL ଷ୍ଟ୍ରିଂ କନଫିଗରେସନ୍)।
+
+| ସ୍କିମ୍       | ଉଦାହରଣ                 | ବିବରଣୀ        |
+|--------------|-------------------------|--------------------|
+| `file`       | `file:///var/www`       | ଏକ ଫାଇଲ୍ ସର୍ଭର ଭାବରେ   |
+| `http/https` | `http://127.0.0.1:8080` | ଏକ ରିଭର୍ସ ପ୍ରକ୍ସି ଭାବରେ |
+
+`masquerade.type` ସହ ବିରୋଧ କରେ।
+
+masquerade କନଫିଗର୍ ହୋଇନଥିଲେ ଏକ 404 ପୃଷ୍ଠା ଫେରସ୍ତ ହେବ।
+
+#### masquerade.type
+
+ପ୍ରମାଣୀକରଣ ବିଫଳ ହେଲେ HTTP3 ସର୍ଭର ଆଚରଣ (ଅବଜେକ୍ଟ କନଫିଗରେସନ୍)।
+
+| ପ୍ରକାର     | ବିବରଣୀ                 | ଫିଲ୍ଡଗୁଡ଼ିକ                              |
+|----------|-----------------------------|-------------------------------------|
+| `file`   | ଏକ ଫାଇଲ୍ ସର୍ଭର ଭାବରେ            | `directory`                         |
+| `proxy`  | ଏକ ରିଭର୍ସ ପ୍ରକ୍ସି ଭାବରେ          | `url`, `rewrite_host`               |
+| `string` | ଏକ ସ୍ଥିର ଉତ୍ତର ସହ ଉତ୍ତର ଦିଅନ୍ତୁ | `status_code`, `headers`, `content` |
+
+`masquerade` ସହ ବିରୋଧ କରେ।
+
+masquerade କନଫିଗର୍ ହୋଇନଥିଲେ ଏକ 404 ପୃଷ୍ଠା ଫେରସ୍ତ ହେବ।
+
+#### masquerade.directory
+
+ଫାଇଲ୍ ସର୍ଭର ରୁଟ୍ ଡିରେକ୍ଟୋରୀ।
+
+#### masquerade.url
+
+ରିଭର୍ସ ପ୍ରକ୍ସି ଲକ୍ଷ୍ୟ URL।
+
+#### masquerade.rewrite_host
+
+`Host` ହେଡର୍‌କୁ ଲକ୍ଷ୍ୟ URL ରେ ପୁନଃଲେଖନ କରନ୍ତୁ।
+
+#### masquerade.status_code
+
+ସ୍ଥିର ଉତ୍ତର ସ୍ଥିତି କୋଡ୍।
+
+#### masquerade.headers
+
+ସ୍ଥିର ଉତ୍ତର ହେଡର୍।
+
+#### masquerade.content
+
+ସ୍ଥିର ଉତ୍ତର ବିଷୟବସ୍ତୁ।
+
+#### bbr_profile
+
+<Callout type="info" title="sing-box 1.14.0 ଠାରୁ" />
+
+BBR କଞ୍ଜେସନ୍ ନିୟନ୍ତ୍ରଣ ଆଲଗୋରିଦମ୍ ପ୍ରୋଫାଇଲ୍, `conservative` `standard` `aggressive` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+ଡିଫଲ୍ଟ ଭାବରେ `standard` ବ୍ୟବହୃତ ହୁଏ।
+
+#### brutal_debug
+
+Hysteria Brutal CC ପାଇଁ ଡିବଗ୍ ସୂଚନା ଲଗିଂ ସକ୍ଷମ କରନ୍ତୁ।
+
+#### realm
+
+<Callout type="info" title="sing-box 1.14.0 ଠାରୁ" />
+
+NAT ଟ୍ରାଭର୍ସାଲ୍ ସକ୍ଷମ କରିବା ପାଇଁ ଏହି ଇନବାଉଣ୍ଡକୁ ଏକ Hysteria Realm ରେଣ୍ଡେଭ୍ୟୁ ସେବାରେ ପଞ୍ଜୀକରଣ କରନ୍ତୁ।
+
+ରେଣ୍ଡେଭ୍ୟୁ ସେବା ପାଇଁ [Hysteria Realm](/configuration/service/hysteria-realm/) ଦେଖନ୍ତୁ।
+
+#### realm.server_url
+
+**ଆବଶ୍ୟକ**
+
+Realm ରେଣ୍ଡେଭ୍ୟୁ ସେବା URL।
+
+#### realm.token
+
+realm ପାଇଁ ବିଅରର୍ ଟୋକେନ୍। realm ରେ କନଫିଗର୍ ହୋଇଥିବା `users[].token` ମଧ୍ୟରୁ ଗୋଟିଏ ସହ ମେଳ ଖାଇବା ଆବଶ୍ୟକ।
+
+#### realm.realm_id
+
+**ଆବଶ୍ୟକ**
+
+realm ରେ ସ୍ଲଟ୍ ପରିଚୟକ।
+
+1–64 ଅକ୍ଷର, `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$` ସହ ମେଳ ଖାଇବା ଆବଶ୍ୟକ।
+
+ଏହି ସର୍ଭରକୁ ଖୋଜିବା ପାଇଁ ଆଉଟବାଉଣ୍ଡଗୁଡ଼ିକ ସମାନ `realm_id` ବ୍ୟବହାର କରିବା ଆବଶ୍ୟକ।
+
+#### realm.stun_servers
+
+**ଆବଶ୍ୟକ**
+
+ସାର୍ବଜନୀନ ଠିକଣା ଆବିଷ୍କାର ପାଇଁ ବ୍ୟବହୃତ STUN ସର୍ଭର (`host` କିମ୍ବା `host:port`) ର ତାଲିକା।
+
+#### realm.stun_domain_resolver
+
+STUN ସର୍ଭର ଡୋମେନ୍ ନାମ ସମାଧାନ ପାଇଁ ବ୍ୟବହାର କରିବାକୁ ଥିବା ଡୋମେନ୍ ରିଜଲ୍ଭର୍ ସେଟ୍ କରନ୍ତୁ।
+
+ଏହି ବିକଳ୍ପ `action` ଫିଲ୍ଡ ବିନା [route DNS ନିୟମ କାର୍ଯ୍ୟ](/configuration/dns/rule_action/#route) ସହ ସମାନ ଫର୍ମାଟ୍ ବ୍ୟବହାର କରେ।
+
+ଏହି ବିକଳ୍ପକୁ ସିଧାସଳଖ ଏକ ଷ୍ଟ୍ରିଂରେ ସେଟ୍ କରିବା ଏହି ବିକଳ୍ପର `server` ସେଟ୍ କରିବା ସହ ସମାନ।
+
+ଖାଲି ଥିଲେ, ଡିଫଲ୍ଟ ଡୋମେନ୍ ରିଜଲ୍ଭର୍ ବ୍ୟବହୃତ ହୁଏ।
+
+#### realm.ip_version
+
+realm ସଂଯୋଗଗୁଡ଼ିକୁ (STUN, ହୋଲ୍ ପଞ୍ଚିଂ ଏବଂ ପରିଣାମସ୍ୱରୂପ QUIC ପାଥ୍) ଏକକ IP ସଂସ୍କରଣରେ ସୀମିତ କରନ୍ତୁ।
+
+`4` କିମ୍ବା `6`। ଖାଲି ଥିଲେ ଉଭୟ ବ୍ୟବହୃତ ହୁଏ।
+
+`listen` ଠିକଣା ଚୟନିତ ସଂସ୍କରଣ ସହ ସୁସଙ୍ଗତ ହେବା ଆବଶ୍ୟକ।
+
+#### realm.port_mapping
+
+UPnP କିମ୍ବା NAT-PMP ମାଧ୍ୟମରେ ସ୍ଥାନୀୟ ଗେଟୱେରେ ଏକ UDP ପୋର୍ଟ ମ୍ୟାପିଂ ବଜାୟ ରଖନ୍ତୁ।
+
+ଏହାକୁ ସମର୍ଥନ କରୁଥିବା ଗେଟୱେ ପଛରେ ହୋଲ୍-ପଞ୍ଚିଂ ବିଶ୍ୱସନୀୟତା ଉନ୍ନତ କରେ।
+
+IPv4 ଆବଶ୍ୟକ: `"ip_version": 6` ସହ ବିରୋଧ କରେ।
+
+#### realm.port_mapping.enabled
+
+ପୋର୍ଟ ମ୍ୟାପିଂ ସକ୍ଷମ କରନ୍ତୁ।
+
+#### realm.port_mapping.timeout
+
+ଗେଟୱେ ଆବିଷ୍କାର ଏବଂ ମ୍ୟାପିଂ କାର୍ଯ୍ୟ ପାଇଁ ଟାଇମଆଉଟ୍।
+
+ଡିଫଲ୍ଟ ଭାବରେ `10s` ବ୍ୟବହୃତ ହୁଏ।
+
+#### realm.port_mapping.lifetime
+
+ମ୍ୟାପିଂର ଲିଜ୍ ଜୀବନକାଳ।
+
+ଡିଫଲ୍ଟ ଭାବରେ `10m` ବ୍ୟବହୃତ ହୁଏ।
+
+#### realm.http_client
+
+realm ସହ ଯୋଗାଯୋଗ କରିବା ପାଇଁ ବ୍ୟବହୃତ HTTP କ୍ଲାଏଣ୍ଟ।
+
+ବିବରଣୀ ପାଇଁ [HTTP କ୍ଲାଏଣ୍ଟ](/configuration/shared/http-client/) ଦେଖନ୍ତୁ।

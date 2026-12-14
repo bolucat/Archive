@@ -1,0 +1,176 @@
+---
+title: MASQUE klientas
+---
+
+<Callout type="info" title="Nuo sing-box 1.15.0" />
+
+`masque-client` galinis taškas yra IP tarpinio perdavimo per HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP) klientas.
+
+## Struktūra [#structure]
+
+```json
+{
+  "type": "masque-client",
+  "tag": "masque-client",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "",
+  "password": "",
+  "protocol": "connect-ip",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "http2_connect_mode": "extended",
+  "capsule_include_context_id": true,
+  "tls": {},
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+  "on_demand": false,
+
+  ... // HTTP2 laukai / QUIC laukai
+  ... // UDP NAT laukai
+  ... // Dial laukai
+}
+```
+
+<Callout type="info">
+
+Kai turinys yra tik vienas elementas, JSON masyvo [] žymės galima nenurodyti
+
+</Callout>
+
+## Laukai [#fields]
+
+### server
+
+**Privaloma**
+
+Serverio adresas.
+
+### server_port
+
+**Privaloma**
+
+Serverio prievadas.
+
+### username
+
+Basic autorizacijos naudotojo vardas.
+
+### password
+
+Basic autorizacijos slaptažodis.
+
+### protocol
+
+Protokolo žetonas, siunčiamas HTTP/1.1 antraštėje `Upgrade` arba HTTP/2 ir HTTP/3 Extended CONNECT pseudoantraštėje `:protocol`.
+
+Numatytoji reikšmė – `connect-ip`.
+
+### path
+
+IP tarpinio perdavimo išteklio URI šablono kelias; jame gali būti kintamieji `target` ir `ipproto`.
+
+Numatytoji reikšmė – `/.well-known/masque/ip/{target}/{ipproto}/`.
+
+### headers
+
+Papildomos HTTP užklausos antraštės.
+
+### version
+
+HTTP versija.
+
+Galimos reikšmės: `1`, `2`, `3`.
+
+Numatytoji reikšmė – `3`.
+
+Kai reikšmė `2`, [QUIC laukai](#quic-fields) pakeičiami [HTTP2 laukais](#http2-fields).
+
+### disable_version_fallback
+
+Išjungti automatinį grįžimą prie žemesnės HTTP versijos.
+
+### http2_connect_mode
+
+Parenka CONNECT užklausos formatą HTTP/2, įskaitant grįžimą iš HTTP/3.
+
+- `extended` (numatytasis) naudoja Extended CONNECT su [protocol](#protocol) ir [path](#path).
+- `plain` siunčia įprastą CONNECT užklausą į kompiuterį ir prievadą. Jis praleidžia `:protocol`, `:scheme` ir `:path` ir neprideda antraštės `Capsule-Protocol`.
+  Serverio reikalaujamoms antraštėms naudokite [headers](#headers).
+
+### capsule_include_context_id
+
+Prieš kiekvieną IP paketą DATAGRAM kapsulėse įtraukti Context ID 0. Pagal numatytuosius nustatymus įjungta.
+
+Išjunkite šią parinktį serveriams, kurie DATAGRAM kapsulėse siunčia ir gauna neapdorotus IP paketus.
+Savosios HTTP/3 datagramos visada turi Context ID.
+
+### tls
+
+TLS konfigūracija, žr. [TLS](/configuration/shared/tls/#outbound).
+
+Būtina HTTP/3.
+
+### address
+
+Statiniai vietiniai tunelio adresai CIDR žymėjimu, pvz., `192.0.2.2/32` ir `2001:db8::2/128`.
+
+Jei tuščia, klientas adresų prašo iš serverio.
+Nustačius, klientas šiuos adresus naudoja kiekviename ryšyje ir nepaiso serverio priskirtų adresų.
+Be [advertise_routes](#advertise_routes), klientas priima ir paketus, skirtus šiems prefiksams.
+
+### advertise_routes
+
+Serveriui skelbiamų IP prefiksų sąrašas.
+
+Serveris šiems prefiksams skirtą srautą nukreipia į šį galinį tašką, kur jis apdorojamas kaip įeinantis srautas.
+
+### system
+
+Naudoti sistemos sąsają.
+
+Reikia privilegijų, be to, ji negali konfliktuoti su esamomis sistemos sąsajomis.
+
+Išjungus, sing-box naudoja vidinį tinklo steką.
+
+### name
+
+Pasirinktinis sistemos sąsajos pavadinimas.
+
+Pagal numatytuosius nustatymus naudojamas automatiškai sugeneruotas `masque` sąsajos pavadinimas.
+
+### mtu
+
+Tunelio MTU.
+
+Numatytoji reikšmė – `1280`.
+
+### on_demand
+
+Leisti prireikus atjungti galinį tašką.
+
+## HTTP2 laukai [#http2-fields]
+
+Kai `version` yra `2`.
+
+Išsamiau žr. [HTTP2 laukai](/configuration/shared/http2/).
+
+## QUIC laukai [#quic-fields]
+
+Kai `version` yra `3` (numatytasis).
+
+Išsamiau žr. [QUIC laukai](/configuration/shared/quic/).
+
+## UDP NAT laukai [#udp-nat-fields]
+
+Išsamiau žr. [UDP NAT laukai](/configuration/shared/udp-nat/).
+
+## Dial laukai [#dial-fields]
+
+Išsamiau žr. [Dial laukai](/configuration/shared/dial/).

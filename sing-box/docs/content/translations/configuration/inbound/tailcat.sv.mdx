@@ -1,0 +1,100 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="Sedan sing-box 1.15.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-in",
+
+  "private_key": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "name": "",
+      "public_key": ""
+    }
+  ],
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Dial-fält
+}
+```
+
+### Fält [#fields]
+
+#### private_key
+
+**Obligatoriskt**
+
+Privat nyckel.
+
+Generera med `sing-box generate tailcat-keypair`.
+
+#### pre_shared_key
+
+Fördelad nyckel.
+
+#### users
+
+Tailcat-användare.
+
+Klienter verifieras inte om fältet är tomt.
+
+För att använda en DERP-server med klientverifiering, ange `verify_client_inbound` eller `verify_client_key` i
+[DERP-tjänsten](/configuration/service/derp/#verify_client_inbound), och klienter måste använda fasta
+privata nycklar.
+
+#### users.public_key
+
+**Obligatoriskt**
+
+Klientens publika nyckel.
+
+#### derp_map_url
+
+URL till [DERP-kartan](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap).
+
+`https://tailcat.dev/derpmap.json` används som standard.
+
+#### derp_region
+
+DERP-regions-ID i DERP-kartan.
+
+I konflikt med `derp_servers`.
+
+#### derp_servers
+
+Anpassade DERP-servrar i formatet [DERPNode](https://pkg.go.dev/tailscale.com/tailcfg#DERPNode) med
+fältnamn i `snake_case`.
+
+I konflikt med `derp_map_url` och `derp_region`.
+
+Att ange ett arrayvärde som strängen `__HOST__` motsvarar att konfigurera:
+
+```json
+{ "host": __HOST__ }
+```
+
+#### http_client
+
+HTTP-klient som används för att hämta DERP-kartan.
+
+Se [HTTP-klient](/configuration/shared/http-client/) för mer information.
+
+### Dial-fält [#dial-fields]
+
+<Callout type="info">
+
+Dial-fält i Tailcat-inbounds styr endast hur anslutningen till DERP-servrar sker och har ingenting med de faktiska anslutningarna att göra.
+
+</Callout>
+
+Se [Dial-fält](/configuration/shared/dial/) för mer information.

@@ -1,0 +1,30 @@
+---
+title: QUIC-felter
+---
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "initial_packet_size": 0,
+  "disable_path_mtu_discovery": false,
+
+  ... // HTTP2-felter
+}
+```
+
+### Felter [#fields]
+
+#### initial_packet_size
+
+Indledende størrelse på QUIC-pakker.
+
+#### disable_path_mtu_discovery
+
+Deaktiver registrering af sti-MTU for QUIC.
+
+### HTTP2-felter [#http2-fields]
+
+Se [HTTP2-felter](/configuration/shared/http2/) for flere oplysninger.

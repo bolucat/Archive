@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+سرویس DERP یک سرور Tailscale DERP است، مشابه [derper](https://pkg.go.dev/tailscale.com/cmd/derper).
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // فیلدهای Listen
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### فیلدهای Listen [#listen-fields]
+
+برای جزئیات، [فیلدهای Listen](/configuration/shared/listen/) را ببینید.
+
+### فیلدها [#fields]
+
+#### tls
+
+پیکربندی TLS؛ [TLS](/configuration/shared/tls/#inbound) را ببینید.
+
+#### config_path
+
+**الزامی**
+
+مسیر فایل پیکربندی Derper.
+
+نمونه: `derper.key`
+
+#### verify_client_endpoint
+
+برچسب endpointهای Tailscale برای راستی‌آزمایی کلاینت‌ها.
+
+#### verify_client_url
+
+URL برای راستی‌آزمایی کلاینت‌ها.
+
+قالب شیء:
+
+```json
+{
+  "url": "",
+
+  ... // فیلدهای کلاینت HTTP
+}
+```
+
+تنظیم مقدار آرایه به رشتهٔ `__URL__` معادل پیکربندی زیر است:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="از sing-box 1.15.0" />
+
+برچسب ورودی‌های Tailcat برای راستی‌آزمایی کلاینت‌ها.
+
+#### verify_client_key
+
+<Callout type="info" title="از sing-box 1.15.0" />
+
+کلیدهای عمومی Tailcat برای راستی‌آزمایی کلاینت‌ها.
+
+#### home
+
+آنچه در مسیر ریشه ارائه می‌شود. می‌تواند خالی بماند (پیش‌فرض، برای صفحهٔ اصلی پیش‌فرض)، یا `blank` برای صفحهٔ خالی، یا یک URL برای هدایت (redirect) باشد.
+
+#### mesh_with
+
+تشکیل mesh با سایر سرورهای DERP.
+
+قالب شیء:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // فیلدهای Dial
+}
+```
+
+فیلدهای شیء:
+
+- `server`: **الزامی** آدرس سرور DERP.
+- `server_port`: **الزامی** پورت سرور DERP.
+- `host`: نام میزبان سفارشی DERP.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `فیلدهای Dial`: [فیلدهای Dial](/configuration/shared/dial/)
+
+#### mesh_psk
+
+کلید از پیش اشتراک‌گذاشته‌شده برای DERP mesh.
+
+#### mesh_psk_file
+
+فایل کلید از پیش اشتراک‌گذاشته‌شده برای DERP mesh.
+
+#### stun
+
+گزینه‌های شنود سرور STUN.
+
+قالب شیء:
+
+```json
+{
+  "enabled": true,
+  
+  ... // فیلدهای Listen
+}
+```
+
+فیلدهای شیء:
+
+- `enabled`: **الزامی** فعال کردن سرور STUN.
+- `listen`: **الزامی** آدرس شنود سرور STUN؛ پیش‌فرض `::`.
+- `listen_port`: **الزامی** پورت شنود سرور STUN؛ پیش‌فرض `3478`.
+- `سایر فیلدهای Listen`: [فیلدهای Listen](/configuration/shared/listen/)
+
+تنظیم مقدار `stun` به عدد `__PORT__` معادل پیکربندی زیر است:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

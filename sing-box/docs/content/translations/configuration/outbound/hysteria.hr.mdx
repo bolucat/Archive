@@ -1,0 +1,156 @@
+---
+title: Hysteria
+---
+
+<Callout type="info" title="Promjene u verziji sing-box 1.12.0">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+  "auth": "",
+  "auth_str": "password",
+  "network": "",
+  "tls": {},
+
+  ... // Polja za QUIC
+
+  ... // Polja za povezivanje
+
+  // Zastarjelo
+
+  "recv_window_conn": 0,
+  "recv_window": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### Polja [#fields]
+
+#### server
+
+**Obavezno**
+
+Adresa poslužitelja.
+
+#### server_port
+
+**Obavezno**
+
+Port poslužitelja.
+
+#### server_ports
+
+Popis raspona portova poslužitelja.
+
+U sukobu sa `server_port`.
+
+#### hop_interval
+
+Interval mijenjanja portova (port hopping).
+
+Zadano se koristi `30s`.
+
+#### up, down
+
+**Obavezno**
+
+Format: `[Cijeli broj] [Jedinica]`, npr. `100 Mbps, 640 KBps, 2 Gbps`
+
+Podržane jedinice (osjetljivo na veličinu slova, b = bitovi, B = bajtovi, 8b = 1B):
+
+    bps (bitova u sekundi)
+    Bps (bajtova u sekundi)
+    Kbps (kilobitova u sekundi)
+    KBps (kilobajtova u sekundi)
+    Mbps (megabitova u sekundi)
+    MBps (megabajtova u sekundi)
+    Gbps (gigabitova u sekundi)
+    GBps (gigabajtova u sekundi)
+    Tbps (terabitova u sekundi)
+    TBps (terabajtova u sekundi)
+
+#### up_mbps, down_mbps
+
+**Obavezno**
+
+`up, down` u Mbps.
+
+#### obfs
+
+Lozinka za zamagljivanje (obfuscation).
+
+#### auth
+
+Lozinka za provjeru autentičnosti, u formatu base64.
+
+#### auth_str
+
+Lozinka za provjeru autentičnosti.
+
+#### network
+
+Omogućena mreža.
+
+Jedna od `tcp` `udp`.
+
+Zadano su omogućene obje.
+
+#### tls
+
+**Obavezno**
+
+TLS konfiguracija, pogledajte [TLS](/configuration/shared/tls/#outbound).
+
+### Polja za QUIC [#quic-fields]
+
+Pojedinosti potražite u [Polja za QUIC](/configuration/shared/quic/).
+
+### Polja za povezivanje [#dial-fields]
+
+Pojedinosti potražite u [Polja za povezivanje](/configuration/shared/dial/).
+
+### Zastarjela polja [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.14.0">
+
+Umjesto toga koristite polje za QUIC `stream_receive_window`.
+
+</Callout>
+
+#### recv_window
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.14.0">
+
+Umjesto toga koristite polje za QUIC `connection_receive_window`.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.14.0">
+
+Umjesto toga koristite polje za QUIC `disable_path_mtu_discovery`.
+
+</Callout>

@@ -1,0 +1,40 @@
+---
+title: Resolved
+---
+
+O serviço Resolved é um serviço DBUS simulado do systemd-resolved para receber definições DNS de outros programas
+(por exemplo, NetworkManager) e fornecer resolução DNS.
+
+Consulte também: [Servidor DNS Resolved](/configuration/dns/server/resolved/)
+
+### Estrutura [#structure]
+
+```json
+{
+  "type": "resolved",
+  
+  ... // Campos de escuta
+}
+```
+
+### Campos de escuta [#listen-fields]
+
+Consulte [Campos de escuta](/configuration/shared/listen/) para obter mais detalhes.
+
+### Campos [#fields]
+
+#### listen
+
+**Obrigatório**
+
+Endereço de escuta.
+
+Por predefinição, é utilizado `127.0.0.53`.
+
+#### listen_port
+
+**Obrigatório**
+
+Porta de escuta.
+
+Por predefinição, é utilizada a porta `53`.

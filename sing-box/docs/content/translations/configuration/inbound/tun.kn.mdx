@@ -1,0 +1,740 @@
+---
+title: Tun
+---
+
+<Callout type="info" title="sing-box 1.15.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [multi_queue](#multi_queue)
+- ⏳ [stack](#stack)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [include_mac_address](#include_mac_address)
+- ➕ [exclude_mac_address](#exclude_mac_address)
+- ➕ [dns_mode](#dns_mode)
+- ➕ [dns_address](#dns_address)
+- ➕ [netns](#netns)
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.3 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ⚠️ [strict_route](#strict_route)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [auto_redirect_reset_mark](#auto_redirect_reset_mark)
+- ➕ [auto_redirect_nfqueue](#auto_redirect_nfqueue)
+- ➕ [exclude_mptcp](#exclude_mptcp)
+- ➕ [auto_redirect_iproute2_fallback_rule_index](#auto_redirect_iproute2_fallback_rule_index)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [loopback_address](#loopback_address)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- 🗑️ [gso](#gso)
+- ⚠️ [route_address_set](#route_address_set)
+- ⚠️ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [address](#address)
+- ⏳ [inet4_address](#inet4_address)
+- ⏳ [inet6_address](#inet6_address)
+- ➕ [route_address](#route_address)
+- ⏳ [inet4_route_address](#inet4_route_address)
+- ⏳ [inet6_route_address](#inet6_route_address)
+- ➕ [route_exclude_address](#route_exclude_address)
+- ⏳ [inet4_route_exclude_address](#inet4_route_exclude_address)
+- ⏳ [inet6_route_exclude_address](#inet6_route_exclude_address)
+- ➕ [iproute2_table_index](#iproute2_table_index)
+- ➕ [iproute2_rule_index](#iproute2_rule_index)
+- ➕ [auto_redirect](#auto_redirect)
+- ➕ [auto_redirect_input_mark](#auto_redirect_input_mark)
+- ➕ [auto_redirect_output_mark](#auto_redirect_output_mark)
+- ➕ [route_address_set](#route_address_set)
+- ➕ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.9.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [platform.http_proxy.bypass_domain](#platformhttp_proxybypass_domain)
+- ➕ [platform.http_proxy.match_domain](#platformhttp_proxymatch_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [gso](#gso)
+- ⚠️ [stack](#stack)
+
+</Callout>
+
+<Callout type="info">
+
+Linux, Windows ಮತ್ತು macOS ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ.
+
+</Callout>
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "tun",
+  "tag": "tun-in",
+  "interface_name": "tun0",
+  "netns": "",
+  "address": [
+    "172.18.0.1/30",
+    "fdfe:dcba:9876::1/126"
+  ],
+  "mtu": 9000,
+  "dns_mode": "hijack",
+  "dns_address": [
+    "172.18.0.2",
+    "fdfe:dcba:9876::2"
+  ],
+  "auto_route": true,
+  "iproute2_table_index": 2022,
+  "iproute2_rule_index": 9000,
+  "auto_redirect": true,
+  "auto_redirect_input_mark": "0x2023",
+  "auto_redirect_output_mark": "0x2024",
+  "auto_redirect_reset_mark": "0x2025",
+  "auto_redirect_nfqueue": 100,
+  "auto_redirect_iproute2_fallback_rule_index": 32768,
+  "exclude_mptcp": false,
+  "loopback_address": [
+    "10.7.0.1"
+  ],
+  "strict_route": true,
+  "route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1",
+    "::/1",
+    "8000::/1"
+  ],
+  "route_exclude_address": [
+    "192.168.0.0/16",
+    "fc00::/7"
+  ],
+  "route_address_set": [
+    "geoip-cloudflare"
+  ],
+  "route_exclude_address_set": [
+    "geoip-cn"
+  ],
+  "endpoint_independent_nat": false,
+
+  ... // UDP NAT ಕ್ಷೇತ್ರಗಳು
+
+  "multi_queue": false,
+  "include_interface": [
+    "lan0"
+  ],
+  "exclude_interface": [
+    "lan1"
+  ],
+  "include_uid": [
+    0
+  ],
+  "include_uid_range": [
+    "1000:99999"
+  ],
+  "exclude_uid": [
+    1000
+  ],
+  "exclude_uid_range": [
+    "1000:99999"
+  ],
+  "include_android_user": [
+    0,
+    10
+  ],
+  "include_package": [
+    "com.android.chrome"
+  ],
+  "exclude_package": [
+    "com.android.captiveportallogin"
+  ],
+  "include_mac_address": [
+    "00:11:22:33:44:55"
+  ],
+  "exclude_mac_address": [
+    "66:77:88:99:aa:bb"
+  ],
+  "platform": {
+    "http_proxy": {
+      "enabled": false,
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "bypass_domain": [],
+      "match_domain": []
+    }
+  },
+  // ಬಳಕೆಯಲ್ಲಿಲ್ಲ
+  "stack": "system",
+  "gso": false,
+  "inet4_address": [
+    "172.19.0.1/30"
+  ],
+  "inet6_address": [
+    "fdfe:dcba:9876::1/126"
+  ],
+  "inet4_route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1"
+  ],
+  "inet6_route_address": [
+    "::/1",
+    "8000::/1"
+  ],
+  "inet4_route_exclude_address": [
+    "192.168.0.0/16"
+  ],
+  "inet6_route_exclude_address": [
+    "fc00::/7"
+  ]
+}
+```
+
+<Callout type="info">
+
+ವಿಷಯವು ಕೇವಲ ಒಂದು ಐಟಂ ಆಗಿದ್ದಾಗ ನೀವು JSON Array [] ಟ್ಯಾಗ್ ಅನ್ನು ನಿರ್ಲಕ್ಷಿಸಬಹುದು
+
+</Callout>
+
+<Callout type="warn">
+
+tun ವಿಶೇಷಾಧಿಕಾರವಿಲ್ಲದ ಮೋಡ್‌ನಲ್ಲಿ ಚಾಲನೆಯಲ್ಲಿದ್ದರೆ, ವಿಳಾಸಗಳು ಮತ್ತು MTU ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಕಾನ್ಫಿಗರ್ ಆಗುವುದಿಲ್ಲ, ದಯವಿಟ್ಟು ಸೆಟ್ಟಿಂಗ್‌ಗಳು ನಿಖರವಾಗಿವೆಯೇ ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.
+
+</Callout>
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### interface_name
+
+ವರ್ಚುವಲ್ ಸಾಧನದ ಹೆಸರು, ಖಾಲಿಯಾಗಿದ್ದರೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಆಯ್ಕೆ ಮಾಡಲಾಗುತ್ತದೆ.
+
+#### netns
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+<Callout type="info">
+
+Linux ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ.
+
+</Callout>
+
+ನಿರ್ದಿಷ್ಟಪಡಿಸಿದ ನೆಟ್‌ವರ್ಕ್ ನೇಮ್‌ಸ್ಪೇಸ್, ಹೆಸರು, ಮಾರ್ಗ ಅಥವಾ [ನೆಟ್‌ವರ್ಕ್ ನೇಮ್‌ಸ್ಪೇಸ್](/configuration/network-namespace/) ನ ಟ್ಯಾಗ್‌ನಲ್ಲಿ tun ಇಂಟರ್‌ಫೇಸ್ ರಚಿಸಿ.
+
+ಹೊಂದಿಸಿದಾಗ, `auto_route` ಮತ್ತು `auto_redirect` ನೇಮ್‌ಸ್ಪೇಸ್ ಒಳಗೆ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತವೆ, ಮತ್ತು ನೇಮ್‌ಸ್ಪೇಸ್ ಪ್ರಸ್ತುತ ಬಳಕೆದಾರರ ಮಾಲೀಕತ್ವದಲ್ಲಿದ್ದರೆ ಯಾವುದೇ root ವಿಶೇಷಾಧಿಕಾರದ ಅಗತ್ಯವಿಲ್ಲ.
+
+`platform` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+#### address
+
+tun ಇಂಟರ್‌ಫೇಸ್‌ಗಾಗಿ IPv4 ಮತ್ತು IPv6 ಪೂರ್ವಪ್ರತ್ಯಯ.
+
+#### inet4_address
+
+<Callout type="error" title="sing-box 1.10.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+`inet4_address` ಅನ್ನು `address` ಗೆ ವಿಲೀನಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು sing-box 1.12.0 ನಲ್ಲಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ.
+
+</Callout>
+
+tun ಇಂಟರ್‌ಫೇಸ್‌ಗಾಗಿ IPv4 ಪೂರ್ವಪ್ರತ್ಯಯ.
+
+#### inet6_address
+
+<Callout type="error" title="sing-box 1.10.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+`inet6_address` ಅನ್ನು `address` ಗೆ ವಿಲೀನಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು sing-box 1.12.0 ನಲ್ಲಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ.
+
+</Callout>
+
+tun ಇಂಟರ್‌ಫೇಸ್‌ಗಾಗಿ IPv6 ಪೂರ್ವಪ್ರತ್ಯಯ.
+
+#### mtu
+
+ಗರಿಷ್ಠ ಪ್ರಸರಣ ಘಟಕ (MTU).
+
+#### dns_mode
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+TUN ಇಂಟರ್‌ಫೇಸ್‌ನಲ್ಲಿ DNS ಅನ್ನು ಹೇಗೆ ನಿರ್ವಹಿಸಲಾಗುತ್ತದೆ.
+
+| ಮೋಡ್ | ವಿವರಣೆ |
+|---|---|
+| `disabled` | ಸ್ಥಳೀಯ DNS ಕಾನ್ಫಿಗರ್ ಮಾಡಬೇಡಿ ಮತ್ತು DNS ಟ್ರಾಫಿಕ್ ಹೈಜಾಕ್ ಮಾಡಬೇಡಿ. |
+| `native` | ಸಾಧ್ಯವಿರುವಲ್ಲೆಲ್ಲಾ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್‌ನ ಸ್ಥಳೀಯ ಇಂಟರ್‌ಫೇಸ್ DNS ಹೊಂದಿಸಿ: Windows ಮತ್ತು Apple ಪ್ಲಾಟ್‌ಫಾರ್ಮ್‌ಗಳಲ್ಲಿ ಪ್ರತಿ-ಇಂಟರ್‌ಫೇಸ್ DNS, ಮತ್ತು Linux ನಲ್ಲಿ `systemd-resolved` ಇಂಟರ್‌ಫೇಸ್ DNS. |
+| `hijack` | `native` ನಂತೆಯೇ, ಕೆಳಗೆ ವಿವರಿಸಿದ ಹೆಚ್ಚುವರಿ ಪೋರ್ಟ್ 53 ಹೈಜಾಕಿಂಗ್ ಜೊತೆಗೆ. |
+
+[`auto_route`](#auto_route) ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ ಡೀಫಾಲ್ಟ್ ಆಗಿ `hijack` ಬಳಸಲಾಗುತ್ತದೆ, ಇಲ್ಲದಿದ್ದರೆ ಡೀಫಾಲ್ಟ್ ಆಗಿ `disabled` ಬಳಸಲಾಗುತ್ತದೆ.
+
+`hijack` ಎಂಬುದು `native` ಮೇಲೆ ಈ ಕೆಳಗಿನವುಗಳನ್ನು ಸೇರಿಸುತ್ತದೆ:
+
+*Linux ನಲ್ಲಿ*: ಹೋಸ್ಟ್ ಸ್ವತಃ ತನ್ನದೇ ಆದ ಇಂಟರ್‌ಫೇಸ್‌ಗಳಲ್ಲಿನ ವಿಳಾಸಗಳಿಗೆ (`127.0.0.53` ಅಥವಾ ಹೋಸ್ಟ್‌ನ LAN-ಬದಿಯ IP ನಂತಹವು) ಕಳುಹಿಸುವ DNS ಅನ್ನು ಹೈಜಾಕ್ ಮಾಡಲಾಗುವುದಿಲ್ಲ.
+
+- `auto_redirect` ಇಲ್ಲದೆ, ನೇರವಾಗಿ ಸಂಪರ್ಕಗೊಂಡ ಸಬ್‌ನೆಟ್‌ಗಳಿಗೆ ಹೋಗುವ ಪೋರ್ಟ್ 53 ಟ್ರಾಫಿಕ್ ಅನ್ನೂ TUN ಮೂಲಕ ರೂಟ್ ಮಾಡಲಾಗುತ್ತದೆ. ಇತರ ಸಾಧನಗಳು ಹೋಸ್ಟ್‌ನ ಇಂಟರ್‌ಫೇಸ್‌ಗಳಲ್ಲಿನ ವಿಳಾಸಗಳಿಗೆ ಕಳುಹಿಸುವ DNS (ಉದಾಹರಣೆಗೆ ಗೇಟ್‌ವೇಯ LAN-ಬದಿಯ IP ಅನ್ನು ತಮ್ಮ DNS ಸರ್ವರ್ ಆಗಿ ಬಳಸುವ LAN ಕ್ಲೈಂಟ್‌ಗಳು) ಹೈಜಾಕ್ ಆಗುವುದಿಲ್ಲ.
+- `auto_redirect` ಜೊತೆಗೆ, ಇತರ ಸಾಧನಗಳು ಹೋಸ್ಟ್‌ನ ಇಂಟರ್‌ಫೇಸ್‌ಗಳಲ್ಲಿನ ವಿಳಾಸಗಳಿಗೆ ಕಳುಹಿಸುವ DNS ಸೇರಿದಂತೆ ಪೋರ್ಟ್ 53 ಟ್ರಾಫಿಕ್ ಅನ್ನು [`dns_address`](#dns_address) ಗೆ ಮರುನಿರ್ದೇಶಿಸಲಾಗುತ್ತದೆ.
+
+*[`strict_route`](#strict_route) ಹೊಂದಿರುವ Windows ನಲ್ಲಿ*: TUN ಅಲ್ಲದ ಇತರ ಇಂಟರ್‌ಫೇಸ್‌ಗಳ ಮೂಲಕ ಹೋಗುವ ಪೋರ್ಟ್ 53 ಟ್ರಾಫಿಕ್ ಅನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗುತ್ತದೆ.
+
+#### dns_address
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+[`dns_mode`](#dns_mode) ಬಳಸುವ DNS ಸರ್ವರ್ ವಿಳಾಸಗಳ ಪಟ್ಟಿ.
+
+ಹೊಂದಿಸದಿದ್ದಾಗ, [`address`](#address) ನಲ್ಲಿನ ಮೊದಲ IPv4 ಮತ್ತು IPv6 ನಮೂದಿನ ನಂತರದ ಮುಂದಿನ ವಿಳಾಸವನ್ನು ಬಳಸಲಾಗುತ್ತದೆ, ಮತ್ತು ಅದಕ್ಕೆ ಹೋಗುವ ಸಂಪರ್ಕಗಳನ್ನು [`hijack-dns`](/configuration/route/rule_action/#hijack-dns) ರೂಟ್ ಕ್ರಿಯೆಯಾಗಿ ನಿರ್ವಹಿಸಲಾಗುತ್ತದೆ.
+
+ಹೊಂದಿಸಿದಾಗ, ಈ ವಿಳಾಸಗಳಿಗೆ ಹೋಗುವ DNS ಟ್ರಾಫಿಕ್ ಅನ್ನು ನಿರ್ವಹಿಸಲು [`hijack-dns`](/configuration/route/rule_action/#hijack-dns) ರೂಟ್ ನಿಯಮವನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ.
+
+#### gso
+
+<Callout type="error" title="sing-box 1.11.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+ಪಾರದರ್ಶಕ ಪ್ರಾಕ್ಸಿ ಸನ್ನಿವೇಶಗಳಿಗೆ GSO ಯಾವುದೇ ಪ್ರಯೋಜನಗಳನ್ನು ಹೊಂದಿಲ್ಲ, ಇದನ್ನು ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ಇನ್ನು ಮುಂದೆ ಕಾರ್ಯನಿರ್ವಹಿಸುವುದಿಲ್ಲ, ಮತ್ತು sing-box 1.12.0 ನಲ್ಲಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ.
+
+</Callout>
+
+<Callout type="info">
+
+`auto_route` ಸಕ್ರಿಯಗೊಳಿಸಿದ Linux ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ.
+
+</Callout>
+
+ಜೆನೆರಿಕ್ ಸೆಗ್ಮೆಂಟೇಶನ್ ಆಫ್‌ಲೋಡ್ ಸಕ್ರಿಯಗೊಳಿಸಿ.
+
+#### auto_route
+
+ಡೀಫಾಲ್ಟ್ ರೂಟ್ ಅನ್ನು Tun ಗೆ ಹೊಂದಿಸಿ.
+
+<Callout type="info">
+
+ಟ್ರಾಫಿಕ್ ಲೂಪ್‌ಬ್ಯಾಕ್ ತಪ್ಪಿಸಲು, `route.auto_detect_interface` ಅಥವಾ `route.default_interface` ಅಥವಾ `outbound.bind_interface` ಹೊಂದಿಸಿ.
+
+</Callout>
+
+<Callout type="info" title="Android VPN ಜೊತೆಗೆ ಬಳಸಿ">
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ, tun ಗಿಂತ VPN ಗೆ ಆದ್ಯತೆ ಇರುತ್ತದೆ. tun VPN ಮೂಲಕ ಹೋಗುವಂತೆ ಮಾಡಲು, `route.override_android_vpn` ಸಕ್ರಿಯಗೊಳಿಸಿ.
+
+</Callout>
+
+<Callout type="info" title="auto_redirect ಅನ್ನೂ ಸಕ್ರಿಯಗೊಳಿಸಿ">
+
+Linux ನಲ್ಲಿ `auto_redirect` ಅನ್ನು ಯಾವಾಗಲೂ ಶಿಫಾರಸು ಮಾಡಲಾಗುತ್ತದೆ, ಇದು ಉತ್ತಮ ರೂಟಿಂಗ್, ಹೆಚ್ಚಿನ ಕಾರ್ಯಕ್ಷಮತೆ (tproxy ಗಿಂತ ಉತ್ತಮ) ಒದಗಿಸುತ್ತದೆ ಮತ್ತು TUN ಹಾಗೂ Docker ಬ್ರಿಡ್ಜ್ ನೆಟ್‌ವರ್ಕ್‌ಗಳ ನಡುವಿನ ಸಂಘರ್ಷಗಳನ್ನು ತಪ್ಪಿಸುತ್ತದೆ.
+
+</Callout>
+
+#### iproute2_table_index
+
+`auto_route` ರಚಿಸಿದ Linux iproute2 ಟೇಬಲ್ ಸೂಚ್ಯಂಕ.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `2022` ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### iproute2_rule_index
+
+`auto_route` ರಚಿಸಿದ Linux iproute2 ನಿಯಮ ಪ್ರಾರಂಭ ಸೂಚ್ಯಂಕ.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `9000` ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### auto_redirect
+
+<Callout type="info">
+
+`auto_route` ಸಕ್ರಿಯಗೊಳಿಸಿದ Linux ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ.
+
+</Callout>
+
+nftables ಬಳಸಿ TUN ರೂಟಿಂಗ್ ಮತ್ತು ಕಾರ್ಯಕ್ಷಮತೆಯನ್ನು ಸುಧಾರಿಸಿ.
+
+Linux ನಲ್ಲಿ `auto_redirect` ಅನ್ನು ಯಾವಾಗಲೂ ಶಿಫಾರಸು ಮಾಡಲಾಗುತ್ತದೆ, ಇದು ಉತ್ತಮ ರೂಟಿಂಗ್, ಹೆಚ್ಚಿನ ಕಾರ್ಯಕ್ಷಮತೆ (tproxy ಗಿಂತ ಉತ್ತಮ) ಒದಗಿಸುತ್ತದೆ ಮತ್ತು TUN ಹಾಗೂ Docker ಬ್ರಿಡ್ಜ್ ನೆಟ್‌ವರ್ಕ್‌ಗಳ ನಡುವಿನ ಸಂಘರ್ಷಗಳನ್ನು ತಪ್ಪಿಸುತ್ತದೆ.
+
+ಪ್ರೀ-ಮ್ಯಾಚಿಂಗ್‌ಗೆ ಕರ್ನಲ್‌ನಲ್ಲಿ nfqueue ಬೆಂಬಲ (`nfnetlink_queue`) ಅಗತ್ಯವಿದೆ.
+
+ಫಾರ್ವರ್ಡ್ ಮಾಡಿದ ಟ್ರಾಫಿಕ್ (ಹಾಟ್‌ಸ್ಪಾಟ್, ರಿಪೀಟರ್) ಸೇರಿದಂತೆ, ಗ್ರಾಫಿಕಲ್ ಕ್ಲೈಂಟ್‌ನ root ಸೇವೆ ಅಥವಾ root ಶೆಲ್ ಮೂಲಕ Android ನಲ್ಲಿ `auto_redirect` ಸಂಪೂರ್ಣವಾಗಿ ಬೆಂಬಲಿತವಾಗಿದೆ.
+
+`auto_redirect` ಸ್ವಯಂಚಾಲಿತವಾಗಿ OpenWrt fw4 ಟೇಬಲ್‌ಗೂ ಹೊಂದಾಣಿಕೆ ನಿಯಮಗಳನ್ನು ಸೇರಿಸುತ್ತದೆ, ಅಂದರೆ ಯಾವುದೇ ಹೆಚ್ಚುವರಿ ಕಾನ್ಫಿಗರೇಶನ್ ಇಲ್ಲದೆಯೇ ಇದು ರೂಟರ್‌ಗಳಲ್ಲಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.
+
+`route.default_mark` ಮತ್ತು `[dialOptions].routing_mark` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+#### auto_redirect_input_mark
+
+`auto_redirect` ಬಳಸುವ ಸಂಪರ್ಕ ಇನ್‌ಪುಟ್ ಮಾರ್ಕ್.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `0x2023` ಬಳಸಲಾಗುತ್ತದೆ (Android ನಲ್ಲಿ `0x400000`).
+
+#### auto_redirect_output_mark
+
+`auto_redirect` ಬಳಸುವ ಸಂಪರ್ಕ ಔಟ್‌ಪುಟ್ ಮಾರ್ಕ್.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `0x2024` ಬಳಸಲಾಗುತ್ತದೆ (Android ನಲ್ಲಿ `0x200000`).
+
+#### auto_redirect_reset_mark
+
+`auto_redirect` ಪ್ರೀ-ಮ್ಯಾಚಿಂಗ್ ಬಳಸುವ ಸಂಪರ್ಕ ರೀಸೆಟ್ ಮಾರ್ಕ್.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `0x2025` ಬಳಸಲಾಗುತ್ತದೆ (Android ನಲ್ಲಿ `0x600000`).
+
+#### auto_redirect_nfqueue
+
+`auto_redirect` ಪ್ರೀ-ಮ್ಯಾಚಿಂಗ್ ಬಳಸುವ NFQueue ಸಂಖ್ಯೆ.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `100` ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### auto_redirect_iproute2_fallback_rule_index
+
+`auto_redirect` ರಚಿಸಿದ Linux iproute2 ಫಾಲ್‌ಬ್ಯಾಕ್ ನಿಯಮ ಸೂಚ್ಯಂಕ.
+
+ಸಿಸ್ಟಮ್ ಡೀಫಾಲ್ಟ್ ನಿಯಮಗಳ (32766: main, 32767: default) ನಂತರ ಈ ನಿಯಮವನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ, ಸಿಸ್ಟಮ್ ಟೇಬಲ್‌ಗಳಲ್ಲಿ ಯಾವುದೇ ರೂಟ್ ಕಂಡುಬರದಿದ್ದಾಗ ಮಾತ್ರ ಟ್ರಾಫಿಕ್ ಅನ್ನು sing-box ಟೇಬಲ್‌ಗೆ ರೂಟ್ ಮಾಡಲಾಗುತ್ತದೆ.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `32768` ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### exclude_mptcp
+
+<Callout type="info">
+
+nftables ಹೊಂದಿರುವ Linux ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ ಮತ್ತು `auto_route` ಹಾಗೂ `auto_redirect` ಸಕ್ರಿಯಗೊಳಿಸಿರಬೇಕು.
+
+</Callout>
+
+ಪ್ರೋಟೋಕಾಲ್ ಮಿತಿಗಳಿಂದಾಗಿ MPTCP ಅನ್ನು ಪಾರದರ್ಶಕವಾಗಿ ಪ್ರಾಕ್ಸಿ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.
+
+ಅಂತಹ ಟ್ರಾಫಿಕ್ ಅನ್ನು ಸಾಮಾನ್ಯವಾಗಿ Apple ಸಿಸ್ಟಮ್‌ಗಳು ರಚಿಸುತ್ತವೆ.
+
+ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ, MPTCP ಸಂಪರ್ಕಗಳು sing-box ಅನ್ನು ಬೈಪಾಸ್ ಮಾಡಿ ನೇರವಾಗಿ ಸಂಪರ್ಕಿಸುತ್ತವೆ, ಇಲ್ಲದಿದ್ದರೆ ದೋಷಗಳನ್ನು ತಪ್ಪಿಸಲು ಡೀಫಾಲ್ಟ್ ಆಗಿ ತಿರಸ್ಕರಿಸಲಾಗುತ್ತದೆ.
+
+#### loopback_address
+
+ಲೂಪ್‌ಬ್ಯಾಕ್ ವಿಳಾಸಗಳು ನಿರ್ದಿಷ್ಟಪಡಿಸಿದ ವಿಳಾಸಕ್ಕೆ ಹೋಗುವ TCP ಸಂಪರ್ಕಗಳನ್ನು ಮೂಲ ವಿಳಾಸಕ್ಕೆ ಸಂಪರ್ಕಿಸುವಂತೆ ಮಾಡುತ್ತವೆ.
+
+ಆಯ್ಕೆ ಮೌಲ್ಯವನ್ನು `10.7.0.1` ಗೆ ಹೊಂದಿಸುವುದು SideStore/StosVPN ನಂತೆಯೇ ವರ್ತನೆಯನ್ನು ನೀಡುತ್ತದೆ.
+
+`auto_redirect` ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ, ಗೇಟ್‌ವೇ ಆಗಿ LAN ಸಾಧನಗಳಿಗೂ (ಕೇವಲ ಸ್ಥಳೀಯ ಮಾತ್ರವಲ್ಲ) ಅದೇ ವರ್ತನೆಯನ್ನು ಪಡೆಯಬಹುದು.
+
+#### strict_route
+
+`auto_route` ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ ಕಟ್ಟುನಿಟ್ಟಾದ ರೂಟಿಂಗ್ ನಿಯಮಗಳನ್ನು ಜಾರಿಗೊಳಿಸಿ:
+
+*Linux ನಲ್ಲಿ*:
+
+* ಬೆಂಬಲಿಸದ ನೆಟ್‌ವರ್ಕ್ ಅನ್ನು ತಲುಪಲಾಗದಂತೆ ಮಾಡಿ
+* ಲೆಗಸಿ ಕಾರಣಗಳಿಗಾಗಿ, `strict_route` ಅಥವಾ `auto_redirect` ಎರಡೂ ಸಕ್ರಿಯಗೊಳಿಸದಿದ್ದಾಗ, ಎಲ್ಲಾ ICMP ಟ್ರಾಫಿಕ್ TUN ಮೂಲಕ ಹೋಗುವುದಿಲ್ಲ.
+* `auto_redirect` ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ, `strict_route` ಎಂಬುದು `SO_BINDTODEVICE` ಟ್ರಾಫಿಕ್ ಮೇಲೂ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ:
+    * ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ: `SO_BINDTODEVICE` ಟ್ರಾಫಿಕ್ ಅನ್ನು sing-box ಮೂಲಕ ಮರುನಿರ್ದೇಶಿಸಲಾಗುತ್ತದೆ.
+    * ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿದಾಗ: `SO_BINDTODEVICE` ಟ್ರಾಫಿಕ್ sing-box ಅನ್ನು ಬೈಪಾಸ್ ಮಾಡುತ್ತದೆ.
+
+*Windows ನಲ್ಲಿ*:
+
+* ಬೆಂಬಲಿಸದ ನೆಟ್‌ವರ್ಕ್ ಅನ್ನು ತಲುಪಲಾಗದಂತೆ ಮಾಡಿ
+* Windows ನ [ಸಾಮಾನ್ಯ ಮಲ್ಟಿಹೋಮ್ಡ್ DNS ರೆಸಲ್ಯೂಶನ್ ವರ್ತನೆ](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd197552%28v%3Dws.10%29) ಯಿಂದ ಉಂಟಾಗುವ DNS ಸೋರಿಕೆಯನ್ನು ತಡೆಯಿರಿ
+
+ಇದು ಕೆಲವು ಸಂದರ್ಭಗಳಲ್ಲಿ ಕೆಲವು Windows ಅಪ್ಲಿಕೇಶನ್‌ಗಳು (VirtualBox ನಂತಹವು) ಸರಿಯಾಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸುವುದನ್ನು ತಡೆಯಬಹುದು.
+
+#### route_address
+
+`auto_route` ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ ಡೀಫಾಲ್ಟ್ ಬದಲಿಗೆ ಕಸ್ಟಮ್ ರೂಟ್‌ಗಳನ್ನು ಬಳಸಿ.
+
+#### inet4_route_address
+
+<Callout type="error" title="sing-box 1.10.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+`inet4_route_address` ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು sing-box 1.12.0 ನಲ್ಲಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ, ದಯವಿಟ್ಟು ಬದಲಿಗೆ [route_address](#route_address) ಬಳಸಿ.
+
+</Callout>
+
+`auto_route` ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ ಡೀಫಾಲ್ಟ್ ಬದಲಿಗೆ ಕಸ್ಟಮ್ ರೂಟ್‌ಗಳನ್ನು ಬಳಸಿ.
+
+#### inet6_route_address
+
+<Callout type="error" title="sing-box 1.10.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+`inet6_route_address` ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು sing-box 1.12.0 ನಲ್ಲಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ, ದಯವಿಟ್ಟು ಬದಲಿಗೆ [route_address](#route_address) ಬಳಸಿ.
+
+</Callout>
+
+`auto_route` ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ ಡೀಫಾಲ್ಟ್ ಬದಲಿಗೆ ಕಸ್ಟಮ್ ರೂಟ್‌ಗಳನ್ನು ಬಳಸಿ.
+
+#### route_exclude_address
+
+`auto_route` ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ ಕಸ್ಟಮ್ ರೂಟ್‌ಗಳನ್ನು ಹೊರತುಪಡಿಸಿ.
+
+#### inet4_route_exclude_address
+
+<Callout type="error" title="sing-box 1.10.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+`inet4_route_exclude_address` ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು sing-box 1.12.0 ನಲ್ಲಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ, ದಯವಿಟ್ಟು ಬದಲಿಗೆ [route_exclude_address](#route_exclude_address) ಬಳಸಿ.
+
+</Callout>
+
+`auto_route` ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ ಕಸ್ಟಮ್ ರೂಟ್‌ಗಳನ್ನು ಹೊರತುಪಡಿಸಿ.
+
+#### inet6_route_exclude_address
+
+<Callout type="error" title="sing-box 1.10.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+`inet6_route_exclude_address` ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು sing-box 1.12.0 ನಲ್ಲಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ, ದಯವಿಟ್ಟು ಬದಲಿಗೆ [route_exclude_address](#route_exclude_address) ಬಳಸಿ.
+
+</Callout>
+
+`auto_route` ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ ಕಸ್ಟಮ್ ರೂಟ್‌ಗಳನ್ನು ಹೊರತುಪಡಿಸಿ.
+
+#### route_address_set
+
+<Tabs items={["auto_redirect ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ", "auto_redirect ಸಕ್ರಿಯಗೊಳಿಸದಿದ್ದಾಗ"]}>
+<Tab value="auto_redirect ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ">
+
+<Callout type="info">
+
+Linux ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ ಮತ್ತು `auto_route` ಹಾಗೂ `auto_redirect` ಸಕ್ರಿಯಗೊಳಿಸಿರಬೇಕು.
+
+</Callout>
+
+ಪ್ರೀ-ಮ್ಯಾಚಿಂಗ್ ಸಮಯದಲ್ಲಿ ನಿರ್ದಿಷ್ಟಪಡಿಸಿದ ನಿಯಮ ಸೆಟ್‌ಗಳಲ್ಲಿನ ಗಮ್ಯಸ್ಥಾನ IP CIDR ನಿಯಮಗಳನ್ನು ಹೊಂದಿಸಿ. ಹೊಂದಿಕೆಯಾಗದ ಟ್ರಾಫಿಕ್ sing-box ರೂಟ್‌ಗಳನ್ನು ಬೈಪಾಸ್ ಮಾಡುತ್ತದೆ.
+
+`route.default_mark` ಮತ್ತು `[dialOptions].routing_mark` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+</Tab>
+<Tab value="auto_redirect ಸಕ್ರಿಯಗೊಳಿಸದಿದ್ದಾಗ">
+
+ನಿರ್ದಿಷ್ಟಪಡಿಸಿದ ನಿಯಮ ಸೆಟ್‌ಗಳಲ್ಲಿನ ಗಮ್ಯಸ್ಥಾನ IP CIDR ನಿಯಮಗಳನ್ನು ರೂಟ್‌ಗಳಿಗೆ ಸೇರಿಸಿ, ಇದು `route_address` ಗೆ ಸೇರಿಸುವುದಕ್ಕೆ ಸಮಾನವಾಗಿದೆ. ಹೊಂದಿಕೆಯಾಗದ ಟ್ರಾಫಿಕ್ sing-box ರೂಟ್‌ಗಳನ್ನು ಬೈಪಾಸ್ ಮಾಡುತ್ತದೆ.
+
+ಇದು **Android ಮತ್ತು Apple ಗ್ರಾಫಿಕಲ್ ಕ್ಲೈಂಟ್‌ಗಳಲ್ಲಿ ಕಾರ್ಯನಿರ್ವಹಿಸುವುದಿಲ್ಲ** ಎಂಬುದನ್ನು ಗಮನಿಸಿ ಏಕೆಂದರೆ ಅವುಗಳು ಹೆಚ್ಚಿನ ಸಂಖ್ಯೆಯ ರೂಟ್‌ಗಳನ್ನು ನಿರ್ವಹಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ, ಆದರೆ ಎಲ್ಲಾ ಕಮಾಂಡ್ ಲೈನ್ ಕ್ಲೈಂಟ್‌ಗಳು ಮತ್ತು Linux ಹಾಗೂ Windows ಗ್ರಾಫಿಕಲ್ ಕ್ಲೈಂಟ್‌ಗಳಲ್ಲಿ ಇದು ಚೆನ್ನಾಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.
+
+</Tab>
+</Tabs>
+
+#### route_exclude_address_set
+
+<Tabs items={["auto_redirect ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ", "auto_redirect ಸಕ್ರಿಯಗೊಳಿಸದಿದ್ದಾಗ"]}>
+<Tab value="auto_redirect ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ">
+
+<Callout type="info">
+
+Linux ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ ಮತ್ತು `auto_route` ಹಾಗೂ `auto_redirect` ಸಕ್ರಿಯಗೊಳಿಸಿರಬೇಕು.
+
+</Callout>
+
+ಪ್ರೀ-ಮ್ಯಾಚಿಂಗ್ ಸಮಯದಲ್ಲಿ ನಿರ್ದಿಷ್ಟಪಡಿಸಿದ ನಿಯಮ ಸೆಟ್‌ಗಳಲ್ಲಿನ ಗಮ್ಯಸ್ಥಾನ IP CIDR ನಿಯಮಗಳನ್ನು ಹೊಂದಿಸಿ. ಹೊಂದಿಕೆಯಾದ ಟ್ರಾಫಿಕ್ sing-box ರೂಟ್‌ಗಳನ್ನು ಬೈಪಾಸ್ ಮಾಡುತ್ತದೆ.
+
+</Tab>
+<Tab value="auto_redirect ಸಕ್ರಿಯಗೊಳಿಸದಿದ್ದಾಗ">
+
+ನಿರ್ದಿಷ್ಟಪಡಿಸಿದ ನಿಯಮ ಸೆಟ್‌ಗಳಲ್ಲಿನ ಗಮ್ಯಸ್ಥಾನ IP CIDR ನಿಯಮಗಳನ್ನು ರೂಟ್‌ಗಳಿಗೆ ಸೇರಿಸಿ, ಇದು `route_exclude_address` ಗೆ ಸೇರಿಸುವುದಕ್ಕೆ ಸಮಾನವಾಗಿದೆ. ಹೊಂದಿಕೆಯಾದ ಟ್ರಾಫಿಕ್ sing-box ರೂಟ್‌ಗಳನ್ನು ಬೈಪಾಸ್ ಮಾಡುತ್ತದೆ.
+
+ಇದು **Android ಮತ್ತು Apple ಗ್ರಾಫಿಕಲ್ ಕ್ಲೈಂಟ್‌ಗಳಲ್ಲಿ ಕಾರ್ಯನಿರ್ವಹಿಸುವುದಿಲ್ಲ** ಎಂಬುದನ್ನು ಗಮನಿಸಿ ಏಕೆಂದರೆ ಅವುಗಳು ಹೆಚ್ಚಿನ ಸಂಖ್ಯೆಯ ರೂಟ್‌ಗಳನ್ನು ನಿರ್ವಹಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ, ಆದರೆ ಎಲ್ಲಾ ಕಮಾಂಡ್ ಲೈನ್ ಕ್ಲೈಂಟ್‌ಗಳು ಮತ್ತು Linux ಹಾಗೂ Windows ಗ್ರಾಫಿಕಲ್ ಕ್ಲೈಂಟ್‌ಗಳಲ್ಲಿ ಇದು ಚೆನ್ನಾಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.
+
+</Tab>
+</Tabs>
+
+#### endpoint_independent_nat
+
+ಈ ಆಯ್ಕೆಯು ಯಾವುದೇ ಪರಿಣಾಮವನ್ನು ಹೊಂದಿಲ್ಲ ಮತ್ತು ಕಾನ್ಫಿಗರೇಶನ್‌ನಿಂದ ತೆಗೆದುಹಾಕಬಹುದು.
+
+sing-box 1.14.0 ರಿಂದ, ಮ್ಯಾಪಿಂಗ್ ಮತ್ತು ಫಿಲ್ಟರಿಂಗ್ ವರ್ತನೆಯನ್ನು ಕಸ್ಟಮೈಸ್ ಮಾಡಲು [UDP NAT ಕ್ಷೇತ್ರಗಳು](/configuration/shared/udp-nat/) ಬಳಸಿ.
+
+#### stack
+
+<Callout type="error" title="sing-box 1.15.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+`stack` ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು sing-box 1.17.0 ನಲ್ಲಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ. sing-tun ನ ಸ್ವಂತ TCP/IP ಸ್ಟ್ಯಾಕ್ ಬಳಸಲು `stack` ಆಯ್ಕೆಯನ್ನು ತೆಗೆದುಹಾಕಿ. [ವಲಸೆ](/migration/#migrate-tun-stack) ನೋಡಿ.
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.15.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+1.15.0 ರಿಂದ, sing-tun ತನ್ನದೇ ಆದ TCP/IP ಸ್ಟ್ಯಾಕ್ ಅನ್ನು ಬಳಸುತ್ತದೆ, ಇದು ಗರಿಷ್ಠ ಕಾರ್ಯಕ್ಷಮತೆ, ಶಕ್ತಿ ದಕ್ಷತೆ ಮತ್ತು ಮೆಮೊರಿ ಬಳಕೆಯಲ್ಲಿ ಹಿಂದಿನ ಎಲ್ಲಾ ಅನುಷ್ಠಾನಗಳಿಗಿಂತ ಗಣನೀಯ ಸುಧಾರಣೆಗಳನ್ನು ಹೊಂದಿದೆ.
+
+⚠️ `with_gvisor` [ಬಿಲ್ಡ್ ಟ್ಯಾಗ್](/installation/build-from-source/#build-tags) ಇನ್ನು ಮುಂದೆ ಡೀಫಾಲ್ಟ್ ಆಗಿ ಒಳಗೊಂಡಿಲ್ಲ; ಅದು ಇಲ್ಲದೆ `gvisor` ಅಥವಾ `mixed` ಕಾನ್ಫಿಗರ್ ಮಾಡುವುದರಿಂದ ಅಸಮ್ಮತಿ ಎಚ್ಚರಿಕೆ ಉಂಟಾಗುತ್ತದೆ ಮತ್ತು sing-tun ನ ಸ್ವಂತ TCP/IP ಸ್ಟ್ಯಾಕ್‌ಗೆ ಫಾಲ್‌ಬ್ಯಾಕ್ ಆಗುತ್ತದೆ.
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+🗑️ ಲೆಗಸಿ LWIP ಸ್ಟ್ಯಾಕ್ ಅನ್ನು ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ತೆಗೆದುಹಾಕಲಾಗಿದೆ.
+
+</Callout>
+
+TCP/IP ಸ್ಟ್ಯಾಕ್.
+
+| ಸ್ಟ್ಯಾಕ್ | ವಿವರಣೆ |
+|---|---|
+| `system` | ಸಿಸ್ಟಮ್ ನೆಟ್‌ವರ್ಕ್ ಸ್ಟ್ಯಾಕ್ ಬಳಸಿ L3 ನಿಂದ L4 ಅನುವಾದವನ್ನು ನಿರ್ವಹಿಸಿ |
+| `gvisor` | [gVisor](https://github.com/google/gvisor) ನ ವರ್ಚುವಲ್ ನೆಟ್‌ವರ್ಕ್ ಸ್ಟ್ಯಾಕ್ ಬಳಸಿ L3 ನಿಂದ L4 ಅನುವಾದವನ್ನು ನಿರ್ವಹಿಸಿ |
+| `mixed` | ಮಿಶ್ರಿತ `system` TCP ಸ್ಟ್ಯಾಕ್ ಮತ್ತು `gvisor` UDP ಸ್ಟ್ಯಾಕ್ |
+
+#### multi_queue
+
+<Callout type="info">
+
+Linux ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ, ಮತ್ತು sing-tun ನ ಸ್ವಂತ TCP/IP ಸ್ಟ್ಯಾಕ್ ಅಗತ್ಯವಿದೆ.
+
+</Callout>
+
+`IFF_MULTI_QUEUE` ಆಧಾರದ ಮೇಲೆ ಮಲ್ಟಿ-ಕ್ಯೂ ಬೆಂಬಲವನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ, CPU ಕೋರ್‌ಗಳ ಸಂಖ್ಯೆಯೊಂದಿಗೆ ಥ್ರೂಪುಟ್ ಹೆಚ್ಚಿಸಲು ಅನುವು ಮಾಡಿಕೊಡುತ್ತದೆ.
+
+#### include_interface
+
+<Callout type="info">
+
+ಇಂಟರ್‌ಫೇಸ್ ನಿಯಮಗಳು Linux ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿವೆ ಮತ್ತು auto_route ಅಗತ್ಯವಿದೆ.
+
+</Callout>
+
+ರೂಟ್‌ನಲ್ಲಿ ಇಂಟರ್‌ಫೇಸ್‌ಗಳನ್ನು ಮಿತಿಗೊಳಿಸಿ. ಡೀಫಾಲ್ಟ್ ಆಗಿ ಮಿತಿಯಿಲ್ಲ.
+
+`exclude_interface` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+#### exclude_interface
+
+<Callout type="warn">
+
+`strict_route` ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ, ಹೊರತುಪಡಿಸಿದ ಇಂಟರ್‌ಫೇಸ್‌ಗಳಿಗೆ ಹಿಂತಿರುಗುವ ಟ್ರಾಫಿಕ್ ಅನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಹೊರತುಪಡಿಸಲಾಗುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ ಅವುಗಳನ್ನೂ ಸೇರಿಸಿ (ಉದಾಹರಣೆ: `br-lan` ಮತ್ತು `pppoe-wan`).
+
+</Callout>
+
+ರೂಟ್‌ನಲ್ಲಿ ಇಂಟರ್‌ಫೇಸ್‌ಗಳನ್ನು ಹೊರತುಪಡಿಸಿ.
+
+`include_interface` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+#### include_uid
+
+<Callout type="info">
+
+UID ನಿಯಮಗಳು Linux ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿವೆ ಮತ್ತು auto_route ಅಗತ್ಯವಿದೆ.
+
+</Callout>
+
+ರೂಟ್‌ನಲ್ಲಿ ಬಳಕೆದಾರರನ್ನು ಮಿತಿಗೊಳಿಸಿ. ಡೀಫಾಲ್ಟ್ ಆಗಿ ಮಿತಿಯಿಲ್ಲ.
+
+#### include_uid_range
+
+ರೂಟ್‌ನಲ್ಲಿ ಬಳಕೆದಾರರನ್ನು ಮಿತಿಗೊಳಿಸಿ, ಆದರೆ ಶ್ರೇಣಿಯಲ್ಲಿ.
+
+#### exclude_uid
+
+ರೂಟ್‌ನಲ್ಲಿ ಬಳಕೆದಾರರನ್ನು ಹೊರತುಪಡಿಸಿ.
+
+#### exclude_uid_range
+
+ರೂಟ್‌ನಲ್ಲಿ ಬಳಕೆದಾರರನ್ನು ಹೊರತುಪಡಿಸಿ, ಆದರೆ ಶ್ರೇಣಿಯಲ್ಲಿ.
+
+#### include_android_user
+
+<Callout type="info">
+
+Android ಬಳಕೆದಾರ ಮತ್ತು ಪ್ಯಾಕೇಜ್ ನಿಯಮಗಳು Android ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿವೆ ಮತ್ತು auto_route ಅಗತ್ಯವಿದೆ.
+
+</Callout>
+
+ರೂಟ್‌ನಲ್ಲಿ Android ಬಳಕೆದಾರರನ್ನು ಮಿತಿಗೊಳಿಸಿ.
+
+| ಸಾಮಾನ್ಯ ಬಳಕೆದಾರ | ID |
+|---|---|
+| ಮುಖ್ಯ (Main) | 0 |
+| ವರ್ಕ್ ಪ್ರೊಫೈಲ್ (Work Profile) | 10 |
+
+#### include_package
+
+ರೂಟ್‌ನಲ್ಲಿ Android ಪ್ಯಾಕೇಜ್‌ಗಳನ್ನು ಮಿತಿಗೊಳಿಸಿ.
+
+#### exclude_package
+
+ರೂಟ್‌ನಲ್ಲಿ Android ಪ್ಯಾಕೇಜ್‌ಗಳನ್ನು ಹೊರತುಪಡಿಸಿ.
+
+#### include_mac_address
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+<Callout type="info">
+
+`auto_route` ಮತ್ತು `auto_redirect` ಸಕ್ರಿಯಗೊಳಿಸಿದ Linux ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ.
+
+</Callout>
+
+ರೂಟ್‌ನಲ್ಲಿ MAC ವಿಳಾಸಗಳನ್ನು ಮಿತಿಗೊಳಿಸಿ. ಡೀಫಾಲ್ಟ್ ಆಗಿ ಮಿತಿಯಿಲ್ಲ.
+
+`exclude_mac_address` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+#### exclude_mac_address
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+<Callout type="info">
+
+`auto_route` ಮತ್ತು `auto_redirect` ಸಕ್ರಿಯಗೊಳಿಸಿದ Linux ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ.
+
+</Callout>
+
+ರೂಟ್‌ನಲ್ಲಿ MAC ವಿಳಾಸಗಳನ್ನು ಹೊರತುಪಡಿಸಿ.
+
+`include_mac_address` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+#### platform
+
+ಕ್ಲೈಂಟ್ ಅಪ್ಲಿಕೇಶನ್‌ಗಳು ಒದಗಿಸಿದ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್-ನಿರ್ದಿಷ್ಟ ಸೆಟ್ಟಿಂಗ್‌ಗಳು.
+
+#### platform.http_proxy
+
+ಸಿಸ್ಟಮ್ HTTP ಪ್ರಾಕ್ಸಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು.
+
+#### platform.http_proxy.enabled
+
+ಸಿಸ್ಟಮ್ HTTP ಪ್ರಾಕ್ಸಿ ಸಕ್ರಿಯಗೊಳಿಸಿ.
+
+#### platform.http_proxy.server
+
+**ಅಗತ್ಯವಿದೆ**
+
+HTTP ಪ್ರಾಕ್ಸಿ ಸರ್ವರ್ ವಿಳಾಸ.
+
+#### platform.http_proxy.server_port
+
+**ಅಗತ್ಯವಿದೆ**
+
+HTTP ಪ್ರಾಕ್ಸಿ ಸರ್ವರ್ ಪೋರ್ಟ್.
+
+#### platform.http_proxy.bypass_domain
+
+<Callout type="info">
+
+Apple ಪ್ಲಾಟ್‌ಫಾರ್ಮ್‌ಗಳಲ್ಲಿ, `bypass_domain` ಐಟಂಗಳು ಹೋಸ್ಟ್‌ನೇಮ್ **ಪ್ರತ್ಯಯಗಳಿಗೆ** ಹೊಂದಿಕೆಯಾಗುತ್ತವೆ.
+
+</Callout>
+
+HTTP ಪ್ರಾಕ್ಸಿಯನ್ನು ಬೈಪಾಸ್ ಮಾಡುವ ಹೋಸ್ಟ್‌ನೇಮ್‌ಗಳು.
+
+#### platform.http_proxy.match_domain
+
+<Callout type="info">
+
+Apple ಪ್ಲಾಟ್‌ಫಾರ್ಮ್‌ಗಳಲ್ಲಿನ ಗ್ರಾಫಿಕಲ್ ಕ್ಲೈಂಟ್‌ಗಳಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ.
+
+</Callout>
+
+HTTP ಪ್ರಾಕ್ಸಿಯನ್ನು ಬಳಸುವ ಹೋಸ್ಟ್‌ನೇಮ್‌ಗಳು.
+
+### UDP NAT ಕ್ಷೇತ್ರಗಳು [#udp-nat-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [UDP NAT ಕ್ಷೇತ್ರಗಳು](/configuration/shared/udp-nat/) ನೋಡಿ.

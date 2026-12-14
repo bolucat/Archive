@@ -1,0 +1,66 @@
+---
+title: Trojan
+---
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "network": "tcp",
+  "tls": {},
+  "multiplex": {},
+  "transport": {},
+
+  ... // שדות חיוג
+}
+```
+
+### שדות [#fields]
+
+#### server
+
+**חובה**
+
+כתובת השרת.
+
+#### server_port
+
+**חובה**
+
+פורט השרת.
+
+#### password
+
+**חובה**
+
+סיסמת Trojan.
+
+#### network
+
+הרשת המופעלת
+
+אחד מ-`tcp` `udp`.
+
+שתיהן מופעלות כברירת מחדל.
+
+#### tls
+
+תצורת TLS, ראו [TLS](/configuration/shared/tls/#outbound).
+
+#### multiplex
+
+לפרטים ראו [Multiplex](/configuration/shared/multiplex/#outbound).
+
+#### transport
+
+תצורת V2Ray Transport, ראו [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### שדות חיוג [#dial-fields]
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).

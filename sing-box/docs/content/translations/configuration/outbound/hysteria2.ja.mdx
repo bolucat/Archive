@@ -1,0 +1,280 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+- ➕ [hop_interval_max](#hop_interval_max)
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [disable_chrome_parrot](#disable_chrome_parrot)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0での変更">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### 構造
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "hop_interval_max": "",
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "password": "goofy_ahh_password",
+  "network": "tcp",
+  "tls": {},
+
+  ... // QUICフィールド
+
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "disable_chrome_parrot": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  },
+
+  ... // ダイヤルフィールド
+}
+```
+
+<Callout type="info">
+
+内容が1項目のみの場合は、JSON配列の[]を省略できます。
+
+</Callout>
+
+<Callout type="warn" title="公式Hysteria2との違い">
+
+公式Hysteria2は**userpass**という認証方式をサポートしています。
+これは基本的に`<username>:<password>`の組み合わせを実際のパスワードとして使用するものですが、sing-boxではこのエイリアスを提供していません。
+sing-boxを公式プログラムと組み合わせて使用する場合は、この組み合わせをパスワードとして入力する必要があることに注意してください。
+
+</Callout>
+
+### フィールド
+
+#### server
+
+**必須**
+
+サーバアドレス。
+
+`realm`と競合します。
+
+#### server_port
+
+**必須**
+
+サーバポート。
+
+`server_ports`が設定されている場合は無視されます。
+
+`realm`と競合します。
+
+#### server_ports
+
+サーバポート範囲のリスト。
+
+`server_port`および`realm`と競合します。
+
+#### hop_interval
+
+ポートホッピングの間隔。
+
+デフォルトでは`30s`が使用されます。
+
+#### hop_interval_max
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+ランダム化に使用される、ポートホッピングの最大間隔。
+
+設定した場合、実際のホッピング間隔は`hop_interval`と`hop_interval_max`の間でランダムに選択されます。
+
+#### up_mbps, down_mbps
+
+最大帯域幅（Mbps単位）。
+
+空の場合、Hysteria CCの代わりにBBR輻輳制御アルゴリズムが使用されます。
+
+#### obfs.type
+
+QUICトラフィック難読化の種類。`salamander`または`gecko`のいずれか。
+
+空の場合は無効です。
+
+#### obfs.password
+
+QUICトラフィック難読化のパスワード。
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+ワイヤ上の最小パケットサイズ（バイト単位）。Geckoのみ。
+
+デフォルトでは`512`が使用されます。
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+ワイヤ上の最大パケットサイズ（バイト単位）。Geckoのみ。
+
+デフォルトでは`1200`が使用されます。
+
+#### password
+
+認証パスワード。
+
+#### network
+
+有効にするネットワーク。
+
+`tcp`または`udp`のいずれか。
+
+デフォルトでは両方が有効です。
+
+#### tls
+
+**必須**
+
+TLS設定。[TLS](/configuration/shared/tls/#アウトバウンド)を参照してください。
+
+### QUICフィールド
+
+詳細は[QUICフィールド](/configuration/shared/quic/)を参照してください。
+
+#### bbr_profile
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+BBR輻輳制御アルゴリズムのプロファイル。`conservative`、`standard`、`aggressive`のいずれか。
+
+デフォルトでは`standard`が使用されます。
+
+#### brutal_debug
+
+Hysteria Brutal CCのデバッグ情報のログ記録を有効にします。
+
+#### disable_chrome_parrot
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+ChromeのQUICフィンガープリント模倣を無効にします。
+
+無効にしない場合、クライアントのQUICハンドシェイクはChromeのものを模倣し、ハンドシェイクのフィンガープリントによってHysteriaトラフィックが識別されにくくなります。
+
+Chromeに合わせるため、クライアントはChrome独自のQUICパラメータを使用し、一部の設定が上書きされます:
+`idle_timeout`は30秒に固定され、`max_concurrent_streams`と`initial_packet_size`はChromeの値に置き換えられ、受信ウインドウはChromeの初期値から始まり、設定された最大値まで拡大します。
+
+<Callout type="warn">
+
+ChromeはEd25519のサポートを宣言していないため、Ed25519証明書を使用するサーバではハンドシェイクが失敗します。代わりにECDSAまたはRSA証明書を使用してください。
+
+</Callout>
+
+#### realm
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+Hysteria Realmランデブーサービスを経由してHysteria2サーバに接続します。
+
+`server`、`server_port`、および`server_ports`と競合します。
+
+TLS SNIのデフォルトは`server_url`のホスト部分です。Hysteria2サーバが提示する証明書に合わせて`tls.server_name`を設定してください。
+
+ランデブーサービスについては[Hysteria Realm](/configuration/service/hysteria-realm/)を参照してください。
+
+#### realm.server_url
+
+**必須**
+
+RealmランデブーサービスのURL。
+
+#### realm.token
+
+RealmのBearerトークン。Realmで設定された`users[].token`のいずれかと一致する必要があります。
+
+#### realm.realm_id
+
+**必須**
+
+対象のHysteria2サーバが登録したものと同じスロット識別子。
+
+#### realm.stun_servers
+
+**必須**
+
+このクライアントのパブリックアドレスを検出するために使用するSTUNサーバ（`host`または`host:port`）のリスト。
+
+ドメイン名はダイヤルフィールドの[`domain_resolver`](/configuration/shared/dial/#domain_resolver)を使用して解決されます。
+
+#### realm.ip_version
+
+Realm接続（STUN、ホールパンチング、およびその結果のQUICパス）を単一のIPバージョンに制限します。
+
+`4`または`6`。空の場合は両方が使用されます。
+
+#### realm.port_mapping
+
+UPnPまたはNAT-PMPを使用して、ローカルゲートウェイ上のUDPポートマッピングを維持します。
+
+対応するゲートウェイの背後でのホールパンチングの信頼性が向上します。
+
+IPv4が必要です: `"ip_version": 6`と競合します。
+
+#### realm.port_mapping.enabled
+
+ポートマッピングを有効にします。
+
+#### realm.port_mapping.timeout
+
+ゲートウェイの検出とマッピング操作のタイムアウト。
+
+デフォルトでは`10s`が使用されます。
+
+#### realm.port_mapping.lifetime
+
+マッピングのリース期間。
+
+デフォルトでは`10m`が使用されます。
+
+#### realm.http_client
+
+Realmとの通信に使用するHTTPクライアント。
+
+詳細は[HTTPクライアント](/configuration/shared/http-client/)を参照してください。
+
+### ダイヤルフィールド
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/)を参照してください。

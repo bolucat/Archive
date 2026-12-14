@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="sing-box 1.11.0 లో నిలిపివేయబడింది">
+
+పాత ప్రత్యేక అవుట్‌బౌండ్‌లు నిలిపివేయబడ్డాయి మరియు sing-box 1.13.0 లో తొలగించబడతాయి, [మైగ్రేషన్](/migration/#migrate-legacy-special-outbounds-to-rule-actions) చూడండి.
+
+</Callout>
+
+`dns` అవుట్‌బౌండ్ ఒక అంతర్గత DNS సర్వర్.
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+DNS అవుట్‌బౌండ్ ద్వారా అవుట్‌బౌండ్ కనెక్షన్‌లు ఉండవు; అన్ని అభ్యర్థనలు అంతర్గతంగా నిర్వహించబడతాయి.
+
+</Callout>
+
+### ఫీల్డ్‌లు [#fields]
+
+ఫీల్డ్‌లు లేవు.

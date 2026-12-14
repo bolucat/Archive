@@ -1,0 +1,62 @@
+---
+title: はじめに
+---
+
+sing-box は設定ファイルに JSON を使用します。
+### 構造
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {},
+  "dns": {},
+  "ntp": {},
+  "certificate": {},
+  "certificate_providers": [],
+  "http_clients": [],
+  "network_namespaces": [],
+  "endpoints": [],
+  "inbounds": [],
+  "outbounds": [],
+  "route": {},
+  "services": [],
+  "experimental": {}
+}
+```
+
+### フィールド
+
+| キー           | 形式                            |
+|----------------|---------------------------------|
+| `$schema`      | [JSON Schema](/configuration/schema/)        |
+| `log`          | [ログ](/configuration/log/)                   |
+| `dns`          | [DNS](/configuration/dns/)                   |
+| `ntp`          | [NTP](/configuration/ntp/)                   |
+| `certificate`  | [証明書](/configuration/certificate/)   |
+| `certificate_providers` | [証明書プロバイダ](/configuration/shared/certificate-provider/) |
+| `http_clients` | [HTTP クライアント](/configuration/shared/http-client/) |
+| `network_namespaces` | [ネットワーク名前空間](/configuration/network-namespace/) |
+| `endpoints`    | [エンドポイント](/configuration/endpoint/)         |
+| `inbounds`     | [インバウンド](/configuration/inbound/)           |
+| `outbounds`    | [アウトバウンド](/configuration/outbound/)         |
+| `route`        | [ルーティング](/configuration/route/)               |
+| `services`     | [サービス](/configuration/service/)           |
+| `experimental` | [実験的機能](/configuration/experimental/) |
+
+### チェック
+
+```bash
+sing-box check
+```
+
+### フォーマット
+
+```bash
+sing-box format -w -c config.json -D config_directory
+```
+
+### マージ
+
+```bash
+sing-box merge output.json -c config.json -D config_directory
+```

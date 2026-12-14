@@ -1,0 +1,43 @@
+---
+title: GeoIP
+---
+
+<Callout type="error" title="Đã xóa trong sing-box 1.12.0">
+
+GeoIP đã ngừng hỗ trợ trong sing-box 1.8.0 và bị xóa trong sing-box 1.12.0, xem [Di chuyển](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "route": {
+    "geoip": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### Các trường [#fields]
+
+#### path
+
+Đường dẫn đến cơ sở dữ liệu sing-geoip.
+
+Mặc định sử dụng `geoip.db` nếu để trống.
+
+#### download_url
+
+URL tải xuống của cơ sở dữ liệu sing-geoip.
+
+Mặc định là `https://github.com/SagerNet/sing-geoip/releases/latest/download/geoip.db`.
+
+#### download_detour
+
+Tag của outbound dùng để tải xuống cơ sở dữ liệu.
+
+Outbound mặc định sẽ được sử dụng nếu để trống.

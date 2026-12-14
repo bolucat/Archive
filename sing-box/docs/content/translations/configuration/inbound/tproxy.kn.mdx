@@ -1,0 +1,48 @@
+---
+title: TProxy
+---
+
+<Callout type="info" title="sing-box 1.14.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info">
+
+Linux ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ.
+
+</Callout>
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "tproxy",
+  "tag": "tproxy-in",
+
+  ... // ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು
+
+  "network": "udp",
+
+  ... // UDP NAT ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+### ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು [#listen-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/listen/) ನೋಡಿ.
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### network
+
+ಲಿಸನ್ ನೆಟ್‌ವರ್ಕ್, `tcp` ಅಥವಾ `udp` ಗಳಲ್ಲಿ ಒಂದು.
+
+ಖಾಲಿಯಾಗಿದ್ದರೆ ಎರಡೂ.
+
+### UDP NAT ಕ್ಷೇತ್ರಗಳು [#udp-nat-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [UDP NAT ಕ್ಷೇತ್ರಗಳು](/configuration/shared/udp-nat/) ನೋಡಿ.

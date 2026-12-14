@@ -1,0 +1,124 @@
+---
+title: DNS01チャレンジフィールド
+---
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+- ➕ [ttl](#ttl)
+- ➕ [propagation_delay](#propagation_delay)
+- ➕ [propagation_timeout](#propagation_timeout)
+- ➕ [resolvers](#resolvers)
+- ➕ [override_domain](#override_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0での変更">
+
+- ➕ [alidns.security_token](#security_token)
+- ➕ [cloudflare.zone_token](#zone_token)
+- ➕ [acmedns](#acme-dns)
+
+</Callout>
+
+### 構造
+
+```json
+{
+  "ttl": "",
+  "propagation_delay": "",
+  "propagation_timeout": "",
+  "resolvers": [],
+  "override_domain": "",
+  "provider": "",
+
+  ... // プロバイダフィールド
+}
+```
+
+### フィールド
+
+#### ttl
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+DNSチャレンジに使用する一時TXTレコードのTTL。
+
+#### propagation_delay
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+チャレンジレコードを作成してから伝播チェックを開始するまでの待機時間。
+
+#### propagation_timeout
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+チャレンジレコードの伝播を待機する最大時間。
+
+`-1`に設定すると伝播チェックを無効にします。
+
+#### resolvers
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+DNS伝播チェックに優先して使用するDNSリゾルバ。
+
+#### override_domain
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+DNSチャレンジレコードに使用するドメイン名を上書きします。
+
+`_acme-challenge`が別のゾーンに委任されている場合に便利です。
+
+#### provider
+
+DNSプロバイダ。プロバイダ固有のフィールドについては以下を参照してください。
+
+### プロバイダフィールド
+
+#### Alibaba Cloud DNS
+
+```json
+{
+  "provider": "alidns",
+  "access_key_id": "",
+  "access_key_secret": "",
+  "region_id": "",
+  "security_token": ""
+}
+```
+
+##### security_token
+
+STS一時認証情報のセキュリティトークン。
+
+#### Cloudflare
+
+```json
+{
+  "provider": "cloudflare",
+  "api_token": "",
+  "zone_token": ""
+}
+```
+
+##### zone_token
+
+`Zone:Read`権限を持つAPIトークン（任意）。
+
+指定すると、`api_token`のスコープを単一のゾーンに限定できます。
+
+#### ACME-DNS
+
+```json
+{
+  "provider": "acmedns",
+  "username": "",
+  "password": "",
+  "subdomain": "",
+  "server_url": ""
+}
+```
+
+詳細は[ACME-DNS](https://github.com/joohoi/acme-dns)を参照してください。

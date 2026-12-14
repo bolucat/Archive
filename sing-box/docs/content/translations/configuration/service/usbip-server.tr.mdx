@@ -1,0 +1,69 @@
+---
+title: USB/IP Sunucusu
+---
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+USB/IP Sunucusu hizmeti, [USB/IP İstemcisi](/configuration/service/usbip-client/) veya standart bir USB/IP istemcisi tarafından içe aktarılmak üzere yerel USB aygıtlarını [USB/IP](https://usbip.sourceforge.net/) üzerinden dışa aktarır.
+
+Linux, Windows ve macOS’te kullanılabilir (macOS, CGO ile derlenmiş bir sürüm gerektirir ve aygıtları dışa aktarmak için Sistem Bütünlüğü Koruması’nın devre dışı bırakılması gerekir). iOS’te kullanılamaz.
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "usbip-server",
+
+  ... // Listen alanları
+
+  "provider": "",
+  "devices": []
+}
+```
+
+### Listen alanları [#listen-fields]
+
+Ayrıntılar için [Listen alanları](/configuration/shared/listen/) bölümüne bakın.
+
+`listen_port` varsayılan olarak `3240` değerindedir.
+
+### Alanlar [#fields]
+
+#### provider
+
+Aygıt kaynağı sağlayıcısı.
+
+- `default`: `devices` ile eşleşen yerel aygıtları dışa aktarır. Varsayılan değerdir.
+- `dynamic`: Desteklenen platformlarda aygıtlar yapılandırma yerine çalışma zamanında bir [sing-box API](/configuration/service/api/) istemcisi aracılığıyla sağlanır: [macOS](/clients/apple/) ve [Android](/clients/android/) üzerindeki sing-box grafik istemcileri ve [sing-box Panosu](https://github.com/SagerNet/sing-box-dashboard) ile Chromium tabanlı tarayıcılar.
+
+<Callout type="info">
+
+`default` sağlayıcısı yalnızca Linux, Windows ve macOS’te doğrudan CLI üzerinden çalıştırıldığında desteklenir ve yükseltilmiş ayrıcalıklar gerektirir.
+
+</Callout>
+
+#### devices
+
+`default` sağlayıcısıyla **zorunlu**.
+
+Hangi yerel USB aygıtlarının dışa aktarılacağını seçen aygıt eşleşmeleri listesi.
+
+Nesne biçimi:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Nesne alanları:
+
+- `bus_id`: USB veri yolu kimliği, örn. `1-2`.
+- `vendor_id`: Sayı olarak USB üretici kimliği.
+- `product_id`: Sayı olarak USB ürün kimliği.
+- `serial`: Aygıt seri numarası.
+
+Tek bir nesne içinde belirtilen tüm alanlar eşleşmelidir; birden fazla nesne birleşim (VEYA) olarak birleştirilir. En az bir alan zorunludur.

@@ -1,0 +1,336 @@
+---
+title: Ереже әрекеті
+---
+
+<Callout type="info" title="sing-box 1.13.0 нұсқасындағы өзгерістер">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасындағы өзгерістер">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 нұсқасындағы өзгерістер">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## Қорытынды әрекеттер [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // әдепкі
+  "outbound": "",
+ 
+  ... // route-options өрістері
+}
+```
+
+`route` қосылымды көрсетілген шығыс қосылымға бағыттайтын классикалық ереже мінез-құлқын мұра етеді.
+
+#### outbound
+
+**Міндетті**
+
+Мақсатты шығыс қосылымның тегі.
+
+#### route-options өрістері [#route-options-fields]
+
+Төмендегі `route-options` өрістерін қараңыз.
+
+### bypass
+
+<Callout type="info">
+
+Тек `auto_redirect` қосулы Linux жүйесінде қолдау көрсетіледі.
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // route-options өрістері
+}
+```
+
+`bypass` алдын ала сәйкестендірудегі авто-қайта бағыттау қосылымдары үшін sing-box-ты ядро деңгейінде айналып өтеді.
+
+Авто-қайта бағыттау емес қосылымдар мен орнатылып қойған қосылымдар үшін `outbound` көрсетілсе, мінез-құлық `route` әрекетімен бірдей; әйтпесе ереже өткізіп жіберіледі.
+
+#### outbound
+
+Мақсатты шығыс қосылымның тегі.
+
+Көрсетілмесе, ереже тек авто-қайта бағыттаудан келген [алдын ала сәйкестендіру](/configuration/shared/pre-match/) кезінде сәйкес келеді және басқа контекстерде өткізіп жіберіледі.
+
+#### route-options өрістері [#route-options-fields-1]
+
+Төмендегі `route-options` өрістерін қараңыз.
+
+### reject
+
+<Callout type="info" title="sing-box 1.13.0 нұсқасындағы өзгерістер">
+
+`reject` әрекетін пайдаланып ICMP echo (ping) сұрауларын қабылдамауға (немесе тікелей жауап беруге) болады.
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // әдепкі
+  "no_drop": false
+}
+```
+
+`reject` қосылымдарды қабылдамайды.
+
+Егер `sniff` әрекеті әлі орындалмаған болса, көрсетілген әдіс tun қосылымдарын қабылдамау үшін пайдаланылады.
+
+tun емес қосылымдар мен орнатылып қойған қосылымдар жай ғана жабылады.
+
+#### method
+
+TCP және UDP қосылымдары үшін:
+
+- `default`: TCP қосылымдарына TCP RST, ал UDP пакеттеріне ICMP порт қолжетімсіз жауабын қайтару.
+- `drop`: Пакеттерді тастау.
+
+ICMP echo сұраулары үшін:
+
+- `default`: ICMP хост қолжетімсіз жауабын қайтару.
+- `drop`: Пакеттерді тастау.
+- `reply`: ICMP echo жауабын қайтару.
+
+#### no_drop
+
+Қосылмаса, 30 секунд ішінде 50 рет іске қосылғаннан кейін `method` уақытша `drop` мәніне өзгертіледі.
+
+`method` мәні `drop` болып орнатылғанда қолжетімсіз.
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+`hijack-dns` DNS сұрауларын sing-box DNS модуліне ұстап бағыттайды.
+
+## Қорытынды емес әрекеттер [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+`route-options` маршруттау параметрлерін орнатады.
+
+#### override_address
+
+Қосылымның мақсатты мекенжайын қайта анықтау.
+
+#### override_port
+
+Қосылымның мақсатты портын қайта анықтау.
+
+#### network_strategy
+
+Толығырақ: [Dial өрістері](/configuration/shared/dial/#network_strategy).
+
+Тек шығыс қосылым `outbound.bind_interface`, `outbound.inet4_bind_address` және `outbound.inet6_bind_address` орнатылмаған `direct` болғанда ғана әсер етеді.
+
+#### fallback_delay
+
+Толығырақ: [Dial өрістері](/configuration/shared/dial/#fallback_delay).
+
+#### udp_disable_domain_unmapping
+
+Қосылса, доменге бағытталған UDP прокси сұраулары үшін жауапта сәйкестендірілген доменнің орнына бастапқы пакет мекенжайы жіберіледі.
+
+Бұл параметр Surge сияқты домендік мекенжайы бар UDP пакеттерін қабылдауды қолдамайтын клиенттермен үйлесімділік үшін пайдаланылады.
+
+#### udp_connect
+
+Қосылса, UDP қосылымын тыңдаудың орнына мақсатты мекенжайға қосуға әрекеттенеді.
+
+#### udp_timeout
+
+UDP қосылымдарының күту уақыты.
+
+Кіріс қосылымдардағы UDP күту уақытынан үлкен мән орнату әсер етпейді.
+
+Протоколы анықталған қосылымдар үшін әдепкі мән:
+
+| Күту уақыты | Протокол             |
+|-------------|----------------------|
+| `10s`       | `dns`, `ntp`, `stun` |
+| `30s`       | `quic`, `dtls`       |
+
+Ешбір протокол анықталмаса, келесі порттар әдепкі бойынша протокол ретінде танылады:
+
+| Порт | Протокол |
+|------|----------|
+| 53   | `dns`    |
+| 123  | `ntp`    |
+| 443  | `quic`   |
+| 3478 | `stun`   |
+
+#### tls_fragment
+
+Брандмауэрлерді айналып өту үшін TLS қол алысуларын фрагменттеу.
+
+Бұл мүмкіндік **ашық мәтінді пакет сәйкестендіруіне** негізделген қарапайым брандмауэрлерді айналып өтуге арналған және нақты цензураны айналып өту үшін пайдаланылмауы керек.
+
+Өнімділігі төмен болғандықтан, алдымен `tls_record_fragment` қолданып көріңіз және тек бұғатталғаны белгілі сервер атауларына ғана қолданыңыз.
+
+Linux, Apple платформалары және (әкімші артықшылықтары қажет) Windows жүйелерінде күту уақытын автоматты түрде анықтауға болады. Әйтпесе `tls_fragment_fallback_delay` арқылы көрсетілген бекітілген уақытты күтуге көшеді.
+
+Сонымен қатар, нақты күту уақыты 20ms-тан аз болса, мақсат жергілікті немесе мөлдір прокси артында деп есептелетіндіктен, бекітілген уақытты күтуге көшеді.
+
+#### tls_fragment_fallback_delay
+
+TLS сегменттеуі күту уақытын автоматты түрде анықтай алмағанда пайдаланылатын қосалқы мән.
+
+Әдепкі бойынша `500ms` қолданылады.
+
+#### tls_record_fragment
+
+Брандмауэрлерді айналып өту үшін TLS қол алысуын бірнеше TLS жазбасына бөлу.
+
+#### tls_spoof
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+<Callout type="info">
+
+Тек Linux, macOS және Windows жүйелерінде қолдау көрсетіледі және жоғарылатылған артықшылықтарды қажет етеді.
+
+</Callout>
+
+Белгілі бір хост атауларына рұқсат беретін SNI сүзгілеуші аралық құрылғыларды алдау үшін нақты TLS ClientHello алдында осы SNI бар жалған TLS ClientHello енгізу.
+
+Толығырақ және қажетті артықшылықтар туралы шығыс TLS [`spoof`](/configuration/shared/tls/#spoof) бөлімінен қараңыз.
+
+#### tls_spoof_method
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+Жалған сегментті нақты сервердің қалай қабылдамайтыны. Қабылданатын мәндердің толық кестесі мен платформа ескертпелері үшін шығыс TLS [`spoof_method`](/configuration/shared/tls/#spoof_method) бөлімін қараңыз.
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+`sniff` қосылымдарда протоколды анықтауды орындайды.
+
+#### sniffer
+
+Қосылған анықтағыштар.
+
+Әдепкі бойынша барлық анықтағыштар қосулы.
+
+Қолжетімді протокол мәндерін [Протоколды анықтау](/configuration/route/sniff/) бөлімінен табуға болады.
+
+#### timeout
+
+Анықтау күту уақыты.
+
+Әдепкі бойынша `300ms` қолданылады.
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+`resolve` сұрау мақсатын доменнен IP мекенжайларына шешеді.
+
+#### server
+
+DNS маршруттауы арқылы таңдаудың орнына пайдаланылатын DNS серверінің тегін көрсетеді.
+
+#### strategy
+
+DNS шешу стратегиясы; қолжетімді мәндер: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Әдепкі бойынша `dns.strategy` қолданылады.
+
+#### disable_cache
+
+Бұл сұрауда кэшті және кэшті сақтауды өшіру.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+Бұл сұрауда оптимистік DNS кэштеуді өшіру.
+
+#### rewrite_ttl
+
+DNS жауаптарындағы TTL мәнін қайта жазу.
+
+#### timeout
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+Осы іздеу үшін DNS сұрауының күту уақытын қайта анықтау.
+
+`dns.timeout` мәнін қайта анықтайды.
+
+#### client_subnet
+
+Әдепкі бойынша әр сұрауға көрсетілген IP префиксі бар `edns0-subnet` OPT қосымша жазбасын қосады.
+
+Мән префикс емес, IP мекенжайы болса, `/32` немесе `/128` автоматты түрде қосылады.
+
+`dns.client_subnet` мәнін қайта анықтайды.

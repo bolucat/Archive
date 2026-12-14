@@ -1,0 +1,98 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Desde sing-box 1.14.0" />
+
+### Estructura
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // Campos de escucha
+
+  "version": 5,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "obfs_mode": ""
+}
+```
+
+### Estructura de la versión 6
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // Campos de escucha
+
+  "version": 6,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "mode": ""
+}
+```
+
+### Campos de escucha
+
+Consulta [Campos de escucha](/configuration/shared/listen/) para más detalles.
+
+### Campos
+
+#### version
+
+**Obligatorio**
+
+La versión del protocolo Snell, `5` o `6`.
+
+La versión `5` admite la ofuscación HTTP (`obfs_mode`); la versión `6` la sustituye
+por el modelado de tráfico (`mode`) y requiere una `psk` de 12 a 255 bytes.
+
+<Callout type="info">
+
+Como no admitimos intencionadamente el modo proxy QUIC de Snell v5, el protocolo de red de v5
+es en la práctica idéntico al de v4, por lo que no se ofrece un servidor v4 ni un cliente v5 por separado.
+
+</Callout>
+
+#### psk
+
+**Obligatorio**
+
+La clave precompartida.
+
+#### users
+
+Usuarios de Snell.
+
+Si se establece, el servidor funciona en modo multiusuario: cada entrada tiene un `name` (opcional, se usa en los
+registros) y una `userkey` (la clave del usuario).
+
+#### obfs_mode
+
+**Solo versión 5**
+
+Modo de ofuscación HTTP, `none` o `http`.
+
+Se usa `none` de forma predeterminada.
+
+#### mode
+
+**Solo versión 6**
+
+Modo de modelado de tráfico: `default`, `unshaped` o `unsafe-raw`.
+
+Se usa `default` de forma predeterminada.

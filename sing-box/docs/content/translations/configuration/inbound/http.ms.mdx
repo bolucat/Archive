@@ -1,0 +1,86 @@
+---
+title: HTTP
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-in",
+  
+  ... // Medan Dengar
+  
+  "version": [],
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "tls": {},
+  "set_system_proxy": false,
+
+  ... // Medan HTTP2 / Medan QUIC
+}
+```
+
+### Medan Dengar [#listen-fields]
+
+Lihat [Medan Dengar](/configuration/shared/listen/) untuk butiran.
+
+### Medan [#fields]
+
+#### version
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Senarai versi HTTP untuk disajikan.
+
+Nilai yang tersedia: `1`, `2`, `3`.
+
+`1` dan `2` digunakan secara lalai.
+
+TLS wajib untuk `3`.
+
+#### tls
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#inbound).
+
+#### users
+
+Pengguna HTTP.
+
+Tiada pengesahan diperlukan jika kosong.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Hanya disokong pada Linux, Android, Windows dan macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+Untuk berfungsi pada platform Android dan Apple tanpa keistimewaan, gunakan tun.platform.http_proxy sebaliknya.
+
+</Callout>
+
+Tetapkan konfigurasi proksi sistem secara automatik apabila dimulakan dan bersihkan apabila dihentikan.
+
+### Medan HTTP2 [#http2-fields]
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Apabila `version` mengandungi `2`.
+
+Lihat [Medan HTTP2](/configuration/shared/http2/) untuk butiran.
+
+### Medan QUIC [#quic-fields]
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Apabila `version` mengandungi `3`, [Medan HTTP2](#http2-fields) digantikan oleh Medan QUIC.
+
+Lihat [Medan QUIC](/configuration/shared/quic/) untuk butiran.

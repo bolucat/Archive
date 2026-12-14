@@ -1,0 +1,116 @@
+---
+title: Ứng dụng khách HTTP
+---
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+### Cấu trúc [#structure]
+
+Một chuỗi hoặc một đối tượng.
+
+Khi là chuỗi, đó là tag của một [Ứng dụng khách HTTP](/configuration/shared/http-client/) dùng chung được định nghĩa trong `http_clients` ở cấp cao nhất.
+
+Khi là đối tượng:
+
+```json
+{
+  "engine": "",
+  "version": 0,
+  "disable_version_fallback": false,
+  "headers": {},
+
+  ... // Trường HTTP2
+
+  "tls": {},
+
+  ... // Trường Dial
+}
+```
+
+### Các trường [#fields]
+
+#### engine
+
+Công cụ HTTP sẽ sử dụng.
+
+Giá trị:
+
+* `go` (mặc định)
+* `apple`
+
+`apple` sử dụng NSURLSession, chỉ khả dụng trên các nền tảng Apple.
+
+<Callout type="warn">
+
+Chỉ mang tính thử nghiệm: không sử dụng trong các luồng xử lý hiệu năng cao trên iOS và tvOS.
+
+</Callout>
+
+Các trường được hỗ trợ:
+
+* `headers`
+* `tls.server_name` (phải khớp với máy chủ yêu cầu)
+* `tls.insecure`
+* `tls.min_version` / `tls.max_version`
+* `tls.certificate` / `tls.certificate_path`
+* `tls.certificate_sha256`
+* `tls.certificate_public_key_sha256`
+* Trường Dial
+
+Các trường không được hỗ trợ:
+
+* `version`
+* `disable_version_fallback`
+* Trường HTTP2
+* Trường QUIC
+* `tls.engine`
+* `tls.alpn`
+* `tls.disable_sni`
+* `tls.cipher_suites`
+* `tls.curve_preferences`
+* `tls.client_certificate` / `tls.client_certificate_path` / `tls.client_key` / `tls.client_key_path`
+* `tls.fragment` / `tls.record_fragment`
+* `tls.kernel_tx` / `tls.kernel_rx`
+* `tls.ech`
+* `tls.utls`
+* `tls.reality`
+
+#### version
+
+Phiên bản HTTP.
+
+Các giá trị khả dụng: `1`, `2`, `3`.
+
+Mặc định sử dụng `2`.
+
+Khi là `3`, [Trường HTTP2](#http2-fields) được thay thế bằng [Trường QUIC](#quic-fields).
+
+#### disable_version_fallback
+
+Tắt tự động quay về phiên bản HTTP thấp hơn.
+
+#### headers
+
+Các tiêu đề HTTP tùy chỉnh.
+
+Tiêu đề `Host` được dùng làm máy chủ yêu cầu.
+
+### Trường HTTP2 [#http2-fields]
+
+Khi `version` là `2` (mặc định).
+
+Xem [Trường HTTP2](/configuration/shared/http2/) để biết chi tiết.
+
+### Trường QUIC [#quic-fields]
+
+Khi `version` là `3`.
+
+Xem [Trường QUIC](/configuration/shared/quic/) để biết chi tiết.
+
+### Trường TLS [#tls-fields]
+
+Xem [TLS](/configuration/shared/tls/#outbound) để biết chi tiết.
+
+### Trường Dial [#dial-fields]
+
+Xem [Trường Dial](/configuration/shared/dial/) để biết chi tiết.

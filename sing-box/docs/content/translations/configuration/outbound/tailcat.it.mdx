@@ -1,0 +1,86 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="Da sing-box 1.15.0" />
+
+### Struttura [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-out",
+
+  "private_key": "",
+  "server_public_key": "",
+  "server_disco_key": "",
+  "pre_shared_key": "",
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Campi di connessione
+}
+```
+
+### Campi [#fields]
+
+#### private_key
+
+Chiave privata.
+
+Per impostazione predefinita viene usata una chiave casuale.
+
+Obbligatoria quando il server verifica i client con `users`, o quando il server DERP verifica i client con
+`verify_client_inbound` o `verify_client_key`.
+
+#### server_public_key
+
+**Obbligatorio**
+
+Chiave pubblica del server.
+
+#### server_disco_key
+
+**Obbligatorio**
+
+Chiave pubblica disco del server.
+
+#### pre_shared_key
+
+Chiave precondivisa.
+
+#### derp_map_url
+
+URL della [mappa DERP](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap).
+
+Per impostazione predefinita viene usato `https://tailcat.dev/derpmap.json`.
+
+#### derp_region
+
+ID della regione DERP nella mappa DERP.
+
+In conflitto con `derp_servers`.
+
+#### derp_servers
+
+Server DERP personalizzati, vedi [derp_servers](/configuration/inbound/tailcat/#derp_servers) nell’inbound Tailcat.
+
+In conflitto con `derp_map_url` e `derp_region`.
+
+#### http_client
+
+Client HTTP usato per recuperare la mappa DERP.
+
+Consulta [Client HTTP](/configuration/shared/http-client/) per i dettagli.
+
+### Campi di connessione [#dial-fields]
+
+<Callout type="info">
+
+Negli outbound Tailcat, i campi di connessione controllano solo il modo in cui si connette ai server DERP e non hanno nulla a che fare con le connessioni effettive.
+
+</Callout>
+
+Consulta [Campi di connessione](/configuration/shared/dial/) per i dettagli.

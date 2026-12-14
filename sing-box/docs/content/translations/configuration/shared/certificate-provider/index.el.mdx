@@ -1,0 +1,30 @@
+---
+title: Πάροχος πιστοποιητικών
+---
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+### Δομή [#structure]
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### Πεδία [#fields]
+
+| Τύπος                  | Μορφή                                                                                   |
+|------------------------|-----------------------------------------------------------------------------------------|
+| `acme`                 | [ACME](/configuration/shared/certificate-provider/acme/)                                |
+| `tailscale`            | [Tailscale](/configuration/shared/certificate-provider/tailscale/)                      |
+| `cloudflare-origin-ca` | [Cloudflare Origin CA](/configuration/shared/certificate-provider/cloudflare-origin-ca/) |
+
+#### tag
+
+Η ετικέτα του παρόχου πιστοποιητικών.

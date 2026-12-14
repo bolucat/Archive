@@ -1,0 +1,49 @@
+---
+title: Razrješavanje susjeda
+---
+
+Podudara LAN uređaje prema MAC adresi i nazivu glavnog računala pomoću stavki pravila
+[`source_mac_address`](/configuration/route/rule/#source_mac_address) i
+[`source_hostname`](/configuration/route/rule/#source_hostname).
+
+Razrješavanje susjeda automatski je omogućeno kada postoje te stavke pravila
+ili kada [lokalni DNS poslužitelj](/configuration/dns/server/local/) postavi
+[neighbor_domain](/configuration/dns/server/local/#neighbor_domain).
+Upotrijebite [`route.find_neighbor`](/configuration/route/#find_neighbor) za prisilno omogućivanje radi zapisivanja bez pravila.
+
+## Linux
+
+Radi izvorno. Nije potrebno posebno postavljanje.
+
+Razrješavanje naziva glavnog računala zahtijeva datoteke DHCP zakupa,
+koje se automatski otkrivaju iz uobičajenih DHCP poslužitelja (dnsmasq, odhcpd, ISC dhcpd, Kea).
+Prilagođene putanje mogu se postaviti putem [`route.dhcp_lease_files`](/configuration/route/#dhcp_lease_files).
+
+## Android
+
+<Callout type="info">
+
+Podržano samo u grafičkim klijentima.
+
+</Callout>
+
+Zahtijeva Android 11 ili noviji i ROOT ovlasti.
+
+Za dijeljenje VPN veze potrebno je koristiti [VPNHotspot](https://github.com/Mygod/VPNHotspot).
+Ugrađene značajke ROM-a poput „Upotrijebi VPN za povezane uređaje“ mogu dijeliti VPN,
+ali ne mogu pružiti podatke o MAC adresi ili nazivu glavnog računala.
+
+U postavkama alata VPNHotspot postavite **IP Masquerade Mode** na **None**.
+
+Podržana su samo pravila usmjeravanja i DNS pravila. TUN rute uključivanja/isključivanja nisu podržane.
+
+### Vidljivost naziva glavnog računala [#hostname-visibility]
+
+Naziv glavnog računala vidljiv je u programu sing-box samo ako je vidljiv u alatu VPNHotspot.
+Na uređajima tvrtke Apple promijenite **Privatna Wi-Fi adresa** (Private Wi-Fi Address) s **Promjenjivo** (Rotating) na **Fiksno** (Fixed) u Wi-Fi postavkama
+povezane mreže. Uređaji koji nisu tvrtke Apple uvijek su vidljivi.
+
+## macOS
+
+Zahtijeva samostalnu verziju (sistemsko proširenje za macOS).
+Verzija iz trgovine App Store može dijeliti VPN kao hotspot, ali ne podržava čitanje MAC adrese ni naziva glavnog računala.

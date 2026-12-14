@@ -1,0 +1,93 @@
+---
+title: Multipleksing
+---
+
+### Innkommende [#inbound]
+
+```json
+{
+  "enabled": true,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### Utgående [#outbound]
+
+```json
+{
+  "enabled": true,
+  "protocol": "smux",
+  "max_connections": 4,
+  "min_streams": 4,
+  "max_streams": 0,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### Felt for innkommende tilkoblinger [#inbound-fields]
+
+#### enabled
+
+Aktiver støtte for multipleksing.
+
+#### padding
+
+Hvis det er aktivert, avvises tilkoblinger uten utfylling.
+
+#### brutal
+
+Se [TCP Brutal](/configuration/shared/tcp-brutal/) for mer informasjon.
+
+### Felt for utgående tilkoblinger [#outbound-fields]
+
+#### enabled
+
+Aktiver multipleksing.
+
+#### protocol
+
+Multipleksingsprotokoll.
+
+| Protokoll | Beskrivelse |
+|----------|------------------------------------|
+| smux     | https://github.com/xtaci/smux      |
+| yamux    | https://github.com/hashicorp/yamux |
+| h2mux    | https://golang.org/x/net/http2     |
+
+h2mux brukes som standard.
+
+#### max_connections
+
+Maksimalt antall tilkoblinger.
+
+Er i konflikt med `max_streams`.
+
+#### min_streams
+
+Minste antall multipleksede strømmer i en tilkobling før en ny tilkobling åpnes.
+
+`8` brukes som standard når verken `max_connections` eller `max_streams` er angitt.
+
+Er i konflikt med `max_streams`.
+
+#### max_streams
+
+Maksimalt antall multipleksede strømmer i en tilkobling før en ny tilkobling åpnes.
+
+Er i konflikt med `max_connections` og `min_streams`.
+
+#### padding
+
+<Callout type="info">
+
+Krever sing-box-server versjon 1.3-beta9 eller nyere.
+
+</Callout>
+
+Aktiver utfylling.
+
+#### brutal
+
+Se [TCP Brutal](/configuration/shared/tcp-brutal/) for mer informasjon.

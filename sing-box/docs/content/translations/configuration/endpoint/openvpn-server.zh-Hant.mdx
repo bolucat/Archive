@@ -1,0 +1,625 @@
+---
+title: OpenVPN 伺服器
+---
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+<Callout type="info" title="sing-box 1.15.0 中的變更">
+
+- ➕ [users.address](#usersaddress)
+
+</Callout>
+
+## 結構
+
+```json
+{
+  "type": "openvpn-server",
+  "tag": "ovpn-server",
+
+  ... // 監聽欄位
+
+  "system": false,
+  "name": "",
+  "mtu": 1500,
+  "mode": "tls",
+  "network": "udp",
+  "remote": "",
+  "remote_port": 0,
+  "max_clients": 1024,
+  "address": [],
+  "peer_address": "",
+  "peer_address_ipv6": "",
+  "topology": "subnet",
+  "duplicate_cn": false,
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "static_key": [],
+  "static_key_path": "",
+  "key_direction": "",
+  "tls": {
+    "certificate": [],
+    "certificate_path": "",
+    "key": [],
+    "key_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "verify_client_certificate": "require",
+    "client_name": "",
+    "client_name_type": "name",
+    "peer_fingerprint": [],
+    "crl_path": "",
+    "remote_certificate_ku": [],
+    "remote_certificate_eku": "",
+    "remote_certificate_tls": "",
+    "certificate_profile": "",
+    "ns_certificate_type": "",
+    "version_min": "1.2",
+    "version_max": "",
+    "cipher": "",
+    "groups": "",
+    "control_wrap": {
+      "type": "tls_crypt",
+      "key": [],
+      "key_path": "",
+      "direction": "",
+      "force_cookie": false
+    }
+  },
+  "cipher": "",
+  "data_ciphers": [],
+  "data_ciphers_fallback": "",
+  "auth": "",
+  "mss_fix": 0,
+  "mss_fix_disabled": false,
+  "mss_fix_mode": "",
+  "replay_window": 0,
+  "replay_window_time": "",
+  "push": {
+    "routes": [],
+    "dns": [],
+    "dns_servers": [],
+    "search_domains": [],
+    "dhcp_options": [],
+    "redirect_gateway": false,
+    "redirect_gateway_flags": [],
+    "block_outside_dns": false,
+    "ping_interval": "",
+    "ping_restart": ""
+  },
+  "ping_interval": "",
+  "ping_restart": "",
+  "renegotiate_interval": "",
+  "renegotiate_disabled": false,
+  "renegotiate_bytes": 0,
+  "renegotiate_packets": 0,
+  "handshake_window": "1m",
+
+  ... // UDP NAT 欄位
+}
+```
+
+<Callout type="info">
+
+當內容只有一項時，可以省略 JSON 陣列 [] 標記。
+
+</Callout>
+
+## 監聽欄位
+
+詳情請參閱[監聽欄位](/configuration/shared/listen/)。`udp_timeout` 屬於下方的 [UDP NAT 欄位](#udp-nat-欄位)。
+
+## 欄位
+
+### system
+
+使用系統介面。
+
+需要權限，且不得與現有的系統介面衝突。
+
+停用時，sing-box 會使用內部網路堆疊。
+
+### name
+
+系統介面的自訂介面名稱。
+
+預設使用自動產生的 `ovpn` 介面名稱。
+
+### mtu
+
+OpenVPN 介面 MTU。
+
+預設使用 `1500`。
+
+### mode
+
+OpenVPN 工作階段模式，可為 `tls` 或 `static_key`。
+
+預設使用 `tls`。
+
+`static_key` 僅服務單一對等端，沒有 TLS 控制通道，也不提供前向保密。
+
+### network
+
+OpenVPN 傳輸網路，可為 `udp` 或 `tcp`。
+
+預設使用 `udp`。
+
+每個端點僅服務一種傳輸網路；若要同時服務 TCP 與 UDP，請設定兩個端點，並使用各自獨立的 `address` 子網路。
+
+### remote
+
+UDP `static_key` 伺服器的固定遠端對等端位址。
+
+在 UDP `static_key` 模式下，須與 `remote_port` 一併設定。
+
+### remote_port
+
+UDP `static_key` 伺服器的固定遠端對等端連接埠。
+
+在 UDP `static_key` 模式下，須與 `remote` 一併設定。
+
+### max_clients
+
+已建立及等待中的 TLS 用戶端工作階段數量上限。
+
+預設使用 `1024`。最大值為 `16777215`。
+
+在 `static_key` 模式下必須為 `0` 或 `1`。
+
+### address
+
+**必填**
+
+OpenVPN 伺服器位址前綴清單。
+
+最多支援一個 IPv4 前綴和一個 IPv6 前綴。
+
+前綴位址會指派給伺服器介面。套用遮罩後的前綴會作為用戶端位址池與路由。
+
+第一個 IPv4 與 IPv6 前綴位址會作為端點的本機位址。
+
+在 `static_key` 模式下，這些是本機通道前綴，而非位址池。
+
+### peer_address
+
+IPv4 通道對等端位址。
+
+在 `static_key` 模式下設定 IPv4 `address` 時必填。
+
+### peer_address_ipv6
+
+IPv6 通道對等端位址。
+
+在 `static_key` 模式下設定 IPv6 `address` 時必填。
+
+### topology
+
+推送給用戶端的 OpenVPN 拓撲，可為 `subnet`、`p2p` 或 `net30`。
+
+TLS 模式預設使用 `subnet`。`static_key` 模式預設使用 `p2p`。
+
+### duplicate_cn
+
+允許多個使用相同已驗證憑證一般名稱（CN）或使用者名稱的用戶端同時連線。
+
+停用時，新驗證的工作階段會取代具有相同身分的現有工作階段，並在可用時沿用其通道位址。
+
+預設停用。
+
+僅適用於 TLS 模式。
+
+### users
+
+OpenVPN 使用者名稱/密碼使用者清單。
+
+設定後，除了 `tls.verify_client_certificate` 所設定的任何憑證策略外，用戶端還必須通過使用者名稱/密碼驗證。
+
+僅適用於 TLS 模式。
+
+### users.username
+
+使用者名稱。
+
+### users.password
+
+密碼。
+
+### users.address
+
+<Callout type="info" title="自 sing-box 1.15.0 起" />
+
+為該使用者保留的 [address](#address) 範圍內 IP 前綴清單。
+
+### static_key
+
+OpenVPN 靜態金鑰內容。
+
+在 `static_key` 模式下必填。
+
+與 `static_key_path` 衝突。
+
+### static_key_path
+
+OpenVPN 靜態金鑰路徑。
+
+在 `static_key` 模式下未設定 `static_key` 時必填。
+
+與 `static_key` 衝突。
+
+### key_direction
+
+靜態金鑰方向，可為 `server` 或 `client`。
+
+留空時以雙向方式使用金鑰。慣例上，伺服器使用 `server`，對等端使用 `client`。
+
+僅適用於 `static_key` 模式。
+
+### tls
+
+在 TLS 模式下必填。
+
+OpenVPN 控制通道 TLS 設定。
+
+### tls.certificate
+
+TLS 伺服器憑證內容。
+
+`tls.certificate` 與 `tls.certificate_path` 須擇一設定。
+
+與 `tls.certificate_path` 衝突。
+
+### tls.certificate_path
+
+TLS 伺服器憑證路徑。
+
+`tls.certificate` 與 `tls.certificate_path` 須擇一設定。
+
+與 `tls.certificate` 衝突。
+
+### tls.key
+
+TLS 伺服器私密金鑰內容。
+
+`tls.key` 與 `tls.key_path` 須擇一設定。
+
+與 `tls.key_path` 衝突。
+
+### tls.key_path
+
+TLS 伺服器私密金鑰路徑。
+
+`tls.key` 與 `tls.key_path` 須擇一設定。
+
+與 `tls.key` 衝突。
+
+### tls.client_certificate
+
+TLS CA 憑證內容，用於驗證用戶端憑證。
+
+當 `tls.verify_client_certificate` 為 `require` 或 `optional` 時，`tls.client_certificate`、`tls.client_certificate_path` 與 `tls.peer_fingerprint` 須擇一設定。
+
+與 `tls.client_certificate_path` 衝突。
+
+### tls.client_certificate_path
+
+TLS CA 憑證路徑，用於驗證用戶端憑證。
+
+當 `tls.verify_client_certificate` 為 `require` 或 `optional` 時，`tls.client_certificate`、`tls.client_certificate_path` 與 `tls.peer_fingerprint` 須擇一設定。
+
+與 `tls.client_certificate` 衝突。
+
+### tls.verify_client_certificate
+
+OpenVPN 用戶端憑證策略，可為 `require`、`optional` 或 `none`。
+
+預設使用 `require`。
+
+設為 `optional` 時，若用戶端提供憑證則會驗證，但也允許沒有憑證的用戶端。
+
+設為 `none` 時，不會要求用戶端憑證。
+
+### tls.client_name
+
+預期的用戶端憑證名稱。留空時停用。
+
+### tls.client_name_type
+
+`tls.client_name` 所比對的憑證欄位，可為 `subject`、`name` 或 `name-prefix`。
+
+設定 `tls.client_name` 時預設使用 `name`。
+
+### tls.peer_fingerprint
+
+允許的用戶端葉憑證 SHA-256 指紋。可在沒有用戶端 CA 的情況下僅以指紋進行驗證。
+
+### tls.crl_path
+
+憑證撤銷清單的路徑，用於拒絕已撤銷的用戶端憑證。
+
+### tls.remote_certificate_ku
+
+用戶端憑證必須具備的金鑰用途遮罩，使用 OpenVPN `remote-cert-ku` 格式。
+
+### tls.remote_certificate_eku
+
+用戶端憑證必須具備的延伸金鑰用途。與明確設定的 `tls.remote_certificate_tls` 衝突。
+
+### tls.remote_certificate_tls
+
+用戶端憑證用途檢查，可為 `server`、`client` 或 `none`。預設使用 `client`。
+
+### tls.certificate_profile
+
+憑證設定檔，可為 `insecure`、`legacy`、`preferred` 或 `suiteb`。
+
+預設使用 `legacy`。
+
+`insecure` 會接受以 MD5 和 SHA-1 簽署的憑證鏈及較短的舊式金鑰，以相容無法變更的對等端。僅在對等端無法升級時使用。`legacy` 接受 SHA-1，但拒絕 MD5 簽章；`preferred` 則要求更強的簽章與金鑰。
+
+選擇 `suiteb` 時，若 `tls.cipher` 留空，TLS 1.2 加密套件清單預設使用 Suite B ECDHE-ECDSA AES-GCM 套件；若 `tls.groups` 留空，TLS 群組預設使用 `secp256r1` 和 `secp384r1`。
+
+### tls.ns_certificate_type
+
+已棄用的 Netscape 憑證類型檢查，可為 `server` 或 `client`。
+
+### tls.version_min
+
+最低 TLS 版本。預設使用 `1.2`。
+
+### tls.version_max
+
+最高 TLS 版本。預設使用支援的最高版本。
+
+### tls.cipher
+
+TLS 1.2 及更早版本允許的 OpenSSL 或 IANA 加密套件名稱，以冒號分隔，例如 `ECDHE-ECDSA-AES256-GCM-SHA384` 或 `TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384`。清單順序會被忽略。
+
+留空時使用預設的 TLS 加密套件。
+
+### tls.groups
+
+以冒號分隔的 TLS 金鑰交換群組。清單順序會被忽略。
+
+支援的群組為 `X25519`、`X25519MLKEM768`、`secp256r1`、`secp384r1` 和 `secp521r1`，包括其常見的 OpenSSL 與 NIST 別名。名稱不區分大小寫。
+
+留空時使用預設的 TLS 群組。
+
+### tls.control_wrap
+
+OpenVPN 控制通道封裝。
+
+等同於 OpenVPN 的 `tls-auth`、`tls-crypt` 和 `tls-crypt-v2`。
+
+預設停用。
+
+### tls.control_wrap.type
+
+**必填**
+
+控制通道封裝類型，可為 `tls_auth`、`tls_crypt` 或 `tls_crypt_v2`。
+
+使用 `tls_crypt_v2` 時，金鑰為伺服器金鑰。
+
+### tls.control_wrap.key
+
+控制通道封裝金鑰內容。
+
+`tls.control_wrap.key` 與 `tls.control_wrap.key_path` 須擇一設定。
+
+與 `tls.control_wrap.key_path` 衝突。
+
+### tls.control_wrap.key_path
+
+控制通道封裝金鑰路徑。
+
+`tls.control_wrap.key` 與 `tls.control_wrap.key_path` 須擇一設定。
+
+與 `tls.control_wrap.key` 衝突。
+
+### tls.control_wrap.direction
+
+OpenVPN `tls-auth` 金鑰方向，可為 `server` 或 `client`。
+
+僅在 `tls.control_wrap.type` 為 `tls_auth` 時適用。
+
+`server` 對應 OpenVPN 金鑰方向 `0`，`client` 對應 `1`；慣例上伺服器使用 `0`，用戶端使用 `1`。
+
+留空時以雙向方式使用金鑰，與兩端皆省略 `key-direction` 時的行為一致。
+
+### tls.control_wrap.force_cookie
+
+要求透過 UDP 連線的 `tls-crypt-v2` 用戶端支援無狀態工作階段 Cookie。
+
+僅在 `tls.control_wrap.type` 為 `tls_crypt_v2` 時適用。停用時，會依照上游 `allow-noncookie` 行為接受不支援 Cookie 的用戶端。
+
+預設停用。
+
+### cipher
+
+`static_key` 模式所用的資料通道加密演算法。
+
+留空時使用上游靜態金鑰模式的預設值 `BF-CBC`。支援的靜態金鑰加密演算法為
+AES-CBC、ARIA-CBC、Camellia-CBC、DES-CBC、Blowfish-CBC、CAST5-CBC 系列，以及 `SEED-CBC`、`SM4-CBC` 和 `NONE`。
+
+僅適用於 `static_key` 模式。
+
+### data_ciphers
+
+允許的 OpenVPN 資料通道加密演算法。
+
+預設使用 `AES-256-GCM`、`AES-128-GCM` 和 `CHACHA20-POLY1305`。
+
+AES-GCM 系列包括 `AES-192-GCM`。保留的加密演算法包括 AES、ARIA、Camellia、
+DES、Blowfish 和 CAST5 的 CBC、CFB 與 OFB 形式，SEED 和 SM4 的 CBC、CFB 與 OFB 形式，以及 `NONE`。CFB 與 OFB 僅適用於 TLS 模式。
+
+僅適用於 TLS 模式。
+
+### data_ciphers_fallback
+
+供不支援加密演算法協商之舊版用戶端使用的 OpenVPN 資料通道加密演算法。
+
+等同於 OpenVPN 的 `data-ciphers-fallback`。
+
+預設停用。
+
+僅適用於 TLS 模式。
+
+### auth
+
+OpenVPN 資料通道驗證摘要演算法。
+
+預設使用 `SHA1`。僅套用於非 AEAD 資料加密演算法與 `tls_auth`。
+
+### mss_fix
+
+用於限制 TCP MSS 的最大封裝後封包大小。上游預設計算方式在預設 MTU 下使用 `1492`。
+
+### mss_fix_disabled
+
+停用 MSS 限制，包括預設限制。
+
+### mss_fix_mode
+
+明確設定 `mss_fix` 時的計算模式，可為 `mtu` 或 `fixed`。需要設定 `mss_fix`。
+
+### replay_window
+
+UDP 資料通道重放視窗大小。預設使用 `64`。
+
+### replay_window_time
+
+UDP 重放視窗時長。預設使用 `15s`。此值必須為整數秒。
+
+### push
+
+推送給用戶端的選項。
+
+### push.routes
+
+要推送給用戶端的路由。
+
+可混合使用 IPv4 與 IPv6 前綴。
+
+### push.dns
+
+要推送給用戶端的 DNS 伺服器位址。
+
+使用舊式的 `dhcp-option DNS`/`DNS6`。在相容的用戶端上，推送的新式 DNS 伺服器群組會覆寫這些位址。
+
+### push.dns_servers
+
+要推送的新式 OpenVPN DNS 伺服器群組。每個項目包含 `priority`、`addresses`，以及選填的 `resolve_domains`、`dnssec`、`transport` 和 `sni`。
+
+位址接受 IP 位址或 `IP:port`（IPv6 連接埠使用 `[IPv6]:port`）。`transport` 可為 `plain`、`dot` 或 `doh`；`dnssec` 可為 `yes`、`optional` 或 `no`。OpenVPN 用戶端僅套用優先順序數字最小的群組。
+
+### push.search_domains
+
+要推送的新式 OpenVPN 搜尋網域。
+
+### push.dhcp_options
+
+要推送的其他舊式 `dhcp-option` 值，不含 `dhcp-option` 前綴。
+
+### push.redirect_gateway
+
+向用戶端推送 `redirect-gateway`，依照 `push.redirect_gateway_flags` 將用戶端流量經由 VPN 路由。
+
+`push.redirect_gateway_flags` 為空時，預設使用 `def1`。
+
+### push.redirect_gateway_flags
+
+要推送給用戶端的 OpenVPN `redirect-gateway` 旗標。
+
+僅在啟用 `push.redirect_gateway` 時適用。
+
+預設使用 `def1`。
+
+### push.block_outside_dns
+
+向用戶端推送 `block-outside-dns`，在 Windows 用戶端上封鎖 VPN 以外的 DNS 查詢。
+
+### push.ping_interval
+
+推送給用戶端的 OpenVPN `ping` 間隔。
+
+未傳送任何封包經過此間隔後，用戶端會向伺服器傳送資料通道 ping。
+
+此值必須為整數秒。
+
+預設停用。
+
+### push.ping_restart
+
+推送給用戶端的 OpenVPN `ping-restart` 逾時。
+
+未收到任何封包經過此逾時後，用戶端會重新連線至伺服器。
+
+此值必須為整數秒。
+
+預設停用。
+
+### ping_interval
+
+未向用戶端傳送任何封包經過此間隔後，伺服器會傳送資料通道 ping。
+
+此值套用於伺服器。若要設定用戶端，請使用 `push.ping_interval`。
+
+此值必須為整數秒。
+
+預設停用。
+
+### ping_restart
+
+未收到任何封包經過此時間後，伺服器會關閉該用戶端工作階段。
+
+此值套用於伺服器。若要設定用戶端，請使用 `push.ping_restart`。
+
+此值必須為整數秒。
+
+預設停用。
+
+### renegotiate_interval
+
+OpenVPN TLS 重新協商間隔。
+
+留空時使用 OpenVPN 預設值 `1h`。
+
+僅適用於 TLS 模式。
+
+### renegotiate_disabled
+
+停用依時間進行的 TLS 重新協商，包括預設間隔。
+
+僅適用於 TLS 模式。
+
+### renegotiate_bytes
+
+傳輸達此位元組數後重新協商資料通道金鑰。`0` 會使用取決於加密演算法的 OpenVPN 預設值。
+
+僅適用於 TLS 模式。
+
+### renegotiate_packets
+
+傳輸達此封包數後重新協商資料通道金鑰。`0` 會使用取決於加密演算法的 OpenVPN 預設值。
+
+僅適用於 TLS 模式。
+
+### handshake_window
+
+初始 TLS 交握及每次 TLS 重新協商允許的最長時間。
+
+預設使用 `1m`。
+
+僅適用於 TLS 模式。
+
+## UDP NAT 欄位
+
+這些欄位用於設定經由 OpenVPN 介面之流量的 UDP 工作階段。
+
+詳情請參閱 [UDP NAT 欄位](/configuration/shared/udp-nat/)。

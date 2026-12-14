@@ -3,6 +3,7 @@
 package tailscale
 
 import (
+	"cmp"
 	"context"
 	"crypto/tls"
 	"fmt"
@@ -108,6 +109,7 @@ type Endpoint struct {
 	advertiseTags              []string
 	relayServerPort            *uint16
 	relayServerStaticEndpoints []netip.AddrPort
+	udpTimeout                 time.Duration
 
 	sshServerInstance *tailssh.Server
 	sshServerOptions  *option.TailscaleSSHServerOptions
@@ -231,6 +233,7 @@ func NewEndpoint(ctx context.Context, router adapter.Router, logger log.ContextL
 		advertiseTags:              options.AdvertiseTags,
 		relayServerPort:            options.RelayServerPort,
 		relayServerStaticEndpoints: options.RelayServerStaticEndpoints,
+		udpTimeout:                 cmp.Or(time.Duration(options.UDPTimeout), C.UDPTimeout),
 		sshServerOptions:           options.SSHServer,
 		taildrop:                   newTaildropManager(ctx, logger, tag, taildropDirectory, platformInterface),
 		systemInterface:            options.SystemInterface,
@@ -906,6 +909,7 @@ func (t *Endpoint) NewPacketConnectionEx(_ context.Context, conn N.PacketConn, s
 	var metadata adapter.InboundContext
 	metadata.Inbound = t.Tag()
 	metadata.InboundType = t.Type()
+	metadata.InboundUDPTimeout = t.udpTimeout
 	metadata.Source = source
 	originDestination := destination
 	destinationAddress := tsaddr.UnmapVia(destination.Addr)

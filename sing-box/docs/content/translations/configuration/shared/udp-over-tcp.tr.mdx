@@ -1,0 +1,90 @@
+---
+title: UDP over TCP
+---
+
+<Callout type="warn">
+
+SagerNet tarafından oluşturulan özel bir protokoldür; shadowsocks’un bir parçası değildir.
+
+</Callout>
+
+UDP over TCP protokolü, UDP paketlerini TCP içinde iletmek için kullanılır.
+
+### Yapı [#structure]
+
+```json
+{
+  "enabled": true,
+  "version": 2
+}
+```
+
+<Callout type="info">
+
+Sürüm belirtilmediğinde yapı bir boole değeriyle değiştirilebilir.
+
+</Callout>
+
+### Alanlar [#fields]
+
+#### enabled
+
+UDP over TCP protokolünü etkinleştirir.
+
+#### version
+
+Protokol sürümü: `1` veya `2`.
+
+Varsayılan olarak 2 kullanılır.
+
+### Uygulama desteği [#application-support]
+
+| Proje        | UoT v1               | UoT v2               |
+|--------------|----------------------|----------------------|
+| sing-box     | v0 (2022/08/11)      | v1.2-beta9           |
+| Clash.Meta   | v1.12.0 (2022/07/02) | v1.14.3 (2023/03/31) |
+| Shadowrocket | v2.2.12 (2022/08/13) | /                    |
+
+### Protokol ayrıntıları [#protocol-details]
+
+#### Protokol sürümü 1 [#protocol-version-1]
+
+İstemci, isteği belirtmek için üst katman proxy protokolüne sihirli adresi ister: `sp.udp-over-tcp.arpa`
+
+#### Akış biçimi [#stream-format]
+
+| ATYP | adres | bağlantı noktası | uzunluk | veri |
+|------|----------|-------|--------|----------|
+| u8   | değişken | u16be | u16be  | değişken |
+
+**ATYP / adres / bağlantı noktası**: SOCKS adres biçimini kullanır ancak farklı adres türlerine sahiptir:
+
+| ATYP   | Adres türü   |
+|--------|--------------|
+| `0x00` | IPv4 Adresi  |
+| `0x01` | IPv6 Adresi  |
+| `0x02` | Alan Adı     |
+
+#### Protokol sürümü 2 [#protocol-version-2]
+
+Protokol sürümü 2 yeni bir sihirli adres kullanır: `sp.v2.udp-over-tcp.arpa`
+
+##### İstek biçimi [#request-format]
+
+| isConnect | ATYP | adres | bağlantı noktası |
+|-----------|------|----------|-------|
+| u8        | u8   | değişken | u16be |
+
+**isConnect**: Akışın connect biçimini kullandığını belirtmek için 1, devre dışı bırakmak için 0 olarak ayarlanır.
+
+**ATYP / adres / bağlantı noktası**: İstek hedefi; SOCKS adres biçimini kullanır.
+
+##### Connect akış biçimi [#connect-stream-format]
+
+| uzunluk | veri |
+|--------|----------|
+| u16be  | değişken |
+
+##### Connect olmayan akış biçimi [#non-connect-stream-format]
+
+Protokol sürümü 1’deki akış biçimiyle aynıdır.

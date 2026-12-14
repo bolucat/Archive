@@ -1,0 +1,43 @@
+---
+title: GeoIP
+---
+
+<Callout type="error" title="Verwijderd in sing-box 1.12.0">
+
+GeoIP is verouderd in sing-box 1.8.0 en verwijderd in sing-box 1.12.0, zie [Migratie](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+### Structuur [#structure]
+
+```json
+{
+  "route": {
+    "geoip": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### Velden [#fields]
+
+#### path
+
+Het pad naar de sing-geoip-database.
+
+Indien leeg wordt `geoip.db` gebruikt.
+
+#### download_url
+
+De download-URL van de sing-geoip-database.
+
+Standaard is dit `https://github.com/SagerNet/sing-geoip/releases/latest/download/geoip.db`.
+
+#### download_detour
+
+De tag van de outbound om de database te downloaden.
+
+Indien leeg wordt de standaard outbound gebruikt.

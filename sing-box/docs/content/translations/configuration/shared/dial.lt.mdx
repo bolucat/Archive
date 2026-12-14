@@ -1,0 +1,294 @@
+---
+title: Dial laukai
+---
+
+<Callout type="info" title="Pakeitimai sing-box 1.14.0 versijoje">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.13.0 versijoje">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.12.0 versijoje">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.11.0 versijoje">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### Struktūra [#structure]
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // arba {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // Pasenę
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+Kai turinys yra tik vienas elementas, JSON masyvo [] žymės galima nenurodyti
+
+</Callout>
+
+### Laukai [#fields]
+
+#### detour
+
+Aukštesnio lygio (upstream) išeinančiojo ryšio žymė.
+
+Įjungus, visi kiti laukai bus ignoruojami.
+
+#### bind_interface
+
+Tinklo sąsaja, su kuria susieti ryšį.
+
+#### inet4_bind_address
+
+IPv4 adresas, su kuriuo susieti ryšį.
+
+#### inet6_bind_address
+
+IPv6 adresas, su kuriuo susieti ryšį.
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+Palaikoma tik Linux sistemoje.
+
+</Callout>
+
+Nerezervuoti prievado susiejant su šaltinio adresu.
+
+Tai leidžia pakartotinai naudoti tą patį šaltinio prievadą keliems ryšiams, jei visas ketvertas (šaltinio IP, šaltinio prievadas, paskirties IP, paskirties prievadas) išlieka unikalus.
+
+#### routing_mark
+
+<Callout type="info">
+
+Palaikoma tik Linux sistemoje.
+
+</Callout>
+
+Nustatyti netfilter maršrutizavimo žymę (routing mark).
+
+Palaikomi sveikieji skaičiai (pvz., `1234`) ir šešioliktainės eilutės (pvz., `"0x1234"`).
+
+#### reuse_addr
+
+Pakartotinai naudoti klausyklės adresą.
+
+#### netns
+
+<Callout type="info">
+
+Palaikoma tik Linux sistemoje.
+
+</Callout>
+
+Nustatyti tinklo vardų srities pavadinimą arba kelią.
+
+Nuo sing-box 1.14.0 taip pat galima naudoti [tinklo vardų srities](/configuration/network-namespace/) žymę.
+Reikėtų vengti nurodyti `unshare` tinklo vardų sritį.
+
+#### connect_timeout
+
+Prisijungimo laukimo laikas golang Duration formatu.
+
+Trukmės eilutė yra pasirinktinai su ženklu pateikiama dešimtainių skaičių seka, kurių kiekvienas turi neprivalomą trupmeninę dalį ir vieneto galūnę,
+pvz., „300ms”, „-1.5h” arba „2h45m”.
+Galiojantys laiko vienetai: „ns”, „us” (arba „µs”), „ms”, „s”, „m”, „h”.
+
+#### tcp_fast_open
+
+Įjungti TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Reikia Go 1.21.
+
+</Callout>
+
+Įjungti TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Išjungti TCP keep-alive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Numatytoji reikšmė pakeista iš `10m` į `5m`.
+
+</Callout>
+
+Pradinis TCP keep-alive laikotarpis.
+
+Numatytoji reikšmė – `5m`.
+
+#### tcp_keep_alive_interval
+
+TCP keep-alive intervalas.
+
+Numatytoji reikšmė – `75s`.
+
+#### udp_fragment
+
+Įjungti UDP fragmentavimą.
+
+#### domain_resolver
+
+<Callout type="warn">
+
+`outbound` DNS taisyklių elementai nebenaudotini ir bus pašalinti sing-box 1.14.0 versijoje, todėl nuo sing-box 1.14.0 šis elementas bus privalomas išeinantiesiems ryšiams / galiniams taškams, serverio adrese naudojantiems domeno vardą.
+
+</Callout>
+
+<Callout type="info">
+
+`domain_resolver` arba `route.default_domain_resolver` yra neprivalomi, kai sukonfigūruotas tik vienas DNS serveris.
+
+</Callout>
+
+Nustatyti domenų skyriklį domenų vardams spręsti.
+
+Ši parinktis naudoja tą patį formatą kaip [route DNS taisyklės veiksmas](/configuration/dns/rule_action/#route) be `action` lauko.
+
+Nustačius šią parinktį tiesiogiai į eilutę, tai atitinka šios parinkties `server` lauko nustatymą.
+
+| Išeinantysis ryšys / galinis taškas | Paveikti domenai                                    |
+|-------------------------------------|-----------------------------------------------------|
+| `direct`                            | Domenas užklausoje                                  |
+| kiti                                | Domenas serverio adrese, ECH konfigūracijos užklausos domenas |
+
+#### network_strategy
+
+<Callout type="info">
+
+Palaikoma tik Android ir „Apple” platformų grafinėse programose su įjungta `auto_detect_interface`.
+
+</Callout>
+
+Tinklo sąsajų parinkimo strategija.
+
+Galimos reikšmės:
+
+- `default` (numatytoji): Jungtis prie numatytojo tinklo arba `network_type` nurodytų tinklų nuosekliai.
+- `hybrid`: Jungtis prie visų tinklų arba `network_type` nurodytų tinklų vienu metu.
+- `fallback`: Jungtis prie numatytojo tinklo arba `network_type` nurodytų pageidaujamų tinklų vienu metu ir bandyti atsarginius tinklus, kai šie nepasiekiami arba pasibaigia laukimo laikas.
+
+`fallback` atveju, kai pageidaujamos sąsajos nepavyksta arba pasibaigia laukimo laikas,
+pereina į 15 s greito atsarginio perjungimo būseną (jungiasi prie visų pageidaujamų ir atsarginių tinklų vienu metu),
+ir nedelsiant iš jos išeina, jei pageidaujami tinklai atsigauna.
+
+Nesuderinama su `bind_interface`, `inet4_bind_address` ir `inet6_bind_address`.
+
+#### network_type
+
+<Callout type="info">
+
+Palaikoma tik Android ir „Apple” platformų grafinėse programose su įjungta `auto_detect_interface`.
+
+</Callout>
+
+Tinklų tipai, naudojami su `default` arba `hybrid` tinklo strategija, arba
+pageidaujami tinklų tipai, naudojami su `fallback` tinklo strategija.
+
+Galimos reikšmės: `wifi`, `cellular`, `ethernet`, `other`.
+
+Pagal numatytuosius nustatymus naudojamas numatytasis įrenginio tinklas.
+
+#### fallback_network_type
+
+<Callout type="info">
+
+Palaikoma tik Android ir „Apple” platformų grafinėse programose su įjungta `auto_detect_interface`.
+
+</Callout>
+
+Atsarginių tinklų tipai, kai naudojant `fallback` tinklo strategiją pageidaujami tinklai nepasiekiami arba pasibaigia laukimo laikas.
+
+Pagal numatytuosius nustatymus naudojami visi kiti tinklai, išskyrus pageidaujamus.
+
+#### fallback_delay
+
+<Callout type="info">
+
+Palaikoma tik Android ir „Apple” platformų grafinėse programose su įjungta `auto_detect_interface`.
+
+</Callout>
+
+Laikas, kurį laukiama prieš pradedant RFC 6555 Fast Fallback ryšį.
+
+`domain_strategy` atveju tai laikas, kurį laukiama ryšio sėkmės, prieš darant prielaidą,
+kad IPv4/IPv6 sukonfigūruotas neteisingai, ir pereinant prie kito tipo adresų.
+
+`network_strategy` atveju tai laikas, kurį laukiama ryšio sėkmės, prieš pereinant
+prie kitų sąsajų.
+
+Veikia tik tada, kai nustatyta `domain_strategy` arba `network_strategy`.
+
+Numatytoji reikšmė – `300ms`.
+
+#### domain_strategy
+
+<Callout type="error" title="Nenaudotina nuo sing-box 1.12.0">
+
+`domain_strategy` nebenaudotinas ir bus pašalintas sing-box 1.14.0 versijoje; žr. [Perkėlimas](/migration/#migrate-outbound-domain-strategy-option-to-domain-resolver).
+
+</Callout>
+
+Galimos reikšmės: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Nustačius, užklausiamas domeno vardas prieš jungiantis bus išspręstas į IP.
+
+| Išeinantysis ryšys | Paveikti domenai        |
+|--------------------|-------------------------|
+| `direct`           | Domenas užklausoje      |
+| kiti               | Domenas serverio adrese |

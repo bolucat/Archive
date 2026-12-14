@@ -1,0 +1,63 @@
+---
+title: Potrdilo
+---
+
+<Callout type="info" title="Spremembe v različici sing-box 1.13.0">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### Struktura
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+Oznako polja JSON [] lahko izpustite, kadar vsebina vsebuje samo en element
+
+</Callout>
+
+### Polja
+
+#### store
+
+Privzeti seznam zaupanja vrednih potrdil overiteljev X509.
+
+| Vrsta              | Opis                                                                                                           |
+|--------------------|----------------------------------------------------------------------------------------------------------------|
+| `system` (privzeto) | Sistemska zaupanja vredna potrdila overiteljev                                                                |
+| `mozilla`          | [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates) brez kitajskih potrdil overiteljev  |
+| `chrome`           | [Chrome Root Store](https://g.co/chrome/root-policy) brez kitajskih potrdil overiteljev                        |
+| `none`             | Prazen seznam                                                                                                  |
+
+#### certificate
+
+Polje vrstic potrdil, ki jim zaupate, v obliki PEM.
+
+#### certificate_path
+
+<Callout type="info">
+
+Ob spremembi datoteke se samodejno znova naloži.
+
+</Callout>
+
+Poti do potrdil, ki jim zaupate, v obliki PEM.
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+Ob spremembi datoteke se samodejno znova naloži.
+
+</Callout>
+
+Pot do imenika, v katerem se iščejo potrdila, ki jim zaupate, v obliki PEM.

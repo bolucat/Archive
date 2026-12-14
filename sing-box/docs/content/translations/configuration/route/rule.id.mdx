@@ -1,0 +1,627 @@
+---
+title: Aturan Rute
+---
+
+<Callout type="info" title="Perubahan di sing-box 1.15.0">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="Perubahan di sing-box 1.14.0">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [package_name_regex](#package_name_regex)
+
+</Callout>
+
+<Callout type="info" title="Perubahan di sing-box 1.13.0">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+- ➕ [preferred_by](#preferred_by)
+- ⚠️ [network](#network)
+
+</Callout>
+
+<Callout type="info" title="Perubahan di sing-box 1.11.0">
+
+- ➕ [action](#action)
+- ⚠️ [outbound](#outbound)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="Perubahan di sing-box 1.10.0">
+
+- ➕ [client](#client)
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="Perubahan di sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ➕ [ip_is_private](#ip_is_private)
+- ⏳ [source_geoip](#source_geoip)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "network": [
+          "tcp"
+        ],
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "client": [
+          "chromium",
+          "safari",
+          "firefox",
+          "quic-go"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "preferred_by": [
+          "tailscale",
+          "wireguard"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        // Usang
+        "rule_set_ipcidr_match_source": false,
+        "rule_set_ip_cidr_match_source": false,
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+Anda dapat mengabaikan tanda JSON Array `[]` apabila isinya hanya satu item.
+
+</Callout>
+
+### Field Default [#default-fields]
+
+<Callout type="info">
+
+Aturan default menggunakan logika pencocokan berikut:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `geoip` || `ip_cidr` || `ip_is_private`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`field lainnya`
+
+Ketika sebuah set aturan hanya berisi satu aturan default tanpa `invert`, field-nya dianggap digabungkan ke dalam aturan luar sesuai logika di atas; jika tidak, aturan tersebut dicocokkan sebagai `field lainnya`; set aturan yang berbeda selalu mempertahankan semantik OR.
+
+</Callout>
+
+#### inbound
+
+Tag dari [Inbound](/configuration/inbound/).
+
+#### ip_version
+
+4 atau 6.
+
+Tidak dibatasi jika kosong.
+
+#### auth_user
+
+Cocokkan nama pengguna yang telah diautentikasi. Lihat dokumentasi setiap inbound untuk detailnya.
+
+#### protocol
+
+Protokol yang terdeteksi oleh sniff, lihat [Sniff Protokol](/configuration/route/sniff/) untuk detailnya.
+
+#### client
+
+Jenis klien yang terdeteksi oleh sniff, lihat [Sniff Protokol](/configuration/route/sniff/) untuk detailnya.
+
+#### network
+
+<Callout type="info" title="Perubahan di sing-box 1.13.0">
+
+Anda dapat mencocokkan permintaan ICMP echo (ping) melalui jaringan `icmp` yang baru.
+
+Lalu lintas semacam ini berasal dari inbound `TUN`, `WireGuard`, dan `Tailscale` serta dapat dirutekan ke outbound `Direct`, `WireGuard`, dan `Tailscale`.
+
+</Callout>
+
+Mencocokkan jenis jaringan.
+
+`tcp`, `udp`, atau `icmp`.
+
+#### domain
+
+Mencocokkan domain penuh.
+
+#### domain_suffix
+
+Mencocokkan akhiran domain.
+
+#### domain_keyword
+
+Mencocokkan domain menggunakan kata kunci.
+
+#### domain_regex
+
+Mencocokkan domain menggunakan ekspresi reguler.
+
+#### geosite
+
+<Callout type="error" title="Tidak lagi digunakan di sing-box 1.8.0">
+
+Geosite sudah tidak lagi digunakan dan akan dihapus di sing-box 1.12.0, lihat [Migrasi](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+Mencocokkan geosite.
+
+#### source_geoip
+
+<Callout type="error" title="Tidak lagi digunakan di sing-box 1.8.0">
+
+GeoIP sudah tidak lagi digunakan dan akan dihapus di sing-box 1.12.0, lihat [Migrasi](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Mencocokkan GeoIP sumber.
+
+#### geoip
+
+<Callout type="error" title="Tidak lagi digunakan di sing-box 1.8.0">
+
+GeoIP sudah tidak lagi digunakan dan akan dihapus di sing-box 1.12.0, lihat [Migrasi](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Mencocokkan GeoIP.
+
+#### source_ip_cidr
+
+Mencocokkan CIDR IP sumber.
+
+#### ip_is_private
+
+Mencocokkan IP non-publik.
+
+#### ip_cidr
+
+Mencocokkan CIDR IP.
+
+#### source_ip_is_private
+
+Mencocokkan IP sumber non-publik.
+
+#### source_port
+
+Mencocokkan port sumber.
+
+#### source_port_range
+
+Mencocokkan rentang port sumber.
+
+#### port
+
+Mencocokkan port.
+
+#### port_range
+
+Mencocokkan rentang port.
+
+#### process_name
+
+<Callout type="info">
+
+Hanya didukung di Linux, Windows, dan macOS.
+
+</Callout>
+
+Mencocokkan nama proses.
+
+#### process_path
+
+<Callout type="info">
+
+Hanya didukung di Linux, Windows, dan macOS.
+
+</Callout>
+
+Mencocokkan jalur proses.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Hanya didukung di Linux, Windows, dan macOS.
+
+</Callout>
+
+Mencocokkan jalur proses menggunakan ekspresi reguler.
+
+#### package_name
+
+Mencocokkan nama paket Android.
+
+#### package_name_regex
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Mencocokkan nama paket Android menggunakan ekspresi reguler.
+
+#### user
+
+<Callout type="info">
+
+Hanya didukung di Linux.
+
+</Callout>
+
+Mencocokkan nama pengguna.
+
+#### user_id
+
+<Callout type="info">
+
+Hanya didukung di Linux.
+
+</Callout>
+
+Mencocokkan ID pengguna.
+
+#### clash_mode
+
+Mencocokkan mode Clash.
+
+#### network_type
+
+<Callout type="info">
+
+Hanya didukung pada klien grafis di Android dan platform Apple.
+
+</Callout>
+
+Mencocokkan jenis jaringan.
+
+Nilai yang tersedia: `wifi`, `cellular`, `ethernet`, dan `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Hanya didukung pada klien grafis di Android dan platform Apple.
+
+</Callout>
+
+Cocok jika jaringan dianggap Terukur (di Android) atau dianggap mahal,
+seperti Seluler atau Hotspot Pribadi (di platform Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Hanya didukung pada klien grafis di platform Apple.
+
+</Callout>
+
+Cocok jika jaringan berada dalam Mode Data Rendah.
+
+#### interface_address
+
+<Callout type="info">
+
+Hanya didukung di Linux, Windows, dan macOS.
+
+</Callout>
+
+Mencocokkan alamat antarmuka.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Hanya didukung pada klien grafis di Android dan platform Apple.
+
+</Callout>
+
+Mencocokkan alamat antarmuka jaringan (nilai yang sama dengan `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Hanya didukung di Linux, Windows, dan macOS.
+
+</Callout>
+
+Mencocokkan alamat antarmuka default.
+
+#### wifi_ssid
+
+Mencocokkan SSID Wi-Fi.
+
+Lihat [Status Wi-Fi](/configuration/shared/wifi-state/) untuk detailnya.
+
+#### wifi_bssid
+
+Mencocokkan BSSID Wi-Fi.
+
+Lihat [Status Wi-Fi](/configuration/shared/wifi-state/) untuk detailnya.
+
+#### preferred_by
+
+Mencocokkan rute pilihan dari outbound yang ditentukan.
+
+| Jenis          | Pencocokan                                                                                                       |
+|----------------|------------------------------------------------------------------------------------------------------------------|
+| `tailscale`    | Mencocokkan domain MagicDNS dan IP yang diizinkan dari peer                                                      |
+| `wireguard`    | Mencocokkan IP yang diizinkan dari peer                                                                          |
+| `openvpn-client` | Mencocokkan rute tunnel, domain split DNS, dan domain pencarian |
+| `openconnect` | Mencocokkan rute tunnel, domain split DNS, dan domain pencarian |
+| `masque-client` | Mencocokkan rute yang diumumkan oleh server |
+| `masque-server` | Mencocokkan alamat yang ditetapkan ke klien dan rute yang diumumkan oleh klien |
+| `ikev2-client` | Mencocokkan rute yang dinegosiasikan dan domain split DNS                                                        |
+| `ikev2-server` | Mencocokkan alamat yang ditetapkan ke klien                                                                      |
+| `bridge`       | Mencocokkan semua alamat kecuali alamat lokal mesin, hanya di [pra-pencocokan](/configuration/shared/pre-match/) |
+
+#### dns_server_address
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Mencocokkan alamat server dari server DNS yang ditentukan.
+
+| Jenis          | Pencocokan                                             |
+|----------------|--------------------------------------------------------|
+| `local`        | Mencocokkan server DNS sistem                          |
+| `dhcp`         | Mencocokkan server DNS dari DHCP                       |
+| `resolved`     | Mencocokkan server DNS dari tautan systemd-resolved    |
+| `tailscale`    | Mencocokkan resolver DNS tailnet                       |
+| `openvpn`      | Mencocokkan server DNS yang didorong oleh server VPN   |
+| `openconnect`  | Mencocokkan server DNS yang didorong oleh server VPN   |
+| `ikev2`        | Mencocokkan server DNS yang didorong oleh server VPN   |
+
+#### dns_search_domain
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Mencocokkan domain pencarian dari server DNS yang ditentukan.
+
+| Jenis          | Pencocokan                                                 |
+|----------------|------------------------------------------------------------|
+| `local`        | Mencocokkan domain pencarian sistem                        |
+| `dhcp`         | Mencocokkan domain pencarian dari DHCP                     |
+| `resolved`     | Mencocokkan domain pencarian dari tautan systemd-resolved  |
+| `tailscale`    | Mencocokkan domain pencarian tailnet                       |
+| `openvpn`      | Mencocokkan domain pencarian yang didorong oleh server VPN |
+| `openconnect`  | Mencocokkan domain pencarian yang didorong oleh server VPN |
+| `ikev2`        | Mencocokkan domain split DNS yang didorong oleh server VPN |
+
+#### source_mac_address
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+<Callout type="info">
+
+Hanya didukung di Linux, macOS, atau pada klien grafis di Android dan macOS. Lihat [Resolusi Tetangga](/configuration/shared/neighbor/) untuk pengaturan.
+
+</Callout>
+
+Mencocokkan alamat MAC perangkat sumber.
+
+#### source_hostname
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+<Callout type="info">
+
+Hanya didukung di Linux, macOS, atau pada klien grafis di Android dan macOS. Lihat [Resolusi Tetangga](/configuration/shared/neighbor/) untuk pengaturan.
+
+</Callout>
+
+Mencocokkan nama host perangkat sumber dari sewa DHCP.
+
+#### rule_set
+
+Mencocokkan [set aturan](/configuration/route/#rule_set).
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="Tidak lagi digunakan di sing-box 1.10.0">
+
+`rule_set_ipcidr_match_source` diubah namanya menjadi `rule_set_ip_cidr_match_source` dan akan dihapus di sing-box 1.11.0.
+
+</Callout>
+
+Membuat `ip_cidr` dalam set aturan mencocokkan IP sumber.
+
+#### rule_set_ip_cidr_match_source
+
+Membuat `ip_cidr` dalam set aturan mencocokkan IP sumber.
+
+#### invert
+
+Membalikkan hasil pencocokan.
+
+#### action
+
+**Wajib**
+
+Lihat [Aksi Aturan](/configuration/route/rule_action/) untuk detailnya.
+
+#### outbound
+
+<Callout type="error" title="Tidak lagi digunakan di sing-box 1.11.0">
+
+Dipindahkan ke [Aksi Aturan](/configuration/route/rule_action/#route).
+
+</Callout>
+
+### Field Logis [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**Wajib**
+
+`and` atau `or`
+
+#### rules
+
+**Wajib**
+
+Aturan yang disertakan.

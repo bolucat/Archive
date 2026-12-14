@@ -1,0 +1,75 @@
+---
+title: Serwer USB/IP
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Usługa Serwer USB/IP eksportuje lokalne urządzenia USB przez [USB/IP](https://usbip.sourceforge.net/),
+aby mogły zostać zaimportowane przez [Klienta USB/IP](/configuration/service/usbip-client/) lub standardowego klienta USB/IP.
+
+Dostępna w systemach Linux, Windows i macOS (system macOS wymaga kompilacji z CGO, a eksportowanie urządzeń
+wymaga wyłączenia funkcji System Integrity Protection). Niedostępna w systemie iOS.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "usbip-server",
+
+  ... // Pola nasłuchiwania
+
+  "provider": "",
+  "devices": []
+}
+```
+
+### Pola nasłuchiwania [#listen-fields]
+
+Szczegóły zobacz w [Polach nasłuchiwania](/configuration/shared/listen/).
+
+Pole `listen_port` ma domyślną wartość `3240`.
+
+### Pola [#fields]
+
+#### provider
+
+Dostawca źródła urządzeń.
+
+- `default`: Eksportuje lokalne urządzenia pasujące do `devices`. Wartość domyślna.
+- `dynamic`: Urządzenia są udostępniane w czasie działania za pośrednictwem klienta [sing-box API](/configuration/service/api/)
+  zamiast z konfiguracji, na obsługiwanych platformach: w graficznych klientach sing-box dla systemów
+  [macOS](/clients/apple/) i [Android](/clients/android/) oraz w przeglądarkach opartych na Chromium z
+  [sing-box Dashboard](https://github.com/SagerNet/sing-box-dashboard).
+
+<Callout type="info">
+
+Dostawca `default` jest obsługiwany wyłącznie przy bezpośrednim uruchamianiu z linii poleceń w systemach Linux, Windows
+i macOS oraz wymaga podwyższonych uprawnień.
+
+</Callout>
+
+#### devices
+
+**Wymagane** w przypadku dostawcy `default`.
+
+Lista reguł dopasowania urządzeń określająca, które lokalne urządzenia USB mają zostać wyeksportowane.
+
+Format obiektu:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Pola obiektu:
+
+- `bus_id`: Identyfikator magistrali USB, np. `1-2`.
+- `vendor_id`: Identyfikator producenta USB jako liczba.
+- `product_id`: Identyfikator produktu USB jako liczba.
+- `serial`: Numer seryjny urządzenia.
+
+W ramach jednego obiektu muszą pasować wszystkie podane pola; wiele obiektów łączonych jest jako suma logiczna. Wymagane jest podanie co najmniej jednego pola.

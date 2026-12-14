@@ -1,0 +1,60 @@
+---
+title: VMess
+---
+
+### গঠন [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-in",
+
+  ... // লিসেন ফিল্ড
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "alterId": 0
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### লিসেন ফিল্ড [#listen-fields]
+
+বিস্তারিত জানতে [লিসেন ফিল্ড](/configuration/shared/listen/) দেখুন।
+
+### ফিল্ড [#fields]
+
+#### users
+
+**আবশ্যক**
+
+VMess ব্যবহারকারীরা।
+
+| Alter ID | বিবরণ                   |
+|----------|-------------------------|
+| 0        | লিগ্যাসি প্রোটোকল বন্ধ   |
+| > 0      | লিগ্যাসি প্রোটোকল চালু   |
+
+<Callout type="warn">
+
+লিগ্যাসি প্রোটোকল সমর্থন (VMess MD5 অথেনটিকেশন) শুধুমাত্র সামঞ্জস্যতার উদ্দেশ্যে সরবরাহ করা হয়েছে; alterId > 1 ব্যবহারের পরামর্শ দেওয়া হয় না।
+
+</Callout>
+
+#### tls
+
+TLS কনফিগারেশন, দেখুন [TLS](/configuration/shared/tls/#inbound)।
+
+#### multiplex
+
+বিস্তারিত জানতে [মাল্টিপ্লেক্স](/configuration/shared/multiplex/#inbound) দেখুন।
+
+#### transport
+
+V2Ray ট্রান্সপোর্ট কনফিগারেশন, দেখুন [V2Ray ট্রান্সপোর্ট](/configuration/shared/v2ray-transport/)।

@@ -1,0 +1,69 @@
+---
+title: Polja za UDP NAT
+---
+
+<Callout type="info" title="Promjene u verziji sing-box 1.14.0">
+
+- ➕ [udp_mapping](#udp_mapping)
+- ➕ [udp_filtering](#udp_filtering)
+- ➕ [udp_nat_max](#udp_nat_max)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "udp_timeout": "5m",
+  "udp_mapping": "endpoint_independent",
+  "udp_filtering": "endpoint_independent",
+  "udp_nat_max": 0
+}
+```
+
+### Polja [#fields]
+
+#### udp_timeout
+
+Vrijeme isteka UDP NAT-a.
+
+Zadano se koristi `5m`.
+
+#### udp_mapping
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+Ponašanje preslikavanja UDP NAT-a.
+
+| Vrijednost                   | Ponašanje                                                                              |
+|------------------------------|----------------------------------------------------------------------------------------|
+| `endpoint_independent`       | Ponovno koristi isto preslikavanje za istu izvornu adresu i port za sva odredišta.     |
+| `address_dependent`          | Koristi zasebno preslikavanje za svaku odredišnu adresu.                               |
+| `address_and_port_dependent` | Koristi zasebno preslikavanje za svaku odredišnu adresu i port.                        |
+
+Zadano se koristi `endpoint_independent`.
+
+#### udp_filtering
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+Ponašanje filtriranja UDP NAT-a.
+
+| Vrijednost                   | Ponašanje                                                                               |
+|------------------------------|-----------------------------------------------------------------------------------------|
+| `endpoint_independent`       | Prihvaća pakete s bilo koje udaljene krajnje točke.                                     |
+| `address_dependent`          | Prihvaća pakete samo s udaljenih adresa na koje su paketi poslani.                      |
+| `address_and_port_dependent` | Prihvaća pakete samo s udaljenih adresa i portova na koje su paketi poslani.            |
+
+Zadano se koristi `endpoint_independent`.
+
+#### udp_nat_max
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+Najveći broj UDP NAT sesija.
+
+Kada se dosegne ograničenje, zatvara se najrjeđe nedavno korištena sesija.
+
+Kada nije postavljeno ili je postavljeno na `0`, na sustavu iOS koristi se `4096`. Na ostalim platformama odabire se vrijednost između `4096` i `16384` na temelju ukupne memorije;
+ako se ukupna memorija ne može otkriti, koristi se `16384`.

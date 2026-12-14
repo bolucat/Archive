@@ -1,0 +1,43 @@
+---
+title: Camps HTTP2
+---
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+### Estructura [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### Camps [#fields]
+
+#### idle_timeout
+
+Temps d’espera de les connexions inactives, en format Duration de golang.
+
+#### keep_alive_period
+
+Període de keep alive, en format Duration de golang.
+
+#### stream_receive_window
+
+Mida de la finestra de recepció del control de flux HTTP2 a nivell de flux.
+
+Accepta el format de mida de memòria, p. ex. `"64 MB"`.
+
+#### connection_receive_window
+
+Mida de la finestra de recepció del control de flux HTTP2 a nivell de connexió.
+
+Accepta el format de mida de memòria, p. ex. `"64 MB"`.
+
+#### max_concurrent_streams
+
+Nombre màxim de fluxos simultanis per connexió.

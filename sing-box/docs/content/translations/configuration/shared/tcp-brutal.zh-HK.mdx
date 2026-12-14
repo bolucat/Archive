@@ -1,0 +1,32 @@
+---
+title: TCP Brutal
+---
+
+### 伺服器需求
+
+* Linux
+* 已安裝 `brutal` 擁塞控制算法核心模組
+
+詳情請參閱 [tcp-brutal](https://github.com/apernet/tcp-brutal)。
+
+### 結構
+
+```json
+{
+  "enabled": true,
+  "up_mbps": 100,
+  "down_mbps": 100
+}
+```
+
+### 欄位
+
+#### enabled
+
+啟用 TCP Brutal 擁塞控制算法。
+
+#### up_mbps, down_mbps
+
+**必填**
+
+上傳和下載頻寬，以 Mbps 為單位。

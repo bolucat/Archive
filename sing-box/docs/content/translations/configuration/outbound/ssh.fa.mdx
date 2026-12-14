@@ -1,0 +1,104 @@
+---
+title: SSH
+---
+
+<Callout type="info" title="تغییرات در sing-box 1.14.0">
+
+- ➕ [cipher](#cipher)
+- ➕ [mac](#mac)
+- ➕ [kex_algorithm](#kex_algorithm)
+
+</Callout>
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "ssh",
+  "tag": "ssh-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 22,
+  "user": "root",
+  "password": "admin",
+  "private_key": "",
+  "private_key_path": "$HOME/.ssh/id_rsa",
+  "private_key_passphrase": "",
+  "host_key": [
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdH..."
+  ],
+  "host_key_algorithms": [],
+  "client_version": "SSH-2.0-OpenSSH_7.4p1",
+  "cipher": [],
+  "mac": [],
+  "kex_algorithm": [],
+
+  ... // فیلدهای Dial
+}
+```
+
+### فیلدها [#fields]
+
+#### server
+
+**الزامی**
+
+نشانی سرور.
+
+#### server_port
+
+پورت سرور. اگر خالی باشد، از 22 استفاده می‌شود.
+
+#### user
+
+کاربر SSH؛ اگر خالی باشد، از root استفاده می‌شود.
+
+#### password
+
+گذرواژه.
+
+#### private_key
+
+کلید خصوصی.
+
+#### private_key_path
+
+مسیر کلید خصوصی.
+
+#### private_key_passphrase
+
+عبارت عبور کلید خصوصی.
+
+#### host_key
+
+کلید میزبان. اگر خالی باشد، هر کلیدی پذیرفته می‌شود.
+
+#### host_key_algorithms
+
+الگوریتم‌های کلید میزبان.
+
+#### client_version
+
+نسخهٔ کلاینت. اگر خالی باشد، از یک نسخهٔ تصادفی استفاده می‌شود.
+
+#### cipher
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+رمزهای مجاز. اگر خالی باشد، از مقادیر پیش‌فرض استفاده می‌شود.
+
+#### mac
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+الگوریتم‌های MAC مجاز. اگر خالی باشد، از مقادیر پیش‌فرض استفاده می‌شود.
+
+#### kex_algorithm
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+الگوریتم‌های تبادل کلید مجاز. اگر خالی باشد، از مقادیر پیش‌فرض استفاده می‌شود.
+
+### فیلدهای Dial [#dial-fields]
+
+برای جزئیات، [فیلدهای Dial](/configuration/shared/dial/) را ببینید.

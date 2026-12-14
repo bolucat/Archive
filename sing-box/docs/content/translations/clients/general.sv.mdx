@@ -1,0 +1,61 @@
+---
+title: Allmänt
+---
+
+Beskriver och förklarar de funktioner som implementeras enhetligt av de grafiska sing-box-klienterna.
+
+### Profil [#profile]
+
+En profil beskriver en sing-box-konfigurationsfil och dess tillstånd.
+
+#### Lokal [#local]
+
+* En lokal profil representerar en lokal sing-box-konfiguration med minimalt tillstånd
+* Den grafiska klienten måste tillhandahålla en redigerare för att ändra konfigurationens innehåll
+
+#### iCloud (på iOS och macOS) [#icloud-on-ios-and-macos]
+
+* En iCloud-profil representerar en fjärrkonfiguration för sing-box med iCloud som uppdateringskälla
+* Konfigurationsfilen lagras i mappen sing-box i iCloud
+* Den grafiska klienten måste tillhandahålla en redigerare för att ändra konfigurationens innehåll
+
+#### Fjärr [#remote]
+
+* En fjärrprofil representerar en fjärrkonfiguration för sing-box med en URL som uppdateringskälla.
+* Den grafiska klienten bör tillhandahålla en visare för konfigurationens innehåll
+* Den grafiska klienten måste implementera automatisk profiluppdatering (standardintervallet är 60 minuter) och HTTP Basic-
+  autentisering.
+
+Samtidigt måste den grafiska klienten ha stöd för att importera fjärrprofiler
+via ett särskilt URL-schema. URL:en definieras så här:
+
+```
+sing-box://import-remote-profile?url=urlEncodedURL#urlEncodedName
+```
+
+### Instrumentpanel [#dashboard]
+
+Medan sing-box-tjänsten körs bör den grafiska klienten tillhandahålla en instrumentpanel för att hantera tjänsten.
+
+#### Status
+
+Instrumentpanelen bör visa statusinformation som minne, anslutningar och trafik.
+
+#### Läge [#mode]
+
+Instrumentpanelen bör tillhandahålla en lägesväljare för att byta läge när konfigurationen använder minst två `clash_mode`-värden.
+
+#### Grupper [#groups]
+
+När konfigurationen innehåller grupp-outbounds (närmare bestämt Selector eller URLTest)
+bör instrumentpanelen tillhandahålla en gruppväljare för att visa status eller byta.
+
+### Övrigt [#chore]
+
+#### Kärna [#core]
+
+Grafiska klienter bör tillhandahålla ett kärnavsnitt:
+
+* Visa den aktuella sing-box-versionen
+* Tillhandahåller en knapp för att rensa arbetskatalogen
+* Tillhandahåller ett reglage för minnesbegränsning

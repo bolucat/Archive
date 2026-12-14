@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+O Hysteria Realm é um serviço de ponto de encontro para travessia de NAT do Hysteria2.
+
+Os servidores Hysteria2 atrás de NAT registam-se no realm através do campo de entrada [`realm`](/configuration/inbound/hysteria2/#realm), e os clientes ligam-se a eles através do realm mediante o campo de saída [`realm`](/configuration/outbound/hysteria2/#realm).
+
+### Estrutura [#structure]
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // Campos de escuta
+
+  "tls": {},
+
+  ... // Campos do HTTP2
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### Campos de escuta [#listen-fields]
+
+Consulte [Campos de escuta](/configuration/shared/listen/) para obter mais detalhes.
+
+### Campos do HTTP2 [#http2-fields]
+
+Consulte [Campos do HTTP2](/configuration/shared/http2/) para obter mais detalhes.
+
+### Campos [#fields]
+
+#### tls
+
+Configuração TLS; consulte [TLS](/configuration/shared/tls/#inbound).
+
+Quando configurado, o realm serve HTTP/2 sobre TLS; caso contrário, HTTP/1.1 simples.
+
+#### users
+
+**Obrigatório**
+
+Utilizadores autorizados.
+
+#### users.name
+
+**Obrigatório**
+
+Nome de utilizador, utilizado nos registos e como chave de quota.
+
+#### users.token
+
+**Obrigatório**
+
+Token bearer apresentado pelas entradas e saídas Hysteria2 através de `Authorization: Bearer <token>`.
+
+#### users.max_realms
+
+Número máximo de espaços de realm que este utilizador pode manter em simultâneo.

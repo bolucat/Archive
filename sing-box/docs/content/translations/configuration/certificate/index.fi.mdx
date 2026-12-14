@@ -1,0 +1,63 @@
+---
+title: Varmenne
+---
+
+<Callout type="info" title="Muutokset sing-box 1.13.0:ssa">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### Rakenne [#structure]
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+Voit jättää JSON-taulukon []-merkit pois, kun sisältönä on vain yksi kohde
+
+</Callout>
+
+### Kentät [#fields]
+
+#### store
+
+Luotettujen X509-CA-varmenteiden oletusluettelo.
+
+| Tyyppi | Kuvaus |
+|--------------------|----------------------------------------------------------------------------------------------------------------|
+| `system` (oletus) | Järjestelmän luotetut CA-varmenteet |
+| `mozilla` | [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates), josta on poistettu kiinalaiset CA-varmenteet |
+| `chrome` | [Chrome Root Store](https://g.co/chrome/root-policy), josta on poistettu kiinalaiset CA-varmenteet |
+| `none` | Tyhjä luettelo |
+
+#### certificate
+
+Luotettavien varmenteiden rivitaulukko PEM-muodossa.
+
+#### certificate_path
+
+<Callout type="info">
+
+Ladataan automaattisesti uudelleen, jos tiedostoa muutetaan.
+
+</Callout>
+
+Luotettavien varmenteiden polut PEM-muodossa.
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+Ladataan automaattisesti uudelleen, jos tiedostoa muutetaan.
+
+</Callout>
+
+Hakemiston polku, josta luotettavia varmenteita haetaan, PEM-muodossa.

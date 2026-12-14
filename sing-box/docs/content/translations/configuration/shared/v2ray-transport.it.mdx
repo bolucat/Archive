@@ -1,0 +1,245 @@
+---
+title: Trasporto V2Ray
+---
+
+Il trasporto V2Ray è un insieme di protocolli privati inventati da v2ray, che ha contaminato i nomi di altri protocolli, come
+`trojan-grpc` in clash.
+
+### Struttura [#structure]
+
+```json
+{
+  "type": ""
+}
+```
+
+Trasporti disponibili:
+
+* HTTP
+* WebSocket
+* QUIC
+* gRPC
+* HTTPUpgrade
+
+<Callout type="warn" title="Differenze rispetto a v2ray-core">
+
+* Nessun trasporto TCP: l’HTTP semplice è stato unito al trasporto HTTP.
+* Nessun trasporto mKCP.
+* Nessun trasporto DomainSocket.
+
+</Callout>
+
+<Callout type="info">
+
+Puoi omettere le parentesi dell’array JSON [] quando il contenuto è un solo elemento
+
+</Callout>
+
+### HTTP
+
+```json
+{
+  "type": "http",
+  "host": [],
+  "path": "",
+  "method": "",
+  "headers": {},
+  "idle_timeout": "15s",
+  "ping_timeout": "15s"
+}
+```
+
+<Callout type="warn" title="Differenze rispetto a v2ray-core">
+
+TLS non è obbligatorio. Se TLS non è configurato, viene usato HTTP 1.1 in chiaro.
+
+</Callout>
+
+#### host
+
+Elenco dei domini host.
+
+Il client ne sceglie uno a caso e il server lo verifica, se non è vuoto.
+
+#### path
+
+<Callout type="warn">
+
+La documentazione di V2Ray afferma che il percorso tra server e client deve coincidere,
+ma il codice effettivo consente al client di aggiungere qualsiasi suffisso al percorso.
+sing-box adotta lo stesso comportamento di V2Ray, ma tieni presente che questo comportamento non esiste nei trasporti `WebSocket` e `HTTPUpgrade`.
+
+</Callout>
+
+Percorso della richiesta HTTP.
+
+Il server lo verifica.
+
+#### method
+
+Metodo della richiesta HTTP.
+
+Il server lo verifica, se non è vuoto.
+
+#### headers
+
+Intestazioni aggiuntive della richiesta HTTP.
+
+Se non è vuoto, il server le scrive nella risposta.
+
+#### idle_timeout
+
+Nel server HTTP2:
+
+Specifica il tempo dopo il quale i client inattivi vengono chiusi con un frame GOAWAY. I frame PING non sono considerati attività.
+
+Nel client HTTP2:
+
+Specifica il periodo di tempo dopo il quale viene eseguito un controllo di integrità con un frame ping se non sono stati
+ricevuti frame sulla connessione. Tieni presente che una risposta al ping è considerata un frame ricevuto, quindi se non c’è altro
+traffico sulla connessione, il controllo di integrità viene eseguito a ogni intervallo. Se il valore è zero, non viene eseguito
+alcun controllo di integrità.
+
+Per impostazione predefinita è zero.
+
+#### ping_timeout
+
+Nel client HTTP2:
+
+Specifica il timeout dopo l’invio di un frame PING, entro il quale deve essere ricevuta una risposta.
+Se la risposta al frame PING non viene ricevuta entro il timeout specificato, la connessione viene chiusa.
+Il timeout predefinito è di 15 secondi.
+
+### WebSocket
+
+```json
+{
+  "type": "ws",
+  "path": "",
+  "headers": {},
+  "max_early_data": 0,
+  "early_data_header_name": ""
+}
+```
+
+#### path
+
+Percorso della richiesta HTTP.
+
+Il server lo verifica.
+
+#### headers
+
+Intestazioni aggiuntive della richiesta HTTP.
+
+Se non è vuoto, il server le scrive nella risposta.
+
+#### max_early_data
+
+Dimensione del payload consentita nella richiesta. Abilitato se diverso da zero.
+
+#### early_data_header_name
+
+Per impostazione predefinita, gli early data vengono inviati nel percorso anziché nell’intestazione.
+
+Per la compatibilità con Xray-core, impostalo su `Sec-WebSocket-Protocol`.
+
+Deve coincidere con il server.
+
+### QUIC
+
+```json
+{
+  "type": "quic"
+}
+```
+
+<Callout type="warn" title="Differenze rispetto a v2ray-core">
+
+Nessun supporto per la crittografia aggiuntiva:
+si tratta essenzialmente di una doppia crittografia. Inoltre, su questo punto Xray-core non è compatibile con v2ray-core.
+
+</Callout>
+
+### gRPC
+
+<Callout type="info">
+
+il gRPC standard ha una buona compatibilità ma prestazioni scarse e non è incluso per impostazione predefinita, vedi [Installazione](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+```json
+{
+  "type": "grpc",
+  "service_name": "TunService",
+  "idle_timeout": "15s",
+  "ping_timeout": "15s",
+  "permit_without_stream": false
+}
+```
+
+#### service_name
+
+Nome del servizio gRPC.
+
+#### idle_timeout
+
+Nel server/client gRPC standard:
+
+Se il trasporto non rileva alcuna attività per questo periodo di tempo,
+invia un ping al client per verificare se la connessione è ancora attiva.
+
+Nel server/client gRPC predefinito:
+
+Ha lo stesso comportamento dell’impostazione corrispondente del trasporto HTTP.
+
+#### ping_timeout
+
+Nel server/client gRPC standard:
+
+Il timeout durante il quale, dopo aver eseguito un controllo keepalive, il client attende attività.
+Se non viene rilevata alcuna attività, la connessione viene chiusa.
+
+Nel server/client gRPC predefinito:
+
+Ha lo stesso comportamento dell’impostazione corrispondente del trasporto HTTP.
+
+#### permit_without_stream
+
+Nel client gRPC standard:
+
+Se abilitato, il trasporto del client invia ping keepalive anche senza connessioni attive.
+Se disabilitato, in assenza di connessioni attive `idle_timeout` e `ping_timeout` vengono ignorati e non viene inviato
+alcun ping keepalive.
+
+Disabilitato per impostazione predefinita.
+
+### HTTPUpgrade
+
+```json
+{
+  "type": "httpupgrade",
+  "host": "",
+  "path": "",
+  "headers": {}
+}
+```
+
+#### host
+
+Dominio host.
+
+Il server lo verifica, se non è vuoto.
+
+#### path
+
+Percorso della richiesta HTTP.
+
+Il server lo verifica.
+
+#### headers
+
+Intestazioni aggiuntive della richiesta HTTP.
+
+Se non è vuoto, il server le scrive nella risposta.

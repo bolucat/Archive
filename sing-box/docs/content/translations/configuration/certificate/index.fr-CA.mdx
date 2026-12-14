@@ -1,0 +1,63 @@
+---
+title: Certificat
+---
+
+<Callout type="info" title="Modifications dans sing-box 1.13.0">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### Structure
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+Vous pouvez omettre les crochets de tableau JSON [] lorsque le contenu ne comporte qu’un seul élément
+
+</Callout>
+
+### Champs [#fields]
+
+#### store
+
+La liste par défaut des certificats d’autorité de certification X509 de confiance.
+
+| Type               | Description                                                                                                    |
+|--------------------|----------------------------------------------------------------------------------------------------------------|
+| `system` (par défaut) | Certificats d’AC approuvés par le système                                                                   |
+| `mozilla`          | [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates), sans les certificats d’AC chinoises |
+| `chrome`           | [Chrome Root Store](https://g.co/chrome/root-policy), sans les certificats d’AC chinoises                      |
+| `none`             | Liste vide                                                                                                     |
+
+#### certificate
+
+Le tableau des lignes de certificats à approuver, au format PEM.
+
+#### certificate_path
+
+<Callout type="info">
+
+Rechargé automatiquement si le fichier est modifié.
+
+</Callout>
+
+Les chemins des certificats à approuver, au format PEM.
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+Rechargé automatiquement si le fichier est modifié.
+
+</Callout>
+
+Le chemin du répertoire dans lequel rechercher les certificats à approuver, au format PEM.

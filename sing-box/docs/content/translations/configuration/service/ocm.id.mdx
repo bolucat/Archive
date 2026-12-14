@@ -1,0 +1,187 @@
+---
+title: OCM
+---
+
+<Callout type="error" title="Dihapus di sing-box 1.14.10">
+
+Layanan OCM telah dihapus di sing-box 1.14.10. Penggunaan ini tidak bernilai; gunakan ADE sebagai gantinya. Layanan ini sudah lama tidak dapat berfungsi dengan baik dan mengandung risiko.
+
+</Callout>
+
+Layanan OCM (OpenAI Codex Multiplexer) adalah layanan multiplexing yang memungkinkan Anda mengakses langganan OpenAI Codex lokal dari jarak jauh melalui token kustom.
+
+Layanan ini menangani autentikasi OAuth dengan API OpenAI di mesin lokal Anda sekaligus memungkinkan klien jarak jauh melakukan autentikasi menggunakan token kustom.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "ocm",
+
+  ... // Field Listen
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### Field Listen [#listen-fields]
+
+Lihat [Field Listen](/configuration/shared/listen/) untuk detailnya.
+
+### Field [#fields]
+
+#### credential_path
+
+Jalur ke berkas kredensial OAuth OpenAI.
+
+Jika tidak ditentukan, defaultnya adalah:
+- `$CODEX_HOME/auth.json` jika variabel lingkungan `CODEX_HOME` diatur
+- `~/.codex/auth.json` jika tidak
+
+Token yang disegarkan akan ditulis kembali secara otomatis ke lokasi yang sama.
+
+#### usages_path
+
+Jalur ke berkas untuk menyimpan statistik penggunaan API teragregasi.
+
+Pelacakan penggunaan dinonaktifkan jika tidak ditentukan.
+
+Saat diaktifkan, layanan melacak dan menyimpan statistik lengkap termasuk:
+- Jumlah permintaan
+- Penggunaan token (input, output, tersimpan di cache)
+- Perkiraan biaya dalam USD berdasarkan harga API OpenAI
+
+Statistik diatur berdasarkan model dan secara opsional berdasarkan pengguna saat autentikasi diaktifkan.
+
+Berkas statistik disimpan secara otomatis setiap menit dan saat layanan dimatikan.
+
+#### users
+
+Daftar pengguna yang berwenang untuk autentikasi token.
+
+Jika kosong, tidak diperlukan autentikasi.
+
+Format objek:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+Field objek:
+
+- `name`: Pengenal nama pengguna untuk keperluan pelacakan.
+- `token`: Token Bearer untuk autentikasi. Klien melakukan autentikasi dengan mengatur header `Authorization: Bearer <token>`.
+
+#### headers
+
+Header HTTP kustom untuk dikirim ke API OpenAI.
+
+Header ini akan menimpa header yang sudah ada dengan nama yang sama.
+
+#### detour
+
+Tag outbound untuk terhubung ke API OpenAI.
+
+#### tls
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#inbound).
+
+### Contoh [#example]
+
+#### Server
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "127.0.0.1",
+      "listen_port": 8080
+    }
+  ]
+}
+```
+
+#### Klien [#client]
+
+Tambahkan ke `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # tetapkan sebagai profil bawaan
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # jika model terbaru belum dirilis untuk umum
+# model_reasoning_effort = "xhigh"
+```
+
+Lalu jalankan:
+
+```bash
+codex --profile ocm
+```
+
+### Contoh dengan Autentikasi [#example-with-authentication]
+
+#### Server [#server-1]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./codex-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "sk-ocm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "sk-ocm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Klien [#client-1]
+
+Tambahkan ke `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # tetapkan sebagai profil bawaan
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+experimental_bearer_token = "sk-ocm-hello-world"
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # jika model terbaru belum dirilis untuk umum
+# model_reasoning_effort = "xhigh"
+```
+
+Lalu jalankan:
+
+```bash
+codex --profile ocm
+```

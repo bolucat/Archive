@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // ഡയൽ ഫീൽഡുകൾ
+}
+```
+
+<Callout type="info">
+
+എംബെഡഡ് Tor ഡിഫോൾട്ടായി ഉൾപ്പെടുത്തിയിട്ടില്ല, [ഇൻസ്റ്റലേഷൻ](/installation/build-from-source/#build-tags) കാണുക.
+
+</Callout>
+
+### ഫീൽഡുകൾ [#fields]
+
+#### executable_path
+
+Tor എക്സിക്യൂട്ടബിളിലേക്കുള്ള പാത.
+
+സജ്ജീകരിച്ചാൽ എംബെഡഡ് Tor അവഗണിക്കപ്പെടും.
+
+#### extra_args
+
+ആരംഭിക്കുമ്പോൾ Tor ഇൻസ്റ്റൻസിലേക്ക് കൈമാറുന്ന അധിക ആർഗ്യുമെന്റുകളുടെ ലിസ്റ്റ്.
+
+#### data_directory
+
+**ശുപാർശ ചെയ്യുന്നു**
+
+Tor-ന്റെ ഡാറ്റ ഡയറക്ടറി.
+
+വ്യക്തമാക്കിയിട്ടില്ലെങ്കിൽ ഓരോ ആരംഭവും വളരെ മന്ദഗതിയിലായിരിക്കും.
+
+#### torrc
+
+torrc ഓപ്ഷനുകളുടെ മാപ്പ്.
+
+വിശദാംശങ്ങൾക്ക് [tor(1)](https://linux.die.net/man/1/tor) കാണുക.
+
+### ഡയൽ ഫീൽഡുകൾ [#dial-fields]
+
+വിശദാംശങ്ങൾക്ക് [ഡയൽ ഫീൽഡുകൾ](/configuration/shared/dial/) കാണുക.

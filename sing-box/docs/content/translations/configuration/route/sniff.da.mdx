@@ -1,0 +1,38 @@
+---
+title: Protokolaflytning
+---
+
+<Callout type="info" title="Ændringer i sing-box 1.10.0">
+
+➕ Understøttelse af registrering af QUIC-klienttype til QUIC  
+➕ Chromium-understøttelse til QUIC  
+➕ BitTorrent-understøttelse  
+➕ DTLS-understøttelse  
+➕ SSH-understøttelse  
+➕ RDP-understøttelse
+
+</Callout>
+
+Routingregelhandlingen [`sniff`](/configuration/route/rule_action/#sniff) aflytter forbindelsens protokol og domænenavn (hvis det findes).
+
+#### Understøttede protokoller [#supported-protocols]
+
+| Netværk | Protokol | Domænenavn | Klient |
+|:-------:|:------------:|:-----------:|:----------------:|
+| TCP | `http` | Host | / |
+| TCP | `tls` | Servernavn | / |
+| UDP | `quic` | Servernavn | QUIC-klienttype |
+| UDP | `stun` | / | / |
+| TCP/UDP | `dns` | / | / |
+| TCP/UDP | `bittorrent` | / | / |
+| UDP | `dtls` | / | / |
+| TCP | `ssh` | / | SSH-klientnavn |
+| TCP | `rdp` | / | / |
+| UDP | `ntp` | / | / |
+
+| QUIC-klient | Type |
+|:------------------------:|:----------:|
+| Chromium/Cronet | `chromium` |
+| Safari/Apple Network API | `safari` |
+| Firefox / uquic firefox | `firefox` |
+| quic-go / uquic chrome | `quic-go` |

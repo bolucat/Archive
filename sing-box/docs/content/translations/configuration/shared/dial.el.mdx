@@ -1,0 +1,288 @@
+---
+title: Πεδία Dial
+---
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.14.0">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.12.0">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.11.0">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### Δομή [#structure]
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // ή {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // Παρωχημένο
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+Μπορείτε να παραλείψετε τον πίνακα JSON [] όταν το περιεχόμενο είναι μόνο ένα στοιχείο
+
+</Callout>
+
+### Πεδία [#fields]
+
+#### detour
+
+Η ετικέτα του ανώτερου outbound.
+
+Αν ενεργοποιηθεί, όλα τα υπόλοιπα πεδία αγνοούνται.
+
+#### bind_interface
+
+Η διεπαφή δικτύου στην οποία γίνεται δέσμευση.
+
+#### inet4_bind_address
+
+Η διεύθυνση IPv4 στην οποία γίνεται δέσμευση.
+
+#### inet6_bind_address
+
+Η διεύθυνση IPv6 στην οποία γίνεται δέσμευση.
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux.
+
+</Callout>
+
+Μη δέσμευση θύρας κατά τη δέσμευση σε διεύθυνση προέλευσης.
+
+Αυτό επιτρέπει την επαναχρησιμοποίηση της ίδιας θύρας προέλευσης για πολλαπλές συνδέσεις εφόσον η πλήρης τετράδα (IP προέλευσης, θύρα προέλευσης, IP προορισμού, θύρα προορισμού) παραμένει μοναδική.
+
+#### routing_mark
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux.
+
+</Callout>
+
+Ορισμός σήμανσης δρομολόγησης netfilter.
+
+Υποστηρίζονται ακέραιοι (π.χ. `1234`) και δεκαεξαδικές συμβολοσειρές (π.χ. `"0x1234"`).
+
+#### reuse_addr
+
+Επαναχρησιμοποίηση διεύθυνσης listener.
+
+#### netns
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux.
+
+</Callout>
+
+Ορισμός χώρου ονομάτων δικτύου, με όνομα ή διαδρομή.
+
+Από το sing-box 1.14.0, μπορεί επίσης να χρησιμοποιηθεί η ετικέτα ενός [χώρου ονομάτων δικτύου](/configuration/network-namespace/).
+Θα πρέπει να αποφεύγεται η αναφορά σε χώρο ονομάτων δικτύου `unshare`.
+
+#### connect_timeout
+
+Χρονικό όριο σύνδεσης, σε μορφή Duration της Go.
+
+Μια συμβολοσειρά διάρκειας είναι μια ακολουθία δεκαδικών αριθμών με προαιρετικό πρόσημο, καθένας με προαιρετικό κλασματικό μέρος και επίθημα μονάδας, όπως "300ms", "-1.5h" ή "2h45m".
+Έγκυρες μονάδες χρόνου είναι "ns", "us" (ή "µs"), "ms", "s", "m", "h".
+
+#### tcp_fast_open
+
+Ενεργοποίηση TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Απαιτείται Go 1.21.
+
+</Callout>
+
+Ενεργοποίηση TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Απενεργοποίηση TCP keep-alive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Η προεπιλεγμένη τιμή άλλαξε από `10m` σε `5m`.
+
+</Callout>
+
+Αρχική περίοδος TCP keep-alive.
+
+Από προεπιλογή χρησιμοποιείται `5m`.
+
+#### tcp_keep_alive_interval
+
+Διάστημα TCP keep-alive.
+
+Από προεπιλογή χρησιμοποιείται `75s`.
+
+#### udp_fragment
+
+Ενεργοποίηση κατακερματισμού UDP.
+
+#### domain_resolver
+
+<Callout type="warn">
+
+Τα στοιχεία κανόνων DNS `outbound` είναι παρωχημένα και θα αφαιρεθούν στο sing-box 1.14.0, οπότε αυτό το στοιχείο θα είναι υποχρεωτικό για outbounds/endpoints που χρησιμοποιούν όνομα τομέα στη διεύθυνση διακομιστή από το sing-box 1.14.0.
+
+</Callout>
+
+<Callout type="info">
+
+Το `domain_resolver` ή το `route.default_domain_resolver` είναι προαιρετικό όταν έχει διαμορφωθεί μόνο ένας διακομιστής DNS.
+
+</Callout>
+
+Ορισμός επιλυτή τομέων για την επίλυση ονομάτων τομέα.
+
+Αυτή η επιλογή χρησιμοποιεί την ίδια μορφή με την [ενέργεια κανόνα DNS route](/configuration/dns/rule_action/#route) χωρίς το πεδίο `action`.
+
+Ο απευθείας ορισμός αυτής της επιλογής σε συμβολοσειρά ισοδυναμεί με τον ορισμό του `server` αυτής της επιλογής.
+
+| Εξερχόμενες συνδέσεις/τελικά σημεία | Επηρεαζόμενοι τομείς                                     |
+|--------------------|----------------------------------------------------------|
+| `direct`           | Τομέας στο αίτημα                                        |
+| άλλα               | Τομέας στη διεύθυνση διακομιστή, τομέας ερωτήματος ECH   |
+
+#### network_strategy
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο στα γραφικά προγράμματα-πελάτες σε Android και πλατφόρμες Apple με ενεργοποιημένο το `auto_detect_interface`.
+
+</Callout>
+
+Στρατηγική επιλογής διεπαφών δικτύου.
+
+Διαθέσιμες τιμές:
+
+- `default` (προεπιλογή): Σύνδεση στο προεπιλεγμένο δίκτυο ή στα δίκτυα που καθορίζονται στο `network_type` διαδοχικά.
+- `hybrid`: Σύνδεση σε όλα τα δίκτυα ή στα δίκτυα που καθορίζονται στο `network_type` ταυτόχρονα.
+- `fallback`: Σύνδεση στο προεπιλεγμένο δίκτυο ή στα προτιμώμενα δίκτυα που καθορίζονται στο `network_type` ταυτόχρονα, και δοκιμή εφεδρικών δικτύων όταν δεν είναι διαθέσιμα ή λήξει το χρονικό όριο.
+
+Για το `fallback`, όταν αποτύχουν ή λήξει το χρονικό όριο των προτιμώμενων διεπαφών, εισέρχεται σε κατάσταση γρήγορης εφεδρικής μετάβασης 15s (ταυτόχρονη σύνδεση σε όλα τα προτιμώμενα και εφεδρικά δίκτυα) και εξέρχεται αμέσως αν ανακάμψουν τα προτιμώμενα δίκτυα.
+
+Έρχεται σε διένεξη με τα `bind_interface`, `inet4_bind_address` και `inet6_bind_address`.
+
+#### network_type
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο στα γραφικά προγράμματα-πελάτες σε Android και πλατφόρμες Apple με ενεργοποιημένο το `auto_detect_interface`.
+
+</Callout>
+
+Τύποι δικτύου προς χρήση με τη στρατηγική δικτύου `default` ή `hybrid` ή προτιμώμενοι τύποι δικτύου με τη στρατηγική δικτύου `fallback`.
+
+Διαθέσιμες τιμές: `wifi`, `cellular`, `ethernet`, `other`.
+
+Από προεπιλογή χρησιμοποιείται το προεπιλεγμένο δίκτυο της συσκευής.
+
+#### fallback_network_type
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο στα γραφικά προγράμματα-πελάτες σε Android και πλατφόρμες Apple με ενεργοποιημένο το `auto_detect_interface`.
+
+</Callout>
+
+Εφεδρικοί τύποι δικτύου όταν τα προτιμώμενα δίκτυα δεν είναι διαθέσιμα ή λήξει το χρονικό όριο κατά τη χρήση της στρατηγικής δικτύου `fallback`.
+
+Από προεπιλογή χρησιμοποιούνται όλα τα άλλα δίκτυα εκτός των προτιμώμενων.
+
+#### fallback_delay
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο στα γραφικά προγράμματα-πελάτες σε Android και πλατφόρμες Apple με ενεργοποιημένο το `auto_detect_interface`.
+
+</Callout>
+
+Ο χρόνος αναμονής πριν από τη δημιουργία σύνδεσης RFC 6555 Fast Fallback.
+
+Για το `domain_strategy`, είναι ο χρόνος αναμονής για επιτυχία της σύνδεσης πριν θεωρηθεί ότι το IPv4/IPv6 έχει εσφαλμένη διαμόρφωση και γίνει εφεδρική μετάβαση στον άλλο τύπο διευθύνσεων.
+
+Για το `network_strategy`, είναι ο χρόνος αναμονής για επιτυχία της σύνδεσης πριν γίνει εφεδρική μετάβαση σε άλλες διεπαφές.
+
+Έχει αποτέλεσμα μόνο όταν έχει οριστεί το `domain_strategy` ή το `network_strategy`.
+
+Από προεπιλογή χρησιμοποιείται `300ms`.
+
+#### domain_strategy
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.12.0">
+
+Το `domain_strategy` είναι παρωχημένο και θα αφαιρεθεί στο sing-box 1.14.0· δείτε [Μετεγκατάσταση](/migration/#migrate-outbound-domain-strategy-option-to-domain-resolver).
+
+</Callout>
+
+Διαθέσιμες τιμές: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Αν έχει οριστεί, το ζητούμενο όνομα τομέα επιλύεται σε IP πριν από τη σύνδεση.
+
+| Εξερχόμενη σύνδεση | Επηρεαζόμενοι τομείς             |
+|----------|----------------------------------|
+| `direct` | Τομέας στο αίτημα                |
+| άλλα     | Τομέας στη διεύθυνση διακομιστή  |

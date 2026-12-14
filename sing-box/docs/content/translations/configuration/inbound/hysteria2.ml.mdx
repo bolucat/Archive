@@ -1,0 +1,283 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="sing-box 1.14.0-ലെ മാറ്റങ്ങൾ">
+
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0-ലെ മാറ്റങ്ങൾ">
+
+- ⚠️ [masquerade](#masquerade)
+- ⚠️ [ignore_client_bandwidth](#ignore_client_bandwidth)
+
+</Callout>
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-in",
+  
+  ... // ലിസൺ ഫീൽഡുകൾ
+
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "users": [
+    {
+      "name": "tobyxdd",
+      "password": "goofy_ahh_password"
+    }
+  ],
+  "ignore_client_bandwidth": false,
+  "tls": {},
+
+  ... // QUIC ഫീൽഡുകൾ
+
+  "masquerade": "", // അല്ലെങ്കിൽ {}
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "stun_domain_resolver": "", // അല്ലെങ്കിൽ {}
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  }
+}
+```
+
+<Callout type="warn" title="ഔദ്യോഗിക Hysteria2-ൽ നിന്നുള്ള വ്യത്യാസം">
+
+ഔദ്യോഗിക പ്രോഗ്രാം **userpass** എന്ന പ്രാമാണീകരണ രീതിയെ പിന്തുണയ്ക്കുന്നു, ഇത് യഥാർത്ഥ പാസ്‌വേഡായി `<username>:<password>` എന്ന സംയോജനമാണ് ഉപയോഗിക്കുന്നത്, എന്നാൽ sing-box ഈ അപരനാമം നൽകുന്നില്ല. ഔദ്യോഗിക പ്രോഗ്രാമിനൊപ്പം sing-box ഉപയോഗിക്കാൻ, നിങ്ങൾ യഥാർത്ഥ പാസ്‌വേഡായി ആ സംയോജനം നൽകേണ്ടതുണ്ട്.
+
+</Callout>
+
+### ലിസൺ ഫീൽഡുകൾ [#listen-fields]
+
+വിശദാംശങ്ങൾക്ക് [ലിസൺ ഫീൽഡുകൾ](/configuration/shared/listen/) കാണുക.
+
+### ഫീൽഡുകൾ [#fields]
+
+#### up_mbps, down_mbps [#up_mbps-down_mbps]
+
+പരമാവധി ബാൻഡ്‌വിഡ്ത്ത്, Mbps-ൽ.
+
+ശൂന്യമാണെങ്കിൽ പരിമിതപ്പെടുത്തിയിട്ടില്ല.
+
+`ignore_client_bandwidth`-മായി വൈരുദ്ധ്യമുണ്ട്.
+
+#### obfs.type
+
+QUIC ട്രാഫിക് ഒബ്ഫസ്കേറ്റർ തരം, `salamander`, `gecko` എന്നിവയിലൊന്ന്.
+
+ശൂന്യമാണെങ്കിൽ പ്രവർത്തനരഹിതമാണ്.
+
+#### obfs.password
+
+QUIC ട്രാഫിക് ഒബ്ഫസ്കേറ്റർ പാസ്‌വേഡ്.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ" />
+
+കുറഞ്ഞ ഓൺ-വയർ പാക്കറ്റ് വലിപ്പം ബൈറ്റുകളിൽ. Gecko-യ്ക്ക് മാത്രം.
+
+ഡിഫോൾട്ടായി `512` ഉപയോഗിക്കുന്നു.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ" />
+
+പരമാവധി ഓൺ-വയർ പാക്കറ്റ് വലിപ്പം ബൈറ്റുകളിൽ. Gecko-യ്ക്ക് മാത്രം.
+
+ഡിഫോൾട്ടായി `1200` ഉപയോഗിക്കുന്നു.
+
+#### users
+
+Hysteria2 ഉപയോക്താക്കൾ.
+
+#### users.password
+
+പ്രാമാണീകരണ പാസ്‌വേഡ്.
+
+#### ignore_client_bandwidth
+
+*`up_mbps`, `down_mbps` എന്നിവ സജ്ജീകരിച്ചിട്ടില്ലാത്തപ്പോൾ*:
+
+Hysteria CC-യ്ക്ക് പകരം BBR CC ഉപയോഗിക്കാൻ ക്ലയന്റുകളോട് നിർദ്ദേശിക്കുന്നു.
+
+*`up_mbps`, `down_mbps` എന്നിവ സജ്ജീകരിച്ചിട്ടുള്ളപ്പോൾ*:
+
+BBR CC ഉപയോഗിക്കുന്നതിൽ നിന്ന് ക്ലയന്റുകളെ തടയുന്നു.
+
+#### tls
+
+**ആവശ്യമാണ്**
+
+TLS കോൺഫിഗറേഷൻ, [TLS](/configuration/shared/tls/#inbound) കാണുക.
+
+### QUIC ഫീൽഡുകൾ [#quic-fields]
+
+വിശദാംശങ്ങൾക്ക് [QUIC ഫീൽഡുകൾ](/configuration/shared/quic/) കാണുക.
+
+#### masquerade
+
+പ്രാമാണീകരണം പരാജയപ്പെടുമ്പോൾ HTTP3 സെർവർ സ്വഭാവം (URL സ്ട്രിംഗ് കോൺഫിഗറേഷൻ).
+
+| സ്കീം | ഉദാഹരണം | വിവരണം |
+|---|---|---|
+| `file` | `file:///var/www` | ഒരു ഫയൽ സെർവറായി |
+| `http/https` | `http://127.0.0.1:8080` | ഒരു റിവേഴ്സ് പ്രോക്സിയായി |
+
+`masquerade.type`-മായി വൈരുദ്ധ്യമുണ്ട്.
+
+masquerade കോൺഫിഗർ ചെയ്തിട്ടില്ലെങ്കിൽ ഒരു 404 പേജ് നൽകും.
+
+#### masquerade.type
+
+പ്രാമാണീകരണം പരാജയപ്പെടുമ്പോൾ HTTP3 സെർവർ സ്വഭാവം (ഒബ്ജക്റ്റ് കോൺഫിഗറേഷൻ).
+
+| തരം | വിവരണം | ഫീൽഡുകൾ |
+|---|---|---|
+| `file` | ഒരു ഫയൽ സെർവറായി | `directory` |
+| `proxy` | ഒരു റിവേഴ്സ് പ്രോക്സിയായി | `url`, `rewrite_host` |
+| `string` | ഒരു നിശ്ചിത പ്രതികരണം നൽകുക | `status_code`, `headers`, `content` |
+
+`masquerade`-മായി വൈരുദ്ധ്യമുണ്ട്.
+
+masquerade കോൺഫിഗർ ചെയ്തിട്ടില്ലെങ്കിൽ ഒരു 404 പേജ് നൽകും.
+
+#### masquerade.directory
+
+ഫയൽ സെർവർ റൂട്ട് ഡയറക്ടറി.
+
+#### masquerade.url
+
+റിവേഴ്സ് പ്രോക്സി ലക്ഷ്യ URL.
+
+#### masquerade.rewrite_host
+
+`Host` ഹെഡർ ലക്ഷ്യ URL-ലേക്ക് മാറ്റി എഴുതുക.
+
+#### masquerade.status_code
+
+നിശ്ചിത പ്രതികരണ സ്റ്റാറ്റസ് കോഡ്.
+
+#### masquerade.headers
+
+നിശ്ചിത പ്രതികരണ ഹെഡറുകൾ.
+
+#### masquerade.content
+
+നിശ്ചിത പ്രതികരണ ഉള്ളടക്കം.
+
+#### bbr_profile
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ" />
+
+BBR കൺജഷൻ കൺട്രോൾ അൽഗോരിതം പ്രൊഫൈൽ, `conservative`, `standard`, `aggressive` എന്നിവയിലൊന്ന്.
+
+ഡിഫോൾട്ടായി `standard` ഉപയോഗിക്കുന്നു.
+
+#### brutal_debug
+
+Hysteria Brutal CC-യ്ക്കായി ഡീബഗ് വിവര ലോഗിംഗ് പ്രവർത്തനക്ഷമമാക്കുക.
+
+#### realm
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ" />
+
+NAT ട്രാവേഴ്സൽ പ്രവർത്തനക്ഷമമാക്കാൻ ഈ ഇൻബൗണ്ട് ഒരു Hysteria Realm റെൻഡെവൂ സേവനത്തിൽ രജിസ്റ്റർ ചെയ്യുക.
+
+റെൻഡെവൂ സേവനത്തിനായി [Hysteria Realm](/configuration/service/hysteria-realm/) കാണുക.
+
+#### realm.server_url
+
+**ആവശ്യമാണ്**
+
+Realm റെൻഡെവൂ സേവന URL.
+
+#### realm.token
+
+റെലത്തിനുള്ള ബെയറർ ടോക്കൺ. റെലത്തിൽ കോൺഫിഗർ ചെയ്ത `users[].token`-ൽ ഒന്നുമായി പൊരുത്തപ്പെടണം.
+
+#### realm.realm_id
+
+**ആവശ്യമാണ്**
+
+റെലത്തിലെ സ്ലോട്ട് ഐഡന്റിഫയർ.
+
+1–64 അക്ഷരങ്ങൾ, `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$` എന്നതുമായി പൊരുത്തപ്പെടണം.
+
+ഈ സെർവർ കണ്ടെത്താൻ ഔട്ട്‌ബൗണ്ടുകൾ അതേ `realm_id` ഉപയോഗിക്കണം.
+
+#### realm.stun_servers
+
+**ആവശ്യമാണ്**
+
+പൊതു വിലാസങ്ങൾ കണ്ടെത്താൻ ഉപയോഗിക്കുന്ന STUN സെർവറുകളുടെ (`host` അല്ലെങ്കിൽ `host:port`) ലിസ്റ്റ്.
+
+#### realm.stun_domain_resolver
+
+STUN സെർവർ ഡൊമെയ്ൻ നാമങ്ങൾ റിസോൾവ് ചെയ്യാൻ ഉപയോഗിക്കേണ്ട ഡൊമെയ്ൻ റിസോൾവർ സജ്ജീകരിക്കുക.
+
+ഈ ഓപ്ഷൻ `action` ഫീൽഡ് ഇല്ലാതെ [route DNS നിയമ പ്രവർത്തനത്തിന്റെ](/configuration/dns/rule_action/#route) അതേ ഫോർമാറ്റ് ഉപയോഗിക്കുന്നു.
+
+ഈ ഓപ്ഷൻ നേരിട്ട് ഒരു സ്ട്രിംഗായി സജ്ജീകരിക്കുന്നത് ഈ ഓപ്ഷന്റെ `server` സജ്ജീകരിക്കുന്നതിന് തുല്യമാണ്.
+
+ശൂന്യമാണെങ്കിൽ, ഡിഫോൾട്ട് ഡൊമെയ്ൻ റിസോൾവർ ഉപയോഗിക്കുന്നു.
+
+#### realm.ip_version
+
+റെലം കണക്ഷനുകൾ (STUN, ഹോൾ പഞ്ചിംഗ്, ഫലമായുണ്ടാകുന്ന QUIC പാത) ഒരൊറ്റ IP പതിപ്പിലേക്ക് പരിമിതപ്പെടുത്തുക.
+
+`4` അല്ലെങ്കിൽ `6`. ശൂന്യമാണെങ്കിൽ രണ്ടും ഉപയോഗിക്കുന്നു.
+
+`listen` വിലാസം തിരഞ്ഞെടുത്ത പതിപ്പുമായി പൊരുത്തപ്പെടുന്നതായിരിക്കണം.
+
+#### realm.port_mapping
+
+UPnP അല്ലെങ്കിൽ NAT-PMP വഴി ലോക്കൽ ഗേറ്റ്‌വേയിൽ ഒരു UDP പോർട്ട് മാപ്പിംഗ് നിലനിർത്തുക.
+
+അതിനെ പിന്തുണയ്ക്കുന്ന ഗേറ്റ്‌വേകൾക്ക് പിന്നിൽ ഹോൾ-പഞ്ചിംഗ് വിശ്വാസ്യത മെച്ചപ്പെടുത്തുന്നു.
+
+IPv4 ആവശ്യമാണ്: `"ip_version": 6` എന്നതുമായി വൈരുദ്ധ്യമുണ്ട്.
+
+#### realm.port_mapping.enabled
+
+പോർട്ട് മാപ്പിംഗ് പ്രവർത്തനക്ഷമമാക്കുക.
+
+#### realm.port_mapping.timeout
+
+ഗേറ്റ്‌വേ കണ്ടെത്തലിനും മാപ്പിംഗ് പ്രവർത്തനങ്ങൾക്കുമുള്ള ടൈംഔട്ട്.
+
+ഡിഫോൾട്ടായി `10s` ഉപയോഗിക്കുന്നു.
+
+#### realm.port_mapping.lifetime
+
+മാപ്പിംഗിന്റെ ലീസ് ആയുസ്സ്.
+
+ഡിഫോൾട്ടായി `10m` ഉപയോഗിക്കുന്നു.
+
+#### realm.http_client
+
+റെലവുമായി ആശയവിനിമയം നടത്താൻ ഉപയോഗിക്കുന്ന HTTP ക്ലയന്റ്.
+
+വിശദാംശങ്ങൾക്ക് [HTTP ക്ലയന്റ്](/configuration/shared/http-client/) കാണുക.

@@ -1,0 +1,37 @@
+---
+title: Wifistatus
+---
+
+<Callout type="info" title="Wijzigingen in sing-box 1.13.0">
+
+➕ Ondersteuning voor Linux  
+➕ Ondersteuning voor Windows
+
+</Callout>
+
+sing-box kan de wifistatus bewaken om routeringsregels op basis van `wifi_ssid` en `wifi_bssid` mogelijk te maken.
+
+### Platformondersteuning [#platform-support]
+
+| Platform        | Ondersteuning    | Opmerkingen              |
+|-----------------|------------------|--------------------------|
+| Android         | ✅ | In grafische client      |
+| Apple-platforms | ✅ | In grafische clients     |
+| Linux           | ✅ | Vereist een ondersteunde daemon |
+| Windows         | ✅ | WLAN API                 |
+| Overige         | ❌ |                          |
+
+### Linux
+
+De volgende backends worden ondersteund en in volgorde van prioriteit automatisch gedetecteerd:
+
+| Backend          | Interface   |
+|------------------|-------------|
+| NetworkManager   | D-Bus       |
+| IWD              | D-Bus       |
+| wpa_supplicant   | Unix-socket |
+| ConnMan          | D-Bus       |
+
+### Windows
+
+Gebruikt de WLAN API van Windows.

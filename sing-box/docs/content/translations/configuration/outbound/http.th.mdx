@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+ขาออก `http` คือไคลเอนต์พร็อกซี HTTP CONNECT
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // ฟิลด์ HTTP2 / ฟิลด์ QUIC
+  ... // ฟิลด์ Dial
+}
+```
+
+### ฟิลด์ [#fields]
+
+#### server
+
+**จำเป็น**
+
+ที่อยู่เซิร์ฟเวอร์
+
+#### server_port
+
+**จำเป็น**
+
+พอร์ตเซิร์ฟเวอร์
+
+#### username
+
+ชื่อผู้ใช้สำหรับการยืนยันตัวตนแบบ Basic
+
+#### password
+
+รหัสผ่านสำหรับการยืนยันตัวตนแบบ Basic
+
+#### path
+
+เส้นทางของคำขอ HTTP
+
+#### headers
+
+ส่วนหัวเพิ่มเติมของคำขอ HTTP
+
+#### version
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.15.0" />
+
+เวอร์ชัน HTTP
+
+ค่าที่ใช้ได้: `1`, `2`, `3`
+
+ค่าเริ่มต้นคือ `2` หรือ `1` หากตั้งค่า `path` หรือส่วนหัว `Host`
+
+`path` และส่วนหัว `Host` ใช้ได้เฉพาะสำหรับ `1`
+
+เมื่อเป็น `3` [ฟิลด์ HTTP2](#http2-fields) จะถูกแทนที่ด้วย[ฟิลด์ QUIC](#quic-fields)
+
+#### disable_version_fallback
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.15.0" />
+
+ปิดใช้งานการถอยกลับไปใช้ HTTP เวอร์ชันที่ต่ำกว่าโดยอัตโนมัติ
+
+#### tls
+
+การกำหนดค่า TLS ดู [TLS](/configuration/shared/tls/#outbound)
+
+### ฟิลด์ HTTP2 [#http2-fields]
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.15.0" />
+
+เมื่อ `version` เป็น `2` (ค่าเริ่มต้น)
+
+ดูรายละเอียดที่[ฟิลด์ HTTP2](/configuration/shared/http2/)
+
+### ฟิลด์ QUIC [#quic-fields]
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.15.0" />
+
+เมื่อ `version` เป็น `3`
+
+ดูรายละเอียดที่[ฟิลด์ QUIC](/configuration/shared/quic/)
+
+### ฟิลด์ Dial [#dial-fields]
+
+ดูรายละเอียดที่[ฟิลด์ Dial](/configuration/shared/dial/)

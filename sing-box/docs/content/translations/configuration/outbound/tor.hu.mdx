@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### Szerkezet [#structure]
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // Dial-mezők
+}
+```
+
+<Callout type="info">
+
+A beágyazott Tor alapértelmezés szerint nincs beépítve; lásd: [Telepítés](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Mezők [#fields]
+
+#### executable_path
+
+A Tor futtatható fájl elérési útja.
+
+Ha be van állítva, a beágyazott Tor figyelmen kívül marad.
+
+#### extra_args
+
+A Tor példány indításakor átadott kiegészítő argumentumok listája.
+
+#### data_directory
+
+**Ajánlott**
+
+A Tor adatkönyvtára.
+
+Ha nincs megadva, minden indítás nagyon lassú lesz.
+
+#### torrc
+
+torrc beállítások leképezése.
+
+Részletekért lásd: [tor(1)](https://linux.die.net/man/1/tor).
+
+### Dial-mezők [#dial-fields]
+
+Részletekért lásd: [Dial-mezők](/configuration/shared/dial/).

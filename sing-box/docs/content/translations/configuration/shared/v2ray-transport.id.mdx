@@ -1,0 +1,244 @@
+---
+title: Lapisan transpor V2Ray
+---
+
+V2Ray Transport adalah sekumpulan protokol privat yang diciptakan oleh V2Ray, dan telah mencemari nama protokol lain, seperti `trojan-grpc` di Clash.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": ""
+}
+```
+
+Transport yang tersedia:
+
+* HTTP
+* WebSocket
+* QUIC
+* gRPC
+* HTTPUpgrade
+
+<Callout type="warn" title="Perbedaan dari v2ray-core">
+
+* Tidak ada transport TCP; HTTP biasa digabungkan ke dalam transport HTTP.
+* Tidak ada transport mKCP.
+* Tidak ada transport DomainSocket.
+
+</Callout>
+
+<Callout type="info">
+
+Anda dapat mengabaikan tanda JSON Array `[]` apabila isinya hanya satu item.
+
+</Callout>
+
+### HTTP
+
+```json
+{
+  "type": "http",
+  "host": [],
+  "path": "",
+  "method": "",
+  "headers": {},
+  "idle_timeout": "15s",
+  "ping_timeout": "15s"
+}
+```
+
+<Callout type="warn" title="Perbedaan dari v2ray-core">
+
+TLS tidak diwajibkan. Jika TLS tidak dikonfigurasi, HTTP 1.1 biasa akan digunakan.
+
+</Callout>
+
+#### host
+
+Daftar domain host.
+
+Klien akan memilih secara acak dan server akan memverifikasinya jika tidak kosong.
+
+#### path
+
+<Callout type="warn">
+
+Dokumentasi V2Ray menyatakan bahwa jalur antara server dan klien harus konsisten,
+tetapi kode sebenarnya mengizinkan klien menambahkan akhiran apa pun ke jalur tersebut.
+sing-box menggunakan perilaku yang sama dengan V2Ray, tetapi perlu dicatat bahwa perilaku ini tidak ada pada transport `WebSocket` dan `HTTPUpgrade`.
+
+</Callout>
+
+Jalur permintaan HTTP.
+
+Server akan memverifikasinya.
+
+#### method
+
+Metode permintaan HTTP.
+
+Server akan memverifikasinya jika tidak kosong.
+
+#### headers
+
+Header tambahan pada permintaan HTTP.
+
+Server akan menuliskannya pada respons jika tidak kosong.
+
+#### idle_timeout
+
+Di server HTTP2:
+
+Menentukan waktu hingga klien yang diam (idle) harus ditutup dengan frame GOAWAY. Frame PING tidak dianggap sebagai aktivitas.
+
+Di klien HTTP2:
+
+Menentukan periode waktu setelahnya pemeriksaan kesehatan akan dilakukan menggunakan frame ping jika tidak ada frame yang
+diterima pada koneksi. Harap diperhatikan bahwa respons ping dianggap sebagai frame yang diterima, sehingga jika tidak ada
+lalu lintas lain pada koneksi, pemeriksaan kesehatan akan dijalankan setiap interval. Jika nilainya nol, tidak ada pemeriksaan kesehatan
+yang akan dilakukan.
+
+Nol digunakan secara default.
+
+#### ping_timeout
+
+Di klien HTTP2:
+
+Menentukan durasi batas waktu setelah mengirim frame PING, yang di dalamnya respons harus diterima.
+Jika respons terhadap frame PING tidak diterima dalam durasi batas waktu yang ditentukan, koneksi akan ditutup.
+Durasi batas waktu default adalah 15 detik.
+
+### WebSocket
+
+```json
+{
+  "type": "ws",
+  "path": "",
+  "headers": {},
+  "max_early_data": 0,
+  "early_data_header_name": ""
+}
+```
+
+#### path [#path-1]
+
+Jalur permintaan HTTP.
+
+Server akan memverifikasinya.
+
+#### headers [#headers-1]
+
+Header tambahan pada permintaan HTTP.
+
+Server akan menuliskannya pada respons jika tidak kosong.
+
+#### max_early_data
+
+Ukuran payload yang diizinkan dalam permintaan. Diaktifkan jika tidak bernilai nol.
+
+#### early_data_header_name
+
+Early data dikirim melalui jalur alih-alih header secara default.
+
+Agar kompatibel dengan Xray-core, atur ini ke `Sec-WebSocket-Protocol`.
+
+Nilai ini harus konsisten dengan server.
+
+### QUIC
+
+```json
+{
+  "type": "quic"
+}
+```
+
+<Callout type="warn" title="Perbedaan dari v2ray-core">
+
+Tidak ada dukungan enkripsi tambahan:
+Pada dasarnya itu adalah enkripsi ganda. Selain itu, Xray-core tidak kompatibel dengan v2ray-core dalam hal ini.
+
+</Callout>
+
+### gRPC
+
+<Callout type="info">
+
+gRPC standar memiliki kompatibilitas yang baik tetapi performa yang rendah dan tidak disertakan secara default, lihat [Instalasi](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+```json
+{
+  "type": "grpc",
+  "service_name": "TunService",
+  "idle_timeout": "15s",
+  "ping_timeout": "15s",
+  "permit_without_stream": false
+}
+```
+
+#### service_name
+
+Nama layanan gRPC.
+
+#### idle_timeout [#idle_timeout-1]
+
+Di server/klien gRPC standar:
+
+Jika transport tidak melihat aktivitas apa pun setelah durasi waktu ini,
+transport akan melakukan ping ke klien untuk memeriksa apakah koneksi masih aktif.
+
+Di server/klien gRPC default:
+
+Memiliki perilaku yang sama dengan pengaturan terkait pada transport HTTP.
+
+#### ping_timeout [#ping_timeout-1]
+
+Di server/klien gRPC standar:
+
+Batas waktu tunggu aktivitas klien setelah melakukan pemeriksaan keep-alive.
+Jika tidak ada aktivitas yang terdeteksi, koneksi akan ditutup.
+
+Di server/klien gRPC default:
+
+Memiliki perilaku yang sama dengan pengaturan terkait pada transport HTTP.
+
+#### permit_without_stream
+
+Di klien gRPC standar:
+
+Jika diaktifkan, transport klien mengirim ping keep-alive meskipun tidak ada koneksi aktif.
+Jika dinonaktifkan, saat tidak ada koneksi aktif, `idle_timeout` dan `ping_timeout` akan diabaikan dan tidak ada ping keep-alive
+yang dikirim.
+
+Dinonaktifkan secara default.
+
+### HTTPUpgrade
+
+```json
+{
+  "type": "httpupgrade",
+  "host": "",
+  "path": "",
+  "headers": {}
+}
+```
+
+#### host [#host-1]
+
+Domain host.
+
+Server akan memverifikasinya jika tidak kosong.
+
+#### path [#path-2]
+
+Jalur permintaan HTTP.
+
+Server akan memverifikasinya.
+
+#### headers [#headers-2]
+
+Header tambahan pada permintaan HTTP.
+
+Server akan menuliskannya pada respons jika tidak kosong.

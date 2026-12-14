@@ -1,0 +1,201 @@
+---
+title: Trojan
+---
+
+‏Trojan הוא ה-Proxy מבוסס TLS הנפוץ ביותר שפותח בסין. ניתן להשתמש בו בשילובים שונים.
+
+| שילוב פרוטוקול ומימוש                   | מפרט                                                                 | עמיד לזיהוי פסיבי | עמיד לגישוש אקטיבי |
+|-----------------------------------------|----------------------------------------------------------------------|---------------------------|-----------------------|
+| מקורי / trojan-gfw | [trojan-gfw.github.io](https://trojan-gfw.github.io/trojan/protocol) | ✅          | ✅      |
+| מימוש Go בסיסי | /                                                                    | ⚠️          | ✅      |
+| עם תעבורה פרטית של V2Ray | אין הגדרה רשמית                                                 | ⚠️          | ⚠️      |
+| עם uTLS מופעל | אין הגדרה רשמית                                                 | ❓           | ✅      |
+
+## מחולל סיסמאות [#password-generator]
+
+<PasswordGenerator />
+
+## דוגמת שרת [#server-example]
+
+<Tabs items={["עם תעודה מקומית", "עם ACME", "עם ACME ו-Cloudflare API"]}>
+<Tab value="עם תעודה מקומית">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="עם ACME">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="עם ACME ו-Cloudflare API">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## דוגמת לקוח [#client-example]
+
+<Tabs items={["עם תעודה תקפה", "עם תעודה בחתימה עצמית", "התעלמות מאימות התעודה"]}>
+<Tab value="עם תעודה תקפה">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="עם תעודה בחתימה עצמית">
+
+<Callout type="info" title="טיפ">
+
+יש להשתמש בפקודה `sing-box merge` כדי למזג את התצורה ואת התעודה לקובץ אחד.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="התעלמות מאימות התעודה">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

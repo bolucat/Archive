@@ -1,0 +1,56 @@
+---
+title: Tính năng
+---
+
+#### Tùy chọn giao diện
+
+* Luôn bật
+* Bao gồm tất cả mạng (Proxy lưu lượng cho LAN và dịch vụ di động)
+* (Apple tvOS) Nhập hồ sơ từ iPhone/iPad
+
+#### Dịch vụ
+
+SFI/SFM/SFT cho phép bạn chạy sing-box thông qua NetworkExtension với Application Extension hoặc System Extension.
+
+#### TUN
+
+SFI/SFM/SFT cung cấp triển khai TUN không cần đặc quyền thông qua NetworkExtension.
+
+| Tùy chọn inbound TUN            | Khả dụng         | Ghi chú              |
+|-------------------------------|-------------------|-------------------|
+| `interface_name`              | ❌ | Do Darwin quản lý |
+| `inet4_address`               | ✅  | /                 |
+| `inet6_address`               | ✅  | /                 |
+| `mtu`                         | ✅  | /                 |
+| `gso`                         | ❌  | Chưa triển khai   |
+| `auto_route`                  | ✅  | /                 |
+| `strict_route`                | ❌ | Chưa triển khai   |
+| `inet4_route_address`         | ✅  | /                 |
+| `inet6_route_address`         | ✅  | /                 |
+| `inet4_route_exclude_address` | ✅  | /                 |
+| `inet6_route_exclude_address` | ✅  | /                 |
+| `stack`                       | ✅  | /                 |
+| `include_interface`           | ❌ | Chưa triển khai   |
+| `exclude_interface`           | ❌ | Chưa triển khai   |
+| `include_uid`                 | ❌ | Chưa triển khai   |
+| `exclude_uid`                 | ❌ | Chưa triển khai   |
+| `include_android_user`        | ❌ | Chưa triển khai   |
+| `include_package`             | ❌ | Chưa triển khai   |
+| `exclude_package`             | ❌ | Chưa triển khai   |
+| `platform`                    | ✅  | /                 |
+
+| Tùy chọn quy tắc định tuyến/DNS | Khả dụng        | Ghi chú                  |
+|-----------------------|------------------|-----------------------|
+| `process_name`        | ⚠️ | Chỉ hỗ trợ trong phiên bản độc lập cho macOS và phiên bản jailbreak iOS |
+| `process_path`        | ⚠️ | Chỉ hỗ trợ trong phiên bản độc lập cho macOS và phiên bản jailbreak iOS |
+| `process_path_regex`  | ⚠️ | Chỉ hỗ trợ trong phiên bản độc lập cho macOS và phiên bản jailbreak iOS |
+| `package_name`        | ❌ | /                     |
+| `package_name_regex`  | ❌ | /                     |
+| `user`                | ⚠️ | Chỉ hỗ trợ trong phiên bản độc lập cho macOS và phiên bản jailbreak iOS |
+| `user_id`             | ⚠️ | Chỉ hỗ trợ trong phiên bản độc lập cho macOS và phiên bản jailbreak iOS |
+| `wifi_ssid`           | ⚠️ | Chỉ hỗ trợ trên iOS |
+| `wifi_bssid`          | ⚠️ | Chỉ hỗ trợ trên iOS |
+
+### Khác
+
+* Nhật ký sự cố nằm trong `Cài đặt` -> `Xem nhật ký dịch vụ`

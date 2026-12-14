@@ -1,0 +1,510 @@
+---
+title: ക്ലയന്റ്
+---
+
+### ആമുഖം [#introduction]
+
+വളരെക്കാലമായി, ഗ്രാഫിക്കൽ ഓപ്പറേറ്റിംഗ് സിസ്റ്റങ്ങൾക്കുള്ള പ്രോക്സി ക്ലയന്റുകളുടെ ആധുനിക ഉപയോഗവും തത്വങ്ങളും വ്യക്തമായി വിവരിച്ചിട്ടില്ല.
+എന്നിരുന്നാലും, നമുക്ക് അവയെ മൂന്ന് തരങ്ങളായി തരംതിരിക്കാം:
+സിസ്റ്റം പ്രോക്സി, ഫയർവാൾ റീഡയറക്ഷൻ, വെർച്വൽ ഇന്റർഫേസ്.
+
+### സിസ്റ്റം പ്രോക്സി [#system-proxy]
+
+മിക്കവാറും എല്ലാ ഗ്രാഫിക്കൽ എൻവയോൺമെന്റുകളും സിസ്റ്റം-തല പ്രോക്സികളെ പിന്തുണയ്ക്കുന്നു, ഇവ അടിസ്ഥാനപരമായി TCP-യെ മാത്രം പിന്തുണയ്ക്കുന്ന സാധാരണ HTTP പ്രോക്സികളാണ്.
+
+| ഓപ്പറേറ്റിംഗ് സിസ്റ്റം / ഡെസ്ക്ടോപ്പ് എൻവയോൺമെന്റ് | സിസ്റ്റം പ്രോക്സി | ആപ്ലിക്കേഷൻ പിന്തുണ |
+|:---|:---|:---|
+| Windows | ✅ | ✅ |
+| macOS | ✅ | ✅ |
+| GNOME/KDE | ✅ | ✅ |
+| Android | ROOT അല്ലെങ്കിൽ adb (അനുമതി) ആവശ്യമാണ് | ✅ |
+| Android/iOS (sing-box ഗ്രാഫിക്കൽ ക്ലയന്റിനൊപ്പം) | `tun.platform.http_proxy` വഴി | ✅ |
+
+ഏറ്റവും അറിയപ്പെടുന്ന പ്രോക്സി രീതികളിലൊന്നായ ഇതിന് നിരവധി പോരായ്മകളുണ്ട്:
+HTTP അടിസ്ഥാനമാക്കാത്ത പല TCP ക്ലയന്റുകളും സിസ്റ്റം പ്രോക്സി പരിശോധിക്കുകയും ഉപയോഗിക്കുകയും ചെയ്യുന്നില്ല.
+കൂടാതെ, UDP, ICMP ട്രാഫിക്കുകൾ പ്രോക്സി ബൈപാസ് ചെയ്യുന്നു.
+
+<Mermaid chart={`flowchart LR
+    dns[DNS അന്വേഷണം] -- HTTP അഭ്യർത്ഥനയാണോ? --> proxy[HTTP പ്രോക്സി]
+    dns --> leak[ചോർച്ച]
+    tcp[TCP കണക്ഷൻ] -- HTTP അഭ്യർത്ഥനയാണോ? --> proxy
+    tcp -- HTTP CONNECT പരിശോധിച്ച് ഉപയോഗിക്കുന്നുണ്ടോ? --> proxy
+    tcp --> leak
+    udp[UDP പാക്കറ്റ്] --> leak`} />
+
+### ഫയർവാൾ റീഡയറക്ഷൻ [#firewall-redirection]
+
+ഇത്തരത്തിലുള്ള ഉപയോഗം സാധാരണയായി ഓപ്പറേറ്റിംഗ് സിസ്റ്റം നൽകുന്ന ഫയർവാൾ അല്ലെങ്കിൽ ഹുക്ക് ഇന്റർഫേസിനെ ആശ്രയിച്ചിരിക്കുന്നു, ഉദാഹരണത്തിന് Windows-ന്റെ WFP, Linux-ന്റെ redirect, TProxy, eBPF, macOS-ന്റെ pf എന്നിവ.
+ഇത് അനാവശ്യമായി ഇടപെടുന്നതും കോൺഫിഗർ ചെയ്യാൻ പ്രയാസമുള്ളതുമാണെങ്കിലും, സോഫ്റ്റ്‌വെയറിൽ അത് അടിച്ചേൽപ്പിക്കുന്ന കുറഞ്ഞ സാങ്കേതിക ആവശ്യകതകൾ കാരണം V2Ray പോലുള്ള അമേച്വർ ഓപ്പൺ സോഴ്സ് പ്രോക്സി പ്രോജക്റ്റുകളുടെ കമ്മ്യൂണിറ്റിയിൽ ഇത് ഇപ്പോഴും ജനപ്രിയമാണ്.
+
+### വെർച്വൽ ഇന്റർഫേസ് [#virtual-interface]
+
+എല്ലാ L2/L3 പ്രോക്സികളും (ഗൗരവമായി നിർവചിക്കപ്പെട്ട VPN-കൾ, ഉദാഹരണത്തിന് OpenVPN, WireGuard) വെർച്വൽ നെറ്റ്‌വർക്ക് ഇന്റർഫേസുകളെ അടിസ്ഥാനമാക്കിയുള്ളതാണ്, കൂടാതെ Android, iOS പോലുള്ള മൊബൈൽ പ്ലാറ്റ്‌ഫോമുകളിൽ എല്ലാ L4 പ്രോക്സികൾക്കും VPN-കളായി പ്രവർത്തിക്കാനുള്ള ഏക മാർഗ്ഗവും ഇതാണ്.
+
+സുതാര്യ പ്രോക്സിയിംഗ് നടത്തുന്നതിനുള്ള ഏറ്റവും യുക്തിസഹമായ രീതിയായി sing-box, clash-premium-ന്റെ TUN ഇൻബൗണ്ട് (L3-ൽ നിന്ന് L4-ലേക്കുള്ള പരിവർത്തനം) പാരമ്പര്യമായി സ്വീകരിച്ച് വികസിപ്പിക്കുന്നു.
+
+<Mermaid chart={`flowchart TB
+    packet[IP പാക്കറ്റ്]
+    packet --> windows[Windows / macOS]
+    packet --> linux[Linux]
+    tun[TUN ഇന്റർഫേസ്]
+    windows -. റൂട്ട് .-> tun
+    linux -. iproute2 റൂട്ട്/നിയമം .-> tun
+    tun --> stack[sing-tun TCP/IP സ്റ്റാക്ക്]
+    assemble([L3 മുതൽ L4 വരെ അസംബിൾ])
+    stack --> assemble
+    assemble --> conn[TCP, UDP കണക്ഷനുകൾ]
+    conn --> router[sing-box റൂട്ടർ]
+    router --> direct[ഡയറക്ട് ഔട്ട്‌ബൗണ്ട്]
+    router --> proxy[പ്രോക്സി ഔട്ട്‌ബൗണ്ടുകൾ]
+    router -- DNS ഹൈജാക്ക് --> dns_out[DNS ഔട്ട്‌ബൗണ്ട്]
+    dns_out --> dns_router[DNS റൂട്ടർ]
+    dns_router --> router
+    direct --> adi([ഓട്ടോ ഡിറ്റക്റ്റ് ഇന്റർഫേസ്])
+    proxy --> adi
+    adi --> default[സിസ്റ്റത്തിലെ ഡിഫോൾട്ട് നെറ്റ്‌വർക്ക് ഇന്റർഫേസ്]
+    default --> destination[ലക്ഷ്യസ്ഥാന സെർവർ]
+    default --> proxy_server[പ്രോക്സി സെർവർ]
+    proxy_server --> destination`} />
+
+## ഉദാഹരണങ്ങൾ [#examples]
+
+### ചൈനീസ് ഉപയോക്താക്കൾക്കുള്ള അടിസ്ഥാന TUN ഉപയോഗം [#basic-tun-usage-for-chinese-users]
+
+<Tabs items={["IPv4 മാത്രം", "IPv4-ഉം IPv6-ഉം", "FakeIP"]}>
+<Tab value="IPv4 മാത്രം">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "udp",
+        "server": "223.5.5.5"
+      }
+    ],
+    "strategy": "ipv4_only"
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.19.0.1/30"],
+      "auto_route": true,
+      // "auto_redirect": true, // Linux-ൽ
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    // ...
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "default_domain_resolver": "local",
+    "auto_detect_interface": true
+  }
+}
+```
+
+</Tab>
+<Tab value="IPv4-ഉം IPv6-ഉം">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "udp",
+        "server": "223.5.5.5"
+      }
+    ]
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.19.0.1/30", "fdfe:dcba:9876::1/126"],
+      "auto_route": true,
+      // "auto_redirect": true, // Linux-ൽ
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    // ...
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "default_domain_resolver": "local",
+    "auto_detect_interface": true
+  }
+}
+```
+
+</Tab>
+<Tab value="FakeIP">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "udp",
+        "server": "223.5.5.5"
+      },
+      {
+        "tag": "remote",
+        "type": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "remote"
+      }
+    ],
+    "independent_cache": true
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.19.0.1/30","fdfe:dcba:9876::1/126"],
+      "auto_route": true,
+      // "auto_redirect": true, // Linux-ൽ
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    // ...
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "default_domain_resolver": "local",
+    "auto_detect_interface": true
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### ചൈനീസ് ഉപയോക്താക്കൾക്കുള്ള ട്രാഫിക് ബൈപാസ് ഉപയോഗം [#traffic-bypass-usage-for-chinese-users]
+
+<Tabs items={["DNS നിയമങ്ങൾ", "റൂട്ട് നിയമങ്ങൾ"]}>
+<Tab value="DNS നിയമങ്ങൾ">
+
+<Tabs items={["DNS ചോർച്ചകളോടെ", "DNS ചോർച്ചകളില്ലാതെ, പക്ഷേ വേഗത കുറവ്"]}>
+<Tab value="DNS ചോർച്ചകളോടെ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "https",
+        "server": "223.5.5.5"
+      }
+    ],
+    "rules": [
+      {
+        "rule_set": "geosite-geolocation-cn",
+        "server": "local"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "rule_set": "geosite-geolocation-!cn",
+            "invert": true
+          },
+          {
+            "rule_set": "geoip-cn"
+          }
+        ],
+        "server": "local"
+      }
+    ]
+  },
+  "route": {
+    "default_domain_resolver": "local",
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-!cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-!cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    },
+    "clash_api": {
+      "default_mode": "Enhanced"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="DNS ചോർച്ചകളില്ലാതെ, പക്ഷേ വേഗത കുറവ്">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "https",
+        "server": "223.5.5.5"
+      }
+    ],
+    "rules": [
+      {
+        "rule_set": "geosite-geolocation-cn",
+        "server": "local"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "rule_set": "geosite-geolocation-!cn",
+            "invert": true
+          },
+          {
+            "rule_set": "geoip-cn"
+          }
+        ],
+        "server": "google",
+        "client_subnet": "114.114.114.114/24" // ചൈനയിലെ ഏതെങ്കിലും ക്ലയന്റിന്റെ IP വിലാസം
+      }
+    ]
+  },
+  "route": {
+    "default_domain_resolver": "local",
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-!cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-!cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    },
+    "clash_api": {
+      "default_mode": "Enhanced"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="റൂട്ട് നിയമങ്ങൾ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "protocol": "dns"
+          },
+          {
+            "port": 53
+          }
+        ],
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "port": 853
+          },
+          {
+            "network": "udp",
+            "port": 443
+          },
+          {
+            "protocol": "stun"
+          }
+        ],
+        "action": "reject"
+      },
+      {
+        "rule_set": "geosite-geolocation-cn",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "rule_set": "geoip-cn"
+          },
+          {
+            "rule_set": "geosite-geolocation-!cn",
+            "invert": true
+          }
+        ],
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-!cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-!cn.srs"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

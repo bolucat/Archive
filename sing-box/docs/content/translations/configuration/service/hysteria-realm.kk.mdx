@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+Hysteria Realm – Hysteria2 NAT өтуіне арналған кездесу қызметі.
+
+NAT артындағы Hysteria2 серверлері кіріс қосылымдағы [`realm`](/configuration/inbound/hysteria2/#realm) өрісі арқылы realm қызметіне тіркеледі, ал клиенттер шығыс қосылымдағы [`realm`](/configuration/outbound/hysteria2/#realm) өрісі арқылы оларға realm арқылы қосылады.
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // Listen өрістері
+
+  "tls": {},
+
+  ... // HTTP2 өрістері
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### Listen өрістері [#listen-fields]
+
+Толығырақ: [Listen өрістері](/configuration/shared/listen/).
+
+### HTTP2 өрістері [#http2-fields]
+
+Толығырақ: [HTTP2 өрістері](/configuration/shared/http2/).
+
+### Өрістер [#fields]
+
+#### tls
+
+TLS конфигурациясы; қараңыз: [TLS](/configuration/shared/tls/#inbound).
+
+Бапталған кезде realm TLS арқылы HTTP/2, әйтпесе кәдімгі HTTP/1.1 ұсынады.
+
+#### users
+
+**Міндетті**
+
+Рұқсат етілген пайдаланушылар.
+
+#### users.name
+
+**Міндетті**
+
+Пайдаланушы аты; журналдарда және квота кілті ретінде қолданылады.
+
+#### users.token
+
+**Міндетті**
+
+Hysteria2 кіріс және шығыс қосылымдары `Authorization: Bearer <token>` арқылы ұсынатын Bearer токені.
+
+#### users.max_realms
+
+Осы пайдаланушы бір уақытта иелене алатын realm слоттарының ең үлкен саны.

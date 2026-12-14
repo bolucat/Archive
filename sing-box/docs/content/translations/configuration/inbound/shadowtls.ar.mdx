@@ -1,0 +1,107 @@
+---
+title: ShadowTLS
+---
+
+<Callout type="info" title="التغييرات في sing-box 1.12.0">
+
+- ➕ [wildcard_sni](#wildcard_sni)
+
+</Callout>
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-in",
+
+  ... // حقول الاستماع
+
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "handshake": {
+    "server": "google.com",
+    "server_port": 443,
+    
+    ... // حقول الاتصال
+  },
+  "handshake_for_server_name": {
+    "example.com": {
+      "server": "example.com",
+      "server_port": 443,
+
+      ... // حقول الاتصال
+    }
+  },
+  "strict_mode": false,
+  "wildcard_sni": ""
+}
+```
+
+### حقول الاستماع [#listen-fields]
+
+راجع [حقول الاستماع](/configuration/shared/listen/) للتفاصيل.
+
+### الحقول [#fields]
+
+#### version
+
+إصدار بروتوكول ShadowTLS.
+
+| القيمة        | إصدار البروتوكول                                                                        |
+|---------------|-----------------------------------------------------------------------------------------|
+| `1` (افتراضي) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2`           | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3`           | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+كلمة مرور ShadowTLS.
+
+متاح فقط في الإصدار 2 من بروتوكول ShadowTLS.
+
+#### users
+
+مستخدمو ShadowTLS.
+
+متاح فقط في الإصدار 3 من بروتوكول ShadowTLS.
+
+#### handshake
+
+**مطلوب**
+
+عندما يُضبط `wildcard_sni` على `all`، يكون عنوان الخادم اختياريًا.
+
+عنوان خادم المصافحة و[حقول الاتصال](/configuration/shared/dial/).
+
+#### handshake_for_server_name
+
+عنوان خادم المصافحة و[حقول الاتصال](/configuration/shared/dial/) لاسم خادم محدد.
+
+متاح فقط في الإصدارين 2/3 من بروتوكول ShadowTLS.
+
+#### strict_mode
+
+الوضع الصارم لـ ShadowTLS.
+
+متاح فقط في الإصدار 3 من بروتوكول ShadowTLS.
+
+#### wildcard_sni
+
+وضع SNI الشامل (wildcard) لـ ShadowTLS.
+
+القيم المتاحة هي:
+
+* `off`: (افتراضي) معطّل.
+* `authed`: ستتم الكتابة فوق وجهة الاتصالات المصادَق عليها إلى `(servername):443`
+* `all`: ستتم الكتابة فوق وجهة جميع الاتصالات إلى `(servername):443`
+
+بالإضافة إلى ذلك، لا تتأثر الاتصالات المطابقة لـ `handshake_for_server_name`.
+
+متاح فقط في الإصدار 3 من بروتوكول ShadowTLS.

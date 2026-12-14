@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // Dial-Felder
+}
+```
+
+<Callout type="info">
+
+Eingebettetes Tor ist standardmäßig nicht enthalten, siehe [Installation](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Felder [#fields]
+
+#### executable_path
+
+Der Pfad zur ausführbaren Tor-Datei.
+
+Wenn gesetzt, wird das eingebettete Tor ignoriert.
+
+#### extra_args
+
+Liste zusätzlicher Argumente, die der Tor-Instanz beim Start übergeben werden.
+
+#### data_directory
+
+**Empfohlen**
+
+Das Datenverzeichnis von Tor.
+
+Wenn nicht angegeben, ist jeder Start sehr langsam.
+
+#### torrc
+
+Map mit torrc-Optionen.
+
+Details findest du unter [tor(1)](https://linux.die.net/man/1/tor).
+
+### Dial-Felder [#dial-fields]
+
+Details findest du unter [Dial-Felder](/configuration/shared/dial/).

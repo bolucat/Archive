@@ -1,0 +1,66 @@
+---
+title: USB/IP klijent
+---
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+Usluga USB/IP klijent uvozi udaljene USB uređaje putem protokola [USB/IP](https://usbip.sourceforge.net/),
+koje izvozi [USB/IP poslužitelj](/configuration/service/usbip-server/).
+
+Dostupno na sustavima Linux, Windows i macOS (macOS zahtijeva kompilaciju uz CGO). Nije dostupno na sustavu iOS.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "usbip-client",
+
+  ... // Polja za povezivanje
+
+  "server": "",
+  "server_port": 0,
+  "devices": []
+}
+```
+
+### Polja za povezivanje [#dial-fields]
+
+Pojedinosti potražite u [Polja za povezivanje](/configuration/shared/dial/).
+
+Učinak ima samo polje `detour`.
+
+### Polja [#fields]
+
+#### server
+
+**Obavezno**
+
+Adresa udaljene usluge `usbip-server`.
+
+#### server_port
+
+Port udaljene usluge `usbip-server`. Zadano `3240`.
+
+#### devices
+
+Popis pravila za odabir udaljenih uređaja koje treba uvesti. Ako je prazan, uvoze se svi izvezeni uređaji.
+
+Format objekta:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Polja objekta:
+
+- `bus_id`: ID USB sabirnice, npr. `1-2`.
+- `vendor_id`: ID proizvođača USB uređaja kao broj.
+- `product_id`: ID proizvoda USB uređaja kao broj.
+- `serial`: Serijski broj uređaja.
+
+Unutar jednog objekta sva navedena polja moraju se podudarati; više objekata kombinira se kao unija. Obavezno je barem jedno polje.

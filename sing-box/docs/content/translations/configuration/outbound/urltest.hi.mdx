@@ -1,0 +1,53 @@
+---
+title: URLTest
+---
+
+### संरचना [#structure]
+
+```json
+{
+  "type": "urltest",
+  "tag": "auto",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "url": "",
+  "interval": "",
+  "tolerance": 0,
+  "idle_timeout": "",
+  "interrupt_exist_connections": false
+}
+```
+
+### फ़ील्ड [#fields]
+
+#### outbounds
+
+**ज़रूरी**
+
+परीक्षण के लिए आउटबाउंड टैग की सूची।
+
+#### url
+
+परीक्षण करने के लिए URL। खाली होने पर `https://www.gstatic.com/generate_204` इस्तेमाल होगा।
+
+#### interval
+
+परीक्षण अंतराल। खाली होने पर `3m` इस्तेमाल होगा।
+
+#### tolerance
+
+मिलीसेकंड में परीक्षण सहनशीलता। खाली होने पर `50` इस्तेमाल होगा।
+
+#### idle_timeout
+
+निष्क्रिय टाइमआउट। खाली होने पर `30m` इस्तेमाल होगा।
+
+#### interrupt_exist_connections
+
+चुना गया आउटबाउंड बदलने पर मौजूदा कनेक्शन रोकें।
+
+इस सेटिंग से केवल इनबाउंड कनेक्शन प्रभावित होते हैं, आंतरिक कनेक्शन हमेशा रोके जाएँगे।

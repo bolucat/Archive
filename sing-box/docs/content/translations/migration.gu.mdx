@@ -1,0 +1,1679 @@
+---
+title: સ્થાનાંતરણ
+---
+
+## 1.15.0
+
+### TUN સ્ટૅક સ્થાનાંતરિત કરો [#migrate-tun-stack]
+
+1.15.0થી, sing-tun પોતાનો TCP/IP સ્ટૅક વાપરે છે, જેમાં મહત્તમ પ્રદર્શન, ઊર્જા કાર્યક્ષમતા અને મેમરી વપરાશમાં
+અગાઉના તમામ અમલીકરણો કરતાં નોંધપાત્ર સુધારા છે.
+તેનો ઉપયોગ કરવા `stack` વિકલ્પ દૂર કરો.
+
+`stack` વિકલ્પ sing-box 1.15.0માં નાપસંદ છે અને sing-box 1.17.0માં દૂર કરવામાં આવશે.
+
+`with_gvisor` [બિલ્ડ ટૅગ](/installation/build-from-source/#build-tags) હવે ડિફૉલ્ટ રીતે સમાવેલ નથી;
+તેના વિના `gvisor` અથવા `mixed` કન્ફિગર કરવાથી નાપસંદગીની ચેતવણી આવે છે અને sing-tunના પોતાના TCP/IP સ્ટૅક પર ફૉલબૅક થાય છે.
+
+<Tabs items={["નાપસંદ", "સ્થાનાંતરિત"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"],
+      "stack": "system"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="સ્થાનાંતરિત">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.14.0
+
+### macOS સ્ટેન્ડઅલોન ક્લાયન્ટ ડેટા સ્થાનાંતરિત કરો [#migrate-the-macos-standalone-client-data]
+
+Apple પ્લેટફૉર્મ ક્લાયન્ટ્સ નવા Apple ડેવલપર ખાતા પર સ્થાનાંતરિત થયાં છે, તેથી macOS સ્ટેન્ડઅલોન ક્લાયન્ટ
+એક નવી ઍપ્લિકેશન છે, અને પ્રોફાઇલ્સ તથા સેટિંગ્સ આપમેળે વારસામાં મળતાં નથી.
+
+sing-box 1.14.0-rc.2 અથવા ત્યારબાદનું શરૂ કરતાં પહેલાં, નીચેના કમાન્ડ્સ દ્વારા તેમને સ્થાનાંતરિત કરી શકાય છે :
+
+```bash
+mv ~/Library/Group\ Containers/287TTNZF8L.io.nekohasekai.sfavt \
+  ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+```
+
+જો તમે આ કમાન્ડના પહેલાના વર્ઝન દ્વારા પહેલેથી જ સ્થાનાંતરિત કરી લીધું હોય અને સ્ટાર્ટઅપ સમયે પરવાનગીનો પ્રૉમ્પ્ટ
+દેખાય, તો નીચેના કમાન્ડ્સ ચલાવો અને ઍપ્લિકેશન પુનઃશરૂ કરો :
+
+```bash
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+tccutil reset All io.nekohasekai.sfamt.standalone
+```
+
+### ઇનલાઇન ACMEને પ્રમાણપત્ર પ્રદાતામાં સ્થાનાંતરિત કરો [#migrate-inline-acme-to-certificate-provider]
+
+TLSમાં ઇનલાઇન ACME વિકલ્પો નાપસંદ છે અને તેને પ્રમાણપત્ર પ્રદાતાઓ દ્વારા બદલી શકાય છે.
+
+મોટાભાગનાં `tls.acme` ફીલ્ડ્સને કોઈ ફેરફાર વિના ACME પ્રમાણપત્ર પ્રદાતામાં ખસેડી શકાય છે.
+sing-box 1.14.0માં નવાં ઉમેરાયેલાં ફીલ્ડ્સ માટે [ACME](/configuration/shared/certificate-provider/acme/) જુઓ.
+
+<Callout type="info" title="સંદર્ભો">
+
+[TLS](/configuration/shared/tls/#certificate_provider) /
+[પ્રમાણપત્ર પ્રદાતા](/configuration/shared/certificate-provider/)
+
+</Callout>
+
+<Tabs items={["નાપસંદ", "ઇનલાઇન", "સામાન્ય"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "acme": {
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ઇનલાઇન">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": {
+          "type": "acme",
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="સામાન્ય">
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "acme",
+      "tag": "my-cert",
+      "domain": ["example.com"],
+      "email": "admin@example.com"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": "my-cert"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+### ઍડ્રેસ ફિલ્ટર ફીલ્ડ્સને પ્રતિસાદ મૅચિંગમાં સ્થાનાંતરિત કરો [#migrate-address-filter-fields-to-response-matching]
+
+DNS નિયમોમાં જૂનાં ઍડ્રેસ ફિલ્ટર ફીલ્ડ્સ (`match_response` વિના `ip_cidr`, `ip_is_private`),
+તેમજ જૂની `rule_set_ip_cidr_accept_empty` DNS નિયમ આઇટમ નાપસંદ છે. જ્યારે DNS નિયમો sing-box 1.14.0માં ઉમેરાયેલી સુવિધાઓ,
+જેમ કે `evaluate`, `match_response` અથવા `ip_version` વાપરે છે, ત્યારે `match_response` વિના માત્ર `ip_cidr` આઇટમ્સ ધરાવતા
+નિયમ સેટ (ઉદાહરણ તરીકે, GeoIP નિયમ સેટ)નો સંદર્ભ આપતો DNS નિયમ પણ સ્ટાર્ટઅપ સમયે અસ્વીકારવામાં આવે છે.
+
+sing-box 1.14.0માં, DNS પ્રતિસાદ મેળવવા માટે [`evaluate`](/configuration/dns/rule_action/#evaluate) ઍક્શન વાપરો,
+પછી `match_response` વડે તેની સામે સ્પષ્ટ રીતે મૅચ કરો.
+
+<Callout type="info" title="સંદર્ભો">
+
+[DNS નિયમ](/configuration/dns/rule/) /
+[DNS નિયમ ઍક્શન](/configuration/dns/rule_action/#evaluate)
+
+</Callout>
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "action": "evaluate",
+        "server": "remote"
+      },
+      {
+        "match_response": true,
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### સ્વતંત્ર DNS કૅશ સ્થાનાંતરિત કરો [#migrate-independent-dns-cache]
+
+`independent_cache` નાપસંદ છે, ફીલ્ડ દૂર કરો.
+
+<Callout type="info" title="સંદર્ભો">
+
+[DNS](/configuration/dns/)
+
+</Callout>
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "dns": {
+    "independent_cache": true
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "dns": {}
+}
+```
+
+</Tab>
+</Tabs>
+
+### store_rdrc સ્થાનાંતરિત કરો [#migrate-store_rdrc]
+
+`store_rdrc` નાપસંદ છે અને તેને `store_dns` દ્વારા બદલી શકાય છે,
+જે સમગ્ર DNS કૅશને કૅશ ફાઇલમાં સાચવે છે.
+
+<Callout type="info" title="સંદર્ભો">
+
+[કૅશ ફાઇલ](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_dns": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### DNS નિયમોમાં ip_version અને query_type વર્તણૂકમાં ફેરફારો [#ip_version-and-query_type-behavior-changes-in-dns-rules]
+
+sing-box 1.14.0માં, DNS નિયમોમાં [`ip_version`](/configuration/dns/rule/#ip_version) અને
+[`query_type`](/configuration/dns/rule/#query_type) તથા સંદર્ભિત નિયમ સેટ્સમાં
+[`query_type`](/configuration/rule-set/headless-rule/#query_type)ની વર્તણૂક બે રીતે બદલાય છે.
+
+પહેલું, હવે આ ફીલ્ડ્સ ત્યારે પણ અમલમાં આવે છે જ્યારે કોઈ DNS નિયમ કોઈ ચોક્કસ DNS સર્વરને લક્ષ્ય ન બનાવતા
+આંતરિક ડોમેન રિઝોલ્યુશનમાંથી મૅચ થાય છે, જેમ કે `server` સેટ કર્યા વિના
+[`resolve`](/configuration/route/rule_action/#resolve) રૂટ નિયમ ઍક્શન.
+
+બીજું, DNS નિયમમાં `ip_version` અથવા `query_type` સેટ કરવું, અથવા `query_type` ધરાવતા નિયમ સેટનો સંદર્ભ આપવો,
+હવે સમાન DNS કન્ફિગરેશનમાં DNS નિયમોનાં જૂનાં ઍડ્રેસ ફિલ્ટર ફીલ્ડ્સ, જૂના `strategy` DNS નિયમ ઍક્શન વિકલ્પ,
+અથવા જૂની `rule_set_ip_cidr_accept_empty` DNS નિયમ આઇટમ સાથે સુસંગત નથી. આવું કન્ફિગરેશન સ્ટાર્ટઅપ સમયે અસ્વીકારવામાં આવશે.
+આ ફીલ્ડ્સને ઍડ્રેસ-આધારિત ફિલ્ટરિંગ સાથે જોડવા માટે, [`evaluate`](/configuration/dns/rule_action/#evaluate) ઍક્શન અને
+[`match_response`](/configuration/dns/rule/#match_response) દ્વારા પ્રતિસાદ મૅચિંગમાં સ્થાનાંતરિત કરો,
+[ઍડ્રેસ ફિલ્ટર ફીલ્ડ્સને પ્રતિસાદ મૅચિંગમાં સ્થાનાંતરિત કરો](#migrate-address-filter-fields-to-response-matching) જુઓ.
+
+<Callout type="info" title="સંદર્ભો">
+
+[DNS નિયમ](/configuration/dns/rule/) /
+[હેડલેસ નિયમ](/configuration/rule-set/headless-rule/) /
+[રૂટ નિયમ ઍક્શન](/configuration/route/rule_action/#resolve)
+
+</Callout>
+
+## 1.12.0
+
+### નવાં DNS સર્વર ફૉર્મેટ્સમાં સ્થાનાંતરિત કરો [#migrate-to-new-dns-server-formats]
+
+વધુ સારા પ્રદર્શન અને સ્કેલેબિલિટી માટે DNS સર્વર્સને રિફૅક્ટર કરવામાં આવ્યાં છે.
+
+<Callout type="info" title="સંદર્ભો">
+
+[DNS સર્વર](/configuration/dns/server/) /
+[જૂનું DNS સર્વર](/configuration/dns/server/legacy/)
+
+</Callout>
+
+<Tabs items={["લોકલ", "TCP", "UDP", "TLS", "HTTPS", "QUIC", "HTTP3", "DHCP", "FakeIP", "RCode", "ડોમેન ઍડ્રેસ ધરાવતાં સર્વર્સ", "સ્ટ્રેટેજી ધરાવતાં સર્વર્સ", "ક્લાયન્ટ સબનેટ ધરાવતાં સર્વર્સ"]}>
+<Tab value="લોકલ">
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TCP">
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tcp://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tcp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="UDP">
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TLS">
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tls://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTPS">
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="QUIC">
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "quic://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "quic",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTP3">
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "h3://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DHCP">
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "dhcp://auto"
+      },
+      {
+        "address": "dhcp://en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+      },
+      {
+        "type": "dhcp",
+        "interface": "en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="FakeIP">
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "address": "fakeip",
+        "tag": "fakeip"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ],
+    "fakeip": {
+      "enabled": true,
+      "inet4_range": "198.18.0.0/15",
+      "inet6_range": "2001:2::/48"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "fakeip",
+        "tag": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="RCode">
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "rcode://refused"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "domain": [
+          "example.com"
+        ],
+        // અન્ય નિયમો
+
+        "action": "predefined",
+        "rcode": "REFUSED"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="ડોમેન ઍડ્રેસ ધરાવતાં સર્વર્સ">
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://dns.google/dns-query",
+        "address_resolver": "google"
+      },
+      {
+        "tag": "google",
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "dns.google",
+        "domain_resolver": "google"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="સ્ટ્રેટેજી ધરાવતાં સર્વર્સ">
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1",
+        "strategy": "ipv4_only"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "strategy": "ipv4_only"
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="ક્લાયન્ટ સબનેટ ધરાવતાં સર્વર્સ">
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### આઉટબાઉન્ડ DNS નિયમ આઇટમ્સને ડોમેન રિઝોલ્વરમાં સ્થાનાંતરિત કરો [#migrate-outbound-dns-rule-items-to-domain-resolver]
+
+જૂના આઉટબાઉન્ડ DNS નિયમો નાપસંદ છે અને તેને નવા ડોમેન રિઝોલ્વર વિકલ્પો દ્વારા બદલી શકાય છે.
+
+<Callout type="info" title="સંદર્ભો">
+
+[DNS નિયમ](/configuration/dns/rule/#outbound) /
+[ડાયલ ફીલ્ડ્સ](/configuration/shared/dial/#domain_resolver) /
+[રૂટ](/configuration/route/#default_domain_resolver)
+
+</Callout>
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local",
+        "tag": "local"
+      }
+    ],
+    "rules": [
+      {
+        "outbound": "any",
+        "server": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "rewrite_ttl": 60,
+        "client_subnet": "1.1.1.1"
+      },
+      // અથવા "domain_resolver": "local",
+    }
+  ],
+
+  // અથવા
+
+  "route": {
+    "default_domain_resolver": {
+      "server": "local",
+      "rewrite_ttl": 60,
+      "client_subnet": "1.1.1.1"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### આઉટબાઉન્ડ ડોમેન સ્ટ્રેટેજી વિકલ્પને ડોમેન રિઝોલ્વરમાં સ્થાનાંતરિત કરો [#migrate-outbound-domain-strategy-option-to-domain-resolver]
+
+<Callout type="info" title="સંદર્ભો">
+
+[ડાયલ ફીલ્ડ્સ](/configuration/shared/dial/#domain_strategy)
+
+</Callout>
+
+ડાયલ ફીલ્ડ્સમાં `domain_strategy` વિકલ્પ નાપસંદ કરવામાં આવ્યો છે અને તેને નવા ડોમેન રિઝોલ્વર વિકલ્પથી બદલી શકાય છે.
+
+નોંધ લો કે sing-box 1.12માં રજૂ થયેલાં કેટલાંક નવાં DNS સર્વર્સ દ્વારા ડાયલ ફીલ્ડ્સના ઉપયોગને કારણે,
+કેટલાક લોકો ભૂલથી માને છે કે `domain_strategy` એ જૂનાં DNS સર્વર્સની જેવી જ સુવિધા છે.
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_strategy": "prefer_ipv4",
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+ {
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "strategy": "prefer_ipv4"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.11.0
+
+### જૂનાં ખાસ આઉટબાઉન્ડ્સને નિયમ ઍક્શન્સમાં સ્થાનાંતરિત કરો [#migrate-legacy-special-outbounds-to-rule-actions]
+
+જૂનાં ખાસ આઉટબાઉન્ડ્સ નાપસંદ છે અને તેને નિયમ ઍક્શન્સ દ્વારા બદલી શકાય છે.
+
+<Callout type="info" title="સંદર્ભો">
+
+[નિયમ ઍક્શન](/configuration/route/rule_action/) / 
+[Block](/configuration/outbound/block/) / 
+[DNS](/configuration/outbound/dns/)
+
+</Callout>
+
+<Tabs items={["Block", "DNS"]}>
+<Tab value="Block">
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "block",
+      "tag": "block"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "outbound": "block"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "action": "reject"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DNS">
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "inbound": [
+    {
+      ...,
+
+      "sniff": true
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "dns",
+      "type": "dns"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "protocol": "dns",
+        "outbound": "dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### જૂનાં ઇનબાઉન્ડ ફીલ્ડ્સને નિયમ ઍક્શન્સમાં સ્થાનાંતરિત કરો [#migrate-legacy-inbound-fields-to-rule-actions]
+
+ઇનબાઉન્ડ ફીલ્ડ્સ નાપસંદ છે અને તેને નિયમ ઍક્શન્સ દ્વારા બદલી શકાય છે.
+
+<Callout type="info" title="સંદર્ભો">
+
+[લિસન ફીલ્ડ્સ](/configuration/shared/listen/) /
+[નિયમ](/configuration/route/rule/) / 
+[નિયમ ઍક્શન](/configuration/route/rule_action/) / 
+[DNS નિયમ](/configuration/dns/rule/) / 
+[DNS નિયમ ઍક્શન](/configuration/dns/rule_action/)
+
+</Callout>
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "sniff": true,
+      "sniff_timeout": "1s",
+      "domain_strategy": "prefer_ipv4"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "in"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": "in",
+        "action": "resolve",
+        "strategy": "prefer_ipv4"
+      },
+      {
+        "inbound": "in",
+        "action": "sniff",
+        "timeout": "1s"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### ગંતવ્ય ઓવરરાઇડ ફીલ્ડ્સને રૂટ વિકલ્પોમાં સ્થાનાંતરિત કરો [#migrate-destination-override-fields-to-route-options]
+
+ડાયરેક્ટ આઉટબાઉન્ડમાં ગંતવ્ય ઓવરરાઇડ ફીલ્ડ્સ નાપસંદ છે અને તેને રૂટ વિકલ્પો દ્વારા બદલી શકાય છે.
+
+<Callout type="info" title="સંદર્ભો">
+
+[નિયમ ઍક્શન](/configuration/route/rule_action/) /
+[ડાયરેક્ટ](/configuration/outbound/direct/)
+
+</Callout>
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "override_address": "1.1.1.1",
+      "override_port": 443
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "route-options", // અથવા route
+        "override_address": "1.1.1.1",
+        "override_port": 443
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### WireGuard આઉટબાઉન્ડને એન્ડપોઇન્ટમાં સ્થાનાંતરિત કરો [#migrate-wireguard-outbound-to-endpoint]
+
+WireGuard આઉટબાઉન્ડ નાપસંદ છે અને તેને એન્ડપોઇન્ટ દ્વારા બદલી શકાય છે.
+
+<Callout type="info" title="સંદર્ભો">
+
+[એન્ડપોઇન્ટ](/configuration/endpoint/) /
+[WireGuard એન્ડપોઇન્ટ](/configuration/endpoint/wireguard/) /
+[WireGuard આઉટબાઉન્ડ](/configuration/outbound/wireguard/)
+
+</Callout>
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "wireguard",
+      "tag": "wg-out",
+
+      "server": "127.0.0.1",
+      "server_port": 10001,
+      "system_interface": true,
+      "gso": true,
+      "interface_name": "wg0",
+      "local_address": [
+        "10.0.0.1/32"
+      ],
+      "private_key": "<private_key>",
+      "peer_public_key": "<peer_public_key>",
+      "pre_shared_key": "<pre_shared_key>",
+      "reserved": [0, 0, 0],
+      "mtu": 1408
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "wireguard",
+      "tag": "wg-ep",
+      "system": true,
+      "name": "wg0",
+      "mtu": 1408,
+      "address": [
+        "10.0.0.2/32"
+      ],
+      "private_key": "<private_key>",
+      "listen_port": 10000,
+      "peers": [
+        {
+          "address": "127.0.0.1",
+          "port": 10001,
+          "public_key": "<peer_public_key>",
+          "pre_shared_key": "<pre_shared_key>",
+          "allowed_ips": [
+            "0.0.0.0/0"
+          ],
+          "persistent_keepalive_interval": 30,
+          "reserved": [0, 0, 0]
+        }
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.10.0
+
+### TUN ઍડ્રેસ ફીલ્ડ્સ વિલીન કરવામાં આવ્યાં છે [#tun-address-fields-are-merged]
+
+`inet4_address` અને `inet6_address`ને `address`માં વિલીન કરવામાં આવ્યાં છે,
+`inet4_route_address` અને `inet6_route_address`ને `route_address`માં વિલીન કરવામાં આવ્યાં છે,
+`inet4_route_exclude_address` અને `inet6_route_exclude_address`ને `route_exclude_address`માં વિલીન કરવામાં આવ્યાં છે.
+
+<Callout type="info" title="સંદર્ભો">
+
+[TUN](/configuration/inbound/tun/)
+
+</Callout>
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "inet4_address": "172.19.0.1/30",
+      "inet6_address": "fdfe:dcba:9876::1/126",
+      "inet4_route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1"
+      ],
+      "inet6_route_address": [
+        "::/1",
+        "8000::/1"
+      ],
+      "inet4_route_exclude_address": [
+        "192.168.0.0/16"
+      ],
+      "inet6_route_exclude_address": [
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1",
+        "::/1",
+        "8000::/1"
+      ],
+      "route_exclude_address": [
+        "192.168.0.0/16",
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.9.5
+
+### Apple પ્લેટફૉર્મ ક્લાયન્ટ્સમાં Bundle Identifier અપડેટ્સ [#bundle-identifier-updates-in-apple-platform-clients]
+
+અમારા જૂના Apple ડેવલપર ખાતા સાથેની સમસ્યાઓને કારણે,
+sing-box ઍપ્સને ફરીથી સૂચિબદ્ધ કરવા માટે અમે માત્ર Bundle Identifiers બદલી શકીએ છીએ,
+જેનો અર્થ છે કે ડેટા આપમેળે વારસામાં મળશે નહીં.
+
+iOS માટે, તમારે તમારા જૂના ડેટાનો જાતે બૅકઅપ લેવાની જરૂર છે (જો તમારી પાસે હજી તેની ઍક્સેસ હોય);  
+tvOS માટે, તમારે તમારા iPhone અથવા iPadમાંથી પ્રોફાઇલ્સ ફરીથી આયાત કરવાની અથવા તેને મેન્યુઅલી બનાવવાની જરૂર છે;  
+macOS માટે, તમે નીચેના કમાન્ડ દ્વારા ડેટા ફોલ્ડરને સ્થાનાંતરિત કરી શકો છો :
+
+```bash
+cd ~/Library/Group\ Containers && \ 
+  mv group.io.nekohasekai.sfa group.io.nekohasekai.sfavt
+```
+
+## 1.9.0
+
+### `domain_suffix` વર્તણૂક અપડેટ [#domain_suffix-behavior-update]
+
+sing-box 1.9.0 પહેલાં, `domain_suffix` શાબ્દિક પ્રત્યયોને મૅચ કરતું હતું.
+
+sing-box 1.9.0 `domain_suffix`ની વર્તણૂકમાં ફેરફાર કરે છે : જો નિયમ મૂલ્યની શરૂઆતમાં `.` હોય,
+તો વર્તણૂક યથાવત રહે છે, અન્યથા તે `(domain|.+\.domain)`ને મૅચ કરે છે.
+
+### Windows પર `process_path` ફૉર્મેટ અપડેટ [#process_path-format-update-on-windows]
+
+sing-boxનો `process_path` નિયમ Clashમાંથી વારસામાં મળ્યો છે,
+મૂળ કોડ લોકલ સિસ્ટમનું પાથ ફૉર્મેટ (દા.ત. `\Device\HarddiskVolume1\folder\program.exe`) વાપરે છે,
+પરંતુ જ્યારે ઉપકરણમાં બહુવિધ ડિસ્ક હોય, ત્યારે HarddiskVolume સીરિયલ નંબર સ્થિર હોતો નથી.
+
+sing-box 1.9.0 QueryFullProcessImageNameWને Win32 પાથ (જેમ કે `C:\folder\program.exe`) આઉટપુટ કરાવે છે,
+જે Windowsમાં `process_path`ના હાલના ઉપયોગોને અસર કરશે.
+
+## 1.8.0
+
+### Clash APIમાંથી કૅશ ફાઇલને સ્વતંત્ર વિકલ્પોમાં સ્થાનાંતરિત કરો [#migrate-cache-file-from-clash-api-to-independent-options]
+
+<Callout type="info" title="સંદર્ભો">
+
+[Clash API](/configuration/experimental/clash-api/) / 
+[કૅશ ફાઇલ](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "experimental": {
+    "clash_api": {
+      "cache_file": "cache.db", // ડિફૉલ્ટ મૂલ્ય
+      "cahce_id": "my_profile2",
+      "store_mode": true,
+      "store_selected": true,
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "experimental"  : {
+    "cache_file": {
+      "enabled": true,
+      "path": "cache.db", // ડિફૉલ્ટ મૂલ્ય
+      "cache_id": "my_profile2",
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### GeoIPને નિયમ સેટ્સમાં સ્થાનાંતરિત કરો [#migrate-geoip-to-rule-sets]
+
+<Callout type="info" title="સંદર્ભો">
+
+[GeoIP](/configuration/route/geoip/) / 
+[રૂટ](/configuration/route/) / 
+[રૂટ નિયમ](/configuration/route/rule/) / 
+[DNS નિયમ](/configuration/dns/rule/) / 
+[નિયમ સેટ](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+`sing-box geoip` કમાન્ડ્સ તમને કસ્ટમ GeoIPને નિયમ સેટ્સમાં રૂપાંતરિત કરવામાં મદદ કરી શકે છે.
+
+</Callout>
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geoip": "private",
+        "outbound": "direct"
+      },
+      {
+        "geoip": "cn",
+        "outbound": "direct"
+      },
+      {
+        "source_geoip": "cn",
+        "outbound": "block"
+      }
+    ],
+    "geoip": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-cn",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-us",
+        "rule_set_ipcidr_match_source": true,
+        "outbound": "block"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geoip-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs",
+        "download_detour": "proxy"
+      },
+      {
+        "tag": "geoip-us",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-us.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // નિયમ સેટની કૅશ સાચવવા માટે જરૂરી
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Geositeને નિયમ સેટ્સમાં સ્થાનાંતરિત કરો [#migrate-geosite-to-rule-sets]
+
+<Callout type="info" title="સંદર્ભો">
+
+[Geosite](/configuration/route/geosite/) / 
+[રૂટ](/configuration/route/) / 
+[રૂટ નિયમ](/configuration/route/rule/) / 
+[DNS નિયમ](/configuration/dns/rule/) / 
+[નિયમ સેટ](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+`sing-box geosite` કમાન્ડ્સ તમને કસ્ટમ Geositeને નિયમ સેટ્સમાં રૂપાંતરિત કરવામાં મદદ કરી શકે છે.
+
+</Callout>
+
+<Tabs items={["નાપસંદ", "નવું"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geosite": "cn",
+        "outbound": "direct"
+      }
+    ],
+    "geosite": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="નવું">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "rule_set": "geosite-cn",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geosite-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // નિયમ સેટની કૅશ સાચવવા માટે જરૂરી
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>

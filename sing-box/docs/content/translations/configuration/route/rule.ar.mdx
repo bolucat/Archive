@@ -1,0 +1,627 @@
+---
+title: قاعدة التوجيه
+---
+
+<Callout type="info" title="التغييرات في sing-box 1.15.0">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.14.0">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [package_name_regex](#package_name_regex)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.13.0">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+- ➕ [preferred_by](#preferred_by)
+- ⚠️ [network](#network)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.11.0">
+
+- ➕ [action](#action)
+- ⚠️ [outbound](#outbound)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.10.0">
+
+- ➕ [client](#client)
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ➕ [ip_is_private](#ip_is_private)
+- ⏳ [source_geoip](#source_geoip)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### الهيكل [#structure]
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "network": [
+          "tcp"
+        ],
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "client": [
+          "chromium",
+          "safari",
+          "firefox",
+          "quic-go"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "preferred_by": [
+          "tailscale",
+          "wireguard"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        // مهمل
+        "rule_set_ipcidr_match_source": false,
+        "rule_set_ip_cidr_match_source": false,
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+يمكنك حذف وسم مصفوفة JSON ‏[] عندما يحتوي المحتوى على عنصر واحد فقط
+
+</Callout>
+
+### الحقول الافتراضية [#default-fields]
+
+<Callout type="info">
+
+تستخدم القاعدة الافتراضية منطق المطابقة التالي:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `geoip` || `ip_cidr` || `ip_is_private`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`الحقول الأخرى`
+
+عندما تحتوي مجموعة قواعد على قاعدة افتراضية واحدة فقط دون `invert`، تُعتبَر حقولها مدمجة في القاعدة الخارجية وفق المنطق أعلاه؛ وإلا فتُطابَق بوصفها `other field`؛ وتحتفظ مجموعات القواعد المختلفة دائمًا بدلالة OR.
+
+</Callout>
+
+#### inbound
+
+وسوم [الوارد](/configuration/inbound/).
+
+#### ip_version
+
+4 أو 6.
+
+غير مقيد إذا كان فارغًا.
+
+#### auth_user
+
+مطابقة اسم المستخدم الذي تمت مصادقته. راجع كل وارد للتفاصيل.
+
+#### protocol
+
+البروتوكول المُستكشَف، راجع [استكشاف البروتوكول](/configuration/route/sniff/) للتفاصيل.
+
+#### client
+
+نوع العميل المُستكشَف، راجع [استكشاف البروتوكول](/configuration/route/sniff/) للتفاصيل.
+
+#### network
+
+<Callout type="info" title="التغييرات في sing-box 1.13.0">
+
+يمكنك مطابقة طلبات ICMP echo ‏(ping) عبر الشبكة الجديدة `icmp`.
+
+تنشأ هذه الحركة من الواردات `TUN` و`WireGuard` و`Tailscale`، ويمكن توجيهها إلى الصادرات `Direct` و`WireGuard` و`Tailscale`.
+
+</Callout>
+
+مطابقة نوع الشبكة.
+
+`tcp` أو `udp` أو `icmp`.
+
+#### domain
+
+مطابقة النطاق الكامل.
+
+#### domain_suffix
+
+مطابقة لاحقة النطاق.
+
+#### domain_keyword
+
+مطابقة النطاق باستخدام كلمة مفتاحية.
+
+#### domain_regex
+
+مطابقة النطاق باستخدام تعبير نمطي.
+
+#### geosite
+
+<Callout type="error" title="مُهمَل في sing-box 1.8.0">
+
+Geosite مُهمَل وستتم إزالته في sing-box 1.12.0، راجع [الترحيل](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+مطابقة geosite.
+
+#### source_geoip
+
+<Callout type="error" title="مُهمَل في sing-box 1.8.0">
+
+GeoIP مُهمَل وستتم إزالته في sing-box 1.12.0، راجع [الترحيل](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+مطابقة geoip للمصدر.
+
+#### geoip
+
+<Callout type="error" title="مُهمَل في sing-box 1.8.0">
+
+GeoIP مُهمَل وستتم إزالته في sing-box 1.12.0، راجع [الترحيل](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+مطابقة geoip.
+
+#### source_ip_cidr
+
+مطابقة IP CIDR للمصدر.
+
+#### ip_is_private
+
+مطابقة عناوين IP غير العامة.
+
+#### ip_cidr
+
+مطابقة IP CIDR.
+
+#### source_ip_is_private
+
+مطابقة عناوين IP المصدر غير العامة.
+
+#### source_port
+
+مطابقة منفذ المصدر.
+
+#### source_port_range
+
+مطابقة نطاق منافذ المصدر.
+
+#### port
+
+مطابقة المنفذ.
+
+#### port_range
+
+مطابقة نطاق المنافذ.
+
+#### process_name
+
+<Callout type="info">
+
+مدعوم على Linux وWindows وmacOS فقط.
+
+</Callout>
+
+مطابقة اسم العملية.
+
+#### process_path
+
+<Callout type="info">
+
+مدعوم على Linux وWindows وmacOS فقط.
+
+</Callout>
+
+مطابقة مسار العملية.
+
+#### process_path_regex
+
+<Callout type="info">
+
+مدعوم على Linux وWindows وmacOS فقط.
+
+</Callout>
+
+مطابقة مسار العملية باستخدام تعبير نمطي.
+
+#### package_name
+
+مطابقة اسم حزمة Android.
+
+#### package_name_regex
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+مطابقة اسم حزمة Android باستخدام تعبير نمطي.
+
+#### user
+
+<Callout type="info">
+
+مدعوم على Linux فقط.
+
+</Callout>
+
+مطابقة اسم المستخدم.
+
+#### user_id
+
+<Callout type="info">
+
+مدعوم على Linux فقط.
+
+</Callout>
+
+مطابقة معرّف المستخدم.
+
+#### clash_mode
+
+مطابقة وضع Clash.
+
+#### network_type
+
+<Callout type="info">
+
+مدعوم فقط في العملاء الرسومية على Android ومنصات Apple.
+
+</Callout>
+
+مطابقة نوع الشبكة.
+
+القيم المتاحة: `wifi` و`cellular` و`ethernet` و`other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+مدعوم فقط في العملاء الرسومية على Android ومنصات Apple.
+
+</Callout>
+
+المطابقة إذا اعتُبرت الشبكة محدودة الاستخدام (Metered، على Android) أو مكلفة،
+مثل الشبكة الخلوية أو نقطة الاتصال الشخصية (على منصات Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+مدعوم فقط في العملاء الرسومية على منصات Apple.
+
+</Callout>
+
+المطابقة إذا كانت الشبكة في وضع البيانات المنخفضة (Low Data Mode).
+
+#### interface_address
+
+<Callout type="info">
+
+مدعوم على Linux وWindows وmacOS فقط.
+
+</Callout>
+
+مطابقة عنوان الواجهة.
+
+#### network_interface_address
+
+<Callout type="info">
+
+مدعوم فقط في العملاء الرسومية على Android ومنصات Apple.
+
+</Callout>
+
+مطابقة عنوان واجهة الشبكة (بالقيم نفسها المستخدمة في `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+مدعوم على Linux وWindows وmacOS فقط.
+
+</Callout>
+
+مطابقة عنوان الواجهة الافتراضية.
+
+#### wifi_ssid
+
+مطابقة SSID لشبكة WiFi.
+
+راجع [حالة Wi-Fi](/configuration/shared/wifi-state/) للتفاصيل.
+
+#### wifi_bssid
+
+مطابقة BSSID لشبكة WiFi.
+
+راجع [حالة Wi-Fi](/configuration/shared/wifi-state/) للتفاصيل.
+
+#### preferred_by
+
+مطابقة المسارات المفضلة للصادرات المحددة.
+
+| النوع       | المطابقة                                           |
+|-------------|----------------------------------------------------|
+| `tailscale` | مطابقة نطاقات MagicDNS وعناوين IP المسموح بها للأقران      |
+| `wireguard` | مطابقة عناوين IP المسموح بها للأقران |
+| `openvpn-client` | مطابقة مسارات النفق ونطاقات split DNS ونطاقات البحث |
+| `openconnect` | مطابقة مسارات النفق ونطاقات split DNS ونطاقات البحث |
+| `masque-client` | مطابقة المسارات التي يعلن عنها الخادم |
+| `masque-server` | مطابقة العناوين المخصصة للعملاء والمسارات التي يعلن عنها العملاء |
+| `ikev2-client` | مطابقة المسارات المتفاوض عليها ونطاقات split DNS |
+| `ikev2-server` | مطابقة العناوين المخصصة للعملاء |
+| `bridge`    | مطابقة جميع العناوين باستثناء العناوين المحلية للجهاز، فقط في [pre-match](/configuration/shared/pre-match/) |
+
+#### dns_server_address
+
+<Callout type="info" title="منذ sing-box 1.15.0" />
+
+مطابقة عناوين الخوادم الخاصة بخوادم DNS المحددة.
+
+| النوع         | المطابقة                                      |
+|---------------|-----------------------------------------------|
+| `local`       | مطابقة خوادم DNS للنظام |
+| `dhcp`        | مطابقة خوادم DNS من DHCP |
+| `resolved`    | مطابقة خوادم DNS من روابط systemd-resolved |
+| `tailscale`   | مطابقة محلّلات DNS في tailnet |
+| `openvpn`     | مطابقة خوادم DNS التي يدفعها خادم VPN |
+| `openconnect` | مطابقة خوادم DNS التي يدفعها خادم VPN |
+| `ikev2`       | مطابقة خوادم DNS التي يدفعها خادم VPN |
+
+#### dns_search_domain
+
+<Callout type="info" title="منذ sing-box 1.15.0" />
+
+مطابقة نطاقات البحث الخاصة بخوادم DNS المحددة.
+
+| النوع         | المطابقة                                         |
+|---------------|--------------------------------------------------|
+| `local`       | مطابقة نطاقات البحث للنظام |
+| `dhcp`        | مطابقة نطاقات البحث من DHCP |
+| `resolved`    | مطابقة نطاقات البحث من روابط systemd-resolved |
+| `tailscale`   | مطابقة نطاقات البحث في tailnet |
+| `openvpn`     | مطابقة نطاقات البحث التي يدفعها خادم VPN |
+| `openconnect` | مطابقة نطاقات البحث التي يدفعها خادم VPN |
+| `ikev2`       | مطابقة نطاقات split DNS التي يدفعها خادم VPN |
+
+#### source_mac_address
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+<Callout type="info">
+
+مدعوم فقط على Linux وmacOS، أو في العملاء الرسومية على Android وmacOS. راجع [تحليل الجيران](/configuration/shared/neighbor/) للإعداد.
+
+</Callout>
+
+مطابقة عنوان MAC لجهاز المصدر.
+
+#### source_hostname
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+<Callout type="info">
+
+مدعوم فقط على Linux وmacOS، أو في العملاء الرسومية على Android وmacOS. راجع [تحليل الجيران](/configuration/shared/neighbor/) للإعداد.
+
+</Callout>
+
+مطابقة اسم مضيف جهاز المصدر من عقود DHCP.
+
+#### rule_set
+
+مطابقة [مجموعة القواعد](/configuration/route/#rule_set).
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="مُهمَل في sing-box 1.10.0">
+
+أُعيدت تسمية `rule_set_ipcidr_match_source` إلى `rule_set_ip_cidr_match_source` وستتم إزالته في sing-box 1.11.0.
+
+</Callout>
+
+جعل `ip_cidr` في مجموعات القواعد يطابق عنوان IP المصدر.
+
+#### rule_set_ip_cidr_match_source
+
+جعل `ip_cidr` في مجموعات القواعد يطابق عنوان IP المصدر.
+
+#### invert
+
+عكس نتيجة المطابقة.
+
+#### action
+
+**مطلوب**
+
+راجع [إجراءات القواعد](/configuration/route/rule_action/) للتفاصيل.
+
+#### outbound
+
+<Callout type="error" title="مُهمَل في sing-box 1.11.0">
+
+نُقل إلى [إجراء القاعدة](/configuration/route/rule_action/#route).
+
+</Callout>
+
+### الحقول المنطقية [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**مطلوب**
+
+`and` أو `or`
+
+#### rules
+
+**مطلوب**
+
+القواعد المُضمَّنة.

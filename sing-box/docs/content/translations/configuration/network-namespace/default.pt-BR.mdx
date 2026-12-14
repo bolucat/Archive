@@ -1,0 +1,29 @@
+---
+title: Padrão
+---
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+Conecta-se a um namespace de rede existente.
+
+### Estrutura [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "default", // opcional
+      "tag": "",
+      "path": ""
+    }
+  ]
+}
+```
+
+### Campos [#fields]
+
+#### path
+
+**Obrigatório**
+
+Nome ou caminho do namespace de rede, por exemplo `sing` ou `/run/netns/sing`.

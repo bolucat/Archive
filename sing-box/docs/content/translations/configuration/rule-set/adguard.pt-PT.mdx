@@ -1,0 +1,66 @@
+---
+title: Filtro DNS do AdGuard
+---
+
+O sing-box suporta alguns formatos de conjuntos de regras de outros projetos que não podem ser totalmente traduzidos para o sing-box;
+atualmente, apenas o filtro DNS do AdGuard.
+
+Estes formatos não são suportados diretamente como formatos de origem;
+em alternativa, tem de os converter num conjunto de regras binário.
+
+## Converter
+
+Utilize `sing-box rule-set convert --type adguard [--output <file-name>.srs] <file-name>.txt` para converter num conjunto de regras binário.
+
+## Desempenho
+
+O AdGuard mantém todas as regras na memória e avalia-as sequencialmente,
+enquanto o sing-box privilegia um elevado desempenho e uma menor utilização de memória.
+Em contrapartida, não é possível saber qual o item de regra correspondido.
+
+## Compatibilidade
+
+São suportadas quase todas as regras do [AdGuardSDNSFilter](https://github.com/AdguardTeam/AdGuardSDNSFilter)
+e as regras dos conjuntos indicados em [adguard-filter-list](https://github.com/ppfeufer/adguard-filter-list).
+
+## Formatos suportados
+
+### Filtro do AdGuard [#adguard-filter]
+
+#### Sintaxe básica de regras
+
+| Sintaxe | Suportado       |
+|--------|------------------|
+| `@@`   | ✅ | 
+| `\|\|` | ✅ | 
+| `\|`   | ✅ |
+| `^`    | ✅ |
+| `*`    | ✅ |
+
+#### Sintaxe de anfitrião
+
+| Sintaxe     | Exemplo                  | Suportado                |
+|-------------|--------------------------|--------------------------|
+| Esquema     | `https://`               | ⚠️ Ignorado |
+| Anfitrião de domínio | `example.org`            | ✅         |
+| Anfitrião IP | `1.1.1.1`, `10.0.0.`     | ❌         |
+| Expressão regular | `/regexp/`               | ✅         |
+| Porta       | `example.org:80`         | ❌         |
+| Caminho     | `example.org/path/ad.js` | ❌         |
+
+#### Sintaxe de modificadores
+
+| Modificador           | Suportado                |
+|-----------------------|--------------------------|
+| `$important`          | ✅         |
+| `$dnsrewrite=0.0.0.0` | ⚠️ Ignorado |
+| Qualquer outro modificador | ❌         |
+
+### Hosts
+
+Só são aceites os itens com endereços IP `0.0.0.0`.
+
+### Simples
+
+Quando todas as linhas de regras são domínios válidos, são tratadas como regras de domínio simples linha a linha que,
+tal como hosts, só correspondem exatamente ao mesmo domínio.

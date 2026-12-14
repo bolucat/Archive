@@ -1,0 +1,86 @@
+---
+title: Funkcje
+---
+
+#### Opcje interfejsu [#ui-options]
+
+* Wyświetlanie bieżącej prędkości sieci w powiadomieniu
+
+#### Usługa [#service]
+
+SFA umożliwia uruchamianie sing-box za pomocą ForegroundService lub VpnService (gdy wymagany jest TUN).
+
+#### TUN
+
+SFA zapewnia nieuprzywilejowaną implementację TUN za pośrednictwem Android VpnService.
+
+| Opcja połączenia przychodzącego TUN | Dostępna | Uwagi |
+|---|---|---|
+| `interface_name` | ❌ | Zarządzane przez Androida |
+| `address` | ✅ | / |
+| `mtu` | ✅ | / |
+| `auto_route` | ✅ | / |
+| `strict_route` | ❌ | Niezaimplementowane |
+| `route_address` | ✅ | / |
+| `route_exclude_address` | ✅ | / |
+| `stack` | ✅ | / |
+| `include_interface` | ❌ | Brak uprawnień |
+| `exclude_interface` | ❌ | Brak uprawnień |
+| `include_uid` | ❌ | Brak uprawnień |
+| `exclude_uid` | ❌ | Brak uprawnień |
+| `include_android_user` | ❌ | Brak uprawnień |
+| `include_package` | ✅ | / |
+| `exclude_package` | ✅ | / |
+| `platform` | ✅ | / |
+
+| Opcja reguły routingu/DNS | Dostępna | Uwagi |
+|---|---|---|
+| `process_name` | ❌ | Brak uprawnień |
+| `process_path` | ❌ | Brak uprawnień |
+| `process_path_regex` | ❌ | Brak uprawnień |
+| `package_name` | ✅ | / |
+| `package_name_regex` | ✅ | / |
+| `user` | ❌ | Zamiast tego użyj `package_name` |
+| `user_id` | ❌ | Zamiast tego użyj `package_name` |
+| `wifi_ssid` | ✅ | Wymagane uprawnienie do dokładnej lokalizacji |
+| `wifi_bssid` | ✅ | Wymagane uprawnienie do dokładnej lokalizacji |
+
+<Callout type="info" title="Wersja z Google Play">
+
+Google Play nie pozwala SFA używać uprawnienia `QUERY_ALL_PACKAGES`,
+dlatego wersja z Google Play wymaga Shizuku, roota lub Xposed, aby korzystać z proxy dla poszczególnych aplikacji i reguł `package_name`.
+
+</Callout>
+
+<Callout type="info" title="Systemowy DNS">
+
+Standardowe systemowe zapytania DNS w Androidzie są wysyłane przez `netd` w imieniu aplikacji,
+więc aplikacja źródłowa nie jest widoczna dla reguł DNS; zamiast tego skonfiguruj `package_name` w `route.rules`.
+
+</Callout>
+
+### Nadpisywanie [#override]
+
+Nadpisuje elementy konfiguracji profilu wartościami specyficznymi dla platformy.
+
+#### Proxy dla poszczególnych aplikacji [#per-app-proxy]
+
+SFA umożliwia wybranie w interfejsie graficznym listy aplikacji Android, które mają korzystać z proxy lub je omijać, aby
+nadpisać elementy konfiguracji `include_package` i `exclude_package`.
+
+W szczególności selektor udostępnia również funkcję skanowania „aplikacji chińskich”, zapewniając chińskim użytkownikom doskonałe
+możliwości omijania aplikacji, które nie wymagają proxy. Dzięki skanowaniu cech chińskich aplikacji lub SDK
+m.in. poprzez ścieżki klas dex niemal nic nie zostaje pominięte.
+
+<Callout type="warn" title="Blokada">
+
+Proxy dla poszczególnych aplikacji nie może być używane razem z systemowymi opcjami *Zawsze włączona sieć VPN* i *Blokuj połączenia bez VPN* (Lockdown),
+ponieważ Android blokuje dostęp do sieci aplikacjom wykluczonym z VPN.
+Zamiast tego omijaj aplikacje za pomocą `package_name` w `route.rules` i kieruj je do połączenia wychodzącego `direct`.
+
+</Callout>
+
+### Różne [#chore]
+
+* Katalog roboczy znajduje się w `/sdcard/Android/data/io.nekohasekai.sfa/files` (katalog plików zewnętrznych)
+* Dzienniki awarii są archiwizowane w `$working_directory/crash_reports`

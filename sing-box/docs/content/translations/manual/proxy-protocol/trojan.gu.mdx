@@ -1,0 +1,201 @@
+---
+title: Trojan
+---
+
+Trojan એ ચીનમાં બનેલો સૌથી વધુ વપરાતો TLS પ્રૉક્સી છે. તેનો ઉપયોગ વિવિધ સંયોજનોમાં થઈ શકે છે.
+
+| પ્રોટોકૉલ અને અમલીકરણ સંયોજન        | સ્પેસિફિકેશન                                                        | નિષ્ક્રિય શોધનો પ્રતિકાર | સક્રિય તપાસનો પ્રતિકાર |
+|-----------------------------------------|----------------------------------------------------------------------|---------------------------|-----------------------|
+| મૂળ / trojan-gfw                     | [trojan-gfw.github.io](https://trojan-gfw.github.io/trojan/protocol) | ✅                      | ✅                     |
+| મૂળભૂત Go અમલીકરણ                    | /                                                                    | ⚠️                      | ✅                     |
+| V2Rayના ખાનગી ટ્રાન્સપોર્ટ સાથે     | કોઈ ઔપચારિક વ્યાખ્યા નથી                                             | ⚠️                      | ⚠️                     |
+| uTLS સક્ષમ સાથે                     | કોઈ ઔપચારિક વ્યાખ્યા નથી                                             | ❓                       | ✅                     |
+
+## પાસવર્ડ જનરેટર [#password-generator]
+
+<PasswordGenerator />
+
+## સર્વર ઉદાહરણ [#server-example]
+
+<Tabs items={["લોકલ પ્રમાણપત્ર સાથે", "ACME સાથે", "ACME અને Cloudflare API સાથે"]}>
+<Tab value="લોકલ પ્રમાણપત્ર સાથે">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME સાથે">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME અને Cloudflare API સાથે">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## ક્લાયન્ટ ઉદાહરણ [#client-example]
+
+<Tabs items={["માન્ય પ્રમાણપત્ર સાથે", "સ્વ-હસ્તાક્ષરિત પ્રમાણપત્ર સાથે", "પ્રમાણપત્ર ચકાસણી અવગણો"]}>
+<Tab value="માન્ય પ્રમાણપત્ર સાથે">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="સ્વ-હસ્તાક્ષરિત પ્રમાણપત્ર સાથે">
+
+<Callout type="info" title="ટિપ">
+
+કન્ફિગરેશન અને પ્રમાણપત્રને એક ફાઇલમાં મર્જ કરવા માટે `sing-box merge` કમાન્ડ વાપરો.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="પ્રમાણપત્ર ચકાસણી અવગણો">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

@@ -1,0 +1,100 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="Siden sing-box 1.15.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-in",
+
+  "private_key": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "name": "",
+      "public_key": ""
+    }
+  ],
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Dial-felt
+}
+```
+
+### Felt [#fields]
+
+#### private_key
+
+**Påkrevd**
+
+Privat nøkkel.
+
+Generer med `sing-box generate tailcat-keypair`.
+
+#### pre_shared_key
+
+Forhåndsdelt nøkkel.
+
+#### users
+
+Tailcat-brukere.
+
+Klienter verifiseres ikke hvis feltet er tomt.
+
+For å bruke en DERP-server med klientverifisering, angi `verify_client_inbound` eller `verify_client_key` i
+[DERP-tjenesten](/configuration/service/derp/#verify_client_inbound), og klienter må bruke faste
+private nøkler.
+
+#### users.public_key
+
+**Påkrevd**
+
+Klientens offentlige nøkkel.
+
+#### derp_map_url
+
+URL til [DERP-kartet](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap).
+
+`https://tailcat.dev/derpmap.json` brukes som standard.
+
+#### derp_region
+
+DERP-region-ID i DERP-kartet.
+
+I konflikt med `derp_servers`.
+
+#### derp_servers
+
+Tilpassede DERP-servere i formatet [DERPNode](https://pkg.go.dev/tailscale.com/tailcfg#DERPNode) med
+feltnavn i `snake_case`.
+
+I konflikt med `derp_map_url` og `derp_region`.
+
+Å angi en matriseverdi som strengen `__HOST__` tilsvarer å konfigurere:
+
+```json
+{ "host": __HOST__ }
+```
+
+#### http_client
+
+HTTP-klient som brukes til å hente DERP-kartet.
+
+Se [HTTP-klient](/configuration/shared/http-client/) for detaljer.
+
+### Dial-felt [#dial-fields]
+
+<Callout type="info">
+
+Dial-felt i Tailcat-inbounds styrer bare hvordan det kobles til DERP-servere og har ingenting å gjøre med de faktiske tilkoblingene.
+
+</Callout>
+
+Se [Dial-felt](/configuration/shared/dial/) for detaljer.

@@ -1,0 +1,91 @@
+---
+title: TUIC
+---
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-in",
+  
+  ... // Trường Listen
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "059032A9-7D40-4A96-9BB1-36823D848068",
+      "password": "hello"
+    }
+  ],
+  "congestion_control": "cubic",
+  "auth_timeout": "3s",
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "tls": {},
+
+  ... // Trường QUIC
+}
+```
+
+### Trường Listen [#listen-fields]
+
+Xem [Trường Listen](/configuration/shared/listen/) để biết chi tiết.
+
+### Các trường [#fields]
+
+#### users
+
+Người dùng TUIC.
+
+#### users.uuid
+
+**Bắt buộc**
+
+UUID người dùng TUIC.
+
+#### users.password
+
+Mật khẩu người dùng TUIC.
+
+#### congestion_control
+
+Thuật toán kiểm soát tắc nghẽn QUIC.
+
+Một trong: `cubic`, `new_reno`, `bbr`
+
+Mặc định sử dụng `cubic`.
+
+#### auth_timeout
+
+Thời gian máy chủ chờ ứng dụng khách gửi lệnh xác thực.
+
+Mặc định sử dụng `3s`.
+
+#### zero_rtt_handshake
+
+Bật bắt tay kết nối QUIC 0-RTT ở phía ứng dụng khách.  
+Tùy chọn này không ảnh hưởng nhiều đến hiệu năng vì giao thức đã ghép kênh hoàn toàn.  
+
+<Callout type="warn">
+
+Rất khuyến nghị tắt tùy chọn này vì nó dễ bị tấn công phát lại (replay attack).
+Xem [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones)
+
+</Callout>
+
+#### heartbeat
+
+Khoảng thời gian gửi gói tin heartbeat để giữ kết nối hoạt động.
+
+Mặc định sử dụng `10s`.
+
+#### tls
+
+**Bắt buộc**
+
+Cấu hình TLS, xem [TLS](/configuration/shared/tls/#inbound).
+
+### Trường QUIC [#quic-fields]
+
+Xem [Trường QUIC](/configuration/shared/quic/) để biết chi tiết.

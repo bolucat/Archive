@@ -1,0 +1,78 @@
+---
+title: برج
+---
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+<Callout type="info">
+
+خصوصی اختیارات درکار ہیں۔ Linux، macOS، Windows، روٹ شدہ Android اور جیل بریک شدہ iOS پر حمایت یافتہ۔
+
+گرافیکل کلائنٹس کے لیے: macOS پر صرف اسٹینڈ الون ورژن میں دستیاب ہے اور
+Helper Service درکار ہے؛ Android پر root اجازت درکار ہے؛ iOS پر جیل بریک درکار ہے۔
+
+</Callout>
+
+`bridge` `direct` آؤٹ باؤنڈ کا L3 ہم منصب ہے: یہ L3 کنکشنز
+(TCP، UDP اور ICMP) کو براہ راست نیٹ ورک انٹرفیس سے باہر فارورڈ کرتا ہے۔ [پری میچ](/configuration/shared/pre-match/) میں
+`route` ایکشن کے ذریعے TUN یا دیگر L3 اینڈ پوائنٹس سے L3 ٹریفک اس کی طرف روٹ کریں؛ L4 کنکشنز مسترد کر دیے جائیں گے۔
+
+مشین کے مقامی پتوں (لوپ بیک یا اس کے نیٹ ورک انٹرفیسز کو تفویض کردہ پتوں)
+کی طرف جانے والا ٹریفک مسترد کر دیا جائے گا۔
+
+`route` اصول میں گیٹ کے طور پر [`preferred_by`](/configuration/route/rule/#preferred_by)
+استعمال کرنے کی سفارش کی جاتی ہے: یہ صرف
+[پری میچ](/configuration/shared/pre-match/) میں میچ ہوتا ہے اور ان مقامی پتوں کو مستثنیٰ کرتا ہے
+جنہیں روٹ نہیں کیا جا سکتا۔
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### فیلڈز [#fields]
+
+#### interface
+
+فارورڈ کردہ ٹریفک کے اخراج کے لیے انٹرفیس کا نام۔
+
+ڈیفالٹ طور پر ڈیفالٹ انٹرفیس استعمال ہوگا۔
+
+#### bridge_name
+
+کسٹم برج TUN انٹرفیس نام پریفکس، ڈیفالٹ طور پر `bridge` استعمال ہوتا ہے۔
+
+Apple پلیٹ فارمز پر مؤثر نہیں۔
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+صرف Linux پر حمایت یافتہ۔
+
+</Callout>
+
+Linux iproute2 جدول انڈیکس۔
+
+ڈیفالٹ طور پر `2200` + انسٹنس انڈیکس استعمال ہوتا ہے۔
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+صرف Linux پر حمایت یافتہ۔
+
+</Callout>
+
+Linux iproute2 اصول ابتدائی انڈیکس۔
+
+ڈیفالٹ طور پر `100` استعمال ہوتا ہے۔

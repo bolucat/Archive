@@ -1,0 +1,30 @@
+---
+title: QUIC ফিল্ড
+---
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+### গঠন [#structure]
+
+```json
+{
+  "initial_packet_size": 0,
+  "disable_path_mtu_discovery": false,
+
+  ... // HTTP2 ফিল্ড
+}
+```
+
+### ফিল্ড [#fields]
+
+#### initial_packet_size
+
+প্রাথমিক QUIC প্যাকেটের আকার।
+
+#### disable_path_mtu_discovery
+
+QUIC পাথ MTU শনাক্তকরণ বন্ধ করে।
+
+### HTTP2 ফিল্ড [#http2-fields]
+
+বিস্তারিত জানতে [HTTP2 ফিল্ড](/configuration/shared/http2/) দেখুন।

@@ -1,0 +1,60 @@
+---
+title: Formato sorgente
+---
+
+<Callout type="info" title="Modifiche in sing-box 1.14.0">
+
+➕ versione `5`
+
+</Callout>
+
+<Callout type="info" title="Modifiche in sing-box 1.13.0">
+
+➕ versione `4`
+
+</Callout>
+
+<Callout type="info" title="Modifiche in sing-box 1.11.0">
+
+➕ versione `3`
+
+</Callout>
+
+<Callout type="info" title="Modifiche in sing-box 1.10.0">
+
+➕ versione `2`
+
+</Callout>
+
+### Struttura [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### Compilazione [#compile]
+
+Usa `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json` per compilare un set di regole sorgente in formato binario.
+
+### Campi [#fields]
+
+#### version
+
+**Obbligatorio**
+
+Versione del set di regole.
+
+* 1: sing-box 1.8.0: Versione iniziale del set di regole.
+* 2: sing-box 1.10.0: Ottimizzato l’uso di memoria delle regole `domain_suffix` nei set di regole binari.
+* 3: sing-box 1.11.0: Aggiunti gli elementi di regola `network_type`, `network_is_expensive` e `network_is_constrained`.
+* 4: sing-box 1.13.0: Aggiunti gli elementi di regola `network_interface_address` e `default_interface_address`.
+* 5: sing-box 1.14.0: Aggiunto l’elemento di regola `package_name_regex`.
+
+#### rules
+
+**Obbligatorio**
+
+Elenco di [Regola headless](/configuration/rule-set/headless-rule/).

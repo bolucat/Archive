@@ -1,0 +1,91 @@
+---
+title: TUIC
+---
+
+### ଗଠନ
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-in",
+  
+  ... // ଶୁଣିବା ଫିଲ୍ଡଗୁଡ଼ିକ
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "059032A9-7D40-4A96-9BB1-36823D848068",
+      "password": "hello"
+    }
+  ],
+  "congestion_control": "cubic",
+  "auth_timeout": "3s",
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "tls": {},
+
+  ... // QUIC ଫିଲ୍ଡଗୁଡ଼ିକ
+}
+```
+
+### ଶୁଣିବା ଫିଲ୍ଡଗୁଡ଼ିକ
+
+ବିବରଣୀ ପାଇଁ [ଶୁଣିବା ଫିଲ୍ଡଗୁଡ଼ିକ](/configuration/shared/listen/) ଦେଖନ୍ତୁ।
+
+### ଫିଲ୍ଡଗୁଡ଼ିକ
+
+#### users
+
+TUIC ବ୍ୟବହାରକାରୀ
+
+#### users.uuid
+
+**ଆବଶ୍ୟକ**
+
+TUIC ବ୍ୟବହାରକାରୀ uuid
+
+#### users.password
+
+TUIC ବ୍ୟବହାରକାରୀ ପାସୱାର୍ଡ
+
+#### congestion_control
+
+QUIC କଞ୍ଜେସନ୍ ନିୟନ୍ତ୍ରଣ ଆଲଗୋରିଦମ୍
+
+ଏଥିମଧ୍ୟରୁ ଗୋଟିଏ: `cubic`, `new_reno`, `bbr`
+
+ଡିଫଲ୍ଟ ଭାବରେ `cubic` ବ୍ୟବହୃତ ହୁଏ।
+
+#### auth_timeout
+
+କ୍ଲାଏଣ୍ଟ ପ୍ରମାଣୀକରଣ କମାଣ୍ଡ ପଠାଇବା ପାଇଁ ସର୍ଭର କେତେ ସମୟ ଅପେକ୍ଷା କରିବା ଉଚିତ
+
+ଡିଫଲ୍ଟ ଭାବରେ `3s` ବ୍ୟବହୃତ ହୁଏ।
+
+#### zero_rtt_handshake
+
+କ୍ଲାଏଣ୍ଟ ପାର୍ଶ୍ୱରେ 0-RTT QUIC ସଂଯୋଗ ହ୍ୟାଣ୍ଡସେକ୍ ସକ୍ଷମ କରନ୍ତୁ  
+ଏହା କାର୍ଯ୍ୟଦକ୍ଷତା ଉପରେ ଅଧିକ ପ୍ରଭାବ ପକାଏ ନାହିଁ, କାରଣ ପ୍ରୋଟୋକଲ୍ ସମ୍ପୂର୍ଣ୍ଣ ମଲ୍ଟିପ୍ଲେକ୍ସ ଅଟେ  
+
+<Callout type="warn">
+
+ଏହାକୁ ଅକ୍ଷମ କରିବାକୁ ଦୃଢ଼ ଭାବରେ ସୁପାରିଶ କରାଯାଏ, କାରଣ ଏହା ରିପ୍ଲେ ଆକ୍ରମଣ ପ୍ରତି ଅସୁରକ୍ଷିତ।
+[Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones) ଦେଖନ୍ତୁ
+
+</Callout>
+
+#### heartbeat
+
+ସଂଯୋଗ ଜୀବନ୍ତ ରଖିବା ପାଇଁ ହାର୍ଟବିଟ୍ ପ୍ୟାକେଟ୍ ପଠାଇବାର ଅନ୍ତରାଳ
+
+ଡିଫଲ୍ଟ ଭାବରେ `10s` ବ୍ୟବହୃତ ହୁଏ।
+
+#### tls
+
+**ଆବଶ୍ୟକ**
+
+TLS କନଫିଗରେସନ୍, [TLS](/configuration/shared/tls/#ଇନବାଉଣ୍ଡ) ଦେଖନ୍ତୁ।
+
+### QUIC ଫିଲ୍ଡଗୁଡ଼ିକ
+
+ବିବରଣୀ ପାଇଁ [QUIC ଫିଲ୍ଡଗୁଡ଼ିକ](/configuration/shared/quic/) ଦେଖନ୍ତୁ।

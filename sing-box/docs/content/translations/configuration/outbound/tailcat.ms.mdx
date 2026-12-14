@@ -1,0 +1,86 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-out",
+
+  "private_key": "",
+  "server_public_key": "",
+  "server_disco_key": "",
+  "pre_shared_key": "",
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Medan Dail
+}
+```
+
+### Medan [#fields]
+
+#### private_key
+
+Kunci peribadi.
+
+Kunci rawak digunakan secara lalai.
+
+Wajib apabila pelayan mengesahkan klien dengan `users`, atau pelayan DERP mengesahkan klien dengan
+`verify_client_inbound` atau `verify_client_key`.
+
+#### server_public_key
+
+**Wajib**
+
+Kunci awam pelayan.
+
+#### server_disco_key
+
+**Wajib**
+
+Kunci awam disco pelayan.
+
+#### pre_shared_key
+
+Kunci pradikongsi.
+
+#### derp_map_url
+
+URL bagi [peta DERP](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap).
+
+`https://tailcat.dev/derpmap.json` digunakan secara lalai.
+
+#### derp_region
+
+ID rantau DERP dalam peta DERP.
+
+Bercanggah dengan `derp_servers`.
+
+#### derp_servers
+
+Pelayan DERP tersuai, lihat [derp_servers](/configuration/inbound/tailcat/#derp_servers) dalam inbound Tailcat.
+
+Bercanggah dengan `derp_map_url` dan `derp_region`.
+
+#### http_client
+
+Klien HTTP yang digunakan untuk mengambil peta DERP.
+
+Lihat [Klien HTTP](/configuration/shared/http-client/) untuk butiran.
+
+### Medan Dail [#dial-fields]
+
+<Callout type="info">
+
+Medan Dail dalam outbound Tailcat hanya mengawal cara ia menyambung ke pelayan DERP dan tiada kaitan dengan sambungan sebenar.
+
+</Callout>
+
+Lihat [Medan Dail](/configuration/shared/dial/) untuk butiran.

@@ -1,0 +1,34 @@
+---
+title: DHCP
+---
+
+### Yapı [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+        "tag": "",
+
+        "interface": "",
+        
+        // Dial alanları
+      }
+    ]
+  }
+}
+```
+
+### Alanlar [#fields]
+
+#### interface
+
+Dinlenecek arayüzün adı.
+
+Belirtilmezse varsayılan arayüz kullanılır.
+
+### Dial alanları [#dial-fields]
+
+Ayrıntılar için [Dial alanları](/configuration/shared/dial/) bölümüne bakın.

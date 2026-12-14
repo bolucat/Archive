@@ -1,0 +1,131 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="Změny v sing-box 1.14.0">
+
+- ➕ [accept_search_domain](#accept_search_domain)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "tag": "",
+
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Pole [#fields]
+
+#### endpoint
+
+**Povinné**
+
+Značka [koncového bodu Tailscale](/configuration/endpoint/tailscale/).
+
+#### accept_default_resolvers
+
+Určuje, zda mají být výchozí DNS překladače přijaty pro záložní dotazy kromě MagicDNS.
+
+Pokud není povoleno, pro dotazy na domény mimo Tailscale se vrátí `NXDOMAIN`.
+
+#### accept_search_domain
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Při povolení se jednoslovné dotazy (např. `my-device`) postupně opakují s každou vyhledávací doménou Tailscale, dokud se některý nepřeloží.
+
+### Příklady [#examples]
+
+<Tabs items={["Pouze MagicDNS", "Použít jako globální DNS"]}>
+<Tab value="Pouze MagicDNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ts",
+        "action": "route",
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Použít jako globální DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

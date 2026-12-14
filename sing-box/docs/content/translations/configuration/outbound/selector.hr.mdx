@@ -1,0 +1,44 @@
+---
+title: Selector
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "selector",
+  "tag": "select",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "default": "proxy-c",
+  "interrupt_exist_connections": false
+}
+```
+
+<Callout type="info">
+
+Selector se trenutačno može upravljati samo putem [Clash API-ja](/configuration/experimental/clash-api/).
+
+</Callout>
+
+### Polja [#fields]
+
+#### outbounds
+
+**Obavezno**
+
+Popis oznaka odlaznih veza za odabir.
+
+#### default
+
+Zadana oznaka odlazne veze. Ako je prazno, koristit će se prva odlazna veza.
+
+#### interrupt_exist_connections
+
+Prekida postojeće veze kada se promijeni odabrana odlazna veza.
+
+Ova postavka utječe samo na dolazne veze; interne veze uvijek će biti prekinute.

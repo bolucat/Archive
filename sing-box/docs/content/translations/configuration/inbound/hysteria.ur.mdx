@@ -1,0 +1,130 @@
+---
+title: Hysteria
+---
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-in",
+  
+  ... // لسن فیلڈز
+
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+
+  "users": [
+    {
+      "name": "sekai",
+      "auth": "",
+      "auth_str": "password"
+    }
+  ],
+  
+  "tls": {},
+
+  ... // QUIC فیلڈز
+
+  // متروک
+
+  "recv_window_conn": 0,
+  "recv_window_client": 0,
+  "max_conn_client": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### لسن فیلڈز [#listen-fields]
+
+تفصیلات کے لیے [لسن فیلڈز](/configuration/shared/listen/) دیکھیں۔
+
+### فیلڈز [#fields]
+
+#### up, down
+
+**لازمی**
+
+فارمیٹ: `[صحیح عدد] [اکائی]` مثلاً `100 Mbps, 640 KBps, 2 Gbps`
+
+حمایت یافتہ اکائیاں (کیس حساس، b = بٹس، B = بائٹس، 8b=1B):
+
+    bps (بٹس فی سیکنڈ)
+    Bps (بائٹس فی سیکنڈ)
+    Kbps (کلو بٹس فی سیکنڈ)
+    KBps (کلو بائٹس فی سیکنڈ)
+    Mbps (میگا بٹس فی سیکنڈ)
+    MBps (میگا بائٹس فی سیکنڈ)
+    Gbps (گیگا بٹس فی سیکنڈ)
+    GBps (گیگا بائٹس فی سیکنڈ)
+    Tbps (ٹیرا بٹس فی سیکنڈ)
+    TBps (ٹیرا بائٹس فی سیکنڈ)
+
+#### up_mbps, down_mbps
+
+**لازمی**
+
+`up, down` Mbps میں۔
+
+#### obfs
+
+اوبفسکیٹڈ پاس ورڈ۔
+
+#### users
+
+Hysteria صارفین
+
+#### users.auth
+
+توثیقی پاس ورڈ، base64 میں۔
+
+#### users.auth_str
+
+توثیقی پاس ورڈ۔
+
+#### tls
+
+**لازمی**
+
+TLS کنفیگریشن، [TLS](/configuration/shared/tls/#inbound) دیکھیں۔
+
+### QUIC فیلڈز [#quic-fields]
+
+تفصیلات کے لیے [QUIC فیلڈز](/configuration/shared/quic/) دیکھیں۔
+
+### فرسودہ فیلڈز [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="sing-box 1.14.0 میں فرسودہ">
+
+اس کے بجائے QUIC فیلڈ `stream_receive_window` استعمال کریں۔
+
+</Callout>
+
+#### recv_window_client
+
+<Callout type="error" title="sing-box 1.14.0 میں فرسودہ">
+
+اس کے بجائے QUIC فیلڈ `connection_receive_window` استعمال کریں۔
+
+</Callout>
+
+#### max_conn_client
+
+<Callout type="error" title="sing-box 1.14.0 میں فرسودہ">
+
+اس کے بجائے QUIC فیلڈ `max_concurrent_streams` استعمال کریں۔
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="sing-box 1.14.0 میں فرسودہ">
+
+اس کے بجائے QUIC فیلڈ `disable_path_mtu_discovery` استعمال کریں۔
+
+</Callout>

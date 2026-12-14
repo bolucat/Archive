@@ -1,0 +1,30 @@
+---
+title: QUIC Alanları
+---
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+### Yapı [#structure]
+
+```json
+{
+  "initial_packet_size": 0,
+  "disable_path_mtu_discovery": false,
+
+  ... // HTTP2 alanları
+}
+```
+
+### Alanlar [#fields]
+
+#### initial_packet_size
+
+Başlangıç QUIC paket boyutu.
+
+#### disable_path_mtu_discovery
+
+QUIC yol MTU keşfini devre dışı bırakır.
+
+### HTTP2 alanları [#http2-fields]
+
+Ayrıntılar için [HTTP2 alanları](/configuration/shared/http2/) bölümüne bakın.

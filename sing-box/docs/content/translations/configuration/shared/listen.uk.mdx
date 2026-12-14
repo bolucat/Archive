@@ -1,0 +1,224 @@
+---
+title: Поля прослуховування
+---
+
+<Callout type="info" title="Зміни в sing-box 1.14.0">
+
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ⚠️ [tcp_keep_alive](#tcp_keep_alive)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.12.0">
+
+- ➕ [netns](#netns)
+- ➕ [bind_interface](#bind_interface)
+- ➕ [routing_mark](#routing_mark)
+- ➕ [reuse_addr](#reuse_addr)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.11.0">
+
+- ⏳ [sniff](#sniff)
+- ⏳ [sniff_override_destination](#sniff_override_destination)
+- ⏳ [sniff_timeout](#sniff_timeout)
+- ⏳ [domain_strategy](#domain_strategy)
+- ⏳ [udp_disable_domain_unmapping](#udp_disable_domain_unmapping)
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "listen": "",
+  "listen_port": 0,
+  "bind_interface": "",
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+  "udp_timeout": "",
+  "detour": "",
+
+  // Застаріло
+  
+  "sniff": false,
+  "sniff_override_destination": false,
+  "sniff_timeout": "",
+  "domain_strategy": "",
+  "udp_disable_domain_unmapping": false
+}
+```
+
+### Поля [#fields]
+
+#### listen
+
+**Обов’язково**
+
+Адреса прослуховування.
+
+#### listen_port
+
+Порт прослуховування.
+
+#### bind_interface
+
+Мережевий інтерфейс для привʼязки.
+
+#### routing_mark
+
+<Callout type="info">
+
+Підтримується лише в Linux.
+
+</Callout>
+
+Задати мітку маршрутизації netfilter.
+
+Підтримуються цілі числа (наприклад, `1234`) і шістнадцяткові рядки (наприклад, `"0x1234"`).
+
+#### reuse_addr
+
+Повторно використовувати адресу прослуховувача.
+
+#### netns
+
+<Callout type="info">
+
+Підтримується лише в Linux.
+
+</Callout>
+
+Задати мережевий простір імен: імʼя або шлях.
+
+Починаючи з sing-box 1.14.0, також можна використовувати тег [мережевого простору імен](/configuration/network-namespace/).
+
+#### tcp_fast_open
+
+Увімкнути TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Потрібен Go 1.21.
+
+</Callout>
+
+Увімкнути TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Вимкнути TCP keep alive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Стандартне значення змінено з `10m` на `5m`.
+
+</Callout>
+
+Початковий період TCP keep alive.
+
+За замовчуванням використовується `5m`.
+
+#### tcp_keep_alive_interval
+
+Інтервал TCP keep alive.
+
+За замовчуванням використовується `75s`.
+
+#### udp_fragment
+
+Увімкнути фрагментацію UDP.
+
+#### udp_timeout
+
+Час завершення UDP NAT.
+
+За замовчуванням використовується `5m`.
+
+#### detour
+
+Якщо задано, підключення переспрямовуються до вказаного вхідного.
+
+Потрібна підтримка з боку цільового вхідного, див. [Інʼєкційний](/configuration/inbound/#fields).
+
+#### sniff
+
+<Callout type="error" title="Застаріло в sing-box 1.11.0">
+
+Поля вхідних застаріли й будуть видалені в sing-box 1.13.0, див. розділ [Міграція](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Увімкнути аналіз.
+
+Докладніше див. у розділі [Аналіз протоколів](/configuration/route/sniff/).
+
+#### sniff_override_destination
+
+<Callout type="error" title="Застаріло в sing-box 1.11.0">
+
+Поля вхідних застаріли й будуть видалені в sing-box 1.13.0.
+
+</Callout>
+
+Перевизначати адресу призначення підключення доменом, визначеним під час аналізу.
+
+Якщо доменне імʼя недійсне (наприклад, tor), це не працює.
+
+#### sniff_timeout
+
+<Callout type="error" title="Застаріло в sing-box 1.11.0">
+
+Поля вхідних застаріли й будуть видалені в sing-box 1.13.0, див. розділ [Міграція](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Тайм-аут аналізу.
+
+За замовчуванням використовується `300ms`.
+
+#### domain_strategy
+
+<Callout type="error" title="Застаріло в sing-box 1.11.0">
+
+Поля вхідних застаріли й будуть видалені в sing-box 1.13.0, див. розділ [Міграція](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Одне зі значень: `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+Якщо задано, запитане доменне імʼя розвʼязується в IP перед маршрутизацією.
+
+Якщо діє `sniff_override_destination`, його значення використовується як резервне.
+
+#### udp_disable_domain_unmapping
+
+<Callout type="error" title="Застаріло в sing-box 1.11.0">
+
+Поля вхідних застаріли й будуть видалені в sing-box 1.13.0, див. розділ [Міграція](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Якщо увімкнено, для UDP-запитів проксі, адресованих домену,
+у відповіді надсилається початкова адреса пакета замість зіставленого домену.
+
+Цей параметр потрібен для сумісності з клієнтами, які
+не підтримують отримання UDP-пакетів із доменними адресами, наприклад Surge.

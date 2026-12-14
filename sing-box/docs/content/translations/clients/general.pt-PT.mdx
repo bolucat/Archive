@@ -1,0 +1,61 @@
+---
+title: Geral
+---
+
+Descreve e explica as funções implementadas de forma unificada pelos clientes gráficos do sing-box.
+
+### Perfil
+
+Um perfil descreve um ficheiro de configuração do sing-box e o respetivo estado.
+
+#### Local
+
+* Um perfil local representa uma configuração local do sing-box com estado mínimo
+* O cliente gráfico tem de disponibilizar um editor para modificar o conteúdo da configuração
+
+#### iCloud (em iOS e macOS)
+
+* Um perfil do iCloud representa uma configuração remota do sing-box que utiliza o iCloud como origem de atualização
+* O ficheiro de configuração é guardado na pasta sing-box do iCloud
+* O cliente gráfico tem de disponibilizar um editor para modificar o conteúdo da configuração
+
+#### Remoto
+
+* Um perfil remoto representa uma configuração remota do sing-box que utiliza um URL como origem de atualização.
+* O cliente gráfico deve disponibilizar um visualizador do conteúdo da configuração
+* O cliente gráfico tem de implementar a atualização automática do perfil (o intervalo predefinido é de 60 minutos) e a
+  autorização HTTP Basic.
+
+Além disso, o cliente gráfico tem de suportar a importação de perfis remotos
+através de um esquema de URL específico. O URL é definido da seguinte forma:
+
+```
+sing-box://import-remote-profile?url=urlEncodedURL#urlEncodedName
+```
+
+### Painel
+
+Enquanto o serviço do sing-box estiver em execução, o cliente gráfico deve disponibilizar uma interface de painel para gerir o serviço.
+
+#### Estado
+
+O painel deve apresentar informações de estado, como a memória, as ligações e o tráfego.
+
+#### Modo
+
+O painel deve disponibilizar um seletor de modo para alternar entre modos quando a configuração utiliza pelo menos dois valores de `clash_mode`.
+
+#### Grupos
+
+Quando a configuração inclui saídas de grupo (especificamente, Selector ou URLTest),
+o painel deve disponibilizar um seletor de grupo para apresentar o estado ou alternar a seleção.
+
+### Diversos
+
+#### Núcleo
+
+Os clientes gráficos devem disponibilizar uma secção de núcleo que:
+
+* Apresente a versão atual do sing-box
+* Disponibilize um botão para limpar o diretório de trabalho
+* Disponibilize um interruptor para o limitador de memória

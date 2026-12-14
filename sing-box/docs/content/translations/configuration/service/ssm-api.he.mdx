@@ -1,0 +1,54 @@
+---
+title: SSM API
+---
+
+שירות SSM API הוא שרת RESTful API לניהול שרתי Shadowsocks.
+
+ראו https://github.com/Shadowsocks-NET/shadowsocks-specs/blob/main/2023-1-shadowsocks-server-management-api-v1.md
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "ssm-api",
+  
+  ... // שדות האזנה
+  
+  "servers": {},
+  "cache_path": "",
+  "tls": {}
+}
+```
+
+### שדות האזנה [#listen-fields]
+
+לפרטים ראו [שדות האזנה](/configuration/shared/listen/).
+
+### שדות [#fields]
+
+#### servers
+
+**חובה**
+
+אובייקט מיפוי מנקודות קצה של HTTP לתגיות של [חיבורי Shadowsocks נכנסים](/configuration/inbound/shadowsocks/).
+
+יש להפעיל את [managed](/configuration/inbound/shadowsocks/#managed) בחיבורי Shadowsocks הנכנסים שנבחרו.
+
+דוגמה:
+
+```json
+{
+  "servers": {
+    "/": "ss-in"
+  }
+}
+```
+
+#### cache_path
+
+אם מוגדר, כאשר השרת עומד להיעצר, מצב התעבורה והמשתמשים יישמר בקובץ ה-JSON שצוין
+וישוחזר בהפעלה הבאה.
+
+#### tls
+
+תצורת TLS, ראו [TLS](/configuration/shared/tls/#inbound).

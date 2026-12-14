@@ -1,0 +1,86 @@
+---
+title: Ciri
+---
+
+#### Pilihan UI
+
+* Paparkan kelajuan rangkaian masa nyata dalam pemberitahuan
+
+#### Perkhidmatan
+
+SFA membolehkan anda menjalankan sing-box melalui ForegroundService atau VpnService (apabila TUN diperlukan).
+
+#### TUN
+
+SFA menyediakan pelaksanaan TUN tanpa keistimewaan melalui VpnService Android.
+
+| Pilihan inbound TUN     | Tersedia         | Nota               |
+|-------------------------|------------------|--------------------|
+| `interface_name`        | ❌ | Diurus oleh Android |
+| `address`               | ✅ | /                  |
+| `mtu`                   | ✅ | /                  |
+| `auto_route`            | ✅ | /                  |
+| `strict_route`          | ❌ | Tidak dilaksanakan |
+| `route_address`         | ✅ | /                  |
+| `route_exclude_address` | ✅ | /                  |
+| `stack`                 | ✅ | /                  |
+| `include_interface`     | ❌ | Tiada kebenaran    |
+| `exclude_interface`     | ❌ | Tiada kebenaran    |
+| `include_uid`           | ❌ | Tiada kebenaran    |
+| `exclude_uid`           | ❌ | Tiada kebenaran    |
+| `include_android_user`  | ❌ | Tiada kebenaran    |
+| `include_package`       | ✅ | /                  |
+| `exclude_package`       | ✅ | /                  |
+| `platform`              | ✅ | /                  |
+
+| Pilihan peraturan Penghalaan/DNS | Tersedia | Nota                              |
+|-----------------------|------------------|-----------------------------------|
+| `process_name`        | ❌ | Tiada kebenaran                   |
+| `process_path`        | ❌ | Tiada kebenaran                   |
+| `process_path_regex`  | ❌ | Tiada kebenaran                   |
+| `package_name`        | ✅ | /                                 |
+| `package_name_regex`  | ✅ | /                                 |
+| `user`                | ❌ | Gunakan `package_name` sebagai ganti |
+| `user_id`             | ❌ | Gunakan `package_name` sebagai ganti |
+| `wifi_ssid`           | ✅ | Memerlukan kebenaran lokasi tepat |
+| `wifi_bssid`          | ✅ | Memerlukan kebenaran lokasi tepat |
+
+<Callout type="info" title="Versi Google Play">
+
+Google Play tidak membenarkan SFA menggunakan kebenaran `QUERY_ALL_PACKAGES`,
+jadi versi Google Play memerlukan Shizuku, Root atau Xposed untuk menggunakan proksi per aplikasi dan peraturan `package_name`.
+
+</Callout>
+
+<Callout type="info" title="DNS Sistem">
+
+Pertanyaan DNS sistem standard Android dihantar oleh `netd` bagi pihak aplikasi,
+jadi aplikasi asal tidak kelihatan kepada peraturan DNS; konfigurasikan `package_name` dalam `route.rules` sebagai ganti.
+
+</Callout>
+
+### Penggantian
+
+Menggantikan item konfigurasi profil dengan nilai khusus platform.
+
+#### Proksi per aplikasi
+
+SFA membolehkan anda memilih senarai aplikasi Android yang memerlukan proksi atau pintasan dalam antara muka grafik untuk
+menggantikan item konfigurasi `include_package` dan `exclude_package`.
+
+Khususnya, pemilih juga menyediakan ciri imbasan “Aplikasi China”, yang memberikan pengguna China pengalaman cemerlang
+untuk memintas aplikasi yang tidak memerlukan proksi. Secara khusus, dengan mengimbas ciri aplikasi atau SDK China
+melalui laluan kelas dex dan cara lain, hampir tiada yang akan terlepas.
+
+<Callout type="warn" title="Mod penguncian">
+
+Proksi per aplikasi tidak boleh digunakan bersama *VPN Sentiasa Hidup* dan *Sekat sambungan tanpa VPN* (Lockdown) sistem,
+kerana Android menyekat akses rangkaian aplikasi yang dikecualikan daripada VPN.
+Sebaliknya, pintas aplikasi dengan `package_name` dalam `route.rules` dan halakan ke outbound `direct`.
+
+</Callout>
+
+### Pelbagai
+
+* Direktori kerja terletak di `/sdcard/Android/data/io.nekohasekai.sfa/files` (direktori fail luaran)
+* Log ranap diarkibkan di bawah `$working_directory/crash_reports`

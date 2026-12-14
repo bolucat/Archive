@@ -1,0 +1,52 @@
+---
+title: Direct
+---
+
+<Callout type="info" title="Zmeny v sing-box 1.11.0">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+Odchádzajúce spojenie `direct` odosiela požiadavky priamo.
+
+### Štruktúra [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // Polia vytáčania
+}
+```
+
+### Polia [#fields]
+
+#### override_address
+
+<Callout type="error" title="Zastarané v sing-box 1.11.0">
+
+Polia na prepísanie cieľa sú v sing-box 1.11.0 zastarané a budú odstránené v sing-box 1.13.0, pozrite [Migrácia](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Prepíše cieľovú adresu spojenia.
+
+#### override_port
+
+<Callout type="error" title="Zastarané v sing-box 1.11.0">
+
+Polia na prepísanie cieľa sú v sing-box 1.11.0 zastarané a budú odstránené v sing-box 1.13.0, pozrite [Migrácia](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Prepíše cieľový port spojenia.
+
+### Polia vytáčania [#dial-fields]
+
+Podrobnosti sú uvedené v časti [Polia vytáčania](/configuration/shared/dial/).

@@ -1,0 +1,162 @@
+---
+title: ACME
+---
+
+<Callout type="info" title="Modifiche in sing-box 1.14.0">
+
+- ➕ [account_key](#account_key)
+- ➕ [key_type](#key_type)
+- ➕ [profile](#profile)
+- ➕ [http_client](#http_client)
+
+</Callout>
+
+<Callout type="info">
+
+Richiede il tag di compilazione `with_acme`.
+
+</Callout>
+
+### Struttura [#structure]
+
+```json
+{
+  "type": "acme",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "default_server_name": "",
+  "email": "",
+  "provider": "",
+  "account_key": "",
+  "disable_http_challenge": false,
+  "disable_tls_alpn_challenge": false,
+  "alternative_http_port": 0,
+  "alternative_tls_port": 0,
+  "external_account": {
+    "key_id": "",
+    "mac_key": ""
+  },
+  "dns01_challenge": {},
+  "key_type": "",
+  "profile": "",
+  "http_client": "" // oppure {}
+}
+```
+
+### Campi [#fields]
+
+#### domain
+
+**Obbligatorio**
+
+Elenco dei domini.
+
+#### data_directory
+
+La directory in cui archiviare i dati ACME.
+
+Se vuoto, viene usato `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic`.
+
+#### default_server_name
+
+Nome del server da usare nella scelta di un certificato se il campo ServerName del ClientHello è vuoto.
+
+#### email
+
+L’indirizzo email da usare per creare o selezionare un account esistente sul server ACME.
+
+#### provider
+
+Il provider CA ACME da usare.
+
+| Valore                  | Provider      |
+|-------------------------|---------------|
+| `letsencrypt` (predefinito) | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | Personalizzato |
+
+Quando `provider` è `zerossl`, sing-box richiede automaticamente le credenziali EAB di ZeroSSL se `email` è impostato e
+`external_account` è vuoto.
+
+Quando `provider` è `zerossl`, è necessario almeno uno tra `external_account`, `email` e `account_key`.
+
+#### account_key
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+La chiave privata, codificata in PEM, di un account ACME esistente.
+
+#### disable_http_challenge
+
+Disabilita tutte le challenge HTTP.
+
+#### disable_tls_alpn_challenge
+
+Disabilita tutte le challenge TLS-ALPN.
+
+#### alternative_http_port
+
+La porta alternativa da usare per la challenge HTTP di ACME; se non è vuota, viene usata al posto della 80 per avviare un
+listener per la challenge HTTP.
+
+#### alternative_tls_port
+
+La porta alternativa da usare per la challenge TLS-ALPN di ACME; perché la challenge riesca, il sistema deve inoltrare la 443 a questa
+porta.
+
+#### external_account
+
+EAB (External Account Binding) contiene le informazioni necessarie per associare o mappare un account ACME a un altro account noto
+alla CA.
+
+Gli External Account Binding servono ad associare un account ACME a un account esistente in un sistema non ACME, come
+un database clienti della CA.
+
+Per abilitare l’associazione dell’account ACME, la CA che gestisce il server ACME deve fornire al client ACME una chiave MAC e un
+identificatore di chiave, tramite un meccanismo esterno ad ACME. §7.3.4
+
+#### external_account.key_id
+
+L’identificatore della chiave.
+
+#### external_account.mac_key
+
+La chiave MAC.
+
+#### dns01_challenge
+
+Campo della challenge DNS01 di ACME. Se configurato, gli altri metodi di challenge vengono disabilitati.
+
+Consulta [Campi della challenge DNS01](/configuration/shared/dns01_challenge/) per i dettagli.
+
+#### key_type
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+Il tipo di chiave privata da generare per i nuovi certificati.
+
+| Valore     | Tipo    |
+|------------|---------|
+| `ed25519`  | Ed25519 |
+| `p256`     | P-256   |
+| `p384`     | P-384   |
+| `rsa2048`  | RSA     |
+| `rsa4096`  | RSA     |
+
+#### profile
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+Il profilo ACME da usare per l’emissione dei certificati.
+
+Se vuoto e `provider` è Let's Encrypt, viene usato automaticamente `shortlived` se uno dei domini è un indirizzo IP.
+
+#### http_client
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+Client HTTP per tutte le richieste HTTP del provider.
+
+Consulta [Campi del client HTTP](/configuration/shared/http-client/) per i dettagli.

@@ -1,0 +1,98 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+### Structură [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // Câmpuri de ascultare
+
+  "version": 5,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "obfs_mode": ""
+}
+```
+
+### Structură versiunea 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // Câmpuri de ascultare
+
+  "version": 6,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "mode": ""
+}
+```
+
+### Câmpuri de ascultare [#listen-fields]
+
+Consultați [Câmpuri de ascultare](/configuration/shared/listen/) pentru detalii.
+
+### Câmpuri [#fields]
+
+#### version
+
+**Obligatoriu**
+
+Versiunea protocolului Snell, una dintre `5` `6`.
+
+Versiunea `5` acceptă obfuscare HTTP (`obfs_mode`); versiunea `6` o înlocuiește
+cu modelarea traficului (`mode`) și necesită un `psk` între 12 și 255 de octeți.
+
+<Callout type="info">
+
+Întrucât nu acceptăm în mod intenționat modul proxy QUIC din Snell v5, protocolul de rețea v5
+este practic identic cu v4, motiv pentru care nu sunt oferite separat un server v4 sau un client v5.
+
+</Callout>
+
+#### psk
+
+**Obligatoriu**
+
+Cheia predistribuită.
+
+#### users
+
+Utilizatori Snell.
+
+Când este setat, serverul rulează în mod multi-utilizator: fiecare intrare are un `name` (opțional, folosit în
+jurnale) și un `userkey` (cheia utilizatorului).
+
+#### obfs_mode
+
+**Doar versiunea 5**
+
+Modul de obfuscare HTTP, unul dintre `none` `http`.
+
+Implicit se folosește `none`.
+
+#### mode
+
+**Doar versiunea 6**
+
+Modul de modelare a traficului, unul dintre `default` `unshaped` `unsafe-raw`.
+
+Implicit se folosește `default`.

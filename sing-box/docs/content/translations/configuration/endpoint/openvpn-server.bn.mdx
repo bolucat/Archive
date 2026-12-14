@@ -1,0 +1,629 @@
+---
+title: OpenVPN সার্ভার
+---
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+<Callout type="info" title="sing-box 1.15.0-এ পরিবর্তন">
+
+- ➕ [users.address](#usersaddress)
+
+</Callout>
+
+## গঠন [#structure]
+
+```json
+{
+  "type": "openvpn-server",
+  "tag": "ovpn-server",
+
+  ... // লিসেন ফিল্ড
+
+  "system": false,
+  "name": "",
+  "mtu": 1500,
+  "mode": "tls",
+  "network": "udp",
+  "remote": "",
+  "remote_port": 0,
+  "max_clients": 1024,
+  "address": [],
+  "peer_address": "",
+  "peer_address_ipv6": "",
+  "topology": "subnet",
+  "duplicate_cn": false,
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "static_key": [],
+  "static_key_path": "",
+  "key_direction": "",
+  "tls": {
+    "certificate": [],
+    "certificate_path": "",
+    "key": [],
+    "key_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "verify_client_certificate": "require",
+    "client_name": "",
+    "client_name_type": "name",
+    "peer_fingerprint": [],
+    "crl_path": "",
+    "remote_certificate_ku": [],
+    "remote_certificate_eku": "",
+    "remote_certificate_tls": "",
+    "certificate_profile": "",
+    "ns_certificate_type": "",
+    "version_min": "1.2",
+    "version_max": "",
+    "cipher": "",
+    "groups": "",
+    "control_wrap": {
+      "type": "tls_crypt",
+      "key": [],
+      "key_path": "",
+      "direction": "",
+      "force_cookie": false
+    }
+  },
+  "cipher": "",
+  "data_ciphers": [],
+  "data_ciphers_fallback": "",
+  "auth": "",
+  "mss_fix": 0,
+  "mss_fix_disabled": false,
+  "mss_fix_mode": "",
+  "replay_window": 0,
+  "replay_window_time": "",
+  "push": {
+    "routes": [],
+    "dns": [],
+    "dns_servers": [],
+    "search_domains": [],
+    "dhcp_options": [],
+    "redirect_gateway": false,
+    "redirect_gateway_flags": [],
+    "block_outside_dns": false,
+    "ping_interval": "",
+    "ping_restart": ""
+  },
+  "ping_interval": "",
+  "ping_restart": "",
+  "renegotiate_interval": "",
+  "renegotiate_disabled": false,
+  "renegotiate_bytes": 0,
+  "renegotiate_packets": 0,
+  "handshake_window": "1m",
+
+  ... // UDP NAT ফিল্ড
+}
+```
+
+<Callout type="info">
+
+বিষয়বস্তুতে শুধুমাত্র একটি আইটেম থাকলে আপনি JSON অ্যারে `[]` ট্যাগ উপেক্ষা করতে পারেন।
+
+</Callout>
+
+## লিসেন ফিল্ড [#listen-fields]
+
+বিস্তারিত জানতে [লিসেন ফিল্ড](/configuration/shared/listen/) দেখুন। `udp_timeout` নিচের [UDP NAT ফিল্ড](#udp-nat-fields)-এর অংশ।
+
+## ফিল্ড [#fields]
+
+### system
+
+সিস্টেম ইন্টারফেস ব্যবহার করে।
+
+প্রিভিলেজ আবশ্যক এবং বিদ্যমান সিস্টেম ইন্টারফেসের সাথে সাংঘর্ষিক হতে পারবে না।
+
+বন্ধ থাকলে sing-box অভ্যন্তরীণ নেটওয়ার্ক স্ট্যাক ব্যবহার করে।
+
+### name
+
+সিস্টেম ইন্টারফেসের জন্য কাস্টম ইন্টারফেসের নাম।
+
+ডিফল্টভাবে স্বয়ংক্রিয়ভাবে তৈরি `ovpn` ইন্টারফেসের নাম ব্যবহৃত হয়।
+
+### mtu
+
+OpenVPN ইন্টারফেস MTU।
+
+ডিফল্টভাবে `1500` ব্যবহার করা হবে।
+
+### mode
+
+OpenVPN সেশন মোড; `tls` অথবা `static_key`-এর মধ্যে একটি।
+
+ডিফল্টভাবে `tls` ব্যবহার করা হয়।
+
+`static_key` কোনো TLS কন্ট্রোল চ্যানেল বা ফরোয়ার্ড সিক্রেসি ছাড়াই একজন পিয়ারকে সার্ভিস দেয়।
+
+### network
+
+OpenVPN ট্রান্সপোর্ট নেটওয়ার্ক; `udp` অথবা `tcp`-এর মধ্যে একটি।
+
+ডিফল্টভাবে `udp` ব্যবহার করা হবে।
+
+প্রতিটি এন্ডপয়েন্টে শুধুমাত্র একটি ট্রান্সপোর্ট নেটওয়ার্ক পরিবেশন করা হয়; TCP ও UDP উভয়ই পরিবেশন করতে
+পৃথক `address` সাবনেটসহ দুটি এন্ডপয়েন্ট কনফিগার করুন।
+
+### remote
+
+UDP `static_key` সার্ভারের জন্য নির্দিষ্ট রিমোট পিয়ার অ্যাড্রেস।
+
+UDP `static_key` মোডে `remote_port`-এর সাথে আবশ্যক।
+
+### remote_port
+
+UDP `static_key` সার্ভারের জন্য নির্দিষ্ট রিমোট পিয়ার পোর্ট।
+
+UDP `static_key` মোডে `remote`-এর সাথে আবশ্যক।
+
+### max_clients
+
+স্থাপিত ও অপেক্ষমাণ TLS ক্লায়েন্ট সেশনের সর্বোচ্চ সংখ্যা।
+
+ডিফল্টভাবে `1024` ব্যবহৃত হয়। সর্বোচ্চ মান `16777215`।
+
+`static_key` মোডে অবশ্যই `0` বা `1` হতে হবে।
+
+### address
+
+**আবশ্যক**
+
+OpenVPN সার্ভার অ্যাড্রেস প্রিফিক্সের তালিকা।
+
+সর্বোচ্চ একটি IPv4 প্রিফিক্স ও একটি IPv6 প্রিফিক্স সমর্থিত।
+
+প্রিফিক্স অ্যাড্রেসটি সার্ভার ইন্টারফেসে বরাদ্দ করা হয়। মাস্ক করা প্রিফিক্সটি ক্লায়েন্ট অ্যাড্রেস পুল ও রাউট হিসেবে ব্যবহৃত হয়।
+
+প্রথম IPv4 ও IPv6 প্রিফিক্স অ্যাড্রেসগুলি এন্ডপয়েন্টের লোকাল অ্যাড্রেস হিসেবে ব্যবহৃত হয়।
+
+`static_key` মোডে এগুলি অ্যাড্রেস পুলের পরিবর্তে লোকাল টানেল প্রিফিক্স।
+
+### peer_address
+
+IPv4 টানেল পিয়ার অ্যাড্রেস।
+
+`static_key` মোডে IPv4 `address` কনফিগার করা থাকলে আবশ্যক।
+
+### peer_address_ipv6
+
+IPv6 টানেল পিয়ার অ্যাড্রেস।
+
+`static_key` মোডে IPv6 `address` কনফিগার করা থাকলে আবশ্যক।
+
+### topology
+
+ক্লায়েন্টদের কাছে পুশ করা OpenVPN টপোলজি; `subnet`, `p2p` অথবা `net30`-এর মধ্যে একটি।
+
+TLS মোডে ডিফল্টভাবে `subnet` ব্যবহৃত হয়। `static_key` মোডে ডিফল্টভাবে `p2p` ব্যবহৃত হয়।
+
+### duplicate_cn
+
+একই অথেনটিকেটেড সার্টিফিকেট কমন নেম বা ইউজারনেমসহ একাধিক সক্রিয় ক্লায়েন্ট অনুমোদন করে।
+
+বন্ধ থাকলে একই আইডেন্টিটির নতুন অথেনটিকেটেড সেশনটি বিদ্যমান সেশনকে প্রতিস্থাপন করে এবং উপলব্ধ থাকলে তার টানেল অ্যাড্রেস পুনর্ব্যবহার করে।
+
+ডিফল্টভাবে বন্ধ থাকে।
+
+শুধুমাত্র TLS মোডে উপলব্ধ।
+
+### users
+
+OpenVPN ইউজারনেম/পাসওয়ার্ড ব্যবহারকারীদের তালিকা।
+
+সেট করা থাকলে, `tls.verify_client_certificate` দ্বারা কনফিগারকৃত যেকোনো সার্টিফিকেট নীতির পাশাপাশি ক্লায়েন্টদের ইউজারনেম/পাসওয়ার্ড অথেনটিকেশনও সম্পন্ন করতে হবে।
+
+শুধুমাত্র TLS মোডে উপলব্ধ।
+
+### users.username
+
+ইউজারনেম।
+
+### users.password
+
+পাসওয়ার্ড।
+
+### users.address
+
+<Callout type="info" title="sing-box 1.15.0 থেকে" />
+
+ব্যবহারকারীর জন্য সংরক্ষিত, [address](#address)-এর অন্তর্ভুক্ত IP প্রিফিক্সের তালিকা।
+
+### static_key
+
+OpenVPN স্ট্যাটিক কী-এর বিষয়বস্তু।
+
+`static_key` মোডে আবশ্যক।
+
+`static_key_path`-এর সাথে সাংঘর্ষিক।
+
+### static_key_path
+
+OpenVPN স্ট্যাটিক কী-এর পাথ।
+
+`static_key` মোডে `static_key` সেট না থাকলে আবশ্যক।
+
+`static_key`-এর সাথে সাংঘর্ষিক।
+
+### key_direction
+
+স্ট্যাটিক কী-এর দিক; `server` অথবা `client`-এর মধ্যে একটি।
+
+খালি থাকলে কী-টি দ্বিমুখীভাবে ব্যবহৃত হয়। প্রচলিতভাবে সার্ভার `server` এবং পিয়ার `client` ব্যবহার করে।
+
+শুধুমাত্র `static_key` মোডে উপলব্ধ।
+
+### tls
+
+TLS মোডে আবশ্যক।
+
+OpenVPN কন্ট্রোল চ্যানেল TLS কনফিগারেশন।
+
+### tls.certificate
+
+TLS সার্ভার সার্টিফিকেটের বিষয়বস্তু।
+
+`tls.certificate` অথবা `tls.certificate_path`-এর যেকোনো একটি আবশ্যক।
+
+`tls.certificate_path`-এর সাথে সাংঘর্ষিক।
+
+### tls.certificate_path
+
+TLS সার্ভার সার্টিফিকেটের পাথ।
+
+`tls.certificate` অথবা `tls.certificate_path`-এর যেকোনো একটি আবশ্যক।
+
+`tls.certificate`-এর সাথে সাংঘর্ষিক।
+
+### tls.key
+
+TLS সার্ভার প্রাইভেট কী-এর বিষয়বস্তু।
+
+`tls.key` অথবা `tls.key_path`-এর যেকোনো একটি আবশ্যক।
+
+`tls.key_path`-এর সাথে সাংঘর্ষিক।
+
+### tls.key_path
+
+TLS সার্ভার প্রাইভেট কী-এর পাথ।
+
+`tls.key` অথবা `tls.key_path`-এর যেকোনো একটি আবশ্যক।
+
+`tls.key`-এর সাথে সাংঘর্ষিক।
+
+### tls.client_certificate
+
+ক্লায়েন্ট সার্টিফিকেট যাচাই করতে ব্যবহৃত TLS CA সার্টিফিকেটের বিষয়বস্তু।
+
+`tls.verify_client_certificate` যখন `require` বা `optional` হয় তখন `tls.client_certificate`, `tls.client_certificate_path` অথবা `tls.peer_fingerprint`-এর মধ্যে একটি আবশ্যক।
+
+`tls.client_certificate_path`-এর সাথে সাংঘর্ষিক।
+
+### tls.client_certificate_path
+
+ক্লায়েন্ট সার্টিফিকেট যাচাই করতে ব্যবহৃত TLS CA সার্টিফিকেটের পাথ।
+
+`tls.verify_client_certificate` যখন `require` বা `optional` হয় তখন `tls.client_certificate`, `tls.client_certificate_path` অথবা `tls.peer_fingerprint`-এর মধ্যে একটি আবশ্যক।
+
+`tls.client_certificate`-এর সাথে সাংঘর্ষিক।
+
+### tls.verify_client_certificate
+
+OpenVPN ক্লায়েন্ট সার্টিফিকেট নীতি; `require`, `optional` অথবা `none`-এর মধ্যে একটি।
+
+ডিফল্টভাবে `require` ব্যবহৃত হবে।
+
+`optional` সেট করলে ক্লায়েন্ট সার্টিফিকেট প্রদান করা হলে তা যাচাই করা হয়, তবে সার্টিফিকেট ছাড়া ক্লায়েন্টদেরও অনুমতি দেওয়া হয়।
+
+`none` সেট করলে ক্লায়েন্ট সার্টিফিকেট চাওয়া হয় না।
+
+### tls.client_name
+
+প্রত্যাশিত ক্লায়েন্ট সার্টিফিকেটের নাম। খালি থাকলে বন্ধ থাকে।
+
+### tls.client_name_type
+
+`tls.client_name` দ্বারা ম্যাচ করা সার্টিফিকেট ফিল্ড; `subject`, `name` অথবা `name-prefix`-এর মধ্যে একটি।
+
+`tls.client_name` কনফিগার করা থাকলে ডিফল্টভাবে `name` ব্যবহৃত হয়।
+
+### tls.peer_fingerprint
+
+ক্লায়েন্ট লিফ সার্টিফিকেটের অনুমোদিত SHA-256 ফিঙ্গারপ্রিন্ট। ক্লায়েন্ট CA ছাড়াই শুধুমাত্র ফিঙ্গারপ্রিন্ট যাচাইকরণ ব্যবহার করা যায়।
+
+### tls.crl_path
+
+বাতিলকৃত ক্লায়েন্ট সার্টিফিকেট প্রত্যাখ্যান করতে ব্যবহৃত সার্টিফিকেট রিভোকেশন লিস্টের পাথ।
+
+### tls.remote_certificate_ku
+
+OpenVPN `remote-cert-ku` ফরম্যাটে প্রয়োজনীয় ক্লায়েন্ট সার্টিফিকেট কী ইউসেজ মাস্ক।
+
+### tls.remote_certificate_eku
+
+প্রয়োজনীয় ক্লায়েন্ট সার্টিফিকেট এক্সটেন্ডেড কী ইউসেজ। সুস্পষ্টভাবে কনফিগার করা `tls.remote_certificate_tls`-এর সাথে সাংঘর্ষিক।
+
+### tls.remote_certificate_tls
+
+ক্লায়েন্ট সার্টিফিকেট পারপাস চেক; `server`, `client` অথবা `none`-এর মধ্যে একটি। ডিফল্টভাবে `client` ব্যবহৃত হয়।
+
+### tls.certificate_profile
+
+সার্টিফিকেট প্রোফাইল; `insecure`, `legacy`, `preferred` অথবা `suiteb`-এর মধ্যে একটি।
+
+ডিফল্টভাবে `legacy` ব্যবহৃত হয়।
+
+`insecure` অপরিবর্তনীয় পিয়ারদের সাথে সামঞ্জস্যতার জন্য MD5 ও SHA-1 স্বাক্ষরিত সার্টিফিকেট চেইন এবং ছোট লিগ্যাসি
+কী গ্রহণ করে। শুধুমাত্র যখন পিয়ারটি আপগ্রেড করা সম্ভব নয় তখনই এটি ব্যবহার করুন। `legacy` SHA-1 গ্রহণ করে কিন্তু MD5 স্বাক্ষর প্রত্যাখ্যান করে;
+`preferred`-এর জন্য আরও শক্তিশালী স্বাক্ষর ও কী আবশ্যক।
+
+`suiteb` নির্বাচন করা হলে, `tls.cipher` খালি থাকলে TLS 1.2 সাইফার তালিকা ডিফল্টভাবে Suite B ECDHE-ECDSA AES-GCM স্যুট হয় এবং `tls.groups` খালি থাকলে TLS গ্রুপ ডিফল্টভাবে `secp256r1` ও `secp384r1` হয়।
+
+### tls.ns_certificate_type
+
+অপ্রচলিত Netscape সার্টিফিকেট টাইপ চেক; `server` অথবা `client`-এর মধ্যে একটি।
+
+### tls.version_min
+
+সর্বনিম্ন TLS সংস্করণ। ডিফল্টভাবে `1.2` ব্যবহৃত হয়।
+
+### tls.version_max
+
+সর্বোচ্চ TLS সংস্করণ। ডিফল্টভাবে সর্বোচ্চ সমর্থিত সংস্করণ ব্যবহৃত হয়।
+
+### tls.cipher
+
+TLS 1.2 ও তার আগের সংস্করণের জন্য অনুমোদিত কোলন-পৃথককৃত OpenSSL বা IANA সাইফার স্যুট নাম, যেমন `ECDHE-ECDSA-AES256-GCM-SHA384` বা `TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384`। তালিকার ক্রম উপেক্ষা করা হয়।
+
+খালি থাকলে ডিফল্ট TLS সাইফার স্যুট ব্যবহৃত হয়।
+
+### tls.groups
+
+কোলন-পৃথককৃত TLS কী এক্সচেঞ্জ গ্রুপ। তালিকার ক্রম উপেক্ষা করা হয়।
+
+সমর্থিত গ্রুপগুলি হলো `X25519`, `X25519MLKEM768`, `secp256r1`, `secp384r1` ও `secp521r1`, এবং এগুলির প্রচলিত OpenSSL ও NIST অ্যালিয়াস। নামগুলি কেস-ইনসেনসিটিভ।
+
+খালি থাকলে ডিফল্ট TLS গ্রুপ ব্যবহৃত হয়।
+
+### tls.control_wrap
+
+OpenVPN কন্ট্রোল চ্যানেল র‍্যাপিং।
+
+OpenVPN-এর `tls-auth`, `tls-crypt` ও `tls-crypt-v2`-এর সমতুল্য।
+
+ডিফল্টভাবে বন্ধ থাকে।
+
+### tls.control_wrap.type
+
+**আবশ্যক**
+
+কন্ট্রোল চ্যানেল র‍্যাপিংয়ের ধরন; `tls_auth`, `tls_crypt` অথবা `tls_crypt_v2`-এর মধ্যে একটি।
+
+`tls_crypt_v2`-এর জন্য কী-টি হলো সার্ভার কী।
+
+### tls.control_wrap.key
+
+কন্ট্রোল চ্যানেল র‍্যাপিং কী-এর বিষয়বস্তু।
+
+`tls.control_wrap.key` অথবা `tls.control_wrap.key_path`-এর যেকোনো একটি আবশ্যক।
+
+`tls.control_wrap.key_path`-এর সাথে সাংঘর্ষিক।
+
+### tls.control_wrap.key_path
+
+কন্ট্রোল চ্যানেল র‍্যাপিং কী-এর পাথ।
+
+`tls.control_wrap.key` অথবা `tls.control_wrap.key_path`-এর যেকোনো একটি আবশ্যক।
+
+`tls.control_wrap.key`-এর সাথে সাংঘর্ষিক।
+
+### tls.control_wrap.direction
+
+OpenVPN `tls-auth` কী-এর দিক; `server` অথবা `client`-এর মধ্যে একটি।
+
+শুধুমাত্র `tls.control_wrap.type` যখন `tls_auth` হয় তখনই উপলব্ধ।
+
+`server` OpenVPN কী দিক `0`-এ এবং `client` `1`-এ ম্যাপ হয়; প্রচলিতভাবে সার্ভার `0` এবং ক্লায়েন্ট `1` ব্যবহার করে।
+
+খালি থাকলে কী-টি দ্বিমুখীভাবে ব্যবহৃত হয়, যা উভয় পিয়ারে `key-direction` বাদ দেওয়ার অনুরূপ।
+
+### tls.control_wrap.force_cookie
+
+UDP-এর ওপর `tls-crypt-v2` ক্লায়েন্টদের স্টেটলেস সেশন কুকি সমর্থন করা আবশ্যক করে।
+
+শুধুমাত্র `tls.control_wrap.type` যখন `tls_crypt_v2` হয় তখনই উপলব্ধ। বন্ধ থাকলে
+আপস্ট্রিম `allow-noncookie` আচরণ অনুসারে কুকি সমর্থনহীন ক্লায়েন্টদের গ্রহণ করা হয়।
+
+ডিফল্টভাবে বন্ধ থাকে।
+
+### cipher
+
+`static_key` মোডে ব্যবহৃত ডেটা-চ্যানেল সাইফার।
+
+খালি থাকলে আপস্ট্রিম স্ট্যাটিক-কী ডিফল্ট `BF-CBC` ব্যবহৃত হয়। সমর্থিত স্ট্যাটিক-কী সাইফারগুলি হলো
+AES-CBC, ARIA-CBC, Camellia-CBC, DES-CBC, Blowfish-CBC, CAST5-CBC পরিবার, `SEED-CBC`, `SM4-CBC` এবং `NONE`।
+
+শুধুমাত্র `static_key` মোডে উপলব্ধ।
+
+### data_ciphers
+
+অনুমোদিত OpenVPN ডেটা চ্যানেল সাইফার।
+
+ডিফল্টভাবে `AES-256-GCM`, `AES-128-GCM` ও `CHACHA20-POLY1305` ব্যবহৃত হয়।
+
+AES-GCM পরিবারে `AES-192-GCM` অন্তর্ভুক্ত। রক্ষিত সাইফারগুলির মধ্যে রয়েছে AES, ARIA, Camellia, DES, Blowfish ও CAST5-এর CBC,
+CFB ও OFB রূপ, SEED ও SM4-এর CBC, CFB ও OFB রূপ এবং `NONE`। CFB ও OFB শুধুমাত্র TLS মোডে উপলব্ধ।
+
+শুধুমাত্র TLS মোডে উপলব্ধ।
+
+### data_ciphers_fallback
+
+সাইফার নেগোসিয়েশন সমর্থন করে না এমন লিগ্যাসি ক্লায়েন্টদের জন্য OpenVPN ডেটা চ্যানেল সাইফার।
+
+OpenVPN `data-ciphers-fallback`-এর সমতুল্য।
+
+ডিফল্টভাবে বন্ধ থাকে।
+
+শুধুমাত্র TLS মোডে উপলব্ধ।
+
+### auth
+
+OpenVPN ডেটা চ্যানেল অথেনটিকেশন ডাইজেস্ট।
+
+ডিফল্টভাবে `SHA1` ব্যবহৃত হবে। এটি শুধুমাত্র নন-AEAD ডেটা সাইফার ও `tls_auth`-এ প্রযোজ্য।
+
+### mss_fix
+
+TCP MSS ক্ল্যাম্প করতে ব্যবহৃত সর্বোচ্চ এনক্যাপসুলেটেড প্যাকেট আকার। আপস্ট্রিম ডিফল্ট গণনায় ডিফল্ট MTU-সহ `1492` ব্যবহৃত হয়।
+
+### mss_fix_disabled
+
+ডিফল্ট ক্ল্যাম্পসহ MSS ক্ল্যাম্পিং বন্ধ করে।
+
+### mss_fix_mode
+
+সুস্পষ্ট `mss_fix`-এর জন্য গণনা মোড; `mtu` অথবা `fixed`-এর মধ্যে একটি। `mss_fix` আবশ্যক।
+
+### replay_window
+
+UDP ডেটা-চ্যানেল রিপ্লে উইন্ডো আকার। ডিফল্টভাবে `64` ব্যবহৃত হয়।
+
+### replay_window_time
+
+UDP রিপ্লে উইন্ডো সময়কাল। ডিফল্টভাবে `15s` ব্যবহৃত হয়। মানটি অবশ্যই পূর্ণ সেকেন্ডে হতে হবে।
+
+### push
+
+ক্লায়েন্টদের কাছে পুশ করা অপশন।
+
+### push.routes
+
+ক্লায়েন্টদের কাছে পুশ করার রাউট।
+
+IPv4 ও IPv6 প্রিফিক্স মিশ্রিত করা যেতে পারে।
+
+### push.dns
+
+ক্লায়েন্টদের কাছে পুশ করার DNS সার্ভার অ্যাড্রেস।
+
+লিগ্যাসি `dhcp-option DNS`/`DNS6` ব্যবহার করে। সামঞ্জস্যপূর্ণ ক্লায়েন্টে পুশ করা আধুনিক DNS সার্ভার গ্রুপ এই অ্যাড্রেসগুলিকে ওভাররাইড করে।
+
+### push.dns_servers
+
+পুশ করার জন্য আধুনিক OpenVPN DNS সার্ভার গ্রুপ। প্রতিটি এন্ট্রিতে `priority`, `addresses`, ঐচ্ছিক `resolve_domains`, `dnssec`, `transport` ও `sni` থাকে।
+
+অ্যাড্রেস হিসেবে IP অ্যাড্রেস বা `IP:port` (IPv6 পোর্টের জন্য `[IPv6]:port`) গৃহীত হয়। `transport` হলো `plain`, `dot` বা `doh`-এর একটি; `dnssec` হলো `yes`, `optional` বা `no`-এর একটি। OpenVPN ক্লায়েন্ট শুধুমাত্র সর্বনিম্ন অগ্রাধিকার সংখ্যার গ্রুপটি প্রয়োগ করে।
+
+### push.search_domains
+
+পুশ করার জন্য আধুনিক OpenVPN সার্চ ডোমেইন।
+
+### push.dhcp_options
+
+`dhcp-option` প্রিফিক্স ছাড়াই পুশ করার অতিরিক্ত লিগ্যাসি `dhcp-option` মান।
+
+### push.redirect_gateway
+
+ক্লায়েন্টদের কাছে `redirect-gateway` পুশ করে, যা `push.redirect_gateway_flags` অনুযায়ী ক্লায়েন্ট ট্র্যাফিককে VPN-এর মাধ্যমে রাউট করে।
+
+`push.redirect_gateway_flags` খালি থাকলে ডিফল্টভাবে `def1` ব্যবহৃত হয়।
+
+### push.redirect_gateway_flags
+
+ক্লায়েন্টদের কাছে পুশ করার OpenVPN `redirect-gateway` ফ্ল্যাগ।
+
+শুধুমাত্র `push.redirect_gateway` চালু থাকলেই উপলব্ধ।
+
+ডিফল্টভাবে `def1` ব্যবহৃত হয়।
+
+### push.block_outside_dns
+
+ক্লায়েন্টদের কাছে `block-outside-dns` পুশ করে, যা Windows ক্লায়েন্টে VPN-এর বাইরের DNS কোয়েরি ব্লক করে।
+
+### push.ping_interval
+
+ক্লায়েন্টদের কাছে পুশ করা OpenVPN `ping` বিরতি।
+
+কোনো প্যাকেট না পাঠিয়ে এই বিরতি পার হলে ক্লায়েন্ট সার্ভারে একটি ডেটা-চ্যানেল পিং পাঠায়।
+
+মানটি অবশ্যই পূর্ণ সেকেন্ডে হতে হবে।
+
+ডিফল্টভাবে বন্ধ থাকে।
+
+### push.ping_restart
+
+ক্লায়েন্টদের কাছে পুশ করা OpenVPN `ping-restart` টাইমআউট।
+
+কোনো প্যাকেট না পেয়ে এই টাইমআউট পার হলে ক্লায়েন্ট সার্ভারে পুনরায় সংযুক্ত হয়।
+
+মানটি অবশ্যই পূর্ণ সেকেন্ডে হতে হবে।
+
+ডিফল্টভাবে বন্ধ থাকে।
+
+### ping_interval
+
+কোনো ক্লায়েন্টকে প্যাকেট না পাঠিয়ে যত সময় পর সার্ভার একটি ডেটা-চ্যানেল পিং পাঠায়।
+
+এই মানটি সার্ভারের জন্য প্রযোজ্য। ক্লায়েন্ট কনফিগার করতে `push.ping_interval` ব্যবহার করুন।
+
+মানটি অবশ্যই পূর্ণ সেকেন্ডে হতে হবে।
+
+ডিফল্টভাবে বন্ধ থাকে।
+
+### ping_restart
+
+কোনো প্যাকেট না পেয়ে যত সময় পার হলে সার্ভার ক্লায়েন্ট সেশন বন্ধ করে।
+
+এই মানটি সার্ভারের জন্য প্রযোজ্য। ক্লায়েন্ট কনফিগার করতে `push.ping_restart` ব্যবহার করুন।
+
+মানটি অবশ্যই পূর্ণ সেকেন্ডে হতে হবে।
+
+ডিফল্টভাবে বন্ধ থাকে।
+
+### renegotiate_interval
+
+OpenVPN TLS রিনেগোসিয়েশন বিরতি।
+
+খালি থাকলে OpenVPN ডিফল্ট `1h` ব্যবহৃত হয়।
+
+শুধুমাত্র TLS মোডে উপলব্ধ।
+
+### renegotiate_disabled
+
+ডিফল্ট বিরতিসহ সময়-ভিত্তিক TLS রিনেগোসিয়েশন বন্ধ করে।
+
+শুধুমাত্র TLS মোডে উপলব্ধ।
+
+### renegotiate_bytes
+
+এত বাইট পরে ডেটা-চ্যানেল কী রিনেগোশিয়েট করে। `0` সাইফার-নির্ভর OpenVPN ডিফল্ট ব্যবহার করে।
+
+শুধুমাত্র TLS মোডে উপলব্ধ।
+
+### renegotiate_packets
+
+এত প্যাকেট পরে ডেটা-চ্যানেল কী রিনেগোশিয়েট করে। `0` সাইফার-নির্ভর OpenVPN ডিফল্ট ব্যবহার করে।
+
+শুধুমাত্র TLS মোডে উপলব্ধ।
+
+### handshake_window
+
+প্রাথমিক TLS হ্যান্ডশেক এবং প্রতিটি TLS রিনেগোসিয়েশনের জন্য অনুমোদিত সর্বোচ্চ সময়।
+
+ডিফল্টভাবে `1m` ব্যবহৃত হয়।
+
+শুধুমাত্র TLS মোডে উপলব্ধ।
+
+## UDP NAT ফিল্ড [#udp-nat-fields]
+
+এই ফিল্ডগুলি OpenVPN ইন্টারফেসের মাধ্যমে যাওয়া ট্র্যাফিকের জন্য UDP সেশন কনফিগার করে।
+
+বিস্তারিত জানতে [UDP NAT ফিল্ড](/configuration/shared/udp-nat/) দেখুন।

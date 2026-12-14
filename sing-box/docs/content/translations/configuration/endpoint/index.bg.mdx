@@ -1,0 +1,36 @@
+---
+title: Крайна точка
+---
+
+Крайната точка е протокол с поведение на входяща и изходяща връзка.
+
+### Структура
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### Полета
+
+| Тип | Формат |
+|------------------|-----------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)               |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)               |
+| `openconnect`    | [OpenConnect клиент](/configuration/endpoint/openconnect/)    |
+| `openvpn-client` | [OpenVPN клиент](/configuration/endpoint/openvpn-client/)     |
+| `openvpn-server` | [OpenVPN сървър](/configuration/endpoint/openvpn-server/)     |
+| `ikev2-client`   | [IKEv2 клиент](/configuration/endpoint/ikev2-client/)         |
+| `ikev2-server`   | [IKEv2 сървър](/configuration/endpoint/ikev2-server/)         |
+| `masque-client`  | [MASQUE клиент](/configuration/endpoint/masque-client/)       |
+| `masque-server`  | [MASQUE сървър](/configuration/endpoint/masque-server/)       |
+
+#### tag
+
+Етикетът на крайната точка.

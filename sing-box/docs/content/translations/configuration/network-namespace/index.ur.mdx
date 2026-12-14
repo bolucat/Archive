@@ -1,0 +1,43 @@
+---
+title: نیٹ ورک نیم اسپیس
+---
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+<Callout type="info">
+
+صرف Linux پر حمایت یافتہ۔
+
+</Callout>
+
+نیٹ ورک نیم اسپیسز ان باؤنڈز اور آؤٹ باؤنڈز کو ایک علیحدہ Linux نیٹ ورک نیم اسپیس کے اندر چلنے دیتے ہیں،
+جن کا حوالہ [tun](/configuration/inbound/tun/#netns)،
+[لسن فیلڈز](/configuration/shared/listen/#netns) اور [ڈائل فیلڈز](/configuration/shared/dial/#netns) سے ٹیگ کے ذریعے دیا جاتا ہے۔
+
+### ساخت [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+نیٹ ورک نیم اسپیس کی قسم، ڈیفالٹ طور پر `default` استعمال ہوتا ہے۔
+
+| قسم      | فارمیٹ                 |
+|-----------|------------------------|
+| `default` | [ڈیفالٹ](/configuration/network-namespace/default/)  |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/)  |
+
+#### tag
+
+**لازمی**
+
+نیٹ ورک نیم اسپیس کا ٹیگ۔

@@ -1,0 +1,88 @@
+---
+title: Förmatchning
+---
+
+<Callout type="info" title="Ändringar i sing-box 1.14.0">
+
+- ⚠️ [route](#route)
+- ➕ [sniff](#sniff)
+
+</Callout>
+
+<Callout type="info" title="Ändringar i sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+
+</Callout>
+
+Förmatchning är regelmatchning som körs innan anslutningen upprättas.
+
+### Så fungerar det [#how-it-works]
+
+När en L3-inbound (TUN, WireGuard eller Tailscale) tar emot en anslutningsbegäran har anslutningen ännu inte upprättats:
+för TCP-anslutningar finns inga anslutningsdata, medan endast det första paketet finns för UDP-anslutningar.
+I den här fasen kör sing-box routningsreglerna i förmatchningsläge.
+
+När en regel matchar en åtgärd som kräver mer anslutningsdata än vad som finns tillgängligt stannar förmatchningen vid den regeln.
+
+### Åtgärder som stöds [#supported-actions]
+
+#### reject
+
+Avvisa med TCP RST / ICMP unreachable.
+
+Se [reject](/configuration/route/rule_action/#reject) för mer information.
+
+#### route
+
+<Callout type="info" title="Ändringar i sing-box 1.14.0">
+
+Sedan sing-box 1.14.0 kan även TCP- och UDP-anslutningar vidarebefordras på L3;
+tidigare stöddes endast ICMP-anslutningar.
+
+</Callout>
+
+Vidarebefordra anslutningar direkt på L3 till den angivna outbound,
+utan översättning från L3 till L4.
+
+Mål som stöds:
+
+- ICMP-anslutningar: Direct- och Bridge-outbounds samt WireGuard-/Tailscale-endpoints.
+- TCP- och UDP-anslutningar: Bridge-outbounds samt WireGuard-/Tailscale-endpoints.
+
+L3-vidarebefordran gäller även när ingen regel matchar och standard-outbound är ett mål
+som stöds; för outbound-grupper används den outbound som för närvarande är vald.
+
+FakeIP-mål kräver en `resolve`-åtgärd som utförs i förmatchningen,
+annars avvisas anslutningarna.
+
+Se [route](/configuration/route/rule_action/#route) för mer information.
+
+#### sniff
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+För UDP-anslutningar körs sniffning på det första paketet, och regelmatchningen fortsätter med de snifferade metadata.
+
+När sniffare kräver mer data (t.ex. en fragmenterad QUIC Client Hello) stannar förmatchningen vid den regeln.
+
+För TCP-anslutningar stannar förmatchningen alltid vid den regeln.
+
+Se [sniff](/configuration/route/rule_action/#sniff) för mer information.
+
+#### bypass
+
+<Callout type="info">
+
+Stöds endast på Linux med `auto_redirect` aktiverat.
+
+</Callout>
+
+Gå förbi sing-box och anslut direkt på kärnnivå.
+
+Om `outbound` inte anges matchar regeln endast i förmatchning från auto redirect
+och hoppas över i andra sammanhang.
+
+I alla andra sammanhang fungerar bypass med `outbound` som åtgärden `route`.
+
+Se [bypass](/configuration/route/rule_action/#bypass) för mer information.

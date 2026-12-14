@@ -1,0 +1,35 @@
+---
+title: Journal
+---
+
+### Structure
+
+```json
+{
+  "log": {
+    "disabled": false,
+    "level": "info",
+    "output": "box.log",
+    "timestamp": true
+  }
+}
+
+```
+
+### Champs [#fields]
+
+#### disabled
+
+Désactive la journalisation : aucune sortie après le démarrage.
+
+#### level
+
+Niveau de journalisation. L’une des valeurs suivantes : `trace` `debug` `info` `warn` `error` `fatal` `panic`.
+
+#### output
+
+Chemin du fichier de sortie. Une fois activé, le journal n’est plus écrit dans la console.
+
+#### timestamp
+
+Ajoute l’heure à chaque ligne.

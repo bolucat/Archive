@@ -1,0 +1,43 @@
+---
+title: GeoIP
+---
+
+<Callout type="error" title="הוסר ב-sing-box 1.12.0">
+
+‏GeoIP הוצא משימוש ב-sing-box 1.8.0 והוסר ב-sing-box 1.12.0; ראו [הגירה](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+### מבנה [#structure]
+
+```json
+{
+  "route": {
+    "geoip": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### שדות [#fields]
+
+#### path
+
+הנתיב למסד הנתונים sing-geoip.
+
+אם ריק, ייעשה שימוש ב-`geoip.db`.
+
+#### download_url
+
+כתובת ה-URL להורדת מסד הנתונים sing-geoip.
+
+ברירת המחדל היא `https://github.com/SagerNet/sing-geoip/releases/latest/download/geoip.db`.
+
+#### download_detour
+
+ה-tag של ה-Outbound שדרכו יורד מסד הנתונים.
+
+אם ריק, ייעשה שימוש ב-Outbound המוגדר כברירת מחדל.

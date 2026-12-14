@@ -1,0 +1,80 @@
+---
+title: Cloudflare Origin CA
+---
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "type": "cloudflare-origin-ca",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "api_token": "",
+  "origin_ca_key": "",
+  "request_type": "",
+  "requested_validity": 0,
+  "http_client": "" // లేదా {}
+}
+```
+
+### ఫీల్డ్‌లు [#fields]
+
+#### domain
+
+**అవసరం**
+
+సర్టిఫికెట్‌లో చేర్చడానికి డొమైన్ పేర్లు లేదా వైల్డ్‌కార్డ్ డొమైన్ పేర్ల జాబితా.
+
+#### data_directory
+
+జారీ చేయబడిన సర్టిఫికెట్, ప్రైవేట్ కీ మరియు మెటాడేటాను నిల్వ చేయడానికి ఉపయోగించే రూట్ డైరెక్టరీ.
+
+ఖాళీగా ఉంటే, sing-box ACME సర్టిఫికెట్ ప్రొవైడర్ వలె అదే డిఫాల్ట్ డేటా డైరెక్టరీని ఉపయోగిస్తుంది:
+`$XDG_DATA_HOME/certmagic` లేదా `$HOME/.local/share/certmagic`.
+
+#### api_token
+
+సర్టిఫికెట్‌ను సృష్టించడానికి ఉపయోగించే Cloudflare API టోకెన్.
+
+[Cloudflare Dashboard > My Profile > API Tokens](https://dash.cloudflare.com/profile/api-tokens) లో పొందండి లేదా సృష్టించండి.
+
+`Zone / SSL and Certificates / Edit` అనుమతి అవసరం.
+
+`origin_ca_key` తో విభేదిస్తుంది.
+
+#### origin_ca_key
+
+Cloudflare Origin CA కీ.
+
+[Cloudflare Dashboard > My Profile > API Tokens > API Keys > Origin CA Key](https://dash.cloudflare.com/profile/api-tokens) లో పొందండి.
+
+`api_token` తో విభేదిస్తుంది.
+
+#### request_type
+
+Cloudflare నుండి అభ్యర్థించడానికి సిగ్నేచర్ రకం.
+
+| విలువ | రకం |
+|---|---|
+| `origin-rsa` | RSA |
+| `origin-ecc` | ECDSA P-256 |
+
+ఖాళీగా ఉంటే `origin-rsa` ఉపయోగించబడుతుంది.
+
+#### requested_validity
+
+అభ్యర్థించిన సర్టిఫికెట్ చెల్లుబాటు రోజులలో.
+
+అందుబాటులో ఉన్న విలువలు: `7`, `30`, `90`, `365`, `730`, `1095`, `5475`.
+
+ఖాళీగా ఉంటే `5475` రోజులు (15 సంవత్సరాలు) ఉపయోగించబడుతుంది.
+
+#### http_client
+
+అన్ని ప్రొవైడర్ HTTP అభ్యర్థనల కోసం HTTP క్లయింట్.
+
+వివరాల కోసం [HTTP క్లయింట్ ఫీల్డ్‌లు](/configuration/shared/http-client/) చూడండి.

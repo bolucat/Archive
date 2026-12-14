@@ -1,0 +1,119 @@
+---
+title: Ancien
+---
+
+<Callout type="error" title="Supprimé dans sing-box 1.14.0">
+
+Les anciens serveurs DNS sont obsolètes depuis sing-box 1.12.0 et ont été supprimés dans sing-box 1.14.0 ; voir [Migration](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+<Callout type="info" title="Modifications dans sing-box 1.9.0">
+
+- ➕ [client_subnet](#client_subnet)
+
+</Callout>
+
+### Structure
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "",
+        "address": "",
+        "address_resolver": "",
+        "address_strategy": "",
+        "strategy": "",
+        "detour": "",
+        "client_subnet": ""
+      }
+    ]
+  }
+}
+```
+
+### Champs [#fields]
+
+#### tag
+
+L’étiquette du serveur DNS.
+
+#### address
+
+**Obligatoire**
+
+L’adresse du serveur DNS.
+
+| Protocole                            | Format                        |
+|--------------------------------------|-------------------------------|
+| `System`                             | `local`                       |
+| `TCP`                                | `tcp://1.0.0.1`               |
+| `UDP`                                | `8.8.8.8` `udp://8.8.4.4`     |
+| `TLS`                                | `tls://dns.google`            |
+| `HTTPS`                              | `https://1.1.1.1/dns-query`   |
+| `QUIC`                               | `quic://dns.adguard.com`      |
+| `HTTP3`                              | `h3://8.8.8.8/dns-query`      |
+| `RCode`                              | `rcode://refused`             |
+| `DHCP`                               | `dhcp://auto` ou `dhcp://en0` |
+| [FakeIP](/configuration/dns/fakeip/) | `fakeip`                      |
+
+<Callout type="warn">
+
+Pour que le DNS système d’Android soit effectivement utilisé, plutôt que le résolveur par défaut intégré à Go, activez CGO lors de la compilation.
+
+</Callout>
+
+<Callout type="info">
+
+le transport RCode sert souvent à bloquer des requêtes. Utilisez-le avec des règles et l’option de règle `disable_cache`.
+
+</Callout>
+
+| RCode             | Description           | 
+|-------------------|-----------------------|
+| `success`         | `Aucune erreur`            |
+| `format_error`    | `Erreur de format`        |
+| `server_failure`  | `Défaillance du serveur`      |
+| `name_error`      | `Domaine inexistant` |
+| `not_implemented` | `Non implémenté`     |
+| `refused`         | `Requête refusée`       |
+
+#### address_resolver
+
+**Obligatoire si l’adresse contient un domaine**
+
+Étiquette d’un autre serveur servant à résoudre le nom de domaine de l’adresse.
+
+#### address_strategy
+
+La stratégie de domaine pour résoudre le nom de domaine de l’adresse.
+
+L’une des valeurs `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+`dns.strategy` est utilisé si ce champ est vide.
+
+#### strategy
+
+Stratégie de domaine par défaut pour la résolution des noms de domaine.
+
+L’une des valeurs `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+Sans effet si elle est remplacée par d’autres paramètres.
+
+#### detour
+
+Étiquette du sortant utilisé pour se connecter au serveur DNS.
+
+Le sortant par défaut est utilisé si ce champ est vide.
+
+#### client_subnet
+
+Ajoute par défaut à chaque requête un enregistrement supplémentaire OPT `edns0-subnet` avec le préfixe IP indiqué.
+
+Si la valeur est une adresse IP et non un préfixe, `/32` ou `/128` est ajouté automatiquement.
+
+Peut être remplacé par `rules.[].client_subnet`.
+
+Remplace `dns.client_subnet`.

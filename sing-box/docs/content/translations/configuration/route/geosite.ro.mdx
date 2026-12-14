@@ -1,0 +1,43 @@
+---
+title: Geosite
+---
+
+<Callout type="error" title="Eliminat în sing-box 1.12.0">
+
+Geosite a fost învechit în sing-box 1.8.0 și eliminat în sing-box 1.12.0; consultați [Migrare](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+### Structură [#structure]
+
+```json
+{
+  "route": {
+    "geosite": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### Câmpuri [#fields]
+
+#### path
+
+Calea către baza de date sing-geosite.
+
+Dacă este gol, se va folosi `geosite.db`.
+
+#### download_url
+
+URL-ul de descărcare al bazei de date sing-geosite.
+
+Implicit este `https://github.com/SagerNet/sing-geosite/releases/latest/download/geosite.db`.
+
+#### download_detour
+
+Eticheta ieșirii utilizate pentru descărcarea bazei de date.
+
+Dacă este gol, se va folosi ieșirea implicită.

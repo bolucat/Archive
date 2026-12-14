@@ -1,0 +1,56 @@
+---
+title: Funktioner
+---
+
+#### Indstillinger for brugerflade [#ui-options]
+
+* Altid aktiveret
+* Inkluder alle netværk (send trafik til LAN og mobiltjenester via proxy)
+* (Apple tvOS) Importer profil fra iPhone/iPad
+
+#### Tjeneste [#service]
+
+Med SFI/SFM/SFT kan du køre sing-box via NetworkExtension med Application Extension eller System Extension.
+
+#### TUN
+
+SFI/SFM/SFT leverer en TUN-implementering uden særlige rettigheder via NetworkExtension.
+
+| Indstilling for TUN-inbound | Tilgængelig | Bemærkning |
+|-------------------------------|-------------------|-------------------|
+| `interface_name` | ❌ | Administreres af Darwin |
+| `inet4_address`               | ✅  | /                 |
+| `inet6_address`               | ✅  | /                 |
+| `mtu`                         | ✅  | /                 |
+| `gso` | ❌ | Ikke implementeret |
+| `auto_route`                  | ✅  | /                 |
+| `strict_route` | ❌ | Ikke implementeret |
+| `inet4_route_address`         | ✅  | /                 |
+| `inet6_route_address`         | ✅  | /                 |
+| `inet4_route_exclude_address` | ✅  | /                 |
+| `inet6_route_exclude_address` | ✅  | /                 |
+| `stack`                       | ✅  | /                 |
+| `include_interface` | ❌ | Ikke implementeret |
+| `exclude_interface` | ❌ | Ikke implementeret |
+| `include_uid` | ❌ | Ikke implementeret |
+| `exclude_uid` | ❌ | Ikke implementeret |
+| `include_android_user` | ❌ | Ikke implementeret |
+| `include_package` | ❌ | Ikke implementeret |
+| `exclude_package` | ❌ | Ikke implementeret |
+| `platform`                    | ✅  | /                 |
+
+| Indstilling for route-/DNS-regel | Tilgængelig | Bemærkning |
+|-----------------------|------------------|-----------------------|
+| `process_name` | ⚠️ | Understøttes kun i den selvstændige macOS-version og i versionen til jailbreaket iOS |
+| `process_path` | ⚠️ | Understøttes kun i den selvstændige macOS-version og i versionen til jailbreaket iOS |
+| `process_path_regex` | ⚠️ | Understøttes kun i den selvstændige macOS-version og i versionen til jailbreaket iOS |
+| `package_name`        | ❌ | /                     |
+| `package_name_regex`  | ❌ | /                     |
+| `user` | ⚠️ | Understøttes kun i den selvstændige macOS-version og i versionen til jailbreaket iOS |
+| `user_id` | ⚠️ | Understøttes kun i den selvstændige macOS-version og i versionen til jailbreaket iOS |
+| `wifi_ssid` | ⚠️ | Understøttes kun på iOS |
+| `wifi_bssid` | ⚠️ | Understøttes kun på iOS |
+
+### Diverse [#chore]
+
+* Nedbrudslogfiler findes under `Indstillinger` -> `Vis tjenestelog`

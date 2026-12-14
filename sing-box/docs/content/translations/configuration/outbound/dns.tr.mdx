@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="sing-box 1.11.0 sürümünde kullanımdan kaldırıldı">
+
+Eski özel giden bağlantılar kullanımdan kaldırıldı ve sing-box 1.13.0 sürümünde kaldırılacak; [Geçiş](/migration/#migrate-legacy-special-outbounds-to-rule-actions) bölümüne bakın.
+
+</Callout>
+
+`dns` giden bağlantısı bir dâhilî DNS sunucusudur.
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+DNS giden bağlantısı tarafından kurulan hiçbir dış bağlantı yoktur; tüm istekler dâhilî olarak işlenir.
+
+</Callout>
+
+### Alanlar [#fields]
+
+Alan yok.

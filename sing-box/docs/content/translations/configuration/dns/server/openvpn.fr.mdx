@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="Depuis sing-box 1.14.0" />
+
+### Structure
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Champs [#fields]
+
+#### endpoint
+
+**Obligatoire**
+
+L’étiquette du [point de terminaison client OpenVPN](/configuration/endpoint/openvpn-client/).
+
+Les requêtes DNS sont envoyées via le point de terminaison aux résolveurs envoyés par le serveur OpenVPN.
+
+Les options `dns` modernes ainsi que les anciennes options `dhcp-option DNS`/`DNS6` et `DOMAIN-ROUTE` sont prises en charge. `dnssec yes` n’est pas pris en charge.
+
+#### accept_default_resolvers
+
+Utilise les résolveurs envoyés pour les requêtes qui ne correspondent à aucun suffixe `resolve-domains`, `DOMAIN-ROUTE` ou de domaine de recherche envoyé.
+
+Si cette option est désactivée, les requêtes sans correspondance renvoient `NXDOMAIN`.
+
+#### accept_search_domain
+
+Si cette option est activée et que des domaines de recherche ont été envoyés, les requêtes à étiquette unique (par exemple `intranet`) sont réessayées avec chaque domaine de recherche jusqu’à ce que l’une aboutisse.
+
+Si aucun domaine de recherche n’est disponible, la requête à étiquette unique d’origine suit le comportement normal du résolveur par défaut.
+
+### Exemple [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

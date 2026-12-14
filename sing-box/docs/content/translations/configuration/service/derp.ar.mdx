@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+خدمة DERP هي خادم Tailscale DERP، مشابهة لـ [derper](https://pkg.go.dev/tailscale.com/cmd/derper).
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // حقول الاستماع
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### حقول الاستماع [#listen-fields]
+
+راجع [حقول الاستماع](/configuration/shared/listen/) للتفاصيل.
+
+### الحقول [#fields]
+
+#### tls
+
+إعدادات TLS، راجع [TLS](/configuration/shared/tls/#inbound).
+
+#### config_path
+
+**مطلوب**
+
+مسار ملف إعدادات Derper.
+
+مثال: `derper.key`
+
+#### verify_client_endpoint
+
+وسوم نقاط نهاية Tailscale للتحقق من العملاء.
+
+#### verify_client_url
+
+عنوان URL للتحقق من العملاء.
+
+تنسيق الكائن:
+
+```json
+{
+  "url": "",
+
+  ... // حقول عميل HTTP
+}
+```
+
+تعيين قيمة المصفوفة إلى النص `__URL__` يكافئ الإعداد التالي:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="منذ sing-box 1.15.0" />
+
+وسوم واردات Tailcat للتحقق من العملاء.
+
+#### verify_client_key
+
+<Callout type="info" title="منذ sing-box 1.15.0" />
+
+المفاتيح العامة لـ Tailcat للتحقق من العملاء.
+
+#### home
+
+ما يُقدَّم عند المسار الجذر. يمكن تركه فارغًا (الافتراضي، لصفحة رئيسية افتراضية)، أو `blank` لصفحة فارغة، أو عنوان URL لإعادة التوجيه إليه.
+
+#### mesh_with
+
+الربط الشبكي (Mesh) مع خوادم DERP أخرى.
+
+تنسيق الكائن:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // حقول الاتصال
+}
+```
+
+حقول الكائن:
+
+- `server`: **مطلوب** عنوان خادم DERP.
+- `server_port`: **مطلوب** منفذ خادم DERP.
+- `host`: اسم مضيف DERP مخصص.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `حقول الاتصال`: [حقول الاتصال](/configuration/shared/dial/)
+
+#### mesh_psk
+
+المفتاح المشترك مسبقًا لـ DERP mesh.
+
+#### mesh_psk_file
+
+ملف المفتاح المشترك مسبقًا لـ DERP mesh.
+
+#### stun
+
+خيارات الاستماع لخادم STUN.
+
+تنسيق الكائن:
+
+```json
+{
+  "enabled": true,
+  
+  ... // حقول الاستماع
+}
+```
+
+حقول الكائن:
+
+- `enabled`: **مطلوب** تمكين خادم STUN.
+- `listen`: **مطلوب** عنوان الاستماع لخادم STUN، الافتراضي هو `::`.
+- `listen_port`: **مطلوب** منفذ الاستماع لخادم STUN، الافتراضي هو `3478`.
+- `حقول الاستماع الأخرى`: [حقول الاستماع](/configuration/shared/listen/)
+
+تعيين قيمة `stun` إلى الرقم `__PORT__` يكافئ الإعداد التالي:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

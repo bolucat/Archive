@@ -1,0 +1,63 @@
+---
+title: VLESS
+---
+
+### Structură [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-in",
+
+  ... // Câmpuri de ascultare
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "flow": ""
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Câmpuri de ascultare [#listen-fields]
+
+Consultați [Câmpuri de ascultare](/configuration/shared/listen/) pentru detalii.
+
+### Câmpuri [#fields]
+
+#### users
+
+**Obligatoriu**
+
+Utilizatori VLESS.
+
+#### users.uuid
+
+**Obligatoriu**
+
+ID utilizator VLESS.
+
+#### users.flow
+
+Subprotocol VLESS.
+
+Valori disponibile:
+
+* `xtls-rprx-vision`
+
+#### tls
+
+Configurare TLS, consultați [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Consultați [Multiplex](/configuration/shared/multiplex/#inbound) pentru detalii.
+
+#### transport
+
+Configurare V2Ray Transport, consultați [V2Ray Transport](/configuration/shared/v2ray-transport/).

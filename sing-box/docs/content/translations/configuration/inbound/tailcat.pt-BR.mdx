@@ -1,0 +1,100 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="Desde o sing-box 1.15.0" />
+
+### Estrutura
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-in",
+
+  "private_key": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "name": "",
+      "public_key": ""
+    }
+  ],
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Campos de discagem
+}
+```
+
+### Campos
+
+#### private_key
+
+**Obrigatório**
+
+Chave privada.
+
+Gere com `sing-box generate tailcat-keypair`.
+
+#### pre_shared_key
+
+Chave pré-compartilhada.
+
+#### users
+
+Usuários do Tailcat.
+
+Se estiver vazio, os clientes não são verificados.
+
+Para usar um servidor DERP com verificação de clientes, defina `verify_client_inbound` ou `verify_client_key` no
+[serviço DERP](/configuration/service/derp/#verify_client_inbound); além disso, os clientes devem usar chaves
+privadas fixas.
+
+#### users.public_key
+
+**Obrigatório**
+
+Chave pública do cliente.
+
+#### derp_map_url
+
+URL do [mapa DERP](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap).
+
+`https://tailcat.dev/derpmap.json` é usado por padrão.
+
+#### derp_region
+
+ID da região DERP no mapa DERP.
+
+Conflita com `derp_servers`.
+
+#### derp_servers
+
+Servidores DERP personalizados no formato [DERPNode](https://pkg.go.dev/tailscale.com/tailcfg#DERPNode), com
+nomes de campo em snake_case.
+
+Conflita com `derp_map_url` e `derp_region`.
+
+Definir o valor do array como a string `__HOST__` equivale a configurar:
+
+```json
+{ "host": __HOST__ }
+```
+
+#### http_client
+
+Cliente HTTP usado para obter o mapa DERP.
+
+Consulte [Cliente HTTP](/configuration/shared/http-client/) para mais detalhes.
+
+### Campos de discagem
+
+<Callout type="info">
+
+Nas entradas Tailcat, os campos de discagem controlam apenas como ela se conecta aos servidores DERP e não têm relação com as conexões reais.
+
+</Callout>
+
+Consulte [Campos de discagem](/configuration/shared/dial/) para mais detalhes.

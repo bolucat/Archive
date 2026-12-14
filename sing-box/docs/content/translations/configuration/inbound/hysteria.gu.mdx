@@ -1,0 +1,130 @@
+---
+title: Hysteria
+---
+
+### માળખું [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-in",
+  
+  ... // લિસન ફીલ્ડ
+
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+
+  "users": [
+    {
+      "name": "sekai",
+      "auth": "",
+      "auth_str": "password"
+    }
+  ],
+  
+  "tls": {},
+
+  ... // QUIC ફીલ્ડ
+
+  // અપ્રચલિત
+
+  "recv_window_conn": 0,
+  "recv_window_client": 0,
+  "max_conn_client": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### લિસન ફીલ્ડ [#listen-fields]
+
+વિગતો માટે [લિસન ફીલ્ડ](/configuration/shared/listen/) જુઓ.
+
+### ફીલ્ડ [#fields]
+
+#### up, down
+
+**આવશ્યક**
+
+ફૉર્મેટ : `[પૂર્ણાંક] [એકમ]` દા.ત. `100 Mbps, 640 KBps, 2 Gbps`
+
+સમર્થિત એકમો (કેસ સેન્સિટિવ, b = બિટ, B = બાઇટ, 8b=1B) :
+
+    bps (બિટ પ્રતિ સેકન્ડ)
+    Bps (બાઇટ પ્રતિ સેકન્ડ)
+    Kbps (કિલોબિટ પ્રતિ સેકન્ડ)
+    KBps (કિલોબાઇટ પ્રતિ સેકન્ડ)
+    Mbps (મેગાબિટ પ્રતિ સેકન્ડ)
+    MBps (મેગાબાઇટ પ્રતિ સેકન્ડ)
+    Gbps (ગીગાબિટ પ્રતિ સેકન્ડ)
+    GBps (ગીગાબાઇટ પ્રતિ સેકન્ડ)
+    Tbps (ટેરાબિટ પ્રતિ સેકન્ડ)
+    TBps (ટેરાબાઇટ પ્રતિ સેકન્ડ)
+
+#### up_mbps, down_mbps
+
+**આવશ્યક**
+
+Mbpsમાં `up, down`.
+
+#### obfs
+
+ઑબ્ફસ્કેટેડ પાસવર્ડ.
+
+#### users
+
+Hysteria યુઝર
+
+#### users.auth
+
+પ્રમાણીકરણ પાસવર્ડ, base64માં.
+
+#### users.auth_str
+
+પ્રમાણીકરણ પાસવર્ડ.
+
+#### tls
+
+**આવશ્યક**
+
+TLS કન્ફિગરેશન, [TLS](/configuration/shared/tls/#inbound) જુઓ.
+
+### QUIC ફીલ્ડ [#quic-fields]
+
+વિગતો માટે [QUIC ફીલ્ડ](/configuration/shared/quic/) જુઓ.
+
+### અપ્રચલિત ફીલ્ડ [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="sing-box 1.14.0 માં અપ્રચલિત">
+
+તેની જગ્યાએ QUIC ફીલ્ડ `stream_receive_window` વાપરો.
+
+</Callout>
+
+#### recv_window_client
+
+<Callout type="error" title="sing-box 1.14.0 માં અપ્રચલિત">
+
+તેની જગ્યાએ QUIC ફીલ્ડ `connection_receive_window` વાપરો.
+
+</Callout>
+
+#### max_conn_client
+
+<Callout type="error" title="sing-box 1.14.0 માં અપ્રચલિત">
+
+તેની જગ્યાએ QUIC ફીલ્ડ `max_concurrent_streams` વાપરો.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="sing-box 1.14.0 માં અપ્રચલિત">
+
+તેની જગ્યાએ QUIC ફીલ્ડ `disable_path_mtu_discovery` વાપરો.
+
+</Callout>

@@ -1,0 +1,37 @@
+---
+title: TunnelVision
+---
+
+TunnelVision ist ein Angriff, der über DHCP-Option 121 Routen mit höherer Priorität setzt,
+sodass der Datenverkehr nicht über das VPN läuft.
+
+Referenz: https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2024-3661
+
+## Status
+
+### Android
+
+Android verarbeitet DHCP-Option 121 nicht und ist nicht betroffen.
+
+### Apple-Plattformen [#apple-platforms]
+
+Aktualisiere den [grafischen sing-box-Client](/clients/apple/#download) auf `1.9.0-rc.16` oder neuer
+und aktiviere dann `includeAllNetworks` unter `Einstellungen` — `Pakettunnel`; danach bist du nicht mehr betroffen.
+
+Seit sing-box 1.15.0 unterstützt der eigene TCP/IP-Stack von sing-tun `includeAllNetworks`.
+Entferne die Option `stack`, um ihn zu verwenden. Die alten Stacks `system` und `mixed` sind nicht verfügbar,
+wenn `includeAllNetworks` aktiviert ist.
+
+### Linux
+
+Aktualisiere sing-box auf `1.9.0-rc.16` oder neuer; die von `auto-route` erzeugten Regeln sind dann nicht betroffen.
+
+### Windows
+
+Noch keine Lösung.
+
+## Übergangslösungen [#workarounds]
+
+* Verbinde dich nicht mit nicht vertrauenswürdigen Netzwerken
+* Leite nicht vertrauenswürdige Netzwerke über ein anderes Gerät
+* Einfach ignorieren

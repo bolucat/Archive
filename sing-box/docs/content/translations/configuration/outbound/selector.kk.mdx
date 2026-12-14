@@ -1,0 +1,44 @@
+---
+title: Selector
+---
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "selector",
+  "tag": "select",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "default": "proxy-c",
+  "interrupt_exist_connections": false
+}
+```
+
+<Callout type="info">
+
+Selector қазіргі уақытта тек [Clash API](/configuration/experimental/clash-api/) арқылы басқарылады.
+
+</Callout>
+
+### Өрістер [#fields]
+
+#### outbounds
+
+**Міндетті**
+
+Таңдауға арналған шығыс қосылым тегтерінің тізімі.
+
+#### default
+
+Әдепкі шығыс қосылым тегі. Бос болса, бірінші шығыс қосылым қолданылады.
+
+#### interrupt_exist_connections
+
+Таңдалған шығыс қосылым өзгерген кезде бар қосылымдарды үзу.
+
+Бұл параметр тек кіріс қосылымдарға әсер етеді, ішкі қосылымдар әрқашан үзіледі.

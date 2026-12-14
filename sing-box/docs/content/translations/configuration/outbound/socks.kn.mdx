@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+`socks` ಔಟ್‌ಬೌಂಡ್ ಒಂದು socks4/socks4a/socks5 ಕ್ಲೈಂಟ್ ಆಗಿದೆ.
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### server
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಸರ್ವರ್ ವಿಳಾಸ.
+
+#### server_port
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಸರ್ವರ್ ಪೋರ್ಟ್.
+
+#### version
+
+SOCKS ಆವೃತ್ತಿ, `4`, `4a`, `5` ಗಳಲ್ಲಿ ಒಂದು.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ SOCKS5 ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### username
+
+SOCKS ಬಳಕೆದಾರರ ಹೆಸರು.
+
+#### password
+
+SOCKS5 ಪಾಸ್‌ವರ್ಡ್.
+
+#### network
+
+ಸಕ್ರಿಯಗೊಳಿಸಿದ ನೆಟ್‌ವರ್ಕ್.
+
+`tcp` ಅಥವಾ `udp` ಗಳಲ್ಲಿ ಒಂದು.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ ಎರಡನ್ನೂ ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.
+
+#### udp_over_tcp
+
+UDP over TCP ಪ್ರೋಟೋಕಾಲ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು.
+
+ವಿವರಗಳಿಗಾಗಿ [UDP Over TCP](/configuration/shared/udp-over-tcp/) ನೋಡಿ.
+
+### ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು [#dial-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/) ನೋಡಿ.

@@ -1,0 +1,38 @@
+---
+title: Detecció de protocols
+---
+
+<Callout type="info" title="Canvis a sing-box 1.10.0">
+
+➕ Detecció del tipus de client QUIC per a QUIC  
+➕ Compatibilitat amb Chromium per a QUIC  
+➕ Compatibilitat amb BitTorrent  
+➕ Compatibilitat amb DTLS  
+➕ Compatibilitat amb SSH  
+➕ Compatibilitat amb RDP
+
+</Callout>
+
+L’acció de regla d’encaminament [`sniff`](/configuration/route/rule_action/#sniff) detecta el protocol i el nom de domini (si n’hi ha) de la connexió.
+
+#### Protocols compatibles [#supported-protocols]
+
+| Xarxa   |   Protocol   | Nom de domini |     Client      |
+|:-------:|:------------:|:-----------:|:----------------:|
+|   TCP   |    `http`    |    Host     |        /         |
+|   TCP   |    `tls`     | Nom del servidor |        /         |
+|   UDP   |    `quic`    | Nom del servidor | Tipus de client QUIC |
+|   UDP   |    `stun`    |      /      |        /         |
+| TCP/UDP |    `dns`     |      /      |        /         |
+| TCP/UDP | `bittorrent` |      /      |        /         |
+|   UDP   |    `dtls`    |      /      |        /         |
+|   TCP   |    `ssh`     |      /      | Nom del client SSH  |
+|   TCP   |    `rdp`     |      /      |        /         |
+|   UDP   |    `ntp`     |      /      |        /         |
+
+|       Client QUIC        |   Tipus    |
+|:------------------------:|:----------:|
+|     Chromium/Cronet      | `chromium` |
+| Safari/Apple Network API |  `safari`  |
+| Firefox / uquic firefox  | `firefox`  |
+|  quic-go / uquic chrome  | `quic-go`  |

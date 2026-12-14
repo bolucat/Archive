@@ -1,0 +1,76 @@
+---
+title: USB/IP सर्व्हर
+---
+
+<Callout type="info" title="sing-box 1.14.0 पासून" />
+
+USB/IP सर्व्हर सेवा [USB/IP क्लायंट](/configuration/service/usbip-client/) किंवा मानक USB/IP
+क्लायंटद्वारे इम्पोर्ट करण्यासाठी लोकल USB डिव्हाइस [USB/IP](https://usbip.sourceforge.net/) वर एक्सपोर्ट करते.
+
+Linux, Windows आणि macOS वर उपलब्ध (macOS साठी CGO सह बिल्ड आवश्यक आहे, आणि डिव्हाइस एक्सपोर्ट करण्यासाठी
+System Integrity Protection अक्षम करणे आवश्यक आहे). iOS वर उपलब्ध नाही.
+
+### रचना [#structure]
+
+```json
+{
+  "type": "usbip-server",
+
+  ... // लिसन फील्ड
+
+  "provider": "",
+  "devices": []
+}
+```
+
+### लिसन फील्ड [#listen-fields]
+
+तपशीलांसाठी [लिसन फील्ड](/configuration/shared/listen/) पहा.
+
+`listen_port` डिफॉल्टनुसार `3240` आहे.
+
+### फील्ड [#fields]
+
+#### provider
+
+डिव्हाइस सोर्स प्रदाता.
+
+- `default`: `devices` शी जुळणारी लोकल डिव्हाइस एक्सपोर्ट करते. डिफॉल्ट मूल्य.
+- `dynamic`: डिव्हाइस कॉन्फिगरेशनऐवजी रनटाइमवर [sing-box API](/configuration/service/api/)
+  क्लायंटद्वारे दिली जातात, समर्थित प्लॅटफॉर्मवर : [macOS](/clients/apple/) आणि [Android](/clients/android/)
+  वरील sing-box ग्राफिकल क्लायंट, तसेच [sing-box डॅशबोर्ड](https://github.com/SagerNet/sing-box-dashboard)
+  असलेले Chromium-आधारित ब्राउझर.
+
+<Callout type="info">
+
+`default` प्रदाता फक्त Linux, Windows आणि macOS वर थेट CLI द्वारे चालवताना समर्थित आहे,
+आणि त्यासाठी उच्च विशेषाधिकार आवश्यक आहेत.
+
+</Callout>
+
+#### devices
+
+`default` प्रदात्यासोबत **आवश्यक**.
+
+कोणती लोकल USB डिव्हाइस एक्सपोर्ट करायची ते निवडणारी डिव्हाइस जुळणी यादी.
+
+ऑब्जेक्ट फॉरमॅट :
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+ऑब्जेक्ट फील्ड :
+
+- `bus_id`: USB बस ID, उदा. `1-2`.
+- `vendor_id`: USB व्हेंडर ID, संख्या म्हणून.
+- `product_id`: USB प्रॉडक्ट ID, संख्या म्हणून.
+- `serial`: डिव्हाइस सीरियल क्रमांक.
+
+एका ऑब्जेक्टमध्ये, सर्व निर्दिष्ट फील्ड जुळली पाहिजेत; अनेक ऑब्जेक्ट युनियन म्हणून एकत्र केले जातात.
+किमान एक फील्ड आवश्यक आहे.

@@ -1,0 +1,100 @@
+---
+title: Shadowsocks
+---
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "shadowsocks",
+  "tag": "ss-in",
+
+  ... // ലിസൺ ഫീൽഡുകൾ
+
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "managed": false,
+  "multiplex": {}
+}
+```
+
+### മൾട്ടി-യൂസർ ഘടന [#multi-user-structure]
+
+```json
+{
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "users": [
+    {
+      "name": "sekai",
+      "password": "PCD2Z4o12bKUoFa3cC97Hw=="
+    }
+  ],
+  "multiplex": {}
+}
+```
+
+### റിലേ ഘടന [#relay-structure]
+
+```json
+{
+  "type": "shadowsocks",
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "destinations": [
+    {
+      "name": "test",
+      "server": "example.com",
+      "server_port": 8080,
+      "password": "PCD2Z4o12bKUoFa3cC97Hw=="
+    }
+  ],
+  "multiplex": {}
+}
+```
+
+### ലിസൺ ഫീൽഡുകൾ [#listen-fields]
+
+വിശദാംശങ്ങൾക്ക് [ലിസൺ ഫീൽഡുകൾ](/configuration/shared/listen/) കാണുക.
+
+### ഫീൽഡുകൾ [#fields]
+
+#### network
+
+ലിസൺ നെറ്റ്‌വർക്ക്, `tcp`, `udp` എന്നിവയിലൊന്ന്.
+
+ശൂന്യമാണെങ്കിൽ രണ്ടും.
+
+#### method
+
+**ആവശ്യമാണ്**
+
+| രീതി | കീ നീളം |
+|---|---|
+| 2022-blake3-aes-128-gcm | 16 |
+| 2022-blake3-aes-256-gcm | 32 |
+| 2022-blake3-chacha20-poly1305 | 32 |
+| none | / |
+| aes-128-gcm | / |
+| aes-192-gcm | / |
+| aes-256-gcm | / |
+| chacha20-ietf-poly1305 | / |
+| xchacha20-ietf-poly1305 | / |
+
+#### password
+
+**ആവശ്യമാണ്**
+
+| രീതി | പാസ്‌വേഡ് ഫോർമാറ്റ് |
+|---|---|
+| none | / |
+| 2022 രീതികൾ | `sing-box generate rand --base64 <കീ നീളം>` |
+| മറ്റ് രീതികൾ | ഏത് സ്ട്രിംഗും |
+
+#### managed
+
+ഡിഫോൾട്ടായി `false`. ഡൈനാമിക് ഉപയോക്താവിനായി ഇൻബൗണ്ട് [SSM API](/configuration/service/ssm-api/) നിയന്ത്രിക്കുമ്പോൾ ഇത് പ്രവർത്തനക്ഷമമാക്കുക.
+
+#### multiplex
+
+വിശദാംശങ്ങൾക്ക് [മൾട്ടിപ്ലക്സ്](/configuration/shared/multiplex/#inbound) കാണുക.

@@ -1,0 +1,40 @@
+---
+title: Direct
+---
+
+L’inbound `direct` è un server tunnel.
+
+### Struttura [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // Campi di ascolto
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### Campi di ascolto [#listen-fields]
+
+Consulta [Campi di ascolto](/configuration/shared/listen/) per i dettagli.
+
+### Campi [#fields]
+
+#### network
+
+Rete di ascolto, una tra `tcp` `udp`.
+
+Se vuoto, entrambe.
+
+#### override_address
+
+Sostituisce l’indirizzo di destinazione della connessione.
+
+#### override_port
+
+Sostituisce la porta di destinazione della connessione.

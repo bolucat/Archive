@@ -1,0 +1,187 @@
+---
+title: OCM
+---
+
+<Callout type="error" title="أُزيل في sing-box 1.14.10">
+
+أُزيلت خدمة OCM في sing-box 1.14.10. لا قيمة لهذا الاستخدام؛ استخدم ADE بدلًا منه. لم تعد الخدمة قادرة على العمل بشكل صحيح منذ فترة طويلة وتنطوي على مخاطر.
+
+</Callout>
+
+خدمة OCM (مُجمِّع OpenAI Codex) هي خدمة تجميع تتيح لك الوصول إلى اشتراك OpenAI Codex المحلي عن بُعد عبر رموز مخصصة.
+
+تتولى هذه الخدمة مصادقة OAuth مع واجهة برمجة تطبيقات OpenAI على جهازك المحلي، بينما تتيح للعملاء البعيدين المصادقة باستخدام رموز مخصصة.
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "ocm",
+
+  ... // حقول الاستماع
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### حقول الاستماع [#listen-fields]
+
+راجع [حقول الاستماع](/configuration/shared/listen/) للتفاصيل.
+
+### الحقول [#fields]
+
+#### credential_path
+
+مسار ملف بيانات اعتماد OAuth الخاصة بـ OpenAI.
+
+إذا لم يُحدَّد، فسيكون الافتراضي:
+- `$CODEX_HOME/auth.json` إذا كان متغير البيئة `CODEX_HOME` معيَّنًا
+- `~/.codex/auth.json` بخلاف ذلك
+
+تُكتب الرموز المُحدَّثة تلقائيًا في الموقع نفسه.
+
+#### usages_path
+
+مسار الملف لتخزين إحصاءات استخدام API المجمّعة.
+
+يُعطَّل تتبع الاستخدام إذا لم يُحدَّد.
+
+عند التمكين، تتتبع الخدمة وتحفظ إحصاءات شاملة تشمل:
+- عدد الطلبات
+- استهلاك الرموز (الإدخال والإخراج والمخزنة مؤقتًا)
+- التكاليف المحسوبة بالدولار الأمريكي استنادًا إلى تسعير OpenAI API
+
+تُنظَّم الإحصاءات حسب النموذج، واختياريًا حسب المستخدم عند تمكين المصادقة.
+
+يُحفظ ملف الإحصاءات تلقائيًا كل دقيقة وعند إيقاف تشغيل الخدمة.
+
+#### users
+
+قائمة المستخدمين المصرَّح لهم بالمصادقة عبر الرموز.
+
+إذا كانت فارغة، فلا تلزم أي مصادقة.
+
+تنسيق الكائن:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+حقول الكائن:
+
+- `name`: معرّف اسم المستخدم لأغراض التتبع.
+- `token`: رمز Bearer للمصادقة. يصادق العملاء عبر تعيين الترويسة `Authorization: Bearer <token>`.
+
+#### headers
+
+ترويسات HTTP مخصصة تُرسل إلى OpenAI API.
+
+تتجاوز هذه الترويسات أي ترويسات موجودة بالاسم نفسه.
+
+#### detour
+
+وسم الصادر للاتصال بـ OpenAI API.
+
+#### tls
+
+إعدادات TLS، راجع [TLS](/configuration/shared/tls/#inbound).
+
+### مثال [#example]
+
+#### الخادم [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "127.0.0.1",
+      "listen_port": 8080
+    }
+  ]
+}
+```
+
+#### العميل [#client]
+
+أضف ما يلي إلى `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # تعيين هذا الملف كملف تعريف افتراضي
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # إذا لم يكن أحدث نموذج متاحًا للعامة بعد
+# model_reasoning_effort = "xhigh"
+```
+
+ثم شغّل:
+
+```bash
+codex --profile ocm
+```
+
+### مثال مع المصادقة [#example-with-authentication]
+
+#### الخادم [#server-1]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./codex-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "sk-ocm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "sk-ocm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### العميل [#client-1]
+
+أضف ما يلي إلى `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # تعيين هذا الملف كملف تعريف افتراضي
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+experimental_bearer_token = "sk-ocm-hello-world"
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # إذا لم يكن أحدث نموذج متاحًا للعامة بعد
+# model_reasoning_effort = "xhigh"
+```
+
+ثم شغّل:
+
+```bash
+codex --profile ocm
+```

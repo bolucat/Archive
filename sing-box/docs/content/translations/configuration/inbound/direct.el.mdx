@@ -1,0 +1,40 @@
+---
+title: Direct
+---
+
+Το inbound `direct` είναι ένας διακομιστής σήραγγας.
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // Πεδία Listen
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### Πεδία Listen [#listen-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Listen](/configuration/shared/listen/).
+
+### Πεδία [#fields]
+
+#### network
+
+Δίκτυο ακρόασης, ένα από τα `tcp`, `udp`.
+
+Και τα δύο αν είναι κενό.
+
+#### override_address
+
+Παράκαμψη της διεύθυνσης προορισμού της σύνδεσης.
+
+#### override_port
+
+Παράκαμψη της θύρας προορισμού της σύνδεσης.

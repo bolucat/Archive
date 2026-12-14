@@ -1,0 +1,32 @@
+---
+title: TCP Brutal
+---
+
+### Yêu cầu máy chủ [#server-requirements]
+
+* Linux
+* Đã cài đặt mô-đun nhân thuật toán kiểm soát tắc nghẽn `brutal`
+
+Xem [tcp-brutal](https://github.com/apernet/tcp-brutal) để biết chi tiết.
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "enabled": true,
+  "up_mbps": 100,
+  "down_mbps": 100
+}
+```
+
+### Các trường [#fields]
+
+#### enabled
+
+Bật thuật toán kiểm soát tắc nghẽn TCP Brutal.
+
+#### up_mbps, down_mbps
+
+**Bắt buộc**
+
+Băng thông tải lên và tải xuống, tính bằng Mbps.

@@ -1,0 +1,224 @@
+---
+title: Полета за слушане
+---
+
+<Callout type="info" title="Промени във версия sing-box 1.14.0">
+
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Промени във версия sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ⚠️ [tcp_keep_alive](#tcp_keep_alive)
+
+</Callout>
+
+<Callout type="info" title="Промени във версия sing-box 1.12.0">
+
+- ➕ [netns](#netns)
+- ➕ [bind_interface](#bind_interface)
+- ➕ [routing_mark](#routing_mark)
+- ➕ [reuse_addr](#reuse_addr)
+
+</Callout>
+
+<Callout type="info" title="Промени във версия sing-box 1.11.0">
+
+- ⏳ [sniff](#sniff)
+- ⏳ [sniff_override_destination](#sniff_override_destination)
+- ⏳ [sniff_timeout](#sniff_timeout)
+- ⏳ [domain_strategy](#domain_strategy)
+- ⏳ [udp_disable_domain_unmapping](#udp_disable_domain_unmapping)
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "listen": "",
+  "listen_port": 0,
+  "bind_interface": "",
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+  "udp_timeout": "",
+  "detour": "",
+
+  // Остаряло
+  
+  "sniff": false,
+  "sniff_override_destination": false,
+  "sniff_timeout": "",
+  "domain_strategy": "",
+  "udp_disable_domain_unmapping": false
+}
+```
+
+### Полета [#fields]
+
+#### listen
+
+**Задължително**
+
+Адрес за слушане.
+
+#### listen_port
+
+Порт за слушане.
+
+#### bind_interface
+
+Мрежовият интерфейс, към който да се извърши обвързването.
+
+#### routing_mark
+
+<Callout type="info">
+
+Поддържа се само на Linux.
+
+</Callout>
+
+Задава маркировка за маршрутизиране на netfilter.
+
+Поддържат се цели числа (напр. `1234`) и шестнадесетични низове (напр. `"0x1234"`).
+
+#### reuse_addr
+
+Използва повторно адреса на слушателя.
+
+#### netns
+
+<Callout type="info">
+
+Поддържа се само на Linux.
+
+</Callout>
+
+Задава мрежовото пространство от имена, име или път.
+
+От версия sing-box 1.14.0 може да се използва и етикетът на [мрежово пространство от имена](/configuration/network-namespace/).
+
+#### tcp_fast_open
+
+Активира TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Изисква се Go 1.21.
+
+</Callout>
+
+Активира TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Деактивира TCP keep-alive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Стойността по подразбиране е променена от `10m` на `5m`.
+
+</Callout>
+
+Начален период на TCP keep-alive.
+
+По подразбиране се използва `5m`.
+
+#### tcp_keep_alive_interval
+
+Интервал на TCP keep-alive.
+
+По подразбиране се използва `75s`.
+
+#### udp_fragment
+
+Активира UDP фрагментация.
+
+#### udp_timeout
+
+Време на изтичане на UDP NAT.
+
+По подразбиране се използва `5m`.
+
+#### detour
+
+Ако е зададено, връзките ще бъдат пренасочвани към посочената входяща връзка.
+
+Изисква поддръжка от целевата входяща връзка; вижте [Инжектируемо](/configuration/inbound/#fields).
+
+#### sniff
+
+<Callout type="error" title="Отхвърлено във версия sing-box 1.11.0">
+
+Полетата на входящите връзки са отхвърлени и ще бъдат премахнати във версия sing-box 1.13.0; вижте [Миграция](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Активира разпознаване на протокола (sniffing).
+
+Вижте [Разпознаване на протокола](/configuration/route/sniff/) за подробности.
+
+#### sniff_override_destination
+
+<Callout type="error" title="Отхвърлено във версия sing-box 1.11.0">
+
+Полетата на входящите връзки са отхвърлени и ще бъдат премахнати във версия sing-box 1.13.0.
+
+</Callout>
+
+Презаписва целевия адрес на връзката с разпознатия домейн.
+
+Ако името на домейна е невалидно (като tor), това няма да работи.
+
+#### sniff_timeout
+
+<Callout type="error" title="Отхвърлено във версия sing-box 1.11.0">
+
+Полетата на входящите връзки са отхвърлени и ще бъдат премахнати във версия sing-box 1.13.0; вижте [Миграция](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Време на изчакване за разпознаване на протокола.
+
+По подразбиране се използва `300ms`.
+
+#### domain_strategy
+
+<Callout type="error" title="Отхвърлено във версия sing-box 1.11.0">
+
+Полетата на входящите връзки са отхвърлени и ще бъдат премахнати във версия sing-box 1.13.0; вижте [Миграция](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Една от стойностите `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Ако е зададено, заявеното име на домейн ще бъде разрешено до IP адрес преди маршрутизиране.
+
+Ако `sniff_override_destination` е в сила, стойността му ще бъде използвана като резервна.
+
+#### udp_disable_domain_unmapping
+
+<Callout type="error" title="Отхвърлено във версия sing-box 1.11.0">
+
+Полетата на входящите връзки са отхвърлени и ще бъдат премахнати във версия sing-box 1.13.0; вижте [Миграция](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Ако е активирано, за UDP прокси заявки, адресирани до домейн,
+в отговора ще се изпраща оригиналният адрес на пакета вместо съпоставения домейн.
+
+Тази опция се използва за съвместимост с клиенти, които
+не поддържат получаването на UDP пакети с адреси на домейни, като например Surge.

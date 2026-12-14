@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### Структура [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // Полета за свързване
+}
+```
+
+### Полета [#fields]
+
+#### server
+
+**Задължително**
+
+Адрес на сървъра.
+
+#### server_port
+
+**Задължително**
+
+Порт на сървъра.
+
+#### password
+
+**Задължително**
+
+Парола за AnyTLS.
+
+#### idle_session_check_interval
+
+Интервал за проверка на неактивни сесии. По подразбиране: 30s.
+
+#### idle_session_timeout
+
+При проверката затваря сесии, които са били неактивни по-дълго от това време. По подразбиране: 30s.
+
+#### min_idle_session
+
+При проверката поне първите `n` неактивни сесии остават отворени. Стойност по подразбиране: `n`=0.
+
+#### client_metadata
+
+Проверете [Метаданни на AnyTLS клиента](/manual/misc/anytls-client-metadata/).
+
+#### tls
+
+**Задължително**
+
+TLS конфигурация, вижте [TLS](/configuration/shared/tls/#outbound).
+
+### Полета за свързване [#dial-fields]
+
+Вижте [Полета за свързване](/configuration/shared/dial/) за подробности.

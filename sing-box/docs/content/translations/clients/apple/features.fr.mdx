@@ -1,0 +1,56 @@
+---
+title: Fonctionnalités
+---
+
+#### Options de l’interface [#ui-options]
+
+* Toujours activé
+* Inclure tous les réseaux (faire passer par le proxy le trafic du réseau local et des services cellulaires)
+* (Apple tvOS) Importer un profil depuis l’iPhone ou l’iPad
+
+#### Service
+
+SFI/SFM/SFT vous permet d’exécuter sing-box au moyen de NetworkExtension, avec une extension d’application ou une extension système.
+
+#### TUN
+
+SFI/SFM/SFT fournit une implémentation TUN non privilégiée au moyen de NetworkExtension.
+
+| Option de l’entrant TUN       | Disponible        | Remarque          |
+|-------------------------------|-------------------|-------------------|
+| `interface_name`              | ❌ | Géré par Darwin   |
+| `inet4_address`               | ✅  | /                 |
+| `inet6_address`               | ✅  | /                 |
+| `mtu`                         | ✅  | /                 |
+| `gso`                         | ❌  | Non implémenté    |
+| `auto_route`                  | ✅  | /                 |
+| `strict_route`                | ❌ | Non implémenté    |
+| `inet4_route_address`         | ✅  | /                 |
+| `inet6_route_address`         | ✅  | /                 |
+| `inet4_route_exclude_address` | ✅  | /                 |
+| `inet6_route_exclude_address` | ✅  | /                 |
+| `stack`                       | ✅  | /                 |
+| `include_interface`           | ❌ | Non implémenté    |
+| `exclude_interface`           | ❌ | Non implémenté    |
+| `include_uid`                 | ❌ | Non implémenté    |
+| `exclude_uid`                 | ❌ | Non implémenté    |
+| `include_android_user`        | ❌ | Non implémenté    |
+| `include_package`             | ❌ | Non implémenté    |
+| `exclude_package`             | ❌ | Non implémenté    |
+| `platform`                    | ✅  | /                 |
+
+| Option de règle de routage/DNS | Disponible | Remarque             |
+|-----------------------|------------------|-----------------------|
+| `process_name`        | ⚠️ | Pris en charge uniquement dans la version autonome macOS et la version iOS jailbreak |
+| `process_path`        | ⚠️ | Pris en charge uniquement dans la version autonome macOS et la version iOS jailbreak |
+| `process_path_regex`  | ⚠️ | Pris en charge uniquement dans la version autonome macOS et la version iOS jailbreak |
+| `package_name`        | ❌ | /                     |
+| `package_name_regex`  | ❌ | /                     |
+| `user`                | ⚠️ | Pris en charge uniquement dans la version autonome macOS et la version iOS jailbreak |
+| `user_id`             | ⚠️ | Pris en charge uniquement dans la version autonome macOS et la version iOS jailbreak |
+| `wifi_ssid`           | ⚠️ | Pris en charge uniquement sur iOS |
+| `wifi_bssid`          | ⚠️ | Pris en charge uniquement sur iOS |
+
+### Divers [#chore]
+
+* Les journaux de plantage se trouvent dans `Réglages` -> `Afficher le journal du service`

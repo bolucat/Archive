@@ -1,0 +1,86 @@
+---
+title: Funkcie
+---
+
+#### Možnosti rozhrania [#ui-options]
+
+* Zobrazenie aktuálnej rýchlosti siete v oznámení
+
+#### Služba [#service]
+
+SFA umožňuje spúšťať sing-box prostredníctvom ForegroundService alebo VpnService (ak sa vyžaduje TUN).
+
+#### TUN
+
+SFA poskytuje neprivilegovanú implementáciu TUN prostredníctvom Android VpnService.
+
+| Voľba prichádzajúceho spojenia TUN | Dostupná | Poznámka |
+|---|---|---|
+| `interface_name` | ❌ | Spravované Androidom |
+| `address` | ✅ | / |
+| `mtu` | ✅ | / |
+| `auto_route` | ✅ | / |
+| `strict_route` | ❌ | Neimplementované |
+| `route_address` | ✅ | / |
+| `route_exclude_address` | ✅ | / |
+| `stack` | ✅ | / |
+| `include_interface` | ❌ | Chýba povolenie |
+| `exclude_interface` | ❌ | Chýba povolenie |
+| `include_uid` | ❌ | Chýba povolenie |
+| `exclude_uid` | ❌ | Chýba povolenie |
+| `include_android_user` | ❌ | Chýba povolenie |
+| `include_package` | ✅ | / |
+| `exclude_package` | ✅ | / |
+| `platform` | ✅ | / |
+
+| Voľba pravidla smerovania/DNS | Dostupná | Poznámka |
+|---|---|---|
+| `process_name` | ❌ | Chýba povolenie |
+| `process_path` | ❌ | Chýba povolenie |
+| `process_path_regex` | ❌ | Chýba povolenie |
+| `package_name` | ✅ | / |
+| `package_name_regex` | ✅ | / |
+| `user` | ❌ | Namiesto toho použite `package_name` |
+| `user_id` | ❌ | Namiesto toho použite `package_name` |
+| `wifi_ssid` | ✅ | Vyžaduje povolenie na presnú polohu |
+| `wifi_bssid` | ✅ | Vyžaduje povolenie na presnú polohu |
+
+<Callout type="info" title="Verzia z Google Play">
+
+Google Play nedovoľuje SFA používať povolenie `QUERY_ALL_PACKAGES`,
+preto verzia z Google Play vyžaduje Shizuku, root alebo Xposed na použitie proxy pre jednotlivé aplikácie a pravidiel `package_name`.
+
+</Callout>
+
+<Callout type="info" title="Systémové DNS">
+
+Štandardné systémové dopyty DNS v Androide odosiela `netd` v mene aplikácií,
+takže zdrojová aplikácia nie je pre pravidlá DNS viditeľná; namiesto toho nastavte `package_name` v `route.rules`.
+
+</Callout>
+
+### Prepísanie [#override]
+
+Prepisuje položky konfigurácie profilu hodnotami špecifickými pre platformu.
+
+#### Proxy pre jednotlivé aplikácie [#per-app-proxy]
+
+SFA umožňuje v grafickom rozhraní vybrať zoznam aplikácií pre Android, ktoré majú používať proxy alebo ho obchádzať, a
+prepísať tak položky konfigurácie `include_package` a `exclude_package`.
+
+Výber navyše ponúka funkciu skenovania „čínskych aplikácií“, ktorá čínskym používateľom poskytuje vynikajúcu
+možnosť obchádzať aplikácie, ktoré proxy nepotrebujú. Vďaka skenovaniu charakteristík čínskych aplikácií alebo SDK
+okrem iného pomocou ciest tried dex sa takmer nič neprehliadne.
+
+<Callout type="warn" title="Uzamknutie">
+
+Proxy pre jednotlivé aplikácie nemožno používať spolu so systémovými voľbami *Vždy zapnutá VPN* a *Blokovať pripojenia bez VPN* (Lockdown),
+pretože Android blokuje prístup k sieti aplikáciám vylúčeným z VPN.
+Namiesto toho obchádzajte aplikácie pomocou `package_name` v `route.rules` a smerujte ich na odchádzajúce spojenie `direct`.
+
+</Callout>
+
+### Ostatné [#chore]
+
+* Pracovný adresár sa nachádza v `/sdcard/Android/data/io.nekohasekai.sfa/files` (adresár externých súborov)
+* Denníky pádov sa archivujú v `$working_directory/crash_reports`

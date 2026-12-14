@@ -1,0 +1,43 @@
+---
+title: Campos do HTTP2
+---
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+### Estrutura
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### Campos
+
+#### idle_timeout
+
+Tempo limite das ligações inativas, no formato Duration do Go.
+
+#### keep_alive_period
+
+Período de keep alive, no formato Duration do Go.
+
+#### stream_receive_window
+
+Tamanho da janela de receção do controlo de fluxo do HTTP2 ao nível do fluxo.
+
+Aceita o formato de tamanho de memória, por exemplo, `"64 MB"`.
+
+#### connection_receive_window
+
+Tamanho da janela de receção do controlo de fluxo do HTTP2 ao nível da ligação.
+
+Aceita o formato de tamanho de memória, por exemplo, `"64 MB"`.
+
+#### max_concurrent_streams
+
+Número máximo de fluxos simultâneos por ligação.

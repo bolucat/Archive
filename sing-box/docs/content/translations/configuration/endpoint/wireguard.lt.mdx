@@ -1,0 +1,154 @@
+---
+title: WireGuard
+---
+
+<Callout type="info" title="Pakeitimai sing-box 1.15.0 versijoje">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.14.0 versijoje">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wg-ep",
+  
+  "system": false,
+  "name": "",
+  "mtu": 1408,
+  "address": [],
+  "private_key": "",
+  "listen_port": 10000,
+  "peers": [
+    {
+      "address": "127.0.0.1",
+      "port": 10001,
+      "public_key": "",
+      "pre_shared_key": "",
+      "allowed_ips": [],
+      "persistent_keepalive_interval": 0,
+      "reserved": [0, 0, 0]
+    }
+  ],
+
+  ... // UDP NAT laukai
+
+  "workers": 0,
+  "on_demand": false,
+ 
+  ... // Dial laukai
+}
+```
+
+<Callout type="info">
+
+Kai turinys yra tik vienas elementas, JSON masyvo [] žymės galima nenurodyti
+
+</Callout>
+
+### Laukai [#fields]
+
+#### system
+
+Naudoti sistemos sąsają.
+
+Reikia privilegijų, be to, ji negali konfliktuoti su esamomis sistemos sąsajomis.
+
+#### name
+
+Pasirinktinis sistemos sąsajos pavadinimas.
+
+#### mtu
+
+WireGuard sąsajos MTU.
+
+Numatytoji reikšmė – `1408`.
+
+#### address
+
+**Privaloma**
+
+Sąsajai priskiriamų IP (v4 arba v6) adresų prefiksų sąrašas.
+
+#### private_key
+
+**Privaloma**
+
+WireGuard reikalauja base64 koduotų viešojo ir privačiojo raktų. Juos galima sugeneruoti naudojant wg(8) įrankį:
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+arba `sing-box generate wg-keypair`.
+
+#### peers
+
+**Privaloma**
+
+WireGuard partnerių (peers) sąrašas.
+
+#### peers.address
+
+WireGuard partnerio adresas.
+
+#### peers.port
+
+WireGuard partnerio prievadas.
+
+#### peers.public_key
+
+**Privaloma**
+
+WireGuard partnerio viešasis raktas.
+
+#### peers.pre_shared_key
+
+WireGuard partnerio iš anksto bendrinamas raktas.
+
+#### peers.allowed_ips
+
+**Privaloma**
+
+WireGuard leidžiami IP.
+
+#### peers.persistent_keepalive_interval
+
+WireGuard nuolatinio keepalive intervalas sekundėmis.
+
+Pagal numatytuosius nustatymus išjungta.
+
+#### peers.reserved
+
+WireGuard rezervuoto lauko baitai.
+
+#### workers
+
+WireGuard darbo gijų (workers) skaičius.
+
+Pagal numatytuosius nustatymus naudojamas CPU skaičius.
+
+#### on_demand
+
+<Callout type="info" title="Nuo sing-box 1.15.0" />
+
+Leisti prireikus atjungti galinį tašką.
+
+### UDP NAT laukai [#udp-nat-fields]
+
+Išsamiau žr. [UDP NAT laukai](/configuration/shared/udp-nat/).
+
+### Dial laukai [#dial-fields]
+
+Išsamiau žr. [Dial laukai](/configuration/shared/dial/).

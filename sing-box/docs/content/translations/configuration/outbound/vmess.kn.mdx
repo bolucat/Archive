@@ -1,0 +1,111 @@
+---
+title: VMess
+---
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "security": "auto",
+  "alter_id": 0,
+  "global_padding": false,
+  "authenticated_length": true,
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "transport": {},
+  "multiplex": {},
+
+  ... // ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### server
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಸರ್ವರ್ ವಿಳಾಸ.
+
+#### server_port
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಸರ್ವರ್ ಪೋರ್ಟ್.
+
+#### uuid
+
+**ಅಗತ್ಯವಿದೆ**
+
+VMess ಬಳಕೆದಾರ ID.
+
+#### security
+
+ಎನ್‌ಕ್ರಿಪ್ಶನ್ ವಿಧಾನಗಳು:
+
+* `auto`
+* `none`
+* `zero`
+* `aes-128-gcm`
+* `chacha20-poly1305`
+
+ಲೆಗಸಿ ಎನ್‌ಕ್ರಿಪ್ಶನ್ ವಿಧಾನಗಳು:
+
+* `aes-128-ctr`
+
+#### alter_id
+
+| Alter ID | ವಿವರಣೆ |
+|---|---|
+| 0 | AEAD ಪ್ರೋಟೋಕಾಲ್ ಬಳಸಿ |
+| 1 | ಲೆಗಸಿ ಪ್ರೋಟೋಕಾಲ್ ಬಳಸಿ |
+| > 1 | ಬಳಸಲಾಗುವುದಿಲ್ಲ, 1 ರಂತೆಯೇ |
+
+#### global_padding
+
+ಪ್ರೋಟೋಕಾಲ್ ಪ್ಯಾರಾಮೀಟರ್. ಸಕ್ರಿಯಗೊಳಿಸಿದರೆ ಟ್ರಾಫಿಕ್ ಅನ್ನು ಯಾದೃಚ್ಛಿಕವಾಗಿ ವ್ಯರ್ಥ ಮಾಡುತ್ತದೆ (v2ray ನಲ್ಲಿ ಡೀಫಾಲ್ಟ್ ಆಗಿ ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗುವುದಿಲ್ಲ).
+
+#### authenticated_length
+
+ಪ್ರೋಟೋಕಾಲ್ ಪ್ಯಾರಾಮೀಟರ್. ಉದ್ದದ ಬ್ಲಾಕ್ ಎನ್‌ಕ್ರಿಪ್ಶನ್ ಸಕ್ರಿಯಗೊಳಿಸಿ.
+
+#### network
+
+ಸಕ್ರಿಯಗೊಳಿಸಿದ ನೆಟ್‌ವರ್ಕ್.
+
+`tcp` ಅಥವಾ `udp` ಗಳಲ್ಲಿ ಒಂದು.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ ಎರಡನ್ನೂ ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.
+
+#### tls
+
+TLS ಕಾನ್ಫಿಗರೇಶನ್, [TLS](/configuration/shared/tls/#outbound) ನೋಡಿ.
+
+#### packet_encoding
+
+UDP ಪ್ಯಾಕೆಟ್ ಎನ್‌ಕೋಡಿಂಗ್.
+
+| ಎನ್‌ಕೋಡಿಂಗ್ | ವಿವರಣೆ |
+|---|---|
+| (ಯಾವುದೂ ಇಲ್ಲ) | ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ |
+| packetaddr | v2ray 5+ ಬೆಂಬಲಿಸುತ್ತದೆ |
+| xudp | xray ಬೆಂಬಲಿಸುತ್ತದೆ |
+
+#### multiplex
+
+ವಿವರಗಳಿಗಾಗಿ [ಮಲ್ಟಿಪ್ಲೆಕ್ಸ್](/configuration/shared/multiplex/#outbound) ನೋಡಿ.
+
+#### transport
+
+V2Ray ಟ್ರಾನ್ಸ್‌ಪೋರ್ಟ್ ಕಾನ್ಫಿಗರೇಶನ್, [V2Ray ಟ್ರಾನ್ಸ್‌ಪೋರ್ಟ್](/configuration/shared/v2ray-transport/) ನೋಡಿ.
+
+### ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು [#dial-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/) ನೋಡಿ.

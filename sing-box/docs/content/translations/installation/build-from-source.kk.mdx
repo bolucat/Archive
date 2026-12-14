@@ -1,0 +1,130 @@
+---
+title: Бастапқы кодтан құрастыру
+---
+
+## Талаптар [#requirements]
+
+### sing-box 1.15
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9
+
+* Go 1.18.5 - 1.22.x
+* `with_quic` немесе `with_utls` тегі қосулы кезде Go 1.20.0 - 1.22.x
+
+## Қарапайым құрастыру [#simple-build]
+
+```bash
+make
+```
+
+Немесе бинарлық файлды құрастырып, `$GOBIN` каталогына орнатыңыз:
+
+```bash
+make install
+```
+
+## Теңшелетін құрастыру [#custom-build]
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+немесе
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## Құрастыру тегтері [#build-tags]
+
+| Құрастыру тегі                     | Әдепкі бойынша қосулы | Сипаттама                                                                                                                                                                                                                                                                                                                  |
+|------------------------------------|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `with_quic`                        | ✅                    | QUIC қолдауымен құрастыру; қараңыз: [QUIC және HTTP3 DNS тасымалдаулары](/configuration/dns/server/), [Naive кіріс](/configuration/inbound/naive/), [Hysteria кіріс](/configuration/inbound/hysteria/), [Hysteria шығыс](/configuration/outbound/hysteria/) және [V2Ray тасымалдауы#QUIC](/configuration/shared/v2ray-transport/#quic). |
+| `with_grpc`                        | ❌                    | Стандартты gRPC қолдауымен құрастыру; қараңыз: [V2Ray тасымалдауы#gRPC](/configuration/shared/v2ray-transport/#grpc).                                                                                                                                                                                                      |
+| `with_dhcp`                        | ✅                    | DHCP қолдауымен құрастыру; қараңыз: [DHCP DNS тасымалдауы](/configuration/dns/server/).                                                                                                                                                                                                                                    |
+| `with_wireguard`                   | ✅                    | WireGuard қолдауымен құрастыру; қараңыз: [WireGuard шығыс](/configuration/outbound/wireguard/).                                                                                                                                                                                                                            |
+| `with_ikev2`                       | ✅                    | IKEv2 қолдауымен құрастыру; қараңыз: [IKEv2 клиент соңғы нүктесі](/configuration/endpoint/ikev2-client/), [IKEv2 сервер соңғы нүктесі](/configuration/endpoint/ikev2-server/) және [IKEv2 DNS сервері](/configuration/dns/server/ikev2/).                                                                                  |
+| `with_utls`                        | ✅                    | TLS шығысы үшін [uTLS](https://github.com/refraction-networking/utls) қолдауымен құрастыру; қараңыз: [TLS](/configuration/shared/tls/#utls).                                                                                                                                                                               |
+| `with_acme`                        | ✅                    | ACME TLS сертификат шығарушысы қолдауымен құрастыру; қараңыз: [TLS](/configuration/shared/tls/).                                                                                                                                                                                                                           |
+| `with_clash_api`                   | ✅                    | Clash API қолдауымен құрастыру; қараңыз: [Clash API](/configuration/experimental/clash-api/).                                                                                                                                                                                                                              |
+| `with_v2ray_api`                   | ❌                    | V2Ray API қолдауымен құрастыру; қараңыз: [V2Ray API](/configuration/experimental/v2ray-api/).                                                                                                                                                                                                                              |
+| `with_gvisor`                      | ❌                    | Ескірген `gvisor` / `mixed` [Tun стектері](/configuration/inbound/tun/#stack) үшін қажет gVisor қолдауымен құрастыру.                                                                                                                                                                                                      |
+| `with_embedded_tor` (CGO қажет)    | ❌                    | Кірістірілген Tor қолдауымен құрастыру; қараңыз: [Tor шығыс](/configuration/outbound/tor/).                                                                                                                                                                                                                                |
+| `with_tailscale`                   | ✅                    | Tailscale қолдауымен құрастыру; қараңыз: [Tailscale соңғы нүктесі](/configuration/endpoint/tailscale/).                                                                                                                                                                                                                    |
+| `with_naive_outbound`              | ✅                    | NaiveProxy шығыс қосылымы қолдауымен құрастыру; қараңыз: [NaiveProxy шығыс](/configuration/outbound/naive/).                                                                                                                                                                                                               |
+| `with_cloudflared`                 | ✅                    | Cloudflare Tunnel кіріс қосылымы қолдауымен құрастыру; қараңыз: [Cloudflared кіріс](/configuration/inbound/cloudflared/).                                                                                                                                                                                                  |
+| `badlinkname`                      | ✅                    | Стандартты кітапхананың ішкі функцияларына `go:linkname` қол жеткізуін қосу.                                                                                                                                                                                                                                               |
+| `tfogo_checklinkname0`             | ✅                    | Құрастырудың `-checklinkname=0` байланыстырушы жалаушасын пайдаланатынын көрсетеді. `badlinkname` тегімен бірге қажет.                                                                                                                                                                                                     |
+
+Не қосып жатқаныңызды нақты білмесеңіз, әдепкі құрастыру тегтерінің тізімін өзгерту ұсынылмайды.
+
+## Байланыстырушы жалаушалары [#linker-flags]
+
+Ресми құрастырмалар үшін қажет байланыстырушы жалаушалары `release/LDFLAGS` файлында сақталады. Төменгі ағын (downstream) құрастырмалары осы файлды өзгеріссіз пайдалануы керек.
+
+| Жалауша                                                     | Сипаттама                                                                                                                                                                                                               |
+|-------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `-checklinkname=0`                                          | `badlinkname` құрастыру тегімен бірге қажет.                                                                                                                                                                            |
+
+## Төменгі ағын пакеттеушілері үшін [#for-downstream-packagers]
+
+Әдепкі құрастыру тегтерінің тізімдері мен байланыстырушы жалаушалары төменгі ағын пакеттеушілері тікелей сілтеме жасауы үшін репозиторийда файлдар ретінде қолжетімді:
+
+| Файл | Сипаттама |
+|------|-----------|
+| `release/DEFAULT_BUILD_TAGS` | Linux (кең таралған архитектуралар), Darwin және Android үшін әдепкі. |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | Windows үшін әдепкі (`with_purego` кіреді). |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | Басқа платформалар үшін әдепкі (`with_naive_outbound` жоқ). |
+| `release/LDFLAGS` | Қажетті байланыстырушы жалаушалары (жоғарыдан қараңыз). |
+
+## with_naive_outbound
+
+NaiveProxy шығыс қосылымы мақсатты платформаңызға байланысты арнайы құрастыру конфигурацияларын қажет етеді.
+
+### Қолдау көрсетілетін платформалар [#supported-platforms]
+
+| Платформа           | Архитектуралар                                         | Режим  | Талаптар                                                                 |
+|---------------------|--------------------------------------------------------|--------|--------------------------------------------------------------------------|
+| Linux               | amd64, arm64                                           | purego | Жоқ (кітапхана ресми шығарылымдарға кіреді)                              |
+| Linux               | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO    | Chromium құралдар тізбегі, орындау кезінде glibc >= 2.31 (loong64: >= 2.36) |
+| Linux (musl)        | 386, amd64, arm, arm64, mipsle, riscv64, loong64       | CGO    | Chromium құралдар тізбегі                                                |
+| Windows             | amd64, arm64                                           | purego | Жоқ (кітапхана ресми шығарылымдарға кіреді)                              |
+| Apple платформалары | *                                                      | CGO    | Xcode                                                                    |
+| Android             | *                                                      | CGO    | Android NDK                                                              |
+
+### Windows
+
+`with_purego` тегін пайдаланыңыз.
+
+Ресми шығарылымдарда `libcronet.dll` мұрағатқа кіреді. Өзіңіз құрастырған бинарлық файлдар үшін [cronet-go шығарылымдарынан](https://github.com/sagernet/cronet-go/releases) жүктеп алып, `sing-box.exe` файлымен бір каталогқа немесе `PATH` тізіміндегі каталогқа орналастырыңыз.
+
+### Linux (purego, тек amd64/arm64) [#linux-purego-amd64arm64-only]
+
+`with_purego` тегін пайдаланыңыз.
+
+Ресми шығарылымдарда `libcronet.so` мұрағатқа кіреді. Өзіңіз құрастырған бинарлық файлдар үшін [cronet-go шығарылымдарынан](https://github.com/sagernet/cronet-go/releases) жүктеп алып, sing-box бинарлық файлымен бір каталогқа немесе жүйелік кітапхана жолына орналастырыңыз.
+
+### Linux (CGO)
+
+Қараңыз: [cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions).
+
+- **glibc құрастырмасы**: Орындау кезінде glibc >= 2.31 қажет
+- **musl құрастырмасы**: `with_musl` тегін пайдаланыңыз, статикалық байланысқан, орындау уақытының талаптары жоқ
+
+### Apple платформалары / Android [#apple-platforms--android]
+
+Қараңыз: [cronet-go](https://github.com/sagernet/cronet-go).

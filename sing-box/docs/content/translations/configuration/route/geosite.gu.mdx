@@ -1,0 +1,43 @@
+---
+title: Geosite
+---
+
+<Callout type="error" title="sing-box 1.12.0 માં દૂર કરાયું">
+
+Geosite sing-box 1.8.0 માં અપ્રચલિત થયું અને sing-box 1.12.0 માં દૂર કરાયું, [સ્થાનાંતરણ](/migration/#migrate-geosite-to-rule-sets) જુઓ.
+
+</Callout>
+
+### માળખું [#structure]
+
+```json
+{
+  "route": {
+    "geosite": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### ફીલ્ડ [#fields]
+
+#### path
+
+sing-geosite ડેટાબેઝનો પાથ.
+
+ખાલી હોય તો `geosite.db` વપરાશે.
+
+#### download_url
+
+sing-geosite ડેટાબેઝનું ડાઉનલોડ URL.
+
+ડિફૉલ્ટ `https://github.com/SagerNet/sing-geosite/releases/latest/download/geosite.db` છે.
+
+#### download_detour
+
+ડેટાબેઝ ડાઉનલોડ કરવા માટે આઉટબાઉન્ડનો ટૅગ.
+
+ખાલી હોય તો ડિફૉલ્ટ આઉટબાઉન્ડનો ઉપયોગ થશે.

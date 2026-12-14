@@ -1,0 +1,61 @@
+---
+title: Generelt
+---
+
+Beskriver og forklarer funksjonene som de grafiske sing-box-klientene implementerer på en enhetlig måte.
+
+### Profil [#profile]
+
+En profil beskriver en sing-box-konfigurasjonsfil og tilstanden til den.
+
+#### Lokal [#local]
+
+* En lokal profil representerer en lokal sing-box-konfigurasjon med minimal tilstand
+* Den grafiske klienten må tilby et redigeringsprogram for å endre innholdet i konfigurasjonen
+
+#### iCloud (på iOS og macOS) [#icloud-on-ios-and-macos]
+
+* En iCloud-profil representerer en ekstern sing-box-konfigurasjon med iCloud som oppdateringskilde
+* Konfigurasjonsfilen lagres i mappen sing-box i iCloud
+* Den grafiske klienten må tilby et redigeringsprogram for å endre innholdet i konfigurasjonen
+
+#### Ekstern [#remote]
+
+* En ekstern profil representerer en ekstern sing-box-konfigurasjon med en URL som oppdateringskilde.
+* Den grafiske klienten bør tilby en visning av innholdet i konfigurasjonen
+* Den grafiske klienten må implementere automatisk profiloppdatering (standardintervallet er 60 minutter) og HTTP Basic-
+  autentisering.
+
+Samtidig må den grafiske klienten støtte import av eksterne profiler
+via et bestemt URL-skjema. URL-en er definert slik:
+
+```
+sing-box://import-remote-profile?url=urlEncodedURL#urlEncodedName
+```
+
+### Kontrollpanel [#dashboard]
+
+Mens sing-box-tjenesten kjører, bør den grafiske klienten tilby et kontrollpanel for å administrere tjenesten.
+
+#### Status
+
+Kontrollpanelet bør vise statusinformasjon som minne, tilkoblinger og trafikk.
+
+#### Modus [#mode]
+
+Kontrollpanelet bør tilby en modusvelger for å bytte når konfigurasjonen bruker minst to `clash_mode`-verdier.
+
+#### Grupper [#groups]
+
+Når konfigurasjonen inneholder gruppe-outbounds (nærmere bestemt Selector eller URLTest),
+bør kontrollpanelet tilby en gruppevelger for å vise status eller bytte.
+
+### Diverse [#chore]
+
+#### Kjerne [#core]
+
+Grafiske klienter bør tilby en kjerneseksjon:
+
+* Vis gjeldende sing-box-versjon
+* Tilbyr en knapp for å tømme arbeidsmappen
+* Tilbyr en bryter for minnebegrensning

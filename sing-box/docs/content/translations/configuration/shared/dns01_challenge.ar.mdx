@@ -1,0 +1,124 @@
+---
+title: حقول تحدي DNS01
+---
+
+<Callout type="info" title="التغييرات في sing-box 1.14.0">
+
+- ➕ [ttl](#ttl)
+- ➕ [propagation_delay](#propagation_delay)
+- ➕ [propagation_timeout](#propagation_timeout)
+- ➕ [resolvers](#resolvers)
+- ➕ [override_domain](#override_domain)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.13.0">
+
+- ➕ [alidns.security_token](#security_token)
+- ➕ [cloudflare.zone_token](#zone_token)
+- ➕ [acmedns](#acme-dns)
+
+</Callout>
+
+### الهيكل [#structure]
+
+```json
+{
+  "ttl": "",
+  "propagation_delay": "",
+  "propagation_timeout": "",
+  "resolvers": [],
+  "override_domain": "",
+  "provider": "",
+
+  ... // حقول الموفّر
+}
+```
+
+### الحقول [#fields]
+
+#### ttl
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+قيمة TTL لسجل TXT المؤقت المستخدم لتحدي DNS.
+
+#### propagation_delay
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+مدة الانتظار بعد إنشاء سجل التحدي قبل بدء فحوصات الانتشار (propagation).
+
+#### propagation_timeout
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+الحد الأقصى لوقت الانتظار حتى ينتشر سجل التحدي.
+
+عيّنه إلى `-1` لتعطيل فحوصات الانتشار.
+
+#### resolvers
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+محلّلات (resolvers) DNS المفضّلة للاستخدام في فحوصات انتشار DNS.
+
+#### override_domain
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+تجاوز اسم النطاق المستخدم لسجل تحدي DNS.
+
+مفيد عندما يكون `_acme-challenge` مفوَّضًا إلى منطقة (zone) مختلفة.
+
+#### provider
+
+موفّر DNS. راجع أدناه الحقول الخاصة بكل موفّر.
+
+### حقول الموفّر [#provider-fields]
+
+#### Alibaba Cloud DNS
+
+```json
+{
+  "provider": "alidns",
+  "access_key_id": "",
+  "access_key_secret": "",
+  "region_id": "",
+  "security_token": ""
+}
+```
+
+##### security_token
+
+رمز الأمان (Security Token) لبيانات اعتماد STS المؤقتة.
+
+#### Cloudflare
+
+```json
+{
+  "provider": "cloudflare",
+  "api_token": "",
+  "zone_token": ""
+}
+```
+
+##### zone_token
+
+رمز API اختياري بصلاحية `Zone:Read`.
+
+عند توفيره، يتيح حصر نطاق `api_token` على منطقة (zone) واحدة.
+
+#### ACME-DNS
+
+```json
+{
+  "provider": "acmedns",
+  "username": "",
+  "password": "",
+  "subdomain": "",
+  "server_url": ""
+}
+```
+
+راجع [ACME-DNS](https://github.com/joohoi/acme-dns) للتفاصيل.

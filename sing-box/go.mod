@@ -4,7 +4,6 @@ go 1.26.11
 
 require (
 	filippo.io/age v1.3.1
-	github.com/anthropics/anthropic-sdk-go v1.26.0
 	github.com/caddyserver/certmagic v0.25.3-0.20260421143802-60d9d8b415d6
 	github.com/caddyserver/zerossl v0.1.5
 	github.com/coder/websocket v1.8.15
@@ -18,7 +17,6 @@ require (
 	github.com/gofrs/uuid/v5 v5.5.1
 	github.com/insomniacslk/dhcp v0.0.0-20260901064844-234b97448fae
 	github.com/jsimonetti/rtnetlink v1.4.2
-	github.com/keybase/go-keychain v0.0.1
 	github.com/libdns/acmedns v0.5.0
 	github.com/libdns/alidns v1.0.6
 	github.com/libdns/cloudflare v0.2.2
@@ -29,7 +27,6 @@ require (
 	github.com/metacubex/utls v1.9.0-alpha.1
 	github.com/mholt/acmez/v3 v3.1.6
 	github.com/miekg/dns v1.1.72
-	github.com/openai/openai-go/v3 v3.26.0
 	github.com/oschwald/maxminddb-golang v1.13.1
 	github.com/pkg/sftp v1.13.10
 	github.com/sagernet/asc-go v0.0.0-20260914163356-9e3d45a797c1
@@ -42,24 +39,24 @@ require (
 	github.com/sagernet/netlink v0.0.0-20261125120807-b006b90aa077
 	github.com/sagernet/nftables v0.3.0-mod.4.0.20261114074246-0b310c3e010b
 	github.com/sagernet/quic-go v0.66.0-sing-box-mod.1.0.20261130042949-65dfae751cb1
-	github.com/sagernet/sing v0.9.7-0.20261213020435-ad9d93e40d8b
+	github.com/sagernet/sing v0.9.7-0.20261214002422-703a6b8c4579
 	github.com/sagernet/sing-anytls v0.0.0-20261130041010-3d7db6ab4eb1
 	github.com/sagernet/sing-cloudflared v0.1.4-0.20261130041832-2a193a6e353e
-	github.com/sagernet/sing-ikev2 v0.0.0-20261212033313-16fa337ebd5d
+	github.com/sagernet/sing-ikev2 v0.0.0-20261213144324-c5de721caf95
 	github.com/sagernet/sing-mux v0.3.10-0.20261130041448-9cdc0254e52b
 	github.com/sagernet/sing-openconnect v0.1.1-0.20261212042432-a68be7bbf3dd
-	github.com/sagernet/sing-openvpn v0.1.1-0.20261213020419-acb8b8263682
+	github.com/sagernet/sing-openvpn v0.1.1-0.20261213145514-8051cbc54e57
 	github.com/sagernet/sing-quic v0.7.2-0.20261207120018-5d931954bd65
-	github.com/sagernet/sing-shadowsocks v0.2.9-0.20260929204512-65740e0f0e3e
+	github.com/sagernet/sing-shadowsocks v0.2.9-0.20261213145502-4f499931b16e
 	github.com/sagernet/sing-shadowsocks2 v0.2.2-0.20261130040933-46f0d2cda3d6
 	github.com/sagernet/sing-shadowtls v0.2.2-0.20261130041900-48a23e99c5db
 	github.com/sagernet/sing-snell v0.0.0-20261130040758-408285b2f496
-	github.com/sagernet/sing-tun v0.9.7-0.20261210153315-5f062b671157
-	github.com/sagernet/sing-usbip v0.0.0-20261207105222-acdb2783a594
+	github.com/sagernet/sing-tun v0.9.7-0.20261214042514-587e0212a6ed
+	github.com/sagernet/sing-usbip v0.0.0-20261213125708-20ca06a085d0
 	github.com/sagernet/sing-vmess v0.2.9-0.20261213020719-44cfe5639813
 	github.com/sagernet/smux v1.5.50-sing-box-mod.1
 	github.com/sagernet/tailscale v1.106.3-sing-box-1.15-mod.1
-	github.com/sagernet/wireguard-go v0.0.8-0.20261126003404-5825d8004736
+	github.com/sagernet/wireguard-go v0.0.8-0.20261213132850-1f513125c8ed
 	github.com/sagernet/ws v0.0.0-20231204124109-acfe8907c854
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
@@ -173,7 +170,7 @@ require (
 	github.com/sagernet/cronet-go/lib/windows_amd64 v0.0.0-20261213052827-e565c81beeef // indirect
 	github.com/sagernet/cronet-go/lib/windows_arm64 v0.0.0-20261213052827-e565c81beeef // indirect
 	github.com/sagernet/gvisor v0.0.0-20260727.0-sing-box-mod.1 // indirect
-	github.com/sagernet/sing-ffi v0.1.0-beta.3 // indirect
+	github.com/sagernet/sing-ffi v0.1.0-beta.4 // indirect
 	github.com/smallstep/pkcs7 v0.1.1 // indirect
 	github.com/spf13/pflag v1.0.10 // indirect
 	github.com/tailscale/certstore v0.1.1-0.20260409135935-3638fb84b77d // indirect
@@ -181,10 +178,6 @@ require (
 	github.com/tailscale/netlink v1.1.1-0.20240822203006-4d49adab4de7 // indirect
 	github.com/tailscale/peercred v0.0.0-20250107143737-35a0c7bd7edc // indirect
 	github.com/tailscale/web-client-prebuilt v0.0.0-20260917222731-e0ed2d0d0fea // indirect
-	github.com/tidwall/gjson v1.18.0 // indirect
-	github.com/tidwall/match v1.1.1 // indirect
-	github.com/tidwall/pretty v1.2.1 // indirect
-	github.com/tidwall/sjson v1.2.5 // indirect
 	github.com/tjfoc/gmsm v1.4.1 // indirect
 	github.com/u-root/uio v0.0.0-20240224005618-d2acac8f3701 // indirect
 	github.com/x448/float16 v0.8.4 // indirect

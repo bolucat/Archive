@@ -1,0 +1,176 @@
+---
+title: MASQUE کلائنٹ
+---
+
+<Callout type="info" title="sing-box 1.15.0 سے" />
+
+`masque-client` اینڈ پوائنٹ HTTP کے ذریعے IP پراکسی کے لیے کلائنٹ ہے ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484)، CONNECT-IP)۔
+
+## ساخت [#structure]
+
+```json
+{
+  "type": "masque-client",
+  "tag": "masque-client",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "",
+  "password": "",
+  "protocol": "connect-ip",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "http2_connect_mode": "extended",
+  "capsule_include_context_id": true,
+  "tls": {},
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+  "on_demand": false,
+
+  ... // HTTP2 فیلڈز / QUIC فیلڈز
+  ... // UDP NAT فیلڈز
+  ... // ڈائل فیلڈز
+}
+```
+
+<Callout type="info">
+
+اگر صرف ایک آئٹم ہو تو آپ JSON ایرے کے مربع بریکٹ `[]` چھوڑ سکتے ہیں۔
+
+</Callout>
+
+## فیلڈز [#fields]
+
+### server
+
+**لازمی**
+
+سرور کا پتہ۔
+
+### server_port
+
+**لازمی**
+
+سرور کا پورٹ۔
+
+### username
+
+بنیادی توثیق کا صارف نام۔
+
+### password
+
+بنیادی توثیق کا پاس ورڈ۔
+
+### protocol
+
+HTTP/1.1 `Upgrade` ہیڈر یا HTTP/2 اور HTTP/3 Extended CONNECT `:protocol` سیوڈو ہیڈر میں بھیجا جانے والا پروٹوکول ٹوکن۔
+
+ڈیفالٹ طور پر `connect-ip`۔
+
+### path
+
+IP پراکسیئنگ وسائل کا URI ٹیمپلیٹ پاتھ، جس میں `target` اور `ipproto` متغیرات شامل ہو سکتے ہیں۔
+
+ڈیفالٹ طور پر `/.well-known/masque/ip/{target}/{ipproto}/` استعمال ہوتا ہے۔
+
+### headers
+
+HTTP درخواست کے اضافی ہیڈرز۔
+
+### version
+
+HTTP ورژن۔
+
+دستیاب اقدار: `1`، `2`، `3`۔
+
+ڈیفالٹ طور پر `3` استعمال ہوتا ہے۔
+
+جب `2` ہو تو [QUIC فیلڈز](#quic-fields) کی جگہ [HTTP2 فیلڈز](#http2-fields) لے لیتے ہیں۔
+
+### disable_version_fallback
+
+نچلے HTTP ورژن پر خودکار فال بیک غیر فعال کریں۔
+
+### http2_connect_mode
+
+HTTP/2 کے لیے CONNECT درخواست کا فارمیٹ منتخب کرتا ہے، بشمول HTTP/3 سے فال بیک۔
+
+- `extended` (ڈیفالٹ) [protocol](#protocol) اور [path](#path) کے ساتھ Extended CONNECT استعمال کرتا ہے۔
+- `plain` ہوسٹ اور پورٹ کو معمول کی CONNECT درخواست بھیجتا ہے۔ یہ `:protocol`، `:scheme` اور `:path` کو چھوڑ دیتا ہے اور `Capsule-Protocol` ہیڈر شامل نہیں کرتا۔
+  سرور کے لیے درکار کسی بھی ہیڈر کے لیے [headers](#headers) استعمال کریں۔
+
+### capsule_include_context_id
+
+DATAGRAM کیپسولز میں ہر IP پیکٹ سے پہلے Context ID 0 شامل کریں۔ ڈیفالٹ طور پر فعال۔
+
+ان سرورز کے لیے یہ اختیار غیر فعال کریں جو DATAGRAM کیپسولز میں خام IP پیکٹس بھیجتے اور وصول کرتے ہیں۔
+مقامی HTTP/3 ڈیٹا گرامز میں ہمیشہ Context ID شامل ہوتا ہے۔
+
+### tls
+
+TLS کنفیگریشن، [TLS](/configuration/shared/tls/#outbound) دیکھیں۔
+
+HTTP/3 کے لیے لازمی۔
+
+### address
+
+CIDR نوٹیشن میں جامد مقامی ٹنل پتے، مثال کے طور پر `192.0.2.2/32` اور `2001:db8::2/128`۔
+
+خالی ہونے پر، کلائنٹ سرور سے پتوں کی درخواست کرتا ہے۔
+کنفیگر ہونے پر، کلائنٹ ہر کنکشن پر یہ پتے استعمال کرتا ہے اور سرور کی جانب سے پتوں کی تفویض کو نظر انداز کرتا ہے۔
+کلائنٹ [advertise_routes](#advertise_routes) کے علاوہ ان پریفکسز کے لیے بھیجے گئے پیکٹس قبول کرتا ہے۔
+
+### advertise_routes
+
+سرور کو مشتہر کرنے کے لیے IP پریفکسز کی فہرست۔
+
+سرور ان پریفکسز کے لیے ٹریفک کو اس اینڈ پوائنٹ میں روٹ کرے گا، جہاں اسے ان باؤنڈ ٹریفک کے طور پر سنبھالا جاتا ہے۔
+
+### system
+
+سسٹم انٹرفیس استعمال کریں۔
+
+خصوصی اختیارات درکار ہیں اور موجودہ سسٹم انٹرفیسز سے تصادم نہیں ہو سکتا۔
+
+غیر فعال ہونے پر sing-box اندرونی نیٹ ورک اسٹیک استعمال کرتا ہے۔
+
+### name
+
+سسٹم انٹرفیس کے لیے کسٹم انٹرفیس نام۔
+
+ڈیفالٹ طور پر خودکار طور پر تیار کردہ `masque` انٹرفیس نام استعمال ہوتا ہے۔
+
+### mtu
+
+ٹنل MTU۔
+
+ڈیفالٹ طور پر `1280` استعمال ہوگا۔
+
+### on_demand
+
+ضرورت پڑنے پر اینڈ پوائنٹ کو منقطع ہونے کی اجازت دیں۔
+
+## HTTP2 فیلڈز [#http2-fields]
+
+جب `version` `2` ہو۔
+
+تفصیلات کے لیے [HTTP2 فیلڈز](/configuration/shared/http2/) دیکھیں۔
+
+## QUIC فیلڈز [#quic-fields]
+
+جب `version` `3` (ڈیفالٹ) ہو۔
+
+تفصیلات کے لیے [QUIC فیلڈز](/configuration/shared/quic/) دیکھیں۔
+
+## UDP NAT فیلڈز [#udp-nat-fields]
+
+تفصیلات کے لیے [UDP NAT فیلڈز](/configuration/shared/udp-nat/) دیکھیں۔
+
+## ڈائل فیلڈز [#dial-fields]
+
+تفصیلات کے لیے [ڈائل فیلڈز](/configuration/shared/dial/) دیکھیں۔

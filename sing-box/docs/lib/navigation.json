@@ -1,0 +1,224 @@
+{
+  "": {
+    "pages": [
+      "index",
+      "changelog",
+      "migration",
+      "deprecated",
+      "support",
+      "sponsors",
+      "installation",
+      "clients",
+      "manual",
+      "configuration"
+    ]
+  },
+  "installation": {
+    "root": true,
+    "title": "Installation",
+    "pages": ["package-manager", "docker", "build-from-source"]
+  },
+  "clients": {
+    "root": true,
+    "title": "Graphical Clients",
+    "pages": ["index", "android", "apple", "desktop", "general", "privacy"]
+  },
+  "clients/android": {
+    "title": "Android",
+    "pages": ["features"]
+  },
+  "clients/apple": {
+    "title": "Apple platforms",
+    "pages": ["features"]
+  },
+  "clients/desktop": {
+    "title": "Desktop",
+    "pages": ["features"]
+  },
+  "manual": {
+    "root": true,
+    "title": "Manual",
+    "pages": ["proxy", "proxy-protocol", "misc"]
+  },
+  "manual/proxy": {
+    "title": "Proxy",
+    "pages": ["server", "client"]
+  },
+  "manual/proxy-protocol": {
+    "title": "Proxy Protocol",
+    "pages": ["shadowsocks", "trojan", "hysteria2"]
+  },
+  "manual/misc": {
+    "title": "Misc",
+    "pages": ["tunnelvision", "anytls-client-metadata"]
+  },
+  "configuration": {
+    "root": true,
+    "title": "Configuration",
+    "pages": [
+      "index",
+      "schema",
+      "...log",
+      "dns",
+      "...ntp",
+      "...certificate",
+      "route",
+      "rule-set",
+      "experimental",
+      "shared",
+      "network-namespace",
+      "endpoint",
+      "inbound",
+      "outbound",
+      "service"
+    ]
+  },
+  "configuration/dns": {
+    "title": "DNS",
+    "pages": ["server", "rule", "rule_action", "fakeip"]
+  },
+  "configuration/dns/server": {
+    "title": "DNS Server",
+    "pages": [
+      "legacy",
+      "local",
+      "hosts",
+      "tcp",
+      "udp",
+      "tls",
+      "quic",
+      "https",
+      "http3",
+      "dhcp",
+      "mdns",
+      "fakeip",
+      "tailscale",
+      "openconnect",
+      "openvpn",
+      "ikev2",
+      "resolved"
+    ]
+  },
+  "configuration/route": {
+    "title": "Route",
+    "pages": ["geoip", "geosite", "rule", "rule_action", "sniff"]
+  },
+  "configuration/rule-set": {
+    "title": "Rule Set",
+    "pages": ["source-format", "headless-rule", "adguard"]
+  },
+  "configuration/experimental": {
+    "title": "Experimental",
+    "pages": ["cache-file", "clash-api", "v2ray-api"]
+  },
+  "configuration/shared": {
+    "title": "Shared",
+    "pages": [
+      "listen",
+      "dial",
+      "tls",
+      "http-client",
+      "http2",
+      "quic",
+      "certificate-provider",
+      "dns01_challenge",
+      "pre-match",
+      "multiplex",
+      "v2ray-transport",
+      "udp-over-tcp",
+      "udp-nat",
+      "tcp-brutal",
+      "wifi-state",
+      "neighbor"
+    ]
+  },
+  "configuration/shared/certificate-provider": {
+    "title": "Certificate Provider",
+    "pages": ["acme", "tailscale", "cloudflare-origin-ca"]
+  },
+  "configuration/network-namespace": {
+    "title": "Network Namespace",
+    "pages": ["default", "unshare"]
+  },
+  "configuration/endpoint": {
+    "title": "Endpoint",
+    "pages": [
+      "wireguard",
+      "tailscale",
+      "openconnect",
+      "openvpn-client",
+      "openvpn-server",
+      "ikev2-client",
+      "ikev2-server",
+      "masque-client",
+      "masque-server"
+    ]
+  },
+  "configuration/inbound": {
+    "title": "Inbound",
+    "pages": [
+      "direct",
+      "mixed",
+      "socks",
+      "http",
+      "shadowsocks",
+      "vmess",
+      "trojan",
+      "naive",
+      "hysteria",
+      "shadowtls",
+      "vless",
+      "tuic",
+      "hysteria2",
+      "anytls",
+      "snell",
+      "tun",
+      "redirect",
+      "tproxy",
+      "cloudflared",
+      "tailcat"
+    ]
+  },
+  "configuration/outbound": {
+    "title": "Outbound",
+    "pages": [
+      "direct",
+      "bridge",
+      "block",
+      "socks",
+      "http",
+      "shadowsocks",
+      "vmess",
+      "trojan",
+      "naive",
+      "wireguard",
+      "hysteria",
+      "shadowtls",
+      "vless",
+      "tuic",
+      "hysteria2",
+      "anytls",
+      "snell",
+      "tailcat",
+      "tor",
+      "ssh",
+      "dns",
+      "selector",
+      "urltest"
+    ]
+  },
+  "configuration/service": {
+    "title": "Service",
+    "pages": [
+      "api",
+      "derp",
+      "resolved",
+      "ssm-api",
+      "ccm",
+      "ocm",
+      "hysteria-realm",
+      "usbip-server",
+      "usbip-client"
+    ]
+  }
+}

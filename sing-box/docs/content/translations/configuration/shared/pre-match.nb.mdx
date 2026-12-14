@@ -1,0 +1,88 @@
+---
+title: Forhåndssamsvar
+---
+
+<Callout type="info" title="Endringer i sing-box 1.14.0">
+
+- ⚠️ [route](#route)
+- ➕ [sniff](#sniff)
+
+</Callout>
+
+<Callout type="info" title="Endringer i sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+
+</Callout>
+
+Forhåndssamsvar er regelsamsvar som kjøres før tilkoblingen opprettes.
+
+### Slik fungerer det [#how-it-works]
+
+Når en L3-inbound (TUN, WireGuard eller Tailscale) mottar en tilkoblingsforespørsel, er tilkoblingen ennå ikke opprettet:
+for TCP-tilkoblinger finnes ingen tilkoblingsdata, mens bare den første pakken er tilgjengelig for UDP-tilkoblinger.
+I denne fasen kjører sing-box rutingsreglene i forhåndssamsvarsmodus.
+
+Når en regel samsvarer med en handling som krever mer tilkoblingsdata enn tilgjengelig, stopper forhåndssamsvaret ved den regelen.
+
+### Støttede handlinger [#supported-actions]
+
+#### reject
+
+Avvis med TCP RST / ICMP unreachable.
+
+Se [reject](/configuration/route/rule_action/#reject) for mer informasjon.
+
+#### route
+
+<Callout type="info" title="Endringer i sing-box 1.14.0">
+
+Siden sing-box 1.14.0 kan også TCP- og UDP-tilkoblinger videresendes på L3;
+tidligere ble bare ICMP-tilkoblinger støttet.
+
+</Callout>
+
+Videresend tilkoblinger direkte på L3 til den angitte outbounden,
+uten oversetting fra L3 til L4.
+
+Støttede mål:
+
+- ICMP-tilkoblinger: Direct- og Bridge-outbounds samt WireGuard-/Tailscale-endepunkter.
+- TCP- og UDP-tilkoblinger: Bridge-outbounds samt WireGuard-/Tailscale-endepunkter.
+
+L3-videresending gjelder også når ingen regel samsvarer og standard-outbound er et støttet
+mål; for outbound-grupper brukes den gjeldende valgte outbounden.
+
+FakeIP-mål krever en `resolve`-handling som utføres i forhåndssamsvaret,
+ellers avvises tilkoblingene.
+
+Se [route](/configuration/route/rule_action/#route) for mer informasjon.
+
+#### sniff
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+For UDP-tilkoblinger kjøres sniffing på den første pakken, og regelsamsvaret fortsetter med de snifede metadataene.
+
+Når sniffere krever mer data (for eksempel en fragmentert QUIC Client Hello), stopper forhåndssamsvaret ved den regelen.
+
+For TCP-tilkoblinger stopper forhåndssamsvaret alltid ved den regelen.
+
+Se [sniff](/configuration/route/rule_action/#sniff) for mer informasjon.
+
+#### bypass
+
+<Callout type="info">
+
+Støttes bare på Linux med `auto_redirect` aktivert.
+
+</Callout>
+
+Gå utenom sing-box og koble til direkte på kjernenivå.
+
+Hvis `outbound` ikke er angitt, samsvarer regelen bare i forhåndssamsvar fra auto redirect
+og hoppes over i andre sammenhenger.
+
+I alle andre sammenhenger fungerer bypass med `outbound` som handlingen `route`.
+
+Se [bypass](/configuration/route/rule_action/#bypass) for mer informasjon.

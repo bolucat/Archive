@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+### מבנה [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // שדות חיוג
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+‏`*.local.` ואזורי ה-reverse מסוג link-local של IPv4/IPv6 מתורגמים גם על ידי שרת [מקומי](/configuration/dns/server/local/).
+
+</Callout>
+
+### שדות [#fields]
+
+#### interface
+
+רשימת שמות ממשקי הרשת שדרכם יישלחו שאילתות mDNS.
+
+אם ריקה, ייעשה שימוש בכל הממשקים הפעילים, התומכים ב-multicast ושאינם loopback.
+
+### שדות חיוג [#dial-fields]
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).

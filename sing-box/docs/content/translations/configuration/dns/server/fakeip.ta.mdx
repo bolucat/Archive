@@ -1,0 +1,31 @@
+---
+title: Fake IP
+---
+
+### கட்டமைப்பு
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "fakeip",
+        "tag": "",
+
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ]
+  }
+}
+```
+
+### புலங்கள்
+
+#### inet4_range
+
+FakeIP க்கான IPv4 முகவரி வரம்பு.
+
+#### inet6_range
+
+FakeIP க்கான IPv6 முகவரி வரம்பு.

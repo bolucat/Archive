@@ -1,0 +1,36 @@
+---
+title: اینڈ پوائنٹ
+---
+
+اینڈ پوائنٹ ایک ایسا پروٹوکول ہے جس میں ان باؤنڈ اور آؤٹ باؤنڈ دونوں رویے ہوتے ہیں۔
+
+### ساخت [#structure]
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### فیلڈز [#fields]
+
+| قسم              | فارمیٹ                                  |
+|------------------|-----------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)               |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)               |
+| `openconnect`    | [OpenConnect کلائنٹ](/configuration/endpoint/openconnect/)    |
+| `openvpn-client` | [OpenVPN کلائنٹ](/configuration/endpoint/openvpn-client/)     |
+| `openvpn-server` | [OpenVPN سرور](/configuration/endpoint/openvpn-server/)       |
+| `ikev2-client`   | [IKEv2 کلائنٹ](/configuration/endpoint/ikev2-client/)         |
+| `ikev2-server`   | [IKEv2 سرور](/configuration/endpoint/ikev2-server/)           |
+| `masque-client`  | [MASQUE کلائنٹ](/configuration/endpoint/masque-client/)       |
+| `masque-server`  | [MASQUE سرور](/configuration/endpoint/masque-server/)         |
+
+#### tag
+
+اینڈ پوائنٹ کا ٹیگ۔

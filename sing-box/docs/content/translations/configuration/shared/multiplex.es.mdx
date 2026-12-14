@@ -1,0 +1,93 @@
+---
+title: Multiplexación
+---
+
+### Entrante [#inbound]
+
+```json
+{
+  "enabled": true,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### Saliente [#outbound]
+
+```json
+{
+  "enabled": true,
+  "protocol": "smux",
+  "max_connections": 4,
+  "min_streams": 4,
+  "max_streams": 0,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### Campos de entrante
+
+#### enabled
+
+Activa la compatibilidad con la multiplexación.
+
+#### padding
+
+Si se activa, se rechazan las conexiones sin relleno.
+
+#### brutal
+
+Consulta [TCP Brutal](/configuration/shared/tcp-brutal/) para más detalles.
+
+### Campos de saliente
+
+#### enabled
+
+Activa la multiplexación.
+
+#### protocol
+
+Protocolo de multiplexación.
+
+| Protocolo | Descripción                       |
+|----------|------------------------------------|
+| smux     | https://github.com/xtaci/smux      |
+| yamux    | https://github.com/hashicorp/yamux |
+| h2mux    | https://golang.org/x/net/http2     |
+
+Se usa h2mux de forma predeterminada.
+
+#### max_connections
+
+Número máximo de conexiones.
+
+Incompatible con `max_streams`.
+
+#### min_streams
+
+Número mínimo de flujos multiplexados en una conexión antes de abrir una nueva.
+
+Se usa `8` de forma predeterminada cuando no se establece `max_connections` ni `max_streams`.
+
+Incompatible con `max_streams`.
+
+#### max_streams
+
+Número máximo de flujos multiplexados en una conexión antes de abrir una nueva.
+
+Incompatible con `max_connections` y `min_streams`.
+
+#### padding
+
+<Callout type="info">
+
+Requiere la versión 1.3-beta9 o posterior de sing-box en el servidor.
+
+</Callout>
+
+Activa el relleno.
+
+#### brutal
+
+Consulta [TCP Brutal](/configuration/shared/tcp-brutal/) para más detalles.

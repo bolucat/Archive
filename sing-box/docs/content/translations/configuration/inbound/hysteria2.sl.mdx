@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="Spremembe v različici sing-box 1.14.0">
+
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="Spremembe v različici sing-box 1.11.0">
+
+- ⚠️ [masquerade](#masquerade)
+- ⚠️ [ignore_client_bandwidth](#ignore_client_bandwidth)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-in",
+  
+  ... // Polja za poslušanje
+
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "users": [
+    {
+      "name": "tobyxdd",
+      "password": "goofy_ahh_password"
+    }
+  ],
+  "ignore_client_bandwidth": false,
+  "tls": {},
+
+  ... // Polja QUIC
+
+  "masquerade": "", // ali {}
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "stun_domain_resolver": "", // ali {}
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  }
+}
+```
+
+<Callout type="warn" title="Razlika glede na uradni Hysteria2">
+
+Uradni program podpira način preverjanja pristnosti **userpass**,
+ki v bistvu uporablja kombinacijo `<username>:<password>` kot dejansko geslo,
+medtem ko sing-box tega vzdevka ne zagotavlja.
+Za uporabo sing-box z uradnim programom morate kot dejansko geslo vnesti to kombinacijo.
+
+</Callout>
+
+### Polja za poslušanje [#listen-fields]
+
+Podrobnosti so v [Polja za poslušanje](/configuration/shared/listen/).
+
+### Polja [#fields]
+
+#### up_mbps, down_mbps
+
+Največja pasovna širina v Mbps.
+
+Ni omejeno, če je prazno.
+
+V sporu z `ignore_client_bandwidth`.
+
+#### obfs.type
+
+Vrsta zakrivalnika (obfuscator) prometa QUIC, ena izmed `salamander` `gecko`.
+
+Onemogočeno, če je prazno.
+
+#### obfs.password
+
+Geslo zakrivalnika prometa QUIC.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Najmanjša velikost paketa na žici v bajtih. Samo za Gecko.
+
+Privzeto se uporablja `512`.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Največja velikost paketa na žici v bajtih. Samo za Gecko.
+
+Privzeto se uporablja `1200`.
+
+#### users
+
+Uporabniki Hysteria2.
+
+#### users.password
+
+Geslo za preverjanje pristnosti.
+
+#### ignore_client_bandwidth
+
+*Kadar `up_mbps` in `down_mbps` nista nastavljena*:
+
+Odjemalcem naroči uporabo nadzora prezasedenosti BBR namesto Hysteria CC.
+
+*Kadar sta `up_mbps` in `down_mbps` nastavljena*:
+
+Odjemalcem prepove uporabo BBR CC.
+
+#### tls
+
+**Obvezno**
+
+Konfiguracija TLS, glejte [TLS](/configuration/shared/tls/#inbound).
+
+### Polja QUIC [#quic-fields]
+
+Podrobnosti so v [Polja QUIC](/configuration/shared/quic/).
+
+#### masquerade
+
+Vedenje strežnika HTTP3 (konfiguracija niza URL), ko preverjanje pristnosti ne uspe.
+
+| Shema | Primer | Opis |
+|---|---|---|
+| `file` | `file:///var/www` | Kot datotečni strežnik |
+| `http/https` | `http://127.0.0.1:8080` | Kot povratni proxy |
+
+V sporu z `masquerade.type`.
+
+Če prikrivanje ni konfigurirano, se vrne stran 404.
+
+#### masquerade.type
+
+Vedenje strežnika HTTP3 (konfiguracija objekta), ko preverjanje pristnosti ne uspe.
+
+| Vrsta | Opis | Polja |
+|---|---|---|
+| `file` | Kot datotečni strežnik | `directory` |
+| `proxy` | Kot povratni proxy | `url`, `rewrite_host` |
+| `string` | Odgovori s stalnim odzivom | `status_code`, `headers`, `content` |
+
+V sporu z `masquerade`.
+
+Če prikrivanje ni konfigurirano, se vrne stran 404.
+
+#### masquerade.directory
+
+Korenski imenik datotečnega strežnika.
+
+#### masquerade.url
+
+Ciljni URL povratnega proxyja.
+
+#### masquerade.rewrite_host
+
+Prepiše glavo `Host` na ciljni URL.
+
+#### masquerade.status_code
+
+Koda stanja stalnega odziva.
+
+#### masquerade.headers
+
+Glave stalnega odziva.
+
+#### masquerade.content
+
+Vsebina stalnega odziva.
+
+#### bbr_profile
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Profil algoritma za nadzor prezasedenosti BBR, eden izmed `conservative` `standard` `aggressive`.
+
+Privzeto se uporablja `standard`.
+
+#### brutal_debug
+
+Omogoči beleženje podatkov za odpravljanje napak za Hysteria Brutal CC.
+
+#### realm
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Registrira to dohodno povezavo pri storitvi za srečanje (rendezvous) Hysteria Realm za omogočanje prehajanja NAT.
+
+Za storitev za srečanje glejte [Hysteria Realm](/configuration/service/hysteria-realm/).
+
+#### realm.server_url
+
+**Obvezno**
+
+URL storitve za srečanje Realm.
+
+#### realm.token
+
+Žeton Bearer za realm. Ujemati se mora z enim od `users[].token`, konfiguriranih v realmu.
+
+#### realm.realm_id
+
+**Obvezno**
+
+Identifikator reže (slot) v realmu.
+
+1–64 znakov, ujemati se mora z `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`.
+
+Odhodne povezave morajo za iskanje tega strežnika uporabiti isti `realm_id`.
+
+#### realm.stun_servers
+
+**Obvezno**
+
+Seznam strežnikov STUN (`host` ali `host:port`) za odkrivanje javnih naslovov.
+
+#### realm.stun_domain_resolver
+
+Nastavi razreševalnik domen za razreševanje domenskih imen strežnikov STUN.
+
+Ta možnost uporablja enako obliko kot [dejanje pravila DNS route](/configuration/dns/rule_action/#route) brez polja `action`.
+
+Neposredna nastavitev te možnosti na niz je enakovredna nastavitvi `server` v teh možnostih.
+
+Če je prazno, se uporabi privzeti razreševalnik domen.
+
+#### realm.ip_version
+
+Omeji povezave realm (STUN, prebijanje lukenj in nastalo pot QUIC) na eno različico IP.
+
+`4` ali `6`. Če je prazno, se uporabljata obe.
+
+Naslov `listen` mora biti združljiv z izbrano različico.
+
+#### realm.port_mapping
+
+Vzdržuje preslikavo vrat UDP na lokalnem prehodu prek UPnP ali NAT-PMP.
+
+Izboljša zanesljivost prebijanja lukenj za prehodi, ki to podpirajo.
+
+Zahteva IPv4: v sporu z `"ip_version": 6`.
+
+#### realm.port_mapping.enabled
+
+Omogoči preslikavo vrat.
+
+#### realm.port_mapping.timeout
+
+Časovna omejitev za odkrivanje prehoda in postopke preslikave.
+
+Privzeto se uporablja `10s`.
+
+#### realm.port_mapping.lifetime
+
+Čas zakupa preslikave.
+
+Privzeto se uporablja `10m`.
+
+#### realm.http_client
+
+Odjemalec HTTP za komunikacijo z realmom.
+
+Podrobnosti so v [Odjemalec HTTP](/configuration/shared/http-client/).

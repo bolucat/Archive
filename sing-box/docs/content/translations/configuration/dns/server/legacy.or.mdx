@@ -1,0 +1,119 @@
+---
+title: ପୁରୁଣା
+---
+
+<Callout type="error" title="sing-box 1.14.0 ରେ ହଟାଯାଇଛି">
+
+ପୁରୁଣା DNS ସର୍ଭରଗୁଡ଼ିକ sing-box 1.12.0 ରେ ଅପ୍ରଚଳିତ ହୋଇଛି ଏବଂ sing-box 1.14.0 ରେ ହଟାଯାଇଛି, [ସ୍ଥାନାନ୍ତରଣ](/migration/#migrate-to-new-dns-server-formats) ଦେଖନ୍ତୁ।
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.9.0 ରେ ପରିବର୍ତ୍ତନ">
+
+- ➕ [client_subnet](#client_subnet)
+
+</Callout>
+
+### ଗଠନ
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "",
+        "address": "",
+        "address_resolver": "",
+        "address_strategy": "",
+        "strategy": "",
+        "detour": "",
+        "client_subnet": ""
+      }
+    ]
+  }
+}
+```
+
+### ଫିଲ୍ଡଗୁଡ଼ିକ
+
+#### tag
+
+DNS ସର୍ଭରର ଟ୍ୟାଗ୍।
+
+#### address
+
+**ଆବଶ୍ୟକ**
+
+DNS ସର୍ଭରର ଠିକଣା।
+
+| ପ୍ରୋଟୋକଲ୍                             | ଫର୍ମାଟ                        |
+|--------------------------------------|-------------------------------|
+| `System`                             | `local`                       |
+| `TCP`                                | `tcp://1.0.0.1`               |
+| `UDP`                                | `8.8.8.8` `udp://8.8.4.4`     |
+| `TLS`                                | `tls://dns.google`            |
+| `HTTPS`                              | `https://1.1.1.1/dns-query`   |
+| `QUIC`                               | `quic://dns.adguard.com`      |
+| `HTTP3`                              | `h3://8.8.8.8/dns-query`      |
+| `RCode`                              | `rcode://refused`             |
+| `DHCP`                               | `dhcp://auto` କିମ୍ବା `dhcp://en0` |
+| [FakeIP](/configuration/dns/fakeip/) | `fakeip`                      |
+
+<Callout type="warn">
+
+Go ର ବିଲ୍ଟ-ଇନ୍ ଡିଫଲ୍ଟ ରିଜଲଭର ବଦଳରେ Android ସିଷ୍ଟମ୍ DNS ପ୍ରଭାବୀ ହେବା ସୁନିଶ୍ଚିତ କରିବାକୁ, କମ୍ପାଇଲ୍ ସମୟରେ CGO ସକ୍ଷମ କରନ୍ତୁ।
+
+</Callout>
+
+<Callout type="info">
+
+RCode ଟ୍ରାନ୍ସପୋର୍ଟ ପ୍ରାୟତଃ କ୍ୱେରୀ ଅବରୋଧ କରିବା ପାଇଁ ବ୍ୟବହୃତ ହୁଏ। ନିୟମ ଏବଂ `disable_cache` ନିୟମ ବିକଳ୍ପ ସହ ବ୍ୟବହାର କରନ୍ତୁ।
+
+</Callout>
+
+| RCode             | ବର୍ଣ୍ଣନା           | 
+|-------------------|-----------------------|
+| `success`         | `କୌଣସି ତ୍ରୁଟି ନାହିଁ`            |
+| `format_error`    | `ଫର୍ମାଟ୍ ତ୍ରୁଟି`        |
+| `server_failure`  | `ସର୍ଭର ବିଫଳତା`      |
+| `name_error`      | `ଡୋମେନ୍ ନାହିଁ` |
+| `not_implemented` | `କାର୍ଯ୍ୟକାରୀ ହୋଇନାହିଁ`     |
+| `refused`         | `କ୍ୱେରି ପ୍ରତ୍ୟାଖ୍ୟାନ କରାଗଲା`       |
+
+#### address_resolver
+
+**ଠିକଣାରେ ଡୋମେନ୍ ଥିଲେ ଆବଶ୍ୟକ**
+
+ଠିକଣାରେ ଥିବା ଡୋମେନ୍ ନାମ ସମାଧାନ କରିବା ପାଇଁ ଅନ୍ୟ ଏକ ସର୍ଭରର ଟ୍ୟାଗ୍।
+
+#### address_strategy
+
+ଠିକଣାରେ ଥିବା ଡୋମେନ୍ ନାମ ସମାଧାନ ପାଇଁ ଡୋମେନ୍ ରଣନୀତି।
+
+`prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+ଖାଲି ଥିଲେ `dns.strategy` ବ୍ୟବହୃତ ହେବ।
+
+#### strategy
+
+ଡୋମେନ୍ ନାମ ସମାଧାନ ପାଇଁ ଡିଫଲ୍ଟ ଡୋମେନ୍ ରଣନୀତି।
+
+`prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+ଅନ୍ୟ ସେଟିଂସ୍ ଦ୍ୱାରା ଓଭରରାଇଡ୍ ହେଲେ କୌଣସି ପ୍ରଭାବ ପଡ଼େ ନାହିଁ।
+
+#### detour
+
+DNS ସର୍ଭର ସହ ସଂଯୋଗ ପାଇଁ ଏକ ଆଉଟବାଉଣ୍ଡର ଟ୍ୟାଗ୍।
+
+ଖାଲି ଥିଲେ ଡିଫଲ୍ଟ ଆଉଟବାଉଣ୍ଡ ବ୍ୟବହୃତ ହେବ।
+
+#### client_subnet
+
+ଡିଫଲ୍ଟ ଭାବରେ ପ୍ରତ୍ୟେକ କ୍ୱେରୀରେ ନିର୍ଦ୍ଦିଷ୍ଟ IP ପ୍ରିଫିକ୍ସ ସହ ଏକ `edns0-subnet` OPT ଅତିରିକ୍ତ ରେକର୍ଡ ଯୋଡ଼ନ୍ତୁ।
+
+ଯଦି ମୂଲ୍ୟ ପ୍ରିଫିକ୍ସ ବଦଳରେ ଏକ IP ଠିକଣା ହୁଏ, `/32` କିମ୍ବା `/128` ସ୍ୱୟଂଚାଳିତ ଭାବରେ ଯୋଡ଼ାଯିବ।
+
+`rules.[].client_subnet` ଦ୍ୱାରା ଓଭରରାଇଡ୍ କରାଯାଇପାରେ।
+
+`dns.client_subnet` କୁ ଓଭରରାଇଡ୍ କରିବ।

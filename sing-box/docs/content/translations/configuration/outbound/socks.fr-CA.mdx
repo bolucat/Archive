@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+Le sortant `socks` est un client socks4/socks4a/socks5.
+
+### Structure
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // Champs de connexion
+}
+```
+
+### Champs [#fields]
+
+#### server
+
+**Obligatoire**
+
+L’adresse du serveur.
+
+#### server_port
+
+**Obligatoire**
+
+Le port du serveur.
+
+#### version
+
+Version SOCKS : `4`, `4a` ou `5`.
+
+SOCKS5 est utilisé par défaut.
+
+#### username
+
+Nom d’utilisateur SOCKS.
+
+#### password
+
+Mot de passe SOCKS5.
+
+#### network
+
+Réseau activé
+
+`tcp` ou `udp`.
+
+Les deux sont activés par défaut.
+
+#### udp_over_tcp
+
+Paramètres du protocole UDP over TCP.
+
+Voir [UDP over TCP](/configuration/shared/udp-over-tcp/) pour plus de détails.
+
+### Champs de connexion [#dial-fields]
+
+Voir [Champs de connexion](/configuration/shared/dial/) pour plus de détails.

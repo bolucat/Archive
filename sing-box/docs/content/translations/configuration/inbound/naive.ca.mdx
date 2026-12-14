@@ -1,0 +1,64 @@
+---
+title: Naive
+---
+
+<Callout type="info" title="Canvis a sing-box 1.13.0">
+
+- ➕ [quic_congestion_control](#quic_congestion_control)
+
+</Callout>
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-in",
+  "network": "udp",
+
+  ... // Camps d'escolta
+
+  "users": [
+    {
+      "username": "sekai",
+      "password": "password"
+    }
+  ],
+  "quic_congestion_control": "",
+  "tls": {}
+}
+```
+
+### Camps d’escolta [#listen-fields]
+
+Consulta [Camps d’escolta](/configuration/shared/listen/) per a més detalls.
+
+### Camps [#fields]
+
+#### network
+
+Xarxa d’escolta, una de `tcp` `udp`.
+
+Si és buit, totes dues.
+
+#### users
+
+**Obligatori**
+
+Usuaris de Naive.
+
+#### quic_congestion_control
+
+Algorisme de control de congestió de QUIC.
+
+| Algorisme      | Descripció                      |
+|----------------|---------------------------------|
+| `bbr`          | BBR                             |
+| `cubic`        | CUBIC                           |
+| `reno`         | New Reno                        |
+
+Per defecte s’utilitza `bbr`.
+
+#### tls
+
+Configuració TLS; consulta [TLS](/configuration/shared/tls/#inbound).

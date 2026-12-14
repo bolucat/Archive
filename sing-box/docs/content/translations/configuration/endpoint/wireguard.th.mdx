@@ -1,0 +1,154 @@
+---
+title: WireGuard
+---
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.14.0">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wg-ep",
+  
+  "system": false,
+  "name": "",
+  "mtu": 1408,
+  "address": [],
+  "private_key": "",
+  "listen_port": 10000,
+  "peers": [
+    {
+      "address": "127.0.0.1",
+      "port": 10001,
+      "public_key": "",
+      "pre_shared_key": "",
+      "allowed_ips": [],
+      "persistent_keepalive_interval": 0,
+      "reserved": [0, 0, 0]
+    }
+  ],
+
+  ... // ฟิลด์ UDP NAT
+
+  "workers": 0,
+  "on_demand": false,
+ 
+  ... // ฟิลด์ Dial
+}
+```
+
+<Callout type="info">
+
+หากมีเพียงรายการเดียว สามารถละวงเล็บเหลี่ยม `[]` ของอาร์เรย์ JSON ได้
+
+</Callout>
+
+### ฟิลด์ [#fields]
+
+#### system
+
+ใช้อินเทอร์เฟซระบบ
+
+ต้องมีสิทธิ์ผู้ดูแลระบบและต้องไม่ซ้ำกับอินเทอร์เฟซระบบที่มีอยู่แล้ว
+
+#### name
+
+ชื่ออินเทอร์เฟซแบบกำหนดเองสำหรับอินเทอร์เฟซระบบ
+
+#### mtu
+
+ค่า MTU ของ WireGuard
+
+ค่าเริ่มต้นคือ `1408`
+
+#### address
+
+**จำเป็น**
+
+รายการคำนำหน้าที่อยู่ IP (v4 หรือ v6) ที่จะกำหนดให้อินเทอร์เฟซ
+
+#### private_key
+
+**จำเป็น**
+
+WireGuard ต้องใช้คีย์สาธารณะและคีย์ส่วนตัวที่เข้ารหัสแบบ base64 ซึ่งสามารถสร้างได้ด้วยยูทิลิตี้ wg(8):
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+หรือ `sing-box generate wg-keypair`
+
+#### peers
+
+**จำเป็น**
+
+รายการเพียร์ของ WireGuard
+
+#### peers.address
+
+ที่อยู่เพียร์ของ WireGuard
+
+#### peers.port
+
+พอร์ตเพียร์ของ WireGuard
+
+#### peers.public_key
+
+**จำเป็น**
+
+คีย์สาธารณะของเพียร์ WireGuard
+
+#### peers.pre_shared_key
+
+คีย์ที่ใช้ร่วมกันล่วงหน้าของเพียร์ WireGuard
+
+#### peers.allowed_ips
+
+**จำเป็น**
+
+IP ที่อนุญาตของ WireGuard
+
+#### peers.persistent_keepalive_interval
+
+ช่วงเวลาการส่งสัญญาณรักษาการเชื่อมต่อของ WireGuard หน่วยเป็นวินาที
+
+ปิดใช้งานเป็นค่าเริ่มต้น
+
+#### peers.reserved
+
+ไบต์ของฟิลด์สำรองใน WireGuard
+
+#### workers
+
+จำนวนเวิร์กเกอร์ของ WireGuard
+
+ค่าเริ่มต้นจะใช้ตามจำนวน CPU
+
+#### on_demand
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.15.0" />
+
+อนุญาตให้ตัดการเชื่อมต่อปลายทางเมื่อจำเป็น
+
+### ฟิลด์ UDP NAT [#udp-nat-fields]
+
+ดูรายละเอียดที่[ฟิลด์ UDP NAT](/configuration/shared/udp-nat/)
+
+### ฟิลด์ Dial [#dial-fields]
+
+ดูรายละเอียดที่[ฟิลด์ Dial](/configuration/shared/dial/)

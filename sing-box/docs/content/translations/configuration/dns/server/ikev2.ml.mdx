@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="sing-box 1.15.0 മുതൽ" />
+
+### ഘടന
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### ഫീൽഡുകൾ
+
+#### endpoint
+
+**ആവശ്യമാണ്**
+
+[IKEv2 Client എൻഡ്‌പോയിന്റ്](/configuration/endpoint/ikev2-client/)-ന്റെ ടാഗ്.
+
+ഓരോ ക്ലയന്റ് എൻഡ്‌പോയിന്റും ഒരു IKEv2 DNS സെർവറിന് മാത്രമേ ഉപയോഗിക്കാൻ കഴിയൂ.
+
+DNS ക്വറികൾ എൻഡ്‌പോയിന്റ് വഴി IKEv2 സെർവർ പുഷ് ചെയ്ത DNS സെർവറുകളിലേക്ക് അയയ്ക്കുന്നു. പുഷ് ചെയ്ത split DNS ഡൊമെയ്‌നുകൾക്ക് ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) കീഴിലുള്ള ക്വറികൾ എല്ലായ്പ്പോഴും അവ ഉപയോഗിക്കുന്നു.
+
+പുഷ് ചെയ്ത DNS ക്രമീകരണങ്ങൾ ഓപ്പറേറ്റിംഗ് സിസ്റ്റത്തിൽ ഇൻസ്റ്റാൾ ചെയ്യുന്നില്ല.
+
+#### accept_default_resolvers
+
+split DNS ഡൊമെയ്‌നുകൾ ഒന്നും പുഷ് ചെയ്യാത്തപ്പോൾ പുഷ് ചെയ്ത DNS സെർവറുകളെ സ്ഥിരസ്ഥിതി റിസോൾവറുകളായി ഉപയോഗിക്കുക.
+
+അല്ലാത്തപക്ഷം, പുഷ് ചെയ്ത split DNS ഡൊമെയ്‌നുകൾക്ക് പുറത്തുള്ള ക്വറികൾ `NXDOMAIN` നൽകുന്നു.
+
+#### accept_search_domain
+
+പ്രവർത്തനക്ഷമമാക്കിയാൽ, പുഷ് ചെയ്ത split DNS ഡൊമെയ്‌നുകൾ search domain-കളായും ഉപയോഗിക്കുന്നു: ഒറ്റ-ലേബൽ ക്വറികൾ (ഉദാഹരണത്തിന്, `intranet`) ഒന്ന് റിസോൾവ് ആകുന്നതുവരെ അവയിൽ ഓരോന്നും ഉപയോഗിച്ച് വീണ്ടും ശ്രമിക്കുന്നു.
+
+എല്ലാ വിപുലീകരണങ്ങളും `NXDOMAIN` നൽകിയാൽ, യഥാർത്ഥ ഒറ്റ-ലേബൽ ക്വറി സാധാരണ സ്ഥിരസ്ഥിതി-റിസോൾവർ പെരുമാറ്റം പിന്തുടരുന്നു.
+
+### ഉദാഹരണം
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

@@ -1,0 +1,90 @@
+---
+title: UDP over TCP
+---
+
+<Callout type="warn">
+
+Este un protocol proprietar creat de SagerNet, nu face parte din shadowsocks.
+
+</Callout>
+
+Protocolul UDP over TCP este utilizat pentru transmiterea pachetelor UDP prin TCP.
+
+### Structură [#structure]
+
+```json
+{
+  "enabled": true,
+  "version": 2
+}
+```
+
+<Callout type="info">
+
+Structura poate fi înlocuită cu o valoare booleană atunci când versiunea nu este specificată.
+
+</Callout>
+
+### Câmpuri [#fields]
+
+#### enabled
+
+Activează protocolul UDP over TCP.
+
+#### version
+
+Versiunea protocolului: `1` sau `2`.
+
+Implicit se utilizează 2.
+
+### Suport în aplicații [#application-support]
+
+| Proiect      | UoT v1               | UoT v2               |
+|--------------|----------------------|----------------------|
+| sing-box     | v0 (2022/08/11)      | v1.2-beta9           |
+| Clash.Meta   | v1.12.0 (2022/07/02) | v1.14.3 (2023/03/31) |
+| Shadowrocket | v2.2.12 (2022/08/13) | /                    |
+
+### Detalii ale protocolului [#protocol-details]
+
+#### Versiunea de protocol 1 [#protocol-version-1]
+
+Clientul solicită adresa specială către protocolul proxy de nivel superior pentru a indica cererea: `sp.udp-over-tcp.arpa`
+
+#### Format flux [#stream-format]
+
+| ATYP | adresă   | port  | lungime | date     |
+|------|----------|-------|---------|----------|
+| u8   | variabil | u16be | u16be   | variabil |
+
+**ATYP / adresă / port**: Utilizează formatul de adresă SOCKS, dar cu tipuri de adrese diferite:
+
+| ATYP   | Tip adresă      |
+|--------|-----------------|
+| `0x00` | Adresă IPv4     |
+| `0x01` | Adresă IPv6     |
+| `0x02` | Nume de domeniu |
+
+#### Versiunea de protocol 2 [#protocol-version-2]
+
+Versiunea de protocol 2 folosește o nouă adresă specială: `sp.v2.udp-over-tcp.arpa`
+
+##### Format solicitare [#request-format]
+
+| isConnect | ATYP | adresă   | port  |
+|-----------|------|----------|-------|
+| u8        | u8   | variabil | u16be |
+
+**isConnect**: Setați la 1 pentru a indica faptul că fluxul folosește formatul connect, ori la 0 pentru a dezactiva.
+
+**ATYP / adresă / port**: Destinația solicitării, folosește formatul de adresă SOCKS.
+
+##### Format flux connect [#connect-stream-format]
+
+| lungime | date     |
+|---------|----------|
+| u16be   | variabil |
+
+##### Format flux non-connect [#non-connect-stream-format]
+
+Identic cu formatul fluxului din versiunea de protocol 1.

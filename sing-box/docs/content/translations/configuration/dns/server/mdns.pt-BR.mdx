@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+### Estrutura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // Campos de discagem
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+`*.local.` e as zonas reversas link-local IPv4/IPv6 também são resolvidas pelo servidor [Local](/configuration/dns/server/local/).
+
+</Callout>
+
+### Campos
+
+#### interface
+
+Lista de nomes de interfaces de rede pelas quais enviar consultas mDNS.
+
+Quando vazia, são usadas todas as interfaces ativas, com suporte a multicast e que não sejam de loopback.
+
+### Campos de discagem
+
+Consulte [Campos de discagem](/configuration/shared/dial/) para mais detalhes.

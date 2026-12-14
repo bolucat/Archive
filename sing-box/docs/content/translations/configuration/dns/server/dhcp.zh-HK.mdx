@@ -1,0 +1,34 @@
+---
+title: DHCP
+---
+
+### 結構
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+        "tag": "",
+
+        "interface": "",
+
+        // 撥號欄位
+      }
+    ]
+  }
+}
+```
+
+### 欄位
+
+#### interface
+
+要監聽的網絡介面名稱。
+
+預設使用預設介面。
+
+### 撥號欄位
+
+請參閱[撥號欄位](/configuration/shared/dial/)了解詳情。

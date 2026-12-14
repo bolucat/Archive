@@ -1,0 +1,73 @@
+---
+title: Bridge
+---
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+<Callout type="info">
+
+需要特殊權限。支援 Linux、macOS、Windows、已 root 的 Android 與已越獄的 iOS。
+
+圖形介面用戶端：在 macOS 上僅限獨立版本使用，且需要輔助服務；在 Android 上需要 root 權限；在 iOS 上需要越獄。
+
+</Callout>
+
+`bridge` 是 `direct` 出站的 L3 對應版本：它將 L3 連線（TCP、UDP 與 ICMP）直接從網路介面轉送出去。請透過[預先比對](/configuration/shared/pre-match/)中的 `route` 動作，將來自 TUN
+或其他 L3 端點的 L3 流量路由至此出站；L4 連線將被拒絕。
+
+傳送至本機位址（迴路位址，或指派給本機網路介面的位址）的流量將被拒絕。
+
+建議在 `route` 規則中使用 [`preferred_by`](/configuration/route/rule/#preferred_by)
+作為條件：它僅在[預先比對](/configuration/shared/pre-match/)中比對，並會排除無法路由的本機位址。
+
+### 結構
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### 欄位
+
+#### interface
+
+轉送流量送出時使用的網路介面名稱。
+
+預設使用預設介面。
+
+#### bridge_name
+
+自訂橋接 TUN 介面名稱前綴，預設使用 `bridge`。
+
+在 Apple 平台上無效。
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+僅支援 Linux。
+
+</Callout>
+
+Linux iproute2 路由表索引。
+
+預設使用 `2200` + 實例索引。
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+僅支援 Linux。
+
+</Callout>
+
+Linux iproute2 規則起始索引。
+
+預設使用 `100`。

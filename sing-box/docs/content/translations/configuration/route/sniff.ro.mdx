@@ -1,0 +1,38 @@
+---
+title: Detectare protocol
+---
+
+<Callout type="info" title="Modificări în sing-box 1.10.0">
+
+➕ Suport pentru detectarea tipului de client QUIC  
+➕ Suport Chromium pentru QUIC  
+➕ Suport BitTorrent  
+➕ Suport DTLS  
+➕ Suport SSH  
+➕ Suport RDP
+
+</Callout>
+
+Acțiunea de regulă de rutare [`sniff`](/configuration/route/rule_action/#sniff) detectează protocolul și numele de domeniu (dacă este prezent) al conexiunii.
+
+#### Protocoale acceptate [#supported-protocols]
+
+| Rețea | Protocol | Nume de domeniu | Client |
+|:---:|:---:|:---:|:---:|
+| TCP | `http` | Host | / |
+| TCP | `tls` | Nume server | / |
+| UDP | `quic` | Nume server | Tip client QUIC |
+| UDP | `stun` | / | / |
+| TCP/UDP | `dns` | / | / |
+| TCP/UDP | `bittorrent` | / | / |
+| UDP | `dtls` | / | / |
+| TCP | `ssh` | / | Nume client SSH |
+| TCP | `rdp` | / | / |
+| UDP | `ntp` | / | / |
+
+| Client QUIC | Tip |
+|:---:|:---:|
+| Chromium/Cronet | `chromium` |
+| Safari/Apple Network API | `safari` |
+| Firefox / uquic firefox | `firefox` |
+| quic-go / uquic chrome | `quic-go` |

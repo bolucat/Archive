@@ -1,0 +1,38 @@
+---
+title: Détection de protocole
+---
+
+<Callout type="info" title="Modifications dans sing-box 1.10.0">
+
+➕ Prise en charge de la détection du type de client QUIC  
+➕ Prise en charge de Chromium pour QUIC  
+➕ Prise en charge de BitTorrent  
+➕ Prise en charge de DTLS  
+➕ Prise en charge de SSH  
+➕ Prise en charge de RDP
+
+</Callout>
+
+L’action de règle de routage [`sniff`](/configuration/route/rule_action/#sniff) détecte le protocole et le nom de domaine (le cas échéant) de la connexion.
+
+#### Protocoles pris en charge [#supported-protocols]
+
+| Réseau  |  Protocole   | Nom de domaine |      Client      |
+|:-------:|:------------:|:-----------:|:----------------:|
+|   TCP   |    `http`    |    Host     |        /         |
+|   TCP   |    `tls`     | Nom du serveur |        /         |
+|   UDP   |    `quic`    | Nom du serveur | Type de client QUIC |
+|   UDP   |    `stun`    |      /      |        /         |
+| TCP/UDP |    `dns`     |      /      |        /         |
+| TCP/UDP | `bittorrent` |      /      |        /         |
+|   UDP   |    `dtls`    |      /      |        /         |
+|   TCP   |    `ssh`     |      /      | Nom du client SSH |
+|   TCP   |    `rdp`     |      /      |        /         |
+|   UDP   |    `ntp`     |      /      |        /         |
+
+|       Client QUIC        |    Type    |
+|:------------------------:|:----------:|
+|     Chromium/Cronet      | `chromium` |
+| Safari/API Network d’Apple |  `safari`  |
+| Firefox / uquic firefox  | `firefox`  |
+|  quic-go / uquic chrome  | `quic-go`  |

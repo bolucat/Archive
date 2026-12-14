@@ -1,0 +1,98 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+### Štruktúra [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // Polia počúvania
+
+  "version": 5,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "obfs_mode": ""
+}
+```
+
+### Štruktúra verzie 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // Polia počúvania
+
+  "version": 6,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "mode": ""
+}
+```
+
+### Polia počúvania [#listen-fields]
+
+Podrobnosti sú uvedené v časti [Polia počúvania](/configuration/shared/listen/).
+
+### Polia [#fields]
+
+#### version
+
+**Povinné**
+
+Verzia protokolu Snell, jedna z `5` `6`.
+
+Verzia `5` podporuje obfuskáciu HTTP (`obfs_mode`); verzia `6` ju nahrádza
+tvarovaním prevádzky (`mode`) a vyžaduje `psk` s dĺžkou 12 až 255 bajtov.
+
+<Callout type="info">
+
+Keďže zámerne nepodporujeme režim proxy QUIC v Snell v5, drôtový protokol v5
+je v praxi zhodný s v4, a preto nie je k dispozícii samostatný server v4 ani klient v5.
+
+</Callout>
+
+#### psk
+
+**Povinné**
+
+Vopred zdieľaný kľúč.
+
+#### users
+
+Používatelia Snell.
+
+Ak je nastavené, server beží v režime viacerých používateľov: každá položka má `name` (voliteľné, používa sa
+v denníkoch) a `userkey` (kľúč používateľa).
+
+#### obfs_mode
+
+**Iba verzia 5**
+
+Režim obfuskácie HTTP, jeden z `none` `http`.
+
+Predvolene sa používa `none`.
+
+#### mode
+
+**Iba verzia 6**
+
+Režim tvarovania prevádzky, jeden z `default` `unshaped` `unsafe-raw`.
+
+Predvolene sa používa `default`.

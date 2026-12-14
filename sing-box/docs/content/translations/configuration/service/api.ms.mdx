@@ -1,0 +1,103 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Perkhidmatan sing-box API ialah pelayan gRPC untuk memerhati dan mengawal tika sing-box yang sedang berjalan.
+
+Ia boleh diakses oleh [klien grafik sing-box](/clients/) untuk iOS, macOS dan
+Android (melalui ciri Kawalan Jauh), atau
+[papan pemuka sing-box](https://github.com/SagerNet/sing-box-dashboard).
+
+Pelayan ini juga menerima permintaan [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md).
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // Medan Dengar
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // atau {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### Medan Dengar [#listen-fields]
+
+Lihat [Medan Dengar](/configuration/shared/listen/) untuk butiran.
+
+### Medan [#fields]
+
+#### secret
+
+Rahsia untuk API.
+
+Klien mengesahkan dengan pengepala metadata gRPC standard `authorization: Bearer <secret>`.
+
+Jika kosong, pengesahan dinyahaktifkan.
+
+#### access_control_allow_origin
+
+Asal yang dibenarkan CORS, `*` akan digunakan jika kosong.
+
+#### access_control_allow_private_network
+
+Benarkan akses daripada rangkaian peribadi.
+
+#### dashboard
+
+Papan pemuka web yang dimuat turun dan disajikan melalui pendengar API di `/dashboard/`; permintaan pelayar lain
+dialihkan ke sana.
+
+<Callout type="info">
+
+Objek boleh digantikan dengan nilai boolean (bersamaan dengan `{ "enabled": <bool> }`),
+atau dengan laluan rentetan (bersamaan dengan `{ "enabled": true, "path": "<string>" }`).
+
+</Callout>
+
+##### enabled
+
+Dayakan papan pemuka.
+
+##### path
+
+Direktori tempat fail papan pemuka disimpan.
+
+`dashboard` dalam direktori kerja akan digunakan secara lalai.
+
+Jika direktori mengandungi fail yang tidak dimuat turun oleh sing-box, ia disajikan seadanya.
+
+##### download_url
+
+URL muat turun arkib papan pemuka (zip).
+
+`https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip` akan digunakan secara lalai.
+
+##### http_client
+
+Klien HTTP yang digunakan untuk memuat turun papan pemuka.
+
+Lihat [Medan Klien HTTP](/configuration/shared/http-client/) untuk butiran.
+
+##### update_interval
+
+Selang kemas kini papan pemuka.
+
+`1d` akan digunakan secara lalai.
+
+#### tls
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#inbound).

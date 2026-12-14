@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+El servicio DERP es un servidor DERP de Tailscale, similar a [derper](https://pkg.go.dev/tailscale.com/cmd/derper).
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // Campos de escucha
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### Campos de escucha [#listen-fields]
+
+Consulta [Campos de escucha](/configuration/shared/listen/) para obtener más detalles.
+
+### Campos [#fields]
+
+#### tls
+
+Configuración TLS; consulta [TLS](/configuration/shared/tls/#inbound).
+
+#### config_path
+
+**Obligatorio**
+
+Ruta del archivo de configuración de derper.
+
+Ejemplo: `derper.key`
+
+#### verify_client_endpoint
+
+Etiquetas de endpoints de Tailscale para verificar clientes.
+
+#### verify_client_url
+
+URL para verificar clientes.
+
+Formato del objeto:
+
+```json
+{
+  "url": "",
+
+  ... // Campos de cliente HTTP
+}
+```
+
+Establecer el valor del array como una cadena `__URL__` equivale a configurar:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="Desde sing-box 1.15.0" />
+
+Etiquetas de entrantes Tailcat para verificar clientes.
+
+#### verify_client_key
+
+<Callout type="info" title="Desde sing-box 1.15.0" />
+
+Claves públicas Tailcat para verificar clientes.
+
+#### home
+
+Contenido que se sirve en la ruta raíz. Puede dejarse vacío (valor predeterminado, para una página de inicio predeterminada), `blank` para una página en blanco, o una URL a la que redirigir.
+
+#### mesh_with
+
+Interconexión en malla con otros servidores DERP.
+
+Formato del objeto:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // Campos de marcación
+}
+```
+
+Campos del objeto:
+
+- `server`: **Obligatorio** Dirección del servidor DERP.
+- `server_port`: **Obligatorio** Puerto del servidor DERP.
+- `host`: Nombre de host DERP personalizado.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `Campos de marcación`: [Campos de marcación](/configuration/shared/dial/)
+
+#### mesh_psk
+
+Clave precompartida para la malla DERP.
+
+#### mesh_psk_file
+
+Archivo de clave precompartida para la malla DERP.
+
+#### stun
+
+Opciones de escucha del servidor STUN.
+
+Formato del objeto:
+
+```json
+{
+  "enabled": true,
+  
+  ... // Campos de escucha
+}
+```
+
+Campos del objeto:
+
+- `enabled`: **Obligatorio** Activa el servidor STUN.
+- `listen`: **Obligatorio** Dirección de escucha del servidor STUN; `::` de forma predeterminada.
+- `listen_port`: **Obligatorio** Puerto de escucha del servidor STUN; `3478` de forma predeterminada.
+- `otros campos de escucha`: [Campos de escucha](/configuration/shared/listen/)
+
+Establecer el valor de `stun` como un número `__PORT__` equivale a configurar:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

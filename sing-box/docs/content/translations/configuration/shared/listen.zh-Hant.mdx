@@ -1,0 +1,222 @@
+---
+title: 監聽欄位
+---
+
+<Callout type="info" title="sing-box 1.14.0 中的變更">
+
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 中的變更">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ⚠️ [tcp_keep_alive](#tcp_keep_alive)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 中的變更">
+
+- ➕ [netns](#netns)
+- ➕ [bind_interface](#bind_interface)
+- ➕ [routing_mark](#routing_mark)
+- ➕ [reuse_addr](#reuse_addr)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 中的變更">
+
+- ⏳ [sniff](#sniff)
+- ⏳ [sniff_override_destination](#sniff_override_destination)
+- ⏳ [sniff_timeout](#sniff_timeout)
+- ⏳ [domain_strategy](#domain_strategy)
+- ⏳ [udp_disable_domain_unmapping](#udp_disable_domain_unmapping)
+
+</Callout>
+
+### 結構
+
+```json
+{
+  "listen": "",
+  "listen_port": 0,
+  "bind_interface": "",
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+  "udp_timeout": "",
+  "detour": "",
+
+  // 已棄用
+  
+  "sniff": false,
+  "sniff_override_destination": false,
+  "sniff_timeout": "",
+  "domain_strategy": "",
+  "udp_disable_domain_unmapping": false
+}
+```
+
+### 欄位
+
+#### listen
+
+**必填**
+
+監聽位址。
+
+#### listen_port
+
+監聽連接埠。
+
+#### bind_interface
+
+要綁定的網路介面。
+
+#### routing_mark
+
+<Callout type="info">
+
+僅支援 Linux。
+
+</Callout>
+
+設定 netfilter 路由標記。
+
+支援整數（例如 `1234`）和十六進位字串（例如 `"0x1234"`）。
+
+#### reuse_addr
+
+重複使用監聽位址。
+
+#### netns
+
+<Callout type="info">
+
+僅支援 Linux。
+
+</Callout>
+
+設定網路命名空間，可為名稱或路徑。
+
+自 sing-box 1.14.0 起，也可以使用[網路命名空間](/configuration/network-namespace/)的標籤。
+
+#### tcp_fast_open
+
+啟用 TCP Fast Open。
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+需要 Go 1.21。
+
+</Callout>
+
+啟用 TCP Multi Path。
+
+#### disable_tcp_keep_alive
+
+停用 TCP 保活。
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+預設值從 `10m` 變更為 `5m`。
+
+</Callout>
+
+TCP 保活初始週期。
+
+預設使用 `5m`。
+
+#### tcp_keep_alive_interval
+
+TCP 保活間隔。
+
+預設使用 `75s`。
+
+#### udp_fragment
+
+啟用 UDP 分段。
+
+#### udp_timeout
+
+UDP NAT 過期時間。
+
+預設使用 `5m`。
+
+#### detour
+
+若已設定，連線會轉送至指定的入站。
+
+需要目標入站支援，請參閱 [可注入](/configuration/inbound/#欄位)。
+
+#### sniff
+
+<Callout type="error" title="已在 sing-box 1.11.0 中棄用">
+
+入站欄位已棄用，並將在 sing-box 1.13.0 中移除，請參閱[遷移指南](/migration/#遷移舊版入站欄位到規則動作)。
+
+</Callout>
+
+啟用嗅探。
+
+詳情請參閱[協定嗅探](/configuration/route/sniff/)。
+
+#### sniff_override_destination
+
+<Callout type="error" title="已在 sing-box 1.11.0 中棄用">
+
+入站欄位已棄用，並將在 sing-box 1.13.0 中移除。
+
+</Callout>
+
+以嗅探到的網域覆寫連線的目的地位址。
+
+若網域名稱無效（例如 Tor），此選項不會生效。
+
+#### sniff_timeout
+
+<Callout type="error" title="已在 sing-box 1.11.0 中棄用">
+
+入站欄位已棄用，並將在 sing-box 1.13.0 中移除，請參閱[遷移指南](/migration/#遷移舊版入站欄位到規則動作)。
+
+</Callout>
+
+嗅探逾時。
+
+預設使用 `300ms`。
+
+#### domain_strategy
+
+<Callout type="error" title="已在 sing-box 1.11.0 中棄用">
+
+入站欄位已棄用，並將在 sing-box 1.13.0 中移除，請參閱[遷移指南](/migration/#遷移舊版入站欄位到規則動作)。
+
+</Callout>
+
+`prefer_ipv4`、`prefer_ipv6`、`ipv4_only`、`ipv6_only` 其中之一。
+
+若已設定，請求的網域名稱會在路由前解析為 IP。
+
+若 `sniff_override_destination` 生效，其值會作為備援。
+
+#### udp_disable_domain_unmapping
+
+<Callout type="error" title="已在 sing-box 1.11.0 中棄用">
+
+入站欄位已棄用，並將在 sing-box 1.13.0 中移除，請參閱[遷移指南](/migration/#遷移舊版入站欄位到規則動作)。
+
+</Callout>
+
+啟用後，對於目標為網域的 UDP 代理請求，回應中會傳送原始封包位址，而非對應的網域。
+
+此選項用於相容不支援接收網域位址 UDP 封包的用戶端，例如 Surge。

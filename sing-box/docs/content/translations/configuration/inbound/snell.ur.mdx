@@ -1,0 +1,98 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // لسن فیلڈز
+
+  "version": 5,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "obfs_mode": ""
+}
+```
+
+### ورژن 6 ساخت [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // لسن فیلڈز
+
+  "version": 6,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "mode": ""
+}
+```
+
+### لسن فیلڈز [#listen-fields]
+
+تفصیلات کے لیے [لسن فیلڈز](/configuration/shared/listen/) دیکھیں۔
+
+### فیلڈز [#fields]
+
+#### version
+
+**لازمی**
+
+Snell پروٹوکول ورژن، `5` یا `6` میں سے کوئی ایک۔
+
+ورژن `5` HTTP اوبفسکیشن (`obfs_mode`) کی حمایت کرتا ہے؛ ورژن `6` اسے
+ٹریفک شیپنگ (`mode`) سے تبدیل کرتا ہے اور 12 سے 255 بائٹس کی `psk` درکار ہوتی ہے۔
+
+<Callout type="info">
+
+چونکہ ہم جان بوجھ کر Snell v5 کے QUIC پراکسی موڈ کی حمایت نہیں کرتے، اس لیے v5 وائر پروٹوکول
+عملی طور پر v4 جیسا ہی ہے، چنانچہ کوئی علیحدہ v4 سرور یا v5 کلائنٹ فراہم نہیں کیا گیا۔
+
+</Callout>
+
+#### psk
+
+**لازمی**
+
+پری شیئرڈ کلید۔
+
+#### users
+
+Snell صارفین۔
+
+سیٹ ہونے پر سرور ملٹی یوزر موڈ میں چلتا ہے: ہر اندراج میں ایک `name` (اختیاری، لاگز میں
+استعمال ہوتا ہے) اور ایک `userkey` (صارف کی کلید) ہوتی ہے۔
+
+#### obfs_mode
+
+**صرف ورژن 5**
+
+HTTP اوبفسکیشن موڈ، `none` یا `http` میں سے کوئی ایک۔
+
+ڈیفالٹ طور پر `none` استعمال ہوتا ہے۔
+
+#### mode
+
+**صرف ورژن 6**
+
+ٹریفک شیپنگ موڈ، `default`، `unshaped` یا `unsafe-raw` میں سے کوئی ایک۔
+
+ڈیفالٹ طور پر `default` استعمال ہوتا ہے۔

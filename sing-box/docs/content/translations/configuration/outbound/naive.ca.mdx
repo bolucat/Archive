@@ -1,0 +1,138 @@
+---
+title: Naive
+---
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-out",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "sekai",
+  "password": "password",
+  "insecure_concurrency": 0,
+  "extra_headers": {},
+  "stream_receive_window": "",
+  "udp_over_tcp": false | {},
+  "quic": false,
+  "quic_congestion_control": "",
+  "quic_session_receive_window": "",
+  "tls": {},
+
+  ... // Camps de connexió
+}
+```
+
+<Callout type="warn" title="Compatibilitat de plataformes">
+
+La sortida NaiveProxy només està disponible a les plataformes d’Apple, Android, Windows i algunes compilacions de Linux.
+
+**Variants de les compilacions oficials:**
+
+| Variant | Plataformes | Descripció |
+|---------------|-----------|-------------|
+| (sense sufix) | Linux amd64/arm64 | compilació purego, inclou `libcronet.so` |
+| `-glibc` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | compilació CGO, enllaçada dinàmicament amb glibc, requereix glibc >= 2.31 (loong64: >= 2.36) |
+| `-musl` | Linux 386/amd64/arm/arm64/mipsle/riscv64/loong64 | compilació CGO, enllaçada estàticament amb musl |
+| (sense sufix) | Windows amd64/arm64 | compilació purego, inclou `libcronet.dll` |
+
+A Linux, tria la variant glibc o musl segons el tipus de libc de la teva distribució.
+
+**Requisits d’execució:**
+
+- **Linux purego**: `libcronet.so` ha d’estar al mateix directori que el binari de sing-box o al camí de biblioteques del sistema
+- **Windows**: `libcronet.dll` ha d’estar al mateix directori que `sing-box.exe` o en un directori que aparegui a `PATH`
+
+Per als binaris compilats per tu mateix, consulta [Compilació des del codi font](/installation/build-from-source/#with_naive_outbound).
+
+</Callout>
+
+### Camps [#fields]
+
+#### server
+
+**Obligatori**
+
+L’adreça del servidor.
+
+#### server_port
+
+**Obligatori**
+
+El port del servidor.
+
+#### username
+
+Nom d’usuari d’autenticació.
+
+#### password
+
+Contrasenya d’autenticació.
+
+#### insecure_concurrency
+
+Nombre de connexions de túnel simultànies. Diverses connexions fan que el túnel sigui més fàcil de detectar mitjançant l’anàlisi del trànsit, cosa que contradiu el propòsit del disseny de NaiveProxy de resistir l’anàlisi del trànsit.
+
+#### extra_headers
+
+Capçaleres addicionals que s’envien a les sol·licituds HTTP.
+
+#### stream_receive_window
+
+La finestra de control de flux.
+
+Quan `quic` està activat, defineix la finestra de recepció inicial del flux QUIC; per defecte s’utilitza `6 MB`.
+
+Altrament, defineix la finestra de recepció de la sessió HTTP/2, i la del flux es defineix a la meitat; per defecte s’utilitza `4 MB` a iOS i `128 MB` a les altres plataformes.
+
+#### udp_over_tcp
+
+Configuració del protocol UDP over TCP.
+
+Consulta [UDP over TCP](/configuration/shared/udp-over-tcp/) per a més detalls.
+
+#### quic
+
+Utilitza QUIC en lloc d’HTTP/2.
+
+#### quic_congestion_control
+
+Algorisme de control de congestió de QUIC.
+
+| Algorisme | Descripció |
+|-----------|-------------|
+| `bbr` | BBR |
+| `bbr2` | BBRv2 |
+| `cubic` | CUBIC |
+| `reno` | New Reno |
+
+Per defecte s’utilitza `cubic` (el valor per defecte de Chromium, en què es basa NaiveProxy).
+
+#### quic_session_receive_window
+
+<Callout type="info">
+
+Només s’utilitza quan `quic` està activat.
+
+</Callout>
+
+La finestra de recepció inicial de la sessió QUIC.
+
+Per defecte s’utilitza `15 MB`.
+
+#### tls
+
+**Obligatori**
+
+Configuració TLS; consulta [TLS](/configuration/shared/tls/#outbound).
+
+Només s’admeten `server_name`, `certificate`, `certificate_path` i `ech`.
+
+Els certificats autosignats canvien significativament el comportament del trànsit, cosa que contradiu el propòsit del disseny de NaiveProxy de resistir l’anàlisi del trànsit, i no s’han d’utilitzar en producció.
+
+### Camps de connexió [#dial-fields]
+
+Consulta [Camps de connexió](/configuration/shared/dial/) per a més detalls.

@@ -1,0 +1,111 @@
+---
+title: VMess
+---
+
+### Struttura [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "security": "auto",
+  "alter_id": 0,
+  "global_padding": false,
+  "authenticated_length": true,
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "transport": {},
+  "multiplex": {},
+
+  ... // Campi di connessione
+}
+```
+
+### Campi [#fields]
+
+#### server
+
+**Obbligatorio**
+
+L’indirizzo del server.
+
+#### server_port
+
+**Obbligatorio**
+
+La porta del server.
+
+#### uuid
+
+**Obbligatorio**
+
+L’ID utente VMess.
+
+#### security
+
+Metodi di crittografia:
+
+* `auto`
+* `none`
+* `zero`
+* `aes-128-gcm`
+* `chacha20-poly1305`
+
+Metodi di crittografia legacy:
+
+* `aes-128-ctr`
+
+#### alter_id
+
+| Alter ID | Descrizione                  |
+|----------|------------------------------|
+| 0        | Usa il protocollo AEAD       |
+| 1        | Usa il protocollo legacy     |
+| > 1      | Non usato, equivale a 1      |
+
+#### global_padding
+
+Parametro del protocollo. Se abilitato, spreca traffico in modo casuale (abilitato per impostazione predefinita in v2ray e non disattivabile).
+
+#### authenticated_length
+
+Parametro del protocollo. Abilita la crittografia del blocco della lunghezza.
+
+#### network
+
+Rete abilitata.
+
+Una tra `tcp` `udp`.
+
+Per impostazione predefinita sono abilitate entrambe.
+
+#### tls
+
+Configurazione TLS, vedi [TLS](/configuration/shared/tls/#outbound).
+
+#### packet_encoding
+
+Codifica dei pacchetti UDP.
+
+| Codifica   | Descrizione               |
+|------------|---------------------------|
+| (nessuna)  | Disabilitata              |
+| packetaddr | Supportata da v2ray 5+    |
+| xudp       | Supportata da xray        |
+
+#### multiplex
+
+Consulta [Multiplex](/configuration/shared/multiplex/#outbound) per i dettagli.
+
+#### transport
+
+Configurazione del trasporto V2Ray, vedi [Trasporto V2Ray](/configuration/shared/v2ray-transport/).
+
+### Campi di connessione [#dial-fields]
+
+Consulta [Campi di connessione](/configuration/shared/dial/) per i dettagli.

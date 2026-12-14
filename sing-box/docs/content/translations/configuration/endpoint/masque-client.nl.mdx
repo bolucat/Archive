@@ -1,0 +1,176 @@
+---
+title: MASQUE-client
+---
+
+<Callout type="info" title="Sinds sing-box 1.15.0" />
+
+Het `masque-client`-eindpunt is een client voor IP-proxying via HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## Structuur [#structure]
+
+```json
+{
+  "type": "masque-client",
+  "tag": "masque-client",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "",
+  "password": "",
+  "protocol": "connect-ip",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "http2_connect_mode": "extended",
+  "capsule_include_context_id": true,
+  "tls": {},
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+  "on_demand": false,
+
+  ... // HTTP2-velden / QUIC-velden
+  ... // UDP-NAT-velden
+  ... // Verbindingsvelden
+}
+```
+
+<Callout type="info">
+
+Je kunt de haken [] van de JSON-array weglaten als de inhoud uit één item bestaat
+
+</Callout>
+
+## Velden [#fields]
+
+### server
+
+**Vereist**
+
+Het serveradres.
+
+### server_port
+
+**Vereist**
+
+De serverpoort.
+
+### username
+
+Gebruikersnaam voor Basic-verificatie.
+
+### password
+
+Wachtwoord voor Basic-verificatie.
+
+### protocol
+
+Protocoltoken dat wordt verzonden in de HTTP/1.1-header `Upgrade` of de pseudo-header `:protocol` van Extended CONNECT in HTTP/2 en HTTP/3.
+
+Standaard `connect-ip`.
+
+### path
+
+URI-sjabloonpad van de bron voor IP-proxying; kan de variabelen `target` en `ipproto` bevatten.
+
+Standaard wordt `/.well-known/masque/ip/{target}/{ipproto}/` gebruikt.
+
+### headers
+
+Extra headers van het HTTP-verzoek.
+
+### version
+
+HTTP-versie.
+
+Beschikbare waarden: `1`, `2`, `3`.
+
+Standaard wordt `3` gebruikt.
+
+Bij `2` worden de [QUIC-velden](#quic-fields) vervangen door de [HTTP2-velden](#http2-fields).
+
+### disable_version_fallback
+
+Schakel automatisch terugvallen op een lagere HTTP-versie uit.
+
+### http2_connect_mode
+
+Kiest de indeling van het CONNECT-verzoek voor HTTP/2, inclusief terugvallen vanaf HTTP/3.
+
+- `extended` (standaard) gebruikt Extended CONNECT met [protocol](#protocol) en [path](#path).
+- `plain` verstuurt een gewoon CONNECT-verzoek naar de host en poort. Het laat `:protocol`, `:scheme` en `:path` weg en voegt de header `Capsule-Protocol` niet toe.
+  Gebruik [headers](#headers) voor headers die de server vereist.
+
+### capsule_include_context_id
+
+Voeg Context ID 0 toe vóór elk IP-pakket in DATAGRAM-capsules. Standaard ingeschakeld.
+
+Schakel deze optie uit voor servers die onbewerkte IP-pakketten in DATAGRAM-capsules verzenden en ontvangen.
+Native HTTP/3-datagrammen bevatten altijd de Context ID.
+
+### tls
+
+TLS-configuratie, zie [TLS](/configuration/shared/tls/#outbound).
+
+Vereist voor HTTP/3.
+
+### address
+
+Statische lokale tunneladressen in CIDR-notatie, bijvoorbeeld `192.0.2.2/32` en `2001:db8::2/128`.
+
+Als dit leeg is, vraagt de client adressen aan bij de server.
+Als dit is geconfigureerd, gebruikt de client deze adressen bij elke verbinding en negeert hij adrestoewijzingen van de server.
+De client accepteert pakketten voor deze prefixen naast [advertise_routes](#advertise_routes).
+
+### advertise_routes
+
+Lijst met IP-prefixen om aan de server te adverteren.
+
+De server routeert verkeer voor deze prefixen naar dit eindpunt, waar het als inkomend verkeer wordt afgehandeld.
+
+### system
+
+Gebruik een systeeminterface.
+
+Vereist rechten en mag niet conflicteren met bestaande systeeminterfaces.
+
+Als dit is uitgeschakeld, gebruikt sing-box de interne netwerkstack.
+
+### name
+
+Aangepaste naam voor de systeeminterface.
+
+Standaard wordt een automatisch gegenereerde `masque`-interfacenaam gebruikt.
+
+### mtu
+
+Tunnel-MTU.
+
+Standaard wordt `1280` gebruikt.
+
+### on_demand
+
+Sta toe dat het eindpunt wordt losgekoppeld als dat nodig is.
+
+## HTTP2-velden [#http2-fields]
+
+Als `version` `2` is.
+
+Zie [HTTP2-velden](/configuration/shared/http2/) voor meer informatie.
+
+## QUIC-velden [#quic-fields]
+
+Als `version` `3` is (standaard).
+
+Zie [QUIC-velden](/configuration/shared/quic/) voor meer informatie.
+
+## UDP-NAT-velden [#udp-nat-fields]
+
+Zie [UDP-NAT-velden](/configuration/shared/udp-nat/) voor meer informatie.
+
+## Verbindingsvelden [#dial-fields]
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor meer informatie.

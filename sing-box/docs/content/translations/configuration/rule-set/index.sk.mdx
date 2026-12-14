@@ -1,0 +1,181 @@
+---
+title: Sada pravidiel
+---
+
+<Callout type="info" title="Zmeny v sing-box 1.14.0">
+
+- ➕ [http_client](#http_client)
+- ⏳ [download_detour](#download_detour)
+- ⚠️ [tag](#tag)
+- ➕ [initial_path](#initial_path)
+
+</Callout>
+
+<Callout type="info" title="Zmeny v sing-box 1.10.0">
+
+➕ `type: inline`
+
+</Callout>
+
+### Štruktúra [#structure]
+
+<Tabs items={["Vložená", "Lokálny súbor", "Vzdialený súbor"]}>
+<Tab value="Vložená">
+
+```json
+{
+  "type": "inline", // voliteľné
+  "tag": "",
+  "rules": []
+}
+```
+
+</Tab>
+<Tab value="Lokálny súbor">
+
+```json
+{
+  "type": "local",
+  "tag": "", // alebo []
+  "format": "source", // alebo binary
+  "path": ""
+}
+```
+
+</Tab>
+<Tab value="Vzdialený súbor">
+
+<Callout type="info">
+
+Vzdialená sada pravidiel sa bude ukladať do vyrovnávacej pamäte, ak je zapnuté `experimental.cache_file.enabled`.
+
+</Callout>
+
+```json
+{
+  "type": "remote",
+  "tag": "", // alebo []
+  "format": "source", // alebo binary
+  "url": "",
+  "initial_path": "",
+  "http_client": "", // alebo {}
+  "update_interval": "",
+
+  // Zastarané
+
+  "download_detour": ""
+}
+```
+
+</Tab>
+</Tabs>
+
+### Polia [#fields]
+
+#### type
+
+**Povinné**
+
+Typ sady pravidiel: `local` alebo `remote`.
+
+#### tag
+
+**Povinné**
+
+Značka sady pravidiel.
+
+<Callout type="info" title="Od sing-box 1.14.0">
+
+`tag` prijíma aj zoznam značiek na definovanie viacerých sád pravidiel zdieľajúcich ostatné voľby naraz.
+
+Zástupný symbol `{tag}` v `path`, `url` alebo `initial_path` sa nahradí každou značkou
+a je vyžadovaný pri nastavení viacerých značiek.
+
+Viacero značiek je v konflikte s `type: inline`.
+
+</Callout>
+
+### Vložené polia [#inline-fields]
+
+#### rules
+
+**Povinné**
+
+Zoznam [pravidiel bez hlavičky](/configuration/rule-set/headless-rule/).
+
+### Lokálne alebo vzdialené polia [#local-or-remote-fields]
+
+#### format
+
+**Povinné**
+
+Formát súboru sady pravidiel: `source` alebo `binary`.
+
+Voliteľné, keď `path` alebo `url` používa príponu `json` alebo `srs`.
+
+### Lokálne polia [#local-fields]
+
+#### path
+
+**Povinné**
+
+<Callout type="info">
+
+Súbor sa po zmene automaticky znova načíta.
+
+</Callout>
+
+Cesta k súboru sady pravidiel.
+
+### Vzdialené polia [#remote-fields]
+
+#### url
+
+**Povinné**
+
+URL na stiahnutie sady pravidiel.
+
+#### initial_path
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Cesta k súboru s počiatočným obsahom sady pravidiel.
+
+Použije sa pri spustení, keď nie je dostupná žiadna sada pravidiel vo vyrovnávacej pamäti.
+
+#### http_client
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Klient HTTP na stiahnutie sady pravidiel.
+
+Podrobnosti pozrite v [Poliach klienta HTTP](/configuration/shared/http-client/).
+
+Keď je prázdne, použije sa predvolený klient HTTP: ten, ktorý je uvedený v
+[`default_http_client`](/configuration/route/#default_http_client), alebo prvá položka najvyššej úrovne
+`http_clients`, ak je `default_http_client` prázdne.
+
+<Callout type="error" title="Implicitná predvolená hodnota je zastaraná v sing-box 1.14.0">
+
+Keď nie je nakonfigurované ani `http_clients`, ani `default_http_client`, použije sa implicitný klient HTTP
+pripájajúci sa cez predvolené odchádzajúce spojenie. Táto implicitná predvolená hodnota je
+zastaraná v sing-box 1.14.0 a bude odstránená v sing-box 1.16.0; namiesto toho definujte
+`http_clients`.
+
+</Callout>
+
+#### update_interval
+
+Interval aktualizácie sady pravidiel.
+
+Ak je prázdny, použije sa `1d`.
+
+#### download_detour
+
+<Callout type="error" title="Zastarané v sing-box 1.14.0">
+
+Voľba `download_detour` je zastaraná v sing-box 1.14.0 a bude odstránená v sing-box 1.16.0; namiesto toho použite `http_client`.
+
+</Callout>
+
+Značka odchádzajúceho spojenia na stiahnutie sady pravidiel.

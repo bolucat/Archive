@@ -36,11 +36,44 @@ const fileInContinueWatching=computed(()=>{const item=menuFile.value&&props.medi
 const browserSubtitle=(file:BrowserFile)=>props.media.get(file.file_id)?.overview||[file.timeStr,file.sizeStr].filter(Boolean).join(' - ')
 const menuOpenFile=(file:BrowserFile)=>emit('openFile',file)
 const menuFile = ref<BrowserFile>()
-const closeFileMenu = (event: Event) => { if (event instanceof KeyboardEvent ? event.key === 'Escape' : !(event.target as HTMLElement)?.closest('.file-browser-context-menu')) menuFile.value = undefined }
+let menuTriggerElement: HTMLElement | null = null
+const closeFileMenu = (event: Event) => {
+  if (event instanceof KeyboardEvent ? event.key === 'Escape' : !(event.target as HTMLElement)?.closest('.file-browser-context-menu')) {
+    if (menuFile.value) {
+      menuFile.value = undefined
+      if (menuTriggerElement?.isConnected) {
+        menuTriggerElement.focus({ preventScroll: true })
+      }
+      menuTriggerElement = null
+    }
+  }
+}
 onMounted(() => { document.addEventListener('keydown', closeFileMenu); document.addEventListener('click', closeFileMenu) })
 onUnmounted(() => { document.removeEventListener('keydown', closeFileMenu); document.removeEventListener('click', closeFileMenu) })
 const menuPosition = ref({ x: 0, y: 0 })
-const openFileMenu = (event: MouseEvent, file: BrowserFile) => { menuFile.value = file; menuPosition.value = { x: event.clientX, y: event.clientY } }
+const openFileMenu = (event: MouseEvent, file: BrowserFile) => {
+  menuFile.value = file
+  menuTriggerElement = (event.currentTarget as HTMLElement) || (event.target as HTMLElement)?.closest('[tabindex], button')
+  const maxX = typeof window !== 'undefined' ? window.innerWidth - 190 : 800
+  const maxY = typeof window !== 'undefined' ? window.innerHeight - 340 : 600
+  menuPosition.value = {
+    x: Math.max(8, Math.min(event.clientX, maxX)),
+    y: Math.max(8, Math.min(event.clientY, maxY))
+  }
+}
+function onContextMenuKeydown(event: KeyboardEvent) {
+  if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+    const container = event.currentTarget as HTMLElement
+    const buttons = [...container.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
+    if (!buttons.length) return
+    event.preventDefault()
+    const index = buttons.indexOf(document.activeElement as HTMLButtonElement)
+    const nextIndex = event.key === 'Home' ? 0
+      : event.key === 'End' ? buttons.length - 1
+      : (index + (event.key === 'ArrowUp' ? -1 : 1) + buttons.length) % buttons.length
+    buttons[nextIndex]?.focus()
+  }
+}
 const fileMenuActions = computed<Array<{ id: string; icon: typeof Play; label: Parameters<typeof t>[0]; disabled?: boolean }>>(() => !menuFile.value ? [] : menuFile.value.isDir ? [
   { id: 'play', icon: Play, label: 'unified.play' }, { id: 'loop', icon: RefreshCw, label: 'unified.loopPlay' }, { id: 'shuffle', icon: Shuffle, label: 'unified.shufflePlay' }, { id: 'favorite', icon: Star, label: library.folders.some(folder => folder.userId === browserTree.user_id && folder.driveId === menuFile.value?.drive_id && folder.fileId === menuFile.value?.file_id && folder.isFavorite !== false && (!isFileSourceRoot(menuFile.value!) || folder.isDriveRootFavorite)) ? 'unified.removeFavoriteFolder' : 'unified.addToFavorites' }
 ] : [
@@ -51,16 +84,13 @@ const fileMenuActions = computed<Array<{ id: string; icon: typeof Play; label: P
   { id: 'metadata', icon: Pencil, label: 'fileContext.editMetadata' }, { id: 'watched', icon: Eye, label: localFileWatched(menuFile.value!) ? 'mediaServer.markUnwatched' : 'mediaServer.markWatched' },
   { id: 'continue', icon: Bookmark, label: fileInContinueWatching.value ? 'fileContext.removeContinue' : 'fileContext.continue' }, { id: 'playlist', icon: ListPlus, label: 'media.playlist' }, { id: 'series', icon: Library, label: 'fileContext.series' }, { id: 'delete', icon: Trash2, label: 'common.delete', disabled: true }
 ])
-const runFileAction = (action: string) => { const file = menuFile.value; menuFile.value = undefined; if (!file) return; if (action === 'select') handleSelect(file.file_id, {} as MouseEvent, true); else if (action === 'watched') toggleLocalFileWatched(file); else emit('fileAction', action, file) }
-let capturedPointer: MouseEvent | undefined
-const capturePointer = (event: MouseEvent) => { capturedPointer = event; queueMicrotask(()=>{capturedPointer=undefined}) }
-const handleSelect = (file_id: string, event: MouseEvent, isCtrl: boolean = false) => {
-  const pointer = capturedPointer || event
-  mediaPanFileStore.mMouseSelect(file_id, pointer.ctrlKey || pointer.metaKey || isCtrl, pointer.shiftKey)
+const runFileAction = (action: string) => { const file = menuFile.value; menuFile.value = undefined; if (!file) return; if (action === 'select') handleSelect(file.file_id, undefined, true); else if (action === 'watched') toggleLocalFileWatched(file); else emit('fileAction', action, file) }
+const handleSelect = (file_id: string, event?: MouseEvent | KeyboardEvent, isCtrl = false) => {
+  mediaPanFileStore.mMouseSelect(file_id, event?.ctrlKey || event?.metaKey || isCtrl, !!event?.shiftKey)
   if (!mediaPanFileStore.ListSelected.has(file_id)) mediaPanFileStore.ListFocusKey = ''
 }
 
-const handleOpenFile = (event: Event, file: BrowserFile | undefined) => {
+const handleOpenFile = (file: BrowserFile | undefined) => {
   if (!file) file = mediaPanFileStore.GetSelectedFirst()
   if (!file) return
 
@@ -87,7 +117,7 @@ const handleOpenFile = (event: Event, file: BrowserFile | undefined) => {
 
 </script>
 <template>
-  <div class="media-pan-right" @click.capture="capturePointer">
+  <div class="media-pan-right">
     <div v-if="props.unifiedFiles" ref="directoryGrid" class="folder-browser"
       :class="{ 'folder-browser-list': browseMode === 'list', 'folder-browser-windowed': deferArtwork }"
       :data-directory-count="browserItems.length"
@@ -104,7 +134,7 @@ const handleOpenFile = (event: Event, file: BrowserFile | undefined) => {
             :thumbnail="browserPosters.get(entry.file.file_id) || entry.file.thumbnail"
             :duration="entry.file.media_duration" :height="entry.file.media_height" :directory="entry.file.isDir"
             :mode="browseMode" :selection="props.browseSelection" :selected="mediaPanFileStore.ListSelected.has(entry.file.file_id)"
-            @open="props.browseSelection ? handleSelect(entry.file.file_id, {} as MouseEvent, true) : handleOpenFile({} as Event, entry.file)"
+            @open="props.browseSelection ? handleSelect(entry.file.file_id, $event, true) : handleOpenFile(entry.file)"
             @watched="toggleLocalFileWatched(entry.file)" @context="openFileMenu($event, entry.file)"
           />
           <FileBrowserCard v-else
@@ -118,16 +148,16 @@ const handleOpenFile = (event: Event, file: BrowserFile | undefined) => {
             :size-text="entry.file.isDir ? '' : browserSubtitle(entry.file)" :mode="browseMode"
             :selection="props.browseSelection" :selected="mediaPanFileStore.ListSelected.has(entry.file.file_id)"
             @download="emit('fileAction', 'download', entry.file)" @context="openFileMenu($event, entry.file)"
-            @open="props.browseSelection ? handleSelect(entry.file.file_id, $event, true) : handleOpenFile($event, entry.file)"
+            @open="props.browseSelection ? handleSelect(entry.file.file_id, $event, true) : handleOpenFile(entry.file)"
           />
         </template>
       </template>
     </div>
-    <div v-if="menuFile" class="file-browser-context-menu" :style="{ left: menuPosition.x + 'px', top: menuPosition.y + 'px' }" role="menu"><button v-for="action in fileMenuActions" :key="action.id" type="button" role="menuitem" :disabled="action.disabled" @click="runFileAction(action.id)"><component :is="action.icon" :size="16" /><span>{{ t(action.label) }}</span></button></div></div></template>
+    <div v-if="menuFile" class="file-browser-context-menu" :style="{ left: menuPosition.x + 'px', top: menuPosition.y + 'px' }" role="menu" @keydown="onContextMenuKeydown"><button v-for="action in fileMenuActions" :key="action.id" type="button" role="menuitem" :disabled="action.disabled" @click="runFileAction(action.id)"><component :is="action.icon" :size="16" /><span>{{ t(action.label) }}</span></button></div></div></template>
 <style scoped>
 .folder-browser{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(174px,100%),1fr));gap:24px 20px;padding:20px;align-content:start}
 .folder-browser-windowed{overflow-anchor:none}
 .folder-browser-spacer{grid-column:1 / -1;flex-shrink:0;pointer-events:none}
 .folder-browser-list{display:flex;flex-direction:column;gap:0;padding:0 16px}
-.file-browser-context-menu{position:fixed;z-index:2100;padding:5px;min-width:174px;background: var(--app-overlay-bg);border:1px solid var(--color-border-2);border-radius:12px;box-shadow:0 8px 24px #0004}.file-browser-context-menu button{display:flex;align-items:center;gap:7px;width:100%;border:0;border-radius:5px;background:transparent;padding:5px 9px;text-align:left;color:var(--color-text-1);font-size:13px;cursor:pointer}.file-browser-context-menu button svg{color:#ff8b25}.file-browser-context-menu button:hover:not(:disabled){background:var(--color-fill-2)}.file-browser-context-menu button:disabled{opacity:.4;cursor:not-allowed}body[arco-theme=dark] .file-browser-context-menu{background: var(--app-overlay-bg)}
+.file-browser-context-menu{position:fixed;z-index:var(--bp-z-menu);padding:6px;min-width:196px;background:var(--bp-surface-overlay);border:1px solid var(--bp-border-subtle);border-radius:var(--bp-radius-md);box-shadow:var(--bp-elevation-overlay)}.file-browser-context-menu button{display:flex;align-items:center;gap:8px;width:100%;min-height:34px;border:0;border-radius:var(--bp-radius-sm);background:transparent;padding:0 12px;text-align:left;color:var(--bp-text-primary);font-size:13px;cursor:pointer}.file-browser-context-menu button svg{color:var(--bp-text-secondary)}.file-browser-context-menu button:hover:not(:disabled){background:var(--bp-surface-hover)}.file-browser-context-menu button:hover:not(:disabled) svg{color:var(--bp-brand-primary)}.file-browser-context-menu button:disabled{opacity:var(--bp-disabled-opacity);cursor:not-allowed}
 </style>

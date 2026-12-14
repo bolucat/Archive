@@ -1,0 +1,80 @@
+---
+title: Cloudflare Origin CA
+---
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+### Структура [#structure]
+
+```json
+{
+  "type": "cloudflare-origin-ca",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "api_token": "",
+  "origin_ca_key": "",
+  "request_type": "",
+  "requested_validity": 0,
+  "http_client": "" // або {}
+}
+```
+
+### Поля [#fields]
+
+#### domain
+
+**Обов’язково**
+
+Список доменних імен або доменних імен із символами підстановки, що включаються в сертифікат.
+
+#### data_directory
+
+Кореневий каталог для зберігання випущеного сертифіката, закритого ключа та метаданих.
+
+Якщо не задано, sing-box використовує той самий каталог даних за замовчуванням, що й постачальник сертифікатів ACME:
+`$XDG_DATA_HOME/certmagic` або `$HOME/.local/share/certmagic`.
+
+#### api_token
+
+Токен API Cloudflare, що використовується для створення сертифіката.
+
+Отримайте або створіть його в розділі [Cloudflare Dashboard > My Profile > API Tokens](https://dash.cloudflare.com/profile/api-tokens).
+
+Потрібен дозвіл `Zone / SSL and Certificates / Edit`.
+
+Конфліктує з `origin_ca_key`.
+
+#### origin_ca_key
+
+Ключ Cloudflare Origin CA.
+
+Отримайте його в розділі [Cloudflare Dashboard > My Profile > API Tokens > API Keys > Origin CA Key](https://dash.cloudflare.com/profile/api-tokens).
+
+Конфліктує з `api_token`.
+
+#### request_type
+
+Тип підпису, що запитується в Cloudflare.
+
+| Значення             | Тип         |
+|----------------------|-------------|
+| `origin-rsa`         | RSA         |
+| `origin-ecc`         | ECDSA P-256 |
+
+Якщо не задано, використовується `origin-rsa`.
+
+#### requested_validity
+
+Запитуваний строк дії сертифіката в днях.
+
+Доступні значення: `7`, `30`, `90`, `365`, `730`, `1095`, `5475`.
+
+Якщо не задано, використовується `5475` днів (15 років).
+
+#### http_client
+
+HTTP-клієнт для всіх HTTP-запитів постачальника.
+
+Докладніше див. у розділі [Поля HTTP-клієнта](/configuration/shared/http-client/).

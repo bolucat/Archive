@@ -1,0 +1,174 @@
+---
+title: WireGuard
+---
+
+<Callout type="error" title="sing-box 1.11.0 میں فرسودہ">
+
+WireGuard آؤٹ باؤنڈ فرسودہ ہو چکا ہے اور sing-box 1.13.0 میں ہٹا دیا جائے گا، [منتقلی](/migration/#migrate-wireguard-outbound-to-endpoint) دیکھیں۔
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 میں تبدیلیاں">
+
+- 🗑️ [gso](#gso)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 میں تبدیلیاں">
+
+- ➕ [gso](#gso)
+
+</Callout>
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wireguard-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "system_interface": false,
+  "interface_name": "wg0",
+  "local_address": [
+    "10.0.0.1/32"
+  ],
+  "private_key": "YNXtAzepDqRv9H52osJVDQnznT5AM11eCK3ESpwSt04=",
+  "peers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1080,
+      "public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+      "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+      "allowed_ips": [
+        "0.0.0.0/0"
+      ],
+      "reserved": [0, 0, 0]
+    }
+  ],
+  "peer_public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+  "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+  "reserved": [0, 0, 0],
+  "workers": 4,
+  "mtu": 1408,
+  "network": "tcp",
+
+  // متروک
+  
+  "gso": false,
+
+  ... // ڈائل فیلڈز
+}
+```
+
+### فیلڈز [#fields]
+
+#### server
+
+**اگر ملٹی پیئر غیر فعال ہو تو لازمی**
+
+سرور کا پتہ۔
+
+#### server_port
+
+**اگر ملٹی پیئر غیر فعال ہو تو لازمی**
+
+سرور کا پورٹ۔
+
+#### system_interface
+
+سسٹم انٹرفیس استعمال کریں۔
+
+خصوصی اختیارات درکار ہیں اور موجودہ سسٹم انٹرفیسز سے تصادم نہیں ہو سکتا۔
+
+#### interface_name
+
+سسٹم انٹرفیس کے لیے کسٹم انٹرفیس نام۔
+
+#### gso
+
+<Callout type="error" title="sing-box 1.11.0 میں فرسودہ">
+
+دستیاب ہونے پر GSO خودکار طور پر فعال ہو جائے گا۔
+
+</Callout>
+
+<Callout type="info">
+
+صرف Linux پر حمایت یافتہ۔
+
+</Callout>
+
+جینرک سیگمنٹیشن آف لوڈ فعال کرنے کی کوشش کریں۔
+
+#### local_address
+
+**لازمی**
+
+انٹرفیس کو تفویض کیے جانے والے IP (v4 یا v6) ایڈریس پریفکسز کی فہرست۔
+
+#### private_key
+
+**لازمی**
+
+WireGuard کو base64 انکوڈ شدہ پبلک اور پرائیویٹ کلیدوں کی ضرورت ہوتی ہے۔ انہیں wg(8) یوٹیلیٹی کا استعمال کرتے ہوئے تیار کیا جا سکتا ہے:
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+#### peers
+
+ملٹی پیئر حمایت۔ 
+
+فعال ہونے پر `server, server_port, peer_public_key, pre_shared_key` کو نظر انداز کر دیا جائے گا۔
+
+#### peers.allowed_ips
+
+WireGuard مجاز IPs۔
+
+#### peers.reserved
+
+WireGuard مخصوص فیلڈ بائٹس۔
+
+خالی ہونے پر `$outbound.reserved` استعمال ہوگا۔
+
+#### peer_public_key
+
+**اگر ملٹی پیئر غیر فعال ہو تو لازمی**
+
+WireGuard پیئر کی پبلک کلید۔
+
+#### pre_shared_key
+
+WireGuard پری شیئرڈ کلید۔
+
+#### reserved
+
+WireGuard مخصوص فیلڈ بائٹس۔
+
+#### workers
+
+WireGuard ورکر کی تعداد۔
+
+ڈیفالٹ طور پر CPU کی تعداد استعمال ہوتی ہے۔
+
+#### mtu
+
+WireGuard MTU۔
+
+خالی ہونے پر 1408 استعمال ہوگا۔
+
+#### network
+
+فعال نیٹ ورک
+
+`tcp` یا `udp` میں سے کوئی ایک۔
+
+ڈیفالٹ طور پر دونوں فعال ہیں۔
+
+### ڈائل فیلڈز [#dial-fields]
+
+تفصیلات کے لیے [ڈائل فیلڈز](/configuration/shared/dial/) دیکھیں۔

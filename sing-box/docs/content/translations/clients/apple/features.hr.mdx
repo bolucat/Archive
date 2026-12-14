@@ -1,0 +1,56 @@
+---
+title: Značajke
+---
+
+#### Opcije sučelja
+
+* Uvijek uključeno
+* Uključi sve mreže (proxy za promet lokalne mreže i mobilnih usluga)
+* (Apple tvOS) Uvoz profila s iPhonea/iPada
+
+#### Usluga
+
+SFI/SFM/SFT omogućuje pokretanje sing-boxa putem okvira NetworkExtension s proširenjem aplikacije ili proširenjem sustava.
+
+#### TUN
+
+SFI/SFM/SFT pruža neprivilegiranu implementaciju TUN-a putem okvira NetworkExtension.
+
+| Opcija ulaznog TUN-a          | Dostupno          | Napomena          |
+|-------------------------------|-------------------|-------------------|
+| `interface_name`              | ❌ | Upravlja Darwin   |
+| `inet4_address`               | ✅  | /                 |
+| `inet6_address`               | ✅  | /                 |
+| `mtu`                         | ✅  | /                 |
+| `gso`                         | ❌  | Nije implementirano |
+| `auto_route`                  | ✅  | /                 |
+| `strict_route`                | ❌ | Nije implementirano |
+| `inet4_route_address`         | ✅  | /                 |
+| `inet6_route_address`         | ✅  | /                 |
+| `inet4_route_exclude_address` | ✅  | /                 |
+| `inet6_route_exclude_address` | ✅  | /                 |
+| `stack`                       | ✅  | /                 |
+| `include_interface`           | ❌ | Nije implementirano |
+| `exclude_interface`           | ❌ | Nije implementirano |
+| `include_uid`                 | ❌ | Nije implementirano |
+| `exclude_uid`                 | ❌ | Nije implementirano |
+| `include_android_user`        | ❌ | Nije implementirano |
+| `include_package`             | ❌ | Nije implementirano |
+| `exclude_package`             | ❌ | Nije implementirano |
+| `platform`                    | ✅  | /                 |
+
+| Opcija pravila usmjeravanja/DNS-a | Dostupno | Napomena              |
+|-----------------------|------------------|-----------------------|
+| `process_name`        | ⚠️ | Podržano samo u samostalnoj verziji za macOS i verziji za jailbreak iOS-a |
+| `process_path`        | ⚠️ | Podržano samo u samostalnoj verziji za macOS i verziji za jailbreak iOS-a |
+| `process_path_regex`  | ⚠️ | Podržano samo u samostalnoj verziji za macOS i verziji za jailbreak iOS-a |
+| `package_name`        | ❌ | /                     |
+| `package_name_regex`  | ❌ | /                     |
+| `user`                | ⚠️ | Podržano samo u samostalnoj verziji za macOS i verziji za jailbreak iOS-a |
+| `user_id`             | ⚠️ | Podržano samo u samostalnoj verziji za macOS i verziji za jailbreak iOS-a |
+| `wifi_ssid`           | ⚠️ | Podržano samo na iOS-u |
+| `wifi_bssid`          | ⚠️ | Podržano samo na iOS-u |
+
+### Ostalo
+
+* Zapisnici rušenja nalaze se u `Postavke` -> `Prikaži zapisnik usluge`

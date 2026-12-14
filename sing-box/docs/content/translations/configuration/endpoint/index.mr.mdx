@@ -1,0 +1,36 @@
+---
+title: एंडपॉइंट
+---
+
+एंडपॉइंट हा इनबाउंड आणि आउटबाउंड दोन्ही वर्तन असलेला प्रोटोकॉल आहे.
+
+### रचना [#structure]
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### फील्ड [#fields]
+
+| प्रकार             | फॉरमॅट                                  |
+|------------------|-----------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)               |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)               |
+| `openconnect`    | [OpenConnect क्लायंट](/configuration/endpoint/openconnect/)    |
+| `openvpn-client` | [OpenVPN क्लायंट](/configuration/endpoint/openvpn-client/)     |
+| `openvpn-server` | [OpenVPN सर्व्हर](/configuration/endpoint/openvpn-server/)     |
+| `ikev2-client`   | [IKEv2 क्लायंट](/configuration/endpoint/ikev2-client/)         |
+| `ikev2-server`   | [IKEv2 सर्व्हर](/configuration/endpoint/ikev2-server/)         |
+| `masque-client`  | [MASQUE क्लायंट](/configuration/endpoint/masque-client/)       |
+| `masque-server`  | [MASQUE सर्व्हर](/configuration/endpoint/masque-server/)       |
+
+#### tag
+
+एंडपॉइंटचा टॅग.

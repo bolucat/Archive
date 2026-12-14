@@ -1,0 +1,43 @@
+---
+title: Мережевий простір імен
+---
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+<Callout type="info">
+
+Підтримується лише в Linux.
+
+</Callout>
+
+Мережеві простори імен дають змогу вхідним і вихідним працювати всередині окремого мережевого простору імен Linux,
+на який посилаються за тегом із [tun](/configuration/inbound/tun/#netns),
+[полів прослуховування](/configuration/shared/listen/#netns) і [полів підключення](/configuration/shared/dial/#netns).
+
+### Структура [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+Тип мережевого простору імен; за замовчуванням використовується `default`.
+
+| Тип       | Формат                 |
+|-----------|------------------------|
+| `default` | [За замовчуванням](/configuration/network-namespace/default/)  |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/)  |
+
+#### tag
+
+**Обов’язково**
+
+Тег мережевого простору імен.

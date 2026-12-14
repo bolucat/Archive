@@ -1,0 +1,89 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+`cloudflared` ਇਨਬਾਊਂਡ ਇੱਕ ਐਂਬੈਡਡ Cloudflare Tunnel ਕਲਾਇੰਟ ਚਲਾਉਂਦਾ ਹੈ ਅਤੇ ਸਾਰੇ
+ਆਉਣ ਵਾਲੇ ਟਨਲ ਟਰੈਫ਼ਿਕ (TCP, UDP, ICMP) ਨੂੰ sing-box ਦੇ ਰੂਟਿੰਗ ਇੰਜਣ ਰਾਹੀਂ ਰੂਟ ਕਰਦਾ ਹੈ।
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // ਡਾਇਲ ਫ਼ੀਲਡ
+  },
+  "tunnel_dialer": {
+    ... // ਡਾਇਲ ਫ਼ੀਲਡ
+  }
+}
+```
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### token
+
+**ਲੋੜੀਂਦਾ**
+
+Cloudflare Zero Trust ਡੈਸ਼ਬੋਰਡ
+(`Networks → Tunnels → Install connector`) ਤੋਂ Base64-ਐਨਕੋਡ ਕੀਤਾ ਟਨਲ ਟੋਕਨ।
+
+#### ha_connections
+
+Cloudflare ਐੱਜ ਨਾਲ ਉੱਚ-ਉਪਲਬਧਤਾ ਕਨੈਕਸ਼ਨਾਂ ਦੀ ਗਿਣਤੀ।
+
+ਖੋਜੇ ਗਏ ਐੱਜ ਪਤਿਆਂ ਦੀ ਗਿਣਤੀ ਤੱਕ ਸੀਮਿਤ।
+
+#### protocol
+
+ਐੱਜ ਕਨੈਕਸ਼ਨਾਂ ਲਈ ਟਰਾਂਸਪੋਰਟ ਪ੍ਰੋਟੋਕੋਲ।
+
+`quic` ਜਾਂ `http2` ਵਿੱਚੋਂ ਇੱਕ।
+
+#### post_quantum
+
+ਕੰਟਰੋਲ ਕਨੈਕਸ਼ਨ 'ਤੇ ਪੋਸਟ-ਕੁਆਂਟਮ ਕੁੰਜੀ ਐਕਸਚੇਂਜ ਸਮਰੱਥ ਕਰੋ।
+
+#### edge_ip_version
+
+Cloudflare ਐੱਜ ਨਾਲ ਕਨੈਕਟ ਕਰਦੇ ਸਮੇਂ ਵਰਤਿਆ ਜਾਣ ਵਾਲਾ IP ਵਰਜਨ।
+
+`0` (ਆਪਣੇ ਆਪ), `4` ਜਾਂ `6` ਵਿੱਚੋਂ ਇੱਕ।
+
+#### datagram_version
+
+QUIC ਰਾਹੀਂ UDP ਪ੍ਰੌਕਸੀਇੰਗ ਲਈ ਵਰਤਿਆ ਜਾਣ ਵਾਲਾ ਡੇਟਾਗ੍ਰਾਮ ਪ੍ਰੋਟੋਕੋਲ ਵਰਜਨ।
+
+`v2` ਜਾਂ `v3` ਵਿੱਚੋਂ ਇੱਕ। ਸਿਰਫ਼ ਉਦੋਂ ਅਰਥਪੂਰਨ ਜਦੋਂ `protocol` `quic` ਹੋਵੇ।
+
+#### grace_period
+
+ਚੱਲ ਰਹੇ ਐੱਜ ਕਨੈਕਸ਼ਨਾਂ ਲਈ ਸ਼ਾਂਤਮਈ ਸ਼ੱਟਡਾਊਨ ਵਿੰਡੋ।
+
+#### region
+
+Cloudflare ਐੱਜ ਖੇਤਰ ਚੋਣਕਾਰ।
+
+`token` ਵਿੱਚ ਐਂਬੈਡ ਕੀਤੇ ਐਂਡਪੁਆਇੰਟਾਂ ਨਾਲ ਟਕਰਾਅ।
+
+#### control_dialer
+
+ਜਦੋਂ ਟਨਲ ਕਲਾਇੰਟ Cloudflare ਕੰਟਰੋਲ ਪਲੇਨ ਨੂੰ ਡਾਇਲ ਕਰਦਾ ਹੈ ਤਾਂ ਵਰਤੇ ਜਾਣ ਵਾਲੇ
+[ਡਾਇਲ ਫ਼ੀਲਡ](/configuration/shared/dial/)।
+
+#### tunnel_dialer
+
+ਜਦੋਂ ਟਨਲ ਕਲਾਇੰਟ Cloudflare ਐੱਜ ਡੇਟਾ ਪਲੇਨ ਨੂੰ ਡਾਇਲ ਕਰਦਾ ਹੈ ਤਾਂ ਵਰਤੇ ਜਾਣ ਵਾਲੇ
+[ਡਾਇਲ ਫ਼ੀਲਡ](/configuration/shared/dial/)।

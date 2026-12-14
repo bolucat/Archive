@@ -1,0 +1,56 @@
+---
+title: DNS sobre QUIC (DoQ)
+---
+
+### Estructura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "quic",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 853,
+        
+        "tls": {},
+        
+        // Campos de marcación
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Diferencias con el servidor QUIC heredado">
+
+* El servidor antiguo usa de forma predeterminada el saliente predeterminado, salvo que se especifique `detour`; el nuevo usa un marcador (dialer) igual que un saliente, lo que equivale a usar de forma predeterminada un saliente `direct` vacío.
+* El servidor antiguo usa `address_resolver` y `address_strategy` para resolver el nombre de dominio del servidor; el nuevo usa en su lugar `domain_resolver` y `domain_strategy` de [Campos de marcación](/configuration/shared/dial/).
+
+</Callout>
+
+### Campos
+
+#### server
+
+**Obligatorio**
+
+La dirección del servidor DNS.
+
+Si se usa un nombre de dominio, también debe establecerse `domain_resolver` para resolver la dirección IP.
+
+#### server_port
+
+El puerto del servidor DNS.
+
+Se usa `853` de forma predeterminada.
+
+#### tls
+
+Configuración de TLS; consulta [TLS](/configuration/shared/tls/#outbound).
+
+### Campos de marcación
+
+Consulta [Campos de marcación](/configuration/shared/dial/) para más detalles.

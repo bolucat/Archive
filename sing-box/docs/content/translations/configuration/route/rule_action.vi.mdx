@@ -1,0 +1,350 @@
+---
+title: Hành động quy tắc
+---
+
+<Callout type="info" title="Thay đổi trong sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.14.0">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.12.0">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## Hành động cuối [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // mặc định
+  "outbound": "",
+ 
+  ... // Các trường route-options
+}
+```
+
+`route` kế thừa hành vi quy tắc cổ điển là định tuyến kết nối đến outbound đã chỉ định.
+
+#### outbound
+
+**Bắt buộc**
+
+Tag của outbound đích.
+
+#### Các trường route-options [#route-options-fields]
+
+Xem các trường `route-options` bên dưới.
+
+### bypass
+
+<Callout type="info">
+
+Chỉ hỗ trợ trên Linux khi bật `auto_redirect`.
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // Các trường route-options
+}
+```
+
+`bypass` bỏ qua sing-box ở cấp nhân cho các kết nối tự động chuyển hướng trong giai đoạn khớp trước.
+
+Đối với các kết nối không tự động chuyển hướng và các kết nối đã thiết lập,
+nếu chỉ định `outbound`, hành vi giống như `route`;
+nếu không, quy tắc sẽ bị bỏ qua.
+
+#### outbound
+
+Tag của outbound đích.
+
+Nếu không được chỉ định, quy tắc chỉ khớp trong [khớp trước](/configuration/shared/pre-match/)
+từ tự động chuyển hướng và sẽ bị bỏ qua trong các ngữ cảnh khác.
+
+#### Các trường route-options [#route-options-fields-1]
+
+Xem các trường `route-options` bên dưới.
+
+### reject
+
+<Callout type="info" title="Thay đổi trong sing-box 1.13.0">
+
+Bạn có thể từ chối (hoặc trả lời trực tiếp) yêu cầu ICMP echo (ping) bằng hành động `reject`.
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // mặc định
+  "no_drop": false
+}
+```
+
+`reject` từ chối kết nối.
+
+Phương thức được chỉ định sẽ được dùng để từ chối kết nối tun nếu hành động `sniff` chưa được thực hiện.
+
+Đối với các kết nối không phải tun và các kết nối đã thiết lập, kết nối chỉ bị đóng.
+
+#### method
+
+Đối với kết nối TCP và UDP:
+
+- `default`: Trả lời bằng TCP RST cho kết nối TCP, và ICMP port unreachable cho gói UDP.
+- `drop`: Hủy gói tin.
+
+Đối với yêu cầu ICMP echo:
+
+- `default`: Trả lời bằng ICMP host unreachable.
+- `drop`: Hủy gói tin.
+- `reply`: Trả lời bằng ICMP echo reply.
+
+#### no_drop
+
+Nếu không bật, `method` sẽ tạm thời bị ghi đè thành `drop` sau 50 lần kích hoạt trong 30 giây.
+
+Không khả dụng khi `method` được đặt thành drop.
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+`hijack-dns` chặn chuyển hướng các yêu cầu DNS tới mô-đun DNS của sing-box.
+
+## Hành động không cuối [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+`route-options` đặt các tùy chọn cho việc định tuyến.
+
+#### override_address
+
+Ghi đè địa chỉ đích của kết nối.
+
+#### override_port
+
+Ghi đè cổng đích của kết nối.
+
+#### network_strategy
+
+Xem [Trường Dial](/configuration/shared/dial/#network_strategy) để biết chi tiết.
+
+Chỉ có hiệu lực nếu outbound là direct mà không đặt `outbound.bind_interface`,
+`outbound.inet4_bind_address` và `outbound.inet6_bind_address`.
+
+#### fallback_delay
+
+Xem [Trường Dial](/configuration/shared/dial/#fallback_delay) để biết chi tiết.
+
+#### udp_disable_domain_unmapping
+
+Nếu bật, đối với các yêu cầu proxy UDP gửi đến một tên miền,
+địa chỉ gói gốc sẽ được gửi trong phản hồi thay vì tên miền đã ánh xạ.
+
+Tùy chọn này dùng để tương thích với các ứng dụng khách
+không hỗ trợ nhận gói UDP có địa chỉ tên miền, chẳng hạn như Surge.
+
+#### udp_connect
+
+Nếu bật, cố gắng kết nối trực tiếp kết nối UDP tới đích thay vì lắng nghe.
+
+#### udp_timeout
+
+Thời gian chờ cho kết nối UDP.
+
+Đặt giá trị lớn hơn thời gian chờ UDP trong inbound sẽ không có tác dụng.
+
+Giá trị mặc định cho các kết nối đã nhận diện giao thức:
+
+| Thời gian chờ | Giao thức            |
+|---------------|----------------------|
+| `10s`         | `dns`, `ntp`, `stun` |
+| `30s`         | `quic`, `dtls`       |
+
+Nếu chưa nhận diện giao thức, các cổng sau sẽ mặc định được nhận dạng là giao thức tương ứng:
+
+| Cổng | Giao thức |
+|------|-----------|
+| 53   | `dns`     |
+| 123  | `ntp`     |
+| 443  | `quic`    |
+| 3478 | `stun`    |
+
+#### tls_fragment
+
+Phân mảnh quá trình bắt tay TLS để vượt tường lửa.
+
+Tính năng này nhằm vượt qua các tường lửa đơn giản dựa trên **khớp gói tin văn bản thuần**,
+và không nên dùng để vượt kiểm duyệt thực sự.
+
+Do hiệu năng kém, hãy thử `tls_record_fragment` trước và chỉ áp dụng cho các tên máy chủ đã biết bị chặn.
+
+Trên Linux, nền tảng Apple và Windows (yêu cầu quyền quản trị viên),
+thời gian chờ có thể được tự động phát hiện. Nếu không, sẽ chuyển sang
+chờ một khoảng thời gian cố định do `tls_fragment_fallback_delay` chỉ định.
+
+Ngoài ra, nếu thời gian chờ thực tế nhỏ hơn 20ms, cũng sẽ chuyển sang chờ thời gian cố định,
+vì đích được coi là cục bộ hoặc đứng sau proxy trong suốt.
+
+#### tls_fragment_fallback_delay
+
+Giá trị dự phòng được dùng khi phân đoạn TLS không thể tự động xác định thời gian chờ.
+
+Mặc định sử dụng `500ms`.
+
+#### tls_record_fragment
+
+Phân mảnh quá trình bắt tay TLS thành nhiều bản ghi TLS để vượt tường lửa.
+
+#### tls_spoof
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+<Callout type="info">
+
+Chỉ hỗ trợ trên Linux, macOS và Windows, và yêu cầu quyền nâng cao.
+
+</Callout>
+
+Chèn một TLS ClientHello giả mạo mang SNI này trước gói thật,
+để đánh lừa các hộp trung gian lọc SNI chỉ cho phép một số tên máy chủ cụ thể.
+
+Xem [`spoof`](/configuration/shared/tls/#spoof) trong TLS outbound để biết chi tiết
+và các quyền cần thiết.
+
+#### tls_spoof_method
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Cách phân đoạn giả mạo bị máy chủ thật từ chối. Xem
+[`spoof_method`](/configuration/shared/tls/#spoof_method) trong TLS outbound để biết bảng đầy đủ
+các giá trị được chấp nhận và ghi chú nền tảng.
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+`sniff` thực hiện nhận diện giao thức trên các kết nối.
+
+#### sniffer
+
+Các bộ nhận diện được bật.
+
+Tất cả các bộ nhận diện đều được bật theo mặc định.
+
+Các giá trị giao thức khả dụng có thể xem tại [Nhận diện giao thức](/configuration/route/sniff/).
+
+#### timeout
+
+Thời gian chờ nhận diện giao thức.
+
+Mặc định sử dụng `300ms`.
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+`resolve` phân giải đích của yêu cầu từ tên miền sang địa chỉ IP.
+
+#### server
+
+Chỉ định tag máy chủ DNS để sử dụng thay vì chọn thông qua định tuyến DNS.
+
+#### strategy
+
+Chiến lược phân giải DNS, các giá trị khả dụng là: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Mặc định sử dụng `dns.strategy`.
+
+#### disable_cache
+
+Tắt bộ nhớ đệm và không lưu bộ nhớ đệm trong truy vấn này.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Tắt bộ nhớ đệm DNS lạc quan trong truy vấn này.
+
+#### rewrite_ttl
+
+Ghi đè TTL trong phản hồi DNS.
+
+#### timeout
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Ghi đè thời gian chờ truy vấn DNS cho lần tra cứu này.
+
+Sẽ ghi đè `dns.timeout`.
+
+#### client_subnet
+
+Mặc định thêm một bản ghi bổ sung OPT `edns0-subnet` với tiền tố IP được chỉ định vào mọi truy vấn.
+
+Nếu giá trị là địa chỉ IP thay vì tiền tố, `/32` hoặc `/128` sẽ được tự động thêm vào.
+
+Sẽ ghi đè `dns.client_subnet`.

@@ -1,0 +1,63 @@
+---
+title: Sijil
+---
+
+<Callout type="info" title="Perubahan dalam sing-box 1.13.0">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### Struktur
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+Jika hanya ada satu item, anda boleh mengabaikan kurungan siku [] pada tatasusunan JSON.
+
+</Callout>
+
+### Medan
+
+#### store
+
+Senarai sijil CA X509 dipercayai lalai.
+
+| Jenis | Penerangan |
+|--------------------|----------------------------------------------------------------------------------------------------------------|
+| `system` (lalai) | Sijil CA dipercayai sistem |
+| `mozilla`          | [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates) dengan sijil CA China dialih keluar |
+| `chrome`           | [Chrome Root Store](https://g.co/chrome/root-policy) dengan sijil CA China dialih keluar |
+| `none`             | Senarai kosong |
+
+#### certificate
+
+Tatasusunan baris sijil untuk dipercayai, dalam format PEM.
+
+#### certificate_path
+
+<Callout type="info">
+
+Akan dimuat semula secara automatik jika fail diubah suai.
+
+</Callout>
+
+Laluan sijil untuk dipercayai, dalam format PEM.
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+Akan dimuat semula secara automatik jika fail diubah suai.
+
+</Callout>
+
+Laluan direktori untuk mencari sijil yang dipercayai, dalam format PEM.

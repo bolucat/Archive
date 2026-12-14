@@ -1,0 +1,93 @@
+---
+title: Multipleksiranje
+---
+
+### Dohodno [#inbound]
+
+```json
+{
+  "enabled": true,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### Odhodno [#outbound]
+
+```json
+{
+  "enabled": true,
+  "protocol": "smux",
+  "max_connections": 4,
+  "min_streams": 4,
+  "max_streams": 0,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### Dohodna polja [#inbound-fields]
+
+#### enabled
+
+Omogoči podporo za multipleksiranje.
+
+#### padding
+
+Če je omogočeno, bodo povezave brez dopolnitve (padding) zavrnjene.
+
+#### brutal
+
+Podrobnosti so v [TCP Brutal](/configuration/shared/tcp-brutal/).
+
+### Odhodna polja [#outbound-fields]
+
+#### enabled
+
+Omogoči multipleksiranje.
+
+#### protocol
+
+Protokol multipleksiranja.
+
+| Protokol | Opis                               |
+|----------|------------------------------------|
+| smux     | https://github.com/xtaci/smux      |
+| yamux    | https://github.com/hashicorp/yamux |
+| h2mux    | https://golang.org/x/net/http2     |
+
+Privzeto se uporabi h2mux.
+
+#### max_connections
+
+Največje število povezav.
+
+Ni združljivo s poljem `max_streams`.
+
+#### min_streams
+
+Najmanjše število multipleksiranih tokov v povezavi pred odpiranjem nove povezave.
+
+Privzeto se uporabi `8`, kadar nista nastavljeni niti `max_connections` niti `max_streams`.
+
+Ni združljivo s poljem `max_streams`.
+
+#### max_streams
+
+Največje število multipleksiranih tokov v povezavi pred odpiranjem nove povezave.
+
+Ni združljivo s poljema `max_connections` in `min_streams`.
+
+#### padding
+
+<Callout type="info">
+
+Zahteva strežnik sing-box različice 1.3-beta9 ali novejše.
+
+</Callout>
+
+Omogoči dopolnitev (padding).
+
+#### brutal
+
+Podrobnosti so v [TCP Brutal](/configuration/shared/tcp-brutal/).

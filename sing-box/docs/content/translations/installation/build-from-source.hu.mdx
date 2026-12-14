@@ -1,0 +1,130 @@
+---
+title: Fordítás forráskódból
+---
+
+## Követelmények [#requirements]
+
+### sing-box 1.15
+
+* Go 1.26.11 – ~
+
+### sing-box 1.14
+
+* Go 1.26.0 – ~
+
+### sing-box 1.11
+
+* Go 1.23.1 – ~
+
+### sing-box 1.10
+
+* Go 1.20.0 – ~
+
+### sing-box 1.9
+
+* Go 1.18.5 – 1.22.x
+* Go 1.20.0 – 1.22.x engedélyezett `with_quic` vagy `with_utls` címkével
+
+## Egyszerű fordítás [#simple-build]
+
+```bash
+make
+```
+
+Vagy fordítsa le és telepítse a binárist a `$GOBIN` könyvtárba:
+
+```bash
+make install
+```
+
+## Egyéni fordítás [#custom-build]
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+vagy
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## Fordítási címkék [#build-tags]
+
+| Fordítási címke                     | Alapértelmezésben engedélyezve | Leírás                                                                                                                                                                                                                                                                                                                    |
+|-------------------------------------|--------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `with_quic`                         | ✅     | Fordítás QUIC támogatással; lásd: [QUIC és HTTP3 DNS átvitelek](/configuration/dns/server/), [Naive bejövő kapcsolat](/configuration/inbound/naive/), [Hysteria bejövő kapcsolat](/configuration/inbound/hysteria/), [Hysteria kimenő kapcsolat](/configuration/outbound/hysteria/) és [V2Ray átviteli réteg#QUIC](/configuration/shared/v2ray-transport/#quic). |
+| `with_grpc`                         | ❌    | Fordítás szabványos gRPC támogatással; lásd: [V2Ray átviteli réteg#gRPC](/configuration/shared/v2ray-transport/#grpc).                                                                                                                                                                                                         |
+| `with_dhcp`                         | ✅     | Fordítás DHCP támogatással; lásd: [DHCP DNS átvitel](/configuration/dns/server/).                                                                                                                                                                                                                                         |
+| `with_wireguard`                    | ✅     | Fordítás WireGuard támogatással; lásd: [WireGuard kimenő kapcsolat](/configuration/outbound/wireguard/).                                                                                                                                                                                                                           |
+| `with_ikev2`                        | ✅     | Fordítás IKEv2 támogatással; lásd: [IKEv2-ügyfélvégpont](/configuration/endpoint/ikev2-client/), [IKEv2-kiszolgálóvégpont](/configuration/endpoint/ikev2-server/) és [IKEv2 DNS-kiszolgáló](/configuration/dns/server/ikev2/).                                                                                            |
+| `with_utls`                         | ✅     | Fordítás [uTLS](https://github.com/refraction-networking/utls) támogatással kimenő TLS-kapcsolatokhoz; lásd: [TLS](/configuration/shared/tls/#utls).                                                                                                                                                                                |
+| `with_acme`                         | ✅     | Fordítás ACME TLS tanúsítványkiállító támogatással; lásd: [TLS](/configuration/shared/tls/).                                                                                                                                                                                                                              |
+| `with_clash_api`                    | ✅     | Fordítás Clash API támogatással; lásd: [Clash API](/configuration/experimental/clash-api/).                                                                                                                                                                                                                               |
+| `with_v2ray_api`                    | ❌    | Fordítás V2Ray API támogatással; lásd: [V2Ray API](/configuration/experimental/v2ray-api/).                                                                                                                                                                                                                               |
+| `with_gvisor`                       | ❌    | Fordítás gVisor támogatással, amelyet az elavult `gvisor` / `mixed` [Tun vermek](/configuration/inbound/tun/#stack) igényelnek.                                                                                                                                                                                           |
+| `with_embedded_tor` (CGO szükséges) | ❌    | Fordítás beágyazott Tor támogatással; lásd: [Tor kimenő kapcsolat](/configuration/outbound/tor/).                                                                                                                                                                                                                                 |
+| `with_tailscale`                    | ✅     | Fordítás Tailscale támogatással; lásd: [Tailscale-végpont](/configuration/endpoint/tailscale/).                                                                                                                                                                                                                          |
+| `with_naive_outbound`               | ✅     | Fordítás a kimenő NaiveProxy-kapcsolatok támogatásával; lásd: [NaiveProxy kimenő kapcsolat](/configuration/outbound/naive/).                                                                                                                                                                                                                   |
+| `with_cloudflared`                  | ✅     | Fordítás a bejövő Cloudflare Tunnel-kapcsolatok támogatásával; lásd: [Cloudflared bejövő kapcsolat](/configuration/inbound/cloudflared/).                                                                                                                                                                                                        |
+| `badlinkname`                       | ✅     | `go:linkname` hozzáférés engedélyezése a belső standard könyvtári függvényekhez.                                                                                                                                                                                                                                          |
+| `tfogo_checklinkname0`              | ✅     | Jelzi, hogy a fordítás a `-checklinkname=0` linker jelzőt használja. A `badlinkname` címkével együtt szükséges.                                                                                                                                                                                                           |
+
+Nem ajánlott megváltoztatni az alapértelmezett fordítási címkelistát, hacsak nem tudja pontosan, mit ad hozzá.
+
+## Linker jelzők [#linker-flags]
+
+A hivatalos buildekhez szükséges linker jelzőket a `release/LDFLAGS` fájl tartja karban. A downstream buildeknek ezt a fájlt változatlanul kell használniuk.
+
+| Jelző              | Leírás                                                                 |
+|--------------------|------------------------------------------------------------------------|
+| `-checklinkname=0` | A `badlinkname` fordítási címkével együtt szükséges.                   |
+
+## Downstream csomagkészítőknek [#for-downstream-packagers]
+
+Az alapértelmezett fordítási címkelisták és linker jelzők fájlokként elérhetők a tárolóban, hogy a downstream csomagkészítők közvetlenül hivatkozhassanak rájuk:
+
+| Fájl | Leírás |
+|------|--------|
+| `release/DEFAULT_BUILD_TAGS` | Alapértelmezés Linuxra (gyakori architektúrák), Darwinra és Androidra. |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | Alapértelmezés Windowsra (tartalmazza a `with_purego` címkét). |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | Alapértelmezés más platformokra (`with_naive_outbound` nélkül). |
+| `release/LDFLAGS` | Kötelező linker jelzők (lásd fent). |
+
+## with_naive_outbound
+
+A kimenő NaiveProxy-kapcsolatok speciális fordítási konfigurációkat igényel a célplatformtól függően.
+
+### Támogatott platformok [#supported-platforms]
+
+| Platform         | Architektúrák                                           | Mód    | Követelmények                                                     |
+|------------------|---------------------------------------------------------|--------|-------------------------------------------------------------------|
+| Linux            | amd64, arm64                                            | purego | Nincs (a könyvtár része a hivatalos kiadásoknak)                  |
+| Linux            | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO    | Chromium eszközlánc, glibc >= 2.31 (loong64: >= 2.36) futásidőben |
+| Linux (musl)     | 386, amd64, arm, arm64, mipsle, riscv64, loong64        | CGO    | Chromium eszközlánc                                               |
+| Windows          | amd64, arm64                                            | purego | Nincs (a könyvtár része a hivatalos kiadásoknak)                  |
+| Apple-platformok | *                                                       | CGO    | Xcode                                                             |
+| Android          | *                                                       | CGO    | Android NDK                                                       |
+
+### Windows
+
+Használja a `with_purego` címkét.
+
+A hivatalos kiadásoknál a `libcronet.dll` megtalálható az archívumban. Saját fordítású binárisokhoz töltse le a [cronet-go kiadásokból](https://github.com/sagernet/cronet-go/releases), és helyezze a `sing-box.exe` fájllal azonos könyvtárba vagy a `PATH`-ban szereplő könyvtárba.
+
+### Linux (purego, csak amd64/arm64) [#linux-purego-amd64arm64-only]
+
+Használja a `with_purego` címkét.
+
+A hivatalos kiadásoknál a `libcronet.so` megtalálható az archívumban. Saját fordítású binárisokhoz töltse le a [cronet-go kiadásokból](https://github.com/sagernet/cronet-go/releases), és helyezze a sing-box binárissal azonos könyvtárba vagy a rendszer könyvtárelérési útjába.
+
+### Linux (CGO)
+
+Lásd: [cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions).
+
+- **Fordítás glibc-vel**: Futásidőben glibc >= 2.31 szükséges
+- **Fordítás musl-lal**: Használja a `with_musl` címkét, statikusan linkelt, nincs futásidejű követelmény
+
+### Apple-platformok / Android [#apple-platforms--android]
+
+Lásd: [cronet-go](https://github.com/sagernet/cronet-go).

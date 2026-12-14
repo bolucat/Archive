@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // Camps de connexió
+}
+```
+
+<Callout type="info">
+
+El Tor integrat no s’inclou per defecte; consulta [Instal·lació](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Camps [#fields]
+
+#### executable_path
+
+El camí de l’executable de Tor.
+
+Si es defineix, s’ignora el Tor integrat.
+
+#### extra_args
+
+Llista d’arguments addicionals que es passen a la instància de Tor en iniciar-se.
+
+#### data_directory
+
+**Recomanat**
+
+El directori de dades de Tor.
+
+Si no s’especifica, cada inici serà molt lent.
+
+#### torrc
+
+Mapa d’opcions de torrc.
+
+Consulta [tor(1)](https://linux.die.net/man/1/tor) per a més detalls.
+
+### Camps de connexió [#dial-fields]
+
+Consulta [Camps de connexió](/configuration/shared/dial/) per a més detalls.

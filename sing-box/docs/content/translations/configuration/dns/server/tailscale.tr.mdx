@@ -1,0 +1,131 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="sing-box 1.14.0 sürümündeki değişiklikler">
+
+- ➕ [accept_search_domain](#accept_search_domain)
+
+</Callout>
+
+### Yapı [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "tag": "",
+
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Alanlar [#fields]
+
+#### endpoint
+
+**Zorunlu**
+
+[Tailscale endpoint’inin](/configuration/endpoint/tailscale/) etiketi.
+
+#### accept_default_resolvers
+
+MagicDNS’e ek olarak yedek sorgular için varsayılan DNS çözümleyicilerinin kabul edilip edilmeyeceğini belirtir.
+
+Etkinleştirilmezse Tailscale dışındaki alan adı sorguları için `NXDOMAIN` döndürülür.
+
+#### accept_search_domain
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+Etkinleştirildiğinde tek etiketli sorgular (ör. `my-device`), biri çözümlenene kadar her Tailscale arama alan adıyla yeniden denenir.
+
+### Örnekler [#examples]
+
+<Tabs items={["Yalnızca MagicDNS", "Genel DNS olarak kullan"]}>
+<Tab value="Yalnızca MagicDNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ts",
+        "action": "route",
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Genel DNS olarak kullan">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

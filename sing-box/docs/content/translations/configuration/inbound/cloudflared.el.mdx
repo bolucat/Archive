@@ -1,0 +1,85 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Το inbound `cloudflared` εκτελεί ένα ενσωματωμένο πρόγραμμα-πελάτη Cloudflare Tunnel και δρομολογεί όλη την εισερχόμενη κίνηση της σήραγγας (TCP, UDP, ICMP) μέσω της μηχανής δρομολόγησης του sing-box.
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // Πεδία Dial
+  },
+  "tunnel_dialer": {
+    ... // Πεδία Dial
+  }
+}
+```
+
+### Πεδία [#fields]
+
+#### token
+
+**Υποχρεωτικό**
+
+Διακριτικό σήραγγας κωδικοποιημένο σε Base64 από τον πίνακα ελέγχου Cloudflare Zero Trust (`Networks → Tunnels → Install connector`).
+
+#### ha_connections
+
+Αριθμός συνδέσεων υψηλής διαθεσιμότητας προς το Cloudflare edge.
+
+Περιορίζεται από τον αριθμό των εντοπισμένων διευθύνσεων edge.
+
+#### protocol
+
+Πρωτόκολλο μεταφοράς για συνδέσεις edge.
+
+Ένα από τα `quic`, `http2`.
+
+#### post_quantum
+
+Ενεργοποίηση ανταλλαγής κλειδιών post-quantum στη σύνδεση ελέγχου.
+
+#### edge_ip_version
+
+Έκδοση IP που χρησιμοποιείται κατά τη σύνδεση στο Cloudflare edge.
+
+Ένα από τα `0` (αυτόματο), `4`, `6`.
+
+#### datagram_version
+
+Έκδοση πρωτοκόλλου αυτοδύναμων πακέτων (datagram) για προώθηση UDP μέσω QUIC.
+
+Ένα από τα `v2`, `v3`. Έχει νόημα μόνο όταν το `protocol` είναι `quic`.
+
+#### grace_period
+
+Παράθυρο ομαλού τερματισμού για ενεργές συνδέσεις edge.
+
+#### region
+
+Επιλογέας περιοχής Cloudflare edge.
+
+Έρχεται σε διένεξη με endpoints ενσωματωμένα στο `token`.
+
+#### control_dialer
+
+[Πεδία Dial](/configuration/shared/dial/) που χρησιμοποιούνται όταν το πρόγραμμα-πελάτης σήραγγας συνδέεται στο control plane της Cloudflare.
+
+#### tunnel_dialer
+
+[Πεδία Dial](/configuration/shared/dial/) που χρησιμοποιούνται όταν το πρόγραμμα-πελάτης σήραγγας συνδέεται στο data plane edge της Cloudflare.

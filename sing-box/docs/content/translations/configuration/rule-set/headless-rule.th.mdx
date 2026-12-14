@@ -1,0 +1,343 @@
+---
+title: กฎแบบไม่มีส่วนหัว
+---
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.14.0">
+
+- ➕ [package_name_regex](#package_name_regex)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.13.0">
+
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.11.0">
+
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "rules": [
+    {
+      "query_type": [
+        "A",
+        "HTTPS",
+        32768
+      ],
+      "network": [
+        "tcp"
+      ],
+      "domain": [
+        "test.com"
+      ],
+      "domain_suffix": [
+        ".cn"
+      ],
+      "domain_keyword": [
+        "test"
+      ],
+      "domain_regex": [
+        "^stun\\..+"
+      ],
+      "source_ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "source_port": [
+        12345
+      ],
+      "source_port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "port": [
+        80,
+        443
+      ],
+      "port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "process_name": [
+        "curl"
+      ],
+      "process_path": [
+        "/usr/bin/curl"
+      ],
+      "process_path_regex": [
+        "^/usr/bin/.+"
+      ],
+      "package_name": [
+        "com.termux"
+      ],
+      "package_name_regex": [
+        "^com\\.termux.*"
+      ],
+      "network_type": [
+        "wifi"
+      ],
+      "network_is_expensive": false,
+      "network_is_constrained": false,
+      "network_interface_address": {
+        "wifi": [
+          "2000::/3"
+        ]
+      },
+      "default_interface_address": [
+        "2000::/3"
+      ],
+      "wifi_ssid": [
+        "My WIFI"
+      ],
+      "wifi_bssid": [
+        "00:00:00:00:00:00"
+      ],
+      "invert": false
+    },
+    {
+      "type": "logical",
+      "mode": "and",
+      "rules": [],
+      "invert": false
+    }
+  ]
+}
+```
+
+<Callout type="info">
+
+คุณสามารถละเครื่องหมาย JSON Array `[]` ได้เมื่อมีข้อมูลเพียงรายการเดียว
+
+</Callout>
+
+### ฟิลด์เริ่มต้น [#default-fields]
+
+<Callout type="info">
+
+กฎเริ่มต้นใช้ตรรกะการจับคู่ต่อไปนี้:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `ip_cidr`) &&  
+(`port` || `port_range`) &&  
+`source_ip_cidr` &&\
+(`source_port` || `source_port_range`) &&  
+`ฟิลด์อื่นๆ`
+
+</Callout>
+
+#### query_type
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.14.0">
+
+เมื่อกฎ DNS อ้างอิงชุดกฎนี้ ฟิลด์นี้จะมีผลด้วย
+เมื่อกฎ DNS ถูกจับคู่จากการแปลงชื่อโดเมนภายในที่
+ไม่ได้กำหนดเป้าหมายเป็นเซิร์ฟเวอร์ DNS เฉพาะ ดู
+[การย้ายระบบ](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules)
+
+เมื่อกฎ DNS อ้างอิงชุดกฎที่มีฟิลด์นี้ กฎ DNS
+จะไม่สามารถใช้ร่วมกันในการกำหนดค่า DNS เดียวกันกับฟิลด์ตัวกรองที่อยู่แบบเดิมในกฎ DNS
+ตัวเลือก `strategy` แบบเดิมในการดำเนินการของกฎ DNS และรายการกฎ DNS `rule_set_ip_cidr_accept_empty` แบบเดิม
+
+</Callout>
+
+ประเภทคำขอ DNS ค่าสามารถเป็นจำนวนเต็มหรือสตริงชื่อประเภท
+
+#### network
+
+`tcp` หรือ `udp`
+
+#### domain
+
+จับคู่โดเมนแบบเต็ม
+
+#### domain_suffix
+
+จับคู่ส่วนต่อท้ายของโดเมน
+
+#### domain_keyword
+
+จับคู่โดเมนด้วยคำสำคัญ
+
+#### domain_regex
+
+จับคู่โดเมนด้วยนิพจน์ทั่วไป
+
+#### source_ip_cidr
+
+จับคู่ IP CIDR ต้นทาง
+
+#### ip_cidr
+
+<Callout type="info">
+
+`ip_cidr` เป็นชื่อเรียกแทนของ `source_ip_cidr` เมื่อเปิดใช้งาน `rule_set_ipcidr_match_source` ในกฎการกำหนดเส้นทาง/DNS
+
+</Callout>
+
+จับคู่ IP CIDR
+
+#### source_port
+
+จับคู่พอร์ตต้นทาง
+
+#### source_port_range
+
+จับคู่ช่วงพอร์ตต้นทาง
+
+#### port
+
+จับคู่พอร์ต
+
+#### port_range
+
+จับคู่ช่วงพอร์ต
+
+#### process_name
+
+<Callout type="info">
+
+รองรับบน Linux, Windows และ macOS เท่านั้น
+
+</Callout>
+
+จับคู่ชื่อโปรเซส
+
+#### process_path
+
+<Callout type="info">
+
+รองรับบน Linux, Windows และ macOS เท่านั้น
+
+</Callout>
+
+จับคู่พาธโปรเซส
+
+#### process_path_regex
+
+<Callout type="info">
+
+รองรับบน Linux, Windows และ macOS เท่านั้น
+
+</Callout>
+
+จับคู่พาธโปรเซสด้วยนิพจน์ทั่วไป
+
+#### package_name
+
+จับคู่ชื่อแพ็กเกจ Android
+
+#### package_name_regex
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+จับคู่ชื่อแพ็กเกจ Android ด้วยนิพจน์ทั่วไป
+
+#### network_type
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Android และ Apple
+
+</Callout>
+
+จับคู่ประเภทเครือข่าย
+
+ค่าที่ใช้ได้: `wifi`, `cellular`, `ethernet` และ `other`
+
+#### network_is_expensive
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Android และ Apple
+
+</Callout>
+
+จับคู่หากเครือข่ายถูกพิจารณาว่ามีข้อจำกัดข้อมูล (บน Android) หรือมีค่าใช้จ่ายสูง
+เช่น เครือข่ายเซลลูลาร์หรือฮอตสปอตส่วนบุคคล (บนแพลตฟอร์ม Apple)
+
+#### network_is_constrained
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Apple
+
+</Callout>
+
+จับคู่หากเครือข่ายอยู่ในโหมดข้อมูลน้อย
+
+#### network_interface_address
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Android และ Apple
+
+</Callout>
+
+จับคู่ที่อยู่ของอินเทอร์เฟซเครือข่าย (ค่าเดียวกับ `network_type`)
+
+#### default_interface_address
+
+<Callout type="info">
+
+รองรับบน Linux, Windows และ macOS เท่านั้น
+
+</Callout>
+
+จับคู่ที่อยู่ของอินเทอร์เฟซเริ่มต้น
+
+#### wifi_ssid
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Android และ Apple
+
+</Callout>
+
+จับคู่ WiFi SSID
+
+#### wifi_bssid
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Android และ Apple
+
+</Callout>
+
+จับคู่ WiFi BSSID
+
+#### invert
+
+กลับผลการจับคู่
+
+### ฟิลด์เชิงตรรกะ [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**จำเป็น**
+
+`and` หรือ `or`
+
+#### rules
+
+**จำเป็น**
+
+กฎที่รวมอยู่

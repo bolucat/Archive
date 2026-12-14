@@ -1,0 +1,63 @@
+---
+title: ಪ್ರಮಾಣಪತ್ರ
+---
+
+<Callout type="info" title="sing-box 1.13.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### ರಚನೆ
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+ಒಂದೇ ಒಂದು ಐಟಂ ಇದ್ದರೆ JSON ಅರೇಯ ಚೌಕ ಬ್ರಾಕೆಟ್‌ಗಳನ್ನು [] ಬಿಡಬಹುದು.
+
+</Callout>
+
+### ಕ್ಷೇತ್ರಗಳು
+
+#### store
+
+ಡೀಫಾಲ್ಟ್ X509 ವಿಶ್ವಾಸಾರ್ಹ CA ಪ್ರಮಾಣಪತ್ರ ಪಟ್ಟಿ.
+
+| ಪ್ರಕಾರ               | ವಿವರಣೆ                                                                                                    |
+|--------------------|----------------------------------------------------------------------------------------------------------------|
+| `system` (ಡೀಫಾಲ್ಟ್) | ಸಿಸ್ಟಮ್ ವಿಶ್ವಾಸಾರ್ಹ CA ಪ್ರಮಾಣಪತ್ರಗಳು                                                                                 |
+| `mozilla`          | ಚೀನಾ CA ಪ್ರಮಾಣಪತ್ರಗಳನ್ನು ತೆಗೆದುಹಾಕಿದ [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates) |
+| `chrome`           | ಚೀನಾ CA ಪ್ರಮಾಣಪತ್ರಗಳನ್ನು ತೆಗೆದುಹಾಕಿದ [Chrome Root Store](https://g.co/chrome/root-policy)                        |
+| `none`             | ಖಾಲಿ ಪಟ್ಟಿ                                                                                                     |
+
+#### certificate
+
+ನಂಬಬೇಕಾದ ಪ್ರಮಾಣಪತ್ರ ಸಾಲುಗಳ ಅರೇ, PEM ಸ್ವರೂಪದಲ್ಲಿ.
+
+#### certificate_path
+
+<Callout type="info">
+
+ಫೈಲ್ ಮಾರ್ಪಡಿಸಿದರೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮರುಲೋಡ್ ಆಗುತ್ತದೆ.
+
+</Callout>
+
+ನಂಬಬೇಕಾದ ಪ್ರಮಾಣಪತ್ರಗಳ ಪಾತ್‌ಗಳು, PEM ಸ್ವರೂಪದಲ್ಲಿ.
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+ಫೈಲ್ ಮಾರ್ಪಡಿಸಿದರೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮರುಲೋಡ್ ಆಗುತ್ತದೆ.
+
+</Callout>
+
+ನಂಬಬೇಕಾದ ಪ್ರಮಾಣಪತ್ರಗಳನ್ನು ಹುಡುಕಲು ಡೈರೆಕ್ಟರಿ ಪಾತ್, PEM ಸ್ವರೂಪದಲ್ಲಿ.

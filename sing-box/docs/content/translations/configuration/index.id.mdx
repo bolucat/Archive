@@ -1,0 +1,62 @@
+---
+title: Pendahuluan
+---
+
+sing-box menggunakan JSON untuk berkas konfigurasi.
+### Struktur
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {},
+  "dns": {},
+  "ntp": {},
+  "certificate": {},
+  "certificate_providers": [],
+  "http_clients": [],
+  "network_namespaces": [],
+  "endpoints": [],
+  "inbounds": [],
+  "outbounds": [],
+  "route": {},
+  "services": [],
+  "experimental": {}
+}
+```
+
+### Field
+
+| Kunci | Format |
+|----------------|---------------------------------|
+| `$schema`      | [JSON Schema](/configuration/schema/)        |
+| `log`          | [Log](/configuration/log/)                   |
+| `dns`          | [DNS](/configuration/dns/)                   |
+| `ntp`          | [NTP](/configuration/ntp/)                   |
+| `certificate`  | [Sertifikat](/configuration/certificate/)   |
+| `certificate_providers` | [Penyedia Sertifikat](/configuration/shared/certificate-provider/) |
+| `http_clients` | [Klien HTTP](/configuration/shared/http-client/) |
+| `network_namespaces` | [Namespace Jaringan](/configuration/network-namespace/) |
+| `endpoints`    | [Endpoint](/configuration/endpoint/)         |
+| `inbounds`     | [Masuk](/configuration/inbound/)           |
+| `outbounds`    | [Keluar](/configuration/outbound/)         |
+| `route`        | [Rute](/configuration/route/)               |
+| `services`     | [Layanan](/configuration/service/)           |
+| `experimental` | [Eksperimental](/configuration/experimental/) |
+
+### Pemeriksaan
+
+```bash
+sing-box check
+```
+
+### Pemformatan
+
+```bash
+sing-box format -w -c config.json -D config_directory
+```
+
+### Penggabungan
+
+```bash
+sing-box merge output.json -c config.json -D config_directory
+```

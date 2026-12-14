@@ -1,0 +1,80 @@
+---
+title: Cloudflare Origin CA
+---
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "cloudflare-origin-ca",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "api_token": "",
+  "origin_ca_key": "",
+  "request_type": "",
+  "requested_validity": 0,
+  "http_client": "" // hoặc {}
+}
+```
+
+### Các trường [#fields]
+
+#### domain
+
+**Bắt buộc**
+
+Danh sách tên miền hoặc tên miền ký tự đại diện cần đưa vào chứng chỉ.
+
+#### data_directory
+
+Thư mục gốc dùng để lưu chứng chỉ đã cấp, khóa riêng tư và siêu dữ liệu.
+
+Nếu để trống, sing-box sử dụng cùng thư mục dữ liệu mặc định với nhà cung cấp chứng chỉ ACME:
+`$XDG_DATA_HOME/certmagic` hoặc `$HOME/.local/share/certmagic`.
+
+#### api_token
+
+API token của Cloudflare dùng để tạo chứng chỉ.
+
+Lấy hoặc tạo tại [Cloudflare Dashboard > My Profile > API Tokens](https://dash.cloudflare.com/profile/api-tokens).
+
+Yêu cầu quyền `Zone / SSL and Certificates / Edit`.
+
+Xung đột với `origin_ca_key`.
+
+#### origin_ca_key
+
+Khóa Cloudflare Origin CA.
+
+Lấy tại [Cloudflare Dashboard > My Profile > API Tokens > API Keys > Origin CA Key](https://dash.cloudflare.com/profile/api-tokens).
+
+Xung đột với `api_token`.
+
+#### request_type
+
+Loại chữ ký yêu cầu từ Cloudflare.
+
+| Giá trị              | Loại        |
+|----------------------|-------------|
+| `origin-rsa`         | RSA         |
+| `origin-ecc`         | ECDSA P-256 |
+
+Mặc định sử dụng `origin-rsa` nếu để trống.
+
+#### requested_validity
+
+Thời hạn hiệu lực yêu cầu của chứng chỉ tính bằng ngày.
+
+Các giá trị khả dụng: `7`, `30`, `90`, `365`, `730`, `1095`, `5475`.
+
+Mặc định sử dụng `5475` ngày (15 năm) nếu để trống.
+
+#### http_client
+
+Ứng dụng khách HTTP dùng cho mọi yêu cầu HTTP của nhà cung cấp.
+
+Xem [Ứng dụng khách HTTP](/configuration/shared/http-client/) để biết chi tiết.

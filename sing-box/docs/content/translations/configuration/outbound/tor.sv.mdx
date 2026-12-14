@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // Dial-fält
+}
+```
+
+<Callout type="info">
+
+Inbäddad Tor ingår inte som standard, se [Installation](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Fält [#fields]
+
+#### executable_path
+
+Sökväg till Tor-binären.
+
+Inbäddad Tor ignoreras om detta anges.
+
+#### extra_args
+
+Lista med extra argument som skickas till Tor-instansen vid start.
+
+#### data_directory
+
+**Rekommenderas**
+
+Datakatalogen för Tor.
+
+Varje start blir mycket långsam om detta inte anges.
+
+#### torrc
+
+Karta med torrc-alternativ.
+
+Se [tor(1)](https://linux.die.net/man/1/tor) för mer information.
+
+### Dial-fält [#dial-fields]
+
+Se [Dial-fält](/configuration/shared/dial/) för mer information.

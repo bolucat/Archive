@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+Outbound `http` ialah klien proksi HTTP CONNECT.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // Medan HTTP2 / Medan QUIC
+  ... // Medan Dail
+}
+```
+
+### Medan [#fields]
+
+#### server
+
+**Wajib**
+
+Alamat pelayan.
+
+#### server_port
+
+**Wajib**
+
+Port pelayan.
+
+#### username
+
+Nama pengguna pengesahan asas.
+
+#### password
+
+Kata laluan pengesahan asas.
+
+#### path
+
+Laluan permintaan HTTP.
+
+#### headers
+
+Pengepala tambahan bagi permintaan HTTP.
+
+#### version
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Versi HTTP.
+
+Nilai yang tersedia: `1`, `2`, `3`.
+
+`2` digunakan secara lalai, atau `1` jika `path` atau pengepala `Host` ditetapkan.
+
+`path` dan pengepala `Host` hanya tersedia untuk `1`.
+
+Apabila `3`, [Medan HTTP2](#http2-fields) digantikan oleh [Medan QUIC](#quic-fields).
+
+#### disable_version_fallback
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Nyahaktifkan sandaran automatik kepada versi HTTP yang lebih rendah.
+
+#### tls
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#outbound).
+
+### Medan HTTP2 [#http2-fields]
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Apabila `version` ialah `2` (lalai).
+
+Lihat [Medan HTTP2](/configuration/shared/http2/) untuk butiran.
+
+### Medan QUIC [#quic-fields]
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Apabila `version` ialah `3`.
+
+Lihat [Medan QUIC](/configuration/shared/quic/) untuk butiran.
+
+### Medan Dail [#dial-fields]
+
+Lihat [Medan Dail](/configuration/shared/dial/) untuk butiran.

@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // Dial-Felder
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+`*.local.` sowie die IPv4/IPv6-Link-Local-Reverse-Zonen werden ebenfalls vom Server [Lokal](/configuration/dns/server/local/) aufgelöst.
+
+</Callout>
+
+### Felder [#fields]
+
+#### interface
+
+Liste der Netzwerkschnittstellen, über die mDNS-Anfragen gesendet werden.
+
+Wenn leer, werden alle aktiven, Multicast-fähigen Schnittstellen verwendet, die keine Loopback-Schnittstellen sind.
+
+### Dial-Felder [#dial-fields]
+
+Details findest du unter [Dial-Felder](/configuration/shared/dial/).

@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="Változások a sing-box 1.14.0 verziójában">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.12.0 verziójában">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.11.0 verziójában">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### Szerkezet [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // vagy {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // Elavult
+
+    "independent_cache": false,
+
+    // Eltávolítva
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### Mezők [#fields]
+
+| Kulcs     | Formátum                        |
+|-----------|---------------------------------|
+| `servers` | [DNS-kiszolgálók](/configuration/dns/server/) listája |
+| `rules`   | [DNS-szabályok](/configuration/dns/rule/) listája     |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/) |
+
+#### final
+
+Az alapértelmezett DNS-kiszolgáló címkéje.
+
+Ha üres, az első kiszolgáló lesz használva.
+
+#### strategy
+
+A tartománynevek feloldásához használt alapértelmezett tartománystratégia.
+
+Lehetséges értékek: `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+#### disable_cache
+
+A DNS-gyorsítótár letiltása.
+
+Ütközik az `optimistic` beállítással.
+
+#### disable_expire
+
+A DNS-gyorsítótár lejáratának letiltása.
+
+Ütközik az `optimistic` beállítással.
+
+#### independent_cache
+
+<Callout type="error" title="Elavulttá vált a sing-box 1.14.0 verziójában">
+
+Az `independent_cache` elavult, és a sing-box 1.16.0 verziójában eltávolításra kerül; lásd: [Migráció](/migration/#migrate-independent-dns-cache).
+
+</Callout>
+
+Különleges célokra az egyes DNS-kiszolgálók gyorsítótárát egymástól függetlenné teszi. Engedélyezése kissé rontja a teljesítményt.
+
+#### cache_capacity
+
+Az LRU-gyorsítótár kapacitása.
+
+Az 1024-nél kisebb értékek figyelmen kívül maradnak.
+
+#### optimistic
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+Optimista DNS-gyorsítótárazás engedélyezése. Ha egy gyorsítótárazott DNS-bejegyzés lejárt, de még az időkorláton belül van,
+a régi válasz azonnal visszaadásra kerül, miközben a háttérben frissítés indul.
+
+Ütközik a `disable_cache` és a `disable_expire` beállítással.
+
+Logikai értéket vagy objektumot fogad el. `true` érték esetén az alapértelmezett `3d` időkorlát lesz használva.
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+Optimista DNS-gyorsítótárazás engedélyezése.
+
+##### timeout
+
+Az a maximális idő, ameddig egy lejárt gyorsítótár-bejegyzés optimistán kiszolgálható.
+
+Alapértelmezés szerint `3d`.
+
+#### timeout [#timeout-1]
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+Az egyes DNS-lekérdezések alapértelmezett időkorlátja.
+
+Alapértelmezés szerint `10s`.
+
+Felülbírálható a `rules.[].timeout` (DNS-szabályművelet), a `resolve.timeout` (útválasztási szabályművelet) vagy a `domain_resolver.timeout` beállítással.
+
+#### reverse_mapping
+
+A DNS-lekérdezések megválaszolása után eltárolja az IP-címek fordított leképezését, hogy útválasztáskor tartománynevek álljanak rendelkezésre.
+
+Mivel ez a folyamat arra épül, hogy az alkalmazás a kérés előtt feloldja a tartománynevet, problémás lehet olyan
+környezetekben, mint a macOS, ahol a DNS-t a rendszer proxyzza és gyorsítótárazza.
+
+#### client_subnet
+
+Alapértelmezés szerint minden lekérdezéshez hozzáfűz egy `edns0-subnet` OPT kiegészítő rekordot a megadott IP-előtaggal.
+
+Ha az érték előtag helyett IP-cím, automatikusan `/32` vagy `/128` kerül hozzáfűzésre.
+
+Felülbírálható a `rules.[].client_subnet` (DNS-szabályművelet), a `resolve.client_subnet` (útválasztási szabályművelet) vagy a `domain_resolver.client_subnet` beállítással.

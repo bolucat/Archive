@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+`socks` išeinantysis ryšys yra socks4/socks4a/socks5 klientas.
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // Dial laukai
+}
+```
+
+### Laukai [#fields]
+
+#### server
+
+**Privaloma**
+
+Serverio adresas.
+
+#### server_port
+
+**Privaloma**
+
+Serverio prievadas.
+
+#### version
+
+SOCKS versija: viena iš `4` `4a` `5`.
+
+Pagal numatytuosius nustatymus naudojama SOCKS5.
+
+#### username
+
+SOCKS naudotojo vardas.
+
+#### password
+
+SOCKS5 slaptažodis.
+
+#### network
+
+Įjungtas tinklas.
+
+Vienas iš `tcp` `udp`.
+
+Pagal numatytuosius nustatymus įjungti abu.
+
+#### udp_over_tcp
+
+UDP over TCP protokolo nustatymai.
+
+Išsamiau žr. [UDP over TCP](/configuration/shared/udp-over-tcp/).
+
+### Dial laukai [#dial-fields]
+
+Išsamiau žr. [Dial laukai](/configuration/shared/dial/).

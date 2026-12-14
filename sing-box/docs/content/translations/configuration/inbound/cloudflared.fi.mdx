@@ -1,0 +1,89 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+`cloudflared`-inbound suorittaa upotettua Cloudflare Tunnel -asiakasta ja reitittää kaiken
+saapuvan tunneliliikenteen (TCP, UDP, ICMP) sing-boxin reititysmoottorin kautta.
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // Dial-kentät
+  },
+  "tunnel_dialer": {
+    ... // Dial-kentät
+  }
+}
+```
+
+### Kentät [#fields]
+
+#### token
+
+**Pakollinen**
+
+Base64-koodattu tunnelitunnus Cloudflare Zero Trust -hallintapaneelista
+(`Networks → Tunnels → Install connector`).
+
+#### ha_connections
+
+Korkean käytettävyyden (high-availability) yhteyksien määrä Cloudflaren reunaverkkoon.
+
+Enimmäismäärä rajoittuu havaittujen reunaosoitteiden määrään.
+
+#### protocol
+
+Siirtoprotokolla reunayhteyksille.
+
+Joko `quic` tai `http2`.
+
+#### post_quantum
+
+Ota kvanttiturvallinen avaimenvaihto käyttöön ohjausyhteydessä.
+
+#### edge_ip_version
+
+IP-versio, jota käytetään yhdistettäessä Cloudflaren reunaverkkoon.
+
+Jokin arvoista `0` (automaattinen), `4` tai `6`.
+
+#### datagram_version
+
+Datagrammiprotokollan versio UDP-välitykselle QUIC:n yli.
+
+Joko `v2` tai `v3`. Merkityksellinen vain, kun `protocol` on `quic`.
+
+#### grace_period
+
+Hallitun sammutuksen aikaikkuna käynnissä oleville reunayhteyksille.
+
+#### region
+
+Cloudflaren reunaverkon aluevalitsin.
+
+Ristiriidassa kenttään `token` upotettujen päätepisteiden kanssa.
+
+#### control_dialer
+
+[Dial-kentät](/configuration/shared/dial/), joita käytetään tunneliasiakkaan yhdistäessä
+Cloudflaren ohjaustasoon.
+
+#### tunnel_dialer
+
+[Dial-kentät](/configuration/shared/dial/), joita käytetään tunneliasiakkaan yhdistäessä
+Cloudflaren reunan tietotasoon.

@@ -1,0 +1,629 @@
+---
+title: Pelayan OpenVPN
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+<Callout type="info" title="Perubahan dalam sing-box 1.15.0">
+
+- ➕ [users.address](#usersaddress)
+
+</Callout>
+
+## Struktur [#structure]
+
+```json
+{
+  "type": "openvpn-server",
+  "tag": "ovpn-server",
+
+  ... // Medan Dengar
+
+  "system": false,
+  "name": "",
+  "mtu": 1500,
+  "mode": "tls",
+  "network": "udp",
+  "remote": "",
+  "remote_port": 0,
+  "max_clients": 1024,
+  "address": [],
+  "peer_address": "",
+  "peer_address_ipv6": "",
+  "topology": "subnet",
+  "duplicate_cn": false,
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "static_key": [],
+  "static_key_path": "",
+  "key_direction": "",
+  "tls": {
+    "certificate": [],
+    "certificate_path": "",
+    "key": [],
+    "key_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "verify_client_certificate": "require",
+    "client_name": "",
+    "client_name_type": "name",
+    "peer_fingerprint": [],
+    "crl_path": "",
+    "remote_certificate_ku": [],
+    "remote_certificate_eku": "",
+    "remote_certificate_tls": "",
+    "certificate_profile": "",
+    "ns_certificate_type": "",
+    "version_min": "1.2",
+    "version_max": "",
+    "cipher": "",
+    "groups": "",
+    "control_wrap": {
+      "type": "tls_crypt",
+      "key": [],
+      "key_path": "",
+      "direction": "",
+      "force_cookie": false
+    }
+  },
+  "cipher": "",
+  "data_ciphers": [],
+  "data_ciphers_fallback": "",
+  "auth": "",
+  "mss_fix": 0,
+  "mss_fix_disabled": false,
+  "mss_fix_mode": "",
+  "replay_window": 0,
+  "replay_window_time": "",
+  "push": {
+    "routes": [],
+    "dns": [],
+    "dns_servers": [],
+    "search_domains": [],
+    "dhcp_options": [],
+    "redirect_gateway": false,
+    "redirect_gateway_flags": [],
+    "block_outside_dns": false,
+    "ping_interval": "",
+    "ping_restart": ""
+  },
+  "ping_interval": "",
+  "ping_restart": "",
+  "renegotiate_interval": "",
+  "renegotiate_disabled": false,
+  "renegotiate_bytes": 0,
+  "renegotiate_packets": 0,
+  "handshake_window": "1m",
+
+  ... // Medan UDP NAT
+}
+```
+
+<Callout type="info">
+
+Jika hanya ada satu item, tanda kurung siku `[]` pada tatasusunan JSON boleh diabaikan.
+
+</Callout>
+
+## Medan Dengar [#listen-fields]
+
+Lihat [Medan Dengar](/configuration/shared/listen/) untuk butiran. `udp_timeout` ialah sebahagian daripada [Medan UDP NAT](#udp-nat-fields) di bawah.
+
+## Medan [#fields]
+
+### system
+
+Gunakan antara muka sistem.
+
+Memerlukan keistimewaan dan tidak boleh bercanggah dengan antara muka sistem sedia ada.
+
+Jika dinyahaktifkan, sing-box menggunakan tindanan rangkaian dalaman.
+
+### name
+
+Nama antara muka tersuai untuk antara muka sistem.
+
+Nama antara muka `ovpn` yang dijana secara automatik digunakan secara lalai.
+
+### mtu
+
+MTU antara muka OpenVPN.
+
+`1500` akan digunakan secara lalai.
+
+### mode
+
+Mod sesi OpenVPN, salah satu daripada `tls` atau `static_key`.
+
+`tls` digunakan secara lalai.
+
+`static_key` melayani satu rakan tanpa saluran kawalan TLS atau kerahsiaan ke hadapan.
+
+### network
+
+Rangkaian pengangkutan OpenVPN, salah satu daripada `udp` atau `tcp`.
+
+`udp` akan digunakan secara lalai.
+
+Hanya satu rangkaian pengangkutan dilayan bagi setiap titik akhir; untuk melayani kedua-dua TCP dan UDP,
+konfigurasikan dua titik akhir dengan subnet `address` yang berasingan.
+
+### remote
+
+Alamat rakan jauh tetap untuk pelayan `static_key` UDP.
+
+Wajib bersama `remote_port` dalam mod `static_key` UDP.
+
+### remote_port
+
+Port rakan jauh tetap untuk pelayan `static_key` UDP.
+
+Wajib bersama `remote` dalam mod `static_key` UDP.
+
+### max_clients
+
+Bilangan maksimum sesi klien TLS yang terjalin dan menunggu.
+
+`1024` digunakan secara lalai. Nilai maksimum ialah `16777215`.
+
+Mestilah `0` atau `1` dalam mod `static_key`.
+
+### address
+
+**Wajib**
+
+Senarai awalan alamat pelayan OpenVPN.
+
+Maksimum satu awalan IPv4 dan satu awalan IPv6 disokong.
+
+Alamat awalan diperuntukkan kepada antara muka pelayan. Awalan bertopeng digunakan sebagai kumpulan alamat klien dan laluan.
+
+Alamat awalan IPv4 dan IPv6 pertama digunakan sebagai alamat setempat titik akhir.
+
+Dalam mod `static_key`, ini ialah awalan terowong setempat dan bukannya kumpulan alamat.
+
+### peer_address
+
+Alamat rakan terowong IPv4.
+
+Wajib apabila `address` IPv4 dikonfigurasi dalam mod `static_key`.
+
+### peer_address_ipv6
+
+Alamat rakan terowong IPv6.
+
+Wajib apabila `address` IPv6 dikonfigurasi dalam mod `static_key`.
+
+### topology
+
+Topologi OpenVPN yang ditolak ke klien, salah satu daripada `subnet`, `p2p` atau `net30`.
+
+`subnet` digunakan secara lalai dalam mod TLS. `p2p` digunakan secara lalai dalam mod `static_key`.
+
+### duplicate_cn
+
+Benarkan berbilang klien aktif dengan nama umum sijil atau nama pengguna yang disahkan sama.
+
+Apabila dinyahaktifkan, sesi yang baru disahkan menggantikan sesi sedia ada dengan identiti yang sama dan menggunakan semula alamat terowongnya apabila tersedia.
+
+Dinyahaktifkan secara lalai.
+
+Hanya tersedia dalam mod TLS.
+
+### users
+
+Senarai pengguna nama pengguna/kata laluan OpenVPN.
+
+Jika ditetapkan, klien mesti melepasi pengesahan nama pengguna/kata laluan sebagai tambahan kepada sebarang dasar sijil yang dikonfigurasi oleh `tls.verify_client_certificate`.
+
+Hanya tersedia dalam mod TLS.
+
+### users.username
+
+Nama pengguna.
+
+### users.password
+
+Kata laluan.
+
+### users.address
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Senarai awalan IP dalam [address](#address) yang dikhaskan untuk pengguna.
+
+### static_key
+
+Kandungan kunci statik OpenVPN.
+
+Wajib dalam mod `static_key`.
+
+Bercanggah dengan `static_key_path`.
+
+### static_key_path
+
+Laluan kunci statik OpenVPN.
+
+Wajib dalam mod `static_key` apabila `static_key` tidak ditetapkan.
+
+Bercanggah dengan `static_key`.
+
+### key_direction
+
+Arah kunci statik, salah satu daripada `server` atau `client`.
+
+Kunci digunakan secara dua hala jika kosong. Secara lazimnya, pelayan menggunakan
+`server` dan rakan menggunakan `client`.
+
+Hanya tersedia dalam mod `static_key`.
+
+### tls
+
+Wajib dalam mod TLS.
+
+Konfigurasi TLS saluran kawalan OpenVPN.
+
+### tls.certificate
+
+Kandungan sijil pelayan TLS.
+
+Sama ada `tls.certificate` atau `tls.certificate_path` adalah wajib.
+
+Bercanggah dengan `tls.certificate_path`.
+
+### tls.certificate_path
+
+Laluan sijil pelayan TLS.
+
+Sama ada `tls.certificate` atau `tls.certificate_path` adalah wajib.
+
+Bercanggah dengan `tls.certificate`.
+
+### tls.key
+
+Kandungan kunci peribadi pelayan TLS.
+
+Sama ada `tls.key` atau `tls.key_path` adalah wajib.
+
+Bercanggah dengan `tls.key_path`.
+
+### tls.key_path
+
+Laluan kunci peribadi pelayan TLS.
+
+Sama ada `tls.key` atau `tls.key_path` adalah wajib.
+
+Bercanggah dengan `tls.key`.
+
+### tls.client_certificate
+
+Kandungan sijil CA TLS, digunakan untuk mengesahkan sijil klien.
+
+Salah satu daripada `tls.client_certificate`, `tls.client_certificate_path` atau `tls.peer_fingerprint` adalah wajib apabila `tls.verify_client_certificate` ialah `require` atau `optional`.
+
+Bercanggah dengan `tls.client_certificate_path`.
+
+### tls.client_certificate_path
+
+Laluan sijil CA TLS, digunakan untuk mengesahkan sijil klien.
+
+Salah satu daripada `tls.client_certificate`, `tls.client_certificate_path` atau `tls.peer_fingerprint` adalah wajib apabila `tls.verify_client_certificate` ialah `require` atau `optional`.
+
+Bercanggah dengan `tls.client_certificate`.
+
+### tls.verify_client_certificate
+
+Dasar sijil klien OpenVPN, salah satu daripada `require`, `optional` atau `none`.
+
+`require` akan digunakan secara lalai.
+
+Jika ditetapkan kepada `optional`, sijil klien disahkan apabila dibekalkan, tetapi klien tanpa sijil dibenarkan.
+
+Jika ditetapkan kepada `none`, sijil klien tidak diminta.
+
+### tls.client_name
+
+Nama sijil klien yang dijangka. Dinyahaktifkan apabila kosong.
+
+### tls.client_name_type
+
+Medan sijil yang dipadankan oleh `tls.client_name`, salah satu daripada `subject`, `name` atau `name-prefix`.
+
+`name` digunakan secara lalai apabila `tls.client_name` dikonfigurasi.
+
+### tls.peer_fingerprint
+
+Cap jari SHA-256 yang dibenarkan bagi sijil daun klien. Pengesahan cap jari sahaja boleh digunakan tanpa CA klien.
+
+### tls.crl_path
+
+Laluan ke senarai pembatalan sijil yang digunakan untuk menolak sijil klien yang dibatalkan.
+
+### tls.remote_certificate_ku
+
+Topeng penggunaan kunci sijil klien yang diperlukan dalam format `remote-cert-ku` OpenVPN.
+
+### tls.remote_certificate_eku
+
+Penggunaan kunci lanjutan sijil klien yang diperlukan. Bercanggah dengan `tls.remote_certificate_tls` yang dikonfigurasi secara eksplisit.
+
+### tls.remote_certificate_tls
+
+Semakan tujuan sijil klien, salah satu daripada `server`, `client` atau `none`. `client` digunakan secara lalai.
+
+### tls.certificate_profile
+
+Profil sijil, salah satu daripada `insecure`, `legacy`, `preferred` atau `suiteb`.
+
+`legacy` digunakan secara lalai.
+
+`insecure` menerima rantaian sijil yang ditandatangani MD5 dan SHA-1 serta kunci legasi yang lebih kecil untuk keserasian dengan rakan yang tidak boleh diubah. Gunakan ia hanya apabila rakan tidak dapat dinaik taraf. `legacy` menerima SHA-1 tetapi menolak tandatangan MD5; `preferred` memerlukan tandatangan dan kunci yang lebih kuat.
+
+Apabila `suiteb` dipilih, senarai sifer TLS 1.2 ditetapkan secara lalai kepada suit Suite B ECDHE-ECDSA AES-GCM apabila `tls.cipher` kosong, dan kumpulan TLS ditetapkan secara lalai kepada `secp256r1` dan `secp384r1` apabila `tls.groups` kosong.
+
+### tls.ns_certificate_type
+
+Semakan jenis sijil Netscape yang ditamatkan, salah satu daripada `server` atau `client`.
+
+### tls.version_min
+
+Versi TLS minimum. `1.2` digunakan secara lalai.
+
+### tls.version_max
+
+Versi TLS maksimum. Versi maksimum yang disokong digunakan secara lalai.
+
+### tls.cipher
+
+Nama suit sifer OpenSSL atau IANA yang dipisahkan titik bertindih yang dibenarkan untuk TLS 1.2 dan lebih awal, seperti `ECDHE-ECDSA-AES256-GCM-SHA384` atau `TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384`. Susunan senarai diabaikan.
+
+Suit sifer TLS lalai digunakan apabila kosong.
+
+### tls.groups
+
+Kumpulan pertukaran kunci TLS yang dipisahkan titik bertindih. Susunan senarai diabaikan.
+
+Kumpulan yang disokong ialah `X25519`, `X25519MLKEM768`, `secp256r1`, `secp384r1` dan `secp521r1`, termasuk alias OpenSSL dan NIST lazimnya. Nama tidak peka huruf besar/kecil.
+
+Kumpulan TLS lalai digunakan apabila kosong.
+
+### tls.control_wrap
+
+Pembalutan saluran kawalan OpenVPN.
+
+Bersamaan dengan `tls-auth`, `tls-crypt` dan `tls-crypt-v2` OpenVPN.
+
+Dinyahaktifkan secara lalai.
+
+### tls.control_wrap.type
+
+**Wajib**
+
+Jenis pembalutan saluran kawalan, salah satu daripada `tls_auth`, `tls_crypt` atau `tls_crypt_v2`.
+
+Untuk `tls_crypt_v2`, kunci tersebut ialah kunci pelayan.
+
+### tls.control_wrap.key
+
+Kandungan kunci pembalutan saluran kawalan.
+
+Sama ada `tls.control_wrap.key` atau `tls.control_wrap.key_path` adalah wajib.
+
+Bercanggah dengan `tls.control_wrap.key_path`.
+
+### tls.control_wrap.key_path
+
+Laluan kunci pembalutan saluran kawalan.
+
+Sama ada `tls.control_wrap.key` atau `tls.control_wrap.key_path` adalah wajib.
+
+Bercanggah dengan `tls.control_wrap.key`.
+
+### tls.control_wrap.direction
+
+Arah kunci `tls-auth` OpenVPN, salah satu daripada `server` atau `client`.
+
+Hanya tersedia apabila `tls.control_wrap.type` ialah `tls_auth`.
+
+`server` dipetakan kepada arah kunci OpenVPN `0`, dan `client` dipetakan kepada `1`; secara lazimnya pelayan menggunakan `0` dan klien menggunakan `1`.
+
+Jika kosong, kunci digunakan secara dua hala, sepadan dengan `key-direction` yang ditinggalkan pada kedua-dua rakan.
+
+### tls.control_wrap.force_cookie
+
+Wajibkan klien `tls-crypt-v2` melalui UDP untuk menyokong kuki sesi tanpa keadaan.
+
+Hanya tersedia apabila `tls.control_wrap.type` ialah `tls_crypt_v2`. Apabila dinyahaktifkan,
+klien tanpa sokongan kuki diterima menggunakan tingkah laku `allow-noncookie` huluan.
+
+Dinyahaktifkan secara lalai.
+
+### cipher
+
+Sifer saluran data yang digunakan dalam mod `static_key`.
+
+Lalai kunci statik huluan `BF-CBC` digunakan apabila kosong. Sifer kunci statik yang disokong ialah keluarga AES-CBC, ARIA-CBC, Camellia-CBC, DES-CBC, Blowfish-CBC, CAST5-CBC, `SEED-CBC`, `SM4-CBC` dan `NONE`.
+
+Hanya tersedia dalam mod `static_key`.
+
+### data_ciphers
+
+Sifer saluran data OpenVPN yang dibenarkan.
+
+`AES-256-GCM`, `AES-128-GCM` dan `CHACHA20-POLY1305` digunakan secara lalai.
+
+Keluarga AES-GCM merangkumi `AES-192-GCM`. Sifer yang dikekalkan termasuk bentuk CBC,
+CFB dan OFB bagi AES, ARIA, Camellia, DES, Blowfish dan CAST5, bentuk CBC,
+CFB dan OFB bagi SEED dan SM4 serta `NONE`. CFB dan OFB hanya tersedia
+dalam mod TLS.
+
+Hanya tersedia dalam mod TLS.
+
+### data_ciphers_fallback
+
+Sifer saluran data OpenVPN untuk klien legasi yang tidak menyokong perundingan sifer.
+
+Bersamaan dengan `data-ciphers-fallback` OpenVPN.
+
+Dinyahaktifkan secara lalai.
+
+Hanya tersedia dalam mod TLS.
+
+### auth
+
+Ringkasan pengesahan saluran data OpenVPN.
+
+`SHA1` akan digunakan secara lalai. Ia hanya terpakai kepada sifer data bukan AEAD dan `tls_auth`.
+
+### mss_fix
+
+Saiz paket terkapsul maksimum yang digunakan untuk mengehadkan MSS TCP. Pengiraan lalai huluan menggunakan `1492` dengan MTU lalai.
+
+### mss_fix_disabled
+
+Nyahaktifkan pengehadan MSS, termasuk pengehadan lalai.
+
+### mss_fix_mode
+
+Mod pengiraan untuk `mss_fix` eksplisit, salah satu daripada `mtu` atau `fixed`. Memerlukan `mss_fix`.
+
+### replay_window
+
+Saiz tetingkap ulangan saluran data UDP. `64` digunakan secara lalai.
+
+### replay_window_time
+
+Tempoh tetingkap ulangan UDP. `15s` digunakan secara lalai. Nilai mesti menggunakan saat bulat.
+
+### push
+
+Pilihan yang ditolak ke klien.
+
+### push.routes
+
+Laluan untuk ditolak ke klien.
+
+Awalan IPv4 dan IPv6 boleh dicampur.
+
+### push.dns
+
+Alamat pelayan DNS untuk ditolak ke klien.
+
+Menggunakan `dhcp-option DNS`/`DNS6` legasi. Kumpulan pelayan DNS moden yang ditolak menulis ganti alamat ini pada klien yang serasi.
+
+### push.dns_servers
+
+Kumpulan pelayan DNS OpenVPN moden untuk ditolak. Setiap entri mengandungi `priority`, `addresses`, `resolve_domains` pilihan, `dnssec`, `transport` dan `sni`.
+
+Alamat menerima alamat IP atau `IP:port` (port IPv6 menggunakan `[IPv6]:port`). `transport` ialah salah satu daripada `plain`, `dot` atau `doh`; `dnssec` ialah salah satu daripada `yes`, `optional` atau `no`. Klien OpenVPN hanya menggunakan kumpulan dengan nombor keutamaan terendah.
+
+### push.search_domains
+
+Domain carian OpenVPN moden untuk ditolak.
+
+### push.dhcp_options
+
+Nilai `dhcp-option` legasi tambahan untuk ditolak, tanpa awalan `dhcp-option`.
+
+### push.redirect_gateway
+
+Tolak `redirect-gateway` ke klien, yang menghalakan trafik klien melalui VPN mengikut `push.redirect_gateway_flags`.
+
+Apabila `push.redirect_gateway_flags` kosong, `def1` digunakan secara lalai.
+
+### push.redirect_gateway_flags
+
+Bendera `redirect-gateway` OpenVPN untuk ditolak ke klien.
+
+Hanya tersedia apabila `push.redirect_gateway` didayakan.
+
+`def1` digunakan secara lalai.
+
+### push.block_outside_dns
+
+Tolak `block-outside-dns` ke klien, yang menyekat pertanyaan DNS di luar VPN pada klien Windows.
+
+### push.ping_interval
+
+Selang `ping` OpenVPN yang ditolak ke klien.
+
+Selepas selang berlalu tanpa menghantar paket, klien menghantar ping saluran data kepada pelayan.
+
+Nilai mesti menggunakan saat bulat.
+
+Dinyahaktifkan secara lalai.
+
+### push.ping_restart
+
+Masa tamat `ping-restart` OpenVPN yang ditolak ke klien.
+
+Selepas masa tamat berlalu tanpa menerima paket, klien menyambung semula kepada pelayan.
+
+Nilai mesti menggunakan saat bulat.
+
+Dinyahaktifkan secara lalai.
+
+### ping_interval
+
+Selang selepas itu pelayan menghantar ping saluran data apabila tiada paket dihantar kepada klien.
+
+Nilai ini terpakai kepada pelayan. Gunakan `push.ping_interval` untuk mengkonfigurasi klien.
+
+Nilai mesti menggunakan saat bulat.
+
+Dinyahaktifkan secara lalai.
+
+### ping_restart
+
+Masa tanpa menerima paket selepas itu pelayan menutup sesi klien.
+
+Nilai ini terpakai kepada pelayan. Gunakan `push.ping_restart` untuk mengkonfigurasi klien.
+
+Nilai mesti menggunakan saat bulat.
+
+Dinyahaktifkan secara lalai.
+
+### renegotiate_interval
+
+Selang perundingan semula TLS OpenVPN.
+
+Apabila kosong, lalai OpenVPN `1h` digunakan.
+
+Hanya tersedia dalam mod TLS.
+
+### renegotiate_disabled
+
+Nyahaktifkan perundingan semula TLS berasaskan masa, termasuk selang lalai.
+
+Hanya tersedia dalam mod TLS.
+
+### renegotiate_bytes
+
+Runding semula kunci saluran data selepas sebanyak ini bait. `0` menggunakan lalai OpenVPN bergantung pada sifer.
+
+Hanya tersedia dalam mod TLS.
+
+### renegotiate_packets
+
+Runding semula kunci saluran data selepas sebanyak ini paket. `0` menggunakan lalai OpenVPN bergantung pada sifer.
+
+Hanya tersedia dalam mod TLS.
+
+### handshake_window
+
+Masa maksimum yang dibenarkan untuk jabat tangan TLS awal dan setiap perundingan semula TLS.
+
+`1m` digunakan secara lalai.
+
+Hanya tersedia dalam mod TLS.
+
+## Medan UDP NAT [#udp-nat-fields]
+
+Medan ini mengkonfigurasi sesi UDP untuk trafik melalui antara muka OpenVPN.
+
+Lihat [Medan UDP NAT](/configuration/shared/udp-nat/) untuk butiran.

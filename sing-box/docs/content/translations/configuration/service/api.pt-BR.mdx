@@ -1,0 +1,103 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+O serviço sing-box API é um servidor gRPC para observar e controlar a instância do sing-box em execução.
+
+Ele pode ser acessado pelos [clientes gráficos do sing-box](/clients/) para iOS, macOS e
+Android (pelo recurso de controle remoto) ou pelo
+[painel do sing-box](https://github.com/SagerNet/sing-box-dashboard).
+
+O servidor também aceita solicitações [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md).
+
+### Estrutura [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // Campos de escuta
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // ou {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### Campos de escuta [#listen-fields]
+
+Consulte [Campos de escuta](/configuration/shared/listen/) para mais detalhes.
+
+### Campos [#fields]
+
+#### secret
+
+Segredo da API.
+
+Os clientes se autenticam com o cabeçalho de metadados gRPC padrão `authorization: Bearer <secret>`.
+
+Se estiver vazio, a autenticação fica desativada.
+
+#### access_control_allow_origin
+
+Origens permitidas pelo CORS; `*` será usado se estiver vazio.
+
+#### access_control_allow_private_network
+
+Permite acesso a partir de rede privada.
+
+#### dashboard
+
+Painel web baixado e servido pelo listener da API em `/dashboard/`; outras solicitações do
+navegador são redirecionadas para ele.
+
+<Callout type="info">
+
+O objeto pode ser substituído por um valor booleano (equivalente a `{ "enabled": <bool> }`),
+ou por uma string de caminho (equivalente a `{ "enabled": true, "path": "<string>" }`).
+
+</Callout>
+
+##### enabled
+
+Ativa o painel.
+
+##### path
+
+Diretório onde os arquivos do painel são armazenados.
+
+`dashboard` no diretório de trabalho será usado por padrão.
+
+Se o diretório contiver arquivos não baixados pelo sing-box, eles serão servidos como estão.
+
+##### download_url
+
+URL de download do arquivo compactado (zip) do painel.
+
+`https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip` será usado por padrão.
+
+##### http_client
+
+Cliente HTTP usado para baixar o painel.
+
+Consulte [Campos do cliente HTTP](/configuration/shared/http-client/) para mais detalhes.
+
+##### update_interval
+
+Intervalo de atualização do painel.
+
+`1d` será usado por padrão.
+
+#### tls
+
+Configuração TLS; consulte [TLS](/configuration/shared/tls/#inbound).

@@ -1,0 +1,707 @@
+---
+title: Client OpenVPN
+---
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+<Callout type="info" title="Canvis a sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+## Estructura [#structure]
+
+```json
+{
+  "type": "openvpn-client",
+  "tag": "ovpn-client",
+
+  "mode": "tls",
+  "server": "127.0.0.1",
+  "server_port": 1194,
+  "servers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1194,
+      "network": "udp"
+    }
+  ],
+  "remote_random": false,
+  "network": "udp",
+  "address": [],
+  "peer_address": "",
+  "peer_address_ipv6": "",
+  "topology": "",
+  "username": "",
+  "password": "",
+  "auth_retry": "none",
+  "static_challenge": "",
+  "static_challenge_echo": false,
+  "static_key": [],
+  "static_key_path": "",
+  "key_direction": "",
+  "tls": {
+    "server_name": "",
+    "server_name_type": "name",
+    "certificate": [],
+    "certificate_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": "",
+    "peer_fingerprint": [],
+    "crl_path": "",
+    "remote_certificate_ku": [],
+    "remote_certificate_eku": "",
+    "remote_certificate_tls": "",
+    "certificate_profile": "",
+    "ns_certificate_type": "",
+    "version_min": "1.2",
+    "version_max": "",
+    "cipher": "",
+    "groups": "",
+    "control_wrap": {
+      "type": "",
+      "key": [],
+      "key_path": "",
+      "direction": ""
+    }
+  },
+  "cipher": "",
+  "data_ciphers": [],
+  "data_ciphers_fallback": "",
+  "auth": "",
+  "mss_fix": 0,
+  "mss_fix_disabled": false,
+  "mss_fix_mode": "",
+  "fragment": 0,
+  "replay_window": 0,
+  "replay_window_time": "",
+  "compression": "",
+  "compression_lzo": "",
+  "allow_compression": "no",
+  "route_no_pull": false,
+  "pull_filters": [
+    {
+      "action": "ignore",
+      "text": "route "
+    }
+  ],
+  "routes": [],
+  "route_gateway": "",
+  "route_metric": 0,
+  "redirect_gateway": false,
+  "redirect_gateway_flags": [],
+  "redirect_private": false,
+  "block_ipv6": false,
+  "ping_interval": "",
+  "ping_restart": "",
+  "ping_restart_disabled": false,
+  "renegotiate_interval": "",
+  "renegotiate_disabled": false,
+  "renegotiate_bytes": 0,
+  "renegotiate_packets": 0,
+  "tls_timeout": "",
+  "handshake_window": "",
+  "explicit_exit_notify": 0,
+  "system": false,
+  "name": "",
+  "mtu": 1500,
+  "on_demand": false,
+
+  ... // Camps de NAT UDP
+
+  ... // Camps de connexió
+}
+```
+
+<Callout type="info">
+
+Pots ometre els claudàtors [] de la matriu JSON quan el contingut és un sol element.
+
+</Callout>
+
+## Camps [#fields]
+
+### mode
+
+Mode de sessió d’OpenVPN, un de `tls` o `static_key`.
+
+Per defecte s’utilitza `tls`.
+
+`static_key` és un mode obsolet d’OpenVPN sense canal de control TLS ni secret cap endavant.
+
+### server
+
+Adreça del servidor OpenVPN.
+
+Cal `server` o `servers`.
+
+Entra en conflicte amb `servers`.
+
+### server_port
+
+Port del servidor OpenVPN.
+
+Obligatori quan es defineix `server`.
+
+### servers
+
+Llista de servidors OpenVPN.
+
+El client prova els servidors per ordre i passa al següent quan una connexió falla.
+
+Cal `server` o `servers`.
+
+Entra en conflicte amb `server`.
+
+### servers.server
+
+**Obligatori**
+
+Adreça del servidor OpenVPN.
+
+### servers.server_port
+
+**Obligatori**
+
+Port del servidor OpenVPN.
+
+### servers.network
+
+Xarxa de transport d’OpenVPN per a aquest servidor, una de `udp` o `tcp`.
+
+Per defecte s’utilitza el `network` de nivell superior.
+
+### remote_random
+
+Fa aleatori l’ordre de `servers` abans de connectar-se.
+
+Desactivat per defecte.
+
+### network
+
+Xarxa de transport d’OpenVPN per defecte, una de `udp` o `tcp`.
+
+Per defecte s’utilitza `udp`.
+
+Aquest valor s’aplica a `server` i a les entrades de `servers` sense un `network` propi.
+
+### address
+
+Prefixos locals IPv4 i IPv6 del túnel.
+
+En mode `static_key` cal com a mínim una adreça. En mode TLS, aquestes
+adreces són opcionals i es poden substituir per les adreces rebudes del
+servidor.
+
+### peer_address
+
+Adreça IPv4 de l’igual del túnel i passarel·la VPN.
+
+Obligatori quan en mode `static_key` es configura un `address` IPv4.
+
+### peer_address_ipv6
+
+Adreça IPv6 de l’igual del túnel i passarel·la VPN.
+
+Obligatori quan en mode `static_key` es configura un `address` IPv6.
+
+### topology
+
+Topologia del túnel, una de `net30`, `p2p` o `subnet`.
+
+En mode TLS, si és buit, s’utilitza la topologia rebuda del servidor.
+
+### username
+
+Nom d’usuari per a l’autenticació d’OpenVPN amb nom d’usuari i contrasenya.
+
+Només disponible en mode TLS.
+
+### password
+
+Contrasenya per a l’autenticació d’OpenVPN amb nom d’usuari i contrasenya.
+
+### auth_retry
+
+Comportament després que falli l’autenticació amb nom d’usuari i contrasenya, un de `none`, `nointeract` o `interact`.
+
+Per defecte s’utilitza `none`, que tracta un error d’autenticació permanent com a definitiu.
+
+`nointeract` i `interact` permeten tornar a intentar l’autenticació.
+
+### static_challenge
+
+Text del repte estàtic que es mostra en sol·licitar una resposta d’autenticació.
+
+### static_challenge_echo
+
+Mostra la resposta al repte estàtic com a text pla.
+
+### static_key
+
+Contingut de la clau estàtica d’OpenVPN.
+
+Obligatori en mode `static_key`.
+
+Entra en conflicte amb `static_key_path`.
+
+### static_key_path
+
+Camí de la clau estàtica d’OpenVPN.
+
+Obligatori en mode `static_key` quan no es defineix `static_key`.
+
+Entra en conflicte amb `static_key`.
+
+### key_direction
+
+Direcció de la clau estàtica, una de `server` o `client`.
+
+Si és buit, la clau s’utilitza en les dues direccions. Només disponible en mode `static_key`.
+
+### tls
+
+Obligatori en mode TLS.
+
+Configuració TLS del canal de control d’OpenVPN.
+
+### tls.server_name
+
+Nom esperat del certificat del servidor.
+
+Si és buit, la verificació del nom del certificat està desactivada.
+
+### tls.server_name_type
+
+Camp del certificat que es compara amb `tls.server_name`, un de `subject`, `name` o `name-prefix`.
+
+Quan es defineix `tls.server_name`, per defecte s’utilitza `name`.
+
+`subject` coincideix amb el subjecte complet del certificat, `name` coincideix exactament amb el nom comú i `name-prefix` coincideix amb un prefix del nom comú.
+
+### tls.certificate
+
+Contingut del certificat de CA de confiança.
+
+Cal un de `tls.certificate`, `tls.certificate_path` o `tls.peer_fingerprint`.
+
+Entra en conflicte amb `tls.certificate_path`.
+
+### tls.certificate_path
+
+Camí del certificat de CA de confiança.
+
+Cal un de `tls.certificate`, `tls.certificate_path` o `tls.peer_fingerprint`.
+
+Entra en conflicte amb `tls.certificate`.
+
+### tls.client_certificate
+
+Contingut del certificat del client.
+
+Entra en conflicte amb `tls.client_certificate_path`.
+
+### tls.client_certificate_path
+
+Camí del certificat del client.
+
+Entra en conflicte amb `tls.client_certificate`.
+
+### tls.client_key
+
+Contingut de la clau privada del client.
+
+Entra en conflicte amb `tls.client_key_path`.
+
+### tls.client_key_path
+
+Camí de la clau privada del client.
+
+Entra en conflicte amb `tls.client_key`.
+
+El certificat i la clau del client han d’estar tots dos definits o tots dos buits.
+
+### tls.peer_fingerprint
+
+Empremtes SHA-256 permeses del certificat final del servidor.
+
+Cada empremta ha de tenir 64 caràcters hexadecimals en minúscula sense separadors.
+
+### tls.crl_path
+
+Camí d’una llista de revocació de certificats PEM o DER que s’utilitza per rebutjar els certificats de servidor revocats.
+
+Desactivat per defecte.
+
+### tls.remote_certificate_ku
+
+Màscares d’ús de clau requerides per al certificat del servidor, escrites com a valors hexadecimals en el format `remote-cert-ku` d’OpenVPN.
+
+El certificat ha de contenir tots els bits d’almenys una de les màscares configurades.
+
+Desactivat per defecte.
+
+### tls.remote_certificate_eku
+
+Ús estès de clau requerit per al certificat del servidor.
+
+S’accepten noms d’OpenSSL, identificadors d’objecte i els àlies `server` i `client`.
+
+Si es defineix, aquest camp substitueix la comprovació per defecte de `tls.remote_certificate_tls`.
+
+Entra en conflicte amb `tls.remote_certificate_tls` si es configura explícitament.
+
+### tls.remote_certificate_tls
+
+Comprovació del propòsit del certificat de l’igual, una de `server`, `client` o `none`.
+
+Per defecte s’utilitza `server`.
+
+`none` desactiva la comprovació del propòsit del certificat.
+
+Entra en conflicte amb `tls.remote_certificate_eku`.
+
+### tls.certificate_profile
+
+Perfil de certificats, un de `insecure`, `legacy`, `preferred` o `suiteb`.
+
+Per defecte s’utilitza `legacy`.
+
+`insecure` accepta cadenes de certificats signades amb MD5 i SHA-1 i claus antigues més petites, per compatibilitat amb iguals que no es poden actualitzar. Utilitza’l només quan l’igual no es pugui actualitzar. `legacy` accepta SHA-1 però rebutja les signatures MD5; `preferred` requereix signatures i claus més robustes.
+
+Quan se selecciona `suiteb`, si `tls.cipher` és buit, la llista de xifratges de TLS 1.2 utilitza per defecte les suites Suite B ECDHE-ECDSA AES-GCM, i si `tls.groups` és buit, els grups TLS per defecte són `secp256r1` i `secp384r1`.
+
+### tls.ns_certificate_type
+
+Comprovació obsoleta del tipus de certificat Netscape, una de `server` o `client`.
+
+Desactivat per defecte. Utilitza preferentment `tls.remote_certificate_tls`.
+
+### tls.version_min
+
+Versió mínima de TLS, una de `1.0`, `1.1`, `1.2` o `1.3`.
+
+Per defecte s’utilitza `1.2`.
+
+### tls.version_max
+
+Versió màxima de TLS, una de `1.0`, `1.1`, `1.2` o `1.3`.
+
+Per defecte s’utilitza la versió màxima admesa.
+
+El valor no pot ser inferior a `tls.version_min`.
+
+### tls.cipher
+
+Noms de suites de xifratge d’OpenSSL o IANA permesos per a TLS 1.2 i versions anteriors, separats per dos punts, com ara `ECDHE-ECDSA-AES256-GCM-SHA384` o `TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384`. L’ordre de la llista s’ignora.
+
+Si és buit, s’utilitzen les suites de xifratge TLS per defecte.
+
+### tls.groups
+
+Grups d’intercanvi de claus TLS separats per dos punts. L’ordre de la llista s’ignora.
+
+Els grups admesos són `X25519`, `X25519MLKEM768`, `secp256r1`, `secp384r1` i `secp521r1`, inclosos els seus àlies habituals d’OpenSSL i NIST. Els noms no distingeixen majúscules i minúscules.
+
+Si és buit, s’utilitzen els grups TLS per defecte.
+
+### tls.control_wrap
+
+Embolcall del canal de control d’OpenVPN.
+
+Equivalent a `tls-auth`, `tls-crypt` i `tls-crypt-v2` d’OpenVPN.
+
+Si és buit, està desactivat.
+
+### tls.control_wrap.type
+
+Tipus d’embolcall del canal de control, un de `tls_auth`, `tls_crypt` o `tls_crypt_v2`.
+
+### tls.control_wrap.key
+
+Contingut de la clau d’embolcall del canal de control.
+
+Entra en conflicte amb `tls.control_wrap.key_path`.
+
+### tls.control_wrap.key_path
+
+Camí de la clau d’embolcall del canal de control.
+
+Entra en conflicte amb `tls.control_wrap.key`.
+
+### tls.control_wrap.direction
+
+Direcció de la clau `tls-auth`, una de `server` o `client`.
+
+Només disponible quan `tls.control_wrap.type` és `tls_auth`. Si és buit, la clau s’utilitza en les dues direccions.
+
+### cipher
+
+Xifratge del canal de dades que s’utilitza en mode `static_key`.
+
+Si és buit, s’utilitza el valor per defecte de l’upstream per a claus estàtiques, `BF-CBC`. Els xifratges per a claus estàtiques inclouen `BF-CBC`,
+`CAST5-CBC`, `DES-CBC`, `DES-EDE-CBC`, `DES-EDE3-CBC`, les famílies AES-CBC,
+ARIA-CBC i Camellia-CBC, `SEED-CBC`, `SM4-CBC` i `NONE`.
+
+Només disponible en mode `static_key`.
+
+### data_ciphers
+
+Xifratges permesos per al canal de dades d’OpenVPN.
+
+Només disponible en mode TLS.
+
+Per defecte s’utilitzen `AES-256-GCM`, `AES-128-GCM` i `CHACHA20-POLY1305`.
+
+La família AES-GCM inclou `AES-192-GCM`. Els xifratges conservats inclouen les formes CBC, CFB i OFB d’AES, ARIA, Camellia, DES, Blowfish i CAST5, les formes CBC, CFB i OFB de SEED i SM4, i `NONE`. CFB i OFB només estan disponibles en mode TLS.
+
+### data_ciphers_fallback
+
+Xifratge del canal de dades per als iguals que no admeten la negociació de xifratges.
+
+Desactivat per defecte.
+
+Només disponible en mode TLS.
+
+### auth
+
+Resum d’autenticació del canal de dades d’OpenVPN.
+
+Per defecte s’utilitza `SHA1`. Només s’aplica als xifratges de dades no AEAD i a `tls_auth`.
+
+### mss_fix
+
+Mida màxima dels paquets UDP d’OpenVPN que s’utilitza per limitar l’MSS de les connexions TCP enviades a través del túnel.
+
+Si és buit, s’utilitza el valor per defecte de l’OpenVPN upstream: `fragment` si està configurat;
+altrament, `1492` per a l’MTU del túnel per defecte o l’MTU del túnel configurada.
+
+### mss_fix_disabled
+
+Desactiva la limitació de l’MSS, inclosa la limitació per defecte.
+
+Entra en conflicte amb `mss_fix` i `mss_fix_mode`.
+
+### mss_fix_mode
+
+Mode de càlcul de l’MSS d’OpenVPN per a un `mss_fix` explícit, un de `mtu` o `fixed`.
+
+Un valor buit utilitza el càlcul normal d’OpenVPN que té en compte l’encapsulació. `mtu` també té en compte les capçaleres IP exteriors i de transport UDP/TCP. `fixed` tracta `mss_fix` com la mida del paquet IPv4 interior.
+
+Requereix `mss_fix`.
+
+### fragment
+
+Mida màxima dels paquets UDP d’OpenVPN que s’utilitza per a la fragmentació del canal de dades d’OpenVPN.
+
+Desactivat amb `0`. Un valor diferent de zero ha de ser com a mínim `68`.
+
+Entra en conflicte amb el transport TCP.
+
+### replay_window
+
+Mida de la finestra antirepetició del canal de dades UDP. Per defecte s’utilitza `64`. El màxim és `65536`.
+
+### replay_window_time
+
+Durada de la finestra antirepetició del canal de dades UDP. Per defecte s’utilitza `15s` i el màxim és `10m`.
+
+El valor ha d’utilitzar segons sencers.
+
+### compression
+
+Mode d’entramat `compress` d’OpenVPN, un de `none`, `no`, `lz4`, `lz4-v2`, `stub`, `stub-v2`, `disabled` o `off`.
+
+Desactivat per defecte.
+
+### compression_lzo
+
+Mode `comp-lzo` d’OpenVPN, un de `none`, `no`, `yes`, `adaptive`, `asym`, `disabled` o `off`.
+
+Desactivat per defecte.
+
+### allow_compression
+
+Política per a la compressió que envia el servidor, una de `no`, `asym` o `yes`.
+
+Per defecte s’utilitza `no`, que només permet l’entramat stub de compressió. `asym` accepta paquets comprimits del servidor però no comprimeix els paquets sortints. `yes` és un àlies antic d’`asym`.
+
+Si s’estableix en `no`, entra en conflicte amb qualsevol compressió que no sigui de tipus stub activada mitjançant `compression` o `compression_lzo`.
+
+### route_no_pull
+
+Ignora les rutes, la configuració DNS i DHCP, les mètriques de ruta, `redirect-gateway`,
+`redirect-private`, `block-ipv6` i `block-outside-dns` que envia el servidor.
+
+Desactivat per defecte.
+
+### pull_filters
+
+Filtres ordenats per a les opcions que envia el servidor.
+
+S’aplica el primer filtre el `text` del qual és un prefix, amb distinció de majúscules i minúscules, de l’opció enviada completa. S’accepten les opcions que no coincideixen amb cap filtre.
+
+### pull_filters.action
+
+**Obligatori**
+
+Acció del filtre, una de `accept`, `ignore` o `reject`.
+
+`accept` aplica l’opció, `ignore` la descarta i `reject` finalitza la connexió.
+
+### pull_filters.text
+
+**Obligatori**
+
+Prefix, amb distinció de majúscules i minúscules, que es compara amb el nom i el valor de l’opció enviada.
+
+Per exemple, `route ` coincideix amb les opcions de ruta IPv4 enviades sense coincidir amb `route-gateway`.
+
+### routes
+
+Prefixos IPv4 i IPv6 que l’encaminament de sing-box prefereix per a aquest punt final OpenVPN.
+
+Aquestes rutes s’utilitzen a més de les rutes acceptades del servidor.
+
+### route_gateway
+
+Passarel·la IPv4 per a les rutes a través del punt final OpenVPN.
+
+Si és buit, s’utilitza la passarel·la VPN rebuda del servidor.
+
+### route_metric
+
+Mètrica per defecte per a les rutes a través del punt final OpenVPN.
+
+Amb `0` s’utilitza el valor per defecte de la plataforma.
+
+### redirect_gateway
+
+Prefereix el punt final OpenVPN per a totes les destinacions IPv4 a l’encaminament de sing-box.
+
+Desactivat per defecte.
+
+### redirect_gateway_flags
+
+Indicadors `redirect-gateway` d’OpenVPN.
+
+`!ipv4` desactiva la preferència IPv4, `def1` la representa amb dos prefixos `/1`
+i `ipv6` també prefereix els prefixos IPv6 específics de l’upstream.
+`local`, `autolocal`, `bypass-dhcp` i `bypass-dns` no tenen cap efecte.
+`block-local` no s’admet.
+
+Buit per defecte.
+
+### redirect_private
+
+Accepta `redirect_gateway_flags` sense afegir una preferència de ruta per defecte.
+
+Desactivat per defecte.
+
+### block_ipv6
+
+Rebutja localment el trànsit IPv6 en lloc d’enviar-lo a través de la VPN.
+
+Desactivat per defecte.
+
+### ping_interval
+
+Interval després del qual el client envia un ping pel canal de dades si no s’ha enviat cap paquet al servidor.
+
+Un valor `ping` d’OpenVPN enviat pel servidor substitueix aquest valor.
+
+El valor ha d’utilitzar segons sencers.
+
+Desactivat per defecte.
+
+### ping_restart
+
+Temps sense rebre cap paquet després del qual el client es torna a connectar al servidor.
+
+Un valor `ping-restart` d’OpenVPN enviat pel servidor substitueix aquest valor.
+
+El valor ha d’utilitzar segons sencers.
+
+Si és buit, per a les connexions UDP amb pull activat s’utilitza `120s` fins que el
+servidor n’envia un altre valor. Per a TCP no s’utilitza cap temps d’espera de recepció per defecte.
+
+### ping_restart_disabled
+
+Desactiva el temps d’espera inicial de pull UDP de `120s` i qualsevol temps d’espera de ping restart configurat localment.
+
+Entra en conflicte amb `ping_restart`.
+
+### renegotiate_interval
+
+Interval de renegociació TLS d’OpenVPN.
+
+Si és buit, s’utilitza el valor per defecte d’OpenVPN, `1h`.
+
+### renegotiate_disabled
+
+Desactiva la renegociació TLS basada en el temps, inclòs l’interval per defecte.
+
+Entra en conflicte amb `renegotiate_interval`.
+
+### renegotiate_bytes
+
+Renegocia les claus del canal de dades després d’aquest nombre de bytes. `0` utilitza el valor per defecte d’OpenVPN, que depèn del xifratge.
+
+### renegotiate_packets
+
+Renegocia les claus del canal de dades després d’aquest nombre de paquets. `0` utilitza el valor per defecte d’OpenVPN, que depèn del xifratge.
+
+### tls_timeout
+
+Temps d’espera inicial de retransmissió per als paquets de control TLS. Si és buit, s’utilitza el valor per defecte d’OpenVPN, `2s`.
+
+### handshake_window
+
+Temps màxim permès per a l’encaixada TLS inicial i cada renegociació. Si és buit, s’utilitza el valor per defecte d’OpenVPN, `1m`.
+
+### explicit_exit_notify
+
+Nombre de notificacions de sortida d’OpenVPN que s’envien en tancar una connexió UDP.
+
+Les notificacions s’envien amb un segon de separació. Desactivat amb `0`.
+
+### system
+
+Utilitza una interfície del sistema.
+
+Requereix privilegis i no pot entrar en conflicte amb les interfícies del sistema existents.
+
+Si està desactivat, sing-box utilitza la pila de xarxa interna.
+
+### name
+
+Nom personalitzat de la interfície del sistema.
+
+Per defecte s’utilitza un nom d’interfície `ovpn` generat automàticament.
+
+### mtu
+
+MTU de la interfície OpenVPN.
+
+Si és buit, s’utilitza `1500` fins que es rep una MTU enviada pel servidor.
+
+### on_demand
+
+<Callout type="info" title="Des de sing-box 1.15.0" />
+
+Permet desconnectar el punt final quan calgui.
+
+## Camps de NAT UDP [#udp-nat-fields]
+
+Consulta [Camps de NAT UDP](/configuration/shared/udp-nat/) per a més detalls.
+
+## Camps de connexió [#dial-fields]
+
+Consulta [Camps de connexió](/configuration/shared/dial/) per a més detalls.
+
+## Autenticació interactiva [#interactive-authentication]
+
+Utilitza `Eines` > `Punts finals` al tauler de sing-box o a qualsevol client gràfic de sing-box per autenticar i gestionar el punt final.

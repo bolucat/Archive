@@ -1,0 +1,36 @@
+---
+title: Unshare
+---
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Luo uusi verkon nimiavaruus ilman root-oikeuksia.
+
+<Callout type="info">
+
+Ilman root-oikeuksia toimiminen edellyttää, että ydin sallii etuoikeudettomien käyttäjänimiavaruuksien luomisen.
+
+</Callout>
+
+### Rakenne [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "unshare",
+      "tag": "",
+      "pid_file": ""
+    }
+  ]
+}
+```
+
+### Kentät [#fields]
+
+#### pid_file
+
+Jos asetettu, nimiavaruutta auki pitävän prosessin PID kirjoitetaan tähän polkuun.
+
+Nimiavaruuteen voidaan siirtyä komennolla `nsenter -t <pid> -n`, kun sing-box suoritetaan root-käyttäjänä,
+tai muuten komennolla `nsenter -t <pid> -U --preserve-credentials -n`.

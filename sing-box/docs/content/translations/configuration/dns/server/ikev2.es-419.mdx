@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="Desde sing-box 1.15.0" />
+
+### Estructura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Campos
+
+#### endpoint
+
+**Obligatorio**
+
+La etiqueta del [endpoint cliente IKEv2](/configuration/endpoint/ikev2-client/).
+
+Cada endpoint cliente solo puede usarlo un servidor DNS IKEv2.
+
+Las consultas DNS se envían a través del endpoint a los servidores DNS enviados por el servidor IKEv2. Las consultas de los dominios de DNS dividido enviados ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) siempre los usan.
+
+Los ajustes de DNS enviados no se instalan en el sistema operativo.
+
+#### accept_default_resolvers
+
+Usa los servidores DNS enviados como resolutores predeterminados cuando no se envía ningún dominio de DNS dividido.
+
+En caso contrario, las consultas fuera de los dominios de DNS dividido enviados devuelven `NXDOMAIN`.
+
+#### accept_search_domain
+
+Si se habilita, los dominios de DNS dividido enviados también se usan como dominios de búsqueda: las consultas de una sola etiqueta (por ejemplo, `intranet`) se reintentan con cada uno de ellos hasta que una se resuelva.
+
+Si todas las expansiones devuelven `NXDOMAIN`, la consulta original de una sola etiqueta sigue el comportamiento normal del resolutor predeterminado.
+
+### Ejemplo
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

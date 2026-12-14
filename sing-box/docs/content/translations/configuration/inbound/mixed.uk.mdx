@@ -1,0 +1,52 @@
+---
+title: Mixed
+---
+
+Вхідний `mixed` — це сервер socks4, socks4a, socks5 і http.
+
+### Структура [#structure]
+
+```json
+{
+  "type": "mixed",
+  "tag": "mixed-in",
+
+  ... // Поля прослуховування
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "set_system_proxy": false
+}
+```
+
+### Поля прослуховування [#listen-fields]
+
+Докладніше див. у розділі [Поля прослуховування](/configuration/shared/listen/).
+
+### Поля [#fields]
+
+#### users
+
+Користувачі SOCKS і HTTP.
+
+Якщо не задано, автентифікація не потрібна.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Підтримується лише в Linux, Android, Windows і macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+Для роботи на Android і платформах Apple без привілеїв використовуйте натомість tun.platform.http_proxy.
+
+</Callout>
+
+Автоматично налаштовувати системний проксі під час запуску й очищати налаштування під час зупинки.

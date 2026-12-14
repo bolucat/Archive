@@ -1,0 +1,43 @@
+---
+title: GeoIP
+---
+
+<Callout type="error" title="Uklonjeno u verziji sing-box 1.12.0">
+
+GeoIP je zastario u verziji sing-box 1.8.0 i uklonjen u verziji sing-box 1.12.0; provjerite [Migracija](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "route": {
+    "geoip": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### Polja [#fields]
+
+#### path
+
+Putanja do baze podataka sing-geoip.
+
+Ako je prazno, koristit će se `geoip.db`.
+
+#### download_url
+
+URL za preuzimanje baze podataka sing-geoip.
+
+Zadano je `https://github.com/SagerNet/sing-geoip/releases/latest/download/geoip.db`.
+
+#### download_detour
+
+Oznaka odlazne veze za preuzimanje baze podataka.
+
+Ako je prazno, koristit će se zadana odlazna veza.

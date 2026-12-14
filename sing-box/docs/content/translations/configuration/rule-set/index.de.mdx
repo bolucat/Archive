@@ -1,0 +1,181 @@
+---
+title: Regelsatz
+---
+
+<Callout type="info" title="Änderungen in sing-box 1.14.0">
+
+- ➕ [http_client](#http_client)
+- ⏳ [download_detour](#download_detour)
+- ⚠️ [tag](#tag)
+- ➕ [initial_path](#initial_path)
+
+</Callout>
+
+<Callout type="info" title="Änderungen in sing-box 1.10.0">
+
+➕ `type: inline`
+
+</Callout>
+
+### Struktur [#structure]
+
+<Tabs items={["Inline", "Lokale Datei", "Remote-Datei"]}>
+<Tab value="Inline">
+
+```json
+{
+  "type": "inline", // optional
+  "tag": "",
+  "rules": []
+}
+```
+
+</Tab>
+<Tab value="Lokale Datei">
+
+```json
+{
+  "type": "local",
+  "tag": "", // oder []
+  "format": "source", // oder binary
+  "path": ""
+}
+```
+
+</Tab>
+<Tab value="Remote-Datei">
+
+<Callout type="info">
+
+Remote-Regelsätze werden zwischengespeichert, wenn `experimental.cache_file.enabled` aktiviert ist.
+
+</Callout>
+
+```json
+{
+  "type": "remote",
+  "tag": "", // oder []
+  "format": "source", // oder binary
+  "url": "",
+  "initial_path": "",
+  "http_client": "", // oder {}
+  "update_interval": "",
+
+  // Veraltet
+
+  "download_detour": ""
+}
+```
+
+</Tab>
+</Tabs>
+
+### Felder [#fields]
+
+#### type
+
+**Erforderlich**
+
+Typ des Regelsatzes, `local` oder `remote`.
+
+#### tag
+
+**Erforderlich**
+
+Tag des Regelsatzes.
+
+<Callout type="info" title="Seit sing-box 1.14.0">
+
+`tag` akzeptiert auch eine Liste von Tags, um auf einmal mehrere Regelsätze zu definieren, die sich die übrigen Optionen teilen.
+
+Der Platzhalter `{tag}` in `path`, `url` oder `initial_path` wird durch den jeweiligen Tag ersetzt
+und ist erforderlich, wenn mehrere Tags gesetzt sind.
+
+Mehrere Tags sind nicht kombinierbar mit `type: inline`.
+
+</Callout>
+
+### Inline-Felder [#inline-fields]
+
+#### rules
+
+**Erforderlich**
+
+Liste von [Headless-Regeln](/configuration/rule-set/headless-rule/).
+
+### Lokale oder Remote-Felder [#local-or-remote-fields]
+
+#### format
+
+**Erforderlich**
+
+Format der Regelsatzdatei, `source` oder `binary`.
+
+Optional, wenn `path` oder `url` die Endung `json` oder `srs` hat.
+
+### Lokale Felder [#local-fields]
+
+#### path
+
+**Erforderlich**
+
+<Callout type="info">
+
+Die Datei wird bei Änderungen automatisch neu geladen.
+
+</Callout>
+
+Dateipfad des Regelsatzes.
+
+### Remote-Felder [#remote-fields]
+
+#### url
+
+**Erforderlich**
+
+Download-URL des Regelsatzes.
+
+#### initial_path
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+Dateipfad des anfänglichen Regelsatzinhalts.
+
+Wird beim Start verwendet, wenn kein zwischengespeicherter Regelsatz verfügbar ist.
+
+#### http_client
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+HTTP-Client zum Herunterladen des Regelsatzes.
+
+Details findest du unter [HTTP-Client-Felder](/configuration/shared/http-client/).
+
+Ist das Feld leer, wird der Standard-HTTP-Client verwendet: der durch
+[`default_http_client`](/configuration/route/#default_http_client) benannte oder der erste
+`http_clients`-Eintrag der obersten Ebene, wenn `default_http_client` leer ist.
+
+<Callout type="error" title="Impliziter Standard seit sing-box 1.14.0 veraltet">
+
+Ist weder `http_clients` noch `default_http_client` konfiguriert, wird ein impliziter HTTP-Client
+verwendet, der über das Standard-Outbound verbindet. Dieser implizite Standard ist
+seit sing-box 1.14.0 veraltet und wird in sing-box 1.16.0 entfernt; definiere
+stattdessen `http_clients`.
+
+</Callout>
+
+#### update_interval
+
+Aktualisierungsintervall des Regelsatzes.
+
+Ist das Feld leer, wird `1d` verwendet.
+
+#### download_detour
+
+<Callout type="error" title="Veraltet seit sing-box 1.14.0">
+
+`download_detour` ist seit sing-box 1.14.0 veraltet und wird in sing-box 1.16.0 entfernt; verwende stattdessen `http_client`.
+
+</Callout>
+
+Tag des Outbounds, über das der Regelsatz heruntergeladen wird.

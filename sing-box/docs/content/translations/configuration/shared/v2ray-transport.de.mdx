@@ -1,0 +1,245 @@
+---
+title: V2Ray-Transport
+---
+
+V2Ray-Transport ist eine Reihe privater, von v2ray erfundener Protokolle, die die Namen anderer Protokolle verwässert haben, etwa
+`trojan-grpc` in clash.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": ""
+}
+```
+
+Verfügbare Transports:
+
+* HTTP
+* WebSocket
+* QUIC
+* gRPC
+* HTTPUpgrade
+
+<Callout type="warn" title="Unterschiede zu v2ray-core">
+
+* Kein TCP-Transport; einfaches HTTP ist im HTTP-Transport aufgegangen.
+* Kein mKCP-Transport.
+* Kein DomainSocket-Transport.
+
+</Callout>
+
+<Callout type="info">
+
+Die JSON-Array-Klammern [] können weggelassen werden, wenn der Inhalt nur ein Element enthält
+
+</Callout>
+
+### HTTP
+
+```json
+{
+  "type": "http",
+  "host": [],
+  "path": "",
+  "method": "",
+  "headers": {},
+  "idle_timeout": "15s",
+  "ping_timeout": "15s"
+}
+```
+
+<Callout type="warn" title="Unterschiede zu v2ray-core">
+
+TLS ist nicht verpflichtend. Ist TLS nicht konfiguriert, wird unverschlüsseltes HTTP 1.1 verwendet.
+
+</Callout>
+
+#### host
+
+Liste der Host-Domains.
+
+Ist sie nicht leer, wählt der Client zufällig eine aus, und der Server prüft sie.
+
+#### path
+
+<Callout type="warn">
+
+Laut V2Ray-Dokumentation muss der Pfad zwischen Server und Client übereinstimmen,
+der tatsächliche Code erlaubt dem Client jedoch, beliebige Suffixe an den Pfad anzuhängen.
+sing-box verhält sich wie V2Ray, beachte aber, dass dieses Verhalten bei den Transports `WebSocket` und `HTTPUpgrade` nicht existiert.
+
+</Callout>
+
+Pfad der HTTP-Anfrage.
+
+Der Server prüft ihn.
+
+#### method
+
+Methode der HTTP-Anfrage.
+
+Ist der Wert nicht leer, prüft der Server ihn.
+
+#### headers
+
+Zusätzliche Header der HTTP-Anfrage.
+
+Ist der Wert nicht leer, schreibt der Server ihn in die Antwort.
+
+#### idle_timeout
+
+Im HTTP2-Server:
+
+Gibt die Zeit an, nach der inaktive Clients mit einem GOAWAY-Frame geschlossen werden. PING-Frames gelten nicht als Aktivität.
+
+Im HTTP2-Client:
+
+Gibt die Zeitspanne an, nach der eine Zustandsprüfung per Ping-Frame durchgeführt wird, wenn auf der Verbindung keine Frames
+empfangen wurden. Beachte, dass eine Ping-Antwort als empfangener Frame gilt; gibt es also keinen anderen
+Datenverkehr auf der Verbindung, wird die Prüfung in jedem Intervall ausgeführt. Ist der Wert null, wird keine Zustandsprüfung
+durchgeführt.
+
+Standardmäßig wird null verwendet.
+
+#### ping_timeout
+
+Im HTTP2-Client:
+
+Gibt die Wartezeit nach dem Senden eines PING-Frames an, innerhalb der eine Antwort eingehen muss.
+Geht innerhalb dieser Zeit keine Antwort auf den PING-Frame ein, wird die Verbindung geschlossen.
+Standardmäßig beträgt die Wartezeit 15 Sekunden.
+
+### WebSocket
+
+```json
+{
+  "type": "ws",
+  "path": "",
+  "headers": {},
+  "max_early_data": 0,
+  "early_data_header_name": ""
+}
+```
+
+#### path
+
+Pfad der HTTP-Anfrage.
+
+Der Server prüft ihn.
+
+#### headers
+
+Zusätzliche Header der HTTP-Anfrage.
+
+Ist der Wert nicht leer, schreibt der Server ihn in die Antwort.
+
+#### max_early_data
+
+Zulässige Nutzdatengröße in der Anfrage. Aktiviert, wenn ungleich null.
+
+#### early_data_header_name
+
+Early Data wird standardmäßig im Pfad statt im Header gesendet.
+
+Für Kompatibilität mit Xray-core setze dies auf `Sec-WebSocket-Protocol`.
+
+Muss mit dem Server übereinstimmen.
+
+### QUIC
+
+```json
+{
+  "type": "quic"
+}
+```
+
+<Callout type="warn" title="Unterschiede zu v2ray-core">
+
+Keine Unterstützung für zusätzliche Verschlüsselung:
+Das wäre im Grunde doppelte Verschlüsselung. Außerdem ist Xray-core hier nicht mit v2ray-core kompatibel.
+
+</Callout>
+
+### gRPC
+
+<Callout type="info">
+
+Standard-gRPC bietet gute Kompatibilität, aber schwache Leistung, und ist standardmäßig nicht enthalten; siehe [Installation](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+```json
+{
+  "type": "grpc",
+  "service_name": "TunService",
+  "idle_timeout": "15s",
+  "ping_timeout": "15s",
+  "permit_without_stream": false
+}
+```
+
+#### service_name
+
+Dienstname von gRPC.
+
+#### idle_timeout
+
+Im Standard-gRPC-Server/-Client:
+
+Stellt der Transport während dieser Zeitspanne keine Aktivität fest,
+sendet er einen Ping an den Client, um zu prüfen, ob die Verbindung noch aktiv ist.
+
+Im Default-gRPC-Server/-Client:
+
+Das Verhalten entspricht der entsprechenden Einstellung im HTTP-Transport.
+
+#### ping_timeout
+
+Im Standard-gRPC-Server/-Client:
+
+Timeout, während dessen der Client nach einer Keepalive-Prüfung auf Aktivität wartet.
+Wird keine Aktivität festgestellt, wird die Verbindung geschlossen.
+
+Im Default-gRPC-Server/-Client:
+
+Das Verhalten entspricht der entsprechenden Einstellung im HTTP-Transport.
+
+#### permit_without_stream
+
+Im Standard-gRPC-Client:
+
+Ist dies aktiviert, sendet der Client-Transport Keepalive-Pings auch ohne aktive Verbindungen.
+Ist es deaktiviert, werden ohne aktive Verbindungen `idle_timeout` und `ping_timeout` ignoriert und keine Keepalive-Pings
+gesendet.
+
+Standardmäßig deaktiviert.
+
+### HTTPUpgrade
+
+```json
+{
+  "type": "httpupgrade",
+  "host": "",
+  "path": "",
+  "headers": {}
+}
+```
+
+#### host
+
+Host-Domain.
+
+Ist der Wert nicht leer, prüft der Server ihn.
+
+#### path
+
+Pfad der HTTP-Anfrage.
+
+Der Server prüft ihn.
+
+#### headers
+
+Zusätzliche Header der HTTP-Anfrage.
+
+Ist der Wert nicht leer, schreibt der Server ihn in die Antwort.

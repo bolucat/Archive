@@ -1,0 +1,230 @@
+---
+title: Paket Yöneticisi
+---
+
+## Depodan Kurulum [#repository-installation]
+
+Güncellemeleri paket yöneticiniz aracılığıyla almak için resmî APT veya DNF deposunu kullanın.
+Aşağıdaki komutlar kararlı sürümü kurar. Başka bir dalı takip etmek için son kurulum komutunda `sing-box` yerine ilgili paketin adını yazın.
+
+| Paket | Sürümler |
+|---------|----------|
+| `sing-box` | `stable` dalındaki kararlı sürümler |
+| `sing-box-testing` | `testing` dalındaki geliştirme sürümleri (alfa, beta ve sürüm adayları dâhil) |
+| `sing-box-beta` | `stable` dalındaki ön sürümler |
+| `sing-box-oldstable` | Önceki kararlı dalın (`oldstable`) sürümleri (varsa) |
+
+<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tab value="Debian / APT">
+
+Sisteminizde `systemd-sysusers` yoksa sing-box 1.14’ü kurmadan önce `systemd-standalone-sysusers` paketini kurun.
+
+```bash
+sudo apt-get update &&
+sudo apt-get install ca-certificates curl &&
+sudo install -d -m 0755 /etc/apt/keyrings &&
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &&
+sudo apt-get install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 5">
+
+```bash
+sudo dnf install dnf5-plugins &&
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 4">
+
+```bash
+sudo dnf install dnf-plugins-core &&
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+Bu paketlerden yalnızca birini kurun. `sing-box-beta` paketinden geliştirme dalına geçmek için `/etc/sing-box/` dizinini yedekleyip sisteminize uygun komutu çalıştırın.
+
+- APT — `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
+- DNF — `sudo dnf swap sing-box-beta sing-box-testing`
+
+APT kullanıyorsanız `purge` komutunu kullanmayın. Sorulduğunda mevcut yapılandırma dosyasını koruyun.
+Geçişten sonra `/etc/sing-box/config.json` dosyasını kontrol edin. Hizmet geçişten önce çalışıyorsa `sudo systemctl restart sing-box` komutuyla yeniden başlatın.
+
+</Callout>
+
+## Elle Kurulum [#manual-installation]
+
+[Kurulum betiği][installer] paketi [GitHub Releases][releases] üzerinden indirir ve depo eklemeden kurar.
+Betik Debian tabanlı dağıtımları, RPM kullanan dağıtımları, Arch Linux, Alpine Linux ve OpenWrt sistemlerini (`opkg` veya `apk`) destekler.
+`sudo` kullanılamıyorsa betiği root olarak çalıştırın.
+
+En son kararlı sürümü kurmak için aşağıdaki komutu çalıştırın.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh
+```
+
+`--beta` seçeneği GitHub’daki sürüm listesinin ilk kaydını seçer. Bu, herhangi bir daldaki kararlı bir sürüm veya ön sürüm olabilir.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+```
+
+Belirli bir sürümü kurmak için sürüm numarasını başındaki `v` harfi olmadan belirtin. `1.14.9` yerine istediğiniz sürümün numarasını yazın.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+```
+
+## Yönetilen Kurulum [#managed-installation]
+
+<Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
+<Tab value="Linux">
+
+| Paket yöneticisi | Platform | Komut | Sürüm |
+|-----------------|----------|---------|---------|
+| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
+| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
+| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+
+</Tab>
+<Tab value="macOS">
+
+| Paket yöneticisi | Komut | Sürüm |
+|-----------------|---------|---------|
+| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+
+</Tab>
+<Tab value="Windows">
+
+| Paket yöneticisi | Komut | Sürüm |
+|-----------------|---------|---------|
+| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
+| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
+| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+
+</Tab>
+<Tab value="Android">
+
+| Paket yöneticisi | Komut | Sürüm |
+|-----------------|---------|---------|
+| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+
+</Tab>
+<Tab value="FreeBSD">
+
+| Paket yöneticisi | Komut | Sürüm |
+|-----------------|---------|---------|
+| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+
+</Tab>
+</Tabs>
+
+## Sorunlu Kaynaklar [#problematic-sources]
+
+Kurulu sürümü, Go araç zincirini ve derleme etiketlerini kontrol etmek için `sing-box version` komutunu çalıştırın.
+Paketleme sorunlarını ilgili paketin bakımını üstlenenlere bildirin.
+
+| Kaynak | Resmî sürümlerden farkları |
+|--------|------------------------------------|
+| [Alpine Linux][alpine] | NaiveProxy giden bağlantı desteği, CCM ve OCM içermez. |
+| [Termux][termux] | ACME ve Tailscale gibi bazı özellikleri içermez. |
+| [FreeBSD Ports][ports] | Varsayılan olarak yalnızca `with_quic` ve `with_utls` etkindir. |
+| [Chocolatey][choco] | En son kararlı sürümün gerisinde kalabilir. |
+
+Paket bakımcıları en son kararlı sürümü, desteklenen bir Go sürümünü, uygun `release/DEFAULT_BUILD_TAGS*` dosyasını ve `release/LDFLAGS` dosyasını kullanmalıdır.
+Derleme etiketlerini değiştirmek bazı özellikleri devre dışı bırakabilir veya performansı düşürebilir. Ayrıntılar için [Kaynaktan derleme](/installation/build-from-source/) bölümüne bakın.
+
+## Hizmet Yönetimi [#service-management]
+
+Resmî Linux paketlerinde `/etc/sing-box/config.json` dosyası örnek bir yapılandırma içerir.
+Hizmeti başlatmadan önce bu örneği kendi yapılandırmanızla değiştirin.
+
+<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
+<Tab value="systemd">
+
+Varsayılan [systemd][systemd] hizmeti `.json` uzantılı tüm dosyaları `/etc/sing-box/` dizininden yükler.
+Ayrı örnekler çalıştırmak için şablon birimini kullanın. Örneğin `sing-box@home` yalnızca `/etc/sing-box/home.json` dosyasını yükler.
+
+| İşlem | Komut |
+|-----------|---------|
+| Yapılandırmayı denetle | `sudo sing-box check -C /etc/sing-box` |
+| Açılışta başlatmayı etkinleştir | `sudo systemctl enable sing-box` |
+| Açılışta başlatmayı devre dışı bırak | `sudo systemctl disable sing-box` |
+| Başlat | `sudo systemctl start sing-box` |
+| Durdur | `sudo systemctl stop sing-box` |
+| Yapılandırmayı yeniden yükle | `sudo systemctl reload sing-box` |
+| Yeniden başlat | `sudo systemctl restart sing-box` |
+| Durumu göster | `sudo systemctl status sing-box` |
+| Günlükleri görüntüle | `sudo journalctl -u sing-box --output cat -e` |
+| Günlükleri takip et | `sudo journalctl -u sing-box --output cat -f` |
+
+</Tab>
+<Tab value="OpenRC">
+
+Alpine Linux’ta [OpenRC][openrc] varsayılan olarak yapılandırmayı `/etc/sing-box/` dizininden yükler.
+Farklı bir dosya veya dizin kullanmak için `SINGBOX_CONFIG` değişkenini `/etc/conf.d/sing-box` dosyasında ayarlayın.
+
+| İşlem | Komut |
+|-----------|---------|
+| Yapılandırmayı denetle | `rc-service sing-box checkconfig` |
+| Açılışta başlatmayı etkinleştir | `rc-update add sing-box default` |
+| Açılışta başlatmayı devre dışı bırak | `rc-update del sing-box default` |
+| Başlat | `rc-service sing-box start` |
+| Durdur | `rc-service sing-box stop` |
+| Yapılandırmayı yeniden yükle | `rc-service sing-box reload` |
+| Yeniden başlat | `rc-service sing-box restart` |
+
+</Tab>
+<Tab value="OpenWrt">
+
+[OpenWrt][openwrt-procd] üzerinde hizmet `/etc/config/sing-box` dosyasından yönetilir.
+`enabled` seçeneğinin değeri `1` olmalıdır. `conffile` seçeneğinin varsayılan değeri `/etc/sing-box/config.json` şeklindedir.
+
+| İşlem | Komut |
+|-----------|---------|
+| Açılışta başlatmayı etkinleştir | `/etc/init.d/sing-box enable` |
+| Açılışta başlatmayı devre dışı bırak | `/etc/init.d/sing-box disable` |
+| Başlat | `/etc/init.d/sing-box start` |
+| Durdur | `/etc/init.d/sing-box stop` |
+| Yeniden başlat | `/etc/init.d/sing-box restart` |
+| Günlükleri görüntüle | `logread -e sing-box` |
+| Günlükleri takip et | `logread -f -e sing-box` |
+
+</Tab>
+</Tabs>
+
+[installer]: https://sing-box.app/install.sh
+[releases]: https://github.com/SagerNet/sing-box/releases
+[alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+[arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+[nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+[brew]: https://formulae.brew.sh/formula/sing-box
+[choco]: https://community.chocolatey.org/packages/sing-box
+[scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+[winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+[termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
+[ports]: https://www.freshports.org/net/sing-box/
+[aosc]: https://packages.aosc.io/packages/sing-box
+[systemd]: https://systemd.io/
+[openrc]: https://github.com/OpenRC/openrc
+[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

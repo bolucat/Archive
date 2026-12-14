@@ -1,0 +1,43 @@
+---
+title: GeoIP
+---
+
+<Callout type="error" title="ลบออกใน sing-box 1.12.0">
+
+GeoIP เลิกใช้ใน sing-box 1.8.0 และถูกลบออกใน sing-box 1.12.0 ดู[การย้ายระบบ](/migration/#migrate-geoip-to-rule-sets)
+
+</Callout>
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "route": {
+    "geoip": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### ฟิลด์ [#fields]
+
+#### path
+
+พาธไปยังฐานข้อมูล sing-geoip
+
+จะใช้ `geoip.db` หากว่างเปล่า
+
+#### download_url
+
+URL ดาวน์โหลดของฐานข้อมูล sing-geoip
+
+ค่าเริ่มต้นคือ `https://github.com/SagerNet/sing-geoip/releases/latest/download/geoip.db`
+
+#### download_detour
+
+tag ของ outbound ที่ใช้ดาวน์โหลดฐานข้อมูล
+
+จะใช้ outbound เริ่มต้นหากว่างเปล่า

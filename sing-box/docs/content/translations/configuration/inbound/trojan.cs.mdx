@@ -1,0 +1,74 @@
+---
+title: Trojan
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-in",
+
+  ... // Pole naslouchání
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "tls": {},
+  "fallback": {
+    "server": "127.0.0.1",
+    "server_port": 8080
+  },
+  "fallback_for_alpn": {
+    "http/1.1": {
+      "server": "127.0.0.1",
+      "server_port": 8081
+    }
+  },
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Pole naslouchání [#listen-fields]
+
+Podrobnosti viz [Pole naslouchání](/configuration/shared/listen/).
+
+### Pole [#fields]
+
+#### users
+
+**Povinné**
+
+Uživatelé Trojan.
+
+#### tls
+
+Konfigurace TLS, viz [TLS](/configuration/shared/tls/#inbound).
+
+#### fallback
+
+<Callout type="error">
+
+Neexistují žádné důkazy, že by GFW detekoval a blokoval servery Trojan na základě HTTP odpovědí, a otevření standardního portu http/s na serveru je mnohem výraznějším příznakem.
+
+</Callout>
+
+Konfigurace záložního serveru. Zakázáno, pokud jsou `fallback` i `fallback_for_alpn` prázdné.
+
+#### fallback_for_alpn
+
+Konfigurace záložního serveru pro zadané ALPN.
+
+Pokud není prázdné, záložní požadavky TLS s ALPN, které není v této tabulce, budou odmítnuty.
+
+#### multiplex
+
+Podrobnosti viz [Multiplex](/configuration/shared/multiplex/#inbound).
+
+#### transport
+
+Konfigurace transportu V2Ray, viz [V2Ray Transport](/configuration/shared/v2ray-transport/).

@@ -1,0 +1,61 @@
+---
+title: AdGuard DNS Filtresi
+---
+
+sing-box, diğer projelerden gelen ve sing-box’a tam olarak çevrilemeyen bazı kural seti biçimlerini destekler; şu anda yalnızca AdGuard DNS Filtresi desteklenmektedir.
+
+Bu biçimler doğrudan kaynak biçimi olarak desteklenmez; bunun yerine bunları ikili kural setine dönüştürmeniz gerekir.
+
+## Dönüştürme [#convert]
+
+İkili kural setine dönüştürmek için `sing-box rule-set convert --type adguard [--output <dosya-adı>.srs] <dosya-adı>.txt` komutunu kullanın.
+
+## Performans [#performance]
+
+AdGuard tüm kuralları bellekte tutar ve sırayla eşleştirir; sing-box ise yüksek performansı ve daha az bellek kullanımını tercih eder.
+Bunun karşılığı olarak hangi kural öğesinin eşleştiğini bilemezsiniz.
+
+## Uyumluluk [#compatibility]
+
+[AdGuardSDNSFilter](https://github.com/AdguardTeam/AdGuardSDNSFilter) içindeki neredeyse tüm kurallar ve [adguard-filter-list](https://github.com/ppfeufer/adguard-filter-list) listesinde yer alan kural setlerindeki kurallar desteklenir.
+
+## Desteklenen biçimler [#supported-formats]
+
+### AdGuard Filtresi [#adguard-filter]
+
+#### Temel kural sözdizimi [#basic-rule-syntax]
+
+| Sözdizimi | Desteklenir |
+|-----------|-------------|
+| `@@`      | ✅ |
+| `\|\|`    | ✅ |
+| `\|`      | ✅ |
+| `^`       | ✅ |
+| `*`       | ✅ |
+
+#### Ana bilgisayar sözdizimi [#host-syntax]
+
+| Sözdizimi          | Örnek                    | Desteklenir   |
+|--------------------|--------------------------|---------------|
+| Şema               | `https://`               | ⚠️ Yoksayılır |
+| Alan Adı Ana Bilgisayarı | `example.org`      | ✅            |
+| IP Ana Bilgisayarı | `1.1.1.1`, `10.0.0.`     | ❌            |
+| Düzenli ifade             | `/regexp/`               | ✅            |
+| Bağlantı Noktası   | `example.org:80`         | ❌            |
+| Yol                | `example.org/path/ad.js` | ❌            |
+
+#### Değiştirici sözdizimi [#modifier-syntax]
+
+| Değiştirici           | Desteklenir   |
+|-----------------------|---------------|
+| `$important`          | ✅            |
+| `$dnsrewrite=0.0.0.0` | ⚠️ Yoksayılır |
+| Diğer değiştiriciler  | ❌            |
+
+### Hosts
+
+Yalnızca `0.0.0.0` IP adresine sahip öğeler kabul edilir.
+
+### Basit [#simple]
+
+Tüm kural satırları geçerli alan adları olduğunda bunlar satır satır basit alan adı kuralları olarak değerlendirilir ve hosts gibi yalnızca birebir aynı alan adıyla eşleşir.

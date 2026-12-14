@@ -1,0 +1,43 @@
+---
+title: HTTP2 өрістері
+---
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+### Құрылым [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### Өрістер [#fields]
+
+#### idle_timeout
+
+Go Duration пішіміндегі бос қосылымның күту уақыты.
+
+#### keep_alive_period
+
+Go Duration пішіміндегі keep-alive кезеңі.
+
+#### stream_receive_window
+
+HTTP2 ағын деңгейіндегі ағынды басқаруды қабылдау терезесінің өлшемі.
+
+Жад өлшемі пішімін қабылдайды, мысалы `"64 MB"`.
+
+#### connection_receive_window
+
+HTTP2 қосылым деңгейіндегі ағынды басқаруды қабылдау терезесінің өлшемі.
+
+Жад өлшемі пішімін қабылдайды, мысалы `"64 MB"`.
+
+#### max_concurrent_streams
+
+Бір қосылымдағы бір уақыттағы ағындардың ең үлкен саны.

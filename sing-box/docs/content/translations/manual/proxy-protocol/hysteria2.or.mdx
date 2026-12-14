@@ -1,0 +1,219 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2 ହେଉଛି QUIC ଉପରେ ଆଧାରିତ ଏକ ସରଳ, ଚୀନ୍-ନିର୍ମିତ ପ୍ରୋଟୋକଲ୍।
+ଏହାର ମୁଖ୍ୟ ବିଶେଷତା ହେଉଛି Brutal, ଏକ କଞ୍ଜେସନ୍ ନିୟନ୍ତ୍ରଣ ଆଲଗୋରିଦମ୍ ଯାହା
+ପ୍ୟାକେଟ୍ କ୍ଷତି ସତ୍ତ୍ୱେ ବ୍ୟବହାରକାରୀ-ନିର୍ଦ୍ଦିଷ୍ଟ ବ୍ୟାଣ୍ଡୱିଡ୍‌ଥ୍ ହାସଲ କରିବାକୁ ଚେଷ୍ଟା କରେ।
+
+<Callout type="warn">
+
+ଯଦିଓ GFW କ୍ୱଚିତ୍ UDP-ଆଧାରିତ ପ୍ରକ୍ସି ବ୍ଲକ୍ କରେ, ତଥାପି ଏପରି ପ୍ରୋଟୋକଲ୍‌ଗୁଡ଼ିକରେ TCP-ଆଧାରିତ ପ୍ରକ୍ସି ତୁଳନାରେ ଅଧିକ ସ୍ପଷ୍ଟ ବୈଶିଷ୍ଟ୍ୟ ରହିଥାଏ।
+
+</Callout>
+
+| ନିର୍ଦ୍ଦିଷ୍ଟକରଣ                                                                | ନିଷ୍କ୍ରିୟ ଚିହ୍ନଟ ପ୍ରତିରୋଧ | ସକ୍ରିୟ ପ୍ରୋବ୍ ପ୍ରତିରୋଧ |
+|---------------------------------------------------------------------------|---------------------------|-----------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️          | ✅      |
+
+## ପାସୱାର୍ଡ ଜେନେରେଟର୍ [#password-generator]
+
+<PasswordGenerator />
+
+## ଅଫିସିଆଲ୍ Hysteria ଠାରୁ ପାର୍ଥକ୍ୟ [#difference-from-official-hysteria]
+
+ଅଫିସିଆଲ୍ ପ୍ରୋଗ୍ରାମ୍ **userpass** ନାମକ ଏକ ପ୍ରମାଣୀକରଣ ପଦ୍ଧତି ସମର୍ଥନ କରେ,
+ଯାହା ପ୍ରକୃତରେ `<username>:<password>` ର ସଂଯୋଜନକୁ ପ୍ରକୃତ ପାସୱାର୍ଡ ଭାବରେ ବ୍ୟବହାର କରେ,
+ଯେତେବେଳେ କି sing-box ଏହି ଉପନାମ ପ୍ରଦାନ କରେ ନାହିଁ।
+ଅଫିସିଆଲ୍ ପ୍ରୋଗ୍ରାମ୍ ସହ sing-box ବ୍ୟବହାର କରିବା ପାଇଁ, ଆପଣଙ୍କୁ ସେହି ସଂଯୋଜନକୁ ପ୍ରକୃତ ପାସୱାର୍ଡ ଭାବରେ ପୂରଣ କରିବାକୁ ପଡ଼ିବ।
+
+## ସର୍ଭର ଉଦାହରଣ [#server-example]
+
+<Callout type="info">
+
+`up_mbps` ଓ `down_mbps` ମୂଲ୍ୟଗୁଡ଼ିକୁ ଆପଣଙ୍କ ସର୍ଭରର ପ୍ରକୃତ ବ୍ୟାଣ୍ଡୱିଡ୍‌ଥ୍ ସହ ବଦଳାନ୍ତୁ।
+
+</Callout>
+
+<Tabs items={["ସ୍ଥାନୀୟ ସାର୍ଟିଫିକେଟ୍ ସହ", "ACME ସହ", "ACME ଓ Cloudflare API ସହ"]}>
+<Tab value="ସ୍ଥାନୀୟ ସାର୍ଟିଫିକେଟ୍ ସହ">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME ସହ">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME ଓ Cloudflare API ସହ">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## କ୍ଲାଏଣ୍ଟ ଉଦାହରଣ [#client-example]
+
+<Callout type="info">
+
+`up_mbps` ଓ `down_mbps` ମୂଲ୍ୟଗୁଡ଼ିକୁ ଆପଣଙ୍କ କ୍ଲାଏଣ୍ଟର ପ୍ରକୃତ ବ୍ୟାଣ୍ଡୱିଡ୍‌ଥ୍ ସହ ବଦଳାନ୍ତୁ।
+
+</Callout>
+
+<Tabs items={["ବୈଧ ସାର୍ଟିଫିକେଟ୍ ସହ", "ସ୍ୱ-ସ୍ୱାକ୍ଷରିତ ସାର୍ଟିଫିକେଟ୍ ସହ", "ସାର୍ଟିଫିକେଟ୍ ଯାଞ୍ଚ ଅଣଦେଖା କରନ୍ତୁ"]}>
+<Tab value="ବୈଧ ସାର୍ଟିଫିକେଟ୍ ସହ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ସ୍ୱ-ସ୍ୱାକ୍ଷରିତ ସାର୍ଟିଫିକେଟ୍ ସହ">
+
+<Callout type="info" title="ଟିପ୍">
+
+କନଫିଗରେସନ୍ ଓ ସାର୍ଟିଫିକେଟ୍‌କୁ ଗୋଟିଏ ଫାଇଲ୍‌ରେ ମର୍ଜ କରିବା ପାଇଁ `sing-box merge` କମାଣ୍ଡ ବ୍ୟବହାର କରନ୍ତୁ।
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ସାର୍ଟିଫିକେଟ୍ ଯାଞ୍ଚ ଅଣଦେଖା କରନ୍ତୁ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

@@ -1,0 +1,25 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+### 結構
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-cert",
+  "endpoint": "ts-ep"
+}
+```
+
+### 欄位
+
+#### endpoint
+
+**必填**
+
+要重複使用的 [Tailscale 端點](/configuration/endpoint/tailscale/)的標籤。
+
+必須在 Tailscale 管理控制台中啟用 [MagicDNS 和 HTTPS](https://tailscale.com/kb/1153/enabling-https)。

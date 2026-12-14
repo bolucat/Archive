@@ -1,0 +1,32 @@
+---
+title: TCP Brutal
+---
+
+### Požadavky na server [#server-requirements]
+
+* Linux
+* nainstalovaný modul jádra s algoritmem řízení zahlcení `brutal`
+
+Podrobnosti viz [tcp-brutal](https://github.com/apernet/tcp-brutal).
+
+### Struktura [#structure]
+
+```json
+{
+  "enabled": true,
+  "up_mbps": 100,
+  "down_mbps": 100
+}
+```
+
+### Pole [#fields]
+
+#### enabled
+
+Povolí algoritmus řízení zahlcení TCP Brutal.
+
+#### up_mbps, down_mbps
+
+**Povinné**
+
+Šířka pásma pro odesílání a stahování v Mb/s.

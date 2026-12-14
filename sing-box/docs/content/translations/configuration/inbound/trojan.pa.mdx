@@ -1,0 +1,74 @@
+---
+title: Trojan
+---
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-in",
+
+  ... // ਲਿਸਨ ਫ਼ੀਲਡ
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "tls": {},
+  "fallback": {
+    "server": "127.0.0.1",
+    "server_port": 8080
+  },
+  "fallback_for_alpn": {
+    "http/1.1": {
+      "server": "127.0.0.1",
+      "server_port": 8081
+    }
+  },
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### ਲਿਸਨ ਫ਼ੀਲਡ [#listen-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [ਲਿਸਨ ਫ਼ੀਲਡ](/configuration/shared/listen/) ਦੇਖੋ।
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### users
+
+**ਲੋੜੀਂਦਾ**
+
+Trojan ਵਰਤੋਂਕਾਰ।
+
+#### tls
+
+TLS ਸੰਰਚਨਾ, [TLS](/configuration/shared/tls/#inbound) ਦੇਖੋ।
+
+#### fallback
+
+<Callout type="error">
+
+ਇਸ ਦਾ ਕੋਈ ਸਬੂਤ ਨਹੀਂ ਹੈ ਕਿ GFW HTTP ਜਵਾਬਾਂ ਦੇ ਆਧਾਰ 'ਤੇ Trojan ਸਰਵਰਾਂ ਦਾ ਪਤਾ ਲਗਾਉਂਦਾ ਅਤੇ ਬਲੌਕ ਕਰਦਾ ਹੈ, ਅਤੇ ਸਰਵਰ 'ਤੇ ਮਿਆਰੀ http/s ਪੋਰਟ ਖੋਲ੍ਹਣਾ ਕਿਤੇ ਵੱਡਾ ਸੰਕੇਤ ਹੈ।
+
+</Callout>
+
+ਫ਼ਾਲਬੈਕ ਸਰਵਰ ਸੰਰਚਨਾ। ਜੇ `fallback` ਅਤੇ `fallback_for_alpn` ਖਾਲੀ ਹੋਣ ਤਾਂ ਅਸਮਰੱਥ।
+
+#### fallback_for_alpn
+
+ਨਿਰਧਾਰਤ ALPN ਲਈ ਫ਼ਾਲਬੈਕ ਸਰਵਰ ਸੰਰਚਨਾ।
+
+ਜੇ ਖਾਲੀ ਨਾ ਹੋਵੇ, ਤਾਂ ਇਸ ਸਾਰਣੀ ਵਿੱਚ ਸ਼ਾਮਲ ਨਾ ਹੋਣ ਵਾਲੇ ALPN ਵਾਲੀਆਂ TLS ਫ਼ਾਲਬੈਕ ਬੇਨਤੀਆਂ ਅਸਵੀਕਾਰ ਕੀਤੀਆਂ ਜਾਣਗੀਆਂ।
+
+#### multiplex
+
+ਵੇਰਵਿਆਂ ਲਈ [ਮਲਟੀਪਲੈਕਸ](/configuration/shared/multiplex/#inbound) ਦੇਖੋ।
+
+#### transport
+
+V2Ray ਟਰਾਂਸਪੋਰਟ ਸੰਰਚਨਾ, [V2Ray ਟਰਾਂਸਪੋਰਟ](/configuration/shared/v2ray-transport/) ਦੇਖੋ।

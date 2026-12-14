@@ -1,0 +1,133 @@
+---
+title: CCM
+---
+
+<Callout type="error" title="Odstraněno v sing-box 1.14.10">
+
+Služba CCM byla odstraněna v sing-box 1.14.10. Toto použití nemá žádnou hodnotu; místo něj použijte ADE. Služba již delší dobu nemůže správně fungovat a představuje rizika.
+
+</Callout>
+
+Služba CCM (Claude Code Multiplexer) je multiplexovací služba, která vám umožňuje vzdáleně přistupovat k místnímu předplatnému Claude Code pomocí vlastních tokenů.
+
+Zajišťuje OAuth ověřování vůči rozhraní Claude API na vašem místním počítači, zatímco vzdálené instanci Claude Code umožňuje ověřovat se pomocí Auth tokenů přes proměnnou prostředí `ANTHROPIC_AUTH_TOKEN`.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "ccm",
+
+  ... // Pole naslouchání
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### Pole naslouchání [#listen-fields]
+
+Podrobnosti viz [Pole naslouchání](/configuration/shared/listen/).
+
+### Pole [#fields]
+
+#### credential_path
+
+Cesta k souboru s přihlašovacími údaji OAuth pro Claude Code.
+
+Pokud není zadána, použije se výchozí cesta:
+- `$CLAUDE_CONFIG_DIR/.credentials.json`, pokud je nastavena proměnná prostředí `CLAUDE_CONFIG_DIR`
+- `~/.claude/.credentials.json` v ostatních případech
+
+V macOS se přihlašovací údaje nejprve čtou ze systémové klíčenky a teprve pokud nejsou k dispozici, použije se soubor.
+
+Obnovené tokeny se automaticky zapisují zpět na stejné místo.
+
+#### usages_path
+
+Cesta k souboru pro ukládání agregovaných statistik využití API.
+
+Pokud není zadána, sledování využití je zakázáno.
+
+Při povolení služba sleduje a ukládá podrobné statistiky včetně:
+- Počtů požadavků
+- Spotřeby tokenů (vstupní, výstupní, čtení z mezipaměti, zápis do mezipaměti)
+- Vypočtených nákladů v USD na základě ceníku Claude API
+
+Statistiky jsou členěny podle modelu, kontextového okna (standardní 200k vs. prémiové 1M) a volitelně podle uživatele, pokud je povoleno ověřování.
+
+Soubor se statistikami se automaticky ukládá každou minutu a při ukončení služby.
+
+#### users
+
+Seznam oprávněných uživatelů pro ověřování tokenem.
+
+Pokud je prázdný, ověřování se nevyžaduje.
+
+Formát objektu:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+Pole objektu:
+
+- `name`: Identifikátor uživatelského jména pro účely sledování.
+- `token`: Bearer token pro ověřování. Claude Code se ověřuje nastavením proměnné prostředí `ANTHROPIC_AUTH_TOKEN` na hodnotu tokenu.
+
+#### headers
+
+Vlastní hlavičky HTTP odesílané do Claude API.
+
+Tyto hlavičky přepíší všechny existující hlavičky se stejným názvem.
+
+#### detour
+
+Značka odchozího spojení pro připojení k Claude API.
+
+#### tls
+
+Konfigurace TLS, viz [TLS](/configuration/shared/tls/#inbound).
+
+### Příklad [#example]
+
+#### Server [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ccm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./claude-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "ak-ccm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "ak-ccm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Klient [#client]
+
+```bash
+export ANTHROPIC_BASE_URL="http://127.0.0.1:8080"
+export ANTHROPIC_AUTH_TOKEN="ak-ccm-hello-world"
+
+claude
+```

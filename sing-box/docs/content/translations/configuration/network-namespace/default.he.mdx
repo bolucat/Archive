@@ -1,0 +1,29 @@
+---
+title: ברירת מחדל
+---
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+הצטרפות למרחב שמות רשת קיים.
+
+### מבנה [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "default", // אופציונלי
+      "tag": "",
+      "path": ""
+    }
+  ]
+}
+```
+
+### שדות [#fields]
+
+#### path
+
+**חובה**
+
+השם או הנתיב של מרחב שמות הרשת, לדוגמה `sing` או `/run/netns/sing`.

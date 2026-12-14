@@ -1,0 +1,216 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2 – QUIC негізіндегі қарапайым, Қытайда жасалған протокол.
+Басты ерекшелігі – пакет жоғалтуына қарамастан пайдаланушы белгілеген өткізу қабілетіне жетуге тырысатын Brutal кептелісті басқару алгоритмі.
+
+<Callout type="warn">
+
+GFW UDP негізіндегі проксилерді сирек бұғаттаса да, мұндай протоколдар шын мәнінде TCP негізіндегі проксилерге қарағанда әлдеқайда айқын белгілерге ие.
+
+</Callout>
+
+| Спецификация                                                              | Пассивті анықтауға төзімді | Белсенді зондтауға төзімді |
+|---------------------------------------------------------------------------|----------------------------|----------------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️                         | ✅                         |
+
+## Құпиясөз генераторы [#password-generator]
+
+<PasswordGenerator />
+
+## Ресми Hysteria бағдарламасынан айырмашылығы [#difference-from-official-hysteria]
+
+Ресми бағдарлама **userpass** деп аталатын аутентификация әдісін қолдайды, ол іс жүзінде `<пайдаланушы_аты>:<құпиясөз>` тіркесімін нақты құпиясөз ретінде пайдаланады, ал sing-box бұл бүркеншік атты ұсынбайды.
+sing-box бағдарламасын ресми бағдарламамен бірге пайдалану үшін нақты құпиясөз ретінде сол тіркесімді енгізу керек.
+
+## Сервер мысалы [#server-example]
+
+<Callout type="info">
+
+`up_mbps` және `down_mbps` мәндерін серверіңіздің нақты өткізу қабілетімен ауыстырыңыз.
+
+</Callout>
+
+<Tabs items={["Жергілікті сертификатпен", "ACME арқылы", "ACME және Cloudflare API арқылы"]}>
+<Tab value="Жергілікті сертификатпен">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME арқылы">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME және Cloudflare API арқылы">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Клиент мысалы [#client-example]
+
+<Callout type="info">
+
+`up_mbps` және `down_mbps` мәндерін клиентіңіздің нақты өткізу қабілетімен ауыстырыңыз.
+
+</Callout>
+
+<Tabs items={["Жарамды сертификатпен", "Өздігінен қол қойылған сертификатпен", "Сертификатты тексеруді елемеу"]}>
+<Tab value="Жарамды сертификатпен">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Өздігінен қол қойылған сертификатпен">
+
+<Callout type="info" title="Кеңес">
+
+Конфигурация мен сертификатты бір файлға біріктіру үшін `sing-box merge` командасын пайдаланыңыз.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Сертификатты тексеруді елемеу">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

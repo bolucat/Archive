@@ -1,0 +1,131 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.14.0">
+
+- ➕ [accept_search_domain](#accept_search_domain)
+
+</Callout>
+
+### מבנה [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "tag": "",
+
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### שדות [#fields]
+
+#### endpoint
+
+**חובה**
+
+‏tag של [נקודת קצה של Tailscale](/configuration/endpoint/tailscale/).
+
+#### accept_default_resolvers
+
+מציין אם יש לקבל את ה-resolvers של DNS המוגדרים כברירת מחדל עבור שאילתות גיבוי, בנוסף ל-MagicDNS.
+
+אם האפשרות אינה מופעלת, יוחזר `NXDOMAIN` עבור שאילתות של דומיינים שאינם של Tailscale.
+
+#### accept_search_domain
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+כאשר האפשרות מופעלת, שאילתות בעלות תווית אחת (לדוגמה, `my-device`) נשלחות שוב עם כל דומיין חיפוש של Tailscale עד שאחת מהן נפתרת.
+
+### דוגמאות [#examples]
+
+<Tabs items={["MagicDNS בלבד", "שימוש כשרת DNS כללי"]}>
+<Tab value="MagicDNS בלבד">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ts",
+        "action": "route",
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="שימוש כשרת DNS כללי">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

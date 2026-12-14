@@ -1,0 +1,295 @@
+---
+title: डायल फील्ड
+---
+
+<Callout type="info" title="sing-box 1.14.0 मधील बदल">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 मधील बदल">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 मधील बदल">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 मधील बदल">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### रचना [#structure]
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // किंवा {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // कालबाह्य
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+मजकुरात फक्त एकच आयटम असल्यास तुम्ही JSON Array [] टॅग वगळू शकता
+
+</Callout>
+
+### फील्ड [#fields]
+
+#### detour
+
+अपस्ट्रीम आउटबाउंडचा टॅग.
+
+सक्षम केल्यावर, इतर सर्व फील्ड दुर्लक्षित केली जातील.
+
+#### bind_interface
+
+बाइंड करण्यासाठी नेटवर्क इंटरफेस.
+
+#### inet4_bind_address
+
+बाइंड करण्यासाठी IPv4 ॲड्रेस.
+
+#### inet6_bind_address
+
+बाइंड करण्यासाठी IPv6 ॲड्रेस.
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+फक्त Linux वर समर्थित.
+
+</Callout>
+
+सोर्स ॲड्रेसशी बाइंड करताना पोर्ट राखीव ठेवू नका.
+
+संपूर्ण 4-टपल (सोर्स IP, सोर्स पोर्ट, गंतव्य IP, गंतव्य पोर्ट) अद्वितीय राहिल्यास यामुळे अनेक कनेक्शनसाठी तोच सोर्स पोर्ट पुन्हा वापरता येतो.
+
+#### routing_mark
+
+<Callout type="info">
+
+फक्त Linux वर समर्थित.
+
+</Callout>
+
+netfilter रूटिंग मार्क सेट करा.
+
+पूर्णांक (उदा. `1234`) आणि स्ट्रिंग हेक्साडेसिमल (उदा. `"0x1234"`) समर्थित आहेत.
+
+#### reuse_addr
+
+लिसनर ॲड्रेसचा पुनर्वापर करा.
+
+#### netns
+
+<Callout type="info">
+
+फक्त Linux वर समर्थित.
+
+</Callout>
+
+नेटवर्क नेमस्पेस, नाव किंवा पाथ सेट करा.
+
+sing-box 1.14.0 पासून, [नेटवर्क नेमस्पेस](/configuration/network-namespace/) चा टॅग देखील वापरता येतो.
+`unshare` नेटवर्क नेमस्पेसचा संदर्भ देणे टाळावे.
+
+#### connect_timeout
+
+कनेक्ट टाइमआउट, golang च्या Duration फॉरमॅटमध्ये.
+
+Duration स्ट्रिंग हा दशांश संख्यांचा चिन्हासह किंवा चिन्हाशिवाय क्रम असतो,
+ज्यामध्ये प्रत्येक संख्येसोबत पर्यायी अपूर्णांक आणि एकक सफिक्स असते,
+जसे की "300ms", "-1.5h" किंवा "2h45m".
+वैध वेळ एकके "ns", "us" (किंवा "µs"), "ms", "s", "m", "h" आहेत.
+
+#### tcp_fast_open
+
+TCP Fast Open सक्षम करा.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Go 1.21 आवश्यक आहे.
+
+</Callout>
+
+TCP Multi Path सक्षम करा.
+
+#### disable_tcp_keep_alive
+
+TCP keep alive अक्षम करा.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+डिफॉल्ट मूल्य `10m` वरून `5m` केले गेले.
+
+</Callout>
+
+TCP keep alive प्रारंभिक कालावधी.
+
+डिफॉल्टनुसार `5m` वापरला जाईल.
+
+#### tcp_keep_alive_interval
+
+TCP keep alive अंतर.
+
+डिफॉल्टनुसार `75s` वापरले जाईल.
+
+#### udp_fragment
+
+UDP फ्रॅगमेंटेशन सक्षम करा.
+
+#### domain_resolver
+
+<Callout type="warn">
+
+`outbound` DNS नियम आयटम कालबाह्य आहेत आणि sing-box 1.14.0 मध्ये काढून टाकले जातील, त्यामुळे sing-box 1.14.0 पासून सर्व्हर ॲड्रेसमध्ये डोमेन नाव वापरणाऱ्या आउटबाउंड/एंडपॉइंटसाठी हा आयटम आवश्यक असेल.
+
+</Callout>
+
+<Callout type="info">
+
+फक्त एकच DNS सर्व्हर कॉन्फिगर केलेला असताना `domain_resolver` किंवा `route.default_domain_resolver` पर्यायी आहे.
+
+</Callout>
+
+डोमेन नावे रिझॉल्व्ह करण्यासाठी वापरायचा डोमेन रिझॉल्व्हर सेट करा.
+
+हा पर्याय `action` फील्डशिवाय [route DNS नियम ॲक्शन](/configuration/dns/rule_action/#route) सारखाच फॉरमॅट वापरतो.
+
+हा पर्याय थेट स्ट्रिंग म्हणून सेट करणे या पर्यायाचा `server` सेट करण्यासारखे आहे.
+
+| आउटबाउंड/एंडपॉइंट | प्रभावित डोमेन         |
+|--------------------|--------------------------|
+| `direct`           | विनंतीतील डोमेन        | 
+| इतर             | सर्व्हर ॲड्रेसमधील डोमेन, ECH कॉन्फिग क्वेरीचे डोमेन |
+
+#### network_strategy
+
+<Callout type="info">
+
+फक्त `auto_detect_interface` सक्षम असलेल्या Android आणि Apple प्लॅटफॉर्मवरील ग्राफिकल क्लायंटमध्ये समर्थित.
+
+</Callout>
+
+नेटवर्क इंटरफेस निवडण्याचे धोरण.
+
+उपलब्ध मूल्ये :
+
+- `default` (डिफॉल्ट): डिफॉल्ट नेटवर्क किंवा `network_type` मध्ये नमूद नेटवर्कशी क्रमाने कनेक्ट करा.
+- `hybrid`: सर्व नेटवर्क किंवा `network_type` मध्ये नमूद नेटवर्कशी एकाच वेळी कनेक्ट करा.
+- `fallback`: डिफॉल्ट नेटवर्क किंवा `network_type` मध्ये नमूद पसंतीच्या नेटवर्कशी एकाच वेळी कनेक्ट करा, आणि अनुपलब्ध असल्यास किंवा टाइमआउट झाल्यावर फॉलबॅक नेटवर्क वापरून पहा.
+
+fallback साठी, पसंतीचे इंटरफेस अयशस्वी झाल्यास किंवा टाइमआउट झाल्यास,
+ते 15s च्या फास्ट फॉलबॅक स्थितीत जाते (सर्व पसंतीचे आणि फॉलबॅक नेटवर्क एकाच वेळी कनेक्ट करते),
+आणि पसंतीचे नेटवर्क पूर्ववत होताच लगेच बाहेर पडते.
+
+`bind_interface`, `inet4_bind_address` आणि `inet6_bind_address` सोबत विसंगत.
+
+#### network_type
+
+<Callout type="info">
+
+फक्त `auto_detect_interface` सक्षम असलेल्या Android आणि Apple प्लॅटफॉर्मवरील ग्राफिकल क्लायंटमध्ये समर्थित.
+
+</Callout>
+
+`default` किंवा `hybrid` नेटवर्क धोरण वापरताना वापरायचे नेटवर्क प्रकार किंवा
+`fallback` नेटवर्क धोरण वापरताना पसंतीचे नेटवर्क प्रकार.
+
+उपलब्ध मूल्ये : `wifi`, `cellular`, `ethernet`, `other`.
+
+डिफॉल्टनुसार डिव्हाइसचे डिफॉल्ट नेटवर्क वापरले जाते.
+
+#### fallback_network_type
+
+<Callout type="info">
+
+फक्त `auto_detect_interface` सक्षम असलेल्या Android आणि Apple प्लॅटफॉर्मवरील ग्राफिकल क्लायंटमध्ये समर्थित.
+
+</Callout>
+
+`fallback` नेटवर्क धोरण वापरताना पसंतीचे नेटवर्क अनुपलब्ध असल्यास किंवा टाइमआउट झाल्यावर फॉलबॅक नेटवर्क प्रकार.
+
+डिफॉल्टनुसार पसंतीचे वगळून इतर सर्व नेटवर्क वापरले जातात.
+
+#### fallback_delay
+
+<Callout type="info">
+
+फक्त `auto_detect_interface` सक्षम असलेल्या Android आणि Apple प्लॅटफॉर्मवरील ग्राफिकल क्लायंटमध्ये समर्थित.
+
+</Callout>
+
+RFC 6555 Fast Fallback कनेक्शन सुरू करण्यापूर्वी प्रतीक्षा करण्याचा कालावधी.
+
+`domain_strategy` साठी, IPv4/IPv6 चुकीचे कॉन्फिगर केलेले आहे असे मानून इतर प्रकारच्या ॲड्रेसवर
+फॉलबॅक करण्यापूर्वी कनेक्शन यशस्वी होण्याची प्रतीक्षा करण्याचा हा वेळ आहे.
+
+`network_strategy` साठी, इतर इंटरफेसवर फॉलबॅक करण्यापूर्वी कनेक्शन यशस्वी होण्याची
+प्रतीक्षा करण्याचा हा वेळ आहे.
+
+`domain_strategy` किंवा `network_strategy` सेट असेल तरच प्रभावी होते.
+
+डिफॉल्टनुसार `300ms` वापरले जाते.
+
+#### domain_strategy
+
+<Callout type="error" title="sing-box 1.12.0 मध्ये कालबाह्य">
+
+`domain_strategy` कालबाह्य आहे आणि sing-box 1.14.0 मध्ये काढून टाकले जाईल, [स्थलांतर](/migration/#migrate-outbound-domain-strategy-option-to-domain-resolver) पहा.
+
+</Callout>
+
+उपलब्ध मूल्ये : `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+सेट केल्यावर, कनेक्ट करण्यापूर्वी विनंती केलेले डोमेन नाव IP मध्ये रिझॉल्व्ह केले जाईल.
+
+| आउटबाउंड | प्रभावित डोमेन         |
+|----------|--------------------------|
+| `direct` | विनंतीतील डोमेन        |
+| इतर   | सर्व्हर ॲड्रेसमधील डोमेन |

@@ -1,0 +1,44 @@
+---
+title: JSON Schema
+---
+
+<Callout type="info" title="sing-box 1.14.0 以降" />
+
+sing-box は、設定ファイル用の JSON Schema Draft 2020-12 を提供しています。
+対応するエディタでは、これを補完と検証に使用できます。
+
+### 構造
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json"
+}
+```
+
+### フィールド
+
+#### $schema
+
+対応するエディタが使用するスキーマ URI です。
+
+このドキュメントとともに公開されているスキーマは、
+[sing-box.sagernet.org/schema.json](https://sing-box.sagernet.org/schema.json) で入手できます。
+
+### 生成
+
+インストールされているバイナリに合致するスキーマを生成するには、次のコマンドを使用します。
+
+```bash
+sing-box schema -o schema.json
+```
+
+`--output` を指定しない場合、スキーマは標準出力に書き込まれます。
+生成されるスキーマには、現在のビルドに含まれる機能が反映されます。
+
+その後、設定ファイルからローカルのスキーマを参照できます。
+
+```json
+{
+  "$schema": "./schema.json"
+}
+```

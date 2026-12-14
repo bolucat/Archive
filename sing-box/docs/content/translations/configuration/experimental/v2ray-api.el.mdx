@@ -1,0 +1,56 @@
+---
+title: V2Ray API
+---
+
+<Callout type="info">
+
+Το V2Ray API δεν περιλαμβάνεται από προεπιλογή· δείτε [Εγκατάσταση](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Δομή [#structure]
+
+```json
+{
+  "listen": "127.0.0.1:8080",
+  "stats": {
+    "enabled": true,
+    "inbounds": [
+      "socks-in"
+    ],
+    "outbounds": [
+      "proxy",
+      "direct"
+    ],
+    "users": [
+      "sekai"
+    ]
+  }
+}
+```
+
+### Πεδία [#fields]
+
+#### listen
+
+Διεύθυνση ακρόασης gRPC API. Αν είναι κενή, το V2Ray API απενεργοποιείται.
+
+#### stats
+
+Ρυθμίσεις υπηρεσίας στατιστικών κίνησης.
+
+#### stats.enabled
+
+Ενεργοποίηση της υπηρεσίας στατιστικών.
+
+#### stats.inbounds
+
+Λίστα εισερχόμενων (inbounds) για καταμέτρηση κίνησης.
+
+#### stats.outbounds
+
+Λίστα εξερχόμενων (outbounds) για καταμέτρηση κίνησης.
+
+#### stats.users
+
+Λίστα χρηστών για καταμέτρηση κίνησης.

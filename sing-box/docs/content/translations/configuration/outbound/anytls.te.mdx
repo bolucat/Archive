@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // డయల్ ఫీల్డ్‌లు
+}
+```
+
+### ఫీల్డ్‌లు [#fields]
+
+#### server
+
+**అవసరం**
+
+సర్వర్ అడ్రస్.
+
+#### server_port
+
+**అవసరం**
+
+సర్వర్ పోర్ట్.
+
+#### password
+
+**అవసరం**
+
+AnyTLS పాస్‌వర్డ్.
+
+#### idle_session_check_interval
+
+నిష్క్రియ సెషన్‌లను తనిఖీ చేసే విరామం. డిఫాల్ట్: 30s.
+
+#### idle_session_timeout
+
+తనిఖీలో, దీని కంటే ఎక్కువ కాలం నిష్క్రియంగా ఉన్న సెషన్‌లను మూసివేయండి. డిఫాల్ట్: 30s.
+
+#### min_idle_session
+
+తనిఖీలో, కనీసం మొదటి `n` నిష్క్రియ సెషన్‌లు తెరిచి ఉంచబడతాయి. డిఫాల్ట్ విలువ: `n`=0
+
+#### client_metadata
+
+[AnyTLS క్లయెంట్ మెటాడేటా](/manual/misc/anytls-client-metadata/) చూడండి.
+
+#### tls
+
+**అవసరం**
+
+TLS కాన్ఫిగరేషన్, [TLS](/configuration/shared/tls/#outbound) చూడండి.
+
+### డయల్ ఫీల్డ్‌లు [#dial-fields]
+
+వివరాల కోసం [డయల్ ఫీల్డ్‌లు](/configuration/shared/dial/) చూడండి.

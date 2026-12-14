@@ -1,0 +1,1686 @@
+---
+title: Migrasi
+---
+
+## 1.15.0
+
+### Pindahkan tindanan TUN [#migrate-tun-stack]
+
+Sejak 1.15.0, sing-tun menggunakan tindanan TCP/IP sendiri, dengan penambahbaikan ketara berbanding semua pelaksanaan
+sebelumnya dari segi prestasi puncak, kecekapan tenaga dan penggunaan memori.
+Alih keluar pilihan `stack` untuk menggunakannya.
+
+Pilihan `stack` telah ditamatkan dalam sing-box 1.15.0 dan akan dialih keluar dalam sing-box 1.17.0.
+
+[Tag binaan](/installation/build-from-source/#build-tags) `with_gvisor` tidak lagi disertakan secara lalai;
+mengkonfigurasi `gvisor` atau `mixed` tanpanya akan mencetuskan amaran penamatan dan beralih kepada tindanan TCP/IP sing-tun sendiri.
+
+<Tabs items={["Ditamatkan", "Selepas migrasi"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"],
+      "stack": "system"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Selepas migrasi">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.14.0
+
+### Pindahkan data klien kendiri macOS [#migrate-the-macos-standalone-client-data]
+
+Klien platform Apple telah berpindah ke akaun pembangun Apple baharu, jadi klien kendiri macOS
+ialah aplikasi baharu, dan profil serta tetapan tidak diwarisi.
+
+Sebelum memulakan sing-box 1.14.0-rc.2 atau lebih baharu, data tersebut boleh dipindahkan menggunakan arahan berikut:
+
+```bash
+mv ~/Library/Group\ Containers/287TTNZF8L.io.nekohasekai.sfavt \
+  ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+```
+
+Jika anda telah berpindah menggunakan versi lebih awal arahan ini dan gesaan kebenaran
+muncul semasa permulaan, jalankan arahan berikut dan mulakan semula aplikasi:
+
+```bash
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+tccutil reset All io.nekohasekai.sfamt.standalone
+```
+
+### Pindahkan ACME sebaris kepada penyedia sijil [#migrate-inline-acme-to-certificate-provider]
+
+Pilihan ACME sebaris dalam TLS telah ditamatkan dan boleh digantikan dengan penyedia sijil.
+
+Kebanyakan medan `tls.acme` boleh dipindahkan ke dalam penyedia sijil ACME tanpa perubahan.
+Lihat [ACME](/configuration/shared/certificate-provider/acme/) untuk medan yang baru ditambah dalam sing-box 1.14.0.
+
+<Callout type="info" title="Rujukan">
+
+[TLS](/configuration/shared/tls/#certificate_provider) /
+[Penyedia Sijil](/configuration/shared/certificate-provider/)
+
+</Callout>
+
+<Tabs items={["Ditamatkan", "Sebaris", "Dikongsi"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "acme": {
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Sebaris">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": {
+          "type": "acme",
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Dikongsi">
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "acme",
+      "tag": "my-cert",
+      "domain": ["example.com"],
+      "email": "admin@example.com"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": "my-cert"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+### Pindahkan medan penapis alamat kepada pemadanan respons [#migrate-address-filter-fields-to-response-matching]
+
+Medan Penapis Alamat lama (`ip_cidr`, `ip_is_private` tanpa `match_response`) dalam peraturan DNS telah ditamatkan,
+bersama-sama item peraturan DNS `rule_set_ip_cidr_accept_empty` lama. Peraturan DNS yang merujuk set peraturan
+yang hanya mengandungi item `ip_cidr` (contohnya, set peraturan GeoIP) tanpa `match_response` juga ditolak
+semasa permulaan apabila peraturan DNS menggunakan ciri yang ditambah dalam sing-box 1.14.0, seperti `evaluate`, `match_response`
+atau `ip_version`.
+
+Dalam sing-box 1.14.0, gunakan tindakan [`evaluate`](/configuration/dns/rule_action/#evaluate)
+untuk mendapatkan respons DNS, kemudian padankan dengannya secara eksplisit menggunakan `match_response`.
+
+<Callout type="info" title="Rujukan">
+
+[Peraturan DNS](/configuration/dns/rule/) /
+[Tindakan Peraturan DNS](/configuration/dns/rule_action/#evaluate)
+
+</Callout>
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "action": "evaluate",
+        "server": "remote"
+      },
+      {
+        "match_response": true,
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Pindahkan cache DNS bebas [#migrate-independent-dns-cache]
+
+`independent_cache` telah ditamatkan, alih keluar medan tersebut.
+
+<Callout type="info" title="Rujukan">
+
+[DNS](/configuration/dns/)
+
+</Callout>
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "dns": {
+    "independent_cache": true
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "dns": {}
+}
+```
+
+</Tab>
+</Tabs>
+
+### Pindahkan store_rdrc [#migrate-store_rdrc]
+
+`store_rdrc` telah ditamatkan dan boleh digantikan dengan `store_dns`,
+yang menyimpan keseluruhan cache DNS ke dalam fail cache.
+
+<Callout type="info" title="Rujukan">
+
+[Fail Cache](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_dns": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Perubahan tingkah laku ip_version dan query_type dalam peraturan DNS [#ip_version-and-query_type-behavior-changes-in-dns-rules]
+
+Dalam sing-box 1.14.0, tingkah laku
+[`ip_version`](/configuration/dns/rule/#ip_version) dan
+[`query_type`](/configuration/dns/rule/#query_type) dalam peraturan DNS, bersama-sama
+[`query_type`](/configuration/rule-set/headless-rule/#query_type) dalam
+set peraturan yang dirujuk, berubah dalam dua cara.
+
+Pertama, medan-medan ini kini turut berkuat kuasa apabila peraturan DNS dipadankan daripada
+resolusi domain dalaman yang tidak menyasarkan pelayan DNS tertentu, seperti
+tindakan peraturan penghalaan [`resolve`](/configuration/route/rule_action/#resolve)
+tanpa `server` ditetapkan.
+
+Kedua, menetapkan `ip_version` atau `query_type` dalam peraturan DNS, atau merujuk
+set peraturan yang mengandungi `query_type`, tidak lagi serasi dalam konfigurasi DNS
+yang sama dengan Medan Penapis Alamat lama dalam peraturan DNS, pilihan tindakan peraturan DNS
+`strategy` lama, atau item peraturan DNS `rule_set_ip_cidr_accept_empty`
+lama. Konfigurasi sedemikian akan ditolak semasa permulaan. Untuk menggabungkan
+medan-medan ini dengan penapisan berasaskan alamat, pindah kepada pemadanan respons melalui
+tindakan [`evaluate`](/configuration/dns/rule_action/#evaluate) dan
+[`match_response`](/configuration/dns/rule/#match_response), lihat
+[Pindahkan medan penapis alamat kepada pemadanan respons](#migrate-address-filter-fields-to-response-matching).
+
+<Callout type="info" title="Rujukan">
+
+[Peraturan DNS](/configuration/dns/rule/) /
+[Peraturan Tanpa Kepala](/configuration/rule-set/headless-rule/) /
+[Tindakan Peraturan Penghalaan](/configuration/route/rule_action/#resolve)
+
+</Callout>
+
+## 1.12.0
+
+### Pindah ke format pelayan DNS baharu [#migrate-to-new-dns-server-formats]
+
+Pelayan DNS telah difaktor semula untuk prestasi dan kebolehskalaan yang lebih baik.
+
+<Callout type="info" title="Rujukan">
+
+[Pelayan DNS](/configuration/dns/server/) /
+[Pelayan DNS Lama](/configuration/dns/server/legacy/)
+
+</Callout>
+
+<Tabs items={["Setempat", "TCP", "UDP", "TLS", "HTTPS", "QUIC", "HTTP3", "DHCP", "FakeIP", "RCode", "Pelayan dengan alamat domain", "Pelayan dengan strategi", "Pelayan dengan subnet klien"]}>
+<Tab value="Setempat">
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TCP">
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tcp://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tcp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="UDP">
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TLS">
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tls://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTPS">
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="QUIC">
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "quic://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "quic",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTP3">
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "h3://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DHCP">
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "dhcp://auto"
+      },
+      {
+        "address": "dhcp://en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+      },
+      {
+        "type": "dhcp",
+        "interface": "en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="FakeIP">
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "address": "fakeip",
+        "tag": "fakeip"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ],
+    "fakeip": {
+      "enabled": true,
+      "inet4_range": "198.18.0.0/15",
+      "inet6_range": "2001:2::/48"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "fakeip",
+        "tag": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="RCode">
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "rcode://refused"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "domain": [
+          "example.com"
+        ],
+        // peraturan lain
+
+        "action": "predefined",
+        "rcode": "REFUSED"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Pelayan dengan alamat domain">
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://dns.google/dns-query",
+        "address_resolver": "google"
+      },
+      {
+        "tag": "google",
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "dns.google",
+        "domain_resolver": "google"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Pelayan dengan strategi">
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1",
+        "strategy": "ipv4_only"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "strategy": "ipv4_only"
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Pelayan dengan subnet klien">
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### Pindahkan item peraturan DNS `outbound` kepada penyelesai nama domain [#migrate-outbound-dns-rule-items-to-domain-resolver]
+
+Peraturan DNS `outbound` lama telah ditamatkan dan boleh digantikan dengan pilihan penyelesai nama domain baharu.
+
+<Callout type="info" title="Rujukan">
+
+[Peraturan DNS](/configuration/dns/rule/#outbound) /
+[Medan Dail](/configuration/shared/dial/#domain_resolver) /
+[Penghalaan](/configuration/route/#default_domain_resolver)
+
+</Callout>
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local",
+        "tag": "local"
+      }
+    ],
+    "rules": [
+      {
+        "outbound": "any",
+        "server": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "rewrite_ttl": 60,
+        "client_subnet": "1.1.1.1"
+      },
+      // atau "domain_resolver": "local",
+    }
+  ],
+
+  // atau
+
+  "route": {
+    "default_domain_resolver": {
+      "server": "local",
+      "rewrite_ttl": 60,
+      "client_subnet": "1.1.1.1"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Pindahkan pilihan strategi domain sambungan keluar kepada penyelesai nama domain [#migrate-outbound-domain-strategy-option-to-domain-resolver]
+
+<Callout type="info" title="Rujukan">
+
+[Medan Dail](/configuration/shared/dial/#domain_strategy)
+
+</Callout>
+
+Pilihan `domain_strategy` dalam Medan Dail telah ditamatkan dan boleh digantikan dengan pilihan penyelesai nama domain baharu.
+
+Ambil perhatian bahawa disebabkan penggunaan Medan Dail oleh sesetengah pelayan DNS baharu yang diperkenalkan dalam sing-box 1.12,
+sesetengah orang tersilap menganggap `domain_strategy` adalah ciri yang sama seperti dalam pelayan DNS lama.
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_strategy": "prefer_ipv4",
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+ {
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "strategy": "prefer_ipv4"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.11.0
+
+### Pindahkan sambungan keluar khas lama kepada tindakan peraturan [#migrate-legacy-special-outbounds-to-rule-actions]
+
+Sambungan keluar khas lama telah ditamatkan dan boleh digantikan dengan tindakan peraturan.
+
+<Callout type="info" title="Rujukan">
+
+[Tindakan Peraturan](/configuration/route/rule_action/) /
+[Block](/configuration/outbound/block/) /
+[DNS](/configuration/outbound/dns/)
+
+</Callout>
+
+<Tabs items={["Block", "DNS"]}>
+<Tab value="Block">
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "block",
+      "tag": "block"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "outbound": "block"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "action": "reject"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DNS">
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "inbound": [
+    {
+      ...,
+
+      "sniff": true
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "dns",
+      "type": "dns"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "protocol": "dns",
+        "outbound": "dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### Pindahkan medan sambungan masuk lama kepada tindakan peraturan [#migrate-legacy-inbound-fields-to-rule-actions]
+
+Medan sambungan masuk telah ditamatkan dan boleh digantikan dengan tindakan peraturan.
+
+<Callout type="info" title="Rujukan">
+
+[Medan Dengar](/configuration/shared/listen/) /
+[Peraturan](/configuration/route/rule/) /
+[Tindakan Peraturan](/configuration/route/rule_action/) /
+[Peraturan DNS](/configuration/dns/rule/) /
+[Tindakan Peraturan DNS](/configuration/dns/rule_action/)
+
+</Callout>
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "sniff": true,
+      "sniff_timeout": "1s",
+      "domain_strategy": "prefer_ipv4"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "in"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": "in",
+        "action": "resolve",
+        "strategy": "prefer_ipv4"
+      },
+      {
+        "inbound": "in",
+        "action": "sniff",
+        "timeout": "1s"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Pindahkan medan penggantian destinasi kepada pilihan penghalaan [#migrate-destination-override-fields-to-route-options]
+
+Medan penggantian destinasi dalam sambungan keluar direct telah ditamatkan dan boleh digantikan dengan pilihan penghalaan.
+
+<Callout type="info" title="Rujukan">
+
+[Tindakan Peraturan](/configuration/route/rule_action/) /
+[Direct](/configuration/outbound/direct/)
+
+</Callout>
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "override_address": "1.1.1.1",
+      "override_port": 443
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "route-options", // atau route
+        "override_address": "1.1.1.1",
+        "override_port": 443
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Pindahkan sambungan keluar WireGuard kepada titik akhir [#migrate-wireguard-outbound-to-endpoint]
+
+Sambungan keluar WireGuard telah ditamatkan dan boleh digantikan dengan titik akhir.
+
+<Callout type="info" title="Rujukan">
+
+[Titik Akhir](/configuration/endpoint/) /
+[Titik Akhir WireGuard](/configuration/endpoint/wireguard/) /
+[Sambungan keluar WireGuard](/configuration/outbound/wireguard/)
+
+</Callout>
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "wireguard",
+      "tag": "wg-out",
+
+      "server": "127.0.0.1",
+      "server_port": 10001,
+      "system_interface": true,
+      "gso": true,
+      "interface_name": "wg0",
+      "local_address": [
+        "10.0.0.1/32"
+      ],
+      "private_key": "<private_key>",
+      "peer_public_key": "<peer_public_key>",
+      "pre_shared_key": "<pre_shared_key>",
+      "reserved": [0, 0, 0],
+      "mtu": 1408
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "wireguard",
+      "tag": "wg-ep",
+      "system": true,
+      "name": "wg0",
+      "mtu": 1408,
+      "address": [
+        "10.0.0.2/32"
+      ],
+      "private_key": "<private_key>",
+      "listen_port": 10000,
+      "peers": [
+        {
+          "address": "127.0.0.1",
+          "port": 10001,
+          "public_key": "<peer_public_key>",
+          "pre_shared_key": "<pre_shared_key>",
+          "allowed_ips": [
+            "0.0.0.0/0"
+          ],
+          "persistent_keepalive_interval": 30,
+          "reserved": [0, 0, 0]
+        }
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.10.0
+
+### Medan alamat TUN digabungkan [#tun-address-fields-are-merged]
+
+`inet4_address` dan `inet6_address` digabungkan ke dalam `address`,
+`inet4_route_address` dan `inet6_route_address` digabungkan ke dalam `route_address`,
+`inet4_route_exclude_address` dan `inet6_route_exclude_address` digabungkan ke dalam `route_exclude_address`.
+
+<Callout type="info" title="Rujukan">
+
+[TUN](/configuration/inbound/tun/)
+
+</Callout>
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "inet4_address": "172.19.0.1/30",
+      "inet6_address": "fdfe:dcba:9876::1/126",
+      "inet4_route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1"
+      ],
+      "inet6_route_address": [
+        "::/1",
+        "8000::/1"
+      ],
+      "inet4_route_exclude_address": [
+        "192.168.0.0/16"
+      ],
+      "inet6_route_exclude_address": [
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1",
+        "::/1",
+        "8000::/1"
+      ],
+      "route_exclude_address": [
+        "192.168.0.0/16",
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.9.5
+
+### Kemas kini Bundle Identifier dalam klien platform Apple [#bundle-identifier-updates-in-apple-platform-clients]
+
+Disebabkan masalah dengan akaun pembangun Apple lama kami,
+kami hanya boleh menukar Bundle Identifier untuk menyenaraikan semula aplikasi sing-box,
+yang bermakna data tidak akan diwarisi secara automatik.
+
+Untuk iOS, anda perlu membuat sandaran data lama anda sendiri (jika anda masih mempunyai akses kepadanya);
+untuk tvOS, anda perlu mengimport semula profil daripada iPhone atau iPad anda atau menciptanya secara manual;
+untuk macOS, anda boleh memindahkan folder data menggunakan arahan berikut:
+
+```bash
+cd ~/Library/Group\ Containers && \ 
+  mv group.io.nekohasekai.sfa group.io.nekohasekai.sfavt
+```
+
+## 1.9.0
+
+### Kemas kini tingkah laku `domain_suffix` [#domain_suffix-behavior-update]
+
+Sebelum sing-box 1.9.0, `domain_suffix` memadankan akhiran secara literal.
+
+sing-box 1.9.0 mengubah suai tingkah laku `domain_suffix`: Jika nilai peraturan diawali dengan `.`,
+tingkah lakunya tidak berubah, jika tidak, ia akan memadankan `(domain|.+\.domain)` sebagai ganti.
+
+### Kemas kini format `process_path` pada Windows [#process_path-format-update-on-windows]
+
+Peraturan `process_path` sing-box diwarisi daripada Clash,
+kod asal menggunakan format laluan sistem setempat (cth. `\Device\HarddiskVolume1\folder\program.exe`),
+tetapi apabila peranti mempunyai berbilang cakera, nombor siri HarddiskVolume tidak stabil.
+
+sing-box 1.9.0 menjadikan QueryFullProcessImageNameW mengeluarkan laluan Win32 (seperti `C:\folder\program.exe`),
+yang akan mengganggu kes penggunaan `process_path` sedia ada pada Windows.
+
+## 1.8.0
+
+### Pindahkan fail cache daripada Clash API kepada pilihan bebas [#migrate-cache-file-from-clash-api-to-independent-options]
+
+<Callout type="info" title="Rujukan">
+
+[Clash API](/configuration/experimental/clash-api/) /
+[Fail Cache](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "experimental": {
+    "clash_api": {
+      "cache_file": "cache.db", // nilai lalai
+      "cahce_id": "my_profile2",
+      "store_mode": true,
+      "store_selected": true,
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "experimental"  : {
+    "cache_file": {
+      "enabled": true,
+      "path": "cache.db", // nilai lalai
+      "cache_id": "my_profile2",
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Pindahkan GeoIP kepada set peraturan [#migrate-geoip-to-rule-sets]
+
+<Callout type="info" title="Rujukan">
+
+[GeoIP](/configuration/route/geoip/) /
+[Penghalaan](/configuration/route/) /
+[Peraturan Penghalaan](/configuration/route/rule/) /
+[Peraturan DNS](/configuration/dns/rule/) /
+[set peraturan](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+Arahan `sing-box geoip` boleh membantu anda menukar GeoIP tersuai kepada set peraturan.
+
+</Callout>
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geoip": "private",
+        "outbound": "direct"
+      },
+      {
+        "geoip": "cn",
+        "outbound": "direct"
+      },
+      {
+        "source_geoip": "cn",
+        "outbound": "block"
+      }
+    ],
+    "geoip": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-cn",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-us",
+        "rule_set_ipcidr_match_source": true,
+        "outbound": "block"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geoip-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs",
+        "download_detour": "proxy"
+      },
+      {
+        "tag": "geoip-us",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-us.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // diperlukan untuk menyimpan cache set peraturan
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Pindahkan Geosite kepada set peraturan [#migrate-geosite-to-rule-sets]
+
+<Callout type="info" title="Rujukan">
+
+[Geosite](/configuration/route/geosite/) /
+[Penghalaan](/configuration/route/) /
+[Peraturan Penghalaan](/configuration/route/rule/) /
+[Peraturan DNS](/configuration/dns/rule/) /
+[set peraturan](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+Arahan `sing-box geosite` boleh membantu anda menukar Geosite tersuai kepada set peraturan.
+
+</Callout>
+
+<Tabs items={["Ditamatkan", "Baharu"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geosite": "cn",
+        "outbound": "direct"
+      }
+    ],
+    "geosite": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Baharu">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "rule_set": "geosite-cn",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geosite-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // diperlukan untuk menyimpan cache set peraturan
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>

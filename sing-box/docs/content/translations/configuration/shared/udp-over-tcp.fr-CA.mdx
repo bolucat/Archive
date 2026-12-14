@@ -1,0 +1,90 @@
+---
+title: UDP over TCP
+---
+
+<Callout type="warn">
+
+Il s’agit d’un protocole propriétaire créé par SagerNet, qui ne fait pas partie de shadowsocks.
+
+</Callout>
+
+Le protocole UDP over TCP sert à transmettre des paquets UDP sur TCP.
+
+### Structure
+
+```json
+{
+  "enabled": true,
+  "version": 2
+}
+```
+
+<Callout type="info">
+
+La structure peut être remplacée par une valeur booléenne lorsque la version n’est pas indiquée.
+
+</Callout>
+
+### Champs [#fields]
+
+#### enabled
+
+Active le protocole UDP over TCP.
+
+#### version
+
+Version du protocole, `1` ou `2`.
+
+2 est utilisé par défaut.
+
+### Prise en charge par les applications [#application-support]
+
+| Projet       | UoT v1               | UoT v2               |
+|--------------|----------------------|----------------------|
+| sing-box     | v0 (2022/08/11)      | v1.2-beta9           |
+| Clash.Meta   | v1.12.0 (2022/07/02) | v1.14.3 (2023/03/31) |
+| Shadowrocket | v2.2.12 (2022/08/13) | /                    |
+
+### Détails du protocole [#protocol-details]
+
+#### Version 1 du protocole [#protocol-version-1]
+
+Le client demande l’adresse magique au protocole proxy de couche supérieure pour signaler la requête : `sp.udp-over-tcp.arpa`
+
+#### Format du flux [#stream-format]
+
+| ATYP | adresse  | port  | longueur | données  |
+|------|----------|-------|--------|----------|
+| u8   | variable | u16be | u16be    | variable |
+
+**ATYP / adresse / port** : utilise le format d’adresse SOCKS, mais avec des types d’adresse différents :
+
+| ATYP   | Type d’adresse |
+|--------|--------------|
+| `0x00` | Adresse IPv4   |
+| `0x01` | Adresse IPv6   |
+| `0x02` | Nom de domaine |
+
+#### Version 2 du protocole [#protocol-version-2]
+
+La version 2 du protocole utilise une nouvelle adresse magique : `sp.v2.udp-over-tcp.arpa`
+
+##### Format de la requête [#request-format]
+
+| isConnect | ATYP | adresse  | port  |
+|-----------|------|----------|-------|
+| u8        | u8   | variable | u16be |
+
+**isConnect** : définissez-le sur 1 pour indiquer que le flux utilise le format connect, ou sur 0 pour le désactiver.
+
+**ATYP / adresse / port** : destination de la requête, au format d’adresse SOCKS.
+
+##### Format du flux connect [#connect-stream-format]
+
+| longueur | données  |
+|--------|----------|
+| u16be    | variable |
+
+##### Format du flux non connect [#non-connect-stream-format]
+
+Identique au format du flux de la version 1 du protocole.

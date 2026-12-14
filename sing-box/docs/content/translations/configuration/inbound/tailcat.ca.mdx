@@ -1,0 +1,100 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="Des de sing-box 1.15.0" />
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-in",
+
+  "private_key": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "name": "",
+      "public_key": ""
+    }
+  ],
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Camps de connexió
+}
+```
+
+### Camps [#fields]
+
+#### private_key
+
+**Obligatori**
+
+Clau privada.
+
+Genera-la amb `sing-box generate tailcat-keypair`.
+
+#### pre_shared_key
+
+Clau precompartida.
+
+#### users
+
+Usuaris de Tailcat.
+
+Si és buit, no es verifiquen els clients.
+
+Per utilitzar un servidor DERP amb verificació de clients, defineix `verify_client_inbound` o `verify_client_key` al
+[servei DERP](/configuration/service/derp/#verify_client_inbound); els clients han d’utilitzar claus privades
+fixes.
+
+#### users.public_key
+
+**Obligatori**
+
+Clau pública del client.
+
+#### derp_map_url
+
+URL del [mapa DERP](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap).
+
+Per defecte s’utilitza `https://tailcat.dev/derpmap.json`.
+
+#### derp_region
+
+ID de la regió DERP al mapa DERP.
+
+Entra en conflicte amb `derp_servers`.
+
+#### derp_servers
+
+Servidors DERP personalitzats en format [DERPNode](https://pkg.go.dev/tailscale.com/tailcfg#DERPNode), amb
+noms de camp en snake_case.
+
+Entra en conflicte amb `derp_map_url` i `derp_region`.
+
+Definir un valor de la matriu com la cadena `__HOST__` equival a configurar:
+
+```json
+{ "host": __HOST__ }
+```
+
+#### http_client
+
+Client HTTP utilitzat per obtenir el mapa DERP.
+
+Consulta [Client HTTP](/configuration/shared/http-client/) per a més detalls.
+
+### Camps de connexió [#dial-fields]
+
+<Callout type="info">
+
+A les entrades Tailcat, els camps de connexió només controlen com es connecta als servidors DERP i no tenen res a veure amb les connexions reals.
+
+</Callout>
+
+Consulta [Camps de connexió](/configuration/shared/dial/) per a més detalls.

@@ -1,0 +1,156 @@
+---
+title: ACME
+---
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.14.0">
+
+- ➕ [account_key](#account_key)
+- ➕ [key_type](#key_type)
+- ➕ [profile](#profile)
+- ➕ [http_client](#http_client)
+
+</Callout>
+
+<Callout type="info">
+
+Απαιτείται η ετικέτα μεταγλώττισης `with_acme`.
+
+</Callout>
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "acme",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "default_server_name": "",
+  "email": "",
+  "provider": "",
+  "account_key": "",
+  "disable_http_challenge": false,
+  "disable_tls_alpn_challenge": false,
+  "alternative_http_port": 0,
+  "alternative_tls_port": 0,
+  "external_account": {
+    "key_id": "",
+    "mac_key": ""
+  },
+  "dns01_challenge": {},
+  "key_type": "",
+  "profile": "",
+  "http_client": "" // ή {}
+}
+```
+
+### Πεδία [#fields]
+
+#### domain
+
+**Υποχρεωτικό**
+
+Λίστα τομέων.
+
+#### data_directory
+
+Ο κατάλογος αποθήκευσης δεδομένων ACME.
+
+Αν είναι κενός, χρησιμοποιείται `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic`.
+
+#### default_server_name
+
+Όνομα διακομιστή που χρησιμοποιείται κατά την επιλογή πιστοποιητικού αν το πεδίο ServerName του ClientHello είναι κενό.
+
+#### email
+
+Η διεύθυνση email που χρησιμοποιείται κατά τη δημιουργία ή επιλογή υπάρχοντος λογαριασμού διακομιστή ACME.
+
+#### provider
+
+Ο πάροχος CA ACME προς χρήση.
+
+| Τιμή                     | Πάροχος       |
+|--------------------------|---------------|
+| `letsencrypt` (προεπιλογή)  | Let's Encrypt |
+| `zerossl`                | ZeroSSL       |
+| `https://...`            | Προσαρμοσμένος |
+
+Όταν το `provider` είναι `zerossl`, το sing-box θα ζητήσει αυτόματα διαπιστευτήρια ZeroSSL EAB αν έχει οριστεί το `email` και το `external_account` είναι κενό.
+
+Όταν το `provider` είναι `zerossl`, απαιτείται τουλάχιστον ένα από τα `external_account`, `email` ή `account_key`.
+
+#### account_key
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Το ιδιωτικό κλειδί κωδικοποιημένο σε PEM ενός υπάρχοντος λογαριασμού ACME.
+
+#### disable_http_challenge
+
+Απενεργοποίηση όλων των προκλήσεων HTTP.
+
+#### disable_tls_alpn_challenge
+
+Απενεργοποίηση όλων των προκλήσεων TLS-ALPN.
+
+#### alternative_http_port
+
+Η εναλλακτική θύρα για την πρόκληση ACME HTTP· αν δεν είναι κενή, χρησιμοποιείται αυτή η θύρα αντί της 80 για την εκκίνηση listener για την πρόκληση HTTP.
+
+#### alternative_tls_port
+
+Η εναλλακτική θύρα για την πρόκληση ACME TLS-ALPN· το σύστημα πρέπει να προωθεί τη θύρα 443 σε αυτήν τη θύρα για να επιτύχει η πρόκληση.
+
+#### external_account
+
+Το EAB (External Account Binding) περιέχει πληροφορίες απαραίτητες για τη σύνδεση ή αντιστοίχιση ενός λογαριασμού ACME με κάποιον άλλο λογαριασμό γνωστό στην CA.
+
+Οι συνδέσεις εξωτερικού λογαριασμού χρησιμοποιούνται για τη συσχέτιση ενός λογαριασμού ACME με υπάρχοντα λογαριασμό σε σύστημα εκτός ACME, όπως μια βάση δεδομένων πελατών της CA.
+
+Για την ενεργοποίηση σύνδεσης λογαριασμού ACME, η CA που λειτουργεί τον διακομιστή ACME πρέπει να παρέχει στο πρόγραμμα-πελάτη ACME ένα κλειδί MAC και ένα αναγνωριστικό κλειδιού, χρησιμοποιώντας κάποιον μηχανισμό εκτός ACME. §7.3.4
+
+#### external_account.key_id
+
+Το αναγνωριστικό κλειδιού.
+
+#### external_account.mac_key
+
+Το κλειδί MAC.
+
+#### dns01_challenge
+
+Πεδίο πρόκλησης ACME DNS01. Αν διαμορφωθεί, οι υπόλοιπες μέθοδοι πρόκλησης απενεργοποιούνται.
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία πρόκλησης DNS01](/configuration/shared/dns01_challenge/).
+
+#### key_type
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Ο τύπος ιδιωτικού κλειδιού που δημιουργείται για νέα πιστοποιητικά.
+
+| Τιμή      | Τύπος   |
+|-----------|---------|
+| `ed25519` | Ed25519 |
+| `p256`    | P-256   |
+| `p384`    | P-384   |
+| `rsa2048` | RSA     |
+| `rsa4096` | RSA     |
+
+#### profile
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Το προφίλ ACME που χρησιμοποιείται για την έκδοση πιστοποιητικών.
+
+Όταν είναι κενό και το `provider` είναι Let's Encrypt, χρησιμοποιείται αυτόματα `shortlived` αν οποιοσδήποτε τομέας είναι διεύθυνση IP.
+
+#### http_client
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Πρόγραμμα-πελάτης HTTP για όλα τα αιτήματα HTTP του παρόχου.
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία προγράμματος-πελάτη HTTP](/configuration/shared/http-client/).

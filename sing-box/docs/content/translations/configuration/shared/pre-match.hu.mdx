@@ -1,0 +1,88 @@
+---
+title: Előillesztés
+---
+
+<Callout type="info" title="Változások a sing-box 1.14.0 verziójában">
+
+- ⚠️ [route](#route)
+- ➕ [sniff](#sniff)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.13.0 verziójában">
+
+- ➕ [bypass](#bypass)
+
+</Callout>
+
+Az előillesztés (pre-match) olyan szabályillesztés, amely még a kapcsolat létrejötte előtt lefut.
+
+### Működése [#how-it-works]
+
+Amikor egy L3 inbound (TUN, WireGuard vagy Tailscale) csatlakozási kérést fogad, a kapcsolat még nem jött létre:
+TCP-kapcsolatoknál még nem áll rendelkezésre kapcsolatadat, míg UDP-kapcsolatoknál csak az első csomag érhető el.
+Ebben a fázisban a sing-box előillesztési (pre-match) módban futtatja az útválasztási szabályokat.
+
+Amikor egy szabály olyan műveletre illeszkedik, amely a rendelkezésre állónál több kapcsolatadatot igényel, az előillesztés annál a szabálynál megáll.
+
+### Támogatott műveletek [#supported-actions]
+
+#### reject
+
+Elutasítás TCP RST / ICMP unreachable válasszal.
+
+Részletekért lásd: [reject](/configuration/route/rule_action/#reject).
+
+#### route
+
+<Callout type="info" title="Változások a sing-box 1.14.0 verziójában">
+
+A sing-box 1.14.0 verziója óta a TCP- és UDP-kapcsolatok is továbbíthatók L3 szinten;
+korábban csak az ICMP-kapcsolatok voltak támogatottak.
+
+</Callout>
+
+Kapcsolatok közvetlen továbbítása L3 szinten a megadott outboundra,
+L3–L4 átalakítás nélkül.
+
+Támogatott célok:
+
+- ICMP-kapcsolatok: Direct és Bridge outboundok, valamint WireGuard / Tailscale endpointok.
+- TCP- és UDP-kapcsolatok: Bridge outboundok, valamint WireGuard / Tailscale endpointok.
+
+Az L3 továbbítás akkor is érvényesül, ha egyetlen szabály sem illeszkedik és az alapértelmezett outbound támogatott
+cél; outbound csoportoknál az aktuálisan kiválasztott outbound kerül felhasználásra.
+
+A FakeIP célokhoz az előillesztés során végrehajtott `resolve` művelet szükséges,
+különben a kapcsolatok elutasításra kerülnek.
+
+Részletekért lásd: [route](/configuration/route/rule_action/#route).
+
+#### sniff
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+UDP-kapcsolatok esetén a protokollészlelés az első csomagon lefut, és a szabályillesztés az észlelt metaadatokkal folytatódik.
+
+Ha az észlelőknek több adatra van szükségük (például töredezett QUIC Client Hello esetén), az előillesztés annál a szabálynál megáll.
+
+TCP-kapcsolatok esetén az előillesztés mindig megáll annál a szabálynál.
+
+Részletekért lásd: [sniff](/configuration/route/rule_action/#sniff).
+
+#### bypass
+
+<Callout type="info">
+
+Csak Linux rendszeren támogatott, engedélyezett `auto_redirect` mellett.
+
+</Callout>
+
+A sing-box kikerülése és közvetlen csatlakozás kernelszinten.
+
+Ha az `outbound` nincs megadva, a szabály csak az automatikus átirányításból származó előillesztésben illeszkedik,
+és más kontextusokban kihagyásra kerül.
+
+Minden más kontextusban az `outbound` mezővel ellátott bypass úgy viselkedik, mint a `route` művelet.
+
+Részletekért lásd: [bypass](/configuration/route/rule_action/#bypass).

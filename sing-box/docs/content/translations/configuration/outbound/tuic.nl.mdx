@@ -1,0 +1,124 @@
+---
+title: TUIC
+---
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "2DD61D93-75D8-4DA4-AC0E-6AECE7EAC365",
+  "password": "hello",
+  "congestion_control": "cubic",
+  "udp_relay_mode": "native",
+  "udp_over_stream": false,
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "network": "tcp",
+  "tls": {},
+
+  ... // QUIC-velden
+
+  ... // Verbindingsvelden
+}
+```
+
+### Velden [#fields]
+
+#### server
+
+**Vereist**
+
+Het serveradres.
+
+#### server_port
+
+**Vereist**
+
+De serverpoort.
+
+#### uuid
+
+**Vereist**
+
+UUID van de TUIC-gebruiker.
+
+#### password
+
+Wachtwoord van de TUIC-gebruiker.
+
+#### congestion_control
+
+QUIC-algoritme voor congestiebeheer.
+
+Een van: `cubic`, `new_reno`, `bbr`
+
+Standaard wordt `cubic` gebruikt.
+
+#### udp_relay_mode
+
+Doorgiftemodus voor UDP-pakketten.
+
+| Modus  | Beschrijving                                                                         |
+|:-------|:-------------------------------------------------------------------------|
+| native | native UDP-eigenschappen                                                             |
+| quic   | verliesvrije UDP-doorgifte via QUIC-streams, met extra overhead                      |
+
+Standaard wordt `native` gebruikt.
+
+Conflicteert met `udp_over_stream`.
+
+#### udp_over_stream
+
+Dit is de TUIC-versie van het [UDP over TCP-protocol](/configuration/shared/udp-over-tcp/), bedoeld om een UDP-doorgiftemodus
+op basis van QUIC-streams te bieden die TUIC zelf niet heeft. Omdat het een aanvullend protocol is, moet je als server sing-box of
+een ander programma gebruiken dat met het protocol compatibel is.
+
+Deze modus heeft geen positief effect in een gewoon UDP-proxyscenario en moet alleen worden gebruikt om streaming-UDP-verkeer
+door te geven (in feite QUIC-streams).
+
+Conflicteert met `udp_relay_mode`.
+
+#### zero_rtt_handshake
+
+Schakel de 0-RTT-QUIC-verbindingshandshake aan de clientzijde in.  
+Dit heeft weinig invloed op de prestaties, omdat het protocol volledig gemultiplext is.  
+
+<Callout type="warn">
+
+Het wordt sterk aangeraden dit uit te schakelen, omdat het kwetsbaar is voor replay-aanvallen.
+Zie [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones)
+
+</Callout>
+
+#### heartbeat
+
+Interval voor het verzenden van heartbeatpakketten om de verbinding actief te houden.
+
+Standaard wordt `10s` gebruikt.
+
+#### network
+
+Ingeschakeld netwerk.
+
+Een van `tcp` `udp`.
+
+Standaard zijn beide ingeschakeld.
+
+#### tls
+
+**Vereist**
+
+TLS-configuratie, zie [TLS](/configuration/shared/tls/#outbound).
+
+### QUIC-velden [#quic-fields]
+
+Zie [QUIC-velden](/configuration/shared/quic/) voor meer informatie.
+
+### Verbindingsvelden [#dial-fields]
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor meer informatie.

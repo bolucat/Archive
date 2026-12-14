@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="Depuis sing-box 1.14.0" />
+
+### Structure
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // Champs de connexion
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+`*.local.` et les zones inverses de liaison locale IPv4/IPv6 sont également résolues par le serveur [Local](/configuration/dns/server/local/).
+
+</Callout>
+
+### Champs [#fields]
+
+#### interface
+
+Liste des noms d’interfaces réseau sur lesquelles envoyer les requêtes mDNS.
+
+Si ce champ est vide, toutes les interfaces actives, compatibles multidiffusion et autres que de bouclage sont utilisées.
+
+### Champs de connexion [#dial-fields]
+
+Voir [Champs de connexion](/configuration/shared/dial/) pour plus de détails.

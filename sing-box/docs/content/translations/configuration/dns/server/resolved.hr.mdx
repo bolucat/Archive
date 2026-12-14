@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### Polja
+
+#### service
+
+**Obavezno**
+
+Oznaka [usluge Resolved](/configuration/service/resolved/).
+
+#### accept_default_resolvers
+
+Određuje treba li, uz podudarne domene, prihvatiti zadane DNS razrješivače za zamjenske upite.
+
+Konkretno, zadani DNS razrješivači su DNS poslužitelji kojima je postavljeno `SetLinkDefaultRoute` ili `SetLinkDomains ~.`.
+
+Ako nije omogućeno, za zahtjeve koji se ne podudaraju s domenama pretraživanja ili podudaranja vraća se `NXDOMAIN`.
+
+### Primjeri
+
+<Tabs items={["Samo split DNS", "Korištenje kao globalni DNS"]}>
+<Tab value="Samo split DNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Korištenje kao globalni DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

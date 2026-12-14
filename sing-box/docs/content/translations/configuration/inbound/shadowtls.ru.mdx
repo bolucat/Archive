@@ -1,0 +1,107 @@
+---
+title: ShadowTLS
+---
+
+<Callout type="info" title="Изменения в sing-box 1.12.0">
+
+- ➕ [wildcard_sni](#wildcard_sni)
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-in",
+
+  ... // Поля прослушивания
+
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "handshake": {
+    "server": "google.com",
+    "server_port": 443,
+    
+    ... // Поля подключения
+  },
+  "handshake_for_server_name": {
+    "example.com": {
+      "server": "example.com",
+      "server_port": 443,
+
+      ... // Поля подключения
+    }
+  },
+  "strict_mode": false,
+  "wildcard_sni": ""
+}
+```
+
+### Поля прослушивания [#listen-fields]
+
+Подробнее см. в разделе [Поля прослушивания](/configuration/shared/listen/).
+
+### Поля [#fields]
+
+#### version
+
+Версия протокола ShadowTLS.
+
+| Значение          | Версия протокола                                                                        |
+|---------------|-----------------------------------------------------------------------------------------|
+| `1` (по умолчанию) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2`           | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3`           | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+Пароль ShadowTLS.
+
+Доступно только в протоколе ShadowTLS 2.
+
+#### users
+
+Пользователи ShadowTLS.
+
+Доступно только в протоколе ShadowTLS 3.
+
+#### handshake
+
+**Обязательно**
+
+Если `wildcard_sni` имеет значение `all`, адрес сервера необязателен.
+
+Адрес сервера рукопожатия и [поля подключения](/configuration/shared/dial/).
+
+#### handshake_for_server_name
+
+Адрес сервера рукопожатия и [поля подключения](/configuration/shared/dial/) для конкретного имени сервера.
+
+Доступно только в протоколе ShadowTLS 2/3.
+
+#### strict_mode
+
+Строгий режим ShadowTLS.
+
+Доступно только в протоколе ShadowTLS 3.
+
+#### wildcard_sni
+
+Режим SNI с подстановочными знаками ShadowTLS.
+
+Доступные значения:
+
+* `off`: (по умолчанию) отключено.
+* `authed`: для аутентифицированных соединений адрес назначения перезаписывается на `(servername):443`
+* `all`: для всех соединений адрес назначения перезаписывается на `(servername):443`
+
+Кроме того, это не затрагивает соединения, соответствующие `handshake_for_server_name`.
+
+Доступно только в протоколе ShadowTLS 3.

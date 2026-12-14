@@ -1,0 +1,341 @@
+---
+title: Acció de regla DNS
+---
+
+<Callout type="info" title="Canvis a sing-box 1.14.0">
+
+- ⏳ [strategy](#strategy)
+- ➕ [evaluate](#evaluate)
+- ➕ [respond](#respond)
+- ➕ [disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [timeout](#timeout)
+- ➕ [race](#race)
+- ➕ [speculative](#speculative)
+- ➕ [remove_client_subnet](#remove_client_subnet)
+
+</Callout>
+
+<Callout type="info" title="Canvis a sing-box 1.12.0">
+
+- ➕ [strategy](#strategy)
+- ➕ [predefined](#predefined)
+
+</Callout>
+
+### Estructura [#structure]
+
+```json
+{
+  "action": "",
+  "race": false,
+
+  ... // Camps de l’acció
+}
+```
+
+#### action
+
+L’acció a executar. Per defecte s’utilitza `route`.
+
+#### race
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Només disponible amb les accions `route`, `respond`, `reject` i `predefined`.
+
+Requereix [`match_response`](/configuration/dns/rule/#match_response) (en regles lògiques, dins les subregles).
+En conflicte amb `speculative`.
+
+Per defecte, les regles s’avaluen una darrere l’altra en l’ordre llistat: una regla amb `match_response`
+espera les respostes a què fa referència i no s’avalua cap regla posterior fins que no s’ha resolt.
+
+Una regla amb `race` activat no bloqueja aquest ordre: la comprovació de regles continua més enllà mentre les
+respostes referenciades encara estan pendents, de manera que l’avaluació de les regles `race` s’executa en paral·lel — entre elles
+i amb les regles posteriors. Cada regla `race` s’avalua tan bon punt les seves respostes referenciades
+estan disponibles, i la primera regla `race` que coincideix finalitza immediatament l’avaluació de regles;
+la resta de consultes es cancel·len.
+
+Les regles sense `race` continuen aplicant-se estrictament en l’ordre llistat: mentre una regla `race` anterior
+encara no s’ha resolt, l’acció de qualsevol altra regla coincident es manté en espera fins que cap de les regles `race`
+no hagi coincidit.
+
+### route
+
+```json
+{
+  "action": "route",  // per defecte
+  "server": "",
+  "speculative": false,
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route` hereta el comportament clàssic de les regles d’encaminar les peticions DNS al servidor especificat.
+
+#### server
+
+**Obligatori**
+
+Etiqueta del servidor de destinació.
+
+#### speculative
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+En conflicte amb `race`. No té cap efecte sense una regla `race` anterior.
+
+Per defecte, no s’envia cap consulta en paral·lel amb regles `race` pendents: una acció `route` coincident
+retén la consulta fins que cap de les regles `race` no hagi coincidit.
+
+Quan `speculative` està activat, la consulta s’envia tan bon punt la regla coincideix, en paral·lel amb
+les regles `race` pendents; la resposta només s’utilitza després que cap de les regles `race` no hagi coincidit.
+
+#### strategy
+
+<Callout type="error" title="Obsolet a sing-box 1.14.0">
+
+`strategy` és obsolet a sing-box 1.14.0 i s’eliminarà a sing-box 1.16.0.
+
+</Callout>
+
+Defineix l’estratègia de domini per a aquesta consulta.
+
+Un dels valors `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+#### disable_cache
+
+Desactiva l’ús i el desament a la memòria cau per a aquesta consulta.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Desactiva la memòria cau DNS optimista per a aquesta consulta.
+
+#### rewrite_ttl
+
+Reescriu el TTL a les respostes DNS.
+
+#### timeout
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Substitueix el temps d’espera de la consulta DNS per a les consultes coincidents.
+
+Substitueix `dns.timeout`.
+
+#### client_subnet
+
+Afegeix per defecte un registre extra OPT `edns0-subnet` amb el prefix IP especificat a cada consulta.
+
+Si el valor és una adreça IP en lloc d’un prefix, s’hi afegeix automàticament `/32` o `/128`.
+
+Substitueix `dns.client_subnet`.
+
+#### remove_client_subnet
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Elimina el registre extra OPT `edns0-subnet` de la consulta i suprimeix `dns.client_subnet`.
+
+En conflicte amb `client_subnet`.
+
+### evaluate
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+```json
+{
+  "action": "evaluate",
+  "server": "",
+  "tag": "",
+  "speculative": false,
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`evaluate` envia una consulta DNS al servidor especificat i desa la resposta avaluada perquè les regles posteriors
+hi puguin fer coincidències mitjançant [`match_response`](/configuration/dns/rule/#match_response) i els camps de resposta.
+A diferència de `route`, **no** finalitza l’avaluació de regles.
+
+Només permès a les regles DNS de nivell superior (no dins de subregles lògiques).
+Les regles que utilitzen [`match_response`](/configuration/dns/rule/#match_response) o els camps de coincidència de resposta
+requereixen una regla anterior de nivell superior amb l’acció `evaluate`.
+
+#### server
+
+**Obligatori**
+
+Etiqueta del servidor de destinació.
+
+#### tag
+
+Etiqueta de la resposta avaluada.
+
+Una resposta amb etiqueta només es referencia mitjançant [`match_response`](/configuration/dns/rule/#match_response) amb l’etiqueta;
+`match_response: true` fa referència a la resposta de l’última acció `evaluate` sense `tag`.
+
+#### speculative
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+No té cap efecte sense una regla `race` anterior.
+
+Per defecte, no s’envia cap consulta en paral·lel amb regles `race` pendents: una acció `evaluate` coincident
+retén la consulta i la comprovació de regles s’atura en aquell punt fins que cap de les regles `race` no hagi coincidit.
+
+Quan `speculative` està activat, la consulta s’envia tan bon punt la regla coincideix, en paral·lel amb
+les regles `race` pendents, i la comprovació de regles continua sense esperar-les.
+
+#### disable_cache
+
+Desactiva l’ús i el desament a la memòria cau per a aquesta consulta.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Desactiva la memòria cau DNS optimista per a aquesta consulta.
+
+#### rewrite_ttl
+
+Reescriu el TTL a les respostes DNS.
+
+#### timeout
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Substitueix el temps d’espera de la consulta DNS per a les consultes coincidents.
+
+Substitueix `dns.timeout`.
+
+#### client_subnet
+
+Afegeix per defecte un registre extra OPT `edns0-subnet` amb el prefix IP especificat a cada consulta.
+
+Si el valor és una adreça IP en lloc d’un prefix, s’hi afegeix automàticament `/32` o `/128`.
+
+Substitueix `dns.client_subnet`.
+
+#### remove_client_subnet
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Elimina el registre extra OPT `edns0-subnet` de la consulta i suprimeix `dns.client_subnet`.
+
+En conflicte amb `client_subnet`.
+
+### respond
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+```json
+{
+  "action": "respond"
+}
+```
+
+`respond` finalitza l’avaluació de regles i retorna la resposta avaluada d’una acció [`evaluate`](/configuration/dns/rule_action/#evaluate) anterior.
+
+Només permès després d’una regla `evaluate` anterior de nivell superior. Si s’arriba a l’acció sense una resposta avaluada en temps d’execució, la petició falla amb un error en lloc de continuar cap a les regles posteriors.
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route-options` defineix opcions per a l’encaminament.
+
+### reject
+
+```json
+{
+  "action": "reject",
+  "method": "",
+  "no_drop": false
+}
+```
+
+`reject` rebutja les peticions DNS.
+
+#### method
+
+- `default`: Respon amb REFUSED.
+- `drop`: Descarta la petició.
+
+Per defecte s’utilitza `default`.
+
+#### no_drop
+
+Si no està activat, `method` se substitueix temporalment per `drop` després de 50 activacions en 30s.
+
+No disponible quan `method` s’estableix a `drop`.
+
+### predefined
+
+```json
+{
+  "action": "predefined",
+  "rcode": "",
+  "answer": [],
+  "ns": [],
+  "extra": []
+}
+```
+
+`predefined` respon amb registres DNS predefinits.
+
+#### rcode
+
+El codi de resposta.
+
+| Valor      | Valor al servidor rcode antic    | Descripció       |
+|------------|----------------------------------|------------------|
+| `NOERROR`  | `success`                        | D’acord          |
+| `FORMERR`  | `format_error`                   | Petició incorrecta |
+| `SERVFAIL` | `server_failure`                 | Error del servidor |
+| `NXDOMAIN` | `name_error`                     | No trobat        |
+| `NOTIMP`   | `not_implemented`                | No implementat   |
+| `REFUSED`  | `refused`                        | Rebutjat         |
+
+Per defecte s’utilitza `NOERROR`.
+
+#### answer
+
+Llista de registres DNS en text per respondre com a respostes.
+
+Exemples:
+
+| Tipus de registre | Exemple                       |
+|-------------------|-------------------------------|
+| `A`               | `localhost. IN A 127.0.0.1`   |
+| `AAAA`            | `localhost. IN AAAA ::1`      |
+| `TXT`             | `localhost. IN TXT \"Hello\"` |
+
+#### ns
+
+Llista de registres DNS en text per respondre com a servidors de noms.
+
+#### extra
+
+Llista de registres DNS en text per respondre com a registres addicionals.

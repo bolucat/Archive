@@ -1,0 +1,116 @@
+---
+title: Shadowsocks
+---
+
+Shadowsocks అత్యంత ప్రసిద్ధ చైనీస్-నిర్మిత ప్రాక్సీ ప్రోటోకాల్.
+ఇది బహుళ వెర్షన్‌లలో ఉంది, కానీ మల్టీప్లెక్సింగ్‌తో TCP పై AEAD 2022 సైఫర్‌లు మాత్రమే సిఫారసు చేయబడతాయి.
+
+| సైఫర్‌లు | స్పెసిఫికేషన్ | క్రిప్టోగ్రాఫికల్‌గా సురక్షితం | పాసివ్ డిటెక్షన్‌ను నిరోధిస్తుంది | యాక్టివ్ ప్రోబ్‌లను నిరోధిస్తుంది |
+|---|---|---|---|---|
+| స్ట్రీమ్ సైఫర్‌లు | [shadowsocks.org](https://shadowsocks.org/doc/stream.html) | ⚠️ | ⚠️ | ⚠️ |
+| AEAD | [shadowsocks.org](https://shadowsocks.org/doc/aead.html) | ✅ | ⚠️ | ⚠️ |
+| AEAD 2022 | [shadowsocks.org](https://shadowsocks.org/doc/sip022.html) | ✅ | ✅ | ❓ |
+
+(UDP ట్రాఫిక్‌ను TCP పై పంపడానికి మల్టీప్లెక్సింగ్ ఉపయోగించాలని మేము గట్టిగా సిఫారసు చేస్తున్నాము, ఎందుకంటే అలా చేయకపోతే పాసివ్ డిటెక్షన్‌కు గురయ్యే ప్రమాదం ఉంది.)
+
+## పాస్‌వర్డ్ జనరేటర్ [#password-generator]
+
+<PasswordGenerator dual={true} />
+
+## సర్వర్ ఉదాహరణ [#server-example]
+
+<Tabs items={["సింగిల్-యూజర్", "మల్టీ-యూజర్"]}>
+<Tab value="సింగిల్-యూజర్">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="మల్టీ-యూజర్">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>",
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<user_password>"
+        }
+      ],
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## క్లయింట్ ఉదాహరణ [#client-example]
+
+<Tabs items={["సింగిల్-యూజర్", "మల్టీ-యూజర్"]}>
+<Tab value="సింగిల్-యూజర్">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="మల్టీ-యూజర్">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>:<user_password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

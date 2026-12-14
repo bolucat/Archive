@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="Verouderd in sing-box 1.11.0">
+
+Verouderde speciale outbounds zijn verouderd en worden verwijderd in sing-box 1.13.0. Zie [Migratie](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+</Callout>
+
+De `dns`-outbound is een interne DNS-server.
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+De DNS-outbound maakt geen uitgaande verbindingen: alle verzoeken worden intern afgehandeld.
+
+</Callout>
+
+### Velden [#fields]
+
+Geen velden.

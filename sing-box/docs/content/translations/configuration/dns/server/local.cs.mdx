@@ -1,0 +1,79 @@
+---
+title: Místní
+---
+
+<Callout type="info" title="Změny v sing-box 1.14.0">
+
+- ➕ [neighbor_domain](#neighbor_domain)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.13.0">
+
+- ➕ [prefer_go](#prefer_go)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "",
+        "prefer_go": false,
+        "neighbor_domain": []
+
+        // Pole vytáčení
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Rozdíl oproti staršímu serveru local">
+
+* Starý server `local` zpracovává pouze IP požadavky; nový zpracovává všechny typy požadavků a podporuje souběžné zpracování IP požadavků.
+* Starý server `local` ve výchozím stavu používá výchozí odchozí spojení, pokud není zadáno `detour`; nový používá dialer stejně jako odchozí spojení, což odpovídá výchozímu použití prázdného přímého (`direct`) odchozího spojení.
+
+</Callout>
+
+### Pole [#fields]
+
+#### prefer_go
+
+Při povolení bude DNS server `local` překládat DNS vlastním vytáčením spojení kdykoli je to možné.
+
+Konkrétně zakáže následující chování přidaná jako funkce v sing-box 1.13.0:
+
+1. Na platformách Apple: pokus o překlad požadavků A/AAAA pomocí `getaddrinfo` v NetworkExtension.
+2. V Linuxu: překlad přes rozhraní DBus služby `systemd-resolved`, pokud je k dispozici.
+
+Jako jedinou výjimku nemůže zakázat následující chování:
+
+1. V grafickém klientu pro Android
+bude `local` vždy překládat DNS přes rozhraní platformy,
+protože neexistuje jiný způsob, jak získat nadřazené DNS servery;
+na zařízeních se systémem Android starším než 10 dokáže toto rozhraní překládat pouze požadavky A/AAAA.
+
+2. V macOS zkusí `local` v Network Extension nejprve DHCP; protože DHCP respektuje pole vytáčení,
+volba `prefer_go` jej nezakáže.
+
+#### neighbor_domain
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Seznam doménových přípon, pro které jsou dotazy A/AAAA zodpovídány pomocí
+[překladače sousedů](/configuration/shared/neighbor/) namísto nadřazeného serveru.
+
+Každá položka musí začínat znakem `.`. Shodují se pouze dotazy, jejichž část hostitele (část
+před příponou) neobsahuje tečky; `.` odpovídá jakémukoli
+jednoslovnému názvu, například `nas`.
+
+Příklad: `[".", ".lan"]`.
+
+### Pole vytáčení [#dial-fields]
+
+Podrobnosti viz [Pole vytáčení](/configuration/shared/dial/).

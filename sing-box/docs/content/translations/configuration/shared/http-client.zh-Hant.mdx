@@ -1,0 +1,116 @@
+---
+title: HTTP 用戶端
+---
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+### 結構
+
+字串或物件。
+
+為字串時，代表頂層 `http_clients` 中定義的共用 [HTTP 用戶端](/configuration/shared/http-client/)的標籤。
+
+為物件時：
+
+```json
+{
+  "engine": "",
+  "version": 0,
+  "disable_version_fallback": false,
+  "headers": {},
+
+  ... // HTTP2 欄位
+
+  "tls": {},
+
+  ... // 撥號欄位
+}
+```
+
+### 欄位
+
+#### engine
+
+要使用的 HTTP 引擎。
+
+可用值：
+
+* `go`（預設）
+* `apple`
+
+`apple` 使用 NSURLSession，僅適用於 Apple 平台。
+
+<Callout type="warn">
+
+僅供實驗：請勿在 iOS 和 tvOS 的熱路徑中使用。
+
+</Callout>
+
+支援的欄位：
+
+* `headers`
+* `tls.server_name`（必須與請求主機相符）
+* `tls.insecure`
+* `tls.min_version` / `tls.max_version`
+* `tls.certificate` / `tls.certificate_path`
+* `tls.certificate_sha256`
+* `tls.certificate_public_key_sha256`
+* 撥號欄位
+
+不支援的欄位：
+
+* `version`
+* `disable_version_fallback`
+* HTTP2 欄位
+* QUIC 欄位
+* `tls.engine`
+* `tls.alpn`
+* `tls.disable_sni`
+* `tls.cipher_suites`
+* `tls.curve_preferences`
+* `tls.client_certificate` / `tls.client_certificate_path` / `tls.client_key` / `tls.client_key_path`
+* `tls.fragment` / `tls.record_fragment`
+* `tls.kernel_tx` / `tls.kernel_rx`
+* `tls.ech`
+* `tls.utls`
+* `tls.reality`
+
+#### version
+
+HTTP 版本。
+
+可用值：`1`、`2`、`3`。
+
+預設使用 `2`。
+
+為 `3` 時，[HTTP2 欄位](#http2-欄位)會由 [QUIC 欄位](#quic-欄位)取代。
+
+#### disable_version_fallback
+
+停用自動降級至較低 HTTP 版本。
+
+#### headers
+
+自訂 HTTP 標頭。
+
+`Host` 標頭會用作請求主機。
+
+### HTTP2 欄位
+
+當 `version` 為 `2`（預設）時。
+
+詳情請參閱 [HTTP2 欄位](/configuration/shared/http2/)。
+
+### QUIC 欄位
+
+當 `version` 為 `3` 時。
+
+詳情請參閱 [QUIC 欄位](/configuration/shared/quic/)。
+
+### TLS 欄位
+
+詳情請參閱 [TLS](/configuration/shared/tls/#出站)。
+
+### 撥號欄位
+
+詳情請參閱[撥號欄位](/configuration/shared/dial/)。

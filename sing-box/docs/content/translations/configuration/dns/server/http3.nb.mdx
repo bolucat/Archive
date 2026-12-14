@@ -1,0 +1,69 @@
+---
+title: DNS over HTTP3 (DoH3)
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 443,
+        
+        "path": "",
+        "headers": {},
+        
+        "tls": {},
+        
+        // Dial-felt
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Forskjell fra den eldre H3-serveren">
+
+* Den gamle serveren bruker som standard standard-outbound med mindre detour er angitt; den nye bruker en dialer akkurat som en outbound, noe som som standard tilsvarer en tom direct-outbound.
+* Den gamle serveren bruker `address_resolver` og `address_strategy` for å slå opp domenenavnet i serveren; den nye bruker i stedet `domain_resolver` og `domain_strategy` i [Dial-felt](/configuration/shared/dial/).
+
+</Callout>
+
+### Felt [#fields]
+
+#### server
+
+**Påkrevd**
+
+Adressen til DNS-serveren.
+
+Hvis et domenenavn brukes, må `domain_resolver` også angis for å slå opp IP-adressen.
+
+#### server_port
+
+Porten til DNS-serveren.
+
+`443` brukes som standard.
+
+#### path
+
+Banen til DNS-serveren.
+
+`/dns-query` brukes som standard.
+
+#### headers
+
+Ytterligere hoder som skal sendes til DNS-serveren.
+
+#### tls
+
+TLS-konfigurasjon, se [TLS](/configuration/shared/tls/#outbound).
+
+### Dial-felt [#dial-fields]
+
+Se [Dial-felt](/configuration/shared/dial/) for mer informasjon.

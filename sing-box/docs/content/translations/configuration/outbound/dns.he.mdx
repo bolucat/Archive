@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="הוצא משימוש ב-sing-box 1.11.0">
+
+‏Outbounds מיוחדים מדור קודם הוצאו משימוש ויוסרו ב-sing-box 1.13.0; ראו [הגירה](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+</Callout>
+
+ה-Outbound מסוג `dns` הוא שרת DNS פנימי.
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+ה-Outbound מסוג DNS אינו יוצר חיבורים יוצאים; כל הבקשות מטופלות באופן פנימי.
+
+</Callout>
+
+### שדות [#fields]
+
+אין שדות.

@@ -1,5 +1,5 @@
 ---
-icon: material/alert-decagram
+title: Change Log
 ---
 
 #### 1.15.0-beta.1
@@ -258,7 +258,7 @@ Important changes since 1.13:
 * Correct undefined rule-set matching semantics **14**
 * Add optimistic DNS cache **15**
 * Add DNS query timeout options **16**
-* Add mDNS DNS server, `preferred_by` DNS rule item and search domain rule items **17**
+* Add mDNS DNS server and `preferred_by` DNS rule item **17**
 * Add `source_mac_address` and `source_hostname` rule items **18**
 * Allow customizing TUN DNS mode and hijack interface DNS by default **19**
 * Add new UDP NAT options **20**
@@ -526,15 +526,8 @@ answers single-label hosts from the
 
 The new [`preferred_by`](/configuration/dns/rule/#preferred_by) DNS rule
 item matches domains that the listed DNS servers consider their preferred
-names, including search domain suffixes. Supported server types are `hosts`,
-`local`, `dhcp`, `mdns`, `tailscale`, and `resolved`.
-
-The new DNS rule items
-[`domain_label_count`](/configuration/dns/rule/#domain_label_count) and
-[`search_domain_available`](/configuration/dns/rule/#search_domain_available)
-match the number of labels in the query name and whether a DNS server
-currently holds search domains; combined with `race`, they allow unqualified
-name queries to race a server that can expand them against a public resolver.
+names. Supported server types are `hosts`, `local`, `mdns`, `tailscale`,
+`openvpn`, `openconnect`, and `resolved`.
 
 **18**:
 
@@ -842,8 +835,7 @@ macOS, Android, Windows, and Linux, and added schema-based completion support.
 #### 1.14.0-beta.1
 
 * Correct undefined rule-set matching semantics **1**
-* Add search domain rule items **2**
-* Add parallel DNS response evaluation support **3**
+* Add parallel DNS response evaluation support **2**
 * Fixes and improvements
 
 **1**:
@@ -860,17 +852,6 @@ change — except for configurations that worked without their author
 understanding why.
 
 **2**:
-
-The new DNS rule items
-[`domain_label_count`](/configuration/dns/rule/#domain_label_count) and
-[`search_domain_available`](/configuration/dns/rule/#search_domain_available)
-match the number of labels in the query name and whether a DNS server
-currently holds search domains; combined with `racing`, they allow unqualified
-name queries to race a server that can expand them against a public resolver.
-Additionally, [`preferred_by`](/configuration/dns/rule/#preferred_by) now
-matches search domain suffixes and supports `local` and `dhcp` servers.
-
-**3**:
 
 The [`evaluate`](/configuration/dns/rule_action/#evaluate) action can now assign
 a `tag` to each response, allowing multiple evaluated responses to coexist and
@@ -2818,7 +2799,7 @@ See [Rule](/configuration/route/rule/),
 For migration, see
 [Migrate legacy special outbounds to rule actions](/migration/#migrate-legacy-special-outbounds-to-rule-actions),
 [Migrate legacy inbound fields to rule actions](/migration/#migrate-legacy-inbound-fields-to-rule-actions)
-and [Migrate legacy DNS route options to rule actions](/migration/#migrate-legacy-dns-route-options-to-rule-actions).
+and [Migrate legacy DNS route options to rule actions](https://github.com/SagerNet/sing-box/blob/05ea0ca00effea4a8e58acdc6c239e153218acfe/docs/migration.md#migrate-legacy-dns-route-options-to-rule-actions).
 
 **2**:
 
@@ -2870,7 +2851,7 @@ See [DNS](/configuration/dns/#cache_capacity).
 
 **8**:
 
-See [Rule Action](/configuration/route/#override_address) and
+See [Rule Action](/configuration/route/rule_action/#override_address) and
 [Migrate destination override fields to route options](/migration/#migrate-destination-override-fields-to-route-options).
 
 **9**:
@@ -3022,7 +3003,7 @@ See [DNS](/configuration/dns/#cache_capacity).
 
 **2**:
 
-See [Rule Action](/configuration/route/#override_address) and
+See [Rule Action](/configuration/route/rule_action/#override_address) and
 [Migrate destination override fields to route options](/migration/#migrate-destination-override-fields-to-route-options).
 
 #### 1.11.0-alpha.15
@@ -3109,7 +3090,7 @@ See [Rule](/configuration/route/rule/),
 For migration, see
 [Migrate legacy special outbounds to rule actions](/migration/#migrate-legacy-special-outbounds-to-rule-actions),
 [Migrate legacy inbound fields to rule actions](/migration/#migrate-legacy-inbound-fields-to-rule-actions)
-and [Migrate legacy DNS route options to rule actions](/migration/#migrate-legacy-dns-route-options-to-rule-actions).
+and [Migrate legacy DNS route options to rule actions](https://github.com/SagerNet/sing-box/blob/05ea0ca00effea4a8e58acdc6c239e153218acfe/docs/migration.md#migrate-legacy-dns-route-options-to-rule-actions).
 
 **2**:
 
@@ -4026,14 +4007,14 @@ Designed to optimize memory usage of idle connections, may take effect on the fo
 
 | Protocol                                             | TCP              | UDP              |
 |------------------------------------------------------|------------------|------------------|
-| HTTP proxy server                                    | :material-check: | /                |
-| SOCKS5                                               | :material-close: | :material-check: |
-| Shadowsocks none/AEAD/AEAD2022                       | :material-check: | :material-check: |
-| Trojan                                               | /                | :material-check: |
-| TUIC/Hysteria/Hysteria2                              | :material-close: | :material-check: |
-| Multiplex                                            | :material-close: | :material-check: |
-| Plain TLS (Trojan/VLESS without extra sub-protocols) | :material-check: | /                |
-| Other protocols                                      | :material-close: | :material-close: |
+| HTTP proxy server                                    | ✓ | /                |
+| SOCKS5                                               | ✗ | ✓ |
+| Shadowsocks none/AEAD/AEAD2022                       | ✓ | ✓ |
+| Trojan                                               | /                | ✓ |
+| TUIC/Hysteria/Hysteria2                              | ✗ | ✓ |
+| Multiplex                                            | ✗ | ✓ |
+| Plain TLS (Trojan/VLESS without extra sub-protocols) | ✓ | /                |
+| Other protocols                                      | ✗ | ✗ |
 
 At the same time, everything existing may be broken, please actively report problems with this version.
 
@@ -4145,7 +4126,7 @@ Important changes since 1.6:
 
 * Add [exclude route support](/configuration/inbound/tun/) for TUN inbound
 * Add `udp_disable_domain_unmapping` [inbound listen option](/configuration/shared/listen/) **1**
-* Add [HTTPUpgrade V2Ray transport](/configuration/shared/v2ray-transport#HTTPUpgrade) support **2**
+* Add [HTTPUpgrade V2Ray transport](/configuration/shared/v2ray-transport/#httpupgrade) support **2**
 * Migrate multiplex and UoT server to inbound **3**
 * Add TCP Brutal support for multiplex **4**
 * Add `wifi_ssid` and `wifi_bssid` route and DNS rules **5**
@@ -4264,7 +4245,7 @@ Only supported in graphical clients on Android and Apple platforms.
 
 #### 1.6.1
 
-* Our [Android client](/installation/clients/sfa/) is now available in the Google Play Store ▶️
+* Our [Android client](/clients/android/) is now available in the Google Play Store ▶️
 * Fixes and improvements
 
 #### 1.7.0-alpha.6
@@ -4288,7 +4269,7 @@ see [TCP Brutal](/configuration/shared/tcp-brutal/) for details.
 
 #### 1.7.0-alpha.3
 
-* Add [HTTPUpgrade V2Ray transport](/configuration/shared/v2ray-transport#HTTPUpgrade) support **1**
+* Add [HTTPUpgrade V2Ray transport](/configuration/shared/v2ray-transport/#httpupgrade) support **1**
 * Fixes and improvements
 
 **1**:
@@ -4303,7 +4284,7 @@ The new HTTPUpgrade transport has better performance than WebSocket and is bette
 
 Important changes since 1.5:
 
-* Our [Apple tvOS client](/installation/clients/sft/) is now available in the App Store 🍎
+* Our [Apple tvOS client](/clients/apple/) is now available in the App Store 🍎
 * Update BBR congestion control for TUIC and Hysteria2 **1**
 * Update brutal congestion control for Hysteria2
 * Add `brutal_debug` option for Hysteria2
@@ -4448,7 +4429,7 @@ introduce new issues.
 
 #### 1.5.2
 
-* Our [Apple tvOS client](/installation/clients/sft/) is now available in the App Store 🍎
+* Our [Apple tvOS client](/clients/apple/) is now available in the App Store 🍎
 * Fixes and improvements
 
 #### 1.6.0-alpha.3
@@ -4769,7 +4750,7 @@ and [TUIC outbound](/configuration/outbound/tuic/)
 #### 1.3.5
 
 * Fixes and improvements
-* Introducing our [Apple tvOS](/installation/clients/sft/) client applications **1**
+* Introducing our [Apple tvOS](/clients/apple/) client applications **1**
 * Add per app proxy and app installed/updated trigger support for Android client
 * Add profile sharing support for Android/iOS/macOS clients
 
@@ -4796,7 +4777,7 @@ downloaded through TestFlight.
 
 #### 1.3.1-beta.3
 
-* Introducing our [new iOS](/installation/clients/sfi/) and [macOS](/installation/clients/sfm/) client applications **1
+* Introducing our [new iOS](/clients/apple/) and [macOS](/clients/apple/) client applications **1
   **
 * Fixes and improvements
 
@@ -4840,12 +4821,12 @@ Important changes since 1.2:
 * Add multiplex support for VLESS outbound
 * Automatically add Windows firewall rules in order for the system tun stack to work
 * Fix TLS 1.2 support for shadow-tls client
-* Add `cache_id` [option](/configuration/experimental#cache_id) for Clash cache file
+* Add `cache_id` [option](/configuration/experimental/cache-file/#cache_id) for Clash cache file
 * Fix `local` DNS transport for Android
 
 *1*:
 
-See [FAQ](/faq/fakeip/) for more information.
+See [FAQ](https://github.com/SagerNet/sing-box/blob/v1.3.0/docs/faq/fakeip.md) for more information.
 
 *2*:
 
@@ -4878,7 +4859,7 @@ If the destination address of the connection is obtained from fakeip, dns rules 
 
 * Automatically add Windows firewall rules in order for the system tun stack to work
 * Fix TLS 1.2 support for shadow-tls client
-* Add `cache_id` [option](/configuration/experimental#cache_id) for Clash cache file
+* Add `cache_id` [option](/configuration/experimental/cache-file/#cache_id) for Clash cache file
 * Fixes and improvements
 
 #### 1.3-beta11
@@ -4963,7 +4944,7 @@ This is an incompatible update for XUDP in VLESS if vision flow is enabled.
 #### 1.3-beta1
 
 * Add [DNS reverse mapping](/configuration/dns#reverse_mapping) support
-* Add [L3 routing](/configuration/route/ip-rule/) support **1**
+* Add [L3 routing](https://github.com/SagerNet/sing-box/blob/v1.3.0/docs/configuration/route/ip-rule.md) support **1**
 * Add `rewrite_ttl` DNS rule action
 * Add [FakeIP](/configuration/dns/fakeip/) support **2**
 * Add `store_fakeip` Clash API option
@@ -4972,16 +4953,16 @@ This is an incompatible update for XUDP in VLESS if vision flow is enabled.
 
 *1*:
 
-It can currently be used to [route connections directly to WireGuard](/examples/wireguard-direct/) or block connections
+It can currently be used to [route connections directly to WireGuard](https://github.com/SagerNet/sing-box/blob/v1.3.0/docs/examples/wireguard-direct.md) or block connections
 at the IP layer.
 
 *2*:
 
-See [FAQ](/faq/fakeip/) for more information.
+See [FAQ](https://github.com/SagerNet/sing-box/blob/v1.3.0/docs/faq/fakeip.md) for more information.
 
 #### 1.2.3
 
-* Introducing our [new Android client application](/installation/clients/sfa/)
+* Introducing our [new Android client application](/clients/android/)
 * Improve UDP domain destination NAT
 * Update reality protocol
 * Fix TTL calculation for DNS response
@@ -5010,7 +4991,7 @@ to `domain` rule.
 
 Important changes since 1.1:
 
-* Introducing our [new iOS client application](/installation/clients/sfi/)
+* Introducing our [new iOS client application](/clients/apple/)
 * Introducing [UDP over TCP protocol version 2](/configuration/shared/udp-over-tcp/)
 * Add [platform options](/configuration/inbound/tun#platform) for tun inbound
 * Add [ShadowTLS protocol v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md)
@@ -5067,7 +5048,7 @@ name.
 
 #### 1.2-beta6
 
-* Introducing our [new iOS client application](/installation/clients/sfi/)
+* Introducing our [new iOS client application](/clients/apple/)
 * Add [platform options](/configuration/inbound/tun#platform) for tun inbound
 * Add custom TLS server support for http based v2ray transports
 * Add generate commands
@@ -5119,7 +5100,7 @@ name.
 * Add [DHCP DNS server](/configuration/dns/server/) support
 * Add SSH [host key validation](/configuration/outbound/ssh/) support
 * Add [query_type](/configuration/dns/rule/) DNS rule item
-* Add v2ray [user stats](/configuration/experimental#statsusers) api
+* Add v2ray [user stats](/configuration/experimental/v2ray-api/#statsusers) api
 * Add new clash DNS query api
 * Improve vmess request
 * Fix ipv6 redirect on Linux
@@ -5204,7 +5185,7 @@ The `fallback_after` option has been removed.
 
 *1*:
 
-Added [fallback_after](/configuration/inbound/shadowtls#fallback_after) option.
+Added [fallback_after](https://github.com/SagerNet/sing-box/blob/ffd54eef6c71a4e847d53fb38d3622d689ea026d/docs/configuration/inbound/shadowtls.md#fallback_after) option.
 
 #### 1.0.7
 
@@ -5306,7 +5287,7 @@ The `strict_route` on windows is removed.
 #### 1.1-beta9
 
 * Fix windows route **1**
-* Add [v2ray statistics api](/configuration/experimental#v2ray-api-fields)
+* Add [v2ray statistics api](/configuration/experimental/v2ray-api/)
 * Add ShadowTLS v2 support **2**
 * Fixes and improvements
 
@@ -5379,7 +5360,7 @@ The default tun stack is changed to system.
 #### 1.1-beta4
 
 * Add internal simple-obfs and v2ray-plugin [Shadowsocks plugins](/configuration/outbound/shadowsocks#plugin)
-* Add [ShadowsocksR outbound](/configuration/outbound/shadowsocksr/)
+* Add [ShadowsocksR outbound](https://github.com/SagerNet/sing-box/blob/v1.1.0/docs/configuration/outbound/shadowsocksr.md)
 * Add [VLESS outbound and XUDP](/configuration/outbound/vless/)
 * Skip wait for hysteria tcp handshake response
 * Fix socks4 client
@@ -5412,7 +5393,7 @@ see [Experimental](/configuration/experimental/).
 *2*:
 
 ECH (Encrypted Client Hello) is a TLS extension that allows a client to encrypt the first part of its ClientHello
-message, see [TLS#ECH](/configuration/shared/tls#ech).
+message, see [TLS#ECH](/configuration/shared/tls/#ech-fields).
 
 uTLS is a fork of "crypto/tls", which provides ClientHello fingerprinting resistance,
 see [TLS#uTLS](/configuration/shared/tls#utls).
@@ -5496,7 +5477,7 @@ and [Listen Fields](/configuration/shared/listen#udp_fragment).
 * Add process_path rule item
 * Add macOS redirect support
 * Add ShadowTLS [Inbound](/configuration/inbound/shadowtls/), [Outbound](/configuration/outbound/shadowtls/)
-  and [Examples](/examples/shadowtls/)
+  and [Examples](https://github.com/SagerNet/sing-box/blob/v1.1.0/docs/examples/shadowtls.md)
 * Fix search android package in non-owner users
 * Fix socksaddr type condition
 * Fix smux session status
@@ -5506,7 +5487,7 @@ and [Listen Fields](/configuration/shared/listen#udp_fragment).
 #### 1.0-beta2
 
 * Add strict_route option for [Tun inbound](/configuration/inbound/tun#strict_route)
-* Add packetaddr support for [VMess outbound](/configuration/outbound/vmess#packet_addr)
+* Add packetaddr support for [VMess outbound](/configuration/outbound/vmess/#packet_encoding)
 * Add better performing alternative gRPC implementation
 * Add [docker image](https://github.com/SagerNet/sing-box/pkgs/container/sing-box)
 * Fix sniff override destination

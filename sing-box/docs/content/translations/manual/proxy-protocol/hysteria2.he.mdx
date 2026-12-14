@@ -1,0 +1,219 @@
+---
+title: Hysteria 2
+---
+
+‏Hysteria 2 הוא פרוטוקול פשוט שפותח בסין ומבוסס על QUIC.
+נקודת המכירה שלו היא Brutal, אלגוריתם לבקרת עומס
+שמנסה להשיג רוחב פס שהמשתמש הגדיר למרות אובדן מנות.
+
+<Callout type="warn">
+
+אף שה-GFW חוסם לעיתים רחוקות Proxy מבוסס UDP, לפרוטוקולים כאלה יש למעשה מאפיינים בולטים הרבה יותר מאשר ל-Proxy מבוסס TCP.
+
+</Callout>
+
+| מפרט                                                                      | עמיד לזיהוי פסיבי | עמיד לגישוש אקטיבי |
+|---------------------------------------------------------------------------|---------------------------|-----------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️          | ✅      |
+
+## מחולל סיסמאות [#password-generator]
+
+<PasswordGenerator />
+
+## ההבדל מ-Hysteria הרשמי [#difference-from-official-hysteria]
+
+התוכנה הרשמית תומכת בשיטת אימות בשם **userpass**,
+שלמעשה משתמשת בצירוף `<username>:<password>` כסיסמה בפועל,
+בעוד ש-sing-box אינו מספק את הכינוי הזה.
+כדי להשתמש ב-sing-box עם התוכנה הרשמית, יש להזין את הצירוף הזה כסיסמה בפועל.
+
+## דוגמת שרת [#server-example]
+
+<Callout type="info">
+
+יש להחליף את הערכים `up_mbps` ו-`down_mbps` ברוחב הפס בפועל של השרת.
+
+</Callout>
+
+<Tabs items={["עם תעודה מקומית", "עם ACME", "עם ACME ו-Cloudflare API"]}>
+<Tab value="עם תעודה מקומית">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="עם ACME">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="עם ACME ו-Cloudflare API">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## דוגמת לקוח [#client-example]
+
+<Callout type="info">
+
+יש להחליף את הערכים `up_mbps` ו-`down_mbps` ברוחב הפס בפועל של הלקוח.
+
+</Callout>
+
+<Tabs items={["עם תעודה תקפה", "עם תעודה בחתימה עצמית", "התעלמות מאימות התעודה"]}>
+<Tab value="עם תעודה תקפה">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="עם תעודה בחתימה עצמית">
+
+<Callout type="info" title="טיפ">
+
+יש להשתמש בפקודה `sing-box merge` כדי למזג את התצורה ואת התעודה לקובץ אחד.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="התעלמות מאימות התעודה">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

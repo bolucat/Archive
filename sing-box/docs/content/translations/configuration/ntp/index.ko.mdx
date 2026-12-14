@@ -1,0 +1,51 @@
+---
+title: NTP
+---
+
+내장 NTP 클라이언트 서비스입니다.
+
+활성화하면 TLS/Shadowsocks/VMess 등의 프로토콜에 시간을 제공하며, 시간 동기화가 불가능한 환경에서 유용합니다.
+
+### 구조
+
+```json
+{
+  "ntp": {
+    "enabled": false,
+    "server": "time.apple.com",
+    "server_port": 123,
+    "interval": "30m",
+    
+    ... // 다이얼 필드
+  }
+}
+
+```
+
+### 필드
+
+#### enabled
+
+NTP 서비스를 활성화합니다.
+
+#### server
+
+**필수**
+
+NTP 서버 주소입니다.
+
+#### server_port
+
+NTP 서버 포트입니다.
+
+기본값은 123입니다.
+
+#### interval
+
+시간 동기화 간격입니다.
+
+기본값은 30분입니다.
+
+### 다이얼 필드
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/)를 참조하세요.

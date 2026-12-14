@@ -1,0 +1,41 @@
+---
+title: Χώρος ονομάτων δικτύου
+---
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux.
+
+</Callout>
+
+Οι χώροι ονομάτων δικτύου επιτρέπουν στα inbounds και outbounds να εκτελούνται μέσα σε ξεχωριστό χώρο ονομάτων δικτύου Linux, με αναφορά βάσει ετικέτας από το [tun](/configuration/inbound/tun/#netns), τα [Πεδία Listen](/configuration/shared/listen/#netns) και τα [Πεδία Dial](/configuration/shared/dial/#netns).
+
+### Δομή [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+Ο τύπος του χώρου ονομάτων δικτύου· από προεπιλογή χρησιμοποιείται `default`.
+
+| Τύπος     | Μορφή                                                  |
+|-----------|--------------------------------------------------------|
+| `default` | [Προεπιλογή](/configuration/network-namespace/default/) |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/)    |
+
+#### tag
+
+**Υποχρεωτικό**
+
+Η ετικέτα του χώρου ονομάτων δικτύου.

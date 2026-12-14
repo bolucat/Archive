@@ -1,0 +1,61 @@
+---
+title: Splošno
+---
+
+Opisuje in pojasnjuje funkcije, ki jih grafični odjemalci sing-box implementirajo enotno.
+
+### Profil
+
+Profil opisuje konfiguracijsko datoteko sing-box in njeno stanje.
+
+#### Lokalni
+
+* Lokalni profil predstavlja lokalno konfiguracijo sing-box z minimalnim stanjem
+* Grafični odjemalec mora zagotoviti urejevalnik za spreminjanje vsebine konfiguracije
+
+#### iCloud (v sistemih iOS in macOS)
+
+* Profil iCloud predstavlja oddaljeno konfiguracijo sing-box, katere vir posodobitev je iCloud
+* Konfiguracijska datoteka je shranjena v mapi sing-box v iCloudu
+* Grafični odjemalec mora zagotoviti urejevalnik za spreminjanje vsebine konfiguracije
+
+#### Oddaljeni
+
+* Oddaljeni profil predstavlja oddaljeno konfiguracijo sing-box, katere vir posodobitev je URL.
+* Grafični odjemalec naj zagotovi pregledovalnik vsebine konfiguracije
+* Grafični odjemalec mora implementirati samodejno posodabljanje profila (privzeti interval je 60 minut) in avtorizacijo
+  HTTP Basic.
+
+Hkrati mora grafični odjemalec podpirati uvoz oddaljenih profilov
+prek posebne sheme URL. URL je določen takole:
+
+```
+sing-box://import-remote-profile?url=urlEncodedURL#urlEncodedName
+```
+
+### Nadzorna plošča
+
+Medtem ko storitev sing-box teče, naj grafični odjemalec zagotovi vmesnik nadzorne plošče za upravljanje storitve.
+
+#### Stanje
+
+Nadzorna plošča naj prikazuje podatke o stanju, kot so pomnilnik, povezave in promet.
+
+#### Način
+
+Nadzorna plošča naj zagotovi izbirnik načina za preklapljanje, kadar konfiguracija uporablja vsaj dve vrednosti `clash_mode`.
+
+#### Skupine
+
+Kadar konfiguracija vključuje skupinske izhode (natančneje Selector ali URLTest),
+naj nadzorna plošča zagotovi izbirnik skupine za prikaz stanja ali preklapljanje.
+
+### Drugo
+
+#### Jedro
+
+Grafični odjemalci naj zagotovijo območje Jedro:
+
+* Prikaz trenutne različice sing-box
+* Gumb za čiščenje delovnega imenika
+* Stikalo za omejevalnik pomnilnika

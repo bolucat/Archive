@@ -1,0 +1,73 @@
+---
+title: Bridge
+---
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+<Callout type="info">
+
+権限が必要です。Linux、macOS、Windows、root化したAndroid、および脱獄したiOSでサポートされます。
+
+グラフィカルクライアントの場合: macOSではスタンドアロン版でのみ利用可能で、ヘルパーサービスが必要です。Androidではroot権限が必要です。iOSでは脱獄が必要です。
+
+</Callout>
+
+`bridge`は`direct`アウトバウンドのL3版です。L3接続（TCP、UDP、およびICMP）をネットワークインターフェイスから直接転送します。
+TUNまたはその他のL3エンドポイントから、[事前マッチ](/configuration/shared/pre-match/)の`route`アクションを使用してL3トラフィックをこのアウトバウンドにルーティングします。L4接続は拒否されます。
+
+マシンのローカルアドレス（ループバック、またはネットワークインターフェイスに割り当てられたアドレス）宛てのトラフィックは拒否されます。
+
+`route`ルールのゲートとして[`preferred_by`](/configuration/route/rule/#preferred_by)を使用することをお勧めします。
+これは[事前マッチ](/configuration/shared/pre-match/)でのみマッチし、ルーティングできないローカルアドレスを除外します。
+
+### 構造
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### フィールド
+
+#### interface
+
+転送されたトラフィックを送出するインターフェイス名。
+
+デフォルトではデフォルトインターフェイスが使用されます。
+
+#### bridge_name
+
+カスタムブリッジTUNインターフェイス名のプレフィックス。デフォルトでは`bridge`が使用されます。
+
+Appleプラットフォームでは無効です。
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+Linuxでのみサポートされます。
+
+</Callout>
+
+Linux iproute2テーブルインデックス。
+
+デフォルトでは`2200` + インスタンスインデックスが使用されます。
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+Linuxでのみサポートされます。
+
+</Callout>
+
+Linux iproute2ルールの開始インデックス。
+
+デフォルトでは`100`が使用されます。

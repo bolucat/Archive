@@ -1,0 +1,131 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="Alterações no sing-box 1.14.0">
+
+- ➕ [accept_search_domain](#accept_search_domain)
+
+</Callout>
+
+### Estrutura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "tag": "",
+
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Campos
+
+#### endpoint
+
+**Obrigatório**
+
+A etiqueta do [ponto final Tailscale](/configuration/endpoint/tailscale/).
+
+#### accept_default_resolvers
+
+Indica se os resolvedores DNS predefinidos devem ser aceites para consultas de recurso, além do MagicDNS.
+
+Se não estiver ativado, é devolvido `NXDOMAIN` para consultas de domínios que não sejam do Tailscale.
+
+#### accept_search_domain
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+Quando ativado, as consultas de etiqueta única (por exemplo, `my-device`) são repetidas com cada domínio de pesquisa do Tailscale até que uma seja resolvida.
+
+### Exemplos
+
+<Tabs items={["Apenas MagicDNS", "Utilizar como DNS global"]}>
+<Tab value="Apenas MagicDNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ts",
+        "action": "route",
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Utilizar como DNS global">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

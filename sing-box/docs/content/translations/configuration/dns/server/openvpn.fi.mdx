@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+### Rakenne [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Kentät [#fields]
+
+#### endpoint
+
+**Pakollinen**
+
+[OpenVPN-asiakasendpointin](/configuration/endpoint/openvpn-client/) tunniste.
+
+DNS-kyselyt lähetetään endpointin kautta OpenVPN-palvelimen välittämille selvittimille.
+
+Sekä nykyaikaisia `dns`-asetuksia että vanhoja `dhcp-option DNS`/`DNS6`- ja `DOMAIN-ROUTE`-asetuksia tuetaan. `dnssec yes` -asetusta ei tueta.
+
+#### accept_default_resolvers
+
+Käytä välitettyjä selvittimiä kyselyille, jotka eivät täsmää välitettyyn `resolve-domains`-, `DOMAIN-ROUTE`- tai hakuverkkotunnuksen jälkiliitteeseen.
+
+Kun tämä ei ole käytössä, täsmäämättömät kyselyt palauttavat `NXDOMAIN`.
+
+#### accept_search_domain
+
+Kun tämä on käytössä ja välitettyjä hakuverkkotunnuksia on saatavilla, yksiosaisia kyselyitä (esimerkiksi `intranet`) yritetään uudelleen kullakin hakuverkkotunnuksella, kunnes jokin tuottaa vastauksen.
+
+Jos hakuverkkotunnusta ei ole saatavilla, alkuperäinen yksiosainen kysely käsitellään oletusselvittimen tavallisen toiminnan mukaisesti.
+
+### Esimerkki [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

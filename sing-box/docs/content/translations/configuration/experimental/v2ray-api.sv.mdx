@@ -1,0 +1,56 @@
+---
+title: V2Ray API
+---
+
+<Callout type="info">
+
+V2Ray API ingår inte som standard, se [Installation](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "listen": "127.0.0.1:8080",
+  "stats": {
+    "enabled": true,
+    "inbounds": [
+      "socks-in"
+    ],
+    "outbounds": [
+      "proxy",
+      "direct"
+    ],
+    "users": [
+      "sekai"
+    ]
+  }
+}
+```
+
+### Fält [#fields]
+
+#### listen
+
+Lyssningsadress för gRPC API. V2Ray API inaktiveras om fältet är tomt.
+
+#### stats
+
+Inställningar för trafikstatistiktjänsten.
+
+#### stats.enabled
+
+Aktivera statistiktjänsten.
+
+#### stats.inbounds
+
+Lista över inbounds att räkna trafik för.
+
+#### stats.outbounds
+
+Lista över outbounds att räkna trafik för.
+
+#### stats.users
+
+Lista över användare att räkna trafik för.

@@ -1,0 +1,654 @@
+---
+title: OpenConnect କ୍ଲାଏଣ୍ଟ
+---
+
+<Callout type="info" title="sing-box 1.14.0 ଠାରୁ" />
+
+<Callout type="info" title="sing-box 1.15.0 ରେ ପରିବର୍ତ୍ତନ">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+**କେବଳ କ୍ଲାଏଣ୍ଟ**
+
+## ଗଠନ
+
+```json
+{
+  "type": "openconnect",
+  "tag": "oc-client",
+
+  "system": false,
+  "name": "",
+
+  ... // UDP NAT ଫିଲ୍ଡଗୁଡ଼ିକ
+
+  "server": "vpn.example.com",
+  "flavor": "anyconnect",
+  "username": "",
+  "password": "",
+  "auth_group": "",
+  "cookie": "",
+  "token": {
+    "mode": "",
+    "secret": "",
+    "secret_path": "",
+    "pin": "",
+    "password": "",
+    "device_id": "",
+    "counter": 0
+  },
+  "reported_os": "",
+  "user_agent": "",
+  "version": "",
+  "local_hostname": "",
+  "mobile": {
+    "platform_version": "",
+    "device_type": "",
+    "device_unique_id": ""
+  },
+  "csd": {
+    "wrapper_path": ""
+  },
+  "hip": {
+    "wrapper_path": ""
+  },
+  "tncc": {
+    "wrapper_path": "",
+    "device_id": "",
+    "user_agent": "",
+    "machine_identification_enabled": false,
+    "certificates": [
+      {
+        "certificate": [],
+        "certificate_path": ""
+      }
+    ]
+  },
+  "fortinet_host_check": {
+    "hostcheck": "",
+    "check_virtual_desktop": ""
+  },
+  "no_udp": false,
+  "dtls_local_port": 0,
+  "compression_disabled": false,
+  "compression_mode": "",
+  "ipv6_disabled": false,
+  "http_keepalive_disabled": false,
+  "xml_post_disabled": false,
+  "external_auth_disabled": false,
+  "password_authentication_disabled": false,
+  "tcp_keep_alive_enabled": false,
+  "pfs": false,
+  "mtu": 0,
+  "base_mtu": 0,
+  "dpd_interval": "",
+  "reconnect_timeout": "",
+  "trojan_interval": "",
+  "queue_length": 0,
+  "allow_insecure_crypto": false,
+  "tls": {
+    "insecure": false,
+    "server_name": "",
+    "peer_fingerprint": [],
+    "system_trust_disabled": false,
+    "certificate_authority": [],
+    "certificate_authority_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": "",
+    "client_key_password": "",
+    "mca_certificate": [],
+    "mca_certificate_path": "",
+    "mca_key": [],
+    "mca_key_path": "",
+    "mca_key_password": ""
+  },
+  "form_entries": [
+    {
+      "form_id": "",
+      "submission_key": "",
+      "name": "",
+      "value": "",
+      "promote": false
+    }
+  ],
+  "on_demand": false,
+
+  ... // ଡାଏଲ୍ ଫିଲ୍ଡଗୁଡ଼ିକ
+}
+```
+
+<Callout type="info">
+
+ବିଷୟବସ୍ତୁ କେବଳ ଗୋଟିଏ ଆଇଟମ୍ ଥିଲେ ଆପଣ JSON ଆରେ [] ଟ୍ୟାଗ୍ ଉପେକ୍ଷା କରିପାରିବେ।
+
+</Callout>
+
+## ଫିଲ୍ଡଗୁଡ଼ିକ
+
+### system
+
+ଏକ ସିଷ୍ଟମ୍ ଇଣ୍ଟରଫେସ୍ ବ୍ୟବହାର କରନ୍ତୁ।
+
+ବିଶେଷାଧିକାର ଆବଶ୍ୟକ ଏବଂ ବିଦ୍ୟମାନ ସିଷ୍ଟମ୍ ଇଣ୍ଟରଫେସ୍ ସହ ବିରୋଧ କରିପାରିବ ନାହିଁ।
+
+ଅକ୍ଷମ ହେଲେ, sing-box ଆଭ୍ୟନ୍ତରୀଣ ନେଟୱର୍କ ଷ୍ଟାକ୍ ବ୍ୟବହାର କରେ।
+
+### name
+
+ସିଷ୍ଟମ୍ ଇଣ୍ଟରଫେସ୍ ପାଇଁ କଷ୍ଟମ୍ ଇଣ୍ଟରଫେସ୍ ନାମ।
+
+ଡିଫଲ୍ଟ ଭାବରେ ଏକ ସ୍ୱୟଂଚାଳିତ ଭାବରେ ଉତ୍ପନ୍ନ `oc` ଇଣ୍ଟରଫେସ୍ ନାମ ବ୍ୟବହୃତ ହୁଏ।
+
+### server
+
+**ଆବଶ୍ୟକ**
+
+OpenConnect VPN ସର୍ଭର HTTPS URL।
+
+ବାଦ୍ ପଡ଼ିଥିଲେ `https://` ସ୍କିମ୍ ଯୋଡ଼ାଯାଏ। URL ବ୍ୟବହାରକାରୀ ସୂଚନା, କ୍ୱେରୀ ଏବଂ ଫ୍ରାଗମେଣ୍ଟ ସମର୍ଥିତ ନୁହେଁ।
+
+### flavor
+
+OpenConnect ପ୍ରୋଟୋକଲ୍ ଫ୍ଲେଭର୍, `anyconnect`, `gp`, `fortinet`, `f5`, `pulse`, କିମ୍ବା `nc` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+ଡିଫଲ୍ଟ ଭାବରେ `anyconnect` ବ୍ୟବହୃତ ହୁଏ।
+
+### username
+
+ମେଳ ଖାଉଥିବା ପ୍ରମାଣୀକରଣ ଫର୍ମ ଫିଲ୍ଡ ପୂରଣ କରିବା ପାଇଁ ବ୍ୟବହୃତ ବ୍ୟବହାରକାରୀ ନାମ।
+
+### password
+
+ମେଳ ଖାଉଥିବା ପ୍ରମାଣୀକରଣ ଫର୍ମ ଫିଲ୍ଡ ପୂରଣ କରିବା ପାଇଁ ବ୍ୟବହୃତ ପାସୱାର୍ଡ।
+
+### auth_group
+
+ଚୟନିତ ଫ୍ଲେଭର୍ ଦ୍ୱାରା ସମର୍ଥିତ ହେଲେ ମେଳ ଖାଉଥିବା ଗ୍ରୁପ୍, realm, ଡୋମେନ୍, କିମ୍ବା ଗେଟୱେ ବିକଳ୍ପ ପୂର୍ବ-ଚୟନ କରିବା ପାଇଁ ବ୍ୟବହୃତ ପ୍ରମାଣୀକରଣ ଗ୍ରୁପ୍।
+
+### cookie
+
+ପ୍ରଥମେ କ୍ରେଡେନସିଆଲ୍ ନମାଗି ସଂଯୋଗ କରିବା ପାଇଁ ବ୍ୟବହୃତ ବିଦ୍ୟମାନ ପ୍ରମାଣୀକରଣ ସେସନ୍।
+
+ଗ୍ରହଣୀୟ ଫର୍ମାଟ୍ `flavor` ଉପରେ ନିର୍ଭର କରେ:
+
+- `anyconnect`: ଏକ `webvpn` ମୂଲ୍ୟ, କିମ୍ବା `webvpn` ଥିବା ଏକ ସେମିକୋଲନ୍-ପୃଥକ୍ କୁକି ତାଲିକା।
+- `gp`: GlobalProtect ପ୍ରମାଣୀକରଣ ଦ୍ୱାରା ଫେରସ୍ତ ହୋଇଥିବା ସମ୍ପୂର୍ଣ୍ଣ ପ୍ରମାଣୀକୃତ କ୍ୱେରୀ ଷ୍ଟ୍ରିଂ।
+- `nc`: ଏକ `DSID` ମୂଲ୍ୟ, କିମ୍ବା `DSID` ଥିବା ଏକ ସେମିକୋଲନ୍-ପୃଥକ୍ କୁକି ତାଲିକା।
+- `pulse`: ର' Pulse ପ୍ରମାଣୀକରଣ କୁକି ମୂଲ୍ୟ।
+- `f5`: ଏକ `MRHSession` ମୂଲ୍ୟ, କିମ୍ବା `MRHSession` ଏବଂ ବୈକଳ୍ପିକ ଭାବରେ `F5_ST` ଥିବା ଏକ ସେମିକୋଲନ୍-ପୃଥକ୍ କୁକି ତାଲିକା।
+- `fortinet`: ଏକ `SVPNCOOKIE` ମୂଲ୍ୟ, କିମ୍ବା `SVPNCOOKIE` ଥିବା ଏକ ସେମିକୋଲନ୍-ପୃଥକ୍ କୁକି ତାଲିକା।
+
+ଯଦି ସର୍ଭର ପ୍ରଦତ୍ତ ସେସନ୍ ପ୍ରତ୍ୟାଖ୍ୟାନ କରେ, ସାଧାରଣ ପ୍ରମାଣୀକରଣ ଚେଷ୍ଟା କରାଯାଏ।
+
+### token
+
+ମେଳ ଖାଉଥିବା ଟୋକେନ୍ ଫିଲ୍ଡ କିମ୍ବା HTTP Bearer ପ୍ରମାଣୀକରଣକୁ ସ୍ୱୟଂଚାଳିତ ଭାବରେ ଉତ୍ତର ଦେବା ପାଇଁ ଟୋକେନ୍ କନଫିଗରେସନ୍।
+
+`token.secret` କିମ୍ବା `token.secret_path` ମଧ୍ୟରୁ ଗୋଟିଏ ଆବଶ୍ୟକ।
+
+### token.mode
+
+**ଆବଶ୍ୟକ**
+
+ଟୋକେନ୍ ମୋଡ୍, ଏଥିମଧ୍ୟରୁ ଗୋଟିଏ:
+
+- `totp`: ସମୟ ଆଧାରିତ ଏକକାଳୀନ ପାସୱାର୍ଡ।
+- `hotp`: HMAC ଆଧାରିତ ଏକକାଳୀନ ପାସୱାର୍ଡ।
+- `stoken`: RSA SecurID ସଫ୍ଟୱେର୍ ଟୋକେନ୍।
+- `oidc`: HTTP Bearer ପ୍ରମାଣୀକରଣ ପାଇଁ ବ୍ୟବହୃତ OIDC ଆକ୍ସେସ୍ ଟୋକେନ୍।
+
+### token.secret
+
+ସଫ୍ଟୱେର୍ ଟୋକେନ୍ ସିକ୍ରେଟ୍।
+
+`totp` ଏବଂ `hotp` ପାଇଁ, ଏହା ଏକ Base32 ସିକ୍ରେଟ୍, `base32:`-ପ୍ରିଫିକ୍ସ ଥିବା ସିକ୍ରେଟ୍, କିମ୍ବା ମେଳ ଖାଉଥିବା ପ୍ରକାରର ଏକ `otpauth://` URI ହୋଇପାରେ।
+
+`stoken` ପାଇଁ, ଏହା ଏନକୋଡେଡ୍ RSA SecurID CTF ଟୋକେନ୍ ବିଷୟବସ୍ତୁ।
+
+`oidc` ପାଇଁ, ଏହା ଆକ୍ସେସ୍ ଟୋକେନ୍ ମୂଲ୍ୟ।
+
+`token.secret_path` ସହ ବିରୋଧ କରେ।
+
+### token.secret_path
+
+ସଫ୍ଟୱେର୍ ଟୋକେନ୍ ସିକ୍ରେଟ୍ କିମ୍ବା OIDC ଆକ୍ସେସ୍ ଟୋକେନ୍‌ର ପାଥ୍।
+
+`token.secret` ସହ ବିରୋଧ କରେ।
+
+### token.pin
+
+`stoken` ମୋଡ୍ ପାଇଁ RSA SecurID PIN।
+
+### token.password
+
+`stoken` ମୋଡ୍‌ରେ ପାସୱାର୍ଡ-ସୁରକ୍ଷିତ RSA SecurID ଟୋକେନ୍ ଡିକ୍ରିପ୍ଟ କରିବା ପାଇଁ ପାସୱାର୍ଡ।
+
+### token.device_id
+
+`stoken` ମୋଡ୍‌ରେ ଡିଭାଇସ୍-ବାଉଣ୍ଡ୍ RSA SecurID ଟୋକେନ୍ ଡିକ୍ରିପ୍ଟ କରିବା ପାଇଁ ଡିଭାଇସ୍ ID।
+
+### token.counter
+
+`hotp` ମୋଡ୍ ପାଇଁ ପ୍ରାରମ୍ଭିକ କାଉଣ୍ଟର୍।
+
+ଶୂନ୍ୟ ହେଲେ, ଉପସ୍ଥିତ ଥିଲେ `otpauth://` URI ରୁ କାଉଣ୍ଟର୍ ବ୍ୟବହୃତ ହୁଏ; ଅନ୍ୟଥା କାଉଣ୍ଟର୍ ଶୂନ୍ୟରୁ ଆରମ୍ଭ ହୁଏ।
+
+### reported_os
+
+ଚୟନିତ ଫ୍ଲେଭର୍ ଦ୍ୱାରା ସମର୍ଥିତ ହେଲେ VPN ସର୍ଭରକୁ ରିପୋର୍ଟ କରାଯାଉଥିବା ଅପରେଟିଂ ସିଷ୍ଟମ୍ ପରିଚୟ।
+
+`anyconnect`, `gp` ଏବଂ `pulse` ପାଇଁ, ସମର୍ଥିତ ମୂଲ୍ୟଗୁଡ଼ିକ ହେଉଛି `linux`, `linux-64`, `win`, `mac-intel`, `android` ଏବଂ `apple-ios`।
+
+ସିଷ୍ଟମ୍ ପ୍ଲାଟଫର୍ମରୁ ଡିଫଲ୍ଟ ଚୟନ କରାଯାଏ: Windows ରେ `win`, macOS ରେ `mac-intel`, Android ରେ `android`, iOS ରେ `apple-ios`, ଏବଂ ଅନ୍ୟ 64-ବିଟ୍ କିମ୍ବା 32-ବିଟ୍ ସିଷ୍ଟମ୍‌ରେ `linux-64` କିମ୍ବା `linux`।
+
+### user_agent
+
+ଚୟନିତ ଫ୍ଲେଭର୍ ଦ୍ୱାରା ସମର୍ଥିତ ହେଲେ VPN ସର୍ଭରକୁ ରିପୋର୍ଟ କରାଯାଉଥିବା ୟୁଜର୍ ଏଜେଣ୍ଟ।
+
+ଡିଫଲ୍ଟ ଫ୍ଲେଭର୍-ନିର୍ଦ୍ଦିଷ୍ଟ। AnyConnect, Network Connect, Pulse ଏବଂ F5 `AnyConnect-compatible OpenConnect VPN Agent v9.21` ବ୍ୟବହାର କରନ୍ତି; GlobalProtect `PAN GlobalProtect` ବ୍ୟବହାର କରେ; Fortinet `Mozilla/5.0 SV1` ବ୍ୟବହାର କରେ।
+
+### version
+
+ଚୟନିତ ଫ୍ଲେଭର୍ ଦ୍ୱାରା ସମର୍ଥିତ ହେଲେ `user_agent` ଠାରୁ ପୃଥକ୍ ଭାବରେ ରିପୋର୍ଟ କରାଯାଉଥିବା କ୍ଲାଏଣ୍ଟ ସଂସ୍କରଣ।
+
+ଡିଫଲ୍ଟ ଭାବରେ `v9.21` ବ୍ୟବହୃତ ହୁଏ।
+
+### local_hostname
+
+ଚୟନିତ ଫ୍ଲେଭର୍ ଦ୍ୱାରା ସମର୍ଥିତ ହେଲେ VPN ସର୍ଭରକୁ ରିପୋର୍ଟ କରାଯାଉଥିବା ସ୍ଥାନୀୟ ହୋଷ୍ଟନାମ।
+
+ଡିଫଲ୍ଟ ଭାବରେ ସିଷ୍ଟମ୍ ହୋଷ୍ଟନାମ ବ୍ୟବହୃତ ହୁଏ, କିମ୍ବା ଉପଲବ୍ଧ ନଥିଲେ `localhost`।
+
+### mobile
+
+AnyConnect ମୋବାଇଲ୍ କ୍ଲାଏଣ୍ଟ ପରିଚୟ। କନଫିଗର୍ ହେଲେ, ତିନୋଟି ଯାକ ଫିଲ୍ଡ ଆବଶ୍ୟକ।
+
+### mobile.platform_version
+
+AnyConnect ସର୍ଭରକୁ ରିପୋର୍ଟ କରାଯାଉଥିବା ମୋବାଇଲ୍ ଅପରେଟିଂ ସିଷ୍ଟମ୍ ସଂସ୍କରଣ।
+
+### mobile.device_type
+
+AnyConnect ସର୍ଭରକୁ ରିପୋର୍ଟ କରାଯାଉଥିବା ମୋବାଇଲ୍ ଡିଭାଇସ୍ ମଡେଲ୍ କିମ୍ବା ପ୍ରକାର।
+
+### mobile.device_unique_id
+
+AnyConnect ସର୍ଭରକୁ ରିପୋର୍ଟ କରାଯାଉଥିବା ମୋବାଇଲ୍ ଡିଭାଇସ୍ ପରିଚୟକ।
+
+### csd
+
+AnyConnect CSD/ହୋଷ୍ଟ ସ୍କାନ୍ ଅନୁପାଳନ ବିକଳ୍ପ।
+
+ସର୍ଭର ଦ୍ୱାରା ଅନୁରୋଧ କରାଗଲେ ଡିଫଲ୍ଟ ଭାବରେ ଅନ୍ତର୍ନିର୍ମିତ CSD ପରିଚାଳନା ବ୍ୟବହୃତ ହୁଏ।
+
+### csd.wrapper_path
+
+ଏକ ବାହ୍ୟ AnyConnect CSD ର୍ୟାପର୍ ଏକ୍ଜିକ୍ୟୁଟେବଲ୍‌ର ପାଥ୍।
+
+ଖାଲି ଥିଲେ ଅନ୍ତର୍ନିର୍ମିତ CSD ପରିଚାଳନା ବ୍ୟବହୃତ ହୁଏ।
+
+### hip
+
+GlobalProtect HIP ଯାଞ୍ଚ ଏବଂ ରିପୋର୍ଟ ବିକଳ୍ପ।
+
+ସର୍ଭର ଦ୍ୱାରା ଅନୁରୋଧ କରାଗଲେ ଡିଫଲ୍ଟ ଭାବରେ ଅନ୍ତର୍ନିର୍ମିତ HIP ରିପୋର୍ଟିଂ ବ୍ୟବହୃତ ହୁଏ।
+
+### hip.wrapper_path
+
+ଏକ ବାହ୍ୟ GlobalProtect HIP ରିପୋର୍ଟ ର୍ୟାପର୍ ଏକ୍ଜିକ୍ୟୁଟେବଲ୍‌ର ପାଥ୍।
+
+ଖାଲି ଥିଲେ ଅନ୍ତର୍ନିର୍ମିତ HIP ରିପୋର୍ଟିଂ ବ୍ୟବହୃତ ହୁଏ।
+
+### tncc
+
+Network Connect TNCC ଅନୁପାଳନ ବିକଳ୍ପ।
+
+ସର୍ଭର ଦ୍ୱାରା ଅନୁରୋଧ କରାଗଲେ ଡିଫଲ୍ଟ ଭାବରେ ଅନ୍ତର୍ନିର୍ମିତ TNCC ପରିଚାଳନା ବ୍ୟବହୃତ ହୁଏ।
+
+### tncc.wrapper_path
+
+ଏକ ବାହ୍ୟ Network Connect TNCC ର୍ୟାପର୍ ଏକ୍ଜିକ୍ୟୁଟେବଲ୍‌ର ପାଥ୍।
+
+ଖାଲି ଥିଲେ ଅନ୍ତର୍ନିର୍ମିତ TNCC ପରିଚାଳନା ବ୍ୟବହୃତ ହୁଏ।
+
+`tncc.device_id`, `tncc.user_agent`, `tncc.machine_identification_enabled` ଏବଂ `tncc.certificates` ସହ ବିରୋଧ କରେ।
+
+### tncc.device_id
+
+ଅନ୍ତର୍ନିର୍ମିତ TNCC ହ୍ୟାଣ୍ଡଲର୍ ଦ୍ୱାରା ରିପୋର୍ଟ କରାଯାଉଥିବା ଡିଭାଇସ୍ ID।
+
+`tncc.wrapper_path` ସହ ବିରୋଧ କରେ।
+
+### tncc.user_agent
+
+ଅନ୍ତର୍ନିର୍ମିତ TNCC ହ୍ୟାଣ୍ଡଲର୍ ଦ୍ୱାରା ବ୍ୟବହୃତ ୟୁଜର୍ ଏଜେଣ୍ଟ।
+
+ଡିଫଲ୍ଟ ଭାବରେ `Neoteris HC Http` ବ୍ୟବହୃତ ହୁଏ।
+
+`tncc.wrapper_path` ସହ ବିରୋଧ କରେ।
+
+### tncc.machine_identification_enabled
+
+ପ୍ଲାଟଫର୍ମ, ହୋଷ୍ଟନାମ ଏବଂ ପର୍ଯ୍ୟବେକ୍ଷିତ MAC ଠିକଣା ସମେତ ଅନ୍ତର୍ନିର୍ମିତ TNCC ମେସିନ୍ ପରିଚୟ ସକ୍ଷମ କରନ୍ତୁ।
+
+`tncc.wrapper_path` ସହ ବିରୋଧ କରେ।
+
+### tncc.certificates
+
+ସାର୍ଟିଫିକେଟ୍ ଅନୁରୋଧଗୁଡ଼ିକର ଉତ୍ତର ଦେବା ପାଇଁ ଅନ୍ତର୍ନିର୍ମିତ TNCC ହ୍ୟାଣ୍ଡଲର୍ ଦ୍ୱାରା ବ୍ୟବହୃତ ମେସିନ୍ ସାର୍ଟିଫିକେଟ୍।
+
+`tncc.machine_identification_enabled` ଆବଶ୍ୟକ।
+
+`tncc.wrapper_path` ସହ ବିରୋଧ କରେ।
+
+### tncc.certificates.certificate
+
+PEM ଫର୍ମାଟ୍‌ରେ TNCC ମେସିନ୍ ସାର୍ଟିଫିକେଟ୍ ବିଷୟବସ୍ତୁ।
+
+`tncc.certificates.certificate_path` ସହ ବିରୋଧ କରେ।
+
+### tncc.certificates.certificate_path
+
+PEM ଫର୍ମାଟ୍‌ରେ TNCC ମେସିନ୍ ସାର୍ଟିଫିକେଟ୍ ପାଥ୍।
+
+`tncc.certificates.certificate` ସହ ବିରୋଧ କରେ।
+
+### fortinet_host_check
+
+Fortinet ହୋଷ୍ଟଚେକ୍ ଫଳାଫଳ ଓଭରରାଇଡ୍, ସର୍ଭର ଦ୍ୱାରା ଅନୁରୋଧ କରାଗଲେ ଦାଖଲ ହୁଏ।
+
+`fortinet_host_check.hostcheck` ଖାଲି ଥିଲେ ଅକ୍ଷମ।
+
+କିଛି Fortinet ସର୍ଭର କେବଳ ସ୍ୱୀକୃତ FortiClient ୟୁଜର୍ ଏଜେଣ୍ଟରୁ ହୋଷ୍ଟଚେକ୍ ଅନୁରୋଧ କରନ୍ତି। ସର୍ଭର ନୀତି ଦ୍ୱାରା ଆବଶ୍ୟକ ହେଲେ `user_agent` କନଫିଗର୍ କରନ୍ତୁ।
+
+### fortinet_host_check.hostcheck
+
+Fortinet ହୋଷ୍ଟଚେକ୍ ଫଳାଫଳ ଷ୍ଟ୍ରିଂ।
+
+ପାରମ୍ପରିକ ଫର୍ମାଟ୍ ହେଉଛି `<security-status>,<os-version>`, ଉଦାହରଣ ସ୍ୱରୂପ `0100,10.0.19042`। `security-status` ରେ ଚାରୋଟି `0` କିମ୍ବା `1` ଅକ୍ଷର ଥାଏ ଯାହା କ୍ରମରେ ତୃତୀୟ-ପକ୍ଷ ଫାୟାରୱାଲ୍, ତୃତୀୟ-ପକ୍ଷ ଆଣ୍ଟିଭାଇରସ୍, FortiClient ଫାୟାରୱାଲ୍ ଏବଂ FortiClient ଆଣ୍ଟିଭାଇରସ୍ ପ୍ରତିନିଧିତ୍ୱ କରେ।
+
+### fortinet_host_check.check_virtual_desktop
+
+Fortinet ଭର୍ଚୁଆଲ୍ ଡେସ୍କଟପ୍ ଯାଞ୍ଚ ଫଳାଫଳ ଷ୍ଟ୍ରିଂ।
+
+FortiClient ପାରମ୍ପରିକ ଭାବରେ `|` ଦ୍ୱାରା ଯୋଡ଼ାଯାଇଥିବା କୋଲନ୍-ପୃଥକ୍ MAC ଠିକଣା ପଠାଏ, ଉଦାହରଣ ସ୍ୱରୂପ `74:78:27:4d:81:93|84:1b:77:3a:95:84`।
+
+### no_udp
+
+DTLS କିମ୍ବା ESP ଦ୍ୱିତୀୟକ ଡାଟା ଚ୍ୟାନେଲ୍ ଅକ୍ଷମ କରନ୍ତୁ ଏବଂ କେବଳ TLS ଡାଟା ଚ୍ୟାନେଲ୍ ବ୍ୟବହାର କରନ୍ତୁ।
+
+### dtls_local_port
+
+ସିଧାସଳଖ DTLS କିମ୍ବା ESP ଦ୍ୱିତୀୟକ ଡାଟା ଚ୍ୟାନେଲ୍ ଦ୍ୱାରା ବ୍ୟବହୃତ ସ୍ଥାନୀୟ UDP ପୋର୍ଟ।
+
+ଡିଫଲ୍ଟ ଭାବରେ ଏକ ସ୍ୱୟଂଚାଳିତ ଭାବରେ ଚୟନିତ ଅସ୍ଥାୟୀ ପୋର୍ଟ ବ୍ୟବହୃତ ହୁଏ।
+
+### compression_disabled
+
+AnyConnect କମ୍ପ୍ରେସନ୍ ଆଲୋଚନା ଅକ୍ଷମ କରନ୍ତୁ।
+
+ଡିଫଲ୍ଟ ଭାବରେ, ସର୍ଭର ଦ୍ୱାରା ସମର୍ଥିତ ହେଲେ CSTP ଏବଂ DTLS ପାଇଁ ଷ୍ଟେଟଲେସ୍ `oc-lz4` ଏବଂ `lzs` କମ୍ପ୍ରେସନ୍ ଆଲୋଚନା ହୁଏ।
+
+`compression_mode` କୁ `all` ରେ ସେଟ୍ କରିବା ସହ ବିରୋଧ କରେ।
+
+### compression_mode
+
+AnyConnect କମ୍ପ୍ରେସନ୍ ମୋଡ୍, ଏଥିମଧ୍ୟରୁ ଗୋଟିଏ:
+
+- `stateless`: ଷ୍ଟେଟଲେସ୍ `oc-lz4` ଏବଂ `lzs` କମ୍ପ୍ରେସନ୍ ବିଜ୍ଞାପିତ କରନ୍ତୁ।
+- `all`: CSTP ପାଇଁ ଅତିରିକ୍ତ ଭାବରେ ଷ୍ଟେଟଫୁଲ୍ `deflate` କମ୍ପ୍ରେସନ୍ ବିଜ୍ଞାପିତ କରନ୍ତୁ।
+
+ଡିଫଲ୍ଟ ଭାବରେ `stateless` ବ୍ୟବହୃତ ହୁଏ।
+
+### ipv6_disabled
+
+IPv6 ଟନେଲ୍ କନଫିଗରେସନ୍ ଅନୁରୋଧ ଏବଂ ବ୍ୟବହାର ଅକ୍ଷମ କରନ୍ତୁ।
+
+### http_keepalive_disabled
+
+ପ୍ରମାଣୀକରଣ ଏବଂ କନଫିଗରେସନ୍ ଅନୁରୋଧ ସମୟରେ HTTP ସଂଯୋଗ ପୁନଃବ୍ୟବହାର ଅକ୍ଷମ କରନ୍ତୁ।
+
+### xml_post_disabled
+
+AnyConnect XML POST ପ୍ରମାଣୀକରଣ ଅକ୍ଷମ କରନ୍ତୁ ଏବଂ ପୁରୁଣା GET ଫ୍ଲୋ ସହିତ ପ୍ରମାଣୀକରଣ ଆରମ୍ଭ କରନ୍ତୁ।
+
+### external_auth_disabled
+
+AnyConnect, GlobalProtect ଏବଂ Fortinet ପାଇଁ SSO ଏବଂ SAML ପରି ବାହ୍ୟ ବ୍ରାଉଜର୍ ପ୍ରମାଣୀକରଣ ଅକ୍ଷମ କରନ୍ତୁ।
+
+### password_authentication_disabled
+
+ଯଦି ସର୍ଭର ଏକ ଅଣ-ସଫଳ ପ୍ରମାଣୀକରଣ ଫର୍ମ ଫେରାଏ ତେବେ AnyConnect ପ୍ରମାଣୀକରଣ ବାତିଲ୍ କରନ୍ତୁ, ଯାହା OpenConnect `--no-passwd` ଆଚରଣ ସହ ମେଳ ଖାଏ।
+
+### tcp_keep_alive_enabled
+
+ସିଧାସଳଖ VPN ସର୍ଭର ସଂଯୋଗ ପାଇଁ TCP କିପ୍ ଆଲାଇଭ୍ ସକ୍ଷମ କରନ୍ତୁ।
+
+`tcp_keep_alive` କିମ୍ବା `tcp_keep_alive_interval` ସେଟ୍ କରିବା ଦ୍ୱାରା ମଧ୍ୟ ଏହା ସକ୍ଷମ ହୁଏ। କୌଣସି ଅବଧି ବିନା ସକ୍ଷମ ହେଲେ, ଅପରେଟିଂ ସିଷ୍ଟମ୍ ଡିଫଲ୍ଟ ବ୍ୟବହୃତ ହୁଏ।
+
+`disable_tcp_keep_alive` ସହ ବିରୋଧ କରେ।
+
+### pfs
+
+TLS 1.2 ଏବଂ ପୂର୍ବ ସଂସ୍କରଣ ପାଇଁ ଫରୱାର୍ଡ-ସିକ୍ରେଟ୍ TLS ସାଇଫର୍ ସୁଟ୍ ଆବଶ୍ୟକ କରନ୍ତୁ।
+
+### mtu
+
+ପସନ୍ଦିତ ଟନେଲ୍ MTU।
+
+ଆଲୋଚିତ MTU ଏହି ମୂଲ୍ୟରେ ସୀମିତ ରହେ।
+
+`576` ରୁ କମ୍ ଅଣ-ଶୂନ୍ୟ ମୂଲ୍ୟଗୁଡ଼ିକୁ `576` ଭାବରେ ବିବେଚନା କରାଯାଏ। ସର୍ବାଧିକ ମୂଲ୍ୟ ହେଉଛି `65535`।
+
+### base_mtu
+
+ବାହ୍ୟ IP, ପରିବହନ ଏବଂ ପ୍ରୋଟୋକଲ୍ ଓଭରହେଡ୍ ପରେ AnyConnect, GlobalProtect, F5 ଏବଂ Fortinet ଟନେଲ୍ MTU ଗଣନା କରିବା ପାଇଁ ବ୍ୟବହୃତ ମୂଳ ପାଥ୍ MTU।
+
+ଡିଫଲ୍ଟ ଭାବରେ `1406` ବ୍ୟବହୃତ ହୁଏ।
+
+ଏହି ଫ୍ଲେଭର୍‌ଗୁଡ଼ିକ `1280` ରୁ କମ୍ ମୂଲ୍ୟକୁ `1280` ଭାବରେ ବିବେଚନା କରନ୍ତି। ସର୍ବାଧିକ ମୂଲ୍ୟ ହେଉଛି `65535`।
+
+### dpd_interval
+
+Dead Peer Detection ଅନ୍ତରାଳ ଓଭରରାଇଡ୍ କରନ୍ତୁ।
+
+ଡିଫଲ୍ଟ ଭାବରେ ସର୍ଭର-ପ୍ରଦତ୍ତ କିମ୍ବା ଫ୍ଲେଭର୍-ନିର୍ଦ୍ଦିଷ୍ଟ ଅନ୍ତରାଳ ବ୍ୟବହୃତ ହୁଏ।
+
+`2s` ରୁ କମ୍ ସକାରାତ୍ମକ ମୂଲ୍ୟଗୁଡ଼ିକୁ `2s` ଭାବରେ ବିବେଚନା କରାଯାଏ। ମୂଲ୍ୟ ଋଣାତ୍ମକ ହେବା ଉଚିତ ନୁହେଁ।
+
+### reconnect_timeout
+
+ବିଫଳ ପୁନଃସଂଯୋଗ ପ୍ରୟାସ ପରେ ସର୍ବାଧିକ ସଂଚିତ ବ୍ୟାକଅଫ୍ ସମୟ।
+
+ଡିଫଲ୍ଟ ଭାବରେ `300s` ବ୍ୟବହୃତ ହୁଏ।
+
+ମୂଲ୍ୟ ଋଣାତ୍ମକ ହେବା ଉଚିତ ନୁହେଁ।
+
+### trojan_interval
+
+GlobalProtect HIP ରିପୋର୍ଟ କିମ୍ବା Network Connect TNCC ଯାଞ୍ଚ ମଧ୍ୟରେ ଅନ୍ତରାଳ ଓଭରରାଇଡ୍ କରନ୍ତୁ।
+
+ଡିଫଲ୍ଟ ଭାବରେ ସର୍ଭର-ପ୍ରଦତ୍ତ ଅନ୍ତରାଳ ବ୍ୟବହୃତ ହୁଏ। ସର୍ଭର ଗୋଟିଏ ପ୍ରଦାନ ନକଲେ GlobalProtect `1h` ବ୍ୟବହାର କରେ।
+
+ମୂଲ୍ୟ ଋଣାତ୍ମକ ହେବା ଉଚିତ ନୁହେଁ।
+
+### queue_length
+
+VPN ପରିବହନ ଏବଂ ଟନେଲ୍ ଇଣ୍ଟରଫେସ୍ ମଧ୍ୟରେ ଇନବାଉଣ୍ଡ ଏବଂ ଆଉଟବାଉଣ୍ଡ ପ୍ୟାକେଟ୍ କ୍ୟୁ ଦୈର୍ଘ୍ୟ।
+
+ଡିଫଲ୍ଟ ଭାବରେ `32` ବ୍ୟବହୃତ ହୁଏ।
+
+### allow_insecure_crypto
+
+ପୁରୁଣା VPN ସର୍ଭର ଦ୍ୱାରା ଆବଶ୍ୟକ ଦୁର୍ବଳ TLS ଏବଂ DTLS ସାଇଫର୍ ସୁଟ୍ ଏବଂ TLS 1.0 ସୁସଙ୍ଗତତା ସକ୍ଷମ କରନ୍ତୁ।
+
+ଡିଫଲ୍ଟ ଭାବରେ ଅକ୍ଷମ; ଅନ୍ୟଥା 1.2 ରୁ କମ୍ TLS ସଂସ୍କରଣ ପ୍ରତ୍ୟାଖ୍ୟାନ ହୁଏ।
+
+### tls
+
+OpenConnect TLS କନଫିଗରେସନ୍।
+
+### tls.insecure
+
+VPN ସର୍ଭର ସାର୍ଟିଫିକେଟ୍ ଏବଂ ହୋଷ୍ଟନାମର ଯାଞ୍ଚ ଅକ୍ଷମ କରନ୍ତୁ।
+
+ଡିଫଲ୍ଟ ଭାବରେ ଅକ୍ଷମ। ସମ୍ଭବ ହେଲେ `tls.certificate_authority` କିମ୍ବା `tls.peer_fingerprint` ପସନ୍ଦ କରନ୍ତୁ।
+
+### tls.server_name
+
+TLS SNI ଏବଂ ସାର୍ଟିଫିକେଟ୍ ହୋଷ୍ଟନାମ ଯାଞ୍ଚ ପାଇଁ ବ୍ୟବହୃତ ସର୍ଭର ନାମ।
+
+ଡିଫଲ୍ଟ ଭାବରେ `server` ରୁ ହୋଷ୍ଟନାମ ବ୍ୟବହୃତ ହୁଏ।
+
+### tls.peer_fingerprint
+
+ଅନୁମୋଦିତ ସର୍ଭର ସାର୍ଟିଫିକେଟ୍ ଫିଙ୍ଗରପ୍ରିଣ୍ଟ। ଏକକ ଷ୍ଟ୍ରିଂ କିମ୍ବା ଏକ ତାଲିକା ନିର୍ଦ୍ଦିଷ୍ଟ କରାଯାଇପାରିବ।
+
+ସମର୍ଥିତ ଫର୍ମାଟ୍:
+
+- OpenConnect `--servercert` ସହ ସୁସଙ୍ଗତ ଏକ ପ୍ରିଫିକ୍ସ-ବିହୀନ SHA-1 ସାର୍ଟିଫିକେଟ୍ ଫିଙ୍ଗରପ୍ରିଣ୍ଟ।
+- `sha1:<hex>`: SHA-1 SPKI ଫିଙ୍ଗରପ୍ରିଣ୍ଟ।
+- `sha256:<hex>`: SHA-256 SPKI ଫିଙ୍ଗରପ୍ରିଣ୍ଟ।
+- `pin-sha256:<base64>`: Base64-ଏନକୋଡେଡ୍ SHA-256 SPKI ପିନ୍।
+
+ପ୍ରତ୍ୟେକ ଫର୍ମାଟ୍‌ରେ ଏନକୋଡେଡ୍ ଫିଙ୍ଗରପ୍ରିଣ୍ଟକୁ ଅତି କମ୍‌ରେ ଚାରୋଟି ଅକ୍ଷରର ପ୍ରିଫିକ୍ସରେ ସଂକ୍ଷିପ୍ତ କରାଯାଇପାରିବ। କନଫିଗର୍ ହେଲେ, ପିଅର୍ ସାର୍ଟିଫିକେଟ୍ ଏହି ଫିଙ୍ଗରପ୍ରିଣ୍ଟଗୁଡ଼ିକ ମଧ୍ୟରୁ ଗୋଟିଏ ସହ ମେଳ ଖାଇବା ଆବଶ୍ୟକ; ଏକ ମେଳ ଏପରି ଏକ ସାର୍ଟିଫିକେଟ୍‌କୁ ଅନୁମୋଦନ କରିପାରେ ଯାହା ଅନ୍ୟଥା ବିଶ୍ୱସ୍ତ ନୁହେଁ।
+
+### tls.system_trust_disabled
+
+ସିଷ୍ଟମ୍ CA ସାର୍ଟିଫିକେଟ୍ ପୁଲ୍ ଅକ୍ଷମ କରନ୍ତୁ।
+
+ସକ୍ଷମ ହେଲେ ବିଶ୍ୱାସ ସ୍ଥାପନ କରିବାକୁ `tls.certificate_authority` କିମ୍ବା `tls.peer_fingerprint` ବ୍ୟବହାର କରନ୍ତୁ।
+
+### tls.certificate_authority
+
+PEM ଫର୍ମାଟ୍‌ରେ ଅତିରିକ୍ତ ବିଶ୍ୱସ୍ତ CA ସାର୍ଟିଫିକେଟ୍ ବିଷୟବସ୍ତୁ।
+
+ସାର୍ଟିଫିକେଟ୍‌ଗୁଡ଼ିକ ସିଷ୍ଟମ୍ ସାର୍ଟିଫିକେଟ୍ ପୁଲ୍‌ରେ ଯୋଡ଼ାଯାଏ।
+
+`tls.certificate_authority_path` ସହ ବିରୋଧ କରେ।
+
+### tls.certificate_authority_path
+
+PEM ଫର୍ମାଟ୍‌ରେ ଅତିରିକ୍ତ ବିଶ୍ୱସ୍ତ CA ସାର୍ଟିଫିକେଟ୍‌ର ପାଥ୍।
+
+ସାର୍ଟିଫିକେଟ୍‌ଗୁଡ଼ିକ ସିଷ୍ଟମ୍ ସାର୍ଟିଫିକେଟ୍ ପୁଲ୍‌ରେ ଯୋଡ଼ାଯାଏ।
+
+`tls.certificate_authority` ସହ ବିରୋଧ କରେ।
+
+### tls.client_certificate
+
+PEM ଫର୍ମାଟ୍‌ରେ କ୍ଲାଏଣ୍ଟ ସାର୍ଟିଫିକେଟ୍ ଚେନ୍ ବିଷୟବସ୍ତୁ।
+
+`tls.client_certificate_path` ସହ ବିରୋଧ କରେ।
+
+### tls.client_certificate_path
+
+PEM ଫର୍ମାଟ୍‌ରେ କ୍ଲାଏଣ୍ଟ ସାର୍ଟିଫିକେଟ୍ ଚେନ୍ ପାଥ୍।
+
+`tls.client_certificate` ସହ ବିରୋଧ କରେ।
+
+### tls.client_key
+
+PEM ଫର୍ମାଟ୍‌ରେ କ୍ଲାଏଣ୍ଟ ପ୍ରାଇଭେଟ୍ କି ବିଷୟବସ୍ତୁ।
+
+`tls.client_key_path` ସହ ବିରୋଧ କରେ।
+
+### tls.client_key_path
+
+PEM ଫର୍ମାଟ୍‌ରେ କ୍ଲାଏଣ୍ଟ ପ୍ରାଇଭେଟ୍ କି ପାଥ୍।
+
+`tls.client_key` ସହ ବିରୋଧ କରେ।
+
+କ୍ଲାଏଣ୍ଟ ସାର୍ଟିଫିକେଟ୍ ଏବଂ କି ଉଭୟ ସେଟ୍ ହେବା ଆବଶ୍ୟକ କିମ୍ବା ଉଭୟ ଖାଲି ରହିବା ଆବଶ୍ୟକ।
+
+### tls.client_key_password
+
+ଏନକ୍ରିପ୍ଟ ହୋଇଥିବା କ୍ଲାଏଣ୍ଟ ପ୍ରାଇଭେଟ୍ କି ପାଇଁ ପାସୱାର୍ଡ।
+
+### tls.mca_certificate
+
+PEM ଫର୍ମାଟ୍‌ରେ AnyConnect ବହୁ-ସାର୍ଟିଫିକେଟ୍ ପ୍ରମାଣୀକରଣ (MCA) ସାର୍ଟିଫିକେଟ୍ ଚେନ୍ ବିଷୟବସ୍ତୁ।
+
+`tls.mca_certificate_path` ସହ ବିରୋଧ କରେ।
+
+### tls.mca_certificate_path
+
+PEM ଫର୍ମାଟ୍‌ରେ AnyConnect ବହୁ-ସାର୍ଟିଫିକେଟ୍ ପ୍ରମାଣୀକରଣ (MCA) ସାର୍ଟିଫିକେଟ୍ ଚେନ୍ ପାଥ୍।
+
+`tls.mca_certificate` ସହ ବିରୋଧ କରେ।
+
+### tls.mca_key
+
+PEM ଫର୍ମାଟ୍‌ରେ AnyConnect ବହୁ-ସାର୍ଟିଫିକେଟ୍ ପ୍ରମାଣୀକରଣ (MCA) ପ୍ରାଇଭେଟ୍ କି ବିଷୟବସ୍ତୁ।
+
+`tls.mca_key_path` ସହ ବିରୋଧ କରେ।
+
+### tls.mca_key_path
+
+PEM ଫର୍ମାଟ୍‌ରେ AnyConnect ବହୁ-ସାର୍ଟିଫିକେଟ୍ ପ୍ରମାଣୀକରଣ (MCA) ପ୍ରାଇଭେଟ୍ କି ପାଥ୍।
+
+`tls.mca_key` ସହ ବିରୋଧ କରେ।
+
+MCA ସାର୍ଟିଫିକେଟ୍ ଏବଂ କି ଉଭୟ ସେଟ୍ ହେବା ଆବଶ୍ୟକ କିମ୍ବା ଉଭୟ ଖାଲି ରହିବା ଆବଶ୍ୟକ।
+
+### tls.mca_key_password
+
+ଏନକ୍ରିପ୍ଟ ହୋଇଥିବା MCA ପ୍ରାଇଭେଟ୍ କି ପାଇଁ ପାସୱାର୍ଡ।
+
+### form_entries
+
+ପ୍ରମାଣୀକରଣ ଫର୍ମ ଫିଲ୍ଡ ଓଭରରାଇଡ୍।
+
+ସେଟ୍ ଥିଲେ ଏକ ଏଣ୍ଟ୍ରି `submission_key` ଦ୍ୱାରା, କିମ୍ବା `form_id` ଏବଂ `name` ର ମିଶ୍ରଣ ଦ୍ୱାରା ମେଳ ଖାଏ। ପରବର୍ତ୍ତୀ ମେଳ ଖାଉଥିବା ଏଣ୍ଟ୍ରିଗୁଡ଼ିକ ଅଗ୍ରାଧିକାର ପାଆନ୍ତି।
+
+### form_entries.form_id
+
+`form_entries.submission_key` ଖାଲି ଥିବା ବେଳେ `form_entries.name` ସହ ବ୍ୟବହୃତ ପ୍ରମାଣୀକରଣ ଫର୍ମ ପରିଚୟକ।
+
+### form_entries.submission_key
+
+ପ୍ରମାଣୀକରଣ ଫିଲ୍ଡ ଦାଖଲ କି।
+
+`form_entries.submission_key` କିମ୍ବା ଉଭୟ `form_entries.form_id` ଏବଂ `form_entries.name` ଆବଶ୍ୟକ।
+
+### form_entries.name
+
+`form_entries.submission_key` ଖାଲି ଥିବା ବେଳେ `form_entries.form_id` ସହ ବ୍ୟବହୃତ ପ୍ରମାଣୀକରଣ ଫିଲ୍ଡ ନାମ।
+
+### form_entries.value
+
+ମେଳ ଖାଉଥିବା ପ୍ରମାଣୀକରଣ ଫିଲ୍ଡ ପାଇଁ ସ୍ୱୟଂଚାଳିତ ଭାବରେ ପ୍ରଦାନ କରାଯାଉଥିବା ମୂଲ୍ୟ।
+
+`form_entries.promote` ସହ ବିରୋଧ କରେ।
+
+### form_entries.promote
+
+ସ୍ୱୟଂଚାଳିତ ମୂଲ୍ୟ ପ୍ରଦାନ କରିବା ପରିବର୍ତ୍ତେ ମେଳ ଖାଉଥିବା ପ୍ରମାଣୀକରଣ ଫିଲ୍ଡ ପାଇଁ ଇଣ୍ଟରାକ୍ଟିଭ୍ ଭାବରେ ପଚାରନ୍ତୁ।
+
+`form_entries.value` ସହ ବିରୋଧ କରେ।
+
+### on_demand
+
+<Callout type="info" title="sing-box 1.15.0 ଠାରୁ" />
+
+ଆବଶ୍ୟକ ହେଲେ ଏଣ୍ଡପଏଣ୍ଟ ବିଚ୍ଛିନ୍ନ ହେବାକୁ ଅନୁମତି ଦିଅନ୍ତୁ।
+
+## UDP NAT ଫିଲ୍ଡଗୁଡ଼ିକ
+
+ବିବରଣୀ ପାଇଁ [UDP NAT ଫିଲ୍ଡଗୁଡ଼ିକ](/configuration/shared/udp-nat/) ଦେଖନ୍ତୁ।
+
+## ଡାଏଲ୍ ଫିଲ୍ଡଗୁଡ଼ିକ
+
+ବିବରଣୀ ପାଇଁ [ଡାଏଲ୍ ଫିଲ୍ଡଗୁଡ଼ିକ](/configuration/shared/dial/) ଦେଖନ୍ତୁ।
+
+## ଇଣ୍ଟରାକ୍ଟିଭ୍ ପ୍ରମାଣୀକରଣ
+
+ଏଣ୍ଡପଏଣ୍ଟ ପ୍ରମାଣୀକରଣ ଏବଂ ପରିଚାଳନା କରିବାକୁ sing-box ଡ୍ୟାସବୋର୍ଡ କିମ୍ବା ଯେକୌଣସି sing-box ଗ୍ରାଫିକାଲ୍ କ୍ଲାଏଣ୍ଟରେ `ଟୁଲ୍` > `ଏଣ୍ଡପଏଣ୍ଟ` ବ୍ୟବହାର କରନ୍ତୁ।
+
+## DNS
+
+ପୁସ୍ ହୋଇଥିବା DNS ସେଟିଂସ୍ ବ୍ୟବହାର କରିବାକୁ ଏକ [OpenConnect DNS ସର୍ଭର](/configuration/dns/server/openconnect/) କନଫିଗର୍ କରନ୍ତୁ।

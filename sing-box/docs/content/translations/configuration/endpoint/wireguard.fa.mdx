@@ -1,0 +1,154 @@
+---
+title: WireGuard
+---
+
+<Callout type="info" title="تغییرات در sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.14.0">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wg-ep",
+  
+  "system": false,
+  "name": "",
+  "mtu": 1408,
+  "address": [],
+  "private_key": "",
+  "listen_port": 10000,
+  "peers": [
+    {
+      "address": "127.0.0.1",
+      "port": 10001,
+      "public_key": "",
+      "pre_shared_key": "",
+      "allowed_ips": [],
+      "persistent_keepalive_interval": 0,
+      "reserved": [0, 0, 0]
+    }
+  ],
+
+  ... // فیلدهای UDP NAT
+
+  "workers": 0,
+  "on_demand": false,
+ 
+  ... // فیلدهای Dial
+}
+```
+
+<Callout type="info">
+
+وقتی محتوا فقط یک آیتم است، می‌توانید نشانهٔ آرایهٔ JSON یعنی [] را حذف کنید
+
+</Callout>
+
+### فیلدها [#fields]
+
+#### system
+
+استفاده از رابط سیستمی.
+
+نیازمند دسترسی سطح بالا است و نباید با رابط‌های سیستمی موجود تداخل داشته باشد.
+
+#### name
+
+نام سفارشی برای رابط سیستمی.
+
+#### mtu
+
+MTU مربوط به WireGuard.
+
+به‌طور پیش‌فرض از `1408` استفاده می‌شود.
+
+#### address
+
+**الزامی**
+
+فهرست پیشوندهای نشانی IP (نسخهٔ v4 یا v6) برای اختصاص به رابط.
+
+#### private_key
+
+**الزامی**
+
+WireGuard به کلیدهای عمومی و خصوصی با کدگذاری base64 نیاز دارد. این کلیدها را می‌توان با ابزار `wg(8)` تولید کرد:
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+یا با دستور `sing-box generate wg-keypair`.
+
+#### peers
+
+**الزامی**
+
+فهرست همتایان (peers) در WireGuard.
+
+#### peers.address
+
+آدرس همتای WireGuard.
+
+#### peers.port
+
+پورت همتای WireGuard.
+
+#### peers.public_key
+
+**الزامی**
+
+کلید عمومی همتای WireGuard.
+
+#### peers.pre_shared_key
+
+کلید از پیش اشتراک‌گذاشته‌شدهٔ همتای WireGuard.
+
+#### peers.allowed_ips
+
+**الزامی**
+
+آدرس‌های IP مجاز در WireGuard.
+
+#### peers.persistent_keepalive_interval
+
+فاصلهٔ زمانی keepalive پایدار WireGuard، بر حسب ثانیه.
+
+به‌طور پیش‌فرض غیرفعال است.
+
+#### peers.reserved
+
+بایت‌های فیلد رزروشدهٔ WireGuard.
+
+#### workers
+
+تعداد workerهای WireGuard.
+
+به‌طور پیش‌فرض از تعداد هسته‌های CPU استفاده می‌شود.
+
+#### on_demand
+
+<Callout type="info" title="از sing-box 1.15.0" />
+
+اجازه می‌دهد نقطهٔ پایانی در صورت لزوم قطع شود.
+
+### فیلدهای UDP NAT [#udp-nat-fields]
+
+برای جزئیات، [فیلدهای UDP NAT](/configuration/shared/udp-nat/) را ببینید.
+
+### فیلدهای Dial [#dial-fields]
+
+برای جزئیات، [فیلدهای Dial](/configuration/shared/dial/) را ببینید.

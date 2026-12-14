@@ -1,0 +1,119 @@
+---
+title: Eski
+---
+
+<Callout type="error" title="sing-box 1.14.0 sürümünde kaldırıldı">
+
+Eski DNS sunucuları sing-box 1.12.0 sürümünde kullanımdan kaldırılmış ve sing-box 1.14.0 sürümünde tamamen kaldırılmıştır; bkz. [Geçiş](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.9.0 sürümündeki değişiklikler">
+
+- ➕ [client_subnet](#client_subnet)
+
+</Callout>
+
+### Yapı [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "",
+        "address": "",
+        "address_resolver": "",
+        "address_strategy": "",
+        "strategy": "",
+        "detour": "",
+        "client_subnet": ""
+      }
+    ]
+  }
+}
+```
+
+### Alanlar [#fields]
+
+#### tag
+
+DNS sunucusunun etiketi.
+
+#### address
+
+**Zorunlu**
+
+DNS sunucusunun adresi.
+
+| Protokol                             | Biçim                         |
+|--------------------------------------|-------------------------------|
+| `System`                             | `local`                       |
+| `TCP`                                | `tcp://1.0.0.1`               |
+| `UDP`                                | `8.8.8.8` `udp://8.8.4.4`     |
+| `TLS`                                | `tls://dns.google`            |
+| `HTTPS`                              | `https://1.1.1.1/dns-query`   |
+| `QUIC`                               | `quic://dns.adguard.com`      |
+| `HTTP3`                              | `h3://8.8.8.8/dns-query`      |
+| `RCode`                              | `rcode://refused`             |
+| `DHCP`                               | `dhcp://auto` veya `dhcp://en0` |
+| [FakeIP](/configuration/dns/fakeip/) | `fakeip`                      |
+
+<Callout type="warn">
+
+Go’nun yerleşik varsayılan çözümleyicisi yerine Android sistem DNS’inin geçerli olmasını sağlamak için derleme sırasında CGO’yu etkinleştirin.
+
+</Callout>
+
+<Callout type="info">
+
+RCode aktarımı genellikle sorguları engellemek için kullanılır. Kurallarla ve `disable_cache` kural seçeneğiyle birlikte kullanın.
+
+</Callout>
+
+| RCode             | Açıklama              | 
+|-------------------|-----------------------|
+| `success`         | `Hata yok`            |
+| `format_error`    | `Biçim hatası`        |
+| `server_failure`  | `Sunucu hatası`      |
+| `name_error`      | `Alan adı mevcut değil` |
+| `not_implemented` | `Uygulanmadı`     |
+| `refused`         | `Sorgu reddedildi`       |
+
+#### address_resolver
+
+**Adres alan adı içeriyorsa zorunludur**
+
+Adresteki alan adını çözümlemek için kullanılacak başka bir sunucunun etiketi.
+
+#### address_strategy
+
+Adresteki alan adını çözümlemek için alan adı stratejisi.
+
+`prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only` değerlerinden biri.
+
+Boş bırakılırsa `dns.strategy` kullanılır.
+
+#### strategy
+
+Alan adlarını çözümlemek için varsayılan alan adı stratejisi.
+
+`prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only` değerlerinden biri.
+
+Diğer ayarlar tarafından geçersiz kılınırsa etkisi olmaz.
+
+#### detour
+
+DNS sunucusuna bağlanmak için kullanılacak outbound’un etiketi.
+
+Boş bırakılırsa varsayılan outbound kullanılır.
+
+#### client_subnet
+
+Varsayılan olarak her sorguya, belirtilen IP önekiyle bir `edns0-subnet` OPT ek kaydı ekler.
+
+Değer önek yerine bir IP adresiyse otomatik olarak `/32` veya `/128` eklenir.
+
+`rules.[].client_subnet` ile geçersiz kılınabilir.
+
+`dns.client_subnet` değerini geçersiz kılar.

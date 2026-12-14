@@ -1,0 +1,278 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.14.0">
+
+- ➕ [hop_interval_max](#hop_interval_max)
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [disable_chrome_parrot](#disable_chrome_parrot)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.11.0">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "hop_interval_max": "",
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "password": "goofy_ahh_password",
+  "network": "tcp",
+  "tls": {},
+
+  ... // Πεδία QUIC
+
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "disable_chrome_parrot": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  },
+
+  ... // Πεδία Dial
+}
+```
+
+<Callout type="info">
+
+Μπορείτε να παραλείψετε τον πίνακα JSON [] όταν το περιεχόμενο είναι μόνο ένα στοιχείο
+
+</Callout>
+
+<Callout type="warn" title="Διαφορά από το επίσημο Hysteria2">
+
+Το επίσημο Hysteria2 υποστηρίζει μια μέθοδο ελέγχου ταυτότητας που ονομάζεται **userpass**, η οποία ουσιαστικά χρησιμοποιεί τον συνδυασμό `<username>:<password>` ως πραγματικό κωδικό πρόσβασης, ενώ το sing-box δεν παρέχει αυτό το ψευδώνυμο.
+Αν σκοπεύετε να χρησιμοποιήσετε το sing-box με το επίσημο πρόγραμμα, σημειώστε ότι θα πρέπει να συμπληρώσετε αυτόν τον συνδυασμό ως κωδικό πρόσβασης.
+
+</Callout>
+
+### Πεδία [#fields]
+
+#### server
+
+**Υποχρεωτικό**
+
+Η διεύθυνση του διακομιστή.
+
+Έρχεται σε διένεξη με το `realm`.
+
+#### server_port
+
+**Υποχρεωτικό**
+
+Η θύρα του διακομιστή.
+
+Αγνοείται αν έχει οριστεί το `server_ports`.
+
+Έρχεται σε διένεξη με το `realm`.
+
+#### server_ports
+
+Λίστα ευρών θυρών διακομιστή.
+
+Έρχεται σε διένεξη με τα `server_port` και `realm`.
+
+#### hop_interval
+
+Διάστημα εναλλαγής θυρών (port hopping).
+
+Από προεπιλογή χρησιμοποιείται `30s`.
+
+#### hop_interval_max
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Μέγιστο διάστημα εναλλαγής θυρών, που χρησιμοποιείται για τυχαιοποίηση.
+
+Αν έχει οριστεί, το πραγματικό διάστημα εναλλαγής επιλέγεται τυχαία μεταξύ `hop_interval` και `hop_interval_max`.
+
+#### up_mbps, down_mbps
+
+Μέγιστο εύρος ζώνης, σε Mbps.
+
+Αν είναι κενό, χρησιμοποιείται ο αλγόριθμος ελέγχου συμφόρησης BBR αντί του Hysteria CC.
+
+#### obfs.type
+
+Τύπος συσκότισης κίνησης QUIC, ένας από τους `salamander`, `gecko`.
+
+Απενεργοποιημένο αν είναι κενό.
+
+#### obfs.password
+
+Κωδικός πρόσβασης συσκότισης κίνησης QUIC.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Ελάχιστο μέγεθος πακέτου στο δίκτυο σε byte. Μόνο για Gecko.
+
+Από προεπιλογή χρησιμοποιείται `512`.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Μέγιστο μέγεθος πακέτου στο δίκτυο σε byte. Μόνο για Gecko.
+
+Από προεπιλογή χρησιμοποιείται `1200`.
+
+#### password
+
+Κωδικός πρόσβασης ελέγχου ταυτότητας.
+
+#### network
+
+Ενεργοποιημένο δίκτυο.
+
+Ένα από τα `tcp`, `udp`.
+
+Από προεπιλογή είναι ενεργοποιημένα και τα δύο.
+
+#### tls
+
+**Υποχρεωτικό**
+
+Ρυθμίσεις TLS, δείτε το [TLS](/configuration/shared/tls/#outbound).
+
+### Πεδία QUIC [#quic-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία QUIC](/configuration/shared/quic/).
+
+#### bbr_profile
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Προφίλ αλγορίθμου ελέγχου συμφόρησης BBR, ένα από τα `conservative`, `standard`, `aggressive`.
+
+Από προεπιλογή χρησιμοποιείται `standard`.
+
+#### brutal_debug
+
+Ενεργοποίηση καταγραφής πληροφοριών εντοπισμού σφαλμάτων για το Hysteria Brutal CC.
+
+#### disable_chrome_parrot
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Απενεργοποίηση μίμησης αποτυπώματος QUIC του Chrome.
+
+Αν δεν απενεργοποιηθεί, η χειραψία QUIC του προγράμματος-πελάτη μιμείται αυτή του Chrome, ώστε η κίνηση Hysteria να εντοπίζεται πιο δύσκολα μέσω αποτυπώματος χειραψίας.
+
+Για να ταιριάζει με το Chrome, το πρόγραμμα-πελάτης χρησιμοποιεί τις ίδιες παραμέτρους QUIC του Chrome, οι οποίες παρακάμπτουν ορισμένες ρυθμίσεις: το `idle_timeout` είναι σταθερό στα 30 δευτερόλεπτα, τα `max_concurrent_streams` και `initial_packet_size` αντικαθίστανται από τις τιμές του Chrome και τα παράθυρα λήψης ξεκινούν από τις αρχικές τιμές του Chrome πριν αυξηθούν στα διαμορφωμένα μέγιστα.
+
+<Callout type="warn">
+
+Το Chrome δεν δηλώνει υποστήριξη για Ed25519, επομένως ένας διακομιστής που χρησιμοποιεί πιστοποιητικό Ed25519 θα αποτύχει στη χειραψία. Χρησιμοποιήστε αντ’ αυτού πιστοποιητικό ECDSA ή RSA.
+
+</Callout>
+
+#### realm
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Σύνδεση σε διακομιστή Hysteria2 μέσω μιας υπηρεσίας συνάντησης (rendezvous) Hysteria Realm.
+
+Έρχεται σε διένεξη με τα `server`, `server_port` και `server_ports`.
+
+Το TLS SNI έχει από προεπιλογή το τμήμα κεντρικού υπολογιστή του `server_url`. Ορίστε το `tls.server_name` ώστε να αντιστοιχεί στο πιστοποιητικό που παρουσιάζει ο διακομιστής Hysteria2.
+
+Για την υπηρεσία συνάντησης, δείτε [Hysteria Realm](/configuration/service/hysteria-realm/).
+
+#### realm.server_url
+
+**Υποχρεωτικό**
+
+URL της υπηρεσίας συνάντησης Realm.
+
+#### realm.token
+
+Διακριτικό Bearer για το realm. Πρέπει να αντιστοιχεί σε ένα από τα `users[].token` που έχουν διαμορφωθεί στο realm.
+
+#### realm.realm_id
+
+**Υποχρεωτικό**
+
+Το ίδιο αναγνωριστικό θέσης που έχει καταχωρίσει ο διακομιστής Hysteria2 προορισμού.
+
+#### realm.stun_servers
+
+**Υποχρεωτικό**
+
+Λίστα διακομιστών STUN (`host` ή `host:port`) που χρησιμοποιούνται για τον εντοπισμό των δημόσιων διευθύνσεων αυτού του προγράμματος-πελάτη.
+
+Τα ονόματα τομέα επιλύονται χρησιμοποιώντας το [`domain_resolver`](/configuration/shared/dial/#domain_resolver) από τα Πεδία Dial.
+
+#### realm.ip_version
+
+Περιορισμός των συνδέσεων realm (STUN, hole punching και της προκύπτουσας διαδρομής QUIC) σε μία μόνο έκδοση IP.
+
+`4` ή `6`. Αν είναι κενό, χρησιμοποιούνται και οι δύο.
+
+#### realm.port_mapping
+
+Διατήρηση αντιστοίχισης θύρας UDP στην τοπική πύλη μέσω UPnP ή NAT-PMP.
+
+Βελτιώνει την αξιοπιστία του hole punching πίσω από πύλες που το υποστηρίζουν.
+
+Απαιτεί IPv4: έρχεται σε διένεξη με `"ip_version": 6`.
+
+#### realm.port_mapping.enabled
+
+Ενεργοποίηση αντιστοίχισης θύρας.
+
+#### realm.port_mapping.timeout
+
+Χρονικό όριο για λειτουργίες εντοπισμού πύλης και αντιστοίχισης.
+
+Από προεπιλογή χρησιμοποιείται `10s`.
+
+#### realm.port_mapping.lifetime
+
+Διάρκεια μίσθωσης της αντιστοίχισης.
+
+Από προεπιλογή χρησιμοποιείται `10m`.
+
+#### realm.http_client
+
+Πρόγραμμα-πελάτης HTTP που χρησιμοποιείται για επικοινωνία με το realm.
+
+Για λεπτομέρειες, ανατρέξτε στο [Πρόγραμμα-πελάτης HTTP](/configuration/shared/http-client/).
+
+### Πεδία Dial [#dial-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Dial](/configuration/shared/dial/).

@@ -1,0 +1,138 @@
+---
+title: Naive
+---
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-out",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "sekai",
+  "password": "password",
+  "insecure_concurrency": 0,
+  "extra_headers": {},
+  "stream_receive_window": "",
+  "udp_over_tcp": false | {},
+  "quic": false,
+  "quic_congestion_control": "",
+  "quic_session_receive_window": "",
+  "tls": {},
+
+  ... // Dial өрістері
+}
+```
+
+<Callout type="warn" title="Платформа қолдауы">
+
+NaiveProxy шығыс қосылымы тек Apple платформаларында, Android, Windows және белгілі бір Linux құрастырмаларында қолжетімді.
+
+**Ресми шығарылым құрастыру нұсқалары:**
+
+| Құрастыру нұсқасы | Платформалар | Сипаттама |
+|-------------------|--------------|-----------|
+| (жұрнақсыз) | Linux amd64/arm64 | purego құрастырмасы, `libcronet.so` кіреді |
+| `-glibc` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | CGO құрастырмасы, glibc-мен динамикалық байланысқан, glibc >= 2.31 қажет (loong64: >= 2.36) |
+| `-musl` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | CGO құрастырмасы, musl-мен статикалық байланысқан |
+| (жұрнақсыз) | Windows amd64/arm64 | purego құрастырмасы, `libcronet.dll` кіреді |
+
+Linux үшін дистрибутивіңіздің libc түріне қарай glibc немесе musl нұсқасын таңдаңыз.
+
+**Орындау уақытының талаптары:**
+
+- **Linux purego**: `libcronet.so` sing-box бинарлық файлымен бір каталогта немесе жүйелік кітапхана жолында орналасуы керек
+- **Windows**: `libcronet.dll` `sing-box.exe` файлымен бір каталогта немесе `PATH` тізіміндегі каталогта орналасуы керек
+
+Өзіңіз құрастырған бинарлық файлдар үшін [Бастапқы кодтан құрастыру](/installation/build-from-source/#with_naive_outbound) бөлімін қараңыз.
+
+</Callout>
+
+### Өрістер [#fields]
+
+#### server
+
+**Міндетті**
+
+Сервер мекенжайы.
+
+#### server_port
+
+**Міндетті**
+
+Сервер порты.
+
+#### username
+
+Аутентификация пайдаланушы аты.
+
+#### password
+
+Аутентификация құпиясөзі.
+
+#### insecure_concurrency
+
+Бір уақыттағы туннель қосылымдарының саны. Бірнеше қосылым трафикті талдау арқылы туннельдеуді анықтауды жеңілдетеді, бұл NaiveProxy жобасының трафик талдауына төзімділік мақсатына қайшы келеді.
+
+#### extra_headers
+
+HTTP сұрауларында жіберілетін қосымша тақырыптар.
+
+#### stream_receive_window
+
+Ағынды басқару терезесі.
+
+`quic` қосулы кезде бастапқы QUIC ағынын қабылдау терезесін орнатады; әдепкі бойынша `6 MB` қолданылады.
+
+Әйтпесе HTTP/2 сеансын қабылдау терезесін орнатады, ағынды қабылдау терезесі оның жартысына тең болады және әдепкі бойынша iOS жүйесінде `4 MB`, басқа платформаларда `128 MB` қолданылады.
+
+#### udp_over_tcp
+
+UDP over TCP протоколының параметрлері.
+
+Толығырақ: [UDP over TCP](/configuration/shared/udp-over-tcp/).
+
+#### quic
+
+HTTP/2 орнына QUIC пайдалану.
+
+#### quic_congestion_control
+
+QUIC кептелісті басқару алгоритмі.
+
+| Алгоритм | Сипаттама |
+|----------|-----------|
+| `bbr` | BBR |
+| `bbr2` | BBRv2 |
+| `cubic` | CUBIC |
+| `reno` | New Reno |
+
+Әдепкі бойынша `cubic` қолданылады (NaiveProxy негізделген Chromium жүйесінің әдепкі мәні).
+
+#### quic_session_receive_window
+
+<Callout type="info">
+
+Тек `quic` қосулы кезде қолданылады.
+
+</Callout>
+
+Бастапқы QUIC сеансын қабылдау терезесі.
+
+Әдепкі бойынша `15 MB` қолданылады.
+
+#### tls
+
+**Міндетті**
+
+TLS конфигурациясы; қараңыз: [TLS](/configuration/shared/tls/#outbound).
+
+Тек `server_name`, `certificate`, `certificate_path` және `ech` қолдалады.
+
+Өздігінен қол қойылған сертификаттар трафик мінез-құлқын айтарлықтай өзгертіп, NaiveProxy жобасының трафик талдауына төзімділік мақсатына қайшы келеді және өндірісте пайдаланылмауы керек.
+
+### Dial өрістері [#dial-fields]
+
+Толығырақ: [Dial өрістері](/configuration/shared/dial/).

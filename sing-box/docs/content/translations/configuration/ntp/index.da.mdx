@@ -1,0 +1,52 @@
+---
+title: NTP
+---
+
+Indbygget NTP-klienttjeneste.
+
+Hvis den er aktiveret, leverer den tid til protokoller som TLS/Shadowsocks/VMess, hvilket er nyttigt i miljøer, hvor
+tidssynkronisering ikke er mulig.
+
+### Struktur [#structure]
+
+```json
+{
+  "ntp": {
+    "enabled": false,
+    "server": "time.apple.com",
+    "server_port": 123,
+    "interval": "30m",
+    
+    ... // Dial-felter
+  }
+}
+
+```
+
+### Felter [#fields]
+
+#### enabled
+
+Aktivér NTP-tjenesten.
+
+#### server
+
+**Påkrævet**
+
+NTP-serverens adresse.
+
+#### server_port
+
+NTP-serverens port.
+
+123 bruges som standard.
+
+#### interval
+
+Interval for tidssynkronisering.
+
+30 minutter bruges som standard.
+
+### Dial-felter [#dial-fields]
+
+Se [Dial-felter](/configuration/shared/dial/) for flere oplysninger.

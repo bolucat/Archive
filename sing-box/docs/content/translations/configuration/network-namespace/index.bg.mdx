@@ -1,0 +1,43 @@
+---
+title: Мрежово пространство от имена
+---
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+<Callout type="info">
+
+Поддържа се само в Linux.
+
+</Callout>
+
+Мрежовите пространства от имена позволяват входящите и изходящите връзки да работят в отделно Linux мрежово пространство от имена,
+посочено чрез етикет от [tun](/configuration/inbound/tun/#netns),
+[Полета за слушане](/configuration/shared/listen/#netns) и [Полета за свързване](/configuration/shared/dial/#netns).
+
+### Структура [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+Тип на мрежовото пространство от имена; по подразбиране се използва `default`.
+
+| Тип | Формат |
+|---|---|
+| `default` | [По подразбиране](/configuration/network-namespace/default/) |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/) |
+
+#### tag
+
+**Задължително**
+
+Етикет на мрежовото пространство от имена.

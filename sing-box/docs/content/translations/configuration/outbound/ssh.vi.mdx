@@ -1,0 +1,104 @@
+---
+title: SSH
+---
+
+<Callout type="info" title="Thay đổi trong sing-box 1.14.0">
+
+- ➕ [cipher](#cipher)
+- ➕ [mac](#mac)
+- ➕ [kex_algorithm](#kex_algorithm)
+
+</Callout>
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "ssh",
+  "tag": "ssh-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 22,
+  "user": "root",
+  "password": "admin",
+  "private_key": "",
+  "private_key_path": "$HOME/.ssh/id_rsa",
+  "private_key_passphrase": "",
+  "host_key": [
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdH..."
+  ],
+  "host_key_algorithms": [],
+  "client_version": "SSH-2.0-OpenSSH_7.4p1",
+  "cipher": [],
+  "mac": [],
+  "kex_algorithm": [],
+
+  ... // Trường Dial
+}
+```
+
+### Các trường [#fields]
+
+#### server
+
+**Bắt buộc**
+
+Địa chỉ máy chủ.
+
+#### server_port
+
+Cổng máy chủ. Mặc định sử dụng 22 nếu để trống.
+
+#### user
+
+Người dùng SSH, mặc định sử dụng root nếu để trống.
+
+#### password
+
+Mật khẩu.
+
+#### private_key
+
+Khóa riêng tư.
+
+#### private_key_path
+
+Đường dẫn khóa riêng tư.
+
+#### private_key_passphrase
+
+Cụm mật khẩu cho khóa riêng tư.
+
+#### host_key
+
+Khóa máy chủ. Chấp nhận mọi khóa nếu để trống.
+
+#### host_key_algorithms
+
+Các thuật toán khóa máy chủ.
+
+#### client_version
+
+Phiên bản ứng dụng khách. Một phiên bản ngẫu nhiên sẽ được sử dụng nếu để trống.
+
+#### cipher
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Các thuật toán mã hóa được phép. Sử dụng giá trị mặc định nếu để trống.
+
+#### mac
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Các thuật toán MAC được phép. Sử dụng giá trị mặc định nếu để trống.
+
+#### kex_algorithm
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Các thuật toán trao đổi khóa được phép. Sử dụng giá trị mặc định nếu để trống.
+
+### Trường Dial [#dial-fields]
+
+Xem [Trường Dial](/configuration/shared/dial/) để biết chi tiết.

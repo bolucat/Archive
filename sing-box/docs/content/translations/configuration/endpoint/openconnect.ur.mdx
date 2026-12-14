@@ -1,0 +1,654 @@
+---
+title: OpenConnect کلائنٹ
+---
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+<Callout type="info" title="sing-box 1.15.0 میں تبدیلیاں">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+**صرف کلائنٹ**
+
+## ساخت [#structure]
+
+```json
+{
+  "type": "openconnect",
+  "tag": "oc-client",
+
+  "system": false,
+  "name": "",
+
+  ... // UDP NAT فیلڈز
+
+  "server": "vpn.example.com",
+  "flavor": "anyconnect",
+  "username": "",
+  "password": "",
+  "auth_group": "",
+  "cookie": "",
+  "token": {
+    "mode": "",
+    "secret": "",
+    "secret_path": "",
+    "pin": "",
+    "password": "",
+    "device_id": "",
+    "counter": 0
+  },
+  "reported_os": "",
+  "user_agent": "",
+  "version": "",
+  "local_hostname": "",
+  "mobile": {
+    "platform_version": "",
+    "device_type": "",
+    "device_unique_id": ""
+  },
+  "csd": {
+    "wrapper_path": ""
+  },
+  "hip": {
+    "wrapper_path": ""
+  },
+  "tncc": {
+    "wrapper_path": "",
+    "device_id": "",
+    "user_agent": "",
+    "machine_identification_enabled": false,
+    "certificates": [
+      {
+        "certificate": [],
+        "certificate_path": ""
+      }
+    ]
+  },
+  "fortinet_host_check": {
+    "hostcheck": "",
+    "check_virtual_desktop": ""
+  },
+  "no_udp": false,
+  "dtls_local_port": 0,
+  "compression_disabled": false,
+  "compression_mode": "",
+  "ipv6_disabled": false,
+  "http_keepalive_disabled": false,
+  "xml_post_disabled": false,
+  "external_auth_disabled": false,
+  "password_authentication_disabled": false,
+  "tcp_keep_alive_enabled": false,
+  "pfs": false,
+  "mtu": 0,
+  "base_mtu": 0,
+  "dpd_interval": "",
+  "reconnect_timeout": "",
+  "trojan_interval": "",
+  "queue_length": 0,
+  "allow_insecure_crypto": false,
+  "tls": {
+    "insecure": false,
+    "server_name": "",
+    "peer_fingerprint": [],
+    "system_trust_disabled": false,
+    "certificate_authority": [],
+    "certificate_authority_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": "",
+    "client_key_password": "",
+    "mca_certificate": [],
+    "mca_certificate_path": "",
+    "mca_key": [],
+    "mca_key_path": "",
+    "mca_key_password": ""
+  },
+  "form_entries": [
+    {
+      "form_id": "",
+      "submission_key": "",
+      "name": "",
+      "value": "",
+      "promote": false
+    }
+  ],
+  "on_demand": false,
+
+  ... // ڈائل فیلڈز
+}
+```
+
+<Callout type="info">
+
+اگر صرف ایک آئٹم ہو تو آپ JSON ایرے کے مربع بریکٹ `[]` چھوڑ سکتے ہیں۔
+
+</Callout>
+
+## فیلڈز [#fields]
+
+### system
+
+سسٹم انٹرفیس استعمال کریں۔
+
+خصوصی اختیارات درکار ہیں اور موجودہ سسٹم انٹرفیسز سے تصادم نہیں ہو سکتا۔
+
+غیر فعال ہونے پر sing-box اندرونی نیٹ ورک اسٹیک استعمال کرتا ہے۔
+
+### name
+
+سسٹم انٹرفیس کے لیے کسٹم انٹرفیس نام۔
+
+ڈیفالٹ طور پر خودکار طور پر تیار کردہ `oc` انٹرفیس نام استعمال ہوتا ہے۔
+
+### server
+
+**لازمی**
+
+OpenConnect VPN سرور HTTPS URL۔
+
+اگر چھوڑ دیا جائے تو `https://` اسکیم شامل کر دی جاتی ہے۔ URL صارف کی معلومات، کیوریز اور فریگمنٹس کی حمایت نہیں کی جاتی۔
+
+### flavor
+
+OpenConnect پروٹوکول فلیور، `anyconnect`، `gp`، `fortinet`، `f5`، `pulse` یا `nc` میں سے کوئی ایک۔
+
+ڈیفالٹ طور پر `anyconnect` استعمال ہوتا ہے۔
+
+### username
+
+مطابقت رکھنے والے توثیقی فارم فیلڈز کو پُر کرنے کے لیے استعمال ہونے والا صارف نام۔
+
+### password
+
+مطابقت رکھنے والے توثیقی فارم فیلڈز کو پُر کرنے کے لیے استعمال ہونے والا پاس ورڈ۔
+
+### auth_group
+
+منتخب فلیور کی جانب سے حمایت یافتہ ہونے پر مطابقت رکھنے والے گروپ، ریئلم، ڈومین یا گیٹ وے کے انتخاب کو پہلے سے منتخب کرنے کے لیے استعمال ہونے والا توثیقی گروپ۔
+
+### cookie
+
+پہلے اسناد کا مطالبہ کیے بغیر منسلک ہونے کے لیے استعمال ہونے والا موجودہ توثیقی سیشن۔
+
+قبول کردہ فارمیٹ `flavor` پر منحصر ہے:
+
+- `anyconnect`: ایک `webvpn` قدر، یا `webvpn` پر مشتمل سیمی کولن سے جدا کردہ کوکی فہرست۔
+- `gp`: GlobalProtect توثیق کی جانب سے واپس کی گئی مکمل توثیق شدہ کیوری اسٹرنگ۔
+- `nc`: ایک `DSID` قدر، یا `DSID` پر مشتمل سیمی کولن سے جدا کردہ کوکی فہرست۔
+- `pulse`: خام Pulse توثیقی کوکی قدر۔
+- `f5`: ایک `MRHSession` قدر، یا `MRHSession` اور اختیاری طور پر `F5_ST` پر مشتمل سیمی کولن سے جدا کردہ کوکی فہرست۔
+- `fortinet`: ایک `SVPNCOOKIE` قدر، یا `SVPNCOOKIE` پر مشتمل سیمی کولن سے جدا کردہ کوکی فہرست۔
+
+اگر سرور فراہم کردہ سیشن کو مسترد کر دے تو معمول کی توثیق کی کوشش کی جاتی ہے۔
+
+### token
+
+مطابقت رکھنے والے ٹوکن فیلڈز یا HTTP Bearer توثیق کا خودکار جواب دینے کے لیے ٹوکن کنفیگریشن۔
+
+`token.secret` یا `token.secret_path` میں سے ایک لازمی ہے۔
+
+### token.mode
+
+**لازمی**
+
+ٹوکن موڈ، ان میں سے کوئی ایک:
+
+- `totp`: وقت پر مبنی ون ٹائم پاس ورڈ۔
+- `hotp`: HMAC پر مبنی ون ٹائم پاس ورڈ۔
+- `stoken`: RSA SecurID سافٹ ویئر ٹوکن۔
+- `oidc`: HTTP Bearer توثیق کے لیے استعمال ہونے والا OIDC ایکسیس ٹوکن۔
+
+### token.secret
+
+سافٹ ویئر ٹوکن سیکرٹ۔
+
+`totp` اور `hotp` کے لیے، یہ Base32 سیکرٹ، `base32:` پریفکس والا سیکرٹ، یا مماثل قسم کا `otpauth://` URI ہو سکتا ہے۔
+
+`stoken` کے لیے، یہ انکوڈ شدہ RSA SecurID CTF ٹوکن مواد ہے۔
+
+`oidc` کے لیے، یہ ایکسیس ٹوکن کی قدر ہے۔
+
+`token.secret_path` کے ساتھ متصادم۔
+
+### token.secret_path
+
+سافٹ ویئر ٹوکن سیکرٹ یا OIDC ایکسیس ٹوکن کا پاتھ۔
+
+`token.secret` کے ساتھ متصادم۔
+
+### token.pin
+
+`stoken` موڈ کے لیے RSA SecurID PIN۔
+
+### token.password
+
+`stoken` موڈ میں پاس ورڈ سے محفوظ RSA SecurID ٹوکن کو ڈیکرپٹ کرنے کا پاس ورڈ۔
+
+### token.device_id
+
+`stoken` موڈ میں ڈیوائس سے منسلک RSA SecurID ٹوکن کو ڈیکرپٹ کرنے کی ڈیوائس ID۔
+
+### token.counter
+
+`hotp` موڈ کے لیے ابتدائی کاؤنٹر۔
+
+اگر صفر ہو تو موجود ہونے پر `otpauth://` URI سے کاؤنٹر استعمال ہوتا ہے؛ بصورت دیگر کاؤنٹر صفر سے شروع ہوتا ہے۔
+
+### reported_os
+
+منتخب فلیور کی جانب سے حمایت یافتہ ہونے پر VPN سرور کو رپورٹ کی جانے والی آپریٹنگ سسٹم کی شناخت۔
+
+`anyconnect`، `gp` اور `pulse` کے لیے حمایت یافتہ اقدار `linux`، `linux-64`، `win`، `mac-intel`، `android` اور `apple-ios` ہیں۔
+
+ڈیفالٹ سسٹم پلیٹ فارم سے منتخب کیا جاتا ہے: Windows پر `win`، macOS پر `mac-intel`، Android پر `android`، iOS پر `apple-ios`، اور دیگر 64 بٹ یا 32 بٹ سسٹمز پر `linux-64` یا `linux`۔
+
+### user_agent
+
+منتخب فلیور کی جانب سے حمایت یافتہ ہونے پر VPN سرور کو رپورٹ کیا جانے والا یوزر ایجنٹ۔
+
+ڈیفالٹ فلیور کے مطابق ہوتا ہے۔ AnyConnect، Network Connect، Pulse اور F5 `AnyConnect-compatible OpenConnect VPN Agent v9.21` استعمال کرتے ہیں؛ GlobalProtect `PAN GlobalProtect` استعمال کرتا ہے؛ Fortinet `Mozilla/5.0 SV1` استعمال کرتا ہے۔
+
+### version
+
+منتخب فلیور کی جانب سے حمایت یافتہ ہونے پر `user_agent` سے الگ رپورٹ کیا جانے والا کلائنٹ ورژن۔
+
+ڈیفالٹ طور پر `v9.21` استعمال ہوتا ہے۔
+
+### local_hostname
+
+منتخب فلیور کی جانب سے حمایت یافتہ ہونے پر VPN سرور کو رپورٹ کیا جانے والا مقامی ہوسٹ نام۔
+
+ڈیفالٹ طور پر سسٹم کا ہوسٹ نام استعمال ہوتا ہے، یا دستیاب نہ ہونے پر `localhost`۔
+
+### mobile
+
+AnyConnect موبائل کلائنٹ کی شناخت۔ کنفیگر ہونے پر تینوں فیلڈز لازمی ہیں۔
+
+### mobile.platform_version
+
+AnyConnect سرور کو رپورٹ کیا جانے والا موبائل آپریٹنگ سسٹم ورژن۔
+
+### mobile.device_type
+
+AnyConnect سرور کو رپورٹ کیا جانے والا موبائل ڈیوائس ماڈل یا قسم۔
+
+### mobile.device_unique_id
+
+AnyConnect سرور کو رپورٹ کیا جانے والا موبائل ڈیوائس شناخت کنندہ۔
+
+### csd
+
+AnyConnect CSD/ہوسٹ اسکین تعمیل کے اختیارات۔
+
+سرور کی درخواست پر ڈیفالٹ طور پر بلٹ ان CSD ہینڈلنگ استعمال ہوتی ہے۔
+
+### csd.wrapper_path
+
+بیرونی AnyConnect CSD ریپر ایگزیکیوٹیبل کا پاتھ۔
+
+خالی ہونے پر بلٹ ان CSD ہینڈلنگ استعمال ہوتی ہے۔
+
+### hip
+
+GlobalProtect HIP جانچ اور رپورٹ کے اختیارات۔
+
+سرور کی درخواست پر ڈیفالٹ طور پر بلٹ ان HIP رپورٹنگ استعمال ہوتی ہے۔
+
+### hip.wrapper_path
+
+بیرونی GlobalProtect HIP رپورٹ ریپر ایگزیکیوٹیبل کا پاتھ۔
+
+خالی ہونے پر بلٹ ان HIP رپورٹنگ استعمال ہوتی ہے۔
+
+### tncc
+
+Network Connect TNCC تعمیل کے اختیارات۔
+
+سرور کی درخواست پر ڈیفالٹ طور پر بلٹ ان TNCC ہینڈلنگ استعمال ہوتی ہے۔
+
+### tncc.wrapper_path
+
+بیرونی Network Connect TNCC ریپر ایگزیکیوٹیبل کا پاتھ۔
+
+خالی ہونے پر بلٹ ان TNCC ہینڈلنگ استعمال ہوتی ہے۔
+
+`tncc.device_id`، `tncc.user_agent`، `tncc.machine_identification_enabled` اور `tncc.certificates` کے ساتھ متصادم۔
+
+### tncc.device_id
+
+بلٹ ان TNCC ہینڈلر کی جانب سے رپورٹ کردہ ڈیوائس ID۔
+
+`tncc.wrapper_path` کے ساتھ متصادم۔
+
+### tncc.user_agent
+
+بلٹ ان TNCC ہینڈلر کی جانب سے استعمال کردہ یوزر ایجنٹ۔
+
+ڈیفالٹ طور پر `Neoteris HC Http` استعمال ہوتا ہے۔
+
+`tncc.wrapper_path` کے ساتھ متصادم۔
+
+### tncc.machine_identification_enabled
+
+بلٹ ان TNCC مشین کی شناخت فعال کریں، بشمول پلیٹ فارم، ہوسٹ نام اور مشاہدہ شدہ MAC پتے۔
+
+`tncc.wrapper_path` کے ساتھ متصادم۔
+
+### tncc.certificates
+
+سرٹیفکیٹ درخواستوں کا جواب دینے کے لیے بلٹ ان TNCC ہینڈلر کے زیر استعمال مشین سرٹیفکیٹس۔
+
+`tncc.machine_identification_enabled` درکار ہے۔
+
+`tncc.wrapper_path` کے ساتھ متصادم۔
+
+### tncc.certificates.certificate
+
+PEM فارمیٹ میں TNCC مشین سرٹیفکیٹ مواد۔
+
+`tncc.certificates.certificate_path` کے ساتھ متصادم۔
+
+### tncc.certificates.certificate_path
+
+PEM فارمیٹ میں TNCC مشین سرٹیفکیٹ پاتھ۔
+
+`tncc.certificates.certificate` کے ساتھ متصادم۔
+
+### fortinet_host_check
+
+Fortinet hostcheck نتیجہ اوور رائیڈ، سرور کی درخواست پر جمع کرایا جاتا ہے۔
+
+اگر `fortinet_host_check.hostcheck` خالی ہو تو غیر فعال۔
+
+کچھ Fortinet سرورز صرف تسلیم شدہ FortiClient یوزر ایجنٹس سے hostcheck کی درخواست کرتے ہیں۔ سرور پالیسی کے تقاضے پر `user_agent` کنفیگر کریں۔
+
+### fortinet_host_check.hostcheck
+
+Fortinet hostcheck نتیجہ اسٹرنگ۔
+
+روایتی فارمیٹ `<security-status>,<os-version>` ہے، مثال کے طور پر `0100,10.0.19042`۔ `security-status` میں چار `0` یا `1` حروف ہوتے ہیں جو بالترتیب تھرڈ پارٹی فائر وال، تھرڈ پارٹی اینٹی وائرس، FortiClient فائر وال، اور FortiClient اینٹی وائرس کی نمائندگی کرتے ہیں۔
+
+### fortinet_host_check.check_virtual_desktop
+
+Fortinet ورچوئل ڈیسک ٹاپ جانچ نتیجہ اسٹرنگ۔
+
+FortiClient روایتی طور پر `|` سے جڑے کولن سے جدا کردہ MAC پتے بھیجتا ہے، مثال کے طور پر `74:78:27:4d:81:93|84:1b:77:3a:95:84`۔
+
+### no_udp
+
+DTLS یا ESP ثانوی ڈیٹا چینل غیر فعال کریں اور صرف TLS ڈیٹا چینل استعمال کریں۔
+
+### dtls_local_port
+
+براہ راست DTLS یا ESP ثانوی ڈیٹا چینل کے زیر استعمال مقامی UDP پورٹ۔
+
+ڈیفالٹ طور پر خودکار طور پر منتخب کردہ عارضی پورٹ استعمال ہوتا ہے۔
+
+### compression_disabled
+
+AnyConnect کمپریشن مذاکرات غیر فعال کریں۔
+
+ڈیفالٹ طور پر، سرور کی حمایت ہونے پر CSTP اور DTLS کے لیے اسٹیٹ لیس `oc-lz4` اور `lzs` کمپریشن طے کی جاتی ہے۔
+
+`all` پر سیٹ کردہ `compression_mode` کے ساتھ متصادم۔
+
+### compression_mode
+
+AnyConnect کمپریشن موڈ، ان میں سے کوئی ایک:
+
+- `stateless`: اسٹیٹ لیس `oc-lz4` اور `lzs` کمپریشن مشتہر کریں۔
+- `all`: CSTP کے لیے اضافی طور پر اسٹیٹ فل `deflate` کمپریشن مشتہر کریں۔
+
+ڈیفالٹ طور پر `stateless` استعمال ہوتا ہے۔
+
+### ipv6_disabled
+
+IPv6 ٹنل کنفیگریشن کی درخواست اور استعمال غیر فعال کریں۔
+
+### http_keepalive_disabled
+
+توثیق اور کنفیگریشن درخواستوں کے دوران HTTP کنکشن کا دوبارہ استعمال غیر فعال کریں۔
+
+### xml_post_disabled
+
+AnyConnect XML POST توثیق غیر فعال کریں اور پرانے GET بہاؤ سے توثیق شروع کریں۔
+
+### external_auth_disabled
+
+AnyConnect، GlobalProtect اور Fortinet کے لیے بیرونی براؤزر توثیق جیسے SSO اور SAML غیر فعال کریں۔
+
+### password_authentication_disabled
+
+اگر سرور غیر کامیاب توثیقی فارم واپس کرے تو OpenConnect `--no-passwd` رویے کے مطابق AnyConnect توثیق منسوخ کر دیں۔
+
+### tcp_keep_alive_enabled
+
+براہ راست VPN سرور کنکشنز کے لیے TCP کیپ الائیو فعال کریں۔
+
+`tcp_keep_alive` یا `tcp_keep_alive_interval` سیٹ کرنے سے بھی یہ فعال ہو جاتا ہے۔ کسی بھی مدت کے بغیر فعال ہونے پر آپریٹنگ سسٹم کے ڈیفالٹس استعمال ہوتے ہیں۔
+
+`disable_tcp_keep_alive` کے ساتھ متصادم۔
+
+### pfs
+
+TLS 1.2 اور اس سے قبل کے ورژنز کے لیے فارورڈ سیکرٹ TLS سائفر سوئٹس لازمی قرار دیں۔
+
+### mtu
+
+ترجیحی ٹنل MTU۔
+
+طے شدہ MTU اس قدر تک محدود رہتا ہے۔
+
+`576` سے کم غیر صفر اقدار کو `576` سمجھا جاتا ہے۔ زیادہ سے زیادہ قدر `65535` ہے۔
+
+### base_mtu
+
+بیرونی IP، ٹرانسپورٹ اور پروٹوکول اوور ہیڈ کے بعد AnyConnect، GlobalProtect، F5 اور Fortinet ٹنل MTU کا حساب لگانے کے لیے استعمال ہونے والا بنیادی پاتھ MTU۔
+
+ڈیفالٹ طور پر `1406` استعمال ہوتا ہے۔
+
+یہ فلیورز `1280` سے کم اقدار کو `1280` سمجھتے ہیں۔ زیادہ سے زیادہ قدر `65535` ہے۔
+
+### dpd_interval
+
+Dead Peer Detection وقفے کو اوور رائیڈ کریں۔
+
+ڈیفالٹ طور پر سرور کی جانب سے فراہم کردہ یا فلیور کے مطابق وقفہ استعمال ہوتا ہے۔
+
+`2s` سے کم مثبت اقدار کو `2s` سمجھا جاتا ہے۔ قدر منفی نہیں ہونی چاہیے۔
+
+### reconnect_timeout
+
+ناکام دوبارہ کنکشن کی کوششوں کے بعد زیادہ سے زیادہ مجموعی بیک آف وقت۔
+
+ڈیفالٹ طور پر `300s` استعمال ہوتا ہے۔
+
+قدر منفی نہیں ہونی چاہیے۔
+
+### trojan_interval
+
+GlobalProtect HIP رپورٹس یا Network Connect TNCC جانچوں کے درمیان وقفے کو اوور رائیڈ کریں۔
+
+ڈیفالٹ طور پر سرور کی جانب سے فراہم کردہ وقفہ استعمال ہوتا ہے۔ سرور کی جانب سے فراہم نہ ہونے پر GlobalProtect `1h` استعمال کرتا ہے۔
+
+قدر منفی نہیں ہونی چاہیے۔
+
+### queue_length
+
+VPN ٹرانسپورٹ اور ٹنل انٹرفیس کے درمیان ان باؤنڈ اور آؤٹ باؤنڈ پیکٹ قطار کی لمبائی۔
+
+ڈیفالٹ طور پر `32` استعمال ہوتا ہے۔
+
+### allow_insecure_crypto
+
+پرانے VPN سرورز کے لیے درکار کمزور TLS اور DTLS سائفر سوئٹس اور TLS 1.0 مطابقت فعال کریں۔
+
+ڈیفالٹ طور پر غیر فعال؛ بصورت دیگر 1.2 سے کم TLS ورژنز مسترد کر دیے جاتے ہیں۔
+
+### tls
+
+OpenConnect TLS کنفیگریشن۔
+
+### tls.insecure
+
+VPN سرور سرٹیفکیٹ اور ہوسٹ نام کی توثیق غیر فعال کریں۔
+
+ڈیفالٹ طور پر غیر فعال۔ ممکن ہو تو `tls.certificate_authority` یا `tls.peer_fingerprint` کو ترجیح دیں۔
+
+### tls.server_name
+
+TLS SNI اور سرٹیفکیٹ ہوسٹ نام کی توثیق کے لیے استعمال ہونے والا سرور نام۔
+
+ڈیفالٹ طور پر `server` سے ہوسٹ نام استعمال ہوتا ہے۔
+
+### tls.peer_fingerprint
+
+مجاز سرور سرٹیفکیٹ فنگر پرنٹس۔ ایک اسٹرنگ یا فہرست متعین کی جا سکتی ہے۔
+
+حمایت یافتہ فارمیٹس:
+
+- OpenConnect `--servercert` کے موافق بغیر پریفکس SHA-1 سرٹیفکیٹ فنگر پرنٹ۔
+- `sha1:<hex>`: SHA-1 SPKI فنگر پرنٹ۔
+- `sha256:<hex>`: SHA-256 SPKI فنگر پرنٹ۔
+- `pin-sha256:<base64>`: Base64 انکوڈ شدہ SHA-256 SPKI پن۔
+
+ہر فارمیٹ میں انکوڈ شدہ فنگر پرنٹ کو کم از کم چار حروف کے پریفکس تک مختصر کیا جا سکتا ہے۔ کنفیگر ہونے پر پیئر سرٹیفکیٹ کا ان فنگر پرنٹس میں سے کسی ایک سے مطابقت رکھنا لازمی ہے؛ مطابقت ایسے سرٹیفکیٹ کو مجاز بنا سکتی ہے جو بصورت دیگر قابل اعتماد نہ ہو۔
+
+### tls.system_trust_disabled
+
+سسٹم CA سرٹیفکیٹ پول غیر فعال کریں۔
+
+فعال ہونے پر اعتماد قائم کرنے کے لیے `tls.certificate_authority` یا `tls.peer_fingerprint` استعمال کریں۔
+
+### tls.certificate_authority
+
+PEM فارمیٹ میں اضافی قابل اعتماد CA سرٹیفکیٹ مواد۔
+
+سرٹیفکیٹس سسٹم سرٹیفکیٹ پول میں شامل کر دیے جاتے ہیں۔
+
+`tls.certificate_authority_path` کے ساتھ متصادم۔
+
+### tls.certificate_authority_path
+
+PEM فارمیٹ میں اضافی قابل اعتماد CA سرٹیفکیٹس کا پاتھ۔
+
+سرٹیفکیٹس سسٹم سرٹیفکیٹ پول میں شامل کر دیے جاتے ہیں۔
+
+`tls.certificate_authority` کے ساتھ متصادم۔
+
+### tls.client_certificate
+
+PEM فارمیٹ میں کلائنٹ سرٹیفکیٹ چین مواد۔
+
+`tls.client_certificate_path` کے ساتھ متصادم۔
+
+### tls.client_certificate_path
+
+PEM فارمیٹ میں کلائنٹ سرٹیفکیٹ چین پاتھ۔
+
+`tls.client_certificate` کے ساتھ متصادم۔
+
+### tls.client_key
+
+PEM فارمیٹ میں کلائنٹ نجی کلید مواد۔
+
+`tls.client_key_path` کے ساتھ متصادم۔
+
+### tls.client_key_path
+
+PEM فارمیٹ میں کلائنٹ نجی کلید پاتھ۔
+
+`tls.client_key` کے ساتھ متصادم۔
+
+کلائنٹ سرٹیفکیٹ اور کلید دونوں سیٹ ہونے چاہئیں یا دونوں خالی ہونے چاہئیں۔
+
+### tls.client_key_password
+
+انکرپٹ شدہ کلائنٹ نجی کلید کا پاس ورڈ۔
+
+### tls.mca_certificate
+
+PEM فارمیٹ میں AnyConnect ملٹی پل سرٹیفکیٹ توثیق (MCA) سرٹیفکیٹ چین مواد۔
+
+`tls.mca_certificate_path` کے ساتھ متصادم۔
+
+### tls.mca_certificate_path
+
+PEM فارمیٹ میں AnyConnect ملٹی پل سرٹیفکیٹ توثیق (MCA) سرٹیفکیٹ چین پاتھ۔
+
+`tls.mca_certificate` کے ساتھ متصادم۔
+
+### tls.mca_key
+
+PEM فارمیٹ میں AnyConnect ملٹی پل سرٹیفکیٹ توثیق (MCA) نجی کلید مواد۔
+
+`tls.mca_key_path` کے ساتھ متصادم۔
+
+### tls.mca_key_path
+
+PEM فارمیٹ میں AnyConnect ملٹی پل سرٹیفکیٹ توثیق (MCA) نجی کلید پاتھ۔
+
+`tls.mca_key` کے ساتھ متصادم۔
+
+MCA سرٹیفکیٹ اور کلید دونوں سیٹ ہونے چاہئیں یا دونوں خالی ہونے چاہئیں۔
+
+### tls.mca_key_password
+
+انکرپٹ شدہ MCA نجی کلید کا پاس ورڈ۔
+
+### form_entries
+
+توثیقی فارم فیلڈ اوور رائیڈز۔
+
+ایک اندراج سیٹ ہونے پر `submission_key` سے، یا `form_id` اور `name` کے امتزاج سے میچ ہوتا ہے۔ بعد کے میچ ہونے والے اندراجات کو ترجیح ملتی ہے۔
+
+### form_entries.form_id
+
+جب `form_entries.submission_key` خالی ہو تو `form_entries.name` کے ساتھ استعمال ہونے والا توثیقی فارم شناخت کنندہ۔
+
+### form_entries.submission_key
+
+توثیقی فیلڈ سبمشن کلید۔
+
+یا تو `form_entries.submission_key` یا پھر `form_entries.form_id` اور `form_entries.name` دونوں لازمی ہیں۔
+
+### form_entries.name
+
+جب `form_entries.submission_key` خالی ہو تو `form_entries.form_id` کے ساتھ استعمال ہونے والا توثیقی فیلڈ نام۔
+
+### form_entries.value
+
+مطابقت رکھنے والے توثیقی فیلڈ کے لیے خودکار طور پر فراہم کی جانے والی قدر۔
+
+`form_entries.promote` کے ساتھ متصادم۔
+
+### form_entries.promote
+
+خودکار قدر فراہم کرنے کے بجائے مطابقت رکھنے والے توثیقی فیلڈ کے لیے انٹرایکٹو طور پر پوچھیں۔
+
+`form_entries.value` کے ساتھ متصادم۔
+
+### on_demand
+
+<Callout type="info" title="sing-box 1.15.0 سے" />
+
+ضرورت پڑنے پر اینڈ پوائنٹ کو منقطع ہونے کی اجازت دیں۔
+
+## UDP NAT فیلڈز [#udp-nat-fields]
+
+تفصیلات کے لیے [UDP NAT فیلڈز](/configuration/shared/udp-nat/) دیکھیں۔
+
+## ڈائل فیلڈز [#dial-fields]
+
+تفصیلات کے لیے [ڈائل فیلڈز](/configuration/shared/dial/) دیکھیں۔
+
+## انٹرایکٹو توثیق [#interactive-authentication]
+
+اینڈ پوائنٹ کی توثیق اور انتظام کے لیے sing-box ڈیش بورڈ یا کسی بھی sing-box گرافیکل کلائنٹ میں `ٹولز` > `اینڈ پوائنٹس` استعمال کریں۔
+
+## DNS
+
+پُش کی گئی DNS سیٹنگز استعمال کرنے کے لیے ایک [OpenConnect DNS سرور](/configuration/dns/server/openconnect/) کنفیگر کریں۔

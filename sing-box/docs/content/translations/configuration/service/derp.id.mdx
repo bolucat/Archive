@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+Layanan DERP adalah server DERP Tailscale, serupa dengan [derper](https://pkg.go.dev/tailscale.com/cmd/derper).
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // Field Listen
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### Field Listen [#listen-fields]
+
+Lihat [Field Listen](/configuration/shared/listen/) untuk detailnya.
+
+### Field [#fields]
+
+#### tls
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#inbound).
+
+#### config_path
+
+**Wajib**
+
+Jalur berkas konfigurasi derper.
+
+Contoh: `derper.key`
+
+#### verify_client_endpoint
+
+Tag endpoint Tailscale untuk memverifikasi klien.
+
+#### verify_client_url
+
+URL untuk memverifikasi klien.
+
+Format objek:
+
+```json
+{
+  "url": "",
+
+  ... // Field Klien HTTP
+}
+```
+
+Mengatur nilai Array menjadi string `__URL__` setara dengan mengonfigurasi:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Tag inbound Tailcat untuk memverifikasi klien.
+
+#### verify_client_key
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Kunci publik Tailcat untuk memverifikasi klien.
+
+#### home
+
+Konten yang disajikan di jalur root. Dapat dibiarkan kosong (default, untuk halaman beranda default), `blank` untuk halaman kosong, atau URL untuk pengalihan.
+
+#### mesh_with
+
+Mesh dengan server DERP lainnya.
+
+Format objek:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // Field Dial
+}
+```
+
+Field objek:
+
+- `server`: **Wajib** Alamat server DERP.
+- `server_port`: **Wajib** Port server DERP.
+- `host`: Nama host DERP kustom.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `Field Dial`: [Field Dial](/configuration/shared/dial/)
+
+#### mesh_psk
+
+Kunci pra-berbagi untuk mesh DERP.
+
+#### mesh_psk_file
+
+Berkas kunci pra-berbagi untuk mesh DERP.
+
+#### stun
+
+Opsi pendengaran server STUN.
+
+Format objek:
+
+```json
+{
+  "enabled": true,
+  
+  ... // Field Listen
+}
+```
+
+Field objek:
+
+- `enabled`: **Wajib** Mengaktifkan server STUN.
+- `listen`: **Wajib** Alamat pendengaran server STUN, defaultnya `::`.
+- `listen_port`: **Wajib** Port pendengaran server STUN, defaultnya `3478`.
+- `Field Listen lainnya`: [Field Listen](/configuration/shared/listen/)
+
+Mengatur nilai `stun` menjadi angka `__PORT__` setara dengan mengonfigurasi:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

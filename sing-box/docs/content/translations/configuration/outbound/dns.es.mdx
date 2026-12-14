@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="Obsoleto en sing-box 1.11.0">
+
+Los salientes especiales heredados están obsoletos y se eliminarán en sing-box 1.13.0; consulta [Migración](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+</Callout>
+
+El saliente `dns` es un servidor DNS interno.
+
+### Estructura
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+El saliente DNS no realiza conexiones salientes; todas las solicitudes se gestionan internamente.
+
+</Callout>
+
+### Campos
+
+Sin campos.

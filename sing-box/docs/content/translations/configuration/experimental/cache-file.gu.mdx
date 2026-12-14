@@ -1,0 +1,113 @@
+---
+title: કૅશ ફાઇલ
+---
+
+<Callout type="info" title="sing-box 1.15.0 માં ફેરફારો">
+
+- ➕ [buffer_size](#buffer_size)
+- ➕ [flush_interval](#flush_interval)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 માં ફેરફારો">
+
+- ⏳ [store_rdrc](#store_rdrc)
+- ⏳ [rdrc_timeout](#rdrc_timeout)
+- ➕ [store_dns](#store_dns)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.9.0 માં ફેરફારો">
+
+- ➕ [store_rdrc](#store_rdrc)
+- ➕ [rdrc_timeout](#rdrc_timeout)
+
+</Callout>
+
+### માળખું [#structure]
+
+```json
+{
+  "enabled": true,
+  "path": "",
+  "cache_id": "",
+  "store_fakeip": false,
+  "store_dns": false,
+  "buffer_size": "",
+  "flush_interval": "",
+
+  // અપ્રચલિત
+
+  "store_rdrc": false,
+  "rdrc_timeout": ""
+}
+```
+
+### ફીલ્ડ [#fields]
+
+#### enabled
+
+કૅશ ફાઇલ સક્ષમ કરો.
+
+#### path
+
+કૅશ ફાઇલનો પાથ.
+
+ખાલી હોય તો `cache.db` વપરાશે.
+
+#### cache_id
+
+કૅશ ફાઇલમાં આઇડેન્ટિફાયર
+
+ખાલી ન હોય તો, કન્ફિગરેશન દ્વારા નિર્દિષ્ટ ડેટા આ કી હેઠળ અલગ સ્ટોર વાપરશે.
+
+#### store_fakeip
+
+કૅશ ફાઇલમાં fakeip સંગ્રહિત કરો
+
+#### store_rdrc
+
+<Callout type="error" title="sing-box 1.14.0 માં અપ્રચલિત">
+
+`store_rdrc` અપ્રચલિત છે અને sing-box 1.16.0 માં દૂર કરાશે, [સ્થાનાંતરણ](/migration/#migrate-store_rdrc) જુઓ.
+
+</Callout>
+
+નકારાયેલ DNS પ્રતિસાદ કૅશને કૅશ ફાઇલમાં સંગ્રહિત કરો
+
+[લેગસી ઍડ્રેસ ફિલ્ટર ફીલ્ડ](/configuration/dns/rule/#legacy-address-filter-fields)નાં તપાસ પરિણામો
+સમાપ્ત થાય ત્યાં સુધી કૅશ કરાશે.
+
+#### rdrc_timeout
+
+<Callout type="error" title="sing-box 1.14.0 માં અપ્રચલિત">
+
+`rdrc_timeout` અપ્રચલિત છે અને sing-box 1.16.0 માં દૂર કરાશે, [સ્થાનાંતરણ](/migration/#migrate-store_rdrc) જુઓ.
+
+</Callout>
+
+નકારાયેલ DNS પ્રતિસાદ કૅશનો ટાઇમઆઉટ.
+
+ડિફૉલ્ટ રૂપે `7d` વપરાય છે.
+
+#### store_dns
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+DNS કૅશને કૅશ ફાઇલમાં સંગ્રહિત કરો.
+
+#### buffer_size
+
+<Callout type="info" title="sing-box 1.15.0 થી" />
+
+રાઇટ બફરનું કદ.
+
+ડિફૉલ્ટ રૂપે `1MB` વપરાય છે.
+
+#### flush_interval
+
+<Callout type="info" title="sing-box 1.15.0 થી" />
+
+રાઇટ બફરને આપમેળે ફ્લશ કરવાનો અંતરાલ.
+
+ડિફૉલ્ટ રૂપે અક્ષમ.

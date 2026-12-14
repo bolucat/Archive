@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Το Hysteria Realm είναι μια υπηρεσία συνάντησης (rendezvous) για NAT traversal του Hysteria2.
+
+Οι διακομιστές Hysteria2 πίσω από NAT εγγράφονται στο realm μέσω του πεδίου inbound [`realm`](/configuration/inbound/hysteria2/#realm) και τα προγράμματα-πελάτες συνδέονται σε αυτούς μέσω του realm χρησιμοποιώντας το πεδίο outbound [`realm`](/configuration/outbound/hysteria2/#realm).
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // Πεδία Listen
+
+  "tls": {},
+
+  ... // Πεδία HTTP2
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### Πεδία Listen [#listen-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Listen](/configuration/shared/listen/).
+
+### Πεδία HTTP2 [#http2-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία HTTP2](/configuration/shared/http2/).
+
+### Πεδία [#fields]
+
+#### tls
+
+Ρυθμίσεις TLS, δείτε το [TLS](/configuration/shared/tls/#inbound).
+
+Όταν διαμορφώνεται, το realm εξυπηρετεί HTTP/2 μέσω TLS· διαφορετικά απλό HTTP/1.1.
+
+#### users
+
+**Υποχρεωτικό**
+
+Εξουσιοδοτημένοι χρήστες.
+
+#### users.name
+
+**Υποχρεωτικό**
+
+Όνομα χρήστη, που χρησιμοποιείται στα αρχεία καταγραφής και ως κλειδί ποσόστωσης.
+
+#### users.token
+
+**Υποχρεωτικό**
+
+Διακριτικό Bearer που παρουσιάζεται από inbounds και outbounds Hysteria2 μέσω `Authorization: Bearer <token>`.
+
+#### users.max_realms
+
+Μέγιστος αριθμός θέσεων realm που μπορεί να διατηρεί ταυτόχρονα αυτός ο χρήστης.

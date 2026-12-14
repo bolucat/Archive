@@ -1,0 +1,52 @@
+---
+title: Doğrudan
+---
+
+<Callout type="info" title="sing-box 1.11.0 sürümündeki değişiklikler">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+`direct` giden bağlantısı istekleri doğrudan gönderir.
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // Dial alanları
+}
+```
+
+### Alanlar [#fields]
+
+#### override_address
+
+<Callout type="error" title="sing-box 1.11.0 sürümünde kullanımdan kaldırıldı">
+
+Hedef geçersiz kılma alanları sing-box 1.11.0 sürümünde kullanımdan kaldırıldı ve sing-box 1.13.0 sürümünde kaldırılacak; [Geçiş](/migration/#migrate-destination-override-fields-to-route-options) bölümüne bakın.
+
+</Callout>
+
+Bağlantı hedef adresini geçersiz kılar.
+
+#### override_port
+
+<Callout type="error" title="sing-box 1.11.0 sürümünde kullanımdan kaldırıldı">
+
+Hedef geçersiz kılma alanları sing-box 1.11.0 sürümünde kullanımdan kaldırıldı ve sing-box 1.13.0 sürümünde kaldırılacak; [Geçiş](/migration/#migrate-destination-override-fields-to-route-options) bölümüne bakın.
+
+</Callout>
+
+Bağlantı hedef bağlantı noktasını geçersiz kılar.
+
+### Dial alanları [#dial-fields]
+
+Ayrıntılar için [Dial alanları](/configuration/shared/dial/) bölümüne bakın.

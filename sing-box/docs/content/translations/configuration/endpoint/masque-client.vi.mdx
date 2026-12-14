@@ -1,0 +1,176 @@
+---
+title: Ứng dụng khách MASQUE
+---
+
+<Callout type="info" title="Kể từ sing-box 1.15.0" />
+
+Điểm cuối `masque-client` là ứng dụng khách proxy IP qua HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## Cấu trúc [#structure]
+
+```json
+{
+  "type": "masque-client",
+  "tag": "masque-client",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "",
+  "password": "",
+  "protocol": "connect-ip",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "http2_connect_mode": "extended",
+  "capsule_include_context_id": true,
+  "tls": {},
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+  "on_demand": false,
+
+  ... // Trường HTTP2 / Trường QUIC
+  ... // Trường UDP NAT
+  ... // Trường Dial
+}
+```
+
+<Callout type="info">
+
+Bạn có thể bỏ qua dấu mảng JSON `[]` khi nội dung chỉ có một mục.
+
+</Callout>
+
+## Các trường [#fields]
+
+### server
+
+**Bắt buộc**
+
+Địa chỉ máy chủ.
+
+### server_port
+
+**Bắt buộc**
+
+Cổng máy chủ.
+
+### username
+
+Tên người dùng xác thực cơ bản.
+
+### password
+
+Mật khẩu xác thực cơ bản.
+
+### protocol
+
+Token giao thức được gửi trong tiêu đề `Upgrade` của HTTP/1.1 hoặc giả tiêu đề `:protocol` của Extended CONNECT trên HTTP/2 và HTTP/3.
+
+Mặc định là `connect-ip`.
+
+### path
+
+Đường dẫn mẫu URI của tài nguyên proxy IP, có thể chứa các biến `target` và `ipproto`.
+
+Mặc định sử dụng `/.well-known/masque/ip/{target}/{ipproto}/`.
+
+### headers
+
+Các tiêu đề bổ sung của yêu cầu HTTP.
+
+### version
+
+Phiên bản HTTP.
+
+Các giá trị khả dụng: `1`, `2`, `3`.
+
+Mặc định sử dụng `3`.
+
+Khi là `2`, [Trường QUIC](#quic-fields) được thay thế bằng [Trường HTTP2](#http2-fields).
+
+### disable_version_fallback
+
+Tắt tự động quay về phiên bản HTTP thấp hơn.
+
+### http2_connect_mode
+
+Chọn định dạng yêu cầu CONNECT cho HTTP/2, bao gồm cả khi quay về từ HTTP/3.
+
+- `extended` (mặc định) sử dụng Extended CONNECT với [protocol](#protocol) và [path](#path).
+- `plain` gửi yêu cầu CONNECT thông thường đến máy chủ và cổng. Chế độ này bỏ qua `:protocol`, `:scheme` và `:path` đồng thời không thêm tiêu đề `Capsule-Protocol`.
+  Hãy dùng [headers](#headers) cho mọi tiêu đề mà máy chủ yêu cầu.
+
+### capsule_include_context_id
+
+Bao gồm Context ID 0 trước mỗi gói tin IP trong các capsule DATAGRAM. Được bật theo mặc định.
+
+Tắt tùy chọn này đối với các máy chủ gửi và nhận gói tin IP thô trong capsule DATAGRAM.
+Datagram HTTP/3 gốc luôn bao gồm Context ID.
+
+### tls
+
+Cấu hình TLS, xem [TLS](/configuration/shared/tls/#outbound).
+
+Bắt buộc đối với HTTP/3.
+
+### address
+
+Các địa chỉ đường hầm cục bộ tĩnh theo ký hiệu CIDR, ví dụ `192.0.2.2/32` và `2001:db8::2/128`.
+
+Nếu để trống, ứng dụng khách yêu cầu địa chỉ từ máy chủ.
+Khi được cấu hình, ứng dụng khách sử dụng các địa chỉ này trên mọi kết nối và bỏ qua việc cấp phát địa chỉ từ máy chủ.
+Ứng dụng khách chấp nhận các gói tin gửi tới các tiền tố này bên cạnh [advertise_routes](#advertise_routes).
+
+### advertise_routes
+
+Danh sách các tiền tố IP để quảng bá tới máy chủ.
+
+Máy chủ sẽ định tuyến lưu lượng cho các tiền tố này vào điểm cuối này, nơi lưu lượng được xử lý như lưu lượng inbound.
+
+### system
+
+Sử dụng giao diện hệ thống.
+
+Yêu cầu quyền nâng cao và không thể xung đột với các giao diện hệ thống hiện có.
+
+Nếu tắt, sing-box sử dụng ngăn xếp mạng nội bộ.
+
+### name
+
+Tên giao diện tùy chỉnh cho giao diện hệ thống.
+
+Mặc định sử dụng tên giao diện `masque` được tạo tự động.
+
+### mtu
+
+MTU của đường hầm.
+
+Mặc định sử dụng `1280`.
+
+### on_demand
+
+Cho phép ngắt kết nối điểm cuối khi cần thiết.
+
+## Trường HTTP2 [#http2-fields]
+
+Khi `version` là `2`.
+
+Xem [Trường HTTP2](/configuration/shared/http2/) để biết chi tiết.
+
+## Trường QUIC [#quic-fields]
+
+Khi `version` là `3` (mặc định).
+
+Xem [Trường QUIC](/configuration/shared/quic/) để biết chi tiết.
+
+## Trường UDP NAT [#udp-nat-fields]
+
+Xem [Trường UDP NAT](/configuration/shared/udp-nat/) để biết chi tiết.
+
+## Trường Dial [#dial-fields]
+
+Xem [Trường Dial](/configuration/shared/dial/) để biết chi tiết.

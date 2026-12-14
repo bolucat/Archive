@@ -1,0 +1,285 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="sing-box 1.14.0 मधील बदल">
+
+- ➕ [hop_interval_max](#hop_interval_max)
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [disable_chrome_parrot](#disable_chrome_parrot)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 मधील बदल">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### रचना [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "hop_interval_max": "",
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "password": "goofy_ahh_password",
+  "network": "tcp",
+  "tls": {},
+
+  ... // QUIC फील्ड
+
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "disable_chrome_parrot": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  },
+
+  ... // डायल फील्ड
+}
+```
+
+<Callout type="info">
+
+मजकुरात फक्त एकच आयटम असल्यास तुम्ही JSON Array [] टॅग वगळू शकता
+
+</Callout>
+
+<Callout type="warn" title="अधिकृत Hysteria2 पेक्षा फरक">
+
+अधिकृत Hysteria2 **userpass** नावाच्या प्रमाणीकरण पद्धतीला समर्थन देते,
+जी मुळात `<username>:<password>` या संयोजनाचा प्रत्यक्ष पासवर्ड म्हणून वापर करते,
+तर sing-box हे उपनाव देत नाही.
+तुम्ही अधिकृत प्रोग्रामसोबत sing-box वापरण्याचा विचार करत असल्यास,
+कृपया लक्षात घ्या की तुम्हाला ते संयोजन पासवर्ड म्हणून भरावे लागेल.
+
+</Callout>
+
+### फील्ड [#fields]
+
+#### server
+
+**आवश्यक**
+
+सर्व्हरचा ॲड्रेस.
+
+`realm` सोबत विसंगत.
+
+#### server_port
+
+**आवश्यक**
+
+सर्व्हरचा पोर्ट.
+
+`server_ports` सेट असल्यास दुर्लक्षित केले जाते.
+
+`realm` सोबत विसंगत.
+
+#### server_ports
+
+सर्व्हर पोर्ट रेंज यादी.
+
+`server_port` आणि `realm` सोबत विसंगत.
+
+#### hop_interval
+
+पोर्ट हॉपिंग कालावधी.
+
+डिफॉल्टनुसार `30s` वापरला जातो.
+
+#### hop_interval_max
+
+<Callout type="info" title="sing-box 1.14.0 पासून" />
+
+कमाल पोर्ट हॉपिंग कालावधी, यादृच्छिकीकरणासाठी वापरला जातो.
+
+सेट केल्यावर, प्रत्यक्ष हॉप कालावधी `hop_interval` आणि `hop_interval_max` यांदरम्यान यादृच्छिकपणे निवडला जाईल.
+
+#### up_mbps, down_mbps
+
+कमाल बँडविड्थ, Mbps मध्ये.
+
+रिकामे असल्यास, Hysteria CC ऐवजी BBR कंजेशन कंट्रोल अल्गोरिदम वापरला जाईल.
+
+#### obfs.type
+
+QUIC ट्रॅफिक ऑब्फस्केटर प्रकार, `salamander`, `gecko` पैकी एक.
+
+रिकामे असल्यास अक्षम.
+
+#### obfs.password
+
+QUIC ट्रॅफिक ऑब्फस्केटर पासवर्ड.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 पासून" />
+
+बाइटमध्ये किमान ऑन-वायर पॅकेट आकार. फक्त Gecko साठी.
+
+डिफॉल्टनुसार `512` वापरले जाते.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 पासून" />
+
+बाइटमध्ये कमाल ऑन-वायर पॅकेट आकार. फक्त Gecko साठी.
+
+डिफॉल्टनुसार `1200` वापरले जाते.
+
+#### password
+
+प्रमाणीकरण पासवर्ड.
+
+#### network
+
+सक्षम नेटवर्क
+
+`tcp`, `udp` पैकी एक.
+
+डिफॉल्टनुसार दोन्ही सक्षम आहेत.
+
+#### tls
+
+**आवश्यक**
+
+TLS कॉन्फिगरेशन, [TLS](/configuration/shared/tls/#outbound) पहा.
+
+### QUIC फील्ड [#quic-fields]
+
+तपशीलांसाठी [QUIC फील्ड](/configuration/shared/quic/) पहा.
+
+#### bbr_profile
+
+<Callout type="info" title="sing-box 1.14.0 पासून" />
+
+BBR कंजेशन कंट्रोल अल्गोरिदम प्रोफाइल, `conservative`, `standard`, `aggressive` पैकी एक.
+
+डिफॉल्टनुसार `standard` वापरले जाते.
+
+#### brutal_debug
+
+Hysteria Brutal CC साठी डीबग माहिती लॉगिंग सक्षम करा.
+
+#### disable_chrome_parrot
+
+<Callout type="info" title="sing-box 1.14.0 पासून" />
+
+Chrome QUIC फिंगरप्रिंट पॅरोटिंग अक्षम करा.
+
+ते अक्षम नसल्यास, क्लायंटचा QUIC हँडशेक Chrome सारखा बनवला जातो, जेणेकरून हँडशेक फिंगरप्रिंटिंगने Hysteria ट्रॅफिक
+ओळखणे कठीण होईल.
+
+Chrome शी जुळण्यासाठी, क्लायंट Chrome चे स्वतःचे QUIC पॅरामीटर वापरतो, जे काही सेटिंग्ज ओव्हरराइड करतात :
+`idle_timeout` 30 सेकंदांवर निश्चित राहते, `max_concurrent_streams` आणि `initial_packet_size` ची जागा
+Chrome ची मूल्ये घेतात, आणि रिसीव्ह विंडो कॉन्फिगर केलेल्या कमाल मूल्यापर्यंत वाढण्यापूर्वी Chrome च्या प्रारंभिक मूल्यांपासून सुरू होतात.
+
+<Callout type="warn">
+
+Chrome Ed25519 ला समर्थन जाहीर करत नाही, त्यामुळे Ed25519 प्रमाणपत्र वापरणाऱ्या सर्व्हरवर
+हँडशेक अयशस्वी होईल. त्याऐवजी ECDSA किंवा RSA प्रमाणपत्र वापरा.
+
+</Callout>
+
+#### realm
+
+<Callout type="info" title="sing-box 1.14.0 पासून" />
+
+Hysteria Realm रँडेझवू सेवेद्वारे Hysteria2 सर्व्हरशी कनेक्ट करा.
+
+`server`, `server_port` आणि `server_ports` सोबत विसंगत.
+
+TLS SNI डिफॉल्टनुसार `server_url` च्या होस्ट भागावर सेट होते. Hysteria2 सर्व्हरने सादर केलेल्या प्रमाणपत्राशी जुळण्यासाठी `tls.server_name` सेट करा.
+
+रँडेझवू सेवेसाठी [Hysteria Realm](/configuration/service/hysteria-realm/) पहा.
+
+#### realm.server_url
+
+**आवश्यक**
+
+Realm रँडेझवू सेवा URL.
+
+#### realm.token
+
+रेल्मसाठी Bearer टोकन. रेल्मवर कॉन्फिगर केलेल्या `users[].token` पैकी एकाशी जुळले पाहिजे.
+
+#### realm.realm_id
+
+**आवश्यक**
+
+लक्ष्य Hysteria2 सर्व्हरने नोंदणी केलेला तोच स्लॉट आयडेंटिफायर.
+
+#### realm.stun_servers
+
+**आवश्यक**
+
+या क्लायंटचे सार्वजनिक ॲड्रेस शोधण्यासाठी वापरलेल्या STUN सर्व्हरची (`host` किंवा `host:port`) यादी.
+
+डोमेन नावे डायल फील्डमधील [`domain_resolver`](/configuration/shared/dial/#domain_resolver) वापरून रिझॉल्व्ह केली जातात.
+
+#### realm.ip_version
+
+रेल्म कनेक्शन (STUN, होल पंचिंग, आणि परिणामी QUIC पाथ) एकाच IP आवृत्तीपुरते मर्यादित करा.
+
+`4` किंवा `6`. रिकामे असल्यास दोन्ही वापरले जातात.
+
+#### realm.port_mapping
+
+UPnP किंवा NAT-PMP द्वारे लोकल गेटवेवर UDP पोर्ट मॅपिंग कायम ठेवा.
+
+त्याला समर्थन देणाऱ्या गेटवेमागे होल-पंचिंगची विश्वासार्हता वाढवते.
+
+IPv4 आवश्यक : `"ip_version": 6` सोबत विसंगत.
+
+#### realm.port_mapping.enabled
+
+पोर्ट मॅपिंग सक्षम करा.
+
+#### realm.port_mapping.timeout
+
+गेटवे शोध आणि मॅपिंग ऑपरेशन्ससाठी टाइमआउट.
+
+डिफॉल्टनुसार `10s` वापरला जातो.
+
+#### realm.port_mapping.lifetime
+
+मॅपिंगचा लीझ कालावधी.
+
+डिफॉल्टनुसार `10m` वापरला जातो.
+
+#### realm.http_client
+
+रेल्मशी संवाद साधण्यासाठी वापरलेला HTTP क्लायंट.
+
+तपशीलांसाठी [HTTP क्लायंट](/configuration/shared/http-client/) पहा.
+
+### डायल फील्ड [#dial-fields]
+
+तपशीलांसाठी [डायल फील्ड](/configuration/shared/dial/) पहा.

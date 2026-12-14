@@ -1,0 +1,98 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // حقول الاستماع
+
+  "version": 5,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "obfs_mode": ""
+}
+```
+
+### هيكل الإصدار 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // حقول الاستماع
+
+  "version": 6,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "mode": ""
+}
+```
+
+### حقول الاستماع [#listen-fields]
+
+راجع [حقول الاستماع](/configuration/shared/listen/) للتفاصيل.
+
+### الحقول [#fields]
+
+#### version
+
+**مطلوب**
+
+إصدار بروتوكول Snell، أحد `5` `6`.
+
+يدعم الإصدار `5` تشويش HTTP ‏(`obfs_mode`)؛ ويستبدله الإصدار `6`
+بتشكيل حركة المرور (`mode`) ويتطلب `psk` بطول من 12 إلى 255 بايت.
+
+<Callout type="info">
+
+نظرًا لأننا لا ندعم عمدًا وضع وكيل QUIC في Snell v5، فإن بروتوكول النقل في v5
+مطابق فعليًا لـ v4، لذا لا يتم توفير خادم v4 أو عميل v5 منفصل.
+
+</Callout>
+
+#### psk
+
+**مطلوب**
+
+المفتاح المشترك مسبقًا.
+
+#### users
+
+مستخدمو Snell.
+
+عند تعيينه، يعمل الخادم في وضع تعدد المستخدمين: يحتوي كل إدخال على `name` (اختياري، يُستخدم في
+السجلات) و`userkey` (مفتاح المستخدم).
+
+#### obfs_mode
+
+**الإصدار 5 فقط**
+
+وضع تشويش HTTP، أحد `none` `http`.
+
+يُستخدم `none` افتراضيًا.
+
+#### mode
+
+**الإصدار 6 فقط**
+
+وضع تشكيل حركة المرور، أحد `default` `unshaped` `unsafe-raw`.
+
+يُستخدم `default` افتراضيًا.

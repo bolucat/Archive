@@ -1,0 +1,79 @@
+---
+title: Bridge
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+<Callout type="info">
+
+Memerlukan hak akses tinggi. Didukung di Linux, macOS, Windows, Android ber-root, dan iOS jailbreak.
+
+Untuk klien grafis: di macOS, hanya tersedia di versi mandiri dan memerlukan
+Layanan Pembantu; di Android, memerlukan izin root; di iOS, memerlukan jailbreak.
+
+</Callout>
+
+`bridge` adalah padanan L3 dari outbound `direct`: meneruskan koneksi L3
+(TCP, UDP, dan ICMP) langsung keluar melalui antarmuka jaringan. Rutekan lalu lintas L3 ke sini dari TUN
+atau endpoint L3 lainnya melalui aksi `route` pada
+[Pra-pencocokan](/configuration/shared/pre-match/); koneksi L4 akan ditolak.
+
+Lalu lintas ke alamat lokal mesin (loopback, atau alamat yang ditetapkan pada
+antarmuka jaringannya) akan ditolak.
+
+Disarankan untuk menggunakan [`preferred_by`](/configuration/route/rule/#preferred_by)
+sebagai gerbang dalam aturan `route`: field ini hanya cocok pada
+[pra-pencocokan](/configuration/shared/pre-match/) dan mengecualikan alamat lokal yang
+tidak dapat dirutekan.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### Field [#fields]
+
+#### interface
+
+Nama antarmuka tempat lalu lintas yang diteruskan keluar.
+
+Antarmuka default akan digunakan secara default.
+
+#### bridge_name
+
+Prefiks nama antarmuka TUN bridge kustom; `bridge` digunakan secara default.
+
+Tidak berpengaruh di platform Apple.
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+Hanya didukung di Linux.
+
+</Callout>
+
+Indeks tabel iproute2 Linux.
+
+`2200` + indeks instans digunakan secara default.
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+Hanya didukung di Linux.
+
+</Callout>
+
+Indeks awal aturan iproute2 Linux.
+
+`100` digunakan secara default.

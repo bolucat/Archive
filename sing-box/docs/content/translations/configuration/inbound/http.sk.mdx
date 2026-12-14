@@ -1,0 +1,86 @@
+---
+title: HTTP
+---
+
+### Štruktúra [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-in",
+  
+  ... // Polia počúvania
+  
+  "version": [],
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "tls": {},
+  "set_system_proxy": false,
+
+  ... // Polia HTTP2 / Polia QUIC
+}
+```
+
+### Polia počúvania [#listen-fields]
+
+Podrobnosti sú uvedené v časti [Polia počúvania](/configuration/shared/listen/).
+
+### Polia [#fields]
+
+#### version
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Zoznam obsluhovaných verzií HTTP.
+
+Dostupné hodnoty: `1`, `2`, `3`.
+
+Predvolene sa používajú `1` a `2`.
+
+Verzia `3` vyžaduje TLS.
+
+#### tls
+
+Konfigurácia TLS, pozrite [TLS](/configuration/shared/tls/#inbound).
+
+#### users
+
+Používatelia HTTP.
+
+Ak je prázdne, overenie sa nevyžaduje.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Podporované iba v Linuxe, Androide, Windows a macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+Ak chcete, aby to fungovalo na Androide a platformách Apple bez oprávnení, použite namiesto toho tun.platform.http_proxy.
+
+</Callout>
+
+Pri spustení automaticky nastaví konfiguráciu systémového proxy a pri zastavení ju vyčistí.
+
+### Polia HTTP2 [#http2-fields]
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Ak `version` obsahuje `2`.
+
+Podrobnosti sú uvedené v časti [Polia HTTP2](/configuration/shared/http2/).
+
+### Polia QUIC [#quic-fields]
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Ak `version` obsahuje `3`, [polia HTTP2](#http2-fields) sa nahrádzajú poľami QUIC.
+
+Podrobnosti sú uvedené v časti [Polia QUIC](/configuration/shared/quic/).

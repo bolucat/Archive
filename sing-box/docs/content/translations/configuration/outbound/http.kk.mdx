@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+`http` шығыс қосылымы – HTTP CONNECT прокси клиенті.
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // HTTP2 өрістері / QUIC өрістері
+  ... // Dial өрістері
+}
+```
+
+### Өрістер [#fields]
+
+#### server
+
+**Міндетті**
+
+Сервер мекенжайы.
+
+#### server_port
+
+**Міндетті**
+
+Сервер порты.
+
+#### username
+
+Негізгі авторизация пайдаланушы аты.
+
+#### password
+
+Негізгі авторизация құпиясөзі.
+
+#### path
+
+HTTP сұрауының жолы.
+
+#### headers
+
+HTTP сұрауының қосымша тақырыптары.
+
+#### version
+
+<Callout type="info" title="sing-box 1.15.0 нұсқасынан бастап" />
+
+HTTP нұсқасы.
+
+Қолжетімді мәндер: `1`, `2`, `3`.
+
+Әдепкі бойынша `2`, ал `path` немесе `Host` тақырыбы орнатылса `1` қолданылады.
+
+`path` және `Host` тақырыбы тек `1` үшін қолжетімді.
+
+`3` болғанда [HTTP2 өрістері](#http2-fields) [QUIC өрістерімен](#quic-fields) алмастырылады.
+
+#### disable_version_fallback
+
+<Callout type="info" title="sing-box 1.15.0 нұсқасынан бастап" />
+
+Төменірек HTTP нұсқасына автоматты түрде оралуды өшіру.
+
+#### tls
+
+TLS конфигурациясы; қараңыз: [TLS](/configuration/shared/tls/#outbound).
+
+### HTTP2 өрістері [#http2-fields]
+
+<Callout type="info" title="sing-box 1.15.0 нұсқасынан бастап" />
+
+`version` мәні `2` (әдепкі) болғанда.
+
+Толығырақ: [HTTP2 өрістері](/configuration/shared/http2/).
+
+### QUIC өрістері [#quic-fields]
+
+<Callout type="info" title="sing-box 1.15.0 нұсқасынан бастап" />
+
+`version` мәні `3` болғанда.
+
+Толығырақ: [QUIC өрістері](/configuration/shared/quic/).
+
+### Dial өрістері [#dial-fields]
+
+Толығырақ: [Dial өрістері](/configuration/shared/dial/).

@@ -1,0 +1,742 @@
+---
+title: Tun
+---
+
+<Callout type="info" title="sing-box 1.15.0 中的更改">
+
+- ➕ [multi_queue](#multi_queue)
+- ⏳ [stack](#stack)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 中的更改">
+
+- ➕ [include_mac_address](#include_mac_address)
+- ➕ [exclude_mac_address](#exclude_mac_address)
+- ➕ [dns_mode](#dns_mode)
+- ➕ [dns_address](#dns_address)
+- ➕ [netns](#netns)
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.3 中的更改">
+
+- ⚠️ [strict_route](#strict_route)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 中的更改">
+
+- ➕ [auto_redirect_reset_mark](#auto_redirect_reset_mark)
+- ➕ [auto_redirect_nfqueue](#auto_redirect_nfqueue)
+- ➕ [exclude_mptcp](#exclude_mptcp)
+- ➕ [auto_redirect_iproute2_fallback_rule_index](#auto_redirect_iproute2_fallback_rule_index)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 中的更改">
+
+- ➕ [loopback_address](#loopback_address)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 中的更改">
+
+- 🗑️ [gso](#gso)
+- ⚠️ [route_address_set](#route_address_set)
+- ⚠️ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 中的更改">
+
+- ➕ [address](#address)
+- ⏳ [inet4_address](#inet4_address)
+- ⏳ [inet6_address](#inet6_address)
+- ➕ [route_address](#route_address)
+- ⏳ [inet4_route_address](#inet4_route_address)
+- ⏳ [inet6_route_address](#inet6_route_address)
+- ➕ [route_exclude_address](#route_exclude_address)
+- ⏳ [inet4_route_exclude_address](#inet4_route_exclude_address)
+- ⏳ [inet6_route_exclude_address](#inet6_route_exclude_address)
+- ➕ [iproute2_table_index](#iproute2_table_index)
+- ➕ [iproute2_rule_index](#iproute2_rule_index)
+- ➕ [auto_redirect](#auto_redirect)
+- ➕ [auto_redirect_input_mark](#auto_redirect_input_mark)
+- ➕ [auto_redirect_output_mark](#auto_redirect_output_mark)
+- ➕ [route_address_set](#route_address_set)
+- ➕ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.9.0 中的更改">
+
+- ➕ [platform.http_proxy.bypass_domain](#platformhttp_proxybypass_domain)
+- ➕ [platform.http_proxy.match_domain](#platformhttp_proxymatch_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 中的更改">
+
+- ➕ [gso](#gso)
+- ⚠️ [stack](#stack)
+
+</Callout>
+
+<Callout type="info">
+
+僅支援 Linux、Windows 和 macOS。
+
+</Callout>
+
+### 結構
+
+```json
+{
+  "type": "tun",
+  "tag": "tun-in",
+  "interface_name": "tun0",
+  "netns": "",
+  "address": [
+    "172.18.0.1/30",
+    "fdfe:dcba:9876::1/126"
+  ],
+  "mtu": 9000,
+  "dns_mode": "hijack",
+  "dns_address": [
+    "172.18.0.2",
+    "fdfe:dcba:9876::2"
+  ],
+  "auto_route": true,
+  "iproute2_table_index": 2022,
+  "iproute2_rule_index": 9000,
+  "auto_redirect": true,
+  "auto_redirect_input_mark": "0x2023",
+  "auto_redirect_output_mark": "0x2024",
+  "auto_redirect_reset_mark": "0x2025",
+  "auto_redirect_nfqueue": 100,
+  "auto_redirect_iproute2_fallback_rule_index": 32768,
+  "exclude_mptcp": false,
+  "loopback_address": [
+    "10.7.0.1"
+  ],
+  "strict_route": true,
+  "route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1",
+    "::/1",
+    "8000::/1"
+  ],
+  "route_exclude_address": [
+    "192.168.0.0/16",
+    "fc00::/7"
+  ],
+  "route_address_set": [
+    "geoip-cloudflare"
+  ],
+  "route_exclude_address_set": [
+    "geoip-cn"
+  ],
+  "endpoint_independent_nat": false,
+
+  ... // UDP NAT 欄位
+
+  "multi_queue": false,
+  "include_interface": [
+    "lan0"
+  ],
+  "exclude_interface": [
+    "lan1"
+  ],
+  "include_uid": [
+    0
+  ],
+  "include_uid_range": [
+    "1000:99999"
+  ],
+  "exclude_uid": [
+    1000
+  ],
+  "exclude_uid_range": [
+    "1000:99999"
+  ],
+  "include_android_user": [
+    0,
+    10
+  ],
+  "include_package": [
+    "com.android.chrome"
+  ],
+  "exclude_package": [
+    "com.android.captiveportallogin"
+  ],
+  "include_mac_address": [
+    "00:11:22:33:44:55"
+  ],
+  "exclude_mac_address": [
+    "66:77:88:99:aa:bb"
+  ],
+  "platform": {
+    "http_proxy": {
+      "enabled": false,
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "bypass_domain": [],
+      "match_domain": []
+    }
+  },
+  // 已棄用
+  "stack": "system",
+  "gso": false,
+  "inet4_address": [
+    "172.19.0.1/30"
+  ],
+  "inet6_address": [
+    "fdfe:dcba:9876::1/126"
+  ],
+  "inet4_route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1"
+  ],
+  "inet6_route_address": [
+    "::/1",
+    "8000::/1"
+  ],
+  "inet4_route_exclude_address": [
+    "192.168.0.0/16"
+  ],
+  "inet6_route_exclude_address": [
+    "fc00::/7"
+  ]
+}
+```
+
+<Callout type="info">
+
+當內容只有一項時，可以省略 JSON 陣列 [] 標記。
+
+</Callout>
+
+<Callout type="warn">
+
+如果 tun 在非特權模式下執行，地址和 MTU 將不會自動設定，請確保設定正確。
+
+</Callout>
+
+### 欄位
+
+#### interface_name
+
+虛擬裝置名稱，留空時自動選擇。
+
+#### netns
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+<Callout type="info">
+
+僅支援 Linux。
+
+</Callout>
+
+在指定的網絡命名空間中建立 tun 介面，可以是名稱、路徑，或[網絡命名空間](/configuration/network-namespace/)的標籤。
+
+設定後，`auto_route` 和 `auto_redirect` 會在該命名空間內運作；若命名空間屬於目前用戶，則不需要 root 權限。
+
+與 `platform` 衝突。
+
+#### address
+
+tun 介面的 IPv4 和 IPv6 前綴。
+
+#### inet4_address
+
+<Callout type="error" title="已在 sing-box 1.10.0 中棄用">
+
+`inet4_address` 已合併至 `address`，並將在 sing-box 1.12.0 中移除。
+
+</Callout>
+
+tun 介面的 IPv4 前綴。
+
+#### inet6_address
+
+<Callout type="error" title="已在 sing-box 1.10.0 中棄用">
+
+`inet6_address` 已合併至 `address`，並將在 sing-box 1.12.0 中移除。
+
+</Callout>
+
+tun 介面的 IPv6 前綴。
+
+#### mtu
+
+最大傳輸單元。
+
+#### dns_mode
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+TUN 介面上 DNS 的處理方式。
+
+| 模式       | 說明                                                                                                  |
+|------------|-------------------------------------------------------------------------------------------------------|
+| `disabled` | 不設定原生 DNS，也不劫持 DNS 流量。                                                                       |
+| `native`   | 盡可能設定平台的原生介面 DNS：Windows 和 Apple 平台上的每介面 DNS，以及 Linux 上的 `systemd-resolved` 介面 DNS。 |
+| `hijack`   | 與 `native` 相同，並額外執行下文所述的 53 連接埠劫持。                                                    |
+
+啟用 [`auto_route`](#auto_route) 時預設使用 `hijack`，否則預設使用 `disabled`。
+
+`hijack` 在 `native` 之上額外執行：
+
+*在 Linux 上*：主機本身發往自身介面地址（例如 `127.0.0.53` 或主機的 LAN 端 IP）的 DNS 不會被劫持。
+
+- 未啟用 `auto_redirect` 時：發往直連子網絡的 53 連接埠流量也會經由 TUN 路由。其他裝置發往主機介面地址的 DNS（例如以閘道 LAN 端 IP 作為 DNS 伺服器的區域網絡用戶端）不會被劫持。
+- 啟用 `auto_redirect` 時：53 連接埠流量會被重新導向至
+  [`dns_address`](#dns_address)，包括其他裝置發往主機介面地址的 DNS。
+
+*在啟用 [`strict_route`](#strict_route) 的 Windows 上*：經由 TUN 以外介面的 53 連接埠流量會被阻擋。
+
+#### dns_address
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+[`dns_mode`](#dns_mode) 使用的 DNS 伺服器地址列表。
+
+未設定時，使用 [`address`](#address) 中第一個 IPv4 和 IPv6 項目的下一個地址，發往該地址的連線會依 [`hijack-dns`](/configuration/route/rule_action/#hijack-dns) 路由動作處理。
+
+設定後，請設定 [`hijack-dns`](/configuration/route/rule_action/#hijack-dns)
+路由規則，以處理發往這些地址的 DNS 流量。
+
+#### gso
+
+<Callout type="error" title="已在 sing-box 1.11.0 中棄用">
+
+GSO 對透明代理場景沒有優勢，已棄用且不再生效，並將在 sing-box 1.12.0 中移除。
+
+</Callout>
+
+<Callout type="info">
+
+僅支援 Linux，且需要啟用 `auto_route`。
+
+</Callout>
+
+啟用通用分段卸載（GSO）。
+
+#### auto_route
+
+設定指向 Tun 的預設路由。
+
+<Callout type="info">
+
+為避免流量迴圈，請設定 `route.auto_detect_interface`、`route.default_interface` 或 `outbound.bind_interface`。
+
+</Callout>
+
+<Callout type="info" title="與 Android VPN 一起使用">
+
+VPN 預設優先於 tun。如要讓 tun 經過 VPN，請啟用 `route.override_android_vpn`。
+
+</Callout>
+
+<Callout type="info" title="同時啟用 auto_redirect">
+
+在 Linux 上一律建議使用 `auto_redirect`，它提供更好的路由、更高的效能（優於 tproxy），並可避免 TUN 與 Docker 橋接網絡之間的衝突。
+
+</Callout>
+
+#### iproute2_table_index
+
+`auto_route` 產生的 Linux iproute2 路由表索引。
+
+預設使用 `2022`。
+
+#### iproute2_rule_index
+
+`auto_route` 產生的 Linux iproute2 規則起始索引。
+
+預設使用 `9000`。
+
+#### auto_redirect
+
+<Callout type="info">
+
+僅支援 Linux，且需要啟用 `auto_route`。
+
+</Callout>
+
+使用 nftables 改善 TUN 路由和效能。
+
+在 Linux 上一律建議使用 `auto_redirect`，它提供更好的路由、更高的效能（優於 tproxy），並可避免 TUN 與 Docker 橋接網絡之間的衝突。
+
+預先匹配需要核心支援 nfqueue（`nfnetlink_queue`）。
+
+在 Android 上，透過圖形用戶端的 root 服務或 root shell 可完整支援 `auto_redirect`，包括轉發流量（熱點、中繼器）。
+
+`auto_redirect` 也會自動將兼容性規則插入 OpenWrt 的 fw4 表中，即無需額外設定即可在路由器上運作。
+
+與 `route.default_mark` 和 `[dialOptions].routing_mark` 衝突。
+
+#### auto_redirect_input_mark
+
+`auto_redirect` 使用的連線輸入標記。
+
+預設使用 `0x2023`（Android 上為 `0x400000`）。
+
+#### auto_redirect_output_mark
+
+`auto_redirect` 使用的連線輸出標記。
+
+預設使用 `0x2024`（Android 上為 `0x200000`）。
+
+#### auto_redirect_reset_mark
+
+`auto_redirect` 預先匹配使用的連線重設標記。
+
+預設使用 `0x2025`（Android 上為 `0x600000`）。
+
+#### auto_redirect_nfqueue
+
+`auto_redirect` 預先匹配使用的 NFQueue 編號。
+
+預設使用 `100`。
+
+#### auto_redirect_iproute2_fallback_rule_index
+
+`auto_redirect` 產生的 Linux iproute2 後備規則索引。
+
+此規則會在系統預設規則（32766: main，32767: default）之後檢查，僅當系統路由表中找不到路由時，才將流量路由至 sing-box 路由表。
+
+預設使用 `32768`。
+
+#### exclude_mptcp
+
+<Callout type="info">
+
+僅支援 Linux，需要 nftables，且需要啟用 `auto_route` 和 `auto_redirect`。
+
+</Callout>
+
+由於協定限制，MPTCP 無法被透明代理。
+
+此類流量通常由 Apple 系統產生。
+
+啟用時，MPTCP 連線將繞過 sing-box 直接連線；否則預設會被拒絕以避免錯誤。
+
+#### loopback_address
+
+迴環地址會讓連往指定地址的 TCP 連線連至來源地址。
+
+將選項值設為 `10.7.0.1` 可達成與 SideStore/StosVPN 相同的行為。
+
+啟用 `auto_redirect` 時，可作為閘道為區域網絡裝置（而不僅是本機）達成相同的行為。
+
+#### strict_route
+
+啟用 `auto_route` 時強制執行嚴格的路由規則：
+
+*在 Linux 中*：
+
+* 使不支援的網絡無法連線
+* 基於歷史原因，當 `strict_route` 和 `auto_redirect` 皆未啟用時，所有 ICMP 流量都不會經過 TUN。
+* 啟用 `auto_redirect` 時，`strict_route` 也會影響 `SO_BINDTODEVICE` 流量：
+    * 啟用：`SO_BINDTODEVICE` 流量會被重新導向經過 sing-box。
+    * 停用：`SO_BINDTODEVICE` 流量會繞過 sing-box。
+
+*在 Windows 中*：
+
+* 使不支援的網絡無法連線
+* 防止 Windows 的[一般多重主目錄 DNS 解析行為](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd197552%28v%3Dws.10%29)造成的 DNS 洩漏
+
+在某些情況下，這可能導致部分 Windows 應用程式（例如 VirtualBox）無法正常運作。
+
+#### route_address
+
+啟用 `auto_route` 時使用自訂路由取代預設路由。
+
+#### inet4_route_address
+
+<Callout type="error" title="已在 sing-box 1.10.0 中棄用">
+
+`inet4_route_address` 已棄用，並將在 sing-box 1.12.0 中移除，請改用 [route_address](#route_address)。
+
+</Callout>
+
+啟用 `auto_route` 時使用自訂路由取代預設路由。
+
+#### inet6_route_address
+
+<Callout type="error" title="已在 sing-box 1.10.0 中棄用">
+
+`inet6_route_address` 已棄用，並將在 sing-box 1.12.0 中移除，請改用 [route_address](#route_address)。
+
+</Callout>
+
+啟用 `auto_route` 時使用自訂路由取代預設路由。
+
+#### route_exclude_address
+
+啟用 `auto_route` 時排除自訂路由。
+
+#### inet4_route_exclude_address
+
+<Callout type="error" title="已在 sing-box 1.10.0 中棄用">
+
+`inet4_route_exclude_address` 已棄用，並將在 sing-box 1.12.0 中移除，請改用 [route_exclude_address](#route_exclude_address)。
+
+</Callout>
+
+啟用 `auto_route` 時排除自訂路由。
+
+#### inet6_route_exclude_address
+
+<Callout type="error" title="已在 sing-box 1.10.0 中棄用">
+
+`inet6_route_exclude_address` 已棄用，並將在 sing-box 1.12.0 中移除，請改用 [route_exclude_address](#route_exclude_address)。
+
+</Callout>
+
+啟用 `auto_route` 時排除自訂路由。
+
+#### route_address_set
+
+<Tabs items={["已啟用 auto_redirect", "未啟用 auto_redirect"]}>
+<Tab value="已啟用 auto_redirect">
+
+<Callout type="info">
+
+僅支援 Linux，且需要啟用 `auto_route` 和 `auto_redirect`。
+
+</Callout>
+
+在預先匹配期間匹配指定規則集中的目標 IP CIDR 規則。未匹配成功的流量將繞過 sing-box 路由。
+
+與 `route.default_mark` 和 `[dialOptions].routing_mark` 衝突。
+
+</Tab>
+<Tab value="未啟用 auto_redirect">
+
+將指定規則集中的目標 IP CIDR 規則加入路由，等同於加入 `route_address`。未匹配成功的流量將繞過 sing-box 路由。
+
+請注意，它**在 Android 和 Apple 圖形用戶端上無法運作**，因為這些用戶端無法處理大量路由，但除此之外，它在所有命令列用戶端以及 Linux 和 Windows 圖形用戶端上都能正常運作。
+
+</Tab>
+</Tabs>
+
+#### route_exclude_address_set
+
+<Tabs items={["已啟用 auto_redirect", "未啟用 auto_redirect"]}>
+<Tab value="已啟用 auto_redirect">
+
+<Callout type="info">
+
+僅支援 Linux，且需要啟用 `auto_route` 和 `auto_redirect`。
+
+</Callout>
+
+在預先匹配期間匹配指定規則集中的目標 IP CIDR 規則。匹配成功的流量將繞過 sing-box 路由。
+
+</Tab>
+<Tab value="未啟用 auto_redirect">
+
+將指定規則集中的目標 IP CIDR 規則加入路由，等同於加入 `route_exclude_address`。匹配成功的流量將繞過 sing-box 路由。
+
+請注意，它**在 Android 和 Apple 圖形用戶端上無法運作**，因為這些用戶端無法處理大量路由，但除此之外，它在所有命令列用戶端以及 Linux 和 Windows 圖形用戶端上都能正常運作。
+
+</Tab>
+</Tabs>
+
+#### endpoint_independent_nat
+
+此選項已不再生效，可從設定中移除。
+
+自 sing-box 1.14.0 起，請使用 [UDP NAT 欄位](/configuration/shared/udp-nat/)自訂映射和過濾行為。
+
+#### stack
+
+<Callout type="error" title="已在 sing-box 1.15.0 中棄用">
+
+`stack` 已棄用，並將在 sing-box 1.17.0 中移除。移除 `stack` 選項即可使用 sing-tun 自有的 TCP/IP 堆疊。請參閱[遷移指南](/migration/#遷移-tun-stack)。
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.15.0 中的更改">
+
+自 1.15.0 起，sing-tun 使用自有的 TCP/IP 堆疊，在峰值效能、能源效率和記憶體用量方面均較以往所有實現大幅改善。
+
+⚠️ `with_gvisor` [建構標記](/installation/build-from-source/#建構標記)已不再預設包含；未包含該標記時設定 `gvisor` 或 `mixed` 會觸發棄用警告，並自動回退至 sing-tun 自有的 TCP/IP 堆疊。
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 中的更改">
+
+🗑️ 舊版 LWIP 堆疊已棄用並移除。
+
+</Callout>
+
+TCP/IP 堆疊。
+
+| 堆疊     | 說明                                                                    |
+|----------|-------------------------------------------------------------------------|
+| `system` | 使用系統網絡堆疊執行 L3 到 L4 的轉換                                        |
+| `gvisor` | 使用 [gVisor](https://github.com/google/gvisor) 的虛擬網絡堆疊執行 L3 到 L4 的轉換 |
+| `mixed`  | 混合使用 `system` TCP 堆疊與 `gvisor` UDP 堆疊                              |
+
+#### multi_queue
+
+<Callout type="info">
+
+僅支援 Linux，且需要使用 sing-tun 自有的 TCP/IP 堆疊。
+
+</Callout>
+
+啟用基於 `IFF_MULTI_QUEUE` 的多佇列支援，使吞吐量能隨 CPU 核心數量擴展。
+
+#### include_interface
+
+<Callout type="info">
+
+介面規則僅支援 Linux，且需要 `auto_route`。
+
+</Callout>
+
+限制要路由的介面。預設不限制。
+
+與 `exclude_interface` 衝突。
+
+#### exclude_interface
+
+<Callout type="warn">
+
+啟用 `strict_route` 時，發往被排除介面的回程流量不會被自動排除，因此也要將其加入（例如：`br-lan` 和 `pppoe-wan`）。
+
+</Callout>
+
+從路由中排除的介面。
+
+與 `include_interface` 衝突。
+
+#### include_uid
+
+<Callout type="info">
+
+UID 規則僅支援 Linux，且需要 `auto_route`。
+
+</Callout>
+
+限制要路由的用戶。預設不限制。
+
+#### include_uid_range
+
+限制要路由的用戶範圍。
+
+#### exclude_uid
+
+從路由中排除的用戶。
+
+#### exclude_uid_range
+
+從路由中排除的用戶範圍。
+
+#### include_android_user
+
+<Callout type="info">
+
+Android 用戶和套件規則僅支援 Android，且需要 `auto_route`。
+
+</Callout>
+
+限制要路由的 Android 用戶。
+
+| 常用用戶 | ID |
+|------------|----|
+| 主要用戶 | 0  |
+| 工作設定檔 | 10 |
+
+#### include_package
+
+限制要路由的 Android 套件名稱。
+
+#### exclude_package
+
+從路由中排除的 Android 套件名稱。
+
+#### include_mac_address
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+<Callout type="info">
+
+僅支援 Linux，且需要啟用 `auto_route` 和 `auto_redirect`。
+
+</Callout>
+
+限制要路由的 MAC 地址。預設不限制。
+
+與 `exclude_mac_address` 衝突。
+
+#### exclude_mac_address
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+<Callout type="info">
+
+僅支援 Linux，且需要啟用 `auto_route` 和 `auto_redirect`。
+
+</Callout>
+
+從路由中排除的 MAC 地址。
+
+與 `include_mac_address` 衝突。
+
+#### platform
+
+平台特定設定，由用戶端應用程式提供。
+
+#### platform.http_proxy
+
+系統 HTTP 代理設定。
+
+#### platform.http_proxy.enabled
+
+啟用系統 HTTP 代理。
+
+#### platform.http_proxy.server
+
+**必填**
+
+HTTP 代理伺服器地址。
+
+#### platform.http_proxy.server_port
+
+**必填**
+
+HTTP 代理伺服器連接埠。
+
+#### platform.http_proxy.bypass_domain
+
+<Callout type="info">
+
+在 Apple 平台上，`bypass_domain` 項目匹配的是主機名稱**後綴**。
+
+</Callout>
+
+繞過 HTTP 代理的主機名稱。
+
+#### platform.http_proxy.match_domain
+
+<Callout type="info">
+
+僅支援 Apple 平台上的圖形用戶端。
+
+</Callout>
+
+使用 HTTP 代理的主機名稱。
+
+### UDP NAT 欄位
+
+請參閱 [UDP NAT 欄位](/configuration/shared/udp-nat/)。

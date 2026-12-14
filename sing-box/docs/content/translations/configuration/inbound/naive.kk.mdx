@@ -1,0 +1,64 @@
+---
+title: Naive
+---
+
+<Callout type="info" title="sing-box 1.13.0 нұсқасындағы өзгерістер">
+
+- ➕ [quic_congestion_control](#quic_congestion_control)
+
+</Callout>
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-in",
+  "network": "udp",
+
+  ... // Listen өрістері
+
+  "users": [
+    {
+      "username": "sekai",
+      "password": "password"
+    }
+  ],
+  "quic_congestion_control": "",
+  "tls": {}
+}
+```
+
+### Listen өрістері [#listen-fields]
+
+Толығырақ: [Listen өрістері](/configuration/shared/listen/).
+
+### Өрістер [#fields]
+
+#### network
+
+Тыңдау желісі: `tcp` немесе `udp`.
+
+Бос болса, екеуі де тыңдалады.
+
+#### users
+
+**Міндетті**
+
+Naive пайдаланушылары.
+
+#### quic_congestion_control
+
+QUIC кептелісті басқару алгоритмі.
+
+| Алгоритм       | Сипаттама                       |
+|----------------|---------------------------------|
+| `bbr`          | BBR                             |
+| `cubic`        | CUBIC                           |
+| `reno`         | New Reno                        |
+
+Әдепкі бойынша `bbr` қолданылады.
+
+#### tls
+
+TLS конфигурациясы; қараңыз: [TLS](/configuration/shared/tls/#inbound).

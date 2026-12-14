@@ -1,0 +1,104 @@
+---
+title: SSH
+---
+
+<Callout type="info" title="Wijzigingen in sing-box 1.14.0">
+
+- ➕ [cipher](#cipher)
+- ➕ [mac](#mac)
+- ➕ [kex_algorithm](#kex_algorithm)
+
+</Callout>
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "ssh",
+  "tag": "ssh-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 22,
+  "user": "root",
+  "password": "admin",
+  "private_key": "",
+  "private_key_path": "$HOME/.ssh/id_rsa",
+  "private_key_passphrase": "",
+  "host_key": [
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdH..."
+  ],
+  "host_key_algorithms": [],
+  "client_version": "SSH-2.0-OpenSSH_7.4p1",
+  "cipher": [],
+  "mac": [],
+  "kex_algorithm": [],
+
+  ... // Verbindingsvelden
+}
+```
+
+### Velden [#fields]
+
+#### server
+
+**Vereist**
+
+Serveradres.
+
+#### server_port
+
+Serverpoort. Als dit leeg is, wordt 22 gebruikt.
+
+#### user
+
+SSH-gebruiker. Als dit leeg is, wordt root gebruikt.
+
+#### password
+
+Wachtwoord.
+
+#### private_key
+
+Privésleutel.
+
+#### private_key_path
+
+Pad naar de privésleutel.
+
+#### private_key_passphrase
+
+Wachtwoordzin van de privésleutel.
+
+#### host_key
+
+Hostsleutel. Als dit leeg is, wordt elke sleutel geaccepteerd.
+
+#### host_key_algorithms
+
+Algoritmen voor hostsleutels.
+
+#### client_version
+
+Clientversie. Als dit leeg is, wordt een willekeurige versie gebruikt.
+
+#### cipher
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Toegestane versleutelingsalgoritmen. Als dit leeg is, worden de standaardwaarden gebruikt.
+
+#### mac
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Toegestane MAC-algoritmen. Als dit leeg is, worden de standaardwaarden gebruikt.
+
+#### kex_algorithm
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Toegestane algoritmen voor sleuteluitwisseling. Als dit leeg is, worden de standaardwaarden gebruikt.
+
+### Verbindingsvelden [#dial-fields]
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor meer informatie.

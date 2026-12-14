@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+### Štruktúra [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // Polia vytáčania
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+`*.local.` a reverzné link-local zóny IPv4/IPv6 prekladá aj server [Lokálny](/configuration/dns/server/local/).
+
+</Callout>
+
+### Polia [#fields]
+
+#### interface
+
+Zoznam názvov sieťových rozhraní, cez ktoré sa majú odosielať dopyty mDNS.
+
+Keď je prázdny, použijú sa všetky aktívne rozhrania s podporou multicastu okrem loopbacku.
+
+### Polia vytáčania [#dial-fields]
+
+Podrobnosti pozrite v [Poliach vytáčania](/configuration/shared/dial/).

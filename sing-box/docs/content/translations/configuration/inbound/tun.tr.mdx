@@ -1,0 +1,746 @@
+---
+title: Tun
+---
+
+<Callout type="info" title="sing-box 1.15.0 sürümündeki değişiklikler">
+
+- ➕ [multi_queue](#multi_queue)
+- ⏳ [stack](#stack)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 sürümündeki değişiklikler">
+
+- ➕ [include_mac_address](#include_mac_address)
+- ➕ [exclude_mac_address](#exclude_mac_address)
+- ➕ [dns_mode](#dns_mode)
+- ➕ [dns_address](#dns_address)
+- ➕ [netns](#netns)
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.3 sürümündeki değişiklikler">
+
+- ⚠️ [strict_route](#strict_route)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 sürümündeki değişiklikler">
+
+- ➕ [auto_redirect_reset_mark](#auto_redirect_reset_mark)
+- ➕ [auto_redirect_nfqueue](#auto_redirect_nfqueue)
+- ➕ [exclude_mptcp](#exclude_mptcp)
+- ➕ [auto_redirect_iproute2_fallback_rule_index](#auto_redirect_iproute2_fallback_rule_index)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 sürümündeki değişiklikler">
+
+- ➕ [loopback_address](#loopback_address)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 sürümündeki değişiklikler">
+
+- 🗑️ [gso](#gso)
+- ⚠️ [route_address_set](#route_address_set)
+- ⚠️ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 sürümündeki değişiklikler">
+
+- ➕ [address](#address)
+- ⏳ [inet4_address](#inet4_address)
+- ⏳ [inet6_address](#inet6_address)
+- ➕ [route_address](#route_address)
+- ⏳ [inet4_route_address](#inet4_route_address)
+- ⏳ [inet6_route_address](#inet6_route_address)
+- ➕ [route_exclude_address](#route_exclude_address)
+- ⏳ [inet4_route_exclude_address](#inet4_route_exclude_address)
+- ⏳ [inet6_route_exclude_address](#inet6_route_exclude_address)
+- ➕ [iproute2_table_index](#iproute2_table_index)
+- ➕ [iproute2_rule_index](#iproute2_rule_index)
+- ➕ [auto_redirect](#auto_redirect)
+- ➕ [auto_redirect_input_mark](#auto_redirect_input_mark)
+- ➕ [auto_redirect_output_mark](#auto_redirect_output_mark)
+- ➕ [route_address_set](#route_address_set)
+- ➕ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.9.0 sürümündeki değişiklikler">
+
+- ➕ [platform.http_proxy.bypass_domain](#platformhttp_proxybypass_domain)
+- ➕ [platform.http_proxy.match_domain](#platformhttp_proxymatch_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 sürümündeki değişiklikler">
+
+- ➕ [gso](#gso)
+- ⚠️ [stack](#stack)
+
+</Callout>
+
+<Callout type="info">
+
+Yalnızca Linux, Windows ve macOS’te desteklenir.
+
+</Callout>
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "tun",
+  "tag": "tun-in",
+  "interface_name": "tun0",
+  "netns": "",
+  "address": [
+    "172.18.0.1/30",
+    "fdfe:dcba:9876::1/126"
+  ],
+  "mtu": 9000,
+  "dns_mode": "hijack",
+  "dns_address": [
+    "172.18.0.2",
+    "fdfe:dcba:9876::2"
+  ],
+  "auto_route": true,
+  "iproute2_table_index": 2022,
+  "iproute2_rule_index": 9000,
+  "auto_redirect": true,
+  "auto_redirect_input_mark": "0x2023",
+  "auto_redirect_output_mark": "0x2024",
+  "auto_redirect_reset_mark": "0x2025",
+  "auto_redirect_nfqueue": 100,
+  "auto_redirect_iproute2_fallback_rule_index": 32768,
+  "exclude_mptcp": false,
+  "loopback_address": [
+    "10.7.0.1"
+  ],
+  "strict_route": true,
+  "route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1",
+    "::/1",
+    "8000::/1"
+  ],
+  "route_exclude_address": [
+    "192.168.0.0/16",
+    "fc00::/7"
+  ],
+  "route_address_set": [
+    "geoip-cloudflare"
+  ],
+  "route_exclude_address_set": [
+    "geoip-cn"
+  ],
+  "endpoint_independent_nat": false,
+
+  ... // UDP NAT alanları
+
+  "multi_queue": false,
+  "include_interface": [
+    "lan0"
+  ],
+  "exclude_interface": [
+    "lan1"
+  ],
+  "include_uid": [
+    0
+  ],
+  "include_uid_range": [
+    "1000:99999"
+  ],
+  "exclude_uid": [
+    1000
+  ],
+  "exclude_uid_range": [
+    "1000:99999"
+  ],
+  "include_android_user": [
+    0,
+    10
+  ],
+  "include_package": [
+    "com.android.chrome"
+  ],
+  "exclude_package": [
+    "com.android.captiveportallogin"
+  ],
+  "include_mac_address": [
+    "00:11:22:33:44:55"
+  ],
+  "exclude_mac_address": [
+    "66:77:88:99:aa:bb"
+  ],
+  "platform": {
+    "http_proxy": {
+      "enabled": false,
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "bypass_domain": [],
+      "match_domain": []
+    }
+  },
+  // Kullanımdan kaldırıldı
+  "stack": "system",
+  "gso": false,
+  "inet4_address": [
+    "172.19.0.1/30"
+  ],
+  "inet6_address": [
+    "fdfe:dcba:9876::1/126"
+  ],
+  "inet4_route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1"
+  ],
+  "inet6_route_address": [
+    "::/1",
+    "8000::/1"
+  ],
+  "inet4_route_exclude_address": [
+    "192.168.0.0/16"
+  ],
+  "inet6_route_exclude_address": [
+    "fc00::/7"
+  ]
+}
+```
+
+<Callout type="info">
+
+İçerik yalnızca tek bir öğeden oluşuyorsa JSON dizisi `[]` sözdizimini atlayabilirsiniz.
+
+</Callout>
+
+<Callout type="warn">
+
+tun ayrıcalıksız modda çalışıyorsa adresler ve MTU otomatik olarak yapılandırılmaz; lütfen ayarların doğru olduğundan emin olun.
+
+</Callout>
+
+### Alanlar [#fields]
+
+#### interface_name
+
+Sanal aygıt adı; boş bırakılırsa otomatik olarak seçilir.
+
+#### netns
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+<Callout type="info">
+
+Yalnızca Linux’ta desteklenir.
+
+</Callout>
+
+tun arabirimini belirtilen ağ ad alanında oluşturur; bir [ağ ad alanının](/configuration/network-namespace/) adı, yolu veya etiketi olabilir.
+
+Ayarlandığında `auto_route` ve `auto_redirect` ad alanı içinde çalışır ve ad alanı geçerli kullanıcıya aitse root ayrıcalığı gerekmez.
+
+`platform` ile çakışır.
+
+#### address
+
+tun arabirimi için IPv4 ve IPv6 öneki.
+
+#### inet4_address
+
+<Callout type="error" title="sing-box 1.10.0 sürümünde kullanımdan kaldırıldı">
+
+`inet4_address`, `address` alanıyla birleştirildi ve sing-box 1.12.0 sürümünde kaldırılacak.
+
+</Callout>
+
+tun arabirimi için IPv4 öneki.
+
+#### inet6_address
+
+<Callout type="error" title="sing-box 1.10.0 sürümünde kullanımdan kaldırıldı">
+
+`inet6_address`, `address` alanıyla birleştirildi ve sing-box 1.12.0 sürümünde kaldırılacak.
+
+</Callout>
+
+tun arabirimi için IPv6 öneki.
+
+#### mtu
+
+En büyük iletim birimi (MTU).
+
+#### dns_mode
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+TUN arabiriminde DNS’nin nasıl işleneceği.
+
+| Mod        | Açıklama                                                                                                                                                     |
+|------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `disabled` | Yerel DNS’yi yapılandırmaz ve DNS trafiğini ele geçirmez.                                                                                                    |
+| `native`   | Mümkün olduğunda platformun yerel arabirim DNS’sini ayarlar: Windows ve Apple platformlarında arabirim başına DNS, Linux’ta `systemd-resolved` arabirim DNS’si. |
+| `hijack`   | `native` ile aynıdır; ek olarak aşağıda açıklanan 53 numaralı bağlantı noktası ele geçirmesini uygular.                                                      |
+
+[`auto_route`](#auto_route) etkinleştirildiğinde varsayılan olarak `hijack`, aksi hâlde varsayılan olarak `disabled` kullanılır.
+
+`hijack`, `native` üzerine şunları ekler:
+
+*Linux’ta*: Ana bilgisayarın kendisi tarafından kendi arabirimlerindeki adreslere (örneğin `127.0.0.53` veya ana bilgisayarın LAN tarafındaki IP’sine) gönderilen DNS trafiği ele geçirilmez.
+
+- `auto_redirect` olmadan doğrudan bağlı alt ağlara giden 53 numaralı bağlantı noktası trafiği de TUN üzerinden yönlendirilir. Diğer aygıtlar tarafından ana bilgisayarın arabirimlerindeki adreslere (örneğin ağ geçidinin LAN tarafındaki IP’sini DNS sunucusu olarak kullanan LAN istemcileri) gönderilen DNS trafiği ele geçirilmez.
+- `auto_redirect` ile diğer aygıtlar tarafından ana bilgisayarın arabirimlerindeki adreslere gönderilen DNS dâhil olmak üzere 53 numaralı bağlantı noktası trafiği [`dns_address`](#dns_address) adresine yönlendirilir.
+
+*[`strict_route`](#strict_route) etkin Windows’ta*: TUN dışındaki arabirimlerden geçen 53 numaralı bağlantı noktası trafiği engellenir.
+
+#### dns_address
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+[`dns_mode`](#dns_mode) tarafından kullanılan DNS sunucusu adreslerinin listesi.
+
+Ayarlanmadığında [`address`](#address) içindeki ilk IPv4 ve IPv6 girdisinden sonraki adres kullanılır ve bu adrese yapılan bağlantılar bir [`hijack-dns`](/configuration/route/rule_action/#hijack-dns) yönlendirme eylemi olarak işlenir.
+
+Ayarlandığında bu adreslere giden DNS trafiğini işlemek için bir [`hijack-dns`](/configuration/route/rule_action/#hijack-dns) yönlendirme kuralı yapılandırın.
+
+#### gso
+
+<Callout type="error" title="sing-box 1.11.0 sürümünde kullanımdan kaldırıldı">
+
+GSO’nun saydam proxy senaryolarında hiçbir avantajı yoktur, kullanımdan kaldırılmıştır, artık çalışmamaktadır ve sing-box 1.12.0 sürümünde kaldırılacaktır.
+
+</Callout>
+
+<Callout type="info">
+
+Yalnızca `auto_route` etkinleştirilmiş Linux sistemlerde desteklenir.
+
+</Callout>
+
+Genel bölümleme yük boşaltmasını (GSO) etkinleştirir.
+
+#### auto_route
+
+Varsayılan rotayı Tun’a ayarlar.
+
+<Callout type="info">
+
+Trafik döngüsünü önlemek için `route.auto_detect_interface`, `route.default_interface` veya `outbound.bind_interface` seçeneklerinden birini ayarlayın.
+
+</Callout>
+
+<Callout type="info" title="Android VPN ile kullanım">
+
+Varsayılan olarak VPN, tun’dan önceliklidir. tun trafiğinin VPN üzerinden geçmesi için `route.override_android_vpn` seçeneğini etkinleştirin.
+
+</Callout>
+
+<Callout type="info" title="auto_redirect seçeneğini de etkinleştirin">
+
+Linux’ta `auto_redirect` her zaman önerilir; daha iyi yönlendirme, daha yüksek performans (tproxy’den daha iyi) sağlar ve TUN ile Docker köprü ağları arasındaki çakışmaları önler.
+
+</Callout>
+
+#### iproute2_table_index
+
+`auto_route` tarafından oluşturulan Linux iproute2 tablo dizini.
+
+Varsayılan olarak `2022` kullanılır.
+
+#### iproute2_rule_index
+
+`auto_route` tarafından oluşturulan Linux iproute2 kural başlangıç dizini.
+
+Varsayılan olarak `9000` kullanılır.
+
+#### auto_redirect
+
+<Callout type="info">
+
+Yalnızca `auto_route` etkinleştirilmiş Linux sistemlerde desteklenir.
+
+</Callout>
+
+nftables kullanarak TUN yönlendirmesini ve performansını iyileştirir.
+
+Linux’ta `auto_redirect` her zaman önerilir; daha iyi yönlendirme, daha yüksek performans (tproxy’den daha iyi) sağlar ve TUN ile Docker köprü ağları arasındaki çakışmaları önler.
+
+Ön eşleme için çekirdekte nfqueue desteği (`nfnetlink_queue`) gereklidir.
+
+`auto_redirect`, grafik istemcinin root hizmeti veya bir root kabuğu aracılığıyla iletilen trafik (erişim noktası, yineleyici) dâhil Android’de tam olarak desteklenir.
+
+`auto_redirect` ayrıca OpenWrt fw4 tablosuna uyumluluk kurallarını otomatik olarak ekler; yani yönlendiricilerde ek yapılandırma olmadan çalışır.
+
+`route.default_mark` ve `[dialOptions].routing_mark` ile çakışır.
+
+#### auto_redirect_input_mark
+
+`auto_redirect` tarafından kullanılan bağlantı giriş işareti.
+
+Varsayılan olarak `0x2023` kullanılır (Android’de `0x400000`).
+
+#### auto_redirect_output_mark
+
+`auto_redirect` tarafından kullanılan bağlantı çıkış işareti.
+
+Varsayılan olarak `0x2024` kullanılır (Android’de `0x200000`).
+
+#### auto_redirect_reset_mark
+
+`auto_redirect` ön eşlemesi tarafından kullanılan bağlantı sıfırlama işareti.
+
+Varsayılan olarak `0x2025` kullanılır (Android’de `0x600000`).
+
+#### auto_redirect_nfqueue
+
+`auto_redirect` ön eşlemesi tarafından kullanılan NFQueue numarası.
+
+Varsayılan olarak `100` kullanılır.
+
+#### auto_redirect_iproute2_fallback_rule_index
+
+`auto_redirect` tarafından oluşturulan Linux iproute2 yedek kural dizini.
+
+Bu kural, sistem varsayılan kurallarından (32766: main, 32767: default) sonra denetlenir ve yalnızca sistem tablolarında rota bulunmadığında trafiği sing-box tablosuna yönlendirir.
+
+Varsayılan olarak `32768` kullanılır.
+
+#### exclude_mptcp
+
+<Callout type="info">
+
+Yalnızca nftables kullanan Linux sistemlerde desteklenir ve `auto_route` ile `auto_redirect` seçeneklerinin etkin olmasını gerektirir.
+
+</Callout>
+
+MPTCP, protokol sınırlamaları nedeniyle saydam olarak proxy’lenemez.
+
+Bu tür trafik genellikle Apple sistemleri tarafından oluşturulur.
+
+Etkinleştirildiğinde MPTCP bağlantıları sing-box’ı atlayıp doğrudan bağlanır; aksi hâlde hataları önlemek için varsayılan olarak reddedilir.
+
+#### loopback_address
+
+Geri döngü adresleri, belirtilen adrese yapılan TCP bağlantılarının kaynak adrese bağlanmasını sağlar.
+
+Seçenek değerini `10.7.0.1` olarak ayarlamak SideStore/StosVPN ile aynı davranışı sağlar.
+
+`auto_redirect` etkinleştirildiğinde bir ağ geçidi olarak (yalnızca yerel değil) LAN aygıtları için de aynı davranış elde edilebilir.
+
+#### strict_route
+
+`auto_route` etkinleştirildiğinde katı yönlendirme kurallarını uygular:
+
+*Linux’ta*:
+
+* Desteklenmeyen ağlara erişilemez kılar.
+* Eski nedenlerden dolayı ne `strict_route` ne de `auto_redirect` etkinleştirildiğinde tüm ICMP trafiği TUN üzerinden geçmez.
+* `auto_redirect` etkinleştirildiğinde `strict_route`, `SO_BINDTODEVICE` trafiğini de etkiler:
+    * Etkin: `SO_BINDTODEVICE` trafiği sing-box üzerinden yönlendirilir.
+    * Devre dışı: `SO_BINDTODEVICE` trafiği sing-box’ı atlar.
+
+*Windows’ta*:
+
+* Desteklenmeyen ağlara erişilemez kılar.
+* Windows’un [olağan çoklu ana bilgisayar DNS çözümleme davranışının](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd197552%28v%3Dws.10%29) yol açtığı DNS sızıntısını önler.
+
+Bazı durumlarda belirli Windows uygulamalarının (VirtualBox gibi) düzgün çalışmasını engelleyebilir.
+
+#### route_address
+
+`auto_route` etkinleştirildiğinde varsayılan yerine özel rotalar kullanır.
+
+#### inet4_route_address
+
+<Callout type="error" title="sing-box 1.10.0 sürümünde kullanımdan kaldırıldı">
+
+`inet4_route_address` kullanımdan kaldırıldı ve sing-box 1.12.0 sürümünde kaldırılacak; lütfen bunun yerine [route_address](#route_address) kullanın.
+
+</Callout>
+
+`auto_route` etkinleştirildiğinde varsayılan yerine özel rotalar kullanır.
+
+#### inet6_route_address
+
+<Callout type="error" title="sing-box 1.10.0 sürümünde kullanımdan kaldırıldı">
+
+`inet6_route_address` kullanımdan kaldırıldı ve sing-box 1.12.0 sürümünde kaldırılacak; lütfen bunun yerine [route_address](#route_address) kullanın.
+
+</Callout>
+
+`auto_route` etkinleştirildiğinde varsayılan yerine özel rotalar kullanır.
+
+#### route_exclude_address
+
+`auto_route` etkinleştirildiğinde özel rotaları hariç tutar.
+
+#### inet4_route_exclude_address
+
+<Callout type="error" title="sing-box 1.10.0 sürümünde kullanımdan kaldırıldı">
+
+`inet4_route_exclude_address` kullanımdan kaldırıldı ve sing-box 1.12.0 sürümünde kaldırılacak; lütfen bunun yerine [route_exclude_address](#route_exclude_address) kullanın.
+
+</Callout>
+
+`auto_route` etkinleştirildiğinde özel rotaları hariç tutar.
+
+#### inet6_route_exclude_address
+
+<Callout type="error" title="sing-box 1.10.0 sürümünde kullanımdan kaldırıldı">
+
+`inet6_route_exclude_address` kullanımdan kaldırıldı ve sing-box 1.12.0 sürümünde kaldırılacak; lütfen bunun yerine [route_exclude_address](#route_exclude_address) kullanın.
+
+</Callout>
+
+`auto_route` etkinleştirildiğinde özel rotaları hariç tutar.
+
+#### route_address_set
+
+<Tabs items={["auto_redirect etkinken", "auto_redirect etkin değilken"]}>
+<Tab value="auto_redirect etkinken">
+
+<Callout type="info">
+
+Yalnızca Linux’ta desteklenir ve `auto_route` ile `auto_redirect` seçeneklerinin etkin olmasını gerektirir.
+
+</Callout>
+
+Ön eşleme sırasında belirtilen kural setlerindeki hedef IP CIDR kurallarını eşleştirir.
+Eşleşmeyen trafik sing-box rotalarını atlar.
+
+`route.default_mark` ve `[dialOptions].routing_mark` ile çakışır.
+
+</Tab>
+<Tab value="auto_redirect etkin değilken">
+
+Belirtilen kural setlerindeki hedef IP CIDR kurallarını rotalara ekler; `route_address` alanına eklemekle eşdeğerdir.
+Eşleşmeyen trafik sing-box rotalarını atlar.
+
+Çok sayıda rotayı işleyemedikleri için bunun **Android ve Apple grafik istemcilerinde çalışmadığını**, ancak tüm komut satırı istemcileri ile Linux ve Windows grafik istemcilerinde sorunsuz çalıştığını unutmayın.
+
+</Tab>
+</Tabs>
+
+#### route_exclude_address_set
+
+<Tabs items={["auto_redirect etkinken", "auto_redirect etkin değilken"]}>
+<Tab value="auto_redirect etkinken">
+
+<Callout type="info">
+
+Yalnızca Linux’ta desteklenir ve `auto_route` ile `auto_redirect` seçeneklerinin etkin olmasını gerektirir.
+
+</Callout>
+
+Ön eşleme sırasında belirtilen kural setlerindeki hedef IP CIDR kurallarını eşleştirir.
+Eşleşen trafik sing-box rotalarını atlar.
+
+</Tab>
+<Tab value="auto_redirect etkin değilken">
+
+Belirtilen kural setlerindeki hedef IP CIDR kurallarını rotalara ekler; `route_exclude_address` alanına eklemekle eşdeğerdir.
+Eşleşen trafik sing-box rotalarını atlar.
+
+Çok sayıda rotayı işleyemedikleri için bunun **Android ve Apple grafik istemcilerinde çalışmadığını**, ancak tüm komut satırı istemcileri ile Linux ve Windows grafik istemcilerinde sorunsuz çalıştığını unutmayın.
+
+</Tab>
+</Tabs>
+
+#### endpoint_independent_nat
+
+Bu seçeneğin bir etkisi yoktur ve yapılandırmadan kaldırılabilir.
+
+sing-box 1.14.0 sürümünden itibaren eşleme ve filtreleme davranışını özelleştirmek için [UDP NAT alanları](/configuration/shared/udp-nat/) kullanın.
+
+#### stack
+
+<Callout type="error" title="sing-box 1.15.0 sürümünde kullanımdan kaldırıldı">
+
+`stack` kullanımdan kaldırıldı ve sing-box 1.17.0 sürümünde kaldırılacak.
+sing-tun’un kendi TCP/IP yığınını kullanmak için `stack` seçeneğini kaldırın.
+[Geçiş](/migration/#migrate-tun-stack) bölümüne bakın.
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.15.0 sürümündeki değişiklikler">
+
+1.15.0 sürümünden itibaren sing-tun, en yüksek performans, enerji verimliliği ve bellek kullanımı açısından önceki tüm uygulamalara kıyasla önemli iyileştirmeler sunan kendi TCP/IP yığınını kullanır.
+
+⚠️ `with_gvisor` [derleme etiketi](/installation/build-from-source/#build-tags) artık varsayılan olarak dâhil edilmemektedir; bu etiket olmadan `gvisor` veya `mixed` yapılandırmak kullanımdan kaldırma uyarısı tetikler ve sing-tun’un kendi TCP/IP yığınına geri döner.
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 sürümündeki değişiklikler">
+
+🗑️ Eski LWIP yığını kullanımdan kaldırıldı ve silindi.
+
+</Callout>
+
+TCP/IP yığını.
+
+| Yığın    | Açıklama                                                                                             |
+|----------|------------------------------------------------------------------------------------------------------|
+| `system` | Sistem ağ yığınını kullanarak L3’ten L4’e çeviri yapar                                               |
+| `gvisor` | [gVisor](https://github.com/google/gvisor)’ın sanal ağ yığınını kullanarak L3’ten L4’e çeviri yapar  |
+| `mixed`  | Karma `system` TCP yığını ve `gvisor` UDP yığını                                                     |
+
+#### multi_queue
+
+<Callout type="info">
+
+Yalnızca Linux’ta desteklenir ve sing-tun’un kendi TCP/IP yığınını gerektirir.
+
+</Callout>
+
+`IFF_MULTI_QUEUE` tabanlı çoklu kuyruk desteğini etkinleştirir ve aktarım hızının CPU çekirdeği sayısıyla ölçeklenmesini sağlar.
+
+#### include_interface
+
+<Callout type="info">
+
+Arabirim kuralları yalnızca Linux’ta desteklenir ve auto_route gerektirir.
+
+</Callout>
+
+Rotadaki arabirimleri sınırlar. Varsayılan olarak sınırlandırılmaz.
+
+`exclude_interface` ile çakışır.
+
+#### exclude_interface
+
+<Callout type="warn">
+
+`strict_route` etkinleştirildiğinde hariç tutulan arabirimlere dönen trafik otomatik olarak hariç tutulmaz; bu nedenle onları da ekleyin (örnek: `br-lan` ve `pppoe-wan`).
+
+</Callout>
+
+Rotadaki arabirimleri hariç tutar.
+
+`include_interface` ile çakışır.
+
+#### include_uid
+
+<Callout type="info">
+
+UID kuralları yalnızca Linux’ta desteklenir ve auto_route gerektirir.
+
+</Callout>
+
+Rotadaki kullanıcıları sınırlar. Varsayılan olarak sınırlandırılmaz.
+
+#### include_uid_range
+
+Rotadaki kullanıcıları aralık hâlinde sınırlar.
+
+#### exclude_uid
+
+Rotadaki kullanıcıları hariç tutar.
+
+#### exclude_uid_range
+
+Rotadaki kullanıcıları aralık hâlinde hariç tutar.
+
+#### include_android_user
+
+<Callout type="info">
+
+Android kullanıcı ve paket kuralları yalnızca Android’de desteklenir ve auto_route gerektirir.
+
+</Callout>
+
+Rotadaki Android kullanıcılarını sınırlar.
+
+| Yaygın kullanıcı | Kimlik |
+|------------------|--------|
+| Ana              | 0      |
+| İş Profili       | 10     |
+
+#### include_package
+
+Rotadaki Android paketlerini sınırlar.
+
+#### exclude_package
+
+Rotadaki Android paketlerini hariç tutar.
+
+#### include_mac_address
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+<Callout type="info">
+
+Yalnızca `auto_route` ve `auto_redirect` etkinleştirilmiş Linux sistemlerde desteklenir.
+
+</Callout>
+
+Rotadaki MAC adreslerini sınırlar. Varsayılan olarak sınırlandırılmaz.
+
+`exclude_mac_address` ile çakışır.
+
+#### exclude_mac_address
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+<Callout type="info">
+
+Yalnızca `auto_route` ve `auto_redirect` etkinleştirilmiş Linux sistemlerde desteklenir.
+
+</Callout>
+
+Rotadaki MAC adreslerini hariç tutar.
+
+`include_mac_address` ile çakışır.
+
+#### platform
+
+İstemci uygulamaları tarafından sağlanan platforma özgü ayarlar.
+
+#### platform.http_proxy
+
+Sistem HTTP proxy ayarları.
+
+#### platform.http_proxy.enabled
+
+Sistem HTTP proxy’sini etkinleştirir.
+
+#### platform.http_proxy.server
+
+**Zorunlu**
+
+HTTP proxy sunucusu adresi.
+
+#### platform.http_proxy.server_port
+
+**Zorunlu**
+
+HTTP proxy sunucusu bağlantı noktası.
+
+#### platform.http_proxy.bypass_domain
+
+<Callout type="info">
+
+Apple platformlarında `bypass_domain` öğeleri ana bilgisayar adı **sonekleriyle** eşleşir.
+
+</Callout>
+
+HTTP proxy’sini atlayan ana bilgisayar adları.
+
+#### platform.http_proxy.match_domain
+
+<Callout type="info">
+
+Yalnızca Apple platformlarındaki grafik istemcilerde desteklenir.
+
+</Callout>
+
+HTTP proxy’sini kullanan ana bilgisayar adları.
+
+### UDP NAT alanları [#udp-nat-fields]
+
+Ayrıntılar için [UDP NAT alanları](/configuration/shared/udp-nat/) bölümüne bakın.

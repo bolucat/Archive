@@ -1,0 +1,98 @@
+---
+title: OpenConnect
+---
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+### నిర్మాణం
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "tag": "",
+
+        "endpoint": "oc-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### ఫీల్డ్‌లు
+
+#### endpoint
+
+**తప్పనిసరి**
+
+[OpenConnect ఎండ్‌పాయింట్](/configuration/endpoint/openconnect/) యొక్క ట్యాగ్.
+
+DNS ప్రశ్నలు OpenConnect ఎండ్‌పాయింట్ ద్వారా VPN సర్వర్ పుష్ చేసిన రిసాల్వర్‌లకు పంపబడతాయి.
+
+#### accept_default_resolvers
+
+సరిపోలని ప్రశ్నల కోసం VPN సర్వర్ పుష్ చేసిన సాధారణ రిసాల్వర్‌లను అంగీకరించండి.
+
+ప్రారంభించినప్పుడు, సర్వర్ అన్ని DNS ను టన్నెల్ ద్వారా అభ్యర్థిస్తే, లేదా అది split-DNS నియమాలు లేదా ప్రత్యయాలను అందించకపోతే మాత్రమే సాధారణ రిసాల్వర్‌లు డిఫాల్ట్‌గా ఉపయోగించబడతాయి. లేకపోతే, సరిపోలని ప్రశ్నలు `NXDOMAIN` ను తిరిగి ఇస్తాయి.
+
+#### accept_search_domain
+
+ప్రారంభించబడి, పుష్ చేయబడిన search domain లు అందుబాటులో ఉన్నప్పుడు, ఒకే-లేబుల్ ప్రశ్నలు (ఉదాహరణకు, `intranet`) ఒకటి పరిష్కరించబడే వరకు ప్రతి search domain తో మళ్లీ ప్రయత్నించబడతాయి.
+
+ప్రతి search-domain విస్తరణ `NXDOMAIN` ను తిరిగి ఇస్తే, అసలు అర్హత లేని పేరు సాధారణ డిఫాల్ట్-రిసాల్వర్ ప్రవర్తనను అనుసరిస్తుంది.
+
+### ఉదాహరణలు
+
+<Tabs items={["Split DNS మాత్రమే", "పుష్ చేయబడిన డిఫాల్ట్ రిసాల్వర్‌లను అంగీకరించండి"]}>
+<Tab value="Split DNS మాత్రమే">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openconnect",
+        "tag": "oc",
+        "endpoint": "oc-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "oc",
+        "action": "route",
+        "server": "oc"
+      }
+    ],
+    "final": "local"
+  }
+}
+```
+
+</Tab>
+<Tab value="పుష్ చేయబడిన డిఫాల్ట్ రిసాల్వర్‌లను అంగీకరించండి">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "endpoint": "oc-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

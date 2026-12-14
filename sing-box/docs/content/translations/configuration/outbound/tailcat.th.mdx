@@ -1,0 +1,85 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.15.0" />
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-out",
+
+  "private_key": "",
+  "server_public_key": "",
+  "server_disco_key": "",
+  "pre_shared_key": "",
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // ฟิลด์ Dial
+}
+```
+
+### ฟิลด์ [#fields]
+
+#### private_key
+
+คีย์ส่วนตัว
+
+ค่าเริ่มต้นจะใช้คีย์แบบสุ่ม
+
+จำเป็นเมื่อเซิร์ฟเวอร์ตรวจสอบไคลเอนต์ด้วย `users` หรือเซิร์ฟเวอร์ DERP ตรวจสอบไคลเอนต์ด้วย `verify_client_inbound` หรือ `verify_client_key`
+
+#### server_public_key
+
+**จำเป็น**
+
+คีย์สาธารณะของเซิร์ฟเวอร์
+
+#### server_disco_key
+
+**จำเป็น**
+
+คีย์สาธารณะ disco ของเซิร์ฟเวอร์
+
+#### pre_shared_key
+
+คีย์ที่ใช้ร่วมกันล่วงหน้า
+
+#### derp_map_url
+
+URL ของ [DERP map](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap)
+
+ค่าเริ่มต้นคือ `https://tailcat.dev/derpmap.json`
+
+#### derp_region
+
+รหัสภูมิภาค DERP ใน DERP map
+
+ขัดแย้งกับ `derp_servers`
+
+#### derp_servers
+
+เซิร์ฟเวอร์ DERP แบบกำหนดเอง ดู [derp_servers](/configuration/inbound/tailcat/#derp_servers) ในขาเข้า Tailcat
+
+ขัดแย้งกับ `derp_map_url` และ `derp_region`
+
+#### http_client
+
+ไคลเอนต์ HTTP ที่ใช้ดึงข้อมูล DERP map
+
+ดูรายละเอียดที่[ไคลเอนต์ HTTP](/configuration/shared/http-client/)
+
+### ฟิลด์ Dial [#dial-fields]
+
+<Callout type="info">
+
+ฟิลด์ Dial ในขาออก Tailcat ใช้ควบคุมเฉพาะวิธีการเชื่อมต่อไปยังเซิร์ฟเวอร์ DERP เท่านั้น และไม่เกี่ยวข้องกับการเชื่อมต่อจริง
+
+</Callout>
+
+ดูรายละเอียดที่[ฟิลด์ Dial](/configuration/shared/dial/)

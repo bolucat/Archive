@@ -1,0 +1,13 @@
+.DS_Store
+.vs/
+.idea/
+*.user
+bin/
+obj/
+/build/
+/signing.local.json
+/CLAUDE.md
+/AGENTS.md
+/.claude/
+/.codex/
+/.mcp.json

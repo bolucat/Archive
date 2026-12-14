@@ -1,0 +1,93 @@
+---
+title: Multiplexelés
+---
+
+### Bejövő [#inbound]
+
+```json
+{
+  "enabled": true,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### Kimenő [#outbound]
+
+```json
+{
+  "enabled": true,
+  "protocol": "smux",
+  "max_connections": 4,
+  "min_streams": 4,
+  "max_streams": 0,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### Bejövő mezők [#inbound-fields]
+
+#### enabled
+
+Multiplex támogatás engedélyezése.
+
+#### padding
+
+Engedélyezésekor a kitöltés nélküli kapcsolatok elutasításra kerülnek.
+
+#### brutal
+
+Részletekért lásd: [TCP Brutal](/configuration/shared/tcp-brutal/).
+
+### Kimenő mezők [#outbound-fields]
+
+#### enabled
+
+Multiplex engedélyezése.
+
+#### protocol
+
+Multiplex protokoll.
+
+| Protokoll | Leírás                             |
+|-----------|------------------------------------|
+| smux      | https://github.com/xtaci/smux      |
+| yamux     | https://github.com/hashicorp/yamux |
+| h2mux     | https://golang.org/x/net/http2     |
+
+Alapértelmezés szerint h2mux.
+
+#### max_connections
+
+Maximális kapcsolatszám.
+
+Ütközik a `max_streams` mezővel.
+
+#### min_streams
+
+Minimális multiplexelt adatfolyamok száma egy kapcsolatban új kapcsolat megnyitása előtt.
+
+Alapértelmezés szerint `8`, ha sem a `max_connections`, sem a `max_streams` nincs beállítva.
+
+Ütközik a `max_streams` mezővel.
+
+#### max_streams
+
+Maximális multiplexelt adatfolyamok száma egy kapcsolatban új kapcsolat megnyitása előtt.
+
+Ütközik a `max_connections` és a `min_streams` mezőkkel.
+
+#### padding
+
+<Callout type="info">
+
+Legalább sing-box 1.3-beta9 szerververziót igényel.
+
+</Callout>
+
+Kitöltés engedélyezése.
+
+#### brutal
+
+Részletekért lásd: [TCP Brutal](/configuration/shared/tcp-brutal/).

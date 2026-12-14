@@ -1,0 +1,116 @@
+---
+title: HTTP-client
+---
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+### Structuur [#structure]
+
+Een tekenreeks of een object.
+
+Als het een tekenreeks is: de tag van een gedeelde [HTTP-client](/configuration/shared/http-client/) die in `http_clients` op het hoogste niveau is gedefinieerd.
+
+Als het een object is:
+
+```json
+{
+  "engine": "",
+  "version": 0,
+  "disable_version_fallback": false,
+  "headers": {},
+
+  ... // HTTP2-velden
+
+  "tls": {},
+
+  ... // Verbindingsvelden
+}
+```
+
+### Velden [#fields]
+
+#### engine
+
+De te gebruiken HTTP-engine.
+
+Waarden:
+
+* `go` (standaard)
+* `apple`
+
+`apple` gebruikt NSURLSession en is alleen beschikbaar op Apple-platforms.
+
+<Callout type="warn">
+
+Alleen experimenteel: gebruik dit niet in kritieke paden op iOS en tvOS.
+
+</Callout>
+
+Ondersteunde velden:
+
+* `headers`
+* `tls.server_name` (moet overeenkomen met de host van het verzoek)
+* `tls.insecure`
+* `tls.min_version` / `tls.max_version`
+* `tls.certificate` / `tls.certificate_path`
+* `tls.certificate_sha256`
+* `tls.certificate_public_key_sha256`
+* Verbindingsvelden
+
+Niet-ondersteunde velden:
+
+* `version`
+* `disable_version_fallback`
+* HTTP2-velden
+* QUIC-velden
+* `tls.engine`
+* `tls.alpn`
+* `tls.disable_sni`
+* `tls.cipher_suites`
+* `tls.curve_preferences`
+* `tls.client_certificate` / `tls.client_certificate_path` / `tls.client_key` / `tls.client_key_path`
+* `tls.fragment` / `tls.record_fragment`
+* `tls.kernel_tx` / `tls.kernel_rx`
+* `tls.ech`
+* `tls.utls`
+* `tls.reality`
+
+#### version
+
+HTTP-versie.
+
+Beschikbare waarden: `1`, `2`, `3`.
+
+Standaard wordt `2` gebruikt.
+
+Bij `3` worden de [HTTP2-velden](#http2-fields) vervangen door de [QUIC-velden](#quic-fields).
+
+#### disable_version_fallback
+
+Schakel automatisch terugvallen op een lagere HTTP-versie uit.
+
+#### headers
+
+Aangepaste HTTP-headers.
+
+De header `Host` wordt gebruikt als host van het verzoek.
+
+### HTTP2-velden [#http2-fields]
+
+Als `version` `2` is (standaard).
+
+Zie [HTTP2-velden](/configuration/shared/http2/) voor meer informatie.
+
+### QUIC-velden [#quic-fields]
+
+Als `version` `3` is.
+
+Zie [QUIC-velden](/configuration/shared/quic/) voor meer informatie.
+
+### TLS-velden [#tls-fields]
+
+Zie [TLS](/configuration/shared/tls/#outbound) voor meer informatie.
+
+### Verbindingsvelden [#dial-fields]
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor meer informatie.

@@ -1,0 +1,337 @@
+---
+title: Başlıksız Kural
+---
+
+<Callout type="info" title="sing-box 1.14.0 sürümündeki değişiklikler">
+
+- ➕ [package_name_regex](#package_name_regex)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 sürümündeki değişiklikler">
+
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 sürümündeki değişiklikler">
+
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+### Yapı [#structure]
+
+```json
+{
+  "rules": [
+    {
+      "query_type": [
+        "A",
+        "HTTPS",
+        32768
+      ],
+      "network": [
+        "tcp"
+      ],
+      "domain": [
+        "test.com"
+      ],
+      "domain_suffix": [
+        ".cn"
+      ],
+      "domain_keyword": [
+        "test"
+      ],
+      "domain_regex": [
+        "^stun\\..+"
+      ],
+      "source_ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "source_port": [
+        12345
+      ],
+      "source_port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "port": [
+        80,
+        443
+      ],
+      "port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "process_name": [
+        "curl"
+      ],
+      "process_path": [
+        "/usr/bin/curl"
+      ],
+      "process_path_regex": [
+        "^/usr/bin/.+"
+      ],
+      "package_name": [
+        "com.termux"
+      ],
+      "package_name_regex": [
+        "^com\\.termux.*"
+      ],
+      "network_type": [
+        "wifi"
+      ],
+      "network_is_expensive": false,
+      "network_is_constrained": false,
+      "network_interface_address": {
+        "wifi": [
+          "2000::/3"
+        ]
+      },
+      "default_interface_address": [
+        "2000::/3"
+      ],
+      "wifi_ssid": [
+        "My WIFI"
+      ],
+      "wifi_bssid": [
+        "00:00:00:00:00:00"
+      ],
+      "invert": false
+    },
+    {
+      "type": "logical",
+      "mode": "and",
+      "rules": [],
+      "invert": false
+    }
+  ]
+}
+```
+
+<Callout type="info">
+
+İçerik yalnızca tek bir öğeden oluşuyorsa JSON dizisi `[]` sözdizimini atlayabilirsiniz.
+
+</Callout>
+
+### Varsayılan Alanlar [#default-fields]
+
+<Callout type="info">
+
+Varsayılan kural aşağıdaki eşleştirme mantığını kullanır:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `ip_cidr`) &&  
+(`port` || `port_range`) &&  
+`source_ip_cidr` &&\
+(`source_port` || `source_port_range`) &&  
+`diğer alanlar`
+
+</Callout>
+
+#### query_type
+
+<Callout type="info" title="sing-box 1.14.0 sürümündeki değişiklikler">
+
+Bir DNS kuralı bu kural setine başvurduğunda bu alan artık belirli bir DNS sunucusunu hedeflemeyen dâhilî bir alan adı çözümlemesinden eşleşen DNS kurallarında da uygulanır. [Geçiş](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules) bölümüne bakın.
+
+Bir DNS kuralı bu alanı içeren bir kural setine başvurduğunda DNS kuralı aynı DNS yapılandırması içinde DNS kurallarındaki Eski Adres Filtresi Alanları, eski `strategy` DNS kural eylemi seçeneği ve eski `rule_set_ip_cidr_accept_empty` DNS kural öğesiyle uyumsuzdur.
+
+</Callout>
+
+DNS sorgu türü. Değerler tam sayı veya tür adı dizeleri olabilir.
+
+#### network
+
+`tcp` veya `udp`.
+
+#### domain
+
+Tam alan adını eşleştirir.
+
+#### domain_suffix
+
+Alan adı sonekini eşleştirir.
+
+#### domain_keyword
+
+Anahtar sözcük kullanarak alan adını eşleştirir.
+
+#### domain_regex
+
+Düzenli ifade kullanarak alan adını eşleştirir.
+
+#### source_ip_cidr
+
+Kaynak IP CIDR eşleştirir.
+
+#### ip_cidr
+
+<Callout type="info">
+
+Yönlendirme/DNS kurallarında `rule_set_ipcidr_match_source` etkinleştirildiğinde `ip_cidr`, `source_ip_cidr` için bir takma addır.
+
+</Callout>
+
+IP CIDR eşleştirir.
+
+#### source_port
+
+Kaynak bağlantı noktasını eşleştirir.
+
+#### source_port_range
+
+Kaynak bağlantı noktası aralığını eşleştirir.
+
+#### port
+
+Bağlantı noktasını eşleştirir.
+
+#### port_range
+
+Bağlantı noktası aralığını eşleştirir.
+
+#### process_name
+
+<Callout type="info">
+
+Yalnızca Linux, Windows ve macOS’te desteklenir.
+
+</Callout>
+
+İşlem adını eşleştirir.
+
+#### process_path
+
+<Callout type="info">
+
+Yalnızca Linux, Windows ve macOS’te desteklenir.
+
+</Callout>
+
+İşlem yolunu eşleştirir.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Yalnızca Linux, Windows ve macOS’te desteklenir.
+
+</Callout>
+
+Düzenli ifade kullanarak işlem yolunu eşleştirir.
+
+#### package_name
+
+Android paket adını eşleştirir.
+
+#### package_name_regex
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+Düzenli ifade kullanarak Android paket adını eşleştirir.
+
+#### network_type
+
+<Callout type="info">
+
+Yalnızca Android ve Apple platformlarındaki grafik istemcilerde desteklenir.
+
+</Callout>
+
+Ağ türünü eşleştirir.
+
+Kullanılabilir değerler: `wifi`, `cellular`, `ethernet` ve `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Yalnızca Android ve Apple platformlarındaki grafik istemcilerde desteklenir.
+
+</Callout>
+
+Ağ tarifeli (Android’de) veya Hücresel ya da Kişisel Erişim Noktası gibi maliyetli (Apple platformlarında) kabul ediliyorsa eşleşir.
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Yalnızca Apple platformlarındaki grafik istemcilerde desteklenir.
+
+</Callout>
+
+Ağ Düşük Veri Modu’ndaysa eşleşir.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Yalnızca Android ve Apple platformlarındaki grafik istemcilerde desteklenir.
+
+</Callout>
+
+Ağ arabirimi (`network_type` ile aynı değerler) adresini eşleştirir.
+
+#### default_interface_address
+
+<Callout type="info">
+
+Yalnızca Linux, Windows ve macOS’te desteklenir.
+
+</Callout>
+
+Varsayılan arabirim adresini eşleştirir.
+
+#### wifi_ssid
+
+<Callout type="info">
+
+Yalnızca Android ve Apple platformlarındaki grafik istemcilerde desteklenir.
+
+</Callout>
+
+Wi-Fi SSID değerini eşleştirir.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+Yalnızca Android ve Apple platformlarındaki grafik istemcilerde desteklenir.
+
+</Callout>
+
+Wi-Fi BSSID değerini eşleştirir.
+
+#### invert
+
+Eşleşme sonucunu tersine çevirir.
+
+### Mantıksal Alanlar [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**Zorunlu**
+
+`and` veya `or`
+
+#### rules
+
+**Zorunlu**
+
+Dâhil edilen kurallar.

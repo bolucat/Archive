@@ -1,0 +1,89 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+ה-Inbound מסוג `cloudflared` מריץ לקוח Cloudflare Tunnel מוטמע ומנתב את כל
+תעבורת המנהרה הנכנסת (TCP, ‏UDP, ‏ICMP) דרך מנוע הניתוב של sing-box.
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // שדות חיוג
+  },
+  "tunnel_dialer": {
+    ... // שדות חיוג
+  }
+}
+```
+
+### שדות [#fields]
+
+#### token
+
+**חובה**
+
+אסימון המנהרה בקידוד Base64 מלוח הבקרה של Cloudflare Zero Trust
+(`Networks → Tunnels → Install connector`).
+
+#### ha_connections
+
+מספר החיבורים בזמינות גבוהה לקצה של Cloudflare.
+
+מוגבל למספר כתובות הקצה שהתגלו.
+
+#### protocol
+
+פרוטוקול התעבורה עבור חיבורי הקצה.
+
+אחד מהערכים `quic`, ‏`http2`.
+
+#### post_quantum
+
+הפעלת החלפת מפתחות פוסט-קוונטית בחיבור הבקרה.
+
+#### edge_ip_version
+
+גרסת ה-IP שמשמשת בעת התחברות לקצה של Cloudflare.
+
+אחד מהערכים `0` (אוטומטי), ‏`4`, ‏`6`.
+
+#### datagram_version
+
+גרסת פרוטוקול ה-datagram שמשמשת להעברת UDP דרך Proxy על גבי QUIC.
+
+אחד מהערכים `v2`, ‏`v3`. רלוונטי רק כאשר `protocol` הוא `quic`.
+
+#### grace_period
+
+חלון הכיבוי המסודר עבור חיבורי קצה פעילים.
+
+#### region
+
+בורר אזור הקצה של Cloudflare.
+
+מתנגש עם נקודות קצה המוטמעות ב-`token`.
+
+#### control_dialer
+
+[שדות חיוג](/configuration/shared/dial/) שמשמשים כאשר לקוח המנהרה מתחבר אל
+מישור הבקרה של Cloudflare.
+
+#### tunnel_dialer
+
+[שדות חיוג](/configuration/shared/dial/) שמשמשים כאשר לקוח המנהרה מתחבר אל
+מישור הנתונים של הקצה של Cloudflare.

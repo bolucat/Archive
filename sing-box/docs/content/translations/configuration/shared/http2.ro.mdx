@@ -1,0 +1,43 @@
+---
+title: Câmpuri HTTP2
+---
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+### Structură [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### Câmpuri [#fields]
+
+#### idle_timeout
+
+Durata de expirare a conexiunii inactive, în formatul Duration din Go.
+
+#### keep_alive_period
+
+Perioada de menținere activă (keep-alive), în formatul Duration din Go.
+
+#### stream_receive_window
+
+Dimensiunea ferestrei de recepție pentru controlul fluxului la nivel de flux HTTP2.
+
+Acceptă formatul de dimensiune a memoriei, de ex. `"64 MB"`.
+
+#### connection_receive_window
+
+Dimensiunea ferestrei de recepție pentru controlul fluxului la nivel de conexiune HTTP2.
+
+Acceptă formatul de dimensiune a memoriei, de ex. `"64 MB"`.
+
+#### max_concurrent_streams
+
+Numărul maxim de fluxuri simultane per conexiune.

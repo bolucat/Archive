@@ -1,0 +1,841 @@
+---
+title: DNS правило
+---
+
+<Callout type="info" title="Промени в sing-box 1.15.0">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.14.0">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [preferred_by](#preferred_by)
+- ➕ [match_response](#match_response)
+- ⏳ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [response_rcode](#response_rcode)
+- ➕ [response_answer](#response_answer)
+- ➕ [response_ns](#response_ns)
+- ➕ [response_extra](#response_extra)
+- ➕ [package_name_regex](#package_name_regex)
+- ➕ [query_client_subnet](#query_client_subnet)
+- ➕ [query_dnssec](#query_dnssec)
+- ⚠️ [ip_version](#ip_version)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.13.0">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.12.0">
+
+- ➕ [ip_accept_any](#ip_accept_any)
+- ⏳ [outbound](#outbound)
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.11.0">
+
+- ➕ [action](#action)
+- ⚠️ [server](#server)
+- ⚠️ [disable_cache](#disable_cache)
+- ⚠️ [rewrite_ttl](#rewrite_ttl)
+- ⚠️ [client_subnet](#client_subnet)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.10.0">
+
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.9.0">
+
+- ➕ [geoip](#geoip)
+- ➕ [ip_cidr](#ip_cidr)
+- ➕ [ip_is_private](#ip_is_private)
+- ➕ [client_subnet](#client_subnet)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### Структура
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "query_type": [
+          "A",
+          "HTTPS",
+          32768
+        ],
+        "query_client_subnet": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "query_dnssec": false,
+        "network": "tcp",
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "preferred_by": [
+          "local",
+          "ts-dns"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        "rule_set_ip_cidr_match_source": false,
+        "match_response": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "ip_accept_any": false,
+        "response_rcode": "",
+        "response_answer": [],
+        "response_ns": [],
+        "response_extra": [],
+        "invert": false,
+        "outbound": [
+          "direct"
+        ],
+        "action": "route",
+        "server": "local",
+
+        // Остаряло
+
+        "rule_set_ip_cidr_accept_empty": false,
+        "rule_set_ipcidr_match_source": false,
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ]
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "action": "route",
+        "server": "local"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+Можете да пропуснете означението за JSON масив [], когато съдържанието е само един елемент
+
+</Callout>
+
+### Полета по подразбиране
+
+<Callout type="info">
+
+Правилото по подразбиране използва следната логика на съвпадение:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `ip_cidr` || `ip_is_private` || `ip_accept_any`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`други полета`
+
+Когато набор от правила съдържа само едно правило по подразбиране без `invert`, неговите полета се считат за обединени във външното правило съгласно горната логика; в противен случай то се съпоставя като `other field`; различните набори от правила винаги запазват семантиката ИЛИ.
+
+</Callout>
+
+#### inbound
+
+Етикети на [входящи връзки](/configuration/inbound/).
+
+#### ip_version
+
+<Callout type="info" title="Промени в sing-box 1.14.0">
+
+Това поле вече се прилага и когато DNS правило се съпоставя от вътрешно
+разрешаване на домейн, което не е насочено към конкретен DNS сървър, като например
+действие на правило за маршрутизиране [`resolve`](/configuration/route/rule_action/#resolve) без
+зададен `server`. Вижте
+[Миграция](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Задаването на това поле прави DNS правилото несъвместимо в същата DNS
+конфигурация с наследените полета за филтриране на адреси в DNS правилата, наследената
+опция `strategy` на действието на DNS правило и наследения
+елемент на DNS правило `rule_set_ip_cidr_accept_empty`. За комбиниране с
+филтриране по адреси използвайте действието [`evaluate`](/configuration/dns/rule_action/#evaluate)
+и [`match_response`](#match_response).
+
+</Callout>
+
+4 (DNS заявка A) или 6 (DNS заявка AAAA).
+
+Ако е празно, не е ограничено.
+
+#### query_type
+
+<Callout type="info" title="Промени в sing-box 1.14.0">
+
+Това поле вече се прилага и когато DNS правило се съпоставя от вътрешно
+разрешаване на домейн, което не е насочено към конкретен DNS сървър, като например
+действие на правило за маршрутизиране [`resolve`](/configuration/route/rule_action/#resolve) без
+зададен `server`. Вижте
+[Миграция](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Задаването на това поле прави DNS правилото несъвместимо в същата DNS
+конфигурация с наследените полета за филтриране на адреси в DNS правилата, наследената
+опция `strategy` на действието на DNS правило и наследения
+елемент на DNS правило `rule_set_ip_cidr_accept_empty`. За комбиниране с
+филтриране по адреси използвайте действието [`evaluate`](/configuration/dns/rule_action/#evaluate)
+и [`match_response`](#match_response).
+
+</Callout>
+
+Тип на DNS заявката. Стойностите могат да бъдат цели числа или низове с имена на типове.
+
+#### query_client_subnet
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+Съвпадение с допълнителния OPT запис `edns0-subnet` (EDNS Client Subnet) в заявката.
+
+Изброен префикс съвпада, когато не е по-специфичен от получената клиентска подмрежа и съдържа нейния адрес.
+
+Ако стойността е IP адрес вместо префикс, автоматично се добавя `/32` или `/128`.
+
+#### query_dnssec
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+Съвпадение със заявки със зададен бит DNSSEC OK (`DO`).
+
+#### network
+
+`tcp` или `udp`.
+
+#### auth_user
+
+Потребителско име, вижте всяка входяща връзка за подробности.
+
+#### protocol
+
+Разпознат протокол, вижте [Разпознаване](/configuration/route/sniff/) за подробности.
+
+#### domain
+
+Съвпадение с пълния домейн.
+
+#### domain_suffix
+
+Съвпадение със суфикса на домейна.
+
+#### domain_keyword
+
+Съвпадение с домейна по ключова дума.
+
+#### domain_regex
+
+Съвпадение с домейна по регулярен израз.
+
+#### geosite
+
+<Callout type="error" title="Остаряло в sing-box 1.8.0">
+
+Geosite е остарял и ще бъде премахнат в sing-box 1.12.0, вижте [Миграция](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+Съвпадение с geosite.
+
+#### source_geoip
+
+<Callout type="error" title="Остаряло в sing-box 1.8.0">
+
+GeoIP е остарял и ще бъде премахнат в sing-box 1.12.0, вижте [Миграция](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Съвпадение с geoip на източника.
+
+#### source_ip_cidr
+
+Съвпадение с IP CIDR на източника.
+
+#### source_ip_is_private
+
+Съвпадение с непубличен IP адрес на източника.
+
+#### source_port
+
+Съвпадение с порта на източника.
+
+#### source_port_range
+
+Съвпадение с диапазона от портове на източника.
+
+#### port
+
+Съвпадение с порта.
+
+#### port_range
+
+Съвпадение с диапазона от портове.
+
+#### process_name
+
+<Callout type="info">
+
+Поддържа се само в Linux, Windows и macOS.
+
+</Callout>
+
+Съвпадение с името на процеса.
+
+#### process_path
+
+<Callout type="info">
+
+Поддържа се само в Linux, Windows и macOS.
+
+</Callout>
+
+Съвпадение с пътя на процеса.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Поддържа се само в Linux, Windows и macOS.
+
+</Callout>
+
+Съвпадение с пътя на процеса по регулярен израз.
+
+#### package_name
+
+Съвпадение с името на пакета за Android.
+
+#### package_name_regex
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+Съвпадение с името на пакета за Android по регулярен израз.
+
+#### user
+
+<Callout type="info">
+
+Поддържа се само в Linux.
+
+</Callout>
+
+Съвпадение с потребителското име.
+
+#### user_id
+
+<Callout type="info">
+
+Поддържа се само в Linux.
+
+</Callout>
+
+Съвпадение с потребителския ID.
+
+#### clash_mode
+
+Съвпадение с режима на Clash.
+
+#### network_type
+
+<Callout type="info">
+
+Поддържа се само в графичните клиенти за Android и платформите на Apple.
+
+</Callout>
+
+Съвпадение с типа на мрежата.
+
+Възможни стойности: `wifi`, `cellular`, `ethernet` и `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Поддържа се само в графичните клиенти за Android и платформите на Apple.
+
+</Callout>
+
+Съвпада, ако мрежата се счита за отчитана (в Android) или за скъпа,
+като например клетъчна мрежа или личен хотспот (на платформите на Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Поддържа се само в графичните клиенти за платформите на Apple.
+
+</Callout>
+
+Съвпада, ако мрежата е в режим на икономия на данни.
+
+#### interface_address
+
+<Callout type="info">
+
+Поддържа се само в Linux, Windows и macOS.
+
+</Callout>
+
+Съвпадение с адреса на интерфейса.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Поддържа се само в графичните клиенти за Android и платформите на Apple.
+
+</Callout>
+
+Съвпадение с адреса на мрежовия интерфейс (същите стойности като `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Поддържа се само в Linux, Windows и macOS.
+
+</Callout>
+
+Съвпадение с адреса на интерфейса по подразбиране.
+
+#### source_mac_address
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+<Callout type="info">
+
+Поддържа се само в Linux, macOS или в графичните клиенти за Android и macOS. Вижте [Разрешаване на съседи](/configuration/shared/neighbor/) за настройка.
+
+</Callout>
+
+Съвпадение с MAC адреса на изходното устройство.
+
+#### source_hostname
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+<Callout type="info">
+
+Поддържа се само в Linux, macOS или в графичните клиенти за Android и macOS. Вижте [Разрешаване на съседи](/configuration/shared/neighbor/) за настройка.
+
+</Callout>
+
+Съвпадение с името на хоста на изходното устройство от DHCP наемите.
+
+#### preferred_by
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+Съвпадение с предпочитаните домейни на посочените DNS сървъри.
+
+| Тип           | Съвпадение                                                                   |
+|---------------|------------------------------------------------------------------------------|
+| `hosts`       | Съвпада с предварително зададени записи и записи във файлове hosts           |
+| `local`       | Съвпада със записи hosts, хостове, разрешени чрез съседи, и локални mDNS домейни |
+| `mdns`        | Съвпада с локални mDNS домейни (`*.local.` и обратни зони IPv4/IPv6 link-local) |
+| `tailscale`   | Съвпада с хостове на MagicDNS и суфикси на DNS маршрути                      |
+| `openvpn`     | Съвпада със split DNS и домейни за търсене, изпратени от VPN сървъра         |
+| `openconnect` | Съвпада със split DNS и домейни за търсене, изпратени от VPN сървъра         |
+| `ikev2`       | Съвпада със split DNS домейни, изпратени от VPN сървъра                      |
+| `resolved`    | Съвпада със split DNS и домейни за търсене от връзките на systemd-resolved   |
+
+#### dns_server_address
+
+<Callout type="info" title="От sing-box 1.15.0" />
+
+Съвпадение с адресите на посочените DNS сървъри.
+
+| Тип           | Съвпадение                                    |
+|---------------|-----------------------------------------------|
+| `local`       | Съвпада със системните DNS сървъри            |
+| `dhcp`        | Съвпада с DNS сървъри от DHCP                 |
+| `resolved`    | Съвпада с DNS сървъри от връзките на systemd-resolved |
+| `tailscale`   | Съвпада с DNS резолверите на tailnet          |
+| `openvpn`     | Съвпада с DNS сървъри, изпратени от VPN сървъра |
+| `openconnect` | Съвпада с DNS сървъри, изпратени от VPN сървъра |
+| `ikev2`       | Съвпада с DNS сървъри, изпратени от VPN сървъра |
+
+#### dns_search_domain
+
+<Callout type="info" title="От sing-box 1.15.0" />
+
+Съвпадение с домейните за търсене на посочените DNS сървъри.
+
+| Тип           | Съвпадение                                       |
+|---------------|--------------------------------------------------|
+| `local`       | Съвпада със системните домейни за търсене        |
+| `dhcp`        | Съвпада с домейни за търсене от DHCP             |
+| `resolved`    | Съвпада с домейни за търсене от връзките на systemd-resolved |
+| `tailscale`   | Съвпада с домейните за търсене на tailnet        |
+| `openvpn`     | Съвпада с домейни за търсене, изпратени от VPN сървъра |
+| `openconnect` | Съвпада с домейни за търсене, изпратени от VPN сървъра |
+| `ikev2`       | Съвпада със split DNS домейни, изпратени от VPN сървъра |
+
+#### wifi_ssid
+
+<Callout type="info">
+
+Поддържа се само в графичните клиенти за Android и платформите на Apple или в Linux.
+
+</Callout>
+
+Съвпадение с WiFi SSID.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+Поддържа се само в графичните клиенти за Android и платформите на Apple или в Linux.
+
+</Callout>
+
+Съвпадение с WiFi BSSID.
+
+#### rule_set
+
+Съвпадение с [набор от правила](/configuration/route/#rule_set).
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="Остаряло в sing-box 1.10.0">
+
+`rule_set_ipcidr_match_source` е преименувано на `rule_set_ip_cidr_match_source` и ще бъде премахнато в sing-box 1.11.0.
+
+</Callout>
+
+Елементите на правила `ip_cidr` в наборите от правила се съпоставят с IP адреса на източника.
+
+#### rule_set_ip_cidr_match_source
+
+Елементите на правила `ip_cidr` в наборите от правила се съпоставят с IP адреса на източника.
+
+#### match_response
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+Активира съпоставяне въз основа на отговора. Когато е активирано, това правило се съпоставя с оценения отговор
+(зададен от предходно действие [`evaluate`](/configuration/dns/rule_action/#evaluate)),
+вместо само с първоначалната заявка.
+
+`true` или `tag` на действие `evaluate`: `true` се съпоставя с отговора на последното
+действие `evaluate` без `tag`; етикет се съпоставя с отговора на действието `evaluate` с този етикет.
+
+Оцененият отговор може да бъде върнат директно и от последващо действие [`respond`](/configuration/dns/rule_action/#respond);
+в правило с етикет `match_response` действието `respond` връща етикетирания отговор.
+
+Задължително за полетата за съвпадение на отговора (`response_rcode`, `response_answer`, `response_ns`, `response_extra`).
+Задължително е и за `ip_cidr`, `ip_is_private` и `ip_accept_any`, когато се използват с `evaluate` или с полетата за съвпадение на отговора.
+
+#### ip_accept_any
+
+Съвпада, когато отговорът на DNS заявката съдържа поне един адрес.
+
+#### invert
+
+Обръща резултата от съвпадението.
+
+#### outbound
+
+<Callout type="error" title="Остаряло в sing-box 1.12.0">
+
+Елементите на правила `outbound` са остарели и ще бъдат премахнати в sing-box 1.14.0, вижте [Миграция](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver). 
+
+</Callout>
+
+Съвпадение с изходящата връзка.
+
+`any` може да се използва като стойност за съвпадение с всяка изходяща връзка.
+
+#### action
+
+**Задължително**
+
+Вижте [Действия на DNS правила](/configuration/dns/rule_action/) за подробности.
+
+#### server
+
+<Callout type="error" title="Остаряло в sing-box 1.11.0">
+
+Преместено в [Действие на DNS правило](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### disable_cache
+
+<Callout type="error" title="Остаряло в sing-box 1.11.0">
+
+Преместено в [Действие на DNS правило](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### rewrite_ttl
+
+<Callout type="error" title="Остаряло в sing-box 1.11.0">
+
+Преместено в [Действие на DNS правило](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### client_subnet
+
+<Callout type="error" title="Остаряло в sing-box 1.11.0">
+
+Преместено в [Действие на DNS правило](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+### Наследени полета за филтриране на адреси [#legacy-address-filter-fields]
+
+<Callout type="error" title="Остаряло в sing-box 1.14.0">
+
+Наследените полета за филтриране на адреси са остарели и ще бъдат премахнати в sing-box 1.16.0,
+вижте [Миграция](/migration/#migrate-address-filter-fields-to-response-matching).
+
+</Callout>
+
+Действат само за заявки за адреси (A/AAAA/HTTPS). Когато резултатите от заявката не съвпадат с елементите на правилото за филтриране на адреси, текущото правило се пропуска.
+
+<Callout type="info">
+
+Елементите `ip_cidr` във включените набори от правила също действат като поле за филтриране на адреси.
+
+</Callout>
+
+<Callout type="info">
+
+Активирайте `experimental.cache_file.store_rdrc`, за да кеширате резултатите.
+
+</Callout>
+
+#### geoip
+
+<Callout type="error" title="Премахнато в sing-box 1.12.0">
+
+GeoIP е остарял в sing-box 1.8.0 и е премахнат в sing-box 1.12.0, вижте [Миграция](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Съвпадение на GeoIP с отговора на заявката.
+
+#### ip_cidr
+
+Съвпадение на IP CIDR с отговора на заявката.
+
+Като наследено поле за филтриране на адреси е остаряло. Използвайте го вместо това с `match_response`,
+вижте [Миграция](/migration/#migrate-address-filter-fields-to-response-matching).
+
+#### ip_is_private
+
+Съвпадение на частен IP адрес с отговора на заявката.
+
+Като наследено поле за филтриране на адреси е остаряло. Използвайте го вместо това с `match_response`,
+вижте [Миграция](/migration/#migrate-address-filter-fields-to-response-matching).
+
+#### rule_set_ip_cidr_accept_empty
+
+<Callout type="error" title="Остаряло в sing-box 1.14.0">
+
+`rule_set_ip_cidr_accept_empty` е остаряло и ще бъде премахнато в sing-box 1.16.0,
+вижте [Миграция](/migration/#migrate-address-filter-fields-to-response-matching).
+
+</Callout>
+
+Правилата `ip_cidr` в наборите от правила приемат празен отговор на заявката.
+
+### Полета за съвпадение на отговора
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+Полета за съвпадение с оценения отговор. Изискват `match_response` да е зададено на `true`
+и предходно правило с действие [`evaluate`](/configuration/dns/rule_action/#evaluate), което да попълни отговора.
+
+Този оценен отговор може да бъде върнат директно и от последващо действие [`respond`](/configuration/dns/rule_action/#respond).
+
+#### response_rcode
+
+Съвпадение с кода на DNS отговора.
+
+Приеманите стойности са същите като в [rcode на предварително зададеното действие](/configuration/dns/rule_action/#rcode).
+
+#### response_answer
+
+Съвпадение със записите за отговор на DNS.
+
+Форматът на записите е същият като в [answer на предварително зададеното действие](/configuration/dns/rule_action/#answer).
+
+#### response_ns
+
+Съвпадение със записите за сървъри за имена на DNS.
+
+Форматът на записите е същият като в [ns на предварително зададеното действие](/configuration/dns/rule_action/#ns).
+
+#### response_extra
+
+Съвпадение с допълнителните DNS записи.
+
+Форматът на записите е същият като в [extra на предварително зададеното действие](/configuration/dns/rule_action/#extra).
+
+### Логически полета
+
+#### type
+
+`logical`
+
+#### mode
+
+`and` или `or`
+
+#### rules
+
+Включени правила.

@@ -1,0 +1,627 @@
+---
+title: ਰੂਟ ਨਿਯਮ
+---
+
+<Callout type="info" title="sing-box 1.15.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [package_name_regex](#package_name_regex)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+- ➕ [preferred_by](#preferred_by)
+- ⚠️ [network](#network)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [action](#action)
+- ⚠️ [outbound](#outbound)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [client](#client)
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ➕ [ip_is_private](#ip_is_private)
+- ⏳ [source_geoip](#source_geoip)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "network": [
+          "tcp"
+        ],
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "client": [
+          "chromium",
+          "safari",
+          "firefox",
+          "quic-go"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "preferred_by": [
+          "tailscale",
+          "wireguard"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        // ਬਰਤਰਫ਼ ਕੀਤਾ ਗਿਆ
+        "rule_set_ipcidr_match_source": false,
+        "rule_set_ip_cidr_match_source": false,
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+ਜਦੋਂ ਸਮੱਗਰੀ ਸਿਰਫ਼ ਇੱਕ ਆਈਟਮ ਹੋਵੇ ਤਾਂ ਤੁਸੀਂ JSON ਐਰੇ [] ਟੈਗ ਨੂੰ ਅਣਡਿੱਠ ਕਰ ਸਕਦੇ ਹੋ
+
+</Callout>
+
+### ਡਿਫ਼ੌਲਟ ਫ਼ੀਲਡ [#default-fields]
+
+<Callout type="info">
+
+ਡਿਫ਼ੌਲਟ ਨਿਯਮ ਹੇਠ ਲਿਖੇ ਮੇਲ ਤਰਕ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `geoip` || `ip_cidr` || `ip_is_private`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`ਹੋਰ ਫ਼ੀਲਡ`
+
+ਜਦੋਂ ਕਿਸੇ ਨਿਯਮ ਸੈੱਟ ਵਿੱਚ ਬਿਨਾਂ `invert` ਦੇ ਸਿਰਫ਼ ਇੱਕ ਡਿਫ਼ੌਲਟ ਨਿਯਮ ਹੁੰਦਾ ਹੈ, ਤਾਂ ਇਸ ਦੇ ਫ਼ੀਲਡਾਂ ਨੂੰ ਉਪਰੋਕਤ ਤਰਕ ਅਨੁਸਾਰ ਬਾਹਰੀ ਨਿਯਮ ਵਿੱਚ ਮਿਲਾਇਆ ਮੰਨਿਆ ਜਾਂਦਾ ਹੈ; ਨਹੀਂ ਤਾਂ, ਇਸ ਨੂੰ `ਹੋਰ ਫ਼ੀਲਡ` ਵਜੋਂ ਮੇਲਿਆ ਜਾਂਦਾ ਹੈ; ਵੱਖ-ਵੱਖ ਨਿਯਮ ਸੈੱਟ ਹਮੇਸ਼ਾਂ OR ਅਰਥ ਬਰਕਰਾਰ ਰੱਖਦੇ ਹਨ।
+
+</Callout>
+
+#### inbound
+
+[ਇਨਬਾਊਂਡ](/configuration/inbound/) ਦੇ ਟੈਗ।
+
+#### ip_version
+
+4 ਜਾਂ 6।
+
+ਜੇ ਖਾਲੀ ਹੋਵੇ ਤਾਂ ਸੀਮਿਤ ਨਹੀਂ।
+
+#### auth_user
+
+ਜਾਂਚ ਕਰੋ ਕਿ ਪ੍ਰਮਾਣਿਤ ਵਰਤੋਂਕਾਰ ਨਾਮ ਮੇਲ ਖਾਂਦਾ ਹੈ ਜਾਂ ਨਹੀਂ। ਵੇਰਵਿਆਂ ਲਈ ਹਰੇਕ ਇਨਬਾਊਂਡ ਦੇਖੋ।
+
+#### protocol
+
+ਸਨਿਫ਼ ਕੀਤਾ ਪ੍ਰੋਟੋਕੋਲ, ਵੇਰਵਿਆਂ ਲਈ [ਪ੍ਰੋਟੋਕੋਲ ਸਨਿਫ਼](/configuration/route/sniff/) ਦੇਖੋ।
+
+#### client
+
+ਸਨਿਫ਼ ਕੀਤੀ ਕਲਾਇੰਟ ਕਿਸਮ, ਵੇਰਵਿਆਂ ਲਈ [ਪ੍ਰੋਟੋਕੋਲ ਸਨਿਫ਼](/configuration/route/sniff/) ਦੇਖੋ।
+
+#### network
+
+<Callout type="info" title="sing-box 1.13.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+ਤੁਸੀਂ ਨਵੇਂ `icmp` ਨੈੱਟਵਰਕ ਰਾਹੀਂ ICMP ਇਕੋ (ਪਿੰਗ) ਬੇਨਤੀਆਂ ਨਾਲ ਮੇਲ ਕਰ ਸਕਦੇ ਹੋ।
+
+ਅਜਿਹਾ ਟਰੈਫ਼ਿਕ `TUN`, `WireGuard` ਅਤੇ `Tailscale` ਇਨਬਾਊਂਡਾਂ ਤੋਂ ਪੈਦਾ ਹੁੰਦਾ ਹੈ ਅਤੇ `Direct`, `WireGuard` ਅਤੇ `Tailscale` ਆਊਟਬਾਊਂਡਾਂ ਵੱਲ ਰੂਟ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ।
+
+</Callout>
+
+ਨੈੱਟਵਰਕ ਕਿਸਮ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+`tcp`, `udp` ਜਾਂ `icmp`।
+
+#### domain
+
+ਪੂਰੇ ਡੋਮੇਨ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### domain_suffix
+
+ਡੋਮੇਨ ਸਫ਼ਿਕਸ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### domain_keyword
+
+ਕੀਵਰਡ ਵਰਤ ਕੇ ਡੋਮੇਨ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### domain_regex
+
+ਰੈਗੂਲਰ ਐਕਸਪ੍ਰੈਸ਼ਨ ਵਰਤ ਕੇ ਡੋਮੇਨ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### geosite
+
+<Callout type="error" title="sing-box 1.8.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+Geosite ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ sing-box 1.12.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ, [ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-geosite-to-rule-sets) ਦੇਖੋ।
+
+</Callout>
+
+geosite ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### source_geoip
+
+<Callout type="error" title="sing-box 1.8.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+GeoIP ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ sing-box 1.12.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ, [ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-geoip-to-rule-sets) ਦੇਖੋ।
+
+</Callout>
+
+ਸਰੋਤ geoip ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### geoip
+
+<Callout type="error" title="sing-box 1.8.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+GeoIP ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ sing-box 1.12.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ, [ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-geoip-to-rule-sets) ਦੇਖੋ।
+
+</Callout>
+
+geoip ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### source_ip_cidr
+
+ਸਰੋਤ IP CIDR ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### ip_is_private
+
+ਗ਼ੈਰ-ਜਨਤਕ IP ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### ip_cidr
+
+IP CIDR ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### source_ip_is_private
+
+ਗ਼ੈਰ-ਜਨਤਕ ਸਰੋਤ IP ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### source_port
+
+ਸਰੋਤ ਪੋਰਟ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### source_port_range
+
+ਸਰੋਤ ਪੋਰਟ ਰੇਂਜ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### port
+
+ਪੋਰਟ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### port_range
+
+ਪੋਰਟ ਰੇਂਜ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### process_name
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux, Windows ਅਤੇ macOS 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਪ੍ਰਕਿਰਿਆ ਨਾਮ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### process_path
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux, Windows ਅਤੇ macOS 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਪ੍ਰਕਿਰਿਆ ਪਾਥ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### process_path_regex
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux, Windows ਅਤੇ macOS 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਰੈਗੂਲਰ ਐਕਸਪ੍ਰੈਸ਼ਨ ਵਰਤ ਕੇ ਪ੍ਰਕਿਰਿਆ ਪਾਥ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### package_name
+
+Android ਪੈਕੇਜ ਨਾਮ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### package_name_regex
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+ਰੈਗੂਲਰ ਐਕਸਪ੍ਰੈਸ਼ਨ ਵਰਤ ਕੇ Android ਪੈਕੇਜ ਨਾਮ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### user
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਵਰਤੋਂਕਾਰ ਨਾਮ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### user_id
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਵਰਤੋਂਕਾਰ id ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### clash_mode
+
+Clash ਮੋਡ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### network_type
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Android ਅਤੇ Apple ਪਲੇਟਫ਼ਾਰਮਾਂ 'ਤੇ ਗ੍ਰਾਫ਼ਿਕਲ ਕਲਾਇੰਟਾਂ ਵਿੱਚ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਨੈੱਟਵਰਕ ਕਿਸਮ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+ਉਪਲਬਧ ਮੁੱਲ: `wifi`, `cellular`, `ethernet` ਅਤੇ `other`।
+
+#### network_is_expensive
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Android ਅਤੇ Apple ਪਲੇਟਫ਼ਾਰਮਾਂ 'ਤੇ ਗ੍ਰਾਫ਼ਿਕਲ ਕਲਾਇੰਟਾਂ ਵਿੱਚ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਮੇਲ ਕਰੋ ਜੇ ਨੈੱਟਵਰਕ ਨੂੰ ਮੀਟਰਡ (Android 'ਤੇ) ਜਾਂ ਮਹਿੰਗਾ ਮੰਨਿਆ ਜਾਂਦਾ ਹੈ,
+ਜਿਵੇਂ ਕਿ ਸੈਲੂਲਰ ਜਾਂ ਨਿੱਜੀ ਹੌਟਸਪੌਟ (Apple ਪਲੇਟਫ਼ਾਰਮਾਂ 'ਤੇ)।
+
+#### network_is_constrained
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Apple ਪਲੇਟਫ਼ਾਰਮਾਂ 'ਤੇ ਗ੍ਰਾਫ਼ਿਕਲ ਕਲਾਇੰਟਾਂ ਵਿੱਚ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਮੇਲ ਕਰੋ ਜੇ ਨੈੱਟਵਰਕ ਲੋਅ ਡੇਟਾ ਮੋਡ ਵਿੱਚ ਹੈ।
+
+#### interface_address
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux, Windows ਅਤੇ macOS 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਇੰਟਰਫ਼ੇਸ ਪਤੇ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### network_interface_address
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Android ਅਤੇ Apple ਪਲੇਟਫ਼ਾਰਮਾਂ 'ਤੇ ਗ੍ਰਾਫ਼ਿਕਲ ਕਲਾਇੰਟਾਂ ਵਿੱਚ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਨੈੱਟਵਰਕ ਇੰਟਰਫ਼ੇਸ (`network_type` ਵਰਗੇ ਮੁੱਲ) ਪਤੇ ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਹੈ।
+
+#### default_interface_address
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux, Windows ਅਤੇ macOS 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਡਿਫ਼ੌਲਟ ਇੰਟਰਫ਼ੇਸ ਪਤੇ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### wifi_ssid
+
+WiFi SSID ਨਾਲ ਮੇਲ ਕਰੋ।
+
+ਵੇਰਵਿਆਂ ਲਈ [Wi-Fi ਸਥਿਤੀ](/configuration/shared/wifi-state/) ਦੇਖੋ।
+
+#### wifi_bssid
+
+WiFi BSSID ਨਾਲ ਮੇਲ ਕਰੋ।
+
+ਵੇਰਵਿਆਂ ਲਈ [Wi-Fi ਸਥਿਤੀ](/configuration/shared/wifi-state/) ਦੇਖੋ।
+
+#### preferred_by
+
+ਨਿਰਧਾਰਤ ਆਊਟਬਾਊਂਡਾਂ ਦੇ ਤਰਜੀਹੀ ਰੂਟਾਂ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+| ਕਿਸਮ           | ਮੇਲ                                                |
+|-------------|----------------------------------------------------|
+| `tailscale`    | MagicDNS ਡੋਮੇਨਾਂ ਅਤੇ ਪੀਅਰਾਂ ਦੇ ਮਨਜ਼ੂਰਸ਼ੁਦਾ IP ਨਾਲ ਮੇਲ ਕਰੋ |
+| `wireguard`    | ਪੀਅਰਾਂ ਦੇ ਮਨਜ਼ੂਰਸ਼ੁਦਾ IP ਨਾਲ ਮੇਲ ਕਰੋ                  |
+| `openvpn-client` | ਟਨਲ ਰੂਟਾਂ, ਸਪਲਿਟ DNS ਡੋਮੇਨਾਂ ਅਤੇ ਖੋਜ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `openconnect` | ਟਨਲ ਰੂਟਾਂ, ਸਪਲਿਟ DNS ਡੋਮੇਨਾਂ ਅਤੇ ਖੋਜ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `masque-client` | ਸਰਵਰ ਵੱਲੋਂ ਐਲਾਨੇ ਰੂਟਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `masque-server` | ਕਲਾਇੰਟਾਂ ਨੂੰ ਨਿਰਧਾਰਤ ਪਤਿਆਂ ਅਤੇ ਕਲਾਇੰਟਾਂ ਵੱਲੋਂ ਐਲਾਨੇ ਰੂਟਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `ikev2-client` | ਗੱਲਬਾਤ ਕੀਤੇ ਰੂਟਾਂ ਅਤੇ ਸਪਲਿਟ DNS ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ   |
+| `ikev2-server` | ਕਲਾਇੰਟਾਂ ਨੂੰ ਨਿਰਧਾਰਤ ਪਤਿਆਂ ਨਾਲ ਮੇਲ ਕਰੋ                |
+| `bridge`       | ਮਸ਼ੀਨ ਦੇ ਲੋਕਲ ਪਤਿਆਂ ਨੂੰ ਛੱਡ ਕੇ ਸਾਰੇ ਪਤਿਆਂ ਨਾਲ ਮੇਲ ਕਰੋ, ਸਿਰਫ਼ [ਪ੍ਰੀ-ਮੈਚ](/configuration/shared/pre-match/) ਵਿੱਚ |
+
+#### dns_server_address
+
+<Callout type="info" title="sing-box 1.15.0 ਤੋਂ" />
+
+ਨਿਰਧਾਰਤ DNS ਸਰਵਰਾਂ ਦੇ ਸਰਵਰ ਪਤਿਆਂ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+| ਕਿਸਮ          | ਮੇਲ                                           |
+|---------------|-----------------------------------------------|
+| `local`       | ਸਿਸਟਮ DNS ਸਰਵਰਾਂ ਨਾਲ ਮੇਲ ਕਰੋ                  |
+| `dhcp`        | DHCP ਤੋਂ DNS ਸਰਵਰਾਂ ਨਾਲ ਮੇਲ ਕਰੋ               |
+| `resolved`    | systemd-resolved ਲਿੰਕਾਂ ਤੋਂ DNS ਸਰਵਰਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `tailscale`   | tailnet ਦੇ DNS ਰਿਜ਼ਾਲਵਰਾਂ ਨਾਲ ਮੇਲ ਕਰੋ          |
+| `openvpn`     | VPN ਸਰਵਰ ਵੱਲੋਂ ਪੁਸ਼ ਕੀਤੇ DNS ਸਰਵਰਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `openconnect` | VPN ਸਰਵਰ ਵੱਲੋਂ ਪੁਸ਼ ਕੀਤੇ DNS ਸਰਵਰਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `ikev2`       | VPN ਸਰਵਰ ਵੱਲੋਂ ਪੁਸ਼ ਕੀਤੇ DNS ਸਰਵਰਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+
+#### dns_search_domain
+
+<Callout type="info" title="sing-box 1.15.0 ਤੋਂ" />
+
+ਨਿਰਧਾਰਤ DNS ਸਰਵਰਾਂ ਦੇ ਖੋਜ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+| ਕਿਸਮ          | ਮੇਲ                                              |
+|---------------|--------------------------------------------------|
+| `local`       | ਸਿਸਟਮ ਖੋਜ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ                   |
+| `dhcp`        | DHCP ਤੋਂ ਖੋਜ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ                |
+| `resolved`    | systemd-resolved ਲਿੰਕਾਂ ਤੋਂ ਖੋਜ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `tailscale`   | tailnet ਦੇ ਖੋਜ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ               |
+| `openvpn`     | VPN ਸਰਵਰ ਵੱਲੋਂ ਪੁਸ਼ ਕੀਤੇ ਖੋਜ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `openconnect` | VPN ਸਰਵਰ ਵੱਲੋਂ ਪੁਸ਼ ਕੀਤੇ ਖੋਜ ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+| `ikev2`       | VPN ਸਰਵਰ ਵੱਲੋਂ ਪੁਸ਼ ਕੀਤੇ ਸਪਲਿਟ DNS ਡੋਮੇਨਾਂ ਨਾਲ ਮੇਲ ਕਰੋ |
+
+#### source_mac_address
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux, macOS ਜਾਂ Android ਅਤੇ macOS 'ਤੇ ਗ੍ਰਾਫ਼ਿਕਲ ਕਲਾਇੰਟਾਂ ਵਿੱਚ ਸਮਰਥਿਤ। ਸੈੱਟਅੱਪ ਲਈ [ਨੇਬਰ ਹੱਲ](/configuration/shared/neighbor/) ਦੇਖੋ।
+
+</Callout>
+
+ਸਰੋਤ ਡਿਵਾਈਸ MAC ਪਤੇ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### source_hostname
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux, macOS ਜਾਂ Android ਅਤੇ macOS 'ਤੇ ਗ੍ਰਾਫ਼ਿਕਲ ਕਲਾਇੰਟਾਂ ਵਿੱਚ ਸਮਰਥਿਤ। ਸੈੱਟਅੱਪ ਲਈ [ਨੇਬਰ ਹੱਲ](/configuration/shared/neighbor/) ਦੇਖੋ।
+
+</Callout>
+
+DHCP ਲੀਜ਼ਾਂ ਤੋਂ ਸਰੋਤ ਡਿਵਾਈਸ ਹੋਸਟਨਾਮ ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### rule_set
+
+[ਨਿਯਮ ਸੈੱਟ](/configuration/route/#rule_set) ਨਾਲ ਮੇਲ ਕਰੋ।
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="sing-box 1.10.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+`rule_set_ipcidr_match_source` ਦਾ ਨਾਮ ਬਦਲ ਕੇ `rule_set_ip_cidr_match_source` ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ ਅਤੇ sing-box 1.11.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ।
+
+</Callout>
+
+ਨਿਯਮ ਸੈੱਟਾਂ ਵਿੱਚ `ip_cidr` ਨੂੰ ਸਰੋਤ IP ਨਾਲ ਮੇਲ ਕਰਵਾਓ।
+
+#### rule_set_ip_cidr_match_source
+
+ਨਿਯਮ ਸੈੱਟਾਂ ਵਿੱਚ `ip_cidr` ਨੂੰ ਸਰੋਤ IP ਨਾਲ ਮੇਲ ਕਰਵਾਓ।
+
+#### invert
+
+ਮੇਲ ਨਤੀਜੇ ਨੂੰ ਉਲਟਾਓ।
+
+#### action
+
+**ਲੋੜੀਂਦਾ**
+
+ਵੇਰਵਿਆਂ ਲਈ [ਨਿਯਮ ਐਕਸ਼ਨ](/configuration/route/rule_action/) ਦੇਖੋ।
+
+#### outbound
+
+<Callout type="error" title="sing-box 1.11.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+[ਨਿਯਮ ਐਕਸ਼ਨ](/configuration/route/rule_action/#route) ਵਿੱਚ ਭੇਜਿਆ ਗਿਆ।
+
+</Callout>
+
+### ਲਾਜੀਕਲ ਫ਼ੀਲਡ [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**ਲੋੜੀਂਦਾ**
+
+`and` ਜਾਂ `or`
+
+#### rules
+
+**ਲੋੜੀਂਦਾ**
+
+ਸ਼ਾਮਲ ਨਿਯਮ।

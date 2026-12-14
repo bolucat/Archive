@@ -1,0 +1,86 @@
+---
+title: HTTP
+---
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-in",
+  
+  ... // שדות האזנה
+  
+  "version": [],
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "tls": {},
+  "set_system_proxy": false,
+
+  ... // שדות HTTP2 / שדות QUIC
+}
+```
+
+### שדות האזנה [#listen-fields]
+
+לפרטים ראו [שדות האזנה](/configuration/shared/listen/).
+
+### שדות [#fields]
+
+#### version
+
+<Callout type="info" title="החל מ-sing-box 1.15.0" />
+
+רשימת גרסאות HTTP שיוגשו.
+
+ערכים זמינים: `1`, `2`, `3`.
+
+כברירת מחדל נעשה שימוש ב-`1` וב-`2`.
+
+‏TLS נדרש עבור `3`.
+
+#### tls
+
+תצורת TLS, ראו [TLS](/configuration/shared/tls/#inbound).
+
+#### users
+
+משתמשי HTTP.
+
+אם ריק, אין צורך באימות.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+נתמך רק ב-Linux, ‏Android, ‏Windows ו-macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+כדי לעבוד ב-Android ובפלטפורמות Apple ללא הרשאות, יש להשתמש ב-tun.platform.http_proxy במקום זאת.
+
+</Callout>
+
+הגדרה אוטומטית של תצורת ה-Proxy של המערכת בעת ההפעלה וניקויה בעת העצירה.
+
+### שדות HTTP2 [#http2-fields]
+
+<Callout type="info" title="החל מ-sing-box 1.15.0" />
+
+כאשר `version` מכיל `2`.
+
+לפרטים ראו [שדות HTTP2](/configuration/shared/http2/).
+
+### שדות QUIC [#quic-fields]
+
+<Callout type="info" title="החל מ-sing-box 1.15.0" />
+
+כאשר `version` מכיל `3`, [שדות HTTP2](#http2-fields) מוחלפים בשדות QUIC.
+
+לפרטים ראו [שדות QUIC](/configuration/shared/quic/).

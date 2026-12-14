@@ -1,0 +1,348 @@
+---
+title: রুল অ্যাকশন
+---
+
+<Callout type="info" title="sing-box 1.13.0-এ পরিবর্তন">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0-এ পরিবর্তন">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0-এ পরিবর্তন">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## চূড়ান্ত অ্যাকশন [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // ডিফল্ট
+  "outbound": "",
+ 
+  ... // route-options ফিল্ড
+}
+```
+
+`route` নির্দিষ্ট আউটবাউন্ডে সংযোগ রাউট করার ক্লাসিক রুল আচরণ অনুসরণ করে।
+
+#### outbound
+
+**আবশ্যক**
+
+টার্গেট আউটবাউন্ডের ট্যাগ।
+
+#### route-options ফিল্ড [#route-options-fields]
+
+নিচে `route-options` ফিল্ডগুলি দেখুন।
+
+### bypass
+
+<Callout type="info">
+
+শুধুমাত্র `auto_redirect` চালু থাকা Linux-এ সমর্থিত।
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // route-options ফিল্ড
+}
+```
+
+`bypass` প্রি-ম্যাচে auto redirect সংযোগগুলির জন্য কার্নেল স্তরে sing-box-কে বাইপাস করে।
+
+নন-auto-redirect সংযোগ ও ইতিমধ্যেই স্থাপিত সংযোগের জন্য,
+`outbound` নির্দিষ্ট থাকলে আচরণ `route`-এর মতোই হয়;
+অন্যথায় রুলটি এড়িয়ে যাওয়া হবে।
+
+#### outbound
+
+টার্গেট আউটবাউন্ডের ট্যাগ।
+
+নির্দিষ্ট না থাকলে রুলটি শুধুমাত্র auto redirect থেকে আসা [প্রি-ম্যাচ](/configuration/shared/pre-match/)-এ ম্যাচ হয়,
+এবং অন্যান্য ক্ষেত্রে এড়িয়ে যাওয়া হবে।
+
+#### route-options ফিল্ড [#route-options-fields-1]
+
+নিচে `route-options` ফিল্ডগুলি দেখুন।
+
+### reject
+
+<Callout type="info" title="sing-box 1.13.0-এ পরিবর্তন">
+
+আপনি `reject` অ্যাকশন ব্যবহার করে ICMP echo (ping) রিকোয়েস্ট প্রত্যাখ্যান করতে (অথবা সরাসরি উত্তর দিতে) পারবেন।
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // ডিফল্ট
+  "no_drop": false
+}
+```
+
+`reject` সংযোগ প্রত্যাখ্যান করে।
+
+`sniff` অ্যাকশন এখনও সম্পন্ন না হয়ে থাকলে TUN সংযোগ প্রত্যাখ্যানের জন্য নির্দিষ্ট পদ্ধতিটি ব্যবহৃত হয়।
+
+নন-TUN সংযোগ ও ইতিমধ্যেই স্থাপিত সংযোগের ক্ষেত্রে সংযোগটি সরাসরি বন্ধ করে দেওয়া হবে।
+
+#### method
+
+TCP ও UDP সংযোগের জন্য:
+
+- `default`: TCP সংযোগের জন্য TCP RST এবং UDP প্যাকেটের জন্য ICMP port unreachable দিয়ে উত্তর দেয়।
+- `drop`: প্যাকেট ড্রপ করে।
+
+ICMP echo রিকোয়েস্টের জন্য:
+
+- `default`: ICMP host unreachable দিয়ে উত্তর দেয়।
+- `drop`: প্যাকেট ড্রপ করে।
+- `reply`: ICMP echo reply দিয়ে উত্তর দেয়।
+
+#### no_drop
+
+চালু না থাকলে 30 সেকেন্ডে 50 বার ট্রিগার হওয়ার পর `method` সাময়িকভাবে `drop`-এ ওভাররাইট করা হবে।
+
+`method` যদি `drop`-এ সেট করা থাকে তবে এটি উপলব্ধ নয়।
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+`hijack-dns` DNS রিকোয়েস্টগুলিকে sing-box DNS মডিউলে হাইজ্যাক করে।
+
+## অ-চূড়ান্ত অ্যাকশন [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+`route-options` রাউটিংয়ের জন্য অপশন সেট করে।
+
+#### override_address
+
+সংযোগের গন্তব্য অ্যাড্রেস ওভাররাইড করে।
+
+#### override_port
+
+সংযোগের গন্তব্য পোর্ট ওভাররাইড করে।
+
+#### network_strategy
+
+বিস্তারিত জানতে [ডায়াল ফিল্ড](/configuration/shared/dial/#network_strategy) দেখুন।
+
+শুধুমাত্র তখনই কার্যকর হয় যখন আউটবাউন্ডটি direct হয় এবং `outbound.bind_interface`,
+`outbound.inet4_bind_address` ও `outbound.inet6_bind_address` সেট করা না থাকে।
+
+#### fallback_delay
+
+বিস্তারিত জানতে [ডায়াল ফিল্ড](/configuration/shared/dial/#fallback_delay) দেখুন।
+
+#### udp_disable_domain_unmapping
+
+চালু থাকলে কোনো ডোমেইনের উদ্দেশ্যে পাঠানো UDP প্রক্সি রিকোয়েস্টের রেসপন্সে
+ম্যাপ করা ডোমেইনের পরিবর্তে মূল প্যাকেট অ্যাড্রেস পাঠানো হবে।
+
+এই অপশনটি এমন ক্লায়েন্টদের সাথে সামঞ্জস্যতার জন্য ব্যবহৃত হয়
+যেগুলি ডোমেইন অ্যাড্রেসযুক্ত UDP প্যাকেট গ্রহণ সমর্থন করে না, যেমন Surge।
+
+#### udp_connect
+
+চালু থাকলে লিসেন করার পরিবর্তে গন্তব্যে UDP সংযোগ স্থাপনের চেষ্টা করে।
+
+#### udp_timeout
+
+UDP সংযোগের টাইমআউট।
+
+ইনবাউন্ডের UDP টাইমআউটের চেয়ে বড় মান সেট করলে কোনো প্রভাব পড়বে না।
+
+প্রোটোকল স্নিফ করা সংযোগগুলির জন্য ডিফল্ট মান:
+
+| টাইমআউট | প্রোটোকল             |
+|---------|----------------------|
+| `10s`   | `dns`, `ntp`, `stun` |
+| `30s`   | `quic`, `dtls`       |
+
+কোনো প্রোটোকল স্নিফ না হলে নিম্নলিখিত পোর্টগুলি ডিফল্টভাবে প্রোটোকল হিসেবে চিহ্নিত হবে:
+
+| পোর্ট | প্রোটোকল |
+|-------|----------|
+| 53    | `dns`    |
+| 123   | `ntp`    |
+| 443   | `quic`   |
+| 3478  | `stun`   |
+
+#### tls_fragment
+
+ফায়ারওয়াল বাইপাস করতে TLS হ্যান্ডশেক খণ্ডিত করে।
+
+এই ফিচারটি **প্লেইনটেক্সট প্যাকেট ম্যাচিং**-এর ওপর ভিত্তি করে তৈরি সাধারণ ফায়ারওয়াল এড়ানোর জন্য,
+এবং প্রকৃত সেন্সরশিপ এড়ানোর জন্য এটি ব্যবহার করা উচিত নয়।
+
+দুর্বল পারফরম্যান্সের কারণে প্রথমে `tls_record_fragment` চেষ্টা করুন এবং শুধুমাত্র ব্লক করা হিসেবে পরিচিত সার্ভার নামগুলিতে প্রয়োগ করুন।
+
+Linux, Apple প্ল্যাটফর্ম ও (অ্যাডমিনিস্ট্রেটর প্রিভিলেজ আবশ্যক) Windows-এ
+অপেক্ষার সময় স্বয়ংক্রিয়ভাবে শনাক্ত করা যায়। অন্যথায় এটি `tls_fragment_fallback_delay`
+দ্বারা নির্দিষ্ট স্থির সময় অপেক্ষা করার পদ্ধতিতে ফিরে যাবে।
+
+এছাড়াও প্রকৃত অপেক্ষার সময় 20ms-এর কম হলে, এটিও স্থির সময় অপেক্ষা করার পদ্ধতিতে ফিরে যাবে,
+কারণ টার্গেটটি লোকাল বা কোনো ট্রান্সপারেন্ট প্রক্সির পেছনে রয়েছে বলে গণ্য করা হয়।
+
+#### tls_fragment_fallback_delay
+
+TLS সেগমেন্টেশন স্বয়ংক্রিয়ভাবে অপেক্ষার সময় নির্ধারণ করতে না পারলে ব্যবহৃত ফলব্যাক মান।
+
+ডিফল্টভাবে `500ms` ব্যবহার করা হয়।
+
+#### tls_record_fragment
+
+ফায়ারওয়াল বাইপাস করতে TLS হ্যান্ডশেককে একাধিক TLS রেকর্ডে খণ্ডিত করে।
+
+#### tls_spoof
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+<Callout type="info">
+
+শুধুমাত্র Linux, macOS ও Windows-এ সমর্থিত এবং এর জন্য উচ্চতর প্রিভিলেজ আবশ্যক।
+
+</Callout>
+
+নির্দিষ্ট হোস্টনেম অনুমোদনকারী SNI-ফিল্টারিং মিডলবক্সগুলিকে বিভ্রান্ত করতে
+আসলটির আগে এই SNI বহনকারী একটি নকল TLS ClientHello ইনজেক্ট করে।
+
+বিস্তারিত ও প্রয়োজনীয় প্রিভিলেজের জন্য আউটবাউন্ড TLS [`spoof`](/configuration/shared/tls/#spoof) দেখুন।
+
+#### tls_spoof_method
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+আসল সার্ভার কীভাবে নকল সেগমেন্টটি প্রত্যাখ্যান করে। গৃহীত মানের সম্পূর্ণ তালিকা ও
+প্ল্যাটফর্ম নোটের জন্য আউটবাউন্ড TLS [`spoof_method`](/configuration/shared/tls/#spoof_method) দেখুন।
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+`sniff` সংযোগগুলিতে প্রোটোকল স্নিফিং সম্পাদন করে।
+
+#### sniffer
+
+চালু থাকা স্নিফারগুলি।
+
+ডিফল্টভাবে সব স্নিফার চালু থাকে।
+
+উপলব্ধ প্রোটোকল মানগুলি [প্রোটোকল স্নিফ](/configuration/route/sniff/)-এ পাওয়া যাবে।
+
+#### timeout
+
+স্নিফিংয়ের টাইমআউট।
+
+ডিফল্টভাবে `300ms` ব্যবহার করা হয়।
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+`resolve` রিকোয়েস্টের গন্তব্যকে ডোমেইন থেকে IP অ্যাড্রেসে রিজলভ করে।
+
+#### server
+
+DNS রাউটিংয়ের মাধ্যমে নির্বাচন করার পরিবর্তে ব্যবহারের জন্য DNS সার্ভার ট্যাগ নির্দিষ্ট করে।
+
+#### strategy
+
+DNS রিজলিউশন স্ট্র্যাটেজি; উপলব্ধ মানগুলি হলো: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`।
+
+ডিফল্টভাবে `dns.strategy` ব্যবহার করা হবে।
+
+#### disable_cache
+
+এই কোয়েরিতে ক্যাশ ব্যবহার ও সংরক্ষণ বন্ধ করে।
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+এই কোয়েরিতে অপটিমিস্টিক DNS ক্যাশিং বন্ধ করে।
+
+#### rewrite_ttl
+
+DNS রেসপন্সে TTL পুনরায় লেখে।
+
+#### timeout
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+এই লুকআপের জন্য DNS কোয়েরি টাইমআউট ওভাররাইড করে।
+
+`dns.timeout`-কে ওভাররাইড করবে।
+
+#### client_subnet
+
+ডিফল্টভাবে প্রতিটি কোয়েরিতে নির্দিষ্ট IP প্রিফিক্সসহ একটি `edns0-subnet` OPT অতিরিক্ত রেকর্ড যুক্ত করে।
+
+মানটি প্রিফিক্সের পরিবর্তে IP অ্যাড্রেস হলে স্বয়ংক্রিয়ভাবে `/32` বা `/128` যুক্ত করা হবে।
+
+`dns.client_subnet`-কে ওভাররাইড করবে।

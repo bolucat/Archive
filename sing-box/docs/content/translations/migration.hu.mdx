@@ -1,0 +1,1683 @@
+---
+title: Migráció
+---
+
+## 1.15.0
+
+### Áttérés az új TUN-veremre [#migrate-tun-stack]
+
+Az 1.15.0 verziótól a sing-tun saját TCP/IP vermet használ, amely jelentős előrelépést nyújt az összes korábbi
+megvalósításhoz képest csúcsteljesítmény, energiahatékonyság és memóriahasználat terén.
+Használatához távolítsa el a `stack` beállítást.
+
+A `stack` beállítás elavulttá vált a sing-box 1.15.0 verziójában, és a sing-box 1.17.0 verziójában eltávolításra kerül.
+
+A `with_gvisor` [fordítási címke](/installation/build-from-source/#build-tags) alapértelmezés szerint már nincs beépítve;
+a `gvisor` vagy `mixed` konfigurálása nélküle elavulási figyelmeztetést vált ki, és a sing-tun saját TCP/IP vermére esik vissza.
+
+<Tabs items={["Elavult", "Átállított"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"],
+      "stack": "system"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Átállított">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.14.0
+
+### Az önálló macOS-kliens adatainak átköltöztetése [#migrate-the-macos-standalone-client-data]
+
+Az Apple-platformok kliensei új Apple fejlesztői fiókba költöztek, ezért az önálló macOS-kliens
+új alkalmazásnak számít, és a profilok, valamint a beállítások nem öröklődnek automatikusan.
+
+A sing-box 1.14.0-rc.2 vagy újabb verzió elindítása előtt az alábbi parancsokkal költöztethetők át:
+
+```bash
+mv ~/Library/Group\ Containers/287TTNZF8L.io.nekohasekai.sfavt \
+  ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+```
+
+Ha a parancs egy korábbi változatával már elvégezte az átköltöztetést, és indításkor jogosultságkérő
+ablak jelenik meg, futtassa az alábbi parancsokat, majd indítsa újra az alkalmazást:
+
+```bash
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+tccutil reset All io.nekohasekai.sfamt.standalone
+```
+
+### A beágyazott ACME átállítása tanúsítványszolgáltatóra [#migrate-inline-acme-to-certificate-provider]
+
+A TLS beágyazott ACME-beállításai elavultak, és tanúsítványszolgáltatókkal válthatók ki.
+
+A legtöbb `tls.acme` mező változatlanul áthelyezhető az ACME tanúsítványszolgáltatóba.
+A sing-box 1.14.0 verziójában újonnan hozzáadott mezőkért lásd: [ACME](/configuration/shared/certificate-provider/acme/).
+
+<Callout type="info" title="Hivatkozások">
+
+[TLS](/configuration/shared/tls/#certificate_provider) /
+[Tanúsítványszolgáltató](/configuration/shared/certificate-provider/)
+
+</Callout>
+
+<Tabs items={["Elavult", "Beágyazott", "Megosztott"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "acme": {
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Beágyazott">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": {
+          "type": "acme",
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Megosztott">
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "acme",
+      "tag": "my-cert",
+      "domain": ["example.com"],
+      "email": "admin@example.com"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": "my-cert"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+### A címszűrő mezők átállítása válaszillesztésre [#migrate-address-filter-fields-to-response-matching]
+
+A DNS-szabályok Régi címszűrő mezői (`ip_cidr`, `ip_is_private` a `match_response` nélkül) elavultak,
+akárcsak a régi `rule_set_ip_cidr_accept_empty` DNS-szabályelem. Az olyan DNS-szabály is elutasításra kerül
+indításkor, amely csak `ip_cidr` elemeket tartalmazó szabálykészletre (például GeoIP szabálykészletre) hivatkozik `match_response` nélkül,
+ha a DNS-szabályok a sing-box 1.14.0 verziójában hozzáadott funkciókat használnak, például `evaluate`, `match_response`
+vagy `ip_version`.
+
+A sing-box 1.14.0 verziójában használja az [`evaluate`](/configuration/dns/rule_action/#evaluate) műveletet
+a DNS-válasz lekéréséhez, majd illesszen rá kifejezetten a `match_response` mezővel.
+
+<Callout type="info" title="Hivatkozások">
+
+[DNS-szabály](/configuration/dns/rule/) /
+[DNS-szabályművelet](/configuration/dns/rule_action/#evaluate)
+
+</Callout>
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "action": "evaluate",
+        "server": "remote"
+      },
+      {
+        "match_response": true,
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### A független DNS-gyorsítótár átállítása [#migrate-independent-dns-cache]
+
+Az `independent_cache` elavult; távolítsa el a mezőt.
+
+<Callout type="info" title="Hivatkozások">
+
+[DNS](/configuration/dns/)
+
+</Callout>
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "dns": {
+    "independent_cache": true
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "dns": {}
+}
+```
+
+</Tab>
+</Tabs>
+
+### A store_rdrc átállítása [#migrate-store_rdrc]
+
+A `store_rdrc` elavult, és a `store_dns` mezővel váltható ki,
+amely a teljes DNS-gyorsítótárat elmenti a gyorsítótárfájlba.
+
+<Callout type="info" title="Hivatkozások">
+
+[Gyorsítótárfájl](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_dns": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Az ip_version és query_type viselkedésének változásai a DNS-szabályokban [#ip_version-and-query_type-behavior-changes-in-dns-rules]
+
+A sing-box 1.14.0 verziójában a DNS-szabályokban lévő
+[`ip_version`](/configuration/dns/rule/#ip_version) és
+[`query_type`](/configuration/dns/rule/#query_type), valamint a hivatkozott szabálykészletekben lévő
+[`query_type`](/configuration/rule-set/headless-rule/#query_type) viselkedése két szempontból változik.
+
+Először is, ezek a mezők mostantól akkor is életbe lépnek, ha egy DNS-szabály olyan
+belső tartományfeloldás során illeszkedik, amely nem céloz meg konkrét DNS-kiszolgálót, például
+a `server` megadása nélküli [`resolve`](/configuration/route/rule_action/#resolve) útválasztási szabályművelet esetén.
+
+Másodszor, az `ip_version` vagy `query_type` beállítása egy DNS-szabályban, illetve egy
+`query_type` mezőt tartalmazó szabálykészletre való hivatkozás ugyanabban a DNS-konfigurációban
+többé nem kompatibilis a DNS-szabályok Régi címszűrő mezőivel, a régi `strategy` DNS-szabályművelet-beállítással
+vagy a régi `rule_set_ip_cidr_accept_empty` DNS-szabályelemmel. Az ilyen konfiguráció indításkor elutasításra kerül.
+Ha ezeket a mezőket cím alapú szűréssel szeretné kombinálni, álljon át válaszillesztésre az
+[`evaluate`](/configuration/dns/rule_action/#evaluate) művelettel és a
+[`match_response`](/configuration/dns/rule/#match_response) mezővel; lásd:
+[A címszűrő mezők átállítása válaszillesztésre](#migrate-address-filter-fields-to-response-matching).
+
+<Callout type="info" title="Hivatkozások">
+
+[DNS-szabály](/configuration/dns/rule/) /
+[Fejléc nélküli szabály](/configuration/rule-set/headless-rule/) /
+[Útválasztási szabályművelet](/configuration/route/rule_action/#resolve)
+
+</Callout>
+
+## 1.12.0
+
+### Áttérés az új DNS-kiszolgáló formátumokra [#migrate-to-new-dns-server-formats]
+
+A DNS-kiszolgálók a jobb teljesítmény és skálázhatóság érdekében átalakításra kerültek.
+
+<Callout type="info" title="Hivatkozások">
+
+[DNS-kiszolgáló](/configuration/dns/server/) /
+[Régi DNS-kiszolgáló](/configuration/dns/server/legacy/)
+
+</Callout>
+
+<Tabs items={["Helyi", "TCP", "UDP", "TLS", "HTTPS", "QUIC", "HTTP3", "DHCP", "FakeIP", "RCode", "Tartománycímű szerverek", "Stratégiával rendelkező szerverek", "Kliens-alhálózattal rendelkező szerverek"]}>
+<Tab value="Helyi">
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TCP">
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tcp://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tcp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="UDP">
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TLS">
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tls://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTPS">
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="QUIC">
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "quic://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "quic",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTP3">
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "h3://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DHCP">
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "dhcp://auto"
+      },
+      {
+        "address": "dhcp://en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+      },
+      {
+        "type": "dhcp",
+        "interface": "en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="FakeIP">
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "address": "fakeip",
+        "tag": "fakeip"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ],
+    "fakeip": {
+      "enabled": true,
+      "inet4_range": "198.18.0.0/15",
+      "inet6_range": "2001:2::/48"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "fakeip",
+        "tag": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="RCode">
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "rcode://refused"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "domain": [
+          "example.com"
+        ],
+        // további szabályok
+
+        "action": "predefined",
+        "rcode": "REFUSED"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Tartománycímű szerverek">
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://dns.google/dns-query",
+        "address_resolver": "google"
+      },
+      {
+        "tag": "google",
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "dns.google",
+        "domain_resolver": "google"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Stratégiával rendelkező szerverek">
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1",
+        "strategy": "ipv4_only"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "strategy": "ipv4_only"
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Kliens-alhálózattal rendelkező szerverek">
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### Az outbound DNS-szabályelemek átállítása tartományfeloldóra [#migrate-outbound-dns-rule-items-to-domain-resolver]
+
+A régi outbound DNS-szabályok elavultak, és az új tartományfeloldó beállításokkal válthatók ki.
+
+<Callout type="info" title="Hivatkozások">
+
+[DNS-szabály](/configuration/dns/rule/#outbound) /
+[Dial-mezők](/configuration/shared/dial/#domain_resolver) /
+[Útválasztás](/configuration/route/#default_domain_resolver)
+
+</Callout>
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local",
+        "tag": "local"
+      }
+    ],
+    "rules": [
+      {
+        "outbound": "any",
+        "server": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "rewrite_ttl": 60,
+        "client_subnet": "1.1.1.1"
+      },
+      // vagy "domain_resolver": "local",
+    }
+  ],
+
+  // vagy
+
+  "route": {
+    "default_domain_resolver": {
+      "server": "local",
+      "rewrite_ttl": 60,
+      "client_subnet": "1.1.1.1"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Az outbound domain_strategy beállítás átállítása tartományfeloldóra [#migrate-outbound-domain-strategy-option-to-domain-resolver]
+
+<Callout type="info" title="Hivatkozások">
+
+[Dial-mezők](/configuration/shared/dial/#domain_strategy)
+
+</Callout>
+
+A Dial-mezőkben található `domain_strategy` beállítás elavult, és az új tartományfeloldó beállítással váltható ki.
+
+Vegye figyelembe, hogy mivel a sing-box 1.12-ben bevezetett új DNS-kiszolgálók egy része Dial-mezőket használ,
+egyesek tévesen azt hiszik, hogy a `domain_strategy` ugyanaz a funkció, mint a régi DNS-kiszolgálókban.
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_strategy": "prefer_ipv4",
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+ {
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "strategy": "prefer_ipv4"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.11.0
+
+### A régi speciális outboundok átállítása szabályműveletekre [#migrate-legacy-special-outbounds-to-rule-actions]
+
+A régi speciális outboundok elavultak, és szabályműveletekkel válthatók ki.
+
+<Callout type="info" title="Hivatkozások">
+
+[Szabályművelet](/configuration/route/rule_action/) / 
+[Block](/configuration/outbound/block/) / 
+[DNS](/configuration/outbound/dns/)
+
+</Callout>
+
+<Tabs items={["Block", "DNS"]}>
+<Tab value="Block">
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "block",
+      "tag": "block"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "outbound": "block"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "action": "reject"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DNS">
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "inbound": [
+    {
+      ...,
+
+      "sniff": true
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "dns",
+      "type": "dns"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "protocol": "dns",
+        "outbound": "dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### A régi inbound mezők átállítása szabályműveletekre [#migrate-legacy-inbound-fields-to-rule-actions]
+
+Az inbound mezők elavultak, és szabályműveletekkel válthatók ki.
+
+<Callout type="info" title="Hivatkozások">
+
+[Listen-mezők](/configuration/shared/listen/) /
+[Szabály](/configuration/route/rule/) / 
+[Szabályművelet](/configuration/route/rule_action/) / 
+[DNS-szabály](/configuration/dns/rule/) / 
+[DNS-szabályművelet](/configuration/dns/rule_action/)
+
+</Callout>
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "sniff": true,
+      "sniff_timeout": "1s",
+      "domain_strategy": "prefer_ipv4"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "in"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": "in",
+        "action": "resolve",
+        "strategy": "prefer_ipv4"
+      },
+      {
+        "inbound": "in",
+        "action": "sniff",
+        "timeout": "1s"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### A cél-felülbírálási mezők átállítása route-options beállításokra [#migrate-destination-override-fields-to-route-options]
+
+A direct outbound cél-felülbírálási mezői elavultak, és route-options beállításokkal válthatók ki.
+
+<Callout type="info" title="Hivatkozások">
+
+[Szabályművelet](/configuration/route/rule_action/) /
+[Direct](/configuration/outbound/direct/)
+
+</Callout>
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "override_address": "1.1.1.1",
+      "override_port": 443
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "route-options", // vagy route
+        "override_address": "1.1.1.1",
+        "override_port": 443
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### A WireGuard outbound átállítása endpointra [#migrate-wireguard-outbound-to-endpoint]
+
+A WireGuard outbound elavult, és endpointtal váltható ki.
+
+<Callout type="info" title="Hivatkozások">
+
+[Végpont](/configuration/endpoint/) /
+[WireGuard végpont](/configuration/endpoint/wireguard/) /
+[WireGuard outbound](/configuration/outbound/wireguard/)
+
+</Callout>
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "wireguard",
+      "tag": "wg-out",
+
+      "server": "127.0.0.1",
+      "server_port": 10001,
+      "system_interface": true,
+      "gso": true,
+      "interface_name": "wg0",
+      "local_address": [
+        "10.0.0.1/32"
+      ],
+      "private_key": "<private_key>",
+      "peer_public_key": "<peer_public_key>",
+      "pre_shared_key": "<pre_shared_key>",
+      "reserved": [0, 0, 0],
+      "mtu": 1408
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "wireguard",
+      "tag": "wg-ep",
+      "system": true,
+      "name": "wg0",
+      "mtu": 1408,
+      "address": [
+        "10.0.0.2/32"
+      ],
+      "private_key": "<private_key>",
+      "listen_port": 10000,
+      "peers": [
+        {
+          "address": "127.0.0.1",
+          "port": 10001,
+          "public_key": "<peer_public_key>",
+          "pre_shared_key": "<pre_shared_key>",
+          "allowed_ips": [
+            "0.0.0.0/0"
+          ],
+          "persistent_keepalive_interval": 30,
+          "reserved": [0, 0, 0]
+        }
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.10.0
+
+### A TUN címmezői egyesítésre kerültek [#tun-address-fields-are-merged]
+
+Az `inet4_address` és az `inet6_address` beolvadt az `address` mezőbe,
+az `inet4_route_address` és az `inet6_route_address` a `route_address` mezőbe,
+az `inet4_route_exclude_address` és az `inet6_route_exclude_address` pedig a `route_exclude_address` mezőbe.
+
+<Callout type="info" title="Hivatkozások">
+
+[TUN](/configuration/inbound/tun/)
+
+</Callout>
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "inet4_address": "172.19.0.1/30",
+      "inet6_address": "fdfe:dcba:9876::1/126",
+      "inet4_route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1"
+      ],
+      "inet6_route_address": [
+        "::/1",
+        "8000::/1"
+      ],
+      "inet4_route_exclude_address": [
+        "192.168.0.0/16"
+      ],
+      "inet6_route_exclude_address": [
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1",
+        "::/1",
+        "8000::/1"
+      ],
+      "route_exclude_address": [
+        "192.168.0.0/16",
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.9.5
+
+### Bundle Identifier frissítések az Apple-platformok klienseiben [#bundle-identifier-updates-in-apple-platform-clients]
+
+A régi Apple fejlesztői fiókunkkal kapcsolatos problémák miatt
+csak a Bundle Identifierek megváltoztatásával tudtuk újra listázni a sing-box alkalmazásokat,
+ami azt jelenti, hogy az adatok nem öröklődnek automatikusan.
+
+iOS-en saját magának kell biztonsági mentést készítenie a régi adatairól (ha még hozzáfér);  
+tvOS-en újra kell importálnia a profilokat iPhone-járól vagy iPadjéről, vagy manuálisan létre kell hoznia őket;  
+macOS-en az alábbi paranccsal költöztetheti át az adatmappát:
+
+```bash
+cd ~/Library/Group\ Containers && \ 
+  mv group.io.nekohasekai.sfa group.io.nekohasekai.sfavt
+```
+
+## 1.9.0
+
+### A `domain_suffix` viselkedésének frissítése [#domain_suffix-behavior-update]
+
+A sing-box 1.9.0 előtt a `domain_suffix` szó szerinti utótagokra illeszkedett.
+
+A sing-box 1.9.0 módosítja a `domain_suffix` viselkedését: ha a szabályérték `.` karakterrel kezdődik,
+a viselkedés változatlan, ellenkező esetben a `(domain|.+\.domain)` mintára illeszkedik.
+
+### A `process_path` formátumának frissítése Windowson [#process_path-format-update-on-windows]
+
+A sing-box `process_path` szabálya a Clashből származik;
+az eredeti kód a helyi rendszer elérésiút-formátumát használta (pl. `\Device\HarddiskVolume1\folder\program.exe`),
+de ha az eszközön több lemez van, a HarddiskVolume sorszáma nem stabil.
+
+A sing-box 1.9.0 a QueryFullProcessImageNameW függvénnyel Win32 elérési utat (például `C:\folder\program.exe`) ad vissza,
+ami megszakítja a meglévő `process_path` használati eseteket Windowson.
+
+## 1.8.0
+
+### A gyorsítótárfájl átállítása a Clash API-ból önálló beállításokba [#migrate-cache-file-from-clash-api-to-independent-options]
+
+<Callout type="info" title="Hivatkozások">
+
+[Clash API](/configuration/experimental/clash-api/) / 
+[Gyorsítótárfájl](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "experimental": {
+    "clash_api": {
+      "cache_file": "cache.db", // alapértelmezett érték
+      "cahce_id": "my_profile2",
+      "store_mode": true,
+      "store_selected": true,
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "experimental"  : {
+    "cache_file": {
+      "enabled": true,
+      "path": "cache.db", // alapértelmezett érték
+      "cache_id": "my_profile2",
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### A GeoIP átállítása szabálykészletekre [#migrate-geoip-to-rule-sets]
+
+<Callout type="info" title="Hivatkozások">
+
+[GeoIP](/configuration/route/geoip/) / 
+[Útválasztás](/configuration/route/) / 
+[Útválasztási szabály](/configuration/route/rule/) / 
+[DNS-szabály](/configuration/dns/rule/) / 
+[Szabálykészlet](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+A `sing-box geoip` parancsok segíthetnek az egyéni GeoIP szabálykészletekké alakításában.
+
+</Callout>
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geoip": "private",
+        "outbound": "direct"
+      },
+      {
+        "geoip": "cn",
+        "outbound": "direct"
+      },
+      {
+        "source_geoip": "cn",
+        "outbound": "block"
+      }
+    ],
+    "geoip": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-cn",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-us",
+        "rule_set_ipcidr_match_source": true,
+        "outbound": "block"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geoip-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs",
+        "download_detour": "proxy"
+      },
+      {
+        "tag": "geoip-us",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-us.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // a szabálykészletek gyorsítótárának mentéséhez szükséges
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### A Geosite átállítása szabálykészletekre [#migrate-geosite-to-rule-sets]
+
+<Callout type="info" title="Hivatkozások">
+
+[Geosite](/configuration/route/geosite/) / 
+[Útválasztás](/configuration/route/) / 
+[Útválasztási szabály](/configuration/route/rule/) / 
+[DNS-szabály](/configuration/dns/rule/) / 
+[Szabálykészlet](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+A `sing-box geosite` parancsok segíthetnek az egyéni Geosite szabálykészletekké alakításában.
+
+</Callout>
+
+<Tabs items={["Elavult", "Új"]}>
+<Tab value="Elavult">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geosite": "cn",
+        "outbound": "direct"
+      }
+    ],
+    "geosite": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Új">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "rule_set": "geosite-cn",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geosite-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // a szabálykészletek gyorsítótárának mentéséhez szükséges
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>

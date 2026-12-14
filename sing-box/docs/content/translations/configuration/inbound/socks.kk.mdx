@@ -1,0 +1,35 @@
+---
+title: SOCKS
+---
+
+`socks` кіріс қосылымы – socks4, socks4a, socks5 сервері.
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-in",
+
+  ... // Listen өрістері
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ]
+}
+```
+
+### Listen өрістері [#listen-fields]
+
+Толығырақ: [Listen өрістері](/configuration/shared/listen/).
+
+### Өрістер [#fields]
+
+#### users
+
+SOCKS пайдаланушылары.
+
+Бос болса, аутентификация қажет емес.

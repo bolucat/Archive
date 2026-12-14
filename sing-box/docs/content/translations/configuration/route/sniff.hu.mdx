@@ -1,0 +1,38 @@
+---
+title: Protokollészlelés
+---
+
+<Callout type="info" title="Változások a sing-box 1.10.0 verziójában">
+
+➕ QUIC klienstípus-észlelés támogatása QUIC-hez  
+➕ Chromium támogatás QUIC-hez  
+➕ BitTorrent támogatás  
+➕ DTLS támogatás  
+➕ SSH támogatás  
+➕ RDP támogatás
+
+</Callout>
+
+A [`sniff`](/configuration/route/rule_action/#sniff) útválasztási szabályművelet észleli a kapcsolat protokollját és tartománynevét (ha van).
+
+#### Támogatott protokollok [#supported-protocols]
+
+| Hálózat |  Protokoll   | Tartománynév |      Kliens      |
+|:-------:|:------------:|:------------:|:----------------:|
+|   TCP   |    `http`    |     Host     |        /         |
+|   TCP   |    `tls`     |  Szervernév  |        /         |
+|   UDP   |    `quic`    |  Szervernév  | QUIC klienstípus |
+|   UDP   |    `stun`    |      /       |        /         |
+| TCP/UDP |    `dns`     |      /       |        /         |
+| TCP/UDP | `bittorrent` |      /       |        /         |
+|   UDP   |    `dtls`    |      /       |        /         |
+|   TCP   |    `ssh`     |      /       |  SSH kliensnév   |
+|   TCP   |    `rdp`     |      /       |        /         |
+|   UDP   |    `ntp`     |      /       |        /         |
+
+|        QUIC kliens         |   Típus    |
+|:--------------------------:|:----------:|
+|      Chromium/Cronet       | `chromium` |
+| Safari/Apple Network API   |  `safari`  |
+| Firefox / uquic firefox    | `firefox`  |
+|  quic-go / uquic chrome    | `quic-go`  |

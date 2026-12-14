@@ -1,0 +1,746 @@
+---
+title: Tun
+---
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.15.0">
+
+- ➕ [multi_queue](#multi_queue)
+- ⏳ [stack](#stack)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.14.0">
+
+- ➕ [include_mac_address](#include_mac_address)
+- ➕ [exclude_mac_address](#exclude_mac_address)
+- ➕ [dns_mode](#dns_mode)
+- ➕ [dns_address](#dns_address)
+- ➕ [netns](#netns)
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.13.3">
+
+- ⚠️ [strict_route](#strict_route)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.13.0">
+
+- ➕ [auto_redirect_reset_mark](#auto_redirect_reset_mark)
+- ➕ [auto_redirect_nfqueue](#auto_redirect_nfqueue)
+- ➕ [exclude_mptcp](#exclude_mptcp)
+- ➕ [auto_redirect_iproute2_fallback_rule_index](#auto_redirect_iproute2_fallback_rule_index)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.12.0">
+
+- ➕ [loopback_address](#loopback_address)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.11.0">
+
+- 🗑️ [gso](#gso)
+- ⚠️ [route_address_set](#route_address_set)
+- ⚠️ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.10.0">
+
+- ➕ [address](#address)
+- ⏳ [inet4_address](#inet4_address)
+- ⏳ [inet6_address](#inet6_address)
+- ➕ [route_address](#route_address)
+- ⏳ [inet4_route_address](#inet4_route_address)
+- ⏳ [inet6_route_address](#inet6_route_address)
+- ➕ [route_exclude_address](#route_exclude_address)
+- ⏳ [inet4_route_exclude_address](#inet4_route_exclude_address)
+- ⏳ [inet6_route_exclude_address](#inet6_route_exclude_address)
+- ➕ [iproute2_table_index](#iproute2_table_index)
+- ➕ [iproute2_rule_index](#iproute2_rule_index)
+- ➕ [auto_redirect](#auto_redirect)
+- ➕ [auto_redirect_input_mark](#auto_redirect_input_mark)
+- ➕ [auto_redirect_output_mark](#auto_redirect_output_mark)
+- ➕ [route_address_set](#route_address_set)
+- ➕ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.9.0">
+
+- ➕ [platform.http_proxy.bypass_domain](#platformhttp_proxybypass_domain)
+- ➕ [platform.http_proxy.match_domain](#platformhttp_proxymatch_domain)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.8.0">
+
+- ➕ [gso](#gso)
+- ⚠️ [stack](#stack)
+
+</Callout>
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux, Windows και macOS.
+
+</Callout>
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "tun",
+  "tag": "tun-in",
+  "interface_name": "tun0",
+  "netns": "",
+  "address": [
+    "172.18.0.1/30",
+    "fdfe:dcba:9876::1/126"
+  ],
+  "mtu": 9000,
+  "dns_mode": "hijack",
+  "dns_address": [
+    "172.18.0.2",
+    "fdfe:dcba:9876::2"
+  ],
+  "auto_route": true,
+  "iproute2_table_index": 2022,
+  "iproute2_rule_index": 9000,
+  "auto_redirect": true,
+  "auto_redirect_input_mark": "0x2023",
+  "auto_redirect_output_mark": "0x2024",
+  "auto_redirect_reset_mark": "0x2025",
+  "auto_redirect_nfqueue": 100,
+  "auto_redirect_iproute2_fallback_rule_index": 32768,
+  "exclude_mptcp": false,
+  "loopback_address": [
+    "10.7.0.1"
+  ],
+  "strict_route": true,
+  "route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1",
+    "::/1",
+    "8000::/1"
+  ],
+  "route_exclude_address": [
+    "192.168.0.0/16",
+    "fc00::/7"
+  ],
+  "route_address_set": [
+    "geoip-cloudflare"
+  ],
+  "route_exclude_address_set": [
+    "geoip-cn"
+  ],
+  "endpoint_independent_nat": false,
+
+  ... // Πεδία UDP NAT
+
+  "multi_queue": false,
+  "include_interface": [
+    "lan0"
+  ],
+  "exclude_interface": [
+    "lan1"
+  ],
+  "include_uid": [
+    0
+  ],
+  "include_uid_range": [
+    "1000:99999"
+  ],
+  "exclude_uid": [
+    1000
+  ],
+  "exclude_uid_range": [
+    "1000:99999"
+  ],
+  "include_android_user": [
+    0,
+    10
+  ],
+  "include_package": [
+    "com.android.chrome"
+  ],
+  "exclude_package": [
+    "com.android.captiveportallogin"
+  ],
+  "include_mac_address": [
+    "00:11:22:33:44:55"
+  ],
+  "exclude_mac_address": [
+    "66:77:88:99:aa:bb"
+  ],
+  "platform": {
+    "http_proxy": {
+      "enabled": false,
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "bypass_domain": [],
+      "match_domain": []
+    }
+  },
+  // Παρωχημένο
+  "stack": "system",
+  "gso": false,
+  "inet4_address": [
+    "172.19.0.1/30"
+  ],
+  "inet6_address": [
+    "fdfe:dcba:9876::1/126"
+  ],
+  "inet4_route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1"
+  ],
+  "inet6_route_address": [
+    "::/1",
+    "8000::/1"
+  ],
+  "inet4_route_exclude_address": [
+    "192.168.0.0/16"
+  ],
+  "inet6_route_exclude_address": [
+    "fc00::/7"
+  ]
+}
+```
+
+<Callout type="info">
+
+Μπορείτε να παραλείψετε τον πίνακα JSON [] όταν το περιεχόμενο είναι μόνο ένα στοιχείο
+
+</Callout>
+
+<Callout type="warn">
+
+Αν το tun εκτελείται σε λειτουργία χωρίς προνόμια, οι διευθύνσεις και το MTU δεν θα διαμορφωθούν αυτόματα· βεβαιωθείτε ότι οι ρυθμίσεις είναι ακριβείς.
+
+</Callout>
+
+### Πεδία [#fields]
+
+#### interface_name
+
+Όνομα εικονικής συσκευής· επιλέγεται αυτόματα αν είναι κενό.
+
+#### netns
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux.
+
+</Callout>
+
+Δημιουργία της διεπαφής tun στον καθορισμένο χώρο ονομάτων δικτύου, με όνομα, διαδρομή ή ετικέτα ενός [χώρου ονομάτων δικτύου](/configuration/network-namespace/).
+
+Όταν έχει οριστεί, τα `auto_route` και `auto_redirect` λειτουργούν μέσα στον χώρο ονομάτων και δεν απαιτούνται δικαιώματα root αν ο χώρος ονομάτων ανήκει στον τρέχοντα χρήστη.
+
+Έρχεται σε διένεξη με το `platform`.
+
+#### address
+
+Πρόθεμα IPv4 και IPv6 για τη διεπαφή tun.
+
+#### inet4_address
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.10.0">
+
+Το `inet4_address` συγχωνεύτηκε στο `address` και θα αφαιρεθεί στο sing-box 1.12.0.
+
+</Callout>
+
+Πρόθεμα IPv4 για τη διεπαφή tun.
+
+#### inet6_address
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.10.0">
+
+Το `inet6_address` συγχωνεύτηκε στο `address` και θα αφαιρεθεί στο sing-box 1.12.0.
+
+</Callout>
+
+Πρόθεμα IPv6 για τη διεπαφή tun.
+
+#### mtu
+
+Η μέγιστη μονάδα μετάδοσης (MTU).
+
+#### dns_mode
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Πώς γίνεται ο χειρισμός του DNS στη διεπαφή TUN.
+
+| Λειτουργία | Περιγραφή                                                                                                                                                              |
+|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `disabled` | Να μη διαμορφώνεται εγγενές DNS και να μην υποκλέπτεται κίνηση DNS.                                                                                                    |
+| `native`   | Ορισμός του εγγενούς DNS διεπαφής της πλατφόρμας όπου είναι δυνατό: DNS ανά διεπαφή σε Windows και πλατφόρμες Apple, και DNS διεπαφής `systemd-resolved` σε Linux.    |
+| `hijack`   | Ίδιο με το `native`, με επιπλέον υποκλοπή θύρας 53 όπως περιγράφεται παρακάτω.                                                                                         |
+
+Όταν είναι ενεργοποιημένο το [`auto_route`](#auto_route), χρησιμοποιείται από προεπιλογή `hijack`· διαφορετικά χρησιμοποιείται από προεπιλογή `disabled`.
+
+Το `hijack` προσθέτει τα εξής πέραν του `native`:
+
+*Σε Linux*: το DNS που αποστέλλεται από τον ίδιο τον κεντρικό υπολογιστή σε διευθύνσεις των δικών του διεπαφών (όπως `127.0.0.53` ή η διεύθυνση IP της πλευράς LAN του κεντρικού υπολογιστή) δεν υποκλέπτεται.
+
+- Χωρίς `auto_redirect`, η κίνηση στη θύρα 53 προς απευθείας συνδεδεμένα υποδίκτυα δρομολογείται επίσης μέσω του TUN. Το DNS που αποστέλλεται από άλλες συσκευές σε διευθύνσεις των διεπαφών του κεντρικού υπολογιστή (όπως πελάτες LAN που χρησιμοποιούν τη διεύθυνση IP της πλευράς LAN της πύλης ως διακομιστή DNS) δεν υποκλέπτεται.
+- Με `auto_redirect`, η κίνηση στη θύρα 53 ανακατευθύνεται στο [`dns_address`](#dns_address), συμπεριλαμβανομένου του DNS που αποστέλλεται από άλλες συσκευές σε διευθύνσεις των διεπαφών του κεντρικού υπολογιστή.
+
+*Σε Windows με [`strict_route`](#strict_route)*: η κίνηση στη θύρα 53 που διέρχεται από διεπαφές άλλες από το TUN αποκλείεται.
+
+#### dns_address
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Λίστα διευθύνσεων διακομιστών DNS που χρησιμοποιούνται από το [`dns_mode`](#dns_mode).
+
+Όταν δεν έχει οριστεί, χρησιμοποιείται η επόμενη διεύθυνση μετά την πρώτη καταχώριση IPv4 και IPv6 στο [`address`](#address) και οι συνδέσεις προς αυτήν αντιμετωπίζονται ως ενέργεια δρομολόγησης [`hijack-dns`](/configuration/route/rule_action/#hijack-dns).
+
+Όταν έχει οριστεί, διαμορφώστε έναν κανόνα δρομολόγησης [`hijack-dns`](/configuration/route/rule_action/#hijack-dns) για τη διαχείριση της κίνησης DNS προς αυτές τις διευθύνσεις.
+
+#### gso
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.11.0">
+
+Το GSO δεν έχει πλεονεκτήματα για σενάρια διαφανούς διακομιστή μεσολάβησης, είναι παρωχημένο, δεν λειτουργεί πλέον και θα αφαιρεθεί στο sing-box 1.12.0.
+
+</Callout>
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux με ενεργοποιημένο το `auto_route`.
+
+</Callout>
+
+Ενεργοποίηση generic segmentation offload.
+
+#### auto_route
+
+Ορισμός της προεπιλεγμένης διαδρομής στο Tun.
+
+<Callout type="info">
+
+Για να αποφύγετε βρόχους κίνησης, ορίστε το `route.auto_detect_interface` ή το `route.default_interface` ή το `outbound.bind_interface`.
+
+</Callout>
+
+<Callout type="info" title="Χρήση με Android VPN">
+
+Από προεπιλογή, το VPN έχει προτεραιότητα έναντι του tun. Για να περνά το tun μέσω του VPN, ενεργοποιήστε το `route.override_android_vpn`.
+
+</Callout>
+
+<Callout type="info" title="Ενεργοποιήστε επίσης το auto_redirect">
+
+Το `auto_redirect` συνιστάται πάντα σε Linux· παρέχει καλύτερη δρομολόγηση, υψηλότερη απόδοση (καλύτερη από το tproxy) και αποφεύγει διενέξεις μεταξύ TUN και δικτύων γέφυρας Docker.
+
+</Callout>
+
+#### iproute2_table_index
+
+Δείκτης πίνακα iproute2 Linux που δημιουργείται από το `auto_route`.
+
+Από προεπιλογή χρησιμοποιείται `2022`.
+
+#### iproute2_rule_index
+
+Αρχικός δείκτης κανόνα iproute2 Linux που δημιουργείται από το `auto_route`.
+
+Από προεπιλογή χρησιμοποιείται `9000`.
+
+#### auto_redirect
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux με ενεργοποιημένο το `auto_route`.
+
+</Callout>
+
+Βελτίωση της δρομολόγησης και της απόδοσης TUN με χρήση nftables.
+
+Το `auto_redirect` συνιστάται πάντα σε Linux· παρέχει καλύτερη δρομολόγηση, υψηλότερη απόδοση (καλύτερη από το tproxy) και αποφεύγει διενέξεις μεταξύ TUN και δικτύων γέφυρας Docker.
+
+Η προαντιστοίχιση (pre-matching) απαιτεί υποστήριξη nfqueue στον πυρήνα (`nfnetlink_queue`).
+
+Το `auto_redirect` υποστηρίζεται πλήρως σε Android μέσω της υπηρεσίας root του γραφικού προγράμματος-πελάτη ή ενός κελύφους root, συμπεριλαμβανομένης της προωθημένης κίνησης (hotspot, επαναλήπτης).
+
+Το `auto_redirect` εισάγει επίσης αυτόματα κανόνες συμβατότητας στον πίνακα fw4 του OpenWrt, δηλαδή θα λειτουργεί σε δρομολογητές χωρίς καμία επιπλέον διαμόρφωση.
+
+Έρχεται σε διένεξη με τα `route.default_mark` και `[dialOptions].routing_mark`.
+
+#### auto_redirect_input_mark
+
+Σήμανση εισόδου σύνδεσης που χρησιμοποιείται από το `auto_redirect`.
+
+Από προεπιλογή χρησιμοποιείται `0x2023` (`0x400000` σε Android).
+
+#### auto_redirect_output_mark
+
+Σήμανση εξόδου σύνδεσης που χρησιμοποιείται από το `auto_redirect`.
+
+Από προεπιλογή χρησιμοποιείται `0x2024` (`0x200000` σε Android).
+
+#### auto_redirect_reset_mark
+
+Σήμανση επαναφοράς σύνδεσης που χρησιμοποιείται από την προαντιστοίχιση του `auto_redirect`.
+
+Από προεπιλογή χρησιμοποιείται `0x2025` (`0x600000` σε Android).
+
+#### auto_redirect_nfqueue
+
+Αριθμός NFQueue που χρησιμοποιείται από την προαντιστοίχιση του `auto_redirect`.
+
+Από προεπιλογή χρησιμοποιείται `100`.
+
+#### auto_redirect_iproute2_fallback_rule_index
+
+Εφεδρικός δείκτης κανόνα iproute2 Linux που δημιουργείται από το `auto_redirect`.
+
+Αυτός ο κανόνας ελέγχεται μετά τους προεπιλεγμένους κανόνες συστήματος (32766: main, 32767: default), δρομολογώντας κίνηση στον πίνακα του sing-box μόνο όταν δεν βρεθεί διαδρομή στους πίνακες συστήματος.
+
+Από προεπιλογή χρησιμοποιείται `32768`.
+
+#### exclude_mptcp
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux με nftables και απαιτεί ενεργοποιημένα τα `auto_route` και `auto_redirect`.
+
+</Callout>
+
+Το MPTCP δεν μπορεί να δρομολογηθεί διαφανώς μέσω διακομιστή μεσολάβησης λόγω περιορισμών του πρωτοκόλλου.
+
+Αυτή η κίνηση δημιουργείται συνήθως από συστήματα Apple.
+
+Όταν ενεργοποιηθεί, οι συνδέσεις MPTCP παρακάμπτουν το sing-box και συνδέονται απευθείας· διαφορετικά απορρίπτονται από προεπιλογή για την αποφυγή σφαλμάτων.
+
+#### loopback_address
+
+Οι διευθύνσεις loopback κάνουν τις συνδέσεις TCP προς την καθορισμένη διεύθυνση να συνδέονται στη διεύθυνση προέλευσης.
+
+Ο ορισμός της τιμής της επιλογής σε `10.7.0.1` επιτυγχάνει την ίδια συμπεριφορά με το SideStore/StosVPN.
+
+Όταν είναι ενεργοποιημένο το `auto_redirect`, η ίδια συμπεριφορά μπορεί να επιτευχθεί για συσκευές LAN (όχι μόνο τοπικά) ως πύλη.
+
+#### strict_route
+
+Επιβολή αυστηρών κανόνων δρομολόγησης όταν είναι ενεργοποιημένο το `auto_route`:
+
+*Σε Linux*:
+
+* Καθιστά μη προσβάσιμα τα μη υποστηριζόμενα δίκτυα
+* Για παλαιούς λόγους συμβατότητας, όταν δεν είναι ενεργοποιημένο ούτε το `strict_route` ούτε το `auto_redirect`, όλη η κίνηση ICMP δεν θα διέρχεται από το TUN.
+* Όταν είναι ενεργοποιημένο το `auto_redirect`, το `strict_route` επηρεάζει επίσης την κίνηση `SO_BINDTODEVICE`:
+    * Ενεργοποιημένο: η κίνηση `SO_BINDTODEVICE` ανακατευθύνεται μέσω του sing-box.
+    * Απενεργοποιημένο: η κίνηση `SO_BINDTODEVICE` παρακάμπτει το sing-box.
+
+*Σε Windows*:
+
+* Καθιστά μη προσβάσιμα τα μη υποστηριζόμενα δίκτυα
+* Αποτρέπει τη διαρροή DNS που προκαλείται από τη [συνήθη συμπεριφορά επίλυσης DNS πολλαπλών συνδέσεων](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd197552%28v%3Dws.10%29) των Windows
+
+Μπορεί να εμποδίσει ορισμένες εφαρμογές Windows (όπως το VirtualBox) να λειτουργούν σωστά σε συγκεκριμένες περιπτώσεις.
+
+#### route_address
+
+Χρήση προσαρμοσμένων διαδρομών αντί της προεπιλεγμένης όταν είναι ενεργοποιημένο το `auto_route`.
+
+#### inet4_route_address
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.10.0">
+
+Το `inet4_route_address` είναι παρωχημένο και θα αφαιρεθεί στο sing-box 1.12.0· χρησιμοποιήστε αντ’ αυτού το [route_address](#route_address).
+
+</Callout>
+
+Χρήση προσαρμοσμένων διαδρομών αντί της προεπιλεγμένης όταν είναι ενεργοποιημένο το `auto_route`.
+
+#### inet6_route_address
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.10.0">
+
+Το `inet6_route_address` είναι παρωχημένο και θα αφαιρεθεί στο sing-box 1.12.0· χρησιμοποιήστε αντ’ αυτού το [route_address](#route_address).
+
+</Callout>
+
+Χρήση προσαρμοσμένων διαδρομών αντί της προεπιλεγμένης όταν είναι ενεργοποιημένο το `auto_route`.
+
+#### route_exclude_address
+
+Εξαίρεση προσαρμοσμένων διαδρομών όταν είναι ενεργοποιημένο το `auto_route`.
+
+#### inet4_route_exclude_address
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.10.0">
+
+Το `inet4_route_exclude_address` είναι παρωχημένο και θα αφαιρεθεί στο sing-box 1.12.0· χρησιμοποιήστε αντ’ αυτού το [route_exclude_address](#route_exclude_address).
+
+</Callout>
+
+Εξαίρεση προσαρμοσμένων διαδρομών όταν είναι ενεργοποιημένο το `auto_route`.
+
+#### inet6_route_exclude_address
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.10.0">
+
+Το `inet6_route_exclude_address` είναι παρωχημένο και θα αφαιρεθεί στο sing-box 1.12.0· χρησιμοποιήστε αντ’ αυτού το [route_exclude_address](#route_exclude_address).
+
+</Callout>
+
+Εξαίρεση προσαρμοσμένων διαδρομών όταν είναι ενεργοποιημένο το `auto_route`.
+
+#### route_address_set
+
+<Tabs items={["Με ενεργοποιημένο το auto_redirect", "Χωρίς ενεργοποιημένο το auto_redirect"]}>
+<Tab value="Με ενεργοποιημένο το auto_redirect">
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux και απαιτεί ενεργοποιημένα τα `auto_route` και `auto_redirect`.
+
+</Callout>
+
+Αντιστοίχιση των κανόνων IP CIDR προορισμού στα καθορισμένα σύνολα κανόνων κατά την προαντιστοίχιση.
+Η κίνηση που δεν αντιστοιχεί παρακάμπτει τις διαδρομές του sing-box.
+
+Έρχεται σε διένεξη με τα `route.default_mark` και `[dialOptions].routing_mark`.
+
+</Tab>
+<Tab value="Χωρίς ενεργοποιημένο το auto_redirect">
+
+Προσθήκη των κανόνων IP CIDR προορισμού στα καθορισμένα σύνολα κανόνων στις διαδρομές, ισοδύναμο με την προσθήκη στο `route_address`.
+Η κίνηση που δεν αντιστοιχεί παρακάμπτει τις διαδρομές του sing-box.
+
+Σημειώστε ότι **δεν λειτουργεί στα γραφικά προγράμματα-πελάτες Android και Apple**, καθώς δεν μπορούν να διαχειριστούν μεγάλο αριθμό διαδρομών, αλλά κατά τα άλλα λειτουργεί κανονικά σε όλα τα προγράμματα-πελάτες γραμμής εντολών και στα γραφικά προγράμματα-πελάτες Linux και Windows.
+
+</Tab>
+</Tabs>
+
+#### route_exclude_address_set
+
+<Tabs items={["Με ενεργοποιημένο το auto_redirect", "Χωρίς ενεργοποιημένο το auto_redirect"]}>
+<Tab value="Με ενεργοποιημένο το auto_redirect">
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux και απαιτεί ενεργοποιημένα τα `auto_route` και `auto_redirect`.
+
+</Callout>
+
+Αντιστοίχιση των κανόνων IP CIDR προορισμού στα καθορισμένα σύνολα κανόνων κατά την προαντιστοίχιση.
+Η κίνηση που αντιστοιχεί παρακάμπτει τις διαδρομές του sing-box.
+
+</Tab>
+<Tab value="Χωρίς ενεργοποιημένο το auto_redirect">
+
+Προσθήκη των κανόνων IP CIDR προορισμού στα καθορισμένα σύνολα κανόνων στις διαδρομές, ισοδύναμο με την προσθήκη στο `route_exclude_address`.
+Η κίνηση που αντιστοιχεί παρακάμπτει τις διαδρομές του sing-box.
+
+Σημειώστε ότι **δεν λειτουργεί στα γραφικά προγράμματα-πελάτες Android και Apple**, καθώς δεν μπορούν να διαχειριστούν μεγάλο αριθμό διαδρομών, αλλά κατά τα άλλα λειτουργεί κανονικά σε όλα τα προγράμματα-πελάτες γραμμής εντολών και στα γραφικά προγράμματα-πελάτες Linux και Windows.
+
+</Tab>
+</Tabs>
+
+#### endpoint_independent_nat
+
+Αυτή η επιλογή δεν έχει κανένα αποτέλεσμα και μπορεί να αφαιρεθεί από τη διαμόρφωση.
+
+Από το sing-box 1.14.0, χρησιμοποιήστε τα [Πεδία UDP NAT](/configuration/shared/udp-nat/) για να προσαρμόσετε τη συμπεριφορά αντιστοίχισης και φιλτραρίσματος.
+
+#### stack
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.15.0">
+
+Το `stack` είναι παρωχημένο και θα αφαιρεθεί στο sing-box 1.17.0.
+Αφαιρέστε την επιλογή `stack` για να χρησιμοποιήσετε τη δική της στοίβα TCP/IP του sing-tun.
+Δείτε [Μετεγκατάσταση](/migration/#migrate-tun-stack).
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.15.0">
+
+Από την έκδοση 1.15.0, το sing-tun χρησιμοποιεί τη δική του στοίβα TCP/IP, με ουσιαστικές βελτιώσεις έναντι όλων των προηγούμενων υλοποιήσεων σε μέγιστη απόδοση, ενεργειακή αποδοτικότητα και χρήση μνήμης.
+
+⚠️ Η [ετικέτα μεταγλώττισης](/installation/build-from-source/#build-tags) `with_gvisor` δεν περιλαμβάνεται πλέον από προεπιλογή· η διαμόρφωση `gvisor` ή `mixed` χωρίς αυτήν προκαλεί προειδοποίηση παρωχημένης επιλογής και επανέρχεται στη δική της στοίβα TCP/IP του sing-tun.
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.8.0">
+
+🗑️ Η παλιά στοίβα LWIP έχει καταστεί παρωχημένη και έχει αφαιρεθεί.
+
+</Callout>
+
+Στοίβα TCP/IP.
+
+| Στοίβα   | Περιγραφή                                                                                                        |
+|----------|------------------------------------------------------------------------------------------------------------------|
+| `system` | Εκτέλεση μετάφρασης L3 σε L4 με χρήση της στοίβας δικτύου συστήματος                                             |
+| `gvisor` | Εκτέλεση μετάφρασης L3 σε L4 με χρήση της εικονικής στοίβας δικτύου [gVisor](https://github.com/google/gvisor)   |
+| `mixed`  | Μικτή στοίβα TCP `system` και στοίβα UDP `gvisor`                                                                |
+
+#### multi_queue
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux και απαιτεί τη δική της στοίβα TCP/IP του sing-tun.
+
+</Callout>
+
+Ενεργοποίηση υποστήριξης πολλαπλών ουρών βάσει `IFF_MULTI_QUEUE`, επιτρέποντας στην απόδοση να κλιμακώνεται με τον αριθμό των πυρήνων CPU.
+
+#### include_interface
+
+<Callout type="info">
+
+Οι κανόνες διεπαφής υποστηρίζονται μόνο σε Linux και απαιτούν `auto_route`.
+
+</Callout>
+
+Περιορισμός διεπαφών στη δρομολόγηση. Χωρίς περιορισμό από προεπιλογή.
+
+Έρχεται σε διένεξη με το `exclude_interface`.
+
+#### exclude_interface
+
+<Callout type="warn">
+
+Όταν είναι ενεργοποιημένο το `strict_route`, η κίνηση επιστροφής προς εξαιρεμένες διεπαφές δεν θα εξαιρείται αυτόματα, οπότε προσθέστε και αυτές (παράδειγμα: `br-lan` και `pppoe-wan`).
+
+</Callout>
+
+Εξαίρεση διεπαφών από τη δρομολόγηση.
+
+Έρχεται σε διένεξη με το `include_interface`.
+
+#### include_uid
+
+<Callout type="info">
+
+Οι κανόνες UID υποστηρίζονται μόνο σε Linux και απαιτούν `auto_route`.
+
+</Callout>
+
+Περιορισμός χρηστών στη δρομολόγηση. Χωρίς περιορισμό από προεπιλογή.
+
+#### include_uid_range
+
+Περιορισμός χρηστών στη δρομολόγηση, αλλά με εύρος.
+
+#### exclude_uid
+
+Εξαίρεση χρηστών από τη δρομολόγηση.
+
+#### exclude_uid_range
+
+Εξαίρεση χρηστών από τη δρομολόγηση, αλλά με εύρος.
+
+#### include_android_user
+
+<Callout type="info">
+
+Οι κανόνες χρηστών και πακέτων Android υποστηρίζονται μόνο σε Android και απαιτούν `auto_route`.
+
+</Callout>
+
+Περιορισμός χρηστών Android στη δρομολόγηση.
+
+| Κοινός χρήστης       | ID |
+|----------------------|----|
+| Κύριος               | 0  |
+| Προφίλ εργασίας      | 10 |
+
+#### include_package
+
+Περιορισμός πακέτων Android στη δρομολόγηση.
+
+#### exclude_package
+
+Εξαίρεση πακέτων Android από τη δρομολόγηση.
+
+#### include_mac_address
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux με ενεργοποιημένα τα `auto_route` και `auto_redirect`.
+
+</Callout>
+
+Περιορισμός διευθύνσεων MAC στη δρομολόγηση. Χωρίς περιορισμό από προεπιλογή.
+
+Έρχεται σε διένεξη με το `exclude_mac_address`.
+
+#### exclude_mac_address
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux με ενεργοποιημένα τα `auto_route` και `auto_redirect`.
+
+</Callout>
+
+Εξαίρεση διευθύνσεων MAC από τη δρομολόγηση.
+
+Έρχεται σε διένεξη με το `include_mac_address`.
+
+#### platform
+
+Ρυθμίσεις ειδικές για την πλατφόρμα, που παρέχονται από εφαρμογές-πελάτες.
+
+#### platform.http_proxy
+
+Ρυθμίσεις διακομιστή μεσολάβησης HTTP συστήματος.
+
+#### platform.http_proxy.enabled
+
+Ενεργοποίηση διακομιστή μεσολάβησης HTTP συστήματος.
+
+#### platform.http_proxy.server
+
+**Υποχρεωτικό**
+
+Διεύθυνση διακομιστή μεσολάβησης HTTP.
+
+#### platform.http_proxy.server_port
+
+**Υποχρεωτικό**
+
+Θύρα διακομιστή μεσολάβησης HTTP.
+
+#### platform.http_proxy.bypass_domain
+
+<Callout type="info">
+
+Στις πλατφόρμες Apple, τα στοιχεία του `bypass_domain` αντιστοιχούν σε **επιθήματα** ονομάτων κεντρικών υπολογιστών.
+
+</Callout>
+
+Ονόματα κεντρικών υπολογιστών που παρακάμπτουν τον διακομιστή μεσολάβησης HTTP.
+
+#### platform.http_proxy.match_domain
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο στα γραφικά προγράμματα-πελάτες σε πλατφόρμες Apple.
+
+</Callout>
+
+Ονόματα κεντρικών υπολογιστών που χρησιμοποιούν τον διακομιστή μεσολάβησης HTTP.
+
+### Πεδία UDP NAT [#udp-nat-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία UDP NAT](/configuration/shared/udp-nat/).

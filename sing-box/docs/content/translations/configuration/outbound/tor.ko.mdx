@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### 구조
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // 다이얼 필드
+}
+```
+
+<Callout type="info">
+
+내장 Tor는 기본적으로 포함되어 있지 않습니다. [설치](/installation/build-from-source/#빌드-태그)를 참조하세요.
+
+</Callout>
+
+### 필드
+
+#### executable_path
+
+Tor 실행 파일의 경로입니다.
+
+설정하면 내장 Tor는 무시됩니다.
+
+#### extra_args
+
+Tor 인스턴스를 시작할 때 전달할 추가 인수 목록입니다.
+
+#### data_directory
+
+**권장**
+
+Tor의 데이터 디렉터리입니다.
+
+지정하지 않으면 시작할 때마다 매우 느려집니다.
+
+#### torrc
+
+torrc 옵션 맵입니다.
+
+자세한 내용은 [tor(1)](https://linux.die.net/man/1/tor)를 참조하세요.
+
+### 다이얼 필드
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/)를 참조하세요.

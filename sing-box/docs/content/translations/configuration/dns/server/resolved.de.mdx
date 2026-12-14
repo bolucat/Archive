@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### Felder [#fields]
+
+#### service
+
+**Erforderlich**
+
+Das Tag des [Resolved-Dienstes](/configuration/service/resolved/).
+
+#### accept_default_resolvers
+
+Gibt an, ob die Standard-DNS-Resolver zusätzlich zu übereinstimmenden Domains für Fallback-Anfragen akzeptiert werden sollen.
+
+Konkret sind Standard-DNS-Resolver DNS-Server, für die `SetLinkDefaultRoute` oder `SetLinkDomains ~.` gesetzt ist.
+
+Wenn nicht aktiviert, wird für Anfragen, die keiner Such- oder Match-Domain entsprechen, `NXDOMAIN` zurückgegeben.
+
+### Beispiele [#examples]
+
+<Tabs items={["Nur Split-DNS", "Als globales DNS verwenden"]}>
+<Tab value="Nur Split-DNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Als globales DNS verwenden">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

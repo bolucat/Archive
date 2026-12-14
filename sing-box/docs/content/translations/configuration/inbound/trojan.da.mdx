@@ -1,0 +1,74 @@
+---
+title: Trojan
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-in",
+
+  ... // Listen-felter
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "tls": {},
+  "fallback": {
+    "server": "127.0.0.1",
+    "server_port": 8080
+  },
+  "fallback_for_alpn": {
+    "http/1.1": {
+      "server": "127.0.0.1",
+      "server_port": 8081
+    }
+  },
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Listen-felter [#listen-fields]
+
+Se [Listen-felter](/configuration/shared/listen/) for detaljer.
+
+### Felter [#fields]
+
+#### users
+
+**Påkrævet**
+
+Trojan-brugere.
+
+#### tls
+
+TLS-konfiguration, se [TLS](/configuration/shared/tls/#inbound).
+
+#### fallback
+
+<Callout type="error">
+
+Der findes intet belæg for, at GFW opdager og blokerer Trojan-servere baseret på HTTP-svar, og det er en langt større signatur at åbne standardporten til HTTP/HTTPS på serveren.
+
+</Callout>
+
+Konfiguration af reserveserver. Deaktiveret, hvis `fallback` og `fallback_for_alpn` er tomme.
+
+#### fallback_for_alpn
+
+Konfiguration af reserveserver for angivet ALPN.
+
+Hvis feltet ikke er tomt, afvises TLS-fallback-forespørgsler med en ALPN, der ikke findes i denne tabel.
+
+#### multiplex
+
+Se [Multiplex](/configuration/shared/multiplex/#inbound) for detaljer.
+
+#### transport
+
+Konfiguration af V2Ray-transport, se [V2Ray-transport](/configuration/shared/v2ray-transport/).

@@ -1,0 +1,122 @@
+---
+title: TUIC
+---
+
+### 構造
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "2DD61D93-75D8-4DA4-AC0E-6AECE7EAC365",
+  "password": "hello",
+  "congestion_control": "cubic",
+  "udp_relay_mode": "native",
+  "udp_over_stream": false,
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "network": "tcp",
+  "tls": {},
+
+  ... // QUICフィールド
+
+  ... // ダイヤルフィールド
+}
+```
+
+### フィールド
+
+#### server
+
+**必須**
+
+サーバアドレス。
+
+#### server_port
+
+**必須**
+
+サーバポート。
+
+#### uuid
+
+**必須**
+
+TUICユーザのUUID。
+
+#### password
+
+TUICユーザのパスワード。
+
+#### congestion_control
+
+QUIC輻輳制御アルゴリズム。
+
+`cubic`、`new_reno`、`bbr`のいずれか。
+
+デフォルトでは`cubic`が使用されます。
+
+#### udp_relay_mode
+
+UDPパケットのリレーモード。
+
+| モード   | 説明                                                                    |
+|:-------|:-------------------------------------------------------------------------|
+| native | ネイティブなUDPの特性                                                      |
+| quic   | QUICストリームを使用したロスレスUDPリレー。追加のオーバーヘッドが発生します    |
+
+デフォルトでは`native`が使用されます。
+
+`udp_over_stream`と競合します。
+
+#### udp_over_stream
+
+これは[UDP over TCPプロトコル](/configuration/shared/udp-over-tcp/)のTUIC版で、TUICが提供していないQUICストリームベースのUDPリレーモードを提供するよう設計されています。
+アドオンプロトコルであるため、サーバとしてsing-box、またはこのプロトコルと互換性のある別のプログラムを使用する必要があります。
+
+このモードは適切なUDPプロキシのシナリオでは効果がなく、ストリーミングUDPトラフィック（基本的にはQUICストリーム）のリレーにのみ適用すべきです。
+
+`udp_relay_mode`と競合します。
+
+#### zero_rtt_handshake
+
+クライアント側で0-RTT QUIC接続ハンドシェイクを有効にします。  
+プロトコルは完全に多重化されているため、パフォーマンスへの影響は大きくありません。  
+
+<Callout type="warn">
+
+リプレイ攻撃に対して脆弱であるため、無効にすることを強く推奨します。
+[Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones)を参照してください。
+
+</Callout>
+
+#### heartbeat
+
+接続を維持するためにハートビートパケットを送信する間隔。
+
+デフォルトは`10s`です。
+
+#### network
+
+有効にするネットワーク。
+
+`tcp`または`udp`のいずれか。
+
+デフォルトでは両方が有効です。
+
+#### tls
+
+**必須**
+
+TLS設定。[TLS](/configuration/shared/tls/#アウトバウンド)を参照してください。
+
+### QUICフィールド
+
+詳細は[QUICフィールド](/configuration/shared/quic/)を参照してください。
+
+### ダイヤルフィールド
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/)を参照してください。

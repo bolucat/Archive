@@ -1,0 +1,74 @@
+---
+title: Trojan
+---
+
+### Структура [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-in",
+
+  ... // Поля прослушивания
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "tls": {},
+  "fallback": {
+    "server": "127.0.0.1",
+    "server_port": 8080
+  },
+  "fallback_for_alpn": {
+    "http/1.1": {
+      "server": "127.0.0.1",
+      "server_port": 8081
+    }
+  },
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Поля прослушивания [#listen-fields]
+
+Подробнее см. в разделе [Поля прослушивания](/configuration/shared/listen/).
+
+### Поля [#fields]
+
+#### users
+
+**Обязательно**
+
+Пользователи Trojan.
+
+#### tls
+
+Конфигурация TLS, см. [TLS](/configuration/shared/tls/#inbound).
+
+#### fallback
+
+<Callout type="error">
+
+Нет данных о том, что GFW обнаруживает и блокирует серверы Trojan по HTTP-ответам, а открытие стандартного порта http/s на сервере — гораздо более заметный признак.
+
+</Callout>
+
+Конфигурация резервного сервера. Отключено, если `fallback` и `fallback_for_alpn` пусты.
+
+#### fallback_for_alpn
+
+Конфигурация резервного сервера для указанных ALPN.
+
+Если задано, резервные TLS-запросы с ALPN, отсутствующим в этой таблице, отклоняются.
+
+#### multiplex
+
+Подробнее см. в разделе [Мультиплексирование](/configuration/shared/multiplex/#inbound).
+
+#### transport
+
+Конфигурация V2Ray Transport, см. [V2Ray Transport](/configuration/shared/v2ray-transport/).

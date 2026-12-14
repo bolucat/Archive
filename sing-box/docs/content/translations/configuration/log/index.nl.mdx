@@ -1,0 +1,35 @@
+---
+title: Logboek
+---
+
+### Structuur [#structure]
+
+```json
+{
+  "log": {
+    "disabled": false,
+    "level": "info",
+    "output": "box.log",
+    "timestamp": true
+  }
+}
+
+```
+
+### Velden [#fields]
+
+#### disabled
+
+Schakel logboekregistratie uit, geen uitvoer na het starten.
+
+#### level
+
+Logniveau. Een van: `trace` `debug` `info` `warn` `error` `fatal` `panic`.
+
+#### output
+
+Pad van het uitvoerbestand. Na inschakelen wordt het logboek niet meer naar de console geschreven.
+
+#### timestamp
+
+Voeg de tijd toe aan elke regel.

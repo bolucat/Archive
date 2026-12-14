@@ -1,0 +1,52 @@
+---
+title: Mixed
+---
+
+`mixed` 入站是 socks4、socks4a、socks5 和 http 伺服器。
+
+### 結構
+
+```json
+{
+  "type": "mixed",
+  "tag": "mixed-in",
+
+  ... // 監聽欄位
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "set_system_proxy": false
+}
+```
+
+### 監聽欄位
+
+參閱[監聽欄位](/configuration/shared/listen/)了解詳情。
+
+### 欄位
+
+#### users
+
+SOCKS 和 HTTP 用戶。
+
+如果為空，則不需要認證。
+
+#### set_system_proxy
+
+<Callout type="info">
+
+只支援 Linux、Android、Windows 和 macOS。
+
+</Callout>
+
+<Callout type="warn">
+
+如要在沒有權限的情況下於 Android 和 Apple 平台上運作，請改用 tun.platform.http_proxy。
+
+</Callout>
+
+啟動時自動設定系統代理，並在停止時自動清除。

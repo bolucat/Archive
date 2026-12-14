@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="Des de sing-box 1.15.0" />
+
+### Estructura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Camps [#fields]
+
+#### endpoint
+
+**Obligatori**
+
+L’etiqueta del [Punt final de client IKEv2](/configuration/endpoint/ikev2-client/).
+
+Només un servidor DNS IKEv2 pot utilitzar cada punt final de client.
+
+Les consultes DNS s’envien a través del punt final als servidors DNS enviats pel servidor IKEv2. Les consultes sota dominis split DNS rebuts ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) els utilitzen sempre.
+
+La configuració DNS rebuda no s’instal·la al sistema operatiu.
+
+#### accept_default_resolvers
+
+Utilitza els servidors DNS rebuts com a resolutors per defecte quan no es rebin dominis split DNS.
+
+En cas contrari, les consultes fora dels dominis split DNS rebuts retornen `NXDOMAIN`.
+
+#### accept_search_domain
+
+Quan s’activa, els dominis split DNS rebuts també s’utilitzen com a dominis de cerca: les consultes d’una sola etiqueta (per exemple, `intranet`) es tornen a provar amb cadascun fins que alguna es resolgui.
+
+Si totes les expansions retornen `NXDOMAIN`, la consulta original d’una sola etiqueta segueix el comportament normal del resolutor per defecte.
+
+### Exemple [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

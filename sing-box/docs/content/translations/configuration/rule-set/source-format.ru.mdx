@@ -1,0 +1,60 @@
+---
+title: Исходный формат
+---
+
+<Callout type="info" title="Изменения в sing-box 1.14.0">
+
+➕ версия `5`
+
+</Callout>
+
+<Callout type="info" title="Изменения в sing-box 1.13.0">
+
+➕ версия `4`
+
+</Callout>
+
+<Callout type="info" title="Изменения в sing-box 1.11.0">
+
+➕ версия `3`
+
+</Callout>
+
+<Callout type="info" title="Изменения в sing-box 1.10.0">
+
+➕ версия `2`
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### Компиляция [#compile]
+
+Используйте `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json`, чтобы скомпилировать исходный набор правил в двоичный.
+
+### Поля [#fields]
+
+#### version
+
+**Обязательно**
+
+Версия набора правил.
+
+* 1: sing-box 1.8.0: Начальная версия набора правил.
+* 2: sing-box 1.10.0: Оптимизировано потребление памяти правилами `domain_suffix` в двоичных наборах правил.
+* 3: sing-box 1.11.0: Добавлены элементы правил `network_type`, `network_is_expensive` и `network_is_constrained`.
+* 4: sing-box 1.13.0: Добавлены элементы правил `network_interface_address` и `default_interface_address`.
+* 5: sing-box 1.14.0: Добавлен элемент правила `package_name_regex`.
+
+#### rules
+
+**Обязательно**
+
+Список [автономных правил](/configuration/rule-set/headless-rule/).

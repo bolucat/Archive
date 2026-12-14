@@ -1,0 +1,336 @@
+---
+title: 규칙 동작
+---
+
+<Callout type="info" title="sing-box 1.13.0의 변경 사항">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0의 변경 사항">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0의 변경 사항">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## 최종 동작
+
+### route
+
+```json
+{
+  "action": "route", // 기본값
+  "outbound": "",
+ 
+  ... // route-options 필드
+}
+```
+
+`route`는 연결을 지정한 아웃바운드로 라우팅하는 기존 규칙의 동작을 이어받습니다.
+
+#### outbound
+
+**필수**
+
+대상 아웃바운드의 태그입니다.
+
+#### route-options 필드
+
+아래의 `route-options` 필드를 참조하십시오.
+
+### bypass
+
+<Callout type="info">
+
+`auto_redirect`가 활성화된 Linux에서만 지원됩니다.
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // route-options 필드
+}
+```
+
+`bypass`는 사전 매칭 단계에서 자동 리디렉션 연결에 대해 커널 수준에서 sing-box를 우회합니다.
+
+자동 리디렉션이 아닌 연결과 이미 설정된 연결의 경우, `outbound`가 지정되어 있으면 `route`와 동일하게 동작하고, 그렇지 않으면 규칙을 건너뜁니다.
+
+#### outbound
+
+대상 아웃바운드의 태그입니다.
+
+지정하지 않으면 규칙은 자동 리디렉션의 [사전 매칭](/configuration/shared/pre-match/)에서만 매칭되며 다른 상황에서는 건너뜁니다.
+
+#### route-options 필드
+
+아래의 `route-options` 필드를 참조하십시오.
+
+### reject
+
+<Callout type="info" title="sing-box 1.13.0의 변경 사항">
+
+`reject` 동작을 사용하여 ICMP 에코(ping) 요청을 거부(또는 직접 응답)할 수 있습니다.
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // 기본값
+  "no_drop": false
+}
+```
+
+`reject`는 연결을 거부합니다.
+
+`sniff` 동작이 아직 수행되지 않은 경우 지정한 방법으로 tun 연결을 거부합니다.
+
+tun이 아닌 연결과 이미 설정된 연결은 단순히 닫힙니다.
+
+#### method
+
+TCP 및 UDP 연결의 경우:
+
+- `default`: TCP 연결에는 TCP RST로, UDP 패킷에는 ICMP 포트 도달 불가로 응답합니다.
+- `drop`: 패킷을 폐기합니다.
+
+ICMP 에코 요청의 경우:
+
+- `default`: ICMP 호스트 도달 불가로 응답합니다.
+- `drop`: 패킷을 폐기합니다.
+- `reply`: ICMP 에코 응답으로 응답합니다.
+
+#### no_drop
+
+활성화하지 않으면 30초 내에 50회 트리거된 후 `method`가 일시적으로 `drop`으로 덮어쓰기됩니다.
+
+`method`가 drop으로 설정된 경우 사용할 수 없습니다.
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+`hijack-dns`는 DNS 요청을 가로채 sing-box DNS 모듈로 전달합니다.
+
+## 비최종 동작
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+`route-options`는 라우팅 옵션을 설정합니다.
+
+#### override_address
+
+연결 대상 주소를 재정의합니다.
+
+#### override_port
+
+연결 대상 포트를 재정의합니다.
+
+#### network_strategy
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/#network_strategy)를 참조하십시오.
+
+아웃바운드가 direct이고 `outbound.bind_interface`, `outbound.inet4_bind_address` 및 `outbound.inet6_bind_address`가 설정되지 않은 경우에만 적용됩니다.
+
+#### fallback_delay
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/#fallback_delay)를 참조하십시오.
+
+#### udp_disable_domain_unmapping
+
+활성화하면 도메인을 대상으로 하는 UDP 프록시 요청에 대해 매핑된 도메인 대신 원래 패킷 주소를 응답으로 보냅니다.
+
+이 옵션은 Surge처럼 도메인 주소가 포함된 UDP 패킷 수신을 지원하지 않는 클라이언트와의 호환성을 위해 사용됩니다.
+
+#### udp_connect
+
+활성화하면 수신 대기 대신 UDP 연결을 대상에 연결하려고 시도합니다.
+
+#### udp_timeout
+
+UDP 연결의 타임아웃입니다.
+
+인바운드의 UDP 타임아웃보다 큰 값을 설정해도 효과가 없습니다.
+
+프로토콜이 스니핑된 연결의 기본값:
+
+| 타임아웃 | 프로토콜             |
+|---------|----------------------|
+| `10s`   | `dns`, `ntp`, `stun` |
+| `30s`   | `quic`, `dtls`       |
+
+프로토콜이 스니핑되지 않은 경우 기본적으로 다음 포트를 해당 프로토콜로 인식합니다.
+
+| 포트 | 프로토콜 |
+|------|----------|
+| 53   | `dns`    |
+| 123  | `ntp`    |
+| 443  | `quic`   |
+| 3478 | `stun`   |
+
+#### tls_fragment
+
+방화벽을 우회하기 위해 TLS 핸드셰이크를 분할합니다.
+
+이 기능은 **평문 패킷 매칭**에 기반한 단순한 방화벽을 우회하기 위한 것이며, 실제 검열을 우회하는 데 사용해서는 안 됩니다.
+
+성능이 좋지 않으므로 먼저 `tls_record_fragment`를 시도하고, 차단된 것으로 알려진 서버 이름에만 적용하십시오.
+
+Linux, Apple 플랫폼 및 Windows(관리자 권한 필요)에서는 대기 시간을 자동으로 감지할 수 있습니다. 그 외의 경우에는 `tls_fragment_fallback_delay`로 지정한 고정 시간만큼 대기하는 방식으로 폴백합니다.
+
+또한 실제 대기 시간이 20ms 미만이면 대상이 로컬이거나 투명 프록시 뒤에 있는 것으로 간주되므로 역시 고정 시간 대기로 폴백합니다.
+
+#### tls_fragment_fallback_delay
+
+TLS 분할 시 대기 시간을 자동으로 결정할 수 없을 때 사용하는 폴백 값입니다.
+
+기본값은 `500ms`입니다.
+
+#### tls_record_fragment
+
+방화벽을 우회하기 위해 TLS 핸드셰이크를 여러 TLS 레코드로 분할합니다.
+
+#### tls_spoof
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+<Callout type="info">
+
+Linux, macOS 및 Windows에서만 지원되며 상승된 권한이 필요합니다.
+
+</Callout>
+
+특정 호스트 이름을 허용하는 SNI 필터링 미들박스를 속이기 위해 이 SNI를 담은 위조 TLS ClientHello를 실제 ClientHello 앞에 삽입합니다.
+
+자세한 내용과 필요한 권한은 아웃바운드 TLS [`spoof`](/configuration/shared/tls/#spoof)를 참조하십시오.
+
+#### tls_spoof_method
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+위조된 세그먼트가 실제 서버에서 거부되도록 하는 방법입니다. 허용되는 값의 전체 표와 플랫폼별 참고 사항은 아웃바운드 TLS [`spoof_method`](/configuration/shared/tls/#spoof_method)를 참조하십시오.
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+`sniff`는 연결에 대해 프로토콜 스니핑을 수행합니다.
+
+#### sniffer
+
+활성화할 스니퍼입니다.
+
+기본적으로 모든 스니퍼가 활성화됩니다.
+
+사용 가능한 프로토콜 값은 [프로토콜 스니핑](/configuration/route/sniff/)에서 확인할 수 있습니다.
+
+#### timeout
+
+스니핑 타임아웃입니다.
+
+기본값은 `300ms`입니다.
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+`resolve`는 요청 대상을 도메인에서 IP 주소로 확인합니다.
+
+#### server
+
+DNS 라우팅으로 선택하는 대신 사용할 DNS 서버 태그를 지정합니다.
+
+#### strategy
+
+DNS 확인 전략입니다. 사용 가능한 값: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+기본적으로 `dns.strategy`가 사용됩니다.
+
+#### disable_cache
+
+이 쿼리에서 캐시 사용 및 저장을 비활성화합니다.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+이 쿼리에서 낙관적 DNS 캐시를 비활성화합니다.
+
+#### rewrite_ttl
+
+DNS 응답의 TTL을 다시 씁니다.
+
+#### timeout
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+이 조회의 DNS 쿼리 타임아웃을 재정의합니다.
+
+`dns.timeout`을 재정의합니다.
+
+#### client_subnet
+
+기본적으로 지정한 IP 접두사를 포함하는 `edns0-subnet` OPT 추가 레코드를 모든 쿼리에 덧붙입니다.
+
+값이 접두사가 아닌 IP 주소인 경우 `/32` 또는 `/128`이 자동으로 추가됩니다.
+
+`dns.client_subnet`을 재정의합니다.

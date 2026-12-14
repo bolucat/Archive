@@ -112,9 +112,13 @@ func (s *ServerEndpoint) buildServerOptions(ctx context.Context, options option.
 	if err != nil {
 		return ikev2.ServerOptions{}, err
 	}
+	userAddressPools, err := option.BuildVPNAddressPools(options.Users, options.Address)
+	if err != nil {
+		return ikev2.ServerOptions{}, err
+	}
 	authentication := ikev2.ServerAuthenticationOptions{
 		ClientCertificateAuthority: clientCertificateAuthority,
-		Users: common.Map(options.Users, func(user auth.User) ikev2.User {
+		Users: common.Map(options.Users, func(user option.VPNServerUser) ikev2.User {
 			return ikev2.User{Username: user.Username, Password: user.Password}
 		}),
 	}
@@ -134,23 +138,24 @@ func (s *ServerEndpoint) buildServerOptions(ctx context.Context, options option.
 		routes = append(common.Map(options.AdvertiseRoutes, netip.Prefix.Masked), addressPools...)
 	}
 	return ikev2.ServerOptions{
-		Context:         ctx,
-		Logger:          s.logger,
-		Time:            ntp.TimeFuncFromContext(ctx),
-		LocalID:         options.LocalID,
-		Certificate:     certificate,
-		Key:             key,
-		Authentication:  authentication,
-		IKEProposals:    options.IKEProposals,
-		ESPProposals:    options.ESPProposals,
-		PostQuantum:     ikev2.PostQuantumKeyExchangeMode(options.PostQuantum),
-		MTU:             options.MTU,
-		AddressPools:    addressPools,
-		LocalAddress:    options.Address,
-		Routes:          routes,
-		DNS:             options.DNS,
-		SplitDNSDomains: options.SplitDNSDomains,
-		Timing:          buildTimingOptions(options.IKEv2ProtocolOptions),
+		Context:          ctx,
+		Logger:           s.logger,
+		Time:             ntp.TimeFuncFromContext(ctx),
+		LocalID:          options.LocalID,
+		Certificate:      certificate,
+		Key:              key,
+		Authentication:   authentication,
+		IKEProposals:     options.IKEProposals,
+		ESPProposals:     options.ESPProposals,
+		PostQuantum:      ikev2.PostQuantumKeyExchangeMode(options.PostQuantum),
+		MTU:              options.MTU,
+		AddressPools:     addressPools,
+		UserAddressPools: userAddressPools,
+		LocalAddress:     options.Address,
+		Routes:           routes,
+		DNS:              options.DNS,
+		SplitDNSDomains:  options.SplitDNSDomains,
+		Timing:           buildTimingOptions(options.IKEv2ProtocolOptions),
 		NewOutboundQueue: func(write func(buffers []*buf.Buffer)) ikev2.OutboundQueue {
 			return s.device.NewOutboundQueue(write)
 		},
@@ -277,7 +282,7 @@ func (s *ServerEndpoint) listenUDP(scope *adapter.Scope, port uint16) (net.Packe
 
 func (s *ServerEndpoint) readLoop(ctx context.Context) {
 	for {
-		packetBuffers, err := s.server.ReadDataPackets(ctx)
+		packets, err := s.server.ReadDataPacketsWithUsers(ctx)
 		if err != nil {
 			if E.IsClosedOrCanceled(err) || E.IsMulti(err, ikev2.ErrServerClosed) || ctx.Err() != nil {
 				return
@@ -285,14 +290,26 @@ func (s *ServerEndpoint) readLoop(ctx context.Context) {
 			s.logger.Error(E.Cause(err, "server terminated"))
 			return
 		}
-		err = s.device.WriteInboundBuffers(packetBuffers)
-		buf.ReleaseMulti(packetBuffers)
-		if err != nil {
-			if E.IsCanceled(err) || ctx.Err() != nil {
-				return
+		packetBuffers := common.Map(packets, func(packet ikev2.ServerDataBuffer) *buf.Buffer {
+			return packet.Buffer
+		})
+		for start := 0; start < len(packets); {
+			user := packets[start].Username
+			end := start + 1
+			for end < len(packets) && packets[end].Username == user {
+				end++
 			}
-			s.logger.Debug(E.Cause(err, "write packet to device"))
+			err = s.device.WriteInboundBuffersWithUser(packetBuffers[start:end], user)
+			if err != nil {
+				if E.IsCanceled(err) || ctx.Err() != nil {
+					buf.ReleaseMulti(packetBuffers)
+					return
+				}
+				s.logger.Debug(E.Cause(err, "write packet to device"))
+			}
+			start = end
 		}
+		buf.ReleaseMulti(packetBuffers)
 	}
 }
 
@@ -321,11 +338,19 @@ func (s *ServerEndpoint) DetachReturn(returnPath tun.Return) error {
 }
 
 func (s *ServerEndpoint) JudgeFlow(network uint8, source netip.AddrPort, destination netip.AddrPort, firstPacket []byte) tun.FlowVerdict {
-	return s.judgeFlow(s.ctx, s, s.localAddresses, network, source, destination, firstPacket)
+	return s.JudgeFlowWithUser("", network, source, destination, firstPacket)
+}
+
+func (s *ServerEndpoint) JudgeFlowWithUser(user string, network uint8, source netip.AddrPort, destination netip.AddrPort, firstPacket []byte) tun.FlowVerdict {
+	return s.judgeFlow(s.ctx, user, s.localAddresses, network, source, destination, firstPacket)
 }
 
 func (s *ServerEndpoint) NewDNSPacket(payload []byte, source M.Socksaddr, destination M.Socksaddr, writer N.PacketWriter) {
-	s.newDNSPacket(log.ContextWithNewID(s.ctx), s, payload, source, destination, writer)
+	s.NewDNSPacketWithUser("", payload, source, destination, writer)
+}
+
+func (s *ServerEndpoint) NewDNSPacketWithUser(user string, payload []byte, source M.Socksaddr, destination M.Socksaddr, writer N.PacketWriter) {
+	s.newDNSPacket(log.ContextWithNewID(s.ctx), user, payload, source, destination, writer)
 }
 
 func (s *ServerEndpoint) WritePackets(packets [][]byte) error {
@@ -357,11 +382,13 @@ func (s *ServerEndpoint) writePacketBuffersByDestination(packetBuffers []*buf.Bu
 }
 
 func (s *ServerEndpoint) NewConnectionEx(ctx context.Context, conn net.Conn, source M.Socksaddr, destination M.Socksaddr, onClose N.CloseHandlerFunc) {
-	s.newConnection(ctx, s, s.localAddresses, conn, source, destination, onClose)
+	user, _ := auth.UserFromContext[string](ctx)
+	s.newConnection(ctx, user, s.localAddresses, conn, source, destination, onClose)
 }
 
 func (s *ServerEndpoint) NewPacketConnectionEx(ctx context.Context, conn N.PacketConn, source M.Socksaddr, destination M.Socksaddr, onClose N.CloseHandlerFunc) {
-	s.newPacketConnection(ctx, s, s.localAddresses, conn, source, destination, onClose)
+	user, _ := auth.UserFromContext[string](ctx)
+	s.newPacketConnection(ctx, user, s.localAddresses, conn, source, destination, onClose)
 }
 
 func (s *ServerEndpoint) DialContext(ctx context.Context, network string, destination M.Socksaddr) (net.Conn, error) {

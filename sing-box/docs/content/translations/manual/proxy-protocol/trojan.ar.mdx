@@ -1,0 +1,201 @@
+---
+title: Trojan
+---
+
+Trojan هو وكيل TLS صيني الصنع الأكثر استخدامًا. ويمكن استخدامه في تركيبات متنوعة.
+
+| تركيبة البروتوكول والتطبيق              | المواصفات                                                            | يقاوم الكشف السلبي | يقاوم الاستكشاف النشط |
+|-----------------------------------------|----------------------------------------------------------------------|---------------------------|-----------------------|
+| الأصلي / trojan-gfw | [trojan-gfw.github.io](https://trojan-gfw.github.io/trojan/protocol) | ✅          | ✅      |
+| تطبيق Go الأساسي | /                                                                    | ⚠️          | ✅      |
+| مع ناقل V2Ray الخاص | لا يوجد تعريف رسمي                                                 | ⚠️          | ⚠️      |
+| مع تمكين uTLS | لا يوجد تعريف رسمي                                                 | ❓           | ✅      |
+
+## مولّد كلمات المرور [#password-generator]
+
+<PasswordGenerator />
+
+## مثال للخادم [#server-example]
+
+<Tabs items={["مع شهادة محلية", "مع ACME", "مع ACME وCloudflare API"]}>
+<Tab value="مع شهادة محلية">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="مع ACME">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="مع ACME وCloudflare API">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## مثال للعميل [#client-example]
+
+<Tabs items={["مع شهادة صالحة", "مع شهادة موقّعة ذاتيًا", "تجاهل التحقق من الشهادة"]}>
+<Tab value="مع شهادة صالحة">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="مع شهادة موقّعة ذاتيًا">
+
+<Callout type="info" title="تلميح">
+
+استخدم الأمر `sing-box merge` لدمج الإعدادات والشهادة في ملف واحد.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="تجاهل التحقق من الشهادة">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

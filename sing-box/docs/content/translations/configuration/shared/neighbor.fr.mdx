@@ -1,0 +1,49 @@
+---
+title: Résolution des voisins
+---
+
+Identifie les appareils du réseau local par adresse MAC et nom d’hôte à l’aide des éléments de règle
+[`source_mac_address`](/configuration/route/rule/#source_mac_address) et
+[`source_hostname`](/configuration/route/rule/#source_hostname).
+
+La résolution des voisins est activée automatiquement lorsque ces éléments de règle existent
+ou lorsqu’un [serveur DNS local](/configuration/dns/server/local/) définit
+[neighbor_domain](/configuration/dns/server/local/#neighbor_domain).
+Utilisez [`route.find_neighbor`](/configuration/route/#find_neighbor) pour l’activer de force pour la journalisation sans règles.
+
+## Linux
+
+Fonctionne nativement. Aucune configuration particulière n’est requise.
+
+La résolution des noms d’hôte nécessite les fichiers de baux DHCP,
+détectés automatiquement à partir des serveurs DHCP courants (dnsmasq, odhcpd, ISC dhcpd, Kea).
+Des chemins personnalisés peuvent être définis via [`route.dhcp_lease_files`](/configuration/route/#dhcp_lease_files).
+
+## Android
+
+<Callout type="info">
+
+Pris en charge uniquement dans les clients graphiques.
+
+</Callout>
+
+Nécessite Android 11 ou ultérieur et l’accès ROOT.
+
+Vous devez utiliser [VPNHotspot](https://github.com/Mygod/VPNHotspot) pour partager la connexion VPN.
+Les fonctionnalités intégrées à la ROM, comme « Utiliser le VPN pour les appareils connectés », peuvent partager le VPN,
+mais ne peuvent pas fournir l’adresse MAC ni le nom d’hôte.
+
+Réglez **IP Masquerade Mode** sur **None** dans les réglages de VPNHotspot.
+
+Seules les règles de routage et DNS sont prises en charge. Les routes d’inclusion et d’exclusion de TUN ne le sont pas.
+
+### Visibilité du nom d’hôte [#hostname-visibility]
+
+Le nom d’hôte n’est visible dans sing-box que s’il est visible dans VPNHotspot.
+Pour les appareils Apple, remplacez **Adresse Wi-Fi privée** **Rotative** par **Fixe** dans les réglages Wi-Fi
+du réseau connecté. Les appareils non Apple sont toujours visibles.
+
+## macOS
+
+Nécessite la version autonome (extension système macOS).
+La version App Store peut partager le VPN en tant que point d’accès, mais ne prend pas en charge la lecture de l’adresse MAC ni du nom d’hôte.

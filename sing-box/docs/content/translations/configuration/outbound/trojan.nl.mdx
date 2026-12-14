@@ -1,0 +1,66 @@
+---
+title: Trojan
+---
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "network": "tcp",
+  "tls": {},
+  "multiplex": {},
+  "transport": {},
+
+  ... // Verbindingsvelden
+}
+```
+
+### Velden [#fields]
+
+#### server
+
+**Vereist**
+
+Het serveradres.
+
+#### server_port
+
+**Vereist**
+
+De serverpoort.
+
+#### password
+
+**Vereist**
+
+Het Trojan-wachtwoord.
+
+#### network
+
+Ingeschakeld netwerk.
+
+Een van `tcp` `udp`.
+
+Standaard zijn beide ingeschakeld.
+
+#### tls
+
+TLS-configuratie, zie [TLS](/configuration/shared/tls/#outbound).
+
+#### multiplex
+
+Zie [Multiplex](/configuration/shared/multiplex/#outbound) voor meer informatie.
+
+#### transport
+
+Configuratie van het V2Ray-transport, zie [V2Ray-transport](/configuration/shared/v2ray-transport/).
+
+### Verbindingsvelden [#dial-fields]
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor meer informatie.

@@ -1,0 +1,60 @@
+---
+title: ShadowTLS
+---
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "tls": {},
+
+  ... // حقول الاتصال
+}
+```
+
+### الحقول [#fields]
+
+#### server
+
+**مطلوب**
+
+عنوان الخادم.
+
+#### server_port
+
+**مطلوب**
+
+منفذ الخادم.
+
+#### version
+
+إصدار بروتوكول ShadowTLS.
+
+| القيمة        | إصدار البروتوكول                                                                        |
+|---------------|-----------------------------------------------------------------------------------------|
+| `1` (افتراضي) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2`           | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3`           | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+تعيين كلمة المرور.
+
+متاح فقط في بروتوكول ShadowTLS بالإصدارين v2/v3.
+
+#### tls
+
+**مطلوب**
+
+إعدادات TLS، راجع [TLS](/configuration/shared/tls/#outbound).
+
+### حقول الاتصال [#dial-fields]
+
+راجع [حقول الاتصال](/configuration/shared/dial/) للتفاصيل.

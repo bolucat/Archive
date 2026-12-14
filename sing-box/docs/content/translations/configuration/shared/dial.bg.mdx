@@ -1,0 +1,295 @@
+---
+title: Полета за свързване
+---
+
+<Callout type="info" title="Промени във версия sing-box 1.14.0">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Промени във версия sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="Промени във версия sing-box 1.12.0">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Промени във версия sing-box 1.11.0">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // или {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // Остаряло
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+Можете да пропуснете означението за JSON масив [], когато съдържанието е само един елемент
+
+</Callout>
+
+### Полета [#fields]
+
+#### detour
+
+Етикетът на изходящата връзка от по-високо ниво.
+
+Ако е активирано, всички останали полета ще бъдат пренебрегнати.
+
+#### bind_interface
+
+Мрежовият интерфейс, към който да се извърши обвързването.
+
+#### inet4_bind_address
+
+IPv4 адресът, към който да се извърши обвързването.
+
+#### inet6_bind_address
+
+IPv6 адресът, към който да се извърши обвързването.
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+Поддържа се само на Linux.
+
+</Callout>
+
+Не резервира порт при обвързване с изходен адрес.
+
+Това позволява повторното използване на един и същи изходен порт за множество връзки, ако пълната четворка (изходен IP, изходен порт, целеви IP, целеви порт) остава уникална.
+
+#### routing_mark
+
+<Callout type="info">
+
+Поддържа се само на Linux.
+
+</Callout>
+
+Задава маркировка за маршрутизиране на netfilter.
+
+Поддържат се цели числа (напр. `1234`) и шестнадесетични низове (напр. `"0x1234"`).
+
+#### reuse_addr
+
+Използва повторно адреса на слушателя.
+
+#### netns
+
+<Callout type="info">
+
+Поддържа се само на Linux.
+
+</Callout>
+
+Задава мрежовото пространство от имена, име или път.
+
+От версия sing-box 1.14.0 може да се използва и етикетът на [мрежово пространство от имена](/configuration/network-namespace/).
+Препращането към мрежово пространство от имена от тип `unshare` трябва да се избягва.
+
+#### connect_timeout
+
+Време на изчакване при свързване във формата Duration на Go.
+
+Низът за продължителност представлява поредица от десетични числа с незадължителен знак,
+всяко с незадължителна дробна част и суфикс за мерна единица,
+като например „300ms“, „-1.5h“ или „2h45m“.
+Валидните единици за време са „ns“, „us“ (или „µs“), „ms“, „s“, „m“, „h“.
+
+#### tcp_fast_open
+
+Активира TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Изисква се Go 1.21.
+
+</Callout>
+
+Активира TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Деактивира TCP keep-alive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Стойността по подразбиране е променена от `10m` на `5m`.
+
+</Callout>
+
+Начален период на TCP keep-alive.
+
+По подразбиране се използва `5m`.
+
+#### tcp_keep_alive_interval
+
+Интервал на TCP keep-alive.
+
+По подразбиране се използва `75s`.
+
+#### udp_fragment
+
+Активира UDP фрагментация.
+
+#### domain_resolver
+
+<Callout type="warn">
+
+Елементите на DNS правила `outbound` са отхвърлени и ще бъдат премахнати във версия sing-box 1.14.0, затова от версия sing-box 1.14.0 този елемент е задължителен за изходящи връзки и крайни точки, използващи име на домейн в адреса на сървъра.
+
+</Callout>
+
+<Callout type="info">
+
+`domain_resolver` или `route.default_domain_resolver` не е задължително, когато е конфигуриран само един DNS сървър.
+
+</Callout>
+
+Задава резолвера на домейни, използван за разрешаване на имена на домейни.
+
+Тази опция използва същия формат като [действието на DNS правило route](/configuration/dns/rule_action/#route) без полето `action`.
+
+Директното задаване на тази опция на низ е еквивалентно на задаването на полето `server` на тази опция.
+
+| Изходящи връзки / крайни точки | Засегнати домейни        |
+|--------------------------------|--------------------------|
+| `direct`                       | Домейн в заявката        |
+| други                          | Домейн в адреса на сървъра, домейн на заявката за ECH конфигурация |
+
+#### network_strategy
+
+<Callout type="info">
+
+Поддържа се само в графичните клиенти за Android и платформите на Apple с активирано `auto_detect_interface`.
+
+</Callout>
+
+Стратегия за избор на мрежови интерфейси.
+
+Налични стойности:
+
+- `default` (по подразбиране): Свързва се последователно с мрежата по подразбиране или с мрежите, посочени в `network_type`.
+- `hybrid`: Свързва се едновременно с всички мрежи или с мрежите, посочени в `network_type`.
+- `fallback`: Свързва се едновременно с мрежата по подразбиране или с предпочитаните мрежи, посочени в `network_type`, и изпробва резервните мрежи при недостъпност или изтичане на времето.
+
+При `fallback`, когато предпочитаните интерфейси откажат или изтече времето за изчакване,
+системата влиза в 15-секундно състояние на бързо превключване (едновременно свързване с всички предпочитани и резервни мрежи)
+и излиза веднага щом предпочитаните мрежи се възстановят.
+
+В конфликт е с `bind_interface`, `inet4_bind_address` и `inet6_bind_address`.
+
+#### network_type
+
+<Callout type="info">
+
+Поддържа се само в графичните клиенти за Android и платформите на Apple с активирано `auto_detect_interface`.
+
+</Callout>
+
+Типове мрежи, използвани при мрежова стратегия `default` или `hybrid`, или
+предпочитани типове мрежи при мрежова стратегия `fallback`.
+
+Налични стойности: `wifi`, `cellular`, `ethernet`, `other`.
+
+По подразбиране се използва мрежата по подразбиране на устройството.
+
+#### fallback_network_type
+
+<Callout type="info">
+
+Поддържа се само в графичните клиенти за Android и платформите на Apple с активирано `auto_detect_interface`.
+
+</Callout>
+
+Резервни типове мрежи, когато предпочитаните мрежи са недостъпни или изтече времето при използване на мрежовата стратегия `fallback`.
+
+По подразбиране се използват всички останали мрежи освен предпочитаните.
+
+#### fallback_delay
+
+<Callout type="info">
+
+Поддържа се само в графичните клиенти за Android и платформите на Apple с активирано `auto_detect_interface`.
+
+</Callout>
+
+Времето за изчакване преди стартиране на връзка за бързо превключване по RFC 6555.
+
+При `domain_strategy` това е времето за изчакване връзката да успее, преди да се приеме,
+че IPv4/IPv6 е конфигуриран неправилно, и да се премине към другия тип адреси.
+
+При `network_strategy` това е времето за изчакване връзката да успее, преди да се премине
+към други интерфейси.
+
+Има ефект само когато е зададено `domain_strategy` или `network_strategy`.
+
+По подразбиране се използва `300ms`.
+
+#### domain_strategy
+
+<Callout type="error" title="Отхвърлено във версия sing-box 1.12.0">
+
+`domain_strategy` е отхвърлено и ще бъде премахнато във версия sing-box 1.14.0; вижте [Миграция](/migration/#migrate-outbound-domain-strategy-option-to-domain-resolver).
+
+</Callout>
+
+Налични стойности: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Ако е зададено, заявеното име на домейн ще бъде разрешено до IP адрес преди свързване.
+
+| Изходяща връзка | Засегнати домейни        |
+|-----------------|--------------------------|
+| `direct`        | Домейн в заявката        |
+| други           | Домейн в адреса на сървъра |

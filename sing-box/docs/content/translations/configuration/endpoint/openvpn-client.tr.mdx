@@ -1,0 +1,697 @@
+---
+title: OpenVPN İstemcisi
+---
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+<Callout type="info" title="sing-box 1.15.0 sürümündeki değişiklikler">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+## Yapı [#structure]
+
+```json
+{
+  "type": "openvpn-client",
+  "tag": "ovpn-client",
+
+  "mode": "tls",
+  "server": "127.0.0.1",
+  "server_port": 1194,
+  "servers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1194,
+      "network": "udp"
+    }
+  ],
+  "remote_random": false,
+  "network": "udp",
+  "address": [],
+  "peer_address": "",
+  "peer_address_ipv6": "",
+  "topology": "",
+  "username": "",
+  "password": "",
+  "auth_retry": "none",
+  "static_challenge": "",
+  "static_challenge_echo": false,
+  "static_key": [],
+  "static_key_path": "",
+  "key_direction": "",
+  "tls": {
+    "server_name": "",
+    "server_name_type": "name",
+    "certificate": [],
+    "certificate_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": "",
+    "peer_fingerprint": [],
+    "crl_path": "",
+    "remote_certificate_ku": [],
+    "remote_certificate_eku": "",
+    "remote_certificate_tls": "",
+    "certificate_profile": "",
+    "ns_certificate_type": "",
+    "version_min": "1.2",
+    "version_max": "",
+    "cipher": "",
+    "groups": "",
+    "control_wrap": {
+      "type": "",
+      "key": [],
+      "key_path": "",
+      "direction": ""
+    }
+  },
+  "cipher": "",
+  "data_ciphers": [],
+  "data_ciphers_fallback": "",
+  "auth": "",
+  "mss_fix": 0,
+  "mss_fix_disabled": false,
+  "mss_fix_mode": "",
+  "fragment": 0,
+  "replay_window": 0,
+  "replay_window_time": "",
+  "compression": "",
+  "compression_lzo": "",
+  "allow_compression": "no",
+  "route_no_pull": false,
+  "pull_filters": [
+    {
+      "action": "ignore",
+      "text": "route "
+    }
+  ],
+  "routes": [],
+  "route_gateway": "",
+  "route_metric": 0,
+  "redirect_gateway": false,
+  "redirect_gateway_flags": [],
+  "redirect_private": false,
+  "block_ipv6": false,
+  "ping_interval": "",
+  "ping_restart": "",
+  "ping_restart_disabled": false,
+  "renegotiate_interval": "",
+  "renegotiate_disabled": false,
+  "renegotiate_bytes": 0,
+  "renegotiate_packets": 0,
+  "tls_timeout": "",
+  "handshake_window": "",
+  "explicit_exit_notify": 0,
+  "system": false,
+  "name": "",
+  "mtu": 1500,
+  "on_demand": false,
+
+  ... // UDP NAT alanları
+
+  ... // Dial alanları
+}
+```
+
+<Callout type="info">
+
+İçerik yalnızca tek bir öğeden oluşuyorsa JSON dizisi [] işaretini kullanmayabilirsiniz.
+
+</Callout>
+
+## Alanlar [#fields]
+
+### mode
+
+OpenVPN oturum modu: `tls` veya `static_key`.
+
+Varsayılan olarak `tls` kullanılır.
+
+`static_key`, TLS denetim kanalı ve ileri gizliliği olmayan kullanımdan kaldırılmış bir OpenVPN modudur.
+
+### server
+
+OpenVPN sunucu adresi.
+
+`server` veya `servers` alanlarından biri zorunludur.
+
+`servers` ile çakışır.
+
+### server_port
+
+OpenVPN sunucu bağlantı noktası.
+
+`server` ayarlandığında zorunludur.
+
+### servers
+
+OpenVPN sunucularının listesi.
+
+İstemci sunucuları sırayla dener ve bağlantı başarısız olduğunda sonraki sunucuya geçer.
+
+`server` veya `servers` alanlarından biri zorunludur.
+
+`server` ile çakışır.
+
+### servers.server
+
+**Zorunlu**
+
+OpenVPN sunucu adresi.
+
+### servers.server_port
+
+**Zorunlu**
+
+OpenVPN sunucu bağlantı noktası.
+
+### servers.network
+
+Bu sunucu için OpenVPN aktarım ağı: `udp` veya `tcp`.
+
+Varsayılan olarak üst düzey `network` değeri kullanılır.
+
+### remote_random
+
+Bağlanmadan önce `servers` sırasını rastgele karıştırır.
+
+Varsayılan olarak devre dışıdır.
+
+### network
+
+Varsayılan OpenVPN aktarım ağı: `udp` veya `tcp`.
+
+Varsayılan olarak `udp` kullanılır.
+
+Bu değer `server` ve kendi `network` alanı olmayan `servers` girdileri için geçerlidir.
+
+### address
+
+Yerel IPv4 ve IPv6 tünel önekleri.
+
+`static_key` modunda en az bir adres zorunludur. TLS modunda bu adresler isteğe bağlıdır ve sunucudan çekilen adreslerle değiştirilebilir.
+
+### peer_address
+
+IPv4 tünel eş adresi ve VPN ağ geçidi.
+
+`static_key` modunda bir IPv4 `address` yapılandırıldığında zorunludur.
+
+### peer_address_ipv6
+
+IPv6 tünel eş adresi ve VPN ağ geçidi.
+
+`static_key` modunda bir IPv6 `address` yapılandırıldığında zorunludur.
+
+### topology
+
+Tünel topolojisi: `net30`, `p2p` veya `subnet`.
+
+TLS modunda boş bırakıldığında sunucudan çekilen topoloji kullanılır.
+
+### username
+
+OpenVPN kullanıcı adı/parola kimlik doğrulaması için kullanıcı adı.
+
+Yalnızca TLS modunda kullanılabilir.
+
+### password
+
+OpenVPN kullanıcı adı/parola kimlik doğrulaması için parola.
+
+### auth_retry
+
+Kullanıcı adı/parola kimlik doğrulaması başarısız olduktan sonraki davranış: `none`, `nointeract` veya `interact`.
+
+Varsayılan olarak `none` kullanılır ve kalıcı kimlik doğrulama hatasını kesin hata olarak değerlendirir.
+
+`nointeract` ve `interact` kimlik doğrulamanın yeniden denenmesine izin verir.
+
+### static_challenge
+
+Kimlik doğrulama yanıtı istenirken gösterilen statik sınama metni.
+
+### static_challenge_echo
+
+Statik sınama yanıtını düz metin olarak gösterir.
+
+### static_key
+
+OpenVPN statik anahtar içeriği.
+
+`static_key` modunda zorunludur.
+
+`static_key_path` ile çakışır.
+
+### static_key_path
+
+OpenVPN statik anahtar yolu.
+
+`static_key` ayarlı değilse `static_key` modunda zorunludur.
+
+`static_key` ile çakışır.
+
+### key_direction
+
+Statik anahtar yönü: `server` veya `client`.
+
+Boşsa anahtar çift yönlü kullanılır. Yalnızca `static_key` modunda kullanılabilir.
+
+### tls
+
+TLS modunda zorunludur.
+
+OpenVPN denetim kanalı TLS yapılandırması.
+
+### tls.server_name
+
+Beklenen sunucu sertifikası adı.
+
+Boşsa sertifika adı doğrulaması devre dışıdır.
+
+### tls.server_name_type
+
+`tls.server_name` ile eşleştirilen sertifika alanı: `subject`, `name` veya `name-prefix`.
+
+`tls.server_name` ayarlandığında varsayılan olarak `name` kullanılır.
+
+`subject` tam sertifika konusunu, `name` tam ortak adı (Common Name) ve `name-prefix` ortak ad önekini eşleştirir.
+
+### tls.certificate
+
+Güvenilen CA sertifikası içeriği.
+
+`tls.certificate`, `tls.certificate_path` veya `tls.peer_fingerprint` alanlarından biri zorunludur.
+
+`tls.certificate_path` ile çakışır.
+
+### tls.certificate_path
+
+Güvenilen CA sertifikası yolu.
+
+`tls.certificate`, `tls.certificate_path` veya `tls.peer_fingerprint` alanlarından biri zorunludur.
+
+`tls.certificate` ile çakışır.
+
+### tls.client_certificate
+
+İstemci sertifikası içeriği.
+
+`tls.client_certificate_path` ile çakışır.
+
+### tls.client_certificate_path
+
+İstemci sertifikası yolu.
+
+`tls.client_certificate` ile çakışır.
+
+### tls.client_key
+
+İstemci özel anahtarı içeriği.
+
+`tls.client_key_path` ile çakışır.
+
+### tls.client_key_path
+
+İstemci özel anahtarı yolu.
+
+`tls.client_key` ile çakışır.
+
+İstemci sertifikası ve anahtarının her ikisi de ayarlı veya her ikisi de boş olmalıdır.
+
+### tls.peer_fingerprint
+
+Sunucu yaprak (leaf) sertifikasının izin verilen SHA-256 parmak izleri.
+
+Her parmak izi ayırıcı olmadan 64 küçük harfli onaltılık karakter olmalıdır.
+
+### tls.crl_path
+
+İptal edilen sunucu sertifikalarını reddetmek için PEM veya DER sertifika iptal listesi (CRL) yolu.
+
+Varsayılan olarak devre dışıdır.
+
+### tls.remote_certificate_ku
+
+OpenVPN `remote-cert-ku` biçiminde onaltılık değerler olarak yazılan zorunlu sunucu sertifikası anahtar kullanımı maskeleri.
+
+Sertifika yapılandırılan maskelerden en az birindeki tüm bitleri içermelidir.
+
+Varsayılan olarak devre dışıdır.
+
+### tls.remote_certificate_eku
+
+Zorunlu sunucu sertifikası genişletilmiş anahtar kullanımı (extended key usage).
+
+OpenSSL adları, nesne tanımlayıcıları (OID) ve `server` ile `client` takma adları kabul edilir.
+
+Ayarlandığında bu alan varsayılan `tls.remote_certificate_tls` denetiminin yerini alır.
+
+Açıkça yapılandırılmış `tls.remote_certificate_tls` ile çakışır.
+
+### tls.remote_certificate_tls
+
+Eş sertifikası amaç denetimi: `server`, `client` veya `none`.
+
+Varsayılan olarak `server` kullanılır.
+
+`none` sertifika amaç denetimini devre dışı bırakır.
+
+`tls.remote_certificate_eku` ile çakışır.
+
+### tls.certificate_profile
+
+Sertifika profili: `insecure`, `legacy`, `preferred` veya `suiteb`.
+
+Varsayılan olarak `legacy` kullanılır.
+
+`insecure`, yükseltilemeyen eşlerle uyumluluk için MD5 ve SHA-1 imzalı sertifika zincirlerini ve daha küçük eski anahtarları kabul eder. Yalnızca eş yükseltilemiyorsa kullanın. `legacy` SHA-1’i kabul eder ancak MD5 imzalarını reddeder; `preferred` daha güçlü imzalar ve anahtarlar gerektirir.
+
+`suiteb` seçildiğinde `tls.cipher` boşsa TLS 1.2 şifre listesi varsayılan olarak Suite B ECDHE-ECDSA AES-GCM paketlerine, `tls.groups` boşsa TLS grupları varsayılan olarak `secp256r1` ve `secp384r1` değerlerine ayarlanır.
+
+### tls.ns_certificate_type
+
+Kullanımdan kaldırılmış Netscape sertifika türü denetimi: `server` veya `client`.
+
+Varsayılan olarak devre dışıdır. Bunun yerine `tls.remote_certificate_tls` kullanın.
+
+### tls.version_min
+
+En düşük TLS sürümü: `1.0`, `1.1`, `1.2` veya `1.3`.
+
+Varsayılan olarak `1.2` kullanılır.
+
+### tls.version_max
+
+En yüksek TLS sürümü: `1.0`, `1.1`, `1.2` veya `1.3`.
+
+Varsayılan olarak desteklenen en yüksek sürüm kullanılır.
+
+Değer `tls.version_min` değerinden düşük olamaz.
+
+### tls.cipher
+
+TLS 1.2 ve öncesi için izin verilen iki nokta üst üste ile ayrılmış OpenSSL veya IANA şifre paketi adları; örneğin `ECDHE-ECDSA-AES256-GCM-SHA384` veya `TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384`. Liste sırası yok sayılır.
+
+Boşsa varsayılan TLS şifre paketleri kullanılır.
+
+### tls.groups
+
+İki nokta üst üste ile ayrılmış TLS anahtar değişimi grupları. Liste sırası yok sayılır.
+
+Desteklenen gruplar yaygın OpenSSL ve NIST takma adlarıyla birlikte `X25519`, `X25519MLKEM768`, `secp256r1`, `secp384r1` ve `secp521r1` şeklindedir. Adlar büyük/küçük harfe duyarlı değildir.
+
+Boşsa varsayılan TLS grupları kullanılır.
+
+### tls.control_wrap
+
+OpenVPN denetim kanalı sarmalaması.
+
+OpenVPN `tls-auth`, `tls-crypt` ve `tls-crypt-v2` ile eşdeğerdir.
+
+Boşsa devre dışıdır.
+
+### tls.control_wrap.type
+
+Denetim kanalı sarmalama türü: `tls_auth`, `tls_crypt` veya `tls_crypt_v2`.
+
+### tls.control_wrap.key
+
+Denetim kanalı sarmalama anahtarı içeriği.
+
+`tls.control_wrap.key_path` ile çakışır.
+
+### tls.control_wrap.key_path
+
+Denetim kanalı sarmalama anahtarı yolu.
+
+`tls.control_wrap.key` ile çakışır.
+
+### tls.control_wrap.direction
+
+`tls-auth` anahtar yönü: `server` veya `client`.
+
+Yalnızca `tls.control_wrap.type` değeri `tls_auth` olduğunda kullanılabilir. Boşsa anahtar çift yönlü kullanılır.
+
+### cipher
+
+`static_key` modunda kullanılan veri kanalı şifresi.
+
+Boşsa üst akış statik anahtar varsayılanı olan `BF-CBC` kullanılır. Statik anahtar şifreleri `BF-CBC`, `CAST5-CBC`, `DES-CBC`, `DES-EDE-CBC`, `DES-EDE3-CBC`, AES-CBC, ARIA-CBC ve Camellia-CBC ailelerini, `SEED-CBC`, `SM4-CBC` ve `NONE` değerlerini içerir.
+
+Yalnızca `static_key` modunda kullanılabilir.
+
+### data_ciphers
+
+İzin verilen OpenVPN veri kanalı şifreleri.
+
+Yalnızca TLS modunda kullanılabilir.
+
+Varsayılan olarak `AES-256-GCM`, `AES-128-GCM` ve `CHACHA20-POLY1305` kullanılır.
+
+AES-GCM ailesi `AES-192-GCM` şifresini de içerir. Korunan şifreler AES, ARIA, Camellia, DES, Blowfish ve CAST5’in CBC, CFB ve OFB biçimlerini, SEED ve SM4’ün CBC, CFB ve OFB biçimlerini ve `NONE` değerini içerir. CFB ve OFB yalnızca TLS modunda kullanılabilir.
+
+### data_ciphers_fallback
+
+Şifre anlaşmasını desteklemeyen eşler için veri kanalı şifresi.
+
+Varsayılan olarak devre dışıdır.
+
+Yalnızca TLS modunda kullanılabilir.
+
+### auth
+
+OpenVPN veri kanalı kimlik doğrulama özeti (digest).
+
+Varsayılan olarak `SHA1` kullanılır. Yalnızca AEAD olmayan veri şifreleri ve `tls_auth` için geçerlidir.
+
+### mss_fix
+
+Tünelden gönderilen TCP bağlantılarının MSS değerini sınırlamak (clamp) için kullanılan en büyük OpenVPN UDP paket büyüklüğü.
+
+Boşsa üst akış OpenVPN varsayılanı kullanılır: yapılandırılmışsa `fragment`, aksi hâlde varsayılan tünel MTU’su için `1492` veya yapılandırılan tünel MTU’su.
+
+### mss_fix_disabled
+
+Varsayılan sınırlama dâhil MSS sınırlamasını devre dışı bırakır.
+
+`mss_fix` ve `mss_fix_mode` ile çakışır.
+
+### mss_fix_mode
+
+Açıkça ayarlanmış bir `mss_fix` için OpenVPN MSS hesaplama modu: `mtu` veya `fixed`.
+
+Boş değer normal OpenVPN kapsülleme duyarlı hesaplamayı kullanır. `mtu` dış IP ve UDP/TCP aktarım üst bilgilerini de hesaba katar. `fixed` ise `mss_fix` değerini iç IPv4 paket büyüklüğü olarak ele alır.
+
+`mss_fix` gerektirir.
+
+### fragment
+
+OpenVPN veri kanalı parçalaması için kullanılan en büyük OpenVPN UDP paket büyüklüğü.
+
+`0` olduğunda devre dışıdır. Sıfır olmayan değer en az `68` olmalıdır.
+
+TCP aktarımıyla çakışır.
+
+### replay_window
+
+UDP veri kanalı yeniden oynatma (replay) pencere boyutu. Varsayılan olarak `64` kullanılır. En büyük değer `65536`’dır.
+
+### replay_window_time
+
+UDP veri kanalı yeniden oynatma pencere süresi. Varsayılan olarak `15s` kullanılır ve en fazla `10m` olabilir.
+
+Değer tam saniye cinsinden olmalıdır.
+
+### compression
+
+OpenVPN `compress` çerçeveleme modu: `none`, `no`, `lz4`, `lz4-v2`, `stub`, `stub-v2`, `disabled` veya `off`.
+
+Varsayılan olarak devre dışıdır.
+
+### compression_lzo
+
+OpenVPN `comp-lzo` modu: `none`, `no`, `yes`, `adaptive`, `asym`, `disabled` veya `off`.
+
+Varsayılan olarak devre dışıdır.
+
+### allow_compression
+
+Sunucu tarafından gönderilen sıkıştırma politikası: `no`, `asym` veya `yes`.
+
+Varsayılan olarak `no` kullanılır ve yalnızca sıkıştırma stub çerçevelemesine izin verir. `asym` sunucudan gelen sıkıştırılmış paketleri kabul eder ancak giden paketleri sıkıştırmaz. `yes`, `asym` için eski bir takma addır.
+
+`no` olarak ayarlandığında `compression` veya `compression_lzo` tarafından etkinleştirilen stub dışı sıkıştırmayla çakışır.
+
+### route_no_pull
+
+Sunucu tarafından gönderilen yönlendirmeleri, DNS ve DHCP ayarlarını, yönlendirme metriklerini, `redirect-gateway`, `redirect-private`, `block-ipv6` ve `block-outside-dns` seçeneklerini yok sayar.
+
+Varsayılan olarak devre dışıdır.
+
+### pull_filters
+
+Sunucu tarafından gönderilen seçenekler için sıralı filtreler.
+
+`text` değeri tam gönderilen seçeneğin büyük/küçük harfe duyarlı öneki olan ilk filtre uygulanır. Hiçbir filtreyle eşleşmeyen seçenekler kabul edilir.
+
+### pull_filters.action
+
+**Zorunlu**
+
+Filtre eylemi: `accept`, `ignore` veya `reject`.
+
+`accept` seçeneği uygular, `ignore` yok sayar ve `reject` bağlantıyı sonlandırır.
+
+### pull_filters.text
+
+**Zorunlu**
+
+Gönderilen seçenek adı ve değeriyle eşleştirilecek büyük/küçük harfe duyarlı önek.
+
+Örneğin `route `, `route-gateway` seçeneğiyle eşleşmeden gönderilen IPv4 yönlendirme seçenekleriyle eşleşir.
+
+### routes
+
+Bu OpenVPN uç noktası için sing-box yönlendirmesi tarafından tercih edilen IPv4 ve IPv6 önekleri.
+
+Bu yönlendirmeler sunucudan kabul edilen yönlendirmelere ek olarak kullanılır.
+
+### route_gateway
+
+OpenVPN uç noktası üzerinden yönlendirmeler için IPv4 ağ geçidi.
+
+Boşsa sunucudan alınan VPN ağ geçidi kullanılır.
+
+### route_metric
+
+OpenVPN uç noktası üzerinden yönlendirmeler için varsayılan metrik.
+
+`0` olduğunda platform varsayılanı kullanılır.
+
+### redirect_gateway
+
+sing-box yönlendirmesinde tüm IPv4 hedefleri için OpenVPN uç noktasını tercih eder.
+
+Varsayılan olarak devre dışıdır.
+
+### redirect_gateway_flags
+
+OpenVPN `redirect-gateway` bayrakları.
+
+`!ipv4` IPv4 tercihini devre dışı bırakır, `def1` bunu iki `/1` önekiyle temsil eder ve `ipv6` üst akışa özgü IPv6 öneklerini de tercih eder. `local`, `autolocal`, `bypass-dhcp` ve `bypass-dns` etkisizdir. `block-local` desteklenmez.
+
+Varsayılan olarak boştur.
+
+### redirect_private
+
+Varsayılan yönlendirme tercihi eklemeden `redirect_gateway_flags` bayraklarını kabul eder.
+
+Varsayılan olarak devre dışıdır.
+
+### block_ipv6
+
+IPv6 trafiğini VPN üzerinden göndermek yerine yerel olarak reddeder.
+
+Varsayılan olarak devre dışıdır.
+
+### ping_interval
+
+Sunucuya paket gönderilmediğinde istemcinin veri kanalı ping’i göndermesinden önceki aralık.
+
+Sunucu tarafından gönderilen bir OpenVPN `ping` değeri bu değeri geçersiz kılar.
+
+Değer tam saniye cinsinden olmalıdır.
+
+Varsayılan olarak devre dışıdır.
+
+### ping_restart
+
+Paket alınmadan geçen ve sonrasında istemcinin sunucuya yeniden bağlandığı süre.
+
+Sunucu tarafından gönderilen bir OpenVPN `ping-restart` değeri bu değeri geçersiz kılar.
+
+Değer tam saniye cinsinden olmalıdır.
+
+Boşsa pull etkin UDP bağlantıları için sunucu başka bir değer gönderene kadar `120s` kullanılır. TCP için varsayılan alma zaman aşımı kullanılmaz.
+
+### ping_restart_disabled
+
+Başlangıç `120s` UDP pull zaman aşımını ve yerel olarak yapılandırılmış tüm ping-restart zaman aşımlarını devre dışı bırakır.
+
+`ping_restart` ile çakışır.
+
+### renegotiate_interval
+
+OpenVPN TLS yeniden anlaşma aralığı.
+
+Boşsa OpenVPN varsayılanı `1h` kullanılır.
+
+### renegotiate_disabled
+
+Varsayılan aralık dâhil zaman tabanlı TLS yeniden anlaşmasını devre dışı bırakır.
+
+`renegotiate_interval` ile çakışır.
+
+### renegotiate_bytes
+
+Bu kadar bayttan sonra veri kanalı anahtarlarını yeniden anlaşır. `0`, şifreye bağlı OpenVPN varsayılanını kullanır.
+
+### renegotiate_packets
+
+Bu kadar paketten sonra veri kanalı anahtarlarını yeniden anlaşır. `0`, şifreye bağlı OpenVPN varsayılanını kullanır.
+
+### tls_timeout
+
+TLS denetim paketleri için başlangıç yeniden iletim zaman aşımı. Boşsa OpenVPN varsayılanı `2s` kullanılır.
+
+### handshake_window
+
+İlk TLS el sıkışması ve her yeniden anlaşma için izin verilen en uzun süre. Boşsa OpenVPN varsayılanı `1m` kullanılır.
+
+### explicit_exit_notify
+
+UDP bağlantısı kapatılırken gönderilen OpenVPN çıkış bildirimlerinin sayısı.
+
+Bildirimler birer saniye arayla gönderilir. `0` olduğunda devre dışıdır.
+
+### system
+
+Sistem arayüzünü kullanır.
+
+Ayrıcalık gerektirir ve mevcut sistem arayüzleriyle çakışmamalıdır.
+
+Devre dışı bırakılırsa sing-box dahili ağ yığınını kullanır.
+
+### name
+
+Sistem arayüzü için özel arayüz adı.
+
+Varsayılan olarak otomatik oluşturulan bir `ovpn` arayüz adı kullanılır.
+
+### mtu
+
+OpenVPN arayüz MTU değeri.
+
+Boşsa sunucu tarafından gönderilen bir MTU alınana kadar `1500` kullanılır.
+
+### on_demand
+
+<Callout type="info" title="sing-box 1.15.0 sürümünden itibaren" />
+
+Gerektiğinde uç nokta bağlantısının kesilmesine izin verir.
+
+## UDP NAT alanları [#udp-nat-fields]
+
+Ayrıntılar için [UDP NAT alanları](/configuration/shared/udp-nat/) bölümüne bakın.
+
+## Dial alanları [#dial-fields]
+
+Ayrıntılar için [Dial alanları](/configuration/shared/dial/) bölümüne bakın.
+
+## Etkileşimli kimlik doğrulama [#interactive-authentication]
+
+Uç noktada kimlik doğrulaması yapmak ve uç noktayı yönetmek için sing-box kontrol panelinde veya herhangi bir sing-box grafik istemcisinde `Araçlar` > `Uç noktalar` menüsünü kullanın.

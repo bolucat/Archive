@@ -1,0 +1,44 @@
+---
+title: JSON Schema
+---
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+sing-box zagotavlja JSON Schema Draft 2020-12 za konfiguracijske datoteke.
+Združljivi urejevalniki ga lahko uporabijo za samodejno dopolnjevanje in preverjanje veljavnosti.
+
+### Struktura [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json"
+}
+```
+
+### Polja [#fields]
+
+#### $schema
+
+URI sheme, ki ga uporabljajo združljivi urejevalniki.
+
+Shema, objavljena s to dokumentacijo, je na voljo na naslovu
+[sing-box.sagernet.org/schema.json](https://sing-box.sagernet.org/schema.json).
+
+### Ustvarjanje [#generate]
+
+Za ustvarjanje sheme, ki ustreza nameščeni binarni datoteki, uporabite naslednji ukaz:
+
+```bash
+sing-box schema -o schema.json
+```
+
+Brez možnosti `--output` se shema zapiše na standardni izhod.
+Ustvarjena shema odraža funkcije, vključene v trenutno gradnjo.
+
+Na lokalno shemo se lahko nato sklicujete iz konfiguracijske datoteke:
+
+```json
+{
+  "$schema": "./schema.json"
+}
+```

@@ -1,0 +1,295 @@
+---
+title: Polja za povezivanje
+---
+
+<Callout type="info" title="Promjene u verziji sing-box 1.14.0">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.12.0">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.11.0">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // ili {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // Zastarjelo
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+Oznaku JSON polja [] možete izostaviti kada sadržaj ima samo jednu stavku
+
+</Callout>
+
+### Polja [#fields]
+
+#### detour
+
+Oznaka uzlazne odlazne veze.
+
+Ako je omogućeno, sva ostala polja bit će zanemarena.
+
+#### bind_interface
+
+Mrežno sučelje za povezivanje.
+
+#### inet4_bind_address
+
+IPv4 adresa za povezivanje.
+
+#### inet6_bind_address
+
+IPv6 adresa za povezivanje.
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+Podržano samo na sustavu Linux.
+
+</Callout>
+
+Ne rezervira port pri povezivanju s izvornom adresom.
+
+Time se omogućuje ponovna upotreba istog izvornog porta za više veza ako cijela četvorka (izvorni IP, izvorni port, odredišni IP, odredišni port) ostaje jedinstvena.
+
+#### routing_mark
+
+<Callout type="info">
+
+Podržano samo na sustavu Linux.
+
+</Callout>
+
+Postavlja netfilter oznaku usmjeravanja.
+
+Podržani su cijeli brojevi (npr. `1234`) i heksadekadski znakovni nizovi (npr. `"0x1234"`).
+
+#### reuse_addr
+
+Ponovno koristi adresu slušatelja.
+
+#### netns
+
+<Callout type="info">
+
+Podržano samo na sustavu Linux.
+
+</Callout>
+
+Postavlja mrežni prostor imena, naziv ili putanju.
+
+Od verzije sing-box 1.14.0 može se koristiti i oznaka [mrežnog prostora imena](/configuration/network-namespace/).
+Upućivanje na mrežni prostor imena vrste `unshare` treba izbjegavati.
+
+#### connect_timeout
+
+Vremensko ograničenje povezivanja u formatu Duration jezika Go.
+
+Znakovni niz trajanja može imati predznak i sastoji se od
+decimalnih brojeva, svaki s neobaveznim decimalnim dijelom i oznakom jedinice,
+primjerice „300ms“, „-1.5h“ ili „2h45m“.
+Valjane vremenske jedinice jesu „ns“, „us“ (ili „µs“), „ms“, „s“, „m“, „h“.
+
+#### tcp_fast_open
+
+Omogućuje TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Potreban je Go 1.21.
+
+</Callout>
+
+Omogućuje TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Onemogućuje TCP keep-alive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Zadana vrijednost promijenjena je s `10m` na `5m`.
+
+</Callout>
+
+Početno razdoblje za TCP keep-alive.
+
+Zadano se koristi `5m`.
+
+#### tcp_keep_alive_interval
+
+Interval za TCP keep-alive.
+
+Zadano se koristi `75s`.
+
+#### udp_fragment
+
+Omogućuje UDP fragmentaciju.
+
+#### domain_resolver
+
+<Callout type="warn">
+
+Stavke DNS pravila `outbound` zastarjele su i bit će uklonjene u verziji sing-box 1.14.0, pa je od verzije sing-box 1.14.0 ova stavka obavezna za odlazne veze i krajnje točke koje koriste naziv domene u adresi poslužitelja.
+
+</Callout>
+
+<Callout type="info">
+
+`domain_resolver` ili `route.default_domain_resolver` nije obavezno kada je konfiguriran samo jedan DNS poslužitelj.
+
+</Callout>
+
+Postavlja razrješivač domena koji se koristi za razrješavanje naziva domena.
+
+Ova opcija koristi isti format kao [radnja DNS pravila route](/configuration/dns/rule_action/#route) bez polja `action`.
+
+Izravno postavljanje ove opcije na znakovni niz ekvivalentno je postavljanju polja `server` ove opcije.
+
+| Odlazne veze / krajnje točke | Obuhvaćene domene        |
+|------------------------------|--------------------------|
+| `direct`                     | Domena u zahtjevu        |
+| ostalo                       | Domena u adresi poslužitelja, domena ECH konfiguracijskog upita |
+
+#### network_strategy
+
+<Callout type="info">
+
+Podržano samo u grafičkim klijentima za Android i platforme tvrtke Apple uz omogućeno `auto_detect_interface`.
+
+</Callout>
+
+Strategija odabira mrežnih sučelja.
+
+Dostupne vrijednosti:
+
+- `default` (zadano): Povezuje se sa zadanom mrežom ili mrežama navedenima u `network_type` redom.
+- `hybrid`: Povezuje se sa svim mrežama ili mrežama navedenima u `network_type` istovremeno.
+- `fallback`: Povezuje se sa zadanom mrežom ili preferiranim mrežama navedenima u `network_type` istovremeno, a isprobava zamjenske mreže kada su nedostupne ili istekne vrijeme.
+
+Kod strategije `fallback`, kada preferirana sučelja zakažu ili istekne vrijeme,
+sustav ulazi u stanje brzog prebacivanja u trajanju od 15 s (istovremeno se povezuje sa svim preferiranim i zamjenskim mrežama)
+i odmah izlazi iz njega čim se preferirane mreže oporave.
+
+U sukobu je s poljima `bind_interface`, `inet4_bind_address` i `inet6_bind_address`.
+
+#### network_type
+
+<Callout type="info">
+
+Podržano samo u grafičkim klijentima za Android i platforme tvrtke Apple uz omogućeno `auto_detect_interface`.
+
+</Callout>
+
+Vrste mreža koje se koriste uz mrežnu strategiju `default` ili `hybrid`, odnosno
+preferirane vrste mreža koje se koriste uz mrežnu strategiju `fallback`.
+
+Dostupne vrijednosti: `wifi`, `cellular`, `ethernet`, `other`.
+
+Zadano se koristi zadana mreža uređaja.
+
+#### fallback_network_type
+
+<Callout type="info">
+
+Podržano samo u grafičkim klijentima za Android i platforme tvrtke Apple uz omogućeno `auto_detect_interface`.
+
+</Callout>
+
+Zamjenske vrste mreža kada su preferirane mreže nedostupne ili istekne vrijeme uz mrežnu strategiju `fallback`.
+
+Zadano se koriste sve ostale mreže osim preferiranih.
+
+#### fallback_delay
+
+<Callout type="info">
+
+Podržano samo u grafičkim klijentima za Android i platforme tvrtke Apple uz omogućeno `auto_detect_interface`.
+
+</Callout>
+
+Vrijeme čekanja prije pokretanja veze brzog prebacivanja prema RFC 6555.
+
+Za `domain_strategy` to je vrijeme čekanja da veza uspije prije pretpostavke
+da je IPv4/IPv6 pogrešno konfiguriran i prelaska na drugu vrstu adresa.
+
+Za `network_strategy` to je vrijeme čekanja da veza uspije prije prelaska
+na druga sučelja.
+
+Ima učinak samo kada je postavljeno `domain_strategy` ili `network_strategy`.
+
+Zadano se koristi `300ms`.
+
+#### domain_strategy
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.12.0">
+
+`domain_strategy` je zastarjelo i bit će uklonjeno u verziji sing-box 1.14.0; pogledajte [Migracija](/migration/#migrate-outbound-domain-strategy-option-to-domain-resolver).
+
+</Callout>
+
+Dostupne vrijednosti: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Ako je postavljeno, zatraženi naziv domene razriješit će se u IP adresu prije povezivanja.
+
+| Odlazna veza | Obuhvaćene domene        |
+|--------------|--------------------------|
+| `direct`     | Domena u zahtjevu        |
+| ostalo       | Domena u adresi poslužitelja |

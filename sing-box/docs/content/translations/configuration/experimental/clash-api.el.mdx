@@ -1,0 +1,184 @@
+---
+title: Clash API
+---
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.10.0">
+
+- ➕ [access_control_allow_origin](#access_control_allow_origin)
+- ➕ [access_control_allow_private_network](#access_control_allow_private_network)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.8.0">
+
+- 🗑️ [store_mode](#store_mode)
+- 🗑️ [store_selected](#store_selected)
+- 🗑️ [store_fakeip](#store_fakeip)
+- 🗑️ [cache_file](#cache_file)
+- 🗑️ [cache_id](#cache_id)
+
+</Callout>
+
+### Δομή [#structure]
+
+<Tabs items={["Δομή", "Παράδειγμα (διαδικτυακό)", "Παράδειγμα (λήψη)"]}>
+<Tab value="Δομή">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "external_ui": "",
+  "external_ui_download_url": "",
+  "external_ui_download_detour": "",
+  "secret": "",
+  "default_mode": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+
+  // Παρωχημένο
+
+  "store_mode": false,
+  "store_selected": false,
+  "store_fakeip": false,
+  "cache_file": "",
+  "cache_id": ""
+}
+```
+
+</Tab>
+<Tab value="Παράδειγμα (διαδικτυακό)">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "access_control_allow_origin": [
+    "http://127.0.0.1",
+    "http://yacd.haishan.me"
+  ],
+  "access_control_allow_private_network": true
+}
+```
+
+</Tab>
+<Tab value="Παράδειγμα (λήψη)">
+
+```json
+{
+  "external_controller": "0.0.0.0:9090",
+  "external_ui": "dashboard"
+  // "external_ui_download_detour": "direct"
+}
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+Μπορείτε να παραλείψετε τον πίνακα JSON [] όταν το περιεχόμενο είναι μόνο ένα στοιχείο
+
+</Callout>
+
+### Πεδία [#fields]
+
+#### external_controller
+
+Διεύθυνση ακρόασης του RESTful web API. Αν είναι κενή, το Clash API απενεργοποιείται.
+
+#### external_ui
+
+Σχετική διαδρομή ως προς τον κατάλογο διαμόρφωσης ή απόλυτη διαδρομή προς έναν κατάλογο στον οποίο τοποθετείτε στατικούς πόρους ιστού. Το sing-box θα τους εξυπηρετεί στη διεύθυνση `http://{{external-controller}}/ui`.
+
+#### external_ui_download_url
+
+URL λήψης ZIP για το εξωτερικό UI, που χρησιμοποιείται αν ο καθορισμένος κατάλογος `external_ui` είναι κενός.
+
+Αν είναι κενό, χρησιμοποιείται το `https://github.com/MetaCubeX/Yacd-meta/archive/gh-pages.zip`.
+
+#### external_ui_download_detour
+
+Η ετικέτα του outbound για τη λήψη του εξωτερικού UI.
+
+Αν είναι κενή, χρησιμοποιείται το προεπιλεγμένο outbound.
+
+#### secret
+
+Μυστικό για το RESTful API (προαιρετικό).
+Ο έλεγχος ταυτότητας γίνεται καθορίζοντας την κεφαλίδα HTTP `Authorization: Bearer ${secret}`.
+Ορίζετε ΠΑΝΤΑ ένα μυστικό αν το RESTful API ακούει στο 0.0.0.0.
+
+#### default_mode
+
+Προεπιλεγμένη λειτουργία στο Clash· αν είναι κενή, χρησιμοποιείται `Rule`.
+
+Αυτή η ρύθμιση δεν έχει άμεσο αποτέλεσμα, αλλά μπορεί να χρησιμοποιηθεί σε κανόνες δρομολόγησης και DNS μέσω του στοιχείου κανόνα `clash_mode`.
+
+#### access_control_allow_origin
+
+Επιτρεπόμενες προελεύσεις CORS· αν είναι κενό, χρησιμοποιείται `*`.
+
+Για πρόσβαση στο Clash API σε ιδιωτικό δίκτυο από δημόσιο ιστότοπο, πρέπει να τον καθορίσετε ρητά στο `access_control_allow_origin` αντί να χρησιμοποιείτε `*`.
+
+#### access_control_allow_private_network
+
+Επιτρέπει την πρόσβαση από ιδιωτικό δίκτυο.
+
+Για πρόσβαση στο Clash API σε ιδιωτικό δίκτυο από δημόσιο ιστότοπο, το `access_control_allow_private_network` πρέπει να είναι ενεργοποιημένο.
+
+#### store_mode
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.8.0">
+
+Το `store_mode` είναι παρωχημένο στο Clash API και ενεργοποιείται από προεπιλογή αν είναι ενεργοποιημένο το `cache_file.enabled`.
+
+</Callout>
+
+Αποθήκευση λειτουργίας Clash στο αρχείο προσωρινής μνήμης.
+
+#### store_selected
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.8.0">
+
+Το `store_selected` είναι παρωχημένο στο Clash API και ενεργοποιείται από προεπιλογή αν είναι ενεργοποιημένο το `cache_file.enabled`.
+
+</Callout>
+
+<Callout type="info">
+
+Πρέπει να έχει οριστεί ετικέτα (`tag`) για τα outbounds προορισμού.
+
+</Callout>
+
+Αποθήκευση επιλεγμένου outbound για το outbound `Selector` στο αρχείο προσωρινής μνήμης.
+
+#### store_fakeip
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.8.0">
+
+Το `store_fakeip` είναι παρωχημένο στο Clash API και έχει μεταφερθεί στο `cache_file.store_fakeip`.
+
+</Callout>
+
+Αποθήκευση fakeip στο αρχείο προσωρινής μνήμης.
+
+#### cache_file
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.8.0">
+
+Το `cache_file` είναι παρωχημένο στο Clash API και έχει μεταφερθεί στα `cache_file.enabled` και `cache_file.path`.
+
+</Callout>
+
+Διαδρομή αρχείου προσωρινής μνήμης· αν είναι κενή, χρησιμοποιείται `cache.db`.
+
+#### cache_id
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.8.0">
+
+Το `cache_id` είναι παρωχημένο στο Clash API και έχει μεταφερθεί στο `cache_file.cache_id`.
+
+</Callout>
+
+Αναγνωριστικό στο αρχείο προσωρινής μνήμης.
+
+Αν δεν είναι κενό, τα δεδομένα που καθορίζονται από τη διαμόρφωση χρησιμοποιούν ξεχωριστό χώρο αποθήκευσης με αυτό ως κλειδί.

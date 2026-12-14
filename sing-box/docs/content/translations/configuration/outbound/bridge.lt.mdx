@@ -1,0 +1,79 @@
+---
+title: Bridge
+---
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+<Callout type="info">
+
+Reikia privilegijų. Palaikoma Linux, macOS, Windows, root teises turinčioje Android ir jailbreak iOS sistemose.
+
+Grafinėms programoms: macOS sistemoje prieinama tik savarankiškoje (standalone) versijoje ir reikalauja
+Helper Service; Android sistemoje reikia root teisių; iOS sistemoje reikia jailbreak.
+
+</Callout>
+
+`bridge` yra `direct` išeinančiojo ryšio L3 atitikmuo: jis persiunčia L3 ryšius
+(TCP, UDP ir ICMP) tiesiogiai per tinklo sąsają. Nukreipkite L3 srautą į jį iš TUN
+arba kitų L3 galinių taškų naudodami `route` veiksmą
+[išankstiniame atitikime](/configuration/shared/pre-match/); L4 ryšiai bus atmesti.
+
+Srautas į vietinius kompiuterio adresus (loopback arba adresus, priskirtus jo
+tinklo sąsajoms) bus atmestas.
+
+Rekomenduojama naudoti [`preferred_by`](/configuration/route/rule/#preferred_by)
+kaip sąlygą `route` taisyklėje: jis atitinka tik
+[išankstiniame atitikime](/configuration/shared/pre-match/) ir išskiria vietinius adresus, kurių
+negalima maršrutizuoti.
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### Laukai [#fields]
+
+#### interface
+
+Sąsajos pavadinimas persiunčiamam srautui išeiti.
+
+Pagal numatytuosius nustatymus naudojama numatytoji sąsaja.
+
+#### bridge_name
+
+Pasirinktinis tiltinės TUN sąsajos pavadinimo prefiksas; numatytoji reikšmė – `bridge`.
+
+Neturi poveikio „Apple” platformose.
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+Palaikoma tik Linux sistemoje.
+
+</Callout>
+
+Linux iproute2 lentelės indeksas.
+
+Pagal numatytuosius nustatymus naudojama `2200` + egzemplioriaus indeksas.
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+Palaikoma tik Linux sistemoje.
+
+</Callout>
+
+Pradinis Linux iproute2 taisyklės indeksas.
+
+Numatytoji reikšmė – `100`.

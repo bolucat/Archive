@@ -1,0 +1,154 @@
+---
+title: WireGuard
+---
+
+<Callout type="info" title="Alterações no sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.14.0">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+### Estrutura
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wg-ep",
+  
+  "system": false,
+  "name": "",
+  "mtu": 1408,
+  "address": [],
+  "private_key": "",
+  "listen_port": 10000,
+  "peers": [
+    {
+      "address": "127.0.0.1",
+      "port": 10001,
+      "public_key": "",
+      "pre_shared_key": "",
+      "allowed_ips": [],
+      "persistent_keepalive_interval": 0,
+      "reserved": [0, 0, 0]
+    }
+  ],
+
+  ... // Campos de UDP NAT
+
+  "workers": 0,
+  "on_demand": false,
+ 
+  ... // Campos de discagem
+}
+```
+
+<Callout type="info">
+
+Você pode omitir os colchetes de array JSON [] quando o conteúdo tiver apenas um item
+
+</Callout>
+
+### Campos
+
+#### system
+
+Usa a interface do sistema.
+
+Requer privilégios e não pode conflitar com as interfaces do sistema existentes.
+
+#### name
+
+Nome personalizado da interface do sistema.
+
+#### mtu
+
+MTU do WireGuard.
+
+`1408` é usado por padrão.
+
+#### address
+
+**Obrigatório**
+
+Lista de prefixos de endereços IP (v4 ou v6) a serem atribuídos à interface.
+
+#### private_key
+
+**Obrigatório**
+
+O WireGuard requer chaves pública e privada codificadas em base64. Elas podem ser geradas com o utilitário wg(8):
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+ou `sing-box generate wg-keypair`.
+
+#### peers
+
+**Obrigatório**
+
+Lista de pares do WireGuard.
+
+#### peers.address
+
+Endereço do par do WireGuard.
+
+#### peers.port
+
+Porta do par do WireGuard.
+
+#### peers.public_key
+
+**Obrigatório**
+
+Chave pública do par do WireGuard.
+
+#### peers.pre_shared_key
+
+Chave pré-compartilhada do par do WireGuard.
+
+#### peers.allowed_ips
+
+**Obrigatório**
+
+IPs permitidos do WireGuard.
+
+#### peers.persistent_keepalive_interval
+
+Intervalo de keepalive persistente do WireGuard, em segundos.
+
+Desativado por padrão.
+
+#### peers.reserved
+
+Bytes do campo reservado do WireGuard.
+
+#### workers
+
+Número de workers do WireGuard.
+
+O número de CPUs é usado por padrão.
+
+#### on_demand
+
+<Callout type="info" title="Desde o sing-box 1.15.0" />
+
+Permite que o endpoint seja desconectado quando necessário.
+
+### Campos de UDP NAT
+
+Consulte [Campos de UDP NAT](/configuration/shared/udp-nat/) para mais detalhes.
+
+### Campos de discagem
+
+Consulte [Campos de discagem](/configuration/shared/dial/) para mais detalhes.

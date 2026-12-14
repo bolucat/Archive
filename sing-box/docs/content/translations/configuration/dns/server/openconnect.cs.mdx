@@ -1,0 +1,98 @@
+---
+title: OpenConnect
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+### Struktura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "tag": "",
+
+        "endpoint": "oc-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Pole [#fields]
+
+#### endpoint
+
+**Povinné**
+
+Značka [koncového bodu OpenConnect](/configuration/endpoint/openconnect/).
+
+DNS dotazy jsou odesílány přes koncový bod OpenConnect na překladače předané VPN serverem.
+
+#### accept_default_resolvers
+
+Přijme obecné překladače předané VPN serverem pro dotazy, které neodpovídají žádnému pravidlu.
+
+Při povolení se obecné překladače použijí jako výchozí pouze tehdy, pokud server vyžaduje veškerý provoz DNS tunelem nebo pokud neposkytuje pravidla či přípony split-DNS. V opačném případě neodpovídající dotazy vrátí `NXDOMAIN`.
+
+#### accept_search_domain
+
+Při povolení a dostupnosti předaných vyhledávacích domén se jednoslovné dotazy (například `intranet`) postupně opakují s každou vyhledávací doménou, dokud se některý nepřeloží.
+
+Pokud každé rozšíření vyhledávací doménou vrátí `NXDOMAIN`, původní nekvalifikovaný název se řídí běžným chováním výchozího překladače.
+
+### Příklady [#examples]
+
+<Tabs items={["Pouze Split DNS", "Přijmout předané výchozí překladače"]}>
+<Tab value="Pouze Split DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openconnect",
+        "tag": "oc",
+        "endpoint": "oc-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "oc",
+        "action": "route",
+        "server": "oc"
+      }
+    ],
+    "final": "local"
+  }
+}
+```
+
+</Tab>
+<Tab value="Přijmout předané výchozí překladače">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "endpoint": "oc-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

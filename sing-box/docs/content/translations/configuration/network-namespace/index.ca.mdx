@@ -1,0 +1,43 @@
+---
+title: Espai de noms de xarxa
+---
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+<Callout type="info">
+
+Només compatible amb Linux.
+
+</Callout>
+
+Els espais de noms de xarxa permeten executar entrades i sortides dins d’un espai de noms de xarxa de Linux separat,
+al qual es fa referència per etiqueta des de [tun](/configuration/inbound/tun/#netns),
+[Camps d’escolta](/configuration/shared/listen/#netns) i [Camps de connexió](/configuration/shared/dial/#netns).
+
+### Estructura [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+El tipus de l’espai de noms de xarxa; per defecte s’utilitza `default`.
+
+| Tipus     | Format                 |
+|-----------|------------------------|
+| `default` | [Per defecte](/configuration/network-namespace/default/)  |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/)  |
+
+#### tag
+
+**Obligatori**
+
+L’etiqueta de l’espai de noms de xarxa.

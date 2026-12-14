@@ -1,0 +1,31 @@
+---
+title: Fake IP
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "fakeip",
+        "tag": "",
+
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ]
+  }
+}
+```
+
+### Pole [#fields]
+
+#### inet4_range
+
+Rozsah adres IPv4 pro FakeIP.
+
+#### inet6_range
+
+Rozsah adres IPv6 pro FakeIP.

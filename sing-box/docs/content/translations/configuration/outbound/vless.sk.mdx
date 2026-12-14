@@ -1,0 +1,86 @@
+---
+title: VLESS
+---
+
+### Štruktúra [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "flow": "xtls-rprx-vision",
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "multiplex": {},
+  "transport": {},
+
+  ... // Polia vytáčania
+}
+```
+
+### Polia [#fields]
+
+#### server
+
+**Povinné**
+
+Adresa servera.
+
+#### server_port
+
+**Povinné**
+
+Port servera.
+
+#### uuid
+
+**Povinné**
+
+ID používateľa VLESS.
+
+#### flow
+
+Podprotokol VLESS.
+
+Dostupné hodnoty:
+
+* `xtls-rprx-vision`
+
+#### network
+
+Zapnutá sieť
+
+Jedna z hodnôt `tcp` `udp`.
+
+Predvolene sú zapnuté obe.
+
+#### tls
+
+Konfigurácia TLS, pozrite [TLS](/configuration/shared/tls/#outbound).
+
+#### packet_encoding
+
+Kódovanie paketov UDP; predvolene sa používa xudp.
+
+| Kódovanie | Popis |
+|------------|-----------------------|
+| (žiadne) | Vypnuté |
+| packetaddr | Podporuje v2ray 5+ |
+| xudp       | Podporuje xray     |
+
+#### multiplex
+
+Podrobnosti sú uvedené v časti [Multiplex](/configuration/shared/multiplex/#outbound).
+
+#### transport
+
+Konfigurácia transportu V2Ray, pozrite [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### Polia vytáčania [#dial-fields]
+
+Podrobnosti sú uvedené v časti [Polia vytáčania](/configuration/shared/dial/).

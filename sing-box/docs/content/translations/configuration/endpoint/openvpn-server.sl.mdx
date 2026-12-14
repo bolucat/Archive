@@ -1,0 +1,635 @@
+---
+title: Strežnik OpenVPN
+---
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+<Callout type="info" title="Spremembe v različici sing-box 1.15.0">
+
+- ➕ [users.address](#usersaddress)
+
+</Callout>
+
+## Struktura [#structure]
+
+```json
+{
+  "type": "openvpn-server",
+  "tag": "ovpn-server",
+
+  ... // Polja za poslušanje
+
+  "system": false,
+  "name": "",
+  "mtu": 1500,
+  "mode": "tls",
+  "network": "udp",
+  "remote": "",
+  "remote_port": 0,
+  "max_clients": 1024,
+  "address": [],
+  "peer_address": "",
+  "peer_address_ipv6": "",
+  "topology": "subnet",
+  "duplicate_cn": false,
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "static_key": [],
+  "static_key_path": "",
+  "key_direction": "",
+  "tls": {
+    "certificate": [],
+    "certificate_path": "",
+    "key": [],
+    "key_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "verify_client_certificate": "require",
+    "client_name": "",
+    "client_name_type": "name",
+    "peer_fingerprint": [],
+    "crl_path": "",
+    "remote_certificate_ku": [],
+    "remote_certificate_eku": "",
+    "remote_certificate_tls": "",
+    "certificate_profile": "",
+    "ns_certificate_type": "",
+    "version_min": "1.2",
+    "version_max": "",
+    "cipher": "",
+    "groups": "",
+    "control_wrap": {
+      "type": "tls_crypt",
+      "key": [],
+      "key_path": "",
+      "direction": "",
+      "force_cookie": false
+    }
+  },
+  "cipher": "",
+  "data_ciphers": [],
+  "data_ciphers_fallback": "",
+  "auth": "",
+  "mss_fix": 0,
+  "mss_fix_disabled": false,
+  "mss_fix_mode": "",
+  "replay_window": 0,
+  "replay_window_time": "",
+  "push": {
+    "routes": [],
+    "dns": [],
+    "dns_servers": [],
+    "search_domains": [],
+    "dhcp_options": [],
+    "redirect_gateway": false,
+    "redirect_gateway_flags": [],
+    "block_outside_dns": false,
+    "ping_interval": "",
+    "ping_restart": ""
+  },
+  "ping_interval": "",
+  "ping_restart": "",
+  "renegotiate_interval": "",
+  "renegotiate_disabled": false,
+  "renegotiate_bytes": 0,
+  "renegotiate_packets": 0,
+  "handshake_window": "1m",
+
+  ... // Polja UDP NAT
+}
+```
+
+<Callout type="info">
+
+Oznako polja JSON [] lahko izpustite, kadar vsebina vsebuje samo en element
+
+</Callout>
+
+## Polja za poslušanje [#listen-fields]
+
+Podrobnosti so v [Polja za poslušanje](/configuration/shared/listen/). `udp_timeout` je del [Polja UDP NAT](#udp-nat-fields) spodaj.
+
+## Polja [#fields]
+
+### system
+
+Uporabi sistemski vmesnik.
+
+Zahteva privilegije in ne sme biti v sporu z obstoječimi sistemskimi vmesniki.
+
+Če je onemogočeno, sing-box uporablja notranji omrežni sklad.
+
+### name
+
+Ime sistemskega vmesnika po meri.
+
+Privzeto se uporabi samodejno ustvarjeno ime vmesnika `ovpn`.
+
+### mtu
+
+MTU vmesnika OpenVPN.
+
+Privzeto se uporabi `1500`.
+
+### mode
+
+Način seje OpenVPN, eden od `tls` ali `static_key`.
+
+Privzeto se uporabi `tls`.
+
+`static_key` streže enemu soležniku brez nadzornega kanala TLS in brez popolne vnaprejšnje tajnosti.
+
+### network
+
+Prenosno omrežje OpenVPN, eno od `udp` ali `tcp`.
+
+Privzeto se uporabi `udp`.
+
+Posamezna končna točka streže samo eno prenosno omrežje; za streženje TCP in UDP
+nastavite dve končni točki z ločenima podomrežjema `address`.
+
+### remote
+
+Nespremenljiv naslov oddaljenega soležnika za strežnik UDP v načinu `static_key`.
+
+Obvezno skupaj z `remote_port` v načinu UDP `static_key`.
+
+### remote_port
+
+Nespremenljiva vrata oddaljenega soležnika za strežnik UDP v načinu `static_key`.
+
+Obvezno skupaj z `remote` v načinu UDP `static_key`.
+
+### max_clients
+
+Največje število vzpostavljenih in čakajočih odjemalskih sej TLS.
+
+Privzeto se uporabi `1024`. Največja vrednost je `16777215`.
+
+V načinu `static_key` mora biti `0` ali `1`.
+
+### address
+
+**Obvezno**
+
+Seznam predpon naslovov strežnika OpenVPN.
+
+Podprta sta največ ena predpona IPv4 in ena predpona IPv6.
+
+Naslov predpone je dodeljen vmesniku strežnika. Maskirana predpona se uporablja kot nabor naslovov odjemalcev in kot pot.
+
+Prva naslova predpon IPv4 in IPv6 se uporabljata kot lokalna naslova končne točke.
+
+V načinu `static_key` so to lokalne predpone tunela in ne nabori naslovov.
+
+### peer_address
+
+Naslov IPv4 soležnika tunela.
+
+Obvezno, kadar je v načinu `static_key` nastavljen naslov IPv4 `address`.
+
+### peer_address_ipv6
+
+Naslov IPv6 soležnika tunela.
+
+Obvezno, kadar je v načinu `static_key` nastavljen naslov IPv6 `address`.
+
+### topology
+
+Topologija OpenVPN, potisnjena odjemalcem, ena od `subnet`, `p2p` ali `net30`.
+
+V načinu TLS se privzeto uporabi `subnet`. V načinu `static_key` se privzeto
+uporabi `p2p`.
+
+### duplicate_cn
+
+Dovoli več aktivnih odjemalcev z enakim splošnim imenom overjenega potrdila ali enakim uporabniškim imenom.
+
+Če je onemogočeno, nova overjena seja nadomesti obstoječo sejo z isto identiteto in, če je mogoče, znova uporabi njen naslov tunela.
+
+Privzeto onemogočeno.
+
+Na voljo samo v načinu TLS.
+
+### users
+
+Seznam uporabnikov OpenVPN z uporabniškim imenom in geslom.
+
+Če je nastavljeno, morajo odjemalci poleg pravilnika za potrdila, nastavljenega z `tls.verify_client_certificate`, opraviti tudi overjanje z uporabniškim imenom in geslom.
+
+Na voljo samo v načinu TLS.
+
+### users.username
+
+Uporabniško ime.
+
+### users.password
+
+Geslo.
+
+### users.address
+
+<Callout type="info" title="Od različice sing-box 1.15.0" />
+
+Seznam predpon IP znotraj [address](#address), rezerviranih za uporabnika.
+
+### static_key
+
+Vsebina statičnega ključa OpenVPN.
+
+Obvezno v načinu `static_key`.
+
+V sporu s `static_key_path`.
+
+### static_key_path
+
+Pot do statičnega ključa OpenVPN.
+
+Obvezno v načinu `static_key`, kadar `static_key` ni nastavljen.
+
+V sporu s `static_key`.
+
+### key_direction
+
+Smer statičnega ključa, ena od `server` ali `client`.
+
+Če je prazno, se ključ uporablja dvosmerno. Običajno strežnik uporablja
+`server`, soležnik pa `client`.
+
+Na voljo samo v načinu `static_key`.
+
+### tls
+
+Obvezno v načinu TLS.
+
+Konfiguracija TLS nadzornega kanala OpenVPN.
+
+### tls.certificate
+
+Vsebina potrdila strežnika TLS.
+
+Zahtevan je `tls.certificate` ali `tls.certificate_path`.
+
+V sporu s `tls.certificate_path`.
+
+### tls.certificate_path
+
+Pot do potrdila strežnika TLS.
+
+Zahtevan je `tls.certificate` ali `tls.certificate_path`.
+
+V sporu s `tls.certificate`.
+
+### tls.key
+
+Vsebina zasebnega ključa strežnika TLS.
+
+Zahtevan je `tls.key` ali `tls.key_path`.
+
+V sporu s `tls.key_path`.
+
+### tls.key_path
+
+Pot do zasebnega ključa strežnika TLS.
+
+Zahtevan je `tls.key` ali `tls.key_path`.
+
+V sporu s `tls.key`.
+
+### tls.client_certificate
+
+Vsebina potrdila overitelja TLS, ki se uporablja za preverjanje odjemalskih potrdil.
+
+Kadar je `tls.verify_client_certificate` enako `require` ali `optional`, je zahtevan eden od `tls.client_certificate`, `tls.client_certificate_path` ali `tls.peer_fingerprint`.
+
+V sporu s `tls.client_certificate_path`.
+
+### tls.client_certificate_path
+
+Pot do potrdila overitelja TLS, ki se uporablja za preverjanje odjemalskih potrdil.
+
+Kadar je `tls.verify_client_certificate` enako `require` ali `optional`, je zahtevan eden od `tls.client_certificate`, `tls.client_certificate_path` ali `tls.peer_fingerprint`.
+
+V sporu s `tls.client_certificate`.
+
+### tls.verify_client_certificate
+
+Pravilnik za odjemalska potrdila OpenVPN, eden od `require`, `optional` ali `none`.
+
+Privzeto se uporabi `require`.
+
+Če je nastavljeno na `optional`, se odjemalsko potrdilo preveri, kadar je predloženo, dovoljeni pa so tudi odjemalci brez potrdila.
+
+Če je nastavljeno na `none`, se odjemalska potrdila ne zahtevajo.
+
+### tls.client_name
+
+Pričakovano ime odjemalskega potrdila. Če je prazno, je onemogočeno.
+
+### tls.client_name_type
+
+Polje potrdila, s katerim se primerja `tls.client_name`, eno od `subject`, `name` ali `name-prefix`.
+
+Kadar je nastavljen `tls.client_name`, se privzeto uporabi `name`.
+
+### tls.peer_fingerprint
+
+Dovoljeni prstni odtisi SHA-256 končnih odjemalskih potrdil. Preverjanje samo s prstnimi odtisi je mogoče brez odjemalskega overitelja.
+
+### tls.crl_path
+
+Pot do seznama preklicanih potrdil, ki se uporablja za zavrnitev preklicanih odjemalskih potrdil.
+
+### tls.remote_certificate_ku
+
+Zahtevane maske uporabe ključa odjemalskega potrdila v obliki OpenVPN `remote-cert-ku`.
+
+### tls.remote_certificate_eku
+
+Zahtevana razširjena uporaba ključa odjemalskega potrdila. V sporu z izrecno nastavljenim `tls.remote_certificate_tls`.
+
+### tls.remote_certificate_tls
+
+Preverjanje namena odjemalskega potrdila, eno od `server`, `client` ali `none`. Privzeto se uporabi `client`.
+
+### tls.certificate_profile
+
+Profil potrdila, eden od `insecure`, `legacy`, `preferred` ali `suiteb`.
+
+Privzeto se uporabi `legacy`.
+
+`insecure` sprejme verige potrdil, podpisane z MD5 in SHA-1, ter manjše stare
+ključe zaradi združljivosti s soležniki, ki jih ni mogoče spremeniti. Uporabite ga samo, če soležnika ni mogoče
+nadgraditi. `legacy` sprejme SHA-1, zavrne pa podpise MD5; `preferred`
+zahteva močnejše podpise in ključe.
+
+Če je izbran `suiteb`, je seznam šifer TLS 1.2 privzeto nabor Suite B ECDHE-ECDSA AES-GCM, kadar je `tls.cipher` prazno, skupine TLS pa so privzeto `secp256r1` in `secp384r1`, kadar je `tls.groups` prazno.
+
+### tls.ns_certificate_type
+
+Opuščeno preverjanje vrste potrdila Netscape, eno od `server` ali `client`.
+
+### tls.version_min
+
+Najnižja različica TLS. Privzeto se uporabi `1.2`.
+
+### tls.version_max
+
+Najvišja različica TLS. Privzeto se uporabi najvišja podprta različica.
+
+### tls.cipher
+
+Z dvopičji ločena imena naborov šifer OpenSSL ali IANA, dovoljenih za TLS 1.2 in starejše, na primer `ECDHE-ECDSA-AES256-GCM-SHA384` ali `TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384`. Vrstni red na seznamu se prezre.
+
+Če je prazno, se uporabijo privzeti nabori šifer TLS.
+
+### tls.groups
+
+Z dvopičji ločene skupine za izmenjavo ključev TLS. Vrstni red na seznamu se prezre.
+
+Podprte skupine so `X25519`, `X25519MLKEM768`, `secp256r1`, `secp384r1` in `secp521r1`, vključno z njihovimi običajnimi vzdevki OpenSSL in NIST. Pri imenih se velike in male črke ne razlikujejo.
+
+Če je prazno, se uporabijo privzete skupine TLS.
+
+### tls.control_wrap
+
+Ovijanje nadzornega kanala OpenVPN.
+
+Enakovredno možnostim OpenVPN `tls-auth`, `tls-crypt` in `tls-crypt-v2`.
+
+Privzeto onemogočeno.
+
+### tls.control_wrap.type
+
+**Obvezno**
+
+Vrsta ovijanja nadzornega kanala, ena od `tls_auth`, `tls_crypt` ali `tls_crypt_v2`.
+
+Pri `tls_crypt_v2` je ključ strežniški ključ.
+
+### tls.control_wrap.key
+
+Vsebina ključa za ovijanje nadzornega kanala.
+
+Zahtevan je `tls.control_wrap.key` ali `tls.control_wrap.key_path`.
+
+V sporu s `tls.control_wrap.key_path`.
+
+### tls.control_wrap.key_path
+
+Pot do ključa za ovijanje nadzornega kanala.
+
+Zahtevan je `tls.control_wrap.key` ali `tls.control_wrap.key_path`.
+
+V sporu s `tls.control_wrap.key`.
+
+### tls.control_wrap.direction
+
+Smer ključa OpenVPN `tls-auth`, ena od `server` ali `client`.
+
+Na voljo samo, kadar je `tls.control_wrap.type` enako `tls_auth`.
+
+`server` ustreza smeri ključa OpenVPN `0`, `client` pa `1`; po dogovoru strežniki uporabljajo `0`, odjemalci pa `1`.
+
+Če je prazno, se ključ uporablja dvosmerno, kar ustreza izpuščenemu `key-direction` pri obeh soležnikih.
+
+### tls.control_wrap.force_cookie
+
+Od odjemalcev `tls-crypt-v2` prek UDP zahteva podporo za sejne piškotke brez stanja.
+
+Na voljo samo, kadar je `tls.control_wrap.type` enako `tls_crypt_v2`. Če je onemogočeno,
+so odjemalci brez podpore za piškotke sprejeti po izvornem vedenju `allow-noncookie`.
+
+Privzeto onemogočeno.
+
+### cipher
+
+Šifra podatkovnega kanala, ki se uporablja v načinu `static_key`.
+
+Če je prazno, se uporabi izvorna privzeta šifra za statični ključ `BF-CBC`. Podprte
+šifre za statični ključ so družine AES-CBC, ARIA-CBC, Camellia-CBC, DES-CBC,
+Blowfish-CBC in CAST5-CBC, `SEED-CBC`, `SM4-CBC` in `NONE`.
+
+Na voljo samo v načinu `static_key`.
+
+### data_ciphers
+
+Dovoljene šifre podatkovnega kanala OpenVPN.
+
+Privzeto se uporabijo `AES-256-GCM`, `AES-128-GCM` in `CHACHA20-POLY1305`.
+
+Družina AES-GCM vključuje `AES-192-GCM`. Ohranjene šifre vključujejo oblike CBC,
+CFB in OFB za AES, ARIA, Camellia, DES, Blowfish in CAST5, oblike CBC,
+CFB in OFB za SEED in SM4 ter `NONE`. CFB in OFB sta na voljo samo
+v načinu TLS.
+
+Na voljo samo v načinu TLS.
+
+### data_ciphers_fallback
+
+Šifra podatkovnega kanala OpenVPN za starejše odjemalce, ki ne podpirajo pogajanja o šifri.
+
+Enakovredno možnosti OpenVPN `data-ciphers-fallback`.
+
+Privzeto onemogočeno.
+
+Na voljo samo v načinu TLS.
+
+### auth
+
+Povzetek za overjanje podatkovnega kanala OpenVPN.
+
+Privzeto se uporabi `SHA1`. Velja samo za podatkovne šifre, ki niso AEAD, in za `tls_auth`.
+
+### mss_fix
+
+Največja velikost enkapsuliranega paketa, ki se uporablja za omejitev TCP MSS. Izvorni privzeti izračun uporablja `1492` s privzetim MTU.
+
+### mss_fix_disabled
+
+Onemogoči omejevanje MSS, vključno s privzeto omejitvijo.
+
+### mss_fix_mode
+
+Način izračuna za izrecni `mss_fix`, eden od `mtu` ali `fixed`. Zahteva `mss_fix`.
+
+### replay_window
+
+Velikost okna za zaščito pred ponovitvami podatkovnega kanala UDP. Privzeto se uporabi `64`.
+
+### replay_window_time
+
+Trajanje okna za zaščito pred ponovitvami UDP. Privzeto se uporabi `15s`. Vrednost mora biti v celih sekundah.
+
+### push
+
+Možnosti, potisnjene odjemalcem.
+
+### push.routes
+
+Poti, ki se potisnejo odjemalcem.
+
+Predpone IPv4 in IPv6 je mogoče mešati.
+
+### push.dns
+
+Naslovi strežnikov DNS, ki se potisnejo odjemalcem.
+
+Uporablja stari `dhcp-option DNS`/`DNS6`. Potisnjena sodobna skupina strežnikov DNS na združljivih odjemalcih preglasi te naslove.
+
+### push.dns_servers
+
+Sodobne skupine strežnikov DNS OpenVPN, ki se potisnejo. Vsak vnos vsebuje `priority`, `addresses` ter neobvezne `resolve_domains`, `dnssec`, `transport` in `sni`.
+
+Naslovi sprejemajo naslov IP ali `IP:port` (vrata IPv6 uporabljajo `[IPv6]:port`). `transport` je eden od `plain`, `dot` ali `doh`; `dnssec` je eden od `yes`, `optional` ali `no`. Odjemalci OpenVPN uporabijo samo skupino z najnižjo številko prednosti.
+
+### push.search_domains
+
+Sodobne iskalne domene OpenVPN, ki se potisnejo.
+
+### push.dhcp_options
+
+Dodatne stare vrednosti `dhcp-option`, ki se potisnejo, brez predpone `dhcp-option`.
+
+### push.redirect_gateway
+
+Odjemalcem potisne `redirect-gateway`, ki promet odjemalcev usmeri skozi VPN v skladu s `push.redirect_gateway_flags`.
+
+Kadar je `push.redirect_gateway_flags` prazno, se privzeto uporabi `def1`.
+
+### push.redirect_gateway_flags
+
+Zastavice OpenVPN `redirect-gateway`, ki se potisnejo odjemalcem.
+
+Na voljo samo, kadar je `push.redirect_gateway` omogočen.
+
+Privzeto se uporabi `def1`.
+
+### push.block_outside_dns
+
+Odjemalcem potisne `block-outside-dns`, ki na odjemalcih Windows blokira poizvedbe DNS zunaj VPN.
+
+### push.ping_interval
+
+Interval OpenVPN `ping`, potisnjen odjemalcem.
+
+Ko interval preteče brez poslanega paketa, odjemalec strežniku pošlje ping podatkovnega kanala.
+
+Vrednost mora biti v celih sekundah.
+
+Privzeto onemogočeno.
+
+### push.ping_restart
+
+Časovna omejitev OpenVPN `ping-restart`, potisnjena odjemalcem.
+
+Ko časovna omejitev preteče brez prejetega paketa, se odjemalec znova poveže s strežnikom.
+
+Vrednost mora biti v celih sekundah.
+
+Privzeto onemogočeno.
+
+### ping_interval
+
+Interval, po katerem strežnik pošlje ping podatkovnega kanala, kadar odjemalcu ni bil poslan noben paket.
+
+Ta vrednost velja za strežnik. Za nastavitev odjemalcev uporabite `push.ping_interval`.
+
+Vrednost mora biti v celih sekundah.
+
+Privzeto onemogočeno.
+
+### ping_restart
+
+Čas brez prejetega paketa, po katerem strežnik zapre sejo odjemalca.
+
+Ta vrednost velja za strežnik. Za nastavitev odjemalcev uporabite `push.ping_restart`.
+
+Vrednost mora biti v celih sekundah.
+
+Privzeto onemogočeno.
+
+### renegotiate_interval
+
+Interval ponovnega pogajanja TLS za OpenVPN.
+
+Če je prazno, se uporabi privzeta vrednost OpenVPN `1h`.
+
+Na voljo samo v načinu TLS.
+
+### renegotiate_disabled
+
+Onemogoči časovno pogojeno ponovno pogajanje TLS, vključno s privzetim intervalom.
+
+Na voljo samo v načinu TLS.
+
+### renegotiate_bytes
+
+Ponovno dogovori ključe podatkovnega kanala po toliko bajtih. `0` uporabi privzeto vrednost OpenVPN, odvisno od šifre.
+
+Na voljo samo v načinu TLS.
+
+### renegotiate_packets
+
+Ponovno dogovori ključe podatkovnega kanala po toliko paketih. `0` uporabi privzeto vrednost OpenVPN, odvisno od šifre.
+
+Na voljo samo v načinu TLS.
+
+### handshake_window
+
+Najdaljši dovoljeni čas za začetno rokovanje TLS in vsako ponovno pogajanje TLS.
+
+Privzeto se uporabi `1m`.
+
+Na voljo samo v načinu TLS.
+
+## Polja UDP NAT [#udp-nat-fields]
+
+Ta polja nastavljajo seje UDP za promet skozi vmesnik OpenVPN.
+
+Podrobnosti so v [Polja UDP NAT](/configuration/shared/udp-nat/).

@@ -1,0 +1,85 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+`cloudflared` ఇన్‌బౌండ్ ఎంబెడెడ్ Cloudflare Tunnel క్లయెంట్‌ను అమలు చేసి, వచ్చే అన్ని టన్నెల్ ట్రాఫిక్‌ను (TCP, UDP, ICMP) sing-box రూటింగ్ ఇంజిన్ ద్వారా రూట్ చేస్తుంది.
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // డయల్ ఫీల్డ్‌లు
+  },
+  "tunnel_dialer": {
+    ... // డయల్ ఫీల్డ్‌లు
+  }
+}
+```
+
+### ఫీల్డ్‌లు [#fields]
+
+#### token
+
+**అవసరం**
+
+Cloudflare Zero Trust డాష్‌బోర్డ్ (`Networks → Tunnels → Install connector`) నుండి Base64-ఎన్‌కోడ్ చేయబడిన టన్నెల్ టోకెన్.
+
+#### ha_connections
+
+Cloudflare edge కు హై-అవైలబిలిటీ కనెక్షన్‌ల సంఖ్య.
+
+కనుగొనబడిన edge అడ్రస్‌ల సంఖ్యకు పరిమితం చేయబడింది.
+
+#### protocol
+
+edge కనెక్షన్‌ల కోసం ట్రాన్స్‌పోర్ట్ ప్రోటోకాల్.
+
+`quic` `http2` లో ఒకటి.
+
+#### post_quantum
+
+కంట్రోల్ కనెక్షన్‌లో పోస్ట్-క్వాంటం కీ ఎక్స్‌ఛేంజ్‌ను ప్రారంభించండి.
+
+#### edge_ip_version
+
+Cloudflare edge కు కనెక్ట్ అయ్యేటప్పుడు ఉపయోగించే IP వెర్షన్.
+
+`0` (స్వయంచాలకం) `4` `6` లో ఒకటి.
+
+#### datagram_version
+
+QUIC ద్వారా UDP ప్రాక్సింగ్ కోసం ఉపయోగించే డేటాగ్రామ్ ప్రోటోకాల్ వెర్షన్.
+
+`v2` `v3` లో ఒకటి. `protocol` విలువ `quic` అయినప్పుడు మాత్రమే వర్తిస్తుంది.
+
+#### grace_period
+
+నడుస్తున్న edge కనెక్షన్‌ల కోసం గ్రేస్‌ఫుల్ షట్‌డౌన్ విండో.
+
+#### region
+
+Cloudflare edge ప్రాంత ఎంపిక.
+
+`token` లో ఎంబెడ్ చేసిన ఎండ్‌పాయింట్‌లతో విరుద్ధం.
+
+#### control_dialer
+
+టన్నెల్ క్లయెంట్ Cloudflare కంట్రోల్ ప్లేన్‌కు డయల్ చేసేటప్పుడు ఉపయోగించే [డయల్ ఫీల్డ్‌లు](/configuration/shared/dial/).
+
+#### tunnel_dialer
+
+టన్నెల్ క్లయెంట్ Cloudflare edge డేటా ప్లేన్‌కు డయల్ చేసేటప్పుడు ఉపయోగించే [డయల్ ఫీల్డ్‌లు](/configuration/shared/dial/).

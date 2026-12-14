@@ -1,0 +1,124 @@
+---
+title: TUIC
+---
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "2DD61D93-75D8-4DA4-AC0E-6AECE7EAC365",
+  "password": "hello",
+  "congestion_control": "cubic",
+  "udp_relay_mode": "native",
+  "udp_over_stream": false,
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "network": "tcp",
+  "tls": {},
+
+  ... // Camps QUIC
+
+  ... // Camps de connexió
+}
+```
+
+### Camps [#fields]
+
+#### server
+
+**Obligatori**
+
+L’adreça del servidor.
+
+#### server_port
+
+**Obligatori**
+
+El port del servidor.
+
+#### uuid
+
+**Obligatori**
+
+UUID de l’usuari de TUIC.
+
+#### password
+
+Contrasenya de l’usuari de TUIC.
+
+#### congestion_control
+
+Algorisme de control de congestió de QUIC.
+
+Un de: `cubic`, `new_reno`, `bbr`
+
+Per defecte s’utilitza `cubic`.
+
+#### udp_relay_mode
+
+Mode de retransmissió dels paquets UDP.
+
+| Mode   | Descripció                                                                            |
+|:-------|:-------------------------------------------------------------------------|
+| native | característiques UDP natives                                                          |
+| quic   | retransmissió UDP sense pèrdues amb fluxos QUIC, amb una sobrecàrrega addicional      |
+
+Per defecte s’utilitza `native`.
+
+Entra en conflicte amb `udp_over_stream`.
+
+#### udp_over_stream
+
+És l’adaptació per a TUIC del [protocol UDP over TCP](/configuration/shared/udp-over-tcp/), pensada per oferir un mode de retransmissió UDP
+basat en fluxos QUIC que TUIC no ofereix. Com que és un protocol complementari, com a servidor has d’utilitzar sing-box o
+un altre programa compatible amb el protocol.
+
+Aquest mode no té cap efecte positiu en un escenari normal de servidor intermediari UDP i només s’hauria d’utilitzar per retransmetre trànsit UDP
+en flux (bàsicament fluxos QUIC).
+
+Entra en conflicte amb `udp_relay_mode`.
+
+#### zero_rtt_handshake
+
+Activa l’encaixada de connexió QUIC 0-RTT al costat del client.  
+No afecta gaire el rendiment, ja que el protocol està completament multiplexat.  
+
+<Callout type="warn">
+
+Es recomana molt desactivar-ho, perquè és vulnerable als atacs de repetició.
+Consulta [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones)
+
+</Callout>
+
+#### heartbeat
+
+Interval d’enviament dels paquets de batec per mantenir activa la connexió.
+
+Per defecte s’utilitza `10s`.
+
+#### network
+
+Xarxa activada.
+
+Una de `tcp` `udp`.
+
+Per defecte s’activen totes dues.
+
+#### tls
+
+**Obligatori**
+
+Configuració TLS; consulta [TLS](/configuration/shared/tls/#outbound).
+
+### Camps QUIC [#quic-fields]
+
+Consulta [Camps QUIC](/configuration/shared/quic/) per a més detalls.
+
+### Camps de connexió [#dial-fields]
+
+Consulta [Camps de connexió](/configuration/shared/dial/) per a més detalls.

@@ -1,0 +1,34 @@
+---
+title: DHCP
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+        "tag": "",
+
+        "interface": "",
+        
+        // Dial-Felder
+      }
+    ]
+  }
+}
+```
+
+### Felder [#fields]
+
+#### interface
+
+Name der Schnittstelle, auf der gelauscht wird. 
+
+Wenn weggelassen, wird die Standardschnittstelle verwendet.
+
+### Dial-Felder [#dial-fields]
+
+Details findest du unter [Dial-Felder](/configuration/shared/dial/). 

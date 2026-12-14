@@ -1,0 +1,130 @@
+---
+title: Hosts
+---
+
+### ഘടന
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "hosts",
+        "tag": "",
+
+        "path": [],
+        "predefined": {}
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+ഉള്ളടക്കം ഒരു ഇനം മാത്രമാണെങ്കിൽ നിങ്ങൾക്ക് JSON Array [] ടാഗ് അവഗണിക്കാം
+
+</Callout>
+
+### ഫീൽഡുകൾ
+
+#### path
+
+hosts ഫയലുകളിലേക്കുള്ള പാത്തുകളുടെ ലിസ്റ്റ്.
+
+സ്ഥിരസ്ഥിതിയായി `/etc/hosts` ഉപയോഗിക്കുന്നു.
+
+Windows-ൽ സ്ഥിരസ്ഥിതിയായി `C:\Windows\System32\Drivers\etc\hosts` ഉപയോഗിക്കുന്നു.
+
+ഉദാഹരണം:
+
+```json
+{
+  // "path": "/etc/hosts"
+  
+  "path": [
+    "/etc/hosts",
+    "$HOME/.hosts"
+  ]
+}
+```
+
+#### predefined
+
+മുൻകൂട്ടി നിർവചിച്ച hosts.
+
+ഉദാഹരണം:
+
+```json
+{
+  "predefined": {
+    "www.google.com": "127.0.0.1",
+    "localhost": [
+      "127.0.0.1",
+      "::1"
+    ]
+  }
+}
+```
+
+### ഉദാഹരണങ്ങൾ
+
+<Tabs items={["ലഭ്യമാണെങ്കിൽ hosts ഉപയോഗിക്കുക"]}>
+<Tab value="ലഭ്യമാണെങ്കിൽ hosts ഉപയോഗിക്കുക">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        ...
+      },
+      {
+        "type": "hosts",
+        "tag": "hosts"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "hosts",
+        "action": "route",
+        "server": "hosts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        ...
+      },
+      {
+        "type": "hosts",
+        "tag": "hosts"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "hosts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>

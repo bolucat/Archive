@@ -1,0 +1,138 @@
+---
+title: Naive
+---
+
+### Структура [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-out",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "sekai",
+  "password": "password",
+  "insecure_concurrency": 0,
+  "extra_headers": {},
+  "stream_receive_window": "",
+  "udp_over_tcp": false | {},
+  "quic": false,
+  "quic_congestion_control": "",
+  "quic_session_receive_window": "",
+  "tls": {},
+
+  ... // Полета за свързване
+}
+```
+
+<Callout type="warn" title="Поддръжка на платформи">
+
+Изходящата връзка NaiveProxy е налична само на платформите на Apple, Android, Windows и определени компилации за Linux.
+
+**Официални варианти на изданията:**
+
+| Вариант | Платформи | Описание |
+|---|---|---|
+| (без наставка) | Linux amd64/arm64 | purego компилация, включва `libcronet.so` |
+| `-glibc` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | CGO компилация, динамично свързана с glibc, изисква glibc >= 2.31 (loong64: >= 2.36) |
+| `-musl` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | CGO компилация, статично свързана с musl |
+| (без наставка) | Windows amd64/arm64 | purego компилация, включва `libcronet.dll` |
+
+За Linux изберете варианта glibc или musl според типа libc на дистрибуцията.
+
+**Изисквания при изпълнение:**
+
+- **Linux purego**: `libcronet.so` трябва да е в същата директория като двоичния файл sing-box или в системния път за библиотеки
+- **Windows**: `libcronet.dll` трябва да е в същата директория като `sing-box.exe` или в директория от `PATH`
+
+За самостоятелно компилирани двоични файлове вижте [Компилиране от изходен код](/installation/build-from-source/#with_naive_outbound).
+
+</Callout>
+
+### Полета [#fields]
+
+#### server
+
+**Задължително**
+
+Адрес на сървъра.
+
+#### server_port
+
+**Задължително**
+
+Порт на сървъра.
+
+#### username
+
+Потребителско име за удостоверяване.
+
+#### password
+
+Парола за удостоверяване.
+
+#### insecure_concurrency
+
+Брой едновременни тунелни връзки. Множеството връзки улесняват разпознаването на тунелирането чрез анализ на трафика, което обезсмисля целта на NaiveProxy за устойчивост на анализ на трафика.
+
+#### extra_headers
+
+Допълнителни заглавки за изпращане в HTTP заявките.
+
+#### stream_receive_window
+
+Прозорец за контрол на потока.
+
+Когато `quic` е активирано, задава началния приемен прозорец на QUIC потока и по подразбиране се използва `6 MB`.
+
+В противен случай задава приемния прозорец на HTTP/2 сесията, като приемният прозорец на потока е половината от него; по подразбиране се използва `4 MB` в iOS и `128 MB` на останалите платформи.
+
+#### udp_over_tcp
+
+Настройки на протокола UDP over TCP.
+
+Вижте [UDP Over TCP](/configuration/shared/udp-over-tcp/) за подробности.
+
+#### quic
+
+Използва QUIC вместо HTTP/2.
+
+#### quic_congestion_control
+
+Алгоритъм за контрол на претоварването за QUIC.
+
+| Алгоритъм | Описание |
+|---|---|
+| `bbr` | BBR |
+| `bbr2` | BBRv2 |
+| `cubic` | CUBIC |
+| `reno` | New Reno |
+
+По подразбиране се използва `cubic` (стойността по подразбиране в Chromium, на който се базира NaiveProxy).
+
+#### quic_session_receive_window
+
+<Callout type="info">
+
+Използва се само когато `quic` е активирано.
+
+</Callout>
+
+Начален приемен прозорец на QUIC сесията.
+
+По подразбиране се използва `15 MB`.
+
+#### tls
+
+**Задължително**
+
+TLS конфигурация, вижте [TLS](/configuration/shared/tls/#outbound).
+
+Поддържат се само `server_name`, `certificate`, `certificate_path` и `ech`.
+
+Самоподписаните сертификати променят значително поведението на трафика, което обезсмисля целта на NaiveProxy за устойчивост на анализ на трафика, и не трябва да се използват в продукционна среда.
+
+### Полета за свързване [#dial-fields]
+
+Вижте [Полета за свързване](/configuration/shared/dial/) за подробности.

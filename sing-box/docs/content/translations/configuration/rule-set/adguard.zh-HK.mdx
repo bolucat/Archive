@@ -1,0 +1,60 @@
+---
+title: AdGuard DNS 過濾器
+---
+
+sing-box 支援其他項目的部分規則集格式，這些格式無法完整轉換為 sing-box 格式，目前只支援 AdGuard DNS 過濾器。
+
+這些格式無法直接作為源檔案格式使用，而是需要轉換為二進制規則集。
+
+## 轉換
+
+使用 `sing-box rule-set convert --type adguard [--output <file-name>.srs] <file-name>.txt` 轉換為二進制規則集。
+
+## 效能
+
+AdGuard 會將所有規則保存在記憶體中並按順序匹配，而 sing-box 則選擇高效能與較少的記憶體用量。作為取捨，你無法得知匹配的是哪個規則項目。
+
+## 兼容性
+
+[AdGuardSDNSFilter](https://github.com/AdguardTeam/AdGuardSDNSFilter) 中的幾乎所有規則，以及 [adguard-filter-list](https://github.com/ppfeufer/adguard-filter-list) 中所列規則集的規則均受支援。
+
+## 支援的格式
+
+### AdGuard 過濾器 [#adguard-filter]
+
+#### 基本規則語法
+
+| 語法     | 支援               |
+|--------|------------------|
+| `@@`   | ✅ | 
+| `\|\|` | ✅ | 
+| `\|`   | ✅ |
+| `^`    | ✅ |
+| `*`    | ✅ |
+
+#### 主機語法
+
+| 語法          | 例子                       | 支援                       |
+|-------------|--------------------------|--------------------------|
+| 通訊協定      | `https://`               | ⚠️ 忽略 |
+| 網域名稱 | `example.org`            | ✅         |
+| IP 位址     | `1.1.1.1`, `10.0.0.`     | ❌         |
+| 正規表示式      | `/regexp/`               | ✅         |
+| 連接埠        | `example.org:80`         | ❌         |
+| 路徑        | `example.org/path/ad.js` | ❌         |
+
+#### 修飾符語法
+
+| 修飾符                   | 支援                       |
+|-----------------------|--------------------------|
+| `$important`          | ✅         |
+| `$dnsrewrite=0.0.0.0` | ⚠️ 忽略 |
+| 任何其他修飾符               | ❌         |
+
+### Hosts
+
+只接受 IP 地址為 `0.0.0.0` 的項目。
+
+### 簡易
+
+當所有規則行均為有效域名時，會將其視為簡單的逐行域名規則，與 hosts 一樣，只匹配完全相同的域名。

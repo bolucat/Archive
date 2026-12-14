@@ -1,0 +1,156 @@
+---
+title: ACME
+---
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+- ➕ [account_key](#account_key)
+- ➕ [key_type](#key_type)
+- ➕ [profile](#profile)
+- ➕ [http_client](#http_client)
+
+</Callout>
+
+<Callout type="info">
+
+`with_acme`ビルドタグが必要です。
+
+</Callout>
+
+### 構造
+
+```json
+{
+  "type": "acme",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "default_server_name": "",
+  "email": "",
+  "provider": "",
+  "account_key": "",
+  "disable_http_challenge": false,
+  "disable_tls_alpn_challenge": false,
+  "alternative_http_port": 0,
+  "alternative_tls_port": 0,
+  "external_account": {
+    "key_id": "",
+    "mac_key": ""
+  },
+  "dns01_challenge": {},
+  "key_type": "",
+  "profile": "",
+  "http_client": "" // または {}
+}
+```
+
+### フィールド
+
+#### domain
+
+**必須**
+
+ドメインのリスト。
+
+#### data_directory
+
+ACMEデータを保存するディレクトリ。
+
+空の場合は`$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic`が使用されます。
+
+#### default_server_name
+
+ClientHelloのServerNameフィールドが空の場合に、証明書の選択に使用するサーバ名。
+
+#### email
+
+ACMEサーバアカウントを作成する際、または既存のアカウントを選択する際に使用するメールアドレス。
+
+#### provider
+
+使用するACME CAプロバイダ。
+
+| 値                      | プロバイダ      |
+|-------------------------|---------------|
+| `letsencrypt`（デフォルト） | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | カスタム        |
+
+`provider`が`zerossl`で、`email`が設定されていて`external_account`が空の場合、sing-boxはZeroSSLのEAB資格情報を自動的に要求します。
+
+`provider`が`zerossl`の場合、`external_account`、`email`、`account_key`のうち少なくとも1つが必要です。
+
+#### account_key
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+既存のACMEアカウントのPEMエンコードされた秘密鍵。
+
+#### disable_http_challenge
+
+すべてのHTTPチャレンジを無効にします。
+
+#### disable_tls_alpn_challenge
+
+すべてのTLS-ALPNチャレンジを無効にします。
+
+#### alternative_http_port
+
+ACME HTTPチャレンジに使用する代替ポート。空でない場合、HTTPチャレンジ用のリスナーは80番ポートの代わりにこのポートで起動されます。
+
+#### alternative_tls_port
+
+ACME TLS-ALPNチャレンジに使用する代替ポート。チャレンジを成功させるには、システムで443番ポートをこのポートに転送する必要があります。
+
+#### external_account
+
+EAB（External Account Binding）には、ACMEアカウントをCAが把握している別のアカウントに紐付けまたは対応付けるために必要な情報が含まれます。
+
+外部アカウントバインディングは、ACMEアカウントを、CAの顧客データベースなどACME以外のシステムにある既存のアカウントと関連付けるために使用されます。
+
+ACMEアカウントバインディングを有効にするには、ACMEサーバを運用するCAが、ACME以外の何らかの手段でACMEクライアントにMACキーとキー識別子を提供する必要があります。§7.3.4
+
+#### external_account.key_id
+
+キー識別子。
+
+#### external_account.mac_key
+
+MACキー。
+
+#### dns01_challenge
+
+ACME DNS01チャレンジのフィールド。設定した場合、ほかのチャレンジ方式は無効になります。
+
+詳細は[DNS01チャレンジフィールド](/configuration/shared/dns01_challenge/)を参照してください。
+
+#### key_type
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+新しい証明書用に生成する秘密鍵のタイプ。
+
+| 値          | タイプ    |
+|------------|---------|
+| `ed25519`  | Ed25519 |
+| `p256`     | P-256   |
+| `p384`     | P-384   |
+| `rsa2048`  | RSA     |
+| `rsa4096`  | RSA     |
+
+#### profile
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+証明書の発行に使用するACMEプロファイル。
+
+空で`provider`がLet's Encryptの場合、いずれかのドメインがIPアドレスであれば`shortlived`が自動的に使用されます。
+
+#### http_client
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+プロバイダのすべてのHTTPリクエストに使用するHTTPクライアント。
+
+詳細は[HTTPクライアントフィールド](/configuration/shared/http-client/)を参照してください。

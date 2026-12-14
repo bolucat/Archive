@@ -1,0 +1,282 @@
+---
+title: Cliente IKEv2
+---
+
+<Callout type="info" title="Desde sing-box 1.15.0" />
+
+El endpoint `ikev2-client` es un cliente IKEv2/IPsec ([RFC 7296](https://datatracker.ietf.org/doc/html/rfc7296)).
+
+## Estructura
+
+```json
+{
+  "type": "ikev2-client",
+  "tag": "ikev2-client",
+
+  "server": "127.0.0.1",
+  "server_port": 500,
+  "transport": "udp",
+  "nat_traversal_port": 4500,
+  "tcp_fallback": true,
+  "tcp_fallback_port": 4500,
+  "local_id": "",
+  "remote_id": "",
+  "certificate": [],
+  "certificate_path": "",
+  "pre_shared_key": "",
+  "username": "",
+  "password": "",
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "eap_tls": {
+    "identity": "",
+    "server_name": "",
+    "certificate": [],
+    "certificate_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": ""
+  },
+  "ike_proposals": [],
+  "esp_proposals": [],
+  "post_quantum": "",
+  "dpd_interval": "2m",
+  "ike_lifetime": "4h",
+  "child_lifetime": "2h",
+  "system": false,
+  "name": "",
+  "mtu": 0,
+  "on_demand": false,
+
+  ... // Campos de UDP NAT
+  ... // Campos de marcación
+}
+```
+
+## Campos
+
+### server
+
+**Obligatorio**
+
+La dirección del servidor.
+
+### server_port
+
+Puerto inicial del transporte seleccionado. El valor predeterminado es `500` para `udp` y `4500` para `udp_encapsulation` y `tcp`.
+
+### transport
+
+| Valor               | Comportamiento |
+|---------------------|----------|
+| `udp`               | Empieza en `server_port` y después cambia a `nat_traversal_port` ([RFC 3948](https://datatracker.ietf.org/doc/html/rfc3948)). |
+| `udp_encapsulation` | Usa encapsulación UDP en `server_port` desde el primer mensaje. |
+| `tcp`               | Usa encapsulación TCP en `server_port` ([RFC 9329](https://datatracker.ietf.org/doc/html/rfc9329)). |
+
+El valor predeterminado es `udp`.
+
+### nat_traversal_port
+
+Puerto UDP para el cruce de NAT. Solo disponible con `udp`. El valor predeterminado es `4500`.
+
+Si se establece en el mismo puerto que `server_port`, la encapsulación UDP empieza con el primer mensaje.
+
+### tcp_fallback
+
+Reintenta por TCP si el transporte `udp` o `udp_encapsulation` falla al establecer la conexión.
+
+Deshabilitado de forma predeterminada.
+
+### tcp_fallback_port
+
+Puerto TCP que se usa cuando `tcp_fallback` está habilitado. El valor predeterminado es `4500`.
+
+### local_id
+
+Identidad IKE del cliente.
+
+| Formato                                    | Tipo de identidad |
+|--------------------------------------------|------------------|
+| Dirección IP                               | `ID_IPV4_ADDR` / `ID_IPV6_ADDR` |
+| Nombre de dominio, o `@` seguido de un dominio | `ID_FQDN`        |
+| Dirección de correo electrónico, o `@@` seguido de un valor | `ID_RFC822_ADDR` |
+| `@#` seguido de dígitos hexadecimales      | `ID_KEY_ID`      |
+| `dn:` seguido de un nombre distintivo      | `ID_DER_ASN1_DN` |
+| `%null`                                    | `ID_NULL`        |
+
+Un nombre distintivo se escribe en el orden del sujeto del certificado, tal como lo muestra `openssl x509 -subject`, por ejemplo, `dn:C=US, O=Example, CN=client`.
+
+El valor predeterminado es la identidad del certificado para la autenticación con certificado, la identidad EAP para EAP-TLS, `username` para EAP-MSCHAPv2 y un ID de clave aleatorio para una clave precompartida.
+
+Al autenticarse con un certificado, debe coincidir con el certificado.
+
+### remote_id
+
+Identidad IKE del servidor, en el mismo formato que `local_id`.
+
+Si se establece, el servidor debe autenticarse con esta identidad.
+
+De forma predeterminada, el certificado del servidor debe ser válido para `server`.
+
+### certificate
+
+Array de líneas de certificados de CA de confianza para verificar el certificado del servidor, en formato PEM.
+
+Si está vacío, se usan los certificados de CA de confianza configurados en [Certificado](/configuration/certificate/).
+
+Con una clave precompartida, el certificado del servidor no se verifica.
+
+### certificate_path
+
+La ruta a los certificados de CA de confianza para verificar el certificado del servidor, en formato PEM.
+
+### pre_shared_key
+
+Autentica con una clave precompartida.
+
+El servidor se autentica con la misma clave.
+
+Debe establecerse exactamente uno de los siguientes: `pre_shared_key`, `username`, `client_certificate` o `client_certificate_path`, y `eap_tls`.
+
+### username
+
+Nombre de usuario de EAP-MSCHAPv2.
+
+### password
+
+Contraseña de EAP-MSCHAPv2.
+
+### client_certificate
+
+Array de líneas de la cadena de certificados del cliente para la autenticación con certificado de IKEv2, en formato PEM.
+
+### client_certificate_path
+
+La ruta de la cadena de certificados del cliente para la autenticación con certificado de IKEv2, en formato PEM.
+
+### client_key
+
+Array de líneas de la clave privada del cliente para la autenticación con certificado de IKEv2, en formato PEM.
+
+### client_key_path
+
+La ruta de la clave privada del cliente para la autenticación con certificado de IKEv2, en formato PEM.
+
+### eap_tls
+
+Autentica con EAP-TLS.
+
+Establece `client_certificate` o `client_certificate_path`, y `client_key` o `client_key_path`, dentro de `eap_tls`.
+
+#### identity
+
+Identidad EAP.
+
+Se usa la identidad del certificado del cliente de forma predeterminada.
+
+#### server_name
+
+Nombre del servidor para verificar el certificado del servidor TLS interno.
+
+Se usa `remote_id`, o `server`, de forma predeterminada.
+
+#### certificate
+
+Array de líneas de certificados de CA de confianza para verificar el certificado del servidor TLS interno, en formato PEM.
+
+Se usan los certificados de CA de confianza externos de forma predeterminada.
+
+#### certificate_path
+
+La ruta a los certificados de CA de confianza para verificar el certificado del servidor TLS interno, en formato PEM.
+
+#### client_certificate
+
+Array de líneas de la cadena de certificados del cliente, en formato PEM.
+
+#### client_certificate_path
+
+La ruta de la cadena de certificados del cliente, en formato PEM.
+
+#### client_key
+
+Array de líneas de la clave privada del cliente, en formato PEM.
+
+#### client_key_path
+
+La ruta de la clave privada del cliente, en formato PEM.
+
+### ike_proposals
+
+Propuestas de IKE SA en formato strongSwan.
+
+Para pares antiguos, las propuestas IKE y ESP admiten `sha1` y `modp1024`. Las propuestas IKE también admiten `prfsha1`. Estos algoritmos están deshabilitados de forma predeterminada.
+
+Mutuamente excluyente con `post_quantum`.
+
+### esp_proposals
+
+Propuestas ESP (Child SA) en formato strongSwan. Los métodos de intercambio de claves de estas propuestas se aplican al renovar las claves de una Child SA.
+
+### post_quantum
+
+Usa ML-KEM como intercambio de claves adicional para la IKE SA ([RFC 9370](https://datatracker.ietf.org/doc/html/rfc9370)).
+
+| Valor       | Comportamiento |
+|-------------|----------|
+| `preferred` | Prefiere el intercambio de claves híbrido y permite el clásico. |
+| `required`  | Requiere el intercambio de claves híbrido. |
+
+Deshabilitado de forma predeterminada. Este ajuste no modifica las propuestas ESP.
+
+### dpd_interval
+
+Intervalo de inactividad antes de sondear al par. El valor predeterminado es `2m`.
+
+### ike_lifetime
+
+Duración máxima de una IKE SA. El valor predeterminado es `4h`.
+
+### child_lifetime
+
+Duración máxima de una Child SA. El valor predeterminado es `2h`.
+
+### system
+
+Usa la interfaz del sistema.
+
+Requiere privilegios y no puede entrar en conflicto con las interfaces del sistema existentes.
+
+El endpoint configura las direcciones y la MTU de la interfaz, pero no instala
+rutas ni ajustes de DNS del sistema operativo.
+
+Si se deshabilita, sing-box usa la pila de red interna.
+
+### name
+
+Nombre personalizado de la interfaz del sistema.
+
+Se usa de forma predeterminada un nombre de interfaz `ikev2` generado automáticamente.
+
+### mtu
+
+MTU del túnel.
+
+Si se establece, se usa aunque una ruta de 1500 bytes no pueda transportarla (por ejemplo, en enlaces con tramas jumbo), y solo se reduce cuando se detecta una MTU de ruta menor.
+
+De forma predeterminada, se usa la mayor MTU que cabe en una ruta de 1500 bytes, y se reduce cuando se detecta una MTU de ruta menor.
+
+### on_demand
+
+Permite desconectar el endpoint cuando sea necesario.
+
+## Campos de UDP NAT
+
+Consulta [Campos de UDP NAT](/configuration/shared/udp-nat/) para más detalles.
+
+## Campos de marcación
+
+Consulta [Campos de marcación](/configuration/shared/dial/) para más detalles.

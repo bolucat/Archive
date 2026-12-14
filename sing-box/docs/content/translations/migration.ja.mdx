@@ -1,0 +1,1682 @@
+---
+title: 移行
+---
+
+## 1.15.0
+
+### TUNスタックの移行
+
+1.15.0以降、sing-tunは独自のTCP/IPスタックを使用しており、ピーク性能、エネルギー効率、メモリ使用量のいずれにおいても
+従来のすべての実装を大幅に上回っています。
+使用するには`stack`オプションを削除してください。
+
+`stack`オプションはsing-box 1.15.0で非推奨となり、sing-box 1.17.0で削除される予定です。
+
+`with_gvisor`[ビルドタグ](/installation/build-from-source/#ビルドタグ)はデフォルトで含まれなくなりました。
+このタグなしで`gvisor`または`mixed`を設定すると、非推奨の警告が出力され、sing-tun独自のTCP/IPスタックにフォールバックします。
+
+<Tabs items={["非推奨", "移行後"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"],
+      "stack": "system"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="移行後">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.14.0
+
+### macOSスタンドアロンクライアントのデータの移行
+
+Appleプラットフォームのクライアントは新しいApple開発者アカウントに移行したため、macOSスタンドアロンクライアントは
+新しいアプリケーションとなり、プロファイルと設定は引き継がれません。
+
+sing-box 1.14.0-rc.2以降を起動する前に、次のコマンドを使用して移行できます:
+
+```bash
+mv ~/Library/Group\ Containers/287TTNZF8L.io.nekohasekai.sfavt \
+  ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+```
+
+以前のバージョンのこのコマンドで既に移行済みで、起動時に権限の確認ダイアログが表示される場合は、
+次のコマンドを実行してアプリケーションを再起動してください:
+
+```bash
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+tccutil reset All io.nekohasekai.sfamt.standalone
+```
+
+### インラインACMEから証明書プロバイダへの移行
+
+TLSのインラインACMEオプションは非推奨となり、証明書プロバイダで置き換えることができます。
+
+ほとんどの`tls.acme`フィールドは、そのままACME証明書プロバイダに移動できます。
+sing-box 1.14.0で新たに追加されたフィールドについては、[ACME](/configuration/shared/certificate-provider/acme/)を参照してください。
+
+<Callout type="info" title="参考">
+
+[TLS](/configuration/shared/tls/#certificate_provider) /
+[証明書プロバイダ](/configuration/shared/certificate-provider/)
+
+</Callout>
+
+<Tabs items={["非推奨", "インライン", "共有"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "acme": {
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="インライン">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": {
+          "type": "acme",
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="共有">
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "acme",
+      "tag": "my-cert",
+      "domain": ["example.com"],
+      "email": "admin@example.com"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": "my-cert"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+### アドレスフィルタフィールドからレスポンスマッチングへの移行
+
+DNSルールの従来のアドレスフィルタフィールド（`match_response`を伴わない`ip_cidr`、`ip_is_private`）は、
+従来の`rule_set_ip_cidr_accept_empty` DNSルール項目とともに非推奨となりました。DNSルールで`evaluate`、`match_response`、
+`ip_version`などのsing-box 1.14.0で追加された機能を使用している場合、`ip_cidr`項目のみを含むルールセット
+（GeoIPルールセットなど）を`match_response`なしで参照するDNSルールも、起動時に拒否されます。
+
+sing-box 1.14.0では、[`evaluate`](/configuration/dns/rule_action/#evaluate)アクションを使用して
+DNSレスポンスを取得し、`match_response`で明示的にマッチングしてください。
+
+<Callout type="info" title="参考">
+
+[DNSルール](/configuration/dns/rule/) /
+[DNSルールアクション](/configuration/dns/rule_action/#evaluate)
+
+</Callout>
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "action": "evaluate",
+        "server": "remote"
+      },
+      {
+        "match_response": true,
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### 独立DNSキャッシュの移行
+
+`independent_cache`は非推奨となりました。このフィールドを削除してください。
+
+<Callout type="info" title="参考">
+
+[DNS](/configuration/dns/)
+
+</Callout>
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "dns": {
+    "independent_cache": true
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "dns": {}
+}
+```
+
+</Tab>
+</Tabs>
+
+### store_rdrcの移行
+
+`store_rdrc`は非推奨となり、`store_dns`で置き換えることができます。
+`store_dns`はDNSキャッシュ全体をキャッシュファイルに永続化します。
+
+<Callout type="info" title="参考">
+
+[キャッシュファイル](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_dns": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### DNSルールにおけるip_versionとquery_typeの動作変更
+
+sing-box 1.14.0では、DNSルールの
+[`ip_version`](/configuration/dns/rule/#ip_version)と
+[`query_type`](/configuration/dns/rule/#query_type)、および参照されるルールセットの
+[`query_type`](/configuration/rule-set/headless-rule/#query_type)の動作が
+2つの点で変更されます。
+
+第一に、`server`が設定されていない[`resolve`](/configuration/route/rule_action/#resolve)ルーティングルールアクションなど、
+特定のDNSサーバを対象としない内部のドメイン解決からDNSルールがマッチングされる場合にも、
+これらのフィールドが有効になりました。
+
+第二に、DNSルールで`ip_version`または`query_type`を設定すること、あるいは`query_type`を含む
+ルールセットを参照することは、同じDNS設定内で、DNSルールの従来のアドレスフィルタフィールド、
+従来の`strategy` DNSルールアクションオプション、または従来の`rule_set_ip_cidr_accept_empty`
+DNSルール項目と併用できなくなりました。このような設定は起動時に拒否されます。これらのフィールドを
+アドレスベースのフィルタリングと組み合わせるには、[`evaluate`](/configuration/dns/rule_action/#evaluate)アクションと
+[`match_response`](/configuration/dns/rule/#match_response)によるレスポンスマッチングに移行してください。
+[アドレスフィルタフィールドからレスポンスマッチングへの移行](#アドレスフィルタフィールドからレスポンスマッチングへの移行)を参照してください。
+
+<Callout type="info" title="参考">
+
+[DNSルール](/configuration/dns/rule/) /
+[ヘッドレスルール](/configuration/rule-set/headless-rule/) /
+[ルーティングルールアクション](/configuration/route/rule_action/#resolve)
+
+</Callout>
+
+## 1.12.0
+
+### 新しいDNSサーバ形式への移行
+
+パフォーマンスと拡張性を向上させるため、DNSサーバがリファクタリングされました。
+
+<Callout type="info" title="参考">
+
+[DNSサーバ](/configuration/dns/server/) /
+[従来のDNSサーバ](/configuration/dns/server/legacy/)
+
+</Callout>
+
+<Tabs items={["ローカル", "TCP", "UDP", "TLS", "HTTPS", "QUIC", "HTTP3", "DHCP", "FakeIP", "RCode", "ドメインアドレスを使用するサーバ", "strategyを使用するサーバ", "クライアントサブネットを使用するサーバ"]}>
+<Tab value="ローカル">
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TCP">
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tcp://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tcp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="UDP">
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TLS">
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tls://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTPS">
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="QUIC">
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "quic://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "quic",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTP3">
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "h3://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DHCP">
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "dhcp://auto"
+      },
+      {
+        "address": "dhcp://en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+      },
+      {
+        "type": "dhcp",
+        "interface": "en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="FakeIP">
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "address": "fakeip",
+        "tag": "fakeip"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ],
+    "fakeip": {
+      "enabled": true,
+      "inet4_range": "198.18.0.0/15",
+      "inet6_range": "2001:2::/48"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "fakeip",
+        "tag": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="RCode">
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "rcode://refused"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "domain": [
+          "example.com"
+        ],
+        // その他のルール
+
+        "action": "predefined",
+        "rcode": "REFUSED"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="ドメインアドレスを使用するサーバ">
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://dns.google/dns-query",
+        "address_resolver": "google"
+      },
+      {
+        "tag": "google",
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "dns.google",
+        "domain_resolver": "google"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="strategyを使用するサーバ">
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1",
+        "strategy": "ipv4_only"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "strategy": "ipv4_only"
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="クライアントサブネットを使用するサーバ">
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### outbound DNSルール項目からドメインリゾルバへの移行
+
+従来のoutbound DNSルールは非推奨となり、新しいドメインリゾルバオプションで置き換えることができます。
+
+<Callout type="info" title="参考">
+
+[DNSルール](/configuration/dns/rule/#outbound) /
+[ダイアルフィールド](/configuration/shared/dial/#domain_resolver) /
+[ルーティング](/configuration/route/#default_domain_resolver)
+
+</Callout>
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local",
+        "tag": "local"
+      }
+    ],
+    "rules": [
+      {
+        "outbound": "any",
+        "server": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "rewrite_ttl": 60,
+        "client_subnet": "1.1.1.1"
+      },
+      // または "domain_resolver": "local",
+    }
+  ],
+
+  // または
+
+  "route": {
+    "default_domain_resolver": {
+      "server": "local",
+      "rewrite_ttl": 60,
+      "client_subnet": "1.1.1.1"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### アウトバウンドのドメイン戦略オプションからドメインリゾルバへの移行
+
+<Callout type="info" title="参考">
+
+[ダイアルフィールド](/configuration/shared/dial/#domain_strategy)
+
+</Callout>
+
+ダイアルフィールドの`domain_strategy`オプションは非推奨となり、新しいドメインリゾルバオプションで置き換えることができます。
+
+sing-box 1.12で導入された新しいDNSサーバの一部がダイアルフィールドを使用しているため、
+`domain_strategy`を従来のDNSサーバにおける同名の機能と同じものだと誤解している人がいることに注意してください。
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_strategy": "prefer_ipv4",
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+ {
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "strategy": "prefer_ipv4"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.11.0
+
+### 従来の特殊アウトバウンドからルールアクションへの移行
+
+従来の特殊アウトバウンドは非推奨となり、ルールアクションで置き換えることができます。
+
+<Callout type="info" title="参考">
+
+[ルールアクション](/configuration/route/rule_action/) / 
+[Block](/configuration/outbound/block/) / 
+[DNS](/configuration/outbound/dns/)
+
+</Callout>
+
+<Tabs items={["Block", "DNS"]}>
+<Tab value="Block">
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "block",
+      "tag": "block"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "outbound": "block"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "action": "reject"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DNS">
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "inbound": [
+    {
+      ...,
+
+      "sniff": true
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "dns",
+      "type": "dns"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "protocol": "dns",
+        "outbound": "dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### 従来のインバウンドフィールドからルールアクションへの移行
+
+インバウンドフィールドは非推奨となり、ルールアクションで置き換えることができます。
+
+<Callout type="info" title="参考">
+
+[リッスンフィールド](/configuration/shared/listen/) /
+[ルール](/configuration/route/rule/) / 
+[ルールアクション](/configuration/route/rule_action/) / 
+[DNSルール](/configuration/dns/rule/) / 
+[DNSルールアクション](/configuration/dns/rule_action/)
+
+</Callout>
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "sniff": true,
+      "sniff_timeout": "1s",
+      "domain_strategy": "prefer_ipv4"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "in"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": "in",
+        "action": "resolve",
+        "strategy": "prefer_ipv4"
+      },
+      {
+        "inbound": "in",
+        "action": "sniff",
+        "timeout": "1s"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### 宛先オーバーライドフィールドからルートオプションへの移行
+
+directアウトバウンドの宛先オーバーライドフィールドは非推奨となり、ルートオプションで置き換えることができます。
+
+<Callout type="info" title="参考">
+
+[ルールアクション](/configuration/route/rule_action/) /
+[Direct](/configuration/outbound/direct/)
+
+</Callout>
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "override_address": "1.1.1.1",
+      "override_port": 443
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "route-options", // または route
+        "override_address": "1.1.1.1",
+        "override_port": 443
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### WireGuardアウトバウンドからエンドポイントへの移行
+
+WireGuardアウトバウンドは非推奨となり、エンドポイントで置き換えることができます。
+
+<Callout type="info" title="参考">
+
+[エンドポイント](/configuration/endpoint/) /
+[WireGuardエンドポイント](/configuration/endpoint/wireguard/) /
+[WireGuardアウトバウンド](/configuration/outbound/wireguard/)
+
+</Callout>
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "wireguard",
+      "tag": "wg-out",
+
+      "server": "127.0.0.1",
+      "server_port": 10001,
+      "system_interface": true,
+      "gso": true,
+      "interface_name": "wg0",
+      "local_address": [
+        "10.0.0.1/32"
+      ],
+      "private_key": "<private_key>",
+      "peer_public_key": "<peer_public_key>",
+      "pre_shared_key": "<pre_shared_key>",
+      "reserved": [0, 0, 0],
+      "mtu": 1408
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "wireguard",
+      "tag": "wg-ep",
+      "system": true,
+      "name": "wg0",
+      "mtu": 1408,
+      "address": [
+        "10.0.0.2/32"
+      ],
+      "private_key": "<private_key>",
+      "listen_port": 10000,
+      "peers": [
+        {
+          "address": "127.0.0.1",
+          "port": 10001,
+          "public_key": "<peer_public_key>",
+          "pre_shared_key": "<pre_shared_key>",
+          "allowed_ips": [
+            "0.0.0.0/0"
+          ],
+          "persistent_keepalive_interval": 30,
+          "reserved": [0, 0, 0]
+        }
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.10.0
+
+### TUNアドレスフィールドの統合
+
+`inet4_address`と`inet6_address`は`address`に、
+`inet4_route_address`と`inet6_route_address`は`route_address`に、
+`inet4_route_exclude_address`と`inet6_route_exclude_address`は`route_exclude_address`に統合されました。
+
+<Callout type="info" title="参考">
+
+[TUN](/configuration/inbound/tun/)
+
+</Callout>
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "inet4_address": "172.19.0.1/30",
+      "inet6_address": "fdfe:dcba:9876::1/126",
+      "inet4_route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1"
+      ],
+      "inet6_route_address": [
+        "::/1",
+        "8000::/1"
+      ],
+      "inet4_route_exclude_address": [
+        "192.168.0.0/16"
+      ],
+      "inet6_route_exclude_address": [
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1",
+        "::/1",
+        "8000::/1"
+      ],
+      "route_exclude_address": [
+        "192.168.0.0/16",
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.9.5
+
+### AppleプラットフォームクライアントのBundle Identifierの更新
+
+以前のApple開発者アカウントに問題があったため、sing-boxアプリを再公開するには
+Bundle Identifierを変更するしかありませんでした。
+そのため、データは自動的には引き継がれません。
+
+iOSの場合は、古いデータを自分でバックアップする必要があります（まだアクセスできる場合）。  
+tvOSの場合は、iPhoneまたはiPadからプロファイルを再インポートするか、手動で作成する必要があります。  
+macOSの場合は、次のコマンドを使用してデータフォルダを移行できます:
+
+```bash
+cd ~/Library/Group\ Containers && \ 
+  mv group.io.nekohasekai.sfa group.io.nekohasekai.sfavt
+```
+
+## 1.9.0
+
+### `domain_suffix`の動作の更新
+
+sing-box 1.9.0より前のバージョンでは、`domain_suffix`は指定した文字列をそのままサフィックスとして照合していました。
+
+sing-box 1.9.0では`domain_suffix`の動作が変更されました。ルールの値が`.`で始まる場合、
+動作は変わりません。それ以外の場合は、代わりに`(domain|.+\.domain)`にマッチします。
+
+### Windowsにおける`process_path`形式の更新
+
+sing-boxの`process_path`ルールはClashから継承したもので、
+元のコードはローカルシステムのパス形式（例: `\Device\HarddiskVolume1\folder\program.exe`）を使用していますが、
+デバイスに複数のディスクがある場合、HarddiskVolumeの番号は安定しません。
+
+sing-box 1.9.0ではQueryFullProcessImageNameWがWin32パス（`C:\folder\program.exe`など）を出力するように変更されたため、
+Windowsにおける既存の`process_path`の使用例に影響します。
+
+## 1.8.0
+
+### Clash APIのキャッシュファイルから独立オプションへの移行
+
+<Callout type="info" title="参考">
+
+[Clash API](/configuration/experimental/clash-api/) / 
+[キャッシュファイル](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "experimental": {
+    "clash_api": {
+      "cache_file": "cache.db", // デフォルト値
+      "cahce_id": "my_profile2",
+      "store_mode": true,
+      "store_selected": true,
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "experimental"  : {
+    "cache_file": {
+      "enabled": true,
+      "path": "cache.db", // デフォルト値
+      "cache_id": "my_profile2",
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### GeoIPからルールセットへの移行
+
+<Callout type="info" title="参考">
+
+[GeoIP](/configuration/route/geoip/) / 
+[ルーティング](/configuration/route/) / 
+[ルーティングルール](/configuration/route/rule/) / 
+[DNSルール](/configuration/dns/rule/) / 
+[ルールセット](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+`sing-box geoip`コマンドを使用すると、カスタムGeoIPをルールセットに変換できます。
+
+</Callout>
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geoip": "private",
+        "outbound": "direct"
+      },
+      {
+        "geoip": "cn",
+        "outbound": "direct"
+      },
+      {
+        "source_geoip": "cn",
+        "outbound": "block"
+      }
+    ],
+    "geoip": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-cn",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-us",
+        "rule_set_ipcidr_match_source": true,
+        "outbound": "block"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geoip-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs",
+        "download_detour": "proxy"
+      },
+      {
+        "tag": "geoip-us",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-us.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // ルールセットのキャッシュを保存するために必要
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Geositeからルールセットへの移行
+
+<Callout type="info" title="参考">
+
+[Geosite](/configuration/route/geosite/) / 
+[ルーティング](/configuration/route/) / 
+[ルーティングルール](/configuration/route/rule/) / 
+[DNSルール](/configuration/dns/rule/) / 
+[ルールセット](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+`sing-box geosite`コマンドを使用すると、カスタムGeositeをルールセットに変換できます。
+
+</Callout>
+
+<Tabs items={["非推奨", "新しい形式"]}>
+<Tab value="非推奨">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geosite": "cn",
+        "outbound": "direct"
+      }
+    ],
+    "geosite": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="新しい形式">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "rule_set": "geosite-cn",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geosite-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // ルールセットのキャッシュを保存するために必要
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>

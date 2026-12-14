@@ -1,0 +1,66 @@
+---
+title: Client USB/IP
+---
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Serviciul Client USB/IP importă dispozitive USB la distanță prin [USB/IP](https://usbip.sourceforge.net/),
+exportate de [Serverul USB/IP](/configuration/service/usbip-server/).
+
+Disponibil pe Linux, Windows și macOS (macOS necesită compilare cu CGO). Indisponibil pe iOS.
+
+### Structură [#structure]
+
+```json
+{
+  "type": "usbip-client",
+
+  ... // Câmpuri de conectare
+
+  "server": "",
+  "server_port": 0,
+  "devices": []
+}
+```
+
+### Câmpuri de conectare [#dial-fields]
+
+Consultați [Câmpuri de conectare](/configuration/shared/dial/) pentru detalii.
+
+Doar `detour` are efect.
+
+### Câmpuri [#fields]
+
+#### server
+
+**Obligatoriu**
+
+Adresa serviciului `usbip-server` la distanță.
+
+#### server_port
+
+Portul serviciului `usbip-server` la distanță. Implicit `3240`.
+
+#### devices
+
+Listă de reguli de potrivire care selectează dispozitivele la distanță de importat. Dacă este goală, sunt importate toate dispozitivele exportate.
+
+Format obiect:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Câmpuri obiect:
+
+- `bus_id`: ID-ul magistralei USB, de ex. `1-2`.
+- `vendor_id`: ID-ul producătorului USB, ca număr.
+- `product_id`: ID-ul produsului USB, ca număr.
+- `serial`: Numărul de serie al dispozitivului.
+
+În cadrul unui obiect trebuie să se potrivească toate câmpurile specificate; mai multe obiecte sunt combinate ca reuniune. Este obligatoriu cel puțin un câmp.

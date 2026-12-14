@@ -1,0 +1,216 @@
+---
+title: فرسودہ خصوصیات کی فہرست
+---
+
+## 1.15.0
+
+#### TUN `stack` اختیار [#tun-stack-option]
+
+TUN `stack` اختیار فرسودہ ہو چکا ہے اور sing-box 1.17.0 میں ہٹا دیا جائے گا۔
+
+1.15.0 سے، sing-tun اپنا TCP/IP اسٹیک استعمال کرتا ہے، جس میں اعلیٰ ترین کارکردگی، توانائی کی بچت اور میموری کے استعمال میں
+پچھلے تمام نفاذات کے مقابلے میں نمایاں بہتری ہے۔
+اسے استعمال کرنے کے لیے `stack` اختیار ہٹائیں، [منتقلی](/migration/#migrate-tun-stack) دیکھیں۔
+
+`with_gvisor` [بلڈ ٹیگ](/installation/build-from-source/#build-tags) اب ڈیفالٹ طور پر شامل نہیں ہے؛
+اس کے بغیر `gvisor` یا `mixed` کنفیگر کرنے پر فرسودگی کا انتباہ آتا ہے اور sing-tun کے اپنے TCP/IP اسٹیک پر فال بیک ہو جاتا ہے۔
+
+#### روٹ اصول ایکشنز میں عددی `fallback_delay` [#numeric-fallback_delay-in-route-rule-actions]
+
+روٹ اصول ایکشنز میں عددی `fallback_delay` فرسودہ ہو چکا ہے،
+اس کے بجائے مدت اسٹرنگ (جیسے `"300ms"`) استعمال کریں۔
+
+پرانا فارمیٹ sing-box 1.17.0 میں ہٹا دیا جائے گا۔
+
+## 1.14.10
+
+#### CCM اور OCM سروسز
+
+CCM اور OCM سروسز کو sing-box 1.14.10 میں ہٹا دیا گیا تھا۔
+
+اس استعمال کی کوئی قدر نہیں ہے؛ اس کے بجائے ADE استعمال کریں۔ دونوں سروسز طویل عرصے سے درست طریقے سے کام کرنے سے قاصر ہیں اور ان میں خطرات لاحق ہیں۔
+
+## 1.14.0
+
+#### پرانا `download_detour` ریموٹ رول سیٹ اختیار [#legacy-download_detour-remote-rule-set-option]
+
+پرانا `download_detour` ریموٹ رول سیٹ اختیار فرسودہ ہو چکا ہے،
+اس کے بجائے `http_client` استعمال کریں۔
+
+پرانا فیلڈ sing-box 1.16.0 میں ہٹا دیا جائے گا۔
+
+#### ضمنی ڈیفالٹ HTTP کلائنٹ [#implicit-default-http-client]
+
+ریموٹ رول سیٹس کے لیے ڈیفالٹ آؤٹ باؤنڈ استعمال کرنے والا ضمنی ڈیفالٹ HTTP کلائنٹ فرسودہ ہو چکا ہے۔
+`http_clients` اور `route.default_http_client` واضح طور پر کنفیگر کریں۔
+
+پرانا رویہ sing-box 1.16.0 میں ہٹا دیا جائے گا۔
+
+#### TLS میں ان لائن ACME اختیارات [#inline-acme-options-in-tls]
+
+ان لائن ACME اختیارات (`tls.acme`) فرسودہ ہو چکے ہیں
+اور انہیں ACME سرٹیفکیٹ فراہم کنندہ سے تبدیل کیا جا سکتا ہے،
+[منتقلی](/migration/#migrate-inline-acme-to-certificate-provider) دیکھیں۔
+
+پرانے فیلڈز sing-box 1.16.0 میں ہٹا دیے جائیں گے۔
+
+#### پرانا `strategy` DNS اصول ایکشن اختیار [#legacy-strategy-dns-rule-action-option]
+
+پرانا `strategy` DNS اصول ایکشن اختیار فرسودہ ہو چکا ہے۔
+
+پرانے فیلڈز sing-box 1.16.0 میں ہٹا دیے جائیں گے۔
+
+#### پرانا `rule_set_ip_cidr_accept_empty` DNS اصول آئٹم [#legacy-rule_set_ip_cidr_accept_empty-dns-rule-item]
+
+پرانا `rule_set_ip_cidr_accept_empty` DNS اصول آئٹم فرسودہ ہو چکا ہے،
+[منتقلی](/migration/#migrate-address-filter-fields-to-response-matching) دیکھیں۔
+
+پرانے فیلڈز sing-box 1.16.0 میں ہٹا دیے جائیں گے۔
+
+#### `independent_cache` DNS اختیار [#independent_cache-dns-option]
+
+`independent_cache` DNS اختیار فرسودہ ہو چکا ہے،
+[منتقلی](/migration/#migrate-independent-dns-cache) دیکھیں۔
+
+پرانے فیلڈز sing-box 1.16.0 میں ہٹا دیے جائیں گے۔
+
+#### `store_rdrc` کیش فائل اختیار [#store_rdrc-cache-file-option]
+
+`store_rdrc` کیش فائل اختیار فرسودہ ہو چکا ہے،
+[منتقلی](/migration/#migrate-store_rdrc) دیکھیں۔
+
+پرانے فیلڈز sing-box 1.16.0 میں ہٹا دیے جائیں گے۔
+
+#### DNS اصولوں میں پرانے ایڈریس فلٹر فیلڈز [#legacy-address-filter-fields-in-dns-rules]
+
+DNS اصولوں میں پرانے ایڈریس فلٹر فیلڈز (`match_response` کے بغیر `ip_cidr`، `ip_is_private`)
+فرسودہ ہو چکے ہیں،
+[منتقلی](/migration/#migrate-address-filter-fields-to-response-matching) دیکھیں۔
+
+پرانا رویہ sing-box 1.16.0 میں ہٹا دیا جائے گا۔
+
+## 1.12.0
+
+#### پرانے DNS سرور فارمیٹس [#legacy-dns-server-formats]
+
+DNS سرورز کی نئی تشکیل کی گئی ہے،
+[منتقلی](/migration/#migrate-to-new-dns-server-formats) دیکھیں۔
+
+پرانے فارمیٹس sing-box 1.14.0 میں ہٹا دیے گئے تھے۔
+
+#### `outbound` DNS اصول آئٹم [#outbound-dns-rule-item]
+
+پرانے `outbound` DNS اصول فرسودہ ہو چکے ہیں
+اور انہیں ڈائل فیلڈز سے تبدیل کیا جا سکتا ہے،
+[منتقلی](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver) دیکھیں۔
+
+#### پرانے ECH فیلڈز [#legacy-ech-fields]
+
+sing-box 1.12.0 میں ECH حمایت کو stdlib استعمال کرنے کے لیے منتقل کر دیا گیا ہے،
+جو PQ دستخط اسکیمز کی حمایت کے ساتھ نہیں آتا،
+اس لیے `pq_signature_schemes_enabled` فرسودہ ہو چکا ہے اور اب کام نہیں کرتا۔
+
+نیز، `dynamic_record_sizing_disabled` کا ECH سے کوئی تعلق نہیں ہے،
+یہ غلطی سے شامل کیا گیا تھا، فرسودہ ہو چکا ہے اور اب کام نہیں کرتا۔
+
+یہ فیلڈز sing-box 1.13.0 میں ہٹا دیے گئے تھے۔
+
+## 1.11.0
+
+#### پرانے خصوصی آؤٹ باؤنڈز [#legacy-special-outbounds]
+
+پرانے خصوصی آؤٹ باؤنڈز (`block` / `dns`) فرسودہ ہو چکے ہیں
+اور انہیں اصول ایکشنز سے تبدیل کیا جا سکتا ہے،
+[منتقلی](/migration/#migrate-legacy-special-outbounds-to-rule-actions) دیکھیں۔
+
+پرانے فیلڈز sing-box 1.13.0 میں ہٹا دیے گئے تھے۔
+
+#### پرانے ان باؤنڈ فیلڈز [#legacy-inbound-fields]
+
+پرانے ان باؤنڈ فیلڈز (`inbound.<sniff/domain_strategy/...>`) فرسودہ ہو چکے ہیں
+اور انہیں اصول ایکشنز سے تبدیل کیا جا سکتا ہے،
+[منتقلی](/migration/#migrate-legacy-inbound-fields-to-rule-actions) دیکھیں۔
+
+پرانے فیلڈز sing-box 1.13.0 میں ہٹا دیے گئے تھے۔
+
+#### ڈائریکٹ آؤٹ باؤنڈ میں منزل اوور رائیڈ فیلڈز [#destination-override-fields-in-direct-outbound]
+
+ڈائریکٹ آؤٹ باؤنڈ میں منزل اوور رائیڈ فیلڈز (`override_address` / `override_port`) فرسودہ ہو چکے ہیں
+اور انہیں اصول ایکشنز سے تبدیل کیا جا سکتا ہے،
+[منتقلی](/migration/#migrate-destination-override-fields-to-route-options) دیکھیں۔
+
+پرانے فیلڈز sing-box 1.13.0 میں ہٹا دیے گئے تھے۔
+
+#### WireGuard آؤٹ باؤنڈ [#wireguard-outbound]
+
+WireGuard آؤٹ باؤنڈ فرسودہ ہو چکا ہے اور اسے اینڈ پوائنٹ سے تبدیل کیا جا سکتا ہے،
+[منتقلی](/migration/#migrate-wireguard-outbound-to-endpoint) دیکھیں۔
+
+پرانا آؤٹ باؤنڈ sing-box 1.13.0 میں ہٹا دیا گیا تھا۔
+
+#### TUN میں GSO اختیار [#gso-option-in-tun]
+
+شفاف پراکسی منظرناموں کے لیے GSO کے کوئی فوائد نہیں ہیں، یہ فرسودہ ہو چکا ہے اور اب TUN میں کام نہیں کرتا۔
+
+پرانے فیلڈز sing-box 1.13.0 میں ہٹا دیے گئے تھے۔
+
+## 1.10.0
+
+#### TUN ایڈریس فیلڈز ضم کر دیے گئے ہیں [#tun-address-fields-are-merged]
+
+`inet4_address` اور `inet6_address` کو `address` میں ضم کر دیا گیا ہے،
+`inet4_route_address` اور `inet6_route_address` کو `route_address` میں ضم کر دیا گیا ہے،
+`inet4_route_exclude_address` اور `inet6_route_exclude_address` کو `route_exclude_address` میں ضم کر دیا گیا ہے۔
+
+پرانے فیلڈز sing-box 1.12.0 میں ہٹا دیے گئے تھے۔
+
+#### میچ ماخذ اصول آئٹمز کے نام بدل دیے گئے ہیں [#match-source-rule-items-are-renamed]
+
+`rule_set_ipcidr_match_source` روٹ اور DNS اصول آئٹمز کا نام بدل کر
+`rule_set_ip_cidr_match_source` کر دیا گیا ہے اور sing-box 1.11.0 میں ہٹا دیا گیا تھا۔
+
+#### go1.18 اور go1.19 کی حمایت ختم [#drop-support-for-go118-and-go119]
+
+دیکھ بھال کی دشواریوں کے باعث، sing-box 1.10.0 کو کمپائل کرنے کے لیے کم از کم Go 1.20 درکار ہے۔
+
+## 1.8.0
+
+#### Clash API میں کیش فائل اور متعلقہ خصوصیات [#cache-file-and-related-features-in-clash-api]
+
+Clash API میں `cache_file` اور متعلقہ خصوصیات کو آزاد `cache_file` اختیارات میں منتقل کر دیا گیا ہے،
+[منتقلی](/migration/#migrate-cache-file-from-clash-api-to-independent-options) دیکھیں۔
+
+#### GeoIP
+
+GeoIP فرسودہ ہو چکا ہے اور sing-box 1.12.0 میں ہٹا دیا گیا تھا۔
+
+بطور IP درجہ بندی ڈیٹا بیس، maxmind GeoIP نیشنل ڈیٹا بیس
+ٹریفک بائی پاسنگ کے لیے مکمل طور پر موزوں نہیں ہے،
+اور تمام موجودہ نفاذات زیادہ میموری استعمال اور مشکل انتظام کا شکار ہیں۔
+
+sing-box 1.8.0 [رول سیٹ](/configuration/rule-set/) متعارف کراتا ہے، جو GeoIP کی مکمل جگہ لے سکتا ہے،
+[منتقلی](/migration/#migrate-geoip-to-rule-sets) دیکھیں۔
+
+#### Geosite
+
+Geosite فرسودہ ہو چکا ہے اور sing-box 1.12.0 میں ہٹا دیا گیا تھا۔
+
+ابتدائی ٹریفک بائی پاسنگ حل کے طور پر V2Ray کی جانب سے برقرار رکھا گیا `domain-list-community` پروجیکٹ Geosite،
+دیکھ بھال کی کمی، غیر درست اصولوں اور مشکل انتظام سمیت متعدد مسائل کا شکار ہے۔
+
+sing-box 1.8.0 [رول سیٹ](/configuration/rule-set/) متعارف کراتا ہے، جو Geosite کی مکمل جگہ لے سکتا ہے،
+[منتقلی](/migration/#migrate-geosite-to-rule-sets) دیکھیں۔
+
+## 1.6.0
+
+درج ذیل خصوصیات 1.5.0 میں فرسودہ قرار دی جائیں گی اور 1.6.0 میں مکمل طور پر ہٹا دی جائیں گی۔
+
+#### ShadowsocksR
+
+ShadowsocksR کی حمایت کبھی ڈیفالٹ طور پر فعال نہیں رہی؛ چونکہ غیر قانونی صنعت میں سب سے زیادہ استعمال ہونے والے پراکسی سیلز پینل نے
+اس پروٹوکول کا استعمال بند کر دیا ہے، اس لیے اس کی دیکھ بھال جاری رکھنے کا کوئی جواز نہیں۔
+
+#### پراکسی پروٹوکول [#proxy-protocol]
+
+پراکسی پروٹوکول Pull Request کے ذریعے شامل کیا گیا تھا، اس میں مسائل ہیں، یہ صرف nginx جیسے HTTP ملٹی پلیکسرز کے بیک اینڈ کے ذریعے استعمال ہوتا ہے،
+یہ مداخلت پسند ہے اور پراکسی مقاصد کے لیے بے معنی ہے۔

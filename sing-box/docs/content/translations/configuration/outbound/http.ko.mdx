@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+`http` 아웃바운드는 HTTP CONNECT 프록시 클라이언트입니다.
+
+### 구조
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // HTTP2 필드 / QUIC 필드
+  ... // 다이얼 필드
+}
+```
+
+### 필드
+
+#### server
+
+**필수**
+
+서버 주소입니다.
+
+#### server_port
+
+**필수**
+
+서버 포트입니다.
+
+#### username
+
+Basic 인증 사용자 이름입니다.
+
+#### password
+
+Basic 인증 비밀번호입니다.
+
+#### path
+
+HTTP 요청 경로입니다.
+
+#### headers
+
+HTTP 요청의 추가 헤더입니다.
+
+#### version
+
+<Callout type="info" title="sing-box 1.15.0부터" />
+
+HTTP 버전입니다.
+
+사용 가능한 값: `1`, `2`, `3`.
+
+기본적으로 `2`가 사용되며, `path` 또는 `Host` 헤더가 설정된 경우 `1`이 사용됩니다.
+
+`path`와 `Host` 헤더는 `1`에서만 사용할 수 있습니다.
+
+`3`인 경우 [HTTP2 필드](#http2-필드)는 [QUIC 필드](#quic-필드)로 대체됩니다.
+
+#### disable_version_fallback
+
+<Callout type="info" title="sing-box 1.15.0부터" />
+
+하위 HTTP 버전으로의 자동 폴백을 비활성화합니다.
+
+#### tls
+
+TLS 설정입니다. [TLS](/configuration/shared/tls/#아웃바운드)를 참조하세요.
+
+### HTTP2 필드
+
+<Callout type="info" title="sing-box 1.15.0부터" />
+
+`version`이 `2`(기본값)인 경우입니다.
+
+자세한 내용은 [HTTP2 필드](/configuration/shared/http2/)를 참조하세요.
+
+### QUIC 필드
+
+<Callout type="info" title="sing-box 1.15.0부터" />
+
+`version`이 `3`인 경우입니다.
+
+자세한 내용은 [QUIC 필드](/configuration/shared/quic/)를 참조하세요.
+
+### 다이얼 필드
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/)를 참조하세요.

@@ -1,0 +1,224 @@
+---
+title: Listen Fields
+---
+
+<Callout type="info" title="Changes in sing-box 1.14.0">
+
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Changes in sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ⚠️ [tcp_keep_alive](#tcp_keep_alive)
+
+</Callout>
+
+<Callout type="info" title="Changes in sing-box 1.12.0">
+
+- ➕ [netns](#netns)
+- ➕ [bind_interface](#bind_interface)
+- ➕ [routing_mark](#routing_mark)
+- ➕ [reuse_addr](#reuse_addr)
+
+</Callout>
+
+<Callout type="info" title="Changes in sing-box 1.11.0">
+
+- ⏳ [sniff](#sniff)
+- ⏳ [sniff_override_destination](#sniff_override_destination)
+- ⏳ [sniff_timeout](#sniff_timeout)
+- ⏳ [domain_strategy](#domain_strategy)
+- ⏳ [udp_disable_domain_unmapping](#udp_disable_domain_unmapping)
+
+</Callout>
+
+### Structure
+
+```json
+{
+  "listen": "",
+  "listen_port": 0,
+  "bind_interface": "",
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+  "udp_timeout": "",
+  "detour": "",
+
+  // Deprecated
+  
+  "sniff": false,
+  "sniff_override_destination": false,
+  "sniff_timeout": "",
+  "domain_strategy": "",
+  "udp_disable_domain_unmapping": false
+}
+```
+
+### Fields
+
+#### listen
+
+**Required**
+
+Listen address.
+
+#### listen_port
+
+Listen port.
+
+#### bind_interface
+
+The network interface to bind to.
+
+#### routing_mark
+
+<Callout type="info">
+
+Only supported on Linux.
+
+</Callout>
+
+Set netfilter routing mark.
+
+Integers (e.g. `1234`) and string hexadecimals (e.g. `"0x1234"`) are supported.
+
+#### reuse_addr
+
+Reuse listener address.
+
+#### netns
+
+<Callout type="info">
+
+Only supported on Linux.
+
+</Callout>
+
+Set network namespace, name or path.
+
+Since sing-box 1.14.0, the tag of a [network namespace](/configuration/network-namespace/) can also be used.
+
+#### tcp_fast_open
+
+Enable TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Go 1.21 required.
+
+</Callout>
+
+Enable TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Disable TCP keep alive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Default value changed from `10m` to `5m`.
+
+</Callout>
+
+TCP keep alive initial period.
+
+`5m` will be used by default.
+
+#### tcp_keep_alive_interval
+
+TCP keep alive interval.
+
+`75s` will be used by default.
+
+#### udp_fragment
+
+Enable UDP fragmentation.
+
+#### udp_timeout
+
+UDP NAT expiration time.
+
+`5m` will be used by default.
+
+#### detour
+
+If set, connections will be forwarded to the specified inbound.
+
+Requires target inbound support, see [Injectable](/configuration/inbound/#fields).
+
+#### sniff
+
+<Callout type="error" title="Deprecated in sing-box 1.11.0">
+
+Inbound fields are deprecated and will be removed in sing-box 1.13.0, check [Migration](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Enable sniffing.
+
+See [Protocol Sniff](/configuration/route/sniff/) for details.
+
+#### sniff_override_destination
+
+<Callout type="error" title="Deprecated in sing-box 1.11.0">
+
+Inbound fields are deprecated and will be removed in sing-box 1.13.0.
+
+</Callout>
+
+Override the connection destination address with the sniffed domain.
+
+If the domain name is invalid (like tor), this will not work.
+
+#### sniff_timeout
+
+<Callout type="error" title="Deprecated in sing-box 1.11.0">
+
+Inbound fields are deprecated and will be removed in sing-box 1.13.0, check [Migration](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Timeout for sniffing.
+
+`300ms` is used by default.
+
+#### domain_strategy
+
+<Callout type="error" title="Deprecated in sing-box 1.11.0">
+
+Inbound fields are deprecated and will be removed in sing-box 1.13.0, check [Migration](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+One of `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+If set, the requested domain name will be resolved to IP before routing.
+
+If `sniff_override_destination` is in effect, its value will be taken as a fallback.
+
+#### udp_disable_domain_unmapping
+
+<Callout type="error" title="Deprecated in sing-box 1.11.0">
+
+Inbound fields are deprecated and will be removed in sing-box 1.13.0, check [Migration](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+If enabled, for UDP proxy requests addressed to a domain, 
+the original packet address will be sent in the response instead of the mapped domain.
+
+This option is used for compatibility with clients that 
+do not support receiving UDP packets with domain addresses, such as Surge.

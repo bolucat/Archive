@@ -1,0 +1,48 @@
+---
+title: TProxy
+---
+
+<Callout type="info" title="Pakeitimai sing-box 1.14.0 versijoje">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info">
+
+Palaikoma tik Linux sistemoje.
+
+</Callout>
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "tproxy",
+  "tag": "tproxy-in",
+
+  ... // Listen laukai
+
+  "network": "udp",
+
+  ... // UDP NAT laukai
+}
+```
+
+### Listen laukai [#listen-fields]
+
+Išsamiau žr. [Listen laukai](/configuration/shared/listen/).
+
+### Laukai [#fields]
+
+#### network
+
+Klausymosi tinklas: vienas iš `tcp` `udp`.
+
+Jei tuščia – abu.
+
+### UDP NAT laukai [#udp-nat-fields]
+
+Išsamiau žr. [UDP NAT laukai](/configuration/shared/udp-nat/).

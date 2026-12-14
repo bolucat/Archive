@@ -1,0 +1,133 @@
+---
+title: Server MASQUE
+---
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Koncový bod `masque-server` je server na proxovanie IP cez HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## Štruktúra [#structure]
+
+```json
+{
+  "type": "masque-server",
+  "tag": "masque-server",
+
+  ... // Polia počúvania
+
+  "version": [],
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "tls": {},
+  "path": "",
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+
+  ... // Polia HTTP2 / Polia QUIC
+  ... // Polia UDP NAT
+}
+```
+
+<Callout type="info">
+
+Zátvorky poľa JSON `[]` možno vynechať, ak obsah tvorí iba jedna položka
+
+</Callout>
+
+## Polia počúvania [#listen-fields]
+
+Podrobnosti pozrite v [Poliach počúvania](/configuration/shared/listen/). Pole `udp_timeout` je súčasťou [Polí UDP NAT](#udp-nat-fields) nižšie.
+
+## Polia [#fields]
+
+### version
+
+Zoznam obsluhovaných verzií HTTP.
+
+Dostupné hodnoty: `1`, `2`, `3`.
+
+Predvolene sa používajú všetky verzie.
+
+Pre `3` je vyžadované TLS.
+
+### users
+
+Používatelia HTTP overovaní pomocou hlavičky `Authorization`.
+
+Ak je prázdne, nevyžaduje sa žiadne overovanie.
+
+### users.address
+
+Zoznam IP prefixov v rámci [address](#address) vyhradených pre používateľa.
+
+### tls
+
+Konfigurácia TLS, pozrite [TLS](/configuration/shared/tls/#inbound).
+
+Proxovanie IP musí prebiehať cez TLS alebo QUIC. Ponechajte vypnuté iba vtedy, ak je server umiestnený za HTTP sprostredkovateľom, ktorý ukončuje TLS.
+
+### path
+
+Cesta šablóny URI prostriedku na proxovanie IP, môže obsahovať premenné `target` a `ipproto`.
+
+Predvolene sa používa `/.well-known/masque/ip/{target}/{ipproto}/`.
+
+### address
+
+**Povinné**
+
+Zoznam IP prefixov tunelovej siete, najviac jeden pre každú verziu IP.
+
+Adresu z prefixu používa samotný server, ostatné adresy v prefixe sa prideľujú klientom.
+
+### advertise_routes
+
+Zoznam IP prefixov oznamovaných klientom navyše k tunelovej sieti.
+
+Prevádzka od klientov k iným cieľom je odmietnutá.
+
+Predvolene sú oznamované všetky adresy.
+
+### system
+
+Použije systémové rozhranie.
+
+Vyžaduje oprávnenia a nesmie kolidovať s existujúcimi systémovými rozhraniami.
+
+Ak je vypnuté, sing-box používa interný sieťový zásobník.
+
+### name
+
+Vlastný názov rozhrania pre systémové rozhranie.
+
+Predvolene sa používa automaticky vygenerovaný názov rozhrania `masque`.
+
+### mtu
+
+MTU tunela.
+
+Predvolene sa používa `1280`.
+
+## Polia HTTP2 [#http2-fields]
+
+Keď `version` obsahuje `2`.
+
+Podrobnosti pozrite v [Poliach HTTP2](/configuration/shared/http2/).
+
+## Polia QUIC [#quic-fields]
+
+Keď `version` obsahuje `3` (predvolené), [Polia HTTP2](#http2-fields) sú nahradené Poľami QUIC.
+
+Podrobnosti pozrite v [Poliach QUIC](/configuration/shared/quic/).
+
+## Polia UDP NAT [#udp-nat-fields]
+
+Podrobnosti pozrite v [Poliach UDP NAT](/configuration/shared/udp-nat/).

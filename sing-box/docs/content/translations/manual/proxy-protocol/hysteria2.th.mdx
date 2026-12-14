@@ -1,0 +1,219 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2 เป็นโปรโตคอลแบบเรียบง่ายที่พัฒนาในจีนโดยอิงกับ QUIC
+จุดขายคือ Brutal ซึ่งเป็นอัลกอริทึมควบคุมความแออัดที่
+พยายามทำให้ได้แบนด์วิดท์ตามที่ผู้ใช้กำหนดแม้จะเกิดการสูญหายของแพ็กเก็ต
+
+<Callout type="warn">
+
+แม้ว่า GFW จะไม่ค่อยบล็อกพร็อกซีที่ใช้ UDP แต่โปรโตคอลเหล่านี้กลับมีลักษณะเฉพาะที่สังเกตได้ชัดเจนกว่าพร็อกซีที่ใช้ TCP มาก
+
+</Callout>
+
+| ข้อกำหนด                                                                  | ต้านทานการตรวจจับแบบพาสซีฟ | ต้านทานการตรวจสอบแบบแอคทีฟ |
+|---------------------------------------------------------------------------|---------------------------|-----------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️          | ✅      |
+
+## ตัวสร้างรหัสผ่าน
+
+<PasswordGenerator />
+
+## ความแตกต่างจาก Hysteria อย่างเป็นทางการ
+
+โปรแกรมอย่างเป็นทางการรองรับวิธีการยืนยันตัวตนที่เรียกว่า **userpass**
+ซึ่งโดยพื้นฐานแล้วใช้การผสม `<username>:<password>` เป็นรหัสผ่านจริง
+ขณะที่ sing-box ไม่มีชื่อแทนนี้
+หากต้องการใช้ sing-box กับโปรแกรมอย่างเป็นทางการ คุณต้องกรอกการผสมนั้นเป็นรหัสผ่านจริง
+
+## ตัวอย่างเซิร์ฟเวอร์
+
+<Callout type="info">
+
+แทนที่ค่า `up_mbps` และ `down_mbps` ด้วยแบนด์วิดท์จริงของเซิร์ฟเวอร์ของคุณ
+
+</Callout>
+
+<Tabs items={["ใช้ใบรับรองภายในเครื่อง", "ใช้ ACME", "ใช้ ACME และ Cloudflare API"]}>
+<Tab value="ใช้ใบรับรองภายในเครื่อง">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ใช้ ACME">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ใช้ ACME และ Cloudflare API">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## ตัวอย่างไคลเอนต์
+
+<Callout type="info">
+
+แทนที่ค่า `up_mbps` และ `down_mbps` ด้วยแบนด์วิดท์จริงของไคลเอนต์ของคุณ
+
+</Callout>
+
+<Tabs items={["ใช้ใบรับรองที่ถูกต้อง", "ใช้ใบรับรองแบบ self-signed", "ข้ามการตรวจสอบใบรับรอง"]}>
+<Tab value="ใช้ใบรับรองที่ถูกต้อง">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ใช้ใบรับรองแบบ self-signed">
+
+<Callout type="info" title="เคล็ดลับ">
+
+ใช้คำสั่ง `sing-box merge` เพื่อรวมการกำหนดค่าและใบรับรองไว้ในไฟล์เดียว
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ข้ามการตรวจสอบใบรับรอง">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

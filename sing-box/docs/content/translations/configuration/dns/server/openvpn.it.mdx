@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+### Struttura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Campi [#fields]
+
+#### endpoint
+
+**Obbligatorio**
+
+Il tag dell’[Endpoint client OpenVPN](/configuration/endpoint/openvpn-client/).
+
+Le query DNS vengono inviate tramite l’endpoint ai risolutori forniti dal server OpenVPN.
+
+Sono supportate sia le opzioni `dns` moderne sia le opzioni legacy `dhcp-option DNS`/`DNS6` e `DOMAIN-ROUTE`. `dnssec yes` non è supportato.
+
+#### accept_default_resolvers
+
+Usa i risolutori ricevuti per le query che non corrispondono a un suffisso `resolve-domains`, `DOMAIN-ROUTE` o di dominio di ricerca ricevuto.
+
+Quando è disabilitato, le query non corrispondenti restituiscono `NXDOMAIN`.
+
+#### accept_search_domain
+
+Quando è abilitato e sono disponibili domini di ricerca ricevuti, le query a etichetta singola (ad esempio `intranet`) vengono ritentate con ciascun dominio di ricerca finché una non si risolve.
+
+Se non è disponibile alcun dominio di ricerca, la query originale a etichetta singola segue il normale comportamento del risolutore predefinito.
+
+### Esempio [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

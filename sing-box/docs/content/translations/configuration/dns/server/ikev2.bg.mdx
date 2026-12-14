@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="От sing-box 1.15.0" />
+
+### Структура
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Полета
+
+#### endpoint
+
+**Задължително**
+
+Етикетът на [клиентската крайна точка IKEv2](/configuration/endpoint/ikev2-client/).
+
+Всяка клиентска крайна точка може да се използва само от един IKEv2 DNS сървър.
+
+DNS заявките се изпращат през крайната точка към DNS сървърите, изпратени от IKEv2 сървъра. Заявките в изпратените split DNS домейни ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) винаги ги използват.
+
+Изпратените DNS настройки не се инсталират в операционната система.
+
+#### accept_default_resolvers
+
+Използва изпратените DNS сървъри като резолвери по подразбиране, когато не са изпратени split DNS домейни.
+
+В противен случай заявките извън изпратените split DNS домейни връщат `NXDOMAIN`.
+
+#### accept_search_domain
+
+Когато е активирано, изпратените split DNS домейни се използват и като домейни за търсене: заявките с един етикет (например `intranet`) се повтарят с всеки от тях, докато някоя не бъде разрешена.
+
+Ако всяко разширение върне `NXDOMAIN`, първоначалната заявка с един етикет следва нормалното поведение на резолвера по подразбиране.
+
+### Пример
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

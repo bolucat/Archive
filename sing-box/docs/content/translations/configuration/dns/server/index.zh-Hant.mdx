@@ -1,0 +1,58 @@
+---
+title: DNS 伺服器
+---
+
+<Callout type="info" title="sing-box 1.14.0 中的變更">
+
+- ➕ [mdns](/configuration/dns/server/mdns/)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 中的變更">
+
+- ➕ [type](#type)
+
+</Callout>
+
+### 結構
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "",
+        "tag": ""
+      }
+    ]
+  }
+}
+```
+
+#### type
+
+DNS 伺服器的類型。
+
+| 類型            | 格式                      |
+|-----------------|---------------------------|
+| 空（預設）      | 🗑️ [舊版](/configuration/dns/server/legacy/) |
+| `local`         | [本機](/configuration/dns/server/local/)         |
+| `hosts`         | [Hosts](/configuration/dns/server/hosts/)         |
+| `tcp`           | [TCP](/configuration/dns/server/tcp/)             |
+| `udp`           | [UDP](/configuration/dns/server/udp/)             |
+| `tls`           | [TLS](/configuration/dns/server/tls/)             |
+| `quic`          | [QUIC](/configuration/dns/server/quic/)           |
+| `https`         | [HTTPS](/configuration/dns/server/https/)         |
+| `h3`            | [HTTP/3](/configuration/dns/server/http3/)        |
+| `dhcp`          | [DHCP](/configuration/dns/server/dhcp/)           |
+| `mdns`          | [mDNS](/configuration/dns/server/mdns/)           |
+| `fakeip`        | [Fake IP](/configuration/dns/server/fakeip/)      |
+| `tailscale`     | [Tailscale](/configuration/dns/server/tailscale/) |
+| `openconnect`   | [OpenConnect](/configuration/dns/server/openconnect/) |
+| `openvpn`       | [OpenVPN](/configuration/dns/server/openvpn/)         |
+| `ikev2`         | [IKEv2](/configuration/dns/server/ikev2/)             |
+| `resolved`      | [Resolved](/configuration/dns/server/resolved/)   |
+
+#### tag
+
+DNS 伺服器的標籤。

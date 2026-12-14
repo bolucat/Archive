@@ -1,0 +1,138 @@
+---
+title: Naive
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-out",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "sekai",
+  "password": "password",
+  "insecure_concurrency": 0,
+  "extra_headers": {},
+  "stream_receive_window": "",
+  "udp_over_tcp": false | {},
+  "quic": false,
+  "quic_congestion_control": "",
+  "quic_session_receive_window": "",
+  "tls": {},
+
+  ... // Medan Dail
+}
+```
+
+<Callout type="warn" title="Sokongan Platform">
+
+Outbound NaiveProxy hanya tersedia pada platform Apple, Android, Windows dan binaan Linux tertentu.
+
+**Varian Binaan Keluaran Rasmi:**
+
+| Varian Binaan | Platform | Perihalan |
+|---------------|----------|-----------|
+| (tanpa akhiran) | Linux amd64/arm64 | binaan purego, `libcronet.so` disertakan |
+| `-glibc` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | binaan CGO, dipaut secara dinamik dengan glibc, memerlukan glibc >= 2.31 (loong64: >= 2.36) |
+| `-musl` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | binaan CGO, dipaut secara statik dengan musl |
+| (tanpa akhiran) | Windows amd64/arm64 | binaan purego, `libcronet.dll` disertakan |
+
+Untuk Linux, pilih varian glibc atau musl berdasarkan jenis libc pengedaran anda.
+
+**Keperluan Masa Jalan:**
+
+- **Linux purego**: `libcronet.so` mestilah berada dalam direktori yang sama dengan binari sing-box atau dalam laluan pustaka sistem
+- **Windows**: `libcronet.dll` mestilah berada dalam direktori yang sama dengan `sing-box.exe` atau dalam direktori yang disenaraikan dalam `PATH`
+
+Untuk binari yang dibina sendiri, lihat [Bina daripada sumber](/installation/build-from-source/#with_naive_outbound).
+
+</Callout>
+
+### Medan [#fields]
+
+#### server
+
+**Wajib**
+
+Alamat pelayan.
+
+#### server_port
+
+**Wajib**
+
+Port pelayan.
+
+#### username
+
+Nama pengguna pengesahan.
+
+#### password
+
+Kata laluan pengesahan.
+
+#### insecure_concurrency
+
+Bilangan sambungan terowong serentak. Berbilang sambungan menjadikan penerowongan lebih mudah dikesan melalui analisis trafik, sekali gus menjejaskan tujuan reka bentuk NaiveProxy untuk menentang analisis trafik.
+
+#### extra_headers
+
+Pengepala tambahan untuk dihantar dalam permintaan HTTP.
+
+#### stream_receive_window
+
+Tetingkap kawalan aliran.
+
+Apabila `quic` didayakan, ia menetapkan tetingkap terima strim QUIC awal dan `6 MB` digunakan secara lalai.
+
+Jika tidak, ia menetapkan tetingkap terima sesi HTTP/2, tetingkap terima strim ditetapkan kepada separuh daripadanya, dan `4 MB` digunakan secara lalai pada iOS serta `128 MB` pada platform lain.
+
+#### udp_over_tcp
+
+Tetapan protokol UDP over TCP.
+
+Lihat [UDP over TCP](/configuration/shared/udp-over-tcp/) untuk butiran.
+
+#### quic
+
+Gunakan QUIC dan bukannya HTTP/2.
+
+#### quic_congestion_control
+
+Algoritma kawalan kesesakan QUIC.
+
+| Algoritma | Perihalan |
+|-----------|-----------|
+| `bbr` | BBR |
+| `bbr2` | BBRv2 |
+| `cubic` | CUBIC |
+| `reno` | New Reno |
+
+`cubic` digunakan secara lalai (lalai Chromium yang menjadi asas NaiveProxy).
+
+#### quic_session_receive_window
+
+<Callout type="info">
+
+Hanya digunakan apabila `quic` didayakan.
+
+</Callout>
+
+Tetingkap terima sesi QUIC awal.
+
+`15 MB` digunakan secara lalai.
+
+#### tls
+
+**Wajib**
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#outbound).
+
+Hanya `server_name`, `certificate`, `certificate_path` dan `ech` disokong.
+
+Sijil yang ditandatangani sendiri mengubah tingkah laku trafik secara ketara, yang menjejaskan tujuan reka bentuk NaiveProxy untuk menentang analisis trafik, dan tidak harus digunakan dalam pengeluaran.
+
+### Medan Dail [#dial-fields]
+
+Lihat [Medan Dail](/configuration/shared/dial/) untuk butiran.

@@ -1,0 +1,130 @@
+---
+title: Bygga från källkod
+---
+
+## Krav [#requirements]
+
+### sing-box 1.15
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9
+
+* Go 1.18.5 - 1.22.x
+* Go 1.20.0 - 1.22.x med taggen `with_quic` eller `with_utls` aktiverad
+
+## Enkel byggning [#simple-build]
+
+```bash
+make
+```
+
+Eller bygg och installera binärfilen i `$GOBIN`:
+
+```bash
+make install
+```
+
+## Anpassad byggning [#custom-build]
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+eller
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## Byggtaggar [#build-tags]
+
+| Byggtagg | Aktiverad som standard | Beskrivning |
+|------------------------------------|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `with_quic` | ✅ | Bygg med QUIC-stöd, se [DNS-transporterna QUIC och HTTP3](/configuration/dns/server/), [Naive-inbound](/configuration/inbound/naive/), [Hysteria-inbound](/configuration/inbound/hysteria/), [Hysteria-outbound](/configuration/outbound/hysteria/) och [V2Ray-transport#QUIC](/configuration/shared/v2ray-transport/#quic). |
+| `with_grpc` | ❌ | Bygg med stöd för standard-gRPC, se [V2Ray-transport#gRPC](/configuration/shared/v2ray-transport/#grpc). |
+| `with_dhcp` | ✅ | Bygg med DHCP-stöd, se [DNS-transporten DHCP](/configuration/dns/server/). |
+| `with_wireguard` | ✅ | Bygg med WireGuard-stöd, se [WireGuard-outbound](/configuration/outbound/wireguard/). |
+| `with_ikev2` | ✅ | Bygg med IKEv2-stöd, se [IKEv2-klientendpoint](/configuration/endpoint/ikev2-client/), [IKEv2-serverendpoint](/configuration/endpoint/ikev2-server/) och [IKEv2-DNS-server](/configuration/dns/server/ikev2/). |
+| `with_utls` | ✅ | Bygg med [uTLS](https://github.com/refraction-networking/utls)-stöd för utgående TLS, se [TLS](/configuration/shared/tls/#utls). |
+| `with_acme` | ✅ | Bygg med stöd för ACME-utfärdare av TLS-certifikat, se [TLS](/configuration/shared/tls/). |
+| `with_clash_api` | ✅ | Bygg med stöd för Clash API, se [Clash API](/configuration/experimental/clash-api/). |
+| `with_v2ray_api` | ❌ | Bygg med stöd för V2Ray API, se [V2Ray API](/configuration/experimental/v2ray-api/). |
+| `with_gvisor` | ❌ | Bygg med gVisor-stöd, krävs av de föråldrade [Tun-stackarna](/configuration/inbound/tun/#stack) `gvisor` / `mixed`. |
+| `with_embedded_tor` (kräver CGO) | ❌ | Bygg med stöd för inbäddad Tor, se [Tor-outbound](/configuration/outbound/tor/). |
+| `with_tailscale` | ✅ | Bygg med Tailscale-stöd, se [Tailscale-endpoint](/configuration/endpoint/tailscale/). |
+| `with_naive_outbound` | ✅ | Bygg med stöd för NaiveProxy-outbound, se [NaiveProxy-outbound](/configuration/outbound/naive/). |
+| `with_cloudflared` | ✅ | Bygg med stöd för Cloudflare Tunnel-inbound, se [Cloudflared-inbound](/configuration/inbound/cloudflared/). |
+| `badlinkname` | ✅ | Aktivera `go:linkname`-åtkomst till interna funktioner i standardbiblioteket. |
+| `tfogo_checklinkname0` | ✅ | Anger att bygget använder länkarflaggan `-checklinkname=0`. Krävs tillsammans med `badlinkname`. |
+
+Vi rekommenderar inte att du ändrar standardlistan med byggtaggar om du inte verkligen vet vad du lägger till.
+
+## Länkarflaggor [#linker-flags]
+
+De länkarflaggor som krävs för officiella byggen underhålls i `release/LDFLAGS`. Nedströmsbyggen bör använda filen oförändrad.
+
+| Flagga | Beskrivning |
+|-------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `-checklinkname=0` | Krävs tillsammans med byggtaggen `badlinkname`. |
+
+## För paketerare nedströms [#for-downstream-packagers]
+
+Standardlistorna med byggtaggar och länkarflaggorna finns som filer i förrådet så att paketerare nedströms kan referera till dem direkt:
+
+| Fil | Beskrivning |
+|------|-------------|
+| `release/DEFAULT_BUILD_TAGS` | Standard för Linux (vanliga arkitekturer), Darwin och Android. |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | Standard för Windows (inkluderar `with_purego`). |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | Standard för andra plattformar (utan `with_naive_outbound`). |
+| `release/LDFLAGS` | Länkarflaggor som krävs (se ovan). |
+
+## with_naive_outbound
+
+NaiveProxy-outbound kräver särskilda byggkonfigurationer beroende på målplattformen.
+
+### Plattformar som stöds [#supported-platforms]
+
+| Plattform | Arkitekturer | Läge | Krav |
+|-----------------|--------------------------------------------------------|--------|-----------------------------------------------------------------|
+| Linux | amd64, arm64 | purego | Inga (biblioteket ingår i officiella utgåvor) |
+| Linux | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO | Chromium-verktygskedja, glibc >= 2.31 (loong64: >= 2.36) vid körning |
+| Linux (musl) | 386, amd64, arm, arm64, mipsle, riscv64, loong64 | CGO | Chromium-verktygskedja |
+| Windows | amd64, arm64 | purego | Inga (biblioteket ingår i officiella utgåvor) |
+| Apple-plattformar | * | CGO | Xcode |
+| Android         | *                                                      | CGO    | Android NDK                                                     |
+
+### Windows
+
+Använd taggen `with_purego`.
+
+I officiella utgåvor ingår `libcronet.dll` i arkivet. För egenbyggda binärfiler hämtar du den från [cronet-go-utgåvorna](https://github.com/sagernet/cronet-go/releases) och placerar den i samma katalog som `sing-box.exe` eller i en katalog som finns i `PATH`.
+
+### Linux (purego, endast amd64/arm64) [#linux-purego-amd64arm64-only]
+
+Använd taggen `with_purego`.
+
+I officiella utgåvor ingår `libcronet.so` i arkivet. För egenbyggda binärfiler hämtar du den från [cronet-go-utgåvorna](https://github.com/sagernet/cronet-go/releases) och placerar den i samma katalog som sing-box-binärfilen eller i systemets bibliotekssökväg.
+
+### Linux (CGO)
+
+Se [cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions).
+
+- **glibc-bygge**: Kräver glibc >= 2.31 vid körning
+- **musl-bygge**: Använd taggen `with_musl`, statiskt länkat, inga krav vid körning
+
+### Apple-plattformar / Android [#apple-platforms--android]
+
+Se [cronet-go](https://github.com/sagernet/cronet-go).

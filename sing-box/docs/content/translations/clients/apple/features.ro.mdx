@@ -1,0 +1,56 @@
+---
+title: Funcționalități
+---
+
+#### Opțiuni de interfață
+
+* Mereu activ
+* Includerea tuturor rețelelor (proxy pentru traficul din rețeaua locală și serviciile celulare)
+* (Apple tvOS) Importarea profilului de pe iPhone/iPad
+
+#### Serviciu
+
+SFI/SFM/SFT vă permite să rulați sing-box prin NetworkExtension cu extensie de aplicație sau extensie de sistem.
+
+#### TUN
+
+SFI/SFM/SFT oferă o implementare TUN neprivilegiată prin NetworkExtension.
+
+| Opțiune de intrare TUN        | Disponibil        | Notă              |
+|-------------------------------|-------------------|-------------------|
+| `interface_name`              | ❌ | Gestionat de Darwin |
+| `inet4_address`               | ✅  | /                 |
+| `inet6_address`               | ✅  | /                 |
+| `mtu`                         | ✅  | /                 |
+| `gso`                         | ❌  | Neimplementat     |
+| `auto_route`                  | ✅  | /                 |
+| `strict_route`                | ❌ | Neimplementat     |
+| `inet4_route_address`         | ✅  | /                 |
+| `inet6_route_address`         | ✅  | /                 |
+| `inet4_route_exclude_address` | ✅  | /                 |
+| `inet6_route_exclude_address` | ✅  | /                 |
+| `stack`                       | ✅  | /                 |
+| `include_interface`           | ❌ | Neimplementat     |
+| `exclude_interface`           | ❌ | Neimplementat     |
+| `include_uid`                 | ❌ | Neimplementat     |
+| `exclude_uid`                 | ❌ | Neimplementat     |
+| `include_android_user`        | ❌ | Neimplementat     |
+| `include_package`             | ❌ | Neimplementat     |
+| `exclude_package`             | ❌ | Neimplementat     |
+| `platform`                    | ✅  | /                 |
+
+| Opțiune de regulă de rutare/DNS | Disponibil | Notă                |
+|-----------------------|------------------|-----------------------|
+| `process_name`        | ⚠️ | Acceptat doar în versiunea autonomă pentru macOS și în versiunea pentru iOS cu jailbreak |
+| `process_path`        | ⚠️ | Acceptat doar în versiunea autonomă pentru macOS și în versiunea pentru iOS cu jailbreak |
+| `process_path_regex`  | ⚠️ | Acceptat doar în versiunea autonomă pentru macOS și în versiunea pentru iOS cu jailbreak |
+| `package_name`        | ❌ | /                     |
+| `package_name_regex`  | ❌ | /                     |
+| `user`                | ⚠️ | Acceptat doar în versiunea autonomă pentru macOS și în versiunea pentru iOS cu jailbreak |
+| `user_id`             | ⚠️ | Acceptat doar în versiunea autonomă pentru macOS și în versiunea pentru iOS cu jailbreak |
+| `wifi_ssid`           | ⚠️ | Acceptat doar pe iOS |
+| `wifi_bssid`          | ⚠️ | Acceptat doar pe iOS |
+
+### Diverse
+
+* Jurnalele de blocare se află în `Configurări` -> `Afișați jurnalul serviciului`

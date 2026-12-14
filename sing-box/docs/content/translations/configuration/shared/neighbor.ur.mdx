@@ -1,0 +1,46 @@
+---
+title: نیبر ریزولوشن
+---
+
+[`source_mac_address`](/configuration/route/rule/#source_mac_address) اور
+[`source_hostname`](/configuration/route/rule/#source_hostname) اصول آئٹمز کے ذریعے LAN آلات کو MAC پتہ اور ہوسٹ نام سے میچ کریں۔
+
+جب یہ اصول آئٹمز موجود ہوں یا جب کوئی [مقامی DNS سرور](/configuration/dns/server/local/)
+[neighbor_domain](/configuration/dns/server/local/#neighbor_domain) سیٹ کرے تو نیبر ریزولوشن خودکار طور پر فعال ہو جاتا ہے۔
+اصولوں کے بغیر لاگنگ کے لیے اسے جبراً فعال کرنے کے لیے [`route.find_neighbor`](/configuration/route/#find_neighbor) استعمال کریں۔
+
+## Linux
+
+مقامی طور پر کام کرتا ہے۔ کسی خاص سیٹ اپ کی ضرورت نہیں۔
+
+ہوسٹ نام حل کرنے کے لیے DHCP لیز فائلیں درکار ہیں،
+جو عام DHCP سرورز (dnsmasq، odhcpd، ISC dhcpd، Kea) سے خودکار طور پر دریافت ہو جاتی ہیں۔
+[`route.dhcp_lease_files`](/configuration/route/#dhcp_lease_files) کے ذریعے کسٹم پاتھس سیٹ کیے جا سکتے ہیں۔
+
+## Android
+
+<Callout type="info">
+
+صرف گرافیکل کلائنٹس میں حمایت یافتہ۔
+
+</Callout>
+
+Android 11 یا اس سے اوپر اور ROOT درکار ہے۔
+
+VPN کنکشن شیئر کرنے کے لیے [VPNHotspot](https://github.com/Mygod/VPNHotspot) استعمال کرنا لازمی ہے۔
+"منسلک آلات کے لیے VPN استعمال کریں" جیسی ROM کی بلٹ ان خصوصیات VPN شیئر کر سکتی ہیں
+لیکن MAC پتہ یا ہوسٹ نام کی معلومات فراہم نہیں کر سکتیں۔
+
+VPNHotspot سیٹنگز میں **IP Masquerade Mode** کو **None** پر سیٹ کریں۔
+
+صرف روٹ/DNS اصول حمایت یافتہ ہیں۔ TUN شامل/مستثنیٰ روٹس حمایت یافتہ نہیں ہیں۔
+
+### ہوسٹ نام کی مرئیت [#hostname-visibility]
+
+ہوسٹ نام sing-box میں صرف اس صورت میں دکھائی دیتا ہے اگر وہ VPNHotspot میں دکھائی دے۔
+Apple آلات کے لیے، منسلک نیٹ ورک کی Wi-Fi سیٹنگز میں **نجی Wi-Fi پتہ** کو **تبدیل ہوتا ہوا** سے **مقررہ** پر تبدیل کریں۔ غیر Apple آلات ہمیشہ دکھائی دیتے ہیں۔
+
+## macOS
+
+اسٹینڈ الون ورژن (macOS سسٹم ایکسٹینشن) درکار ہے۔
+App Store ورژن VPN کو بطور ہاٹ اسپاٹ شیئر کر سکتا ہے لیکن MAC پتہ یا ہوسٹ نام پڑھنے کی حمایت نہیں کرتا۔

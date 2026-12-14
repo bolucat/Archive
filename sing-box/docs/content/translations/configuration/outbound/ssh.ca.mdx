@@ -1,0 +1,104 @@
+---
+title: SSH
+---
+
+<Callout type="info" title="Canvis a sing-box 1.14.0">
+
+- ➕ [cipher](#cipher)
+- ➕ [mac](#mac)
+- ➕ [kex_algorithm](#kex_algorithm)
+
+</Callout>
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "ssh",
+  "tag": "ssh-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 22,
+  "user": "root",
+  "password": "admin",
+  "private_key": "",
+  "private_key_path": "$HOME/.ssh/id_rsa",
+  "private_key_passphrase": "",
+  "host_key": [
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdH..."
+  ],
+  "host_key_algorithms": [],
+  "client_version": "SSH-2.0-OpenSSH_7.4p1",
+  "cipher": [],
+  "mac": [],
+  "kex_algorithm": [],
+
+  ... // Camps de connexió
+}
+```
+
+### Camps [#fields]
+
+#### server
+
+**Obligatori**
+
+Adreça del servidor.
+
+#### server_port
+
+Port del servidor. Si és buit, s’utilitza 22.
+
+#### user
+
+Usuari SSH; si és buit, s’utilitza root.
+
+#### password
+
+Contrasenya.
+
+#### private_key
+
+Clau privada.
+
+#### private_key_path
+
+Camí de la clau privada.
+
+#### private_key_passphrase
+
+Frase de pas de la clau privada.
+
+#### host_key
+
+Clau de l’amfitrió. Si és buit, s’accepta qualsevol clau.
+
+#### host_key_algorithms
+
+Algorismes de clau de l’amfitrió.
+
+#### client_version
+
+Versió del client. Si és buit, s’utilitza una versió aleatòria.
+
+#### cipher
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Xifratges permesos. Si és buit, s’utilitzen els valors per defecte.
+
+#### mac
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Algorismes MAC permesos. Si és buit, s’utilitzen els valors per defecte.
+
+#### kex_algorithm
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Algorismes d’intercanvi de claus permesos. Si és buit, s’utilitzen els valors per defecte.
+
+### Camps de connexió [#dial-fields]
+
+Consulta [Camps de connexió](/configuration/shared/dial/) per a més detalls.

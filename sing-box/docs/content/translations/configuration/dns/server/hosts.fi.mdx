@@ -1,0 +1,130 @@
+---
+title: Hosts
+---
+
+### Rakenne [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "hosts",
+        "tag": "",
+
+        "path": [],
+        "predefined": {}
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+Voit jättää JSON-taulukon []-merkit pois, kun sisältönä on vain yksi kohde
+
+</Callout>
+
+### Kentät [#fields]
+
+#### path
+
+Luettelo hosts-tiedostojen poluista.
+
+Oletuksena käytetään tiedostoa `/etc/hosts`.
+
+Windowsissa käytetään oletuksena tiedostoa `C:\Windows\System32\Drivers\etc\hosts`.
+
+Esimerkki:
+
+```json
+{
+  // "path": "/etc/hosts"
+  
+  "path": [
+    "/etc/hosts",
+    "$HOME/.hosts"
+  ]
+}
+```
+
+#### predefined
+
+Ennalta määritetyt isäntänimet.
+
+Esimerkki:
+
+```json
+{
+  "predefined": {
+    "www.google.com": "127.0.0.1",
+    "localhost": [
+      "127.0.0.1",
+      "::1"
+    ]
+  }
+}
+```
+
+### Esimerkkejä [#examples]
+
+<Tabs items={["Käytä hostsia, jos saatavilla"]}>
+<Tab value="Käytä hostsia, jos saatavilla">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        ...
+      },
+      {
+        "type": "hosts",
+        "tag": "hosts"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "hosts",
+        "action": "route",
+        "server": "hosts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        ...
+      },
+      {
+        "type": "hosts",
+        "tag": "hosts"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "hosts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>

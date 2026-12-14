@@ -1,0 +1,91 @@
+---
+title: TUIC
+---
+
+### Структура [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-in",
+  
+  ... // Поля прослуховування
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "059032A9-7D40-4A96-9BB1-36823D848068",
+      "password": "hello"
+    }
+  ],
+  "congestion_control": "cubic",
+  "auth_timeout": "3s",
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "tls": {},
+
+  ... // Поля QUIC
+}
+```
+
+### Поля прослуховування [#listen-fields]
+
+Докладніше див. у розділі [Поля прослуховування](/configuration/shared/listen/).
+
+### Поля [#fields]
+
+#### users
+
+Користувачі TUIC
+
+#### users.uuid
+
+**Обов’язково**
+
+UUID користувача TUIC
+
+#### users.password
+
+Пароль користувача TUIC
+
+#### congestion_control
+
+Алгоритм керування перевантаженням QUIC
+
+Одне зі значень: `cubic`, `new_reno`, `bbr`
+
+За замовчуванням використовується `cubic`.
+
+#### auth_timeout
+
+Скільки сервер очікує, доки клієнт надішле команду автентифікації
+
+За замовчуванням використовується `3s`.
+
+#### zero_rtt_handshake
+
+Увімкнути рукостискання QUIC 0-RTT на боці клієнта  
+Це мало впливає на продуктивність, оскільки протокол повністю мультиплексований  
+
+<Callout type="warn">
+
+Наполегливо рекомендується вимкнути цей параметр, оскільки він вразливий до атак повторного відтворення.
+Див. [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones)
+
+</Callout>
+
+#### heartbeat
+
+Інтервал надсилання пакетів heartbeat для підтримання зʼєднання
+
+За замовчуванням використовується `10s`.
+
+#### tls
+
+**Обов’язково**
+
+Конфігурація TLS, див. [TLS](/configuration/shared/tls/#inbound).
+
+### Поля QUIC [#quic-fields]
+
+Докладніше див. у розділі [Поля QUIC](/configuration/shared/quic/).

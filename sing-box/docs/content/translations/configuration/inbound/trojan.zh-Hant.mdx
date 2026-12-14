@@ -1,0 +1,74 @@
+---
+title: Trojan
+---
+
+### 結構
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-in",
+
+  ... // 監聽欄位
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "tls": {},
+  "fallback": {
+    "server": "127.0.0.1",
+    "server_port": 8080
+  },
+  "fallback_for_alpn": {
+    "http/1.1": {
+      "server": "127.0.0.1",
+      "server_port": 8081
+    }
+  },
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### 監聽欄位
+
+請參閱[監聽欄位](/configuration/shared/listen/)了解詳情。
+
+### 欄位
+
+#### users
+
+**必填**
+
+Trojan 使用者。
+
+#### tls
+
+TLS 設定，請參閱 [TLS](/configuration/shared/tls/#入站)。
+
+#### fallback
+
+<Callout type="error">
+
+沒有證據顯示 GFW 會根據 HTTP 回應偵測並封鎖 Trojan 伺服器，而在伺服器上開放標準 http/s 連接埠反而是更明顯的特徵。
+
+</Callout>
+
+備援伺服器設定。如果 `fallback` 和 `fallback_for_alpn` 皆為空，則停用備援。
+
+#### fallback_for_alpn
+
+針對指定 ALPN 的備援伺服器設定。
+
+如果不為空，ALPN 不在此表中的 TLS 備援請求將被拒絕。
+
+#### multiplex
+
+請參閱[多工](/configuration/shared/multiplex/#入站)了解詳情。
+
+#### transport
+
+V2Ray 傳輸層設定，請參閱 [V2Ray 傳輸層](/configuration/shared/v2ray-transport/)。

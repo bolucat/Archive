@@ -1,0 +1,64 @@
+---
+title: Naive
+---
+
+<Callout type="info" title="sing-box 1.13.0 లో మార్పులు">
+
+- ➕ [quic_congestion_control](#quic_congestion_control)
+
+</Callout>
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-in",
+  "network": "udp",
+
+  ... // లిజెన్ ఫీల్డ్‌లు
+
+  "users": [
+    {
+      "username": "sekai",
+      "password": "password"
+    }
+  ],
+  "quic_congestion_control": "",
+  "tls": {}
+}
+```
+
+### లిజెన్ ఫీల్డ్‌లు [#listen-fields]
+
+వివరాల కోసం [లిజెన్ ఫీల్డ్‌లు](/configuration/shared/listen/) చూడండి.
+
+### ఫీల్డ్‌లు [#fields]
+
+#### network
+
+లిజెన్ నెట్‌వర్క్; `tcp` `udp` లో ఒకటి.
+
+ఖాళీగా ఉంటే రెండూ.
+
+#### users
+
+**అవసరం**
+
+Naive వినియోగదారులు.
+
+#### quic_congestion_control
+
+QUIC కంజెషన్ కంట్రోల్ అల్గారిథమ్.
+
+| అల్గారిథమ్ | వివరణ     |
+|-----------|-----------|
+| `bbr`     | BBR       |
+| `cubic`   | CUBIC     |
+| `reno`    | New Reno  |
+
+డిఫాల్ట్‌గా `bbr` ఉపయోగించబడుతుంది.
+
+#### tls
+
+TLS కాన్ఫిగరేషన్, [TLS](/configuration/shared/tls/#inbound) చూడండి.

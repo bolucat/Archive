@@ -1,0 +1,107 @@
+---
+title: ShadowTLS
+---
+
+<Callout type="info" title="تغییرات در sing-box 1.12.0">
+
+- ➕ [wildcard_sni](#wildcard_sni)
+
+</Callout>
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-in",
+
+  ... // فیلدهای Listen
+
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "handshake": {
+    "server": "google.com",
+    "server_port": 443,
+    
+    ... // فیلدهای Dial
+  },
+  "handshake_for_server_name": {
+    "example.com": {
+      "server": "example.com",
+      "server_port": 443,
+
+      ... // فیلدهای Dial
+    }
+  },
+  "strict_mode": false,
+  "wildcard_sni": ""
+}
+```
+
+### فیلدهای Listen [#listen-fields]
+
+برای جزئیات، [فیلدهای Listen](/configuration/shared/listen/) را ببینید.
+
+### فیلدها [#fields]
+
+#### version
+
+نسخهٔ پروتکل ShadowTLS.
+
+| مقدار         | نسخهٔ پروتکل                                                                            |
+|---------------|-----------------------------------------------------------------------------------------|
+| `1` (پیش‌فرض) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2`           | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3`           | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+گذرواژهٔ ShadowTLS.
+
+فقط در پروتکل ShadowTLS نسخهٔ 2 در دسترس است.
+
+#### users
+
+کاربران ShadowTLS.
+
+فقط در پروتکل ShadowTLS نسخهٔ 3 در دسترس است.
+
+#### handshake
+
+**الزامی**
+
+وقتی `wildcard_sni` روی `all` پیکربندی شده باشد، نشانی سرور اختیاری است.
+
+نشانی سرور handshake و [فیلدهای Dial](/configuration/shared/dial/).
+
+#### handshake_for_server_name
+
+نشانی سرور handshake و [فیلدهای Dial](/configuration/shared/dial/) برای نام سرور مشخص.
+
+فقط در پروتکل ShadowTLS نسخهٔ 2/3 در دسترس است.
+
+#### strict_mode
+
+حالت سخت‌گیرانهٔ ShadowTLS.
+
+فقط در پروتکل ShadowTLS نسخهٔ 3 در دسترس است.
+
+#### wildcard_sni
+
+حالت SNI عام (wildcard) در ShadowTLS.
+
+مقادیر مجاز:
+
+* `off`: (پیش‌فرض) غیرفعال.
+* `authed`: مقصد اتصال‌های احرازهویت‌شده به `(servername):443` بازنویسی می‌شود
+* `all`: مقصد همهٔ اتصال‌ها به `(servername):443` بازنویسی می‌شود
+
+افزون بر این، اتصال‌هایی که با `handshake_for_server_name` تطبیق دارند تحت تأثیر قرار نمی‌گیرند.
+
+فقط در پروتکل ShadowTLS نسخهٔ 3 در دسترس است.

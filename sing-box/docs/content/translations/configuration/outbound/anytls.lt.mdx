@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // Dial laukai
+}
+```
+
+### Laukai [#fields]
+
+#### server
+
+**Privaloma**
+
+Serverio adresas.
+
+#### server_port
+
+**Privaloma**
+
+Serverio prievadas.
+
+#### password
+
+**Privaloma**
+
+AnyTLS slaptažodis.
+
+#### idle_session_check_interval
+
+Neveiklių seansų tikrinimo intervalas. Numatytoji reikšmė: 30s.
+
+#### idle_session_timeout
+
+Tikrinimo metu uždaryti seansus, kurie buvo neveiklūs ilgiau nei šis laikas. Numatytoji reikšmė: 30s.
+
+#### min_idle_session
+
+Tikrinimo metu atviri paliekami bent pirmieji `n` neveiklių seansų. Numatytoji reikšmė: `n`=0.
+
+#### client_metadata
+
+Žr. [AnyTLS kliento metaduomenys](/manual/misc/anytls-client-metadata/).
+
+#### tls
+
+**Privaloma**
+
+TLS konfigūracija; žr. [TLS](/configuration/shared/tls/#outbound).
+
+### Dial laukai [#dial-fields]
+
+Išsamiau žr. [Dial laukai](/configuration/shared/dial/).

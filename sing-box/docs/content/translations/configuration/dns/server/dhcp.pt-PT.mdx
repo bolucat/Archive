@@ -1,0 +1,34 @@
+---
+title: DHCP
+---
+
+### Estrutura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+        "tag": "",
+
+        "interface": "",
+        
+        // Campos de marcação
+      }
+    ]
+  }
+}
+```
+
+### Campos
+
+#### interface
+
+Nome da interface na qual escutar.
+
+Se for omitido, é utilizada a interface predefinida.
+
+### Campos de marcação
+
+Consulte [Campos de marcação](/configuration/shared/dial/) para obter mais detalhes.

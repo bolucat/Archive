@@ -1,0 +1,36 @@
+---
+title: Galinis taškas
+---
+
+Galinis taškas – tai protokolas, apdorojantis tiek gaunamus, tiek siunčiamus ryšius.
+
+### Struktūra [#structure]
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### Laukai [#fields]
+
+| Tipas            | Formatas                                |
+|------------------|-----------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)               |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)               |
+| `openconnect`    | [OpenConnect klientas](/configuration/endpoint/openconnect/)  |
+| `openvpn-client` | [OpenVPN klientas](/configuration/endpoint/openvpn-client/)   |
+| `openvpn-server` | [OpenVPN serveris](/configuration/endpoint/openvpn-server/)   |
+| `ikev2-client`   | [IKEv2 klientas](/configuration/endpoint/ikev2-client/)       |
+| `ikev2-server`   | [IKEv2 serveris](/configuration/endpoint/ikev2-server/)       |
+| `masque-client`  | [MASQUE klientas](/configuration/endpoint/masque-client/)     |
+| `masque-server`  | [MASQUE serveris](/configuration/endpoint/masque-server/)     |
+
+#### tag
+
+Galinio taško žymė.

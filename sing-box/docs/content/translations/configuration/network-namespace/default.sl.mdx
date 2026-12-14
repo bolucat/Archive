@@ -1,0 +1,29 @@
+---
+title: Privzeto
+---
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Pripne se na obstoječi omrežni imenski prostor.
+
+### Struktura [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "default", // izbirno
+      "tag": "",
+      "path": ""
+    }
+  ]
+}
+```
+
+### Polja [#fields]
+
+#### path
+
+**Obvezno**
+
+Ime ali pot omrežnega imenskega prostora, na primer `sing` ali `/run/netns/sing`.

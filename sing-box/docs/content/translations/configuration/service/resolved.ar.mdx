@@ -1,0 +1,40 @@
+---
+title: Resolved
+---
+
+خدمة Resolved هي خدمة DBUS محاكية لـ systemd-resolved لاستقبال إعدادات DNS من البرامج الأخرى
+(مثل NetworkManager) وتوفير تحليل أسماء DNS.
+
+راجع أيضًا: [خادم DNS من نوع Resolved](/configuration/dns/server/resolved/)
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "resolved",
+  
+  ... // حقول الاستماع
+}
+```
+
+### حقول الاستماع [#listen-fields]
+
+راجع [حقول الاستماع](/configuration/shared/listen/) للتفاصيل.
+
+### الحقول [#fields]
+
+#### listen
+
+**مطلوب**
+
+عنوان الاستماع.
+
+يُستخدم `127.0.0.53` افتراضيًا.
+
+#### listen_port
+
+**مطلوب**
+
+منفذ الاستماع.
+
+يُستخدم `53` افتراضيًا.

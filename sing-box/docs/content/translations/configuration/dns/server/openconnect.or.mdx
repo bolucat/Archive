@@ -1,0 +1,98 @@
+---
+title: OpenConnect
+---
+
+<Callout type="info" title="sing-box 1.14.0 ଠାରୁ" />
+
+### ଗଠନ
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "tag": "",
+
+        "endpoint": "oc-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### ଫିଲ୍ଡଗୁଡ଼ିକ
+
+#### endpoint
+
+**ଆବଶ୍ୟକ**
+
+[OpenConnect ଏଣ୍ଡପଏଣ୍ଟ](/configuration/endpoint/openconnect/) ର ଟ୍ୟାଗ୍।
+
+DNS କ୍ୱେରୀଗୁଡ଼ିକ OpenConnect ଏଣ୍ଡପଏଣ୍ଟ ମାଧ୍ୟମରେ VPN ସର୍ଭର ଦ୍ୱାରା ପୁସ୍ କରାଯାଇଥିବା ରିଜଲଭରଗୁଡ଼ିକୁ ପଠାଯାଏ।
+
+#### accept_default_resolvers
+
+ମେଳ ନଖାଉଥିବା କ୍ୱେରୀ ପାଇଁ VPN ସର୍ଭର ଦ୍ୱାରା ପୁସ୍ କରାଯାଇଥିବା ସାଧାରଣ ରିଜଲଭରଗୁଡ଼ିକୁ ଗ୍ରହଣ କରନ୍ତୁ।
+
+ସକ୍ଷମ ଥିଲେ, ସାଧାରଣ ରିଜଲଭରଗୁଡ଼ିକ କେବଳ ସେତେବେଳେ ଡିଫଲ୍ଟ ଭାବରେ ବ୍ୟବହୃତ ହୁଏ ଯେତେବେଳେ ସର୍ଭର ସମସ୍ତ DNS ଟନେଲ୍ ମାଧ୍ୟମରେ ଅନୁରୋଧ କରେ, କିମ୍ବା ଏହା split-DNS ନିୟମ ବା ପ୍ରତ୍ୟୟ ପ୍ରଦାନ କରେ ନାହିଁ। ଅନ୍ୟଥା, ମେଳ ନଖାଉଥିବା କ୍ୱେରୀଗୁଡ଼ିକ `NXDOMAIN` ଫେରାଏ।
+
+#### accept_search_domain
+
+ସକ୍ଷମ ଥିଲେ ଏବଂ ପୁସ୍ କରାଯାଇଥିବା search domain ଉପଲବ୍ଧ ଥିଲେ, ଏକକ-ଲେବଲ୍ କ୍ୱେରୀଗୁଡ଼ିକ (ଉଦାହରଣ, `intranet`) ପ୍ରତ୍ୟେକ search domain ସହ ପୁନଃଚେଷ୍ଟା କରାଯାଏ ଯେପର୍ଯ୍ୟନ୍ତ ଗୋଟିଏ ସମାଧାନ ନହୁଏ।
+
+ଯଦି ପ୍ରତ୍ୟେକ search-domain ବିସ୍ତାର `NXDOMAIN` ଫେରାଏ, ମୂଳ ଅଯୋଗ୍ୟ ନାମ ସାଧାରଣ ଡିଫଲ୍ଟ-ରିଜଲଭର ଆଚରଣ ଅନୁସରଣ କରେ।
+
+### ଉଦାହରଣ
+
+<Tabs items={["କେବଳ Split DNS", "ପୁସ୍ କରାଯାଇଥିବା ଡିଫଲ୍ଟ ରିଜଲଭର ଗ୍ରହଣ କରନ୍ତୁ"]}>
+<Tab value="କେବଳ Split DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openconnect",
+        "tag": "oc",
+        "endpoint": "oc-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "oc",
+        "action": "route",
+        "server": "oc"
+      }
+    ],
+    "final": "local"
+  }
+}
+```
+
+</Tab>
+<Tab value="ପୁସ୍ କରାଯାଇଥିବା ଡିଫଲ୍ଟ ରିଜଲଭର ଗ୍ରହଣ କରନ୍ତୁ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "endpoint": "oc-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

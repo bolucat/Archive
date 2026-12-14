@@ -1,0 +1,56 @@
+---
+title: 기능
+---
+
+#### UI 옵션
+
+* 항상 켜기
+* 모든 네트워크 포함 (LAN 및 셀룰러 서비스 트래픽 프록시)
+* (Apple tvOS) iPhone/iPad에서 프로필 가져오기
+
+#### 서비스
+
+SFI/SFM/SFT를 사용하면 NetworkExtension을 통해 Application Extension 또는 System Extension으로 sing-box를 실행할 수 있습니다.
+
+#### TUN
+
+SFI/SFM/SFT는 NetworkExtension을 통해 비특권 TUN 구현을 제공합니다.
+
+| TUN 인바운드 옵션             | 사용 가능         | 비고              |
+|-------------------------------|-------------------|-------------------|
+| `interface_name`              | ❌ | Darwin에서 관리   |
+| `inet4_address`               | ✅  | /                 |
+| `inet6_address`               | ✅  | /                 |
+| `mtu`                         | ✅  | /                 |
+| `gso`                         | ❌  | 구현되지 않음     |
+| `auto_route`                  | ✅  | /                 |
+| `strict_route`                | ❌ | 구현되지 않음     |
+| `inet4_route_address`         | ✅  | /                 |
+| `inet6_route_address`         | ✅  | /                 |
+| `inet4_route_exclude_address` | ✅  | /                 |
+| `inet6_route_exclude_address` | ✅  | /                 |
+| `stack`                       | ✅  | /                 |
+| `include_interface`           | ❌ | 구현되지 않음     |
+| `exclude_interface`           | ❌ | 구현되지 않음     |
+| `include_uid`                 | ❌ | 구현되지 않음     |
+| `exclude_uid`                 | ❌ | 구현되지 않음     |
+| `include_android_user`        | ❌ | 구현되지 않음     |
+| `include_package`             | ❌ | 구현되지 않음     |
+| `exclude_package`             | ❌ | 구현되지 않음     |
+| `platform`                    | ✅  | /                 |
+
+| 라우팅/DNS 규칙 옵션  | 사용 가능        | 비고                  |
+|-----------------------|------------------|-----------------------|
+| `process_name`        | ⚠️ | macOS 독립 실행형 버전과 iOS 탈옥 버전에서만 지원 |
+| `process_path`        | ⚠️ | macOS 독립 실행형 버전과 iOS 탈옥 버전에서만 지원 |
+| `process_path_regex`  | ⚠️ | macOS 독립 실행형 버전과 iOS 탈옥 버전에서만 지원 |
+| `package_name`        | ❌ | /                     |
+| `package_name_regex`  | ❌ | /                     |
+| `user`                | ⚠️ | macOS 독립 실행형 버전과 iOS 탈옥 버전에서만 지원 |
+| `user_id`             | ⚠️ | macOS 독립 실행형 버전과 iOS 탈옥 버전에서만 지원 |
+| `wifi_ssid`           | ⚠️ | iOS에서만 지원 |
+| `wifi_bssid`          | ⚠️ | iOS에서만 지원 |
+
+### 기타
+
+* 크래시 로그는 `설정` -> `서비스 로그 보기`에 있습니다

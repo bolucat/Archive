@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+`http`-outbound on HTTP CONNECT -välityspalvelinasiakas.
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // HTTP2-kentät / QUIC-kentät
+  ... // Dial-kentät
+}
+```
+
+### Kentät [#fields]
+
+#### server
+
+**Pakollinen**
+
+Palvelimen osoite.
+
+#### server_port
+
+**Pakollinen**
+
+Palvelimen portti.
+
+#### username
+
+Basic-todennuksen käyttäjätunnus.
+
+#### password
+
+Basic-todennuksen salasana.
+
+#### path
+
+HTTP-pyynnön polku.
+
+#### headers
+
+HTTP-pyynnön lisäotsikot.
+
+#### version
+
+<Callout type="info" title="sing-box 1.15.0:sta alkaen" />
+
+HTTP-versio.
+
+Käytettävissä olevat arvot: `1`, `2`, `3`.
+
+Oletuksena käytetään arvoa `2`, tai arvoa `1`, jos `path` tai `Host`-otsikko on asetettu.
+
+`path` ja `Host`-otsikko ovat käytettävissä vain versiolle `1`.
+
+Kun arvo on `3`, [HTTP2-kentät](#http2-fields) korvataan [QUIC-kentillä](#quic-fields).
+
+#### disable_version_fallback
+
+<Callout type="info" title="sing-box 1.15.0:sta alkaen" />
+
+Poista käytöstä automaattinen paluu alempaan HTTP-versioon.
+
+#### tls
+
+TLS-määritys, katso [TLS](/configuration/shared/tls/#outbound).
+
+### HTTP2-kentät [#http2-fields]
+
+<Callout type="info" title="sing-box 1.15.0:sta alkaen" />
+
+Kun `version` on `2` (oletus).
+
+Katso lisätietoja kohdasta [HTTP2-kentät](/configuration/shared/http2/).
+
+### QUIC-kentät [#quic-fields]
+
+<Callout type="info" title="sing-box 1.15.0:sta alkaen" />
+
+Kun `version` on `3`.
+
+Katso lisätietoja kohdasta [QUIC-kentät](/configuration/shared/quic/).
+
+### Dial-kentät [#dial-fields]
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/).

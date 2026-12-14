@@ -1,0 +1,87 @@
+---
+title: Funcionalidades
+---
+
+#### Opções da interface
+
+* Apresentar a velocidade da rede em tempo real na notificação
+
+#### Serviço
+
+O SFA permite executar o sing-box através de ForegroundService ou VpnService (quando o TUN é necessário).
+
+#### TUN
+
+O SFA disponibiliza uma implementação de TUN sem privilégios através do VpnService do Android.
+
+| Opção da entrada TUN    | Disponível       | Nota               |
+|-------------------------|------------------|--------------------|
+| `interface_name`        | ❌ | Gerido pelo Android |
+| `address`               | ✅ | /                  |
+| `mtu`                   | ✅ | /                  |
+| `auto_route`            | ✅ | /                  |
+| `strict_route`          | ❌ | Não implementado   |
+| `route_address`         | ✅ | /                  |
+| `route_exclude_address` | ✅ | /                  |
+| `stack`                 | ✅ | /                  |
+| `include_interface`     | ❌ | Sem permissão      |
+| `exclude_interface`     | ❌ | Sem permissão      |
+| `include_uid`           | ❌ | Sem permissão      |
+| `exclude_uid`           | ❌ | Sem permissão      |
+| `include_android_user`  | ❌ | Sem permissão      |
+| `include_package`       | ✅ | /                  |
+| `exclude_package`       | ✅ | /                  |
+| `platform`              | ✅ | /                  |
+
+| Opção de regra de encaminhamento/DNS | Disponível | Nota                |
+|-----------------------|------------------|-----------------------------------|
+| `process_name`        | ❌ | Sem permissão                     |
+| `process_path`        | ❌ | Sem permissão                     |
+| `process_path_regex`  | ❌ | Sem permissão                     |
+| `package_name`        | ✅ | /                                 |
+| `package_name_regex`  | ✅ | /                                 |
+| `user`                | ❌ | Utilize `package_name`            |
+| `user_id`             | ❌ | Utilize `package_name`            |
+| `wifi_ssid`           | ✅ | Requer a permissão de localização exata |
+| `wifi_bssid`          | ✅ | Requer a permissão de localização exata |
+
+<Callout type="info" title="Versão do Google Play">
+
+O Google Play não permite que o SFA utilize a permissão `QUERY_ALL_PACKAGES`,
+pelo que a versão do Google Play requer Shizuku, root ou Xposed para utilizar o proxy por aplicação e as regras `package_name`.
+
+</Callout>
+
+<Callout type="info" title="DNS do sistema">
+
+No Android, as consultas DNS padrão do sistema são enviadas pelo `netd` em nome das aplicações,
+pelo que a aplicação de origem não é visível para as regras de DNS; configure `package_name` em `route.rules`.
+
+</Callout>
+
+### Substituição
+
+Substitui itens da configuração do perfil por valores específicos da plataforma.
+
+#### Proxy por aplicação
+
+O SFA permite selecionar na interface gráfica uma lista de aplicações Android que devem utilizar o proxy ou contorná-lo,
+para substituir os itens de configuração `include_package` e `exclude_package`.
+
+Em particular, o seletor disponibiliza também a funcionalidade de análise de “aplicações chinesas”, que proporciona aos
+utilizadores chineses uma excelente experiência para contornar o proxy nas aplicações que não precisam dele. Concretamente,
+ao analisar as características de aplicações ou SDK chineses através do caminho de classes dex e de outros meios, quase
+não existem omissões.
+
+<Callout type="warn" title="Bloqueio">
+
+O proxy por aplicação não pode ser utilizado em conjunto com as opções do sistema *VPN sempre ativada* e *Bloquear ligações sem VPN* (bloqueio),
+uma vez que o Android bloqueia o acesso à rede das aplicações excluídas da VPN.
+Em alternativa, contorne as aplicações com `package_name` em `route.rules` e encaminhe-as para uma saída `direct`.
+
+</Callout>
+
+### Diversos
+
+* O diretório de trabalho encontra-se em `/sdcard/Android/data/io.nekohasekai.sfa/files` (diretório de ficheiros externos)
+* Os registos de falhas são arquivados em `$working_directory/crash_reports`

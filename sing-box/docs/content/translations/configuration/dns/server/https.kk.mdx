@@ -1,0 +1,69 @@
+---
+title: DNS over HTTPS (DoH)
+---
+
+### Құрылым [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 443,
+        
+        "path": "",
+        "headers": {},
+        
+        "tls": {},
+        
+        // Dial өрістері
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Ескі HTTPS серверінен айырмашылығы">
+
+* Ескі сервер detour көрсетілмесе, әдепкі бойынша әдепкі outbound-ты пайдаланады; жаңасы outbound сияқты dialer пайдаланады, бұл әдепкі бойынша бос direct outbound пайдаланумен бірдей.
+* Ескі сервер сервердегі домен атауын шешу үшін `address_resolver` және `address_strategy` пайдаланады; жаңасы олардың орнына [Dial өрістері](/configuration/shared/dial/) ішіндегі `domain_resolver` және `domain_strategy` өрістерін пайдаланады.
+
+</Callout>
+
+### Өрістер [#fields]
+
+#### server
+
+**Міндетті**
+
+DNS серверінің мекенжайы.
+
+Домен атауы пайдаланылса, IP мекенжайын шешу үшін `domain_resolver` өрісін де орнату керек.
+
+#### server_port
+
+DNS серверінің порты.
+
+Әдепкі бойынша `443` қолданылады.
+
+#### path
+
+DNS серверінің жолы.
+
+Әдепкі бойынша `/dns-query` қолданылады.
+
+#### headers
+
+DNS серверіне жіберілетін қосымша тақырыптар.
+
+#### tls
+
+TLS конфигурациясы, қараңыз: [TLS](/configuration/shared/tls/#outbound).
+
+### Dial өрістері [#dial-fields]
+
+Толығырақ: [Dial өрістері](/configuration/shared/dial/).

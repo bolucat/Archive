@@ -1,0 +1,44 @@
+---
+title: JSON Schema
+---
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+sing-box cung cấp JSON Schema Draft 2020-12 cho các tệp cấu hình.
+Các trình soạn thảo tương thích có thể dùng nó để tự động hoàn thành và kiểm tra hợp lệ.
+
+### Cấu trúc
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json"
+}
+```
+
+### Các trường
+
+#### $schema
+
+URI của schema được các trình soạn thảo tương thích sử dụng.
+
+Schema được phát hành cùng tài liệu này có tại
+[sing-box.sagernet.org/schema.json](https://sing-box.sagernet.org/schema.json).
+
+### Tạo schema
+
+Dùng lệnh sau để tạo schema khớp với tệp thực thi đã cài đặt:
+
+```bash
+sing-box schema -o schema.json
+```
+
+Nếu không có `--output`, schema sẽ được ghi ra đầu ra chuẩn.
+Schema được tạo phản ánh các tính năng có trong bản dựng hiện tại.
+
+Sau đó bạn có thể tham chiếu schema cục bộ từ tệp cấu hình:
+
+```json
+{
+  "$schema": "./schema.json"
+}
+```

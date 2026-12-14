@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="sing-box 1.14.0 میں تبدیلیاں">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 میں تبدیلیاں">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 میں تبدیلیاں">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### ساخت [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // یا {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // متروک
+
+    "independent_cache": false,
+
+    // ہٹا دیے گئے
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### فیلڈز [#fields]
+
+| کلید | فارمیٹ |
+|---|---|
+| `servers` | [DNS سرور](/configuration/dns/server/) کی فہرست |
+| `rules`   | [DNS اصول](/configuration/dns/rule/) کی فہرست |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/) |
+
+#### final
+
+ڈیفالٹ DNS سرور ٹیگ۔
+
+خالی ہونے پر پہلا سرور استعمال ہوگا۔
+
+#### strategy
+
+ڈومین نیمز ریزالو کرنے کے لیے ڈیفالٹ ڈومین اسٹریٹجی۔
+
+`prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only` میں سے ایک۔
+
+#### disable_cache
+
+DNS کیش غیر فعال کریں۔
+
+`optimistic` سے متصادم ہے۔
+
+#### disable_expire
+
+DNS کیش کی میعاد ختم ہونا غیر فعال کریں۔
+
+`optimistic` سے متصادم ہے۔
+
+#### independent_cache
+
+<Callout type="error" title="sing-box 1.14.0 میں فرسودہ">
+
+`independent_cache` فرسودہ ہے اور sing-box 1.16.0 میں ہٹا دیا جائے گا، [مائیگریشن](/migration/#migrate-independent-dns-cache) دیکھیں۔
+
+</Callout>
+
+خاص مقاصد کے لیے ہر DNS سرور کی کیش الگ رکھیں۔ فعال کرنے پر کارکردگی قدرے کم ہو جائے گی۔
+
+#### cache_capacity
+
+LRU کیش کی گنجائش۔
+
+1024 سے کم ویلیو نظر انداز کر دی جائے گی۔
+
+#### optimistic
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+آپٹیمسٹک DNS کیشنگ فعال کریں۔ جب کیش شدہ DNS اندراج کی میعاد ختم ہو چکی ہو لیکن وہ ابھی ٹائم آؤٹ ونڈو کے اندر ہو،
+تو پرانا جواب فوراً واپس کر دیا جاتا ہے جبکہ پس منظر میں ریفریش شروع ہو جاتا ہے۔
+
+`disable_cache` اور `disable_expire` سے متصادم ہے۔
+
+بولین یا آبجیکٹ قبول کرتا ہے۔ `true` سیٹ کرنے پر ڈیفالٹ ٹائم آؤٹ `3d` استعمال ہوتا ہے۔
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+آپٹیمسٹک DNS کیشنگ فعال کریں۔
+
+##### timeout
+
+میعاد ختم شدہ کیش اندراج کو آپٹیمسٹک طور پر زیادہ سے زیادہ کتنی دیر تک پیش کیا جا سکتا ہے۔
+
+ڈیفالٹ طور پر `3d` استعمال ہوتا ہے۔
+
+#### timeout
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+ہر DNS کوئری کے لیے ڈیفالٹ ٹائم آؤٹ۔
+
+ڈیفالٹ طور پر `10s` استعمال ہوتا ہے۔
+
+`rules.[].timeout` (DNS اصول ایکشن)، `resolve.timeout` (روٹ اصول ایکشن) یا `domain_resolver.timeout` کے ذریعے اوور رائیڈ کیا جا سکتا ہے۔
+
+#### reverse_mapping
+
+روٹنگ کے وقت ڈومین نیمز فراہم کرنے کے لیے، DNS کوئری کا جواب دینے کے بعد IP ایڈریسز کی ریورس میپنگ محفوظ کرتا ہے۔
+
+چونکہ یہ عمل درخواست کرنے سے پہلے کسی ایپلیکیشن کی جانب سے ڈومین نیمز ریزالو کرنے پر منحصر ہے، اس لیے
+macOS جیسے ماحول میں، جہاں سسٹم DNS کو پراکسی اور کیش کرتا ہے، یہ مسئلہ پیدا کر سکتا ہے۔
+
+#### client_subnet
+
+ڈیفالٹ طور پر ہر کوئری میں مخصوص IP پریفکس کے ساتھ `edns0-subnet` OPT اضافی ریکارڈ شامل کریں۔
+
+اگر ویلیو پریفکس کے بجائے IP ایڈریس ہو، تو `/32` یا `/128` خودکار طور پر شامل کر دیا جائے گا۔
+
+`rules.[].client_subnet` (DNS اصول ایکشن)، `resolve.client_subnet` (روٹ اصول ایکشن) یا `domain_resolver.client_subnet` کے ذریعے اوور رائیڈ کیا جا سکتا ہے۔

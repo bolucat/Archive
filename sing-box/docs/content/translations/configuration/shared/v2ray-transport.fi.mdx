@@ -1,0 +1,244 @@
+---
+title: V2Ray-siirto
+---
+
+V2Ray-siirto on v2rayn keksimä joukko yksityisiä protokollia, ja se on sotkenut muiden protokollien nimiä, kuten
+`trojan-grpc` clashissa.
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": ""
+}
+```
+
+Käytettävissä olevat siirrot:
+
+* HTTP
+* WebSocket
+* QUIC
+* gRPC
+* HTTPUpgrade
+
+<Callout type="warn" title="Ero v2ray-coreen">
+
+* Ei TCP-siirtoa, salaamaton HTTP on yhdistetty HTTP-siirtoon.
+* Ei mKCP-siirtoa.
+* Ei DomainSocket-siirtoa.
+
+</Callout>
+
+<Callout type="info">
+
+Voit jättää JSON-taulukon []-merkit pois, kun sisältönä on vain yksi kohde
+
+</Callout>
+
+### HTTP
+
+```json
+{
+  "type": "http",
+  "host": [],
+  "path": "",
+  "method": "",
+  "headers": {},
+  "idle_timeout": "15s",
+  "ping_timeout": "15s"
+}
+```
+
+<Callout type="warn" title="Ero v2ray-coreen">
+
+TLS:ää ei pakoteta. Jos TLS:ää ei ole määritetty, käytetään salaamatonta HTTP 1.1:tä.
+
+</Callout>
+
+#### host
+
+Luettelo isäntien verkkotunnuksista.
+
+Asiakas valitsee satunnaisesti, ja palvelin tarkistaa arvon, jos se ei ole tyhjä.
+
+#### path
+
+<Callout type="warn">
+
+V2Rayn dokumentaation mukaan polun on oltava sama palvelimella ja asiakkaalla,
+mutta varsinainen koodi sallii asiakkaan lisätä polkuun minkä tahansa päätteen.
+sing-box toimii samoin kuin V2Ray, mutta huomaa, että tätä toimintaa ei ole `WebSocket`- ja `HTTPUpgrade`-siirroissa.
+
+</Callout>
+
+HTTP-pyynnön polku.
+
+Palvelin tarkistaa arvon.
+
+#### method
+
+HTTP-pyynnön metodi.
+
+Palvelin tarkistaa arvon, jos se ei ole tyhjä.
+
+#### headers
+
+HTTP-pyynnön lisäotsakkeet.
+
+Palvelin kirjoittaa ne vastaukseen, jos arvo ei ole tyhjä.
+
+#### idle_timeout
+
+HTTP2-palvelimessa:
+
+Määrittää ajan, jonka jälkeen käyttämättömät asiakkaat suljetaan GOAWAY-kehyksellä. PING-kehyksiä ei lasketa aktiivisuudeksi.
+
+HTTP2-asiakkaassa:
+
+Määrittää ajan, jonka jälkeen suoritetaan kuntotarkistus ping-kehyksellä, jos yhteydellä ei ole
+vastaanotettu kehyksiä. Huomaa, että ping-vastaus lasketaan vastaanotetuksi kehykseksi, joten jos yhteydellä ei ole muuta
+liikennettä, kuntotarkistus suoritetaan jokaisella välillä. Jos arvo on nolla, kuntotarkistusta ei suoriteta.
+
+Oletuksena käytetään arvoa nolla.
+
+#### ping_timeout
+
+HTTP2-asiakkaassa:
+
+Määrittää aikakatkaisun PING-kehyksen lähettämisen jälkeen, jonka kuluessa vastaus on saatava.
+Jos PING-kehykseen ei saada vastausta määritetyn aikakatkaisun kuluessa, yhteys suljetaan.
+Oletusaikakatkaisu on 15 sekuntia.
+
+### WebSocket
+
+```json
+{
+  "type": "ws",
+  "path": "",
+  "headers": {},
+  "max_early_data": 0,
+  "early_data_header_name": ""
+}
+```
+
+#### path
+
+HTTP-pyynnön polku.
+
+Palvelin tarkistaa arvon.
+
+#### headers
+
+HTTP-pyynnön lisäotsakkeet.
+
+Palvelin kirjoittaa ne vastaukseen, jos arvo ei ole tyhjä.
+
+#### max_early_data
+
+Pyynnössä sallittu hyötykuorman koko. Käytössä, jos arvo ei ole nolla.
+
+#### early_data_header_name
+
+Varhaiset tiedot lähetetään oletuksena polussa otsakkeen sijaan.
+
+Yhteensopivuuden vuoksi Xray-coren kanssa aseta arvoksi `Sec-WebSocket-Protocol`.
+
+Arvon on oltava sama kuin palvelimella.
+
+### QUIC
+
+```json
+{
+  "type": "quic"
+}
+```
+
+<Callout type="warn" title="Ero v2ray-coreen">
+
+Lisäsalausta ei tueta:
+Se on käytännössä kaksinkertaista salausta. Lisäksi Xray-core ei ole tässä yhteensopiva v2ray-coren kanssa.
+
+</Callout>
+
+### gRPC
+
+<Callout type="info">
+
+Standardi-gRPC on hyvin yhteensopiva mutta suorituskyvyltään heikko, eikä sitä sisällytetä oletuksena, katso [Asennus](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+```json
+{
+  "type": "grpc",
+  "service_name": "TunService",
+  "idle_timeout": "15s",
+  "ping_timeout": "15s",
+  "permit_without_stream": false
+}
+```
+
+#### service_name
+
+gRPC-palvelun nimi.
+
+#### idle_timeout
+
+Standardi-gRPC-palvelimessa/-asiakkaassa:
+
+Jos siirto ei havaitse aktiivisuutta tämän ajan kuluessa,
+se pingaa asiakasta tarkistaakseen, onko yhteys yhä aktiivinen.
+
+Oletusarvoisessa gRPC-palvelimessa/-asiakkaassa:
+
+Toimii samoin kuin vastaava asetus HTTP-siirrossa.
+
+#### ping_timeout
+
+Standardi-gRPC-palvelimessa/-asiakkaassa:
+
+Aikakatkaisu, jonka ajan asiakas odottaa aktiivisuutta keepalive-tarkistuksen jälkeen.
+Jos aktiivisuutta ei havaita, yhteys suljetaan.
+
+Oletusarvoisessa gRPC-palvelimessa/-asiakkaassa:
+
+Toimii samoin kuin vastaava asetus HTTP-siirrossa.
+
+#### permit_without_stream
+
+Standardi-gRPC-asiakkaassa:
+
+Jos käytössä, asiakkaan siirto lähettää keepalive-pingejä myös ilman aktiivisia yhteyksiä.
+Jos pois käytöstä, `idle_timeout` ja `ping_timeout` ohitetaan, kun aktiivisia yhteyksiä ei ole, eikä keepalive-
+pingejä lähetetä.
+
+Oletuksena pois käytöstä.
+
+### HTTPUpgrade
+
+```json
+{
+  "type": "httpupgrade",
+  "host": "",
+  "path": "",
+  "headers": {}
+}
+```
+
+#### host
+
+Isännän verkkotunnus.
+
+Palvelin tarkistaa arvon, jos se ei ole tyhjä.
+
+#### path
+
+HTTP-pyynnön polku.
+
+Palvelin tarkistaa arvon.
+
+#### headers
+
+HTTP-pyynnön lisäotsakkeet.
+
+Palvelin kirjoittaa ne vastaukseen, jos arvo ei ole tyhjä.

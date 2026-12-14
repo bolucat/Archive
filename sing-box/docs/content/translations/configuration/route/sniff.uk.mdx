@@ -1,0 +1,38 @@
+---
+title: Аналіз протоколів
+---
+
+<Callout type="info" title="Зміни в sing-box 1.10.0">
+
+➕ Визначення типу клієнта QUIC для QUIC  
+➕ Підтримка Chromium для QUIC  
+➕ Підтримка BitTorrent  
+➕ Підтримка DTLS  
+➕ Підтримка SSH  
+➕ Підтримка RDP
+
+</Callout>
+
+Дія правила маршрутизації [`sniff`](/configuration/route/rule_action/#sniff) визначає протокол і доменне імʼя (якщо воно є) підключення.
+
+#### Підтримувані протоколи [#supported-protocols]
+
+| Мережа  |   Протокол   | Доменне імʼя |      Клієнт      |
+|:-------:|:------------:|:-----------:|:----------------:|
+|   TCP   |    `http`    |    Host     |        /         |
+|   TCP   |    `tls`     | Ім’я сервера |        /         |
+|   UDP   |    `quic`    | Ім’я сервера | Тип клієнта QUIC |
+|   UDP   |    `stun`    |      /      |        /         |
+| TCP/UDP |    `dns`     |      /      |        /         |
+| TCP/UDP | `bittorrent` |      /      |        /         |
+|   UDP   |    `dtls`    |      /      |        /         |
+|   TCP   |    `ssh`     |      /      | Імʼя клієнта SSH |
+|   TCP   |    `rdp`     |      /      |        /         |
+|   UDP   |    `ntp`     |      /      |        /         |
+
+|       Клієнт QUIC        |    Тип     |
+|:------------------------:|:----------:|
+|     Chromium/Cronet      | `chromium` |
+| Safari/Apple Network API |  `safari`  |
+| Firefox / uquic firefox  | `firefox`  |
+|  quic-go / uquic chrome  | `quic-go`  |

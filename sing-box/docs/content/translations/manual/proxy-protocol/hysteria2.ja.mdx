@@ -1,0 +1,219 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2は、QUICをベースにしたシンプルな中国製プロトコルです。
+最大の特長はBrutalで、パケットロスがあってもユーザが定義した帯域幅の達成を目指す
+輻輳制御アルゴリズムです。
+
+<Callout type="warn">
+
+GFWがUDPベースのプロキシをブロックすることはまれですが、このようなプロトコルは実際にはTCPベースのプロキシよりもはるかに明確な特徴を持っています。
+
+</Callout>
+
+| 仕様                                                                      | 受動的検出への耐性 | 能動的プローブへの耐性 |
+|---------------------------------------------------------------------------|---------------------------|-----------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️          | ✅      |
+
+## パスワードジェネレータ
+
+<PasswordGenerator />
+
+## 公式Hysteriaとの違い
+
+公式プログラムは**userpass**という認証方式をサポートしています。
+これは実質的に`<username>:<password>`の組み合わせを実際のパスワードとして使用するものですが、
+sing-boxはこのエイリアスを提供していません。
+sing-boxを公式プログラムと組み合わせて使用するには、その組み合わせを実際のパスワードとして入力する必要があります。
+
+## サーバの例
+
+<Callout type="info">
+
+`up_mbps`と`down_mbps`の値を、サーバの実際の帯域幅に置き換えてください。
+
+</Callout>
+
+<Tabs items={["ローカル証明書を使用", "ACMEを使用", "ACMEとCloudflare APIを使用"]}>
+<Tab value="ローカル証明書を使用">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACMEを使用">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACMEとCloudflare APIを使用">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## クライアントの例
+
+<Callout type="info">
+
+`up_mbps`と`down_mbps`の値を、クライアントの実際の帯域幅に置き換えてください。
+
+</Callout>
+
+<Tabs items={["有効な証明書を使用", "自己署名証明書を使用", "証明書の検証を無視"]}>
+<Tab value="有効な証明書を使用">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="自己署名証明書を使用">
+
+<Callout type="info" title="ヒント">
+
+`sing-box merge`コマンドを使用すると、設定と証明書を1つのファイルにまとめられます。
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="証明書の検証を無視">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

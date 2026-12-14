@@ -1,0 +1,133 @@
+---
+title: Server MASQUE
+---
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Endpoint `masque-server` adalah server proxy IP melalui HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## Struktur [#structure]
+
+```json
+{
+  "type": "masque-server",
+  "tag": "masque-server",
+
+  ... // Field Listen
+
+  "version": [],
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "tls": {},
+  "path": "",
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+
+  ... // Field HTTP2 / Field QUIC
+  ... // Field UDP NAT
+}
+```
+
+<Callout type="info">
+
+Jika hanya ada satu item, tanda kurung siku `[]` pada larik JSON dapat dihilangkan.
+
+</Callout>
+
+## Field Listen [#listen-fields]
+
+Lihat [Field Listen](/configuration/shared/listen/) untuk detailnya. `udp_timeout` adalah bagian dari [Field UDP NAT](#udp-nat-fields) di bawah.
+
+## Field [#fields]
+
+### version
+
+Daftar versi HTTP yang disajikan.
+
+Nilai yang tersedia: `1`, `2`, `3`.
+
+Semua versi digunakan secara default.
+
+TLS wajib untuk `3`.
+
+### users
+
+Pengguna HTTP, diverifikasi melalui header `Authorization`.
+
+Tidak diperlukan autentikasi jika kosong.
+
+### users.address
+
+Daftar prefiks IP dalam [address](#address) yang dicadangkan untuk pengguna.
+
+### tls
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#inbound).
+
+Proxy IP harus dijalankan melalui TLS atau QUIC. Biarkan nonaktif hanya apabila server ditempatkan di balik perantara HTTP yang mengakhiri TLS.
+
+### path
+
+Jalur templat URI untuk sumber daya proxy IP, dapat berisi variabel `target` dan `ipproto`.
+
+`/.well-known/masque/ip/{target}/{ipproto}/` digunakan secara default.
+
+### address
+
+**Wajib**
+
+Daftar prefiks IP jaringan terowongan, maksimal satu untuk setiap versi IP.
+
+Alamat pada prefiks digunakan oleh server itu sendiri, alamat lain dalam prefiks ditetapkan kepada klien.
+
+### advertise_routes
+
+Daftar prefiks IP yang diiklankan ke klien, selain jaringan terowongan.
+
+Lalu lintas dari klien ke tujuan lain akan ditolak.
+
+Semua alamat diiklankan secara default.
+
+### system
+
+Menggunakan antarmuka sistem.
+
+Memerlukan hak akses dan tidak boleh bertentangan dengan antarmuka sistem yang ada.
+
+Jika dinonaktifkan, sing-box menggunakan stack jaringan internal.
+
+### name
+
+Nama antarmuka kustom untuk antarmuka sistem.
+
+Nama antarmuka `masque` yang dibuat otomatis digunakan secara default.
+
+### mtu
+
+MTU terowongan.
+
+`1280` akan digunakan secara default.
+
+## Field HTTP2 [#http2-fields]
+
+Saat `version` memuat `2`.
+
+Lihat [Field HTTP2](/configuration/shared/http2/) untuk detailnya.
+
+## Field QUIC [#quic-fields]
+
+Saat `version` memuat `3` (default), [Field HTTP2](#http2-fields) digantikan oleh Field QUIC.
+
+Lihat [Field QUIC](/configuration/shared/quic/) untuk detailnya.
+
+## Field UDP NAT [#udp-nat-fields]
+
+Lihat [Field UDP NAT](/configuration/shared/udp-nat/) untuk detailnya.

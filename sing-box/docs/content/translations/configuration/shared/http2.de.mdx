@@ -1,0 +1,43 @@
+---
+title: HTTP2-Felder
+---
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### Felder [#fields]
+
+#### idle_timeout
+
+Timeout für inaktive Verbindungen im Duration-Format von Go.
+
+#### keep_alive_period
+
+Keepalive-Intervall im Duration-Format von Go.
+
+#### stream_receive_window
+
+Größe des Empfangsfensters der HTTP2-Flusskontrolle auf Stream-Ebene.
+
+Akzeptiert das Speichergrößenformat, z. B. `"64 MB"`.
+
+#### connection_receive_window
+
+Größe des Empfangsfensters der HTTP2-Flusskontrolle auf Verbindungsebene.
+
+Akzeptiert das Speichergrößenformat, z. B. `"64 MB"`.
+
+#### max_concurrent_streams
+
+Maximale Anzahl gleichzeitiger Streams pro Verbindung.

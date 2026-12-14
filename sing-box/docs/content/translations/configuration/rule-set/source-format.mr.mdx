@@ -1,0 +1,60 @@
+---
+title: सोर्स फॉरमॅट
+---
+
+<Callout type="info" title="sing-box 1.14.0 मधील बदल">
+
+➕ आवृत्ती `5`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 मधील बदल">
+
+➕ आवृत्ती `4`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 मधील बदल">
+
+➕ आवृत्ती `3`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 मधील बदल">
+
+➕ आवृत्ती `2`
+
+</Callout>
+
+### रचना [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### कंपाइल करा [#compile]
+
+सोर्सचे बायनरी रूल-सेटमध्ये कंपाइल करण्यासाठी `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json` वापरा.
+
+### फील्ड [#fields]
+
+#### version
+
+**आवश्यक**
+
+रूल-सेटची आवृत्ती.
+
+* 1: sing-box 1.8.0: प्रारंभिक रूल-सेट आवृत्ती.
+* 2: sing-box 1.10.0: बायनरी रूल-सेटमधील `domain_suffix` नियमांचा मेमरी वापर अनुकूलित केला.
+* 3: sing-box 1.11.0: `network_type`, `network_is_expensive` आणि `network_is_constrained` नियम आयटम जोडले.
+* 4: sing-box 1.13.0: `network_interface_address` आणि `default_interface_address` नियम आयटम जोडले.
+* 5: sing-box 1.14.0: `package_name_regex` नियम आयटम जोडला.
+
+#### rules
+
+**आवश्यक**
+
+[हेडलेस नियम](/configuration/rule-set/headless-rule/) यांची यादी.

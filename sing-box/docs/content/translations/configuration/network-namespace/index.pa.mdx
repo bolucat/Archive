@@ -1,0 +1,43 @@
+---
+title: ਨੈੱਟਵਰਕ ਨੇਮਸਪੇਸ
+---
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+ਨੈੱਟਵਰਕ ਨੇਮਸਪੇਸ ਇਨਬਾਊਂਡਾਂ ਅਤੇ ਆਊਟਬਾਊਂਡਾਂ ਨੂੰ ਇੱਕ ਵੱਖਰੇ Linux ਨੈੱਟਵਰਕ ਨੇਮਸਪੇਸ ਦੇ ਅੰਦਰ ਚੱਲਣ ਦਿੰਦੇ ਹਨ,
+ਜਿਨ੍ਹਾਂ ਦਾ ਹਵਾਲਾ [tun](/configuration/inbound/tun/#netns),
+[ਲਿਸਨ ਫ਼ੀਲਡ](/configuration/shared/listen/#netns) ਅਤੇ [ਡਾਇਲ ਫ਼ੀਲਡ](/configuration/shared/dial/#netns) ਤੋਂ ਟੈਗ ਰਾਹੀਂ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ।
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+ਨੈੱਟਵਰਕ ਨੇਮਸਪੇਸ ਦੀ ਕਿਸਮ, ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `default` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+| ਕਿਸਮ     | ਫ਼ਾਰਮੈਟ                |
+|-----------|------------------------|
+| `default` | [ਡਿਫ਼ੌਲਟ](/configuration/network-namespace/default/)  |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/)  |
+
+#### tag
+
+**ਲੋੜੀਂਦਾ**
+
+ਨੈੱਟਵਰਕ ਨੇਮਸਪੇਸ ਦਾ ਟੈਗ।

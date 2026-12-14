@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="Zmiany w sing-box 1.14.0">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="Zmiany w sing-box 1.12.0">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="Zmiany w sing-box 1.11.0">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // lub {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // Przestarzałe
+
+    "independent_cache": false,
+
+    // Usunięte
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### Pola [#fields]
+
+| Klucz | Format |
+|---|---|
+| `servers` | Lista [serwerów DNS](/configuration/dns/server/) |
+| `rules` | Lista [reguł DNS](/configuration/dns/rule/) |
+| `fakeip` | 🗑️ [FakeIP](/configuration/dns/fakeip/) |
+
+#### final
+
+Tag domyślnego serwera DNS.
+
+Jeśli puste, zostanie użyty pierwszy serwer.
+
+#### strategy
+
+Domyślna strategia domenowa do rozwiązywania nazw domen.
+
+Jedno z `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+#### disable_cache
+
+Wyłącza pamięć podręczną DNS.
+
+Koliduje z `optimistic`.
+
+#### disable_expire
+
+Wyłącza wygasanie pamięci podręcznej DNS.
+
+Koliduje z `optimistic`.
+
+#### independent_cache
+
+<Callout type="error" title="Przestarzałe w sing-box 1.14.0">
+
+Opcja `independent_cache` jest przestarzała i zostanie usunięta w sing-box 1.16.0, zobacz [Migracja](/migration/#migrate-independent-dns-cache).
+
+</Callout>
+
+Sprawia, że pamięć podręczna każdego serwera DNS jest niezależna na potrzeby specjalnych zastosowań. Włączenie tej opcji nieznacznie obniża wydajność.
+
+#### cache_capacity
+
+Pojemność pamięci podręcznej LRU.
+
+Wartości mniejsze niż 1024 są ignorowane.
+
+#### optimistic
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Włącza optymistyczne buforowanie DNS. Gdy wpis w pamięci podręcznej DNS wygasł, ale nadal mieści się w oknie limitu czasu,
+nieaktualna odpowiedź jest zwracana natychmiast, a w tle uruchamiane jest odświeżanie.
+
+Koliduje z `disable_cache` i `disable_expire`.
+
+Akceptuje wartość logiczną lub obiekt. Po ustawieniu na `true` używany jest domyślny limit czasu `3d`.
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+Włącza optymistyczne buforowanie DNS.
+
+##### timeout
+
+Maksymalny czas, przez jaki wygasły wpis w pamięci podręcznej może być obsługiwany optymistycznie.
+
+Domyślnie używane jest `3d`.
+
+#### timeout
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Domyślny limit czasu dla każdego zapytania DNS.
+
+Domyślnie używane jest `10s`.
+
+Może zostać nadpisane przez `rules.[].timeout` (akcja reguły DNS), `resolve.timeout` (akcja reguły routingu) lub `domain_resolver.timeout`.
+
+#### reverse_mapping
+
+Zapisuje odwrotne mapowanie adresów IP po udzieleniu odpowiedzi na zapytanie DNS, aby udostępniać nazwy domen podczas routingu.
+
+Ponieważ proces ten zależy od rozwiązania nazwy domeny przez aplikację przed wysłaniem żądania, może być
+problematyczny w środowiskach takich jak macOS, gdzie DNS jest przekazywany przez proxy i buforowany przez system.
+
+#### client_subnet
+
+Domyślnie dołącza do każdego zapytania dodatkowy rekord OPT `edns0-subnet` z określonym prefiksem IP.
+
+Jeśli wartością jest adres IP zamiast prefiksu, `/32` lub `/128` zostanie dopisane automatycznie.
+
+Może zostać nadpisane przez `rules.[].client_subnet` (akcja reguły DNS), `resolve.client_subnet` (akcja reguły routingu) lub `domain_resolver.client_subnet`.

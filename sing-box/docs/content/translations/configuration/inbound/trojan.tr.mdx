@@ -1,0 +1,74 @@
+---
+title: Trojan
+---
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-in",
+
+  ... // Listen alanları
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "tls": {},
+  "fallback": {
+    "server": "127.0.0.1",
+    "server_port": 8080
+  },
+  "fallback_for_alpn": {
+    "http/1.1": {
+      "server": "127.0.0.1",
+      "server_port": 8081
+    }
+  },
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Listen alanları [#listen-fields]
+
+Ayrıntılar için [Listen alanları](/configuration/shared/listen/) bölümüne bakın.
+
+### Alanlar [#fields]
+
+#### users
+
+**Zorunlu**
+
+Trojan kullanıcıları.
+
+#### tls
+
+TLS yapılandırması; [TLS](/configuration/shared/tls/#inbound) bölümüne bakın.
+
+#### fallback
+
+<Callout type="error">
+
+GFW’nin HTTP yanıtlarına dayanarak Trojan sunucularını tespit edip engellediğine dair hiçbir kanıt yoktur ve sunucuda standart http/s bağlantı noktasını açmak çok daha büyük bir iz bırakır.
+
+</Callout>
+
+Yedek sunucu yapılandırması. `fallback` ve `fallback_for_alpn` boş bırakılırsa devre dışı kalır.
+
+#### fallback_for_alpn
+
+Belirtilen ALPN için yedek sunucu yapılandırması.
+
+Boş değilse bu tabloda yer almayan ALPN’ye sahip TLS yedek istekleri reddedilir.
+
+#### multiplex
+
+Ayrıntılar için [Multiplex](/configuration/shared/multiplex/#inbound) bölümüne bakın.
+
+#### transport
+
+V2Ray Taşıma yapılandırması; [V2Ray Taşıma](/configuration/shared/v2ray-transport/) bölümüne bakın.

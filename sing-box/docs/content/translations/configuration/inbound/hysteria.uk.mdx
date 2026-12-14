@@ -1,0 +1,130 @@
+---
+title: Hysteria
+---
+
+### Структура [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-in",
+  
+  ... // Поля прослуховування
+
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+
+  "users": [
+    {
+      "name": "sekai",
+      "auth": "",
+      "auth_str": "password"
+    }
+  ],
+  
+  "tls": {},
+
+  ... // Поля QUIC
+
+  // Застаріло
+
+  "recv_window_conn": 0,
+  "recv_window_client": 0,
+  "max_conn_client": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### Поля прослуховування [#listen-fields]
+
+Докладніше див. у розділі [Поля прослуховування](/configuration/shared/listen/).
+
+### Поля [#fields]
+
+#### up, down
+
+**Обов’язково**
+
+Формат: `[Ціле число] [Одиниця вимірювання]`, наприклад `100 Mbps, 640 KBps, 2 Gbps`
+
+Підтримувані одиниці (з урахуванням регістру, b — біти, B — байти, 8b=1B):
+
+    bps (біти за секунду)
+    Bps (байти за секунду)
+    Kbps (кілобіти за секунду)
+    KBps (кілобайти за секунду)
+    Mbps (мегабіти за секунду)
+    MBps (мегабайти за секунду)
+    Gbps (гігабіти за секунду)
+    GBps (гігабайти за секунду)
+    Tbps (терабіти за секунду)
+    TBps (терабайти за секунду)
+
+#### up_mbps, down_mbps
+
+**Обов’язково**
+
+`up, down` у Мбіт/с.
+
+#### obfs
+
+Пароль обфускації.
+
+#### users
+
+Користувачі Hysteria
+
+#### users.auth
+
+Пароль автентифікації в base64.
+
+#### users.auth_str
+
+Пароль автентифікації.
+
+#### tls
+
+**Обов’язково**
+
+Конфігурація TLS, див. [TLS](/configuration/shared/tls/#inbound).
+
+### Поля QUIC [#quic-fields]
+
+Докладніше див. у розділі [Поля QUIC](/configuration/shared/quic/).
+
+### Застарілі поля [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="Застаріло в sing-box 1.14.0">
+
+Використовуйте натомість поле QUIC `stream_receive_window`.
+
+</Callout>
+
+#### recv_window_client
+
+<Callout type="error" title="Застаріло в sing-box 1.14.0">
+
+Використовуйте натомість поле QUIC `connection_receive_window`.
+
+</Callout>
+
+#### max_conn_client
+
+<Callout type="error" title="Застаріло в sing-box 1.14.0">
+
+Використовуйте натомість поле QUIC `max_concurrent_streams`.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="Застаріло в sing-box 1.14.0">
+
+Використовуйте натомість поле QUIC `disable_path_mtu_discovery`.
+
+</Callout>

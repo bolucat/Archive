@@ -1,0 +1,56 @@
+---
+title: V2Ray API
+---
+
+<Callout type="info">
+
+預設不包含 V2Ray API，請參閱[安裝](/installation/build-from-source/#建置標記)。
+
+</Callout>
+
+### 結構
+
+```json
+{
+  "listen": "127.0.0.1:8080",
+  "stats": {
+    "enabled": true,
+    "inbounds": [
+      "socks-in"
+    ],
+    "outbounds": [
+      "proxy",
+      "direct"
+    ],
+    "users": [
+      "sekai"
+    ]
+  }
+}
+```
+
+### 欄位
+
+#### listen
+
+gRPC API 監聽位址。若為空，則停用 V2Ray API。
+
+#### stats
+
+流量統計服務設定。
+
+#### stats.enabled
+
+啟用統計服務。
+
+#### stats.inbounds
+
+要統計流量的入站清單。
+
+#### stats.outbounds
+
+要統計流量的出站清單。
+
+#### stats.users
+
+要統計流量的使用者清單。

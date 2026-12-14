@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="Ændringer i sing-box 1.14.0">
+
+- ➕ [hop_interval_max](#hop_interval_max)
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [disable_chrome_parrot](#disable_chrome_parrot)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="Ændringer i sing-box 1.11.0">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "hop_interval_max": "",
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "password": "goofy_ahh_password",
+  "network": "tcp",
+  "tls": {},
+
+  ... // QUIC-felter
+
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "disable_chrome_parrot": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  },
+
+  ... // Dial-felter
+}
+```
+
+<Callout type="info">
+
+Du kan udelade JSON-arrayparenteserne `[]`, når indholdet kun består af ét element
+
+</Callout>
+
+<Callout type="warn" title="Forskel fra officielle Hysteria2">
+
+Det officielle Hysteria2 understøtter en godkendelsesmetode kaldet **userpass**,
+som i praksis bruger en kombination af `<username>:<password>` som den faktiske adgangskode,
+mens sing-box ikke tilbyder dette alias.
+Hvis du planlægger at bruge sing-box sammen med det officielle program,
+skal du angive denne kombination som adgangskode.
+
+</Callout>
+
+### Felter [#fields]
+
+#### server
+
+**Påkrævet**
+
+Serveradressen.
+
+Er i konflikt med `realm`.
+
+#### server_port
+
+**Påkrævet**
+
+Serverporten.
+
+Ignoreres, hvis `server_ports` er angivet.
+
+Er i konflikt med `realm`.
+
+#### server_ports
+
+Liste over serverportintervaller.
+
+Er i konflikt med `server_port` og `realm`.
+
+#### hop_interval
+
+Interval for porthop.
+
+`30s` bruges som standard.
+
+#### hop_interval_max
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Maksimalt interval for porthop, bruges til tilfældiggørelse.
+
+Hvis dette er angivet, vælges det faktiske hopinterval tilfældigt mellem `hop_interval` og `hop_interval_max`.
+
+#### up_mbps, down_mbps
+
+Maksimal båndbredde i Mbps.
+
+Hvis feltet er tomt, bruges BBR-overbelastningskontrol i stedet for Hysteria CC.
+
+#### obfs.type
+
+Type af QUIC-trafikobfuskator, enten `salamander` eller `gecko`.
+
+Deaktiveret, hvis feltet er tomt.
+
+#### obfs.password
+
+Adgangskode til QUIC-trafikobfuskator.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Mindste pakkestørrelse på netværket i byte. Kun Gecko.
+
+`512` bruges som standard.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Største pakkestørrelse på netværket i byte. Kun Gecko.
+
+`1200` bruges som standard.
+
+#### password
+
+Godkendelsesadgangskode.
+
+#### network
+
+Aktiveret netværk
+
+En af `tcp` `udp`.
+
+Begge er aktiveret som standard.
+
+#### tls
+
+**Påkrævet**
+
+TLS-konfiguration, se [TLS](/configuration/shared/tls/#outbound).
+
+### QUIC-felter [#quic-fields]
+
+Se [QUIC-felter](/configuration/shared/quic/) for detaljer.
+
+#### bbr_profile
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Profil for BBR-overbelastningskontrol, en af `conservative` `standard` `aggressive`.
+
+`standard` bruges som standard.
+
+#### brutal_debug
+
+Aktiver logføring af fejlfindingsoplysninger for Hysteria Brutal CC.
+
+#### disable_chrome_parrot
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Deaktiver efterligning af Chromes QUIC-fingeraftryk.
+
+Hvis dette ikke er deaktiveret, får klientens QUIC-handshake efterlignet Chromes, så Hysteria-trafik
+bliver sværere at identificere via fingeraftryk af handshaket.
+
+For at matche Chrome bruger klienten Chromes egne QUIC-parametre, som tilsidesætter visse indstillinger:
+`idle_timeout` er fastlåst til 30 sekunder, `max_concurrent_streams` og `initial_packet_size` erstattes af
+Chromes værdier, og modtagevinduerne starter ved Chromes startværdier, før de vokser til de konfigurerede
+maksimumværdier.
+
+<Callout type="warn">
+
+Chrome annoncerer ikke understøttelse af Ed25519, så en server med et Ed25519-certifikat vil fejle under
+handshaket. Brug i stedet et ECDSA- eller RSA-certifikat.
+
+</Callout>
+
+#### realm
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Opret forbindelse til en Hysteria2-server via en Hysteria Realm-mødetjeneste.
+
+Er i konflikt med `server`, `server_port` og `server_ports`.
+
+TLS SNI bruger som standard værtsdelen af `server_url`. Angiv `tls.server_name`, så den matcher det certifikat, Hysteria2-serveren præsenterer.
+
+Se [Hysteria Realm](/configuration/service/hysteria-realm/) for mødetjenesten.
+
+#### realm.server_url
+
+**Påkrævet**
+
+URL til Realm-mødetjenesten.
+
+#### realm.token
+
+Bearer-token til realm. Skal matche en af `users[].token`, der er konfigureret på realm.
+
+#### realm.realm_id
+
+**Påkrævet**
+
+Den samme pladsidentifikator, som målserveren for Hysteria2 registrerede.
+
+#### realm.stun_servers
+
+**Påkrævet**
+
+Liste over STUN-servere (`host` eller `host:port`), som bruges til at finde klientens offentlige adresser.
+
+Domænenavne slås op vha. [`domain_resolver`](/configuration/shared/dial/#domain_resolver) fra Dial-felter.
+
+#### realm.ip_version
+
+Begræns realm-forbindelser (STUN, hulslagning og den resulterende QUIC-sti) til en enkelt IP-version.
+
+`4` eller `6`. Begge bruges, hvis feltet er tomt.
+
+#### realm.port_mapping
+
+Oprethold en UDP-portmapping på den lokale gateway via UPnP eller NAT-PMP.
+
+Forbedrer pålideligheden ved hulslagning bag gateways, der understøtter det.
+
+Kræver IPv4: er i konflikt med `"ip_version": 6`.
+
+#### realm.port_mapping.enabled
+
+Aktiver portmapping.
+
+#### realm.port_mapping.timeout
+
+Timeout for søgning efter gateway og mappinghandlinger.
+
+`10s` bruges som standard.
+
+#### realm.port_mapping.lifetime
+
+Levetid for portmappingen.
+
+`10m` bruges som standard.
+
+#### realm.http_client
+
+HTTP-klient, der bruges til at kommunikere med realm.
+
+Se [HTTP-klient](/configuration/shared/http-client/) for detaljer.
+
+### Dial-felter [#dial-fields]
+
+Se [Dial-felter](/configuration/shared/dial/) for detaljer.

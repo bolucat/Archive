@@ -1,0 +1,64 @@
+---
+title: Naive
+---
+
+<Callout type="info" title="Spremembe v različici sing-box 1.13.0">
+
+- ➕ [quic_congestion_control](#quic_congestion_control)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-in",
+  "network": "udp",
+
+  ... // Polja za poslušanje
+
+  "users": [
+    {
+      "username": "sekai",
+      "password": "password"
+    }
+  ],
+  "quic_congestion_control": "",
+  "tls": {}
+}
+```
+
+### Polja za poslušanje [#listen-fields]
+
+Podrobnosti so v [Polja za poslušanje](/configuration/shared/listen/).
+
+### Polja [#fields]
+
+#### network
+
+Omrežje poslušanja, eno izmed `tcp` `udp`.
+
+Oboje, če je prazno.
+
+#### users
+
+**Obvezno**
+
+Uporabniki Naive.
+
+#### quic_congestion_control
+
+Algoritem za nadzor prezasedenosti QUIC.
+
+| Algoritem | Opis |
+|---|---|
+| `bbr` | BBR |
+| `cubic` | CUBIC |
+| `reno` | New Reno |
+
+Privzeto se uporablja `bbr`.
+
+#### tls
+
+Konfiguracija TLS, glejte [TLS](/configuration/shared/tls/#inbound).

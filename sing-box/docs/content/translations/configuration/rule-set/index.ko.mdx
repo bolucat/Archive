@@ -1,0 +1,176 @@
+---
+title: 규칙 세트
+---
+
+<Callout type="info" title="sing-box 1.14.0의 변경 사항">
+
+- ➕ [http_client](#http_client)
+- ⏳ [download_detour](#download_detour)
+- ⚠️ [tag](#tag)
+- ➕ [initial_path](#initial_path)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0의 변경 사항">
+
+➕ `type: inline`
+
+</Callout>
+
+### 구조
+
+<Tabs items={["인라인", "로컬 파일", "원격 파일"]}>
+<Tab value="인라인">
+
+```json
+{
+  "type": "inline", // 선택 사항
+  "tag": "",
+  "rules": []
+}
+```
+
+</Tab>
+<Tab value="로컬 파일">
+
+```json
+{
+  "type": "local",
+  "tag": "", // 또는 []
+  "format": "source", // 또는 binary
+  "path": ""
+}
+```
+
+</Tab>
+<Tab value="원격 파일">
+
+<Callout type="info">
+
+`experimental.cache_file.enabled`가 활성화된 경우 원격 규칙 세트는 캐시됩니다.
+
+</Callout>
+
+```json
+{
+  "type": "remote",
+  "tag": "", // 또는 []
+  "format": "source", // 또는 binary
+  "url": "",
+  "initial_path": "",
+  "http_client": "", // 또는 {}
+  "update_interval": "",
+
+  // 사용 중단됨
+
+  "download_detour": ""
+}
+```
+
+</Tab>
+</Tabs>
+
+### 필드
+
+#### type
+
+**필수**
+
+규칙 세트의 유형으로, `local` 또는 `remote`입니다.
+
+#### tag
+
+**필수**
+
+규칙 세트의 태그입니다.
+
+<Callout type="info" title="sing-box 1.14.0부터">
+
+`tag`에 태그 목록을 지정하여 다른 옵션을 공유하는 여러 규칙 세트를 한 번에 정의할 수도 있습니다.
+
+`path`, `url` 또는 `initial_path`의 `{tag}` 자리 표시자는 각 태그로 대체되며, 여러 태그를 설정한 경우 필수입니다.
+
+여러 태그는 `type: inline`과 충돌합니다.
+
+</Callout>
+
+### 인라인 필드
+
+#### rules
+
+**필수**
+
+[헤드리스 규칙](/configuration/rule-set/headless-rule/) 목록입니다.
+
+### 로컬 또는 원격 필드
+
+#### format
+
+**필수**
+
+규칙 세트 파일의 형식으로, `source` 또는 `binary`입니다.
+
+`path` 또는 `url`의 확장자가 `json` 또는 `srs`인 경우 선택 사항입니다.
+
+### 로컬 필드
+
+#### path
+
+**필수**
+
+<Callout type="info">
+
+파일이 수정되면 자동으로 다시 로드됩니다.
+
+</Callout>
+
+규칙 세트의 파일 경로입니다.
+
+### 원격 필드
+
+#### url
+
+**필수**
+
+규칙 세트의 다운로드 URL입니다.
+
+#### initial_path
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+규칙 세트 초기 내용의 파일 경로입니다.
+
+캐시된 규칙 세트가 없을 때 시작 시 사용됩니다.
+
+#### http_client
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+규칙 세트를 다운로드하는 데 사용되는 HTTP 클라이언트입니다.
+
+자세한 내용은 [HTTP 클라이언트 필드](/configuration/shared/http-client/)를 참조하세요.
+
+비어 있으면 기본 HTTP 클라이언트가 사용됩니다. 기본 HTTP 클라이언트는 [`default_http_client`](/configuration/route/#default_http_client)로 지정된 클라이언트이며, `default_http_client`가 비어 있으면 최상위 `http_clients`의 첫 번째 항목입니다.
+
+<Callout type="error" title="암시적 기본값은 sing-box 1.14.0에서 사용 중단됨">
+
+`http_clients`와 `default_http_client`가 모두 설정되지 않은 경우 기본 아웃바운드를 통해 연결하는 암시적 HTTP 클라이언트가 사용됩니다.
+이 암시적 기본값은 sing-box 1.14.0에서 사용 중단되었으며 sing-box 1.16.0에서 제거됩니다. 대신 `http_clients`를 정의하세요.
+
+</Callout>
+
+#### update_interval
+
+규칙 세트의 업데이트 간격입니다.
+
+비어 있으면 `1d`가 사용됩니다.
+
+#### download_detour
+
+<Callout type="error" title="sing-box 1.14.0에서 사용 중단됨">
+
+`download_detour`는 sing-box 1.14.0에서 사용 중단되었으며 sing-box 1.16.0에서 제거됩니다. 대신 `http_client`를 사용하세요.
+
+</Callout>
+
+규칙 세트를 다운로드하는 데 사용할 아웃바운드의 태그입니다.

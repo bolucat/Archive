@@ -1,0 +1,89 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Příchozí spojení `cloudflared` spouští vestavěného klienta Cloudflare Tunnel a směruje veškerý
+příchozí provoz tunelu (TCP, UDP, ICMP) přes směrovací jádro sing-box.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // Pole vytáčení
+  },
+  "tunnel_dialer": {
+    ... // Pole vytáčení
+  }
+}
+```
+
+### Pole [#fields]
+
+#### token
+
+**Povinné**
+
+Token tunelu kódovaný v Base64 z panelu Cloudflare Zero Trust
+(`Networks → Tunnels → Install connector`).
+
+#### ha_connections
+
+Počet spojení s vysokou dostupností k okraji sítě Cloudflare.
+
+Omezeno počtem zjištěných okrajových adres.
+
+#### protocol
+
+Transportní protokol okrajových spojení.
+
+Jeden z `quic` `http2`.
+
+#### post_quantum
+
+Povolí postkvantovou výměnu klíčů v řídicím spojení.
+
+#### edge_ip_version
+
+Verze IP používaná při připojování k okraji sítě Cloudflare.
+
+Jedna z `0` (automaticky) `4` `6`.
+
+#### datagram_version
+
+Verze datagramového protokolu používaná pro proxy UDP přes QUIC.
+
+Jedna z `v2` `v3`. Má význam pouze tehdy, když je `protocol` nastaveno na `quic`.
+
+#### grace_period
+
+Okno pro řádné ukončení probíhajících okrajových spojení.
+
+#### region
+
+Volba okrajového regionu Cloudflare.
+
+Koliduje s koncovými body vloženými v `token`.
+
+#### control_dialer
+
+[Pole vytáčení](/configuration/shared/dial/) používaná, když se klient tunelu připojuje
+k řídicí rovině Cloudflare.
+
+#### tunnel_dialer
+
+[Pole vytáčení](/configuration/shared/dial/) používaná, když se klient tunelu připojuje
+k okrajové datové rovině Cloudflare.

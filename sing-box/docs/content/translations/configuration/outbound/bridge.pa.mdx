@@ -1,0 +1,78 @@
+---
+title: ਬ੍ਰਿਜ
+---
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+<Callout type="info">
+
+ਵਿਸ਼ੇਸ਼ ਅਧਿਕਾਰਾਂ ਦੀ ਲੋੜ ਹੈ। Linux, macOS, Windows, root ਕੀਤੇ Android ਅਤੇ ਜੇਲਬ੍ਰੇਕ ਕੀਤੇ iOS 'ਤੇ ਸਮਰਥਿਤ।
+
+ਗ੍ਰਾਫ਼ਿਕਲ ਕਲਾਇੰਟਾਂ ਲਈ: macOS 'ਤੇ, ਸਿਰਫ਼ ਸਟੈਂਡਅਲੋਨ ਵਰਜਨ ਵਿੱਚ ਉਪਲਬਧ ਹੈ ਅਤੇ
+Helper Service ਲੋੜੀਂਦੀ ਹੈ; Android 'ਤੇ, root ਇਜਾਜ਼ਤ ਲੋੜੀਂਦੀ ਹੈ; iOS 'ਤੇ, ਜੇਲਬ੍ਰੇਕ ਲੋੜੀਂਦਾ ਹੈ।
+
+</Callout>
+
+`bridge` `direct` ਆਊਟਬਾਊਂਡ ਦਾ L3 ਹਮਰੁਤਬਾ ਹੈ: ਇਹ L3 ਕਨੈਕਸ਼ਨਾਂ
+(TCP, UDP ਅਤੇ ICMP) ਨੂੰ ਸਿੱਧਾ ਨੈੱਟਵਰਕ ਇੰਟਰਫ਼ੇਸ ਤੋਂ ਬਾਹਰ ਫ਼ਾਰਵਰਡ ਕਰਦਾ ਹੈ। [ਪ੍ਰੀ-ਮੈਚ](/configuration/shared/pre-match/) ਵਿੱਚ
+`route` ਐਕਸ਼ਨ ਰਾਹੀਂ TUN ਜਾਂ ਹੋਰ L3 ਐਂਡਪੁਆਇੰਟਾਂ ਤੋਂ L3 ਟਰੈਫ਼ਿਕ ਇਸ ਵੱਲ ਰੂਟ ਕਰੋ; L4 ਕਨੈਕਸ਼ਨ ਅਸਵੀਕਾਰ ਕੀਤੇ ਜਾਣਗੇ।
+
+ਮਸ਼ੀਨ ਦੇ ਲੋਕਲ ਪਤਿਆਂ (ਲੂਪਬੈਕ ਜਾਂ ਇਸ ਦੇ ਨੈੱਟਵਰਕ ਇੰਟਰਫ਼ੇਸਾਂ ਨੂੰ ਨਿਰਧਾਰਤ ਪਤਿਆਂ)
+ਵੱਲ ਟਰੈਫ਼ਿਕ ਅਸਵੀਕਾਰ ਕੀਤਾ ਜਾਵੇਗਾ।
+
+`route` ਨਿਯਮ ਵਿੱਚ ਗੇਟ ਵਜੋਂ [`preferred_by`](/configuration/route/rule/#preferred_by)
+ਵਰਤਣ ਦੀ ਸਿਫ਼ਾਰਸ਼ ਕੀਤੀ ਜਾਂਦੀ ਹੈ: ਇਹ ਸਿਰਫ਼
+[ਪ੍ਰੀ-ਮੈਚ](/configuration/shared/pre-match/) ਵਿੱਚ ਮੇਲ ਖਾਂਦਾ ਹੈ ਅਤੇ ਉਹਨਾਂ ਲੋਕਲ ਪਤਿਆਂ ਨੂੰ ਬਾਹਰ ਰੱਖਦਾ ਹੈ
+ਜਿਨ੍ਹਾਂ ਨੂੰ ਰੂਟ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### interface
+
+ਫ਼ਾਰਵਰਡ ਕੀਤੇ ਟਰੈਫ਼ਿਕ ਦੇ ਨਿਕਾਸ ਲਈ ਇੰਟਰਫ਼ੇਸ ਨਾਮ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਡਿਫ਼ੌਲਟ ਇੰਟਰਫ਼ੇਸ ਵਰਤਿਆ ਜਾਵੇਗਾ।
+
+#### bridge_name
+
+ਕਸਟਮ ਬ੍ਰਿਜ TUN ਇੰਟਰਫ਼ੇਸ ਨਾਮ ਪ੍ਰੀਫ਼ਿਕਸ, ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `bridge` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+Apple ਪਲੇਟਫ਼ਾਰਮਾਂ 'ਤੇ ਪ੍ਰਭਾਵੀ ਨਹੀਂ।
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+Linux iproute2 ਸਾਰਣੀ ਸੂਚਕ ਅੰਕ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `2200` + ਇੰਸਟੈਂਸ ਸੂਚਕ ਅੰਕ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+Linux iproute2 ਨਿਯਮ ਸ਼ੁਰੂਆਤੀ ਸੂਚਕ ਅੰਕ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `100` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।

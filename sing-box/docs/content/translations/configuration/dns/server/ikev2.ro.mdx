@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="Începând cu sing-box 1.15.0" />
+
+### Structură
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Câmpuri
+
+#### endpoint
+
+**Obligatoriu**
+
+Eticheta [punctului final client IKEv2](/configuration/endpoint/ikev2-client/).
+
+Fiecare punct final client poate fi folosit de un singur server DNS IKEv2.
+
+Interogările DNS sunt trimise prin punctul final către serverele DNS trimise de serverul IKEv2. Interogările din domeniile split DNS trimise ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) le folosesc întotdeauna.
+
+Setările DNS trimise nu sunt instalate în sistemul de operare.
+
+#### accept_default_resolvers
+
+Folosește serverele DNS trimise ca resolvere implicite atunci când nu sunt trimise domenii split DNS.
+
+Altfel, interogările din afara domeniilor split DNS trimise returnează `NXDOMAIN`.
+
+#### accept_search_domain
+
+Când este activat, domeniile split DNS trimise sunt folosite și ca domenii de căutare: interogările cu o singură etichetă (de exemplu, `intranet`) sunt reîncercate cu fiecare dintre ele până când una se rezolvă.
+
+Dacă fiecare extindere returnează `NXDOMAIN`, interogarea originală cu o singură etichetă urmează comportamentul normal al resolverului implicit.
+
+### Exemplu
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

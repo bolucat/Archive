@@ -1,0 +1,69 @@
+---
+title: UDP-NAT-velden
+---
+
+<Callout type="info" title="Wijzigingen in sing-box 1.14.0">
+
+- ➕ [udp_mapping](#udp_mapping)
+- ➕ [udp_filtering](#udp_filtering)
+- ➕ [udp_nat_max](#udp_nat_max)
+
+</Callout>
+
+### Structuur [#structure]
+
+```json
+{
+  "udp_timeout": "5m",
+  "udp_mapping": "endpoint_independent",
+  "udp_filtering": "endpoint_independent",
+  "udp_nat_max": 0
+}
+```
+
+### Velden [#fields]
+
+#### udp_timeout
+
+Verlooptijd van UDP-NAT.
+
+Standaard wordt `5m` gebruikt.
+
+#### udp_mapping
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Mappinggedrag van UDP-NAT.
+
+| Waarde                       | Gedrag                                                                        |
+|------------------------------|-------------------------------------------------------------------------------|
+| `endpoint_independent`       | Hergebruik dezelfde mapping voor hetzelfde bronadres en dezelfde bronpoort voor alle bestemmingen. |
+| `address_dependent`          | Gebruik een aparte mapping voor elk doeladres.                                |
+| `address_and_port_dependent` | Gebruik een aparte mapping voor elk doeladres en elke doelpoort.              |
+
+Standaard wordt `endpoint_independent` gebruikt.
+
+#### udp_filtering
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Filtergedrag van UDP-NAT.
+
+| Waarde                       | Gedrag                                                                      |
+|------------------------------|-----------------------------------------------------------------------------|
+| `endpoint_independent`       | Accepteer pakketten van elk extern endpoint.                                |
+| `address_dependent`          | Accepteer alleen pakketten van externe adressen waarnaar pakketten zijn verzonden. |
+| `address_and_port_dependent` | Accepteer alleen pakketten van externe adressen en poorten waarnaar pakketten zijn verzonden. |
+
+Standaard wordt `endpoint_independent` gebruikt.
+
+#### udp_nat_max
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Maximaal aantal UDP-NAT-sessies.
+
+Als de limiet is bereikt, wordt de minst recent gebruikte sessie gesloten.
+
+Als dit niet is ingesteld of op `0` staat, wordt op iOS `4096` gebruikt. Op andere platforms wordt op basis van het totale geheugen een waarde van `4096` tot `16384` gekozen.
+Als het totale geheugen niet kan worden vastgesteld, wordt `16384` gebruikt.

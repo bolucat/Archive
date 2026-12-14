@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows10.0.22621.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <RootNamespace>SFW.Service</RootNamespace>
+    <AssemblyName>SFW.Service</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <PublishAot>true</PublishAot>
+    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Product>sing-box for Windows</Product>
+    <Description>sing-box Service</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\SFW\BuildInfo.cs" Link="BuildInfo.cs" />
+    <Compile Include="..\SFW\Services\WindowsService.cs" Link="WindowsService.cs" />
+  </ItemGroup>
+
+  <Target Name="GenerateServiceFileList" BeforeTargets="CoreCompile" DependsOnTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <ServiceFile Include="$(PkgSagerNet_Libbox)/runtimes/$(RuntimeIdentifier)/native/*.dll;$(CronetPath);@(WindowsDriver)" />
+    </ItemGroup>
+    <PropertyGroup>
+      <ServiceFileNames>@(ServiceFile->'&quot;%(Filename)%(Extension)&quot;', ', ')</ServiceFileNames>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)ServiceLibraries.g.cs" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="namespace SFW.Service { internal static class ServiceLibraries { internal static readonly string[] Files = [$(ServiceFileNames)]%3B } }" />
+    <ItemGroup>
+      <Compile Include="$(IntermediateOutputPath)ServiceLibraries.g.cs" />
+    </ItemGroup>
+  </Target>
+</Project>

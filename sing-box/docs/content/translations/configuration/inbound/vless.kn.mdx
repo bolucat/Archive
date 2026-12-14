@@ -1,0 +1,63 @@
+---
+title: VLESS
+---
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-in",
+
+  ... // ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "flow": ""
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು [#listen-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/listen/) ನೋಡಿ.
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### users
+
+**ಅಗತ್ಯವಿದೆ**
+
+VLESS ಬಳಕೆದಾರರು.
+
+#### users.uuid
+
+**ಅಗತ್ಯವಿದೆ**
+
+VLESS ಬಳಕೆದಾರ ID.
+
+#### users.flow
+
+VLESS ಉಪ-ಪ್ರೋಟೋಕಾಲ್.
+
+ಲಭ್ಯವಿರುವ ಮೌಲ್ಯಗಳು:
+
+* `xtls-rprx-vision`
+
+#### tls
+
+TLS ಕಾನ್ಫಿಗರೇಶನ್, [TLS](/configuration/shared/tls/#inbound) ನೋಡಿ.
+
+#### multiplex
+
+ವಿವರಗಳಿಗಾಗಿ [ಮಲ್ಟಿಪ್ಲೆಕ್ಸ್](/configuration/shared/multiplex/#inbound) ನೋಡಿ.
+
+#### transport
+
+V2Ray ಟ್ರಾನ್ಸ್‌ಪೋರ್ಟ್ ಕಾನ್ಫಿಗರೇಶನ್, [V2Ray ಟ್ರಾನ್ಸ್‌ಪೋರ್ಟ್](/configuration/shared/v2ray-transport/) ನೋಡಿ.

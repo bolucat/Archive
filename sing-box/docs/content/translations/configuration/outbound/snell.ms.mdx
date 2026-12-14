@@ -1,0 +1,127 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 4,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "obfs_mode": "",
+  "obfs_host": "",
+
+  ... // Medan Dail
+}
+```
+
+### Struktur Versi 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 6,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "mode": "",
+
+  ... // Medan Dail
+}
+```
+
+### Medan [#fields]
+
+#### server
+
+**Wajib**
+
+Alamat pelayan.
+
+#### server_port
+
+**Wajib**
+
+Port pelayan.
+
+#### version
+
+**Wajib**
+
+Versi protokol Snell, salah satu daripada `4` `6`.
+
+Versi `4` menyokong pengaburan HTTP (`obfs_mode` / `obfs_host`); versi `6`
+menggantikannya dengan pembentukan trafik (`mode`) dan memerlukan `psk` sepanjang 12 hingga 255
+bait.
+
+<Callout type="info">
+
+Memandangkan kami sengaja tidak menyokong mod proksi QUIC bagi Snell v5, protokol wayar v5
+pada dasarnya sama dengan v4, oleh itu tiada pelayan v4 atau klien v5 yang berasingan disediakan.
+
+</Callout>
+
+#### psk
+
+**Wajib**
+
+Kunci pradikongsi.
+
+#### userkey
+
+Kunci pengguna, digunakan untuk pengesahan terhadap pelayan berbilang pengguna.
+
+#### reuse
+
+Dayakan penggunaan semula sambungan (perintah `CONNECT` Snell v2).
+
+#### network
+
+Rangkaian didayakan.
+
+Salah satu daripada `tcp` `udp`.
+
+Kedua-duanya didayakan secara lalai.
+
+#### obfs_mode
+
+**Versi 4 sahaja**
+
+Mod pengaburan HTTP, salah satu daripada `none` `http`.
+
+`none` digunakan secara lalai.
+
+#### obfs_host
+
+**Versi 4 sahaja**
+
+Pengepala HTTP `Host` yang dihantar apabila `obfs_mode` ialah `http`.
+
+`bing.com` digunakan secara lalai.
+
+#### mode
+
+**Versi 6 sahaja**
+
+Mod pembentukan trafik, salah satu daripada `default` `unshaped` `unsafe-raw`.
+
+`default` digunakan secara lalai.
+
+### Medan Dail [#dial-fields]
+
+Lihat [Medan Dail](/configuration/shared/dial/) untuk butiran.

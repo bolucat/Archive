@@ -1,0 +1,31 @@
+---
+title: Fake IP
+---
+
+### Estrutura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "fakeip",
+        "tag": "",
+
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ]
+  }
+}
+```
+
+### Campos
+
+#### inet4_range
+
+Intervalo de endereços IPv4 para o FakeIP.
+
+#### inet6_range
+
+Intervalo de endereços IPv6 para o FakeIP.

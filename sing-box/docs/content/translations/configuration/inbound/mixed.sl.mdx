@@ -1,0 +1,52 @@
+---
+title: Mixed
+---
+
+Dohodna povezava `mixed` je strežnik za socks4, socks4a, socks5 in http.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "mixed",
+  "tag": "mixed-in",
+
+  ... // Polja za poslušanje
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "set_system_proxy": false
+}
+```
+
+### Polja za poslušanje [#listen-fields]
+
+Podrobnosti so v [Polja za poslušanje](/configuration/shared/listen/).
+
+### Polja [#fields]
+
+#### users
+
+Uporabniki SOCKS in HTTP.
+
+Če je prazno, preverjanje pristnosti ni potrebno.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Podprto samo v sistemih Linux, Android, Windows in macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+Za delovanje na platformah Android in Apple brez pravic namesto tega uporabite `tun.platform.http_proxy`.
+
+</Callout>
+
+Ob zagonu samodejno nastavi konfiguracijo sistemskega proxyja in jo ob zaustavitvi počisti.

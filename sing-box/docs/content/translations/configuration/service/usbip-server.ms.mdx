@@ -1,0 +1,77 @@
+---
+title: Pelayan USB/IP
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Perkhidmatan Pelayan USB/IP mengeksport peranti USB setempat melalui [USB/IP](https://usbip.sourceforge.net/),
+untuk diimport oleh [Klien USB/IP](/configuration/service/usbip-client/) atau klien USB/IP
+standard.
+
+Tersedia pada Linux, Windows dan macOS (macOS memerlukan binaan dengan CGO, dan mengeksport peranti
+memerlukan penyahaktifan System Integrity Protection). Tidak tersedia pada iOS.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "usbip-server",
+
+  ... // Medan Dengar
+
+  "provider": "",
+  "devices": []
+}
+```
+
+### Medan Dengar [#listen-fields]
+
+Lihat [Medan Dengar](/configuration/shared/listen/) untuk butiran.
+
+`listen_port` lalai ialah `3240`.
+
+### Medan [#fields]
+
+#### provider
+
+Penyedia sumber peranti.
+
+- `default`: Mengeksport peranti setempat yang sepadan dengan `devices`. Nilai lalai.
+- `dynamic`: Peranti disediakan semasa masa jalan melalui klien [sing-box API](/configuration/service/api/)
+  dan bukannya daripada konfigurasi, pada platform yang disokong: klien grafik sing-box pada
+  [macOS](/clients/apple/) dan [Android](/clients/android/) serta pelayar berasaskan Chromium dengan
+  [Papan Pemuka sing-box](https://github.com/SagerNet/sing-box-dashboard).
+
+<Callout type="info">
+
+Penyedia `default` hanya disokong apabila dijalankan terus melalui CLI pada Linux, Windows
+dan macOS serta memerlukan keistimewaan tinggi.
+
+</Callout>
+
+#### devices
+
+**Wajib** dengan penyedia `default`.
+
+Senarai padanan peranti yang memilih peranti USB setempat mana yang hendak dieksport.
+
+Format objek:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Medan objek:
+
+- `bus_id`: ID bas USB, contohnya `1-2`.
+- `vendor_id`: ID vendor USB, sebagai nombor.
+- `product_id`: ID produk USB, sebagai nombor.
+- `serial`: Nombor siri peranti.
+
+Dalam satu objek, semua medan yang dinyatakan mesti sepadan; berbilang objek digabungkan sebagai kesatuan. Sekurang-kurangnya
+satu medan diperlukan.

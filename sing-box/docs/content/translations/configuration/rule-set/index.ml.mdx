@@ -1,0 +1,175 @@
+---
+title: റൂൾ സെറ്റ്
+---
+
+<Callout type="info" title="sing-box 1.14.0-ലെ മാറ്റങ്ങൾ">
+
+- ➕ [http_client](#http_client)
+- ⏳ [download_detour](#download_detour)
+- ⚠️ [tag](#tag)
+- ➕ [initial_path](#initial_path)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0-ലെ മാറ്റങ്ങൾ">
+
+➕ `type: inline`
+
+</Callout>
+
+### ഘടന [#structure]
+
+<Tabs items={["ഇൻലൈൻ", "ലോക്കൽ ഫയൽ", "റിമോട്ട് ഫയൽ"]}>
+<Tab value="ഇൻലൈൻ">
+
+```json
+{
+  "type": "inline", // ഓപ്ഷണൽ
+  "tag": "",
+  "rules": []
+}
+```
+
+</Tab>
+<Tab value="ലോക്കൽ ഫയൽ">
+
+```json
+{
+  "type": "local",
+  "tag": "", // അല്ലെങ്കിൽ []
+  "format": "source", // അല്ലെങ്കിൽ binary
+  "path": ""
+}
+```
+
+</Tab>
+<Tab value="റിമോട്ട് ഫയൽ">
+
+<Callout type="info">
+
+`experimental.cache_file.enabled` ആണെങ്കിൽ റിമോട്ട് റൂൾ സെറ്റ് കാഷെ ചെയ്യപ്പെടും.
+
+</Callout>
+
+```json
+{
+  "type": "remote",
+  "tag": "", // അല്ലെങ്കിൽ []
+  "format": "source", // അല്ലെങ്കിൽ binary
+  "url": "",
+  "initial_path": "",
+  "http_client": "", // അല്ലെങ്കിൽ {}
+  "update_interval": "",
+
+  // കാലഹരണപ്പെട്ടത്
+
+  "download_detour": ""
+}
+```
+
+</Tab>
+</Tabs>
+
+### ഫീൽഡുകൾ [#fields]
+
+#### type
+
+**ആവശ്യമാണ്**
+
+റൂൾ സെറ്റിന്റെ തരം, `local` അല്ലെങ്കിൽ `remote`.
+
+#### tag
+
+**ആവശ്യമാണ്**
+
+റൂൾ സെറ്റിന്റെ ടാഗ്.
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ">
+
+മറ്റ് ഓപ്ഷനുകൾ പങ്കിടുന്ന ഒന്നിലധികം റൂൾ സെറ്റുകൾ ഒറ്റയടിക്ക് നിർവചിക്കാൻ `tag` ടാഗുകളുടെ ഒരു ലിസ്റ്റും സ്വീകരിക്കുന്നു.
+
+`path`, `url` അല്ലെങ്കിൽ `initial_path` എന്നിവയിലെ `{tag}` പ്ലേസ്ഹോൾഡർ ഓരോ ടാഗും ഉപയോഗിച്ച് മാറ്റിസ്ഥാപിക്കുന്നു, ഒന്നിലധികം ടാഗുകൾ സജ്ജീകരിക്കുമ്പോൾ ഇത് ആവശ്യമാണ്.
+
+ഒന്നിലധികം ടാഗുകൾ `type: inline`-മായി വൈരുദ്ധ്യമുണ്ടാക്കുന്നു.
+
+</Callout>
+
+### ഇൻലൈൻ ഫീൽഡുകൾ [#inline-fields]
+
+#### rules
+
+**ആവശ്യമാണ്**
+
+[ഹെഡ്‌ലെസ് നിയമങ്ങളുടെ](/configuration/rule-set/headless-rule/) ലിസ്റ്റ്.
+
+### ലോക്കൽ അല്ലെങ്കിൽ റിമോട്ട് ഫീൽഡുകൾ [#local-or-remote-fields]
+
+#### format
+
+**ആവശ്യമാണ്**
+
+റൂൾ സെറ്റ് ഫയലിന്റെ ഫോർമാറ്റ്, `source` അല്ലെങ്കിൽ `binary`.
+
+`path` അല്ലെങ്കിൽ `url` എക്സ്റ്റൻഷനായി `json` അല്ലെങ്കിൽ `srs` ഉപയോഗിക്കുമ്പോൾ ഓപ്ഷണലാണ്.
+
+### ലോക്കൽ ഫീൽഡുകൾ [#local-fields]
+
+#### path
+
+**ആവശ്യമാണ്**
+
+<Callout type="info">
+
+ഫയൽ പരിഷ്ക്കരിച്ചാൽ സ്വയമേവ റീലോഡ് ചെയ്യപ്പെടും.
+
+</Callout>
+
+റൂൾ സെറ്റിന്റെ ഫയൽ പാത.
+
+### റിമോട്ട് ഫീൽഡുകൾ [#remote-fields]
+
+#### url
+
+**ആവശ്യമാണ്**
+
+റൂൾ സെറ്റിന്റെ ഡൗൺലോഡ് URL.
+
+#### initial_path
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ" />
+
+പ്രാരംഭ റൂൾ സെറ്റ് ഉള്ളടക്കത്തിന്റെ ഫയൽ പാത.
+
+കാഷെ ചെയ്ത റൂൾ സെറ്റ് ലഭ്യമല്ലാത്തപ്പോൾ സ്റ്റാർട്ടപ്പിൽ ഉപയോഗിക്കുന്നു.
+
+#### http_client
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ" />
+
+റൂൾ സെറ്റ് ഡൗൺലോഡ് ചെയ്യാനുള്ള HTTP ക്ലയന്റ്.
+
+വിശദാംശങ്ങൾക്ക് [HTTP ക്ലയന്റ് ഫീൽഡുകൾ](/configuration/shared/http-client/) കാണുക.
+
+ശൂന്യമാകുമ്പോൾ, ഡിഫോൾട്ട് HTTP ക്ലയന്റ് ഉപയോഗിക്കുന്നു: [`default_http_client`](/configuration/route/#default_http_client) നാമകരണം ചെയ്തത്, അല്ലെങ്കിൽ `default_http_client` ശൂന്യമാകുമ്പോൾ ആദ്യത്തെ ടോപ്പ്-ലെവൽ `http_clients` എൻട്രി.
+
+<Callout type="error" title="sing-box 1.14.0-ൽ പരോക്ഷ ഡിഫോൾട്ട് ഒഴിവാക്കി">
+
+`http_clients`-ഉം `default_http_client`-ഉം കോൺഫിഗർ ചെയ്യാത്തപ്പോൾ, ഡിഫോൾട്ട് ഔട്ട്‌ബൗണ്ട് വഴി കണക്റ്റ് ചെയ്യുന്ന ഒരു പരോക്ഷ HTTP ക്ലയന്റ് ഉപയോഗിക്കുന്നു. ഈ പരോക്ഷ ഡിഫോൾട്ട് sing-box 1.14.0-ൽ ഒഴിവാക്കപ്പെട്ടിരിക്കുന്നു, sing-box 1.16.0-ൽ നീക്കം ചെയ്യപ്പെടും; പകരം `http_clients` നിർവചിക്കുക.
+
+</Callout>
+
+#### update_interval
+
+റൂൾ സെറ്റിന്റെ അപ്ഡേറ്റ് ഇടവേള.
+
+ശൂന്യമാണെങ്കിൽ `1d` ഉപയോഗിക്കും.
+
+#### download_detour
+
+<Callout type="error" title="sing-box 1.14.0-ൽ ഒഴിവാക്കി">
+
+`download_detour` sing-box 1.14.0-ൽ ഒഴിവാക്കപ്പെട്ടിരിക്കുന്നു, sing-box 1.16.0-ൽ നീക്കം ചെയ്യപ്പെടും, പകരം `http_client` ഉപയോഗിക്കുക.
+
+</Callout>
+
+റൂൾ സെറ്റ് ഡൗൺലോഡ് ചെയ്യാനുള്ള ഔട്ട്‌ബൗണ്ടിന്റെ ടാഗ്.

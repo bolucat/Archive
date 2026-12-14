@@ -1,0 +1,133 @@
+---
+title: CCM
+---
+
+<Callout type="error" title="Pašalinta sing-box 1.14.10 versijoje">
+
+CCM paslauga buvo pašalinta sing-box 1.14.10 versijoje. Toks naudojimas neturi jokios vertės; vietoj jo naudokite ADE. Ši paslauga jau seniai negali tinkamai veikti ir kelia riziką.
+
+</Callout>
+
+CCM (Claude Code Multiplexer) paslauga yra tankinimo paslauga, leidžianti nuotoliniu būdu pasiekti savo vietinę Claude Code prenumeratą naudojant pasirinktinius žetonus.
+
+Ji atlieka OAuth autentifikavimą su Claude API jūsų vietiniame kompiuteryje, kartu leisdama nuotoliniam Claude Code autentifikuotis naudojant autentifikavimo prieigos raktus per `ANTHROPIC_AUTH_TOKEN` aplinkos kintamąjį.
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "ccm",
+
+  ... // Listen laukai
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### Listen laukai [#listen-fields]
+
+Išsamiau žr. [Listen laukai](/configuration/shared/listen/).
+
+### Laukai [#fields]
+
+#### credential_path
+
+Kelias iki Claude Code OAuth prisijungimo duomenų failo.
+
+Jei nenurodyta, pagal numatytuosius nustatymus naudojama:
+- `$CLAUDE_CONFIG_DIR/.credentials.json`, jei nustatytas `CLAUDE_CONFIG_DIR` aplinkos kintamasis
+- `~/.claude/.credentials.json` kitu atveju
+
+macOS sistemoje prisijungimo duomenys pirmiausia skaitomi iš sistemos raktinės, o jei ten nepasiekiami – iš failo.
+
+Atnaujinti žetonai automatiškai įrašomi atgal į tą pačią vietą.
+
+#### usages_path
+
+Kelias iki failo, skirto apibendrintai API naudojimo statistikai saugoti.
+
+Jei nenurodyta, naudojimo sekimas išjungtas.
+
+Įjungus, paslauga seka ir išsaugo išsamią statistiką, įskaitant:
+- Užklausų skaičių
+- Žetonų (token) naudojimą (įvestis, išvestis, podėlio skaitymas, podėlio kūrimas)
+- Apskaičiuotas išlaidas USD pagal Claude API kainodarą
+
+Statistika grupuojama pagal modelį, konteksto langą (200k standartinis ir 1M aukščiausios klasės) ir, kai įjungtas autentifikavimas, pasirinktinai pagal naudotoją.
+
+Statistikos failas automatiškai išsaugomas kas minutę ir sustabdžius paslaugą.
+
+#### users
+
+Įgaliotų naudotojų sąrašas autentifikavimui žetonais.
+
+Jei tuščia, autentifikavimo nereikia.
+
+Objekto formatas:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+Objekto laukai:
+
+- `name`: Naudotojo vardo identifikatorius sekimo tikslais.
+- `token`: Bearer žetonas autentifikavimui. Claude Code autentifikuojasi nustatydamas `ANTHROPIC_AUTH_TOKEN` aplinkos kintamąjį į savo žetono reikšmę.
+
+#### headers
+
+Pasirinktinės HTTP antraštės, siunčiamos Claude API.
+
+Šios antraštės perrašys bet kokias esamas to paties pavadinimo antraštes.
+
+#### detour
+
+Išeinančiojo ryšio žymė jungimuisi prie Claude API.
+
+#### tls
+
+TLS konfigūracija; žr. [TLS](/configuration/shared/tls/#inbound).
+
+### Pavyzdys [#example]
+
+#### Serveris [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ccm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./claude-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "ak-ccm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "ak-ccm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Klientas [#client]
+
+```bash
+export ANTHROPIC_BASE_URL="http://127.0.0.1:8080"
+export ANTHROPIC_AUTH_TOKEN="ak-ccm-hello-world"
+
+claude
+```

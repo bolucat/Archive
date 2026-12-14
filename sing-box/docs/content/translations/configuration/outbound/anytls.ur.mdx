@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // ڈائل فیلڈز
+}
+```
+
+### فیلڈز [#fields]
+
+#### server
+
+**لازمی**
+
+سرور کا پتہ۔
+
+#### server_port
+
+**لازمی**
+
+سرور کا پورٹ۔
+
+#### password
+
+**لازمی**
+
+AnyTLS پاس ورڈ۔
+
+#### idle_session_check_interval
+
+غیر فعال سیشنز کی جانچ کا وقفہ۔ ڈیفالٹ: 30s۔
+
+#### idle_session_timeout
+
+جانچ میں، وہ سیشنز بند کریں جو اس سے زیادہ عرصے سے غیر فعال ہیں۔ ڈیفالٹ: 30s۔
+
+#### min_idle_session
+
+جانچ میں، کم از کم پہلے `n` غیر فعال سیشنز کھلے رکھے جاتے ہیں۔ ڈیفالٹ قدر: `n`=0
+
+#### client_metadata
+
+[AnyTLS کلائنٹ میٹا ڈیٹا](/manual/misc/anytls-client-metadata/) دیکھیں۔
+
+#### tls
+
+**لازمی**
+
+TLS کنفیگریشن، [TLS](/configuration/shared/tls/#outbound) دیکھیں۔
+
+### ڈائل فیلڈز [#dial-fields]
+
+تفصیلات کے لیے [ڈائل فیلڈز](/configuration/shared/dial/) دیکھیں۔

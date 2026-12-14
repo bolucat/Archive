@@ -1,0 +1,119 @@
+---
+title: Наследен
+---
+
+<Callout type="error" title="Премахнато в sing-box 1.14.0">
+
+Наследените DNS сървъри са остарели в sing-box 1.12.0 и са премахнати в sing-box 1.14.0, вижте [Миграция](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.9.0">
+
+- ➕ [client_subnet](#client_subnet)
+
+</Callout>
+
+### Структура
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "",
+        "address": "",
+        "address_resolver": "",
+        "address_strategy": "",
+        "strategy": "",
+        "detour": "",
+        "client_subnet": ""
+      }
+    ]
+  }
+}
+```
+
+### Полета
+
+#### tag
+
+Етикетът на DNS сървъра.
+
+#### address
+
+**Задължително**
+
+Адресът на DNS сървъра.
+
+| Протокол                             | Формат                        |
+|--------------------------------------|-------------------------------|
+| `System`                             | `local`                       |
+| `TCP`                                | `tcp://1.0.0.1`               |
+| `UDP`                                | `8.8.8.8` `udp://8.8.4.4`     |
+| `TLS`                                | `tls://dns.google`            |
+| `HTTPS`                              | `https://1.1.1.1/dns-query`   |
+| `QUIC`                               | `quic://dns.adguard.com`      |
+| `HTTP3`                              | `h3://8.8.8.8/dns-query`      |
+| `RCode`                              | `rcode://refused`             |
+| `DHCP`                               | `dhcp://auto` или `dhcp://en0` |
+| [FakeIP](/configuration/dns/fakeip/) | `fakeip`                      |
+
+<Callout type="warn">
+
+За да сте сигурни, че действа системният DNS на Android, а не вграденият резолвер по подразбиране на Go, активирайте CGO при компилиране.
+
+</Callout>
+
+<Callout type="info">
+
+Транспортът RCode често се използва за блокиране на заявки. Използвайте го с правила и опцията на правило `disable_cache`.
+
+</Callout>
+
+| RCode             | Описание              | 
+|-------------------|-----------------------|
+| `success`         | `Няма грешка`            |
+| `format_error`    | `Грешка във формата`        |
+| `server_failure`  | `Грешка на сървъра`      |
+| `name_error`      | `Несъществуващ домейн` |
+| `not_implemented` | `Не е реализирано`     |
+| `refused`         | `Заявката е отказана`       |
+
+#### address_resolver
+
+**Задължително, ако адресът съдържа домейн**
+
+Етикет на друг сървър за разрешаване на името на домейна в адреса.
+
+#### address_strategy
+
+Стратегията за домейни при разрешаване на името на домейна в адреса.
+
+Една от `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+Ако е празно, се използва `dns.strategy`.
+
+#### strategy
+
+Стратегията за домейни по подразбиране при разрешаване на имена на домейни.
+
+Една от `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+Няма ефект, ако е заменена от други настройки.
+
+#### detour
+
+Етикет на изходяща връзка за свързване с DNS сървъра.
+
+Ако е празно, се използва изходящата връзка по подразбиране.
+
+#### client_subnet
+
+По подразбиране добавя към всяка заявка допълнителен OPT запис `edns0-subnet` с посочения IP префикс.
+
+Ако стойността е IP адрес вместо префикс, автоматично се добавя `/32` или `/128`.
+
+Може да бъде заменено от `rules.[].client_subnet`.
+
+Заменя `dns.client_subnet`.

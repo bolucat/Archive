@@ -1,0 +1,176 @@
+---
+title: عميل MASQUE
+---
+
+<Callout type="info" title="منذ sing-box 1.15.0" />
+
+نقطة النهاية `masque-client` هي عميل لوكيل IP عبر HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484)،‏ CONNECT-IP).
+
+## الهيكل [#structure]
+
+```json
+{
+  "type": "masque-client",
+  "tag": "masque-client",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "",
+  "password": "",
+  "protocol": "connect-ip",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "http2_connect_mode": "extended",
+  "capsule_include_context_id": true,
+  "tls": {},
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+  "on_demand": false,
+
+  ... // حقول HTTP2 / حقول QUIC
+  ... // حقول UDP NAT
+  ... // حقول الاتصال
+}
+```
+
+<Callout type="info">
+
+يمكنك حذف وسم مصفوفة JSON ‏[] عندما يحتوي المحتوى على عنصر واحد فقط
+
+</Callout>
+
+## الحقول [#fields]
+
+### server
+
+**مطلوب**
+
+عنوان الخادم.
+
+### server_port
+
+**مطلوب**
+
+منفذ الخادم.
+
+### username
+
+اسم مستخدم المصادقة الأساسية (Basic).
+
+### password
+
+كلمة مرور المصادقة الأساسية (Basic).
+
+### protocol
+
+رمز البروتوكول المُرسَل في ترويسة `Upgrade` في HTTP/1.1 أو الترويسة الزائفة `:protocol` لـ Extended CONNECT في HTTP/2 و HTTP/3.
+
+القيمة الافتراضية هي `connect-ip`.
+
+### path
+
+مسار قالب URI لمورد وكيل IP، ويمكن أن يحتوي على المتغيرين `target` و `ipproto`.
+
+يُستخدم `/.well-known/masque/ip/{target}/{ipproto}/` افتراضيًا.
+
+### headers
+
+ترويسات إضافية لطلب HTTP.
+
+### version
+
+إصدار HTTP.
+
+القيم المتاحة: `1`، `2`، `3`.
+
+يُستخدم `3` افتراضيًا.
+
+عند تعيينه إلى `2`، تُستبدل [حقول QUIC](#quic-fields) بـ [حقول HTTP2](#http2-fields).
+
+### disable_version_fallback
+
+تعطيل التراجع التلقائي إلى إصدار HTTP أدنى.
+
+### http2_connect_mode
+
+يحدد تنسيق طلب CONNECT لـ HTTP/2، بما في ذلك عند التراجع من HTTP/3.
+
+- `extended` (افتراضي) يستخدم Extended CONNECT مع [protocol](#protocol) و [path](#path).
+- `plain` يرسل طلب CONNECT عاديًا إلى المضيف والمنفذ. يحذف `:protocol` و `:scheme` و `:path` ولا يضيف ترويسة `Capsule-Protocol`.
+  استخدم [headers](#headers) لأي ترويسات يطلبها الخادم.
+
+### capsule_include_context_id
+
+تضمين Context ID بقيمة 0 قبل كل حزمة IP في كبسولات DATAGRAM. مُمكَّن افتراضيًا.
+
+عطّل هذا الخيار للخوادم التي ترسل وتستقبل حزم IP خام في كبسولات DATAGRAM.
+تتضمن مخططات بيانات (datagrams) HTTP/3 الأصلية Context ID دائمًا.
+
+### tls
+
+إعدادات TLS، راجع [TLS](/configuration/shared/tls/#outbound).
+
+مطلوب لـ HTTP/3.
+
+### address
+
+عناوين نفق محلية ثابتة بصيغة CIDR، مثل `192.0.2.2/32` و `2001:db8::2/128`.
+
+إذا كانت فارغة، يطلب العميل عناوين من الخادم.
+عند تهيئتها، يستخدم العميل هذه العناوين في كل اتصال ويتجاهل تعيينات العناوين من الخادم.
+يقبل العميل الحزم الموجَّهة إلى هذه البادئات إضافةً إلى [advertise_routes](#advertise_routes).
+
+### advertise_routes
+
+قائمة بادئات IP للإعلان عنها للخادم.
+
+سيوجِّه الخادم حركة المرور الخاصة بهذه البادئات إلى نقطة النهاية هذه، حيث تُعالَج كحركة مرور واردة.
+
+### system
+
+استخدام واجهة النظام.
+
+يتطلب صلاحيات مرتفعة ولا يمكن أن يتعارض مع واجهات النظام الموجودة.
+
+إذا كان معطّلًا، يستخدم sing-box مكدس الشبكة الداخلي.
+
+### name
+
+اسم واجهة مخصص لواجهة النظام.
+
+يُستخدم اسم واجهة `masque` مُولَّد تلقائيًا افتراضيًا.
+
+### mtu
+
+قيمة MTU للنفق.
+
+يُستخدم `1280` افتراضيًا.
+
+### on_demand
+
+السماح بفصل نقطة النهاية (endpoint) عند الضرورة.
+
+## حقول HTTP2 [#http2-fields]
+
+عندما يكون `version` هو `2`.
+
+راجع [حقول HTTP2](/configuration/shared/http2/) للتفاصيل.
+
+## حقول QUIC [#quic-fields]
+
+عندما يكون `version` هو `3` (افتراضي).
+
+راجع [حقول QUIC](/configuration/shared/quic/) للتفاصيل.
+
+## حقول UDP NAT [#udp-nat-fields]
+
+راجع [حقول UDP NAT](/configuration/shared/udp-nat/) للتفاصيل.
+
+## حقول الاتصال [#dial-fields]
+
+راجع [حقول الاتصال](/configuration/shared/dial/) للتفاصيل.

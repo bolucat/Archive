@@ -1,0 +1,63 @@
+---
+title: Zertifikat
+---
+
+<Callout type="info" title="Änderungen in sing-box 1.13.0">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+Die JSON-Array-Klammern [] können weggelassen werden, wenn der Inhalt nur ein Element enthält
+
+</Callout>
+
+### Felder [#fields]
+
+#### store
+
+Die standardmäßige Liste vertrauenswürdiger X509-CA-Zertifikate.
+
+| Typ                | Beschreibung                                                                                                   |
+|--------------------|----------------------------------------------------------------------------------------------------------------|
+| `system` (Standard) | Vom System als vertrauenswürdig eingestufte CA-Zertifikate                                                    |
+| `mozilla`          | [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates) ohne chinesische CA-Zertifikate     |
+| `chrome`           | [Chrome Root Store](https://g.co/chrome/root-policy) ohne chinesische CA-Zertifikate                           |
+| `none`             | Leere Liste                                                                                                    |
+
+#### certificate
+
+Das Array der Zertifikatszeilen, denen vertraut werden soll, im PEM-Format.
+
+#### certificate_path
+
+<Callout type="info">
+
+Wird bei Änderung der Datei automatisch neu geladen.
+
+</Callout>
+
+Die Pfade zu Zertifikaten, denen vertraut werden soll, im PEM-Format.
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+Wird bei Änderung der Datei automatisch neu geladen.
+
+</Callout>
+
+Der Verzeichnispfad, in dem nach vertrauenswürdigen Zertifikaten gesucht wird, im PEM-Format.

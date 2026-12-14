@@ -1,0 +1,224 @@
+---
+title: リッスンフィールド
+---
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0での変更">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ⚠️ [tcp_keep_alive](#tcp_keep_alive)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0での変更">
+
+- ➕ [netns](#netns)
+- ➕ [bind_interface](#bind_interface)
+- ➕ [routing_mark](#routing_mark)
+- ➕ [reuse_addr](#reuse_addr)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0での変更">
+
+- ⏳ [sniff](#sniff)
+- ⏳ [sniff_override_destination](#sniff_override_destination)
+- ⏳ [sniff_timeout](#sniff_timeout)
+- ⏳ [domain_strategy](#domain_strategy)
+- ⏳ [udp_disable_domain_unmapping](#udp_disable_domain_unmapping)
+
+</Callout>
+
+### 構造
+
+```json
+{
+  "listen": "",
+  "listen_port": 0,
+  "bind_interface": "",
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+  "udp_timeout": "",
+  "detour": "",
+
+  // 非推奨
+  
+  "sniff": false,
+  "sniff_override_destination": false,
+  "sniff_timeout": "",
+  "domain_strategy": "",
+  "udp_disable_domain_unmapping": false
+}
+```
+
+### フィールド
+
+#### listen
+
+**必須**
+
+リッスンアドレス。
+
+#### listen_port
+
+リッスンポート。
+
+#### bind_interface
+
+バインドするネットワークインターフェイス。
+
+#### routing_mark
+
+<Callout type="info">
+
+Linuxでのみサポートされます。
+
+</Callout>
+
+netfilterのルーティングマークを設定します。
+
+整数（例: `1234`）と16進数の文字列（例: `"0x1234"`）がサポートされます。
+
+#### reuse_addr
+
+リスナーのアドレスを再利用します。
+
+#### netns
+
+<Callout type="info">
+
+Linuxでのみサポートされます。
+
+</Callout>
+
+ネットワーク名前空間を名前またはパスで設定します。
+
+sing-box 1.14.0以降では、[ネットワーク名前空間](/configuration/network-namespace/)のタグも使用できます。
+
+#### tcp_fast_open
+
+TCP Fast Openを有効にします。
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Go 1.21が必要です。
+
+</Callout>
+
+TCP Multi Pathを有効にします。
+
+#### disable_tcp_keep_alive
+
+TCPキープアライブを無効にします。
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+デフォルト値が`10m`から`5m`に変更されました。
+
+</Callout>
+
+TCPキープアライブの初回待機時間。
+
+デフォルトでは`5m`が使用されます。
+
+#### tcp_keep_alive_interval
+
+TCPキープアライブの間隔。
+
+デフォルトでは`75s`が使用されます。
+
+#### udp_fragment
+
+UDPフラグメンテーションを有効にします。
+
+#### udp_timeout
+
+UDP NATの有効期限。
+
+デフォルトでは`5m`が使用されます。
+
+#### detour
+
+設定すると、接続は指定したインバウンドに転送されます。
+
+転送先のインバウンドが対応している必要があります。[注入可能](/configuration/inbound/#フィールド)を参照してください。
+
+#### sniff
+
+<Callout type="error" title="sing-box 1.11.0で非推奨">
+
+インバウンドフィールドは非推奨となり、sing-box 1.13.0で削除される予定です。[移行](/migration/#従来のインバウンドフィールドからルールアクションへの移行)を確認してください。
+
+</Callout>
+
+スニッフィングを有効にします。
+
+詳細は[プロトコルスニッフィング](/configuration/route/sniff/)を参照してください。
+
+#### sniff_override_destination
+
+<Callout type="error" title="sing-box 1.11.0で非推奨">
+
+インバウンドフィールドは非推奨となり、sing-box 1.13.0で削除される予定です。
+
+</Callout>
+
+接続の宛先アドレスを、スニッフィングで取得したドメインで上書きします。
+
+ドメイン名が無効な場合（torなど）は機能しません。
+
+#### sniff_timeout
+
+<Callout type="error" title="sing-box 1.11.0で非推奨">
+
+インバウンドフィールドは非推奨となり、sing-box 1.13.0で削除される予定です。[移行](/migration/#従来のインバウンドフィールドからルールアクションへの移行)を確認してください。
+
+</Callout>
+
+スニッフィングのタイムアウト。
+
+デフォルトでは`300ms`が使用されます。
+
+#### domain_strategy
+
+<Callout type="error" title="sing-box 1.11.0で非推奨">
+
+インバウンドフィールドは非推奨となり、sing-box 1.13.0で削除される予定です。[移行](/migration/#従来のインバウンドフィールドからルールアクションへの移行)を確認してください。
+
+</Callout>
+
+`prefer_ipv4`、`prefer_ipv6`、`ipv4_only`、`ipv6_only`のいずれか。
+
+設定すると、リクエストされたドメイン名はルーティング前にIPに解決されます。
+
+`sniff_override_destination`が有効な場合は、その値がフォールバックとして使用されます。
+
+#### udp_disable_domain_unmapping
+
+<Callout type="error" title="sing-box 1.11.0で非推奨">
+
+インバウンドフィールドは非推奨となり、sing-box 1.13.0で削除される予定です。[移行](/migration/#従来のインバウンドフィールドからルールアクションへの移行)を確認してください。
+
+</Callout>
+
+有効にすると、ドメイン宛てのUDPプロキシリクエストに対して、
+マッピングされたドメインではなく元のパケットアドレスがレスポンスで送信されます。
+
+このオプションは、Surgeなど、ドメインアドレスを持つUDPパケットの受信に対応していない
+クライアントとの互換性のために使用されます。

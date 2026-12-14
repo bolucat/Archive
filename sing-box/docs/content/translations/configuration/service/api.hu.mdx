@@ -1,0 +1,101 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+A sing-box API szolgáltatás egy gRPC szerver a futó sing-box példány megfigyeléséhez és vezérléséhez.
+
+Elérhető az iOS, macOS és Android rendszerekre készült [sing-box grafikus kliensekből](/clients/) (a Távvezérlés funkción keresztül), vagy a
+[sing-box vezérlőpultból](https://github.com/SagerNet/sing-box-dashboard).
+
+A szerver [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md) kéréseket is fogad.
+
+### Szerkezet [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // Listen-mezők
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // vagy {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### Listen-mezők [#listen-fields]
+
+Részletekért lásd: [Listen-mezők](/configuration/shared/listen/).
+
+### Mezők [#fields]
+
+#### secret
+
+Az API titkos kulcsa.
+
+A kliensek a szabványos `authorization: Bearer <secret>` gRPC metaadat-fejléccel hitelesítenek.
+
+Üres érték esetén a hitelesítés le van tiltva.
+
+#### access_control_allow_origin
+
+Engedélyezett CORS-források; üres érték esetén `*`.
+
+#### access_control_allow_private_network
+
+Hozzáférés engedélyezése magánhálózatról.
+
+#### dashboard
+
+Webes vezérlőpult, amelyet a rendszer letölt és az API figyelőn a `/dashboard/` útvonalon szolgál ki; a többi böngészőkérés ide irányítódik át.
+
+<Callout type="info">
+
+Az objektum helyettesíthető logikai értékkel (egyenértékű: `{ "enabled": <bool> }`),
+vagy elérési út karakterlánccal (egyenértékű: `{ "enabled": true, "path": "<string>" }`).
+
+</Callout>
+
+##### enabled
+
+A vezérlőpult engedélyezése.
+
+##### path
+
+A vezérlőpult fájljait tároló könyvtár.
+
+Alapértelmezés szerint a munkakönyvtárban lévő `dashboard`.
+
+Ha a könyvtár nem a sing-box által letöltött fájlokat tartalmaz, azok változatlan formában kerülnek kiszolgálásra.
+
+##### download_url
+
+A vezérlőpult archívumának (zip) letöltési URL-címe.
+
+Alapértelmezés szerint `https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip`.
+
+##### http_client
+
+A vezérlőpult letöltéséhez használt HTTP-kliens.
+
+Részletekért lásd: [HTTP-kliens mezők](/configuration/shared/http-client/).
+
+##### update_interval
+
+A vezérlőpult frissítési időköze.
+
+Alapértelmezés szerint `1d`.
+
+#### tls
+
+TLS-konfiguráció, lásd: [TLS](/configuration/shared/tls/#inbound).

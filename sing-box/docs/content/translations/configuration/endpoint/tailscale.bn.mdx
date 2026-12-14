@@ -1,0 +1,246 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="sing-box 1.15.0-এ পরিবর্তন">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0-এ পরিবর্তন">
+
+- ➕ [listen_port](#listen_port)
+- ➕ [ssh_server](#ssh_server)
+- ➕ [taildrop_directory](#taildrop_directory)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0-এ পরিবর্তন">
+
+- ➕ [relay_server_port](#relay_server_port)
+- ➕ [relay_server_static_endpoints](#relay_server_static_endpoints)
+- ➕ [system_interface](#system_interface)
+- ➕ [system_interface_name](#system_interface_name)
+- ➕ [system_interface_mtu](#system_interface_mtu)
+- ➕ [advertise_tags](#advertise_tags)
+
+</Callout>
+
+### গঠন [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-ep",
+  "state_directory": "",
+  "auth_key": "",
+  "control_url": "",
+  "ephemeral": false,
+  "hostname": "",
+  "accept_routes": false,
+  "exit_node": "",
+  "exit_node_allow_lan_access": false,
+  "advertise_routes": [],
+  "advertise_exit_node": false,
+  "advertise_tags": [],
+  "listen_port": 0,
+  "relay_server_port": 0,
+  "relay_server_static_endpoints": [],
+  "system_interface": false,
+  "system_interface_name": "",
+  "system_interface_mtu": 0,
+  "udp_timeout": "5m",
+  "ssh_server": false, // অথবা {}
+  "taildrop_directory": "",
+  "on_demand": false,
+
+  ... // ডায়াল ফিল্ড
+}
+```
+
+### ফিল্ড [#fields]
+
+#### state_directory
+
+যে ডিরেক্টরিতে Tailscale স্টেট সংরক্ষিত হয়।
+
+ডিফল্টভাবে `tailscale` ব্যবহার করা হয়।
+
+উদাহরণ: `$HOME/.tailscale`
+
+#### auth_key
+
+<Callout type="info">
+
+অথ কী আবশ্যক নয়। ডিফল্টভাবে sing-box লগইন URL লগ করবে।
+
+</Callout>
+
+নোড তৈরি করার অথ কী। নোডটি যদি ইতিমধ্যেই তৈরি হয়ে থাকে (পূর্বে সংরক্ষিত স্টেট থেকে), তবে এই ফিল্ডটি ব্যবহৃত হয় না।
+
+#### control_url
+
+কোঅর্ডিনেশন সার্ভারের URL।
+
+ডিফল্টভাবে `https://controlplane.tailscale.com` ব্যবহার করা হয়।
+
+#### ephemeral
+
+ইনস্ট্যান্সটি একটি Ephemeral নোড (https://tailscale.com/s/ephemeral-nodes) হিসেবে নিবন্ধিত হবে কি না তা নির্দেশ করে।
+
+#### hostname
+
+নোডের হোস্টনেম।
+
+ডিফল্টভাবে সিস্টেম হোস্টনেম ব্যবহৃত হয়।
+
+<Callout type="info" title="sing-box 1.14.0 থেকে">
+
+iOS, tvOS ও Android-এ ডিফল্টভাবে ডিভাইসের নাম ব্যবহৃত হয়।
+
+</Callout>
+
+উদাহরণ: `localhost`
+
+#### accept_routes
+
+অন্যান্য নোড কর্তৃক বিজ্ঞাপিত রাউটগুলি এই নোড গ্রহণ করবে কি না তা নির্দেশ করে।
+
+#### exit_node
+
+ব্যবহারের জন্য এক্সিট নোডের নাম বা IP অ্যাড্রেস।
+
+#### exit_node_allow_lan_access
+
+<Callout type="info">
+
+এক্সিট নোডে সংশ্লিষ্ট বিজ্ঞাপিত রাউট না থাকলে, `exit_node_allow_lan_access` সেট করা থাকলেও প্রাইভেট ট্র্যাফিক এক্সিট নোডে রাউট করা যাবে না।
+
+</Callout>
+
+লোকালভাবে অ্যাক্সেসযোগ্য সাবনেটগুলি সরাসরি নাকি এক্সিট নোডের মাধ্যমে রাউট করা হবে তা নির্দেশ করে।
+
+#### advertise_routes
+
+বর্তমান নোডের মাধ্যমে পৌঁছানো যায় এমন CIDR প্রিফিক্স যেগুলি Tailscale নেটওয়ার্কে বিজ্ঞাপন করা হবে।
+
+উদাহরণ: `["192.168.1.1/24"]`
+
+#### advertise_exit_node
+
+নোডটি নিজেকে এক্সিট নোড হিসেবে বিজ্ঞাপন করবে কি না তা নির্দেশ করে।
+
+#### advertise_tags
+
+ACL প্রয়োগের উদ্দেশ্যে এই নোডের জন্য বিজ্ঞাপন করার ট্যাগ।
+
+উদাহরণ: `["tag:server"]`
+
+#### listen_port
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+WireGuard ও পিয়ার-টু-পিয়ার ট্র্যাফিকের জন্য লিসেন করার UDP পোর্ট।
+
+ডিফল্টভাবে একটি পোর্ট স্বয়ংক্রিয়ভাবে নির্বাচিত হয়।
+
+#### relay_server_port
+
+অন্যান্য Tailscale নোড থেকে আসা রিলে সংযোগের জন্য লিসেন করার পোর্ট।
+
+#### relay_server_static_endpoints
+
+রিলে সার্ভারের জন্য বিজ্ঞাপন করার স্ট্যাটিক এন্ডপয়েন্ট।
+
+#### system_interface
+
+Tailscale-এর জন্য একটি সিস্টেম TUN ইন্টারফেস তৈরি করে।
+
+#### system_interface_name
+
+কাস্টম TUN ইন্টারফেসের নাম। ডিফল্টভাবে `tailscale` (অথবা macOS-এ `utun`) ব্যবহৃত হবে।
+
+#### system_interface_mtu
+
+TUN MTU ওভাররাইড করে। ডিফল্টভাবে Tailscale-এর নিজস্ব MTU ব্যবহৃত হয়।
+
+#### udp_timeout
+
+UDP NAT মেয়াদোত্তীর্ণের সময়।
+
+ডিফল্টভাবে `5m` ব্যবহার করা হবে।
+
+#### ssh_server
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+টেইলনেট পোর্ট 22-এ একটি Tailscale SSH সার্ভার চালায়।
+
+Tailscale অ্যাডমিন কনসোলের SSH ACL দ্বারা অ্যাক্সেস নিয়ন্ত্রিত হয়, যা প্রতিটি সংযোগকে একজন লোকাল ব্যবহারকারীর সাথে ম্যাপ করে। সেই ব্যবহারকারী কীভাবে রিজলভ হয় এবং কোন ব্যবহারকারীরা অনুমোদিত তা প্ল্যাটফর্মের ওপর নির্ভর করে:
+
+- **Linux** ও **macOS**: sing-box যে ব্যবহারকারী হিসেবে চলছে তার বাইরে অন্য ব্যবহারকারীতে সুইচ করতে রুট হিসেবে চালানো আবশ্যক।
+- **Windows**: কমান্ড লাইন ক্লায়েন্টে sing-box যে লোকাল অ্যাকাউন্ট হিসেবে চলছে তার বাইরে অন্য অ্যাকাউন্টে ম্যাপ করা সেশনগুলি প্রত্যাখ্যান করা হয়। গ্রাফিক্যাল ক্লায়েন্টে এমন কোনো সীমাবদ্ধতা নেই।
+- **Android**: `root` হলো সুপারইউজার (UID 0) এবং `shell` হলো ADB শেল ইউজার (UID 2000); অন্য প্রতিটি নাম ইনস্টল করা কোনো অ্যাপ্লিকেশনের প্যাকেজ নাম হিসেবে রিজলভ হয় এবং সেই অ্যাপ্লিকেশনের UID ও তার ডেটা ডিরেক্টরিকে হোম ডিরেক্টরি হিসেবে নিয়ে চলে। `termux` হলো `com.termux`-এর এবং `sing-box` হলো অ্যাপের নিজস্ব প্যাকেজ নামের শর্টকাট; Termux ইনস্টল থাকলে `root` ও `termux` ব্যবহারকারীরা Termux এনভায়রনমেন্ট লোড করে। sing-box অ্যাপ্লিকেশন হিসেবে চালানোর জন্য রুট লাগে না, তবে অন্য যেকোনো ব্যবহারকারীর জন্য অনুমোদিত রুট অ্যাক্সেস আবশ্যক।
+- **macOS**: SSH সার্ভার শুধুমাত্র স্ট্যান্ডঅ্যালোন সংস্করণে উপলব্ধ এবং এর জন্য Helper Service আবশ্যক; App Store সংস্করণ সমর্থিত নয়।
+- **iOS**: SSH সার্ভার শুধুমাত্র জেলব্রেক বিল্ডে উপলব্ধ; App Store ও TestFlight সংস্করণ সমর্থিত নয়।
+- **tvOS**: এখনও সমর্থিত নয়।
+
+অবজেক্ট ফরম্যাট:
+
+```json
+{
+  "enabled": true,
+  "disable_pty": false,
+  "disable_sftp": false,
+  "disable_forwarding": false
+}
+```
+
+`ssh_server`-এর মান `true` সেট করা `{ "enabled": true }`-এর সমতুল্য।
+
+#### ssh_server.enabled
+
+SSH সার্ভার চালু করে।
+
+#### ssh_server.disable_pty
+
+PTY বরাদ্দের অনুরোধ প্রত্যাখ্যান করে।
+
+#### ssh_server.disable_sftp
+
+SFTP সাবসিস্টেম প্রত্যাখ্যান করে।
+
+#### ssh_server.disable_forwarding
+
+SSH এজেন্ট ফরোয়ার্ডিংসহ লোকাল ও রিমোট TCP এবং Unix-সকেট ফরোয়ার্ডিং প্রত্যাখ্যান করে।
+
+#### taildrop_directory
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+টেইলনেট পিয়ারদের থেকে প্রাপ্ত ফাইলগুলি যে ডিরেক্টরিতে সংরক্ষিত হয়।
+
+আপেক্ষিক পাথগুলি [state_directory](#state_directory)-এর মতোই ওয়ার্কিং ডিরেক্টরির সাপেক্ষে রিজলভ হয়।
+
+ডিফল্টভাবে `Taildrop` ব্যবহার করা হয়।
+
+#### on_demand
+
+<Callout type="info" title="sing-box 1.15.0 থেকে" />
+
+প্রয়োজনে এন্ডপয়েন্টটি সংযোগ বিচ্ছিন্ন করার অনুমতি দেয়।
+
+### ডায়াল ফিল্ড [#dial-fields]
+
+<Callout type="info">
+
+Tailscale এন্ডপয়েন্টের ডায়াল ফিল্ড শুধুমাত্র কন্ট্রোল প্লেনের সাথে সংযোগ কীভাবে হবে তা নিয়ন্ত্রণ করে এবং প্রকৃত সংযোগগুলির সাথে এর কোনো সম্পর্ক নেই।
+
+</Callout>
+
+বিস্তারিত জানতে [ডায়াল ফিল্ড](/configuration/shared/dial/) দেখুন।
+
+### ইন্টার‍্যাক্টিভ অথেনটিকেশন [#interactive-authentication]
+
+এন্ডপয়েন্ট অথেনটিকেট ও পরিচালনা করতে sing-box ড্যাশবোর্ড বা যেকোনো sing-box গ্রাফিক্যাল ক্লায়েন্টে `টুল` > `এন্ডপয়েন্ট` ব্যবহার করুন।

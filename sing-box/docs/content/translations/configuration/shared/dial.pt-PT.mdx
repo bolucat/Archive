@@ -1,0 +1,295 @@
+---
+title: Campos de marcação
+---
+
+<Callout type="info" title="Alterações no sing-box 1.14.0">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.12.0">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.11.0">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### Estrutura
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // ou {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // Obsoleto
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+Pode omitir os parênteses retos de array JSON [] quando o conteúdo tiver apenas um item
+
+</Callout>
+
+### Campos
+
+#### detour
+
+A etiqueta da saída a montante.
+
+Se estiver definido, todos os outros campos são ignorados.
+
+#### bind_interface
+
+A interface de rede à qual associar.
+
+#### inet4_bind_address
+
+O endereço IPv4 ao qual associar.
+
+#### inet6_bind_address
+
+O endereço IPv6 ao qual associar.
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+Suportado apenas em Linux.
+
+</Callout>
+
+Não reserva uma porta ao associar a um endereço de origem.
+
+Isto permite reutilizar a mesma porta de origem para várias ligações, desde que o tuplo completo de 4 elementos (IP de origem, porta de origem, IP de destino, porta de destino) continue a ser único.
+
+#### routing_mark
+
+<Callout type="info">
+
+Suportado apenas em Linux.
+
+</Callout>
+
+Define a marca de encaminhamento do netfilter.
+
+São suportados inteiros (por exemplo, `1234`) e cadeias hexadecimais (por exemplo, `"0x1234"`).
+
+#### reuse_addr
+
+Reutiliza o endereço do serviço de escuta.
+
+#### netns
+
+<Callout type="info">
+
+Suportado apenas em Linux.
+
+</Callout>
+
+Define o espaço de nomes de rede, por nome ou caminho.
+
+Desde o sing-box 1.14.0, também é possível utilizar a etiqueta de um [espaço de nomes de rede](/configuration/network-namespace/).
+Deve evitar referenciar um espaço de nomes de rede `unshare`.
+
+#### connect_timeout
+
+Tempo limite de ligação, no formato Duration do Go.
+
+Uma cadeia de duração é uma sequência, possivelmente com sinal, de
+números decimais, cada um com uma fração opcional e um sufixo de unidade,
+como "300ms", "-1.5h" ou "2h45m".
+As unidades de tempo válidas são "ns", "us" (ou "µs"), "ms", "s", "m", "h".
+
+#### tcp_fast_open
+
+Ativa o TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Requer Go 1.21.
+
+</Callout>
+
+Ativa o TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Desativa o TCP keep alive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+O valor predefinido mudou de `10m` para `5m`.
+
+</Callout>
+
+Período inicial do TCP keep alive.
+
+Por predefinição, é utilizado `5m`.
+
+#### tcp_keep_alive_interval
+
+Intervalo do TCP keep alive.
+
+Por predefinição, é utilizado `75s`.
+
+#### udp_fragment
+
+Ativa a fragmentação UDP.
+
+#### domain_resolver
+
+<Callout type="warn">
+
+Os itens de regra de DNS `outbound` estão obsoletos e serão removidos no sing-box 1.14.0; por isso, desde o sing-box 1.14.0, este item é obrigatório para saídas/pontos finais que utilizem um nome de domínio no endereço do servidor.
+
+</Callout>
+
+<Callout type="info">
+
+`domain_resolver` ou `route.default_domain_resolver` é opcional quando só existe um servidor DNS configurado.
+
+</Callout>
+
+Define o resolvedor de domínios utilizado para resolver nomes de domínio.
+
+Esta opção utiliza o mesmo formato da [ação de regra de DNS route](/configuration/dns/rule_action/#route), sem o campo `action`.
+
+Definir esta opção diretamente como uma cadeia equivale a definir o respetivo `server`.
+
+| Saídas/pontos finais | Domínios afetados      |
+|--------------------|--------------------------|
+| `direct`           | Domínio no pedido        | 
+| outros             | Domínio no endereço do servidor, domínio da consulta de configuração ECH |
+
+#### network_strategy
+
+<Callout type="info">
+
+Suportado apenas nos clientes gráficos para Android e plataformas Apple com `auto_detect_interface` ativado.
+
+</Callout>
+
+Estratégia de seleção das interfaces de rede.
+
+Valores disponíveis:
+
+- `default` (predefinição): liga-se sequencialmente à rede predefinida ou às redes especificadas em `network_type`.
+- `hybrid`: liga-se em simultâneo a todas as redes ou às redes especificadas em `network_type`.
+- `fallback`: liga-se em simultâneo à rede predefinida ou às redes preferidas especificadas em `network_type` e experimenta as redes de recurso quando estas estão indisponíveis ou excedem o tempo limite.
+
+No modo de recurso, quando as interfaces preferidas falham ou excedem o tempo limite,
+entra-se num estado de recurso rápido de 15 s (ligação em simultâneo a todas as redes preferidas e de recurso),
+do qual se sai imediatamente se as redes preferidas recuperarem.
+
+Entra em conflito com `bind_interface`, `inet4_bind_address` e `inet6_bind_address`.
+
+#### network_type
+
+<Callout type="info">
+
+Suportado apenas nos clientes gráficos para Android e plataformas Apple com `auto_detect_interface` ativado.
+
+</Callout>
+
+Tipos de rede a utilizar com a estratégia de rede `default` ou `hybrid`, ou
+tipos de rede preferidos a utilizar com a estratégia de rede `fallback`.
+
+Valores disponíveis: `wifi`, `cellular`, `ethernet`, `other`.
+
+Por predefinição, é utilizada a rede predefinida do dispositivo.
+
+#### fallback_network_type
+
+<Callout type="info">
+
+Suportado apenas nos clientes gráficos para Android e plataformas Apple com `auto_detect_interface` ativado.
+
+</Callout>
+
+Tipos de rede de recurso quando as redes preferidas estão indisponíveis ou excedem o tempo limite com a estratégia de rede `fallback`.
+
+Por predefinição, são utilizadas todas as redes, exceto as preferidas.
+
+#### fallback_delay
+
+<Callout type="info">
+
+Suportado apenas nos clientes gráficos para Android e plataformas Apple com `auto_detect_interface` ativado.
+
+</Callout>
+
+O tempo de espera antes de iniciar uma ligação de recurso rápido RFC 6555 (Fast Fallback).
+
+Para `domain_strategy`, é o tempo de espera pelo êxito da ligação antes de assumir
+que o IPv4/IPv6 está mal configurado e recorrer ao outro tipo de endereço.
+
+Para `network_strategy`, é o tempo de espera pelo êxito da ligação antes de recorrer
+a outras interfaces.
+
+Só tem efeito quando `domain_strategy` ou `network_strategy` está definido.
+
+Por predefinição, é utilizado `300ms`.
+
+#### domain_strategy
+
+<Callout type="error" title="Obsoleto no sing-box 1.12.0">
+
+`domain_strategy` está obsoleto e será removido no sing-box 1.14.0; consulte [Migração](/migration/#migrate-outbound-domain-strategy-option-to-domain-resolver).
+
+</Callout>
+
+Valores disponíveis: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Se estiver definido, o nome de domínio pedido é resolvido para IP antes da ligação.
+
+| Saída    | Domínios afetados        |
+|----------|--------------------------|
+| `direct` | Domínio no pedido        |
+| outros   | Domínio no endereço do servidor |

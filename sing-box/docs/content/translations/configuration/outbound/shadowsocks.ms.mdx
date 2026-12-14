@@ -1,0 +1,106 @@
+---
+title: Shadowsocks
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "shadowsocks",
+  "tag": "ss-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "plugin": "",
+  "plugin_opts": "",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+  "multiplex": {},
+
+  ... // Medan Dail
+}
+```
+
+### Medan [#fields]
+
+#### server
+
+**Wajib**
+
+Alamat pelayan.
+
+#### server_port
+
+**Wajib**
+
+Port pelayan.
+
+#### method
+
+**Wajib**
+
+Kaedah penyulitan:
+
+* `2022-blake3-aes-128-gcm`
+* `2022-blake3-aes-256-gcm`
+* `2022-blake3-chacha20-poly1305`
+* `none`
+* `aes-128-gcm`
+* `aes-192-gcm`
+* `aes-256-gcm`
+* `chacha20-ietf-poly1305`
+* `xchacha20-ietf-poly1305`
+
+Kaedah penyulitan legasi:
+
+* `aes-128-ctr`
+* `aes-192-ctr`
+* `aes-256-ctr`
+* `aes-128-cfb`
+* `aes-192-cfb`
+* `aes-256-cfb`
+* `rc4-md5`
+* `chacha20-ietf`
+* `xchacha20`
+
+#### password
+
+**Wajib**
+
+Kata laluan shadowsocks.
+
+#### plugin
+
+Pemalam SIP003 Shadowsocks, dilaksanakan secara dalaman.
+
+Hanya `obfs-local` dan `v2ray-plugin` disokong.
+
+#### plugin_opts
+
+Pilihan pemalam SIP003 Shadowsocks.
+
+#### network
+
+Rangkaian didayakan.
+
+Salah satu daripada `tcp` `udp`.
+
+Kedua-duanya didayakan secara lalai.
+
+#### udp_over_tcp
+
+Konfigurasi UDP over TCP.
+
+Lihat [UDP over TCP](/configuration/shared/udp-over-tcp/) untuk butiran.
+
+Bercanggah dengan `multiplex`.
+
+#### multiplex
+
+Lihat [Multiplex](/configuration/shared/multiplex/#outbound) untuk butiran.
+
+### Medan Dail [#dial-fields]
+
+Lihat [Medan Dail](/configuration/shared/dial/) untuk butiran.

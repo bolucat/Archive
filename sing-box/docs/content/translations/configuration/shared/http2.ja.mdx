@@ -1,0 +1,43 @@
+---
+title: HTTP2フィールド
+---
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+### 構造
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### フィールド
+
+#### idle_timeout
+
+アイドル接続のタイムアウト。golangのDuration形式で指定します。
+
+#### keep_alive_period
+
+キープアライブの間隔。golangのDuration形式で指定します。
+
+#### stream_receive_window
+
+HTTP2のストリームレベルのフロー制御受信ウインドウサイズ。
+
+メモリサイズ形式で指定します。例: `"64 MB"`。
+
+#### connection_receive_window
+
+HTTP2の接続レベルのフロー制御受信ウインドウサイズ。
+
+メモリサイズ形式で指定します。例: `"64 MB"`。
+
+#### max_concurrent_streams
+
+1接続あたりの最大同時ストリーム数。

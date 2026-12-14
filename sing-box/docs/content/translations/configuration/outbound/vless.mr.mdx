@@ -1,0 +1,86 @@
+---
+title: VLESS
+---
+
+### रचना [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "flow": "xtls-rprx-vision",
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "multiplex": {},
+  "transport": {},
+
+  ... // डायल फील्ड
+}
+```
+
+### फील्ड [#fields]
+
+#### server
+
+**आवश्यक**
+
+सर्व्हरचा ॲड्रेस.
+
+#### server_port
+
+**आवश्यक**
+
+सर्व्हरचा पोर्ट.
+
+#### uuid
+
+**आवश्यक**
+
+VLESS वापरकर्ता id.
+
+#### flow
+
+VLESS उप-प्रोटोकॉल.
+
+उपलब्ध मूल्ये :
+
+* `xtls-rprx-vision`
+
+#### network
+
+सक्षम नेटवर्क
+
+`tcp`, `udp` पैकी एक.
+
+डिफॉल्टनुसार दोन्ही सक्षम आहेत.
+
+#### tls
+
+TLS कॉन्फिगरेशन, [TLS](/configuration/shared/tls/#outbound) पहा.
+
+#### packet_encoding
+
+UDP पॅकेट एन्कोडिंग, डिफॉल्टनुसार xudp वापरले जाते.
+
+| एन्कोडिंग   | वर्णन           |
+|------------|-----------------------|
+| (काहीही नाही)     | अक्षम              |
+| packetaddr | v2ray 5+ द्वारे समर्थित |
+| xudp       | xray द्वारे समर्थित     |
+
+#### multiplex
+
+तपशीलांसाठी [मल्टीप्लेक्स](/configuration/shared/multiplex/#outbound) पहा.
+
+#### transport
+
+V2Ray ट्रान्सपोर्ट कॉन्फिगरेशन, [V2Ray ट्रान्सपोर्ट](/configuration/shared/v2ray-transport/) पहा.
+
+### डायल फील्ड [#dial-fields]
+
+तपशीलांसाठी [डायल फील्ड](/configuration/shared/dial/) पहा.

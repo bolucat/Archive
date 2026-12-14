@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+`socks` 出站是 socks4/socks4a/socks5 用戶端。
+
+### 結構
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // 撥號欄位
+}
+```
+
+### 欄位
+
+#### server
+
+**必填**
+
+伺服器地址。
+
+#### server_port
+
+**必填**
+
+伺服器連接埠。
+
+#### version
+
+SOCKS 版本，可為 `4`、`4a`、`5`。
+
+預設使用 SOCKS5。
+
+#### username
+
+SOCKS 用戶名稱。
+
+#### password
+
+SOCKS5 密碼。
+
+#### network
+
+啟用的網絡協定。
+
+可為 `tcp` 或 `udp`。
+
+預設兩者皆啟用。
+
+#### udp_over_tcp
+
+UDP over TCP 協定設定。
+
+參閱 [UDP Over TCP](/configuration/shared/udp-over-tcp/) 了解詳情。
+
+### 撥號欄位
+
+參閱[撥號欄位](/configuration/shared/dial/)了解詳情。

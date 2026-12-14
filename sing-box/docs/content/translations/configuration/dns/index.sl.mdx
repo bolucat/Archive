@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="Spremembe v različici sing-box 1.14.0">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="Spremembe v različici sing-box 1.12.0">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="Spremembe v različici sing-box 1.11.0">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### Struktura
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // ali {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // Zastarelo
+
+    "independent_cache": false,
+
+    // Odstranjeno
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### Polja
+
+| Ključ     | Oblika                          |
+|-----------|---------------------------------|
+| `servers` | Seznam [strežnikov DNS](/configuration/dns/server/) |
+| `rules`   | Seznam [pravil DNS](/configuration/dns/rule/)     |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/) |
+
+#### final
+
+Oznaka privzetega strežnika DNS.
+
+Če je prazno, se uporabi prvi strežnik.
+
+#### strategy
+
+Privzeta strategija domen za razreševanje imen domen.
+
+Ena od vrednosti `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+#### disable_cache
+
+Onemogoči predpomnilnik DNS.
+
+V sporu z `optimistic`.
+
+#### disable_expire
+
+Onemogoči potek veljavnosti predpomnilnika DNS.
+
+V sporu z `optimistic`.
+
+#### independent_cache
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.14.0">
+
+`independent_cache` je opuščeno in bo odstranjeno v različici sing-box 1.16.0, glejte [Migracija](/migration/#migrate-independent-dns-cache).
+
+</Callout>
+
+Za posebne namene naredi predpomnilnik vsakega strežnika DNS neodvisen. Če je omogočeno, nekoliko poslabša zmogljivost.
+
+#### cache_capacity
+
+Zmogljivost predpomnilnika LRU.
+
+Vrednosti, manjše od 1024, se prezrejo.
+
+#### optimistic
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Omogoči optimistično predpomnjenje DNS. Ko predpomnjenemu vnosu DNS poteče veljavnost, vendar je še znotraj časovnega okna,
+se zastareli odgovor vrne takoj, v ozadju pa se sproži osvežitev.
+
+V sporu z `disable_cache` in `disable_expire`.
+
+Sprejme logično vrednost ali objekt. Če je nastavljeno na `true`, se uporabi privzeta časovna omejitev `3d`.
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+Omogoči optimistično predpomnjenje DNS.
+
+##### timeout
+
+Najdaljši čas, ko se lahko potekli vnos predpomnilnika optimistično streže.
+
+Privzeto se uporabi `3d`.
+
+#### timeout
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Privzeta časovna omejitev za vsako poizvedbo DNS.
+
+Privzeto se uporabi `10s`.
+
+Lahko jo preglasijo `rules.[].timeout` (dejanje pravila DNS), `resolve.timeout` (dejanje pravila usmerjanja) ali `domain_resolver.timeout`.
+
+#### reverse_mapping
+
+Po odgovoru na poizvedbo DNS shrani obratno preslikavo naslovov IP, da lahko pri usmerjanju zagotovi imena domen.
+
+Ker ta postopek temelji na tem, da aplikacija razreši ime domene, preden pošlje zahtevo, je lahko
+problematičen v okoljih, kot je macOS, kjer sistem DNS posreduje prek proxyja in predpomni.
+
+#### client_subnet
+
+Privzeto vsaki poizvedbi doda dodatni zapis OPT `edns0-subnet` z navedeno predpono IP.
+
+Če je vrednost naslov IP namesto predpone, se samodejno doda `/32` ali `/128`.
+
+Lahko jo preglasijo `rules.[].client_subnet` (dejanje pravila DNS), `resolve.client_subnet` (dejanje pravila usmerjanja) ali `domain_resolver.client_subnet`.

@@ -1,0 +1,87 @@
+---
+title: 事前マッチ
+---
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+- ⚠️ [route](#route)
+- ➕ [sniff](#sniff)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0での変更">
+
+- ➕ [bypass](#bypass)
+
+</Callout>
+
+事前マッチとは、接続が確立される前に実行されるルールマッチングです。
+
+### 仕組み
+
+L3インバウンド（TUN、WireGuard、またはTailscale）が接続リクエストを受信した時点では、接続はまだ確立されていません。
+TCP接続では接続データが何もなく、UDP接続では最初のパケットのみが利用可能です。
+この段階で、sing-boxはルーティングルールを事前マッチモードで実行します。
+
+利用可能な量より多くの接続データを必要とするアクションにルールがマッチすると、事前マッチはそのルールで停止します。
+
+### サポートされるアクション
+
+#### reject
+
+TCP RST / ICMP unreachableで拒否します。
+
+詳細は[reject](/configuration/route/rule_action/#reject)を参照してください。
+
+#### route
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+sing-box 1.14.0以降、TCPおよびUDP接続もL3で転送できるようになりました。
+以前はICMP接続のみがサポートされていました。
+
+</Callout>
+
+L3からL4への変換を経由せずに、接続をL3で指定したアウトバウンドへ直接転送します。
+
+サポートされる転送先:
+
+- ICMP接続: DirectおよびBridgeアウトバウンド、WireGuard / Tailscaleエンドポイント。
+- TCPおよびUDP接続: Bridgeアウトバウンド、WireGuard / Tailscaleエンドポイント。
+
+どのルールにもマッチせず、デフォルトのアウトバウンドがサポートされる転送先である場合にもL3転送が適用されます。
+アウトバウンドグループの場合は、現在選択されているアウトバウンドが使用されます。
+
+FakeIPの宛先では、事前マッチで`resolve`アクションを実行する必要があります。
+実行しない場合、接続は拒否されます。
+
+詳細は[route](/configuration/route/rule_action/#route)を参照してください。
+
+#### sniff
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+UDP接続では、最初のパケットでスニッフィングが実行され、スニッフィングで得られたメタデータを使ってルールマッチングが続行されます。
+
+スニッファーがさらにデータを必要とする場合（フラグメント化されたQUIC Client Helloなど）、事前マッチはそのルールで停止します。
+
+TCP接続では、事前マッチは常にそのルールで停止します。
+
+詳細は[sniff](/configuration/route/rule_action/#sniff)を参照してください。
+
+#### bypass
+
+<Callout type="info">
+
+`auto_redirect`が有効なLinuxでのみサポートされます。
+
+</Callout>
+
+sing-boxをバイパスし、カーネルレベルで直接接続します。
+
+`outbound`が指定されていない場合、このルールはauto redirectからの事前マッチでのみマッチし、
+それ以外のコンテキストではスキップされます。
+
+それ以外のすべてのコンテキストでは、`outbound`を指定したbypassは`route`アクションと同様に動作します。
+
+詳細は[bypass](/configuration/route/rule_action/#bypass)を参照してください。

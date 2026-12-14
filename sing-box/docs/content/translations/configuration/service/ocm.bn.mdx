@@ -1,0 +1,187 @@
+---
+title: OCM
+---
+
+<Callout type="error" title="sing-box 1.14.10-এ সরানো হয়েছে">
+
+OCM সার্ভিসটি sing-box 1.14.10-এ সরানো হয়েছে। এই ব্যবহারের কোনো মূল্য নেই; এর পরিবর্তে ADE ব্যবহার করুন। সার্ভিসটি দীর্ঘদিন ধরে সঠিকভাবে কাজ করতে পারছে না এবং এতে ঝুঁকি রয়েছে।
+
+</Callout>
+
+OCM (OpenAI Codex Multiplexer) সার্ভিস হলো একটি মাল্টিপ্লেক্সিং সার্ভিস যা আপনাকে কাস্টম টোকেনের মাধ্যমে দূর থেকে আপনার লোকাল OpenAI Codex সাবস্ক্রিপশন অ্যাক্সেস করতে দেয়।
+
+এটি আপনার লোকাল মেশিনে OpenAI-এর API-এর সাথে OAuth অথেনটিকেশন পরিচালনা করে এবং রিমোট ক্লায়েন্টগুলিকে কাস্টম টোকেন ব্যবহার করে অথেনটিকেট করতে দেয়।
+
+### গঠন [#structure]
+
+```json
+{
+  "type": "ocm",
+
+  ... // লিসেন ফিল্ড
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### লিসেন ফিল্ড [#listen-fields]
+
+বিস্তারিত জানতে [লিসেন ফিল্ড](/configuration/shared/listen/) দেখুন।
+
+### ফিল্ড [#fields]
+
+#### credential_path
+
+OpenAI OAuth ক্রেডেনশিয়াল ফাইলের পাথ।
+
+নির্দিষ্ট না থাকলে ডিফল্ট হবে:
+- `CODEX_HOME` এনভায়রনমেন্ট ভেরিয়েবল সেট করা থাকলে `$CODEX_HOME/auth.json`
+- অন্যথায় `~/.codex/auth.json`
+
+রিফ্রেশ করা টোকেনগুলি স্বয়ংক্রিয়ভাবে একই অবস্থানে সংরক্ষণ করা হয়।
+
+#### usages_path
+
+সমষ্টিগত API ব্যবহারের পরিসংখ্যান সংরক্ষণের ফাইলের পাথ।
+
+নির্দিষ্ট না থাকলে ব্যবহার ট্র্যাকিং বন্ধ থাকে।
+
+চালু থাকলে সার্ভিসটি বিস্তারিত পরিসংখ্যান ট্র্যাক ও সংরক্ষণ করে, যার মধ্যে রয়েছে:
+- রিকোয়েস্টের সংখ্যা
+- টোকেন ব্যবহার (ইনপুট, আউটপুট, ক্যাশ করা)
+- OpenAI API মূল্যতালিকার ভিত্তিতে USD-তে হিসাবকৃত খরচ
+
+পরিসংখ্যানগুলি মডেল এবং অথেনটিকেশন চালু থাকলে ঐচ্ছিকভাবে ব্যবহারকারী অনুযায়ী সাজানো হয়।
+
+পরিসংখ্যান ফাইলটি প্রতি মিনিটে এবং সার্ভিস বন্ধ হওয়ার সময় স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়।
+
+#### users
+
+টোকেন অথেনটিকেশনের জন্য অনুমোদিত ব্যবহারকারীদের তালিকা।
+
+খালি থাকলে কোনো অথেনটিকেশন প্রয়োজন হয় না।
+
+অবজেক্ট ফরম্যাট:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+অবজেক্ট ফিল্ড:
+
+- `name`: ট্র্যাকিংয়ের উদ্দেশ্যে ইউজারনেম আইডেন্টিফায়ার।
+- `token`: অথেনটিকেশনের জন্য Bearer টোকেন। ক্লায়েন্টগুলি `Authorization: Bearer <token>` হেডার সেট করে অথেনটিকেট করে।
+
+#### headers
+
+OpenAI API-এ পাঠানোর জন্য কাস্টম HTTP হেডার।
+
+এই হেডারগুলি একই নামের যেকোনো বিদ্যমান হেডারকে ওভাররাইড করবে।
+
+#### detour
+
+OpenAI API-এ সংযোগ স্থাপনের জন্য আউটবাউন্ড ট্যাগ।
+
+#### tls
+
+TLS কনফিগারেশন, দেখুন [TLS](/configuration/shared/tls/#inbound)।
+
+### উদাহরণ [#example]
+
+#### সার্ভার [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "127.0.0.1",
+      "listen_port": 8080
+    }
+  ]
+}
+```
+
+#### ক্লায়েন্ট [#client]
+
+`~/.codex/config.toml`-এ যোগ করুন:
+
+```toml
+# profile = "ocm"                # ডিফল্ট প্রোফাইল হিসেবে সেট করুন
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # সর্বশেষ মডেলটি এখনো সবার জন্য প্রকাশিত না হলে
+# model_reasoning_effort = "xhigh"
+```
+
+তারপর চালান:
+
+```bash
+codex --profile ocm
+```
+
+### অথেনটিকেশনসহ উদাহরণ [#example-with-authentication]
+
+#### সার্ভার [#server-1]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./codex-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "sk-ocm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "sk-ocm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### ক্লায়েন্ট [#client-1]
+
+`~/.codex/config.toml`-এ যোগ করুন:
+
+```toml
+# profile = "ocm"                # ডিফল্ট প্রোফাইল হিসেবে সেট করুন
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+experimental_bearer_token = "sk-ocm-hello-world"
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # সর্বশেষ মডেলটি এখনো সবার জন্য প্রকাশিত না হলে
+# model_reasoning_effort = "xhigh"
+```
+
+তারপর চালান:
+
+```bash
+codex --profile ocm
+```

@@ -1,0 +1,174 @@
+---
+title: WireGuard
+---
+
+<Callout type="error" title="Zastaralé v sing-box 1.11.0">
+
+Odchozí spojení WireGuard je zastaralé a bude odstraněno v sing-box 1.13.0, viz [Migrace](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.11.0">
+
+- 🗑️ [gso](#gso)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.8.0">
+
+- ➕ [gso](#gso)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wireguard-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "system_interface": false,
+  "interface_name": "wg0",
+  "local_address": [
+    "10.0.0.1/32"
+  ],
+  "private_key": "YNXtAzepDqRv9H52osJVDQnznT5AM11eCK3ESpwSt04=",
+  "peers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1080,
+      "public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+      "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+      "allowed_ips": [
+        "0.0.0.0/0"
+      ],
+      "reserved": [0, 0, 0]
+    }
+  ],
+  "peer_public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+  "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+  "reserved": [0, 0, 0],
+  "workers": 4,
+  "mtu": 1408,
+  "network": "tcp",
+
+  // Zastaralé
+  
+  "gso": false,
+
+  ... // Pole vytáčení
+}
+```
+
+### Pole [#fields]
+
+#### server
+
+**Povinné, pokud je zakázán režim více protějšků**
+
+Adresa serveru.
+
+#### server_port
+
+**Povinné, pokud je zakázán režim více protějšků**
+
+Port serveru.
+
+#### system_interface
+
+Použije systémové rozhraní.
+
+Vyžaduje oprávnění a nesmí kolidovat s existujícími systémovými rozhraními.
+
+#### interface_name
+
+Vlastní název rozhraní pro systémové rozhraní.
+
+#### gso
+
+<Callout type="error" title="Zastaralé v sing-box 1.11.0">
+
+Pokud je GSO k dispozici, zapne se automaticky.
+
+</Callout>
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu.
+
+</Callout>
+
+Pokusí se povolit generic segmentation offload.
+
+#### local_address
+
+**Povinné**
+
+Seznam prefixů IP adres (v4 nebo v6) přiřazených rozhraní.
+
+#### private_key
+
+**Povinné**
+
+WireGuard vyžaduje veřejný a soukromý klíč zakódovaný v base64. Lze je vygenerovat pomocí nástroje wg(8):
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+#### peers
+
+Podpora více protějšků (multi-peer).
+
+Pokud je povoleno, `server, server_port, peer_public_key, pre_shared_key` budou ignorovány.
+
+#### peers.allowed_ips
+
+Povolené IP adresy pro WireGuard.
+
+#### peers.reserved
+
+Bajty vyhrazeného pole WireGuard.
+
+Pokud je prázdné, použije se `$outbound.reserved`.
+
+#### peer_public_key
+
+**Povinné, pokud je zakázán režim více protějšků**
+
+Veřejný klíč protějšku WireGuard.
+
+#### pre_shared_key
+
+Předsdílený klíč (pre-shared key) WireGuard.
+
+#### reserved
+
+Bajty vyhrazeného pole WireGuard.
+
+#### workers
+
+Počet pracovních vláken WireGuard.
+
+Ve výchozím stavu se použije počet jader CPU.
+
+#### mtu
+
+MTU pro WireGuard.
+
+Pokud je prázdné, použije se 1408.
+
+#### network
+
+Povolená síť
+
+Jedna z hodnot `tcp` `udp`.
+
+Ve výchozím stavu jsou povoleny obě.
+
+### Pole vytáčení [#dial-fields]
+
+Podrobnosti viz [Pole vytáčení](/configuration/shared/dial/).

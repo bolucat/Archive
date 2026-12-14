@@ -1,0 +1,102 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+sing-box API ਸੇਵਾ ਚੱਲ ਰਹੇ sing-box ਇੰਸਟੈਂਸ ਨੂੰ ਦੇਖਣ ਅਤੇ ਨਿਯੰਤਰਿਤ ਕਰਨ ਲਈ ਇੱਕ gRPC ਸਰਵਰ ਹੈ।
+
+ਇਸ ਤੱਕ iOS, macOS ਅਤੇ Android ਲਈ [sing-box ਗ੍ਰਾਫ਼ਿਕਲ ਕਲਾਇੰਟਾਂ](/clients/) (ਰਿਮੋਟ ਕੰਟਰੋਲ ਵਿਸ਼ੇਸ਼ਤਾ ਰਾਹੀਂ),
+ਜਾਂ [sing-box ਡੈਸ਼ਬੋਰਡ](https://github.com/SagerNet/sing-box-dashboard) ਰਾਹੀਂ ਪਹੁੰਚ ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ।
+
+ਸਰਵਰ [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md) ਬੇਨਤੀਆਂ ਵੀ ਸਵੀਕਾਰ ਕਰਦਾ ਹੈ।
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // ਲਿਸਨ ਫ਼ੀਲਡ
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // ਜਾਂ {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### ਲਿਸਨ ਫ਼ੀਲਡ [#listen-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [ਲਿਸਨ ਫ਼ੀਲਡ](/configuration/shared/listen/) ਦੇਖੋ।
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### secret
+
+API ਲਈ ਸੀਕਰੇਟ।
+
+ਕਲਾਇੰਟ ਮਿਆਰੀ `authorization: Bearer <secret>` gRPC ਮੈਟਾਡੇਟਾ ਹੈਡਰ ਨਾਲ ਪ੍ਰਮਾਣਿਤ ਕਰਦੇ ਹਨ।
+
+ਜੇ ਖਾਲੀ ਹੋਵੇ, ਤਾਂ ਪ੍ਰਮਾਣੀਕਰਨ ਅਸਮਰੱਥ ਹੁੰਦਾ ਹੈ।
+
+#### access_control_allow_origin
+
+CORS ਮਨਜ਼ੂਰਸ਼ੁਦਾ ਮੂਲ, ਜੇ ਖਾਲੀ ਹੋਵੇ ਤਾਂ `*` ਵਰਤਿਆ ਜਾਵੇਗਾ।
+
+#### access_control_allow_private_network
+
+ਨਿੱਜੀ ਨੈੱਟਵਰਕ ਤੋਂ ਪਹੁੰਚ ਦੀ ਆਗਿਆ ਦਿਓ।
+
+#### dashboard
+
+ਵੈੱਬ ਡੈਸ਼ਬੋਰਡ ਡਾਊਨਲੋਡ ਕੀਤਾ ਜਾਂਦਾ ਹੈ ਅਤੇ API ਲਿਸਨਰ 'ਤੇ `/dashboard/` ਉੱਤੇ ਸੇਵਾ ਦਿੱਤੀ ਜਾਂਦੀ ਹੈ; ਹੋਰ ਬ੍ਰਾਊਜ਼ਰ
+ਬੇਨਤੀਆਂ ਨੂੰ ਇਸ ਵੱਲ ਰੀਡਾਇਰੈਕਟ ਕੀਤਾ ਜਾਂਦਾ ਹੈ।
+
+<Callout type="info">
+
+ਆਬਜੈਕਟ ਨੂੰ ਬੂਲੀਅਨ ਮੁੱਲ (`{ "enabled": <bool> }` ਦੇ ਬਰਾਬਰ),
+ਜਾਂ ਸਟ੍ਰਿੰਗ ਪਾਥ (`{ "enabled": true, "path": "<string>" }` ਦੇ ਬਰਾਬਰ) ਨਾਲ ਬਦਲਿਆ ਜਾ ਸਕਦਾ ਹੈ।
+
+</Callout>
+
+##### enabled
+
+ਡੈਸ਼ਬੋਰਡ ਸਮਰੱਥ ਕਰੋ।
+
+##### path
+
+ਉਹ ਡਾਇਰੈਕਟਰੀ ਜਿਸ ਵਿੱਚ ਡੈਸ਼ਬੋਰਡ ਫ਼ਾਈਲਾਂ ਸਟੋਰ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਵਰਕਿੰਗ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ `dashboard` ਵਰਤਿਆ ਜਾਵੇਗਾ।
+
+ਜੇ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ sing-box ਵੱਲੋਂ ਡਾਊਨਲੋਡ ਨਾ ਕੀਤੀਆਂ ਫ਼ਾਈਲਾਂ ਹੋਣ, ਤਾਂ ਉਹਨਾਂ ਨੂੰ ਜਿਵੇਂ ਦੀਆਂ ਤਿਵੇਂ ਸੇਵਾ ਦਿੱਤੀ ਜਾਂਦੀ ਹੈ।
+
+##### download_url
+
+ਡੈਸ਼ਬੋਰਡ ਆਰਕਾਈਵ (zip) ਦਾ ਡਾਊਨਲੋਡ URL।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip` ਵਰਤਿਆ ਜਾਵੇਗਾ।
+
+##### http_client
+
+ਡੈਸ਼ਬੋਰਡ ਡਾਊਨਲੋਡ ਕਰਨ ਲਈ ਵਰਤਿਆ ਜਾਣ ਵਾਲਾ HTTP ਕਲਾਇੰਟ।
+
+ਵੇਰਵਿਆਂ ਲਈ [HTTP ਕਲਾਇੰਟ ਫ਼ੀਲਡ](/configuration/shared/http-client/) ਦੇਖੋ।
+
+##### update_interval
+
+ਡੈਸ਼ਬੋਰਡ ਦਾ ਅੱਪਡੇਟ ਅੰਤਰਾਲ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `1d` ਵਰਤਿਆ ਜਾਵੇਗਾ।
+
+#### tls
+
+TLS ਸੰਰਚਨਾ, [TLS](/configuration/shared/tls/#inbound) ਦੇਖੋ।

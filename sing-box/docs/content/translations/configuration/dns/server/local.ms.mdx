@@ -1,0 +1,79 @@
+---
+title: Setempat
+---
+
+<Callout type="info" title="Perubahan dalam sing-box 1.14.0">
+
+- ➕ [neighbor_domain](#neighbor_domain)
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.13.0">
+
+- ➕ [prefer_go](#prefer_go)
+
+</Callout>
+
+### Struktur
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "",
+        "prefer_go": false,
+        "neighbor_domain": []
+
+        // Medan Dail
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Perbezaan daripada pelayan local lama">
+
+* Pelayan local lama hanya mengendalikan permintaan IP; pelayan baharu mengendalikan semua jenis permintaan dan menyokong keserentakan untuk permintaan IP.
+* Pelayan local lama menggunakan outbound lalai secara lalai melainkan detour ditentukan; pelayan baharu menggunakan dialer seperti outbound, yang bersamaan dengan menggunakan outbound direct kosong secara lalai.
+
+</Callout>
+
+### Medan
+
+#### prefer_go
+
+Apabila didayakan, pelayan DNS `local` akan menyelesaikan DNS dengan mendail sendiri apabila boleh.
+
+Secara khusus, ia menyahdayakan tingkah laku berikut yang ditambah sebagai ciri dalam sing-box 1.13.0:
+
+1. Pada platform Apple: Cuba menyelesaikan permintaan A/AAAA menggunakan `getaddrinfo` dalam NetworkExtension.
+2. Pada Linux: Selesaikan melalui antara muka DBus `systemd-resolved` apabila tersedia.
+
+Sebagai satu-satunya pengecualian, ia tidak boleh menyahdayakan tingkah laku berikut:
+
+1. Dalam klien grafik Android,
+`local` akan sentiasa menyelesaikan DNS melalui antara muka platform,
+kerana tiada cara lain untuk mendapatkan pelayan DNS huluan;
+Pada peranti yang menjalankan Android versi lebih rendah daripada 10, antara muka ini hanya boleh menyelesaikan permintaan A/AAAA.
+
+2. Pada macOS, `local` akan mencuba DHCP dahulu dalam Network Extension; oleh kerana DHCP mematuhi Medan Dail,
+ia tidak akan dinyahdayakan oleh `prefer_go`.
+
+#### neighbor_domain
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Senarai akhiran domain yang pertanyaan A/AAAA-nya dijawab daripada
+[penyelesai jiran](/configuration/shared/neighbor/) dan bukan daripada huluan.
+
+Setiap entri mesti bermula dengan `.`. Hanya pertanyaan yang bahagian hosnya (bahagian
+sebelum akhiran) tidak mengandungi titik akan dipadankan; `.` memadankan sebarang
+nama label tunggal seperti `nas`.
+
+Contoh: `[".", ".lan"]`.
+
+### Medan Dail
+
+Lihat [Medan Dail](/configuration/shared/dial/) untuk butiran.

@@ -1,0 +1,124 @@
+---
+title: Поля проверки DNS01
+---
+
+<Callout type="info" title="Изменения в sing-box 1.14.0">
+
+- ➕ [ttl](#ttl)
+- ➕ [propagation_delay](#propagation_delay)
+- ➕ [propagation_timeout](#propagation_timeout)
+- ➕ [resolvers](#resolvers)
+- ➕ [override_domain](#override_domain)
+
+</Callout>
+
+<Callout type="info" title="Изменения в sing-box 1.13.0">
+
+- ➕ [alidns.security_token](#security_token)
+- ➕ [cloudflare.zone_token](#zone_token)
+- ➕ [acmedns](#acme-dns)
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "ttl": "",
+  "propagation_delay": "",
+  "propagation_timeout": "",
+  "resolvers": [],
+  "override_domain": "",
+  "provider": "",
+
+  ... // Поля поставщика
+}
+```
+
+### Поля [#fields]
+
+#### ttl
+
+<Callout type="info" title="Начиная с sing-box 1.14.0" />
+
+TTL временной записи TXT, используемой для проверки DNS.
+
+#### propagation_delay
+
+<Callout type="info" title="Начиная с sing-box 1.14.0" />
+
+Время ожидания после создания записи проверки перед началом проверок распространения.
+
+#### propagation_timeout
+
+<Callout type="info" title="Начиная с sing-box 1.14.0" />
+
+Максимальное время ожидания распространения записи проверки.
+
+Чтобы отключить проверки распространения, задайте `-1`.
+
+#### resolvers
+
+<Callout type="info" title="Начиная с sing-box 1.14.0" />
+
+Предпочтительные DNS-резолверы для проверок распространения DNS.
+
+#### override_domain
+
+<Callout type="info" title="Начиная с sing-box 1.14.0" />
+
+Переопределить доменное имя, используемое для записи проверки DNS.
+
+Полезно, если `_acme-challenge` делегирован в другую зону.
+
+#### provider
+
+Поставщик DNS. Поля, специфичные для поставщика, см. ниже.
+
+### Поля поставщика [#provider-fields]
+
+#### Alibaba Cloud DNS
+
+```json
+{
+  "provider": "alidns",
+  "access_key_id": "",
+  "access_key_secret": "",
+  "region_id": "",
+  "security_token": ""
+}
+```
+
+##### security_token
+
+Токен безопасности для временных учетных данных STS.
+
+#### Cloudflare
+
+```json
+{
+  "provider": "cloudflare",
+  "api_token": "",
+  "zone_token": ""
+}
+```
+
+##### zone_token
+
+Необязательный токен API с разрешением `Zone:Read`.
+
+Если задан, позволяет ограничить `api_token` одной зоной.
+
+#### ACME-DNS
+
+```json
+{
+  "provider": "acmedns",
+  "username": "",
+  "password": "",
+  "subdomain": "",
+  "server_url": ""
+}
+```
+
+Подробнее см. в разделе [ACME-DNS](https://github.com/joohoi/acme-dns).

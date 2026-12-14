@@ -1,0 +1,79 @@
+---
+title: Cloudflare Origin CA
+---
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "cloudflare-origin-ca",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "api_token": "",
+  "origin_ca_key": "",
+  "request_type": "",
+  "requested_validity": 0,
+  "http_client": "" // немесе {}
+}
+```
+
+### Өрістер [#fields]
+
+#### domain
+
+**Міндетті**
+
+Сертификатқа қосылатын домен атауларының немесе қойылмалы таңбалы домен атауларының тізімі.
+
+#### data_directory
+
+Берілген сертификатты, жеке кілтті және метадеректерді сақтауға пайдаланылатын түбірлік каталог.
+
+Бос болса, sing-box ACME сертификат провайдерімен бірдей әдепкі деректер каталогын пайдаланады: `$XDG_DATA_HOME/certmagic` немесе `$HOME/.local/share/certmagic`.
+
+#### api_token
+
+Сертификат жасауға пайдаланылатын Cloudflare API токені.
+
+Оны [Cloudflare Dashboard > My Profile > API Tokens](https://dash.cloudflare.com/profile/api-tokens) бетінен алыңыз немесе жасаңыз.
+
+`Zone / SSL and Certificates / Edit` рұқсатын қажет етеді.
+
+`origin_ca_key` өрісімен үйлеспейді.
+
+#### origin_ca_key
+
+Cloudflare Origin CA кілті.
+
+Оны [Cloudflare Dashboard > My Profile > API Tokens > API Keys > Origin CA Key](https://dash.cloudflare.com/profile/api-tokens) бетінен алыңыз.
+
+`api_token` өрісімен үйлеспейді.
+
+#### request_type
+
+Cloudflare-ден сұралатын қолтаңба түрі.
+
+| Мән          | Түрі        |
+|--------------|-------------|
+| `origin-rsa` | RSA         |
+| `origin-ecc` | ECDSA P-256 |
+
+Бос болса, `origin-rsa` қолданылады.
+
+#### requested_validity
+
+Сұралған сертификаттың жарамдылық мерзімі (күнмен).
+
+Қолжетімді мәндер: `7`, `30`, `90`, `365`, `730`, `1095`, `5475`.
+
+Бос болса, `5475` күн (15 жыл) қолданылады.
+
+#### http_client
+
+Провайдердің барлық HTTP сұрауларына арналған HTTP клиенті.
+
+Толығырақ: [HTTP клиенті өрістері](/configuration/shared/http-client/).

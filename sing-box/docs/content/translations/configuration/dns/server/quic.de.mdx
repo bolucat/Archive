@@ -1,0 +1,56 @@
+---
+title: DNS over QUIC (DoQ)
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "quic",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 853,
+        
+        "tls": {},
+        
+        // Dial-Felder
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Unterschied zum alten QUIC-Server">
+
+* Der alte Server verwendet standardmäßig den Standard-Outbound, sofern kein detour angegeben ist; der neue baut Verbindungen wie ein Outbound auf, was standardmäßig einem leeren direct-Outbound entspricht.
+* Der alte Server verwendet `address_resolver` und `address_strategy`, um den Domainnamen des Servers aufzulösen; der neue verwendet stattdessen `domain_resolver` und `domain_strategy` aus den [Dial-Feldern](/configuration/shared/dial/).
+
+</Callout>
+
+### Felder [#fields]
+
+#### server
+
+**Erforderlich**
+
+Die Adresse des DNS-Servers.
+
+Wenn ein Domainname verwendet wird, muss auch `domain_resolver` gesetzt sein, um die IP-Adresse aufzulösen.
+
+#### server_port
+
+Der Port des DNS-Servers.
+
+Standardmäßig wird `853` verwendet.
+
+#### tls
+
+TLS-Konfiguration, siehe [TLS](/configuration/shared/tls/#outbound).
+
+### Dial-Felder [#dial-fields]
+
+Details findest du unter [Dial-Felder](/configuration/shared/dial/).

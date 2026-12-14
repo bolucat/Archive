@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+A saída `http` é um cliente proxy HTTP CONNECT.
+
+### Estrutura
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // Campos do HTTP2 / Campos do QUIC
+  ... // Campos de discagem
+}
+```
+
+### Campos
+
+#### server
+
+**Obrigatório**
+
+O endereço do servidor.
+
+#### server_port
+
+**Obrigatório**
+
+A porta do servidor.
+
+#### username
+
+Nome de usuário da autorização básica.
+
+#### password
+
+Senha da autorização básica.
+
+#### path
+
+Caminho da solicitação HTTP.
+
+#### headers
+
+Cabeçalhos adicionais da solicitação HTTP.
+
+#### version
+
+<Callout type="info" title="Desde o sing-box 1.15.0" />
+
+Versão do HTTP.
+
+Valores disponíveis: `1`, `2`, `3`.
+
+`2` é usado por padrão, ou `1` se `path` ou o cabeçalho `Host` estiver definido.
+
+`path` e o cabeçalho `Host` só estão disponíveis com `1`.
+
+Quando `3`, os [campos do HTTP2](#http2-fields) são substituídos pelos [campos do QUIC](#quic-fields).
+
+#### disable_version_fallback
+
+<Callout type="info" title="Desde o sing-box 1.15.0" />
+
+Desativa o fallback automático para uma versão inferior do HTTP.
+
+#### tls
+
+Configuração de TLS; consulte [TLS](/configuration/shared/tls/#outbound).
+
+### Campos do HTTP2 [#http2-fields]
+
+<Callout type="info" title="Desde o sing-box 1.15.0" />
+
+Quando `version` é `2` (padrão).
+
+Consulte [Campos do HTTP2](/configuration/shared/http2/) para mais detalhes.
+
+### Campos do QUIC [#quic-fields]
+
+<Callout type="info" title="Desde o sing-box 1.15.0" />
+
+Quando `version` é `3`.
+
+Consulte [Campos do QUIC](/configuration/shared/quic/) para mais detalhes.
+
+### Campos de discagem
+
+Consulte [Campos de discagem](/configuration/shared/dial/) para mais detalhes.

@@ -1,0 +1,774 @@
+---
+title: Tun
+---
+
+<Callout type="info" title="Muutokset sing-box 1.15.0:ssa">
+
+- ➕ [multi_queue](#multi_queue)
+- ⏳ [stack](#stack)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.14.0:ssa">
+
+- ➕ [include_mac_address](#include_mac_address)
+- ➕ [exclude_mac_address](#exclude_mac_address)
+- ➕ [dns_mode](#dns_mode)
+- ➕ [dns_address](#dns_address)
+- ➕ [netns](#netns)
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.13.3:ssa">
+
+- ⚠️ [strict_route](#strict_route)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.13.0:ssa">
+
+- ➕ [auto_redirect_reset_mark](#auto_redirect_reset_mark)
+- ➕ [auto_redirect_nfqueue](#auto_redirect_nfqueue)
+- ➕ [exclude_mptcp](#exclude_mptcp)
+- ➕ [auto_redirect_iproute2_fallback_rule_index](#auto_redirect_iproute2_fallback_rule_index)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.12.0:ssa">
+
+- ➕ [loopback_address](#loopback_address)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.11.0:ssa">
+
+- 🗑️ [gso](#gso)
+- ⚠️ [route_address_set](#route_address_set)
+- ⚠️ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.10.0:ssa">
+
+- ➕ [address](#address)
+- ⏳ [inet4_address](#inet4_address)
+- ⏳ [inet6_address](#inet6_address)
+- ➕ [route_address](#route_address)
+- ⏳ [inet4_route_address](#inet4_route_address)
+- ⏳ [inet6_route_address](#inet6_route_address)
+- ➕ [route_exclude_address](#route_exclude_address)
+- ⏳ [inet4_route_exclude_address](#inet4_route_exclude_address)
+- ⏳ [inet6_route_exclude_address](#inet6_route_exclude_address)
+- ➕ [iproute2_table_index](#iproute2_table_index)
+- ➕ [iproute2_rule_index](#iproute2_rule_index)
+- ➕ [auto_redirect](#auto_redirect)
+- ➕ [auto_redirect_input_mark](#auto_redirect_input_mark)
+- ➕ [auto_redirect_output_mark](#auto_redirect_output_mark)
+- ➕ [route_address_set](#route_address_set)
+- ➕ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.9.0:ssa">
+
+- ➕ [platform.http_proxy.bypass_domain](#platformhttp_proxybypass_domain)
+- ➕ [platform.http_proxy.match_domain](#platformhttp_proxymatch_domain)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.8.0:ssa">
+
+- ➕ [gso](#gso)
+- ⚠️ [stack](#stack)
+
+</Callout>
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, Windowsissa ja macOS:ssä.
+
+</Callout>
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "tun",
+  "tag": "tun-in",
+  "interface_name": "tun0",
+  "netns": "",
+  "address": [
+    "172.18.0.1/30",
+    "fdfe:dcba:9876::1/126"
+  ],
+  "mtu": 9000,
+  "dns_mode": "hijack",
+  "dns_address": [
+    "172.18.0.2",
+    "fdfe:dcba:9876::2"
+  ],
+  "auto_route": true,
+  "iproute2_table_index": 2022,
+  "iproute2_rule_index": 9000,
+  "auto_redirect": true,
+  "auto_redirect_input_mark": "0x2023",
+  "auto_redirect_output_mark": "0x2024",
+  "auto_redirect_reset_mark": "0x2025",
+  "auto_redirect_nfqueue": 100,
+  "auto_redirect_iproute2_fallback_rule_index": 32768,
+  "exclude_mptcp": false,
+  "loopback_address": [
+    "10.7.0.1"
+  ],
+  "strict_route": true,
+  "route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1",
+    "::/1",
+    "8000::/1"
+  ],
+  "route_exclude_address": [
+    "192.168.0.0/16",
+    "fc00::/7"
+  ],
+  "route_address_set": [
+    "geoip-cloudflare"
+  ],
+  "route_exclude_address_set": [
+    "geoip-cn"
+  ],
+  "endpoint_independent_nat": false,
+
+  ... // UDP NAT-kentät
+
+  "multi_queue": false,
+  "include_interface": [
+    "lan0"
+  ],
+  "exclude_interface": [
+    "lan1"
+  ],
+  "include_uid": [
+    0
+  ],
+  "include_uid_range": [
+    "1000:99999"
+  ],
+  "exclude_uid": [
+    1000
+  ],
+  "exclude_uid_range": [
+    "1000:99999"
+  ],
+  "include_android_user": [
+    0,
+    10
+  ],
+  "include_package": [
+    "com.android.chrome"
+  ],
+  "exclude_package": [
+    "com.android.captiveportallogin"
+  ],
+  "include_mac_address": [
+    "00:11:22:33:44:55"
+  ],
+  "exclude_mac_address": [
+    "66:77:88:99:aa:bb"
+  ],
+  "platform": {
+    "http_proxy": {
+      "enabled": false,
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "bypass_domain": [],
+      "match_domain": []
+    }
+  },
+  // Vanhentunut
+  "stack": "system",
+  "gso": false,
+  "inet4_address": [
+    "172.19.0.1/30"
+  ],
+  "inet6_address": [
+    "fdfe:dcba:9876::1/126"
+  ],
+  "inet4_route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1"
+  ],
+  "inet6_route_address": [
+    "::/1",
+    "8000::/1"
+  ],
+  "inet4_route_exclude_address": [
+    "192.168.0.0/16"
+  ],
+  "inet6_route_exclude_address": [
+    "fc00::/7"
+  ]
+}
+```
+
+<Callout type="info">
+
+Voit jättää JSON-taulukon `[]`-hakasulkeet pois, kun sisältö koostuu vain yhdestä kohteesta.
+
+</Callout>
+
+<Callout type="warn">
+
+Jos TUN toimii ilman pääkäyttäjän oikeuksia, osoitteita ja MTU:ta ei määritetä automaattisesti; varmista, että asetukset ovat oikein.
+
+</Callout>
+
+### Kentät [#fields]
+
+#### interface_name
+
+Virtuaalilaitteen nimi; valitaan automaattisesti, jos kenttä on tyhjä.
+
+#### netns
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+<Callout type="info">
+
+Tuettu vain Linuxissa.
+
+</Callout>
+
+Luo TUN-liitäntä määritettyyn verkon nimiavaruuteen: nimi, polku tai
+[verkon nimiavaruuden](/configuration/network-namespace/) tunniste.
+
+Kun kenttä on asetettu, `auto_route` ja `auto_redirect` toimivat nimiavaruuden sisällä, eikä root-oikeuksia
+vaadita, jos nimiavaruus kuuluu nykyiselle käyttäjälle.
+
+Ristiriidassa kentän `platform` kanssa.
+
+#### address
+
+IPv4- ja IPv6-etuliite TUN-liitännälle.
+
+#### inet4_address
+
+<Callout type="error" title="Vanhentunut sing-box 1.10.0:ssa">
+
+`inet4_address` on yhdistetty kenttään `address` ja poistetaan sing-box 1.12.0:ssa.
+
+</Callout>
+
+IPv4-etuliite TUN-liitännälle.
+
+#### inet6_address
+
+<Callout type="error" title="Vanhentunut sing-box 1.10.0:ssa">
+
+`inet6_address` on yhdistetty kenttään `address` ja poistetaan sing-box 1.12.0:ssa.
+
+</Callout>
+
+IPv6-etuliite TUN-liitännälle.
+
+#### mtu
+
+Enimmäissiirtoyksikkö (MTU).
+
+#### dns_mode
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Miten DNS käsitellään TUN-liitännässä.
+
+| Tila       | Kuvaus                                                                                                                                                     |
+|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `disabled` | Älä määritä alustan omaa DNS:ää äläkä kaappaa DNS-liikennettä.                                                                                             |
+| `native`   | Aseta alustan oma liitäntäkohtainen DNS, kun se on mahdollista: liitäntäkohtainen DNS Windowsissa ja Apple-alustoilla sekä `systemd-resolved`-liitännän DNS Linuxissa. |
+| `hijack`   | Sama kuin `native`, lisäksi portin 53 kaappaus alla kuvatulla tavalla.                                                                                     |
+
+Oletuksena käytetään arvoa `hijack`, kun [`auto_route`](#auto_route) on käytössä; muuten oletus on `disabled`.
+
+`hijack` lisää `native`-tilaan seuraavat:
+
+*Linuxissa*: isännän itsensä lähettämää DNS-liikennettä omien liitäntöjensä osoitteisiin
+(kuten `127.0.0.53` tai isännän LAN-puolen IP) ei kaapata.
+
+- Ilman `auto_redirect`-asetusta myös suoraan kytkettyihin aliverkkoihin suuntautuva portin 53 liikenne
+  reititetään TUN:n kautta. Muiden laitteiden lähettämää DNS-liikennettä isännän
+  liitäntöjen osoitteisiin (kuten LAN-asiakkaat, jotka käyttävät yhdyskäytävän LAN-IP:tä
+  DNS-palvelimenaan) ei kaapata.
+- `auto_redirect`-asetuksen kanssa portin 53 liikenne ohjataan osoitteeseen
+  [`dns_address`](#dns_address), mukaan lukien muiden laitteiden lähettämä DNS-liikenne
+  isännän liitäntöjen osoitteisiin.
+
+*Windowsissa [`strict_route`](#strict_route)-asetuksella*: muiden liitäntöjen kuin TUN:n kautta
+kulkeva portin 53 liikenne estetään.
+
+#### dns_address
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Luettelo DNS-palvelinosoitteista, joita [`dns_mode`](#dns_mode) käyttää.
+
+Kun kenttä ei ole asetettu, käytetään ensimmäisen IPv4- ja IPv6-merkinnän jälkeistä seuraavaa osoitetta kentästä
+[`address`](#address), ja siihen suuntautuvat yhteydet käsitellään
+[`hijack-dns`](/configuration/route/rule_action/#hijack-dns)-reititystoimintona.
+
+Kun kenttä on asetettu, määritä [`hijack-dns`](/configuration/route/rule_action/#hijack-dns)-reitityssääntö
+näihin osoitteisiin suuntautuvan DNS-liikenteen käsittelyyn.
+
+#### gso
+
+<Callout type="error" title="Vanhentunut sing-box 1.11.0:ssa">
+
+GSO:sta ei ole hyötyä läpinäkyvän välityspalvelimen käytössä; se on vanhentunut, ei enää toimi ja poistetaan sing-box 1.12.0:ssa.
+
+</Callout>
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, kun `auto_route` on käytössä.
+
+</Callout>
+
+Ota Generic Segmentation Offload käyttöön.
+
+#### auto_route
+
+Aseta oletusreitti TUN-liitäntään.
+
+<Callout type="info">
+
+Liikenteen silmukan välttämiseksi aseta `route.auto_detect_interface`, `route.default_interface` tai `outbound.bind_interface`.
+
+</Callout>
+
+<Callout type="info" title="Käyttö Android VPN:n kanssa">
+
+Oletuksena VPN on ensisijainen TUN:iin nähden. Jos haluat TUN-liikenteen kulkevan VPN:n kautta, ota käyttöön `route.override_android_vpn`.
+
+</Callout>
+
+<Callout type="info" title="Ota myös auto_redirect käyttöön">
+
+`auto_redirect` on aina suositeltava Linuxissa: se tarjoaa paremman reitityksen, suuremman suorituskyvyn (parempi kuin tproxy) ja välttää ristiriidat TUN:n ja Docker-siltaverkkojen välillä.
+
+</Callout>
+
+#### iproute2_table_index
+
+`auto_route`-asetuksen generoima Linuxin iproute2-taulukkoindeksi.
+
+Oletuksena käytetään arvoa `2022`.
+
+#### iproute2_rule_index
+
+`auto_route`-asetuksen generoima Linuxin iproute2-sääntöjen aloitusindeksi.
+
+Oletuksena käytetään arvoa `9000`.
+
+#### auto_redirect
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, kun `auto_route` on käytössä.
+
+</Callout>
+
+Paranna TUN-reititystä ja suorituskykyä nftablesin avulla.
+
+`auto_redirect` on aina suositeltava Linuxissa: se tarjoaa paremman reitityksen,
+suuremman suorituskyvyn (parempi kuin tproxy)
+ja välttää ristiriidat TUN:n ja Docker-siltaverkkojen välillä.
+
+Esitäsmäys vaatii ytimessä nfqueue-tuen (`nfnetlink_queue`).
+
+`auto_redirect` on täysin tuettu Androidissa graafisen asiakasohjelman root-palvelun
+tai root-komentotulkin kautta, mukaan lukien edelleenlähetetty liikenne (tukiasema, toistin).
+
+`auto_redirect` lisää myös automaattisesti yhteensopivuussäännöt
+OpenWrt fw4 -tauluun, eli
+se toimii reitittimissä ilman lisämäärityksiä.
+
+Ristiriidassa kenttien `route.default_mark` ja `[dialOptions].routing_mark` kanssa.
+
+#### auto_redirect_input_mark
+
+`auto_redirect`-asetuksen käyttämä yhteyden tulomerkintä.
+
+Oletuksena käytetään arvoa `0x2023` (Androidissa `0x400000`).
+
+#### auto_redirect_output_mark
+
+`auto_redirect`-asetuksen käyttämä yhteyden lähtömerkintä.
+
+Oletuksena käytetään arvoa `0x2024` (Androidissa `0x200000`).
+
+#### auto_redirect_reset_mark
+
+`auto_redirect`-esitäsmäyksen käyttämä yhteyden nollausmerkintä.
+
+Oletuksena käytetään arvoa `0x2025` (Androidissa `0x600000`).
+
+#### auto_redirect_nfqueue
+
+`auto_redirect`-esitäsmäyksen käyttämä NFQueue-numero.
+
+Oletuksena käytetään arvoa `100`.
+
+#### auto_redirect_iproute2_fallback_rule_index
+
+`auto_redirect`-asetuksen generoima Linuxin iproute2-varasääntöindeksi.
+
+Tämä sääntö tarkistetaan järjestelmän oletussääntöjen jälkeen (32766: main, 32767: default),
+ja se reitittää liikenteen sing-box-taulukkoon vain, jos järjestelmän taulukoista ei löydy reittiä.
+
+Oletuksena käytetään arvoa `32768`.
+
+#### exclude_mptcp
+
+<Callout type="info">
+
+Tuettu vain Linuxissa nftablesin kanssa, ja vaatii asetusten `auto_route` ja `auto_redirect` käyttöönoton.
+
+</Callout>
+
+MPTCP:tä ei voida välittää läpinäkyvästi protokollan rajoitusten vuoksi.
+
+Tällaista liikennettä tuottavat yleensä Apple-järjestelmät.
+
+Kun valinta on käytössä, MPTCP-yhteydet ohittavat sing-boxin ja yhdistävät suoraan; muuten ne hylätään oletuksena virheiden välttämiseksi.
+
+#### loopback_address
+
+Silmukkaosoitteet (loopback) saavat määritettyyn osoitteeseen suuntautuvat TCP-yhteydet yhdistämään takaisin lähdeosoitteeseen.
+
+Arvon asettaminen muotoon `10.7.0.1` tuottaa saman toimintatavan kuin SideStore/StosVPN.
+
+Kun `auto_redirect` on käytössä, sama toimintatapa voidaan saavuttaa LAN-laitteille (ei vain paikallisesti) yhdyskäytävänä.
+
+#### strict_route
+
+Pakota tiukat reitityssäännöt, kun `auto_route` on käytössä:
+
+*Linuxissa*:
+
+* Tee ei-tuetuista verkoista saavuttamattomia
+* Vanhoista syistä mikään ICMP-liikenne ei kulje TUN:n kautta, kun kumpikaan asetuksista `strict_route` ja `auto_redirect` ei ole käytössä.
+* Kun `auto_redirect` on käytössä, `strict_route` vaikuttaa myös `SO_BINDTODEVICE`-liikenteeseen:
+    * Käytössä: `SO_BINDTODEVICE`-liikenne ohjataan sing-boxin kautta.
+    * Poissa käytöstä: `SO_BINDTODEVICE`-liikenne ohittaa sing-boxin.
+
+*Windowsissa*:
+
+* Tee ei-tuetuista verkoista saavuttamattomia
+* Estä DNS-vuodot, jotka johtuvat
+  Windowsin [tavanomaisesta moniliitäntäisen DNS-selvityksen toiminnasta](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd197552%28v%3Dws.10%29)
+
+Tämä voi joissakin tilanteissa estää joidenkin Windows-sovellusten (kuten VirtualBox) toimimisen oikein.
+
+#### route_address
+
+Käytä mukautettuja reittejä oletusreittien sijaan, kun `auto_route` on käytössä.
+
+#### inet4_route_address
+
+<Callout type="error" title="Vanhentunut sing-box 1.10.0:ssa">
+
+`inet4_route_address` on vanhentunut ja poistetaan sing-box 1.12.0:ssa; käytä sen sijaan kenttää [route_address](#route_address).
+
+</Callout>
+
+Käytä mukautettuja reittejä oletusreittien sijaan, kun `auto_route` on käytössä.
+
+#### inet6_route_address
+
+<Callout type="error" title="Vanhentunut sing-box 1.10.0:ssa">
+
+`inet6_route_address` on vanhentunut ja poistetaan sing-box 1.12.0:ssa; käytä sen sijaan kenttää [route_address](#route_address).
+
+</Callout>
+
+Käytä mukautettuja reittejä oletusreittien sijaan, kun `auto_route` on käytössä.
+
+#### route_exclude_address
+
+Jätä mukautetut reitit pois, kun `auto_route` on käytössä.
+
+#### inet4_route_exclude_address
+
+<Callout type="error" title="Vanhentunut sing-box 1.10.0:ssa">
+
+`inet4_route_exclude_address` on vanhentunut ja poistetaan sing-box 1.12.0:ssa; käytä sen sijaan
+kenttää [route_exclude_address](#route_exclude_address).
+
+</Callout>
+
+Jätä mukautetut reitit pois, kun `auto_route` on käytössä.
+
+#### inet6_route_exclude_address
+
+<Callout type="error" title="Vanhentunut sing-box 1.10.0:ssa">
+
+`inet6_route_exclude_address` on vanhentunut ja poistetaan sing-box 1.12.0:ssa; käytä sen sijaan
+kenttää [route_exclude_address](#route_exclude_address).
+
+</Callout>
+
+Jätä mukautetut reitit pois, kun `auto_route` on käytössä.
+
+#### route_address_set
+
+<Tabs items={["Kun auto_redirect on käytössä", "Ilman auto_redirect-asetusta"]}>
+<Tab value="Kun auto_redirect on käytössä">
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, ja vaatii asetusten `auto_route` ja `auto_redirect` käyttöönoton.
+
+</Callout>
+
+Täsmää kohde-IP:n CIDR-säännöt määritetyissä sääntöjoukoissa esitäsmäyksen aikana.
+Täsmäämätön liikenne ohittaa sing-boxin reitit.
+
+Ristiriidassa kenttien `route.default_mark` ja `[dialOptions].routing_mark` kanssa.
+
+</Tab>
+<Tab value="Ilman auto_redirect-asetusta">
+
+Lisää määritettyjen sääntöjoukkojen kohde-IP:n CIDR-säännöt reitteihin, mikä vastaa niiden lisäämistä kenttään `route_address`.
+Täsmäämätön liikenne ohittaa sing-boxin reitit.
+
+Huomaa, että tämä **ei toimi Androidin ja Applen graafisissa asiakasohjelmissa**,
+koska ne eivät pysty käsittelemään suurta määrää reittejä,
+mutta muutoin se toimii hyvin kaikissa komentoriviasiakkaissa sekä Linuxin ja Windowsin graafisissa asiakasohjelmissa.
+
+</Tab>
+</Tabs>
+
+#### route_exclude_address_set
+
+<Tabs items={["Kun auto_redirect on käytössä", "Ilman auto_redirect-asetusta"]}>
+<Tab value="Kun auto_redirect on käytössä">
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, ja vaatii asetusten `auto_route` ja `auto_redirect` käyttöönoton.
+
+</Callout>
+
+Täsmää kohde-IP:n CIDR-säännöt määritetyissä sääntöjoukoissa esitäsmäyksen aikana.
+Täsmäävä liikenne ohittaa sing-boxin reitit.
+
+</Tab>
+<Tab value="Ilman auto_redirect-asetusta">
+
+Lisää määritettyjen sääntöjoukkojen kohde-IP:n CIDR-säännöt pois jätettyihin reitteihin, mikä vastaa niiden lisäämistä kenttään `route_exclude_address`.
+Täsmäävä liikenne ohittaa sing-boxin reitit.
+
+Huomaa, että tämä **ei toimi Androidin ja Applen graafisissa asiakasohjelmissa**,
+koska ne eivät pysty käsittelemään suurta määrää reittejä,
+mutta muutoin se toimii hyvin kaikissa komentoriviasiakkaissa sekä Linuxin ja Windowsin graafisissa asiakasohjelmissa.
+
+</Tab>
+</Tabs>
+
+#### endpoint_independent_nat
+
+Tällä valinnalla ei ole vaikutusta, ja sen voi poistaa määrityksestä.
+
+Versiosta sing-box 1.14.0 alkaen käytä [UDP NAT -kenttiä](/configuration/shared/udp-nat/)
+ohjaus- ja suodatustoiminnan mukauttamiseen.
+
+#### stack
+
+<Callout type="error" title="Vanhentunut sing-box 1.15.0:ssa">
+
+`stack` on vanhentunut ja poistetaan sing-box 1.17.0:ssa.
+Poista `stack`-valinta käyttääksesi sing-tunin omaa TCP/IP-pinoa.
+Katso [Siirtyminen](/migration/#migrate-tun-stack).
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.15.0:ssa">
+
+Versiosta 1.15.0 alkaen sing-tun käyttää omaa TCP/IP-pinoaan, joka parantaa merkittävästi huippusuorituskykyä,
+energiatehokkuutta ja muistinkäyttöä kaikkiin aiempiin toteutuksiin verrattuna.
+
+⚠️ [Käännöstunniste](/installation/build-from-source/#build-tags) `with_gvisor` ei enää kuulu oletuskäännökseen;
+`gvisor`- tai `mixed`-arvon määrittäminen ilman sitä aiheuttaa vanhentumisvaroituksen ja käyttää vararatkaisuna sing-tunin omaa TCP/IP-pinoa.
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.8.0:ssa">
+
+🗑️ Vanha LWIP-pino on vanhentunut ja poistettu.
+
+</Callout>
+
+TCP/IP-pino.
+
+| Pino     | Kuvaus                                                                                                |
+|----------|-------------------------------------------------------------------------------------------------------|
+| `system` | Suorita L3–L4-muunnos järjestelmän verkkopinolla                                                      |
+| `gvisor` | Suorita L3–L4-muunnos [gVisorin](https://github.com/google/gvisor) virtuaalisella verkkopinolla       |
+| `mixed`  | Yhdistetty `system` TCP-pino ja `gvisor` UDP-pino                                                     |
+
+#### multi_queue
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, ja vaatii sing-tunin oman TCP/IP-pinon.
+
+</Callout>
+
+Ota käyttöön `IFF_MULTI_QUEUE`-pohjainen monijonotuki, jolloin suorituskyky skaalautuu suoritinydinten määrän mukaan.
+
+#### include_interface
+
+<Callout type="info">
+
+Liitäntäsäännöt ovat tuettuja vain Linuxissa ja vaativat `auto_route`-asetuksen.
+
+</Callout>
+
+Rajoita reitin verkkoliitäntöjä. Rajoittamaton oletuksena.
+
+Ristiriidassa kentän `exclude_interface` kanssa.
+
+#### exclude_interface
+
+<Callout type="warn">
+
+Kun `strict_route` on käytössä, pois jätettyjen liitäntöjen paluuliikennettä ei jätetä pois automaattisesti, joten lisää myös ne (esimerkki: `br-lan` ja `pppoe-wan`).
+
+</Callout>
+
+Jätä verkkoliitäntöjä pois reitistä.
+
+Ristiriidassa kentän `include_interface` kanssa.
+
+#### include_uid
+
+<Callout type="info">
+
+UID-säännöt ovat tuettuja vain Linuxissa ja vaativat `auto_route`-asetuksen.
+
+</Callout>
+
+Rajoita reitin käyttäjiä. Rajoittamaton oletuksena.
+
+#### include_uid_range
+
+Rajoita reitin käyttäjiä arvoalueena.
+
+#### exclude_uid
+
+Jätä käyttäjiä pois reitistä.
+
+#### exclude_uid_range
+
+Jätä käyttäjiä pois reitistä arvoalueena.
+
+#### include_android_user
+
+<Callout type="info">
+
+Android-käyttäjä- ja pakettisäännöt ovat tuettuja vain Androidissa ja vaativat `auto_route`-asetuksen.
+
+</Callout>
+
+Rajoita Android-käyttäjiä reitissä.
+
+| Yleinen käyttäjä | ID |
+|------------------|----|
+| Pääkäyttäjä      | 0  |
+| Työprofiili      | 10 |
+
+#### include_package
+
+Rajoita Android-paketteja reitissä.
+
+#### exclude_package
+
+Jätä Android-paketteja pois reitistä.
+
+#### include_mac_address
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, kun `auto_route` ja `auto_redirect` ovat käytössä.
+
+</Callout>
+
+Rajoita MAC-osoitteita reitissä. Rajoittamaton oletuksena.
+
+Ristiriidassa kentän `exclude_mac_address` kanssa.
+
+#### exclude_mac_address
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, kun `auto_route` ja `auto_redirect` ovat käytössä.
+
+</Callout>
+
+Jätä MAC-osoitteita pois reitistä.
+
+Ristiriidassa kentän `include_mac_address` kanssa.
+
+#### platform
+
+Alustakohtaiset asetukset, jotka asiakasapit tarjoavat.
+
+#### platform.http_proxy
+
+Järjestelmän HTTP-välityspalvelimen asetukset.
+
+#### platform.http_proxy.enabled
+
+Ota järjestelmän HTTP-välityspalvelin käyttöön.
+
+#### platform.http_proxy.server
+
+**Pakollinen**
+
+HTTP-välityspalvelimen osoite.
+
+#### platform.http_proxy.server_port
+
+**Pakollinen**
+
+HTTP-välityspalvelimen portti.
+
+#### platform.http_proxy.bypass_domain
+
+<Callout type="info">
+
+Apple-alustoilla `bypass_domain`-kohteet täsmäävät isäntänimen **päätteisiin**.
+
+</Callout>
+
+Isäntänimet, jotka ohittavat HTTP-välityspalvelimen.
+
+#### platform.http_proxy.match_domain
+
+<Callout type="info">
+
+Tuettu vain Apple-alustojen graafisissa asiakasohjelmissa.
+
+</Callout>
+
+Isäntänimet, jotka käyttävät HTTP-välityspalvelinta.
+
+### UDP NAT -kentät [#udp-nat-fields]
+
+Katso lisätietoja kohdasta [UDP NAT -kentät](/configuration/shared/udp-nat/).

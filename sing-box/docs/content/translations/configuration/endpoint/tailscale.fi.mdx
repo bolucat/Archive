@@ -1,0 +1,246 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="Muutokset sing-box 1.15.0:ssa">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.14.0:ssa">
+
+- ➕ [listen_port](#listen_port)
+- ➕ [ssh_server](#ssh_server)
+- ➕ [taildrop_directory](#taildrop_directory)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.13.0:ssa">
+
+- ➕ [relay_server_port](#relay_server_port)
+- ➕ [relay_server_static_endpoints](#relay_server_static_endpoints)
+- ➕ [system_interface](#system_interface)
+- ➕ [system_interface_name](#system_interface_name)
+- ➕ [system_interface_mtu](#system_interface_mtu)
+- ➕ [advertise_tags](#advertise_tags)
+
+</Callout>
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-ep",
+  "state_directory": "",
+  "auth_key": "",
+  "control_url": "",
+  "ephemeral": false,
+  "hostname": "",
+  "accept_routes": false,
+  "exit_node": "",
+  "exit_node_allow_lan_access": false,
+  "advertise_routes": [],
+  "advertise_exit_node": false,
+  "advertise_tags": [],
+  "listen_port": 0,
+  "relay_server_port": 0,
+  "relay_server_static_endpoints": [],
+  "system_interface": false,
+  "system_interface_name": "",
+  "system_interface_mtu": 0,
+  "udp_timeout": "5m",
+  "ssh_server": false, // tai {}
+  "taildrop_directory": "",
+  "on_demand": false,
+
+  ... // Dial-kentät
+}
+```
+
+### Kentät [#fields]
+
+#### state_directory
+
+Hakemisto, johon Tailscalen tila tallennetaan.
+
+Oletuksena käytetään arvoa `tailscale`.
+
+Esimerkki: `$HOME/.tailscale`
+
+#### auth_key
+
+<Callout type="info">
+
+Todennusavain ei ole pakollinen. Oletuksena sing-box kirjaa kirjautumis-URL:n lokiin.
+
+</Callout>
+
+Todennusavain solmun luomiseen. Jos solmu on jo luotu (aiemmin tallennetusta tilasta), tätä kenttää ei käytetä.
+
+#### control_url
+
+Koordinointipalvelimen URL-osoite.
+
+Oletuksena käytetään osoitetta `https://controlplane.tailscale.com`.
+
+#### ephemeral
+
+Ilmaisee, rekisteröidäänkö instanssi tilapäisenä solmuna (https://tailscale.com/s/ephemeral-nodes).
+
+#### hostname
+
+Solmun isäntänimi.
+
+Oletuksena käytetään järjestelmän isäntänimeä.
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen">
+
+iOS:ssä, tvOS:ssä ja Androidissa käytetään oletuksena laitteen nimeä.
+
+</Callout>
+
+Esimerkki: `localhost`
+
+#### accept_routes
+
+Ilmaisee, hyväksyykö solmu muiden solmujen ilmoittamat reitit.
+
+#### exit_node
+
+Käytettävän poistumissolmun nimi tai IP-osoite.
+
+#### exit_node_allow_lan_access
+
+<Callout type="info">
+
+Jos poistumissolmulla ei ole vastaavaa ilmoitettua reittiä, yksityistä liikennettä ei voida reitittää poistumissolmuun, vaikka `exit_node_allow_lan_access` olisi asetettu.
+
+</Callout>
+
+Ilmaisee, reititetäänkö paikallisesti saavutettavat aliverkot suoraan vai poistumissolmun kautta.
+
+#### advertise_routes
+
+CIDR-etuliitteet, jotka ilmoitetaan Tailscale-verkkoon nykyisen solmun kautta saavutettaviksi.
+
+Esimerkki: `["192.168.1.1/24"]`
+
+#### advertise_exit_node
+
+Ilmaisee, ilmoittaako solmu itsensä poistumissolmuksi.
+
+#### advertise_tags
+
+Solmulle ilmoitettavat tunnisteet ACL-sääntöjen valvontaa varten.
+
+Esimerkki: `["tag:server"]`
+
+#### listen_port
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+UDP-portti, jota kuunnellaan WireGuard- ja vertaisliikennettä varten.
+
+Portti valitaan automaattisesti oletuksena.
+
+#### relay_server_port
+
+Portti, jota kuunnellaan muilta Tailscale-solmuilta saapuvia välitysyhteyksiä varten.
+
+#### relay_server_static_endpoints
+
+Välityspalvelimelle ilmoitettavat staattiset päätepisteet.
+
+#### system_interface
+
+Luo järjestelmän TUN-verkkoliitäntä Tailscalelle.
+
+#### system_interface_name
+
+Mukautettu TUN-liitännän nimi. Oletuksena käytetään nimeä `tailscale` (tai macOS:ssä `utun`).
+
+#### system_interface_mtu
+
+Ohita TUN-liitännän MTU. Oletuksena käytetään Tailscalen omaa MTU-arvoa.
+
+#### udp_timeout
+
+UDP NAT:n vanhenemisaika.
+
+Oletuksena käytetään arvoa `5m`.
+
+#### ssh_server
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Suorita Tailscale SSH -palvelin tailnet-portissa 22.
+
+Pääsyä hallitaan Tailscalen hallintakonsolin SSH ACL:llä, joka yhdistää kunkin yhteyden paikalliseen käyttäjään. Se, miten käyttäjä selvitetään ja mitkä käyttäjät sallitaan, riippuu alustasta:
+
+- **Linux** ja **macOS**: vaihtaminen muuksi käyttäjäksi kuin siksi, jona sing-box suoritetaan, vaatii root-oikeudet.
+- **Windows**: komentoriviasiakkaassa hylätään istunnot, jotka on yhdistetty muuhun paikalliseen tiliin kuin siihen, jona sing-box suoritetaan. Graafisessa asiakasohjelmassa tätä rajoitusta ei ole.
+- **Android**: `root` on pääkäyttäjä (UID 0) ja `shell` on ADB-komentotulkkikäyttäjä (UID 2000); kaikki muut nimet tulkitaan asennetun apin pakettinimeksi, ja prosessi suoritetaan kyseisen apin UID:llä sen tietohakemisto kotihakemistona. `termux` on oikopolku paketille `com.termux` ja `sing-box` apin omalle pakettinimelle; kun Termux on asennettu, käyttäjät `root` ja `termux` lataavat Termux-ympäristön. Suorittaminen sing-box-appina itsenään ei vaadi root-oikeuksia, kun taas kaikki muut käyttäjät edellyttävät myönnettyä root-pääsyä.
+- **macOS**: SSH-palvelin on käytettävissä vain erillisessä versiossa ja vaatii Helper Service -palvelun; App Store -versiota ei tueta.
+- **iOS**: SSH-palvelin on käytettävissä vain jailbreak-versiossa; App Store- ja TestFlight-versioita ei tueta.
+- **tvOS**: ei vielä tuettu.
+
+Objektimuoto:
+
+```json
+{
+  "enabled": true,
+  "disable_pty": false,
+  "disable_sftp": false,
+  "disable_forwarding": false
+}
+```
+
+Kentän `ssh_server` asettaminen arvoon `true` vastaa arvoa `{ "enabled": true }`.
+
+#### ssh_server.enabled
+
+Ota SSH-palvelin käyttöön.
+
+#### ssh_server.disable_pty
+
+Hylkää PTY-varauspyynnöt.
+
+#### ssh_server.disable_sftp
+
+Hylkää SFTP-alijärjestelmä.
+
+#### ssh_server.disable_forwarding
+
+Hylkää paikallinen ja etä-TCP- sekä Unix-pistokkeiden edelleenlähetys, mukaan lukien SSH-agentin edelleenlähetys.
+
+#### taildrop_directory
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Hakemisto, johon tailnet-vertaisilta vastaanotetut tiedostot tallennetaan.
+
+Suhteelliset polut tulkitaan suhteessa työhakemistoon samoin kuin kentässä [state_directory](#state_directory).
+
+Oletuksena käytetään arvoa `Taildrop`.
+
+#### on_demand
+
+<Callout type="info" title="sing-box 1.15.0:sta alkaen" />
+
+Salli päätepisteen yhteyden katkaiseminen tarvittaessa.
+
+### Dial-kentät [#dial-fields]
+
+<Callout type="info">
+
+Tailscale-päätepisteiden Dial-kentät ohjaavat vain yhteyden muodostamista ohjaustasoon eivätkä liity varsinaisiin yhteyksiin.
+
+</Callout>
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/).
+
+### Vuorovaikutteinen todennus [#interactive-authentication]
+
+Todenna ja hallitse päätepistettä sing-boxin hallintapaneelin tai minkä tahansa sing-boxin graafisen asiakkaan kohdassa `Työkalut` > `Päätepisteet`.

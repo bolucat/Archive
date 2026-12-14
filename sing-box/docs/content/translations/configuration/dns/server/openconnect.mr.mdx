@@ -1,0 +1,98 @@
+---
+title: OpenConnect
+---
+
+<Callout type="info" title="sing-box 1.14.0 पासून" />
+
+### रचना [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "tag": "",
+
+        "endpoint": "oc-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### फील्ड [#fields]
+
+#### endpoint
+
+**आवश्यक**
+
+[OpenConnect एंडपॉइंट](/configuration/endpoint/openconnect/) चा टॅग.
+
+DNS क्वेरी OpenConnect एंडपॉइंटद्वारे VPN सर्व्हरने पुश केलेल्या रिझॉल्व्हरकडे पाठवल्या जातात.
+
+#### accept_default_resolvers
+
+न जुळलेल्या क्वेरींसाठी VPN सर्व्हरने पुश केलेले सामान्य रिझॉल्व्हर स्वीकारा.
+
+सक्षम केल्यावर, सर्व्हर सर्व DNS टनेलमधून पाठवण्याची विनंती करत असेल किंवा split-DNS नियम अथवा सफिक्स देत नसेल तरच सामान्य रिझॉल्व्हर डिफॉल्ट म्हणून वापरले जातात. अन्यथा, न जुळलेल्या क्वेरी `NXDOMAIN` परत करतात.
+
+#### accept_search_domain
+
+सक्षम असल्यास आणि पुश केलेले सर्च डोमेन उपलब्ध असल्यास, सिंगल-लेबल क्वेरी (उदाहरणार्थ, `intranet`) प्रत्येक सर्च डोमेनसह एक तरी रिझॉल्व्ह होईपर्यंत पुन्हा प्रयत्न केल्या जातात.
+
+प्रत्येक सर्च-डोमेन विस्तार `NXDOMAIN` परत करत असल्यास, मूळ अनक्वालिफाइड नाव नेहमीच्या डिफॉल्ट-रिझॉल्व्हर वर्तनानुसार हाताळले जाते.
+
+### उदाहरणे [#examples]
+
+<Tabs items={["फक्त Split DNS", "पुश केलेले डिफॉल्ट रिझॉल्व्हर स्वीकारा"]}>
+<Tab value="फक्त Split DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openconnect",
+        "tag": "oc",
+        "endpoint": "oc-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "oc",
+        "action": "route",
+        "server": "oc"
+      }
+    ],
+    "final": "local"
+  }
+}
+```
+
+</Tab>
+<Tab value="पुश केलेले डिफॉल्ट रिझॉल्व्हर स्वीकारा">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "endpoint": "oc-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

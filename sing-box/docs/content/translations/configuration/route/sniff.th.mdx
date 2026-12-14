@@ -1,0 +1,38 @@
+---
+title: การดักจับโปรโตคอล
+---
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.10.0">
+
+➕ รองรับการตรวจหาประเภทไคลเอนต์ QUIC สำหรับ QUIC  
+➕ รองรับ Chromium สำหรับ QUIC  
+➕ รองรับ BitTorrent  
+➕ รองรับ DTLS  
+➕ รองรับ SSH  
+➕ รองรับ RDP
+
+</Callout>
+
+การดำเนินการของกฎการกำหนดเส้นทาง [`sniff`](/configuration/route/rule_action/#sniff) จะดักจับโปรโตคอลและชื่อโดเมน (หากมี) ของการเชื่อมต่อ
+
+#### โปรโตคอลที่รองรับ [#supported-protocols]
+
+| เครือข่าย |   โปรโตคอล   | ชื่อโดเมน    |      ไคลเอนต์      |
+|:--------:|:------------:|:-----------:|:-----------------:|
+|   TCP    |    `http`    |    Host     |         /         |
+|   TCP    |    `tls`     | ชื่อเซิร์ฟเวอร์ |         /         |
+|   UDP    |    `quic`    | ชื่อเซิร์ฟเวอร์ | ประเภทไคลเอนต์ QUIC |
+|   UDP    |    `stun`    |      /      |         /         |
+| TCP/UDP  |    `dns`     |      /      |         /         |
+| TCP/UDP  | `bittorrent` |      /      |         /         |
+|   UDP    |    `dtls`    |      /      |         /         |
+|   TCP    |    `ssh`     |      /      |  ชื่อไคลเอนต์ SSH  |
+|   TCP    |    `rdp`     |      /      |         /         |
+|   UDP    |    `ntp`     |      /      |         /         |
+
+|       ไคลเอนต์ QUIC        |   ประเภท    |
+|:-------------------------:|:----------:|
+|     Chromium/Cronet       | `chromium` |
+| Safari/Apple Network API  |  `safari`  |
+| Firefox / uquic firefox   | `firefox`  |
+|  quic-go / uquic chrome   | `quic-go`  |

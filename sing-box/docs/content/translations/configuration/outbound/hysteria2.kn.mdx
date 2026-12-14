@@ -1,0 +1,277 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="sing-box 1.14.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [hop_interval_max](#hop_interval_max)
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [disable_chrome_parrot](#disable_chrome_parrot)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "hop_interval_max": "",
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "password": "goofy_ahh_password",
+  "network": "tcp",
+  "tls": {},
+
+  ... // QUIC ಕ್ಷೇತ್ರಗಳು
+
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "disable_chrome_parrot": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  },
+
+  ... // ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+<Callout type="info">
+
+ವಿಷಯವು ಕೇವಲ ಒಂದು ಐಟಂ ಆಗಿದ್ದಾಗ ನೀವು JSON Array [] ಟ್ಯಾಗ್ ಅನ್ನು ನಿರ್ಲಕ್ಷಿಸಬಹುದು
+
+</Callout>
+
+<Callout type="warn" title="ಅಧಿಕೃತ Hysteria2 ನಿಂದ ವ್ಯತ್ಯಾಸ">
+
+ಅಧಿಕೃತ Hysteria2 **userpass** ಎಂಬ ದೃಢೀಕರಣ ವಿಧಾನವನ್ನು ಬೆಂಬಲಿಸುತ್ತದೆ, ಇದು ಮೂಲತಃ `<username>:<password>` ಸಂಯೋಜನೆಯನ್ನು ನಿಜವಾದ ಪಾಸ್‌ವರ್ಡ್ ಆಗಿ ಬಳಸುತ್ತದೆ, ಆದರೆ sing-box ಈ ಅಲಿಯಾಸ್ ಅನ್ನು ಒದಗಿಸುವುದಿಲ್ಲ. ನೀವು ಅಧಿಕೃತ ಪ್ರೋಗ್ರಾಂ ಜೊತೆಗೆ sing-box ಬಳಸಲು ಯೋಜಿಸುತ್ತಿದ್ದರೆ, ದಯವಿಟ್ಟು ಆ ಸಂಯೋಜನೆಯನ್ನು ಪಾಸ್‌ವರ್ಡ್ ಆಗಿ ಭರ್ತಿ ಮಾಡಬೇಕು ಎಂಬುದನ್ನು ಗಮನಿಸಿ.
+
+</Callout>
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### server
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಸರ್ವರ್ ವಿಳಾಸ.
+
+`realm` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+#### server_port
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಸರ್ವರ್ ಪೋರ್ಟ್.
+
+`server_ports` ಹೊಂದಿಸಿದ್ದರೆ ನಿರ್ಲಕ್ಷಿಸಲಾಗುತ್ತದೆ.
+
+`realm` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+#### server_ports
+
+ಸರ್ವರ್ ಪೋರ್ಟ್ ಶ್ರೇಣಿ ಪಟ್ಟಿ.
+
+`server_port` ಮತ್ತು `realm` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+#### hop_interval
+
+ಪೋರ್ಟ್ ಹಾಪಿಂಗ್ ಮಧ್ಯಂತರ.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `30s` ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### hop_interval_max
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+ಯಾದೃಚ್ಛಿಕಗೊಳಿಸುವಿಕೆಗಾಗಿ ಬಳಸುವ ಗರಿಷ್ಠ ಪೋರ್ಟ್ ಹಾಪಿಂಗ್ ಮಧ್ಯಂತರ.
+
+ಹೊಂದಿಸಿದರೆ, ನಿಜವಾದ ಹಾಪ್ ಮಧ್ಯಂತರವನ್ನು `hop_interval` ಮತ್ತು `hop_interval_max` ನಡುವೆ ಯಾದೃಚ್ಛಿಕವಾಗಿ ಆಯ್ಕೆ ಮಾಡಲಾಗುತ್ತದೆ.
+
+#### up_mbps, down_mbps [#up_mbps-down_mbps]
+
+ಗರಿಷ್ಠ ಬ್ಯಾಂಡ್‌ವಿಡ್ತ್, Mbps ನಲ್ಲಿ.
+
+ಖಾಲಿಯಾಗಿದ್ದರೆ, Hysteria CC ಬದಲಿಗೆ BBR ದಟ್ಟಣೆ ನಿಯಂತ್ರಣ ಅಲ್ಗಾರಿದಮ್ ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### obfs.type
+
+QUIC ಟ್ರಾಫಿಕ್ ಅಸ್ಪಷ್ಟಗೊಳಿಸುವ ಪ್ರಕಾರ, `salamander` ಅಥವಾ `gecko` ಗಳಲ್ಲಿ ಒಂದು.
+
+ಖಾಲಿಯಾಗಿದ್ದರೆ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.
+
+#### obfs.password
+
+QUIC ಟ್ರಾಫಿಕ್ ಅಸ್ಪಷ್ಟಗೊಳಿಸುವ ಪಾಸ್‌ವರ್ಡ್.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+ಬೈಟ್‌ಗಳಲ್ಲಿ ಕನಿಷ್ಠ ಆನ್-ವೈರ್ ಪ್ಯಾಕೆಟ್ ಗಾತ್ರ. Gecko ಮಾತ್ರ.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `512` ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+ಬೈಟ್‌ಗಳಲ್ಲಿ ಗರಿಷ್ಠ ಆನ್-ವೈರ್ ಪ್ಯಾಕೆಟ್ ಗಾತ್ರ. Gecko ಮಾತ್ರ.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `1200` ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### password
+
+ದೃಢೀಕರಣ ಪಾಸ್‌ವರ್ಡ್.
+
+#### network
+
+ಸಕ್ರಿಯಗೊಳಿಸಿದ ನೆಟ್‌ವರ್ಕ್.
+
+`tcp` ಅಥವಾ `udp` ಗಳಲ್ಲಿ ಒಂದು.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ ಎರಡನ್ನೂ ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.
+
+#### tls
+
+**ಅಗತ್ಯವಿದೆ**
+
+TLS ಕಾನ್ಫಿಗರೇಶನ್, [TLS](/configuration/shared/tls/#outbound) ನೋಡಿ.
+
+### QUIC ಕ್ಷೇತ್ರಗಳು [#quic-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [QUIC ಕ್ಷೇತ್ರಗಳು](/configuration/shared/quic/) ನೋಡಿ.
+
+#### bbr_profile
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+BBR ದಟ್ಟಣೆ ನಿಯಂತ್ರಣ ಅಲ್ಗಾರಿದಮ್ ಪ್ರೊಫೈಲ್, `conservative`, `standard`, `aggressive` ಗಳಲ್ಲಿ ಒಂದು.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `standard` ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### brutal_debug
+
+Hysteria Brutal CC ಗಾಗಿ ಡೀಬಗ್ ಮಾಹಿತಿ ಲಾಗಿಂಗ್ ಸಕ್ರಿಯಗೊಳಿಸಿ.
+
+#### disable_chrome_parrot
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+Chrome QUIC ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ಅನುಕರಣೆಯನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ.
+
+ಇದನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸದಿದ್ದರೆ, ಹ್ಯಾಂಡ್‌ಶೇಕ್ ಫಿಂಗರ್‌ಪ್ರಿಂಟಿಂಗ್ ಮೂಲಕ Hysteria ಟ್ರಾಫಿಕ್ ಅನ್ನು ಗುರುತಿಸುವುದು ಕಷ್ಟವಾಗುವಂತೆ ಕ್ಲೈಂಟ್‌ನ QUIC ಹ್ಯಾಂಡ್‌ಶೇಕ್ ಅನ್ನು Chrome ನಂತೆ ಅನುಕರಿಸುವಂತೆ ಮಾಡಲಾಗುತ್ತದೆ.
+
+Chrome ಗೆ ಹೊಂದಿಕೆಯಾಗಲು, ಕ್ಲೈಂಟ್ Chrome ನ ಸ್ವಂತ QUIC ಪ್ಯಾರಾಮೀಟರ್‌ಗಳನ್ನು ಬಳಸುತ್ತದೆ, ಇದು ಕೆಲವು ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಓವರ್‌ರೈಡ್ ಮಾಡುತ್ತದೆ: `idle_timeout` ಅನ್ನು 30 ಸೆಕೆಂಡುಗಳಿಗೆ ನಿಗದಿಪಡಿಸಲಾಗಿದೆ, `max_concurrent_streams` ಮತ್ತು `initial_packet_size` ಅನ್ನು Chrome ನ ಮೌಲ್ಯಗಳಿಂದ ಬದಲಾಯಿಸಲಾಗುತ್ತದೆ, ಮತ್ತು ರಿಸೀವ್ ವಿಂಡೋಗಳು ಕಾನ್ಫಿಗರ್ ಮಾಡಿದ ಗರಿಷ್ಠಗಳಿಗೆ ಬೆಳೆಯುವ ಮೊದಲು Chrome ನ ಆರಂಭಿಕ ಮೌಲ್ಯಗಳಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತವೆ.
+
+<Callout type="warn">
+
+Chrome Ed25519 ಗೆ ಬೆಂಬಲವನ್ನು ಘೋಷಿಸುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ Ed25519 ಪ್ರಮಾಣಪತ್ರವನ್ನು ಬಳಸುವ ಸರ್ವರ್ ಹ್ಯಾಂಡ್‌ಶೇಕ್‌ನಲ್ಲಿ ವಿಫಲಗೊಳ್ಳುತ್ತದೆ. ಬದಲಿಗೆ ECDSA ಅಥವಾ RSA ಪ್ರಮಾಣಪತ್ರವನ್ನು ಬಳಸಿ.
+
+</Callout>
+
+#### realm
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+Hysteria Realm ರೆಂಡೆವೂ ಸೇವೆಯ ಮೂಲಕ Hysteria2 ಸರ್ವರ್‌ಗೆ ಸಂಪರ್ಕಿಸಿ.
+
+`server`, `server_port` ಮತ್ತು `server_ports` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+TLS SNI ಡೀಫಾಲ್ಟ್ ಆಗಿ `server_url` ನ ಹೋಸ್ಟ್ ಭಾಗವಾಗಿರುತ್ತದೆ. Hysteria2 ಸರ್ವರ್ ಪ್ರಸ್ತುತಪಡಿಸುವ ಪ್ರಮಾಣಪತ್ರಕ್ಕೆ ಹೊಂದಿಕೆಯಾಗಲು `tls.server_name` ಅನ್ನು ಹೊಂದಿಸಿ.
+
+ರೆಂಡೆವೂ ಸೇವೆಗಾಗಿ [Hysteria Realm](/configuration/service/hysteria-realm/) ನೋಡಿ.
+
+#### realm.server_url
+
+**ಅಗತ್ಯವಿದೆ**
+
+Realm ರೆಂಡೆವೂ ಸೇವಾ URL.
+
+#### realm.token
+
+ರೆಲ್ಮ್‌ಗಾಗಿ ಬೇರರ್ ಟೋಕನ್. ರೆಲ್ಮ್‌ನಲ್ಲಿ ಕಾನ್ಫಿಗರ್ ಮಾಡಲಾದ `users[].token` ಗಳಲ್ಲಿ ಒಂದಕ್ಕೆ ಹೊಂದಿಕೆಯಾಗಬೇಕು.
+
+#### realm.realm_id
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಗುರಿ Hysteria2 ಸರ್ವರ್ ನೋಂದಾಯಿಸಿದ ಅದೇ ಸ್ಲಾಟ್ ಗುರುತಿಸುವಿಕೆ.
+
+#### realm.stun_servers
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಈ ಕ್ಲೈಂಟ್‌ನ ಸಾರ್ವಜನಿಕ ವಿಳಾಸಗಳನ್ನು ಪತ್ತೆಹಚ್ಚಲು ಬಳಸುವ STUN ಸರ್ವರ್‌ಗಳ (`host` ಅಥವಾ `host:port`) ಪಟ್ಟಿ.
+
+ಡಯಲ್ ಕ್ಷೇತ್ರಗಳಿಂದ [`domain_resolver`](/configuration/shared/dial/#domain_resolver) ಬಳಸಿ ಡೊಮೇನ್ ಹೆಸರುಗಳನ್ನು ರೆಸಾಲ್ವ್ ಮಾಡಲಾಗುತ್ತದೆ.
+
+#### realm.ip_version
+
+ರೆಲ್ಮ್ ಸಂಪರ್ಕಗಳನ್ನು (STUN, ಹೋಲ್ ಪಂಚಿಂಗ್ ಮತ್ತು ಫಲಿತಾಂಶದ QUIC ಮಾರ್ಗ) ಒಂದೇ IP ಆವೃತ್ತಿಗೆ ನಿರ್ಬಂಧಿಸಿ.
+
+`4` ಅಥವಾ `6`. ಖಾಲಿಯಾಗಿದ್ದರೆ ಎರಡನ್ನೂ ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### realm.port_mapping
+
+UPnP ಅಥವಾ NAT-PMP ಮೂಲಕ ಸ್ಥಳೀಯ ಗೇಟ್‌ವೇನಲ್ಲಿ UDP ಪೋರ್ಟ್ ಮ್ಯಾಪಿಂಗ್ ಅನ್ನು ನಿರ್ವಹಿಸಿ.
+
+ಅದನ್ನು ಬೆಂಬಲಿಸುವ ಗೇಟ್‌ವೇಗಳ ಹಿಂದೆ ಹೋಲ್-ಪಂಚಿಂಗ್ ವಿಶ್ವಾಸಾರ್ಹತೆಯನ್ನು ಸುಧಾರಿಸುತ್ತದೆ.
+
+IPv4 ಅಗತ್ಯವಿದೆ: `"ip_version": 6` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+#### realm.port_mapping.enabled
+
+ಪೋರ್ಟ್ ಮ್ಯಾಪಿಂಗ್ ಸಕ್ರಿಯಗೊಳಿಸಿ.
+
+#### realm.port_mapping.timeout
+
+ಗೇಟ್‌ವೇ ಪತ್ತೆ ಮತ್ತು ಮ್ಯಾಪಿಂಗ್ ಕಾರ್ಯಾಚರಣೆಗಳಿಗಾಗಿ ಟೈಮ್‌ಔಟ್.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `10s` ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### realm.port_mapping.lifetime
+
+ಮ್ಯಾಪಿಂಗ್‌ನ ಲೀಸ್ ಜೀವಿತಾವಧಿ.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `10m` ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### realm.http_client
+
+ರೆಲ್ಮ್‌ನೊಂದಿಗೆ ಸಂವಹನ ನಡೆಸಲು ಬಳಸುವ HTTP ಕ್ಲೈಂಟ್.
+
+ವಿವರಗಳಿಗಾಗಿ [HTTP ಕ್ಲೈಂಟ್](/configuration/shared/http-client/) ನೋಡಿ.
+
+### ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು [#dial-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/) ನೋಡಿ.

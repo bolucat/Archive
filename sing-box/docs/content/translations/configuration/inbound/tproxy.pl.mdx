@@ -1,0 +1,48 @@
+---
+title: TProxy
+---
+
+<Callout type="info" title="Zmiany w sing-box 1.14.0">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info">
+
+Obsługiwane tylko w systemie Linux.
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "tproxy",
+  "tag": "tproxy-in",
+
+  ... // Pola nasłuchiwania
+
+  "network": "udp",
+
+  ... // Pola UDP NAT
+}
+```
+
+### Pola nasłuchiwania [#listen-fields]
+
+Szczegóły w sekcji [Pola nasłuchiwania](/configuration/shared/listen/).
+
+### Pola [#fields]
+
+#### network
+
+Sieć nasłuchiwania, jedno z `tcp` `udp`.
+
+Oba, jeśli puste.
+
+### Pola UDP NAT [#udp-nat-fields]
+
+Szczegóły w sekcji [Pola UDP NAT](/configuration/shared/udp-nat/).

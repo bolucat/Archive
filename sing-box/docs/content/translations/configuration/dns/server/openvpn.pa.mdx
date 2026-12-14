@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### endpoint
+
+**ਲੋੜੀਂਦਾ**
+
+[OpenVPN ਕਲਾਇੰਟ ਐਂਡਪੁਆਇੰਟ](/configuration/endpoint/openvpn-client/) ਦਾ ਟੈਗ।
+
+DNS ਪੁੱਛਗਿੱਛਾਂ ਐਂਡਪੁਆਇੰਟ ਰਾਹੀਂ OpenVPN ਸਰਵਰ ਵੱਲੋਂ ਪੁਸ਼ ਕੀਤੇ ਰਿਜ਼ਾਲਵਰਾਂ ਨੂੰ ਭੇਜੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।
+
+ਆਧੁਨਿਕ `dns` ਵਿਕਲਪ ਅਤੇ ਪੁਰਾਣੇ `dhcp-option DNS`/`DNS6` ਅਤੇ `DOMAIN-ROUTE` ਵਿਕਲਪ ਦੋਵੇਂ ਸਮਰਥਿਤ ਹਨ। `dnssec yes` ਸਮਰਥਿਤ ਨਹੀਂ ਹੈ।
+
+#### accept_default_resolvers
+
+ਉਹਨਾਂ ਪੁੱਛਗਿੱਛਾਂ ਲਈ ਪੁਸ਼ ਕੀਤੇ ਰਿਜ਼ਾਲਵਰ ਵਰਤੋ ਜੋ ਪੁਸ਼ ਕੀਤੇ `resolve-domains`, `DOMAIN-ROUTE` ਜਾਂ ਖੋਜ-ਡੋਮੇਨ ਸਫ਼ਿਕਸ ਨਾਲ ਮੇਲ ਨਹੀਂ ਖਾਂਦੀਆਂ।
+
+ਜਦੋਂ ਅਸਮਰੱਥ ਹੋਵੇ, ਤਾਂ ਮੇਲ ਨਾ ਖਾਣ ਵਾਲੀਆਂ ਪੁੱਛਗਿੱਛਾਂ `NXDOMAIN` ਵਾਪਸ ਕਰਦੀਆਂ ਹਨ।
+
+#### accept_search_domain
+
+ਜਦੋਂ ਸਮਰੱਥ ਹੋਵੇ ਅਤੇ ਪੁਸ਼ ਕੀਤੇ ਖੋਜ ਡੋਮੇਨ ਉਪਲਬਧ ਹੋਣ, ਤਾਂ ਸਿੰਗਲ-ਲੇਬਲ ਪੁੱਛਗਿੱਛਾਂ (ਉਦਾਹਰਨ ਲਈ `intranet`) ਨੂੰ ਹਰੇਕ ਖੋਜ ਡੋਮੇਨ ਨਾਲ ਉਦੋਂ ਤੱਕ ਮੁੜ ਅਜ਼ਮਾਇਆ ਜਾਂਦਾ ਹੈ ਜਦੋਂ ਤੱਕ ਕੋਈ ਹੱਲ ਨਾ ਹੋ ਜਾਵੇ।
+
+ਜੇ ਕੋਈ ਖੋਜ ਡੋਮੇਨ ਉਪਲਬਧ ਨਹੀਂ ਹੈ, ਤਾਂ ਮੂਲ ਸਿੰਗਲ-ਲੇਬਲ ਪੁੱਛਗਿੱਛ ਆਮ ਡਿਫ਼ੌਲਟ-ਰਿਜ਼ਾਲਵਰ ਵਿਵਹਾਰ ਦੀ ਪਾਲਣਾ ਕਰਦੀ ਹੈ।
+
+### ਉਦਾਹਰਨ [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

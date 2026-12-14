@@ -1,0 +1,30 @@
+---
+title: సర్టిఫికెట్ ప్రొవైడర్
+---
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### ఫీల్డ్‌లు [#fields]
+
+| రకం | ఫార్మాట్ |
+|---|---|
+| `acme` | [ACME](/configuration/shared/certificate-provider/acme/) |
+| `tailscale` | [Tailscale](/configuration/shared/certificate-provider/tailscale/) |
+| `cloudflare-origin-ca` | [Cloudflare Origin CA](/configuration/shared/certificate-provider/cloudflare-origin-ca/) |
+
+#### tag
+
+సర్టిఫికెట్ ప్రొవైడర్ యొక్క ట్యాగ్.

@@ -1,0 +1,63 @@
+---
+title: תעודה
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.13.0">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### מבנה [#structure]
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+ניתן להשמיט את סימון מערך ה-JSON ‏[] כאשר התוכן כולל פריט אחד בלבד
+
+</Callout>
+
+### שדות [#fields]
+
+#### store
+
+רשימת ברירת המחדל של תעודות CA מהימנות מסוג X509.
+
+| סוג                | תיאור                                                                                                  |
+|--------------------|----------------------------------------------------------------------------------------------------------------|
+| `system` (ברירת מחדל) | תעודות ה-CA המהימנות של המערכת                                                                               |
+| `mozilla`          | [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates) ללא תעודות CA סיניות |
+| `chrome`           | [Chrome Root Store](https://g.co/chrome/root-policy) ללא תעודות CA סיניות                        |
+| `none`             | רשימה ריקה                                                                                                 |
+
+#### certificate
+
+מערך שורות התעודה שיש לתת בה אמון, בפורמט PEM.
+
+#### certificate_path
+
+<Callout type="info">
+
+ייטען מחדש אוטומטית אם הקובץ ישתנה.
+
+</Callout>
+
+הנתיבים לתעודות שיש לתת בהן אמון, בפורמט PEM.
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+ייטען מחדש אוטומטית אם הקובץ ישתנה.
+
+</Callout>
+
+נתיב התיקייה שבה יש לחפש תעודות שיש לתת בהן אמון, בפורמט PEM.

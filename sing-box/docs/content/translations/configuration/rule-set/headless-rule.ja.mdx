@@ -1,0 +1,338 @@
+---
+title: ヘッドレスルール
+---
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+- ➕ [package_name_regex](#package_name_regex)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0での変更">
+
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0での変更">
+
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+### 構造
+
+```json
+{
+  "rules": [
+    {
+      "query_type": [
+        "A",
+        "HTTPS",
+        32768
+      ],
+      "network": [
+        "tcp"
+      ],
+      "domain": [
+        "test.com"
+      ],
+      "domain_suffix": [
+        ".cn"
+      ],
+      "domain_keyword": [
+        "test"
+      ],
+      "domain_regex": [
+        "^stun\\..+"
+      ],
+      "source_ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "source_port": [
+        12345
+      ],
+      "source_port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "port": [
+        80,
+        443
+      ],
+      "port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "process_name": [
+        "curl"
+      ],
+      "process_path": [
+        "/usr/bin/curl"
+      ],
+      "process_path_regex": [
+        "^/usr/bin/.+"
+      ],
+      "package_name": [
+        "com.termux"
+      ],
+      "package_name_regex": [
+        "^com\\.termux.*"
+      ],
+      "network_type": [
+        "wifi"
+      ],
+      "network_is_expensive": false,
+      "network_is_constrained": false,
+      "network_interface_address": {
+        "wifi": [
+          "2000::/3"
+        ]
+      },
+      "default_interface_address": [
+        "2000::/3"
+      ],
+      "wifi_ssid": [
+        "My WIFI"
+      ],
+      "wifi_bssid": [
+        "00:00:00:00:00:00"
+      ],
+      "invert": false
+    },
+    {
+      "type": "logical",
+      "mode": "and",
+      "rules": [],
+      "invert": false
+    }
+  ]
+}
+```
+
+<Callout type="info">
+
+内容が1項目のみの場合は、JSON配列の[]を省略できます。
+
+</Callout>
+
+### デフォルトフィールド
+
+<Callout type="info">
+
+デフォルトルールは次のマッチングロジックを使用します:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `ip_cidr`) &&  
+(`port` || `port_range`) &&  
+`source_ip_cidr` &&\
+(`source_port` || `source_port_range`) &&  
+`その他のフィールド`
+
+</Callout>
+
+#### query_type
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+DNSルールがこのルールセットを参照している場合、特定のDNSサーバを対象としない内部ドメイン解決からDNSルールがマッチしたときにも、このフィールドが適用されるようになりました。
+[移行](/migration/#dnsルールにおけるip_versionとquery_typeの動作変更)を参照してください。
+
+DNSルールがこのフィールドを含むルールセットを参照している場合、そのDNSルールは同じDNS設定内で、DNSルールの従来のアドレスフィルタフィールド、従来の`strategy` DNSルールアクションオプション、および従来の`rule_set_ip_cidr_accept_empty` DNSルール項目と互換性がありません。
+
+</Callout>
+
+DNSクエリタイプ。値には整数またはタイプ名の文字列を指定できます。
+
+#### network
+
+`tcp`または`udp`。
+
+#### domain
+
+完全なドメインにマッチします。
+
+#### domain_suffix
+
+ドメインサフィックスにマッチします。
+
+#### domain_keyword
+
+キーワードを使用してドメインにマッチします。
+
+#### domain_regex
+
+正規表現を使用してドメインにマッチします。
+
+#### source_ip_cidr
+
+送信元IP CIDRにマッチします。
+
+#### ip_cidr
+
+<Callout type="info">
+
+ルート/DNSルールで`rule_set_ipcidr_match_source`が有効な場合、`ip_cidr`は`source_ip_cidr`のエイリアスになります。
+
+</Callout>
+
+IP CIDRにマッチします。
+
+#### source_port
+
+送信元ポートにマッチします。
+
+#### source_port_range
+
+送信元ポート範囲にマッチします。
+
+#### port
+
+ポートにマッチします。
+
+#### port_range
+
+ポート範囲にマッチします。
+
+#### process_name
+
+<Callout type="info">
+
+Linux、Windows、およびmacOSでのみサポートされます。
+
+</Callout>
+
+プロセス名にマッチします。
+
+#### process_path
+
+<Callout type="info">
+
+Linux、Windows、およびmacOSでのみサポートされます。
+
+</Callout>
+
+プロセスパスにマッチします。
+
+#### process_path_regex
+
+<Callout type="info">
+
+Linux、Windows、およびmacOSでのみサポートされます。
+
+</Callout>
+
+正規表現を使用してプロセスパスにマッチします。
+
+#### package_name
+
+Androidパッケージ名にマッチします。
+
+#### package_name_regex
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+正規表現を使用してAndroidパッケージ名にマッチします。
+
+#### network_type
+
+<Callout type="info">
+
+AndroidおよびAppleプラットフォームのグラフィカルクライアントでのみサポートされます。
+
+</Callout>
+
+ネットワークタイプにマッチします。
+
+使用可能な値: `wifi`、`cellular`、`ethernet`、および`other`。
+
+#### network_is_expensive
+
+<Callout type="info">
+
+AndroidおよびAppleプラットフォームのグラフィカルクライアントでのみサポートされます。
+
+</Callout>
+
+ネットワークが従量制（Android）とみなされる場合、またはモバイル通信やインターネット共有などの高コスト（Appleプラットフォーム）とみなされる場合にマッチします。
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Appleプラットフォームのグラフィカルクライアントでのみサポートされます。
+
+</Callout>
+
+ネットワークが省データモードの場合にマッチします。
+
+#### network_interface_address
+
+<Callout type="info">
+
+AndroidおよびAppleプラットフォームのグラフィカルクライアントでのみサポートされます。
+
+</Callout>
+
+ネットワークインターフェイス（値は`network_type`と同じ）のアドレスにマッチします。
+
+#### default_interface_address
+
+<Callout type="info">
+
+Linux、Windows、およびmacOSでのみサポートされます。
+
+</Callout>
+
+デフォルトインターフェイスのアドレスにマッチします。
+
+#### wifi_ssid
+
+<Callout type="info">
+
+AndroidおよびAppleプラットフォームのグラフィカルクライアントでのみサポートされます。
+
+</Callout>
+
+Wi-Fi SSIDにマッチします。
+
+#### wifi_bssid
+
+<Callout type="info">
+
+AndroidおよびAppleプラットフォームのグラフィカルクライアントでのみサポートされます。
+
+</Callout>
+
+Wi-Fi BSSIDにマッチします。
+
+#### invert
+
+マッチ結果を反転します。
+
+### 論理フィールド
+
+#### type
+
+`logical`
+
+#### mode
+
+**必須**
+
+`and`または`or`
+
+#### rules
+
+**必須**
+
+含まれるルール。

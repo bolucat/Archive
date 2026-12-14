@@ -1,0 +1,98 @@
+---
+title: OpenConnect
+---
+
+<Callout type="info" title="sing-box 1.14.0 से" />
+
+### संरचना [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "tag": "",
+
+        "endpoint": "oc-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### फ़ील्ड [#fields]
+
+#### endpoint
+
+**ज़रूरी**
+
+[OpenConnect एंडपॉइंट](/configuration/endpoint/openconnect/) का टैग।
+
+DNS क्वेरी OpenConnect एंडपॉइंट के ज़रिए VPN सर्वर द्वारा पुश किए गए रिज़ॉल्वरों को भेजी जाती हैं।
+
+#### accept_default_resolvers
+
+बेमेल क्वेरी के लिए VPN सर्वर द्वारा पुश किए गए सामान्य रिज़ॉल्वर स्वीकार करें।
+
+चालू होने पर, सामान्य रिज़ॉल्वर डिफ़ॉल्ट के रूप में तभी इस्तेमाल होते हैं जब सर्वर सभी DNS टनल से भेजने का अनुरोध करे, या जब वह split-DNS नियम या सफ़िक्स न दे। वरना, बेमेल क्वेरी `NXDOMAIN` लौटाती हैं।
+
+#### accept_search_domain
+
+चालू होने और पुश किए गए सर्च डोमेन उपलब्ध होने पर, सिंगल-लेबल क्वेरी (उदाहरण के लिए, `intranet`) को हर सर्च डोमेन के साथ तब तक फिर से आज़माया जाता है जब तक कोई एक रिज़ॉल्व न हो जाए।
+
+अगर हर सर्च-डोमेन विस्तार `NXDOMAIN` लौटाता है, तो मूल अनक्वालिफ़ाइड नाम सामान्य डिफ़ॉल्ट-रिज़ॉल्वर व्यवहार का पालन करता है।
+
+### उदाहरण [#examples]
+
+<Tabs items={["केवल Split DNS", "पुश किए गए डिफ़ॉल्ट रिज़ॉल्वर स्वीकार करें"]}>
+<Tab value="केवल Split DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openconnect",
+        "tag": "oc",
+        "endpoint": "oc-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "oc",
+        "action": "route",
+        "server": "oc"
+      }
+    ],
+    "final": "local"
+  }
+}
+```
+
+</Tab>
+<Tab value="पुश किए गए डिफ़ॉल्ट रिज़ॉल्वर स्वीकार करें">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "endpoint": "oc-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

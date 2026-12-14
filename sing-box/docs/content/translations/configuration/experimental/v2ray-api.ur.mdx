@@ -1,0 +1,56 @@
+---
+title: V2Ray API
+---
+
+<Callout type="info">
+
+V2Ray API ڈیفالٹ طور پر شامل نہیں ہے، [انسٹالیشن](/installation/build-from-source/#build-tags) دیکھیں۔
+
+</Callout>
+
+### ساخت [#structure]
+
+```json
+{
+  "listen": "127.0.0.1:8080",
+  "stats": {
+    "enabled": true,
+    "inbounds": [
+      "socks-in"
+    ],
+    "outbounds": [
+      "proxy",
+      "direct"
+    ],
+    "users": [
+      "sekai"
+    ]
+  }
+}
+```
+
+### فیلڈز [#fields]
+
+#### listen
+
+gRPC API سننے کا پتہ۔ خالی ہونے پر V2Ray API غیر فعال ہو جائے گا۔
+
+#### stats
+
+ٹریفک شماریات سروس کی سیٹنگز۔
+
+#### stats.enabled
+
+شماریات سروس فعال کریں۔
+
+#### stats.inbounds
+
+ٹریفک گننے کے لیے ان باؤنڈ فہرست۔
+
+#### stats.outbounds
+
+ٹریفک گننے کے لیے آؤٹ باؤنڈ فہرست۔
+
+#### stats.users
+
+ٹریفک گننے کے لیے صارفین کی فہرست۔

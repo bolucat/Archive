@@ -1,0 +1,69 @@
+---
+title: UDP NAT laukai
+---
+
+<Callout type="info" title="Pakeitimai sing-box 1.14.0 versijoje">
+
+- ➕ [udp_mapping](#udp_mapping)
+- ➕ [udp_filtering](#udp_filtering)
+- ➕ [udp_nat_max](#udp_nat_max)
+
+</Callout>
+
+### Struktūra [#structure]
+
+```json
+{
+  "udp_timeout": "5m",
+  "udp_mapping": "endpoint_independent",
+  "udp_filtering": "endpoint_independent",
+  "udp_nat_max": 0
+}
+```
+
+### Laukai [#fields]
+
+#### udp_timeout
+
+UDP NAT galiojimo pabaigos laikas.
+
+Numatytoji reikšmė – `5m`.
+
+#### udp_mapping
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+UDP NAT susiejimo elgsena.
+
+| Reikšmė                      | Veikimas                                                                              |
+|------------------------------|---------------------------------------------------------------------------------------|
+| `endpoint_independent`       | Pakartotinai naudoti tą patį susiejimą tam pačiam šaltinio adresui ir prievadui visoms paskirties vietoms. |
+| `address_dependent`          | Naudoti atskirą susiejimą kiekvienam paskirties adresui.                              |
+| `address_and_port_dependent` | Naudoti atskirą susiejimą kiekvienam paskirties adresui ir prievadui.                 |
+
+Numatytoji reikšmė – `endpoint_independent`.
+
+#### udp_filtering
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+UDP NAT filtravimo elgsena.
+
+| Reikšmė                      | Veikimas                                                                                   |
+|------------------------------|--------------------------------------------------------------------------------------------|
+| `endpoint_independent`       | Priimti paketus iš bet kurio nuotolinio galinio taško.                                     |
+| `address_dependent`          | Priimti paketus tik iš tų nuotolinių adresų, į kuriuos buvo išsiųsti paketai.              |
+| `address_and_port_dependent` | Priimti paketus tik iš tų nuotolinių adresų ir prievadų, į kuriuos buvo išsiųsti paketai.  |
+
+Numatytoji reikšmė – `endpoint_independent`.
+
+#### udp_nat_max
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Didžiausias UDP NAT seansų skaičius.
+
+Pasiekus ribą, uždaromas seniausiai naudotas seansas.
+
+Kai nenustatyta arba lygu `0`, iOS sistemoje naudojama `4096`. Kitose platformose parenkama reikšmė nuo `4096` iki `16384` pagal bendrą atminties kiekį;
+jei bendros atminties nustatyti nepavyksta, naudojama `16384`.

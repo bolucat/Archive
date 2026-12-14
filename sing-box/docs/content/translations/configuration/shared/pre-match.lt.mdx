@@ -1,0 +1,88 @@
+---
+title: Išankstinis atitikimas
+---
+
+<Callout type="info" title="Pakeitimai sing-box 1.14.0 versijoje">
+
+- ⚠️ [route](#route)
+- ➕ [sniff](#sniff)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.13.0 versijoje">
+
+- ➕ [bypass](#bypass)
+
+</Callout>
+
+Išankstinis atitikimas (pre-match) yra taisyklių tikrinimas, vykdomas dar prieš užmezgant ryšį.
+
+### Kaip tai veikia [#how-it-works]
+
+Kai L3 įeinantysis ryšys (TUN, WireGuard arba Tailscale) gauna prisijungimo užklausą, ryšys dar nėra užmegztas:
+TCP ryšiams dar nėra jokių ryšio duomenų, o UDP ryšiams pasiekiamas tik pirmasis paketas.
+Šiame etape sing-box vykdo maršrutizavimo taisykles išankstinio atitikimo režimu.
+
+Kai taisyklė atitinka veiksmą, kuriam reikia daugiau ryšio duomenų nei yra prieinama, išankstinis atitikimas sustoja ties ta taisykle.
+
+### Palaikomi veiksmai [#supported-actions]
+
+#### reject
+
+Atmesti su TCP RST / ICMP unreachable.
+
+Išsamiau žr. [reject](/configuration/route/rule_action/#reject).
+
+#### route
+
+<Callout type="info" title="Pakeitimai sing-box 1.14.0 versijoje">
+
+Nuo sing-box 1.14.0 TCP ir UDP ryšiai taip pat gali būti persiunčiami L3 lygiu;
+anksčiau buvo palaikomi tik ICMP ryšiai.
+
+</Callout>
+
+Persiųsti ryšius tiesiogiai L3 lygiu į nurodytą išeinantįjį ryšį,
+neatliekant L3 į L4 konvertavimo.
+
+Palaikomi tikslai:
+
+- ICMP ryšiai: Direct ir Bridge išeinantieji ryšiai bei WireGuard / Tailscale galiniai taškai.
+- TCP ir UDP ryšiai: Bridge išeinantieji ryšiai bei WireGuard / Tailscale galiniai taškai.
+
+L3 persiuntimas taip pat taikomas, kai neatitinka nė viena taisyklė, o numatytasis išeinantysis ryšys yra palaikomas
+tikslas; išeinančiųjų ryšių grupėms naudojamas šiuo metu pasirinktas išeinantysis ryšys.
+
+FakeIP paskirties vietoms reikalingas išankstinio atitikimo metu atliktas `resolve` veiksmas,
+kitu atveju ryšiai bus atmesti.
+
+Išsamiau žr. [route](/configuration/route/rule_action/#route).
+
+#### sniff
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+UDP ryšiams protokolo atpažinimas vykdomas pirmajam paketui, o taisyklių tikrinimas tęsiamas su atpažintais metaduomenimis.
+
+Kai atpažinimo moduliams reikia daugiau duomenų (pvz., fragmentuoto QUIC Client Hello), išankstinis atitikimas sustoja ties ta taisykle.
+
+TCP ryšiams išankstinis atitikimas visada sustoja ties ta taisykle.
+
+Išsamiau žr. [sniff](/configuration/route/rule_action/#sniff).
+
+#### bypass
+
+<Callout type="info">
+
+Palaikoma tik Linux sistemoje su įjungtu `auto_redirect`.
+
+</Callout>
+
+Apeiti sing-box ir jungtis tiesiogiai branduolio lygmeniu.
+
+Jei nenurodytas `outbound`, taisyklė atitinka tik išankstiniame atitikime iš automatinio nukreipimo,
+o kituose kontekstuose praleidžiama.
+
+Visuose kituose kontekstuose bypass su `outbound` veikia kaip `route` veiksmas.
+
+Išsamiau žr. [bypass](/configuration/route/rule_action/#bypass).

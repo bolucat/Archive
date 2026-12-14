@@ -1,0 +1,154 @@
+---
+title: WireGuard
+---
+
+<Callout type="info" title="sing-box 1.15.0 లో మార్పులు">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 లో మార్పులు">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wg-ep",
+  
+  "system": false,
+  "name": "",
+  "mtu": 1408,
+  "address": [],
+  "private_key": "",
+  "listen_port": 10000,
+  "peers": [
+    {
+      "address": "127.0.0.1",
+      "port": 10001,
+      "public_key": "",
+      "pre_shared_key": "",
+      "allowed_ips": [],
+      "persistent_keepalive_interval": 0,
+      "reserved": [0, 0, 0]
+    }
+  ],
+
+  ... // UDP NAT ఫీల్డ్‌లు
+
+  "workers": 0,
+  "on_demand": false,
+ 
+  ... // డయల్ ఫీల్డ్‌లు
+}
+```
+
+<Callout type="info">
+
+ఒకే అంశం ఉంటే, JSON అర్రేలోని చదరపు బ్రాకెట్లను `[]` వదిలివేయవచ్చు.
+
+</Callout>
+
+### ఫీల్డ్‌లు [#fields]
+
+#### system
+
+సిస్టమ్ ఇంటర్‌ఫేస్ ఉపయోగించండి.
+
+ప్రత్యేక అనుమతులు అవసరం మరియు ఇప్పటికే ఉన్న సిస్టమ్ ఇంటర్‌ఫేస్‌లతో విభేదించకూడదు.
+
+#### name
+
+సిస్టమ్ ఇంటర్‌ఫేస్ కోసం కస్టమ్ ఇంటర్‌ఫేస్ పేరు.
+
+#### mtu
+
+WireGuard ఇంటర్‌ఫేస్ MTU.
+
+డిఫాల్ట్‌గా `1408` ఉపయోగించబడుతుంది.
+
+#### address
+
+**అవసరం**
+
+ఇంటర్‌ఫేస్‌కు కేటాయించాల్సిన IP (v4 లేదా v6) అడ్రస్ ప్రిఫిక్స్‌ల జాబితా.
+
+#### private_key
+
+**అవసరం**
+
+WireGuard కు base64-ఎన్‌కోడ్ చేయబడిన పబ్లిక్ మరియు ప్రైవేట్ కీలు అవసరం. వీటిని wg(8) యుటిలిటీ ఉపయోగించి రూపొందించవచ్చు:
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+లేదా `sing-box generate wg-keypair`.
+
+#### peers
+
+**అవసరం**
+
+WireGuard పీర్‌ల జాబితా.
+
+#### peers.address
+
+WireGuard పీర్ అడ్రస్.
+
+#### peers.port
+
+WireGuard పీర్ పోర్ట్.
+
+#### peers.public_key
+
+**అవసరం**
+
+WireGuard పీర్ పబ్లిక్ కీ.
+
+#### peers.pre_shared_key
+
+WireGuard పీర్ ప్రీ-షేర్డ్ కీ.
+
+#### peers.allowed_ips
+
+**అవసరం**
+
+WireGuard అనుమతించబడిన IP లు.
+
+#### peers.persistent_keepalive_interval
+
+WireGuard పెర్సిస్టెంట్ కీప్‌అలైవ్ విరామం, సెకన్లలో.
+
+డిఫాల్ట్‌గా నిలిపివేయబడింది.
+
+#### peers.reserved
+
+WireGuard రిజర్వ్ చేసిన ఫీల్డ్ బైట్‌లు.
+
+#### workers
+
+WireGuard వర్కర్ సంఖ్య.
+
+డిఫాల్ట్‌గా CPU సంఖ్య ఉపయోగించబడుతుంది.
+
+#### on_demand
+
+<Callout type="info" title="sing-box 1.15.0 నుండి" />
+
+అవసరమైనప్పుడు ఎండ్‌పాయింట్ డిస్‌కనెక్ట్ అవ్వడానికి అనుమతించండి.
+
+### UDP NAT ఫీల్డ్‌లు [#udp-nat-fields]
+
+వివరాల కోసం [UDP NAT ఫీల్డ్‌లు](/configuration/shared/udp-nat/) చూడండి.
+
+### డయల్ ఫీల్డ్‌లు [#dial-fields]
+
+వివరాల కోసం [డయల్ ఫీల్డ్‌లు](/configuration/shared/dial/) చూడండి.

@@ -1,0 +1,127 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 4,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "obfs_mode": "",
+  "obfs_host": "",
+
+  ... // Polja za povezovanje
+}
+```
+
+### Struktura različice 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 6,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "mode": "",
+
+  ... // Polja za povezovanje
+}
+```
+
+### Polja [#fields]
+
+#### server
+
+**Obvezno**
+
+Naslov strežnika.
+
+#### server_port
+
+**Obvezno**
+
+Vrata strežnika.
+
+#### version
+
+**Obvezno**
+
+Različica protokola Snell, ena izmed `4` `6`.
+
+Različica `4` podpira zakrivanje HTTP (`obfs_mode` / `obfs_host`); različica `6`
+ga nadomešča z oblikovanjem prometa (`mode`) in zahteva `psk` dolžine od 12 do 255
+bajtov.
+
+<Callout type="info">
+
+Ker namerno ne podpiramo načina proxy QUIC v Snell v5, je omrežni protokol v5
+dejansko enak različici v4, zato ločen strežnik v4 ali odjemalec v5 nista na voljo.
+
+</Callout>
+
+#### psk
+
+**Obvezno**
+
+Vnaprej deljeni ključ.
+
+#### userkey
+
+Uporabniški ključ za preverjanje pristnosti pri večuporabniškem strežniku.
+
+#### reuse
+
+Omogoči ponovno uporabo povezave (ukaz `CONNECT` v Snell v2).
+
+#### network
+
+Omogočeno omrežje.
+
+Eno izmed `tcp` `udp`.
+
+Privzeto sta omogočeni obe.
+
+#### obfs_mode
+
+**Samo različica 4**
+
+Način zakrivanja HTTP, eden izmed `none` `http`.
+
+Privzeto se uporablja `none`.
+
+#### obfs_host
+
+**Samo različica 4**
+
+Glava HTTP `Host`, poslana kadar je `obfs_mode` nastavljen na `http`.
+
+Privzeto se uporablja `bing.com`.
+
+#### mode
+
+**Samo različica 6**
+
+Način oblikovanja prometa, eden izmed `default` `unshaped` `unsafe-raw`.
+
+Privzeto se uporablja `default`.
+
+### Polja za povezovanje [#dial-fields]
+
+Podrobnosti so v [Polja za povezovanje](/configuration/shared/dial/).

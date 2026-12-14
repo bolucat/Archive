@@ -1,0 +1,98 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // Camps d'escolta
+
+  "version": 5,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "obfs_mode": ""
+}
+```
+
+### Estructura de la versió 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // Camps d'escolta
+
+  "version": 6,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "mode": ""
+}
+```
+
+### Camps d’escolta [#listen-fields]
+
+Consulta [Camps d’escolta](/configuration/shared/listen/) per a més detalls.
+
+### Camps [#fields]
+
+#### version
+
+**Obligatori**
+
+La versió del protocol Snell, una de `5` `6`.
+
+La versió `5` admet l’ofuscació HTTP (`obfs_mode`); la versió `6` la substitueix
+per la conformació del trànsit (`mode`) i requereix una `psk` de 12 a 255 bytes.
+
+<Callout type="info">
+
+Com que intencionadament no admetem el mode de servidor intermediari QUIC de Snell v5, el protocol de xarxa de la v5
+és en la pràctica idèntic al de la v4, de manera que no es proporciona cap servidor v4 ni client v5 separat.
+
+</Callout>
+
+#### psk
+
+**Obligatori**
+
+La clau precompartida.
+
+#### users
+
+Usuaris de Snell.
+
+Si es defineix, el servidor funciona en mode multiusuari: cada entrada té un `name` (opcional, s’utilitza als
+registres) i una `userkey` (la clau de l’usuari).
+
+#### obfs_mode
+
+**Només versió 5**
+
+Mode d’ofuscació HTTP, un de `none` `http`.
+
+Per defecte s’utilitza `none`.
+
+#### mode
+
+**Només versió 6**
+
+Mode de conformació del trànsit, un de `default` `unshaped` `unsafe-raw`.
+
+Per defecte s’utilitza `default`.

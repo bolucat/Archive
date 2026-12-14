@@ -1,0 +1,93 @@
+---
+title: تسهیم اتصال
+---
+
+### ورودی [#inbound]
+
+```json
+{
+  "enabled": true,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### خروجی [#outbound]
+
+```json
+{
+  "enabled": true,
+  "protocol": "smux",
+  "max_connections": 4,
+  "min_streams": 4,
+  "max_streams": 0,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### فیلدهای ورودی [#inbound-fields]
+
+#### enabled
+
+فعال کردن پشتیبانی از multiplex.
+
+#### padding
+
+در صورت فعال بودن، اتصال‌های بدون padding رد می‌شوند.
+
+#### brutal
+
+برای جزئیات، [TCP Brutal](/configuration/shared/tcp-brutal/) را ببینید.
+
+### فیلدهای خروجی [#outbound-fields]
+
+#### enabled
+
+فعال کردن multiplex.
+
+#### protocol
+
+پروتکل multiplex.
+
+| پروتکل  | توضیح                              |
+|---------|------------------------------------|
+| smux    | https://github.com/xtaci/smux      |
+| yamux   | https://github.com/hashicorp/yamux |
+| h2mux   | https://golang.org/x/net/http2     |
+
+به‌طور پیش‌فرض از h2mux استفاده می‌شود.
+
+#### max_connections
+
+حداکثر تعداد اتصال‌ها.
+
+با `max_streams` تداخل دارد.
+
+#### min_streams
+
+حداقل تعداد جریان‌های مالتی‌پلکس‌شده در یک اتصال پیش از باز کردن اتصال جدید.
+
+هنگامی که نه `max_connections` و نه `max_streams` تنظیم نشده باشند، به‌طور پیش‌فرض از `8` استفاده می‌شود.
+
+با `max_streams` تداخل دارد.
+
+#### max_streams
+
+حداکثر تعداد جریان‌های مالتی‌پلکس‌شده در یک اتصال پیش از باز کردن اتصال جدید.
+
+با `max_connections` و `min_streams` تداخل دارد.
+
+#### padding
+
+<Callout type="info">
+
+نیازمند سرور sing-box نسخهٔ 1.3-beta9 یا بالاتر است.
+
+</Callout>
+
+فعال کردن padding.
+
+#### brutal
+
+برای جزئیات، [TCP Brutal](/configuration/shared/tcp-brutal/) را ببینید.

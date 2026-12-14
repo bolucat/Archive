@@ -1,0 +1,49 @@
+---
+title: Naboppløsning
+---
+
+Samsvar enheter i det lokale nettverket etter MAC-adresse og vertsnavn med
+regelelementene [`source_mac_address`](/configuration/route/rule/#source_mac_address) og
+[`source_hostname`](/configuration/route/rule/#source_hostname).
+
+Naboppløsning aktiveres automatisk når disse regelelementene finnes,
+eller når en [lokal DNS-server](/configuration/dns/server/local/) angir
+[neighbor_domain](/configuration/dns/server/local/#neighbor_domain).
+Bruk [`route.find_neighbor`](/configuration/route/#find_neighbor) for å tvinge aktivering for logging uten regler.
+
+## Linux
+
+Fungerer direkte. Ikke noe spesielt oppsett kreves.
+
+Oppløsning av vertsnavn krever DHCP-leiefiler,
+som oppdages automatisk fra vanlige DHCP-servere (dnsmasq, odhcpd, ISC dhcpd, Kea).
+Egendefinerte baner kan angis via [`route.dhcp_lease_files`](/configuration/route/#dhcp_lease_files).
+
+## Android
+
+<Callout type="info">
+
+Støttes bare i grafiske klienter.
+
+</Callout>
+
+Krever Android 11 eller nyere og root.
+
+[VPNHotspot](https://github.com/Mygod/VPNHotspot) må brukes for å dele VPN-tilkoblingen.
+Innebygde ROM-funksjoner som «Bruk VPN for tilkoblede enheter» kan dele VPN,
+men kan ikke gi informasjon om MAC-adresse eller vertsnavn.
+
+Sett **IP Masquerade Mode** til **None** i innstillingene for VPNHotspot.
+
+Bare rute-/DNS-regler støttes. TUN-ruter for inkludering/ekskludering støttes ikke.
+
+### Synlighet for vertsnavn [#hostname-visibility]
+
+Vertsnavnet er bare synlig i sing-box hvis det er synlig i VPNHotspot.
+For Apple-enheter endrer du **Privat Wi-Fi-adresse** fra **Roterende** til **Fast** i Wi-Fi-innstillingene
+for det tilkoblede nettverket. Enheter som ikke er fra Apple, er alltid synlige.
+
+## macOS
+
+Krever den frittstående versjonen (systemutvidelse for macOS).
+App Store-versjonen kan dele VPN-et som en Wi-Fi-sone, men støtter ikke lesing av MAC-adresser eller vertsnavn.

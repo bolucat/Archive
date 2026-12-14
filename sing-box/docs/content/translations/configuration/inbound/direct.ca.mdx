@@ -1,0 +1,40 @@
+---
+title: Direct
+---
+
+L’entrada `direct` és un servidor de túnel.
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // Camps d'escolta
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### Camps d’escolta [#listen-fields]
+
+Consulta [Camps d’escolta](/configuration/shared/listen/) per a més detalls.
+
+### Camps [#fields]
+
+#### network
+
+Xarxa d’escolta, una de `tcp` `udp`.
+
+Si és buit, totes dues.
+
+#### override_address
+
+Substitueix l’adreça de destinació de la connexió.
+
+#### override_port
+
+Substitueix el port de destinació de la connexió.

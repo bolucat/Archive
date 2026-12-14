@@ -1,0 +1,341 @@
+---
+title: Akcja reguły DNS
+---
+
+<Callout type="info" title="Zmiany w sing-box 1.14.0">
+
+- ⏳ [strategy](#strategy)
+- ➕ [evaluate](#evaluate)
+- ➕ [respond](#respond)
+- ➕ [disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [timeout](#timeout)
+- ➕ [race](#race)
+- ➕ [speculative](#speculative)
+- ➕ [remove_client_subnet](#remove_client_subnet)
+
+</Callout>
+
+<Callout type="info" title="Zmiany w sing-box 1.12.0">
+
+- ➕ [strategy](#strategy)
+- ➕ [predefined](#predefined)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "action": "",
+  "race": false,
+
+  ... // Pola akcji
+}
+```
+
+#### action
+
+Akcja do wykonania. Domyślnie używane jest `route`.
+
+#### race
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Dostępne wyłącznie z akcjami `route`, `respond`, `reject` i `predefined`.
+
+Wymaga [`match_response`](/configuration/dns/rule/#match_response) (w przypadku reguł logicznych — w podregułach).
+Koliduje ze `speculative`.
+
+Domyślnie reguły są dopasowywane jedna po drugiej w kolejności na liście: reguła z `match_response`
+czeka na odpowiedzi, do których się odwołuje, a żadna późniejsza reguła nie jest dopasowywana, dopóki ta nie zostanie oceniona.
+
+Reguła z włączonym `race` nie blokuje tej kolejności: dopasowywanie reguł idzie dalej, podczas gdy
+odpowiedzi, do których się odwołuje, nadal oczekują, dzięki czemu dopasowywanie reguł `race` działa równolegle — zarówno
+względem siebie, jak i względem kolejnych reguł. Każda reguła `race` jest oceniana, gdy jej odpowiedzi
+są dostępne, a pierwsza dopasowana reguła `race` natychmiast kończy ocenę reguł;
+pozostałe zapytania są anulowane.
+
+Reguły bez `race` nadal działają ściśle w kolejności na liście: dopóki poprzedzająca reguła `race`
+nie została jeszcze oceniona, akcja każdej innej dopasowanej reguły jest wstrzymywana, aż okaże się, że żadna z reguł `race`
+nie pasowała.
+
+### route
+
+```json
+{
+  "action": "route",  // domyślnie
+  "server": "",
+  "speculative": false,
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+Akcja `route` dziedziczy klasyczne zachowanie reguł polegające na kierowaniu żądań DNS do określonego serwera.
+
+#### server
+
+**Wymagane**
+
+Tag docelowego serwera.
+
+#### speculative
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Koliduje z `race`. Nie ma zastosowania bez poprzedzającej reguły `race`.
+
+Domyślnie żadne zapytanie nie jest wysyłane równolegle z oczekującymi regułami `race`: dopasowana akcja `route`
+wstrzymuje swoje zapytanie, dopóki nie okaże się, że żadna z reguł `race` nie pasowała.
+
+Gdy włączono `speculative`, zapytanie jest wysyłane natychmiast po dopasowaniu reguły, równolegle z
+oczekującymi regułami `race`; jego odpowiedź jest używana dopiero wtedy, gdy żadna z reguł `race` nie pasowała.
+
+#### strategy
+
+<Callout type="error" title="Przestarzałe w sing-box 1.14.0">
+
+Opcja `strategy` jest przestarzała od sing-box 1.14.0 i zostanie usunięta w sing-box 1.16.0.
+
+</Callout>
+
+Ustawia strategię domenową dla tego zapytania.
+
+Jedno z `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+#### disable_cache
+
+Wyłącza odczyt i zapis pamięci podręcznej dla tego zapytania.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Wyłącza optymistyczne buforowanie DNS dla tego zapytania.
+
+#### rewrite_ttl
+
+Nadpisuje wartość TTL w odpowiedziach DNS.
+
+#### timeout
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Nadpisuje limit czasu zapytania DNS dla dopasowanych zapytań.
+
+Nadpisuje `dns.timeout`.
+
+#### client_subnet
+
+Domyślnie dołącza do każdego zapytania dodatkowy rekord OPT `edns0-subnet` z określonym prefiksem IP.
+
+Jeśli wartością jest adres IP zamiast prefiksu, `/32` lub `/128` zostanie dopisane automatycznie.
+
+Nadpisuje `dns.client_subnet`.
+
+#### remove_client_subnet
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Usuwa dodatkowy rekord OPT `edns0-subnet` z zapytania i wyłącza stosowanie `dns.client_subnet`.
+
+Koliduje z `client_subnet`.
+
+### evaluate
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+```json
+{
+  "action": "evaluate",
+  "server": "",
+  "tag": "",
+  "speculative": false,
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+Akcja `evaluate` wysyła zapytanie DNS do wskazanego serwera i zapisuje ocenioną odpowiedź, aby kolejne reguły
+mogły dopasowywać się do niej za pomocą [`match_response`](/configuration/dns/rule/#match_response) oraz pól odpowiedzi.
+W przeciwieństwie do `route` **nie** kończy ona oceny reguł.
+
+Dozwolona wyłącznie w regułach DNS najwyższego poziomu (nie wewnątrz podreguł logicznych).
+Reguły używające [`match_response`](/configuration/dns/rule/#match_response) lub pól dopasowania odpowiedzi
+wymagają poprzedzającej reguły najwyższego poziomu z akcją `evaluate`.
+
+#### server
+
+**Wymagane**
+
+Tag docelowego serwera.
+
+#### tag
+
+Tag ocenionej odpowiedzi.
+
+Do oznaczonej tagiem odpowiedzi można odwołać się wyłącznie przez [`match_response`](/configuration/dns/rule/#match_response) z tym tagiem;
+`match_response: true` odwołuje się do odpowiedzi najnowszej akcji `evaluate` bez pola `tag`.
+
+#### speculative
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Nie ma zastosowania bez poprzedzającej reguły `race`.
+
+Domyślnie żadne zapytanie nie jest wysyłane równolegle z oczekującymi regułami `race`: dopasowana akcja `evaluate`
+wstrzymuje swoje zapytanie, a dopasowywanie reguł zatrzymuje się w tym miejscu, dopóki nie okaże się, że żadna z reguł `race` nie pasowała.
+
+Gdy włączono `speculative`, zapytanie jest wysyłane natychmiast po dopasowaniu reguły, równolegle z
+oczekującymi regułami `race`, a dopasowywanie reguł jest kontynuowane bez czekania na nie.
+
+#### disable_cache
+
+Wyłącza odczyt i zapis pamięci podręcznej dla tego zapytania.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Wyłącza optymistyczne buforowanie DNS dla tego zapytania.
+
+#### rewrite_ttl
+
+Nadpisuje wartość TTL w odpowiedziach DNS.
+
+#### timeout
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Nadpisuje limit czasu zapytania DNS dla dopasowanych zapytań.
+
+Nadpisuje `dns.timeout`.
+
+#### client_subnet
+
+Domyślnie dołącza do każdego zapytania dodatkowy rekord OPT `edns0-subnet` z określonym prefiksem IP.
+
+Jeśli wartością jest adres IP zamiast prefiksu, `/32` lub `/128` zostanie dopisane automatycznie.
+
+Nadpisuje `dns.client_subnet`.
+
+#### remove_client_subnet
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Usuwa dodatkowy rekord OPT `edns0-subnet` z zapytania i wyłącza stosowanie `dns.client_subnet`.
+
+Koliduje z `client_subnet`.
+
+### respond
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+```json
+{
+  "action": "respond"
+}
+```
+
+Akcja `respond` kończy ocenę reguł i zwraca ocenioną odpowiedź z poprzedzającej akcji [`evaluate`](/configuration/dns/rule_action/#evaluate).
+
+Dozwolona wyłącznie po poprzedzającej regule najwyższego poziomu z akcją `evaluate`. Jeśli w czasie działania akcja zostanie osiągnięta bez ocenionej odpowiedzi, żądanie kończy się błędem zamiast przechodzić do dalszych reguł.
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+Akcja `route-options` ustawia opcje routingu.
+
+### reject
+
+```json
+{
+  "action": "reject",
+  "method": "",
+  "no_drop": false
+}
+```
+
+Akcja `reject` odrzuca żądania DNS.
+
+#### method
+
+- `default`: Odpowiada kodem REFUSED.
+- `drop`: Odrzuca żądanie bez odpowiedzi.
+
+Domyślnie używane jest `default`.
+
+#### no_drop
+
+Jeśli opcja nie jest włączona, `method` zostanie tymczasowo zmienione na `drop` po 50 uruchomieniach w ciągu 30 s.
+
+Niedostępne, gdy `method` jest ustawione na `drop`.
+
+### predefined
+
+```json
+{
+  "action": "predefined",
+  "rcode": "",
+  "answer": [],
+  "ns": [],
+  "extra": []
+}
+```
+
+Akcja `predefined` odpowiada predefiniowanymi rekordami DNS.
+
+#### rcode
+
+Kod odpowiedzi.
+
+| Wartość | Wartość w starszym serwerze rcode | Opis |
+|---|---|---|
+| `NOERROR` | `success` | OK |
+| `FORMERR` | `format_error` | Nieprawidłowe żądanie |
+| `SERVFAIL` | `server_failure` | Błąd serwera |
+| `NXDOMAIN` | `name_error` | Nie znaleziono |
+| `NOTIMP` | `not_implemented` | Niezaimplementowano |
+| `REFUSED` | `refused` | Odrzucono |
+
+Domyślnie używane jest `NOERROR`.
+
+#### answer
+
+Lista tekstowych rekordów DNS zwracanych jako odpowiedzi.
+
+Przykłady:
+
+| Typ rekordu | Przykład |
+|---|---|
+| `A` | `localhost. IN A 127.0.0.1` |
+| `AAAA` | `localhost. IN AAAA ::1` |
+| `TXT` | `localhost. IN TXT \"Hello\"` |
+
+#### ns
+
+Lista tekstowych rekordów DNS zwracanych jako serwery nazw.
+
+#### extra
+
+Lista tekstowych rekordów DNS zwracanych jako dodatkowe rekordy.

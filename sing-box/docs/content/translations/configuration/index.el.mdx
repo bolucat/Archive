@@ -1,0 +1,62 @@
+---
+title: Εισαγωγή
+---
+
+Το sing-box χρησιμοποιεί JSON για τα αρχεία ρυθμίσεων.
+### Δομή [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {},
+  "dns": {},
+  "ntp": {},
+  "certificate": {},
+  "certificate_providers": [],
+  "http_clients": [],
+  "network_namespaces": [],
+  "endpoints": [],
+  "inbounds": [],
+  "outbounds": [],
+  "route": {},
+  "services": [],
+  "experimental": {}
+}
+```
+
+### Πεδία [#fields]
+
+| Κλειδί         | Μορφή                           |
+|----------------|---------------------------------|
+| `$schema`      | [JSON Schema](/configuration/schema/)        |
+| `log`          | [Καταγραφή](/configuration/log/)             |
+| `dns`          | [DNS](/configuration/dns/)                   |
+| `ntp`          | [NTP](/configuration/ntp/)                   |
+| `certificate`  | [Πιστοποιητικό](/configuration/certificate/) |
+| `certificate_providers` | [Πάροχος πιστοποιητικών](/configuration/shared/certificate-provider/) |
+| `http_clients` | [Πρόγραμμα-πελάτης HTTP](/configuration/shared/http-client/) |
+| `network_namespaces` | [Χώρος ονομάτων δικτύου](/configuration/network-namespace/) |
+| `endpoints`    | [Τελικό σημείο](/configuration/endpoint/)         |
+| `inbounds`     | [Εισερχόμενα](/configuration/inbound/)           |
+| `outbounds`    | [Εξερχόμενα](/configuration/outbound/)         |
+| `route`        | [Δρομολόγηση](/configuration/route/)         |
+| `services`     | [Υπηρεσία](/configuration/service/)          |
+| `experimental` | [Πειραματικά](/configuration/experimental/)  |
+
+### Έλεγχος [#check]
+
+```bash
+sing-box check
+```
+
+### Μορφοποίηση [#format]
+
+```bash
+sing-box format -w -c config.json -D config_directory
+```
+
+### Συγχώνευση [#merge]
+
+```bash
+sing-box merge output.json -c config.json -D config_directory
+```

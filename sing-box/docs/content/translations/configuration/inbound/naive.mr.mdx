@@ -1,0 +1,64 @@
+---
+title: Naive
+---
+
+<Callout type="info" title="sing-box 1.13.0 मधील बदल">
+
+- ➕ [quic_congestion_control](#quic_congestion_control)
+
+</Callout>
+
+### रचना [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-in",
+  "network": "udp",
+
+  ... // लिसन फील्ड
+
+  "users": [
+    {
+      "username": "sekai",
+      "password": "password"
+    }
+  ],
+  "quic_congestion_control": "",
+  "tls": {}
+}
+```
+
+### लिसन फील्ड [#listen-fields]
+
+तपशीलांसाठी [लिसन फील्ड](/configuration/shared/listen/) पहा.
+
+### फील्ड [#fields]
+
+#### network
+
+लिसन नेटवर्क, `tcp`, `udp` पैकी एक.
+
+रिकामा असल्यास दोन्ही.
+
+#### users
+
+**आवश्यक**
+
+Naive वापरकर्ते.
+
+#### quic_congestion_control
+
+QUIC कंजेशन कंट्रोल अल्गोरिदम.
+
+| अल्गोरिदम      | वर्णन                     |
+|----------------|---------------------------------|
+| `bbr`          | BBR                             |
+| `cubic`        | CUBIC                           |
+| `reno`         | New Reno                        |
+
+डिफॉल्टनुसार `bbr` वापरले जाते.
+
+#### tls
+
+TLS कॉन्फिगरेशन, [TLS](/configuration/shared/tls/#inbound) पहा.

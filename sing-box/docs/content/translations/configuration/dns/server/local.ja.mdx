@@ -1,0 +1,73 @@
+---
+title: ローカル
+---
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+- ➕ [neighbor_domain](#neighbor_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0での変更">
+
+- ➕ [prefer_go](#prefer_go)
+
+</Callout>
+
+### 構造
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "",
+        "prefer_go": false,
+        "neighbor_domain": []
+
+        // ダイヤルフィールド
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="旧ローカルサーバとの違い">
+
+* 旧ローカルサーバはIPリクエストのみを処理します。新サーバはすべてのタイプのリクエストを処理し、IPリクエストの並行処理に対応しています。
+* 旧ローカルサーバは、detourが指定されていない限りデフォルトのアウトバウンドを使用します。新サーバはアウトバウンドと同様にダイヤラーを使用し、これはデフォルトで空のdirectアウトバウンドを使用することと同等です。
+
+</Callout>
+
+### フィールド
+
+#### prefer_go
+
+有効にすると、`local` DNSサーバは可能な限り自身でダイヤルしてDNSを解決します。
+
+具体的には、sing-box 1.13.0で機能として追加された次の動作を無効にします:
+
+1. Appleプラットフォーム: NetworkExtension内で`getaddrinfo`を使用してA/AAAAリクエストの解決を試みます。
+2. Linux: 利用可能な場合は、`systemd-resolved`のDBusインターフェイスを介して解決します。
+
+唯一の例外として、次の動作は無効にできません:
+
+1. Androidのグラフィカルクライアントでは、上流DNSサーバを取得するほかの方法がないため、`local`は常にプラットフォームインターフェイスを介してDNSを解決します。
+Android 10未満のデバイスでは、このインターフェイスはA/AAAAリクエストしか解決できません。
+
+2. macOSでは、`local`はNetwork Extension内でまずDHCPを試みます。DHCPはダイヤルフィールドに従うため、`prefer_go`によって無効にはなりません。
+
+#### neighbor_domain
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+A/AAAAクエリを上流ではなく[ネイバーリゾルバ](/configuration/shared/neighbor/)から応答するドメインサフィックスのリスト。
+
+各エントリは`.`で始まる必要があります。ホスト部分（サフィックスより前の部分）にドットを含まないクエリのみがマッチします。`.`は`nas`のような任意の単一ラベル名にマッチします。
+
+例: `[".", ".lan"]`。
+
+### ダイヤルフィールド
+
+詳しくは[ダイヤルフィールド](/configuration/shared/dial/)を参照してください。

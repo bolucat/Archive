@@ -1,0 +1,53 @@
+---
+title: URLTest
+---
+
+### 구조
+
+```json
+{
+  "type": "urltest",
+  "tag": "auto",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "url": "",
+  "interval": "",
+  "tolerance": 0,
+  "idle_timeout": "",
+  "interrupt_exist_connections": false
+}
+```
+
+### 필드
+
+#### outbounds
+
+**필수**
+
+테스트할 아웃바운드 태그 목록입니다.
+
+#### url
+
+테스트할 URL입니다. 비어 있으면 `https://www.gstatic.com/generate_204`가 사용됩니다.
+
+#### interval
+
+테스트 간격입니다. 비어 있으면 `3m`이 사용됩니다.
+
+#### tolerance
+
+테스트 허용 오차(밀리초)입니다. 비어 있으면 `50`이 사용됩니다.
+
+#### idle_timeout
+
+유휴 시간 제한입니다. 비어 있으면 `30m`이 사용됩니다.
+
+#### interrupt_exist_connections
+
+선택된 아웃바운드가 변경되면 기존 연결을 중단합니다.
+
+이 설정은 인바운드 연결에만 영향을 주며, 내부 연결은 항상 중단됩니다.

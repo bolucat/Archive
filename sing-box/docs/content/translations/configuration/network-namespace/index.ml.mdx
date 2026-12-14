@@ -1,0 +1,41 @@
+---
+title: നെറ്റ്‌വർക്ക് നെയിംസ്‌പേസ്
+---
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ" />
+
+<Callout type="info">
+
+Linux-ൽ മാത്രം പിന്തുണയ്ക്കുന്നു.
+
+</Callout>
+
+[tun](/configuration/inbound/tun/#netns), [ലിസൺ ഫീൽഡുകൾ](/configuration/shared/listen/#netns), [ഡയൽ ഫീൽഡുകൾ](/configuration/shared/dial/#netns) എന്നിവയിൽ നിന്ന് ടാഗ് വഴി പരാമർശിക്കുന്നതിലൂടെ, ഇൻബൗണ്ടുകളെയും ഔട്ട്‌ബൗണ്ടുകളെയും പ്രത്യേക Linux നെറ്റ്‌വർക്ക് നെയിംസ്‌പേസിനുള്ളിൽ പ്രവർത്തിപ്പിക്കാൻ നെറ്റ്‌വർക്ക് നെയിംസ്‌പേസുകൾ അനുവദിക്കുന്നു.
+
+### ഘടന [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+നെറ്റ്‌വർക്ക് നെയിംസ്‌പേസിന്റെ തരം, ഡിഫോൾട്ടായി `default` ഉപയോഗിക്കുന്നു.
+
+| തരം | ഫോർമാറ്റ് |
+|---|---|
+| `default` | [ഡിഫോൾട്ട്](/configuration/network-namespace/default/) |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/) |
+
+#### tag
+
+**ആവശ്യമാണ്**
+
+നെറ്റ്‌വർക്ക് നെയിംസ്‌പേസിന്റെ ടാഗ്.

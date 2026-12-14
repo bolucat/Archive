@@ -1,0 +1,43 @@
+---
+title: HTTP2 فیلڈز
+---
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+### ساخت [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### فیلڈز [#fields]
+
+#### idle_timeout
+
+غیر فعال کنکشن ٹائم آؤٹ، golang کے Duration فارمیٹ میں۔
+
+#### keep_alive_period
+
+کیپ الائیو مدت، golang کے Duration فارمیٹ میں۔
+
+#### stream_receive_window
+
+HTTP2 اسٹریم سطح فلو کنٹرول وصولی ونڈو سائز۔
+
+میموری سائز فارمیٹ قبول کرتا ہے، مثلاً `"64 MB"`۔
+
+#### connection_receive_window
+
+HTTP2 کنکشن سطح فلو کنٹرول وصولی ونڈو سائز۔
+
+میموری سائز فارمیٹ قبول کرتا ہے، مثلاً `"64 MB"`۔
+
+#### max_concurrent_streams
+
+فی کنکشن زیادہ سے زیادہ بیک وقت اسٹریمز۔

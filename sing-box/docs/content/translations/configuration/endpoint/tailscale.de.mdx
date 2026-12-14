@@ -1,0 +1,247 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="Änderungen in sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="Änderungen in sing-box 1.14.0">
+
+- ➕ [listen_port](#listen_port)
+- ➕ [ssh_server](#ssh_server)
+- ➕ [taildrop_directory](#taildrop_directory)
+
+</Callout>
+
+<Callout type="info" title="Änderungen in sing-box 1.13.0">
+
+- ➕ [relay_server_port](#relay_server_port)
+- ➕ [relay_server_static_endpoints](#relay_server_static_endpoints)
+- ➕ [system_interface](#system_interface)
+- ➕ [system_interface_name](#system_interface_name)
+- ➕ [system_interface_mtu](#system_interface_mtu)
+- ➕ [advertise_tags](#advertise_tags)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-ep",
+  "state_directory": "",
+  "auth_key": "",
+  "control_url": "",
+  "ephemeral": false,
+  "hostname": "",
+  "accept_routes": false,
+  "exit_node": "",
+  "exit_node_allow_lan_access": false,
+  "advertise_routes": [],
+  "advertise_exit_node": false,
+  "advertise_tags": [],
+  "listen_port": 0,
+  "relay_server_port": 0,
+  "relay_server_static_endpoints": [],
+  "system_interface": false,
+  "system_interface_name": "",
+  "system_interface_mtu": 0,
+  "udp_timeout": "5m",
+  "ssh_server": false, // oder {}
+  "taildrop_directory": "",
+  "on_demand": false,
+
+  ... // Dial-Felder
+}
+```
+
+### Felder [#fields]
+
+#### state_directory
+
+Das Verzeichnis, in dem der Tailscale-Zustand gespeichert wird.
+
+Standardmäßig wird `tailscale` verwendet.
+
+Beispiel: `$HOME/.tailscale`
+
+#### auth_key
+
+<Callout type="info">
+
+Ein Auth-Key ist nicht erforderlich. Standardmäßig protokolliert sing-box die Anmelde-URL.
+
+</Callout>
+
+Der Auth-Key zum Erstellen des Knotens. Wenn der Knoten bereits erstellt wurde (aus einem zuvor gespeicherten Zustand), wird dieses Feld nicht
+verwendet.
+
+#### control_url
+
+Die URL des Koordinationsservers.
+
+Standardmäßig wird `https://controlplane.tailscale.com` verwendet.
+
+#### ephemeral
+
+Gibt an, ob sich die Instanz als ephemerer Knoten registrieren soll (https://tailscale.com/s/ephemeral-nodes).
+
+#### hostname
+
+Der Hostname des Knotens.
+
+Standardmäßig wird der Hostname des Systems verwendet.
+
+<Callout type="info" title="Seit sing-box 1.14.0">
+
+Unter iOS, tvOS und Android wird standardmäßig der Gerätename verwendet.
+
+</Callout>
+
+Beispiel: `localhost`
+
+#### accept_routes
+
+Gibt an, ob der Knoten von anderen Knoten angekündigte Routen akzeptieren soll.
+
+#### exit_node
+
+Der Name oder die IP-Adresse des zu verwendenden Exit-Nodes.
+
+#### exit_node_allow_lan_access
+
+<Callout type="info">
+
+Wenn der Exit-Node keine passende angekündigte Route hat, kann privater Datenverkehr nicht an den Exit-Node geroutet werden, selbst wenn `exit_node_allow_lan_access` gesetzt ist.
+
+</Callout>
+
+Gibt an, ob lokal erreichbare Subnetze direkt oder über den Exit-Node geroutet werden sollen.
+
+#### advertise_routes
+
+CIDR-Präfixe, die im Tailscale-Netzwerk als über den aktuellen Knoten erreichbar angekündigt werden.
+
+Beispiel: `["192.168.1.1/24"]`
+
+#### advertise_exit_node
+
+Gibt an, ob sich der Knoten als Exit-Node ankündigen soll.
+
+#### advertise_tags
+
+Tags, die für diesen Knoten zur Durchsetzung von ACLs angekündigt werden.
+
+Beispiel: `["tag:server"]`
+
+#### listen_port
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+Der UDP-Port, auf dem für WireGuard- und Peer-to-Peer-Datenverkehr gelauscht wird.
+
+Standardmäßig wird automatisch ein Port gewählt.
+
+#### relay_server_port
+
+Der Port, auf dem auf eingehende Relay-Verbindungen anderer Tailscale-Knoten gelauscht wird.
+
+#### relay_server_static_endpoints
+
+Statische Endpunkte, die für den Relay-Server angekündigt werden.
+
+#### system_interface
+
+Erstellt eine System-TUN-Schnittstelle für Tailscale.
+
+#### system_interface_name
+
+Benutzerdefinierter Name der TUN-Schnittstelle. Standardmäßig wird `tailscale` (bzw. `utun` unter macOS) verwendet.
+
+#### system_interface_mtu
+
+Überschreibt die TUN-MTU. Standardmäßig wird die eigene MTU von Tailscale verwendet.
+
+#### udp_timeout
+
+Ablaufzeit für UDP-NAT.
+
+Standardmäßig wird `5m` verwendet.
+
+#### ssh_server
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+Führt einen Tailscale-SSH-Server auf Port 22 des Tailnets aus.
+
+Der Zugriff wird über die SSH-ACL in der Tailscale-Admin-Konsole gesteuert, die jede Verbindung einem lokalen Benutzer zuordnet. Wie dieser Benutzer aufgelöst wird und welche Benutzer erlaubt sind, hängt von der Plattform ab:
+
+- **Linux** und **macOS**: Um zu einem anderen Benutzer als dem zu wechseln, unter dem sing-box läuft, muss sing-box als Root ausgeführt werden.
+- **Windows**: Im Befehlszeilen-Client werden Sitzungen abgelehnt, die einem anderen lokalen Konto als dem zugeordnet sind, unter dem sing-box läuft. Im grafischen Client gibt es diese Einschränkung nicht.
+- **Android**: `root` ist der Superuser (UID 0) und `shell` der ADB-Shell-Benutzer (UID 2000); jeder andere Name wird als Paketname einer installierten App aufgelöst, die mit der UID dieser App und deren Datenverzeichnis als Home-Verzeichnis ausgeführt wird. `termux` ist eine Abkürzung für `com.termux` und `sing-box` für den eigenen Paketnamen der App; wenn Termux installiert ist, laden die Benutzer `root` und `termux` die Termux-Umgebung. Die Ausführung als sing-box-App selbst erfordert kein Root, jeder andere Benutzer erfordert hingegen gewährten Root-Zugriff.
+- **macOS**: Der SSH-Server ist nur in der eigenständigen Version verfügbar und erfordert den Helper Service; die App Store-Version wird nicht unterstützt.
+- **iOS**: Der SSH-Server ist nur im Jailbreak-Build verfügbar; die App Store- und TestFlight-Versionen werden nicht unterstützt.
+- **tvOS**: Noch nicht unterstützt.
+
+Objektformat:
+
+```json
+{
+  "enabled": true,
+  "disable_pty": false,
+  "disable_sftp": false,
+  "disable_forwarding": false
+}
+```
+
+`ssh_server` auf `true` zu setzen, entspricht `{ "enabled": true }`.
+
+#### ssh_server.enabled
+
+Aktiviert den SSH-Server.
+
+#### ssh_server.disable_pty
+
+Lehnt Anfragen zur PTY-Zuweisung ab.
+
+#### ssh_server.disable_sftp
+
+Lehnt das SFTP-Subsystem ab.
+
+#### ssh_server.disable_forwarding
+
+Lehnt lokale und entfernte TCP- und Unix-Socket-Weiterleitungen ab, einschließlich der SSH-Agent-Weiterleitung.
+
+#### taildrop_directory
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+Das Verzeichnis, in dem von Tailnet-Peers empfangene Dateien gespeichert werden.
+
+Relative Pfade werden wie bei [state_directory](#state_directory) relativ zum Arbeitsverzeichnis aufgelöst.
+
+Standardmäßig wird `Taildrop` verwendet.
+
+#### on_demand
+
+<Callout type="info" title="Seit sing-box 1.15.0" />
+
+Erlaubt, dass der Endpunkt bei Bedarf getrennt wird.
+
+### Dial-Felder [#dial-fields]
+
+<Callout type="info">
+
+Die Dial-Felder in Tailscale-Endpunkten steuern nur, wie die Verbindung zur Steuerungsebene hergestellt wird, und haben nichts mit den eigentlichen Verbindungen zu tun.
+
+</Callout>
+
+Details findest du unter [Dial-Felder](/configuration/shared/dial/).
+
+### Interaktive Authentifizierung [#interactive-authentication]
+
+Verwende `Werkzeuge` > `Endpunkte` im sing-box-Dashboard oder in einem beliebigen grafischen sing-box-Client, um den Endpunkt zu authentifizieren und zu verwalten.

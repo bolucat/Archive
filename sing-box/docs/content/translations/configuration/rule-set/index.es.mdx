@@ -1,0 +1,181 @@
+---
+title: Conjunto de reglas
+---
+
+<Callout type="info" title="Cambios en sing-box 1.14.0">
+
+- ➕ [http_client](#http_client)
+- ⏳ [download_detour](#download_detour)
+- ⚠️ [tag](#tag)
+- ➕ [initial_path](#initial_path)
+
+</Callout>
+
+<Callout type="info" title="Cambios en sing-box 1.10.0">
+
+➕ `type: inline`
+
+</Callout>
+
+### Estructura
+
+<Tabs items={["En línea", "Archivo local", "Archivo remoto"]}>
+<Tab value="En línea">
+
+```json
+{
+  "type": "inline", // opcional
+  "tag": "",
+  "rules": []
+}
+```
+
+</Tab>
+<Tab value="Archivo local">
+
+```json
+{
+  "type": "local",
+  "tag": "", // o []
+  "format": "source", // o binary
+  "path": ""
+}
+```
+
+</Tab>
+<Tab value="Archivo remoto">
+
+<Callout type="info">
+
+El conjunto de reglas remoto se almacena en caché si `experimental.cache_file.enabled` está activado.
+
+</Callout>
+
+```json
+{
+  "type": "remote",
+  "tag": "", // o []
+  "format": "source", // o binary
+  "url": "",
+  "initial_path": "",
+  "http_client": "", // o {}
+  "update_interval": "",
+
+  // Obsoleto
+
+  "download_detour": ""
+}
+```
+
+</Tab>
+</Tabs>
+
+### Campos
+
+#### type
+
+**Obligatorio**
+
+Tipo del conjunto de reglas, `local` o `remote`.
+
+#### tag
+
+**Obligatorio**
+
+Etiqueta del conjunto de reglas.
+
+<Callout type="info" title="Desde sing-box 1.14.0">
+
+`tag` también acepta una lista de etiquetas para definir a la vez varios conjuntos de reglas que comparten las demás opciones.
+
+El marcador de posición `{tag}` de `path`, `url` o `initial_path` se sustituye por cada etiqueta,
+y es obligatorio cuando se establecen varias etiquetas.
+
+Varias etiquetas son incompatibles con `type: inline`.
+
+</Callout>
+
+### Campos en línea
+
+#### rules
+
+**Obligatorio**
+
+Lista de [reglas headless](/configuration/rule-set/headless-rule/).
+
+### Campos locales o remotos
+
+#### format
+
+**Obligatorio**
+
+Formato del archivo del conjunto de reglas, `source` o `binary`.
+
+Opcional cuando `path` o `url` usa `json` o `srs` como extensión.
+
+### Campos locales
+
+#### path
+
+**Obligatorio**
+
+<Callout type="info">
+
+Se recarga automáticamente si se modifica el archivo.
+
+</Callout>
+
+Ruta del archivo del conjunto de reglas.
+
+### Campos remotos
+
+#### url
+
+**Obligatorio**
+
+URL de descarga del conjunto de reglas.
+
+#### initial_path
+
+<Callout type="info" title="Desde sing-box 1.14.0" />
+
+Ruta del archivo con el contenido inicial del conjunto de reglas.
+
+Se usa al iniciar cuando no hay ningún conjunto de reglas en caché disponible.
+
+#### http_client
+
+<Callout type="info" title="Desde sing-box 1.14.0" />
+
+Cliente HTTP para descargar el conjunto de reglas.
+
+Consulta [Campos de cliente HTTP](/configuration/shared/http-client/) para más detalles.
+
+Si está vacío, se usa el cliente HTTP predeterminado: el indicado por
+[`default_http_client`](/configuration/route/#default_http_client) o, si `default_http_client` está vacío,
+la primera entrada de `http_clients` de nivel superior.
+
+<Callout type="error" title="Valor predeterminado implícito obsoleto en sing-box 1.14.0">
+
+Cuando no se configura ni `http_clients` ni `default_http_client`, se usa un cliente HTTP
+implícito que se conecta a través del saliente predeterminado. Este valor predeterminado implícito
+está obsoleto en sing-box 1.14.0 y se eliminará en sing-box 1.16.0; define
+`http_clients` en su lugar.
+
+</Callout>
+
+#### update_interval
+
+Intervalo de actualización del conjunto de reglas.
+
+Si está vacío, se usa `1d`.
+
+#### download_detour
+
+<Callout type="error" title="Obsoleto en sing-box 1.14.0">
+
+`download_detour` está obsoleto en sing-box 1.14.0 y se eliminará en sing-box 1.16.0; usa `http_client` en su lugar.
+
+</Callout>
+
+Etiqueta del saliente con el que se descarga el conjunto de reglas.

@@ -1,0 +1,39 @@
+---
+title: Resolved
+---
+
+Resolved ಸೇವೆಯು ಇತರ ಪ್ರೋಗ್ರಾಂಗಳಿಂದ (ಉದಾ. NetworkManager) DNS ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಸ್ವೀಕರಿಸಲು ಮತ್ತು DNS ರೆಸಲ್ಯೂಶನ್ ಒದಗಿಸಲು ನಕಲಿ systemd-resolved DBUS ಸೇವೆಯಾಗಿದೆ.
+
+ಇದನ್ನೂ ನೋಡಿ: [Resolved DNS ಸರ್ವರ್](/configuration/dns/server/resolved/)
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "resolved",
+  
+  ... // ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+### ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು [#listen-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/listen/) ನೋಡಿ.
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### listen
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಲಿಸನ್ ವಿಳಾಸ.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `127.0.0.53` ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### listen_port
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಲಿಸನ್ ಪೋರ್ಟ್.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `53` ಬಳಸಲಾಗುತ್ತದೆ.

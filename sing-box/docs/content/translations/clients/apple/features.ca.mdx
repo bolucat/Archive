@@ -1,0 +1,56 @@
+---
+title: Funcionalitats
+---
+
+#### Opcions de la interfície [#ui-options]
+
+* Sempre activada
+* Inclou totes les xarxes (envia pel servidor intermediari el trànsit de la xarxa local i dels serveis mòbils)
+* (Apple tvOS) Importa el perfil des de l’iPhone/iPad
+
+#### Servei [#service]
+
+SFI/SFM/SFT permeten executar sing-box mitjançant NetworkExtension amb una extensió d’app o una extensió del sistema.
+
+#### TUN
+
+SFI/SFM/SFT proporcionen una implementació de TUN sense privilegis mitjançant NetworkExtension.
+
+| Opció de l’entrada TUN        | Disponible        | Nota              |
+|-------------------------------|-------------------|-------------------|
+| `interface_name`              | ❌ | Gestionat per Darwin |
+| `inet4_address`               | ✅  | /                 |
+| `inet6_address`               | ✅  | /                 |
+| `mtu`                         | ✅  | /                 |
+| `gso`                         | ❌  | No implementat    |
+| `auto_route`                  | ✅  | /                 |
+| `strict_route`                | ❌ | No implementat    |
+| `inet4_route_address`         | ✅  | /                 |
+| `inet6_route_address`         | ✅  | /                 |
+| `inet4_route_exclude_address` | ✅  | /                 |
+| `inet6_route_exclude_address` | ✅  | /                 |
+| `stack`                       | ✅  | /                 |
+| `include_interface`           | ❌ | No implementat    |
+| `exclude_interface`           | ❌ | No implementat    |
+| `include_uid`                 | ❌ | No implementat    |
+| `exclude_uid`                 | ❌ | No implementat    |
+| `include_android_user`        | ❌ | No implementat    |
+| `include_package`             | ❌ | No implementat    |
+| `exclude_package`             | ❌ | No implementat    |
+| `platform`                    | ✅  | /                 |
+
+| Opció de les regles d’encaminament/DNS | Disponible | Nota         |
+|-----------------------|------------------|-----------------------|
+| `process_name`        | ⚠️ | Només compatible amb la versió independent per a macOS i la versió d’iOS per a jailbreak |
+| `process_path`        | ⚠️ | Només compatible amb la versió independent per a macOS i la versió d’iOS per a jailbreak |
+| `process_path_regex`  | ⚠️ | Només compatible amb la versió independent per a macOS i la versió d’iOS per a jailbreak |
+| `package_name`        | ❌ | /                     |
+| `package_name_regex`  | ❌ | /                     |
+| `user`                | ⚠️ | Només compatible amb la versió independent per a macOS i la versió d’iOS per a jailbreak |
+| `user_id`             | ⚠️ | Només compatible amb la versió independent per a macOS i la versió d’iOS per a jailbreak |
+| `wifi_ssid`           | ⚠️ | Només compatible amb iOS |
+| `wifi_bssid`          | ⚠️ | Només compatible amb iOS |
+
+### Altres [#chore]
+
+* Els registres d’errors greus es troben a `Configuració` -> `Mostra el registre del servei`

@@ -1,0 +1,89 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="Depuis sing-box 1.14.0" />
+
+L’entrant `cloudflared` exécute un client Cloudflare Tunnel intégré et achemine tout
+le trafic entrant du tunnel (TCP, UDP, ICMP) via le moteur de routage de sing-box.
+
+### Structure
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // Champs de connexion
+  },
+  "tunnel_dialer": {
+    ... // Champs de connexion
+  }
+}
+```
+
+### Champs [#fields]
+
+#### token
+
+**Obligatoire**
+
+Jeton de tunnel encodé en Base64, issu du tableau de bord Cloudflare Zero Trust
+(`Networks → Tunnels → Install connector`).
+
+#### ha_connections
+
+Nombre de connexions à haute disponibilité vers la périphérie Cloudflare.
+
+Limité par le nombre d’adresses de périphérie découvertes.
+
+#### protocol
+
+Protocole de transport des connexions de périphérie.
+
+`quic` ou `http2`.
+
+#### post_quantum
+
+Active l’échange de clés post-quantique sur la connexion de contrôle.
+
+#### edge_ip_version
+
+Version IP utilisée pour la connexion à la périphérie Cloudflare.
+
+`0` (automatique), `4` ou `6`.
+
+#### datagram_version
+
+Version du protocole de datagrammes utilisée pour le proxy UDP sur QUIC.
+
+`v2` ou `v3`. N’a de sens que si `protocol` vaut `quic`.
+
+#### grace_period
+
+Délai d’arrêt progressif des connexions de périphérie en cours.
+
+#### region
+
+Sélecteur de région de la périphérie Cloudflare.
+
+Incompatible avec les points de terminaison intégrés dans `token`.
+
+#### control_dialer
+
+[Champs de connexion](/configuration/shared/dial/) utilisés lorsque le client du tunnel se connecte
+au plan de contrôle Cloudflare.
+
+#### tunnel_dialer
+
+[Champs de connexion](/configuration/shared/dial/) utilisés lorsque le client du tunnel se connecte
+au plan de données de la périphérie Cloudflare.

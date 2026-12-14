@@ -1,0 +1,42 @@
+---
+title: Komşu Çözümlemesi
+---
+
+[`source_mac_address`](/configuration/route/rule/#source_mac_address) ve [`source_hostname`](/configuration/route/rule/#source_hostname) kural öğelerini kullanarak LAN aygıtlarını MAC adresi ve ana bilgisayar adına göre eşleştirin.
+
+Bu kural öğeleri bulunduğunda veya bir [yerel DNS sunucusu](/configuration/dns/server/local/) [neighbor_domain](/configuration/dns/server/local/#neighbor_domain) ayarladığında komşu çözümlemesi otomatik olarak etkinleştirilir.
+Kurallar olmadan günlük kaydı için zorla etkinleştirmek üzere [`route.find_neighbor`](/configuration/route/#find_neighbor) kullanın.
+
+## Linux
+
+Yerel olarak çalışır. Özel bir kurulum gerekmez.
+
+Ana bilgisayar adı çözümlemesi için DHCP kira dosyaları gerekir; yaygın DHCP sunucularından (dnsmasq, odhcpd, ISC dhcpd, Kea) otomatik olarak algılanır.
+Özel yollar [`route.dhcp_lease_files`](/configuration/route/#dhcp_lease_files) aracılığıyla ayarlanabilir.
+
+## Android
+
+<Callout type="info">
+
+Yalnızca grafik istemcilerde desteklenir.
+
+</Callout>
+
+Android 11 veya üzeri ve ROOT gerektirir.
+
+VPN bağlantısını paylaşmak için [VPNHotspot](https://github.com/Mygod/VPNHotspot) kullanılmalıdır.
+“Bağlı aygıtlar için VPN kullan” gibi ROM yerleşik özellikleri VPN’i paylaşabilir ancak MAC adresi veya ana bilgisayar adı bilgisi sağlayamaz.
+
+VPNHotspot ayarlarında **IP Masquerade Mode** seçeneğini **None** olarak ayarlayın.
+
+Yalnızca yönlendirme/DNS kuralları desteklenir. TUN dâhil etme/hariç tutma rotaları desteklenmez.
+
+### Ana Bilgisayar Adı Görünürlüğü [#hostname-visibility]
+
+Ana bilgisayar adı yalnızca VPNHotspot’ta görünüyorsa sing-box’ta görünür.
+Apple aygıtları için bağlı ağın Wi-Fi ayarlarında **Özel Wi-Fi Adresi** seçeneğini **Dönen** yerine **Sabit** olarak değiştirin. Apple dışındaki aygıtlar her zaman görünür.
+
+## macOS
+
+Bağımsız sürüm (macOS sistem uzantısı) gerektirir.
+App Store sürümü VPN’i erişim noktası olarak paylaşabilir ancak MAC adresi veya ana bilgisayar adı okumayı desteklemez.

@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+DERP қызметі – [derper](https://pkg.go.dev/tailscale.com/cmd/derper) сияқты Tailscale DERP сервері.
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // Listen өрістері
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### Listen өрістері [#listen-fields]
+
+Толығырақ: [Listen өрістері](/configuration/shared/listen/).
+
+### Өрістер [#fields]
+
+#### tls
+
+TLS конфигурациясы; қараңыз: [TLS](/configuration/shared/tls/#inbound).
+
+#### config_path
+
+**Міндетті**
+
+Derper конфигурация файлының жолы.
+
+Мысал: `derper.key`
+
+#### verify_client_endpoint
+
+Клиенттерді тексеруге арналған Tailscale соңғы нүктелерінің тегтері.
+
+#### verify_client_url
+
+Клиенттерді тексеруге арналған URL.
+
+Нысан пішімі:
+
+```json
+{
+  "url": "",
+
+  ... // HTTP клиенті өрістері
+}
+```
+
+Массив мәнін `__URL__` жолына орнату мынаны баптауға баламалы:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="sing-box 1.15.0 нұсқасынан бастап" />
+
+Клиенттерді тексеруге арналған Tailcat кіріс қосылым тегтері.
+
+#### verify_client_key
+
+<Callout type="info" title="sing-box 1.15.0 нұсқасынан бастап" />
+
+Клиенттерді тексеруге арналған Tailcat ашық кілттері.
+
+#### home
+
+Түбірлік жолда не ұсынылатыны. Бос қалдыруға болады (әдепкі басты бет үшін), бос бет үшін `blank` немесе қайта бағыттау URL мекенжайы болуы мүмкін.
+
+#### mesh_with
+
+Басқа DERP серверлерімен тор (mesh) құру.
+
+Нысан пішімі:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // Dial өрістері
+}
+```
+
+Нысан өрістері:
+
+- `server`: **Міндетті** DERP серверінің мекенжайы.
+- `server_port`: **Міндетті** DERP серверінің порты.
+- `host`: Теңшелетін DERP хост атауы.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `Dial өрістері`: [Dial өрістері](/configuration/shared/dial/)
+
+#### mesh_psk
+
+DERP торына арналған алдын ала ортақ кілт.
+
+#### mesh_psk_file
+
+DERP торына арналған алдын ала ортақ кілт файлы.
+
+#### stun
+
+STUN серверін тыңдау параметрлері.
+
+Нысан пішімі:
+
+```json
+{
+  "enabled": true,
+  
+  ... // Listen өрістері
+}
+```
+
+Нысан өрістері:
+
+- `enabled`: **Міндетті** STUN серверін қосу.
+- `listen`: **Міндетті** STUN серверінің тыңдау мекенжайы, әдепкі бойынша `::`.
+- `listen_port`: **Міндетті** STUN серверінің тыңдау порты, әдепкі бойынша `3478`.
+- `басқа Listen өрістері`: [Listen өрістері](/configuration/shared/listen/)
+
+`stun` мәнін `__PORT__` санына орнату мынаны баптауға баламалы:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // Dial өрістері
+}
+```
+
+<Callout type="info">
+
+Кірістірілген Tor әдепкі бойынша қосылмаған; қараңыз: [Орнату](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Өрістер [#fields]
+
+#### executable_path
+
+Tor орындалатын файлының жолы.
+
+Орнатылса, кірістірілген Tor еленбейді.
+
+#### extra_args
+
+Іске қосылғанда Tor данасына берілетін қосымша аргументтер тізімі.
+
+#### data_directory
+
+**Ұсынылады**
+
+Tor деректер каталогы.
+
+Көрсетілмесе, әр іске қосу өте баяу болады.
+
+#### torrc
+
+torrc параметрлерінің картасы.
+
+Толығырақ: [tor(1)](https://linux.die.net/man/1/tor).
+
+### Dial өрістері [#dial-fields]
+
+Толығырақ: [Dial өрістері](/configuration/shared/dial/).

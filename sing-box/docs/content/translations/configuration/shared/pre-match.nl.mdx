@@ -1,0 +1,88 @@
+---
+title: Voorafgaande regelcontrole (pre-match)
+---
+
+<Callout type="info" title="Wijzigingen in sing-box 1.14.0">
+
+- ⚠️ [route](#route)
+- ➕ [sniff](#sniff)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+
+</Callout>
+
+Pre-match is het matchen van regels dat plaatsvindt voordat de verbinding tot stand is gebracht.
+
+### Hoe het werkt [#how-it-works]
+
+Wanneer een L3-inbound (TUN, WireGuard of Tailscale) een verbindingsverzoek ontvangt, is de verbinding nog niet tot stand gebracht:
+voor TCP-verbindingen zijn nog geen verbindingsgegevens beschikbaar, terwijl voor UDP-verbindingen alleen het eerste pakket beschikbaar is.
+In deze fase voert sing-box de routeringsregels uit in pre-matchmodus.
+
+Als een regel overeenkomt met een actie die meer verbindingsgegevens nodig heeft dan beschikbaar zijn, stopt pre-match bij die regel.
+
+### Ondersteunde acties [#supported-actions]
+
+#### reject
+
+Weiger met TCP RST / ICMP unreachable.
+
+Zie [reject](/configuration/route/rule_action/#reject) voor meer informatie.
+
+#### route
+
+<Callout type="info" title="Wijzigingen in sing-box 1.14.0">
+
+Sinds sing-box 1.14.0 kunnen ook TCP- en UDP-verbindingen op L3 worden doorgestuurd;
+voorheen werden alleen ICMP-verbindingen ondersteund.
+
+</Callout>
+
+Stuur verbindingen op L3 rechtstreeks door naar de opgegeven outbound,
+zonder vertaling van L3 naar L4.
+
+Ondersteunde doelen:
+
+- ICMP-verbindingen: Direct- en Bridge-outbounds, en WireGuard-/Tailscale-endpoints.
+- TCP- en UDP-verbindingen: Bridge-outbounds, en WireGuard-/Tailscale-endpoints.
+
+Doorsturen op L3 geldt ook als geen enkele regel overeenkomt en de standaard-outbound een ondersteund
+doel is. Bij outboundgroepen wordt de momenteel geselecteerde outbound gebruikt.
+
+FakeIP-bestemmingen vereisen een `resolve`-actie die in pre-match wordt uitgevoerd,
+anders worden verbindingen geweigerd.
+
+Zie [route](/configuration/route/rule_action/#route) voor meer informatie.
+
+#### sniff
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Voor UDP-verbindingen wordt sniffing op het eerste pakket uitgevoerd en gaat het matchen van regels verder met de gesniffte metadata.
+
+Als sniffers meer gegevens nodig hebben (zoals een gefragmenteerde QUIC Client Hello), stopt pre-match bij die regel.
+
+Voor TCP-verbindingen stopt pre-match altijd bij die regel.
+
+Zie [sniff](/configuration/route/rule_action/#sniff) voor meer informatie.
+
+#### bypass
+
+<Callout type="info">
+
+Alleen ondersteund op Linux met `auto_redirect` ingeschakeld.
+
+</Callout>
+
+Omzeil sing-box en verbind rechtstreeks op kernelniveau.
+
+Als `outbound` niet is opgegeven, komt de regel alleen overeen in pre-match vanuit auto redirect
+en wordt deze in andere contexten overgeslagen.
+
+In alle andere contexten gedraagt bypass met `outbound` zich als de actie `route`.
+
+Zie [bypass](/configuration/route/rule_action/#bypass) voor meer informatie.

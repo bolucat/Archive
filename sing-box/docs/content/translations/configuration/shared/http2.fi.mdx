@@ -1,0 +1,43 @@
+---
+title: HTTP2-kentät
+---
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+### Rakenne [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### Kentät [#fields]
+
+#### idle_timeout
+
+Käyttämättömän yhteyden aikakatkaisu Go-kielen Duration-muodossa.
+
+#### keep_alive_period
+
+Keep alive -jakso Go-kielen Duration-muodossa.
+
+#### stream_receive_window
+
+HTTP2:n virtatason vuonohjauksen vastaanottoikkunan koko.
+
+Hyväksyy muistikoon muodon, esim. `"64 MB"`.
+
+#### connection_receive_window
+
+HTTP2:n yhteystason vuonohjauksen vastaanottoikkunan koko.
+
+Hyväksyy muistikoon muodon, esim. `"64 MB"`.
+
+#### max_concurrent_streams
+
+Samanaikaisten virtojen enimmäismäärä yhteyttä kohden.

@@ -1,0 +1,102 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+sing-box API سروس جاری sing-box انسٹنس کا مشاہدہ اور کنٹرول کرنے کے لیے ایک gRPC سرور ہے۔
+
+اس تک iOS، macOS اور Android کے لیے [sing-box گرافیکل کلائنٹس](/clients/) (ریموٹ کنٹرول فیچر کے ذریعے)،
+یا [sing-box ڈیش بورڈ](https://github.com/SagerNet/sing-box-dashboard) سے رسائی حاصل کی جا سکتی ہے۔
+
+سرور [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md) درخواستیں بھی قبول کرتا ہے۔
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // لسن فیلڈز
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // یا {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### لسن فیلڈز [#listen-fields]
+
+تفصیلات کے لیے [لسن فیلڈز](/configuration/shared/listen/) دیکھیں۔
+
+### فیلڈز [#fields]
+
+#### secret
+
+API کے لیے سیکرٹ۔
+
+کلائنٹس معیاری `authorization: Bearer <secret>` gRPC میٹا ڈیٹا ہیڈر کے ساتھ توثیق کرتے ہیں۔
+
+خالی ہونے پر توثیق غیر فعال ہوتی ہے۔
+
+#### access_control_allow_origin
+
+CORS مجاز اوریجنز، خالی ہونے پر `*` استعمال ہوگا۔
+
+#### access_control_allow_private_network
+
+نجی نیٹ ورک سے رسائی کی اجازت دیں۔
+
+#### dashboard
+
+ویب ڈیش بورڈ ڈاؤن لوڈ کیا جاتا ہے اور API لسنر پر `/dashboard/` پر پیش کیا جاتا ہے؛ دیگر براؤزر
+درخواستیں اس پر ری ڈائریکٹ کی جاتی ہیں۔
+
+<Callout type="info">
+
+آبجیکٹ کو بولین قدر (`{ "enabled": <bool> }` کے برابر)،
+یا اسٹرنگ پاتھ (`{ "enabled": true, "path": "<string>" }` کے برابر) سے تبدیل کیا جا سکتا ہے۔
+
+</Callout>
+
+##### enabled
+
+ڈیش بورڈ فعال کریں۔
+
+##### path
+
+وہ ڈائریکٹری جس میں ڈیش بورڈ فائلیں محفوظ کی جاتی ہیں۔
+
+ڈیفالٹ طور پر ورکنگ ڈائریکٹری میں `dashboard` استعمال ہوگا۔
+
+اگر ڈائریکٹری میں sing-box کی جانب سے ڈاؤن لوڈ نہ کی گئی فائلیں ہوں تو انہیں جوں کا توں پیش کیا جاتا ہے۔
+
+##### download_url
+
+ڈیش بورڈ آرکائیو (zip) کا ڈاؤن لوڈ URL۔
+
+ڈیفالٹ طور پر `https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip` استعمال ہوگا۔
+
+##### http_client
+
+ڈیش بورڈ ڈاؤن لوڈ کرنے کے لیے استعمال ہونے والا HTTP کلائنٹ۔
+
+تفصیلات کے لیے [HTTP کلائنٹ فیلڈز](/configuration/shared/http-client/) دیکھیں۔
+
+##### update_interval
+
+ڈیش بورڈ کا اپ ڈیٹ وقفہ۔
+
+ڈیفالٹ طور پر `1d` استعمال ہوگا۔
+
+#### tls
+
+TLS کنفیگریشن، [TLS](/configuration/shared/tls/#inbound) دیکھیں۔

@@ -1,0 +1,52 @@
+---
+title: Direct
+---
+
+<Callout type="info" title="Spremembe v različici sing-box 1.11.0">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+Odhodna povezava `direct` pošilja zahteve neposredno.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // Polja za povezovanje
+}
+```
+
+### Polja [#fields]
+
+#### override_address
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.11.0">
+
+Polja za preglasitev cilja so opuščena v različici sing-box 1.11.0 in bodo odstranjena v različici sing-box 1.13.0; glejte [Selitev](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Preglasi ciljni naslov povezave.
+
+#### override_port
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.11.0">
+
+Polja za preglasitev cilja so opuščena v različici sing-box 1.11.0 in bodo odstranjena v različici sing-box 1.13.0; glejte [Selitev](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Preglasi ciljna vrata povezave.
+
+### Polja za povezovanje [#dial-fields]
+
+Podrobnosti so v [Polja za povezovanje](/configuration/shared/dial/).

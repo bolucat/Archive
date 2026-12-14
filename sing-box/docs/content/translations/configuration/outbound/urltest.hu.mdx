@@ -1,0 +1,53 @@
+---
+title: URLTest
+---
+
+### Szerkezet [#structure]
+
+```json
+{
+  "type": "urltest",
+  "tag": "auto",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "url": "",
+  "interval": "",
+  "tolerance": 0,
+  "idle_timeout": "",
+  "interrupt_exist_connections": false
+}
+```
+
+### Mezők [#fields]
+
+#### outbounds
+
+**Kötelező**
+
+A tesztelendő outbound címkék listája.
+
+#### url
+
+A tesztelendő URL. Üres érték esetén `https://www.gstatic.com/generate_204`.
+
+#### interval
+
+A tesztelési időköz. Üres érték esetén `3m`.
+
+#### tolerance
+
+A tesztelési tűréshatár ezredmásodpercben. Üres érték esetén `50`.
+
+#### idle_timeout
+
+Az üresjárati időkorlát. Üres érték esetén `30m`.
+
+#### interrupt_exist_connections
+
+Meglévő kapcsolatok megszakítása a kiválasztott outbound megváltozásakor.
+
+Ez a beállítás csak a bejövő kapcsolatokra vonatkozik, a belső kapcsolatok mindig megszakításra kerülnek.

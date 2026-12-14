@@ -1,0 +1,772 @@
+---
+title: Tun
+---
+
+<Callout type="info" title="Promjene u verziji sing-box 1.15.0">
+
+- ➕ [multi_queue](#multi_queue)
+- ⏳ [stack](#stack)
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.14.0">
+
+- ➕ [include_mac_address](#include_mac_address)
+- ➕ [exclude_mac_address](#exclude_mac_address)
+- ➕ [dns_mode](#dns_mode)
+- ➕ [dns_address](#dns_address)
+- ➕ [netns](#netns)
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.13.3">
+
+- ⚠️ [strict_route](#strict_route)
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.13.0">
+
+- ➕ [auto_redirect_reset_mark](#auto_redirect_reset_mark)
+- ➕ [auto_redirect_nfqueue](#auto_redirect_nfqueue)
+- ➕ [exclude_mptcp](#exclude_mptcp)
+- ➕ [auto_redirect_iproute2_fallback_rule_index](#auto_redirect_iproute2_fallback_rule_index)
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.12.0">
+
+- ➕ [loopback_address](#loopback_address)
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.11.0">
+
+- 🗑️ [gso](#gso)
+- ⚠️ [route_address_set](#route_address_set)
+- ⚠️ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.10.0">
+
+- ➕ [address](#address)
+- ⏳ [inet4_address](#inet4_address)
+- ⏳ [inet6_address](#inet6_address)
+- ➕ [route_address](#route_address)
+- ⏳ [inet4_route_address](#inet4_route_address)
+- ⏳ [inet6_route_address](#inet6_route_address)
+- ➕ [route_exclude_address](#route_exclude_address)
+- ⏳ [inet4_route_exclude_address](#inet4_route_exclude_address)
+- ⏳ [inet6_route_exclude_address](#inet6_route_exclude_address)
+- ➕ [iproute2_table_index](#iproute2_table_index)
+- ➕ [iproute2_rule_index](#iproute2_rule_index)
+- ➕ [auto_redirect](#auto_redirect)
+- ➕ [auto_redirect_input_mark](#auto_redirect_input_mark)
+- ➕ [auto_redirect_output_mark](#auto_redirect_output_mark)
+- ➕ [route_address_set](#route_address_set)
+- ➕ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.9.0">
+
+- ➕ [platform.http_proxy.bypass_domain](#platformhttp_proxybypass_domain)
+- ➕ [platform.http_proxy.match_domain](#platformhttp_proxymatch_domain)
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.8.0">
+
+- ➕ [gso](#gso)
+- ⚠️ [stack](#stack)
+
+</Callout>
+
+<Callout type="info">
+
+Podržano samo na sustavima Linux, Windows i macOS.
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "tun",
+  "tag": "tun-in",
+  "interface_name": "tun0",
+  "netns": "",
+  "address": [
+    "172.18.0.1/30",
+    "fdfe:dcba:9876::1/126"
+  ],
+  "mtu": 9000,
+  "dns_mode": "hijack",
+  "dns_address": [
+    "172.18.0.2",
+    "fdfe:dcba:9876::2"
+  ],
+  "auto_route": true,
+  "iproute2_table_index": 2022,
+  "iproute2_rule_index": 9000,
+  "auto_redirect": true,
+  "auto_redirect_input_mark": "0x2023",
+  "auto_redirect_output_mark": "0x2024",
+  "auto_redirect_reset_mark": "0x2025",
+  "auto_redirect_nfqueue": 100,
+  "auto_redirect_iproute2_fallback_rule_index": 32768,
+  "exclude_mptcp": false,
+  "loopback_address": [
+    "10.7.0.1"
+  ],
+  "strict_route": true,
+  "route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1",
+    "::/1",
+    "8000::/1"
+  ],
+  "route_exclude_address": [
+    "192.168.0.0/16",
+    "fc00::/7"
+  ],
+  "route_address_set": [
+    "geoip-cloudflare"
+  ],
+  "route_exclude_address_set": [
+    "geoip-cn"
+  ],
+  "endpoint_independent_nat": false,
+
+  ... // Polja za UDP NAT
+
+  "multi_queue": false,
+  "include_interface": [
+    "lan0"
+  ],
+  "exclude_interface": [
+    "lan1"
+  ],
+  "include_uid": [
+    0
+  ],
+  "include_uid_range": [
+    "1000:99999"
+  ],
+  "exclude_uid": [
+    1000
+  ],
+  "exclude_uid_range": [
+    "1000:99999"
+  ],
+  "include_android_user": [
+    0,
+    10
+  ],
+  "include_package": [
+    "com.android.chrome"
+  ],
+  "exclude_package": [
+    "com.android.captiveportallogin"
+  ],
+  "include_mac_address": [
+    "00:11:22:33:44:55"
+  ],
+  "exclude_mac_address": [
+    "66:77:88:99:aa:bb"
+  ],
+  "platform": {
+    "http_proxy": {
+      "enabled": false,
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "bypass_domain": [],
+      "match_domain": []
+    }
+  },
+  // Zastarjelo
+  "stack": "system",
+  "gso": false,
+  "inet4_address": [
+    "172.19.0.1/30"
+  ],
+  "inet6_address": [
+    "fdfe:dcba:9876::1/126"
+  ],
+  "inet4_route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1"
+  ],
+  "inet6_route_address": [
+    "::/1",
+    "8000::/1"
+  ],
+  "inet4_route_exclude_address": [
+    "192.168.0.0/16"
+  ],
+  "inet6_route_exclude_address": [
+    "fc00::/7"
+  ]
+}
+```
+
+<Callout type="info">
+
+Možete izostaviti oznaku JSON polja `[]` kada sadržaj ima samo jednu stavku.
+
+</Callout>
+
+<Callout type="warn">
+
+Ako tun radi bez privilegija, adrese i MTU neće se automatski konfigurirati; provjerite jesu li postavke točne.
+
+</Callout>
+
+### Polja [#fields]
+
+#### interface_name
+
+Naziv virtualnog uređaja; automatski se odabire ako je prazno.
+
+#### netns
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+<Callout type="info">
+
+Podržano samo na Linuxu.
+
+</Callout>
+
+Stvara tun sučelje u navedenom mrežnom prostoru imena; navodi se naziv, putanja ili oznaka
+[mrežnog prostora imena](/configuration/network-namespace/).
+
+Kada je postavljeno, `auto_route` i `auto_redirect` rade unutar tog prostora imena i root ovlasti nisu
+potrebne ako je trenutni korisnik vlasnik prostora imena.
+
+U sukobu s `platform`.
+
+#### address
+
+IPv4 i IPv6 prefiks za tun sučelje.
+
+#### inet4_address
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.10.0">
+
+`inet4_address` je spojeno u `address` i bit će uklonjeno u verziji sing-box 1.12.0.
+
+</Callout>
+
+IPv4 prefiks za tun sučelje.
+
+#### inet6_address
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.10.0">
+
+`inet6_address` je spojeno u `address` i bit će uklonjeno u verziji sing-box 1.12.0.
+
+</Callout>
+
+IPv6 prefiks za tun sučelje.
+
+#### mtu
+
+Maksimalna jedinica prijenosa (MTU).
+
+#### dns_mode
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+Način obrade DNS-a na TUN sučelju.
+
+| Način | Opis |
+|---|---|
+| `disabled` | Ne konfigurira izvorni DNS i ne presreće DNS promet. |
+| `native` | Postavlja izvorni DNS sučelja platforme gdje je to moguće: DNS po sučelju na sustavu Windows i platformama Apple te `systemd-resolved` DNS sučelja na Linuxu. |
+| `hijack` | Isto kao `native`, uz dodatno presretanje porta 53 opisano u nastavku. |
+
+Zadano se koristi `hijack` kada je omogućeno [`auto_route`](#auto_route), u suprotnom se zadano koristi `disabled`.
+
+`hijack` dodaje sljedeće povrh načina `native`:
+
+*Na Linuxu*: DNS koji šalje sam domaćin na adrese na vlastitim sučeljima
+(kao što su `127.0.0.53` ili LAN IP adresa domaćina) ne presreće se.
+
+- Bez `auto_redirect`, promet na portu 53 prema izravno povezanim podmrežama
+  također se usmjerava kroz TUN. DNS koji šalju drugi uređaji na adrese na
+  sučeljima domaćina (kao što su LAN klijenti koji koriste LAN IP adresu mrežnog prolaza kao
+  svoj DNS poslužitelj) ne presreće se.
+- Uz `auto_redirect`, promet na portu 53 preusmjerava se na
+  [`dns_address`](#dns_address), uključujući DNS koji šalju drugi uređaji na
+  adrese na sučeljima domaćina.
+
+*Na sustavu Windows uz [`strict_route`](#strict_route)*: promet na portu 53 koji ide
+kroz sučelja različita od TUN-a blokira se.
+
+#### dns_address
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+Popis adresa DNS poslužitelja koje koristi [`dns_mode`](#dns_mode).
+
+Kada nije postavljeno, koristi se sljedeća adresa nakon prvog IPv4 i IPv6 unosa u
+[`address`](#address), a veze prema njoj obrađuju se kao
+akcija pravila usmjeravanja [`hijack-dns`](/configuration/route/rule_action/#hijack-dns).
+
+Kada je postavljeno, konfigurirajte pravilo usmjeravanja [`hijack-dns`](/configuration/route/rule_action/#hijack-dns)
+za obradu DNS prometa prema tim adresama.
+
+#### gso
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.11.0">
+
+GSO nema prednosti za scenarije transparentnog proxyja, zastario je, više ne radi i bit će uklonjen u verziji sing-box 1.12.0.
+
+</Callout>
+
+<Callout type="info">
+
+Podržano samo na Linuxu s omogućenim `auto_route`.
+
+</Callout>
+
+Omogućuje opće rasterećenje segmentacije (GSO).
+
+#### auto_route
+
+Postavlja zadanu rutu na Tun.
+
+<Callout type="info">
+
+Da biste izbjegli povratnu petlju prometa, postavite `route.auto_detect_interface` ili `route.default_interface` ili `outbound.bind_interface`.
+
+</Callout>
+
+<Callout type="info" title="Korištenje s Android VPN-om">
+
+Zadano VPN ima prednost pred tun sučeljem. Da bi tun išao kroz VPN, omogućite `route.override_android_vpn`.
+
+</Callout>
+
+<Callout type="info" title="Omogućite i auto_redirect">
+
+`auto_redirect` se uvijek preporučuje na Linuxu; pruža bolje usmjeravanje, veće performanse (bolje od tproxyja) i izbjegava sukobe između TUN-a i Docker bridge mreža.
+
+</Callout>
+
+#### iproute2_table_index
+
+Indeks Linux iproute2 tablice koji generira `auto_route`.
+
+Zadano se koristi `2022`.
+
+#### iproute2_rule_index
+
+Početni indeks Linux iproute2 pravila koji generira `auto_route`.
+
+Zadano se koristi `9000`.
+
+#### auto_redirect
+
+<Callout type="info">
+
+Podržano samo na Linuxu s omogućenim `auto_route`.
+
+</Callout>
+
+Poboljšava TUN usmjeravanje i performanse pomoću nftables.
+
+`auto_redirect` se uvijek preporučuje na Linuxu; pruža bolje usmjeravanje,
+veće performanse (bolje od tproxyja)
+i izbjegava sukobe između TUN-a i Docker bridge mreža.
+
+Predpodudaranje (pre-matching) zahtijeva podršku za nfqueue u jezgri (`nfnetlink_queue`).
+
+`auto_redirect` je u potpunosti podržan na Androidu putem root usluge grafičkog klijenta
+ili root ljuske, uključujući proslijeđeni promet (pristupna točka, ponavljač).
+
+`auto_redirect` također automatski umeće pravila kompatibilnosti
+u OpenWrt fw4 tablicu, tj.
+radit će na usmjerivačima bez ikakve dodatne konfiguracije.
+
+U sukobu s `route.default_mark` i `[dialOptions].routing_mark`.
+
+#### auto_redirect_input_mark
+
+Ulazna oznaka veze koju koristi `auto_redirect`.
+
+Zadano se koristi `0x2023` (`0x400000` na Androidu).
+
+#### auto_redirect_output_mark
+
+Izlazna oznaka veze koju koristi `auto_redirect`.
+
+Zadano se koristi `0x2024` (`0x200000` na Androidu).
+
+#### auto_redirect_reset_mark
+
+Oznaka ponovnog postavljanja veze koju koristi predpodudaranje opcije `auto_redirect`.
+
+Zadano se koristi `0x2025` (`0x600000` na Androidu).
+
+#### auto_redirect_nfqueue
+
+Broj NFQueue reda koji koristi predpodudaranje opcije `auto_redirect`.
+
+Zadano se koristi `100`.
+
+#### auto_redirect_iproute2_fallback_rule_index
+
+Indeks zamjenskog Linux iproute2 pravila koji generira `auto_redirect`.
+
+Ovo se pravilo provjerava nakon zadanih pravila sustava (32766: main, 32767: default),
+usmjeravajući promet u tablicu sing-box samo kada u tablicama sustava nije pronađena nijedna ruta.
+
+Zadano se koristi `32768`.
+
+#### exclude_mptcp
+
+<Callout type="info">
+
+Podržano samo na Linuxu s nftables i zahtijeva omogućene `auto_route` i `auto_redirect`.
+
+</Callout>
+
+MPTCP se ne može transparentno prosljeđivati putem proxyja zbog ograničenja protokola.
+
+Takav promet obično stvaraju Appleovi sustavi.
+
+Kada je omogućeno, MPTCP veze zaobilazit će sing-box i povezivati se izravno; u suprotnom će zadano biti odbijene radi izbjegavanja pogrešaka.
+
+#### loopback_address
+
+Povratne adrese uzrokuju da se TCP veze prema navedenoj adresi povezuju na izvorišnu adresu.
+
+Postavljanjem vrijednosti opcije na `10.7.0.1` postiže se isto ponašanje kao kod SideStore/StosVPN.
+
+Kada je omogućeno `auto_redirect`, isto ponašanje može se postići za LAN uređaje (ne samo lokalno) u ulozi mrežnog prolaza.
+
+#### strict_route
+
+Primjenjuje stroga pravila usmjeravanja kada je omogućeno `auto_route`:
+
+*Na Linuxu*:
+
+* Označava nepodržanu mrežu kao nedostižnu
+* Iz naslijeđenih razloga, kada nisu omogućeni ni `strict_route` ni `auto_redirect`, sav ICMP promet neće prolaziti kroz TUN.
+* Kada je omogućeno `auto_redirect`, `strict_route` utječe i na `SO_BINDTODEVICE` promet:
+    * Omogućeno: `SO_BINDTODEVICE` promet preusmjerava se kroz sing-box.
+    * Onemogućeno: `SO_BINDTODEVICE` promet zaobilazi sing-box.
+
+*Na sustavu Windows*:
+
+* Označava nepodržanu mrežu kao nedostižnu
+* Sprječava curenje DNS-a uzrokovano
+  [uobičajenim višesučeljnim DNS razrješavanjem sustava Windows](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd197552%28v%3Dws.10%29)
+
+U određenim situacijama može spriječiti ispravan rad nekih Windows aplikacija (kao što je VirtualBox).
+
+#### route_address
+
+Koristi prilagođene rute umjesto zadanih kada je omogućeno `auto_route`.
+
+#### inet4_route_address
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.10.0">
+
+`inet4_route_address` je zastarjelo i bit će uklonjeno u verziji sing-box 1.12.0; umjesto toga koristite [route_address](#route_address).
+
+</Callout>
+
+Koristi prilagođene rute umjesto zadanih kada je omogućeno `auto_route`.
+
+#### inet6_route_address
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.10.0">
+
+`inet6_route_address` je zastarjelo i bit će uklonjeno u verziji sing-box 1.12.0; umjesto toga koristite [route_address](#route_address).
+
+</Callout>
+
+Koristi prilagođene rute umjesto zadanih kada je omogućeno `auto_route`.
+
+#### route_exclude_address
+
+Isključuje prilagođene rute kada je omogućeno `auto_route`.
+
+#### inet4_route_exclude_address
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.10.0">
+
+`inet4_route_exclude_address` je zastarjelo i bit će uklonjeno u verziji sing-box 1.12.0; umjesto toga koristite [route_exclude_address](#route_exclude_address).
+
+</Callout>
+
+Isključuje prilagođene rute kada je omogućeno `auto_route`.
+
+#### inet6_route_exclude_address
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.10.0">
+
+`inet6_route_exclude_address` je zastarjelo i bit će uklonjeno u verziji sing-box 1.12.0; umjesto toga koristite [route_exclude_address](#route_exclude_address).
+
+</Callout>
+
+Isključuje prilagođene rute kada je omogućeno `auto_route`.
+
+#### route_address_set
+
+<Tabs items={["S omogućenim auto_redirect", "Bez omogućenog auto_redirect"]}>
+<Tab value="S omogućenim auto_redirect">
+
+<Callout type="info">
+
+Podržano samo na Linuxu i zahtijeva omogućene `auto_route` i `auto_redirect`.
+
+</Callout>
+
+Podudara pravila odredišnih IP CIDR adresa u navedenim skupovima pravila tijekom predpodudaranja.
+Nepodudarni promet zaobilazit će rute sing-boxa.
+
+U sukobu s `route.default_mark` i `[dialOptions].routing_mark`.
+
+</Tab>
+<Tab value="Bez omogućenog auto_redirect">
+
+Dodaje pravila odredišnih IP CIDR adresa u navedenim skupovima pravila u rute, što je ekvivalentno dodavanju u `route_address`.
+Nepodudarni promet zaobilazit će rute sing-boxa.
+
+Imajte na umu da **ne radi u grafičkim klijentima za Android i Apple**
+jer oni ne mogu obraditi velik broj ruta,
+ali inače radi ispravno u svim klijentima naredbenog retka te u grafičkim klijentima za Linux i Windows.
+
+</Tab>
+</Tabs>
+
+#### route_exclude_address_set
+
+<Tabs items={["S omogućenim auto_redirect", "Bez omogućenog auto_redirect"]}>
+<Tab value="S omogućenim auto_redirect">
+
+<Callout type="info">
+
+Podržano samo na Linuxu i zahtijeva omogućene `auto_route` i `auto_redirect`.
+
+</Callout>
+
+Podudara pravila odredišnih IP CIDR adresa u navedenim skupovima pravila tijekom predpodudaranja.
+Podudarni promet zaobilazit će rute sing-boxa.
+
+</Tab>
+<Tab value="Bez omogućenog auto_redirect">
+
+Dodaje pravila odredišnih IP CIDR adresa u navedenim skupovima pravila u rute, što je ekvivalentno dodavanju u `route_exclude_address`.
+Podudarni promet zaobilazit će rute sing-boxa.
+
+Imajte na umu da **ne radi u grafičkim klijentima za Android i Apple**
+jer oni ne mogu obraditi velik broj ruta,
+ali inače radi ispravno u svim klijentima naredbenog retka te u grafičkim klijentima za Linux i Windows.
+
+</Tab>
+</Tabs>
+
+#### endpoint_independent_nat
+
+Ova opcija nema učinka i može se ukloniti iz konfiguracije.
+
+Od verzije sing-box 1.14.0 koristite [Polja za UDP NAT](/configuration/shared/udp-nat/)
+za prilagodbu ponašanja mapiranja i filtriranja.
+
+#### stack
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.15.0">
+
+`stack` je zastarjelo i bit će uklonjeno u verziji sing-box 1.17.0.
+Uklonite opciju `stack` kako biste koristili vlastiti TCP/IP stog biblioteke sing-tun.
+Pogledajte [Migracija](/migration/#migrate-tun-stack).
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.15.0">
+
+Od verzije 1.15.0, sing-tun koristi vlastiti TCP/IP stog sa znatnim poboljšanjima u odnosu na sve prethodne
+implementacije u vršnim performansama, energetskoj učinkovitosti i potrošnji memorije.
+
+⚠️ Oznaka izgradnje `with_gvisor` ([oznake izgradnje](/installation/build-from-source/#build-tags)) više nije zadano uključena;
+konfiguriranje `gvisor` ili `mixed` bez nje izaziva upozorenje o zastarjelosti i vraća se na vlastiti TCP/IP stog biblioteke sing-tun.
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.8.0">
+
+🗑️ Naslijeđeni LWIP stog je zastario i uklonjen.
+
+</Callout>
+
+TCP/IP stog.
+
+| Stog | Opis |
+|---|---|
+| `system` | Izvodi pretvorbu L3 u L4 pomoću mrežnog stoga sustava |
+| `gvisor` | Izvodi pretvorbu L3 u L4 pomoću virtualnog mrežnog stoga [gVisor](https://github.com/google/gvisor) |
+| `mixed` | Mješoviti `system` TCP stog i `gvisor` UDP stog |
+
+#### multi_queue
+
+<Callout type="info">
+
+Podržano samo na Linuxu i zahtijeva vlastiti TCP/IP stog biblioteke sing-tun.
+
+</Callout>
+
+Omogućuje podršku za više redova na temelju `IFF_MULTI_QUEUE`, omogućujući skaliranje propusnosti s brojem CPU jezgri.
+
+#### include_interface
+
+<Callout type="info">
+
+Pravila sučelja podržana su samo na Linuxu i zahtijevaju `auto_route`.
+
+</Callout>
+
+Ograničava sučelja u ruti. Zadano nije ograničeno.
+
+U sukobu s `exclude_interface`.
+
+#### exclude_interface
+
+<Callout type="warn">
+
+Kada je omogućeno `strict_route`, povratni promet prema isključenim sučeljima neće biti automatski isključen, pa dodajte i njih (primjer: `br-lan` i `pppoe-wan`).
+
+</Callout>
+
+Isključuje sučelja iz rute.
+
+U sukobu s `include_interface`.
+
+#### include_uid
+
+<Callout type="info">
+
+UID pravila podržana su samo na Linuxu i zahtijevaju `auto_route`.
+
+</Callout>
+
+Ograničava korisnike u ruti. Zadano nije ograničeno.
+
+#### include_uid_range
+
+Ograničava korisnike u ruti, ali unutar raspona.
+
+#### exclude_uid
+
+Isključuje korisnike iz rute.
+
+#### exclude_uid_range
+
+Isključuje korisnike iz rute, ali unutar raspona.
+
+#### include_android_user
+
+<Callout type="info">
+
+Pravila za korisnike i pakete sustava Android podržana su samo na Androidu i zahtijevaju `auto_route`.
+
+</Callout>
+
+Ograničava Android korisnike u ruti.
+
+| Uobičajeni korisnik | ID |
+|---|---|
+| Glavni | 0 |
+| Radni profil | 10 |
+
+#### include_package
+
+Ograničava Android pakete u ruti.
+
+#### exclude_package
+
+Isključuje Android pakete iz rute.
+
+#### include_mac_address
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+<Callout type="info">
+
+Podržano samo na Linuxu s omogućenim `auto_route` i `auto_redirect`.
+
+</Callout>
+
+Ograničava MAC adrese u ruti. Zadano nije ograničeno.
+
+U sukobu s `exclude_mac_address`.
+
+#### exclude_mac_address
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+<Callout type="info">
+
+Podržano samo na Linuxu s omogućenim `auto_route` i `auto_redirect`.
+
+</Callout>
+
+Isključuje MAC adrese iz rute.
+
+U sukobu s `include_mac_address`.
+
+#### platform
+
+Postavke specifične za platformu koje pružaju klijentske aplikacije.
+
+#### platform.http_proxy
+
+Postavke sistemskog HTTP proxyja.
+
+#### platform.http_proxy.enabled
+
+Omogućuje sistemski HTTP proxy.
+
+#### platform.http_proxy.server
+
+**Obavezno**
+
+Adresa poslužitelja HTTP proxyja.
+
+#### platform.http_proxy.server_port
+
+**Obavezno**
+
+Port poslužitelja HTTP proxyja.
+
+#### platform.http_proxy.bypass_domain
+
+<Callout type="info">
+
+Na platformama Apple stavke `bypass_domain` podudaraju **sufikse** naziva glavnih računala.
+
+</Callout>
+
+Nazivi glavnih računala koji zaobilaze HTTP proxy.
+
+#### platform.http_proxy.match_domain
+
+<Callout type="info">
+
+Podržano samo u grafičkim klijentima na platformama Apple.
+
+</Callout>
+
+Nazivi glavnih računala koji koriste HTTP proxy.
+
+### Polja za UDP NAT [#udp-nat-fields]
+
+Pojedinosti potražite u [Polja za UDP NAT](/configuration/shared/udp-nat/).

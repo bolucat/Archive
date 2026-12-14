@@ -1,0 +1,1655 @@
+---
+title: ವಲಸೆ
+---
+
+## 1.15.0
+
+### TUN ಸ್ಟ್ಯಾಕ್ ವಲಸೆ ಮಾಡಿ [#migrate-tun-stack]
+
+1.15.0 ರಿಂದ, sing-tun ತನ್ನದೇ ಆದ TCP/IP ಸ್ಟ್ಯಾಕ್ ಅನ್ನು ಬಳಸುತ್ತದೆ, ಇದು ಗರಿಷ್ಠ ಕಾರ್ಯಕ್ಷಮತೆ, ಶಕ್ತಿ ದಕ್ಷತೆ ಮತ್ತು ಮೆಮೊರಿ ಬಳಕೆಯಲ್ಲಿ ಹಿಂದಿನ ಎಲ್ಲಾ ಅನುಷ್ಠಾನಗಳಿಗಿಂತ ಗಣನೀಯ ಸುಧಾರಣೆಗಳನ್ನು ಹೊಂದಿದೆ.
+ಇದನ್ನು ಬಳಸಲು `stack` ಆಯ್ಕೆಯನ್ನು ತೆಗೆದುಹಾಕಿ.
+
+`stack` ಆಯ್ಕೆಯನ್ನು sing-box 1.15.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು sing-box 1.17.0 ನಲ್ಲಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ.
+
+`with_gvisor` [ಬಿಲ್ಡ್ ಟ್ಯಾಗ್](/installation/build-from-source/#build-tags) ಇನ್ನು ಮುಂದೆ ಡೀಫಾಲ್ಟ್ ಆಗಿ ಒಳಗೊಂಡಿಲ್ಲ;
+ಅದು ಇಲ್ಲದೆ `gvisor` ಅಥವಾ `mixed` ಕಾನ್ಫಿಗರ್ ಮಾಡುವುದರಿಂದ ಅಸಮ್ಮತಿ ಎಚ್ಚರಿಕೆ ಉಂಟಾಗುತ್ತದೆ ಮತ್ತು sing-tun ನ ಸ್ವಂತ TCP/IP ಸ್ಟ್ಯಾಕ್‌ಗೆ ಫಾಲ್‌ಬ್ಯಾಕ್ ಆಗುತ್ತದೆ.
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ವಲಸೆ ಮಾಡಲಾಗಿದೆ"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"],
+      "stack": "system"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ವಲಸೆ ಮಾಡಲಾಗಿದೆ">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.14.0
+
+### macOS ಸ್ಟ್ಯಾಂಡ್‌ಅಲೋನ್ ಕ್ಲೈಂಟ್ ಡೇಟಾ ವಲಸೆ ಮಾಡಿ [#migrate-the-macos-standalone-client-data]
+
+Apple ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಕ್ಲೈಂಟ್‌ಗಳು ಹೊಸ Apple ಡೆವಲಪರ್ ಖಾತೆಗೆ ವಲಸೆ ಹೋಗಿವೆ, ಆದ್ದರಿಂದ macOS ಸ್ಟ್ಯಾಂಡ್‌ಅಲೋನ್ ಕ್ಲೈಂಟ್ ಹೊಸ ಅಪ್ಲಿಕೇಶನ್ ಆಗಿದೆ, ಮತ್ತು ಪ್ರೊಫೈಲ್‌ಗಳು ಹಾಗೂ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಆನುವಂಶಿಕವಾಗಿ ಪಡೆಯಲಾಗುವುದಿಲ್ಲ.
+
+sing-box 1.14.0-rc.2 ಅಥವಾ ನಂತರದ ಆವೃತ್ತಿಯನ್ನು ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು, ಈ ಕೆಳಗಿನ ಆಜ್ಞೆಗಳನ್ನು ಬಳಸಿ ಅವುಗಳನ್ನು ವಲಸೆ ಮಾಡಬಹುದು:
+
+```bash
+mv ~/Library/Group\ Containers/287TTNZF8L.io.nekohasekai.sfavt \
+  ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+```
+
+ನೀವು ಈಗಾಗಲೇ ಈ ಆಜ್ಞೆಯ ಹಿಂದಿನ ಆವೃತ್ತಿಯನ್ನು ಬಳಸಿ ವಲಸೆ ಮಾಡಿದ್ದರೆ ಮತ್ತು ಪ್ರಾರಂಭದಲ್ಲಿ ಅನುಮತಿ ಪ್ರಾಂಪ್ಟ್ ಕಾಣಿಸಿಕೊಂಡರೆ, ಈ ಕೆಳಗಿನ ಆಜ್ಞೆಗಳನ್ನು ಚಲಾಯಿಸಿ ಮತ್ತು ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ಮರುಪ್ರಾರಂಭಿಸಿ:
+
+```bash
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+tccutil reset All io.nekohasekai.sfamt.standalone
+```
+
+### ಇನ್‌ಲೈನ್ ACME ಅನ್ನು ಪ್ರಮಾಣಪತ್ರ ಪೂರೈಕೆದಾರರಿಗೆ ವಲಸೆ ಮಾಡಿ [#migrate-inline-acme-to-certificate-provider]
+
+TLS ನಲ್ಲಿನ ಇನ್‌ಲೈನ್ ACME ಆಯ್ಕೆಗಳನ್ನು ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ಪ್ರಮಾಣಪತ್ರ ಪೂರೈಕೆದಾರರಿಂದ ಬದಲಾಯಿಸಬಹುದು.
+
+ಹೆಚ್ಚಿನ `tls.acme` ಕ್ಷೇತ್ರಗಳನ್ನು ಬದಲಾಯಿಸದೆ ACME ಪ್ರಮಾಣಪತ್ರ ಪೂರೈಕೆದಾರರಿಗೆ ಸ್ಥಳಾಂತರಿಸಬಹುದು.
+sing-box 1.14.0 ನಲ್ಲಿ ಹೊಸದಾಗಿ ಸೇರಿಸಲಾದ ಕ್ಷೇತ್ರಗಳಿಗಾಗಿ [ACME](/configuration/shared/certificate-provider/acme/) ನೋಡಿ.
+
+<Callout type="info" title="ಉಲ್ಲೇಖಗಳು">
+
+[TLS](/configuration/shared/tls/#certificate_provider) /
+[ಪ್ರಮಾಣಪತ್ರ ಪೂರೈಕೆದಾರ](/configuration/shared/certificate-provider/)
+
+</Callout>
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಇನ್‌ಲೈನ್", "ಹಂಚಿದ"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "acme": {
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ಇನ್‌ಲೈನ್">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": {
+          "type": "acme",
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ಹಂಚಿದ">
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "acme",
+      "tag": "my-cert",
+      "domain": ["example.com"],
+      "email": "admin@example.com"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": "my-cert"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+### ವಿಳಾಸ ಫಿಲ್ಟರ್ ಕ್ಷೇತ್ರಗಳನ್ನು ಪ್ರತಿಕ್ರಿಯೆ ಹೊಂದಾಣಿಕೆಗೆ ವಲಸೆ ಮಾಡಿ [#migrate-address-filter-fields-to-response-matching]
+
+DNS ನಿಯಮಗಳಲ್ಲಿನ ಲೆಗಸಿ ವಿಳಾಸ ಫಿಲ್ಟರ್ ಕ್ಷೇತ್ರಗಳು (`match_response` ಇಲ್ಲದೆ `ip_cidr`, `ip_is_private`), ಜೊತೆಗೆ ಲೆಗಸಿ `rule_set_ip_cidr_accept_empty` DNS ನಿಯಮ ಐಟಂ ಅನ್ನು ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ. DNS ನಿಯಮಗಳು sing-box 1.14.0 ನಲ್ಲಿ ಸೇರಿಸಲಾದ `evaluate`, `match_response` ಅಥವಾ `ip_version` ನಂತಹ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ಬಳಸಿದಾಗ, `match_response` ಇಲ್ಲದೆ ಕೇವಲ `ip_cidr` ಐಟಂಗಳನ್ನು ಮಾತ್ರ ಹೊಂದಿರುವ ನಿಯಮ ಸೆಟ್ ಅನ್ನು (ಉದಾಹರಣೆಗೆ, GeoIP ನಿಯಮ ಸೆಟ್) ಉಲ್ಲೇಖಿಸುವ DNS ನಿಯಮವನ್ನು ಸಹ ಪ್ರಾರಂಭದಲ್ಲಿ ತಿರಸ್ಕರಿಸಲಾಗುತ್ತದೆ.
+
+sing-box 1.14.0 ನಲ್ಲಿ, DNS ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಪಡೆಯಲು [`evaluate`](/configuration/dns/rule_action/#evaluate) ಕ್ರಿಯೆಯನ್ನು ಬಳಸಿ, ನಂತರ `match_response` ಜೊತೆಗೆ ಅದರ ವಿರುದ್ಧ ಸ್ಪಷ್ಟವಾಗಿ ಹೊಂದಿಸಿ.
+
+<Callout type="info" title="ಉಲ್ಲೇಖಗಳು">
+
+[DNS ನಿಯಮ](/configuration/dns/rule/) /
+[DNS ನಿಯಮ ಕ್ರಿಯೆ](/configuration/dns/rule_action/#evaluate)
+
+</Callout>
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "action": "evaluate",
+        "server": "remote"
+      },
+      {
+        "match_response": true,
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### ಸ್ವತಂತ್ರ DNS ಕ್ಯಾಶ್ ವಲಸೆ ಮಾಡಿ [#migrate-independent-dns-cache]
+
+`independent_cache` ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ, ಆ ಕ್ಷೇತ್ರವನ್ನು ತೆಗೆದುಹಾಕಿ.
+
+<Callout type="info" title="ಉಲ್ಲೇಖಗಳು">
+
+[DNS](/configuration/dns/)
+
+</Callout>
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "dns": {
+    "independent_cache": true
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "dns": {}
+}
+```
+
+</Tab>
+</Tabs>
+
+### store_rdrc ವಲಸೆ ಮಾಡಿ [#migrate-store_rdrc]
+
+`store_rdrc` ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ಇದನ್ನು `store_dns` ನಿಂದ ಬದಲಾಯಿಸಬಹುದು, ಇದು ಪೂರ್ಣ DNS ಕ್ಯಾಶ್ ಅನ್ನು ಕ್ಯಾಶ್ ಫೈಲ್‌ನಲ್ಲಿ ಉಳಿಸುತ್ತದೆ.
+
+<Callout type="info" title="ಉಲ್ಲೇಖಗಳು">
+
+[ಕ್ಯಾಶ್ ಫೈಲ್](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_dns": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### DNS ನಿಯಮಗಳಲ್ಲಿ ip_version ಮತ್ತು query_type ವರ್ತನೆ ಬದಲಾವಣೆಗಳು [#ip_version-and-query_type-behavior-changes-in-dns-rules]
+
+sing-box 1.14.0 ನಲ್ಲಿ, DNS ನಿಯಮಗಳಲ್ಲಿನ [`ip_version`](/configuration/dns/rule/#ip_version) ಮತ್ತು [`query_type`](/configuration/dns/rule/#query_type), ಜೊತೆಗೆ ಉಲ್ಲೇಖಿಸಿದ ನಿಯಮ ಸೆಟ್‌ಗಳಲ್ಲಿನ [`query_type`](/configuration/rule-set/headless-rule/#query_type) ನ ವರ್ತನೆಯು ಎರಡು ರೀತಿಯಲ್ಲಿ ಬದಲಾಗುತ್ತದೆ.
+
+ಮೊದಲನೆಯದಾಗಿ, `server` ಹೊಂದಿಸದ [`resolve`](/configuration/route/rule_action/#resolve) ರೂಟ್ ನಿಯಮ ಕ್ರಿಯೆಯಂತಹ ನಿರ್ದಿಷ್ಟ DNS ಸರ್ವರ್ ಅನ್ನು ಗುರಿಯಾಗಿಸದ ಆಂತರಿಕ ಡೊಮೇನ್ ರೆಸಲ್ಯೂಶನ್‌ನಿಂದ DNS ನಿಯಮವು ಹೊಂದಿಕೆಯಾದಾಗಲೂ ಈ ಕ್ಷೇತ್ರಗಳು ಈಗ ಪರಿಣಾಮ ಬೀರುತ್ತವೆ.
+
+ಎರಡನೆಯದಾಗಿ, DNS ನಿಯಮದಲ್ಲಿ `ip_version` ಅಥವಾ `query_type` ಹೊಂದಿಸುವುದು, ಅಥವಾ `query_type` ಹೊಂದಿರುವ ನಿಯಮ ಸೆಟ್ ಅನ್ನು ಉಲ್ಲೇಖಿಸುವುದು, ಅದೇ DNS ಕಾನ್ಫಿಗರೇಶನ್‌ನಲ್ಲಿ DNS ನಿಯಮಗಳಲ್ಲಿನ ಲೆಗಸಿ ವಿಳಾಸ ಫಿಲ್ಟರ್ ಕ್ಷೇತ್ರಗಳು, ಲೆಗಸಿ `strategy` DNS ನಿಯಮ ಕ್ರಿಯೆ ಆಯ್ಕೆ, ಅಥವಾ ಲೆಗಸಿ `rule_set_ip_cidr_accept_empty` DNS ನಿಯಮ ಐಟಂ ಜೊತೆಗೆ ಇನ್ನು ಮುಂದೆ ಹೊಂದಾಣಿಕೆಯಾಗುವುದಿಲ್ಲ. ಅಂತಹ ಕಾನ್ಫಿಗರೇಶನ್ ಅನ್ನು ಪ್ರಾರಂಭದಲ್ಲಿ ತಿರಸ್ಕರಿಸಲಾಗುತ್ತದೆ. ಈ ಕ್ಷೇತ್ರಗಳನ್ನು ವಿಳಾಸ-ಆಧಾರಿತ ಫಿಲ್ಟರಿಂಗ್‌ನೊಂದಿಗೆ ಸಂಯೋಜಿಸಲು, [`evaluate`](/configuration/dns/rule_action/#evaluate) ಕ್ರಿಯೆ ಮತ್ತು [`match_response`](/configuration/dns/rule/#match_response) ಮೂಲಕ ಪ್ರತಿಕ್ರಿಯೆ ಹೊಂದಾಣಿಕೆಗೆ ವಲಸೆ ಮಾಡಿ, [ವಿಳಾಸ ಫಿಲ್ಟರ್ ಕ್ಷೇತ್ರಗಳನ್ನು ಪ್ರತಿಕ್ರಿಯೆ ಹೊಂದಾಣಿಕೆಗೆ ವಲಸೆ ಮಾಡಿ](#migrate-address-filter-fields-to-response-matching) ನೋಡಿ.
+
+<Callout type="info" title="ಉಲ್ಲೇಖಗಳು">
+
+[DNS ನಿಯಮ](/configuration/dns/rule/) /
+[ಹೆಡ್‌ಲೆಸ್ ನಿಯಮ](/configuration/rule-set/headless-rule/) /
+[ರೂಟ್ ನಿಯಮ ಕ್ರಿಯೆ](/configuration/route/rule_action/#resolve)
+
+</Callout>
+
+## 1.12.0
+
+### ಹೊಸ DNS ಸರ್ವರ್ ಫಾರ್ಮ್ಯಾಟ್‌ಗಳಿಗೆ ವಲಸೆ ಮಾಡಿ [#migrate-to-new-dns-server-formats]
+
+ಉತ್ತಮ ಕಾರ್ಯಕ್ಷಮತೆ ಮತ್ತು ಸ್ಕೇಲಬಿಲಿಟಿಗಾಗಿ DNS ಸರ್ವರ್‌ಗಳನ್ನು ಮರುರಚಿಸಲಾಗಿದೆ.
+
+<Callout type="info" title="ಉಲ್ಲೇಖಗಳು">
+
+[DNS ಸರ್ವರ್](/configuration/dns/server/) /
+[ಲೆಗಸಿ DNS ಸರ್ವರ್](/configuration/dns/server/legacy/)
+
+</Callout>
+
+<Tabs items={["ಸ್ಥಳೀಯ", "TCP", "UDP", "TLS", "HTTPS", "QUIC", "HTTP3", "DHCP", "FakeIP", "RCode", "ಡೊಮೇನ್ ವಿಳಾಸವಿರುವ ಸರ್ವರ್‌ಗಳು", "ತಂತ್ರವಿರುವ ಸರ್ವರ್‌ಗಳು", "ಕ್ಲೈಂಟ್ ಸಬ್‌ನೆಟ್ ಇರುವ ಸರ್ವರ್‌ಗಳು"]}>
+<Tab value="ಸ್ಥಳೀಯ">
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TCP">
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tcp://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tcp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="UDP">
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TLS">
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tls://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTPS">
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="QUIC">
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "quic://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "quic",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTP3">
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "h3://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DHCP">
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "dhcp://auto"
+      },
+      {
+        "address": "dhcp://en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+      },
+      {
+        "type": "dhcp",
+        "interface": "en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="FakeIP">
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "address": "fakeip",
+        "tag": "fakeip"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ],
+    "fakeip": {
+      "enabled": true,
+      "inet4_range": "198.18.0.0/15",
+      "inet6_range": "2001:2::/48"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "fakeip",
+        "tag": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="RCode">
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "rcode://refused"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "domain": [
+          "example.com"
+        ],
+        // ಇತರ ನಿಯಮಗಳು
+
+        "action": "predefined",
+        "rcode": "REFUSED"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="ಡೊಮೇನ್ ವಿಳಾಸವಿರುವ ಸರ್ವರ್‌ಗಳು">
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://dns.google/dns-query",
+        "address_resolver": "google"
+      },
+      {
+        "tag": "google",
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "dns.google",
+        "domain_resolver": "google"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="ತಂತ್ರವಿರುವ ಸರ್ವರ್‌ಗಳು">
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1",
+        "strategy": "ipv4_only"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "strategy": "ipv4_only"
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="ಕ್ಲೈಂಟ್ ಸಬ್‌ನೆಟ್ ಇರುವ ಸರ್ವರ್‌ಗಳು">
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### ಔಟ್‌ಬೌಂಡ್ DNS ನಿಯಮ ಐಟಂಗಳನ್ನು ಡೊಮೇನ್ ರಿಸಾಲ್ವರ್‌ಗೆ ವಲಸೆ ಮಾಡಿ [#migrate-outbound-dns-rule-items-to-domain-resolver]
+
+ಲೆಗಸಿ ಔಟ್‌ಬೌಂಡ್ DNS ನಿಯಮಗಳನ್ನು ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ಹೊಸ ಡೊಮೇನ್ ರಿಸಾಲ್ವರ್ ಆಯ್ಕೆಗಳಿಂದ ಬದಲಾಯಿಸಬಹುದು.
+
+<Callout type="info" title="ಉಲ್ಲೇಖಗಳು">
+
+[DNS ನಿಯಮ](/configuration/dns/rule/#outbound) /
+[ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/#domain_resolver) /
+[ರೂಟ್](/configuration/route/#default_domain_resolver)
+
+</Callout>
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local",
+        "tag": "local"
+      }
+    ],
+    "rules": [
+      {
+        "outbound": "any",
+        "server": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "rewrite_ttl": 60,
+        "client_subnet": "1.1.1.1"
+      },
+      // ಅಥವಾ "domain_resolver": "local",
+    }
+  ],
+
+  // ಅಥವಾ
+
+  "route": {
+    "default_domain_resolver": {
+      "server": "local",
+      "rewrite_ttl": 60,
+      "client_subnet": "1.1.1.1"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### ಔಟ್‌ಬೌಂಡ್ ಡೊಮೇನ್ ತಂತ್ರ ಆಯ್ಕೆಯನ್ನು ಡೊಮೇನ್ ರಿಸಾಲ್ವರ್‌ಗೆ ವಲಸೆ ಮಾಡಿ [#migrate-outbound-domain-strategy-option-to-domain-resolver]
+
+<Callout type="info" title="ಉಲ್ಲೇಖಗಳು">
+
+[ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/#domain_strategy)
+
+</Callout>
+
+ಡಯಲ್ ಕ್ಷೇತ್ರಗಳಲ್ಲಿನ `domain_strategy` ಆಯ್ಕೆಯನ್ನು ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ಹೊಸ ಡೊಮೇನ್ ರಿಸಾಲ್ವರ್ ಆಯ್ಕೆಯಿಂದ ಬದಲಾಯಿಸಬಹುದು.
+
+sing-box 1.12 ನಲ್ಲಿ ಪರಿಚಯಿಸಲಾದ ಕೆಲವು ಹೊಸ DNS ಸರ್ವರ್‌ಗಳು ಡಯಲ್ ಕ್ಷೇತ್ರಗಳನ್ನು ಬಳಸುವುದರಿಂದ, `domain_strategy` ಎಂಬುದು ಲೆಗಸಿ DNS ಸರ್ವರ್‌ಗಳಲ್ಲಿನ ಅದೇ ವೈಶಿಷ್ಟ್ಯವಾಗಿದೆ ಎಂದು ಕೆಲವರು ತಪ್ಪಾಗಿ ನಂಬುತ್ತಾರೆ ಎಂಬುದನ್ನು ಗಮನಿಸಿ.
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_strategy": "prefer_ipv4",
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+ {
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "strategy": "prefer_ipv4"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.11.0
+
+### ಲೆಗಸಿ ವಿಶೇಷ ಔಟ್‌ಬೌಂಡ್‌ಗಳನ್ನು ನಿಯಮ ಕ್ರಿಯೆಗಳಿಗೆ ವಲಸೆ ಮಾಡಿ [#migrate-legacy-special-outbounds-to-rule-actions]
+
+ಲೆಗಸಿ ವಿಶೇಷ ಔಟ್‌ಬೌಂಡ್‌ಗಳನ್ನು ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ನಿಯಮ ಕ್ರಿಯೆಗಳಿಂದ ಬದಲಾಯಿಸಬಹುದು.
+
+<Callout type="info" title="ಉಲ್ಲೇಖಗಳು">
+
+[ನಿಯಮ ಕ್ರಿಯೆ](/configuration/route/rule_action/) / 
+[Block](/configuration/outbound/block/) / 
+[DNS](/configuration/outbound/dns/)
+
+</Callout>
+
+<Tabs items={["Block", "DNS"]}>
+<Tab value="Block">
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "block",
+      "tag": "block"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "outbound": "block"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "action": "reject"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DNS">
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "inbound": [
+    {
+      ...,
+
+      "sniff": true
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "dns",
+      "type": "dns"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "protocol": "dns",
+        "outbound": "dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### ಲೆಗಸಿ ಇನ್‌ಬೌಂಡ್ ಕ್ಷೇತ್ರಗಳನ್ನು ನಿಯಮ ಕ್ರಿಯೆಗಳಿಗೆ ವಲಸೆ ಮಾಡಿ [#migrate-legacy-inbound-fields-to-rule-actions]
+
+ಇನ್‌ಬೌಂಡ್ ಕ್ಷೇತ್ರಗಳನ್ನು ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ನಿಯಮ ಕ್ರಿಯೆಗಳಿಂದ ಬದಲಾಯಿಸಬಹುದು.
+
+<Callout type="info" title="ಉಲ್ಲೇಖಗಳು">
+
+[ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/listen/) /
+[ನಿಯಮ](/configuration/route/rule/) / 
+[ನಿಯಮ ಕ್ರಿಯೆ](/configuration/route/rule_action/) / 
+[DNS ನಿಯಮ](/configuration/dns/rule/) / 
+[DNS ನಿಯಮ ಕ್ರಿಯೆ](/configuration/dns/rule_action/)
+
+</Callout>
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "sniff": true,
+      "sniff_timeout": "1s",
+      "domain_strategy": "prefer_ipv4"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "in"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": "in",
+        "action": "resolve",
+        "strategy": "prefer_ipv4"
+      },
+      {
+        "inbound": "in",
+        "action": "sniff",
+        "timeout": "1s"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### ಗಮ್ಯಸ್ಥಾನ ಓವರ್‌ರೈಡ್ ಕ್ಷೇತ್ರಗಳನ್ನು ರೂಟ್ ಆಯ್ಕೆಗಳಿಗೆ ವಲಸೆ ಮಾಡಿ [#migrate-destination-override-fields-to-route-options]
+
+ನೇರ ಔಟ್‌ಬೌಂಡ್‌ನಲ್ಲಿನ ಗಮ್ಯಸ್ಥಾನ ಓವರ್‌ರೈಡ್ ಕ್ಷೇತ್ರಗಳನ್ನು ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ರೂಟ್ ಆಯ್ಕೆಗಳಿಂದ ಬದಲಾಯಿಸಬಹುದು.
+
+<Callout type="info" title="ಉಲ್ಲೇಖಗಳು">
+
+[ನಿಯಮ ಕ್ರಿಯೆ](/configuration/route/rule_action/) /
+[ನೇರ](/configuration/outbound/direct/)
+
+</Callout>
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "override_address": "1.1.1.1",
+      "override_port": 443
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "route-options", // ಅಥವಾ route
+        "override_address": "1.1.1.1",
+        "override_port": 443
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### WireGuard ಔಟ್‌ಬೌಂಡ್ ಅನ್ನು ಎಂಡ್‌ಪಾಯಿಂಟ್‌ಗೆ ವಲಸೆ ಮಾಡಿ [#migrate-wireguard-outbound-to-endpoint]
+
+WireGuard ಔಟ್‌ಬೌಂಡ್ ಅನ್ನು ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು ಎಂಡ್‌ಪಾಯಿಂಟ್‌ನಿಂದ ಬದಲಾಯಿಸಬಹುದು.
+
+<Callout type="info" title="ಉಲ್ಲೇಖಗಳು">
+
+[ಎಂಡ್‌ಪಾಯಿಂಟ್](/configuration/endpoint/) /
+[WireGuard ಎಂಡ್‌ಪಾಯಿಂಟ್](/configuration/endpoint/wireguard/) /
+[WireGuard ಔಟ್‌ಬೌಂಡ್](/configuration/outbound/wireguard/)
+
+</Callout>
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "wireguard",
+      "tag": "wg-out",
+
+      "server": "127.0.0.1",
+      "server_port": 10001,
+      "system_interface": true,
+      "gso": true,
+      "interface_name": "wg0",
+      "local_address": [
+        "10.0.0.1/32"
+      ],
+      "private_key": "<private_key>",
+      "peer_public_key": "<peer_public_key>",
+      "pre_shared_key": "<pre_shared_key>",
+      "reserved": [0, 0, 0],
+      "mtu": 1408
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "wireguard",
+      "tag": "wg-ep",
+      "system": true,
+      "name": "wg0",
+      "mtu": 1408,
+      "address": [
+        "10.0.0.2/32"
+      ],
+      "private_key": "<private_key>",
+      "listen_port": 10000,
+      "peers": [
+        {
+          "address": "127.0.0.1",
+          "port": 10001,
+          "public_key": "<peer_public_key>",
+          "pre_shared_key": "<pre_shared_key>",
+          "allowed_ips": [
+            "0.0.0.0/0"
+          ],
+          "persistent_keepalive_interval": 30,
+          "reserved": [0, 0, 0]
+        }
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.10.0
+
+### TUN ವಿಳಾಸ ಕ್ಷೇತ್ರಗಳನ್ನು ವಿಲೀನಗೊಳಿಸಲಾಗಿದೆ [#tun-address-fields-are-merged]
+
+`inet4_address` ಮತ್ತು `inet6_address` ಅನ್ನು `address` ನಲ್ಲಿ ವಿಲೀನಗೊಳಿಸಲಾಗಿದೆ,
+`inet4_route_address` ಮತ್ತು `inet6_route_address` ಅನ್ನು `route_address` ನಲ್ಲಿ ವಿಲೀನಗೊಳಿಸಲಾಗಿದೆ,
+`inet4_route_exclude_address` ಮತ್ತು `inet6_route_exclude_address` ಅನ್ನು `route_exclude_address` ನಲ್ಲಿ ವಿಲೀನಗೊಳಿಸಲಾಗಿದೆ.
+
+<Callout type="info" title="ಉಲ್ಲೇಖಗಳು">
+
+[TUN](/configuration/inbound/tun/)
+
+</Callout>
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "inet4_address": "172.19.0.1/30",
+      "inet6_address": "fdfe:dcba:9876::1/126",
+      "inet4_route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1"
+      ],
+      "inet6_route_address": [
+        "::/1",
+        "8000::/1"
+      ],
+      "inet4_route_exclude_address": [
+        "192.168.0.0/16"
+      ],
+      "inet6_route_exclude_address": [
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1",
+        "::/1",
+        "8000::/1"
+      ],
+      "route_exclude_address": [
+        "192.168.0.0/16",
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.9.5
+
+### Apple ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಕ್ಲೈಂಟ್‌ಗಳಲ್ಲಿ Bundle Identifier ನವೀಕರಣಗಳು [#bundle-identifier-updates-in-apple-platform-clients]
+
+ನಮ್ಮ ಹಳೆಯ Apple ಡೆವಲಪರ್ ಖಾತೆಯೊಂದಿಗಿನ ಸಮಸ್ಯೆಗಳಿಂದಾಗಿ, sing-box ಅಪ್ಲಿಕೇಶನ್‌ಗಳನ್ನು ಮರು-ಪಟ್ಟಿ ಮಾಡಲು ನಾವು Bundle Identifiers ಅನ್ನು ಮಾತ್ರ ಬದಲಾಯಿಸಬಹುದು, ಅಂದರೆ ಡೇಟಾವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಆನುವಂಶಿಕವಾಗಿ ಪಡೆಯಲಾಗುವುದಿಲ್ಲ.
+
+iOS ಗಾಗಿ, ನೀವು ನಿಮ್ಮ ಹಳೆಯ ಡೇಟಾವನ್ನು ನೀವೇ ಬ್ಯಾಕಪ್ ಮಾಡಬೇಕು (ನಿಮಗೆ ಇನ್ನೂ ಅದಕ್ಕೆ ಪ್ರವೇಶವಿದ್ದರೆ);  
+tvOS ಗಾಗಿ, ನೀವು ನಿಮ್ಮ iPhone ಅಥವಾ iPad ನಿಂದ ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ಮರು-ಆಮದು ಮಾಡಬೇಕು ಅಥವಾ ಹಸ್ತಚಾಲಿತವಾಗಿ ರಚಿಸಬೇಕು;  
+macOS ಗಾಗಿ, ಈ ಕೆಳಗಿನ ಆಜ್ಞೆಯನ್ನು ಬಳಸಿ ನೀವು ಡೇಟಾ ಫೋಲ್ಡರ್ ಅನ್ನು ವಲಸೆ ಮಾಡಬಹುದು:
+
+```bash
+cd ~/Library/Group\ Containers && \ 
+  mv group.io.nekohasekai.sfa group.io.nekohasekai.sfavt
+```
+
+## 1.9.0
+
+### `domain_suffix` ವರ್ತನೆ ನವೀಕರಣ [#domain_suffix-behavior-update]
+
+sing-box 1.9.0 ಗಿಂತ ಮೊದಲು, `domain_suffix` ಅಕ್ಷರಶಃ ಪ್ರತ್ಯಯಗಳನ್ನು ಹೊಂದಿಸುತ್ತಿತ್ತು.
+
+sing-box 1.9.0 `domain_suffix` ನ ವರ್ತನೆಯನ್ನು ಮಾರ್ಪಡಿಸುತ್ತದೆ: ನಿಯಮ ಮೌಲ್ಯವು `.` ನಿಂದ ಪ್ರಾರಂಭವಾದರೆ, ವರ್ತನೆ ಬದಲಾಗುವುದಿಲ್ಲ, ಇಲ್ಲದಿದ್ದರೆ ಅದು ಬದಲಿಗೆ `(domain|.+\.domain)` ಅನ್ನು ಹೊಂದಿಸುತ್ತದೆ.
+
+### Windows ನಲ್ಲಿ `process_path` ಫಾರ್ಮ್ಯಾಟ್ ನವೀಕರಣ [#process_path-format-update-on-windows]
+
+sing-box ನ `process_path` ನಿಯಮವನ್ನು Clash ನಿಂದ ಆನುವಂಶಿಕವಾಗಿ ಪಡೆಯಲಾಗಿದೆ, ಮೂಲ ಕೋಡ್ ಸ್ಥಳೀಯ ಸಿಸ್ಟಮ್‌ನ ಮಾರ್ಗ ಫಾರ್ಮ್ಯಾಟ್ ಅನ್ನು (ಉದಾ. `\Device\HarddiskVolume1\folder\program.exe`) ಬಳಸುತ್ತದೆ, ಆದರೆ ಸಾಧನವು ಬಹು ಡಿಸ್ಕ್‌ಗಳನ್ನು ಹೊಂದಿರುವಾಗ, HarddiskVolume ಕ್ರಮಸಂಖ್ಯೆ ಸ್ಥಿರವಾಗಿರುವುದಿಲ್ಲ.
+
+sing-box 1.9.0 QueryFullProcessImageNameW ಅನ್ನು Win32 ಮಾರ್ಗವನ್ನು (`C:\folder\program.exe` ನಂತಹವು) ಔಟ್‌ಪುಟ್ ಮಾಡುವಂತೆ ಮಾಡುತ್ತದೆ, ಇದು Windows ನಲ್ಲಿ ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ `process_path` ಬಳಕೆಯ ಸಂದರ್ಭಗಳಿಗೆ ಅಡ್ಡಿಪಡಿಸುತ್ತದೆ.
+
+## 1.8.0
+
+### Clash API ನಿಂದ ಕ್ಯಾಶ್ ಫೈಲ್ ಅನ್ನು ಸ್ವತಂತ್ರ ಆಯ್ಕೆಗಳಿಗೆ ವಲಸೆ ಮಾಡಿ [#migrate-cache-file-from-clash-api-to-independent-options]
+
+<Callout type="info" title="ಉಲ್ಲೇಖಗಳು">
+
+[Clash API](/configuration/experimental/clash-api/) / 
+[ಕ್ಯಾಶ್ ಫೈಲ್](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "experimental": {
+    "clash_api": {
+      "cache_file": "cache.db", // ಡೀಫಾಲ್ಟ್ ಮೌಲ್ಯ
+      "cahce_id": "my_profile2",
+      "store_mode": true,
+      "store_selected": true,
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "experimental"  : {
+    "cache_file": {
+      "enabled": true,
+      "path": "cache.db", // ಡೀಫಾಲ್ಟ್ ಮೌಲ್ಯ
+      "cache_id": "my_profile2",
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### GeoIP ಅನ್ನು ನಿಯಮ ಸೆಟ್‌ಗಳಿಗೆ ವಲಸೆ ಮಾಡಿ [#migrate-geoip-to-rule-sets]
+
+<Callout type="info" title="ಉಲ್ಲೇಖಗಳು">
+
+[GeoIP](/configuration/route/geoip/) / 
+[ರೂಟ್](/configuration/route/) / 
+[ರೂಟ್ ನಿಯಮ](/configuration/route/rule/) / 
+[DNS ನಿಯಮ](/configuration/dns/rule/) / 
+[ನಿಯಮ ಸೆಟ್](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+`sing-box geoip` ಆಜ್ಞೆಗಳು ಕಸ್ಟಮ್ GeoIP ಅನ್ನು ನಿಯಮ ಸೆಟ್‌ಗಳಾಗಿ ಪರಿವರ್ತಿಸಲು ನಿಮಗೆ ಸಹಾಯ ಮಾಡುತ್ತವೆ.
+
+</Callout>
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geoip": "private",
+        "outbound": "direct"
+      },
+      {
+        "geoip": "cn",
+        "outbound": "direct"
+      },
+      {
+        "source_geoip": "cn",
+        "outbound": "block"
+      }
+    ],
+    "geoip": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-cn",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-us",
+        "rule_set_ipcidr_match_source": true,
+        "outbound": "block"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geoip-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs",
+        "download_detour": "proxy"
+      },
+      {
+        "tag": "geoip-us",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-us.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // ನಿಯಮ ಸೆಟ್‌ನ ಕ್ಯಾಶ್ ಉಳಿಸಲು ಅಗತ್ಯವಿದೆ
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Geosite ಅನ್ನು ನಿಯಮ ಸೆಟ್‌ಗಳಿಗೆ ವಲಸೆ ಮಾಡಿ [#migrate-geosite-to-rule-sets]
+
+<Callout type="info" title="ಉಲ್ಲೇಖಗಳು">
+
+[Geosite](/configuration/route/geosite/) / 
+[ರೂಟ್](/configuration/route/) / 
+[ರೂಟ್ ನಿಯಮ](/configuration/route/rule/) / 
+[DNS ನಿಯಮ](/configuration/dns/rule/) / 
+[ನಿಯಮ ಸೆಟ್](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+`sing-box geosite` ಆಜ್ಞೆಗಳು ಕಸ್ಟಮ್ Geosite ಅನ್ನು ನಿಯಮ ಸೆಟ್‌ಗಳಾಗಿ ಪರಿವರ್ತಿಸಲು ನಿಮಗೆ ಸಹಾಯ ಮಾಡುತ್ತವೆ.
+
+</Callout>
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ಹೊಸದು"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geosite": "cn",
+        "outbound": "direct"
+      }
+    ],
+    "geosite": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="ಹೊಸದು">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "rule_set": "geosite-cn",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geosite-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // ನಿಯಮ ಸೆಟ್‌ನ ಕ್ಯಾಶ್ ಉಳಿಸಲು ಅಗತ್ಯವಿದೆ
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>

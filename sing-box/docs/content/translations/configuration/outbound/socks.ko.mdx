@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+`socks` 아웃바운드는 socks4/socks4a/socks5 클라이언트입니다.
+
+### 구조
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // 다이얼 필드
+}
+```
+
+### 필드
+
+#### server
+
+**필수**
+
+서버 주소입니다.
+
+#### server_port
+
+**필수**
+
+서버 포트입니다.
+
+#### version
+
+SOCKS 버전으로, `4`, `4a`, `5` 중 하나입니다.
+
+기본적으로 SOCKS5가 사용됩니다.
+
+#### username
+
+SOCKS 사용자 이름입니다.
+
+#### password
+
+SOCKS5 비밀번호입니다.
+
+#### network
+
+활성화할 네트워크입니다.
+
+`tcp` 또는 `udp` 중 하나입니다.
+
+기본적으로 둘 다 활성화됩니다.
+
+#### udp_over_tcp
+
+UDP over TCP 프로토콜 설정입니다.
+
+자세한 내용은 [UDP Over TCP](/configuration/shared/udp-over-tcp/)를 참조하세요.
+
+### 다이얼 필드
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/)를 참조하세요.

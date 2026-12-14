@@ -1,0 +1,69 @@
+---
+title: USB/IP ಸರ್ವರ್
+---
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+USB/IP ಸರ್ವರ್ ಸೇವೆಯು [USB/IP ಕ್ಲೈಂಟ್](/configuration/service/usbip-client/) ಅಥವಾ ಪ್ರಮಾಣಿತ USB/IP ಕ್ಲೈಂಟ್ ಮೂಲಕ ಆಮದು ಮಾಡಿಕೊಳ್ಳಲು ಸ್ಥಳೀಯ USB ಸಾಧನಗಳನ್ನು [USB/IP](https://usbip.sourceforge.net/) ಮೂಲಕ ರಫ್ತು ಮಾಡುತ್ತದೆ.
+
+Linux, Windows ಮತ್ತು macOS ನಲ್ಲಿ ಲಭ್ಯವಿದೆ (macOS ಗೆ CGO ಜೊತೆಗೆ ಬಿಲ್ಡ್ ಅಗತ್ಯವಿದೆ, ಮತ್ತು ಸಾಧನಗಳನ್ನು ರಫ್ತು ಮಾಡಲು System Integrity Protection ಅನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸುವ ಅಗತ್ಯವಿದೆ). iOS ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ.
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "usbip-server",
+
+  ... // ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು
+
+  "provider": "",
+  "devices": []
+}
+```
+
+### ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು [#listen-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/listen/) ನೋಡಿ.
+
+`listen_port` ಡೀಫಾಲ್ಟ್ ಆಗಿ `3240`.
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### provider
+
+ಸಾಧನ ಮೂಲ ಪೂರೈಕೆದಾರ.
+
+- `default`: `devices` ಗೆ ಹೊಂದಿಕೆಯಾಗುವ ಸ್ಥಳೀಯ ಸಾಧನಗಳನ್ನು ರಫ್ತು ಮಾಡುತ್ತದೆ. ಡೀಫಾಲ್ಟ್ ಮೌಲ್ಯ.
+- `dynamic`: ಕಾನ್ಫಿಗರೇಶನ್‌ನಿಂದ ಬದಲಿಗೆ ರನ್‌ಟೈಮ್‌ನಲ್ಲಿ [sing-box API](/configuration/service/api/) ಕ್ಲೈಂಟ್ ಮೂಲಕ ಸಾಧನಗಳನ್ನು ಒದಗಿಸಲಾಗುತ್ತದೆ, ಬೆಂಬಲಿತ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್‌ಗಳಲ್ಲಿ: [macOS](/clients/apple/) ಮತ್ತು [Android](/clients/android/) ನಲ್ಲಿನ sing-box ಗ್ರಾಫಿಕಲ್ ಕ್ಲೈಂಟ್‌ಗಳು, ಮತ್ತು [sing-box ಡ್ಯಾಶ್‌ಬೋರ್ಡ್](https://github.com/SagerNet/sing-box-dashboard) ಹೊಂದಿರುವ Chromium-ಆಧಾರಿತ ಬ್ರೌಸರ್‌ಗಳು.
+
+<Callout type="info">
+
+`default` ಪೂರೈಕೆದಾರರು Linux, Windows ಮತ್ತು macOS ನಲ್ಲಿ CLI ಮೂಲಕ ನೇರವಾಗಿ ಚಲಾಯಿಸಿದಾಗ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ ಮತ್ತು ಹೆಚ್ಚಿನ ವಿಶೇಷಾಧಿಕಾರಗಳ ಅಗತ್ಯವಿದೆ.
+
+</Callout>
+
+#### devices
+
+`default` ಪೂರೈಕೆದಾರರೊಂದಿಗೆ **ಅಗತ್ಯವಿದೆ**.
+
+ಯಾವ ಸ್ಥಳೀಯ USB ಸಾಧನಗಳನ್ನು ರಫ್ತು ಮಾಡಬೇಕು ಎಂಬುದನ್ನು ಆಯ್ಕೆ ಮಾಡುವ ಸಾಧನ ಹೊಂದಾಣಿಕೆಗಳ ಪಟ್ಟಿ.
+
+ಆಬ್ಜೆಕ್ಟ್ ಫಾರ್ಮ್ಯಾಟ್:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+ಆಬ್ಜೆಕ್ಟ್ ಕ್ಷೇತ್ರಗಳು:
+
+- `bus_id`: USB ಬಸ್ ID, ಉದಾ. `1-2`.
+- `vendor_id`: USB ಮಾರಾಟಗಾರರ ID, ಸಂಖ್ಯೆಯಾಗಿ.
+- `product_id`: USB ಉತ್ಪನ್ನ ID, ಸಂಖ್ಯೆಯಾಗಿ.
+- `serial`: ಸಾಧನದ ಕ್ರಮಸಂಖ್ಯೆ.
+
+ಒಂದು ಆಬ್ಜೆಕ್ಟ್ ಒಳಗೆ, ನಿರ್ದಿಷ್ಟಪಡಿಸಿದ ಎಲ್ಲಾ ಕ್ಷೇತ್ರಗಳು ಹೊಂದಿಕೆಯಾಗಬೇಕು; ಬಹು ಆಬ್ಜೆಕ್ಟ್‌ಗಳನ್ನು ಒಕ್ಕೂಟವಾಗಿ ಸಂಯೋಜಿಸಲಾಗುತ್ತದೆ. ಕನಿಷ್ಠ ಒಂದು ಕ್ಷೇತ್ರ ಅಗತ್ಯವಿದೆ.

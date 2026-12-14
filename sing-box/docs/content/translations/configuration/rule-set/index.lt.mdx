@@ -1,0 +1,181 @@
+---
+title: Taisyklių rinkinys
+---
+
+<Callout type="info" title="Pakeitimai sing-box 1.14.0 versijoje">
+
+- ➕ [http_client](#http_client)
+- ⏳ [download_detour](#download_detour)
+- ⚠️ [tag](#tag)
+- ➕ [initial_path](#initial_path)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.10.0 versijoje">
+
+➕ `type: inline`
+
+</Callout>
+
+### Struktūra [#structure]
+
+<Tabs items={["Įterptasis", "Vietinis failas", "Nuotolinis failas"]}>
+<Tab value="Įterptasis">
+
+```json
+{
+  "type": "inline", // neprivaloma
+  "tag": "",
+  "rules": []
+}
+```
+
+</Tab>
+<Tab value="Vietinis failas">
+
+```json
+{
+  "type": "local",
+  "tag": "", // arba []
+  "format": "source", // arba binary
+  "path": ""
+}
+```
+
+</Tab>
+<Tab value="Nuotolinis failas">
+
+<Callout type="info">
+
+Nuotolinis taisyklių rinkinys bus saugomas podėlyje, jei įjungta `experimental.cache_file.enabled`.
+
+</Callout>
+
+```json
+{
+  "type": "remote",
+  "tag": "", // arba []
+  "format": "source", // arba binary
+  "url": "",
+  "initial_path": "",
+  "http_client": "", // arba {}
+  "update_interval": "",
+
+  // Pasenę
+
+  "download_detour": ""
+}
+```
+
+</Tab>
+</Tabs>
+
+### Laukai [#fields]
+
+#### type
+
+**Privaloma**
+
+Taisyklių rinkinio tipas: `local` arba `remote`.
+
+#### tag
+
+**Privaloma**
+
+Taisyklių rinkinio žymė.
+
+<Callout type="info" title="Nuo sing-box 1.14.0">
+
+`tag` taip pat priima žymių sąrašą, kad vienu metu būtų galima apibrėžti kelis taisyklių rinkinius su tomis pačiomis parinktimis.
+
+Vietos rezervavimo ženklas `{tag}` laukuose `path`, `url` arba `initial_path` pakeičiamas kiekviena žyme
+ir yra privalomas nustačius kelias žymes.
+
+Kelios žymės nesuderinamos su `type: inline`.
+
+</Callout>
+
+### Įterptieji laukai [#inline-fields]
+
+#### rules
+
+**Privaloma**
+
+[Taisyklių be antraštės](/configuration/rule-set/headless-rule/) sąrašas.
+
+### Vietiniai arba nuotoliniai laukai [#local-or-remote-fields]
+
+#### format
+
+**Privaloma**
+
+Taisyklių rinkinio failo formatas: `source` arba `binary`.
+
+Neprivaloma, kai `path` arba `url` naudoja `json` arba `srs` plėtinį.
+
+### Vietiniai laukai [#local-fields]
+
+#### path
+
+**Privaloma**
+
+<Callout type="info">
+
+Bus automatiškai įkeltas iš naujo, jei failas pakeistas.
+
+</Callout>
+
+Taisyklių rinkinio failo kelias.
+
+### Nuotoliniai laukai [#remote-fields]
+
+#### url
+
+**Privaloma**
+
+Taisyklių rinkinio atsisiuntimo URL.
+
+#### initial_path
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Pradinio taisyklių rinkinio turinio failo kelias.
+
+Naudojamas paleidžiant, kai nėra podėlyje išsaugoto taisyklių rinkinio.
+
+#### http_client
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+HTTP klientas taisyklių rinkiniui atsisiųsti.
+
+Išsamiau žr. [HTTP kliento laukai](/configuration/shared/http-client/).
+
+Jei tuščia, naudojamas numatytasis HTTP klientas: nurodytas
+[`default_http_client`](/configuration/route/#default_http_client), arba pirmasis aukščiausio lygio
+`http_clients` įrašas, kai `default_http_client` yra tuščias.
+
+<Callout type="error" title="Numanomas numatytasis nustatymas nebenaudotinas nuo sing-box 1.14.0">
+
+Kai nesukonfigūruotas nei `http_clients`, nei `default_http_client`, naudojamas numanomas HTTP
+klientas, jungiantis per numatytąjį išeinantįjį ryšį. Šis numanomas numatytasis veikimas yra
+nebenaudotinas nuo sing-box 1.14.0 ir bus pašalintas sing-box 1.16.0 versijoje; vietoj to apibrėžkite
+`http_clients`.
+
+</Callout>
+
+#### update_interval
+
+Taisyklių rinkinio atnaujinimo intervalas.
+
+Jei tuščias, bus naudojama `1d`.
+
+#### download_detour
+
+<Callout type="error" title="Nenaudotina nuo sing-box 1.14.0">
+
+`download_detour` nebenaudotinas nuo sing-box 1.14.0 ir bus pašalintas sing-box 1.16.0 versijoje; vietoj to naudokite `http_client`.
+
+</Callout>
+
+Išeinančiojo ryšio žymė taisyklių rinkiniui atsisiųsti.

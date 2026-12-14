@@ -1,0 +1,127 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 4,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "obfs_mode": "",
+  "obfs_host": "",
+
+  ... // Pola wybierania
+}
+```
+
+### Struktura wersji 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 6,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "mode": "",
+
+  ... // Pola wybierania
+}
+```
+
+### Pola [#fields]
+
+#### server
+
+**Wymagane**
+
+Adres serwera.
+
+#### server_port
+
+**Wymagane**
+
+Port serwera.
+
+#### version
+
+**Wymagane**
+
+Wersja protokołu Snell, jedna z `4` `6`.
+
+Wersja `4` obsługuje zaciemnianie HTTP (`obfs_mode` / `obfs_host`); wersja `6`
+zastępuje je kształtowaniem ruchu (`mode`) i wymaga `psk` o długości od 12 do 255
+bajtów.
+
+<Callout type="info">
+
+Ponieważ celowo nie obsługujemy trybu proxy QUIC w Snell v5, protokół przewodowy v5
+jest w praktyce identyczny z v4, dlatego nie udostępniamy osobnego serwera v4 ani klienta v5.
+
+</Callout>
+
+#### psk
+
+**Wymagane**
+
+Klucz współdzielony.
+
+#### userkey
+
+Klucz użytkownika, używany do uwierzytelniania na serwerze wielu użytkowników.
+
+#### reuse
+
+Włącza ponowne użycie połączeń (polecenie `CONNECT` w Snell v2).
+
+#### network
+
+Włączona sieć
+
+Jedno z `tcp` `udp`.
+
+Domyślnie włączone są oba.
+
+#### obfs_mode
+
+**Tylko wersja 4**
+
+Tryb zaciemniania HTTP, jeden z `none` `http`.
+
+Domyślnie używany jest `none`.
+
+#### obfs_host
+
+**Tylko wersja 4**
+
+Nagłówek HTTP `Host` wysyłany, gdy `obfs_mode` ma wartość `http`.
+
+Domyślnie używany jest `bing.com`.
+
+#### mode
+
+**Tylko wersja 6**
+
+Tryb kształtowania ruchu, jeden z `default` `unshaped` `unsafe-raw`.
+
+Domyślnie używany jest `default`.
+
+### Pola wybierania [#dial-fields]
+
+Szczegóły w sekcji [Pola wybierania](/configuration/shared/dial/).

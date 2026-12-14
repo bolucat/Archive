@@ -1,0 +1,56 @@
+---
+title: V2Ray API
+---
+
+<Callout type="info">
+
+V2Ray API ei kuulu oletuskäännökseen, katso [Asennus](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Rakenne [#structure]
+
+```json
+{
+  "listen": "127.0.0.1:8080",
+  "stats": {
+    "enabled": true,
+    "inbounds": [
+      "socks-in"
+    ],
+    "outbounds": [
+      "proxy",
+      "direct"
+    ],
+    "users": [
+      "sekai"
+    ]
+  }
+}
+```
+
+### Kentät [#fields]
+
+#### listen
+
+gRPC API:n kuunteluosoite. V2Ray API on poissa käytöstä, jos kenttä on tyhjä.
+
+#### stats
+
+Liikennetilastopalvelun asetukset.
+
+#### stats.enabled
+
+Ota tilastopalvelu käyttöön.
+
+#### stats.inbounds
+
+Luettelo inboundeista, joiden liikenne lasketaan.
+
+#### stats.outbounds
+
+Luettelo outboundeista, joiden liikenne lasketaan.
+
+#### stats.users
+
+Luettelo käyttäjistä, joiden liikenne lasketaan.

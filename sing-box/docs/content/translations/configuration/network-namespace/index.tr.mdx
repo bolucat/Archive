@@ -1,0 +1,41 @@
+---
+title: Ağ Ad Alanı
+---
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+<Callout type="info">
+
+Yalnızca Linux’ta desteklenir.
+
+</Callout>
+
+Ağ ad alanları, gelen ve giden bağlantıların ayrı bir Linux ağ ad alanı içinde çalışmasını sağlar; [tun](/configuration/inbound/tun/#netns), [Listen alanları](/configuration/shared/listen/#netns) ve [Dial alanları](/configuration/shared/dial/#netns) üzerinden etiketle başvurulur.
+
+### Yapı [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+Ağ ad alanının türü; varsayılan olarak `default` kullanılır.
+
+| Tür       | Biçim                                                       |
+|-----------|-------------------------------------------------------------|
+| `default` | [Varsayılan](/configuration/network-namespace/default/)     |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/)        |
+
+#### tag
+
+**Zorunlu**
+
+Ağ ad alanının etiketi.

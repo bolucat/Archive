@@ -1,0 +1,103 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Tjänsten sing-box API är en gRPC-server för att övervaka och styra den körande sing-box-instansen.
+
+Den kan nås av de [grafiska sing-box-klienterna](/clients/) för iOS, macOS och
+Android (via funktionen Fjärrkontroll) eller
+[sing-box dashboard](https://github.com/SagerNet/sing-box-dashboard).
+
+Servern tar även emot [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md)-förfrågningar.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // Listen-fält
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // eller {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### Listen-fält [#listen-fields]
+
+Se [Listen-fält](/configuration/shared/listen/) för mer information.
+
+### Fält [#fields]
+
+#### secret
+
+Hemlighet för API:et.
+
+Klienter autentiserar med standardhuvudet `authorization: Bearer <secret>` i gRPC-metadata.
+
+Om fältet är tomt är autentisering inaktiverad.
+
+#### access_control_allow_origin
+
+Tillåtna CORS-ursprung; `*` används om fältet är tomt.
+
+#### access_control_allow_private_network
+
+Tillåt åtkomst från privat nätverk.
+
+#### dashboard
+
+Webbinstrumentpanel som hämtas och serveras via API-lyssnaren på `/dashboard/`; andra
+webbläsarförfrågningar omdirigeras dit.
+
+<Callout type="info">
+
+Objektet kan ersättas med ett booleskt värde (motsvarar `{ "enabled": <bool> }`),
+eller med en strängsökväg (motsvarar `{ "enabled": true, "path": "<string>" }`).
+
+</Callout>
+
+##### enabled
+
+Aktivera instrumentpanelen.
+
+##### path
+
+Katalog där instrumentpanelens filer lagras.
+
+`dashboard` i arbetskatalogen används som standard.
+
+Om katalogen innehåller filer som inte har hämtats av sing-box serveras de som de är.
+
+##### download_url
+
+Hämtnings-URL för instrumentpanelens arkiv (zip).
+
+`https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip` används som standard.
+
+##### http_client
+
+HTTP-klient som används för att hämta instrumentpanelen.
+
+Se [HTTP-klientfält](/configuration/shared/http-client/) för mer information.
+
+##### update_interval
+
+Uppdateringsintervall för instrumentpanelen.
+
+`1d` används som standard.
+
+#### tls
+
+TLS-konfiguration, se [TLS](/configuration/shared/tls/#inbound).

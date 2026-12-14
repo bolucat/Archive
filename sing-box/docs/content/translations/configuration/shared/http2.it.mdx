@@ -1,0 +1,43 @@
+---
+title: Campi HTTP2
+---
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+### Struttura [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### Campi [#fields]
+
+#### idle_timeout
+
+Timeout delle connessioni inattive, nel formato Duration di golang.
+
+#### keep_alive_period
+
+Periodo di keep alive, nel formato Duration di golang.
+
+#### stream_receive_window
+
+Dimensione della finestra di ricezione del controllo di flusso HTTP2 a livello di stream.
+
+Accetta il formato delle dimensioni di memoria, ad es. `"64 MB"`.
+
+#### connection_receive_window
+
+Dimensione della finestra di ricezione del controllo di flusso HTTP2 a livello di connessione.
+
+Accetta il formato delle dimensioni di memoria, ad es. `"64 MB"`.
+
+#### max_concurrent_streams
+
+Numero massimo di stream simultanei per connessione.

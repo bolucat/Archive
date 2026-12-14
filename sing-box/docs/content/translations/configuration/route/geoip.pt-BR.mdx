@@ -1,0 +1,43 @@
+---
+title: GeoIP
+---
+
+<Callout type="error" title="Removido no sing-box 1.12.0">
+
+O GeoIP foi descontinuado no sing-box 1.8.0 e removido no sing-box 1.12.0; consulte [Migração](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+### Estrutura
+
+```json
+{
+  "route": {
+    "geoip": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### Campos
+
+#### path
+
+O caminho do banco de dados sing-geoip.
+
+Se estiver vazio, `geoip.db` será usado.
+
+#### download_url
+
+A URL de download do banco de dados sing-geoip.
+
+O padrão é `https://github.com/SagerNet/sing-geoip/releases/latest/download/geoip.db`.
+
+#### download_detour
+
+A tag da saída usada para baixar o banco de dados.
+
+Se estiver vazio, a saída padrão será usada.

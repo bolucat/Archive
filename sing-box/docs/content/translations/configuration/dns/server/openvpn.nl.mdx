@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+### Structuur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Velden [#fields]
+
+#### endpoint
+
+**Vereist**
+
+De tag van het [OpenVPN-clientendpoint](/configuration/endpoint/openvpn-client/).
+
+DNS-aanvragen worden via het endpoint verzonden naar resolvers die door de OpenVPN-server worden gepusht.
+
+Zowel moderne `dns`-opties als verouderde opties `dhcp-option DNS`/`DNS6` en `DOMAIN-ROUTE` worden ondersteund. `dnssec yes` wordt niet ondersteund.
+
+#### accept_default_resolvers
+
+Gebruik gepushte resolvers voor aanvragen die niet overeenkomen met een gepushte `resolve-domains`-, `DOMAIN-ROUTE`- of zoekdomeinachtervoegsel.
+
+Indien uitgeschakeld retourneren niet-overeenkomende aanvragen `NXDOMAIN`.
+
+#### accept_search_domain
+
+Indien ingeschakeld en gepushte zoekdomeinen beschikbaar zijn, worden aanvragen met één label (bijvoorbeeld `intranet`) opnieuw geprobeerd met elk zoekdomein totdat er een wordt opgelost.
+
+Als er geen zoekdomein beschikbaar is, volgt de oorspronkelijke aanvraag met één label het normale standaardresolvergedrag.
+
+### Voorbeeld [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

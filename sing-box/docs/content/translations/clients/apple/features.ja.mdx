@@ -1,0 +1,56 @@
+---
+title: 機能
+---
+
+#### UI オプション
+
+* 常にオン
+* すべてのネットワークを含める（LAN およびモバイル通信サービスのトラフィックをプロキシ）
+* （Apple tvOS）iPhone/iPad からプロファイルを読み込む
+
+#### サービス
+
+SFI/SFM/SFT では、NetworkExtension を通じて Application Extension または System Extension で sing-box を実行できます。
+
+#### TUN
+
+SFI/SFM/SFT は、NetworkExtension を通じて非特権の TUN 実装を提供します。
+
+| TUN インバウンドオプション    | 利用可否          | 備考              |
+|-------------------------------|-------------------|-------------------|
+| `interface_name`              | ❌ | Darwin が管理      |
+| `inet4_address`               | ✅  | /                 |
+| `inet6_address`               | ✅  | /                 |
+| `mtu`                         | ✅  | /                 |
+| `gso`                         | ❌  | 未実装            |
+| `auto_route`                  | ✅  | /                 |
+| `strict_route`                | ❌ | 未実装            |
+| `inet4_route_address`         | ✅  | /                 |
+| `inet6_route_address`         | ✅  | /                 |
+| `inet4_route_exclude_address` | ✅  | /                 |
+| `inet6_route_exclude_address` | ✅  | /                 |
+| `stack`                       | ✅  | /                 |
+| `include_interface`           | ❌ | 未実装            |
+| `exclude_interface`           | ❌ | 未実装            |
+| `include_uid`                 | ❌ | 未実装            |
+| `exclude_uid`                 | ❌ | 未実装            |
+| `include_android_user`        | ❌ | 未実装            |
+| `include_package`             | ❌ | 未実装            |
+| `exclude_package`             | ❌ | 未実装            |
+| `platform`                    | ✅  | /                 |
+
+| ルーティング/DNS ルールオプション | 利用可否 | 備考            |
+|-----------------------|------------------|-----------------------|
+| `process_name`        | ⚠️ | macOS スタンドアロン版と iOS 脱獄版でのみサポート |
+| `process_path`        | ⚠️ | macOS スタンドアロン版と iOS 脱獄版でのみサポート |
+| `process_path_regex`  | ⚠️ | macOS スタンドアロン版と iOS 脱獄版でのみサポート |
+| `package_name`        | ❌ | /                     |
+| `package_name_regex`  | ❌ | /                     |
+| `user`                | ⚠️ | macOS スタンドアロン版と iOS 脱獄版でのみサポート |
+| `user_id`             | ⚠️ | macOS スタンドアロン版と iOS 脱獄版でのみサポート |
+| `wifi_ssid`           | ⚠️ | iOS でのみサポート |
+| `wifi_bssid`          | ⚠️ | iOS でのみサポート |
+
+### その他
+
+* クラッシュログは `設定` -> `サービスログを表示` にあります

@@ -1,0 +1,60 @@
+---
+title: സോഴ്സ് ഫോർമാറ്റ്
+---
+
+<Callout type="info" title="sing-box 1.14.0-ലെ മാറ്റങ്ങൾ">
+
+➕ പതിപ്പ് `5`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0-ലെ മാറ്റങ്ങൾ">
+
+➕ പതിപ്പ് `4`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0-ലെ മാറ്റങ്ങൾ">
+
+➕ പതിപ്പ് `3`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0-ലെ മാറ്റങ്ങൾ">
+
+➕ പതിപ്പ് `2`
+
+</Callout>
+
+### ഘടന [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### കംപൈൽ ചെയ്യുക [#compile]
+
+സോഴ്സ് ബൈനറി റൂൾ സെറ്റിലേക്ക് കംപൈൽ ചെയ്യാൻ `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json` ഉപയോഗിക്കുക.
+
+### ഫീൽഡുകൾ [#fields]
+
+#### version
+
+**ആവശ്യമാണ്**
+
+റൂൾ സെറ്റിന്റെ പതിപ്പ്.
+
+* 1: sing-box 1.8.0: പ്രാരംഭ റൂൾ സെറ്റ് പതിപ്പ്.
+* 2: sing-box 1.10.0: ബൈനറി റൂൾ സെറ്റുകളിലെ `domain_suffix` നിയമങ്ങളുടെ മെമ്മറി ഉപയോഗം ഒപ്റ്റിമൈസ് ചെയ്തു.
+* 3: sing-box 1.11.0: `network_type`, `network_is_expensive`, `network_is_constrained` നിയമ ഇനങ്ങൾ ചേർത്തു.
+* 4: sing-box 1.13.0: `network_interface_address`, `default_interface_address` നിയമ ഇനങ്ങൾ ചേർത്തു.
+* 5: sing-box 1.14.0: `package_name_regex` നിയമ ഇനം ചേർത്തു.
+
+#### rules
+
+**ആവശ്യമാണ്**
+
+[ഹെഡ്‌ലെസ് നിയമങ്ങളുടെ](/configuration/rule-set/headless-rule/) ലിസ്റ്റ്.

@@ -1,0 +1,157 @@
+---
+title: ACME
+---
+
+<Callout type="info" title="Pakeitimai sing-box 1.14.0 versijoje">
+
+- ➕ [account_key](#account_key)
+- ➕ [key_type](#key_type)
+- ➕ [profile](#profile)
+- ➕ [http_client](#http_client)
+
+</Callout>
+
+<Callout type="info">
+
+Būtina kompiliavimo žymė `with_acme`.
+
+</Callout>
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "acme",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "default_server_name": "",
+  "email": "",
+  "provider": "",
+  "account_key": "",
+  "disable_http_challenge": false,
+  "disable_tls_alpn_challenge": false,
+  "alternative_http_port": 0,
+  "alternative_tls_port": 0,
+  "external_account": {
+    "key_id": "",
+    "mac_key": ""
+  },
+  "dns01_challenge": {},
+  "key_type": "",
+  "profile": "",
+  "http_client": "" // arba {}
+}
+```
+
+### Laukai [#fields]
+
+#### domain
+
+**Privaloma**
+
+Domenų sąrašas.
+
+#### data_directory
+
+Katalogas ACME duomenims saugoti.
+
+Jei tuščias, bus naudojama `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic`.
+
+#### default_server_name
+
+Serverio vardas, naudojamas parenkant sertifikatą, jei ClientHello laukas ServerName tuščias.
+
+#### email
+
+El. pašto adresas, naudojamas kuriant arba pasirenkant esamą ACME serverio paskyrą.
+
+#### provider
+
+Naudotinas ACME CA teikėjas.
+
+| Reikšmė                    | Teikėjas      |
+|----------------------------|---------------|
+| `letsencrypt (numatytasis)` | Let's Encrypt |
+| `zerossl`                  | ZeroSSL       |
+| `https://...`              | Pasirinktinis |
+
+Kai `provider` yra `zerossl`, sing-box automatiškai paprašys ZeroSSL EAB prisijungimo duomenų, jei nustatytas `email`, o `external_account` tuščias.
+
+Kai `provider` yra `zerossl`, privaloma nurodyti bent vieną iš: `external_account`, `email` arba `account_key`.
+
+#### account_key
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+PEM koduotas esamos ACME paskyros privatusis raktas.
+
+#### disable_http_challenge
+
+Išjungti visus HTTP iššūkius.
+
+#### disable_tls_alpn_challenge
+
+Išjungti visus TLS-ALPN iššūkius.
+
+#### alternative_http_port
+
+Alternatyvus prievadas ACME HTTP iššūkiui; jei netuščias, HTTP iššūkio klausyklei paleisti bus naudojamas šis prievadas vietoj 80.
+
+#### alternative_tls_port
+
+Alternatyvus prievadas ACME TLS-ALPN iššūkiui; kad iššūkis pavyktų, sistema turi persiųsti 443 prievadą į šį prievadą.
+
+#### external_account
+
+EAB (External Account Binding) pateikia informaciją, būtiną susieti ACME paskyrą su kita CA žinoma paskyra.
+
+Išorinės paskyros susiejimai naudojami ACME paskyrai susieti su esama paskyra ne ACME sistemoje, pavyzdžiui,
+CA klientų duomenų bazėje.
+
+Norint įjungti ACME paskyros susiejimą, ACME serverį valdanti CA turi ne ACME mechanizmu pateikti ACME klientui MAC raktą ir rakto identifikatorių. §7.3.4
+
+#### external_account.key_id
+
+Rakto identifikatorius.
+
+#### external_account.mac_key
+
+MAC raktas.
+
+#### dns01_challenge
+
+ACME DNS01 iššūkio laukas. Sukonfigūravus, kiti iššūkio metodai bus išjungti.
+
+Išsamiau žr. [DNS01 iššūkio laukai](/configuration/shared/dns01_challenge/).
+
+#### key_type
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Privačiojo rakto tipas, generuojamas naujiems sertifikatams.
+
+| Reikšmė    | Tipas   |
+|------------|---------|
+| `ed25519`  | Ed25519 |
+| `p256`     | P-256   |
+| `p384`     | P-384   |
+| `rsa2048`  | RSA     |
+| `rsa4096`  | RSA     |
+
+#### profile
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+ACME profilis, naudojamas sertifikatui išduoti.
+
+Kai tuščias ir `provider` yra Let's Encrypt, jei bent vienas domenas yra IP adresas, automatiškai bus naudojamas `shortlived`.
+
+#### http_client
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+HTTP klientas visoms teikėjo HTTP užklausoms.
+
+Išsamiau žr. [HTTP kliento laukai](/configuration/shared/http-client/).

@@ -1,0 +1,342 @@
+---
+title: 无头规则
+---
+
+<Callout type="info" title="sing-box 1.14.0 中的更改">
+
+- ➕ [package_name_regex](#package_name_regex)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 中的更改">
+
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 中的更改">
+
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+### 结构
+
+```json
+{
+  "rules": [
+    {
+      "query_type": [
+        "A",
+        "HTTPS",
+        32768
+      ],
+      "network": [
+        "tcp"
+      ],
+      "domain": [
+        "test.com"
+      ],
+      "domain_suffix": [
+        ".cn"
+      ],
+      "domain_keyword": [
+        "test"
+      ],
+      "domain_regex": [
+        "^stun\\..+"
+      ],
+      "source_ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "source_port": [
+        12345
+      ],
+      "source_port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "port": [
+        80,
+        443
+      ],
+      "port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "process_name": [
+        "curl"
+      ],
+      "process_path": [
+        "/usr/bin/curl"
+      ],
+      "process_path_regex": [
+        "^/usr/bin/.+"
+      ],
+      "package_name": [
+        "com.termux"
+      ],
+      "package_name_regex": [
+        "^com\\.termux.*"
+      ],
+      "network_type": [
+        "wifi"
+      ],
+      "network_is_expensive": false,
+      "network_is_constrained": false,
+      "network_interface_address": {
+        "wifi": [
+          "2000::/3"
+        ]
+      },
+      "default_interface_address": [
+        "2000::/3"
+      ],
+      "wifi_ssid": [
+        "My WIFI"
+      ],
+      "wifi_bssid": [
+        "00:00:00:00:00:00"
+      ],
+      "invert": false
+    },
+    {
+      "type": "logical",
+      "mode": "and",
+      "rules": [],
+      "invert": false
+    }
+  ]
+}
+```
+
+<Callout type="info">
+
+当内容只有一项时，可以忽略 JSON 数组 [] 标签。
+
+</Callout>
+
+### 默认字段 [#default-fields]
+
+<Callout type="info">
+
+默认规则使用以下匹配逻辑：  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `ip_cidr`) &&  
+(`port` || `port_range`) &&  
+`source_ip_cidr` &&\
+(`source_port` || `source_port_range`) &&  
+`其他字段`
+
+</Callout>
+
+#### query_type
+
+<Callout type="info" title="sing-box 1.14.0 中的更改">
+
+当 DNS 规则引用此规则集时，此字段现在也会在 DNS 规则被未指定具体
+DNS 服务器的内部域名解析匹配时生效。参阅
+[迁移指南](/migration/#dns-规则中的-ip_version-和-query_type-行为更改)。
+
+当 DNS 规则引用了包含此字段的规则集时，该 DNS 规则在同一 DNS 配置中
+不能与 DNS 规则中的旧版地址筛选字段、旧版 DNS 规则动作 `strategy` 选项，
+或旧版 `rule_set_ip_cidr_accept_empty` DNS 规则项共存。
+
+</Callout>
+
+DNS 查询类型。值可以为整数或者类型名称字符串。
+
+#### network
+
+`tcp` 或 `udp`。
+
+#### domain
+
+匹配完整域名。
+
+#### domain_suffix
+
+匹配域名后缀。
+
+#### domain_keyword
+
+匹配域名关键字。
+
+#### domain_regex
+
+匹配域名正则表达式。
+
+#### source_ip_cidr
+
+匹配源 IP CIDR。
+
+#### ip_cidr
+
+<Callout type="info">
+
+当路由/DNS 规则中启用 `rule_set_ipcidr_match_source` 时，`ip_cidr` 是 `source_ip_cidr` 的别名。
+
+</Callout>
+
+匹配 IP CIDR。
+
+#### source_port
+
+匹配源端口。
+
+#### source_port_range
+
+匹配源端口范围。
+
+#### port
+
+匹配端口。
+
+#### port_range
+
+匹配端口范围。
+
+#### process_name
+
+<Callout type="info">
+
+仅支持 Linux、Windows 和 macOS。
+
+</Callout>
+
+匹配进程名称。
+
+#### process_path
+
+<Callout type="info">
+
+仅支持 Linux、Windows 和 macOS。
+
+</Callout>
+
+匹配进程路径。
+
+#### process_path_regex
+
+<Callout type="info">
+
+仅支持 Linux、Windows 和 macOS。
+
+</Callout>
+
+使用正则表达式匹配进程路径。
+
+#### package_name
+
+匹配 Android 应用包名。
+
+#### package_name_regex
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+使用正则表达式匹配 Android 应用包名。
+
+#### network_type
+
+<Callout type="info">
+
+仅在 Android 与 Apple 平台图形客户端中支持。
+
+</Callout>
+
+匹配网络类型。
+
+可用值：`wifi`、`cellular`、`ethernet` 和 `other`。
+
+#### network_is_expensive
+
+<Callout type="info">
+
+仅在 Android 与 Apple 平台图形客户端中支持。
+
+</Callout>
+
+如果网络被视为按流量计费（在 Android 上）或被视为昂贵（在 Apple 平台上，
+如蜂窝网络或个人热点），则匹配。
+
+#### network_is_constrained
+
+<Callout type="info">
+
+仅在 Apple 平台图形客户端中支持。
+
+</Callout>
+
+如果网络处于低数据模式，则匹配。
+
+#### network_interface_address
+
+<Callout type="info">
+
+仅在 Android 与 Apple 平台图形客户端中支持。
+
+</Callout>
+
+匹配网络接口（可用值同 `network_type`）地址。
+
+#### default_interface_address
+
+<Callout type="info">
+
+仅支持 Linux、Windows 和 macOS。
+
+</Callout>
+
+匹配默认接口地址。
+
+#### wifi_ssid
+
+<Callout type="info">
+
+仅在 Android 与 Apple 平台图形客户端中支持。
+
+</Callout>
+
+匹配 WiFi SSID。
+
+#### wifi_bssid
+
+<Callout type="info">
+
+仅在 Android 与 Apple 平台图形客户端中支持。
+
+</Callout>
+
+匹配 WiFi BSSID。
+
+#### invert
+
+反选匹配结果。
+
+### 逻辑字段
+
+#### type
+
+`logical`
+
+#### mode
+
+**必填**
+
+`and` 或 `or`
+
+#### rules
+
+**必填**
+
+包括的规则。

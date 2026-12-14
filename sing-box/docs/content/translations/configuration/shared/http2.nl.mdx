@@ -1,0 +1,43 @@
+---
+title: HTTP2-velden
+---
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+### Structuur [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### Velden [#fields]
+
+#### idle_timeout
+
+Time-out voor inactieve verbindingen, in de Duration-indeling van golang.
+
+#### keep_alive_period
+
+Keepaliveperiode, in de Duration-indeling van golang.
+
+#### stream_receive_window
+
+Grootte van het ontvangstvenster voor HTTP2-flowcontrol op streamniveau.
+
+Accepteert de indeling voor geheugengrootte, bijvoorbeeld `"64 MB"`.
+
+#### connection_receive_window
+
+Grootte van het ontvangstvenster voor HTTP2-flowcontrol op verbindingsniveau.
+
+Accepteert de indeling voor geheugengrootte, bijvoorbeeld `"64 MB"`.
+
+#### max_concurrent_streams
+
+Maximaal aantal gelijktijdige streams per verbinding.

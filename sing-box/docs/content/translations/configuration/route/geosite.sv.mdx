@@ -1,0 +1,43 @@
+---
+title: Geosite
+---
+
+<Callout type="error" title="Borttaget i sing-box 1.12.0">
+
+Geosite är föråldrat i sing-box 1.8.0 och togs bort i sing-box 1.12.0, se [Migrering](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "route": {
+    "geosite": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### Fält [#fields]
+
+#### path
+
+Sökväg till sing-geosite-databasen.
+
+`geosite.db` används om fältet är tomt.
+
+#### download_url
+
+Hämtnings-URL för sing-geosite-databasen.
+
+Standard är `https://github.com/SagerNet/sing-geosite/releases/latest/download/geosite.db`.
+
+#### download_detour
+
+Tagg för den outbound som ska användas för att hämta databasen.
+
+Standard-outbound används om fältet är tomt.

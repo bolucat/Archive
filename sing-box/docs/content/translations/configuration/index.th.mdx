@@ -1,0 +1,62 @@
+---
+title: บทนำ
+---
+
+sing-box ใช้ JSON สำหรับไฟล์การกำหนดค่า
+### โครงสร้าง
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {},
+  "dns": {},
+  "ntp": {},
+  "certificate": {},
+  "certificate_providers": [],
+  "http_clients": [],
+  "network_namespaces": [],
+  "endpoints": [],
+  "inbounds": [],
+  "outbounds": [],
+  "route": {},
+  "services": [],
+  "experimental": {}
+}
+```
+
+### ฟิลด์
+
+| คีย์ | รูปแบบ |
+|----------------|---------------------------------|
+| `$schema`      | [JSON Schema](/configuration/schema/)        |
+| `log`          | [บันทึก](/configuration/log/)                   |
+| `dns`          | [DNS](/configuration/dns/)                   |
+| `ntp`          | [NTP](/configuration/ntp/)                   |
+| `certificate`  | [ใบรับรอง](/configuration/certificate/)   |
+| `certificate_providers` | [ผู้ให้บริการใบรับรอง](/configuration/shared/certificate-provider/) |
+| `http_clients` | [ไคลเอนต์ HTTP](/configuration/shared/http-client/) |
+| `network_namespaces` | [เนมสเปซเครือข่าย](/configuration/network-namespace/) |
+| `endpoints`    | [ปลายทาง](/configuration/endpoint/)         |
+| `inbounds`     | [ขาเข้า](/configuration/inbound/)           |
+| `outbounds`    | [ขาออก](/configuration/outbound/)         |
+| `route`        | [การกำหนดเส้นทาง](/configuration/route/)               |
+| `services`     | [บริการ](/configuration/service/)           |
+| `experimental` | [ทดลอง](/configuration/experimental/) |
+
+### ตรวจสอบ
+
+```bash
+sing-box check
+```
+
+### จัดรูปแบบ
+
+```bash
+sing-box format -w -c config.json -D config_directory
+```
+
+### รวม
+
+```bash
+sing-box merge output.json -c config.json -D config_directory
+```

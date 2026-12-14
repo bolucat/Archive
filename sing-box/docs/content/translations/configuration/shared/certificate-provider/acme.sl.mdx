@@ -1,0 +1,162 @@
+---
+title: ACME
+---
+
+<Callout type="info" title="Spremembe v različici sing-box 1.14.0">
+
+- ➕ [account_key](#account_key)
+- ➕ [key_type](#key_type)
+- ➕ [profile](#profile)
+- ➕ [http_client](#http_client)
+
+</Callout>
+
+<Callout type="info">
+
+Zahtevana je oznaka gradnje `with_acme`.
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "acme",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "default_server_name": "",
+  "email": "",
+  "provider": "",
+  "account_key": "",
+  "disable_http_challenge": false,
+  "disable_tls_alpn_challenge": false,
+  "alternative_http_port": 0,
+  "alternative_tls_port": 0,
+  "external_account": {
+    "key_id": "",
+    "mac_key": ""
+  },
+  "dns01_challenge": {},
+  "key_type": "",
+  "profile": "",
+  "http_client": "" // ali {}
+}
+```
+
+### Polja [#fields]
+
+#### domain
+
+**Obvezno**
+
+Seznam domen.
+
+#### data_directory
+
+Imenik za shranjevanje podatkov ACME.
+
+Če je prazno, se uporabi `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic`.
+
+#### default_server_name
+
+Ime strežnika za izbiro potrdila, če je polje ServerName v sporočilu ClientHello prazno.
+
+#### email
+
+E-poštni naslov za ustvarjanje novega ali izbiro obstoječega računa strežnika ACME.
+
+#### provider
+
+Ponudnik overitelja ACME CA.
+
+| Vrednost                | Ponudnik      |
+|-------------------------|---------------|
+| `letsencrypt (privzeto)`| Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | Po meri       |
+
+Kadar je `provider` nastavljen na `zerossl`, bo sing-box samodejno zahteval poverilnice ZeroSSL EAB, če je nastavljen `email` in je
+`external_account` prazen.
+
+Kadar je `provider` nastavljen na `zerossl`, je obvezno vsaj eno od polj `external_account`, `email` ali `account_key`.
+
+#### account_key
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Zasebni ključ obstoječega računa ACME v zapisu PEM.
+
+#### disable_http_challenge
+
+Onemogoči vse izzive HTTP.
+
+#### disable_tls_alpn_challenge
+
+Onemogoči vse izzive TLS-ALPN.
+
+#### alternative_http_port
+
+Nadomestna vrata za izziv ACME HTTP; če niso prazna, se ta vrata uporabijo namesto vrat 80 za zagon
+poslušalca za izziv HTTP.
+
+#### alternative_tls_port
+
+Nadomestna vrata za izziv ACME TLS-ALPN; sistem mora preusmeriti vrata 443 na ta vrata, da izziv
+uspe.
+
+#### external_account
+
+EAB (External Account Binding) vsebuje podatke, potrebne za povezavo ali preslikavo računa ACME na drug račun, znan
+overitelju potrdil (CA).
+
+Povezave zunanjih računov se uporabljajo za povezovanje računa ACME z obstoječim računom v sistemu zunaj ACME, na primer
+v bazi strank overitelja potrdil.
+
+Za omogočenje povezave računa ACME mora CA, ki upravlja strežnik ACME, odjemalcu ACME posredovati ključ MAC in
+identifikator ključa prek mehanizma zunaj ACME. §7.3.4
+
+#### external_account.key_id
+
+Identifikator ključa.
+
+#### external_account.mac_key
+
+Ključ MAC.
+
+#### dns01_challenge
+
+Polje izziva ACME DNS01. Če je nastavljeno, bodo drugi načini izzivov onemogočeni.
+
+Podrobnosti so v [Polja izziva DNS01](/configuration/shared/dns01_challenge/).
+
+#### key_type
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Vrsta zasebnega ključa za ustvarjanje novih potrdil.
+
+| Vrednost   | Vrsta   |
+|------------|---------|
+| `ed25519`  | Ed25519 |
+| `p256`     | P-256   |
+| `p384`     | P-384   |
+| `rsa2048`  | RSA     |
+| `rsa4096`  | RSA     |
+
+#### profile
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Profil ACME za izdajo potrdil.
+
+Kadar je prazno in je `provider` Let's Encrypt, se samodejno uporabi `shortlived`, če je katera koli domena naslov IP.
+
+#### http_client
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Odjemalec HTTP za vse zahteve HTTP ponudnika.
+
+Podrobnosti so v [Polja odjemalca HTTP](/configuration/shared/http-client/).

@@ -1,0 +1,93 @@
+---
+title: Multiplexování
+---
+
+### Příchozí spojení [#inbound]
+
+```json
+{
+  "enabled": true,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### Odchozí spojení [#outbound]
+
+```json
+{
+  "enabled": true,
+  "protocol": "smux",
+  "max_connections": 4,
+  "min_streams": 4,
+  "max_streams": 0,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### Pole příchozího spojení [#inbound-fields]
+
+#### enabled
+
+Povolí podporu multiplexování.
+
+#### padding
+
+Pokud je povoleno, spojení bez výplně budou odmítnuta.
+
+#### brutal
+
+Podrobnosti viz [TCP Brutal](/configuration/shared/tcp-brutal/).
+
+### Pole odchozího spojení [#outbound-fields]
+
+#### enabled
+
+Povolí multiplexování.
+
+#### protocol
+
+Protokol multiplexování.
+
+| Protokol | Popis |
+|---|---|
+| smux | https://github.com/xtaci/smux |
+| yamux | https://github.com/hashicorp/yamux |
+| h2mux | https://golang.org/x/net/http2 |
+
+Ve výchozím stavu se používá h2mux.
+
+#### max_connections
+
+Maximální počet spojení.
+
+Konfliktní s `max_streams`.
+
+#### min_streams
+
+Minimální počet multiplexovaných streamů ve spojení před otevřením nového spojení.
+
+Pokud není nastaveno `max_connections` ani `max_streams`, použije se ve výchozím stavu `8`.
+
+Konfliktní s `max_streams`.
+
+#### max_streams
+
+Maximální počet multiplexovaných streamů ve spojení před otevřením nového spojení.
+
+Konfliktní s `max_connections` a `min_streams`.
+
+#### padding
+
+<Callout type="info">
+
+Vyžaduje server sing-box verze 1.3-beta9 nebo novější.
+
+</Callout>
+
+Povolí výplň (padding).
+
+#### brutal
+
+Podrobnosti viz [TCP Brutal](/configuration/shared/tcp-brutal/).

@@ -1,0 +1,127 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+### માળખું [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 4,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "obfs_mode": "",
+  "obfs_host": "",
+
+  ... // ડાયલ ફીલ્ડ
+}
+```
+
+### વર્ઝન 6 માળખું [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 6,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "mode": "",
+
+  ... // ડાયલ ફીલ્ડ
+}
+```
+
+### ફીલ્ડ [#fields]
+
+#### server
+
+**આવશ્યક**
+
+સર્વરનું ઍડ્રેસ.
+
+#### server_port
+
+**આવશ્યક**
+
+સર્વરનો પોર્ટ.
+
+#### version
+
+**આવશ્યક**
+
+Snell પ્રોટોકૉલ વર્ઝન, `4`, `6`માંથી કોઈ એક.
+
+વર્ઝન `4` HTTP ઑબ્ફસ્કેશન (`obfs_mode` / `obfs_host`)ને સમર્થન આપે છે; વર્ઝન `6`
+તેની જગ્યાએ ટ્રૅફિક શેપિંગ (`mode`) વાપરે છે અને તેના માટે 12થી 255
+બાઇટની `psk` આવશ્યક છે.
+
+<Callout type="info">
+
+અમે ઇરાદાપૂર્વક Snell v5ના QUIC પ્રોક્સી મોડને સમર્થન આપતા ન હોવાથી, v5 વાયર પ્રોટોકૉલ
+અસરકારક રીતે v4 સમાન છે, તેથી અલગ v4 સર્વર કે v5 ક્લાયન્ટ અપાયેલ નથી.
+
+</Callout>
+
+#### psk
+
+**આવશ્યક**
+
+પ્રી-શેર્ડ કી.
+
+#### userkey
+
+યુઝર કી, મલ્ટિ-યુઝર સર્વર પર પ્રમાણીકરણ માટે વપરાય છે.
+
+#### reuse
+
+કનેક્શન પુનઃઉપયોગ (Snell v2 `CONNECT` કમાન્ડ) સક્ષમ કરો.
+
+#### network
+
+સક્ષમ નેટવર્ક
+
+`tcp`, `udp`માંથી કોઈ એક.
+
+ડિફૉલ્ટ રૂપે બંને સક્ષમ છે.
+
+#### obfs_mode
+
+**ફક્ત વર્ઝન 4**
+
+HTTP ઑબ્ફસ્કેશન મોડ, `none`, `http`માંથી કોઈ એક.
+
+ડિફૉલ્ટ રૂપે `none` વપરાય છે.
+
+#### obfs_host
+
+**ફક્ત વર્ઝન 4**
+
+`obfs_mode` `http` હોય ત્યારે મોકલાતું HTTP `Host` હેડર.
+
+ડિફૉલ્ટ રૂપે `bing.com` વપરાય છે.
+
+#### mode
+
+**ફક્ત વર્ઝન 6**
+
+ટ્રૅફિક શેપિંગ મોડ, `default`, `unshaped`, `unsafe-raw`માંથી કોઈ એક.
+
+ડિફૉલ્ટ રૂપે `default` વપરાય છે.
+
+### ડાયલ ફીલ્ડ [#dial-fields]
+
+વિગતો માટે [ડાયલ ફીલ્ડ](/configuration/shared/dial/) જુઓ.

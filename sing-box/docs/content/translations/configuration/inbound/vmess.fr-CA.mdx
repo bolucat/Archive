@@ -1,0 +1,60 @@
+---
+title: VMess
+---
+
+### Structure
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-in",
+
+  ... // Champs d’écoute
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "alterId": 0
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Champs d’écoute [#listen-fields]
+
+Voir [Champs d’écoute](/configuration/shared/listen/) pour plus de détails.
+
+### Champs [#fields]
+
+#### users
+
+**Obligatoire**
+
+Utilisateurs VMess.
+
+| Alter ID | Description             |
+|----------|-------------------------|
+| 0        | Désactive l’ancien protocole |
+| > 0      | Active l’ancien protocole  |
+
+<Callout type="warn">
+
+La prise en charge de l’ancien protocole (authentification VMess MD5) n’est fournie qu’à des fins de compatibilité; l’utilisation d’un alterId > 1 est déconseillée.
+
+</Callout>
+
+#### tls
+
+Configuration TLS; voir [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Voir [Multiplex](/configuration/shared/multiplex/#inbound) pour plus de détails.
+
+#### transport
+
+Configuration du transport V2Ray; voir [Transport V2Ray](/configuration/shared/v2ray-transport/).

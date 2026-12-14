@@ -1,0 +1,138 @@
+---
+title: Naive
+---
+
+### ଗଠନ
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-out",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "sekai",
+  "password": "password",
+  "insecure_concurrency": 0,
+  "extra_headers": {},
+  "stream_receive_window": "",
+  "udp_over_tcp": false | {},
+  "quic": false,
+  "quic_congestion_control": "",
+  "quic_session_receive_window": "",
+  "tls": {},
+
+  ... // ଡାଏଲ୍ ଫିଲ୍ଡଗୁଡ଼ିକ
+}
+```
+
+<Callout type="warn" title="ପ୍ଲାଟଫର୍ମ ସମର୍ଥନ">
+
+NaiveProxy ଆଉଟବାଉଣ୍ଡ କେବଳ Apple ପ୍ଲାଟଫର୍ମ, Android, Windows ଏବଂ କେତେକ Linux ବିଲ୍ଡରେ ଉପଲବ୍ଧ।
+
+**ଆନୁଷ୍ଠାନିକ ରିଲିଜ୍ ବିଲ୍ଡ ଭାରିଆଣ୍ଟ:**
+
+| ବିଲ୍ଡ ଭାରିଆଣ୍ଟ | ପ୍ଲାଟଫର୍ମ | ବିବରଣୀ |
+|---------------|-----------|-------------|
+| (କୌଣସି ସଫିକ୍ସ ନାହିଁ) | Linux amd64/arm64 | purego ବିଲ୍ଡ, `libcronet.so` ଅନ୍ତର୍ଭୁକ୍ତ |
+| `-glibc` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | CGO ବିଲ୍ଡ, glibc ସହ ଡାଇନାମିକାଲି ଲିଙ୍କ୍ ହୋଇଥିବା, glibc >= 2.31 ଆବଶ୍ୟକ (loong64: >= 2.36) |
+| `-musl` | Linux 386/amd64/arm/arm64/mipsle/riscv64/loong64 | CGO ବିଲ୍ଡ, musl ସହ ଷ୍ଟାଟିକାଲି ଲିଙ୍କ୍ ହୋଇଥିବା |
+| (କୌଣସି ସଫିକ୍ସ ନାହିଁ) | Windows amd64/arm64 | purego ବିଲ୍ଡ, `libcronet.dll` ଅନ୍ତର୍ଭୁକ୍ତ |
+
+Linux ପାଇଁ, ଆପଣଙ୍କ ଡିଷ୍ଟ୍ରିବ୍ୟୁସନ୍‌ର libc ପ୍ରକାର ଆଧାରରେ glibc କିମ୍ବା musl ଭାରିଆଣ୍ଟ ବାଛନ୍ତୁ।
+
+**ରନଟାଇମ୍ ଆବଶ୍ୟକତା:**
+
+- **Linux purego**: `libcronet.so` sing-box ବାଇନାରୀ ସହିତ ସମାନ ଡିରେକ୍ଟୋରୀରେ କିମ୍ବା ସିଷ୍ଟମ୍ ଲାଇବ୍ରେରୀ ପାଥ୍‌ରେ ଥିବା ଆବଶ୍ୟକ
+- **Windows**: `libcronet.dll` `sing-box.exe` ସହିତ ସମାନ ଡିରେକ୍ଟୋରୀରେ କିମ୍ବା `PATH` ରେ ତାଲିକାଭୁକ୍ତ ଏକ ଡିରେକ୍ଟୋରୀରେ ଥିବା ଆବଶ୍ୟକ
+
+ନିଜେ ବିଲ୍ଡ କରିଥିବା ବାଇନାରୀ ପାଇଁ, [ସୋର୍ସରୁ ବିଲ୍ଡ କରନ୍ତୁ](/installation/build-from-source/#with_naive_outbound) ଦେଖନ୍ତୁ।
+
+</Callout>
+
+### ଫିଲ୍ଡଗୁଡ଼ିକ
+
+#### server
+
+**ଆବଶ୍ୟକ**
+
+ସର୍ଭର ଠିକଣା।
+
+#### server_port
+
+**ଆବଶ୍ୟକ**
+
+ସର୍ଭର ପୋର୍ଟ।
+
+#### username
+
+ପ୍ରମାଣୀକରଣ ବ୍ୟବହାରକାରୀ ନାମ।
+
+#### password
+
+ପ୍ରମାଣୀକରଣ ପାସୱାର୍ଡ।
+
+#### insecure_concurrency
+
+ସମକାଳୀନ ଟନେଲ୍ ସଂଯୋଗ ସଂଖ୍ୟା। ଏକାଧିକ ସଂଯୋଗ ଟ୍ରାଫିକ୍ ବିଶ୍ଳେଷଣ ମାଧ୍ୟମରେ ଟନେଲିଂ ଚିହ୍ନଟ କରିବା ସହଜ କରେ, ଯାହା ଟ୍ରାଫିକ୍ ବିଶ୍ଳେଷଣ ପ୍ରତିରୋଧ କରିବା ପାଇଁ NaiveProxy ର ଡିଜାଇନ୍ ଉଦ୍ଦେଶ୍ୟକୁ ବିଫଳ କରେ।
+
+#### extra_headers
+
+HTTP ଅନୁରୋଧରେ ପଠାଇବାକୁ ଥିବା ଅତିରିକ୍ତ ହେଡର୍।
+
+#### stream_receive_window
+
+ଫ୍ଲୋ କଣ୍ଟ୍ରୋଲ୍ ୱିଣ୍ଡୋ।
+
+`quic` ସକ୍ଷମ ଥିଲେ, ଏହା ପ୍ରାରମ୍ଭିକ QUIC ଷ୍ଟ୍ରିମ୍ ରିସିଭ୍ ୱିଣ୍ଡୋ ସେଟ୍ କରେ, ଏବଂ ଡିଫଲ୍ଟ ଭାବରେ `6 MB` ବ୍ୟବହୃତ ହୁଏ।
+
+ଅନ୍ୟଥା, ଏହା HTTP/2 ସେସନ୍ ରିସିଭ୍ ୱିଣ୍ଡୋ ସେଟ୍ କରେ, ଷ୍ଟ୍ରିମ୍ ରିସିଭ୍ ୱିଣ୍ଡୋ ଏହାର ଅଧା ସେଟ୍ ହୁଏ, ଏବଂ iOS ରେ ଡିଫଲ୍ଟ ଭାବରେ `4 MB`, ଅନ୍ୟ ପ୍ଲାଟଫର୍ମରେ `128 MB` ବ୍ୟବହୃତ ହୁଏ।
+
+#### udp_over_tcp
+
+UDP over TCP ପ୍ରୋଟୋକଲ୍ ସେଟିଂସ୍।
+
+ବିବରଣୀ ପାଇଁ [UDP Over TCP](/configuration/shared/udp-over-tcp/) ଦେଖନ୍ତୁ।
+
+#### quic
+
+HTTP/2 ବଦଳରେ QUIC ବ୍ୟବହାର କରନ୍ତୁ।
+
+#### quic_congestion_control
+
+QUIC କଞ୍ଜେସନ୍ ନିୟନ୍ତ୍ରଣ ଆଲଗୋରିଦମ୍।
+
+| ଆଲଗୋରିଦମ୍ | ବିବରଣୀ |
+|-----------|-------------|
+| `bbr` | BBR |
+| `bbr2` | BBRv2 |
+| `cubic` | CUBIC |
+| `reno` | New Reno |
+
+ଡିଫଲ୍ଟ ଭାବରେ `cubic` ବ୍ୟବହୃତ ହୁଏ (Chromium ର ଡିଫଲ୍ଟ, ଯାହା ଉପରେ NaiveProxy ଆଧାରିତ)।
+
+#### quic_session_receive_window
+
+<Callout type="info">
+
+କେବଳ `quic` ସକ୍ଷମ ଥିଲେ ବ୍ୟବହୃତ ହୁଏ।
+
+</Callout>
+
+ପ୍ରାରମ୍ଭିକ QUIC ସେସନ୍ ରିସିଭ୍ ୱିଣ୍ଡୋ।
+
+ଡିଫଲ୍ଟ ଭାବରେ `15 MB` ବ୍ୟବହୃତ ହୁଏ।
+
+#### tls
+
+**ଆବଶ୍ୟକ**
+
+TLS କନଫିଗରେସନ୍, [TLS](/configuration/shared/tls/#ଆଉଟବାଉଣ୍ଡ) ଦେଖନ୍ତୁ।
+
+କେବଳ `server_name`, `certificate`, `certificate_path` ଏବଂ `ech` ସମର୍ଥିତ।
+
+ସ୍ୱୟଂ-ସ୍ୱାକ୍ଷରିତ ସାର୍ଟିଫିକେଟ୍ ଟ୍ରାଫିକ୍ ଆଚରଣକୁ ଯଥେଷ୍ଟ ପରିବର୍ତ୍ତନ କରେ, ଯାହା ଟ୍ରାଫିକ୍ ବିଶ୍ଳେଷଣ ପ୍ରତିରୋଧ କରିବା ପାଇଁ NaiveProxy ର ଡିଜାଇନ୍ ଉଦ୍ଦେଶ୍ୟକୁ ବିଫଳ କରେ, ଏବଂ ପ୍ରଡକ୍ସନ୍‌ରେ ବ୍ୟବହାର କରାଯିବା ଉଚିତ ନୁହେଁ।
+
+### ଡାଏଲ୍ ଫିଲ୍ଡଗୁଡ଼ିକ
+
+ବିବରଣୀ ପାଇଁ [ଡାଏଲ୍ ଫିଲ୍ଡଗୁଡ଼ିକ](/configuration/shared/dial/) ଦେଖନ୍ତୁ।

@@ -1,0 +1,104 @@
+---
+title: SSH
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.14.0">
+
+- ➕ [cipher](#cipher)
+- ➕ [mac](#mac)
+- ➕ [kex_algorithm](#kex_algorithm)
+
+</Callout>
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "ssh",
+  "tag": "ssh-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 22,
+  "user": "root",
+  "password": "admin",
+  "private_key": "",
+  "private_key_path": "$HOME/.ssh/id_rsa",
+  "private_key_passphrase": "",
+  "host_key": [
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdH..."
+  ],
+  "host_key_algorithms": [],
+  "client_version": "SSH-2.0-OpenSSH_7.4p1",
+  "cipher": [],
+  "mac": [],
+  "kex_algorithm": [],
+
+  ... // שדות חיוג
+}
+```
+
+### שדות [#fields]
+
+#### server
+
+**חובה**
+
+כתובת השרת.
+
+#### server_port
+
+פורט השרת. אם השדה ריק, ייעשה שימוש ב-22.
+
+#### user
+
+משתמש SSH; אם השדה ריק, ייעשה שימוש ב-root.
+
+#### password
+
+סיסמה.
+
+#### private_key
+
+מפתח פרטי.
+
+#### private_key_path
+
+נתיב המפתח הפרטי.
+
+#### private_key_passphrase
+
+משפט הסיסמה של המפתח הפרטי.
+
+#### host_key
+
+מפתח המארח. אם השדה ריק, כל מפתח יתקבל.
+
+#### host_key_algorithms
+
+אלגוריתמי מפתח המארח.
+
+#### client_version
+
+גרסת הלקוח. אם השדה ריק, ייעשה שימוש בגרסה אקראית.
+
+#### cipher
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+צפנים מותרים. אם השדה ריק, ייעשה שימוש בערכי ברירת המחדל.
+
+#### mac
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+אלגוריתמי MAC מותרים. אם השדה ריק, ייעשה שימוש בערכי ברירת המחדל.
+
+#### kex_algorithm
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+אלגוריתמי החלפת מפתחות מותרים. אם השדה ריק, ייעשה שימוש בערכי ברירת המחדל.
+
+### שדות חיוג [#dial-fields]
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).

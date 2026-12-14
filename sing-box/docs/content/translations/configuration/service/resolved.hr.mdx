@@ -1,0 +1,40 @@
+---
+title: Resolved
+---
+
+Usluga Resolved jest lažna DBUS usluga za systemd-resolved namijenjena primanju DNS postavki od drugih programa
+(npr. NetworkManager) i pružanju razrješavanja DNS-a.
+
+Pogledajte i: [DNS poslužitelj Resolved](/configuration/dns/server/resolved/)
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "resolved",
+  
+  ... // Polja za osluškivanje
+}
+```
+
+### Polja za osluškivanje [#listen-fields]
+
+Pojedinosti potražite u [Polja za osluškivanje](/configuration/shared/listen/).
+
+### Polja [#fields]
+
+#### listen
+
+**Obavezno**
+
+Adresa za osluškivanje.
+
+Zadano se koristi `127.0.0.53`.
+
+#### listen_port
+
+**Obavezno**
+
+Port za osluškivanje.
+
+Zadano se koristi `53`.

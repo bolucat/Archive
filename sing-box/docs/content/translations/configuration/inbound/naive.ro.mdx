@@ -1,0 +1,64 @@
+---
+title: Naive
+---
+
+<Callout type="info" title="Modificări în sing-box 1.13.0">
+
+- ➕ [quic_congestion_control](#quic_congestion_control)
+
+</Callout>
+
+### Structură [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-in",
+  "network": "udp",
+
+  ... // Câmpuri de ascultare
+
+  "users": [
+    {
+      "username": "sekai",
+      "password": "password"
+    }
+  ],
+  "quic_congestion_control": "",
+  "tls": {}
+}
+```
+
+### Câmpuri de ascultare [#listen-fields]
+
+Consultați [Câmpuri de ascultare](/configuration/shared/listen/) pentru detalii.
+
+### Câmpuri [#fields]
+
+#### network
+
+Rețeaua de ascultare, una dintre `tcp` `udp`.
+
+Ambele dacă este gol.
+
+#### users
+
+**Obligatoriu**
+
+Utilizatori Naive.
+
+#### quic_congestion_control
+
+Algoritmul de control al congestiei QUIC.
+
+| Algoritm | Descriere |
+|---|---|
+| `bbr` | BBR |
+| `cubic` | CUBIC |
+| `reno` | New Reno |
+
+Implicit se folosește `bbr`.
+
+#### tls
+
+Configurare TLS, consultați [TLS](/configuration/shared/tls/#inbound).

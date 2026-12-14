@@ -1,0 +1,65 @@
+---
+title: USB/IPクライアント
+---
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+USB/IPクライアントサービスは、[USB/IPサーバ](/configuration/service/usbip-server/)がエクスポートしたリモートUSBデバイスを[USB/IP](https://usbip.sourceforge.net/)経由でインポートします。
+
+Linux、Windows、macOSで利用できます（macOSではCGOを有効にしたビルドが必要です）。iOSでは利用できません。
+
+### 構造
+
+```json
+{
+  "type": "usbip-client",
+
+  ... // ダイヤルフィールド
+
+  "server": "",
+  "server_port": 0,
+  "devices": []
+}
+```
+
+### ダイヤルフィールド
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/)を参照してください。
+
+`detour`のみが有効です。
+
+### フィールド
+
+#### server
+
+**必須**
+
+リモートの`usbip-server`のアドレス。
+
+#### server_port
+
+リモートの`usbip-server`のポート。デフォルトは`3240`です。
+
+#### devices
+
+インポートするリモートデバイスを選択するデバイス一致条件のリスト。空の場合、エクスポートされたすべてのデバイスがインポートされます。
+
+オブジェクト形式:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+オブジェクトのフィールド:
+
+- `bus_id`: USBバスID。例: `1-2`。
+- `vendor_id`: USBベンダーID（数値）。
+- `product_id`: USBプロダクトID（数値）。
+- `serial`: デバイスのシリアル番号。
+
+1つのオブジェクト内では、指定したすべてのフィールドが一致する必要があります。複数のオブジェクトは和集合として結合されます。少なくとも1つのフィールドが必要です。

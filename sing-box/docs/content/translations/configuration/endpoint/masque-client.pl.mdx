@@ -1,0 +1,176 @@
+---
+title: Klient MASQUE
+---
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Punkt końcowy `masque-client` to klient proxy IP przez HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## Struktura [#structure]
+
+```json
+{
+  "type": "masque-client",
+  "tag": "masque-client",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "",
+  "password": "",
+  "protocol": "connect-ip",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "http2_connect_mode": "extended",
+  "capsule_include_context_id": true,
+  "tls": {},
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+  "on_demand": false,
+
+  ... // Pola HTTP2 / Pola QUIC
+  ... // Pola UDP NAT
+  ... // Pola wybierania
+}
+```
+
+<Callout type="info">
+
+Można pominąć nawiasy tablicy JSON `[]`, gdy zawiera ona tylko jeden element
+
+</Callout>
+
+## Pola [#fields]
+
+### server
+
+**Wymagane**
+
+Adres serwera.
+
+### server_port
+
+**Wymagane**
+
+Port serwera.
+
+### username
+
+Nazwa użytkownika dla uwierzytelniania Basic.
+
+### password
+
+Hasło dla uwierzytelniania Basic.
+
+### protocol
+
+Token protokołu wysyłany w nagłówku HTTP/1.1 `Upgrade` lub w pseudonagłówku `:protocol` żądania Extended CONNECT w HTTP/2 i HTTP/3.
+
+Domyślnie `connect-ip`.
+
+### path
+
+Ścieżka szablonu URI zasobu proxy IP; może zawierać zmienne `target` oraz `ipproto`.
+
+Domyślnie używana jest ścieżka `/.well-known/masque/ip/{target}/{ipproto}/`.
+
+### headers
+
+Dodatkowe nagłówki żądania HTTP.
+
+### version
+
+Wersja HTTP.
+
+Dostępne wartości: `1`, `2`, `3`.
+
+Domyślnie używana jest wartość `3`.
+
+Gdy ustawiono `2`, [Pola QUIC](#quic-fields) są zastępowane przez [Pola HTTP2](#http2-fields).
+
+### disable_version_fallback
+
+Wyłącza automatyczne przełączanie na niższą wersję HTTP.
+
+### http2_connect_mode
+
+Wybiera format żądania CONNECT dla HTTP/2, w tym przy przełączeniu z HTTP/3.
+
+- `extended` (domyślne) używa Extended CONNECT z polami [protocol](#protocol) i [path](#path).
+- `plain` wysyła zwykłe żądanie CONNECT do hosta i portu. Pomija `:protocol`, `:scheme` oraz `:path` i nie dodaje nagłówka `Capsule-Protocol`.
+  Użyj [headers](#headers) dla dowolnych nagłówków wymaganych przez serwer.
+
+### capsule_include_context_id
+
+Dołącza Context ID 0 przed każdym pakietem IP w kapsułach DATAGRAM. Domyślnie włączone.
+
+Wyłącz tę opcję dla serwerów, które wysyłają i odbierają surowe pakiety IP w kapsułach DATAGRAM.
+Natywne datagramy HTTP/3 zawsze zawierają Context ID.
+
+### tls
+
+Konfiguracja TLS, zobacz [TLS](/configuration/shared/tls/#outbound).
+
+Wymagane dla HTTP/3.
+
+### address
+
+Statyczne lokalne adresy tunelu w notacji CIDR, na przykład `192.0.2.2/32` i `2001:db8::2/128`.
+
+Jeśli puste, klient żąda adresów od serwera.
+Po skonfigurowaniu klient używa tych adresów przy każdym połączeniu i ignoruje przypisania adresów z serwera.
+Klient akceptuje pakiety kierowane do tych prefiksów dodatkowo oprócz [advertise_routes](#advertise_routes).
+
+### advertise_routes
+
+Lista prefiksów IP rozgłaszanych do serwera.
+
+Serwer będzie kierować ruch dla tych prefiksów do tego punktu końcowego, gdzie jest obsługiwany jako ruch przychodzący.
+
+### system
+
+Używa interfejsu systemowego.
+
+Wymaga uprawnień administratora i nie może kolidować z istniejącymi interfejsami systemowymi.
+
+Jeśli wyłączone, sing-box używa wewnętrznego stosu sieciowego.
+
+### name
+
+Niestandardowa nazwa interfejsu dla interfejsu systemowego.
+
+Domyślnie używana jest automatycznie wygenerowana nazwa interfejsu `masque`.
+
+### mtu
+
+MTU tunelu.
+
+Domyślnie używana jest wartość `1280`.
+
+### on_demand
+
+Pozwala na rozłączenie punktu końcowego w razie potrzeby.
+
+## Pola HTTP2 [#http2-fields]
+
+Gdy `version` ma wartość `2`.
+
+Szczegóły znajdziesz w [Polach HTTP2](/configuration/shared/http2/).
+
+## Pola QUIC [#quic-fields]
+
+Gdy `version` ma wartość `3` (domyślnie).
+
+Szczegóły znajdziesz w [Polach QUIC](/configuration/shared/quic/).
+
+## Pola UDP NAT [#udp-nat-fields]
+
+Szczegóły znajdziesz w [Polach UDP NAT](/configuration/shared/udp-nat/).
+
+## Pola wybierania [#dial-fields]
+
+Szczegóły znajdziesz w [Polach wybierania](/configuration/shared/dial/).

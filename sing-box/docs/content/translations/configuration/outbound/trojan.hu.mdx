@@ -1,0 +1,66 @@
+---
+title: Trojan
+---
+
+### Szerkezet [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "network": "tcp",
+  "tls": {},
+  "multiplex": {},
+  "transport": {},
+
+  ... // Dial-mezők
+}
+```
+
+### Mezők [#fields]
+
+#### server
+
+**Kötelező**
+
+A szerver címe.
+
+#### server_port
+
+**Kötelező**
+
+A szerver portja.
+
+#### password
+
+**Kötelező**
+
+A Trojan jelszó.
+
+#### network
+
+Engedélyezett hálózat.
+
+Értéke `tcp` vagy `udp`.
+
+Alapértelmezés szerint mindkettő engedélyezve van.
+
+#### tls
+
+TLS-konfiguráció, lásd: [TLS](/configuration/shared/tls/#outbound).
+
+#### multiplex
+
+Részletekért lásd: [Multiplex](/configuration/shared/multiplex/#outbound).
+
+#### transport
+
+V2Ray Transport konfiguráció, lásd: [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### Dial-mezők [#dial-fields]
+
+Részletekért lásd: [Dial-mezők](/configuration/shared/dial/).

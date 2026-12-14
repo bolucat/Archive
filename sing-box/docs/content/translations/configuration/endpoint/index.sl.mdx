@@ -1,0 +1,36 @@
+---
+title: Končna točka
+---
+
+Končna točka je protokol z vedenjem vhoda in izhoda.
+
+### Struktura
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### Polja
+
+| Vrsta | Oblika |
+|------------------|-----------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)               |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)               |
+| `openconnect`    | [Odjemalec OpenConnect](/configuration/endpoint/openconnect/)    |
+| `openvpn-client` | [Odjemalec OpenVPN](/configuration/endpoint/openvpn-client/)     |
+| `openvpn-server` | [Strežnik OpenVPN](/configuration/endpoint/openvpn-server/)     |
+| `ikev2-client`   | [Odjemalec IKEv2](/configuration/endpoint/ikev2-client/)         |
+| `ikev2-server`   | [Strežnik IKEv2](/configuration/endpoint/ikev2-server/)         |
+| `masque-client`  | [Odjemalec MASQUE](/configuration/endpoint/masque-client/)       |
+| `masque-server`  | [Strežnik MASQUE](/configuration/endpoint/masque-server/)       |
+
+#### tag
+
+Oznaka končne točke.

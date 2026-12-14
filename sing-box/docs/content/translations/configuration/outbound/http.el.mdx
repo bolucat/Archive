@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+Το outbound `http` είναι ένα πρόγραμμα-πελάτης διακομιστή μεσολάβησης HTTP CONNECT.
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // Πεδία HTTP2 / Πεδία QUIC
+  ... // Πεδία Dial
+}
+```
+
+### Πεδία [#fields]
+
+#### server
+
+**Υποχρεωτικό**
+
+Η διεύθυνση του διακομιστή.
+
+#### server_port
+
+**Υποχρεωτικό**
+
+Η θύρα του διακομιστή.
+
+#### username
+
+Όνομα χρήστη για εξουσιοδότηση Basic.
+
+#### password
+
+Κωδικός πρόσβασης για εξουσιοδότηση Basic.
+
+#### path
+
+Διαδρομή του αιτήματος HTTP.
+
+#### headers
+
+Πρόσθετες κεφαλίδες του αιτήματος HTTP.
+
+#### version
+
+<Callout type="info" title="Από το sing-box 1.15.0" />
+
+Έκδοση HTTP.
+
+Διαθέσιμες τιμές: `1`, `2`, `3`.
+
+Από προεπιλογή χρησιμοποιείται `2`, ή `1` αν έχει οριστεί το `path` ή η κεφαλίδα `Host`.
+
+Το `path` και η κεφαλίδα `Host` είναι διαθέσιμα μόνο για `1`.
+
+Όταν είναι `3`, τα [Πεδία HTTP2](#http2-fields) αντικαθίστανται από τα [Πεδία QUIC](#quic-fields).
+
+#### disable_version_fallback
+
+<Callout type="info" title="Από το sing-box 1.15.0" />
+
+Απενεργοποίηση αυτόματης υποβάθμισης σε παλαιότερη έκδοση HTTP.
+
+#### tls
+
+Ρυθμίσεις TLS, δείτε το [TLS](/configuration/shared/tls/#outbound).
+
+### Πεδία HTTP2 [#http2-fields]
+
+<Callout type="info" title="Από το sing-box 1.15.0" />
+
+Όταν το `version` είναι `2` (προεπιλογή).
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία HTTP2](/configuration/shared/http2/).
+
+### Πεδία QUIC [#quic-fields]
+
+<Callout type="info" title="Από το sing-box 1.15.0" />
+
+Όταν το `version` είναι `3`.
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία QUIC](/configuration/shared/quic/).
+
+### Πεδία Dial [#dial-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Dial](/configuration/shared/dial/).

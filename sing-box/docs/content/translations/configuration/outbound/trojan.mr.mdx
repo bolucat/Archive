@@ -1,0 +1,66 @@
+---
+title: Trojan
+---
+
+### रचना [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "network": "tcp",
+  "tls": {},
+  "multiplex": {},
+  "transport": {},
+
+  ... // डायल फील्ड
+}
+```
+
+### फील्ड [#fields]
+
+#### server
+
+**आवश्यक**
+
+सर्व्हरचा ॲड्रेस.
+
+#### server_port
+
+**आवश्यक**
+
+सर्व्हरचा पोर्ट.
+
+#### password
+
+**आवश्यक**
+
+Trojan पासवर्ड.
+
+#### network
+
+सक्षम नेटवर्क
+
+`tcp`, `udp` पैकी एक.
+
+डिफॉल्टनुसार दोन्ही सक्षम आहेत.
+
+#### tls
+
+TLS कॉन्फिगरेशन, [TLS](/configuration/shared/tls/#outbound) पहा.
+
+#### multiplex
+
+तपशीलांसाठी [मल्टीप्लेक्स](/configuration/shared/multiplex/#outbound) पहा.
+
+#### transport
+
+V2Ray ट्रान्सपोर्ट कॉन्फिगरेशन, [V2Ray ट्रान्सपोर्ट](/configuration/shared/v2ray-transport/) पहा.
+
+### डायल फील्ड [#dial-fields]
+
+तपशीलांसाठी [डायल फील्ड](/configuration/shared/dial/) पहा.

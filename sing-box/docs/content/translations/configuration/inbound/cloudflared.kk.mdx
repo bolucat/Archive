@@ -1,0 +1,85 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+`cloudflared` кіріс қосылымы кірістірілген Cloudflare Tunnel клиентін іске қосып, барлық кіріс туннель трафигін (TCP, UDP, ICMP) sing-box маршруттау механизмі арқылы бағыттайды.
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // Dial өрістері
+  },
+  "tunnel_dialer": {
+    ... // Dial өрістері
+  }
+}
+```
+
+### Өрістер [#fields]
+
+#### token
+
+**Міндетті**
+
+Cloudflare Zero Trust басқару тақтасынан алынған Base64 кодталған туннель токені (`Networks → Tunnels → Install connector`).
+
+#### ha_connections
+
+Cloudflare шеткі серверіне орнатылатын жоғары қолжетімділік қосылымдарының саны.
+
+Табылған шеткі мекенжайлар санымен шектеледі.
+
+#### protocol
+
+Шеткі қосылымдарға арналған тасымалдау протоколы.
+
+`quic` немесе `http2` мәндерінің бірі.
+
+#### post_quantum
+
+Басқару қосылымында посткванттық кілт алмасуды қосу.
+
+#### edge_ip_version
+
+Cloudflare шеткі серверіне қосылу кезінде пайдаланылатын IP нұсқасы.
+
+`0` (автоматты), `4` немесе `6` мәндерінің бірі.
+
+#### datagram_version
+
+QUIC арқылы UDP проксилеуге пайдаланылатын датаграмма протоколының нұсқасы.
+
+`v2` немесе `v3` мәндерінің бірі. Тек `protocol` мәні `quic` болғанда ғана маңызды.
+
+#### grace_period
+
+Орындалу үстіндегі шеткі қосылымдарды қалыпты жабу уақыты.
+
+#### region
+
+Cloudflare шеткі аймағын таңдағыш.
+
+`token` ішіне ендірілген соңғы нүктелермен үйлеспейді.
+
+#### control_dialer
+
+Туннель клиенті Cloudflare басқару жазықтығына қосылу кезінде пайдаланатын [Dial өрістері](/configuration/shared/dial/).
+
+#### tunnel_dialer
+
+Туннель клиенті Cloudflare шеткі деректер жазықтығына қосылу кезінде пайдаланатын [Dial өрістері](/configuration/shared/dial/).

@@ -1,0 +1,38 @@
+---
+title: प्रोटोकॉल स्निफ़
+---
+
+<Callout type="info" title="sing-box 1.10.0 में बदलाव">
+
+➕ QUIC के लिए QUIC क्लाइंट प्रकार पहचान समर्थन  
+➕ QUIC के लिए Chromium समर्थन  
+➕ BitTorrent समर्थन  
+➕ DTLS समर्थन  
+➕ SSH समर्थन  
+➕ RDP समर्थन
+
+</Callout>
+
+[`sniff`](/configuration/route/rule_action/#sniff) रूट नियम एक्शन कनेक्शन के प्रोटोकॉल और डोमेन नाम (यदि मौजूद हो) को स्निफ़ करता है।
+
+#### समर्थित प्रोटोकॉल [#supported-protocols]
+
+| नेटवर्क |   प्रोटोकॉल   | डोमेन नाम |      क्लाइंट      |
+|:-------:|:------------:|:-----------:|:----------------:|
+|   TCP   |    `http`    |    Host     |        /         |
+|   TCP   |    `tls`     | सर्वर का नाम |        /         |
+|   UDP   |    `quic`    | सर्वर का नाम | QUIC क्लाइंट प्रकार |
+|   UDP   |    `stun`    |      /      |        /         |
+| TCP/UDP |    `dns`     |      /      |        /         |
+| TCP/UDP | `bittorrent` |      /      |        /         |
+|   UDP   |    `dtls`    |      /      |        /         |
+|   TCP   |    `ssh`     |      /      | SSH क्लाइंट नाम  |
+|   TCP   |    `rdp`     |      /      |        /         |
+|   UDP   |    `ntp`     |      /      |        /         |
+
+|       QUIC क्लाइंट        |    प्रकार    |
+|:------------------------:|:----------:|
+|     Chromium/Cronet      | `chromium` |
+| Safari/Apple Network API |  `safari`  |
+| Firefox / uquic firefox  | `firefox`  |
+|  quic-go / uquic chrome  | `quic-go`  |

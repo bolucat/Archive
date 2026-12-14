@@ -1,0 +1,52 @@
+---
+title: NTP
+---
+
+Integruota NTP kliento tarnyba.
+
+Įjungta ji teikia laiką tokiems protokolams kaip TLS/Shadowsocks/VMess. Tai naudinga aplinkose, kuriose laiko
+sinchronizavimas neįmanomas.
+
+### Struktūra [#structure]
+
+```json
+{
+  "ntp": {
+    "enabled": false,
+    "server": "time.apple.com",
+    "server_port": 123,
+    "interval": "30m",
+    
+    ... // Dial laukai
+  }
+}
+
+```
+
+### Laukai [#fields]
+
+#### enabled
+
+Įjungti NTP tarnybą.
+
+#### server
+
+**Privaloma**
+
+NTP serverio adresas.
+
+#### server_port
+
+NTP serverio prievadas.
+
+Numatytoji reikšmė – 123.
+
+#### interval
+
+Laiko sinchronizavimo intervalas.
+
+Numatytoji reikšmė – 30 minučių.
+
+### Dial laukai [#dial-fields]
+
+Išsamiau žr. [Dial laukai](/configuration/shared/dial/).

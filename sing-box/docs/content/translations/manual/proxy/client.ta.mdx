@@ -1,0 +1,505 @@
+---
+title: கிளையன்ட்
+---
+
+### அறிமுகம் [#introduction]
+
+நீண்ட காலமாக, வரைகலை இயக்க முறைமைகளுக்கான ப்ராக்ஸி கிளையன்ட்களின் நவீன பயன்பாடு மற்றும் கோட்பாடுகள் தெளிவாக விவரிக்கப்படவில்லை. இருப்பினும், அவற்றை மூன்று வகைகளாகப் பிரிக்கலாம்: கணினி ப்ராக்ஸி, ஃபயர்வால் திருப்பிவிடுதல் மற்றும் மெய்நிகர் இடைமுகம்.
+
+### கணினி ப்ராக்ஸி [#system-proxy]
+
+கிட்டத்தட்ட அனைத்து வரைகலை சூழல்களும் கணினி-நிலை ப்ராக்ஸிகளை ஆதரிக்கின்றன; அவை அடிப்படையில் TCP ஐ மட்டுமே ஆதரிக்கும் சாதாரண HTTP ப்ராக்ஸிகள் ஆகும்.
+
+| இயக்க முறைமை / டெஸ்க்டாப் சூழல்                | கணினி ப்ராக்ஸி                         | பயன்பாட்டு ஆதரவு |
+|:---------------------------------------------|:---------------------------------------|:----------------|
+| Windows                                      | ✅                                     | ✅              |
+| macOS                                        | ✅                                     | ✅              |
+| GNOME/KDE                                    | ✅                                     | ✅              |
+| Android                                      | ROOT அல்லது adb (அனுமதி) தேவை           | ✅              |
+| Android/iOS (sing-box வரைகலை கிளையன்ட்டுடன்) | `tun.platform.http_proxy` வழியாக       | ✅              |
+
+மிகவும் பிரபலமான ப்ராக்ஸி முறைகளில் ஒன்றாக இருந்தாலும், இதில் பல குறைபாடுகள் உள்ளன: HTTP அடிப்படையிலானவை அல்லாத பல TCP கிளையன்ட்கள் கணினி ப்ராக்ஸியைச் சரிபார்த்துப் பயன்படுத்துவதில்லை. மேலும், UDP மற்றும் ICMP போக்குவரத்து ப்ராக்ஸியைத் தவிர்த்துச் செல்லும்.
+
+<Mermaid chart={`flowchart LR
+    dns[DNS வினவல்] -- HTTP கோரிக்கையா? --> proxy[HTTP ப்ராக்ஸி]
+    dns --> leak[கசிவு]
+    tcp[TCP இணைப்பு] -- HTTP கோரிக்கையா? --> proxy
+    tcp -- HTTP CONNECT சரிபார்த்துப் பயன்படுத்துகிறதா? --> proxy
+    tcp --> leak
+    udp[UDP பாக்கெட்] --> leak`} />
+
+### ஃபயர்வால் திருப்பிவிடுதல் [#firewall-redirection]
+
+இந்த வகை பயன்பாடு பொதுவாக இயக்க முறைமை வழங்கும் ஃபயர்வால் அல்லது ஹுக் இடைமுகத்தை நம்பியுள்ளது; எடுத்துக்காட்டாக Windows இன் WFP, Linux இன் redirect, TProxy மற்றும் eBPF, மற்றும் macOS இன் pf. இது ஊடுருவக்கூடியதாகவும் உள்ளமைக்கக் கடினமாகவும் இருந்தாலும், மென்பொருளில் இது விதிக்கும் குறைந்த தொழில்நுட்பத் தேவைகள் காரணமாக V2Ray போன்ற அமெச்சூர் திறந்த மூல ப்ராக்ஸி திட்டங்களின் சமூகத்தில் இன்னும் பிரபலமாக உள்ளது.
+
+### மெய்நிகர் இடைமுகம் [#virtual-interface]
+
+அனைத்து L2/L3 ப்ராக்ஸிகளும் (முறையாக வரையறுக்கப்பட்ட VPN கள், எடுத்துக்காட்டாக OpenVPN, WireGuard) மெய்நிகர் பிணைய இடைமுகங்களை அடிப்படையாகக் கொண்டவை; Android, iOS போன்ற மொபைல் இயங்குதளங்களில் அனைத்து L4 ப்ராக்ஸிகளும் VPN ஆகச் செயல்பட இதுவே ஒரே வழியாகும்.
+
+வெளிப்படையான ப்ராக்ஸி செய்வதற்கான மிகவும் நியாயமான முறையாக sing-box ஆனது clash-premium இன் TUN உள்வரும் அமைப்பை (L3 இலிருந்து L4 மாற்றம்) மரபுவழியாகப் பெற்று மேம்படுத்தியுள்ளது.
+
+<Mermaid chart={`flowchart TB
+    packet[IP பாக்கெட்]
+    packet --> windows[Windows / macOS]
+    packet --> linux[Linux]
+    tun[TUN இடைமுகம்]
+    windows -. வழித்தடம் .-> tun
+    linux -. iproute2 வழித்தடம்/விதி .-> tun
+    tun --> stack[sing-tun TCP/IP அடுக்கு]
+    assemble([L3 இலிருந்து L4 தொகுப்பு])
+    stack --> assemble
+    assemble --> conn[TCP மற்றும் UDP இணைப்புகள்]
+    conn --> router[sing-box ரூட்டர்]
+    router --> direct[நேரடி வெளிச்செல்லும்]
+    router --> proxy[ப்ராக்ஸி வெளிச்செல்லும்]
+    router -- DNS கைப்பற்றல் --> dns_out[DNS வெளிச்செல்லும்]
+    dns_out --> dns_router[DNS ரூட்டர்]
+    dns_router --> router
+    direct --> adi([தானியங்கி இடைமுக கண்டறிதல்])
+    proxy --> adi
+    adi --> default[கணினியின் இயல்புநிலை பிணைய இடைமுகம்]
+    default --> destination[இலக்கு சர்வர்]
+    default --> proxy_server[ப்ராக்ஸி சர்வர்]
+    proxy_server --> destination`} />
+
+## எடுத்துக்காட்டுகள் [#examples]
+
+### சீனப் பயனர்களுக்கான அடிப்படை TUN பயன்பாடு [#basic-tun-usage-for-chinese-users]
+
+<Tabs items={["IPv4 மட்டும்", "IPv4 மற்றும் IPv6", "FakeIP"]}>
+<Tab value="IPv4 மட்டும்">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "udp",
+        "server": "223.5.5.5"
+      }
+    ],
+    "strategy": "ipv4_only"
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.19.0.1/30"],
+      "auto_route": true,
+      // "auto_redirect": true, // Linux இல்
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    // ...
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "default_domain_resolver": "local",
+    "auto_detect_interface": true
+  }
+}
+```
+
+</Tab>
+<Tab value="IPv4 மற்றும் IPv6">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "udp",
+        "server": "223.5.5.5"
+      }
+    ]
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.19.0.1/30", "fdfe:dcba:9876::1/126"],
+      "auto_route": true,
+      // "auto_redirect": true, // Linux இல்
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    // ...
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "default_domain_resolver": "local",
+    "auto_detect_interface": true
+  }
+}
+```
+
+</Tab>
+<Tab value="FakeIP">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "udp",
+        "server": "223.5.5.5"
+      },
+      {
+        "tag": "remote",
+        "type": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "remote"
+      }
+    ],
+    "independent_cache": true
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.19.0.1/30","fdfe:dcba:9876::1/126"],
+      "auto_route": true,
+      // "auto_redirect": true, // Linux இல்
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    // ...
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "default_domain_resolver": "local",
+    "auto_detect_interface": true
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### சீனப் பயனர்களுக்கான போக்குவரத்துத் தவிர்ப்புப் பயன்பாடு [#traffic-bypass-usage-for-chinese-users]
+
+<Tabs items={["DNS விதிகள்", "ரூட்டிங் விதிகள்"]}>
+<Tab value="DNS விதிகள்">
+
+<Tabs items={["DNS கசிவுகளுடன்", "DNS கசிவுகள் இன்றி, ஆனால் மெதுவாக"]}>
+<Tab value="DNS கசிவுகளுடன்">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "https",
+        "server": "223.5.5.5"
+      }
+    ],
+    "rules": [
+      {
+        "rule_set": "geosite-geolocation-cn",
+        "server": "local"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "rule_set": "geosite-geolocation-!cn",
+            "invert": true
+          },
+          {
+            "rule_set": "geoip-cn"
+          }
+        ],
+        "server": "local"
+      }
+    ]
+  },
+  "route": {
+    "default_domain_resolver": "local",
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-!cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-!cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    },
+    "clash_api": {
+      "default_mode": "Enhanced"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="DNS கசிவுகள் இன்றி, ஆனால் மெதுவாக">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "https",
+        "server": "223.5.5.5"
+      }
+    ],
+    "rules": [
+      {
+        "rule_set": "geosite-geolocation-cn",
+        "server": "local"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "rule_set": "geosite-geolocation-!cn",
+            "invert": true
+          },
+          {
+            "rule_set": "geoip-cn"
+          }
+        ],
+        "server": "google",
+        "client_subnet": "114.114.114.114/24" // சீனாவில் உள்ள ஏதேனும் ஒரு கிளையன்ட்டின் IP முகவரி
+      }
+    ]
+  },
+  "route": {
+    "default_domain_resolver": "local",
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-!cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-!cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    },
+    "clash_api": {
+      "default_mode": "Enhanced"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="ரூட்டிங் விதிகள்">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "protocol": "dns"
+          },
+          {
+            "port": 53
+          }
+        ],
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "port": 853
+          },
+          {
+            "network": "udp",
+            "port": 443
+          },
+          {
+            "protocol": "stun"
+          }
+        ],
+        "action": "reject"
+      },
+      {
+        "rule_set": "geosite-geolocation-cn",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "rule_set": "geoip-cn"
+          },
+          {
+            "rule_set": "geosite-geolocation-!cn",
+            "invert": true
+          }
+        ],
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-!cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-!cn.srs"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

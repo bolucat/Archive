@@ -1,0 +1,162 @@
+---
+title: ACME
+---
+
+<Callout type="info" title="Промени във версия sing-box 1.14.0">
+
+- ➕ [account_key](#account_key)
+- ➕ [key_type](#key_type)
+- ➕ [profile](#profile)
+- ➕ [http_client](#http_client)
+
+</Callout>
+
+<Callout type="info">
+
+Изисква се етикетът за компилация `with_acme`.
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "type": "acme",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "default_server_name": "",
+  "email": "",
+  "provider": "",
+  "account_key": "",
+  "disable_http_challenge": false,
+  "disable_tls_alpn_challenge": false,
+  "alternative_http_port": 0,
+  "alternative_tls_port": 0,
+  "external_account": {
+    "key_id": "",
+    "mac_key": ""
+  },
+  "dns01_challenge": {},
+  "key_type": "",
+  "profile": "",
+  "http_client": "" // или {}
+}
+```
+
+### Полета [#fields]
+
+#### domain
+
+**Задължително**
+
+Списък с домейни.
+
+#### data_directory
+
+Директория за съхранение на данни на ACME.
+
+Ако е празно, се използва `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic`.
+
+#### default_server_name
+
+Име на сървър, използвано при избор на сертификат, ако полето ServerName в ClientHello е празно.
+
+#### email
+
+Имейл адрес, използван при създаване на нов или избор на съществуващ акаунт на ACME сървъра.
+
+#### provider
+
+Доставчик на ACME CA, който да се използва.
+
+| Стойност                    | Доставчик     |
+|-----------------------------|---------------|
+| `letsencrypt (по подразбиране)` | Let's Encrypt |
+| `zerossl`                   | ZeroSSL       |
+| `https://...`               | Персонализиран |
+
+Когато `provider` е `zerossl`, sing-box автоматично ще поиска ZeroSSL EAB идентификационни данни, ако е зададен `email` и
+`external_account` е празно.
+
+Когато `provider` е `zerossl`, е задължително поне едно от полетата `external_account`, `email` или `account_key`.
+
+#### account_key
+
+<Callout type="info" title="От версия sing-box 1.14.0" />
+
+Частният ключ в PEM формат на съществуващ ACME акаунт.
+
+#### disable_http_challenge
+
+Деактивира всички HTTP предизвикателства.
+
+#### disable_tls_alpn_challenge
+
+Деактивира всички TLS-ALPN предизвикателства.
+
+#### alternative_http_port
+
+Алтернативният порт за ACME HTTP предизвикателството; ако не е празно, този порт ще се използва вместо 80 за стартиране на
+слушател за HTTP предизвикателството.
+
+#### alternative_tls_port
+
+Алтернативният порт за ACME TLS-ALPN предизвикателството; системата трябва да пренасочва порт 443 към този порт, за да успее
+предизвикателството.
+
+#### external_account
+
+EAB (External Account Binding) съдържа информацията, необходима за обвързване или съпоставяне на ACME акаунт с друг акаунт, известен
+на удостоверяващия орган (CA).
+
+Обвързванията на външни акаунти се използват за свързване на ACME акаунт със съществуващ акаунт в система извън ACME, като например
+клиентската база данни на удостоверяващия орган.
+
+За да се активира обвързване на ACME акаунт, CA, управляващ ACME сървъра, трябва да предостави на ACME клиента MAC ключ и
+идентификатор на ключа чрез механизъм извън ACME. §7.3.4
+
+#### external_account.key_id
+
+Идентификатор на ключа.
+
+#### external_account.mac_key
+
+MAC ключ.
+
+#### dns01_challenge
+
+Поле за ACME DNS01 предизвикателство. Ако е конфигурирано, останалите методи за предизвикателство ще бъдат деактивирани.
+
+Вижте [Полета за DNS01 предизвикателство](/configuration/shared/dns01_challenge/) за подробности.
+
+#### key_type
+
+<Callout type="info" title="От версия sing-box 1.14.0" />
+
+Типът частен ключ, генериран за нови сертификати.
+
+| Стойност   | Тип     |
+|------------|---------|
+| `ed25519`  | Ed25519 |
+| `p256`     | P-256   |
+| `p384`     | P-384   |
+| `rsa2048`  | RSA     |
+| `rsa4096`  | RSA     |
+
+#### profile
+
+<Callout type="info" title="От версия sing-box 1.14.0" />
+
+ACME профилът, използван за издаване на сертификати.
+
+Когато е празно и `provider` е Let's Encrypt, автоматично се използва `shortlived`, ако някой домейн е IP адрес.
+
+#### http_client
+
+<Callout type="info" title="От версия sing-box 1.14.0" />
+
+HTTP клиент за всички HTTP заявки на доставчика.
+
+Вижте [Полета за HTTP клиент](/configuration/shared/http-client/) за подробности.

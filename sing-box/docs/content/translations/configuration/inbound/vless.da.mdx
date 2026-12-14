@@ -1,0 +1,63 @@
+---
+title: VLESS
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-in",
+
+  ... // Listen-felter
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "flow": ""
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Listen-felter [#listen-fields]
+
+Se [Listen-felter](/configuration/shared/listen/) for detaljer.
+
+### Felter [#fields]
+
+#### users
+
+**Påkrævet**
+
+VLESS-brugere.
+
+#### users.uuid
+
+**Påkrævet**
+
+VLESS-bruger-id.
+
+#### users.flow
+
+VLESS-underprotokol.
+
+Tilgængelige værdier:
+
+* `xtls-rprx-vision`
+
+#### tls
+
+TLS-konfiguration, se [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Se [Multiplex](/configuration/shared/multiplex/#inbound) for detaljer.
+
+#### transport
+
+Konfiguration af V2Ray-transport, se [V2Ray-transport](/configuration/shared/v2ray-transport/).

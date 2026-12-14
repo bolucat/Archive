@@ -1,0 +1,99 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+sing-box API సేవ అనేది నడుస్తున్న sing-box ఇన్‌స్టాన్స్‌ను పరిశీలించడానికి మరియు నియంత్రించడానికి ఒక gRPC సర్వర్.
+
+దీనిని iOS, macOS మరియు Android కోసం [sing-box గ్రాఫికల్ క్లయింట్‌లు](/clients/) (రిమోట్ కంట్రోల్ ఫీచర్ ద్వారా) లేదా [sing-box డ్యాష్‌బోర్డ్](https://github.com/SagerNet/sing-box-dashboard) ద్వారా యాక్సెస్ చేయవచ్చు.
+
+సర్వర్ [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md) అభ్యర్థనలను కూడా అంగీకరిస్తుంది.
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // లిజెన్ ఫీల్డ్‌లు
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // లేదా {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### లిజెన్ ఫీల్డ్‌లు [#listen-fields]
+
+వివరాల కోసం [లిజెన్ ఫీల్డ్‌లు](/configuration/shared/listen/) చూడండి.
+
+### ఫీల్డ్‌లు [#fields]
+
+#### secret
+
+API కోసం సీక్రెట్.
+
+క్లయింట్‌లు ప్రామాణిక `authorization: Bearer <secret>` gRPC మెటాడేటా హెడర్‌తో ప్రామాణీకరిస్తాయి.
+
+ఖాళీగా ఉంటే, ప్రామాణీకరణ నిలిపివేయబడుతుంది.
+
+#### access_control_allow_origin
+
+CORS అనుమతించబడిన ఆరిజిన్‌లు; ఖాళీగా ఉంటే `*` ఉపయోగించబడుతుంది.
+
+#### access_control_allow_private_network
+
+ప్రైవేట్ నెట్‌వర్క్ నుండి యాక్సెస్ అనుమతించండి.
+
+#### dashboard
+
+API లిజనర్‌లో `/dashboard/` వద్ద డౌన్‌లోడ్ చేయబడి మరియు అందించబడిన వెబ్ డ్యాష్‌బోర్డ్; ఇతర బ్రౌజర్ అభ్యర్థనలు దీనికి రీడైరెక్ట్ చేయబడతాయి.
+
+<Callout type="info">
+
+ఈ ఆబ్జెక్ట్‌ను బూలియన్ విలువతో (`{ "enabled": <bool> }` కు సమానం) లేదా స్ట్రింగ్ మార్గంతో (`{ "enabled": true, "path": "<string>" }` కు సమానం) భర్తీ చేయవచ్చు.
+
+</Callout>
+
+##### enabled
+
+డ్యాష్‌బోర్డ్‌ను ప్రారంభించండి.
+
+##### path
+
+డ్యాష్‌బోర్డ్ ఫైల్‌లు నిల్వ చేయబడే డైరెక్టరీ.
+
+డిఫాల్ట్‌గా వర్కింగ్ డైరెక్టరీలోని `dashboard` ఉపయోగించబడుతుంది.
+
+డైరెక్టరీలో sing-box డౌన్‌లోడ్ చేయని ఫైల్‌లు ఉంటే, అవి ఉన్నవి ఉన్నట్లుగా అందించబడతాయి.
+
+##### download_url
+
+డ్యాష్‌బోర్డ్ ఆర్కైవ్ (zip) యొక్క డౌన్‌లోడ్ URL.
+
+డిఫాల్ట్‌గా `https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip` ఉపయోగించబడుతుంది.
+
+##### http_client
+
+డ్యాష్‌బోర్డ్‌ను డౌన్‌లోడ్ చేయడానికి ఉపయోగించే HTTP క్లయింట్.
+
+వివరాల కోసం [HTTP క్లయింట్ ఫీల్డ్‌లు](/configuration/shared/http-client/) చూడండి.
+
+##### update_interval
+
+డ్యాష్‌బోర్డ్ యొక్క నవీకరణ వ్యవధి.
+
+డిఫాల్ట్‌గా `1d` ఉపయోగించబడుతుంది.
+
+#### tls
+
+TLS కాన్ఫిగరేషన్, [TLS](/configuration/shared/tls/#inbound) చూడండి.

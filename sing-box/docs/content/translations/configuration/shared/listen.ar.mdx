@@ -1,0 +1,224 @@
+---
+title: حقول الاستماع
+---
+
+<Callout type="info" title="التغييرات في sing-box 1.14.0">
+
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ⚠️ [tcp_keep_alive](#tcp_keep_alive)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.12.0">
+
+- ➕ [netns](#netns)
+- ➕ [bind_interface](#bind_interface)
+- ➕ [routing_mark](#routing_mark)
+- ➕ [reuse_addr](#reuse_addr)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.11.0">
+
+- ⏳ [sniff](#sniff)
+- ⏳ [sniff_override_destination](#sniff_override_destination)
+- ⏳ [sniff_timeout](#sniff_timeout)
+- ⏳ [domain_strategy](#domain_strategy)
+- ⏳ [udp_disable_domain_unmapping](#udp_disable_domain_unmapping)
+
+</Callout>
+
+### الهيكل [#structure]
+
+```json
+{
+  "listen": "",
+  "listen_port": 0,
+  "bind_interface": "",
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+  "udp_timeout": "",
+  "detour": "",
+
+  // مهمل
+  
+  "sniff": false,
+  "sniff_override_destination": false,
+  "sniff_timeout": "",
+  "domain_strategy": "",
+  "udp_disable_domain_unmapping": false
+}
+```
+
+### الحقول [#fields]
+
+#### listen
+
+**مطلوب**
+
+عنوان الاستماع.
+
+#### listen_port
+
+منفذ الاستماع.
+
+#### bind_interface
+
+واجهة الشبكة المراد الربط (bind) بها.
+
+#### routing_mark
+
+<Callout type="info">
+
+مدعوم فقط على Linux.
+
+</Callout>
+
+تعيين علامة توجيه netfilter.
+
+تُدعم الأعداد الصحيحة (مثل `1234`) والسلاسل السداسية عشرية (مثل `"0x1234"`).
+
+#### reuse_addr
+
+إعادة استخدام عنوان المستمع.
+
+#### netns
+
+<Callout type="info">
+
+مدعوم فقط على Linux.
+
+</Callout>
+
+تعيين نطاق أسماء الشبكة (network namespace)، بالاسم أو المسار.
+
+منذ sing-box 1.14.0، يمكن أيضًا استخدام وسم [نطاق أسماء شبكة](/configuration/network-namespace/).
+
+#### tcp_fast_open
+
+تمكين TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+يتطلب Go 1.21.
+
+</Callout>
+
+تمكين TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+تعطيل TCP keep alive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+تغيّرت القيمة الافتراضية من `10m` إلى `5m`.
+
+</Callout>
+
+الفترة الأولية لـ TCP keep alive.
+
+يُستخدم `5m` افتراضيًا.
+
+#### tcp_keep_alive_interval
+
+الفاصل الزمني لـ TCP keep alive.
+
+يُستخدم `75s` افتراضيًا.
+
+#### udp_fragment
+
+تمكين تجزئة UDP.
+
+#### udp_timeout
+
+مدة انتهاء صلاحية UDP NAT.
+
+يُستخدم `5m` افتراضيًا.
+
+#### detour
+
+إذا عُيِّن، فستُعاد توجيه الاتصالات إلى الوارد المحدد.
+
+يتطلب دعم الوارد الهدف، راجع [قابل للحقن](/configuration/inbound/#fields).
+
+#### sniff
+
+<Callout type="error" title="مُهمَل في sing-box 1.11.0">
+
+حقول الوارد مُهمَلة وستُزال في sing-box 1.13.0، راجع [الترحيل](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+تمكين الفحص (sniffing).
+
+راجع [فحص البروتوكول](/configuration/route/sniff/) للتفاصيل.
+
+#### sniff_override_destination
+
+<Callout type="error" title="مُهمَل في sing-box 1.11.0">
+
+حقول الوارد مُهمَلة وستُزال في sing-box 1.13.0.
+
+</Callout>
+
+تجاوز عنوان وجهة الاتصال بالنطاق المكتشَف (sniffed).
+
+إذا كان اسم النطاق غير صالح (مثل tor)، فلن يعمل هذا الخيار.
+
+#### sniff_timeout
+
+<Callout type="error" title="مُهمَل في sing-box 1.11.0">
+
+حقول الوارد مُهمَلة وستُزال في sing-box 1.13.0، راجع [الترحيل](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+مهلة الفحص.
+
+يُستخدم `300ms` افتراضيًا.
+
+#### domain_strategy
+
+<Callout type="error" title="مُهمَل في sing-box 1.11.0">
+
+حقول الوارد مُهمَلة وستُزال في sing-box 1.13.0، راجع [الترحيل](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+أحد `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+إذا عُيِّن، فسيُحلَّل اسم النطاق المطلوب إلى IP قبل التوجيه.
+
+إذا كان `sniff_override_destination` نافذ المفعول، فستُؤخذ قيمته كبديل احتياطي.
+
+#### udp_disable_domain_unmapping
+
+<Callout type="error" title="مُهمَل في sing-box 1.11.0">
+
+حقول الوارد مُهمَلة وستُزال في sing-box 1.13.0، راجع [الترحيل](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+عند التمكين، لطلبات وكيل UDP الموجَّهة إلى نطاق،
+سيُرسَل عنوان الحزمة الأصلي في الاستجابة بدلًا من النطاق المعيَّن.
+
+يُستخدم هذا الخيار للتوافق مع العملاء الذين
+لا يدعمون استقبال حزم UDP بعناوين نطاقات، مثل Surge.

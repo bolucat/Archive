@@ -1,0 +1,627 @@
+---
+title: Útválasztási szabály
+---
+
+<Callout type="info" title="Változások a sing-box 1.15.0 verziójában">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.14.0 verziójában">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [package_name_regex](#package_name_regex)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.13.0 verziójában">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+- ➕ [preferred_by](#preferred_by)
+- ⚠️ [network](#network)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.11.0 verziójában">
+
+- ➕ [action](#action)
+- ⚠️ [outbound](#outbound)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.10.0 verziójában">
+
+- ➕ [client](#client)
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.8.0 verziójában">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ➕ [ip_is_private](#ip_is_private)
+- ⏳ [source_geoip](#source_geoip)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### Szerkezet [#structure]
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "network": [
+          "tcp"
+        ],
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "client": [
+          "chromium",
+          "safari",
+          "firefox",
+          "quic-go"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "preferred_by": [
+          "tailscale",
+          "wireguard"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        // Elavult
+        "rule_set_ipcidr_match_source": false,
+        "rule_set_ip_cidr_match_source": false,
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+A JSON-tömb [] jelölése elhagyható, ha a tartalom csak egyetlen elemből áll.
+
+</Callout>
+
+### Alapértelmezett mezők [#default-fields]
+
+<Callout type="info">
+
+Az alapértelmezett szabály az alábbi illesztési logikát használja:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `geoip` || `ip_cidr` || `ip_is_private`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`egyéb mezők`
+
+Ha egy szabálykészlet csak egyetlen alapértelmezett szabályt tartalmaz `invert` nélkül, annak mezői a fenti logika szerint beolvadnak a külső szabályba; ellenkező esetben `egyéb mezőként` kerül illesztésre; a különböző szabálykészletek mindig megtartják a VAGY (OR) szemantikát.
+
+</Callout>
+
+#### inbound
+
+[Bejövő](/configuration/inbound/) elemek címkéi.
+
+#### ip_version
+
+4 vagy 6.
+
+Üres érték esetén nincs korlátozva.
+
+#### auth_user
+
+Egyeztetés a hitelesített felhasználónévvel. A részleteket lásd az adott bejövő kapcsolat leírásában.
+
+#### protocol
+
+Észlelt protokoll; részletekért lásd: [Protokollészlelés](/configuration/route/sniff/).
+
+#### client
+
+Észlelt klienstípus; részletekért lásd: [Protokollészlelés](/configuration/route/sniff/).
+
+#### network
+
+<Callout type="info" title="Változások a sing-box 1.13.0 verziójában">
+
+Az új `icmp` hálózattal az ICMP echo (ping) kérések is illeszthetők.
+
+Az ilyen forgalom `TUN`, `WireGuard` és `Tailscale` inboundokból ered, és `Direct`, `WireGuard` és `Tailscale` outboundokra irányítható.
+
+</Callout>
+
+Hálózattípus illesztése.
+
+`tcp`, `udp` vagy `icmp`.
+
+#### domain
+
+Teljes tartománynév illesztése.
+
+#### domain_suffix
+
+Tartománynév-utótag illesztése.
+
+#### domain_keyword
+
+Tartománynév illesztése kulcsszó alapján.
+
+#### domain_regex
+
+Tartománynév illesztése reguláris kifejezéssel.
+
+#### geosite
+
+<Callout type="error" title="Elavulttá vált a sing-box 1.8.0 verziójában">
+
+A Geosite elavult, és a sing-box 1.12.0 verziójában eltávolításra kerül; lásd: [Migráció](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+Geosite illesztése.
+
+#### source_geoip
+
+<Callout type="error" title="Elavulttá vált a sing-box 1.8.0 verziójában">
+
+A GeoIP elavult, és a sing-box 1.12.0 verziójában eltávolításra kerül; lásd: [Migráció](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Forrás GeoIP illesztése.
+
+#### geoip
+
+<Callout type="error" title="Elavulttá vált a sing-box 1.8.0 verziójában">
+
+A GeoIP elavult, és a sing-box 1.12.0 verziójában eltávolításra kerül; lásd: [Migráció](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+GeoIP illesztése.
+
+#### source_ip_cidr
+
+Forrás IP CIDR illesztése.
+
+#### ip_is_private
+
+Nem nyilvános IP-cím illesztése.
+
+#### ip_cidr
+
+IP CIDR illesztése.
+
+#### source_ip_is_private
+
+Nem nyilvános forrás IP-cím illesztése.
+
+#### source_port
+
+Forrásport illesztése.
+
+#### source_port_range
+
+Forrásport-tartomány illesztése.
+
+#### port
+
+Port illesztése.
+
+#### port_range
+
+Porttartomány illesztése.
+
+#### process_name
+
+<Callout type="info">
+
+Csak Linux, Windows és macOS rendszeren támogatott.
+
+</Callout>
+
+Folyamatnév illesztése.
+
+#### process_path
+
+<Callout type="info">
+
+Csak Linux, Windows és macOS rendszeren támogatott.
+
+</Callout>
+
+Folyamat elérési útjának illesztése.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Csak Linux, Windows és macOS rendszeren támogatott.
+
+</Callout>
+
+Folyamat elérési útjának illesztése reguláris kifejezéssel.
+
+#### package_name
+
+Android csomagnév illesztése.
+
+#### package_name_regex
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+Android csomagnév illesztése reguláris kifejezéssel.
+
+#### user
+
+<Callout type="info">
+
+Csak Linux rendszeren támogatott.
+
+</Callout>
+
+Felhasználónév illesztése.
+
+#### user_id
+
+<Callout type="info">
+
+Csak Linux rendszeren támogatott.
+
+</Callout>
+
+Felhasználói azonosító (UID) illesztése.
+
+#### clash_mode
+
+Clash mód illesztése.
+
+#### network_type
+
+<Callout type="info">
+
+Csak Android és Apple-platformok grafikus klienseiben támogatott.
+
+</Callout>
+
+Hálózattípus illesztése.
+
+Elérhető értékek: `wifi`, `cellular`, `ethernet` és `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Csak Android és Apple-platformok grafikus klienseiben támogatott.
+
+</Callout>
+
+Akkor illeszkedik, ha a hálózat forgalmi díjasnak (Androidon Metered) vagy költségesnek minősül,
+például mobilhálózat vagy személyes hotspot (Apple-platformokon).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Csak az Apple-platformok grafikus klienseiben támogatott.
+
+</Callout>
+
+Akkor illeszkedik, ha a hálózat Alacsony adatforgalmi módban van.
+
+#### interface_address
+
+<Callout type="info">
+
+Csak Linux, Windows és macOS rendszeren támogatott.
+
+</Callout>
+
+Interfészcím illesztése.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Csak Android és Apple-platformok grafikus klienseiben támogatott.
+
+</Callout>
+
+A hálózati interfész (a `network_type` értékeivel megegyező) címére illeszkedik.
+
+#### default_interface_address
+
+<Callout type="info">
+
+Csak Linux, Windows és macOS rendszeren támogatott.
+
+</Callout>
+
+Az alapértelmezett interfész címének illesztése.
+
+#### wifi_ssid
+
+Wi-Fi SSID illesztése.
+
+Részletekért lásd: [Wi-Fi állapot](/configuration/shared/wifi-state/).
+
+#### wifi_bssid
+
+Wi-Fi BSSID illesztése.
+
+Részletekért lásd: [Wi-Fi állapot](/configuration/shared/wifi-state/).
+
+#### preferred_by
+
+A megadott outboundok előnyben részesített útvonalainak illesztése.
+
+| Típus          | Illesztés                                                                                       |
+|----------------|-------------------------------------------------------------------------------------------------|
+| `tailscale`    | MagicDNS-tartományok és a partnerek engedélyezett IP-címeinek illesztése                        |
+| `wireguard`    | A partnerek engedélyezett IP-címeinek illesztése                                                |
+| `openvpn-client` | Alagútútvonalak, split DNS tartományok és keresési tartományok illesztése |
+| `openconnect` | Alagútútvonalak, split DNS tartományok és keresési tartományok illesztése |
+| `masque-client` | A szerver által hirdetett útvonalak illesztése |
+| `masque-server` | A kliensekhez rendelt címek és a kliensek által hirdetett útvonalak illesztése |
+| `ikev2-client` | Egyeztetett útvonalak és split DNS tartományok illesztése                                       |
+| `ikev2-server` | A kliensekhez rendelt címek illesztése                                                          |
+| `bridge`       | Minden cím illesztése a gép helyi címei kivételével, csak [előillesztésben](/configuration/shared/pre-match/) |
+
+#### dns_server_address
+
+<Callout type="info" title="A sing-box 1.15.0 verziója óta" />
+
+A megadott DNS-kiszolgálók szervercímeinek illesztése.
+
+| Típus         | Illesztés                                                         |
+|---------------|-------------------------------------------------------------------|
+| `local`       | Rendszer DNS-kiszolgálóinak illesztése                            |
+| `dhcp`        | DHCP-ből kapott DNS-kiszolgálók illesztése                        |
+| `resolved`    | systemd-resolved linkekből származó DNS-kiszolgálók illesztése    |
+| `tailscale`   | A tailnet DNS-feloldóinak illesztése                              |
+| `openvpn`     | A VPN-szerver által küldött DNS-kiszolgálók illesztése            |
+| `openconnect` | A VPN-szerver által küldött DNS-kiszolgálók illesztése            |
+| `ikev2`       | A VPN-szerver által küldött DNS-kiszolgálók illesztése            |
+
+#### dns_search_domain
+
+<Callout type="info" title="A sing-box 1.15.0 verziója óta" />
+
+A megadott DNS-kiszolgálók keresési tartományainak illesztése.
+
+| Típus         | Illesztés                                                           |
+|---------------|---------------------------------------------------------------------|
+| `local`       | Rendszer keresési tartományainak illesztése                         |
+| `dhcp`        | DHCP-ből kapott keresési tartományok illesztése                     |
+| `resolved`    | systemd-resolved linkekből származó keresési tartományok illesztése |
+| `tailscale`   | A tailnet keresési tartományainak illesztése                        |
+| `openvpn`     | A VPN-szerver által küldött keresési tartományok illesztése         |
+| `openconnect` | A VPN-szerver által küldött keresési tartományok illesztése         |
+| `ikev2`       | A VPN-szerver által küldött split DNS tartományok illesztése        |
+
+#### source_mac_address
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+<Callout type="info">
+
+Csak Linuxon, macOS-en, valamint az Android és macOS grafikus kliensekben támogatott. A beállításhoz lásd: [Szomszédfeloldás](/configuration/shared/neighbor/).
+
+</Callout>
+
+A forráseszköz MAC-címének illesztése.
+
+#### source_hostname
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+<Callout type="info">
+
+Csak Linuxon, macOS-en, valamint az Android és macOS grafikus kliensekben támogatott. A beállításhoz lásd: [Szomszédfeloldás](/configuration/shared/neighbor/).
+
+</Callout>
+
+A forráseszköz DHCP-bérletekből származó állomásnevének illesztése.
+
+#### rule_set
+
+[Szabálykészlet](/configuration/route/#rule_set) illesztése.
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="Elavulttá vált a sing-box 1.10.0 verziójában">
+
+A `rule_set_ipcidr_match_source` átnevezésre került `rule_set_ip_cidr_match_source` névre, és a sing-box 1.11.0 verziójában eltávolításra kerül.
+
+</Callout>
+
+A szabálykészletekben lévő `ip_cidr` a forrás IP-címre illeszkedjen.
+
+#### rule_set_ip_cidr_match_source
+
+A szabálykészletekben lévő `ip_cidr` a forrás IP-címre illeszkedjen.
+
+#### invert
+
+Az illesztési eredmény megfordítása.
+
+#### action
+
+**Kötelező**
+
+Részletekért lásd: [Szabályműveletek](/configuration/route/rule_action/).
+
+#### outbound
+
+<Callout type="error" title="Elavulttá vált a sing-box 1.11.0 verziójában">
+
+Áthelyezve a [Szabályművelet](/configuration/route/rule_action/#route) alá.
+
+</Callout>
+
+### Logikai mezők [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**Kötelező**
+
+`and` vagy `or`
+
+#### rules
+
+**Kötelező**
+
+A befoglalt szabályok.

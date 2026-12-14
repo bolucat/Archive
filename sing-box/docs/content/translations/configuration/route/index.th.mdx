@@ -1,0 +1,208 @@
+---
+title: การกำหนดเส้นทาง
+---
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.14.0">
+
+- ➕ [default_http_client](#default_http_client)
+- ➕ [find_neighbor](#find_neighbor)
+- ➕ [dhcp_lease_files](#dhcp_lease_files)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.12.0">
+
+- ➕ [default_domain_resolver](#default_domain_resolver)
+- 🗑️ [geoip](/configuration/route/geoip/)
+- 🗑️ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.11.0">
+
+- ➕ [default_network_strategy](#default_network_strategy)
+- ➕ [default_network_type](#default_network_type)
+- ➕ [default_fallback_network_type](#default_fallback_network_type)
+- ➕ [default_fallback_delay](#default_fallback_delay)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ⏳ [geoip](/configuration/route/geoip/)
+- ⏳ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "route": {
+    "rules": [],
+    "rule_set": [],
+    "final": "",
+    "auto_detect_interface": false,
+    "override_android_vpn": false,
+    "default_interface": "",
+    "default_mark": 0,
+    "find_process": false,
+    "find_neighbor": false,
+    "dhcp_lease_files": [],
+    "default_http_client": "",
+    "default_domain_resolver": "", // หรือ {}
+    "default_network_strategy": "",
+    "default_network_type": [],
+    "default_fallback_network_type": [],
+    "default_fallback_delay": "",
+    
+    // นำออกแล้ว
+
+    "geoip": {},
+    "geosite": {}
+  }
+}
+```
+
+<Callout type="info">
+
+คุณสามารถละเครื่องหมาย JSON Array `[]` ได้เมื่อมีข้อมูลเพียงรายการเดียว
+
+</Callout>
+
+### ฟิลด์ [#fields]
+
+#### rules
+
+รายการของ[กฎการกำหนดเส้นทาง](/configuration/route/rule/)
+
+#### rule_set
+
+รายการของ[ชุดกฎ](/configuration/rule-set/)
+
+#### final
+
+tag ของ outbound เริ่มต้น จะใช้ outbound แรกหากว่างเปล่า
+
+#### auto_detect_interface
+
+<Callout type="info">
+
+รองรับบน Linux, Windows และ macOS เท่านั้น
+
+</Callout>
+
+ผูกการเชื่อมต่อ outbound เข้ากับ NIC เริ่มต้นโดยค่าเริ่มต้นเพื่อป้องกันลูปการกำหนดเส้นทางภายใต้ tun
+
+ไม่มีผลหากตั้งค่า `outbound.bind_interface`
+
+#### override_android_vpn
+
+<Callout type="info">
+
+รองรับบน Android เท่านั้น
+
+</Callout>
+
+ยอมรับ VPN ของ Android เป็น NIC ต้นทางเมื่อเปิดใช้งาน `auto_detect_interface`
+
+#### default_interface
+
+<Callout type="info">
+
+รองรับบน Linux, Windows และ macOS เท่านั้น
+
+</Callout>
+
+ผูกการเชื่อมต่อ outbound เข้ากับ NIC ที่ระบุโดยค่าเริ่มต้นเพื่อป้องกันลูปการกำหนดเส้นทางภายใต้ tun
+
+ไม่มีผลหากตั้งค่า `auto_detect_interface`
+
+#### default_mark
+
+<Callout type="info">
+
+รองรับบน Linux เท่านั้น
+
+</Callout>
+
+ตั้งค่าเครื่องหมายการกำหนดเส้นทางโดยค่าเริ่มต้น
+
+ไม่มีผลหากตั้งค่า `outbound.routing_mark`
+
+#### find_process
+
+<Callout type="info">
+
+รองรับบน Linux, Windows และ macOS เท่านั้น
+
+</Callout>
+
+เปิดใช้งานการค้นหาพาธโปรเซสสำหรับการบันทึก log
+
+การค้นหาพาธโปรเซสจะเปิดใช้งานโดยอัตโนมัติเมื่อมีกฎ `process_name`, `process_path` หรือ `process_path_regex`
+
+#### find_neighbor
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+<Callout type="info">
+
+รองรับบน Linux และ macOS เท่านั้น
+
+</Callout>
+
+เปิดใช้งานการแปลงข้อมูลอุปกรณ์ใกล้เคียงสำหรับการบันทึก log เมื่อไม่มีกฎ `source_mac_address` หรือ `source_hostname`
+
+ดูรายละเอียดการตั้งค่าที่[การแปลงข้อมูลอุปกรณ์ใกล้เคียง](/configuration/shared/neighbor/)
+
+#### dhcp_lease_files
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+<Callout type="info">
+
+รองรับบน Linux และ macOS เท่านั้น
+
+</Callout>
+
+พาธไฟล์ DHCP lease แบบกำหนดเองสำหรับการแปลงชื่อโฮสต์และที่อยู่ MAC
+
+ตรวจพบโดยอัตโนมัติจากเซิร์ฟเวอร์ DHCP ทั่วไป (dnsmasq, odhcpd, ISC dhcpd, Kea) หากว่างเปล่า
+
+#### default_http_client
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+tag ของ[ไคลเอนต์ HTTP](/configuration/shared/http-client/) เริ่มต้นที่ใช้โดยชุดกฎระยะไกล
+
+หากว่างเปล่าและมีการกำหนด `http_clients` จะใช้ไคลเอนต์ HTTP ตัวแรก
+
+#### default_domain_resolver
+
+ดูรายละเอียดที่[ฟิลด์ Dial](/configuration/shared/dial/#domain_resolver)
+
+สามารถแทนที่ได้ด้วย `outbound.domain_resolver`
+
+#### default_network_strategy
+
+ดูรายละเอียดที่[ฟิลด์ Dial](/configuration/shared/dial/#network_strategy)
+
+ไม่มีผลหากตั้งค่า `outbound.bind_interface`, `outbound.inet4_bind_address` หรือ `outbound.inet6_bind_address`
+
+สามารถแทนที่ได้ด้วย `outbound.network_strategy`
+
+ขัดแย้งกับ `default_interface`
+
+#### default_network_type
+
+ดูรายละเอียดที่[ฟิลด์ Dial](/configuration/shared/dial/#network_type)
+
+#### default_fallback_network_type
+
+ดูรายละเอียดที่[ฟิลด์ Dial](/configuration/shared/dial/#fallback_network_type)
+
+#### default_fallback_delay
+
+ดูรายละเอียดที่[ฟิลด์ Dial](/configuration/shared/dial/#fallback_delay)

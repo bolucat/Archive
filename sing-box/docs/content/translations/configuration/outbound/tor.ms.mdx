@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // Medan Dail
+}
+```
+
+<Callout type="info">
+
+Tor terbenam tidak disertakan secara lalai, lihat [Pemasangan](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Medan [#fields]
+
+#### executable_path
+
+Laluan ke fail boleh laku Tor.
+
+Tor terbenam akan diabaikan jika ditetapkan.
+
+#### extra_args
+
+Senarai argumen tambahan yang dihantar kepada tika Tor apabila dimulakan.
+
+#### data_directory
+
+**Disyorkan**
+
+Direktori data Tor.
+
+Setiap permulaan akan menjadi sangat perlahan jika tidak ditentukan.
+
+#### torrc
+
+Peta pilihan torrc.
+
+Lihat [tor(1)](https://linux.die.net/man/1/tor) untuk butiran.
+
+### Medan Dail [#dial-fields]
+
+Lihat [Medan Dail](/configuration/shared/dial/) untuk butiran.

@@ -1,0 +1,43 @@
+---
+title: GeoIP
+---
+
+<Callout type="error" title="Видалено в sing-box 1.12.0">
+
+GeoIP оголошено застарілим у sing-box 1.8.0 і видалено в sing-box 1.12.0, див. розділ [Міграція](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "route": {
+    "geoip": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### Поля [#fields]
+
+#### path
+
+Шлях до бази даних sing-geoip.
+
+Якщо не задано, використовується `geoip.db`.
+
+#### download_url
+
+URL для завантаження бази даних sing-geoip.
+
+За замовчуванням — `https://github.com/SagerNet/sing-geoip/releases/latest/download/geoip.db`.
+
+#### download_detour
+
+Тег вихідного для завантаження бази даних.
+
+Якщо не задано, використовується стандартне вихідне.

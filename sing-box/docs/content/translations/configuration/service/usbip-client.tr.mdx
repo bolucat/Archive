@@ -1,0 +1,65 @@
+---
+title: USB/IP İstemcisi
+---
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+USB/IP İstemcisi hizmeti, [USB/IP Sunucusu](/configuration/service/usbip-server/) tarafından dışa aktarılan uzak USB aygıtlarını [USB/IP](https://usbip.sourceforge.net/) üzerinden içe aktarır.
+
+Linux, Windows ve macOS’te kullanılabilir (macOS, CGO ile derlenmiş bir sürüm gerektirir). iOS’te kullanılamaz.
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "usbip-client",
+
+  ... // Dial alanları
+
+  "server": "",
+  "server_port": 0,
+  "devices": []
+}
+```
+
+### Dial alanları [#dial-fields]
+
+Ayrıntılar için [Dial alanları](/configuration/shared/dial/) bölümüne bakın.
+
+Yalnızca `detour` etkili olur.
+
+### Alanlar [#fields]
+
+#### server
+
+**Zorunlu**
+
+Uzak `usbip-server` adresi.
+
+#### server_port
+
+Uzak `usbip-server` bağlantı noktası. Varsayılan olarak `3240` kullanılır.
+
+#### devices
+
+Hangi uzak aygıtların içe aktarılacağını seçen aygıt eşleşmeleri listesi. Boş bırakılırsa dışa aktarılan tüm aygıtlar içe aktarılır.
+
+Nesne biçimi:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Nesne alanları:
+
+- `bus_id`: USB veri yolu kimliği, örn. `1-2`.
+- `vendor_id`: Sayı olarak USB üretici kimliği.
+- `product_id`: Sayı olarak USB ürün kimliği.
+- `serial`: Aygıt seri numarası.
+
+Tek bir nesne içinde belirtilen tüm alanlar eşleşmelidir; birden fazla nesne birleşim (VEYA) olarak birleştirilir. En az bir alan zorunludur.

@@ -1,0 +1,222 @@
+---
+title: கேட்டல் புலங்கள்
+---
+
+<Callout type="info" title="sing-box 1.14.0 இல் மாற்றங்கள்">
+
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 இல் மாற்றங்கள்">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ⚠️ [tcp_keep_alive](#tcp_keep_alive)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 இல் மாற்றங்கள்">
+
+- ➕ [netns](#netns)
+- ➕ [bind_interface](#bind_interface)
+- ➕ [routing_mark](#routing_mark)
+- ➕ [reuse_addr](#reuse_addr)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 இல் மாற்றங்கள்">
+
+- ⏳ [sniff](#sniff)
+- ⏳ [sniff_override_destination](#sniff_override_destination)
+- ⏳ [sniff_timeout](#sniff_timeout)
+- ⏳ [domain_strategy](#domain_strategy)
+- ⏳ [udp_disable_domain_unmapping](#udp_disable_domain_unmapping)
+
+</Callout>
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "listen": "",
+  "listen_port": 0,
+  "bind_interface": "",
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+  "udp_timeout": "",
+  "detour": "",
+
+  // வழக்கொழிந்தது
+  
+  "sniff": false,
+  "sniff_override_destination": false,
+  "sniff_timeout": "",
+  "domain_strategy": "",
+  "udp_disable_domain_unmapping": false
+}
+```
+
+### புலங்கள் [#fields]
+
+#### listen
+
+**அவசியம்**
+
+கேட்கும் முகவரி.
+
+#### listen_port
+
+கேட்கும் போர்ட்.
+
+#### bind_interface
+
+பிணைக்க வேண்டிய பிணைய இடைமுகம்.
+
+#### routing_mark
+
+<Callout type="info">
+
+Linux இல் மட்டுமே ஆதரிக்கப்படுகிறது.
+
+</Callout>
+
+netfilter ரூட்டிங் குறியை அமை.
+
+முழு எண்கள் (எ.கா. `1234`) மற்றும் சர பதினாறடி எண்கள் (எ.கா. `"0x1234"`) ஆதரிக்கப்படுகின்றன.
+
+#### reuse_addr
+
+கேட்பாளர் முகவரியை மீண்டும் பயன்படுத்து.
+
+#### netns
+
+<Callout type="info">
+
+Linux இல் மட்டுமே ஆதரிக்கப்படுகிறது.
+
+</Callout>
+
+நெட்வொர்க் நேம்ஸ்பேஸ், பெயர் அல்லது பாதையை அமை.
+
+sing-box 1.14.0 முதல், [நெட்வொர்க் நேம்ஸ்பேஸ்](/configuration/network-namespace/) குறிச்சொல்லையும் பயன்படுத்தலாம்.
+
+#### tcp_fast_open
+
+TCP Fast Open ஐ இயக்கு.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Go 1.21 தேவை.
+
+</Callout>
+
+TCP Multi Path ஐ இயக்கு.
+
+#### disable_tcp_keep_alive
+
+TCP keep alive ஐ முடக்கு.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+இயல்புநிலை மதிப்பு `10m` இலிருந்து `5m` ஆக மாற்றப்பட்டது.
+
+</Callout>
+
+TCP keep alive தொடக்கக் காலம்.
+
+இயல்புநிலையாக `5m` பயன்படுத்தப்படும்.
+
+#### tcp_keep_alive_interval
+
+TCP keep alive இடைவெளி.
+
+இயல்புநிலையாக `75s` பயன்படுத்தப்படும்.
+
+#### udp_fragment
+
+UDP துண்டாக்கலை இயக்கு.
+
+#### udp_timeout
+
+UDP NAT காலாவதி நேரம்.
+
+இயல்புநிலையாக `5m` பயன்படுத்தப்படும்.
+
+#### detour
+
+அமைக்கப்பட்டால், இணைப்புகள் குறிப்பிடப்பட்ட உள்வரும் அமைப்புக்கு முன்னனுப்பப்படும்.
+
+இலக்கு உள்வரும் அமைப்பின் ஆதரவு தேவை; [உட்செலுத்தக்கூடியது](/configuration/inbound/#fields) ஐப் பார்க்கவும்.
+
+#### sniff
+
+<Callout type="error" title="sing-box 1.11.0 இல் வழக்கொழிந்தது">
+
+உள்வரும் புலங்கள் வழக்கொழிந்தன, sing-box 1.13.0 இல் அகற்றப்படும்; [இடம்பெயர்வு](/migration/#migrate-legacy-inbound-fields-to-rule-actions) ஐப் பார்க்கவும்.
+
+</Callout>
+
+நெறிமுறை கண்டறிதலை இயக்கு.
+
+விவரங்களுக்கு [நெறிமுறை கண்டறிதல்](/configuration/route/sniff/) ஐப் பார்க்கவும்.
+
+#### sniff_override_destination
+
+<Callout type="error" title="sing-box 1.11.0 இல் வழக்கொழிந்தது">
+
+உள்வரும் புலங்கள் வழக்கொழிந்தன, sing-box 1.13.0 இல் அகற்றப்படும்.
+
+</Callout>
+
+கண்டறியப்பட்ட டொமைனைக் கொண்டு இணைப்பின் இலக்கு முகவரியை மேலெழுது.
+
+டொமைன் பெயர் செல்லுபடியாகாததாக இருந்தால் (tor போன்றவை), இது வேலை செய்யாது.
+
+#### sniff_timeout
+
+<Callout type="error" title="sing-box 1.11.0 இல் வழக்கொழிந்தது">
+
+உள்வரும் புலங்கள் வழக்கொழிந்தன, sing-box 1.13.0 இல் அகற்றப்படும்; [இடம்பெயர்வு](/migration/#migrate-legacy-inbound-fields-to-rule-actions) ஐப் பார்க்கவும்.
+
+</Callout>
+
+கண்டறிதலுக்கான காலாவதி.
+
+இயல்புநிலையாக `300ms` பயன்படுத்தப்படும்.
+
+#### domain_strategy
+
+<Callout type="error" title="sing-box 1.11.0 இல் வழக்கொழிந்தது">
+
+உள்வரும் புலங்கள் வழக்கொழிந்தன, sing-box 1.13.0 இல் அகற்றப்படும்; [இடம்பெயர்வு](/migration/#migrate-legacy-inbound-fields-to-rule-actions) ஐப் பார்க்கவும்.
+
+</Callout>
+
+`prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only` இல் ஒன்று.
+
+அமைக்கப்பட்டால், ரூட்டிங்கிற்கு முன் கோரப்பட்ட டொமைன் பெயர் IP ஆகத் தீர்க்கப்படும்.
+
+`sniff_override_destination` செயல்பாட்டில் இருந்தால், அதன் மதிப்பு மாற்றாக எடுத்துக்கொள்ளப்படும்.
+
+#### udp_disable_domain_unmapping
+
+<Callout type="error" title="sing-box 1.11.0 இல் வழக்கொழிந்தது">
+
+உள்வரும் புலங்கள் வழக்கொழிந்தன, sing-box 1.13.0 இல் அகற்றப்படும்; [இடம்பெயர்வு](/migration/#migrate-legacy-inbound-fields-to-rule-actions) ஐப் பார்க்கவும்.
+
+</Callout>
+
+இயக்கப்பட்டால், டொமைனுக்கு அனுப்பப்படும் UDP ப்ராக்ஸி கோரிக்கைகளுக்கு, மேப் செய்யப்பட்ட டொமைனுக்குப் பதிலாக அசல் பாக்கெட் முகவரி பதிலில் அனுப்பப்படும்.
+
+Surge போன்ற டொமைன் முகவரிகளுடன் கூடிய UDP பாக்கெட்டுகளைப் பெறுவதை ஆதரிக்காத கிளையன்ட்களுடன் இணக்கத்தன்மைக்காக இந்த விருப்பம் பயன்படுத்தப்படுகிறது.

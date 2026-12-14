@@ -1,0 +1,113 @@
+---
+title: 캐시 파일
+---
+
+<Callout type="info" title="sing-box 1.15.0의 변경 사항">
+
+- ➕ [buffer_size](#buffer_size)
+- ➕ [flush_interval](#flush_interval)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0의 변경 사항">
+
+- ⏳ [store_rdrc](#store_rdrc)
+- ⏳ [rdrc_timeout](#rdrc_timeout)
+- ➕ [store_dns](#store_dns)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.9.0의 변경 사항">
+
+- ➕ [store_rdrc](#store_rdrc)
+- ➕ [rdrc_timeout](#rdrc_timeout)
+
+</Callout>
+
+### 구조
+
+```json
+{
+  "enabled": true,
+  "path": "",
+  "cache_id": "",
+  "store_fakeip": false,
+  "store_dns": false,
+  "buffer_size": "",
+  "flush_interval": "",
+
+  // 사용 중단됨
+
+  "store_rdrc": false,
+  "rdrc_timeout": ""
+}
+```
+
+### 필드
+
+#### enabled
+
+캐시 파일을 활성화합니다.
+
+#### path
+
+캐시 파일의 경로입니다.
+
+비어 있으면 `cache.db`가 사용됩니다.
+
+#### cache_id
+
+캐시 파일 내 식별자
+
+비어 있지 않으면 구성에서 지정한 데이터는 이 식별자를 키로 하는 별도의 저장소를 사용합니다.
+
+#### store_fakeip
+
+fakeip를 캐시 파일에 저장합니다
+
+#### store_rdrc
+
+<Callout type="error" title="sing-box 1.14.0에서 지원 중단">
+
+`store_rdrc`은(는) 지원 중단되었으며 sing-box 1.16.0에서 제거될 예정입니다. [마이그레이션 가이드](/migration/#store_rdrc-마이그레이션)를 참조하세요.
+
+</Callout>
+
+거부된 DNS 응답 캐시를 캐시 파일에 저장합니다
+
+[레거시 주소 필터 필드](/configuration/dns/rule/#레거시-주소-필터-필드)의 검사 결과는
+만료될 때까지 캐시됩니다.
+
+#### rdrc_timeout
+
+<Callout type="error" title="sing-box 1.14.0에서 지원 중단">
+
+`rdrc_timeout`은(는) 지원 중단되었으며 sing-box 1.16.0에서 제거될 예정입니다. [마이그레이션 가이드](/migration/#store_rdrc-마이그레이션)를 참조하세요.
+
+</Callout>
+
+거부된 DNS 응답 캐시의 타임아웃입니다.
+
+기본값은 `7d`입니다.
+
+#### store_dns
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+DNS 캐시를 캐시 파일에 저장합니다.
+
+#### buffer_size
+
+<Callout type="info" title="sing-box 1.15.0부터" />
+
+쓰기 버퍼의 크기입니다.
+
+기본값은 `1MB`입니다.
+
+#### flush_interval
+
+<Callout type="info" title="sing-box 1.15.0부터" />
+
+쓰기 버퍼를 자동으로 플러시하는 간격입니다.
+
+기본적으로 비활성화되어 있습니다.

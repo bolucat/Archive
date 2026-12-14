@@ -1,0 +1,130 @@
+---
+title: Compilar desde el código fuente
+---
+
+## Requisitos
+
+### sing-box 1.15
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9
+
+* Go 1.18.5 - 1.22.x
+* Go 1.20.0 - 1.22.x con la etiqueta `with_quic` o `with_utls` activada
+
+## Compilación simple
+
+```bash
+make
+```
+
+O compila e instala el binario en `$GOBIN`:
+
+```bash
+make install
+```
+
+## Compilación personalizada
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+o
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## Etiquetas de compilación [#build-tags]
+
+| Etiqueta de compilación            | Activada de forma predeterminada | Descripción |
+|------------------------------------|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `with_quic`                        | ✅     | Compila con compatibilidad con QUIC; consulta [transportes DNS QUIC y HTTP3](/configuration/dns/server/), [entrante Naive](/configuration/inbound/naive/), [entrante Hysteria](/configuration/inbound/hysteria/), [saliente Hysteria](/configuration/outbound/hysteria/) y [transporte V2Ray#QUIC](/configuration/shared/v2ray-transport/#quic). |
+| `with_grpc`                        | ❌    | Compila con compatibilidad con gRPC estándar; consulta [transporte V2Ray#gRPC](/configuration/shared/v2ray-transport/#grpc). |
+| `with_dhcp`                        | ✅     | Compila con compatibilidad con DHCP; consulta [transporte DNS DHCP](/configuration/dns/server/). |
+| `with_wireguard`                   | ✅     | Compila con compatibilidad con WireGuard; consulta [saliente WireGuard](/configuration/outbound/wireguard/). |
+| `with_ikev2`                       | ✅     | Compila con compatibilidad con IKEv2; consulta [endpoint cliente IKEv2](/configuration/endpoint/ikev2-client/), [endpoint servidor IKEv2](/configuration/endpoint/ikev2-server/) y [servidor DNS IKEv2](/configuration/dns/server/ikev2/). |
+| `with_utls`                        | ✅     | Compila con compatibilidad con [uTLS](https://github.com/refraction-networking/utls) para TLS saliente; consulta [TLS](/configuration/shared/tls/#utls). |
+| `with_acme`                        | ✅     | Compila con compatibilidad con el emisor de certificados TLS ACME; consulta [TLS](/configuration/shared/tls/). |
+| `with_clash_api`                   | ✅     | Compila con compatibilidad con la API de Clash; consulta [API de Clash](/configuration/experimental/clash-api/). |
+| `with_v2ray_api`                   | ❌    | Compila con compatibilidad con la API de V2Ray; consulta [API de V2Ray](/configuration/experimental/v2ray-api/). |
+| `with_gvisor`                      | ❌     | Compila con compatibilidad con gVisor, necesaria para las [pilas de TUN](/configuration/inbound/tun/#stack) obsoletas `gvisor` / `mixed`. |
+| `with_embedded_tor` (requiere CGO) | ❌    | Compila con compatibilidad con Tor integrado; consulta [saliente Tor](/configuration/outbound/tor/). |
+| `with_tailscale`                   | ✅     | Compila con compatibilidad con Tailscale; consulta [endpoint Tailscale](/configuration/endpoint/tailscale/). |
+| `with_naive_outbound`              | ✅     | Compila con compatibilidad con el saliente NaiveProxy; consulta [saliente NaiveProxy](/configuration/outbound/naive/). |
+| `with_cloudflared`                 | ✅     | Compila con compatibilidad con el entrante Cloudflare Tunnel; consulta [entrante Cloudflared](/configuration/inbound/cloudflared/). |
+| `badlinkname`                      | ✅     | Habilita el acceso mediante `go:linkname` a funciones internas de la biblioteca estándar. |
+| `tfogo_checklinkname0`             | ✅     | Indica que la compilación usa el flag del enlazador `-checklinkname=0`. Es necesaria junto con `badlinkname`. |
+
+No se recomienda cambiar la lista predeterminada de etiquetas de compilación a menos que sepas realmente lo que estás añadiendo.
+
+## Flags del enlazador
+
+Los flags del enlazador necesarios para las compilaciones oficiales se mantienen en `release/LDFLAGS`. Las compilaciones derivadas deben usar ese archivo sin modificarlo.
+
+| Flag                                                        | Descripción                                                                                                                                                                                                             |
+|-------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `-checklinkname=0`                                          | Necesario junto con la etiqueta de compilación `badlinkname`.                                                                                                                                                           |
+
+## Para empaquetadores derivados
+
+Las listas predeterminadas de etiquetas de compilación y los flags del enlazador están disponibles como archivos en el repositorio para que los empaquetadores derivados los consulten directamente:
+
+| Archivo | Descripción |
+|------|-------------|
+| `release/DEFAULT_BUILD_TAGS` | Predeterminada para Linux (arquitecturas comunes), Darwin y Android. |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | Predeterminada para Windows (incluye `with_purego`). |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | Predeterminada para otras plataformas (sin `with_naive_outbound`). |
+| `release/LDFLAGS` | Flags del enlazador necesarios (ver arriba). |
+
+## with_naive_outbound
+
+El saliente NaiveProxy requiere configuraciones de compilación especiales según la plataforma de destino.
+
+### Plataformas compatibles
+
+| Plataforma      | Arquitecturas                                          | Modo   | Requisitos                                                      |
+|-----------------|--------------------------------------------------------|--------|-----------------------------------------------------------------|
+| Linux           | amd64, arm64                                           | purego | Ninguno (la biblioteca se incluye en las versiones oficiales)   |
+| Linux           | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO    | Toolchain de Chromium; glibc >= 2.31 (loong64: >= 2.36) en tiempo de ejecución |
+| Linux (musl)    | 386, amd64, arm, arm64, mipsle, riscv64, loong64       | CGO    | Toolchain de Chromium                                           |
+| Windows         | amd64, arm64                                           | purego | Ninguno (la biblioteca se incluye en las versiones oficiales)   |
+| Plataformas de Apple | *                                                 | CGO    | Xcode                                                           |
+| Android         | *                                                      | CGO    | Android NDK                                                     |
+
+### Windows
+
+Usa la etiqueta `with_purego`.
+
+En las versiones oficiales, `libcronet.dll` se incluye en el archivo comprimido. Para binarios compilados por tu cuenta, descárgalo desde [las versiones de cronet-go](https://github.com/sagernet/cronet-go/releases) y colócalo en el mismo directorio que `sing-box.exe` o en un directorio incluido en `PATH`.
+
+### Linux (purego, solo amd64/arm64)
+
+Usa la etiqueta `with_purego`.
+
+En las versiones oficiales, `libcronet.so` se incluye en el archivo comprimido. Para binarios compilados por tu cuenta, descárgalo desde [las versiones de cronet-go](https://github.com/sagernet/cronet-go/releases) y colócalo en el mismo directorio que el binario de sing-box o en la ruta de bibliotecas del sistema.
+
+### Linux (CGO)
+
+Consulta [cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions).
+
+- **Compilación con glibc**: requiere glibc >= 2.31 en tiempo de ejecución
+- **Compilación con musl**: usa la etiqueta `with_musl`; se enlaza de forma estática, sin requisitos en tiempo de ejecución
+
+### Plataformas de Apple / Android
+
+Consulta [cronet-go](https://github.com/sagernet/cronet-go).

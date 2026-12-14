@@ -1,0 +1,56 @@
+---
+title: Funktionen
+---
+
+#### UI-Optionen [#ui-options]
+
+* Immer aktiv
+* Alle Netzwerke einbeziehen (Datenverkehr für LAN und Mobilfunkdienste über den Proxy leiten)
+* (Apple tvOS) Profil vom iPhone/iPad importieren
+
+#### Dienst [#service]
+
+Mit SFI/SFM/SFT kannst du sing-box über NetworkExtension mit einer App-Erweiterung oder Systemerweiterung ausführen.
+
+#### TUN
+
+SFI/SFM/SFT bietet über NetworkExtension eine TUN-Implementierung ohne Root-Rechte.
+
+| TUN-Inbound-Option            | Verfügbar         | Hinweis           |
+|-------------------------------|-------------------|-------------------|
+| `interface_name`              | ❌ | Von Darwin verwaltet |
+| `inet4_address`               | ✅  | /                 |
+| `inet6_address`               | ✅  | /                 |
+| `mtu`                         | ✅  | /                 |
+| `gso`                         | ❌  | Nicht implementiert |
+| `auto_route`                  | ✅  | /                 |
+| `strict_route`                | ❌ | Nicht implementiert |
+| `inet4_route_address`         | ✅  | /                 |
+| `inet6_route_address`         | ✅  | /                 |
+| `inet4_route_exclude_address` | ✅  | /                 |
+| `inet6_route_exclude_address` | ✅  | /                 |
+| `stack`                       | ✅  | /                 |
+| `include_interface`           | ❌ | Nicht implementiert |
+| `exclude_interface`           | ❌ | Nicht implementiert |
+| `include_uid`                 | ❌ | Nicht implementiert |
+| `exclude_uid`                 | ❌ | Nicht implementiert |
+| `include_android_user`        | ❌ | Nicht implementiert |
+| `include_package`             | ❌ | Nicht implementiert |
+| `exclude_package`             | ❌ | Nicht implementiert |
+| `platform`                    | ✅  | /                 |
+
+| Route-/DNS-Regeloption | Verfügbar       | Hinweis               |
+|-----------------------|------------------|-----------------------|
+| `process_name`        | ⚠️ | Nur in der eigenständigen macOS-Version und der iOS-Jailbreak-Version unterstützt |
+| `process_path`        | ⚠️ | Nur in der eigenständigen macOS-Version und der iOS-Jailbreak-Version unterstützt |
+| `process_path_regex`  | ⚠️ | Nur in der eigenständigen macOS-Version und der iOS-Jailbreak-Version unterstützt |
+| `package_name`        | ❌ | /                     |
+| `package_name_regex`  | ❌ | /                     |
+| `user`                | ⚠️ | Nur in der eigenständigen macOS-Version und der iOS-Jailbreak-Version unterstützt |
+| `user_id`             | ⚠️ | Nur in der eigenständigen macOS-Version und der iOS-Jailbreak-Version unterstützt |
+| `wifi_ssid`           | ⚠️ | Nur unter iOS unterstützt |
+| `wifi_bssid`          | ⚠️ | Nur unter iOS unterstützt |
+
+### Sonstiges [#chore]
+
+* Absturzprotokolle befinden sich unter `Einstellungen` -> `Dienstprotokoll anzeigen`

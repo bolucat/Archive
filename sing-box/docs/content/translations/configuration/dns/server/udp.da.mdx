@@ -1,0 +1,50 @@
+---
+title: UDP
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 53,
+        
+        // Dial-felter
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Forskel fra den ældre UDP-server">
+
+* Den gamle server bruger som standard standard-outbound, medmindre detour er angivet; den nye bruger en dialer ligesom en outbound, hvilket som standard svarer til en tom direct-outbound.
+* Den gamle server bruger `address_resolver` og `address_strategy` til at slå domænenavnet i serveren op; den nye bruger i stedet `domain_resolver` og `domain_strategy` i [Dial-felter](/configuration/shared/dial/).
+
+</Callout>
+
+### Felter [#fields]
+
+#### server
+
+**Påkrævet**
+
+DNS-serverens adresse.
+
+Hvis der bruges et domænenavn, skal `domain_resolver` også angives for at slå IP-adressen op.
+
+#### server_port
+
+DNS-serverens port.
+
+`53` bruges som standard.
+
+### Dial-felter [#dial-fields]
+
+Se [Dial-felter](/configuration/shared/dial/) for flere oplysninger.

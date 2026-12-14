@@ -1,0 +1,37 @@
+---
+title: Wi-Fi-tila
+---
+
+<Callout type="info" title="Muutokset sing-box 1.13.0:ssa">
+
+➕ Linux-tuki
+➕ Windows-tuki
+
+</Callout>
+
+sing-box voi valvoa Wi-Fi-tilaa, jotta `wifi_ssid`- ja `wifi_bssid`-pohjaiset reitityssäännöt ovat mahdollisia.
+
+### Alustatuki [#platform-support]
+
+| Alusta | Tuki | Huomautukset |
+|-----------------|------------------|--------------------------|
+| Android | ✅ | Graafisessa asiakasohjelmassa |
+| Apple-alustat | ✅ | Graafisissa asiakasohjelmissa |
+| Linux | ✅ | Vaatii tuetun taustaprosessin |
+| Windows         | ✅ | WLAN API                 |
+| Muut | ❌ | |
+
+### Linux
+
+Seuraavia taustajärjestelmiä tuetaan, ja ne tunnistetaan automaattisesti tärkeysjärjestyksessä:
+
+| Taustajärjestelmä | Rajapinta |
+|------------------|-------------|
+| NetworkManager   | D-Bus       |
+| IWD              | D-Bus       |
+| wpa_supplicant   | Unix-pistoke |
+| ConnMan          | D-Bus       |
+
+### Windows
+
+Käyttää Windowsin WLAN API -rajapintaa.

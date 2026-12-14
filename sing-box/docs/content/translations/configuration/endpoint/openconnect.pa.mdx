@@ -1,0 +1,654 @@
+---
+title: OpenConnect ਕਲਾਇੰਟ
+---
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+<Callout type="info" title="sing-box 1.15.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+**ਸਿਰਫ਼ ਕਲਾਇੰਟ**
+
+## ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "type": "openconnect",
+  "tag": "oc-client",
+
+  "system": false,
+  "name": "",
+
+  ... // UDP NAT ਫ਼ੀਲਡ
+
+  "server": "vpn.example.com",
+  "flavor": "anyconnect",
+  "username": "",
+  "password": "",
+  "auth_group": "",
+  "cookie": "",
+  "token": {
+    "mode": "",
+    "secret": "",
+    "secret_path": "",
+    "pin": "",
+    "password": "",
+    "device_id": "",
+    "counter": 0
+  },
+  "reported_os": "",
+  "user_agent": "",
+  "version": "",
+  "local_hostname": "",
+  "mobile": {
+    "platform_version": "",
+    "device_type": "",
+    "device_unique_id": ""
+  },
+  "csd": {
+    "wrapper_path": ""
+  },
+  "hip": {
+    "wrapper_path": ""
+  },
+  "tncc": {
+    "wrapper_path": "",
+    "device_id": "",
+    "user_agent": "",
+    "machine_identification_enabled": false,
+    "certificates": [
+      {
+        "certificate": [],
+        "certificate_path": ""
+      }
+    ]
+  },
+  "fortinet_host_check": {
+    "hostcheck": "",
+    "check_virtual_desktop": ""
+  },
+  "no_udp": false,
+  "dtls_local_port": 0,
+  "compression_disabled": false,
+  "compression_mode": "",
+  "ipv6_disabled": false,
+  "http_keepalive_disabled": false,
+  "xml_post_disabled": false,
+  "external_auth_disabled": false,
+  "password_authentication_disabled": false,
+  "tcp_keep_alive_enabled": false,
+  "pfs": false,
+  "mtu": 0,
+  "base_mtu": 0,
+  "dpd_interval": "",
+  "reconnect_timeout": "",
+  "trojan_interval": "",
+  "queue_length": 0,
+  "allow_insecure_crypto": false,
+  "tls": {
+    "insecure": false,
+    "server_name": "",
+    "peer_fingerprint": [],
+    "system_trust_disabled": false,
+    "certificate_authority": [],
+    "certificate_authority_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": "",
+    "client_key_password": "",
+    "mca_certificate": [],
+    "mca_certificate_path": "",
+    "mca_key": [],
+    "mca_key_path": "",
+    "mca_key_password": ""
+  },
+  "form_entries": [
+    {
+      "form_id": "",
+      "submission_key": "",
+      "name": "",
+      "value": "",
+      "promote": false
+    }
+  ],
+  "on_demand": false,
+
+  ... // ਡਾਇਲ ਫ਼ੀਲਡ
+}
+```
+
+<Callout type="info">
+
+ਜਦੋਂ ਸਮੱਗਰੀ ਸਿਰਫ਼ ਇੱਕ ਆਈਟਮ ਹੋਵੇ ਤਾਂ ਤੁਸੀਂ JSON ਐਰੇ [] ਟੈਗ ਨੂੰ ਅਣਡਿੱਠ ਕਰ ਸਕਦੇ ਹੋ।
+
+</Callout>
+
+## ਫ਼ੀਲਡ [#fields]
+
+### system
+
+ਸਿਸਟਮ ਇੰਟਰਫ਼ੇਸ ਵਰਤੋ।
+
+ਵਿਸ਼ੇਸ਼ ਅਧਿਕਾਰਾਂ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ ਅਤੇ ਮੌਜੂਦਾ ਸਿਸਟਮ ਇੰਟਰਫ਼ੇਸਾਂ ਨਾਲ ਟਕਰਾਅ ਨਹੀਂ ਹੋ ਸਕਦਾ।
+
+ਜੇ ਅਸਮਰੱਥ ਹੋਵੇ, ਤਾਂ sing-box ਅੰਦਰੂਨੀ ਨੈੱਟਵਰਕ ਸਟੈਕ ਵਰਤਦਾ ਹੈ।
+
+### name
+
+ਸਿਸਟਮ ਇੰਟਰਫ਼ੇਸ ਲਈ ਕਸਟਮ ਇੰਟਰਫ਼ੇਸ ਨਾਮ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਆਪਣੇ ਆਪ ਤਿਆਰ ਕੀਤਾ `oc` ਇੰਟਰਫ਼ੇਸ ਨਾਮ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+### server
+
+**ਲੋੜੀਂਦਾ**
+
+OpenConnect VPN ਸਰਵਰ HTTPS URL।
+
+ਜੇ ਛੱਡ ਦਿੱਤਾ ਜਾਵੇ ਤਾਂ `https://` ਸਕੀਮ ਜੋੜ ਦਿੱਤੀ ਜਾਂਦੀ ਹੈ। URL ਵਰਤੋਂਕਾਰ ਜਾਣਕਾਰੀ, ਪੁੱਛਗਿੱਛਾਂ ਅਤੇ ਫ਼ਰੈਗਮੈਂਟ ਸਮਰਥਿਤ ਨਹੀਂ ਹਨ।
+
+### flavor
+
+OpenConnect ਪ੍ਰੋਟੋਕੋਲ ਫ਼ਲੇਵਰ, `anyconnect`, `gp`, `fortinet`, `f5`, `pulse` ਜਾਂ `nc` ਵਿੱਚੋਂ ਇੱਕ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `anyconnect` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+### username
+
+ਮੇਲ ਖਾਣ ਵਾਲੇ ਪ੍ਰਮਾਣੀਕਰਨ ਫ਼ਾਰਮ ਫ਼ੀਲਡ ਭਰਨ ਲਈ ਵਰਤਿਆ ਜਾਣ ਵਾਲਾ ਵਰਤੋਂਕਾਰ ਨਾਮ।
+
+### password
+
+ਮੇਲ ਖਾਣ ਵਾਲੇ ਪ੍ਰਮਾਣੀਕਰਨ ਫ਼ਾਰਮ ਫ਼ੀਲਡ ਭਰਨ ਲਈ ਵਰਤਿਆ ਜਾਣ ਵਾਲਾ ਪਾਸਵਰਡ।
+
+### auth_group
+
+ਚੁਣੇ ਗਏ ਫ਼ਲੇਵਰ ਵੱਲੋਂ ਸਮਰਥਿਤ ਹੋਣ 'ਤੇ ਮੇਲ ਖਾਣ ਵਾਲੇ ਗਰੁੱਪ, ਰੀਅਲਮ, ਡੋਮੇਨ ਜਾਂ ਗੇਟਵੇ ਵਿਕਲਪ ਨੂੰ ਪਹਿਲਾਂ ਤੋਂ ਚੁਣਨ ਲਈ ਵਰਤਿਆ ਜਾਣ ਵਾਲਾ ਪ੍ਰਮਾਣੀਕਰਨ ਗਰੁੱਪ।
+
+### cookie
+
+ਪਹਿਲਾਂ ਪ੍ਰਮਾਣ-ਪੱਤਰ ਪੁੱਛੇ ਬਿਨਾਂ ਕਨੈਕਟ ਕਰਨ ਲਈ ਵਰਤਿਆ ਜਾਣ ਵਾਲਾ ਮੌਜੂਦਾ ਪ੍ਰਮਾਣੀਕਰਨ ਸੈਸ਼ਨ।
+
+ਸਵੀਕਾਰ ਕੀਤਾ ਫ਼ਾਰਮੈਟ `flavor` 'ਤੇ ਨਿਰਭਰ ਕਰਦਾ ਹੈ:
+
+- `anyconnect`: ਇੱਕ `webvpn` ਮੁੱਲ, ਜਾਂ `webvpn` ਵਾਲੀ ਸੈਮੀਕੋਲਨ-ਵੱਖਰੀ ਕੂਕੀ ਸੂਚੀ।
+- `gp`: GlobalProtect ਪ੍ਰਮਾਣੀਕਰਨ ਵੱਲੋਂ ਵਾਪਸ ਕੀਤੀ ਪੂਰੀ ਪ੍ਰਮਾਣਿਤ ਪੁੱਛਗਿੱਛ ਸਟ੍ਰਿੰਗ।
+- `nc`: ਇੱਕ `DSID` ਮੁੱਲ, ਜਾਂ `DSID` ਵਾਲੀ ਸੈਮੀਕੋਲਨ-ਵੱਖਰੀ ਕੂਕੀ ਸੂਚੀ।
+- `pulse`: ਕੱਚਾ Pulse ਪ੍ਰਮਾਣੀਕਰਨ ਕੂਕੀ ਮੁੱਲ।
+- `f5`: ਇੱਕ `MRHSession` ਮੁੱਲ, ਜਾਂ `MRHSession` ਅਤੇ ਵਿਕਲਪਿਕ ਤੌਰ 'ਤੇ `F5_ST` ਵਾਲੀ ਸੈਮੀਕੋਲਨ-ਵੱਖਰੀ ਕੂਕੀ ਸੂਚੀ।
+- `fortinet`: ਇੱਕ `SVPNCOOKIE` ਮੁੱਲ, ਜਾਂ `SVPNCOOKIE` ਵਾਲੀ ਸੈਮੀਕੋਲਨ-ਵੱਖਰੀ ਕੂਕੀ ਸੂਚੀ।
+
+ਜੇ ਸਰਵਰ ਪ੍ਰਦਾਨ ਕੀਤੇ ਸੈਸ਼ਨ ਨੂੰ ਅਸਵੀਕਾਰ ਕਰਦਾ ਹੈ, ਤਾਂ ਆਮ ਪ੍ਰਮਾਣੀਕਰਨ ਦੀ ਕੋਸ਼ਿਸ਼ ਕੀਤੀ ਜਾਂਦੀ ਹੈ।
+
+### token
+
+ਮੇਲ ਖਾਣ ਵਾਲੇ ਟੋਕਨ ਫ਼ੀਲਡਾਂ ਜਾਂ HTTP Bearer ਪ੍ਰਮਾਣੀਕਰਨ ਦਾ ਆਪਣੇ ਆਪ ਜਵਾਬ ਦੇਣ ਲਈ ਟੋਕਨ ਸੰਰਚਨਾ।
+
+`token.secret` ਜਾਂ `token.secret_path` ਵਿੱਚੋਂ ਇੱਕ ਲੋੜੀਂਦਾ ਹੈ।
+
+### token.mode
+
+**ਲੋੜੀਂਦਾ**
+
+ਟੋਕਨ ਮੋਡ, ਇਹਨਾਂ ਵਿੱਚੋਂ ਇੱਕ:
+
+- `totp`: ਸਮਾਂ-ਆਧਾਰਿਤ ਵਨ-ਟਾਈਮ ਪਾਸਵਰਡ।
+- `hotp`: HMAC-ਆਧਾਰਿਤ ਵਨ-ਟਾਈਮ ਪਾਸਵਰਡ।
+- `stoken`: RSA SecurID ਸਾਫ਼ਟਵੇਅਰ ਟੋਕਨ।
+- `oidc`: HTTP Bearer ਪ੍ਰਮਾਣੀਕਰਨ ਲਈ ਵਰਤਿਆ ਜਾਣ ਵਾਲਾ OIDC ਐਕਸੈਸ ਟੋਕਨ।
+
+### token.secret
+
+ਸਾਫ਼ਟਵੇਅਰ ਟੋਕਨ ਸੀਕਰੇਟ।
+
+`totp` ਅਤੇ `hotp` ਲਈ, ਇਹ Base32 ਸੀਕਰੇਟ, `base32:`-ਪ੍ਰੀਫ਼ਿਕਸ ਵਾਲਾ ਸੀਕਰੇਟ ਜਾਂ ਮੇਲ ਖਾਣ ਵਾਲੀ ਕਿਸਮ ਦਾ `otpauth://` URI ਹੋ ਸਕਦਾ ਹੈ।
+
+`stoken` ਲਈ, ਇਹ ਐਨਕੋਡ ਕੀਤੀ RSA SecurID CTF ਟੋਕਨ ਸਮੱਗਰੀ ਹੈ।
+
+`oidc` ਲਈ, ਇਹ ਐਕਸੈਸ ਟੋਕਨ ਮੁੱਲ ਹੈ।
+
+`token.secret_path` ਨਾਲ ਟਕਰਾਅ।
+
+### token.secret_path
+
+ਸਾਫ਼ਟਵੇਅਰ ਟੋਕਨ ਸੀਕਰੇਟ ਜਾਂ OIDC ਐਕਸੈਸ ਟੋਕਨ ਦਾ ਪਾਥ।
+
+`token.secret` ਨਾਲ ਟਕਰਾਅ।
+
+### token.pin
+
+`stoken` ਮੋਡ ਲਈ RSA SecurID PIN।
+
+### token.password
+
+`stoken` ਮੋਡ ਵਿੱਚ ਪਾਸਵਰਡ-ਸੁਰੱਖਿਅਤ RSA SecurID ਟੋਕਨ ਨੂੰ ਡੀਕ੍ਰਿਪਟ ਕਰਨ ਲਈ ਪਾਸਵਰਡ।
+
+### token.device_id
+
+`stoken` ਮੋਡ ਵਿੱਚ ਡਿਵਾਈਸ-ਬੱਝੇ RSA SecurID ਟੋਕਨ ਨੂੰ ਡੀਕ੍ਰਿਪਟ ਕਰਨ ਲਈ ਡਿਵਾਈਸ ID।
+
+### token.counter
+
+`hotp` ਮੋਡ ਲਈ ਸ਼ੁਰੂਆਤੀ ਕਾਊਂਟਰ।
+
+ਜੇ ਜ਼ੀਰੋ ਹੋਵੇ, ਤਾਂ ਮੌਜੂਦ ਹੋਣ 'ਤੇ `otpauth://` URI ਤੋਂ ਕਾਊਂਟਰ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ; ਨਹੀਂ ਤਾਂ ਕਾਊਂਟਰ ਜ਼ੀਰੋ ਤੋਂ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ।
+
+### reported_os
+
+ਚੁਣੇ ਗਏ ਫ਼ਲੇਵਰ ਵੱਲੋਂ ਸਮਰਥਿਤ ਹੋਣ 'ਤੇ VPN ਸਰਵਰ ਨੂੰ ਰਿਪੋਰਟ ਕੀਤੀ ਓਪਰੇਟਿੰਗ ਸਿਸਟਮ ਪਛਾਣ।
+
+`anyconnect`, `gp` ਅਤੇ `pulse` ਲਈ ਸਮਰਥਿਤ ਮੁੱਲ `linux`, `linux-64`, `win`, `mac-intel`, `android` ਅਤੇ `apple-ios` ਹਨ।
+
+ਡਿਫ਼ੌਲਟ ਸਿਸਟਮ ਪਲੇਟਫ਼ਾਰਮ ਤੋਂ ਚੁਣਿਆ ਜਾਂਦਾ ਹੈ: Windows 'ਤੇ `win`, macOS 'ਤੇ `mac-intel`, Android 'ਤੇ `android`, iOS 'ਤੇ `apple-ios` ਅਤੇ ਹੋਰ 64-ਬਿੱਟ ਜਾਂ 32-ਬਿੱਟ ਸਿਸਟਮਾਂ 'ਤੇ `linux-64` ਜਾਂ `linux`।
+
+### user_agent
+
+ਚੁਣੇ ਗਏ ਫ਼ਲੇਵਰ ਵੱਲੋਂ ਸਮਰਥਿਤ ਹੋਣ 'ਤੇ VPN ਸਰਵਰ ਨੂੰ ਰਿਪੋਰਟ ਕੀਤਾ ਯੂਜ਼ਰ ਏਜੰਟ।
+
+ਡਿਫ਼ੌਲਟ ਫ਼ਲੇਵਰ-ਵਿਸ਼ੇਸ਼ ਹੈ। AnyConnect, Network Connect, Pulse ਅਤੇ F5 `AnyConnect-compatible OpenConnect VPN Agent v9.21` ਵਰਤਦੇ ਹਨ; GlobalProtect `PAN GlobalProtect` ਵਰਤਦਾ ਹੈ; Fortinet `Mozilla/5.0 SV1` ਵਰਤਦਾ ਹੈ।
+
+### version
+
+ਚੁਣੇ ਗਏ ਫ਼ਲੇਵਰ ਵੱਲੋਂ ਸਮਰਥਿਤ ਹੋਣ 'ਤੇ `user_agent` ਤੋਂ ਵੱਖਰੇ ਤੌਰ 'ਤੇ ਰਿਪੋਰਟ ਕੀਤਾ ਕਲਾਇੰਟ ਵਰਜਨ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `v9.21` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+### local_hostname
+
+ਚੁਣੇ ਗਏ ਫ਼ਲੇਵਰ ਵੱਲੋਂ ਸਮਰਥਿਤ ਹੋਣ 'ਤੇ VPN ਸਰਵਰ ਨੂੰ ਰਿਪੋਰਟ ਕੀਤਾ ਲੋਕਲ ਹੋਸਟਨਾਮ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਸਿਸਟਮ ਹੋਸਟਨਾਮ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ, ਜਾਂ ਅਣਉਪਲਬਧ ਹੋਣ 'ਤੇ `localhost`।
+
+### mobile
+
+AnyConnect ਮੋਬਾਈਲ ਕਲਾਇੰਟ ਪਛਾਣ। ਜਦੋਂ ਸੰਰਚਿਤ ਕੀਤਾ ਜਾਵੇ, ਤਾਂ ਤਿੰਨੋਂ ਫ਼ੀਲਡ ਲੋੜੀਂਦੇ ਹਨ।
+
+### mobile.platform_version
+
+AnyConnect ਸਰਵਰ ਨੂੰ ਰਿਪੋਰਟ ਕੀਤਾ ਮੋਬਾਈਲ ਓਪਰੇਟਿੰਗ ਸਿਸਟਮ ਵਰਜਨ।
+
+### mobile.device_type
+
+AnyConnect ਸਰਵਰ ਨੂੰ ਰਿਪੋਰਟ ਕੀਤਾ ਮੋਬਾਈਲ ਡਿਵਾਈਸ ਮਾਡਲ ਜਾਂ ਕਿਸਮ।
+
+### mobile.device_unique_id
+
+AnyConnect ਸਰਵਰ ਨੂੰ ਰਿਪੋਰਟ ਕੀਤਾ ਮੋਬਾਈਲ ਡਿਵਾਈਸ ਪਛਾਣਕਰਤਾ।
+
+### csd
+
+AnyConnect CSD/ਹੋਸਟ ਸਕੈਨ ਅਨੁਪਾਲਨ ਵਿਕਲਪ।
+
+ਸਰਵਰ ਵੱਲੋਂ ਬੇਨਤੀ ਕੀਤੇ ਜਾਣ 'ਤੇ ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਬਿਲਟ-ਇਨ CSD ਹੈਂਡਲਿੰਗ ਵਰਤੀ ਜਾਂਦੀ ਹੈ।
+
+### csd.wrapper_path
+
+ਬਾਹਰੀ AnyConnect CSD ਰੈਪਰ ਐਗਜ਼ੀਕਿਊਟੇਬਲ ਦਾ ਪਾਥ।
+
+ਜੇ ਖਾਲੀ ਹੋਵੇ ਤਾਂ ਬਿਲਟ-ਇਨ CSD ਹੈਂਡਲਿੰਗ ਵਰਤੀ ਜਾਂਦੀ ਹੈ।
+
+### hip
+
+GlobalProtect HIP ਜਾਂਚ ਅਤੇ ਰਿਪੋਰਟ ਵਿਕਲਪ।
+
+ਸਰਵਰ ਵੱਲੋਂ ਬੇਨਤੀ ਕੀਤੇ ਜਾਣ 'ਤੇ ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਬਿਲਟ-ਇਨ HIP ਰਿਪੋਰਟਿੰਗ ਵਰਤੀ ਜਾਂਦੀ ਹੈ।
+
+### hip.wrapper_path
+
+ਬਾਹਰੀ GlobalProtect HIP ਰਿਪੋਰਟ ਰੈਪਰ ਐਗਜ਼ੀਕਿਊਟੇਬਲ ਦਾ ਪਾਥ।
+
+ਜੇ ਖਾਲੀ ਹੋਵੇ ਤਾਂ ਬਿਲਟ-ਇਨ HIP ਰਿਪੋਰਟਿੰਗ ਵਰਤੀ ਜਾਂਦੀ ਹੈ।
+
+### tncc
+
+Network Connect TNCC ਅਨੁਪਾਲਨ ਵਿਕਲਪ।
+
+ਸਰਵਰ ਵੱਲੋਂ ਬੇਨਤੀ ਕੀਤੇ ਜਾਣ 'ਤੇ ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਬਿਲਟ-ਇਨ TNCC ਹੈਂਡਲਿੰਗ ਵਰਤੀ ਜਾਂਦੀ ਹੈ।
+
+### tncc.wrapper_path
+
+ਬਾਹਰੀ Network Connect TNCC ਰੈਪਰ ਐਗਜ਼ੀਕਿਊਟੇਬਲ ਦਾ ਪਾਥ।
+
+ਜੇ ਖਾਲੀ ਹੋਵੇ ਤਾਂ ਬਿਲਟ-ਇਨ TNCC ਹੈਂਡਲਿੰਗ ਵਰਤੀ ਜਾਂਦੀ ਹੈ।
+
+`tncc.device_id`, `tncc.user_agent`, `tncc.machine_identification_enabled` ਅਤੇ `tncc.certificates` ਨਾਲ ਟਕਰਾਅ।
+
+### tncc.device_id
+
+ਬਿਲਟ-ਇਨ TNCC ਹੈਂਡਲਰ ਵੱਲੋਂ ਰਿਪੋਰਟ ਕੀਤੀ ਡਿਵਾਈਸ ID।
+
+`tncc.wrapper_path` ਨਾਲ ਟਕਰਾਅ।
+
+### tncc.user_agent
+
+ਬਿਲਟ-ਇਨ TNCC ਹੈਂਡਲਰ ਵੱਲੋਂ ਵਰਤਿਆ ਯੂਜ਼ਰ ਏਜੰਟ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `Neoteris HC Http` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+`tncc.wrapper_path` ਨਾਲ ਟਕਰਾਅ।
+
+### tncc.machine_identification_enabled
+
+ਬਿਲਟ-ਇਨ TNCC ਮਸ਼ੀਨ ਪਛਾਣ ਸਮਰੱਥ ਕਰੋ, ਜਿਸ ਵਿੱਚ ਪਲੇਟਫ਼ਾਰਮ, ਹੋਸਟਨਾਮ ਅਤੇ ਦੇਖੇ ਗਏ MAC ਪਤੇ ਸ਼ਾਮਲ ਹਨ।
+
+`tncc.wrapper_path` ਨਾਲ ਟਕਰਾਅ।
+
+### tncc.certificates
+
+ਸਰਟੀਫ਼ਿਕੇਟ ਬੇਨਤੀਆਂ ਦਾ ਜਵਾਬ ਦੇਣ ਲਈ ਬਿਲਟ-ਇਨ TNCC ਹੈਂਡਲਰ ਵੱਲੋਂ ਵਰਤੇ ਜਾਣ ਵਾਲੇ ਮਸ਼ੀਨ ਸਰਟੀਫ਼ਿਕੇਟ।
+
+`tncc.machine_identification_enabled` ਲੋੜੀਂਦਾ ਹੈ।
+
+`tncc.wrapper_path` ਨਾਲ ਟਕਰਾਅ।
+
+### tncc.certificates.certificate
+
+PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ TNCC ਮਸ਼ੀਨ ਸਰਟੀਫ਼ਿਕੇਟ ਸਮੱਗਰੀ।
+
+`tncc.certificates.certificate_path` ਨਾਲ ਟਕਰਾਅ।
+
+### tncc.certificates.certificate_path
+
+PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ TNCC ਮਸ਼ੀਨ ਸਰਟੀਫ਼ਿਕੇਟ ਪਾਥ।
+
+`tncc.certificates.certificate` ਨਾਲ ਟਕਰਾਅ।
+
+### fortinet_host_check
+
+Fortinet hostcheck ਨਤੀਜਾ ਓਵਰਰਾਈਡ, ਸਰਵਰ ਵੱਲੋਂ ਬੇਨਤੀ ਕੀਤੇ ਜਾਣ 'ਤੇ ਜਮ੍ਹਾਂ ਕੀਤਾ ਜਾਂਦਾ ਹੈ।
+
+ਜੇ `fortinet_host_check.hostcheck` ਖਾਲੀ ਹੋਵੇ ਤਾਂ ਅਸਮਰੱਥ।
+
+ਕੁਝ Fortinet ਸਰਵਰ ਸਿਰਫ਼ ਪਛਾਣੇ ਗਏ FortiClient ਯੂਜ਼ਰ ਏਜੰਟਾਂ ਤੋਂ ਹੀ hostcheck ਦੀ ਬੇਨਤੀ ਕਰਦੇ ਹਨ। ਸਰਵਰ ਨੀਤੀ ਵੱਲੋਂ ਲੋੜੀਂਦੇ ਹੋਣ 'ਤੇ `user_agent` ਸੰਰਚਿਤ ਕਰੋ।
+
+### fortinet_host_check.hostcheck
+
+Fortinet hostcheck ਨਤੀਜਾ ਸਟ੍ਰਿੰਗ।
+
+ਰਵਾਇਤੀ ਫ਼ਾਰਮੈਟ `<security-status>,<os-version>` ਹੈ, ਉਦਾਹਰਨ ਲਈ `0100,10.0.19042`। `security-status` ਵਿੱਚ ਚਾਰ `0` ਜਾਂ `1` ਅੱਖਰ ਹੁੰਦੇ ਹਨ ਜੋ ਕ੍ਰਮਵਾਰ ਥਰਡ-ਪਾਰਟੀ ਫ਼ਾਇਰਵਾਲ, ਥਰਡ-ਪਾਰਟੀ ਐਂਟੀਵਾਇਰਸ, FortiClient ਫ਼ਾਇਰਵਾਲ ਅਤੇ FortiClient ਐਂਟੀਵਾਇਰਸ ਨੂੰ ਦਰਸਾਉਂਦੇ ਹਨ।
+
+### fortinet_host_check.check_virtual_desktop
+
+Fortinet ਵਰਚੁਅਲ ਡੈਸਕਟੌਪ ਜਾਂਚ ਨਤੀਜਾ ਸਟ੍ਰਿੰਗ।
+
+FortiClient ਰਵਾਇਤੀ ਤੌਰ 'ਤੇ `|` ਨਾਲ ਜੁੜੇ ਕੋਲਨ-ਵੱਖਰੇ MAC ਪਤੇ ਭੇਜਦਾ ਹੈ, ਉਦਾਹਰਨ ਲਈ `74:78:27:4d:81:93|84:1b:77:3a:95:84`।
+
+### no_udp
+
+DTLS ਜਾਂ ESP ਸੈਕੰਡਰੀ ਡੇਟਾ ਚੈਨਲ ਅਸਮਰੱਥ ਕਰੋ ਅਤੇ ਸਿਰਫ਼ TLS ਡੇਟਾ ਚੈਨਲ ਵਰਤੋ।
+
+### dtls_local_port
+
+ਸਿੱਧੇ DTLS ਜਾਂ ESP ਸੈਕੰਡਰੀ ਡੇਟਾ ਚੈਨਲ ਵੱਲੋਂ ਵਰਤਿਆ ਜਾਣ ਵਾਲਾ ਲੋਕਲ UDP ਪੋਰਟ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਆਪਣੇ ਆਪ ਚੁਣਿਆ ਗਿਆ ਅਸਥਾਈ ਪੋਰਟ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+### compression_disabled
+
+AnyConnect ਕੰਪ੍ਰੈਸ਼ਨ ਨੈਗੋਸ਼ੀਏਸ਼ਨ ਅਸਮਰੱਥ ਕਰੋ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ, ਸਰਵਰ ਵੱਲੋਂ ਸਮਰਥਿਤ ਹੋਣ 'ਤੇ CSTP ਅਤੇ DTLS ਲਈ ਸਟੇਟਲੈੱਸ `oc-lz4` ਅਤੇ `lzs` ਕੰਪ੍ਰੈਸ਼ਨ ਦੀ ਗੱਲਬਾਤ ਕੀਤੀ ਜਾਂਦੀ ਹੈ।
+
+`all` 'ਤੇ ਸੈੱਟ ਕੀਤੇ `compression_mode` ਨਾਲ ਟਕਰਾਅ।
+
+### compression_mode
+
+AnyConnect ਕੰਪ੍ਰੈਸ਼ਨ ਮੋਡ, ਇਹਨਾਂ ਵਿੱਚੋਂ ਇੱਕ:
+
+- `stateless`: ਸਟੇਟਲੈੱਸ `oc-lz4` ਅਤੇ `lzs` ਕੰਪ੍ਰੈਸ਼ਨ ਦਾ ਇਸ਼ਤਿਹਾਰ ਦਿਓ।
+- `all`: CSTP ਲਈ ਵਾਧੂ ਤੌਰ 'ਤੇ ਸਟੇਟਫ਼ੁੱਲ `deflate` ਕੰਪ੍ਰੈਸ਼ਨ ਦਾ ਇਸ਼ਤਿਹਾਰ ਦਿਓ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `stateless` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+### ipv6_disabled
+
+IPv6 ਟਨਲ ਸੰਰਚਨਾ ਦੀ ਬੇਨਤੀ ਕਰਨਾ ਅਤੇ ਵਰਤਣਾ ਅਸਮਰੱਥ ਕਰੋ।
+
+### http_keepalive_disabled
+
+ਪ੍ਰਮਾਣੀਕਰਨ ਅਤੇ ਸੰਰਚਨਾ ਬੇਨਤੀਆਂ ਦੌਰਾਨ HTTP ਕਨੈਕਸ਼ਨ ਦੀ ਮੁੜ ਵਰਤੋਂ ਅਸਮਰੱਥ ਕਰੋ।
+
+### xml_post_disabled
+
+AnyConnect XML POST ਪ੍ਰਮਾਣੀਕਰਨ ਅਸਮਰੱਥ ਕਰੋ ਅਤੇ ਪੁਰਾਣੇ GET ਫ਼ਲੋ ਨਾਲ ਪ੍ਰਮਾਣੀਕਰਨ ਸ਼ੁਰੂ ਕਰੋ।
+
+### external_auth_disabled
+
+AnyConnect, GlobalProtect ਅਤੇ Fortinet ਲਈ ਬਾਹਰੀ ਬ੍ਰਾਊਜ਼ਰ ਪ੍ਰਮਾਣੀਕਰਨ ਜਿਵੇਂ SSO ਅਤੇ SAML ਅਸਮਰੱਥ ਕਰੋ।
+
+### password_authentication_disabled
+
+ਜੇ ਸਰਵਰ ਗ਼ੈਰ-ਸਫ਼ਲ ਪ੍ਰਮਾਣੀਕਰਨ ਫ਼ਾਰਮ ਵਾਪਸ ਕਰਦਾ ਹੈ ਤਾਂ OpenConnect `--no-passwd` ਵਿਵਹਾਰ ਨਾਲ ਮੇਲ ਖਾਂਦੇ ਹੋਏ AnyConnect ਪ੍ਰਮਾਣੀਕਰਨ ਰੱਦ ਕਰੋ।
+
+### tcp_keep_alive_enabled
+
+ਸਿੱਧੇ VPN ਸਰਵਰ ਕਨੈਕਸ਼ਨਾਂ ਲਈ TCP ਕੀਪ-ਅਲਾਈਵ ਸਮਰੱਥ ਕਰੋ।
+
+`tcp_keep_alive` ਜਾਂ `tcp_keep_alive_interval` ਸੈੱਟ ਕਰਨ ਨਾਲ ਵੀ ਇਹ ਸਮਰੱਥ ਹੋ ਜਾਂਦਾ ਹੈ। ਜਦੋਂ ਕਿਸੇ ਵੀ ਮਿਆਦ ਤੋਂ ਬਿਨਾਂ ਸਮਰੱਥ ਕੀਤਾ ਜਾਵੇ, ਤਾਂ ਓਪਰੇਟਿੰਗ ਸਿਸਟਮ ਡਿਫ਼ੌਲਟ ਵਰਤੇ ਜਾਂਦੇ ਹਨ।
+
+`disable_tcp_keep_alive` ਨਾਲ ਟਕਰਾਅ।
+
+### pfs
+
+TLS 1.2 ਅਤੇ ਇਸ ਤੋਂ ਪਹਿਲਾਂ ਦੇ ਵਰਜਨਾਂ ਲਈ ਫ਼ਾਰਵਰਡ-ਸੀਕਰੇਟ TLS ਸਾਈਫ਼ਰ ਸੂਟ ਲਾਜ਼ਮੀ ਕਰੋ।
+
+### mtu
+
+ਤਰਜੀਹੀ ਟਨਲ MTU।
+
+ਗੱਲਬਾਤ ਕੀਤਾ MTU ਇਸ ਮੁੱਲ ਤੱਕ ਸੀਮਿਤ ਹੁੰਦਾ ਹੈ।
+
+`576` ਤੋਂ ਘੱਟ ਗ਼ੈਰ-ਜ਼ੀਰੋ ਮੁੱਲਾਂ ਨੂੰ `576` ਮੰਨਿਆ ਜਾਂਦਾ ਹੈ। ਵੱਧ ਤੋਂ ਵੱਧ ਮੁੱਲ `65535` ਹੈ।
+
+### base_mtu
+
+ਬਾਹਰੀ IP, ਟਰਾਂਸਪੋਰਟ ਅਤੇ ਪ੍ਰੋਟੋਕੋਲ ਓਵਰਹੈੱਡ ਤੋਂ ਬਾਅਦ AnyConnect, GlobalProtect, F5 ਅਤੇ Fortinet ਟਨਲ MTU ਦੀ ਗਣਨਾ ਕਰਨ ਲਈ ਵਰਤਿਆ ਜਾਣ ਵਾਲਾ ਬੇਸ ਪਾਥ MTU।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `1406` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+ਇਹ ਫ਼ਲੇਵਰ `1280` ਤੋਂ ਘੱਟ ਮੁੱਲਾਂ ਨੂੰ `1280` ਮੰਨਦੇ ਹਨ। ਵੱਧ ਤੋਂ ਵੱਧ ਮੁੱਲ `65535` ਹੈ।
+
+### dpd_interval
+
+Dead Peer Detection ਅੰਤਰਾਲ ਨੂੰ ਓਵਰਰਾਈਡ ਕਰੋ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਸਰਵਰ-ਪ੍ਰਦਾਨ ਕੀਤਾ ਜਾਂ ਫ਼ਲੇਵਰ-ਵਿਸ਼ੇਸ਼ ਅੰਤਰਾਲ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+`2s` ਤੋਂ ਘੱਟ ਸਕਾਰਾਤਮਕ ਮੁੱਲਾਂ ਨੂੰ `2s` ਮੰਨਿਆ ਜਾਂਦਾ ਹੈ। ਮੁੱਲ ਨਕਾਰਾਤਮਕ ਨਹੀਂ ਹੋਣਾ ਚਾਹੀਦਾ।
+
+### reconnect_timeout
+
+ਅਸਫ਼ਲ ਮੁੜ-ਕਨੈਕਟ ਕੋਸ਼ਿਸ਼ਾਂ ਤੋਂ ਬਾਅਦ ਵੱਧ ਤੋਂ ਵੱਧ ਇਕੱਠਾ ਹੋਇਆ ਬੈਕਆਫ਼ ਸਮਾਂ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `300s` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+ਮੁੱਲ ਨਕਾਰਾਤਮਕ ਨਹੀਂ ਹੋਣਾ ਚਾਹੀਦਾ।
+
+### trojan_interval
+
+GlobalProtect HIP ਰਿਪੋਰਟਾਂ ਜਾਂ Network Connect TNCC ਜਾਂਚਾਂ ਵਿਚਕਾਰ ਅੰਤਰਾਲ ਨੂੰ ਓਵਰਰਾਈਡ ਕਰੋ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਸਰਵਰ-ਪ੍ਰਦਾਨ ਕੀਤਾ ਅੰਤਰਾਲ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ। ਜਦੋਂ ਸਰਵਰ ਕੋਈ ਅੰਤਰਾਲ ਪ੍ਰਦਾਨ ਨਾ ਕਰੇ ਤਾਂ GlobalProtect `1h` ਵਰਤਦਾ ਹੈ।
+
+ਮੁੱਲ ਨਕਾਰਾਤਮਕ ਨਹੀਂ ਹੋਣਾ ਚਾਹੀਦਾ।
+
+### queue_length
+
+VPN ਟਰਾਂਸਪੋਰਟ ਅਤੇ ਟਨਲ ਇੰਟਰਫ਼ੇਸ ਵਿਚਕਾਰ ਇਨਬਾਊਂਡ ਅਤੇ ਆਊਟਬਾਊਂਡ ਪੈਕੇਟ ਕਤਾਰ ਦੀ ਲੰਬਾਈ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `32` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+### allow_insecure_crypto
+
+ਪੁਰਾਣੇ VPN ਸਰਵਰਾਂ ਲਈ ਲੋੜੀਂਦੇ ਕਮਜ਼ੋਰ TLS ਅਤੇ DTLS ਸਾਈਫ਼ਰ ਸੂਟ ਅਤੇ TLS 1.0 ਅਨੁਕੂਲਤਾ ਸਮਰੱਥ ਕਰੋ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਅਸਮਰੱਥ; ਨਹੀਂ ਤਾਂ 1.2 ਤੋਂ ਹੇਠਲੇ TLS ਵਰਜਨ ਅਸਵੀਕਾਰ ਕੀਤੇ ਜਾਂਦੇ ਹਨ।
+
+### tls
+
+OpenConnect TLS ਸੰਰਚਨਾ।
+
+### tls.insecure
+
+VPN ਸਰਵਰ ਸਰਟੀਫ਼ਿਕੇਟ ਅਤੇ ਹੋਸਟਨਾਮ ਦੀ ਪੁਸ਼ਟੀ ਅਸਮਰੱਥ ਕਰੋ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਅਸਮਰੱਥ। ਜਦੋਂ ਸੰਭਵ ਹੋਵੇ ਤਾਂ `tls.certificate_authority` ਜਾਂ `tls.peer_fingerprint` ਨੂੰ ਤਰਜੀਹ ਦਿਓ।
+
+### tls.server_name
+
+TLS SNI ਅਤੇ ਸਰਟੀਫ਼ਿਕੇਟ ਹੋਸਟਨਾਮ ਪੁਸ਼ਟੀ ਲਈ ਵਰਤਿਆ ਜਾਣ ਵਾਲਾ ਸਰਵਰ ਨਾਮ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `server` ਤੋਂ ਹੋਸਟਨਾਮ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+### tls.peer_fingerprint
+
+ਮਨਜ਼ੂਰਸ਼ੁਦਾ ਸਰਵਰ ਸਰਟੀਫ਼ਿਕੇਟ ਫ਼ਿੰਗਰਪ੍ਰਿੰਟ। ਇੱਕ ਸਟ੍ਰਿੰਗ ਜਾਂ ਸੂਚੀ ਨਿਰਧਾਰਤ ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ।
+
+ਸਮਰਥਿਤ ਫ਼ਾਰਮੈਟ:
+
+- OpenConnect `--servercert` ਨਾਲ ਅਨੁਕੂਲ ਗ਼ੈਰ-ਪ੍ਰੀਫ਼ਿਕਸ ਵਾਲਾ SHA-1 ਸਰਟੀਫ਼ਿਕੇਟ ਫ਼ਿੰਗਰਪ੍ਰਿੰਟ।
+- `sha1:<hex>`: SHA-1 SPKI ਫ਼ਿੰਗਰਪ੍ਰਿੰਟ।
+- `sha256:<hex>`: SHA-256 SPKI ਫ਼ਿੰਗਰਪ੍ਰਿੰਟ।
+- `pin-sha256:<base64>`: Base64-ਐਨਕੋਡ ਕੀਤਾ SHA-256 SPKI ਪਿੰਨ।
+
+ਹਰੇਕ ਫ਼ਾਰਮੈਟ ਵਿੱਚ ਐਨਕੋਡ ਕੀਤੇ ਫ਼ਿੰਗਰਪ੍ਰਿੰਟ ਨੂੰ ਘੱਟੋ-ਘੱਟ ਚਾਰ ਅੱਖਰਾਂ ਦੇ ਪ੍ਰੀਫ਼ਿਕਸ ਤੱਕ ਛੋਟਾ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ। ਜਦੋਂ ਸੰਰਚਿਤ ਕੀਤਾ ਜਾਵੇ, ਤਾਂ ਪੀਅਰ ਸਰਟੀਫ਼ਿਕੇਟ ਨੂੰ ਇਹਨਾਂ ਫ਼ਿੰਗਰਪ੍ਰਿੰਟਾਂ ਵਿੱਚੋਂ ਇੱਕ ਨਾਲ ਮੇਲ ਖਾਣਾ ਚਾਹੀਦਾ ਹੈ; ਇੱਕ ਮੇਲ ਅਜਿਹੇ ਸਰਟੀਫ਼ਿਕੇਟ ਨੂੰ ਅਧਿਕਾਰਤ ਕਰ ਸਕਦਾ ਹੈ ਜੋ ਵੈਸੇ ਭਰੋਸੇਯੋਗ ਨਹੀਂ ਹੈ।
+
+### tls.system_trust_disabled
+
+ਸਿਸਟਮ CA ਸਰਟੀਫ਼ਿਕੇਟ ਪੂਲ ਅਸਮਰੱਥ ਕਰੋ।
+
+ਸਮਰੱਥ ਹੋਣ 'ਤੇ ਭਰੋਸਾ ਸਥਾਪਤ ਕਰਨ ਲਈ `tls.certificate_authority` ਜਾਂ `tls.peer_fingerprint` ਵਰਤੋ।
+
+### tls.certificate_authority
+
+PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ ਵਾਧੂ ਭਰੋਸੇਯੋਗ CA ਸਰਟੀਫ਼ਿਕੇਟ ਸਮੱਗਰੀ।
+
+ਸਰਟੀਫ਼ਿਕੇਟ ਸਿਸਟਮ ਸਰਟੀਫ਼ਿਕੇਟ ਪੂਲ ਵਿੱਚ ਜੋੜੇ ਜਾਂਦੇ ਹਨ।
+
+`tls.certificate_authority_path` ਨਾਲ ਟਕਰਾਅ।
+
+### tls.certificate_authority_path
+
+PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ ਵਾਧੂ ਭਰੋਸੇਯੋਗ CA ਸਰਟੀਫ਼ਿਕੇਟਾਂ ਦਾ ਪਾਥ।
+
+ਸਰਟੀਫ਼ਿਕੇਟ ਸਿਸਟਮ ਸਰਟੀਫ਼ਿਕੇਟ ਪੂਲ ਵਿੱਚ ਜੋੜੇ ਜਾਂਦੇ ਹਨ।
+
+`tls.certificate_authority` ਨਾਲ ਟਕਰਾਅ।
+
+### tls.client_certificate
+
+PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ ਕਲਾਇੰਟ ਸਰਟੀਫ਼ਿਕੇਟ ਚੇਨ ਸਮੱਗਰੀ।
+
+`tls.client_certificate_path` ਨਾਲ ਟਕਰਾਅ।
+
+### tls.client_certificate_path
+
+PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ ਕਲਾਇੰਟ ਸਰਟੀਫ਼ਿਕੇਟ ਚੇਨ ਪਾਥ।
+
+`tls.client_certificate` ਨਾਲ ਟਕਰਾਅ।
+
+### tls.client_key
+
+PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ ਕਲਾਇੰਟ ਪ੍ਰਾਈਵੇਟ ਕੁੰਜੀ ਸਮੱਗਰੀ।
+
+`tls.client_key_path` ਨਾਲ ਟਕਰਾਅ।
+
+### tls.client_key_path
+
+PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ ਕਲਾਇੰਟ ਪ੍ਰਾਈਵੇਟ ਕੁੰਜੀ ਪਾਥ।
+
+`tls.client_key` ਨਾਲ ਟਕਰਾਅ।
+
+ਕਲਾਇੰਟ ਸਰਟੀਫ਼ਿਕੇਟ ਅਤੇ ਕੁੰਜੀ ਦੋਵੇਂ ਸੈੱਟ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ ਜਾਂ ਦੋਵੇਂ ਖਾਲੀ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ।
+
+### tls.client_key_password
+
+ਐਨਕ੍ਰਿਪਟ ਕੀਤੀ ਕਲਾਇੰਟ ਪ੍ਰਾਈਵੇਟ ਕੁੰਜੀ ਲਈ ਪਾਸਵਰਡ।
+
+### tls.mca_certificate
+
+PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ AnyConnect ਮਲਟੀਪਲ-ਸਰਟੀਫ਼ਿਕੇਟ ਪ੍ਰਮਾਣੀਕਰਨ (MCA) ਸਰਟੀਫ਼ਿਕੇਟ ਚੇਨ ਸਮੱਗਰੀ।
+
+`tls.mca_certificate_path` ਨਾਲ ਟਕਰਾਅ।
+
+### tls.mca_certificate_path
+
+PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ AnyConnect ਮਲਟੀਪਲ-ਸਰਟੀਫ਼ਿਕੇਟ ਪ੍ਰਮਾਣੀਕਰਨ (MCA) ਸਰਟੀਫ਼ਿਕੇਟ ਚੇਨ ਪਾਥ।
+
+`tls.mca_certificate` ਨਾਲ ਟਕਰਾਅ।
+
+### tls.mca_key
+
+PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ AnyConnect ਮਲਟੀਪਲ-ਸਰਟੀਫ਼ਿਕੇਟ ਪ੍ਰਮਾਣੀਕਰਨ (MCA) ਪ੍ਰਾਈਵੇਟ ਕੁੰਜੀ ਸਮੱਗਰੀ।
+
+`tls.mca_key_path` ਨਾਲ ਟਕਰਾਅ।
+
+### tls.mca_key_path
+
+PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ AnyConnect ਮਲਟੀਪਲ-ਸਰਟੀਫ਼ਿਕੇਟ ਪ੍ਰਮਾਣੀਕਰਨ (MCA) ਪ੍ਰਾਈਵੇਟ ਕੁੰਜੀ ਪਾਥ।
+
+`tls.mca_key` ਨਾਲ ਟਕਰਾਅ।
+
+MCA ਸਰਟੀਫ਼ਿਕੇਟ ਅਤੇ ਕੁੰਜੀ ਦੋਵੇਂ ਸੈੱਟ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ ਜਾਂ ਦੋਵੇਂ ਖਾਲੀ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ।
+
+### tls.mca_key_password
+
+ਐਨਕ੍ਰਿਪਟ ਕੀਤੀ MCA ਪ੍ਰਾਈਵੇਟ ਕੁੰਜੀ ਲਈ ਪਾਸਵਰਡ।
+
+### form_entries
+
+ਪ੍ਰਮਾਣੀਕਰਨ ਫ਼ਾਰਮ ਫ਼ੀਲਡ ਓਵਰਰਾਈਡ।
+
+ਇੱਕ ਐਂਟਰੀ ਸੈੱਟ ਹੋਣ 'ਤੇ `submission_key` ਵੱਲੋਂ, ਜਾਂ `form_id` ਅਤੇ `name` ਦੇ ਸੁਮੇਲ ਵੱਲੋਂ ਮੇਲ ਖਾਂਦੀ ਹੈ। ਬਾਅਦ ਦੀਆਂ ਮੇਲ ਖਾਣ ਵਾਲੀਆਂ ਐਂਟਰੀਆਂ ਨੂੰ ਪਹਿਲ ਮਿਲਦੀ ਹੈ।
+
+### form_entries.form_id
+
+ਜਦੋਂ `form_entries.submission_key` ਖਾਲੀ ਹੋਵੇ ਤਾਂ `form_entries.name` ਨਾਲ ਵਰਤਿਆ ਜਾਣ ਵਾਲਾ ਪ੍ਰਮਾਣੀਕਰਨ ਫ਼ਾਰਮ ਪਛਾਣਕਰਤਾ।
+
+### form_entries.submission_key
+
+ਪ੍ਰਮਾਣੀਕਰਨ ਫ਼ੀਲਡ ਸਬਮਿਸ਼ਨ ਕੁੰਜੀ।
+
+ਜਾਂ ਤਾਂ `form_entries.submission_key` ਜਾਂ `form_entries.form_id` ਅਤੇ `form_entries.name` ਦੋਵੇਂ ਲੋੜੀਂਦੇ ਹਨ।
+
+### form_entries.name
+
+ਜਦੋਂ `form_entries.submission_key` ਖਾਲੀ ਹੋਵੇ ਤਾਂ `form_entries.form_id` ਨਾਲ ਵਰਤਿਆ ਜਾਣ ਵਾਲਾ ਪ੍ਰਮਾਣੀਕਰਨ ਫ਼ੀਲਡ ਨਾਮ।
+
+### form_entries.value
+
+ਮੇਲ ਖਾਣ ਵਾਲੇ ਪ੍ਰਮਾਣੀਕਰਨ ਫ਼ੀਲਡ ਲਈ ਆਪਣੇ ਆਪ ਦਿੱਤਾ ਜਾਣ ਵਾਲਾ ਮੁੱਲ।
+
+`form_entries.promote` ਨਾਲ ਟਕਰਾਅ।
+
+### form_entries.promote
+
+ਆਪਣੇ ਆਪ ਮੁੱਲ ਦੇਣ ਦੀ ਬਜਾਏ ਮੇਲ ਖਾਣ ਵਾਲੇ ਪ੍ਰਮਾਣੀਕਰਨ ਫ਼ੀਲਡ ਲਈ ਇੰਟਰਐਕਟਿਵ ਤੌਰ 'ਤੇ ਪੁੱਛੋ।
+
+`form_entries.value` ਨਾਲ ਟਕਰਾਅ।
+
+### on_demand
+
+<Callout type="info" title="sing-box 1.15.0 ਤੋਂ" />
+
+ਲੋੜ ਪੈਣ 'ਤੇ ਐਂਡਪੁਆਇੰਟ ਨੂੰ ਡਿਸਕਨੈਕਟ ਹੋਣ ਦੀ ਆਗਿਆ ਦਿਓ।
+
+## UDP NAT ਫ਼ੀਲਡ [#udp-nat-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [UDP NAT ਫ਼ੀਲਡ](/configuration/shared/udp-nat/) ਦੇਖੋ।
+
+## ਡਾਇਲ ਫ਼ੀਲਡ [#dial-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [ਡਾਇਲ ਫ਼ੀਲਡ](/configuration/shared/dial/) ਦੇਖੋ।
+
+## ਇੰਟਰਐਕਟਿਵ ਪ੍ਰਮਾਣੀਕਰਨ [#interactive-authentication]
+
+ਐਂਡਪੁਆਇੰਟ ਨੂੰ ਪ੍ਰਮਾਣਿਤ ਕਰਨ ਅਤੇ ਪ੍ਰਬੰਧਿਤ ਕਰਨ ਲਈ sing-box ਡੈਸ਼ਬੋਰਡ ਜਾਂ ਕਿਸੇ ਵੀ sing-box ਗ੍ਰਾਫ਼ਿਕਲ ਕਲਾਇੰਟ ਵਿੱਚ `ਟੂਲ` > `ਐਂਡਪੁਆਇੰਟ` ਵਰਤੋ।
+
+## DNS
+
+ਪੁਸ਼ ਕੀਤੀਆਂ DNS ਸੈਟਿੰਗਾਂ ਵਰਤਣ ਲਈ ਇੱਕ [OpenConnect DNS ਸਰਵਰ](/configuration/dns/server/openconnect/) ਸੰਰਚਿਤ ਕਰੋ।

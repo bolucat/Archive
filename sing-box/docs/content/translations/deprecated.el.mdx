@@ -1,0 +1,181 @@
+---
+title: Λίστα παρωχημένων λειτουργιών
+---
+
+## 1.15.0
+
+#### Επιλογή TUN `stack` [#tun-stack-option]
+
+Η επιλογή TUN `stack` είναι παρωχημένη και θα αφαιρεθεί στο sing-box 1.17.0.
+
+Από την έκδοση 1.15.0, το sing-tun χρησιμοποιεί τη δική του στοίβα TCP/IP, με ουσιαστικές βελτιώσεις έναντι όλων των προηγούμενων υλοποιήσεων σε μέγιστη απόδοση, ενεργειακή αποδοτικότητα και χρήση μνήμης.
+Αφαιρέστε την επιλογή `stack` για να τη χρησιμοποιήσετε· δείτε [Μετεγκατάσταση](/migration/#migrate-tun-stack).
+
+Η [ετικέτα μεταγλώττισης](/installation/build-from-source/#build-tags) `with_gvisor` δεν περιλαμβάνεται πλέον από προεπιλογή· η διαμόρφωση `gvisor` ή `mixed` χωρίς αυτήν προκαλεί προειδοποίηση παρωχημένης επιλογής και επανέρχεται στη δική της στοίβα TCP/IP του sing-tun.
+
+#### Αριθμητικό `fallback_delay` στις ενέργειες κανόνων δρομολόγησης [#numeric-fallback_delay-in-route-rule-actions]
+
+Το αριθμητικό `fallback_delay` στις ενέργειες κανόνων δρομολόγησης είναι παρωχημένο· χρησιμοποιήστε αντ’ αυτού μια συμβολοσειρά διάρκειας (όπως `"300ms"`).
+
+Η παλιά μορφή θα αφαιρεθεί στο sing-box 1.17.0.
+
+## 1.14.10
+
+#### Υπηρεσίες CCM και OCM
+
+Οι υπηρεσίες CCM και OCM αφαιρέθηκαν στο sing-box 1.14.10.
+
+Αυτή η χρήση δεν έχει καμία αξία· χρησιμοποιήστε αντ’ αυτού το ADE. Και οι δύο υπηρεσίες εδώ και καιρό δεν μπορούν να λειτουργήσουν σωστά και ενέχουν κινδύνους.
+
+## 1.14.0
+
+#### Παλιά επιλογή `download_detour` απομακρυσμένου συνόλου κανόνων [#legacy-download_detour-remote-rule-set-option]
+
+Η παλιά επιλογή `download_detour` απομακρυσμένου συνόλου κανόνων είναι παρωχημένη· χρησιμοποιήστε αντ’ αυτού το `http_client`.
+
+Το παλιό πεδίο θα αφαιρεθεί στο sing-box 1.16.0.
+
+#### Σιωπηρό προεπιλεγμένο πρόγραμμα-πελάτης HTTP [#implicit-default-http-client]
+
+Το σιωπηρό προεπιλεγμένο πρόγραμμα-πελάτης HTTP που χρησιμοποιεί το προεπιλεγμένο outbound για απομακρυσμένα σύνολα κανόνων είναι παρωχημένο.
+Διαμορφώστε ρητά τα `http_clients` και `route.default_http_client`.
+
+Η παλιά συμπεριφορά θα αφαιρεθεί στο sing-box 1.16.0.
+
+#### Ενσωματωμένες επιλογές ACME στο TLS [#inline-acme-options-in-tls]
+
+Οι ενσωματωμένες επιλογές ACME (`tls.acme`) είναι παρωχημένες και μπορούν να αντικατασταθούν από τον πάροχο πιστοποιητικών ACME· δείτε [Μετεγκατάσταση](/migration/#migrate-inline-acme-to-certificate-provider).
+
+Τα παλιά πεδία θα αφαιρεθούν στο sing-box 1.16.0.
+
+#### Παλιά επιλογή ενέργειας κανόνα DNS `strategy` [#legacy-strategy-dns-rule-action-option]
+
+Η παλιά επιλογή ενέργειας κανόνα DNS `strategy` είναι παρωχημένη.
+
+Τα παλιά πεδία θα αφαιρεθούν στο sing-box 1.16.0.
+
+#### Παλιό στοιχείο κανόνα DNS `rule_set_ip_cidr_accept_empty` [#legacy-rule_set_ip_cidr_accept_empty-dns-rule-item]
+
+Το παλιό στοιχείο κανόνα DNS `rule_set_ip_cidr_accept_empty` είναι παρωχημένο· δείτε [Μετεγκατάσταση](/migration/#migrate-address-filter-fields-to-response-matching).
+
+Τα παλιά πεδία θα αφαιρεθούν στο sing-box 1.16.0.
+
+#### Επιλογή DNS `independent_cache` [#independent_cache-dns-option]
+
+Η επιλογή DNS `independent_cache` είναι παρωχημένη· δείτε [Μετεγκατάσταση](/migration/#migrate-independent-dns-cache).
+
+Τα παλιά πεδία θα αφαιρεθούν στο sing-box 1.16.0.
+
+#### Επιλογή αρχείου προσωρινής μνήμης `store_rdrc` [#store_rdrc-cache-file-option]
+
+Η επιλογή αρχείου προσωρινής μνήμης `store_rdrc` είναι παρωχημένη· δείτε [Μετεγκατάσταση](/migration/#migrate-store_rdrc).
+
+Τα παλιά πεδία θα αφαιρεθούν στο sing-box 1.16.0.
+
+#### Παλιά πεδία φιλτραρίσματος διευθύνσεων σε κανόνες DNS [#legacy-address-filter-fields-in-dns-rules]
+
+Τα Παλιά πεδία φιλτραρίσματος διευθύνσεων (`ip_cidr`, `ip_is_private` χωρίς `match_response`) στους κανόνες DNS είναι παρωχημένα· δείτε [Μετεγκατάσταση](/migration/#migrate-address-filter-fields-to-response-matching).
+
+Η παλιά συμπεριφορά θα αφαιρεθεί στο sing-box 1.16.0.
+
+## 1.12.0
+
+#### Παλιές μορφές διακομιστή DNS [#legacy-dns-server-formats]
+
+Οι διακομιστές DNS έχουν ανασχεδιαστεί· δείτε [Μετεγκατάσταση](/migration/#migrate-to-new-dns-server-formats).
+
+Οι παλιές μορφές αφαιρέθηκαν στο sing-box 1.14.0.
+
+#### Στοιχείο κανόνα DNS `outbound` [#outbound-dns-rule-item]
+
+Οι παλιοί κανόνες DNS `outbound` είναι παρωχημένοι και μπορούν να αντικατασταθούν από πεδία dial· δείτε [Μετεγκατάσταση](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver).
+
+#### Παλιά πεδία ECH [#legacy-ech-fields]
+
+Η υποστήριξη ECH μεταφέρθηκε στη χρήση stdlib στο sing-box 1.12.0, η οποία δεν περιλαμβάνει υποστήριξη για σχήματα υπογραφής PQ, επομένως το `pq_signature_schemes_enabled` κατέστη παρωχημένο και δεν λειτουργεί πλέον.
+
+Επίσης, το `dynamic_record_sizing_disabled` δεν έχει καμία σχέση με το ECH, προστέθηκε κατά λάθος, κατέστη παρωχημένο και δεν λειτουργεί πλέον.
+
+Αυτά τα πεδία αφαιρέθηκαν στο sing-box 1.13.0.
+
+## 1.11.0
+
+#### Παλιά ειδικά outbounds [#legacy-special-outbounds]
+
+Τα παλιά ειδικά outbounds (`block` / `dns`) είναι παρωχημένα και μπορούν να αντικατασταθούν από ενέργειες κανόνων· δείτε [Μετεγκατάσταση](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+Τα παλιά πεδία αφαιρέθηκαν στο sing-box 1.13.0.
+
+#### Παλιά πεδία inbound [#legacy-inbound-fields]
+
+Τα παλιά πεδία inbound (`inbound.<sniff/domain_strategy/...>`) είναι παρωχημένα και μπορούν να αντικατασταθούν από ενέργειες κανόνων· δείτε [Μετεγκατάσταση](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+Τα παλιά πεδία αφαιρέθηκαν στο sing-box 1.13.0.
+
+#### Πεδία παράκαμψης προορισμού στο outbound direct [#destination-override-fields-in-direct-outbound]
+
+Τα πεδία παράκαμψης προορισμού (`override_address` / `override_port`) στο outbound direct είναι παρωχημένα και μπορούν να αντικατασταθούν από ενέργειες κανόνων· δείτε [Μετεγκατάσταση](/migration/#migrate-destination-override-fields-to-route-options).
+
+Τα παλιά πεδία αφαιρέθηκαν στο sing-box 1.13.0.
+
+#### Outbound WireGuard [#wireguard-outbound]
+
+Το outbound WireGuard είναι παρωχημένο και μπορεί να αντικατασταθεί από endpoint· δείτε [Μετεγκατάσταση](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+Το παλιό outbound αφαιρέθηκε στο sing-box 1.13.0.
+
+#### Επιλογή GSO στο TUN [#gso-option-in-tun]
+
+Το GSO δεν έχει πλεονεκτήματα για σενάρια διαφανούς διακομιστή μεσολάβησης, είναι παρωχημένο και δεν λειτουργεί πλέον στο TUN.
+
+Τα παλιά πεδία αφαιρέθηκαν στο sing-box 1.13.0.
+
+## 1.10.0
+
+#### Συγχώνευση πεδίων διεύθυνσης TUN [#tun-address-fields-are-merged]
+
+Τα `inet4_address` και `inet6_address` συγχωνεύτηκαν στο `address`, τα `inet4_route_address` και `inet6_route_address` συγχωνεύτηκαν στο `route_address`, και τα `inet4_route_exclude_address` και `inet6_route_exclude_address` συγχωνεύτηκαν στο `route_exclude_address`.
+
+Τα παλιά πεδία αφαιρέθηκαν στο sing-box 1.12.0.
+
+#### Μετονομασία στοιχείων κανόνα αντιστοίχισης προέλευσης [#match-source-rule-items-are-renamed]
+
+Τα στοιχεία κανόνα δρομολόγησης και DNS `rule_set_ipcidr_match_source` μετονομάστηκαν σε `rule_set_ip_cidr_match_source` και αφαιρέθηκαν στο sing-box 1.11.0.
+
+#### Κατάργηση υποστήριξης για go1.18 και go1.19 [#drop-support-for-go118-and-go119]
+
+Λόγω δυσκολιών συντήρησης, το sing-box 1.10.0 απαιτεί τουλάχιστον Go 1.20 για μεταγλώττιση.
+
+## 1.8.0
+
+#### Αρχείο προσωρινής μνήμης και σχετικές λειτουργίες στο Clash API [#cache-file-and-related-features-in-clash-api]
+
+Το `cache_file` και οι σχετικές λειτουργίες στο Clash API μεταφέρθηκαν στις ανεξάρτητες επιλογές `cache_file`· δείτε [Μετεγκατάσταση](/migration/#migrate-cache-file-from-clash-api-to-independent-options).
+
+#### GeoIP
+
+Το GeoIP είναι παρωχημένο και αφαιρέθηκε στο sing-box 1.12.0.
+
+Η βάση δεδομένων MaxMind GeoIP National Database, ως βάση ταξινόμησης IP, δεν είναι απολύτως κατάλληλη για παράκαμψη κίνησης και όλες οι υπάρχουσες υλοποιήσεις παρουσιάζουν υψηλή χρήση μνήμης και δύσκολη διαχείριση.
+
+Το sing-box 1.8.0 εισάγει τα [σύνολα κανόνων](/configuration/rule-set/), τα οποία μπορούν να αντικαταστήσουν πλήρως το GeoIP· δείτε [Μετεγκατάσταση](/migration/#migrate-geoip-to-rule-sets).
+
+#### Geosite
+
+Το Geosite είναι παρωχημένο και αφαιρέθηκε στο sing-box 1.12.0.
+
+Το Geosite, το έργο `domain-list-community` που συντηρείται από το V2Ray ως πρώιμη λύση παράκαμψης κίνησης, αντιμετωπίζει διάφορα προβλήματα, όπως έλλειψη συντήρησης, ανακριβείς κανόνες και δύσκολη διαχείριση.
+
+Το sing-box 1.8.0 εισάγει τα [σύνολα κανόνων](/configuration/rule-set/), τα οποία μπορούν να αντικαταστήσουν πλήρως το Geosite· δείτε [Μετεγκατάσταση](/migration/#migrate-geosite-to-rule-sets).
+
+## 1.6.0
+
+Οι ακόλουθες λειτουργίες θα επισημανθούν ως παρωχημένες στην 1.5.0 και θα αφαιρεθούν εντελώς στην 1.6.0.
+
+#### ShadowsocksR
+
+Η υποστήριξη ShadowsocksR δεν ήταν ποτέ ενεργοποιημένη από προεπιλογή· καθώς το πιο διαδεδομένο πάνελ πώλησης διακομιστών μεσολάβησης στην παράνομη βιομηχανία σταμάτησε να χρησιμοποιεί αυτό το πρωτόκολλο, δεν έχει νόημα η συνέχιση της συντήρησής του.
+
+#### Proxy Protocol
+
+Το Proxy Protocol προστέθηκε μέσω Pull Request, παρουσιάζει προβλήματα, χρησιμοποιείται μόνο από το backend πολυπλεκτών HTTP όπως το nginx, είναι παρεμβατικό και δεν έχει νόημα για σκοπούς διακομιστή μεσολάβησης.

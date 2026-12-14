@@ -1,0 +1,37 @@
+---
+title: TunnelVision
+---
+
+TunnelVision은 DHCP 옵션 121을 사용해 더 높은 우선순위의 라우트를 설정하여
+트래픽이 VPN을 거치지 않도록 하는 공격입니다.
+
+참고: https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2024-3661
+
+## 현황
+
+### Android
+
+Android는 DHCP 옵션 121을 처리하지 않으므로 영향을 받지 않습니다.
+
+### Apple 플랫폼
+
+[sing-box GUI 클라이언트](/clients/apple/#다운로드)를 `1.9.0-rc.16` 이상으로 업데이트한 다음,
+‘설정’ — ‘패킷 터널’에서 `includeAllNetworks`를 활성화하면 영향을 받지 않습니다.
+
+sing-box 1.15.0부터 sing-tun 자체 TCP/IP 스택이 `includeAllNetworks`를 지원합니다.
+사용하려면 `stack` 옵션을 제거하십시오. `includeAllNetworks`가 활성화된 경우
+레거시 `system` 및 `mixed` 스택은 사용할 수 없습니다.
+
+### Linux
+
+sing-box를 `1.9.0-rc.16` 이상으로 업데이트하십시오. `auto-route`로 생성된 규칙은 영향을 받지 않습니다.
+
+### Windows
+
+아직 해결책이 없습니다.
+
+## 우회 방법
+
+* 신뢰할 수 없는 네트워크에 연결하지 않기
+* 신뢰할 수 없는 네트워크를 다른 기기를 통해 중계하기
+* 그냥 무시하기

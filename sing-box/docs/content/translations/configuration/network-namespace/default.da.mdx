@@ -1,0 +1,29 @@
+---
+title: Standard
+---
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Tilknyt til et eksisterende netværksnavnerum.
+
+### Struktur [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "default", // valgfrit
+      "tag": "",
+      "path": ""
+    }
+  ]
+}
+```
+
+### Felter [#fields]
+
+#### path
+
+**Påkrævet**
+
+Navn på eller sti til netværksnavnerummet, f.eks. `sing` eller `/run/netns/sing`.

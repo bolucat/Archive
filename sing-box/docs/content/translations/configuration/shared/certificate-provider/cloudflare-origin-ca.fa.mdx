@@ -1,0 +1,80 @@
+---
+title: Cloudflare Origin CA
+---
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "cloudflare-origin-ca",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "api_token": "",
+  "origin_ca_key": "",
+  "request_type": "",
+  "requested_validity": 0,
+  "http_client": "" // یا {}
+}
+```
+
+### فیلدها [#fields]
+
+#### domain
+
+**الزامی**
+
+فهرست نام‌های دامنه یا دامنه‌های wildcard برای گنجاندن در گواهی.
+
+#### data_directory
+
+پوشهٔ ریشه برای ذخیرهٔ گواهی صادرشده، کلید خصوصی و فراداده.
+
+اگر خالی باشد، sing-box از همان پوشهٔ دادهٔ پیش‌فرض ارائه‌دهندهٔ گواهی ACME استفاده می‌کند:
+`$XDG_DATA_HOME/certmagic` یا `$HOME/.local/share/certmagic`.
+
+#### api_token
+
+توکن API کلودفلر برای ایجاد گواهی.
+
+آن را در [Cloudflare Dashboard > My Profile > API Tokens](https://dash.cloudflare.com/profile/api-tokens) دریافت یا ایجاد کنید.
+
+نیازمند مجوز `Zone / SSL and Certificates / Edit` است.
+
+با `origin_ca_key` تداخل دارد.
+
+#### origin_ca_key
+
+کلید Cloudflare Origin CA.
+
+آن را در [Cloudflare Dashboard > My Profile > API Tokens > API Keys > Origin CA Key](https://dash.cloudflare.com/profile/api-tokens) دریافت کنید.
+
+با `api_token` تداخل دارد.
+
+#### request_type
+
+نوع امضایی که از Cloudflare درخواست می‌شود.
+
+| مقدار                | نوع         |
+|----------------------|-------------|
+| `origin-rsa`         | RSA         |
+| `origin-ecc`         | ECDSA P-256 |
+
+در صورت خالی بودن، از `origin-rsa` استفاده می‌شود.
+
+#### requested_validity
+
+مدت اعتبار درخواستی گواهی بر حسب روز.
+
+مقادیر مجاز: `7`، `30`، `90`، `365`، `730`، `1095`، `5475`.
+
+در صورت خالی بودن، از `5475` روز (۱۵ سال) استفاده می‌شود.
+
+#### http_client
+
+کلاینت HTTP برای همهٔ درخواست‌های HTTP ارائه‌دهنده.
+
+برای جزئیات، [فیلدهای کلاینت HTTP](/configuration/shared/http-client/) را ببینید.

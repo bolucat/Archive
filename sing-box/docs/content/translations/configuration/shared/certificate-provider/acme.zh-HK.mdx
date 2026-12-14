@@ -1,0 +1,157 @@
+---
+title: ACME
+---
+
+<Callout type="info" title="sing-box 1.14.0 中的更改">
+
+- ➕ [account_key](#account_key)
+- ➕ [key_type](#key_type)
+- ➕ [profile](#profile)
+- ➕ [http_client](#http_client)
+
+</Callout>
+
+<Callout type="info">
+
+需要 `with_acme` 建構標記。
+
+</Callout>
+
+### 結構
+
+```json
+{
+  "type": "acme",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "default_server_name": "",
+  "email": "",
+  "provider": "",
+  "account_key": "",
+  "disable_http_challenge": false,
+  "disable_tls_alpn_challenge": false,
+  "alternative_http_port": 0,
+  "alternative_tls_port": 0,
+  "external_account": {
+    "key_id": "",
+    "mac_key": ""
+  },
+  "dns01_challenge": {},
+  "key_type": "",
+  "profile": "",
+  "http_client": "" // 或 {}
+}
+```
+
+### 欄位
+
+#### domain
+
+**必填**
+
+域名列表。
+
+#### data_directory
+
+儲存 ACME 數據的目錄。
+
+若為空，則使用 `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic`。
+
+#### default_server_name
+
+ClientHello 的 ServerName 欄位為空時，選擇證書所用的伺服器名稱。
+
+#### email
+
+建立或選擇現有 ACME 伺服器帳戶時使用的電郵地址。
+
+#### provider
+
+要使用的 ACME CA 供應商。
+
+| 值                      | 供應商        |
+|-------------------------|---------------|
+| `letsencrypt`（預設）    | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | 自訂          |
+
+當 `provider` 為 `zerossl` 時，若已設定 `email` 且 `external_account` 為空，
+sing-box 會自動向 ZeroSSL 申請 EAB 憑證。
+
+當 `provider` 為 `zerossl` 時，`external_account`、`email` 或 `account_key` 至少須設定其中一項。
+
+#### account_key
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+現有 ACME 帳戶的 PEM 編碼私鑰。
+
+#### disable_http_challenge
+
+停用所有 HTTP 驗證。
+
+#### disable_tls_alpn_challenge
+
+停用所有 TLS-ALPN 驗證。
+
+#### alternative_http_port
+
+ACME HTTP 驗證使用的替代連接埠；若不為空，會改用此連接埠而非 80 來啟動 HTTP 驗證的監聽器。
+
+#### alternative_tls_port
+
+ACME TLS-ALPN 驗證使用的替代連接埠；系統必須將 443 轉發至此連接埠，驗證才能成功。
+
+#### external_account
+
+EAB（External Account Binding，外部帳戶綁定）包含將 ACME 帳戶綁定或對應至 CA 已知的其他帳戶所需的資訊。
+
+外部帳戶綁定用於將 ACME 帳戶與非 ACME 系統（例如 CA 客戶數據庫）中的現有帳戶建立關聯。
+
+若要啟用 ACME 帳戶綁定，營運 ACME 伺服器的 CA 需要透過 ACME 以外的某種機制，向 ACME 用戶端提供 MAC 密鑰和密鑰識別碼。§7.3.4
+
+#### external_account.key_id
+
+密鑰識別碼。
+
+#### external_account.mac_key
+
+MAC 密鑰。
+
+#### dns01_challenge
+
+ACME DNS01 驗證欄位。若已設定，會停用其他驗證方式。
+
+詳情請參閱 [DNS01 驗證欄位](/configuration/shared/dns01_challenge/)。
+
+#### key_type
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+為新證書生成的私鑰類型。
+
+| 值         | 類型    |
+|------------|---------|
+| `ed25519`  | Ed25519 |
+| `p256`     | P-256   |
+| `p384`     | P-384   |
+| `rsa2048`  | RSA     |
+| `rsa4096`  | RSA     |
+
+#### profile
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+簽發證書時使用的 ACME 設定檔。
+
+若為空且 `provider` 為 Let's Encrypt，只要有任何域名是 IP 地址，就會自動使用 `shortlived`。
+
+#### http_client
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+供應商所有 HTTP 請求使用的 HTTP 用戶端。
+
+詳情請參閱 [HTTP 用戶端欄位](/configuration/shared/http-client/)。

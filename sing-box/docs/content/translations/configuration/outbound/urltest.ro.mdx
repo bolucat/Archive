@@ -1,0 +1,53 @@
+---
+title: URLTest
+---
+
+### Structură [#structure]
+
+```json
+{
+  "type": "urltest",
+  "tag": "auto",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "url": "",
+  "interval": "",
+  "tolerance": 0,
+  "idle_timeout": "",
+  "interrupt_exist_connections": false
+}
+```
+
+### Câmpuri [#fields]
+
+#### outbounds
+
+**Obligatoriu**
+
+Lista etichetelor de ieșire de testat.
+
+#### url
+
+URL-ul de testat. Dacă este gol, se va folosi `https://www.gstatic.com/generate_204`.
+
+#### interval
+
+Intervalul de testare. Dacă este gol, se va folosi `3m`.
+
+#### tolerance
+
+Toleranța testului în milisecunde. Dacă este gol, se va folosi `50`.
+
+#### idle_timeout
+
+Timpul de expirare la inactivitate. Dacă este gol, se va folosi `30m`.
+
+#### interrupt_exist_connections
+
+Întrerupe conexiunile existente atunci când ieșirea selectată se schimbă.
+
+Această setare afectează doar conexiunile de intrare; conexiunile interne vor fi întotdeauna întrerupte.

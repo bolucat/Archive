@@ -1,0 +1,60 @@
+---
+title: 소스 형식
+---
+
+<Callout type="info" title="sing-box 1.14.0의 변경 사항">
+
+➕ 버전 `5`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0의 변경 사항">
+
+➕ 버전 `4`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0의 변경 사항">
+
+➕ 버전 `3`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0의 변경 사항">
+
+➕ 버전 `2`
+
+</Callout>
+
+### 구조
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### 컴파일
+
+`sing-box rule-set compile [--output <file-name>.srs] <file-name>.json`을 사용하여 소스를 바이너리 규칙 세트로 컴파일합니다.
+
+### 필드
+
+#### version
+
+**필수**
+
+규칙 세트의 버전입니다.
+
+* 1: sing-box 1.8.0: 최초 규칙 세트 버전.
+* 2: sing-box 1.10.0: 바이너리 규칙 세트에서 `domain_suffix` 규칙의 메모리 사용량 최적화.
+* 3: sing-box 1.11.0: `network_type`, `network_is_expensive` 및 `network_is_constrained` 규칙 항목 추가.
+* 4: sing-box 1.13.0: `network_interface_address` 및 `default_interface_address` 규칙 항목 추가.
+* 5: sing-box 1.14.0: `package_name_regex` 규칙 항목 추가.
+
+#### rules
+
+**필수**
+
+[헤드리스 규칙](/configuration/rule-set/headless-rule/) 목록입니다.

@@ -1,0 +1,130 @@
+---
+title: Hysteria
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-in",
+  
+  ... // Pole naslouchání
+
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+
+  "users": [
+    {
+      "name": "sekai",
+      "auth": "",
+      "auth_str": "password"
+    }
+  ],
+  
+  "tls": {},
+
+  ... // Pole QUIC
+
+  // Zastaralé
+
+  "recv_window_conn": 0,
+  "recv_window_client": 0,
+  "max_conn_client": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### Pole naslouchání [#listen-fields]
+
+Podrobnosti viz [Pole naslouchání](/configuration/shared/listen/).
+
+### Pole [#fields]
+
+#### up, down
+
+**Povinné**
+
+Formát: `[Celé číslo] [Jednotka]` např. `100 Mbps, 640 KBps, 2 Gbps`
+
+Podporované jednotky (rozlišují se velká a malá písmena, b = bity, B = bajty, 8b=1B):
+
+    bps (bitů za sekundu)
+    Bps (bajtů za sekundu)
+    Kbps (kilobitů za sekundu)
+    KBps (kilobajtů za sekundu)
+    Mbps (megabitů za sekundu)
+    MBps (megabajtů za sekundu)
+    Gbps (gigabitů za sekundu)
+    GBps (gigabajtů za sekundu)
+    Tbps (terabitů za sekundu)
+    TBps (terabajtů za sekundu)
+
+#### up_mbps, down_mbps
+
+**Povinné**
+
+`up, down` v Mbps.
+
+#### obfs
+
+Heslo pro obfuskaci.
+
+#### users
+
+Uživatelé Hysteria
+
+#### users.auth
+
+Ověřovací heslo v base64.
+
+#### users.auth_str
+
+Ověřovací heslo.
+
+#### tls
+
+**Povinné**
+
+Konfigurace TLS, viz [TLS](/configuration/shared/tls/#inbound).
+
+### Pole QUIC [#quic-fields]
+
+Podrobnosti viz [Pole QUIC](/configuration/shared/quic/).
+
+### Zastaralá pole [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="Zastaralé v sing-box 1.14.0">
+
+Místo toho použijte pole QUIC `stream_receive_window`.
+
+</Callout>
+
+#### recv_window_client
+
+<Callout type="error" title="Zastaralé v sing-box 1.14.0">
+
+Místo toho použijte pole QUIC `connection_receive_window`.
+
+</Callout>
+
+#### max_conn_client
+
+<Callout type="error" title="Zastaralé v sing-box 1.14.0">
+
+Místo toho použijte pole QUIC `max_concurrent_streams`.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="Zastaralé v sing-box 1.14.0">
+
+Místo toho použijte pole QUIC `disable_path_mtu_discovery`.
+
+</Callout>

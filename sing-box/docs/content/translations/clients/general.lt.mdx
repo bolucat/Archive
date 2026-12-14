@@ -1,0 +1,61 @@
+---
+title: Bendroji informacija
+---
+
+Aprašomos ir paaiškinamos funkcijos, kurias vienodai įgyvendina sing-box grafiniai klientai.
+
+### Profilis [#profile]
+
+Profilis aprašo sing-box konfigūracijos failą ir jo būseną.
+
+#### Vietinis [#local]
+
+* Vietinis profilis – tai vietinė sing-box konfigūracija su minimalia būsena
+* Grafinis klientas privalo pateikti redaktorių konfigūracijos turiniui keisti
+
+#### iCloud („iOS” ir „macOS” sistemose) [#icloud-on-ios-and-macos]
+
+* „iCloud” profilis – tai nuotolinė sing-box konfigūracija, kurios atnaujinimo šaltinis yra „iCloud”
+* Konfigūracijos failas saugomas „iCloud” esančiame sing-box aplanke
+* Grafinis klientas privalo pateikti redaktorių konfigūracijos turiniui keisti
+
+#### Nuotolinis [#remote]
+
+* Nuotolinis profilis – tai nuotolinė sing-box konfigūracija, kurios atnaujinimo šaltinis yra URL.
+* Grafinis klientas turėtų pateikti konfigūracijos turinio peržiūros priemonę
+* Grafinis klientas privalo įgyvendinti automatinį profilių atnaujinimą (numatytasis intervalas – 60 minučių) ir
+  HTTP Basic autorizaciją.
+
+Be to, grafinis klientas privalo palaikyti nuotolinių profilių importavimą
+per specialią URL schemą. URL apibrėžiamas taip:
+
+```
+sing-box://import-remote-profile?url=urlEncodedURL#urlEncodedName
+```
+
+### Valdymo skydelis [#dashboard]
+
+Kol veikia sing-box tarnyba, grafinis klientas turėtų pateikti valdymo skydelio sąsają tarnybai valdyti.
+
+#### Būsena [#status]
+
+Valdymo skydelis turėtų rodyti būsenos informaciją, pvz., atmintį, ryšius ir srautą.
+
+#### Režimas [#mode]
+
+Valdymo skydelis turėtų pateikti režimo parinkiklį perjungimui, kai konfigūracijoje naudojamos bent dvi `clash_mode` reikšmės.
+
+#### Grupės [#groups]
+
+Kai konfigūracijoje yra grupių outbound (konkrečiai Selector arba URLTest),
+valdymo skydelis turėtų pateikti grupės parinkiklį būsenai rodyti arba perjungti.
+
+### Kita [#chore]
+
+#### Branduolys [#core]
+
+Grafiniai klientai turėtų pateikti sritį „Branduolys”:
+
+* Rodyti dabartinę sing-box versiją
+* Pateikti mygtuką darbiniam katalogui išvalyti
+* Pateikti atminties ribotuvo jungiklį

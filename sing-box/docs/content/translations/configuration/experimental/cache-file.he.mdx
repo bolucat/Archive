@@ -1,0 +1,113 @@
+---
+title: קובץ מטמון
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.15.0">
+
+- ➕ [buffer_size](#buffer_size)
+- ➕ [flush_interval](#flush_interval)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.14.0">
+
+- ⏳ [store_rdrc](#store_rdrc)
+- ⏳ [rdrc_timeout](#rdrc_timeout)
+- ➕ [store_dns](#store_dns)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.9.0">
+
+- ➕ [store_rdrc](#store_rdrc)
+- ➕ [rdrc_timeout](#rdrc_timeout)
+
+</Callout>
+
+### מבנה [#structure]
+
+```json
+{
+  "enabled": true,
+  "path": "",
+  "cache_id": "",
+  "store_fakeip": false,
+  "store_dns": false,
+  "buffer_size": "",
+  "flush_interval": "",
+
+  // הוצא משימוש
+
+  "store_rdrc": false,
+  "rdrc_timeout": ""
+}
+```
+
+### שדות [#fields]
+
+#### enabled
+
+הפעלת קובץ המטמון.
+
+#### path
+
+הנתיב לקובץ המטמון.
+
+אם ריק, ייעשה שימוש ב-`cache.db`.
+
+#### cache_id
+
+מזהה בקובץ המטמון
+
+אם אינו ריק, הנתונים שצוינו בתצורה ישתמשו במאגר נפרד שהמפתח שלו הוא מזהה זה.
+
+#### store_fakeip
+
+שמירת fakeip בקובץ המטמון
+
+#### store_rdrc
+
+<Callout type="error" title="הוצא משימוש ב-sing-box 1.14.0">
+
+‏`store_rdrc` הוצא משימוש ויוסר ב-sing-box 1.16.0; ראו [הגירה](/migration/#migrate-store_rdrc).
+
+</Callout>
+
+שמירת מטמון תגובות ה-DNS שנדחו בקובץ המטמון
+
+תוצאות הבדיקה של [שדות סינון כתובות ישנים](/configuration/dns/rule/#legacy-address-filter-fields)
+יישמרו במטמון עד שתוקפן יפוג.
+
+#### rdrc_timeout
+
+<Callout type="error" title="הוצא משימוש ב-sing-box 1.14.0">
+
+‏`rdrc_timeout` הוצא משימוש ויוסר ב-sing-box 1.16.0; ראו [הגירה](/migration/#migrate-store_rdrc).
+
+</Callout>
+
+זמן התפוגה של מטמון תגובות ה-DNS שנדחו.
+
+כברירת מחדל נעשה שימוש ב-`7d`.
+
+#### store_dns
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+שמירת מטמון ה-DNS בקובץ המטמון.
+
+#### buffer_size
+
+<Callout type="info" title="החל מ-sing-box 1.15.0" />
+
+גודל מאגר הכתיבה.
+
+כברירת מחדל נעשה שימוש ב-`1MB`.
+
+#### flush_interval
+
+<Callout type="info" title="החל מ-sing-box 1.15.0" />
+
+המרווח לריקון אוטומטי של מאגר הכתיבה.
+
+מושבת כברירת מחדל.

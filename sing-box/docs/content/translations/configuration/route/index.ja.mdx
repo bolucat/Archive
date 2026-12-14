@@ -1,0 +1,208 @@
+---
+title: ルート
+---
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+- ➕ [default_http_client](#default_http_client)
+- ➕ [find_neighbor](#find_neighbor)
+- ➕ [dhcp_lease_files](#dhcp_lease_files)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0での変更">
+
+- ➕ [default_domain_resolver](#default_domain_resolver)
+- 🗑️ [geoip](/configuration/route/geoip/)
+- 🗑️ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0での変更">
+
+- ➕ [default_network_strategy](#default_network_strategy)
+- ➕ [default_network_type](#default_network_type)
+- ➕ [default_fallback_network_type](#default_fallback_network_type)
+- ➕ [default_fallback_delay](#default_fallback_delay)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0での変更">
+
+- ➕ [rule_set](#rule_set)
+- ⏳ [geoip](/configuration/route/geoip/)
+- ⏳ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+### 構造
+
+```json
+{
+  "route": {
+    "rules": [],
+    "rule_set": [],
+    "final": "",
+    "auto_detect_interface": false,
+    "override_android_vpn": false,
+    "default_interface": "",
+    "default_mark": 0,
+    "find_process": false,
+    "find_neighbor": false,
+    "dhcp_lease_files": [],
+    "default_http_client": "",
+    "default_domain_resolver": "", // または {}
+    "default_network_strategy": "",
+    "default_network_type": [],
+    "default_fallback_network_type": [],
+    "default_fallback_delay": "",
+    
+    // 削除済み
+
+    "geoip": {},
+    "geosite": {}
+  }
+}
+```
+
+<Callout type="info">
+
+内容が1項目のみの場合は、JSON配列[]タグを省略できます。
+
+</Callout>
+
+### フィールド
+
+#### rules
+
+[ルートルール](/configuration/route/rule/)のリスト。
+
+#### rule_set
+
+[ルールセット](/configuration/rule-set/)のリスト。
+
+#### final
+
+デフォルトのアウトバウンドタグ。空の場合は最初のアウトバウンドが使用されます。
+
+#### auto_detect_interface
+
+<Callout type="info">
+
+Linux、Windows、およびmacOSでのみサポートされています。
+
+</Callout>
+
+tun使用時のルーティングループを防ぐため、デフォルトでアウトバウンド接続をデフォルトのNICにバインドします。
+
+`outbound.bind_interface`が設定されている場合は効果がありません。
+
+#### override_android_vpn
+
+<Callout type="info">
+
+Androidでのみサポートされています。
+
+</Callout>
+
+`auto_detect_interface`が有効な場合、Android VPNを上流のNICとして受け入れます。
+
+#### default_interface
+
+<Callout type="info">
+
+Linux、Windows、およびmacOSでのみサポートされています。
+
+</Callout>
+
+tun使用時のルーティングループを防ぐため、デフォルトでアウトバウンド接続を指定したNICにバインドします。
+
+`auto_detect_interface`が設定されている場合は効果がありません。
+
+#### default_mark
+
+<Callout type="info">
+
+Linuxでのみサポートされています。
+
+</Callout>
+
+デフォルトでルーティングマークを設定します。
+
+`outbound.routing_mark`が設定されている場合は効果がありません。
+
+#### find_process
+
+<Callout type="info">
+
+Linux、Windows、およびmacOSでのみサポートされています。
+
+</Callout>
+
+ログ出力のためにプロセスパスの検索を有効にします。
+
+`process_name`、`process_path`、または`process_path_regex`ルールが存在する場合、プロセスパスの検索は自動的に有効になります。
+
+#### find_neighbor
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+<Callout type="info">
+
+LinuxとmacOSでのみサポートされています。
+
+</Callout>
+
+`source_mac_address`または`source_hostname`ルールが存在しない場合に、ログ出力のために近隣解決を有効にします。
+
+設定方法については[近隣解決](/configuration/shared/neighbor/)を参照してください。
+
+#### dhcp_lease_files
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+<Callout type="info">
+
+LinuxとmacOSでのみサポートされています。
+
+</Callout>
+
+ホスト名とMACアドレスの解決に使用するカスタムDHCPリースファイルのパス。
+
+空の場合は、一般的なDHCPサーバ（dnsmasq、odhcpd、ISC dhcpd、Kea）から自動的に検出されます。
+
+#### default_http_client
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+リモートルールセットが使用するデフォルトの[HTTPクライアント](/configuration/shared/http-client/)のタグ。
+
+空で`http_clients`が定義されている場合は、最初のHTTPクライアントが使用されます。
+
+#### default_domain_resolver
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/#domain_resolver)を参照してください。
+
+`outbound.domain_resolver`で上書きできます。
+
+#### default_network_strategy
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/#network_strategy)を参照してください。
+
+`outbound.bind_interface`、`outbound.inet4_bind_address`、または`outbound.inet6_bind_address`が設定されている場合は効果がありません。
+
+`outbound.network_strategy`で上書きできます。
+
+`default_interface`と競合します。
+
+#### default_network_type
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/#network_type)を参照してください。
+
+#### default_fallback_network_type
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/#fallback_network_type)を参照してください。
+
+#### default_fallback_delay
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/#fallback_delay)を参照してください。

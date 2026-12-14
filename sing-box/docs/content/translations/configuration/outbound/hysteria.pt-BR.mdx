@@ -1,0 +1,156 @@
+---
+title: Hysteria
+---
+
+<Callout type="info" title="Alterações no sing-box 1.12.0">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### Estrutura
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+  "auth": "",
+  "auth_str": "password",
+  "network": "",
+  "tls": {},
+
+  ... // Campos do QUIC
+
+  ... // Campos de discagem
+
+  // Obsoleto
+
+  "recv_window_conn": 0,
+  "recv_window": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### Campos
+
+#### server
+
+**Obrigatório**
+
+O endereço do servidor.
+
+#### server_port
+
+**Obrigatório**
+
+A porta do servidor.
+
+#### server_ports
+
+Lista de intervalos de portas do servidor.
+
+Conflita com `server_port`.
+
+#### hop_interval
+
+Intervalo de salto de portas.
+
+`30s` é usado por padrão.
+
+#### up, down
+
+**Obrigatório**
+
+Formato: `[Inteiro] [Unidade]`, por exemplo, `100 Mbps, 640 KBps, 2 Gbps`
+
+Unidades suportadas (diferenciam maiúsculas de minúsculas, b = bits, B = bytes, 8b=1B):
+
+    bps (bits por segundo)
+    Bps (bytes por segundo)
+    Kbps (kilobits por segundo)
+    KBps (kilobytes por segundo)
+    Mbps (megabits por segundo)
+    MBps (megabytes por segundo)
+    Gbps (gigabits por segundo)
+    GBps (gigabytes por segundo)
+    Tbps (terabits por segundo)
+    TBps (terabytes por segundo)
+
+#### up_mbps, down_mbps
+
+**Obrigatório**
+
+`up, down` em Mbps.
+
+#### obfs
+
+Senha de ofuscação.
+
+#### auth
+
+Senha de autenticação, em base64.
+
+#### auth_str
+
+Senha de autenticação.
+
+#### network
+
+Rede ativada
+
+`tcp` ou `udp`.
+
+Ambas são ativadas por padrão.
+
+#### tls
+
+**Obrigatório**
+
+Configuração de TLS; consulte [TLS](/configuration/shared/tls/#outbound).
+
+### Campos do QUIC
+
+Consulte [Campos do QUIC](/configuration/shared/quic/) para mais detalhes.
+
+### Campos de discagem
+
+Consulte [Campos de discagem](/configuration/shared/dial/) para mais detalhes.
+
+### Campos obsoletos
+
+#### recv_window_conn
+
+<Callout type="error" title="Obsoleto no sing-box 1.14.0">
+
+Use o campo do QUIC `stream_receive_window`.
+
+</Callout>
+
+#### recv_window
+
+<Callout type="error" title="Obsoleto no sing-box 1.14.0">
+
+Use o campo do QUIC `connection_receive_window`.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="Obsoleto no sing-box 1.14.0">
+
+Use o campo do QUIC `disable_path_mtu_discovery`.
+
+</Callout>

@@ -1,0 +1,66 @@
+---
+title: Trojan
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "network": "tcp",
+  "tls": {},
+  "multiplex": {},
+  "transport": {},
+
+  ... // Medan Dail
+}
+```
+
+### Medan [#fields]
+
+#### server
+
+**Wajib**
+
+Alamat pelayan.
+
+#### server_port
+
+**Wajib**
+
+Port pelayan.
+
+#### password
+
+**Wajib**
+
+Kata laluan Trojan.
+
+#### network
+
+Rangkaian didayakan.
+
+Salah satu daripada `tcp` `udp`.
+
+Kedua-duanya didayakan secara lalai.
+
+#### tls
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#outbound).
+
+#### multiplex
+
+Lihat [Multiplex](/configuration/shared/multiplex/#outbound) untuk butiran.
+
+#### transport
+
+Konfigurasi V2Ray Transport, lihat [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### Medan Dail [#dial-fields]
+
+Lihat [Medan Dail](/configuration/shared/dial/) untuk butiran.

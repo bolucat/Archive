@@ -1,0 +1,82 @@
+---
+title: 預先比對
+---
+
+<Callout type="info" title="sing-box 1.14.0 中的變更">
+
+- ⚠️ [route](#route)
+- ➕ [sniff](#sniff)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 中的變更">
+
+- ➕ [bypass](#bypass)
+
+</Callout>
+
+預先比對是在連線建立前執行的規則比對。
+
+### 運作方式
+
+當 L3 入站（TUN、WireGuard 或 Tailscale）收到連線請求時，連線尚未建立：
+TCP 連線還沒有任何連線資料，UDP 連線則只有第一個封包可用。在這個階段，sing-box 會以預先比對模式執行路由規則。
+
+當規則比對到的動作需要比目前更多的連線資料時，預先比對會在該規則處停止。
+
+### 支援的動作
+
+#### reject
+
+以 TCP RST/ICMP 無法連線拒絕。
+
+詳情請參閱 [reject](/configuration/route/rule_action/#reject)。
+
+#### route
+
+<Callout type="info" title="sing-box 1.14.0 中的變更">
+
+自 sing-box 1.14.0 起，TCP 和 UDP 連線也可以在 L3 轉送；先前僅支援 ICMP 連線。
+
+</Callout>
+
+直接在 L3 將連線轉送至指定的出站，不經過 L3 至 L4 的轉換。
+
+支援的目標：
+
+- ICMP 連線：Direct 和 Bridge 出站，以及 WireGuard/Tailscale 端點。
+- TCP 和 UDP 連線：Bridge 出站，以及 WireGuard/Tailscale 端點。
+
+沒有規則相符且預設出站為支援的目標時，L3 轉送同樣適用；若為出站群組，則使用目前選取的出站。
+
+FakeIP 目的地需要在預先比對中執行 `resolve` 動作，否則連線會被拒絕。
+
+詳情請參閱 [route](/configuration/route/rule_action/#route)。
+
+#### sniff
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+對於 UDP 連線，嗅探會在第一個封包上執行，規則比對則帶著嗅探到的中繼資料繼續進行。
+
+當嗅探器需要更多資料時（例如分段的 QUIC Client Hello），預先比對會在該規則處停止。
+
+對於 TCP 連線，預先比對一律在該規則處停止。
+
+詳情請參閱 [sniff](/configuration/route/rule_action/#sniff)。
+
+#### bypass
+
+<Callout type="info">
+
+僅支援 Linux，且需啟用 `auto_redirect`。
+
+</Callout>
+
+略過 sing-box，直接在核心層級連線。
+
+若未指定 `outbound`，此規則只會在來自 auto redirect 的預先比對中比對，在其他情境中會被略過。
+
+在其他所有情境中，指定了 `outbound` 的 bypass 行為與 `route` 動作相同。
+
+詳情請參閱 [bypass](/configuration/route/rule_action/#bypass)。

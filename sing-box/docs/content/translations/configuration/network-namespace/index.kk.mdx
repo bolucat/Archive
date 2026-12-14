@@ -1,0 +1,41 @@
+---
+title: Желілік атаулар кеңістігі
+---
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+<Callout type="info">
+
+Тек Linux жүйесінде қолдау көрсетіледі.
+
+</Callout>
+
+Желілік атаулар кеңістіктері кіріс және шығыс қосылымдарға бөлек Linux желілік атаулар кеңістігінде жұмыс істеуге мүмкіндік береді; оларға [tun](/configuration/inbound/tun/#netns), [Listen өрістері](/configuration/shared/listen/#netns) және [Dial өрістері](/configuration/shared/dial/#netns) ішінен тег арқылы сілтеме жасалады.
+
+### Құрылым [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+Желілік атаулар кеңістігінің түрі; әдепкі бойынша `default` қолданылады.
+
+| Түрі      | Пішім                                                    |
+|-----------|----------------------------------------------------------|
+| `default` | [Әдепкі](/configuration/network-namespace/default/)      |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/)     |
+
+#### tag
+
+**Міндетті**
+
+Желілік атаулар кеңістігінің тегі.

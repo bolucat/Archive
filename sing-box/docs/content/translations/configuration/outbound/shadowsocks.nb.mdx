@@ -1,0 +1,106 @@
+---
+title: Shadowsocks
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "shadowsocks",
+  "tag": "ss-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "plugin": "",
+  "plugin_opts": "",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+  "multiplex": {},
+
+  ... // Dial-felt
+}
+```
+
+### Felt [#fields]
+
+#### server
+
+**Påkrevd**
+
+Serveradressen.
+
+#### server_port
+
+**Påkrevd**
+
+Serverporten.
+
+#### method
+
+**Påkrevd**
+
+Krypteringsmetoder:
+
+* `2022-blake3-aes-128-gcm`
+* `2022-blake3-aes-256-gcm`
+* `2022-blake3-chacha20-poly1305`
+* `none`
+* `aes-128-gcm`
+* `aes-192-gcm`
+* `aes-256-gcm`
+* `chacha20-ietf-poly1305`
+* `xchacha20-ietf-poly1305`
+
+Eldre krypteringsmetoder:
+
+* `aes-128-ctr`
+* `aes-192-ctr`
+* `aes-256-ctr`
+* `aes-128-cfb`
+* `aes-192-cfb`
+* `aes-256-cfb`
+* `rc4-md5`
+* `chacha20-ietf`
+* `xchacha20`
+
+#### password
+
+**Påkrevd**
+
+Shadowsocks-passordet.
+
+#### plugin
+
+Shadowsocks SIP003-tillegg, implementert internt.
+
+Bare `obfs-local` og `v2ray-plugin` støttes.
+
+#### plugin_opts
+
+Alternativer for Shadowsocks SIP003-tillegg.
+
+#### network
+
+Aktivert nettverk
+
+En av `tcp` `udp`.
+
+Begge er aktivert som standard.
+
+#### udp_over_tcp
+
+UDP over TCP-konfigurasjon.
+
+Se [UDP Over TCP](/configuration/shared/udp-over-tcp/) for detaljer.
+
+Er i konflikt med `multiplex`.
+
+#### multiplex
+
+Se [Multiplex](/configuration/shared/multiplex/#outbound) for detaljer.
+
+### Dial-felt [#dial-fields]
+
+Se [Dial-felt](/configuration/shared/dial/) for detaljer.

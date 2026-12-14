@@ -1,0 +1,216 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2, QUIC tabanlı basit, Çin yapımı bir protokoldür.
+Öne çıkan özelliği, paket kaybına rağmen kullanıcı tanımlı bir bant genişliğine ulaşmaya çalışan Brutal adlı tıkanıklık denetimi algoritmasıdır.
+
+<Callout type="warn">
+
+GFW, UDP tabanlı proxy’leri nadiren engellese de bu tür protokoller aslında TCP tabanlı proxy’lere göre çok daha belirgin özelliklere sahiptir.
+
+</Callout>
+
+| Belirtim                                                                  | Pasif tespitte dirençli | Etkin yoklamalara dirençli |
+|---------------------------------------------------------------------------|-------------------------|----------------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️                      | ✅                         |
+
+## Parola Oluşturucu [#password-generator]
+
+<PasswordGenerator />
+
+## Resmî Hysteria’dan farkı [#difference-from-official-hysteria]
+
+Resmî program **userpass** adlı bir kimlik doğrulama yöntemini destekler; bu yöntem temelde `<kullanıcı_adı>:<parola>` birleşimini gerçek parola olarak kullanır ancak sing-box bu takma adı sunmaz.
+sing-box’ı resmî programla birlikte kullanmak için gerçek parola olarak bu birleşimi girmeniz gerekir.
+
+## Sunucu Örneği [#server-example]
+
+<Callout type="info">
+
+`up_mbps` ve `down_mbps` değerlerini sunucunuzun gerçek bant genişliğiyle değiştirin.
+
+</Callout>
+
+<Tabs items={["Yerel sertifika ile", "ACME ile", "ACME ve Cloudflare API ile"]}>
+<Tab value="Yerel sertifika ile">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME ile">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME ve Cloudflare API ile">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## İstemci Örneği [#client-example]
+
+<Callout type="info">
+
+`up_mbps` ve `down_mbps` değerlerini istemcinizin gerçek bant genişliğiyle değiştirin.
+
+</Callout>
+
+<Tabs items={["Geçerli sertifika ile", "Kendinden imzalı sertifika ile", "Sertifika doğrulamasını yoksay"]}>
+<Tab value="Geçerli sertifika ile">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Kendinden imzalı sertifika ile">
+
+<Callout type="info" title="İpucu">
+
+Yapılandırma ve sertifikayı tek bir dosyada birleştirmek için `sing-box merge` komutunu kullanın.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Sertifika doğrulamasını yoksay">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

@@ -1,0 +1,111 @@
+---
+title: VMess
+---
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "security": "auto",
+  "alter_id": 0,
+  "global_padding": false,
+  "authenticated_length": true,
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "transport": {},
+  "multiplex": {},
+
+  ... // Πεδία Dial
+}
+```
+
+### Πεδία [#fields]
+
+#### server
+
+**Υποχρεωτικό**
+
+Η διεύθυνση του διακομιστή.
+
+#### server_port
+
+**Υποχρεωτικό**
+
+Η θύρα του διακομιστή.
+
+#### uuid
+
+**Υποχρεωτικό**
+
+Το αναγνωριστικό χρήστη VMess.
+
+#### security
+
+Μέθοδοι κρυπτογράφησης:
+
+* `auto`
+* `none`
+* `zero`
+* `aes-128-gcm`
+* `chacha20-poly1305`
+
+Παλαιές μέθοδοι κρυπτογράφησης:
+
+* `aes-128-ctr`
+
+#### alter_id
+
+| Alter ID | Περιγραφή                           |
+|----------|-------------------------------------|
+| 0        | Χρήση πρωτοκόλλου AEAD              |
+| 1        | Χρήση παλαιού πρωτοκόλλου           |
+| > 1      | Δεν χρησιμοποιείται, ίδιο με το 1   |
+
+#### global_padding
+
+Παράμετρος πρωτοκόλλου. Καταναλώνει τυχαία κίνηση αν ενεργοποιηθεί (ενεργοποιημένη από προεπιλογή στο v2ray και δεν μπορεί να απενεργοποιηθεί).
+
+#### authenticated_length
+
+Παράμετρος πρωτοκόλλου. Ενεργοποίηση κρυπτογράφησης μπλοκ μήκους.
+
+#### network
+
+Ενεργοποιημένο δίκτυο.
+
+Ένα από τα `tcp`, `udp`.
+
+Από προεπιλογή είναι ενεργοποιημένα και τα δύο.
+
+#### tls
+
+Ρυθμίσεις TLS, δείτε το [TLS](/configuration/shared/tls/#outbound).
+
+#### packet_encoding
+
+Κωδικοποίηση πακέτων UDP.
+
+| Κωδικοποίηση | Περιγραφή                      |
+|--------------|--------------------------------|
+| (καμία)      | Απενεργοποιημένη               |
+| packetaddr   | Υποστηρίζεται από v2ray 5+     |
+| xudp         | Υποστηρίζεται από xray         |
+
+#### multiplex
+
+Για λεπτομέρειες, ανατρέξτε στην [Πολυπλεξία](/configuration/shared/multiplex/#outbound).
+
+#### transport
+
+Διαμόρφωση V2Ray Transport, δείτε το [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### Πεδία Dial [#dial-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Dial](/configuration/shared/dial/).

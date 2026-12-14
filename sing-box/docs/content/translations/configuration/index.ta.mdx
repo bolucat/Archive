@@ -1,0 +1,62 @@
+---
+title: அறிமுகம்
+---
+
+sing-box உள்ளமைவு கோப்புகளுக்கு JSON ஐப் பயன்படுத்துகிறது.
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {},
+  "dns": {},
+  "ntp": {},
+  "certificate": {},
+  "certificate_providers": [],
+  "http_clients": [],
+  "network_namespaces": [],
+  "endpoints": [],
+  "inbounds": [],
+  "outbounds": [],
+  "route": {},
+  "services": [],
+  "experimental": {}
+}
+```
+
+### புலங்கள் [#fields]
+
+| விசை                   | வடிவம்                                                                 |
+|------------------------|------------------------------------------------------------------------|
+| `$schema`              | [JSON திட்டம்](/configuration/schema/)                                 |
+| `log`                  | [பதிவு](/configuration/log/)                                           |
+| `dns`                  | [DNS](/configuration/dns/)                                             |
+| `ntp`                  | [NTP](/configuration/ntp/)                                             |
+| `certificate`          | [சான்றிதழ்](/configuration/certificate/)                               |
+| `certificate_providers`| [சான்றிதழ் வழங்குநர்](/configuration/shared/certificate-provider/)      |
+| `http_clients`         | [HTTP கிளையன்ட்](/configuration/shared/http-client/)                    |
+| `network_namespaces`   | [நெட்வொர்க் நேம்ஸ்பேஸ்](/configuration/network-namespace/)             |
+| `endpoints`            | [எண்ட்பாயின்ட்](/configuration/endpoint/)                              |
+| `inbounds`             | [உள்வரும்](/configuration/inbound/)                                    |
+| `outbounds`            | [வெளிச்செல்லும்](/configuration/outbound/)                             |
+| `route`                | [ரூட்டிங்](/configuration/route/)                                      |
+| `services`             | [சேவை](/configuration/service/)                                        |
+| `experimental`         | [சோதனை அம்சங்கள்](/configuration/experimental/)                        |
+
+### சரிபார்ப்பு [#check]
+
+```bash
+sing-box check
+```
+
+### வடிவமைப்பு [#format]
+
+```bash
+sing-box format -w -c config.json -D config_directory
+```
+
+### இணைப்பு [#merge]
+
+```bash
+sing-box merge output.json -c config.json -D config_directory
+```

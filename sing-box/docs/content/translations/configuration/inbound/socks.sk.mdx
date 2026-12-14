@@ -1,0 +1,35 @@
+---
+title: SOCKS
+---
+
+Prichádzajúce spojenie `socks` je server socks4, socks4a a socks5.
+
+### Štruktúra [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-in",
+
+  ... // Polia počúvania
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ]
+}
+```
+
+### Polia počúvania [#listen-fields]
+
+Podrobnosti sú uvedené v časti [Polia počúvania](/configuration/shared/listen/).
+
+### Polia [#fields]
+
+#### users
+
+Používatelia SOCKS.
+
+Ak je prázdne, overenie sa nevyžaduje.

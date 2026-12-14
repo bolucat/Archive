@@ -1,0 +1,60 @@
+---
+title: ShadowTLS
+---
+
+### संरचना [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "tls": {},
+
+  ... // डायल फ़ील्ड
+}
+```
+
+### फ़ील्ड [#fields]
+
+#### server
+
+**ज़रूरी**
+
+सर्वर का एड्रेस।
+
+#### server_port
+
+**ज़रूरी**
+
+सर्वर का पोर्ट।
+
+#### version
+
+ShadowTLS प्रोटोकॉल वर्शन।
+
+| मान         | प्रोटोकॉल वर्शन                                                                        |
+|---------------|-----------------------------------------------------------------------------------------|
+| `1` (डिफ़ॉल्ट) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2`           | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3`           | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+पासवर्ड सेट करें।
+
+केवल ShadowTLS v2/v3 प्रोटोकॉल में उपलब्ध।
+
+#### tls
+
+**ज़रूरी**
+
+TLS कॉन्फ़िगरेशन, [TLS](/configuration/shared/tls/#outbound) देखें।
+
+### डायल फ़ील्ड [#dial-fields]
+
+विवरण के लिए [डायल फ़ील्ड](/configuration/shared/dial/) देखें।

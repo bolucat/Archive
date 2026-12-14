@@ -1,0 +1,344 @@
+---
+title: Hovedløs regel
+---
+
+<Callout type="info" title="Ændringer i sing-box 1.14.0">
+
+- ➕ [package_name_regex](#package_name_regex)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="Ændringer i sing-box 1.13.0">
+
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="Ændringer i sing-box 1.11.0">
+
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "rules": [
+    {
+      "query_type": [
+        "A",
+        "HTTPS",
+        32768
+      ],
+      "network": [
+        "tcp"
+      ],
+      "domain": [
+        "test.com"
+      ],
+      "domain_suffix": [
+        ".cn"
+      ],
+      "domain_keyword": [
+        "test"
+      ],
+      "domain_regex": [
+        "^stun\\..+"
+      ],
+      "source_ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "source_port": [
+        12345
+      ],
+      "source_port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "port": [
+        80,
+        443
+      ],
+      "port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "process_name": [
+        "curl"
+      ],
+      "process_path": [
+        "/usr/bin/curl"
+      ],
+      "process_path_regex": [
+        "^/usr/bin/.+"
+      ],
+      "package_name": [
+        "com.termux"
+      ],
+      "package_name_regex": [
+        "^com\\.termux.*"
+      ],
+      "network_type": [
+        "wifi"
+      ],
+      "network_is_expensive": false,
+      "network_is_constrained": false,
+      "network_interface_address": {
+        "wifi": [
+          "2000::/3"
+        ]
+      },
+      "default_interface_address": [
+        "2000::/3"
+      ],
+      "wifi_ssid": [
+        "My WIFI"
+      ],
+      "wifi_bssid": [
+        "00:00:00:00:00:00"
+      ],
+      "invert": false
+    },
+    {
+      "type": "logical",
+      "mode": "and",
+      "rules": [],
+      "invert": false
+    }
+  ]
+}
+```
+
+<Callout type="info">
+
+Du kan udelade JSON-arrayparenteserne `[]`, når indholdet kun består af ét element
+
+</Callout>
+
+### Standardfelter [#default-fields]
+
+<Callout type="info">
+
+Standardreglen bruger følgende matchningslogik:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `ip_cidr`) &&  
+(`port` || `port_range`) &&  
+`source_ip_cidr` &&\
+(`source_port` || `source_port_range`) &&  
+`øvrige felter`
+
+</Callout>
+
+#### query_type
+
+<Callout type="info" title="Ændringer i sing-box 1.14.0">
+
+Når en DNS-regel henviser til dette regelsæt, gælder dette felt nu også,
+når DNS-reglen matches fra et internt domæneopslag, som
+ikke er rettet mod en bestemt DNS-server. Se
+[Migrering](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Når en DNS-regel henviser til et regelsæt, der indeholder dette felt, er DNS-reglen
+inkompatibel i den samme DNS-konfiguration med ældre adressefilterfelter
+i DNS-regler, den ældre indstilling `strategy` i DNS-regelhandlinger
+og det ældre DNS-regelelement `rule_set_ip_cidr_accept_empty`.
+
+</Callout>
+
+DNS-forespørgselstype. Værdier kan være heltal eller strenge med typenavne.
+
+#### network
+
+`tcp` eller `udp`.
+
+#### domain
+
+Match fuldt domæne.
+
+#### domain_suffix
+
+Match domænesuffiks.
+
+#### domain_keyword
+
+Match domæne vha. nøgleord.
+
+#### domain_regex
+
+Match domæne vha. regulært udtryk.
+
+#### source_ip_cidr
+
+Match kilde-IP-CIDR.
+
+#### ip_cidr
+
+<Callout type="info">
+
+`ip_cidr` er et alias for `source_ip_cidr`, når `rule_set_ipcidr_match_source` er aktiveret i routing-/DNS-regler.
+
+</Callout>
+
+Match IP-CIDR.
+
+#### source_port
+
+Match kildeport.
+
+#### source_port_range
+
+Match kildeportinterval.
+
+#### port
+
+Match port.
+
+#### port_range
+
+Match portinterval.
+
+#### process_name
+
+<Callout type="info">
+
+Understøttes kun på Linux, Windows og macOS.
+
+</Callout>
+
+Match procesnavn.
+
+#### process_path
+
+<Callout type="info">
+
+Understøttes kun på Linux, Windows og macOS.
+
+</Callout>
+
+Match processti.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Understøttes kun på Linux, Windows og macOS.
+
+</Callout>
+
+Match processti vha. regulært udtryk.
+
+#### package_name
+
+Match Android-pakkenavn.
+
+#### package_name_regex
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Match Android-pakkenavn vha. regulært udtryk.
+
+#### network_type
+
+<Callout type="info">
+
+Understøttes kun i grafiske klienter på Android og Apple-platforme.
+
+</Callout>
+
+Match netværkstype.
+
+Tilgængelige værdier: `wifi`, `cellular`, `ethernet` og `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Understøttes kun i grafiske klienter på Android og Apple-platforme.
+
+</Callout>
+
+Match, hvis netværket betragtes som forbrugsbaseret (på Android) eller som dyrt,
+f.eks. mobilnetværk eller internetdeling (på Apple-platforme).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Understøttes kun i grafiske klienter på Apple-platforme.
+
+</Callout>
+
+Match, hvis netværket er i Lav dataforbrug-tilstand.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Understøttes kun i grafiske klienter på Android og Apple-platforme.
+
+</Callout>
+
+Matcher adressen for netværksgrænsefladen (samme værdier som `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Understøttes kun på Linux, Windows og macOS.
+
+</Callout>
+
+Match standardgrænsefladens adresse.
+
+#### wifi_ssid
+
+<Callout type="info">
+
+Understøttes kun i grafiske klienter på Android og Apple-platforme.
+
+</Callout>
+
+Match Wi-Fi-SSID.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+Understøttes kun i grafiske klienter på Android og Apple-platforme.
+
+</Callout>
+
+Match Wi-Fi-BSSID.
+
+#### invert
+
+Inverter matchresultatet.
+
+### Logiske felter [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**Påkrævet**
+
+`and` eller `or`
+
+#### rules
+
+**Påkrævet**
+
+Inkluderede regler.

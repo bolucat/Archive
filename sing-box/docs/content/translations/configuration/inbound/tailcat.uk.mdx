@@ -1,0 +1,100 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="Починаючи з sing-box 1.15.0" />
+
+### Структура [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-in",
+
+  "private_key": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "name": "",
+      "public_key": ""
+    }
+  ],
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Поля підключення
+}
+```
+
+### Поля [#fields]
+
+#### private_key
+
+**Обов’язково**
+
+Закритий ключ.
+
+Згенеруйте командою `sing-box generate tailcat-keypair`.
+
+#### pre_shared_key
+
+Попередньо спільний ключ.
+
+#### users
+
+Користувачі Tailcat.
+
+Якщо не задано, клієнти не перевіряються.
+
+Щоб використовувати DERP-сервер із перевіркою клієнтів, задайте `verify_client_inbound` або `verify_client_key` у
+[службі DERP](/configuration/service/derp/#verify_client_inbound); при цьому клієнти мають використовувати фіксовані
+закриті ключі.
+
+#### users.public_key
+
+**Обов’язково**
+
+Відкритий ключ клієнта.
+
+#### derp_map_url
+
+URL [карти DERP](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap).
+
+За замовчуванням використовується `https://tailcat.dev/derpmap.json`.
+
+#### derp_region
+
+Ідентифікатор регіону DERP у карті DERP.
+
+Конфліктує з `derp_servers`.
+
+#### derp_servers
+
+Користувацькі DERP-сервери у форматі [DERPNode](https://pkg.go.dev/tailscale.com/tailcfg#DERPNode) з
+іменами полів у snake_case.
+
+Конфліктує з `derp_map_url` і `derp_region`.
+
+Зазначення замість масиву рядка `__HOST__` рівнозначне конфігурації:
+
+```json
+{ "host": __HOST__ }
+```
+
+#### http_client
+
+HTTP-клієнт для завантаження карти DERP.
+
+Докладніше див. у розділі [HTTP-клієнт](/configuration/shared/http-client/).
+
+### Поля підключення [#dial-fields]
+
+<Callout type="info">
+
+Поля підключення у вхідних Tailcat керують лише підключенням до DERP-серверів і не впливають на фактичні зʼєднання.
+
+</Callout>
+
+Докладніше див. у розділі [Поля підключення](/configuration/shared/dial/).

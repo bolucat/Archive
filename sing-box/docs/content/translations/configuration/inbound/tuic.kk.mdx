@@ -1,0 +1,91 @@
+---
+title: TUIC
+---
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-in",
+  
+  ... // Listen өрістері
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "059032A9-7D40-4A96-9BB1-36823D848068",
+      "password": "hello"
+    }
+  ],
+  "congestion_control": "cubic",
+  "auth_timeout": "3s",
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "tls": {},
+
+  ... // QUIC өрістері
+}
+```
+
+### Listen өрістері [#listen-fields]
+
+Толығырақ: [Listen өрістері](/configuration/shared/listen/).
+
+### Өрістер [#fields]
+
+#### users
+
+TUIC пайдаланушылары.
+
+#### users.uuid
+
+**Міндетті**
+
+TUIC пайдаланушы UUID идентификаторы.
+
+#### users.password
+
+TUIC пайдаланушы құпиясөзі.
+
+#### congestion_control
+
+QUIC кептелісті басқару алгоритмі.
+
+Мыналардың бірі: `cubic`, `new_reno`, `bbr`.
+
+Әдепкі бойынша `cubic` қолданылады.
+
+#### auth_timeout
+
+Сервер клиенттің аутентификация командасын жіберуін қанша уақыт күтуі керек.
+
+Әдепкі бойынша `3s` қолданылады.
+
+#### zero_rtt_handshake
+
+Клиент жағында 0-RTT QUIC қосылым қол алысуын қосу.  
+Протокол толық мультиплекстелгендіктен, бұл өнімділікке айтарлықтай әсер етпейді.  
+
+<Callout type="warn">
+
+Қайталау шабуылдарына осал болғандықтан, мұны өшіру қатаң ұсынылады.
+Қараңыз: [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones)
+
+</Callout>
+
+#### heartbeat
+
+Қосылымды белсенді күйде ұстау үшін heartbeat пакеттерін жіберу аралығы.
+
+Әдепкі бойынша `10s` қолданылады.
+
+#### tls
+
+**Міндетті**
+
+TLS конфигурациясы; қараңыз: [TLS](/configuration/shared/tls/#inbound).
+
+### QUIC өрістері [#quic-fields]
+
+Толығырақ: [QUIC өрістері](/configuration/shared/quic/).

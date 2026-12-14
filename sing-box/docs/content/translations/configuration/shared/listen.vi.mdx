@@ -1,0 +1,224 @@
+---
+title: Trường Listen
+---
+
+<Callout type="info" title="Thay đổi trong sing-box 1.14.0">
+
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ⚠️ [tcp_keep_alive](#tcp_keep_alive)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.12.0">
+
+- ➕ [netns](#netns)
+- ➕ [bind_interface](#bind_interface)
+- ➕ [routing_mark](#routing_mark)
+- ➕ [reuse_addr](#reuse_addr)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.11.0">
+
+- ⏳ [sniff](#sniff)
+- ⏳ [sniff_override_destination](#sniff_override_destination)
+- ⏳ [sniff_timeout](#sniff_timeout)
+- ⏳ [domain_strategy](#domain_strategy)
+- ⏳ [udp_disable_domain_unmapping](#udp_disable_domain_unmapping)
+
+</Callout>
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "listen": "",
+  "listen_port": 0,
+  "bind_interface": "",
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+  "udp_timeout": "",
+  "detour": "",
+
+  // Không còn khuyến nghị sử dụng
+  
+  "sniff": false,
+  "sniff_override_destination": false,
+  "sniff_timeout": "",
+  "domain_strategy": "",
+  "udp_disable_domain_unmapping": false
+}
+```
+
+### Các trường [#fields]
+
+#### listen
+
+**Bắt buộc**
+
+Địa chỉ lắng nghe.
+
+#### listen_port
+
+Cổng lắng nghe.
+
+#### bind_interface
+
+Giao diện mạng cần gắn kết.
+
+#### routing_mark
+
+<Callout type="info">
+
+Chỉ hỗ trợ trên Linux.
+
+</Callout>
+
+Đặt dấu định tuyến netfilter.
+
+Hỗ trợ số nguyên (ví dụ: `1234`) và chuỗi thập lục phân (ví dụ: `"0x1234"`).
+
+#### reuse_addr
+
+Tái sử dụng địa chỉ bộ lắng nghe.
+
+#### netns
+
+<Callout type="info">
+
+Chỉ hỗ trợ trên Linux.
+
+</Callout>
+
+Đặt không gian tên mạng, tên hoặc đường dẫn.
+
+Kể từ sing-box 1.14.0, cũng có thể sử dụng tag của một [không gian tên mạng](/configuration/network-namespace/).
+
+#### tcp_fast_open
+
+Bật TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Yêu cầu Go 1.21.
+
+</Callout>
+
+Bật TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Tắt TCP keep alive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Giá trị mặc định đã thay đổi từ `10m` sang `5m`.
+
+</Callout>
+
+Chu kỳ ban đầu của TCP keep alive.
+
+Mặc định sử dụng `5m`.
+
+#### tcp_keep_alive_interval
+
+Khoảng thời gian TCP keep alive.
+
+Mặc định sử dụng `75s`.
+
+#### udp_fragment
+
+Bật phân mảnh UDP.
+
+#### udp_timeout
+
+Thời gian hết hạn UDP NAT.
+
+Mặc định sử dụng `5m`.
+
+#### detour
+
+Nếu đặt, kết nối sẽ được chuyển tiếp đến inbound đã chỉ định.
+
+Yêu cầu inbound đích hỗ trợ, xem [Có thể chèn](/configuration/inbound/#fields).
+
+#### sniff
+
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.11.0">
+
+Các trường inbound đã ngừng hỗ trợ và sẽ bị xóa trong sing-box 1.13.0, xem [Di chuyển](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Bật nhận diện giao thức.
+
+Xem [Nhận diện giao thức](/configuration/route/sniff/) để biết chi tiết.
+
+#### sniff_override_destination
+
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.11.0">
+
+Các trường inbound đã ngừng hỗ trợ và sẽ bị xóa trong sing-box 1.13.0.
+
+</Callout>
+
+Ghi đè địa chỉ đích của kết nối bằng tên miền đã nhận diện.
+
+Nếu tên miền không hợp lệ (như tor), tùy chọn này sẽ không hoạt động.
+
+#### sniff_timeout
+
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.11.0">
+
+Các trường inbound đã ngừng hỗ trợ và sẽ bị xóa trong sing-box 1.13.0, xem [Di chuyển](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Thời gian chờ nhận diện giao thức.
+
+Mặc định sử dụng `300ms`.
+
+#### domain_strategy
+
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.11.0">
+
+Các trường inbound đã ngừng hỗ trợ và sẽ bị xóa trong sing-box 1.13.0, xem [Di chuyển](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Một trong `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+Nếu đặt, tên miền được yêu cầu sẽ được phân giải thành IP trước khi định tuyến.
+
+Nếu `sniff_override_destination` có hiệu lực, giá trị của nó sẽ được lấy làm phương án dự phòng.
+
+#### udp_disable_domain_unmapping
+
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.11.0">
+
+Các trường inbound đã ngừng hỗ trợ và sẽ bị xóa trong sing-box 1.13.0, xem [Di chuyển](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Nếu bật, đối với các yêu cầu proxy UDP gửi đến một tên miền,
+địa chỉ gói gốc sẽ được gửi trong phản hồi thay vì tên miền đã ánh xạ.
+
+Tùy chọn này dùng để tương thích với các ứng dụng khách
+không hỗ trợ nhận gói UDP có địa chỉ tên miền, chẳng hạn như Surge.

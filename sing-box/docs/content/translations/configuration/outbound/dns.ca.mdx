@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="Obsolet a sing-box 1.11.0">
+
+Les sortides especials antigues són obsoletes i s’eliminaran a sing-box 1.13.0; consulta [Migració](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+</Callout>
+
+La sortida `dns` és un servidor DNS intern.
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+La sortida DNS no fa connexions sortints: totes les sol·licituds es gestionen internament.
+
+</Callout>
+
+### Camps [#fields]
+
+Cap camp.

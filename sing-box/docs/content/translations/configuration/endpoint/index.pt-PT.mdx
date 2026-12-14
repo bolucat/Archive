@@ -1,0 +1,36 @@
+---
+title: Ponto final
+---
+
+Um ponto final é um protocolo com comportamento de entrada e de saída.
+
+### Estrutura
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### Campos
+
+| Tipo             | Formato                                 |
+|------------------|-----------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)               |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)               |
+| `openconnect`    | [Cliente OpenConnect](/configuration/endpoint/openconnect/)    |
+| `openvpn-client` | [Cliente OpenVPN](/configuration/endpoint/openvpn-client/)     |
+| `openvpn-server` | [Servidor OpenVPN](/configuration/endpoint/openvpn-server/)     |
+| `ikev2-client`   | [Cliente IKEv2](/configuration/endpoint/ikev2-client/)         |
+| `ikev2-server`   | [Servidor IKEv2](/configuration/endpoint/ikev2-server/)         |
+| `masque-client`  | [Cliente MASQUE](/configuration/endpoint/masque-client/)       |
+| `masque-server`  | [Servidor MASQUE](/configuration/endpoint/masque-server/)       |
+
+#### tag
+
+A etiqueta do ponto final.

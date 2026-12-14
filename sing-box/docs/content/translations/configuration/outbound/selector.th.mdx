@@ -1,0 +1,44 @@
+---
+title: Selector
+---
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "type": "selector",
+  "tag": "select",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "default": "proxy-c",
+  "interrupt_exist_connections": false
+}
+```
+
+<Callout type="info">
+
+ปัจจุบัน selector สามารถควบคุมได้ผ่าน [Clash API](/configuration/experimental/clash-api/) เท่านั้น
+
+</Callout>
+
+### ฟิลด์ [#fields]
+
+#### outbounds
+
+**จำเป็น**
+
+รายการแท็กขาออกสำหรับให้เลือก
+
+#### default
+
+แท็กขาออกเริ่มต้น หากเว้นว่างจะใช้ขาออกรายการแรก
+
+#### interrupt_exist_connections
+
+ขัดจังหวะการเชื่อมต่อที่มีอยู่เมื่อขาออกที่เลือกเปลี่ยนไป
+
+การตั้งค่านี้ส่งผลเฉพาะการเชื่อมต่อขาเข้าเท่านั้น การเชื่อมต่อภายในจะถูกขัดจังหวะเสมอ

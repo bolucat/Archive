@@ -1,0 +1,116 @@
+---
+title: Cliente HTTP
+---
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+### Estrutura
+
+Uma string ou um objeto.
+
+Quando é uma string, a tag de um [cliente HTTP](/configuration/shared/http-client/) compartilhado definido em `http_clients` no nível superior.
+
+Quando é um objeto:
+
+```json
+{
+  "engine": "",
+  "version": 0,
+  "disable_version_fallback": false,
+  "headers": {},
+
+  ... // Campos do HTTP2
+
+  "tls": {},
+
+  ... // Campos de discagem
+}
+```
+
+### Campos
+
+#### engine
+
+Mecanismo HTTP a ser usado.
+
+Valores:
+
+* `go` (padrão)
+* `apple`
+
+`apple` usa NSURLSession e só está disponível em plataformas Apple.
+
+<Callout type="warn">
+
+Apenas experimental: não use em caminhos críticos no iOS e no tvOS.
+
+</Callout>
+
+Campos suportados:
+
+* `headers`
+* `tls.server_name` (deve corresponder ao host da solicitação)
+* `tls.insecure`
+* `tls.min_version` / `tls.max_version`
+* `tls.certificate` / `tls.certificate_path`
+* `tls.certificate_sha256`
+* `tls.certificate_public_key_sha256`
+* Campos de discagem
+
+Campos não suportados:
+
+* `version`
+* `disable_version_fallback`
+* Campos do HTTP2
+* Campos do QUIC
+* `tls.engine`
+* `tls.alpn`
+* `tls.disable_sni`
+* `tls.cipher_suites`
+* `tls.curve_preferences`
+* `tls.client_certificate` / `tls.client_certificate_path` / `tls.client_key` / `tls.client_key_path`
+* `tls.fragment` / `tls.record_fragment`
+* `tls.kernel_tx` / `tls.kernel_rx`
+* `tls.ech`
+* `tls.utls`
+* `tls.reality`
+
+#### version
+
+Versão do HTTP.
+
+Valores disponíveis: `1`, `2`, `3`.
+
+`2` é usado por padrão.
+
+Quando `3`, os [campos do HTTP2](#http2-fields) são substituídos pelos [campos do QUIC](#quic-fields).
+
+#### disable_version_fallback
+
+Desativa o fallback automático para uma versão inferior do HTTP.
+
+#### headers
+
+Cabeçalhos HTTP personalizados.
+
+O cabeçalho `Host` é usado como host da solicitação.
+
+### Campos do HTTP2 [#http2-fields]
+
+Quando `version` é `2` (padrão).
+
+Consulte [Campos do HTTP2](/configuration/shared/http2/) para mais detalhes.
+
+### Campos do QUIC [#quic-fields]
+
+Quando `version` é `3`.
+
+Consulte [Campos do QUIC](/configuration/shared/quic/) para mais detalhes.
+
+### Campos de TLS
+
+Consulte [TLS](/configuration/shared/tls/#outbound) para mais detalhes.
+
+### Campos de discagem
+
+Consulte [Campos de discagem](/configuration/shared/dial/) para mais detalhes.

@@ -1,0 +1,295 @@
+---
+title: ฟิลด์ Dial
+---
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.14.0">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.12.0">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.11.0">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // หรือ {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // เลิกใช้แล้ว
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+คุณสามารถละเครื่องหมาย JSON Array `[]` ได้เมื่อมีข้อมูลเพียงรายการเดียว
+
+</Callout>
+
+### ฟิลด์ [#fields]
+
+#### detour
+
+tag ของ outbound ต้นทาง
+
+หากเปิดใช้งาน ฟิลด์อื่นๆ ทั้งหมดจะถูกละเว้น
+
+#### bind_interface
+
+อินเทอร์เฟซเครือข่ายที่จะผูก
+
+#### inet4_bind_address
+
+ที่อยู่ IPv4 ที่จะผูก
+
+#### inet6_bind_address
+
+ที่อยู่ IPv6 ที่จะผูก
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+รองรับบน Linux เท่านั้น
+
+</Callout>
+
+ไม่จองพอร์ตเมื่อผูกกับที่อยู่ต้นทาง
+
+ช่วยให้สามารถใช้พอร์ตต้นทางเดียวกันซ้ำสำหรับหลายการเชื่อมต่อได้ หากชุดข้อมูล 4 ค่า (IP ต้นทาง พอร์ตต้นทาง IP ปลายทาง พอร์ตปลายทาง) ยังคงไม่ซ้ำกัน
+
+#### routing_mark
+
+<Callout type="info">
+
+รองรับบน Linux เท่านั้น
+
+</Callout>
+
+ตั้งค่าเครื่องหมายการกำหนดเส้นทาง netfilter
+
+รองรับจำนวนเต็ม (เช่น `1234`) และสตริงเลขฐานสิบหก (เช่น `"0x1234"`)
+
+#### reuse_addr
+
+ใช้ที่อยู่ listener ซ้ำ
+
+#### netns
+
+<Callout type="info">
+
+รองรับบน Linux เท่านั้น
+
+</Callout>
+
+ตั้งค่าเนมสเปซเครือข่าย ชื่อ หรือพาธ
+
+ตั้งแต่ sing-box 1.14.0 สามารถใช้ tag ของ[เนมสเปซเครือข่าย](/configuration/network-namespace/)ได้ด้วย
+ควรหลีกเลี่ยงการอ้างอิงเนมสเปซเครือข่ายแบบ `unshare`
+
+#### connect_timeout
+
+ระยะเวลาหมดเวลาการเชื่อมต่อ ในรูปแบบ Duration ของ golang
+
+สตริงระยะเวลาคือลำดับของตัวเลขทศนิยมที่อาจมีเครื่องหมาย
+แต่ละตัวมีทศนิยมเสริมและหน่วยต่อท้าย
+เช่น "300ms", "-1.5h" หรือ "2h45m"
+หน่วยเวลาที่ใช้ได้คือ "ns", "us" (หรือ "µs"), "ms", "s", "m", "h"
+
+#### tcp_fast_open
+
+เปิดใช้งาน TCP Fast Open
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+ต้องใช้ Go 1.21
+
+</Callout>
+
+เปิดใช้งาน TCP Multi Path
+
+#### disable_tcp_keep_alive
+
+ปิดใช้งาน TCP keep alive
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+ค่าเริ่มต้นเปลี่ยนจาก `10m` เป็น `5m`
+
+</Callout>
+
+ช่วงเวลาเริ่มต้นของ TCP keep alive
+
+ใช้ `5m` โดยค่าเริ่มต้น
+
+#### tcp_keep_alive_interval
+
+ช่วงเวลาของ TCP keep alive
+
+ใช้ `75s` โดยค่าเริ่มต้น
+
+#### udp_fragment
+
+เปิดใช้งานการแบ่งส่วน UDP
+
+#### domain_resolver
+
+<Callout type="warn">
+
+รายการกฎ DNS `outbound` เลิกใช้แล้วและจะถูกลบออกใน sing-box 1.14.0 ดังนั้นรายการนี้จะจำเป็นสำหรับ outbound/endpoint ที่ใช้ชื่อโดเมนในที่อยู่เซิร์ฟเวอร์ตั้งแต่ sing-box 1.14.0
+
+</Callout>
+
+<Callout type="info">
+
+`domain_resolver` หรือ `route.default_domain_resolver` เป็นทางเลือกเมื่อกำหนดค่าเซิร์ฟเวอร์ DNS เพียงตัวเดียว
+
+</Callout>
+
+ตั้งค่า domain resolver เพื่อใช้แปลงชื่อโดเมน
+
+ตัวเลือกนี้ใช้รูปแบบเดียวกับ[การดำเนินการของกฎ DNS route](/configuration/dns/rule_action/#route) โดยไม่มีฟิลด์ `action`
+
+การตั้งค่าตัวเลือกนี้เป็นสตริงโดยตรงเทียบเท่ากับการตั้งค่า `server` ของตัวเลือกนี้
+
+| ขาออก/ปลายทาง | โดเมนที่ได้รับผลกระทบ |
+|-------------------|----------------------|
+| `direct`          | โดเมนในคำขอ          | 
+| อื่นๆ             | โดเมนในที่อยู่เซิร์ฟเวอร์ โดเมนของคำขอการกำหนดค่า ECH |
+
+#### network_strategy
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Android และ Apple ที่เปิดใช้งาน `auto_detect_interface`
+
+</Callout>
+
+กลยุทธ์สำหรับการเลือกอินเทอร์เฟซเครือข่าย
+
+ค่าที่ใช้ได้:
+
+- `default` (ค่าเริ่มต้น): เชื่อมต่อกับเครือข่ายเริ่มต้นหรือเครือข่ายที่ระบุใน `network_type` ตามลำดับ
+- `hybrid`: เชื่อมต่อกับทุกเครือข่ายหรือเครือข่ายที่ระบุใน `network_type` พร้อมกัน
+- `fallback`: เชื่อมต่อกับเครือข่ายเริ่มต้นหรือเครือข่ายหลักที่ระบุใน `network_type` พร้อมกัน และลองเครือข่ายสำรองเมื่อไม่พร้อมใช้งานหรือหมดเวลา
+
+สำหรับ fallback เมื่ออินเทอร์เฟซหลักล้มเหลวหรือหมดเวลา
+จะเข้าสู่สถานะ fast fallback 15 วินาที (เชื่อมต่อกับเครือข่ายหลักและเครือข่ายสำรองทั้งหมดพร้อมกัน)
+และออกทันทีหากเครือข่ายหลักกลับมาใช้งานได้
+
+ขัดแย้งกับ `bind_interface`, `inet4_bind_address` และ `inet6_bind_address`
+
+#### network_type
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Android และ Apple ที่เปิดใช้งาน `auto_detect_interface`
+
+</Callout>
+
+ประเภทเครือข่ายที่จะใช้เมื่อใช้กลยุทธ์เครือข่าย `default` หรือ `hybrid` หรือ
+ประเภทเครือข่ายหลักที่จะใช้เมื่อใช้กลยุทธ์เครือข่าย `fallback`
+
+ค่าที่ใช้ได้: `wifi`, `cellular`, `ethernet`, `other`
+
+ใช้เครือข่ายเริ่มต้นของอุปกรณ์โดยค่าเริ่มต้น
+
+#### fallback_network_type
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Android และ Apple ที่เปิดใช้งาน `auto_detect_interface`
+
+</Callout>
+
+ประเภทเครือข่ายสำรองเมื่อเครือข่ายหลักไม่พร้อมใช้งานหรือหมดเวลาเมื่อใช้กลยุทธ์เครือข่าย `fallback`
+
+ใช้เครือข่ายอื่นๆ ทั้งหมดยกเว้นเครือข่ายหลักโดยค่าเริ่มต้น
+
+#### fallback_delay
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Android และ Apple ที่เปิดใช้งาน `auto_detect_interface`
+
+</Callout>
+
+ระยะเวลาที่รอก่อนเริ่มการเชื่อมต่อแบบ RFC 6555 Fast Fallback
+
+สำหรับ `domain_strategy` คือระยะเวลาที่รอให้การเชื่อมต่อสำเร็จก่อนถือว่า
+IPv4/IPv6 กำหนดค่าไม่ถูกต้องแล้วสลับไปใช้ที่อยู่ประเภทอื่น
+
+สำหรับ `network_strategy` คือระยะเวลาที่รอให้การเชื่อมต่อสำเร็จก่อนสลับ
+ไปใช้อินเทอร์เฟซอื่น
+
+จะมีผลเฉพาะเมื่อตั้งค่า `domain_strategy` หรือ `network_strategy`
+
+ใช้ `300ms` โดยค่าเริ่มต้น
+
+#### domain_strategy
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.12.0">
+
+`domain_strategy` เลิกใช้แล้วและจะถูกลบออกใน sing-box 1.14.0 ดู[การย้ายระบบ](/migration/#migrate-outbound-domain-strategy-option-to-domain-resolver)
+
+</Callout>
+
+ค่าที่ใช้ได้: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`
+
+หากตั้งค่า ชื่อโดเมนที่ร้องขอจะถูกแปลงเป็น IP ก่อนเชื่อมต่อ
+
+| ขาออก | โดเมนที่ได้รับผลกระทบ    |
+|----------|-------------------------|
+| `direct` | โดเมนในคำขอ             |
+| อื่นๆ    | โดเมนในที่อยู่เซิร์ฟเวอร์ |

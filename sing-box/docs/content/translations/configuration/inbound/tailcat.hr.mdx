@@ -1,0 +1,100 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="Od verzije sing-box 1.15.0" />
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-in",
+
+  "private_key": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "name": "",
+      "public_key": ""
+    }
+  ],
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Polja za povezivanje
+}
+```
+
+### Polja [#fields]
+
+#### private_key
+
+**Obavezno**
+
+Privatni ključ.
+
+Generirajte naredbom `sing-box generate tailcat-keypair`.
+
+#### pre_shared_key
+
+Unaprijed podijeljeni ključ.
+
+#### users
+
+Korisnici Tailcat.
+
+Ako je prazno, klijenti se ne provjeravaju.
+
+Za korištenje DERP poslužitelja s provjerom klijenata postavite `verify_client_inbound` ili `verify_client_key` u
+[usluzi DERP](/configuration/service/derp/#verify_client_inbound), a klijenti moraju koristiti fiksne
+privatne ključeve.
+
+#### users.public_key
+
+**Obavezno**
+
+Javni ključ klijenta.
+
+#### derp_map_url
+
+URL [DERP karte](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap).
+
+Zadano se koristi `https://tailcat.dev/derpmap.json`.
+
+#### derp_region
+
+ID DERP regije na DERP karti.
+
+U sukobu s `derp_servers`.
+
+#### derp_servers
+
+Prilagođeni DERP poslužitelji u formatu [DERPNode](https://pkg.go.dev/tailscale.com/tailcfg#DERPNode), s
+nazivima polja u snake_case zapisu.
+
+U sukobu s `derp_map_url` i `derp_region`.
+
+Postavljanje vrijednosti polja na niz `__HOST__` ekvivalentno je konfiguriranju:
+
+```json
+{ "host": __HOST__ }
+```
+
+#### http_client
+
+HTTP klijent koji se koristi za dohvaćanje DERP karte.
+
+Pojedinosti potražite u [HTTP klijent](/configuration/shared/http-client/).
+
+### Polja za povezivanje [#dial-fields]
+
+<Callout type="info">
+
+Polja za povezivanje u dolaznim vezama Tailcat nadziru samo način povezivanja s DERP poslužiteljima i nemaju veze sa stvarnim vezama.
+
+</Callout>
+
+Pojedinosti potražite u [Polja za povezivanje](/configuration/shared/dial/).

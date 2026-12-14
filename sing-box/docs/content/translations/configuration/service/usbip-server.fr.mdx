@@ -1,0 +1,77 @@
+---
+title: Serveur USB/IP
+---
+
+<Callout type="info" title="Depuis sing-box 1.14.0" />
+
+Le service serveur USB/IP exporte des périphériques USB locaux via [USB/IP](https://usbip.sourceforge.net/),
+pour qu’ils soient importés par le [client USB/IP](/configuration/service/usbip-client/) ou par un client USB/IP
+standard.
+
+Disponible sous Linux, Windows et macOS (macOS nécessite une compilation avec CGO, et l’exportation de périphériques
+nécessite de désactiver la protection de l’intégrité du système). Non disponible sur iOS.
+
+### Structure
+
+```json
+{
+  "type": "usbip-server",
+
+  ... // Champs d’écoute
+
+  "provider": "",
+  "devices": []
+}
+```
+
+### Champs d’écoute [#listen-fields]
+
+Voir [Champs d’écoute](/configuration/shared/listen/) pour plus de détails.
+
+`listen_port` vaut `3240` par défaut.
+
+### Champs [#fields]
+
+#### provider
+
+Fournisseur de la source des périphériques.
+
+- `default` : exporte les périphériques locaux correspondant à `devices`. Valeur par défaut.
+- `dynamic` : les périphériques sont fournis à l’exécution par un client de l’[API sing-box](/configuration/service/api/)
+  plutôt que par la configuration, sur les plateformes prises en charge : les clients graphiques sing-box sur
+  [macOS](/clients/apple/) et [Android](/clients/android/), et les navigateurs basés sur Chromium avec le
+  [tableau de bord sing-box](https://github.com/SagerNet/sing-box-dashboard).
+
+<Callout type="info">
+
+Le fournisseur `default` n’est pris en charge que lors d’une exécution directe via la CLI sous Linux, Windows
+et macOS, et nécessite des privilèges élevés.
+
+</Callout>
+
+#### devices
+
+**Obligatoire** avec le fournisseur `default`.
+
+Liste de critères de correspondance sélectionnant les périphériques USB locaux à exporter.
+
+Format objet :
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Champs de l’objet :
+
+- `bus_id` : identifiant de bus USB, par exemple `1-2`.
+- `vendor_id` : identifiant de fabricant USB, sous forme de nombre.
+- `product_id` : identifiant de produit USB, sous forme de nombre.
+- `serial` : numéro de série du périphérique.
+
+Au sein d’un objet, tous les champs indiqués doivent correspondre ; plusieurs objets sont combinés par union. Au
+moins un champ est obligatoire.

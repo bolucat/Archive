@@ -1,0 +1,40 @@
+---
+title: Resolved
+---
+
+Resolved सेवा एक नकली systemd-resolved DBUS सेवा है जो अन्य प्रोग्राम
+(जैसे NetworkManager) से DNS सेटिंग्स प्राप्त करती है और DNS रिज़ॉल्यूशन प्रदान करती है।
+
+यह भी देखें : [Resolved DNS सर्वर](/configuration/dns/server/resolved/)
+
+### संरचना [#structure]
+
+```json
+{
+  "type": "resolved",
+  
+  ... // लिसन फ़ील्ड
+}
+```
+
+### लिसन फ़ील्ड [#listen-fields]
+
+विवरण के लिए [लिसन फ़ील्ड](/configuration/shared/listen/) देखें।
+
+### फ़ील्ड [#fields]
+
+#### listen
+
+**ज़रूरी**
+
+लिसन एड्रेस।
+
+डिफ़ॉल्ट रूप से `127.0.0.53` इस्तेमाल होगा।
+
+#### listen_port
+
+**ज़रूरी**
+
+लिसन पोर्ट।
+
+डिफ़ॉल्ट रूप से `53` इस्तेमाल होगा।

@@ -1,0 +1,83 @@
+---
+title: Ön Eşleme
+---
+
+<Callout type="info" title="sing-box 1.14.0 sürümündeki değişiklikler">
+
+- ⚠️ [route](#route)
+- ➕ [sniff](#sniff)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 sürümündeki değişiklikler">
+
+- ➕ [bypass](#bypass)
+
+</Callout>
+
+Ön eşleme, bağlantı kurulmadan önce çalışan kural eşleştirmesidir.
+
+### Nasıl çalışır [#how-it-works]
+
+Bir L3 gelen bağlantısı (TUN, WireGuard veya Tailscale) bir bağlantı isteği aldığında bağlantı henüz kurulmamıştır:
+TCP bağlantıları için bağlantı verisi yoktur; UDP bağlantıları için yalnızca ilk paket mevcuttur.
+Bu aşamada sing-box, yönlendirme kurallarını ön eşleme modunda çalıştırır.
+
+Bir kural, mevcut olandan daha fazla bağlantı verisi gerektiren bir eylemle eşleştiğinde ön eşleme o kuralda durur.
+
+### Desteklenen eylemler [#supported-actions]
+
+#### reject
+
+TCP RST / ICMP erişilemez ile reddeder.
+
+Ayrıntılar için [reject](/configuration/route/rule_action/#reject) bölümüne bakın.
+
+#### route
+
+<Callout type="info" title="sing-box 1.14.0 sürümündeki değişiklikler">
+
+sing-box 1.14.0 sürümünden itibaren TCP ve UDP bağlantıları da L3 düzeyinde iletilebilir; daha önce yalnızca ICMP bağlantıları destekleniyordu.
+
+</Callout>
+
+L3’ten L4’e çeviri yapmadan bağlantıları doğrudan L3 düzeyinde belirtilen giden bağlantıya iletir.
+
+Desteklenen hedefler:
+
+- ICMP bağlantıları: Direct ve Bridge giden bağlantıları ile WireGuard / Tailscale uç noktaları.
+- TCP ve UDP bağlantıları: Bridge giden bağlantıları ile WireGuard / Tailscale uç noktaları.
+
+Hiçbir kural eşleşmediğinde ve varsayılan giden bağlantı desteklenen bir hedef olduğunda da L3 iletimi uygulanır; giden bağlantı grupları için o anda seçili olan giden bağlantı kullanılır.
+
+FakeIP hedefleri ön eşlemede bir `resolve` eylemi gerçekleştirilmesini gerektirir; aksi hâlde bağlantılar reddedilir.
+
+Ayrıntılar için [route](/configuration/route/rule_action/#route) bölümüne bakın.
+
+#### sniff
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+UDP bağlantıları için algılama ilk paket üzerinde çalışır ve kural eşleştirmesi algılanan üst verilerle devam eder.
+
+Algılayıcılar daha fazla veri gerektirdiğinde (örneğin parçalanmış bir QUIC Client Hello) ön eşleme o kuralda durur.
+
+TCP bağlantıları için ön eşleme her zaman o kuralda durur.
+
+Ayrıntılar için [sniff](/configuration/route/rule_action/#sniff) bölümüne bakın.
+
+#### bypass
+
+<Callout type="info">
+
+Yalnızca `auto_redirect` etkinleştirilmiş Linux sistemlerde desteklenir.
+
+</Callout>
+
+sing-box’ı atlar ve çekirdek düzeyinde doğrudan bağlanır.
+
+`outbound` belirtilmezse kural yalnızca otomatik yönlendirmeden gelen ön eşlemede eşleşir ve diğer bağlamlarda atlanır.
+
+Diğer tüm bağlamlarda `outbound` ile bypass, `route` eylemi gibi davranır.
+
+Ayrıntılar için [bypass](/configuration/route/rule_action/#bypass) bölümüne bakın.

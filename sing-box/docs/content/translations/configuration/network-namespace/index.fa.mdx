@@ -1,0 +1,43 @@
+---
+title: فضای نام شبکه
+---
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+<Callout type="info">
+
+فقط در Linux پشتیبانی می‌شود.
+
+</Callout>
+
+فضاهای نام شبکه به ورودی‌ها و خروجی‌ها امکان می‌دهند درون یک فضای نام شبکهٔ جداگانهٔ Linux اجرا شوند
+و از طریق tag در [tun](/configuration/inbound/tun/#netns)،
+[فیلدهای Listen](/configuration/shared/listen/#netns) و [فیلدهای Dial](/configuration/shared/dial/#netns) به آن‌ها ارجاع داده می‌شود.
+
+### ساختار [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+نوع فضای نام شبکه؛ به‌طور پیش‌فرض از `default` استفاده می‌شود.
+
+| نوع       | قالب                   |
+|-----------|------------------------|
+| `default` | [پیش‌فرض](/configuration/network-namespace/default/)  |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/)  |
+
+#### tag
+
+**الزامی**
+
+tag فضای نام شبکه.

@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### فیلدها [#fields]
+
+#### service
+
+**الزامی**
+
+tag مربوط به [سرویس Resolved](/configuration/service/resolved/).
+
+#### accept_default_resolvers
+
+مشخص می‌کند که آیا علاوه بر دامنه‌های تطبیق‌یافته، resolverهای DNS پیش‌فرض نیز برای پرس‌وجوهای جایگزین پذیرفته شوند.
+
+به‌طور مشخص، resolverهای DNS پیش‌فرض سرورهای DNSای هستند که `SetLinkDefaultRoute` یا `SetLinkDomains ~.` برایشان تنظیم شده است.
+
+اگر فعال نباشد، برای درخواست‌هایی که با دامنه‌های جست‌وجو یا تطبیق مطابقت ندارند `NXDOMAIN` برگردانده می‌شود.
+
+### نمونه‌ها [#examples]
+
+<Tabs items={["فقط DNS تفکیک‌شده", "استفاده به‌عنوان DNS سراسری"]}>
+<Tab value="فقط DNS تفکیک‌شده">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="استفاده به‌عنوان DNS سراسری">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

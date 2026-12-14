@@ -1,0 +1,35 @@
+---
+title: SOCKS
+---
+
+`socks` ইনবাউন্ড হলো একটি socks4, socks4a, socks5 সার্ভার।
+
+### গঠন [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-in",
+
+  ... // লিসেন ফিল্ড
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ]
+}
+```
+
+### লিসেন ফিল্ড [#listen-fields]
+
+বিস্তারিত জানতে [লিসেন ফিল্ড](/configuration/shared/listen/) দেখুন।
+
+### ফিল্ড [#fields]
+
+#### users
+
+SOCKS ব্যবহারকারীরা।
+
+খালি থাকলে কোনো অথেনটিকেশন প্রয়োজন হয় না।

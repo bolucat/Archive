@@ -1,0 +1,67 @@
+---
+title: AdGuard DNS-filter
+---
+
+sing-box ondersteunt enkele regelsetindelingen van andere projecten die niet volledig naar sing-box kunnen worden vertaald,
+momenteel alleen AdGuard DNS-filter.
+
+Deze indelingen worden niet rechtstreeks als bronindeling ondersteund;
+in plaats daarvan moet je ze converteren naar een binaire regelset.
+
+## Converteren [#convert]
+
+Gebruik `sing-box rule-set convert --type adguard [--output <file-name>.srs] <file-name>.txt` om te converteren naar een binaire regelset.
+
+## Prestaties [#performance]
+
+AdGuard houdt alle regels in het geheugen en vergelijkt ze sequentieel,
+terwijl sing-box kiest voor hoge prestaties en lager geheugengebruik.
+Als compromis kun je niet zien welk regelitem is overeengekomen.
+
+## Compatibiliteit [#compatibility]
+
+Vrijwel alle regels in [AdGuardSDNSFilter](https://github.com/AdguardTeam/AdGuardSDNSFilter)
+en regels in de regelsets die worden vermeld in [adguard-filter-list](https://github.com/ppfeufer/adguard-filter-list)
+worden ondersteund.
+
+## Ondersteunde indelingen [#supported-formats]
+
+### AdGuard-filter [#adguard-filter]
+
+#### Basisregelsyntaxis [#basic-rule-syntax]
+
+| Syntaxis | Ondersteund    |
+|--------|------------------|
+| `@@`   | ✅ | 
+| `\|\|` | ✅ | 
+| `\|`   | ✅ |
+| `^`    | ✅ |
+| `*`    | ✅ |
+
+#### Hostsyntaxis [#host-syntax]
+
+| Syntaxis    | Voorbeeld                | Ondersteund              |
+|-------------|--------------------------|--------------------------|
+| Schema      | `https://`               | ⚠️ Genegeerd |
+| Domeinhost  | `example.org`            | ✅         |
+| IP-host     | `1.1.1.1`, `10.0.0.`     | ❌         |
+| Reguliere expressie      | `/regexp/`               | ✅         |
+| Poort       | `example.org:80`         | ❌         |
+| Pad         | `example.org/path/ad.js` | ❌         |
+
+#### Modifiersyntaxis [#modifier-syntax]
+
+| Modifier              | Ondersteund              |
+|-----------------------|--------------------------|
+| `$important`          | ✅         |
+| `$dnsrewrite=0.0.0.0` | ⚠️ Genegeerd |
+| Alle andere modifiers | ❌         |
+
+### Hosts
+
+Alleen items met het IP-adres `0.0.0.0` worden geaccepteerd.
+
+### Eenvoudig [#simple]
+
+Wanneer alle regelregels geldige domeinen zijn, worden ze behandeld als eenvoudige domeinregels per regel die,
+net als hosts, alleen met exact hetzelfde domein overeenkomen.

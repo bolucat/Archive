@@ -1,0 +1,124 @@
+---
+title: שדות אתגר DNS01
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.14.0">
+
+- ➕ [ttl](#ttl)
+- ➕ [propagation_delay](#propagation_delay)
+- ➕ [propagation_timeout](#propagation_timeout)
+- ➕ [resolvers](#resolvers)
+- ➕ [override_domain](#override_domain)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.13.0">
+
+- ➕ [alidns.security_token](#security_token)
+- ➕ [cloudflare.zone_token](#zone_token)
+- ➕ [acmedns](#acme-dns)
+
+</Callout>
+
+### מבנה [#structure]
+
+```json
+{
+  "ttl": "",
+  "propagation_delay": "",
+  "propagation_timeout": "",
+  "resolvers": [],
+  "override_domain": "",
+  "provider": "",
+
+  ... // שדות ספק
+}
+```
+
+### שדות [#fields]
+
+#### ttl
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+ה-TTL של רשומת ה-TXT הזמנית המשמשת לאתגר ה-DNS.
+
+#### propagation_delay
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+כמה זמן להמתין לאחר יצירת רשומת האתגר לפני תחילת בדיקות ההפצה (propagation).
+
+#### propagation_timeout
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+זמן ההמתנה המרבי להפצת רשומת האתגר.
+
+יש להגדיר ל-`-1` להשבתת בדיקות ההפצה.
+
+#### resolvers
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+מפענחי (resolvers) DNS מועדפים לשימוש בבדיקות הפצת DNS.
+
+#### override_domain
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+עקיפת שם הדומיין המשמש לרשומת אתגר ה-DNS.
+
+שימושי כאשר `_acme-challenge` מואצל לאזור (zone) אחר.
+
+#### provider
+
+ספק ה-DNS. ראו להלן שדות ספציפיים לספק.
+
+### שדות ספק [#provider-fields]
+
+#### Alibaba Cloud DNS
+
+```json
+{
+  "provider": "alidns",
+  "access_key_id": "",
+  "access_key_secret": "",
+  "region_id": "",
+  "security_token": ""
+}
+```
+
+##### security_token
+
+אסימון האבטחה (Security Token) עבור פרטי אימות זמניים של STS.
+
+#### Cloudflare
+
+```json
+{
+  "provider": "cloudflare",
+  "api_token": "",
+  "zone_token": ""
+}
+```
+
+##### zone_token
+
+אסימון API אופציונלי עם הרשאת `Zone:Read`.
+
+כאשר מסופק, מאפשר להגביל את היקף `api_token` לאזור (zone) יחיד.
+
+#### ACME-DNS
+
+```json
+{
+  "provider": "acmedns",
+  "username": "",
+  "password": "",
+  "subdomain": "",
+  "server_url": ""
+}
+```
+
+לפרטים ראו [ACME-DNS](https://github.com/joohoi/acme-dns).

@@ -1,0 +1,295 @@
+---
+title: שדות חיוג
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.14.0">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.12.0">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.11.0">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### מבנה [#structure]
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // או {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // הוצא משימוש
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+ניתן להשמיט את סימון מערך ה-JSON ‏[] כאשר התוכן כולל פריט אחד בלבד
+
+</Callout>
+
+### שדות [#fields]
+
+#### detour
+
+ה-tag של ה-Outbound במעלה הזרם.
+
+אם מופעל, כל שאר השדות יתעלמו.
+
+#### bind_interface
+
+ממשק הרשת לקישור (bind) אליו.
+
+#### inet4_bind_address
+
+כתובת ה-IPv4 לקישור (bind) אליה.
+
+#### inet6_bind_address
+
+כתובת ה-IPv6 לקישור (bind) אליה.
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+נתמך ב-Linux בלבד.
+
+</Callout>
+
+לא לשריין פורט בעת קישור לכתובת מקור.
+
+מאפשר שימוש חוזר באותו פורט מקור עבור מספר חיבורים כל עוד הרביעייה המלאה (IP מקור, פורט מקור, IP יעד, פורט יעד) נשארת ייחודית.
+
+#### routing_mark
+
+<Callout type="info">
+
+נתמך ב-Linux בלבד.
+
+</Callout>
+
+הגדרת סימן ניתוב של netfilter.
+
+מספרים שלמים (לדוגמה `1234`) ומחרוזות הקסדצימליות (לדוגמה `"0x1234"`) נתמכים.
+
+#### reuse_addr
+
+שימוש חוזר בכתובת המאזין.
+
+#### netns
+
+<Callout type="info">
+
+נתמך ב-Linux בלבד.
+
+</Callout>
+
+הגדרת מרחב שמות רשת (network namespace), שם או נתיב.
+
+החל מ-sing-box 1.14.0, ניתן להשתמש גם ב-tag של [מרחב שמות רשת](/configuration/network-namespace/).
+יש להימנע מהפניה למרחב שמות רשת מסוג `unshare`.
+
+#### connect_timeout
+
+זמן תפוגת חיבור, בפורמט Duration של golang.
+
+מחרוזת משך זמן היא רצף עשוי-סימן של
+מספרים עשרוניים, כל אחד עם שבר אופציונלי וסיומת יחידה,
+כגון "300ms", "-1.5h" או "2h45m".
+יחידות הזמן התקינות הן "ns", "us" (או "µs"), "ms", "s", "m", "h".
+
+#### tcp_fast_open
+
+הפעלת TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+נדרש Go 1.21.
+
+</Callout>
+
+הפעלת TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+השבתת TCP keep alive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+ערך ברירת המחדל שונה מ-`10m` ל-`5m`.
+
+</Callout>
+
+תקופה ראשונית של TCP keep alive.
+
+כברירת מחדל נעשה שימוש ב-`5m`.
+
+#### tcp_keep_alive_interval
+
+מרווח TCP keep alive.
+
+כברירת מחדל נעשה שימוש ב-`75s`.
+
+#### udp_fragment
+
+הפעלת פיצול (fragmentation) של UDP.
+
+#### domain_resolver
+
+<Callout type="warn">
+
+פריטי כללי DNS מסוג `outbound` הוצאו משימוש ויוסרו ב-sing-box 1.14.0, ולכן פריט זה יידרש עבור Outbounds/Endpoints המשתמשים בשם דומיין בכתובת השרת החל מ-sing-box 1.14.0.
+
+</Callout>
+
+<Callout type="info">
+
+‏`domain_resolver` או `route.default_domain_resolver` הם אופציונליים כאשר מוגדר שרת DNS אחד בלבד.
+
+</Callout>
+
+הגדרת מפענח דומיינים לפתרון שמות דומיין.
+
+אפשרות זו משתמשת באותו פורמט כמו [פעולת כלל DNS מסוג route](/configuration/dns/rule_action/#route) ללא השדה `action`.
+
+הגדרת אפשרות זו ישירות למחרוזת שקולה להגדרת `server` בתוך אפשרות זו.
+
+| חיבורים יוצאים/נקודות קצה | דומיינים מושפעים                                   |
+|--------------------|----------------------------------------------------|
+| `direct`           | הדומיין בבקשה                                      |
+| אחרים              | הדומיין בכתובת השרת, דומיין שאילתת תצורת ה-ECH      |
+
+#### network_strategy
+
+<Callout type="info">
+
+נתמך בלקוחות גרפיים ב-Android ובפלטפורמות Apple בלבד כאשר `auto_detect_interface` מופעל.
+
+</Callout>
+
+אסטרטגיה לבחירת ממשקי רשת.
+
+ערכים זמינים:
+
+- `default` (ברירת מחדל): התחברות לרשת ברירת המחדל או לרשתות שצוינו ב-`network_type` בזו אחר זו.
+- `hybrid`: התחברות לכל הרשתות או לרשתות שצוינו ב-`network_type` במקביל.
+- `fallback`: התחברות לרשת ברירת המחדל או לרשתות המועדפות שצוינו ב-`network_type` במקביל, וניסיון רשתות חלופיות במקרה של אי-זמינות או זמן תפוגה.
+
+במצב fallback, כאשר ממשקים מועדפים נכשלים או מגיעים לזמן תפוגה,
+המערכת נכנסת למצב fast fallback למשך 15 שניות (התחברות לכל הרשתות המועדפות והחלופיות במקביל),
+ויוצאת מיד אם הרשתות המועדפות מתאוששות.
+
+מתנגש עם `bind_interface`, `inet4_bind_address` ו-`inet6_bind_address`.
+
+#### network_type
+
+<Callout type="info">
+
+נתמך בלקוחות גרפיים ב-Android ובפלטפורמות Apple בלבד כאשר `auto_detect_interface` מופעל.
+
+</Callout>
+
+סוגי רשת לשימוש בעת הפעלת אסטרטגיית הרשת `default` או `hybrid`, או
+סוגי רשת מועדפים בעת הפעלת אסטרטגיית הרשת `fallback`.
+
+ערכים זמינים: `wifi`, `cellular`, `ethernet`, `other`.
+
+כברירת מחדל נעשה שימוש ברשת ברירת המחדל של המכשיר.
+
+#### fallback_network_type
+
+<Callout type="info">
+
+נתמך בלקוחות גרפיים ב-Android ובפלטפורמות Apple בלבד כאשר `auto_detect_interface` מופעל.
+
+</Callout>
+
+סוגי רשת חלופיים כאשר הרשתות המועדפות אינן זמינות או מגיעות לזמן תפוגה בעת שימוש באסטרטגיית הרשת `fallback`.
+
+כברירת מחדל נעשה שימוש בכל שאר הרשתות מלבד המועדפות.
+
+#### fallback_delay
+
+<Callout type="info">
+
+נתמך בלקוחות גרפיים ב-Android ובפלטפורמות Apple בלבד כאשר `auto_detect_interface` מופעל.
+
+</Callout>
+
+משך הזמן להמתנה לפני יצירת חיבור RFC 6555 Fast Fallback.
+
+עבור `domain_strategy`, זהו משך הזמן להמתנה להצלחת החיבור לפני ההנחה
+ש-IPv4/IPv6 מוגדר שגוי ונסיגה לסוג הכתובות האחר.
+
+עבור `network_strategy`, זהו משך הזמן להמתנה להצלחת החיבור לפני נסיגה
+לממשקים אחרים.
+
+חל רק כאשר `domain_strategy` או `network_strategy` מוגדר.
+
+כברירת מחדל נעשה שימוש ב-`300ms`.
+
+#### domain_strategy
+
+<Callout type="error" title="הוצא משימוש ב-sing-box 1.12.0">
+
+‏`domain_strategy` הוצא משימוש ויוסר ב-sing-box 1.14.0, ראו [הגירה](/migration/#migrate-outbound-domain-strategy-option-to-domain-resolver).
+
+</Callout>
+
+ערכים זמינים: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+אם מוגדר, שם הדומיין המבוקש ייפתר ל-IP לפני ההתחברות.
+
+| חיבור יוצא | דומיינים מושפעים    |
+|----------|---------------------|
+| `direct` | הדומיין בבקשה       |
+| אחרים    | הדומיין בכתובת השרת |

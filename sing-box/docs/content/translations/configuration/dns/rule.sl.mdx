@@ -1,0 +1,841 @@
+---
+title: Pravilo DNS
+---
+
+<Callout type="info" title="Spremembe v različici sing-box 1.15.0">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="Spremembe v različici sing-box 1.14.0">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [preferred_by](#preferred_by)
+- ➕ [match_response](#match_response)
+- ⏳ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [response_rcode](#response_rcode)
+- ➕ [response_answer](#response_answer)
+- ➕ [response_ns](#response_ns)
+- ➕ [response_extra](#response_extra)
+- ➕ [package_name_regex](#package_name_regex)
+- ➕ [query_client_subnet](#query_client_subnet)
+- ➕ [query_dnssec](#query_dnssec)
+- ⚠️ [ip_version](#ip_version)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="Spremembe v različici sing-box 1.13.0">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="Spremembe v različici sing-box 1.12.0">
+
+- ➕ [ip_accept_any](#ip_accept_any)
+- ⏳ [outbound](#outbound)
+
+</Callout>
+
+<Callout type="info" title="Spremembe v različici sing-box 1.11.0">
+
+- ➕ [action](#action)
+- ⚠️ [server](#server)
+- ⚠️ [disable_cache](#disable_cache)
+- ⚠️ [rewrite_ttl](#rewrite_ttl)
+- ⚠️ [client_subnet](#client_subnet)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="Spremembe v različici sing-box 1.10.0">
+
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="Spremembe v različici sing-box 1.9.0">
+
+- ➕ [geoip](#geoip)
+- ➕ [ip_cidr](#ip_cidr)
+- ➕ [ip_is_private](#ip_is_private)
+- ➕ [client_subnet](#client_subnet)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+
+</Callout>
+
+<Callout type="info" title="Spremembe v različici sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### Struktura
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "query_type": [
+          "A",
+          "HTTPS",
+          32768
+        ],
+        "query_client_subnet": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "query_dnssec": false,
+        "network": "tcp",
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "preferred_by": [
+          "local",
+          "ts-dns"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        "rule_set_ip_cidr_match_source": false,
+        "match_response": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "ip_accept_any": false,
+        "response_rcode": "",
+        "response_answer": [],
+        "response_ns": [],
+        "response_extra": [],
+        "invert": false,
+        "outbound": [
+          "direct"
+        ],
+        "action": "route",
+        "server": "local",
+
+        // Zastarelo
+
+        "rule_set_ip_cidr_accept_empty": false,
+        "rule_set_ipcidr_match_source": false,
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ]
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "action": "route",
+        "server": "local"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+Oznako polja JSON [] lahko izpustite, kadar vsebina vsebuje samo en element
+
+</Callout>
+
+### Privzeta polja
+
+<Callout type="info">
+
+Privzeto pravilo uporablja naslednjo logiko ujemanja:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `ip_cidr` || `ip_is_private` || `ip_accept_any`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`druga polja`
+
+Kadar nabor pravil vsebuje samo eno privzeto pravilo brez `invert`, se njegova polja po zgornji logiki štejejo za združena z zunanjim pravilom; sicer se ujema kot `other field`; različni nabori pravil vedno ohranijo semantiko ALI.
+
+</Callout>
+
+#### inbound
+
+Oznake [vhodov](/configuration/inbound/).
+
+#### ip_version
+
+<Callout type="info" title="Spremembe v različici sing-box 1.14.0">
+
+To polje zdaj velja tudi, kadar se pravilo DNS ujema pri notranjem
+razreševanju domene, ki ne cilja na določen strežnik DNS, na primer pri
+dejanju pravila usmerjanja [`resolve`](/configuration/route/rule_action/#resolve) brez
+nastavljenega `server`. Glejte
+[Migracija](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Če nastavite to polje, pravilo DNS v isti konfiguraciji DNS ni združljivo
+s starimi polji filtra naslovov v pravilih DNS, staro
+možnostjo dejanja pravila DNS `strategy` in starim
+elementom pravila DNS `rule_set_ip_cidr_accept_empty`. Za kombiniranje s
+filtriranjem na podlagi naslovov uporabite dejanje [`evaluate`](/configuration/dns/rule_action/#evaluate)
+in [`match_response`](#match_response).
+
+</Callout>
+
+4 (poizvedba DNS A) ali 6 (poizvedba DNS AAAA).
+
+Če je prazno, ni omejeno.
+
+#### query_type
+
+<Callout type="info" title="Spremembe v različici sing-box 1.14.0">
+
+To polje zdaj velja tudi, kadar se pravilo DNS ujema pri notranjem
+razreševanju domene, ki ne cilja na določen strežnik DNS, na primer pri
+dejanju pravila usmerjanja [`resolve`](/configuration/route/rule_action/#resolve) brez
+nastavljenega `server`. Glejte
+[Migracija](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Če nastavite to polje, pravilo DNS v isti konfiguraciji DNS ni združljivo
+s starimi polji filtra naslovov v pravilih DNS, staro
+možnostjo dejanja pravila DNS `strategy` in starim
+elementom pravila DNS `rule_set_ip_cidr_accept_empty`. Za kombiniranje s
+filtriranjem na podlagi naslovov uporabite dejanje [`evaluate`](/configuration/dns/rule_action/#evaluate)
+in [`match_response`](#match_response).
+
+</Callout>
+
+Vrsta poizvedbe DNS. Vrednosti so lahko cela števila ali nizi z imeni vrst.
+
+#### query_client_subnet
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Ujemanje z dodatnim zapisom OPT `edns0-subnet` (EDNS Client Subnet) v poizvedbi.
+
+Navedena predpona se ujema, kadar ni bolj specifična od prejetega podomrežja odjemalca in vsebuje njegov naslov.
+
+Če je vrednost naslov IP namesto predpone, se samodejno doda `/32` ali `/128`.
+
+#### query_dnssec
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Ujemanje s poizvedbami z nastavljenim bitom DNSSEC OK (`DO`).
+
+#### network
+
+`tcp` ali `udp`.
+
+#### auth_user
+
+Uporabniško ime, podrobnosti so pri posameznem vhodu.
+
+#### protocol
+
+Zaznani protokol, podrobnosti so v [Zaznavanje](/configuration/route/sniff/).
+
+#### domain
+
+Ujemanje s celotno domeno.
+
+#### domain_suffix
+
+Ujemanje s pripono domene.
+
+#### domain_keyword
+
+Ujemanje z domeno po ključni besedi.
+
+#### domain_regex
+
+Ujemanje z domeno po regularnem izrazu.
+
+#### geosite
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.8.0">
+
+Geosite je opuščen in bo odstranjen v različici sing-box 1.12.0, glejte [Migracija](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+Ujemanje z geosite.
+
+#### source_geoip
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.8.0">
+
+GeoIP je opuščen in bo odstranjen v različici sing-box 1.12.0, glejte [Migracija](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Ujemanje z izvornim geoip.
+
+#### source_ip_cidr
+
+Ujemanje z izvornim IP CIDR.
+
+#### source_ip_is_private
+
+Ujemanje z nejavnim izvornim naslovom IP.
+
+#### source_port
+
+Ujemanje z izvornimi vrati.
+
+#### source_port_range
+
+Ujemanje z obsegom izvornih vrat.
+
+#### port
+
+Ujemanje z vrati.
+
+#### port_range
+
+Ujemanje z obsegom vrat.
+
+#### process_name
+
+<Callout type="info">
+
+Podprto samo v sistemih Linux, Windows in macOS.
+
+</Callout>
+
+Ujemanje z imenom procesa.
+
+#### process_path
+
+<Callout type="info">
+
+Podprto samo v sistemih Linux, Windows in macOS.
+
+</Callout>
+
+Ujemanje s potjo procesa.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Podprto samo v sistemih Linux, Windows in macOS.
+
+</Callout>
+
+Ujemanje s potjo procesa po regularnem izrazu.
+
+#### package_name
+
+Ujemanje z imenom paketa za Android.
+
+#### package_name_regex
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Ujemanje z imenom paketa za Android po regularnem izrazu.
+
+#### user
+
+<Callout type="info">
+
+Podprto samo v sistemu Linux.
+
+</Callout>
+
+Ujemanje z uporabniškim imenom.
+
+#### user_id
+
+<Callout type="info">
+
+Podprto samo v sistemu Linux.
+
+</Callout>
+
+Ujemanje z ID-jem uporabnika.
+
+#### clash_mode
+
+Ujemanje z načinom Clash.
+
+#### network_type
+
+<Callout type="info">
+
+Podprto samo v grafičnih odjemalcih za Android in platforme Apple.
+
+</Callout>
+
+Ujemanje z vrsto omrežja.
+
+Razpoložljive vrednosti: `wifi`, `cellular`, `ethernet` in `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Podprto samo v grafičnih odjemalcih za Android in platforme Apple.
+
+</Callout>
+
+Ujema se, če se omrežje šteje za omrežje z omejenim prenosom podatkov (v Androidu) ali za drago,
+na primer mobilno omrežje ali osebna dostopna točka (na platformah Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Podprto samo v grafičnih odjemalcih za platforme Apple.
+
+</Callout>
+
+Ujema se, če je omrežje v načinu nizke porabe podatkov.
+
+#### interface_address
+
+<Callout type="info">
+
+Podprto samo v sistemih Linux, Windows in macOS.
+
+</Callout>
+
+Ujemanje z naslovom vmesnika.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Podprto samo v grafičnih odjemalcih za Android in platforme Apple.
+
+</Callout>
+
+Ujemanje z naslovom omrežnega vmesnika (enake vrednosti kot `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Podprto samo v sistemih Linux, Windows in macOS.
+
+</Callout>
+
+Ujemanje z naslovom privzetega vmesnika.
+
+#### source_mac_address
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+<Callout type="info">
+
+Podprto samo v sistemih Linux in macOS ali v grafičnih odjemalcih za Android in macOS. Za nastavitev glejte [Razreševanje sosedov](/configuration/shared/neighbor/).
+
+</Callout>
+
+Ujemanje z naslovom MAC izvorne naprave.
+
+#### source_hostname
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+<Callout type="info">
+
+Podprto samo v sistemih Linux in macOS ali v grafičnih odjemalcih za Android in macOS. Za nastavitev glejte [Razreševanje sosedov](/configuration/shared/neighbor/).
+
+</Callout>
+
+Ujemanje z imenom gostitelja izvorne naprave iz zakupov DHCP.
+
+#### preferred_by
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Ujemanje s prednostnimi domenami navedenih strežnikov DNS.
+
+| Vrsta         | Ujemanje                                                                     |
+|---------------|------------------------------------------------------------------------------|
+| `hosts`       | Ujema vnaprej določene vnose in vnose v datotekah hosts                      |
+| `local`       | Ujema vnose hosts, gostitelje, razrešene prek sosedov, in lokalne domene mDNS |
+| `mdns`        | Ujema lokalne domene mDNS (`*.local.` in povratne cone IPv4/IPv6 link-local) |
+| `tailscale`   | Ujema gostitelje MagicDNS in pripone poti DNS                                |
+| `openvpn`     | Ujema split DNS in iskalne domene, ki jih potisne strežnik VPN               |
+| `openconnect` | Ujema split DNS in iskalne domene, ki jih potisne strežnik VPN               |
+| `ikev2`       | Ujema domene split DNS, ki jih potisne strežnik VPN                          |
+| `resolved`    | Ujema split DNS in iskalne domene iz povezav systemd-resolved                |
+
+#### dns_server_address
+
+<Callout type="info" title="Od različice sing-box 1.15.0" />
+
+Ujemanje z naslovi strežnikov navedenih strežnikov DNS.
+
+| Vrsta         | Ujemanje                                      |
+|---------------|-----------------------------------------------|
+| `local`       | Ujema sistemske strežnike DNS                 |
+| `dhcp`        | Ujema strežnike DNS iz DHCP                   |
+| `resolved`    | Ujema strežnike DNS iz povezav systemd-resolved |
+| `tailscale`   | Ujema razreševalnike DNS omrežja tailnet      |
+| `openvpn`     | Ujema strežnike DNS, ki jih potisne strežnik VPN |
+| `openconnect` | Ujema strežnike DNS, ki jih potisne strežnik VPN |
+| `ikev2`       | Ujema strežnike DNS, ki jih potisne strežnik VPN |
+
+#### dns_search_domain
+
+<Callout type="info" title="Od različice sing-box 1.15.0" />
+
+Ujemanje z iskalnimi domenami navedenih strežnikov DNS.
+
+| Vrsta         | Ujemanje                                         |
+|---------------|--------------------------------------------------|
+| `local`       | Ujema sistemske iskalne domene                   |
+| `dhcp`        | Ujema iskalne domene iz DHCP                     |
+| `resolved`    | Ujema iskalne domene iz povezav systemd-resolved |
+| `tailscale`   | Ujema iskalne domene omrežja tailnet             |
+| `openvpn`     | Ujema iskalne domene, ki jih potisne strežnik VPN |
+| `openconnect` | Ujema iskalne domene, ki jih potisne strežnik VPN |
+| `ikev2`       | Ujema domene split DNS, ki jih potisne strežnik VPN |
+
+#### wifi_ssid
+
+<Callout type="info">
+
+Podprto samo v grafičnih odjemalcih za Android in platforme Apple ali v sistemu Linux.
+
+</Callout>
+
+Ujemanje s SSID omrežja WiFi.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+Podprto samo v grafičnih odjemalcih za Android in platforme Apple ali v sistemu Linux.
+
+</Callout>
+
+Ujemanje z BSSID omrežja WiFi.
+
+#### rule_set
+
+Ujemanje z [naborom pravil](/configuration/route/#rule_set).
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.10.0">
+
+`rule_set_ipcidr_match_source` je preimenovano v `rule_set_ip_cidr_match_source` in bo odstranjeno v različici sing-box 1.11.0.
+
+</Callout>
+
+Elementi pravil `ip_cidr` v naborih pravil se ujemajo z izvornim naslovom IP.
+
+#### rule_set_ip_cidr_match_source
+
+Elementi pravil `ip_cidr` v naborih pravil se ujemajo z izvornim naslovom IP.
+
+#### match_response
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Omogoči ujemanje na podlagi odgovora. Če je omogočeno, se to pravilo ujema z ovrednotenim odgovorom
+(ki ga nastavi predhodno dejanje [`evaluate`](/configuration/dns/rule_action/#evaluate))
+namesto samo z izvirno poizvedbo.
+
+`true` ali `tag` dejanja `evaluate`: `true` se ujema z odgovorom zadnjega
+dejanja `evaluate` brez `tag`; oznaka se ujema z odgovorom dejanja `evaluate` s to oznako.
+
+Ovrednoteni odgovor lahko neposredno vrne tudi poznejše dejanje [`respond`](/configuration/dns/rule_action/#respond);
+v pravilu z oznako `match_response` dejanje `respond` vrne označeni odgovor.
+
+Zahtevano za polja ujemanja odgovora (`response_rcode`, `response_answer`, `response_ns`, `response_extra`).
+Zahtevano tudi za `ip_cidr`, `ip_is_private` in `ip_accept_any`, kadar se uporabljajo z `evaluate` ali s polji ujemanja odgovora.
+
+#### ip_accept_any
+
+Ujema se, kadar odgovor na poizvedbo DNS vsebuje vsaj en naslov.
+
+#### invert
+
+Obrne rezultat ujemanja.
+
+#### outbound
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.12.0">
+
+Elementi pravil `outbound` so opuščeni in bodo odstranjeni v različici sing-box 1.14.0, glejte [Migracija](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver). 
+
+</Callout>
+
+Ujemanje z izhodom.
+
+`any` lahko uporabite kot vrednost za ujemanje s katerim koli izhodom.
+
+#### action
+
+**Obvezno**
+
+Podrobnosti so v [Dejanja pravil DNS](/configuration/dns/rule_action/).
+
+#### server
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.11.0">
+
+Premaknjeno v [Dejanje pravila DNS](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### disable_cache
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.11.0">
+
+Premaknjeno v [Dejanje pravila DNS](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### rewrite_ttl
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.11.0">
+
+Premaknjeno v [Dejanje pravila DNS](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### client_subnet
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.11.0">
+
+Premaknjeno v [Dejanje pravila DNS](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+### Stara polja filtra naslovov [#legacy-address-filter-fields]
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.14.0">
+
+Stara polja filtra naslovov so opuščena in bodo odstranjena v različici sing-box 1.16.0,
+glejte [Migracija](/migration/#migrate-address-filter-fields-to-response-matching).
+
+</Callout>
+
+Učinkuje samo pri zahtevah za naslove (A/AAAA/HTTPS). Kadar se rezultati poizvedbe ne ujemajo z elementi pravila za filtriranje naslovov, se trenutno pravilo preskoči.
+
+<Callout type="info">
+
+Elementi `ip_cidr` v vključenih naborih pravil prav tako delujejo kot polje za filtriranje naslovov.
+
+</Callout>
+
+<Callout type="info">
+
+Za predpomnjenje rezultatov omogočite `experimental.cache_file.store_rdrc`.
+
+</Callout>
+
+#### geoip
+
+<Callout type="error" title="Odstranjeno v različici sing-box 1.12.0">
+
+GeoIP je opuščen v različici sing-box 1.8.0 in odstranjen v različici sing-box 1.12.0, glejte [Migracija](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Ujemanje GeoIP z odgovorom na poizvedbo.
+
+#### ip_cidr
+
+Ujemanje IP CIDR z odgovorom na poizvedbo.
+
+Kot staro polje filtra naslovov je opuščeno. Namesto tega ga uporabite z `match_response`,
+glejte [Migracija](/migration/#migrate-address-filter-fields-to-response-matching).
+
+#### ip_is_private
+
+Ujemanje zasebnega naslova IP z odgovorom na poizvedbo.
+
+Kot staro polje filtra naslovov je opuščeno. Namesto tega ga uporabite z `match_response`,
+glejte [Migracija](/migration/#migrate-address-filter-fields-to-response-matching).
+
+#### rule_set_ip_cidr_accept_empty
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.14.0">
+
+`rule_set_ip_cidr_accept_empty` je opuščeno in bo odstranjeno v različici sing-box 1.16.0,
+glejte [Migracija](/migration/#migrate-address-filter-fields-to-response-matching).
+
+</Callout>
+
+Pravila `ip_cidr` v naborih pravil sprejmejo prazen odgovor na poizvedbo.
+
+### Polja ujemanja odgovora
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Polja ujemanja za ovrednoteni odgovor. Zahtevajo, da je `match_response` nastavljeno na `true`,
+in predhodno pravilo z dejanjem [`evaluate`](/configuration/dns/rule_action/#evaluate), ki zapolni odgovor.
+
+Ta ovrednoteni odgovor lahko neposredno vrne tudi poznejše dejanje [`respond`](/configuration/dns/rule_action/#respond).
+
+#### response_rcode
+
+Ujemanje s kodo odgovora DNS.
+
+Sprejete vrednosti so enake kot pri [rcode vnaprej določenega dejanja](/configuration/dns/rule_action/#rcode).
+
+#### response_answer
+
+Ujemanje z zapisi odgovora DNS.
+
+Oblika zapisov je enaka kot pri [answer vnaprej določenega dejanja](/configuration/dns/rule_action/#answer).
+
+#### response_ns
+
+Ujemanje z zapisi imenskih strežnikov DNS.
+
+Oblika zapisov je enaka kot pri [ns vnaprej določenega dejanja](/configuration/dns/rule_action/#ns).
+
+#### response_extra
+
+Ujemanje z dodatnimi zapisi DNS.
+
+Oblika zapisov je enaka kot pri [extra vnaprej določenega dejanja](/configuration/dns/rule_action/#extra).
+
+### Logična polja
+
+#### type
+
+`logical`
+
+#### mode
+
+`and` ali `or`
+
+#### rules
+
+Vključena pravila.

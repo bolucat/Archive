@@ -1,0 +1,63 @@
+---
+title: VLESS
+---
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-in",
+
+  ... // فیلدهای Listen
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "flow": ""
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### فیلدهای Listen [#listen-fields]
+
+برای جزئیات، [فیلدهای Listen](/configuration/shared/listen/) را ببینید.
+
+### فیلدها [#fields]
+
+#### users
+
+**الزامی**
+
+کاربران VLESS.
+
+#### users.uuid
+
+**الزامی**
+
+شناسهٔ کاربر VLESS.
+
+#### users.flow
+
+زیرپروتکل VLESS.
+
+مقادیر مجاز:
+
+* `xtls-rprx-vision`
+
+#### tls
+
+پیکربندی TLS؛ [TLS](/configuration/shared/tls/#inbound) را ببینید.
+
+#### multiplex
+
+برای جزئیات، [Multiplex](/configuration/shared/multiplex/#inbound) را ببینید.
+
+#### transport
+
+پیکربندی V2Ray Transport؛ [V2Ray Transport](/configuration/shared/v2ray-transport/) را ببینید.

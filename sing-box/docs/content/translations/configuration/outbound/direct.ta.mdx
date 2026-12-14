@@ -1,0 +1,52 @@
+---
+title: Direct
+---
+
+<Callout type="info" title="sing-box 1.11.0 இல் மாற்றங்கள்">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+`direct` வெளிச்செல்லும் அமைப்பு கோரிக்கைகளை நேரடியாக அனுப்புகிறது.
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // டயல் புலங்கள்
+}
+```
+
+### புலங்கள் [#fields]
+
+#### override_address
+
+<Callout type="error" title="sing-box 1.11.0 இல் வழக்கொழிந்தது">
+
+இலக்கு மேலெழுதுதல் புலங்கள் sing-box 1.11.0 இல் வழக்கொழிந்தன, sing-box 1.13.0 இல் அகற்றப்படும்; [இடம்பெயர்வு](/migration/#migrate-destination-override-fields-to-route-options) ஐப் பார்க்கவும்.
+
+</Callout>
+
+இணைப்பின் இலக்கு முகவரியை மேலெழுது.
+
+#### override_port
+
+<Callout type="error" title="sing-box 1.11.0 இல் வழக்கொழிந்தது">
+
+இலக்கு மேலெழுதுதல் புலங்கள் sing-box 1.11.0 இல் வழக்கொழிந்தன, sing-box 1.13.0 இல் அகற்றப்படும்; [இடம்பெயர்வு](/migration/#migrate-destination-override-fields-to-route-options) ஐப் பார்க்கவும்.
+
+</Callout>
+
+இணைப்பின் இலக்கு போர்ட்டை மேலெழுது.
+
+### டயல் புலங்கள் [#dial-fields]
+
+விவரங்களுக்கு [டயல் புலங்கள்](/configuration/shared/dial/) ஐப் பார்க்கவும்.

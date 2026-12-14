@@ -1,0 +1,60 @@
+---
+title: ShadowTLS
+---
+
+### Štruktúra [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "tls": {},
+
+  ... // Polia vytáčania
+}
+```
+
+### Polia [#fields]
+
+#### server
+
+**Povinné**
+
+Adresa servera.
+
+#### server_port
+
+**Povinné**
+
+Port servera.
+
+#### version
+
+Verzia protokolu ShadowTLS.
+
+| Hodnota | Verzia protokolu |
+|---------------|-----------------------------------------------------------------------------------------|
+| `1` (predvolené) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2`           | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3`           | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+Nastaví heslo.
+
+Dostupné iba v protokole ShadowTLS v2/v3.
+
+#### tls
+
+**Povinné**
+
+Konfigurácia TLS, pozrite [TLS](/configuration/shared/tls/#outbound).
+
+### Polia vytáčania [#dial-fields]
+
+Podrobnosti sú uvedené v časti [Polia vytáčania](/configuration/shared/dial/).

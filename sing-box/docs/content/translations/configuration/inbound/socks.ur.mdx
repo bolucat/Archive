@@ -1,0 +1,35 @@
+---
+title: SOCKS
+---
+
+`socks` ان باؤنڈ ایک socks4، socks4a، socks5 سرور ہے۔
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-in",
+
+  ... // لسن فیلڈز
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ]
+}
+```
+
+### لسن فیلڈز [#listen-fields]
+
+تفصیلات کے لیے [لسن فیلڈز](/configuration/shared/listen/) دیکھیں۔
+
+### فیلڈز [#fields]
+
+#### users
+
+SOCKS صارفین۔
+
+خالی ہونے پر کسی توثیق کی ضرورت نہیں۔

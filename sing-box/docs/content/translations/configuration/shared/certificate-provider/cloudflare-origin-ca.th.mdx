@@ -1,0 +1,80 @@
+---
+title: Cloudflare Origin CA
+---
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "type": "cloudflare-origin-ca",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "api_token": "",
+  "origin_ca_key": "",
+  "request_type": "",
+  "requested_validity": 0,
+  "http_client": "" // หรือ {}
+}
+```
+
+### ฟิลด์ [#fields]
+
+#### domain
+
+**จำเป็น**
+
+รายการชื่อโดเมนหรือชื่อโดเมนแบบ wildcard ที่ต้องการรวมไว้ในใบรับรอง
+
+#### data_directory
+
+ไดเรกทอรีรากที่ใช้จัดเก็บใบรับรองที่ออกให้ คีย์ส่วนตัว และเมตาดาตา
+
+หากว่างเปล่า sing-box จะใช้ไดเรกทอรีข้อมูลเริ่มต้นเดียวกับผู้ให้บริการใบรับรอง ACME:
+`$XDG_DATA_HOME/certmagic` หรือ `$HOME/.local/share/certmagic`
+
+#### api_token
+
+โทเคน API ของ Cloudflare ที่ใช้สร้างใบรับรอง
+
+รับหรือสร้างได้ที่ [Cloudflare Dashboard > My Profile > API Tokens](https://dash.cloudflare.com/profile/api-tokens)
+
+ต้องมีสิทธิ์ `Zone / SSL and Certificates / Edit`
+
+ขัดแย้งกับ `origin_ca_key`
+
+#### origin_ca_key
+
+Cloudflare Origin CA Key
+
+รับได้ที่ [Cloudflare Dashboard > My Profile > API Tokens > API Keys > Origin CA Key](https://dash.cloudflare.com/profile/api-tokens)
+
+ขัดแย้งกับ `api_token`
+
+#### request_type
+
+ประเภทลายเซ็นที่ต้องการขอจาก Cloudflare
+
+| ค่า                  | ประเภท      |
+|----------------------|-------------|
+| `origin-rsa`         | RSA         |
+| `origin-ecc`         | ECDSA P-256 |
+
+จะใช้ `origin-rsa` หากว่างเปล่า
+
+#### requested_validity
+
+อายุการใช้งานของใบรับรองที่ขอเป็นจำนวนวัน
+
+ค่าที่ใช้ได้: `7`, `30`, `90`, `365`, `730`, `1095`, `5475`
+
+จะใช้ `5475` วัน (15 ปี) หากว่างเปล่า
+
+#### http_client
+
+ไคลเอนต์ HTTP สำหรับคำขอ HTTP ทั้งหมดของผู้ให้บริการ
+
+ดูรายละเอียดที่[ไคลเอนต์ HTTP](/configuration/shared/http-client/)

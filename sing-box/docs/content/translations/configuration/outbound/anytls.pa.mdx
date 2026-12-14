@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // ਡਾਇਲ ਫ਼ੀਲਡ
+}
+```
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### server
+
+**ਲੋੜੀਂਦਾ**
+
+ਸਰਵਰ ਦਾ ਪਤਾ।
+
+#### server_port
+
+**ਲੋੜੀਂਦਾ**
+
+ਸਰਵਰ ਦਾ ਪੋਰਟ।
+
+#### password
+
+**ਲੋੜੀਂਦਾ**
+
+AnyTLS ਪਾਸਵਰਡ।
+
+#### idle_session_check_interval
+
+ਵਿਹਲੇ ਸੈਸ਼ਨਾਂ ਦੀ ਜਾਂਚ ਕਰਨ ਦਾ ਅੰਤਰਾਲ। ਡਿਫ਼ੌਲਟ: 30s।
+
+#### idle_session_timeout
+
+ਜਾਂਚ ਵਿੱਚ, ਉਹ ਸੈਸ਼ਨ ਬੰਦ ਕਰੋ ਜੋ ਇਸ ਤੋਂ ਵੱਧ ਸਮੇਂ ਤੋਂ ਵਿਹਲੇ ਹਨ। ਡਿਫ਼ੌਲਟ: 30s।
+
+#### min_idle_session
+
+ਜਾਂਚ ਵਿੱਚ, ਘੱਟੋ-ਘੱਟ ਪਹਿਲੇ `n` ਵਿਹਲੇ ਸੈਸ਼ਨ ਖੁੱਲ੍ਹੇ ਰੱਖੇ ਜਾਂਦੇ ਹਨ। ਡਿਫ਼ੌਲਟ ਮੁੱਲ: `n`=0
+
+#### client_metadata
+
+[AnyTLS ਕਲਾਇੰਟ ਮੈਟਾਡੇਟਾ](/manual/misc/anytls-client-metadata/) ਦੇਖੋ।
+
+#### tls
+
+**ਲੋੜੀਂਦਾ**
+
+TLS ਸੰਰਚਨਾ, [TLS](/configuration/shared/tls/#outbound) ਦੇਖੋ।
+
+### ਡਾਇਲ ਫ਼ੀਲਡ [#dial-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [ਡਾਇਲ ਫ਼ੀਲਡ](/configuration/shared/dial/) ਦੇਖੋ।

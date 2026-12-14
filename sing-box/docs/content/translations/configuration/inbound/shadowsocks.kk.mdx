@@ -1,0 +1,100 @@
+---
+title: Shadowsocks
+---
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "shadowsocks",
+  "tag": "ss-in",
+
+  ... // Listen өрістері
+
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "managed": false,
+  "multiplex": {}
+}
+```
+
+### Көп пайдаланушылы құрылым [#multi-user-structure]
+
+```json
+{
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "users": [
+    {
+      "name": "sekai",
+      "password": "PCD2Z4o12bKUoFa3cC97Hw=="
+    }
+  ],
+  "multiplex": {}
+}
+```
+
+### Ретрансляция құрылымы [#relay-structure]
+
+```json
+{
+  "type": "shadowsocks",
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "destinations": [
+    {
+      "name": "test",
+      "server": "example.com",
+      "server_port": 8080,
+      "password": "PCD2Z4o12bKUoFa3cC97Hw=="
+    }
+  ],
+  "multiplex": {}
+}
+```
+
+### Listen өрістері [#listen-fields]
+
+Толығырақ: [Listen өрістері](/configuration/shared/listen/).
+
+### Өрістер [#fields]
+
+#### network
+
+Тыңдау желісі: `tcp` немесе `udp`.
+
+Бос болса, екеуі де тыңдалады.
+
+#### method
+
+**Міндетті**
+
+| Әдіс                          | Кілт ұзындығы |
+|-------------------------------|---------------|
+| 2022-blake3-aes-128-gcm       | 16            |
+| 2022-blake3-aes-256-gcm       | 32            |
+| 2022-blake3-chacha20-poly1305 | 32            |
+| none                          | /             |
+| aes-128-gcm                   | /             |
+| aes-192-gcm                   | /             |
+| aes-256-gcm                   | /             |
+| chacha20-ietf-poly1305        | /             |
+| xchacha20-ietf-poly1305       | /             |
+
+#### password
+
+**Міндетті**
+
+| Әдіс             | Құпиясөз пішімі                                  |
+|------------------|--------------------------------------------------|
+| none             | /                                                |
+| 2022 әдістері    | `sing-box generate rand --base64 <Кілт ұзындығы>` |
+| басқа әдістер    | кез келген жол                                   |
+
+#### managed
+
+Әдепкі бойынша `false`. Кіріс қосылым динамикалық пайдаланушылар үшін [SSM API](/configuration/service/ssm-api/) арқылы басқарылса, мұны қосыңыз.
+
+#### multiplex
+
+Толығырақ: [Multiplex](/configuration/shared/multiplex/#inbound).

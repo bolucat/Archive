@@ -1,0 +1,201 @@
+---
+title: Trojan
+---
+
+A Trojan a leggyakrabban használt kínai fejlesztésű TLS-proxy. Különböző kombinációkban használható.
+
+| Protokoll- és megvalósítás-kombináció | Specifikáció                                                         | Ellenáll a passzív észlelésnek | Ellenáll az aktív szondázásnak |
+|---------------------------------------|----------------------------------------------------------------------|--------------------------------|--------------------------------|
+| Eredeti megvalósítás / trojan-gfw                   | [trojan-gfw.github.io](https://trojan-gfw.github.io/trojan/protocol) | ✅          | ✅      |
+| Alap Go megvalósítás                  | /                                                                    | ⚠️          | ✅      |
+| V2Ray privát átvitellel               | Nincs hivatalos definíció                                            | ⚠️          | ⚠️      |
+| Engedélyezett uTLS-sel                | Nincs hivatalos definíció                                            | ❓           | ✅      |
+
+## Jelszógenerátor [#password-generator]
+
+<PasswordGenerator />
+
+## Szerverpélda [#server-example]
+
+<Tabs items={["Helyi tanúsítvánnyal", "ACME használatával", "ACME és Cloudflare API használatával"]}>
+<Tab value="Helyi tanúsítvánnyal">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME használatával">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME és Cloudflare API használatával">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Klienspélda [#client-example]
+
+<Tabs items={["Érvényes tanúsítvánnyal", "Önaláírt tanúsítvánnyal", "Tanúsítvány-ellenőrzés mellőzése"]}>
+<Tab value="Érvényes tanúsítvánnyal">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Önaláírt tanúsítvánnyal">
+
+<Callout type="info" title="Tipp">
+
+Használja a `sing-box merge` parancsot a konfiguráció és a tanúsítvány egyetlen fájlba való egyesítéséhez.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Tanúsítvány-ellenőrzés mellőzése">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

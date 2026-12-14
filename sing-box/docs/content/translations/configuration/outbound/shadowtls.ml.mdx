@@ -1,0 +1,60 @@
+---
+title: ShadowTLS
+---
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "tls": {},
+
+  ... // ഡയൽ ഫീൽഡുകൾ
+}
+```
+
+### ഫീൽഡുകൾ [#fields]
+
+#### server
+
+**ആവശ്യമാണ്**
+
+സെർവർ വിലാസം.
+
+#### server_port
+
+**ആവശ്യമാണ്**
+
+സെർവർ പോർട്ട്.
+
+#### version
+
+ShadowTLS പ്രോട്ടോക്കോൾ പതിപ്പ്.
+
+| മൂല്യം | പ്രോട്ടോക്കോൾ പതിപ്പ് |
+|---|---|
+| `1` (ഡിഫോൾട്ട്) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2` | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3` | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+പാസ്‌വേഡ് സജ്ജീകരിക്കുക.
+
+ShadowTLS v2/v3 പ്രോട്ടോക്കോളിൽ മാത്രം ലഭ്യം.
+
+#### tls
+
+**ആവശ്യമാണ്**
+
+TLS കോൺഫിഗറേഷൻ, [TLS](/configuration/shared/tls/#outbound) കാണുക.
+
+### ഡയൽ ഫീൽഡുകൾ [#dial-fields]
+
+വിശദാംശങ്ങൾക്ക് [ഡയൽ ഫീൽഡുകൾ](/configuration/shared/dial/) കാണുക.

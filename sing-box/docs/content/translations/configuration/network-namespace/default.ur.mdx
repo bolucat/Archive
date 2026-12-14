@@ -1,0 +1,29 @@
+---
+title: ڈیفالٹ
+---
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+کسی موجودہ نیٹ ورک نیم اسپیس سے منسلک ہوں۔
+
+### ساخت [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "default", // اختیاری
+      "tag": "",
+      "path": ""
+    }
+  ]
+}
+```
+
+### فیلڈز [#fields]
+
+#### path
+
+**لازمی**
+
+نیٹ ورک نیم اسپیس کا نام یا پاتھ، مثال کے طور پر `sing` یا `/run/netns/sing`۔

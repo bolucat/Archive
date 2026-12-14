@@ -1,0 +1,627 @@
+---
+title: روٹ اصول
+---
+
+<Callout type="info" title="sing-box 1.15.0 میں تبدیلیاں">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 میں تبدیلیاں">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [package_name_regex](#package_name_regex)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 میں تبدیلیاں">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+- ➕ [preferred_by](#preferred_by)
+- ⚠️ [network](#network)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 میں تبدیلیاں">
+
+- ➕ [action](#action)
+- ⚠️ [outbound](#outbound)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 میں تبدیلیاں">
+
+- ➕ [client](#client)
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 میں تبدیلیاں">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ➕ [ip_is_private](#ip_is_private)
+- ⏳ [source_geoip](#source_geoip)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### ساخت [#structure]
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "network": [
+          "tcp"
+        ],
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "client": [
+          "chromium",
+          "safari",
+          "firefox",
+          "quic-go"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "preferred_by": [
+          "tailscale",
+          "wireguard"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        // متروک
+        "rule_set_ipcidr_match_source": false,
+        "rule_set_ip_cidr_match_source": false,
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+جب مواد صرف ایک آئٹم ہو تو آپ JSON Array [] ٹیگ کو نظر انداز کر سکتے ہیں
+
+</Callout>
+
+### ڈیفالٹ فیلڈز [#default-fields]
+
+<Callout type="info">
+
+ڈیفالٹ اصول درج ذیل میچنگ منطق استعمال کرتا ہے:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `geoip` || `ip_cidr` || `ip_is_private`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`دیگر فیلڈز`
+
+جب کسی رول سیٹ میں بغیر `invert` کے صرف ایک ڈیفالٹ اصول ہو تو اس کے فیلڈز کو مذکورہ منطق کے مطابق بیرونی اصول میں ضم شدہ سمجھا جاتا ہے؛ بصورت دیگر اسے `دیگر فیلڈ` کے طور پر میچ کیا جاتا ہے؛ مختلف رول سیٹس ہمیشہ OR معانی برقرار رکھتے ہیں۔
+
+</Callout>
+
+#### inbound
+
+[ان باؤنڈ](/configuration/inbound/) کے ٹیگز۔
+
+#### ip_version
+
+4 یا 6۔
+
+خالی ہونے پر لامحدود۔
+
+#### auth_user
+
+توثیق شدہ صارف نام سے مماثلت چیک کرتا ہے۔ تفصیلات کے لیے ہر ان باؤنڈ کی وضاحت دیکھیں۔
+
+#### protocol
+
+اسنف کیا گیا پروٹوکول، تفصیلات کے لیے [پروٹوکول اسنف](/configuration/route/sniff/) دیکھیں۔
+
+#### client
+
+اسنف کی گئی کلائنٹ قسم، تفصیلات کے لیے [پروٹوکول اسنف](/configuration/route/sniff/) دیکھیں۔
+
+#### network
+
+<Callout type="info" title="sing-box 1.13.0 میں تبدیلیاں">
+
+آپ نئے `icmp` نیٹ ورک کے ذریعے ICMP ایکو (پنگ) درخواستوں کو میچ کر سکتے ہیں۔
+
+ایسا ٹریفک `TUN`، `WireGuard` اور `Tailscale` ان باؤنڈز سے پیدا ہوتا ہے اور `Direct`، `WireGuard` اور `Tailscale` آؤٹ باؤنڈز کی طرف روٹ کیا جا سکتا ہے۔
+
+</Callout>
+
+نیٹ ورک کی قسم میچ کریں۔
+
+`tcp`، `udp` یا `icmp`۔
+
+#### domain
+
+مکمل ڈومین میچ کریں۔
+
+#### domain_suffix
+
+ڈومین لاحقہ میچ کریں۔
+
+#### domain_keyword
+
+کلیدی لفظ استعمال کرتے ہوئے ڈومین میچ کریں۔
+
+#### domain_regex
+
+ریگولر ایکسپریشن استعمال کرتے ہوئے ڈومین میچ کریں۔
+
+#### geosite
+
+<Callout type="error" title="sing-box 1.8.0 میں فرسودہ">
+
+Geosite فرسودہ ہو چکا ہے اور sing-box 1.12.0 میں ہٹا دیا جائے گا، [منتقلی](/migration/#migrate-geosite-to-rule-sets) دیکھیں۔
+
+</Callout>
+
+geosite میچ کریں۔
+
+#### source_geoip
+
+<Callout type="error" title="sing-box 1.8.0 میں فرسودہ">
+
+GeoIP فرسودہ ہو چکا ہے اور sing-box 1.12.0 میں ہٹا دیا جائے گا، [منتقلی](/migration/#migrate-geoip-to-rule-sets) دیکھیں۔
+
+</Callout>
+
+ماخذ geoip میچ کریں۔
+
+#### geoip
+
+<Callout type="error" title="sing-box 1.8.0 میں فرسودہ">
+
+GeoIP فرسودہ ہو چکا ہے اور sing-box 1.12.0 میں ہٹا دیا جائے گا، [منتقلی](/migration/#migrate-geoip-to-rule-sets) دیکھیں۔
+
+</Callout>
+
+geoip میچ کریں۔
+
+#### source_ip_cidr
+
+ماخذ IP CIDR میچ کریں۔
+
+#### ip_is_private
+
+غیر عوامی IP میچ کریں۔
+
+#### ip_cidr
+
+IP CIDR میچ کریں۔
+
+#### source_ip_is_private
+
+غیر عوامی ماخذ IP میچ کریں۔
+
+#### source_port
+
+ماخذ پورٹ میچ کریں۔
+
+#### source_port_range
+
+ماخذ پورٹ رینج میچ کریں۔
+
+#### port
+
+پورٹ میچ کریں۔
+
+#### port_range
+
+پورٹ رینج میچ کریں۔
+
+#### process_name
+
+<Callout type="info">
+
+صرف Linux، Windows اور macOS پر حمایت یافتہ۔
+
+</Callout>
+
+پروسیس نام میچ کریں۔
+
+#### process_path
+
+<Callout type="info">
+
+صرف Linux، Windows اور macOS پر حمایت یافتہ۔
+
+</Callout>
+
+پروسیس پاتھ میچ کریں۔
+
+#### process_path_regex
+
+<Callout type="info">
+
+صرف Linux، Windows اور macOS پر حمایت یافتہ۔
+
+</Callout>
+
+ریگولر ایکسپریشن استعمال کرتے ہوئے پروسیس پاتھ میچ کریں۔
+
+#### package_name
+
+Android پیکیج نام میچ کریں۔
+
+#### package_name_regex
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+ریگولر ایکسپریشن استعمال کرتے ہوئے Android پیکیج نام میچ کریں۔
+
+#### user
+
+<Callout type="info">
+
+صرف Linux پر حمایت یافتہ۔
+
+</Callout>
+
+صارف نام میچ کریں۔
+
+#### user_id
+
+<Callout type="info">
+
+صرف Linux پر حمایت یافتہ۔
+
+</Callout>
+
+صارف id میچ کریں۔
+
+#### clash_mode
+
+Clash موڈ میچ کریں۔
+
+#### network_type
+
+<Callout type="info">
+
+صرف Android اور Apple پلیٹ فارمز پر گرافیکل کلائنٹس میں حمایت یافتہ۔
+
+</Callout>
+
+نیٹ ورک کی قسم میچ کریں۔
+
+دستیاب اقدار: `wifi`، `cellular`، `ethernet` اور `other`۔
+
+#### network_is_expensive
+
+<Callout type="info">
+
+صرف Android اور Apple پلیٹ فارمز پر گرافیکل کلائنٹس میں حمایت یافتہ۔
+
+</Callout>
+
+میچ کریں اگر نیٹ ورک کو میٹرڈ (Android پر) یا مہنگا سمجھا جائے،
+جیسے سیلولر یا ذاتی ہاٹ اسپاٹ (Apple پلیٹ فارمز پر)۔
+
+#### network_is_constrained
+
+<Callout type="info">
+
+صرف Apple پلیٹ فارمز پر گرافیکل کلائنٹس میں حمایت یافتہ۔
+
+</Callout>
+
+میچ کریں اگر نیٹ ورک لو ڈیٹا موڈ میں ہو۔
+
+#### interface_address
+
+<Callout type="info">
+
+صرف Linux، Windows اور macOS پر حمایت یافتہ۔
+
+</Callout>
+
+انٹرفیس پتہ میچ کریں۔
+
+#### network_interface_address
+
+<Callout type="info">
+
+صرف Android اور Apple پلیٹ فارمز پر گرافیکل کلائنٹس میں حمایت یافتہ۔
+
+</Callout>
+
+نیٹ ورک انٹرفیس (`network_type` جیسی اقدار) کے پتے سے میچ ہوتا ہے۔
+
+#### default_interface_address
+
+<Callout type="info">
+
+صرف Linux، Windows اور macOS پر حمایت یافتہ۔
+
+</Callout>
+
+ڈیفالٹ انٹرفیس پتہ میچ کریں۔
+
+#### wifi_ssid
+
+WiFi SSID میچ کریں۔
+
+تفصیلات کے لیے [Wi-Fi اسٹیٹ](/configuration/shared/wifi-state/) دیکھیں۔
+
+#### wifi_bssid
+
+WiFi BSSID میچ کریں۔
+
+تفصیلات کے لیے [Wi-Fi اسٹیٹ](/configuration/shared/wifi-state/) دیکھیں۔
+
+#### preferred_by
+
+متعین کردہ آؤٹ باؤنڈز کے ترجیحی روٹس میچ کریں۔
+
+| قسم            | میچ                                                |
+|-------------|----------------------------------------------------|
+| `tailscale`    | MagicDNS ڈومینز اور پیئرز کے مجاز IPs میچ کریں     |
+| `wireguard`    | پیئرز کے مجاز IPs میچ کریں                         |
+| `openvpn-client` | ٹنل روٹس، اسپلٹ DNS ڈومینز اور سرچ ڈومینز میچ کریں |
+| `openconnect` | ٹنل روٹس، اسپلٹ DNS ڈومینز اور سرچ ڈومینز میچ کریں |
+| `masque-client` | سرور کی جانب سے مشتہر کردہ روٹس میچ کریں |
+| `masque-server` | کلائنٹس کو تفویض کردہ پتے اور کلائنٹس کی جانب سے مشتہر کردہ روٹس میچ کریں |
+| `ikev2-client` | طے شدہ روٹس اور اسپلٹ DNS ڈومینز میچ کریں          |
+| `ikev2-server` | کلائنٹس کو تفویض کردہ پتے میچ کریں                 |
+| `bridge`       | مشین کے مقامی پتوں کے علاوہ تمام پتے میچ کریں، صرف [پری میچ](/configuration/shared/pre-match/) میں |
+
+#### dns_server_address
+
+<Callout type="info" title="sing-box 1.15.0 سے" />
+
+متعین کردہ DNS سرورز کے سرور پتے میچ کریں۔
+
+| قسم           | میچ                                           |
+|---------------|-----------------------------------------------|
+| `local`       | سسٹم DNS سرورز میچ کریں                       |
+| `dhcp`        | DHCP سے DNS سرورز میچ کریں                    |
+| `resolved`    | systemd-resolved لنکس سے DNS سرورز میچ کریں   |
+| `tailscale`   | tailnet کے DNS ریزالورز میچ کریں              |
+| `openvpn`     | VPN سرور کے پُش کردہ DNS سرورز میچ کریں       |
+| `openconnect` | VPN سرور کے پُش کردہ DNS سرورز میچ کریں       |
+| `ikev2`       | VPN سرور کے پُش کردہ DNS سرورز میچ کریں       |
+
+#### dns_search_domain
+
+<Callout type="info" title="sing-box 1.15.0 سے" />
+
+متعین کردہ DNS سرورز کے سرچ ڈومینز میچ کریں۔
+
+| قسم           | میچ                                              |
+|---------------|--------------------------------------------------|
+| `local`       | سسٹم سرچ ڈومینز میچ کریں                         |
+| `dhcp`        | DHCP سے سرچ ڈومینز میچ کریں                      |
+| `resolved`    | systemd-resolved لنکس سے سرچ ڈومینز میچ کریں     |
+| `tailscale`   | tailnet کے سرچ ڈومینز میچ کریں                   |
+| `openvpn`     | VPN سرور کے پُش کردہ سرچ ڈومینز میچ کریں         |
+| `openconnect` | VPN سرور کے پُش کردہ سرچ ڈومینز میچ کریں         |
+| `ikev2`       | VPN سرور کے پُش کردہ اسپلٹ DNS ڈومینز میچ کریں   |
+
+#### source_mac_address
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+<Callout type="info">
+
+صرف Linux، macOS یا Android اور macOS پر گرافیکل کلائنٹس میں حمایت یافتہ۔ سیٹ اپ کے لیے [نیبر ریزولوشن](/configuration/shared/neighbor/) دیکھیں۔
+
+</Callout>
+
+ماخذ ڈیوائس کا MAC پتہ میچ کریں۔
+
+#### source_hostname
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+<Callout type="info">
+
+صرف Linux، macOS یا Android اور macOS پر گرافیکل کلائنٹس میں حمایت یافتہ۔ سیٹ اپ کے لیے [نیبر ریزولوشن](/configuration/shared/neighbor/) دیکھیں۔
+
+</Callout>
+
+DHCP لیز سے ماخذ ڈیوائس کا ہوسٹ نام میچ کریں۔
+
+#### rule_set
+
+[رول سیٹ](/configuration/route/#rule_set) میچ کریں۔
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="sing-box 1.10.0 میں فرسودہ">
+
+`rule_set_ipcidr_match_source` کا نام بدل کر `rule_set_ip_cidr_match_source` کر دیا گیا ہے اور sing-box 1.11.0 میں ہٹا دیا جائے گا۔
+
+</Callout>
+
+رول سیٹس میں `ip_cidr` کو ماخذ IP سے میچ کروائیں۔
+
+#### rule_set_ip_cidr_match_source
+
+رول سیٹس میں `ip_cidr` کو ماخذ IP سے میچ کروائیں۔
+
+#### invert
+
+میچ کا نتیجہ الٹ دیں۔
+
+#### action
+
+**لازمی**
+
+تفصیلات کے لیے [اصول ایکشنز](/configuration/route/rule_action/) دیکھیں۔
+
+#### outbound
+
+<Callout type="error" title="sing-box 1.11.0 میں فرسودہ">
+
+[اصول ایکشن](/configuration/route/rule_action/#route) میں منتقل کیا گیا۔
+
+</Callout>
+
+### منطقی فیلڈز [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**لازمی**
+
+`and` یا `or`
+
+#### rules
+
+**لازمی**
+
+شامل اصول۔

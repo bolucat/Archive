@@ -1,0 +1,52 @@
+---
+title: Direct
+---
+
+<Callout type="info" title="Промени в sing-box 1.11.0">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+Изходящата връзка `direct` изпраща заявките директно.
+
+### Структура [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // Полета за свързване
+}
+```
+
+### Полета [#fields]
+
+#### override_address
+
+<Callout type="error" title="Остаряло в sing-box 1.11.0">
+
+Полетата за презаписване на местоназначението са остарели в sing-box 1.11.0 и ще бъдат премахнати в sing-box 1.13.0; вижте [Миграция](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Презаписва адреса на местоназначение на връзката.
+
+#### override_port
+
+<Callout type="error" title="Остаряло в sing-box 1.11.0">
+
+Полетата за презаписване на местоназначението са остарели в sing-box 1.11.0 и ще бъдат премахнати в sing-box 1.13.0; вижте [Миграция](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Презаписва порта на местоназначение на връзката.
+
+### Полета за свързване [#dial-fields]
+
+Вижте [Полета за свързване](/configuration/shared/dial/) за подробности.

@@ -1,0 +1,88 @@
+---
+title: Pre-potrivire
+---
+
+<Callout type="info" title="Modificări în sing-box 1.14.0">
+
+- ⚠️ [route](#route)
+- ➕ [sniff](#sniff)
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+
+</Callout>
+
+Pre-potrivirea (pre-match) reprezintă potrivirea regulilor care rulează înainte de stabilirea conexiunii.
+
+### Cum funcționează [#how-it-works]
+
+Când o intrare de nivel L3 (TUN, WireGuard sau Tailscale) primește o cerere de conexiune, conexiunea nu a fost încă stabilită:
+pentru conexiunile TCP nu sunt disponibile date ale conexiunii, iar pentru conexiunile UDP este disponibil doar primul pachet.
+În această etapă, sing-box rulează regulile de rutare în modul de pre-potrivire.
+
+Când o regulă potrivește o acțiune care necesită mai multe date ale conexiunii decât sunt disponibile, pre-potrivirea se oprește la acea regulă.
+
+### Acțiuni acceptate [#supported-actions]
+
+#### reject
+
+Respinge conexiunea cu TCP RST / ICMP unreachable.
+
+Consultați [reject](/configuration/route/rule_action/#reject) pentru detalii.
+
+#### route
+
+<Callout type="info" title="Modificări în sing-box 1.14.0">
+
+Începând cu sing-box 1.14.0, conexiunile TCP și UDP pot fi de asemenea redirecționate la nivel L3;
+anterior erau acceptate doar conexiunile ICMP.
+
+</Callout>
+
+Redirecționează conexiunile direct la nivel L3 către ieșirea specificată,
+fără a trece prin traducerea de la L3 la L4.
+
+Ținte acceptate:
+
+- Conexiuni ICMP: ieșiri Direct și Bridge și puncte finale WireGuard / Tailscale.
+- Conexiuni TCP și UDP: ieșiri Bridge și puncte finale WireGuard / Tailscale.
+
+Redirecționarea L3 se aplică și atunci când nicio regulă nu se potrivește, iar ieșirea implicită este o țintă
+acceptată; pentru grupurile de ieșiri, se utilizează ieșirea selectată curent.
+
+Destinațiile FakeIP necesită o acțiune `resolve` executată în pre-potrivire;
+în caz contrar, conexiunile vor fi respinse.
+
+Consultați [route](/configuration/route/rule_action/#route) pentru detalii.
+
+#### sniff
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Pentru conexiunile UDP, detectarea protocolului rulează pe primul pachet și potrivirea regulilor continuă cu metadatele detectate.
+
+Când detectoarele necesită mai multe date (cum ar fi un QUIC Client Hello fragmentat), pre-potrivirea se oprește la acea regulă.
+
+Pentru conexiunile TCP, pre-potrivirea se oprește întotdeauna la acea regulă.
+
+Consultați [sniff](/configuration/route/rule_action/#sniff) pentru detalii.
+
+#### bypass
+
+<Callout type="info">
+
+Acceptat doar pe Linux cu `auto_redirect` activat.
+
+</Callout>
+
+Ocolește sing-box și se conectează direct la nivelul nucleului.
+
+Dacă `outbound` nu este specificat, regula se potrivește doar în pre-potrivirea din `auto_redirect`
+și va fi omisă în alte contexte.
+
+În toate celelalte contexte, `bypass` cu `outbound` se comportă la fel ca acțiunea `route`.
+
+Consultați [bypass](/configuration/route/rule_action/#bypass) pentru detalii.

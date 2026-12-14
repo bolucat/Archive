@@ -1,0 +1,124 @@
+---
+title: TUIC
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "2DD61D93-75D8-4DA4-AC0E-6AECE7EAC365",
+  "password": "hello",
+  "congestion_control": "cubic",
+  "udp_relay_mode": "native",
+  "udp_over_stream": false,
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "network": "tcp",
+  "tls": {},
+
+  ... // Pole QUIC
+
+  ... // Pole vytáčení
+}
+```
+
+### Pole [#fields]
+
+#### server
+
+**Povinné**
+
+Adresa serveru.
+
+#### server_port
+
+**Povinné**
+
+Port serveru.
+
+#### uuid
+
+**Povinné**
+
+UUID uživatele TUIC
+
+#### password
+
+Heslo uživatele TUIC
+
+#### congestion_control
+
+Algoritmus řízení zahlcení QUIC
+
+Jeden z: `cubic`, `new_reno`, `bbr`
+
+Ve výchozím stavu se používá `cubic`.
+
+#### udp_relay_mode
+
+Režim přenosu paketů UDP
+
+| Režim | Popis |
+|:-------|:-------------------------------------------------------------------------|
+| native | nativní vlastnosti UDP |
+| quic   | bezztrátový přenos UDP pomocí proudů QUIC, přináší dodatečnou režii |
+
+Ve výchozím stavu se používá `native`.
+
+Koliduje s `udp_over_stream`.
+
+#### udp_over_stream
+
+Jde o port [protokolu UDP over TCP](/configuration/shared/udp-over-tcp/) pro TUIC, navržený tak, aby poskytoval režim přenosu UDP
+založený na proudech QUIC, který TUIC nenabízí. Protože jde o doplňkový protokol, musíte jako server použít sing-box nebo
+jiný program kompatibilní s tímto protokolem.
+
+Tento režim nemá v běžném scénáři proxy UDP žádný přínos a měl by se používat pouze pro přenos streamovaného provozu UDP
+(v podstatě proudů QUIC).
+
+Koliduje s `udp_relay_mode`.
+
+#### zero_rtt_handshake
+
+Povolí handshake spojení QUIC 0-RTT na straně klienta  
+Na výkon to nemá velký vliv, protože protokol je plně multiplexovaný  
+
+<Callout type="warn">
+
+Důrazně doporučujeme tuto volbu vypnout, protože je zranitelná vůči útokům přehráním.
+Viz [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones)
+
+</Callout>
+
+#### heartbeat
+
+Interval odesílání paketů heartbeat pro udržení spojení
+
+Ve výchozím stavu se používá `10s`.
+
+#### network
+
+Povolená síť
+
+Jedna z hodnot `tcp` `udp`.
+
+Ve výchozím stavu jsou povoleny obě.
+
+#### tls
+
+**Povinné**
+
+Konfigurace TLS, viz [TLS](/configuration/shared/tls/#outbound).
+
+### Pole QUIC [#quic-fields]
+
+Podrobnosti viz [Pole QUIC](/configuration/shared/quic/).
+
+### Pole vytáčení [#dial-fields]
+
+Podrobnosti viz [Pole vytáčení](/configuration/shared/dial/).

@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="sing-box 1.15.0 నుండి" />
+
+### నిర్మాణం
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### ఫీల్డ్‌లు
+
+#### endpoint
+
+**తప్పనిసరి**
+
+[IKEv2 Client ఎండ్‌పాయింట్](/configuration/endpoint/ikev2-client/) యొక్క ట్యాగ్.
+
+ప్రతి క్లయింట్ ఎండ్‌పాయింట్‌ను ఒకే ఒక IKEv2 DNS సర్వర్ మాత్రమే ఉపయోగించగలదు.
+
+DNS ప్రశ్నలు ఎండ్‌పాయింట్ ద్వారా IKEv2 సర్వర్ పుష్ చేసిన DNS సర్వర్‌లకు పంపబడతాయి. పుష్ చేయబడిన split DNS డొమైన్‌ల ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) కింద ఉన్న ప్రశ్నలు ఎల్లప్పుడూ వాటినే ఉపయోగిస్తాయి.
+
+పుష్ చేయబడిన DNS సెట్టింగ్‌లు ఆపరేటింగ్ సిస్టమ్‌లో ఇన్‌స్టాల్ చేయబడవు.
+
+#### accept_default_resolvers
+
+split DNS డొమైన్‌లు ఏవీ పుష్ చేయబడనప్పుడు పుష్ చేయబడిన DNS సర్వర్‌లను డిఫాల్ట్ రిసాల్వర్‌లుగా ఉపయోగించండి.
+
+లేకపోతే, పుష్ చేయబడిన split DNS డొమైన్‌ల వెలుపల ఉన్న ప్రశ్నలు `NXDOMAIN` ను తిరిగి ఇస్తాయి.
+
+#### accept_search_domain
+
+ప్రారంభించినప్పుడు, పుష్ చేయబడిన split DNS డొమైన్‌లు search domain లుగా కూడా ఉపయోగించబడతాయి: ఒకే-లేబుల్ ప్రశ్నలు (ఉదాహరణకు, `intranet`) ఒకటి పరిష్కరించబడే వరకు వాటిలో ప్రతిదానితో మళ్లీ ప్రయత్నించబడతాయి.
+
+ప్రతి విస్తరణ `NXDOMAIN` ను తిరిగి ఇస్తే, అసలు ఒకే-లేబుల్ ప్రశ్న సాధారణ డిఫాల్ట్-రిసాల్వర్ ప్రవర్తనను అనుసరిస్తుంది.
+
+### ఉదాహరణ
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

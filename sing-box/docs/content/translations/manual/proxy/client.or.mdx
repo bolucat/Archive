@@ -1,0 +1,517 @@
+---
+title: କ୍ଲାଏଣ୍ଟ
+---
+
+### ପରିଚୟ [#introduction]
+
+ଦୀର୍ଘ ସମୟ ଧରି, ଗ୍ରାଫିକାଲ୍ ଅପରେଟିଂ ସିଷ୍ଟମ୍ ପାଇଁ ପ୍ରକ୍ସି କ୍ଲାଏଣ୍ଟର ଆଧୁନିକ ବ୍ୟବହାର ଓ ନୀତିଗୁଡ଼ିକ
+ସ୍ପଷ୍ଟ ଭାବରେ ବର୍ଣ୍ଣନା କରାଯାଇ ନାହିଁ।
+ତଥାପି, ଆମେ ସେଗୁଡ଼ିକୁ ତିନି ଭାଗରେ ବିଭକ୍ତ କରିପାରିବା:
+ସିଷ୍ଟମ୍ ପ୍ରକ୍ସି, ଫାୟାରୱାଲ୍ ରିଡାଇରେକ୍ସନ୍ ଓ ଭର୍ଚୁଆଲ୍ ଇଣ୍ଟରଫେସ୍।
+
+### ସିଷ୍ଟମ୍ ପ୍ରକ୍ସି [#system-proxy]
+
+ପ୍ରାୟ ସମସ୍ତ ଗ୍ରାଫିକାଲ୍ ପରିବେଶ ସିଷ୍ଟମ୍-ସ୍ତରୀୟ ପ୍ରକ୍ସି ସମର୍ଥନ କରେ,
+ଯାହା ମୂଳତଃ ସାଧାରଣ HTTP ପ୍ରକ୍ସି ଏବଂ କେବଳ TCP ସମର୍ଥନ କରେ।
+
+| ଅପରେଟିଂ ସିଷ୍ଟମ୍ / ଡେସ୍କଟପ୍ ପରିବେଶ              | ସିଷ୍ଟମ୍ ପ୍ରକ୍ସି                              | ଆପ୍ଲିକେସନ୍ ସମର୍ଥନ  |
+|:---------------------------------------------|:--------------------------------------------|:--------------------|
+| Windows                                      | ✅                     | ✅    |
+| macOS                                        | ✅                     | ✅    |
+| GNOME/KDE                                    | ✅                     | ✅    |
+| Android                                      | ROOT କିମ୍ବା adb (ଅନୁମତି) ଆବଶ୍ୟକ              | ✅    |
+| Android/iOS (sing-box ଗ୍ରାଫିକାଲ୍ କ୍ଲାଏଣ୍ଟ ସହ) | `tun.platform.http_proxy` ମାଧ୍ୟମରେ           | ✅    |
+
+ସବୁଠାରୁ ଜଣାଶୁଣା ପ୍ରକ୍ସି ପଦ୍ଧତି ମଧ୍ୟରୁ ଗୋଟିଏ ହୋଇଥିଲେ ମଧ୍ୟ ଏହାର ଅନେକ ଅସୁବିଧା ରହିଛି:
+HTTP ଉପରେ ଆଧାରିତ ନ ଥିବା ଅନେକ TCP କ୍ଲାଏଣ୍ଟ ସିଷ୍ଟମ୍ ପ୍ରକ୍ସି ଯାଞ୍ଚ ଓ ବ୍ୟବହାର କରନ୍ତି ନାହିଁ।
+ଅଧିକନ୍ତୁ, UDP ଓ ICMP ଟ୍ରାଫିକ୍ ପ୍ରକ୍ସିକୁ ବାଇପାସ୍ କରିଥାଏ।
+
+<Mermaid chart={`flowchart LR
+    dns[DNS କ୍ୱେରି] -- HTTP ଅନୁରୋଧ କି? --> proxy[HTTP ପ୍ରକ୍ସି]
+    dns --> leak[ଲିକ୍]
+    tcp[TCP ସଂଯୋଗ] -- HTTP ଅନୁରୋଧ କି? --> proxy
+    tcp -- HTTP CONNECT ଯାଞ୍ଚ ଓ ବ୍ୟବହାର କରେ କି? --> proxy
+    tcp --> leak
+    udp[UDP ପ୍ୟାକେଟ୍] --> leak`} />
+
+### ଫାୟାରୱାଲ୍ ରିଡାଇରେକ୍ସନ୍ [#firewall-redirection]
+
+ଏହି ପ୍ରକାର ବ୍ୟବହାର ସାଧାରଣତଃ ଅପରେଟିଂ ସିଷ୍ଟମ୍ ଦ୍ୱାରା ପ୍ରଦତ୍ତ ଫାୟାରୱାଲ୍ କିମ୍ବା ହୁକ୍ ଇଣ୍ଟରଫେସ୍ ଉପରେ ନିର୍ଭର କରେ,
+ଯେପରିକି Windows ର WFP, Linux ର redirect, TProxy ଓ eBPF, ଏବଂ macOS ର pf।
+ଯଦିଓ ଏହା ହସ୍ତକ୍ଷେପମୂଳକ ଏବଂ କନଫିଗର୍ କରିବା କଷ୍ଟକର,
+ସଫ୍ଟୱେର୍ ଉପରେ ଏହା ଆରୋପ କରୁଥିବା କମ୍ ବୈଷୟିକ ଆବଶ୍ୟକତା ହେତୁ
+V2Ray ଭଳି ଅପେଶାଦାର ପ୍ରକ୍ସି ଓପନ୍-ସୋର୍ସ ପ୍ରୋଜେକ୍ଟ ସମ୍ପ୍ରଦାୟରେ ଏହା ଏବେ ମଧ୍ୟ ଲୋକପ୍ରିୟ।
+
+### ଭର୍ଚୁଆଲ୍ ଇଣ୍ଟରଫେସ୍ [#virtual-interface]
+
+ସମସ୍ତ L2/L3 ପ୍ରକ୍ସି (ପ୍ରକୃତ ଅର୍ଥରେ VPN, ଯେପରିକି OpenVPN, WireGuard) ଭର୍ଚୁଆଲ୍ ନେଟୱର୍କ ଇଣ୍ଟରଫେସ୍ ଉପରେ ଆଧାରିତ,
+ଯାହା Android, iOS ଭଳି ମୋବାଇଲ୍ ପ୍ଲାଟଫର୍ମରେ ସମସ୍ତ L4 ପ୍ରକ୍ସି VPN ଭାବରେ କାମ କରିବାର ଏକମାତ୍ର ଉପାୟ।
+
+sing-box ଟ୍ରାନ୍ସପାରେଣ୍ଟ ପ୍ରକ୍ସିଂ କରିବା ପାଇଁ ସବୁଠାରୁ ଯୁକ୍ତିଯୁକ୍ତ ପଦ୍ଧତି ଭାବରେ
+clash-premium ର TUN ଇନବାଉଣ୍ଡ (L3 ରୁ L4 ରୂପାନ୍ତରଣ) କୁ ଉତ୍ତରାଧିକାର ସୂତ୍ରେ ଗ୍ରହଣ ଓ ବିକାଶ କରିଛି।
+
+<Mermaid chart={`flowchart TB
+    packet[IP ପ୍ୟାକେଟ୍]
+    packet --> windows[Windows / macOS]
+    packet --> linux[Linux]
+    tun[TUN ଇଣ୍ଟରଫେସ୍]
+    windows -. ରୁଟ୍ .-> tun
+    linux -. iproute2 ରୁଟ୍/ନିୟମ .-> tun
+    tun --> stack[sing-tun TCP/IP ଷ୍ଟ୍ୟାକ୍]
+    assemble([L3 ରୁ L4 ଆସେମ୍ବଲ୍])
+    stack --> assemble
+    assemble --> conn[TCP ଓ UDP ସଂଯୋଗ]
+    conn --> router[sing-box ରାଉଟର୍]
+    router --> direct[ଡାଇରେକ୍ଟ ଆଉଟବାଉଣ୍ଡ]
+    router --> proxy[ପ୍ରକ୍ସି ଆଉଟବାଉଣ୍ଡ]
+    router -- DNS ହାଇଜ୍ୟାକ୍ --> dns_out[DNS ଆଉଟବାଉଣ୍ଡ]
+    dns_out --> dns_router[DNS ରାଉଟର୍]
+    dns_router --> router
+    direct --> adi([ଅଟୋ ଡିଟେକ୍ଟ ଇଣ୍ଟରଫେସ୍])
+    proxy --> adi
+    adi --> default[ସିଷ୍ଟମ୍‌ର ଡିଫଲ୍ଟ ନେଟୱର୍କ ଇଣ୍ଟରଫେସ୍]
+    default --> destination[ଗନ୍ତବ୍ୟ ସର୍ଭର]
+    default --> proxy_server[ପ୍ରକ୍ସି ସର୍ଭର]
+    proxy_server --> destination`} />
+
+## ଉଦାହରଣ [#examples]
+
+### ଚୀନ୍ ବ୍ୟବହାରକାରୀଙ୍କ ପାଇଁ ମୌଳିକ TUN ବ୍ୟବହାର [#basic-tun-usage-for-chinese-users]
+
+<Tabs items={["କେବଳ IPv4", "IPv4 ଓ IPv6", "FakeIP"]}>
+<Tab value="କେବଳ IPv4">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "udp",
+        "server": "223.5.5.5"
+      }
+    ],
+    "strategy": "ipv4_only"
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.19.0.1/30"],
+      "auto_route": true,
+      // "auto_redirect": true, // Linux ରେ
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    // ...
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "default_domain_resolver": "local",
+    "auto_detect_interface": true
+  }
+}
+```
+
+</Tab>
+<Tab value="IPv4 ଓ IPv6">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "udp",
+        "server": "223.5.5.5"
+      }
+    ]
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.19.0.1/30", "fdfe:dcba:9876::1/126"],
+      "auto_route": true,
+      // "auto_redirect": true, // Linux ରେ
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    // ...
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "default_domain_resolver": "local",
+    "auto_detect_interface": true
+  }
+}
+```
+
+</Tab>
+<Tab value="FakeIP">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "udp",
+        "server": "223.5.5.5"
+      },
+      {
+        "tag": "remote",
+        "type": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "remote"
+      }
+    ],
+    "independent_cache": true
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.19.0.1/30","fdfe:dcba:9876::1/126"],
+      "auto_route": true,
+      // "auto_redirect": true, // Linux ରେ
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    // ...
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "default_domain_resolver": "local",
+    "auto_detect_interface": true
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### ଚୀନ୍ ବ୍ୟବହାରକାରୀଙ୍କ ପାଇଁ ଟ୍ରାଫିକ୍ ବାଇପାସ୍ ବ୍ୟବହାର [#traffic-bypass-usage-for-chinese-users]
+
+<Tabs items={["DNS ନିୟମ", "ରୁଟ୍ ନିୟମ"]}>
+<Tab value="DNS ନିୟମ">
+
+<Tabs items={["DNS ଲିକ୍ ସହ", "DNS ଲିକ୍ ବିନା, କିନ୍ତୁ ଧୀର"]}>
+<Tab value="DNS ଲିକ୍ ସହ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "https",
+        "server": "223.5.5.5"
+      }
+    ],
+    "rules": [
+      {
+        "rule_set": "geosite-geolocation-cn",
+        "server": "local"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "rule_set": "geosite-geolocation-!cn",
+            "invert": true
+          },
+          {
+            "rule_set": "geoip-cn"
+          }
+        ],
+        "server": "local"
+      }
+    ]
+  },
+  "route": {
+    "default_domain_resolver": "local",
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-!cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-!cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    },
+    "clash_api": {
+      "default_mode": "Enhanced"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="DNS ଲିକ୍ ବିନା, କିନ୍ତୁ ଧୀର">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "local",
+        "type": "https",
+        "server": "223.5.5.5"
+      }
+    ],
+    "rules": [
+      {
+        "rule_set": "geosite-geolocation-cn",
+        "server": "local"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "rule_set": "geosite-geolocation-!cn",
+            "invert": true
+          },
+          {
+            "rule_set": "geoip-cn"
+          }
+        ],
+        "server": "google",
+        "client_subnet": "114.114.114.114/24" // ଚୀନ୍‌ର ଯେକୌଣସି କ୍ଲାଏଣ୍ଟର IP ଠିକଣା
+      }
+    ]
+  },
+  "route": {
+    "default_domain_resolver": "local",
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-!cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-!cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    },
+    "clash_api": {
+      "default_mode": "Enhanced"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="ରୁଟ୍ ନିୟମ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "protocol": "dns"
+          },
+          {
+            "port": 53
+          }
+        ],
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "port": 853
+          },
+          {
+            "network": "udp",
+            "port": 443
+          },
+          {
+            "protocol": "stun"
+          }
+        ],
+        "action": "reject"
+      },
+      {
+        "rule_set": "geosite-geolocation-cn",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "rule_set": "geoip-cn"
+          },
+          {
+            "rule_set": "geosite-geolocation-!cn",
+            "invert": true
+          }
+        ],
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "geosite-geolocation-!cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-!cn.srs"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

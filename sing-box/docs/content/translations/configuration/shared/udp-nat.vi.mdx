@@ -1,0 +1,69 @@
+---
+title: Trường UDP NAT
+---
+
+<Callout type="info" title="Thay đổi trong sing-box 1.14.0">
+
+- ➕ [udp_mapping](#udp_mapping)
+- ➕ [udp_filtering](#udp_filtering)
+- ➕ [udp_nat_max](#udp_nat_max)
+
+</Callout>
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "udp_timeout": "5m",
+  "udp_mapping": "endpoint_independent",
+  "udp_filtering": "endpoint_independent",
+  "udp_nat_max": 0
+}
+```
+
+### Các trường [#fields]
+
+#### udp_timeout
+
+Thời gian hết hạn UDP NAT.
+
+Mặc định sử dụng `5m`.
+
+#### udp_mapping
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Hành vi ánh xạ UDP NAT.
+
+| Giá trị                      | Hành vi                                                                            |
+|------------------------------|------------------------------------------------------------------------------------|
+| `endpoint_independent`       | Tái sử dụng cùng một ánh xạ cho cùng địa chỉ nguồn và cổng đối với mọi đích đến.   |
+| `address_dependent`          | Sử dụng một ánh xạ riêng cho mỗi địa chỉ đích.                                     |
+| `address_and_port_dependent` | Sử dụng một ánh xạ riêng cho mỗi địa chỉ đích và cổng đích.                        |
+
+Mặc định sử dụng `endpoint_independent`.
+
+#### udp_filtering
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Hành vi lọc UDP NAT.
+
+| Giá trị                      | Hành vi                                                                            |
+|------------------------------|------------------------------------------------------------------------------------|
+| `endpoint_independent`       | Chấp nhận gói tin từ bất kỳ điểm cuối từ xa nào.                                   |
+| `address_dependent`          | Chỉ chấp nhận gói tin từ các địa chỉ từ xa đã được gửi gói tin tới.                |
+| `address_and_port_dependent` | Chỉ chấp nhận gói tin từ các địa chỉ và cổng từ xa đã được gửi gói tin tới.        |
+
+Mặc định sử dụng `endpoint_independent`.
+
+#### udp_nat_max
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Số phiên UDP NAT tối đa.
+
+Khi đạt đến giới hạn, phiên ít được sử dụng gần đây nhất sẽ bị đóng.
+
+Khi không đặt hoặc đặt thành `0`, `4096` được sử dụng trên iOS. Trên các nền tảng khác, một giá trị từ `4096` đến `16384` được chọn dựa trên tổng bộ nhớ;
+nếu không thể phát hiện tổng bộ nhớ, mặc định sử dụng `16384`.

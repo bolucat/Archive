@@ -1,0 +1,295 @@
+---
+title: Field Dial
+---
+
+<Callout type="info" title="Perubahan di sing-box 1.14.0">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Perubahan di sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="Perubahan di sing-box 1.12.0">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Perubahan di sing-box 1.11.0">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // atau {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // Usang
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+Anda dapat mengabaikan tanda JSON Array `[]` apabila isinya hanya satu item.
+
+</Callout>
+
+### Field [#fields]
+
+#### detour
+
+Tag outbound upstream.
+
+Jika diaktifkan, semua field lainnya akan diabaikan.
+
+#### bind_interface
+
+Antarmuka jaringan tempat mengikat koneksi.
+
+#### inet4_bind_address
+
+Alamat IPv4 tempat mengikat koneksi.
+
+#### inet6_bind_address
+
+Alamat IPv6 tempat mengikat koneksi.
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+Hanya didukung di Linux.
+
+</Callout>
+
+Tidak mencadangkan port saat mengikat ke alamat sumber.
+
+Hal ini memungkinkan penggunaan ulang port sumber yang sama untuk beberapa koneksi selama 4-tuple lengkap (IP sumber, port sumber, IP tujuan, port tujuan) tetap unik.
+
+#### routing_mark
+
+<Callout type="info">
+
+Hanya didukung di Linux.
+
+</Callout>
+
+Mengatur tanda perutean netfilter.
+
+Bilangan bulat (misalnya `1234`) dan string heksadesimal (misalnya `"0x1234"`) didukung.
+
+#### reuse_addr
+
+Menggunakan kembali alamat listener.
+
+#### netns
+
+<Callout type="info">
+
+Hanya didukung di Linux.
+
+</Callout>
+
+Mengatur namespace jaringan, nama, atau jalurnya.
+
+Sejak sing-box 1.14.0, tag dari [namespace jaringan](/configuration/network-namespace/) juga dapat digunakan.
+Mereferensikan namespace jaringan `unshare` sebaiknya dihindari.
+
+#### connect_timeout
+
+Batas waktu koneksi, dalam format Duration Go.
+
+String durasi adalah urutan bilangan desimal yang mungkin bertanda,
+masing-masing dengan pecahan opsional dan akhiran satuan,
+seperti `"300ms"`, `"-1.5h"`, atau `"2h45m"`.
+Satuan waktu yang valid adalah `"ns"`, `"us"` (atau `"µs"`), `"ms"`, `"s"`, `"m"`, `"h"`.
+
+#### tcp_fast_open
+
+Mengaktifkan TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Memerlukan Go 1.21.
+
+</Callout>
+
+Mengaktifkan TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Menonaktifkan TCP keep-alive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Nilai default berubah dari `10m` menjadi `5m`.
+
+</Callout>
+
+Periode awal TCP keep-alive.
+
+`5m` akan digunakan secara default.
+
+#### tcp_keep_alive_interval
+
+Interval TCP keep-alive.
+
+`75s` akan digunakan secara default.
+
+#### udp_fragment
+
+Mengaktifkan fragmentasi UDP.
+
+#### domain_resolver
+
+<Callout type="warn">
+
+Item aturan DNS `outbound` sudah tidak lagi digunakan dan akan dihapus di sing-box 1.14.0, sehingga item ini wajib untuk outbound/endpoint yang menggunakan nama domain pada alamat server sejak sing-box 1.14.0.
+
+</Callout>
+
+<Callout type="info">
+
+`domain_resolver` atau `route.default_domain_resolver` bersifat opsional apabila hanya satu server DNS yang dikonfigurasi.
+
+</Callout>
+
+Mengatur resolver domain yang digunakan untuk me-resolve nama domain.
+
+Opsi ini menggunakan format yang sama dengan [aksi aturan DNS route](/configuration/dns/rule_action/#route) tanpa field `action`.
+
+Mengatur opsi ini secara langsung ke sebuah string setara dengan mengatur `server` pada opsi ini.
+
+| Koneksi keluar/endpoint | Domain yang terpengaruh                               |
+|-------------------|-------------------------------------------------------|
+| `direct`          | Domain dalam permintaan                               |
+| lainnya           | Domain pada alamat server, domain kueri konfigurasi ECH |
+
+#### network_strategy
+
+<Callout type="info">
+
+Hanya didukung pada klien grafis di Android dan platform Apple dengan `auto_detect_interface` diaktifkan.
+
+</Callout>
+
+Strategi untuk memilih antarmuka jaringan.
+
+Nilai yang tersedia:
+
+- `default` (bawaan): Terhubung ke jaringan default atau jaringan yang ditentukan di `network_type` secara berurutan.
+- `hybrid`: Terhubung ke semua jaringan atau jaringan yang ditentukan di `network_type` secara bersamaan.
+- `fallback`: Terhubung ke jaringan default atau jaringan pilihan yang ditentukan di `network_type` secara bersamaan, lalu mencoba jaringan cadangan saat tidak tersedia atau habis waktu tunggu.
+
+Untuk `fallback`, ketika antarmuka pilihan gagal atau habis waktu tunggu,
+sistem akan masuk ke status fallback cepat selama 15 detik (terhubung ke semua jaringan pilihan dan cadangan secara bersamaan),
+dan langsung keluar jika jaringan pilihan pulih.
+
+Bertentangan dengan `bind_interface`, `inet4_bind_address`, dan `inet6_bind_address`.
+
+#### network_type
+
+<Callout type="info">
+
+Hanya didukung pada klien grafis di Android dan platform Apple dengan `auto_detect_interface` diaktifkan.
+
+</Callout>
+
+Jenis jaringan yang digunakan saat memakai strategi jaringan `default` atau `hybrid`, atau
+jenis jaringan pilihan yang digunakan saat memakai strategi jaringan `fallback`.
+
+Nilai yang tersedia: `wifi`, `cellular`, `ethernet`, `other`.
+
+Jaringan default perangkat digunakan secara default.
+
+#### fallback_network_type
+
+<Callout type="info">
+
+Hanya didukung pada klien grafis di Android dan platform Apple dengan `auto_detect_interface` diaktifkan.
+
+</Callout>
+
+Jenis jaringan cadangan ketika jaringan pilihan tidak tersedia atau habis waktu tunggu saat menggunakan strategi jaringan `fallback`.
+
+Semua jaringan lain selain jaringan pilihan digunakan secara default.
+
+#### fallback_delay
+
+<Callout type="info">
+
+Hanya didukung pada klien grafis di Android dan platform Apple dengan `auto_detect_interface` diaktifkan.
+
+</Callout>
+
+Durasi waktu tunggu sebelum membuat koneksi RFC 6555 Fast Fallback.
+
+Untuk `domain_strategy`, ini adalah waktu tunggu agar koneksi berhasil sebelum menganggap
+bahwa IPv4/IPv6 salah konfigurasi dan beralih ke jenis alamat lain.
+
+Untuk `network_strategy`, ini adalah waktu tunggu agar koneksi berhasil sebelum beralih
+ke antarmuka lain.
+
+Hanya berlaku apabila `domain_strategy` atau `network_strategy` diatur.
+
+`300ms` digunakan secara default.
+
+#### domain_strategy
+
+<Callout type="error" title="Tidak lagi digunakan di sing-box 1.12.0">
+
+`domain_strategy` sudah tidak lagi digunakan dan akan dihapus di sing-box 1.14.0, lihat [Migrasi](/migration/#migrate-outbound-domain-strategy-option-to-domain-resolver).
+
+</Callout>
+
+Nilai yang tersedia: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Jika diatur, nama domain yang diminta akan di-resolve ke IP sebelum terhubung.
+
+| Koneksi keluar | Domain yang terpengaruh   |
+|----------|---------------------------|
+| `direct` | Domain dalam permintaan   |
+| lainnya  | Domain pada alamat server |

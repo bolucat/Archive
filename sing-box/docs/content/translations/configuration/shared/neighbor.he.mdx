@@ -1,0 +1,49 @@
+---
+title: פתרון שכנים (Neighbor Resolution)
+---
+
+התאמת התקני LAN לפי כתובת MAC ושם מארח באמצעות
+פריטי הכללים [`source_mac_address`](/configuration/route/rule/#source_mac_address) ו-
+[`source_hostname`](/configuration/route/rule/#source_hostname).
+
+פתרון שכנים מופעל אוטומטית כאשר פריטי כללים אלו קיימים
+או כאשר [שרת DNS מקומי](/configuration/dns/server/local/) מגדיר את
+[neighbor_domain](/configuration/dns/server/local/#neighbor_domain).
+ניתן להשתמש ב-[`route.find_neighbor`](/configuration/route/#find_neighbor) כדי לאלץ את הפעלתו לצורך רישום ביומן ללא כללים.
+
+## Linux
+
+פועל באופן ילידי. אין צורך בהגדרה מיוחדת.
+
+פתרון שמות מארחים דורש קובצי חכירת DHCP (‏DHCP lease),
+המזוהים אוטומטית משרתי DHCP נפוצים (dnsmasq, odhcpd, ISC dhcpd, Kea).
+ניתן להגדיר נתיבים מותאמים אישית באמצעות [`route.dhcp_lease_files`](/configuration/route/#dhcp_lease_files).
+
+## Android
+
+<Callout type="info">
+
+נתמך בלקוחות גרפיים בלבד.
+
+</Callout>
+
+דורש Android 11 ומעלה ו-ROOT.
+
+יש להשתמש ב-[VPNHotspot](https://github.com/Mygod/VPNHotspot) לשיתוף חיבור ה-VPN.
+תכונות מובנות ב-ROM כגון ״שימוש ב-VPN עבור מכשירים מחוברים״ יכולות לשתף VPN,
+אך אינן מסוגלות לספק מידע על כתובת MAC או שם מארח.
+
+יש להגדיר את **IP Masquerade Mode** ל-**None** בהגדרות VPNHotspot.
+
+נתמכים רק כללי route/DNS. נתיבי include/exclude של TUN אינם נתמכים.
+
+### נראות שם המארח [#hostname-visibility]
+
+שם המארח גלוי ב-sing-box רק אם הוא גלוי ב-VPNHotspot.
+עבור מכשירי Apple, יש לשנות את **כתובת Wi-Fi פרטית** מ-**מתחלפת** ל-**קבועה** בהגדרות ה-Wi-Fi
+של הרשת המחוברת. מכשירים שאינם של Apple גלויים תמיד.
+
+## macOS
+
+דורש את הגרסה העצמאית (הרחבת מערכת של macOS).
+גרסת App Store יכולה לשתף את ה-VPN כנקודה חמה אך אינה תומכת בקריאת כתובת MAC או שם מארח.

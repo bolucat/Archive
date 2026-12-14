@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+### 구조
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // 다이얼 필드
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+`*.local.` 및 IPv4/IPv6 링크 로컬 역방향 영역은 [로컬](/configuration/dns/server/local/) 서버에서도 확인됩니다.
+
+</Callout>
+
+### 필드
+
+#### interface
+
+mDNS 쿼리를 보낼 네트워크 인터페이스 이름 목록입니다.
+
+비어 있으면 활성화되어 있고 멀티캐스트를 지원하며 루프백이 아닌 모든 인터페이스가 사용됩니다.
+
+### 다이얼 필드
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/)를 참조하십시오.

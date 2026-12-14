@@ -1,0 +1,130 @@
+---
+title: Kompilacja ze źródeł
+---
+
+## Wymagania [#requirements]
+
+### sing-box 1.15
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9
+
+* Go 1.18.5 - 1.22.x
+* Go 1.20.0 - 1.22.x z włączonym tagiem `with_quic` lub `with_utls`
+
+## Prosta kompilacja [#simple-build]
+
+```bash
+make
+```
+
+Lub skompiluj i zainstaluj plik binarny w `$GOBIN`:
+
+```bash
+make install
+```
+
+## Niestandardowa kompilacja [#custom-build]
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+lub
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## Tagi kompilacji [#build-tags]
+
+| Tag kompilacji | Domyślnie włączony | Opis |
+|---|---|---|
+| `with_quic` | ✅ | Kompilacja z obsługą QUIC, zobacz [transporty DNS QUIC i HTTP3](/configuration/dns/server/), [połączenie przychodzące Naive](/configuration/inbound/naive/), [połączenie przychodzące Hysteria](/configuration/inbound/hysteria/), [połączenie wychodzące Hysteria](/configuration/outbound/hysteria/) oraz [Transport V2Ray#QUIC](/configuration/shared/v2ray-transport/#quic). |
+| `with_grpc` | ❌ | Kompilacja ze standardową obsługą gRPC, zobacz [Transport V2Ray#gRPC](/configuration/shared/v2ray-transport/#grpc). |
+| `with_dhcp` | ✅ | Kompilacja z obsługą DHCP, zobacz [transport DNS DHCP](/configuration/dns/server/). |
+| `with_wireguard` | ✅ | Kompilacja z obsługą WireGuard, zobacz [połączenie wychodzące WireGuard](/configuration/outbound/wireguard/). |
+| `with_ikev2` | ✅ | Kompilacja z obsługą IKEv2, zobacz [punkt końcowy klienta IKEv2](/configuration/endpoint/ikev2-client/), [punkt końcowy serwera IKEv2](/configuration/endpoint/ikev2-server/) oraz [serwer DNS IKEv2](/configuration/dns/server/ikev2/). |
+| `with_utls` | ✅ | Kompilacja z obsługą [uTLS](https://github.com/refraction-networking/utls) dla wychodzącego TLS, zobacz [TLS](/configuration/shared/tls/#utls). |
+| `with_acme` | ✅ | Kompilacja z obsługą wystawcy certyfikatów TLS ACME, zobacz [TLS](/configuration/shared/tls/). |
+| `with_clash_api` | ✅ | Kompilacja z obsługą Clash API, zobacz [Clash API](/configuration/experimental/clash-api/). |
+| `with_v2ray_api` | ❌ | Kompilacja z obsługą V2Ray API, zobacz [V2Ray API](/configuration/experimental/v2ray-api/). |
+| `with_gvisor` | ❌ | Kompilacja z obsługą gVisor, wymaganą przez przestarzałe [stosy TUN](/configuration/inbound/tun/#stack) `gvisor` / `mixed`. |
+| `with_embedded_tor` (wymaga CGO) | ❌ | Kompilacja z obsługą wbudowanego Tor, zobacz [połączenie wychodzące Tor](/configuration/outbound/tor/). |
+| `with_tailscale` | ✅ | Kompilacja z obsługą Tailscale, zobacz [punkt końcowy Tailscale](/configuration/endpoint/tailscale/). |
+| `with_naive_outbound` | ✅ | Kompilacja z obsługą połączenia wychodzącego NaiveProxy, zobacz [połączenie wychodzące NaiveProxy](/configuration/outbound/naive/). |
+| `with_cloudflared` | ✅ | Kompilacja z obsługą połączenia przychodzącego Cloudflare Tunnel, zobacz [połączenie przychodzące Cloudflared](/configuration/inbound/cloudflared/). |
+| `badlinkname` | ✅ | Włącza dostęp `go:linkname` do wewnętrznych funkcji biblioteki standardowej. |
+| `tfogo_checklinkname0` | ✅ | Oznacza, że kompilacja używa flagi linkera `-checklinkname=0`. Wymagany razem z `badlinkname`. |
+
+Nie zaleca się zmieniania domyślnej listy tagów kompilacji, chyba że naprawdę wiesz, co dodajesz.
+
+## Flagi linkera [#linker-flags]
+
+Flagi linkera wymagane dla oficjalnych kompilacji są utrzymywane w `release/LDFLAGS`. Kompilacje pochodne powinny używać tego pliku bez zmian.
+
+| Flaga | Opis |
+|---|---|
+| `-checklinkname=0` | Wymagana razem z tagiem kompilacji `badlinkname`. |
+
+## Dla opiekunów pakietów pochodnych [#for-downstream-packagers]
+
+Domyślne listy tagów kompilacji i flagi linkera są dostępne jako pliki w repozytorium, aby opiekunowie pakietów pochodnych mogli się do nich bezpośrednio odwoływać:
+
+| Plik | Opis |
+|------|------|
+| `release/DEFAULT_BUILD_TAGS` | Domyślne dla Linuksa (popularne architektury), Darwin i Androida. |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | Domyślne dla Windows (zawiera `with_purego`). |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | Domyślne dla pozostałych platform (bez `with_naive_outbound`). |
+| `release/LDFLAGS` | Wymagane flagi linkera (zobacz wyżej). |
+
+## with_naive_outbound
+
+Połączenie wychodzące NaiveProxy wymaga specjalnej konfiguracji kompilacji w zależności od platformy docelowej.
+
+### Obsługiwane platformy [#supported-platforms]
+
+| Platforma | Architektury | Tryb | Wymagania |
+|---|---|---|---|
+| Linux | amd64, arm64 | purego | Brak (biblioteka dołączona do oficjalnych wydań) |
+| Linux | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO | Toolchain Chromium, glibc >= 2.31 (loong64: >= 2.36) w czasie działania |
+| Linux (musl) | 386, amd64, arm, arm64, mipsle, riscv64, loong64 | CGO | Toolchain Chromium |
+| Windows | amd64, arm64 | purego | Brak (biblioteka dołączona do oficjalnych wydań) |
+| Platformy Apple | * | CGO | Xcode |
+| Android | * | CGO | Android NDK |
+
+### Windows
+
+Użyj tagu `with_purego`.
+
+W oficjalnych wydaniach `libcronet.dll` jest dołączony do archiwum. W przypadku samodzielnie skompilowanych plików binarnych pobierz go z [wydań cronet-go](https://github.com/sagernet/cronet-go/releases) i umieść w tym samym katalogu co `sing-box.exe` lub w katalogu wymienionym w `PATH`.
+
+### Linux (purego, tylko amd64/arm64) [#linux-purego-amd64arm64-only]
+
+Użyj tagu `with_purego`.
+
+W oficjalnych wydaniach `libcronet.so` jest dołączony do archiwum. W przypadku samodzielnie skompilowanych plików binarnych pobierz go z [wydań cronet-go](https://github.com/sagernet/cronet-go/releases) i umieść w tym samym katalogu co plik binarny sing-box lub w systemowej ścieżce bibliotek.
+
+### Linux (CGO)
+
+Zobacz [cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions).
+
+- **Kompilacja glibc**: wymaga glibc >= 2.31 w czasie działania
+- **Kompilacja musl**: użyj tagu `with_musl`, linkowanie statyczne, brak wymagań w czasie działania
+
+### Platformy Apple / Android [#apple-platforms--android]
+
+Zobacz [cronet-go](https://github.com/sagernet/cronet-go).

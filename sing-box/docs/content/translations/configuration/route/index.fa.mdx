@@ -1,0 +1,208 @@
+---
+title: مسیریابی
+---
+
+<Callout type="info" title="تغییرات در sing-box 1.14.0">
+
+- ➕ [default_http_client](#default_http_client)
+- ➕ [find_neighbor](#find_neighbor)
+- ➕ [dhcp_lease_files](#dhcp_lease_files)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.12.0">
+
+- ➕ [default_domain_resolver](#default_domain_resolver)
+- 🗑️ [geoip](/configuration/route/geoip/)
+- 🗑️ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.11.0">
+
+- ➕ [default_network_strategy](#default_network_strategy)
+- ➕ [default_network_type](#default_network_type)
+- ➕ [default_fallback_network_type](#default_fallback_network_type)
+- ➕ [default_fallback_delay](#default_fallback_delay)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ⏳ [geoip](/configuration/route/geoip/)
+- ⏳ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+### ساختار [#structure]
+
+```json
+{
+  "route": {
+    "rules": [],
+    "rule_set": [],
+    "final": "",
+    "auto_detect_interface": false,
+    "override_android_vpn": false,
+    "default_interface": "",
+    "default_mark": 0,
+    "find_process": false,
+    "find_neighbor": false,
+    "dhcp_lease_files": [],
+    "default_http_client": "",
+    "default_domain_resolver": "", // یا {}
+    "default_network_strategy": "",
+    "default_network_type": [],
+    "default_fallback_network_type": [],
+    "default_fallback_delay": "",
+    
+    // حذف‌شده
+
+    "geoip": {},
+    "geosite": {}
+  }
+}
+```
+
+<Callout type="info">
+
+وقتی محتوا فقط یک آیتم است، می‌توانید نشانهٔ آرایهٔ JSON یعنی [] را حذف کنید
+
+</Callout>
+
+### فیلدها [#fields]
+
+#### rules
+
+فهرست [قوانین مسیریابی](/configuration/route/rule/)
+
+#### rule_set
+
+فهرست [rule-setها](/configuration/rule-set/)
+
+#### final
+
+tag خروجی پیش‌فرض. اگر خالی باشد، از نخستین خروجی استفاده می‌شود.
+
+#### auto_detect_interface
+
+<Callout type="info">
+
+فقط در Linux، Windows و macOS پشتیبانی می‌شود.
+
+</Callout>
+
+به‌طور پیش‌فرض اتصال‌های خروجی را به NIC پیش‌فرض متصل می‌کند تا از حلقه‌های مسیریابی در حالت tun جلوگیری شود.
+
+اگر `outbound.bind_interface` تنظیم شده باشد، اثری ندارد.
+
+#### override_android_vpn
+
+<Callout type="info">
+
+فقط در Android پشتیبانی می‌شود.
+
+</Callout>
+
+هنگامی که `auto_detect_interface` فعال است، VPN اندروید را به‌عنوان NIC بالادستی می‌پذیرد.
+
+#### default_interface
+
+<Callout type="info">
+
+فقط در Linux، Windows و macOS پشتیبانی می‌شود.
+
+</Callout>
+
+به‌طور پیش‌فرض اتصال‌های خروجی را به NIC مشخص‌شده متصل می‌کند تا از حلقه‌های مسیریابی در حالت tun جلوگیری شود.
+
+اگر `auto_detect_interface` تنظیم شده باشد، اثری ندارد.
+
+#### default_mark
+
+<Callout type="info">
+
+فقط در Linux پشتیبانی می‌شود.
+
+</Callout>
+
+به‌طور پیش‌فرض علامت مسیریابی (routing mark) را تنظیم می‌کند.
+
+اگر `outbound.routing_mark` تنظیم شده باشد، اثری ندارد.
+
+#### find_process
+
+<Callout type="info">
+
+فقط در Linux، Windows و macOS پشتیبانی می‌شود.
+
+</Callout>
+
+فعال‌سازی جست‌وجوی مسیر فرایند برای گزارش‌گیری.
+
+هنگامی که قوانین `process_name`، `process_path` یا `process_path_regex` وجود داشته باشند، جست‌وجوی مسیر فرایند به‌طور خودکار فعال می‌شود.
+
+#### find_neighbor
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+<Callout type="info">
+
+فقط در Linux و macOS پشتیبانی می‌شود.
+
+</Callout>
+
+فعال‌سازی تفکیک همسایه (neighbor resolution) برای گزارش‌گیری، وقتی هیچ قانون `source_mac_address` یا `source_hostname` وجود ندارد.
+
+برای راه‌اندازی، [تفکیک همسایه](/configuration/shared/neighbor/) را ببینید.
+
+#### dhcp_lease_files
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+<Callout type="info">
+
+فقط در Linux و macOS پشتیبانی می‌شود.
+
+</Callout>
+
+مسیرهای سفارشی فایل‌های lease در DHCP برای تفکیک نام میزبان و آدرس MAC.
+
+اگر خالی باشد، به‌طور خودکار از سرورهای رایج DHCP (dnsmasq، odhcpd، ISC dhcpd، Kea) تشخیص داده می‌شود.
+
+#### default_http_client
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+tag [کلاینت HTTP](/configuration/shared/http-client/) پیش‌فرض که rule-setهای راه دور از آن استفاده می‌کنند.
+
+اگر خالی باشد و `http_clients` تعریف شده باشد، از نخستین کلاینت HTTP استفاده می‌شود.
+
+#### default_domain_resolver
+
+برای جزئیات، [فیلدهای Dial](/configuration/shared/dial/#domain_resolver) را ببینید.
+
+می‌توان آن را با `outbound.domain_resolver` بازنویسی کرد.
+
+#### default_network_strategy
+
+برای جزئیات، [فیلدهای Dial](/configuration/shared/dial/#network_strategy) را ببینید.
+
+اگر `outbound.bind_interface`، `outbound.inet4_bind_address` یا `outbound.inet6_bind_address` تنظیم شده باشد، اثری ندارد.
+
+می‌توان آن را با `outbound.network_strategy` بازنویسی کرد.
+
+با `default_interface` تداخل دارد.
+
+#### default_network_type
+
+برای جزئیات، [فیلدهای Dial](/configuration/shared/dial/#network_type) را ببینید.
+
+#### default_fallback_network_type
+
+برای جزئیات، [فیلدهای Dial](/configuration/shared/dial/#fallback_network_type) را ببینید.
+
+#### default_fallback_delay
+
+برای جزئیات، [فیلدهای Dial](/configuration/shared/dial/#fallback_delay) را ببینید.

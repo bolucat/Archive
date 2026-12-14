@@ -1,0 +1,627 @@
+---
+title: กฎการกำหนดเส้นทาง
+---
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.15.0">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.14.0">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [package_name_regex](#package_name_regex)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.13.0">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+- ➕ [preferred_by](#preferred_by)
+- ⚠️ [network](#network)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.11.0">
+
+- ➕ [action](#action)
+- ⚠️ [outbound](#outbound)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.10.0">
+
+- ➕ [client](#client)
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ➕ [ip_is_private](#ip_is_private)
+- ⏳ [source_geoip](#source_geoip)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "network": [
+          "tcp"
+        ],
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "client": [
+          "chromium",
+          "safari",
+          "firefox",
+          "quic-go"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "preferred_by": [
+          "tailscale",
+          "wireguard"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        // เลิกใช้แล้ว
+        "rule_set_ipcidr_match_source": false,
+        "rule_set_ip_cidr_match_source": false,
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+คุณสามารถละเครื่องหมาย JSON Array `[]` ได้เมื่อมีข้อมูลเพียงรายการเดียว
+
+</Callout>
+
+### ฟิลด์เริ่มต้น [#default-fields]
+
+<Callout type="info">
+
+กฎเริ่มต้นใช้ตรรกะการจับคู่ต่อไปนี้:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `geoip` || `ip_cidr` || `ip_is_private`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`ฟิลด์อื่นๆ`
+
+เมื่อชุดกฎมีเพียงกฎเริ่มต้นข้อเดียวโดยไม่มี `invert` ฟิลด์ในชุดกฎจะถือว่ารวมเข้ากับกฎด้านนอกตามตรรกะข้างต้น มิฉะนั้นจะถูกจับคู่เป็น `ฟิลด์อื่นๆ` ชุดกฎต่างชุดกันยังคงใช้ความหมายแบบ OR เสมอ
+
+</Callout>
+
+#### inbound
+
+tag ของ[ขาเข้า](/configuration/inbound/)
+
+#### ip_version
+
+4 หรือ 6
+
+ไม่จำกัดหากว่างเปล่า
+
+#### auth_user
+
+จับคู่ชื่อผู้ใช้ที่ผ่านการยืนยันตัวตนแล้ว ดูรายละเอียดในคำอธิบายของแต่ละ inbound
+
+#### protocol
+
+โปรโตคอลที่ดักจับได้ ดูรายละเอียดที่[การดักจับโปรโตคอล](/configuration/route/sniff/)
+
+#### client
+
+ประเภทไคลเอนต์ที่ดักจับได้ ดูรายละเอียดที่[การดักจับโปรโตคอล](/configuration/route/sniff/)
+
+#### network
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.13.0">
+
+คุณสามารถจับคู่คำขอ ICMP echo (ping) ผ่านเครือข่าย `icmp` ใหม่ได้
+
+ทราฟฟิกประเภทนี้มาจาก inbound แบบ `TUN`, `WireGuard` และ `Tailscale` และสามารถกำหนดเส้นทางไปยัง outbound แบบ `Direct`, `WireGuard` และ `Tailscale` ได้
+
+</Callout>
+
+จับคู่ประเภทเครือข่าย
+
+`tcp`, `udp` หรือ `icmp`
+
+#### domain
+
+จับคู่โดเมนแบบเต็ม
+
+#### domain_suffix
+
+จับคู่ส่วนต่อท้ายของโดเมน
+
+#### domain_keyword
+
+จับคู่โดเมนด้วยคำสำคัญ
+
+#### domain_regex
+
+จับคู่โดเมนด้วยนิพจน์ทั่วไป
+
+#### geosite
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.8.0">
+
+Geosite เลิกใช้แล้วและจะถูกลบออกใน sing-box 1.12.0 ดู[การย้ายระบบ](/migration/#migrate-geosite-to-rule-sets)
+
+</Callout>
+
+จับคู่ geosite
+
+#### source_geoip
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.8.0">
+
+GeoIP เลิกใช้แล้วและจะถูกลบออกใน sing-box 1.12.0 ดู[การย้ายระบบ](/migration/#migrate-geoip-to-rule-sets)
+
+</Callout>
+
+จับคู่ geoip ต้นทาง
+
+#### geoip
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.8.0">
+
+GeoIP เลิกใช้แล้วและจะถูกลบออกใน sing-box 1.12.0 ดู[การย้ายระบบ](/migration/#migrate-geoip-to-rule-sets)
+
+</Callout>
+
+จับคู่ geoip
+
+#### source_ip_cidr
+
+จับคู่ IP CIDR ต้นทาง
+
+#### ip_is_private
+
+จับคู่ IP ที่ไม่ใช่สาธารณะ
+
+#### ip_cidr
+
+จับคู่ IP CIDR
+
+#### source_ip_is_private
+
+จับคู่ IP ต้นทางที่ไม่ใช่สาธารณะ
+
+#### source_port
+
+จับคู่พอร์ตต้นทาง
+
+#### source_port_range
+
+จับคู่ช่วงพอร์ตต้นทาง
+
+#### port
+
+จับคู่พอร์ต
+
+#### port_range
+
+จับคู่ช่วงพอร์ต
+
+#### process_name
+
+<Callout type="info">
+
+รองรับบน Linux, Windows และ macOS เท่านั้น
+
+</Callout>
+
+จับคู่ชื่อโปรเซส
+
+#### process_path
+
+<Callout type="info">
+
+รองรับบน Linux, Windows และ macOS เท่านั้น
+
+</Callout>
+
+จับคู่พาธโปรเซส
+
+#### process_path_regex
+
+<Callout type="info">
+
+รองรับบน Linux, Windows และ macOS เท่านั้น
+
+</Callout>
+
+จับคู่พาธโปรเซสด้วยนิพจน์ทั่วไป
+
+#### package_name
+
+จับคู่ชื่อแพ็กเกจ Android
+
+#### package_name_regex
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+จับคู่ชื่อแพ็กเกจ Android ด้วยนิพจน์ทั่วไป
+
+#### user
+
+<Callout type="info">
+
+รองรับบน Linux เท่านั้น
+
+</Callout>
+
+จับคู่ชื่อผู้ใช้
+
+#### user_id
+
+<Callout type="info">
+
+รองรับบน Linux เท่านั้น
+
+</Callout>
+
+จับคู่ ID ผู้ใช้
+
+#### clash_mode
+
+จับคู่โหมด Clash
+
+#### network_type
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Android และ Apple
+
+</Callout>
+
+จับคู่ประเภทเครือข่าย
+
+ค่าที่ใช้ได้: `wifi`, `cellular`, `ethernet` และ `other`
+
+#### network_is_expensive
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Android และ Apple
+
+</Callout>
+
+จับคู่หากเครือข่ายถูกพิจารณาว่ามีข้อจำกัดข้อมูล (บน Android) หรือมีค่าใช้จ่ายสูง
+เช่น เครือข่ายเซลลูลาร์หรือฮอตสปอตส่วนบุคคล (บนแพลตฟอร์ม Apple)
+
+#### network_is_constrained
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Apple
+
+</Callout>
+
+จับคู่หากเครือข่ายอยู่ในโหมดข้อมูลน้อย
+
+#### interface_address
+
+<Callout type="info">
+
+รองรับบน Linux, Windows และ macOS เท่านั้น
+
+</Callout>
+
+จับคู่ที่อยู่อินเทอร์เฟซ
+
+#### network_interface_address
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Android และ Apple
+
+</Callout>
+
+จับคู่ที่อยู่ของอินเทอร์เฟซเครือข่าย (ค่าเดียวกับ `network_type`)
+
+#### default_interface_address
+
+<Callout type="info">
+
+รองรับบน Linux, Windows และ macOS เท่านั้น
+
+</Callout>
+
+จับคู่ที่อยู่ของอินเทอร์เฟซเริ่มต้น
+
+#### wifi_ssid
+
+จับคู่ WiFi SSID
+
+ดูรายละเอียดที่[สถานะ Wi-Fi](/configuration/shared/wifi-state/)
+
+#### wifi_bssid
+
+จับคู่ WiFi BSSID
+
+ดูรายละเอียดที่[สถานะ Wi-Fi](/configuration/shared/wifi-state/)
+
+#### preferred_by
+
+จับคู่เส้นทางที่ต้องการของ outbound ที่ระบุ
+
+| ประเภท         | การจับคู่                                                                                                  |
+|----------------|-----------------------------------------------------------------------------------------------------------|
+| `tailscale`    | จับคู่โดเมน MagicDNS และ IP ที่อนุญาตของเพียร์                                                               |
+| `wireguard`    | จับคู่ IP ที่อนุญาตของเพียร์                                                                                 |
+| `openvpn-client` | จับคู่เส้นทางของทันเนล โดเมน split DNS และโดเมนการค้นหา |
+| `openconnect` | จับคู่เส้นทางของทันเนล โดเมน split DNS และโดเมนการค้นหา |
+| `masque-client` | จับคู่เส้นทางที่เซิร์ฟเวอร์ประกาศ |
+| `masque-server` | จับคู่ที่อยู่ที่กำหนดให้ไคลเอนต์และเส้นทางที่ไคลเอนต์ประกาศ |
+| `ikev2-client` | จับคู่เส้นทางที่เจรจาและโดเมน split DNS                                                                     |
+| `ikev2-server` | จับคู่ที่อยู่ที่กำหนดให้ไคลเอนต์                                                                               |
+| `bridge`       | จับคู่ที่อยู่ทั้งหมดยกเว้นที่อยู่ภายในเครื่อง เฉพาะใน[การจับคู่ล่วงหน้า](/configuration/shared/pre-match/)          |
+
+#### dns_server_address
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.15.0" />
+
+จับคู่ที่อยู่เซิร์ฟเวอร์ของเซิร์ฟเวอร์ DNS ที่ระบุ
+
+| ประเภท        | การจับคู่                                         |
+|---------------|--------------------------------------------------|
+| `local`       | จับคู่เซิร์ฟเวอร์ DNS ของระบบ                       |
+| `dhcp`        | จับคู่เซิร์ฟเวอร์ DNS จาก DHCP                     |
+| `resolved`    | จับคู่เซิร์ฟเวอร์ DNS จากลิงก์ systemd-resolved     |
+| `tailscale`   | จับคู่ DNS resolver ของ tailnet                   |
+| `openvpn`     | จับคู่เซิร์ฟเวอร์ DNS ที่เซิร์ฟเวอร์ VPN ส่งมา          |
+| `openconnect` | จับคู่เซิร์ฟเวอร์ DNS ที่เซิร์ฟเวอร์ VPN ส่งมา          |
+| `ikev2`       | จับคู่เซิร์ฟเวอร์ DNS ที่เซิร์ฟเวอร์ VPN ส่งมา          |
+
+#### dns_search_domain
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.15.0" />
+
+จับคู่โดเมนการค้นหาของเซิร์ฟเวอร์ DNS ที่ระบุ
+
+| ประเภท        | การจับคู่                                            |
+|---------------|-----------------------------------------------------|
+| `local`       | จับคู่โดเมนการค้นหาของระบบ                           |
+| `dhcp`        | จับคู่โดเมนการค้นหาจาก DHCP                         |
+| `resolved`    | จับคู่โดเมนการค้นหาจากลิงก์ systemd-resolved         |
+| `tailscale`   | จับคู่โดเมนการค้นหาของ tailnet                       |
+| `openvpn`     | จับคู่โดเมนการค้นหาที่เซิร์ฟเวอร์ VPN ส่งมา             |
+| `openconnect` | จับคู่โดเมนการค้นหาที่เซิร์ฟเวอร์ VPN ส่งมา             |
+| `ikev2`       | จับคู่โดเมน split DNS ที่เซิร์ฟเวอร์ VPN ส่งมา          |
+
+#### source_mac_address
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+<Callout type="info">
+
+รองรับเฉพาะบน Linux, macOS หรือในไคลเอนต์แบบกราฟิกบน Android และ macOS ดูการตั้งค่าที่[การแปลงข้อมูลอุปกรณ์ใกล้เคียง](/configuration/shared/neighbor/)
+
+</Callout>
+
+จับคู่ที่อยู่ MAC ของอุปกรณ์ต้นทาง
+
+#### source_hostname
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+<Callout type="info">
+
+รองรับเฉพาะบน Linux, macOS หรือในไคลเอนต์แบบกราฟิกบน Android และ macOS ดูการตั้งค่าที่[การแปลงข้อมูลอุปกรณ์ใกล้เคียง](/configuration/shared/neighbor/)
+
+</Callout>
+
+จับคู่ชื่อโฮสต์ของอุปกรณ์ต้นทางจาก DHCP lease
+
+#### rule_set
+
+จับคู่[ชุดกฎ](/configuration/route/#rule_set)
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.10.0">
+
+`rule_set_ipcidr_match_source` ถูกเปลี่ยนชื่อเป็น `rule_set_ip_cidr_match_source` และจะถูกลบออกใน sing-box 1.11.0
+
+</Callout>
+
+ทำให้ `ip_cidr` ในชุดกฎจับคู่กับ IP ต้นทาง
+
+#### rule_set_ip_cidr_match_source
+
+ทำให้ `ip_cidr` ในชุดกฎจับคู่กับ IP ต้นทาง
+
+#### invert
+
+กลับผลการจับคู่
+
+#### action
+
+**จำเป็น**
+
+ดูรายละเอียดที่[การดำเนินการของกฎ](/configuration/route/rule_action/)
+
+#### outbound
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.11.0">
+
+ย้ายไปที่[การดำเนินการของกฎ](/configuration/route/rule_action/#route)
+
+</Callout>
+
+### ฟิลด์เชิงตรรกะ [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**จำเป็น**
+
+`and` หรือ `or`
+
+#### rules
+
+**จำเป็น**
+
+กฎที่รวมอยู่

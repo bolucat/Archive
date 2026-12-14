@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.14.0">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.12.0">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.11.0">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### Δομή [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // ή {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // Παρωχημένο
+
+    "independent_cache": false,
+
+    // Καταργήθηκαν
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### Πεδία [#fields]
+
+| Κλειδί    | Μορφή                           |
+|-----------|---------------------------------|
+| `servers` | Λίστα από [Διακομιστής DNS](/configuration/dns/server/) |
+| `rules`   | Λίστα από [Κανόνας DNS](/configuration/dns/rule/)       |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/) |
+
+#### final
+
+Tag του προεπιλεγμένου διακομιστή DNS.
+
+Αν είναι κενό, χρησιμοποιείται ο πρώτος διακομιστής.
+
+#### strategy
+
+Προεπιλεγμένη στρατηγική τομέα για την επίλυση ονομάτων τομέα.
+
+Ένα από τα `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+#### disable_cache
+
+Απενεργοποίηση της κρυφής μνήμης DNS.
+
+Συγκρούεται με το `optimistic`.
+
+#### disable_expire
+
+Απενεργοποίηση της λήξης της κρυφής μνήμης DNS.
+
+Συγκρούεται με το `optimistic`.
+
+#### independent_cache
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.14.0">
+
+Το `independent_cache` είναι παρωχημένο και θα αφαιρεθεί στο sing-box 1.16.0· δείτε τη [Μετάβαση](/migration/#migrate-independent-dns-cache).
+
+</Callout>
+
+Κάνει την κρυφή μνήμη κάθε διακομιστή DNS ανεξάρτητη για ειδικούς σκοπούς. Αν ενεργοποιηθεί, μειώνει ελαφρώς την απόδοση.
+
+#### cache_capacity
+
+Χωρητικότητα της κρυφής μνήμης LRU.
+
+Τιμές μικρότερες από 1024 αγνοούνται.
+
+#### optimistic
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Ενεργοποίηση αισιόδοξης κρυφής μνήμης DNS. Όταν μια καταχώριση DNS στην κρυφή μνήμη έχει λήξει αλλά βρίσκεται ακόμη εντός
+του παραθύρου χρονικού ορίου, η παλιά απόκριση επιστρέφεται αμέσως ενώ ενεργοποιείται ανανέωση στο παρασκήνιο.
+
+Συγκρούεται με τα `disable_cache` και `disable_expire`.
+
+Δέχεται τιμή boolean ή αντικείμενο. Όταν οριστεί σε `true`, χρησιμοποιείται το προεπιλεγμένο χρονικό όριο `3d`.
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+Ενεργοποίηση αισιόδοξης κρυφής μνήμης DNS.
+
+##### timeout
+
+Ο μέγιστος χρόνος κατά τον οποίο μια ληγμένη καταχώριση της κρυφής μνήμης μπορεί να εξυπηρετείται αισιόδοξα.
+
+Από προεπιλογή χρησιμοποιείται `3d`.
+
+#### timeout [#timeout-1]
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Προεπιλεγμένο χρονικό όριο για κάθε ερώτημα DNS.
+
+Από προεπιλογή χρησιμοποιείται `10s`.
+
+Μπορεί να αντικατασταθεί από τα `rules.[].timeout` (ενέργεια κανόνα DNS), `resolve.timeout` (ενέργεια κανόνα δρομολόγησης) ή `domain_resolver.timeout`.
+
+#### reverse_mapping
+
+Αποθηκεύει μια αντίστροφη αντιστοίχιση διευθύνσεων IP μετά την απάντηση σε ερώτημα DNS, ώστε να παρέχονται ονόματα τομέα κατά τη δρομολόγηση.
+
+Επειδή η διαδικασία αυτή βασίζεται στο ότι η εφαρμογή επιλύει ονόματα τομέα πριν κάνει ένα αίτημα, μπορεί να προκαλέσει
+προβλήματα σε περιβάλλοντα όπως το macOS, όπου το DNS διοχετεύεται μέσω διακομιστή μεσολάβησης και αποθηκεύεται προσωρινά από το σύστημα.
+
+#### client_subnet
+
+Προσθέτει από προεπιλογή σε κάθε ερώτημα μια πρόσθετη εγγραφή OPT `edns0-subnet` με το καθορισμένο πρόθεμα IP.
+
+Αν η τιμή είναι διεύθυνση IP αντί για πρόθεμα, προστίθεται αυτόματα `/32` ή `/128`.
+
+Μπορεί να αντικατασταθεί από τα `rules.[].client_subnet` (ενέργεια κανόνα DNS), `resolve.client_subnet` (ενέργεια κανόνα δρομολόγησης) ή `domain_resolver.client_subnet`.

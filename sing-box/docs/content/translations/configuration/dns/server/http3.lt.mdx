@@ -1,0 +1,69 @@
+---
+title: DNS over HTTP3 (DoH3)
+---
+
+### Struktūra [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 443,
+        
+        "path": "",
+        "headers": {},
+        
+        "tls": {},
+        
+        // Dial laukai
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Skirtumas nuo senojo H3 serverio">
+
+* Senasis serveris pagal numatytuosius nustatymus naudoja numatytąjį outbound, nebent nurodytas detour; naujasis, kaip ir outbound, naudoja dialer, o tai pagal numatytuosius nustatymus prilygsta tuščio direct outbound naudojimui.
+* Senasis serveris serverio domeno vardui išspręsti naudoja `address_resolver` ir `address_strategy`; naujasis vietoj jų naudoja `domain_resolver` ir `domain_strategy` iš [Dial laukai](/configuration/shared/dial/).
+
+</Callout>
+
+### Laukai [#fields]
+
+#### server
+
+**Privaloma**
+
+DNS serverio adresas.
+
+Jei naudojamas domeno vardas, IP adresui išspręsti taip pat reikia nustatyti `domain_resolver`.
+
+#### server_port
+
+DNS serverio prievadas.
+
+Numatytoji reikšmė – `443`.
+
+#### path
+
+DNS serverio kelias.
+
+Numatytoji reikšmė – `/dns-query`.
+
+#### headers
+
+Papildomos antraštės, siunčiamos DNS serveriui.
+
+#### tls
+
+TLS konfigūracija, žr. [TLS](/configuration/shared/tls/#outbound).
+
+### Dial laukai [#dial-fields]
+
+Išsamiau žr. [Dial laukai](/configuration/shared/dial/).

@@ -1,0 +1,181 @@
+---
+title: નિયમ સેટ
+---
+
+<Callout type="info" title="sing-box 1.14.0 માં ફેરફારો">
+
+- ➕ [http_client](#http_client)
+- ⏳ [download_detour](#download_detour)
+- ⚠️ [tag](#tag)
+- ➕ [initial_path](#initial_path)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 માં ફેરફારો">
+
+➕ `type: inline`
+
+</Callout>
+
+### માળખું [#structure]
+
+<Tabs items={["ઇનલાઇન", "લોકલ ફાઇલ", "રિમોટ ફાઇલ"]}>
+<Tab value="ઇનલાઇન">
+
+```json
+{
+  "type": "inline", // વૈકલ્પિક
+  "tag": "",
+  "rules": []
+}
+```
+
+</Tab>
+<Tab value="લોકલ ફાઇલ">
+
+```json
+{
+  "type": "local",
+  "tag": "", // અથવા []
+  "format": "source", // અથવા binary
+  "path": ""
+}
+```
+
+</Tab>
+<Tab value="રિમોટ ફાઇલ">
+
+<Callout type="info">
+
+`experimental.cache_file.enabled` હોય તો રિમોટ રૂલ-સેટ કૅશ કરવામાં આવશે.
+
+</Callout>
+
+```json
+{
+  "type": "remote",
+  "tag": "", // અથવા []
+  "format": "source", // અથવા binary
+  "url": "",
+  "initial_path": "",
+  "http_client": "", // અથવા {}
+  "update_interval": "",
+
+  // અપ્રચલિત
+
+  "download_detour": ""
+}
+```
+
+</Tab>
+</Tabs>
+
+### ફીલ્ડ [#fields]
+
+#### type
+
+**આવશ્યક**
+
+રૂલ-સેટનો પ્રકાર, `local` અથવા `remote`.
+
+#### tag
+
+**આવશ્યક**
+
+રૂલ-સેટનો ટૅગ.
+
+<Callout type="info" title="sing-box 1.14.0 થી">
+
+`tag` અન્ય વિકલ્પો શેર કરતા અનેક રૂલ-સેટ એકસાથે વ્યાખ્યાયિત કરવા માટે ટૅગની સૂચિ પણ સ્વીકારે છે.
+
+`path`, `url` અથવા `initial_path`માં `{tag}` પ્લેસહોલ્ડર દરેક ટૅગથી બદલાય છે,
+અને અનેક ટૅગ સેટ હોય ત્યારે તે આવશ્યક છે.
+
+અનેક ટૅગ `type: inline` સાથે અસંગત છે.
+
+</Callout>
+
+### ઇનલાઇન ફીલ્ડ [#inline-fields]
+
+#### rules
+
+**આવશ્યક**
+
+[હેડલેસ નિયમ](/configuration/rule-set/headless-rule/)ની સૂચિ.
+
+### લોકલ અથવા રિમોટ ફીલ્ડ [#local-or-remote-fields]
+
+#### format
+
+**આવશ્યક**
+
+રૂલ-સેટ ફાઇલનું ફૉર્મેટ, `source` અથવા `binary`.
+
+વૈકલ્પિક જ્યારે `path` અથવા `url`માં એક્સટેન્શન તરીકે `json` અથવા `srs` હોય.
+
+### લોકલ ફીલ્ડ [#local-fields]
+
+#### path
+
+**આવશ્યક**
+
+<Callout type="info">
+
+ફાઇલમાં ફેરફાર થાય તો આપમેળે રીલોડ થશે.
+
+</Callout>
+
+રૂલ-સેટનો ફાઇલ પાથ.
+
+### રિમોટ ફીલ્ડ [#remote-fields]
+
+#### url
+
+**આવશ્યક**
+
+રૂલ-સેટનું ડાઉનલોડ URL.
+
+#### initial_path
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+પ્રારંભિક રૂલ-સેટ સામગ્રીનો ફાઇલ પાથ.
+
+કોઈ કૅશ્ડ રૂલ-સેટ ઉપલબ્ધ ન હોય ત્યારે સ્ટાર્ટઅપ પર વપરાય છે.
+
+#### http_client
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+રૂલ-સેટ ડાઉનલોડ કરવા માટે HTTP ક્લાયન્ટ.
+
+વિગતો માટે [HTTP ક્લાયન્ટ ફીલ્ડ](/configuration/shared/http-client/) જુઓ.
+
+ખાલી હોય ત્યારે ડિફૉલ્ટ HTTP ક્લાયન્ટ વપરાય છે : [`default_http_client`](/configuration/route/#default_http_client) દ્વારા
+નામિત, અથવા `default_http_client` ખાલી હોય ત્યારે પ્રથમ ટૉપ-લેવલ
+`http_clients` એન્ટ્રી.
+
+<Callout type="error" title="sing-box 1.14.0 માં અંતર્નિહિત ડિફૉલ્ટ અપ્રચલિત">
+
+`http_clients` કે `default_http_client` બંનેમાંથી કોઈ કન્ફિગર ન હોય ત્યારે, ડિફૉલ્ટ આઉટબાઉન્ડ દ્વારા કનેક્ટ થતો
+અંતર્નિહિત HTTP ક્લાયન્ટ વપરાય છે. આ અંતર્નિહિત ડિફૉલ્ટ
+sing-box 1.14.0 માં અપ્રચલિત છે અને sing-box 1.16.0 માં દૂર કરાશે; તેની જગ્યાએ
+`http_clients` વ્યાખ્યાયિત કરો.
+
+</Callout>
+
+#### update_interval
+
+રૂલ-સેટનો અપડેટ અંતરાલ.
+
+ખાલી હોય તો `1d` વપરાશે.
+
+#### download_detour
+
+<Callout type="error" title="sing-box 1.14.0 માં અપ્રચલિત">
+
+`download_detour` sing-box 1.14.0 માં અપ્રચલિત છે અને sing-box 1.16.0 માં દૂર કરાશે, તેની જગ્યાએ `http_client` વાપરો.
+
+</Callout>
+
+રૂલ-સેટ ડાઉનલોડ કરવા માટે આઉટબાઉન્ડનો ટૅગ.

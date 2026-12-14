@@ -1,0 +1,181 @@
+---
+title: رول سیٹ
+---
+
+<Callout type="info" title="sing-box 1.14.0 میں تبدیلیاں">
+
+- ➕ [http_client](#http_client)
+- ⏳ [download_detour](#download_detour)
+- ⚠️ [tag](#tag)
+- ➕ [initial_path](#initial_path)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 میں تبدیلیاں">
+
+➕ `type: inline`
+
+</Callout>
+
+### ساخت [#structure]
+
+<Tabs items={["ان لائن", "مقامی فائل", "ریموٹ فائل"]}>
+<Tab value="ان لائن">
+
+```json
+{
+  "type": "inline", // اختیاری
+  "tag": "",
+  "rules": []
+}
+```
+
+</Tab>
+<Tab value="مقامی فائل">
+
+```json
+{
+  "type": "local",
+  "tag": "", // یا []
+  "format": "source", // یا binary
+  "path": ""
+}
+```
+
+</Tab>
+<Tab value="ریموٹ فائل">
+
+<Callout type="info">
+
+اگر `experimental.cache_file.enabled` ہو تو ریموٹ رول سیٹ کیش کیا جائے گا۔
+
+</Callout>
+
+```json
+{
+  "type": "remote",
+  "tag": "", // یا []
+  "format": "source", // یا binary
+  "url": "",
+  "initial_path": "",
+  "http_client": "", // یا {}
+  "update_interval": "",
+
+  // متروک
+
+  "download_detour": ""
+}
+```
+
+</Tab>
+</Tabs>
+
+### فیلڈز [#fields]
+
+#### type
+
+**لازمی**
+
+رول سیٹ کی قسم، `local` یا `remote`۔
+
+#### tag
+
+**لازمی**
+
+رول سیٹ کا ٹیگ۔
+
+<Callout type="info" title="sing-box 1.14.0 سے">
+
+`tag` ایک ہی وقت میں دیگر اختیارات مشترک رکھنے والے متعدد رول سیٹس کی تعریف کے لیے ٹیگز کی فہرست بھی قبول کرتا ہے۔
+
+`path`، `url` یا `initial_path` میں `{tag}` پلیس ہولڈر کو ہر ٹیگ سے تبدیل کر دیا جاتا ہے،
+اور متعدد ٹیگز سیٹ ہونے پر یہ لازمی ہوتا ہے۔
+
+متعدد ٹیگز `type: inline` کے ساتھ متصادم ہیں۔
+
+</Callout>
+
+### ان لائن فیلڈز [#inline-fields]
+
+#### rules
+
+**لازمی**
+
+[ہیڈلیس اصول](/configuration/rule-set/headless-rule/) کی فہرست۔
+
+### مقامی یا ریموٹ فیلڈز [#local-or-remote-fields]
+
+#### format
+
+**لازمی**
+
+رول سیٹ فائل کا فارمیٹ، `source` یا `binary`۔
+
+جب `path` یا `url` بطور ایکسٹینشن `json` یا `srs` استعمال کرے تو اختیاری۔
+
+### مقامی فیلڈز [#local-fields]
+
+#### path
+
+**لازمی**
+
+<Callout type="info">
+
+اگر فائل تبدیل ہو تو خودکار طور پر دوبارہ لوڈ ہو جائے گا۔
+
+</Callout>
+
+رول سیٹ کا فائل پاتھ۔
+
+### ریموٹ فیلڈز [#remote-fields]
+
+#### url
+
+**لازمی**
+
+رول سیٹ کا ڈاؤن لوڈ URL۔
+
+#### initial_path
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+ابتدائی رول سیٹ مواد کا فائل پاتھ۔
+
+آغاز پر استعمال ہوتا ہے جب کوئی کیش شدہ رول سیٹ دستیاب نہ ہو۔
+
+#### http_client
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+رول سیٹ ڈاؤن لوڈ کرنے کے لیے HTTP کلائنٹ۔
+
+تفصیلات کے لیے [HTTP کلائنٹ فیلڈز](/configuration/shared/http-client/) دیکھیں۔
+
+خالی ہونے پر ڈیفالٹ HTTP کلائنٹ استعمال ہوتا ہے: وہ جس کا نام
+[`default_http_client`](/configuration/route/#default_http_client) میں درج ہو، یا `default_http_client` خالی ہونے پر پہلا اعلیٰ سطحی
+`http_clients` اندراج۔
+
+<Callout type="error" title="sing-box 1.14.0 میں ضمنی ڈیفالٹ فرسودہ">
+
+جب نہ `http_clients` اور نہ `default_http_client` کنفیگر ہو تو ڈیفالٹ آؤٹ باؤنڈ کے ذریعے منسلک ہونے والا ایک ضمنی HTTP
+کلائنٹ استعمال ہوتا ہے۔ یہ ضمنی ڈیفالٹ sing-box 1.14.0 میں
+فرسودہ ہو چکا ہے اور sing-box 1.16.0 میں ہٹا دیا جائے گا؛ اس کے بجائے
+`http_clients` متعین کریں۔
+
+</Callout>
+
+#### update_interval
+
+رول سیٹ کا اپ ڈیٹ وقفہ۔
+
+خالی ہونے پر `1d` استعمال ہوگا۔
+
+#### download_detour
+
+<Callout type="error" title="sing-box 1.14.0 میں فرسودہ">
+
+`download_detour` sing-box 1.14.0 میں فرسودہ ہو چکا ہے اور sing-box 1.16.0 میں ہٹا دیا جائے گا، اس کے بجائے `http_client` استعمال کریں۔
+
+</Callout>
+
+رول سیٹ ڈاؤن لوڈ کرنے کے لیے آؤٹ باؤنڈ کا ٹیگ۔

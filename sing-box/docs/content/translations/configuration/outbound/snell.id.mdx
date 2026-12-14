@@ -1,0 +1,127 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 4,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "obfs_mode": "",
+  "obfs_host": "",
+
+  ... // Field Dial
+}
+```
+
+### Struktur Versi 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 6,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "mode": "",
+
+  ... // Field Dial
+}
+```
+
+### Field [#fields]
+
+#### server
+
+**Wajib**
+
+Alamat server.
+
+#### server_port
+
+**Wajib**
+
+Port server.
+
+#### version
+
+**Wajib**
+
+Versi protokol Snell, salah satu dari `4` atau `6`.
+
+Versi `4` mendukung obfuskasi HTTP (`obfs_mode` / `obfs_host`); versi `6`
+menggantinya dengan traffic shaping (`mode`) dan mewajibkan `psk` sepanjang 12 hingga 255
+byte.
+
+<Callout type="info">
+
+Karena kami sengaja tidak mendukung mode proxy QUIC dari Snell v5, protokol wire v5
+secara efektif identik dengan v4, sehingga tidak ada server v4 atau klien v5 terpisah yang disediakan.
+
+</Callout>
+
+#### psk
+
+**Wajib**
+
+Kunci pra-berbagi.
+
+#### userkey
+
+Kunci pengguna, digunakan untuk autentikasi ke server multi-pengguna.
+
+#### reuse
+
+Mengaktifkan penggunaan ulang koneksi (perintah `CONNECT` Snell v2).
+
+#### network
+
+Jaringan yang diaktifkan.
+
+Salah satu dari `tcp` atau `udp`.
+
+Keduanya diaktifkan secara default.
+
+#### obfs_mode
+
+**Khusus Versi 4**
+
+Mode obfuskasi HTTP, salah satu dari `none` atau `http`.
+
+`none` digunakan secara default.
+
+#### obfs_host
+
+**Khusus Versi 4**
+
+Header HTTP `Host` yang dikirim saat `obfs_mode` adalah `http`.
+
+`bing.com` digunakan secara default.
+
+#### mode
+
+**Khusus Versi 6**
+
+Mode traffic shaping, salah satu dari `default`, `unshaped`, atau `unsafe-raw`.
+
+`default` digunakan secara default.
+
+### Field Dial [#dial-fields]
+
+Lihat [Field Dial](/configuration/shared/dial/) untuk detailnya.

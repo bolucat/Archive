@@ -1,0 +1,246 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="Ändringar i sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="Ändringar i sing-box 1.14.0">
+
+- ➕ [listen_port](#listen_port)
+- ➕ [ssh_server](#ssh_server)
+- ➕ [taildrop_directory](#taildrop_directory)
+
+</Callout>
+
+<Callout type="info" title="Ändringar i sing-box 1.13.0">
+
+- ➕ [relay_server_port](#relay_server_port)
+- ➕ [relay_server_static_endpoints](#relay_server_static_endpoints)
+- ➕ [system_interface](#system_interface)
+- ➕ [system_interface_name](#system_interface_name)
+- ➕ [system_interface_mtu](#system_interface_mtu)
+- ➕ [advertise_tags](#advertise_tags)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-ep",
+  "state_directory": "",
+  "auth_key": "",
+  "control_url": "",
+  "ephemeral": false,
+  "hostname": "",
+  "accept_routes": false,
+  "exit_node": "",
+  "exit_node_allow_lan_access": false,
+  "advertise_routes": [],
+  "advertise_exit_node": false,
+  "advertise_tags": [],
+  "listen_port": 0,
+  "relay_server_port": 0,
+  "relay_server_static_endpoints": [],
+  "system_interface": false,
+  "system_interface_name": "",
+  "system_interface_mtu": 0,
+  "udp_timeout": "5m",
+  "ssh_server": false, // eller {}
+  "taildrop_directory": "",
+  "on_demand": false,
+
+  ... // Dial-fält
+}
+```
+
+### Fält [#fields]
+
+#### state_directory
+
+Katalogen där Tailscale-tillståndet lagras.
+
+`tailscale` används som standard.
+
+Exempel: `$HOME/.tailscale`
+
+#### auth_key
+
+<Callout type="info">
+
+Autentiseringsnyckel krävs inte. Som standard loggar sing-box inloggnings-URL:en.
+
+</Callout>
+
+Autentiseringsnyckeln för att skapa noden. Om noden redan har skapats (från tidigare lagrat tillstånd) används inte det här fältet.
+
+#### control_url
+
+URL till samordningsservern.
+
+`https://controlplane.tailscale.com` används som standard.
+
+#### ephemeral
+
+Anger om instansen ska registreras som en tillfällig nod (https://tailscale.com/s/ephemeral-nodes).
+
+#### hostname
+
+Nodens värdnamn.
+
+Systemets värdnamn används som standard.
+
+<Callout type="info" title="Sedan sing-box 1.14.0">
+
+På iOS, tvOS och Android används enhetsnamnet som standard.
+
+</Callout>
+
+Exempel: `localhost`
+
+#### accept_routes
+
+Anger om noden ska acceptera rutter som annonseras av andra noder.
+
+#### exit_node
+
+Namn på eller IP-adress till den utgångsnod som ska användas.
+
+#### exit_node_allow_lan_access
+
+<Callout type="info">
+
+När utgångsnoden inte har någon motsvarande annonserad rutt kan privat trafik inte routas till utgångsnoden även om `exit_node_allow_lan_access` är inställt.
+
+</Callout>
+
+Anger om lokalt åtkomliga subnät ska routas direkt eller via utgångsnoden.
+
+#### advertise_routes
+
+CIDR-prefix som ska annonseras i Tailscale-nätverket som nåbara via den aktuella noden.
+
+Exempel: `["192.168.1.1/24"]`
+
+#### advertise_exit_node
+
+Anger om noden ska annonsera sig själv som en utgångsnod.
+
+#### advertise_tags
+
+Taggar som ska annonseras för noden, för tillämpning av ACL-regler.
+
+Exempel: `["tag:server"]`
+
+#### listen_port
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+UDP-porten att lyssna på för WireGuard- och peer-to-peer-trafik.
+
+En port väljs automatiskt som standard.
+
+#### relay_server_port
+
+Porten att lyssna på för inkommande reläanslutningar från andra Tailscale-noder.
+
+#### relay_server_static_endpoints
+
+Statiska slutpunkter som ska annonseras för reläservern.
+
+#### system_interface
+
+Skapa ett TUN-systemgränssnitt för Tailscale.
+
+#### system_interface_name
+
+Anpassat namn på TUN-gränssnittet. Som standard används `tailscale` (eller `utun` på macOS).
+
+#### system_interface_mtu
+
+Åsidosätt TUN MTU. Som standard används Tailscales egen MTU.
+
+#### udp_timeout
+
+Utgångstid för UDP NAT.
+
+`5m` används som standard.
+
+#### ssh_server
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Kör en Tailscale SSH-server på tailnet-port 22.
+
+Åtkomsten styrs av SSH ACL i Tailscales administrationskonsol, som mappar varje anslutning till en lokal användare. Hur användaren slås upp och vilka användare som tillåts beror på plattformen:
+
+- **Linux** och **macOS**: att byta till en annan användare än den som sing-box körs som kräver root-behörighet.
+- **Windows**: i kommandoradsklienten avvisas sessioner som mappas till ett annat lokalt konto än det som sing-box körs som. I den grafiska klienten finns ingen sådan begränsning.
+- **Android**: `root` är superanvändaren (UID 0) och `shell` är ADB-skalanvändaren (UID 2000); alla andra namn slås upp som paketnamn för en installerad app och körs med appens UID och datakatalog som hemkatalog. `termux` är en genväg för `com.termux` och `sing-box` för appens eget paketnamn. När Termux är installerat läser användarna `root` och `termux` in Termux-miljön. Att köra som själva sing-box-appen kräver inte root, medan alla andra användare kräver beviljad root-åtkomst.
+- **macOS**: SSH-servern är endast tillgänglig i den fristående versionen och kräver Helper Service; App Store-versionen stöds inte.
+- **iOS**: SSH-servern är endast tillgänglig i versionen för jailbreakad iOS; App Store- och TestFlight-versionerna stöds inte.
+- **tvOS**: stöds ännu inte.
+
+Objektformat:
+
+```json
+{
+  "enabled": true,
+  "disable_pty": false,
+  "disable_sftp": false,
+  "disable_forwarding": false
+}
+```
+
+Att ställa in `ssh_server` till `true` motsvarar `{ "enabled": true }`.
+
+#### ssh_server.enabled
+
+Aktivera SSH-servern.
+
+#### ssh_server.disable_pty
+
+Avvisa förfrågningar om PTY-allokering.
+
+#### ssh_server.disable_sftp
+
+Avvisa SFTP-undersystemet.
+
+#### ssh_server.disable_forwarding
+
+Avvisa lokal och fjärrstyrd vidarebefordran av TCP och Unix-socketar, inklusive vidarebefordran av SSH-agent.
+
+#### taildrop_directory
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Katalogen där filer som tas emot från tailnet-motparter lagras.
+
+Relativa sökvägar löses mot arbetskatalogen, på samma sätt som [state_directory](#state_directory).
+
+`Taildrop` används som standard.
+
+#### on_demand
+
+<Callout type="info" title="Sedan sing-box 1.15.0" />
+
+Tillåt att slutpunkten kopplas från vid behov.
+
+### Dial-fält [#dial-fields]
+
+<Callout type="info">
+
+Dial-fält i Tailscale-slutpunkter styr endast hur slutpunkten ansluter till kontrollplanet och har ingenting med de faktiska anslutningarna att göra.
+
+</Callout>
+
+Se [Dial-fält](/configuration/shared/dial/) för mer information.
+
+### Interaktiv autentisering [#interactive-authentication]
+
+Använd `Verktyg` > `Slutpunkter` i sing-box-panelen eller någon grafisk sing-box-klient för att autentisera och hantera slutpunkten.

@@ -14,7 +14,7 @@ import PlaybackQueue from '@/features/player/PlaybackQueue.vue'
 import { defaultDanmakuPresentation, type DanmakuPresentation } from '@/features/player/electronPlaybackModel'
 import { formatTime } from '@/features/player/formatTime'
 import { usePlayer } from '@/features/player/usePlayer'
-import { activeServerSegment, loadServerSegments, type ServerSegment } from '@/features/player/serverSegments'
+import { evaluateSkipSegment, loadServerSegments, type ServerSegment, type SkipPrompt } from '@/features/player/serverSegments'
 import { usePlaybackPreferences } from '@/features/player/usePlaybackPreferences'
 import { resolvePlayerShortcut } from '@/features/player/shortcutPreferences'
 import { useI18n } from '@/lib/i18n'
@@ -27,50 +27,145 @@ import '@/vendor/soia/styles/app-theme.css'
 import '@/vendor/soia/styles/app-shell.css'
 import '@/vendor/soia/styles/player.css'
 const { t } = useI18n()
-const { snapshot, error, control } = usePlayer()
+const { snapshot, error, control, navigateQueue } = usePlayer()
 const settings = useSettingsStore()
 const active = computed(() => snapshot.value && !['idle', 'error'].includes(snapshot.value.state))
 const serverSegments = ref<ServerSegment[]>([])
+const loadingSegments = ref(false)
+const consumedSkipIds = ref<Set<string>>(new Set())
 const skipSegmentLabel = { intro: 'skipIntroSegment', outro: 'skipOutroSegment', recap: 'skipRecapSegment' } as const
+const skipAutoLabel = { intro: 'skipAutoIntro', outro: 'skipAutoOutro', recap: 'skipAutoRecap' } as const
 const skipPending = ref(false)
+const didUserRestartFromBeginning = ref(false)
+const resumeBannerSeconds = ref<number | null>(null)
+const pendingResumeAskSeconds = ref<number | null>(null)
+const resumeHandledKey = ref('')
+let resumeBannerTimer: ReturnType<typeof setTimeout> | undefined
 const segmentMediaSource = computed(() => snapshot.value?.serverMediaSourceId ?? snapshot.value?.serverPlayback?.mediaSourceId)
 const catalogSegmentDuration = computed(() => !segmentMediaSource.value && snapshot.value?.videoReady
   ? Math.round(snapshot.value.duration) * 1_000 : 0)
 watch(
   [() => snapshot.value?.sessionId, () => snapshot.value?.sourceId, () => snapshot.value?.itemId, segmentMediaSource,
-    () => settings.value.playbackPreferences?.communitySegments === true, catalogSegmentDuration],
+    () => settings.value.playbackPreferences?.communitySegments ?? true, catalogSegmentDuration],
   async ([session, account, item, mediaSource, communityEnabled, durationMs], _, onCleanup) => {
     serverSegments.value = []
+    consumedSkipIds.value = new Set()
     skipPending.value = false
+    loadingSegments.value = false
     if (!session || !account || !item || (!mediaSource && (!communityEnabled || !durationMs))) return
     const request = new AbortController()
-    onCleanup(() => request.abort())
+    onCleanup(() => { request.abort(); loadingSegments.value = false })
+    loadingSegments.value = true
     try {
       const segments = mediaSource
         ? await loadServerSegments(account, item, mediaSource, request.signal, communityEnabled)
         : await nativeCall<ServerSegment[]>('catalog_community_segment_lookup', {sourceId: account, fileId: item, durationMs})
-      if (!request.signal.aborted) serverSegments.value = segments
+      if (!request.signal.aborted) serverSegments.value = Array.isArray(segments) ? segments : []
     } catch {
       // Segments are optional. Playback and the user's fixed offsets still work.
+    } finally {
+      if (!request.signal.aborted) loadingSegments.value = false
     }
   },
 )
-const skipSegment = computed(() => {
+watch(
+  [() => snapshot.value?.sessionId, () => snapshot.value?.itemId, () => snapshot.value?.resumedFrom, () => snapshot.value?.state],
+  ([sessionId, itemId, resumedFrom, state]) => {
+    if (!sessionId || !itemId) {
+      resumeBannerSeconds.value = null
+      pendingResumeAskSeconds.value = null
+      resumeHandledKey.value = ''
+      didUserRestartFromBeginning.value = false
+      clearTimeout(resumeBannerTimer)
+      return
+    }
+    const key = `${sessionId}:${itemId}`
+    if (resumeHandledKey.value === key) return
+    if (typeof resumedFrom !== 'number' || !Number.isFinite(resumedFrom) || resumedFrom < 5) {
+      resumeBannerSeconds.value = null
+      pendingResumeAskSeconds.value = null
+      return
+    }
+    if (!state || !['playing', 'paused'].includes(state)) return
+    resumeHandledKey.value = key
+    didUserRestartFromBeginning.value = false
+    const mode = settings.value.playbackPreferences?.resumeMode ?? 'auto'
+    if (mode === 'ask') {
+      pendingResumeAskSeconds.value = resumedFrom
+      resumeBannerSeconds.value = null
+    } else if (mode === 'auto') {
+      pendingResumeAskSeconds.value = null
+      resumeBannerSeconds.value = resumedFrom
+      clearTimeout(resumeBannerTimer)
+      resumeBannerTimer = setTimeout(() => { resumeBannerSeconds.value = null }, 4000)
+    }
+  },
+)
+async function restartFromBeginning() {
+  clearTimeout(resumeBannerTimer)
+  resumeBannerSeconds.value = null
+  pendingResumeAskSeconds.value = null
+  didUserRestartFromBeginning.value = true
+  await control('seek', 0)
+  if (snapshot.value?.state === 'paused') await control('play')
+}
+async function continueFromResumeAsk() {
+  const target = pendingResumeAskSeconds.value
+  pendingResumeAskSeconds.value = null
+  if (target != null) await control('seek', target)
+  await control('play')
+}
+const skipEvaluation = computed(() => {
   const media = snapshot.value
-  if (!media || !['playing', 'paused'].includes(media.state)) return
-  return activeServerSegment(serverSegments.value, media.position, media.duration)
+  if (!media || !['playing', 'paused'].includes(media.state) || pendingResumeAskSeconds.value != null) {
+    return { type: 'none' as const }
+  }
+  const prefs = settings.value.playbackPreferences
+  return evaluateSkipSegment({
+    segments: serverSegments.value,
+    consumedIds: consumedSkipIds.value,
+    position: media.position,
+    duration: media.duration,
+    introMode: prefs?.introSkipMode ?? 'button',
+    recapMode: prefs?.recapSkipMode ?? 'button',
+    outroMode: prefs?.outroSkipMode ?? 'button',
+    defaultIntroSeconds: prefs?.skipIntroSeconds ?? 0,
+    defaultOutroSeconds: prefs?.skipOutroSeconds ?? 0,
+    loadingSegments: loadingSegments.value,
+    allowFallbackIntro: didUserRestartFromBeginning.value || !(media.resumedFrom && media.resumedFrom >= 5),
+  })
 })
-async function skipCurrentServerSegment() {
-  const segment = skipSegment.value
+const skipSegment = computed<SkipPrompt | undefined>(() =>
+  skipEvaluation.value.type === 'prompt' ? skipEvaluation.value.prompt : undefined,
+)
+async function executeSkipPrompt(prompt: SkipPrompt, isAuto: boolean) {
   const current = snapshot.value
-  if (!segment || !current || skipPending.value) return
+  if (!current || skipPending.value) return
   const version = segmentMediaSource.value
+  const nextConsumed = new Set(consumedSkipIds.value)
+  nextConsumed.add(prompt.id)
+  consumedSkipIds.value = nextConsumed
   skipPending.value = true
   try {
-    await control('seek', Math.min(segment.end, current.duration))
+    if (isAuto) showOsd(t(skipAutoLabel[prompt.kind]))
+    if (prompt.action.type === 'seek') {
+      await control('seek', Math.min(prompt.action.target, current.duration))
+    } else if (current.queueLength > 1 && current.queueIndex + 1 < current.queueLength) {
+      await navigateQueue('next')
+    } else if (current.duration > 1) {
+      await control('seek', Math.max(0, current.duration - 0.5))
+    }
   } finally {
     if (isCurrentFile(current.sessionId, current.itemId) && segmentMediaSource.value === version) skipPending.value = false
   }
+}
+watch(skipEvaluation, value => {
+  if (value.type === 'auto' && snapshot.value?.state === 'playing' && !skipPending.value) {
+    void executeSkipPrompt(value.prompt, true)
+  }
+})
+async function skipCurrentServerSegment() {
+  if (skipSegment.value) await executeSkipPrompt(skipSegment.value, false)
 }
 const videoReady = computed(() => {
   const media = snapshot.value
@@ -173,6 +268,25 @@ async function setDanmakuFilter(value:string){try{await setDanmakuPreference('fi
 async function setDanmakuEnabled(value:boolean){try{await setDanmakuPreference('enabled',value)}catch(cause){error.value=asAppError(cause).message}}
 const danmakuFilter=computed(()=>danmakuPreferences.filter),danmakuEnabled=computed(()=>danmakuPreferences.enabled)
 const subtitleTools = ref(false), danmaku = ref<any[]>([])
+const electronPlaybackRef = ref<InstanceType<typeof ElectronPlayback> | null>(null)
+const retryingPlayback = ref(false)
+async function retryCurrentMedia() {
+  const current = snapshot.value
+  if (!current || retryingPlayback.value) return
+  retryingPlayback.value = true
+  error.value = ''
+  try {
+    if (current.queueRecoverable && current.queue?.length) {
+      navigateQueue('queue', current.queueIndex, current)
+    } else if (current.displayPath) {
+      await playFile(current.displayPath)
+    }
+  } catch (cause) {
+    error.value = asAppError(cause).message
+  } finally {
+    retryingPlayback.value = false
+  }
+}
 const subAppearance=ref({font:'',size:55,color:'#FFFFFF',position:100})
 watch([()=>snapshot.value?.sessionId,()=>snapshot.value?.itemId],()=>{danmaku.value=[];subtitleTools.value=false})
 async function chooseSubtitle() {
@@ -208,7 +322,21 @@ async function resetAppearance() {
 }
 
 const controlsVisible = ref(true)
-const url = ref('')
+const url = ref<string | null>(null)
+const openingAddress = ref(false)
+async function submitAddress() {
+  const draft = url.value, address = draft?.trim()
+  if (!address || openingAddress.value) return
+  openingAddress.value = true
+  error.value = ''
+  try {
+    await nativeCall('player_open_video_url', { address })
+    if (url.value === draft) url.value = null
+  } catch (cause) {
+    // Keep the editable address so the user can correct it or submit again.
+    if (url.value === draft) error.value = asAppError(cause).message
+  } finally { openingAddress.value = false }
+}
 const lastVolume = ref(70)
 const adjustments = ref({ audioDelay: 0, subDelay: 0 })
 const loopOne = ref(false)
@@ -238,9 +366,64 @@ function applyLocalAdjustment(key: 'audioDelay' | 'subtitleDelay' | 'subtitlePos
   else subAppearance.value.position = value
   markPlaybackEdited(key)
 }
+let lastAutoAiSubtitleKey = ''
+let autoAiSubtitlePending = false
+watch(
+  [
+    () => settings.ready,
+    () => snapshot.value?.sessionId,
+    () => snapshot.value?.timelineRevision,
+    () => snapshot.value?.state,
+    () => snapshot.value?.tracks,
+    () => snapshot.value?.captions?.secondaryId,
+    () => snapshot.value?.subtitleTranslation,
+    () => playbackPreferences.value.aiSubtitleEnabled,
+    () => playbackPreferences.value.aiSubtitleTargetLang,
+    () => playbackPreferences.value.aiSubtitleMode,
+  ],
+  async () => {
+    const snap = snapshot.value
+    if (!settings.ready || !snap || !playbackPreferences.value.aiSubtitleEnabled || !isNative()) return
+    if (snap.state !== 'playing' && snap.state !== 'paused') return
+    const tr = snap.subtitleTranslation
+    if (tr?.status === 'extracting' || tr?.status === 'translating' || autoAiSubtitlePending) return
+
+    const secondaryId = snap.captions?.secondaryId ?? -1
+    const primary = snap.tracks.find(track => track.kind === 'sub' && track.selected && track.id !== secondaryId)
+    if (!primary) return
+    if (primary.id === tr?.bilingualTrackId || primary.id === tr?.translatedTrackId) return
+
+    const targetLang = playbackPreferences.value.aiSubtitleTargetLang ?? ''
+    const mode = playbackPreferences.value.aiSubtitleMode ?? 'bilingual'
+    const key = `${snap.sessionId}::${snap.timelineRevision ?? 0}::${primary.id}::${targetLang}`
+    if (lastAutoAiSubtitleKey === key) return
+    lastAutoAiSubtitleKey = key
+    autoAiSubtitlePending = true
+    try {
+      await nativeCall('player_translate_subtitle', {
+        sessionId: snap.sessionId,
+        trackId: primary.id,
+        targetLang: targetLang || null,
+        mode,
+        force: false,
+        ...(snap.timelineRevision == null ? {} : { timelineRevision: snap.timelineRevision }),
+      })
+    } catch {
+      // Auto-translate surfaces gated/error state via snapshot.subtitleTranslation without crashing player.
+    } finally {
+      autoAiSubtitlePending = false
+    }
+  },
+  { immediate: true, flush: 'post' },
+)
 let hideTimer: ReturnType<typeof setTimeout> | undefined
 let unresize: (() => void) | undefined
-function wake() { controlsVisible.value = true; if (hideTimer) clearTimeout(hideTimer); if (playbackPreferences.value.autoHideSeconds === 0) return; hideTimer = setTimeout(() => { if (!paused.value && !infoOpen.value && !castOpen.value && !subtitleTools.value && !playbackPinned.value) controlsVisible.value = false }, playbackPreferences.value.autoHideSeconds * 1000) }
+let keyboardNavigation = false
+function focusedPlayerControl() {
+  return keyboardNavigation && document.activeElement instanceof HTMLElement &&
+    !!document.activeElement.closest('.electron-playback-controls, .top-bar, .soia-skip-segment')
+}
+function wake() { controlsVisible.value = true; if (hideTimer) clearTimeout(hideTimer); if (playbackPreferences.value.autoHideSeconds === 0) return; hideTimer = setTimeout(() => { if (!paused.value && !infoOpen.value && !castOpen.value && !subtitleTools.value && !playbackPinned.value && !focusedPlayerControl()) controlsVisible.value = false }, playbackPreferences.value.autoHideSeconds * 1000) }
 watch(() => playbackPreferences.value.autoHideSeconds, wake)
 async function choose() { try { const path = await openFile(); if (path) await playFile(path) } catch (e) { error.value = asAppError(e).message } }
 async function toggleFullscreen() { try { const win = getCurrentWindow(); await win.setFullscreen(!await win.isFullscreen()); fullscreen.value = await win.isFullscreen() } catch (e) { error.value = asAppError(e).message } }
@@ -250,7 +433,7 @@ async function toggleMiniMode() {
     await nativeCall('player_mini', { enabled: next })
     miniMode.value = next
     alwaysOnTop.value = next
-    showOsd(next ? '画中画：开' : '画中画：关')
+    showOsd(next ? t('playerPipOn') : t('playerPipOff'))
   } catch (e) { error.value = asAppError(e).message }
 }
 async function toggleAlwaysOnTop() {
@@ -258,28 +441,42 @@ async function toggleAlwaysOnTop() {
     const next = !alwaysOnTop.value
     await nativeCall('player_always_on_top', { enabled: next })
     alwaysOnTop.value = next
-    showOsd(next ? '窗口置顶：开' : '窗口置顶：关')
+    showOsd(next ? t('playerTopOn') : t('playerTopOff'))
   } catch (e) { error.value = asAppError(e).message }
 }
+// A keyboard hint is an acknowledgement, not a prediction: never cover a native rejection
+// or announce an older command after the user has already changed course.
+async function confirmedControl(label: string, action: string, value?: number, trackId?: number) {
+  osdMessage.value = ''
+  if (!await control(action, value, trackId)) return false
+  showOsd(label)
+  return true
+}
+async function stopAtStart() {
+  const target = snapshot.value
+  osdMessage.value = ''
+  if (!target || !await control('pause', 1)) return
+  if (!snapshot.value || !sameTimeline(target, snapshot.value)) return
+  // Assign the partial result only to this seek; never relabel an unrelated late failure.
+  const partial = settings.value.language === 'en' ? 'Paused, but could not return to the start: ' : '已暂停，但未能回到开头：'
+  if (await control('seek', 0, undefined, partial)) showOsd(t('playerStopped'))
+}
+watch([() => snapshot.value?.sessionId, () => snapshot.value?.itemId], () => { osdMessage.value = '' })
 async function toggleMute() {
   const v = snapshot.value?.volume ?? 70
   if (v) lastVolume.value = v
   const next = v ? 0 : lastVolume.value
-  await control('volume', next)
-  showOsd(next === 0 ? '静音' : `音量 ${next}%`)
+  await confirmedControl(next === 0 ? t('playerMuted') : `${t('volume')} ${next}%`, 'volume', next)
 }
 function adjustVolume(delta: number) {
   const current = snapshot.value?.volume ?? 70
   const next = Math.max(0, Math.min(100, Math.round(current + delta)))
-  if (next > 0) lastVolume.value = next
-  void control('volume', next)
-  showOsd(`音量 ${next}%`)
+  void confirmedControl(`${t('volume')} ${next}%`, 'volume', next).then(ok => { if (ok && next > 0) lastVolume.value = next })
 }
 function adjustSpeed(delta: number) {
   const current = snapshot.value?.speed ?? 1
   const next = Math.max(0.25, Math.min(4, Math.round((current + delta) * 100) / 100))
-  void control('speed', next)
-  showOsd(`倍速 ${next.toFixed(2).replace(/\.?0+$/, '')}x`)
+  void confirmedControl(`${t('speed')} ${next.toFixed(2).replace(/\.?0+$/, '')}x`, 'speed', next)
 }
 function cycleAudioTrack() {
   const list = audio.value
@@ -287,8 +484,7 @@ function cycleAudioTrack() {
   const index = list.findIndex(track => track.selected)
   const next = list[(index + 1) % list.length]
   if (next) {
-    void control('audio', undefined, Number(next.id))
-    showOsd(`音轨：${next.title || next.lang || `#${next.id}`}`)
+    void confirmedControl(`音轨：${next.title || next.lang || `#${next.id}`}`, 'audio', undefined, Number(next.id))
   }
 }
 function cycleSubtitleTrack() {
@@ -298,23 +494,20 @@ function cycleSubtitleTrack() {
   const next = list[(index + 1) % list.length]
   if (!next) return
   const id = Number(next.id) || -1
-  if (id > 0) lastSubTrackId.value = id
-  void control('subtitle', undefined, id)
-  showOsd(id === -1 ? '字幕：关闭' : `字幕：${next.title || next.lang || `#${next.id}`}`)
+  void confirmedControl(id === -1 ? '字幕：关闭' : `字幕：${next.title || next.lang || `#${next.id}`}`, 'subtitle', undefined, id)
+    .then(ok => { if (ok && id > 0) lastSubTrackId.value = id })
 }
 function toggleSubtitleTrack() {
   const realSubs = primaryShortcutSubtitles.value.filter(track => Number(track.id) > 0)
   if (!realSubs.length) return
   const activeSub = realSubs.find(track => track.selected)
   if (activeSub) {
-    lastSubTrackId.value = Number(activeSub.id)
-    void control('subtitle', undefined, -1)
-    showOsd('字幕：关闭')
+    void confirmedControl('字幕：关闭', 'subtitle', undefined, -1)
+      .then(ok => { if (ok) lastSubTrackId.value = Number(activeSub.id) })
   } else {
     const target = realSubs.find(track => Number(track.id) === lastSubTrackId.value) ?? realSubs[0]
     if (target) {
-      void control('subtitle', undefined, Number(target.id))
-      showOsd(`字幕：${target.title || target.lang || `#${target.id}`}`)
+      void confirmedControl(`字幕：${target.title || target.lang || `#${target.id}`}`, 'subtitle', undefined, Number(target.id))
     }
   }
 }
@@ -322,8 +515,7 @@ async function toggleLoop() {
   const current = snapshot.value
   if (!current?.sessionId) return
   const enabled = !loopOne.value
-  await control('loop', Number(enabled))
-  if (!isCurrentFile(current.sessionId, current.itemId) || error.value) return
+  if (!await control('loop', Number(enabled)) || !isCurrentFile(current.sessionId, current.itemId)) return
   loopOne.value = enabled
 }
 const searchTab = ref<'subtitle' | 'danmaku'>('subtitle')
@@ -333,6 +525,8 @@ function openSubtitleTools(tab: 'subtitle' | 'danmaku' = 'subtitle') {
   wake()
 }
 function key(event: KeyboardEvent) {
+  if (event.defaultPrevented || event.isComposing) return
+  if (event.code === 'Tab') { keyboardNavigation = true; wake() }
   if (subtitleTools.value) {
     if (event.code === 'Escape') {
       event.preventDefault()
@@ -340,8 +534,27 @@ function key(event: KeyboardEvent) {
     }
     return
   }
+  if (event.code === 'Escape') {
+    if (electronPlaybackRef.value?.hasActiveLayer()) {
+      event.preventDefault()
+      electronPlaybackRef.value.closeLayer()
+      return
+    }
+    if (infoOpen.value || error.value) {
+      event.preventDefault()
+      infoOpen.value = false
+      error.value = ''
+      return
+    }
+    if (fullscreen.value) {
+      event.preventDefault()
+      void toggleFullscreen()
+      return
+    }
+  }
+  // Window capture runs before the open layer's own key handler.
+  if (event.target instanceof Element && event.target.closest('dialog[open], [aria-modal="true"], .electron-playback-panel, .electron-options-menu, .electron-volume-menu, .top-bar__info-panel')) return
   if (event.target instanceof Element && event.target.closest('input,select,textarea,[contenteditable="true"],[role="listbox"]')) return
-  if (event.code === 'Escape') { infoOpen.value = false; error.value = '' }
   if (event.code === 'Space' && event.target instanceof Element && event.target.closest('button,[role="button"]')) return
   const action = resolvePlayerShortcut(event)
   if (action) {
@@ -350,24 +563,16 @@ function key(event: KeyboardEvent) {
   }
   switch (action) {
     case 'pause': void control('pause', paused.value ? 0 : 1); break
-    case 'stop': {
-      const target = snapshot.value
-      void control('pause', 1).then(() => {
-        const current = snapshot.value
-        if (target && current && sameTimeline(target, current)) return control('seek', 0)
-      })
-      showOsd('已停止')
-      break
-    }
-    case 'nextVideo': void control('next'); break
-    case 'previousVideo': void control('previous'); break
+    case 'stop': void stopAtStart(); break
+    case 'nextVideo': navigateQueue('next'); break
+    case 'previousVideo': navigateQueue('previous'); break
     case 'seekForward':
     case 'seekBackward':
       void control(action); break
     case 'nextChapter':
-      void control('nextChapter'); showOsd('后一章'); break
+      void confirmedControl(t('playerNextChapter'), 'nextChapter'); break
     case 'previousChapter':
-      void control('previousChapter'); showOsd('前一章'); break
+      void confirmedControl(t('playerPrevChapter'), 'previousChapter'); break
     case 'info': infoOpen.value = !infoOpen.value; wake(); break
     case 'advancedOptions': settingsRequest.value++; break
     case 'fullscreen': void toggleFullscreen(); break
@@ -375,7 +580,7 @@ function key(event: KeyboardEvent) {
     case 'alwaysOnTop': void toggleAlwaysOnTop(); break
     case 'speedUp': adjustSpeed(0.1); break
     case 'speedDown': adjustSpeed(-0.1); break
-    case 'normalSpeed': void control('speed', 1); showOsd('倍速 1x'); break
+    case 'normalSpeed': void confirmedControl(`${t('speed')} 1x`, 'speed', 1); break
     case 'volumeUp': adjustVolume(5); break
     case 'volumeDown': adjustVolume(-5); break
     case 'mute': void toggleMute(); break
@@ -385,40 +590,58 @@ function key(event: KeyboardEvent) {
   }
   wake()
 }
+const playbackPanelOpen = ref(false)
 onErrorCaptured(e => { error.value = asAppError(e).message; return false })
 onMounted(async () => { window.addEventListener('keydown', key, true); wake(); void initializeDanmakuPreferences().catch(cause=>{error.value=asAppError(cause).message}); if (isNative()) { fullscreen.value = await getCurrentWindow().isFullscreen(); unresize = await getCurrentWindow().onResized(async () => { fullscreen.value = await getCurrentWindow().isFullscreen() }) } })
 onUnmounted(() => { window.removeEventListener('keydown', key, true); if (hideTimer) clearTimeout(hideTimer); if (osdTimer) clearTimeout(osdTimer); unresize?.() })
 </script>
 <template>
   <AppFrame>
-    <div class="soia-container" :class="{ 'video-mode': videoReady, 'video-background': !videoReady, 'electron-playing': active, 'cursor-hidden': !controlsVisible, 'system-window-controls': hasLinuxSystemControls }" @mousemove="wake" @mouseleave="wake" @click.self="wake">
+    <div class="soia-container bp-player-surface" :class="{ 'video-mode': videoReady, 'video-background': !videoReady, 'electron-playing': active, 'cursor-hidden': !controlsVisible, 'system-window-controls': hasLinuxSystemControls }" @mousemove="wake" @mouseleave="wake" @focusin="wake" @focusout="wake" @pointerdown.capture="keyboardNavigation = false" @click.self="wake">
       <DanmakuOverlay :comments="danmaku" :position="snapshot?.position||0" :playing="!paused && !buffering" :speed="snapshot?.speed||1" :enabled="danmakuEnabled" :filter="danmakuFilter" :presentation="danmakuPresentation"/>
       <SubtitleTools v-if="subtitleTools&&snapshot?.sessionId" :session-id="snapshot.sessionId" :timeline-revision="snapshot.timelineRevision" :title="snapshot.title" :initial-tab="searchTab" :filter="danmakuFilter" :enabled="danmakuEnabled" @enabled="setDanmakuEnabled" @filter="setDanmakuFilter" @close="subtitleTools=false" @comments="danmaku=$event"/>
-      <PlayerHeader v-show="controlsVisible" :is-mac-os="isMac" :url="url || snapshot?.displayPath || snapshot?.title || ''" :media-title="snapshot?.title || ''" :is-url-modified="!!url" :is-file-loaded="!!active" :is-info-open="infoOpen" hide-playlist :is-playlist-open="false" :is-loading="snapshot?.state === 'loading'" :playback-title-mode="playbackPreferences.playbackTitleMode" :compact-mode-enabled="playbackPreferences.compactModeEnabled" :is-fullscreen="fullscreen" :info="info" :current-time="snapshot?.position || 0" :duration="snapshot?.duration || 0" :is-playing="!paused" :video-bitrate="playbackStats?.videoBitrate ?? 0" :hwdec-current="playbackStats?.hardwareDecoder ?? ''" :stats-rows="statsRows" :playback-speed="snapshot?.speed || 1" :video-tracks="video" :audio-tracks="audio" :sub-tracks="subtitles" @update:url="url = $event" @open-file-picker="choose" @load-file="choose" @toggle-info="infoOpen = !infoOpen" @cast-popover-toggle="toggleCast" @window-error="error = asAppError($event).message" @mousedown.capture="dragPlayerHeader" />
+      <PlayerHeader v-show="controlsVisible" :is-mac-os="isMac" :url="url ?? (snapshot?.displayPath || snapshot?.title || '')" :media-title="snapshot?.title || ''" :is-url-modified="!!url?.trim()" :is-file-loaded="!!active" :is-info-open="infoOpen" hide-playlist :is-playlist-open="false" :is-loading="openingAddress || snapshot?.state === 'loading'" :playback-title-mode="playbackPreferences.playbackTitleMode" :compact-mode-enabled="playbackPreferences.compactModeEnabled" :is-fullscreen="fullscreen" :info="info" :current-time="snapshot?.position || 0" :duration="snapshot?.duration || 0" :is-playing="!paused" :video-bitrate="playbackStats?.videoBitrate ?? 0" :hwdec-current="playbackStats?.hardwareDecoder ?? ''" :stats-rows="statsRows" :playback-speed="snapshot?.speed || 1" :video-tracks="video" :audio-tracks="audio" :sub-tracks="subtitles" @update:url="url = $event" @open-file-picker="choose" @load-file="submitAddress" @toggle-info="infoOpen = !infoOpen" @cast-popover-toggle="toggleCast" @window-error="error = asAppError($event).message" @mousedown.capture="dragPlayerHeader" />
       <ContentLoading v-if="waitingForVideo" class="soia-loading" :label="t('loadingVideo')" />
       <div v-else-if="snapshot?.state === 'error' && snapshot.error" class="soia-playback-failure">
         <p class="soia-playback-error" role="alert">{{ snapshot.error }}</p>
+        <div class="soia-failure-actions">
+          <button v-if="snapshot.queueRecoverable || snapshot.displayPath" class="soia-retry-btn" type="button" :disabled="retryingPlayback" @click="retryCurrentMedia">{{ retryingPlayback ? t('playerRetrying') : t('retry') }}</button>
+          <button class="soia-open-another" type="button" @click="choose">{{ t('playerChooseAnother') }}</button>
+        </div>
         <PlaybackQueue v-if="snapshot.queueRecoverable && snapshot.queue?.length" :items="snapshot.queue"
-          :current-index="snapshot.queueIndex" @select="control('queue', $event)" />
+          :current-index="snapshot.queueIndex" @select="navigateQueue('queue', $event, snapshot)" />
       </div>
       <p v-if="osdMessage" class="soia-osd" data-testid="player-osd" role="status">{{ osdMessage }}</p>
       <p v-if="error || danmakuPreferencesError" class="soia-notice" role="alert" @click="error = ''">{{ error || danmakuPreferencesError }}</p>
-      <button v-if="skipSegment && !miniMode" class="soia-skip-segment" :disabled="skipPending" @click.stop="skipCurrentServerSegment">
+      <div v-if="resumeBannerSeconds != null && !miniMode" class="soia-resume-banner" data-testid="resume-banner">
+        <span>{{ t('resumeLocated') }} {{ formatTime(resumeBannerSeconds) }}</span>
+        <span class="soia-resume-divider" />
+        <button type="button" class="soia-resume-action" @click.stop="restartFromBeginning">{{ t('resumeStartOver') }}</button>
+      </div>
+      <div v-if="pendingResumeAskSeconds != null && !miniMode" class="soia-resume-ask" data-testid="resume-ask">
+        <div class="soia-resume-ask-title">{{ t('resumeAskTitle') }}</div>
+        <div class="soia-resume-ask-msg">{{ t('resumeAskMessage') }} {{ formatTime(pendingResumeAskSeconds) }}</div>
+        <div class="soia-resume-ask-actions">
+          <button type="button" class="soia-open-another" @click.stop="restartFromBeginning">{{ t('resumeStartOver') }}</button>
+          <button type="button" class="soia-retry-btn" @click.stop="continueFromResumeAsk">{{ t('resumeContinue') }}</button>
+        </div>
+      </div>
+      <button v-if="skipSegment && !miniMode" class="soia-skip-segment" :class="{ 'is-panel-open': playbackPanelOpen }" :disabled="skipPending" @click.stop="skipCurrentServerSegment">
         {{ t(skipSegmentLabel[skipSegment.kind]) }}
       </button>
-      <ElectronPlayback v-if="active && snapshot?.sessionId" :snapshot="snapshot" :visible="controlsVisible"
+      <ElectronPlayback v-if="active && snapshot?.sessionId" ref="electronPlaybackRef" :snapshot="snapshot" :visible="controlsVisible"
         :fullscreen="fullscreen" :mini="miniMode" :danmaku="danmakuPresentation" :danmaku-enabled="danmakuEnabled"
         :hardware-decode="playbackPreferences.hardwareDecode" :default-audio-delay="adjustments.audioDelay"
         :default-subtitle-delay="adjustments.subDelay" :default-subtitle-position="subAppearance.position"
         :default-subtitle-size="subAppearance.size" :default-subtitle-font="subAppearance.font"
         :default-subtitle-color="subAppearance.color" :skip-intro="playbackPreferences.skipIntroSeconds"
-        :skip-outro="playbackPreferences.skipOutroSeconds" @activity="wake" @error="error = $event"
+        :skip-outro="playbackPreferences.skipOutroSeconds" @activity="wake" @error="error = $event" @navigate-queue="navigateQueue"
         @pinned="playbackPinned = $event; wake()" :settings-request="settingsRequest" :loop-one="loopOne"
         @toggle-loop="toggleLoop" @toggle-mute="toggleMute" @preference-edited="applyLocalAdjustment"
         @fullscreen="toggleFullscreen" @mini="toggleMiniMode" @add-subtitle="chooseSubtitle"
         @search-subtitle="openSubtitleTools('subtitle')" @match-danmaku="openSubtitleTools('danmaku')"
         @show-danmaku="setDanmakuEnabled" @danmaku-setting="setDanmakuPresentation"
-        @native-subtitle-style="appearance" @reset-native-subtitle-style="resetAppearance" />
+        @native-subtitle-style="appearance" @reset-native-subtitle-style="resetAppearance" @panel-change="playbackPanelOpen = $event" />
     </div>
   </AppFrame>
 </template>
@@ -426,10 +649,26 @@ onUnmounted(() => { window.removeEventListener('keydown', key, true); if (hideTi
 .system-window-controls :deep(.top-bar__window-controls) { display: none; }
 .soia-container.video-mode { transition: none; }
 .soia-container.video-background { background: #000; transition: none; }
-.soia-skip-segment{position:absolute;right:32px;bottom:112px;z-index:2040;border-radius:999px;padding:8px 18px;background:rgba(20,22,26,.88);color:#fff;border:1px solid rgba(255,255,255,.25);cursor:pointer}
+.soia-skip-segment{position:absolute;right:32px;bottom:112px;z-index:2040;border-radius:999px;padding:8px 18px;background:rgba(20,22,26,.88);color:#fff;border:1px solid rgba(255,255,255,.25);cursor:pointer;transition:right .2s ease}
+.soia-skip-segment.is-panel-open{right:min(372px, calc(44vw + 32px))}
+.soia-resume-banner{position:absolute;left:32px;bottom:112px;z-index:2040;display:flex;align-items:center;gap:10px;border-radius:999px;padding:8px 16px;background:rgba(20,22,26,.86);color:#fff;border:1px solid rgba(255,255,255,.24);font-size:13px;backdrop-filter:blur(8px)}
+.soia-resume-divider{width:1px;height:14px;background:rgba(255,255,255,.32)}
+.soia-resume-action{background:none;border:none;color:#4ade80;font-weight:600;cursor:pointer;padding:0;font-size:13px}
+.soia-resume-ask{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2060;min-width:260px;padding:18px 22px;border-radius:16px;background:rgba(20,22,26,.92);color:#fff;border:1px solid rgba(255,255,255,.22);text-align:center;backdrop-filter:blur(10px)}
+.soia-resume-ask-title{font-size:16px;font-weight:600;margin-bottom:6px}
+.soia-resume-ask-msg{font-size:13px;color:rgba(255,255,255,.8);margin-bottom:14px}
+.soia-resume-ask-actions{display:flex;justify-content:center;gap:10px}
+@media (max-width: 700px){.soia-skip-segment.is-panel-open{right:32px}}
 .soia-loading{position:absolute;inset:0;pointer-events:none}
 .soia-playback-failure { margin: auto; text-align: center; color: #fff; }
+.soia-failure-actions { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px; }
+.soia-retry-btn { color: var(--bp-brand-on-primary, #1a0d02); background: var(--primary, #f3903f); border: 1px solid transparent; border-radius: var(--bp-radius-sm); padding: 8px 16px; font: inherit; font-weight: 500; cursor: pointer; transition: opacity .15s; }
+.soia-retry-btn:hover:not(:disabled) { opacity: .9; }
+.soia-retry-btn:disabled { opacity: .55; cursor: default; }
+.soia-retry-btn:focus-visible { outline: 2px solid var(--bp-border-focus, #f3903f); outline-offset: 2px; }
+.soia-open-another { color: #fff; background: rgb(255 255 255 / 12%); border: 1px solid rgb(255 255 255 / 28%); border-radius: var(--bp-radius-sm); padding: 8px 16px; font: inherit; cursor: pointer; }
+.soia-open-another:focus-visible { outline: 2px solid var(--bp-border-focus, #f3903f); outline-offset: 2px; }
 .soia-playback-failure :deep(.electron-queue-popover) { position: static; margin: 12px auto 0; text-align: left; }
-.soia-osd { position: absolute; top: 68px; left: 50%; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(20, 22, 26, .82); color: #fff; font-size: 13px; font-weight: 500; pointer-events: none; z-index: 2050; backdrop-filter: blur(8px); }
-.soia-notice { position: absolute; bottom: 100px; left: 15%; right: 15%; padding: 16px; background: #161b22e8; color: white; border-radius: 10px; z-index: 2100; text-align: center; }
+.soia-osd { position: absolute; top: 68px; left: 50%; transform: translateX(-50%); padding: 8px 16px; border-radius: var(--bp-radius-pill); background: rgba(20, 22, 26, .82); color: #fff; font-size: 13px; font-weight: 500; pointer-events: none; z-index: 2050; backdrop-filter: blur(8px); }
+.soia-notice { position: absolute; bottom: 100px; left: 15%; right: 15%; padding: 16px; background: #161b22e8; color: white; border-radius: var(--bp-radius-md); z-index: 2100; text-align: center; }
 </style>

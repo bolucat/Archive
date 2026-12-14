@@ -1,0 +1,56 @@
+---
+title: Functies
+---
+
+#### Interface-opties [#ui-options]
+
+* Altijd aan
+* Neem alle netwerken op (verkeer van lokaal netwerk en mobiele diensten via proxy)
+* (Apple tvOS) Importeer profiel van iPhone/iPad
+
+#### Service
+
+Met SFI/SFM/SFT kun je sing-box uitvoeren via NetworkExtension met een appextensie of systeemextensie.
+
+#### TUN
+
+SFI/SFM/SFT bieden een TUN-implementatie zonder rechten via NetworkExtension.
+
+| Optie van TUN-inbound         | Beschikbaar       | Opmerking         |
+|-------------------------------|-------------------|-------------------|
+| `interface_name`              | ❌ | Beheerd door Darwin |
+| `inet4_address`               | ✅  | /                 |
+| `inet6_address`               | ✅  | /                 |
+| `mtu`                         | ✅  | /                 |
+| `gso`                         | ❌  | Niet geïmplementeerd |
+| `auto_route`                  | ✅  | /                 |
+| `strict_route`                | ❌ | Niet geïmplementeerd |
+| `inet4_route_address`         | ✅  | /                 |
+| `inet6_route_address`         | ✅  | /                 |
+| `inet4_route_exclude_address` | ✅  | /                 |
+| `inet6_route_exclude_address` | ✅  | /                 |
+| `stack`                       | ✅  | /                 |
+| `include_interface`           | ❌ | Niet geïmplementeerd |
+| `exclude_interface`           | ❌ | Niet geïmplementeerd |
+| `include_uid`                 | ❌ | Niet geïmplementeerd |
+| `exclude_uid`                 | ❌ | Niet geïmplementeerd |
+| `include_android_user`        | ❌ | Niet geïmplementeerd |
+| `include_package`             | ❌ | Niet geïmplementeerd |
+| `exclude_package`             | ❌ | Niet geïmplementeerd |
+| `platform`                    | ✅  | /                 |
+
+| Optie van route-/DNS-regel | Beschikbaar | Opmerking            |
+|-----------------------|------------------|-----------------------|
+| `process_name`        | ⚠️ | Alleen ondersteund in de zelfstandige macOS-versie en de iOS-jailbreakversie |
+| `process_path`        | ⚠️ | Alleen ondersteund in de zelfstandige macOS-versie en de iOS-jailbreakversie |
+| `process_path_regex`  | ⚠️ | Alleen ondersteund in de zelfstandige macOS-versie en de iOS-jailbreakversie |
+| `package_name`        | ❌ | /                     |
+| `package_name_regex`  | ❌ | /                     |
+| `user`                | ⚠️ | Alleen ondersteund in de zelfstandige macOS-versie en de iOS-jailbreakversie |
+| `user_id`             | ⚠️ | Alleen ondersteund in de zelfstandige macOS-versie en de iOS-jailbreakversie |
+| `wifi_ssid`           | ⚠️ | Alleen ondersteund op iOS |
+| `wifi_bssid`          | ⚠️ | Alleen ondersteund op iOS |
+
+### Overig [#chore]
+
+* Crashlogboeken staan in `Instellingen` -> `Toon voorzieningenlogboek`

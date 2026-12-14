@@ -1,0 +1,156 @@
+---
+title: Hysteria
+---
+
+<Callout type="info" title="Ændringer i sing-box 1.12.0">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+  "auth": "",
+  "auth_str": "password",
+  "network": "",
+  "tls": {},
+
+  ... // QUIC-felter
+
+  ... // Dial-felter
+
+  // Forældet
+
+  "recv_window_conn": 0,
+  "recv_window": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### Felter [#fields]
+
+#### server
+
+**Påkrævet**
+
+Serveradressen.
+
+#### server_port
+
+**Påkrævet**
+
+Serverporten.
+
+#### server_ports
+
+Liste over serverportintervaller.
+
+Er i konflikt med `server_port`.
+
+#### hop_interval
+
+Interval for porthop.
+
+`30s` bruges som standard.
+
+#### up, down
+
+**Påkrævet**
+
+Format: `[Heltal] [Enhed]`, f.eks. `100 Mbps, 640 KBps, 2 Gbps`
+
+Understøttede enheder (forskel på store og små bogstaver, b = bit, B = byte, 8b=1B):
+
+    bps (bit pr. sekund)
+    Bps (byte pr. sekund)
+    Kbps (kilobit pr. sekund)
+    KBps (kilobyte pr. sekund)
+    Mbps (megabit pr. sekund)
+    MBps (megabyte pr. sekund)
+    Gbps (gigabit pr. sekund)
+    GBps (gigabyte pr. sekund)
+    Tbps (terabit pr. sekund)
+    TBps (terabyte pr. sekund)
+
+#### up_mbps, down_mbps
+
+**Påkrævet**
+
+`up, down` i Mbps.
+
+#### obfs
+
+Obfuskeringsadgangskode.
+
+#### auth
+
+Godkendelsesadgangskode i base64.
+
+#### auth_str
+
+Godkendelsesadgangskode.
+
+#### network
+
+Aktiveret netværk
+
+En af `tcp` `udp`.
+
+Begge er aktiveret som standard.
+
+#### tls
+
+**Påkrævet**
+
+TLS-konfiguration, se [TLS](/configuration/shared/tls/#outbound).
+
+### QUIC-felter [#quic-fields]
+
+Se [QUIC-felter](/configuration/shared/quic/) for detaljer.
+
+### Dial-felter [#dial-fields]
+
+Se [Dial-felter](/configuration/shared/dial/) for detaljer.
+
+### Forældede felter [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="Forældet i sing-box 1.14.0">
+
+Brug QUIC-feltet `stream_receive_window` i stedet.
+
+</Callout>
+
+#### recv_window
+
+<Callout type="error" title="Forældet i sing-box 1.14.0">
+
+Brug QUIC-feltet `connection_receive_window` i stedet.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="Forældet i sing-box 1.14.0">
+
+Brug QUIC-feltet `disable_path_mtu_discovery` i stedet.
+
+</Callout>

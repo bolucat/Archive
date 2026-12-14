@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+Hysteria Realm என்பது Hysteria2 NAT traversal க்கான சந்திப்புச் சேவை ஆகும்.
+
+NAT க்குப் பின்னால் உள்ள Hysteria2 சர்வர்கள் [`realm`](/configuration/inbound/hysteria2/#realm) உள்வரும் புலம் வழியாக realm இல் பதிவு செய்யும், மேலும் கிளையன்ட்கள் [`realm`](/configuration/outbound/hysteria2/#realm) வெளிச்செல்லும் புலம் வழியாக realm மூலமாக அவற்றுடன் இணையும்.
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // கேட்டல் புலங்கள்
+
+  "tls": {},
+
+  ... // HTTP2 புலங்கள்
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### கேட்டல் புலங்கள் [#listen-fields]
+
+விவரங்களுக்கு [கேட்டல் புலங்கள்](/configuration/shared/listen/) ஐப் பார்க்கவும்.
+
+### HTTP2 புலங்கள் [#http2-fields]
+
+விவரங்களுக்கு [HTTP2 புலங்கள்](/configuration/shared/http2/) ஐப் பார்க்கவும்.
+
+### புலங்கள் [#fields]
+
+#### tls
+
+TLS உள்ளமைவு; [TLS](/configuration/shared/tls/#inbound) ஐப் பார்க்கவும்.
+
+உள்ளமைக்கப்பட்டால், realm ஆனது TLS வழியாக HTTP/2 ஐ வழங்கும்; இல்லையெனில் சாதாரண HTTP/1.1.
+
+#### users
+
+**அவசியம்**
+
+அங்கீகரிக்கப்பட்ட பயனர்கள்.
+
+#### users.name
+
+**அவசியம்**
+
+பயனர்பெயர்; பதிவுகளிலும் ஒதுக்கீட்டு விசையாகவும் பயன்படுத்தப்படும்.
+
+#### users.token
+
+**அவசியம்**
+
+`Authorization: Bearer <token>` வழியாக Hysteria2 உள்வரும் மற்றும் வெளிச்செல்லும் அமைப்புகள் வழங்கும் Bearer டோக்கன்.
+
+#### users.max_realms
+
+இந்தப் பயனர் ஒரே நேரத்தில் வைத்திருக்கக்கூடிய அதிகபட்ச realm ஸ்லாட்களின் எண்ணிக்கை.

@@ -1,0 +1,124 @@
+---
+title: Trường thử thách DNS01
+---
+
+<Callout type="info" title="Thay đổi trong sing-box 1.14.0">
+
+- ➕ [ttl](#ttl)
+- ➕ [propagation_delay](#propagation_delay)
+- ➕ [propagation_timeout](#propagation_timeout)
+- ➕ [resolvers](#resolvers)
+- ➕ [override_domain](#override_domain)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.13.0">
+
+- ➕ [alidns.security_token](#security_token)
+- ➕ [cloudflare.zone_token](#zone_token)
+- ➕ [acmedns](#acme-dns)
+
+</Callout>
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "ttl": "",
+  "propagation_delay": "",
+  "propagation_timeout": "",
+  "resolvers": [],
+  "override_domain": "",
+  "provider": "",
+
+  ... // Các trường nhà cung cấp
+}
+```
+
+### Các trường [#fields]
+
+#### ttl
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+TTL của bản ghi TXT tạm thời dùng cho thử thách DNS.
+
+#### propagation_delay
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Thời gian chờ sau khi tạo bản ghi thử thách trước khi bắt đầu kiểm tra lan truyền.
+
+#### propagation_timeout
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Thời gian tối đa chờ bản ghi thử thách lan truyền.
+
+Đặt thành `-1` để tắt kiểm tra lan truyền.
+
+#### resolvers
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Các trình phân giải DNS ưu tiên dùng để kiểm tra lan truyền DNS.
+
+#### override_domain
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Ghi đè tên miền dùng cho bản ghi thử thách DNS.
+
+Hữu ích khi `_acme-challenge` được ủy quyền cho một vùng khác.
+
+#### provider
+
+Nhà cung cấp DNS. Xem bên dưới để biết các trường riêng của từng nhà cung cấp.
+
+### Các trường nhà cung cấp [#provider-fields]
+
+#### Alibaba Cloud DNS
+
+```json
+{
+  "provider": "alidns",
+  "access_key_id": "",
+  "access_key_secret": "",
+  "region_id": "",
+  "security_token": ""
+}
+```
+
+##### security_token
+
+Security Token cho thông tin xác thực STS tạm thời.
+
+#### Cloudflare
+
+```json
+{
+  "provider": "cloudflare",
+  "api_token": "",
+  "zone_token": ""
+}
+```
+
+##### zone_token
+
+API token tùy chọn có quyền `Zone:Read`.
+
+Khi được cung cấp, cho phép giới hạn phạm vi `api_token` trong một vùng duy nhất.
+
+#### ACME-DNS
+
+```json
+{
+  "provider": "acmedns",
+  "username": "",
+  "password": "",
+  "subdomain": "",
+  "server_url": ""
+}
+```
+
+Xem [ACME-DNS](https://github.com/joohoi/acme-dns) để biết chi tiết.

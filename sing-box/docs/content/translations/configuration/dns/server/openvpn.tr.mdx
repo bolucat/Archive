@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+### Yapı [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Alanlar [#fields]
+
+#### endpoint
+
+**Zorunlu**
+
+[OpenVPN istemci endpoint’inin](/configuration/endpoint/openvpn-client/) etiketi.
+
+DNS sorguları endpoint üzerinden OpenVPN sunucusunun gönderdiği çözümleyicilere iletilir.
+
+Hem modern `dns` seçenekleri hem de eski `dhcp-option DNS`/`DNS6` ve `DOMAIN-ROUTE` seçenekleri desteklenir. `dnssec yes` desteklenmez.
+
+#### accept_default_resolvers
+
+Gönderilmiş hiçbir `resolve-domains`, `DOMAIN-ROUTE` veya arama alan adı sonekiyle eşleşmeyen sorgular için gönderilen çözümleyicileri kullanır.
+
+Devre dışı bırakıldığında eşleşmeyen sorgular `NXDOMAIN` döndürür.
+
+#### accept_search_domain
+
+Etkinleştirildiğinde ve gönderilmiş arama alan adları varsa tek etiketli sorgular (örneğin `intranet`), biri çözümlenene kadar her arama alan adıyla yeniden denenir.
+
+Kullanılabilir arama alan adı yoksa özgün tek etiketli sorgu normal varsayılan çözümleyici davranışını izler.
+
+### Örnek [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

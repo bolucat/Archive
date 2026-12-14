@@ -1,0 +1,86 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="Siden sing-box 1.15.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-out",
+
+  "private_key": "",
+  "server_public_key": "",
+  "server_disco_key": "",
+  "pre_shared_key": "",
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Dial-felter
+}
+```
+
+### Felter [#fields]
+
+#### private_key
+
+Privat nøgle.
+
+En tilfældig nøgle bruges som standard.
+
+Påkrævet, når serveren verificerer klienter med `users`, eller når DERP-serveren verificerer klienter med
+`verify_client_inbound` eller `verify_client_key`.
+
+#### server_public_key
+
+**Påkrævet**
+
+Serverens offentlige nøgle.
+
+#### server_disco_key
+
+**Påkrævet**
+
+Serverens offentlige disco-nøgle.
+
+#### pre_shared_key
+
+Foruddelt nøgle (pre-shared key).
+
+#### derp_map_url
+
+URL til [DERP-kortet](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap).
+
+`https://tailcat.dev/derpmap.json` bruges som standard.
+
+#### derp_region
+
+DERP-regions-id i DERP-kortet.
+
+Er i konflikt med `derp_servers`.
+
+#### derp_servers
+
+Tilpassede DERP-servere, se [derp_servers](/configuration/inbound/tailcat/#derp_servers) i Tailcat-inbound.
+
+Er i konflikt med `derp_map_url` og `derp_region`.
+
+#### http_client
+
+HTTP-klient, der bruges til at hente DERP-kortet.
+
+Se [HTTP-klient](/configuration/shared/http-client/) for detaljer.
+
+### Dial-felter [#dial-fields]
+
+<Callout type="info">
+
+Dial-felter i Tailcat-outbounds styrer kun, hvordan der oprettes forbindelse til DERP-servere, og har intet at gøre med de faktiske forbindelser.
+
+</Callout>
+
+Se [Dial-felter](/configuration/shared/dial/) for detaljer.

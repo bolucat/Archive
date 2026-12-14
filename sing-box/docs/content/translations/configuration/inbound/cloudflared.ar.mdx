@@ -1,0 +1,89 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+يشغّل الوارد `cloudflared` عميل Cloudflare Tunnel مدمجًا ويوجّه كل
+حركة النفق الواردة (TCP وUDP وICMP) عبر محرك التوجيه في sing-box.
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // حقول الاتصال
+  },
+  "tunnel_dialer": {
+    ... // حقول الاتصال
+  }
+}
+```
+
+### الحقول [#fields]
+
+#### token
+
+**مطلوب**
+
+رمز النفق المرمّز بـ Base64 من لوحة تحكم Cloudflare Zero Trust
+(`Networks → Tunnels → Install connector`).
+
+#### ha_connections
+
+عدد الاتصالات عالية التوفر بحافة Cloudflare.
+
+محدود بعدد عناوين الحافة المكتشفة.
+
+#### protocol
+
+بروتوكول النقل لاتصالات الحافة.
+
+أحد `quic` `http2`.
+
+#### post_quantum
+
+تفعيل تبادل المفاتيح ما بعد الكمّي على اتصال التحكم.
+
+#### edge_ip_version
+
+إصدار IP المستخدم عند الاتصال بحافة Cloudflare.
+
+أحد `0` (تلقائي) `4` `6`.
+
+#### datagram_version
+
+إصدار بروتوكول datagram المستخدم لتمرير UDP عبر الوكيل فوق QUIC.
+
+أحد `v2` `v3`. لا معنى له إلا عندما تكون قيمة `protocol` هي `quic`.
+
+#### grace_period
+
+نافذة الإيقاف السلس لاتصالات الحافة الجارية.
+
+#### region
+
+محدِّد منطقة حافة Cloudflare.
+
+يتعارض مع نقاط النهاية المضمّنة في `token`.
+
+#### control_dialer
+
+[حقول الاتصال](/configuration/shared/dial/) المستخدمة عندما يتصل عميل النفق
+بمستوى التحكم في Cloudflare.
+
+#### tunnel_dialer
+
+[حقول الاتصال](/configuration/shared/dial/) المستخدمة عندما يتصل عميل النفق
+بمستوى بيانات حافة Cloudflare.

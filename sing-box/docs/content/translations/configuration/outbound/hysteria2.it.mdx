@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="Modifiche in sing-box 1.14.0">
+
+- ➕ [hop_interval_max](#hop_interval_max)
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [disable_chrome_parrot](#disable_chrome_parrot)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="Modifiche in sing-box 1.11.0">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### Struttura [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "hop_interval_max": "",
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "password": "goofy_ahh_password",
+  "network": "tcp",
+  "tls": {},
+
+  ... // Campi QUIC
+
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "disable_chrome_parrot": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  },
+
+  ... // Campi di connessione
+}
+```
+
+<Callout type="info">
+
+Puoi omettere le parentesi dell’array JSON [] quando il contenuto è un solo elemento
+
+</Callout>
+
+<Callout type="warn" title="Differenze rispetto a Hysteria2 ufficiale">
+
+Hysteria2 ufficiale supporta un metodo di autenticazione chiamato **userpass**,
+che in sostanza usa la combinazione `<username>:<password>` come password effettiva,
+mentre sing-box non fornisce questo alias.
+Se prevedi di usare sing-box con il programma ufficiale,
+tieni presente che dovrai inserire quella combinazione come password.
+
+</Callout>
+
+### Campi [#fields]
+
+#### server
+
+**Obbligatorio**
+
+L’indirizzo del server.
+
+In conflitto con `realm`.
+
+#### server_port
+
+**Obbligatorio**
+
+La porta del server.
+
+Ignorato se `server_ports` è impostato.
+
+In conflitto con `realm`.
+
+#### server_ports
+
+Elenco degli intervalli di porte del server.
+
+In conflitto con `server_port` e `realm`.
+
+#### hop_interval
+
+Intervallo di port hopping.
+
+Per impostazione predefinita viene usato `30s`.
+
+#### hop_interval_max
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+Intervallo massimo di port hopping, usato per la randomizzazione.
+
+Se impostato, l’intervallo effettivo viene scelto casualmente tra `hop_interval` e `hop_interval_max`.
+
+#### up_mbps, down_mbps
+
+Larghezza di banda massima, in Mbps.
+
+Se vuoto, viene usato l’algoritmo di controllo della congestione BBR invece del CC Hysteria.
+
+#### obfs.type
+
+Tipo di offuscatore del traffico QUIC, uno tra `salamander` `gecko`.
+
+Se vuoto, è disabilitato.
+
+#### obfs.password
+
+Password dell’offuscatore del traffico QUIC.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+Dimensione minima dei pacchetti in rete, in byte. Solo Gecko.
+
+Per impostazione predefinita viene usato `512`.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+Dimensione massima dei pacchetti in rete, in byte. Solo Gecko.
+
+Per impostazione predefinita viene usato `1200`.
+
+#### password
+
+Password di autenticazione.
+
+#### network
+
+Rete abilitata.
+
+Una tra `tcp` `udp`.
+
+Per impostazione predefinita sono abilitate entrambe.
+
+#### tls
+
+**Obbligatorio**
+
+Configurazione TLS, vedi [TLS](/configuration/shared/tls/#outbound).
+
+### Campi QUIC [#quic-fields]
+
+Consulta [Campi QUIC](/configuration/shared/quic/) per i dettagli.
+
+#### bbr_profile
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+Profilo dell’algoritmo di controllo della congestione BBR, uno tra `conservative` `standard` `aggressive`.
+
+Per impostazione predefinita viene usato `standard`.
+
+#### brutal_debug
+
+Abilita la registrazione delle informazioni di debug per il CC Hysteria Brutal.
+
+#### disable_chrome_parrot
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+Disabilita l’imitazione dell’impronta QUIC di Chrome.
+
+Se non è disabilitata, l’handshake QUIC del client imita quello di Chrome, così il traffico Hysteria
+è più difficile da identificare tramite l’impronta dell’handshake.
+
+Per corrispondere a Chrome, il client usa i parametri QUIC di Chrome, che sostituiscono alcune impostazioni:
+`idle_timeout` è fissato a 30 secondi, `max_concurrent_streams` e `initial_packet_size` vengono sostituiti dai
+valori di Chrome, e le finestre di ricezione partono dai valori iniziali di Chrome prima di crescere fino ai massimi
+configurati.
+
+<Callout type="warn">
+
+Chrome non dichiara il supporto per Ed25519, quindi con un server che usa un certificato Ed25519 l’handshake
+fallirà. Usa invece un certificato ECDSA o RSA.
+
+</Callout>
+
+#### realm
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+Si connette a un server Hysteria2 tramite un servizio di rendezvous Hysteria Realm.
+
+In conflitto con `server`, `server_port` e `server_ports`.
+
+Per impostazione predefinita, l’SNI TLS è la parte host di `server_url`. Imposta `tls.server_name` in modo che corrisponda al certificato presentato dal server Hysteria2.
+
+Consulta [Hysteria Realm](/configuration/service/hysteria-realm/) per il servizio di rendezvous.
+
+#### realm.server_url
+
+**Obbligatorio**
+
+URL del servizio di rendezvous del realm.
+
+#### realm.token
+
+Token bearer per il realm. Deve corrispondere a uno dei `users[].token` configurati sul realm.
+
+#### realm.realm_id
+
+**Obbligatorio**
+
+Lo stesso identificatore di slot registrato dal server Hysteria2 di destinazione.
+
+#### realm.stun_servers
+
+**Obbligatorio**
+
+Elenco dei server STUN (`host` o `host:port`) usati per scoprire gli indirizzi pubblici di questo client.
+
+I nomi di dominio vengono risolti con [`domain_resolver`](/configuration/shared/dial/#domain_resolver) dei Campi di connessione.
+
+#### realm.ip_version
+
+Limita le connessioni del realm (STUN, hole punching e il percorso QUIC risultante) a una sola versione IP.
+
+`4` o `6`. Se vuoto, vengono usate entrambe.
+
+#### realm.port_mapping
+
+Mantiene una mappatura delle porte UDP sul gateway locale tramite UPnP o NAT-PMP.
+
+Migliora l’affidabilità dell’hole punching dietro i gateway che la supportano.
+
+Richiede IPv4: in conflitto con `"ip_version": 6`.
+
+#### realm.port_mapping.enabled
+
+Abilita la mappatura delle porte.
+
+#### realm.port_mapping.timeout
+
+Timeout per il rilevamento del gateway e le operazioni di mappatura.
+
+Per impostazione predefinita viene usato `10s`.
+
+#### realm.port_mapping.lifetime
+
+Durata del lease della mappatura.
+
+Per impostazione predefinita viene usato `10m`.
+
+#### realm.http_client
+
+Client HTTP usato per comunicare con il realm.
+
+Consulta [Client HTTP](/configuration/shared/http-client/) per i dettagli.
+
+### Campi di connessione [#dial-fields]
+
+Consulta [Campi di connessione](/configuration/shared/dial/) per i dettagli.

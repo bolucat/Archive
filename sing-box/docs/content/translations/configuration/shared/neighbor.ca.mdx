@@ -1,0 +1,49 @@
+---
+title: Resolució de veïns
+---
+
+Identifica els dispositius de la xarxa local per l’adreça MAC i el nom d’amfitrió amb els elements de regla
+[`source_mac_address`](/configuration/route/rule/#source_mac_address) i
+[`source_hostname`](/configuration/route/rule/#source_hostname).
+
+La resolució de veïns s’activa automàticament quan existeixen aquests elements de regla
+o quan un [servidor DNS local](/configuration/dns/server/local/) defineix
+[neighbor_domain](/configuration/dns/server/local/#neighbor_domain).
+Utilitza [`route.find_neighbor`](/configuration/route/#find_neighbor) per forçar-ne l’activació per al registre sense regles.
+
+## Linux
+
+Funciona de manera nativa. No cal cap configuració especial.
+
+La resolució de noms d’amfitrió requereix fitxers de concessions DHCP,
+que es detecten automàticament dels servidors DHCP habituals (dnsmasq, odhcpd, ISC dhcpd, Kea).
+Es poden definir camins personalitzats mitjançant [`route.dhcp_lease_files`](/configuration/route/#dhcp_lease_files).
+
+## Android
+
+<Callout type="info">
+
+Només compatible amb els clients gràfics.
+
+</Callout>
+
+Requereix Android 11 o posterior i ROOT.
+
+Cal utilitzar [VPNHotspot](https://github.com/Mygod/VPNHotspot) per compartir la connexió VPN.
+Les funcions integrades de les ROM, com ara “Utilitza la VPN per als dispositius connectats”, poden compartir la VPN,
+però no proporcionen informació de l’adreça MAC ni del nom d’amfitrió.
+
+A la configuració de VPNHotspot, defineix **IP Masquerade Mode** a **None**.
+
+Només s’admeten regles d’encaminament/DNS. No s’admeten les rutes d’inclusió/exclusió de TUN.
+
+### Visibilitat del nom d’amfitrió [#hostname-visibility]
+
+El nom d’amfitrió només és visible a sing-box si és visible a VPNHotspot.
+Per als dispositius d’Apple, a la configuració Wi‑Fi de la xarxa connectada, canvia **Adreça Wi‑Fi privada** de **Rotativa** a **Fixa**.
+Els dispositius que no són d’Apple sempre són visibles.
+
+## macOS
+
+Requereix la versió independent (extensió del sistema de macOS).
+La versió de l’App Store pot compartir la VPN com a punt d’accés, però no permet llegir l’adreça MAC ni el nom d’amfitrió.

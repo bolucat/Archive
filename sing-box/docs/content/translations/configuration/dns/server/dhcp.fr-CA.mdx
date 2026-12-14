@@ -1,0 +1,34 @@
+---
+title: DHCP
+---
+
+### Structure
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+        "tag": "",
+
+        "interface": "",
+        
+        // Champs de connexion
+      }
+    ]
+  }
+}
+```
+
+### Champs [#fields]
+
+#### interface
+
+Nom de l’interface d’écoute. 
+
+S’il est omis, l’interface par défaut est utilisée.
+
+### Champs de connexion [#dial-fields]
+
+Voir [Champs de connexion](/configuration/shared/dial/) pour plus de détails. 

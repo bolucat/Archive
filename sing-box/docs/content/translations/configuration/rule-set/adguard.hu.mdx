@@ -1,0 +1,65 @@
+---
+title: AdGuard DNS-szűrő
+---
+
+A sing-box támogat néhány más projektekből származó szabálykészlet-formátumot, amelyek nem fordíthatók le teljes mértékben a sing-box formátumára – jelenleg csak az AdGuard DNS-szűrőt.
+
+Ezek a formátumok közvetlenül nem támogatottak forrásformátumként,
+hanem bináris szabálykészletté kell konvertálni őket.
+
+## Konvertálás [#convert]
+
+Használja a `sing-box rule-set convert --type adguard [--output <file-name>.srs] <file-name>.txt` parancsot bináris szabálykészletté alakításhoz.
+
+## Teljesítmény [#performance]
+
+Az AdGuard minden szabályt a memóriában tart és sorrendben illeszti őket,
+míg a sing-box a nagy teljesítményt és a kisebb memóriahasználatot választja.
+Ennek kompromisszumaként nem állapítható meg, hogy pontosan melyik szabályelem illeszkedett.
+
+## Kompatibilitás [#compatibility]
+
+Az [AdGuardSDNSFilter](https://github.com/AdguardTeam/AdGuardSDNSFilter) szinte minden szabálya
+és az [adguard-filter-list](https://github.com/ppfeufer/adguard-filter-list) listában szereplő szabálykészletek szabályai támogatottak.
+
+## Támogatott formátumok [#supported-formats]
+
+### AdGuard szűrő [#adguard-filter]
+
+#### Alapvető szabályszintaxis [#basic-rule-syntax]
+
+| Szintaxis | Támogatott |
+|-----------|------------|
+| `@@`      | ✅ | 
+| `\|\|`    | ✅ | 
+| `\|`      | ✅ | 
+| `^`       | ✅ | 
+| `*`       | ✅ | 
+
+#### Állomásszintaxis [#host-syntax]
+
+| Szintaxis          | Példa                    | Támogatott               |
+|--------------------|--------------------------|--------------------------|
+| Séma               | `https://`               | ⚠️ Figyelmen kívül hagyva |
+| Tartomány-állomás  | `example.org`            | ✅         |
+| IP-állomás         | `1.1.1.1`, `10.0.0.`     | ❌         |
+| Reguláris kifejezés             | `/regexp/`               | ✅         |
+| Port               | `example.org:80`         | ❌         |
+| Elérési út         | `example.org/path/ad.js` | ❌         |
+
+#### Módosítószintaxis [#modifier-syntax]
+
+| Módosító                  | Támogatott               |
+|---------------------------|--------------------------|
+| `$important`              | ✅         |
+| `$dnsrewrite=0.0.0.0`     | ⚠️ Figyelmen kívül hagyva |
+| Bármely egyéb módosító    | ❌         |
+
+### Hosts
+
+Csak a `0.0.0.0` IP-című elemek kerülnek elfogadásra.
+
+### Egyszerű [#simple]
+
+Ha minden szabálysor érvényes tartománynév, akkor egyszerű, soronkénti tartományszabályokként kezelődnek, amelyek
+a hosts fájlhoz hasonlóan csak pontosan ugyanarra a tartományra illeszkednek.

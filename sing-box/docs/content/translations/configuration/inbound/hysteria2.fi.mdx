@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="Muutokset sing-box 1.14.0:ssa">
+
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.11.0:ssa">
+
+- ⚠️ [masquerade](#masquerade)
+- ⚠️ [ignore_client_bandwidth](#ignore_client_bandwidth)
+
+</Callout>
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-in",
+  
+  ... // Listen-kentät
+
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "users": [
+    {
+      "name": "tobyxdd",
+      "password": "goofy_ahh_password"
+    }
+  ],
+  "ignore_client_bandwidth": false,
+  "tls": {},
+
+  ... // QUIC-kentät
+
+  "masquerade": "", // tai {}
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "stun_domain_resolver": "", // tai {}
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  }
+}
+```
+
+<Callout type="warn" title="Ero viralliseen Hysteria2:een">
+
+Virallinen ohjelma tukee todennusmenetelmää nimeltä **userpass**,
+joka käytännössä käyttää yhdistelmää `<username>:<password>` varsinaisena salasanana,
+kun taas sing-box ei tarjoa tätä aliasta.
+Jotta voit käyttää sing-boxia virallisen ohjelman kanssa, sinun on syötettävä tämä yhdistelmä varsinaiseksi salasanaksi.
+
+</Callout>
+
+### Listen-kentät [#listen-fields]
+
+Katso lisätietoja kohdasta [Listen-kentät](/configuration/shared/listen/).
+
+### Kentät [#fields]
+
+#### up_mbps, down_mbps
+
+Enimmäiskaistanleveys Mbps-yksikössä.
+
+Rajoittamaton, jos kenttä on tyhjä.
+
+Ristiriidassa kentän `ignore_client_bandwidth` kanssa.
+
+#### obfs.type
+
+QUIC-liikenteen hämäystyyppi, joko `salamander` tai `gecko`.
+
+Poissa käytöstä, jos tyhjä.
+
+#### obfs.password
+
+QUIC-liikenteen hämäyssalasana.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Verkkopaketin vähimmäiskoko tavuina. Vain Gecko.
+
+Oletuksena käytetään arvoa `512`.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Verkkopaketin enimmäiskoko tavuina. Vain Gecko.
+
+Oletuksena käytetään arvoa `1200`.
+
+#### users
+
+Hysteria2-käyttäjät.
+
+#### users.password
+
+Todennussalasana.
+
+#### ignore_client_bandwidth
+
+*Kun kenttiä `up_mbps` ja `down_mbps` ei ole asetettu*:
+
+Komentaa asiakkaita käyttämään BBR CC:tä Hysteria CC:n sijaan.
+
+*Kun kentät `up_mbps` ja `down_mbps` on asetettu*:
+
+Estää asiakkaita käyttämästä BBR CC:tä.
+
+#### tls
+
+**Pakollinen**
+
+TLS-määritys, katso [TLS](/configuration/shared/tls/#inbound).
+
+### QUIC-kentät [#quic-fields]
+
+Katso lisätietoja kohdasta [QUIC-kentät](/configuration/shared/quic/).
+
+#### masquerade
+
+HTTP3-palvelimen toimintatapa (URL-merkkijonomääritys), kun todennus epäonnistuu.
+
+| Skeema       | Esimerkki               | Kuvaus                        |
+|--------------|-------------------------|-------------------------------|
+| `file`       | `file:///var/www`       | Tiedostopalvelimena           |
+| `http/https` | `http://127.0.0.1:8080` | Käänteisenä välityspalvelimena|
+
+Ristiriidassa kentän `masquerade.type` kanssa.
+
+Jos `masquerade`-kenttää ei ole määritetty, palautetaan 404-sivu.
+
+#### masquerade.type
+
+HTTP3-palvelimen toimintatapa (objektimääritys), kun todennus epäonnistuu.
+
+| Tyyppi   | Kuvaus                         | Kentät                              |
+|----------|--------------------------------|-------------------------------------|
+| `file`   | Tiedostopalvelimena            | `directory`                         |
+| `proxy`  | Käänteisenä välityspalvelimena | `url`, `rewrite_host`               |
+| `string` | Vastaa kiinteällä vastauksella | `status_code`, `headers`, `content` |
+
+Ristiriidassa kentän `masquerade` kanssa.
+
+Jos `masquerade`-kenttää ei ole määritetty, palautetaan 404-sivu.
+
+#### masquerade.directory
+
+Tiedostopalvelimen juurihakemisto.
+
+#### masquerade.url
+
+Käänteisen välityspalvelimen kohde-URL.
+
+#### masquerade.rewrite_host
+
+Kirjoita `Host`-otsikko uudelleen kohde-URL:ksi.
+
+#### masquerade.status_code
+
+Kiinteän vastauksen tilakoodi.
+
+#### masquerade.headers
+
+Kiinteän vastauksen otsikot.
+
+#### masquerade.content
+
+Kiinteän vastauksen sisältö.
+
+#### bbr_profile
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+BBR-ruuhkanhallinta-algoritmin profiili, jokin arvoista `conservative`, `standard` tai `aggressive`.
+
+Oletuksena käytetään arvoa `standard`.
+
+#### brutal_debug
+
+Ota virheenkorjaustietojen kirjaaminen käyttöön Hysteria Brutal CC:lle.
+
+#### realm
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Rekisteröi tämä inbound Hysteria Realm -kohtauspalveluun NAT-läpäisyn mahdollistamiseksi.
+
+Katso lisätietoja kohtauspalvelusta kohdasta [Hysteria Realm](/configuration/service/hysteria-realm/).
+
+#### realm.server_url
+
+**Pakollinen**
+
+Realm-kohtauspalvelun URL-osoite.
+
+#### realm.token
+
+Realm-palvelun Bearer-tunnus. On täsmättävä johonkin realm-palvelussa määritetyistä `users[].token`-arvoista.
+
+#### realm.realm_id
+
+**Pakollinen**
+
+Paikkatunniste realm-palvelussa.
+
+1–64 merkkiä, on täsmättävä lausekkeeseen `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`.
+
+Outboundien on käytettävä samaa `realm_id`-tunnistetta tämän palvelimen löytämiseksi.
+
+#### realm.stun_servers
+
+**Pakollinen**
+
+Luettelo STUN-palvelimista (`host` tai `host:port`), joita käytetään julkisten osoitteiden selvittämiseen.
+
+#### realm.stun_domain_resolver
+
+Aseta verkkotunnuksen selvittäjä STUN-palvelinten verkkotunnusten selvittämiseen.
+
+Tämä valinta käyttää samaa muotoa kuin [route DNS -sääntötoiminto](/configuration/dns/rule_action/#route) ilman `action`-kenttää.
+
+Tämän valinnan asettaminen suoraan merkkijonoksi vastaa valinnan `server`-kentän asettamista.
+
+Jos kenttä on tyhjä, käytetään oletusarvoista verkkotunnuksen selvittäjää.
+
+#### realm.ip_version
+
+Rajoita realm-yhteydet (STUN, reiän lävistys ja tuloksena oleva QUIC-reitti) yhteen IP-versioon.
+
+`4` tai `6`. Molempia käytetään, jos kenttä on tyhjä.
+
+`listen`-osoitteen on oltava yhteensopiva valitun version kanssa.
+
+#### realm.port_mapping
+
+Ylläpidä UDP-porttiohjausta paikallisessa yhdyskäytävässä UPnP:n tai NAT-PMP:n avulla.
+
+Parantaa NAT-läpäisyn luotettavuutta tätä tukevien yhdyskäytävien takana.
+
+Vaatii IPv4:n: ristiriidassa asetuksen `"ip_version": 6` kanssa.
+
+#### realm.port_mapping.enabled
+
+Ota porttiohjaus käyttöön.
+
+#### realm.port_mapping.timeout
+
+Aikakatkaisu yhdyskäytävän löytämiselle ja ohjaustoiminnoille.
+
+Oletuksena käytetään arvoa `10s`.
+
+#### realm.port_mapping.lifetime
+
+Ohjauksen vuokra-aika.
+
+Oletuksena käytetään arvoa `10m`.
+
+#### realm.http_client
+
+HTTP-asiakas, jota käytetään viestintään realm-palvelun kanssa.
+
+Katso lisätietoja kohdasta [HTTP-asiakas](/configuration/shared/http-client/).

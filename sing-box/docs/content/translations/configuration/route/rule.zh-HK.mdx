@@ -1,0 +1,626 @@
+---
+title: 路由規則
+---
+
+<Callout type="info" title="sing-box 1.15.0 中的更改">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 中的更改">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [package_name_regex](#package_name_regex)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 中的更改">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+- ➕ [preferred_by](#preferred_by)
+- ⚠️ [network](#network)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 中的更改">
+
+- ➕ [action](#action)
+- ⚠️ [outbound](#outbound)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 中的更改">
+
+- ➕ [client](#client)
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 中的更改">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ➕ [ip_is_private](#ip_is_private)
+- ⏳ [source_geoip](#source_geoip)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### 結構
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "network": [
+          "tcp"
+        ],
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "client": [
+          "chromium",
+          "safari",
+          "firefox",
+          "quic-go"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "preferred_by": [
+          "tailscale",
+          "wireguard"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        // 已棄用
+        "rule_set_ipcidr_match_source": false,
+        "rule_set_ip_cidr_match_source": false,
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+當內容只有一項時，可以省略 JSON 陣列 [] 標記。
+
+</Callout>
+
+### 預設欄位
+
+<Callout type="info">
+
+預設規則使用以下匹配邏輯：  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `geoip` || `ip_cidr` || `ip_is_private`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`其他欄位`
+
+當規則集只包含單一不帶 `invert` 的預設規則時，其欄位會按上述邏輯視為合併至外層規則；否則將作為 `other field` 進行匹配；不同規則集之間始終保持 OR 語義。
+
+</Callout>
+
+#### inbound
+
+[入站](/configuration/inbound/)標籤。
+
+#### ip_version
+
+4 或 6。
+
+如留空則不限制。
+
+#### auth_user
+
+比對已通過認證的用戶名稱。詳情請參閱各入站的說明。
+
+#### protocol
+
+探測到的協定，詳情請參閱[協定探測](/configuration/route/sniff/)。
+
+#### client
+
+探測到的用戶端類型，詳情請參閱[協定探測](/configuration/route/sniff/)。
+
+#### network
+
+<Callout type="info" title="sing-box 1.13.0 中的更改">
+
+你可以經新的 `icmp` 網絡匹配 ICMP echo（ping）請求。
+
+此類流量來自 `TUN`、`WireGuard` 與 `Tailscale` 入站，並可路由至 `Direct`、`WireGuard` 與 `Tailscale` 出站。
+
+</Callout>
+
+匹配網絡類型。
+
+`tcp`、`udp` 或 `icmp`。
+
+#### domain
+
+匹配完整域名。
+
+#### domain_suffix
+
+匹配域名後綴。
+
+#### domain_keyword
+
+以關鍵字匹配域名。
+
+#### domain_regex
+
+以正規表達式匹配域名。
+
+#### geosite
+
+<Callout type="error" title="已在 sing-box 1.8.0 中棄用">
+
+Geosite 已棄用，並將在 sing-box 1.12.0 中移除，請參閱[遷移指南](/migration/#遷移-geosite-到規則集)。
+
+</Callout>
+
+匹配 geosite。
+
+#### source_geoip
+
+<Callout type="error" title="已在 sing-box 1.8.0 中棄用">
+
+GeoIP 已棄用，並將在 sing-box 1.12.0 中移除，請參閱[遷移指南](/migration/#遷移-geoip-到規則集)。
+
+</Callout>
+
+匹配來源 geoip。
+
+#### geoip
+
+<Callout type="error" title="已在 sing-box 1.8.0 中棄用">
+
+GeoIP 已棄用，並將在 sing-box 1.12.0 中移除，請參閱[遷移指南](/migration/#遷移-geoip-到規則集)。
+
+</Callout>
+
+匹配 geoip。
+
+#### source_ip_cidr
+
+匹配來源 IP CIDR。
+
+#### ip_is_private
+
+匹配非公用 IP。
+
+#### ip_cidr
+
+匹配 IP CIDR。
+
+#### source_ip_is_private
+
+匹配非公用來源 IP。
+
+#### source_port
+
+匹配來源埠。
+
+#### source_port_range
+
+匹配來源埠範圍。
+
+#### port
+
+匹配埠。
+
+#### port_range
+
+匹配埠範圍。
+
+#### process_name
+
+<Callout type="info">
+
+只支援 Linux、Windows 與 macOS。
+
+</Callout>
+
+匹配程序名稱。
+
+#### process_path
+
+<Callout type="info">
+
+只支援 Linux、Windows 與 macOS。
+
+</Callout>
+
+匹配程序路徑。
+
+#### process_path_regex
+
+<Callout type="info">
+
+只支援 Linux、Windows 與 macOS。
+
+</Callout>
+
+以正規表達式匹配程序路徑。
+
+#### package_name
+
+匹配 Android 套件名稱。
+
+#### package_name_regex
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+以正規表達式匹配 Android 套件名稱。
+
+#### user
+
+<Callout type="info">
+
+只支援 Linux。
+
+</Callout>
+
+匹配用戶名稱。
+
+#### user_id
+
+<Callout type="info">
+
+只支援 Linux。
+
+</Callout>
+
+匹配用戶 ID。
+
+#### clash_mode
+
+匹配 Clash 模式。
+
+#### network_type
+
+<Callout type="info">
+
+只支援 Android 與 Apple 平台上的圖形用戶端。
+
+</Callout>
+
+匹配網絡類型。
+
+可用值：`wifi`、`cellular`、`ethernet` 與 `other`。
+
+#### network_is_expensive
+
+<Callout type="info">
+
+只支援 Android 與 Apple 平台上的圖形用戶端。
+
+</Callout>
+
+當網絡被視為按用量收費（Android）或被視為高成本，例如流動數據或個人熱點（Apple 平台）時匹配。
+
+#### network_is_constrained
+
+<Callout type="info">
+
+只支援 Apple 平台上的圖形用戶端。
+
+</Callout>
+
+當網絡處於低數據模式時匹配。
+
+#### interface_address
+
+<Callout type="info">
+
+只支援 Linux、Windows 與 macOS。
+
+</Callout>
+
+匹配介面地址。
+
+#### network_interface_address
+
+<Callout type="info">
+
+只支援 Android 與 Apple 平台上的圖形用戶端。
+
+</Callout>
+
+匹配網絡介面（可用值與 `network_type` 相同）的地址。
+
+#### default_interface_address
+
+<Callout type="info">
+
+只支援 Linux、Windows 與 macOS。
+
+</Callout>
+
+匹配預設介面的地址。
+
+#### wifi_ssid
+
+匹配 Wi-Fi SSID。
+
+詳情請參閱 [Wi-Fi 狀態](/configuration/shared/wifi-state/)。
+
+#### wifi_bssid
+
+匹配 Wi-Fi BSSID。
+
+詳情請參閱 [Wi-Fi 狀態](/configuration/shared/wifi-state/)。
+
+#### preferred_by
+
+匹配指定出站的偏好路由。
+
+| 類型          | 匹配                                                 |
+|-------------|----------------------------------------------------|
+| `tailscale` | 匹配 MagicDNS 域名與對等端的允許 IP                          |
+| `wireguard` | 匹配對等端的允許 IP                                        |
+| `openvpn-client` | 匹配隧道路由、分割 DNS 域名與搜尋域名 |
+| `openconnect` | 匹配隧道路由、分割 DNS 域名與搜尋域名 |
+| `masque-client` | 匹配伺服器通告的路由 |
+| `masque-server` | 匹配分配給用戶端的地址與用戶端通告的路由 |
+| `ikev2-client` | 匹配協商的路由與分割 DNS 域名 |
+| `ikev2-server` | 匹配分配給用戶端的地址 |
+| `bridge`    | 匹配本機地址以外的所有地址，只限於[預先匹配](/configuration/shared/pre-match/) |
+
+#### dns_server_address
+
+<Callout type="info" title="自 sing-box 1.15.0 起" />
+
+匹配指定 DNS 伺服器的伺服器地址。
+
+| 類型            | 匹配                                            |
+|---------------|-----------------------------------------------|
+| `local`       | 匹配系統 DNS 伺服器                                  |
+| `dhcp`        | 匹配來自 DHCP 的 DNS 伺服器                           |
+| `resolved`    | 匹配來自 systemd-resolved 連結的 DNS 伺服器             |
+| `tailscale`   | 匹配 tailnet 的 DNS 解析器                          |
+| `openvpn`     | 匹配 VPN 伺服器推送的 DNS 伺服器                         |
+| `openconnect` | 匹配 VPN 伺服器推送的 DNS 伺服器                         |
+| `ikev2`       | 匹配 VPN 伺服器推送的 DNS 伺服器                         |
+
+#### dns_search_domain
+
+<Callout type="info" title="自 sing-box 1.15.0 起" />
+
+匹配指定 DNS 伺服器的搜尋域名。
+
+| 類型            | 匹配                                               |
+|---------------|--------------------------------------------------|
+| `local`       | 匹配系統搜尋域名                                         |
+| `dhcp`        | 匹配來自 DHCP 的搜尋域名                                  |
+| `resolved`    | 匹配來自 systemd-resolved 連結的搜尋域名                    |
+| `tailscale`   | 匹配 tailnet 的搜尋域名                                 |
+| `openvpn`     | 匹配 VPN 伺服器推送的搜尋域名                                |
+| `openconnect` | 匹配 VPN 伺服器推送的搜尋域名                                |
+| `ikev2`       | 匹配 VPN 伺服器推送的分割 DNS 域名                           |
+
+#### source_mac_address
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+<Callout type="info">
+
+只支援 Linux、macOS，或 Android 與 macOS 上的圖形用戶端。設定方式請參閱[鄰居解析](/configuration/shared/neighbor/)。
+
+</Callout>
+
+匹配來源裝置的 MAC 地址。
+
+#### source_hostname
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+<Callout type="info">
+
+只支援 Linux、macOS，或 Android 與 macOS 上的圖形用戶端。設定方式請參閱[鄰居解析](/configuration/shared/neighbor/)。
+
+</Callout>
+
+匹配 DHCP 租約中的來源裝置主機名稱。
+
+#### rule_set
+
+匹配[規則集](/configuration/route/#rule_set)。
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="已在 sing-box 1.10.0 中棄用">
+
+`rule_set_ipcidr_match_source` 已重新命名為 `rule_set_ip_cidr_match_source`，並將在 sing-box 1.11.0 中移除。
+
+</Callout>
+
+讓規則集中的 `ip_cidr` 匹配來源 IP。
+
+#### rule_set_ip_cidr_match_source
+
+讓規則集中的 `ip_cidr` 匹配來源 IP。
+
+#### invert
+
+反轉匹配結果。
+
+#### action
+
+**必填**
+
+詳情請參閱[規則動作](/configuration/route/rule_action/)。
+
+#### outbound
+
+<Callout type="error" title="已在 sing-box 1.11.0 中棄用">
+
+已移至[規則動作](/configuration/route/rule_action/#route)。
+
+</Callout>
+
+### 邏輯欄位
+
+#### type
+
+`logical`
+
+#### mode
+
+**必填**
+
+`and` 或 `or`
+
+#### rules
+
+**必填**
+
+包含的規則。

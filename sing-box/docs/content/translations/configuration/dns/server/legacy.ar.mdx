@@ -1,0 +1,119 @@
+---
+title: قديم
+---
+
+<Callout type="error" title="أُزيل في sing-box 1.14.0">
+
+خوادم DNS القديمة مُهمَلة في sing-box 1.12.0 وأُزيلت في sing-box 1.14.0، يرجى مراجعة [الترحيل](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.9.0">
+
+- ➕ [client_subnet](#client_subnet)
+
+</Callout>
+
+### الهيكل [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "",
+        "address": "",
+        "address_resolver": "",
+        "address_strategy": "",
+        "strategy": "",
+        "detour": "",
+        "client_subnet": ""
+      }
+    ]
+  }
+}
+```
+
+### الحقول [#fields]
+
+#### tag
+
+وسم خادم DNS.
+
+#### address
+
+**مطلوب**
+
+عنوان خادم DNS.
+
+| البروتوكول                           | التنسيق                       |
+|--------------------------------------|-------------------------------|
+| `System`                             | `local`                       |
+| `TCP`                                | `tcp://1.0.0.1`               |
+| `UDP`                                | `8.8.8.8` `udp://8.8.4.4`     |
+| `TLS`                                | `tls://dns.google`            |
+| `HTTPS`                              | `https://1.1.1.1/dns-query`   |
+| `QUIC`                               | `quic://dns.adguard.com`      |
+| `HTTP3`                              | `h3://8.8.8.8/dns-query`      |
+| `RCode`                              | `rcode://refused`             |
+| `DHCP`                               | `dhcp://auto` أو `dhcp://en0` |
+| [FakeIP](/configuration/dns/fakeip/) | `fakeip`                      |
+
+<Callout type="warn">
+
+لضمان تطبيق DNS نظام Android بدلًا من المحلّل الافتراضي المدمج في Go، يرجى تفعيل CGO عند الترجمة.
+
+</Callout>
+
+<Callout type="info">
+
+غالبًا ما يُستخدم نقل RCode لحظر الاستعلامات. استخدمه مع القواعد وخيار القاعدة `disable_cache`.
+
+</Callout>
+
+| RCode             | الوصف                 | 
+|-------------------|-----------------------|
+| `success`         | `لا يوجد خطأ`            |
+| `format_error`    | `خطأ في التنسيق`        |
+| `server_failure`  | `فشل الخادم`      |
+| `name_error`      | `النطاق غير موجود` |
+| `not_implemented` | `غير مُنفَّذ`     |
+| `refused`         | `رُفض الاستعلام`       |
+
+#### address_resolver
+
+**مطلوب إذا كان العنوان يحتوي على نطاق**
+
+وسم خادم آخر لحل اسم النطاق الموجود في العنوان.
+
+#### address_strategy
+
+استراتيجية النطاق لحل اسم النطاق الموجود في العنوان.
+
+أحد `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+سيتم استخدام `dns.strategy` إذا كان فارغًا.
+
+#### strategy
+
+استراتيجية النطاق الافتراضية لحل أسماء النطاقات.
+
+أحد `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+ليس له تأثير إذا تم تجاوزه بإعدادات أخرى.
+
+#### detour
+
+وسم صادر للاتصال بخادم DNS.
+
+سيُستخدم الصادر الافتراضي إذا كان فارغًا.
+
+#### client_subnet
+
+إلحاق سجل OPT إضافي من نوع `edns0-subnet` بالبادئة المحددة لعنوان IP بكل استعلام افتراضيًا.
+
+إذا كانت القيمة عنوان IP بدلًا من بادئة، فستُضاف `/32` أو `/128` تلقائيًا.
+
+يمكن تجاوزه بواسطة `rules.[].client_subnet`.
+
+سيتجاوز `dns.client_subnet`.

@@ -1,0 +1,52 @@
+---
+title: Direct
+---
+
+<Callout type="info" title="sing-box 1.11.0의 변경 사항">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+`direct` 아웃바운드는 요청을 직접 보냅니다.
+
+### 구조
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // 다이얼 필드
+}
+```
+
+### 필드
+
+#### override_address
+
+<Callout type="error" title="sing-box 1.11.0에서 사용 중단됨">
+
+대상 재정의 필드는 sing-box 1.11.0에서 사용 중단되었으며 sing-box 1.13.0에서 제거됩니다. [마이그레이션](/migration/#대상-재정의-필드를-라우트-옵션으로-마이그레이션)을 참조하세요.
+
+</Callout>
+
+연결 대상 주소를 재정의합니다.
+
+#### override_port
+
+<Callout type="error" title="sing-box 1.11.0에서 사용 중단됨">
+
+대상 재정의 필드는 sing-box 1.11.0에서 사용 중단되었으며 sing-box 1.13.0에서 제거됩니다. [마이그레이션](/migration/#대상-재정의-필드를-라우트-옵션으로-마이그레이션)을 참조하세요.
+
+</Callout>
+
+연결 대상 포트를 재정의합니다.
+
+### 다이얼 필드
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/)를 참조하세요.

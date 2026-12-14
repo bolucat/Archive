@@ -1,0 +1,321 @@
+<Window
+    x:Class="SFW.Profiles.ProfileEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:SFW"
+    xmlns:profiles="using:SFW.Profiles">
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+    <Grid x:Name="Panel" RowDefinitions="Auto,*">
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Invoked="OnSaveShortcut" Key="S" Modifiers="Control" />
+            <KeyboardAccelerator Invoked="OnFindShortcut" Key="F" Modifiers="Control" />
+            <KeyboardAccelerator Invoked="OnReplaceShortcut" Key="H" Modifiers="Control" />
+            <KeyboardAccelerator Invoked="OnFindNextShortcut" Key="F3" />
+            <KeyboardAccelerator Invoked="OnFindPreviousShortcut" Key="F3" Modifiers="Shift" />
+        </Grid.KeyboardAccelerators>
+        <TitleBar x:Name="EditorTitle">
+            <TitleBar.IconSource>
+                <ImageIconSource ImageSource="ms-appx:///Assets/icon.png" />
+            </TitleBar.IconSource>
+            <TitleBar.RightHeader>
+                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                    <StackPanel.Resources>
+                        <Style TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}">
+                            <Setter Property="Width" Value="36" />
+                            <Setter Property="Height" Value="28" />
+                            <Setter Property="Padding" Value="0" />
+                        </Style>
+                    </StackPanel.Resources>
+                    <Button AutomationProperties.Name="Find" Click="OnFind" ToolTipService.ToolTip="Find (Ctrl+F)">
+                        <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Search}" />
+                    </Button>
+                    <Button
+                        x:Name="Save"
+                        AutomationProperties.Name="Save"
+                        Click="OnSave"
+                        IsEnabled="False"
+                        ToolTipService.ToolTip="Save (Ctrl+S)">
+                        <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Save}" />
+                    </Button>
+                    <Button
+                        x:Name="Copy"
+                        AutomationProperties.Name="Copy"
+                        Click="OnCopy"
+                        ToolTipService.ToolTip="Copy">
+                        <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Copy}" />
+                    </Button>
+                </StackPanel>
+            </TitleBar.RightHeader>
+        </TitleBar>
+
+        <Grid Grid.Row="1" RowDefinitions="*,Auto,Auto">
+            <Grid ColumnDefinitions="Auto,*" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
+                <Canvas x:Name="Gutter" Width="34" IsHitTestVisible="False">
+                    <Canvas.Resources>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="FontFamily" Value="Consolas" />
+                            <Setter Property="FontSize" Value="14" />
+                            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <Setter Property="TextAlignment" Value="Right" />
+                            <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+                        </Style>
+                    </Canvas.Resources>
+                    <TextBlock x:Name="LineNumberMetrics" Opacity="0" />
+                </Canvas>
+                <RichEditBox
+                    x:Name="Editor"
+                    Grid.Column="1"
+                    Padding="4,6,8,6"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    CornerRadius="0"
+                    AcceptsReturn="True"
+                    AutomationProperties.Name="Configuration"
+                    ClipboardCopyFormat="PlainText"
+                    FontFamily="Consolas"
+                    FontSize="14"
+                    IsSpellCheckEnabled="False"
+                    IsTextPredictionEnabled="False"
+                    PreviewKeyDown="OnEditorKeyDown"
+                    SelectionHighlightColorWhenNotFocused="{ThemeResource TextControlSelectionHighlightColor}"
+                    ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                    ScrollViewer.VerticalScrollBarVisibility="Auto"
+                    TextWrapping="NoWrap">
+                    <RichEditBox.Resources>
+                        <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+                        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+                        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+                    </RichEditBox.Resources>
+                    <RichEditBox.KeyboardAccelerators>
+                        <KeyboardAccelerator Invoked="OnCompleteShortcut" Key="Space" Modifiers="Control" />
+                        <KeyboardAccelerator Invoked="OnCompleteShortcut" Key="J" Modifiers="Control" />
+                    </RichEditBox.KeyboardAccelerators>
+                </RichEditBox>
+                <Border
+                    x:Name="Suggestions"
+                    Grid.Column="1"
+                    Padding="3"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Visibility="Collapsed">
+                    <ListView
+                        x:Name="Options"
+                        MinWidth="210"
+                        MaxWidth="400"
+                        MaxHeight="200"
+                        AutomationProperties.Name="Suggestions"
+                        IsItemClickEnabled="True"
+                        IsTabStop="False"
+                        ItemClick="OnItemClick">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="8,0" />
+                                <Setter Property="MinHeight" Value="28" />
+                                <Setter Property="IsTabStop" Value="False" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="profiles:CompletionItem">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                    <TextBlock Text="{x:Bind Label}" FontFamily="Consolas" FontSize="14"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind Detail}" MaxWidth="140"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               Style="{StaticResource CaptionTextBlockStyle}"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Border>
+            </Grid>
+
+            <Border
+                x:Name="FindBar"
+                Width="432"
+                Margin="0,8,16,8"
+                Padding="6"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Background="{ThemeResource SolidBackgroundFillColorSecondaryBrush}"
+                BorderBrush="{ThemeResource SurfaceStrokeColorFlyoutBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Visibility="Collapsed">
+                <Border.Resources>
+                    <Style x:Key="FindButton" TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}">
+                        <Setter Property="Width" Value="32" />
+                        <Setter Property="Height" Value="32" />
+                        <Setter Property="Padding" Value="0" />
+                    </Style>
+                </Border.Resources>
+                <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="4">
+                    <Button
+                        x:Name="ToggleReplace"
+                        Style="{StaticResource FindButton}"
+                        AutomationProperties.Name="Replace"
+                        Click="OnToggleReplace"
+                        ToolTipService.ToolTip="Replace (Ctrl+H)">
+                        <FontIcon x:Name="ReplaceGlyph" FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.ChevronRight}" />
+                    </Button>
+                    <TextBox
+                        x:Name="Find"
+                        Grid.Column="1"
+                        AutomationProperties.Name="Find"
+                        IsSpellCheckEnabled="False"
+                        IsTextPredictionEnabled="False"
+                        KeyDown="OnFindKeyDown"
+                        PlaceholderText="Find"
+                        TextChanged="OnFindTextChanged" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2">
+                        <TextBlock
+                            x:Name="FindStatus"
+                            Margin="4,0"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource DetailStyle}"
+                            Text="No matches"
+                            Visibility="Collapsed" />
+                        <Button
+                            x:Name="FindPrevious"
+                            AutomationProperties.Name="Find previous"
+                            Click="OnFindPrevious"
+                            Style="{StaticResource FindButton}"
+                            ToolTipService.ToolTip="Find previous (Shift+F3)">
+                            <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.ChevronUp}" />
+                        </Button>
+                        <Button
+                            x:Name="FindNext"
+                            AutomationProperties.Name="Find next"
+                            Click="OnFindNext"
+                            Style="{StaticResource FindButton}"
+                            ToolTipService.ToolTip="Find next (F3)">
+                            <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.ChevronDown}" />
+                        </Button>
+                        <Button
+                            AutomationProperties.Name="Close find"
+                            Click="OnCloseFind"
+                            Style="{StaticResource FindButton}"
+                            ToolTipService.ToolTip="Close (Esc)">
+                            <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Dismiss}" />
+                        </Button>
+                    </StackPanel>
+                    <Grid
+                        x:Name="ReplaceRow"
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        Grid.ColumnSpan="2"
+                        Margin="0,6,0,0"
+                        ColumnDefinitions="*,Auto,Auto"
+                        ColumnSpacing="4"
+                        Visibility="Collapsed">
+                        <TextBox
+                            x:Name="Replacement"
+                            AutomationProperties.Name="Replace with"
+                            IsSpellCheckEnabled="False"
+                            IsTextPredictionEnabled="False"
+                            KeyDown="OnReplaceKeyDown"
+                            PlaceholderText="Replace with" />
+                        <Button x:Name="ReplaceOne" Grid.Column="1" Click="OnReplace" Content="Replace" />
+                        <Button x:Name="ReplaceAll" Grid.Column="2" Click="OnReplaceAll" Content="Replace all" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <Border
+                x:Name="ErrorBanner"
+                Grid.Row="1"
+                Padding="10,4"
+                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                BorderThickness="0,1,0,0"
+                Visibility="Collapsed">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <FontIcon
+                        VerticalAlignment="Center"
+                        FontFamily="{StaticResource FilledIconFont}"
+                        FontSize="16"
+                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                        Glyph="{x:Bind ui:AppIcons.Warning}" />
+                    <TextBlock
+                        x:Name="Validation"
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                        IsTextSelectionEnabled="True"
+                        MaxLines="2"
+                        Style="{StaticResource DetailStyle}"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="Wrap" />
+                    <Button
+                        Grid.Column="2"
+                        Width="28"
+                        Height="28"
+                        Padding="0"
+                        AutomationProperties.Name="Dismiss"
+                        Click="OnDismissError"
+                        Style="{StaticResource SubtleButtonStyle}"
+                        ToolTipService.ToolTip="Dismiss">
+                        <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Dismiss}" />
+                    </Button>
+                </Grid>
+            </Border>
+
+            <Border
+                x:Name="ToolbarCard"
+                Grid.Row="2"
+                Padding="8,4"
+                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                BorderThickness="0,1,0,0">
+                <ScrollViewer
+                    x:Name="Commands"
+                    HorizontalScrollBarVisibility="Auto"
+                    HorizontalScrollMode="Auto"
+                    VerticalScrollBarVisibility="Disabled"
+                    VerticalScrollMode="Disabled">
+                    <StackPanel
+                        x:Name="Symbols"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal"
+                        Spacing="2">
+                        <StackPanel.Resources>
+                            <Style TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}">
+                                <Setter Property="MinWidth" Value="28" />
+                                <Setter Property="Height" Value="28" />
+                                <Setter Property="Padding" Value="6,0" />
+                            </Style>
+                        </StackPanel.Resources>
+                        <Button
+                            x:Name="Undo"
+                            AutomationProperties.Name="Undo"
+                            Click="OnUndo"
+                            IsEnabled="False"
+                            ToolTipService.ToolTip="Undo">
+                            <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.ArrowUndo}" />
+                        </Button>
+                        <Button
+                            x:Name="Redo"
+                            AutomationProperties.Name="Redo"
+                            Click="OnRedo"
+                            IsEnabled="False"
+                            ToolTipService.ToolTip="Redo">
+                            <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.ArrowRedo}" />
+                        </Button>
+                        <Button Click="OnFormat" Content="Format" />
+                        <Rectangle
+                            Width="1"
+                            Height="20"
+                            Margin="4,0"
+                            VerticalAlignment="Center"
+                            Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

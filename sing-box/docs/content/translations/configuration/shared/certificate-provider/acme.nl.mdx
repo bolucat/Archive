@@ -1,0 +1,162 @@
+---
+title: ACME
+---
+
+<Callout type="info" title="Wijzigingen in sing-box 1.14.0">
+
+- ➕ [account_key](#account_key)
+- ➕ [key_type](#key_type)
+- ➕ [profile](#profile)
+- ➕ [http_client](#http_client)
+
+</Callout>
+
+<Callout type="info">
+
+Buildtag `with_acme` vereist.
+
+</Callout>
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "acme",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "default_server_name": "",
+  "email": "",
+  "provider": "",
+  "account_key": "",
+  "disable_http_challenge": false,
+  "disable_tls_alpn_challenge": false,
+  "alternative_http_port": 0,
+  "alternative_tls_port": 0,
+  "external_account": {
+    "key_id": "",
+    "mac_key": ""
+  },
+  "dns01_challenge": {},
+  "key_type": "",
+  "profile": "",
+  "http_client": "" // of {}
+}
+```
+
+### Velden [#fields]
+
+#### domain
+
+**Vereist**
+
+Lijst met domeinen.
+
+#### data_directory
+
+De map waarin ACME-gegevens worden opgeslagen.
+
+Als dit leeg is, wordt `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic` gebruikt.
+
+#### default_server_name
+
+Servernaam die bij het kiezen van een certificaat wordt gebruikt als het ServerName-veld van de ClientHello leeg is.
+
+#### email
+
+Het e-mailadres waarmee een account op de ACME-server wordt aangemaakt of een bestaand account wordt geselecteerd.
+
+#### provider
+
+De te gebruiken ACME-CA-provider.
+
+| Waarde                  | Provider      |
+|-------------------------|---------------|
+| `letsencrypt` (standaard) | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | Aangepast     |
+
+Als `provider` `zerossl` is, vraagt sing-box automatisch EAB-inloggegevens van ZeroSSL aan als `email` is ingesteld en
+`external_account` leeg is.
+
+Als `provider` `zerossl` is, is ten minste een van `external_account`, `email` of `account_key` vereist.
+
+#### account_key
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+De PEM-gecodeerde privésleutel van een bestaand ACME-account.
+
+#### disable_http_challenge
+
+Schakel alle HTTP-challenges uit.
+
+#### disable_tls_alpn_challenge
+
+Schakel alle TLS-ALPN-challenges uit.
+
+#### alternative_http_port
+
+De alternatieve poort voor de ACME-HTTP-challenge. Als deze niet leeg is, wordt deze poort in plaats van 80 gebruikt om een
+listener voor de HTTP-challenge te starten.
+
+#### alternative_tls_port
+
+De alternatieve poort voor de ACME-TLS-ALPN-challenge. Het systeem moet 443 naar deze poort doorsturen om de challenge
+te laten slagen.
+
+#### external_account
+
+EAB (External Account Binding) bevat de informatie die nodig is om een ACME-account te koppelen aan een ander account dat
+bij de CA bekend is.
+
+External Account Bindings worden gebruikt om een ACME-account te koppelen aan een bestaand account in een niet-ACME-systeem, zoals
+een klantendatabase van de CA.
+
+Om ACME-accountkoppeling in te schakelen, moet de CA die de ACME-server beheert de ACME-client een MAC-sleutel en een
+sleutel-ID verstrekken via een mechanisme buiten ACME. §7.3.4
+
+#### external_account.key_id
+
+De sleutel-ID.
+
+#### external_account.mac_key
+
+De MAC-sleutel.
+
+#### dns01_challenge
+
+Veld voor de ACME-DNS01-challenge. Indien geconfigureerd, worden andere challengemethoden uitgeschakeld.
+
+Zie [Velden voor de DNS01-challenge](/configuration/shared/dns01_challenge/) voor meer informatie.
+
+#### key_type
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Het type privésleutel dat voor nieuwe certificaten wordt gegenereerd.
+
+| Waarde     | Type    |
+|------------|---------|
+| `ed25519`  | Ed25519 |
+| `p256`     | P-256   |
+| `p384`     | P-384   |
+| `rsa2048`  | RSA     |
+| `rsa4096`  | RSA     |
+
+#### profile
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Het ACME-profiel dat voor de uitgifte van certificaten wordt gebruikt.
+
+Als dit leeg is en `provider` Let's Encrypt is, wordt automatisch `shortlived` gebruikt als een van de domeinen een IP-adres is.
+
+#### http_client
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+HTTP-client voor alle HTTP-verzoeken van de provider.
+
+Zie [Velden van de HTTP-client](/configuration/shared/http-client/) voor meer informatie.

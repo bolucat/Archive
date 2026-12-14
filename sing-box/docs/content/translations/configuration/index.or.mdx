@@ -1,0 +1,62 @@
+---
+title: ପରିଚୟ
+---
+
+sing-box କନଫିଗରେସନ୍ ଫାଇଲ୍ ପାଇଁ JSON ବ୍ୟବହାର କରେ।
+### ଗଠନ
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {},
+  "dns": {},
+  "ntp": {},
+  "certificate": {},
+  "certificate_providers": [],
+  "http_clients": [],
+  "network_namespaces": [],
+  "endpoints": [],
+  "inbounds": [],
+  "outbounds": [],
+  "route": {},
+  "services": [],
+  "experimental": {}
+}
+```
+
+### ଫିଲ୍ଡଗୁଡ଼ିକ
+
+| କି            | ଫର୍ମାଟ                          |
+|----------------|---------------------------------|
+| `$schema`      | [JSON Schema](/configuration/schema/)        |
+| `log`          | [ଲଗ୍](/configuration/log/)                   |
+| `dns`          | [DNS](/configuration/dns/)                   |
+| `ntp`          | [NTP](/configuration/ntp/)                   |
+| `certificate`  | [ସାର୍ଟିଫିକେଟ୍](/configuration/certificate/)   |
+| `certificate_providers` | [ସାର୍ଟିଫିକେଟ୍ ପ୍ରଦାନକାରୀ](/configuration/shared/certificate-provider/) |
+| `http_clients` | [HTTP କ୍ଲାଏଣ୍ଟ](/configuration/shared/http-client/) |
+| `network_namespaces` | [ନେଟୱର୍କ ନେମସ୍ପେସ୍](/configuration/network-namespace/) |
+| `endpoints`    | [ଏଣ୍ଡପଏଣ୍ଟ](/configuration/endpoint/)         |
+| `inbounds`     | [ଇନବାଉଣ୍ଡ](/configuration/inbound/)           |
+| `outbounds`    | [ଆଉଟବାଉଣ୍ଡ](/configuration/outbound/)         |
+| `route`        | [ରୁଟ୍](/configuration/route/)               |
+| `services`     | [ସେବା](/configuration/service/)           |
+| `experimental` | [ପରୀକ୍ଷାମୂଳକ](/configuration/experimental/) |
+
+### ଯାଞ୍ଚ କରନ୍ତୁ
+
+```bash
+sing-box check
+```
+
+### ଫର୍ମାଟ୍ କରନ୍ତୁ
+
+```bash
+sing-box format -w -c config.json -D config_directory
+```
+
+### ମିଶ୍ରଣ କରନ୍ତୁ
+
+```bash
+sing-box merge output.json -c config.json -D config_directory
+```

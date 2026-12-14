@@ -1,0 +1,697 @@
+---
+title: OpenVPN-kliens
+---
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+<Callout type="info" title="Változások a sing-box 1.15.0 verziójában">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+## Szerkezet [#structure]
+
+```json
+{
+  "type": "openvpn-client",
+  "tag": "ovpn-client",
+
+  "mode": "tls",
+  "server": "127.0.0.1",
+  "server_port": 1194,
+  "servers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1194,
+      "network": "udp"
+    }
+  ],
+  "remote_random": false,
+  "network": "udp",
+  "address": [],
+  "peer_address": "",
+  "peer_address_ipv6": "",
+  "topology": "",
+  "username": "",
+  "password": "",
+  "auth_retry": "none",
+  "static_challenge": "",
+  "static_challenge_echo": false,
+  "static_key": [],
+  "static_key_path": "",
+  "key_direction": "",
+  "tls": {
+    "server_name": "",
+    "server_name_type": "name",
+    "certificate": [],
+    "certificate_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": "",
+    "peer_fingerprint": [],
+    "crl_path": "",
+    "remote_certificate_ku": [],
+    "remote_certificate_eku": "",
+    "remote_certificate_tls": "",
+    "certificate_profile": "",
+    "ns_certificate_type": "",
+    "version_min": "1.2",
+    "version_max": "",
+    "cipher": "",
+    "groups": "",
+    "control_wrap": {
+      "type": "",
+      "key": [],
+      "key_path": "",
+      "direction": ""
+    }
+  },
+  "cipher": "",
+  "data_ciphers": [],
+  "data_ciphers_fallback": "",
+  "auth": "",
+  "mss_fix": 0,
+  "mss_fix_disabled": false,
+  "mss_fix_mode": "",
+  "fragment": 0,
+  "replay_window": 0,
+  "replay_window_time": "",
+  "compression": "",
+  "compression_lzo": "",
+  "allow_compression": "no",
+  "route_no_pull": false,
+  "pull_filters": [
+    {
+      "action": "ignore",
+      "text": "route "
+    }
+  ],
+  "routes": [],
+  "route_gateway": "",
+  "route_metric": 0,
+  "redirect_gateway": false,
+  "redirect_gateway_flags": [],
+  "redirect_private": false,
+  "block_ipv6": false,
+  "ping_interval": "",
+  "ping_restart": "",
+  "ping_restart_disabled": false,
+  "renegotiate_interval": "",
+  "renegotiate_disabled": false,
+  "renegotiate_bytes": 0,
+  "renegotiate_packets": 0,
+  "tls_timeout": "",
+  "handshake_window": "",
+  "explicit_exit_notify": 0,
+  "system": false,
+  "name": "",
+  "mtu": 1500,
+  "on_demand": false,
+
+  ... // UDP NAT-mezők
+
+  ... // Dial-mezők
+}
+```
+
+<Callout type="info">
+
+A JSON-tömb [] jelölése elhagyható, ha a tartalom csak egyetlen elemből áll.
+
+</Callout>
+
+## Mezők [#fields]
+
+### mode
+
+OpenVPN munkamenetmód: `tls` vagy `static_key`.
+
+Alapértelmezés szerint `tls`.
+
+A `static_key` egy elavult OpenVPN mód TLS vezérlőcsatorna és forward secrecy nélkül.
+
+### server
+
+OpenVPN-szerver címe.
+
+A `server` vagy a `servers` egyikének megadása kötelező.
+
+Ütközik a `servers` mezővel.
+
+### server_port
+
+OpenVPN-szerver portja.
+
+Kötelező, ha a `server` meg van adva.
+
+### servers
+
+OpenVPN-szerverek listája.
+
+A kliens sorrendben próbálja meg a szervereket, és csatlakozási hiba esetén a következő szerverre lép.
+
+A `server` vagy a `servers` egyikének megadása kötelező.
+
+Ütközik a `server` mezővel.
+
+### servers.server
+
+**Kötelező**
+
+OpenVPN-szerver címe.
+
+### servers.server_port
+
+**Kötelező**
+
+OpenVPN-szerver portja.
+
+### servers.network
+
+Ehhez a szerverhez tartozó OpenVPN szállítási hálózat: `udp` vagy `tcp`.
+
+Alapértelmezés szerint a felső szintű `network` érték kerül felhasználásra.
+
+### remote_random
+
+A `servers` lista sorrendjének véletlenszerű megkeverése csatlakozás előtt.
+
+Alapértelmezés szerint le van tiltva.
+
+### network
+
+Alapértelmezett OpenVPN szállítási hálózat: `udp` vagy `tcp`.
+
+Alapértelmezés szerint `udp`.
+
+Ez az érték a `server` mezőre és a saját `network` értékkel nem rendelkező `servers` bejegyzésekre vonatkozik.
+
+### address
+
+Helyi IPv4 és IPv6 alagút-előtagok.
+
+`static_key` módban legalább egy cím megadása kötelező. TLS módban ezek a címek opcionálisak, és a szervertől lekért címek felülírhatják őket.
+
+### peer_address
+
+IPv4 alagút partnercíme és VPN-átjárója.
+
+Kötelező, ha `static_key` módban IPv4 `address` van konfigurálva.
+
+### peer_address_ipv6
+
+IPv6 alagút partnercíme és VPN-átjárója.
+
+Kötelező, ha `static_key` módban IPv6 `address` van konfigurálva.
+
+### topology
+
+Alagúttopológia: `net30`, `p2p` vagy `subnet`.
+
+TLS módban üres érték esetén a szervertől lekért topológia kerül felhasználásra.
+
+### username
+
+Felhasználónév az OpenVPN felhasználónév/jelszó hitelesítéshez.
+
+Csak TLS módban érhető el.
+
+### password
+
+Jelszó az OpenVPN felhasználónév/jelszó hitelesítéshez.
+
+### auth_retry
+
+Viselkedés a felhasználónév/jelszó hitelesítés sikertelensége után: `none`, `nointeract` vagy `interact`.
+
+Alapértelmezés szerint `none`, amely a végleges hitelesítési hibát végzetesnek tekinti.
+
+A `nointeract` és az `interact` lehetővé teszi a hitelesítés újrapróbálkozását.
+
+### static_challenge
+
+Hitelesítési válasz bekérésekor megjelenített statikus kihívásszöveg.
+
+### static_challenge_echo
+
+A statikus kihívásra adott válasz megjelenítése egyszerű szövegként.
+
+### static_key
+
+OpenVPN statikus kulcs tartalma.
+
+Kötelező `static_key` módban.
+
+Ütközik a `static_key_path` mezővel.
+
+### static_key_path
+
+OpenVPN statikus kulcs elérési útja.
+
+Kötelező `static_key` módban, ha a `static_key` nincs megadva.
+
+Ütközik a `static_key` mezővel.
+
+### key_direction
+
+Statikus kulcs iránya: `server` vagy `client`.
+
+Üres érték esetén a kulcs kétirányúan használatos. Csak `static_key` módban érhető el.
+
+### tls
+
+Kötelező TLS módban.
+
+OpenVPN vezérlőcsatorna TLS-konfiguráció.
+
+### tls.server_name
+
+Elvárt szervertanúsítvány-név.
+
+Üres érték esetén a tanúsítványnév ellenőrzése le van tiltva.
+
+### tls.server_name_type
+
+A `tls.server_name` által ellenőrzött tanúsítványmező: `subject`, `name` vagy `name-prefix`.
+
+Alapértelmezés szerint `name`, ha a `tls.server_name` meg van adva.
+
+A `subject` a teljes tanúsítványtárgyra (subject), a `name` pontosan a Common Name mezőre, a `name-prefix` pedig a Common Name előtagjára illeszkedik.
+
+### tls.certificate
+
+Megbízható CA-tanúsítvány tartalma.
+
+A `tls.certificate`, `tls.certificate_path` vagy `tls.peer_fingerprint` egyikének megadása kötelező.
+
+Ütközik a `tls.certificate_path` mezővel.
+
+### tls.certificate_path
+
+Megbízható CA-tanúsítvány elérési útja.
+
+A `tls.certificate`, `tls.certificate_path` vagy `tls.peer_fingerprint` egyikének megadása kötelező.
+
+Ütközik a `tls.certificate` mezővel.
+
+### tls.client_certificate
+
+Klientanúsítvány tartalma.
+
+Ütközik a `tls.client_certificate_path` mezővel.
+
+### tls.client_certificate_path
+
+Klientanúsítvány elérési útja.
+
+Ütközik a `tls.client_certificate` mezővel.
+
+### tls.client_key
+
+Kliens privát kulcs tartalma.
+
+Ütközik a `tls.client_key_path` mezővel.
+
+### tls.client_key_path
+
+Kliens privát kulcs elérési útja.
+
+Ütközik a `tls.client_key` mezővel.
+
+A klientanúsítványt és a kulcsot együtt kell megadni, vagy mindkettőnek üresnek kell lennie.
+
+### tls.peer_fingerprint
+
+A szerver végponti (leaf) tanúsítványának engedélyezett SHA-256 ujjlenyomatai.
+
+Minden ujjlenyomatnak 64 kisbetűs hexadecimális karakterből kell állnia, elválasztók nélkül.
+
+### tls.crl_path
+
+PEM vagy DER formátumú tanúsítvány-visszavonási lista (CRL) elérési útja a visszavont szervertanúsítványok elutasításához.
+
+Alapértelmezés szerint le van tiltva.
+
+### tls.remote_certificate_ku
+
+Kötelező szervertanúsítvány-kulcshasználati (key usage) maszkok, hexadecimális értékekként megadva az OpenVPN `remote-cert-ku` formátumában.
+
+A tanúsítványnak tartalmaznia kell legalább egy konfigurált maszk összes bitjét.
+
+Alapértelmezés szerint le van tiltva.
+
+### tls.remote_certificate_eku
+
+Kötelező szervertanúsítvány kiterjesztett kulcshasználat (extended key usage).
+
+OpenSSL-nevek, objektumazonosítók (OID), valamint a `server` és `client` álnevek elfogadottak.
+
+Beállítása felülírja az alapértelmezett `tls.remote_certificate_tls` ellenőrzést.
+
+Ütközik a kifejezetten beállított `tls.remote_certificate_tls` mezővel.
+
+### tls.remote_certificate_tls
+
+Partner tanúsítványának cél-ellenőrzése: `server`, `client` vagy `none`.
+
+Alapértelmezés szerint `server`.
+
+A `none` letiltja a tanúsítványcél-ellenőrzést.
+
+Ütközik a `tls.remote_certificate_eku` mezővel.
+
+### tls.certificate_profile
+
+Tanúsítványprofil: `insecure`, `legacy`, `preferred` vagy `suiteb`.
+
+Alapértelmezés szerint `legacy`.
+
+Az `insecure` elfogadja az MD5 és SHA-1 aláírású tanúsítványláncokat és a kisebb régi kulcsokat a nem frissíthető partnerekkel való kompatibilitás érdekében. Csak akkor használja, ha a partner nem frissíthető. A `legacy` elfogadja az SHA-1, de elutasítja az MD5 aláírásokat; a `preferred` erősebb aláírásokat és kulcsokat követel meg.
+
+A `suiteb` kiválasztásakor a TLS 1.2 titkosítási csomaglista üres `tls.cipher` esetén alapértelmezés szerint a Suite B ECDHE-ECDSA AES-GCM csomagokra áll, a TLS-csoportok pedig üres `tls.groups` esetén a `secp256r1` és `secp384r1` csoportokra.
+
+### tls.ns_certificate_type
+
+Elavult Netscape tanúsítványtípus-ellenőrzés: `server` vagy `client`.
+
+Alapértelmezés szerint le van tiltva. Használja inkább a `tls.remote_certificate_tls` mezőt.
+
+### tls.version_min
+
+Minimális TLS-verzió: `1.0`, `1.1`, `1.2` vagy `1.3`.
+
+Alapértelmezés szerint `1.2`.
+
+### tls.version_max
+
+Maximális TLS-verzió: `1.0`, `1.1`, `1.2` vagy `1.3`.
+
+Alapértelmezés szerint a legnagyobb támogatott verzió.
+
+Az érték nem lehet kisebb, mint `tls.version_min`.
+
+### tls.cipher
+
+Kettősponttal elválasztott OpenSSL vagy IANA titkosításicsomag-nevek TLS 1.2 és korábbi verziókhoz, például `ECDHE-ECDSA-AES256-GCM-SHA384` vagy `TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384`. A lista sorrendje figyelmen kívül marad.
+
+Üres érték esetén az alapértelmezett TLS titkosítási csomagok kerülnek felhasználásra.
+
+### tls.groups
+
+Kettősponttal elválasztott TLS kulcscsere-csoportok. A lista sorrendje figyelmen kívül marad.
+
+Támogatott csoportok: `X25519`, `X25519MLKEM768`, `secp256r1`, `secp384r1` és `secp521r1`, beleértve azok elterjedt OpenSSL- és NIST-álneveit. A nevek nem kis- és nagybetűérzékenyek.
+
+Üres érték esetén az alapértelmezett TLS-csoportok kerülnek felhasználásra.
+
+### tls.control_wrap
+
+OpenVPN vezérlőcsatorna-burkolás.
+
+Egyenértékű az OpenVPN `tls-auth`, `tls-crypt` és `tls-crypt-v2` beállításaival.
+
+Üres érték esetén le van tiltva.
+
+### tls.control_wrap.type
+
+Vezérlőcsatorna-burkolás típusa: `tls_auth`, `tls_crypt` vagy `tls_crypt_v2`.
+
+### tls.control_wrap.key
+
+Vezérlőcsatorna-burkolási kulcs tartalma.
+
+Ütközik a `tls.control_wrap.key_path` mezővel.
+
+### tls.control_wrap.key_path
+
+Vezérlőcsatorna-burkolási kulcs elérési útja.
+
+Ütközik a `tls.control_wrap.key` mezővel.
+
+### tls.control_wrap.direction
+
+`tls-auth` kulcsiránya: `server` vagy `client`.
+
+Csak akkor érhető el, ha `tls.control_wrap.type` értéke `tls_auth`. Üres érték esetén a kulcs kétirányúan használatos.
+
+### cipher
+
+`static_key` módban használt adatcsatorna-titkosító.
+
+Üres érték esetén a felsőbb ág (upstream) statikus kulcsú alapértelmezése, a `BF-CBC` kerül felhasználásra. A statikus kulcsú titkosítók közé tartoznak: `BF-CBC`, `CAST5-CBC`, `DES-CBC`, `DES-EDE-CBC`, `DES-EDE3-CBC`, az AES-CBC, ARIA-CBC és Camellia-CBC családok, a `SEED-CBC`, az `SM4-CBC` és a `NONE`.
+
+Csak `static_key` módban érhető el.
+
+### data_ciphers
+
+Engedélyezett OpenVPN adatcsatorna-titkosítók.
+
+Csak TLS módban érhető el.
+
+Alapértelmezés szerint `AES-256-GCM`, `AES-128-GCM` és `CHACHA20-POLY1305`.
+
+Az AES-GCM család tartalmazza az `AES-192-GCM` algoritmust is. A megtartott titkosítók közé tartoznak az AES, ARIA, Camellia, DES, Blowfish és CAST5 CBC, CFB és OFB változatai, a SEED és az SM4 CBC, CFB és OFB változatai, valamint a `NONE`. A CFB és OFB csak TLS módban érhető el.
+
+### data_ciphers_fallback
+
+Adatcsatorna-titkosító olyan partnerek számára, amelyek nem támogatják a titkosító-egyeztetést.
+
+Alapértelmezés szerint le van tiltva.
+
+Csak TLS módban érhető el.
+
+### auth
+
+OpenVPN adatcsatorna-hitelesítési kivonat (digest).
+
+Alapértelmezés szerint `SHA1`. Csak nem AEAD adatcsatorna-titkosítókra és `tls_auth` esetén érvényes.
+
+### mss_fix
+
+Maximális OpenVPN UDP-csomagméret, amely az alagúton áthaladó TCP-kapcsolatok MSS-ének korlátozására (clamping) szolgál.
+
+Üres érték esetén az OpenVPN alapértelmezése kerül felhasználásra: ha `fragment` be van állítva, akkor az, egyébként `1492` az alapértelmezett alagút MTU esetén, vagy a konfigurált alagút MTU.
+
+### mss_fix_disabled
+
+Az MSS-korlátozás letiltása, beleértve az alapértelmezett korlátozást is.
+
+Ütközik az `mss_fix` és az `mss_fix_mode` mezőkkel.
+
+### mss_fix_mode
+
+OpenVPN MSS-számítási mód kifejezetten megadott `mss_fix` esetén: `mtu` vagy `fixed`.
+
+Üres érték a normál, OpenVPN beágyazást figyelembe vevő számítást alkalmazza. Az `mtu` figyelembe veszi a külső IP és UDP/TCP szállítási fejléceket is. A `fixed` az `mss_fix` értékét belső IPv4-csomagméretként kezeli.
+
+Igényli az `mss_fix` mezőt.
+
+### fragment
+
+Az OpenVPN adatcsatorna-töredezéshez (fragmentation) használt maximális OpenVPN UDP-csomagméret.
+
+`0` esetén le van tiltva. A nem nulla értéknek legalább `68`-nak kell lennie.
+
+Ütközik a TCP-átvitellel.
+
+### replay_window
+
+UDP adatcsatorna visszajátszás-elleni ablakmérete. Alapértelmezés szerint `64`. A maximum `65536`.
+
+### replay_window_time
+
+UDP adatcsatorna visszajátszás-elleni ablak időtartama. Alapértelmezés szerint `15s`, a maximum `10m`.
+
+Az értéknek egész másodpercekben kell lennie.
+
+### compression
+
+OpenVPN `compress` keretezési mód: `none`, `no`, `lz4`, `lz4-v2`, `stub`, `stub-v2`, `disabled` vagy `off`.
+
+Alapértelmezés szerint le van tiltva.
+
+### compression_lzo
+
+OpenVPN `comp-lzo` mód: `none`, `no`, `yes`, `adaptive`, `asym`, `disabled` vagy `off`.
+
+Alapértelmezés szerint le van tiltva.
+
+### allow_compression
+
+A szerver által küldött tömörítésre vonatkozó szabályzat: `no`, `asym` vagy `yes`.
+
+Alapértelmezés szerint `no`, amely csak tömörítési stub keretezést engedélyez. Az `asym` elfogadja a szervertől érkező tömörített csomagokat, de nem tömöríti a kimenő csomagokat. A `yes` az `asym` régi álneve.
+
+`no` érték esetén ütközik a `compression` vagy `compression_lzo` által engedélyezett nem stub tömörítéssel.
+
+### route_no_pull
+
+A szerver által küldött útvonalak, DNS- és DHCP-beállítások, útvonalmetrikák, valamint a `redirect-gateway`, `redirect-private`, `block-ipv6` és `block-outside-dns` beállítások figyelmen kívül hagyása.
+
+Alapértelmezés szerint le van tiltva.
+
+### pull_filters
+
+Rendezett szűrők a szerver által küldött beállításokhoz.
+
+Az első olyan szűrő lép életbe, amelynek `text` értéke kis- és nagybetűérzékeny előtagja a teljes küldött beállításnak. A szűrőkre nem illeszkedő beállítások elfogadásra kerülnek.
+
+### pull_filters.action
+
+**Kötelező**
+
+Szűrőművelet: `accept`, `ignore` vagy `reject`.
+
+Az `accept` alkalmazza a beállítást, az `ignore` eldobja, a `reject` pedig bontja a kapcsolatot.
+
+### pull_filters.text
+
+**Kötelező**
+
+Kis- és nagybetűérzékeny előtag, amely a küldött beállítás nevére és értékére illeszkedik.
+
+Például a `route ` a küldött IPv4 útvonalbeállításokra illeszkedik anélkül, hogy a `route-gateway` beállításra illeszkedne.
+
+### routes
+
+A sing-box útválasztás által ehhez az OpenVPN végponthoz előnyben részesített IPv4 és IPv6 előtagok.
+
+Ezek az útvonalak a szervertől elfogadott útvonalakon felül kerülnek felhasználásra.
+
+### route_gateway
+
+IPv4 átjáró az OpenVPN végponton keresztüli útvonalakhoz.
+
+Üres érték esetén a szervertől kapott VPN-átjáró kerül felhasználásra.
+
+### route_metric
+
+Alapértelmezett metrika az OpenVPN végponton keresztüli útvonalakhoz.
+
+`0` esetén a platform alapértelmezése kerül felhasználásra.
+
+### redirect_gateway
+
+Az OpenVPN végpont előnyben részesítése minden IPv4 célhoz a sing-box útválasztásban.
+
+Alapértelmezés szerint le van tiltva.
+
+### redirect_gateway_flags
+
+OpenVPN `redirect-gateway` jelzők.
+
+A `!ipv4` letiltja az IPv4 előnyben részesítést, a `def1` két `/1` előtaggal valósítja meg, az `ipv6` pedig a felsőbb ág szerinti IPv6 előtagokat is előnyben részesíti. A `local`, `autolocal`, `bypass-dhcp` és `bypass-dns` jelzőknek nincs hatásuk. A `block-local` nem támogatott.
+
+Alapértelmezés szerint üres.
+
+### redirect_private
+
+A `redirect_gateway_flags` elfogadása alapértelmezett útvonal-preferencia hozzáadása nélkül.
+
+Alapértelmezés szerint le van tiltva.
+
+### block_ipv6
+
+Az IPv6 forgalom helyi elutasítása a VPN-en keresztüli küldés helyett.
+
+Alapértelmezés szerint le van tiltva.
+
+### ping_interval
+
+Az az időintervallum, amely után a kliens adatcsatorna-pinget küld, ha nem küldött csomagot a szervernek.
+
+A szerver által küldött OpenVPN `ping` érték felülírja ezt az értéket.
+
+Az értéknek egész másodpercekben kell lennie.
+
+Alapértelmezés szerint le van tiltva.
+
+### ping_restart
+
+Az az időtartam csomag fogadása nélkül, amely után a kliens újracsatlakozik a szerverhez.
+
+A szerver által küldött OpenVPN `ping-restart` érték felülírja ezt az értéket.
+
+Az értéknek egész másodpercekben kell lennie.
+
+Üres érték esetén `120s` használatos a pull-engedélyezett UDP-kapcsolatokhoz, amíg a szerver más értéket nem küld. TCP esetén nincs alapértelmezett fogadási időkorlát.
+
+### ping_restart_disabled
+
+A kezdeti `120s` UDP pull időkorlát és minden helyileg konfigurált ping-restart időkorlát letiltása.
+
+Ütközik a `ping_restart` mezővel.
+
+### renegotiate_interval
+
+OpenVPN TLS újratárgyalási intervallum.
+
+Üres érték esetén az OpenVPN alapértelmezett `1h` értéke kerül felhasználásra.
+
+### renegotiate_disabled
+
+Az időalapú TLS újratárgyalás letiltása, beleértve az alapértelmezett intervallumot is.
+
+Ütközik a `renegotiate_interval` mezővel.
+
+### renegotiate_bytes
+
+Az adatcsatorna-kulcsok újratárgyalása ennyi bájt után. A `0` érték a titkosítótól függő OpenVPN alapértelmezést használja.
+
+### renegotiate_packets
+
+Az adatcsatorna-kulcsok újratárgyalása ennyi csomag után. A `0` érték a titkosítótól függő OpenVPN alapértelmezést használja.
+
+### tls_timeout
+
+Kezdeti újraküldési időkorlát TLS vezérlőcsomagokhoz. Üres érték esetén az OpenVPN alapértelmezett `2s` értéke kerül felhasználásra.
+
+### handshake_window
+
+A kezdeti TLS kézfogáshoz és minden újratárgyaláshoz engedélyezett maximális idő. Üres érték esetén az OpenVPN alapértelmezett `1m` értéke kerül felhasználásra.
+
+### explicit_exit_notify
+
+UDP-kapcsolat bezárásakor küldött OpenVPN kilépési értesítések száma.
+
+Az értesítések egy másodperc különbséggel kerülnek elküldésre. `0` esetén le van tiltva.
+
+### system
+
+Rendszerinterfész használata.
+
+Rendszergazdai jogosultságot igényel, és nem ütközhet meglévő rendszerinterfészekkel.
+
+Ha le van tiltva, a sing-box a belső hálózati vermet használja.
+
+### name
+
+Egyéni interfésznév a rendszerinterfészhez.
+
+Alapértelmezés szerint automatikusan generált `ovpn` interfésznév kerül felhasználásra.
+
+### mtu
+
+OpenVPN interfész MTU értéke.
+
+Üres érték esetén `1500` kerül felhasználásra, amíg szerver által küldött MTU nem érkezik.
+
+### on_demand
+
+<Callout type="info" title="A sing-box 1.15.0 verziója óta" />
+
+Lehetővé teszi a végpont bontását, amikor szükséges.
+
+## UDP NAT-mezők [#udp-nat-fields]
+
+Részletekért lásd: [UDP NAT-mezők](/configuration/shared/udp-nat/).
+
+## Dial-mezők [#dial-fields]
+
+Részletekért lásd: [Dial-mezők](/configuration/shared/dial/).
+
+## Interaktív hitelesítés [#interactive-authentication]
+
+A végpont hitelesítéséhez és kezeléséhez használja a sing-box vezérlőpult vagy bármely grafikus sing-box kliens `Eszközök` > `Végpontok` menüjét.

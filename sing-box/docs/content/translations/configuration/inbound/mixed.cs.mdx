@@ -1,0 +1,52 @@
+---
+title: Mixed
+---
+
+Příchozí spojení `mixed` je server socks4, socks4a, socks5 a http.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "mixed",
+  "tag": "mixed-in",
+
+  ... // Pole naslouchání
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "set_system_proxy": false
+}
+```
+
+### Pole naslouchání [#listen-fields]
+
+Podrobnosti viz [Pole naslouchání](/configuration/shared/listen/).
+
+### Pole [#fields]
+
+#### users
+
+Uživatelé SOCKS a HTTP.
+
+Pokud je prázdné, ověření není vyžadováno.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu, Androidu, Windows a macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+Chcete-li, aby to fungovalo na Androidu a platformách Apple bez oprávnění, použijte místo toho tun.platform.http_proxy.
+
+</Callout>
+
+Při spuštění automaticky nastaví konfiguraci systémové proxy a při zastavení ji vyčistí.

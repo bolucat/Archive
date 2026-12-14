@@ -1,0 +1,86 @@
+---
+title: HTTP
+---
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-in",
+  
+  ... // Listen alanları
+  
+  "version": [],
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "tls": {},
+  "set_system_proxy": false,
+
+  ... // HTTP2 alanları / QUIC alanları
+}
+```
+
+### Listen alanları [#listen-fields]
+
+Ayrıntılar için [Listen alanları](/configuration/shared/listen/) bölümüne bakın.
+
+### Alanlar [#fields]
+
+#### version
+
+<Callout type="info" title="sing-box 1.15.0 sürümünden itibaren" />
+
+Sunulacak HTTP sürümlerinin listesi.
+
+Kullanılabilir değerler: `1`, `2`, `3`.
+
+Varsayılan olarak `1` ve `2` kullanılır.
+
+`3` için TLS gereklidir.
+
+#### tls
+
+TLS yapılandırması; [TLS](/configuration/shared/tls/#inbound) bölümüne bakın.
+
+#### users
+
+HTTP kullanıcıları.
+
+Boş bırakılırsa kimlik doğrulaması gerekmez.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Yalnızca Linux, Android, Windows ve macOS’te desteklenir.
+
+</Callout>
+
+<Callout type="warn">
+
+Android ve Apple platformlarında ayrıcalık olmadan çalışmak için bunun yerine tun.platform.http_proxy kullanın.
+
+</Callout>
+
+Başlatıldığında sistem proxy yapılandırmasını otomatik olarak ayarlar ve durdurulduğunda temizler.
+
+### HTTP2 alanları [#http2-fields]
+
+<Callout type="info" title="sing-box 1.15.0 sürümünden itibaren" />
+
+`version` değeri `2` içerdiğinde kullanılır.
+
+Ayrıntılar için [HTTP2 alanları](/configuration/shared/http2/) bölümüne bakın.
+
+### QUIC alanları [#quic-fields]
+
+<Callout type="info" title="sing-box 1.15.0 sürümünden itibaren" />
+
+`version` değeri `3` içerdiğinde [HTTP2 alanları](#http2-fields) yerine QUIC alanları kullanılır.
+
+Ayrıntılar için [QUIC alanları](/configuration/shared/quic/) bölümüne bakın.

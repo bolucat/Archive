@@ -1,0 +1,219 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2 adalah protokol sederhana buatan Tiongkok yang berbasis QUIC.
+Nilai jualnya adalah Brutal, algoritma kontrol kemacetan yang
+berusaha mencapai bandwidth yang ditentukan pengguna meskipun terjadi kehilangan paket.
+
+<Callout type="warn">
+
+Meskipun GFW jarang memblokir proxy berbasis UDP, protokol semacam ini sebenarnya memiliki karakteristik yang jauh lebih mencolok dibandingkan proxy berbasis TCP.
+
+</Callout>
+
+| Spesifikasi                                                               | Tahan deteksi pasif | Tahan probe aktif |
+|---------------------------------------------------------------------------|---------------------------|-----------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️          | ✅      |
+
+## Pembuat Kata Sandi
+
+<PasswordGenerator />
+
+## Perbedaan dari Hysteria resmi
+
+Program resmi mendukung metode autentikasi yang disebut **userpass**,
+yang pada dasarnya menggunakan kombinasi `<username>:<password>` sebagai kata sandi sebenarnya,
+sedangkan sing-box tidak menyediakan alias ini.
+Untuk menggunakan sing-box dengan program resmi, Anda perlu mengisi kombinasi tersebut sebagai kata sandi sebenarnya.
+
+## Contoh Server
+
+<Callout type="info">
+
+Ganti nilai `up_mbps` dan `down_mbps` dengan bandwidth sebenarnya dari server Anda.
+
+</Callout>
+
+<Tabs items={["Dengan sertifikat lokal", "Dengan ACME", "Dengan ACME dan Cloudflare API"]}>
+<Tab value="Dengan sertifikat lokal">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Dengan ACME">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Dengan ACME dan Cloudflare API">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Contoh Klien
+
+<Callout type="info">
+
+Ganti nilai `up_mbps` dan `down_mbps` dengan bandwidth sebenarnya dari klien Anda.
+
+</Callout>
+
+<Tabs items={["Dengan sertifikat valid", "Dengan sertifikat self-signed", "Abaikan verifikasi sertifikat"]}>
+<Tab value="Dengan sertifikat valid">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Dengan sertifikat self-signed">
+
+<Callout type="info" title="Tips">
+
+Gunakan perintah `sing-box merge` untuk menggabungkan konfigurasi dan sertifikat ke dalam satu berkas.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Abaikan verifikasi sertifikat">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

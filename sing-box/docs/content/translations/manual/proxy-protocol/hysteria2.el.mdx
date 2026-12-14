@@ -1,0 +1,216 @@
+---
+title: Hysteria 2
+---
+
+Το Hysteria 2 είναι ένα απλό, κινεζικής κατασκευής πρωτόκολλο βασισμένο στο QUIC.
+Το βασικό του πλεονέκτημα είναι το Brutal, ένας αλγόριθμος ελέγχου συμφόρησης που προσπαθεί να επιτύχει ένα εύρος ζώνης καθορισμένο από τον χρήστη παρά την απώλεια πακέτων.
+
+<Callout type="warn">
+
+Παρόλο που το GFW σπάνια αποκλείει διακομιστές μεσολάβησης που βασίζονται σε UDP, τέτοια πρωτόκολλα έχουν στην πραγματικότητα πολύ πιο εμφανή χαρακτηριστικά από τους διακομιστές μεσολάβησης που βασίζονται σε TCP.
+
+</Callout>
+
+| Προδιαγραφή                                                               | Ανθεκτικό σε παθητική ανίχνευση | Ανθεκτικό σε ενεργές διερευνήσεις |
+|---------------------------------------------------------------------------|---------------------------------|-----------------------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️                              | ✅                                |
+
+## Γεννήτρια κωδικών πρόσβασης [#password-generator]
+
+<PasswordGenerator />
+
+## Διαφορά από το επίσημο Hysteria [#difference-from-official-hysteria]
+
+Το επίσημο πρόγραμμα υποστηρίζει μια μέθοδο ελέγχου ταυτότητας που ονομάζεται **userpass**, η οποία ουσιαστικά χρησιμοποιεί τον συνδυασμό `<username>:<password>` ως πραγματικό κωδικό πρόσβασης, ενώ το sing-box δεν παρέχει αυτό το ψευδώνυμο.
+Για να χρησιμοποιήσετε το sing-box με το επίσημο πρόγραμμα, πρέπει να συμπληρώσετε αυτόν τον συνδυασμό ως πραγματικό κωδικό πρόσβασης.
+
+## Παράδειγμα διακομιστή [#server-example]
+
+<Callout type="info">
+
+Αντικαταστήστε τις τιμές `up_mbps` και `down_mbps` με το πραγματικό εύρος ζώνης του διακομιστή σας.
+
+</Callout>
+
+<Tabs items={["Με τοπικό πιστοποιητικό", "Με ACME", "Με ACME και Cloudflare API"]}>
+<Tab value="Με τοπικό πιστοποιητικό">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Με ACME">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Με ACME και Cloudflare API">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Παράδειγμα προγράμματος-πελάτη [#client-example]
+
+<Callout type="info">
+
+Αντικαταστήστε τις τιμές `up_mbps` και `down_mbps` με το πραγματικό εύρος ζώνης του προγράμματος-πελάτη σας.
+
+</Callout>
+
+<Tabs items={["Με έγκυρο πιστοποιητικό", "Με αυτοϋπογεγραμμένο πιστοποιητικό", "Αγνόηση επαλήθευσης πιστοποιητικού"]}>
+<Tab value="Με έγκυρο πιστοποιητικό">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Με αυτοϋπογεγραμμένο πιστοποιητικό">
+
+<Callout type="info" title="Συμβουλή">
+
+Χρησιμοποιήστε την εντολή `sing-box merge` για να συγχωνεύσετε τη διαμόρφωση και το πιστοποιητικό σε ένα αρχείο.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Αγνόηση επαλήθευσης πιστοποιητικού">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

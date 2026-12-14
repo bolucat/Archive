@@ -1,0 +1,100 @@
+---
+title: Shadowsocks
+---
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "shadowsocks",
+  "tag": "ss-in",
+
+  ... // Listen alanları
+
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "managed": false,
+  "multiplex": {}
+}
+```
+
+### Çok Kullanıcılı Yapı [#multi-user-structure]
+
+```json
+{
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "users": [
+    {
+      "name": "sekai",
+      "password": "PCD2Z4o12bKUoFa3cC97Hw=="
+    }
+  ],
+  "multiplex": {}
+}
+```
+
+### Aktarım Yapısı [#relay-structure]
+
+```json
+{
+  "type": "shadowsocks",
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "destinations": [
+    {
+      "name": "test",
+      "server": "example.com",
+      "server_port": 8080,
+      "password": "PCD2Z4o12bKUoFa3cC97Hw=="
+    }
+  ],
+  "multiplex": {}
+}
+```
+
+### Listen alanları [#listen-fields]
+
+Ayrıntılar için [Listen alanları](/configuration/shared/listen/) bölümüne bakın.
+
+### Alanlar [#fields]
+
+#### network
+
+Dinlenecek ağ; `tcp` veya `udp` değerlerinden biri.
+
+Boş bırakılırsa her ikisi de dinlenir.
+
+#### method
+
+**Zorunlu**
+
+| Yöntem                        | Anahtar Uzunluğu |
+|-------------------------------|------------------|
+| 2022-blake3-aes-128-gcm       | 16               |
+| 2022-blake3-aes-256-gcm       | 32               |
+| 2022-blake3-chacha20-poly1305 | 32               |
+| none                          | /                |
+| aes-128-gcm                   | /                |
+| aes-192-gcm                   | /                |
+| aes-256-gcm                   | /                |
+| chacha20-ietf-poly1305        | /                |
+| xchacha20-ietf-poly1305       | /                |
+
+#### password
+
+**Zorunlu**
+
+| Yöntem            | Parola Biçimi                                      |
+|-------------------|----------------------------------------------------|
+| none              | /                                                  |
+| 2022 yöntemleri   | `sing-box generate rand --base64 <Anahtar Uzunluğu>` |
+| diğer yöntemler   | herhangi bir dize                                  |
+
+#### managed
+
+Varsayılan olarak `false` değerindedir. Gelen bağlantı dinamik kullanıcılar için [SSM API](/configuration/service/ssm-api/) tarafından yönetiliyorsa bunu etkinleştirin.
+
+#### multiplex
+
+Ayrıntılar için [Multiplex](/configuration/shared/multiplex/#inbound) bölümüne bakın.

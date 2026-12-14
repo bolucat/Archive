@@ -1,0 +1,43 @@
+---
+title: Πεδία HTTP2
+---
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+### Δομή [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### Πεδία [#fields]
+
+#### idle_timeout
+
+Χρονικό όριο αδράνειας σύνδεσης, σε μορφή Duration της Go.
+
+#### keep_alive_period
+
+Περίοδος keep-alive, σε μορφή Duration της Go.
+
+#### stream_receive_window
+
+Μέγεθος παραθύρου λήψης ελέγχου ροής σε επίπεδο ροής HTTP2.
+
+Δέχεται μορφή μεγέθους μνήμης, π.χ. `"64 MB"`.
+
+#### connection_receive_window
+
+Μέγεθος παραθύρου λήψης ελέγχου ροής σε επίπεδο σύνδεσης HTTP2.
+
+Δέχεται μορφή μεγέθους μνήμης, π.χ. `"64 MB"`.
+
+#### max_concurrent_streams
+
+Μέγιστος αριθμός ταυτόχρονων ροών ανά σύνδεση.

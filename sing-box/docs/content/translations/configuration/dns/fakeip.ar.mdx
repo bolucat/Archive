@@ -1,0 +1,33 @@
+---
+title: FakeIP
+---
+
+<Callout type="error" title="أُزيل في sing-box 1.14.0">
+
+إعداد fake-ip القديم مُهمَل في sing-box 1.12.0 وأُزيل في sing-box 1.14.0، يرجى مراجعة [الترحيل](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+### الهيكل [#structure]
+
+```json
+{
+  "enabled": true,
+  "inet4_range": "198.18.0.0/15",
+  "inet6_range": "2001:2::/48"
+}
+```
+
+### الحقول [#fields]
+
+#### enabled
+
+تفعيل خدمة FakeIP.
+
+#### inet4_range
+
+نطاق عناوين IPv4 لـ FakeIP.
+
+#### inet6_range
+
+نطاق عناوين IPv6 لـ FakeIP.

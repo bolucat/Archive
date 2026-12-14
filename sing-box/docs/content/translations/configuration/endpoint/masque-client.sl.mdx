@@ -1,0 +1,176 @@
+---
+title: Odjemalec MASQUE
+---
+
+<Callout type="info" title="Od različice sing-box 1.15.0" />
+
+Končna točka `masque-client` je odjemalec za posredovanje IP prek HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## Struktura
+
+```json
+{
+  "type": "masque-client",
+  "tag": "masque-client",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "",
+  "password": "",
+  "protocol": "connect-ip",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "http2_connect_mode": "extended",
+  "capsule_include_context_id": true,
+  "tls": {},
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+  "on_demand": false,
+
+  ... // Polja HTTP2 / Polja QUIC
+  ... // Polja UDP NAT
+  ... // Polja za povezovanje
+}
+```
+
+<Callout type="info">
+
+Oznako polja JSON [] lahko izpustite, kadar vsebina vsebuje samo en element
+
+</Callout>
+
+## Polja
+
+### server
+
+**Obvezno**
+
+Naslov strežnika.
+
+### server_port
+
+**Obvezno**
+
+Vrata strežnika.
+
+### username
+
+Uporabniško ime za avtorizacijo Basic.
+
+### password
+
+Geslo za avtorizacijo Basic.
+
+### protocol
+
+Žeton protokola, poslan v glavi HTTP/1.1 `Upgrade` ali v psevdoglavi `:protocol` za HTTP/2 in HTTP/3 Extended CONNECT.
+
+Privzeto `connect-ip`.
+
+### path
+
+Pot predloge URI vira za posredovanje IP; lahko vsebuje spremenljivki `target` in `ipproto`.
+
+Privzeto se uporabi `/.well-known/masque/ip/{target}/{ipproto}/`.
+
+### headers
+
+Dodatne glave zahteve HTTP.
+
+### version
+
+Različica HTTP.
+
+Razpoložljive vrednosti: `1`, `2`, `3`.
+
+Privzeto se uporabi `3`.
+
+Če je `2`, se [polja QUIC](#quic-fields) zamenjajo s [polji HTTP2](#http2-fields).
+
+### disable_version_fallback
+
+Onemogoči samodejni preklop na nižjo različico HTTP.
+
+### http2_connect_mode
+
+Izbere obliko zahteve CONNECT za HTTP/2, vključno s preklopom s HTTP/3.
+
+- `extended` (privzeto) uporablja Extended CONNECT s [protocol](#protocol) in [path](#path).
+- `plain` pošlje navadno zahtevo CONNECT na gostitelja in vrata. Izpusti `:protocol`, `:scheme` in `:path` ter ne doda glave `Capsule-Protocol`.
+  Za vse glave, ki jih zahteva strežnik, uporabite [headers](#headers).
+
+### capsule_include_context_id
+
+Pred vsak paket IP v kapsulah DATAGRAM vključi Context ID 0. Privzeto omogočeno.
+
+To možnost onemogočite za strežnike, ki v kapsulah DATAGRAM pošiljajo in prejemajo surove pakete IP.
+Izvorni datagrami HTTP/3 vedno vključujejo Context ID.
+
+### tls
+
+Konfiguracija TLS, glejte [TLS](/configuration/shared/tls/#outbound).
+
+Zahtevano za HTTP/3.
+
+### address
+
+Statični lokalni naslovi tunela v zapisu CIDR, na primer `192.0.2.2/32` in `2001:db8::2/128`.
+
+Če je prazno, odjemalec naslove zahteva od strežnika.
+Če so nastavljeni, jih odjemalec uporablja pri vsaki povezavi in prezre dodelitve naslovov s strežnika.
+Odjemalec poleg [advertise_routes](#advertise_routes) sprejema tudi pakete, namenjene tem predponam.
+
+### advertise_routes
+
+Seznam predpon IP, ki se oglašujejo strežniku.
+
+Strežnik bo promet za te predpone usmeril v to končno točko, kjer se obravnava kot vhodni promet.
+
+### system
+
+Uporabi sistemski vmesnik.
+
+Zahteva privilegije in ne sme biti v sporu z obstoječimi sistemskimi vmesniki.
+
+Če je onemogočeno, sing-box uporablja notranji omrežni sklad.
+
+### name
+
+Ime sistemskega vmesnika po meri.
+
+Privzeto se uporabi samodejno ustvarjeno ime vmesnika `masque`.
+
+### mtu
+
+MTU tunela.
+
+Privzeto se uporabi `1280`.
+
+### on_demand
+
+Dovoli, da se končna točka po potrebi odklopi.
+
+## Polja HTTP2 [#http2-fields]
+
+Kadar je `version` enako `2`.
+
+Podrobnosti so v [Polja HTTP2](/configuration/shared/http2/).
+
+## Polja QUIC [#quic-fields]
+
+Kadar je `version` enako `3` (privzeto).
+
+Podrobnosti so v [Polja QUIC](/configuration/shared/quic/).
+
+## Polja UDP NAT [#udp-nat-fields]
+
+Podrobnosti so v [Polja UDP NAT](/configuration/shared/udp-nat/).
+
+## Polja za povezovanje
+
+Podrobnosti so v [Polja za povezovanje](/configuration/shared/dial/).

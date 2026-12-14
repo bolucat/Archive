@@ -1,0 +1,154 @@
+---
+title: WireGuard
+---
+
+<Callout type="info" title="Modificări în sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.14.0">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+### Structură [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wg-ep",
+  
+  "system": false,
+  "name": "",
+  "mtu": 1408,
+  "address": [],
+  "private_key": "",
+  "listen_port": 10000,
+  "peers": [
+    {
+      "address": "127.0.0.1",
+      "port": 10001,
+      "public_key": "",
+      "pre_shared_key": "",
+      "allowed_ips": [],
+      "persistent_keepalive_interval": 0,
+      "reserved": [0, 0, 0]
+    }
+  ],
+
+  ... // Câmpuri UDP NAT
+
+  "workers": 0,
+  "on_demand": false,
+ 
+  ... // Câmpuri de conectare
+}
+```
+
+<Callout type="info">
+
+Puteți omite eticheta de matrice JSON `[]` atunci când conținutul are un singur element.
+
+</Callout>
+
+### Câmpuri [#fields]
+
+#### system
+
+Utilizează o interfață de sistem.
+
+Necesită privilegii și nu poate intra în conflict cu interfețele de sistem existente.
+
+#### name
+
+Nume personalizat pentru interfața de sistem.
+
+#### mtu
+
+MTU pentru WireGuard.
+
+Implicit se folosește `1408`.
+
+#### address
+
+**Obligatoriu**
+
+Lista prefixelor de adrese IP (v4 sau v6) de atribuit interfeței.
+
+#### private_key
+
+**Obligatoriu**
+
+WireGuard necesită chei publice și private codificate în base64. Acestea pot fi generate cu utilitarul `wg(8)`:
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+sau cu `sing-box generate wg-keypair`.
+
+#### peers
+
+**Obligatoriu**
+
+Lista peer-ilor WireGuard.
+
+#### peers.address
+
+Adresa peer-ului WireGuard.
+
+#### peers.port
+
+Portul peer-ului WireGuard.
+
+#### peers.public_key
+
+**Obligatoriu**
+
+Cheia publică a peer-ului WireGuard.
+
+#### peers.pre_shared_key
+
+Cheia predistribuită a peer-ului WireGuard.
+
+#### peers.allowed_ips
+
+**Obligatoriu**
+
+Adresele IP permise pentru WireGuard.
+
+#### peers.persistent_keepalive_interval
+
+Intervalul de menținere activă (persistent keepalive) WireGuard, în secunde.
+
+Dezactivat implicit.
+
+#### peers.reserved
+
+Octeții câmpului rezervat WireGuard.
+
+#### workers
+
+Numărul de fire de execuție (workers) WireGuard.
+
+Implicit se folosește numărul de nuclee CPU.
+
+#### on_demand
+
+<Callout type="info" title="Începând cu sing-box 1.15.0" />
+
+Permite deconectarea punctului final atunci când este necesar.
+
+### Câmpuri UDP NAT [#udp-nat-fields]
+
+Consultați [Câmpuri UDP NAT](/configuration/shared/udp-nat/) pentru detalii.
+
+### Câmpuri de conectare [#dial-fields]
+
+Consultați [Câmpuri de conectare](/configuration/shared/dial/) pentru detalii.

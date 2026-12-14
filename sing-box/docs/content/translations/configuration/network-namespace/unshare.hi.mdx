@@ -1,0 +1,36 @@
+---
+title: Unshare
+---
+
+<Callout type="info" title="sing-box 1.14.0 से" />
+
+बिना root विशेषाधिकार के एक नया नेटवर्क नेमस्पेस बनाएँ।
+
+<Callout type="info">
+
+रूटलेस संचालन के लिए कर्नेल द्वारा अनप्रिविलेज्ड यूज़र नेमस्पेस निर्माण की अनुमति आवश्यक है।
+
+</Callout>
+
+### संरचना [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "unshare",
+      "tag": "",
+      "pid_file": ""
+    }
+  ]
+}
+```
+
+### फ़ील्ड [#fields]
+
+#### pid_file
+
+सेट होने पर, नेमस्पेस को खुला रखने वाले प्रोसेस का PID इस पाथ पर लिखा जाता है।
+
+जब sing-box root के रूप में चल रहा हो तो `nsenter -t <pid> -n` से,
+वरना `nsenter -t <pid> -U --preserve-credentials -n` से नेमस्पेस में प्रवेश किया जा सकता है।

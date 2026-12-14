@@ -1,0 +1,626 @@
+---
+title: Маршрут ережесі
+---
+
+<Callout type="info" title="sing-box 1.15.0 нұсқасындағы өзгерістер">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасындағы өзгерістер">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [package_name_regex](#package_name_regex)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 нұсқасындағы өзгерістер">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+- ➕ [preferred_by](#preferred_by)
+- ⚠️ [network](#network)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 нұсқасындағы өзгерістер">
+
+- ➕ [action](#action)
+- ⚠️ [outbound](#outbound)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 нұсқасындағы өзгерістер">
+
+- ➕ [client](#client)
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 нұсқасындағы өзгерістер">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ➕ [ip_is_private](#ip_is_private)
+- ⏳ [source_geoip](#source_geoip)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### Құрылым [#structure]
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "network": [
+          "tcp"
+        ],
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "client": [
+          "chromium",
+          "safari",
+          "firefox",
+          "quic-go"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "preferred_by": [
+          "tailscale",
+          "wireguard"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        // Ескірген
+        "rule_set_ipcidr_match_source": false,
+        "rule_set_ip_cidr_match_source": false,
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+Мазмұн бір ғана элементтен тұрса, JSON массивінің [] белгісін жазбауға болады
+
+</Callout>
+
+### Әдепкі өрістер [#default-fields]
+
+<Callout type="info">
+
+Әдепкі ереже мына сәйкестендіру логикасын пайдаланады:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `geoip` || `ip_cidr` || `ip_is_private`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`басқа өрістер`
+
+Ережелер жинағында `invert` жоқ бір ғана әдепкі ереже болғанда, оның өрістері жоғарыдағы логика бойынша сыртқы ережеге біріктірілген деп есептеледі; әйтпесе ол `басқа өріс` ретінде сәйкестендіріледі; әртүрлі ережелер жинақтары әрқашан НЕМЕСЕ (OR) семантикасын сақтайды.
+
+</Callout>
+
+#### inbound
+
+[Кіріс](/configuration/inbound/) тегтері.
+
+#### ip_version
+
+4 немесе 6.
+
+Бос болса, шектелмейді.
+
+#### auth_user
+
+Аутентификациядан өткен пайдаланушы атымен сәйкестігін тексереді. Толығырақ ақпаратты тиісті кіріс қосылымының құжаттамасынан қараңыз.
+
+#### protocol
+
+Анықталған протокол; толығырақ: [Протоколды анықтау](/configuration/route/sniff/).
+
+#### client
+
+Анықталған клиент түрі; толығырақ: [Протоколды анықтау](/configuration/route/sniff/).
+
+#### network
+
+<Callout type="info" title="sing-box 1.13.0 нұсқасындағы өзгерістер">
+
+Жаңа `icmp` желісі арқылы ICMP echo (ping) сұрауларын сәйкестендіруге болады.
+
+Мұндай трафик `TUN`, `WireGuard` және `Tailscale` кіріс қосылымдарынан келеді және `Direct`, `WireGuard` пен `Tailscale` шығыс қосылымдарына бағытталуы мүмкін.
+
+</Callout>
+
+Желі түрін сәйкестендіру.
+
+`tcp`, `udp` немесе `icmp`.
+
+#### domain
+
+Толық доменді сәйкестендіру.
+
+#### domain_suffix
+
+Домен жұрнағын сәйкестендіру.
+
+#### domain_keyword
+
+Кілт сөз арқылы доменді сәйкестендіру.
+
+#### domain_regex
+
+Тұрақты өрнек арқылы доменді сәйкестендіру.
+
+#### geosite
+
+<Callout type="error" title="sing-box 1.8.0 нұсқасында ескірді">
+
+Geosite ескірген және sing-box 1.12.0 нұсқасында жойылады; қараңыз: [Көшіру](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+geosite сәйкестендіру.
+
+#### source_geoip
+
+<Callout type="error" title="sing-box 1.8.0 нұсқасында ескірді">
+
+GeoIP ескірген және sing-box 1.12.0 нұсқасында жойылады; қараңыз: [Көшіру](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Бастапқы geoip сәйкестендіру.
+
+#### geoip
+
+<Callout type="error" title="sing-box 1.8.0 нұсқасында ескірді">
+
+GeoIP ескірген және sing-box 1.12.0 нұсқасында жойылады; қараңыз: [Көшіру](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+geoip сәйкестендіру.
+
+#### source_ip_cidr
+
+Бастапқы IP CIDR сәйкестендіру.
+
+#### ip_is_private
+
+Қоғамдық емес IP-ді сәйкестендіру.
+
+#### ip_cidr
+
+IP CIDR сәйкестендіру.
+
+#### source_ip_is_private
+
+Қоғамдық емес бастапқы IP-ді сәйкестендіру.
+
+#### source_port
+
+Бастапқы портты сәйкестендіру.
+
+#### source_port_range
+
+Бастапқы порт ауқымын сәйкестендіру.
+
+#### port
+
+Портты сәйкестендіру.
+
+#### port_range
+
+Порт ауқымын сәйкестендіру.
+
+#### process_name
+
+<Callout type="info">
+
+Тек Linux, Windows және macOS жүйелерінде қолдау көрсетіледі.
+
+</Callout>
+
+Процесс атауын сәйкестендіру.
+
+#### process_path
+
+<Callout type="info">
+
+Тек Linux, Windows және macOS жүйелерінде қолдау көрсетіледі.
+
+</Callout>
+
+Процесс жолын сәйкестендіру.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Тек Linux, Windows және macOS жүйелерінде қолдау көрсетіледі.
+
+</Callout>
+
+Тұрақты өрнек арқылы процесс жолын сәйкестендіру.
+
+#### package_name
+
+Android пакет атауын сәйкестендіру.
+
+#### package_name_regex
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+Тұрақты өрнек арқылы Android пакет атауын сәйкестендіру.
+
+#### user
+
+<Callout type="info">
+
+Тек Linux жүйесінде қолдау көрсетіледі.
+
+</Callout>
+
+Пайдаланушы атын сәйкестендіру.
+
+#### user_id
+
+<Callout type="info">
+
+Тек Linux жүйесінде қолдау көрсетіледі.
+
+</Callout>
+
+Пайдаланушы идентификаторын сәйкестендіру.
+
+#### clash_mode
+
+Clash режимін сәйкестендіру.
+
+#### network_type
+
+<Callout type="info">
+
+Тек Android және Apple платформаларындағы графикалық клиенттерде қолдау көрсетіледі.
+
+</Callout>
+
+Желі түрін сәйкестендіру.
+
+Қолжетімді мәндер: `wifi`, `cellular`, `ethernet` және `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Тек Android және Apple платформаларындағы графикалық клиенттерде қолдау көрсетіледі.
+
+</Callout>
+
+Желі шектеулі тарифті (Android жүйесінде) немесе ұялы байланыс не жеке кіру нүктесі сияқты қымбат (Apple платформаларында) деп есептелсе сәйкес келеді.
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Тек Apple платформаларындағы графикалық клиенттерде қолдау көрсетіледі.
+
+</Callout>
+
+Желі деректерді үнемдеу режимінде (Low Data Mode) болса сәйкес келеді.
+
+#### interface_address
+
+<Callout type="info">
+
+Тек Linux, Windows және macOS жүйелерінде қолдау көрсетіледі.
+
+</Callout>
+
+Интерфейс мекенжайын сәйкестендіру.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Тек Android және Apple платформаларындағы графикалық клиенттерде қолдау көрсетіледі.
+
+</Callout>
+
+Желілік интерфейс (`network_type` сияқты мәндер) мекенжайын сәйкестендіру.
+
+#### default_interface_address
+
+<Callout type="info">
+
+Тек Linux, Windows және macOS жүйелерінде қолдау көрсетіледі.
+
+</Callout>
+
+Әдепкі интерфейс мекенжайын сәйкестендіру.
+
+#### wifi_ssid
+
+Wi-Fi SSID мәнін сәйкестендіру.
+
+Толығырақ: [Wi-Fi күйі](/configuration/shared/wifi-state/).
+
+#### wifi_bssid
+
+Wi-Fi BSSID мәнін сәйкестендіру.
+
+Толығырақ: [Wi-Fi күйі](/configuration/shared/wifi-state/).
+
+#### preferred_by
+
+Көрсетілген шығыс қосылымдардың басым маршруттарын сәйкестендіру.
+
+| Түрі           | Сәйкестік                                                                                                     |
+|----------------|---------------------------------------------------------------------------------------------------------------|
+| `tailscale`    | MagicDNS домендерін және пирлердің рұқсат етілген IP мекенжайларын сәйкестендіру                              |
+| `wireguard`    | Пирлердің рұқсат етілген IP мекенжайларын сәйкестендіру                                                       |
+| `openvpn-client` | Туннель маршруттарын, бөлінген DNS домендерін және іздеу домендерін сәйкестендіру |
+| `openconnect` | Туннель маршруттарын, бөлінген DNS домендерін және іздеу домендерін сәйкестендіру |
+| `masque-client` | Сервер жариялайтын маршруттарды сәйкестендіру |
+| `masque-server` | Клиенттерге тағайындалған мекенжайларды және клиенттер жариялайтын маршруттарды сәйкестендіру |
+| `ikev2-client` | Келісілген маршруттарды және бөлінген DNS домендерін сәйкестендіру                                            |
+| `ikev2-server` | Клиенттерге тағайындалған мекенжайларды сәйкестендіру                                                         |
+| `bridge`       | Машинаның жергілікті мекенжайларынан басқа барлық мекенжайларды тек [алдын ала сәйкестендіру](/configuration/shared/pre-match/) кезінде сәйкестендіру |
+
+#### dns_server_address
+
+<Callout type="info" title="sing-box 1.15.0 нұсқасынан бастап" />
+
+Көрсетілген DNS серверлерінің сервер мекенжайларын сәйкестендіру.
+
+| Түрі          | Сәйкестік                                                    |
+|---------------|--------------------------------------------------------------|
+| `local`       | Жүйелік DNS серверлерін сәйкестендіру                        |
+| `dhcp`        | DHCP арқылы алынған DNS серверлерін сәйкестендіру            |
+| `resolved`    | systemd-resolved сілтемелерінен DNS серверлерін сәйкестендіру |
+| `tailscale`   | Tailnet DNS шешушілерін сәйкестендіру                        |
+| `openvpn`     | VPN сервері берген DNS серверлерін сәйкестендіру             |
+| `openconnect` | VPN сервері берген DNS серверлерін сәйкестендіру             |
+| `ikev2`       | VPN сервері берген DNS серверлерін сәйкестендіру             |
+
+#### dns_search_domain
+
+<Callout type="info" title="sing-box 1.15.0 нұсқасынан бастап" />
+
+Көрсетілген DNS серверлерінің іздеу домендерін сәйкестендіру.
+
+| Түрі          | Сәйкестік                                                       |
+|---------------|-----------------------------------------------------------------|
+| `local`       | Жүйелік іздеу домендерін сәйкестендіру                          |
+| `dhcp`        | DHCP арқылы алынған іздеу домендерін сәйкестендіру              |
+| `resolved`    | systemd-resolved сілтемелерінен іздеу домендерін сәйкестендіру  |
+| `tailscale`   | Tailnet іздеу домендерін сәйкестендіру                          |
+| `openvpn`     | VPN сервері берген іздеу домендерін сәйкестендіру               |
+| `openconnect` | VPN сервері берген іздеу домендерін сәйкестендіру               |
+| `ikev2`       | VPN сервері берген бөлінген DNS домендерін сәйкестендіру        |
+
+#### source_mac_address
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+<Callout type="info">
+
+Тек Linux, macOS жүйелерінде немесе Android пен macOS графикалық клиенттерінде қолдау көрсетіледі. Баптау үшін [Көршілерді анықтау](/configuration/shared/neighbor/) бөлімін қараңыз.
+
+</Callout>
+
+Бастапқы құрылғының MAC мекенжайын сәйкестендіру.
+
+#### source_hostname
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+<Callout type="info">
+
+Тек Linux, macOS жүйелерінде немесе Android пен macOS графикалық клиенттерінде қолдау көрсетіледі. Баптау үшін [Көршілерді анықтау](/configuration/shared/neighbor/) бөлімін қараңыз.
+
+</Callout>
+
+DHCP жалға алу деректерінен бастапқы құрылғының хост атауын сәйкестендіру.
+
+#### rule_set
+
+[Ережелер жинағын](/configuration/route/#rule_set) сәйкестендіру.
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="sing-box 1.10.0 нұсқасында ескірді">
+
+`rule_set_ipcidr_match_source` атауы `rule_set_ip_cidr_match_source` болып өзгертілді және sing-box 1.11.0 нұсқасында жойылады.
+
+</Callout>
+
+Ережелер жинағындағы `ip_cidr` өрісін бастапқы IP-мен сәйкестендіру.
+
+#### rule_set_ip_cidr_match_source
+
+Ережелер жинағындағы `ip_cidr` өрісін бастапқы IP-мен сәйкестендіру.
+
+#### invert
+
+Сәйкестік нәтижесін кері айналдыру.
+
+#### action
+
+**Міндетті**
+
+Толығырақ: [Ереже әрекеттері](/configuration/route/rule_action/).
+
+#### outbound
+
+<Callout type="error" title="sing-box 1.11.0 нұсқасында ескірді">
+
+[Ереже әрекеті](/configuration/route/rule_action/#route) бөліміне көшірілді.
+
+</Callout>
+
+### Логикалық өрістер [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**Міндетті**
+
+`and` немесе `or`
+
+#### rules
+
+**Міндетті**
+
+Қосылған ережелер.

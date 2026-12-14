@@ -1,0 +1,38 @@
+---
+title: પ્રોટોકૉલ સ્નિફ
+---
+
+<Callout type="info" title="sing-box 1.10.0 માં ફેરફારો">
+
+➕ QUIC માટે QUIC ક્લાયન્ટ પ્રકાર શોધ સમર્થન  
+➕ QUIC માટે Chromium સમર્થન  
+➕ BitTorrent સમર્થન  
+➕ DTLS સમર્થન  
+➕ SSH સમર્થન  
+➕ RDP સમર્થન
+
+</Callout>
+
+[`sniff`](/configuration/route/rule_action/#sniff) રૂટ નિયમ ઍક્શન કનેક્શનના પ્રોટોકૉલ અને ડોમેન નામ (જો હાજર હોય તો)ને સ્નિફ કરે છે.
+
+#### સમર્થિત પ્રોટોકૉલ [#supported-protocols]
+
+| નેટવર્ક |   પ્રોટોકૉલ   | ડોમેન નામ |      ક્લાયન્ટ      |
+|:-------:|:------------:|:-----------:|:----------------:|
+|   TCP   |    `http`    |    Host     |        /         |
+|   TCP   |    `tls`     | સર્વરનું નામ |        /         |
+|   UDP   |    `quic`    | સર્વરનું નામ | QUIC ક્લાયન્ટ પ્રકાર |
+|   UDP   |    `stun`    |      /      |        /         |
+| TCP/UDP |    `dns`     |      /      |        /         |
+| TCP/UDP | `bittorrent` |      /      |        /         |
+|   UDP   |    `dtls`    |      /      |        /         |
+|   TCP   |    `ssh`     |      /      | SSH ક્લાયન્ટ નામ  |
+|   TCP   |    `rdp`     |      /      |        /         |
+|   UDP   |    `ntp`     |      /      |        /         |
+
+|       QUIC ક્લાયન્ટ        |    પ્રકાર    |
+|:------------------------:|:----------:|
+|     Chromium/Cronet      | `chromium` |
+| Safari/Apple Network API |  `safari`  |
+| Firefox / uquic firefox  | `firefox`  |
+|  quic-go / uquic chrome  | `quic-go`  |

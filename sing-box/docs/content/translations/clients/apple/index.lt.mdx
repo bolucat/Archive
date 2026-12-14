@@ -1,0 +1,46 @@
+---
+title: sing-box for Apple platforms
+---
+
+SFI/SFM/SFT leidžia naudotojams tvarkyti ir paleisti vietinius arba nuotolinius sing-box konfigūracijos failus bei
+įgyvendina konkrečiai platformai būdingas funkcijas, pvz., TUN skaidrųjį tarpinį serverį.
+
+## Reikalavimai [#requirements]
+
+* iOS 15.0+ / macOS 13.0+ / Apple tvOS 17.0+
+* „Apple” paskyra, registruota ne žemyninėje Kinijoje
+
+## Atsisiuntimas [#download]
+
+* [App Store](https://apps.apple.com/app/sing-box-mt/id6785326793) (iOS / Apple tvOS)
+* TestFlight (Beta)
+
+„TestFlight” kvota prieinama tik [rėmėjams](/sponsors/)
+(priimamas ir vienkartinis rėmimas).
+
+## Atsisiuntimas (iOS versija su „jailbreak”) [#download-ios-jailbreak-version]
+
+* [GitHub Releases](https://github.com/SagerNet/sing-box/releases)
+    * `SFI-iphoneos-arm64.deb`: rootless
+    * `SFI-iphoneos-arm64e.deb`: roothide
+
+SFI versijai su „jailbreak” reikia rootless arba roothide iOS 15.0+.
+
+Papildomos funkcijos:
+
+* Įrenginyje galima paleisti [Tailscale SSH serverį](/configuration/endpoint/tailscale/#ssh_server).
+* [Procesų atitikimas](/configuration/route/rule/#process_name) (`process_name`, `process_path`, `user` ir t. t.) veikia maršruto parinkimo ir DNS taisyklėse.
+
+## Atsisiuntimas (savarankiška macOS versija) [#download-macos-standalone-version]
+
+* [Homebrew Cask](https://formulae.brew.sh/cask/sfm)
+
+```bash
+# brew install sfm
+```
+
+* [GitHub Releases](https://github.com/SagerNet/sing-box/releases)
+
+## Išeities kodas [#source-code]
+
+* [GitHub](https://github.com/SagerNet/sing-box-for-apple)

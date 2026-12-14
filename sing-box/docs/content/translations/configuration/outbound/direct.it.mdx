@@ -1,0 +1,52 @@
+---
+title: Direct
+---
+
+<Callout type="info" title="Modifiche in sing-box 1.11.0">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+L’outbound `direct` invia le richieste direttamente.
+
+### Struttura [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // Campi di connessione
+}
+```
+
+### Campi [#fields]
+
+#### override_address
+
+<Callout type="error" title="Deprecato in sing-box 1.11.0">
+
+I campi di sostituzione della destinazione sono deprecati in sing-box 1.11.0 e verranno rimossi in sing-box 1.13.0, consulta [Migrazione](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Sostituisce l’indirizzo di destinazione della connessione.
+
+#### override_port
+
+<Callout type="error" title="Deprecato in sing-box 1.11.0">
+
+I campi di sostituzione della destinazione sono deprecati in sing-box 1.11.0 e verranno rimossi in sing-box 1.13.0, consulta [Migrazione](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Sostituisce la porta di destinazione della connessione.
+
+### Campi di connessione [#dial-fields]
+
+Consulta [Campi di connessione](/configuration/shared/dial/) per i dettagli.

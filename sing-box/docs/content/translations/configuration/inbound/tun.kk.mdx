@@ -1,0 +1,746 @@
+---
+title: Tun
+---
+
+<Callout type="info" title="sing-box 1.15.0 нұсқасындағы өзгерістер">
+
+- ➕ [multi_queue](#multi_queue)
+- ⏳ [stack](#stack)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасындағы өзгерістер">
+
+- ➕ [include_mac_address](#include_mac_address)
+- ➕ [exclude_mac_address](#exclude_mac_address)
+- ➕ [dns_mode](#dns_mode)
+- ➕ [dns_address](#dns_address)
+- ➕ [netns](#netns)
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.3 нұсқасындағы өзгерістер">
+
+- ⚠️ [strict_route](#strict_route)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 нұсқасындағы өзгерістер">
+
+- ➕ [auto_redirect_reset_mark](#auto_redirect_reset_mark)
+- ➕ [auto_redirect_nfqueue](#auto_redirect_nfqueue)
+- ➕ [exclude_mptcp](#exclude_mptcp)
+- ➕ [auto_redirect_iproute2_fallback_rule_index](#auto_redirect_iproute2_fallback_rule_index)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 нұсқасындағы өзгерістер">
+
+- ➕ [loopback_address](#loopback_address)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 нұсқасындағы өзгерістер">
+
+- 🗑️ [gso](#gso)
+- ⚠️ [route_address_set](#route_address_set)
+- ⚠️ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 нұсқасындағы өзгерістер">
+
+- ➕ [address](#address)
+- ⏳ [inet4_address](#inet4_address)
+- ⏳ [inet6_address](#inet6_address)
+- ➕ [route_address](#route_address)
+- ⏳ [inet4_route_address](#inet4_route_address)
+- ⏳ [inet6_route_address](#inet6_route_address)
+- ➕ [route_exclude_address](#route_exclude_address)
+- ⏳ [inet4_route_exclude_address](#inet4_route_exclude_address)
+- ⏳ [inet6_route_exclude_address](#inet6_route_exclude_address)
+- ➕ [iproute2_table_index](#iproute2_table_index)
+- ➕ [iproute2_rule_index](#iproute2_rule_index)
+- ➕ [auto_redirect](#auto_redirect)
+- ➕ [auto_redirect_input_mark](#auto_redirect_input_mark)
+- ➕ [auto_redirect_output_mark](#auto_redirect_output_mark)
+- ➕ [route_address_set](#route_address_set)
+- ➕ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.9.0 нұсқасындағы өзгерістер">
+
+- ➕ [platform.http_proxy.bypass_domain](#platformhttp_proxybypass_domain)
+- ➕ [platform.http_proxy.match_domain](#platformhttp_proxymatch_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 нұсқасындағы өзгерістер">
+
+- ➕ [gso](#gso)
+- ⚠️ [stack](#stack)
+
+</Callout>
+
+<Callout type="info">
+
+Тек Linux, Windows және macOS жүйелерінде қолдау көрсетіледі.
+
+</Callout>
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "tun",
+  "tag": "tun-in",
+  "interface_name": "tun0",
+  "netns": "",
+  "address": [
+    "172.18.0.1/30",
+    "fdfe:dcba:9876::1/126"
+  ],
+  "mtu": 9000,
+  "dns_mode": "hijack",
+  "dns_address": [
+    "172.18.0.2",
+    "fdfe:dcba:9876::2"
+  ],
+  "auto_route": true,
+  "iproute2_table_index": 2022,
+  "iproute2_rule_index": 9000,
+  "auto_redirect": true,
+  "auto_redirect_input_mark": "0x2023",
+  "auto_redirect_output_mark": "0x2024",
+  "auto_redirect_reset_mark": "0x2025",
+  "auto_redirect_nfqueue": 100,
+  "auto_redirect_iproute2_fallback_rule_index": 32768,
+  "exclude_mptcp": false,
+  "loopback_address": [
+    "10.7.0.1"
+  ],
+  "strict_route": true,
+  "route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1",
+    "::/1",
+    "8000::/1"
+  ],
+  "route_exclude_address": [
+    "192.168.0.0/16",
+    "fc00::/7"
+  ],
+  "route_address_set": [
+    "geoip-cloudflare"
+  ],
+  "route_exclude_address_set": [
+    "geoip-cn"
+  ],
+  "endpoint_independent_nat": false,
+
+  ... // UDP NAT өрістері
+
+  "multi_queue": false,
+  "include_interface": [
+    "lan0"
+  ],
+  "exclude_interface": [
+    "lan1"
+  ],
+  "include_uid": [
+    0
+  ],
+  "include_uid_range": [
+    "1000:99999"
+  ],
+  "exclude_uid": [
+    1000
+  ],
+  "exclude_uid_range": [
+    "1000:99999"
+  ],
+  "include_android_user": [
+    0,
+    10
+  ],
+  "include_package": [
+    "com.android.chrome"
+  ],
+  "exclude_package": [
+    "com.android.captiveportallogin"
+  ],
+  "include_mac_address": [
+    "00:11:22:33:44:55"
+  ],
+  "exclude_mac_address": [
+    "66:77:88:99:aa:bb"
+  ],
+  "platform": {
+    "http_proxy": {
+      "enabled": false,
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "bypass_domain": [],
+      "match_domain": []
+    }
+  },
+  // Ескірген
+  "stack": "system",
+  "gso": false,
+  "inet4_address": [
+    "172.19.0.1/30"
+  ],
+  "inet6_address": [
+    "fdfe:dcba:9876::1/126"
+  ],
+  "inet4_route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1"
+  ],
+  "inet6_route_address": [
+    "::/1",
+    "8000::/1"
+  ],
+  "inet4_route_exclude_address": [
+    "192.168.0.0/16"
+  ],
+  "inet6_route_exclude_address": [
+    "fc00::/7"
+  ]
+}
+```
+
+<Callout type="info">
+
+Мазмұн бір ғана элементтен тұрса, JSON массивінің [] белгісін жазбауға болады
+
+</Callout>
+
+<Callout type="warn">
+
+Егер tun артықшылықсыз режимде жұмыс істесе, мекенжайлар мен MTU автоматты түрде бапталмайды; параметрлердің дұрыстығына көз жеткізіңіз.
+
+</Callout>
+
+### Өрістер [#fields]
+
+#### interface_name
+
+Виртуалды құрылғы атауы; бос болса, автоматты түрде таңдалады.
+
+#### netns
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+<Callout type="info">
+
+Тек Linux жүйесінде қолдау көрсетіледі.
+
+</Callout>
+
+tun интерфейсін көрсетілген желілік атаулар кеңістігінде жасау: [желілік атаулар кеңістігінің](/configuration/network-namespace/) атауы, жолы немесе тегі.
+
+Орнатылғанда `auto_route` және `auto_redirect` атаулар кеңістігінің ішінде жұмыс істейді, ал атаулар кеңістігі ағымдағы пайдаланушыға тиесілі болса, root артықшылығы қажет емес.
+
+`platform` өрісімен үйлеспейді.
+
+#### address
+
+tun интерфейсіне арналған IPv4 және IPv6 префиксі.
+
+#### inet4_address
+
+<Callout type="error" title="sing-box 1.10.0 нұсқасында ескірді">
+
+`inet4_address` `address` өрісіне біріктірілді және sing-box 1.12.0 нұсқасында жойылады.
+
+</Callout>
+
+tun интерфейсіне арналған IPv4 префиксі.
+
+#### inet6_address
+
+<Callout type="error" title="sing-box 1.10.0 нұсқасында ескірді">
+
+`inet6_address` `address` өрісіне біріктірілді және sing-box 1.12.0 нұсқасында жойылады.
+
+</Callout>
+
+tun интерфейсіне арналған IPv6 префиксі.
+
+#### mtu
+
+Максималды тасымалдау бірлігі (MTU).
+
+#### dns_mode
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+TUN интерфейсінде DNS қалай өңделетіні.
+
+| Режим      | Сипаттама                                                                                                                                                     |
+|------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `disabled` | Жүйелік DNS баптамайды және DNS трафигін ұстап қалмайды.                                                                                                      |
+| `native`   | Мүмкін болғанда платформаның жүйелік интерфейс DNS-ін орнатады: Windows және Apple платформаларында интерфейс бойынша DNS, Linux жүйесінде `systemd-resolved` интерфейс DNS-і. |
+| `hijack`   | `native` сияқты, бірақ төменде сипатталған 53-портты қосымша ұстап қалумен.                                                                                   |
+
+[`auto_route`](#auto_route) қосулы кезде әдепкі бойынша `hijack`, әйтпесе `disabled` қолданылады.
+
+`hijack` режимі `native` үстіне мынаны қосады:
+
+*Linux жүйесінде*: Хосттың өзі өз интерфейстеріндегі мекенжайларға (мысалы, `127.0.0.53` немесе хосттың LAN жағындағы IP) жіберген DNS ұстап қалынбайды.
+
+- `auto_redirect` болмағанда, тікелей қосылған ішкі желілерге баратын 53-порт трафигі де TUN арқылы маршрутталады. Басқа құрылғылар хост интерфейстеріндегі мекенжайларға (мысалы, шлюздің LAN жағындағы IP-ін DNS сервері ретінде пайдаланатын LAN клиенттері) жіберген DNS ұстап қалынбайды.
+- `auto_redirect` қосулы кезде, басқа құрылғылар хост интерфейстеріндегі мекенжайларға жіберген DNS-ті қоса алғанда, 53-порт трафигі [`dns_address`](#dns_address) мекенжайына қайта бағытталады.
+
+*[`strict_route`](#strict_route) қосулы Windows жүйесінде*: TUN-нан басқа интерфейстер арқылы өтетін 53-порт трафигі бұғатталады.
+
+#### dns_address
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+[`dns_mode`](#dns_mode) пайдаланатын DNS сервер мекенжайларының тізімі.
+
+Орнатылмаған кезде [`address`](#address) ішіндегі бірінші IPv4 және IPv6 жазбасынан кейінгі мекенжай пайдаланылады, ал оған жасалған қосылымдар [`hijack-dns`](/configuration/route/rule_action/#hijack-dns) маршрут әрекеті ретінде өңделеді.
+
+Орнатылған кезде осы мекенжайларға баратын DNS трафигін өңдеу үшін [`hijack-dns`](/configuration/route/rule_action/#hijack-dns) маршрут ережесін баптаңыз.
+
+#### gso
+
+<Callout type="error" title="sing-box 1.11.0 нұсқасында ескірді">
+
+GSO мөлдір прокси сценарийлерінде ешқандай артықшылық бермейді, ескірген, бұдан былай жұмыс істемейді және sing-box 1.12.0 нұсқасында жойылады.
+
+</Callout>
+
+<Callout type="info">
+
+Тек `auto_route` қосулы Linux жүйесінде қолдау көрсетіледі.
+
+</Callout>
+
+Жалпы сегменттеу жүктемесін түсіруді (GSO) қосу.
+
+#### auto_route
+
+Әдепкі маршрутты Tun интерфейсіне орнату.
+
+<Callout type="info">
+
+Трафик тұйықталуын болдырмау үшін `route.auto_detect_interface`, `route.default_interface` немесе `outbound.bind_interface` орнатыңыз.
+
+</Callout>
+
+<Callout type="info" title="Android VPN-мен бірге пайдалану">
+
+Әдепкі бойынша VPN tun-нан жоғары басымдыққа ие. tun трафигі VPN арқылы өтуі үшін `route.override_android_vpn` қосыңыз.
+
+</Callout>
+
+<Callout type="info" title="auto_redirect параметрін де қосыңыз">
+
+Linux жүйесінде `auto_redirect` әрқашан ұсынылады: ол жақсырақ маршруттауды, жоғарырақ өнімділікті (tproxy-ден жоғары) қамтамасыз етеді және TUN мен Docker көпір желілері арасындағы қайшылықтарды болдырмайды.
+
+</Callout>
+
+#### iproute2_table_index
+
+`auto_route` жасайтын Linux iproute2 кесте индексі.
+
+Әдепкі бойынша `2022` қолданылады.
+
+#### iproute2_rule_index
+
+`auto_route` жасайтын Linux iproute2 ережелерінің бастапқы индексі.
+
+Әдепкі бойынша `9000` қолданылады.
+
+#### auto_redirect
+
+<Callout type="info">
+
+Тек `auto_route` қосулы Linux жүйесінде қолдау көрсетіледі.
+
+</Callout>
+
+nftables пайдаланып TUN маршруттауын және өнімділігін жақсарту.
+
+Linux жүйесінде `auto_redirect` әрқашан ұсынылады: ол жақсырақ маршруттауды, жоғарырақ өнімділікті (tproxy-ден жоғары) қамтамасыз етеді және TUN мен Docker көпір желілері арасындағы қайшылықтарды болдырмайды.
+
+Алдын ала сәйкестендіру ядрода nfqueue қолдауын (`nfnetlink_queue`) қажет етеді.
+
+`auto_redirect` Android жүйесінде графикалық клиенттің root қызметі немесе root қабығы арқылы бағытталған трафикті (кіру нүктесі, қайталағыш) қоса алғанда толық қолдалады.
+
+`auto_redirect` сондай-ақ OpenWrt fw4 кестесіне үйлесімділік ережелерін автоматты түрде енгізеді, яғни маршрутизаторларда қосымша баптаусыз жұмыс істейді.
+
+`route.default_mark` және `[dialOptions].routing_mark` өрістерімен үйлеспейді.
+
+#### auto_redirect_input_mark
+
+`auto_redirect` пайдаланатын қосылым кіріс белгісі.
+
+Әдепкі бойынша `0x2023` қолданылады (Android жүйесінде `0x400000`).
+
+#### auto_redirect_output_mark
+
+`auto_redirect` пайдаланатын қосылым шығыс белгісі.
+
+Әдепкі бойынша `0x2024` қолданылады (Android жүйесінде `0x200000`).
+
+#### auto_redirect_reset_mark
+
+`auto_redirect` алдын ала сәйкестендіруі пайдаланатын қосылымды қалпына келтіру белгісі.
+
+Әдепкі бойынша `0x2025` қолданылады (Android жүйесінде `0x600000`).
+
+#### auto_redirect_nfqueue
+
+`auto_redirect` алдын ала сәйкестендіруі пайдаланатын NFQueue нөмірі.
+
+Әдепкі бойынша `100` қолданылады.
+
+#### auto_redirect_iproute2_fallback_rule_index
+
+`auto_redirect` жасайтын Linux iproute2 қосалқы ереже индексі.
+
+Бұл ереже жүйелік әдепкі ережелерден кейін (32766: main, 32767: default) тексеріліп, жүйелік кестелерде маршрут табылмағанда ғана трафикті sing-box кестесіне бағыттайды.
+
+Әдепкі бойынша `32768` қолданылады.
+
+#### exclude_mptcp
+
+<Callout type="info">
+
+Тек nftables бар Linux жүйесінде қолдау көрсетіледі және `auto_route` мен `auto_redirect` қосулы болуын қажет етеді.
+
+</Callout>
+
+Протокол шектеулеріне байланысты MPTCP трафигін мөлдір проксилеу мүмкін емес.
+
+Мұндай трафикті әдетте Apple жүйелері жасайды.
+
+Қосылған кезде MPTCP қосылымдары sing-box-ты айналып өтіп тікелей қосылады, әйтпесе қателерді болдырмау үшін әдепкі бойынша қабылданбайды.
+
+#### loopback_address
+
+Кері ілмек (loopback) мекенжайлары көрсетілген мекенжайға жасалған TCP қосылымдарын бастапқы мекенжайға қосады.
+
+Параметр мәнін `10.7.0.1` етіп орнату SideStore/StosVPN сияқты мінез-құлық береді.
+
+`auto_redirect` қосулы кезде шлюз ретінде LAN құрылғылары (тек жергілікті ғана емес) үшін де дәл осындай мінез-құлыққа қол жеткізуге болады.
+
+#### strict_route
+
+`auto_route` қосулы кезде қатаң маршруттау ережелерін қолдану:
+
+*Linux жүйесінде*:
+
+* Қолдау көрсетілмейтін желілерді қолжетімсіз ету.
+* Тарихи себептерге байланысты `strict_route` да, `auto_redirect` те қосулы болмағанда, барлық ICMP трафигі TUN арқылы өтпейді.
+* `auto_redirect` қосулы кезде `strict_route` `SO_BINDTODEVICE` трафигіне де әсер етеді:
+    * Қосулы: `SO_BINDTODEVICE` трафигі sing-box арқылы бағытталады.
+    * Өшірулі: `SO_BINDTODEVICE` трафигі sing-box-ты айналып өтеді.
+
+*Windows жүйесінде*:
+
+* Қолдау көрсетілмейтін желілерді қолжетімсіз ету.
+* Windows жүйесінің [көп интерфейсті кәдімгі DNS шешу мінез-құлқынан](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd197552%28v%3Dws.10%29) туындайтын DNS ағып кетуін болдырмау.
+
+Кейбір жағдайларда кейбір Windows қолданбаларының (мысалы, VirtualBox) дұрыс жұмыс істеуіне кедергі келтіруі мүмкін.
+
+#### route_address
+
+`auto_route` қосулы кезде әдепкі маршруттың орнына теңшелетін маршруттарды пайдалану.
+
+#### inet4_route_address
+
+<Callout type="error" title="sing-box 1.10.0 нұсқасында ескірді">
+
+`inet4_route_address` ескірген және sing-box 1.12.0 нұсқасында жойылады; оның орнына [route_address](#route_address) пайдаланыңыз.
+
+</Callout>
+
+`auto_route` қосулы кезде әдепкі маршруттың орнына теңшелетін маршруттарды пайдалану.
+
+#### inet6_route_address
+
+<Callout type="error" title="sing-box 1.10.0 нұсқасында ескірді">
+
+`inet6_route_address` ескірген және sing-box 1.12.0 нұсқасында жойылады; оның орнына [route_address](#route_address) пайдаланыңыз.
+
+</Callout>
+
+`auto_route` қосулы кезде әдепкі маршруттың орнына теңшелетін маршруттарды пайдалану.
+
+#### route_exclude_address
+
+`auto_route` қосулы кезде теңшелетін маршруттарды алып тастау.
+
+#### inet4_route_exclude_address
+
+<Callout type="error" title="sing-box 1.10.0 нұсқасында ескірді">
+
+`inet4_route_exclude_address` ескірген және sing-box 1.12.0 нұсқасында жойылады; оның орнына [route_exclude_address](#route_exclude_address) пайдаланыңыз.
+
+</Callout>
+
+`auto_route` қосулы кезде теңшелетін маршруттарды алып тастау.
+
+#### inet6_route_exclude_address
+
+<Callout type="error" title="sing-box 1.10.0 нұсқасында ескірді">
+
+`inet6_route_exclude_address` ескірген және sing-box 1.12.0 нұсқасында жойылады; оның орнына [route_exclude_address](#route_exclude_address) пайдаланыңыз.
+
+</Callout>
+
+`auto_route` қосулы кезде теңшелетін маршруттарды алып тастау.
+
+#### route_address_set
+
+<Tabs items={["auto_redirect қосулы кезде", "auto_redirect өшірулі кезде"]}>
+<Tab value="auto_redirect қосулы кезде">
+
+<Callout type="info">
+
+Тек Linux жүйесінде қолдау көрсетіледі және `auto_route` мен `auto_redirect` қосулы болуын қажет етеді.
+
+</Callout>
+
+Алдын ала сәйкестендіру кезінде көрсетілген ережелер жинағындағы мақсатты IP CIDR ережелерін сәйкестендіру.
+Сәйкес келмеген трафик sing-box маршруттарын айналып өтеді.
+
+`route.default_mark` және `[dialOptions].routing_mark` өрістерімен үйлеспейді.
+
+</Tab>
+<Tab value="auto_redirect өшірулі кезде">
+
+Көрсетілген ережелер жинағындағы мақсатты IP CIDR ережелерін маршруттарға қосу (`route_address` өрісіне қосуға баламалы).
+Сәйкес келмеген трафик sing-box маршруттарын айналып өтеді.
+
+Ол көптеген маршруттарды өңдей алмайтындықтан **Android және Apple графикалық клиенттерінде жұмыс істемейтінін**, бірақ барлық командалық жол клиенттерінде және Linux пен Windows графикалық клиенттерінде қалыпты жұмыс істейтінін ескеріңіз.
+
+</Tab>
+</Tabs>
+
+#### route_exclude_address_set
+
+<Tabs items={["auto_redirect қосулы кезде", "auto_redirect өшірулі кезде"]}>
+<Tab value="auto_redirect қосулы кезде">
+
+<Callout type="info">
+
+Тек Linux жүйесінде қолдау көрсетіледі және `auto_route` мен `auto_redirect` қосулы болуын қажет етеді.
+
+</Callout>
+
+Алдын ала сәйкестендіру кезінде көрсетілген ережелер жинағындағы мақсатты IP CIDR ережелерін сәйкестендіру.
+Сәйкес келген трафик sing-box маршруттарын айналып өтеді.
+
+</Tab>
+<Tab value="auto_redirect өшірулі кезде">
+
+Көрсетілген ережелер жинағындағы мақсатты IP CIDR ережелерін маршруттарға қосу (`route_exclude_address` өрісіне қосуға баламалы).
+Сәйкес келген трафик sing-box маршруттарын айналып өтеді.
+
+Ол көптеген маршруттарды өңдей алмайтындықтан **Android және Apple графикалық клиенттерінде жұмыс істемейтінін**, бірақ барлық командалық жол клиенттерінде және Linux пен Windows графикалық клиенттерінде қалыпты жұмыс істейтінін ескеріңіз.
+
+</Tab>
+</Tabs>
+
+#### endpoint_independent_nat
+
+Бұл параметрдің ешқандай әсері жоқ және оны конфигурациядан алып тастауға болады.
+
+sing-box 1.14.0 нұсқасынан бастап сәйкестендіру және сүзгілеу мінез-құлқын теңшеу үшін [UDP NAT өрістерін](/configuration/shared/udp-nat/) пайдаланыңыз.
+
+#### stack
+
+<Callout type="error" title="sing-box 1.15.0 нұсқасында ескірді">
+
+`stack` ескірген және sing-box 1.17.0 нұсқасында жойылады.
+sing-tun жүйесінің өз TCP/IP стегін пайдалану үшін `stack` параметрін алып тастаңыз.
+Қараңыз: [Көшіру](/migration/#migrate-tun-stack).
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.15.0 нұсқасындағы өзгерістер">
+
+1.15.0 нұсқасынан бастап sing-tun ең жоғары өнімділік, энергия тиімділігі және жадты пайдалану бойынша алдыңғы барлық іске асырулардан айтарлықтай асып түсетін өз TCP/IP стегін пайдаланады.
+
+⚠️ `with_gvisor` [құрастыру тегі](/installation/build-from-source/#build-tags) енді әдепкі бойынша қосылмайды; онсыз `gvisor` немесе `mixed` баптау ескіру туралы ескерту тудырып, sing-tun жүйесінің өз TCP/IP стегіне қайта оралады.
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 нұсқасындағы өзгерістер">
+
+🗑️ Ескі LWIP стегі ескіріп, жойылды.
+
+</Callout>
+
+TCP/IP стегі.
+
+| Стек     | Сипаттама                                                                                            |
+|----------|------------------------------------------------------------------------------------------------------|
+| `system` | Жүйелік желі стегін пайдаланып L3-тен L4-ке аудару                                                   |
+| `gvisor` | [gVisor](https://github.com/google/gvisor) виртуалды желі стегін пайдаланып L3-тен L4-ке аудару      |
+| `mixed`  | Аралас `system` TCP стегі және `gvisor` UDP стегі                                                    |
+
+#### multi_queue
+
+<Callout type="info">
+
+Тек Linux жүйесінде қолдау көрсетіледі және sing-tun жүйесінің өз TCP/IP стегін қажет етеді.
+
+</Callout>
+
+Өткізу қабілетін CPU ядроларының санына қарай масштабтауға мүмкіндік беретін `IFF_MULTI_QUEUE` негізіндегі көп кезекті қолдауды қосу.
+
+#### include_interface
+
+<Callout type="info">
+
+Интерфейс ережелері тек Linux жүйесінде қолдау көрсетіледі және auto_route қажет етеді.
+
+</Callout>
+
+Маршруттағы интерфейстерді шектеу. Әдепкі бойынша шектелмейді.
+
+`exclude_interface` өрісімен үйлеспейді.
+
+#### exclude_interface
+
+<Callout type="warn">
+
+`strict_route` қосулы кезде алынып тасталған интерфейстерге қайтатын трафик автоматты түрде алынып тасталмайды, сондықтан оларды да қосыңыз (мысалы: `br-lan` және `pppoe-wan`).
+
+</Callout>
+
+Маршруттағы интерфейстерді алып тастау.
+
+`include_interface` өрісімен үйлеспейді.
+
+#### include_uid
+
+<Callout type="info">
+
+UID ережелері тек Linux жүйесінде қолдау көрсетіледі және auto_route қажет етеді.
+
+</Callout>
+
+Маршруттағы пайдаланушыларды шектеу. Әдепкі бойынша шектелмейді.
+
+#### include_uid_range
+
+Маршруттағы пайдаланушыларды ауқым бойынша шектеу.
+
+#### exclude_uid
+
+Маршруттағы пайдаланушыларды алып тастау.
+
+#### exclude_uid_range
+
+Маршруттағы пайдаланушыларды ауқым бойынша алып тастау.
+
+#### include_android_user
+
+<Callout type="info">
+
+Android пайдаланушы және пакет ережелері тек Android жүйесінде қолдау көрсетіледі және auto_route қажет етеді.
+
+</Callout>
+
+Маршруттағы Android пайдаланушыларын шектеу.
+
+| Негізгі пайдаланушы | ID |
+|---------------------|----|
+| Негізгі             | 0  |
+| Жұмыс профилі       | 10 |
+
+#### include_package
+
+Маршруттағы Android пакеттерін шектеу.
+
+#### exclude_package
+
+Маршруттағы Android пакеттерін алып тастау.
+
+#### include_mac_address
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+<Callout type="info">
+
+Тек `auto_route` және `auto_redirect` қосулы Linux жүйесінде қолдау көрсетіледі.
+
+</Callout>
+
+Маршруттағы MAC мекенжайларын шектеу. Әдепкі бойынша шектелмейді.
+
+`exclude_mac_address` өрісімен үйлеспейді.
+
+#### exclude_mac_address
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+<Callout type="info">
+
+Тек `auto_route` және `auto_redirect` қосулы Linux жүйесінде қолдау көрсетіледі.
+
+</Callout>
+
+Маршруттағы MAC мекенжайларын алып тастау.
+
+`include_mac_address` өрісімен үйлеспейді.
+
+#### platform
+
+Клиент қолданбалары ұсынатын платформаға тән параметрлер.
+
+#### platform.http_proxy
+
+Жүйелік HTTP прокси параметрлері.
+
+#### platform.http_proxy.enabled
+
+Жүйелік HTTP проксиін қосу.
+
+#### platform.http_proxy.server
+
+**Міндетті**
+
+HTTP прокси серверінің мекенжайы.
+
+#### platform.http_proxy.server_port
+
+**Міндетті**
+
+HTTP прокси серверінің порты.
+
+#### platform.http_proxy.bypass_domain
+
+<Callout type="info">
+
+Apple платформаларында `bypass_domain` элементтері хост атауының **жұрнақтарымен (suffixes)** сәйкестендіріледі.
+
+</Callout>
+
+HTTP проксиін айналып өтетін хост атаулары.
+
+#### platform.http_proxy.match_domain
+
+<Callout type="info">
+
+Тек Apple платформаларындағы графикалық клиенттерде қолдау көрсетіледі.
+
+</Callout>
+
+HTTP проксиін пайдаланатын хост атаулары.
+
+### UDP NAT өрістері [#udp-nat-fields]
+
+Толығырақ: [UDP NAT өрістері](/configuration/shared/udp-nat/).

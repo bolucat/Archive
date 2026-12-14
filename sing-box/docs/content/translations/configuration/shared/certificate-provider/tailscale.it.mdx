@@ -1,0 +1,25 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+### Struttura [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-cert",
+  "endpoint": "ts-ep"
+}
+```
+
+### Campi [#fields]
+
+#### endpoint
+
+**Obbligatorio**
+
+Il tag dell’[endpoint Tailscale](/configuration/endpoint/tailscale/) da riutilizzare.
+
+[MagicDNS e HTTPS](https://tailscale.com/kb/1153/enabling-https) devono essere abilitati nella console di amministrazione di Tailscale.

@@ -1,0 +1,69 @@
+---
+title: DNS over HTTPS (DoH)
+---
+
+### Struktura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 443,
+        
+        "path": "",
+        "headers": {},
+        
+        "tls": {},
+        
+        // Polja za povezovanje
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Razlika od starega strežnika HTTPS">
+
+* Stari strežnik privzeto uporablja privzeti izhod, razen če je naveden detour; novi uporablja dialer enako kot izhodi, kar je privzeto enakovredno uporabi praznega izhoda direct.
+* Stari strežnik za razreševanje imena domene strežnika uporablja `address_resolver` in `address_strategy`; novi namesto tega uporablja `domain_resolver` in `domain_strategy` v [Polja za povezovanje](/configuration/shared/dial/).
+
+</Callout>
+
+### Polja
+
+#### server
+
+**Obvezno**
+
+Naslov strežnika DNS.
+
+Če uporabite ime domene, morate nastaviti tudi `domain_resolver` za razreševanje naslova IP.
+
+#### server_port
+
+Vrata strežnika DNS.
+
+Privzeto se uporabi `443`.
+
+#### path
+
+Pot strežnika DNS.
+
+Privzeto se uporabi `/dns-query`.
+
+#### headers
+
+Dodatne glave, ki se pošljejo strežniku DNS.
+
+#### tls
+
+Konfiguracija TLS, glejte [TLS](/configuration/shared/tls/#outbound).
+
+### Polja za povezovanje
+
+Podrobnosti so v [Polja za povezovanje](/configuration/shared/dial/).

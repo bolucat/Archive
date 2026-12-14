@@ -1,0 +1,184 @@
+---
+title: Clash API
+---
+
+<Callout type="info" title="Spremembe v različici sing-box 1.10.0">
+
+- ➕ [access_control_allow_origin](#access_control_allow_origin)
+- ➕ [access_control_allow_private_network](#access_control_allow_private_network)
+
+</Callout>
+
+<Callout type="info" title="Spremembe v različici sing-box 1.8.0">
+
+- 🗑️ [store_mode](#store_mode)
+- 🗑️ [store_selected](#store_selected)
+- 🗑️ [store_fakeip](#store_fakeip)
+- 🗑️ [cache_file](#cache_file)
+- 🗑️ [cache_id](#cache_id)
+
+</Callout>
+
+### Struktura [#structure]
+
+<Tabs items={["Struktura", "Primer (spletni)", "Primer (prenos)"]}>
+<Tab value="Struktura">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "external_ui": "",
+  "external_ui_download_url": "",
+  "external_ui_download_detour": "",
+  "secret": "",
+  "default_mode": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+
+  // Zastarelo
+
+  "store_mode": false,
+  "store_selected": false,
+  "store_fakeip": false,
+  "cache_file": "",
+  "cache_id": ""
+}
+```
+
+</Tab>
+<Tab value="Primer (spletni)">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "access_control_allow_origin": [
+    "http://127.0.0.1",
+    "http://yacd.haishan.me"
+  ],
+  "access_control_allow_private_network": true
+}
+```
+
+</Tab>
+<Tab value="Primer (prenos)">
+
+```json
+{
+  "external_controller": "0.0.0.0:9090",
+  "external_ui": "dashboard"
+  // "external_ui_download_detour": "direct"
+}
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+Oznako polja JSON `[]` lahko izpustite, če vsebina vsebuje samo en element.
+
+</Callout>
+
+### Polja [#fields]
+
+#### external_controller
+
+Naslov poslušanja za spletni RESTful API. Če je prazno, bo Clash API onemogočen.
+
+#### external_ui
+
+Relativna pot glede na imenik konfiguracije ali absolutna pot do imenika, v katerega postavite statične spletne vire. sing-box jih bo nato stregel na `http://{{external-controller}}/ui`.
+
+#### external_ui_download_url
+
+URL za prenos ZIP arhiva zunanjega uporabniškega vmesnika; uporabi se, če je navedeni imenik `external_ui` prazen.
+
+Če je prazno, se uporabi `https://github.com/MetaCubeX/Yacd-meta/archive/gh-pages.zip`.
+
+#### external_ui_download_detour
+
+Oznaka odhodne povezave za prenos zunanjega uporabniškega vmesnika.
+
+Če je prazno, se uporabi privzeta odhodna povezava.
+
+#### secret
+
+Skrivni ključ za RESTful API (izbirno).
+Preverjanje pristnosti izvedete z glavo HTTP `Authorization: Bearer ${secret}`.
+VEDNO nastavite skrivni ključ, če RESTful API posluša na `0.0.0.0`.
+
+#### default_mode
+
+Privzeti način v Clashu; če je prazno, se uporabi `Rule`.
+
+Ta nastavitev nima neposrednega učinka, vendar se lahko uporablja v pravilih usmerjanja in pravilih DNS prek elementa pravila `clash_mode`.
+
+#### access_control_allow_origin
+
+Dovoljeni izvori CORS; če je prazno, se uporabi `*`.
+
+Za dostop do Clash API v zasebnem omrežju z javnega spletnega mesta ga morate izrecno navesti v `access_control_allow_origin` namesto uporabe `*`.
+
+#### access_control_allow_private_network
+
+Dovoli dostop iz zasebnega omrežja.
+
+Za dostop do Clash API v zasebnem omrežju z javnega spletnega mesta mora biti omogočeno `access_control_allow_private_network`.
+
+#### store_mode
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.8.0">
+
+`store_mode` je v Clash API opuščeno in je privzeto omogočeno, če je nastavljeno `cache_file.enabled`.
+
+</Callout>
+
+Shrani način Clash v datoteko predpomnilnika.
+
+#### store_selected
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.8.0">
+
+`store_selected` je v Clash API opuščeno in je privzeto omogočeno, če je nastavljeno `cache_file.enabled`.
+
+</Callout>
+
+<Callout type="info">
+
+Za ciljne odhodne povezave mora biti nastavljena oznaka.
+
+</Callout>
+
+Shrani izbrano odhodno povezavo za odhodno povezavo `Selector` v datoteko predpomnilnika.
+
+#### store_fakeip
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.8.0">
+
+`store_fakeip` je v Clash API opuščeno in prestavljeno v `cache_file.store_fakeip`.
+
+</Callout>
+
+Shrani FakeIP v datoteko predpomnilnika.
+
+#### cache_file
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.8.0">
+
+`cache_file` je v Clash API opuščeno in prestavljeno v `cache_file.enabled` ter `cache_file.path`.
+
+</Callout>
+
+Pot do datoteke predpomnilnika; če je prazno, se uporabi `cache.db`.
+
+#### cache_id
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.8.0">
+
+`cache_id` je v Clash API opuščeno in prestavljeno v `cache_file.cache_id`.
+
+</Callout>
+
+Identifikator v datoteki predpomnilnika.
+
+Če ni prazno, bodo podatki, določeni s konfiguracijo, uporabljali ločeno shrambo pod tem ključem.

@@ -1,0 +1,52 @@
+---
+title: Mixed
+---
+
+`mixed` ইনবাউন্ড হলো একটি socks4, socks4a, socks5 ও http সার্ভার।
+
+### গঠন [#structure]
+
+```json
+{
+  "type": "mixed",
+  "tag": "mixed-in",
+
+  ... // লিসেন ফিল্ড
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "set_system_proxy": false
+}
+```
+
+### লিসেন ফিল্ড [#listen-fields]
+
+বিস্তারিত জানতে [লিসেন ফিল্ড](/configuration/shared/listen/) দেখুন।
+
+### ফিল্ড [#fields]
+
+#### users
+
+SOCKS ও HTTP ব্যবহারকারীরা।
+
+খালি থাকলে কোনো অথেনটিকেশন প্রয়োজন হয় না।
+
+#### set_system_proxy
+
+<Callout type="info">
+
+শুধুমাত্র Linux, Android, Windows ও macOS-এ সমর্থিত।
+
+</Callout>
+
+<Callout type="warn">
+
+প্রিভিলেজ ছাড়া Android ও Apple প্ল্যাটফর্মে কাজ করার জন্য এর পরিবর্তে tun.platform.http_proxy ব্যবহার করুন।
+
+</Callout>
+
+শুরু হওয়ার সময় স্বয়ংক্রিয়ভাবে সিস্টেম প্রক্সি কনফিগারেশন সেট করে এবং বন্ধ হওয়ার সময় পরিষ্কার করে।

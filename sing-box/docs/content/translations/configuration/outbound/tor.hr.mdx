@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // Polja za povezivanje
+}
+```
+
+<Callout type="info">
+
+Ugrađeni Tor nije zadano uključen; pogledajte [Instalacija](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Polja [#fields]
+
+#### executable_path
+
+Putanja do izvršne datoteke Tor.
+
+Ako je postavljeno, ugrađeni Tor bit će zanemaren.
+
+#### extra_args
+
+Popis dodatnih argumenata proslijeđenih instanci Tor pri pokretanju.
+
+#### data_directory
+
+**Preporučeno**
+
+Direktorij podataka za Tor.
+
+Svako pokretanje bit će vrlo sporo ako nije navedeno.
+
+#### torrc
+
+Mapa opcija `torrc`.
+
+Pojedinosti potražite u [tor(1)](https://linux.die.net/man/1/tor).
+
+### Polja za povezivanje [#dial-fields]
+
+Pojedinosti potražite u [Polja za povezivanje](/configuration/shared/dial/).

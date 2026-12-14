@@ -1,0 +1,33 @@
+---
+title: FakeIP
+---
+
+<Callout type="error" title="Odstranjeno v različici sing-box 1.14.0">
+
+Stara konfiguracija fake-ip je opuščena v različici sing-box 1.12.0 in odstranjena v različici sing-box 1.14.0, glejte [Migracija](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+### Struktura
+
+```json
+{
+  "enabled": true,
+  "inet4_range": "198.18.0.0/15",
+  "inet6_range": "2001:2::/48"
+}
+```
+
+### Polja
+
+#### enabled
+
+Omogoči storitev FakeIP.
+
+#### inet4_range
+
+Obseg naslovov IPv4 za FakeIP.
+
+#### inet6_range
+
+Obseg naslovov IPv6 za FakeIP.

@@ -1,0 +1,40 @@
+---
+title: Resolved
+---
+
+Layanan Resolved adalah layanan D-Bus systemd-resolved palsu untuk menerima pengaturan DNS dari program lain
+(misalnya NetworkManager) dan menyediakan resolusi DNS.
+
+Lihat juga: [Server DNS Resolved](/configuration/dns/server/resolved/)
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "resolved",
+  
+  ... // Field Listen
+}
+```
+
+### Field Listen [#listen-fields]
+
+Lihat [Field Listen](/configuration/shared/listen/) untuk detailnya.
+
+### Field [#fields]
+
+#### listen
+
+**Wajib**
+
+Alamat pendengaran.
+
+`127.0.0.53` akan digunakan secara default.
+
+#### listen_port
+
+**Wajib**
+
+Port pendengaran.
+
+`53` akan digunakan secara default.

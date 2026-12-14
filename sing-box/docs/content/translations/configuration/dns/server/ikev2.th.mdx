@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.15.0" />
+
+### โครงสร้าง
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### ฟิลด์
+
+#### endpoint
+
+**จำเป็น**
+
+tag ของ[ปลายทางไคลเอนต์ IKEv2](/configuration/endpoint/ikev2-client/)
+
+ปลายทางไคลเอนต์แต่ละตัวใช้ได้กับเซิร์ฟเวอร์ DNS แบบ IKEv2 เพียงตัวเดียว
+
+คำขอ DNS จะถูกส่งผ่านปลายทางไปยังเซิร์ฟเวอร์ DNS ที่เซิร์ฟเวอร์ IKEv2 พุชมา คำขอภายใต้โดเมน split DNS ที่ถูกพุชมา ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) จะใช้เซิร์ฟเวอร์เหล่านั้นเสมอ
+
+การตั้งค่า DNS ที่ถูกพุชมาจะไม่ถูกติดตั้งลงในระบบปฏิบัติการ
+
+#### accept_default_resolvers
+
+ใช้เซิร์ฟเวอร์ DNS ที่ถูกพุชมาเป็นตัวแปลงชื่อเริ่มต้นเมื่อไม่มีโดเมน split DNS ถูกพุชมา
+
+มิฉะนั้น คำขอที่อยู่นอกโดเมน split DNS ที่ถูกพุชมาจะส่งคืน `NXDOMAIN`
+
+#### accept_search_domain
+
+เมื่อเปิดใช้งาน โดเมน split DNS ที่ถูกพุชมาจะถูกใช้เป็นโดเมนค้นหาด้วย: คำขอแบบป้ายกำกับเดียว (เช่น `intranet`) จะถูกลองใหม่กับแต่ละโดเมนจนกว่าจะแปลงได้
+
+หากการขยายทุกครั้งส่งคืน `NXDOMAIN` คำขอแบบป้ายกำกับเดียวเดิมจะทำงานตามพฤติกรรมตัวแปลงชื่อเริ่มต้นตามปกติ
+
+### ตัวอย่าง
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

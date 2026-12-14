@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+`http` išeinantysis ryšys yra HTTP CONNECT tarpinio serverio klientas.
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // HTTP2 laukai / QUIC laukai
+  ... // Dial laukai
+}
+```
+
+### Laukai [#fields]
+
+#### server
+
+**Privaloma**
+
+Serverio adresas.
+
+#### server_port
+
+**Privaloma**
+
+Serverio prievadas.
+
+#### username
+
+Basic autorizacijos naudotojo vardas.
+
+#### password
+
+Basic autorizacijos slaptažodis.
+
+#### path
+
+HTTP užklausos kelias.
+
+#### headers
+
+Papildomos HTTP užklausos antraštės.
+
+#### version
+
+<Callout type="info" title="Nuo sing-box 1.15.0" />
+
+HTTP versija.
+
+Galimos reikšmės: `1`, `2`, `3`.
+
+Pagal numatytuosius nustatymus naudojama `2`, arba `1`, jei nustatytas `path` arba `Host` antraštė.
+
+`path` ir `Host` antraštė galimi tik `1` versijai.
+
+Kai `3`, [HTTP2 laukai](#http2-fields) pakeičiami [QUIC laukais](#quic-fields).
+
+#### disable_version_fallback
+
+<Callout type="info" title="Nuo sing-box 1.15.0" />
+
+Išjungti automatinį grįžimą prie žemesnės HTTP versijos.
+
+#### tls
+
+TLS konfigūracija; žr. [TLS](/configuration/shared/tls/#outbound).
+
+### HTTP2 laukai [#http2-fields]
+
+<Callout type="info" title="Nuo sing-box 1.15.0" />
+
+Kai `version` yra `2` (numatytoji).
+
+Išsamiau žr. [HTTP2 laukai](/configuration/shared/http2/).
+
+### QUIC laukai [#quic-fields]
+
+<Callout type="info" title="Nuo sing-box 1.15.0" />
+
+Kai `version` yra `3`.
+
+Išsamiau žr. [QUIC laukai](/configuration/shared/quic/).
+
+### Dial laukai [#dial-fields]
+
+Išsamiau žr. [Dial laukai](/configuration/shared/dial/).

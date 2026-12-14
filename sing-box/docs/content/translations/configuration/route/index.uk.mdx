@@ -1,0 +1,208 @@
+---
+title: Маршрутизація
+---
+
+<Callout type="info" title="Зміни в sing-box 1.14.0">
+
+- ➕ [default_http_client](#default_http_client)
+- ➕ [find_neighbor](#find_neighbor)
+- ➕ [dhcp_lease_files](#dhcp_lease_files)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.12.0">
+
+- ➕ [default_domain_resolver](#default_domain_resolver)
+- 🗑️ [geoip](/configuration/route/geoip/)
+- 🗑️ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.11.0">
+
+- ➕ [default_network_strategy](#default_network_strategy)
+- ➕ [default_network_type](#default_network_type)
+- ➕ [default_fallback_network_type](#default_fallback_network_type)
+- ➕ [default_fallback_delay](#default_fallback_delay)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ⏳ [geoip](/configuration/route/geoip/)
+- ⏳ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "route": {
+    "rules": [],
+    "rule_set": [],
+    "final": "",
+    "auto_detect_interface": false,
+    "override_android_vpn": false,
+    "default_interface": "",
+    "default_mark": 0,
+    "find_process": false,
+    "find_neighbor": false,
+    "dhcp_lease_files": [],
+    "default_http_client": "",
+    "default_domain_resolver": "", // або {}
+    "default_network_strategy": "",
+    "default_network_type": [],
+    "default_fallback_network_type": [],
+    "default_fallback_delay": "",
+    
+    // Видалено
+
+    "geoip": {},
+    "geosite": {}
+  }
+}
+```
+
+<Callout type="info">
+
+Якщо вміст складається лише з одного елемента, JSON-масив [] можна не вказувати
+
+</Callout>
+
+### Поля [#fields]
+
+#### rules
+
+Список [правил маршрутизації](/configuration/route/rule/)
+
+#### rule_set
+
+Список [наборів правил](/configuration/rule-set/)
+
+#### final
+
+Тег стандартного вихідного. Якщо не задано, використовується перше вихідне.
+
+#### auto_detect_interface
+
+<Callout type="info">
+
+Підтримується лише в Linux, Windows і macOS.
+
+</Callout>
+
+За замовчуванням привʼязувати вихідні підключення до стандартного мережевого інтерфейсу, щоб запобігти петлям маршрутизації під час використання tun.
+
+Не діє, якщо задано `outbound.bind_interface`.
+
+#### override_android_vpn
+
+<Callout type="info">
+
+Підтримується лише в Android.
+
+</Callout>
+
+Приймати VPN Android як вищий мережевий інтерфейс, якщо увімкнено `auto_detect_interface`.
+
+#### default_interface
+
+<Callout type="info">
+
+Підтримується лише в Linux, Windows і macOS.
+
+</Callout>
+
+За замовчуванням привʼязувати вихідні підключення до вказаного мережевого інтерфейсу, щоб запобігти петлям маршрутизації під час використання tun.
+
+Не діє, якщо задано `auto_detect_interface`.
+
+#### default_mark
+
+<Callout type="info">
+
+Підтримується лише в Linux.
+
+</Callout>
+
+Задати стандартну мітку маршрутизації.
+
+Не діє, якщо задано `outbound.routing_mark`.
+
+#### find_process
+
+<Callout type="info">
+
+Підтримується лише в Linux, Windows і macOS.
+
+</Callout>
+
+Увімкнути пошук шляху процесу для журналювання.
+
+Пошук шляху процесу вмикається автоматично, якщо існують правила `process_name`, `process_path` або `process_path_regex`.
+
+#### find_neighbor
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+<Callout type="info">
+
+Підтримується лише в Linux і macOS.
+
+</Callout>
+
+Увімкнути розвʼязання сусідів для журналювання, якщо правил `source_mac_address` і `source_hostname` немає.
+
+Налаштування описано в розділі [Розвʼязання сусідів](/configuration/shared/neighbor/).
+
+#### dhcp_lease_files
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+<Callout type="info">
+
+Підтримується лише в Linux і macOS.
+
+</Callout>
+
+Власні шляхи до файлів оренди DHCP для визначення імен хостів і MAC-адрес.
+
+Якщо не задано, визначаються автоматично для поширених DHCP-серверів (dnsmasq, odhcpd, ISC dhcpd, Kea).
+
+#### default_http_client
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Тег стандартного [HTTP-клієнта](/configuration/shared/http-client/), що використовується віддаленими наборами правил.
+
+Якщо не задано й визначено `http_clients`, використовується перший HTTP-клієнт.
+
+#### default_domain_resolver
+
+Докладніше див. у розділі [Поля підключення](/configuration/shared/dial/#domain_resolver).
+
+Можна перевизначити параметром `outbound.domain_resolver`.
+
+#### default_network_strategy
+
+Докладніше див. у розділі [Поля підключення](/configuration/shared/dial/#network_strategy).
+
+Не діє, якщо задано `outbound.bind_interface`, `outbound.inet4_bind_address` або `outbound.inet6_bind_address`.
+
+Можна перевизначити параметром `outbound.network_strategy`.
+
+Конфліктує з `default_interface`.
+
+#### default_network_type
+
+Докладніше див. у розділі [Поля підключення](/configuration/shared/dial/#network_type).
+
+#### default_fallback_network_type
+
+Докладніше див. у розділі [Поля підключення](/configuration/shared/dial/#fallback_network_type).
+
+#### default_fallback_delay
+
+Докладніше див. у розділі [Поля підключення](/configuration/shared/dial/#fallback_delay).

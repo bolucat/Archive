@@ -1,0 +1,89 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Inbound `cloudflared` chạy ứng dụng khách Cloudflare Tunnel tích hợp và định tuyến toàn bộ
+lưu lượng đường hầm đến (TCP, UDP, ICMP) qua công cụ định tuyến của sing-box.
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // Trường Dial
+  },
+  "tunnel_dialer": {
+    ... // Trường Dial
+  }
+}
+```
+
+### Các trường [#fields]
+
+#### token
+
+**Bắt buộc**
+
+Token đường hầm mã hóa Base64 từ bảng điều khiển Cloudflare Zero Trust
+(`Networks → Tunnels → Install connector`).
+
+#### ha_connections
+
+Số kết nối sẵn sàng cao (high-availability) tới biên Cloudflare.
+
+Bị giới hạn bởi số địa chỉ biên được phát hiện.
+
+#### protocol
+
+Giao thức truyền tải cho kết nối biên.
+
+Một trong `quic` `http2`.
+
+#### post_quantum
+
+Bật trao đổi khóa hậu lượng tử trên kết nối điều khiển.
+
+#### edge_ip_version
+
+Phiên bản IP dùng khi kết nối tới biên Cloudflare.
+
+Một trong `0` (tự động) `4` `6`.
+
+#### datagram_version
+
+Phiên bản giao thức datagram dùng cho proxy UDP qua QUIC.
+
+Một trong `v2` `v3`. Chỉ có ý nghĩa khi `protocol` là `quic`.
+
+#### grace_period
+
+Khoảng thời gian tắt êm dịu cho các kết nối biên đang hoạt động.
+
+#### region
+
+Bộ chọn vùng biên Cloudflare.
+
+Xung đột với các điểm cuối nhúng trong `token`.
+
+#### control_dialer
+
+[Trường Dial](/configuration/shared/dial/) được dùng khi ứng dụng khách đường hầm gọi tới
+mặt phẳng điều khiển Cloudflare.
+
+#### tunnel_dialer
+
+[Trường Dial](/configuration/shared/dial/) được dùng khi ứng dụng khách đường hầm gọi tới
+mặt phẳng dữ liệu biên Cloudflare.

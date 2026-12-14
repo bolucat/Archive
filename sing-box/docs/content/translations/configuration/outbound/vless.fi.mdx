@@ -1,0 +1,86 @@
+---
+title: VLESS
+---
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "flow": "xtls-rprx-vision",
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "multiplex": {},
+  "transport": {},
+
+  ... // Dial-kentät
+}
+```
+
+### Kentät [#fields]
+
+#### server
+
+**Pakollinen**
+
+Palvelimen osoite.
+
+#### server_port
+
+**Pakollinen**
+
+Palvelimen portti.
+
+#### uuid
+
+**Pakollinen**
+
+VLESS-käyttäjätunnus.
+
+#### flow
+
+VLESS-aliprotokolla.
+
+Käytettävissä olevat arvot:
+
+* `xtls-rprx-vision`
+
+#### network
+
+Käytössä oleva verkko
+
+Joko `tcp` tai `udp`.
+
+Molemmat ovat oletuksena käytössä.
+
+#### tls
+
+TLS-määritys, katso [TLS](/configuration/shared/tls/#outbound).
+
+#### packet_encoding
+
+UDP-pakettien koodaus; oletuksena käytetään arvoa `xudp`.
+
+| Koodaus | Kuvaus |
+|------------|-----------------------|
+| (ei mitään) | Poissa käytöstä |
+| packetaddr | Tuettu v2ray 5+:ssa |
+| xudp | Tuettu xrayssa |
+
+#### multiplex
+
+Katso lisätietoja kohdasta [Multiplex](/configuration/shared/multiplex/#outbound).
+
+#### transport
+
+V2Ray Transport -määritys, katso [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### Dial-kentät [#dial-fields]
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/).

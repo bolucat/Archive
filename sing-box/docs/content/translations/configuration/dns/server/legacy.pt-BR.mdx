@@ -1,0 +1,119 @@
+---
+title: Legado
+---
+
+<Callout type="error" title="Removido no sing-box 1.14.0">
+
+Os servidores DNS legados foram descontinuados no sing-box 1.12.0 e removidos no sing-box 1.14.0; consulte [Migração](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.9.0">
+
+- ➕ [client_subnet](#client_subnet)
+
+</Callout>
+
+### Estrutura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "",
+        "address": "",
+        "address_resolver": "",
+        "address_strategy": "",
+        "strategy": "",
+        "detour": "",
+        "client_subnet": ""
+      }
+    ]
+  }
+}
+```
+
+### Campos
+
+#### tag
+
+A tag do servidor DNS.
+
+#### address
+
+**Obrigatório**
+
+O endereço do servidor DNS.
+
+| Protocolo                            | Formato                       |
+|--------------------------------------|-------------------------------|
+| `System`                             | `local`                       |
+| `TCP`                                | `tcp://1.0.0.1`               |
+| `UDP`                                | `8.8.8.8` `udp://8.8.4.4`     |
+| `TLS`                                | `tls://dns.google`            |
+| `HTTPS`                              | `https://1.1.1.1/dns-query`   |
+| `QUIC`                               | `quic://dns.adguard.com`      |
+| `HTTP3`                              | `h3://8.8.8.8/dns-query`      |
+| `RCode`                              | `rcode://refused`             |
+| `DHCP`                               | `dhcp://auto` ou `dhcp://en0` |
+| [FakeIP](/configuration/dns/fakeip/) | `fakeip`                      |
+
+<Callout type="warn">
+
+Para garantir que o DNS do sistema Android seja usado, em vez do resolvedor padrão integrado do Go, ative o CGO ao compilar.
+
+</Callout>
+
+<Callout type="info">
+
+O transporte RCode é muito usado para bloquear consultas. Use-o com regras e com a opção de regra `disable_cache`.
+
+</Callout>
+
+| RCode             | Descrição             | 
+|-------------------|-----------------------|
+| `success`         | `Sem erro`            |
+| `format_error`    | `Erro de formato`        |
+| `server_failure`  | `Falha do servidor`      |
+| `name_error`      | `Domínio inexistente` |
+| `not_implemented` | `Não implementado`     |
+| `refused`         | `Consulta recusada`       |
+
+#### address_resolver
+
+**Obrigatório se o endereço contiver um domínio**
+
+Tag de outro servidor para resolver o nome de domínio do endereço.
+
+#### address_strategy
+
+A estratégia de domínio para resolver o nome de domínio do endereço.
+
+Um destes: `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+Se estiver vazio, `dns.strategy` será usado.
+
+#### strategy
+
+Estratégia de domínio padrão para resolver os nomes de domínio.
+
+Um destes: `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+Não tem efeito se for substituído por outras configurações.
+
+#### detour
+
+Tag de uma saída para se conectar ao servidor DNS.
+
+Se estiver vazio, a saída padrão será usada.
+
+#### client_subnet
+
+Anexa por padrão um registro extra OPT `edns0-subnet` com o prefixo IP especificado a cada consulta.
+
+Se o valor for um endereço IP em vez de um prefixo, `/32` ou `/128` será anexado automaticamente.
+
+Pode ser substituído por `rules.[].client_subnet`.
+
+Substitui `dns.client_subnet`.

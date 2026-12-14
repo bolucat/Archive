@@ -1,0 +1,79 @@
+---
+title: Local
+---
+
+<Callout type="info" title="Alterações no sing-box 1.14.0">
+
+- ➕ [neighbor_domain](#neighbor_domain)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.13.0">
+
+- ➕ [prefer_go](#prefer_go)
+
+</Callout>
+
+### Estrutura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "",
+        "prefer_go": false,
+        "neighbor_domain": []
+
+        // Campos de discagem
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Diferença em relação ao servidor local legado">
+
+* O antigo servidor local legado só processa solicitações de IP; o novo processa todos os tipos de solicitações e oferece suporte a solicitações de IP simultâneas.
+* O antigo servidor local usa a saída padrão por padrão, a menos que `detour` seja especificado; o novo usa um discador (dialer) assim como uma saída, o que equivale a usar por padrão uma saída `direct` vazia.
+
+</Callout>
+
+### Campos
+
+#### prefer_go
+
+Quando ativado, o servidor DNS `local` resolve o DNS fazendo as próprias conexões sempre que possível.
+
+Especificamente, ele desativa os seguintes comportamentos, adicionados como recursos no sing-box 1.13.0:
+
+1. Em plataformas Apple: tentar resolver solicitações A/AAAA usando `getaddrinfo` no NetworkExtension.
+2. No Linux: resolver pela interface DBus do `systemd-resolved` quando disponível.
+
+Como única exceção, ele não pode desativar o seguinte comportamento:
+
+1. No cliente gráfico para Android,
+`local` sempre resolve o DNS pela interface da plataforma,
+pois não há outra forma de obter os servidores DNS upstream;
+em dispositivos com versões do Android anteriores à 10, essa interface só pode resolver solicitações A/AAAA.
+
+2. No macOS, `local` tenta primeiro o DHCP no Network Extension; como o DHCP respeita os campos de discagem,
+ele não é desativado por `prefer_go`.
+
+#### neighbor_domain
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+Uma lista de sufixos de domínio para os quais as consultas A/AAAA são respondidas pelo
+[resolvedor de vizinhos](/configuration/shared/neighbor/) em vez do upstream.
+
+Cada entrada deve começar com `.`. Só correspondem as consultas cuja parte de host (a parte
+anterior ao sufixo) não contém pontos; `.` corresponde a qualquer
+nome de rótulo único, como `nas`.
+
+Exemplo: `[".", ".lan"]`.
+
+### Campos de discagem
+
+Consulte [Campos de discagem](/configuration/shared/dial/) para mais detalhes.

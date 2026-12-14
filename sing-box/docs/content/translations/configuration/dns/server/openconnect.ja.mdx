@@ -1,0 +1,98 @@
+---
+title: OpenConnect
+---
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+### 構造
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "tag": "",
+
+        "endpoint": "oc-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### フィールド
+
+#### endpoint
+
+**必須**
+
+[OpenConnectエンドポイント](/configuration/endpoint/openconnect/)のタグ。
+
+DNSクエリは、OpenConnectエンドポイントを経由してVPNサーバからプッシュされたリゾルバに送信されます。
+
+#### accept_default_resolvers
+
+マッチしないクエリに対して、VPNサーバからプッシュされた汎用リゾルバを受け入れます。
+
+有効にした場合、サーバがすべてのDNSをトンネル経由にするよう要求している場合、またはスプリットDNSのルールやサフィックスを提供していない場合にのみ、汎用リゾルバがデフォルトとして使用されます。それ以外の場合、マッチしないクエリには`NXDOMAIN`が返されます。
+
+#### accept_search_domain
+
+有効にした場合、プッシュされた検索ドメインがあれば、単一ラベルのクエリ（例: `intranet`）は、いずれかで解決されるまで各検索ドメインを付加して再試行されます。
+
+すべての検索ドメインの展開結果が`NXDOMAIN`を返した場合、元の非修飾名は通常のデフォルトリゾルバの動作に従います。
+
+### 例
+
+<Tabs items={["スプリットDNSのみ", "プッシュされたデフォルトリゾルバを受け入れる"]}>
+<Tab value="スプリットDNSのみ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openconnect",
+        "tag": "oc",
+        "endpoint": "oc-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "oc",
+        "action": "route",
+        "server": "oc"
+      }
+    ],
+    "final": "local"
+  }
+}
+```
+
+</Tab>
+<Tab value="プッシュされたデフォルトリゾルバを受け入れる">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "endpoint": "oc-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

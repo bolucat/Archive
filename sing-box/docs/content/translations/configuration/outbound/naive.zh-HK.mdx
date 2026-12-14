@@ -1,0 +1,138 @@
+---
+title: Naive
+---
+
+### 結構
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-out",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "sekai",
+  "password": "password",
+  "insecure_concurrency": 0,
+  "extra_headers": {},
+  "stream_receive_window": "",
+  "udp_over_tcp": false | {},
+  "quic": false,
+  "quic_congestion_control": "",
+  "quic_session_receive_window": "",
+  "tls": {},
+
+  ... // 撥號欄位
+}
+```
+
+<Callout type="warn" title="平台支援">
+
+NaiveProxy 出站只在 Apple 平台、Android、Windows 和特定 Linux 建構版本上可用。
+
+**官方發佈建構變體：**
+
+| 建構變體 | 平台 | 說明 |
+|---------------|-----------|-------------|
+| （無後綴） | Linux amd64/arm64 | purego 建構，內含 `libcronet.so` |
+| `-glibc` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | CGO 建構，動態連結 glibc，需要 glibc >= 2.31（loong64：>= 2.36） |
+| `-musl` | Linux 386/amd64/arm/arm64/mipsle/riscv64/loong64 | CGO 建構，靜態連結 musl |
+| （無後綴） | Windows amd64/arm64 | purego 建構，內含 `libcronet.dll` |
+
+在 Linux 上，請根據發行版的 libc 類型選擇 glibc 或 musl 變體。
+
+**執行環境要求：**
+
+- **Linux purego**：`libcronet.so` 必須位於 sing-box 二進制檔所在的目錄或系統程式庫路徑中
+- **Windows**：`libcronet.dll` 必須位於 `sing-box.exe` 所在的目錄或 `PATH` 所列的目錄中
+
+如要自行建構，請參閱[從原始碼建構](/installation/build-from-source/#with_naive_outbound)。
+
+</Callout>
+
+### 欄位
+
+#### server
+
+**必填**
+
+伺服器地址。
+
+#### server_port
+
+**必填**
+
+伺服器連接埠。
+
+#### username
+
+認證用戶名稱。
+
+#### password
+
+認證密碼。
+
+#### insecure_concurrency
+
+並行隧道連線數。多條連線會令隧道更容易被流量分析偵測，違背 NaiveProxy 抵抗流量分析的設計目的。
+
+#### extra_headers
+
+在 HTTP 請求中傳送的額外標頭。
+
+#### stream_receive_window
+
+流量控制視窗。
+
+啟用 `quic` 時，此項設定 QUIC 串流的初始接收視窗，預設使用 `6 MB`。
+
+否則，此項設定 HTTP/2 會話接收視窗，串流接收視窗則設為其一半；在 iOS 上預設使用 `4 MB`，在其他平台上預設使用 `128 MB`。
+
+#### udp_over_tcp
+
+UDP over TCP 協定設定。
+
+參閱 [UDP Over TCP](/configuration/shared/udp-over-tcp/) 了解詳情。
+
+#### quic
+
+使用 QUIC 取代 HTTP/2。
+
+#### quic_congestion_control
+
+QUIC 擠塞控制算法。
+
+| 算法 | 說明 |
+|-----------|-------------|
+| `bbr` | BBR |
+| `bbr2` | BBRv2 |
+| `cubic` | CUBIC |
+| `reno` | New Reno |
+
+預設使用 `cubic`（NaiveProxy 所基於的 Chromium 的預設值）。
+
+#### quic_session_receive_window
+
+<Callout type="info">
+
+只在啟用 `quic` 時使用。
+
+</Callout>
+
+QUIC 會話的初始接收視窗。
+
+預設使用 `15 MB`。
+
+#### tls
+
+**必填**
+
+TLS 設定，參閱 [TLS](/configuration/shared/tls/#出站)。
+
+只支援 `server_name`、`certificate`、`certificate_path` 和 `ech`。
+
+自簽證書會大幅改變流量行為，違背 NaiveProxy 抵抗流量分析的設計目的，不應在生產環境中使用。
+
+### 撥號欄位
+
+參閱[撥號欄位](/configuration/shared/dial/)了解詳情。

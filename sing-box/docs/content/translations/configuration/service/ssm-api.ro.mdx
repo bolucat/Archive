@@ -1,0 +1,54 @@
+---
+title: SSM API
+---
+
+Serviciul SSM API este un server RESTful API pentru gestionarea serverelor Shadowsocks.
+
+Consultați https://github.com/Shadowsocks-NET/shadowsocks-specs/blob/main/2023-1-shadowsocks-server-management-api-v1.md
+
+### Structură [#structure]
+
+```json
+{
+  "type": "ssm-api",
+  
+  ... // Câmpuri de ascultare
+  
+  "servers": {},
+  "cache_path": "",
+  "tls": {}
+}
+```
+
+### Câmpuri de ascultare [#listen-fields]
+
+Consultați [Câmpuri de ascultare](/configuration/shared/listen/) pentru detalii.
+
+### Câmpuri [#fields]
+
+#### servers
+
+**Obligatoriu**
+
+Un obiect de mapare de la puncte finale HTTP la etichete de [intrări Shadowsocks](/configuration/inbound/shadowsocks/).
+
+Intrările Shadowsocks selectate trebuie să fie configurate cu opțiunea [managed](/configuration/inbound/shadowsocks/#managed) activată.
+
+Exemplu:
+
+```json
+{
+  "servers": {
+    "/": "ss-in"
+  }
+}
+```
+
+#### cache_path
+
+Dacă este setat, atunci când serverul urmează să se oprească, starea traficului și a utilizatorilor este salvată în fișierul JSON specificat
+pentru a fi restaurată la următoarea pornire.
+
+#### tls
+
+Configurarea TLS; consultați [TLS](/configuration/shared/tls/#inbound).

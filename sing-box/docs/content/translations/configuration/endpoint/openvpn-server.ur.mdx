@@ -1,0 +1,635 @@
+---
+title: OpenVPN سرور
+---
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+<Callout type="info" title="sing-box 1.15.0 میں تبدیلیاں">
+
+- ➕ [users.address](#usersaddress)
+
+</Callout>
+
+## ساخت [#structure]
+
+```json
+{
+  "type": "openvpn-server",
+  "tag": "ovpn-server",
+
+  ... // لسن فیلڈز
+
+  "system": false,
+  "name": "",
+  "mtu": 1500,
+  "mode": "tls",
+  "network": "udp",
+  "remote": "",
+  "remote_port": 0,
+  "max_clients": 1024,
+  "address": [],
+  "peer_address": "",
+  "peer_address_ipv6": "",
+  "topology": "subnet",
+  "duplicate_cn": false,
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "static_key": [],
+  "static_key_path": "",
+  "key_direction": "",
+  "tls": {
+    "certificate": [],
+    "certificate_path": "",
+    "key": [],
+    "key_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "verify_client_certificate": "require",
+    "client_name": "",
+    "client_name_type": "name",
+    "peer_fingerprint": [],
+    "crl_path": "",
+    "remote_certificate_ku": [],
+    "remote_certificate_eku": "",
+    "remote_certificate_tls": "",
+    "certificate_profile": "",
+    "ns_certificate_type": "",
+    "version_min": "1.2",
+    "version_max": "",
+    "cipher": "",
+    "groups": "",
+    "control_wrap": {
+      "type": "tls_crypt",
+      "key": [],
+      "key_path": "",
+      "direction": "",
+      "force_cookie": false
+    }
+  },
+  "cipher": "",
+  "data_ciphers": [],
+  "data_ciphers_fallback": "",
+  "auth": "",
+  "mss_fix": 0,
+  "mss_fix_disabled": false,
+  "mss_fix_mode": "",
+  "replay_window": 0,
+  "replay_window_time": "",
+  "push": {
+    "routes": [],
+    "dns": [],
+    "dns_servers": [],
+    "search_domains": [],
+    "dhcp_options": [],
+    "redirect_gateway": false,
+    "redirect_gateway_flags": [],
+    "block_outside_dns": false,
+    "ping_interval": "",
+    "ping_restart": ""
+  },
+  "ping_interval": "",
+  "ping_restart": "",
+  "renegotiate_interval": "",
+  "renegotiate_disabled": false,
+  "renegotiate_bytes": 0,
+  "renegotiate_packets": 0,
+  "handshake_window": "1m",
+
+  ... // UDP NAT فیلڈز
+}
+```
+
+<Callout type="info">
+
+اگر صرف ایک آئٹم ہو تو آپ JSON ایرے کے مربع بریکٹ `[]` چھوڑ سکتے ہیں۔
+
+</Callout>
+
+## لسن فیلڈز [#listen-fields]
+
+تفصیلات کے لیے [لسن فیلڈز](/configuration/shared/listen/) دیکھیں۔ `udp_timeout` نیچے دیے گئے [UDP NAT فیلڈز](#udp-nat-fields) کا حصہ ہے۔
+
+## فیلڈز [#fields]
+
+### system
+
+سسٹم انٹرفیس استعمال کریں۔
+
+خصوصی اختیارات درکار ہیں اور موجودہ سسٹم انٹرفیسز سے تصادم نہیں ہو سکتا۔
+
+غیر فعال ہونے پر sing-box اندرونی نیٹ ورک اسٹیک استعمال کرتا ہے۔
+
+### name
+
+سسٹم انٹرفیس کے لیے کسٹم انٹرفیس نام۔
+
+ڈیفالٹ طور پر خودکار طور پر تیار کردہ `ovpn` انٹرفیس نام استعمال ہوتا ہے۔
+
+### mtu
+
+OpenVPN انٹرفیس MTU۔
+
+ڈیفالٹ طور پر `1500` استعمال ہوگا۔
+
+### mode
+
+OpenVPN سیشن موڈ، `tls` یا `static_key` میں سے کوئی ایک۔
+
+ڈیفالٹ طور پر `tls` استعمال ہوتا ہے۔
+
+`static_key` TLS کنٹرول چینل یا فارورڈ سیکریسی کے بغیر ایک پیئر کو سروس فراہم کرتا ہے۔
+
+### network
+
+OpenVPN ٹرانسپورٹ نیٹ ورک، `udp` یا `tcp` میں سے کوئی ایک۔
+
+ڈیفالٹ طور پر `udp` استعمال ہوگا۔
+
+فی اینڈ پوائنٹ صرف ایک ٹرانسپورٹ نیٹ ورک کی خدمت کی جاتی ہے؛ TCP اور UDP دونوں کی خدمت کے لیے،
+علیحدہ `address` سب نیٹس کے ساتھ دو اینڈ پوائنٹس کنفیگر کریں۔
+
+### remote
+
+UDP `static_key` سرور کے لیے مقررہ ریموٹ پیئر پتہ۔
+
+UDP `static_key` موڈ میں `remote_port` کے ساتھ لازمی۔
+
+### remote_port
+
+UDP `static_key` سرور کے لیے مقررہ ریموٹ پیئر پورٹ۔
+
+UDP `static_key` موڈ میں `remote` کے ساتھ لازمی۔
+
+### max_clients
+
+قائم شدہ اور زیر التوا TLS کلائنٹ سیشنز کی زیادہ سے زیادہ تعداد۔
+
+ڈیفالٹ طور پر `1024` استعمال ہوتا ہے۔ زیادہ سے زیادہ قدر `16777215` ہے۔
+
+`static_key` موڈ میں `0` یا `1` ہونا لازمی ہے۔
+
+### address
+
+**لازمی**
+
+OpenVPN سرور پتہ پریفکسز کی فہرست۔
+
+زیادہ سے زیادہ ایک IPv4 پریفکس اور ایک IPv6 پریفکس کی حمایت کی جاتی ہے۔
+
+پریفکس کا پتہ سرور انٹرفیس کو تفویض کیا جاتا ہے۔ ماسک شدہ پریفکس کلائنٹ پتہ پول اور روٹ کے طور پر استعمال ہوتا ہے۔
+
+پہلے IPv4 اور IPv6 پریفکس پتے اینڈ پوائنٹ کے مقامی پتوں کے طور پر استعمال ہوتے ہیں۔
+
+`static_key` موڈ میں یہ پتہ پولز کے بجائے مقامی ٹنل پریفکسز ہوتے ہیں۔
+
+### peer_address
+
+IPv4 ٹنل پیئر پتہ۔
+
+`static_key` موڈ میں IPv4 `address` کنفیگر ہونے پر لازمی۔
+
+### peer_address_ipv6
+
+IPv6 ٹنل پیئر پتہ۔
+
+`static_key` موڈ میں IPv6 `address` کنفیگر ہونے پر لازمی۔
+
+### topology
+
+کلائنٹس کو پُش کی جانے والی OpenVPN ٹوپولوجی، `subnet`، `p2p` یا `net30` میں سے کوئی ایک۔
+
+TLS موڈ میں ڈیفالٹ طور پر `subnet` استعمال ہوتا ہے۔ `static_key` موڈ میں ڈیفالٹ طور پر
+`p2p` استعمال ہوتا ہے۔
+
+### duplicate_cn
+
+ایک ہی توثیق شدہ سرٹیفکیٹ کامن نام یا صارف نام والے متعدد فعال کلائنٹس کی اجازت دیں۔
+
+غیر فعال ہونے پر، ایک نیا توثیق شدہ سیشن اسی شناخت والے موجودہ سیشن کی جگہ لے لیتا ہے اور دستیاب ہونے پر اس کا ٹنل پتہ دوبارہ استعمال کرتا ہے۔
+
+ڈیفالٹ طور پر غیر فعال۔
+
+صرف TLS موڈ میں دستیاب۔
+
+### users
+
+OpenVPN صارف نام/پاس ورڈ صارفین کی فہرست۔
+
+سیٹ ہونے پر، کلائنٹس کو `tls.verify_client_certificate` کے ذریعے کنفیگر کردہ کسی بھی سرٹیفکیٹ پالیسی کے علاوہ صارف نام/پاس ورڈ کی توثیق بھی پاس کرنا لازمی ہے۔
+
+صرف TLS موڈ میں دستیاب۔
+
+### users.username
+
+صارف نام۔
+
+### users.password
+
+پاس ورڈ۔
+
+### users.address
+
+<Callout type="info" title="sing-box 1.15.0 سے" />
+
+صارف کے لیے مخصوص، [address](#address) کے اندر IP پریفکسز کی فہرست۔
+
+### static_key
+
+OpenVPN جامد کلید کا مواد۔
+
+`static_key` موڈ میں لازمی۔
+
+`static_key_path` کے ساتھ متصادم۔
+
+### static_key_path
+
+OpenVPN جامد کلید کا پاتھ۔
+
+`static_key` موڈ میں `static_key` سیٹ نہ ہونے پر لازمی۔
+
+`static_key` کے ساتھ متصادم۔
+
+### key_direction
+
+جامد کلید کی سمت، `server` یا `client` میں سے کوئی ایک۔
+
+خالی ہونے پر کلید دونوں سمتوں میں استعمال ہوتی ہے۔ روایتی طور پر سرور
+`server` اور پیئر `client` استعمال کرتا ہے۔
+
+صرف `static_key` موڈ میں دستیاب۔
+
+### tls
+
+TLS موڈ میں لازمی۔
+
+OpenVPN کنٹرول چینل TLS کنفیگریشن۔
+
+### tls.certificate
+
+TLS سرور سرٹیفکیٹ مواد۔
+
+`tls.certificate` یا `tls.certificate_path` میں سے ایک لازمی ہے۔
+
+`tls.certificate_path` کے ساتھ متصادم۔
+
+### tls.certificate_path
+
+TLS سرور سرٹیفکیٹ پاتھ۔
+
+`tls.certificate` یا `tls.certificate_path` میں سے ایک لازمی ہے۔
+
+`tls.certificate` کے ساتھ متصادم۔
+
+### tls.key
+
+TLS سرور نجی کلید مواد۔
+
+`tls.key` یا `tls.key_path` میں سے ایک لازمی ہے۔
+
+`tls.key_path` کے ساتھ متصادم۔
+
+### tls.key_path
+
+TLS سرور نجی کلید پاتھ۔
+
+`tls.key` یا `tls.key_path` میں سے ایک لازمی ہے۔
+
+`tls.key` کے ساتھ متصادم۔
+
+### tls.client_certificate
+
+TLS CA سرٹیفکیٹ مواد، کلائنٹ سرٹیفکیٹس کی توثیق کے لیے استعمال ہوتا ہے۔
+
+جب `tls.verify_client_certificate` `require` یا `optional` ہو تو `tls.client_certificate`، `tls.client_certificate_path` یا `tls.peer_fingerprint` میں سے ایک لازمی ہے۔
+
+`tls.client_certificate_path` کے ساتھ متصادم۔
+
+### tls.client_certificate_path
+
+TLS CA سرٹیفکیٹ پاتھ، کلائنٹ سرٹیفکیٹس کی توثیق کے لیے استعمال ہوتا ہے۔
+
+جب `tls.verify_client_certificate` `require` یا `optional` ہو تو `tls.client_certificate`، `tls.client_certificate_path` یا `tls.peer_fingerprint` میں سے ایک لازمی ہے۔
+
+`tls.client_certificate` کے ساتھ متصادم۔
+
+### tls.verify_client_certificate
+
+OpenVPN کلائنٹ سرٹیفکیٹ پالیسی، `require`، `optional` یا `none` میں سے کوئی ایک۔
+
+ڈیفالٹ طور پر `require` استعمال ہوگا۔
+
+`optional` پر سیٹ ہونے پر، فراہم کیے جانے کی صورت میں کلائنٹ سرٹیفکیٹ کی توثیق کی جاتی ہے، لیکن سرٹیفکیٹ کے بغیر کلائنٹس کی اجازت ہوتی ہے۔
+
+`none` پر سیٹ ہونے پر کلائنٹ سرٹیفکیٹس طلب نہیں کیے جاتے۔
+
+### tls.client_name
+
+متوقع کلائنٹ سرٹیفکیٹ نام۔ خالی ہونے پر غیر فعال۔
+
+### tls.client_name_type
+
+`tls.client_name` سے میچ ہونے والا سرٹیفکیٹ فیلڈ، `subject`، `name` یا `name-prefix` میں سے کوئی ایک۔
+
+`tls.client_name` کنفیگر ہونے پر ڈیفالٹ طور پر `name` استعمال ہوتا ہے۔
+
+### tls.peer_fingerprint
+
+کلائنٹ لیف سرٹیفکیٹس کے مجاز SHA-256 فنگر پرنٹس۔ کلائنٹ CA کے بغیر صرف فنگر پرنٹ توثیق استعمال کی جا سکتی ہے۔
+
+### tls.crl_path
+
+منسوخ شدہ کلائنٹ سرٹیفکیٹس کو مسترد کرنے کے لیے استعمال ہونے والی سرٹیفکیٹ منسوخی فہرست کا پاتھ۔
+
+### tls.remote_certificate_ku
+
+OpenVPN `remote-cert-ku` فارمیٹ میں درکار کلائنٹ سرٹیفکیٹ کلید استعمال ماسکس۔
+
+### tls.remote_certificate_eku
+
+درکار کلائنٹ سرٹیفکیٹ توسیعی کلید استعمال۔ واضح طور پر کنفیگر کردہ `tls.remote_certificate_tls` کے ساتھ متصادم۔
+
+### tls.remote_certificate_tls
+
+کلائنٹ سرٹیفکیٹ مقصد کی جانچ، `server`، `client` یا `none` میں سے کوئی ایک۔ ڈیفالٹ طور پر `client` استعمال ہوتا ہے۔
+
+### tls.certificate_profile
+
+سرٹیفکیٹ پروفائل، `insecure`، `legacy`، `preferred` یا `suiteb` میں سے کوئی ایک۔
+
+ڈیفالٹ طور پر `legacy` استعمال ہوتا ہے۔
+
+`insecure` ناقابل تبدیلی پیئرز کے ساتھ مطابقت کے لیے MD5 اور SHA-1 سے دستخط شدہ سرٹیفکیٹ چینز اور چھوٹی پرانی
+کلیدوں کو قبول کرتا ہے۔ اسے صرف اس وقت استعمال کریں جب پیئر کو اپ گریڈ نہ کیا جا سکے۔
+`legacy` SHA-1 قبول کرتا ہے لیکن MD5 دستخط مسترد کرتا ہے؛ `preferred`
+مضبوط تر دستخط اور کلیدیں طلب کرتا ہے۔
+
+`suiteb` منتخب ہونے پر، `tls.cipher` خالی ہونے کی صورت میں TLS 1.2 سائفر فہرست ڈیفالٹ طور پر Suite B ECDHE-ECDSA AES-GCM سوئٹس پر سیٹ ہوتی ہے، اور `tls.groups` خالی ہونے پر TLS گروپس ڈیفالٹ طور پر `secp256r1` اور `secp384r1` ہوتے ہیں۔
+
+### tls.ns_certificate_type
+
+فرسودہ Netscape سرٹیفکیٹ قسم کی جانچ، `server` یا `client` میں سے کوئی ایک۔
+
+### tls.version_min
+
+کم از کم TLS ورژن۔ ڈیفالٹ طور پر `1.2` استعمال ہوتا ہے۔
+
+### tls.version_max
+
+زیادہ سے زیادہ TLS ورژن۔ ڈیفالٹ طور پر زیادہ سے زیادہ حمایت یافتہ ورژن استعمال ہوتا ہے۔
+
+### tls.cipher
+
+TLS 1.2 اور اس سے قبل کے ورژنز کے لیے مجاز کولن سے جدا کردہ OpenSSL یا IANA سائفر سوئٹ نام، جیسے `ECDHE-ECDSA-AES256-GCM-SHA384` یا `TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384`۔ فہرست کی ترتیب کو نظر انداز کر دیا جاتا ہے۔
+
+خالی ہونے پر ڈیفالٹ TLS سائفر سوئٹس استعمال ہوتے ہیں۔
+
+### tls.groups
+
+کولن سے جدا کردہ TLS کلید تبادلہ گروپس۔ فہرست کی ترتیب کو نظر انداز کر دیا جاتا ہے۔
+
+حمایت یافتہ گروپس `X25519`، `X25519MLKEM768`، `secp256r1`، `secp384r1` اور `secp521r1` ہیں، بشمول ان کے عام OpenSSL اور NIST عرفی نام۔ نام کیس حساس نہیں ہیں۔
+
+خالی ہونے پر ڈیفالٹ TLS گروپس استعمال ہوتے ہیں۔
+
+### tls.control_wrap
+
+OpenVPN کنٹرول چینل ریپنگ۔
+
+OpenVPN `tls-auth`، `tls-crypt` اور `tls-crypt-v2` کے مساوی۔
+
+ڈیفالٹ طور پر غیر فعال۔
+
+### tls.control_wrap.type
+
+**لازمی**
+
+کنٹرول چینل ریپنگ کی قسم، `tls_auth`، `tls_crypt` یا `tls_crypt_v2` میں سے کوئی ایک۔
+
+`tls_crypt_v2` کے لیے کلید سرور کلید ہوتی ہے۔
+
+### tls.control_wrap.key
+
+کنٹرول چینل ریپنگ کلید کا مواد۔
+
+`tls.control_wrap.key` یا `tls.control_wrap.key_path` میں سے ایک لازمی ہے۔
+
+`tls.control_wrap.key_path` کے ساتھ متصادم۔
+
+### tls.control_wrap.key_path
+
+کنٹرول چینل ریپنگ کلید کا پاتھ۔
+
+`tls.control_wrap.key` یا `tls.control_wrap.key_path` میں سے ایک لازمی ہے۔
+
+`tls.control_wrap.key` کے ساتھ متصادم۔
+
+### tls.control_wrap.direction
+
+OpenVPN `tls-auth` کلید کی سمت، `server` یا `client` میں سے کوئی ایک۔
+
+صرف اس وقت دستیاب جب `tls.control_wrap.type` `tls_auth` ہو۔
+
+`server` OpenVPN کلید سمت `0` سے اور `client` `1` سے مطابقت رکھتا ہے؛ روایتی طور پر سرورز `0` اور کلائنٹس `1` استعمال کرتے ہیں۔
+
+خالی ہونے پر کلید دونوں سمتوں میں استعمال ہوتی ہے، جو دونوں پیئرز پر چھوڑے گئے `key-direction` کے مساوی ہے۔
+
+### tls.control_wrap.force_cookie
+
+UDP پر `tls-crypt-v2` کلائنٹس کے لیے اسٹیٹ لیس سیشن کوکیز کی حمایت لازمی قرار دیں۔
+
+صرف اس وقت دستیاب جب `tls.control_wrap.type` `tls_crypt_v2` ہو۔ غیر فعال ہونے پر،
+کوکی حمایت کے بغیر کلائنٹس کو اپ اسٹریم `allow-noncookie` رویے کے ذریعے قبول کیا جاتا ہے۔
+
+ڈیفالٹ طور پر غیر فعال۔
+
+### cipher
+
+`static_key` موڈ میں استعمال ہونے والا ڈیٹا چینل سائفر۔
+
+خالی ہونے پر اپ اسٹریم جامد کلید ڈیفالٹ `BF-CBC` استعمال ہوتا ہے۔ حمایت یافتہ
+جامد کلید سائفرز AES-CBC، ARIA-CBC، Camellia-CBC، DES-CBC،
+Blowfish-CBC، CAST5-CBC خاندان، `SEED-CBC`، `SM4-CBC` اور `NONE` ہیں۔
+
+صرف `static_key` موڈ میں دستیاب۔
+
+### data_ciphers
+
+مجاز OpenVPN ڈیٹا چینل سائفرز۔
+
+ڈیفالٹ طور پر `AES-256-GCM`، `AES-128-GCM` اور `CHACHA20-POLY1305` استعمال ہوتے ہیں۔
+
+AES-GCM خاندان میں `AES-192-GCM` شامل ہے۔ برقرار رکھے گئے سائفرز میں AES، ARIA، Camellia، DES، Blowfish اور CAST5 کی CBC،
+CFB اور OFB شکلیں، SEED اور SM4 کی CBC،
+CFB اور OFB شکلیں، اور `NONE` شامل ہیں۔ CFB اور OFB صرف
+TLS موڈ میں دستیاب ہیں۔
+
+صرف TLS موڈ میں دستیاب۔
+
+### data_ciphers_fallback
+
+ان پرانے کلائنٹس کے لیے OpenVPN ڈیٹا چینل سائفر جو سائفر مذاکرات کی حمایت نہیں کرتے۔
+
+OpenVPN `data-ciphers-fallback` کے مساوی۔
+
+ڈیفالٹ طور پر غیر فعال۔
+
+صرف TLS موڈ میں دستیاب۔
+
+### auth
+
+OpenVPN ڈیٹا چینل توثیقی ڈائجسٹ۔
+
+ڈیفالٹ طور پر `SHA1` استعمال ہوگا۔ یہ صرف غیر AEAD ڈیٹا سائفرز اور `tls_auth` پر لاگو ہوتا ہے۔
+
+### mss_fix
+
+TCP MSS کو کلیمپ کرنے کے لیے استعمال ہونے والا زیادہ سے زیادہ انکیپسولیٹڈ پیکٹ سائز۔ اپ اسٹریم ڈیفالٹ حساب ڈیفالٹ MTU کے ساتھ `1492` استعمال کرتا ہے۔
+
+### mss_fix_disabled
+
+ڈیفالٹ کلیمپ سمیت MSS کلیمپنگ غیر فعال کریں۔
+
+### mss_fix_mode
+
+واضح `mss_fix` کے لیے حساب موڈ، `mtu` یا `fixed` میں سے کوئی ایک۔ `mss_fix` درکار ہے۔
+
+### replay_window
+
+UDP ڈیٹا چینل ری پلے ونڈو سائز۔ ڈیفالٹ طور پر `64` استعمال ہوتا ہے۔
+
+### replay_window_time
+
+UDP ری پلے ونڈو مدت۔ ڈیفالٹ طور پر `15s` استعمال ہوتا ہے۔ قدر مکمل سیکنڈز میں ہونی چاہیے۔
+
+### push
+
+کلائنٹس کو پُش کیے جانے والے اختیارات۔
+
+### push.routes
+
+کلائنٹس کو پُش کرنے کے لیے روٹس۔
+
+IPv4 اور IPv6 پریفکسز ملائے جا سکتے ہیں۔
+
+### push.dns
+
+کلائنٹس کو پُش کرنے کے لیے DNS سرور پتے۔
+
+پرانا `dhcp-option DNS`/`DNS6` استعمال کرتا ہے۔ پُش کیا گیا جدید DNS سرور گروپ موافق کلائنٹس پر ان پتوں کو اوور رائیڈ کرتا ہے۔
+
+### push.dns_servers
+
+پُش کرنے کے لیے جدید OpenVPN DNS سرور گروپس۔ ہر اندراج میں `priority`، `addresses`، اختیاری `resolve_domains`، `dnssec`، `transport` اور `sni` شامل ہوتے ہیں۔
+
+پتے ایک IP پتہ یا `IP:port` (IPv6 پورٹس `[IPv6]:port` استعمال کرتے ہیں) قبول کرتے ہیں۔ `transport` `plain`، `dot` یا `doh` میں سے ایک ہے؛ `dnssec` `yes`، `optional` یا `no` میں سے ایک ہے۔ OpenVPN کلائنٹس صرف سب سے کم ترجیحی نمبر والا گروپ لاگو کرتے ہیں۔
+
+### push.search_domains
+
+پُش کرنے کے لیے جدید OpenVPN سرچ ڈومینز۔
+
+### push.dhcp_options
+
+`dhcp-option` پریفکس کے بغیر پُش کرنے کے لیے اضافی پرانی `dhcp-option` اقدار۔
+
+### push.redirect_gateway
+
+کلائنٹس کو `redirect-gateway` پُش کریں، جو `push.redirect_gateway_flags` کے مطابق کلائنٹ ٹریفک کو VPN کے ذریعے روٹ کرتا ہے۔
+
+جب `push.redirect_gateway_flags` خالی ہو تو ڈیفالٹ طور پر `def1` استعمال ہوتا ہے۔
+
+### push.redirect_gateway_flags
+
+کلائنٹس کو پُش کرنے کے لیے OpenVPN `redirect-gateway` فلیگز۔
+
+صرف اس وقت دستیاب جب `push.redirect_gateway` فعال ہو۔
+
+ڈیفالٹ طور پر `def1` استعمال ہوتا ہے۔
+
+### push.block_outside_dns
+
+کلائنٹس کو `block-outside-dns` پُش کریں، جو Windows کلائنٹس پر VPN سے باہر کی DNS کیوریز کو بلاک کرتا ہے۔
+
+### push.ping_interval
+
+کلائنٹس کو پُش کیا جانے والا OpenVPN `ping` وقفہ۔
+
+کوئی پیکٹ بھیجے بغیر وقفہ گزرنے کے بعد، کلائنٹ سرور کو ڈیٹا چینل پنگ بھیجتا ہے۔
+
+قدر مکمل سیکنڈز میں ہونی چاہیے۔
+
+ڈیفالٹ طور پر غیر فعال۔
+
+### push.ping_restart
+
+کلائنٹس کو پُش کیا جانے والا OpenVPN `ping-restart` ٹائم آؤٹ۔
+
+کوئی پیکٹ موصول کیے بغیر ٹائم آؤٹ گزرنے کے بعد، کلائنٹ سرور سے دوبارہ منسلک ہوتا ہے۔
+
+قدر مکمل سیکنڈز میں ہونی چاہیے۔
+
+ڈیفالٹ طور پر غیر فعال۔
+
+### ping_interval
+
+وہ وقفہ جس کے بعد کسی کلائنٹ کو کوئی پیکٹ نہ بھیجے جانے پر سرور ڈیٹا چینل پنگ بھیجتا ہے۔
+
+یہ قدر سرور پر لاگو ہوتی ہے۔ کلائنٹس کو کنفیگر کرنے کے لیے `push.ping_interval` استعمال کریں۔
+
+قدر مکمل سیکنڈز میں ہونی چاہیے۔
+
+ڈیفالٹ طور پر غیر فعال۔
+
+### ping_restart
+
+کوئی پیکٹ موصول نہ ہونے کا وقت جس کے بعد سرور کلائنٹ سیشن بند کر دیتا ہے۔
+
+یہ قدر سرور پر لاگو ہوتی ہے۔ کلائنٹس کو کنفیگر کرنے کے لیے `push.ping_restart` استعمال کریں۔
+
+قدر مکمل سیکنڈز میں ہونی چاہیے۔
+
+ڈیفالٹ طور پر غیر فعال۔
+
+### renegotiate_interval
+
+OpenVPN TLS دوبارہ مذاکرات کا وقفہ۔
+
+خالی ہونے پر OpenVPN ڈیفالٹ `1h` استعمال ہوتا ہے۔
+
+صرف TLS موڈ میں دستیاب۔
+
+### renegotiate_disabled
+
+ڈیفالٹ وقفے سمیت وقت پر مبنی TLS دوبارہ مذاکرات غیر فعال کریں۔
+
+صرف TLS موڈ میں دستیاب۔
+
+### renegotiate_bytes
+
+اتنے بائٹس کے بعد ڈیٹا چینل کلیدوں پر دوبارہ مذاکرات کریں۔ `0` سائفر پر منحصر OpenVPN ڈیفالٹ استعمال کرتا ہے۔
+
+صرف TLS موڈ میں دستیاب۔
+
+### renegotiate_packets
+
+اتنے پیکٹس کے بعد ڈیٹا چینل کلیدوں پر دوبارہ مذاکرات کریں۔ `0` سائفر پر منحصر OpenVPN ڈیفالٹ استعمال کرتا ہے۔
+
+صرف TLS موڈ میں دستیاب۔
+
+### handshake_window
+
+ابتدائی TLS ہینڈ شیک اور ہر TLS دوبارہ مذاکرات کے لیے مجاز زیادہ سے زیادہ وقت۔
+
+ڈیفالٹ طور پر `1m` استعمال ہوتا ہے۔
+
+صرف TLS موڈ میں دستیاب۔
+
+## UDP NAT فیلڈز [#udp-nat-fields]
+
+یہ فیلڈز OpenVPN انٹرفیس کے ذریعے ٹریفک کے لیے UDP سیشنز کنفیگر کرتے ہیں۔
+
+تفصیلات کے لیے [UDP NAT فیلڈز](/configuration/shared/udp-nat/) دیکھیں۔

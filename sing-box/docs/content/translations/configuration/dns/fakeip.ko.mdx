@@ -1,0 +1,33 @@
+---
+title: FakeIP
+---
+
+<Callout type="error" title="sing-box 1.14.0에서 제거됨">
+
+레거시 fake-ip 설정은 sing-box 1.12.0에서 더 이상 사용되지 않으며 sing-box 1.14.0에서 제거되었습니다. [마이그레이션](/migration/#새-dns-서버-형식으로-마이그레이션)을 참조하십시오.
+
+</Callout>
+
+### 구조
+
+```json
+{
+  "enabled": true,
+  "inet4_range": "198.18.0.0/15",
+  "inet6_range": "2001:2::/48"
+}
+```
+
+### 필드
+
+#### enabled
+
+FakeIP 서비스를 활성화합니다.
+
+#### inet4_range
+
+FakeIP용 IPv4 주소 범위입니다.
+
+#### inet6_range
+
+FakeIP용 IPv6 주소 범위입니다.

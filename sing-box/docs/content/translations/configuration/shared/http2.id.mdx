@@ -1,0 +1,43 @@
+---
+title: Field HTTP2
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### Field [#fields]
+
+#### idle_timeout
+
+Batas waktu koneksi diam (idle), dalam format Duration Go.
+
+#### keep_alive_period
+
+Periode keep-alive, dalam format Duration Go.
+
+#### stream_receive_window
+
+Ukuran jendela terima kontrol aliran tingkat stream HTTP2.
+
+Menerima format ukuran memori, misalnya `"64 MB"`.
+
+#### connection_receive_window
+
+Ukuran jendela terima kontrol aliran tingkat koneksi HTTP2.
+
+Menerima format ukuran memori, misalnya `"64 MB"`.
+
+#### max_concurrent_streams
+
+Jumlah maksimum stream bersamaan per koneksi.

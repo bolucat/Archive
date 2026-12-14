@@ -1,0 +1,43 @@
+---
+title: Geosite
+---
+
+<Callout type="error" title="sing-box 1.12.0 ରେ ହଟାଯାଇଛି">
+
+Geosite sing-box 1.8.0 ରେ ଅପ୍ରଚଳିତ ହୋଇଛି ଏବଂ sing-box 1.12.0 ରେ ହଟାଯାଇଛି, [ସ୍ଥାନାନ୍ତରଣ](/migration/#migrate-geosite-to-rule-sets) ଦେଖନ୍ତୁ।
+
+</Callout>
+
+### ଗଠନ [#structure]
+
+```json
+{
+  "route": {
+    "geosite": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### ଫିଲ୍ଡଗୁଡ଼ିକ [#fields]
+
+#### path
+
+sing-geosite ଡାଟାବେସ୍‌ର ପଥ।
+
+ଖାଲି ଥିଲେ `geosite.db` ବ୍ୟବହୃତ ହେବ।
+
+#### download_url
+
+sing-geosite ଡାଟାବେସ୍‌ର ଡାଉନଲୋଡ୍ URL।
+
+ଡିଫଲ୍ଟ ହେଉଛି `https://github.com/SagerNet/sing-geosite/releases/latest/download/geosite.db`।
+
+#### download_detour
+
+ଡାଟାବେସ୍ ଡାଉନଲୋଡ୍ କରିବା ପାଇଁ ଆଉଟବାଉଣ୍ଡର ଟ୍ୟାଗ୍।
+
+ଖାଲି ଥିଲେ ଡିଫଲ୍ଟ ଆଉଟବାଉଣ୍ଡ ବ୍ୟବହୃତ ହେବ।

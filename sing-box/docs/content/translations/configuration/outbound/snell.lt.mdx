@@ -1,0 +1,126 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 4,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "obfs_mode": "",
+  "obfs_host": "",
+
+  ... // Dial laukai
+}
+```
+
+### 6 versijos struktūra [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 6,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "mode": "",
+
+  ... // Dial laukai
+}
+```
+
+### Laukai [#fields]
+
+#### server
+
+**Privaloma**
+
+Serverio adresas.
+
+#### server_port
+
+**Privaloma**
+
+Serverio prievadas.
+
+#### version
+
+**Privaloma**
+
+Snell protokolo versija: viena iš `4` `6`.
+
+`4` versija palaiko HTTP maskavimą (`obfs_mode` / `obfs_host`); `6` versija
+ją pakeičia srauto formavimu (`mode`) ir reikalauja 12–255 baitų `psk`.
+
+<Callout type="info">
+
+Kadangi sąmoningai nepalaikome Snell v5 QUIC tarpinio serverio režimo, v5 tinklo protokolas
+iš esmės sutampa su v4, todėl atskiro v4 serverio ar v5 kliento nėra.
+
+</Callout>
+
+#### psk
+
+**Privaloma**
+
+Iš anksto bendrinamas raktas (pre-shared key).
+
+#### userkey
+
+Naudotojo raktas, skirtas autentifikuotis kelių naudotojų serveryje.
+
+#### reuse
+
+Įjungti ryšio pakartotinį naudojimą (Snell v2 `CONNECT` komanda).
+
+#### network
+
+Įjungtas tinklas.
+
+Vienas iš `tcp` `udp`.
+
+Pagal numatytuosius nustatymus įjungti abu.
+
+#### obfs_mode
+
+**Tik 4 versija**
+
+HTTP maskavimo režimas: vienas iš `none` `http`.
+
+Numatytoji reikšmė – `none`.
+
+#### obfs_host
+
+**Tik 4 versija**
+
+Siunčiama HTTP `Host` antraštė, kai `obfs_mode` yra `http`.
+
+Numatytoji reikšmė – `bing.com`.
+
+#### mode
+
+**Tik 6 versija**
+
+Srauto formavimo režimas: vienas iš `default` `unshaped` `unsafe-raw`.
+
+Numatytoji reikšmė – `default`.
+
+### Dial laukai [#dial-fields]
+
+Išsamiau žr. [Dial laukai](/configuration/shared/dial/).

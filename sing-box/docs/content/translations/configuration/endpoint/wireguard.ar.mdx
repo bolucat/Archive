@@ -1,0 +1,154 @@
+---
+title: WireGuard
+---
+
+<Callout type="info" title="التغييرات في sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.14.0">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wg-ep",
+  
+  "system": false,
+  "name": "",
+  "mtu": 1408,
+  "address": [],
+  "private_key": "",
+  "listen_port": 10000,
+  "peers": [
+    {
+      "address": "127.0.0.1",
+      "port": 10001,
+      "public_key": "",
+      "pre_shared_key": "",
+      "allowed_ips": [],
+      "persistent_keepalive_interval": 0,
+      "reserved": [0, 0, 0]
+    }
+  ],
+
+  ... // حقول UDP NAT
+
+  "workers": 0,
+  "on_demand": false,
+ 
+  ... // حقول الاتصال
+}
+```
+
+<Callout type="info">
+
+يمكنك حذف وسم مصفوفة JSON ‏[] عندما يحتوي المحتوى على عنصر واحد فقط
+
+</Callout>
+
+### الحقول [#fields]
+
+#### system
+
+استخدام واجهة النظام.
+
+يتطلب صلاحيات مرتفعة ولا يمكن أن يتعارض مع واجهات النظام الموجودة.
+
+#### name
+
+اسم واجهة مخصص لواجهة النظام.
+
+#### mtu
+
+قيمة MTU لـ WireGuard.
+
+يُستخدم `1408` افتراضيًا.
+
+#### address
+
+**مطلوب**
+
+قائمة بادئات عناوين IP (الإصدار v4 أو v6) التي ستُعيَّن للواجهة.
+
+#### private_key
+
+**مطلوب**
+
+يتطلب WireGuard مفاتيح عامة وخاصة مرمّزة بـ base64. يمكن توليدها باستخدام الأداة wg(8):
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+أو `sing-box generate wg-keypair`.
+
+#### peers
+
+**مطلوب**
+
+قائمة أقران WireGuard.
+
+#### peers.address
+
+عنوان قرين WireGuard.
+
+#### peers.port
+
+منفذ قرين WireGuard.
+
+#### peers.public_key
+
+**مطلوب**
+
+المفتاح العام لقرين WireGuard.
+
+#### peers.pre_shared_key
+
+المفتاح المشترك مسبقًا لقرين WireGuard.
+
+#### peers.allowed_ips
+
+**مطلوب**
+
+عناوين IP المسموح بها في WireGuard.
+
+#### peers.persistent_keepalive_interval
+
+الفاصل الزمني للإبقاء النشط الدائم في WireGuard بالثواني.
+
+معطّل افتراضيًا.
+
+#### peers.reserved
+
+بايتات الحقل المحجوز في WireGuard.
+
+#### workers
+
+عدد عمّال (workers) WireGuard.
+
+يُستخدم عدد أنوية المعالج افتراضيًا.
+
+#### on_demand
+
+<Callout type="info" title="منذ sing-box 1.15.0" />
+
+السماح بفصل نقطة النهاية (endpoint) عند الضرورة.
+
+### حقول UDP NAT [#udp-nat-fields]
+
+راجع [حقول UDP NAT](/configuration/shared/udp-nat/) للتفاصيل.
+
+### حقول الاتصال [#dial-fields]
+
+راجع [حقول الاتصال](/configuration/shared/dial/) للتفاصيل.

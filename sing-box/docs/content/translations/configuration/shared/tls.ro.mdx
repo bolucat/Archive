@@ -1,0 +1,856 @@
+---
+title: TLS
+---
+
+<Callout type="info" title="Modificări în sing-box 1.15.0">
+
+- ➕ [certificate_sha256](#certificate_sha256)
+- ➕ [client_certificate_sha256](#client_certificate_sha256)
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.14.0">
+
+- ➕ [certificate_provider](#certificate_provider)
+- ➕ [handshake_timeout](#handshake_timeout)
+- ➕ [spoof](#spoof)
+- ➕ [spoof_method](#spoof_method)
+- ➕ [engine](#engine)
+- ⏳ [acme](#acme-fields)
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.13.0">
+
+- ➕ [kernel_tx](#kernel_tx)
+- ➕ [kernel_rx](#kernel_rx)
+- ➕ [curve_preferences](#curve_preferences)
+- ➕ [certificate_public_key_sha256](#certificate_public_key_sha256)
+- ➕ [client_certificate](#client_certificate)
+- ➕ [client_certificate_path](#client_certificate_path)
+- ➕ [client_key](#client_key)
+- ➕ [client_key_path](#client_key_path)
+- ➕ [client_authentication](#client_authentication)
+- ➕ [client_certificate_public_key_sha256](#client_certificate_public_key_sha256)
+- ➕ [ech.query_server_name](#query_server_name)
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.12.0">
+
+- ➕ [fragment](#fragment)
+- ➕ [fragment_fallback_delay](#fragment_fallback_delay)
+- ➕ [record_fragment](#record_fragment)
+- ⏳ [ech.pq_signature_schemes_enabled](#pq_signature_schemes_enabled)
+- ⏳ [ech.dynamic_record_sizing_disabled](#dynamic_record_sizing_disabled)
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.10.0">
+
+- ⚠️ [utls](#utls)
+
+</Callout>
+
+### Intrare [#inbound]
+
+```json
+{
+  "enabled": true,
+  "server_name": "",
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": [],
+  "certificate_path": "",
+  "client_authentication": "",
+  "client_certificate": [],
+  "client_certificate_path": [],
+  "client_certificate_sha256": [],
+  "client_certificate_public_key_sha256": [],
+  "key": [],
+  "key_path": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "certificate_provider": "",
+
+  // Învechit
+
+  "acme": {
+    "domain": [],
+    "data_directory": "",
+    "default_server_name": "",
+    "email": "",
+    "provider": "",
+    "disable_http_challenge": false,
+    "disable_tls_alpn_challenge": false,
+    "alternative_http_port": 0,
+    "alternative_tls_port": 0,
+    "external_account": {
+      "key_id": "",
+      "mac_key": ""
+    },
+    "dns01_challenge": {}
+  },
+  "ech": {
+    "enabled": false,
+    "key": [],
+    "key_path": "",
+
+    // Învechit
+    
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "reality": {
+    "enabled": false,
+    "handshake": {
+      "server": "google.com",
+      "server_port": 443,
+
+      ... // Câmpuri de conectare
+    },
+    "private_key": "UuMBgl7MXTPx9inmQp2UC7Jcnwc6XYbwDNebonM-FCc",
+    "short_id": [
+      "0123456789abcdef"
+    ],
+    "max_time_difference": "1m"
+  }
+}
+```
+
+### Ieșire [#outbound]
+
+```json
+{
+  "enabled": true,
+  "engine": "",
+  "disable_sni": false,
+  "server_name": "",
+  "insecure": false,
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": "",
+  "certificate_path": "",
+  "certificate_sha256": [],
+  "certificate_public_key_sha256": [],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "fragment": false,
+  "fragment_fallback_delay": "",
+  "record_fragment": false,
+  "spoof": "",
+  "spoof_method": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "ech": {
+    "enabled": false,
+    "config": [],
+    "config_path": "",
+    "query_server_name": "",
+
+    // Învechit
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "utls": {
+    "enabled": false,
+    "fingerprint": ""
+  },
+  "reality": {
+    "enabled": false,
+    "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
+    "short_id": "0123456789abcdef"
+  }
+}
+```
+
+Valori pentru versiunea TLS:
+
+* `1.0`
+* `1.1`
+* `1.2`
+* `1.3`
+
+Valori pentru suitele de cifrare:
+
+* `TLS_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_AES_128_GCM_SHA256`
+* `TLS_AES_256_GCM_SHA384`
+* `TLS_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`
+
+<Callout type="info">
+
+Puteți omite eticheta de matrice JSON [] atunci când conținutul are un singur element
+
+</Callout>
+
+### Câmpuri [#fields]
+
+#### enabled
+
+Activează TLS.
+
+#### engine
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+**Doar client**
+
+Motorul TLS utilizat.
+
+Valori:
+
+* `go` (implicit)
+* `apple`
+* `windows`
+
+Câmpuri acceptate:
+
+* `server_name`
+* `insecure`
+* `alpn`
+* `min_version`
+* `max_version`
+* `certificate` / `certificate_path`
+* `certificate_sha256`
+* `certificate_public_key_sha256`
+* `handshake_timeout`
+
+Câmpuri neacceptate:
+
+* `disable_sni`
+* `cipher_suites`
+* `curve_preferences`
+* `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
+* `fragment` / `record_fragment`
+* `kernel_tx` / `kernel_rx`
+* `ech`
+* `utls`
+* `reality`
+
+<Callout type="info">
+
+`windows` utilizează Schannel prin SSPI. Disponibil doar pe Windows build 17763 sau o versiune ulterioară (Windows 10 versiunea 1809, Windows Server 2019 sau mai nou).
+
+</Callout>
+
+<Callout type="info">
+
+TLS 1.3 este negociat doar pe Windows 11 sau Windows Server 2022 și versiuni ulterioare.
+
+</Callout>
+
+Intervalul implicit de versiuni este de la TLS 1.2 la TLS 1.3, corespunzând motorului `go`.
+
+#### disable_sni
+
+**Doar client**
+
+Nu trimite numele serverului în mesajul ClientHello.
+
+#### server_name
+
+Utilizat pentru a verifica numele de gazdă de pe certificatele returnate, cu excepția cazului în care este specificat `insecure`.
+
+Este inclus și în negocierea clientului pentru a accepta găzduirea virtuală, cu excepția cazului în care este o adresă IP.
+
+#### insecure
+
+**Doar client**
+
+Acceptă orice certificat de server.
+
+#### alpn
+
+Listă de protocoale acceptate la nivel de aplicație, în ordinea preferinței.
+
+Dacă ambele părți acceptă ALPN, protocolul selectat va fi unul din această listă, iar conexiunea va eșua dacă nu există
+un protocol acceptat reciproc.
+
+Consultați [Application-Layer Protocol Negotiation](https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation).
+
+#### min_version
+
+Versiunea minimă TLS acceptabilă.
+
+Implicit se utilizează TLS 1.2.
+
+#### max_version
+
+Versiunea maximă TLS acceptabilă.
+
+În mod implicit, versiunea maximă este în prezent TLS 1.3.
+
+#### cipher_suites
+
+Listă de suite de cifrare TLS 1.0–1.2 activate. Ordinea listei este ignorată.
+Rețineți că suitele de cifrare TLS 1.3 nu sunt configurabile.
+
+Dacă este goală, se utilizează o listă implicită sigură. Suitele implicite se pot schimba în timp.
+
+#### curve_preferences
+
+Set de mecanisme de schimb de chei acceptate. Ordinea listei este ignorată, iar mecanismele de schimb de chei sunt alese
+din această listă folosind o ordine internă de preferință din Go.
+
+Valori disponibile, totodată lista implicită:
+
+* `P256`
+* `P384`
+* `P521`
+* `X25519`
+* `X25519MLKEM768`
+
+#### certificate
+
+Matrice de linii a lanțului de certificate ale serverului, în format PEM.
+
+#### certificate_path
+
+<Callout type="info">
+
+Se reîncarcă automat dacă fișierul este modificat.
+
+</Callout>
+
+Calea către lanțul de certificate ale serverului, în format PEM.
+
+#### certificate_sha256
+
+<Callout type="info" title="Începând cu sing-box 1.15.0" />
+
+**Doar client**
+
+Listă de hash-uri SHA-256 ale certificatelor serverului, în format base64.
+
+Hash-ul este calculat pe întregul certificat codificat DER. Utilizați `certificate_public_key_sha256` pentru a fixa doar cheia publică.
+
+Pentru a genera hash-ul SHA-256 pentru un certificat, utilizați următoarele comenzi:
+
+```bash
+# Pentru un fișier de certificat
+openssl x509 -in certificate.pem -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Pentru un certificat de pe un server la distanță
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### certificate_public_key_sha256
+
+**Doar client**
+
+Listă de hash-uri SHA-256 ale cheilor publice ale certificatelor serverului, în format base64.
+
+Pentru a genera hash-ul SHA-256 pentru cheia publică a unui certificat, utilizați următoarele comenzi:
+
+```bash
+# Pentru un fișier de certificat
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Pentru un certificat de pe un server la distanță
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### client_certificate
+
+**Doar client**
+
+Matrice de linii a lanțului de certificate ale clientului, în format PEM.
+
+#### client_certificate_path
+
+**Doar client**
+
+Calea către lanțul de certificate ale clientului, în format PEM.
+
+#### client_key
+
+**Doar client**
+
+Matrice de linii a cheii private a clientului, în format PEM.
+
+#### client_key_path
+
+**Doar client**
+
+Calea către cheia privată a clientului, în format PEM.
+
+#### key
+
+**Doar server**
+
+Matrice de linii a cheii private a serverului, în format PEM.
+
+#### key_path
+
+**Doar server**
+
+<Callout type="info">
+
+Se reîncarcă automat dacă fișierul este modificat.
+
+</Callout>
+
+Calea către cheia privată a serverului, în format PEM.
+
+#### client_authentication
+
+**Doar server**
+
+Tipul de autentificare a clientului utilizat.
+
+Valori disponibile:
+
+* `no` (implicit)
+* `request`
+* `require-any`
+* `verify-if-given`
+* `require-and-verify`
+
+Unul dintre câmpurile `client_certificate`, `client_certificate_path`, `client_certificate_sha256` sau `client_certificate_public_key_sha256` este obligatoriu
+dacă această opțiune este setată la `verify-if-given` sau `require-and-verify`.
+
+#### client_certificate
+
+**Doar server**
+
+Matrice de linii a lanțului de certificate ale clientului, în format PEM.
+
+#### client_certificate_path
+
+**Doar server**
+
+<Callout type="info">
+
+Se reîncarcă automat dacă fișierul este modificat.
+
+</Callout>
+
+Listă de căi către lanțul de certificate ale clientului, în format PEM.
+
+#### client_certificate_sha256
+
+<Callout type="info" title="Începând cu sing-box 1.15.0" />
+
+**Doar server**
+
+Listă de hash-uri SHA-256 ale certificatelor clienților, în format base64.
+
+Hash-ul este calculat pe întregul certificat codificat DER; consultați [certificate_sha256](#certificate_sha256).
+
+#### client_certificate_public_key_sha256
+
+**Doar server**
+
+Listă de hash-uri SHA-256 ale cheilor publice ale certificatelor clienților, în format base64.
+
+Pentru a genera hash-ul SHA-256 pentru cheia publică a unui certificat, utilizați următoarele comenzi:
+
+```bash
+# Pentru un fișier de certificat
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Pentru un certificat de pe un server la distanță
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### kernel_tx
+
+<Callout type="info">
+
+Acceptat doar pe Linux 5.1+; utilizați un nucleu mai nou dacă este posibil.
+
+</Callout>
+
+<Callout type="info">
+
+Este acceptat doar TLS 1.3.
+
+</Callout>
+
+<Callout type="warn">
+
+kTLS TX poate îmbunătăți performanța doar atunci când este disponibil `splice(2)` (ambele capete trebuie să fie TCP sau TLS fără protocoale suplimentare după negociere); în caz contrar, va degrada cu siguranță performanța.
+
+</Callout>
+
+Activează suportul kernel TLS pentru transmisie.
+
+#### kernel_rx
+
+<Callout type="info">
+
+Acceptat doar pe Linux 5.1+; utilizați un nucleu mai nou dacă este posibil.
+
+</Callout>
+
+<Callout type="info">
+
+Este acceptat doar TLS 1.3.
+
+</Callout>
+
+<Callout type="error">
+
+kTLS RX va degrada cu siguranță performanța chiar și dacă este utilizat `splice(2)`, deci activarea acestuia nu este recomandată.
+
+</Callout>
+
+Activează suportul kernel TLS pentru recepție.
+
+#### handshake_timeout
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Durata de expirare a negocierii TLS, în formatul Duration din Go.
+
+Implicit se utilizează `15s`.
+
+#### certificate_provider
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+**Doar server**
+
+Un șir sau un obiect.
+
+Când este un șir, reprezintă eticheta unui [furnizor de certificate](/configuration/shared/certificate-provider/) partajat.
+
+Când este un obiect, reprezintă un furnizor de certificate integrat. Consultați [Furnizor de certificate](/configuration/shared/certificate-provider/) pentru tipurile și câmpurile disponibile.
+
+## Suport TLS personalizat [#custom-tls-support]
+
+<Callout type="info" title="Suport QUIC">
+
+În QUIC este acceptat doar ECH.
+
+</Callout>
+
+#### utls
+
+**Doar client**
+
+<Callout type="error" title="Nerecomandat">
+
+Cercetătorii au descoperit în mod repetat vulnerabilități de amprentare (fingerprinting) în uTLS.
+
+uTLS este o bibliotecă Go care încearcă să imite amprentele TLS ale browserelor copiind
+structura mesajului ClientHello. Însă browserele utilizează stive TLS complet diferite
+(Chrome folosește BoringSSL, Firefox folosește NSS) cu comportamente distincte de implementare
+care nu pot fi replicate prin simpla copiere a formatului de negociere, făcând detectarea posibilă.
+În plus, biblioteca nu beneficiază de întreținere activă și are o calitate slabă a codului,
+ceea ce o face nepotrivită pentru ocolirea cenzurii.
+
+Pentru rezistență la amprentarea TLS, utilizați [NaiveProxy](/configuration/inbound/naive/) în loc.
+
+</Callout>
+
+uTLS este o ramificare a bibliotecii „crypto/tls” care oferă rezistență la amprentarea mesajului ClientHello.
+
+Valori disponibile ale amprentei:
+
+<Callout type="warn" title="Eliminat începând cu sing-box 1.10.0">
+
+Unele amprente mai vechi de Chrome au fost eliminate și vor reveni la `chrome`:
+
+- ❌ chrome_psk
+- ❌ chrome_psk_shuffle
+- ❌ chrome_padding_psk_shuffle
+- ❌ chrome_pq
+- ❌ chrome_pq_psk
+
+</Callout>
+
+* chrome
+* firefox
+* edge
+* safari
+* 360
+* qq
+* ios
+* android
+* random
+* randomized
+
+Dacă este gol, se utilizează amprenta `chrome`.
+
+### Câmpuri ECH [#ech-fields]
+
+ECH (Encrypted Client Hello) este o extensie TLS care permite clientului să cripteze prima parte a mesajului ClientHello.
+
+Cheia și configurarea ECH pot fi generate cu `sing-box generate ech-keypair`.
+
+#### pq_signature_schemes_enabled
+
+<Callout type="error" title="Învechit în sing-box 1.12.0">
+
+`pq_signature_schemes_enabled` este învechit în sing-box 1.12.0 și eliminat în sing-box 1.13.0.
+
+</Callout>
+
+Activează suportul pentru schemele de semnătură post-cuantice ale certificatelor partenerului.
+
+#### dynamic_record_sizing_disabled
+
+<Callout type="error" title="Învechit în sing-box 1.12.0">
+
+`dynamic_record_sizing_disabled` este învechit în sing-box 1.12.0 și eliminat în sing-box 1.13.0.
+
+</Callout>
+
+Dezactivează dimensionarea adaptivă a înregistrărilor TLS.
+
+Când este `true`, se utilizează întotdeauna cea mai mare dimensiune posibilă a înregistrării TLS.  
+Când este `false`, dimensiunea înregistrărilor TLS poate fi ajustată pentru a îmbunătăți latența.
+
+#### key
+
+**Doar server**
+
+Matrice de linii a cheii ECH, în format PEM.
+
+#### key_path
+
+**Doar server**
+
+<Callout type="info">
+
+Se reîncarcă automat dacă fișierul este modificat.
+
+</Callout>
+
+Calea către cheia ECH, în format PEM.
+
+#### config
+
+**Doar client**
+
+Matrice de linii a configurației ECH, în format PEM.
+
+Dacă este goală, se va încerca încărcarea prin DNS.
+
+#### config_path
+
+**Doar client**
+
+Calea către configurația ECH, în format PEM.
+
+Dacă este goală, se va încerca încărcarea prin DNS.
+
+#### query_server_name
+
+**Doar client**
+
+Suprascrie numele de domeniu utilizat pentru interogările de înregistrări HTTPS ECH.
+
+Dacă este gol, pentru interogări se utilizează `server_name`.
+
+#### fragment
+
+**Doar client**
+
+Fragmentează negocierile TLS pentru a ocoli firewall-urile.
+
+Această funcție este destinată ocolirii firewall-urilor simple bazate pe **potrivirea pachetelor în text clar**
+și nu trebuie utilizată pentru a ocoli cenzura reală.
+
+Din cauza performanței scăzute, încercați mai întâi `record_fragment` și aplicați-o doar numelor de server cunoscute ca fiind blocate.
+
+Pe Linux, platformele Apple și Windows (sunt necesare privilegii de administrator),
+timpul de așteptare poate fi detectat automat. În caz contrar, se va reveni la
+așteptarea unui timp fix specificat prin `fragment_fallback_delay`.
+
+În plus, dacă timpul real de așteptare este mai mic de 20 ms, se va reveni de asemenea la timpul fix,
+deoarece ținta este considerată locală sau în spatele unui proxy transparent.
+
+#### fragment_fallback_delay
+
+**Doar client**
+
+Valoarea de rezervă utilizată atunci când segmentarea TLS nu poate determina automat timpul de așteptare.
+
+Implicit se utilizează `500ms`.
+
+#### record_fragment
+
+**Doar client**
+
+Fragmentează negocierea TLS în mai multe înregistrări TLS pentru a ocoli firewall-urile.
+
+#### spoof
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+**Doar client**
+
+<Callout type="info">
+
+Acceptat doar pe Linux, macOS și Windows și necesită privilegii ridicate.
+
+</Callout>
+
+Injectează un mesaj TLS ClientHello falsificat care transportă un SNI permis înaintea celui real,
+pentru a păcăli echipamentele intermediare de filtrare SNI care permit anumite nume de gazdă.
+
+Necesită `CAP_NET_RAW` și `CAP_NET_ADMIN` pe Linux, root pe macOS și
+Administrator pe Windows. Windows pe ARM64 nu este acceptat.
+
+#### spoof_method
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+**Doar client**
+
+Modul în care segmentul falsificat este respins de serverul real.
+
+| Valoare                    | Comportament                                                                                                       |
+|----------------------------|--------------------------------------------------------------------------------------------------------------------|
+| `wrong-sequence` (implicit)| Numărul de secvență TCP al segmentului falsificat este plasat înaintea ferestrei de recepție a serverului.         |
+| `wrong-checksum`           | Suma de control TCP a segmentului falsificat este intenționat invalidă.                                            |
+| `wrong-ack`                | Numărul de confirmare TCP al segmentului falsificat este plasat înaintea ferestrei de transmisie a serverului.     |
+| `wrong-md5`                | Segmentul falsificat poartă o opțiune de semnătură TCP-MD5.                                                        |
+| `wrong-timestamp`          | Segmentul falsificat poartă un marcaj temporal TCP antedatat. Doar Linux/Windows; neacceptat pe macOS.             |
+
+### Câmpuri ACME [#acme-fields]
+
+<Callout type="error" title="Învechit în sing-box 1.14.0">
+
+Opțiunile ACME integrate sunt învechite în sing-box 1.14.0 și vor fi eliminate în sing-box 1.16.0; consultați [Migrare](/migration/#migrate-inline-acme-to-certificate-provider).
+
+</Callout>
+
+#### domain
+
+Listă de domenii.
+
+ACME va fi dezactivat dacă este goală.
+
+#### data_directory
+
+Directorul pentru stocarea datelor ACME.
+
+Dacă este gol, se folosește `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic`.
+
+#### default_server_name
+
+Numele de server utilizat la alegerea unui certificat dacă câmpul ServerName din ClientHello este gol.
+
+#### email
+
+Adresa de e-mail utilizată la crearea unui cont nou sau selectarea unui cont existent pe serverul ACME.
+
+#### provider
+
+Furnizorul ACME CA utilizat.
+
+| Valoare                 | Furnizor      |
+|-------------------------|---------------|
+| `letsencrypt (implicit)`| Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | Personalizat  |
+
+#### disable_http_challenge
+
+Dezactivează toate provocările HTTP.
+
+#### disable_tls_alpn_challenge
+
+Dezactivează toate provocările TLS-ALPN.
+
+#### alternative_http_port
+
+Portul alternativ utilizat pentru provocarea ACME HTTP; dacă nu este gol, acest port va fi folosit în locul portului 80 pentru a porni un
+ascultător pentru provocarea HTTP.
+
+#### alternative_tls_port
+
+Portul alternativ utilizat pentru provocarea ACME TLS-ALPN; sistemul trebuie să redirecționeze portul 443 către acest port pentru ca provocarea să
+reușească.
+
+#### external_account
+
+EAB (External Account Binding) conține informațiile necesare pentru a lega sau asocia un cont ACME cu un alt cont cunoscut
+de autoritatea de certificare (CA).
+
+Asocierile de cont extern sunt utilizate pentru a lega un cont ACME de un cont existent într-un sistem non-ACME, cum ar fi
+baza de date a clienților unei autorități de certificare.
+
+Pentru a activa asocierea contului ACME, autoritatea de certificare care operează serverul ACME trebuie să furnizeze clientului ACME o cheie MAC și un
+identificator de cheie printr-un mecanism extern ACME. §7.3.4
+
+#### external_account.key_id
+
+Identificatorul de cheie.
+
+#### external_account.mac_key
+
+Cheia MAC.
+
+#### dns01_challenge
+
+Câmpul de provocare ACME DNS01. Dacă este configurat, celelalte metode de provocare vor fi dezactivate.
+
+Consultați [Câmpuri provocare DNS01](/configuration/shared/dns01_challenge/) pentru detalii.
+
+### Câmpuri Reality [#reality-fields]
+
+#### handshake
+
+**Doar server**
+
+**Obligatoriu**
+
+Adresa serverului de negociere și [Câmpuri de conectare](/configuration/shared/dial/).
+
+#### private_key
+
+**Doar server**
+
+**Obligatoriu**
+
+Cheia privată, generată cu `sing-box generate reality-keypair`.
+
+#### public_key
+
+**Doar client**
+
+**Obligatoriu**
+
+Cheia publică, generată cu `sing-box generate reality-keypair`.
+
+#### short_id
+
+**Obligatoriu**
+
+Un șir hexazecimal cu zero până la opt cifre.
+
+#### max_time_difference
+
+**Doar server**
+
+Diferența maximă de timp dintre server și client.
+
+Verificarea este dezactivată dacă este gol.

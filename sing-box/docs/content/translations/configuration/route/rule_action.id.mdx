@@ -1,0 +1,350 @@
+---
+title: Aksi Aturan
+---
+
+<Callout type="info" title="Perubahan di sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="Perubahan di sing-box 1.14.0">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="Perubahan di sing-box 1.12.0">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## Aksi akhir [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // bawaan
+  "outbound": "",
+ 
+  ... // Field route-options
+}
+```
+
+`route` mewarisi perilaku aturan klasik berupa merutekan koneksi ke outbound yang ditentukan.
+
+#### outbound
+
+**Wajib**
+
+Tag outbound target.
+
+#### Field route-options [#route-options-fields]
+
+Lihat field `route-options` di bawah.
+
+### bypass
+
+<Callout type="info">
+
+Hanya didukung di Linux dengan `auto_redirect` diaktifkan.
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // Field route-options
+}
+```
+
+`bypass` melewati sing-box di tingkat kernel untuk koneksi auto redirect pada pra-pencocokan.
+
+Untuk koneksi non-auto-redirect dan koneksi yang sudah terbentuk,
+jika `outbound` ditentukan, perilakunya sama dengan `route`;
+jika tidak, aturan akan dilewati.
+
+#### outbound
+
+Tag outbound target.
+
+Jika tidak ditentukan, aturan hanya cocok pada [pra-pencocokan](/configuration/shared/pre-match/)
+dari auto redirect, dan akan dilewati dalam konteks lain.
+
+#### Field route-options [#route-options-fields-1]
+
+Lihat field `route-options` di bawah.
+
+### reject
+
+<Callout type="info" title="Perubahan di sing-box 1.13.0">
+
+Anda dapat menolak (atau langsung membalas) permintaan ICMP echo (ping) menggunakan aksi `reject`.
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // bawaan
+  "no_drop": false
+}
+```
+
+`reject` menolak koneksi.
+
+Metode yang ditentukan digunakan untuk menolak koneksi TUN apabila aksi `sniff` belum dijalankan.
+
+Untuk koneksi non-TUN dan koneksi yang sudah terbentuk, koneksi hanya akan ditutup.
+
+#### method
+
+Untuk koneksi TCP dan UDP:
+
+- `default`: Membalas dengan TCP RST untuk koneksi TCP, dan ICMP port unreachable untuk paket UDP.
+- `drop`: Membuang paket.
+
+Untuk permintaan ICMP echo:
+
+- `default`: Membalas dengan ICMP host unreachable.
+- `drop`: Membuang paket.
+- `reply`: Membalas dengan ICMP echo reply.
+
+#### no_drop
+
+Jika tidak diaktifkan, `method` akan ditimpa sementara menjadi `drop` setelah 50 pemicu dalam 30 detik.
+
+Tidak tersedia saat `method` diatur ke `drop`.
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+`hijack-dns` membajak permintaan DNS ke modul DNS sing-box.
+
+## Aksi non-akhir [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+`route-options` mengatur opsi untuk perutean.
+
+#### override_address
+
+Menimpa alamat tujuan koneksi.
+
+#### override_port
+
+Menimpa port tujuan koneksi.
+
+#### network_strategy
+
+Lihat [Field Dial](/configuration/shared/dial/#network_strategy) untuk detailnya.
+
+Hanya berlaku jika outbound adalah `direct` tanpa `outbound.bind_interface`,
+`outbound.inet4_bind_address`, dan `outbound.inet6_bind_address` yang diatur.
+
+#### fallback_delay
+
+Lihat [Field Dial](/configuration/shared/dial/#fallback_delay) untuk detailnya.
+
+#### udp_disable_domain_unmapping
+
+Jika diaktifkan, untuk permintaan proxy UDP yang ditujukan ke sebuah domain,
+alamat paket asli akan dikirim dalam respons alih-alih domain yang dipetakan.
+
+Opsi ini digunakan untuk kompatibilitas dengan klien yang
+tidak mendukung penerimaan paket UDP dengan alamat domain, seperti Surge.
+
+#### udp_connect
+
+Jika diaktifkan, mencoba menghubungkan koneksi UDP ke tujuan alih-alih mendengarkan.
+
+#### udp_timeout
+
+Batas waktu untuk koneksi UDP.
+
+Mengatur nilai lebih besar daripada batas waktu UDP di inbound tidak akan berpengaruh.
+
+Nilai default untuk koneksi yang protokolnya terdeteksi sniff:
+
+| Batas Waktu | Protokol             |
+|-------------|----------------------|
+| `10s`       | `dns`, `ntp`, `stun` |
+| `30s`       | `quic`, `dtls`       |
+
+Jika tidak ada protokol yang terdeteksi sniff, port berikut akan dikenali sebagai protokol secara default:
+
+| Port | Protokol |
+|------|----------|
+| 53   | `dns`    |
+| 123  | `ntp`    |
+| 443  | `quic`   |
+| 3478 | `stun`   |
+
+#### tls_fragment
+
+Memecah jabat tangan TLS untuk melewati firewall.
+
+Fitur ini ditujukan untuk melewati firewall sederhana berbasis **pencocokan paket teks biasa**,
+dan tidak boleh digunakan untuk melewati sensor yang sesungguhnya.
+
+Karena performanya rendah, coba `tls_record_fragment` terlebih dahulu, dan hanya terapkan pada nama server yang diketahui diblokir.
+
+Di Linux, platform Apple, dan Windows (memerlukan hak administrator),
+waktu tunggu dapat dideteksi secara otomatis. Jika tidak, sistem akan beralih ke
+menunggu selama waktu tetap yang ditentukan oleh `tls_fragment_fallback_delay`.
+
+Selain itu, jika waktu tunggu sebenarnya kurang dari 20ms, sistem juga akan beralih ke menunggu selama waktu tetap,
+karena target dianggap lokal atau berada di balik proxy transparan.
+
+#### tls_fragment_fallback_delay
+
+Nilai cadangan yang digunakan saat segmentasi TLS tidak dapat menentukan waktu tunggu secara otomatis.
+
+`500ms` digunakan secara default.
+
+#### tls_record_fragment
+
+Memecah jabat tangan TLS menjadi beberapa catatan TLS untuk melewati firewall.
+
+#### tls_spoof
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+<Callout type="info">
+
+Hanya didukung di Linux, macOS, dan Windows, serta memerlukan hak akses tinggi.
+
+</Callout>
+
+Menyuntikkan TLS ClientHello palsu yang membawa SNI ini sebelum yang asli,
+untuk mengecoh middlebox pemfilter SNI yang mengizinkan nama host tertentu.
+
+Lihat [`spoof`](/configuration/shared/tls/#spoof) TLS outbound untuk detailnya
+dan hak akses yang diperlukan.
+
+#### tls_spoof_method
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Cara segmen palsu ditolak oleh server asli. Lihat
+[`spoof_method`](/configuration/shared/tls/#spoof_method) TLS outbound untuk tabel lengkap
+nilai yang diterima serta catatan platform.
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+`sniff` melakukan sniffing protokol pada koneksi.
+
+#### sniffer
+
+Sniffer yang diaktifkan.
+
+Semua sniffer diaktifkan secara default.
+
+Nilai protokol yang tersedia dapat ditemukan di [Sniff Protokol](/configuration/route/sniff/).
+
+#### timeout
+
+Batas waktu untuk sniffing.
+
+`300ms` digunakan secara default.
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+`resolve` me-resolve tujuan permintaan dari domain ke alamat IP.
+
+#### server
+
+Menentukan tag server DNS yang akan digunakan alih-alih memilih melalui perutean DNS.
+
+#### strategy
+
+Strategi resolusi DNS, nilai yang tersedia: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+`dns.strategy` akan digunakan secara default.
+
+#### disable_cache
+
+Menonaktifkan cache dan penyimpanan cache pada kueri ini.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Menonaktifkan caching DNS optimistik pada kueri ini.
+
+#### rewrite_ttl
+
+Menulis ulang TTL pada respons DNS.
+
+#### timeout
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Menimpa batas waktu kueri DNS untuk pencarian ini.
+
+Akan menimpa `dns.timeout`.
+
+#### client_subnet
+
+Menambahkan catatan tambahan OPT `edns0-subnet` dengan prefiks IP yang ditentukan ke setiap kueri secara default.
+
+Jika nilainya berupa alamat IP alih-alih prefiks, `/32` atau `/128` akan ditambahkan secara otomatis.
+
+Akan menimpa `dns.client_subnet`.

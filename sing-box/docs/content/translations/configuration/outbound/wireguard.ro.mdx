@@ -1,0 +1,174 @@
+---
+title: WireGuard
+---
+
+<Callout type="error" title="Învechit în sing-box 1.11.0">
+
+Ieșirea WireGuard este învechită și va fi eliminată în sing-box 1.13.0; consultați [Migrare](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.11.0">
+
+- 🗑️ [gso](#gso)
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.8.0">
+
+- ➕ [gso](#gso)
+
+</Callout>
+
+### Structură [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wireguard-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "system_interface": false,
+  "interface_name": "wg0",
+  "local_address": [
+    "10.0.0.1/32"
+  ],
+  "private_key": "YNXtAzepDqRv9H52osJVDQnznT5AM11eCK3ESpwSt04=",
+  "peers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1080,
+      "public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+      "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+      "allowed_ips": [
+        "0.0.0.0/0"
+      ],
+      "reserved": [0, 0, 0]
+    }
+  ],
+  "peer_public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+  "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+  "reserved": [0, 0, 0],
+  "workers": 4,
+  "mtu": 1408,
+  "network": "tcp",
+
+  // Învechit
+  
+  "gso": false,
+
+  ... // Câmpuri de conectare
+}
+```
+
+### Câmpuri [#fields]
+
+#### server
+
+**Obligatoriu dacă modul multi-peer este dezactivat**
+
+Adresa serverului.
+
+#### server_port
+
+**Obligatoriu dacă modul multi-peer este dezactivat**
+
+Portul serverului.
+
+#### system_interface
+
+Utilizează o interfață de sistem.
+
+Necesită privilegii și nu poate intra în conflict cu interfețele de sistem existente.
+
+#### interface_name
+
+Nume personalizat pentru interfața de sistem.
+
+#### gso
+
+<Callout type="error" title="Învechit în sing-box 1.11.0">
+
+GSO este activat automat atunci când este disponibil.
+
+</Callout>
+
+<Callout type="info">
+
+Acceptat doar pe Linux.
+
+</Callout>
+
+Încearcă să activeze descărcarea generică a segmentării (GSO).
+
+#### local_address
+
+**Obligatoriu**
+
+Lista prefixelor de adrese IP (v4 sau v6) de atribuit interfeței.
+
+#### private_key
+
+**Obligatoriu**
+
+WireGuard necesită chei publice și private codificate în base64. Acestea pot fi generate cu utilitarul `wg(8)`:
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+#### peers
+
+Suport multi-peer.
+
+Dacă este activat, `server, server_port, peer_public_key, pre_shared_key` vor fi ignorate.
+
+#### peers.allowed_ips
+
+Adresele IP permise pentru WireGuard.
+
+#### peers.reserved
+
+Octeții câmpului rezervat WireGuard.
+
+Dacă este gol, se va folosi `$outbound.reserved`.
+
+#### peer_public_key
+
+**Obligatoriu dacă modul multi-peer este dezactivat**
+
+Cheia publică a peer-ului WireGuard.
+
+#### pre_shared_key
+
+Cheia predistribuită WireGuard.
+
+#### reserved
+
+Octeții câmpului rezervat WireGuard.
+
+#### workers
+
+Numărul de fire de execuție (workers) WireGuard.
+
+Implicit se folosește numărul de nuclee CPU.
+
+#### mtu
+
+MTU pentru WireGuard.
+
+Dacă este gol, se va folosi 1408.
+
+#### network
+
+Rețea activată.
+
+Una dintre `tcp` `udp`.
+
+Ambele sunt activate implicit.
+
+### Câmpuri de conectare [#dial-fields]
+
+Consultați [Câmpuri de conectare](/configuration/shared/dial/) pentru detalii.

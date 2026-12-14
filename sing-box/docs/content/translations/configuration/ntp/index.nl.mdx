@@ -1,0 +1,52 @@
+---
+title: NTP
+---
+
+Ingebouwde NTP-clientservice.
+
+Indien ingeschakeld, levert deze de tijd aan protocollen zoals TLS/Shadowsocks/VMess. Dit is handig in omgevingen waar
+tijdsynchronisatie niet mogelijk is.
+
+### Structuur [#structure]
+
+```json
+{
+  "ntp": {
+    "enabled": false,
+    "server": "time.apple.com",
+    "server_port": 123,
+    "interval": "30m",
+    
+    ... // Verbindingsvelden
+  }
+}
+
+```
+
+### Velden [#fields]
+
+#### enabled
+
+Schakel de NTP-service in.
+
+#### server
+
+**Vereist**
+
+Adres van de NTP-server.
+
+#### server_port
+
+Poort van de NTP-server.
+
+Standaard wordt 123 gebruikt.
+
+#### interval
+
+Interval voor tijdsynchronisatie.
+
+Standaard wordt 30 minuten gebruikt.
+
+### Verbindingsvelden [#dial-fields]
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor meer informatie.

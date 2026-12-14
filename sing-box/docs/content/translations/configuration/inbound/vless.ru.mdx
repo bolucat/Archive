@@ -1,0 +1,63 @@
+---
+title: VLESS
+---
+
+### Структура [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-in",
+
+  ... // Поля прослушивания
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "flow": ""
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Поля прослушивания [#listen-fields]
+
+Подробнее см. в разделе [Поля прослушивания](/configuration/shared/listen/).
+
+### Поля [#fields]
+
+#### users
+
+**Обязательно**
+
+Пользователи VLESS.
+
+#### users.uuid
+
+**Обязательно**
+
+Идентификатор пользователя VLESS.
+
+#### users.flow
+
+Подпротокол VLESS.
+
+Доступные значения:
+
+* `xtls-rprx-vision`
+
+#### tls
+
+Конфигурация TLS, см. [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Подробнее см. в разделе [Мультиплексирование](/configuration/shared/multiplex/#inbound).
+
+#### transport
+
+Конфигурация V2Ray Transport, см. [V2Ray Transport](/configuration/shared/v2ray-transport/).

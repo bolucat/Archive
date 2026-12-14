@@ -1,0 +1,712 @@
+---
+title: OpenVPN-asiakas
+---
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+<Callout type="info" title="Muutokset sing-box 1.15.0:ssa">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+## Rakenne [#structure]
+
+```json
+{
+  "type": "openvpn-client",
+  "tag": "ovpn-client",
+
+  "mode": "tls",
+  "server": "127.0.0.1",
+  "server_port": 1194,
+  "servers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1194,
+      "network": "udp"
+    }
+  ],
+  "remote_random": false,
+  "network": "udp",
+  "address": [],
+  "peer_address": "",
+  "peer_address_ipv6": "",
+  "topology": "",
+  "username": "",
+  "password": "",
+  "auth_retry": "none",
+  "static_challenge": "",
+  "static_challenge_echo": false,
+  "static_key": [],
+  "static_key_path": "",
+  "key_direction": "",
+  "tls": {
+    "server_name": "",
+    "server_name_type": "name",
+    "certificate": [],
+    "certificate_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": "",
+    "peer_fingerprint": [],
+    "crl_path": "",
+    "remote_certificate_ku": [],
+    "remote_certificate_eku": "",
+    "remote_certificate_tls": "",
+    "certificate_profile": "",
+    "ns_certificate_type": "",
+    "version_min": "1.2",
+    "version_max": "",
+    "cipher": "",
+    "groups": "",
+    "control_wrap": {
+      "type": "",
+      "key": [],
+      "key_path": "",
+      "direction": ""
+    }
+  },
+  "cipher": "",
+  "data_ciphers": [],
+  "data_ciphers_fallback": "",
+  "auth": "",
+  "mss_fix": 0,
+  "mss_fix_disabled": false,
+  "mss_fix_mode": "",
+  "fragment": 0,
+  "replay_window": 0,
+  "replay_window_time": "",
+  "compression": "",
+  "compression_lzo": "",
+  "allow_compression": "no",
+  "route_no_pull": false,
+  "pull_filters": [
+    {
+      "action": "ignore",
+      "text": "route "
+    }
+  ],
+  "routes": [],
+  "route_gateway": "",
+  "route_metric": 0,
+  "redirect_gateway": false,
+  "redirect_gateway_flags": [],
+  "redirect_private": false,
+  "block_ipv6": false,
+  "ping_interval": "",
+  "ping_restart": "",
+  "ping_restart_disabled": false,
+  "renegotiate_interval": "",
+  "renegotiate_disabled": false,
+  "renegotiate_bytes": 0,
+  "renegotiate_packets": 0,
+  "tls_timeout": "",
+  "handshake_window": "",
+  "explicit_exit_notify": 0,
+  "system": false,
+  "name": "",
+  "mtu": 1500,
+  "on_demand": false,
+
+  ... // UDP NAT -kentät
+
+  ... // Dial-kentät
+}
+```
+
+<Callout type="info">
+
+Voit jättää JSON-taulukon `[]`-hakasulkeet pois, kun sisältö koostuu vain yhdestä kohteesta.
+
+</Callout>
+
+## Kentät [#fields]
+
+### mode
+
+OpenVPN-istuntotila, joko `tls` tai `static_key`.
+
+Oletuksena käytetään arvoa `tls`.
+
+`static_key` on vanhentunut OpenVPN-tila ilman TLS-ohjauskanavaa tai tulevaisuudensuojausta (forward secrecy).
+
+### server
+
+OpenVPN-palvelimen osoite.
+
+Joko `server` tai `servers` on pakollinen.
+
+Ristiriidassa kentän `servers` kanssa.
+
+### server_port
+
+OpenVPN-palvelimen portti.
+
+Pakollinen, kun `server` on asetettu.
+
+### servers
+
+Luettelo OpenVPN-palvelimista.
+
+Asiakas kokeilee palvelimia järjestyksessä ja siirtyy seuraavaan palvelimeen yhteyden epäonnistuessa.
+
+Joko `server` tai `servers` on pakollinen.
+
+Ristiriidassa kentän `server` kanssa.
+
+### servers.server
+
+**Pakollinen**
+
+OpenVPN-palvelimen osoite.
+
+### servers.server_port
+
+**Pakollinen**
+
+OpenVPN-palvelimen portti.
+
+### servers.network
+
+Tämän palvelimen OpenVPN-siirtoverkko, joko `udp` tai `tcp`.
+
+Oletuksena käytetään ylätason `network`-kenttää.
+
+### remote_random
+
+Sekoita `servers`-luettelon järjestys satunnaisesti ennen yhdistämistä.
+
+Poissa käytöstä oletuksena.
+
+### network
+
+OpenVPN:n oletusarvoinen siirtoverkko, joko `udp` tai `tcp`.
+
+Oletuksena käytetään arvoa `udp`.
+
+Tämä arvo koskee kenttää `server` sekä `servers`-merkintöjä, joilla ei ole omaa `network`-kenttää.
+
+### address
+
+Paikalliset IPv4- ja IPv6-tunnelietuliitteet.
+
+Vähintään yksi osoite on pakollinen `static_key`-tilassa. TLS-tilassa nämä
+osoitteet ovat valinnaisia, ja ne voidaan korvata palvelimelta haetuilla osoitteilla.
+
+### peer_address
+
+IPv4-tunnelivertaisen osoite ja VPN-yhdyskäytävä.
+
+Pakollinen, kun IPv4-`address` on määritetty `static_key`-tilassa.
+
+### peer_address_ipv6
+
+IPv6-tunnelivertaisen osoite ja VPN-yhdyskäytävä.
+
+Pakollinen, kun IPv6-`address` on määritetty `static_key`-tilassa.
+
+### topology
+
+Tunnelitopologia, jokin arvoista `net30`, `p2p` tai `subnet`.
+
+Kun kenttä on tyhjä TLS-tilassa, käytetään palvelimelta haettua topologiaa.
+
+### username
+
+Käyttäjänimi OpenVPN:n käyttäjänimi/salasana-todennukseen.
+
+Käytettävissä vain TLS-tilassa.
+
+### password
+
+Salasana OpenVPN:n käyttäjänimi/salasana-todennukseen.
+
+### auth_retry
+
+Toimintatapa käyttäjänimi/salasana-todennuksen epäonnistuessa, jokin arvoista `none`, `nointeract` tai `interact`.
+
+Oletuksena käytetään arvoa `none`, joka käsittelee pysyvän todennusvirheen lopullisena.
+
+Arvot `nointeract` ja `interact` sallivat todennuksen uudelleenyrittämisen.
+
+### static_challenge
+
+Staattinen haasteteksti, joka näytetään todennusvastausta pyydettäessä.
+
+### static_challenge_echo
+
+Näytä staattisen haasteen vastaus selväkielisenä.
+
+### static_key
+
+OpenVPN:n staattisen avaimen sisältö.
+
+Pakollinen `static_key`-tilassa.
+
+Ristiriidassa kentän `static_key_path` kanssa.
+
+### static_key_path
+
+OpenVPN:n staattisen avaimen polku.
+
+Pakollinen `static_key`-tilassa, kun `static_key` ei ole asetettu.
+
+Ristiriidassa kentän `static_key` kanssa.
+
+### key_direction
+
+Staattisen avaimen suunta, joko `server` tai `client`.
+
+Jos kenttä on tyhjä, avainta käytetään kaksisuuntaisesti. Käytettävissä vain `static_key`-tilassa.
+
+### tls
+
+Pakollinen TLS-tilassa.
+
+OpenVPN-ohjauskanavan TLS-määritys.
+
+### tls.server_name
+
+Odotettu palvelinvarmenteen nimi.
+
+Varmenteen nimen tarkistus on poissa käytöstä, jos kenttä on tyhjä.
+
+### tls.server_name_type
+
+Varmennekenttä, johon `tls.server_name` täsmätään, jokin arvoista `subject`, `name` tai `name-prefix`.
+
+Oletuksena käytetään arvoa `name`, kun `tls.server_name` on asetettu.
+
+`subject` täsmää koko varmenteen omistajaan (subject), `name` täsmää yleiseen nimeen (common name) tarkasti ja `name-prefix` täsmää yleisen nimen etuliitteeseen.
+
+### tls.certificate
+
+Luotetun CA-varmenteen sisältö.
+
+Jokin kentistä `tls.certificate`, `tls.certificate_path` tai `tls.peer_fingerprint` on pakollinen.
+
+Ristiriidassa kentän `tls.certificate_path` kanssa.
+
+### tls.certificate_path
+
+Luotetun CA-varmenteen polku.
+
+Jokin kentistä `tls.certificate`, `tls.certificate_path` tai `tls.peer_fingerprint` on pakollinen.
+
+Ristiriidassa kentän `tls.certificate` kanssa.
+
+### tls.client_certificate
+
+Asiakasvarmenteen sisältö.
+
+Ristiriidassa kentän `tls.client_certificate_path` kanssa.
+
+### tls.client_certificate_path
+
+Asiakasvarmenteen polku.
+
+Ristiriidassa kentän `tls.client_certificate` kanssa.
+
+### tls.client_key
+
+Asiakkaan yksityisen avaimen sisältö.
+
+Ristiriidassa kentän `tls.client_key_path` kanssa.
+
+### tls.client_key_path
+
+Asiakkaan yksityisen avaimen polku.
+
+Ristiriidassa kentän `tls.client_key` kanssa.
+
+Asiakasvarmenne ja -avain on joko molemmat asetettava tai molemmat jätettävä tyhjiksi.
+
+### tls.peer_fingerprint
+
+Palvelimen lehtivarmenteen sallitut SHA-256-sormenjäljet.
+
+Kunkin sormenjäljen on oltava 64 pientä heksadesimaalimerkkiä ilman erottimia.
+
+### tls.crl_path
+
+Polku PEM- tai DER-muotoiseen varmenteiden sulkulistaan (CRL), jolla hylätään kumotut palvelinvarmenteet.
+
+Poissa käytöstä oletuksena.
+
+### tls.remote_certificate_ku
+
+Palvelinvarmenteelta vaaditut avaimenkäyttömaskit heksadesimaaliarvoina OpenVPN:n `remote-cert-ku`-muodossa.
+
+Varmenteen on sisällettävä kaikki bitit vähintään yhdestä määritetystä maskista.
+
+Poissa käytöstä oletuksena.
+
+### tls.remote_certificate_eku
+
+Palvelinvarmenteelta vaadittu laajennettu avaimenkäyttö (EKU).
+
+OpenSSL-nimet, objektitunnisteet (OID) sekä aliakset `server` ja `client` hyväksytään.
+
+Kun kenttä on asetettu, se korvaa oletusarvoisen `tls.remote_certificate_tls`-tarkistuksen.
+
+Ristiriidassa erikseen määritetyn `tls.remote_certificate_tls`-kentän kanssa.
+
+### tls.remote_certificate_tls
+
+Vertaisvarmenteen käyttötarkoituksen tarkistus, jokin arvoista `server`, `client` tai `none`.
+
+Oletuksena käytetään arvoa `server`.
+
+`none` poistaa varmenteen käyttötarkoituksen tarkistuksen käytöstä.
+
+Ristiriidassa kentän `tls.remote_certificate_eku` kanssa.
+
+### tls.certificate_profile
+
+Varmenneprofiili, jokin arvoista `insecure`, `legacy`, `preferred` tai `suiteb`.
+
+Oletuksena käytetään arvoa `legacy`.
+
+`insecure` hyväksyy MD5- ja SHA-1-allekirjoitetut varmenneketjut sekä pienemmät vanhat
+avaimet yhteensopivuuden vuoksi muuttumattomien vertaisten kanssa. Käytä sitä vain, jos vertaista ei voi
+päivittää. `legacy` hyväksyy SHA-1-allekirjoitukset mutta hylkää MD5-allekirjoitukset; `preferred`
+vaatii vahvemmat allekirjoitukset ja avaimet.
+
+Kun `suiteb` on valittu, TLS 1.2 -salausmenetelmäluettelo käyttää oletuksena Suite B ECDHE-ECDSA AES-GCM -menetelmiä kentän `tls.cipher` ollessa tyhjä, ja TLS-ryhmät käyttävät oletuksena ryhmiä `secp256r1` ja `secp384r1` kentän `tls.groups` ollessa tyhjä.
+
+### tls.ns_certificate_type
+
+Vanhentunut Netscape-varmennetyypin tarkistus, joko `server` tai `client`.
+
+Poissa käytöstä oletuksena. Suosi kenttää `tls.remote_certificate_tls`.
+
+### tls.version_min
+
+Vähimmäis-TLS-versio, jokin arvoista `1.0`, `1.1`, `1.2` tai `1.3`.
+
+Oletuksena käytetään arvoa `1.2`.
+
+### tls.version_max
+
+Enimmäis-TLS-versio, jokin arvoista `1.0`, `1.1`, `1.2` tai `1.3`.
+
+Oletuksena käytetään korkeinta tuettua versiota.
+
+Arvo ei voi olla pienempi kuin `tls.version_min`.
+
+### tls.cipher
+
+Kaksoispisteellä erotetut OpenSSL- tai IANA-salausmenetelmien nimet, jotka sallitaan TLS 1.2:lle ja sitä aiemmille versioille, kuten `ECDHE-ECDSA-AES256-GCM-SHA384` tai `TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384`. Luettelon järjestyksellä ei ole merkitystä.
+
+Kun kenttä on tyhjä, käytetään TLS:n oletussalausmenetelmiä.
+
+### tls.groups
+
+Kaksoispisteellä erotetut TLS-avaimenvaihtoryhmät. Luettelon järjestyksellä ei ole merkitystä.
+
+Tuetut ryhmät ovat `X25519`, `X25519MLKEM768`, `secp256r1`, `secp384r1` ja `secp521r1`, mukaan lukien niiden yleiset OpenSSL- ja NIST-aliakset. Nimissä ei erotella isoja ja pieniä kirjaimia.
+
+Kun kenttä on tyhjä, käytetään TLS:n oletusryhmiä.
+
+### tls.control_wrap
+
+OpenVPN-ohjauskanavan käärintä (wrapping).
+
+Vastaa OpenVPN:n valintoja `tls-auth`, `tls-crypt` ja `tls-crypt-v2`.
+
+Poissa käytöstä, jos tyhjä.
+
+### tls.control_wrap.type
+
+Ohjauskanavan käärintätyyppi, jokin arvoista `tls_auth`, `tls_crypt` tai `tls_crypt_v2`.
+
+### tls.control_wrap.key
+
+Ohjauskanavan käärintäavaimen sisältö.
+
+Ristiriidassa kentän `tls.control_wrap.key_path` kanssa.
+
+### tls.control_wrap.key_path
+
+Ohjauskanavan käärintäavaimen polku.
+
+Ristiriidassa kentän `tls.control_wrap.key` kanssa.
+
+### tls.control_wrap.direction
+
+`tls-auth`-avaimen suunta, joko `server` tai `client`.
+
+Käytettävissä vain, kun `tls.control_wrap.type` on `tls_auth`. Jos kenttä on tyhjä, avainta käytetään kaksisuuntaisesti.
+
+### cipher
+
+Datakanavan salausmenetelmä `static_key`-tilassa.
+
+Kun kenttä on tyhjä, käytetään OpenVPN:n staattisen avaimen oletusarvoa `BF-CBC`. Staattisen avaimen salausmenetelmiin kuuluvat `BF-CBC`,
+`CAST5-CBC`, `DES-CBC`, `DES-EDE-CBC`, `DES-EDE3-CBC`, AES-CBC-,
+ARIA-CBC- ja Camellia-CBC-perheet, `SEED-CBC`, `SM4-CBC` sekä `NONE`.
+
+Käytettävissä vain `static_key`-tilassa.
+
+### data_ciphers
+
+Sallitut OpenVPN-datakanavan salausmenetelmät.
+
+Käytettävissä vain TLS-tilassa.
+
+Oletuksena käytetään menetelmiä `AES-256-GCM`, `AES-128-GCM` ja `CHACHA20-POLY1305`.
+
+AES-GCM-perheeseen kuuluu `AES-192-GCM`. Säilytettyihin salausmenetelmiin kuuluvat AES-, ARIA-, Camellia-, DES-, Blowfish- ja CAST5-menetelmien CBC-,
+CFB- ja OFB-muodot, SEED- ja SM4-menetelmien CBC-,
+CFB- ja OFB-muodot sekä `NONE`. CFB ja OFB ovat käytettävissä vain
+TLS-tilassa.
+
+### data_ciphers_fallback
+
+Datakanavan salausmenetelmä vertaisille, jotka eivät tue salausmenetelmän neuvottelua.
+
+Poissa käytöstä oletuksena.
+
+Käytettävissä vain TLS-tilassa.
+
+### auth
+
+OpenVPN-datakanavan todennustiiviste.
+
+Oletuksena käytetään arvoa `SHA1`. Koskee vain ei-AEAD-datasalausmenetelmiä ja `tls_auth`-käärintää.
+
+### mss_fix
+
+OpenVPN UDP -paketin enimmäiskoko, jota käytetään tunnelin läpi lähetettävien TCP-yhteyksien MSS-arvon rajaamiseen.
+
+Kun kenttä on tyhjä, käytetään OpenVPN:n oletusarvoa: `fragment`, jos se on määritetty,
+muutoin `1492` oletustunneli-MTU:lle tai määritetty tunneli-MTU.
+
+### mss_fix_disabled
+
+Poista MSS-rajaus käytöstä, mukaan lukien oletusrajaus.
+
+Ristiriidassa kenttien `mss_fix` ja `mss_fix_mode` kanssa.
+
+### mss_fix_mode
+
+OpenVPN MSS -laskentatila erikseen määritetylle `mss_fix`-arvolle, joko `mtu` tai `fixed`.
+
+Tyhjä arvo käyttää OpenVPN:n normaalia kapseloinnin huomioivaa laskentaa. `mtu` huomioi myös ulommat IP- ja UDP/TCP-siirto-otsikot. `fixed` käsittelee `mss_fix`-arvoa sisäisenä IPv4-pakettikokona.
+
+Vaatii kentän `mss_fix`.
+
+### fragment
+
+OpenVPN UDP -paketin enimmäiskoko OpenVPN-datakanavan pirstomiseen.
+
+Poissa käytöstä arvolla `0`. Nollasta poikkeavan arvon on oltava vähintään `68`.
+
+Ristiriidassa TCP-siirron kanssa.
+
+### replay_window
+
+UDP-datakanavan toistoikkunan (replay window) koko. Oletuksena käytetään arvoa `64`. Enimmäisarvo on `65536`.
+
+### replay_window_time
+
+UDP-datakanavan toistoikkunan kesto. Oletuksena käytetään arvoa `15s` ja enimmäisarvo on `10m`.
+
+Arvon on oltava kokonaisia sekunteja.
+
+### compression
+
+OpenVPN `compress`-kehystystila, jokin arvoista `none`, `no`, `lz4`, `lz4-v2`, `stub`, `stub-v2`, `disabled` tai `off`.
+
+Poissa käytöstä oletuksena.
+
+### compression_lzo
+
+OpenVPN `comp-lzo`-tila, jokin arvoista `none`, `no`, `yes`, `adaptive`, `asym`, `disabled` tai `off`.
+
+Poissa käytöstä oletuksena.
+
+### allow_compression
+
+Käytäntö palvelimen välittämälle pakkaukselle, jokin arvoista `no`, `asym` tai `yes`.
+
+Oletuksena käytetään arvoa `no`, joka sallii vain pakkaustyngän (stub framing). `asym` hyväksyy palvelimelta saapuvat pakatut paketit mutta ei pakkaa lähteviä paketteja. `yes` on vanha alias arvolle `asym`.
+
+Ristiriidassa kentällä `compression` tai `compression_lzo` käyttöön otetun ei-tynkäpakkauksen kanssa, kun arvo on `no`.
+
+### route_no_pull
+
+Ohita palvelimen välittämät reitit, DNS- ja DHCP-asetukset, reittimetriikat, `redirect-gateway`,
+`redirect-private`, `block-ipv6` ja `block-outside-dns`.
+
+Poissa käytöstä oletuksena.
+
+### pull_filters
+
+Järjestetyt suodattimet palvelimen välittämille valinnoille.
+
+Ensimmäinen suodatin, jonka `text` on kirjainkoosta riippuva etuliite koko välitetylle valinnalle, otetaan käyttöön. Valinnat, jotka eivät täsmää yhteenkään suodattimeen, hyväksytään.
+
+### pull_filters.action
+
+**Pakollinen**
+
+Suodatintoiminto, jokin arvoista `accept`, `ignore` tai `reject`.
+
+`accept` ottaa valinnan käyttöön, `ignore` hylkää sen ja `reject` katkaisee yhteyden.
+
+### pull_filters.text
+
+**Pakollinen**
+
+Kirjainkoosta riippuva etuliite, jota verrataan välitetyn valinnan nimeen ja arvoon.
+
+Esimerkiksi `route ` täsmää välitettyihin IPv4-reittivalintoihin täsmäämättä valintaan `route-gateway`.
+
+### routes
+
+IPv4- ja IPv6-etuliitteet, joita sing-boxin reititys suosii tälle OpenVPN-päätepisteelle.
+
+Näitä reittejä käytetään palvelimelta hyväksyttyjen reittien lisäksi.
+
+### route_gateway
+
+IPv4-yhdyskäytävä OpenVPN-päätepisteen kautta kulkeville reiteille.
+
+Kun kenttä on tyhjä, käytetään palvelimelta saatua VPN-yhdyskäytävää.
+
+### route_metric
+
+Oletusmetriikka OpenVPN-päätepisteen kautta kulkeville reiteille.
+
+Arvolla `0` käytetään alustan oletusarvoa.
+
+### redirect_gateway
+
+Suosi OpenVPN-päätepistettä kaikille IPv4-kohteille sing-boxin reitityksessä.
+
+Poissa käytöstä oletuksena.
+
+### redirect_gateway_flags
+
+OpenVPN `redirect-gateway` -liput.
+
+`!ipv4` poistaa IPv4-suosimisen käytöstä, `def1` esittää sen kahdella `/1`-etuliitteellä
+ja `ipv6` suosii myös ylävirran mukaisia IPv6-etuliitteitä.
+Lippujen `local`, `autolocal`, `bypass-dhcp` ja `bypass-dns` vaikutusta ei ole.
+`block-local` ei ole tuettu.
+
+Tyhjä oletuksena.
+
+### redirect_private
+
+Hyväksy `redirect_gateway_flags` lisäämättä oletusreitin suosimista.
+
+Poissa käytöstä oletuksena.
+
+### block_ipv6
+
+Hylkää IPv6-liikenne paikallisesti sen sijaan, että se lähetettäisiin VPN:n kautta.
+
+Poissa käytöstä oletuksena.
+
+### ping_interval
+
+Aikaväli, jonka jälkeen asiakas lähettää datakanavan ping-viestin, jos palvelimelle ei ole lähetetty pakettia.
+
+Palvelimen välittämä OpenVPN `ping` -arvo ohittaa tämän arvon.
+
+Arvon on oltava kokonaisia sekunteja.
+
+Poissa käytöstä oletuksena.
+
+### ping_restart
+
+Aika ilman vastaanotettua pakettia, jonka jälkeen asiakas muodostaa yhteyden palvelimeen uudelleen.
+
+Palvelimen välittämä OpenVPN `ping-restart` -arvo ohittaa tämän arvon.
+
+Arvon on oltava kokonaisia sekunteja.
+
+Kun kenttä on tyhjä, UDP-yhteyksissä pull-tilan ollessa käytössä käytetään arvoa `120s`, kunnes
+palvelin välittää toisen arvon. TCP:lle ei käytetä oletusarvoista vastaanottoaikakatkaisua.
+
+### ping_restart_disabled
+
+Poista käytöstä alustava `120s` UDP pull -aikakatkaisu sekä mahdolliset paikallisesti määritetyt ping-restart-aikakatkaisut.
+
+Ristiriidassa kentän `ping_restart` kanssa.
+
+### renegotiate_interval
+
+OpenVPN TLS -uudelleenneuvotteluväli.
+
+Kun kenttä on tyhjä, käytetään OpenVPN:n oletusarvoa `1h`.
+
+### renegotiate_disabled
+
+Poista aikapohjainen TLS-uudelleenneuvottelu käytöstä, mukaan lukien oletusväli.
+
+Ristiriidassa kentän `renegotiate_interval` kanssa.
+
+### renegotiate_bytes
+
+Neuvottele datakanavan avaimet uudelleen tämän tavumäärän jälkeen. `0` käyttää salausmenetelmästä riippuvaa OpenVPN:n oletusarvoa.
+
+### renegotiate_packets
+
+Neuvottele datakanavan avaimet uudelleen tämän pakettimäärän jälkeen. `0` käyttää salausmenetelmästä riippuvaa OpenVPN:n oletusarvoa.
+
+### tls_timeout
+
+TLS-ohjauspakettien alustava uudelleenlähetysaikakatkaisu. Kun kenttä on tyhjä, käytetään OpenVPN:n oletusarvoa `2s`.
+
+### handshake_window
+
+Enimmäisaika alustavalle TLS-kättelylle ja kullekin uudelleenneuvottelulle. Kun kenttä on tyhjä, käytetään OpenVPN:n oletusarvoa `1m`.
+
+### explicit_exit_notify
+
+UDP-yhteyttä suljettaessa lähetettävien OpenVPN-poistumisilmoitusten määrä.
+
+Ilmoitukset lähetetään sekunnin välein. Poissa käytöstä arvolla `0`.
+
+### system
+
+Käytä järjestelmän verkkoliitäntää.
+
+Vaatii pääkäyttäjän oikeudet eikä saa olla ristiriidassa olemassa olevien järjestelmäliitäntöjen kanssa.
+
+Jos valinta on poissa käytöstä, sing-box käyttää sisäistä verkkopinoa.
+
+### name
+
+Mukautettu nimi järjestelmän verkkoliitännälle.
+
+Oletuksena käytetään automaattisesti luotua `ovpn`-liitännän nimeä.
+
+### mtu
+
+OpenVPN-liitännän MTU.
+
+Kun kenttä on tyhjä, käytetään arvoa `1500`, kunnes palvelimen välittämä MTU vastaanotetaan.
+
+### on_demand
+
+<Callout type="info" title="sing-box 1.15.0:sta alkaen" />
+
+Salli päätepisteen yhteyden katkaiseminen tarvittaessa.
+
+## UDP NAT -kentät [#udp-nat-fields]
+
+Katso lisätietoja kohdasta [UDP NAT -kentät](/configuration/shared/udp-nat/).
+
+## Dial-kentät [#dial-fields]
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/).
+
+## Vuorovaikutteinen todennus [#interactive-authentication]
+
+Todenna ja hallitse päätepistettä sing-boxin hallintapaneelin tai minkä tahansa sing-boxin graafisen asiakkaan kohdassa `Työkalut` > `Päätepisteet`.

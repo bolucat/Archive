@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Fält [#fields]
+
+#### endpoint
+
+**Obligatoriskt**
+
+Taggen för [OpenVPN-klientendpointen](/configuration/endpoint/openvpn-client/).
+
+DNS-frågor skickas via endpointen till de resolvrar som OpenVPN-servern skickar ut.
+
+Både moderna `dns`-alternativ och äldre alternativ som `dhcp-option DNS`/`DNS6` och `DOMAIN-ROUTE` stöds. `dnssec yes` stöds inte.
+
+#### accept_default_resolvers
+
+Använd utskickade resolvrar för frågor som inte matchar ett utskickat `resolve-domains`, `DOMAIN-ROUTE` eller sökdomänsuffix.
+
+När det är inaktiverat returnerar frågor som inte matchar `NXDOMAIN`.
+
+#### accept_search_domain
+
+När det är aktiverat och utskickade sökdomäner finns görs frågor med en enda etikett (t.ex. `intranet`) om med varje sökdomän tills någon ger ett svar.
+
+Om ingen sökdomän finns hanteras den ursprungliga frågan med en enda etikett enligt standardresolverns vanliga beteende.
+
+### Exempel [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

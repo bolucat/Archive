@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+Hysteria Realm হলো Hysteria2 NAT ট্রাভার্সালের জন্য একটি রঁদেভু সার্ভিস।
+
+NAT-এর পেছনে থাকা Hysteria2 সার্ভারগুলি [`realm`](/configuration/inbound/hysteria2/#realm) ইনবাউন্ড ফিল্ডের মাধ্যমে রিয়েলমে নিবন্ধন করে, এবং ক্লায়েন্টগুলি [`realm`](/configuration/outbound/hysteria2/#realm) আউটবাউন্ড ফিল্ডের মাধ্যমে রিয়েলম হয়ে সেগুলিতে সংযুক্ত হয়।
+
+### গঠন [#structure]
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // লিসেন ফিল্ড
+
+  "tls": {},
+
+  ... // HTTP2 ফিল্ড
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### লিসেন ফিল্ড [#listen-fields]
+
+বিস্তারিত জানতে [লিসেন ফিল্ড](/configuration/shared/listen/) দেখুন।
+
+### HTTP2 ফিল্ড [#http2-fields]
+
+বিস্তারিত জানতে [HTTP2 ফিল্ড](/configuration/shared/http2/) দেখুন।
+
+### ফিল্ড [#fields]
+
+#### tls
+
+TLS কনফিগারেশন, দেখুন [TLS](/configuration/shared/tls/#inbound)।
+
+কনফিগার করা থাকলে রিয়েলমটি TLS-এর ওপর HTTP/2 পরিবেশন করে; অন্যথায় সাধারণ HTTP/1.1।
+
+#### users
+
+**আবশ্যক**
+
+অনুমোদিত ব্যবহারকারীরা।
+
+#### users.name
+
+**আবশ্যক**
+
+ইউজারনেম, যা লগে এবং কোটা কী হিসেবে ব্যবহৃত হয়।
+
+#### users.token
+
+**আবশ্যক**
+
+`Authorization: Bearer <token>`-এর মাধ্যমে Hysteria2 ইনবাউন্ড ও আউটবাউন্ড কর্তৃক প্রদত্ত Bearer টোকেন।
+
+#### users.max_realms
+
+এই ব্যবহারকারী একই সময়ে সর্বোচ্চ যতগুলি রিয়েলম স্লট ধরে রাখতে পারবেন।

@@ -1,0 +1,35 @@
+---
+title: SOCKS
+---
+
+Połączenie przychodzące `socks` to serwer socks4, socks4a i socks5.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-in",
+
+  ... // Pola nasłuchiwania
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ]
+}
+```
+
+### Pola nasłuchiwania [#listen-fields]
+
+Szczegóły w sekcji [Pola nasłuchiwania](/configuration/shared/listen/).
+
+### Pola [#fields]
+
+#### users
+
+Użytkownicy SOCKS.
+
+Jeśli puste, uwierzytelnianie nie jest wymagane.

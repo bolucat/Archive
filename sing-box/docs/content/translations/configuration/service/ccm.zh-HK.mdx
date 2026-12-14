@@ -1,0 +1,133 @@
+---
+title: CCM
+---
+
+<Callout type="error" title="已在 sing-box 1.14.10 中移除">
+
+CCM 服務已在 sing-box 1.14.10 中移除。此類用法已無價值，請改用 ADE。該服務長期無法正常運作並存在風險。
+
+</Callout>
+
+CCM（Claude Code Multiplexer）服務是一項多工服務，讓你可以透過自訂權杖遙距存取本機的 Claude Code 訂閱。
+
+此服務會在本機處理與 Claude API 之間的 OAuth 認證，同時允許遙距的 Claude Code 透過 `ANTHROPIC_AUTH_TOKEN` 環境變數，使用 Auth Token 進行認證。
+
+### 結構
+
+```json
+{
+  "type": "ccm",
+
+  ... // 監聽欄位
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### 監聽欄位
+
+請參閱[監聽欄位](/configuration/shared/listen/)以了解詳情。
+
+### 欄位
+
+#### credential_path
+
+Claude Code OAuth 憑證檔案的路徑。
+
+若未指定，預設為：
+- 若已設定 `CLAUDE_CONFIG_DIR` 環境變數，則為 `$CLAUDE_CONFIG_DIR/.credentials.json`
+- 否則為 `~/.claude/.credentials.json`
+
+在 macOS 上，會先從系統鑰匙圈讀取憑證，無法使用時再改用檔案。
+
+重新整理後的權杖會自動寫回相同位置。
+
+#### usages_path
+
+用於儲存匯總 API 用量統計數據的檔案路徑。
+
+若未指定，則停用用量追蹤。
+
+啟用後，服務會追蹤並儲存全面的統計數據，包括：
+- 請求次數
+- 權杖用量（輸入、輸出、快取讀取、快取建立）
+- 根據 Claude API 定價計算的費用（美元）
+
+統計數據會按模型、上下文視窗（200k 標準版與 1M 進階版）分類；啟用認證時，亦可按用戶分類。
+
+統計數據檔案每分鐘自動儲存一次，服務關閉時亦會儲存。
+
+#### users
+
+用於權杖認證的授權用戶列表。
+
+若為空，則不需要認證。
+
+物件格式：
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+物件欄位：
+
+- `name`：用於追蹤的用戶名稱識別碼。
+- `token`：用於認證的 Bearer 權杖。Claude Code 會將 `ANTHROPIC_AUTH_TOKEN` 環境變數設為其權杖值以進行認證。
+
+#### headers
+
+傳送至 Claude API 的自訂 HTTP 標頭。
+
+這些標頭會覆寫任何同名的現有標頭。
+
+#### detour
+
+用於連線至 Claude API 的出站標籤。
+
+#### tls
+
+TLS 設定，請參閱 [TLS](/configuration/shared/tls/#入站)。
+
+### 範例
+
+#### 伺服器
+
+```json
+{
+  "services": [
+    {
+      "type": "ccm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./claude-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "ak-ccm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "ak-ccm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### 用戶端
+
+```bash
+export ANTHROPIC_BASE_URL="http://127.0.0.1:8080"
+export ANTHROPIC_AUTH_TOKEN="ak-ccm-hello-world"
+
+claude
+```

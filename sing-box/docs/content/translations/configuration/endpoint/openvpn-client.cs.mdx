@@ -1,0 +1,714 @@
+---
+title: Klient OpenVPN
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+<Callout type="info" title="Změny v sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+## Struktura [#structure]
+
+```json
+{
+  "type": "openvpn-client",
+  "tag": "ovpn-client",
+
+  "mode": "tls",
+  "server": "127.0.0.1",
+  "server_port": 1194,
+  "servers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1194,
+      "network": "udp"
+    }
+  ],
+  "remote_random": false,
+  "network": "udp",
+  "address": [],
+  "peer_address": "",
+  "peer_address_ipv6": "",
+  "topology": "",
+  "username": "",
+  "password": "",
+  "auth_retry": "none",
+  "static_challenge": "",
+  "static_challenge_echo": false,
+  "static_key": [],
+  "static_key_path": "",
+  "key_direction": "",
+  "tls": {
+    "server_name": "",
+    "server_name_type": "name",
+    "certificate": [],
+    "certificate_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": "",
+    "peer_fingerprint": [],
+    "crl_path": "",
+    "remote_certificate_ku": [],
+    "remote_certificate_eku": "",
+    "remote_certificate_tls": "",
+    "certificate_profile": "",
+    "ns_certificate_type": "",
+    "version_min": "1.2",
+    "version_max": "",
+    "cipher": "",
+    "groups": "",
+    "control_wrap": {
+      "type": "",
+      "key": [],
+      "key_path": "",
+      "direction": ""
+    }
+  },
+  "cipher": "",
+  "data_ciphers": [],
+  "data_ciphers_fallback": "",
+  "auth": "",
+  "mss_fix": 0,
+  "mss_fix_disabled": false,
+  "mss_fix_mode": "",
+  "fragment": 0,
+  "replay_window": 0,
+  "replay_window_time": "",
+  "compression": "",
+  "compression_lzo": "",
+  "allow_compression": "no",
+  "route_no_pull": false,
+  "pull_filters": [
+    {
+      "action": "ignore",
+      "text": "route "
+    }
+  ],
+  "routes": [],
+  "route_gateway": "",
+  "route_metric": 0,
+  "redirect_gateway": false,
+  "redirect_gateway_flags": [],
+  "redirect_private": false,
+  "block_ipv6": false,
+  "ping_interval": "",
+  "ping_restart": "",
+  "ping_restart_disabled": false,
+  "renegotiate_interval": "",
+  "renegotiate_disabled": false,
+  "renegotiate_bytes": 0,
+  "renegotiate_packets": 0,
+  "tls_timeout": "",
+  "handshake_window": "",
+  "explicit_exit_notify": 0,
+  "system": false,
+  "name": "",
+  "mtu": 1500,
+  "on_demand": false,
+
+  ... // Pole UDP NAT
+
+  ... // Pole vytáčení
+}
+```
+
+<Callout type="info">
+
+Závorky pole JSON `[]` lze vynechat, pokud obsah tvoří pouze jedna položka.
+
+</Callout>
+
+## Pole [#fields]
+
+### mode
+
+Režim relace OpenVPN, jedna z hodnot `tls` nebo `static_key`.
+
+Ve výchozím stavu se používá `tls`.
+
+`static_key` je zastaralý režim OpenVPN bez řídicího kanálu TLS a bez
+dopředného utajení (forward secrecy).
+
+### server
+
+Adresa serveru OpenVPN.
+
+Je vyžadováno buď `server`, nebo `servers`.
+
+Koliduje se `servers`.
+
+### server_port
+
+Port serveru OpenVPN.
+
+Vyžadováno, pokud je nastaveno `server`.
+
+### servers
+
+Seznam serverů OpenVPN.
+
+Klient zkouší servery v uvedeném pořadí a při selhání spojení přejde na další server.
+
+Je vyžadováno buď `server`, nebo `servers`.
+
+Koliduje se `server`.
+
+### servers.server
+
+**Povinné**
+
+Adresa serveru OpenVPN.
+
+### servers.server_port
+
+**Povinné**
+
+Port serveru OpenVPN.
+
+### servers.network
+
+Přenosová síť OpenVPN pro tento server, jedna z hodnot `udp` nebo `tcp`.
+
+Ve výchozím stavu se použije nejvyšší úroveň `network`.
+
+### remote_random
+
+Před připojením náhodně promíchá pořadí `servers`.
+
+Ve výchozím stavu je zakázáno.
+
+### network
+
+Výchozí přenosová síť OpenVPN, jedna z hodnot `udp` nebo `tcp`.
+
+Ve výchozím stavu se používá `udp`.
+
+Tato hodnota platí pro `server` a pro položky `servers` bez vlastního `network`.
+
+### address
+
+Místní IPv4 a IPv6 prefixy tunelu.
+
+V režimu `static_key` je vyžadována alespoň jedna adresa. V režimu TLS jsou tyto
+adresy volitelné a mohou být nahrazeny adresami staženými ze
+serveru.
+
+### peer_address
+
+IPv4 adresa protějšku tunelu a VPN brána.
+
+Vyžadováno, pokud je v režimu `static_key` nakonfigurována IPv4 hodnota `address`.
+
+### peer_address_ipv6
+
+IPv6 adresa protějšku tunelu a VPN brána.
+
+Vyžadováno, pokud je v režimu `static_key` nakonfigurována IPv6 hodnota `address`.
+
+### topology
+
+Topologie tunelu, jedna z hodnot `net30`, `p2p` nebo `subnet`.
+
+V režimu TLS se při prázdné hodnotě použije topologie stažená ze serveru.
+
+### username
+
+Uživatelské jméno pro ověřování OpenVPN jménem a heslem.
+
+Dostupné pouze v režimu TLS.
+
+### password
+
+Heslo pro ověřování OpenVPN jménem a heslem.
+
+### auth_retry
+
+Chování po selhání ověření jménem a heslem, jedna z hodnot `none`, `nointeract` nebo `interact`.
+
+Ve výchozím stavu se používá `none`, které považuje trvalé selhání ověření za konečné.
+
+`nointeract` a `interact` umožňují opakování pokusů o ověření.
+
+### static_challenge
+
+Text statické výzvy zobrazovaný při vyžádání ověřovací odpovědi.
+
+### static_challenge_echo
+
+Zobrazí odpověď na statickou výzvu jako prostý text.
+
+### static_key
+
+Obsah statického klíče OpenVPN.
+
+Vyžadováno v režimu `static_key`.
+
+Koliduje se `static_key_path`.
+
+### static_key_path
+
+Cesta ke statickému klíči OpenVPN.
+
+Vyžadováno v režimu `static_key`, pokud není nastaveno `static_key`.
+
+Koliduje se `static_key`.
+
+### key_direction
+
+Směr statického klíče, jedna z hodnot `server` nebo `client`.
+
+Pokud je prázdná, klíč se používá obousměrně. Dostupné pouze v režimu `static_key`.
+
+### tls
+
+Vyžadováno v režimu TLS.
+
+Konfigurace TLS řídicího kanálu OpenVPN.
+
+### tls.server_name
+
+Očekávaný název certifikátu serveru.
+
+Pokud je prázdný, ověření názvu certifikátu je zakázáno.
+
+### tls.server_name_type
+
+Pole certifikátu porovnávané pomocí `tls.server_name`, jedna z hodnot `subject`, `name` nebo `name-prefix`.
+
+Pokud je nastaveno `tls.server_name`, ve výchozím stavu se používá `name`.
+
+`subject` porovnává celý subjekt certifikátu, `name` porovnává přesný běžný název (common name) a `name-prefix` porovnává předponu běžného názvu.
+
+### tls.certificate
+
+Obsah důvěryhodného certifikátu CA.
+
+Je vyžadováno jedno z polí `tls.certificate`, `tls.certificate_path` nebo `tls.peer_fingerprint`.
+
+Koliduje s `tls.certificate_path`.
+
+### tls.certificate_path
+
+Cesta k důvěryhodnému certifikátu CA.
+
+Je vyžadováno jedno z polí `tls.certificate`, `tls.certificate_path` nebo `tls.peer_fingerprint`.
+
+Koliduje s `tls.certificate`.
+
+### tls.client_certificate
+
+Obsah klientského certifikátu.
+
+Koliduje s `tls.client_certificate_path`.
+
+### tls.client_certificate_path
+
+Cesta ke klientskému certifikátu.
+
+Koliduje s `tls.client_certificate`.
+
+### tls.client_key
+
+Obsah soukromého klíče klienta.
+
+Koliduje s `tls.client_key_path`.
+
+### tls.client_key_path
+
+Cesta k soukromému klíči klienta.
+
+Koliduje s `tls.client_key`.
+
+Klientský certifikát i klíč musí být buď oba nastaveny, nebo oba prázdné.
+
+### tls.peer_fingerprint
+
+Povolené otisky SHA-256 koncového (leaf) certifikátu serveru.
+
+Každý otisk musí obsahovat 64 malých hexadecimálních znaků bez oddělovačů.
+
+### tls.crl_path
+
+Cesta k seznamu zneplatněných certifikátů (CRL) ve formátu PEM nebo DER použitému k odmítnutí zneplatněných certifikátů serveru.
+
+Ve výchozím stavu je zakázáno.
+
+### tls.remote_certificate_ku
+
+Požadované masky použití klíče (key usage) certifikátu serveru zapsané jako hexadecimální hodnoty ve formátu `remote-cert-ku` OpenVPN.
+
+Certifikát musí obsahovat všechny bity alespoň z jedné nakonfigurované masky.
+
+Ve výchozím stavu je zakázáno.
+
+### tls.remote_certificate_eku
+
+Požadované rozšířené použití klíče (extended key usage) certifikátu serveru.
+
+Přijímány jsou názvy OpenSSL, identifikátory objektů (OID) a aliasy `server` a `client`.
+
+Při nastavení toto pole nahrazuje výchozí kontrolu `tls.remote_certificate_tls`.
+
+Koliduje s explicitně nakonfigurovaným `tls.remote_certificate_tls`.
+
+### tls.remote_certificate_tls
+
+Kontrola účelu certifikátu protějšku, jedna z hodnot `server`, `client` nebo `none`.
+
+Ve výchozím stavu se používá `server`.
+
+`none` kontrolu účelu certifikátu zakáže.
+
+Koliduje s `tls.remote_certificate_eku`.
+
+### tls.certificate_profile
+
+Profil certifikátu, jedna z hodnot `insecure`, `legacy`, `preferred` nebo `suiteb`.
+
+Ve výchozím stavu se používá `legacy`.
+
+`insecure` přijímá řetězce certifikátů podepsané pomocí MD5 a SHA-1 a menší starší
+klíče pro kompatibilitu s neměnitelnými protějšky. Používejte jej pouze tehdy, když protějšek nelze
+aktualizovat. `legacy` přijímá SHA-1, ale odmítá podpisy MD5; `preferred`
+vyžaduje silnější podpisy a klíče.
+
+Při volbě `suiteb` se seznam šifer TLS 1.2 ve výchozím stavu nastaví na sady Suite B ECDHE-ECDSA AES-GCM, pokud je `tls.cipher` prázdné, a skupiny TLS se ve výchozím stavu nastaví na `secp256r1` a `secp384r1`, pokud je `tls.groups` prázdné.
+
+### tls.ns_certificate_type
+
+Zastaralá kontrola typu certifikátu Netscape, jedna z hodnot `server` nebo `client`.
+
+Ve výchozím stavu zakázáno. Upřednostněte `tls.remote_certificate_tls`.
+
+### tls.version_min
+
+Minimální verze TLS, jedna z hodnot `1.0`, `1.1`, `1.2` nebo `1.3`.
+
+Ve výchozím stavu se používá `1.2`.
+
+### tls.version_max
+
+Maximální verze TLS, jedna z hodnot `1.0`, `1.1`, `1.2` nebo `1.3`.
+
+Ve výchozím stavu se používá nejvyšší podporovaná verze.
+
+Hodnota nesmí být nižší než `tls.version_min`.
+
+### tls.cipher
+
+Dvojtečkou oddělené názvy šifrovacích sad OpenSSL nebo IANA povolené pro TLS 1.2 a starší, například `ECDHE-ECDSA-AES256-GCM-SHA384` nebo `TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384`. Pořadí v seznamu se ignoruje.
+
+Pokud je prázdné, použijí se výchozí šifrovací sady TLS.
+
+### tls.groups
+
+Dvojtečkou oddělené skupiny pro výměnu klíčů TLS. Pořadí v seznamu se ignoruje.
+
+Podporované skupiny jsou `X25519`, `X25519MLKEM768`, `secp256r1`, `secp384r1` a `secp521r1`, včetně jejich běžných aliasů OpenSSL a NIST. Na velikosti písmen nezáleží.
+
+Pokud je prázdné, použijí se výchozí skupiny TLS.
+
+### tls.control_wrap
+
+Obalení řídicího kanálu OpenVPN.
+
+Ekvivalent voleb OpenVPN `tls-auth`, `tls-crypt` a `tls-crypt-v2`.
+
+Zakázáno, pokud je prázdné.
+
+### tls.control_wrap.type
+
+Typ obalení řídicího kanálu, jedna z hodnot `tls_auth`, `tls_crypt` nebo `tls_crypt_v2`.
+
+### tls.control_wrap.key
+
+Obsah klíče obalení řídicího kanálu.
+
+Koliduje s `tls.control_wrap.key_path`.
+
+### tls.control_wrap.key_path
+
+Cesta ke klíči obalení řídicího kanálu.
+
+Koliduje s `tls.control_wrap.key`.
+
+### tls.control_wrap.direction
+
+Směr klíče `tls-auth`, jedna z hodnot `server` nebo `client`.
+
+Dostupné pouze tehdy, když `tls.control_wrap.type` je `tls_auth`. Pokud je prázdný, klíč se používá obousměrně.
+
+### cipher
+
+Šifra datového kanálu použitá v režimu `static_key`.
+
+Pokud je prázdná, použije se výchozí hodnota OpenVPN pro statický klíč `BF-CBC`. Šifry pro statický klíč zahrnují `BF-CBC`,
+`CAST5-CBC`, `DES-CBC`, `DES-EDE-CBC`, `DES-EDE3-CBC`, rodiny AES-CBC,
+ARIA-CBC a Camellia-CBC, `SEED-CBC`, `SM4-CBC` a `NONE`.
+
+Dostupné pouze v režimu `static_key`.
+
+### data_ciphers
+
+Povolené šifry datového kanálu OpenVPN.
+
+Dostupné pouze v režimu TLS.
+
+Ve výchozím stavu se používají `AES-256-GCM`, `AES-128-GCM` a `CHACHA20-POLY1305`.
+
+Rodina AES-GCM zahrnuje `AES-192-GCM`. Zachované šifry zahrnují varianty CBC,
+CFB a OFB pro AES, ARIA, Camellia, DES, Blowfish a CAST5, varianty CBC,
+CFB a OFB pro SEED a SM4 a `NONE`. CFB a OFB jsou dostupné pouze
+v režimu TLS.
+
+### data_ciphers_fallback
+
+Šifra datového kanálu pro protějšky, které nepodporují vyjednávání šifer.
+
+Ve výchozím stavu je zakázáno.
+
+Dostupné pouze v režimu TLS.
+
+### auth
+
+Ověřovací hash datového kanálu OpenVPN.
+
+Ve výchozím stavu se používá `SHA1`. Platí pouze pro ne-AEAD datové šifry a `tls_auth`.
+
+### mss_fix
+
+Maximální velikost UDP paketu OpenVPN použitá pro omezení (clamping) MSS u TCP spojení procházejících tunelem.
+
+Pokud je prázdné, použije se výchozí hodnota OpenVPN: `fragment`, pokud je nakonfigurováno,
+jinak `1492` pro výchozí MTU tunelu nebo nakonfigurované MTU tunelu.
+
+### mss_fix_disabled
+
+Zakáže omezování MSS, včetně výchozího omezení.
+
+Koliduje s `mss_fix` a `mss_fix_mode`.
+
+### mss_fix_mode
+
+Režim výpočtu MSS OpenVPN pro explicitně zadané `mss_fix`, jedna z hodnot `mtu` nebo `fixed`.
+
+Prázdná hodnota používá běžný výpočet OpenVPN zohledňující zapouzdření. `mtu` navíc zohledňuje vnější hlavičky IP a přenosu UDP/TCP. `fixed` považuje `mss_fix` za velikost vnitřního IPv4 paketu.
+
+Vyžaduje `mss_fix`.
+
+### fragment
+
+Maximální velikost UDP paketu OpenVPN použitá pro fragmentaci datového kanálu OpenVPN.
+
+Zakázáno při hodnotě `0`. Nenulová hodnota musí být alespoň `68`.
+
+Koliduje s přenosem TCP.
+
+### replay_window
+
+Velikost okna ochrany proti přehrání (replay window) datového kanálu UDP. Ve výchozím stavu se používá `64`. Maximum je `65536`.
+
+### replay_window_time
+
+Doba trvání okna ochrany proti přehrání datového kanálu UDP. Ve výchozím stavu se používá `15s` a maximum je `10m`.
+
+Hodnota musí být v celých sekundách.
+
+### compression
+
+Režim rámcování `compress` OpenVPN, jedna z hodnot `none`, `no`, `lz4`, `lz4-v2`, `stub`, `stub-v2`, `disabled` nebo `off`.
+
+Ve výchozím stavu je zakázáno.
+
+### compression_lzo
+
+Režim `comp-lzo` OpenVPN, jedna z hodnot `none`, `no`, `yes`, `adaptive`, `asym`, `disabled` nebo `off`.
+
+Ve výchozím stavu je zakázáno.
+
+### allow_compression
+
+Zásada pro kompresi předávanou serverem, jedna z hodnot `no`, `asym` nebo `yes`.
+
+Ve výchozím stavu se používá `no` a povoluje pouze stub rámcování komprese. `asym` přijímá komprimované pakety ze serveru, ale odchozí pakety nekomprimuje. `yes` je starší alias pro `asym`.
+
+Při nastavení na `no` koliduje s jinou než stub kompresí povolenou pomocí `compression` nebo `compression_lzo`.
+
+### route_no_pull
+
+Ignoruje trasy, nastavení DNS a DHCP, metriky tras, `redirect-gateway`,
+`redirect-private`, `block-ipv6` a `block-outside-dns` předané serverem.
+
+Ve výchozím stavu je zakázáno.
+
+### pull_filters
+
+Seřazené filtry pro volby předané serverem.
+
+Uplatní se první filtr, jehož `text` je předponou (s rozlišením velikosti písmen) celé předané volby. Volby neodpovídající žádnému filtru jsou přijaty.
+
+### pull_filters.action
+
+**Povinné**
+
+Akce filtru, jedna z hodnot `accept`, `ignore` nebo `reject`.
+
+`accept` volbu použije, `ignore` ji zahodí a `reject` ukončí spojení.
+
+### pull_filters.text
+
+**Povinné**
+
+Předpona (s rozlišením velikosti písmen) porovnávaná s názvem a hodnotou předané volby.
+
+Například `route ` odpovídá předaným volbám tras IPv4, aniž by odpovídalo `route-gateway`.
+
+### routes
+
+IPv4 a IPv6 prefixy upřednostňované směrováním sing-box pro tento koncový bod OpenVPN.
+
+Tyto trasy se používají navíc k trasám přijatým ze serveru.
+
+### route_gateway
+
+IPv4 brána pro trasy vedoucí přes koncový bod OpenVPN.
+
+Pokud je prázdná, použije se VPN brána přijatá ze serveru.
+
+### route_metric
+
+Výchozí metrika pro trasy vedoucí přes koncový bod OpenVPN.
+
+Při hodnotě `0` se použije výchozí hodnota platformy.
+
+### redirect_gateway
+
+Upřednostní koncový bod OpenVPN pro všechny cíle IPv4 ve směrování sing-box.
+
+Ve výchozím stavu je zakázáno.
+
+### redirect_gateway_flags
+
+Příznaky `redirect-gateway` OpenVPN.
+
+`!ipv4` zakáže upřednostnění IPv4, `def1` jej reprezentuje dvěma prefixy `/1`
+a `ipv6` rovněž upřednostní specifické prefixy IPv6.
+`local`, `autolocal`, `bypass-dhcp` a `bypass-dns` nemají žádný účinek.
+`block-local` není podporováno.
+
+Ve výchozím stavu je prázdné.
+
+### redirect_private
+
+Přijme `redirect_gateway_flags` bez přidání preference výchozí trasy.
+
+Ve výchozím stavu je zakázáno.
+
+### block_ipv6
+
+Odmítne provoz IPv6 lokálně namísto jeho odesílání přes VPN.
+
+Ve výchozím stavu je zakázáno.
+
+### ping_interval
+
+Interval, po kterém klient odešle ping v datovém kanálu, pokud serveru nebyl odeslán žádný paket.
+
+Hodnota `ping` OpenVPN předaná serverem tuto hodnotu přepíše.
+
+Hodnota musí být v celých sekundách.
+
+Ve výchozím stavu je zakázáno.
+
+### ping_restart
+
+Doba bez přijatého paketu, po které se klient znovu připojí k serveru.
+
+Hodnota `ping-restart` OpenVPN předaná serverem tuto hodnotu přepíše.
+
+Hodnota musí být v celých sekundách.
+
+Pokud je prázdná, pro UDP spojení s povoleným pull se používá `120s`, dokud
+server nepředá jinou hodnotu. Pro TCP se žádný výchozí časový limit příjmu nepoužívá.
+
+### ping_restart_disabled
+
+Zakáže počáteční časový limit pull UDP `120s` a jakýkoli lokálně nakonfigurovaný časový limit ping restart.
+
+Koliduje s `ping_restart`.
+
+### renegotiate_interval
+
+Interval opětovného vyjednávání TLS OpenVPN.
+
+Pokud je prázdný, použije se výchozí hodnota OpenVPN `1h`.
+
+### renegotiate_disabled
+
+Zakáže časově řízené opětovné vyjednávání TLS, včetně výchozího intervalu.
+
+Koliduje s `renegotiate_interval`.
+
+### renegotiate_bytes
+
+Znovu vyjedná klíče datového kanálu po přenosu tohoto počtu bajtů. `0` používá výchozí hodnotu OpenVPN závislou na šifře.
+
+### renegotiate_packets
+
+Znovu vyjedná klíče datového kanálu po přenosu tohoto počtu paketů. `0` používá výchozí hodnotu OpenVPN závislou na šifře.
+
+### tls_timeout
+
+Počáteční časový limit opakovaného odeslání pro řídicí pakety TLS. Pokud je prázdný, použije se výchozí hodnota OpenVPN `2s`.
+
+### handshake_window
+
+Maximální doba povolená pro počáteční TLS handshake a každé opětovné vyjednávání. Pokud je prázdná, použije se výchozí hodnota OpenVPN `1m`.
+
+### explicit_exit_notify
+
+Počet oznámení o ukončení OpenVPN odeslaných při zavírání spojení UDP.
+
+Oznámení jsou odesílána s rozestupem jedné sekundy. Zakázáno při hodnotě `0`.
+
+### system
+
+Použije systémové rozhraní.
+
+Vyžaduje oprávnění a nesmí kolidovat s existujícími systémovými rozhraními.
+
+Pokud je zakázáno, sing-box používá interní síťový zásobník.
+
+### name
+
+Vlastní název rozhraní pro systémové rozhraní.
+
+Ve výchozím stavu se používá automaticky vygenerovaný název rozhraní `ovpn`.
+
+### mtu
+
+MTU rozhraní OpenVPN.
+
+Pokud je prázdné, používá se `1500`, dokud není přijato MTU předané serverem.
+
+### on_demand
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Umožňuje v případě potřeby koncový bod odpojit.
+
+## Pole UDP NAT [#udp-nat-fields]
+
+Podrobnosti viz [Pole UDP NAT](/configuration/shared/udp-nat/).
+
+## Pole vytáčení [#dial-fields]
+
+Podrobnosti viz [Pole vytáčení](/configuration/shared/dial/).
+
+## Interaktivní ověřování [#interactive-authentication]
+
+K ověření a správě koncového bodu použijte `Nástroje` > `Koncové body` v panelu sing-box nebo v jakémkoli grafickém klientu sing-box.

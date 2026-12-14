@@ -1,0 +1,60 @@
+---
+title: सोर्स फ़ॉर्मैट
+---
+
+<Callout type="info" title="sing-box 1.14.0 में बदलाव">
+
+➕ वर्शन `5`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 में बदलाव">
+
+➕ वर्शन `4`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 में बदलाव">
+
+➕ वर्शन `3`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 में बदलाव">
+
+➕ वर्शन `2`
+
+</Callout>
+
+### संरचना [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### कंपाइल करें [#compile]
+
+सोर्स को बाइनरी रूल-सेट में कंपाइल करने के लिए `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json` इस्तेमाल करें।
+
+### फ़ील्ड [#fields]
+
+#### version
+
+**ज़रूरी**
+
+रूल-सेट का वर्शन।
+
+* 1: sing-box 1.8.0: शुरुआती रूल-सेट वर्शन।
+* 2: sing-box 1.10.0: बाइनरी रूल-सेट में `domain_suffix` नियमों का मेमोरी उपयोग अनुकूलित किया गया।
+* 3: sing-box 1.11.0: `network_type`, `network_is_expensive` और `network_is_constrained` नियम आइटम जोड़े गए।
+* 4: sing-box 1.13.0: `network_interface_address` और `default_interface_address` नियम आइटम जोड़े गए।
+* 5: sing-box 1.14.0: `package_name_regex` नियम आइटम जोड़ा गया।
+
+#### rules
+
+**ज़रूरी**
+
+[हेडलेस नियम](/configuration/rule-set/headless-rule/) की सूची।

@@ -1,0 +1,118 @@
+---
+title: Shadowsocks
+---
+
+Shadowsocks ialah protokol proksi buatan China yang paling terkenal.
+Ia wujud dalam beberapa versi, tetapi hanya sifer AEAD 2022
+melalui TCP dengan pemultipleksan yang disyorkan.
+
+| Sifer          | Spesifikasi                                                | Kukuh secara kriptografi | Tahan pengesanan pasif | Tahan probe aktif |
+|----------------|------------------------------------------------------------|-------------------------|---------------------------|-----------------------|
+| Sifer Strim  | [shadowsocks.org](https://shadowsocks.org/doc/stream.html) | ⚠️        | ⚠️          | ⚠️      |
+| AEAD           | [shadowsocks.org](https://shadowsocks.org/doc/aead.html)   | ✅        | ⚠️          | ⚠️      |
+| AEAD 2022      | [shadowsocks.org](https://shadowsocks.org/doc/sip022.html) | ✅        | ✅          | ❓       |
+
+(Kami sangat mengesyorkan penggunaan pemultipleksan untuk menghantar trafik UDP melalui TCP, kerana
+jika tidak, ia terdedah kepada pengesanan pasif.)
+
+## Penjana Kata Laluan
+
+<PasswordGenerator dual={true} />
+
+## Contoh Pelayan
+
+<Tabs items={["Pengguna tunggal", "Berbilang pengguna"]}>
+<Tab value="Pengguna tunggal">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Berbilang pengguna">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>",
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<user_password>"
+        }
+      ],
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Contoh Klien
+
+<Tabs items={["Pengguna tunggal", "Berbilang pengguna"]}>
+<Tab value="Pengguna tunggal">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Berbilang pengguna">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>:<user_password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

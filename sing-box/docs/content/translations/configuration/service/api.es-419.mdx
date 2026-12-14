@@ -1,0 +1,103 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="Desde sing-box 1.14.0" />
+
+El servicio sing-box API es un servidor gRPC para observar y controlar la instancia de sing-box en ejecución.
+
+Se puede acceder desde los [clientes gráficos de sing-box](/clients/) para iOS, macOS y
+Android (mediante la función de control remoto), o desde el
+[panel de sing-box](https://github.com/SagerNet/sing-box-dashboard).
+
+El servidor también acepta solicitudes [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md).
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // Campos de escucha
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // o {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### Campos de escucha [#listen-fields]
+
+Consulta [Campos de escucha](/configuration/shared/listen/) para obtener más detalles.
+
+### Campos [#fields]
+
+#### secret
+
+Secreto de la API.
+
+Los clientes se autentican con el encabezado estándar de metadatos gRPC `authorization: Bearer <secret>`.
+
+Si está vacío, la autenticación se deshabilita.
+
+#### access_control_allow_origin
+
+Orígenes permitidos por CORS; si está vacío, se usa `*`.
+
+#### access_control_allow_private_network
+
+Permite el acceso desde redes privadas.
+
+#### dashboard
+
+Panel web descargado y servido a través del listener de la API en `/dashboard/`; el resto de las solicitudes del
+navegador se redirigen allí.
+
+<Callout type="info">
+
+El objeto puede reemplazarse por un valor booleano (equivalente a `{ "enabled": <bool> }`),
+o por una cadena de ruta (equivalente a `{ "enabled": true, "path": "<string>" }`).
+
+</Callout>
+
+##### enabled
+
+Habilita el panel.
+
+##### path
+
+Directorio donde se almacenan los archivos del panel.
+
+De forma predeterminada se usa `dashboard` en el directorio de trabajo.
+
+Si el directorio contiene archivos no descargados por sing-box, se sirven tal cual.
+
+##### download_url
+
+URL de descarga del archivo comprimido (zip) del panel.
+
+De forma predeterminada se usa `https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip`.
+
+##### http_client
+
+Cliente HTTP utilizado para descargar el panel.
+
+Consulta [Campos de cliente HTTP](/configuration/shared/http-client/) para obtener más detalles.
+
+##### update_interval
+
+Intervalo de actualización del panel.
+
+Se usa `1d` de forma predeterminada.
+
+#### tls
+
+Configuración TLS; consulta [TLS](/configuration/shared/tls/#inbound).

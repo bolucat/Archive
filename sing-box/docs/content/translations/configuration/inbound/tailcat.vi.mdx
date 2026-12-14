@@ -1,0 +1,100 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="Kể từ sing-box 1.15.0" />
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-in",
+
+  "private_key": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "name": "",
+      "public_key": ""
+    }
+  ],
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Trường Dial
+}
+```
+
+### Các trường [#fields]
+
+#### private_key
+
+**Bắt buộc**
+
+Khóa riêng tư.
+
+Tạo bằng `sing-box generate tailcat-keypair`.
+
+#### pre_shared_key
+
+Khóa chia sẻ trước.
+
+#### users
+
+Người dùng Tailcat.
+
+Ứng dụng khách không được xác minh nếu để trống.
+
+Để sử dụng máy chủ DERP có xác minh ứng dụng khách, hãy đặt `verify_client_inbound` hoặc `verify_client_key` trong
+[dịch vụ DERP](/configuration/service/derp/#verify_client_inbound), và ứng dụng khách phải dùng
+khóa riêng tư cố định.
+
+#### users.public_key
+
+**Bắt buộc**
+
+Khóa công khai của ứng dụng khách.
+
+#### derp_map_url
+
+URL của [bản đồ DERP](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap).
+
+Mặc định sử dụng `https://tailcat.dev/derpmap.json`.
+
+#### derp_region
+
+ID vùng DERP trong bản đồ DERP.
+
+Xung đột với `derp_servers`.
+
+#### derp_servers
+
+Các máy chủ DERP tùy chỉnh theo định dạng [DERPNode](https://pkg.go.dev/tailscale.com/tailcfg#DERPNode), với
+tên trường dạng snake_case.
+
+Xung đột với `derp_map_url` và `derp_region`.
+
+Đặt giá trị mảng thành một chuỗi `__HOST__` tương đương với việc cấu hình:
+
+```json
+{ "host": __HOST__ }
+```
+
+#### http_client
+
+Ứng dụng khách HTTP dùng để tải bản đồ DERP.
+
+Xem [Ứng dụng khách HTTP](/configuration/shared/http-client/) để biết chi tiết.
+
+### Trường Dial [#dial-fields]
+
+<Callout type="info">
+
+Trường Dial trong các inbound Tailcat chỉ kiểm soát cách kết nối tới máy chủ DERP và không ảnh hưởng đến các kết nối thực tế.
+
+</Callout>
+
+Xem [Trường Dial](/configuration/shared/dial/) để biết chi tiết.

@@ -1,0 +1,60 @@
+---
+title: ShadowTLS
+---
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "tls": {},
+
+  ... // Dial laukai
+}
+```
+
+### Laukai [#fields]
+
+#### server
+
+**Privaloma**
+
+Serverio adresas.
+
+#### server_port
+
+**Privaloma**
+
+Serverio prievadas.
+
+#### version
+
+ShadowTLS protokolo versija.
+
+| Reikšmė          | Protokolo versija                                                                       |
+|------------------|-----------------------------------------------------------------------------------------|
+| `1` (numatytoji) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2`              | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3`              | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+Nustatyti slaptažodį.
+
+Galima tik ShadowTLS v2/v3 protokole.
+
+#### tls
+
+**Privaloma**
+
+TLS konfigūracija; žr. [TLS](/configuration/shared/tls/#outbound).
+
+### Dial laukai [#dial-fields]
+
+Išsamiau žr. [Dial laukai](/configuration/shared/dial/).

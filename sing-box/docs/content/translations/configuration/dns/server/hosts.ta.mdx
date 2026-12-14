@@ -1,0 +1,130 @@
+---
+title: Hosts
+---
+
+### கட்டமைப்பு
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "hosts",
+        "tag": "",
+
+        "path": [],
+        "predefined": {}
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+உள்ளடக்கம் ஒரே ஒரு உருப்படியாக இருக்கும்போது JSON Array [] குறியை நீங்கள் புறக்கணிக்கலாம்
+
+</Callout>
+
+### புலங்கள்
+
+#### path
+
+hosts கோப்புகளுக்கான பாதைகளின் பட்டியல்.
+
+இயல்பாக `/etc/hosts` பயன்படுத்தப்படுகிறது.
+
+Windows இல் இயல்பாக `C:\Windows\System32\Drivers\etc\hosts` பயன்படுத்தப்படுகிறது.
+
+எடுத்துக்காட்டு:
+
+```json
+{
+  // "path": "/etc/hosts"
+  
+  "path": [
+    "/etc/hosts",
+    "$HOME/.hosts"
+  ]
+}
+```
+
+#### predefined
+
+முன்வரையறுக்கப்பட்ட hosts.
+
+எடுத்துக்காட்டு:
+
+```json
+{
+  "predefined": {
+    "www.google.com": "127.0.0.1",
+    "localhost": [
+      "127.0.0.1",
+      "::1"
+    ]
+  }
+}
+```
+
+### எடுத்துக்காட்டுகள்
+
+<Tabs items={["கிடைத்தால் hosts ஐப் பயன்படுத்து"]}>
+<Tab value="கிடைத்தால் hosts ஐப் பயன்படுத்து">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        ...
+      },
+      {
+        "type": "hosts",
+        "tag": "hosts"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "hosts",
+        "action": "route",
+        "server": "hosts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        ...
+      },
+      {
+        "type": "hosts",
+        "tag": "hosts"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "hosts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>

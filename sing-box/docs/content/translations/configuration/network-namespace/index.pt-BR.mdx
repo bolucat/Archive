@@ -1,0 +1,43 @@
+---
+title: Namespace de Rede
+---
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+<Callout type="info">
+
+Compatível apenas com Linux.
+
+</Callout>
+
+Os namespaces de rede permitem que entradas e saídas sejam executadas dentro de um namespace de rede Linux separado,
+referenciado por tag a partir de [tun](/configuration/inbound/tun/#netns),
+[Campos de escuta](/configuration/shared/listen/#netns) e [Campos de discagem](/configuration/shared/dial/#netns).
+
+### Estrutura [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+Tipo do namespace de rede; `default` é usado por padrão.
+
+| Tipo      | Formato                                                      |
+|-----------|--------------------------------------------------------------|
+| `default` | [Padrão](/configuration/network-namespace/default/)          |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/)         |
+
+#### tag
+
+**Obrigatório**
+
+A tag do namespace de rede.

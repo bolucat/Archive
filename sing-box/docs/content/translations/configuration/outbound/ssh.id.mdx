@@ -1,0 +1,104 @@
+---
+title: SSH
+---
+
+<Callout type="info" title="Perubahan di sing-box 1.14.0">
+
+- ➕ [cipher](#cipher)
+- ➕ [mac](#mac)
+- ➕ [kex_algorithm](#kex_algorithm)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "ssh",
+  "tag": "ssh-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 22,
+  "user": "root",
+  "password": "admin",
+  "private_key": "",
+  "private_key_path": "$HOME/.ssh/id_rsa",
+  "private_key_passphrase": "",
+  "host_key": [
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdH..."
+  ],
+  "host_key_algorithms": [],
+  "client_version": "SSH-2.0-OpenSSH_7.4p1",
+  "cipher": [],
+  "mac": [],
+  "kex_algorithm": [],
+
+  ... // Field Dial
+}
+```
+
+### Field [#fields]
+
+#### server
+
+**Wajib**
+
+Alamat server.
+
+#### server_port
+
+Port server. `22` akan digunakan jika kosong.
+
+#### user
+
+Pengguna SSH; `root` akan digunakan jika kosong.
+
+#### password
+
+Kata sandi.
+
+#### private_key
+
+Kunci privat.
+
+#### private_key_path
+
+Jalur kunci privat.
+
+#### private_key_passphrase
+
+Frasa sandi kunci privat.
+
+#### host_key
+
+Kunci host. Menerima apa pun jika kosong.
+
+#### host_key_algorithms
+
+Algoritma kunci host.
+
+#### client_version
+
+Versi klien. Versi acak akan digunakan jika kosong.
+
+#### cipher
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Cipher yang diizinkan. Nilai default digunakan jika kosong.
+
+#### mac
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Algoritma MAC yang diizinkan. Nilai default digunakan jika kosong.
+
+#### kex_algorithm
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Algoritma pertukaran kunci yang diizinkan. Nilai default digunakan jika kosong.
+
+### Field Dial [#dial-fields]
+
+Lihat [Field Dial](/configuration/shared/dial/) untuk detailnya.

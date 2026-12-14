@@ -1,0 +1,127 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 4,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "obfs_mode": "",
+  "obfs_host": "",
+
+  ... // حقول الاتصال
+}
+```
+
+### هيكل الإصدار 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 6,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "mode": "",
+
+  ... // حقول الاتصال
+}
+```
+
+### الحقول [#fields]
+
+#### server
+
+**مطلوب**
+
+عنوان الخادم.
+
+#### server_port
+
+**مطلوب**
+
+منفذ الخادم.
+
+#### version
+
+**مطلوب**
+
+إصدار بروتوكول Snell، أحد `4` `6`.
+
+يدعم الإصدار `4` تشويش HTTP ‏(`obfs_mode` / `obfs_host`)؛ ويستبدله الإصدار `6`
+بتشكيل حركة المرور (`mode`) ويتطلب `psk` بطول من 12 إلى 255
+بايت.
+
+<Callout type="info">
+
+نظرًا لأننا لا ندعم عمدًا وضع وكيل QUIC في Snell v5، فإن بروتوكول النقل في v5
+مطابق فعليًا لـ v4، لذا لا يتم توفير خادم v4 أو عميل v5 منفصل.
+
+</Callout>
+
+#### psk
+
+**مطلوب**
+
+المفتاح المشترك مسبقًا.
+
+#### userkey
+
+مفتاح المستخدم، ويُستخدم للمصادقة مع خادم متعدد المستخدمين.
+
+#### reuse
+
+تفعيل إعادة استخدام الاتصال (أمر `CONNECT` في Snell v2).
+
+#### network
+
+الشبكة المُمكَّنة
+
+أحد `tcp` `udp`.
+
+كلاهما مُمكَّن افتراضيًا.
+
+#### obfs_mode
+
+**الإصدار 4 فقط**
+
+وضع تشويش HTTP، أحد `none` `http`.
+
+يُستخدم `none` افتراضيًا.
+
+#### obfs_host
+
+**الإصدار 4 فقط**
+
+ترويسة HTTP ‏`Host` المُرسلة عندما تكون قيمة `obfs_mode` هي `http`.
+
+يُستخدم `bing.com` افتراضيًا.
+
+#### mode
+
+**الإصدار 6 فقط**
+
+وضع تشكيل حركة المرور، أحد `default` `unshaped` `unsafe-raw`.
+
+يُستخدم `default` افتراضيًا.
+
+### حقول الاتصال [#dial-fields]
+
+راجع [حقول الاتصال](/configuration/shared/dial/) للتفاصيل.

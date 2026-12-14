@@ -1,0 +1,52 @@
+---
+title: Direct
+---
+
+<Callout type="info" title="Wijzigingen in sing-box 1.11.0">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+De `direct`-outbound verstuurt verzoeken rechtstreeks.
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // Verbindingsvelden
+}
+```
+
+### Velden [#fields]
+
+#### override_address
+
+<Callout type="error" title="Verouderd in sing-box 1.11.0">
+
+Velden voor het overschrijven van de bestemming zijn verouderd in sing-box 1.11.0 en worden verwijderd in sing-box 1.13.0. Zie [Migratie](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Overschrijf het bestemmingsadres van de verbinding.
+
+#### override_port
+
+<Callout type="error" title="Verouderd in sing-box 1.11.0">
+
+Velden voor het overschrijven van de bestemming zijn verouderd in sing-box 1.11.0 en worden verwijderd in sing-box 1.13.0. Zie [Migratie](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Overschrijf de bestemmingspoort van de verbinding.
+
+### Verbindingsvelden [#dial-fields]
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor meer informatie.

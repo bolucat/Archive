@@ -1,0 +1,276 @@
+---
+title: IKEv2 ਸਰਵਰ
+---
+
+<Callout type="info" title="sing-box 1.15.0 ਤੋਂ" />
+
+`ikev2-server` ਐਂਡਪੁਆਇੰਟ ਇੱਕ IKEv2/IPsec ([RFC 7296](https://datatracker.ietf.org/doc/html/rfc7296)) ਸਰਵਰ ਹੈ।
+
+## ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "type": "ikev2-server",
+  "tag": "ikev2-server",
+
+  ... // ਲਿਸਨ ਫ਼ੀਲਡ
+
+  "nat_traversal_port": 4500,
+  "tcp_encapsulation": false,
+  "tcp_port": 4500,
+  "local_id": "",
+  "certificate": [],
+  "certificate_path": "",
+  "key": [],
+  "key_path": "",
+  "certificate_provider": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "eap_tls": {
+    "client_certificate": [],
+    "client_certificate_path": ""
+  },
+  "ike_proposals": [],
+  "esp_proposals": [],
+  "post_quantum": "",
+  "dpd_interval": "2m",
+  "ike_lifetime": "4h",
+  "child_lifetime": "2h",
+  "address": [],
+  "advertise_routes": [],
+  "dns": [],
+  "split_dns_domains": [],
+  "system": false,
+  "name": "",
+  "mtu": 0,
+
+  ... // UDP NAT ਫ਼ੀਲਡ
+}
+```
+
+## ਲਿਸਨ ਫ਼ੀਲਡ [#listen-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [ਲਿਸਨ ਫ਼ੀਲਡ](/configuration/shared/listen/) ਦੇਖੋ। `udp_timeout` ਹੇਠਾਂ ਦਿੱਤੇ [UDP NAT ਫ਼ੀਲਡ](#udp-nat-fields) ਦਾ ਹਿੱਸਾ ਹੈ।
+
+`listen_port` IKE ਲਈ UDP ਪੋਰਟ ਹੈ, ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `500`।
+
+ਮੂਲ IKEv2 ਕਲਾਇੰਟ, ਜਿਵੇਂ ਕਿ iOS, macOS ਅਤੇ Windows ਦੇ, ਸਿਰਫ਼ ਡਿਫ਼ੌਲਟ ਪੋਰਟਾਂ ਨਾਲ ਕਨੈਕਟ ਕਰਦੇ ਹਨ।
+
+<Callout type="info" title="Windows">
+
+ਜੇ Windows ਸਿਰਫ਼ 1024-ਬਿੱਟ MODP ਗਰੁੱਪ ਦਾ ਪ੍ਰਸਤਾਵ ਕਰਦਾ ਹੈ, ਤਾਂ ਇਹ ਡਿਫ਼ੌਲਟ ਸਰਵਰ ਪ੍ਰਸਤਾਵਾਂ ਨਾਲ ਕਨੈਕਟ ਨਹੀਂ ਕਰ ਸਕਦਾ।
+ਹੇਠ ਲਿਖੀ ਕਮਾਂਡ Windows ਨੂੰ ਵਧੇਰੇ ਮਜ਼ਬੂਤ ਗਰੁੱਪ ਵਰਤਣ ਲਈ ਸੰਰਚਿਤ ਕਰਦੀ ਹੈ।
+
+```powershell
+Set-VpnConnectionIPsecConfiguration -ConnectionName <name> -AuthenticationTransformConstants GCMAES256 -CipherTransformConstants GCMAES256 -EncryptionMethod AES256 -IntegrityCheckMethod SHA256 -DHGroup Group14 -PfsGroup None -Force
+```
+
+</Callout>
+
+## ਫ਼ੀਲਡ [#fields]
+
+### nat_traversal_port
+
+NAT ਟਰੈਵਰਸਲ ([RFC 3948](https://datatracker.ietf.org/doc/html/rfc3948)) ਲਈ UDP ਪੋਰਟ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `4500` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+ਜੇ `listen_port` ਦੇ ਬਰਾਬਰ ਹੋਵੇ, ਤਾਂ ਸਿਰਫ਼ ਉਹੀ ਪੋਰਟ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ ਅਤੇ ਕਲਾਇੰਟਾਂ ਨੂੰ ਪਹਿਲੇ ਸੁਨੇਹੇ ਤੋਂ NAT ਟਰੈਵਰਸਲ ਫ਼ਰੇਮਿੰਗ ਵਰਤਣੀ ਲਾਜ਼ਮੀ ਹੈ।
+
+### tcp_encapsulation
+
+TCP ([RFC 9329](https://datatracker.ietf.org/doc/html/rfc9329)) ਰਾਹੀਂ ਵੀ ਕਨੈਕਸ਼ਨ ਸਵੀਕਾਰ ਕਰੋ।
+
+### tcp_port
+
+`tcp_encapsulation` ਲਈ TCP ਪੋਰਟ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `4500` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+### local_id
+
+ਸਰਵਰ ਦੀ IKE ਪਛਾਣ, ਫ਼ਾਰਮੈਟ ਲਈ IKEv2 ਕਲਾਇੰਟ ਦਾ [local_id](/configuration/endpoint/ikev2-client/#local_id) ਦੇਖੋ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਸਰਟੀਫ਼ਿਕੇਟ ਪਛਾਣ ਵਰਤੀ ਜਾਂਦੀ ਹੈ।
+
+ਸਰਟੀਫ਼ਿਕੇਟ ਤੋਂ ਬਿਨਾਂ, ਉਹ ਲੋਕਲ ਪਤਾ ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ ਜਿਸ ਨਾਲ ਕਲਾਇੰਟ ਕਨੈਕਟ ਕਰਦਾ ਹੈ।
+
+ਸਰਟੀਫ਼ਿਕੇਟ ਨਾਲ, ਇਸ ਨੂੰ ਸਰਟੀਫ਼ਿਕੇਟ ਨਾਲ ਮੇਲ ਖਾਣਾ ਲਾਜ਼ਮੀ ਹੈ।
+
+ਜਿਹੜੇ ਕਲਾਇੰਟ ਰਿਮੋਟ ਪਛਾਣ ਨਿਰਧਾਰਤ ਕਰਦੇ ਹਨ ਉਹਨਾਂ ਨੂੰ ਇਹ ਮੁੱਲ ਵਰਤਣਾ ਲਾਜ਼ਮੀ ਹੈ।
+
+### certificate
+
+PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ ਸਰਵਰ ਸਰਟੀਫ਼ਿਕੇਟ ਚੇਨ ਲਾਈਨ ਐਰੇ।
+
+### certificate_path
+
+PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ ਸਰਵਰ ਸਰਟੀਫ਼ਿਕੇਟ ਚੇਨ ਦਾ ਪਾਥ।
+
+### key
+
+PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ ਸਰਵਰ ਪ੍ਰਾਈਵੇਟ ਕੁੰਜੀ ਲਾਈਨ ਐਰੇ।
+
+### key_path
+
+PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ ਸਰਵਰ ਪ੍ਰਾਈਵੇਟ ਕੁੰਜੀ ਦਾ ਪਾਥ।
+
+### certificate_provider
+
+ਇੱਕ ਸਟ੍ਰਿੰਗ ਜਾਂ ਆਬਜੈਕਟ।
+
+ਜਦੋਂ ਸਟ੍ਰਿੰਗ ਹੋਵੇ, ਤਾਂ ਸਾਂਝੇ [ਸਰਟੀਫ਼ਿਕੇਟ ਪ੍ਰਦਾਤਾ](/configuration/shared/certificate-provider/) ਦਾ ਟੈਗ।
+
+ਜਦੋਂ ਆਬਜੈਕਟ ਹੋਵੇ, ਤਾਂ ਇੱਕ ਇਨਲਾਈਨ ਸਰਟੀਫ਼ਿਕੇਟ ਪ੍ਰਦਾਤਾ। ਉਪਲਬਧ ਕਿਸਮਾਂ ਅਤੇ ਫ਼ੀਲਡਾਂ ਲਈ [ਸਰਟੀਫ਼ਿਕੇਟ ਪ੍ਰਦਾਤਾ](/configuration/shared/certificate-provider/) ਦੇਖੋ।
+
+`certificate`, `certificate_path`, `key` ਅਤੇ `key_path` ਨਾਲ ਟਕਰਾਅ।
+
+ਸਰਟੀਫ਼ਿਕੇਟ ਦੀ ਬੇਨਤੀ ਕਲਾਇੰਟ ਵੱਲੋਂ ਬੇਨਤੀ ਕੀਤੀ ਗਈ ਡੋਮੇਨ ਨਾਮ ਪਛਾਣ (ਇਸ ਦਾ `remote_id`) ਨੂੰ ਸਰਵਰ ਨਾਮ ਵਜੋਂ ਵਰਤ ਕੇ ਕੀਤੀ ਜਾਂਦੀ ਹੈ।
+ਜਦੋਂ ਕਲਾਇੰਟ ਕੋਈ ਪਛਾਣ ਜਾਂ ਗ਼ੈਰ-ਡੋਮੇਨ ਪਛਾਣ ਦੀ ਬੇਨਤੀ ਨਹੀਂ ਕਰਦਾ, ਤਾਂ ਸਰਵਰ ਨਾਮ ਖਾਲੀ ਹੁੰਦਾ ਹੈ,
+ਇਸ ਲਈ ਪ੍ਰਦਾਤਾ ਨੂੰ ਇਸ ਤੋਂ ਬਿਨਾਂ ਸਰਟੀਫ਼ਿਕੇਟ ਦੇਣਾ ਲਾਜ਼ਮੀ ਹੈ, ਉਦਾਹਰਨ ਲਈ ACME ਪ੍ਰਦਾਤਾ ਦਾ [default_server_name](/configuration/shared/certificate-provider/acme/#default_server_name)।
+
+### pre_shared_key
+
+ਇਸ ਪ੍ਰੀ-ਸ਼ੇਅਰਡ ਕੁੰਜੀ ਨਾਲ ਪ੍ਰਮਾਣਿਤ ਕਲਾਇੰਟ ਸਵੀਕਾਰ ਕਰੋ।
+
+`pre_shared_key`, `users`, `client_certificate` ਜਾਂ `client_certificate_path` ਅਤੇ `eap_tls` ਵਿੱਚੋਂ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਸੈੱਟ ਹੋਣਾ ਲਾਜ਼ਮੀ ਹੈ।
+
+### users
+
+EAP-MSCHAPv2 ਵਰਤੋਂਕਾਰ ਸਵੀਕਾਰ ਕਰੋ।
+
+ਸਰਵਰ ਸਰਟੀਫ਼ਿਕੇਟ ਦੀ ਲੋੜ ਹੈ।
+
+### users.address
+
+ਵਰਤੋਂਕਾਰ ਲਈ ਰਾਖਵੇਂ, [address](#address) ਦੇ ਅੰਦਰਲੇ IP ਪ੍ਰੀਫਿਕਸਾਂ ਦੀ ਸੂਚੀ।
+
+### client_certificate
+
+ਕਲਾਇੰਟ ਸਰਟੀਫ਼ਿਕੇਟਾਂ ਦੀ ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ ਭਰੋਸੇਯੋਗ CA ਸਰਟੀਫ਼ਿਕੇਟ ਲਾਈਨ ਐਰੇ।
+
+IKEv2 ਸਰਟੀਫ਼ਿਕੇਟ ਪ੍ਰਮਾਣੀਕਰਨ ਨਾਲ ਪ੍ਰਮਾਣਿਤ ਕਲਾਇੰਟ ਸਵੀਕਾਰ ਕਰੋ।
+
+ਸਰਵਰ ਸਰਟੀਫ਼ਿਕੇਟ ਦੀ ਲੋੜ ਹੈ।
+
+### client_certificate_path
+
+ਕਲਾਇੰਟ ਸਰਟੀਫ਼ਿਕੇਟਾਂ ਦੀ ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ ਭਰੋਸੇਯੋਗ CA ਸਰਟੀਫ਼ਿਕੇਟਾਂ ਦਾ ਪਾਥ।
+
+### eap_tls
+
+EAP-TLS ਨਾਲ ਪ੍ਰਮਾਣਿਤ ਕਲਾਇੰਟ ਸਵੀਕਾਰ ਕਰੋ।
+
+ਸਰਵਰ ਸਰਟੀਫ਼ਿਕੇਟ ਨੂੰ ਅੰਦਰੂਨੀ TLS ਸਰਵਰ ਸਰਟੀਫ਼ਿਕੇਟ ਵਜੋਂ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+EAP-TLS ਕਲਾਇੰਟ ਸਰਟੀਫ਼ਿਕੇਟਾਂ ਦੀ ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ, `eap_tls.client_certificate` ਜਾਂ `eap_tls.client_certificate_path` ਸੈੱਟ ਕਰੋ।
+
+#### client_certificate
+
+ਕਲਾਇੰਟ ਸਰਟੀਫ਼ਿਕੇਟਾਂ ਦੀ ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ ਭਰੋਸੇਯੋਗ CA ਸਰਟੀਫ਼ਿਕੇਟ ਲਾਈਨ ਐਰੇ।
+
+#### client_certificate_path
+
+ਕਲਾਇੰਟ ਸਰਟੀਫ਼ਿਕੇਟਾਂ ਦੀ ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ ਭਰੋਸੇਯੋਗ CA ਸਰਟੀਫ਼ਿਕੇਟਾਂ ਦਾ ਪਾਥ।
+
+### ike_proposals
+
+strongSwan ਫ਼ਾਰਮੈਟ ਵਿੱਚ IKE SA ਪ੍ਰਸਤਾਵ।
+
+ਪੁਰਾਣੇ ਪੀਅਰਾਂ ਲਈ, IKE ਅਤੇ ESP ਪ੍ਰਸਤਾਵ `sha1` ਅਤੇ `modp1024` ਦਾ ਸਮਰਥਨ ਕਰਦੇ ਹਨ। IKE ਪ੍ਰਸਤਾਵ `prfsha1` ਦਾ ਵੀ ਸਮਰਥਨ ਕਰਦੇ ਹਨ। ਇਹ ਐਲਗੋਰਿਦਮ ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਅਸਮਰੱਥ ਹਨ।
+
+`post_quantum` ਨਾਲ ਪਰਸਪਰ ਵਿਰੋਧੀ।
+
+### esp_proposals
+
+strongSwan ਫ਼ਾਰਮੈਟ ਵਿੱਚ ESP (Child SA) ਪ੍ਰਸਤਾਵ। ਇਹਨਾਂ ਪ੍ਰਸਤਾਵਾਂ ਵਿੱਚ ਕੁੰਜੀ ਐਕਸਚੇਂਜ ਵਿਧੀਆਂ Child SA ਦੀ ਰੀਕੁੰਜੀ ਕਰਦੇ ਸਮੇਂ ਲਾਗੂ ਹੁੰਦੀਆਂ ਹਨ।
+
+### post_quantum
+
+IKE SA ([RFC 9370](https://datatracker.ietf.org/doc/html/rfc9370)) ਲਈ ਇੱਕ ਵਾਧੂ ਕੁੰਜੀ ਐਕਸਚੇਂਜ ਵਜੋਂ ML-KEM ਵਰਤੋ।
+
+| ਮੁੱਲ        | ਵਿਵਹਾਰ |
+|-------------|----------|
+| `preferred` | ਹਾਈਬ੍ਰਿਡ ਕੁੰਜੀ ਐਕਸਚੇਂਜ ਨੂੰ ਤਰਜੀਹ ਦਿਓ ਅਤੇ ਕਲਾਸੀਕਲ ਕੁੰਜੀ ਐਕਸਚੇਂਜ ਦੀ ਆਗਿਆ ਦਿਓ। |
+| `required`  | ਹਾਈਬ੍ਰਿਡ ਕੁੰਜੀ ਐਕਸਚੇਂਜ ਲਾਜ਼ਮੀ ਕਰੋ। |
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਅਸਮਰੱਥ। ਇਹ ਸੈਟਿੰਗ ESP ਪ੍ਰਸਤਾਵਾਂ ਨੂੰ ਨਹੀਂ ਬਦਲਦੀ।
+
+### dpd_interval
+
+ਪੀਅਰ ਦੀ ਜਾਂਚ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਵਿਹਲਾ ਅੰਤਰਾਲ। ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `2m`।
+
+### ike_lifetime
+
+IKE SA ਦਾ ਵੱਧ ਤੋਂ ਵੱਧ ਜੀਵਨਕਾਲ। ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `4h`।
+
+### child_lifetime
+
+Child SA ਦਾ ਵੱਧ ਤੋਂ ਵੱਧ ਜੀਵਨਕਾਲ। ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `2h`।
+
+### address
+
+**ਲੋੜੀਂਦਾ**
+
+ਟਨਲ ਨੈੱਟਵਰਕ ਦੇ IP ਪ੍ਰੀਫ਼ਿਕਸਾਂ ਦੀ ਸੂਚੀ।
+
+ਪ੍ਰੀਫ਼ਿਕਸ ਦਾ ਪਤਾ ਸਰਵਰ ਖ਼ੁਦ ਵਰਤਦਾ ਹੈ, ਪ੍ਰੀਫ਼ਿਕਸ ਵਿਚਲੇ ਹੋਰ ਪਤੇ ਕਲਾਇੰਟਾਂ ਨੂੰ ਨਿਰਧਾਰਤ ਕੀਤੇ ਜਾਂਦੇ ਹਨ।
+
+### advertise_routes
+
+ਟਨਲ ਨੈੱਟਵਰਕ ਤੋਂ ਇਲਾਵਾ ਕਲਾਇੰਟਾਂ ਨੂੰ ਇਸ਼ਤਿਹਾਰ ਦੇਣ ਲਈ IP ਪ੍ਰੀਫ਼ਿਕਸਾਂ ਦੀ ਸੂਚੀ।
+
+ਕਲਾਇੰਟਾਂ ਤੋਂ ਹੋਰ ਮੰਜ਼ਿਲਾਂ ਵੱਲ ਜਾਣ ਵਾਲਾ ਟਰੈਫ਼ਿਕ ਅਸਵੀਕਾਰ ਕੀਤਾ ਜਾਂਦਾ ਹੈ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਸਾਰੇ ਪਤਿਆਂ ਦਾ ਇਸ਼ਤਿਹਾਰ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ।
+
+### dns
+
+ਕਲਾਇੰਟਾਂ ਨੂੰ ਪੁਸ਼ ਕਰਨ ਲਈ DNS ਸਰਵਰ ਪਤੇ।
+
+### split_dns_domains
+
+ਕਲਾਇੰਟਾਂ ਨੂੰ ਪੁਸ਼ ਕਰਨ ਲਈ ਸਪਲਿਟ DNS ਡੋਮੇਨਾਂ ਦੀ ਸੂਚੀ ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598))।
+
+ਇਹਨਾਂ ਡੋਮੇਨਾਂ ਅਧੀਨ ਨਾਮ ਪੁਸ਼ ਕੀਤੇ DNS ਸਰਵਰਾਂ ਨਾਲ ਹੱਲ ਕੀਤੇ ਜਾਂਦੇ ਹਨ।
+
+`dns` ਲੋੜੀਂਦਾ ਹੈ।
+
+### system
+
+ਸਿਸਟਮ ਇੰਟਰਫ਼ੇਸ ਵਰਤੋ।
+
+ਵਿਸ਼ੇਸ਼ ਅਧਿਕਾਰਾਂ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ ਅਤੇ ਮੌਜੂਦਾ ਸਿਸਟਮ ਇੰਟਰਫ਼ੇਸਾਂ ਨਾਲ ਟਕਰਾਅ ਨਹੀਂ ਹੋ ਸਕਦਾ।
+
+ਐਂਡਪੁਆਇੰਟ ਇੰਟਰਫ਼ੇਸ ਪਤੇ ਅਤੇ MTU ਸੰਰਚਿਤ ਕਰਦਾ ਹੈ ਪਰ ਓਪਰੇਟਿੰਗ-ਸਿਸਟਮ
+ਰੂਟ ਜਾਂ DNS ਸੈਟਿੰਗਾਂ ਇੰਸਟਾਲ ਨਹੀਂ ਕਰਦਾ।
+
+ਜੇ ਅਸਮਰੱਥ ਹੋਵੇ, ਤਾਂ sing-box ਅੰਦਰੂਨੀ ਨੈੱਟਵਰਕ ਸਟੈਕ ਵਰਤਦਾ ਹੈ।
+
+### name
+
+ਸਿਸਟਮ ਇੰਟਰਫ਼ੇਸ ਲਈ ਕਸਟਮ ਇੰਟਰਫ਼ੇਸ ਨਾਮ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਆਪਣੇ ਆਪ ਤਿਆਰ ਕੀਤਾ `ikev2` ਇੰਟਰਫ਼ੇਸ ਨਾਮ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+### mtu
+
+ਟਨਲ MTU।
+
+ਜਦੋਂ ਸੈੱਟ ਕੀਤਾ ਜਾਵੇ, ਤਾਂ ਇਹ ਉਦੋਂ ਵੀ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ ਜਦੋਂ 1500-ਬਾਈਟ ਪਾਥ ਇਸ ਨੂੰ ਨਹੀਂ ਲਿਜਾ ਸਕਦਾ (ਉਦਾਹਰਨ ਲਈ ਜੰਬੋ-ਫ਼ਰੇਮ ਲਿੰਕਾਂ 'ਤੇ)।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ, ਸਭ ਤੋਂ ਵੱਡਾ MTU ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ ਜੋ 1500-ਬਾਈਟ ਪਾਥ ਵਿੱਚ ਫਿੱਟ ਹੁੰਦਾ ਹੈ।
+
+ਦੋਵਾਂ ਸਥਿਤੀਆਂ ਵਿੱਚ, ਜਦੋਂ ਕਿਸੇ ਕਲਾਇੰਟ ਲਈ ਛੋਟਾ ਪਾਥ MTU ਖੋਜਿਆ ਜਾਂਦਾ ਹੈ, ਤਾਂ ਇਹ ਸਿਰਫ਼ ਉਸੇ ਕਲਾਇੰਟ ਲਈ ਘਟਾਇਆ ਜਾਂਦਾ ਹੈ।
+
+## UDP NAT ਫ਼ੀਲਡ [#udp-nat-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [UDP NAT ਫ਼ੀਲਡ](/configuration/shared/udp-nat/) ਦੇਖੋ।

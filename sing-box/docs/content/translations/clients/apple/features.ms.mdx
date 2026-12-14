@@ -1,0 +1,56 @@
+---
+title: Ciri
+---
+
+#### Pilihan UI
+
+* Sentiasa Hidup
+* Sertakan Semua Rangkaian (Proksi trafik untuk LAN dan perkhidmatan selular)
+* (Apple tvOS) Import profil daripada iPhone/iPad
+
+#### Perkhidmatan
+
+SFI/SFM/SFT membolehkan anda menjalankan sing-box melalui NetworkExtension dengan Application Extension atau System Extension.
+
+#### TUN
+
+SFI/SFM/SFT menyediakan pelaksanaan TUN tanpa keistimewaan melalui NetworkExtension.
+
+| Pilihan inbound TUN            | Tersedia         | Nota              |
+|-------------------------------|-------------------|-------------------|
+| `interface_name`              | ❌ | Diurus oleh Darwin |
+| `inet4_address`               | ✅  | /                 |
+| `inet6_address`               | ✅  | /                 |
+| `mtu`                         | ✅  | /                 |
+| `gso`                         | ❌  | Tidak dilaksanakan   |
+| `auto_route`                  | ✅  | /                 |
+| `strict_route`                | ❌ | Tidak dilaksanakan   |
+| `inet4_route_address`         | ✅  | /                 |
+| `inet6_route_address`         | ✅  | /                 |
+| `inet4_route_exclude_address` | ✅  | /                 |
+| `inet6_route_exclude_address` | ✅  | /                 |
+| `stack`                       | ✅  | /                 |
+| `include_interface`           | ❌ | Tidak dilaksanakan   |
+| `exclude_interface`           | ❌ | Tidak dilaksanakan   |
+| `include_uid`                 | ❌ | Tidak dilaksanakan   |
+| `exclude_uid`                 | ❌ | Tidak dilaksanakan   |
+| `include_android_user`        | ❌ | Tidak dilaksanakan   |
+| `include_package`             | ❌ | Tidak dilaksanakan   |
+| `exclude_package`             | ❌ | Tidak dilaksanakan   |
+| `platform`                    | ✅  | /                 |
+
+| Pilihan peraturan Penghalaan/DNS | Tersedia        | Nota                  |
+|-----------------------|------------------|-----------------------|
+| `process_name`        | ⚠️ | Hanya disokong dalam versi kendiri macOS dan versi jailbreak iOS |
+| `process_path`        | ⚠️ | Hanya disokong dalam versi kendiri macOS dan versi jailbreak iOS |
+| `process_path_regex`  | ⚠️ | Hanya disokong dalam versi kendiri macOS dan versi jailbreak iOS |
+| `package_name`        | ❌ | /                     |
+| `package_name_regex`  | ❌ | /                     |
+| `user`                | ⚠️ | Hanya disokong dalam versi kendiri macOS dan versi jailbreak iOS |
+| `user_id`             | ⚠️ | Hanya disokong dalam versi kendiri macOS dan versi jailbreak iOS |
+| `wifi_ssid`           | ⚠️ | Hanya disokong pada iOS |
+| `wifi_bssid`          | ⚠️ | Hanya disokong pada iOS |
+
+### Pelbagai
+
+* Log ranap terletak di `Seting` -> `Lihat log perkhidmatan`

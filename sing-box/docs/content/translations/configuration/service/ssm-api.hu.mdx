@@ -1,0 +1,54 @@
+---
+title: SSM API
+---
+
+Az SSM API szolgáltatás egy RESTful API szerver Shadowsocks szerverek kezeléséhez.
+
+Lásd: https://github.com/Shadowsocks-NET/shadowsocks-specs/blob/main/2023-1-shadowsocks-server-management-api-v1.md
+
+### Szerkezet [#structure]
+
+```json
+{
+  "type": "ssm-api",
+  
+  ... // Listen-mezők
+  
+  "servers": {},
+  "cache_path": "",
+  "tls": {}
+}
+```
+
+### Listen-mezők [#listen-fields]
+
+Részletekért lásd: [Listen-mezők](/configuration/shared/listen/).
+
+### Mezők [#fields]
+
+#### servers
+
+**Kötelező**
+
+HTTP végpontokat [Shadowsocks Inbound](/configuration/inbound/shadowsocks/) címkékhez rendelő objektum.
+
+A kiválasztott Shadowsocks inboundokban engedélyezve kell lennie a [managed](/configuration/inbound/shadowsocks/#managed) beállításnak.
+
+Példa:
+
+```json
+{
+  "servers": {
+    "/": "ss-in"
+  }
+}
+```
+
+#### cache_path
+
+Ha be van állítva, a szerver leállása előtt a forgalmi és felhasználói állapot mentésre kerül a megadott JSON-fájlba,
+hogy a következő indításkor visszaállítható legyen.
+
+#### tls
+
+TLS-konfiguráció, lásd: [TLS](/configuration/shared/tls/#inbound).

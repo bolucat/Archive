@@ -1,0 +1,116 @@
+---
+title: Client HTTP
+---
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+### Structură [#structure]
+
+Un șir sau un obiect.
+
+Când este un șir, reprezintă eticheta unui [client HTTP](/configuration/shared/http-client/) partajat definit în `http_clients` la nivel superior.
+
+Când este un obiect:
+
+```json
+{
+  "engine": "",
+  "version": 0,
+  "disable_version_fallback": false,
+  "headers": {},
+
+  ... // Câmpuri HTTP2
+
+  "tls": {},
+
+  ... // Câmpuri de conectare
+}
+```
+
+### Câmpuri [#fields]
+
+#### engine
+
+Motorul HTTP utilizat.
+
+Valori:
+
+* `go` (implicit)
+* `apple`
+
+`apple` utilizează NSURLSession și este disponibil doar pe platformele Apple.
+
+<Callout type="warn">
+
+Doar experimental: nu utilizați pe căi critice de performanță pe iOS și tvOS.
+
+</Callout>
+
+Câmpuri acceptate:
+
+* `headers`
+* `tls.server_name` (trebuie să coincidă cu gazda solicitării)
+* `tls.insecure`
+* `tls.min_version` / `tls.max_version`
+* `tls.certificate` / `tls.certificate_path`
+* `tls.certificate_sha256`
+* `tls.certificate_public_key_sha256`
+* Câmpuri de conectare
+
+Câmpuri neacceptate:
+
+* `version`
+* `disable_version_fallback`
+* Câmpuri HTTP2
+* Câmpuri QUIC
+* `tls.engine`
+* `tls.alpn`
+* `tls.disable_sni`
+* `tls.cipher_suites`
+* `tls.curve_preferences`
+* `tls.client_certificate` / `tls.client_certificate_path` / `tls.client_key` / `tls.client_key_path`
+* `tls.fragment` / `tls.record_fragment`
+* `tls.kernel_tx` / `tls.kernel_rx`
+* `tls.ech`
+* `tls.utls`
+* `tls.reality`
+
+#### version
+
+Versiunea HTTP.
+
+Valori disponibile: `1`, `2`, `3`.
+
+Implicit se utilizează `2`.
+
+Când este `3`, [Câmpuri HTTP2](#http2-fields) sunt înlocuite de [Câmpuri QUIC](#quic-fields).
+
+#### disable_version_fallback
+
+Dezactivează trecerea automată la o versiune HTTP inferioară.
+
+#### headers
+
+Antete HTTP personalizate.
+
+Antetul `Host` este utilizat ca gazdă a solicitării.
+
+### Câmpuri HTTP2 [#http2-fields]
+
+Când `version` este `2` (implicit).
+
+Consultați [Câmpuri HTTP2](/configuration/shared/http2/) pentru detalii.
+
+### Câmpuri QUIC [#quic-fields]
+
+Când `version` este `3`.
+
+Consultați [Câmpuri QUIC](/configuration/shared/quic/) pentru detalii.
+
+### Câmpuri TLS [#tls-fields]
+
+Consultați [TLS](/configuration/shared/tls/#outbound) pentru detalii.
+
+### Câmpuri de conectare [#dial-fields]
+
+Consultați [Câmpuri de conectare](/configuration/shared/dial/) pentru detalii.

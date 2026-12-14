@@ -1,0 +1,30 @@
+---
+title: Pola QUIC
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+### Struktura [#structure]
+
+```json
+{
+  "initial_packet_size": 0,
+  "disable_path_mtu_discovery": false,
+
+  ... // Pola HTTP2
+}
+```
+
+### Pola [#fields]
+
+#### initial_packet_size
+
+Początkowy rozmiar pakietu QUIC.
+
+#### disable_path_mtu_discovery
+
+Wyłącza wykrywanie MTU ścieżki QUIC.
+
+### Pola HTTP2 [#http2-fields]
+
+Szczegóły w sekcji [Pola HTTP2](/configuration/shared/http2/).

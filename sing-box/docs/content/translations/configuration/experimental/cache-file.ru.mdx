@@ -1,0 +1,113 @@
+---
+title: Файл кеша
+---
+
+<Callout type="info" title="Изменения в sing-box 1.15.0">
+
+- ➕ [buffer_size](#buffer_size)
+- ➕ [flush_interval](#flush_interval)
+
+</Callout>
+
+<Callout type="info" title="Изменения в sing-box 1.14.0">
+
+- ⏳ [store_rdrc](#store_rdrc)
+- ⏳ [rdrc_timeout](#rdrc_timeout)
+- ➕ [store_dns](#store_dns)
+
+</Callout>
+
+<Callout type="info" title="Изменения в sing-box 1.9.0">
+
+- ➕ [store_rdrc](#store_rdrc)
+- ➕ [rdrc_timeout](#rdrc_timeout)
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "enabled": true,
+  "path": "",
+  "cache_id": "",
+  "store_fakeip": false,
+  "store_dns": false,
+  "buffer_size": "",
+  "flush_interval": "",
+
+  // Устарело
+
+  "store_rdrc": false,
+  "rdrc_timeout": ""
+}
+```
+
+### Поля [#fields]
+
+#### enabled
+
+Включить файл кеша.
+
+#### path
+
+Путь к файлу кеша.
+
+Если не задано, используется `cache.db`.
+
+#### cache_id
+
+Идентификатор в файле кеша
+
+Если задан, данные, относящиеся к конфигурации, хранятся в отдельном хранилище с этим ключом.
+
+#### store_fakeip
+
+Сохранять fakeip в файле кеша
+
+#### store_rdrc
+
+<Callout type="error" title="Устарело в sing-box 1.14.0">
+
+`store_rdrc` устарел и будет удален в sing-box 1.16.0, см. раздел [Миграция](/migration/#migrate-store_rdrc).
+
+</Callout>
+
+Сохранять кеш отклоненных ответов DNS в файле кеша
+
+Результаты проверки [устаревших полей фильтрации адресов](/configuration/dns/rule/#legacy-address-filter-fields)
+кешируются до истечения срока действия.
+
+#### rdrc_timeout
+
+<Callout type="error" title="Устарело в sing-box 1.14.0">
+
+`rdrc_timeout` устарел и будет удален в sing-box 1.16.0, см. раздел [Миграция](/migration/#migrate-store_rdrc).
+
+</Callout>
+
+Тайм-аут кеша отклоненных ответов DNS.
+
+По умолчанию используется `7d`.
+
+#### store_dns
+
+<Callout type="info" title="Начиная с sing-box 1.14.0" />
+
+Сохранять кеш DNS в файле кеша.
+
+#### buffer_size
+
+<Callout type="info" title="Начиная с sing-box 1.15.0" />
+
+Размер буфера записи.
+
+По умолчанию используется `1MB`.
+
+#### flush_interval
+
+<Callout type="info" title="Начиная с sing-box 1.15.0" />
+
+Интервал автоматического сброса буфера записи.
+
+По умолчанию отключено.

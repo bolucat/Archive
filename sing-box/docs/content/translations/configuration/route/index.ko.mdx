@@ -1,0 +1,208 @@
+---
+title: 라우팅
+---
+
+<Callout type="info" title="sing-box 1.14.0의 변경 사항">
+
+- ➕ [default_http_client](#default_http_client)
+- ➕ [find_neighbor](#find_neighbor)
+- ➕ [dhcp_lease_files](#dhcp_lease_files)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0의 변경 사항">
+
+- ➕ [default_domain_resolver](#default_domain_resolver)
+- 🗑️ [geoip](/configuration/route/geoip/)
+- 🗑️ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0의 변경 사항">
+
+- ➕ [default_network_strategy](#default_network_strategy)
+- ➕ [default_network_type](#default_network_type)
+- ➕ [default_fallback_network_type](#default_fallback_network_type)
+- ➕ [default_fallback_delay](#default_fallback_delay)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0의 변경 사항">
+
+- ➕ [rule_set](#rule_set)
+- ⏳ [geoip](/configuration/route/geoip/)
+- ⏳ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+### 구조
+
+```json
+{
+  "route": {
+    "rules": [],
+    "rule_set": [],
+    "final": "",
+    "auto_detect_interface": false,
+    "override_android_vpn": false,
+    "default_interface": "",
+    "default_mark": 0,
+    "find_process": false,
+    "find_neighbor": false,
+    "dhcp_lease_files": [],
+    "default_http_client": "",
+    "default_domain_resolver": "", // 또는 {}
+    "default_network_strategy": "",
+    "default_network_type": [],
+    "default_fallback_network_type": [],
+    "default_fallback_delay": "",
+    
+    // 삭제됨
+
+    "geoip": {},
+    "geosite": {}
+  }
+}
+```
+
+<Callout type="info">
+
+내용이 한 항목뿐인 경우 JSON 배열 [] 태그를 생략할 수 있습니다.
+
+</Callout>
+
+### 필드
+
+#### rules
+
+[라우팅 규칙](/configuration/route/rule/) 목록입니다.
+
+#### rule_set
+
+[규칙 세트](/configuration/rule-set/) 목록입니다.
+
+#### final
+
+기본 아웃바운드 태그입니다. 비어 있으면 첫 번째 아웃바운드가 사용됩니다.
+
+#### auto_detect_interface
+
+<Callout type="info">
+
+Linux, Windows 및 macOS에서만 지원됩니다.
+
+</Callout>
+
+tun 사용 시 라우팅 루프를 방지하기 위해 기본적으로 아웃바운드 연결을 기본 NIC에 바인딩합니다.
+
+`outbound.bind_interface`가 설정된 경우 적용되지 않습니다.
+
+#### override_android_vpn
+
+<Callout type="info">
+
+Android에서만 지원됩니다.
+
+</Callout>
+
+`auto_detect_interface`가 활성화된 경우 Android VPN을 업스트림 NIC로 허용합니다.
+
+#### default_interface
+
+<Callout type="info">
+
+Linux, Windows 및 macOS에서만 지원됩니다.
+
+</Callout>
+
+tun 사용 시 라우팅 루프를 방지하기 위해 기본적으로 아웃바운드 연결을 지정한 NIC에 바인딩합니다.
+
+`auto_detect_interface`가 설정된 경우 적용되지 않습니다.
+
+#### default_mark
+
+<Callout type="info">
+
+Linux에서만 지원됩니다.
+
+</Callout>
+
+기본적으로 라우팅 마크를 설정합니다.
+
+`outbound.routing_mark`가 설정된 경우 적용되지 않습니다.
+
+#### find_process
+
+<Callout type="info">
+
+Linux, Windows 및 macOS에서만 지원됩니다.
+
+</Callout>
+
+로그 기록을 위해 프로세스 경로 검색을 활성화합니다.
+
+`process_name`, `process_path` 또는 `process_path_regex` 규칙이 있으면 프로세스 경로 검색이 자동으로 활성화됩니다.
+
+#### find_neighbor
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+<Callout type="info">
+
+Linux 및 macOS에서만 지원됩니다.
+
+</Callout>
+
+`source_mac_address` 또는 `source_hostname` 규칙이 없을 때 로그 기록을 위해 이웃 확인을 활성화합니다.
+
+설정 방법은 [이웃 확인](/configuration/shared/neighbor/)을 참조하십시오.
+
+#### dhcp_lease_files
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+<Callout type="info">
+
+Linux 및 macOS에서만 지원됩니다.
+
+</Callout>
+
+호스트 이름 및 MAC 주소 확인에 사용할 사용자 지정 DHCP 임대 파일 경로입니다.
+
+비어 있으면 일반적인 DHCP 서버(dnsmasq, odhcpd, ISC dhcpd, Kea)에서 자동으로 감지합니다.
+
+#### default_http_client
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+원격 규칙 세트가 사용하는 기본 [HTTP 클라이언트](/configuration/shared/http-client/)의 태그입니다.
+
+비어 있고 `http_clients`가 정의된 경우 첫 번째 HTTP 클라이언트가 사용됩니다.
+
+#### default_domain_resolver
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/#domain_resolver)를 참조하십시오.
+
+`outbound.domain_resolver`로 재정의할 수 있습니다.
+
+#### default_network_strategy
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/#network_strategy)를 참조하십시오.
+
+`outbound.bind_interface`, `outbound.inet4_bind_address` 또는 `outbound.inet6_bind_address`가 설정된 경우 적용되지 않습니다.
+
+`outbound.network_strategy`로 재정의할 수 있습니다.
+
+`default_interface`와 충돌합니다.
+
+#### default_network_type
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/#network_type)를 참조하십시오.
+
+#### default_fallback_network_type
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/#fallback_network_type)를 참조하십시오.
+
+#### default_fallback_delay
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/#fallback_delay)를 참조하십시오.

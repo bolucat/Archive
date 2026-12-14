@@ -1,0 +1,111 @@
+---
+title: VMess
+---
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "security": "auto",
+  "alter_id": 0,
+  "global_padding": false,
+  "authenticated_length": true,
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "transport": {},
+  "multiplex": {},
+
+  ... // שדות חיוג
+}
+```
+
+### שדות [#fields]
+
+#### server
+
+**חובה**
+
+כתובת השרת.
+
+#### server_port
+
+**חובה**
+
+פורט השרת.
+
+#### uuid
+
+**חובה**
+
+מזהה המשתמש של VMess.
+
+#### security
+
+שיטות הצפנה:
+
+* `auto`
+* `none`
+* `zero`
+* `aes-128-gcm`
+* `chacha20-poly1305`
+
+שיטות הצפנה מדור קודם:
+
+* `aes-128-ctr`
+
+#### alter_id
+
+| Alter ID | תיאור               |
+|----------|---------------------|
+| 0        | שימוש בפרוטוקול AEAD |
+| 1        | שימוש בפרוטוקול הישן |
+| > 1      | לא בשימוש, כמו 1    |
+
+#### global_padding
+
+פרמטר פרוטוקול. כאשר הוא מופעל, תעבורה תבוזבז באופן אקראי (מופעל כברירת מחדל ב-v2ray ולא ניתן להשבית אותו).
+
+#### authenticated_length
+
+פרמטר פרוטוקול. הפעלת הצפנה של בלוק האורך.
+
+#### network
+
+הרשת המופעלת
+
+אחד מ-`tcp` `udp`.
+
+שתיהן מופעלות כברירת מחדל.
+
+#### tls
+
+תצורת TLS, ראו [TLS](/configuration/shared/tls/#outbound).
+
+#### packet_encoding
+
+קידוד מנות UDP.
+
+| קידוד      | תיאור                 |
+|------------|-----------------------|
+| (ללא)      | מושבת                 |
+| packetaddr | נתמך ב-v2ray 5+       |
+| xudp       | נתמך ב-xray           |
+
+#### multiplex
+
+לפרטים ראו [Multiplex](/configuration/shared/multiplex/#outbound).
+
+#### transport
+
+תצורת V2Ray Transport, ראו [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### שדות חיוג [#dial-fields]
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).

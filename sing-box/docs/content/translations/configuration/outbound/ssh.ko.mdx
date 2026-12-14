@@ -1,0 +1,104 @@
+---
+title: SSH
+---
+
+<Callout type="info" title="sing-box 1.14.0의 변경 사항">
+
+- ➕ [cipher](#cipher)
+- ➕ [mac](#mac)
+- ➕ [kex_algorithm](#kex_algorithm)
+
+</Callout>
+
+### 구조
+
+```json
+{
+  "type": "ssh",
+  "tag": "ssh-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 22,
+  "user": "root",
+  "password": "admin",
+  "private_key": "",
+  "private_key_path": "$HOME/.ssh/id_rsa",
+  "private_key_passphrase": "",
+  "host_key": [
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdH..."
+  ],
+  "host_key_algorithms": [],
+  "client_version": "SSH-2.0-OpenSSH_7.4p1",
+  "cipher": [],
+  "mac": [],
+  "kex_algorithm": [],
+
+  ... // 다이얼 필드
+}
+```
+
+### 필드
+
+#### server
+
+**필수**
+
+서버 주소입니다.
+
+#### server_port
+
+서버 포트입니다. 비어 있으면 22가 사용됩니다.
+
+#### user
+
+SSH 사용자입니다. 비어 있으면 root가 사용됩니다.
+
+#### password
+
+비밀번호입니다.
+
+#### private_key
+
+개인 키입니다.
+
+#### private_key_path
+
+개인 키 경로입니다.
+
+#### private_key_passphrase
+
+개인 키 암호 문구입니다.
+
+#### host_key
+
+호스트 키입니다. 비어 있으면 모두 허용합니다.
+
+#### host_key_algorithms
+
+호스트 키 알고리즘입니다.
+
+#### client_version
+
+클라이언트 버전입니다. 비어 있으면 임의의 버전이 사용됩니다.
+
+#### cipher
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+허용할 암호입니다. 비어 있으면 기본값이 사용됩니다.
+
+#### mac
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+허용할 MAC 알고리즘입니다. 비어 있으면 기본값이 사용됩니다.
+
+#### kex_algorithm
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+허용할 키 교환 알고리즘입니다. 비어 있으면 기본값이 사용됩니다.
+
+### 다이얼 필드
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/)를 참조하세요.

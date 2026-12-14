@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+A DERP szolgáltatás egy Tailscale DERP-szerver, hasonló a [derper](https://pkg.go.dev/tailscale.com/cmd/derper) eszközhöz.
+
+### Szerkezet [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // Listen-mezők
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### Listen-mezők [#listen-fields]
+
+Részletekért lásd: [Listen-mezők](/configuration/shared/listen/).
+
+### Mezők [#fields]
+
+#### tls
+
+TLS-konfiguráció, lásd: [TLS](/configuration/shared/tls/#inbound).
+
+#### config_path
+
+**Kötelező**
+
+A derper konfigurációs fájljának elérési útja.
+
+Példa: `derper.key`
+
+#### verify_client_endpoint
+
+Tailscale endpoint címkék a kliensek ellenőrzéséhez.
+
+#### verify_client_url
+
+URL-cím a kliensek ellenőrzéséhez.
+
+Objektumformátum:
+
+```json
+{
+  "url": "",
+
+  ... // HTTP-kliens mezők
+}
+```
+
+Ha a tömb értékét egy `__URL__` karakterláncra állítja, az a következő konfigurációval egyenértékű:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="A sing-box 1.15.0 verziója óta" />
+
+Tailcat inbound címkék a kliensek ellenőrzéséhez.
+
+#### verify_client_key
+
+<Callout type="info" title="A sing-box 1.15.0 verziója óta" />
+
+Tailcat nyilvános kulcsok a kliensek ellenőrzéséhez.
+
+#### home
+
+Mit szolgáljon ki a gyökérútvonalon. Hagyható üresen (alapértelmezett, alapértelmezett kezdőlaphoz), lehet `blank` üres oldalhoz, vagy átirányítási URL-cím.
+
+#### mesh_with
+
+Hálózatba kapcsolás (mesh) más DERP-szerverekkel.
+
+Objektumformátum:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // Dial-mezők
+}
+```
+
+Objektummezők:
+
+- `server`: **Kötelező** DERP-szerver címe.
+- `server_port`: **Kötelező** DERP-szerver portja.
+- `host`: Egyéni DERP állomásnév.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `Dial-mezők`: [Dial-mezők](/configuration/shared/dial/)
+
+#### mesh_psk
+
+Előre megosztott kulcs a DERP mesh hálózathoz.
+
+#### mesh_psk_file
+
+Előre megosztott kulcsfájl a DERP mesh hálózathoz.
+
+#### stun
+
+STUN-szerver figyelési beállításai.
+
+Objektumformátum:
+
+```json
+{
+  "enabled": true,
+  
+  ... // Listen-mezők
+}
+```
+
+Objektummezők:
+
+- `enabled`: **Kötelező** STUN-szerver engedélyezése.
+- `listen`: **Kötelező** STUN-szerver figyelési címe, alapértelmezés szerint `::`.
+- `listen_port`: **Kötelező** STUN-szerver figyelési portja, alapértelmezés szerint `3478`.
+- `egyéb Listen-mezők`: [Listen-mezők](/configuration/shared/listen/)
+
+Ha a `stun` értékét egy `__PORT__` számra állítja, az a következő konfigurációval egyenértékű:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

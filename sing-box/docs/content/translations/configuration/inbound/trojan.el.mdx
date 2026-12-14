@@ -1,0 +1,74 @@
+---
+title: Trojan
+---
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-in",
+
+  ... // Πεδία Listen
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "tls": {},
+  "fallback": {
+    "server": "127.0.0.1",
+    "server_port": 8080
+  },
+  "fallback_for_alpn": {
+    "http/1.1": {
+      "server": "127.0.0.1",
+      "server_port": 8081
+    }
+  },
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Πεδία Listen [#listen-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Listen](/configuration/shared/listen/).
+
+### Πεδία [#fields]
+
+#### users
+
+**Υποχρεωτικό**
+
+Χρήστες Trojan.
+
+#### tls
+
+Ρυθμίσεις TLS, δείτε το [TLS](/configuration/shared/tls/#inbound).
+
+#### fallback
+
+<Callout type="error">
+
+Δεν υπάρχουν αποδείξεις ότι το GFW ανιχνεύει και αποκλείει διακομιστές Trojan βάσει αποκρίσεων HTTP, ενώ το άνοιγμα της τυπικής θύρας http/s στον διακομιστή αποτελεί πολύ μεγαλύτερη υπογραφή.
+
+</Callout>
+
+Διαμόρφωση εφεδρικού διακομιστή (fallback). Απενεργοποιείται αν τα `fallback` και `fallback_for_alpn` είναι κενά.
+
+#### fallback_for_alpn
+
+Διαμόρφωση εφεδρικού διακομιστή για καθορισμένο ALPN.
+
+Αν δεν είναι κενό, τα αιτήματα εφεδρικής δρομολόγησης TLS με ALPN που δεν περιλαμβάνεται σε αυτόν τον πίνακα θα απορρίπτονται.
+
+#### multiplex
+
+Για λεπτομέρειες, ανατρέξτε στην [Πολυπλεξία](/configuration/shared/multiplex/#inbound).
+
+#### transport
+
+Διαμόρφωση V2Ray Transport, δείτε το [V2Ray Transport](/configuration/shared/v2ray-transport/).

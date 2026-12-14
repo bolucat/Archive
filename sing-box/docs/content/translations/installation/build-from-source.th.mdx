@@ -1,0 +1,130 @@
+---
+title: บิลด์จากซอร์สโค้ด
+---
+
+## ข้อกำหนด [#requirements]
+
+### sing-box 1.15
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9
+
+* Go 1.18.5 - 1.22.x
+* Go 1.20.0 - 1.22.x เมื่อเปิดใช้แท็ก `with_quic` หรือ `with_utls`
+
+## การบิลด์แบบง่าย [#simple-build]
+
+```bash
+make
+```
+
+หรือบิลด์และติดตั้งไบนารีไปยัง `$GOBIN`:
+
+```bash
+make install
+```
+
+## การบิลด์แบบกำหนดเอง [#custom-build]
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+หรือ
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## แท็กบิลด์ [#build-tags]
+
+| แท็กบิลด์                          | เปิดใช้งานโดยค่าเริ่มต้น | คำอธิบาย                                                                                                                                                                                                                                                                                                                    |
+|------------------------------------|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `with_quic`                        | ✅     | บิลด์พร้อมการรองรับ QUIC ดู [ทรานสปอร์ต DNS แบบ QUIC และ HTTP3](/configuration/dns/server/), [Inbound Naive](/configuration/inbound/naive/), [Inbound Hysteria](/configuration/inbound/hysteria/), [Outbound Hysteria](/configuration/outbound/hysteria/) และ [การรับส่งข้อมูลของ V2Ray#QUIC](/configuration/shared/v2ray-transport/#quic) |
+| `with_grpc`                        | ❌    | บิลด์พร้อมการรองรับ gRPC มาตรฐาน ดู [การรับส่งข้อมูลของ V2Ray#gRPC](/configuration/shared/v2ray-transport/#grpc)                                                                                                                                                                                                                      |
+| `with_dhcp`                        | ✅     | บิลด์พร้อมการรองรับ DHCP ดู [ทรานสปอร์ต DNS แบบ DHCP](/configuration/dns/server/)                                                                                                                                                                                                                                                 |
+| `with_wireguard`                   | ✅     | บิลด์พร้อมการรองรับ WireGuard ดู [outbound WireGuard](/configuration/outbound/wireguard/)                                                                                                                                                                                                                                    |
+| `with_ikev2`                       | ✅     | บิลด์พร้อมการรองรับ IKEv2 ดู [ปลายทางไคลเอนต์ IKEv2](/configuration/endpoint/ikev2-client/), [ปลายทางเซิร์ฟเวอร์ IKEv2](/configuration/endpoint/ikev2-server/) และ [เซิร์ฟเวอร์ DNS แบบ IKEv2](/configuration/dns/server/ikev2/)                                                                                                         |
+| `with_utls`                        | ✅     | บิลด์พร้อมการรองรับ [uTLS](https://github.com/refraction-networking/utls) สำหรับ TLS outbound ดู [TLS](/configuration/shared/tls/#utls)                                                                                                                                                                                          |
+| `with_acme`                        | ✅     | บิลด์พร้อมการรองรับผู้ออกใบรับรอง TLS ผ่าน ACME ดู [TLS](/configuration/shared/tls/)                                                                                                                                                                                                                                         |
+| `with_clash_api`                   | ✅     | บิลด์พร้อมการรองรับ Clash API ดู [Clash API](/configuration/experimental/clash-api/)                                                                                                                                                                                                                                         |
+| `with_v2ray_api`                   | ❌    | บิลด์พร้อมการรองรับ V2Ray API ดู [V2Ray API](/configuration/experimental/v2ray-api/)                                                                                                                                                                                                                                         |
+| `with_gvisor`                      | ❌     | บิลด์พร้อมการรองรับ gVisor ซึ่งจำเป็นสำหรับ[สแตก Tun](/configuration/inbound/tun/#stack) `gvisor` / `mixed` ที่เลิกแนะนำแล้ว                                                                                                                                                                   |
+| `with_embedded_tor` (ต้องใช้ CGO) | ❌    | บิลด์พร้อมการรองรับ Tor แบบฝังตัว ดู [outbound Tor](/configuration/outbound/tor/)                                                                                                                                                                                                                                             |
+| `with_tailscale`                   | ✅     | บิลด์พร้อมการรองรับ Tailscale ดู [ปลายทาง Tailscale](/configuration/endpoint/tailscale/)                                                                                                                                                                                                                                     |
+| `with_naive_outbound`              | ✅     | บิลด์พร้อมการรองรับ outbound NaiveProxy ดู [outbound NaiveProxy](/configuration/outbound/naive/)                                                                                                                                                                                                                             |
+| `with_cloudflared`                 | ✅     | บิลด์พร้อมการรองรับ inbound Cloudflare Tunnel ดู [inbound Cloudflared](/configuration/inbound/cloudflared/)                                                                                                                                                                                                                  |
+| `badlinkname`                      | ✅     | เปิดใช้งานการเข้าถึงฟังก์ชันภายในของไลบรารีมาตรฐานผ่าน `go:linkname`                                                                                                                                                                                                                                                            |
+| `tfogo_checklinkname0`             | ✅     | ระบุว่าการบิลด์ใช้แฟล็กลิงเกอร์ `-checklinkname=0` ต้องใช้ร่วมกับ `badlinkname`                                                                                                                                                                                                                            |
+
+ไม่แนะนำให้เปลี่ยนรายการ แท็กบิลด์ เริ่มต้น เว้นแต่คุณจะรู้จริงๆ ว่ากำลังเพิ่มอะไร
+
+## แฟล็กลิงเกอร์ [#linker-flags]
+
+แฟล็กลิงเกอร์ที่จำเป็นสำหรับการบิลด์อย่างเป็นทางการถูกดูแลไว้ใน `release/LDFLAGS` การบิลด์ดาวน์สตรีมควรใช้ไฟล์นั้นโดยไม่แก้ไข
+
+| แฟล็ก                                                       | คำอธิบาย                                                                                                                                                                                                             |
+|-------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `-checklinkname=0`                                          | ต้องใช้ร่วมกับ แท็กบิลด์ `badlinkname`                                                                                                                                                                     |
+
+## สำหรับผู้จัดทำแพ็กเกจดาวน์สตรีม [#for-downstream-packagers]
+
+รายการ แท็กบิลด์ เริ่มต้นและแฟล็กลิงเกอร์มีให้เป็นไฟล์ในที่เก็บโค้ด เพื่อให้ผู้จัดทำแพ็กเกจดาวน์สตรีมอ้างอิงได้โดยตรง:
+
+| ไฟล์ | คำอธิบาย |
+|------|-------------|
+| `release/DEFAULT_BUILD_TAGS` | ค่าเริ่มต้นสำหรับ Linux (สถาปัตยกรรมทั่วไป), Darwin และ Android |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | ค่าเริ่มต้นสำหรับ Windows (รวม `with_purego`) |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | ค่าเริ่มต้นสำหรับแพลตฟอร์มอื่นๆ (ไม่มี `with_naive_outbound`) |
+| `release/LDFLAGS` | แฟล็กลิงเกอร์ที่จำเป็น (ดูด้านบน) |
+
+## with_naive_outbound
+
+outbound NaiveProxy ต้องใช้การกำหนดค่าการบิลด์พิเศษตามแพลตฟอร์มเป้าหมายของคุณ
+
+### แพลตฟอร์มที่รองรับ [#supported-platforms]
+
+| แพลตฟอร์ม       | สถาปัตยกรรม                                            | โหมด   | ข้อกำหนด                                                    |
+|-----------------|--------------------------------------------------------|--------|-----------------------------------------------------------------|
+| Linux           | amd64, arm64                                           | purego | ไม่มี (ไลบรารีรวมอยู่ในรุ่นเผยแพร่อย่างเป็นทางการ)                    |
+| Linux           | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO    | ชุดเครื่องมือ Chromium, glibc >= 2.31 (loong64: >= 2.36) ขณะรันไทม์ |
+| Linux (musl)    | 386, amd64, arm, arm64, mipsle, riscv64, loong64       | CGO    | ชุดเครื่องมือ Chromium                                              |
+| Windows         | amd64, arm64                                           | purego | ไม่มี (ไลบรารีรวมอยู่ในรุ่นเผยแพร่อย่างเป็นทางการ)                    |
+| แพลตฟอร์ม Apple | *                                                      | CGO    | Xcode                                                           |
+| Android         | *                                                      | CGO    | Android NDK                                                     |
+
+### Windows
+
+ใช้ แท็ก `with_purego`
+
+สำหรับรุ่นเผยแพร่อย่างเป็นทางการ `libcronet.dll` จะรวมอยู่ในไฟล์บีบอัด สำหรับไบนารีที่บิลด์เอง ให้ดาวน์โหลดจาก [หน้ารุ่นเผยแพร่ของ cronet-go](https://github.com/sagernet/cronet-go/releases) และวางไว้ในไดเรกทอรีเดียวกับ `sing-box.exe` หรือในไดเรกทอรีที่อยู่ใน `PATH`
+
+### Linux (purego, เฉพาะ amd64/arm64) [#linux-purego-amd64arm64-only]
+
+ใช้ แท็ก `with_purego`
+
+สำหรับรุ่นเผยแพร่อย่างเป็นทางการ `libcronet.so` จะรวมอยู่ในไฟล์บีบอัด สำหรับไบนารีที่บิลด์เอง ให้ดาวน์โหลดจาก [หน้ารุ่นเผยแพร่ของ cronet-go](https://github.com/sagernet/cronet-go/releases) และวางไว้ในไดเรกทอรีเดียวกับไบนารี sing-box หรือในพาธไลบรารีของระบบ
+
+### Linux (CGO)
+
+ดู [cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions).
+
+- **บิลด์ glibc**: ต้องใช้ glibc >= 2.31 ขณะรันไทม์
+- **บิลด์ musl**: ใช้ แท็ก `with_musl` ลิงก์แบบสแตติก ไม่มีข้อกำหนดขณะรันไทม์
+
+### แพลตฟอร์ม Apple / Android [#apple-platforms--android]
+
+ดู [cronet-go](https://github.com/sagernet/cronet-go).

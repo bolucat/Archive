@@ -1,0 +1,341 @@
+---
+title: การดำเนินการของกฎ DNS
+---
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.14.0">
+
+- ⏳ [strategy](#strategy)
+- ➕ [evaluate](#evaluate)
+- ➕ [respond](#respond)
+- ➕ [disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [timeout](#timeout)
+- ➕ [race](#race)
+- ➕ [speculative](#speculative)
+- ➕ [remove_client_subnet](#remove_client_subnet)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.12.0">
+
+- ➕ [strategy](#strategy)
+- ➕ [predefined](#predefined)
+
+</Callout>
+
+### โครงสร้าง
+
+```json
+{
+  "action": "",
+  "race": false,
+
+  ... // ฟิลด์การดำเนินการ
+}
+```
+
+#### action
+
+การดำเนินการที่จะทำ ใช้ `route` โดยค่าเริ่มต้น
+
+#### race
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+ใช้ได้เฉพาะกับการดำเนินการ `route`, `respond`, `reject` และ `predefined`
+
+ต้องใช้ [`match_response`](/configuration/dns/rule/#match_response) (สำหรับกฎเชิงตรรกะ ให้ใช้ในกฎย่อย)
+ขัดแย้งกับ `speculative`
+
+โดยค่าเริ่มต้น กฎจะถูกจับคู่ทีละข้อตามลำดับในรายการ: กฎที่มี `match_response`
+จะรอการตอบกลับที่อ้างอิง และจะไม่มีการจับคู่กฎถัดไปจนกว่ากฎนั้นจะได้รับการตัดสิน
+
+กฎที่เปิดใช้งาน `race` จะไม่รักษาลำดับนี้: การจับคู่กฎจะดำเนินต่อผ่านกฎนั้นไปขณะที่
+การตอบกลับที่อ้างอิงยังรออยู่ ดังนั้นการจับคู่กฎ race จึงทำงานแบบขนาน — ทั้งระหว่างกันเอง
+และกับกฎที่อยู่ถัดไป กฎ race แต่ละข้อจะได้รับการตัดสินเมื่อการตอบกลับที่อ้างอิง
+พร้อมใช้งาน และกฎ race ข้อแรกที่ตรงกันจะยุติการประเมินกฎ
+ทันที คำขอที่เหลือจะถูกยกเลิก
+
+กฎที่ไม่มี `race` ยังคงมีผลตามลำดับในรายการอย่างเคร่งครัด: ขณะที่กฎ race ก่อนหน้า
+ยังไม่ได้รับการตัดสิน การดำเนินการของกฎอื่นที่ตรงกันจะถูกระงับไว้จนกว่าจะไม่มีกฎ race ใด
+ตรงกัน
+
+### route
+
+```json
+{
+  "action": "route",  // ค่าเริ่มต้น
+  "server": "",
+  "speculative": false,
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route` สืบทอดพฤติกรรมของกฎแบบดั้งเดิมในการกำหนดเส้นทางคำขอ DNS ไปยังเซิร์ฟเวอร์ที่ระบุ
+
+#### server
+
+**จำเป็น**
+
+tag ของเซิร์ฟเวอร์เป้าหมาย
+
+#### speculative
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+ขัดแย้งกับ `race` ไม่มีผลหากไม่มีกฎ `race` ก่อนหน้า
+
+โดยค่าเริ่มต้น จะไม่มีการส่งคำขอแบบขนานกับกฎ race ที่รออยู่: การดำเนินการ `route` ที่ตรงกัน
+จะระงับคำขอไว้จนกว่าจะไม่มีกฎ race ใดตรงกัน
+
+เมื่อเปิดใช้งาน `speculative` คำขอจะถูกส่งทันทีที่กฎตรงกัน แบบขนานกับ
+กฎ race ที่รออยู่ การตอบกลับจะถูกใช้หลังจากไม่มีกฎ race ใดตรงกันเท่านั้น
+
+#### strategy
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.14.0">
+
+`strategy` เลิกใช้แล้วใน sing-box 1.14.0 และจะถูกลบออกใน sing-box 1.16.0
+
+</Callout>
+
+ตั้งค่ากลยุทธ์โดเมนสำหรับคำขอนี้
+
+หนึ่งใน `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`
+
+#### disable_cache
+
+ปิดใช้งานแคชและการบันทึกแคชในคำขอนี้
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+ปิดใช้งานแคช DNS แบบ optimistic ในคำขอนี้
+
+#### rewrite_ttl
+
+เขียน TTL ในการตอบกลับ DNS ใหม่
+
+#### timeout
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+แทนที่ timeout ของคำขอ DNS สำหรับคำขอที่ตรงกัน
+
+จะแทนที่ `dns.timeout`
+
+#### client_subnet
+
+เพิ่มเรคคอร์ดเสริม OPT `edns0-subnet` พร้อมพรีฟิกซ์ IP ที่ระบุในทุกคำขอโดยค่าเริ่มต้น
+
+หากค่าเป็นที่อยู่ IP แทนที่จะเป็นพรีฟิกซ์ จะเพิ่ม `/32` หรือ `/128` ให้โดยอัตโนมัติ
+
+จะแทนที่ `dns.client_subnet`
+
+#### remove_client_subnet
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+ลบเรคคอร์ดเสริม OPT `edns0-subnet` ออกจากคำขอ และระงับ `dns.client_subnet`
+
+ขัดแย้งกับ `client_subnet`
+
+### evaluate
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+```json
+{
+  "action": "evaluate",
+  "server": "",
+  "tag": "",
+  "speculative": false,
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`evaluate` ส่งคำขอ DNS ไปยังเซิร์ฟเวอร์ที่ระบุ และบันทึกการตอบกลับที่ประเมินแล้วเพื่อให้กฎถัดไป
+จับคู่ได้โดยใช้ [`match_response`](/configuration/dns/rule/#match_response) และฟิลด์การตอบกลับ
+ต่างจาก `route` ตรงที่การดำเนินการนี้**ไม่**ยุติการประเมินกฎ
+
+อนุญาตเฉพาะในกฎ DNS ระดับบนสุด (ไม่ใช่ภายในกฎย่อยเชิงตรรกะ)
+กฎที่ใช้ [`match_response`](/configuration/dns/rule/#match_response) หรือฟิลด์จับคู่การตอบกลับ
+ต้องมีกฎระดับบนสุดก่อนหน้าที่ใช้การดำเนินการ `evaluate`
+
+#### server
+
+**จำเป็น**
+
+tag ของเซิร์ฟเวอร์เป้าหมาย
+
+#### tag
+
+tag ของการตอบกลับที่ประเมินแล้ว
+
+การตอบกลับที่มี tag จะถูกอ้างอิงผ่าน [`match_response`](/configuration/dns/rule/#match_response) ด้วย tag นั้นเท่านั้น
+`match_response: true` อ้างอิงการตอบกลับของการดำเนินการ `evaluate` ล่าสุดที่ไม่มี `tag`
+
+#### speculative
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+ไม่มีผลหากไม่มีกฎ `race` ก่อนหน้า
+
+โดยค่าเริ่มต้น จะไม่มีการส่งคำขอแบบขนานกับกฎ race ที่รออยู่: การดำเนินการ `evaluate` ที่ตรงกัน
+จะระงับคำขอไว้ และการจับคู่กฎจะหยุดที่นั่น จนกว่าจะไม่มีกฎ race ใดตรงกัน
+
+เมื่อเปิดใช้งาน `speculative` คำขอจะถูกส่งทันทีที่กฎตรงกัน แบบขนานกับ
+กฎ race ที่รออยู่ และการจับคู่กฎจะดำเนินต่อโดยไม่ต้องรอ
+
+#### disable_cache
+
+ปิดใช้งานแคชและการบันทึกแคชในคำขอนี้
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+ปิดใช้งานแคช DNS แบบ optimistic ในคำขอนี้
+
+#### rewrite_ttl
+
+เขียน TTL ในการตอบกลับ DNS ใหม่
+
+#### timeout
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+แทนที่ timeout ของคำขอ DNS สำหรับคำขอที่ตรงกัน
+
+จะแทนที่ `dns.timeout`
+
+#### client_subnet
+
+เพิ่มเรคคอร์ดเสริม OPT `edns0-subnet` พร้อมพรีฟิกซ์ IP ที่ระบุในทุกคำขอโดยค่าเริ่มต้น
+
+หากค่าเป็นที่อยู่ IP แทนที่จะเป็นพรีฟิกซ์ จะเพิ่ม `/32` หรือ `/128` ให้โดยอัตโนมัติ
+
+จะแทนที่ `dns.client_subnet`
+
+#### remove_client_subnet
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+ลบเรคคอร์ดเสริม OPT `edns0-subnet` ออกจากคำขอ และระงับ `dns.client_subnet`
+
+ขัดแย้งกับ `client_subnet`
+
+### respond
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+```json
+{
+  "action": "respond"
+}
+```
+
+`respond` ยุติการประเมินกฎและส่งคืนการตอบกลับที่ประเมินแล้วจากการดำเนินการ [`evaluate`](/configuration/dns/rule_action/#evaluate) ก่อนหน้า
+
+อนุญาตเฉพาะหลังจากกฎ `evaluate` ระดับบนสุดก่อนหน้า หากมาถึงการดำเนินการนี้โดยไม่มีการตอบกลับที่ประเมินแล้วขณะรันไทม์ คำขอจะล้มเหลวพร้อมข้อผิดพลาด แทนที่จะส่งต่อไปยังกฎถัดไป
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route-options` ตั้งค่าตัวเลือกสำหรับการกำหนดเส้นทาง
+
+### reject
+
+```json
+{
+  "action": "reject",
+  "method": "",
+  "no_drop": false
+}
+```
+
+`reject` ปฏิเสธคำขอ DNS
+
+#### method
+
+- `default`: ตอบกลับด้วย REFUSED
+- `drop`: ทิ้งคำขอ
+
+ใช้ `default` โดยค่าเริ่มต้น
+
+#### no_drop
+
+หากไม่เปิดใช้งาน `method` จะถูกเขียนทับเป็น `drop` ชั่วคราวหลังจากถูกทริกเกอร์ 50 ครั้งภายใน 30 วินาที
+
+ใช้ไม่ได้เมื่อตั้งค่า `method` เป็น drop
+
+### predefined
+
+```json
+{
+  "action": "predefined",
+  "rcode": "",
+  "answer": [],
+  "ns": [],
+  "extra": []
+}
+```
+
+`predefined` ตอบกลับด้วยเรคคอร์ด DNS ที่กำหนดไว้ล่วงหน้า
+
+#### rcode
+
+รหัสการตอบกลับ
+
+| ค่า      | ค่าในเซิร์ฟเวอร์ rcode แบบเดิม | คำอธิบาย     |
+|------------|----------------------------------|-----------------|
+| `NOERROR`  | `success`                        | สำเร็จ              |
+| `FORMERR`  | `format_error`                   | คำขอไม่ถูกต้อง     |
+| `SERVFAIL` | `server_failure`                 | เซิร์ฟเวอร์ล้มเหลว  |
+| `NXDOMAIN` | `name_error`                     | ไม่พบ       |
+| `NOTIMP`   | `not_implemented`                | ยังไม่ได้ใช้งาน |
+| `REFUSED`  | `refused`                        | ถูกปฏิเสธ         |
+
+ใช้ `NOERROR` โดยค่าเริ่มต้น
+
+#### answer
+
+รายการเรคคอร์ด DNS แบบข้อความที่จะตอบกลับเป็นคำตอบ
+
+ตัวอย่าง:
+
+| ประเภทเรคคอร์ด | ตัวอย่าง                       |
+|-------------|-------------------------------|
+| `A`         | `localhost. IN A 127.0.0.1`   |
+| `AAAA`      | `localhost. IN AAAA ::1`      |
+| `TXT`       | `localhost. IN TXT \"Hello\"` |
+
+#### ns
+
+รายการเรคคอร์ด DNS แบบข้อความที่จะตอบกลับเป็นเนมเซิร์ฟเวอร์
+
+#### extra
+
+รายการเรคคอร์ด DNS แบบข้อความที่จะตอบกลับเป็นเรคคอร์ดเสริม

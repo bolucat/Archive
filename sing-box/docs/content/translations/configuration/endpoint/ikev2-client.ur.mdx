@@ -1,0 +1,282 @@
+---
+title: IKEv2 کلائنٹ
+---
+
+<Callout type="info" title="sing-box 1.15.0 سے" />
+
+`ikev2-client` اینڈ پوائنٹ ایک IKEv2/IPsec ([RFC 7296](https://datatracker.ietf.org/doc/html/rfc7296)) کلائنٹ ہے۔
+
+## ساخت [#structure]
+
+```json
+{
+  "type": "ikev2-client",
+  "tag": "ikev2-client",
+
+  "server": "127.0.0.1",
+  "server_port": 500,
+  "transport": "udp",
+  "nat_traversal_port": 4500,
+  "tcp_fallback": true,
+  "tcp_fallback_port": 4500,
+  "local_id": "",
+  "remote_id": "",
+  "certificate": [],
+  "certificate_path": "",
+  "pre_shared_key": "",
+  "username": "",
+  "password": "",
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "eap_tls": {
+    "identity": "",
+    "server_name": "",
+    "certificate": [],
+    "certificate_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": ""
+  },
+  "ike_proposals": [],
+  "esp_proposals": [],
+  "post_quantum": "",
+  "dpd_interval": "2m",
+  "ike_lifetime": "4h",
+  "child_lifetime": "2h",
+  "system": false,
+  "name": "",
+  "mtu": 0,
+  "on_demand": false,
+
+  ... // UDP NAT فیلڈز
+  ... // ڈائل فیلڈز
+}
+```
+
+## فیلڈز [#fields]
+
+### server
+
+**لازمی**
+
+سرور کا پتہ۔
+
+### server_port
+
+منتخب ٹرانسپورٹ کے لیے ابتدائی پورٹ۔ `udp` کے لیے ڈیفالٹ `500` اور `udp_encapsulation` اور `tcp` کے لیے `4500` ہے۔
+
+### transport
+
+| قدر                 | رویہ |
+|---------------------|----------|
+| `udp`               | `server_port` پر شروع کریں، پھر `nat_traversal_port` ([RFC 3948](https://datatracker.ietf.org/doc/html/rfc3948)) پر سوئچ کریں۔ |
+| `udp_encapsulation` | پہلے پیغام ہی سے `server_port` پر UDP انکیپسولیشن استعمال کریں۔ |
+| `tcp`               | `server_port` پر TCP انکیپسولیشن ([RFC 9329](https://datatracker.ietf.org/doc/html/rfc9329)) استعمال کریں۔ |
+
+ڈیفالٹ طور پر `udp`۔
+
+### nat_traversal_port
+
+NAT ٹریورسل کے لیے UDP پورٹ۔ صرف `udp` کے ساتھ دستیاب ہے۔ ڈیفالٹ طور پر `4500`۔
+
+اگر `server_port` کے مساوی پورٹ پر سیٹ کیا جائے تو UDP انکیپسولیشن پہلے پیغام سے شروع ہو جاتی ہے۔
+
+### tcp_fallback
+
+اگر کنکشن سیٹ اپ کے دوران `udp` یا `udp_encapsulation` ٹرانسپورٹ ناکام ہو جائے تو TCP پر دوبارہ کوشش کریں۔
+
+ڈیفالٹ طور پر غیر فعال۔
+
+### tcp_fallback_port
+
+`tcp_fallback` فعال ہونے پر استعمال ہونے والا TCP پورٹ۔ ڈیفالٹ طور پر `4500`۔
+
+### local_id
+
+کلائنٹ کی IKE شناخت۔
+
+| فارمیٹ                                    | شناخت کی قسم     |
+|--------------------------------------------|------------------|
+| IP پتہ                                     | `ID_IPV4_ADDR` / `ID_IPV6_ADDR` |
+| ڈومین نام، یا `@` کے بعد ڈومین            | `ID_FQDN`        |
+| ای میل پتہ، یا `@@` کے بعد کوئی قدر       | `ID_RFC822_ADDR` |
+| `@#` کے بعد ہیکسا ڈیسیمل ہندسے            | `ID_KEY_ID`      |
+| `dn:` کے بعد امتیازی نام                  | `ID_DER_ASN1_DN` |
+| `%null`                                    | `ID_NULL`        |
+
+امتیازی نام سرٹیفکیٹ کے موضوع کی ترتیب میں لکھا جاتا ہے، جیسا کہ `openssl x509 -subject` پرنٹ کرتا ہے، مثال کے طور پر `dn:C=US, O=Example, CN=client`۔
+
+ڈیفالٹ سرٹیفکیٹ کی توثیق کے لیے سرٹیفکیٹ شناخت، EAP-TLS کے لیے EAP شناخت، EAP-MSCHAPv2 کے لیے `username`، اور پری شیئرڈ کلید کے لیے ایک بے ترتیب کلید ID ہے۔
+
+سرٹیفکیٹ کے ساتھ توثیق کرتے وقت، اسے سرٹیفکیٹ سے مطابقت رکھنی چاہیے۔
+
+### remote_id
+
+سرور کی IKE شناخت، `local_id` جیسے فارمیٹ میں۔
+
+سیٹ ہونے پر سرور کو اس شناخت کے ساتھ توثیق کرنا لازمی ہے۔
+
+ڈیفالٹ طور پر، سرور سرٹیفکیٹ `server` کے لیے درست ہونا چاہیے۔
+
+### certificate
+
+سرور سرٹیفکیٹ کی توثیق کے لیے PEM فارمیٹ میں قابل اعتماد CA سرٹیفکیٹ لائن ایرے۔
+
+خالی ہونے پر [سرٹیفکیٹ](/configuration/certificate/) میں کنفیگر کردہ قابل اعتماد CA سرٹیفکیٹس استعمال ہوتے ہیں۔
+
+پری شیئرڈ کلید کے ساتھ سرور سرٹیفکیٹ کی توثیق نہیں کی جاتی۔
+
+### certificate_path
+
+سرور سرٹیفکیٹ کی توثیق کے لیے PEM فارمیٹ میں قابل اعتماد CA سرٹیفکیٹس کا پاتھ۔
+
+### pre_shared_key
+
+پری شیئرڈ کلید کے ساتھ توثیق کریں۔
+
+سرور کی توثیق اسی کلید سے کی جاتی ہے۔
+
+`pre_shared_key`، `username`، `client_certificate` یا `client_certificate_path`، اور `eap_tls` میں سے عین ایک سیٹ ہونا لازمی ہے۔
+
+### username
+
+EAP-MSCHAPv2 صارف نام۔
+
+### password
+
+EAP-MSCHAPv2 پاس ورڈ۔
+
+### client_certificate
+
+IKEv2 سرٹیفکیٹ توثیق کے لیے PEM فارمیٹ میں کلائنٹ سرٹیفکیٹ چین لائن ایرے۔
+
+### client_certificate_path
+
+IKEv2 سرٹیفکیٹ توثیق کے لیے PEM فارمیٹ میں کلائنٹ سرٹیفکیٹ چین کا پاتھ۔
+
+### client_key
+
+IKEv2 سرٹیفکیٹ توثیق کے لیے PEM فارمیٹ میں کلائنٹ نجی کلید لائن ایرے۔
+
+### client_key_path
+
+IKEv2 سرٹیفکیٹ توثیق کے لیے PEM فارمیٹ میں کلائنٹ نجی کلید کا پاتھ۔
+
+### eap_tls
+
+EAP-TLS کے ساتھ توثیق کریں۔
+
+`eap_tls` کے اندر `client_certificate` یا `client_certificate_path` میں سے ایک اور `client_key` یا `client_key_path` میں سے ایک سیٹ کریں۔
+
+#### identity
+
+EAP شناخت۔
+
+ڈیفالٹ طور پر کلائنٹ سرٹیفکیٹ کی شناخت استعمال ہوتی ہے۔
+
+#### server_name
+
+اندرونی TLS سرور سرٹیفکیٹ کی توثیق کے لیے سرور کا نام۔
+
+ڈیفالٹ طور پر `remote_id` یا `server` استعمال ہوتا ہے۔
+
+#### certificate
+
+اندرونی TLS سرور سرٹیفکیٹ کی توثیق کے لیے PEM فارمیٹ میں قابل اعتماد CA سرٹیفکیٹ لائن ایرے۔
+
+ڈیفالٹ طور پر بیرونی قابل اعتماد CA سرٹیفکیٹس استعمال ہوتے ہیں۔
+
+#### certificate_path
+
+اندرونی TLS سرور سرٹیفکیٹ کی توثیق کے لیے PEM فارمیٹ میں قابل اعتماد CA سرٹیفکیٹس کا پاتھ۔
+
+#### client_certificate
+
+PEM فارمیٹ میں کلائنٹ سرٹیفکیٹ چین لائن ایرے۔
+
+#### client_certificate_path
+
+PEM فارمیٹ میں کلائنٹ سرٹیفکیٹ چین کا پاتھ۔
+
+#### client_key
+
+PEM فارمیٹ میں کلائنٹ نجی کلید لائن ایرے۔
+
+#### client_key_path
+
+PEM فارمیٹ میں کلائنٹ نجی کلید کا پاتھ۔
+
+### ike_proposals
+
+strongSwan فارمیٹ میں IKE SA تجاویز۔
+
+پرانے پیئرز کے لیے IKE اور ESP تجاویز `sha1` اور `modp1024` کی حمایت کرتی ہیں۔ IKE تجاویز `prfsha1` کی بھی حمایت کرتی ہیں۔ یہ الگورتھم ڈیفالٹ طور پر غیر فعال ہیں۔
+
+`post_quantum` کے ساتھ متصادم۔
+
+### esp_proposals
+
+strongSwan فارمیٹ میں ESP (Child SA) تجاویز۔ ان تجاویز میں کلید کے تبادلے کے طریقے Child SA کی ری کلید کے وقت لاگو ہوتے ہیں۔
+
+### post_quantum
+
+IKE SA ([RFC 9370](https://datatracker.ietf.org/doc/html/rfc9370)) کے لیے اضافی کلید کے تبادلے کے طور پر ML-KEM استعمال کریں۔
+
+| قدر         | رویہ |
+|-------------|----------|
+| `preferred` | ہائبرڈ کلید کے تبادلے کو ترجیح دیں اور کلاسیکی کلید کے تبادلے کی اجازت دیں۔ |
+| `required`  | ہائبرڈ کلید کا تبادلہ لازمی قرار دیں۔ |
+
+ڈیفالٹ طور پر غیر فعال۔ یہ سیٹنگ ESP تجاویز کو تبدیل نہیں کرتی۔
+
+### dpd_interval
+
+پیئر کی جانچ سے پہلے غیر فعال وقفہ۔ ڈیفالٹ طور پر `2m`۔
+
+### ike_lifetime
+
+IKE SA کی زیادہ سے زیادہ عمر۔ ڈیفالٹ طور پر `4h`۔
+
+### child_lifetime
+
+Child SA کی زیادہ سے زیادہ عمر۔ ڈیفالٹ طور پر `2h`۔
+
+### system
+
+سسٹم انٹرفیس استعمال کریں۔
+
+خصوصی اختیارات درکار ہیں اور موجودہ سسٹم انٹرفیسز سے تصادم نہیں ہو سکتا۔
+
+اینڈ پوائنٹ انٹرفیس کے پتے اور MTU کنفیگر کرتا ہے لیکن
+آپریٹنگ سسٹم کے روٹس یا DNS سیٹنگز انسٹال نہیں کرتا۔
+
+غیر فعال ہونے پر sing-box اندرونی نیٹ ورک اسٹیک استعمال کرتا ہے۔
+
+### name
+
+سسٹم انٹرفیس کے لیے کسٹم انٹرفیس نام۔
+
+ڈیفالٹ طور پر خودکار طور پر تیار کردہ `ikev2` انٹرفیس نام استعمال ہوتا ہے۔
+
+### mtu
+
+ٹنل MTU۔
+
+سیٹ ہونے پر، یہ اس صورت میں بھی استعمال ہوتا ہے جب 1500 بائٹ کا راستہ اسے نہ لے جا سکے (مثال کے طور پر جمبو فریم لنکس پر)، اور صرف اس وقت کم کیا جاتا ہے جب چھوٹا پاتھ MTU دریافت ہو۔
+
+ڈیفالٹ طور پر سب سے بڑا MTU جو 1500 بائٹ کے راستے میں فٹ ہو استعمال کیا جاتا ہے، اور چھوٹا پاتھ MTU دریافت ہونے پر کم کر دیا جاتا ہے۔
+
+### on_demand
+
+ضرورت پڑنے پر اینڈ پوائنٹ کو منقطع ہونے کی اجازت دیں۔
+
+## UDP NAT فیلڈز [#udp-nat-fields]
+
+تفصیلات کے لیے [UDP NAT فیلڈز](/configuration/shared/udp-nat/) دیکھیں۔
+
+## ڈائل فیلڈز [#dial-fields]
+
+تفصیلات کے لیے [ڈائل فیلڈز](/configuration/shared/dial/) دیکھیں۔

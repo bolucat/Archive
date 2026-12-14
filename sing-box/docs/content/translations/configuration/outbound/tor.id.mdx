@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // Field Dial
+}
+```
+
+<Callout type="info">
+
+Tor tertanam tidak disertakan secara default, lihat [Instalasi](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Field [#fields]
+
+#### executable_path
+
+Jalur ke berkas eksekusi Tor.
+
+Tor tertanam akan diabaikan jika diatur.
+
+#### extra_args
+
+Daftar argumen tambahan yang diteruskan ke instans Tor saat dimulai.
+
+#### data_directory
+
+**Disarankan**
+
+Direktori data Tor.
+
+Setiap proses mulai akan sangat lambat jika tidak ditentukan.
+
+#### torrc
+
+Peta opsi torrc.
+
+Lihat [tor(1)](https://linux.die.net/man/1/tor) untuk detailnya.
+
+### Field Dial [#dial-fields]
+
+Lihat [Field Dial](/configuration/shared/dial/) untuk detailnya.

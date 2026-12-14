@@ -1,0 +1,276 @@
+---
+title: Strežnik IKEv2
+---
+
+<Callout type="info" title="Od različice sing-box 1.15.0" />
+
+Končna točka `ikev2-server` je strežnik IKEv2/IPsec ([RFC 7296](https://datatracker.ietf.org/doc/html/rfc7296)).
+
+## Struktura
+
+```json
+{
+  "type": "ikev2-server",
+  "tag": "ikev2-server",
+
+  ... // Polja za poslušanje
+
+  "nat_traversal_port": 4500,
+  "tcp_encapsulation": false,
+  "tcp_port": 4500,
+  "local_id": "",
+  "certificate": [],
+  "certificate_path": "",
+  "key": [],
+  "key_path": "",
+  "certificate_provider": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "eap_tls": {
+    "client_certificate": [],
+    "client_certificate_path": ""
+  },
+  "ike_proposals": [],
+  "esp_proposals": [],
+  "post_quantum": "",
+  "dpd_interval": "2m",
+  "ike_lifetime": "4h",
+  "child_lifetime": "2h",
+  "address": [],
+  "advertise_routes": [],
+  "dns": [],
+  "split_dns_domains": [],
+  "system": false,
+  "name": "",
+  "mtu": 0,
+
+  ... // Polja UDP NAT
+}
+```
+
+## Polja za poslušanje
+
+Podrobnosti so v [Polja za poslušanje](/configuration/shared/listen/). `udp_timeout` je del spodnjih [polj UDP NAT](#udp-nat-fields).
+
+`listen_port` so vrata UDP za IKE, privzeto `500`.
+
+Izvorni odjemalci IKEv2, na primer tisti v sistemih iOS, macOS in Windows, se povezujejo samo na privzeta vrata.
+
+<Callout type="info" title="Windows">
+
+Če Windows predlaga samo 1024-bitno skupino MODP, se s privzetimi predlogi strežnika ne more povezati.
+Naslednji ukaz nastavi Windows za uporabo močnejše skupine.
+
+```powershell
+Set-VpnConnectionIPsecConfiguration -ConnectionName <name> -AuthenticationTransformConstants GCMAES256 -CipherTransformConstants GCMAES256 -EncryptionMethod AES256 -IntegrityCheckMethod SHA256 -DHGroup Group14 -PfsGroup None -Force
+```
+
+</Callout>
+
+## Polja
+
+### nat_traversal_port
+
+Vrata UDP za prehod NAT ([RFC 3948](https://datatracker.ietf.org/doc/html/rfc3948)).
+
+Privzeto se uporabi `4500`.
+
+Če so enaka `listen_port`, se uporabijo samo ta vrata, odjemalci pa morajo od prvega sporočila uporabljati okvirjanje za prehod NAT.
+
+### tcp_encapsulation
+
+Sprejema tudi povezave prek TCP ([RFC 9329](https://datatracker.ietf.org/doc/html/rfc9329)).
+
+### tcp_port
+
+Vrata TCP za `tcp_encapsulation`.
+
+Privzeto se uporabi `4500`.
+
+### local_id
+
+Identiteta IKE strežnika; za obliko glejte [local_id](/configuration/endpoint/ikev2-client/#local_id) odjemalca IKEv2.
+
+Privzeto se uporabi identiteta potrdila.
+
+Brez potrdila se privzeto uporabi lokalni naslov, na katerega se poveže odjemalec.
+
+S potrdilom se mora ujemati s potrdilom.
+
+Odjemalci, ki navedejo oddaljeno identiteto, morajo uporabiti to vrednost.
+
+### certificate
+
+Polje vrstic verige potrdila strežnika v obliki PEM.
+
+### certificate_path
+
+Pot do verige potrdila strežnika v obliki PEM.
+
+### key
+
+Polje vrstic zasebnega ključa strežnika v obliki PEM.
+
+### key_path
+
+Pot do zasebnega ključa strežnika v obliki PEM.
+
+### certificate_provider
+
+Niz ali objekt.
+
+Če je niz, je to oznaka skupnega [ponudnika potrdil](/configuration/shared/certificate-provider/).
+
+Če je objekt, je to vgrajeni ponudnik potrdil. Za razpoložljive vrste in polja glejte [Ponudnik potrdil](/configuration/shared/certificate-provider/).
+
+V sporu s `certificate`, `certificate_path`, `key` in `key_path`.
+
+Potrdilo se zahteva z identiteto imena domene, ki jo zahteva odjemalec (njegov `remote_id`), kot imenom strežnika.
+Če odjemalec ne zahteva identitete ali zahteva identiteto, ki ni domena, je ime strežnika prazno,
+zato mora ponudnik streči potrdilo brez njega, na primer [default_server_name](/configuration/shared/certificate-provider/acme/#default_server_name) ponudnika ACME.
+
+### pre_shared_key
+
+Sprejema odjemalce, overjene s tem vnaprej deljenim ključem.
+
+Nastavljen mora biti vsaj eden od `pre_shared_key`, `users`, `client_certificate` ali `client_certificate_path` in `eap_tls`.
+
+### users
+
+Sprejema uporabnike EAP-MSCHAPv2.
+
+Zahteva potrdilo strežnika.
+
+### users.address
+
+Seznam predpon IP znotraj [address](#address), rezerviranih za uporabnika.
+
+### client_certificate
+
+Polje vrstic zaupanja vrednih potrdil overiteljev za preverjanje odjemalskih potrdil v obliki PEM.
+
+Sprejema odjemalce, overjene z overjanjem s potrdilom IKEv2.
+
+Zahteva potrdilo strežnika.
+
+### client_certificate_path
+
+Pot do zaupanja vrednih potrdil overiteljev za preverjanje odjemalskih potrdil v obliki PEM.
+
+### eap_tls
+
+Sprejema odjemalce, overjene z EAP-TLS.
+
+Potrdilo strežnika se uporabi kot potrdilo notranjega strežnika TLS.
+
+Za preverjanje odjemalskih potrdil EAP-TLS nastavite `eap_tls.client_certificate` ali `eap_tls.client_certificate_path`.
+
+#### client_certificate
+
+Polje vrstic zaupanja vrednih potrdil overiteljev za preverjanje odjemalskih potrdil v obliki PEM.
+
+#### client_certificate_path
+
+Pot do zaupanja vrednih potrdil overiteljev za preverjanje odjemalskih potrdil v obliki PEM.
+
+### ike_proposals
+
+Predlogi IKE SA v obliki strongSwan.
+
+Za starejše soležnike predlogi IKE in ESP podpirajo `sha1` in `modp1024`. Predlogi IKE podpirajo tudi `prfsha1`. Ti algoritmi so privzeto onemogočeni.
+
+Medsebojno se izključuje s `post_quantum`.
+
+### esp_proposals
+
+Predlogi ESP (Child SA) v obliki strongSwan. Metode izmenjave ključev v teh predlogih veljajo pri obnovi ključev Child SA.
+
+### post_quantum
+
+Uporabi ML-KEM kot dodatno izmenjavo ključev za IKE SA ([RFC 9370](https://datatracker.ietf.org/doc/html/rfc9370)).
+
+| Vrednost    | Vedenje |
+|-------------|----------|
+| `preferred` | Daje prednost hibridni izmenjavi ključev in dovoli klasično izmenjavo ključev. |
+| `required`  | Zahteva hibridno izmenjavo ključev. |
+
+Privzeto onemogočeno. Ta nastavitev ne spremeni predlogov ESP.
+
+### dpd_interval
+
+Interval nedejavnosti pred preverjanjem soležnika. Privzeto `2m`.
+
+### ike_lifetime
+
+Največja življenjska doba IKE SA. Privzeto `4h`.
+
+### child_lifetime
+
+Največja življenjska doba Child SA. Privzeto `2h`.
+
+### address
+
+**Obvezno**
+
+Seznam predpon IP omrežja tunela.
+
+Naslov predpone uporablja strežnik sam, drugi naslovi v predponi se dodelijo odjemalcem.
+
+### advertise_routes
+
+Seznam predpon IP, ki se poleg omrežja tunela oglašujejo odjemalcem.
+
+Promet odjemalcev do drugih ciljev se zavrne.
+
+Privzeto se oglašujejo vsi naslovi.
+
+### dns
+
+Naslovi strežnikov DNS, ki se potisnejo odjemalcem.
+
+### split_dns_domains
+
+Seznam domen split DNS, ki se potisnejo odjemalcem ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)).
+
+Imena v teh domenah se razrešujejo s potisnjenimi strežniki DNS.
+
+Zahteva `dns`.
+
+### system
+
+Uporabi sistemski vmesnik.
+
+Zahteva privilegije in ne sme biti v sporu z obstoječimi sistemskimi vmesniki.
+
+Končna točka nastavi naslove vmesnika in MTU, vendar ne namesti
+poti ali nastavitev DNS operacijskega sistema.
+
+Če je onemogočeno, sing-box uporablja notranji omrežni sklad.
+
+### name
+
+Ime sistemskega vmesnika po meri.
+
+Privzeto se uporabi samodejno ustvarjeno ime vmesnika `ikev2`.
+
+### mtu
+
+MTU tunela.
+
+Če je nastavljen, se uporabi, tudi če ga pot s 1500 bajti ne more prenesti (na primer na povezavah z okvirji jumbo).
+
+Privzeto se uporabi največji MTU, ki ustreza poti s 1500 bajti.
+
+V obeh primerih se ob zaznavi manjšega MTU poti za odjemalca zniža samo za tega odjemalca.
+
+## Polja UDP NAT [#udp-nat-fields]
+
+Podrobnosti so v [Polja UDP NAT](/configuration/shared/udp-nat/).

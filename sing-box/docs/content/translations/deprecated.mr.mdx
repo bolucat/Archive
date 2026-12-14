@@ -1,0 +1,216 @@
+---
+title: कालबाह्य वैशिष्ट्य यादी
+---
+
+## 1.15.0
+
+#### TUN `stack` पर्याय [#tun-stack-option]
+
+TUN `stack` पर्याय कालबाह्य आहे आणि sing-box 1.17.0 मध्ये काढून टाकला जाईल.
+
+1.15.0 पासून, sing-tun स्वतःचा TCP/IP स्टॅक वापरतो, ज्यामध्ये मागील सर्व अंमलबजावणींच्या तुलनेत
+कमाल कामगिरी, ऊर्जा कार्यक्षमता आणि मेमरी वापरात मोठी सुधारणा आहे.
+तो वापरण्यासाठी `stack` पर्याय काढून टाका, [स्थलांतर](/migration/#migrate-tun-stack) पहा.
+
+`with_gvisor` [बिल्ड टॅग](/installation/build-from-source/#build-tags) आता डिफॉल्टनुसार समाविष्ट नाही;
+त्याशिवाय `gvisor` किंवा `mixed` कॉन्फिगर केल्यास कालबाह्यता चेतावणी येते आणि sing-tun च्या स्वतःच्या TCP/IP स्टॅकवर फॉलबॅक होते.
+
+#### रूट नियम ॲक्शनमधील संख्यात्मक `fallback_delay` [#numeric-fallback_delay-in-route-rule-actions]
+
+रूट नियम ॲक्शनमधील संख्यात्मक `fallback_delay` कालबाह्य आहे,
+त्याऐवजी कालावधी दर्शवणारी स्ट्रिंग (उदा. `"300ms"`) वापरा.
+
+जुना फॉरमॅट sing-box 1.17.0 मध्ये काढून टाकला जाईल.
+
+## 1.14.10
+
+#### CCM आणि OCM सेवा
+
+CCM आणि OCM सेवा sing-box 1.14.10 मध्ये काढून टाकल्या गेल्या.
+
+या वापराला कोणतेही मूल्य नाही; त्याऐवजी ADE वापरा. दोन्ही सेवा बराच काळ योग्य प्रकारे कार्य करू शकलेल्या नाहीत आणि त्यांत धोके आहेत.
+
+## 1.14.0
+
+#### लेगसी `download_detour` रिमोट रूल-सेट पर्याय [#legacy-download_detour-remote-rule-set-option]
+
+लेगसी `download_detour` रिमोट रूल-सेट पर्याय कालबाह्य आहे,
+त्याऐवजी `http_client` वापरा.
+
+जुने फील्ड sing-box 1.16.0 मध्ये काढून टाकले जाईल.
+
+#### अंतर्निहित डिफॉल्ट HTTP क्लायंट [#implicit-default-http-client]
+
+रिमोट रूल-सेटसाठी डिफॉल्ट आउटबाउंड वापरणारा अंतर्निहित डिफॉल्ट HTTP क्लायंट कालबाह्य आहे.
+`http_clients` आणि `route.default_http_client` स्पष्टपणे कॉन्फिगर करा.
+
+जुने वर्तन sing-box 1.16.0 मध्ये काढून टाकले जाईल.
+
+#### TLS मधील इनलाइन ACME पर्याय [#inline-acme-options-in-tls]
+
+इनलाइन ACME पर्याय (`tls.acme`) कालबाह्य आहेत
+आणि त्यांची जागा ACME प्रमाणपत्र प्रदाता घेऊ शकतो,
+[स्थलांतर](/migration/#migrate-inline-acme-to-certificate-provider) पहा.
+
+जुनी फील्ड sing-box 1.16.0 मध्ये काढून टाकली जातील.
+
+#### लेगसी `strategy` DNS नियम ॲक्शन पर्याय [#legacy-strategy-dns-rule-action-option]
+
+लेगसी `strategy` DNS नियम ॲक्शन पर्याय कालबाह्य आहे.
+
+जुनी फील्ड sing-box 1.16.0 मध्ये काढून टाकली जातील.
+
+#### लेगसी `rule_set_ip_cidr_accept_empty` DNS नियम आयटम [#legacy-rule_set_ip_cidr_accept_empty-dns-rule-item]
+
+लेगसी `rule_set_ip_cidr_accept_empty` DNS नियम आयटम कालबाह्य आहे,
+[स्थलांतर](/migration/#migrate-address-filter-fields-to-response-matching) पहा.
+
+जुनी फील्ड sing-box 1.16.0 मध्ये काढून टाकली जातील.
+
+#### `independent_cache` DNS पर्याय [#independent_cache-dns-option]
+
+`independent_cache` DNS पर्याय कालबाह्य आहे,
+[स्थलांतर](/migration/#migrate-independent-dns-cache) पहा.
+
+जुनी फील्ड sing-box 1.16.0 मध्ये काढून टाकली जातील.
+
+#### `store_rdrc` कॅश फाइल पर्याय [#store_rdrc-cache-file-option]
+
+`store_rdrc` कॅश फाइल पर्याय कालबाह्य आहे,
+[स्थलांतर](/migration/#migrate-store_rdrc) पहा.
+
+जुनी फील्ड sing-box 1.16.0 मध्ये काढून टाकली जातील.
+
+#### DNS नियमांमधील लेगसी ॲड्रेस फिल्टर फील्ड [#legacy-address-filter-fields-in-dns-rules]
+
+DNS नियमांमधील लेगसी ॲड्रेस फिल्टर फील्ड (`match_response` शिवाय `ip_cidr`, `ip_is_private`)
+कालबाह्य आहेत,
+[स्थलांतर](/migration/#migrate-address-filter-fields-to-response-matching) पहा.
+
+जुने वर्तन sing-box 1.16.0 मध्ये काढून टाकले जाईल.
+
+## 1.12.0
+
+#### लेगसी DNS सर्व्हर फॉरमॅट [#legacy-dns-server-formats]
+
+DNS सर्व्हर पुनर्रचित केले गेले आहेत,
+[स्थलांतर](/migration/#migrate-to-new-dns-server-formats) पहा.
+
+जुने फॉरमॅट sing-box 1.14.0 मध्ये काढून टाकले गेले.
+
+#### `outbound` DNS नियम आयटम [#outbound-dns-rule-item]
+
+लेगसी `outbound` DNS नियम कालबाह्य आहेत
+आणि त्यांची जागा डायल फील्ड घेऊ शकतात,
+[स्थलांतर](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver) पहा.
+
+#### लेगसी ECH फील्ड [#legacy-ech-fields]
+
+sing-box 1.12.0 मध्ये ECH समर्थन stdlib वापरण्यासाठी स्थलांतरित केले गेले आहे,
+ज्यात PQ स्वाक्षरी योजनांना समर्थन नाही,
+त्यामुळे `pq_signature_schemes_enabled` कालबाह्य झाले आहे आणि आता काम करत नाही.
+
+तसेच, `dynamic_record_sizing_disabled` चा ECH शी काहीही संबंध नाही,
+ते चुकीने जोडले गेले होते, ते कालबाह्य झाले आहे आणि आता काम करत नाही.
+
+ही फील्ड sing-box 1.13.0 मध्ये काढून टाकली गेली.
+
+## 1.11.0
+
+#### लेगसी विशेष आउटबाउंड [#legacy-special-outbounds]
+
+लेगसी विशेष आउटबाउंड (`block` / `dns`) कालबाह्य आहेत
+आणि त्यांची जागा नियम ॲक्शन घेऊ शकतात,
+[स्थलांतर](/migration/#migrate-legacy-special-outbounds-to-rule-actions) पहा.
+
+जुनी फील्ड sing-box 1.13.0 मध्ये काढून टाकली गेली.
+
+#### लेगसी इनबाउंड फील्ड [#legacy-inbound-fields]
+
+लेगसी इनबाउंड फील्ड (`inbound.<sniff/domain_strategy/...>`) कालबाह्य आहेत
+आणि त्यांची जागा नियम ॲक्शन घेऊ शकतात,
+[स्थलांतर](/migration/#migrate-legacy-inbound-fields-to-rule-actions) पहा.
+
+जुनी फील्ड sing-box 1.13.0 मध्ये काढून टाकली गेली.
+
+#### direct आउटबाउंडमधील गंतव्य ओव्हरराइड फील्ड [#destination-override-fields-in-direct-outbound]
+
+direct आउटबाउंडमधील गंतव्य ओव्हरराइड फील्ड (`override_address` / `override_port`) कालबाह्य आहेत
+आणि त्यांची जागा नियम ॲक्शन घेऊ शकतात,
+[स्थलांतर](/migration/#migrate-destination-override-fields-to-route-options) पहा.
+
+जुनी फील्ड sing-box 1.13.0 मध्ये काढून टाकली गेली.
+
+#### WireGuard आउटबाउंड [#wireguard-outbound]
+
+WireGuard आउटबाउंड कालबाह्य आहे आणि त्याची जागा एंडपॉइंट घेऊ शकतो,
+[स्थलांतर](/migration/#migrate-wireguard-outbound-to-endpoint) पहा.
+
+जुना आउटबाउंड sing-box 1.13.0 मध्ये काढून टाकला गेला.
+
+#### TUN मधील GSO पर्याय [#gso-option-in-tun]
+
+ट्रान्सपरंट प्रॉक्सी परिस्थितीत GSO चा कोणताही फायदा नाही, ते कालबाह्य झाले आहे आणि TUN मध्ये आता काम करत नाही.
+
+जुनी फील्ड sing-box 1.13.0 मध्ये काढून टाकली गेली.
+
+## 1.10.0
+
+#### TUN ॲड्रेस फील्ड विलीन केली गेली [#tun-address-fields-are-merged]
+
+`inet4_address` आणि `inet6_address` हे `address` मध्ये विलीन केले गेले आहेत,
+`inet4_route_address` आणि `inet6_route_address` हे `route_address` मध्ये विलीन केले गेले आहेत,
+`inet4_route_exclude_address` आणि `inet6_route_exclude_address` हे `route_exclude_address` मध्ये विलीन केले गेले आहेत.
+
+जुनी फील्ड sing-box 1.12.0 मध्ये काढून टाकली गेली.
+
+#### मॅच सोर्स नियम आयटमचे नाव बदलले [#match-source-rule-items-are-renamed]
+
+`rule_set_ipcidr_match_source` रूट आणि DNS नियम आयटमचे नाव बदलून
+`rule_set_ip_cidr_match_source` केले गेले आहे आणि ते sing-box 1.11.0 मध्ये काढून टाकले गेले.
+
+#### go1.18 आणि go1.19 साठी समर्थन बंद [#drop-support-for-go118-and-go119]
+
+देखभालीच्या अडचणींमुळे, sing-box 1.10.0 कंपाइल करण्यासाठी किमान Go 1.20 आवश्यक आहे.
+
+## 1.8.0
+
+#### Clash API मधील कॅश फाइल आणि संबंधित वैशिष्ट्ये [#cache-file-and-related-features-in-clash-api]
+
+Clash API मधील `cache_file` आणि संबंधित वैशिष्ट्ये स्वतंत्र `cache_file` पर्यायांमध्ये स्थलांतरित केली गेली आहेत,
+[स्थलांतर](/migration/#migrate-cache-file-from-clash-api-to-independent-options) पहा.
+
+#### GeoIP
+
+GeoIP कालबाह्य झाले आहे आणि sing-box 1.12.0 मध्ये काढून टाकले गेले.
+
+maxmind GeoIP राष्ट्रीय डेटाबेस, एक IP वर्गीकरण डेटाबेस म्हणून,
+ट्रॅफिक बायपास करण्यासाठी पूर्णपणे योग्य नाही,
+आणि सर्व विद्यमान अंमलबजावणींमध्ये जास्त मेमरी वापर व कठीण व्यवस्थापनाची समस्या आहे.
+
+sing-box 1.8.0 मध्ये [रूल-सेट](/configuration/rule-set/) सादर केले आहे, जे GeoIP ची पूर्ण जागा घेऊ शकते,
+[स्थलांतर](/migration/#migrate-geoip-to-rule-sets) पहा.
+
+#### Geosite
+
+Geosite कालबाह्य झाले आहे आणि sing-box 1.12.0 मध्ये काढून टाकले गेले.
+
+Geosite, हा सुरुवातीचा ट्रॅफिक बायपास उपाय म्हणून V2Ray ने सांभाळलेला `domain-list-community` प्रकल्प,
+देखभालीचा अभाव, चुकीचे नियम आणि कठीण व्यवस्थापन अशा अनेक समस्यांनी ग्रस्त आहे.
+
+sing-box 1.8.0 मध्ये [रूल-सेट](/configuration/rule-set/) सादर केले आहे, जे Geosite ची पूर्ण जागा घेऊ शकते,
+[स्थलांतर](/migration/#migrate-geosite-to-rule-sets) पहा.
+
+## 1.6.0
+
+खालील वैशिष्ट्ये 1.5.0 मध्ये कालबाह्य म्हणून चिन्हांकित केली जातील आणि 1.6.0 मध्ये पूर्णपणे काढून टाकली जातील.
+
+#### ShadowsocksR
+
+ShadowsocksR समर्थन कधीही डिफॉल्टनुसार सक्षम नव्हते, कारण बेकायदेशीर उद्योगात सर्वाधिक वापरल्या जाणाऱ्या
+प्रॉक्सी विक्री पॅनेलने हा प्रोटोकॉल वापरणे बंद केल्यामुळे त्याची देखभाल सुरू ठेवण्यात अर्थ नाही.
+
+#### Proxy Protocol
+
+Proxy Protocol Pull Request मधून जोडला गेला होता, त्यात समस्या आहेत, तो फक्त nginx सारख्या HTTP मल्टीप्लेक्सरच्या बॅकएंडद्वारे वापरला जातो,
+तो हस्तक्षेपकारी आहे आणि प्रॉक्सी उद्देशांसाठी निरर्थक आहे.

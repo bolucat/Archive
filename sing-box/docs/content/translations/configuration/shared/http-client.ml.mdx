@@ -1,0 +1,116 @@
+---
+title: HTTP ക്ലയന്റ്
+---
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ" />
+
+### ഘടന [#structure]
+
+ഒരു സ്ട്രിംഗ് അല്ലെങ്കിൽ ഒരു ഒബ്ജക്റ്റ്.
+
+സ്ട്രിംഗ് ആകുമ്പോൾ, ടോപ്പ്-ലെവൽ `http_clients`-ൽ നിർവചിച്ചിട്ടുള്ള പങ്കിട്ട [HTTP ക്ലയന്റിന്റെ](/configuration/shared/http-client/) ടാഗ്.
+
+ഒബ്ജക്റ്റ് ആകുമ്പോൾ:
+
+```json
+{
+  "engine": "",
+  "version": 0,
+  "disable_version_fallback": false,
+  "headers": {},
+
+  ... // HTTP2 ഫീൽഡുകൾ
+
+  "tls": {},
+
+  ... // ഡയൽ ഫീൽഡുകൾ
+}
+```
+
+### ഫീൽഡുകൾ [#fields]
+
+#### engine
+
+ഉപയോഗിക്കേണ്ട HTTP എഞ്ചിൻ.
+
+മൂല്യങ്ങൾ:
+
+* `go` (ഡിഫോൾട്ട്)
+* `apple`
+
+`apple` എന്നത് NSURLSession ഉപയോഗിക്കുന്നു, Apple പ്ലാറ്റ്‌ഫോമുകളിൽ മാത്രമേ ലഭ്യമാകൂ.
+
+<Callout type="warn">
+
+പരീക്ഷണാത്മകം മാത്രം: iOS, tvOS എന്നിവയിലെ ഹോട്ട് പാത്തുകളിൽ ഉപയോഗിക്കരുത്.
+
+</Callout>
+
+പിന്തുണയ്ക്കുന്ന ഫീൽഡുകൾ:
+
+* `headers`
+* `tls.server_name` (അഭ്യർത്ഥന ഹോസ്റ്റുമായി പൊരുത്തപ്പെടണം)
+* `tls.insecure`
+* `tls.min_version` / `tls.max_version`
+* `tls.certificate` / `tls.certificate_path`
+* `tls.certificate_sha256`
+* `tls.certificate_public_key_sha256`
+* ഡയൽ ഫീൽഡുകൾ
+
+പിന്തുണയ്ക്കാത്ത ഫീൽഡുകൾ:
+
+* `version`
+* `disable_version_fallback`
+* HTTP2 ഫീൽഡുകൾ
+* QUIC ഫീൽഡുകൾ
+* `tls.engine`
+* `tls.alpn`
+* `tls.disable_sni`
+* `tls.cipher_suites`
+* `tls.curve_preferences`
+* `tls.client_certificate` / `tls.client_certificate_path` / `tls.client_key` / `tls.client_key_path`
+* `tls.fragment` / `tls.record_fragment`
+* `tls.kernel_tx` / `tls.kernel_rx`
+* `tls.ech`
+* `tls.utls`
+* `tls.reality`
+
+#### version
+
+HTTP പതിപ്പ്.
+
+ലഭ്യമായ മൂല്യങ്ങൾ: `1`, `2`, `3`.
+
+ഡിഫോൾട്ടായി `2` ഉപയോഗിക്കുന്നു.
+
+`3` ആകുമ്പോൾ, [HTTP2 ഫീൽഡുകൾ](#http2-fields) എന്നതിന് പകരം [QUIC ഫീൽഡുകൾ](#quic-fields) ഉപയോഗിക്കുന്നു.
+
+#### disable_version_fallback
+
+താഴ്ന്ന HTTP പതിപ്പിലേക്കുള്ള സ്വയമേവയുള്ള ഫോൾബാക്ക് പ്രവർത്തനരഹിതമാക്കുക.
+
+#### headers
+
+ഇഷ്ടാനുസൃത HTTP ഹെഡറുകൾ.
+
+`Host` ഹെഡർ അഭ്യർത്ഥന ഹോസ്റ്റായി ഉപയോഗിക്കുന്നു.
+
+### HTTP2 ഫീൽഡുകൾ [#http2-fields]
+
+`version` എന്നത് `2` (ഡിഫോൾട്ട്) ആകുമ്പോൾ.
+
+വിശദാംശങ്ങൾക്ക് [HTTP2 ഫീൽഡുകൾ](/configuration/shared/http2/) കാണുക.
+
+### QUIC ഫീൽഡുകൾ [#quic-fields]
+
+`version` എന്നത് `3` ആകുമ്പോൾ.
+
+വിശദാംശങ്ങൾക്ക് [QUIC ഫീൽഡുകൾ](/configuration/shared/quic/) കാണുക.
+
+### TLS ഫീൽഡുകൾ [#tls-fields]
+
+വിശദാംശങ്ങൾക്ക് [TLS](/configuration/shared/tls/#outbound) കാണുക.
+
+### ഡയൽ ഫീൽഡുകൾ [#dial-fields]
+
+വിശദാംശങ്ങൾക്ക് [ഡയൽ ഫീൽഡുകൾ](/configuration/shared/dial/) കാണുക.

@@ -1,0 +1,86 @@
+---
+title: HTTP
+---
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-in",
+  
+  ... // Trường Listen
+  
+  "version": [],
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "tls": {},
+  "set_system_proxy": false,
+
+  ... // Trường HTTP2 / Trường QUIC
+}
+```
+
+### Trường Listen [#listen-fields]
+
+Xem [Trường Listen](/configuration/shared/listen/) để biết chi tiết.
+
+### Các trường [#fields]
+
+#### version
+
+<Callout type="info" title="Kể từ sing-box 1.15.0" />
+
+Danh sách các phiên bản HTTP cần phục vụ.
+
+Các giá trị khả dụng: `1`, `2`, `3`.
+
+Mặc định sử dụng `1` và `2`.
+
+Bắt buộc có TLS cho `3`.
+
+#### tls
+
+Cấu hình TLS, xem [TLS](/configuration/shared/tls/#inbound).
+
+#### users
+
+Người dùng HTTP.
+
+Không yêu cầu xác thực nếu để trống.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Chỉ hỗ trợ trên Linux, Android, Windows và macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+Để hoạt động trên nền tảng Android và Apple mà không cần quyền nâng cao, hãy sử dụng tun.platform.http_proxy thay thế.
+
+</Callout>
+
+Tự động đặt cấu hình proxy hệ thống khi khởi động và dọn dẹp khi dừng.
+
+### Trường HTTP2 [#http2-fields]
+
+<Callout type="info" title="Kể từ sing-box 1.15.0" />
+
+Khi `version` chứa `2`.
+
+Xem [Trường HTTP2](/configuration/shared/http2/) để biết chi tiết.
+
+### Trường QUIC [#quic-fields]
+
+<Callout type="info" title="Kể từ sing-box 1.15.0" />
+
+Khi `version` chứa `3`, [Trường HTTP2](#http2-fields) được thay thế bằng Trường QUIC.
+
+Xem [Trường QUIC](/configuration/shared/quic/) để biết chi tiết.

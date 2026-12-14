@@ -1,0 +1,35 @@
+---
+title: SOCKS
+---
+
+`socks` 入站是 socks4、socks4a、socks5 伺服器。
+
+### 結構
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-in",
+
+  ... // 監聽欄位
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ]
+}
+```
+
+### 監聽欄位
+
+請參閱[監聽欄位](/configuration/shared/listen/)了解詳情。
+
+### 欄位
+
+#### users
+
+SOCKS 使用者。
+
+如果為空，則不需要驗證。

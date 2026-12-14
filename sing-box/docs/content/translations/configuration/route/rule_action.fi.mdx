@@ -1,0 +1,349 @@
+---
+title: Sääntötoiminto
+---
+
+<Callout type="info" title="Muutokset sing-box 1.13.0:ssa">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.14.0:ssa">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.12.0:ssa">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## Lopulliset toiminnot [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // oletus
+  "outbound": "",
+ 
+  ... // route-options-kentät
+}
+```
+
+`route` perii klassisen sääntökäyttäytymisen, joka reitittää yhteyden määritettyyn outboundiin.
+
+#### outbound
+
+**Pakollinen**
+
+Kohde-outboundin tunniste.
+
+#### route-options-kentät [#route-options-fields]
+
+Katso `route-options`-kentät alta.
+
+### bypass
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, kun `auto_redirect` on käytössä.
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // route-options-kentät
+}
+```
+
+`bypass` ohittaa sing-boxin ydintasolla `auto_redirect`-yhteyksissä esitäsmäytyksen aikana.
+
+Muiden kuin `auto_redirect`-yhteyksien ja jo muodostettujen yhteyksien kohdalla
+toiminta on sama kuin `route`-toiminnolla, jos `outbound` on määritetty;
+muuten sääntö ohitetaan.
+
+#### outbound
+
+Kohde-outboundin tunniste.
+
+Jos tätä ei määritetä, sääntö täsmää vain `auto_redirect`-yhteyksien
+[esitäsmäytyksessä](/configuration/shared/pre-match/) ja ohitetaan muissa yhteyksissä.
+
+#### route-options-kentät [#route-options-fields-1]
+
+Katso `route-options`-kentät alta.
+
+### reject
+
+<Callout type="info" title="Muutokset sing-box 1.13.0:ssa">
+
+Voit hylätä ICMP-kaikupyyntöjä (ping) (tai vastata niihin suoraan) `reject`-toiminnolla.
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // oletus
+  "no_drop": false
+}
+```
+
+`reject` hylkää yhteydet
+
+Määritettyä menetelmää käytetään tun-yhteyksien hylkäämiseen, jos `sniff`-toimintoa ei ole vielä suoritettu.
+
+Muut kuin tun-yhteydet ja jo muodostetut yhteydet yksinkertaisesti suljetaan.
+
+#### method
+
+TCP- ja UDP-yhteyksille:
+
+- `default`: Vastaa TCP RST -paketilla TCP-yhteyksille ja ICMP port unreachable -viestillä UDP-paketeille.
+- `drop`: Pudota paketit.
+
+ICMP-kaikupyynnöille:
+
+- `default`: Vastaa ICMP host unreachable -viestillä.
+- `drop`: Pudota paketit.
+- `reply`: Vastaa ICMP echo reply -viestillä.
+
+#### no_drop
+
+Jos tämä ei ole käytössä, `method` ohitetaan tilapäisesti arvolla `drop` 50 laukaisun jälkeen 30 sekunnin aikana.
+
+Ei käytettävissä, kun `method` on asetettu arvoon `drop`.
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+`hijack-dns` kaappaa DNS-pyynnöt sing-boxin DNS-moduulille.
+
+## Ei-lopulliset toiminnot [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+`route-options` määrittää reitityksen valinnat.
+
+#### override_address
+
+Ohita yhteyden kohdeosoite.
+
+#### override_port
+
+Ohita yhteyden kohdeportti.
+
+#### network_strategy
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/#network_strategy).
+
+Vaikuttaa vain, jos outbound on `direct`, eikä kenttiä `outbound.bind_interface`,
+`outbound.inet4_bind_address` ja `outbound.inet6_bind_address` ole asetettu.
+
+#### fallback_delay
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/#fallback_delay).
+
+#### udp_disable_domain_unmapping
+
+Jos tämä on käytössä, verkkotunnukseen osoitettujen UDP-välityspyyntöjen vastauksissa
+lähetetään alkuperäinen pakettiosoite yhdistetyn verkkotunnuksen sijaan.
+
+Tätä asetusta käytetään yhteensopivuuteen sellaisten asiakasohjelmien kanssa, jotka
+eivät tue verkkotunnusosoitteilla varustettujen UDP-pakettien vastaanottamista, kuten Surge.
+
+#### udp_connect
+
+Jos tämä on käytössä, UDP-yhteys yritetään yhdistää kohteeseen kuuntelun sijaan.
+
+#### udp_timeout
+
+UDP-yhteyksien aikakatkaisu.
+
+Inboundien UDP-aikakatkaisua suuremman arvon asettamisella ei ole vaikutusta.
+
+Oletusarvo protokollan tunnistamille yhteyksille:
+
+| Aikakatkaisu | Protokolla |
+|---------|----------------------|
+| `10s` | `dns`, `ntp`, `stun` |
+| `30s` | `quic`, `dtls` |
+
+Jos protokollaa ei ole tunnistettu, seuraavat portit tunnistetaan oletuksena protokolliksi:
+
+| Portti | Protokolla |
+|------|----------|
+| 53 | `dns` |
+| 123 | `ntp` |
+| 443 | `quic` |
+| 3478 | `stun` |
+
+#### tls_fragment
+
+Pilko TLS-kättelyt palomuurien ohittamiseksi.
+
+Tämä ominaisuus on tarkoitettu **selväkieliseen pakettitäsmäykseen** perustuvien yksinkertaisten palomuurien kiertämiseen,
+eikä sitä pidä käyttää todellisen sensuurin kiertämiseen.
+
+Heikon suorituskyvyn vuoksi kokeile ensin kenttää `tls_record_fragment` ja käytä tätä vain estetyiksi tunnettuihin palvelinnimiin.
+
+Linuxissa, Apple-alustoilla ja Windowsissa (järjestelmänvalvojan oikeudet vaaditaan)
+odotusaika voidaan tunnistaa automaattisesti. Muussa tapauksessa palataan
+odottamaan kiinteä aika, joka määritetään kentällä `tls_fragment_fallback_delay`.
+
+Lisäksi, jos todellinen odotusaika on alle 20 ms, palataan myös kiinteään odotusaikaan,
+koska kohde katsotaan paikalliseksi tai läpinäkyvän välityspalvelimen takana olevaksi.
+
+#### tls_fragment_fallback_delay
+
+Vara-arvo, jota käytetään, kun TLS-pilkonta ei pysty määrittämään odotusaikaa automaattisesti.
+
+Oletuksena käytetään arvoa `500ms`.
+
+#### tls_record_fragment
+
+Pilko TLS-kättely useiksi TLS-tietueiksi palomuurien ohittamiseksi.
+
+#### tls_spoof
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, macOS:ssä ja Windowsissa, ja edellyttää laajennettuja oikeuksia.
+
+</Callout>
+
+Syötä väärennetty, tämän SNI:n sisältävä TLS ClientHello ennen todellista,
+jotta tiettyjä isäntänimiä sallivat SNI-suodattavat välilaitteet hämätään.
+
+Katso lisätietoja ja vaaditut oikeudet lähtevän TLS:n kohdasta [`spoof`](/configuration/shared/tls/#spoof).
+
+#### tls_spoof_method
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Tapa, jolla todellinen palvelin hylkää väärennetyn segmentin. Katso hyväksyttyjen arvojen
+täydellinen taulukko ja alustakohtaiset huomautukset lähtevän TLS:n kohdasta
+[`spoof_method`](/configuration/shared/tls/#spoof_method).
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+`sniff` suorittaa yhteyksien protokollan tunnistuksen.
+
+#### sniffer
+
+Käytössä olevat tunnistimet.
+
+Kaikki tunnistimet ovat oletuksena käytössä.
+
+Käytettävissä olevat protokolla-arvot löytyvät sivulta [Protokollan tunnistus](/configuration/route/sniff/)
+
+#### timeout
+
+Tunnistuksen aikakatkaisu.
+
+Oletuksena käytetään arvoa `300ms`.
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+`resolve` selvittää pyynnön kohteen verkkotunnuksesta IP-osoitteiksi.
+
+#### server
+
+Määrittää käytettävän DNS-palvelimen tunnisteen DNS-reitityksen kautta tehtävän valinnan sijaan.
+
+#### strategy
+
+DNS-selvitysstrategia; käytettävissä olevat arvot ovat `prefer_ipv4`, `prefer_ipv6`, `ipv4_only` ja `ipv6_only`.
+
+Oletuksena käytetään arvoa `dns.strategy`.
+
+#### disable_cache
+
+Poista välimuisti ja välimuistiin tallentaminen käytöstä tässä kyselyssä.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Poista optimistinen DNS-välimuisti käytöstä tässä kyselyssä.
+
+#### rewrite_ttl
+
+Kirjoita DNS-vastausten TTL uudelleen.
+
+#### timeout
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Ohita DNS-kyselyn aikakatkaisu tässä haussa.
+
+Ohittaa kentän `dns.timeout`.
+
+#### client_subnet
+
+Liitä jokaiseen kyselyyn oletuksena `edns0-subnet` OPT -lisätietue määritetyllä IP-etuliitteellä.
+
+Jos arvo on IP-osoite etuliitteen sijaan, `/32` tai `/128` lisätään automaattisesti.
+
+Ohittaa kentän `dns.client_subnet`.

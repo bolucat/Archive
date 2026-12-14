@@ -1,0 +1,43 @@
+---
+title: GeoIP
+---
+
+<Callout type="error" title="sing-box 1.12.0 இல் அகற்றப்பட்டது">
+
+GeoIP sing-box 1.8.0 இல் வழக்கொழிந்தது மற்றும் sing-box 1.12.0 இல் அகற்றப்பட்டது; [இடம்பெயர்வு](/migration/#migrate-geoip-to-rule-sets) ஐப் பார்க்கவும்.
+
+</Callout>
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "route": {
+    "geoip": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### புலங்கள் [#fields]
+
+#### path
+
+sing-geoip தரவுத்தளத்திற்கான பாதை.
+
+காலியாக இருந்தால் `geoip.db` பயன்படுத்தப்படும்.
+
+#### download_url
+
+sing-geoip தரவுத்தளத்தின் பதிவிறக்க URL.
+
+இயல்புநிலை `https://github.com/SagerNet/sing-geoip/releases/latest/download/geoip.db`.
+
+#### download_detour
+
+தரவுத்தளத்தைப் பதிவிறக்குவதற்கான வெளிச்செல்லும் குறிச்சொல்.
+
+காலியாக இருந்தால் இயல்புநிலை வெளிச்செல்லும் இணைப்பு பயன்படுத்தப்படும்.

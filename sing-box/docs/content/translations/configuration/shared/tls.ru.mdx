@@ -1,0 +1,857 @@
+---
+title: TLS
+---
+
+<Callout type="info" title="Изменения в sing-box 1.15.0">
+
+- ➕ [certificate_sha256](#certificate_sha256)
+- ➕ [client_certificate_sha256](#client_certificate_sha256)
+
+</Callout>
+
+<Callout type="info" title="Изменения в sing-box 1.14.0">
+
+- ➕ [certificate_provider](#certificate_provider)
+- ➕ [handshake_timeout](#handshake_timeout)
+- ➕ [spoof](#spoof)
+- ➕ [spoof_method](#spoof_method)
+- ➕ [engine](#engine)
+- ⏳ [acme](#acme-fields)
+
+</Callout>
+
+<Callout type="info" title="Изменения в sing-box 1.13.0">
+
+- ➕ [kernel_tx](#kernel_tx)
+- ➕ [kernel_rx](#kernel_rx)
+- ➕ [curve_preferences](#curve_preferences)
+- ➕ [certificate_public_key_sha256](#certificate_public_key_sha256)
+- ➕ [client_certificate](#client_certificate)
+- ➕ [client_certificate_path](#client_certificate_path)
+- ➕ [client_key](#client_key)
+- ➕ [client_key_path](#client_key_path)
+- ➕ [client_authentication](#client_authentication)
+- ➕ [client_certificate_public_key_sha256](#client_certificate_public_key_sha256)
+- ➕ [ech.query_server_name](#query_server_name)
+
+</Callout>
+
+<Callout type="info" title="Изменения в sing-box 1.12.0">
+
+- ➕ [fragment](#fragment)
+- ➕ [fragment_fallback_delay](#fragment_fallback_delay)
+- ➕ [record_fragment](#record_fragment)
+- ⏳ [ech.pq_signature_schemes_enabled](#pq_signature_schemes_enabled)
+- ⏳ [ech.dynamic_record_sizing_disabled](#dynamic_record_sizing_disabled)
+
+</Callout>
+
+<Callout type="info" title="Изменения в sing-box 1.10.0">
+
+- ⚠️ [utls](#utls)
+
+</Callout>
+
+### Входящие [#inbound]
+
+```json
+{
+  "enabled": true,
+  "server_name": "",
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": [],
+  "certificate_path": "",
+  "client_authentication": "",
+  "client_certificate": [],
+  "client_certificate_path": [],
+  "client_certificate_sha256": [],
+  "client_certificate_public_key_sha256": [],
+  "key": [],
+  "key_path": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "certificate_provider": "",
+
+  // Устарело
+
+  "acme": {
+    "domain": [],
+    "data_directory": "",
+    "default_server_name": "",
+    "email": "",
+    "provider": "",
+    "disable_http_challenge": false,
+    "disable_tls_alpn_challenge": false,
+    "alternative_http_port": 0,
+    "alternative_tls_port": 0,
+    "external_account": {
+      "key_id": "",
+      "mac_key": ""
+    },
+    "dns01_challenge": {}
+  },
+  "ech": {
+    "enabled": false,
+    "key": [],
+    "key_path": "",
+
+    // Устарело
+    
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "reality": {
+    "enabled": false,
+    "handshake": {
+      "server": "google.com",
+      "server_port": 443,
+
+      ... // Поля подключения
+    },
+    "private_key": "UuMBgl7MXTPx9inmQp2UC7Jcnwc6XYbwDNebonM-FCc",
+    "short_id": [
+      "0123456789abcdef"
+    ],
+    "max_time_difference": "1m"
+  }
+}
+```
+
+### Исходящие [#outbound]
+
+```json
+{
+  "enabled": true,
+  "engine": "",
+  "disable_sni": false,
+  "server_name": "",
+  "insecure": false,
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": "",
+  "certificate_path": "",
+  "certificate_sha256": [],
+  "certificate_public_key_sha256": [],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "fragment": false,
+  "fragment_fallback_delay": "",
+  "record_fragment": false,
+  "spoof": "",
+  "spoof_method": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "ech": {
+    "enabled": false,
+    "config": [],
+    "config_path": "",
+    "query_server_name": "",
+
+    // Устарело
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "utls": {
+    "enabled": false,
+    "fingerprint": ""
+  },
+  "reality": {
+    "enabled": false,
+    "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
+    "short_id": "0123456789abcdef"
+  }
+}
+```
+
+Значения версии TLS:
+
+* `1.0`
+* `1.1`
+* `1.2`
+* `1.3`
+
+Значения наборов шифров:
+
+* `TLS_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_AES_128_GCM_SHA256`
+* `TLS_AES_256_GCM_SHA384`
+* `TLS_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`
+
+<Callout type="info">
+
+Если содержимое состоит только из одного элемента, JSON-массив [] можно не указывать
+
+</Callout>
+
+### Поля [#fields]
+
+#### enabled
+
+Включить TLS.
+
+#### engine
+
+<Callout type="info" title="Начиная с sing-box 1.14.0" />
+
+**Только для клиента**
+
+Используемый движок TLS.
+
+Значения:
+
+* `go` (по умолчанию)
+* `apple`
+* `windows`
+
+Поддерживаемые поля:
+
+* `server_name`
+* `insecure`
+* `alpn`
+* `min_version`
+* `max_version`
+* `certificate` / `certificate_path`
+* `certificate_sha256`
+* `certificate_public_key_sha256`
+* `handshake_timeout`
+
+Неподдерживаемые поля:
+
+* `disable_sni`
+* `cipher_suites`
+* `curve_preferences`
+* `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
+* `fragment` / `record_fragment`
+* `kernel_tx` / `kernel_rx`
+* `ech`
+* `utls`
+* `reality`
+
+<Callout type="info">
+
+`windows` использует Schannel через SSPI. Доступно только в Windows сборки 17763 или новее (Windows 10 версии 1809, Windows Server 2019 или новее).
+
+</Callout>
+
+<Callout type="info">
+
+TLS 1.3 согласуется только в Windows 11 или Windows Server 2022 и новее.
+
+</Callout>
+
+Диапазон версий по умолчанию — от TLS 1.2 до TLS 1.3, как у движка `go`.
+
+#### disable_sni
+
+**Только для клиента**
+
+Не отправлять имя сервера в ClientHello.
+
+#### server_name
+
+Используется для проверки имени хоста в полученных сертификатах, если не задан insecure.
+
+Оно также включается в рукопожатие клиента для поддержки виртуального хостинга, если это не IP-адрес.
+
+#### insecure
+
+**Только для клиента**
+
+Принимать любой сертификат сервера.
+
+#### alpn
+
+Список поддерживаемых протоколов прикладного уровня в порядке предпочтения.
+
+Если обе стороны поддерживают ALPN, выбранный протокол будет одним из этого списка, а при отсутствии
+протокола, поддерживаемого обеими сторонами, подключение завершится ошибкой.
+
+См. [Application-Layer Protocol Negotiation](https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation).
+
+#### min_version
+
+Минимальная допустимая версия TLS.
+
+По умолчанию используется TLS 1.2.
+
+#### max_version
+
+Максимальная допустимая версия TLS.
+
+По умолчанию максимальной версией сейчас является TLS 1.3.
+
+#### cipher_suites
+
+Список включенных наборов шифров TLS 1.0–1.2. Порядок в списке игнорируется.
+Обратите внимание, что наборы шифров TLS 1.3 не настраиваются.
+
+Если не задано, используется безопасный список по умолчанию. Наборы шифров по умолчанию могут со временем меняться.
+
+#### curve_preferences
+
+Набор поддерживаемых механизмов обмена ключами. Порядок в списке игнорируется, а механизмы обмена ключами выбираются
+из этого списка согласно внутреннему порядку предпочтения Go.
+
+Доступные значения (они же — список по умолчанию):
+
+* `P256`
+* `P384`
+* `P521`
+* `X25519`
+* `X25519MLKEM768`
+
+#### certificate
+
+Массив строк цепочки сертификатов сервера в формате PEM.
+
+#### certificate_path
+
+<Callout type="info">
+
+Автоматически перезагружается при изменении файла.
+
+</Callout>
+
+Путь к цепочке сертификатов сервера в формате PEM.
+
+#### certificate_sha256
+
+<Callout type="info" title="Начиная с sing-box 1.15.0" />
+
+**Только для клиента**
+
+Список хешей SHA-256 сертификатов сервера в формате base64.
+
+Хеш вычисляется по всему сертификату в кодировке DER. Чтобы закрепить только открытый ключ, используйте `certificate_public_key_sha256`.
+
+Чтобы получить хеш SHA-256 сертификата, используйте следующие команды:
+
+```bash
+# Для файла сертификата
+openssl x509 -in certificate.pem -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Для сертификата с удаленного сервера
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### certificate_public_key_sha256
+
+**Только для клиента**
+
+Список хешей SHA-256 открытых ключей сертификатов сервера в формате base64.
+
+Чтобы получить хеш SHA-256 открытого ключа сертификата, используйте следующие команды:
+
+```bash
+# Для файла сертификата
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Для сертификата с удаленного сервера
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### client_certificate
+
+**Только для клиента**
+
+Массив строк цепочки сертификатов клиента в формате PEM.
+
+#### client_certificate_path
+
+**Только для клиента**
+
+Путь к цепочке сертификатов клиента в формате PEM.
+
+#### client_key
+
+**Только для клиента**
+
+Массив строк закрытого ключа клиента в формате PEM.
+
+#### client_key_path
+
+**Только для клиента**
+
+Путь к закрытому ключу клиента в формате PEM.
+
+#### key
+
+**Только для сервера**
+
+Массив строк закрытого ключа сервера в формате PEM.
+
+#### key_path
+
+**Только для сервера**
+
+<Callout type="info">
+
+Автоматически перезагружается при изменении файла.
+
+</Callout>
+
+Путь к закрытому ключу сервера в формате PEM.
+
+#### client_authentication
+
+**Только для сервера**
+
+Используемый тип аутентификации клиента.
+
+Доступные значения:
+
+* `no` (по умолчанию)
+* `request`
+* `require-any`
+* `verify-if-given`
+* `require-and-verify`
+
+Если этот параметр имеет значение `verify-if-given` или `require-and-verify`, требуется один из параметров
+`client_certificate`, `client_certificate_path`, `client_certificate_sha256` или `client_certificate_public_key_sha256`.
+
+#### client_certificate
+
+**Только для сервера**
+
+Массив строк цепочки сертификатов клиента в формате PEM.
+
+#### client_certificate_path
+
+**Только для сервера**
+
+<Callout type="info">
+
+Автоматически перезагружается при изменении файла.
+
+</Callout>
+
+Список путей к цепочкам сертификатов клиента в формате PEM.
+
+#### client_certificate_sha256
+
+<Callout type="info" title="Начиная с sing-box 1.15.0" />
+
+**Только для сервера**
+
+Список хешей SHA-256 сертификатов клиента в формате base64.
+
+Хеш вычисляется по всему сертификату в кодировке DER, см. [certificate_sha256](#certificate_sha256).
+
+#### client_certificate_public_key_sha256
+
+**Только для сервера**
+
+Список хешей SHA-256 открытых ключей сертификатов клиента в формате base64.
+
+Чтобы получить хеш SHA-256 открытого ключа сертификата, используйте следующие команды:
+
+```bash
+# Для файла сертификата
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Для сертификата с удаленного сервера
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### kernel_tx
+
+<Callout type="info">
+
+Поддерживается только в Linux 5.1+; по возможности используйте более новое ядро.
+
+</Callout>
+
+<Callout type="info">
+
+Поддерживается только TLS 1.3.
+
+</Callout>
+
+<Callout type="warn">
+
+kTLS TX может повысить производительность, только если доступен `splice(2)` (обе стороны должны быть TCP или TLS без дополнительных протоколов после рукопожатия); в противном случае производительность гарантированно снизится.
+
+</Callout>
+
+Включить поддержку передачи через TLS ядра.
+
+#### kernel_rx
+
+<Callout type="info">
+
+Поддерживается только в Linux 5.1+; по возможности используйте более новое ядро.
+
+</Callout>
+
+<Callout type="info">
+
+Поддерживается только TLS 1.3.
+
+</Callout>
+
+<Callout type="error">
+
+kTLS RX гарантированно снижает производительность даже при использовании `splice(2)`, поэтому включать его не рекомендуется.
+
+</Callout>
+
+Включить поддержку приема через TLS ядра.
+
+#### handshake_timeout
+
+<Callout type="info" title="Начиная с sing-box 1.14.0" />
+
+Тайм-аут рукопожатия TLS в формате Duration языка Go.
+
+По умолчанию используется `15s`.
+
+#### certificate_provider
+
+<Callout type="info" title="Начиная с sing-box 1.14.0" />
+
+**Только для сервера**
+
+Строка или объект.
+
+Если строка — тег общего [поставщика сертификатов](/configuration/shared/certificate-provider/).
+
+Если объект — встроенный поставщик сертификатов. Доступные типы и поля см. в разделе [Поставщик сертификатов](/configuration/shared/certificate-provider/).
+
+## Поддержка пользовательского TLS [#custom-tls-support]
+
+<Callout type="info" title="Поддержка QUIC">
+
+В QUIC поддерживается только ECH.
+
+</Callout>
+
+#### utls
+
+**Только для клиента**
+
+<Callout type="error" title="Не рекомендуется">
+
+Исследователи неоднократно обнаруживали в uTLS уязвимости, позволяющие определить отпечаток.
+
+uTLS — это библиотека Go, которая пытается имитировать TLS-отпечатки браузеров, копируя
+структуру ClientHello. Однако браузеры используют совершенно другие стеки TLS
+(Chrome — BoringSSL, Firefox — NSS) с особенностями реализации,
+которые невозможно воспроизвести простым копированием формата рукопожатия, поэтому обнаружение возможно.
+Кроме того, библиотека не поддерживается активно и имеет низкое качество кода,
+что делает ее непригодной для обхода цензуры.
+
+Для защиты от определения TLS-отпечатка используйте [NaiveProxy](/configuration/inbound/naive/).
+
+</Callout>
+
+uTLS — это форк «crypto/tls», обеспечивающий защиту от определения отпечатка ClientHello.
+
+Доступные значения отпечатков:
+
+<Callout type="warn" title="Удалено начиная с sing-box 1.10.0">
+
+Некоторые устаревшие отпечатки chrome удалены, вместо них используется chrome:
+
+- ❌ chrome_psk
+- ❌ chrome_psk_shuffle
+- ❌ chrome_padding_psk_shuffle
+- ❌ chrome_pq
+- ❌ chrome_pq_psk
+
+</Callout>
+
+* chrome
+* firefox
+* edge
+* safari
+* 360
+* qq
+* ios
+* android
+* random
+* randomized
+
+Если не задано, используется отпечаток Chrome.
+
+### Поля ECH [#ech-fields]
+
+ECH (Encrypted Client Hello) — расширение TLS, позволяющее клиенту шифровать первую часть сообщения
+ClientHello.
+
+Ключ и конфигурацию ECH можно сгенерировать командой `sing-box generate ech-keypair`.
+
+#### pq_signature_schemes_enabled
+
+<Callout type="error" title="Устарело в sing-box 1.12.0">
+
+`pq_signature_schemes_enabled` объявлен устаревшим в sing-box 1.12.0 и удален в sing-box 1.13.0.
+
+</Callout>
+
+Включить поддержку постквантовых схем подписи сертификатов узла.
+
+#### dynamic_record_sizing_disabled
+
+<Callout type="error" title="Устарело в sing-box 1.12.0">
+
+`dynamic_record_sizing_disabled` объявлен устаревшим в sing-box 1.12.0 и удален в sing-box 1.13.0.
+
+</Callout>
+
+Отключает адаптивный выбор размера записей TLS.
+
+Если true, всегда используется максимально возможный размер записи TLS.  
+Если false, размер записей TLS может подстраиваться для снижения задержки.
+
+#### key
+
+**Только для сервера**
+
+Массив строк ключа ECH в формате PEM.
+
+#### key_path
+
+**Только для сервера**
+
+<Callout type="info">
+
+Автоматически перезагружается при изменении файла.
+
+</Callout>
+
+Путь к ключу ECH в формате PEM.
+
+#### config
+
+**Только для клиента**
+
+Массив строк конфигурации ECH в формате PEM.
+
+Если не задано, выполняется попытка загрузки из DNS.
+
+#### config_path
+
+**Только для клиента**
+
+Путь к конфигурации ECH в формате PEM.
+
+Если не задано, выполняется попытка загрузки из DNS.
+
+#### query_server_name
+
+**Только для клиента**
+
+Переопределяет доменное имя, используемое для запросов записей HTTPS для ECH.
+
+Если не задано, для запросов используется `server_name`.
+
+#### fragment
+
+**Только для клиента**
+
+Фрагментировать рукопожатия TLS для обхода межсетевых экранов.
+
+Эта функция предназначена для обхода простых межсетевых экранов, основанных на **сопоставлении пакетов в открытом виде**,
+и не должна использоваться для обхода настоящей цензуры.
+
+Из-за низкой производительности сначала попробуйте `record_fragment` и применяйте функцию только к именам серверов, о блокировке которых известно.
+
+В Linux, на платформах Apple и в Windows (требуются права администратора)
+время ожидания может определяться автоматически. В противном случае используется
+ожидание фиксированного времени, заданного `fragment_fallback_delay`.
+
+Кроме того, если фактическое время ожидания меньше 20 мс, также используется ожидание фиксированного времени,
+поскольку цель считается локальной или находящейся за прозрачным прокси.
+
+#### fragment_fallback_delay
+
+**Только для клиента**
+
+Резервное значение, используемое, когда при сегментации TLS не удается автоматически определить время ожидания.
+
+По умолчанию используется `500ms`.
+
+#### record_fragment
+
+**Только для клиента**
+
+Фрагментировать рукопожатие TLS на несколько записей TLS для обхода межсетевых экранов.
+
+#### spoof
+
+<Callout type="info" title="Начиная с sing-box 1.14.0" />
+
+**Только для клиента**
+
+<Callout type="info">
+
+Поддерживается только в Linux, macOS и Windows; требуются повышенные привилегии.
+
+</Callout>
+
+Внедрять перед настоящим поддельный TLS ClientHello с разрешенным SNI,
+чтобы обмануть промежуточные устройства с фильтрацией SNI, пропускающие определенные имена хостов.
+
+Требуются `CAP_NET_RAW` и `CAP_NET_ADMIN` в Linux, root в macOS и
+права администратора в Windows. Windows на ARM64 не поддерживается.
+
+#### spoof_method
+
+<Callout type="info" title="Начиная с sing-box 1.14.0" />
+
+**Только для клиента**
+
+Способ, которым настоящий сервер отвергает поддельный сегмент.
+
+| Значение                        | Поведение |
+|---------------------------------|-----------|
+| `wrong-sequence` (по умолчанию) | Порядковый номер TCP поддельного сегмента находится перед окном приема сервера. |
+| `wrong-checksum`                | Контрольная сумма TCP поддельного сегмента намеренно неверна. |
+| `wrong-ack`                     | Номер подтверждения TCP поддельного сегмента находится перед окном отправки сервера. |
+| `wrong-md5`                     | Поддельный сегмент содержит параметр подписи TCP-MD5. |
+| `wrong-timestamp`               | Поддельный сегмент содержит устаревшую временную метку TCP. Только Linux/Windows; в macOS не поддерживается. |
+
+### Поля ACME [#acme-fields]
+
+<Callout type="error" title="Устарело в sing-box 1.14.0">
+
+Встроенные параметры ACME устарели в sing-box 1.14.0 и будут удалены в sing-box 1.16.0, см. раздел [Миграция](/migration/#migrate-inline-acme-to-certificate-provider).
+
+</Callout>
+
+#### domain
+
+Список доменов.
+
+Если не задано, ACME отключен.
+
+#### data_directory
+
+Каталог для хранения данных ACME.
+
+Если не задано, используется `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic`.
+
+#### default_server_name
+
+Имя сервера, используемое при выборе сертификата, если поле ServerName в ClientHello пусто.
+
+#### email
+
+Адрес электронной почты, используемый при создании или выборе существующей учетной записи на сервере ACME
+
+#### provider
+
+Используемый поставщик CA для ACME.
+
+| Значение                | Поставщик     |
+|-------------------------|---------------|
+| `letsencrypt` (по умолчанию) | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | Пользовательский |
+
+#### disable_http_challenge
+
+Отключить все проверки HTTP.
+
+#### disable_tls_alpn_challenge
+
+Отключить все проверки TLS-ALPN
+
+#### alternative_http_port
+
+Альтернативный порт для проверки ACME HTTP; если задан, этот порт используется вместо 80 для запуска
+прослушивателя проверки HTTP.
+
+#### alternative_tls_port
+
+Альтернативный порт для проверки ACME TLS-ALPN; для успешной проверки система должна перенаправлять порт 443 на этот
+порт.
+
+#### external_account
+
+EAB (External Account Binding) содержит информацию, необходимую для привязки или сопоставления учетной записи ACME с другой учетной записью,
+известной CA.
+
+Привязки внешних учетных записей «используются для связи учетной записи ACME с существующей учетной записью в системе, не относящейся к ACME, например
+в базе данных клиентов CA».
+
+Чтобы включить привязку учетной записи ACME, CA, управляющий сервером ACME, должен предоставить клиенту ACME ключ MAC и
+идентификатор ключа с помощью механизма вне ACME. §7.3.4
+
+#### external_account.key_id
+
+Идентификатор ключа.
+
+#### external_account.mac_key
+
+Ключ MAC.
+
+#### dns01_challenge
+
+Поле проверки ACME DNS01. Если задано, другие методы проверки отключаются.
+
+Подробнее см. в разделе [Поля проверки DNS01](/configuration/shared/dns01_challenge/).
+
+### Поля Reality [#reality-fields]
+
+#### handshake
+
+**Только для сервера**
+
+**Обязательно**
+
+Адрес сервера рукопожатия и [поля подключения](/configuration/shared/dial/).
+
+#### private_key
+
+**Только для сервера**
+
+**Обязательно**
+
+Закрытый ключ, сгенерированный командой `sing-box generate reality-keypair`.
+
+#### public_key
+
+**Только для клиента**
+
+**Обязательно**
+
+Открытый ключ, сгенерированный командой `sing-box generate reality-keypair`.
+
+#### short_id
+
+**Обязательно**
+
+Шестнадцатеричная строка длиной от нуля до восьми символов.
+
+#### max_time_difference
+
+**Только для сервера**
+
+Максимальная разница во времени между сервером и клиентом.
+
+Если не задано, проверка отключена.

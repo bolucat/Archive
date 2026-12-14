@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="Modifiche in sing-box 1.14.0">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="Modifiche in sing-box 1.12.0">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="Modifiche in sing-box 1.11.0">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### Struttura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // o {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // Deprecati
+
+    "independent_cache": false,
+
+    // Rimossi
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### Campi [#fields]
+
+| Chiave    | Formato                                           |
+|-----------|---------------------------------------------------|
+| `servers` | Elenco di [Server DNS](/configuration/dns/server/) |
+| `rules`   | Elenco di [Regola DNS](/configuration/dns/rule/)   |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/)           |
+
+#### final
+
+Tag del server DNS predefinito.
+
+Se vuoto, viene usato il primo server.
+
+#### strategy
+
+Strategia di dominio predefinita per la risoluzione dei nomi di dominio.
+
+Uno tra `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+#### disable_cache
+
+Disabilita la cache DNS.
+
+In conflitto con `optimistic`.
+
+#### disable_expire
+
+Disabilita la scadenza della cache DNS.
+
+In conflitto con `optimistic`.
+
+#### independent_cache
+
+<Callout type="error" title="Deprecato in sing-box 1.14.0">
+
+`independent_cache` è deprecato e verrà rimosso in sing-box 1.16.0, vedi [Migrazione](/migration/#migrate-independent-dns-cache).
+
+</Callout>
+
+Rende indipendente la cache di ciascun server DNS per scopi speciali. Se abilitato, riduce leggermente le prestazioni.
+
+#### cache_capacity
+
+Capacità della cache LRU.
+
+I valori inferiori a 1024 vengono ignorati.
+
+#### optimistic
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+Abilita la cache DNS ottimistica. Quando una voce DNS nella cache è scaduta ma rientra ancora nella finestra di timeout,
+la risposta non aggiornata viene restituita immediatamente mentre viene avviato un aggiornamento in background.
+
+In conflitto con `disable_cache` e `disable_expire`.
+
+Accetta un booleano o un oggetto. Quando è impostato su `true`, viene usato il timeout predefinito di `3d`.
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+Abilita la cache DNS ottimistica.
+
+##### timeout
+
+Il tempo massimo durante il quale una voce scaduta della cache può essere servita in modo ottimistico.
+
+Per impostazione predefinita viene usato `3d`.
+
+#### timeout
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+Timeout predefinito per ciascuna query DNS.
+
+Per impostazione predefinita viene usato `10s`.
+
+Può essere sovrascritto da `rules.[].timeout` (azione della regola DNS), `resolve.timeout` (azione della regola di instradamento) o `domain_resolver.timeout`.
+
+#### reverse_mapping
+
+Memorizza una mappatura inversa degli indirizzi IP dopo la risposta a una query DNS per fornire i nomi di dominio durante l’instradamento.
+
+Poiché questo processo si basa sulla risoluzione dei nomi di dominio da parte di un’applicazione prima di effettuare una richiesta, può essere
+problematico in ambienti come macOS, dove il DNS viene gestito tramite proxy e memorizzato nella cache dal sistema.
+
+#### client_subnet
+
+Aggiunge per impostazione predefinita un record OPT aggiuntivo `edns0-subnet` con il prefisso IP specificato a ogni query.
+
+Se il valore è un indirizzo IP anziché un prefisso, viene aggiunto automaticamente `/32` o `/128`.
+
+Può essere sovrascritto da `rules.[].client_subnet` (azione della regola DNS), `resolve.client_subnet` (azione della regola di instradamento) o `domain_resolver.client_subnet`.

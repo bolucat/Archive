@@ -1,0 +1,339 @@
+---
+title: DNS નિયમ ઍક્શન
+---
+
+<Callout type="info" title="sing-box 1.14.0 માં ફેરફારો">
+
+- ⏳ [strategy](#strategy)
+- ➕ [evaluate](#evaluate)
+- ➕ [respond](#respond)
+- ➕ [disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [timeout](#timeout)
+- ➕ [race](#race)
+- ➕ [speculative](#speculative)
+- ➕ [remove_client_subnet](#remove_client_subnet)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 માં ફેરફારો">
+
+- ➕ [strategy](#strategy)
+- ➕ [predefined](#predefined)
+
+</Callout>
+
+### માળખું [#structure]
+
+```json
+{
+  "action": "",
+  "race": false,
+
+  ... // ઍક્શન ફીલ્ડ
+}
+```
+
+#### action
+
+કરવાની ઍક્શન. ડિફૉલ્ટ રૂપે `route` વપરાય છે.
+
+#### race
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+ફક્ત `route`, `respond`, `reject` અને `predefined` ઍક્શન સાથે ઉપલબ્ધ.
+
+[`match_response`](/configuration/dns/rule/#match_response) જરૂરી છે (લૉજિકલ નિયમો માટે, સબ-નિયમોમાં).
+`speculative` સાથે વિરોધાભાસી.
+
+ડિફૉલ્ટ રૂપે, નિયમો યાદીના ક્રમમાં એક પછી એક મૅચ થાય છે: `match_response` વાળો નિયમ
+તેના સંદર્ભિત રિસ્પૉન્સની રાહ જુએ છે, અને તેનો નિર્ણય ન થાય ત્યાં સુધી પછીનો કોઈ નિયમ મૅચ થતો નથી.
+
+`race` સક્ષમ હોય તેવો નિયમ આ ક્રમ જાળવતો નથી: તેના સંદર્ભિત રિસ્પૉન્સ બાકી હોય ત્યારે પણ નિયમ મૅચિંગ
+તેની આગળ ચાલુ રહે છે, તેથી race નિયમોનું મૅચિંગ સમાંતર ચાલે છે — એકબીજા સાથે અને તેમના પછીના નિયમો સાથે.
+દરેક race નિયમનો નિર્ણય તેના સંદર્ભિત રિસ્પૉન્સ ઉપલબ્ધ થાય ત્યારે થાય છે, અને જે race નિયમ સૌથી પહેલાં મૅચ થાય
+તે નિયમ મૂલ્યાંકન તરત સમાપ્ત કરે છે; બાકીની ક્વેરી રદ કરવામાં આવે છે.
+
+`race` વિનાના નિયમો હજુ પણ સખત રીતે યાદીના ક્રમમાં જ લાગુ પડે છે: અગાઉના race નિયમનો નિર્ણય ન થાય ત્યાં સુધી,
+અન્ય કોઈપણ મૅચ થયેલા નિયમની ઍક્શન ત્યાં સુધી રોકી રાખવામાં આવે છે જ્યાં સુધી કોઈ race નિયમ મૅચ થયો નથી તે નક્કી ન થાય.
+
+### route
+
+```json
+{
+  "action": "route",  // ડિફૉલ્ટ
+  "server": "",
+  "speculative": false,
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route` ઉલ્લેખિત સર્વર પર DNS રિક્વેસ્ટ રૂટ કરવાનું પરંપરાગત નિયમ વર્તન અપનાવે છે.
+
+#### server
+
+**આવશ્યક**
+
+લક્ષ્ય સર્વરનો ટૅગ.
+
+#### speculative
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+`race` સાથે વિરોધાભાસી. અગાઉ કોઈ `race` નિયમ ન હોય તો તેની કોઈ અસર નથી.
+
+ડિફૉલ્ટ રૂપે, બાકી race નિયમો સાથે સમાંતર કોઈ ક્વેરી મોકલાતી નથી: મૅચ થયેલી `route` ઍક્શન
+કોઈ race નિયમ મૅચ થયો નથી તે નક્કી ન થાય ત્યાં સુધી તેની ક્વેરી રોકી રાખે છે.
+
+`speculative` સક્ષમ હોય ત્યારે, નિયમ મૅચ થતાં જ બાકી race નિયમો સાથે સમાંતર ક્વેરી મોકલવામાં આવે છે;
+તેનો રિસ્પૉન્સ ફક્ત ત્યારે જ વપરાય છે જ્યારે કોઈ race નિયમ મૅચ ન થયો હોય.
+
+#### strategy
+
+<Callout type="error" title="sing-box 1.14.0 માં અપ્રચલિત">
+
+`strategy` sing-box 1.14.0 માં અપ્રચલિત છે અને sing-box 1.16.0 માં દૂર કરવામાં આવશે.
+
+</Callout>
+
+આ ક્વેરી માટે ડોમેન સ્ટ્રૅટેજી સેટ કરો.
+
+`prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only` માંથી એક.
+
+#### disable_cache
+
+આ ક્વેરીમાં કૅશ વાપરવાનું અને કૅશ સાચવવાનું અક્ષમ કરો.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+આ ક્વેરીમાં ઑપ્ટિમિસ્ટિક DNS કૅશિંગ અક્ષમ કરો.
+
+#### rewrite_ttl
+
+DNS રિસ્પૉન્સમાં TTL ફરીથી લખો.
+
+#### timeout
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+મૅચ થયેલી ક્વેરી માટે DNS ક્વેરી ટાઇમઆઉટ ઓવરરાઇડ કરો.
+
+`dns.timeout`ને ઓવરરાઇડ કરશે.
+
+#### client_subnet
+
+ડિફૉલ્ટ રૂપે દરેક ક્વેરીમાં ઉલ્લેખિત IP પ્રીફિક્સ સાથે `edns0-subnet` OPT વધારાનો રેકૉર્ડ ઉમેરો.
+
+જો મૂલ્ય પ્રીફિક્સને બદલે IP ઍડ્રેસ હોય, તો `/32` અથવા `/128` આપમેળે ઉમેરાશે.
+
+`dns.client_subnet`ને ઓવરરાઇડ કરશે.
+
+#### remove_client_subnet
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+ક્વેરીમાંથી `edns0-subnet` OPT વધારાનો રેકૉર્ડ દૂર કરો, અને `dns.client_subnet`ને દબાવો.
+
+`client_subnet` સાથે વિરોધાભાસી.
+
+### evaluate
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+```json
+{
+  "action": "evaluate",
+  "server": "",
+  "tag": "",
+  "speculative": false,
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`evaluate` ઉલ્લેખિત સર્વરને DNS ક્વેરી મોકલે છે અને મૂલ્યાંકિત રિસ્પૉન્સ સાચવે છે, જેથી પછીના નિયમો
+[`match_response`](/configuration/dns/rule/#match_response) અને રિસ્પૉન્સ ફીલ્ડ વડે તેની સાથે મૅચ કરી શકે.
+`route`થી વિપરીત, તે નિયમ મૂલ્યાંકન **સમાપ્ત કરતું નથી**.
+
+ફક્ત ટૉપ-લેવલ DNS નિયમો પર માન્ય (લૉજિકલ સબ-નિયમોની અંદર નહીં).
+[`match_response`](/configuration/dns/rule/#match_response) અથવા રિસ્પૉન્સ મૅચ ફીલ્ડ વાપરતા નિયમો માટે
+`evaluate` ઍક્શનવાળો અગાઉનો ટૉપ-લેવલ નિયમ જરૂરી છે.
+
+#### server
+
+**આવશ્યક**
+
+લક્ષ્ય સર્વરનો ટૅગ.
+
+#### tag
+
+મૂલ્યાંકિત રિસ્પૉન્સનો ટૅગ.
+
+ટૅગ કરેલો રિસ્પૉન્સ ફક્ત તે ટૅગ સાથેના [`match_response`](/configuration/dns/rule/#match_response) દ્વારા જ સંદર્ભિત થાય છે;
+`match_response: true` એ `tag` વિનાની સૌથી તાજેતરની `evaluate` ઍક્શનના રિસ્પૉન્સનો સંદર્ભ આપે છે.
+
+#### speculative
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+અગાઉ કોઈ `race` નિયમ ન હોય તો તેની કોઈ અસર નથી.
+
+ડિફૉલ્ટ રૂપે, બાકી race નિયમો સાથે સમાંતર કોઈ ક્વેરી મોકલાતી નથી: મૅચ થયેલી `evaluate` ઍક્શન
+તેની ક્વેરી રોકી રાખે છે, અને કોઈ race નિયમ મૅચ થયો નથી તે નક્કી ન થાય ત્યાં સુધી નિયમ મૅચિંગ ત્યાં જ અટકે છે.
+
+`speculative` સક્ષમ હોય ત્યારે, નિયમ મૅચ થતાં જ બાકી race નિયમો સાથે સમાંતર ક્વેરી મોકલવામાં આવે છે,
+અને તેમની રાહ જોયા વિના નિયમ મૅચિંગ ચાલુ રહે છે.
+
+#### disable_cache
+
+આ ક્વેરીમાં કૅશ વાપરવાનું અને કૅશ સાચવવાનું અક્ષમ કરો.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+આ ક્વેરીમાં ઑપ્ટિમિસ્ટિક DNS કૅશિંગ અક્ષમ કરો.
+
+#### rewrite_ttl
+
+DNS રિસ્પૉન્સમાં TTL ફરીથી લખો.
+
+#### timeout
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+મૅચ થયેલી ક્વેરી માટે DNS ક્વેરી ટાઇમઆઉટ ઓવરરાઇડ કરો.
+
+`dns.timeout`ને ઓવરરાઇડ કરશે.
+
+#### client_subnet
+
+ડિફૉલ્ટ રૂપે દરેક ક્વેરીમાં ઉલ્લેખિત IP પ્રીફિક્સ સાથે `edns0-subnet` OPT વધારાનો રેકૉર્ડ ઉમેરો.
+
+જો મૂલ્ય પ્રીફિક્સને બદલે IP ઍડ્રેસ હોય, તો `/32` અથવા `/128` આપમેળે ઉમેરાશે.
+
+`dns.client_subnet`ને ઓવરરાઇડ કરશે.
+
+#### remove_client_subnet
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+ક્વેરીમાંથી `edns0-subnet` OPT વધારાનો રેકૉર્ડ દૂર કરો, અને `dns.client_subnet`ને દબાવો.
+
+`client_subnet` સાથે વિરોધાભાસી.
+
+### respond
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+```json
+{
+  "action": "respond"
+}
+```
+
+`respond` નિયમ મૂલ્યાંકન સમાપ્ત કરે છે અને અગાઉની [`evaluate`](/configuration/dns/rule_action/#evaluate) ઍક્શનનો મૂલ્યાંકિત રિસ્પૉન્સ પરત કરે છે.
+
+ફક્ત અગાઉના ટૉપ-લેવલ `evaluate` નિયમ પછી માન્ય. જો રનટાઇમે મૂલ્યાંકિત રિસ્પૉન્સ વિના આ ઍક્શન સુધી પહોંચાય, તો રિક્વેસ્ટ પછીના નિયમો પર જવાને બદલે ભૂલ સાથે નિષ્ફળ જાય છે.
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route-options` રાઉટિંગ માટેના વિકલ્પો સેટ કરે છે.
+
+### reject
+
+```json
+{
+  "action": "reject",
+  "method": "",
+  "no_drop": false
+}
+```
+
+`reject` DNS રિક્વેસ્ટ નકારે છે.
+
+#### method
+
+- `default`: REFUSED સાથે જવાબ આપો.
+- `drop`: રિક્વેસ્ટ ડ્રૉપ કરો.
+
+ડિફૉલ્ટ રૂપે `default` વપરાય છે.
+
+#### no_drop
+
+જો સક્ષમ ન હોય, તો 30 સેકન્ડમાં 50 વખત ટ્રિગર થયા પછી `method` અસ્થાયી રૂપે `drop` પર બદલાઈ જશે.
+
+`method` drop પર સેટ હોય ત્યારે ઉપલબ્ધ નથી.
+
+### predefined
+
+```json
+{
+  "action": "predefined",
+  "rcode": "",
+  "answer": [],
+  "ns": [],
+  "extra": []
+}
+```
+
+`predefined` પૂર્વનિર્ધારિત DNS રેકૉર્ડ સાથે જવાબ આપે છે.
+
+#### rcode
+
+રિસ્પૉન્સ કોડ.
+
+| મૂલ્ય | લેગસી rcode સર્વરમાં મૂલ્ય | વર્ણન |
+|---|---|---|
+| `NOERROR`  | `success`                        | બરાબર |
+| `FORMERR`  | `format_error`                   | ખોટી રિક્વેસ્ટ |
+| `SERVFAIL` | `server_failure`                 | સર્વર નિષ્ફળતા |
+| `NXDOMAIN` | `name_error`                     | મળ્યું નથી |
+| `NOTIMP`   | `not_implemented`                | અમલમાં મૂકાયું નથી |
+| `REFUSED`  | `refused`                        | નકાર્યું |
+
+ડિફૉલ્ટ રૂપે `NOERROR` વપરાય છે.
+
+#### answer
+
+જવાબ તરીકે મોકલવાના ટેક્સ્ટ DNS રેકૉર્ડની યાદી.
+
+ઉદાહરણો :
+
+| રેકૉર્ડ પ્રકાર | ઉદાહરણ |
+|---|---|
+| `A`         | `localhost. IN A 127.0.0.1`   |
+| `AAAA`      | `localhost. IN AAAA ::1`      |
+| `TXT`       | `localhost. IN TXT \"Hello\"` |
+
+#### ns
+
+નેમ સર્વર તરીકે મોકલવાના ટેક્સ્ટ DNS રેકૉર્ડની યાદી.
+
+#### extra
+
+વધારાના રેકૉર્ડ તરીકે મોકલવાના ટેક્સ્ટ DNS રેકૉર્ડની યાદી.

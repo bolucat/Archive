@@ -1,0 +1,130 @@
+---
+title: Hysteria
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-in",
+  
+  ... // Polja za osluškivanje
+
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+
+  "users": [
+    {
+      "name": "sekai",
+      "auth": "",
+      "auth_str": "password"
+    }
+  ],
+  
+  "tls": {},
+
+  ... // Polja za QUIC
+
+  // Zastarjelo
+
+  "recv_window_conn": 0,
+  "recv_window_client": 0,
+  "max_conn_client": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### Polja za osluškivanje [#listen-fields]
+
+Pojedinosti potražite u [Polja za osluškivanje](/configuration/shared/listen/).
+
+### Polja [#fields]
+
+#### up, down
+
+**Obavezno**
+
+Format: `[Cijeli broj] [Jedinica]`, npr. `100 Mbps, 640 KBps, 2 Gbps`
+
+Podržane jedinice (osjetljivo na veličinu slova, b = bitovi, B = bajtovi, 8b = 1B):
+
+    bps (bitova u sekundi)
+    Bps (bajtova u sekundi)
+    Kbps (kilobitova u sekundi)
+    KBps (kilobajtova u sekundi)
+    Mbps (megabitova u sekundi)
+    MBps (megabajtova u sekundi)
+    Gbps (gigabitova u sekundi)
+    GBps (gigabajtova u sekundi)
+    Tbps (terabitova u sekundi)
+    TBps (terabajtova u sekundi)
+
+#### up_mbps, down_mbps
+
+**Obavezno**
+
+`up, down` u Mbps.
+
+#### obfs
+
+Lozinka za zamagljivanje (obfuscation).
+
+#### users
+
+Korisnici Hysteria.
+
+#### users.auth
+
+Lozinka za provjeru autentičnosti, u formatu base64.
+
+#### users.auth_str
+
+Lozinka za provjeru autentičnosti.
+
+#### tls
+
+**Obavezno**
+
+TLS konfiguracija, pogledajte [TLS](/configuration/shared/tls/#inbound).
+
+### Polja za QUIC [#quic-fields]
+
+Pojedinosti potražite u [Polja za QUIC](/configuration/shared/quic/).
+
+### Zastarjela polja [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.14.0">
+
+Umjesto toga koristite polje za QUIC `stream_receive_window`.
+
+</Callout>
+
+#### recv_window_client
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.14.0">
+
+Umjesto toga koristite polje za QUIC `connection_receive_window`.
+
+</Callout>
+
+#### max_conn_client
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.14.0">
+
+Umjesto toga koristite polje za QUIC `max_concurrent_streams`.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.14.0">
+
+Umjesto toga koristite polje za QUIC `disable_path_mtu_discovery`.
+
+</Callout>

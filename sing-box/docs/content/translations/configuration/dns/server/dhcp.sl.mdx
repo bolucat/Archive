@@ -1,0 +1,34 @@
+---
+title: DHCP
+---
+
+### Struktura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+        "tag": "",
+
+        "interface": "",
+        
+        // Polja za povezovanje
+      }
+    ]
+  }
+}
+```
+
+### Polja
+
+#### interface
+
+Ime vmesnika, na katerem se posluša. 
+
+Če je izpuščeno, se uporabi privzeti vmesnik.
+
+### Polja za povezovanje
+
+Podrobnosti so v [Polja za povezovanje](/configuration/shared/dial/). 

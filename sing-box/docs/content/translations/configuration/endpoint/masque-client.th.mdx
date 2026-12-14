@@ -1,0 +1,176 @@
+---
+title: ไคลเอนต์ MASQUE
+---
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.15.0" />
+
+ปลายทาง `masque-client` คือไคลเอนต์พร็อกซี IP ผ่าน HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP)
+
+## โครงสร้าง [#structure]
+
+```json
+{
+  "type": "masque-client",
+  "tag": "masque-client",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "",
+  "password": "",
+  "protocol": "connect-ip",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "http2_connect_mode": "extended",
+  "capsule_include_context_id": true,
+  "tls": {},
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+  "on_demand": false,
+
+  ... // ฟิลด์ HTTP2 / ฟิลด์ QUIC
+  ... // ฟิลด์ UDP NAT
+  ... // ฟิลด์ Dial
+}
+```
+
+<Callout type="info">
+
+หากมีเพียงรายการเดียว สามารถละวงเล็บเหลี่ยม `[]` ของอาร์เรย์ JSON ได้
+
+</Callout>
+
+## ฟิลด์ [#fields]
+
+### server
+
+**จำเป็น**
+
+ที่อยู่เซิร์ฟเวอร์
+
+### server_port
+
+**จำเป็น**
+
+พอร์ตเซิร์ฟเวอร์
+
+### username
+
+ชื่อผู้ใช้สำหรับการยืนยันตัวตนแบบ Basic
+
+### password
+
+รหัสผ่านสำหรับการยืนยันตัวตนแบบ Basic
+
+### protocol
+
+โทเค็นโปรโตคอลที่ส่งในส่วนหัว `Upgrade` ของ HTTP/1.1 หรือส่วนหัวจำลอง `:protocol` ของ Extended CONNECT ใน HTTP/2 และ HTTP/3
+
+ค่าเริ่มต้นคือ `connect-ip`
+
+### path
+
+เส้นทางแม่แบบ URI ของทรัพยากรพร็อกซี IP อาจมีตัวแปร `target` และ `ipproto`
+
+ค่าเริ่มต้นคือ `/.well-known/masque/ip/{target}/{ipproto}/`
+
+### headers
+
+ส่วนหัวเพิ่มเติมของคำขอ HTTP
+
+### version
+
+เวอร์ชัน HTTP
+
+ค่าที่ใช้ได้: `1`, `2`, `3`
+
+ค่าเริ่มต้นคือ `3`
+
+เมื่อตั้งค่าเป็น `2` [ฟิลด์ QUIC](#quic-fields) จะถูกแทนที่ด้วย[ฟิลด์ HTTP2](#http2-fields)
+
+### disable_version_fallback
+
+ปิดใช้งานการถอยกลับไปใช้ HTTP เวอร์ชันที่ต่ำกว่าโดยอัตโนมัติ
+
+### http2_connect_mode
+
+เลือกรูปแบบคำขอ CONNECT สำหรับ HTTP/2 รวมถึงกรณีที่ถอยกลับมาจาก HTTP/3
+
+- `extended` (ค่าเริ่มต้น) ใช้ Extended CONNECT พร้อม [protocol](#protocol) และ [path](#path)
+- `plain` ส่งคำขอ CONNECT ปกติไปยังโฮสต์และพอร์ต โดยละเว้น `:protocol`, `:scheme` และ `:path` และไม่เพิ่มส่วนหัว `Capsule-Protocol`
+  ใช้ [headers](#headers) สำหรับส่วนหัวอื่นๆ ที่เซิร์ฟเวอร์ต้องการ
+
+### capsule_include_context_id
+
+รวม Context ID 0 ไว้หน้าแต่ละแพ็กเก็ต IP ในแคปซูล DATAGRAM เปิดใช้งานเป็นค่าเริ่มต้น
+
+ปิดใช้งานตัวเลือกนี้สำหรับเซิร์ฟเวอร์ที่ส่งและรับแพ็กเก็ต IP แบบดิบในแคปซูล DATAGRAM
+ดาต้าแกรม HTTP/3 แบบเนทีฟจะรวม Context ID ไว้เสมอ
+
+### tls
+
+การกำหนดค่า TLS ดู [TLS](/configuration/shared/tls/#outbound)
+
+จำเป็นสำหรับ HTTP/3
+
+### address
+
+ที่อยู่อุโมงค์ท้องถิ่นแบบคงที่ในรูปแบบ CIDR เช่น `192.0.2.2/32` และ `2001:db8::2/128`
+
+หากเว้นว่าง ไคลเอนต์จะขอรับที่อยู่จากเซิร์ฟเวอร์
+เมื่อกำหนดค่าไว้ ไคลเอนต์จะใช้ที่อยู่เหล่านี้ในทุกการเชื่อมต่อและเพิกเฉยต่อการกำหนดที่อยู่จากเซิร์ฟเวอร์
+ไคลเอนต์จะยอมรับแพ็กเก็ตที่มีปลายทางเป็นคำนำหน้าเหล่านี้นอกเหนือจาก [advertise_routes](#advertise_routes)
+
+### advertise_routes
+
+รายการคำนำหน้า IP ที่จะประกาศให้เซิร์ฟเวอร์ทราบ
+
+เซิร์ฟเวอร์จะกำหนดเส้นทางการรับส่งข้อมูลสำหรับคำนำหน้าเหล่านี้เข้ามายังปลายทางนี้ ซึ่งจะถูกจัดการเป็นการรับส่งข้อมูลขาเข้า
+
+### system
+
+ใช้อินเทอร์เฟซระบบ
+
+ต้องมีสิทธิ์ผู้ดูแลระบบและต้องไม่ซ้ำกับอินเทอร์เฟซระบบที่มีอยู่แล้ว
+
+หากปิดใช้งาน sing-box จะใช้สแต็กเครือข่ายภายใน
+
+### name
+
+ชื่ออินเทอร์เฟซแบบกำหนดเองสำหรับอินเทอร์เฟซระบบ
+
+ค่าเริ่มต้นจะใช้ชื่ออินเทอร์เฟซ `masque` ที่สร้างขึ้นโดยอัตโนมัติ
+
+### mtu
+
+ค่า MTU ของอุโมงค์
+
+ค่าเริ่มต้นคือ `1280`
+
+### on_demand
+
+อนุญาตให้ตัดการเชื่อมต่อปลายทางเมื่อจำเป็น
+
+## ฟิลด์ HTTP2 [#http2-fields]
+
+เมื่อ `version` เป็น `2`
+
+ดูรายละเอียดที่[ฟิลด์ HTTP2](/configuration/shared/http2/)
+
+## ฟิลด์ QUIC [#quic-fields]
+
+เมื่อ `version` เป็น `3` (ค่าเริ่มต้น)
+
+ดูรายละเอียดที่[ฟิลด์ QUIC](/configuration/shared/quic/)
+
+## ฟิลด์ UDP NAT [#udp-nat-fields]
+
+ดูรายละเอียดที่[ฟิลด์ UDP NAT](/configuration/shared/udp-nat/)
+
+## ฟิลด์ Dial [#dial-fields]
+
+ดูรายละเอียดที่[ฟิลด์ Dial](/configuration/shared/dial/)

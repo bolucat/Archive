@@ -1,0 +1,174 @@
+---
+title: WireGuard
+---
+
+<Callout type="error" title="Avviklet i sing-box 1.11.0">
+
+WireGuard-outbound er avviklet og fjernes i sing-box 1.13.0, se [Migrering](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+</Callout>
+
+<Callout type="info" title="Endringer i sing-box 1.11.0">
+
+- 🗑️ [gso](#gso)
+
+</Callout>
+
+<Callout type="info" title="Endringer i sing-box 1.8.0">
+
+- ➕ [gso](#gso)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wireguard-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "system_interface": false,
+  "interface_name": "wg0",
+  "local_address": [
+    "10.0.0.1/32"
+  ],
+  "private_key": "YNXtAzepDqRv9H52osJVDQnznT5AM11eCK3ESpwSt04=",
+  "peers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1080,
+      "public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+      "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+      "allowed_ips": [
+        "0.0.0.0/0"
+      ],
+      "reserved": [0, 0, 0]
+    }
+  ],
+  "peer_public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+  "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+  "reserved": [0, 0, 0],
+  "workers": 4,
+  "mtu": 1408,
+  "network": "tcp",
+
+  // Utgått
+  
+  "gso": false,
+
+  ... // Dial-felt
+}
+```
+
+### Felt [#fields]
+
+#### server
+
+**Påkrevd hvis støtte for flere peers er deaktivert**
+
+Serveradressen.
+
+#### server_port
+
+**Påkrevd hvis støtte for flere peers er deaktivert**
+
+Serverporten.
+
+#### system_interface
+
+Bruk systemgrensesnitt.
+
+Krever utvidede rettigheter og kan ikke være i konflikt med eksisterende systemgrensesnitt.
+
+#### interface_name
+
+Tilpasset grensesnittnavn for systemgrensesnittet.
+
+#### gso
+
+<Callout type="error" title="Avviklet i sing-box 1.11.0">
+
+GSO aktiveres automatisk når det er tilgjengelig.
+
+</Callout>
+
+<Callout type="info">
+
+Støttes bare på Linux.
+
+</Callout>
+
+Forsøk å aktivere GSO (generic segmentation offload).
+
+#### local_address
+
+**Påkrevd**
+
+Liste over IP-adresseprefikser (v4 eller v6) som skal tilordnes grensesnittet.
+
+#### private_key
+
+**Påkrevd**
+
+WireGuard krever base64-kodede offentlige og private nøkler. Disse kan genereres med verktøyet wg(8):
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+#### peers
+
+Støtte for flere peers.
+
+Hvis dette er aktivert, ignoreres `server, server_port, peer_public_key, pre_shared_key`.
+
+#### peers.allowed_ips
+
+Tillatte IP-adresser for WireGuard.
+
+#### peers.reserved
+
+Reserverte feltbyte for WireGuard.
+
+`$outbound.reserved` brukes hvis feltet er tomt.
+
+#### peer_public_key
+
+**Påkrevd hvis støtte for flere peers er deaktivert**
+
+Offentlig nøkkel for WireGuard-peer.
+
+#### pre_shared_key
+
+Forhåndsdelt nøkkel for WireGuard.
+
+#### reserved
+
+Reserverte feltbyte for WireGuard.
+
+#### workers
+
+Antall WireGuard-arbeidere.
+
+Antallet CPU-kjerner brukes som standard.
+
+#### mtu
+
+WireGuard-MTU.
+
+1408 brukes hvis feltet er tomt.
+
+#### network
+
+Aktivert nettverk
+
+En av `tcp` `udp`.
+
+Begge er aktivert som standard.
+
+### Dial-felt [#dial-fields]
+
+Se [Dial-felt](/configuration/shared/dial/) for detaljer.

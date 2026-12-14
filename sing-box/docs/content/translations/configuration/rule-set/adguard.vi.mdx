@@ -1,0 +1,67 @@
+---
+title: Bộ lọc DNS AdGuard
+---
+
+sing-box hỗ trợ một số định dạng bộ quy tắc từ các dự án khác mà không thể chuyển đổi hoàn toàn sang sing-box,
+hiện tại chỉ có Bộ lọc DNS AdGuard.
+
+Các định dạng này không được hỗ trợ trực tiếp dưới dạng định dạng nguồn,
+thay vào đó bạn cần chuyển đổi chúng sang bộ quy tắc nhị phân.
+
+## Chuyển đổi [#convert]
+
+Sử dụng `sing-box rule-set convert --type adguard [--output <file-name>.srs] <file-name>.txt` để chuyển đổi sang bộ quy tắc nhị phân.
+
+## Hiệu năng [#performance]
+
+AdGuard giữ tất cả các quy tắc trong bộ nhớ và khớp chúng tuần tự,
+trong khi sing-box chọn hiệu năng cao và mức tiêu thụ bộ nhớ thấp hơn.
+Đánh đổi lại, bạn không thể biết mục quy tắc cụ thể nào đã khớp.
+
+## Khả năng tương thích [#compatibility]
+
+Hầu hết mọi quy tắc trong [AdGuardSDNSFilter](https://github.com/AdguardTeam/AdGuardSDNSFilter)
+và các quy tắc trong những bộ quy tắc được liệt kê tại [adguard-filter-list](https://github.com/ppfeufer/adguard-filter-list)
+đều được hỗ trợ.
+
+## Các định dạng được hỗ trợ [#supported-formats]
+
+### Bộ lọc AdGuard [#adguard-filter]
+
+#### Cú pháp quy tắc cơ bản [#basic-rule-syntax]
+
+| Cú pháp | Hỗ trợ |
+|---------|--------|
+| `@@`    | ✅     | 
+| `\|\|`  | ✅     | 
+| `\|`    | ✅     | 
+| `^`     | ✅     | 
+| `*`     | ✅     | 
+
+#### Cú pháp máy chủ [#host-syntax]
+
+| Cú pháp          | Ví dụ                    | Hỗ trợ         |
+|------------------|--------------------------|----------------|
+| Lược đồ          | `https://`               | ⚠️ Bị bỏ qua   |
+| Tên miền         | `example.org`            | ✅             |
+| Địa chỉ IP       | `1.1.1.1`, `10.0.0.`     | ❌             |
+| Biểu thức chính quy | `/regexp/`            | ✅             |
+| Cổng             | `example.org:80`         | ❌             |
+| Đường dẫn        | `example.org/path/ad.js` | ❌             |
+
+#### Cú pháp bổ nghĩa [#modifier-syntax]
+
+| Bổ nghĩa               | Hỗ trợ       |
+|------------------------|--------------|
+| `$important`           | ✅           |
+| `$dnsrewrite=0.0.0.0`  | ⚠️ Bị bỏ qua |
+| Mọi bổ nghĩa khác      | ❌           |
+
+### Hosts
+
+Chỉ chấp nhận các mục có địa chỉ IP `0.0.0.0`.
+
+### Đơn giản [#simple]
+
+Khi tất cả các dòng quy tắc đều là tên miền hợp lệ, chúng được coi là quy tắc tên miền từng dòng đơn giản và,
+giống như tệp hosts, chỉ khớp chính xác cùng một tên miền.

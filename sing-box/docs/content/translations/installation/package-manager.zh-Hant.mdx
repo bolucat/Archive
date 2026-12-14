@@ -1,0 +1,230 @@
+---
+title: 套件管理器
+---
+
+## 透過儲存庫安裝 [#repository-installation]
+
+使用官方 APT 或 DNF 儲存庫，即可透過套件管理器取得更新。
+下列指令會安裝穩定版。若要改為接收其他分支的更新，請將最後一行安裝指令中的 `sing-box` 換成對應的套件名稱。
+
+| 套件名稱 | 發行版本 |
+|---------|----------|
+| `sing-box` | `stable` 分支的穩定版 |
+| `sing-box-testing` | `testing` 分支的開發版，包括 Alpha 版、Beta 版和候選發行版 |
+| `sing-box-beta` | `stable` 分支的預發行版 |
+| `sing-box-oldstable` | 前一個穩定分支 `oldstable` 的版本（如有發行） |
+
+<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tab value="Debian / APT">
+
+如果系統沒有 `systemd-sysusers`，請先安裝 `systemd-standalone-sysusers`，再安裝 sing-box 1.14。
+
+```bash
+sudo apt-get update &&
+sudo apt-get install ca-certificates curl &&
+sudo install -d -m 0755 /etc/apt/keyrings &&
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &&
+sudo apt-get install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 5">
+
+```bash
+sudo dnf install dnf5-plugins &&
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 4">
+
+```bash
+sudo dnf install dnf-plugins-core &&
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+上述套件只能擇一安裝。若要從 `sing-box-beta` 切換至開發分支，請先備份 `/etc/sing-box/`，再執行適用於目前系統的指令。
+
+- APT — `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
+- DNF — `sudo dnf swap sing-box-beta sing-box-testing`
+
+使用 APT 時，請勿使用 `purge`。如果系統詢問如何處理設定檔，請選擇保留現有檔案。
+切換後，請檢查 `/etc/sing-box/config.json`。如果服務原本正在執行，請執行 `sudo systemctl restart sing-box` 重新啟動服務。
+
+</Callout>
+
+## 手動安裝 [#manual-installation]
+
+[安裝指令碼][installer]會從 [GitHub Releases][releases] 下載並安裝套件，不會新增儲存庫。
+指令碼支援以 Debian 為基礎或使用 RPM 的發行版、Arch Linux、Alpine Linux 和 OpenWrt（`opkg` 或 `apk`）。
+如果系統沒有 `sudo`，請以 root 身分執行指令碼。
+
+使用下列指令安裝最新穩定版。
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh
+```
+
+`--beta` 選項會選取 GitHub 發行版本清單中的第一筆，可能是穩定版，也可能是任一分支的預發行版。
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+```
+
+若要安裝特定版本，請輸入版本號碼並省略開頭的 `v`。請將範例中的 `1.14.9` 換成所需的版本號碼。
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+```
+
+## 代管安裝 [#managed-installation]
+
+<Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
+<Tab value="Linux">
+
+| 套件管理器 | 平台 | 指令 | 版本 |
+|-----------------|----------|---------|---------|
+| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
+| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
+| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+
+</Tab>
+<Tab value="macOS">
+
+| 套件管理器 | 指令 | 版本 |
+|-----------------|---------|---------|
+| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+
+</Tab>
+<Tab value="Windows">
+
+| 套件管理器 | 指令 | 版本 |
+|-----------------|---------|---------|
+| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
+| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
+| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+
+</Tab>
+<Tab value="Android">
+
+| 套件管理器 | 指令 | 版本 |
+|-----------------|---------|---------|
+| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+
+</Tab>
+<Tab value="FreeBSD">
+
+| 套件管理器 | 指令 | 版本 |
+|-----------------|---------|---------|
+| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+
+</Tab>
+</Tabs>
+
+## 有問題的來源 [#problematic-sources]
+
+執行 `sing-box version` 即可查看已安裝的版本、Go 工具鏈和建置標記。
+如有套件打包問題，請向該套件的維護者回報。
+
+| 來源 | 與官方版本的差異 |
+|--------|------------------------------------|
+| [Alpine Linux][alpine] | 未包含 NaiveProxy 出站、CCM 和 OCM。 |
+| [Termux][termux] | 未包含 ACME、Tailscale 等功能。 |
+| [FreeBSD ports][ports] | 預設只啟用 `with_quic` 和 `with_utls`。 |
+| [Chocolatey][choco] | 版本可能落後於最新穩定版。 |
+
+套件維護者應使用最新穩定版、受支援的 Go 版本、適用於目標平台的 `release/DEFAULT_BUILD_TAGS*` 檔案和 `release/LDFLAGS`。
+變更建置標記可能導致部分功能無法使用或效能下降。詳情請參閱[從原始碼建置](/installation/build-from-source/)。
+
+## 服務管理 [#service-management]
+
+官方 Linux 套件在 `/etc/sing-box/config.json` 提供範例設定。
+啟動服務前，請將範例設定換成自己的設定。
+
+<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
+<Tab value="systemd">
+
+預設的 [systemd][systemd] 服務會載入 `/etc/sing-box/` 目錄下的所有 `.json` 檔案。
+若要分別執行多個執行個體，請改用範本單元。例如，`sing-box@home` 只會載入 `/etc/sing-box/home.json`。
+
+| 操作 | 指令 |
+|-----------|---------|
+| 檢查設定 | `sudo sing-box check -C /etc/sing-box` |
+| 設為開機時自動啟動 | `sudo systemctl enable sing-box` |
+| 取消開機時自動啟動 | `sudo systemctl disable sing-box` |
+| 啟動 | `sudo systemctl start sing-box` |
+| 停止 | `sudo systemctl stop sing-box` |
+| 重新載入設定 | `sudo systemctl reload sing-box` |
+| 重新啟動 | `sudo systemctl restart sing-box` |
+| 查看狀態 | `sudo systemctl status sing-box` |
+| 查看日誌 | `sudo journalctl -u sing-box --output cat -e` |
+| 即時查看日誌 | `sudo journalctl -u sing-box --output cat -f` |
+
+</Tab>
+<Tab value="OpenRC">
+
+在 Alpine Linux 上，[OpenRC][openrc] 預設會從 `/etc/sing-box/` 載入設定。
+若要使用其他檔案或目錄，請在 `/etc/conf.d/sing-box` 中設定 `SINGBOX_CONFIG`。
+
+| 操作 | 指令 |
+|-----------|---------|
+| 檢查設定 | `rc-service sing-box checkconfig` |
+| 設為開機時自動啟動 | `rc-update add sing-box default` |
+| 取消開機時自動啟動 | `rc-update del sing-box default` |
+| 啟動 | `rc-service sing-box start` |
+| 停止 | `rc-service sing-box stop` |
+| 重新載入設定 | `rc-service sing-box reload` |
+| 重新啟動 | `rc-service sing-box restart` |
+
+</Tab>
+<Tab value="OpenWrt">
+
+在 [OpenWrt][openwrt-procd] 上，服務由 `/etc/config/sing-box` 控制。
+`enabled` 必須設為 `1`。`conffile` 的預設值為 `/etc/sing-box/config.json`。
+
+| 操作 | 指令 |
+|-----------|---------|
+| 設為開機時自動啟動 | `/etc/init.d/sing-box enable` |
+| 取消開機時自動啟動 | `/etc/init.d/sing-box disable` |
+| 啟動 | `/etc/init.d/sing-box start` |
+| 停止 | `/etc/init.d/sing-box stop` |
+| 重新啟動 | `/etc/init.d/sing-box restart` |
+| 查看日誌 | `logread -e sing-box` |
+| 即時查看日誌 | `logread -f -e sing-box` |
+
+</Tab>
+</Tabs>
+
+[installer]: https://sing-box.app/install.sh
+[releases]: https://github.com/SagerNet/sing-box/releases
+[alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+[arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+[nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+[brew]: https://formulae.brew.sh/formula/sing-box
+[choco]: https://community.chocolatey.org/packages/sing-box
+[scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+[winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+[termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
+[ports]: https://www.freshports.org/net/sing-box/
+[aosc]: https://packages.aosc.io/packages/sing-box
+[systemd]: https://systemd.io/
+[openrc]: https://github.com/OpenRC/openrc
+[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

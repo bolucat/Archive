@@ -1,0 +1,74 @@
+---
+title: Trojan
+---
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-in",
+
+  ... // Luistervelden
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "tls": {},
+  "fallback": {
+    "server": "127.0.0.1",
+    "server_port": 8080
+  },
+  "fallback_for_alpn": {
+    "http/1.1": {
+      "server": "127.0.0.1",
+      "server_port": 8081
+    }
+  },
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Luistervelden [#listen-fields]
+
+Zie [Luistervelden](/configuration/shared/listen/) voor meer informatie.
+
+### Velden [#fields]
+
+#### users
+
+**Vereist**
+
+Trojan-gebruikers.
+
+#### tls
+
+TLS-configuratie, zie [TLS](/configuration/shared/tls/#inbound).
+
+#### fallback
+
+<Callout type="error">
+
+Er is geen bewijs dat de GFW Trojan-servers detecteert en blokkeert op basis van HTTP-antwoorden, en het openen van de standaard-http/s-poort op de server is een veel duidelijker kenmerk.
+
+</Callout>
+
+Configuratie van de terugvalserver. Uitgeschakeld als `fallback` en `fallback_for_alpn` leeg zijn.
+
+#### fallback_for_alpn
+
+Configuratie van de terugvalserver voor de opgegeven ALPN.
+
+Als dit niet leeg is, worden TLS-terugvalverzoeken met een ALPN die niet in deze tabel staat, geweigerd.
+
+#### multiplex
+
+Zie [Multiplex](/configuration/shared/multiplex/#inbound) voor meer informatie.
+
+#### transport
+
+Configuratie van het V2Ray-transport, zie [V2Ray-transport](/configuration/shared/v2ray-transport/).

@@ -1,0 +1,46 @@
+---
+title: sing-box pentru platformele Apple
+---
+
+SFI/SFM/SFT permite utilizatorilor să gestioneze și să ruleze fișiere de configurare sing-box locale sau la distanță și oferă
+implementări de funcții specifice platformei, cum ar fi implementarea proxy-ului transparent prin TUN.
+
+## Cerințe
+
+* iOS 15.0+ / macOS 13.0+ / Apple tvOS 17.0+
+* Un cont Apple din afara Chinei continentale
+
+## Descărcare [#download]
+
+* [App Store](https://apps.apple.com/app/sing-box-mt/id6785326793) (iOS / Apple tvOS)
+* TestFlight (beta)
+
+Cota TestFlight este disponibilă doar pentru [sponsori](/sponsors/)
+(se acceptă și sponsorizări unice).
+
+## Descărcare (versiunea pentru iOS cu jailbreak)
+
+* [GitHub Releases](https://github.com/SagerNet/sing-box/releases)
+    * `SFI-iphoneos-arm64.deb`: rootless
+    * `SFI-iphoneos-arm64e.deb`: roothide
+
+Versiunea SFI pentru jailbreak: necesită iOS 15.0+ rootless sau roothide
+
+Funcționalități suplimentare:
+
+* Poate rula un [server Tailscale SSH](/configuration/endpoint/tailscale/#ssh_server) pe dispozitiv.
+* [Potrivirea proceselor](/configuration/route/rule/#process_name) (`process_name`, `process_path`, `user` etc.) funcționează în regulile de rutare și DNS.
+
+## Descărcare (versiunea autonomă pentru macOS)
+
+* [Homebrew Cask](https://formulae.brew.sh/cask/sfm)
+
+```bash
+# brew install sfm
+```
+
+* [GitHub Releases](https://github.com/SagerNet/sing-box/releases)
+
+## Cod sursă
+
+* [GitHub](https://github.com/SagerNet/sing-box-for-apple)

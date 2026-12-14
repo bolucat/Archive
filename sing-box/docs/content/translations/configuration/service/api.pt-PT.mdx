@@ -1,0 +1,103 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+O serviço sing-box API é um servidor gRPC para observar e controlar a instância do sing-box em execução.
+
+Pode ser acedido pelos [clientes gráficos do sing-box](/clients/) para iOS, macOS e
+Android (através da funcionalidade de controlo remoto), ou pelo
+[painel do sing-box](https://github.com/SagerNet/sing-box-dashboard).
+
+O servidor também aceita pedidos [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md).
+
+### Estrutura [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // Campos de escuta
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // ou {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### Campos de escuta [#listen-fields]
+
+Consulte [Campos de escuta](/configuration/shared/listen/) para obter mais detalhes.
+
+### Campos [#fields]
+
+#### secret
+
+Segredo da API.
+
+Os clientes autenticam-se com o cabeçalho padrão de metadados gRPC `authorization: Bearer <secret>`.
+
+Se estiver vazio, a autenticação fica desativada.
+
+#### access_control_allow_origin
+
+Origens permitidas por CORS; se estiver vazio, será utilizado `*`.
+
+#### access_control_allow_private_network
+
+Permite o acesso a partir de rede privada.
+
+#### dashboard
+
+Painel web transferido e servido através da escuta da API em `/dashboard/`; outros pedidos do
+navegador são redirecionados para esse endereço.
+
+<Callout type="info">
+
+O objeto pode ser substituído por um valor booleano (equivalente a `{ "enabled": <bool> }`),
+ou por uma cadeia de caminho (equivalente a `{ "enabled": true, "path": "<string>" }`).
+
+</Callout>
+
+##### enabled
+
+Ativa o painel.
+
+##### path
+
+Diretório onde os ficheiros do painel são armazenados.
+
+Por predefinição, é utilizado `dashboard` no diretório de trabalho.
+
+Se o diretório contiver ficheiros não transferidos pelo sing-box, estes são servidos tal como estão.
+
+##### download_url
+
+URL de transferência do arquivo comprimido (zip) do painel.
+
+Por predefinição, é utilizado `https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip`.
+
+##### http_client
+
+Cliente HTTP utilizado para transferir o painel.
+
+Consulte [Campos do cliente HTTP](/configuration/shared/http-client/) para obter mais detalhes.
+
+##### update_interval
+
+Intervalo de atualização do painel.
+
+Por predefinição, é utilizado `1d`.
+
+#### tls
+
+Configuração TLS; consulte [TLS](/configuration/shared/tls/#inbound).

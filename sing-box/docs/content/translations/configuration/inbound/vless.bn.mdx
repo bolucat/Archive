@@ -1,0 +1,63 @@
+---
+title: VLESS
+---
+
+### গঠন [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-in",
+
+  ... // লিসেন ফিল্ড
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "flow": ""
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### লিসেন ফিল্ড [#listen-fields]
+
+বিস্তারিত জানতে [লিসেন ফিল্ড](/configuration/shared/listen/) দেখুন।
+
+### ফিল্ড [#fields]
+
+#### users
+
+**আবশ্যক**
+
+VLESS ব্যবহারকারীরা।
+
+#### users.uuid
+
+**আবশ্যক**
+
+VLESS ইউজার ID।
+
+#### users.flow
+
+VLESS সাব-প্রোটোকল।
+
+উপলব্ধ মান:
+
+* `xtls-rprx-vision`
+
+#### tls
+
+TLS কনফিগারেশন, দেখুন [TLS](/configuration/shared/tls/#inbound)।
+
+#### multiplex
+
+বিস্তারিত জানতে [মাল্টিপ্লেক্স](/configuration/shared/multiplex/#inbound) দেখুন।
+
+#### transport
+
+V2Ray ট্রান্সপোর্ট কনফিগারেশন, দেখুন [V2Ray ট্রান্সপোর্ট](/configuration/shared/v2ray-transport/)।

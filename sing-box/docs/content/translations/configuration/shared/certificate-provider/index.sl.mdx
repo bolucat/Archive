@@ -1,0 +1,30 @@
+---
+title: Ponudnik potrdil
+---
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+### Struktura [#structure]
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### Polja [#fields]
+
+| Vrsta                  | Oblika           |
+|------------------------|------------------|
+| `acme`                 | [ACME](/configuration/shared/certificate-provider/acme/)   |
+| `tailscale`            | [Tailscale](/configuration/shared/certificate-provider/tailscale/) |
+| `cloudflare-origin-ca` | [Cloudflare Origin CA](/configuration/shared/certificate-provider/cloudflare-origin-ca/) |
+
+#### tag
+
+Oznaka ponudnika potrdil.

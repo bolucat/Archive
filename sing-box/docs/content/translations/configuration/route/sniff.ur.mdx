@@ -1,0 +1,38 @@
+---
+title: پروٹوکول اسنف
+---
+
+<Callout type="info" title="sing-box 1.10.0 میں تبدیلیاں">
+
+➕ QUIC کے لیے QUIC کلائنٹ قسم شناخت حمایت  
+➕ QUIC کے لیے Chromium حمایت  
+➕ BitTorrent حمایت  
+➕ DTLS حمایت  
+➕ SSH حمایت  
+➕ RDP حمایت
+
+</Callout>
+
+[`sniff`](/configuration/route/rule_action/#sniff) روٹ اصول ایکشن کنکشن کے پروٹوکول اور ڈومین نام (اگر موجود ہو) کو اسنف کرتا ہے۔
+
+#### حمایت یافتہ پروٹوکولز [#supported-protocols]
+
+| نیٹ ورک |   پروٹوکول   | ڈومین نام  |      کلائنٹ       |
+|:-------:|:------------:|:-----------:|:----------------:|
+|   TCP   |    `http`    |    ہوسٹ    |        /         |
+|   TCP   |    `tls`     | سرور نام   |        /         |
+|   UDP   |    `quic`    | سرور نام   | QUIC کلائنٹ قسم  |
+|   UDP   |    `stun`    |     /      |        /         |
+| TCP/UDP |    `dns`     |     /      |        /         |
+| TCP/UDP | `bittorrent` |     /      |        /         |
+|   UDP   |    `dtls`    |     /      |        /         |
+|   TCP   |    `ssh`     |     /      | SSH کلائنٹ نام   |
+|   TCP   |    `rdp`     |     /      |        /         |
+|   UDP   |    `ntp`     |     /      |        /         |
+
+|       QUIC کلائنٹ        |    قسم     |
+|:------------------------:|:----------:|
+|     Chromium/Cronet      | `chromium` |
+| Safari/Apple Network API |  `safari`  |
+| Firefox / uquic firefox  | `firefox`  |
+|  quic-go / uquic chrome  | `quic-go`  |

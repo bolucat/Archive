@@ -1,0 +1,130 @@
+---
+title: மூலத்திலிருந்து உருவாக்குதல்
+---
+
+## தேவைகள் [#requirements]
+
+### sing-box 1.15 [#sing-box-115]
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14 [#sing-box-114]
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11 [#sing-box-111]
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10 [#sing-box-110]
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9 [#sing-box-19]
+
+* Go 1.18.5 - 1.22.x
+* `with_quic` அல்லது `with_utls` குறிச்சொல் இயக்கப்பட்டதுடன் Go 1.20.0 - 1.22.x
+
+## எளிய உருவாக்கம் [#simple-build]
+
+```bash
+make
+```
+
+அல்லது இயங்கக்கூடிய கோப்பை உருவாக்கி `$GOBIN` இல் நிறுவவும்:
+
+```bash
+make install
+```
+
+## தனிப்பயன் உருவாக்கம் [#custom-build]
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+அல்லது
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## உருவாக்கக் குறிச்சொற்கள் [#build-tags]
+
+| உருவாக்கக் குறிச்சொல்                | இயல்புநிலையாக இயக்கம் | விளக்கம்                                                                                                                                                                                                                                                                                                                                |
+|--------------------------------------|----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `with_quic`                          | ✅                   | QUIC ஆதரவுடன் உருவாக்கு; [QUIC மற்றும் HTTP3 DNS போக்குவரத்துகள்](/configuration/dns/server/), [Naive உள்வரும்](/configuration/inbound/naive/), [Hysteria உள்வரும்](/configuration/inbound/hysteria/), [Hysteria வெளிச்செல்லும்](/configuration/outbound/hysteria/) மற்றும் [V2Ray போக்குவரத்து#QUIC](/configuration/shared/v2ray-transport/#quic) ஐப் பார்க்கவும். |
+| `with_grpc`                          | ❌                   | நிலையான gRPC ஆதரவுடன் உருவாக்கு; [V2Ray போக்குவரத்து#gRPC](/configuration/shared/v2ray-transport/#grpc) ஐப் பார்க்கவும்.                                                                                                                                                                                                                |
+| `with_dhcp`                          | ✅                   | DHCP ஆதரவுடன் உருவாக்கு; [DHCP DNS போக்குவரத்து](/configuration/dns/server/) ஐப் பார்க்கவும்.                                                                                                                                                                                                                                            |
+| `with_wireguard`                     | ✅                   | WireGuard ஆதரவுடன் உருவாக்கு; [WireGuard வெளிச்செல்லும்](/configuration/outbound/wireguard/) ஐப் பார்க்கவும்.                                                                                                                                                                                                                             |
+| `with_ikev2`                         | ✅                   | IKEv2 ஆதரவுடன் உருவாக்கு; [IKEv2 கிளையன்ட் எண்ட்பாயின்ட்](/configuration/endpoint/ikev2-client/), [IKEv2 சர்வர் எண்ட்பாயின்ட்](/configuration/endpoint/ikev2-server/) மற்றும் [IKEv2 DNS சர்வர்](/configuration/dns/server/ikev2/) ஐப் பார்க்கவும்.                                                                                    |
+| `with_utls`                          | ✅                   | TLS வெளிச்செல்லும் அமைப்பிற்கு [uTLS](https://github.com/refraction-networking/utls) ஆதரவுடன் உருவாக்கு; [TLS](/configuration/shared/tls/#utls) ஐப் பார்க்கவும்.                                                                                                                                                                         |
+| `with_acme`                          | ✅                   | ACME TLS சான்றிதழ் வழங்கி ஆதரவுடன் உருவாக்கு; [TLS](/configuration/shared/tls/) ஐப் பார்க்கவும்.                                                                                                                                                                                                                                         |
+| `with_clash_api`                     | ✅                   | Clash API ஆதரவுடன் உருவாக்கு; [Clash API](/configuration/experimental/clash-api/) ஐப் பார்க்கவும்.                                                                                                                                                                                                                                       |
+| `with_v2ray_api`                     | ❌                   | V2Ray API ஆதரவுடன் உருவாக்கு; [V2Ray API](/configuration/experimental/v2ray-api/) ஐப் பார்க்கவும்.                                                                                                                                                                                                                                       |
+| `with_gvisor`                        | ❌                   | gVisor ஆதரவுடன் உருவாக்கு; வழக்கொழிந்த `gvisor` / `mixed` [Tun அடுக்குகளுக்கு](/configuration/inbound/tun/#stack) அவசியம்.                                                                                                                                                                                                               |
+| `with_embedded_tor` (CGO அவசியம்)     | ❌                   | உட்பொதிக்கப்பட்ட Tor ஆதரவுடன் உருவாக்கு; [Tor வெளிச்செல்லும்](/configuration/outbound/tor/) ஐப் பார்க்கவும்.                                                                                                                                                                                                                               |
+| `with_tailscale`                     | ✅                   | Tailscale ஆதரவுடன் உருவாக்கு; [Tailscale எண்ட்பாயின்ட்](/configuration/endpoint/tailscale/) ஐப் பார்க்கவும்.                                                                                                                                                                                                                             |
+| `with_naive_outbound`                | ✅                   | NaiveProxy வெளிச்செல்லும் ஆதரவுடன் உருவாக்கு; [NaiveProxy வெளிச்செல்லும்](/configuration/outbound/naive/) ஐப் பார்க்கவும்.                                                                                                                                                                                                                 |
+| `with_cloudflared`                   | ✅                   | Cloudflare Tunnel உள்வரும் ஆதரவுடன் உருவாக்கு; [Cloudflared உள்வரும்](/configuration/inbound/cloudflared/) ஐப் பார்க்கவும்.                                                                                                                                                                                                                 |
+| `badlinkname`                        | ✅                   | உள்ளக நிலையான நூலகச் செயல்பாடுகளுக்கான `go:linkname` அணுகலை இயக்கு.                                                                                                                                                                                                                                                                     |
+| `tfogo_checklinkname0`               | ✅                   | உருவாக்கம் `-checklinkname=0` இணைப்பி கொடியைப் பயன்படுத்துகிறது என்பதைக் குறிக்கிறது. `badlinkname` உடன் சேர்த்து அவசியம்.                                                                                                                                                                                                                  |
+
+நீங்கள் எதைச் சேர்க்கிறீர்கள் என்பதை முழுமையாக அறியாதவரை இயல்புநிலை உருவாக்கக் குறிச்சொல் பட்டியலை மாற்றுவது பரிந்துரைக்கப்படவில்லை.
+
+## இணைப்பி கொடிகள் (Linker Flags) [#linker-flags]
+
+அதிகாரப்பூர்வ உருவாக்கங்களுக்குத் தேவையான இணைப்பி கொடிகள் `release/LDFLAGS` இல் பராமரிக்கப்படுகின்றன. கீழ்நிலை உருவாக்கங்கள் அந்தக் கோப்பை மாற்றாமல் பயன்படுத்த வேண்டும்.
+
+| கொடி                | விளக்கம்                                                     |
+|---------------------|-------------------------------------------------------------|
+| `-checklinkname=0`  | `badlinkname` உருவாக்கக் குறிச்சொல்லுடன் சேர்த்து அவசியம்.    |
+
+## கீழ்நிலை தொகுப்பாளர்களுக்கு [#for-downstream-packagers]
+
+கீழ்நிலை தொகுப்பாளர்கள் நேரடியாகக் குறிப்பிட இயல்புநிலை உருவாக்கக் குறிச்சொல் பட்டியல்களும் இணைப்பி கொடிகளும் களஞ்சியத்தில் கோப்புகளாகக் கிடைக்கின்றன:
+
+| கோப்பு                               | விளக்கம்                                                               |
+|--------------------------------------|-----------------------------------------------------------------------|
+| `release/DEFAULT_BUILD_TAGS`         | Linux (பொது கட்டமைப்புகள்), Darwin மற்றும் Android க்கான இயல்புநிலை.    |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | Windows க்கான இயல்புநிலை (`with_purego` உள்ளடக்கப்பட்டுள்ளது).          |
+| `release/DEFAULT_BUILD_TAGS_OTHERS`  | பிற இயங்குதளங்களுக்கான இயல்புநிலை (`with_naive_outbound` இல்லை).        |
+| `release/LDFLAGS`                    | தேவையான இணைப்பி கொடிகள் (மேலே பார்க்கவும்).                             |
+
+## with_naive_outbound
+
+NaiveProxy வெளிச்செல்லும் அமைப்பிற்கு உங்கள் இலக்கு இயங்குதளத்தைப் பொறுத்து சிறப்பு உருவாக்க உள்ளமைவுகள் தேவை.
+
+### ஆதரிக்கப்படும் இயங்குதளங்கள் [#supported-platforms]
+
+| இயங்குதளம்          | கட்டமைப்புகள்                                           | பயன்முறை | தேவைகள்                                                               |
+|---------------------|--------------------------------------------------------|----------|-----------------------------------------------------------------------|
+| Linux               | amd64, arm64                                           | purego   | எதுவுமில்லை (அதிகாரப்பூர்வ வெளியீடுகளில் நூலகம் உள்ளடக்கப்பட்டுள்ளது)    |
+| Linux               | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO  | Chromium கருவித்தொகுப்பு, இயக்கநேரத்தில் glibc >= 2.31 (loong64: >= 2.36)    |
+| Linux (musl)        | 386, amd64, arm, arm64, mipsle, riscv64, loong64       | CGO      | Chromium கருவித்தொகுப்பு                                                    |
+| Windows             | amd64, arm64                                           | purego   | எதுவுமில்லை (அதிகாரப்பூர்வ வெளியீடுகளில் நூலகம் உள்ளடக்கப்பட்டுள்ளது)    |
+| Apple இயங்குதளங்கள்  | *                                                      | CGO      | Xcode                                                                 |
+| Android             | *                                                      | CGO      | Android NDK                                                           |
+
+### Windows
+
+`with_purego` குறிச்சொல்லைப் பயன்படுத்தவும்.
+
+அதிகாரப்பூர்வ வெளியீடுகளுக்கு, `libcronet.dll` காப்பகத்தில் உள்ளடக்கப்பட்டுள்ளது. சுயமாக உருவாக்கப்பட்ட இயங்கக்கூடிய கோப்புகளுக்கு, [cronet-go வெளியீட்டுப் பக்கம்](https://github.com/sagernet/cronet-go/releases) இலிருந்து பதிவிறக்கி `sing-box.exe` உள்ள அதே கோப்பகத்தில் அல்லது `PATH` இல் பட்டியலிடப்பட்ட கோப்பகத்தில் வைக்கவும்.
+
+### Linux (purego, amd64/arm64 மட்டும்) [#linux-purego-amd64arm64-only]
+
+`with_purego` குறிச்சொல்லைப் பயன்படுத்தவும்.
+
+அதிகாரப்பூர்வ வெளியீடுகளுக்கு, `libcronet.so` காப்பகத்தில் உள்ளடக்கப்பட்டுள்ளது. சுயமாக உருவாக்கப்பட்ட இயங்கக்கூடிய கோப்புகளுக்கு, [cronet-go வெளியீட்டுப் பக்கம்](https://github.com/sagernet/cronet-go/releases) இலிருந்து பதிவிறக்கி sing-box இயங்கக்கூடிய கோப்பு உள்ள அதே கோப்பகத்தில் அல்லது கணினி நூலகப் பாதையில் வைக்கவும்.
+
+### Linux (CGO) [#linux-cgo]
+
+[cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions) ஐப் பார்க்கவும்.
+
+- **glibc உருவாக்கம்**: இயக்கநேரத்தில் glibc >= 2.31 தேவை
+- **musl உருவாக்கம்**: `with_musl` குறிச்சொல்லைப் பயன்படுத்தவும், நிலையாக இணைக்கப்பட்டது, இயக்கநேரத் தேவைகள் இல்லை
+
+### Apple இயங்குதளங்கள் / Android [#apple-platforms--android]
+
+[cronet-go](https://github.com/sagernet/cronet-go) ஐப் பார்க்கவும்.

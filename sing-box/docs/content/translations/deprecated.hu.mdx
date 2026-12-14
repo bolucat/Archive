@@ -1,0 +1,216 @@
+---
+title: Elavult funkciók listája
+---
+
+## 1.15.0
+
+#### TUN `stack` beállítás [#tun-stack-option]
+
+A TUN `stack` beállítás elavult, és a sing-box 1.17.0 verziójában eltávolításra kerül.
+
+Az 1.15.0 verziótól a sing-tun saját TCP/IP vermet használ, amely jelentős előrelépést nyújt az összes korábbi
+megvalósításhoz képest csúcsteljesítmény, energiahatékonyság és memóriahasználat terén.
+Használatához távolítsa el a `stack` beállítást; lásd: [Migráció](/migration/#migrate-tun-stack).
+
+A `with_gvisor` [fordítási címke](/installation/build-from-source/#build-tags) alapértelmezés szerint már nincs beépítve;
+a `gvisor` vagy `mixed` konfigurálása nélküle elavulási figyelmeztetést vált ki, és a sing-tun saját TCP/IP vermére esik vissza.
+
+#### Numerikus `fallback_delay` az útválasztási szabályműveletekben [#numeric-fallback_delay-in-route-rule-actions]
+
+A numerikus `fallback_delay` elavult az útválasztási szabályműveletekben;
+használjon helyette időtartam-karakterláncot (például `"300ms"`).
+
+A régi formátum a sing-box 1.17.0 verziójában eltávolításra kerül.
+
+## 1.14.10
+
+#### CCM és OCM szolgáltatások
+
+A CCM és OCM szolgáltatások a sing-box 1.14.10 verziójában eltávolításra kerültek.
+
+Ennek a használatnak nincs értéke; használja helyette az ADE-t. Mindkét szolgáltatás régóta nem képes megfelelően működni, és kockázatokkal jár.
+
+## 1.14.0
+
+#### Régi `download_detour` távoli szabálykészlet-beállítás [#legacy-download_detour-remote-rule-set-option]
+
+A régi `download_detour` távoli szabálykészlet-beállítás elavult;
+használja helyette a `http_client` mezőt.
+
+A régi mező a sing-box 1.16.0 verziójában eltávolításra kerül.
+
+#### Implicit alapértelmezett HTTP-kliens [#implicit-default-http-client]
+
+A távoli szabálykészletekhez az alapértelmezett outboundot használó implicit alapértelmezett HTTP-kliens elavult.
+Konfigurálja kifejezetten a `http_clients` és a `route.default_http_client` mezőket.
+
+A régi viselkedés a sing-box 1.16.0 verziójában eltávolításra kerül.
+
+#### Beágyazott ACME-beállítások a TLS-ben [#inline-acme-options-in-tls]
+
+A beágyazott ACME-beállítások (`tls.acme`) elavultak,
+és felválthatók az ACME tanúsítványszolgáltatóval;
+lásd: [Migráció](/migration/#migrate-inline-acme-to-certificate-provider).
+
+A régi mezők a sing-box 1.16.0 verziójában eltávolításra kerülnek.
+
+#### Régi `strategy` DNS-szabályművelet-beállítás [#legacy-strategy-dns-rule-action-option]
+
+A régi `strategy` DNS-szabályművelet-beállítás elavult.
+
+A régi mezők a sing-box 1.16.0 verziójában eltávolításra kerülnek.
+
+#### Régi `rule_set_ip_cidr_accept_empty` DNS-szabályelem [#legacy-rule_set_ip_cidr_accept_empty-dns-rule-item]
+
+A régi `rule_set_ip_cidr_accept_empty` DNS-szabályelem elavult;
+lásd: [Migráció](/migration/#migrate-address-filter-fields-to-response-matching).
+
+A régi mezők a sing-box 1.16.0 verziójában eltávolításra kerülnek.
+
+#### `independent_cache` DNS-beállítás [#independent_cache-dns-option]
+
+Az `independent_cache` DNS-beállítás elavult;
+lásd: [Migráció](/migration/#migrate-independent-dns-cache).
+
+A régi mezők a sing-box 1.16.0 verziójában eltávolításra kerülnek.
+
+#### `store_rdrc` gyorsítótárfájl-beállítás [#store_rdrc-cache-file-option]
+
+A `store_rdrc` gyorsítótárfájl-beállítás elavult;
+lásd: [Migráció](/migration/#migrate-store_rdrc).
+
+A régi mezők a sing-box 1.16.0 verziójában eltávolításra kerülnek.
+
+#### Régi címszűrő mezők a DNS-szabályokban [#legacy-address-filter-fields-in-dns-rules]
+
+A régi címszűrő mezők (`ip_cidr`, `ip_is_private` a `match_response` nélkül)
+elavultak a DNS-szabályokban;
+lásd: [Migráció](/migration/#migrate-address-filter-fields-to-response-matching).
+
+A régi viselkedés a sing-box 1.16.0 verziójában eltávolításra kerül.
+
+## 1.12.0
+
+#### Régi DNS-kiszolgáló formátumok [#legacy-dns-server-formats]
+
+A DNS-kiszolgálók átalakításra kerültek;
+lásd: [Migráció](/migration/#migrate-to-new-dns-server-formats).
+
+A régi formátumok a sing-box 1.14.0 verziójában eltávolításra kerültek.
+
+#### `outbound` DNS-szabályelem [#outbound-dns-rule-item]
+
+A régi `outbound` DNS-szabályok elavultak,
+és felválthatók Dial-mezőkkel;
+lásd: [Migráció](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver).
+
+#### Régi ECH-mezők [#legacy-ech-fields]
+
+A sing-box 1.12.0 verziójában az ECH-támogatás a standard könyvtárra (stdlib) költözött,
+amely nem tartalmazza a posztkvantum aláírási sémák támogatását,
+így a `pq_signature_schemes_enabled` elavulttá vált és már nem működik.
+
+Emellett a `dynamic_record_sizing_disabled` nem kapcsolódik az ECH-hoz,
+tévedésből került hozzáadásra, elavulttá vált és már nem működik.
+
+Ezek a mezők a sing-box 1.13.0 verziójában eltávolításra kerültek.
+
+## 1.11.0
+
+#### Régi speciális outboundok [#legacy-special-outbounds]
+
+A régi speciális outboundok (`block` / `dns`) elavultak,
+és felválthatók szabályműveletekkel;
+lásd: [Migráció](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+A régi mezők a sing-box 1.13.0 verziójában eltávolításra kerültek.
+
+#### Régi inbound mezők [#legacy-inbound-fields]
+
+A régi inbound mezők (`inbound.<sniff/domain_strategy/...>`) elavultak,
+és felválthatók szabályműveletekkel;
+lásd: [Migráció](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+A régi mezők a sing-box 1.13.0 verziójában eltávolításra kerültek.
+
+#### Cél-felülbírálási mezők a direct outboundban [#destination-override-fields-in-direct-outbound]
+
+A direct outbound cél-felülbírálási mezői (`override_address` / `override_port`) elavultak,
+és felválthatók szabályműveletekkel;
+lásd: [Migráció](/migration/#migrate-destination-override-fields-to-route-options).
+
+A régi mezők a sing-box 1.13.0 verziójában eltávolításra kerültek.
+
+#### WireGuard outbound [#wireguard-outbound]
+
+A WireGuard outbound elavult, és felváltható endpointtal;
+lásd: [Migráció](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+A régi outbound a sing-box 1.13.0 verziójában eltávolításra került.
+
+#### GSO-beállítás a TUN-ban [#gso-option-in-tun]
+
+A GSO-nak nincs előnye transzparens proxy környezetben, elavult és már nem működik a TUN-ban.
+
+A régi mezők a sing-box 1.13.0 verziójában eltávolításra kerültek.
+
+## 1.10.0
+
+#### A TUN címmezői egyesítésre kerültek [#tun-address-fields-are-merged]
+
+Az `inet4_address` és az `inet6_address` beolvadt az `address` mezőbe,
+az `inet4_route_address` és az `inet6_route_address` a `route_address` mezőbe,
+az `inet4_route_exclude_address` és az `inet6_route_exclude_address` pedig a `route_exclude_address` mezőbe.
+
+A régi mezők a sing-box 1.12.0 verziójában eltávolításra kerültek.
+
+#### A forrásillesztési szabályelemek átnevezésre kerültek [#match-source-rule-items-are-renamed]
+
+A `rule_set_ipcidr_match_source` útválasztási és DNS-szabályelemek átnevezésre kerültek
+`rule_set_ip_cidr_match_source` névre, és a sing-box 1.11.0 verziójában eltávolításra kerültek.
+
+#### A go1.18 és go1.19 támogatásának megszüntetése [#drop-support-for-go118-and-go119]
+
+Karbantartási nehézségek miatt a sing-box 1.10.0 fordításához legalább Go 1.20 szükséges.
+
+## 1.8.0
+
+#### Gyorsítótárfájl és kapcsolódó funkciók a Clash API-ban [#cache-file-and-related-features-in-clash-api]
+
+A Clash API `cache_file` mezője és kapcsolódó funkciói önálló `cache_file` beállításokba költöztek;
+lásd: [Migráció](/migration/#migrate-cache-file-from-clash-api-to-independent-options).
+
+#### GeoIP
+
+A GeoIP elavult, és a sing-box 1.12.0 verziójában eltávolításra került.
+
+A MaxMind GeoIP nemzeti adatbázis IP-osztályozási adatbázisként
+nem teljesen alkalmas forgalommegkerülésre,
+és minden meglévő megvalósítás magas memóriahasználattól és nehézkes kezelhetőségtől szenved.
+
+A sing-box 1.8.0 bevezette a [szabálykészletet](/configuration/rule-set/), amely teljes mértékben kiváltja a GeoIP-t;
+lásd: [Migráció](/migration/#migrate-geoip-to-rule-sets).
+
+#### Geosite
+
+A Geosite elavult, és a sing-box 1.12.0 verziójában eltávolításra került.
+
+A Geosite – a V2Ray által karbantartott `domain-list-community` projekt mint korai forgalommegkerülő megoldás –
+számos problémával küzd, beleértve a karbantartás hiányát, a pontatlan szabályokat és a nehézkes kezelést.
+
+A sing-box 1.8.0 bevezette a [szabálykészletet](/configuration/rule-set/), amely teljes mértékben kiváltja a Geosite-ot;
+lásd: [Migráció](/migration/#migrate-geosite-to-rule-sets).
+
+## 1.6.0
+
+Az alábbi funkciók az 1.5.0 verzióban elavultként jelölődtek meg, és az 1.6.0 verzióban teljes mértékben eltávolításra kerültek.
+
+#### ShadowsocksR
+
+A ShadowsocksR támogatás soha nem volt alapértelmezés szerint engedélyezve; mivel az illegális iparágban leggyakrabban használt
+proxy-értékesítő panel felhagyott e protokoll használatával, nincs értelme tovább karbantartani.
+
+#### Proxy Protocol [#proxy-protocol]
+
+A Proxy Protocol pull request útján került be, problémás, kizárólag HTTP-multiplexelők (például nginx) háttérrendszere használja,
+tolakodó, és proxycélokra értelmetlen.

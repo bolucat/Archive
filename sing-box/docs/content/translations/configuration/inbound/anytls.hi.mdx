@@ -1,0 +1,59 @@
+---
+title: AnyTLS
+---
+
+### संरचना [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-in",
+
+  ... // लिसन फ़ील्ड
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "padding_scheme": [],
+  "tls": {}
+}
+```
+
+### लिसन फ़ील्ड [#listen-fields]
+
+विवरण के लिए [लिसन फ़ील्ड](/configuration/shared/listen/) देखें।
+
+### फ़ील्ड [#fields]
+
+#### users
+
+**ज़रूरी**
+
+AnyTLS यूज़र।
+
+#### padding_scheme
+
+AnyTLS पैडिंग स्कीम लाइन ऐरे।
+
+डिफ़ॉल्ट पैडिंग स्कीम :
+
+```json
+[
+  "stop=8",
+  "0=30-30",
+  "1=100-400",
+  "2=400-500,c,500-1000,c,500-1000,c,500-1000,c,500-1000",
+  "3=9-9,500-1000",
+  "4=500-1000",
+  "5=500-1000",
+  "6=500-1000",
+  "7=500-1000"
+]
+```
+
+#### tls
+
+TLS कॉन्फ़िगरेशन, [TLS](/configuration/shared/tls/#inbound) देखें।

@@ -1,0 +1,174 @@
+---
+title: WireGuard
+---
+
+<Callout type="error" title="Przestarzałe w sing-box 1.11.0">
+
+Połączenie wychodzące WireGuard jest przestarzałe i zostanie usunięte w sing-box 1.13.0, zobacz [Migracja](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+</Callout>
+
+<Callout type="info" title="Zmiany w sing-box 1.11.0">
+
+- 🗑️ [gso](#gso)
+
+</Callout>
+
+<Callout type="info" title="Zmiany w sing-box 1.8.0">
+
+- ➕ [gso](#gso)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wireguard-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "system_interface": false,
+  "interface_name": "wg0",
+  "local_address": [
+    "10.0.0.1/32"
+  ],
+  "private_key": "YNXtAzepDqRv9H52osJVDQnznT5AM11eCK3ESpwSt04=",
+  "peers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1080,
+      "public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+      "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+      "allowed_ips": [
+        "0.0.0.0/0"
+      ],
+      "reserved": [0, 0, 0]
+    }
+  ],
+  "peer_public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+  "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+  "reserved": [0, 0, 0],
+  "workers": 4,
+  "mtu": 1408,
+  "network": "tcp",
+
+  // Przestarzałe
+  
+  "gso": false,
+
+  ... // Pola wybierania
+}
+```
+
+### Pola [#fields]
+
+#### server
+
+**Wymagane, jeśli tryb multi-peer jest wyłączony**
+
+Adres serwera.
+
+#### server_port
+
+**Wymagane, jeśli tryb multi-peer jest wyłączony**
+
+Port serwera.
+
+#### system_interface
+
+Używa interfejsu systemowego.
+
+Wymaga uprawnień administratora i nie może kolidować z istniejącymi interfejsami systemowymi.
+
+#### interface_name
+
+Niestandardowa nazwa interfejsu dla interfejsu systemowego.
+
+#### gso
+
+<Callout type="error" title="Przestarzałe w sing-box 1.11.0">
+
+Funkcja GSO będzie włączana automatycznie, gdy jest dostępna.
+
+</Callout>
+
+<Callout type="info">
+
+Obsługiwane wyłącznie w systemie Linux.
+
+</Callout>
+
+Próbuje włączyć ogólne odciążanie segmentacji (generic segmentation offload).
+
+#### local_address
+
+**Wymagane**
+
+Lista prefiksów adresów IP (v4 lub v6) przypisywanych do interfejsu.
+
+#### private_key
+
+**Wymagane**
+
+WireGuard wymaga kluczy publicznego i prywatnego zakodowanych w base64. Można je wygenerować za pomocą narzędzia wg(8):
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+#### peers
+
+Obsługa wielu peerów (multi-peer).
+
+Jeśli włączone, pola `server, server_port, peer_public_key, pre_shared_key` są ignorowane.
+
+#### peers.allowed_ips
+
+Dozwolone adresy IP dla WireGuard.
+
+#### peers.reserved
+
+Bajty pola zarezerwowanego WireGuard.
+
+Jeśli puste, zostanie użyte `$outbound.reserved`.
+
+#### peer_public_key
+
+**Wymagane, jeśli tryb multi-peer jest wyłączony**
+
+Klucz publiczny peera WireGuard.
+
+#### pre_shared_key
+
+Klucz współdzielony (pre-shared key) WireGuard.
+
+#### reserved
+
+Bajty pola zarezerwowanego WireGuard.
+
+#### workers
+
+Liczba wątków roboczych WireGuard.
+
+Domyślnie używana jest liczba rdzeni CPU.
+
+#### mtu
+
+MTU dla WireGuard.
+
+Jeśli puste, zostanie użyte 1408.
+
+#### network
+
+Włączona sieć
+
+Jedno z `tcp` `udp`.
+
+Domyślnie włączone są oba.
+
+### Pola wybierania [#dial-fields]
+
+Szczegóły znajdziesz w [Polach wybierania](/configuration/shared/dial/).

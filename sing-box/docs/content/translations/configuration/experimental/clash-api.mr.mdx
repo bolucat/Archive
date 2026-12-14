@@ -1,0 +1,186 @@
+---
+title: Clash API
+---
+
+<Callout type="info" title="sing-box 1.10.0 मधील बदल">
+
+- ➕ [access_control_allow_origin](#access_control_allow_origin)
+- ➕ [access_control_allow_private_network](#access_control_allow_private_network)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 मधील बदल">
+
+- 🗑️ [store_mode](#store_mode)
+- 🗑️ [store_selected](#store_selected)
+- 🗑️ [store_fakeip](#store_fakeip)
+- 🗑️ [cache_file](#cache_file)
+- 🗑️ [cache_id](#cache_id)
+
+</Callout>
+
+### रचना [#structure]
+
+<Tabs items={["रचना", "उदाहरण (ऑनलाइन)", "उदाहरण (डाउनलोड)"]}>
+<Tab value="रचना">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "external_ui": "",
+  "external_ui_download_url": "",
+  "external_ui_download_detour": "",
+  "secret": "",
+  "default_mode": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+
+  // कालबाह्य
+
+  "store_mode": false,
+  "store_selected": false,
+  "store_fakeip": false,
+  "cache_file": "",
+  "cache_id": ""
+}
+```
+
+</Tab>
+<Tab value="उदाहरण (ऑनलाइन)">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "access_control_allow_origin": [
+    "http://127.0.0.1",
+    "http://yacd.haishan.me"
+  ],
+  "access_control_allow_private_network": true
+}
+```
+
+</Tab>
+<Tab value="उदाहरण (डाउनलोड)">
+
+```json
+{
+  "external_controller": "0.0.0.0:9090",
+  "external_ui": "dashboard"
+  // "external_ui_download_detour": "direct"
+}
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+फक्त एक आयटम असल्यास तुम्ही JSON अ‍ॅरेचे चौकोनी कंस [] वगळू शकता.
+
+</Callout>
+
+### फील्ड [#fields]
+
+#### external_controller
+
+RESTful वेब API लिसनिंग ॲड्रेस. रिकामा असल्यास Clash API अक्षम राहील.
+
+#### external_ui
+
+कॉन्फिगरेशन डिरेक्टरीच्या सापेक्ष पाथ किंवा स्टॅटिक वेब संसाधने ठेवलेल्या
+डिरेक्टरीचा पूर्ण पाथ. sing-box नंतर ते
+`http://{{external-controller}}/ui` वर सर्व्ह करेल.
+
+#### external_ui_download_url
+
+बाह्य UI साठी ZIP डाउनलोड URL, निर्दिष्ट `external_ui` डिरेक्टरी रिकामी असल्यास वापरली जाईल.
+
+रिकामी असल्यास `https://github.com/MetaCubeX/Yacd-meta/archive/gh-pages.zip` वापरली जाईल.
+
+#### external_ui_download_detour
+
+बाह्य UI डाउनलोड करण्यासाठी आउटबाउंडचा टॅग.
+
+रिकामा असल्यास डिफॉल्ट आउटबाउंड वापरला जाईल.
+
+#### secret
+
+RESTful API साठी सीक्रेट (पर्यायी)
+HTTP हेडर `Authorization: Bearer ${secret}` देऊन प्रमाणित करा
+RESTful API 0.0.0.0 वर लिसन करत असल्यास नेहमी सीक्रेट सेट करा
+
+#### default_mode
+
+clash मधील डिफॉल्ट मोड, रिकामा असल्यास `Rule` वापरले जाईल.
+
+या सेटिंगचा थेट परिणाम होत नाही, परंतु `clash_mode` नियम आयटमद्वारे रूटिंग आणि DNS नियमांमध्ये ती वापरली जाऊ शकते.
+
+#### access_control_allow_origin
+
+CORS अनुमत ऑरिजिन, रिकामे असल्यास `*` वापरले जाईल.
+
+सार्वजनिक वेबसाइटवरून खाजगी नेटवर्कवरील Clash API ॲक्सेस करण्यासाठी, `*` वापरण्याऐवजी तुम्ही ते `access_control_allow_origin` मध्ये स्पष्टपणे नमूद केले पाहिजे.
+
+#### access_control_allow_private_network
+
+खाजगी नेटवर्कमधून ॲक्सेसला परवानगी द्या.
+
+सार्वजनिक वेबसाइटवरून खाजगी नेटवर्कवरील Clash API ॲक्सेस करण्यासाठी, `access_control_allow_private_network` सक्षम असणे आवश्यक आहे.
+
+#### store_mode
+
+<Callout type="error" title="sing-box 1.8.0 मध्ये कालबाह्य">
+
+Clash API मध्ये `store_mode` कालबाह्य आहे आणि `cache_file.enabled` असल्यास डिफॉल्टनुसार सक्षम असते.
+
+</Callout>
+
+कॅश फाइलमध्ये Clash मोड साठवा.
+
+#### store_selected
+
+<Callout type="error" title="sing-box 1.8.0 मध्ये कालबाह्य">
+
+Clash API मध्ये `store_selected` कालबाह्य आहे आणि `cache_file.enabled` असल्यास डिफॉल्टनुसार सक्षम असते.
+
+</Callout>
+
+<Callout type="info">
+
+लक्ष्य आउटबाउंडसाठी टॅग सेट करणे आवश्यक आहे.
+
+</Callout>
+
+`Selector` आउटबाउंडसाठी निवडलेला आउटबाउंड कॅश फाइलमध्ये साठवा.
+
+#### store_fakeip
+
+<Callout type="error" title="sing-box 1.8.0 मध्ये कालबाह्य">
+
+Clash API मध्ये `store_fakeip` कालबाह्य आहे आणि ते `cache_file.store_fakeip` मध्ये स्थलांतरित केले गेले आहे.
+
+</Callout>
+
+कॅश फाइलमध्ये fakeip साठवा.
+
+#### cache_file
+
+<Callout type="error" title="sing-box 1.8.0 मध्ये कालबाह्य">
+
+Clash API मध्ये `cache_file` कालबाह्य आहे आणि ते `cache_file.enabled` व `cache_file.path` मध्ये स्थलांतरित केले गेले आहे.
+
+</Callout>
+
+कॅश फाइल पाथ, रिकामा असल्यास `cache.db` वापरली जाईल.
+
+#### cache_id
+
+<Callout type="error" title="sing-box 1.8.0 मध्ये कालबाह्य">
+
+Clash API मध्ये `cache_id` कालबाह्य आहे आणि ते `cache_file.cache_id` मध्ये स्थलांतरित केले गेले आहे.
+
+</Callout>
+
+कॅश फाइलमधील आयडेंटिफायर.
+
+रिकामा नसल्यास, कॉन्फिगरेशनने निर्दिष्ट केलेला डेटा या की अंतर्गत वेगळा स्टोअर वापरेल.

@@ -1,0 +1,100 @@
+---
+title: Shadowsocks
+---
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "shadowsocks",
+  "tag": "ss-in",
+
+  ... // Luistervelden
+
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "managed": false,
+  "multiplex": {}
+}
+```
+
+### Structuur voor meerdere gebruikers [#multi-user-structure]
+
+```json
+{
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "users": [
+    {
+      "name": "sekai",
+      "password": "PCD2Z4o12bKUoFa3cC97Hw=="
+    }
+  ],
+  "multiplex": {}
+}
+```
+
+### Relaystructuur [#relay-structure]
+
+```json
+{
+  "type": "shadowsocks",
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "destinations": [
+    {
+      "name": "test",
+      "server": "example.com",
+      "server_port": 8080,
+      "password": "PCD2Z4o12bKUoFa3cC97Hw=="
+    }
+  ],
+  "multiplex": {}
+}
+```
+
+### Luistervelden [#listen-fields]
+
+Zie [Luistervelden](/configuration/shared/listen/) voor meer informatie.
+
+### Velden [#fields]
+
+#### network
+
+Luisternetwerk, een van `tcp` `udp`.
+
+Als dit leeg is, beide.
+
+#### method
+
+**Vereist**
+
+| Methode                       | Sleutellengte |
+|-------------------------------|------------|
+| 2022-blake3-aes-128-gcm       | 16         |
+| 2022-blake3-aes-256-gcm       | 32         |
+| 2022-blake3-chacha20-poly1305 | 32         |
+| none                          | /          |
+| aes-128-gcm                   | /          |
+| aes-192-gcm                   | /          |
+| aes-256-gcm                   | /          |
+| chacha20-ietf-poly1305        | /          |
+| xchacha20-ietf-poly1305       | /          |
+
+#### password
+
+**Vereist**
+
+| Methode         | Wachtwoordindeling                             |
+|-----------------|------------------------------------------------|
+| none            | /                                              |
+| 2022-methoden   | `sing-box generate rand --base64 <Sleutellengte>` |
+| overige methoden | elke tekenreeks                               |
+
+#### managed
+
+Standaard `false`. Schakel dit in als de inbound wordt beheerd door de [SSM API](/configuration/service/ssm-api/) voor dynamische gebruikers.
+
+#### multiplex
+
+Zie [Multiplex](/configuration/shared/multiplex/#inbound) voor meer informatie.

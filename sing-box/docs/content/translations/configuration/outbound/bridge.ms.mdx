@@ -1,0 +1,79 @@
+---
+title: Bridge
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+<Callout type="info">
+
+Memerlukan keistimewaan. Disokong pada Linux, macOS, Windows, Android ber-root dan iOS jailbreak.
+
+Untuk klien grafik: pada macOS, hanya tersedia dalam versi kendiri dan memerlukan
+Helper Service; pada Android, memerlukan kebenaran root; pada iOS, memerlukan jailbreak.
+
+</Callout>
+
+`bridge` ialah padanan L3 bagi outbound `direct`: ia memajukan sambungan L3
+(TCP, UDP dan ICMP) secara terus keluar melalui antara muka rangkaian. Halakan trafik L3 kepadanya daripada TUN
+atau titik akhir L3 lain melalui tindakan `route` dalam
+[Pra-padanan](/configuration/shared/pre-match/); sambungan L4 akan ditolak.
+
+Trafik ke alamat setempat mesin (gelung balik, atau alamat yang diperuntukkan kepada
+antara muka rangkaiannya) akan ditolak.
+
+Disyorkan untuk menggunakan [`preferred_by`](/configuration/route/rule/#preferred_by)
+sebagai gerbang dalam peraturan `route`: ia hanya memadankan dalam
+[pra-padanan](/configuration/shared/pre-match/) dan mengecualikan alamat setempat yang
+tidak boleh dihalakan.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### Medan [#fields]
+
+#### interface
+
+Nama antara muka untuk trafik yang dimajukan keluar.
+
+Antara muka lalai akan digunakan secara lalai.
+
+#### bridge_name
+
+Awalan nama antara muka TUN jambatan tersuai; `bridge` digunakan secara lalai.
+
+Tiada kesan pada platform Apple.
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+Hanya disokong pada Linux.
+
+</Callout>
+
+Indeks jadual iproute2 Linux.
+
+`2200` + indeks tika digunakan secara lalai.
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+Hanya disokong pada Linux.
+
+</Callout>
+
+Indeks mula peraturan iproute2 Linux.
+
+`100` digunakan secara lalai.

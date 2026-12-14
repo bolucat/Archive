@@ -1,0 +1,25 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="От версия sing-box 1.14.0" />
+
+### Структура [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-cert",
+  "endpoint": "ts-ep"
+}
+```
+
+### Полета [#fields]
+
+#### endpoint
+
+**Задължително**
+
+Етикетът на [крайната точка Tailscale](/configuration/endpoint/tailscale/), която да се използва повторно.
+
+[MagicDNS и HTTPS](https://tailscale.com/kb/1153/enabling-https) трябва да бъдат активирани в административната конзола на Tailscale.

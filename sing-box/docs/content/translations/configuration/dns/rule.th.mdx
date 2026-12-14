@@ -1,0 +1,837 @@
+---
+title: กฎ DNS
+---
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.15.0">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.14.0">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [preferred_by](#preferred_by)
+- ➕ [match_response](#match_response)
+- ⏳ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [response_rcode](#response_rcode)
+- ➕ [response_answer](#response_answer)
+- ➕ [response_ns](#response_ns)
+- ➕ [response_extra](#response_extra)
+- ➕ [package_name_regex](#package_name_regex)
+- ➕ [query_client_subnet](#query_client_subnet)
+- ➕ [query_dnssec](#query_dnssec)
+- ⚠️ [ip_version](#ip_version)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.13.0">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.12.0">
+
+- ➕ [ip_accept_any](#ip_accept_any)
+- ⏳ [outbound](#outbound)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.11.0">
+
+- ➕ [action](#action)
+- ⚠️ [server](#server)
+- ⚠️ [disable_cache](#disable_cache)
+- ⚠️ [rewrite_ttl](#rewrite_ttl)
+- ⚠️ [client_subnet](#client_subnet)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.10.0">
+
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.9.0">
+
+- ➕ [geoip](#geoip)
+- ➕ [ip_cidr](#ip_cidr)
+- ➕ [ip_is_private](#ip_is_private)
+- ➕ [client_subnet](#client_subnet)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "query_type": [
+          "A",
+          "HTTPS",
+          32768
+        ],
+        "query_client_subnet": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "query_dnssec": false,
+        "network": "tcp",
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "preferred_by": [
+          "local",
+          "ts-dns"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        "rule_set_ip_cidr_match_source": false,
+        "match_response": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "ip_accept_any": false,
+        "response_rcode": "",
+        "response_answer": [],
+        "response_ns": [],
+        "response_extra": [],
+        "invert": false,
+        "outbound": [
+          "direct"
+        ],
+        "action": "route",
+        "server": "local",
+
+        // เลิกใช้แล้ว
+
+        "rule_set_ip_cidr_accept_empty": false,
+        "rule_set_ipcidr_match_source": false,
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ]
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "action": "route",
+        "server": "local"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+คุณสามารถละเครื่องหมาย JSON Array `[]` ได้เมื่อมีข้อมูลเพียงรายการเดียว
+
+</Callout>
+
+### ฟิลด์เริ่มต้น [#default-fields]
+
+<Callout type="info">
+
+กฎเริ่มต้นใช้ตรรกะการจับคู่ต่อไปนี้:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `ip_cidr` || `ip_is_private` || `ip_accept_any`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`ฟิลด์อื่นๆ`
+
+เมื่อชุดกฎมีเพียงกฎเริ่มต้นข้อเดียวโดยไม่มี `invert` ฟิลด์ในชุดกฎจะถือว่ารวมเข้ากับกฎด้านนอกตามตรรกะข้างต้น มิฉะนั้นจะถูกจับคู่เป็น `ฟิลด์อื่นๆ` ชุดกฎต่างชุดกันยังคงใช้ความหมายแบบ OR เสมอ
+
+</Callout>
+
+#### inbound
+
+tag ของ[ขาเข้า](/configuration/inbound/)
+
+#### ip_version
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.14.0">
+
+ฟิลด์นี้จะมีผลด้วยเมื่อกฎ DNS ถูกจับคู่จากการแปลงชื่อโดเมนภายในที่
+ไม่ได้กำหนดเป้าหมายเป็นเซิร์ฟเวอร์ DNS เฉพาะ เช่น การดำเนินการของกฎการกำหนดเส้นทาง
+[`resolve`](/configuration/route/rule_action/#resolve) ที่ไม่ได้ตั้งค่า `server` ดู
+[การย้ายระบบ](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules)
+
+การตั้งค่าฟิลด์นี้ทำให้กฎ DNS ไม่สามารถใช้ร่วมกันในการกำหนดค่า DNS เดียวกันได้
+กับฟิลด์ตัวกรองที่อยู่แบบเดิมในกฎ DNS ตัวเลือก `strategy` แบบเดิมในการดำเนินการของกฎ DNS
+และรายการกฎ DNS `rule_set_ip_cidr_accept_empty` แบบเดิม หากต้องการใช้ร่วมกับ
+การกรองตามที่อยู่ ให้ใช้การดำเนินการ [`evaluate`](/configuration/dns/rule_action/#evaluate)
+และ [`match_response`](#match_response)
+
+</Callout>
+
+4 (คำขอ DNS แบบ A) หรือ 6 (คำขอ DNS แบบ AAAA)
+
+ไม่จำกัดหากว่างเปล่า
+
+#### query_type
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.14.0">
+
+ฟิลด์นี้จะมีผลด้วยเมื่อกฎ DNS ถูกจับคู่จากการแปลงชื่อโดเมนภายในที่
+ไม่ได้กำหนดเป้าหมายเป็นเซิร์ฟเวอร์ DNS เฉพาะ เช่น การดำเนินการของกฎการกำหนดเส้นทาง
+[`resolve`](/configuration/route/rule_action/#resolve) ที่ไม่ได้ตั้งค่า `server` ดู
+[การย้ายระบบ](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules)
+
+การตั้งค่าฟิลด์นี้ทำให้กฎ DNS ไม่สามารถใช้ร่วมกันในการกำหนดค่า DNS เดียวกันได้
+กับฟิลด์ตัวกรองที่อยู่แบบเดิมในกฎ DNS ตัวเลือก `strategy` แบบเดิมในการดำเนินการของกฎ DNS
+และรายการกฎ DNS `rule_set_ip_cidr_accept_empty` แบบเดิม หากต้องการใช้ร่วมกับ
+การกรองตามที่อยู่ ให้ใช้การดำเนินการ [`evaluate`](/configuration/dns/rule_action/#evaluate)
+และ [`match_response`](#match_response)
+
+</Callout>
+
+ประเภทคำขอ DNS ค่าสามารถเป็นจำนวนเต็มหรือสตริงชื่อประเภท
+
+#### query_client_subnet
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+จับคู่เรคคอร์ดเสริม OPT `edns0-subnet` (EDNS Client Subnet) ในคำขอ
+
+พรีฟิกซ์ในรายการจะตรงกันเมื่อไม่ได้เฉพาะเจาะจงกว่า client subnet ที่ได้รับและครอบคลุมที่อยู่นั้น
+
+หากค่าเป็นที่อยู่ IP แทนที่จะเป็นพรีฟิกซ์ จะเพิ่ม `/32` หรือ `/128` ให้โดยอัตโนมัติ
+
+#### query_dnssec
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+จับคู่คำขอที่ตั้งค่าบิต DNSSEC OK (`DO`)
+
+#### network
+
+`tcp` หรือ `udp`
+
+#### auth_user
+
+ชื่อผู้ใช้ ดูรายละเอียดใน inbound แต่ละรายการ
+
+#### protocol
+
+โปรโตคอลที่ดักจับได้ ดูรายละเอียดที่[การดักจับโปรโตคอล](/configuration/route/sniff/)
+
+#### domain
+
+จับคู่โดเมนแบบเต็ม
+
+#### domain_suffix
+
+จับคู่ส่วนต่อท้ายของโดเมน
+
+#### domain_keyword
+
+จับคู่โดเมนด้วยคำสำคัญ
+
+#### domain_regex
+
+จับคู่โดเมนด้วยนิพจน์ทั่วไป
+
+#### geosite
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.8.0">
+
+Geosite เลิกใช้แล้วและจะถูกลบออกใน sing-box 1.12.0 ดู[การย้ายระบบ](/migration/#migrate-geosite-to-rule-sets)
+
+</Callout>
+
+จับคู่ geosite
+
+#### source_geoip
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.8.0">
+
+GeoIP เลิกใช้แล้วและจะถูกลบออกใน sing-box 1.12.0 ดู[การย้ายระบบ](/migration/#migrate-geoip-to-rule-sets)
+
+</Callout>
+
+จับคู่ geoip ต้นทาง
+
+#### source_ip_cidr
+
+จับคู่ IP CIDR ต้นทาง
+
+#### source_ip_is_private
+
+จับคู่ IP ต้นทางที่ไม่ใช่สาธารณะ
+
+#### source_port
+
+จับคู่พอร์ตต้นทาง
+
+#### source_port_range
+
+จับคู่ช่วงพอร์ตต้นทาง
+
+#### port
+
+จับคู่พอร์ต
+
+#### port_range
+
+จับคู่ช่วงพอร์ต
+
+#### process_name
+
+<Callout type="info">
+
+รองรับบน Linux, Windows และ macOS เท่านั้น
+
+</Callout>
+
+จับคู่ชื่อโปรเซส
+
+#### process_path
+
+<Callout type="info">
+
+รองรับบน Linux, Windows และ macOS เท่านั้น
+
+</Callout>
+
+จับคู่พาธโปรเซส
+
+#### process_path_regex
+
+<Callout type="info">
+
+รองรับบน Linux, Windows และ macOS เท่านั้น
+
+</Callout>
+
+จับคู่พาธโปรเซสด้วยนิพจน์ทั่วไป
+
+#### package_name
+
+จับคู่ชื่อแพ็กเกจ Android
+
+#### package_name_regex
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+จับคู่ชื่อแพ็กเกจ Android ด้วยนิพจน์ทั่วไป
+
+#### user
+
+<Callout type="info">
+
+รองรับบน Linux เท่านั้น
+
+</Callout>
+
+จับคู่ชื่อผู้ใช้
+
+#### user_id
+
+<Callout type="info">
+
+รองรับบน Linux เท่านั้น
+
+</Callout>
+
+จับคู่ ID ผู้ใช้
+
+#### clash_mode
+
+จับคู่โหมด Clash
+
+#### network_type
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Android และ Apple
+
+</Callout>
+
+จับคู่ประเภทเครือข่าย
+
+ค่าที่ใช้ได้: `wifi`, `cellular`, `ethernet` และ `other`
+
+#### network_is_expensive
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Android และ Apple
+
+</Callout>
+
+จับคู่หากเครือข่ายถูกพิจารณาว่ามีข้อจำกัดข้อมูล (บน Android) หรือมีค่าใช้จ่ายสูง
+เช่น เครือข่ายเซลลูลาร์หรือฮอตสปอตส่วนบุคคล (บนแพลตฟอร์ม Apple)
+
+#### network_is_constrained
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Apple
+
+</Callout>
+
+จับคู่หากเครือข่ายอยู่ในโหมดข้อมูลน้อย
+
+#### interface_address
+
+<Callout type="info">
+
+รองรับบน Linux, Windows และ macOS เท่านั้น
+
+</Callout>
+
+จับคู่ที่อยู่อินเทอร์เฟซ
+
+#### network_interface_address
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Android และ Apple
+
+</Callout>
+
+จับคู่ที่อยู่ของอินเทอร์เฟซเครือข่าย (ค่าเดียวกับ `network_type`)
+
+#### default_interface_address
+
+<Callout type="info">
+
+รองรับบน Linux, Windows และ macOS เท่านั้น
+
+</Callout>
+
+จับคู่ที่อยู่ของอินเทอร์เฟซเริ่มต้น
+
+#### source_mac_address
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+<Callout type="info">
+
+รองรับเฉพาะบน Linux, macOS หรือในไคลเอนต์แบบกราฟิกบน Android และ macOS ดูการตั้งค่าที่[การแปลงข้อมูลอุปกรณ์ใกล้เคียง](/configuration/shared/neighbor/)
+
+</Callout>
+
+จับคู่ที่อยู่ MAC ของอุปกรณ์ต้นทาง
+
+#### source_hostname
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+<Callout type="info">
+
+รองรับเฉพาะบน Linux, macOS หรือในไคลเอนต์แบบกราฟิกบน Android และ macOS ดูการตั้งค่าที่[การแปลงข้อมูลอุปกรณ์ใกล้เคียง](/configuration/shared/neighbor/)
+
+</Callout>
+
+จับคู่ชื่อโฮสต์ของอุปกรณ์ต้นทางจาก DHCP lease
+
+#### preferred_by
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+จับคู่โดเมนที่ต้องการของเซิร์ฟเวอร์ DNS ที่ระบุ
+
+| ประเภท        | การจับคู่                                                                        |
+|---------------|---------------------------------------------------------------------------------|
+| `hosts`       | จับคู่รายการที่กำหนดไว้ล่วงหน้าและรายการในไฟล์ hosts                                |
+| `local`       | จับคู่รายการ hosts โฮสต์ที่แปลงจากอุปกรณ์ใกล้เคียง และโดเมนในเครื่องของ mDNS         |
+| `mdns`        | จับคู่โดเมนในเครื่องของ mDNS (`*.local.` และโซนย้อนกลับ link-local ของ IPv4/IPv6)  |
+| `tailscale`   | จับคู่โฮสต์ MagicDNS และส่วนต่อท้ายเส้นทาง DNS                                     |
+| `openvpn`     | จับคู่โดเมน split DNS และโดเมนการค้นหาที่เซิร์ฟเวอร์ VPN ส่งมา                       |
+| `openconnect` | จับคู่โดเมน split DNS และโดเมนการค้นหาที่เซิร์ฟเวอร์ VPN ส่งมา                       |
+| `ikev2`       | จับคู่โดเมน split DNS ที่เซิร์ฟเวอร์ VPN ส่งมา                                      |
+| `resolved`    | จับคู่โดเมน split DNS และโดเมนการค้นหาจากลิงก์ systemd-resolved                     |
+
+#### dns_server_address
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.15.0" />
+
+จับคู่ที่อยู่เซิร์ฟเวอร์ของเซิร์ฟเวอร์ DNS ที่ระบุ
+
+| ประเภท        | การจับคู่                                         |
+|---------------|--------------------------------------------------|
+| `local`       | จับคู่เซิร์ฟเวอร์ DNS ของระบบ                       |
+| `dhcp`        | จับคู่เซิร์ฟเวอร์ DNS จาก DHCP                     |
+| `resolved`    | จับคู่เซิร์ฟเวอร์ DNS จากลิงก์ systemd-resolved     |
+| `tailscale`   | จับคู่ DNS resolver ของ tailnet                   |
+| `openvpn`     | จับคู่เซิร์ฟเวอร์ DNS ที่เซิร์ฟเวอร์ VPN ส่งมา          |
+| `openconnect` | จับคู่เซิร์ฟเวอร์ DNS ที่เซิร์ฟเวอร์ VPN ส่งมา          |
+| `ikev2`       | จับคู่เซิร์ฟเวอร์ DNS ที่เซิร์ฟเวอร์ VPN ส่งมา          |
+
+#### dns_search_domain
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.15.0" />
+
+จับคู่โดเมนการค้นหาของเซิร์ฟเวอร์ DNS ที่ระบุ
+
+| ประเภท        | การจับคู่                                            |
+|---------------|-----------------------------------------------------|
+| `local`       | จับคู่โดเมนการค้นหาของระบบ                           |
+| `dhcp`        | จับคู่โดเมนการค้นหาจาก DHCP                         |
+| `resolved`    | จับคู่โดเมนการค้นหาจากลิงก์ systemd-resolved         |
+| `tailscale`   | จับคู่โดเมนการค้นหาของ tailnet                       |
+| `openvpn`     | จับคู่โดเมนการค้นหาที่เซิร์ฟเวอร์ VPN ส่งมา             |
+| `openconnect` | จับคู่โดเมนการค้นหาที่เซิร์ฟเวอร์ VPN ส่งมา             |
+| `ikev2`       | จับคู่โดเมน split DNS ที่เซิร์ฟเวอร์ VPN ส่งมา          |
+
+#### wifi_ssid
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Android และ Apple หรือบน Linux
+
+</Callout>
+
+จับคู่ WiFi SSID
+
+#### wifi_bssid
+
+<Callout type="info">
+
+รองรับเฉพาะในไคลเอนต์แบบกราฟิกบนแพลตฟอร์ม Android และ Apple หรือบน Linux
+
+</Callout>
+
+จับคู่ WiFi BSSID
+
+#### rule_set
+
+จับคู่[ชุดกฎ](/configuration/route/#rule_set)
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.10.0">
+
+`rule_set_ipcidr_match_source` ถูกเปลี่ยนชื่อเป็น `rule_set_ip_cidr_match_source` และจะถูกลบออกใน sing-box 1.11.0
+
+</Callout>
+
+ทำให้รายการกฎ `ip_cidr` ในชุดกฎจับคู่กับ IP ต้นทาง
+
+#### rule_set_ip_cidr_match_source
+
+ทำให้รายการกฎ `ip_cidr` ในชุดกฎจับคู่กับ IP ต้นทาง
+
+#### match_response
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+เปิดใช้งานการจับคู่ตามการตอบกลับ เมื่อเปิดใช้งาน กฎนี้จะจับคู่กับการตอบกลับที่ประเมินแล้ว
+(ซึ่งกำหนดโดยการดำเนินการ [`evaluate`](/configuration/dns/rule_action/#evaluate) ก่อนหน้า)
+แทนที่จะจับคู่เฉพาะคำขอต้นฉบับเท่านั้น
+
+`true` หรือ `tag` ของการดำเนินการ `evaluate`: `true` จะจับคู่กับการตอบกลับของการดำเนินการ
+`evaluate` ล่าสุดที่ไม่มี `tag` ส่วน tag จะจับคู่กับการตอบกลับของการดำเนินการ `evaluate` ที่มี tag นั้น
+
+การตอบกลับที่ประเมินแล้วยังสามารถส่งคืนโดยตรงได้จากการดำเนินการ [`respond`](/configuration/dns/rule_action/#respond) ในภายหลัง
+ในกฎที่มี tag `match_response` การดำเนินการ `respond` จะส่งคืนการตอบกลับที่มี tag นั้น
+
+จำเป็นสำหรับฟิลด์การจับคู่การตอบกลับ (`response_rcode`, `response_answer`, `response_ns`, `response_extra`)
+และยังจำเป็นสำหรับ `ip_cidr`, `ip_is_private` และ `ip_accept_any` เมื่อใช้ร่วมกับ `evaluate` หรือฟิลด์การจับคู่การตอบกลับ
+
+#### ip_accept_any
+
+จับคู่เมื่อการตอบกลับคำขอ DNS มีที่อยู่อย่างน้อยหนึ่งรายการ
+
+#### invert
+
+กลับผลการจับคู่
+
+#### outbound
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.12.0">
+
+รายการกฎ `outbound` เลิกใช้แล้วและจะถูกลบออกใน sing-box 1.14.0 ดู[การย้ายระบบ](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver)
+
+</Callout>
+
+จับคู่ outbound
+
+สามารถใช้ `any` เป็นค่าเพื่อจับคู่ outbound ใดๆ ก็ได้
+
+#### action
+
+**จำเป็น**
+
+ดูรายละเอียดที่[การดำเนินการของกฎ DNS](/configuration/dns/rule_action/)
+
+#### server
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.11.0">
+
+ย้ายไปที่[การดำเนินการของกฎ DNS](/configuration/dns/rule_action/#route)
+
+</Callout>
+
+#### disable_cache
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.11.0">
+
+ย้ายไปที่[การดำเนินการของกฎ DNS](/configuration/dns/rule_action/#route)
+
+</Callout>
+
+#### rewrite_ttl
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.11.0">
+
+ย้ายไปที่[การดำเนินการของกฎ DNS](/configuration/dns/rule_action/#route)
+
+</Callout>
+
+#### client_subnet
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.11.0">
+
+ย้ายไปที่[การดำเนินการของกฎ DNS](/configuration/dns/rule_action/#route)
+
+</Callout>
+
+### ฟิลด์ตัวกรองที่อยู่แบบเดิม [#legacy-address-filter-fields]
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.14.0">
+
+ฟิลด์ตัวกรองที่อยู่แบบเดิมเลิกใช้แล้วและจะถูกลบออกใน sing-box 1.16.0
+ดู[การย้ายระบบ](/migration/#migrate-address-filter-fields-to-response-matching)
+
+</Callout>
+
+มีผลเฉพาะกับคำขอที่อยู่ (A/AAAA/HTTPS) เมื่อผลลัพธ์ของคำขอไม่ตรงกับรายการกฎตัวกรองที่อยู่ กฎปัจจุบันจะถูกข้ามไป
+
+<Callout type="info">
+
+รายการ `ip_cidr` ในชุดกฎที่รวมอยู่ก็มีผลเป็นฟิลด์ตัวกรองที่อยู่เช่นกัน
+
+</Callout>
+
+<Callout type="info">
+
+เปิดใช้งาน `experimental.cache_file.store_rdrc` เพื่อแคชผลลัพธ์
+
+</Callout>
+
+#### geoip
+
+<Callout type="error" title="ลบออกใน sing-box 1.12.0">
+
+GeoIP เลิกใช้ใน sing-box 1.8.0 และถูกลบออกใน sing-box 1.12.0 ดู[การย้ายระบบ](/migration/#migrate-geoip-to-rule-sets)
+
+</Callout>
+
+จับคู่ GeoIP กับการตอบกลับคำขอ
+
+#### ip_cidr
+
+จับคู่ IP CIDR กับการตอบกลับคำขอ
+
+เลิกใช้แล้วในฐานะฟิลด์ตัวกรองที่อยู่แบบเดิม ให้ใช้ร่วมกับ `match_response` แทน
+ดู[การย้ายระบบ](/migration/#migrate-address-filter-fields-to-response-matching)
+
+#### ip_is_private
+
+จับคู่ IP ส่วนตัวกับการตอบกลับคำขอ
+
+เลิกใช้แล้วในฐานะฟิลด์ตัวกรองที่อยู่แบบเดิม ให้ใช้ร่วมกับ `match_response` แทน
+ดู[การย้ายระบบ](/migration/#migrate-address-filter-fields-to-response-matching)
+
+#### rule_set_ip_cidr_accept_empty
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.14.0">
+
+`rule_set_ip_cidr_accept_empty` เลิกใช้แล้วและจะถูกลบออกใน sing-box 1.16.0
+ดู[การย้ายระบบ](/migration/#migrate-address-filter-fields-to-response-matching)
+
+</Callout>
+
+ทำให้กฎ `ip_cidr` ในชุดกฎยอมรับการตอบกลับคำขอที่ว่างเปล่า
+
+### ฟิลด์การจับคู่การตอบกลับ [#response-match-fields]
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+ฟิลด์การจับคู่สำหรับการตอบกลับที่ประเมินแล้ว ต้องตั้งค่า `match_response` เป็น `true`
+และมีกฎก่อนหน้าที่มีการดำเนินการ [`evaluate`](/configuration/dns/rule_action/#evaluate) เพื่อสร้างการตอบกลับ
+
+การตอบกลับที่ประเมินแล้วนั้นยังสามารถส่งคืนโดยตรงได้จากการดำเนินการ [`respond`](/configuration/dns/rule_action/#respond) ในภายหลัง
+
+#### response_rcode
+
+จับคู่รหัสการตอบกลับ DNS
+
+ค่าที่รองรับเหมือนกับใน[รหัส rcode ของการดำเนินการที่กำหนดไว้ล่วงหน้า](/configuration/dns/rule_action/#rcode)
+
+#### response_answer
+
+จับคู่เรคคอร์ดคำตอบ DNS
+
+รูปแบบเรคคอร์ดเหมือนกับใน[เรคคอร์ด answer ของการดำเนินการที่กำหนดไว้ล่วงหน้า](/configuration/dns/rule_action/#answer)
+
+#### response_ns
+
+จับคู่เรคคอร์ดเนมเซิร์ฟเวอร์ DNS
+
+รูปแบบเรคคอร์ดเหมือนกับใน[เรคคอร์ด ns ของการดำเนินการที่กำหนดไว้ล่วงหน้า](/configuration/dns/rule_action/#ns)
+
+#### response_extra
+
+จับคู่เรคคอร์ดเพิ่มเติม DNS
+
+รูปแบบเรคคอร์ดเหมือนกับใน[เรคคอร์ด extra ของการดำเนินการที่กำหนดไว้ล่วงหน้า](/configuration/dns/rule_action/#extra)
+
+### ฟิลด์เชิงตรรกะ [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+`and` หรือ `or`
+
+#### rules
+
+กฎที่รวมอยู่

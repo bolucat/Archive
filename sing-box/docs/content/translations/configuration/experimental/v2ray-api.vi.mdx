@@ -1,0 +1,56 @@
+---
+title: V2Ray API
+---
+
+<Callout type="info">
+
+V2Ray API không được bao gồm theo mặc định, xem [Cài đặt](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "listen": "127.0.0.1:8080",
+  "stats": {
+    "enabled": true,
+    "inbounds": [
+      "socks-in"
+    ],
+    "outbounds": [
+      "proxy",
+      "direct"
+    ],
+    "users": [
+      "sekai"
+    ]
+  }
+}
+```
+
+### Các trường [#fields]
+
+#### listen
+
+Địa chỉ lắng nghe API gRPC. V2Ray API sẽ bị tắt nếu để trống.
+
+#### stats
+
+Cài đặt dịch vụ thống kê lưu lượng.
+
+#### stats.enabled
+
+Bật dịch vụ thống kê.
+
+#### stats.inbounds
+
+Danh sách inbound để đếm lưu lượng.
+
+#### stats.outbounds
+
+Danh sách outbound để đếm lưu lượng.
+
+#### stats.users
+
+Danh sách người dùng để đếm lưu lượng.

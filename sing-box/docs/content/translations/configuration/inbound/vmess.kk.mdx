@@ -1,0 +1,60 @@
+---
+title: VMess
+---
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-in",
+
+  ... // Listen өрістері
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "alterId": 0
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Listen өрістері [#listen-fields]
+
+Толығырақ: [Listen өрістері](/configuration/shared/listen/).
+
+### Өрістер [#fields]
+
+#### users
+
+**Міндетті**
+
+VMess пайдаланушылары.
+
+| Alter ID | Сипаттама                |
+|----------|--------------------------|
+| 0        | Ескі протоколды өшіру    |
+| > 0      | Ескі протоколды қосу     |
+
+<Callout type="warn">
+
+Ескі протоколды қолдау (VMess MD5 аутентификациясы) тек үйлесімділік мақсатында ұсынылады; alterId > 1 пайдалану ұсынылмайды.
+
+</Callout>
+
+#### tls
+
+TLS конфигурациясы; қараңыз: [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Толығырақ: [Multiplex](/configuration/shared/multiplex/#inbound).
+
+#### transport
+
+V2Ray тасымалдау конфигурациясы; қараңыз: [V2Ray тасымалдауы](/configuration/shared/v2ray-transport/).

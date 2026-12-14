@@ -1,0 +1,67 @@
+---
+title: AdGuard DNS Filter
+---
+
+sing-box støtter enkelte regelsettformater fra andre prosjekter som ikke kan oversettes fullstendig til sing-box,
+for øyeblikket bare AdGuard DNS Filter.
+
+Disse formatene støttes ikke direkte som kildeformater;
+i stedet må du konvertere dem til et binært regelsett.
+
+## Konverter [#convert]
+
+Bruk `sing-box rule-set convert --type adguard [--output <file-name>.srs] <file-name>.txt` for å konvertere til et binært regelsett.
+
+## Ytelse [#performance]
+
+AdGuard holder alle regler i minnet og matcher dem sekvensielt,
+mens sing-box velger høy ytelse og lavere minnebruk.
+Som en avveining kan du ikke vite hvilket enkelt regelelement som ga treff.
+
+## Kompatibilitet [#compatibility]
+
+Nesten alle regler i [AdGuardSDNSFilter](https://github.com/AdguardTeam/AdGuardSDNSFilter)
+og regler i regelsettene på [adguard-filter-list](https://github.com/ppfeufer/adguard-filter-list)
+støttes.
+
+## Støttede formater [#supported-formats]
+
+### AdGuard-filter [#adguard-filter]
+
+#### Grunnleggende regelsyntaks [#basic-rule-syntax]
+
+| Syntaks | Støttet |
+|--------|------------------|
+| `@@` | ✅ |
+| `\|\|` | ✅ |
+| `\|` | ✅ |
+| `^` | ✅ |
+| `*` | ✅ |
+
+#### Vertssyntaks [#host-syntax]
+
+| Syntaks | Eksempel | Støttet |
+|-------------|--------------------------|--------------------------|
+| Skjema | `https://` | ⚠️ Ignorert |
+| Domenevert | `example.org` | ✅ |
+| IP-vert | `1.1.1.1`, `10.0.0.` | ❌ |
+| Regulært uttrykk | `/regexp/` | ✅ |
+| Port | `example.org:80` | ❌ |
+| Bane | `example.org/path/ad.js` | ❌ |
+
+#### Modifikatorsyntaks [#modifier-syntax]
+
+| Modifikator | Støttet |
+|-----------------------|--------------------------|
+| `$important` | ✅ |
+| `$dnsrewrite=0.0.0.0` | ⚠️ Ignorert |
+| Alle andre modifikatorer | ❌ |
+
+### Hosts
+
+Bare oppføringer med IP-adressen `0.0.0.0` godtas.
+
+### Enkelt format [#simple]
+
+Når alle regellinjer er gyldige domener, behandles de som enkle linje-for-linje-domeneregler som,
+i likhet med hosts, bare matcher nøyaktig det samme domenet.

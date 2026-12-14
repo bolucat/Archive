@@ -1,0 +1,841 @@
+---
+title: Regra de DNS
+---
+
+<Callout type="info" title="Alterações no sing-box 1.15.0">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.14.0">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [preferred_by](#preferred_by)
+- ➕ [match_response](#match_response)
+- ⏳ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [response_rcode](#response_rcode)
+- ➕ [response_answer](#response_answer)
+- ➕ [response_ns](#response_ns)
+- ➕ [response_extra](#response_extra)
+- ➕ [package_name_regex](#package_name_regex)
+- ➕ [query_client_subnet](#query_client_subnet)
+- ➕ [query_dnssec](#query_dnssec)
+- ⚠️ [ip_version](#ip_version)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.13.0">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.12.0">
+
+- ➕ [ip_accept_any](#ip_accept_any)
+- ⏳ [outbound](#outbound)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.11.0">
+
+- ➕ [action](#action)
+- ⚠️ [server](#server)
+- ⚠️ [disable_cache](#disable_cache)
+- ⚠️ [rewrite_ttl](#rewrite_ttl)
+- ⚠️ [client_subnet](#client_subnet)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.10.0">
+
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.9.0">
+
+- ➕ [geoip](#geoip)
+- ➕ [ip_cidr](#ip_cidr)
+- ➕ [ip_is_private](#ip_is_private)
+- ➕ [client_subnet](#client_subnet)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### Estrutura
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "query_type": [
+          "A",
+          "HTTPS",
+          32768
+        ],
+        "query_client_subnet": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "query_dnssec": false,
+        "network": "tcp",
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "preferred_by": [
+          "local",
+          "ts-dns"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        "rule_set_ip_cidr_match_source": false,
+        "match_response": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "ip_accept_any": false,
+        "response_rcode": "",
+        "response_answer": [],
+        "response_ns": [],
+        "response_extra": [],
+        "invert": false,
+        "outbound": [
+          "direct"
+        ],
+        "action": "route",
+        "server": "local",
+
+        // Obsoleto
+
+        "rule_set_ip_cidr_accept_empty": false,
+        "rule_set_ipcidr_match_source": false,
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ]
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "action": "route",
+        "server": "local"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+Você pode omitir os colchetes de array JSON [] quando o conteúdo tiver apenas um item
+
+</Callout>
+
+### Campos padrão
+
+<Callout type="info">
+
+A regra padrão usa a seguinte lógica de correspondência:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `ip_cidr` || `ip_is_private` || `ip_accept_any`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`outros campos`
+
+Quando um conjunto de regras contém apenas uma única regra padrão sem `invert`, seus campos são considerados mesclados à regra externa conforme a lógica acima; caso contrário, ele é avaliado como `outro campo`; conjuntos de regras diferentes sempre mantêm a semântica OR.
+
+</Callout>
+
+#### inbound
+
+Tags de [entradas](/configuration/inbound/).
+
+#### ip_version
+
+<Callout type="info" title="Alterações no sing-box 1.14.0">
+
+Este campo agora também se aplica quando uma regra de DNS é correspondida a partir de uma resolução
+de domínio interna que não tem como destino um servidor DNS específico, como uma ação de regra de roteamento
+[`resolve`](/configuration/route/rule_action/#resolve) sem
+`server` definido. Consulte
+[Migração](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Definir este campo torna a regra de DNS incompatível, na mesma configuração de DNS,
+com os campos legados de filtro de endereço nas regras de DNS, com a opção legada
+`strategy` das ações de regra de DNS e com o item legado de regra de DNS
+`rule_set_ip_cidr_accept_empty`. Para combinar com
+filtragem baseada em endereço, use a ação [`evaluate`](/configuration/dns/rule_action/#evaluate)
+e [`match_response`](#match_response).
+
+</Callout>
+
+4 (consulta DNS A) ou 6 (consulta DNS AAAA).
+
+Sem limite se estiver vazio.
+
+#### query_type
+
+<Callout type="info" title="Alterações no sing-box 1.14.0">
+
+Este campo agora também se aplica quando uma regra de DNS é correspondida a partir de uma resolução
+de domínio interna que não tem como destino um servidor DNS específico, como uma ação de regra de roteamento
+[`resolve`](/configuration/route/rule_action/#resolve) sem
+`server` definido. Consulte
+[Migração](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Definir este campo torna a regra de DNS incompatível, na mesma configuração de DNS,
+com os campos legados de filtro de endereço nas regras de DNS, com a opção legada
+`strategy` das ações de regra de DNS e com o item legado de regra de DNS
+`rule_set_ip_cidr_accept_empty`. Para combinar com
+filtragem baseada em endereço, use a ação [`evaluate`](/configuration/dns/rule_action/#evaluate)
+e [`match_response`](#match_response).
+
+</Callout>
+
+Tipo de consulta DNS. Os valores podem ser inteiros ou strings com o nome do tipo.
+
+#### query_client_subnet
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+Corresponde ao registro extra OPT `edns0-subnet` (EDNS Client Subnet) da consulta.
+
+Um prefixo listado corresponde quando não é mais específico do que a sub-rede do cliente recebida e contém o seu endereço.
+
+Se o valor for um endereço IP em vez de um prefixo, `/32` ou `/128` será anexado automaticamente.
+
+#### query_dnssec
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+Corresponde às consultas com o bit DNSSEC OK (`DO`) definido.
+
+#### network
+
+`tcp` ou `udp`.
+
+#### auth_user
+
+Nome de usuário; consulte cada entrada para mais detalhes.
+
+#### protocol
+
+Protocolo detectado; consulte [Detecção de protocolo](/configuration/route/sniff/) para mais detalhes.
+
+#### domain
+
+Corresponde ao domínio completo.
+
+#### domain_suffix
+
+Corresponde ao sufixo de domínio.
+
+#### domain_keyword
+
+Corresponde ao domínio por palavra-chave.
+
+#### domain_regex
+
+Corresponde ao domínio por expressão regular.
+
+#### geosite
+
+<Callout type="error" title="Obsoleto no sing-box 1.8.0">
+
+O Geosite está obsoleto e será removido no sing-box 1.12.0; consulte [Migração](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+Corresponde ao geosite.
+
+#### source_geoip
+
+<Callout type="error" title="Obsoleto no sing-box 1.8.0">
+
+O GeoIP está obsoleto e será removido no sing-box 1.12.0; consulte [Migração](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Corresponde ao geoip de origem.
+
+#### source_ip_cidr
+
+Corresponde ao CIDR do IP de origem.
+
+#### source_ip_is_private
+
+Corresponde a um IP de origem não público.
+
+#### source_port
+
+Corresponde à porta de origem.
+
+#### source_port_range
+
+Corresponde ao intervalo de portas de origem.
+
+#### port
+
+Corresponde à porta.
+
+#### port_range
+
+Corresponde ao intervalo de portas.
+
+#### process_name
+
+<Callout type="info">
+
+Compatível apenas com Linux, Windows e macOS.
+
+</Callout>
+
+Corresponde ao nome do processo.
+
+#### process_path
+
+<Callout type="info">
+
+Compatível apenas com Linux, Windows e macOS.
+
+</Callout>
+
+Corresponde ao caminho do processo.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Compatível apenas com Linux, Windows e macOS.
+
+</Callout>
+
+Corresponde ao caminho do processo por expressão regular.
+
+#### package_name
+
+Corresponde ao nome do pacote Android.
+
+#### package_name_regex
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+Corresponde ao nome do pacote Android por expressão regular.
+
+#### user
+
+<Callout type="info">
+
+Compatível apenas com Linux.
+
+</Callout>
+
+Corresponde ao nome de usuário.
+
+#### user_id
+
+<Callout type="info">
+
+Compatível apenas com Linux.
+
+</Callout>
+
+Corresponde ao ID de usuário.
+
+#### clash_mode
+
+Corresponde ao modo do Clash.
+
+#### network_type
+
+<Callout type="info">
+
+Compatível apenas com os clientes gráficos para Android e plataformas Apple.
+
+</Callout>
+
+Corresponde ao tipo de rede.
+
+Valores disponíveis: `wifi`, `cellular`, `ethernet` e `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Compatível apenas com os clientes gráficos para Android e plataformas Apple.
+
+</Callout>
+
+Corresponde se a rede for considerada limitada (no Android) ou cara,
+como a rede celular ou um Acesso Pessoal (em plataformas Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Compatível apenas com os clientes gráficos para plataformas Apple.
+
+</Callout>
+
+Corresponde se a rede estiver no Modo Dados Reduzidos.
+
+#### interface_address
+
+<Callout type="info">
+
+Compatível apenas com Linux, Windows e macOS.
+
+</Callout>
+
+Corresponde ao endereço da interface.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Compatível apenas com os clientes gráficos para Android e plataformas Apple.
+
+</Callout>
+
+Corresponde ao endereço da interface de rede (mesmos valores de `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Compatível apenas com Linux, Windows e macOS.
+
+</Callout>
+
+Corresponde ao endereço da interface padrão.
+
+#### source_mac_address
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+<Callout type="info">
+
+Compatível apenas com Linux, macOS ou os clientes gráficos para Android e macOS. Consulte [Resolução de vizinhos](/configuration/shared/neighbor/) para configurar.
+
+</Callout>
+
+Corresponde ao endereço MAC do dispositivo de origem.
+
+#### source_hostname
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+<Callout type="info">
+
+Compatível apenas com Linux, macOS ou os clientes gráficos para Android e macOS. Consulte [Resolução de vizinhos](/configuration/shared/neighbor/) para configurar.
+
+</Callout>
+
+Corresponde ao nome de host do dispositivo de origem obtido das concessões DHCP.
+
+#### preferred_by
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+Corresponde aos domínios preferidos dos servidores DNS especificados.
+
+| Tipo          | Correspondência                                                              |
+|---------------|------------------------------------------------------------------------------|
+| `hosts`       | Corresponde às entradas predefinidas e às entradas dos arquivos hosts                          |
+| `local`       | Corresponde às entradas de hosts, aos hosts resolvidos por vizinhos e aos domínios locais mDNS         |
+| `mdns`        | Corresponde aos domínios locais mDNS (`*.local.` e zonas reversas link-local IPv4/IPv6) |
+| `tailscale`   | Corresponde aos hosts do MagicDNS e aos sufixos de rotas DNS                                  |
+| `openvpn`     | Corresponde ao split DNS e aos domínios de pesquisa enviados pelo servidor VPN                  |
+| `openconnect` | Corresponde ao split DNS e aos domínios de pesquisa enviados pelo servidor VPN                  |
+| `ikev2`       | Corresponde aos domínios de split DNS enviados pelo servidor VPN                             |
+| `resolved`    | Corresponde ao split DNS e aos domínios de pesquisa dos links do systemd-resolved               |
+
+#### dns_server_address
+
+<Callout type="info" title="Desde o sing-box 1.15.0" />
+
+Corresponde aos endereços dos servidores DNS especificados.
+
+| Tipo          | Correspondência                               |
+|---------------|-----------------------------------------------|
+| `local`       | Corresponde aos servidores DNS do sistema                      |
+| `dhcp`        | Corresponde aos servidores DNS obtidos por DHCP                   |
+| `resolved`    | Corresponde aos servidores DNS dos links do systemd-resolved |
+| `tailscale`   | Corresponde aos resolvedores DNS da tailnet            |
+| `openvpn`     | Corresponde aos servidores DNS enviados pelo servidor VPN    |
+| `openconnect` | Corresponde aos servidores DNS enviados pelo servidor VPN    |
+| `ikev2`       | Corresponde aos servidores DNS enviados pelo servidor VPN    |
+
+#### dns_search_domain
+
+<Callout type="info" title="Desde o sing-box 1.15.0" />
+
+Corresponde aos domínios de pesquisa dos servidores DNS especificados.
+
+| Tipo          | Correspondência                                  |
+|---------------|--------------------------------------------------|
+| `local`       | Corresponde aos domínios de pesquisa do sistema                      |
+| `dhcp`        | Corresponde aos domínios de pesquisa obtidos por DHCP                   |
+| `resolved`    | Corresponde aos domínios de pesquisa dos links do systemd-resolved |
+| `tailscale`   | Corresponde aos domínios de pesquisa da tailnet              |
+| `openvpn`     | Corresponde aos domínios de pesquisa enviados pelo servidor VPN    |
+| `openconnect` | Corresponde aos domínios de pesquisa enviados pelo servidor VPN    |
+| `ikev2`       | Corresponde aos domínios de split DNS enviados pelo servidor VPN |
+
+#### wifi_ssid
+
+<Callout type="info">
+
+Compatível apenas com os clientes gráficos para Android e plataformas Apple, ou com Linux.
+
+</Callout>
+
+Corresponde ao SSID da rede Wi-Fi.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+Compatível apenas com os clientes gráficos para Android e plataformas Apple, ou com Linux.
+
+</Callout>
+
+Corresponde ao BSSID da rede Wi-Fi.
+
+#### rule_set
+
+Corresponde a um [conjunto de regras](/configuration/route/#rule_set).
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="Obsoleto no sing-box 1.10.0">
+
+`rule_set_ipcidr_match_source` foi renomeado para `rule_set_ip_cidr_match_source` e será removido no sing-box 1.11.0.
+
+</Callout>
+
+Faz os itens de regra `ip_cidr` dos conjuntos de regras corresponderem ao IP de origem.
+
+#### rule_set_ip_cidr_match_source
+
+Faz os itens de regra `ip_cidr` dos conjuntos de regras corresponderem ao IP de origem.
+
+#### match_response
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+Ativa a correspondência baseada na resposta. Quando ativado, esta regra é comparada com a resposta avaliada
+(definida por uma ação [`evaluate`](/configuration/dns/rule_action/#evaluate) anterior)
+em vez de comparar apenas a consulta original.
+
+`true` ou a `tag` de uma ação `evaluate`: `true` compara com a resposta da última
+ação `evaluate` sem `tag`; uma tag compara com a resposta da ação `evaluate` que tem essa tag.
+
+A resposta avaliada também pode ser retornada diretamente por uma ação [`respond`](/configuration/dns/rule_action/#respond) posterior;
+em uma regra com uma tag em `match_response`, `respond` retorna a resposta marcada com a tag.
+
+Obrigatório para os campos de correspondência de resposta (`response_rcode`, `response_answer`, `response_ns`, `response_extra`).
+Também obrigatório para `ip_cidr`, `ip_is_private` e `ip_accept_any` quando usados com `evaluate` ou com os campos de correspondência de resposta.
+
+#### ip_accept_any
+
+Corresponde quando a resposta da consulta DNS contém pelo menos um endereço.
+
+#### invert
+
+Inverte o resultado da correspondência.
+
+#### outbound
+
+<Callout type="error" title="Obsoleto no sing-box 1.12.0">
+
+Os itens de regra `outbound` estão obsoletos e serão removidos no sing-box 1.14.0; consulte [Migração](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver).
+
+</Callout>
+
+Corresponde à saída.
+
+`any` pode ser usado como valor para corresponder a qualquer saída.
+
+#### action
+
+**Obrigatório**
+
+Consulte [Ações de regra de DNS](/configuration/dns/rule_action/) para mais detalhes.
+
+#### server
+
+<Callout type="error" title="Obsoleto no sing-box 1.11.0">
+
+Movido para [Ação de regra de DNS](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### disable_cache
+
+<Callout type="error" title="Obsoleto no sing-box 1.11.0">
+
+Movido para [Ação de regra de DNS](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### rewrite_ttl
+
+<Callout type="error" title="Obsoleto no sing-box 1.11.0">
+
+Movido para [Ação de regra de DNS](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### client_subnet
+
+<Callout type="error" title="Obsoleto no sing-box 1.11.0">
+
+Movido para [Ação de regra de DNS](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+### Campos legados de filtro de endereço [#legacy-address-filter-fields]
+
+<Callout type="error" title="Obsoleto no sing-box 1.14.0">
+
+Os campos legados de filtro de endereço estão obsoletos e serão removidos no sing-box 1.16.0;
+consulte [Migração](/migration/#migrate-address-filter-fields-to-response-matching).
+
+</Callout>
+
+Só tem efeito em solicitações de endereço (A/AAAA/HTTPS). Quando os resultados da consulta não correspondem aos itens de regra de filtro de endereço, a regra atual é ignorada.
+
+<Callout type="info">
+
+Os itens `ip_cidr` dos conjuntos de regras incluídos também funcionam como campo de filtro de endereço.
+
+</Callout>
+
+<Callout type="info">
+
+Ative `experimental.cache_file.store_rdrc` para armazenar os resultados em cache.
+
+</Callout>
+
+#### geoip
+
+<Callout type="error" title="Removido no sing-box 1.12.0">
+
+O GeoIP foi descontinuado no sing-box 1.8.0 e removido no sing-box 1.12.0; consulte [Migração](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Corresponde ao GeoIP com base na resposta da consulta.
+
+#### ip_cidr
+
+Corresponde ao CIDR do IP com base na resposta da consulta.
+
+Como campo legado de filtro de endereço, está obsoleto. Use-o com `match_response`;
+consulte [Migração](/migration/#migrate-address-filter-fields-to-response-matching).
+
+#### ip_is_private
+
+Corresponde a um IP privado com base na resposta da consulta.
+
+Como campo legado de filtro de endereço, está obsoleto. Use-o com `match_response`;
+consulte [Migração](/migration/#migrate-address-filter-fields-to-response-matching).
+
+#### rule_set_ip_cidr_accept_empty
+
+<Callout type="error" title="Obsoleto no sing-box 1.14.0">
+
+`rule_set_ip_cidr_accept_empty` está obsoleto e será removido no sing-box 1.16.0;
+consulte [Migração](/migration/#migrate-address-filter-fields-to-response-matching).
+
+</Callout>
+
+Faz as regras `ip_cidr` dos conjuntos de regras aceitarem uma resposta de consulta vazia.
+
+### Campos de correspondência de resposta
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+Campos de correspondência para a resposta avaliada. Exigem que `match_response` seja definido como `true`
+e que uma regra anterior com a ação [`evaluate`](/configuration/dns/rule_action/#evaluate) forneça a resposta.
+
+Essa resposta avaliada também pode ser retornada diretamente por uma ação [`respond`](/configuration/dns/rule_action/#respond) posterior.
+
+#### response_rcode
+
+Corresponde ao código de resposta DNS.
+
+Os valores aceitos são os mesmos do [rcode da ação predefined](/configuration/dns/rule_action/#rcode).
+
+#### response_answer
+
+Corresponde aos registros de resposta DNS.
+
+O formato dos registros é o mesmo do [answer da ação predefined](/configuration/dns/rule_action/#answer).
+
+#### response_ns
+
+Corresponde aos registros de servidor de nomes DNS.
+
+O formato dos registros é o mesmo do [ns da ação predefined](/configuration/dns/rule_action/#ns).
+
+#### response_extra
+
+Corresponde aos registros extras DNS.
+
+O formato dos registros é o mesmo do [extra da ação predefined](/configuration/dns/rule_action/#extra).
+
+### Campos lógicos
+
+#### type
+
+`logical`
+
+#### mode
+
+`and` ou `or`
+
+#### rules
+
+Regras incluídas.

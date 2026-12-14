@@ -1,0 +1,29 @@
+---
+title: Standard
+---
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Anslut till en befintlig nätverksnamnrymd.
+
+### Struktur [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "default", // valfritt
+      "tag": "",
+      "path": ""
+    }
+  ]
+}
+```
+
+### Fält [#fields]
+
+#### path
+
+**Obligatoriskt**
+
+Namn på eller sökväg till nätverksnamnrymden, t.ex. `sing` eller `/run/netns/sing`.

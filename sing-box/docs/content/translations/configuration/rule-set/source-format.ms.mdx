@@ -1,0 +1,60 @@
+---
+title: Format Sumber
+---
+
+<Callout type="info" title="Perubahan dalam sing-box 1.14.0">
+
+➕ versi `5`
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.13.0">
+
+➕ versi `4`
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.11.0">
+
+➕ versi `3`
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.10.0">
+
+➕ versi `2`
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### Kompil [#compile]
+
+Gunakan `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json` untuk mengkompil sumber kepada set peraturan binari.
+
+### Medan [#fields]
+
+#### version
+
+**Wajib**
+
+Versi set peraturan.
+
+* 1: sing-box 1.8.0: Versi set peraturan awal.
+* 2: sing-box 1.10.0: Penggunaan memori peraturan `domain_suffix` dalam set peraturan binari dioptimumkan.
+* 3: sing-box 1.11.0: Item peraturan `network_type`, `network_is_expensive` dan `network_is_constrained` ditambah.
+* 4: sing-box 1.13.0: Item peraturan `network_interface_address` dan `default_interface_address` ditambah.
+* 5: sing-box 1.14.0: Item peraturan `package_name_regex` ditambah.
+
+#### rules
+
+**Wajib**
+
+Senarai [Peraturan Tanpa Kepala](/configuration/rule-set/headless-rule/).

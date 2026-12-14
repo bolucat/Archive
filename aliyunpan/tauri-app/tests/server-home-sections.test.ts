@@ -1,9 +1,13 @@
 import {beforeEach,expect,it,vi} from 'vitest'
 import {mount,flushPromises,type DOMWrapper} from '@vue/test-utils'
 import {createPinia} from 'pinia'
-import {h,KeepAlive,ref} from 'vue'
+import {h,KeepAlive,nextTick,reactive,ref} from 'vue'
 import {useFileSourcesStore} from '@/stores/fileSources'
+import {useLibraryNavigation} from '@/stores/libraryNavigation'
+import {serverItemRoute} from '@/features/servers/itemRoute'
 import ServerHomeSections from '@/features/servers/ServerHomeSections.vue'
+import ServerHomeShelfRows, { type ServerHomeRow } from '@/features/servers/ServerHomeShelfRows.vue'
+import HomeShelfViewport from '@/features/library/electron/HomeShelfViewport.vue'
 import UnifiedMediaRow from '@/features/library/electron/UnifiedMediaRow.vue'
 import {browseServer,collectEpisodeQueue,normalizeItem,type ServerItem,type ServerPage} from '@/features/servers/workspace'
 import {createServerHomeRequestQueue} from '@/features/servers/homeRequests'
@@ -12,6 +16,10 @@ import {serverArtwork} from '@/features/sources/serverMetadata'
 vi.mock('@/features/sources/serverMetadata',async original=>({
  ...await original<typeof import('@/features/sources/serverMetadata')>(),serverArtwork:vi.fn()
 }))
+vi.mock('@/features/servers/itemRoute',async original=>{
+ const routes = await original<typeof import('@/features/servers/itemRoute')>()
+ return {...routes,serverItemRoute:vi.fn(routes.serverItemRoute)}
+})
 vi.mock('@/features/servers/workspace',async original=>{
  const workspace=await original<typeof import('@/features/servers/workspace')>()
  return {...workspace,collectEpisodeQueue:vi.fn(workspace.collectEpisodeQueue),browseServer:vi.fn(async(_account,route)=>({items:route.kind==='root'?[{id:'lib',name:'Library',isDirectory:true}]:[{id:'movie',name:'Film',kind:'movie',year:'2026',genres:[],isDirectory:false,playable:true}]}))}
@@ -61,6 +69,46 @@ it('Home row management changes Home independently of category favorites',async(
  const label=wrapper.findAll('label').find(label=>label.text().includes('电影'))!;await label.get('input').setValue(true);await flushPromises()
  expect(readPreferences(account.id).home).toContain('movies');expect(readPreferences(account.id).favorites).toEqual([])
  expect(browseServer).toHaveBeenCalledWith(account,{kind:'root',title:'媒体库'},expect.objectContaining({limit:100}));wrapper.unmount()
+})
+it('projects each discovered Home library once while preserving sidebar route order', async () => {
+ const accounts = Array.from({ length: 12 }, (_, index) => ({...account, id: 'projection-' + index, name: 'Server ' + index}))
+ const home = Array.from({ length: 20 }, (_, index) => 'library:collection-' + index).reverse()
+ const browse = vi.mocked(browseServer)
+ for (const source of accounts) {
+  localStorage.setItem(preferenceKey(source.id), JSON.stringify({version:1, home, favorites:[]}))
+ }
+ const complete = new Map<string, (page: ServerPage) => void>()
+ const fallback = browse.getMockImplementation()!
+ browse.mockImplementation((source, route, options) => route.kind === 'root'
+  ? new Promise(resolve => complete.set(source.id, resolve))
+  : fallback(source, route, options))
+ const pinia = createPinia()
+ const wrapper = mount(ServerHomeSections, {
+  props:{accounts, hideFavorites:true},
+  global:{plugins:[pinia], stubs:{HomeShelfViewport:true}},
+ })
+ try {
+  const navigation = useLibraryNavigation(pinia)
+  for (const source of accounts) {
+   await flushPromises()
+   const resolve = complete.get(source.id)
+   expect(resolve).toBeTypeOf('function')
+   resolve!({items:home.slice().reverse().map(key => ({
+    ...media(key.slice('library:'.length), source.name + ' ' + key), isDirectory:true, kind:'folder', libraryType:'movies',
+   })), total:home.length})
+  }
+  await flushPromises()
+  expect(navigation.serverMenus.map(menu => menu.id))
+   .toEqual(accounts.flatMap(source => home.map(key => source.id + ':' + key)))
+  expect(navigation.serverMenus[0]?.route).toMatchObject({kind:'category', id:'collection-19', libraryId:'collection-19'})
+  expect(wrapper.emitted('items')?.at(-1)?.[0]).toEqual(expect.arrayContaining([
+   expect.objectContaining({id:accounts[11]!.id+':library:collection-19'}),
+  ]))
+  expect(serverItemRoute).toHaveBeenCalledTimes(240)
+ } finally {
+  wrapper.unmount()
+  browse.mockImplementation(fallback)
+ }
 })
 it('does not restart an unchanged account refresh and releases loading on the discovery deadline', async () => {
  vi.useFakeTimers()
@@ -317,6 +365,95 @@ it('alternates eligible visible previews and background discovery under sustaine
  }
 })
 
+it('starts healthy discovery before stalled sources can fill every Home slot with built-in shelves', async () => {
+ const accounts=Array.from({length:12},(_,index)=>({...account,id:`mixed-${index}`,name:`Room ${index}`}))
+ const stalled=new Set(accounts.slice(0,3).map(source=>source.id))
+ const failed=accounts[4]!
+ const browse=vi.mocked(browseServer)
+ const library=normalizeItem({Id:'healthy-library',Name:'Healthy library',Type:'CollectionFolder',IsFolder:true},false,true)
+ for(const source of accounts){
+  const home=stalled.has(source.id)?['resume']:['library:healthy-library']
+  localStorage.setItem(preferenceKey(source.id),JSON.stringify({version:1,home,favorites:[]}))
+ }
+ let active=0, directories=0, peak=0, directoryPeak=0, sourcePeak=0
+ const activeBySource=new Map<string,number>()
+ vi.useFakeTimers()
+ browse.mockImplementation(async (source,route,options)=>{
+  const root=route.kind==='root'
+  const sourceActive=(activeBySource.get(source.id)??0)+1
+  activeBySource.set(source.id,sourceActive)
+  peak=Math.max(peak,++active)
+  if(root)directoryPeak=Math.max(directoryPeak,++directories)
+  sourcePeak=Math.max(sourcePeak,sourceActive)
+  try{
+   if(stalled.has(source.id)){
+    const signal=options!.signal!
+    await new Promise<never>((_,reject)=>{
+     signal.addEventListener('abort',()=>reject(signal.reason),{once:true})
+    })
+   }
+   await new Promise(resolve=>setTimeout(resolve,20))
+   if(source.id===failed.id)throw new Error('Fixture HTTP 503')
+   return {items:root?[library]:[media(source.id,`Healthy film from ${source.name}`)]}
+  }finally{
+   active--
+   if(root)directories--
+   activeBySource.set(source.id,(activeBySource.get(source.id)??0)-1)
+  }
+ })
+ const wrapper=mount(ServerHomeSections,{props:{accounts,hideFavorites:true},global:{
+  plugins:[createPinia()],stubs:{HomeShelfViewport:viewportStub}
+ }})
+ try{
+  await vi.advanceTimersByTimeAsync(1000)
+  expect(wrapper.text()).toContain('Healthy film from Room 3')
+  expect(wrapper.text()).toContain('Healthy film from Room 11')
+  expect(wrapper.text()).toContain('Fixture HTTP 503')
+  expect(wrapper.emitted('loading')?.at(-1)).toEqual([true])
+  expect(browse.mock.calls.filter(([source,route])=>stalled.has(source.id)&&route.kind==='category')).toHaveLength(2)
+  await vi.advanceTimersByTimeAsync(12000)
+  expect(wrapper.text()).toContain('服务器请求超时')
+  expect(wrapper.text()).toContain('Healthy film from Room 11')
+  // The deferred third built-in shelf gets its own 12 seconds after admission.
+  expect(browse.mock.calls.filter(([source,route])=>stalled.has(source.id)&&route.kind==='category')).toHaveLength(3)
+  await vi.advanceTimersByTimeAsync(12000)
+  expect(wrapper.emitted('loading')?.at(-1)).toEqual([false])
+  expect(browse).toHaveBeenCalledTimes(23)
+  expect({peak,directoryPeak,sourcePeak,active}).toEqual({peak:6,directoryPeak:4,sourcePeak:2,active:0})
+ }finally{wrapper.unmount();browse.mockReset();vi.useRealTimers()}
+})
+
+it.each(['visible','background'] as const)('rotates eligible %s shelves across accounts before running more from the same account',async priority=>{
+ const controller=new AbortController()
+ const request=createServerHomeRequestQueue(controller.signal)
+ const outstanding=new Map<string,(page:ServerPage)=>void>()
+ const started:string[]=[]
+ const browse=vi.mocked(browseServer)
+ browse.mockImplementation((_source,route)=>{
+  started.push(route.title)
+  return new Promise(resolve=>outstanding.set(route.title,resolve))
+ })
+ const read=(id:string,title:string)=>request({...account,id},{kind:'category',title},24,()=>priority)
+ const initial=Array.from({length:6},(_,index)=>`active-${index}`)
+ const tasks=Promise.allSettled([
+  ...initial.map(id=>read(id,id)),
+  read('a','a-1'),read('a','a-2'),read('a','a-3'),
+  read('b','b-1'),read('b','b-2'),read('c','c-1'),
+ ])
+ try{
+  expect(started).toEqual(initial)
+  for(const id of initial.slice(0,4)){
+   outstanding.get(id)!({items:[]})
+   await flushPromises()
+  }
+  expect(started.slice(initial.length)).toEqual(['a-1','b-1','c-1','a-2'])
+ }finally{
+  controller.abort()
+  await tasks
+  browse.mockReset()
+ }
+})
+
 it('reads selected library shelves on viewport demand and refreshes only the visible ones', async () => {
  const libraries=['first','second','third'].map(id=>normalizeItem({Id:id,Name:id,Type:'CollectionFolder',IsFolder:true},false,true))
  localStorage.setItem(preferenceKey(account.id),JSON.stringify({version:1,home:libraries.map(library=>`library:${library.id}`),favorites:[]}))
@@ -351,7 +488,7 @@ it('reads selected library shelves on viewport demand and refreshes only the vis
  }finally{wrapper.unmount();browse.mockReset()}
 })
 
-it('starts a newly visible preview when abandoned rows hold both account slots', async () => {
+it.each([false, true])('starts a visible preview when earlier rows hold both account slots (nearby=%s)', async (nearby) => {
  const keys = ['first', 'second', 'target']
  const libraries = keys.map(id => normalizeItem({Id:id,Name:id,Type:'CollectionFolder',IsFolder:true},false,true))
  localStorage.setItem(preferenceKey(account.id),JSON.stringify({version:1,home:keys.map(key=>`library:${key}`),favorites:[]}))
@@ -369,7 +506,7 @@ it('starts a newly visible preview when abandoned rows hold both account slots',
   return {items:[media(id,`Film ${id}`)]}
  })
  const wrapper = mount(ServerHomeSections,{props:{accounts:[account],hideFavorites:true},global:{
-  plugins:[createPinia()],stubs:{HomeShelfViewport:{name:'HomeShelfViewport',emits:['visible'],template:'<div><slot/></div>'}},
+  plugins:[createPinia()],stubs:{HomeShelfViewport:{name:'HomeShelfViewport',emits:['visible','inViewport'],template:'<div><slot/></div>'}},
  }})
  try {
   await flushPromises()
@@ -377,19 +514,25 @@ it('starts a newly visible preview when abandoned rows hold both account slots',
   viewport[0]!.vm.$emit('visible',true)
   viewport[1]!.vm.$emit('visible',true)
   expect(started.map(request => request.id)).toEqual(['first','second'])
-  viewport[0]!.vm.$emit('visible',false)
-  viewport[1]!.vm.$emit('visible',false)
+  if (!nearby) {
+   viewport[0]!.vm.$emit('visible',false)
+   viewport[1]!.vm.$emit('visible',false)
+  } else {
+   viewport[1]!.vm.$emit('inViewport',true)
+  }
   await flushPromises()
   expect(started.every(request => !request.signal?.aborted)).toBe(true)
 
+  viewport[2]!.vm.$emit('inViewport',true)
   viewport[2]!.vm.$emit('visible',true)
   await flushPromises()
-  expect(started.map(request => request.id)).toEqual(['first','second','target'])
+  expect(started.slice(0,3).map(request => request.id)).toEqual(['first','second','target'])
   const cancelled = started.filter(request => request.signal?.aborted)
   expect(cancelled.map(request => request.id)).toEqual(['first'])
   expect(wrapper.text()).toContain('Film target')
   expect(wrapper.find('.shelf-error').exists()).toBe(false)
 
+  viewport[0]!.vm.$emit('inViewport',true)
   viewport[0]!.vm.$emit('visible',true)
   await flushPromises()
   complete.get('first')?.({items:[media('discard','Obsolete response')]})
@@ -564,6 +707,56 @@ it('releases decoded and pending server artwork while Home is cached and reloads
   browse.mockReset()
   revoke.mockRestore()
   vi.unstubAllGlobals()
+ }
+})
+
+it.each([false, true])('cancels reads while Home is cached and resumes only interrupted sources (refresh=%s)', async refresh => {
+ const ready = { ...account, id: 'ready' }
+ const pending = { ...account, id: 'pending' }
+ const browse = vi.mocked(browseServer)
+ let completeOld!: (page: ServerPage) => void
+ let oldSignal: AbortSignal | undefined
+ browse.mockImplementation(async (source, route, options) => {
+  if (route.kind === 'root') return { items: [] }
+  if (source.id === pending.id && !oldSignal) {
+   oldSignal = options?.signal
+   return new Promise(resolve => { completeOld = resolve })
+  }
+  return { items: [media(source.id, 'Ready ' + source.id)] }
+ })
+ for (const source of [ready, pending]) {
+  localStorage.setItem(preferenceKey(source.id), JSON.stringify({ version: 1, home: ['latest'] }))
+ }
+ const shown = ref(true)
+ const accounts = [ready, pending]
+ const wrapper = mount({
+  setup: () => () => h(KeepAlive, null, {
+   default: () => shown.value ? h(ServerHomeSections, { accounts, hideFavorites: true }) : h('main', 'Other server'),
+  }),
+ }, { global: { plugins: [createPinia()], stubs: { HomeShelfViewport: viewportStub } } })
+ try {
+  await flushPromises()
+  expect(wrapper.text()).toContain('Ready ready')
+  expect(oldSignal?.aborted).toBe(false)
+  shown.value = false
+  await flushPromises()
+  expect(oldSignal?.aborted).toBe(true)
+  const beforeRefresh = browse.mock.calls.length
+  if (refresh) window.dispatchEvent(new CustomEvent('boxplayer:server-home-changed', { detail: pending.id }))
+  await flushPromises()
+  expect(browse.mock.calls).toHaveLength(beforeRefresh)
+
+  shown.value = true
+  await flushPromises()
+  completeOld({ items: [media('old', 'Obsolete shelf')] })
+  await flushPromises()
+  expect(wrapper.text()).toContain('Ready pending')
+  expect(wrapper.text()).not.toContain('Obsolete shelf')
+  expect(browse.mock.calls.slice(beforeRefresh).map(([source]) => source.id)).toEqual([pending.id, pending.id])
+ } finally {
+  completeOld?.({ items: [] })
+  wrapper.unmount()
+  browse.mockReset()
  }
 })
 
@@ -994,5 +1187,60 @@ it('cancels running and queued work for a replaced Home source within the shared
   controller.abort()
   expect((await outcomes).map(outcome=>outcome.status)).toEqual(Array(4).fill('rejected'))
   browse.mockReset()
+ }
+})
+
+
+it('updates a shelf reservation and its live content without rebuilding its neighbors', async () => {
+ const rows = reactive<ServerHomeRow[]>(['first', 'second'].map(key => ({
+  key, title: key, route: { kind: 'children', id: key, title: key },
+  items: [], loading: false, needsPreview: true,
+ })))
+ const first = rows[0]!
+ const snapshot = vi.fn(() => ({}))
+ const wrapper = mount(ServerHomeShelfRows, {
+  props: {
+   rows, homeKeys: ['first', 'second'], portrait: true, leadKind: 'resume',
+   display: {
+    snapshot,
+    row: row => ({ key: row.key, title: row.title, cards: [], error: row.error, more: vi.fn() }),
+    visibility: vi.fn(),
+   },
+  },
+  global: { stubs: { HomeShelfViewport: {
+   props: ['reserveHeight', 'landscape', 'snapshot'], template: '<div><slot/></div>',
+  } } },
+ })
+ try {
+  expect(snapshot.mock.calls).toHaveLength(2)
+  expect(wrapper.findAllComponents(HomeShelfViewport).map(viewport => viewport.props('reserveHeight')))
+   .toEqual([true, true])
+
+  snapshot.mockClear()
+  first.loading = true
+  await nextTick()
+  expect(wrapper.findAllComponents(UnifiedMediaRow)[0]!.props('retrying')).toBe(true)
+  expect(snapshot).not.toHaveBeenCalled()
+
+  first.needsPreview = false
+  first.loading = false
+  first.error = 'Preview failed'
+  await nextTick()
+  expect(wrapper.text()).toContain('Preview failed')
+  expect(wrapper.findAllComponents(HomeShelfViewport).map(viewport => viewport.props('reserveHeight')))
+   .toEqual([false, true])
+  expect(snapshot).toHaveBeenCalledExactlyOnceWith('first')
+
+  const [firstShelf, secondShelf] = wrapper.findAllComponents(HomeShelfViewport).map(viewport => viewport.element)
+  await wrapper.setProps({ rows: [rows[1]!, first] })
+  const reordered = wrapper.findAllComponents(HomeShelfViewport)
+  expect(reordered[0]!.element).toBe(secondShelf)
+  expect(reordered[1]!.element).toBe(firstShelf)
+
+  await wrapper.setProps({ homeKeys: ['second'], portrait: false })
+  expect(wrapper.findAllComponents(UnifiedMediaRow).map(row => row.props('row').key)).toEqual(['second'])
+  expect(wrapper.getComponent(HomeShelfViewport).props('landscape')).toBe(true)
+ } finally {
+  wrapper.unmount()
  }
 })

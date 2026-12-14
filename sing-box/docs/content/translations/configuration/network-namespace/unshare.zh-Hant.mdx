@@ -1,0 +1,35 @@
+---
+title: Unshare
+---
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+建立新的網路命名空間，無需 root 權限。
+
+<Callout type="info">
+
+以非 root 身分執行時，需要核心允許非特權使用者建立使用者命名空間。
+
+</Callout>
+
+### 結構
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "unshare",
+      "tag": "",
+      "pid_file": ""
+    }
+  ]
+}
+```
+
+### 欄位
+
+#### pid_file
+
+若有設定，持有該命名空間之處理程序的 PID 會寫入此路徑。
+
+以 root 執行 sing-box 時，可透過 `nsenter -t <pid> -n` 進入該命名空間，否則使用 `nsenter -t <pid> -U --preserve-credentials -n`。

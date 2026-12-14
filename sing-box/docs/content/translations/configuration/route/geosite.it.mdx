@@ -1,0 +1,43 @@
+---
+title: Geosite
+---
+
+<Callout type="error" title="Rimosso in sing-box 1.12.0">
+
+Geosite è deprecato in sing-box 1.8.0 ed è stato rimosso in sing-box 1.12.0, vedi [Migrazione](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+### Struttura [#structure]
+
+```json
+{
+  "route": {
+    "geosite": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### Campi [#fields]
+
+#### path
+
+Il percorso del database sing-geosite.
+
+Se vuoto, viene usato `geosite.db`.
+
+#### download_url
+
+L’URL di download del database sing-geosite.
+
+Il valore predefinito è `https://github.com/SagerNet/sing-geosite/releases/latest/download/geosite.db`.
+
+#### download_detour
+
+Il tag dell’outbound per scaricare il database.
+
+Se vuoto, viene usato l’outbound predefinito.

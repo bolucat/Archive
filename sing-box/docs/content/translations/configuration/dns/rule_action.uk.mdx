@@ -1,0 +1,341 @@
+---
+title: Дія правила DNS
+---
+
+<Callout type="info" title="Зміни в sing-box 1.14.0">
+
+- ⏳ [strategy](#strategy)
+- ➕ [evaluate](#evaluate)
+- ➕ [respond](#respond)
+- ➕ [disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [timeout](#timeout)
+- ➕ [race](#race)
+- ➕ [speculative](#speculative)
+- ➕ [remove_client_subnet](#remove_client_subnet)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.12.0">
+
+- ➕ [strategy](#strategy)
+- ➕ [predefined](#predefined)
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "action": "",
+  "race": false,
+
+  ... // Поля дії
+}
+```
+
+#### action
+
+Дія, яку потрібно виконати. За замовчуванням використовується `route`.
+
+#### race
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Доступно лише з діями `route`, `respond`, `reject` і `predefined`.
+
+Потребує [`match_response`](/configuration/dns/rule/#match_response) (для логічних правил — у вкладених правилах).
+Конфліктує з `speculative`.
+
+За замовчуванням правила зіставляються одне за одним у вказаному порядку: правило з `match_response`
+очікує відповіді, на які посилається, і наступні правила не зіставляються, доки щодо нього не ухвалено рішення.
+
+Правило з увімкненим `race` не утримує цей порядок: зіставлення продовжується далі, поки
+відповіді, на які воно посилається, ще очікуються, тому зіставлення race-правил виконується паралельно —
+одне з одним і з наступними правилами. Рішення щодо кожного race-правила ухвалюється, щойно стають
+доступними відповіді, на які воно посилається, і перше race-правило, що збіглося, негайно завершує
+обчислення правил; решту запитів скасовується.
+
+Правила без `race` і надалі діють суворо у вказаному порядку: поки щодо попереднього race-правила
+не ухвалено рішення, дія будь-якого іншого правила, що збіглося, утримується, доки не стане зрозуміло, що жодне
+з race-правил не збіглося.
+
+### route
+
+```json
+{
+  "action": "route",  // за замовчуванням
+  "server": "",
+  "speculative": false,
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route` успадковує класичну поведінку правил: спрямовує DNS-запити на вказаний сервер.
+
+#### server
+
+**Обов’язково**
+
+Тег цільового сервера.
+
+#### speculative
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Конфліктує з `race`. Не діє без попереднього правила `race`.
+
+За замовчуванням запити не надсилаються паралельно з race-правилами, що очікують: дія `route`, що збіглася,
+утримує свій запит, доки не стане зрозуміло, що жодне з race-правил не збіглося.
+
+Якщо `speculative` увімкнено, запит надсилається відразу після збігу правила, паралельно з
+race-правилами, що очікують; його відповідь використовується лише після того, як жодне з race-правил не збіглося.
+
+#### strategy
+
+<Callout type="error" title="Застаріло в sing-box 1.14.0">
+
+`strategy` застарів у sing-box 1.14.0 і буде видалений у sing-box 1.16.0.
+
+</Callout>
+
+Задати стратегію доменів для цього запиту.
+
+Одне зі значень: `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+#### disable_cache
+
+Вимкнути використання та збереження кешу для цього запиту.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Вимкнути оптимістичне кешування DNS для цього запиту.
+
+#### rewrite_ttl
+
+Перезаписувати TTL у відповідях DNS.
+
+#### timeout
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Перевизначити тайм-аут DNS-запиту для зіставлених запитів.
+
+Перевизначає `dns.timeout`.
+
+#### client_subnet
+
+За замовчуванням додавати до кожного запиту додатковий запис OPT `edns0-subnet` із вказаним IP-префіксом.
+
+Якщо значення є IP-адресою, а не префіксом, автоматично додається `/32` або `/128`.
+
+Перевизначає `dns.client_subnet`.
+
+#### remove_client_subnet
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Видалити із запиту додатковий запис OPT `edns0-subnet` і придушити `dns.client_subnet`.
+
+Конфліктує з `client_subnet`.
+
+### evaluate
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+```json
+{
+  "action": "evaluate",
+  "server": "",
+  "tag": "",
+  "speculative": false,
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`evaluate` надсилає DNS-запит на вказаний сервер і зберігає обчислену відповідь, щоб наступні правила
+могли зіставляти її за допомогою [`match_response`](/configuration/dns/rule/#match_response) і полів відповіді.
+На відміну від `route`, ця дія **не** завершує обчислення правил.
+
+Дозволено лише в правилах DNS верхнього рівня (не всередині логічних вкладених правил).
+Правила, що використовують [`match_response`](/configuration/dns/rule/#match_response) або поля зіставлення відповіді,
+потребують попереднього правила верхнього рівня з дією `evaluate`.
+
+#### server
+
+**Обов’язково**
+
+Тег цільового сервера.
+
+#### tag
+
+Тег обчисленої відповіді.
+
+На відповідь із тегом можна послатися лише через [`match_response`](/configuration/dns/rule/#match_response) з цим тегом;
+`match_response: true` посилається на відповідь останньої дії `evaluate` без `tag`.
+
+#### speculative
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Не діє без попереднього правила `race`.
+
+За замовчуванням запити не надсилаються паралельно з race-правилами, що очікують: дія `evaluate`, що збіглася,
+утримує свій запит, і зіставлення правил на ній зупиняється, доки не стане зрозуміло, що жодне з race-правил не збіглося.
+
+Якщо `speculative` увімкнено, запит надсилається відразу після збігу правила, паралельно з
+race-правилами, що очікують, і зіставлення правил продовжується без очікування їхніх результатів.
+
+#### disable_cache
+
+Вимкнути використання та збереження кешу для цього запиту.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Вимкнути оптимістичне кешування DNS для цього запиту.
+
+#### rewrite_ttl
+
+Перезаписувати TTL у відповідях DNS.
+
+#### timeout
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Перевизначити тайм-аут DNS-запиту для зіставлених запитів.
+
+Перевизначає `dns.timeout`.
+
+#### client_subnet
+
+За замовчуванням додавати до кожного запиту додатковий запис OPT `edns0-subnet` із вказаним IP-префіксом.
+
+Якщо значення є IP-адресою, а не префіксом, автоматично додається `/32` або `/128`.
+
+Перевизначає `dns.client_subnet`.
+
+#### remove_client_subnet
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Видалити із запиту додатковий запис OPT `edns0-subnet` і придушити `dns.client_subnet`.
+
+Конфліктує з `client_subnet`.
+
+### respond
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+```json
+{
+  "action": "respond"
+}
+```
+
+`respond` завершує обчислення правил і повертає обчислену відповідь попередньої дії [`evaluate`](/configuration/dns/rule_action/#evaluate).
+
+Дозволено лише після попереднього правила `evaluate` верхнього рівня. Якщо під час виконання дію досягнуто без обчисленої відповіді, запит завершується помилкою, а не переходить до наступних правил.
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route-options` задає параметри маршрутизації.
+
+### reject
+
+```json
+{
+  "action": "reject",
+  "method": "",
+  "no_drop": false
+}
+```
+
+`reject` відхиляє DNS-запити.
+
+#### method
+
+- `default`: відповісти REFUSED.
+- `drop`: відкинути запит.
+
+За замовчуванням використовується `default`.
+
+#### no_drop
+
+Якщо не увімкнено, після 50 спрацьовувань за 30 с `method` тимчасово перемикається на `drop`.
+
+Недоступно, якщо `method` має значення drop.
+
+### predefined
+
+```json
+{
+  "action": "predefined",
+  "rcode": "",
+  "answer": [],
+  "ns": [],
+  "extra": []
+}
+```
+
+`predefined` відповідає попередньо визначеними записами DNS.
+
+#### rcode
+
+Код відповіді.
+
+| Значення   | Значення в застарілому сервері rcode | Опис                 |
+|------------|--------------------------------------|----------------------|
+| `NOERROR`  | `success`                            | Успішно              |
+| `FORMERR`  | `format_error`                       | Некоректний запит    |
+| `SERVFAIL` | `server_failure`                     | Збій сервера         |
+| `NXDOMAIN` | `name_error`                         | Не знайдено          |
+| `NOTIMP`   | `not_implemented`                    | Не реалізовано       |
+| `REFUSED`  | `refused`                            | Відхилено            |
+
+За замовчуванням використовується `NOERROR`.
+
+#### answer
+
+Список текстових записів DNS, що повертаються як відповіді.
+
+Приклади:
+
+| Тип запису  | Приклад                       |
+|-------------|-------------------------------|
+| `A`         | `localhost. IN A 127.0.0.1`   |
+| `AAAA`      | `localhost. IN AAAA ::1`      |
+| `TXT`       | `localhost. IN TXT \"Hello\"` |
+
+#### ns
+
+Список текстових записів DNS, що повертаються як сервери імен.
+
+#### extra
+
+Список текстових записів DNS, що повертаються як додаткові записи.

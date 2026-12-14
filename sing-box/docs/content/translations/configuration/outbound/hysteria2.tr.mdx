@@ -1,0 +1,278 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="sing-box 1.14.0 sürümündeki değişiklikler">
+
+- ➕ [hop_interval_max](#hop_interval_max)
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [disable_chrome_parrot](#disable_chrome_parrot)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 sürümündeki değişiklikler">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "hop_interval_max": "",
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "password": "goofy_ahh_password",
+  "network": "tcp",
+  "tls": {},
+
+  ... // QUIC alanları
+
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "disable_chrome_parrot": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  },
+
+  ... // Dial alanları
+}
+```
+
+<Callout type="info">
+
+İçerik yalnızca tek bir öğeden oluşuyorsa JSON dizisi `[]` sözdizimini atlayabilirsiniz.
+
+</Callout>
+
+<Callout type="warn" title="Resmî Hysteria2’den farkı">
+
+Resmî Hysteria2 **userpass** adlı bir kimlik doğrulama yöntemini destekler; bu yöntem temelde `<kullanıcı_adı>:<parola>` birleşimini gerçek parola olarak kullanır ancak sing-box bu takma adı sunmaz.
+sing-box’ı resmî programla birlikte kullanmayı planlıyorsanız parola olarak bu birleşimi girmeniz gerektiğini unutmayın.
+
+</Callout>
+
+### Alanlar [#fields]
+
+#### server
+
+**Zorunlu**
+
+Sunucu adresi.
+
+`realm` ile çakışır.
+
+#### server_port
+
+**Zorunlu**
+
+Sunucu bağlantı noktası.
+
+`server_ports` ayarlanmışsa yoksayılır.
+
+`realm` ile çakışır.
+
+#### server_ports
+
+Sunucu bağlantı noktası aralığı listesi.
+
+`server_port` ve `realm` ile çakışır.
+
+#### hop_interval
+
+Bağlantı noktası atlama aralığı.
+
+Varsayılan olarak `30s` kullanılır.
+
+#### hop_interval_max
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+Rastgeleleştirme için kullanılan maksimum bağlantı noktası atlama aralığı.
+
+Ayarlanırsa gerçek atlama aralığı `hop_interval` ile `hop_interval_max` arasında rastgele seçilir.
+
+#### up_mbps, down_mbps
+
+Mbps cinsinden maksimum bant genişliği.
+
+Boş bırakılırsa Hysteria CC yerine BBR tıkanıklık denetimi algoritması kullanılır.
+
+#### obfs.type
+
+QUIC trafik gizleyici türü; `salamander` veya `gecko` değerlerinden biri.
+
+Boş bırakılırsa devre dışı bırakılır.
+
+#### obfs.password
+
+QUIC trafik gizleyici parolası.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+Bayt cinsinden minimum aktarım paket boyutu. Yalnızca Gecko için geçerlidir.
+
+Varsayılan olarak `512` kullanılır.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+Bayt cinsinden maksimum aktarım paket boyutu. Yalnızca Gecko için geçerlidir.
+
+Varsayılan olarak `1200` kullanılır.
+
+#### password
+
+Kimlik doğrulama parolası.
+
+#### network
+
+Etkin ağ.
+
+`tcp` veya `udp` değerlerinden biri.
+
+Varsayılan olarak her ikisi de etkindir.
+
+#### tls
+
+**Zorunlu**
+
+TLS yapılandırması; [TLS](/configuration/shared/tls/#outbound) bölümüne bakın.
+
+### QUIC alanları [#quic-fields]
+
+Ayrıntılar için [QUIC alanları](/configuration/shared/quic/) bölümüne bakın.
+
+#### bbr_profile
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+BBR tıkanıklık denetimi algoritması profili; `conservative`, `standard` veya `aggressive` değerlerinden biri.
+
+Varsayılan olarak `standard` kullanılır.
+
+#### brutal_debug
+
+Hysteria Brutal CC için hata ayıklama bilgisi günlüğünü etkinleştirir.
+
+#### disable_chrome_parrot
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+Chrome QUIC parmak izi taklidini devre dışı bırakır.
+
+Devre dışı bırakılmazsa Hysteria trafiğinin el sıkışma parmak izi analiziyle tanımlanmasını zorlaştırmak için istemcinin QUIC el sıkışması Chrome’unkini taklit edecek biçimde yapılır.
+
+Chrome ile eşleşmek için istemci, bazı ayarları geçersiz kılan Chrome’un kendi QUIC parametrelerini kullanır: `idle_timeout` 30 saniyeye sabitlenir, `max_concurrent_streams` ve `initial_packet_size` Chrome değerleriyle değiştirilir ve alım pencereleri yapılandırılan maksimum değerlere büyümeden önce Chrome’un başlangıç değerlerinden başlar.
+
+<Callout type="warn">
+
+Chrome, Ed25519 desteği bildirmediği için Ed25519 sertifikası kullanan bir sunucuda el sıkışma başarısız olur. Bunun yerine ECDSA veya RSA sertifikası kullanın.
+
+</Callout>
+
+#### realm
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+Bir Hysteria Realm buluşma hizmeti aracılığıyla bir Hysteria2 sunucusuna bağlanır.
+
+`server`, `server_port` ve `server_ports` ile çakışır.
+
+TLS SNI varsayılan olarak `server_url` değerinin ana bilgisayar kısmını kullanır. Hysteria2 sunucusunun sunduğu sertifikayla eşleşmesi için `tls.server_name` alanını ayarlayın.
+
+Buluşma hizmeti için [Hysteria Realm](/configuration/service/hysteria-realm/) bölümüne bakın.
+
+#### realm.server_url
+
+**Zorunlu**
+
+Realm buluşma hizmetinin URL’si.
+
+#### realm.token
+
+Realm için Bearer belirteci. Realm üzerinde yapılandırılan `users[].token` değerlerinden biriyle eşleşmelidir.
+
+#### realm.realm_id
+
+**Zorunlu**
+
+Hedef Hysteria2 sunucusunun kaydettiği yuva tanımlayıcısının aynısı.
+
+#### realm.stun_servers
+
+**Zorunlu**
+
+Bu istemcinin genel adreslerini keşfetmek için kullanılan STUN sunucularının listesi (`host` veya `host:port`).
+
+Alan adları, Dial alanlarındaki [`domain_resolver`](/configuration/shared/dial/#domain_resolver) kullanılarak çözümlenir.
+
+#### realm.ip_version
+
+Realm bağlantılarını (STUN, delik açma ve ortaya çıkan QUIC yolu) tek bir IP sürümüyle sınırlar.
+
+`4` veya `6`. Boş bırakılırsa her ikisi de kullanılır.
+
+#### realm.port_mapping
+
+UPnP veya NAT-PMP aracılığıyla yerel ağ geçidinde bir UDP bağlantı noktası eşlemesi sürdürür.
+
+Bunu destekleyen ağ geçitlerinin arkasında delik açma güvenilirliğini artırır.
+
+IPv4 gerektirir: `"ip_version": 6` ile çakışır.
+
+#### realm.port_mapping.enabled
+
+Bağlantı noktası eşlemesini etkinleştirir.
+
+#### realm.port_mapping.timeout
+
+Ağ geçidi keşfi ve eşleme işlemleri için zaman aşımı süresi.
+
+Varsayılan olarak `10s` kullanılır.
+
+#### realm.port_mapping.lifetime
+
+Eşlemenin kira süresi.
+
+Varsayılan olarak `10m` kullanılır.
+
+#### realm.http_client
+
+Realm ile iletişim kurmak için kullanılan HTTP istemcisi.
+
+Ayrıntılar için [HTTP İstemcisi](/configuration/shared/http-client/) bölümüne bakın.
+
+### Dial alanları [#dial-fields]
+
+Ayrıntılar için [Dial alanları](/configuration/shared/dial/) bölümüne bakın.

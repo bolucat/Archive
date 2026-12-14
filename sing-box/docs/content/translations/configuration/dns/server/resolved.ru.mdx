@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### Поля [#fields]
+
+#### service
+
+**Обязательно**
+
+Тег [службы Resolved](/configuration/service/resolved/).
+
+#### accept_default_resolvers
+
+Определяет, следует ли помимо сопоставляемых доменов принимать резолверы DNS по умолчанию для резервных запросов.
+
+В частности, резолверы DNS по умолчанию — это DNS-серверы, для которых задан `SetLinkDefaultRoute` или `SetLinkDomains ~.`.
+
+Если не включено, для запросов, не соответствующих доменам поиска или сопоставления, возвращается `NXDOMAIN`.
+
+### Примеры [#examples]
+
+<Tabs items={["Только раздельный DNS", "Использовать как глобальный DNS"]}>
+<Tab value="Только раздельный DNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Использовать как глобальный DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

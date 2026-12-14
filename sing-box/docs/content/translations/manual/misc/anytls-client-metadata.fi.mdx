@@ -1,0 +1,64 @@
+---
+title: AnyTLS-asiakasohjelman metatiedot
+---
+
+AnyTLS-protokollassa on suunnitteluvirhe: sen asetuskehys edellyttää, että asiakas
+lähettää ohjelmistonsa nimen ja version palvelimelle, ja protokollamäärittely
+vaatii, etteivät asiakkaat peitä näitä tietoja.
+
+Tällä kentällä ei ole mitään protokollatarkoitusta – AnyTLS:ssä on jo erillinen versiokenttä
+yhteensopivuusneuvottelua varten, eikä avoimen lähdekoodin palvelintoteutus
+käytä asiakasohjelman metatietoja. Kentän avulla palveluntarjoajat voivat kuitenkin kerätä ja seurata asiakastyyppejä, ja
+alustakohtaisten asiakkaiden kohdalla mahdollisesti päätellä yksityisiä tietoja, kuten käyttöjärjestelmän tyypin ja versiovälin –
+jotain, mitä sensuurinvastaisessa protokollassa ei pitäisi esiintyä ja mitä käyttäjät eivät odota. Olemme saaneet raportteja, joiden mukaan
+kaupalliset välityspalveluntarjoajat käyttävät näitä tietoja tunnistaakseen ja estääkseen
+yhteydet AnyTLS:n sing-box-integraatioon tarjoamasta virallisesta kirjastosta,
+ilmoituksen mukaan siksi, että väärinkäyttäjät yhdistävät heidän palvelimilleen
+sing-boxilla tai samaa virallista kirjastoa käyttävillä asiakkailla. Tämä osoittaa, että
+asiakasohjelman metatietoja kerätään ja käytetään syrjintään käytännössä.
+
+Protokollamäärittelyssä todetaan, että “sen peittämisestä ei ole hyötyä”. Olemme
+eri mieltä: tilanne vastaa selaimia, jotka toteuttavat TLS ECH GREASE -mekanismin –
+ilman sitä yksityisyyttä suojaavat asiakkaat voidaan tunnistaa sormenjäljen perusteella ja niitä voidaan kohdella
+eri tavalla.
+
+## Tila [#status]
+
+### 2025-02-20
+
+Yhdistimme
+[pull-pyynnön, joka lisäsi tämän protokollan](https://github.com/SagerNet/sing-box/pull/2615).
+Koska metatiedoksi oli asetettu kiinteästi `sing-anytls/<library version>` meille
+toimitetussa toteutuksessa emmekä tarkastaneet huolellisesti
+protokollamäärittelyä ja muita toteutuksia, luulimme virheellisesti, ettei
+kyseessä ollut yksityinen tieto.
+
+### 2025-04-05
+
+Protokolladokumenttiin
+[lisättiin](https://github.com/anytls/anytls-go/commit/8812aae7ab29dd88bb89067b9ca676e2e7e29171)
+vaatimus, että kolmannen osapuolen toteutukset täyttävät todellisen ohjelmiston nimen
+ja version väittäen, että “sen peittämisestä ei ole hyötyä”.
+
+### 2026-07-18
+
+[sing-boxiin lähetetystä pull-pyynnöstä](https://github.com/SagerNet/sing-box/pull/4311)
+havaittiin, että se lähetti lisäksi nimen `sing-box` ja todellisen version;
+muutos kumottiin myöhemmin eikä sitä koskaan julkaistu.
+
+### 2026-08-03
+
+sing-box 1.13.16 ja 1.14.0-beta.5 on julkaistu; AnyTLS-pyyntöjen
+asiakasohjelman metatiedot ovat nyt oletuksena tyhjiä. Yhteensopivuutta varten outbound-asetus
+[client_metadata](/configuration/outbound/anytls/#client_metadata)
+antaa käyttäjille mahdollisuuden asettaa mukautetun arvon.
+
+Koska avoimen lähdekoodin palvelintoteutus ei käytä tätä tietoa eikä
+sillä ole oikeutettua käyttötarkoitusta, tätä ei pidetä rikkovana muutoksena.
+
+## Suositukset [#recommendations]
+
+Suosittelemme, että AnyTLS-protokolla poistaa asiakasohjelman metatiedot tai korvaa
+ne valinnalla, jota ei lähetetä oletuksena ja jota käyttäjä voi mukauttaa,
+sekä että muut asiakastoteutukset ryhtyvät myös toimiin lopettaakseen yhdessä
+asiakasohjelman metatietoihin perustuvan tilastojen keruun ja syrjinnän.

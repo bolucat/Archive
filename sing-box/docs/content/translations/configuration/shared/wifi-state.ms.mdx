@@ -1,0 +1,37 @@
+---
+title: Keadaan Wi-Fi
+---
+
+<Callout type="info" title="Perubahan dalam sing-box 1.13.0">
+
+➕ Sokongan Linux  
+➕ Sokongan Windows
+
+</Callout>
+
+sing-box boleh memantau keadaan Wi-Fi untuk mendayakan peraturan penghalaan berdasarkan `wifi_ssid` dan `wifi_bssid`.
+
+### Sokongan Platform [#platform-support]
+
+| Platform       | Sokongan | Nota                          |
+|----------------|----------|-------------------------------|
+| Android        | ✅       | Dalam klien grafik            |
+| Platform Apple | ✅       | Dalam klien grafik            |
+| Linux          | ✅       | Memerlukan daemon yang disokong |
+| Windows        | ✅       | WLAN API                      |
+| Lain-lain      | ❌       |                               |
+
+### Linux
+
+Bahagian belakang berikut disokong dan akan dikesan secara automatik mengikut susunan keutamaan:
+
+| Bahagian Belakang | Antara Muka |
+|-------------------|-------------|
+| NetworkManager    | D-Bus       |
+| IWD               | D-Bus       |
+| wpa_supplicant    | Soket Unix |
+| ConnMan           | D-Bus       |
+
+### Windows
+
+Menggunakan Windows WLAN API.

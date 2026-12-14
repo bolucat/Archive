@@ -1,0 +1,219 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2 és un protocol senzill d’origen xinès basat en QUIC.
+El seu principal atractiu és Brutal, un algorisme de control de congestió que
+intenta assolir una amplada de banda definida per l’usuari malgrat la pèrdua de paquets.
+
+<Callout type="warn">
+
+Tot i que el GFW poques vegades bloqueja servidors intermediaris basats en UDP, aquests protocols tenen en realitat característiques molt més evidents que els basats en TCP.
+
+</Callout>
+
+| Especificació                                                             | Resisteix la detecció passiva | Resisteix els sondejos actius |
+|---------------------------------------------------------------------------|-------------------------------|-------------------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️                            | ✅                            |
+
+## Generador de contrasenyes [#password-generator]
+
+<PasswordGenerator />
+
+## Diferència amb el Hysteria oficial [#difference-from-official-hysteria]
+
+El programa oficial admet un mètode d’autenticació anomenat **userpass**,
+que bàsicament utilitza la combinació `<username>:<password>` com a contrasenya real,
+mentre que sing-box no ofereix aquest àlies.
+Per utilitzar sing-box amb el programa oficial, cal introduir aquesta combinació com a contrasenya real.
+
+## Exemple de servidor [#server-example]
+
+<Callout type="info">
+
+Substitueix els valors `up_mbps` i `down_mbps` per l’amplada de banda real del servidor.
+
+</Callout>
+
+<Tabs items={["Amb certificat local", "Amb ACME", "Amb ACME i l’API de Cloudflare"]}>
+<Tab value="Amb certificat local">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Amb ACME">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Amb ACME i l’API de Cloudflare">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Exemple de client [#client-example]
+
+<Callout type="info">
+
+Substitueix els valors `up_mbps` i `down_mbps` per l’amplada de banda real del client.
+
+</Callout>
+
+<Tabs items={["Amb certificat vàlid", "Amb certificat autosignat", "Ignora la verificació del certificat"]}>
+<Tab value="Amb certificat vàlid">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Amb certificat autosignat">
+
+<Callout type="info" title="Consell">
+
+Utilitza l’ordre `sing-box merge` per combinar la configuració i el certificat en un sol fitxer.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Ignora la verificació del certificat">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

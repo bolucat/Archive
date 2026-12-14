@@ -1,0 +1,40 @@
+---
+title: Direct
+---
+
+ورودی `direct` یک سرور تونل است.
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // فیلدهای Listen
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### فیلدهای Listen [#listen-fields]
+
+برای جزئیات، [فیلدهای Listen](/configuration/shared/listen/) را ببینید.
+
+### فیلدها [#fields]
+
+#### network
+
+شبکهٔ شنود، یکی از `tcp` `udp`.
+
+اگر خالی باشد، هر دو.
+
+#### override_address
+
+بازنویسی نشانی مقصد اتصال.
+
+#### override_port
+
+بازنویسی پورت مقصد اتصال.

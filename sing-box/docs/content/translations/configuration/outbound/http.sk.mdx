@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+Odchádzajúce spojenie `http` je klient proxy HTTP CONNECT.
+
+### Štruktúra [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // Polia HTTP2 / Polia QUIC
+  ... // Polia vytáčania
+}
+```
+
+### Polia [#fields]
+
+#### server
+
+**Povinné**
+
+Adresa servera.
+
+#### server_port
+
+**Povinné**
+
+Port servera.
+
+#### username
+
+Používateľské meno na overenie Basic.
+
+#### password
+
+Heslo na overenie Basic.
+
+#### path
+
+Cesta požiadavky HTTP.
+
+#### headers
+
+Dodatočné hlavičky požiadavky HTTP.
+
+#### version
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Verzia HTTP.
+
+Dostupné hodnoty: `1`, `2`, `3`.
+
+Predvolene sa používa `2`, alebo `1`, ak je nastavené `path` alebo hlavička `Host`.
+
+`path` a hlavička `Host` sú dostupné iba pre `1`.
+
+Pri `3` sa [polia HTTP2](#http2-fields) nahrádzajú [poľami QUIC](#quic-fields).
+
+#### disable_version_fallback
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Vypne automatický návrat k nižšej verzii HTTP.
+
+#### tls
+
+Konfigurácia TLS, pozrite [TLS](/configuration/shared/tls/#outbound).
+
+### Polia HTTP2 [#http2-fields]
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Ak je `version` nastavené na `2` (predvolené).
+
+Podrobnosti sú uvedené v časti [Polia HTTP2](/configuration/shared/http2/).
+
+### Polia QUIC [#quic-fields]
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Ak je `version` nastavené na `3`.
+
+Podrobnosti sú uvedené v časti [Polia QUIC](/configuration/shared/quic/).
+
+### Polia vytáčania [#dial-fields]
+
+Podrobnosti sú uvedené v časti [Polia vytáčania](/configuration/shared/dial/).

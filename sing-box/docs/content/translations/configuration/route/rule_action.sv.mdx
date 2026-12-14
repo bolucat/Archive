@@ -1,0 +1,350 @@
+---
+title: Regelåtgärd
+---
+
+<Callout type="info" title="Ändringar i sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="Ändringar i sing-box 1.14.0">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="Ändringar i sing-box 1.12.0">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## Slutliga åtgärder [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // standard
+  "outbound": "",
+ 
+  ... // Fält för route-options
+}
+```
+
+`route` ärver det klassiska regelbeteendet att routa anslutningen till angiven outbound.
+
+#### outbound
+
+**Obligatoriskt**
+
+Tagg för mål-outbound.
+
+#### Fält för route-options [#route-options-fields]
+
+Se fälten för `route-options` nedan.
+
+### bypass
+
+<Callout type="info">
+
+Stöds endast på Linux när `auto_redirect` är aktiverat.
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // Fält för route-options
+}
+```
+
+`bypass` kringgår sing-box på kärnnivå för `auto_redirect`-anslutningar vid förhandsmatchning.
+
+För anslutningar som inte använder `auto_redirect` och för redan etablerade anslutningar
+är beteendet detsamma som för `route` om `outbound` anges;
+annars hoppas regeln över.
+
+#### outbound
+
+Tagg för mål-outbound.
+
+Om detta inte anges matchar regeln endast vid [förhandsmatchning](/configuration/shared/pre-match/)
+från `auto_redirect` och hoppas över i andra sammanhang.
+
+#### Fält för route-options [#route-options-fields-1]
+
+Se fälten för `route-options` nedan.
+
+### reject
+
+<Callout type="info" title="Ändringar i sing-box 1.13.0">
+
+Du kan avvisa (eller svara direkt på) ICMP-ekobegäranden (ping) med åtgärden `reject`.
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // standard
+  "no_drop": false
+}
+```
+
+`reject` avvisar anslutningar
+
+Den angivna metoden används för att avvisa tun-anslutningar om åtgärden `sniff` ännu inte har utförts.
+
+För icke-tun-anslutningar och redan etablerade anslutningar stängs anslutningen helt enkelt.
+
+#### method
+
+För TCP- och UDP-anslutningar:
+
+- `default`: Svara med TCP RST för TCP-anslutningar och ICMP port unreachable för UDP-paket.
+- `drop`: Kasta paket.
+
+För ICMP-ekobegäranden:
+
+- `default`: Svara med ICMP host unreachable.
+- `drop`: Kasta paket.
+- `reply`: Svara med ICMP echo reply.
+
+#### no_drop
+
+Om detta inte är aktiverat skrivs `method` tillfälligt över till `drop` efter 50 träffar inom 30s.
+
+Inte tillgängligt när `method` är inställt på `drop`.
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+`hijack-dns` fångar upp DNS-förfrågningar till sing-box DNS-modul.
+
+## Icke-slutliga åtgärder [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+`route-options` anger alternativ för routning.
+
+#### override_address
+
+Åsidosätt anslutningens måladress.
+
+#### override_port
+
+Åsidosätt anslutningens målport.
+
+#### network_strategy
+
+Se [Dial-fält](/configuration/shared/dial/#network_strategy) för mer information.
+
+Har endast effekt om outbound är `direct` utan att `outbound.bind_interface`,
+`outbound.inet4_bind_address` och `outbound.inet6_bind_address` har angetts.
+
+#### fallback_delay
+
+Se [Dial-fält](/configuration/shared/dial/#fallback_delay) för mer information.
+
+#### udp_disable_domain_unmapping
+
+Om detta är aktiverat skickas, för UDP-proxyförfrågningar adresserade till en domän,
+den ursprungliga paketadressen tillbaka i svaret istället för den mappade domänen.
+
+Det här alternativet används för kompatibilitet med klienter som
+inte har stöd för att ta emot UDP-paket med domänadresser, t.ex. Surge.
+
+#### udp_connect
+
+Om detta är aktiverat görs ett försök att ansluta UDP-anslutningen till målet istället för att lyssna.
+
+#### udp_timeout
+
+Tidsgräns för UDP-anslutningar.
+
+Att ange ett större värde än UDP-tidsgränsen i inbounds har ingen effekt.
+
+Standardvärde för protokollavlyssnade anslutningar:
+
+| Tidsgräns | Protokoll |
+|---------|----------------------|
+| `10s` | `dns`, `ntp`, `stun` |
+| `30s` | `quic`, `dtls` |
+
+Om inget protokoll har avlyssnats identifieras följande portar som protokoll som standard:
+
+| Port | Protokoll |
+|------|----------|
+| 53 | `dns` |
+| 123 | `ntp` |
+| 443 | `quic` |
+| 3478 | `stun` |
+
+#### tls_fragment
+
+Fragmentera TLS-handskakningar för att kringgå brandväggar.
+
+Den här funktionen är avsedd att kringgå enkla brandväggar baserade på **paketmatchning i klartext**
+och bör inte användas för att kringgå faktisk censur.
+
+På grund av låg prestanda bör du prova `tls_record_fragment` först och bara tillämpa detta på servernamn som du vet är blockerade.
+
+På Linux, Apple-plattformar och Windows (administratörsbehörighet krävs)
+kan väntetiden identifieras automatiskt. Annars sker en återgång till
+att vänta under en fast tid som anges av `tls_fragment_fallback_delay`.
+
+Om den faktiska väntetiden dessutom understiger 20 ms sker också en återgång till den fasta väntetiden,
+eftersom målet då antas vara lokalt eller bakom en transparent proxy.
+
+#### tls_fragment_fallback_delay
+
+Reservvärde som används när TLS-segmentering inte kan avgöra väntetiden automatiskt.
+
+`500ms` används som standard.
+
+#### tls_record_fragment
+
+Fragmentera TLS-handskakningen i flera TLS-poster för att kringgå brandväggar.
+
+#### tls_spoof
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+<Callout type="info">
+
+Stöds endast på Linux, macOS och Windows och kräver utökade behörigheter.
+
+</Callout>
+
+Injicera en förfalskad TLS ClientHello med denna SNI före den riktiga,
+för att lura SNI-filtrerande mellanenheter som tillåter vissa värdnamn.
+
+Se utgående TLS [`spoof`](/configuration/shared/tls/#spoof) för mer information
+och nödvändiga behörigheter.
+
+#### tls_spoof_method
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Hur det förfalskade segmentet avvisas av den riktiga servern. Se utgående TLS
+[`spoof_method`](/configuration/shared/tls/#spoof_method) för den fullständiga tabellen
+med giltiga värden och plattformskommentarer.
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+`sniff` utför protokollavlyssning på anslutningar.
+
+#### sniffer
+
+Aktiverade avlyssnare.
+
+Alla avlyssnare är aktiverade som standard.
+
+Tillgängliga protokollvärden finns under [Protokollavlyssning](/configuration/route/sniff/)
+
+#### timeout
+
+Tidsgräns för avlyssning.
+
+`300ms` används som standard.
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+`resolve` slår upp begärans destination från domän till IP-adresser.
+
+#### server
+
+Anger DNS-servertagg som ska användas istället för att välja via DNS-routning.
+
+#### strategy
+
+DNS-uppslagningsstrategi; tillgängliga värden är `prefer_ipv4`, `prefer_ipv6`, `ipv4_only` och `ipv6_only`.
+
+`dns.strategy` används som standard.
+
+#### disable_cache
+
+Inaktivera cache och spara inte i cache för denna förfrågan.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Inaktivera optimistisk DNS-cachelagring för denna förfrågan.
+
+#### rewrite_ttl
+
+Skriv om TTL i DNS-svar.
+
+#### timeout
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Åsidosätt tidsgränsen för DNS-förfrågan vid detta uppslag.
+
+Åsidosätter `dns.timeout`.
+
+#### client_subnet
+
+Lägg till en extra `edns0-subnet` OPT-post med angivet IP-prefix i varje förfrågan som standard.
+
+Om värdet är en IP-adress istället för ett prefix läggs `/32` eller `/128` till automatiskt.
+
+Åsidosätter `dns.client_subnet`.

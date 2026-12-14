@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### புலங்கள்
+
+#### service
+
+**அவசியம்**
+
+[Resolved சேவை](/configuration/service/resolved/) இன் குறிச்சொல் (tag).
+
+#### accept_default_resolvers
+
+பொருந்தும் டொமைன்களுக்கு மேலதிகமாக, மாற்று (fallback) வினவல்களுக்கு இயல்புநிலை DNS resolver களை ஏற்க வேண்டுமா என்பதைக் குறிக்கிறது.
+
+குறிப்பாக, இயல்புநிலை DNS resolver கள் என்பவை `SetLinkDefaultRoute` அல்லது `SetLinkDomains ~.` அமைக்கப்பட்ட DNS சேவையகங்கள் ஆகும்.
+
+இயக்கப்படாவிட்டால், search அல்லது match டொமைன்களுடன் பொருந்தாத கோரிக்கைகளுக்கு `NXDOMAIN` திருப்பப்படும்.
+
+### எடுத்துக்காட்டுகள்
+
+<Tabs items={["Split DNS மட்டும்", "உலகளாவிய DNS ஆகப் பயன்படுத்து"]}>
+<Tab value="Split DNS மட்டும்">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="உலகளாவிய DNS ஆகப் பயன்படுத்து">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

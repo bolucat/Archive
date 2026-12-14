@@ -1,0 +1,104 @@
+---
+title: SSH
+---
+
+<Callout type="info" title="sing-box 1.14.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [cipher](#cipher)
+- ➕ [mac](#mac)
+- ➕ [kex_algorithm](#kex_algorithm)
+
+</Callout>
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "ssh",
+  "tag": "ssh-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 22,
+  "user": "root",
+  "password": "admin",
+  "private_key": "",
+  "private_key_path": "$HOME/.ssh/id_rsa",
+  "private_key_passphrase": "",
+  "host_key": [
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdH..."
+  ],
+  "host_key_algorithms": [],
+  "client_version": "SSH-2.0-OpenSSH_7.4p1",
+  "cipher": [],
+  "mac": [],
+  "kex_algorithm": [],
+
+  ... // ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### server
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಸರ್ವರ್ ವಿಳಾಸ.
+
+#### server_port
+
+ಸರ್ವರ್ ಪೋರ್ಟ್. ಖಾಲಿಯಾಗಿದ್ದರೆ 22 ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### user
+
+SSH ಬಳಕೆದಾರ, ಖಾಲಿಯಾಗಿದ್ದರೆ root ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### password
+
+ಪಾಸ್‌ವರ್ಡ್.
+
+#### private_key
+
+ಖಾಸಗಿ ಕೀ.
+
+#### private_key_path
+
+ಖಾಸಗಿ ಕೀ ಮಾರ್ಗ.
+
+#### private_key_passphrase
+
+ಖಾಸಗಿ ಕೀ ಪಾಸ್‌ಫ್ರೇಸ್.
+
+#### host_key
+
+ಹೋಸ್ಟ್ ಕೀ. ಖಾಲಿಯಾಗಿದ್ದರೆ ಯಾವುದನ್ನಾದರೂ ಸ್ವೀಕರಿಸಿ.
+
+#### host_key_algorithms
+
+ಹೋಸ್ಟ್ ಕೀ ಅಲ್ಗಾರಿದಮ್‌ಗಳು.
+
+#### client_version
+
+ಕ್ಲೈಂಟ್ ಆವೃತ್ತಿ. ಖಾಲಿಯಾಗಿದ್ದರೆ ಯಾದೃಚ್ಛಿಕ ಆವೃತ್ತಿಯನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### cipher
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+ಅನುಮತಿಸಲಾದ ಸೈಫರ್‌ಗಳು. ಖಾಲಿಯಾಗಿದ್ದರೆ ಡೀಫಾಲ್ಟ್ ಮೌಲ್ಯಗಳನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### mac
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+ಅನುಮತಿಸಲಾದ MAC ಅಲ್ಗಾರಿದಮ್‌ಗಳು. ಖಾಲಿಯಾಗಿದ್ದರೆ ಡೀಫಾಲ್ಟ್ ಮೌಲ್ಯಗಳನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### kex_algorithm
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+ಅನುಮತಿಸಲಾದ ಕೀ ವಿನಿಮಯ ಅಲ್ಗಾರಿದಮ್‌ಗಳು. ಖಾಲಿಯಾಗಿದ್ದರೆ ಡೀಫಾಲ್ಟ್ ಮೌಲ್ಯಗಳನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.
+
+### ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು [#dial-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/) ನೋಡಿ.

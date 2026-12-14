@@ -1,0 +1,219 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2 — это простой протокол китайской разработки на базе QUIC.
+Его главная особенность — Brutal, алгоритм управления перегрузкой, который
+стремится обеспечить заданную пользователем пропускную способность несмотря на потерю пакетов.
+
+<Callout type="warn">
+
+Хотя GFW редко блокирует прокси на базе UDP, такие протоколы на самом деле обладают гораздо более выраженными признаками, чем прокси на базе TCP.
+
+</Callout>
+
+| Спецификация                                                              | Устойчивость к пассивному обнаружению | Устойчивость к активному зондированию |
+|---------------------------------------------------------------------------|---------------------------------------|---------------------------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️                                    | ✅                                    |
+
+## Генератор паролей [#password-generator]
+
+<PasswordGenerator />
+
+## Отличия от официального Hysteria [#difference-from-official-hysteria]
+
+Официальная программа поддерживает метод аутентификации **userpass**,
+который по сути использует комбинацию `<username>:<password>` в качестве фактического пароля,
+тогда как sing-box не предоставляет этот псевдоним.
+Чтобы использовать sing-box совместно с официальной программой, укажите эту комбинацию непосредственно в поле пароля.
+
+## Пример сервера [#server-example]
+
+<Callout type="info">
+
+Замените значения `up_mbps` и `down_mbps` фактической пропускной способностью сервера.
+
+</Callout>
+
+<Tabs items={["С локальным сертификатом", "С ACME", "С ACME и Cloudflare API"]}>
+<Tab value="С локальным сертификатом">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="С ACME">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="С ACME и Cloudflare API">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Пример клиента [#client-example]
+
+<Callout type="info">
+
+Замените значения `up_mbps` и `down_mbps` фактической пропускной способностью клиента.
+
+</Callout>
+
+<Tabs items={["С действительным сертификатом", "С самоподписанным сертификатом", "Игнорировать проверку сертификата"]}>
+<Tab value="С действительным сертификатом">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="С самоподписанным сертификатом">
+
+<Callout type="info" title="Совет">
+
+Используйте команду `sing-box merge`, чтобы объединить конфигурацию и сертификат в один файл.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Игнорировать проверку сертификата">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

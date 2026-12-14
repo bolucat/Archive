@@ -1,0 +1,133 @@
+---
+title: MASQUEサーバ
+---
+
+<Callout type="info" title="sing-box 1.15.0以降" />
+
+`masque-server`エンドポイントは、HTTP 経由で IP パケットを中継するサーバ（[RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484)、CONNECT-IP）です。
+
+## 構造
+
+```json
+{
+  "type": "masque-server",
+  "tag": "masque-server",
+
+  ... // リッスンフィールド
+
+  "version": [],
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "tls": {},
+  "path": "",
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+
+  ... // HTTP2フィールド / QUICフィールド
+  ... // UDP NATフィールド
+}
+```
+
+<Callout type="info">
+
+内容が1項目のみの場合、JSON配列の[]は省略できます
+
+</Callout>
+
+## リッスンフィールド
+
+詳細は[リッスンフィールド](/configuration/shared/listen/)を参照してください。`udp_timeout`は後述の[UDP NATフィールド](#udp-natフィールド)に含まれます。
+
+## フィールド
+
+### version
+
+提供するHTTPバージョンのリスト。
+
+使用可能な値: `1`、`2`、`3`
+
+デフォルトではすべてのバージョンが使用されます。
+
+`3`にはTLSが必要です。
+
+### users
+
+`Authorization`ヘッダで検証されるHTTPユーザ。
+
+空の場合、認証は不要です。
+
+### users.address
+
+このユーザー用に予約する [address](#address) 内の IP プレフィックスのリスト。
+
+### tls
+
+TLS設定。[TLS](/configuration/shared/tls/#インバウンド)を参照してください。
+
+IPプロキシはTLSまたはQUIC上で運用する必要があります。TLSを終端するHTTP中継サーバの背後にサーバを配置する場合にのみ、無効のままにしてください。
+
+### path
+
+IPプロキシリソースのURIテンプレートパス。`target`変数と`ipproto`変数を含めることができます。
+
+デフォルトでは`/.well-known/masque/ip/{target}/{ipproto}/`が使用されます。
+
+### address
+
+**必須**
+
+トンネルネットワークのIPプレフィックスのリスト。IPバージョンごとに最大1つです。
+
+プレフィックスのアドレスはサーバ自身が使用し、プレフィックス内のその他のアドレスはクライアントに割り当てられます。
+
+### advertise_routes
+
+トンネルネットワークに加えてクライアントにアドバタイズするIPプレフィックスのリスト。
+
+クライアントからそれ以外の宛先へのトラフィックは拒否されます。
+
+デフォルトではすべてのアドレスがアドバタイズされます。
+
+### system
+
+システムインターフェイスを使用します。
+
+特権が必要で、既存のシステムインターフェイスと競合してはなりません。
+
+無効の場合、sing-boxは内部ネットワークスタックを使用します。
+
+### name
+
+システムインターフェイスのカスタムインターフェイス名。
+
+デフォルトでは自動生成された`masque`インターフェイス名が使用されます。
+
+### mtu
+
+トンネルのMTU。
+
+デフォルトでは`1280`が使用されます。
+
+## HTTP2フィールド
+
+`version`に`2`が含まれる場合。
+
+詳細は[HTTP2フィールド](/configuration/shared/http2/)を参照してください。
+
+## QUICフィールド
+
+`version`に`3`が含まれる場合（デフォルト）、[HTTP2フィールド](#http2フィールド)はQUICフィールドに置き換えられます。
+
+詳細は[QUICフィールド](/configuration/shared/quic/)を参照してください。
+
+## UDP NATフィールド
+
+詳細は[UDP NATフィールド](/configuration/shared/udp-nat/)を参照してください。

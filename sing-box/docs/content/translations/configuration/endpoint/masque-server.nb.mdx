@@ -1,0 +1,133 @@
+---
+title: MASQUE-server
+---
+
+<Callout type="info" title="Siden sing-box 1.15.0" />
+
+Endepunktet `masque-server` er en server for IP-proxy over HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## Struktur [#structure]
+
+```json
+{
+  "type": "masque-server",
+  "tag": "masque-server",
+
+  ... // Listen-felt
+
+  "version": [],
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "tls": {},
+  "path": "",
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+
+  ... // HTTP2-felt / QUIC-felt
+  ... // UDP NAT-felt
+}
+```
+
+<Callout type="info">
+
+Du kan utelate JSON-matrisens [] når innholdet bare består av ett element
+
+</Callout>
+
+## Listen-felt [#listen-fields]
+
+Se [Listen-felt](/configuration/shared/listen/) for mer informasjon. `udp_timeout` er en del av [UDP NAT-felt](#udp-nat-fields) nedenfor.
+
+## Felt [#fields]
+
+### version
+
+Liste over HTTP-versjoner som skal betjenes.
+
+Tilgjengelige verdier: `1`, `2`, `3`.
+
+Alle versjoner brukes som standard.
+
+TLS kreves for `3`.
+
+### users
+
+HTTP-brukere, verifiseres med headeren `Authorization`.
+
+Ingen autentisering kreves hvis feltet er tomt.
+
+### users.address
+
+Liste over IP-prefikser innenfor [address](#address) som er reservert for brukeren.
+
+### tls
+
+TLS-konfigurasjon, se [TLS](/configuration/shared/tls/#inbound).
+
+IP-proxy må kjøres over TLS eller QUIC. La det bare være deaktivert når serveren er plassert bak et HTTP-mellomledd som avslutter TLS.
+
+### path
+
+Bane i form av URI-mal for IP-proxyressursen, kan inneholde variablene `target` og `ipproto`.
+
+`/.well-known/masque/ip/{target}/{ipproto}/` brukes som standard.
+
+### address
+
+**Påkrevd**
+
+Liste over IP-prefikser for tunnelnettverket, høyst ett per IP-versjon.
+
+Prefiksets adresse brukes av serveren selv, og de andre adressene i prefikset tildeles klienter.
+
+### advertise_routes
+
+Liste over IP-prefikser som annonseres til klienter i tillegg til tunnelnettverket.
+
+Trafikk fra klienter til andre mål avvises.
+
+Alle adresser annonseres som standard.
+
+### system
+
+Bruk systemgrensesnittet.
+
+Krever rettigheter og kan ikke komme i konflikt med eksisterende systemgrensesnitt.
+
+Hvis det er deaktivert, bruker sing-box den interne nettverksstakken.
+
+### name
+
+Egendefinert navn på systemgrensesnittet.
+
+Som standard brukes et automatisk generert grensesnittnavn for `masque`.
+
+### mtu
+
+MTU for tunnelen.
+
+`1280` brukes som standard.
+
+## HTTP2-felt [#http2-fields]
+
+Når `version` inneholder `2`.
+
+Se [HTTP2-felt](/configuration/shared/http2/) for mer informasjon.
+
+## QUIC-felt [#quic-fields]
+
+Når `version` inneholder `3` (standard), erstattes [HTTP2-felt](#http2-fields) av QUIC-felt.
+
+Se [QUIC-felt](/configuration/shared/quic/) for mer informasjon.
+
+## UDP NAT-felt [#udp-nat-fields]
+
+Se [UDP NAT-felt](/configuration/shared/udp-nat/) for mer informasjon.

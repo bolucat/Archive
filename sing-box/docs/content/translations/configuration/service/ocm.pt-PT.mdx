@@ -1,0 +1,187 @@
+---
+title: OCM
+---
+
+<Callout type="error" title="Removido no sing-box 1.14.10">
+
+O serviço OCM foi removido no sing-box 1.14.10. Esta utilização não tem valor; utilize o ADE em alternativa. O serviço há muito que não consegue funcionar corretamente e comporta riscos.
+
+</Callout>
+
+O serviço OCM (OpenAI Codex Multiplexer) é um serviço de multiplexação que permite aceder remotamente à assinatura local do OpenAI Codex através de tokens personalizados.
+
+Gere a autenticação OAuth com a API da OpenAI na máquina local, permitindo ao mesmo tempo que clientes remotos se autentiquem com tokens personalizados.
+
+### Estrutura [#structure]
+
+```json
+{
+  "type": "ocm",
+
+  ... // Campos de escuta
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### Campos de escuta [#listen-fields]
+
+Consulte [Campos de escuta](/configuration/shared/listen/) para obter mais detalhes.
+
+### Campos [#fields]
+
+#### credential_path
+
+Caminho para o ficheiro de credenciais OAuth da OpenAI.
+
+Se não for especificado, assume por predefinição:
+- `$CODEX_HOME/auth.json` se a variável de ambiente `CODEX_HOME` estiver definida
+- `~/.codex/auth.json` caso contrário
+
+Os tokens renovados são escritos automaticamente de volta na mesma localização.
+
+#### usages_path
+
+Caminho para o ficheiro onde são armazenadas estatísticas agregadas de utilização da API.
+
+O acompanhamento de utilização fica desativado se não for especificado.
+
+Quando ativado, o serviço acompanha e guarda estatísticas abrangentes, incluindo:
+- Contagem de pedidos
+- Utilização de tokens (entrada, saída, em cache)
+- Custos calculados em USD com base nos preços da API da OpenAI
+
+As estatísticas são organizadas por modelo e, opcionalmente, por utilizador quando a autenticação está ativa.
+
+O ficheiro de estatísticas é guardado automaticamente a cada minuto e ao encerrar o serviço.
+
+#### users
+
+Lista de utilizadores autorizados para autenticação por token.
+
+Se estiver vazia, não é necessária autenticação.
+
+Formato do objeto:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+Campos do objeto:
+
+- `name`: identificador de nome de utilizador para fins de acompanhamento.
+- `token`: token bearer para autenticação. Os clientes autenticam-se definindo o cabeçalho `Authorization: Bearer <token>`.
+
+#### headers
+
+Cabeçalhos HTTP personalizados a enviar para a API da OpenAI.
+
+Estes cabeçalhos substituem quaisquer cabeçalhos existentes com o mesmo nome.
+
+#### detour
+
+Etiqueta da saída para ligação à API da OpenAI.
+
+#### tls
+
+Configuração TLS; consulte [TLS](/configuration/shared/tls/#inbound).
+
+### Exemplo [#example]
+
+#### Servidor [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "127.0.0.1",
+      "listen_port": 8080
+    }
+  ]
+}
+```
+
+#### Cliente [#client]
+
+Adicione a `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # definir como perfil predefinido
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # se o modelo mais recente ainda não tiver sido lançado publicamente
+# model_reasoning_effort = "xhigh"
+```
+
+Em seguida, execute:
+
+```bash
+codex --profile ocm
+```
+
+### Exemplo com autenticação [#example-with-authentication]
+
+#### Servidor [#server-1]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./codex-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "sk-ocm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "sk-ocm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Cliente [#client-1]
+
+Adicione a `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # definir como perfil predefinido
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+experimental_bearer_token = "sk-ocm-hello-world"
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # se o modelo mais recente ainda não tiver sido lançado publicamente
+# model_reasoning_effort = "xhigh"
+```
+
+Em seguida, execute:
+
+```bash
+codex --profile ocm
+```

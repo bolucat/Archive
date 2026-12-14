@@ -1,0 +1,40 @@
+---
+title: Direct
+---
+
+`direct`-inbound er en tunnelserver.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // Listen-felter
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### Listen-felter [#listen-fields]
+
+Se [Listen-felter](/configuration/shared/listen/) for detaljer.
+
+### Felter [#fields]
+
+#### network
+
+Lyttenetværk, enten `tcp` eller `udp`.
+
+Begge, hvis feltet er tomt.
+
+#### override_address
+
+Tilsidesæt forbindelsens destinationsadresse.
+
+#### override_port
+
+Tilsidesæt forbindelsens destinationsport.

@@ -1,0 +1,40 @@
+---
+title: Direct
+---
+
+Prichádzajúce spojenie `direct` je tunelový server.
+
+### Štruktúra [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // Polia počúvania
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### Polia počúvania [#listen-fields]
+
+Podrobnosti sú uvedené v časti [Polia počúvania](/configuration/shared/listen/).
+
+### Polia [#fields]
+
+#### network
+
+Sieť na počúvanie, jedna z hodnôt `tcp` `udp`.
+
+Obe, ak je prázdne.
+
+#### override_address
+
+Prepíše cieľovú adresu spojenia.
+
+#### override_port
+
+Prepíše cieľový port spojenia.

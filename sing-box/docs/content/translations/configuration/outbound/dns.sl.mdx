@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="Opuščeno v različici sing-box 1.11.0">
+
+Zastarele posebne odhodne povezave so opuščene in bodo odstranjene v različici sing-box 1.13.0; glejte [Selitev](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+</Callout>
+
+Odhodna povezava `dns` je notranji strežnik DNS.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+Odhodna povezava DNS ne ustvarja odhodnih povezav; vse zahteve se obdelajo interno.
+
+</Callout>
+
+### Polja [#fields]
+
+Brez polj.

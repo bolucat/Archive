@@ -1,0 +1,12 @@
+<UserControl
+    x:Class="SFW.Activity.GroupsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <ScrollViewer x:Name="Scroller" ViewChanged="ScrollChanged" SizeChanged="ScrollSizeChanged">
+            <StackPanel x:Name="Cards" Padding="20,8,20,20" Spacing="14" SizeChanged="ScrollSizeChanged"/>
+        </ScrollViewer>
+        <TextBlock x:Name="Empty" Text="Empty groups" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+    </Grid>
+</UserControl>

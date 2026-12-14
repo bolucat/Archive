@@ -1,0 +1,25 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-cert",
+  "endpoint": "ts-ep"
+}
+```
+
+### Alanlar [#fields]
+
+#### endpoint
+
+**Zorunlu**
+
+Yeniden kullanılacak [Tailscale uç noktasının](/configuration/endpoint/tailscale/) etiketi.
+
+Tailscale yönetim konsolunda [MagicDNS ve HTTPS](https://tailscale.com/kb/1153/enabling-https) etkinleştirilmiş olmalıdır.

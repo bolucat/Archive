@@ -1,0 +1,138 @@
+---
+title: Naive
+---
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-out",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "sekai",
+  "password": "password",
+  "insecure_concurrency": 0,
+  "extra_headers": {},
+  "stream_receive_window": "",
+  "udp_over_tcp": false | {},
+  "quic": false,
+  "quic_congestion_control": "",
+  "quic_session_receive_window": "",
+  "tls": {},
+
+  ... // Verbindingsvelden
+}
+```
+
+<Callout type="warn" title="Platformondersteuning">
+
+De NaiveProxy-outbound is alleen beschikbaar op Apple-platforms, Android, Windows en bepaalde Linux-builds.
+
+**Officiële buildvarianten:**
+
+| Buildvariant | Platforms | Beschrijving |
+|---------------|-----------|-------------|
+| (geen achtervoegsel) | Linux amd64/arm64 | purego-build, inclusief `libcronet.so` |
+| `-glibc` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | CGO-build, dynamisch gelinkt met glibc, vereist glibc >= 2.31 (loong64: >= 2.36) |
+| `-musl` | Linux 386/amd64/arm/arm64/mipsle/riscv64/loong64 | CGO-build, statisch gelinkt met musl |
+| (geen achtervoegsel) | Windows amd64/arm64 | purego-build, inclusief `libcronet.dll` |
+
+Kies op Linux de glibc- of musl-variant op basis van het libc-type van je distributie.
+
+**Runtimevereisten:**
+
+- **Linux purego**: `libcronet.so` moet in dezelfde map staan als het sing-box-binaire bestand of in het bibliotheekpad van het systeem
+- **Windows**: `libcronet.dll` moet in dezelfde map staan als `sing-box.exe` of in een map die in `PATH` staat
+
+Zie voor zelfgebouwde binaire bestanden [Compileren vanuit broncode](/installation/build-from-source/#with_naive_outbound).
+
+</Callout>
+
+### Velden [#fields]
+
+#### server
+
+**Vereist**
+
+Het serveradres.
+
+#### server_port
+
+**Vereist**
+
+De serverpoort.
+
+#### username
+
+Gebruikersnaam voor verificatie.
+
+#### password
+
+Wachtwoord voor verificatie.
+
+#### insecure_concurrency
+
+Aantal gelijktijdige tunnelverbindingen. Meerdere verbindingen maken de tunnel makkelijker te detecteren via verkeersanalyse, wat het doel van het ontwerp van NaiveProxy, namelijk weerstand bieden tegen verkeersanalyse, tenietdoet.
+
+#### extra_headers
+
+Extra headers om in HTTP-verzoeken te verzenden.
+
+#### stream_receive_window
+
+Het venster voor flow control.
+
+Als `quic` is ingeschakeld, stelt dit het initiële ontvangstvenster van de QUIC-stream in. Standaard wordt `6 MB` gebruikt.
+
+Anders stelt dit het ontvangstvenster van de HTTP/2-sessie in en wordt het ontvangstvenster van de stream op de helft daarvan gezet. Standaard wordt `4 MB` gebruikt op iOS en `128 MB` op andere platforms.
+
+#### udp_over_tcp
+
+Instellingen voor het UDP over TCP-protocol.
+
+Zie [UDP over TCP](/configuration/shared/udp-over-tcp/) voor meer informatie.
+
+#### quic
+
+Gebruik QUIC in plaats van HTTP/2.
+
+#### quic_congestion_control
+
+QUIC-algoritme voor congestiebeheer.
+
+| Algoritme | Beschrijving |
+|-----------|-------------|
+| `bbr` | BBR |
+| `bbr2` | BBRv2 |
+| `cubic` | CUBIC |
+| `reno` | New Reno |
+
+Standaard wordt `cubic` gebruikt (de standaard van Chromium, waarop NaiveProxy is gebaseerd).
+
+#### quic_session_receive_window
+
+<Callout type="info">
+
+Wordt alleen gebruikt als `quic` is ingeschakeld.
+
+</Callout>
+
+Het initiële ontvangstvenster van de QUIC-sessie.
+
+Standaard wordt `15 MB` gebruikt.
+
+#### tls
+
+**Vereist**
+
+TLS-configuratie, zie [TLS](/configuration/shared/tls/#outbound).
+
+Alleen `server_name`, `certificate`, `certificate_path` en `ech` worden ondersteund.
+
+Zelfondertekende certificaten veranderen het verkeersgedrag aanzienlijk, wat het doel van het ontwerp van NaiveProxy om weerstand te bieden tegen verkeersanalyse tenietdoet. Gebruik ze niet in productie.
+
+### Verbindingsvelden [#dial-fields]
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor meer informatie.

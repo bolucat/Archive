@@ -1,0 +1,44 @@
+---
+title: Selector
+---
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "selector",
+  "tag": "select",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "default": "proxy-c",
+  "interrupt_exist_connections": false
+}
+```
+
+<Callout type="info">
+
+در حال حاضر selector فقط از طریق [Clash API](/configuration/experimental/clash-api/) قابل کنترل است.
+
+</Callout>
+
+### فیلدها [#fields]
+
+#### outbounds
+
+**الزامی**
+
+فهرست tagهای خروجی برای انتخاب.
+
+#### default
+
+tag خروجی پیش‌فرض. اگر خالی باشد، از نخستین خروجی استفاده می‌شود.
+
+#### interrupt_exist_connections
+
+قطع اتصال‌های موجود هنگام تغییر خروجی انتخاب‌شده.
+
+این تنظیم فقط بر اتصال‌های ورودی اثر دارد؛ اتصال‌های داخلی همیشه قطع می‌شوند.

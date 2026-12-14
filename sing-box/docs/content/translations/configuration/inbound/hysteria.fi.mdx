@@ -1,0 +1,130 @@
+---
+title: Hysteria
+---
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-in",
+  
+  ... // Listen-kentät
+
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+
+  "users": [
+    {
+      "name": "sekai",
+      "auth": "",
+      "auth_str": "password"
+    }
+  ],
+  
+  "tls": {},
+
+  ... // QUIC-kentät
+
+  // Vanhentunut
+
+  "recv_window_conn": 0,
+  "recv_window_client": 0,
+  "max_conn_client": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### Listen-kentät [#listen-fields]
+
+Katso lisätietoja kohdasta [Listen-kentät](/configuration/shared/listen/).
+
+### Kentät [#fields]
+
+#### up, down
+
+**Pakollinen**
+
+Muoto: `[Kokonaisluku] [Yksikkö]`, esim. `100 Mbps, 640 KBps, 2 Gbps`
+
+Tuetut yksiköt (kirjainkoosta riippuvia, b = bittiä, B = tavua, 8b=1B):
+
+    bps (bittiä sekunnissa)
+    Bps (tavua sekunnissa)
+    Kbps (kilobittiä sekunnissa)
+    KBps (kilotavua sekunnissa)
+    Mbps (megabittiä sekunnissa)
+    MBps (megatavua sekunnissa)
+    Gbps (gigabittiä sekunnissa)
+    GBps (gigatavua sekunnissa)
+    Tbps (terabittiä sekunnissa)
+    TBps (teratavua sekunnissa)
+
+#### up_mbps, down_mbps
+
+**Pakollinen**
+
+`up, down` Mbps-yksikössä.
+
+#### obfs
+
+Hämäyssalasana.
+
+#### users
+
+Hysteria-käyttäjät.
+
+#### users.auth
+
+Todennussalasana base64-muodossa.
+
+#### users.auth_str
+
+Todennussalasana.
+
+#### tls
+
+**Pakollinen**
+
+TLS-määritys, katso [TLS](/configuration/shared/tls/#inbound).
+
+### QUIC-kentät [#quic-fields]
+
+Katso lisätietoja kohdasta [QUIC-kentät](/configuration/shared/quic/).
+
+### Vanhentuneet kentät [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="Vanhentunut sing-box 1.14.0:ssa">
+
+Käytä sen sijaan QUIC-kenttää `stream_receive_window`.
+
+</Callout>
+
+#### recv_window_client
+
+<Callout type="error" title="Vanhentunut sing-box 1.14.0:ssa">
+
+Käytä sen sijaan QUIC-kenttää `connection_receive_window`.
+
+</Callout>
+
+#### max_conn_client
+
+<Callout type="error" title="Vanhentunut sing-box 1.14.0:ssa">
+
+Käytä sen sijaan QUIC-kenttää `max_concurrent_streams`.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="Vanhentunut sing-box 1.14.0:ssa">
+
+Käytä sen sijaan QUIC-kenttää `disable_path_mtu_discovery`.
+
+</Callout>

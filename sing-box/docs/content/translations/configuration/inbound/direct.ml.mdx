@@ -1,0 +1,40 @@
+---
+title: Direct
+---
+
+`direct` ഇൻബൗണ്ട് ഒരു ടണൽ സെർവറാണ്.
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // ലിസൺ ഫീൽഡുകൾ
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### ലിസൺ ഫീൽഡുകൾ [#listen-fields]
+
+വിശദാംശങ്ങൾക്ക് [ലിസൺ ഫീൽഡുകൾ](/configuration/shared/listen/) കാണുക.
+
+### ഫീൽഡുകൾ [#fields]
+
+#### network
+
+ലിസൺ നെറ്റ്‌വർക്ക്, `tcp`, `udp` എന്നിവയിലൊന്ന്.
+
+ശൂന്യമാണെങ്കിൽ രണ്ടും.
+
+#### override_address
+
+കണക്ഷൻ ലക്ഷ്യസ്ഥാന വിലാസം ഓവർറൈഡ് ചെയ്യുക.
+
+#### override_port
+
+കണക്ഷൻ ലക്ഷ്യസ്ഥാന പോർട്ട് ഓവർറൈഡ് ചെയ്യുക.

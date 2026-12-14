@@ -1,0 +1,95 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+### 結構
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // 監聽欄位
+
+  "version": 5,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "obfs_mode": ""
+}
+```
+
+### 版本 6 結構
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // 監聽欄位
+
+  "version": 6,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "mode": ""
+}
+```
+
+### 監聽欄位
+
+請參閱[監聽欄位](/configuration/shared/listen/)了解詳情。
+
+### 欄位
+
+#### version
+
+**必填**
+
+Snell 協定版本，可選 `5` `6`。
+
+版本 `5` 支援 HTTP 混淆（`obfs_mode`）；版本 `6` 則以流量整形（`mode`）取代，並要求 `psk` 長度為 12 至 255 位元組。
+
+<Callout type="info">
+
+由於我們刻意不支援 Snell v5 的 QUIC 代理模式，v5 的線上協定實際上與 v4 相同，因此不另外提供 v4 伺服器或 v5 用戶端。
+
+</Callout>
+
+#### psk
+
+**必填**
+
+預先共用金鑰。
+
+#### users
+
+Snell 使用者。
+
+設定後，伺服器將以多使用者模式執行：每個項目包含 `name`（選填，用於日誌）和 `userkey`（使用者金鑰）。
+
+#### obfs_mode
+
+**僅限版本 5**
+
+HTTP 混淆模式，可選 `none` `http`。
+
+預設使用 `none`。
+
+#### mode
+
+**僅限版本 6**
+
+流量整形模式，可選 `default` `unshaped` `unsafe-raw`。
+
+預設使用 `default`。

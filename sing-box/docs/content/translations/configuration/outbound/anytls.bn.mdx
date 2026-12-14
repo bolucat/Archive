@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### গঠন [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // ডায়াল ফিল্ড
+}
+```
+
+### ফিল্ড [#fields]
+
+#### server
+
+**আবশ্যক**
+
+সার্ভারের অ্যাড্রেস।
+
+#### server_port
+
+**আবশ্যক**
+
+সার্ভারের পোর্ট।
+
+#### password
+
+**আবশ্যক**
+
+AnyTLS পাসওয়ার্ড।
+
+#### idle_session_check_interval
+
+নিষ্ক্রিয় সেশন পরীক্ষা করার বিরতি। ডিফল্ট: 30s।
+
+#### idle_session_timeout
+
+পরীক্ষায় এর চেয়ে বেশি সময় নিষ্ক্রিয় থাকা সেশনগুলি বন্ধ করা হয়। ডিফল্ট: 30s।
+
+#### min_idle_session
+
+পরীক্ষায় কমপক্ষে প্রথম `n`-টি নিষ্ক্রিয় সেশন খোলা রাখা হয়। ডিফল্ট মান: `n`=0
+
+#### client_metadata
+
+[AnyTLS ক্লায়েন্ট মেটাডেটা](/manual/misc/anytls-client-metadata/) দেখুন।
+
+#### tls
+
+**আবশ্যক**
+
+TLS কনফিগারেশন, দেখুন [TLS](/configuration/shared/tls/#outbound)।
+
+### ডায়াল ফিল্ড [#dial-fields]
+
+বিস্তারিত জানতে [ডায়াল ফিল্ড](/configuration/shared/dial/) দেখুন।

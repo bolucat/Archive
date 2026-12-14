@@ -1,0 +1,857 @@
+---
+title: TLS
+---
+
+<Callout type="info" title="Muutokset sing-box 1.15.0:ssa">
+
+- ➕ [certificate_sha256](#certificate_sha256)
+- ➕ [client_certificate_sha256](#client_certificate_sha256)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.14.0:ssa">
+
+- ➕ [certificate_provider](#certificate_provider)
+- ➕ [handshake_timeout](#handshake_timeout)
+- ➕ [spoof](#spoof)
+- ➕ [spoof_method](#spoof_method)
+- ➕ [engine](#engine)
+- ⏳ [acme](#acme-fields)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.13.0:ssa">
+
+- ➕ [kernel_tx](#kernel_tx)
+- ➕ [kernel_rx](#kernel_rx)
+- ➕ [curve_preferences](#curve_preferences)
+- ➕ [certificate_public_key_sha256](#certificate_public_key_sha256)
+- ➕ [client_certificate](#client_certificate)
+- ➕ [client_certificate_path](#client_certificate_path)
+- ➕ [client_key](#client_key)
+- ➕ [client_key_path](#client_key_path)
+- ➕ [client_authentication](#client_authentication)
+- ➕ [client_certificate_public_key_sha256](#client_certificate_public_key_sha256)
+- ➕ [ech.query_server_name](#query_server_name)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.12.0:ssa">
+
+- ➕ [fragment](#fragment)
+- ➕ [fragment_fallback_delay](#fragment_fallback_delay)
+- ➕ [record_fragment](#record_fragment)
+- ⏳ [ech.pq_signature_schemes_enabled](#pq_signature_schemes_enabled)
+- ⏳ [ech.dynamic_record_sizing_disabled](#dynamic_record_sizing_disabled)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.10.0:ssa">
+
+- ⚠️ [utls](#utls)
+
+</Callout>
+
+### Saapuva [#inbound]
+
+```json
+{
+  "enabled": true,
+  "server_name": "",
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": [],
+  "certificate_path": "",
+  "client_authentication": "",
+  "client_certificate": [],
+  "client_certificate_path": [],
+  "client_certificate_sha256": [],
+  "client_certificate_public_key_sha256": [],
+  "key": [],
+  "key_path": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "certificate_provider": "",
+
+  // Vanhentunut
+
+  "acme": {
+    "domain": [],
+    "data_directory": "",
+    "default_server_name": "",
+    "email": "",
+    "provider": "",
+    "disable_http_challenge": false,
+    "disable_tls_alpn_challenge": false,
+    "alternative_http_port": 0,
+    "alternative_tls_port": 0,
+    "external_account": {
+      "key_id": "",
+      "mac_key": ""
+    },
+    "dns01_challenge": {}
+  },
+  "ech": {
+    "enabled": false,
+    "key": [],
+    "key_path": "",
+
+    // Vanhentunut
+    
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "reality": {
+    "enabled": false,
+    "handshake": {
+      "server": "google.com",
+      "server_port": 443,
+
+      ... // Dial-kentät
+    },
+    "private_key": "UuMBgl7MXTPx9inmQp2UC7Jcnwc6XYbwDNebonM-FCc",
+    "short_id": [
+      "0123456789abcdef"
+    ],
+    "max_time_difference": "1m"
+  }
+}
+```
+
+### Lähtevä [#outbound]
+
+```json
+{
+  "enabled": true,
+  "engine": "",
+  "disable_sni": false,
+  "server_name": "",
+  "insecure": false,
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": "",
+  "certificate_path": "",
+  "certificate_sha256": [],
+  "certificate_public_key_sha256": [],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "fragment": false,
+  "fragment_fallback_delay": "",
+  "record_fragment": false,
+  "spoof": "",
+  "spoof_method": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "ech": {
+    "enabled": false,
+    "config": [],
+    "config_path": "",
+    "query_server_name": "",
+
+    // Vanhentunut
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "utls": {
+    "enabled": false,
+    "fingerprint": ""
+  },
+  "reality": {
+    "enabled": false,
+    "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
+    "short_id": "0123456789abcdef"
+  }
+}
+```
+
+TLS-version arvot:
+
+* `1.0`
+* `1.1`
+* `1.2`
+* `1.3`
+
+Salausalgoritmien arvot:
+
+* `TLS_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_AES_128_GCM_SHA256`
+* `TLS_AES_256_GCM_SHA384`
+* `TLS_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`
+
+<Callout type="info">
+
+Voit jättää JSON-taulukon []-merkit pois, kun sisältönä on vain yksi kohde
+
+</Callout>
+
+### Kentät [#fields]
+
+#### enabled
+
+Ota TLS käyttöön.
+
+#### engine
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+**Vain asiakas**
+
+Käytettävä TLS-moottori.
+
+Arvot:
+
+* `go` (oletus)
+* `apple`
+* `windows`
+
+Tuetut kentät:
+
+* `server_name`
+* `insecure`
+* `alpn`
+* `min_version`
+* `max_version`
+* `certificate` / `certificate_path`
+* `certificate_sha256`
+* `certificate_public_key_sha256`
+* `handshake_timeout`
+
+Kentät, joita ei tueta:
+
+* `disable_sni`
+* `cipher_suites`
+* `curve_preferences`
+* `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
+* `fragment` / `record_fragment`
+* `kernel_tx` / `kernel_rx`
+* `ech`
+* `utls`
+* `reality`
+
+<Callout type="info">
+
+`windows` käyttää Schannelia SSPI:n kautta. Käytettävissä vain Windowsin koontiversiossa 17763 tai uudemmassa (Windows 10 -versio 1809, Windows Server 2019 tai uudempi).
+
+</Callout>
+
+<Callout type="info">
+
+TLS 1.3 neuvotellaan vain Windows 11:ssä tai Windows Server 2022:ssa ja uudemmissa.
+
+</Callout>
+
+Oletusversioalue on TLS 1.2–TLS 1.3, sama kuin `go`-moottorilla.
+
+#### disable_sni
+
+**Vain asiakas**
+
+Älä lähetä palvelimen nimeä ClientHellossa.
+
+#### server_name
+
+Käytetään palautettujen varmenteiden isäntänimen tarkistamiseen, ellei insecure ole määritetty.
+
+Se sisällytetään myös asiakkaan kättelyyn virtuaalipalvelinten tukemiseksi, ellei se ole IP-osoite.
+
+#### insecure
+
+**Vain asiakas**
+
+Hyväksyy minkä tahansa palvelinvarmenteen.
+
+#### alpn
+
+Luettelo tuetuista sovellustason protokollista suositusjärjestyksessä.
+
+Jos molemmat osapuolet tukevat ALPN:ää, valittu protokolla on jokin tämän luettelon protokollista, ja yhteys epäonnistuu, jos
+yhteisesti tuettua protokollaa ei ole.
+
+Katso [Application-Layer Protocol Negotiation](https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation).
+
+#### min_version
+
+Alin hyväksyttävä TLS-versio.
+
+Oletuksena käytetään TLS 1.2:ta.
+
+#### max_version
+
+Ylin hyväksyttävä TLS-versio.
+
+Oletuksena ylin versio on tällä hetkellä TLS 1.3.
+
+#### cipher_suites
+
+Luettelo käytössä olevista TLS 1.0–1.2 -salausalgoritmeista. Luettelon järjestys ohitetaan.
+Huomaa, että TLS 1.3:n salausalgoritmeja ei voi määrittää.
+
+Jos kenttä on tyhjä, käytetään turvallista oletusluetteloa. Oletussalausalgoritmit voivat muuttua ajan myötä.
+
+#### curve_preferences
+
+Joukko tuettuja avaintenvaihtomekanismeja. Luettelon järjestys ohitetaan, ja avaintenvaihtomekanismit valitaan
+tästä luettelosta Golangin sisäisen suositusjärjestyksen mukaan.
+
+Käytettävissä olevat arvot, jotka ovat myös oletusluettelo:
+
+* `P256`
+* `P384`
+* `P521`
+* `X25519`
+* `X25519MLKEM768`
+
+#### certificate
+
+Palvelinvarmenneketju rivitaulukkona PEM-muodossa.
+
+#### certificate_path
+
+<Callout type="info">
+
+Ladataan automaattisesti uudelleen, jos tiedostoa muutetaan.
+
+</Callout>
+
+Polku palvelinvarmenneketjuun PEM-muodossa.
+
+#### certificate_sha256
+
+<Callout type="info" title="sing-box 1.15.0:sta alkaen" />
+
+**Vain asiakas**
+
+Luettelo palvelinvarmenteiden SHA-256-tiivisteistä base64-muodossa.
+
+Tiiviste lasketaan koko DER-koodatusta varmenteesta. Käytä `certificate_public_key_sha256`-kenttää, jos haluat kiinnittää vain julkisen avaimen.
+
+Voit luoda varmenteen SHA-256-tiivisteen seuraavilla komennoilla:
+
+```bash
+# Varmennetiedosto
+openssl x509 -in certificate.pem -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Etäpalvelimelta saatu varmenne
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### certificate_public_key_sha256
+
+**Vain asiakas**
+
+Luettelo palvelinvarmenteiden julkisten avainten SHA-256-tiivisteistä base64-muodossa.
+
+Voit luoda varmenteen julkisen avaimen SHA-256-tiivisteen seuraavilla komennoilla:
+
+```bash
+# Varmennetiedosto
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Etäpalvelimelta saatu varmenne
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### client_certificate
+
+**Vain asiakas**
+
+Asiakasvarmenneketju rivitaulukkona PEM-muodossa.
+
+#### client_certificate_path
+
+**Vain asiakas**
+
+Polku asiakasvarmenneketjuun PEM-muodossa.
+
+#### client_key
+
+**Vain asiakas**
+
+Asiakkaan yksityinen avain rivitaulukkona PEM-muodossa.
+
+#### client_key_path
+
+**Vain asiakas**
+
+Polku asiakkaan yksityiseen avaimeen PEM-muodossa.
+
+#### key
+
+**Vain palvelin**
+
+Palvelimen yksityinen avain rivitaulukkona PEM-muodossa.
+
+#### key_path
+
+**Vain palvelin**
+
+<Callout type="info">
+
+Ladataan automaattisesti uudelleen, jos tiedostoa muutetaan.
+
+</Callout>
+
+Polku palvelimen yksityiseen avaimeen PEM-muodossa.
+
+#### client_authentication
+
+**Vain palvelin**
+
+Käytettävä asiakkaan todennustyyppi.
+
+Käytettävissä olevat arvot:
+
+* `no` (oletus)
+* `request`
+* `require-any`
+* `verify-if-given`
+* `require-and-verify`
+
+Jokin kentistä `client_certificate`, `client_certificate_path`, `client_certificate_sha256` tai `client_certificate_public_key_sha256` vaaditaan,
+jos tämän asetuksen arvo on `verify-if-given` tai `require-and-verify`.
+
+#### client_certificate
+
+**Vain palvelin**
+
+Asiakasvarmenneketju rivitaulukkona PEM-muodossa.
+
+#### client_certificate_path
+
+**Vain palvelin**
+
+<Callout type="info">
+
+Ladataan automaattisesti uudelleen, jos tiedostoa muutetaan.
+
+</Callout>
+
+Luettelo polkuja asiakasvarmenneketjuihin PEM-muodossa.
+
+#### client_certificate_sha256
+
+<Callout type="info" title="sing-box 1.15.0:sta alkaen" />
+
+**Vain palvelin**
+
+Luettelo asiakasvarmenteiden SHA-256-tiivisteistä base64-muodossa.
+
+Tiiviste lasketaan koko DER-koodatusta varmenteesta, katso [certificate_sha256](#certificate_sha256).
+
+#### client_certificate_public_key_sha256
+
+**Vain palvelin**
+
+Luettelo asiakasvarmenteiden julkisten avainten SHA-256-tiivisteistä base64-muodossa.
+
+Voit luoda varmenteen julkisen avaimen SHA-256-tiivisteen seuraavilla komennoilla:
+
+```bash
+# Varmennetiedosto
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Etäpalvelimelta saatu varmenne
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### kernel_tx
+
+<Callout type="info">
+
+Tuettu vain Linux 5.1+:ssa. Käytä uudempaa ydintä, jos mahdollista.
+
+</Callout>
+
+<Callout type="info">
+
+Vain TLS 1.3 on tuettu.
+
+</Callout>
+
+<Callout type="warn">
+
+kTLS TX voi parantaa suorituskykyä vain, kun `splice(2)` on käytettävissä (molempien päiden on oltava TCP:tä tai TLS:ää ilman lisäprotokollia kättelyn jälkeen); muuten se heikentää suorituskykyä varmasti.
+
+</Callout>
+
+Ota käyttöön ytimen TLS-lähetystuki.
+
+#### kernel_rx
+
+<Callout type="info">
+
+Tuettu vain Linux 5.1+:ssa. Käytä uudempaa ydintä, jos mahdollista.
+
+</Callout>
+
+<Callout type="info">
+
+Vain TLS 1.3 on tuettu.
+
+</Callout>
+
+<Callout type="error">
+
+kTLS RX heikentää suorituskykyä varmasti, vaikka `splice(2)` olisi käytössä, joten sen käyttöönottoa ei suositella.
+
+</Callout>
+
+Ota käyttöön ytimen TLS-vastaanottotuki.
+
+#### handshake_timeout
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+TLS-kättelyn aikakatkaisu Golangin Duration-muodossa.
+
+Oletuksena käytetään arvoa `15s`.
+
+#### certificate_provider
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+**Vain palvelin**
+
+Merkkijono tai objekti.
+
+Merkkijonona jaetun [varmenteen tarjoajan](/configuration/shared/certificate-provider/) tunniste.
+
+Objektina upotettu varmenteen tarjoaja. Katso käytettävissä olevat tyypit ja kentät kohdasta [Varmenteen tarjoaja](/configuration/shared/certificate-provider/).
+
+## Mukautetun TLS:n tuki [#custom-tls-support]
+
+<Callout type="info" title="QUIC-tuki">
+
+QUICissa tuetaan vain ECH:ta.
+
+</Callout>
+
+#### utls
+
+**Vain asiakas**
+
+<Callout type="error" title="Ei suositella">
+
+Tutkijat ovat toistuvasti löytäneet uTLS:stä sormenjälkihaavoittuvuuksia.
+
+uTLS on Go-kirjasto, joka yrittää jäljitellä selainten TLS-sormenjälkiä kopioimalla
+ClientHello-rakenteen. Selaimet käyttävät kuitenkin täysin erilaisia TLS-pinoja
+(Chrome käyttää BoringSSL:ää, Firefox NSS:ää), joiden toteutuskohtaista käyttäytymistä
+ei voi jäljitellä pelkästään kopioimalla kättelyn muotoa, minkä vuoksi tunnistaminen on mahdollista.
+Lisäksi kirjastoa ei ylläpidetä aktiivisesti ja sen koodin laatu on heikko,
+minkä vuoksi se ei sovellu sensuurin kiertämiseen.
+
+Käytä TLS-sormenjälkien torjuntaan sen sijaan [NaiveProxya](/configuration/inbound/naive/).
+
+</Callout>
+
+uTLS on ”crypto/tls”-haara, joka tarjoaa suojan ClientHellon sormenjälkien tunnistusta vastaan.
+
+Käytettävissä olevat sormenjälkiarvot:
+
+<Callout type="warn" title="Poistettu sing-box 1.10.0:sta alkaen">
+
+Joitakin vanhoja chrome-sormenjälkiä on poistettu, ja niiden sijaan käytetään chromea:
+
+- ❌ chrome_psk
+- ❌ chrome_psk_shuffle
+- ❌ chrome_padding_psk_shuffle
+- ❌ chrome_pq
+- ❌ chrome_pq_psk
+
+</Callout>
+
+* chrome
+* firefox
+* edge
+* safari
+* 360
+* qq
+* ios
+* android
+* random
+* randomized
+
+Jos kenttä on tyhjä, käytetään Chromen sormenjälkeä.
+
+### ECH-kentät [#ech-fields]
+
+ECH (Encrypted Client Hello) on TLS-laajennus, jonka avulla asiakas voi salata ClientHello-viestinsä ensimmäisen
+osan.
+
+ECH-avaimen ja -määrityksen voi luoda komennolla `sing-box generate ech-keypair`.
+
+#### pq_signature_schemes_enabled
+
+<Callout type="error" title="Vanhentunut sing-box 1.12.0:ssa">
+
+`pq_signature_schemes_enabled` on vanhentunut sing-box 1.12.0:ssa ja poistettu sing-box 1.13.0:ssa.
+
+</Callout>
+
+Ota käyttöön tuki vastapuolen varmenteiden kvanttiturvallisille allekirjoitusmenetelmille.
+
+#### dynamic_record_sizing_disabled
+
+<Callout type="error" title="Vanhentunut sing-box 1.12.0:ssa">
+
+`dynamic_record_sizing_disabled` on vanhentunut sing-box 1.12.0:ssa ja poistettu sing-box 1.13.0:ssa.
+
+</Callout>
+
+Poistaa käytöstä TLS-tietueiden mukautuvan koon.
+
+Jos true, käytetään aina suurinta mahdollista TLS-tietueen kokoa.  
+Jos false, TLS-tietueiden kokoa voidaan säätää viiveen parantamiseksi.
+
+#### key
+
+**Vain palvelin**
+
+ECH-avain rivitaulukkona PEM-muodossa.
+
+#### key_path
+
+**Vain palvelin**
+
+<Callout type="info">
+
+Ladataan automaattisesti uudelleen, jos tiedostoa muutetaan.
+
+</Callout>
+
+Polku ECH-avaimeen PEM-muodossa.
+
+#### config
+
+**Vain asiakas**
+
+ECH-määritys rivitaulukkona PEM-muodossa.
+
+Jos kenttä on tyhjä, lataamista DNS:stä yritetään.
+
+#### config_path
+
+**Vain asiakas**
+
+Polku ECH-määritykseen PEM-muodossa.
+
+Jos kenttä on tyhjä, lataamista DNS:stä yritetään.
+
+#### query_server_name
+
+**Vain asiakas**
+
+Ohittaa ECH:n HTTPS-tietuekyselyissä käytettävän verkkotunnuksen.
+
+Jos kenttä on tyhjä, kyselyissä käytetään `server_name`-arvoa.
+
+#### fragment
+
+**Vain asiakas**
+
+Pilko TLS-kättelyt palomuurien ohittamiseksi.
+
+Tämä ominaisuus on tarkoitettu yksinkertaisten **selväkielisten pakettien täsmäykseen** perustuvien palomuurien kiertämiseen,
+eikä sitä pidä käyttää todellisen sensuurin kiertämiseen.
+
+Heikon suorituskyvyn vuoksi kokeile ensin `record_fragment`-asetusta ja käytä tätä vain palvelinnimiin, joiden tiedetään olevan estettyjä.
+
+Linuxissa, Applen alustoilla ja Windowsissa (vaatii järjestelmänvalvojan oikeudet)
+odotusaika voidaan tunnistaa automaattisesti. Muuten käytetään
+`fragment_fallback_delay`-asetuksella määritettyä kiinteää odotusaikaa.
+
+Lisäksi jos todellinen odotusaika on alle 20 ms, käytetään myös kiinteää odotusaikaa,
+koska kohteen katsotaan olevan paikallinen tai läpinäkyvän välityspalvelimen takana.
+
+#### fragment_fallback_delay
+
+**Vain asiakas**
+
+Varmuusarvo, jota käytetään, kun TLS-segmentointi ei pysty määrittämään odotusaikaa automaattisesti.
+
+Oletuksena käytetään arvoa `500ms`.
+
+#### record_fragment
+
+**Vain asiakas**
+
+Pilko TLS-kättely useisiin TLS-tietueisiin palomuurien ohittamiseksi.
+
+#### spoof
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+**Vain asiakas**
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, macOS:ssä ja Windowsissa, ja vaatii korotetut oikeudet.
+
+</Callout>
+
+Lisää ennen oikeaa ClientHelloa väärennetty TLS ClientHello, jossa on sallittu SNI,
+huijataksesi SNI:tä suodattavia välilaitteita, jotka sallivat tietyt isäntänimet.
+
+Vaatii Linuxissa oikeudet `CAP_NET_RAW` ja `CAP_NET_ADMIN`, macOS:ssä root-oikeudet ja
+Windowsissa järjestelmänvalvojan oikeudet. ARM64-Windowsia ei tueta.
+
+#### spoof_method
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+**Vain asiakas**
+
+Miten oikea palvelin hylkää väärennetyn segmentin.
+
+| Arvo | Toiminta |
+|----------------------------|----------------------------------------------------------------------------------------------------------------|
+| `wrong-sequence` (oletus) | Väärennetyn segmentin TCP-järjestysnumero sijoitetaan ennen palvelimen vastaanottoikkunaa. |
+| `wrong-checksum` | Väärennetyn segmentin TCP-tarkistussumma on tarkoituksella virheellinen. |
+| `wrong-ack` | Väärennetyn segmentin TCP-kuittausnumero sijoitetaan ennen palvelimen lähetysikkunaa. |
+| `wrong-md5` | Väärennetty segmentti sisältää TCP-MD5-allekirjoitusvalinnan. |
+| `wrong-timestamp` | Väärennetty segmentti sisältää taaksepäin päivätyn TCP-aikaleiman. Vain Linux/Windows; ei tuettu macOS:ssä. |
+
+### ACME-kentät [#acme-fields]
+
+<Callout type="error" title="Vanhentunut sing-box 1.14.0:ssa">
+
+Upotetut ACME-asetukset ovat vanhentuneet sing-box 1.14.0:ssa, ja ne poistetaan sing-box 1.16.0:ssa, katso [Siirtyminen](/migration/#migrate-inline-acme-to-certificate-provider).
+
+</Callout>
+
+#### domain
+
+Luettelo verkkotunnuksista.
+
+Jos kenttä on tyhjä, ACME poistetaan käytöstä.
+
+#### data_directory
+
+Hakemisto, johon ACME-tiedot tallennetaan.
+
+Jos kenttä on tyhjä, käytetään polkua `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic`.
+
+#### default_server_name
+
+Palvelimen nimi, jota käytetään varmenteen valinnassa, jos ClientHellon ServerName-kenttä on tyhjä.
+
+#### email
+
+Sähköpostiosoite, jota käytetään ACME-palvelintilin luomisessa tai olemassa olevan valitsemisessa
+
+#### provider
+
+Käytettävä ACME-CA-palveluntarjoaja.
+
+| Arvo | Palveluntarjoaja |
+|-------------------------|---------------|
+| `letsencrypt` (oletus) | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...` | Mukautettu |
+
+#### disable_http_challenge
+
+Poista kaikki HTTP-haasteet käytöstä.
+
+#### disable_tls_alpn_challenge
+
+Poista kaikki TLS-ALPN-haasteet käytöstä
+
+#### alternative_http_port
+
+ACME:n HTTP-haasteen vaihtoehtoinen portti; jos se ei ole tyhjä, HTTP-haasteen kuuntelija käynnistetään tähän
+porttiin portin 80 sijaan.
+
+#### alternative_tls_port
+
+ACME:n TLS-ALPN-haasteen vaihtoehtoinen portti; järjestelmän on välitettävä portti 443 tähän porttiin, jotta haaste
+onnistuu.
+
+#### external_account
+
+EAB (External Account Binding) sisältää tiedot, joita tarvitaan ACME-tilin sitomiseen tai yhdistämiseen johonkin toiseen
+CA:n tuntemaan tiliin.
+
+Ulkoisia tilisidoksia ”käytetään ACME-tilin liittämiseen olemassa olevaan tiliin ACME:n ulkopuolisessa järjestelmässä, kuten
+CA:n asiakastietokannassa.
+
+ACME-tilisidoksen käyttöönottoa varten ACME-palvelinta ylläpitävän CA:n on annettava ACME-asiakkaalle MAC-avain ja
+avaintunniste jonkin ACME:n ulkopuolisen mekanismin kautta. §7.3.4
+
+#### external_account.key_id
+
+Avaintunniste.
+
+#### external_account.mac_key
+
+MAC-avain.
+
+#### dns01_challenge
+
+ACME:n DNS01-haasteen kenttä. Jos se on määritetty, muut haastemenetelmät poistetaan käytöstä.
+
+Katso lisätietoja kohdasta [DNS01-haasteen kentät](/configuration/shared/dns01_challenge/).
+
+### Reality-kentät [#reality-fields]
+
+#### handshake
+
+**Vain palvelin**
+
+**Pakollinen**
+
+Kättelypalvelimen osoite ja [Dial-kentät](/configuration/shared/dial/).
+
+#### private_key
+
+**Vain palvelin**
+
+**Pakollinen**
+
+Yksityinen avain, joka on luotu komennolla `sing-box generate reality-keypair`.
+
+#### public_key
+
+**Vain asiakas**
+
+**Pakollinen**
+
+Julkinen avain, joka on luotu komennolla `sing-box generate reality-keypair`.
+
+#### short_id
+
+**Pakollinen**
+
+Heksadesimaalimerkkijono, jossa on nollasta kahdeksaan numeroa.
+
+#### max_time_difference
+
+**Vain palvelin**
+
+Suurin sallittu aikaero palvelimen ja asiakkaan välillä.
+
+Jos kenttä on tyhjä, tarkistus poistetaan käytöstä.

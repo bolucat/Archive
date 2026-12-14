@@ -1,0 +1,130 @@
+---
+title: Збирання з вихідного коду
+---
+
+## Вимоги [#requirements]
+
+### sing-box 1.15
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9
+
+* Go 1.18.5 - 1.22.x
+* Go 1.20.0 - 1.22.x з увімкненим тегом `with_quic` або `with_utls`
+
+## Просте збирання [#simple-build]
+
+```bash
+make
+```
+
+Або зібрати та встановити виконуваний файл у `$GOBIN`:
+
+```bash
+make install
+```
+
+## Власне збирання [#custom-build]
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+або
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## Теги збирання [#build-tags]
+
+| Тег збирання | Увімкнено за замовчуванням | Опис |
+|--------------|----------------------------|------|
+| `with_quic` | ✅ | Збирання з підтримкою QUIC, див. [DNS-транспорти QUIC і HTTP3](/configuration/dns/server/), [вхідне Naive](/configuration/inbound/naive/), [вхідне Hysteria](/configuration/inbound/hysteria/), [вихідне Hysteria](/configuration/outbound/hysteria/) і [Транспорт V2Ray#QUIC](/configuration/shared/v2ray-transport/#quic). |
+| `with_grpc` | ❌ | Збирання зі стандартною підтримкою gRPC, див. [Транспорт V2Ray#gRPC](/configuration/shared/v2ray-transport/#grpc). |
+| `with_dhcp` | ✅ | Збирання з підтримкою DHCP, див. [DNS-транспорт DHCP](/configuration/dns/server/). |
+| `with_wireguard` | ✅ | Збирання з підтримкою WireGuard, див. [вихідне WireGuard](/configuration/outbound/wireguard/). |
+| `with_ikev2` | ✅ | Збирання з підтримкою IKEv2, див. [кінцеву точку клієнта IKEv2](/configuration/endpoint/ikev2-client/), [кінцеву точку сервера IKEv2](/configuration/endpoint/ikev2-server/) і [DNS-сервер IKEv2](/configuration/dns/server/ikev2/). |
+| `with_utls` | ✅ | Збирання з підтримкою [uTLS](https://github.com/refraction-networking/utls) для вихідного TLS, див. [TLS](/configuration/shared/tls/#utls). |
+| `with_acme` | ✅ | Збирання з підтримкою випуску TLS-сертифікатів через ACME, див. [TLS](/configuration/shared/tls/). |
+| `with_clash_api` | ✅ | Збирання з підтримкою Clash API, див. [Clash API](/configuration/experimental/clash-api/). |
+| `with_v2ray_api` | ❌ | Збирання з підтримкою V2Ray API, див. [V2Ray API](/configuration/experimental/v2ray-api/). |
+| `with_gvisor` | ❌ | Збирання з підтримкою gVisor, потрібною для застарілих [стеків Tun](/configuration/inbound/tun/#stack) `gvisor` / `mixed`. |
+| `with_embedded_tor` (потрібен CGO) | ❌ | Збирання з вбудованою підтримкою Tor, див. [вихідне Tor](/configuration/outbound/tor/). |
+| `with_tailscale` | ✅ | Збирання з підтримкою Tailscale, див. [кінцеву точку Tailscale](/configuration/endpoint/tailscale/). |
+| `with_naive_outbound` | ✅ | Збирання з підтримкою вихідного NaiveProxy, див. [вихідне NaiveProxy](/configuration/outbound/naive/). |
+| `with_cloudflared` | ✅ | Збирання з підтримкою вхідного Cloudflare Tunnel, див. [вхідне Cloudflared](/configuration/inbound/cloudflared/). |
+| `badlinkname` | ✅ | Вмикає доступ через `go:linkname` до внутрішніх функцій стандартної бібліотеки. |
+| `tfogo_checklinkname0` | ✅ | Вказує, що під час збирання використовується прапорець компонувальника `-checklinkname=0`. Потрібен разом із `badlinkname`. |
+
+Не рекомендується змінювати стандартний список тегів збирання, якщо ви не знаєте точно, що додаєте.
+
+## Прапорці компонувальника [#linker-flags]
+
+Потрібні прапорці компонувальника для офіційних збірок зберігаються в `release/LDFLAGS`. Сторонні збірки мають використовувати цей файл без змін.
+
+| Прапорець | Опис |
+|-----------|------|
+| `-checklinkname=0` | Потрібен разом із тегом збирання `badlinkname`. |
+
+## Для супровідників пакетів [#for-downstream-packagers]
+
+Стандартні списки тегів збирання та прапорці компонувальника доступні у вигляді файлів у репозиторії, щоб супровідники пакетів могли безпосередньо посилатися на них:
+
+| Файл | Опис |
+|------|------|
+| `release/DEFAULT_BUILD_TAGS` | За замовчуванням для Linux (поширені архітектури), Darwin і Android. |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | За замовчуванням для Windows (містить `with_purego`). |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | За замовчуванням для інших платформ (без `with_naive_outbound`). |
+| `release/LDFLAGS` | Потрібні прапорці компонувальника (див. вище). |
+
+## with_naive_outbound
+
+Для вихідного NaiveProxy потрібна особлива конфігурація збирання залежно від цільової платформи.
+
+### Підтримувані платформи [#supported-platforms]
+
+| Платформа | Архітектури | Режим | Вимоги |
+|-----------|-------------|-------|--------|
+| Linux | amd64, arm64 | purego | Немає (бібліотека входить до офіційних релізів) |
+| Linux | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO | Набір інструментів Chromium, glibc >= 2.31 (loong64: >= 2.36) під час виконання |
+| Linux (musl) | 386, amd64, arm, arm64, mipsle, riscv64, loong64 | CGO | Набір інструментів Chromium |
+| Windows | amd64, arm64 | purego | Немає (бібліотека входить до офіційних релізів) |
+| Платформи Apple | * | CGO | Xcode |
+| Android | * | CGO | Android NDK |
+
+### Windows
+
+Використовуйте тег `with_purego`.
+
+В офіційних релізах `libcronet.dll` входить до архіву. Для самостійно зібраних виконуваних файлів завантажте бібліотеку з [релізів cronet-go](https://github.com/sagernet/cronet-go/releases) і розмістіть її в одному каталозі з `sing-box.exe` або в каталозі, зазначеному в `PATH`.
+
+### Linux (purego, лише amd64/arm64) [#linux-purego-amd64arm64-only]
+
+Використовуйте тег `with_purego`.
+
+В офіційних релізах `libcronet.so` входить до архіву. Для самостійно зібраних виконуваних файлів завантажте бібліотеку з [релізів cronet-go](https://github.com/sagernet/cronet-go/releases) і розмістіть її в одному каталозі з виконуваним файлом sing-box або в системному шляху бібліотек.
+
+### Linux (CGO)
+
+Див. [cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions).
+
+- **Збирання з glibc**: потрібна glibc >= 2.31 під час виконання
+- **Збирання з musl**: використовуйте тег `with_musl`; статичне компонування, без вимог під час виконання
+
+### Платформи Apple / Android [#apple-platforms--android]
+
+Див. [cronet-go](https://github.com/sagernet/cronet-go).

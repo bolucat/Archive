@@ -1,0 +1,208 @@
+---
+title: Enrutamiento
+---
+
+<Callout type="info" title="Cambios en sing-box 1.14.0">
+
+- ➕ [default_http_client](#default_http_client)
+- ➕ [find_neighbor](#find_neighbor)
+- ➕ [dhcp_lease_files](#dhcp_lease_files)
+
+</Callout>
+
+<Callout type="info" title="Cambios en sing-box 1.12.0">
+
+- ➕ [default_domain_resolver](#default_domain_resolver)
+- 🗑️ [geoip](/configuration/route/geoip/)
+- 🗑️ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+<Callout type="info" title="Cambios en sing-box 1.11.0">
+
+- ➕ [default_network_strategy](#default_network_strategy)
+- ➕ [default_network_type](#default_network_type)
+- ➕ [default_fallback_network_type](#default_fallback_network_type)
+- ➕ [default_fallback_delay](#default_fallback_delay)
+
+</Callout>
+
+<Callout type="info" title="Cambios en sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ⏳ [geoip](/configuration/route/geoip/)
+- ⏳ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+### Estructura
+
+```json
+{
+  "route": {
+    "rules": [],
+    "rule_set": [],
+    "final": "",
+    "auto_detect_interface": false,
+    "override_android_vpn": false,
+    "default_interface": "",
+    "default_mark": 0,
+    "find_process": false,
+    "find_neighbor": false,
+    "dhcp_lease_files": [],
+    "default_http_client": "",
+    "default_domain_resolver": "", // o {}
+    "default_network_strategy": "",
+    "default_network_type": [],
+    "default_fallback_network_type": [],
+    "default_fallback_delay": "",
+    
+    // Eliminado
+
+    "geoip": {},
+    "geosite": {}
+  }
+}
+```
+
+<Callout type="info">
+
+Puedes omitir los corchetes del array JSON [] cuando el contenido tiene un solo elemento
+
+</Callout>
+
+### Campos
+
+#### rules
+
+Lista de [reglas de enrutamiento](/configuration/route/rule/)
+
+#### rule_set
+
+Lista de [conjuntos de reglas](/configuration/rule-set/)
+
+#### final
+
+Etiqueta del saliente predeterminado. Si está vacía, se usa el primer saliente.
+
+#### auto_detect_interface
+
+<Callout type="info">
+
+Solo compatible con Linux, Windows y macOS.
+
+</Callout>
+
+Vincula de forma predeterminada las conexiones salientes a la NIC predeterminada para evitar bucles de enrutamiento con TUN.
+
+No tiene efecto si se establece `outbound.bind_interface`.
+
+#### override_android_vpn
+
+<Callout type="info">
+
+Solo compatible con Android.
+
+</Callout>
+
+Acepta la VPN de Android como NIC ascendente cuando `auto_detect_interface` está activado.
+
+#### default_interface
+
+<Callout type="info">
+
+Solo compatible con Linux, Windows y macOS.
+
+</Callout>
+
+Vincula de forma predeterminada las conexiones salientes a la NIC especificada para evitar bucles de enrutamiento con TUN.
+
+No tiene efecto si se establece `auto_detect_interface`.
+
+#### default_mark
+
+<Callout type="info">
+
+Solo compatible con Linux.
+
+</Callout>
+
+Establece la marca de enrutamiento de forma predeterminada.
+
+No tiene efecto si se establece `outbound.routing_mark`.
+
+#### find_process
+
+<Callout type="info">
+
+Solo compatible con Linux, Windows y macOS.
+
+</Callout>
+
+Activa la búsqueda de la ruta del proceso para el registro.
+
+La búsqueda de la ruta del proceso se activa automáticamente cuando existen reglas `process_name`, `process_path` o `process_path_regex`.
+
+#### find_neighbor
+
+<Callout type="info" title="Desde sing-box 1.14.0" />
+
+<Callout type="info">
+
+Solo compatible con Linux y macOS.
+
+</Callout>
+
+Activa la resolución de vecinos para el registro cuando no existen reglas `source_mac_address` ni `source_hostname`.
+
+Consulta [Resolución de vecinos](/configuration/shared/neighbor/) para configurarla.
+
+#### dhcp_lease_files
+
+<Callout type="info" title="Desde sing-box 1.14.0" />
+
+<Callout type="info">
+
+Solo compatible con Linux y macOS.
+
+</Callout>
+
+Rutas personalizadas de archivos de concesiones DHCP para resolver nombres de host y direcciones MAC.
+
+Si está vacío, se detectan automáticamente a partir de los servidores DHCP habituales (dnsmasq, odhcpd, ISC dhcpd, Kea).
+
+#### default_http_client
+
+<Callout type="info" title="Desde sing-box 1.14.0" />
+
+Etiqueta del [cliente HTTP](/configuration/shared/http-client/) predeterminado que usan los conjuntos de reglas remotos.
+
+Si está vacío y se define `http_clients`, se usa el primer cliente HTTP.
+
+#### default_domain_resolver
+
+Consulta [Campos de marcación](/configuration/shared/dial/#domain_resolver) para más detalles.
+
+Se puede anular con `outbound.domain_resolver`.
+
+#### default_network_strategy
+
+Consulta [Campos de marcación](/configuration/shared/dial/#network_strategy) para más detalles.
+
+No tiene efecto si se establece `outbound.bind_interface`, `outbound.inet4_bind_address` o `outbound.inet6_bind_address`.
+
+Se puede anular con `outbound.network_strategy`.
+
+Incompatible con `default_interface`.
+
+#### default_network_type
+
+Consulta [Campos de marcación](/configuration/shared/dial/#network_type) para más detalles.
+
+#### default_fallback_network_type
+
+Consulta [Campos de marcación](/configuration/shared/dial/#fallback_network_type) para más detalles.
+
+#### default_fallback_delay
+
+Consulta [Campos de marcación](/configuration/shared/dial/#fallback_delay) para más detalles.

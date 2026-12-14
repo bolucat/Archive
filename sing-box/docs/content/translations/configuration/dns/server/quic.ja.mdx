@@ -1,0 +1,56 @@
+---
+title: DNS over QUIC (DoQ)
+---
+
+### 構造
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "quic",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 853,
+        
+        "tls": {},
+        
+        // ダイヤルフィールド
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="旧QUICサーバとの違い">
+
+* 旧サーバは、detourが指定されていない限りデフォルトのアウトバウンドを使用します。新サーバはアウトバウンドと同様にダイヤラーを使用し、これはデフォルトで空のdirectアウトバウンドを使用することと同等です。
+* 旧サーバはサーバ内のドメイン名を解決するために`address_resolver`と`address_strategy`を使用します。新サーバでは代わりに[ダイヤルフィールド](/configuration/shared/dial/)の`domain_resolver`と`domain_strategy`を使用します。
+
+</Callout>
+
+### フィールド
+
+#### server
+
+**必須**
+
+DNSサーバのアドレス。
+
+ドメイン名を使用する場合は、IPアドレスを解決するために`domain_resolver`も設定する必要があります。
+
+#### server_port
+
+DNSサーバのポート。
+
+デフォルトでは`853`が使用されます。
+
+#### tls
+
+TLS設定。[TLS](/configuration/shared/tls/#アウトバウンド)を参照してください。
+
+### ダイヤルフィールド
+
+詳しくは[ダイヤルフィールド](/configuration/shared/dial/)を参照してください。

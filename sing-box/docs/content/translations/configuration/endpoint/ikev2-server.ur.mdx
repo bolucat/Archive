@@ -1,0 +1,276 @@
+---
+title: IKEv2 سرور
+---
+
+<Callout type="info" title="sing-box 1.15.0 سے" />
+
+`ikev2-server` اینڈ پوائنٹ ایک IKEv2/IPsec ([RFC 7296](https://datatracker.ietf.org/doc/html/rfc7296)) سرور ہے۔
+
+## ساخت [#structure]
+
+```json
+{
+  "type": "ikev2-server",
+  "tag": "ikev2-server",
+
+  ... // لسن فیلڈز
+
+  "nat_traversal_port": 4500,
+  "tcp_encapsulation": false,
+  "tcp_port": 4500,
+  "local_id": "",
+  "certificate": [],
+  "certificate_path": "",
+  "key": [],
+  "key_path": "",
+  "certificate_provider": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "eap_tls": {
+    "client_certificate": [],
+    "client_certificate_path": ""
+  },
+  "ike_proposals": [],
+  "esp_proposals": [],
+  "post_quantum": "",
+  "dpd_interval": "2m",
+  "ike_lifetime": "4h",
+  "child_lifetime": "2h",
+  "address": [],
+  "advertise_routes": [],
+  "dns": [],
+  "split_dns_domains": [],
+  "system": false,
+  "name": "",
+  "mtu": 0,
+
+  ... // UDP NAT فیلڈز
+}
+```
+
+## لسن فیلڈز [#listen-fields]
+
+تفصیلات کے لیے [لسن فیلڈز](/configuration/shared/listen/) دیکھیں۔ `udp_timeout` نیچے دیے گئے [UDP NAT فیلڈز](#udp-nat-fields) کا حصہ ہے۔
+
+`listen_port` IKE کے لیے UDP پورٹ ہے، ڈیفالٹ طور پر `500`۔
+
+مقامی IKEv2 کلائنٹس، جیسے iOS، macOS اور Windows کے، صرف ڈیفالٹ پورٹس سے منسلک ہوتے ہیں۔
+
+<Callout type="info" title="Windows">
+
+اگر Windows صرف 1024 بٹ MODP گروپ تجویز کرے تو یہ ڈیفالٹ سرور تجاویز کے ساتھ منسلک نہیں ہو سکتا۔
+درج ذیل کمانڈ Windows کو زیادہ مضبوط گروپ استعمال کرنے کے لیے کنفیگر کرتی ہے۔
+
+```powershell
+Set-VpnConnectionIPsecConfiguration -ConnectionName <name> -AuthenticationTransformConstants GCMAES256 -CipherTransformConstants GCMAES256 -EncryptionMethod AES256 -IntegrityCheckMethod SHA256 -DHGroup Group14 -PfsGroup None -Force
+```
+
+</Callout>
+
+## فیلڈز [#fields]
+
+### nat_traversal_port
+
+NAT ٹریورسل ([RFC 3948](https://datatracker.ietf.org/doc/html/rfc3948)) کے لیے UDP پورٹ۔
+
+ڈیفالٹ طور پر `4500` استعمال ہوتا ہے۔
+
+اگر `listen_port` کے برابر ہو تو صرف یہی پورٹ استعمال ہوتا ہے، اور کلائنٹس کو پہلے پیغام سے NAT ٹریورسل فریمنگ استعمال کرنا لازمی ہے۔
+
+### tcp_encapsulation
+
+TCP ([RFC 9329](https://datatracker.ietf.org/doc/html/rfc9329)) کے ذریعے بھی کنکشنز قبول کریں۔
+
+### tcp_port
+
+`tcp_encapsulation` کے لیے TCP پورٹ۔
+
+ڈیفالٹ طور پر `4500` استعمال ہوتا ہے۔
+
+### local_id
+
+سرور کی IKE شناخت، فارمیٹ کے لیے IKEv2 کلائنٹ کا [local_id](/configuration/endpoint/ikev2-client/#local_id) دیکھیں۔
+
+ڈیفالٹ طور پر سرٹیفکیٹ کی شناخت استعمال ہوتی ہے۔
+
+سرٹیفکیٹ کے بغیر، وہ مقامی پتہ ڈیفالٹ طور پر استعمال ہوتا ہے جس سے کلائنٹ منسلک ہوتا ہے۔
+
+سرٹیفکیٹ کے ساتھ، اسے سرٹیفکیٹ سے مطابقت رکھنی چاہیے۔
+
+وہ کلائنٹس جو ریموٹ شناخت متعین کرتے ہیں انہیں یہ قدر استعمال کرنا لازمی ہے۔
+
+### certificate
+
+PEM فارمیٹ میں سرور سرٹیفکیٹ چین لائن ایرے۔
+
+### certificate_path
+
+PEM فارمیٹ میں سرور سرٹیفکیٹ چین کا پاتھ۔
+
+### key
+
+PEM فارمیٹ میں سرور نجی کلید لائن ایرے۔
+
+### key_path
+
+PEM فارمیٹ میں سرور نجی کلید کا پاتھ۔
+
+### certificate_provider
+
+ایک اسٹرنگ یا آبجیکٹ۔
+
+اسٹرنگ ہونے پر، مشترکہ [سرٹیفکیٹ فراہم کنندہ](/configuration/shared/certificate-provider/) کا ٹیگ۔
+
+آبجیکٹ ہونے پر، ایک ان لائن سرٹیفکیٹ فراہم کنندہ۔ دستیاب اقسام اور فیلڈز کے لیے [سرٹیفکیٹ فراہم کنندہ](/configuration/shared/certificate-provider/) دیکھیں۔
+
+`certificate`، `certificate_path`، `key` اور `key_path` کے ساتھ متصادم۔
+
+سرٹیفکیٹ کی درخواست کلائنٹ کی جانب سے درخواست کردہ ڈومین نام کی شناخت (اس کا `remote_id`) کو سرور نام کے طور پر استعمال کرتے ہوئے کی جاتی ہے۔
+جب کلائنٹ کوئی شناخت یا غیر ڈومین شناخت کی درخواست نہ کرے تو سرور کا نام خالی ہوتا ہے،
+اس لیے فراہم کنندہ کو اس کے بغیر سرٹیفکیٹ فراہم کرنا لازمی ہے، مثال کے طور پر ACME فراہم کنندہ کا [default_server_name](/configuration/shared/certificate-provider/acme/#default_server_name)۔
+
+### pre_shared_key
+
+اس پری شیئرڈ کلید سے توثیق شدہ کلائنٹس قبول کریں۔
+
+`pre_shared_key`، `users`، `client_certificate` یا `client_certificate_path`، اور `eap_tls` میں سے کم از کم ایک سیٹ ہونا لازمی ہے۔
+
+### users
+
+EAP-MSCHAPv2 صارفین قبول کریں۔
+
+سرور سرٹیفکیٹ درکار ہے۔
+
+### users.address
+
+صارف کے لیے مخصوص، [address](#address) کے اندر IP پریفکسز کی فہرست۔
+
+### client_certificate
+
+کلائنٹ سرٹیفکیٹس کی توثیق کے لیے PEM فارمیٹ میں قابل اعتماد CA سرٹیفکیٹ لائن ایرے۔
+
+IKEv2 سرٹیفکیٹ توثیق سے توثیق شدہ کلائنٹس قبول کریں۔
+
+سرور سرٹیفکیٹ درکار ہے۔
+
+### client_certificate_path
+
+کلائنٹ سرٹیفکیٹس کی توثیق کے لیے PEM فارمیٹ میں قابل اعتماد CA سرٹیفکیٹس کا پاتھ۔
+
+### eap_tls
+
+EAP-TLS سے توثیق شدہ کلائنٹس قبول کریں۔
+
+سرور سرٹیفکیٹ کو اندرونی TLS سرور سرٹیفکیٹ کے طور پر استعمال کیا جاتا ہے۔
+
+EAP-TLS کلائنٹ سرٹیفکیٹس کی توثیق کے لیے، `eap_tls.client_certificate` یا `eap_tls.client_certificate_path` سیٹ کریں۔
+
+#### client_certificate
+
+کلائنٹ سرٹیفکیٹس کی توثیق کے لیے PEM فارمیٹ میں قابل اعتماد CA سرٹیفکیٹ لائن ایرے۔
+
+#### client_certificate_path
+
+کلائنٹ سرٹیفکیٹس کی توثیق کے لیے PEM فارمیٹ میں قابل اعتماد CA سرٹیفکیٹس کا پاتھ۔
+
+### ike_proposals
+
+strongSwan فارمیٹ میں IKE SA تجاویز۔
+
+پرانے پیئرز کے لیے IKE اور ESP تجاویز `sha1` اور `modp1024` کی حمایت کرتی ہیں۔ IKE تجاویز `prfsha1` کی بھی حمایت کرتی ہیں۔ یہ الگورتھم ڈیفالٹ طور پر غیر فعال ہیں۔
+
+`post_quantum` کے ساتھ متصادم۔
+
+### esp_proposals
+
+strongSwan فارمیٹ میں ESP (Child SA) تجاویز۔ ان تجاویز میں کلید کے تبادلے کے طریقے Child SA کی ری کلید کے وقت لاگو ہوتے ہیں۔
+
+### post_quantum
+
+IKE SA ([RFC 9370](https://datatracker.ietf.org/doc/html/rfc9370)) کے لیے اضافی کلید کے تبادلے کے طور پر ML-KEM استعمال کریں۔
+
+| قدر         | رویہ |
+|-------------|----------|
+| `preferred` | ہائبرڈ کلید کے تبادلے کو ترجیح دیں اور کلاسیکی کلید کے تبادلے کی اجازت دیں۔ |
+| `required`  | ہائبرڈ کلید کا تبادلہ لازمی قرار دیں۔ |
+
+ڈیفالٹ طور پر غیر فعال۔ یہ سیٹنگ ESP تجاویز کو تبدیل نہیں کرتی۔
+
+### dpd_interval
+
+پیئر کی جانچ سے پہلے غیر فعال وقفہ۔ ڈیفالٹ طور پر `2m`۔
+
+### ike_lifetime
+
+IKE SA کی زیادہ سے زیادہ عمر۔ ڈیفالٹ طور پر `4h`۔
+
+### child_lifetime
+
+Child SA کی زیادہ سے زیادہ عمر۔ ڈیفالٹ طور پر `2h`۔
+
+### address
+
+**لازمی**
+
+ٹنل نیٹ ورک کے IP پریفکسز کی فہرست۔
+
+پریفکس کا پتہ سرور خود استعمال کرتا ہے، پریفکس کے دیگر پتے کلائنٹس کو تفویض کیے جاتے ہیں۔
+
+### advertise_routes
+
+ٹنل نیٹ ورک کے علاوہ کلائنٹس کو مشتہر کرنے کے لیے IP پریفکسز کی فہرست۔
+
+کلائنٹس سے دیگر مقامات کی طرف جانے والا ٹریفک مسترد کر دیا جاتا ہے۔
+
+ڈیفالٹ طور پر تمام پتے مشتہر کیے جاتے ہیں۔
+
+### dns
+
+کلائنٹس کو پُش کرنے کے لیے DNS سرور پتے۔
+
+### split_dns_domains
+
+کلائنٹس کو پُش کرنے کے لیے اسپلٹ DNS ڈومینز کی فہرست ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598))۔
+
+ان ڈومینز کے تحت نام پُش کیے گئے DNS سرورز کے ساتھ حل کیے جاتے ہیں۔
+
+`dns` درکار ہے۔
+
+### system
+
+سسٹم انٹرفیس استعمال کریں۔
+
+خصوصی اختیارات درکار ہیں اور موجودہ سسٹم انٹرفیسز سے تصادم نہیں ہو سکتا۔
+
+اینڈ پوائنٹ انٹرفیس کے پتے اور MTU کنفیگر کرتا ہے لیکن
+آپریٹنگ سسٹم کے روٹس یا DNS سیٹنگز انسٹال نہیں کرتا۔
+
+غیر فعال ہونے پر sing-box اندرونی نیٹ ورک اسٹیک استعمال کرتا ہے۔
+
+### name
+
+سسٹم انٹرفیس کے لیے کسٹم انٹرفیس نام۔
+
+ڈیفالٹ طور پر خودکار طور پر تیار کردہ `ikev2` انٹرفیس نام استعمال ہوتا ہے۔
+
+### mtu
+
+ٹنل MTU۔
+
+سیٹ ہونے پر، یہ اس صورت میں بھی استعمال ہوتا ہے جب 1500 بائٹ کا راستہ اسے نہ لے جا سکے (مثال کے طور پر جمبو فریم لنکس پر)۔
+
+ڈیفالٹ طور پر سب سے بڑا MTU جو 1500 بائٹ کے راستے میں فٹ ہو استعمال کیا جاتا ہے۔
+
+دونوں صورتوں میں، جب کسی کلائنٹ کے لیے چھوٹا پاتھ MTU دریافت ہو تو اسے صرف اسی کلائنٹ کے لیے کم کیا جاتا ہے۔
+
+## UDP NAT فیلڈز [#udp-nat-fields]
+
+تفصیلات کے لیے [UDP NAT فیلڈز](/configuration/shared/udp-nat/) دیکھیں۔

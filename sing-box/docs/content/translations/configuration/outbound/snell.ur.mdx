@@ -1,0 +1,127 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 4,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "obfs_mode": "",
+  "obfs_host": "",
+
+  ... // ڈائل فیلڈز
+}
+```
+
+### ورژن 6 ساخت [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 6,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "mode": "",
+
+  ... // ڈائل فیلڈز
+}
+```
+
+### فیلڈز [#fields]
+
+#### server
+
+**لازمی**
+
+سرور کا پتہ۔
+
+#### server_port
+
+**لازمی**
+
+سرور کا پورٹ۔
+
+#### version
+
+**لازمی**
+
+Snell پروٹوکول ورژن، `4` یا `6` میں سے کوئی ایک۔
+
+ورژن `4` HTTP اوبفسکیشن (`obfs_mode` / `obfs_host`) کی حمایت کرتا ہے؛ ورژن `6`
+اسے ٹریفک شیپنگ (`mode`) سے تبدیل کرتا ہے اور 12 سے 255 بائٹس کی `psk`
+درکار ہوتی ہے۔
+
+<Callout type="info">
+
+چونکہ ہم جان بوجھ کر Snell v5 کے QUIC پراکسی موڈ کی حمایت نہیں کرتے، اس لیے v5 وائر پروٹوکول
+عملی طور پر v4 جیسا ہی ہے، چنانچہ کوئی علیحدہ v4 سرور یا v5 کلائنٹ فراہم نہیں کیا گیا۔
+
+</Callout>
+
+#### psk
+
+**لازمی**
+
+پری شیئرڈ کلید۔
+
+#### userkey
+
+صارف کلید، ملٹی یوزر سرور سے توثیق کے لیے استعمال ہوتی ہے۔
+
+#### reuse
+
+کنکشن کا دوبارہ استعمال (Snell v2 `CONNECT` کمانڈ) فعال کریں۔
+
+#### network
+
+فعال نیٹ ورک
+
+`tcp` یا `udp` میں سے کوئی ایک۔
+
+ڈیفالٹ طور پر دونوں فعال ہیں۔
+
+#### obfs_mode
+
+**صرف ورژن 4**
+
+HTTP اوبفسکیشن موڈ، `none` یا `http` میں سے کوئی ایک۔
+
+ڈیفالٹ طور پر `none` استعمال ہوتا ہے۔
+
+#### obfs_host
+
+**صرف ورژن 4**
+
+`obfs_mode` `http` ہونے پر بھیجا جانے والا HTTP `Host` ہیڈر۔
+
+ڈیفالٹ طور پر `bing.com` استعمال ہوتا ہے۔
+
+#### mode
+
+**صرف ورژن 6**
+
+ٹریفک شیپنگ موڈ، `default`، `unshaped` یا `unsafe-raw` میں سے کوئی ایک۔
+
+ڈیفالٹ طور پر `default` استعمال ہوتا ہے۔
+
+### ڈائل فیلڈز [#dial-fields]
+
+تفصیلات کے لیے [ڈائل فیلڈز](/configuration/shared/dial/) دیکھیں۔

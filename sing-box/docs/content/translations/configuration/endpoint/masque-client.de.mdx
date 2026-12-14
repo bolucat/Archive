@@ -1,0 +1,175 @@
+---
+title: MASQUE-Client
+---
+
+<Callout type="info" title="Seit sing-box 1.15.0" />
+
+Der `masque-client`-Endpunkt ist ein Client für IP-Proxying über HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## Struktur [#structure]
+
+```json
+{
+  "type": "masque-client",
+  "tag": "masque-client",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "",
+  "password": "",
+  "protocol": "connect-ip",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "http2_connect_mode": "extended",
+  "capsule_include_context_id": true,
+  "tls": {},
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+  "on_demand": false,
+
+  ... // HTTP2-Felder / QUIC-Felder
+  ... // UDP-NAT-Felder
+  ... // Dial-Felder
+}
+```
+
+<Callout type="info">
+
+Die JSON-Array-Klammern [] können weggelassen werden, wenn der Inhalt nur ein Element enthält
+
+</Callout>
+
+## Felder [#fields]
+
+### server
+
+**Erforderlich**
+
+Die Serveradresse.
+
+### server_port
+
+**Erforderlich**
+
+Der Serverport.
+
+### username
+
+Benutzername für die Basic-Autorisierung.
+
+### password
+
+Passwort für die Basic-Autorisierung.
+
+### protocol
+
+Protokoll-Token, das im HTTP/1.1-Header `Upgrade` oder im Pseudo-Header `:protocol` von Extended CONNECT unter HTTP/2 und HTTP/3 gesendet wird.
+
+Standardmäßig `connect-ip`.
+
+### path
+
+URI-Vorlagenpfad der IP-Proxying-Ressource; kann die Variablen `target` und `ipproto` enthalten.
+
+Standardmäßig wird `/.well-known/masque/ip/{target}/{ipproto}/` verwendet.
+
+### headers
+
+Zusätzliche Header der HTTP-Anfrage.
+
+### version
+
+HTTP-Version.
+
+Verfügbare Werte: `1`, `2`, `3`.
+
+Standardmäßig wird `3` verwendet.
+
+Bei `2` werden die [QUIC-Felder](#quic-fields) durch die [HTTP2-Felder](#http2-fields) ersetzt.
+
+### disable_version_fallback
+
+Deaktiviert den automatischen Fallback auf eine niedrigere HTTP-Version.
+
+### http2_connect_mode
+
+Wählt das Format der CONNECT-Anfrage für HTTP/2, einschließlich des Fallbacks von HTTP/3.
+
+- `extended` (Standard) verwendet Extended CONNECT mit [protocol](#protocol) und [path](#path).
+- `plain` sendet eine normale CONNECT-Anfrage an Host und Port. Dabei werden `:protocol`, `:scheme` und `:path` weggelassen, und der Header `Capsule-Protocol` wird nicht hinzugefügt. Verwende [headers](#headers) für alle vom Server benötigten Header.
+
+### capsule_include_context_id
+
+Fügt vor jedem IP-Paket in DATAGRAM-Kapseln die Context ID 0 ein. Standardmäßig aktiviert.
+
+Deaktiviere diese Option für Server, die rohe IP-Pakete in DATAGRAM-Kapseln senden und empfangen.
+Native HTTP/3-Datagramme enthalten immer die Context ID.
+
+### tls
+
+TLS-Konfiguration, siehe [TLS](/configuration/shared/tls/#outbound).
+
+Für HTTP/3 erforderlich.
+
+### address
+
+Statische lokale Tunneladressen in CIDR-Notation, zum Beispiel `192.0.2.2/32` und `2001:db8::2/128`.
+
+Wenn leer, fordert der Client Adressen vom Server an.
+Wenn konfiguriert, verwendet der Client diese Adressen bei jeder Verbindung und ignoriert Adresszuweisungen des Servers.
+Der Client akzeptiert zusätzlich zu [advertise_routes](#advertise_routes) Pakete, die an diese Präfixe gerichtet sind.
+
+### advertise_routes
+
+Liste der IP-Präfixe, die dem Server angekündigt werden.
+
+Der Server leitet Datenverkehr für diese Präfixe an diesen Endpunkt, wo er als eingehender Datenverkehr behandelt wird.
+
+### system
+
+Verwendet eine Systemschnittstelle.
+
+Erfordert Privilegien und darf nicht mit vorhandenen Systemschnittstellen kollidieren.
+
+Wenn deaktiviert, verwendet sing-box den internen Netzwerkstack.
+
+### name
+
+Benutzerdefinierter Schnittstellenname für die Systemschnittstelle.
+
+Standardmäßig wird ein automatisch generierter `masque`-Schnittstellenname verwendet.
+
+### mtu
+
+Tunnel-MTU.
+
+Standardmäßig wird `1280` verwendet.
+
+### on_demand
+
+Erlaubt, dass der Endpunkt bei Bedarf getrennt wird.
+
+## HTTP2-Felder [#http2-fields]
+
+Wenn `version` den Wert `2` hat.
+
+Details findest du unter [HTTP2-Felder](/configuration/shared/http2/).
+
+## QUIC-Felder [#quic-fields]
+
+Wenn `version` den Wert `3` hat (Standard).
+
+Details findest du unter [QUIC-Felder](/configuration/shared/quic/).
+
+## UDP-NAT-Felder [#udp-nat-fields]
+
+Details findest du unter [UDP-NAT-Felder](/configuration/shared/udp-nat/).
+
+## Dial-Felder [#dial-fields]
+
+Details findest du unter [Dial-Felder](/configuration/shared/dial/).

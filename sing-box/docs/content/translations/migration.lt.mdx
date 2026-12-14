@@ -1,0 +1,1686 @@
+---
+title: Perkėlimas
+---
+
+## 1.15.0
+
+### TUN steko perkėlimas [#migrate-tun-stack]
+
+Nuo 1.15.0 sing-tun naudoja savo TCP/IP steką, pasižymintį reikšmingais patobulinimais, palyginti su visais ankstesniais
+sprendimais, didžiausio našumo, energijos vartojimo efektyvumo ir atminties naudojimo srityse.
+Norėdami jį naudoti, pašalinkite `stack` parinktį.
+
+`stack` parinktis pripažinta nebenaudotina sing-box 1.15.0 versijoje ir bus pašalinta sing-box 1.17.0 versijoje.
+
+`with_gvisor` [kompiliavimo žymė](/installation/build-from-source/#build-tags) pagal numatytuosius nustatymus nebeįtraukiama;
+sukonfigūravus `gvisor` arba `mixed` be jos, parodomas įspėjimas apie nenaudotiną funkciją ir grįžtama prie paties sing-tun TCP/IP steko.
+
+<Tabs items={["Nebenaudotina", "Perkelta"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"],
+      "stack": "system"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Perkelta">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.14.0
+
+### Savarankiško macOS kliento duomenų perkėlimas [#migrate-the-macos-standalone-client-data]
+
+„Apple” platformų klientai buvo perkelti į naują „Apple” kūrėjo paskyrą, todėl savarankiškas macOS klientas
+yra nauja programa, ir profiliai bei nustatymai nėra paveldimi automatiškai.
+
+Prieš paleidžiant sing-box 1.14.0-rc.2 ar naujesnę versiją, juos galima perkelti šiomis komandomis:
+
+```bash
+mv ~/Library/Group\ Containers/287TTNZF8L.io.nekohasekai.sfavt \
+  ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+```
+
+Jei jau perkėlėte naudodami ankstesnę šios komandos versiją ir paleidžiant pasirodo
+leidimo užklausa, įvykdykite šias komandas ir iš naujo paleiskite programą:
+
+```bash
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+tccutil reset All io.nekohasekai.sfamt.standalone
+```
+
+### Įterptojo ACME perkėlimas į sertifikatų teikėją [#migrate-inline-acme-to-certificate-provider]
+
+Įterptosios ACME parinktys TLS konfigūracijoje yra nebenaudotinos ir gali būti pakeistos sertifikatų teikėjais.
+
+Daugumą `tls.acme` laukų galima nepakeistus perkelti į ACME sertifikatų teikėją.
+Apie sing-box 1.14.0 versijoje naujai pridėtus laukus žr. [ACME](/configuration/shared/certificate-provider/acme/).
+
+<Callout type="info" title="Nuorodos">
+
+[TLS](/configuration/shared/tls/#certificate_provider) /
+[Sertifikatų teikėjas](/configuration/shared/certificate-provider/)
+
+</Callout>
+
+<Tabs items={["Nebenaudotina", "Įterptasis", "Bendrinamas"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "acme": {
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Įterptasis">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": {
+          "type": "acme",
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Bendrinamas">
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "acme",
+      "tag": "my-cert",
+      "domain": ["example.com"],
+      "email": "admin@example.com"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": "my-cert"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+### Adresų filtrų laukų perkėlimas į atsakymų atitikimą [#migrate-address-filter-fields-to-response-matching]
+
+Senieji adresų filtrų laukai (`ip_cidr`, `ip_is_private` be `match_response`) DNS taisyklėse yra nebenaudotini,
+kartu su senuoju `rule_set_ip_cidr_accept_empty` DNS taisyklės elementu. DNS taisyklė, nurodanti taisyklių rinkinį,
+kuriame yra tik `ip_cidr` elementai (pvz., GeoIP taisyklių rinkinį), be `match_response` taip pat atmetama
+paleidžiant, kai DNS taisyklėse naudojamos sing-box 1.14.0 pridėtos funkcijos, tokios kaip `evaluate`, `match_response`
+arba `ip_version`.
+
+sing-box 1.14.0 versijoje naudokite veiksmą [`evaluate`](/configuration/dns/rule_action/#evaluate)
+DNS atsakymui gauti, tada aiškiai tikrinkite atitikimą su `match_response`.
+
+<Callout type="info" title="Nuorodos">
+
+[DNS taisyklė](/configuration/dns/rule/) /
+[DNS taisyklės veiksmas](/configuration/dns/rule_action/#evaluate)
+
+</Callout>
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "action": "evaluate",
+        "server": "remote"
+      },
+      {
+        "match_response": true,
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Nepriklausomo DNS podėlio perkėlimas [#migrate-independent-dns-cache]
+
+`independent_cache` nebenaudotinas, pašalinkite šį lauką.
+
+<Callout type="info" title="Nuorodos">
+
+[DNS](/configuration/dns/)
+
+</Callout>
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "dns": {
+    "independent_cache": true
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "dns": {}
+}
+```
+
+</Tab>
+</Tabs>
+
+### store_rdrc perkėlimas [#migrate-store_rdrc]
+
+`store_rdrc` nebenaudotinas ir gali būti pakeistas `store_dns`,
+kuris išsaugo visą DNS podėlį podėlio faile.
+
+<Callout type="info" title="Nuorodos">
+
+[Podėlio failas](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_dns": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### ip_version ir query_type veikimo pakeitimai DNS taisyklėse [#ip_version-and-query_type-behavior-changes-in-dns-rules]
+
+sing-box 1.14.0 versijoje
+[`ip_version`](/configuration/dns/rule/#ip_version) ir
+[`query_type`](/configuration/dns/rule/#query_type) veikimas DNS taisyklėse, kartu su
+[`query_type`](/configuration/rule-set/headless-rule/#query_type) nurodytuose
+taisyklių rinkiniuose, pasikeičia dviem būdais.
+
+Pirma, šie laukai dabar taip pat veikia, kai DNS taisyklė atitinka vykdant
+vidinį domeno skyrimą, kuris nėra nukreiptas į konkretų DNS serverį, pvz.,
+maršrutizavimo taisyklės veiksme [`resolve`](/configuration/route/rule_action/#resolve)
+be nustatyto `server`.
+
+Antra, `ip_version` arba `query_type` nustatymas DNS taisyklėje arba nuoroda į
+taisyklių rinkinį su `query_type` toje pačioje DNS konfigūracijoje nebesuderinama
+su Senaisiais adresų filtrų laukais DNS taisyklėse, senąja `strategy` DNS taisyklės
+veiksmo parinktimi arba senuoju `rule_set_ip_cidr_accept_empty` DNS taisyklės elementu.
+Tokia konfigūracija bus atmesta paleidžiant. Norėdami derinti šiuos laukus su adresų
+filtravimu, pereikite prie atsakymų atitikimo naudodami veiksmą
+[`evaluate`](/configuration/dns/rule_action/#evaluate) ir
+[`match_response`](/configuration/dns/rule/#match_response); žr.
+[Adresų filtrų laukų perkėlimas į atsakymų atitikimą](#migrate-address-filter-fields-to-response-matching).
+
+<Callout type="info" title="Nuorodos">
+
+[DNS taisyklė](/configuration/dns/rule/) /
+[Taisyklė be antraštės](/configuration/rule-set/headless-rule/) /
+[Maršrutizavimo taisyklės veiksmas](/configuration/route/rule_action/#resolve)
+
+</Callout>
+
+## 1.12.0
+
+### Perkėlimas į naujus DNS serverių formatus [#migrate-to-new-dns-server-formats]
+
+DNS serveriai pertvarkyti siekiant geresnio našumo ir mastelio keitimo.
+
+<Callout type="info" title="Nuorodos">
+
+[DNS serveris](/configuration/dns/server/) /
+[Senasis DNS serveris](/configuration/dns/server/legacy/)
+
+</Callout>
+
+<Tabs items={["Vietinis", "TCP", "UDP", "TLS", "HTTPS", "QUIC", "HTTP3", "DHCP", "FakeIP", "RCode", "Serveriai su domeno adresu", "Serveriai su strategija", "Serveriai su kliento potinkliu"]}>
+<Tab value="Vietinis">
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TCP">
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tcp://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tcp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="UDP">
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TLS">
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tls://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTPS">
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="QUIC">
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "quic://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "quic",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTP3">
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "h3://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DHCP">
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "dhcp://auto"
+      },
+      {
+        "address": "dhcp://en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+      },
+      {
+        "type": "dhcp",
+        "interface": "en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="FakeIP">
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "address": "fakeip",
+        "tag": "fakeip"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ],
+    "fakeip": {
+      "enabled": true,
+      "inet4_range": "198.18.0.0/15",
+      "inet6_range": "2001:2::/48"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "fakeip",
+        "tag": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="RCode">
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "rcode://refused"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "domain": [
+          "example.com"
+        ],
+        // kitos taisyklės
+
+        "action": "predefined",
+        "rcode": "REFUSED"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Serveriai su domeno adresu">
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://dns.google/dns-query",
+        "address_resolver": "google"
+      },
+      {
+        "tag": "google",
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "dns.google",
+        "domain_resolver": "google"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Serveriai su strategija">
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1",
+        "strategy": "ipv4_only"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "strategy": "ipv4_only"
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Serveriai su kliento potinkliu">
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### Išeinančiųjų DNS taisyklių elementų perkėlimas į domenų skyriklį [#migrate-outbound-dns-rule-items-to-domain-resolver]
+
+Senosios išeinančiųjų ryšių DNS taisyklės yra nebenaudotinos ir gali būti pakeistos naujomis domenų skyriklio parinktimis.
+
+<Callout type="info" title="Nuorodos">
+
+[DNS taisyklė](/configuration/dns/rule/#outbound) /
+[Dial laukai](/configuration/shared/dial/#domain_resolver) /
+[Maršrutizavimas](/configuration/route/#default_domain_resolver)
+
+</Callout>
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local",
+        "tag": "local"
+      }
+    ],
+    "rules": [
+      {
+        "outbound": "any",
+        "server": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "rewrite_ttl": 60,
+        "client_subnet": "1.1.1.1"
+      },
+      // arba "domain_resolver": "local",
+    }
+  ],
+
+  // arba
+
+  "route": {
+    "default_domain_resolver": {
+      "server": "local",
+      "rewrite_ttl": 60,
+      "client_subnet": "1.1.1.1"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Išeinančiojo ryšio domain_strategy parinkties perkėlimas į domenų skyriklį [#migrate-outbound-domain-strategy-option-to-domain-resolver]
+
+<Callout type="info" title="Nuorodos">
+
+[Dial laukai](/configuration/shared/dial/#domain_strategy)
+
+</Callout>
+
+Parinktis `domain_strategy` Dial laukuose pripažinta nebenaudotina ir gali būti pakeista naująja domenų skyriklio parinktimi.
+
+Atkreipkite dėmesį, kad kadangi kai kurie nauji sing-box 1.12 DNS serveriai naudoja Dial laukus,
+kai kurie žmonės klaidingai mano, kad `domain_strategy` yra ta pati funkcija kaip senuosiuose DNS serveriuose.
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_strategy": "prefer_ipv4",
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+ {
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "strategy": "prefer_ipv4"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.11.0
+
+### Senųjų specialių išeinančiųjų ryšių perkėlimas į taisyklių veiksmus [#migrate-legacy-special-outbounds-to-rule-actions]
+
+Senieji specialūs išeinantieji ryšiai yra nebenaudotini ir gali būti pakeisti taisyklių veiksmais.
+
+<Callout type="info" title="Nuorodos">
+
+[Taisyklės veiksmas](/configuration/route/rule_action/) / 
+[Block](/configuration/outbound/block/) / 
+[DNS](/configuration/outbound/dns/)
+
+</Callout>
+
+<Tabs items={["Block", "DNS"]}>
+<Tab value="Block">
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "block",
+      "tag": "block"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "outbound": "block"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "action": "reject"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DNS">
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "inbound": [
+    {
+      ...,
+
+      "sniff": true
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "dns",
+      "type": "dns"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "protocol": "dns",
+        "outbound": "dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### Senųjų įeinančiųjų ryšių laukų perkėlimas į taisyklių veiksmus [#migrate-legacy-inbound-fields-to-rule-actions]
+
+Įeinančiųjų ryšių laukai yra nebenaudotini ir gali būti pakeisti taisyklių veiksmais.
+
+<Callout type="info" title="Nuorodos">
+
+[Listen laukai](/configuration/shared/listen/) /
+[Taisyklė](/configuration/route/rule/) / 
+[Taisyklės veiksmas](/configuration/route/rule_action/) / 
+[DNS taisyklė](/configuration/dns/rule/) / 
+[DNS taisyklės veiksmas](/configuration/dns/rule_action/)
+
+</Callout>
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "sniff": true,
+      "sniff_timeout": "1s",
+      "domain_strategy": "prefer_ipv4"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "in"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": "in",
+        "action": "resolve",
+        "strategy": "prefer_ipv4"
+      },
+      {
+        "inbound": "in",
+        "action": "sniff",
+        "timeout": "1s"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Paskirties perrašymo laukų perkėlimas į route-options [#migrate-destination-override-fields-to-route-options]
+
+Paskirties perrašymo laukai `direct` išeinančiajame ryšyje yra nebenaudotini ir gali būti pakeisti `route-options`.
+
+<Callout type="info" title="Nuorodos">
+
+[Taisyklės veiksmas](/configuration/route/rule_action/) /
+[Direct](/configuration/outbound/direct/)
+
+</Callout>
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "override_address": "1.1.1.1",
+      "override_port": 443
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "route-options", // arba route
+        "override_address": "1.1.1.1",
+        "override_port": 443
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### WireGuard išeinančiojo ryšio perkėlimas į galinį tašką [#migrate-wireguard-outbound-to-endpoint]
+
+WireGuard išeinantysis ryšys yra nebenaudotinas ir gali būti pakeistas galiniu tašku.
+
+<Callout type="info" title="Nuorodos">
+
+[Galinis taškas](/configuration/endpoint/) /
+[WireGuard galinis taškas](/configuration/endpoint/wireguard/) /
+[WireGuard išeinantysis ryšys](/configuration/outbound/wireguard/)
+
+</Callout>
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "wireguard",
+      "tag": "wg-out",
+
+      "server": "127.0.0.1",
+      "server_port": 10001,
+      "system_interface": true,
+      "gso": true,
+      "interface_name": "wg0",
+      "local_address": [
+        "10.0.0.1/32"
+      ],
+      "private_key": "<private_key>",
+      "peer_public_key": "<peer_public_key>",
+      "pre_shared_key": "<pre_shared_key>",
+      "reserved": [0, 0, 0],
+      "mtu": 1408
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "wireguard",
+      "tag": "wg-ep",
+      "system": true,
+      "name": "wg0",
+      "mtu": 1408,
+      "address": [
+        "10.0.0.2/32"
+      ],
+      "private_key": "<private_key>",
+      "listen_port": 10000,
+      "peers": [
+        {
+          "address": "127.0.0.1",
+          "port": 10001,
+          "public_key": "<peer_public_key>",
+          "pre_shared_key": "<pre_shared_key>",
+          "allowed_ips": [
+            "0.0.0.0/0"
+          ],
+          "persistent_keepalive_interval": 30,
+          "reserved": [0, 0, 0]
+        }
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.10.0
+
+### Sujungti TUN adresų laukai [#tun-address-fields-are-merged]
+
+`inet4_address` ir `inet6_address` sujungti į `address`,
+`inet4_route_address` ir `inet6_route_address` sujungti į `route_address`,
+`inet4_route_exclude_address` ir `inet6_route_exclude_address` sujungti į `route_exclude_address`.
+
+<Callout type="info" title="Nuorodos">
+
+[TUN](/configuration/inbound/tun/)
+
+</Callout>
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "inet4_address": "172.19.0.1/30",
+      "inet6_address": "fdfe:dcba:9876::1/126",
+      "inet4_route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1"
+      ],
+      "inet6_route_address": [
+        "::/1",
+        "8000::/1"
+      ],
+      "inet4_route_exclude_address": [
+        "192.168.0.0/16"
+      ],
+      "inet6_route_exclude_address": [
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1",
+        "::/1",
+        "8000::/1"
+      ],
+      "route_exclude_address": [
+        "192.168.0.0/16",
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.9.5
+
+### Bundle Identifier atnaujinimai „Apple” platformų klientuose [#bundle-identifier-updates-in-apple-platform-clients]
+
+Dėl problemų su mūsų senąja „Apple” kūrėjo paskyra
+galėjome tik pakeisti Bundle Identifier, kad vėl įkeltume sing-box programas,
+o tai reiškia, kad duomenys nebus automatiškai paveldėti.
+
+iOS sistemoje turite patys sukurti senų duomenų atsarginę kopiją (jei dar turite prieigą);  
+tvOS sistemoje turite iš naujo importuoti profilius iš iPhone ar iPad arba sukurti juos rankiniu būdu;  
+macOS sistemoje galite perkelti duomenų aplanką naudodami šią komandą:
+
+```bash
+cd ~/Library/Group\ Containers && \ 
+  mv group.io.nekohasekai.sfa group.io.nekohasekai.sfavt
+```
+
+## 1.9.0
+
+### `domain_suffix` veikimo atnaujinimas [#domain_suffix-behavior-update]
+
+Prieš sing-box 1.9.0 `domain_suffix` atitiko pažodines galūnes.
+
+sing-box 1.9.0 pakeičia `domain_suffix` veikimą: jei taisyklės reikšmė prasideda `.`,
+veikimas nesikeičia, kitu atveju atitinka `(domain|.+\.domain)`.
+
+### `process_path` formato atnaujinimas Windows sistemoje [#process_path-format-update-on-windows]
+
+sing-box `process_path` taisyklė paveldėta iš Clash;
+pradinis kodas naudojo vietinės sistemos kelio formatą (pvz., `\Device\HarddiskVolume1\folder\program.exe`),
+tačiau kai įrenginyje yra keli diskai, HarddiskVolume serijos numeris nėra stabilus.
+
+sing-box 1.9.0 priverčia QueryFullProcessImageNameW išvesti Win32 kelią (pvz., `C:\folder\program.exe`),
+o tai pažeis esamus `process_path` naudojimo atvejus Windows sistemoje.
+
+## 1.8.0
+
+### Podėlio failo perkėlimas iš Clash API į atskiras parinktis [#migrate-cache-file-from-clash-api-to-independent-options]
+
+<Callout type="info" title="Nuorodos">
+
+[Clash API](/configuration/experimental/clash-api/) / 
+[Podėlio failas](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "experimental": {
+    "clash_api": {
+      "cache_file": "cache.db", // numatytoji reikšmė
+      "cahce_id": "my_profile2",
+      "store_mode": true,
+      "store_selected": true,
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "experimental"  : {
+    "cache_file": {
+      "enabled": true,
+      "path": "cache.db", // numatytoji reikšmė
+      "cache_id": "my_profile2",
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### GeoIP perkėlimas į taisyklių rinkinius [#migrate-geoip-to-rule-sets]
+
+<Callout type="info" title="Nuorodos">
+
+[GeoIP](/configuration/route/geoip/) / 
+[Maršrutizavimas](/configuration/route/) / 
+[Maršrutizavimo taisyklė](/configuration/route/rule/) / 
+[DNS taisyklė](/configuration/dns/rule/) / 
+[Taisyklių rinkinys](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+`sing-box geoip` komandos gali padėti konvertuoti pasirinktinį GeoIP į taisyklių rinkinius.
+
+</Callout>
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geoip": "private",
+        "outbound": "direct"
+      },
+      {
+        "geoip": "cn",
+        "outbound": "direct"
+      },
+      {
+        "source_geoip": "cn",
+        "outbound": "block"
+      }
+    ],
+    "geoip": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-cn",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-us",
+        "rule_set_ipcidr_match_source": true,
+        "outbound": "block"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geoip-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs",
+        "download_detour": "proxy"
+      },
+      {
+        "tag": "geoip-us",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-us.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // būtina taisyklių rinkinių podėliui išsaugoti
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Geosite perkėlimas į taisyklių rinkinius [#migrate-geosite-to-rule-sets]
+
+<Callout type="info" title="Nuorodos">
+
+[Geosite](/configuration/route/geosite/) / 
+[Maršrutizavimas](/configuration/route/) / 
+[Maršrutizavimo taisyklė](/configuration/route/rule/) / 
+[DNS taisyklė](/configuration/dns/rule/) / 
+[Taisyklių rinkinys](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+`sing-box geosite` komandos gali padėti konvertuoti pasirinktinį Geosite į taisyklių rinkinius.
+
+</Callout>
+
+<Tabs items={["Nebenaudotina", "Nauja"]}>
+<Tab value="Nebenaudotina">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geosite": "cn",
+        "outbound": "direct"
+      }
+    ],
+    "geosite": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Nauja">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "rule_set": "geosite-cn",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geosite-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // būtina taisyklių rinkinių podėliui išsaugoti
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>

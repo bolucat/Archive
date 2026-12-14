@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+Outbound `socks` adalah klien SOCKS4/SOCKS4a/SOCKS5.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // Field Dial
+}
+```
+
+### Field [#fields]
+
+#### server
+
+**Wajib**
+
+Alamat server.
+
+#### server_port
+
+**Wajib**
+
+Port server.
+
+#### version
+
+Versi SOCKS, salah satu dari `4`, `4a`, atau `5`.
+
+SOCKS5 digunakan secara default.
+
+#### username
+
+Nama pengguna SOCKS.
+
+#### password
+
+Kata sandi SOCKS5.
+
+#### network
+
+Jaringan yang diaktifkan.
+
+Salah satu dari `tcp` atau `udp`.
+
+Keduanya diaktifkan secara default.
+
+#### udp_over_tcp
+
+Pengaturan protokol UDP over TCP.
+
+Lihat [UDP Over TCP](/configuration/shared/udp-over-tcp/) untuk detailnya.
+
+### Field Dial [#dial-fields]
+
+Lihat [Field Dial](/configuration/shared/dial/) untuk detailnya.

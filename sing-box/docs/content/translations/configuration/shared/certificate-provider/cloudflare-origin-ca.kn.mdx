@@ -1,0 +1,80 @@
+---
+title: Cloudflare Origin CA
+---
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "cloudflare-origin-ca",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "api_token": "",
+  "origin_ca_key": "",
+  "request_type": "",
+  "requested_validity": 0,
+  "http_client": "" // ಅಥವಾ {}
+}
+```
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### domain
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಪ್ರಮಾಣಪತ್ರದಲ್ಲಿ ಸೇರಿಸಲು ಡೊಮೇನ್ ಹೆಸರುಗಳು ಅಥವಾ ವೈಲ್ಡ್‌ಕಾರ್ಡ್ ಡೊಮೇನ್ ಹೆಸರುಗಳ ಪಟ್ಟಿ.
+
+#### data_directory
+
+ವಿತರಿಸಲಾದ ಪ್ರಮಾಣಪತ್ರ, ಖಾಸಗಿ ಕೀ ಮತ್ತು ಮೆಟಾಡೇಟಾವನ್ನು ಸಂಗ್ರಹಿಸಲು ಬಳಸುವ ರೂಟ್ ಡೈರೆಕ್ಟರಿ.
+
+ಖಾಲಿಯಾಗಿದ್ದರೆ, sing-box ACME ಪ್ರಮಾಣಪತ್ರ ಪೂರೈಕೆದಾರರಂತೆಯೇ ಡೀಫಾಲ್ಟ್ ಡೇಟಾ ಡೈರೆಕ್ಟರಿಯನ್ನು ಬಳಸುತ್ತದೆ:
+`$XDG_DATA_HOME/certmagic` ಅಥವಾ `$HOME/.local/share/certmagic`.
+
+#### api_token
+
+ಪ್ರಮಾಣಪತ್ರವನ್ನು ರಚಿಸಲು ಬಳಸುವ Cloudflare API ಟೋಕನ್.
+
+[Cloudflare Dashboard > My Profile > API Tokens](https://dash.cloudflare.com/profile/api-tokens) ನಲ್ಲಿ ಪಡೆಯಿರಿ ಅಥವಾ ರಚಿಸಿ.
+
+`Zone / SSL and Certificates / Edit` ಅನುಮತಿ ಅಗತ್ಯವಿದೆ.
+
+`origin_ca_key` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+#### origin_ca_key
+
+Cloudflare Origin CA ಕೀ.
+
+[Cloudflare Dashboard > My Profile > API Tokens > API Keys > Origin CA Key](https://dash.cloudflare.com/profile/api-tokens) ನಲ್ಲಿ ಪಡೆಯಿರಿ.
+
+`api_token` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+#### request_type
+
+Cloudflare ನಿಂದ ವಿನಂತಿಸಲು ಸಹಿ ಪ್ರಕಾರ.
+
+| ಮೌಲ್ಯ | ಪ್ರಕಾರ |
+|---|---|
+| `origin-rsa` | RSA |
+| `origin-ecc` | ECDSA P-256 |
+
+ಖಾಲಿಯಾಗಿದ್ದರೆ `origin-rsa` ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### requested_validity
+
+ವಿನಂತಿಸಿದ ಪ್ರಮಾಣಪತ್ರದ ಮಾನ್ಯತೆ ದಿನಗಳಲ್ಲಿ.
+
+ಲಭ್ಯವಿರುವ ಮೌಲ್ಯಗಳು: `7`, `30`, `90`, `365`, `730`, `1095`, `5475`.
+
+ಖಾಲಿಯಾಗಿದ್ದರೆ `5475` ದಿನಗಳು (15 ವರ್ಷಗಳು) ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### http_client
+
+ಎಲ್ಲಾ ಪೂರೈಕೆದಾರ HTTP ವಿನಂತಿಗಳಿಗಾಗಿ HTTP ಕ್ಲೈಂಟ್.
+
+ವಿವರಗಳಿಗಾಗಿ [HTTP ಕ್ಲೈಂಟ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/http-client/) ನೋಡಿ.

@@ -1,0 +1,80 @@
+---
+title: Cloudflare Origin CA
+---
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "type": "cloudflare-origin-ca",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "api_token": "",
+  "origin_ca_key": "",
+  "request_type": "",
+  "requested_validity": 0,
+  "http_client": "" // ਜਾਂ {}
+}
+```
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### domain
+
+**ਲੋੜੀਂਦਾ**
+
+ਸਰਟੀਫ਼ਿਕੇਟ ਵਿੱਚ ਸ਼ਾਮਲ ਕਰਨ ਲਈ ਡੋਮੇਨ ਨਾਮਾਂ ਜਾਂ ਵਾਈਲਡਕਾਰਡ ਡੋਮੇਨ ਨਾਮਾਂ ਦੀ ਸੂਚੀ।
+
+#### data_directory
+
+ਜਾਰੀ ਕੀਤੇ ਸਰਟੀਫ਼ਿਕੇਟ, ਪ੍ਰਾਈਵੇਟ ਕੁੰਜੀ ਅਤੇ ਮੈਟਾਡੇਟਾ ਨੂੰ ਸਟੋਰ ਕਰਨ ਲਈ ਵਰਤੀ ਜਾਣ ਵਾਲੀ ਰੂਟ ਡਾਇਰੈਕਟਰੀ।
+
+ਜੇ ਖਾਲੀ ਹੋਵੇ, ਤਾਂ sing-box ACME ਸਰਟੀਫ਼ਿਕੇਟ ਪ੍ਰਦਾਤਾ ਵਾਲੀ ਹੀ ਡਿਫ਼ੌਲਟ ਡੇਟਾ ਡਾਇਰੈਕਟਰੀ ਵਰਤਦਾ ਹੈ:
+`$XDG_DATA_HOME/certmagic` ਜਾਂ `$HOME/.local/share/certmagic`।
+
+#### api_token
+
+ਸਰਟੀਫ਼ਿਕੇਟ ਬਣਾਉਣ ਲਈ ਵਰਤਿਆ ਜਾਣ ਵਾਲਾ Cloudflare API ਟੋਕਨ।
+
+[Cloudflare Dashboard > My Profile > API Tokens](https://dash.cloudflare.com/profile/api-tokens) ਵਿੱਚ ਪ੍ਰਾਪਤ ਕਰੋ ਜਾਂ ਬਣਾਓ।
+
+`Zone / SSL and Certificates / Edit` ਇਜਾਜ਼ਤ ਲੋੜੀਂਦੀ ਹੈ।
+
+`origin_ca_key` ਨਾਲ ਟਕਰਾਅ।
+
+#### origin_ca_key
+
+Cloudflare Origin CA ਕੁੰਜੀ।
+
+[Cloudflare Dashboard > My Profile > API Tokens > API Keys > Origin CA Key](https://dash.cloudflare.com/profile/api-tokens) ਵਿੱਚ ਪ੍ਰਾਪਤ ਕਰੋ।
+
+`api_token` ਨਾਲ ਟਕਰਾਅ।
+
+#### request_type
+
+Cloudflare ਤੋਂ ਬੇਨਤੀ ਕਰਨ ਲਈ ਹਸਤਾਖਰ ਕਿਸਮ।
+
+| ਮੁੱਲ                 | ਕਿਸਮ        |
+|----------------------|-------------|
+| `origin-rsa`         | RSA         |
+| `origin-ecc`         | ECDSA P-256 |
+
+ਜੇ ਖਾਲੀ ਹੋਵੇ ਤਾਂ `origin-rsa` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+#### requested_validity
+
+ਬੇਨਤੀ ਕੀਤੀ ਸਰਟੀਫ਼ਿਕੇਟ ਵੈਧਤਾ ਦਿਨਾਂ ਵਿੱਚ।
+
+ਉਪਲਬਧ ਮੁੱਲ: `7`, `30`, `90`, `365`, `730`, `1095`, `5475`।
+
+ਜੇ ਖਾਲੀ ਹੋਵੇ ਤਾਂ `5475` ਦਿਨ (15 ਸਾਲ) ਵਰਤੇ ਜਾਂਦੇ ਹਨ।
+
+#### http_client
+
+ਸਾਰੀਆਂ ਪ੍ਰਦਾਤਾ HTTP ਬੇਨਤੀਆਂ ਲਈ HTTP ਕਲਾਇੰਟ।
+
+ਵੇਰਵਿਆਂ ਲਈ [HTTP ਕਲਾਇੰਟ ਫ਼ੀਲਡ](/configuration/shared/http-client/) ਦੇਖੋ।

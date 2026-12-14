@@ -1,0 +1,44 @@
+---
+title: Selector
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "selector",
+  "tag": "select",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "default": "proxy-c",
+  "interrupt_exist_connections": false
+}
+```
+
+<Callout type="info">
+
+Saat ini selector hanya dapat dikendalikan melalui [Clash API](/configuration/experimental/clash-api/).
+
+</Callout>
+
+### Field [#fields]
+
+#### outbounds
+
+**Wajib**
+
+Daftar tag outbound untuk dipilih.
+
+#### default
+
+Tag outbound default. Outbound pertama akan digunakan jika kosong.
+
+#### interrupt_exist_connections
+
+Memutus koneksi yang sudah ada ketika outbound yang dipilih berubah.
+
+Hanya koneksi inbound yang terpengaruh oleh pengaturan ini; koneksi internal akan selalu diputus.

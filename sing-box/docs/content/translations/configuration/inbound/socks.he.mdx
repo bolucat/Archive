@@ -1,0 +1,35 @@
+---
+title: SOCKS
+---
+
+ה-Inbound מסוג `socks` הוא שרת socks4, ‏socks4a ו-socks5.
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-in",
+
+  ... // שדות האזנה
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ]
+}
+```
+
+### שדות האזנה [#listen-fields]
+
+לפרטים ראו [שדות האזנה](/configuration/shared/listen/).
+
+### שדות [#fields]
+
+#### users
+
+משתמשי SOCKS.
+
+אם ריק, אין צורך באימות.

@@ -1,0 +1,344 @@
+---
+title: قانون بدون سرآیند
+---
+
+<Callout type="info" title="تغییرات در sing-box 1.14.0">
+
+- ➕ [package_name_regex](#package_name_regex)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.13.0">
+
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.11.0">
+
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+### ساختار [#structure]
+
+```json
+{
+  "rules": [
+    {
+      "query_type": [
+        "A",
+        "HTTPS",
+        32768
+      ],
+      "network": [
+        "tcp"
+      ],
+      "domain": [
+        "test.com"
+      ],
+      "domain_suffix": [
+        ".cn"
+      ],
+      "domain_keyword": [
+        "test"
+      ],
+      "domain_regex": [
+        "^stun\\..+"
+      ],
+      "source_ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "source_port": [
+        12345
+      ],
+      "source_port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "port": [
+        80,
+        443
+      ],
+      "port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "process_name": [
+        "curl"
+      ],
+      "process_path": [
+        "/usr/bin/curl"
+      ],
+      "process_path_regex": [
+        "^/usr/bin/.+"
+      ],
+      "package_name": [
+        "com.termux"
+      ],
+      "package_name_regex": [
+        "^com\\.termux.*"
+      ],
+      "network_type": [
+        "wifi"
+      ],
+      "network_is_expensive": false,
+      "network_is_constrained": false,
+      "network_interface_address": {
+        "wifi": [
+          "2000::/3"
+        ]
+      },
+      "default_interface_address": [
+        "2000::/3"
+      ],
+      "wifi_ssid": [
+        "My WIFI"
+      ],
+      "wifi_bssid": [
+        "00:00:00:00:00:00"
+      ],
+      "invert": false
+    },
+    {
+      "type": "logical",
+      "mode": "and",
+      "rules": [],
+      "invert": false
+    }
+  ]
+}
+```
+
+<Callout type="info">
+
+وقتی محتوا فقط یک آیتم است، می‌توانید نشانهٔ آرایهٔ JSON یعنی [] را حذف کنید
+
+</Callout>
+
+### فیلدهای پیش‌فرض [#default-fields]
+
+<Callout type="info">
+
+قانون پیش‌فرض از منطق تطبیق زیر استفاده می‌کند:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `ip_cidr`) &&  
+(`port` || `port_range`) &&  
+`source_ip_cidr` &&\
+(`source_port` || `source_port_range`) &&  
+`سایر فیلدها`
+
+</Callout>
+
+#### query_type
+
+<Callout type="info" title="تغییرات در sing-box 1.14.0">
+
+وقتی یک قانون DNS به این rule-set ارجاع می‌دهد، این فیلد اکنون زمانی نیز اعمال می‌شود
+که قانون DNS در جریان یک تفکیک نام دامنهٔ داخلی تطبیق داده شود که
+سرور DNS مشخصی را هدف نمی‌گیرد. 
+[مهاجرت](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules) را ببینید.
+
+وقتی یک قانون DNS به rule-setی شامل این فیلد ارجاع می‌دهد، آن قانون DNS
+در همان پیکربندی DNS با فیلدهای قدیمی فیلتر آدرس در قوانین DNS،
+گزینهٔ قدیمی `strategy` در کنش قانون DNS
+و آیتم قدیمی `rule_set_ip_cidr_accept_empty` در قانون DNS ناسازگار است.
+
+</Callout>
+
+نوع پرس‌وجوی DNS. مقادیر می‌توانند عدد صحیح یا رشتهٔ نام نوع باشند.
+
+#### network
+
+`tcp` یا `udp`.
+
+#### domain
+
+تطبیق دامنهٔ کامل.
+
+#### domain_suffix
+
+تطبیق پسوند دامنه.
+
+#### domain_keyword
+
+تطبیق دامنه با کلیدواژه.
+
+#### domain_regex
+
+تطبیق دامنه با عبارت منظم.
+
+#### source_ip_cidr
+
+تطبیق IP CIDR مبدأ.
+
+#### ip_cidr
+
+<Callout type="info">
+
+وقتی `rule_set_ipcidr_match_source` در قوانین مسیریابی/DNS فعال باشد، `ip_cidr` نام مستعاری برای `source_ip_cidr` است.
+
+</Callout>
+
+تطبیق IP CIDR.
+
+#### source_port
+
+تطبیق پورت مبدأ.
+
+#### source_port_range
+
+تطبیق بازهٔ پورت مبدأ.
+
+#### port
+
+تطبیق پورت.
+
+#### port_range
+
+تطبیق بازهٔ پورت.
+
+#### process_name
+
+<Callout type="info">
+
+فقط در Linux، Windows و macOS پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق نام فرایند.
+
+#### process_path
+
+<Callout type="info">
+
+فقط در Linux، Windows و macOS پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق مسیر فرایند.
+
+#### process_path_regex
+
+<Callout type="info">
+
+فقط در Linux، Windows و macOS پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق مسیر فرایند با عبارت منظم.
+
+#### package_name
+
+تطبیق نام بستهٔ اندروید.
+
+#### package_name_regex
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+تطبیق نام بستهٔ اندروید با عبارت منظم.
+
+#### network_type
+
+<Callout type="info">
+
+فقط در کلاینت‌های گرافیکی Android و سکوهای Apple پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق نوع شبکه.
+
+مقادیر مجاز: `wifi`، `cellular`، `ethernet` و `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+فقط در کلاینت‌های گرافیکی Android و سکوهای Apple پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق در صورتی که شبکه محدود (Metered، در Android) یا پرهزینه در نظر گرفته شود،
+مانند شبکهٔ سلولی یا Personal Hotspot (در سکوهای Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+فقط در کلاینت‌های گرافیکی سکوهای Apple پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق در صورتی که شبکه در حالت Low Data Mode باشد.
+
+#### network_interface_address
+
+<Callout type="info">
+
+فقط در کلاینت‌های گرافیکی Android و سکوهای Apple پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق آدرس رابط شبکه (با همان مقادیر `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+فقط در Linux، Windows و macOS پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق آدرس رابط پیش‌فرض.
+
+#### wifi_ssid
+
+<Callout type="info">
+
+فقط در کلاینت‌های گرافیکی Android و سکوهای Apple پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق SSID شبکهٔ WiFi.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+فقط در کلاینت‌های گرافیکی Android و سکوهای Apple پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق BSSID شبکهٔ WiFi.
+
+#### invert
+
+معکوس‌کردن نتیجهٔ تطبیق.
+
+### فیلدهای منطقی [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**الزامی**
+
+`and` یا `or`
+
+#### rules
+
+**الزامی**
+
+قوانین شامل‌شده.

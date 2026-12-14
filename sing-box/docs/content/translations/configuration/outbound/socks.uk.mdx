@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+Вихідний `socks` — це клієнт socks4/socks4a/socks5.
+
+### Структура
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // Поля підключення
+}
+```
+
+### Поля
+
+#### server
+
+**Обов’язково**
+
+Адреса сервера.
+
+#### server_port
+
+**Обов’язково**
+
+Порт сервера.
+
+#### version
+
+Версія SOCKS: `4`, `4a` або `5`.
+
+За замовчуванням використовується SOCKS5.
+
+#### username
+
+Імʼя користувача SOCKS.
+
+#### password
+
+Пароль SOCKS5.
+
+#### network
+
+Увімкнена мережа
+
+Одне зі значень: `tcp`, `udp`.
+
+За замовчуванням увімкнено обидві.
+
+#### udp_over_tcp
+
+Параметри протоколу UDP over TCP.
+
+Докладніше див. у розділі [UDP over TCP](/configuration/shared/udp-over-tcp/).
+
+### Поля підключення
+
+Докладніше див. у розділі [Поля підключення](/configuration/shared/dial/).

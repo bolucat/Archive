@@ -1,0 +1,118 @@
+---
+title: Shadowsocks
+---
+
+Shadowsocks je nejznámější proxy protokol vytvořený v Číně.
+Existuje v několika verzích, ale doporučují se pouze šifry AEAD 2022
+přes TCP s multiplexováním.
+
+| Šifry | Specifikace | Kryptograficky správné | Odolnost vůči pasivní detekci | Odolnost vůči aktivnímu sondování |
+|---|---|---|---|---|
+| Proudové šifry | [shadowsocks.org](https://shadowsocks.org/doc/stream.html) | ⚠️ | ⚠️ | ⚠️ |
+| AEAD | [shadowsocks.org](https://shadowsocks.org/doc/aead.html) | ✅ | ⚠️ | ⚠️ |
+| AEAD 2022 | [shadowsocks.org](https://shadowsocks.org/doc/sip022.html) | ✅ | ✅ | ❓ |
+
+(Důrazně doporučujeme používat k přenosu provozu UDP přes TCP multiplexování, protože
+jinak je provoz zranitelný vůči pasivní detekci.)
+
+## Generátor hesel [#password-generator]
+
+<PasswordGenerator dual={true} />
+
+## Příklad serveru [#server-example]
+
+<Tabs items={["Jeden uživatel", "Více uživatelů"]}>
+<Tab value="Jeden uživatel">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Více uživatelů">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>",
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<user_password>"
+        }
+      ],
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Příklad klienta [#client-example]
+
+<Tabs items={["Jeden uživatel", "Více uživatelů"]}>
+<Tab value="Jeden uživatel">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Více uživatelů">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>:<user_password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

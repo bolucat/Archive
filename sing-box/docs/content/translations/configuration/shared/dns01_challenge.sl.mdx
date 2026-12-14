@@ -1,0 +1,124 @@
+---
+title: Polja izziva DNS01
+---
+
+<Callout type="info" title="Spremembe v različici sing-box 1.14.0">
+
+- ➕ [ttl](#ttl)
+- ➕ [propagation_delay](#propagation_delay)
+- ➕ [propagation_timeout](#propagation_timeout)
+- ➕ [resolvers](#resolvers)
+- ➕ [override_domain](#override_domain)
+
+</Callout>
+
+<Callout type="info" title="Spremembe v različici sing-box 1.13.0">
+
+- ➕ [alidns.security_token](#security_token)
+- ➕ [cloudflare.zone_token](#zone_token)
+- ➕ [acmedns](#acme-dns)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "ttl": "",
+  "propagation_delay": "",
+  "propagation_timeout": "",
+  "resolvers": [],
+  "override_domain": "",
+  "provider": "",
+
+  ... // Polja ponudnika
+}
+```
+
+### Polja [#fields]
+
+#### ttl
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+TTL začasnega zapisa TXT, uporabljenega za izziv DNS.
+
+#### propagation_delay
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Čas čakanja po ustvarjanju zapisa izziva pred začetkom preverjanja razširjanja (propagacije).
+
+#### propagation_timeout
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Najdaljši čas čakanja na razširjanje zapisa izziva.
+
+Nastavite na `-1` za onemogočenje preverjanja razširjanja.
+
+#### resolvers
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Prednostni razreševalniki DNS za preverjanje razširjanja DNS.
+
+#### override_domain
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Preglasi domensko ime, uporabljeno za zapis izziva DNS.
+
+Uporabno, kadar je `_acme-challenge` prenesen v drugo cono.
+
+#### provider
+
+Ponudnik DNS. Polja, značilna za posameznega ponudnika, so navedena spodaj.
+
+### Polja ponudnika [#provider-fields]
+
+#### Alibaba Cloud DNS [#alibaba-cloud-dns]
+
+```json
+{
+  "provider": "alidns",
+  "access_key_id": "",
+  "access_key_secret": "",
+  "region_id": "",
+  "security_token": ""
+}
+```
+
+##### security_token
+
+Varnostni žeton za začasne poverilnice STS.
+
+#### Cloudflare [#cloudflare]
+
+```json
+{
+  "provider": "cloudflare",
+  "api_token": "",
+  "zone_token": ""
+}
+```
+
+##### zone_token
+
+Izbirni žeton API z dovoljenjem `Zone:Read`.
+
+Kadar je naveden, omogoča omejitev polja `api_token` na eno cono.
+
+#### ACME-DNS [#acme-dns]
+
+```json
+{
+  "provider": "acmedns",
+  "username": "",
+  "password": "",
+  "subdomain": "",
+  "server_url": ""
+}
+```
+
+Podrobnosti so v projektu [ACME-DNS](https://github.com/joohoi/acme-dns).

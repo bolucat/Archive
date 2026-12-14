@@ -1,0 +1,34 @@
+---
+title: DHCP
+---
+
+### Structuur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+        "tag": "",
+
+        "interface": "",
+        
+        // Verbindingsvelden
+      }
+    ]
+  }
+}
+```
+
+### Velden [#fields]
+
+#### interface
+
+Interfacenaam waarop wordt geluisterd. 
+
+Indien weggelaten, wordt de standaardinterface gebruikt.
+
+### Verbindingsvelden [#dial-fields]
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor details. 

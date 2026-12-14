@@ -1,0 +1,176 @@
+---
+title: Klient MASQUE
+---
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Koncový bod `masque-client` je klient na proxovanie IP cez HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## Štruktúra [#structure]
+
+```json
+{
+  "type": "masque-client",
+  "tag": "masque-client",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "",
+  "password": "",
+  "protocol": "connect-ip",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "http2_connect_mode": "extended",
+  "capsule_include_context_id": true,
+  "tls": {},
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+  "on_demand": false,
+
+  ... // Polia HTTP2 / Polia QUIC
+  ... // Polia UDP NAT
+  ... // Polia vytáčania
+}
+```
+
+<Callout type="info">
+
+Zátvorky poľa JSON `[]` možno vynechať, ak obsah tvorí iba jedna položka
+
+</Callout>
+
+## Polia [#fields]
+
+### server
+
+**Povinné**
+
+Adresa servera.
+
+### server_port
+
+**Povinné**
+
+Port servera.
+
+### username
+
+Používateľské meno pre overenie Basic.
+
+### password
+
+Heslo pre overenie Basic.
+
+### protocol
+
+Token protokolu odosielaný v hlavičke HTTP/1.1 `Upgrade` alebo v pseudohlavičke `:protocol` požiadavky Extended CONNECT v HTTP/2 a HTTP/3.
+
+Predvolená hodnota je `connect-ip`.
+
+### path
+
+Cesta šablóny URI prostriedku na proxovanie IP, môže obsahovať premenné `target` a `ipproto`.
+
+Predvolene sa používa `/.well-known/masque/ip/{target}/{ipproto}/`.
+
+### headers
+
+Ďalšie hlavičky HTTP požiadavky.
+
+### version
+
+Verzia HTTP.
+
+Dostupné hodnoty: `1`, `2`, `3`.
+
+Predvolene sa používa `3`.
+
+Pri hodnote `2` sú [Polia QUIC](#quic-fields) nahradené [Poľami HTTP2](#http2-fields).
+
+### disable_version_fallback
+
+Vypne automatický prechod na nižšiu verziu HTTP.
+
+### http2_connect_mode
+
+Vyberá formát požiadavky CONNECT pre HTTP/2 vrátane prechodu z HTTP/3.
+
+- `extended` (predvolené) používa Extended CONNECT s poľami [protocol](#protocol) a [path](#path).
+- `plain` odošle bežnú požiadavku CONNECT na hostiteľa a port. Vynecháva `:protocol`, `:scheme` a `:path` a nepridáva hlavičku `Capsule-Protocol`.
+  Pre akékoľvek hlavičky vyžadované serverom použite [headers](#headers).
+
+### capsule_include_context_id
+
+Vloží Context ID 0 pred každý IP paket v kapsulách DATAGRAM. Predvolene zapnuté.
+
+Túto voľbu vypnite pre servery, ktoré v kapsulách DATAGRAM odosielajú a prijímajú surové IP pakety.
+Natívne datagramy HTTP/3 vždy obsahujú Context ID.
+
+### tls
+
+Konfigurácia TLS, pozrite [TLS](/configuration/shared/tls/#outbound).
+
+Vyžadované pre HTTP/3.
+
+### address
+
+Statické lokálne adresy tunela v zápise CIDR, napríklad `192.0.2.2/32` a `2001:db8::2/128`.
+
+Ak je prázdne, klient si vyžiada adresy od servera.
+Pri konfigurácii klient použije tieto adresy pri každom pripojení a ignoruje priradenia adries zo servera.
+Klient prijíma pakety určené pre tieto prefixy navyše k [advertise_routes](#advertise_routes).
+
+### advertise_routes
+
+Zoznam IP prefixov oznamovaných serveru.
+
+Server bude smerovať prevádzku pre tieto prefixy do tohto koncového bodu, kde sa spracuje ako prichádzajúca prevádzka.
+
+### system
+
+Použije systémové rozhranie.
+
+Vyžaduje oprávnenia a nesmie kolidovať s existujúcimi systémovými rozhraniami.
+
+Ak je vypnuté, sing-box používa interný sieťový zásobník.
+
+### name
+
+Vlastný názov rozhrania pre systémové rozhranie.
+
+Predvolene sa používa automaticky vygenerovaný názov rozhrania `masque`.
+
+### mtu
+
+MTU tunela.
+
+Predvolene sa používa `1280`.
+
+### on_demand
+
+Umožňuje v prípade potreby koncový bod odpojiť.
+
+## Polia HTTP2 [#http2-fields]
+
+Keď `version` je `2`.
+
+Podrobnosti pozrite v [Poliach HTTP2](/configuration/shared/http2/).
+
+## Polia QUIC [#quic-fields]
+
+Keď `version` je `3` (predvolené).
+
+Podrobnosti pozrite v [Poliach QUIC](/configuration/shared/quic/).
+
+## Polia UDP NAT [#udp-nat-fields]
+
+Podrobnosti pozrite v [Poliach UDP NAT](/configuration/shared/udp-nat/).
+
+## Polia vytáčania [#dial-fields]
+
+Podrobnosti pozrite v [Poliach vytáčania](/configuration/shared/dial/).

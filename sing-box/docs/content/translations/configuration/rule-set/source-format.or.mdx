@@ -1,0 +1,60 @@
+---
+title: ସୋର୍ସ ଫର୍ମାଟ୍
+---
+
+<Callout type="info" title="sing-box 1.14.0 ରେ ପରିବର୍ତ୍ତନ">
+
+➕ ସଂସ୍କରଣ `5`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 ରେ ପରିବର୍ତ୍ତନ">
+
+➕ ସଂସ୍କରଣ `4`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 ରେ ପରିବର୍ତ୍ତନ">
+
+➕ ସଂସ୍କରଣ `3`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 ରେ ପରିବର୍ତ୍ତନ">
+
+➕ ସଂସ୍କରଣ `2`
+
+</Callout>
+
+### ଗଠନ
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### କମ୍ପାଇଲ୍
+
+ସୋର୍ସକୁ ବାଇନାରୀ ନିୟମ ସେଟ୍‌ରେ କମ୍ପାଇଲ୍ କରିବା ପାଇଁ `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json` ବ୍ୟବହାର କରନ୍ତୁ।
+
+### ଫିଲ୍ଡଗୁଡ଼ିକ
+
+#### version
+
+**ଆବଶ୍ୟକ**
+
+ନିୟମ ସେଟ୍‌ର ସଂସ୍କରଣ।
+
+* 1: sing-box 1.8.0: ପ୍ରାରମ୍ଭିକ ନିୟମ ସେଟ୍ ସଂସ୍କରଣ।
+* 2: sing-box 1.10.0: ବାଇନାରୀ ନିୟମ ସେଟ୍‌ରେ `domain_suffix` ନିୟମଗୁଡ଼ିକର ମେମୋରୀ ବ୍ୟବହାର ଅନୁକୂଳିତ।
+* 3: sing-box 1.11.0: `network_type`, `network_is_expensive` ଏବଂ `network_is_constrained` ନିୟମ ଆଇଟମ୍ ଯୋଡ଼ାଯାଇଛି।
+* 4: sing-box 1.13.0: `network_interface_address` ଏବଂ `default_interface_address` ନିୟମ ଆଇଟମ୍ ଯୋଡ଼ାଯାଇଛି।
+* 5: sing-box 1.14.0: `package_name_regex` ନିୟମ ଆଇଟମ୍ ଯୋଡ଼ାଯାଇଛି।
+
+#### rules
+
+**ଆବଶ୍ୟକ**
+
+[ହେଡଲେସ୍ ନିୟମ](/configuration/rule-set/headless-rule/) ର ତାଲିକା।

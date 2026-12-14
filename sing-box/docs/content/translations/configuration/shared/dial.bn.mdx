@@ -1,0 +1,293 @@
+---
+title: ডায়াল ফিল্ড
+---
+
+<Callout type="info" title="sing-box 1.14.0-এ পরিবর্তন">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0-এ পরিবর্তন">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0-এ পরিবর্তন">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0-এ পরিবর্তন">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### গঠন [#structure]
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // অথবা {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // অপ্রচলিত
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+বিষয়বস্তুতে শুধুমাত্র একটি আইটেম থাকলে আপনি JSON অ্যারে `[]` ট্যাগ উপেক্ষা করতে পারেন।
+
+</Callout>
+
+### ফিল্ড [#fields]
+
+#### detour
+
+আপস্ট্রিম আউটবাউন্ডের ট্যাগ।
+
+চালু থাকলে অন্যান্য সব ফিল্ড উপেক্ষা করা হবে।
+
+#### bind_interface
+
+যে নেটওয়ার্ক ইন্টারফেসে বাইন্ড করা হবে।
+
+#### inet4_bind_address
+
+যে IPv4 অ্যাড্রেসে বাইন্ড করা হবে।
+
+#### inet6_bind_address
+
+যে IPv6 অ্যাড্রেসে বাইন্ড করা হবে।
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+শুধুমাত্র Linux-এ সমর্থিত।
+
+</Callout>
+
+সোর্স অ্যাড্রেসে বাইন্ড করার সময় কোনো পোর্ট রিজার্ভ করে না।
+
+এর ফলে সম্পূর্ণ 4-টাপল (সোর্স IP, সোর্স পোর্ট, গন্তব্য IP, গন্তব্য পোর্ট) অনন্য থাকলে একাধিক সংযোগের জন্য একই সোর্স পোর্ট পুনর্ব্যবহার করা যায়।
+
+#### routing_mark
+
+<Callout type="info">
+
+শুধুমাত্র Linux-এ সমর্থিত।
+
+</Callout>
+
+netfilter রাউটিং মার্ক সেট করে।
+
+পূর্ণসংখ্যা (যেমন `1234`) ও স্ট্রিং হেক্সাডেসিমেল (যেমন `"0x1234"`) সমর্থিত।
+
+#### reuse_addr
+
+লিসেনার অ্যাড্রেস পুনর্ব্যবহার করে।
+
+#### netns
+
+<Callout type="info">
+
+শুধুমাত্র Linux-এ সমর্থিত।
+
+</Callout>
+
+নেটওয়ার্ক নেমস্পেসের নাম বা পাথ সেট করে।
+
+sing-box 1.14.0 থেকে একটি [নেটওয়ার্ক নেমস্পেসের](/configuration/network-namespace/) ট্যাগও ব্যবহার করা যায়।
+`unshare` নেটওয়ার্ক নেমস্পেস রেফারেন্স করা এড়িয়ে চলা উচিত।
+
+#### connect_timeout
+
+সংযোগের টাইমআউট, golang-এর Duration ফরম্যাটে।
+
+একটি সময়কালের স্ট্রিং হলো দশমিক সংখ্যার একটি ধারা (ঐচ্ছিক চিহ্নসহ), প্রতিটির সাথে ঐচ্ছিক ভগ্নাংশ ও একটি একক সাফিক্স থাকে,
+যেমন "300ms", "-1.5h" বা "2h45m"।
+বৈধ সময়ের এককগুলি হলো "ns", "us" (বা "µs"), "ms", "s", "m", "h"।
+
+#### tcp_fast_open
+
+TCP Fast Open চালু করে।
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Go 1.21 আবশ্যক।
+
+</Callout>
+
+TCP Multi Path চালু করে।
+
+#### disable_tcp_keep_alive
+
+TCP কিপ অ্যালাইভ বন্ধ করে।
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+ডিফল্ট মান `10m` থেকে `5m`-এ পরিবর্তিত হয়েছে।
+
+</Callout>
+
+TCP কিপ অ্যালাইভের প্রাথমিক সময়কাল।
+
+ডিফল্টভাবে `5m` ব্যবহার করা হবে।
+
+#### tcp_keep_alive_interval
+
+TCP কিপ অ্যালাইভের বিরতি।
+
+ডিফল্টভাবে `75s` ব্যবহার করা হবে।
+
+#### udp_fragment
+
+UDP ফ্র্যাগমেন্টেশন চালু করে।
+
+#### domain_resolver
+
+<Callout type="warn">
+
+`outbound` DNS রুল আইটেমগুলি অপ্রচলিত এবং sing-box 1.14.0-এ সরানো হবে, তাই sing-box 1.14.0 থেকে সার্ভার অ্যাড্রেসে ডোমেইন নেম ব্যবহারকারী আউটবাউন্ড/এন্ডপয়েন্টের জন্য এই আইটেমটি আবশ্যক হবে।
+
+</Callout>
+
+<Callout type="info">
+
+শুধুমাত্র একটি DNS সার্ভার কনফিগার করা থাকলে `domain_resolver` বা `route.default_domain_resolver` ঐচ্ছিক।
+
+</Callout>
+
+ডোমেইন নেম রিজলভ করার জন্য ডোমেইন রিজলভার সেট করে।
+
+এই অপশনটি `action` ফিল্ড ছাড়াই [route DNS রুল অ্যাকশন](/configuration/dns/rule_action/#route)-এর মতোই ফরম্যাট ব্যবহার করে।
+
+এই অপশনটিকে সরাসরি একটি স্ট্রিং হিসেবে সেট করা এই অপশনের `server` সেট করার সমতুল্য।
+
+| আউটবাউন্ড/এন্ডপয়েন্ট | প্রভাবিত ডোমেইন                                        |
+|-----------------------|--------------------------------------------------------|
+| `direct`              | রিকোয়েস্টের ডোমেইন                                    |
+| অন্যান্য              | সার্ভার অ্যাড্রেসের ডোমেইন, ECH কনফিগ কোয়েরির ডোমেইন |
+
+#### network_strategy
+
+<Callout type="info">
+
+শুধুমাত্র `auto_detect_interface` চালু থাকা Android ও Apple প্ল্যাটফর্মের গ্রাফিক্যাল ক্লায়েন্টে সমর্থিত।
+
+</Callout>
+
+নেটওয়ার্ক ইন্টারফেস নির্বাচনের স্ট্র্যাটেজি।
+
+উপলব্ধ মান:
+
+- `default` (ডিফল্ট): ডিফল্ট নেটওয়ার্ক অথবা `network_type`-এ নির্দিষ্ট নেটওয়ার্কগুলিতে ক্রমানুসারে সংযুক্ত হয়।
+- `hybrid`: সব নেটওয়ার্ক অথবা `network_type`-এ নির্দিষ্ট নেটওয়ার্কগুলিতে একযোগে সংযুক্ত হয়।
+- `fallback`: ডিফল্ট নেটওয়ার্ক অথবা `network_type`-এ নির্দিষ্ট পছন্দের নেটওয়ার্কগুলিতে একযোগে সংযুক্ত হয়, এবং অনুপলব্ধ বা টাইমআউট হলে ফলব্যাক নেটওয়ার্ক চেষ্টা করে।
+
+ফলব্যাকের ক্ষেত্রে, পছন্দের ইন্টারফেসগুলি ব্যর্থ বা টাইমআউট হলে
+এটি 15 সেকেন্ডের ফাস্ট ফলব্যাক অবস্থায় প্রবেশ করে (সব পছন্দের ও ফলব্যাক নেটওয়ার্কে একযোগে সংযুক্ত হয়),
+এবং পছন্দের নেটওয়ার্কগুলি পুনরুদ্ধার হলে সাথে সাথে বের হয়ে আসে।
+
+`bind_interface`, `inet4_bind_address` ও `inet6_bind_address`-এর সাথে সাংঘর্ষিক।
+
+#### network_type
+
+<Callout type="info">
+
+শুধুমাত্র `auto_detect_interface` চালু থাকা Android ও Apple প্ল্যাটফর্মের গ্রাফিক্যাল ক্লায়েন্টে সমর্থিত।
+
+</Callout>
+
+`default` বা `hybrid` নেটওয়ার্ক স্ট্র্যাটেজি ব্যবহারের সময় ব্যবহৃত নেটওয়ার্কের ধরন, অথবা
+`fallback` নেটওয়ার্ক স্ট্র্যাটেজি ব্যবহারের সময় পছন্দের নেটওয়ার্কের ধরন।
+
+উপলব্ধ মান: `wifi`, `cellular`, `ethernet`, `other`।
+
+ডিফল্টভাবে ডিভাইসের ডিফল্ট নেটওয়ার্ক ব্যবহৃত হয়।
+
+#### fallback_network_type
+
+<Callout type="info">
+
+শুধুমাত্র `auto_detect_interface` চালু থাকা Android ও Apple প্ল্যাটফর্মের গ্রাফিক্যাল ক্লায়েন্টে সমর্থিত।
+
+</Callout>
+
+`fallback` নেটওয়ার্ক স্ট্র্যাটেজি ব্যবহারের সময় পছন্দের নেটওয়ার্কগুলি অনুপলব্ধ বা টাইমআউট হলে ব্যবহৃত ফলব্যাক নেটওয়ার্কের ধরন।
+
+ডিফল্টভাবে পছন্দেরগুলি ছাড়া অন্যান্য সব নেটওয়ার্ক ব্যবহৃত হয়।
+
+#### fallback_delay
+
+<Callout type="info">
+
+শুধুমাত্র `auto_detect_interface` চালু থাকা Android ও Apple প্ল্যাটফর্মের গ্রাফিক্যাল ক্লায়েন্টে সমর্থিত।
+
+</Callout>
+
+RFC 6555 ফাস্ট ফলব্যাক সংযোগ শুরু করার আগে অপেক্ষার সময়কাল।
+
+`domain_strategy`-এর জন্য, IPv4/IPv6 ভুল কনফিগার করা আছে ধরে নিয়ে অন্য ধরনের অ্যাড্রেসে ফিরে যাওয়ার আগে
+সংযোগ সফল হওয়ার জন্য যত সময় অপেক্ষা করা হয়।
+
+`network_strategy`-এর জন্য, অন্য ইন্টারফেসে ফিরে যাওয়ার আগে সংযোগ সফল হওয়ার জন্য যত সময় অপেক্ষা করা হয়।
+
+শুধুমাত্র `domain_strategy` বা `network_strategy` সেট করা থাকলেই কার্যকর হয়।
+
+ডিফল্টভাবে `300ms` ব্যবহৃত হয়।
+
+#### domain_strategy
+
+<Callout type="error" title="sing-box 1.12.0-এ অপ্রচলিত">
+
+`domain_strategy` অপ্রচলিত এবং sing-box 1.14.0-এ সরানো হবে, [মাইগ্রেশন](/migration/#migrate-outbound-domain-strategy-option-to-domain-resolver) দেখুন।
+
+</Callout>
+
+উপলব্ধ মান: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`।
+
+সেট করা থাকলে সংযোগ স্থাপনের আগে অনুরোধকৃত ডোমেইন নেম IP-তে রিজলভ করা হবে।
+
+| আউটবাউন্ড | প্রভাবিত ডোমেইন           |
+|-----------|---------------------------|
+| `direct`  | রিকোয়েস্টের ডোমেইন       |
+| অন্যান্য  | সার্ভার অ্যাড্রেসের ডোমেইন |

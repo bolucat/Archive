@@ -1,0 +1,88 @@
+---
+title: Esitäsmäys
+---
+
+<Callout type="info" title="Muutokset sing-box 1.14.0:ssa">
+
+- ⚠️ [route](#route)
+- ➕ [sniff](#sniff)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.13.0:ssa">
+
+- ➕ [bypass](#bypass)
+
+</Callout>
+
+Esitäsmäys on sääntöjen täsmäystä, joka suoritetaan ennen yhteyden muodostamista.
+
+### Toimintaperiaate [#how-it-works]
+
+Kun L3-inbound (TUN, WireGuard tai Tailscale) vastaanottaa yhteyspyynnön, yhteyttä ei ole vielä muodostettu:
+TCP-yhteyksille ei ole saatavilla yhteystietoja, ja UDP-yhteyksille on saatavilla vain ensimmäinen paketti.
+Tässä vaiheessa sing-box suorittaa reitityssäännöt esitäsmäystilassa.
+
+Kun sääntö täsmää toimintoon, joka vaatii enemmän yhteystietoja kuin on saatavilla, esitäsmäys pysähtyy kyseiseen sääntöön.
+
+### Tuetut toiminnot [#supported-actions]
+
+#### reject
+
+Hylkää TCP RST- / ICMP unreachable -vastauksella.
+
+Katso lisätietoja kohdasta [reject](/configuration/route/rule_action/#reject).
+
+#### route
+
+<Callout type="info" title="Muutokset sing-box 1.14.0:ssa">
+
+sing-box 1.14.0:sta alkaen myös TCP- ja UDP-yhteydet voidaan välittää L3-tasolla;
+aiemmin tuettiin vain ICMP-yhteyksiä.
+
+</Callout>
+
+Välitä yhteydet suoraan L3-tasolla määritettyyn outboundiin
+ilman L3–L4-muunnosta.
+
+Tuetut kohteet:
+
+- ICMP-yhteydet: Direct- ja Bridge-outboundit sekä WireGuard-/Tailscale-endpointit.
+- TCP- ja UDP-yhteydet: Bridge-outboundit sekä WireGuard-/Tailscale-endpointit.
+
+L3-välitystä sovelletaan myös, kun mikään sääntö ei täsmää ja oletus-outbound on tuettu
+kohde; outbound-ryhmissä käytetään parhaillaan valittua outboundia.
+
+FakeIP-kohteet vaativat esitäsmäyksessä suoritettavan `resolve`-toiminnon,
+muuten yhteydet hylätään.
+
+Katso lisätietoja kohdasta [route](/configuration/route/rule_action/#route).
+
+#### sniff
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+UDP-yhteyksissä nuuskinta suoritetaan ensimmäiselle paketille, ja sääntöjen täsmäys jatkuu nuuskituilla metatiedoilla.
+
+Kun nuuskijat tarvitsevat enemmän tietoja (kuten pirstoutunut QUIC Client Hello), esitäsmäys pysähtyy kyseiseen sääntöön.
+
+TCP-yhteyksissä esitäsmäys pysähtyy aina kyseiseen sääntöön.
+
+Katso lisätietoja kohdasta [sniff](/configuration/route/rule_action/#sniff).
+
+#### bypass
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, kun `auto_redirect` on käytössä.
+
+</Callout>
+
+Ohita sing-box ja muodosta yhteys suoraan ytimen tasolla.
+
+Jos `outbound`-kenttää ei ole määritetty, sääntö täsmää vain auto redirectin esitäsmäyksessä,
+ja se ohitetaan muissa yhteyksissä.
+
+Kaikissa muissa yhteyksissä bypass ja `outbound` toimivat kuten `route`-toiminto.
+
+Katso lisätietoja kohdasta [bypass](/configuration/route/rule_action/#bypass).

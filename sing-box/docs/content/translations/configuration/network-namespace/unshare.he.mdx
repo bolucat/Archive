@@ -1,0 +1,36 @@
+---
+title: Unshare
+---
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+יצירת מרחב שמות רשת חדש, ללא הרשאות root.
+
+<Callout type="info">
+
+פעולה ללא root דורשת שהליבה תאפשר יצירת מרחבי שמות משתמש ללא הרשאות מיוחדות.
+
+</Callout>
+
+### מבנה [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "unshare",
+      "tag": "",
+      "pid_file": ""
+    }
+  ]
+}
+```
+
+### שדות [#fields]
+
+#### pid_file
+
+אם מוגדר, ה-PID של התהליך שמחזיק את מרחב השמות פתוח נכתב לנתיב זה.
+
+ניתן להיכנס למרחב השמות באמצעות `nsenter -t <pid> -n` כאשר sing-box פועל כ-root,
+או באמצעות `nsenter -t <pid> -U --preserve-credentials -n` בכל מקרה אחר.

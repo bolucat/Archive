@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0での変更">
+
+- ⚠️ [masquerade](#masquerade)
+- ⚠️ [ignore_client_bandwidth](#ignore_client_bandwidth)
+
+</Callout>
+
+### 構造
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-in",
+  
+  ... // リッスンフィールド
+
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "users": [
+    {
+      "name": "tobyxdd",
+      "password": "goofy_ahh_password"
+    }
+  ],
+  "ignore_client_bandwidth": false,
+  "tls": {},
+
+  ... // QUICフィールド
+
+  "masquerade": "", // または {}
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "stun_domain_resolver": "", // または {}
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  }
+}
+```
+
+<Callout type="warn" title="公式Hysteria2との違い">
+
+公式プログラムは**userpass**という認証方式をサポートしています。
+これは本質的に`<username>:<password>`の組み合わせを実際のパスワードとして使用するものですが、
+sing-boxはこのエイリアスを提供していません。
+sing-boxを公式プログラムと組み合わせて使用するには、その組み合わせを実際のパスワードとして入力する必要があります。
+
+</Callout>
+
+### リッスンフィールド
+
+詳細は[リッスンフィールド](/configuration/shared/listen/)を参照してください。
+
+### フィールド
+
+#### up_mbps, down_mbps
+
+最大帯域幅（Mbps単位）。
+
+空の場合は制限なし。
+
+`ignore_client_bandwidth`と競合します。
+
+#### obfs.type
+
+QUICトラフィック難読化の種類。`salamander`、`gecko`のいずれかです。
+
+空の場合は無効です。
+
+#### obfs.password
+
+QUICトラフィック難読化のパスワード。
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+送信時の最小パケットサイズ（バイト単位）。Geckoのみ。
+
+デフォルトは`512`です。
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+送信時の最大パケットサイズ（バイト単位）。Geckoのみ。
+
+デフォルトは`1200`です。
+
+#### users
+
+Hysteria2ユーザ。
+
+#### users.password
+
+認証パスワード。
+
+#### ignore_client_bandwidth
+
+*`up_mbps`と`down_mbps`が設定されていない場合*:
+
+Hysteria CCの代わりにBBR CCを使用するようクライアントに指示します。
+
+*`up_mbps`と`down_mbps`が設定されている場合*:
+
+クライアントがBBR CCを使用することを拒否します。
+
+#### tls
+
+**必須**
+
+TLS設定。[TLS](/configuration/shared/tls/#インバウンド)を参照してください。
+
+### QUICフィールド
+
+詳細は[QUICフィールド](/configuration/shared/quic/)を参照してください。
+
+#### masquerade
+
+認証失敗時のHTTP3サーバの動作（URL文字列による設定）。
+
+| スキーム     | 例                      | 説明                   |
+|--------------|-------------------------|------------------------|
+| `file`       | `file:///var/www`       | ファイルサーバとして動作 |
+| `http/https` | `http://127.0.0.1:8080` | リバースプロキシとして動作 |
+
+`masquerade.type`と競合します。
+
+masqueradeが設定されていない場合は、404ページが返されます。
+
+#### masquerade.type
+
+認証失敗時のHTTP3サーバの動作（オブジェクトによる設定）。
+
+| タイプ   | 説明                        | フィールド                          |
+|----------|-----------------------------|-------------------------------------|
+| `file`   | ファイルサーバとして動作    | `directory`                         |
+| `proxy`  | リバースプロキシとして動作  | `url`, `rewrite_host`               |
+| `string` | 固定のレスポンスを返す      | `status_code`, `headers`, `content` |
+
+`masquerade`と競合します。
+
+masqueradeが設定されていない場合は、404ページが返されます。
+
+#### masquerade.directory
+
+ファイルサーバのルートディレクトリ。
+
+#### masquerade.url
+
+リバースプロキシの転送先URL。
+
+#### masquerade.rewrite_host
+
+`Host`ヘッダを転送先URLに書き換えます。
+
+#### masquerade.status_code
+
+固定レスポンスのステータスコード。
+
+#### masquerade.headers
+
+固定レスポンスのヘッダ。
+
+#### masquerade.content
+
+固定レスポンスの内容。
+
+#### bbr_profile
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+BBR輻輳制御アルゴリズムのプロファイル。`conservative`、`standard`、`aggressive`のいずれかです。
+
+デフォルトは`standard`です。
+
+#### brutal_debug
+
+Hysteria Brutal CCのデバッグ情報のログ出力を有効にします。
+
+#### realm
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+このインバウンドをHysteria Realmランデブーサービスに登録し、NATトラバーサルを有効にします。
+
+ランデブーサービスについては[Hysteria Realm](/configuration/service/hysteria-realm/)を参照してください。
+
+#### realm.server_url
+
+**必須**
+
+RealmランデブーサービスのURL。
+
+#### realm.token
+
+Realmのベアラートークン。Realmで設定されている`users[].token`のいずれかと一致する必要があります。
+
+#### realm.realm_id
+
+**必須**
+
+Realm上のスロット識別子。
+
+1〜64文字で、`^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`に一致する必要があります。
+
+アウトバウンドがこのサーバを見つけるには、同じ`realm_id`を使用する必要があります。
+
+#### realm.stun_servers
+
+**必須**
+
+パブリックアドレスの検出に使用するSTUNサーバ（`host`または`host:port`）のリスト。
+
+#### realm.stun_domain_resolver
+
+STUNサーバのドメイン名の解決に使用するドメインリゾルバを設定します。
+
+このオプションの形式は、`action`フィールドを除いて[ルートDNSルールアクション](/configuration/dns/rule_action/#route)と同じです。
+
+このオプションに文字列を直接設定することは、このオプションの`server`を設定することと同じです。
+
+空の場合は、デフォルトのドメインリゾルバが使用されます。
+
+#### realm.ip_version
+
+Realm接続（STUN、ホールパンチング、およびその結果のQUICパス）を単一のIPバージョンに制限します。
+
+`4`または`6`。空の場合は両方を使用します。
+
+`listen`アドレスは選択したバージョンと互換性がある必要があります。
+
+#### realm.port_mapping
+
+UPnPまたはNAT-PMPを使用して、ローカルゲートウェイ上でUDPポートマッピングを維持します。
+
+これをサポートするゲートウェイの背後では、ホールパンチングの信頼性が向上します。
+
+IPv4が必要です。`"ip_version": 6`と競合します。
+
+#### realm.port_mapping.enabled
+
+ポートマッピングを有効にします。
+
+#### realm.port_mapping.timeout
+
+ゲートウェイの検出とマッピング操作のタイムアウト。
+
+デフォルトは`10s`です。
+
+#### realm.port_mapping.lifetime
+
+マッピングのリース期間。
+
+デフォルトは`10m`です。
+
+#### realm.http_client
+
+Realmとの通信に使用するHTTPクライアント。
+
+詳細は[HTTPクライアント](/configuration/shared/http-client/)を参照してください。

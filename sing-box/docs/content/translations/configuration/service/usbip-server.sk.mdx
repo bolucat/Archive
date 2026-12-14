@@ -1,0 +1,76 @@
+---
+title: Server USB/IP
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Služba Server USB/IP exportuje lokálne USB zariadenia prostredníctvom [USB/IP](https://usbip.sourceforge.net/),
+aby ich mohol importovať [Klient USB/IP](/configuration/service/usbip-client/) alebo štandardný USB/IP
+klient.
+
+Dostupná v Linuxe, Windows a macOS (macOS vyžaduje zostavenie s CGO a exportovanie zariadení
+vyžaduje vypnutie funkcie System Integrity Protection). Nie je dostupná v iOS.
+
+### Štruktúra [#structure]
+
+```json
+{
+  "type": "usbip-server",
+
+  ... // Polia počúvania
+
+  "provider": "",
+  "devices": []
+}
+```
+
+### Polia počúvania [#listen-fields]
+
+Podrobnosti pozrite v [Poliach počúvania](/configuration/shared/listen/).
+
+`listen_port` má predvolenú hodnotu `3240`.
+
+### Polia [#fields]
+
+#### provider
+
+Poskytovateľ zdroja zariadení.
+
+- `default`: Exportuje lokálne zariadenia vyhovujúce poľu `devices`. Predvolená hodnota.
+- `dynamic`: Zariadenia sa poskytujú za behu prostredníctvom klienta [sing-box API](/configuration/service/api/)
+  namiesto konfigurácie, na podporovaných platformách: v grafických klientoch sing-box pre
+  [macOS](/clients/apple/) a [Android](/clients/android/) a v prehliadačoch založených na Chromiu so
+  [sing-box Dashboard](https://github.com/SagerNet/sing-box-dashboard).
+
+<Callout type="info">
+
+Poskytovateľ `default` je podporovaný iba pri priamom spustení z príkazového riadka v Linuxe, Windows
+a macOS a vyžaduje zvýšené oprávnenia.
+
+</Callout>
+
+#### devices
+
+**Povinné** pri použití poskytovateľa `default`.
+
+Zoznam pravidiel na výber zariadení určujúci, ktoré lokálne USB zariadenia sa majú exportovať.
+
+Formát objektu:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Polia objektu:
+
+- `bus_id`: ID zbernice USB, napr. `1-2`.
+- `vendor_id`: ID výrobcu USB ako číslo.
+- `product_id`: ID produktu USB ako číslo.
+- `serial`: Sériové číslo zariadenia.
+
+V rámci jedného objektu sa musia zhodovať všetky zadané polia; viacero objektov sa kombinuje ako zjednotenie. Vyžaduje sa aspoň jedno pole.

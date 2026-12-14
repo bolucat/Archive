@@ -1,0 +1,32 @@
+---
+title: TCP Brutal
+---
+
+### ข้อกำหนดของเซิร์ฟเวอร์ [#server-requirements]
+
+* Linux
+* ติดตั้งโมดูลเคอร์เนลอัลกอริทึมควบคุมความแออัด `brutal`
+
+ดูรายละเอียดที่ [tcp-brutal](https://github.com/apernet/tcp-brutal)
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "enabled": true,
+  "up_mbps": 100,
+  "down_mbps": 100
+}
+```
+
+### ฟิลด์ [#fields]
+
+#### enabled
+
+เปิดใช้งานอัลกอริทึมควบคุมความแออัด TCP Brutal
+
+#### up_mbps, down_mbps
+
+**จำเป็น**
+
+แบนด์วิดท์อัปโหลดและดาวน์โหลด หน่วยเป็น Mbps

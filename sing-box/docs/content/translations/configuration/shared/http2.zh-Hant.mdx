@@ -1,0 +1,43 @@
+---
+title: HTTP2 欄位
+---
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+### 結構
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### 欄位
+
+#### idle_timeout
+
+閒置連線逾時，採用 golang 的 Duration 格式。
+
+#### keep_alive_period
+
+保活週期，採用 golang 的 Duration 格式。
+
+#### stream_receive_window
+
+HTTP2 串流層級流量控制的接收視窗大小。
+
+接受記憶體大小格式，例如 `"64 MB"`。
+
+#### connection_receive_window
+
+HTTP2 連線層級流量控制的接收視窗大小。
+
+接受記憶體大小格式，例如 `"64 MB"`。
+
+#### max_concurrent_streams
+
+每個連線的最大並行串流數。

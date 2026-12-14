@@ -1,0 +1,74 @@
+---
+title: Trojan
+---
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-in",
+
+  ... // ലിസൺ ഫീൽഡുകൾ
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "tls": {},
+  "fallback": {
+    "server": "127.0.0.1",
+    "server_port": 8080
+  },
+  "fallback_for_alpn": {
+    "http/1.1": {
+      "server": "127.0.0.1",
+      "server_port": 8081
+    }
+  },
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### ലിസൺ ഫീൽഡുകൾ [#listen-fields]
+
+വിശദാംശങ്ങൾക്ക് [ലിസൺ ഫീൽഡുകൾ](/configuration/shared/listen/) കാണുക.
+
+### ഫീൽഡുകൾ [#fields]
+
+#### users
+
+**ആവശ്യമാണ്**
+
+Trojan ഉപയോക്താക്കൾ.
+
+#### tls
+
+TLS കോൺഫിഗറേഷൻ, [TLS](/configuration/shared/tls/#inbound) കാണുക.
+
+#### fallback
+
+<Callout type="error">
+
+HTTP പ്രതികരണങ്ങളുടെ അടിസ്ഥാനത്തിൽ GFW Trojan സെർവറുകളെ കണ്ടെത്തുകയും ബ്ലോക്ക് ചെയ്യുകയും ചെയ്യുന്നു എന്നതിന് തെളിവില്ല, കൂടാതെ സെർവറിൽ സാധാരണ http/s പോർട്ട് തുറക്കുന്നത് വളരെ വലിയൊരു അടയാളമാണ്.
+
+</Callout>
+
+ഫോൾബാക്ക് സെർവർ കോൺഫിഗറേഷൻ. `fallback`, `fallback_for_alpn` എന്നിവ ശൂന്യമാണെങ്കിൽ പ്രവർത്തനരഹിതമാണ്.
+
+#### fallback_for_alpn
+
+നിർദ്ദിഷ്ട ALPN-നുള്ള ഫോൾബാക്ക് സെർവർ കോൺഫിഗറേഷൻ.
+
+ശൂന്യമല്ലെങ്കിൽ, ഈ പട്ടികയിൽ ഇല്ലാത്ത ALPN ഉള്ള TLS ഫോൾബാക്ക് അഭ്യർത്ഥനകൾ നിരസിക്കപ്പെടും.
+
+#### multiplex
+
+വിശദാംശങ്ങൾക്ക് [മൾട്ടിപ്ലക്സ്](/configuration/shared/multiplex/#inbound) കാണുക.
+
+#### transport
+
+V2Ray ട്രാൻസ്പോർട്ട് കോൺഫിഗറേഷൻ, [V2Ray ട്രാൻസ്പോർട്ട്](/configuration/shared/v2ray-transport/) കാണുക.

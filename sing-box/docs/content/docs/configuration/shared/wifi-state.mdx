@@ -1,0 +1,37 @@
+---
+title: Wi-Fi State
+---
+
+<Callout type="info" title="Changes in sing-box 1.13.0">
+
+➕ Linux support  
+➕ Windows support
+
+</Callout>
+
+sing-box can monitor Wi-Fi state to enable routing rules based on `wifi_ssid` and `wifi_bssid`.
+
+### Platform Support
+
+| Platform        | Support          | Notes                    |
+|-----------------|------------------|--------------------------|
+| Android         | ✅ | In graphical client      |
+| Apple platforms | ✅ | In graphical clients     |
+| Linux           | ✅ | Requires supported daemon |
+| Windows         | ✅ | WLAN API                 |
+| Others          | ❌ |                          |
+
+### Linux
+
+The following backends are supported and will be auto-detected in order of priority:
+
+| Backend          | Interface   |
+|------------------|-------------|
+| NetworkManager   | D-Bus       |
+| IWD              | D-Bus       |
+| wpa_supplicant   | Unix socket |
+| ConnMan          | D-Bus       |
+
+### Windows
+
+Uses Windows WLAN API.

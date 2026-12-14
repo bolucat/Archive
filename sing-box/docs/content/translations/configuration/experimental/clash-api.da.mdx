@@ -1,0 +1,185 @@
+---
+title: Clash API
+---
+
+<Callout type="info" title="Ændringer i sing-box 1.10.0">
+
+- ➕ [access_control_allow_origin](#access_control_allow_origin)
+- ➕ [access_control_allow_private_network](#access_control_allow_private_network)
+
+</Callout>
+
+<Callout type="info" title="Ændringer i sing-box 1.8.0">
+
+- 🗑️ [store_mode](#store_mode)
+- 🗑️ [store_selected](#store_selected)
+- 🗑️ [store_fakeip](#store_fakeip)
+- 🗑️ [cache_file](#cache_file)
+- 🗑️ [cache_id](#cache_id)
+
+</Callout>
+
+### Struktur [#structure]
+
+<Tabs items={["Struktur", "Eksempel (online)", "Eksempel (download)"]}>
+<Tab value="Struktur">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "external_ui": "",
+  "external_ui_download_url": "",
+  "external_ui_download_detour": "",
+  "secret": "",
+  "default_mode": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+
+  // Forældet
+
+  "store_mode": false,
+  "store_selected": false,
+  "store_fakeip": false,
+  "cache_file": "",
+  "cache_id": ""
+}
+```
+
+</Tab>
+<Tab value="Eksempel (online)">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "access_control_allow_origin": [
+    "http://127.0.0.1",
+    "http://yacd.haishan.me"
+  ],
+  "access_control_allow_private_network": true
+}
+```
+
+</Tab>
+<Tab value="Eksempel (download)">
+
+```json
+{
+  "external_controller": "0.0.0.0:9090",
+  "external_ui": "dashboard"
+  // "external_ui_download_detour": "direct"
+}
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+Du kan udelade JSON-array-klammerne `[]`, når indholdet kun består af ét element.
+
+</Callout>
+
+### Felter [#fields]
+
+#### external_controller
+
+Lytteadresse for RESTful web-API. Clash API deaktiveres, hvis feltet er tomt.
+
+#### external_ui
+
+En relativ sti i forhold til konfigurationsmappen eller en absolut sti til en
+mappe med statiske webressourcer. sing-box leverer dem derefter på `http://{{external-controller}}/ui`.
+
+#### external_ui_download_url
+
+URL til ZIP-download for den eksterne brugergrænseflade; bruges, hvis den angivne `external_ui`-mappe er tom.
+
+`https://github.com/MetaCubeX/Yacd-meta/archive/gh-pages.zip` bruges, hvis feltet er tomt.
+
+#### external_ui_download_detour
+
+Tagget for den outbound, der bruges til at downloade den eksterne brugergrænseflade.
+
+Standard-outbound bruges, hvis feltet er tomt.
+
+#### secret
+
+Hemmelighed til RESTful API (valgfrit).
+Godkend ved at angive HTTP-headeren `Authorization: Bearer ${secret}`.
+Angiv ALTID en hemmelighed, hvis RESTful API lytter på `0.0.0.0`.
+
+#### default_mode
+
+Standardtilstand i Clash; `Rule` bruges, hvis feltet er tomt.
+
+Denne indstilling har ingen direkte virkning, men kan bruges i routing- og DNS-regler via regelelementet `clash_mode`.
+
+#### access_control_allow_origin
+
+Tilladte CORS-oprindelser; `*` bruges, hvis feltet er tomt.
+
+For at tilgå Clash API på et privat netværk fra et offentligt websted skal du angive det eksplicit i `access_control_allow_origin` i stedet for at bruge `*`.
+
+#### access_control_allow_private_network
+
+Tillad adgang fra private netværk.
+
+For at tilgå Clash API på et privat netværk fra et offentligt websted skal `access_control_allow_private_network` være aktiveret.
+
+#### store_mode
+
+<Callout type="error" title="Forældet i sing-box 1.8.0">
+
+`store_mode` er forældet i Clash API og aktiveres som standard, hvis `cache_file.enabled` er aktiveret.
+
+</Callout>
+
+Gem Clash-tilstand i cachefilen.
+
+#### store_selected
+
+<Callout type="error" title="Forældet i sing-box 1.8.0">
+
+`store_selected` er forældet i Clash API og aktiveres som standard, hvis `cache_file.enabled` er aktiveret.
+
+</Callout>
+
+<Callout type="info">
+
+Tagget skal være angivet for mål-outbounds.
+
+</Callout>
+
+Gem den valgte outbound for `Selector`-outbound i cachefilen.
+
+#### store_fakeip
+
+<Callout type="error" title="Forældet i sing-box 1.8.0">
+
+`store_fakeip` er forældet i Clash API og migreret til `cache_file.store_fakeip`.
+
+</Callout>
+
+Gem fakeip i cachefilen.
+
+#### cache_file
+
+<Callout type="error" title="Forældet i sing-box 1.8.0">
+
+`cache_file` er forældet i Clash API og migreret til `cache_file.enabled` og `cache_file.path`.
+
+</Callout>
+
+Sti til cachefilen; `cache.db` bruges, hvis feltet er tomt.
+
+#### cache_id
+
+<Callout type="error" title="Forældet i sing-box 1.8.0">
+
+`cache_id` er forældet i Clash API og migreret til `cache_file.cache_id`.
+
+</Callout>
+
+Identifikator i cachefilen.
+
+Hvis feltet ikke er tomt, bruger konfigurationsspecifikke data et separat lager med denne nøgle.

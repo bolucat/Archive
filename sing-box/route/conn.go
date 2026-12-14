@@ -260,6 +260,12 @@ func (m *ConnectionManager) NewPacketConnection(ctx context.Context, this N.Dial
 		return
 	}
 	udpTimeout := packetTimeout(&metadata)
+	if inboundTimeout := metadata.InboundUDPTimeout; inboundTimeout > 0 && (udpTimeout == 0 || udpTimeout > inboundTimeout) {
+		udpTimeout = inboundTimeout
+	}
+	if udpTimeout == 0 && metadata.InboundType == C.TypeTailcat {
+		udpTimeout = C.UDPTimeout
+	}
 	var (
 		spliceRemote any = remotePacketConn
 		spliced      bool

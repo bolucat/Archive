@@ -1,0 +1,283 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="sing-box 1.14.0 இல் மாற்றங்கள்">
+
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 இல் மாற்றங்கள்">
+
+- ⚠️ [masquerade](#masquerade)
+- ⚠️ [ignore_client_bandwidth](#ignore_client_bandwidth)
+
+</Callout>
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-in",
+  
+  ... // கேட்டல் புலங்கள்
+
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "users": [
+    {
+      "name": "tobyxdd",
+      "password": "goofy_ahh_password"
+    }
+  ],
+  "ignore_client_bandwidth": false,
+  "tls": {},
+
+  ... // QUIC புலங்கள்
+
+  "masquerade": "", // அல்லது {}
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "stun_domain_resolver": "", // அல்லது {}
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  }
+}
+```
+
+<Callout type="warn" title="அதிகாரப்பூர்வ Hysteria2 இலிருந்து வேறுபாடு">
+
+அதிகாரப்பூர்வ நிரல் **userpass** என்ற அங்கீகார முறையை ஆதரிக்கிறது; இது அடிப்படையில் `<username>:<password>` ஆகியவற்றின் சேர்க்கையை உண்மையான கடவுச்சொல்லாகப் பயன்படுத்துகிறது, ஆனால் sing-box இந்த மாற்றுப்பெயரை வழங்கவில்லை. அதிகாரப்பூர்வ நிரலுடன் sing-box ஐப் பயன்படுத்த, அந்தச் சேர்க்கையை உண்மையான கடவுச்சொல்லாக நிரப்ப வேண்டும்.
+
+</Callout>
+
+### கேட்டல் புலங்கள் [#listen-fields]
+
+விவரங்களுக்கு [கேட்டல் புலங்கள்](/configuration/shared/listen/) ஐப் பார்க்கவும்.
+
+### புலங்கள் [#fields]
+
+#### up_mbps, down_mbps [#up_mbps-down_mbps]
+
+அதிகபட்ச அலைவரிசை, Mbps இல்.
+
+காலியாக இருந்தால் வரம்பு இல்லை.
+
+`ignore_client_bandwidth` உடன் முரண்படுகிறது.
+
+#### obfs.type
+
+QUIC போக்குவரத்து குழப்பமாக்கி வகை; `salamander` `gecko` இல் ஒன்று.
+
+காலியாக இருந்தால் முடக்கப்படும்.
+
+#### obfs.password
+
+QUIC போக்குவரத்து குழப்பமாக்கி கடவுச்சொல்.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+பைட்டுகளில் குறைந்தபட்ச ஆன்-வயர் பாக்கெட் அளவு. Gecko க்கு மட்டுமே.
+
+இயல்புநிலையாக `512` பயன்படுத்தப்படும்.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+பைட்டுகளில் அதிகபட்ச ஆன்-வயர் பாக்கெட் அளவு. Gecko க்கு மட்டுமே.
+
+இயல்புநிலையாக `1200` பயன்படுத்தப்படும்.
+
+#### users
+
+Hysteria2 பயனர்கள்.
+
+#### users.password
+
+அங்கீகாரக் கடவுச்சொல்.
+
+#### ignore_client_bandwidth
+
+*`up_mbps` மற்றும் `down_mbps` அமைக்கப்படாதபோது*:
+
+Hysteria CC க்குப் பதிலாக BBR CC ஐப் பயன்படுத்துமாறு கிளையன்ட்களுக்கு ஆணையிடுகிறது.
+
+*`up_mbps` மற்றும் `down_mbps` அமைக்கப்பட்டிருக்கும்போது*:
+
+கிளையன்ட்கள் BBR CC ஐப் பயன்படுத்துவதை மறுக்கிறது.
+
+#### tls
+
+**அவசியம்**
+
+TLS உள்ளமைவு; [TLS](/configuration/shared/tls/#inbound) ஐப் பார்க்கவும்.
+
+### QUIC புலங்கள் [#quic-fields]
+
+விவரங்களுக்கு [QUIC புலங்கள்](/configuration/shared/quic/) ஐப் பார்க்கவும்.
+
+#### masquerade
+
+அங்கீகாரம் தோல்வியடையும்போது HTTP3 சர்வர் நடத்தை (URL சர உள்ளமைவு).
+
+| திட்டம்      | எடுத்துக்காட்டு          | விளக்கம்                  |
+|--------------|-------------------------|---------------------------|
+| `file`       | `file:///var/www`       | கோப்பு சர்வராக            |
+| `http/https` | `http://127.0.0.1:8080` | தலைகீழ் ப்ராக்ஸியாக      |
+
+`masquerade.type` உடன் முரண்படுகிறது.
+
+masquerade உள்ளமைக்கப்படாவிட்டால் 404 பக்கம் திருப்பி அனுப்பப்படும்.
+
+#### masquerade.type
+
+அங்கீகாரம் தோல்வியடையும்போது HTTP3 சர்வர் நடத்தை (பொருள் உள்ளமைவு).
+
+| வகை      | விளக்கம்                      | புலங்கள்                            |
+|----------|-------------------------------|-------------------------------------|
+| `file`   | கோப்பு சர்வராக                | `directory`                         |
+| `proxy`  | தலைகீழ் ப்ராக்ஸியாக          | `url`, `rewrite_host`               |
+| `string` | நிலையான பதிலுடன் பதிலளி       | `status_code`, `headers`, `content` |
+
+`masquerade` உடன் முரண்படுகிறது.
+
+masquerade உள்ளமைக்கப்படாவிட்டால் 404 பக்கம் திருப்பி அனுப்பப்படும்.
+
+#### masquerade.directory
+
+கோப்பு சர்வர் மூலக் கோப்பகம்.
+
+#### masquerade.url
+
+தலைகீழ் ப்ராக்ஸி இலக்கு URL.
+
+#### masquerade.rewrite_host
+
+`Host` தலைப்பை இலக்கு URL ஆக மாற்றி எழுது.
+
+#### masquerade.status_code
+
+நிலையான பதில் நிலைக் குறியீடு.
+
+#### masquerade.headers
+
+நிலையான பதில் தலைப்புகள்.
+
+#### masquerade.content
+
+நிலையான பதில் உள்ளடக்கம்.
+
+#### bbr_profile
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+BBR நெரிசல் கட்டுப்பாட்டு வழிமுறை சுயவிவரம்; `conservative` `standard` `aggressive` இல் ஒன்று.
+
+இயல்புநிலையாக `standard` பயன்படுத்தப்படும்.
+
+#### brutal_debug
+
+Hysteria Brutal CC க்கான பிழைத்திருத்தத் தகவல் பதிவை இயக்கு.
+
+#### realm
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+NAT traversal ஐ இயக்க இந்த உள்வரும் அமைப்பை Hysteria Realm சந்திப்புச் சேவையில் பதிவு செய்.
+
+சந்திப்புச் சேவைக்கு [Hysteria Realm](/configuration/service/hysteria-realm/) ஐப் பார்க்கவும்.
+
+#### realm.server_url
+
+**அவசியம்**
+
+Realm சந்திப்புச் சேவை URL.
+
+#### realm.token
+
+realm க்கான Bearer டோக்கன். realm இல் உள்ளமைக்கப்பட்ட `users[].token` இல் ஒன்றுடன் பொருந்த வேண்டும்.
+
+#### realm.realm_id
+
+**அவசியம்**
+
+realm இல் உள்ள ஸ்லாட் அடையாளங்காட்டி.
+
+1–64 எழுத்துகள்; `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$` உடன் பொருந்த வேண்டும்.
+
+இந்த சர்வரைக் கண்டறிய வெளிச்செல்லும் இணைப்புகள் அதே `realm_id` ஐப் பயன்படுத்த வேண்டும்.
+
+#### realm.stun_servers
+
+**அவசியம்**
+
+பொது முகவரிகளைக் கண்டறியப் பயன்படும் STUN சர்வர்களின் பட்டியல் (`host` அல்லது `host:port`).
+
+#### realm.stun_domain_resolver
+
+STUN சர்வர் டொமைன் பெயர்களைத் தீர்க்கப் பயன்படும் டொமைன் தீர்வியை அமை.
+
+இந்த விருப்பம் `action` புலம் இல்லாமல் [route DNS விதிச் செயல்](/configuration/dns/rule_action/#route) வடிவத்தைப் போன்றே செயல்படும்.
+
+இந்த விருப்பத்தை நேரடியாக ஒரு சரமாக அமைப்பது இந்த விருப்பத்தின் `server` ஐ அமைப்பதற்குச் சமம்.
+
+காலியாக இருந்தால், இயல்புநிலை டொமைன் தீர்வி பயன்படுத்தப்படும்.
+
+#### realm.ip_version
+
+realm இணைப்புகளை (STUN, hole punching மற்றும் அதன் விளைவான QUIC பாதை) ஒரே ஒரு IP பதிப்பிற்குள் வரம்புப்படுத்து.
+
+`4` அல்லது `6`. காலியாக இருந்தால் இரண்டும் பயன்படுத்தப்படும்.
+
+`listen` முகவரி தேர்ந்தெடுக்கப்பட்ட பதிப்புடன் இணக்கமாக இருக்க வேண்டும்.
+
+#### realm.port_mapping
+
+UPnP அல்லது NAT-PMP வழியாக உள்ளூர் கேட்வேயில் UDP போர்ட் மேப்பிங்கைப் பராமரி.
+
+அதை ஆதரிக்கும் கேட்வேகளுக்குப் பின்னால் hole-punching நம்பகத்தன்மையை மேம்படுத்துகிறது.
+
+IPv4 தேவை: `"ip_version": 6` உடன் முரண்படுகிறது.
+
+#### realm.port_mapping.enabled
+
+போர்ட் மேப்பிங்கை இயக்கு.
+
+#### realm.port_mapping.timeout
+
+கேட்வே கண்டறிதல் மற்றும் மேப்பிங் செயல்பாடுகளுக்கான காலாவதி.
+
+இயல்புநிலையாக `10s` பயன்படுத்தப்படும்.
+
+#### realm.port_mapping.lifetime
+
+மேப்பிங்கின் குத்தகை ஆயுட்காலம்.
+
+இயல்புநிலையாக `10m` பயன்படுத்தப்படும்.
+
+#### realm.http_client
+
+realm உடன் தொடர்புகொள்ளப் பயன்படும் HTTP கிளையன்ட்.
+
+விவரங்களுக்கு [HTTP கிளையன்ட்](/configuration/shared/http-client/) ஐப் பார்க்கவும்.

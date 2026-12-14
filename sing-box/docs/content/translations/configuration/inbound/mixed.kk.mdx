@@ -1,0 +1,52 @@
+---
+title: Mixed
+---
+
+`mixed` кіріс қосылымы – socks4, socks4a, socks5 және http сервері.
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "mixed",
+  "tag": "mixed-in",
+
+  ... // Listen өрістері
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "set_system_proxy": false
+}
+```
+
+### Listen өрістері [#listen-fields]
+
+Толығырақ: [Listen өрістері](/configuration/shared/listen/).
+
+### Өрістер [#fields]
+
+#### users
+
+SOCKS және HTTP пайдаланушылары.
+
+Бос болса, аутентификация қажет емес.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Тек Linux, Android, Windows және macOS жүйелерінде қолдау көрсетіледі.
+
+</Callout>
+
+<Callout type="warn">
+
+Android және Apple платформаларында артықшылықтарсыз жұмыс істеу үшін оның орнына tun.platform.http_proxy пайдаланыңыз.
+
+</Callout>
+
+Іске қосылғанда жүйелік прокси конфигурациясын автоматты түрде орнатып, тоқтатылғанда тазалайды.

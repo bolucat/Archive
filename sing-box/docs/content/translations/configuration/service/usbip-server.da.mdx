@@ -1,0 +1,76 @@
+---
+title: USB/IP-server
+---
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Tjenesten USB/IP-server eksporterer lokale USB-enheder over [USB/IP](https://usbip.sourceforge.net/),
+så de kan importeres af [USB/IP-klienten](/configuration/service/usbip-client/) eller en almindelig USB/IP-klient.
+
+Tilgængelig på Linux, Windows og macOS (macOS kræver et build med CGO, og eksport af enheder
+kræver, at System Integrity Protection er deaktiveret). Ikke tilgængelig på iOS.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "usbip-server",
+
+  ... // Listen-felter
+
+  "provider": "",
+  "devices": []
+}
+```
+
+### Listen-felter [#listen-fields]
+
+Se [Listen-felter](/configuration/shared/listen/) for detaljer.
+
+`listen_port` har standardværdien `3240`.
+
+### Felter [#fields]
+
+#### provider
+
+Udbyderen af enhedskilder.
+
+- `default`: Eksporterer de lokale enheder, der matches af `devices`. Standardværdi.
+- `dynamic`: Enheder stilles til rådighed under kørsel via en [sing-box API](/configuration/service/api/)-klient
+  i stedet for fra konfigurationen, på understøttede platforme: de grafiske sing-box-klienter på
+  [macOS](/clients/apple/) og [Android](/clients/android/) samt Chromium-baserede browsere med
+  [sing-box Dashboard](https://github.com/SagerNet/sing-box-dashboard).
+
+<Callout type="info">
+
+Udbyderen `default` understøttes kun ved direkte kørsel via kommandolinjen på Linux, Windows
+og macOS og kræver udvidede rettigheder.
+
+</Callout>
+
+#### devices
+
+**Påkrævet** med udbyderen `default`.
+
+Liste over enhedsmatch, der vælger, hvilke lokale USB-enheder der skal eksporteres.
+
+Objektformat:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Objektfelter:
+
+- `bus_id`: USB-bus-id, f.eks. `1-2`.
+- `vendor_id`: USB-producent-id som et tal.
+- `product_id`: USB-produkt-id som et tal.
+- `serial`: Enhedens serienummer.
+
+Inden for ét objekt skal alle angivne felter matche; flere objekter kombineres som en foreningsmængde. Mindst
+ét felt er påkrævet.

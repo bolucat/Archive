@@ -1,0 +1,43 @@
+---
+title: Mrežni prostor imena
+---
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+<Callout type="info">
+
+Podržano samo na Linuxu.
+
+</Callout>
+
+Mrežni prostori imena omogućuju dolaznim i odlaznim vezama rad unutar zasebnog Linux mrežnog prostora imena,
+na koji se poziva putem oznake iz [tun](/configuration/inbound/tun/#netns),
+[Polja za osluškivanje](/configuration/shared/listen/#netns) i [Polja za povezivanje](/configuration/shared/dial/#netns).
+
+### Struktura [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+Vrsta mrežnog prostora imena; zadano se koristi `default`.
+
+| Vrsta | Format |
+|---|---|
+| `default` | [Zadano](/configuration/network-namespace/default/) |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/) |
+
+#### tag
+
+**Obavezno**
+
+Oznaka mrežnog prostora imena.

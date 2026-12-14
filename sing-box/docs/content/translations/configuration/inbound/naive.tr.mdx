@@ -1,0 +1,64 @@
+---
+title: Naive
+---
+
+<Callout type="info" title="sing-box 1.13.0 sürümündeki değişiklikler">
+
+- ➕ [quic_congestion_control](#quic_congestion_control)
+
+</Callout>
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-in",
+  "network": "udp",
+
+  ... // Listen alanları
+
+  "users": [
+    {
+      "username": "sekai",
+      "password": "password"
+    }
+  ],
+  "quic_congestion_control": "",
+  "tls": {}
+}
+```
+
+### Listen alanları [#listen-fields]
+
+Ayrıntılar için [Listen alanları](/configuration/shared/listen/) bölümüne bakın.
+
+### Alanlar [#fields]
+
+#### network
+
+Dinlenecek ağ; `tcp` veya `udp` değerlerinden biri.
+
+Boş bırakılırsa her ikisi de dinlenir.
+
+#### users
+
+**Zorunlu**
+
+Naive kullanıcıları.
+
+#### quic_congestion_control
+
+QUIC tıkanıklık denetimi algoritması.
+
+| Algoritma      | Açıklama                        |
+|----------------|---------------------------------|
+| `bbr`          | BBR                             |
+| `cubic`        | CUBIC                           |
+| `reno`         | New Reno                        |
+
+Varsayılan olarak `bbr` kullanılır.
+
+#### tls
+
+TLS yapılandırması; [TLS](/configuration/shared/tls/#inbound) bölümüne bakın.

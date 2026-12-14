@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+บริการ DERP เป็นเซิร์ฟเวอร์ Tailscale DERP คล้ายกับ [derper](https://pkg.go.dev/tailscale.com/cmd/derper)
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // ฟิลด์ Listen
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### ฟิลด์ Listen [#listen-fields]
+
+ดูรายละเอียดที่[ฟิลด์ Listen](/configuration/shared/listen/)
+
+### ฟิลด์ [#fields]
+
+#### tls
+
+การกำหนดค่า TLS ดู [TLS](/configuration/shared/tls/#inbound)
+
+#### config_path
+
+**จำเป็น**
+
+พาธไฟล์การกำหนดค่า derper
+
+ตัวอย่าง: `derper.key`
+
+#### verify_client_endpoint
+
+tag ของปลายทาง Tailscale สำหรับตรวจสอบไคลเอนต์
+
+#### verify_client_url
+
+URL สำหรับตรวจสอบไคลเอนต์
+
+รูปแบบออบเจ็กต์:
+
+```json
+{
+  "url": "",
+
+  ... // ฟิลด์ไคลเอนต์ HTTP
+}
+```
+
+การตั้งค่าสมาชิกในอาร์เรย์เป็นสตริง `__URL__` เทียบเท่ากับการกำหนดค่า:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.15.0" />
+
+tag ของ inbound Tailcat สำหรับตรวจสอบไคลเอนต์
+
+#### verify_client_key
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.15.0" />
+
+คีย์สาธารณะ Tailcat สำหรับตรวจสอบไคลเอนต์
+
+#### home
+
+เนื้อหาที่ให้บริการที่พาธราก สามารถปล่อยว่างไว้ได้ (ค่าเริ่มต้นสำหรับหน้าแรกเริ่มต้น) ใช้ `blank` สำหรับหน้าว่าง หรือระบุ URL เพื่อเปลี่ยนเส้นทางไป
+
+#### mesh_with
+
+เชื่อมต่อแบบเมชกับเซิร์ฟเวอร์ DERP อื่น
+
+รูปแบบออบเจ็กต์:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // ฟิลด์ Dial
+}
+```
+
+ฟิลด์ของออบเจ็กต์:
+
+- `server`: **จำเป็น** ที่อยู่เซิร์ฟเวอร์ DERP
+- `server_port`: **จำเป็น** พอร์ตเซิร์ฟเวอร์ DERP
+- `host`: ชื่อโฮสต์ DERP แบบกำหนดเอง
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `ฟิลด์ Dial`: [ฟิลด์ Dial](/configuration/shared/dial/)
+
+#### mesh_psk
+
+คีย์ที่แชร์ล่วงหน้าสำหรับ DERP mesh
+
+#### mesh_psk_file
+
+ไฟล์คีย์ที่แชร์ล่วงหน้าสำหรับ DERP mesh
+
+#### stun
+
+ตัวเลือกการรับฟังของเซิร์ฟเวอร์ STUN
+
+รูปแบบออบเจ็กต์:
+
+```json
+{
+  "enabled": true,
+  
+  ... // ฟิลด์ Listen
+}
+```
+
+ฟิลด์ของออบเจ็กต์:
+
+- `enabled`: **จำเป็น** เปิดใช้งานเซิร์ฟเวอร์ STUN
+- `listen`: **จำเป็น** ที่อยู่รับฟังของเซิร์ฟเวอร์ STUN ค่าเริ่มต้นคือ `::`
+- `listen_port`: **จำเป็น** พอร์ตรับฟังของเซิร์ฟเวอร์ STUN ค่าเริ่มต้นคือ `3478`
+- `ฟิลด์ Listen อื่นๆ`: [ฟิลด์ Listen](/configuration/shared/listen/)
+
+การตั้งค่า `stun` เป็นตัวเลข `__PORT__` เทียบเท่ากับการกำหนดค่า:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

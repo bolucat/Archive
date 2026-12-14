@@ -1,0 +1,131 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="Zmiany w sing-box 1.14.0">
+
+- ➕ [accept_search_domain](#accept_search_domain)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "tag": "",
+
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Pola [#fields]
+
+#### endpoint
+
+**Wymagane**
+
+Tag [punktu końcowego Tailscale](/configuration/endpoint/tailscale/).
+
+#### accept_default_resolvers
+
+Określa, czy domyślne serwery rozpoznawania nazw DNS mają być akceptowane dla zapytań zapasowych oprócz MagicDNS.
+
+Jeśli opcja nie jest włączona, dla zapytań o domeny spoza Tailscale zostanie zwrócone `NXDOMAIN`.
+
+#### accept_search_domain
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Gdy opcja jest włączona, zapytania jednoczłonowe (np. `my-device`) są ponawiane dla każdej domeny wyszukiwania Tailscale, dopóki jedno nie zostanie rozwiązane.
+
+### Przykłady [#examples]
+
+<Tabs items={["Tylko MagicDNS", "Użyj jako globalnego DNS"]}>
+<Tab value="Tylko MagicDNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ts",
+        "action": "route",
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Użyj jako globalnego DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

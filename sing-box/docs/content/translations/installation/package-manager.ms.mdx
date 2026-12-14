@@ -1,0 +1,230 @@
+---
+title: Pengurus Pakej
+---
+
+## Pemasangan daripada Repositori [#repository-installation]
+
+Gunakan repositori rasmi APT atau DNF untuk menerima kemas kini melalui pengurus pakej anda.
+Arahan di bawah memasang keluaran stabil. Untuk mengikuti cabang lain, gantikan `sing-box` dalam arahan pemasangan terakhir dengan nama pakej yang sepadan.
+
+| Pakej | Keluaran |
+|---------|----------|
+| `sing-box` | Keluaran stabil daripada cabang `stable` |
+| `sing-box-testing` | Keluaran pembangunan daripada cabang `testing`, termasuk versi alfa, beta dan calon keluaran |
+| `sing-box-beta` | Prakeluaran daripada cabang `stable` |
+| `sing-box-oldstable` | Keluaran daripada cabang stabil terdahulu (`oldstable`), jika tersedia |
+
+<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tab value="Debian / APT">
+
+Jika sistem anda tiada `systemd-sysusers`, pasang `systemd-standalone-sysusers` sebelum memasang sing-box 1.14.
+
+```bash
+sudo apt-get update &&
+sudo apt-get install ca-certificates curl &&
+sudo install -d -m 0755 /etc/apt/keyrings &&
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &&
+sudo apt-get install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 5">
+
+```bash
+sudo dnf install dnf5-plugins &&
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 4">
+
+```bash
+sudo dnf install dnf-plugins-core &&
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+Pasang hanya satu daripada pakej ini. Untuk beralih daripada `sing-box-beta` kepada cabang pembangunan, buat sandaran direktori `/etc/sing-box/` dan jalankan arahan yang sesuai untuk sistem anda.
+
+- APT — `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
+- DNF — `sudo dnf swap sing-box-beta sing-box-testing`
+
+Jika anda menggunakan APT, elakkan penggunaan `purge` dan kekalkan fail konfigurasi sedia ada jika diminta.
+Semak `/etc/sing-box/config.json` selepas beralih. Jika perkhidmatan sedang berjalan sebelum anda beralih, mulakan semula perkhidmatan dengan `sudo systemctl restart sing-box`.
+
+</Callout>
+
+## Pemasangan Manual [#manual-installation]
+
+[Skrip pemasangan][installer] memuat turun pakej daripada [GitHub Releases][releases] dan memasangnya tanpa menambahkan repositori.
+Skrip ini menyokong edaran berasaskan Debian, edaran yang menggunakan pakej RPM, Arch Linux, Alpine Linux dan OpenWrt (`opkg` atau `apk`).
+Jika `sudo` tidak tersedia, jalankan skrip sebagai pengguna root.
+
+Jalankan arahan berikut untuk memasang keluaran stabil terkini.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh
+```
+
+Pilihan `--beta` memilih entri pertama dalam senarai keluaran di GitHub. Entri ini boleh berupa keluaran stabil atau prakeluaran daripada mana-mana cabang.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+```
+
+Untuk memasang keluaran tertentu, masukkan nombor versi tanpa awalan `v`. Gantikan `1.14.9` dengan nombor versi yang anda inginkan.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+```
+
+## Pemasangan Terurus [#managed-installation]
+
+<Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
+<Tab value="Linux">
+
+| Pengurus pakej | Platform | Arahan | Versi |
+|-----------------|----------|---------|---------|
+| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
+| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
+| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+
+</Tab>
+<Tab value="macOS">
+
+| Pengurus pakej | Arahan | Versi |
+|-----------------|---------|---------|
+| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+
+</Tab>
+<Tab value="Windows">
+
+| Pengurus pakej | Arahan | Versi |
+|-----------------|---------|---------|
+| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
+| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
+| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+
+</Tab>
+<Tab value="Android">
+
+| Pengurus pakej | Arahan | Versi |
+|-----------------|---------|---------|
+| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+
+</Tab>
+<Tab value="FreeBSD">
+
+| Pengurus pakej | Arahan | Versi |
+|-----------------|---------|---------|
+| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+
+</Tab>
+</Tabs>
+
+## Sumber Bermasalah [#problematic-sources]
+
+Jalankan `sing-box version` untuk menyemak versi yang dipasang, set alat Go dan tag binaan.
+Laporkan masalah penyediaan pakej kepada penyelenggara pakej berkenaan.
+
+| Sumber | Perbezaan daripada keluaran rasmi |
+|--------|------------------------------------|
+| [Alpine Linux][alpine] | Tidak menyertakan outbound NaiveProxy, CCM dan OCM. |
+| [Termux][termux] | Tidak menyertakan beberapa ciri seperti ACME dan Tailscale. |
+| [FreeBSD Ports][ports] | Hanya `with_quic` dan `with_utls` didayakan secara lalai. |
+| [Chocolatey][choco] | Versi pakej mungkin ketinggalan berbanding keluaran stabil terkini. |
+
+Penyelenggara pakej hendaklah menggunakan keluaran stabil terkini, versi Go yang disokong, fail `release/DEFAULT_BUILD_TAGS*` yang sesuai dan fail `release/LDFLAGS`.
+Perubahan pada tag binaan boleh menyahdayakan ciri atau menurunkan prestasi. Lihat [Bina daripada sumber](/installation/build-from-source/).
+
+## Pengurusan Perkhidmatan [#service-management]
+
+Pakej rasmi untuk Linux menyertakan contoh konfigurasi dalam fail `/etc/sing-box/config.json`.
+Gantikan contoh tersebut dengan konfigurasi anda sendiri sebelum memulakan perkhidmatan.
+
+<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
+<Tab value="systemd">
+
+Perkhidmatan [systemd][systemd] lalai memuatkan semua fail `.json` dalam direktori `/etc/sing-box/`.
+Untuk menjalankan tika yang berasingan, gunakan unit templat. Contohnya, `sing-box@home` hanya memuatkan `/etc/sing-box/home.json`.
+
+| Operasi | Arahan |
+|-----------|---------|
+| Semak konfigurasi | `sudo sing-box check -C /etc/sing-box` |
+| Dayakan permulaan automatik | `sudo systemctl enable sing-box` |
+| Nyahdayakan permulaan automatik | `sudo systemctl disable sing-box` |
+| Mulakan | `sudo systemctl start sing-box` |
+| Hentikan | `sudo systemctl stop sing-box` |
+| Muat semula konfigurasi | `sudo systemctl reload sing-box` |
+| Mulakan semula | `sudo systemctl restart sing-box` |
+| Semak status | `sudo systemctl status sing-box` |
+| Lihat log | `sudo journalctl -u sing-box --output cat -e` |
+| Pantau log | `sudo journalctl -u sing-box --output cat -f` |
+
+</Tab>
+<Tab value="OpenRC">
+
+Dalam Alpine Linux, [OpenRC][openrc] memuatkan konfigurasi daripada `/etc/sing-box/` secara lalai.
+Untuk menggunakan fail atau direktori lain, tetapkan pemboleh ubah `SINGBOX_CONFIG` dalam `/etc/conf.d/sing-box`.
+
+| Operasi | Arahan |
+|-----------|---------|
+| Semak konfigurasi | `rc-service sing-box checkconfig` |
+| Dayakan permulaan automatik | `rc-update add sing-box default` |
+| Nyahdayakan permulaan automatik | `rc-update del sing-box default` |
+| Mulakan | `rc-service sing-box start` |
+| Hentikan | `rc-service sing-box stop` |
+| Muat semula konfigurasi | `rc-service sing-box reload` |
+| Mulakan semula | `rc-service sing-box restart` |
+
+</Tab>
+<Tab value="OpenWrt">
+
+Dalam [OpenWrt][openwrt-procd], fail `/etc/config/sing-box` mengawal perkhidmatan.
+Pilihan `enabled` mesti ditetapkan kepada `1`. Nilai lalai bagi pilihan `conffile` ialah `/etc/sing-box/config.json`.
+
+| Operasi | Arahan |
+|-----------|---------|
+| Dayakan permulaan automatik | `/etc/init.d/sing-box enable` |
+| Nyahdayakan permulaan automatik | `/etc/init.d/sing-box disable` |
+| Mulakan | `/etc/init.d/sing-box start` |
+| Hentikan | `/etc/init.d/sing-box stop` |
+| Mulakan semula | `/etc/init.d/sing-box restart` |
+| Lihat log | `logread -e sing-box` |
+| Pantau log | `logread -f -e sing-box` |
+
+</Tab>
+</Tabs>
+
+[installer]: https://sing-box.app/install.sh
+[releases]: https://github.com/SagerNet/sing-box/releases
+[alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+[arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+[nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+[brew]: https://formulae.brew.sh/formula/sing-box
+[choco]: https://community.chocolatey.org/packages/sing-box
+[scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+[winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+[termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
+[ports]: https://www.freshports.org/net/sing-box/
+[aosc]: https://packages.aosc.io/packages/sing-box
+[systemd]: https://systemd.io/
+[openrc]: https://github.com/OpenRC/openrc
+[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

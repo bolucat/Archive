@@ -1,0 +1,86 @@
+---
+title: VLESS
+---
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "flow": "xtls-rprx-vision",
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "multiplex": {},
+  "transport": {},
+
+  ... // שדות חיוג
+}
+```
+
+### שדות [#fields]
+
+#### server
+
+**חובה**
+
+כתובת השרת.
+
+#### server_port
+
+**חובה**
+
+פורט השרת.
+
+#### uuid
+
+**חובה**
+
+מזהה המשתמש של VLESS.
+
+#### flow
+
+פרוטוקול המשנה של VLESS.
+
+ערכים זמינים:
+
+* `xtls-rprx-vision`
+
+#### network
+
+הרשת המופעלת
+
+אחד מ-`tcp` `udp`.
+
+שתיהן מופעלות כברירת מחדל.
+
+#### tls
+
+תצורת TLS, ראו [TLS](/configuration/shared/tls/#outbound).
+
+#### packet_encoding
+
+קידוד מנות UDP; כברירת מחדל נעשה שימוש ב-xudp.
+
+| קידוד      | תיאור                 |
+|------------|-----------------------|
+| (ללא)      | מושבת                 |
+| packetaddr | נתמך ב-v2ray 5+       |
+| xudp       | נתמך ב-xray           |
+
+#### multiplex
+
+לפרטים ראו [Multiplex](/configuration/shared/multiplex/#outbound).
+
+#### transport
+
+תצורת V2Ray Transport, ראו [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### שדות חיוג [#dial-fields]
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).

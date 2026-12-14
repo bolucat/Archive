@@ -1,0 +1,40 @@
+---
+title: Resolved
+---
+
+Resolved paslauga yra netikra systemd-resolved DBUS paslauga, skirta priimti DNS nustatymus iš kitų programų
+(pvz., NetworkManager) ir teikti DNS skyrimą.
+
+Taip pat žr.: [Resolved DNS serveris](/configuration/dns/server/resolved/)
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "resolved",
+  
+  ... // Listen laukai
+}
+```
+
+### Listen laukai [#listen-fields]
+
+Išsamiau žr. [Listen laukai](/configuration/shared/listen/).
+
+### Laukai [#fields]
+
+#### listen
+
+**Privaloma**
+
+Klausymosi adresas.
+
+Numatytoji reikšmė – `127.0.0.53`.
+
+#### listen_port
+
+**Privaloma**
+
+Klausymosi prievadas.
+
+Numatytoji reikšmė – `53`.

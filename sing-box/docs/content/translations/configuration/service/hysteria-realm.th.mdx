@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+Hysteria Realm เป็นบริการจุดนัดพบ (rendezvous) สำหรับการผ่าน NAT ของ Hysteria2
+
+เซิร์ฟเวอร์ Hysteria2 ที่อยู่หลัง NAT จะลงทะเบียนบน realm ผ่านฟิลด์ inbound [`realm`](/configuration/inbound/hysteria2/#realm) และไคลเอนต์จะเชื่อมต่อผ่าน realm ด้วยฟิลด์ outbound [`realm`](/configuration/outbound/hysteria2/#realm)
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // ฟิลด์ Listen
+
+  "tls": {},
+
+  ... // ฟิลด์ HTTP2
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### ฟิลด์ Listen [#listen-fields]
+
+ดูรายละเอียดที่[ฟิลด์ Listen](/configuration/shared/listen/)
+
+### ฟิลด์ HTTP2 [#http2-fields]
+
+ดูรายละเอียดที่[ฟิลด์ HTTP2](/configuration/shared/http2/)
+
+### ฟิลด์ [#fields]
+
+#### tls
+
+การกำหนดค่า TLS ดู [TLS](/configuration/shared/tls/#inbound)
+
+เมื่อกำหนดค่าไว้ realm จะให้บริการ HTTP/2 ผ่าน TLS มิฉะนั้นจะใช้ HTTP/1.1 แบบธรรมดา
+
+#### users
+
+**จำเป็น**
+
+ผู้ใช้ที่ได้รับอนุญาต
+
+#### users.name
+
+**จำเป็น**
+
+ชื่อผู้ใช้ ใช้ในบันทึกและใช้เป็นคีย์โควตา
+
+#### users.token
+
+**จำเป็น**
+
+Bearer token ที่ inbound และ outbound ของ Hysteria2 ส่งมาผ่าน `Authorization: Bearer <token>`
+
+#### users.max_realms
+
+จำนวนช่อง realm สูงสุดที่ผู้ใช้นี้สามารถถือครองพร้อมกันได้

@@ -1,0 +1,623 @@
+---
+title: OpenVPN 서버
+---
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+<Callout type="info" title="sing-box 1.15.0의 변경 사항">
+
+- ➕ [users.address](#usersaddress)
+
+</Callout>
+
+## 구조
+
+```json
+{
+  "type": "openvpn-server",
+  "tag": "ovpn-server",
+
+  ... // 리슨 필드
+
+  "system": false,
+  "name": "",
+  "mtu": 1500,
+  "mode": "tls",
+  "network": "udp",
+  "remote": "",
+  "remote_port": 0,
+  "max_clients": 1024,
+  "address": [],
+  "peer_address": "",
+  "peer_address_ipv6": "",
+  "topology": "subnet",
+  "duplicate_cn": false,
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "static_key": [],
+  "static_key_path": "",
+  "key_direction": "",
+  "tls": {
+    "certificate": [],
+    "certificate_path": "",
+    "key": [],
+    "key_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "verify_client_certificate": "require",
+    "client_name": "",
+    "client_name_type": "name",
+    "peer_fingerprint": [],
+    "crl_path": "",
+    "remote_certificate_ku": [],
+    "remote_certificate_eku": "",
+    "remote_certificate_tls": "",
+    "certificate_profile": "",
+    "ns_certificate_type": "",
+    "version_min": "1.2",
+    "version_max": "",
+    "cipher": "",
+    "groups": "",
+    "control_wrap": {
+      "type": "tls_crypt",
+      "key": [],
+      "key_path": "",
+      "direction": "",
+      "force_cookie": false
+    }
+  },
+  "cipher": "",
+  "data_ciphers": [],
+  "data_ciphers_fallback": "",
+  "auth": "",
+  "mss_fix": 0,
+  "mss_fix_disabled": false,
+  "mss_fix_mode": "",
+  "replay_window": 0,
+  "replay_window_time": "",
+  "push": {
+    "routes": [],
+    "dns": [],
+    "dns_servers": [],
+    "search_domains": [],
+    "dhcp_options": [],
+    "redirect_gateway": false,
+    "redirect_gateway_flags": [],
+    "block_outside_dns": false,
+    "ping_interval": "",
+    "ping_restart": ""
+  },
+  "ping_interval": "",
+  "ping_restart": "",
+  "renegotiate_interval": "",
+  "renegotiate_disabled": false,
+  "renegotiate_bytes": 0,
+  "renegotiate_packets": 0,
+  "handshake_window": "1m",
+
+  ... // UDP NAT 필드
+}
+```
+
+<Callout type="info">
+
+내용이 하나뿐인 경우 JSON 배열 []을 생략할 수 있습니다.
+
+</Callout>
+
+## 리슨 필드
+
+자세한 내용은 [리슨 필드](/configuration/shared/listen/)를 참조하십시오. `udp_timeout`은 아래의 [UDP NAT 필드](#udp-nat-필드)에 포함됩니다.
+
+## 필드
+
+### system
+
+시스템 인터페이스를 사용합니다.
+
+권한이 필요하며 기존 시스템 인터페이스와 충돌하지 않아야 합니다.
+
+비활성화하면 sing-box는 내부 네트워크 스택을 사용합니다.
+
+### name
+
+시스템 인터페이스의 사용자 지정 인터페이스 이름입니다.
+
+기본적으로 자동 생성된 `ovpn` 인터페이스 이름이 사용됩니다.
+
+### mtu
+
+OpenVPN 인터페이스 MTU입니다.
+
+기본적으로 `1500`이 사용됩니다.
+
+### mode
+
+OpenVPN 세션 모드로, `tls` 또는 `static_key` 중 하나입니다.
+
+기본적으로 `tls`가 사용됩니다.
+
+`static_key`는 TLS 제어 채널과 순방향 보안(forward secrecy) 없이 하나의 피어만 처리합니다.
+
+### network
+
+OpenVPN 전송 네트워크로, `udp` 또는 `tcp` 중 하나입니다.
+
+기본적으로 `udp`가 사용됩니다.
+
+엔드포인트 하나당 하나의 전송 네트워크만 처리합니다. TCP와 UDP를 모두 처리하려면 서로 다른 `address` 서브넷을 사용하는 엔드포인트 두 개를 구성하십시오.
+
+### remote
+
+UDP `static_key` 서버의 고정 원격 피어 주소입니다.
+
+UDP `static_key` 모드에서는 `remote_port`와 함께 필수입니다.
+
+### remote_port
+
+UDP `static_key` 서버의 고정 원격 피어 포트입니다.
+
+UDP `static_key` 모드에서는 `remote`와 함께 필수입니다.
+
+### max_clients
+
+설정 완료 및 대기 중인 TLS 클라이언트 세션의 최대 개수입니다.
+
+기본적으로 `1024`가 사용됩니다. 최댓값은 `16777215`입니다.
+
+`static_key` 모드에서는 `0` 또는 `1`이어야 합니다.
+
+### address
+
+**필수**
+
+OpenVPN 서버 주소 접두사 목록입니다.
+
+IPv4 접두사와 IPv6 접두사는 각각 최대 하나까지 지원됩니다.
+
+접두사 주소는 서버 인터페이스에 할당됩니다. 마스크가 적용된 접두사는 클라이언트 주소 풀 및 라우트로 사용됩니다.
+
+첫 번째 IPv4 및 IPv6 접두사 주소는 엔드포인트의 로컬 주소로 사용됩니다.
+
+`static_key` 모드에서는 이 값들이 주소 풀이 아니라 로컬 터널 접두사가 됩니다.
+
+### peer_address
+
+IPv4 터널 피어 주소입니다.
+
+`static_key` 모드에서 IPv4 `address`를 구성한 경우 필수입니다.
+
+### peer_address_ipv6
+
+IPv6 터널 피어 주소입니다.
+
+`static_key` 모드에서 IPv6 `address`를 구성한 경우 필수입니다.
+
+### topology
+
+클라이언트에 푸시할 OpenVPN 토폴로지로, `subnet`, `p2p`, `net30` 중 하나입니다.
+
+TLS 모드에서는 기본적으로 `subnet`이 사용됩니다. `static_key` 모드에서는 기본적으로 `p2p`가 사용됩니다.
+
+### duplicate_cn
+
+인증된 인증서 일반 이름(common name) 또는 사용자 이름이 같은 여러 클라이언트가 동시에 활성 상태가 되도록 허용합니다.
+
+비활성화하면 새로 인증된 세션이 동일한 ID를 가진 기존 세션을 대체하며, 가능한 경우 해당 세션의 터널 주소를 재사용합니다.
+
+기본적으로 비활성화되어 있습니다.
+
+TLS 모드에서만 사용할 수 있습니다.
+
+### users
+
+OpenVPN 사용자 이름/암호 사용자 목록입니다.
+
+설정하면 클라이언트는 `tls.verify_client_certificate`로 구성한 인증서 정책 외에도 사용자 이름/암호 인증을 통과해야 합니다.
+
+TLS 모드에서만 사용할 수 있습니다.
+
+### users.username
+
+사용자 이름입니다.
+
+### users.password
+
+암호입니다.
+
+### users.address
+
+<Callout type="info" title="sing-box 1.15.0부터" />
+
+사용자에게 예약된 [address](#address) 범위 내 IP 접두사 목록입니다.
+
+### static_key
+
+OpenVPN 정적 키 내용입니다.
+
+`static_key` 모드에서 필수입니다.
+
+`static_key_path`와 함께 사용할 수 없습니다.
+
+### static_key_path
+
+OpenVPN 정적 키 경로입니다.
+
+`static_key` 모드에서 `static_key`가 설정되지 않은 경우 필수입니다.
+
+`static_key`와 함께 사용할 수 없습니다.
+
+### key_direction
+
+정적 키 방향으로, `server` 또는 `client` 중 하나입니다.
+
+비어 있으면 키가 양방향으로 사용됩니다. 관례적으로 서버는 `server`를, 피어는 `client`를 사용합니다.
+
+`static_key` 모드에서만 사용할 수 있습니다.
+
+### tls
+
+TLS 모드에서 필수입니다.
+
+OpenVPN 제어 채널 TLS 구성입니다.
+
+### tls.certificate
+
+TLS 서버 인증서 내용입니다.
+
+`tls.certificate` 또는 `tls.certificate_path` 중 하나는 필수입니다.
+
+`tls.certificate_path`와 함께 사용할 수 없습니다.
+
+### tls.certificate_path
+
+TLS 서버 인증서 경로입니다.
+
+`tls.certificate` 또는 `tls.certificate_path` 중 하나는 필수입니다.
+
+`tls.certificate`와 함께 사용할 수 없습니다.
+
+### tls.key
+
+TLS 서버 개인 키 내용입니다.
+
+`tls.key` 또는 `tls.key_path` 중 하나는 필수입니다.
+
+`tls.key_path`와 함께 사용할 수 없습니다.
+
+### tls.key_path
+
+TLS 서버 개인 키 경로입니다.
+
+`tls.key` 또는 `tls.key_path` 중 하나는 필수입니다.
+
+`tls.key`와 함께 사용할 수 없습니다.
+
+### tls.client_certificate
+
+클라이언트 인증서를 검증하는 데 사용할 TLS CA 인증서 내용입니다.
+
+`tls.verify_client_certificate`가 `require` 또는 `optional`이면 `tls.client_certificate`, `tls.client_certificate_path`, `tls.peer_fingerprint` 중 하나는 필수입니다.
+
+`tls.client_certificate_path`와 함께 사용할 수 없습니다.
+
+### tls.client_certificate_path
+
+클라이언트 인증서를 검증하는 데 사용할 TLS CA 인증서 경로입니다.
+
+`tls.verify_client_certificate`가 `require` 또는 `optional`이면 `tls.client_certificate`, `tls.client_certificate_path`, `tls.peer_fingerprint` 중 하나는 필수입니다.
+
+`tls.client_certificate`와 함께 사용할 수 없습니다.
+
+### tls.verify_client_certificate
+
+OpenVPN 클라이언트 인증서 정책으로, `require`, `optional`, `none` 중 하나입니다.
+
+기본적으로 `require`가 사용됩니다.
+
+`optional`로 설정하면 클라이언트 인증서가 제공된 경우 검증하지만, 인증서가 없는 클라이언트도 허용합니다.
+
+`none`으로 설정하면 클라이언트 인증서를 요청하지 않습니다.
+
+### tls.client_name
+
+예상되는 클라이언트 인증서 이름입니다. 비어 있으면 비활성화됩니다.
+
+### tls.client_name_type
+
+`tls.client_name`과 대조할 인증서 필드로, `subject`, `name`, `name-prefix` 중 하나입니다.
+
+`tls.client_name`을 구성한 경우 기본적으로 `name`이 사용됩니다.
+
+### tls.peer_fingerprint
+
+허용할 클라이언트 리프 인증서의 SHA-256 지문입니다. 클라이언트 CA 없이 지문만으로 검증할 수 있습니다.
+
+### tls.crl_path
+
+폐기된 클라이언트 인증서를 거부하는 데 사용할 인증서 폐기 목록의 경로입니다.
+
+### tls.remote_certificate_ku
+
+클라이언트 인증서에 요구할 OpenVPN `remote-cert-ku` 형식의 키 용도(Key Usage) 마스크입니다.
+
+### tls.remote_certificate_eku
+
+클라이언트 인증서에 요구할 확장 키 용도(Extended Key Usage)입니다. 명시적으로 구성한 `tls.remote_certificate_tls`와 함께 사용할 수 없습니다.
+
+### tls.remote_certificate_tls
+
+클라이언트 인증서 용도 검사로, `server`, `client`, `none` 중 하나입니다. 기본적으로 `client`가 사용됩니다.
+
+### tls.certificate_profile
+
+인증서 프로필로, `insecure`, `legacy`, `preferred`, `suiteb` 중 하나입니다.
+
+기본적으로 `legacy`가 사용됩니다.
+
+`insecure`는 업그레이드할 수 없는 피어와의 호환성을 위해 MD5 및 SHA-1로 서명된 인증서 체인과 더 작은 레거시 키를 허용합니다. 피어를 업그레이드할 수 없는 경우에만 사용하십시오. `legacy`는 SHA-1을 허용하지만 MD5 서명은 거부하며, `preferred`는 더 강력한 서명과 키를 요구합니다.
+
+`suiteb`를 선택하면, `tls.cipher`가 비어 있을 때 TLS 1.2 암호 스위트 목록의 기본값이 Suite B ECDHE-ECDSA AES-GCM 스위트가 되고, `tls.groups`가 비어 있을 때 TLS 그룹의 기본값이 `secp256r1` 및 `secp384r1`이 됩니다.
+
+### tls.ns_certificate_type
+
+더 이상 사용되지 않는 Netscape 인증서 유형 검사로, `server` 또는 `client` 중 하나입니다.
+
+### tls.version_min
+
+최소 TLS 버전입니다. 기본적으로 `1.2`가 사용됩니다.
+
+### tls.version_max
+
+최대 TLS 버전입니다. 기본적으로 지원되는 최대 버전이 사용됩니다.
+
+### tls.cipher
+
+TLS 1.2 이하에서 허용할, 콜론으로 구분된 OpenSSL 또는 IANA 암호 스위트 이름입니다(예: `ECDHE-ECDSA-AES256-GCM-SHA384`, `TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384`). 목록의 순서는 무시됩니다.
+
+비어 있으면 기본 TLS 암호 스위트가 사용됩니다.
+
+### tls.groups
+
+콜론으로 구분된 TLS 키 교환 그룹입니다. 목록의 순서는 무시됩니다.
+
+지원되는 그룹은 `X25519`, `X25519MLKEM768`, `secp256r1`, `secp384r1`, `secp521r1`이며, 일반적인 OpenSSL 및 NIST 별칭도 포함됩니다. 이름은 대소문자를 구분하지 않습니다.
+
+비어 있으면 기본 TLS 그룹이 사용됩니다.
+
+### tls.control_wrap
+
+OpenVPN 제어 채널 래핑입니다.
+
+OpenVPN의 `tls-auth`, `tls-crypt`, `tls-crypt-v2`에 해당합니다.
+
+기본적으로 비활성화되어 있습니다.
+
+### tls.control_wrap.type
+
+**필수**
+
+제어 채널 래핑 유형으로, `tls_auth`, `tls_crypt`, `tls_crypt_v2` 중 하나입니다.
+
+`tls_crypt_v2`의 경우 키는 서버 키입니다.
+
+### tls.control_wrap.key
+
+제어 채널 래핑 키 내용입니다.
+
+`tls.control_wrap.key` 또는 `tls.control_wrap.key_path` 중 하나는 필수입니다.
+
+`tls.control_wrap.key_path`와 함께 사용할 수 없습니다.
+
+### tls.control_wrap.key_path
+
+제어 채널 래핑 키 경로입니다.
+
+`tls.control_wrap.key` 또는 `tls.control_wrap.key_path` 중 하나는 필수입니다.
+
+`tls.control_wrap.key`와 함께 사용할 수 없습니다.
+
+### tls.control_wrap.direction
+
+OpenVPN `tls-auth` 키 방향으로, `server` 또는 `client` 중 하나입니다.
+
+`tls.control_wrap.type`이 `tls_auth`인 경우에만 사용할 수 있습니다.
+
+`server`는 OpenVPN 키 방향 `0`에, `client`는 `1`에 해당합니다. 관례적으로 서버는 `0`을, 클라이언트는 `1`을 사용합니다.
+
+비어 있으면 키가 양방향으로 사용되며, 이는 양쪽 피어 모두에서 `key-direction`을 생략한 것과 같습니다.
+
+### tls.control_wrap.force_cookie
+
+UDP를 통한 `tls-crypt-v2` 클라이언트가 상태 비저장(stateless) 세션 쿠키를 지원하도록 요구합니다.
+
+`tls.control_wrap.type`이 `tls_crypt_v2`인 경우에만 사용할 수 있습니다. 비활성화하면 쿠키를 지원하지 않는 클라이언트도 업스트림 `allow-noncookie` 동작에 따라 허용됩니다.
+
+기본적으로 비활성화되어 있습니다.
+
+### cipher
+
+`static_key` 모드에서 사용할 데이터 채널 암호화 방식입니다.
+
+비어 있으면 업스트림 정적 키 모드의 기본값인 `BF-CBC`가 사용됩니다. 지원되는 정적 키 모드 암호화 방식은 AES-CBC, ARIA-CBC, Camellia-CBC, DES-CBC, Blowfish-CBC, CAST5-CBC 계열, `SEED-CBC`, `SM4-CBC`, `NONE`입니다.
+
+`static_key` 모드에서만 사용할 수 있습니다.
+
+### data_ciphers
+
+허용할 OpenVPN 데이터 채널 암호화 방식입니다.
+
+기본적으로 `AES-256-GCM`, `AES-128-GCM`, `CHACHA20-POLY1305`가 사용됩니다.
+
+AES-GCM 계열에는 `AES-192-GCM`이 포함됩니다. 계속 지원되는 암호화 방식에는 AES, ARIA, Camellia, DES, Blowfish, CAST5의 CBC, CFB, OFB 형식과 SEED 및 SM4의 CBC, CFB, OFB 형식, 그리고 `NONE`이 있습니다. CFB와 OFB는 TLS 모드에서만 사용할 수 있습니다.
+
+TLS 모드에서만 사용할 수 있습니다.
+
+### data_ciphers_fallback
+
+암호화 방식 협상을 지원하지 않는 레거시 클라이언트에 사용할 OpenVPN 데이터 채널 암호화 방식입니다.
+
+OpenVPN의 `data-ciphers-fallback`에 해당합니다.
+
+기본적으로 비활성화되어 있습니다.
+
+TLS 모드에서만 사용할 수 있습니다.
+
+### auth
+
+OpenVPN 데이터 채널 인증 다이제스트입니다.
+
+기본적으로 `SHA1`이 사용됩니다. 비AEAD 데이터 암호화 방식과 `tls_auth`에만 적용됩니다.
+
+### mss_fix
+
+TCP MSS를 제한(clamp)하는 데 사용할 최대 캡슐화 패킷 크기입니다. 업스트림 기본 계산에서는 기본 MTU일 때 `1492`를 사용합니다.
+
+### mss_fix_disabled
+
+기본 제한을 포함하여 MSS 제한을 비활성화합니다.
+
+### mss_fix_mode
+
+명시적인 `mss_fix`에 대한 계산 모드로, `mtu` 또는 `fixed` 중 하나입니다. `mss_fix`가 필요합니다.
+
+### replay_window
+
+UDP 데이터 채널 재전송 공격 방지 윈도(replay window) 크기입니다. 기본적으로 `64`가 사용됩니다.
+
+### replay_window_time
+
+UDP 재전송 공격 방지 윈도 기간입니다. 기본적으로 `15s`가 사용됩니다. 값은 초 단위의 정수여야 합니다.
+
+### push
+
+클라이언트에 푸시할 옵션입니다.
+
+### push.routes
+
+클라이언트에 푸시할 라우트입니다.
+
+IPv4와 IPv6 접두사를 혼합할 수 있습니다.
+
+### push.dns
+
+클라이언트에 푸시할 DNS 서버 주소입니다.
+
+레거시 `dhcp-option DNS`/`DNS6`을 사용합니다. 호환되는 클라이언트에서는 푸시된 최신 방식의 DNS 서버 그룹이 이 주소들보다 우선합니다.
+
+### push.dns_servers
+
+푸시할 최신 방식의 OpenVPN DNS 서버 그룹입니다. 각 항목에는 `priority`, `addresses`와 선택 사항인 `resolve_domains`, `dnssec`, `transport`, `sni`가 포함됩니다.
+
+주소에는 IP 주소 또는 `IP:port`를 사용할 수 있습니다(IPv6 포트는 `[IPv6]:port` 사용). `transport`는 `plain`, `dot`, `doh` 중 하나이고, `dnssec`은 `yes`, `optional`, `no` 중 하나입니다. OpenVPN 클라이언트는 우선순위 숫자가 가장 낮은 그룹만 적용합니다.
+
+### push.search_domains
+
+푸시할 최신 방식의 OpenVPN 검색 도메인입니다.
+
+### push.dhcp_options
+
+푸시할 추가 레거시 `dhcp-option` 값으로, `dhcp-option` 접두사 없이 작성합니다.
+
+### push.redirect_gateway
+
+클라이언트에 `redirect-gateway`를 푸시합니다. 이를 통해 `push.redirect_gateway_flags`에 따라 클라이언트 트래픽이 VPN을 거쳐 라우팅됩니다.
+
+`push.redirect_gateway_flags`가 비어 있으면 기본적으로 `def1`이 사용됩니다.
+
+### push.redirect_gateway_flags
+
+클라이언트에 푸시할 OpenVPN `redirect-gateway` 플래그입니다.
+
+`push.redirect_gateway`가 활성화된 경우에만 사용할 수 있습니다.
+
+기본적으로 `def1`이 사용됩니다.
+
+### push.block_outside_dns
+
+클라이언트에 `block-outside-dns`를 푸시합니다. 이를 통해 Windows 클라이언트에서 VPN 외부로 향하는 DNS 쿼리가 차단됩니다.
+
+### push.ping_interval
+
+클라이언트에 푸시할 OpenVPN `ping` 간격입니다.
+
+패킷을 보내지 않은 채로 이 간격이 지나면 클라이언트가 서버에 데이터 채널 ping을 보냅니다.
+
+값은 초 단위의 정수여야 합니다.
+
+기본적으로 비활성화되어 있습니다.
+
+### push.ping_restart
+
+클라이언트에 푸시할 OpenVPN `ping-restart` 타임아웃입니다.
+
+패킷을 받지 못한 채로 이 타임아웃이 지나면 클라이언트가 서버에 다시 연결합니다.
+
+값은 초 단위의 정수여야 합니다.
+
+기본적으로 비활성화되어 있습니다.
+
+### ping_interval
+
+클라이언트로 패킷을 보내지 않은 상태에서 서버가 데이터 채널 ping을 보내기까지의 간격입니다.
+
+이 값은 서버에 적용됩니다. 클라이언트를 구성하려면 `push.ping_interval`을 사용하십시오.
+
+값은 초 단위의 정수여야 합니다.
+
+기본적으로 비활성화되어 있습니다.
+
+### ping_restart
+
+패킷을 수신하지 못한 상태가 이 시간 동안 지속되면 서버가 클라이언트 세션을 닫습니다.
+
+이 값은 서버에 적용됩니다. 클라이언트를 구성하려면 `push.ping_restart`를 사용하십시오.
+
+값은 초 단위의 정수여야 합니다.
+
+기본적으로 비활성화되어 있습니다.
+
+### renegotiate_interval
+
+OpenVPN TLS 재협상 간격입니다.
+
+비어 있으면 OpenVPN 기본값인 `1h`가 사용됩니다.
+
+TLS 모드에서만 사용할 수 있습니다.
+
+### renegotiate_disabled
+
+기본 간격을 포함하여 시간 기반 TLS 재협상을 비활성화합니다.
+
+TLS 모드에서만 사용할 수 있습니다.
+
+### renegotiate_bytes
+
+이 바이트 수만큼 전송한 후 데이터 채널 키를 재협상합니다. `0`이면 암호화 방식에 따른 OpenVPN 기본값이 사용됩니다.
+
+TLS 모드에서만 사용할 수 있습니다.
+
+### renegotiate_packets
+
+이 패킷 수만큼 전송한 후 데이터 채널 키를 재협상합니다. `0`이면 암호화 방식에 따른 OpenVPN 기본값이 사용됩니다.
+
+TLS 모드에서만 사용할 수 있습니다.
+
+### handshake_window
+
+초기 TLS 핸드셰이크와 각 TLS 재협상에 허용되는 최대 시간입니다.
+
+기본적으로 `1m`이 사용됩니다.
+
+TLS 모드에서만 사용할 수 있습니다.
+
+## UDP NAT 필드
+
+이 필드들은 OpenVPN 인터페이스를 통과하는 트래픽의 UDP 세션을 구성합니다.
+
+자세한 내용은 [UDP NAT 필드](/configuration/shared/udp-nat/)를 참조하십시오.

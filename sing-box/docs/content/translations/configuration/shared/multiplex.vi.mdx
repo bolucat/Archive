@@ -1,0 +1,93 @@
+---
+title: Ghép kênh
+---
+
+### Đầu vào [#inbound]
+
+```json
+{
+  "enabled": true,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### Đầu ra [#outbound]
+
+```json
+{
+  "enabled": true,
+  "protocol": "smux",
+  "max_connections": 4,
+  "min_streams": 4,
+  "max_streams": 0,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### Các trường đầu vào [#inbound-fields]
+
+#### enabled
+
+Bật hỗ trợ multiplex.
+
+#### padding
+
+Nếu bật, các kết nối không có padding sẽ bị từ chối.
+
+#### brutal
+
+Xem [TCP Brutal](/configuration/shared/tcp-brutal/) để biết chi tiết.
+
+### Các trường đầu ra [#outbound-fields]
+
+#### enabled
+
+Bật multiplex.
+
+#### protocol
+
+Giao thức multiplex.
+
+| Giao thức | Mô tả                              |
+|-----------|------------------------------------|
+| smux      | https://github.com/xtaci/smux      |
+| yamux     | https://github.com/hashicorp/yamux |
+| h2mux     | https://golang.org/x/net/http2     |
+
+Mặc định sử dụng h2mux.
+
+#### max_connections
+
+Số kết nối tối đa.
+
+Xung đột với `max_streams`.
+
+#### min_streams
+
+Số luồng ghép kênh tối thiểu trong một kết nối trước khi mở kết nối mới.
+
+Mặc định sử dụng `8` khi không đặt cả `max_connections` lẫn `max_streams`.
+
+Xung đột với `max_streams`.
+
+#### max_streams
+
+Số luồng ghép kênh tối đa trong một kết nối trước khi mở kết nối mới.
+
+Xung đột với `max_connections` và `min_streams`.
+
+#### padding
+
+<Callout type="info">
+
+Yêu cầu máy chủ sing-box phiên bản 1.3-beta9 trở lên.
+
+</Callout>
+
+Bật padding.
+
+#### brutal
+
+Xem [TCP Brutal](/configuration/shared/tcp-brutal/) để biết chi tiết.

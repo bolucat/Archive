@@ -1,0 +1,282 @@
+---
+title: IKEv2-Client
+---
+
+<Callout type="info" title="Seit sing-box 1.15.0" />
+
+Der `ikev2-client`-Endpunkt ist ein IKEv2/IPsec-Client ([RFC 7296](https://datatracker.ietf.org/doc/html/rfc7296)).
+
+## Struktur [#structure]
+
+```json
+{
+  "type": "ikev2-client",
+  "tag": "ikev2-client",
+
+  "server": "127.0.0.1",
+  "server_port": 500,
+  "transport": "udp",
+  "nat_traversal_port": 4500,
+  "tcp_fallback": true,
+  "tcp_fallback_port": 4500,
+  "local_id": "",
+  "remote_id": "",
+  "certificate": [],
+  "certificate_path": "",
+  "pre_shared_key": "",
+  "username": "",
+  "password": "",
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "eap_tls": {
+    "identity": "",
+    "server_name": "",
+    "certificate": [],
+    "certificate_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": ""
+  },
+  "ike_proposals": [],
+  "esp_proposals": [],
+  "post_quantum": "",
+  "dpd_interval": "2m",
+  "ike_lifetime": "4h",
+  "child_lifetime": "2h",
+  "system": false,
+  "name": "",
+  "mtu": 0,
+  "on_demand": false,
+
+  ... // UDP-NAT-Felder
+  ... // Dial-Felder
+}
+```
+
+## Felder [#fields]
+
+### server
+
+**Erforderlich**
+
+Die Serveradresse.
+
+### server_port
+
+Anfangsport für den gewählten Transport. Standardmäßig `500` für `udp` und `4500` für `udp_encapsulation` und `tcp`.
+
+### transport
+
+| Wert                | Verhalten |
+|---------------------|----------|
+| `udp`               | Beginnt auf `server_port` und wechselt dann zu `nat_traversal_port` ([RFC 3948](https://datatracker.ietf.org/doc/html/rfc3948)). |
+| `udp_encapsulation` | Verwendet ab der ersten Nachricht UDP-Kapselung auf `server_port`. |
+| `tcp`               | Verwendet TCP-Kapselung auf `server_port` ([RFC 9329](https://datatracker.ietf.org/doc/html/rfc9329)). |
+
+Standardmäßig `udp`.
+
+### nat_traversal_port
+
+UDP-Port für NAT-Traversal. Nur mit `udp` verfügbar. Standardmäßig `4500`.
+
+Wenn derselbe Port wie `server_port` gesetzt ist, beginnt die UDP-Kapselung mit der ersten Nachricht.
+
+### tcp_fallback
+
+Versucht es erneut über TCP, wenn der Transport `udp` oder `udp_encapsulation` beim Verbindungsaufbau fehlschlägt.
+
+Standardmäßig deaktiviert.
+
+### tcp_fallback_port
+
+TCP-Port, der verwendet wird, wenn `tcp_fallback` aktiviert ist. Standardmäßig `4500`.
+
+### local_id
+
+IKE-Identität des Clients.
+
+| Format                                     | Identitätstyp    |
+|--------------------------------------------|------------------|
+| IP-Adresse                                 | `ID_IPV4_ADDR` / `ID_IPV6_ADDR` |
+| Domainname oder `@` gefolgt von einer Domain | `ID_FQDN`      |
+| E-Mail-Adresse oder `@@` gefolgt von einem Wert | `ID_RFC822_ADDR` |
+| `@#` gefolgt von Hexadezimalziffern        | `ID_KEY_ID`      |
+| `dn:` gefolgt von einem Distinguished Name | `ID_DER_ASN1_DN` |
+| `%null`                                    | `ID_NULL`        |
+
+Ein Distinguished Name wird in der Reihenfolge des Zertifikatssubjekts geschrieben, wie es `openssl x509 -subject` ausgibt, zum Beispiel `dn:C=US, O=Example, CN=client`.
+
+Standard ist die Zertifikatsidentität bei Zertifikatsauthentifizierung, die EAP-Identität bei EAP-TLS, `username` bei EAP-MSCHAPv2 und eine zufällige Schlüssel-ID bei einem Pre-Shared Key.
+
+Bei Authentifizierung mit einem Zertifikat muss sie zum Zertifikat passen.
+
+### remote_id
+
+IKE-Identität des Servers, im selben Format wie `local_id`.
+
+Wenn gesetzt, muss sich der Server mit dieser Identität authentifizieren.
+
+Standardmäßig muss das Serverzertifikat für `server` gültig sein.
+
+### certificate
+
+Zeilen-Array vertrauenswürdiger CA-Zertifikate zur Prüfung des Serverzertifikats, im PEM-Format.
+
+Wenn leer, werden die unter [Zertifikat](/configuration/certificate/) konfigurierten vertrauenswürdigen CA-Zertifikate verwendet.
+
+Bei einem Pre-Shared Key wird das Serverzertifikat nicht geprüft.
+
+### certificate_path
+
+Der Pfad zu vertrauenswürdigen CA-Zertifikaten zur Prüfung des Serverzertifikats, im PEM-Format.
+
+### pre_shared_key
+
+Authentifiziert sich mit einem Pre-Shared Key.
+
+Der Server wird mit demselben Schlüssel authentifiziert.
+
+Genau eines von `pre_shared_key`, `username`, `client_certificate` oder `client_certificate_path` und `eap_tls` muss gesetzt sein.
+
+### username
+
+EAP-MSCHAPv2-Benutzername.
+
+### password
+
+EAP-MSCHAPv2-Passwort.
+
+### client_certificate
+
+Zeilen-Array der Client-Zertifikatskette für die IKEv2-Zertifikatsauthentifizierung, im PEM-Format.
+
+### client_certificate_path
+
+Der Pfad zur Client-Zertifikatskette für die IKEv2-Zertifikatsauthentifizierung, im PEM-Format.
+
+### client_key
+
+Zeilen-Array des privaten Client-Schlüssels für die IKEv2-Zertifikatsauthentifizierung, im PEM-Format.
+
+### client_key_path
+
+Der Pfad zum privaten Client-Schlüssel für die IKEv2-Zertifikatsauthentifizierung, im PEM-Format.
+
+### eap_tls
+
+Authentifiziert sich mit EAP-TLS.
+
+Setze innerhalb von `eap_tls` entweder `client_certificate` oder `client_certificate_path` sowie entweder `client_key` oder `client_key_path`.
+
+#### identity
+
+EAP-Identität.
+
+Standardmäßig wird die Identität des Client-Zertifikats verwendet.
+
+#### server_name
+
+Servername zur Prüfung des inneren TLS-Serverzertifikats.
+
+Standardmäßig wird `remote_id` bzw. `server` verwendet.
+
+#### certificate
+
+Zeilen-Array vertrauenswürdiger CA-Zertifikate zur Prüfung des inneren TLS-Serverzertifikats, im PEM-Format.
+
+Standardmäßig werden die äußeren vertrauenswürdigen CA-Zertifikate verwendet.
+
+#### certificate_path
+
+Der Pfad zu vertrauenswürdigen CA-Zertifikaten zur Prüfung des inneren TLS-Serverzertifikats, im PEM-Format.
+
+#### client_certificate
+
+Zeilen-Array der Client-Zertifikatskette, im PEM-Format.
+
+#### client_certificate_path
+
+Der Pfad zur Client-Zertifikatskette, im PEM-Format.
+
+#### client_key
+
+Zeilen-Array des privaten Client-Schlüssels, im PEM-Format.
+
+#### client_key_path
+
+Der Pfad zum privaten Client-Schlüssel, im PEM-Format.
+
+### ike_proposals
+
+IKE-SA-Proposals im strongSwan-Format.
+
+Für ältere Peers unterstützen IKE- und ESP-Proposals `sha1` und `modp1024`. IKE-Proposals unterstützen außerdem `prfsha1`. Diese Algorithmen sind standardmäßig deaktiviert.
+
+Nicht kombinierbar mit `post_quantum`.
+
+### esp_proposals
+
+ESP-Proposals (Child SA) im strongSwan-Format. Die Schlüsselaustauschmethoden in diesen Proposals gelten beim Rekeying einer Child SA.
+
+### post_quantum
+
+Verwendet ML-KEM als zusätzlichen Schlüsselaustausch für die IKE SA ([RFC 9370](https://datatracker.ietf.org/doc/html/rfc9370)).
+
+| Wert        | Verhalten |
+|-------------|----------|
+| `preferred` | Bevorzugt hybriden Schlüsselaustausch und erlaubt klassischen Schlüsselaustausch. |
+| `required`  | Erfordert hybriden Schlüsselaustausch. |
+
+Standardmäßig deaktiviert. Diese Einstellung ändert die ESP-Proposals nicht.
+
+### dpd_interval
+
+Leerlaufintervall, bevor der Peer geprüft wird. Standardmäßig `2m`.
+
+### ike_lifetime
+
+Maximale Lebensdauer einer IKE SA. Standardmäßig `4h`.
+
+### child_lifetime
+
+Maximale Lebensdauer einer Child SA. Standardmäßig `2h`.
+
+### system
+
+Verwendet eine Systemschnittstelle.
+
+Erfordert Privilegien und darf nicht mit vorhandenen Systemschnittstellen kollidieren.
+
+Der Endpunkt konfiguriert Schnittstellenadressen und MTU, installiert jedoch keine
+Routen oder DNS-Einstellungen im Betriebssystem.
+
+Wenn deaktiviert, verwendet sing-box den internen Netzwerkstack.
+
+### name
+
+Benutzerdefinierter Schnittstellenname für die Systemschnittstelle.
+
+Standardmäßig wird ein automatisch generierter `ikev2`-Schnittstellenname verwendet.
+
+### mtu
+
+Tunnel-MTU.
+
+Wenn gesetzt, wird der Wert auch dann verwendet, wenn ein 1500-Byte-Pfad ihn nicht übertragen kann (zum Beispiel bei Jumbo-Frame-Verbindungen), und nur verringert, wenn eine kleinere Pfad-MTU erkannt wird.
+
+Standardmäßig wird die größte MTU verwendet, die in einen 1500-Byte-Pfad passt; sie wird verringert, wenn eine kleinere Pfad-MTU erkannt wird.
+
+### on_demand
+
+Erlaubt, dass der Endpunkt bei Bedarf getrennt wird.
+
+## UDP-NAT-Felder [#udp-nat-fields]
+
+Details findest du unter [UDP-NAT-Felder](/configuration/shared/udp-nat/).
+
+## Dial-Felder [#dial-fields]
+
+Details findest du unter [Dial-Felder](/configuration/shared/dial/).

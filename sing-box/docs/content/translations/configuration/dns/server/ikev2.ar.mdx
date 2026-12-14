@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="منذ sing-box 1.15.0" />
+
+### الهيكل [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### الحقول [#fields]
+
+#### endpoint
+
+**مطلوب**
+
+وسم [نقطة نهاية عميل IKEv2](/configuration/endpoint/ikev2-client/).
+
+لا يمكن إلا لخادم DNS واحد من نوع IKEv2 استخدام كل نقطة نهاية عميل.
+
+تُرسَل استعلامات DNS عبر نقطة النهاية إلى خوادم DNS التي يدفعها خادم IKEv2. تستخدمها دائمًا الاستعلامات ضمن نطاقات split DNS المدفوعة ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)).
+
+لا تُثبَّت إعدادات DNS المدفوعة في نظام التشغيل.
+
+#### accept_default_resolvers
+
+استخدام خوادم DNS المدفوعة كمحلّلات افتراضية عندما لا تُدفع أي نطاقات split DNS.
+
+وإلا، تُرجع الاستعلامات خارج نطاقات split DNS المدفوعة `NXDOMAIN`.
+
+#### accept_search_domain
+
+عند التفعيل، تُستخدم نطاقات split DNS المدفوعة أيضًا كنطاقات بحث: يُعاد تجربة الاستعلامات ذات التسمية الواحدة (مثل `intranet`) مع كل منها حتى يتم حل أحدها.
+
+إذا أرجعت جميع التوسيعات `NXDOMAIN`، يتبع الاستعلام الأصلي ذو التسمية الواحدة السلوك العادي للمحلّل الافتراضي.
+
+### مثال [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

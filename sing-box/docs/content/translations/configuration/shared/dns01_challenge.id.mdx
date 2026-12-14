@@ -1,0 +1,124 @@
+---
+title: Field Tantangan DNS01
+---
+
+<Callout type="info" title="Perubahan di sing-box 1.14.0">
+
+- ➕ [ttl](#ttl)
+- ➕ [propagation_delay](#propagation_delay)
+- ➕ [propagation_timeout](#propagation_timeout)
+- ➕ [resolvers](#resolvers)
+- ➕ [override_domain](#override_domain)
+
+</Callout>
+
+<Callout type="info" title="Perubahan di sing-box 1.13.0">
+
+- ➕ [alidns.security_token](#security_token)
+- ➕ [cloudflare.zone_token](#zone_token)
+- ➕ [acmedns](#acme-dns)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "ttl": "",
+  "propagation_delay": "",
+  "propagation_timeout": "",
+  "resolvers": [],
+  "override_domain": "",
+  "provider": "",
+
+  ... // Field Penyedia
+}
+```
+
+### Field [#fields]
+
+#### ttl
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+TTL catatan TXT sementara yang digunakan untuk tantangan DNS.
+
+#### propagation_delay
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Lama waktu tunggu setelah membuat catatan tantangan sebelum memulai pemeriksaan propagasi.
+
+#### propagation_timeout
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Waktu tunggu maksimum agar catatan tantangan terpropagasi.
+
+Atur ke `-1` untuk menonaktifkan pemeriksaan propagasi.
+
+#### resolvers
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Resolver DNS pilihan yang digunakan untuk pemeriksaan propagasi DNS.
+
+#### override_domain
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Menimpa nama domain yang digunakan untuk catatan tantangan DNS.
+
+Berguna saat `_acme-challenge` didelegasikan ke zona lain.
+
+#### provider
+
+Penyedia DNS. Lihat di bawah untuk field khusus penyedia.
+
+### Field Penyedia [#provider-fields]
+
+#### Alibaba Cloud DNS
+
+```json
+{
+  "provider": "alidns",
+  "access_key_id": "",
+  "access_key_secret": "",
+  "region_id": "",
+  "security_token": ""
+}
+```
+
+##### security_token
+
+Token Keamanan untuk kredensial sementara STS.
+
+#### Cloudflare
+
+```json
+{
+  "provider": "cloudflare",
+  "api_token": "",
+  "zone_token": ""
+}
+```
+
+##### zone_token
+
+Token API opsional dengan izin `Zone:Read`.
+
+Jika disediakan, memungkinkan `api_token` dibatasi ke satu zona saja.
+
+#### ACME-DNS
+
+```json
+{
+  "provider": "acmedns",
+  "username": "",
+  "password": "",
+  "subdomain": "",
+  "server_url": ""
+}
+```
+
+Lihat [ACME-DNS](https://github.com/joohoi/acme-dns) untuk detailnya.

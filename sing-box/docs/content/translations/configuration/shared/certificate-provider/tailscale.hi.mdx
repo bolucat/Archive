@@ -1,0 +1,25 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="sing-box 1.14.0 से" />
+
+### संरचना [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-cert",
+  "endpoint": "ts-ep"
+}
+```
+
+### फ़ील्ड [#fields]
+
+#### endpoint
+
+**ज़रूरी**
+
+पुनः उपयोग करने के लिए [Tailscale एंडपॉइंट](/configuration/endpoint/tailscale/) का टैग।
+
+Tailscale एडमिन कंसोल में [MagicDNS और HTTPS](https://tailscale.com/kb/1153/enabling-https) चालू होना ज़रूरी है।

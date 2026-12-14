@@ -1,0 +1,43 @@
+---
+title: GeoIP
+---
+
+<Callout type="error" title="Eliminat a sing-box 1.12.0">
+
+GeoIP és obsolet a sing-box 1.8.0 i es va eliminar a sing-box 1.12.0; consulta [Migració](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+### Estructura [#structure]
+
+```json
+{
+  "route": {
+    "geoip": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### Camps [#fields]
+
+#### path
+
+El camí a la base de dades sing-geoip.
+
+Si és buit, s’utilitzarà `geoip.db`.
+
+#### download_url
+
+L’URL de descàrrega de la base de dades sing-geoip.
+
+Per defecte és `https://github.com/SagerNet/sing-geoip/releases/latest/download/geoip.db`.
+
+#### download_detour
+
+L’etiqueta de la sortida per descarregar la base de dades.
+
+Si és buit, s’utilitzarà la sortida per defecte.

@@ -1,0 +1,98 @@
+---
+title: OpenConnect
+---
+
+<Callout type="info" title="Начиная с sing-box 1.14.0" />
+
+### Структура [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "tag": "",
+
+        "endpoint": "oc-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Поля [#fields]
+
+#### endpoint
+
+**Обязательно**
+
+Тег [конечной точки OpenConnect](/configuration/endpoint/openconnect/).
+
+DNS-запросы отправляются через конечную точку OpenConnect на резолверы, переданные VPN-сервером.
+
+#### accept_default_resolvers
+
+Принимать общие резолверы, переданные VPN-сервером, для несопоставленных запросов.
+
+Если включено, общие резолверы используются по умолчанию, только если сервер требует направлять весь DNS через туннель или не предоставляет правила либо суффиксы раздельного DNS. В противном случае несопоставленные запросы возвращают `NXDOMAIN`.
+
+#### accept_search_domain
+
+Если включено и доступны переданные домены поиска, запросы из одной метки (например, `intranet`) повторяются с каждым доменом поиска, пока один не будет разрешен.
+
+Если каждое расширение доменом поиска возвращает `NXDOMAIN`, исходное неполное имя обрабатывается обычным образом резолвером по умолчанию.
+
+### Примеры [#examples]
+
+<Tabs items={["Только раздельный DNS", "Принимать переданные резолверы по умолчанию"]}>
+<Tab value="Только раздельный DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openconnect",
+        "tag": "oc",
+        "endpoint": "oc-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "oc",
+        "action": "route",
+        "server": "oc"
+      }
+    ],
+    "final": "local"
+  }
+}
+```
+
+</Tab>
+<Tab value="Принимать переданные резолверы по умолчанию">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "endpoint": "oc-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

@@ -1,0 +1,86 @@
+---
+title: VLESS
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "flow": "xtls-rprx-vision",
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "multiplex": {},
+  "transport": {},
+
+  ... // Dial-felter
+}
+```
+
+### Felter [#fields]
+
+#### server
+
+**Påkrævet**
+
+Serveradressen.
+
+#### server_port
+
+**Påkrævet**
+
+Serverporten.
+
+#### uuid
+
+**Påkrævet**
+
+VLESS-bruger-id.
+
+#### flow
+
+VLESS-underprotokol.
+
+Tilgængelige værdier:
+
+* `xtls-rprx-vision`
+
+#### network
+
+Aktiveret netværk
+
+En af `tcp` `udp`.
+
+Begge er aktiveret som standard.
+
+#### tls
+
+TLS-konfiguration, se [TLS](/configuration/shared/tls/#outbound).
+
+#### packet_encoding
+
+UDP-pakkekodning; `xudp` bruges som standard.
+
+| Kodning | Beskrivelse |
+|------------|-----------------------|
+| (ingen) | Deaktiveret |
+| packetaddr | Understøttes af v2ray 5+ |
+| xudp | Understøttes af xray |
+
+#### multiplex
+
+Se [Multiplex](/configuration/shared/multiplex/#outbound) for detaljer.
+
+#### transport
+
+V2Ray Transport-konfiguration, se [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### Dial-felter [#dial-fields]
+
+Se [Dial-felter](/configuration/shared/dial/) for detaljer.

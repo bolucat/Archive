@@ -1,0 +1,85 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="sing-box 1.15.0以降" />
+
+### 構造
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-out",
+
+  "private_key": "",
+  "server_public_key": "",
+  "server_disco_key": "",
+  "pre_shared_key": "",
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // ダイヤルフィールド
+}
+```
+
+### フィールド
+
+#### private_key
+
+秘密鍵。
+
+デフォルトではランダムな鍵が使用されます。
+
+サーバが`users`でクライアントを検証する場合、またはDERPサーバが`verify_client_inbound`または`verify_client_key`でクライアントを検証する場合は必須です。
+
+#### server_public_key
+
+**必須**
+
+サーバの公開鍵。
+
+#### server_disco_key
+
+**必須**
+
+サーバのdisco公開鍵。
+
+#### pre_shared_key
+
+事前共有鍵。
+
+#### derp_map_url
+
+[DERPマップ](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap)のURL。
+
+デフォルトでは`https://tailcat.dev/derpmap.json`が使用されます。
+
+#### derp_region
+
+DERPマップ内のDERPリージョンID。
+
+`derp_servers`と競合します。
+
+#### derp_servers
+
+カスタムDERPサーバ。Tailcatインバウンドの[derp_servers](/configuration/inbound/tailcat/#derp_servers)を参照してください。
+
+`derp_map_url`および`derp_region`と競合します。
+
+#### http_client
+
+DERPマップの取得に使用するHTTPクライアント。
+
+詳細は[HTTPクライアント](/configuration/shared/http-client/)を参照してください。
+
+### ダイヤルフィールド
+
+<Callout type="info">
+
+Tailcatアウトバウンドのダイヤルフィールドは、DERPサーバへの接続方法のみを制御し、実際の接続とは無関係です。
+
+</Callout>
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/)を参照してください。

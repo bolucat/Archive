@@ -1,0 +1,348 @@
+---
+title: Taisyklės veiksmas
+---
+
+<Callout type="info" title="Pakeitimai sing-box 1.13.0 versijoje">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.14.0 versijoje">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.12.0 versijoje">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## Galutiniai veiksmai [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // numatytoji reikšmė
+  "outbound": "",
+ 
+  ... // route-options laukai
+}
+```
+
+`route` paveldi klasikinį taisyklės veikimą – nukreipia ryšį į nurodytą išeinantįjį ryšį.
+
+#### outbound
+
+**Privaloma**
+
+Tikslinio išeinančiojo ryšio žymė.
+
+#### route-options laukai [#route-options-fields]
+
+Žr. `route-options` laukus žemiau.
+
+### bypass
+
+<Callout type="info">
+
+Palaikoma tik Linux sistemoje su įjungtu `auto_redirect`.
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // route-options laukai
+}
+```
+
+`bypass` apeina sing-box branduolio lygmeniu automatiškai nukreipiamiems ryšiams išankstinio atitikimo metu.
+
+Ne automatiškai nukreipiamiems ir jau užmegztiems ryšiams,
+jei nurodytas `outbound`, veikimas sutampa su `route`;
+kitu atveju taisyklė praleidžiama.
+
+#### outbound
+
+Tikslinio išeinančiojo ryšio žymė.
+
+Jei nenurodyta, taisyklė atitinka tik [išankstiniame atitikime](/configuration/shared/pre-match/)
+iš automatinio nukreipimo, o kituose kontekstuose praleidžiama.
+
+#### route-options laukai [#route-options-fields-1]
+
+Žr. `route-options` laukus žemiau.
+
+### reject
+
+<Callout type="info" title="Pakeitimai sing-box 1.13.0 versijoje">
+
+Galite atmesti (arba tiesiogiai atsakyti į) ICMP echo (ping) užklausas naudodami veiksmą `reject`.
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // numatytoji reikšmė
+  "no_drop": false
+}
+```
+
+`reject` atmeta ryšius.
+
+Nurodytas metodas naudojamas tun ryšiams atmesti, jei dar nebuvo atliktas `sniff` veiksmas.
+
+Ne tun ir jau užmegzti ryšiai tiesiog uždaromi.
+
+#### method
+
+TCP ir UDP ryšiams:
+
+- `default`: Atsakyti TCP RST į TCP ryšius ir ICMP port unreachable į UDP paketus.
+- `drop`: Atmesti (numesti) paketus.
+
+ICMP echo užklausoms:
+
+- `default`: Atsakyti ICMP host unreachable.
+- `drop`: Atmesti (numesti) paketus.
+- `reply`: Atsakyti ICMP echo reply.
+
+#### no_drop
+
+Jei neįjungta, po 50 suveikimų per 30 s `method` bus laikinai perrašytas į `drop`.
+
+Negalima, kai `method` nustatytas į `drop`.
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+`hijack-dns` perima DNS užklausas į sing-box DNS modulį.
+
+## Negalutiniai veiksmai [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+`route-options` nustato maršrutizavimo parinktis.
+
+#### override_address
+
+Perrašyti ryšio paskirties adresą.
+
+#### override_port
+
+Perrašyti ryšio paskirties prievadą.
+
+#### network_strategy
+
+Išsamiau žr. [Dial laukai](/configuration/shared/dial/#network_strategy).
+
+Veikia tik tuo atveju, jei išeinantysis ryšys yra `direct` ir nenustatyta `outbound.bind_interface`,
+`outbound.inet4_bind_address` bei `outbound.inet6_bind_address`.
+
+#### fallback_delay
+
+Išsamiau žr. [Dial laukai](/configuration/shared/dial/#fallback_delay).
+
+#### udp_disable_domain_unmapping
+
+Įjungus, UDP tarpinio serverio užklausoms, adresuotoms domenui,
+atsakyme bus siunčiamas pradinis paketo adresas vietoj susieto domeno.
+
+Ši parinktis skirta suderinamumui su klientais, kurie
+nepalaiko UDP paketų su domenų adresais gavimo, pvz., Surge.
+
+#### udp_connect
+
+Įjungus, bandoma prijungti (connect) UDP ryšį prie paskirties vietos vietoj klausymosi (listen).
+
+#### udp_timeout
+
+UDP ryšių laukimo laikas.
+
+Didesnės reikšmės nei įeinančiuosiuose ryšiuose nustatytas UDP laukimo laikas nurodymas neturi poveikio.
+
+Numatytoji reikšmė ryšiams su atpažintu protokolu:
+
+| Laukimo laikas | Protokolas           |
+|----------------|----------------------|
+| `10s`          | `dns`, `ntp`, `stun` |
+| `30s`          | `quic`, `dtls`       |
+
+Jei protokolas neatpažintas, pagal numatytuosius nustatymus šie prievadai atpažįstami kaip protokolai:
+
+| Prievadas | Protokolas |
+|-----------|------------|
+| 53        | `dns`      |
+| 123       | `ntp`      |
+| 443       | `quic`     |
+| 3478      | `stun`     |
+
+#### tls_fragment
+
+Skaidyti TLS rankos paspaudimus, kad būtų apeitos užkardos.
+
+Ši funkcija skirta apeiti paprastas užkardas, paremtas **nešifruotų paketų atitikimu**,
+ir neturėtų būti naudojama tikrai cenzūrai apeiti.
+
+Dėl prasto našumo pirmiausia išbandykite `tls_record_fragment` ir taikykite tik žinomiems blokuojamiems serverių vardams.
+
+Linux, „Apple” platformose ir (reikalingos administratoriaus teisės) Windows sistemose
+laukimo laikas gali būti aptinkamas automatiškai. Kitu atveju grįžtama prie
+fiksuoto laukimo laiko, nurodyto `tls_fragment_fallback_delay`.
+
+Be to, jei faktinis laukimo laikas yra mažesnis nei 20 ms, taip pat grįžtama prie fiksuoto laukimo laiko,
+nes tikslas laikomas vietiniu arba esančiu už skaidraus tarpinio serverio.
+
+#### tls_fragment_fallback_delay
+
+Atsarginė reikšmė, naudojama kai TLS segmentavimas negali automatiškai nustatyti laukimo laiko.
+
+Numatytoji reikšmė – `500ms`.
+
+#### tls_record_fragment
+
+Skaidyti TLS rankos paspaudimą į kelis TLS įrašus, kad būtų apeitos užkardos.
+
+#### tls_spoof
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+<Callout type="info">
+
+Palaikoma tik Linux, macOS ir Windows sistemose bei reikalauja išplėstinių privilegijų.
+
+</Callout>
+
+Įterpti suklastotą TLS ClientHello su šiuo SNI prieš tikrąjį,
+kad būtų suklaidinti SNI filtruojantys tarpiniai įrenginiai, leidžiantys konkrečius pagrindinių kompiuterių vardus.
+
+Išsamiau apie reikiamas privilegijas žr. išeinančiojo TLS [`spoof`](/configuration/shared/tls/#spoof).
+
+#### tls_spoof_method
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Kaip tikrasis serveris atmeta suklastotą segmentą. Visą priimtinų reikšmių lentelę ir platformų pastabas žr. išeinančiojo TLS
+[`spoof_method`](/configuration/shared/tls/#spoof_method).
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+`sniff` atlieka ryšių protokolo atpažinimą.
+
+#### sniffer
+
+Įjungti atpažinimo moduliai (sniffers).
+
+Pagal numatytuosius nustatymus įjungti visi.
+
+Galimas protokolų reikšmes rasite [Protokolų atpažinimas](/configuration/route/sniff/) puslapyje.
+
+#### timeout
+
+Atpažinimo laukimo laikas.
+
+Numatytoji reikšmė – `300ms`.
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+`resolve` išsprendžia užklausos paskirtį iš domeno į IP adresus.
+
+#### server
+
+Nurodo naudotiną DNS serverio žymę vietoj parinkimo per DNS maršrutizavimą.
+
+#### strategy
+
+DNS skyrimo strategija; galimos reikšmės: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Pagal numatytuosius nustatymus naudojama `dns.strategy`.
+
+#### disable_cache
+
+Išjungti podėlį ir jo įrašymą šioje užklausoje.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Išjungti optimistinį DNS podėlį šioje užklausoje.
+
+#### rewrite_ttl
+
+Perrašyti TTL DNS atsakymuose.
+
+#### timeout
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Perrašyti DNS užklausos laukimo laiką šiai paieškai.
+
+Perrašys `dns.timeout`.
+
+#### client_subnet
+
+Pagal numatytuosius nustatymus prie kiekvienos užklausos pridėti `edns0-subnet` OPT papildomą įrašą su nurodytu IP prefiksu.
+
+Jei reikšmė yra IP adresas, o ne prefiksas, automatiškai pridedama `/32` arba `/128`.
+
+Perrašys `dns.client_subnet`.

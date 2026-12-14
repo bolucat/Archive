@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // Dial laukai
+}
+```
+
+<Callout type="info">
+
+Įtaisytasis Tor pagal numatytuosius nustatymus neįtrauktas; žr. [Diegimas](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Laukai [#fields]
+
+#### executable_path
+
+Kelias iki Tor vykdomojo failo.
+
+Nustačius, įtaisytasis Tor bus ignoruojamas.
+
+#### extra_args
+
+Papildomų argumentų, perduodamų paleidžiant Tor egzempliorių, sąrašas.
+
+#### data_directory
+
+**Rekomenduojama**
+
+Tor duomenų katalogas.
+
+Nenurodžius, kiekvienas paleidimas bus labai lėtas.
+
+#### torrc
+
+torrc parinkčių žemėlapis.
+
+Išsamiau žr. [tor(1)](https://linux.die.net/man/1/tor).
+
+### Dial laukai [#dial-fields]
+
+Išsamiau žr. [Dial laukai](/configuration/shared/dial/).

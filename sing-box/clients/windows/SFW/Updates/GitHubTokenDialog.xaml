@@ -1,0 +1,71 @@
+<ContentDialog
+    x:Class="SFW.Updates.GitHubTokenDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:ui="using:SFW"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:settings="using:SFW.Settings"
+    Opened="OnOpened">
+    <ContentDialog.Resources>
+        <Thickness x:Key="ContentDialogSeparatorThickness">0</Thickness>
+    </ContentDialog.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Width="420">
+            <settings:SettingsGroup>
+                <settings:SettingsCard Header="GitHub token">
+                    <PasswordBox x:Name="TokenBox"
+                                 AutomationProperties.Name="GitHub token"
+                                 PlaceholderText="Optional"
+                                 Style="{StaticResource SettingsPasswordBoxStyle}"
+                                 KeyDown="OnTokenKeyDown"
+                                 PasswordChanged="OnTokenChanged" />
+                </settings:SettingsCard>
+            </settings:SettingsGroup>
+            <Grid Margin="1,6,0,0" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <HyperlinkButton Padding="0"
+                                 FontSize="12"
+                                 Content="Generate a token"
+                                 NavigateUri="https://github.com/settings/personal-access-tokens/new" />
+                <FontIcon FontFamily="{StaticResource FilledIconFont}" x:Name="UsableIcon"
+                          Grid.Column="1"
+                          VerticalAlignment="Center"
+                          FontSize="16"
+                          Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                          Glyph="{x:Bind ui:AppIcons.CheckmarkCircle}"
+                          Visibility="Collapsed" />
+            </Grid>
+        </StackPanel>
+
+        <Grid Grid.Row="1" Style="{StaticResource DialogFooterStyle}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="DeleteButton"
+                    MinWidth="96"
+                    Style="{StaticResource DestructiveButtonStyle}"
+                    Content="Delete"
+                    Click="OnDeleteClick"
+                    Visibility="Collapsed" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                <Button MinWidth="96"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Content="Save"
+                        Click="OnSaveClick" />
+                <Button MinWidth="96"
+                        Content="Cancel"
+                        Click="OnCancelClick" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</ContentDialog>

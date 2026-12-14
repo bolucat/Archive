@@ -1,0 +1,79 @@
+---
+title: Bridge
+---
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+<Callout type="info">
+
+Изисква привилегии. Поддържа се в Linux, macOS, Windows, Android с root достъп и iOS с jailbreak.
+
+За графични клиенти: в macOS е налично само в самостоятелната версия и изисква
+Helper Service; в Android изисква root права; в iOS изисква jailbreak.
+
+</Callout>
+
+`bridge` е L3 аналогът на изходящата връзка `direct`: препраща L3 връзки
+(TCP, UDP и ICMP) директно през мрежов интерфейс. Маршрутизирайте L3 трафик към него от TUN
+или други L3 крайни точки чрез действието `route` при
+[Предварително съпоставяне](/configuration/shared/pre-match/); L4 връзките ще бъдат отхвърлени.
+
+Трафикът към локални адреси на машината (loopback или адреси, присвоени на нейните
+мрежови интерфейси) ще бъде отхвърлен.
+
+Препоръчително е да използвате [`preferred_by`](/configuration/route/rule/#preferred_by)
+като условие в правилото `route`: то съвпада само при
+[предварително съпоставяне](/configuration/shared/pre-match/) и изключва локалните адреси, които
+не могат да бъдат маршрутизирани.
+
+### Структура [#structure]
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### Полета [#fields]
+
+#### interface
+
+Име на интерфейса, през който излиза препратеният трафик.
+
+По подразбиране се използва интерфейсът по подразбиране.
+
+#### bridge_name
+
+Персонализиран префикс за името на мостовия TUN интерфейс; по подразбиране се използва `bridge`.
+
+Няма ефект на платформите на Apple.
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+Поддържа се само в Linux.
+
+</Callout>
+
+Индекс на таблицата в Linux iproute2.
+
+По подразбиране се използва `2200` + индексът на екземпляра.
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+Поддържа се само в Linux.
+
+</Callout>
+
+Начален индекс на правилата в Linux iproute2.
+
+По подразбиране се използва `100`.

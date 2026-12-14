@@ -1,0 +1,130 @@
+---
+title: Hosts
+---
+
+### গঠন [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "hosts",
+        "tag": "",
+
+        "path": [],
+        "predefined": {}
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+বিষয়বস্তুতে শুধুমাত্র একটি আইটেম থাকলে আপনি JSON অ্যারে `[]` ট্যাগ উপেক্ষা করতে পারেন।
+
+</Callout>
+
+### ফিল্ড [#fields]
+
+#### path
+
+hosts ফাইলের পাথের তালিকা।
+
+ডিফল্টভাবে `/etc/hosts` ব্যবহার করা হয়।
+
+Windows-এ ডিফল্টভাবে `C:\Windows\System32\Drivers\etc\hosts` ব্যবহার করা হয়।
+
+উদাহরণ:
+
+```json
+{
+  // "path": "/etc/hosts"
+  
+  "path": [
+    "/etc/hosts",
+    "$HOME/.hosts"
+  ]
+}
+```
+
+#### predefined
+
+পূর্বনির্ধারিত হোস্ট।
+
+উদাহরণ:
+
+```json
+{
+  "predefined": {
+    "www.google.com": "127.0.0.1",
+    "localhost": [
+      "127.0.0.1",
+      "::1"
+    ]
+  }
+}
+```
+
+### উদাহরণ [#examples]
+
+<Tabs items={["উপলব্ধ থাকলে hosts ব্যবহার করুন"]}>
+<Tab value="উপলব্ধ থাকলে hosts ব্যবহার করুন">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        ...
+      },
+      {
+        "type": "hosts",
+        "tag": "hosts"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "hosts",
+        "action": "route",
+        "server": "hosts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        ...
+      },
+      {
+        "type": "hosts",
+        "tag": "hosts"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "hosts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>

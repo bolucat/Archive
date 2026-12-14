@@ -1,0 +1,62 @@
+---
+title: مقدمه
+---
+
+sing-box برای فایل‌های پیکربندی از JSON استفاده می‌کند.
+### ساختار [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {},
+  "dns": {},
+  "ntp": {},
+  "certificate": {},
+  "certificate_providers": [],
+  "http_clients": [],
+  "network_namespaces": [],
+  "endpoints": [],
+  "inbounds": [],
+  "outbounds": [],
+  "route": {},
+  "services": [],
+  "experimental": {}
+}
+```
+
+### فیلدها [#fields]
+
+| کلید           | قالب                            |
+|----------------|---------------------------------|
+| `$schema`      | [JSON Schema](/configuration/schema/)        |
+| `log`          | [گزارش‌گیری](/configuration/log/)                   |
+| `dns`          | [DNS](/configuration/dns/)                   |
+| `ntp`          | [NTP](/configuration/ntp/)                   |
+| `certificate`  | [گواهی](/configuration/certificate/)   |
+| `certificate_providers` | [ارائه‌دهندهٔ گواهی](/configuration/shared/certificate-provider/) |
+| `http_clients` | [کلاینت HTTP](/configuration/shared/http-client/) |
+| `network_namespaces` | [فضای نام شبکه](/configuration/network-namespace/) |
+| `endpoints`    | [نقطه پایانی](/configuration/endpoint/)         |
+| `inbounds`     | [ورودی](/configuration/inbound/)           |
+| `outbounds`    | [خروجی](/configuration/outbound/)         |
+| `route`        | [مسیریابی](/configuration/route/)               |
+| `services`     | [سرویس](/configuration/service/)           |
+| `experimental` | [آزمایشی](/configuration/experimental/) |
+
+### بررسی [#check]
+
+```bash
+sing-box check
+```
+
+### قالب‌بندی [#format]
+
+```bash
+sing-box format -w -c config.json -D config_directory
+```
+
+### ادغام [#merge]
+
+```bash
+sing-box merge output.json -c config.json -D config_directory
+```

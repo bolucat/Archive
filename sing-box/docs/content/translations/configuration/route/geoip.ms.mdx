@@ -1,0 +1,43 @@
+---
+title: GeoIP
+---
+
+<Callout type="error" title="Dialih keluar dalam sing-box 1.12.0">
+
+GeoIP telah lapuk dalam sing-box 1.8.0 dan dialih keluar dalam sing-box 1.12.0, semak [Migrasi](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "route": {
+    "geoip": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### Medan [#fields]
+
+#### path
+
+Laluan ke pangkalan data sing-geoip.
+
+`geoip.db` akan digunakan jika kosong.
+
+#### download_url
+
+URL muat turun pangkalan data sing-geoip.
+
+Lalai ialah `https://github.com/SagerNet/sing-geoip/releases/latest/download/geoip.db`.
+
+#### download_detour
+
+Tag outbound untuk memuat turun pangkalan data.
+
+Outbound lalai akan digunakan jika kosong.

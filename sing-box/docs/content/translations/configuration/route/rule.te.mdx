@@ -1,0 +1,626 @@
+---
+title: రూట్ నియమం
+---
+
+<Callout type="info" title="sing-box 1.15.0 లో మార్పులు">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 లో మార్పులు">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [package_name_regex](#package_name_regex)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 లో మార్పులు">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+- ➕ [preferred_by](#preferred_by)
+- ⚠️ [network](#network)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 లో మార్పులు">
+
+- ➕ [action](#action)
+- ⚠️ [outbound](#outbound)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 లో మార్పులు">
+
+- ➕ [client](#client)
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 లో మార్పులు">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ➕ [ip_is_private](#ip_is_private)
+- ⏳ [source_geoip](#source_geoip)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "network": [
+          "tcp"
+        ],
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "client": [
+          "chromium",
+          "safari",
+          "firefox",
+          "quic-go"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "preferred_by": [
+          "tailscale",
+          "wireguard"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        // వాడుకలో లేదు
+        "rule_set_ipcidr_match_source": false,
+        "rule_set_ip_cidr_match_source": false,
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+కంటెంట్ కేవలం ఒకే అంశంగా ఉన్నప్పుడు JSON Array [] ట్యాగ్‌ను వదిలివేయవచ్చు
+
+</Callout>
+
+### డిఫాల్ట్ ఫీల్డ్‌లు [#default-fields]
+
+<Callout type="info">
+
+డిఫాల్ట్ నియమం కింది మ్యాచింగ్ లాజిక్‌ను ఉపయోగిస్తుంది:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `geoip` || `ip_cidr` || `ip_is_private`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`ఇతర ఫీల్డ్‌లు`
+
+రూల్ సెట్‌లో `invert` లేని ఒకే డిఫాల్ట్ నియమం మాత్రమే ఉన్నప్పుడు, పైన ఉన్న లాజిక్ ప్రకారం దాని ఫీల్డ్‌లు బాహ్య నియమంలో విలీనం అయినట్లు పరిగణించబడతాయి; లేకపోతే అది `ఇతర ఫీల్డ్`గా మ్యాచ్ చేయబడుతుంది; వేర్వేరు రూల్ సెట్‌లు ఎల్లప్పుడూ OR అర్థాన్ని కలిగి ఉంటాయి.
+
+</Callout>
+
+#### inbound
+
+[ఇన్‌బౌండ్](/configuration/inbound/) ట్యాగ్‌లు.
+
+#### ip_version
+
+4 లేదా 6.
+
+ఖాళీగా ఉంటే పరిమితి లేదు.
+
+#### auth_user
+
+ప్రమాణీకరించిన వినియోగదారు పేరుతో సరిపోల్చుతుంది. వివరాల కోసం ప్రతి ఇన్‌బౌండ్ వివరణను చూడండి.
+
+#### protocol
+
+స్నిఫ్ చేసిన ప్రోటోకాల్, వివరాల కోసం [ప్రోటోకాల్ స్నిఫ్](/configuration/route/sniff/) చూడండి.
+
+#### client
+
+స్నిఫ్ చేసిన క్లయెంట్ రకం, వివరాల కోసం [ప్రోటోకాల్ స్నిఫ్](/configuration/route/sniff/) చూడండి.
+
+#### network
+
+<Callout type="info" title="sing-box 1.13.0 లో మార్పులు">
+
+కొత్త `icmp` నెట్‌వర్క్ ద్వారా ICMP echo (ping) అభ్యర్థనలను మ్యాచ్ చేయవచ్చు.
+
+ఇటువంటి ట్రాఫిక్ `TUN`, `WireGuard` మరియు `Tailscale` ఇన్‌బౌండ్‌ల నుండి ఉద్భవిస్తుంది మరియు `Direct`, `WireGuard` మరియు `Tailscale` అవుట్‌బౌండ్‌లకు రూట్ చేయవచ్చు.
+
+</Callout>
+
+నెట్‌వర్క్ రకాన్ని మ్యాచ్ చేయండి.
+
+`tcp`, `udp` లేదా `icmp`.
+
+#### domain
+
+పూర్తి డొమైన్‌ను మ్యాచ్ చేయండి.
+
+#### domain_suffix
+
+డొమైన్ సఫిక్స్‌ను మ్యాచ్ చేయండి.
+
+#### domain_keyword
+
+కీవర్డ్ ఉపయోగించి డొమైన్‌ను మ్యాచ్ చేయండి.
+
+#### domain_regex
+
+రెగ్యులర్ ఎక్స్‌ప్రెషన్ ఉపయోగించి డొమైన్‌ను మ్యాచ్ చేయండి.
+
+#### geosite
+
+<Callout type="error" title="sing-box 1.8.0 లో నిలిపివేయబడింది">
+
+Geosite నిలిపివేయబడింది మరియు sing-box 1.12.0 లో తొలగించబడుతుంది, [మైగ్రేషన్](/migration/#migrate-geosite-to-rule-sets) చూడండి.
+
+</Callout>
+
+geosite ను మ్యాచ్ చేయండి.
+
+#### source_geoip
+
+<Callout type="error" title="sing-box 1.8.0 లో నిలిపివేయబడింది">
+
+GeoIP నిలిపివేయబడింది మరియు sing-box 1.12.0 లో తొలగించబడుతుంది, [మైగ్రేషన్](/migration/#migrate-geoip-to-rule-sets) చూడండి.
+
+</Callout>
+
+సోర్స్ geoip ను మ్యాచ్ చేయండి.
+
+#### geoip
+
+<Callout type="error" title="sing-box 1.8.0 లో నిలిపివేయబడింది">
+
+GeoIP నిలిపివేయబడింది మరియు sing-box 1.12.0 లో తొలగించబడుతుంది, [మైగ్రేషన్](/migration/#migrate-geoip-to-rule-sets) చూడండి.
+
+</Callout>
+
+geoip ని మ్యాచ్ చేయండి.
+
+#### source_ip_cidr
+
+సోర్స్ IP CIDR ను మ్యాచ్ చేయండి.
+
+#### ip_is_private
+
+పబ్లిక్ కాని IP ని మ్యాచ్ చేయండి.
+
+#### ip_cidr
+
+IP CIDR ని మ్యాచ్ చేయండి.
+
+#### source_ip_is_private
+
+పబ్లిక్ కాని సోర్స్ IP ని మ్యాచ్ చేయండి.
+
+#### source_port
+
+సోర్స్ పోర్ట్‌ను మ్యాచ్ చేయండి.
+
+#### source_port_range
+
+సోర్స్ పోర్ట్ పరిధిని మ్యాచ్ చేయండి.
+
+#### port
+
+పోర్ట్‌ను మ్యాచ్ చేయండి.
+
+#### port_range
+
+పోర్ట్ పరిధిని మ్యాచ్ చేయండి.
+
+#### process_name
+
+<Callout type="info">
+
+Linux, Windows మరియు macOS లో మాత్రమే మద్దతు ఉంది.
+
+</Callout>
+
+ప్రాసెస్ పేరును మ్యాచ్ చేయండి.
+
+#### process_path
+
+<Callout type="info">
+
+Linux, Windows మరియు macOS లో మాత్రమే మద్దతు ఉంది.
+
+</Callout>
+
+ప్రాసెస్ మార్గాన్ని మ్యాచ్ చేయండి.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Linux, Windows మరియు macOS లో మాత్రమే మద్దతు ఉంది.
+
+</Callout>
+
+రెగ్యులర్ ఎక్స్‌ప్రెషన్ ఉపయోగించి ప్రాసెస్ మార్గాన్ని మ్యాచ్ చేయండి.
+
+#### package_name
+
+Android ప్యాకేజీ పేరును మ్యాచ్ చేయండి.
+
+#### package_name_regex
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+రెగ్యులర్ ఎక్స్‌ప్రెషన్ ఉపయోగించి Android ప్యాకేజీ పేరును మ్యాచ్ చేయండి.
+
+#### user
+
+<Callout type="info">
+
+Linux లో మాత్రమే మద్దతు ఉంది.
+
+</Callout>
+
+వినియోగదారు పేరును మ్యాచ్ చేయండి.
+
+#### user_id
+
+<Callout type="info">
+
+Linux లో మాత్రమే మద్దతు ఉంది.
+
+</Callout>
+
+వినియోగదారు ID ని మ్యాచ్ చేయండి.
+
+#### clash_mode
+
+Clash మోడ్‌ను మ్యాచ్ చేయండి.
+
+#### network_type
+
+<Callout type="info">
+
+Android మరియు Apple ప్లాట్‌ఫామ్‌ల గ్రాఫికల్ క్లయెంట్‌లలో మాత్రమే మద్దతు ఉంది.
+
+</Callout>
+
+నెట్‌వర్క్ రకాన్ని మ్యాచ్ చేయండి.
+
+అందుబాటులో ఉన్న విలువలు: `wifi`, `cellular`, `ethernet` మరియు `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Android మరియు Apple ప్లాట్‌ఫామ్‌ల గ్రాఫికల్ క్లయెంట్‌లలో మాత్రమే మద్దతు ఉంది.
+
+</Callout>
+
+నెట్‌వర్క్ మీటర్డ్‌గా (Android లో) లేదా సెల్యులార్ లేదా పర్సనల్ హాట్‌స్పాట్ వంటి ఖరీదైనదిగా (Apple ప్లాట్‌ఫామ్‌లలో) పరిగణించబడితే మ్యాచ్ చేయండి.
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Apple ప్లాట్‌ఫామ్‌ల గ్రాఫికల్ క్లయెంట్‌లలో మాత్రమే మద్దతు ఉంది.
+
+</Callout>
+
+నెట్‌వర్క్ Low Data Mode లో ఉంటే మ్యాచ్ చేయండి.
+
+#### interface_address
+
+<Callout type="info">
+
+Linux, Windows మరియు macOS లో మాత్రమే మద్దతు ఉంది.
+
+</Callout>
+
+ఇంటర్‌ఫేస్ అడ్రస్‌ను మ్యాచ్ చేయండి.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Android మరియు Apple ప్లాట్‌ఫామ్‌ల గ్రాఫికల్ క్లయెంట్‌లలో మాత్రమే మద్దతు ఉంది.
+
+</Callout>
+
+నెట్‌వర్క్ ఇంటర్‌ఫేస్ (`network_type` విలువల మాదిరిగానే) అడ్రస్‌ను మ్యాచ్ చేస్తుంది.
+
+#### default_interface_address
+
+<Callout type="info">
+
+Linux, Windows మరియు macOS లో మాత్రమే మద్దతు ఉంది.
+
+</Callout>
+
+డిఫాల్ట్ ఇంటర్‌ఫేస్ అడ్రస్‌ను మ్యాచ్ చేయండి.
+
+#### wifi_ssid
+
+WiFi SSID ని మ్యాచ్ చేయండి.
+
+వివరాల కోసం [Wi-Fi స్థితి](/configuration/shared/wifi-state/) చూడండి.
+
+#### wifi_bssid
+
+WiFi BSSID ని మ్యాచ్ చేయండి.
+
+వివరాల కోసం [Wi-Fi స్థితి](/configuration/shared/wifi-state/) చూడండి.
+
+#### preferred_by
+
+నిర్దేశించిన అవుట్‌బౌండ్‌ల ప్రాధాన్య రూట్‌లను మ్యాచ్ చేయండి.
+
+| రకం            | మ్యాచ్                                                                                         |
+|----------------|------------------------------------------------------------------------------------------------|
+| `tailscale`    | MagicDNS డొమైన్‌లు మరియు పీర్‌ల అనుమతించబడిన IP లను మ్యాచ్ చేయండి                            |
+| `wireguard`    | పీర్‌ల అనుమతించబడిన IP లను మ్యాచ్ చేయండి                                                       |
+| `openvpn-client` | టన్నెల్ రూట్‌లు, స్ప్లిట్ DNS డొమైన్‌లు మరియు శోధన డొమైన్‌లను మ్యాచ్ చేయండి |
+| `openconnect` | టన్నెల్ రూట్‌లు, స్ప్లిట్ DNS డొమైన్‌లు మరియు శోధన డొమైన్‌లను మ్యాచ్ చేయండి |
+| `masque-client` | సర్వర్ ప్రకటించే రూట్‌లను మ్యాచ్ చేయండి |
+| `masque-server` | క్లయెంట్‌లకు కేటాయించిన అడ్రస్‌లు మరియు క్లయెంట్‌లు ప్రకటించే రూట్‌లను మ్యాచ్ చేయండి |
+| `ikev2-client` | చర్చించిన రూట్‌లు మరియు స్ప్లిట్ DNS డొమైన్‌లను మ్యాచ్ చేయండి                                   |
+| `ikev2-server` | క్లయెంట్‌లకు కేటాయించిన అడ్రస్‌లను మ్యాచ్ చేయండి                                                |
+| `bridge`       | మెషిన్ స్థానిక అడ్రస్‌లు మినహా అన్ని అడ్రస్‌లను మ్యాచ్ చేయండి, [ప్రీ-మ్యాచ్](/configuration/shared/pre-match/) లో మాత్రమే |
+
+#### dns_server_address
+
+<Callout type="info" title="sing-box 1.15.0 నుండి" />
+
+నిర్దేశించిన DNS సర్వర్‌ల సర్వర్ అడ్రస్‌లను మ్యాచ్ చేయండి.
+
+| రకం           | మ్యాచ్                                                 |
+|---------------|--------------------------------------------------------|
+| `local`       | సిస్టమ్ DNS సర్వర్‌లను మ్యాచ్ చేయండి                    |
+| `dhcp`        | DHCP నుండి DNS సర్వర్‌లను మ్యాచ్ చేయండి                |
+| `resolved`    | systemd-resolved లింక్‌ల నుండి DNS సర్వర్‌లను మ్యాచ్ చేయండి |
+| `tailscale`   | tailnet యొక్క DNS రిజాల్వర్‌లను మ్యాచ్ చేయండి          |
+| `openvpn`     | VPN సర్వర్ పంపిన DNS సర్వర్‌లను మ్యాచ్ చేయండి           |
+| `openconnect` | VPN సర్వర్ పంపిన DNS సర్వర్‌లను మ్యాచ్ చేయండి           |
+| `ikev2`       | VPN సర్వర్ పంపిన DNS సర్వర్‌లను మ్యాచ్ చేయండి           |
+
+#### dns_search_domain
+
+<Callout type="info" title="sing-box 1.15.0 నుండి" />
+
+నిర్దేశించిన DNS సర్వర్‌ల సెర్చ్ డొమైన్‌లను మ్యాచ్ చేయండి.
+
+| రకం           | మ్యాచ్                                                    |
+|---------------|-----------------------------------------------------------|
+| `local`       | సిస్టమ్ సెర్చ్ డొమైన్‌లను మ్యాచ్ చేయండి                     |
+| `dhcp`        | DHCP నుండి సెర్చ్ డొమైన్‌లను మ్యాచ్ చేయండి                 |
+| `resolved`    | systemd-resolved లింక్‌ల నుండి సెర్చ్ డొమైన్‌లను మ్యాచ్ చేయండి |
+| `tailscale`   | tailnet యొక్క సెర్చ్ డొమైన్‌లను మ్యాచ్ చేయండి              |
+| `openvpn`     | VPN సర్వర్ పంపిన సెర్చ్ డొమైన్‌లను మ్యాచ్ చేయండి            |
+| `openconnect` | VPN సర్వర్ పంపిన సెర్చ్ డొమైన్‌లను మ్యాచ్ చేయండి            |
+| `ikev2`       | VPN సర్వర్ పంపిన స్ప్లిట్ DNS డొమైన్‌లను మ్యాచ్ చేయండి      |
+
+#### source_mac_address
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+<Callout type="info">
+
+Linux, macOS లేదా Android మరియు macOS లోని గ్రాఫికల్ క్లయెంట్‌లలో మాత్రమే మద్దతు ఉంది. సెటప్ కోసం [నైబర్ రిజల్యూషన్](/configuration/shared/neighbor/) చూడండి.
+
+</Callout>
+
+సోర్స్ డివైజ్ MAC అడ్రస్‌ను మ్యాచ్ చేయండి.
+
+#### source_hostname
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+<Callout type="info">
+
+Linux, macOS లేదా Android మరియు macOS లోని గ్రాఫికల్ క్లయెంట్‌లలో మాత్రమే మద్దతు ఉంది. సెటప్ కోసం [నైబర్ రిజల్యూషన్](/configuration/shared/neighbor/) చూడండి.
+
+</Callout>
+
+DHCP లీజుల నుండి సోర్స్ డివైజ్ హోస్ట్‌పేరును మ్యాచ్ చేయండి.
+
+#### rule_set
+
+[రూల్ సెట్](/configuration/route/#rule_set) ను మ్యాచ్ చేయండి.
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="sing-box 1.10.0 లో నిలిపివేయబడింది">
+
+`rule_set_ipcidr_match_source` పేరు `rule_set_ip_cidr_match_source` గా మార్చబడింది మరియు sing-box 1.11.0 లో తొలగించబడుతుంది.
+
+</Callout>
+
+రూల్ సెట్‌లలోని `ip_cidr` ను సోర్స్ IP తో మ్యాచ్ చేయండి.
+
+#### rule_set_ip_cidr_match_source
+
+రూల్ సెట్‌లలోని `ip_cidr` ను సోర్స్ IP తో మ్యాచ్ చేయండి.
+
+#### invert
+
+మ్యాచ్ ఫలితాన్ని విలోమం చేయండి.
+
+#### action
+
+**అవసరం**
+
+వివరాల కోసం [నియమ చర్యలు](/configuration/route/rule_action/) చూడండి.
+
+#### outbound
+
+<Callout type="error" title="sing-box 1.11.0 లో నిలిపివేయబడింది">
+
+[నియమ చర్య](/configuration/route/rule_action/#route) కు తరలించబడింది.
+
+</Callout>
+
+### లాజికల్ ఫీల్డ్‌లు [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**అవసరం**
+
+`and` లేదా `or`
+
+#### rules
+
+**అవసరం**
+
+చేర్చబడిన నియమాలు.

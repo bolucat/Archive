@@ -1,0 +1,282 @@
+---
+title: Cliente IKEv2
+---
+
+<Callout type="info" title="Desde o sing-box 1.15.0" />
+
+O endpoint `ikev2-client` é um cliente IKEv2/IPsec ([RFC 7296](https://datatracker.ietf.org/doc/html/rfc7296)).
+
+## Estrutura
+
+```json
+{
+  "type": "ikev2-client",
+  "tag": "ikev2-client",
+
+  "server": "127.0.0.1",
+  "server_port": 500,
+  "transport": "udp",
+  "nat_traversal_port": 4500,
+  "tcp_fallback": true,
+  "tcp_fallback_port": 4500,
+  "local_id": "",
+  "remote_id": "",
+  "certificate": [],
+  "certificate_path": "",
+  "pre_shared_key": "",
+  "username": "",
+  "password": "",
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "eap_tls": {
+    "identity": "",
+    "server_name": "",
+    "certificate": [],
+    "certificate_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": ""
+  },
+  "ike_proposals": [],
+  "esp_proposals": [],
+  "post_quantum": "",
+  "dpd_interval": "2m",
+  "ike_lifetime": "4h",
+  "child_lifetime": "2h",
+  "system": false,
+  "name": "",
+  "mtu": 0,
+  "on_demand": false,
+
+  ... // Campos de UDP NAT
+  ... // Campos de discagem
+}
+```
+
+## Campos
+
+### server
+
+**Obrigatório**
+
+O endereço do servidor.
+
+### server_port
+
+Porta inicial do transporte selecionado. O padrão é `500` para `udp` e `4500` para `udp_encapsulation` e `tcp`.
+
+### transport
+
+| Valor               | Comportamento |
+|---------------------|----------|
+| `udp`               | Começa em `server_port` e depois muda para `nat_traversal_port` ([RFC 3948](https://datatracker.ietf.org/doc/html/rfc3948)). |
+| `udp_encapsulation` | Usa encapsulamento UDP em `server_port` desde a primeira mensagem. |
+| `tcp`               | Usa encapsulamento TCP em `server_port` ([RFC 9329](https://datatracker.ietf.org/doc/html/rfc9329)). |
+
+O padrão é `udp`.
+
+### nat_traversal_port
+
+Porta UDP para travessia de NAT. Disponível apenas com `udp`. O padrão é `4500`.
+
+Se definida como a mesma porta de `server_port`, o encapsulamento UDP começa na primeira mensagem.
+
+### tcp_fallback
+
+Tenta novamente via TCP se o transporte `udp` ou `udp_encapsulation` falhar durante o estabelecimento da conexão.
+
+Desativado por padrão.
+
+### tcp_fallback_port
+
+Porta TCP usada quando `tcp_fallback` está ativado. O padrão é `4500`.
+
+### local_id
+
+Identidade IKE do cliente.
+
+| Formato                                    | Tipo de identidade |
+|--------------------------------------------|------------------|
+| Endereço IP                                | `ID_IPV4_ADDR` / `ID_IPV6_ADDR` |
+| Nome de domínio, ou `@` seguido de um domínio | `ID_FQDN`        |
+| Endereço de e-mail, ou `@@` seguido de um valor | `ID_RFC822_ADDR` |
+| `@#` seguido de dígitos hexadecimais       | `ID_KEY_ID`      |
+| `dn:` seguido de um nome distinto          | `ID_DER_ASN1_DN` |
+| `%null`                                    | `ID_NULL`        |
+
+Um nome distinto é escrito na ordem do assunto do certificado, conforme exibido por `openssl x509 -subject`, por exemplo, `dn:C=US, O=Example, CN=client`.
+
+O padrão é a identidade do certificado para autenticação por certificado, a identidade EAP para EAP-TLS, `username` para EAP-MSCHAPv2 e um ID de chave aleatório para uma chave pré-compartilhada.
+
+Ao autenticar com um certificado, ela deve corresponder ao certificado.
+
+### remote_id
+
+Identidade IKE do servidor, no mesmo formato de `local_id`.
+
+Quando definida, o servidor deve se autenticar com essa identidade.
+
+Por padrão, o certificado do servidor deve ser válido para `server`.
+
+### certificate
+
+Array de linhas de certificados de CA confiáveis para verificar o certificado do servidor, no formato PEM.
+
+Se estiver vazio, são usados os certificados de CA confiáveis configurados em [Certificado](/configuration/certificate/).
+
+Com uma chave pré-compartilhada, o certificado do servidor não é verificado.
+
+### certificate_path
+
+O caminho para os certificados de CA confiáveis para verificar o certificado do servidor, no formato PEM.
+
+### pre_shared_key
+
+Autentica com uma chave pré-compartilhada.
+
+O servidor é autenticado com a mesma chave.
+
+Exatamente um destes deve ser definido: `pre_shared_key`, `username`, `client_certificate` ou `client_certificate_path`, e `eap_tls`.
+
+### username
+
+Nome de usuário do EAP-MSCHAPv2.
+
+### password
+
+Senha do EAP-MSCHAPv2.
+
+### client_certificate
+
+Array de linhas da cadeia de certificados do cliente para a autenticação por certificado do IKEv2, no formato PEM.
+
+### client_certificate_path
+
+O caminho da cadeia de certificados do cliente para a autenticação por certificado do IKEv2, no formato PEM.
+
+### client_key
+
+Array de linhas da chave privada do cliente para a autenticação por certificado do IKEv2, no formato PEM.
+
+### client_key_path
+
+O caminho da chave privada do cliente para a autenticação por certificado do IKEv2, no formato PEM.
+
+### eap_tls
+
+Autentica com EAP-TLS.
+
+Defina `client_certificate` ou `client_certificate_path`, e `client_key` ou `client_key_path`, dentro de `eap_tls`.
+
+#### identity
+
+Identidade EAP.
+
+A identidade do certificado do cliente é usada por padrão.
+
+#### server_name
+
+Nome do servidor para verificar o certificado do servidor TLS interno.
+
+`remote_id`, ou `server`, é usado por padrão.
+
+#### certificate
+
+Array de linhas de certificados de CA confiáveis para verificar o certificado do servidor TLS interno, no formato PEM.
+
+Os certificados de CA confiáveis externos são usados por padrão.
+
+#### certificate_path
+
+O caminho para os certificados de CA confiáveis para verificar o certificado do servidor TLS interno, no formato PEM.
+
+#### client_certificate
+
+Array de linhas da cadeia de certificados do cliente, no formato PEM.
+
+#### client_certificate_path
+
+O caminho da cadeia de certificados do cliente, no formato PEM.
+
+#### client_key
+
+Array de linhas da chave privada do cliente, no formato PEM.
+
+#### client_key_path
+
+O caminho da chave privada do cliente, no formato PEM.
+
+### ike_proposals
+
+Propostas de IKE SA no formato strongSwan.
+
+Para pares mais antigos, as propostas IKE e ESP suportam `sha1` e `modp1024`. As propostas IKE também suportam `prfsha1`. Esses algoritmos estão desativados por padrão.
+
+Mutuamente exclusivo com `post_quantum`.
+
+### esp_proposals
+
+Propostas ESP (Child SA) no formato strongSwan. Os métodos de troca de chaves dessas propostas se aplicam ao renovar as chaves de uma Child SA.
+
+### post_quantum
+
+Usa ML-KEM como troca de chaves adicional para a IKE SA ([RFC 9370](https://datatracker.ietf.org/doc/html/rfc9370)).
+
+| Valor       | Comportamento |
+|-------------|----------|
+| `preferred` | Prefere a troca de chaves híbrida e permite a clássica. |
+| `required`  | Exige a troca de chaves híbrida. |
+
+Desativado por padrão. Esta configuração não altera as propostas ESP.
+
+### dpd_interval
+
+Intervalo de ociosidade antes de sondar o par. O padrão é `2m`.
+
+### ike_lifetime
+
+Tempo de vida máximo de uma IKE SA. O padrão é `4h`.
+
+### child_lifetime
+
+Tempo de vida máximo de uma Child SA. O padrão é `2h`.
+
+### system
+
+Usa a interface do sistema.
+
+Requer privilégios e não pode conflitar com as interfaces do sistema existentes.
+
+O endpoint configura os endereços e a MTU da interface, mas não instala
+rotas nem configurações de DNS do sistema operacional.
+
+Se desativado, o sing-box usa a pilha de rede interna.
+
+### name
+
+Nome personalizado da interface do sistema.
+
+Por padrão, é usado um nome de interface `ikev2` gerado automaticamente.
+
+### mtu
+
+MTU do túnel.
+
+Quando definida, é usada mesmo que um caminho de 1500 bytes não consiga transportá-la (por exemplo, em links com jumbo frames), e só é reduzida quando uma MTU de caminho menor é detectada.
+
+Por padrão, é usada a maior MTU que cabe em um caminho de 1500 bytes, e ela é reduzida quando uma MTU de caminho menor é detectada.
+
+### on_demand
+
+Permite que o endpoint seja desconectado quando necessário.
+
+## Campos de UDP NAT
+
+Consulte [Campos de UDP NAT](/configuration/shared/udp-nat/) para mais detalhes.
+
+## Campos de discagem
+
+Consulte [Campos de discagem](/configuration/shared/dial/) para mais detalhes.

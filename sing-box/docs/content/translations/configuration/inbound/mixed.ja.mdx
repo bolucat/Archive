@@ -1,0 +1,52 @@
+---
+title: Mixed
+---
+
+`mixed`インバウンドはsocks4、socks4a、socks5およびhttpサーバです。
+
+### 構造
+
+```json
+{
+  "type": "mixed",
+  "tag": "mixed-in",
+
+  ... // リッスンフィールド
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "set_system_proxy": false
+}
+```
+
+### リッスンフィールド
+
+詳細は[リッスンフィールド](/configuration/shared/listen/)を参照してください。
+
+### フィールド
+
+#### users
+
+SOCKSとHTTPのユーザ。
+
+空の場合は認証不要です。
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Linux、Android、Windows、およびmacOSでのみサポートされています。
+
+</Callout>
+
+<Callout type="warn">
+
+AndroidおよびAppleプラットフォームで特権なしで動作させるには、代わりにtun.platform.http_proxyを使用してください。
+
+</Callout>
+
+起動時にシステムプロキシ設定を自動的に設定し、停止時にクリーンアップします。

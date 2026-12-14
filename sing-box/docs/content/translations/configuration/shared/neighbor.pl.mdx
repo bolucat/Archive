@@ -1,0 +1,49 @@
+---
+title: Rozwiązywanie sąsiadów
+---
+
+Dopasowuje urządzenia w sieci LAN według adresu MAC i nazwy hosta za pomocą
+elementów reguł [`source_mac_address`](/configuration/route/rule/#source_mac_address) i
+[`source_hostname`](/configuration/route/rule/#source_hostname).
+
+Rozwiązywanie sąsiadów jest włączane automatycznie, gdy istnieją te elementy reguł
+lub gdy [lokalny serwer DNS](/configuration/dns/server/local/) ustawia
+[neighbor_domain](/configuration/dns/server/local/#neighbor_domain).
+Użyj [`route.find_neighbor`](/configuration/route/#find_neighbor), aby wymusić jego włączenie na potrzeby dziennika bez reguł.
+
+## Linux
+
+Działa natywnie. Nie wymaga specjalnej konfiguracji.
+
+Rozwiązywanie nazw hostów wymaga plików dzierżaw DHCP,
+wykrywanych automatycznie dla popularnych serwerów DHCP (dnsmasq, odhcpd, ISC dhcpd, Kea).
+Własne ścieżki można ustawić za pomocą [`route.dhcp_lease_files`](/configuration/route/#dhcp_lease_files).
+
+## Android
+
+<Callout type="info">
+
+Obsługiwane tylko w klientach graficznych.
+
+</Callout>
+
+Wymaga Androida 11 lub nowszego oraz uprawnień ROOT.
+
+Do udostępniania połączenia VPN należy używać [VPNHotspot](https://github.com/Mygod/VPNHotspot).
+Wbudowane funkcje ROM-u, takie jak „Używaj VPN dla podłączonych urządzeń”, mogą udostępniać VPN,
+ale nie dostarczają informacji o adresie MAC ani nazwie hosta.
+
+W ustawieniach VPNHotspot ustaw **IP Masquerade Mode** na **None**.
+
+Obsługiwane są tylko reguły routingu/DNS. Trasy include/exclude w TUN nie są obsługiwane.
+
+### Widoczność nazwy hosta [#hostname-visibility]
+
+Nazwa hosta jest widoczna w sing-box tylko wtedy, gdy jest widoczna w VPNHotspot.
+W przypadku urządzeń Apple zmień **Prywatny adres Wi-Fi** z **Rotacyjny** na **Stały** w ustawieniach Wi-Fi
+połączonej sieci. Urządzenia innych producentów są zawsze widoczne.
+
+## macOS
+
+Wymaga wersji samodzielnej (rozszerzenie systemowe macOS).
+Wersja z App Store może udostępniać VPN jako hotspot, ale nie obsługuje odczytu adresu MAC ani nazwy hosta.

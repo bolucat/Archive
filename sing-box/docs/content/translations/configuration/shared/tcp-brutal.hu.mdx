@@ -1,0 +1,32 @@
+---
+title: TCP Brutal
+---
+
+### Szerverkövetelmények [#server-requirements]
+
+* Linux
+* Telepített `brutal` torlódásvezérlési algoritmus kernelmodul
+
+Részletekért lásd: [tcp-brutal](https://github.com/apernet/tcp-brutal).
+
+### Szerkezet [#structure]
+
+```json
+{
+  "enabled": true,
+  "up_mbps": 100,
+  "down_mbps": 100
+}
+```
+
+### Mezők [#fields]
+
+#### enabled
+
+TCP Brutal torlódásvezérlési algoritmus engedélyezése.
+
+#### up_mbps, down_mbps
+
+**Kötelező**
+
+Feltöltési és letöltési sávszélesség Mbps-ben.

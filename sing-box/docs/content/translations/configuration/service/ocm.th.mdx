@@ -1,0 +1,187 @@
+---
+title: OCM
+---
+
+<Callout type="error" title="ถูกลบใน sing-box 1.14.10">
+
+บริการ OCM ถูกลบออกแล้วใน sing-box 1.14.10 การใช้งานลักษณะนี้ไม่มีคุณค่า ให้ใช้ ADE แทน บริการนี้ไม่สามารถทำงานได้อย่างถูกต้องมานานแล้วและมีความเสี่ยง
+
+</Callout>
+
+บริการ OCM (OpenAI Codex Multiplexer) เป็นบริการมัลติเพล็กซ์ที่ช่วยให้คุณเข้าถึงการสมัครใช้งาน OpenAI Codex ในเครื่องของคุณจากระยะไกลผ่านโทเคนแบบกำหนดเอง
+
+บริการจะจัดการการยืนยันตัวตน OAuth กับ API ของ OpenAI บนเครื่องของคุณ ในขณะที่อนุญาตให้ไคลเอนต์จากระยะไกลยืนยันตัวตนด้วยโทเคนแบบกำหนดเอง
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "type": "ocm",
+
+  ... // ฟิลด์ Listen
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### ฟิลด์ Listen [#listen-fields]
+
+ดูรายละเอียดที่[ฟิลด์ Listen](/configuration/shared/listen/)
+
+### ฟิลด์ [#fields]
+
+#### credential_path
+
+พาธไปยังไฟล์ข้อมูลประจำตัว OAuth ของ OpenAI
+
+หากไม่ได้ระบุ จะใช้ค่าเริ่มต้นดังนี้:
+- `$CODEX_HOME/auth.json` หากตั้งค่าตัวแปรสภาพแวดล้อม `CODEX_HOME`
+- `~/.codex/auth.json` ในกรณีอื่น
+
+โทเคนที่รีเฟรชแล้วจะถูกเขียนกลับไปยังตำแหน่งเดิมโดยอัตโนมัติ
+
+#### usages_path
+
+พาธไปยังไฟล์สำหรับจัดเก็บสถิติการใช้งาน API แบบรวม
+
+หากไม่ได้ระบุจะปิดใช้งานการติดตามการใช้งาน
+
+เมื่อเปิดใช้งาน บริการจะติดตามและบันทึกสถิติอย่างครบถ้วน ได้แก่:
+- จำนวนคำขอ
+- การใช้งานโทเคน (อินพุต เอาต์พุต แคช)
+- ค่าใช้จ่ายที่คำนวณเป็นดอลลาร์สหรัฐตามอัตราค่าบริการของ OpenAI API
+
+สถิติจะถูกจัดหมวดหมู่ตามโมเดลและแยกตามผู้ใช้เมื่อเปิดใช้งานการยืนยันตัวตน
+
+ไฟล์สถิติจะถูกบันทึกโดยอัตโนมัติทุกนาทีและเมื่อปิดบริการ
+
+#### users
+
+รายการผู้ใช้ที่ได้รับอนุญาตสำหรับการยืนยันตัวตนด้วยโทเคน
+
+หากว่างเปล่าจะไม่จำเป็นต้องยืนยันตัวตน
+
+รูปแบบออบเจ็กต์:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+ฟิลด์ของออบเจ็กต์:
+
+- `name`: ชื่อผู้ใช้สำหรับวัตถุประสงค์ในการติดตาม
+- `token`: Bearer token สำหรับการยืนยันตัวตน ไคลเอนต์ยืนยันตัวตนโดยตั้งค่าส่วนหัว `Authorization: Bearer <token>`
+
+#### headers
+
+ส่วนหัว HTTP แบบกำหนดเองที่จะส่งไปยัง OpenAI API
+
+ส่วนหัวเหล่านี้จะแทนที่ส่วนหัวที่มีอยู่แล้วซึ่งมีชื่อเดียวกัน
+
+#### detour
+
+tag ของ outbound สำหรับเชื่อมต่อกับ OpenAI API
+
+#### tls
+
+การกำหนดค่า TLS ดู [TLS](/configuration/shared/tls/#inbound)
+
+### ตัวอย่าง [#example]
+
+#### เซิร์ฟเวอร์ [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "127.0.0.1",
+      "listen_port": 8080
+    }
+  ]
+}
+```
+
+#### ไคลเอนต์ [#client]
+
+เพิ่มลงใน `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # ตั้งเป็นโปรไฟล์เริ่มต้น
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # หากยังไม่ได้เปิดให้บุคคลทั่วไปใช้โมเดลล่าสุด
+# model_reasoning_effort = "xhigh"
+```
+
+จากนั้นรัน:
+
+```bash
+codex --profile ocm
+```
+
+### ตัวอย่างพร้อมการยืนยันตัวตน [#example-with-authentication]
+
+#### เซิร์ฟเวอร์ [#server-1]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./codex-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "sk-ocm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "sk-ocm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### ไคลเอนต์ [#client-1]
+
+เพิ่มลงใน `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # ตั้งเป็นโปรไฟล์เริ่มต้น
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+experimental_bearer_token = "sk-ocm-hello-world"
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # หากยังไม่ได้เปิดให้บุคคลทั่วไปใช้โมเดลล่าสุด
+# model_reasoning_effort = "xhigh"
+```
+
+จากนั้นรัน:
+
+```bash
+codex --profile ocm
+```

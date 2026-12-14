@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+### 結構
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // 撥號欄位
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+[本機](/configuration/dns/server/local/)伺服器也會解析 `*.local.` 及 IPv4/IPv6 鏈路本機反向區域。
+
+</Callout>
+
+### 欄位
+
+#### interface
+
+用於傳送 mDNS 查詢的網路介面名稱清單。
+
+留空時，會使用所有已啟動、支援多點傳送且非迴路的介面。
+
+### 撥號欄位
+
+請參閱[撥號欄位](/configuration/shared/dial/)以瞭解詳情。

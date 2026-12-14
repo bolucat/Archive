@@ -1,0 +1,69 @@
+---
+title: DNS over HTTPS (DoH)
+---
+
+### Structură
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 443,
+        
+        "path": "",
+        "headers": {},
+        
+        "tls": {},
+        
+        // Câmpuri de conectare
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Diferența față de serverul HTTPS vechi">
+
+* Serverul vechi folosește implicit ieșirea implicită, cu excepția cazului în care este specificat detour; cel nou folosește un dialer la fel ca ieșirile, ceea ce echivalează implicit cu folosirea unei ieșiri direct goale.
+* Serverul vechi folosește `address_resolver` și `address_strategy` pentru a rezolva numele de domeniu al serverului; cel nou folosește în schimb `domain_resolver` și `domain_strategy` din [Câmpuri de conectare](/configuration/shared/dial/).
+
+</Callout>
+
+### Câmpuri
+
+#### server
+
+**Obligatoriu**
+
+Adresa serverului DNS.
+
+Dacă se folosește un nume de domeniu, trebuie setat și `domain_resolver` pentru a rezolva adresa IP.
+
+#### server_port
+
+Portul serverului DNS.
+
+Implicit se folosește `443`.
+
+#### path
+
+Calea serverului DNS.
+
+Implicit se folosește `/dns-query`.
+
+#### headers
+
+Antete suplimentare de trimis serverului DNS.
+
+#### tls
+
+Configurația TLS, consultați [TLS](/configuration/shared/tls/#outbound).
+
+### Câmpuri de conectare
+
+Consultați [Câmpuri de conectare](/configuration/shared/dial/) pentru detalii.

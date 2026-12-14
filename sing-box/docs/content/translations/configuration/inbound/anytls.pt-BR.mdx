@@ -1,0 +1,59 @@
+---
+title: AnyTLS
+---
+
+### Estrutura
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-in",
+
+  ... // Campos de escuta
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "padding_scheme": [],
+  "tls": {}
+}
+```
+
+### Campos de escuta
+
+Consulte [Campos de escuta](/configuration/shared/listen/) para mais detalhes.
+
+### Campos
+
+#### users
+
+**Obrigatório**
+
+Usuários do AnyTLS.
+
+#### padding_scheme
+
+Array de linhas do esquema de preenchimento do AnyTLS.
+
+Esquema de preenchimento padrão:
+
+```json
+[
+  "stop=8",
+  "0=30-30",
+  "1=100-400",
+  "2=400-500,c,500-1000,c,500-1000,c,500-1000,c,500-1000",
+  "3=9-9,500-1000",
+  "4=500-1000",
+  "5=500-1000",
+  "6=500-1000",
+  "7=500-1000"
+]
+```
+
+#### tls
+
+Configuração de TLS; consulte [TLS](/configuration/shared/tls/#inbound).

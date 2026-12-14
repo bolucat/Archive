@@ -1,0 +1,133 @@
+---
+title: שרת MASQUE
+---
+
+<Callout type="info" title="החל מ-sing-box 1.15.0" />
+
+נקודת הקצה ‏`masque-server` היא שרת פרוקסי ל-IP מעל HTTP (‏[RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## מבנה [#structure]
+
+```json
+{
+  "type": "masque-server",
+  "tag": "masque-server",
+
+  ... // שדות האזנה
+
+  "version": [],
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "tls": {},
+  "path": "",
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+
+  ... // שדות HTTP2 / שדות QUIC
+  ... // שדות UDP NAT
+}
+```
+
+<Callout type="info">
+
+ניתן להשמיט את סימון מערך ה-JSON ‏[] כאשר התוכן כולל פריט אחד בלבד
+
+</Callout>
+
+## שדות האזנה [#listen-fields]
+
+לפרטים ראו [שדות האזנה](/configuration/shared/listen/). ‏`udp_timeout` הוא חלק מ[שדות UDP NAT](#udp-nat-fields) להלן.
+
+## שדות [#fields]
+
+### version
+
+רשימת גרסאות HTTP להגשה.
+
+ערכים זמינים: `1`, `2`, `3`.
+
+כל הגרסאות משמשות כברירת מחדל.
+
+‏TLS נדרש עבור `3`.
+
+### users
+
+משתמשי HTTP, המאומתים באמצעות כותרת `Authorization`.
+
+אם ריק, לא נדרש אימות.
+
+### users.address
+
+רשימת קידומות IP בתוך [address](#address) השמורות למשתמש.
+
+### tls
+
+תצורת TLS, ראו [TLS](/configuration/shared/tls/#inbound).
+
+פרוקסי ל-IP חייב לפעול מעל TLS או QUIC. יש להשאיר מושבת רק כאשר השרת נמצא מאחורי מתווך HTTP המסיים את חיבור ה-TLS.
+
+### path
+
+הנתיב בתבנית ה-URI של משאב הפרוקסי ל-IP. הנתיב עשוי להכיל את המשתנים `target` ו-`ipproto`.
+
+כברירת מחדל נעשה שימוש ב-`/.well-known/masque/ip/{target}/{ipproto}/`.
+
+### address
+
+**חובה**
+
+רשימת קידומות IP של רשת המנהרה, לכל היותר אחת לכל גרסת IP.
+
+כתובת הקידומת משמשת את השרת עצמו, וכתובות אחרות בקידומת מוקצות ללקוחות.
+
+### advertise_routes
+
+רשימת קידומות IP לפרסום ללקוחות, בנוסף לרשת המנהרה.
+
+תעבורה מלקוחות אל יעדים אחרים נדחית.
+
+כברירת מחדל מפורסמות כל הכתובות.
+
+### system
+
+שימוש בממשק מערכת.
+
+דורש הרשאות מוגברות ואינו יכול להתנגש עם ממשקי מערכת קיימים.
+
+אם מושבת, sing-box משתמש במחסנית הרשת הפנימית.
+
+### name
+
+שם ממשק מותאם אישית עבור ממשק המערכת.
+
+כברירת מחדל נעשה שימוש בשם ממשק `masque` שנוצר אוטומטית.
+
+### mtu
+
+‏MTU של המנהרה.
+
+כברירת מחדל נעשה שימוש ב-`1280`.
+
+## שדות HTTP2 [#http2-fields]
+
+כאשר `version` מכיל `2`.
+
+לפרטים ראו [שדות HTTP2](/configuration/shared/http2/).
+
+## שדות QUIC [#quic-fields]
+
+כאשר `version` מכיל `3` (ברירת מחדל), [שדות HTTP2](#http2-fields) מוחלפים בשדות QUIC.
+
+לפרטים ראו [שדות QUIC](/configuration/shared/quic/).
+
+## שדות UDP NAT [#udp-nat-fields]
+
+לפרטים ראו [שדות UDP NAT](/configuration/shared/udp-nat/).

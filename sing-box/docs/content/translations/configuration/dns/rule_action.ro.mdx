@@ -1,0 +1,341 @@
+---
+title: Acțiune de regulă DNS
+---
+
+<Callout type="info" title="Modificări în sing-box 1.14.0">
+
+- ⏳ [strategy](#strategy)
+- ➕ [evaluate](#evaluate)
+- ➕ [respond](#respond)
+- ➕ [disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [timeout](#timeout)
+- ➕ [race](#race)
+- ➕ [speculative](#speculative)
+- ➕ [remove_client_subnet](#remove_client_subnet)
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.12.0">
+
+- ➕ [strategy](#strategy)
+- ➕ [predefined](#predefined)
+
+</Callout>
+
+### Structură
+
+```json
+{
+  "action": "",
+  "race": false,
+
+  ... // Câmpuri pentru acțiune
+}
+```
+
+#### action
+
+Acțiunea de efectuat. Implicit se folosește `route`.
+
+#### race
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Disponibil doar cu acțiunile `route`, `respond`, `reject` și `predefined`.
+
+Necesită [`match_response`](/configuration/dns/rule/#match_response) (pentru regulile logice, în subreguli).
+Intră în conflict cu `speculative`.
+
+Implicit, regulile sunt potrivite una după alta în ordinea listată: o regulă cu `match_response`
+așteaptă răspunsurile la care face referire și nicio regulă ulterioară nu este potrivită până când aceasta nu a fost evaluată.
+
+O regulă cu `race` activat nu respectă această ordine: potrivirea regulilor continuă după ea cât timp
+răspunsurile la care face referire sunt încă în așteptare, astfel încât potrivirea regulilor race rulează în paralel – între ele
+și cu regulile de după ele. Fiecare regulă race este evaluată imediat ce răspunsurile la care face
+referire sunt disponibile, iar prima regulă race care se potrivește încheie imediat evaluarea regulilor;
+interogările rămase sunt anulate.
+
+Regulile fără `race` au în continuare efect strict în ordinea listată: cât timp o regulă race anterioară
+nu a fost încă evaluată, acțiunea oricărei alte reguli potrivite este reținută până când nicio regulă race
+nu s-a potrivit.
+
+### route
+
+```json
+{
+  "action": "route",  // implicit
+  "server": "",
+  "speculative": false,
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route` moștenește comportamentul clasic al regulilor de a direcționa cererile DNS către serverul specificat.
+
+#### server
+
+**Obligatoriu**
+
+Eticheta serverului țintă.
+
+#### speculative
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Intră în conflict cu `race`. Nu are efect fără o regulă `race` anterioară.
+
+Implicit, nicio interogare nu este trimisă în paralel cu regulile race în așteptare: o acțiune `route` potrivită
+își reține interogarea până când nicio regulă race nu s-a potrivit.
+
+Când `speculative` este activat, interogarea este trimisă imediat ce regula se potrivește, în paralel cu
+regulile race în așteptare; răspunsul ei este folosit doar după ce nicio regulă race nu s-a potrivit.
+
+#### strategy
+
+<Callout type="error" title="Depreciat în sing-box 1.14.0">
+
+`strategy` este depreciat în sing-box 1.14.0 și va fi eliminat în sing-box 1.16.0.
+
+</Callout>
+
+Setează strategia de domeniu pentru această interogare.
+
+Una dintre `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+#### disable_cache
+
+Dezactivează memoria cache și salvarea în cache pentru această interogare.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Dezactivează memorarea optimistă în cache DNS pentru această interogare.
+
+#### rewrite_ttl
+
+Rescrie TTL-ul în răspunsurile DNS.
+
+#### timeout
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Suprascrie expirarea interogării DNS pentru interogările potrivite.
+
+Suprascrie `dns.timeout`.
+
+#### client_subnet
+
+Adaugă implicit fiecărei interogări o înregistrare suplimentară OPT `edns0-subnet` cu prefixul IP specificat.
+
+Dacă valoarea este o adresă IP în loc de prefix, se adaugă automat `/32` sau `/128`.
+
+Suprascrie `dns.client_subnet`.
+
+#### remove_client_subnet
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Elimină înregistrarea suplimentară OPT `edns0-subnet` din interogare și suprimă `dns.client_subnet`.
+
+Intră în conflict cu `client_subnet`.
+
+### evaluate
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+```json
+{
+  "action": "evaluate",
+  "server": "",
+  "tag": "",
+  "speculative": false,
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`evaluate` trimite o interogare DNS către serverul specificat și salvează răspunsul evaluat, pentru ca regulile ulterioare
+să se poată potrivi cu el folosind [`match_response`](/configuration/dns/rule/#match_response) și câmpurile de răspuns.
+Spre deosebire de `route`, **nu** încheie evaluarea regulilor.
+
+Permis doar în regulile DNS de nivel superior (nu în subregulile logice).
+Regulile care folosesc [`match_response`](/configuration/dns/rule/#match_response) sau câmpurile de potrivire a răspunsului
+necesită o regulă anterioară de nivel superior cu acțiunea `evaluate`.
+
+#### server
+
+**Obligatoriu**
+
+Eticheta serverului țintă.
+
+#### tag
+
+Eticheta răspunsului evaluat.
+
+Un răspuns etichetat este referit doar prin [`match_response`](/configuration/dns/rule/#match_response) cu eticheta respectivă;
+`match_response: true` face referire la răspunsul ultimei acțiuni `evaluate` fără `tag`.
+
+#### speculative
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Nu are efect fără o regulă `race` anterioară.
+
+Implicit, nicio interogare nu este trimisă în paralel cu regulile race în așteptare: o acțiune `evaluate` potrivită
+își reține interogarea, iar potrivirea regulilor se oprește acolo, până când nicio regulă race nu s-a potrivit.
+
+Când `speculative` este activat, interogarea este trimisă imediat ce regula se potrivește, în paralel cu
+regulile race în așteptare, iar potrivirea regulilor continuă fără a le aștepta.
+
+#### disable_cache
+
+Dezactivează memoria cache și salvarea în cache pentru această interogare.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Dezactivează memorarea optimistă în cache DNS pentru această interogare.
+
+#### rewrite_ttl
+
+Rescrie TTL-ul în răspunsurile DNS.
+
+#### timeout
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Suprascrie expirarea interogării DNS pentru interogările potrivite.
+
+Suprascrie `dns.timeout`.
+
+#### client_subnet
+
+Adaugă implicit fiecărei interogări o înregistrare suplimentară OPT `edns0-subnet` cu prefixul IP specificat.
+
+Dacă valoarea este o adresă IP în loc de prefix, se adaugă automat `/32` sau `/128`.
+
+Suprascrie `dns.client_subnet`.
+
+#### remove_client_subnet
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Elimină înregistrarea suplimentară OPT `edns0-subnet` din interogare și suprimă `dns.client_subnet`.
+
+Intră în conflict cu `client_subnet`.
+
+### respond
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+```json
+{
+  "action": "respond"
+}
+```
+
+`respond` încheie evaluarea regulilor și returnează răspunsul evaluat al unei acțiuni [`evaluate`](/configuration/dns/rule_action/#evaluate) anterioare.
+
+Permis doar după o regulă `evaluate` anterioară de nivel superior. Dacă acțiunea este atinsă în timpul execuției fără un răspuns evaluat, cererea eșuează cu o eroare, în loc să treacă la regulile ulterioare.
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route-options` setează opțiuni pentru rutare.
+
+### reject
+
+```json
+{
+  "action": "reject",
+  "method": "",
+  "no_drop": false
+}
+```
+
+`reject` respinge cererile DNS.
+
+#### method
+
+- `default`: răspunde cu REFUSED.
+- `drop`: abandonează cererea.
+
+Implicit se folosește `default`.
+
+#### no_drop
+
+Dacă nu este activat, `method` va fi suprascris temporar la `drop` după 50 de declanșări în 30 s.
+
+Nu este disponibil când `method` este setat la drop.
+
+### predefined
+
+```json
+{
+  "action": "predefined",
+  "rcode": "",
+  "answer": [],
+  "ns": [],
+  "extra": []
+}
+```
+
+`predefined` răspunde cu înregistrări DNS predefinite.
+
+#### rcode
+
+Codul de răspuns.
+
+| Valoare    | Valoare în serverul rcode vechi  | Descriere       |
+|------------|----------------------------------|-----------------|
+| `NOERROR`  | `success`                        | OK              |
+| `FORMERR`  | `format_error`                   | Cerere greșită  |
+| `SERVFAIL` | `server_failure`                 | Eroare de server |
+| `NXDOMAIN` | `name_error`                     | Negăsit         |
+| `NOTIMP`   | `not_implemented`                | Neimplementat   |
+| `REFUSED`  | `refused`                        | Refuzat         |
+
+Implicit se folosește `NOERROR`.
+
+#### answer
+
+Listă de înregistrări DNS text de returnat ca răspunsuri.
+
+Exemple:
+
+| Tip de înregistrare | Exemplu               |
+|-------------|-------------------------------|
+| `A`         | `localhost. IN A 127.0.0.1`   |
+| `AAAA`      | `localhost. IN AAAA ::1`      |
+| `TXT`       | `localhost. IN TXT \"Hello\"` |
+
+#### ns
+
+Listă de înregistrări DNS text de returnat ca servere de nume.
+
+#### extra
+
+Listă de înregistrări DNS text de returnat ca înregistrări suplimentare.

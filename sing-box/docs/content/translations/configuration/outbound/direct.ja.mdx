@@ -1,0 +1,52 @@
+---
+title: Direct
+---
+
+<Callout type="info" title="sing-box 1.11.0での変更">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+`direct`アウトバウンドはリクエストを直接送信します。
+
+### 構造
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // ダイヤルフィールド
+}
+```
+
+### フィールド
+
+#### override_address
+
+<Callout type="error" title="sing-box 1.11.0で非推奨">
+
+宛先オーバーライドフィールドはsing-box 1.11.0で非推奨となり、sing-box 1.13.0で削除されます。[移行](/migration/#宛先オーバーライドフィールドからルートオプションへの移行)を参照してください。
+
+</Callout>
+
+接続の宛先アドレスを上書きします。
+
+#### override_port
+
+<Callout type="error" title="sing-box 1.11.0で非推奨">
+
+宛先オーバーライドフィールドはsing-box 1.11.0で非推奨となり、sing-box 1.13.0で削除されます。[移行](/migration/#宛先オーバーライドフィールドからルートオプションへの移行)を参照してください。
+
+</Callout>
+
+接続の宛先ポートを上書きします。
+
+### ダイヤルフィールド
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/)を参照してください。

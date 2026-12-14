@@ -1,0 +1,66 @@
+---
+title: Trojan
+---
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "network": "tcp",
+  "tls": {},
+  "multiplex": {},
+  "transport": {},
+
+  ... // ڈائل فیلڈز
+}
+```
+
+### فیلڈز [#fields]
+
+#### server
+
+**لازمی**
+
+سرور کا پتہ۔
+
+#### server_port
+
+**لازمی**
+
+سرور کا پورٹ۔
+
+#### password
+
+**لازمی**
+
+Trojan پاس ورڈ۔
+
+#### network
+
+فعال نیٹ ورک
+
+`tcp` یا `udp` میں سے کوئی ایک۔
+
+ڈیفالٹ طور پر دونوں فعال ہیں۔
+
+#### tls
+
+TLS کنفیگریشن، [TLS](/configuration/shared/tls/#outbound) دیکھیں۔
+
+#### multiplex
+
+تفصیلات کے لیے [ملٹی پلیکس](/configuration/shared/multiplex/#outbound) دیکھیں۔
+
+#### transport
+
+V2Ray ٹرانسپورٹ کنفیگریشن، [V2Ray ٹرانسپورٹ](/configuration/shared/v2ray-transport/) دیکھیں۔
+
+### ڈائل فیلڈز [#dial-fields]
+
+تفصیلات کے لیے [ڈائل فیلڈز](/configuration/shared/dial/) دیکھیں۔

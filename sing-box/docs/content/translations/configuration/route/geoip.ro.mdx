@@ -1,0 +1,43 @@
+---
+title: GeoIP
+---
+
+<Callout type="error" title="Eliminat în sing-box 1.12.0">
+
+GeoIP a fost învechit în sing-box 1.8.0 și eliminat în sing-box 1.12.0; consultați [Migrare](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+### Structură [#structure]
+
+```json
+{
+  "route": {
+    "geoip": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### Câmpuri [#fields]
+
+#### path
+
+Calea către baza de date sing-geoip.
+
+Dacă este gol, se va folosi `geoip.db`.
+
+#### download_url
+
+URL-ul de descărcare al bazei de date sing-geoip.
+
+Implicit este `https://github.com/SagerNet/sing-geoip/releases/latest/download/geoip.db`.
+
+#### download_detour
+
+Eticheta ieșirii utilizate pentru descărcarea bazei de date.
+
+Dacă este gol, se va folosi ieșirea implicită.

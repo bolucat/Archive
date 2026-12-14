@@ -1,0 +1,111 @@
+---
+title: VMess
+---
+
+### 構造
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "security": "auto",
+  "alter_id": 0,
+  "global_padding": false,
+  "authenticated_length": true,
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "transport": {},
+  "multiplex": {},
+
+  ... // ダイヤルフィールド
+}
+```
+
+### フィールド
+
+#### server
+
+**必須**
+
+サーバアドレス。
+
+#### server_port
+
+**必須**
+
+サーバポート。
+
+#### uuid
+
+**必須**
+
+VMessユーザID。
+
+#### security
+
+暗号化方式:
+
+* `auto`
+* `none`
+* `zero`
+* `aes-128-gcm`
+* `chacha20-poly1305`
+
+従来の暗号化方式:
+
+* `aes-128-ctr`
+
+#### alter_id
+
+| Alter ID | 説明                    |
+|----------|---------------------|
+| 0        | AEADプロトコルを使用     |
+| 1        | 従来のプロトコルを使用    |
+| > 1      | 未使用、1と同じ          |
+
+#### global_padding
+
+プロトコルパラメータ。有効にすると、ランダムにトラフィックを浪費します（v2rayではデフォルトで有効で、無効にできません）。
+
+#### authenticated_length
+
+プロトコルパラメータ。長さブロックの暗号化を有効にします。
+
+#### network
+
+有効にするネットワーク。
+
+`tcp`または`udp`のいずれか。
+
+デフォルトでは両方が有効です。
+
+#### tls
+
+TLS設定。[TLS](/configuration/shared/tls/#アウトバウンド)を参照してください。
+
+#### packet_encoding
+
+UDPパケットのエンコーディング。
+
+| エンコーディング | 説明                    |
+|------------|-----------------------|
+| （なし）     | 無効                    |
+| packetaddr | v2ray 5+でサポート       |
+| xudp       | xrayでサポート           |
+
+#### multiplex
+
+詳細は[マルチプレックス](/configuration/shared/multiplex/#アウトバウンド)を参照してください。
+
+#### transport
+
+V2Rayトランスポートの設定。[V2Rayトランスポート](/configuration/shared/v2ray-transport/)を参照してください。
+
+### ダイヤルフィールド
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/)を参照してください。

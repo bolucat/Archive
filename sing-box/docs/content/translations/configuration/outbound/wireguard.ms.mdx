@@ -1,0 +1,174 @@
+---
+title: WireGuard
+---
+
+<Callout type="error" title="Ditamatkan dalam sing-box 1.11.0">
+
+Outbound WireGuard telah ditamatkan dan akan dialih keluar dalam sing-box 1.13.0, lihat [Migrasi](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.11.0">
+
+- 🗑️ [gso](#gso)
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.8.0">
+
+- ➕ [gso](#gso)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wireguard-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "system_interface": false,
+  "interface_name": "wg0",
+  "local_address": [
+    "10.0.0.1/32"
+  ],
+  "private_key": "YNXtAzepDqRv9H52osJVDQnznT5AM11eCK3ESpwSt04=",
+  "peers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1080,
+      "public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+      "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+      "allowed_ips": [
+        "0.0.0.0/0"
+      ],
+      "reserved": [0, 0, 0]
+    }
+  ],
+  "peer_public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+  "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+  "reserved": [0, 0, 0],
+  "workers": 4,
+  "mtu": 1408,
+  "network": "tcp",
+
+  // Tidak lagi disarankan
+  
+  "gso": false,
+
+  ... // Medan Dail
+}
+```
+
+### Medan [#fields]
+
+#### server
+
+**Wajib jika berbilang rakan dinyahaktifkan**
+
+Alamat pelayan.
+
+#### server_port
+
+**Wajib jika berbilang rakan dinyahaktifkan**
+
+Port pelayan.
+
+#### system_interface
+
+Gunakan antara muka sistem.
+
+Memerlukan keistimewaan dan tidak boleh bercanggah dengan antara muka sistem sedia ada.
+
+#### interface_name
+
+Nama antara muka tersuai untuk antara muka sistem.
+
+#### gso
+
+<Callout type="error" title="Ditamatkan dalam sing-box 1.11.0">
+
+GSO akan didayakan secara automatik apabila tersedia.
+
+</Callout>
+
+<Callout type="info">
+
+Hanya disokong pada Linux.
+
+</Callout>
+
+Cuba dayakan generic segmentation offload.
+
+#### local_address
+
+**Wajib**
+
+Senarai awalan alamat IP (v4 atau v6) untuk diperuntukkan kepada antara muka.
+
+#### private_key
+
+**Wajib**
+
+WireGuard memerlukan kunci awam dan kunci peribadi yang dikodkan dalam base64. Kunci ini boleh dijana menggunakan utiliti wg(8):
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+#### peers
+
+Sokongan berbilang rakan. 
+
+Jika didayakan, `server, server_port, peer_public_key, pre_shared_key` akan diabaikan.
+
+#### peers.allowed_ips
+
+IP yang dibenarkan bagi WireGuard.
+
+#### peers.reserved
+
+Bait medan terpelihara WireGuard.
+
+`$outbound.reserved` akan digunakan jika kosong.
+
+#### peer_public_key
+
+**Wajib jika berbilang rakan dinyahaktifkan**
+
+Kunci awam rakan WireGuard.
+
+#### pre_shared_key
+
+Kunci pradikongsi WireGuard.
+
+#### reserved
+
+Bait medan terpelihara WireGuard.
+
+#### workers
+
+Bilangan pekerja WireGuard.
+
+Bilangan CPU digunakan secara lalai.
+
+#### mtu
+
+MTU WireGuard.
+
+1408 akan digunakan jika kosong.
+
+#### network
+
+Rangkaian didayakan.
+
+Salah satu daripada `tcp` `udp`.
+
+Kedua-duanya didayakan secara lalai.
+
+### Medan Dail [#dial-fields]
+
+Lihat [Medan Dail](/configuration/shared/dial/) untuk butiran.

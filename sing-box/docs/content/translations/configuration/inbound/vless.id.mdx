@@ -1,0 +1,63 @@
+---
+title: VLESS
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-in",
+
+  ... // Field Listen
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "flow": ""
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Field Listen [#listen-fields]
+
+Lihat [Field Listen](/configuration/shared/listen/) untuk detailnya.
+
+### Field [#fields]
+
+#### users
+
+**Wajib**
+
+Pengguna VLESS.
+
+#### users.uuid
+
+**Wajib**
+
+ID pengguna VLESS.
+
+#### users.flow
+
+Sub-protokol VLESS.
+
+Nilai yang tersedia:
+
+* `xtls-rprx-vision`
+
+#### tls
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Lihat [Multiplex](/configuration/shared/multiplex/#inbound) untuk detailnya.
+
+#### transport
+
+Konfigurasi V2Ray Transport, lihat [V2Ray Transport](/configuration/shared/v2ray-transport/).

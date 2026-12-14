@@ -1,0 +1,85 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+`cloudflared` 入站會執行內嵌的 Cloudflare Tunnel 用戶端，並將所有傳入的隧道流量（TCP、UDP、ICMP）交由 sing-box 的路由引擎處理。
+
+### 結構
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // 撥號欄位
+  },
+  "tunnel_dialer": {
+    ... // 撥號欄位
+  }
+}
+```
+
+### 欄位
+
+#### token
+
+**必填**
+
+來自 Cloudflare Zero Trust 控制面板的 Base64 編碼隧道權杖（`Networks → Tunnels → Install connector`）。
+
+#### ha_connections
+
+連線至 Cloudflare 邊緣的高可用性連線數量。
+
+上限為已發現的邊緣地址數量。
+
+#### protocol
+
+邊緣連線所用的傳輸協定。
+
+可為 `quic` 或 `http2`。
+
+#### post_quantum
+
+在控制連線上啟用後量子密鑰交換。
+
+#### edge_ip_version
+
+連線至 Cloudflare 邊緣時使用的 IP 版本。
+
+可為 `0`（自動）、`4` 或 `6`。
+
+#### datagram_version
+
+透過 QUIC 進行 UDP 代理時使用的數據報協定版本。
+
+可為 `v2` 或 `v3`。只在 `protocol` 為 `quic` 時有意義。
+
+#### grace_period
+
+進行中的邊緣連線的正常關閉寬限時間。
+
+#### region
+
+Cloudflare 邊緣區域選擇器。
+
+與 `token` 中內嵌的端點衝突。
+
+#### control_dialer
+
+隧道用戶端撥號至 Cloudflare 控制平面時使用的[撥號欄位](/configuration/shared/dial/)。
+
+#### tunnel_dialer
+
+隧道用戶端撥號至 Cloudflare 邊緣數據平面時使用的[撥號欄位](/configuration/shared/dial/)。

@@ -1,0 +1,186 @@
+---
+title: Clash API
+---
+
+<Callout type="info" title="Zmeny v sing-box 1.10.0">
+
+- ➕ [access_control_allow_origin](#access_control_allow_origin)
+- ➕ [access_control_allow_private_network](#access_control_allow_private_network)
+
+</Callout>
+
+<Callout type="info" title="Zmeny v sing-box 1.8.0">
+
+- 🗑️ [store_mode](#store_mode)
+- 🗑️ [store_selected](#store_selected)
+- 🗑️ [store_fakeip](#store_fakeip)
+- 🗑️ [cache_file](#cache_file)
+- 🗑️ [cache_id](#cache_id)
+
+</Callout>
+
+### Štruktúra [#structure]
+
+<Tabs items={["Štruktúra", "Príklad (online)", "Príklad (stiahnutie)"]}>
+<Tab value="Štruktúra">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "external_ui": "",
+  "external_ui_download_url": "",
+  "external_ui_download_detour": "",
+  "secret": "",
+  "default_mode": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+
+  // Zastarané
+
+  "store_mode": false,
+  "store_selected": false,
+  "store_fakeip": false,
+  "cache_file": "",
+  "cache_id": ""
+}
+```
+
+</Tab>
+<Tab value="Príklad (online)">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "access_control_allow_origin": [
+    "http://127.0.0.1",
+    "http://yacd.haishan.me"
+  ],
+  "access_control_allow_private_network": true
+}
+```
+
+</Tab>
+<Tab value="Príklad (stiahnutie)">
+
+```json
+{
+  "external_controller": "0.0.0.0:9090",
+  "external_ui": "dashboard"
+  // "external_ui_download_detour": "direct"
+}
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+Ak obsah obsahuje iba jednu položku, môžete vynechať zátvorky poľa JSON []
+
+</Callout>
+
+### Polia [#fields]
+
+#### external_controller
+
+Adresa počúvania RESTful web API. Ak je prázdna, Clash API je vypnuté.
+
+#### external_ui
+
+Relatívna cesta ku konfiguračnému adresáru alebo absolútna cesta k
+adresáru, do ktorého umiestnite statické webové prostriedky. sing-box ich
+potom bude poskytovať na adrese `http://{{external-controller}}/ui`.
+
+#### external_ui_download_url
+
+URL na stiahnutie ZIP pre externé rozhranie, použije sa, ak je zadaný adresár `external_ui` prázdny.
+
+Ak je prázdne, použije sa `https://github.com/MetaCubeX/Yacd-meta/archive/gh-pages.zip`.
+
+#### external_ui_download_detour
+
+Tag odchádzajúceho spojenia, cez ktoré sa stiahne externé rozhranie.
+
+Ak je prázdne, použije sa predvolené odchádzajúce spojenie.
+
+#### secret
+
+Tajný kľúč pre RESTful API (voliteľné)
+Overuje sa zadaním HTTP hlavičky `Authorization: Bearer ${secret}`
+VŽDY nastavte tajný kľúč, ak RESTful API počúva na 0.0.0.0
+
+#### default_mode
+
+Predvolený režim v clash, ak je prázdny, použije sa `Rule`.
+
+Toto nastavenie nemá priamy účinok, ale možno ho použiť v pravidlách smerovania a DNS pomocou položky pravidla `clash_mode`.
+
+#### access_control_allow_origin
+
+Povolené zdroje CORS, ak je prázdne, použije sa `*`.
+
+Ak chcete pristupovať ku Clash API v súkromnej sieti z verejného webu, musíte ho explicitne uviesť v `access_control_allow_origin` namiesto použitia `*`.
+
+#### access_control_allow_private_network
+
+Povolí prístup zo súkromnej siete.
+
+Ak chcete pristupovať ku Clash API v súkromnej sieti z verejného webu, musí byť zapnuté `access_control_allow_private_network`.
+
+#### store_mode
+
+<Callout type="error" title="Zastarané v sing-box 1.8.0">
+
+`store_mode` je v Clash API zastarané a predvolene zapnuté, ak je nastavené `cache_file.enabled`.
+
+</Callout>
+
+Ukladá režim Clash do súboru vyrovnávacej pamäte.
+
+#### store_selected
+
+<Callout type="error" title="Zastarané v sing-box 1.8.0">
+
+`store_selected` je v Clash API zastarané a predvolene zapnuté, ak je nastavené `cache_file.enabled`.
+
+</Callout>
+
+<Callout type="info">
+
+Cieľové odchádzajúce spojenia musia mať nastavený tag.
+
+</Callout>
+
+Ukladá vybrané odchádzajúce spojenie pre odchádzajúce spojenie `Selector` do súboru vyrovnávacej pamäte.
+
+#### store_fakeip
+
+<Callout type="error" title="Zastarané v sing-box 1.8.0">
+
+`store_fakeip` je v Clash API zastarané a presunuté do `cache_file.store_fakeip`.
+
+</Callout>
+
+Ukladá fakeip do súboru vyrovnávacej pamäte.
+
+#### cache_file
+
+<Callout type="error" title="Zastarané v sing-box 1.8.0">
+
+`cache_file` je v Clash API zastarané a presunuté do `cache_file.enabled` a `cache_file.path`.
+
+</Callout>
+
+Cesta k súboru vyrovnávacej pamäte, ak je prázdna, použije sa `cache.db`.
+
+#### cache_id
+
+<Callout type="error" title="Zastarané v sing-box 1.8.0">
+
+`cache_id` je v Clash API zastarané a presunuté do `cache_file.cache_id`.
+
+</Callout>
+
+Identifikátor v súbore vyrovnávacej pamäte.
+
+Ak nie je prázdny, údaje určené konfiguráciou budú používať samostatné úložisko s týmto kľúčom.

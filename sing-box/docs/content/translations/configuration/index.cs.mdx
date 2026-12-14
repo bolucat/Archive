@@ -1,0 +1,62 @@
+---
+title: Úvod
+---
+
+sing-box používá pro konfigurační soubory formát JSON.
+### Struktura [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {},
+  "dns": {},
+  "ntp": {},
+  "certificate": {},
+  "certificate_providers": [],
+  "http_clients": [],
+  "network_namespaces": [],
+  "endpoints": [],
+  "inbounds": [],
+  "outbounds": [],
+  "route": {},
+  "services": [],
+  "experimental": {}
+}
+```
+
+### Pole [#fields]
+
+| Klíč | Formát |
+|---|---|
+| `$schema` | [JSON Schema](/configuration/schema/) |
+| `log` | [Protokol](/configuration/log/) |
+| `dns` | [DNS](/configuration/dns/) |
+| `ntp` | [NTP](/configuration/ntp/) |
+| `certificate` | [Certifikát](/configuration/certificate/) |
+| `certificate_providers` | [Poskytovatel certifikátů](/configuration/shared/certificate-provider/) |
+| `http_clients` | [Klient HTTP](/configuration/shared/http-client/) |
+| `network_namespaces` | [Síťový jmenný prostor](/configuration/network-namespace/) |
+| `endpoints` | [Koncový bod](/configuration/endpoint/) |
+| `inbounds` | [Příchozí](/configuration/inbound/) |
+| `outbounds` | [Odchozí](/configuration/outbound/) |
+| `route` | [Směrování](/configuration/route/) |
+| `services` | [Služba](/configuration/service/) |
+| `experimental` | [Experimentální](/configuration/experimental/) |
+
+### Kontrola [#check]
+
+```bash
+sing-box check
+```
+
+### Formátování [#format]
+
+```bash
+sing-box format -w -c config.json -D config_directory
+```
+
+### Sloučení [#merge]
+
+```bash
+sing-box merge output.json -c config.json -D config_directory
+```

@@ -1,0 +1,35 @@
+---
+title: Log
+---
+
+### Struktur
+
+```json
+{
+  "log": {
+    "disabled": false,
+    "level": "info",
+    "output": "box.log",
+    "timestamp": true
+  }
+}
+
+```
+
+### Field
+
+#### disabled
+
+Menonaktifkan logging, tidak ada keluaran setelah dimulai.
+
+#### level
+
+Level log. Salah satu dari: `trace` `debug` `info` `warn` `error` `fatal` `panic`.
+
+#### output
+
+Jalur berkas keluaran. Log tidak akan ditulis ke konsol setelah diaktifkan.
+
+#### timestamp
+
+Menambahkan waktu pada setiap baris.

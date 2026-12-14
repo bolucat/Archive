@@ -1,0 +1,63 @@
+---
+title: VLESS
+---
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-in",
+
+  ... // Πεδία Listen
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "flow": ""
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Πεδία Listen [#listen-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Listen](/configuration/shared/listen/).
+
+### Πεδία [#fields]
+
+#### users
+
+**Υποχρεωτικό**
+
+Χρήστες VLESS.
+
+#### users.uuid
+
+**Υποχρεωτικό**
+
+Αναγνωριστικό χρήστη VLESS.
+
+#### users.flow
+
+Υποπρωτόκολλο VLESS.
+
+Διαθέσιμες τιμές:
+
+* `xtls-rprx-vision`
+
+#### tls
+
+Ρυθμίσεις TLS, δείτε το [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Για λεπτομέρειες, ανατρέξτε στην [Πολυπλεξία](/configuration/shared/multiplex/#inbound).
+
+#### transport
+
+Διαμόρφωση V2Ray Transport, δείτε το [V2Ray Transport](/configuration/shared/v2ray-transport/).

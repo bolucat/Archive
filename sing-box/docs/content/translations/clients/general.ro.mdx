@@ -1,0 +1,61 @@
+---
+title: General
+---
+
+Descrie și explică funcțiile implementate în mod unitar de clienții grafici sing-box.
+
+### Profil
+
+Profilul descrie un fișier de configurare sing-box și starea acestuia.
+
+#### Local
+
+* Profilul local reprezintă o configurare sing-box locală cu stare minimă
+* Clientul grafic trebuie să ofere un editor pentru modificarea conținutului configurării
+
+#### iCloud (pe iOS și macOS)
+
+* Profilul iCloud reprezintă o configurare sing-box la distanță, cu iCloud ca sursă de actualizare
+* Fișierul de configurare este stocat în dosarul sing-box din iCloud
+* Clientul grafic trebuie să ofere un editor pentru modificarea conținutului configurării
+
+#### La distanță
+
+* Profilul la distanță reprezintă o configurare sing-box la distanță, cu un URL ca sursă de actualizare.
+* Clientul grafic ar trebui să ofere un vizualizator pentru conținutul configurării
+* Clientul grafic trebuie să implementeze actualizarea automată a profilului (intervalul implicit este de 60 de minute) și autorizarea
+  HTTP Basic.
+
+Totodată, clientul grafic trebuie să permită importarea profilurilor la distanță
+printr-o schemă URL specifică. URL-ul este definit astfel:
+
+```
+sing-box://import-remote-profile?url=urlEncodedURL#urlEncodedName
+```
+
+### Tablou de bord
+
+Cât timp serviciul sing-box rulează, clientul grafic ar trebui să ofere o interfață de tablou de bord pentru gestionarea serviciului.
+
+#### Stare
+
+Tabloul de bord ar trebui să afișeze informații de stare precum memoria, conexiunile și traficul.
+
+#### Mod
+
+Tabloul de bord ar trebui să ofere un selector de mod pentru comutare atunci când configurarea folosește cel puțin două valori `clash_mode`.
+
+#### Grupuri
+
+Când configurarea include ieșiri de grup (mai exact, Selector sau URLTest),
+tabloul de bord ar trebui să ofere un selector de grup pentru afișarea stării sau comutare.
+
+### Diverse
+
+#### Nucleu
+
+Clienții grafici ar trebui să ofere o secțiune Nucleu:
+
+* Afișarea versiunii curente sing-box
+* Un buton pentru curățarea directorului de lucru
+* Un comutator pentru limitatorul de memorie

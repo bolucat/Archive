@@ -1,0 +1,219 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2 é um protocolo simples, de origem chinesa, baseado em QUIC.
+Seu grande diferencial é o Brutal, um algoritmo de controle de congestionamento que
+tenta atingir uma largura de banda definida pelo usuário mesmo com perda de pacotes.
+
+<Callout type="warn">
+
+Embora o GFW raramente bloqueie proxies baseados em UDP, esses protocolos na verdade têm características muito mais óbvias do que proxies baseados em TCP.
+
+</Callout>
+
+| Especificação                                                             | Resiste à detecção passiva | Resiste a sondagens ativas |
+|---------------------------------------------------------------------------|----------------------------|----------------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️          | ✅      |
+
+## Gerador de senhas [#password-generator]
+
+<PasswordGenerator />
+
+## Diferença em relação ao Hysteria oficial [#difference-from-official-hysteria]
+
+O programa oficial suporta um método de autenticação chamado **userpass**,
+que basicamente usa uma combinação `<username>:<password>` como senha real,
+enquanto o sing-box não fornece esse alias.
+Para usar o sing-box com o programa oficial, você precisa informar essa combinação como senha real.
+
+## Exemplo de servidor [#server-example]
+
+<Callout type="info">
+
+Substitua os valores de `up_mbps` e `down_mbps` pela largura de banda real do seu servidor.
+
+</Callout>
+
+<Tabs items={["Com certificado local", "Com ACME", "Com ACME e API da Cloudflare"]}>
+<Tab value="Com certificado local">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Com ACME">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Com ACME e API da Cloudflare">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Exemplo de cliente [#client-example]
+
+<Callout type="info">
+
+Substitua os valores de `up_mbps` e `down_mbps` pela largura de banda real do seu cliente.
+
+</Callout>
+
+<Tabs items={["Com certificado válido", "Com certificado autoassinado", "Ignorar verificação de certificado"]}>
+<Tab value="Com certificado válido">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Com certificado autoassinado">
+
+<Callout type="info" title="Dica">
+
+Use o comando `sing-box merge` para mesclar a configuração e o certificado em um único arquivo.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Ignorar verificação de certificado">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

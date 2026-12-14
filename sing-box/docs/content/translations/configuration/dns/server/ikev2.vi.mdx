@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="Kể từ sing-box 1.15.0" />
+
+### Cấu trúc
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Các trường
+
+#### endpoint
+
+**Bắt buộc**
+
+Tag của [Điểm cuối máy khách IKEv2](/configuration/endpoint/ikev2-client/).
+
+Mỗi điểm cuối máy khách chỉ có thể được một máy chủ DNS IKEv2 sử dụng.
+
+Truy vấn DNS được gửi qua điểm cuối đến các máy chủ DNS do máy chủ IKEv2 đẩy xuống. Các truy vấn thuộc các tên miền split DNS được đẩy xuống ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) luôn sử dụng chúng.
+
+Các cài đặt DNS được đẩy xuống không được cài vào hệ điều hành.
+
+#### accept_default_resolvers
+
+Sử dụng các máy chủ DNS được đẩy xuống làm bộ phân giải mặc định khi không có tên miền split DNS nào được đẩy xuống.
+
+Ngược lại, các truy vấn nằm ngoài các tên miền split DNS được đẩy xuống sẽ trả về `NXDOMAIN`.
+
+#### accept_search_domain
+
+Khi bật, các tên miền split DNS được đẩy xuống cũng được dùng làm tên miền tìm kiếm: các truy vấn một nhãn (ví dụ `intranet`) sẽ được thử lại với từng tên miền cho đến khi phân giải được.
+
+Nếu mọi lần mở rộng đều trả về `NXDOMAIN`, truy vấn một nhãn ban đầu sẽ tuân theo hành vi bộ phân giải mặc định thông thường.
+
+### Ví dụ
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

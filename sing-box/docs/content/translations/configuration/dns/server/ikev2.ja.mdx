@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="sing-box 1.15.0以降" />
+
+### 構造
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### フィールド
+
+#### endpoint
+
+**必須**
+
+[IKEv2クライアントエンドポイント](/configuration/endpoint/ikev2-client/)のタグ。
+
+各クライアントエンドポイントを使用できるIKEv2 DNSサーバは1つだけです。
+
+DNSクエリは、エンドポイントを経由してIKEv2サーバからプッシュされたDNSサーバに送信されます。プッシュされたスプリットDNSドメイン（[RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)）配下のクエリには、常にこれらのDNSサーバが使用されます。
+
+プッシュされたDNS設定はオペレーティングシステムにはインストールされません。
+
+#### accept_default_resolvers
+
+スプリットDNSドメインがプッシュされていない場合に、プッシュされたDNSサーバをデフォルトのリゾルバとして使用します。
+
+それ以外の場合、プッシュされたスプリットDNSドメイン以外のクエリには`NXDOMAIN`が返されます。
+
+#### accept_search_domain
+
+有効にすると、プッシュされたスプリットDNSドメインが検索ドメインとしても使用されます。単一ラベルのクエリ（例: `intranet`）は、いずれかで解決されるまで各ドメインを付加して再試行されます。
+
+すべての展開結果が`NXDOMAIN`を返した場合、元の単一ラベルのクエリは通常のデフォルトリゾルバの動作に従います。
+
+### 例
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

@@ -33,12 +33,77 @@ export function snapshot(){
  }
  return pendingSnapshot
 }
+async function readTransferSnapshot(fresh?:boolean) {
+ // Never project a sample which started before a confirmed mutation or page entry.
+ if(fresh)await pendingSnapshot?.catch(()=>{})
+ return snapshot()
+}
 const size=(bytes:number)=>bytes>=1073741824?(bytes/1073741824).toFixed(2)+' GB':bytes>=1048576?(bytes/1048576).toFixed(2)+' MB':bytes>=1024?(bytes/1024).toFixed(2)+' KB':bytes+' B'
-const rates=new Map<string,{time:number;offset:number;speed:number}>()
-function measuredRate(id:string,offset:number,running:boolean){const now=performance.now(),previous=rates.get(id);if(!running){rates.delete(id);return 0}if(previous&&now-previous.time<200)return previous.speed;const speed=previous?Math.max(0,(offset-previous.offset)*1000/(now-previous.time)):0;if(rates.size>=10000)rates.clear();rates.set(id,{time:now,offset,speed});return speed}
-export function downloadRow(task:DownloadRecord):IStateDownFile{
- const name=task.destination.split(/[\\/]/).at(-1)??task.fileId,done=task.status==='completed',running=task.status==='running'||task.status==='committing',percent=done?100:task.size?Math.min(100,task.offset/task.size*100):0,speed=measuredRate('download:'+task.id,task.offset,running)
- return{DownID:task.id,Info:{GID:task.id,user_id:task.accountId,DownSavePath:task.destination.replace(/[/\\][^/\\]+$/,''),ariaRemote:false,file_id:task.fileId,drive_id:task.sourceId,name,size:task.size,sizestr:size(task.size),icon:task.isDirectory?'iconfile-folder':'iconfile-file',isDir:task.isDirectory===true,encType:'',sha1:'',crc64:'',localFilePath:task.destination},Down:{DownState:done?'已完成':task.status==='failed'?'下载失败':running?'下载中':task.status==='queued'?'等待中':'已暂停',DownTime:0,DownSize:task.offset,DownSpeed:speed,DownSpeedStr:running?size(Math.round(speed))+'/s':'',DownProcess:percent,IsStop:!running,IsDowning:running,IsCompleted:done,IsFailed:task.status==='failed',FailedCode:task.status==='failed'?1:0,FailedMessage:task.errorCode||'',AutoTry:0,DownUrl:''}}
+type RateSample = { time: number; offset: number; speed: number }
+const rates = new Map<string, RateSample>()
+function measuredRate(id:string,offset:number,running:boolean,samples=rates){const now=performance.now(),previous=samples.get(id);if(!running){samples.delete(id);return 0}if(previous&&now-previous.time<200)return previous.speed;const speed=previous?Math.max(0,(offset-previous.offset)*1000/(now-previous.time)):0;if(samples.size>=10000)samples.clear();samples.set(id,{time:now,offset,speed});return speed}
+function downloadInfo(task: DownloadRecord): IStateDownFile['Info'] {
+ const name=task.destination.split(/[\\/]/).at(-1)??task.fileId
+ return {GID:task.id,user_id:task.accountId,DownSavePath:task.destination.replace(/[/\\][^/\\]+$/,''),ariaRemote:false,file_id:task.fileId,drive_id:task.sourceId,name,size:task.size,sizestr:size(task.size),icon:task.isDirectory?'iconfile-folder':'iconfile-file',isDir:task.isDirectory===true,encType:'',sha1:'',crc64:'',localFilePath:task.destination}
+}
+const isRunningDownload = (task: DownloadRecord) => task.status === 'running' || task.status === 'committing'
+function downloadProgress(task: DownloadRecord, speed: number): IStateDownFile['Down'] {
+ const done=task.status==='completed',running=isRunningDownload(task),percent=done?100:task.size?Math.min(100,task.offset/task.size*100):0
+ return {DownState:done?'已完成':task.status==='failed'?'下载失败':running?'下载中':task.status==='queued'?'等待中':'已暂停',DownTime:0,DownSize:task.offset,DownSpeed:speed,DownSpeedStr:running?size(Math.round(speed))+'/s':'',DownProcess:percent,IsStop:!running,IsDowning:running,IsCompleted:done,IsFailed:task.status==='failed',FailedCode:task.status==='failed'?1:0,FailedMessage:task.errorCode||'',AutoTry:0,DownUrl:''}
+}
+export function downloadRow(task: DownloadRecord): IStateDownFile {
+ return { DownID: task.id, Info: downloadInfo(task), Down: downloadProgress(task, measuredRate('download:' + task.id, task.offset, isRunningDownload(task))) }
+}
+
+function createDownloadingController(): DownloadingTaskController {
+ type Projection = { task: DownloadRecord; row: IStateDownFile }
+ const samples = new Map<string, RateSample>()
+ let previous = new Map<string, Projection>()
+ let rows: IStateDownFile[] = []
+ let lastDownloads: DownloadRecord[] | undefined
+ let hasRunning = false
+
+ return {
+  async read(fresh) {
+   // A read already in flight may have sampled the queue before a command or page entry.
+   const { downloads } = await readTransferSnapshot(fresh)
+   if (downloads === lastDownloads && !hasRunning) return rows
+   const next = new Map<string, Projection>()
+   const nextRows: IStateDownFile[] = []
+   hasRunning = false
+   for (const task of downloads) {
+    if (task.status === 'completed' || task.status === 'cancelled') continue
+    const prior = previous.get(task.id)
+    const before = prior?.task
+    const lastRow = prior?.row
+    const running = isRunningDownload(task)
+    hasRunning ||= running
+    const speed = running || (before && isRunningDownload(before))
+     ? measuredRate(task.id, task.offset, running, samples)
+     : 0
+    const sameInfo = before && before.destination === task.destination && before.fileId === task.fileId
+     && before.sourceId === task.sourceId && before.accountId === task.accountId
+     && before.size === task.size && before.isDirectory === task.isDirectory
+    const sameProgress = before && before.size === task.size && before.offset === task.offset
+     && before.status === task.status && before.errorCode === task.errorCode && lastRow?.Down.DownSpeed === speed
+    const row = lastRow && sameInfo && sameProgress ? lastRow : {
+     DownID: task.id,
+     Info: lastRow && sameInfo ? lastRow.Info : downloadInfo(task),
+     Down: lastRow && sameProgress ? lastRow.Down : downloadProgress(task, speed)
+    }
+    next.set(task.id, prior && prior.row === row ? prior : { task, row })
+    nextRows.push(row)
+   }
+   for (const id of samples.keys()) {
+    if (!next.has(id)) samples.delete(id)
+   }
+   previous = next
+   lastDownloads = downloads
+   if (nextRows.length !== rows.length || nextRows.some((row, i) => row !== rows[i])) rows = nextRows
+   return rows
+  },
+  command: (command, ids, all) => nativeCall('transfer_command', { command, ids, all })
+ }
 }
 export interface NativeTransferControllers{downloading:DownloadingTaskController;downed:DownedTaskController;uploading:UploadTaskController;uploaded:UploadedTaskController;accounts:Array<{user_id:string;name:string}>}
 const key:InjectionKey<NativeTransferControllers>=Symbol('native-transfer-controllers')
@@ -49,10 +114,10 @@ function uploadRow(job:UploadRecord,groupId:number,progress=job.size?job.offset/
 function uploadedGroup(root:UploadRecord,children:UploadRecord[]):IStateUploadTask{return{TaskID:root.groupId,TaskName:root.name,TaskFileID:root.fileId,user_id:root.accountId,parent_file_id:root.parentId,drive_id:root.accountId,check_name_mode:'',isDir:root.isDirectory,encType:'',localFilePath:root.source,Children:children.map(job=>({TaskID:job.groupId,UploadID:job.taskId,partPath:job.name,name:job.name,size:job.size,sizeStr:size(job.size),mtime:job.mtime,isDir:job.isDirectory,IsRoot:job.taskId===root.groupId,uploaded_is_rapid:job.rapid,uploaded_file_id:job.fileId})),ChildTotalCount:children.length,ChildFinishCount:children.length,ChildTotalSize:children.reduce((sum,job)=>sum+job.size,0),ChildFinishSize:children.reduce((sum,job)=>sum+job.size,0)}}
 export function createNativeTransferControllers():NativeTransferControllers{return{
  get accounts(){return useFileSourcesStore().accounts.map(account=>({user_id:account.id,name:account.name}))},
- uploading:{async read(taskId){const groups=uploadGroups((await snapshot()).uploads??[]);if(taskId){const group=groups.find(group=>group.root.groupId===taskId);return{taskId,name:group?.root.name??'',rows:group?.children.map(job=>uploadRow(job,taskId))??[],count:group?.children.length??0}}const rows=groups.filter(group=>!group.complete).map(({root,children})=>{const total=children.reduce((sum,job)=>sum+job.size,0),offset=children.reduce((sum,job)=>sum+job.offset,0),state=children.some(job=>job.status==='failed')?'failed':children.some(job=>job.status==='running')?'running':children.some(job=>job.status==='queued')?'queued':'paused';return uploadRow({...root,size:total,offset,status:state},root.groupId)});return{taskId:0,name:'',rows,count:rows.length}},command:(command,taskId,ids,all)=>nativeCall('transfer_upload_command',{command,taskId,ids,all})},
- uploaded:{async read(){const rows=uploadGroups((await snapshot()).uploads??[]).filter(group=>group.complete).map(({root,children})=>uploadedGroup(root,children));return{rows,count:rows.length}},async clear(ids,all){const groups=all?uploadGroups((await snapshot()).uploads??[]).filter(group=>group.complete).map(group=>group.root.groupId):ids;return groups.length?nativeCall('transfer_upload_command',{command:'clear',taskId:0,ids:groups,all:false}):true},open:(taskId,target)=>nativeCall('transfer_upload_open',{taskId,target})},
- downloading:{async read(){return (await snapshot()).downloads.filter(task=>!['completed','cancelled'].includes(task.status)).map(downloadRow)},command:(command,ids,all)=>nativeCall('transfer_command',{command,ids,all})},
- downed:{async read(){const rows=(await snapshot()).downloads.filter(task=>task.status==='completed').map(downloadRow);return{rows,count:rows.length}},remove:(id,removeFiles)=>nativeCall('transfer_remove_completed',{id,removeFiles}),open:(id,directory)=>nativeCall('transfer_open',{id,directory})}
+ uploading:{async read(taskId,fresh){const groups=uploadGroups((await readTransferSnapshot(fresh)).uploads??[]);if(taskId){const group=groups.find(group=>group.root.groupId===taskId);return{taskId,name:group?.root.name??'',rows:group?.children.map(job=>uploadRow(job,taskId))??[],count:group?.children.length??0}}const rows=groups.filter(group=>!group.complete).map(({root,children})=>{const total=children.reduce((sum,job)=>sum+job.size,0),offset=children.reduce((sum,job)=>sum+job.offset,0),state=children.some(job=>job.status==='failed')?'failed':children.some(job=>job.status==='running')?'running':children.some(job=>job.status==='queued')?'queued':'paused';return uploadRow({...root,size:total,offset,status:state},root.groupId)});return{taskId:0,name:'',rows,count:rows.length}},command:(command,taskId,ids,all)=>nativeCall('transfer_upload_command',{command,taskId,ids,all})},
+ uploaded:{async read(fresh){const rows=uploadGroups((await readTransferSnapshot(fresh)).uploads??[]).filter(group=>group.complete).map(({root,children})=>uploadedGroup(root,children));return{rows,count:rows.length}},async clear(ids,all){const groups=all?uploadGroups((await snapshot()).uploads??[]).filter(group=>group.complete).map(group=>group.root.groupId):ids;return groups.length?nativeCall('transfer_upload_command',{command:'clear',taskId:0,ids:groups,all:false}):true},open:(taskId,target)=>nativeCall('transfer_upload_open',{taskId,target})},
+ downloading:createDownloadingController(),
+ downed:{async read(fresh){const rows=(await readTransferSnapshot(fresh)).downloads.filter(task=>task.status==='completed').map(downloadRow);return{rows,count:rows.length}},remove:(id,removeFiles)=>nativeCall('transfer_remove_completed',{id,removeFiles}),open:(id,directory)=>nativeCall('transfer_open',{id,directory})}
 }}
 export function createNativeTransferExecutor():TransferEntryExecutor{return{async submit(intent,check){
  check();const identity=JSON.stringify(intent.account),validate=()=>{check();const current=useFileSourcesStore().accounts.find(a=>a.id===intent.account.id);if(JSON.stringify(current)!==identity)throw Error('传输来源账号已变化')};validate()

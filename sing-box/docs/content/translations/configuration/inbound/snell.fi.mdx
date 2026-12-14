@@ -1,0 +1,98 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // Listen-kentät
+
+  "version": 5,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "obfs_mode": ""
+}
+```
+
+### Version 6 rakenne [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // Listen-kentät
+
+  "version": 6,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "mode": ""
+}
+```
+
+### Listen-kentät [#listen-fields]
+
+Katso lisätietoja kohdasta [Listen-kentät](/configuration/shared/listen/).
+
+### Kentät [#fields]
+
+#### version
+
+**Pakollinen**
+
+Snell-protokollan versio, joko `5` tai `6`.
+
+Versio `5` tukee HTTP-hämäystä (`obfs_mode`); versio `6` korvaa sen
+liikenteen muokkauksella (`mode`) ja vaatii 12–255 tavun pituisen `psk`-avaimen.
+
+<Callout type="info">
+
+Koska emme tarkoituksella tue Snell v5:n QUIC-välityspalvelintilaa, v5:n siirtoprotokolla
+on käytännössä identtinen v4:n kanssa, joten erillistä v4-palvelinta tai v5-asiakasta ei tarjota.
+
+</Callout>
+
+#### psk
+
+**Pakollinen**
+
+Esijaettu avain.
+
+#### users
+
+Snell-käyttäjät.
+
+Kun kenttä on asetettu, palvelin toimii monen käyttäjän tilassa: kullakin merkinnällä on `name` (valinnainen, käytetään
+lokeissa) ja `userkey` (käyttäjän avain).
+
+#### obfs_mode
+
+**Vain versio 5**
+
+HTTP-hämäystila, joko `none` tai `http`.
+
+Oletuksena käytetään arvoa `none`.
+
+#### mode
+
+**Vain versio 6**
+
+Liikenteen muokkaustila, jokin arvoista `default`, `unshaped` tai `unsafe-raw`.
+
+Oletuksena käytetään arvoa `default`.

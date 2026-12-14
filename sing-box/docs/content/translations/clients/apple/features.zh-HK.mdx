@@ -1,0 +1,56 @@
+---
+title: 功能
+---
+
+#### UI 選項
+
+* 永遠開啟
+* 包括所有網絡（代理區域網絡及流動網絡服務的流量）
+* （Apple tvOS）從 iPhone/iPad 匯入設定檔
+
+#### 服務
+
+SFI/SFM/SFT 讓你透過 NetworkExtension 以 Application Extension 或 System Extension 執行 sing-box。
+
+#### TUN
+
+SFI/SFM/SFT 透過 NetworkExtension 提供非特權的 TUN 實現。
+
+| TUN 入站選項                  | 可用              | 備註              |
+|-------------------------------|-------------------|-------------------|
+| `interface_name`              | ❌ | 由 Darwin 管理    |
+| `inet4_address`               | ✅  | /                 |
+| `inet6_address`               | ✅  | /                 |
+| `mtu`                         | ✅  | /                 |
+| `gso`                         | ❌  | 未實現            |
+| `auto_route`                  | ✅  | /                 |
+| `strict_route`                | ❌ | 未實現            |
+| `inet4_route_address`         | ✅  | /                 |
+| `inet6_route_address`         | ✅  | /                 |
+| `inet4_route_exclude_address` | ✅  | /                 |
+| `inet6_route_exclude_address` | ✅  | /                 |
+| `stack`                       | ✅  | /                 |
+| `include_interface`           | ❌ | 未實現            |
+| `exclude_interface`           | ❌ | 未實現            |
+| `include_uid`                 | ❌ | 未實現            |
+| `exclude_uid`                 | ❌ | 未實現            |
+| `include_android_user`        | ❌ | 未實現            |
+| `include_package`             | ❌ | 未實現            |
+| `exclude_package`             | ❌ | 未實現            |
+| `platform`                    | ✅  | /                 |
+
+| 路由/DNS 規則選項     | 可用             | 備註                  |
+|-----------------------|------------------|-----------------------|
+| `process_name`        | ⚠️ | 只有 macOS 獨立版本及 iOS 越獄版本支援 |
+| `process_path`        | ⚠️ | 只有 macOS 獨立版本及 iOS 越獄版本支援 |
+| `process_path_regex`  | ⚠️ | 只有 macOS 獨立版本及 iOS 越獄版本支援 |
+| `package_name`        | ❌ | /                     |
+| `package_name_regex`  | ❌ | /                     |
+| `user`                | ⚠️ | 只有 macOS 獨立版本及 iOS 越獄版本支援 |
+| `user_id`             | ⚠️ | 只有 macOS 獨立版本及 iOS 越獄版本支援 |
+| `wifi_ssid`           | ⚠️ | 只有 iOS 支援           |
+| `wifi_bssid`          | ⚠️ | 只有 iOS 支援           |
+
+### 雜項
+
+* 崩潰日誌位於「設定」->「檢視服務日誌」

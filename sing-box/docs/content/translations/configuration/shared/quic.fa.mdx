@@ -1,0 +1,30 @@
+---
+title: فیلدهای QUIC
+---
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+### ساختار [#structure]
+
+```json
+{
+  "initial_packet_size": 0,
+  "disable_path_mtu_discovery": false,
+
+  ... // فیلدهای HTTP2
+}
+```
+
+### فیلدها [#fields]
+
+#### initial_packet_size
+
+اندازهٔ بستهٔ اولیهٔ QUIC.
+
+#### disable_path_mtu_discovery
+
+غیرفعال کردن کشف path MTU در QUIC.
+
+### فیلدهای HTTP2 [#http2-fields]
+
+برای جزئیات، [فیلدهای HTTP2](/configuration/shared/http2/) را ببینید.

@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+DERP hizmeti, [derper](https://pkg.go.dev/tailscale.com/cmd/derper) benzeri bir Tailscale DERP sunucusudur.
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // Listen alanları
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### Listen alanları [#listen-fields]
+
+Ayrıntılar için [Listen alanları](/configuration/shared/listen/) bölümüne bakın.
+
+### Alanlar [#fields]
+
+#### tls
+
+TLS yapılandırması; [TLS](/configuration/shared/tls/#inbound) bölümüne bakın.
+
+#### config_path
+
+**Zorunlu**
+
+Derper yapılandırma dosyası yolu.
+
+Örnek: `derper.key`
+
+#### verify_client_endpoint
+
+İstemcileri doğrulamak için Tailscale uç noktası etiketleri.
+
+#### verify_client_url
+
+İstemcileri doğrulamak için URL.
+
+Nesne biçimi:
+
+```json
+{
+  "url": "",
+
+  ... // HTTP İstemcisi Alanları
+}
+```
+
+Dizi değerini `__URL__` dizesine ayarlamak şunu yapılandırmakla eşdeğerdir:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="sing-box 1.15.0 sürümünden itibaren" />
+
+İstemcileri doğrulamak için Tailcat gelen bağlantı etiketleri.
+
+#### verify_client_key
+
+<Callout type="info" title="sing-box 1.15.0 sürümünden itibaren" />
+
+İstemcileri doğrulamak için Tailcat genel anahtarları.
+
+#### home
+
+Kök yolda ne sunulacağı. Boş bırakılabilir (varsayılan, varsayılan ana sayfa için), boş bir sayfa için `blank` veya yönlendirilecek bir URL olabilir.
+
+#### mesh_with
+
+Diğer DERP sunucularıyla ağ örgüsü kurar.
+
+Nesne biçimi:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // Dial alanları
+}
+```
+
+Nesne alanları:
+
+- `server`: **Zorunlu** DERP sunucusu adresi.
+- `server_port`: **Zorunlu** DERP sunucusu bağlantı noktası.
+- `host`: Özel DERP ana bilgisayar adı.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `Dial alanları`: [Dial alanları](/configuration/shared/dial/)
+
+#### mesh_psk
+
+DERP ağı için önceden paylaşılan anahtar.
+
+#### mesh_psk_file
+
+DERP ağı için önceden paylaşılan anahtar dosyası.
+
+#### stun
+
+STUN sunucusu dinleme seçenekleri.
+
+Nesne biçimi:
+
+```json
+{
+  "enabled": true,
+  
+  ... // Listen alanları
+}
+```
+
+Nesne alanları:
+
+- `enabled`: **Zorunlu** STUN sunucusunu etkinleştirir.
+- `listen`: **Zorunlu** STUN sunucusu dinleme adresi; varsayılan olarak `::`.
+- `listen_port`: **Zorunlu** STUN sunucusu dinleme bağlantı noktası; varsayılan olarak `3478`.
+- `diğer Listen alanları`: [Listen alanları](/configuration/shared/listen/)
+
+`stun` değerini `__PORT__` sayısına ayarlamak şunu yapılandırmakla eşdeğerdir:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

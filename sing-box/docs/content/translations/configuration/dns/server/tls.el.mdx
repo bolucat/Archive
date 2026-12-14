@@ -1,0 +1,56 @@
+---
+title: DNS over TLS (DoT)
+---
+
+### Δομή [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 853,
+        
+        "tls": {},
+        
+        // Πεδία Dial
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Διαφορά από τον παλαιού τύπου διακομιστή TLS">
+
+* Ο παλιός διακομιστής χρησιμοποιεί από προεπιλογή το προεπιλεγμένο outbound, εκτός αν οριστεί detour· ο νέος χρησιμοποιεί dialer όπως ένα outbound, που ισοδυναμεί από προεπιλογή με τη χρήση ενός κενού outbound direct.
+* Ο παλιός διακομιστής χρησιμοποιεί τα `address_resolver` και `address_strategy` για την επίλυση του ονόματος τομέα του διακομιστή· ο νέος χρησιμοποιεί αντ’ αυτού τα `domain_resolver` και `domain_strategy` στα [Πεδία Dial](/configuration/shared/dial/).
+
+</Callout>
+
+### Πεδία [#fields]
+
+#### server
+
+**Υποχρεωτικό**
+
+Η διεύθυνση του διακομιστή DNS.
+
+Αν χρησιμοποιείται όνομα τομέα, πρέπει να οριστεί και το `domain_resolver` για την επίλυση της διεύθυνσης IP.
+
+#### server_port
+
+Η θύρα του διακομιστή DNS.
+
+Από προεπιλογή χρησιμοποιείται `853`.
+
+#### tls
+
+Ρυθμίσεις TLS, δείτε το [TLS](/configuration/shared/tls/#outbound).
+
+### Πεδία Dial [#dial-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Dial](/configuration/shared/dial/).

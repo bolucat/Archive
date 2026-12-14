@@ -1,0 +1,86 @@
+---
+title: VLESS
+---
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "flow": "xtls-rprx-vision",
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "multiplex": {},
+  "transport": {},
+
+  ... // ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### server
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಸರ್ವರ್ ವಿಳಾಸ.
+
+#### server_port
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಸರ್ವರ್ ಪೋರ್ಟ್.
+
+#### uuid
+
+**ಅಗತ್ಯವಿದೆ**
+
+VLESS ಬಳಕೆದಾರ ID.
+
+#### flow
+
+VLESS ಉಪ-ಪ್ರೋಟೋಕಾಲ್.
+
+ಲಭ್ಯವಿರುವ ಮೌಲ್ಯಗಳು:
+
+* `xtls-rprx-vision`
+
+#### network
+
+ಸಕ್ರಿಯಗೊಳಿಸಿದ ನೆಟ್‌ವರ್ಕ್.
+
+`tcp` ಅಥವಾ `udp` ಗಳಲ್ಲಿ ಒಂದು.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ ಎರಡನ್ನೂ ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.
+
+#### tls
+
+TLS ಕಾನ್ಫಿಗರೇಶನ್, [TLS](/configuration/shared/tls/#outbound) ನೋಡಿ.
+
+#### packet_encoding
+
+UDP ಪ್ಯಾಕೆಟ್ ಎನ್‌ಕೋಡಿಂಗ್, ಡೀಫಾಲ್ಟ್ ಆಗಿ xudp ಬಳಸಲಾಗುತ್ತದೆ.
+
+| ಎನ್‌ಕೋಡಿಂಗ್ | ವಿವರಣೆ |
+|---|---|
+| (ಯಾವುದೂ ಇಲ್ಲ) | ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ |
+| packetaddr | v2ray 5+ ಬೆಂಬಲಿಸುತ್ತದೆ |
+| xudp | xray ಬೆಂಬಲಿಸುತ್ತದೆ |
+
+#### multiplex
+
+ವಿವರಗಳಿಗಾಗಿ [ಮಲ್ಟಿಪ್ಲೆಕ್ಸ್](/configuration/shared/multiplex/#outbound) ನೋಡಿ.
+
+#### transport
+
+V2Ray ಟ್ರಾನ್ಸ್‌ಪೋರ್ಟ್ ಕಾನ್ಫಿಗರೇಶನ್, [V2Ray ಟ್ರಾನ್ಸ್‌ಪೋರ್ಟ್](/configuration/shared/v2ray-transport/) ನೋಡಿ.
+
+### ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು [#dial-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/) ನೋಡಿ.

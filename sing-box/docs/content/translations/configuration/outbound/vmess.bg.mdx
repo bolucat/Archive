@@ -1,0 +1,111 @@
+---
+title: VMess
+---
+
+### Структура [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "security": "auto",
+  "alter_id": 0,
+  "global_padding": false,
+  "authenticated_length": true,
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "transport": {},
+  "multiplex": {},
+
+  ... // Полета за свързване
+}
+```
+
+### Полета [#fields]
+
+#### server
+
+**Задължително**
+
+Адрес на сървъра.
+
+#### server_port
+
+**Задължително**
+
+Порт на сървъра.
+
+#### uuid
+
+**Задължително**
+
+Идентификатор на потребител на VMess.
+
+#### security
+
+Методи за шифриране:
+
+* `auto`
+* `none`
+* `zero`
+* `aes-128-gcm`
+* `chacha20-poly1305`
+
+Наследени методи за шифриране:
+
+* `aes-128-ctr`
+
+#### alter_id
+
+| Alter ID | Описание |
+|---|---|
+| 0 | Използва протокола AEAD |
+| 1 | Използва наследения протокол |
+| > 1 | Неизползвано, същото като 1 |
+
+#### global_padding
+
+Параметър на протокола. Изразходва случаен трафик, ако е активирано (активирано по подразбиране във v2ray и не може да бъде деактивирано).
+
+#### authenticated_length
+
+Параметър на протокола. Активира шифрирането на блока за дължина.
+
+#### network
+
+Активирана мрежа.
+
+Една от `tcp` `udp`.
+
+По подразбиране са активирани и двете.
+
+#### tls
+
+TLS конфигурация, вижте [TLS](/configuration/shared/tls/#outbound).
+
+#### packet_encoding
+
+Кодиране на UDP пакети.
+
+| Кодиране | Описание |
+|---|---|
+| (няма) | Деактивирано |
+| packetaddr | Поддържа се от v2ray 5+ |
+| xudp | Поддържа се от xray |
+
+#### multiplex
+
+Вижте [Multiplex](/configuration/shared/multiplex/#outbound) за подробности.
+
+#### transport
+
+Конфигурация на V2Ray транспорт, вижте [V2Ray транспорт](/configuration/shared/v2ray-transport/).
+
+### Полета за свързване [#dial-fields]
+
+Вижте [Полета за свързване](/configuration/shared/dial/) за подробности.

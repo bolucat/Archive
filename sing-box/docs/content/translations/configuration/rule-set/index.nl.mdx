@@ -1,0 +1,181 @@
+---
+title: Regelset
+---
+
+<Callout type="info" title="Wijzigingen in sing-box 1.14.0">
+
+- ➕ [http_client](#http_client)
+- ⏳ [download_detour](#download_detour)
+- ⚠️ [tag](#tag)
+- ➕ [initial_path](#initial_path)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.10.0">
+
+➕ `type: inline`
+
+</Callout>
+
+### Structuur [#structure]
+
+<Tabs items={["Inline", "Lokaal bestand", "Extern bestand"]}>
+<Tab value="Inline">
+
+```json
+{
+  "type": "inline", // optioneel
+  "tag": "",
+  "rules": []
+}
+```
+
+</Tab>
+<Tab value="Lokaal bestand">
+
+```json
+{
+  "type": "local",
+  "tag": "", // of []
+  "format": "source", // of binary
+  "path": ""
+}
+```
+
+</Tab>
+<Tab value="Extern bestand">
+
+<Callout type="info">
+
+Externe regelsets worden gecachet als `experimental.cache_file.enabled` is ingeschakeld.
+
+</Callout>
+
+```json
+{
+  "type": "remote",
+  "tag": "", // of []
+  "format": "source", // of binary
+  "url": "",
+  "initial_path": "",
+  "http_client": "", // of {}
+  "update_interval": "",
+
+  // Verouderd
+
+  "download_detour": ""
+}
+```
+
+</Tab>
+</Tabs>
+
+### Velden [#fields]
+
+#### type
+
+**Vereist**
+
+Type regelset, `local` of `remote`.
+
+#### tag
+
+**Vereist**
+
+Tag van de regelset.
+
+<Callout type="info" title="Sinds sing-box 1.14.0">
+
+`tag` accepteert ook een lijst met tags om meerdere regelsets tegelijk te definiëren die de overige opties delen.
+
+De tijdelijke aanduiding `{tag}` in `path`, `url` of `initial_path` wordt vervangen door elke tag
+en is vereist wanneer meerdere tags zijn ingesteld.
+
+Meerdere tags conflicteren met `type: inline`.
+
+</Callout>
+
+### Inline-velden [#inline-fields]
+
+#### rules
+
+**Vereist**
+
+Lijst van [Headless-regel](/configuration/rule-set/headless-rule/).
+
+### Lokale of externe velden [#local-or-remote-fields]
+
+#### format
+
+**Vereist**
+
+Indeling van het regelsetbestand, `source` of `binary`.
+
+Optioneel wanneer `path` of `url` de extensie `json` of `srs` gebruikt.
+
+### Lokale velden [#local-fields]
+
+#### path
+
+**Vereist**
+
+<Callout type="info">
+
+Het bestand wordt bij wijzigingen automatisch opnieuw geladen.
+
+</Callout>
+
+Bestandspad van de regelset.
+
+### Externe velden [#remote-fields]
+
+#### url
+
+**Vereist**
+
+Download-URL van de regelset.
+
+#### initial_path
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Bestandspad van de initiële regelsetinhoud.
+
+Wordt gebruikt bij het opstarten wanneer er geen gecachete regelset beschikbaar is.
+
+#### http_client
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+HTTP-client voor het downloaden van de regelset.
+
+Zie [HTTP-clientvelden](/configuration/shared/http-client/) voor details.
+
+Indien leeg wordt de standaard HTTP-client gebruikt: degene die wordt genoemd door
+[`default_http_client`](/configuration/route/#default_http_client), of het eerste
+`http_clients`-item op het hoogste niveau wanneer `default_http_client` leeg is.
+
+<Callout type="error" title="Impliciete standaard verouderd in sing-box 1.14.0">
+
+Wanneer noch `http_clients` noch `default_http_client` is geconfigureerd, wordt een impliciete HTTP-client
+gebruikt die verbinding maakt via de standaard outbound. Deze impliciete standaard is
+verouderd in sing-box 1.14.0 en wordt verwijderd in sing-box 1.16.0. Definieer in plaats daarvan
+`http_clients`.
+
+</Callout>
+
+#### update_interval
+
+Update-interval van de regelset.
+
+Indien leeg wordt `1d` gebruikt.
+
+#### download_detour
+
+<Callout type="error" title="Verouderd in sing-box 1.14.0">
+
+`download_detour` is verouderd in sing-box 1.14.0 en wordt verwijderd in sing-box 1.16.0, gebruik in plaats daarvan `http_client`.
+
+</Callout>
+
+Tag van de outbound om de regelset te downloaden.

@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### Структура [#structure]
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // Полета за свързване
+}
+```
+
+<Callout type="info">
+
+Вграденият Tor не е включен по подразбиране; вижте [Инсталиране](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Полета [#fields]
+
+#### executable_path
+
+Път до изпълнимия файл на Tor.
+
+Ако е зададено, вграденият Tor се игнорира.
+
+#### extra_args
+
+Списък с допълнителни аргументи, подавани на екземпляра на Tor при стартиране.
+
+#### data_directory
+
+**Препоръчително**
+
+Директория с данни на Tor.
+
+Всяко стартиране ще бъде много бавно, ако не е зададена.
+
+#### torrc
+
+Карта с опции за `torrc`.
+
+Вижте [tor(1)](https://linux.die.net/man/1/tor) за подробности.
+
+### Полета за свързване [#dial-fields]
+
+Вижте [Полета за свързване](/configuration/shared/dial/) за подробности.

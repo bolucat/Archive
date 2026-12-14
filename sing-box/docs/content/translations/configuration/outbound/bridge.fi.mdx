@@ -1,0 +1,79 @@
+---
+title: Bridge
+---
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+<Callout type="info">
+
+Edellyttää laajennettuja oikeuksia. Tuettu Linuxissa, macOS:ssä, Windowsissa, rootatussa Androidissa ja jailbreakatussa iOS:ssä.
+
+Graafiset asiakasohjelmat: macOS:ssä saatavilla vain erillisessä versiossa ja edellyttää
+Helper Service -palvelua; Androidissa edellyttää root-oikeuksia; iOS:ssä edellyttää jailbreakia.
+
+</Callout>
+
+`bridge` on `direct`-outboundin L3-vastine: se välittää L3-yhteydet
+(TCP, UDP ja ICMP) suoraan ulos verkkoliitännän kautta. Reititä L3-liikenne sille TUN-liitännästä
+tai muista L3-päätepisteistä `route`-toiminnolla
+[Esitäsmäytyksessä](/configuration/shared/pre-match/); L4-yhteydet hylätään.
+
+Liikenne koneen paikallisiin osoitteisiin (loopback tai sen
+verkkoliitännöille määritetyt osoitteet) hylätään.
+
+On suositeltavaa käyttää kenttää [`preferred_by`](/configuration/route/rule/#preferred_by)
+ehtona `route`-säännössä: se täsmää vain
+[esitäsmäytyksessä](/configuration/shared/pre-match/) ja sulkee pois paikalliset osoitteet, joita
+ei voi reitittää.
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### Kentät [#fields]
+
+#### interface
+
+Verkkoliitännän nimi, jonka kautta välitetty liikenne lähtee ulos.
+
+Oletuksena käytetään oletusliitäntää.
+
+#### bridge_name
+
+Sillan TUN-liitännän mukautettu nimietuliite; oletuksena käytetään arvoa `bridge`.
+
+Ei vaikuta Apple-alustoilla.
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+Tuettu vain Linuxissa.
+
+</Callout>
+
+Linuxin iproute2-taulukon indeksi.
+
+Oletuksena käytetään arvoa `2200` + instanssin indeksi.
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+Tuettu vain Linuxissa.
+
+</Callout>
+
+Linuxin iproute2-sääntöjen aloitusindeksi.
+
+Oletuksena käytetään arvoa `100`.

@@ -1,0 +1,48 @@
+---
+title: TProxy
+---
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасындағы өзгерістер">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info">
+
+Тек Linux жүйесінде қолдау көрсетіледі.
+
+</Callout>
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "tproxy",
+  "tag": "tproxy-in",
+
+  ... // Listen өрістері
+
+  "network": "udp",
+
+  ... // UDP NAT өрістері
+}
+```
+
+### Listen өрістері [#listen-fields]
+
+Толығырақ: [Listen өрістері](/configuration/shared/listen/).
+
+### Өрістер [#fields]
+
+#### network
+
+Тыңдау желісі: `tcp` немесе `udp`.
+
+Бос болса, екеуі де тыңдалады.
+
+### UDP NAT өрістері [#udp-nat-fields]
+
+Толығырақ: [UDP NAT өрістері](/configuration/shared/udp-nat/).

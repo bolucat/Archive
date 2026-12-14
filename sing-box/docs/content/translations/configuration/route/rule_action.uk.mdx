@@ -1,0 +1,350 @@
+---
+title: Дія правила
+---
+
+<Callout type="info" title="Зміни в sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.14.0">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.12.0">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## Завершальні дії [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // за замовчуванням
+  "outbound": "",
+ 
+  ... // Поля route-options
+}
+```
+
+`route` успадковує класичну поведінку правил: спрямовує підключення до вказаного вихідного.
+
+#### outbound
+
+**Обов’язково**
+
+Тег цільового вихідного.
+
+#### Поля route-options [#route-options-fields]
+
+Див. поля `route-options` нижче.
+
+### bypass
+
+<Callout type="info">
+
+Підтримується лише в Linux з увімкненим `auto_redirect`.
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // Поля route-options
+}
+```
+
+`bypass` спрямовує підключення auto redirect в обхід sing-box на рівні ядра на етапі попереднього зіставлення.
+
+Для підключень без auto redirect і вже встановлених підключень
+за вказаного `outbound` поведінка така сама, як у `route`;
+інакше правило пропускається.
+
+#### outbound
+
+Тег цільового вихідного.
+
+Якщо не вказано, правило зіставляється лише під час [попереднього зіставлення](/configuration/shared/pre-match/)
+від auto redirect і пропускається в інших випадках.
+
+#### Поля route-options [#route-options-fields-1]
+
+Див. поля `route-options` нижче.
+
+### reject
+
+<Callout type="info" title="Зміни в sing-box 1.13.0">
+
+Ехо-запити ICMP (ping) можна відхиляти (або відповідати на них безпосередньо) за допомогою дії `reject`.
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // за замовчуванням
+  "no_drop": false
+}
+```
+
+`reject` відхиляє підключення
+
+Вказаний метод використовується для відхилення підключень tun, якщо дію `sniff` ще не виконано.
+
+Підключення не через tun і вже встановлені підключення просто закриваються.
+
+#### method
+
+Для підключень TCP і UDP:
+
+- `default`: відповісти TCP RST для підключень TCP і ICMP port unreachable для пакетів UDP.
+- `drop`: відкидати пакети.
+
+Для ехо-запитів ICMP:
+
+- `default`: відповісти ICMP host unreachable.
+- `drop`: відкидати пакети.
+- `reply`: відповісти ехо-відповіддю ICMP.
+
+#### no_drop
+
+Якщо не увімкнено, після 50 спрацьовувань за 30 с `method` тимчасово перемикається на `drop`.
+
+Недоступно, якщо `method` має значення drop.
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+`hijack-dns` перехоплює DNS-запити й передає їх до DNS-модуля sing-box.
+
+## Незавершальні дії [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+`route-options` задає параметри маршрутизації.
+
+#### override_address
+
+Перевизначити адресу призначення підключення.
+
+#### override_port
+
+Перевизначити порт призначення підключення.
+
+#### network_strategy
+
+Докладніше див. у розділі [Поля підключення](/configuration/shared/dial/#network_strategy).
+
+Діє, лише якщо вихідне — direct і не задано `outbound.bind_interface`,
+`outbound.inet4_bind_address` і `outbound.inet6_bind_address`.
+
+#### fallback_delay
+
+Докладніше див. у розділі [Поля підключення](/configuration/shared/dial/#fallback_delay).
+
+#### udp_disable_domain_unmapping
+
+Якщо увімкнено, для UDP-запитів проксі, адресованих домену,
+у відповіді надсилається початкова адреса пакета замість зіставленого домену.
+
+Цей параметр потрібен для сумісності з клієнтами, які
+не підтримують отримання UDP-пакетів із доменними адресами, наприклад Surge.
+
+#### udp_connect
+
+Якщо увімкнено, UDP-підключення намагається підключитися (connect) до призначення замість прослуховування (listen).
+
+#### udp_timeout
+
+Тайм-аут для UDP-підключень.
+
+Значення, більше за тайм-аут UDP у вхідних, не діє.
+
+Стандартні значення для підключень із визначеним протоколом:
+
+| Тайм-аут | Протокол            |
+|---------|----------------------|
+| `10s`   | `dns`, `ntp`, `stun` |
+| `30s`   | `quic`, `dtls`       |
+
+Якщо протокол не визначено, за замовчуванням такі порти розпізнаються як протоколи:
+
+| Порт | Протокол |
+|------|----------|
+| 53   | `dns`    |
+| 123  | `ntp`    |
+| 443  | `quic`   |
+| 3478 | `stun`   |
+
+#### tls_fragment
+
+Фрагментувати рукостискання TLS для обходу брандмауерів.
+
+Ця функція призначена для обходу простих брандмауерів, що ґрунтуються на **зіставленні пакетів у відкритому вигляді**,
+і не повинна використовуватися для обходу справжньої цензури.
+
+Через низьку продуктивність спочатку спробуйте `tls_record_fragment` і застосовуйте функцію лише до імен серверів, про блокування яких відомо.
+
+У Linux, на платформах Apple і в Windows (потрібні права адміністратора)
+час очікування може визначатися автоматично. Інакше використовується
+очікування фіксованого часу, заданого `tls_fragment_fallback_delay`.
+
+Крім того, якщо фактичний час очікування менший за 20 мс, також використовується очікування фіксованого часу,
+оскільки ціль вважається локальною або розташованою за прозорим проксі.
+
+#### tls_fragment_fallback_delay
+
+Резервне значення, що використовується, коли під час сегментації TLS не вдається автоматично визначити час очікування.
+
+За замовчуванням використовується `500ms`.
+
+#### tls_record_fragment
+
+Фрагментувати рукостискання TLS на кілька записів TLS для обходу брандмауерів.
+
+#### tls_spoof
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+<Callout type="info">
+
+Підтримується лише в Linux, macOS і Windows; потрібні підвищені привілеї.
+
+</Callout>
+
+Вставляти перед справжнім підроблений TLS ClientHello з цим SNI,
+щоб обдурити проміжні пристрої з фільтрацією SNI, які пропускають певні імена хостів.
+
+Подробиці та потрібні привілеї див. в описі [`spoof`](/configuration/shared/tls/#spoof)
+вихідного TLS.
+
+#### tls_spoof_method
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Спосіб, у який справжній сервер відкидає підроблений сегмент. Повну таблицю
+допустимих значень і примітки щодо платформ див. в описі [`spoof_method`](/configuration/shared/tls/#spoof_method)
+вихідного TLS.
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+`sniff` виконує аналіз протоколу підключень.
+
+#### sniffer
+
+Увімкнені аналізатори.
+
+За замовчуванням увімкнено всі аналізатори.
+
+Доступні значення протоколів наведено в розділі [Аналіз протоколів](/configuration/route/sniff/)
+
+#### timeout
+
+Тайм-аут аналізу.
+
+За замовчуванням використовується `300ms`.
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+`resolve` розвʼязує домен призначення запиту в IP-адреси.
+
+#### server
+
+Тег DNS-сервера, що використовується замість вибору через маршрутизацію DNS.
+
+#### strategy
+
+Стратегія розвʼязання DNS, доступні значення: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+За замовчуванням використовується `dns.strategy`.
+
+#### disable_cache
+
+Вимкнути використання та збереження кешу для цього запиту.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Вимкнути оптимістичне кешування DNS для цього запиту.
+
+#### rewrite_ttl
+
+Перезаписувати TTL у відповідях DNS.
+
+#### timeout
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Перевизначити тайм-аут DNS-запиту для цього розвʼязання.
+
+Перевизначає `dns.timeout`.
+
+#### client_subnet
+
+За замовчуванням додавати до кожного запиту додатковий запис OPT `edns0-subnet` із вказаним IP-префіксом.
+
+Якщо значення є IP-адресою, а не префіксом, автоматично додається `/32` або `/128`.
+
+Перевизначає `dns.client_subnet`.

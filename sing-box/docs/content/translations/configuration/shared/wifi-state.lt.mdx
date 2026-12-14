@@ -1,0 +1,37 @@
+---
+title: Wi-Fi būsena
+---
+
+<Callout type="info" title="Pakeitimai sing-box 1.13.0 versijoje">
+
+➕ Linux palaikymas  
+➕ Windows palaikymas
+
+</Callout>
+
+sing-box gali stebėti Wi-Fi būseną, kad įgalintų maršrutizavimo taisykles pagal `wifi_ssid` ir `wifi_bssid`.
+
+### Platformų palaikymas [#platform-support]
+
+| Platforma          | Palaikymas | Pastabos                      |
+|--------------------|------------|-------------------------------|
+| Android            | ✅ | Grafinėje programoje          |
+| „Apple” platformos | ✅ | Grafinėse programose          |
+| Linux              | ✅ | Reikia palaikomos tarnybos    |
+| Windows            | ✅ | WLAN API                      |
+| Kitos              | ❌ |                               |
+
+### Linux
+
+Palaikomos šios posistemės, jos bus aptinkamos automatiškai prioriteto tvarka:
+
+| Posistemė        | Sąsaja      |
+|------------------|-------------|
+| NetworkManager   | D-Bus       |
+| IWD              | D-Bus       |
+| wpa_supplicant   | „Unix“ lizdas |
+| ConnMan          | D-Bus       |
+
+### Windows
+
+Naudoja Windows WLAN API.

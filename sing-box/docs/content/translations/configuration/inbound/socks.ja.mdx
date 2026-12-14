@@ -1,0 +1,35 @@
+---
+title: SOCKS
+---
+
+`socks`インバウンドはsocks4、socks4a、socks5サーバです。
+
+### 構造
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-in",
+
+  ... // リッスンフィールド
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ]
+}
+```
+
+### リッスンフィールド
+
+詳細は[リッスンフィールド](/configuration/shared/listen/)を参照してください。
+
+### フィールド
+
+#### users
+
+SOCKSユーザ。
+
+空の場合は認証不要です。

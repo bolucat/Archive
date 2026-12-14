@@ -1,0 +1,216 @@
+---
+title: Vanhentuneiden ominaisuuksien luettelo
+---
+
+## 1.15.0
+
+#### TUN-valinta `stack` [#tun-stack-option]
+
+TUN-valinta `stack` on vanhentunut ja poistetaan sing-box 1.17.0:ssa.
+
+Versiosta 1.15.0 alkaen sing-tun käyttää omaa TCP/IP-pinoaan, joka parantaa merkittävästi huippusuorituskykyä,
+energiatehokkuutta ja muistinkäyttöä kaikkiin aiempiin toteutuksiin verrattuna.
+Poista `stack`-valinta käyttääksesi sitä, katso [Siirtyminen](/migration/#migrate-tun-stack).
+
+[Käännöstunniste](/installation/build-from-source/#build-tags) `with_gvisor` ei enää kuulu oletuskäännökseen;
+`gvisor`- tai `mixed`-arvon määrittäminen ilman sitä aiheuttaa vanhentumisvaroituksen ja käyttää vararatkaisuna sing-tunin omaa TCP/IP-pinoa.
+
+#### Numeerinen `fallback_delay` reitityssääntöjen toiminnoissa [#numeric-fallback_delay-in-route-rule-actions]
+
+Numeerinen `fallback_delay` reitityssääntöjen toiminnoissa on vanhentunut.
+Käytä sen sijaan kestomerkkijonoa (kuten `"300ms"`).
+
+Vanha muoto poistetaan sing-box 1.17.0:ssa.
+
+## 1.14.10
+
+#### CCM- ja OCM-palvelut
+
+CCM- ja OCM-palvelut poistettiin sing-box 1.14.10:ssa.
+
+Tällä käytöllä ei ole arvoa; käytä sen sijaan ADE:tä. Kumpikaan palvelu ei ole pitkään aikaan pystynyt toimimaan kunnolla, ja niihin liittyy riskejä.
+
+## 1.14.0
+
+#### Vanha `download_detour`-valinta etäsääntöjoukoissa [#legacy-download_detour-remote-rule-set-option]
+
+Vanha `download_detour`-valinta etäsääntöjoukoissa on vanhentunut.
+Käytä sen sijaan kenttää `http_client`.
+
+Vanha kenttä poistetaan sing-box 1.16.0:ssa.
+
+#### Implisiittinen oletusarvoinen HTTP-asiakas [#implicit-default-http-client]
+
+Implisiittinen oletusarvoinen HTTP-asiakas, joka käyttää etäsääntöjoukkoihin oletus-outboundia, on vanhentunut.
+Määritä `http_clients` ja `route.default_http_client` erikseen.
+
+Vanha toimintatapa poistetaan sing-box 1.16.0:ssa.
+
+#### Sisäänrakennetut ACME-valinnat TLS:ssä [#inline-acme-options-in-tls]
+
+Sisäänrakennetut ACME-valinnat (`tls.acme`) ovat vanhentuneita
+ja ne voidaan korvata ACME-varmenteen tarjoajalla,
+katso [Siirtyminen](/migration/#migrate-inline-acme-to-certificate-provider).
+
+Vanhat kentät poistetaan sing-box 1.16.0:ssa.
+
+#### Vanha `strategy`-valinta DNS-sääntöjen toiminnoissa [#legacy-strategy-dns-rule-action-option]
+
+Vanha `strategy`-valinta DNS-sääntöjen toiminnoissa on vanhentunut.
+
+Vanhat kentät poistetaan sing-box 1.16.0:ssa.
+
+#### Vanha `rule_set_ip_cidr_accept_empty`-kohde DNS-säännöissä [#legacy-rule_set_ip_cidr_accept_empty-dns-rule-item]
+
+Vanha `rule_set_ip_cidr_accept_empty`-kohde DNS-säännöissä on vanhentunut,
+katso [Siirtyminen](/migration/#migrate-address-filter-fields-to-response-matching).
+
+Vanhat kentät poistetaan sing-box 1.16.0:ssa.
+
+#### DNS-valinta `independent_cache` [#independent_cache-dns-option]
+
+DNS-valinta `independent_cache` on vanhentunut,
+katso [Siirtyminen](/migration/#migrate-independent-dns-cache).
+
+Vanhat kentät poistetaan sing-box 1.16.0:ssa.
+
+#### Välimuistitiedoston valinta `store_rdrc` [#store_rdrc-cache-file-option]
+
+Välimuistitiedoston valinta `store_rdrc` on vanhentunut,
+katso [Siirtyminen](/migration/#migrate-store_rdrc).
+
+Vanhat kentät poistetaan sing-box 1.16.0:ssa.
+
+#### Vanhat osoitesuodatuskentät DNS-säännöissä [#legacy-address-filter-fields-in-dns-rules]
+
+Vanhat osoitesuodatuskentät (`ip_cidr`, `ip_is_private` ilman `match_response`-valintaa)
+DNS-säännöissä ovat vanhentuneita,
+katso [Siirtyminen](/migration/#migrate-address-filter-fields-to-response-matching).
+
+Vanha toimintatapa poistetaan sing-box 1.16.0:ssa.
+
+## 1.12.0
+
+#### Vanhat DNS-palvelinmuodot [#legacy-dns-server-formats]
+
+DNS-palvelimet on uudistettu,
+katso [Siirtyminen](/migration/#migrate-to-new-dns-server-formats).
+
+Vanhat muodot poistettiin sing-box 1.14.0:ssa.
+
+#### DNS-sääntökohde `outbound` [#outbound-dns-rule-item]
+
+Vanhat `outbound`-DNS-säännöt ovat vanhentuneita
+ja ne voidaan korvata Dial-kentillä,
+katso [Siirtyminen](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver).
+
+#### Vanhat ECH-kentät [#legacy-ech-fields]
+
+ECH-tuki siirrettiin käyttämään standardikirjastoa sing-box 1.12.0:ssa,
+joka ei tue PQ-allekirjoitusmenetelmiä,
+joten `pq_signature_schemes_enabled` on vanhentunut eikä enää toimi.
+
+Lisäksi `dynamic_record_sizing_disabled` ei liity ECH:hon lainkaan;
+se lisättiin vahingossa, on vanhentunut eikä enää toimi.
+
+Nämä kentät poistettiin sing-box 1.13.0:ssa.
+
+## 1.11.0
+
+#### Vanhat erikois-outboundit [#legacy-special-outbounds]
+
+Vanhat erikois-outboundit (`block` / `dns`) ovat vanhentuneita
+ja ne voidaan korvata sääntötoiminnoilla,
+katso [Siirtyminen](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+Vanhat kentät poistettiin sing-box 1.13.0:ssa.
+
+#### Vanhat inbound-kentät [#legacy-inbound-fields]
+
+Vanhat inbound-kentät (`inbound.<sniff/domain_strategy/...>`) ovat vanhentuneita
+ja ne voidaan korvata sääntötoiminnoilla,
+katso [Siirtyminen](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+Vanhat kentät poistettiin sing-box 1.13.0:ssa.
+
+#### Kohteen ohituskentät direct-outboundissa [#destination-override-fields-in-direct-outbound]
+
+Kohteen ohituskentät (`override_address` / `override_port`) direct-outboundissa ovat vanhentuneita
+ja ne voidaan korvata sääntötoiminnoilla,
+katso [Siirtyminen](/migration/#migrate-destination-override-fields-to-route-options).
+
+Vanhat kentät poistettiin sing-box 1.13.0:ssa.
+
+#### WireGuard-outbound [#wireguard-outbound]
+
+WireGuard-outbound on vanhentunut ja voidaan korvata päätepisteellä (endpoint),
+katso [Siirtyminen](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+Vanha outbound poistettiin sing-box 1.13.0:ssa.
+
+#### GSO-valinta TUN:ssa [#gso-option-in-tun]
+
+GSO:sta ei ole hyötyä läpinäkyvän välityspalvelimen käytössä; se on vanhentunut eikä enää toimi TUN:ssa.
+
+Vanhat kentät poistettiin sing-box 1.13.0:ssa.
+
+## 1.10.0
+
+#### TUN-osoitekentät on yhdistetty [#tun-address-fields-are-merged]
+
+`inet4_address` ja `inet6_address` on yhdistetty kentäksi `address`,
+`inet4_route_address` ja `inet6_route_address` kentäksi `route_address`,
+`inet4_route_exclude_address` ja `inet6_route_exclude_address` kentäksi `route_exclude_address`.
+
+Vanhat kentät poistettiin sing-box 1.12.0:ssa.
+
+#### Lähteen täsmäyksen sääntökohteet on nimetty uudelleen [#match-source-rule-items-are-renamed]
+
+Reititys- ja DNS-sääntökohde `rule_set_ipcidr_match_source` nimettiin uudelleen muotoon
+`rule_set_ip_cidr_match_source` ja poistettiin sing-box 1.11.0:ssa.
+
+#### Go 1.18- ja Go 1.19 -tuen poistaminen [#drop-support-for-go118-and-go119]
+
+Ylläpitovaikeuksien vuoksi sing-box 1.10.0 vaatii kääntämiseen vähintään Go 1.20:n.
+
+## 1.8.0
+
+#### Välimuistitiedosto ja siihen liittyvät ominaisuudet Clash API:ssa [#cache-file-and-related-features-in-clash-api]
+
+`cache_file` ja siihen liittyvät ominaisuudet Clash API:ssa on siirretty erillisiksi `cache_file`-valinnoiksi,
+katso [Siirtyminen](/migration/#migrate-cache-file-from-clash-api-to-independent-options).
+
+#### GeoIP
+
+GeoIP on vanhentunut ja poistettiin sing-box 1.12.0:ssa.
+
+MaxMindin kansallinen GeoIP-tietokanta IP-luokittelutietokantana
+ei sovellu täysin liikenteen ohittamiseen,
+ja kaikissa olemassa olevissa toteutuksissa on suuri muistinkäyttö ja hankala hallinta.
+
+sing-box 1.8.0 tuo [sääntöjoukot](/configuration/rule-set/), jotka voivat korvata GeoIP:n kokonaan,
+katso [Siirtyminen](/migration/#migrate-geoip-to-rule-sets).
+
+#### Geosite
+
+Geosite on vanhentunut ja poistettiin sing-box 1.12.0:ssa.
+
+Geosite, V2Rayn ylläpitämä `domain-list-community`-projekti varhaisena ratkaisuna liikenteen ohittamiseen,
+kärsii useista ongelmista, kuten ylläpidon puutteesta, epätarkoista säännöistä ja hankalasta hallinnasta.
+
+sing-box 1.8.0 tuo [sääntöjoukot](/configuration/rule-set/), jotka voivat korvata Geositen kokonaan,
+katso [Siirtyminen](/migration/#migrate-geosite-to-rule-sets).
+
+## 1.6.0
+
+Seuraavat ominaisuudet merkittiin vanhentuneiksi versiossa 1.5.0 ja poistettiin kokonaan versiossa 1.6.0.
+
+#### ShadowsocksR
+
+ShadowsocksR-tuki ei ole koskaan ollut oletusarvoisesti käytössä. Koska laittoman alan yleisin välityspalvelinten myyntipaneeli
+lopetti tämän protokollan käytön, sen ylläpitämiselle ei ole enää perusteita.
+
+#### Proxy Protocol
+
+Proxy Protocol lisättiin Pull Requestin kautta, siinä on ongelmia, sitä käytetään vain HTTP-multipleksereiden kuten nginxin taustajärjestelmässä,
+se on tunkeileva eikä sillä ole merkitystä välityspalvelinkäytössä.

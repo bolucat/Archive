@@ -1,0 +1,40 @@
+---
+title: Resolved
+---
+
+Resolved-palvelu on jäljitelty systemd-resolved DBUS -palvelu, joka vastaanottaa DNS-asetuksia muilta ohjelmilta
+(esim. NetworkManager) ja tarjoaa DNS-selvityksen.
+
+Katso myös: [Resolved-DNS-palvelin](/configuration/dns/server/resolved/)
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "resolved",
+  
+  ... // Listen-kentät
+}
+```
+
+### Listen-kentät [#listen-fields]
+
+Katso lisätietoja kohdasta [Listen-kentät](/configuration/shared/listen/).
+
+### Kentät [#fields]
+
+#### listen
+
+**Pakollinen**
+
+Kuunteluosoite.
+
+Oletuksena käytetään osoitetta `127.0.0.53`.
+
+#### listen_port
+
+**Pakollinen**
+
+Kuunteluportti.
+
+Oletuksena käytetään porttia `53`.

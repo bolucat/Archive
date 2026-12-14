@@ -1,0 +1,69 @@
+---
+title: DNS over HTTPS (DoH)
+---
+
+### Structuur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 443,
+        
+        "path": "",
+        "headers": {},
+        
+        "tls": {},
+        
+        // Verbindingsvelden
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Verschil met de verouderde HTTPS-server">
+
+* De oude server gebruikt standaard de standaard outbound tenzij `detour` is opgegeven; de nieuwe gebruikt een dialer net als een outbound, wat overeenkomt met het standaard gebruiken van een lege direct-outbound.
+* De oude server gebruikt `address_resolver` en `address_strategy` om de domeinnaam in de server op te lossen; de nieuwe gebruikt in plaats daarvan `domain_resolver` en `domain_strategy` in [Verbindingsvelden](/configuration/shared/dial/).
+
+</Callout>
+
+### Velden [#fields]
+
+#### server
+
+**Vereist**
+
+Het adres van de DNS-server.
+
+Als een domeinnaam wordt gebruikt, moet ook `domain_resolver` worden ingesteld om het IP-adres op te lossen.
+
+#### server_port
+
+De poort van de DNS-server.
+
+Standaard wordt `443` gebruikt.
+
+#### path
+
+Het pad van de DNS-server.
+
+Standaard wordt `/dns-query` gebruikt.
+
+#### headers
+
+Extra headers die naar de DNS-server worden verzonden.
+
+#### tls
+
+TLS-configuratie, zie [TLS](/configuration/shared/tls/#outbound).
+
+### Verbindingsvelden [#dial-fields]
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor details.

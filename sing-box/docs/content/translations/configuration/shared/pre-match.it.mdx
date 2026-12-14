@@ -1,0 +1,88 @@
+---
+title: Corrispondenza preliminare (pre-match)
+---
+
+<Callout type="info" title="Modifiche in sing-box 1.14.0">
+
+- ⚠️ [route](#route)
+- ➕ [sniff](#sniff)
+
+</Callout>
+
+<Callout type="info" title="Modifiche in sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+
+</Callout>
+
+Il pre-match è la corrispondenza delle regole che viene eseguita prima che la connessione sia stabilita.
+
+### Come funziona [#how-it-works]
+
+Quando un inbound L3 (TUN, WireGuard o Tailscale) riceve una richiesta di connessione, la connessione non è ancora stabilita:
+per le connessioni TCP non è disponibile alcun dato della connessione, mentre per le connessioni UDP è disponibile solo il primo pacchetto.
+In questa fase, sing-box esegue le regole di instradamento in modalità pre-match.
+
+Quando una regola corrisponde a un’azione che richiede più dati di connessione di quelli disponibili, il pre-match si ferma a quella regola.
+
+### Azioni supportate [#supported-actions]
+
+#### reject
+
+Rifiuta con TCP RST / ICMP unreachable.
+
+Consulta [reject](/configuration/route/rule_action/#reject) per i dettagli.
+
+#### route
+
+<Callout type="info" title="Modifiche in sing-box 1.14.0">
+
+Da sing-box 1.14.0, anche le connessioni TCP e UDP possono essere inoltrate a livello L3;
+in precedenza erano supportate solo le connessioni ICMP.
+
+</Callout>
+
+Inoltra le connessioni direttamente a livello L3 all’outbound specificato,
+senza passare per la traduzione da L3 a L4.
+
+Destinazioni supportate:
+
+- Connessioni ICMP: outbound Direct e Bridge ed endpoint WireGuard / Tailscale.
+- Connessioni TCP e UDP: outbound Bridge ed endpoint WireGuard / Tailscale.
+
+L’inoltro L3 si applica anche quando nessuna regola corrisponde e l’outbound predefinito è una destinazione
+supportata; per i gruppi di outbound viene usato l’outbound attualmente selezionato.
+
+Le destinazioni FakeIP richiedono un’azione `resolve` eseguita nel pre-match,
+altrimenti le connessioni vengono rifiutate.
+
+Consulta [route](/configuration/route/rule_action/#route) per i dettagli.
+
+#### sniff
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+Per le connessioni UDP, lo sniffing viene eseguito sul primo pacchetto e la corrispondenza delle regole prosegue con i metadati rilevati.
+
+Quando gli sniffer richiedono più dati (ad esempio un QUIC Client Hello frammentato), il pre-match si ferma a quella regola.
+
+Per le connessioni TCP, il pre-match si ferma sempre a quella regola.
+
+Consulta [sniff](/configuration/route/rule_action/#sniff) per i dettagli.
+
+#### bypass
+
+<Callout type="info">
+
+Supportato solo su Linux con `auto_redirect` abilitato.
+
+</Callout>
+
+Aggira sing-box e si connette direttamente a livello del kernel.
+
+Se `outbound` non è specificato, la regola corrisponde solo nel pre-match di auto redirect
+e viene saltata negli altri contesti.
+
+In tutti gli altri contesti, bypass con `outbound` si comporta come l’azione `route`.
+
+Consulta [bypass](/configuration/route/rule_action/#bypass) per i dettagli.

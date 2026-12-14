@@ -1,0 +1,40 @@
+---
+title: Direct
+---
+
+L’entrant `direct` est un serveur de tunnel.
+
+### Structure
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // Champs d’écoute
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### Champs d’écoute [#listen-fields]
+
+Voir [Champs d’écoute](/configuration/shared/listen/) pour plus de détails.
+
+### Champs [#fields]
+
+#### network
+
+Réseau d’écoute : `tcp` ou `udp`.
+
+Les deux si ce champ est vide.
+
+#### override_address
+
+Remplace l’adresse de destination de la connexion.
+
+#### override_port
+
+Remplace le port de destination de la connexion.

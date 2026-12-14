@@ -1,0 +1,36 @@
+---
+title: نقطه پایانی
+---
+
+نقطهٔ پایانی پروتکلی است که هم رفتار ورودی و هم رفتار خروجی دارد.
+
+### ساختار [#structure]
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### فیلدها [#fields]
+
+| نوع              | قالب                                    |
+|------------------|-----------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)               |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)               |
+| `openconnect`    | [کلاینت OpenConnect](/configuration/endpoint/openconnect/)    |
+| `openvpn-client` | [کلاینت OpenVPN](/configuration/endpoint/openvpn-client/)     |
+| `openvpn-server` | [سرور OpenVPN](/configuration/endpoint/openvpn-server/)       |
+| `ikev2-client`   | [کلاینت IKEv2](/configuration/endpoint/ikev2-client/)         |
+| `ikev2-server`   | [سرور IKEv2](/configuration/endpoint/ikev2-server/)           |
+| `masque-client`  | [کلاینت MASQUE](/configuration/endpoint/masque-client/)       |
+| `masque-server`  | [سرور MASQUE](/configuration/endpoint/masque-server/)         |
+
+#### tag
+
+برچسب نقطهٔ پایانی.

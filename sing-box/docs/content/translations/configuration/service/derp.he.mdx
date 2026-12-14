@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+שירות DERP הוא שרת Tailscale DERP, בדומה ל-[derper](https://pkg.go.dev/tailscale.com/cmd/derper).
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // שדות האזנה
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### שדות האזנה [#listen-fields]
+
+לפרטים ראו [שדות האזנה](/configuration/shared/listen/).
+
+### שדות [#fields]
+
+#### tls
+
+תצורת TLS, ראו [TLS](/configuration/shared/tls/#inbound).
+
+#### config_path
+
+**חובה**
+
+נתיב לקובץ התצורה של Derper.
+
+דוגמה: `derper.key`
+
+#### verify_client_endpoint
+
+תגיות (tags) של Tailscale endpoints לאימות לקוחות.
+
+#### verify_client_url
+
+כתובת URL לאימות לקוחות.
+
+פורמט האובייקט:
+
+```json
+{
+  "url": "",
+
+  ... // שדות לקוח HTTP
+}
+```
+
+הגדרת ערך המערך למחרוזת `__URL__` שקולה להגדרת:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="החל מ-sing-box 1.15.0" />
+
+תגיות (tags) של Tailcat inbounds לאימות לקוחות.
+
+#### verify_client_key
+
+<Callout type="info" title="החל מ-sing-box 1.15.0" />
+
+מפתחות ציבוריים של Tailcat לאימות לקוחות.
+
+#### home
+
+מה להגיש בנתיב השורש. ניתן להשאיר ריק (ברירת המחדל, לדף בית ברירת מחדל), `blank` לדף ריק, או כתובת URL להפניה אליה.
+
+#### mesh_with
+
+יצירת mesh עם שרתי DERP אחרים.
+
+פורמט האובייקט:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // שדות חיוג
+}
+```
+
+שדות האובייקט:
+
+- `server`: **חובה** כתובת שרת DERP.
+- `server_port`: **חובה** פורט שרת DERP.
+- `host`: שם מארח מותאם אישית ל-DERP.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `שדות חיוג`: [שדות חיוג](/configuration/shared/dial/)
+
+#### mesh_psk
+
+מפתח משותף מראש עבור DERP mesh.
+
+#### mesh_psk_file
+
+קובץ מפתח משותף מראש עבור DERP mesh.
+
+#### stun
+
+אפשרויות האזנה של שרת STUN.
+
+פורמט האובייקט:
+
+```json
+{
+  "enabled": true,
+  
+  ... // שדות האזנה
+}
+```
+
+שדות האובייקט:
+
+- `enabled`: **חובה** הפעלת שרת STUN.
+- `listen`: **חובה** כתובת האזנה של שרת STUN, ברירת המחדל היא `::`.
+- `listen_port`: **חובה** פורט האזנה של שרת STUN, ברירת המחדל היא `3478`.
+- `שדות האזנה אחרים`: [שדות האזנה](/configuration/shared/listen/)
+
+הגדרת ערך `stun` למספר `__PORT__` שקולה להגדרת:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

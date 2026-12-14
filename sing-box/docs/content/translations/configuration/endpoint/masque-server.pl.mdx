@@ -1,0 +1,133 @@
+---
+title: Serwer MASQUE
+---
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Punkt końcowy `masque-server` to serwer proxy IP przez HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## Struktura [#structure]
+
+```json
+{
+  "type": "masque-server",
+  "tag": "masque-server",
+
+  ... // Pola nasłuchiwania
+
+  "version": [],
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "tls": {},
+  "path": "",
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+
+  ... // Pola HTTP2 / Pola QUIC
+  ... // Pola UDP NAT
+}
+```
+
+<Callout type="info">
+
+Można pominąć nawiasy tablicy JSON `[]`, gdy zawiera ona tylko jeden element
+
+</Callout>
+
+## Pola nasłuchiwania [#listen-fields]
+
+Szczegóły znajdziesz w [Polach nasłuchiwania](/configuration/shared/listen/). Pole `udp_timeout` jest częścią [Pól UDP NAT](#udp-nat-fields) poniżej.
+
+## Pola [#fields]
+
+### version
+
+Lista obsługiwanych wersji HTTP.
+
+Dostępne wartości: `1`, `2`, `3`.
+
+Domyślnie obsługiwane są wszystkie wersje.
+
+Dla wersji `3` wymagany jest TLS.
+
+### users
+
+Użytkownicy HTTP weryfikowani za pomocą nagłówka `Authorization`.
+
+Jeśli puste, uwierzytelnianie nie jest wymagane.
+
+### users.address
+
+Lista prefiksów IP w obrębie [address](#address) zarezerwowanych dla użytkownika.
+
+### tls
+
+Konfiguracja TLS, zobacz [TLS](/configuration/shared/tls/#inbound).
+
+Proxy IP musi działać przez TLS lub QUIC. Pozostaw tę opcję wyłączoną tylko wtedy, gdy serwer stoi za pośrednikiem HTTP terminującym TLS.
+
+### path
+
+Ścieżka szablonu URI zasobu proxy IP; może zawierać zmienne `target` oraz `ipproto`.
+
+Domyślnie używana jest ścieżka `/.well-known/masque/ip/{target}/{ipproto}/`.
+
+### address
+
+**Wymagane**
+
+Lista prefiksów IP sieci tunelowej, najwyżej po jednym dla każdej wersji IP.
+
+Adres z prefiksu jest używany przez sam serwer, a pozostałe adresy w prefiksie są przydzielane klientom.
+
+### advertise_routes
+
+Lista prefiksów IP rozgłaszanych klientom oprócz sieci tunelowej.
+
+Ruch od klientów do innych celów jest odrzucany.
+
+Domyślnie rozgłaszane są wszystkie adresy.
+
+### system
+
+Używa interfejsu systemowego.
+
+Wymaga uprawnień administratora i nie może kolidować z istniejącymi interfejsami systemowymi.
+
+Jeśli wyłączone, sing-box używa wewnętrznego stosu sieciowego.
+
+### name
+
+Niestandardowa nazwa interfejsu dla interfejsu systemowego.
+
+Domyślnie używana jest automatycznie wygenerowana nazwa interfejsu `masque`.
+
+### mtu
+
+MTU tunelu.
+
+Domyślnie używana jest wartość `1280`.
+
+## Pola HTTP2 [#http2-fields]
+
+Gdy `version` zawiera `2`.
+
+Szczegóły znajdziesz w [Polach HTTP2](/configuration/shared/http2/).
+
+## Pola QUIC [#quic-fields]
+
+Gdy `version` zawiera `3` (domyślnie), [Pola HTTP2](#http2-fields) są zastępowane przez Pola QUIC.
+
+Szczegóły znajdziesz w [Polach QUIC](/configuration/shared/quic/).
+
+## Pola UDP NAT [#udp-nat-fields]
+
+Szczegóły znajdziesz w [Polach UDP NAT](/configuration/shared/udp-nat/).

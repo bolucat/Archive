@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="Canvis a sing-box 1.14.0">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="Canvis a sing-box 1.12.0">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="Canvis a sing-box 1.11.0">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### Estructura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // o {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // Obsolets
+
+    "independent_cache": false,
+
+    // Eliminats
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### Camps [#fields]
+
+| Clau      | Format                                              |
+|-----------|-----------------------------------------------------|
+| `servers` | Llista de [Servidor DNS](/configuration/dns/server/) |
+| `rules`   | Llista de [Regla DNS](/configuration/dns/rule/)      |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/)             |
+
+#### final
+
+Etiqueta del servidor DNS per defecte.
+
+Si és buit, s’utilitzarà el primer servidor.
+
+#### strategy
+
+Estratègia de domini per defecte per resoldre noms de domini.
+
+Un dels valors `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+#### disable_cache
+
+Desactiva la memòria cau DNS.
+
+En conflicte amb `optimistic`.
+
+#### disable_expire
+
+Desactiva la caducitat de la memòria cau DNS.
+
+En conflicte amb `optimistic`.
+
+#### independent_cache
+
+<Callout type="error" title="Obsolet a sing-box 1.14.0">
+
+`independent_cache` és obsolet i s’eliminarà a sing-box 1.16.0; consulta [Migració](/migration/#migrate-independent-dns-cache).
+
+</Callout>
+
+Fa que la memòria cau de cada servidor DNS sigui independent per a usos especials. Si s’activa, redueix lleugerament el rendiment.
+
+#### cache_capacity
+
+Capacitat de la memòria cau LRU.
+
+Els valors inferiors a 1024 s’ignoren.
+
+#### optimistic
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Activa la memòria cau DNS optimista. Quan una entrada DNS a la memòria cau ha caducat però encara es troba dins la finestra de temps d’espera,
+es retorna immediatament la resposta caducada mentre s’inicia una actualització en segon pla.
+
+En conflicte amb `disable_cache` i `disable_expire`.
+
+Accepta un valor booleà o un objecte. Quan s’estableix a `true`, s’utilitza el temps d’espera per defecte de `3d`.
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+Activa la memòria cau DNS optimista.
+
+##### timeout
+
+El temps màxim durant el qual es pot servir de manera optimista una entrada caducada de la memòria cau.
+
+Per defecte s’utilitza `3d`.
+
+#### timeout
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Temps d’espera per defecte per a cada consulta DNS.
+
+Per defecte s’utilitza `10s`.
+
+Es pot substituir mitjançant `rules.[].timeout` (acció de regla DNS), `resolve.timeout` (acció de regla d’encaminament) o `domain_resolver.timeout`.
+
+#### reverse_mapping
+
+Desa un mapatge invers d’adreces IP després de respondre a una consulta DNS per proporcionar noms de domini durant l’encaminament.
+
+Com que aquest procés depèn que una aplicació resolgui noms de domini abans de fer una petició, pot resultar
+problemàtic en entorns com el macOS, on el sistema redirigeix i emmagatzema en memòria cau el DNS.
+
+#### client_subnet
+
+Afegeix per defecte un registre extra OPT `edns0-subnet` amb el prefix IP especificat a cada consulta.
+
+Si el valor és una adreça IP en lloc d’un prefix, s’hi afegeix automàticament `/32` o `/128`.
+
+Es pot substituir mitjançant `rules.[].client_subnet` (acció de regla DNS), `resolve.client_subnet` (acció de regla d’encaminament) o `domain_resolver.client_subnet`.

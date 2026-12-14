@@ -1,0 +1,131 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.14.0">
+
+- ➕ [accept_search_domain](#accept_search_domain)
+
+</Callout>
+
+### Δομή [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "tag": "",
+
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Πεδία [#fields]
+
+#### endpoint
+
+**Υποχρεωτικό**
+
+Το tag του [Endpoint Tailscale](/configuration/endpoint/tailscale/).
+
+#### accept_default_resolvers
+
+Υποδεικνύει αν οι προεπιλεγμένοι επιλυτές DNS θα γίνονται δεκτοί για εφεδρικά ερωτήματα, επιπλέον του MagicDNS.
+
+Αν δεν είναι ενεργοποιημένο, για ερωτήματα τομέων εκτός Tailscale επιστρέφεται `NXDOMAIN`.
+
+#### accept_search_domain
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Όταν είναι ενεργοποιημένο, τα ερωτήματα μίας ετικέτας (π.χ. `my-device`) επαναλαμβάνονται με κάθε τομέα αναζήτησης του Tailscale μέχρι να επιλυθεί κάποιο.
+
+### Παραδείγματα [#examples]
+
+<Tabs items={["Μόνο MagicDNS", "Χρήση ως καθολικό DNS"]}>
+<Tab value="Μόνο MagicDNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ts",
+        "action": "route",
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Χρήση ως καθολικό DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

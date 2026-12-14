@@ -1,0 +1,103 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="sing-box 1.14.0 से" />
+
+sing-box API सेवा चल रहे sing-box इंस्टेंस का अवलोकन और नियंत्रण करने के लिए एक gRPC सर्वर है।
+
+इसे iOS, macOS, और Android के [sing-box ग्राफ़िकल क्लाइंट](/clients/) (रिमोट कंट्रोल फ़ीचर के ज़रिए),
+या [sing-box डैशबोर्ड](https://github.com/SagerNet/sing-box-dashboard) से
+एक्सेस किया जा सकता है।
+
+सर्वर [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md) अनुरोध भी स्वीकार करता है।
+
+### संरचना [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // लिसन फ़ील्ड
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // या {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### लिसन फ़ील्ड [#listen-fields]
+
+विवरण के लिए [लिसन फ़ील्ड](/configuration/shared/listen/) देखें।
+
+### फ़ील्ड [#fields]
+
+#### secret
+
+API के लिए सीक्रेट।
+
+क्लाइंट मानक `authorization: Bearer <secret>` gRPC मेटाडेटा हेडर से प्रमाणित होते हैं।
+
+खाली होने पर, प्रमाणीकरण बंद रहता है।
+
+#### access_control_allow_origin
+
+CORS अनुमत ऑरिजिन, खाली होने पर `*` इस्तेमाल होगा।
+
+#### access_control_allow_private_network
+
+प्राइवेट नेटवर्क से एक्सेस की अनुमति दें।
+
+#### dashboard
+
+वेब डैशबोर्ड डाउनलोड होकर API लिसनर पर `/dashboard/` पर सर्व किया जाता है; अन्य ब्राउज़र
+अनुरोध इसी पर रीडायरेक्ट किए जाते हैं।
+
+<Callout type="info">
+
+इस ऑब्जेक्ट को बूलियन मान (`{ "enabled": <bool> }` के बराबर),
+या स्ट्रिंग पाथ (`{ "enabled": true, "path": "<string>" }` के बराबर) से बदला जा सकता है।
+
+</Callout>
+
+##### enabled
+
+डैशबोर्ड चालू करें।
+
+##### path
+
+वह डायरेक्टरी जिसमें डैशबोर्ड फ़ाइलें सहेजी जाती हैं।
+
+डिफ़ॉल्ट रूप से वर्किंग डायरेक्टरी में `dashboard` इस्तेमाल होगा।
+
+अगर डायरेक्टरी में ऐसी फ़ाइलें हैं जिन्हें sing-box ने डाउनलोड नहीं किया है, तो उन्हें ज्यों का त्यों सर्व किया जाता है।
+
+##### download_url
+
+डैशबोर्ड आर्काइव (zip) का डाउनलोड URL।
+
+डिफ़ॉल्ट रूप से `https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip` इस्तेमाल होगा।
+
+##### http_client
+
+डैशबोर्ड डाउनलोड करने के लिए इस्तेमाल किया जाने वाला HTTP क्लाइंट।
+
+विवरण के लिए [HTTP क्लाइंट फ़ील्ड](/configuration/shared/http-client/) देखें।
+
+##### update_interval
+
+डैशबोर्ड का अपडेट अंतराल।
+
+डिफ़ॉल्ट रूप से `1d` इस्तेमाल होगा।
+
+#### tls
+
+TLS कॉन्फ़िगरेशन, [TLS](/configuration/shared/tls/#inbound) देखें।

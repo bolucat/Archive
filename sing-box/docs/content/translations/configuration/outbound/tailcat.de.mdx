@@ -1,0 +1,86 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="Seit sing-box 1.15.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-out",
+
+  "private_key": "",
+  "server_public_key": "",
+  "server_disco_key": "",
+  "pre_shared_key": "",
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Dial-Felder
+}
+```
+
+### Felder [#fields]
+
+#### private_key
+
+Privater Schlüssel.
+
+Standardmäßig wird ein zufälliger Schlüssel verwendet.
+
+Erforderlich, wenn der Server Clients über `users` verifiziert oder der DERP-Server Clients über
+`verify_client_inbound` oder `verify_client_key` verifiziert.
+
+#### server_public_key
+
+**Erforderlich**
+
+Öffentlicher Schlüssel des Servers.
+
+#### server_disco_key
+
+**Erforderlich**
+
+Öffentlicher Disco-Schlüssel des Servers.
+
+#### pre_shared_key
+
+Pre-Shared Key.
+
+#### derp_map_url
+
+URL der [DERP-Map](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap).
+
+Standardmäßig wird `https://tailcat.dev/derpmap.json` verwendet.
+
+#### derp_region
+
+DERP-Regions-ID in der DERP-Map.
+
+Nicht kombinierbar mit `derp_servers`.
+
+#### derp_servers
+
+Benutzerdefinierte DERP-Server, siehe [derp_servers](/configuration/inbound/tailcat/#derp_servers) im Tailcat-Inbound.
+
+Nicht kombinierbar mit `derp_map_url` und `derp_region`.
+
+#### http_client
+
+HTTP-Client zum Abrufen der DERP-Map.
+
+Details findest du unter [HTTP-Client](/configuration/shared/http-client/).
+
+### Dial-Felder [#dial-fields]
+
+<Callout type="info">
+
+Die Dial-Felder in Tailcat-Outbounds steuern nur, wie die Verbindung zu DERP-Servern hergestellt wird, und haben nichts mit den eigentlichen Verbindungen zu tun.
+
+</Callout>
+
+Details findest du unter [Dial-Felder](/configuration/shared/dial/).

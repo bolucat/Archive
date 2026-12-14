@@ -1,0 +1,86 @@
+---
+title: HTTP
+---
+
+### Struttura [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-in",
+  
+  ... // Campi di ascolto
+  
+  "version": [],
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "tls": {},
+  "set_system_proxy": false,
+
+  ... // Campi HTTP2 / Campi QUIC
+}
+```
+
+### Campi di ascolto [#listen-fields]
+
+Consulta [Campi di ascolto](/configuration/shared/listen/) per i dettagli.
+
+### Campi [#fields]
+
+#### version
+
+<Callout type="info" title="Da sing-box 1.15.0" />
+
+Elenco delle versioni HTTP da servire.
+
+Valori disponibili: `1`, `2`, `3`.
+
+Per impostazione predefinita vengono usati `1` e `2`.
+
+`3` richiede TLS.
+
+#### tls
+
+Configurazione TLS, vedi [TLS](/configuration/shared/tls/#inbound).
+
+#### users
+
+Utenti HTTP.
+
+Se vuoto, non è richiesta alcuna autenticazione.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Supportato solo su Linux, Android, Windows e macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+Per funzionare su Android e sulle piattaforme Apple senza privilegi, usa invece tun.platform.http_proxy.
+
+</Callout>
+
+Imposta automaticamente la configurazione del proxy di sistema all’avvio e la ripulisce all’arresto.
+
+### Campi HTTP2 [#http2-fields]
+
+<Callout type="info" title="Da sing-box 1.15.0" />
+
+Quando `version` contiene `2`.
+
+Consulta [Campi HTTP2](/configuration/shared/http2/) per i dettagli.
+
+### Campi QUIC [#quic-fields]
+
+<Callout type="info" title="Da sing-box 1.15.0" />
+
+Quando `version` contiene `3`, i [Campi HTTP2](#http2-fields) vengono sostituiti dai campi QUIC.
+
+Consulta [Campi QUIC](/configuration/shared/quic/) per i dettagli.

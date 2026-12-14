@@ -1,0 +1,185 @@
+---
+title: Clash API
+---
+
+<Callout type="info" title="sing-box 1.10.0의 변경 사항">
+
+- ➕ [access_control_allow_origin](#access_control_allow_origin)
+- ➕ [access_control_allow_private_network](#access_control_allow_private_network)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0의 변경 사항">
+
+- 🗑️ [store_mode](#store_mode)
+- 🗑️ [store_selected](#store_selected)
+- 🗑️ [store_fakeip](#store_fakeip)
+- 🗑️ [cache_file](#cache_file)
+- 🗑️ [cache_id](#cache_id)
+
+</Callout>
+
+### 구조
+
+<Tabs items={["구조", "예시 (온라인)", "예시 (다운로드)"]}>
+<Tab value="구조">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "external_ui": "",
+  "external_ui_download_url": "",
+  "external_ui_download_detour": "",
+  "secret": "",
+  "default_mode": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+
+  // 사용 중단 예정
+
+  "store_mode": false,
+  "store_selected": false,
+  "store_fakeip": false,
+  "cache_file": "",
+  "cache_id": ""
+}
+```
+
+</Tab>
+<Tab value="예시 (온라인)">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "access_control_allow_origin": [
+    "http://127.0.0.1",
+    "http://yacd.haishan.me"
+  ],
+  "access_control_allow_private_network": true
+}
+```
+
+</Tab>
+<Tab value="예시 (다운로드)">
+
+```json
+{
+  "external_controller": "0.0.0.0:9090",
+  "external_ui": "dashboard"
+  // "external_ui_download_detour": "direct"
+}
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+내용이 하나의 항목뿐인 경우 JSON 배열 [] 태그를 생략할 수 있습니다
+
+</Callout>
+
+### 필드
+
+#### external_controller
+
+RESTful 웹 API 수신 대기 주소입니다. 비어 있으면 Clash API가 비활성화됩니다.
+
+#### external_ui
+
+정적 웹 리소스를 넣어 둔 디렉터리의 경로로, 구성 디렉터리에 대한 상대 경로 또는 절대 경로입니다.
+sing-box는 이를 `http://{{external-controller}}/ui`에서 제공합니다.
+
+#### external_ui_download_url
+
+외부 UI의 ZIP 다운로드 URL이며, 지정한 `external_ui` 디렉터리가 비어 있는 경우 사용됩니다.
+
+비어 있으면 `https://github.com/MetaCubeX/Yacd-meta/archive/gh-pages.zip`이 사용됩니다.
+
+#### external_ui_download_detour
+
+외부 UI를 다운로드할 때 사용할 아웃바운드의 태그입니다.
+
+비어 있으면 기본 아웃바운드가 사용됩니다.
+
+#### secret
+
+RESTful API의 시크릿(선택 사항)
+HTTP 헤더 `Authorization: Bearer ${secret}`을 지정하여 인증합니다
+RESTful API가 0.0.0.0에서 수신 대기하는 경우 반드시 시크릿을 설정하세요
+
+#### default_mode
+
+Clash의 기본 모드입니다. 비어 있으면 `Rule`이 사용됩니다.
+
+이 설정은 직접적인 효과는 없지만, `clash_mode` 규칙 항목을 통해 라우팅 규칙과 DNS 규칙에서 사용할 수 있습니다.
+
+#### access_control_allow_origin
+
+CORS에서 허용할 출처입니다. 비어 있으면 `*`가 사용됩니다.
+
+공개 웹사이트에서 사설 네트워크의 Clash API에 접근하려면 `*`를 사용하는 대신 `access_control_allow_origin`에 명시적으로 지정해야 합니다.
+
+#### access_control_allow_private_network
+
+사설 네트워크에서의 접근을 허용합니다.
+
+공개 웹사이트에서 사설 네트워크의 Clash API에 접근하려면 `access_control_allow_private_network`를 활성화해야 합니다.
+
+#### store_mode
+
+<Callout type="error" title="sing-box 1.8.0에서 지원 중단">
+
+Clash API의 `store_mode`는 지원 중단되었으며, `cache_file.enabled`인 경우 기본적으로 활성화됩니다.
+
+</Callout>
+
+Clash 모드를 캐시 파일에 저장합니다.
+
+#### store_selected
+
+<Callout type="error" title="sing-box 1.8.0에서 지원 중단">
+
+Clash API의 `store_selected`는 지원 중단되었으며, `cache_file.enabled`인 경우 기본적으로 활성화됩니다.
+
+</Callout>
+
+<Callout type="info">
+
+대상 아웃바운드에 태그를 설정해야 합니다.
+
+</Callout>
+
+`Selector` 아웃바운드에서 선택된 아웃바운드를 캐시 파일에 저장합니다.
+
+#### store_fakeip
+
+<Callout type="error" title="sing-box 1.8.0에서 지원 중단">
+
+Clash API의 `store_fakeip`는 지원 중단되었으며 `cache_file.store_fakeip`로 이전되었습니다.
+
+</Callout>
+
+fakeip를 캐시 파일에 저장합니다.
+
+#### cache_file
+
+<Callout type="error" title="sing-box 1.8.0에서 지원 중단">
+
+Clash API의 `cache_file`은 지원 중단되었으며 `cache_file.enabled` 및 `cache_file.path`로 이전되었습니다.
+
+</Callout>
+
+캐시 파일 경로입니다. 비어 있으면 `cache.db`가 사용됩니다.
+
+#### cache_id
+
+<Callout type="error" title="sing-box 1.8.0에서 지원 중단">
+
+Clash API의 `cache_id`는 지원 중단되었으며 `cache_file.cache_id`로 이전되었습니다.
+
+</Callout>
+
+캐시 파일 내 식별자입니다.
+
+비어 있지 않으면 구성에서 지정한 데이터는 이 식별자를 키로 하는 별도의 저장소를 사용합니다.

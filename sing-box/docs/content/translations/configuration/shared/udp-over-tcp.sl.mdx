@@ -1,0 +1,90 @@
+---
+title: UDP over TCP
+---
+
+<Callout type="warn">
+
+To je lastniški protokol, ki ga je ustvaril SagerNet, in ni del protokola shadowsocks.
+
+</Callout>
+
+Protokol UDP over TCP se uporablja za prenos paketov UDP znotraj protokola TCP.
+
+### Struktura [#structure]
+
+```json
+{
+  "enabled": true,
+  "version": 2
+}
+```
+
+<Callout type="info">
+
+Strukturo lahko nadomestite z logično vrednostjo, kadar različica ni navedena.
+
+</Callout>
+
+### Polja [#fields]
+
+#### enabled
+
+Omogoči protokol UDP over TCP.
+
+#### version
+
+Različica protokola: `1` ali `2`.
+
+Privzeto se uporabi 2.
+
+### Podpora v aplikacijah [#application-support]
+
+| Projekt      | UoT v1               | UoT v2               |
+|--------------|----------------------|----------------------|
+| sing-box     | v0 (2022/08/11)      | v1.2-beta9           |
+| Clash.Meta   | v1.12.0 (2022/07/02) | v1.14.3 (2023/03/31) |
+| Shadowrocket | v2.2.12 (2022/08/13) | /                    |
+
+### Podrobnosti protokola [#protocol-details]
+
+#### Različica protokola 1 [#protocol-version-1]
+
+Odjemalec zahteva poseben naslov pri nadrejenem protokolu proxy za označitev zahteve: `sp.udp-over-tcp.arpa`
+
+#### Oblika toka [#stream-format]
+
+| ATYP | naslov       | vrata | dolžina | podatki      |
+|------|--------------|-------|---------|--------------|
+| u8   | spremenljiva | u16be | u16be   | spremenljiva |
+
+**ATYP / naslov / vrata**: Uporablja obliko naslova SOCKS, vendar z drugačnimi vrstami naslovov:
+
+| ATYP   | Vrsta naslova  |
+|--------|----------------|
+| `0x00` | Naslov IPv4    |
+| `0x01` | Naslov IPv6    |
+| `0x02` | Domensko ime   |
+
+#### Različica protokola 2 [#protocol-version-2]
+
+Različica protokola 2 uporablja nov poseben naslov: `sp.v2.udp-over-tcp.arpa`
+
+##### Oblika zahteve [#request-format]
+
+| isConnect | ATYP | naslov       | vrata |
+|-----------|------|--------------|-------|
+| u8        | u8   | spremenljiva | u16be |
+
+**isConnect**: Nastavite na 1, da označite, da tok uporablja obliko connect, oziroma na 0 za onemogočenje.
+
+**ATYP / naslov / vrata**: Cilj zahteve, uporablja obliko naslova SOCKS.
+
+##### Oblika toka connect [#connect-stream-format]
+
+| dolžina | podatki      |
+|---------|--------------|
+| u16be   | spremenljiva |
+
+##### Oblika toka brez connect [#non-connect-stream-format]
+
+Enako kot oblika toka v različici protokola 1.

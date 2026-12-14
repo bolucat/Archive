@@ -1,0 +1,282 @@
+---
+title: Client IKEv2
+---
+
+<Callout type="info" title="Începând cu sing-box 1.15.0" />
+
+Punctul final `ikev2-client` este un client IKEv2/IPsec ([RFC 7296](https://datatracker.ietf.org/doc/html/rfc7296)).
+
+## Structură
+
+```json
+{
+  "type": "ikev2-client",
+  "tag": "ikev2-client",
+
+  "server": "127.0.0.1",
+  "server_port": 500,
+  "transport": "udp",
+  "nat_traversal_port": 4500,
+  "tcp_fallback": true,
+  "tcp_fallback_port": 4500,
+  "local_id": "",
+  "remote_id": "",
+  "certificate": [],
+  "certificate_path": "",
+  "pre_shared_key": "",
+  "username": "",
+  "password": "",
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "eap_tls": {
+    "identity": "",
+    "server_name": "",
+    "certificate": [],
+    "certificate_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": ""
+  },
+  "ike_proposals": [],
+  "esp_proposals": [],
+  "post_quantum": "",
+  "dpd_interval": "2m",
+  "ike_lifetime": "4h",
+  "child_lifetime": "2h",
+  "system": false,
+  "name": "",
+  "mtu": 0,
+  "on_demand": false,
+
+  ... // Câmpuri UDP NAT
+  ... // Câmpuri de conectare
+}
+```
+
+## Câmpuri
+
+### server
+
+**Obligatoriu**
+
+Adresa serverului.
+
+### server_port
+
+Portul inițial pentru transportul selectat. Implicit `500` pentru `udp` și `4500` pentru `udp_encapsulation` și `tcp`.
+
+### transport
+
+| Valoare             | Comportament |
+|---------------------|----------|
+| `udp`               | Începe pe `server_port`, apoi comută la `nat_traversal_port` ([RFC 3948](https://datatracker.ietf.org/doc/html/rfc3948)). |
+| `udp_encapsulation` | Folosește încapsularea UDP pe `server_port` de la primul mesaj. |
+| `tcp`               | Folosește încapsularea TCP pe `server_port` ([RFC 9329](https://datatracker.ietf.org/doc/html/rfc9329)). |
+
+Implicit `udp`.
+
+### nat_traversal_port
+
+Portul UDP pentru traversarea NAT. Disponibil doar cu `udp`. Implicit `4500`.
+
+Dacă este setat la același port ca `server_port`, încapsularea UDP începe de la primul mesaj.
+
+### tcp_fallback
+
+Reîncearcă prin TCP dacă transportul `udp` sau `udp_encapsulation` eșuează în timpul stabilirii conexiunii.
+
+Dezactivat implicit.
+
+### tcp_fallback_port
+
+Portul TCP folosit când `tcp_fallback` este activat. Implicit `4500`.
+
+### local_id
+
+Identitatea IKE a clientului.
+
+| Format                                     | Tip de identitate |
+|--------------------------------------------|------------------|
+| Adresă IP                                  | `ID_IPV4_ADDR` / `ID_IPV6_ADDR` |
+| Nume de domeniu sau `@` urmat de un domeniu | `ID_FQDN`       |
+| Adresă de e-mail sau `@@` urmat de o valoare | `ID_RFC822_ADDR` |
+| `@#` urmat de cifre hexazecimale           | `ID_KEY_ID`      |
+| `dn:` urmat de un nume distinctiv          | `ID_DER_ASN1_DN` |
+| `%null`                                    | `ID_NULL`        |
+
+Un nume distinctiv se scrie în ordinea subiectului certificatului, așa cum este afișat de `openssl x509 -subject`, de exemplu `dn:C=US, O=Example, CN=client`.
+
+Implicit este identitatea certificatului pentru autentificarea cu certificat, identitatea EAP pentru EAP-TLS, `username` pentru EAP-MSCHAPv2 și un ID de cheie aleatoriu pentru o cheie prepartajată.
+
+La autentificarea cu certificat, trebuie să corespundă certificatului.
+
+### remote_id
+
+Identitatea IKE a serverului, în același format ca `local_id`.
+
+Când este setat, serverul trebuie să se autentifice cu această identitate.
+
+Implicit, certificatul serverului trebuie să fie valid pentru `server`.
+
+### certificate
+
+Tabloul de linii ale certificatelor CA de încredere pentru verificarea certificatului serverului, în format PEM.
+
+Dacă este gol, se folosesc certificatele CA de încredere configurate în [Certificat](/configuration/certificate/).
+
+Certificatul serverului nu este verificat în cazul unei chei prepartajate.
+
+### certificate_path
+
+Calea către certificatele CA de încredere pentru verificarea certificatului serverului, în format PEM.
+
+### pre_shared_key
+
+Autentificare cu o cheie prepartajată.
+
+Serverul este autentificat cu aceeași cheie.
+
+Trebuie setat exact unul dintre `pre_shared_key`, `username`, `client_certificate` sau `client_certificate_path` și `eap_tls`.
+
+### username
+
+Numele de utilizator EAP-MSCHAPv2.
+
+### password
+
+Parola EAP-MSCHAPv2.
+
+### client_certificate
+
+Tabloul de linii ale lanțului de certificate client pentru autentificarea cu certificat IKEv2, în format PEM.
+
+### client_certificate_path
+
+Calea către lanțul de certificate client pentru autentificarea cu certificat IKEv2, în format PEM.
+
+### client_key
+
+Tabloul de linii ale cheii private a clientului pentru autentificarea cu certificat IKEv2, în format PEM.
+
+### client_key_path
+
+Calea către cheia privată a clientului pentru autentificarea cu certificat IKEv2, în format PEM.
+
+### eap_tls
+
+Autentificare cu EAP-TLS.
+
+Setați în `eap_tls` fie `client_certificate`, fie `client_certificate_path` și fie `client_key`, fie `client_key_path`.
+
+#### identity
+
+Identitatea EAP.
+
+Implicit se folosește identitatea certificatului client.
+
+#### server_name
+
+Numele serverului pentru verificarea certificatului serverului TLS interior.
+
+Implicit se folosește `remote_id` sau `server`.
+
+#### certificate
+
+Tabloul de linii ale certificatelor CA de încredere pentru verificarea certificatului serverului TLS interior, în format PEM.
+
+Implicit se folosesc certificatele CA de încredere exterioare.
+
+#### certificate_path
+
+Calea către certificatele CA de încredere pentru verificarea certificatului serverului TLS interior, în format PEM.
+
+#### client_certificate
+
+Tabloul de linii ale lanțului de certificate client, în format PEM.
+
+#### client_certificate_path
+
+Calea către lanțul de certificate client, în format PEM.
+
+#### client_key
+
+Tabloul de linii ale cheii private a clientului, în format PEM.
+
+#### client_key_path
+
+Calea către cheia privată a clientului, în format PEM.
+
+### ike_proposals
+
+Propuneri IKE SA în format strongSwan.
+
+Pentru omologii mai vechi, propunerile IKE și ESP acceptă `sha1` și `modp1024`. Propunerile IKE acceptă și `prfsha1`. Acești algoritmi sunt dezactivați implicit.
+
+Se exclude reciproc cu `post_quantum`.
+
+### esp_proposals
+
+Propuneri ESP (Child SA) în format strongSwan. Metodele de schimb de chei din aceste propuneri se aplică la reînnoirea cheilor unui Child SA.
+
+### post_quantum
+
+Folosește ML-KEM ca schimb de chei suplimentar pentru IKE SA ([RFC 9370](https://datatracker.ietf.org/doc/html/rfc9370)).
+
+| Valoare     | Comportament |
+|-------------|----------|
+| `preferred` | Preferă schimbul de chei hibrid și permite schimbul de chei clasic. |
+| `required`  | Necesită schimbul de chei hibrid. |
+
+Dezactivat implicit. Această setare nu modifică propunerile ESP.
+
+### dpd_interval
+
+Intervalul de inactivitate înainte de sondarea omologului. Implicit `2m`.
+
+### ike_lifetime
+
+Durata maximă de viață a unui IKE SA. Implicit `4h`.
+
+### child_lifetime
+
+Durata maximă de viață a unui Child SA. Implicit `2h`.
+
+### system
+
+Folosește interfața de sistem.
+
+Necesită privilegii și nu poate intra în conflict cu interfețele de sistem existente.
+
+Punctul final configurează adresele interfeței și MTU-ul, dar nu instalează
+rute sau setări DNS ale sistemului de operare.
+
+Dacă este dezactivat, sing-box folosește stiva de rețea internă.
+
+### name
+
+Nume personalizat pentru interfața de sistem.
+
+Implicit se folosește un nume de interfață `ikev2` generat automat.
+
+### mtu
+
+MTU-ul tunelului.
+
+Când este setat, este folosit chiar dacă o cale de 1500 de octeți nu îl poate transporta (de exemplu, pe legături cu cadre jumbo) și este redus doar când se detectează un MTU de cale mai mic.
+
+Implicit, se folosește cel mai mare MTU care încape într-o cale de 1500 de octeți, redus atunci când se detectează un MTU de cale mai mic.
+
+### on_demand
+
+Permite deconectarea punctului final atunci când este necesar.
+
+## Câmpuri UDP NAT
+
+Consultați [Câmpuri UDP NAT](/configuration/shared/udp-nat/) pentru detalii.
+
+## Câmpuri de conectare
+
+Consultați [Câmpuri de conectare](/configuration/shared/dial/) pentru detalii.

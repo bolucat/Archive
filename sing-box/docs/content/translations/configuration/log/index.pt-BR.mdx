@@ -1,0 +1,35 @@
+---
+title: Log
+---
+
+### Estrutura
+
+```json
+{
+  "log": {
+    "disabled": false,
+    "level": "info",
+    "output": "box.log",
+    "timestamp": true
+  }
+}
+
+```
+
+### Campos
+
+#### disabled
+
+Desativa o log; nada é exibido após a inicialização.
+
+#### level
+
+Nível de log. Um destes: `trace` `debug` `info` `warn` `error` `fatal` `panic`.
+
+#### output
+
+Caminho do arquivo de saída. Quando definido, o log deixa de ser gravado no console.
+
+#### timestamp
+
+Adiciona o horário a cada linha.

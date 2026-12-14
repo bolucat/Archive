@@ -1,0 +1,180 @@
+<UserControl
+    x:Class="SFW.Activity.ConnectionsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:ui="using:SFW"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:SFW.Activity"
+    xmlns:settings="using:SFW.Settings"
+    PreviewKeyDown="PageKeyDown">
+    <Grid>
+        <FlyoutBase.AttachedFlyout>
+            <MenuFlyout x:Name="OptionsMenu" Placement="BottomEdgeAlignedRight" Opening="OptionsMenuOpening">
+                <MenuFlyoutSubItem Text="State">
+                    <MenuFlyoutSubItem.Icon>
+                        <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Filter}"/>
+                    </MenuFlyoutSubItem.Icon>
+                    <RadioMenuFlyoutItem x:Name="StateAll" GroupName="ConnectionState" Text="All" Click="StateMenuClick"/>
+                    <RadioMenuFlyoutItem x:Name="StateActive" GroupName="ConnectionState" Text="Active" Click="StateMenuClick"/>
+                    <RadioMenuFlyoutItem x:Name="StateClosed" GroupName="ConnectionState" Text="Closed" Click="StateMenuClick"/>
+                </MenuFlyoutSubItem>
+                <MenuFlyoutSubItem Text="Sort by">
+                    <MenuFlyoutSubItem.Icon>
+                        <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.ArrowSort}"/>
+                    </MenuFlyoutSubItem.Icon>
+                    <RadioMenuFlyoutItem x:Name="SortDate" GroupName="ConnectionSort" Text="Date" Click="SortMenuClick"/>
+                    <RadioMenuFlyoutItem x:Name="SortTraffic" GroupName="ConnectionSort" Text="Traffic" Click="SortMenuClick"/>
+                    <RadioMenuFlyoutItem x:Name="SortTotal" GroupName="ConnectionSort" Text="Total traffic" Click="SortMenuClick"/>
+                </MenuFlyoutSubItem>
+                <MenuFlyoutSeparator/>
+                <MenuFlyoutItem x:Name="CloseAllItem" Text="Close all" Click="CloseAllClick"
+                                Foreground="{ThemeResource SystemFillColorCriticalBrush}">
+                    <MenuFlyoutItem.Icon>
+                        <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Dismiss}"
+                                  Foreground="{ThemeResource SystemFillColorCriticalBrush}"/>
+                    </MenuFlyoutItem.Icon>
+                </MenuFlyoutItem>
+            </MenuFlyout>
+        </FlyoutBase.AttachedFlyout>
+
+        <Grid x:Name="ListRoot" Padding="20,4,20,20" RowDefinitions="Auto,*,Auto">
+            <TextBox x:Name="Search" Margin="0,0,0,12" PlaceholderText="Search"
+                     Visibility="Collapsed" TextChanged="OnSearch" KeyDown="SearchKeyDown"/>
+
+            <ListView Grid.Row="1" x:Name="Rows" IsItemClickEnabled="True" ItemClick="Details" SelectionMode="None">
+                <FlyoutBase.AttachedFlyout>
+                    <MenuFlyout x:Name="RowContextMenu">
+                        <MenuFlyoutItem Text="Close" Click="CloseRowClick"
+                                        Foreground="{ThemeResource SystemFillColorCriticalBrush}">
+                            <MenuFlyoutItem.Icon>
+                                <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="16" Glyph="{x:Bind ui:AppIcons.Dismiss}"
+                                          Foreground="{ThemeResource SystemFillColorCriticalBrush}"/>
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                    </MenuFlyout>
+                </FlyoutBase.AttachedFlyout>
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                        <Setter Property="Padding" Value="14,10"/>
+                        <Setter Property="Margin" Value="0,0,0,6"/>
+                        <Setter Property="CornerRadius" Value="8"/>
+                        <Setter Property="BorderThickness" Value="1"/>
+                        <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
+                        <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="local:ConnectionRow">
+                        <Grid RowDefinitions="Auto,Auto" RowSpacing="6" Background="Transparent" ContextRequested="RowMenu">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                <Border CornerRadius="4" Padding="6,1" VerticalAlignment="Center"
+                                        Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                    <TextBlock Text="{x:Bind Network, Mode=OneWay}" FontFamily="Consolas" FontSize="11" FontWeight="SemiBold"/>
+                                </Border>
+                                <TextBlock Grid.Column="1" Text="{x:Bind Destination, Mode=OneWay}"
+                                           FontFamily="Consolas" FontSize="13" FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center"/>
+                                <Grid Grid.Column="2" VerticalAlignment="Center">
+                                    <Border CornerRadius="4" Padding="6,1"
+                                            Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
+                                            Visibility="{x:Bind ActiveVisibility, Mode=OneWay}">
+                                        <TextBlock Text="Active" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{ThemeResource SystemFillColorSuccessBrush}"/>
+                                    </Border>
+                                    <Border CornerRadius="4" Padding="6,1"
+                                            Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
+                                            Visibility="{x:Bind ClosedVisibility, Mode=OneWay}">
+                                        <TextBlock Text="Closed" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{ThemeResource SystemFillColorCriticalBrush}"/>
+                                    </Border>
+                                </Grid>
+                            </Grid>
+
+                            <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="16">
+                                <Grid MinWidth="96" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="4" RowSpacing="2">
+                                    <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="12" Glyph="{x:Bind ui:AppIcons.ArrowUp}"
+                                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                    <TextBlock Grid.Column="1" Text="{x:Bind PrimaryTop, Mode=OneWay}" FontFamily="Consolas" FontSize="12"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                    <FontIcon Grid.Row="1" FontFamily="{StaticResource FilledIconFont}" FontSize="12" Glyph="{x:Bind ui:AppIcons.ArrowDown}"
+                                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind PrimaryBottom, Mode=OneWay}" FontFamily="Consolas" FontSize="12"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                </Grid>
+                                <Grid Grid.Column="1" MinWidth="84" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" RowSpacing="2">
+                                    <FontIcon FontFamily="{StaticResource FilledIconFont}" FontSize="12" Glyph="{x:Bind ui:AppIcons.ArrowUp}"
+                                              Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,4,0"
+                                              Visibility="{x:Bind ActiveVisibility, Mode=OneWay}"/>
+                                    <TextBlock Grid.Column="1" Text="{x:Bind SecondaryTop, Mode=OneWay}" FontFamily="Consolas" FontSize="12"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                    <FontIcon Grid.Row="1" FontFamily="{StaticResource FilledIconFont}" FontSize="12" Glyph="{x:Bind ui:AppIcons.ArrowDown}"
+                                              Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,4,0"
+                                              Visibility="{x:Bind ActiveVisibility, Mode=OneWay}"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind SecondaryBottom, Mode=OneWay}" FontFamily="Consolas" FontSize="12"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                </Grid>
+                                <StackPanel Grid.Column="2" Spacing="2" HorizontalAlignment="Right">
+                                    <TextBlock Text="{x:Bind InboundLabel, Mode=OneWay}" FontFamily="Consolas" FontSize="12"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               TextAlignment="Right" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                                    <TextBlock Text="{x:Bind OutboundLabel, Mode=OneWay}" FontFamily="Consolas" FontSize="12"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               TextAlignment="Right" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <TextBlock Grid.Row="2" x:Name="CountHint" Margin="0,8,0,0" HorizontalAlignment="Center"
+                       Visibility="Collapsed" Style="{StaticResource DetailStyle}"/>
+            <TextBlock Grid.Row="1" x:Name="Empty" Text="No connections" TextWrapping="Wrap" TextAlignment="Center"
+                       MaxWidth="390" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+        </Grid>
+
+        <ScrollViewer x:Name="DetailRoot" Visibility="Collapsed">
+            <StackPanel Style="{StaticResource SettingsPageContentStyle}">
+                <settings:SettingsGroup>
+                    <settings:SettingsCard Header="State">
+                        <Grid VerticalAlignment="Center">
+                            <TextBlock x:Name="DetailStateActive" Text="Active"
+                                       Foreground="{ThemeResource SystemFillColorSuccessBrush}"/>
+                            <TextBlock x:Name="DetailStateClosed" Text="Closed" Visibility="Collapsed"
+                                       Foreground="{ThemeResource SystemFillColorCriticalBrush}"/>
+                        </Grid>
+                    </settings:SettingsCard>
+                    <settings:SettingsCard Header="Created at">
+                        <TextBlock x:Name="DetailCreatedValue" Style="{StaticResource SettingsValueTextStyle}"
+                                   IsTextSelectionEnabled="True" Typography.NumeralAlignment="Tabular"/>
+                    </settings:SettingsCard>
+                    <settings:SettingsCard x:Name="DetailClosedCard" Header="Closed at" Visibility="Collapsed">
+                        <TextBlock x:Name="DetailClosedValue" Style="{StaticResource SettingsValueTextStyle}"
+                                   IsTextSelectionEnabled="True" Typography.NumeralAlignment="Tabular"/>
+                    </settings:SettingsCard>
+                    <settings:SettingsCard x:Name="DetailDurationCard" Header="Duration" Visibility="Collapsed">
+                        <TextBlock x:Name="DetailDurationValue" Style="{StaticResource SettingsValueTextStyle}"
+                                   IsTextSelectionEnabled="True" Typography.NumeralAlignment="Tabular"/>
+                    </settings:SettingsCard>
+                    <settings:SettingsCard Header="Uplink">
+                        <TextBlock x:Name="DetailUplinkValue" Style="{StaticResource SettingsValueTextStyle}"
+                                   IsTextSelectionEnabled="True" Typography.NumeralAlignment="Tabular"/>
+                    </settings:SettingsCard>
+                    <settings:SettingsCard Header="Downlink">
+                        <TextBlock x:Name="DetailDownlinkValue" Style="{StaticResource SettingsValueTextStyle}"
+                                   IsTextSelectionEnabled="True" Typography.NumeralAlignment="Tabular"/>
+                    </settings:SettingsCard>
+                </settings:SettingsGroup>
+
+                <TextBlock Text="Metadata" Style="{StaticResource SettingsSectionHeaderTextStyle}"/>
+                <settings:SettingsGroup x:Name="DetailMetadataGroup"/>
+
+                <StackPanel x:Name="DetailProcessSection" Visibility="Collapsed">
+                    <TextBlock Text="Process" Style="{StaticResource SettingsSectionHeaderTextStyle}"/>
+                    <settings:SettingsGroup x:Name="DetailProcessGroup"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

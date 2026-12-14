@@ -1,0 +1,350 @@
+---
+title: Tindakan Peraturan
+---
+
+<Callout type="info" title="Perubahan dalam sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.14.0">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.12.0">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## Tindakan akhir [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // lalai
+  "outbound": "",
+ 
+  ... // Medan route-options
+}
+```
+
+`route` mewarisi tingkah laku peraturan klasik untuk menghalakan sambungan ke outbound yang ditentukan.
+
+#### outbound
+
+**Wajib**
+
+Tag outbound sasaran.
+
+#### Medan route-options [#route-options-fields]
+
+Lihat medan `route-options` di bawah.
+
+### bypass
+
+<Callout type="info">
+
+Hanya disokong pada Linux dengan `auto_redirect` didayakan.
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // Medan route-options
+}
+```
+
+`bypass` memintas sing-box pada peringkat kernel untuk sambungan pengalihan automatik dalam pra-padanan.
+
+Bagi sambungan bukan pengalihan automatik dan sambungan yang telah terjalin,
+jika `outbound` ditentukan, tingkah lakunya sama seperti `route`;
+jika tidak, peraturan akan dilangkau.
+
+#### outbound
+
+Tag outbound sasaran.
+
+Jika tidak ditentukan, peraturan hanya sepadan dalam [pra-padanan](/configuration/shared/pre-match/)
+daripada pengalihan automatik dan akan dilangkau dalam konteks lain.
+
+#### Medan route-options [#route-options-fields-1]
+
+Lihat medan `route-options` di bawah.
+
+### reject
+
+<Callout type="info" title="Perubahan dalam sing-box 1.13.0">
+
+Anda boleh menolak (atau membalas terus) permintaan gema ICMP (ping) menggunakan tindakan `reject`.
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // lalai
+  "no_drop": false
+}
+```
+
+`reject` menolak sambungan.
+
+Kaedah yang ditentukan digunakan untuk menolak sambungan TUN jika tindakan `sniff` belum dijalankan lagi.
+
+Bagi sambungan bukan TUN dan sambungan yang telah terjalin, sambungan akan ditutup sahaja.
+
+#### method
+
+Untuk sambungan TCP dan UDP:
+
+- `default`: Balas dengan TCP RST untuk sambungan TCP dan ICMP port tidak dapat dicapai untuk paket UDP.
+- `drop`: Gugurkan paket.
+
+Untuk permintaan gema ICMP:
+
+- `default`: Balas dengan ICMP hos tidak dapat dicapai.
+- `drop`: Gugurkan paket.
+- `reply`: Balas dengan balasan gema ICMP.
+
+#### no_drop
+
+Jika tidak didayakan, `method` akan ditulis ganti sementara kepada `drop` selepas 50 cetusan dalam 30 saat.
+
+Tidak tersedia apabila `method` ditetapkan kepada `drop`.
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+`hijack-dns` merampas permintaan DNS ke modul DNS sing-box.
+
+## Tindakan bukan akhir [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+`route-options` menetapkan pilihan untuk penghalaan.
+
+#### override_address
+
+Tulis ganti alamat destinasi sambungan.
+
+#### override_port
+
+Tulis ganti port destinasi sambungan.
+
+#### network_strategy
+
+Lihat [Medan Dail](/configuration/shared/dial/#network_strategy) untuk butiran.
+
+Hanya berkuat kuasa jika outbound ialah `direct` tanpa `outbound.bind_interface`,
+`outbound.inet4_bind_address` dan `outbound.inet6_bind_address` ditetapkan.
+
+#### fallback_delay
+
+Lihat [Medan Dail](/configuration/shared/dial/#fallback_delay) untuk butiran.
+
+#### udp_disable_domain_unmapping
+
+Jika didayakan, bagi permintaan proksi UDP yang dialamatkan kepada domain,
+alamat paket asal akan dihantar dalam respons dan bukannya domain yang dipetakan.
+
+Pilihan ini digunakan untuk keserasian dengan klien yang
+tidak menyokong penerimaan paket UDP dengan alamat domain, seperti Surge.
+
+#### udp_connect
+
+Jika didayakan, cuba menyambungkan sambungan UDP ke destinasi dan bukannya mendengar.
+
+#### udp_timeout
+
+Tamat masa untuk sambungan UDP.
+
+Menetapkan nilai yang lebih besar daripada tamat masa UDP dalam inbound tidak akan memberi kesan.
+
+Nilai lalai untuk sambungan yang protokolnya dihidu:
+
+| Tamat Masa | Protokol             |
+|------------|----------------------|
+| `10s`      | `dns`, `ntp`, `stun` |
+| `30s`      | `quic`, `dtls`       |
+
+Jika tiada protokol dihidu, port berikut akan dikenali sebagai protokol secara lalai:
+
+| Port | Protokol |
+|------|----------|
+| 53   | `dns`    |
+| 123  | `ntp`    |
+| 443  | `quic`   |
+| 3478 | `stun`   |
+
+#### tls_fragment
+
+Pecahkan jabat tangan TLS untuk memintas tembok api.
+
+Ciri ini bertujuan memintas tembok api ringkas berasaskan **pemadanan paket teks biasa**
+dan tidak seharusnya digunakan untuk memintas penapisan sebenar.
+
+Disebabkan prestasi yang lemah, cuba `tls_record_fragment` dahulu dan hanya gunakan pada nama pelayan yang diketahui disekat.
+
+Pada Linux, platform Apple dan Windows (memerlukan keistimewaan pentadbir),
+masa menunggu boleh dikesan secara automatik. Jika tidak, ia akan berundur kepada
+menunggu tempoh tetap yang ditentukan oleh `tls_fragment_fallback_delay`.
+
+Selain itu, jika masa menunggu sebenar kurang daripada 20ms, ia juga akan berundur kepada menunggu tempoh tetap
+kerana sasaran dianggap setempat atau berada di belakang proksi lutsinar.
+
+#### tls_fragment_fallback_delay
+
+Nilai sandaran yang digunakan apabila pembahagian TLS tidak dapat menentukan masa menunggu secara automatik.
+
+`500ms` digunakan secara lalai.
+
+#### tls_record_fragment
+
+Pecahkan jabat tangan TLS kepada beberapa rekod TLS untuk memintas tembok api.
+
+#### tls_spoof
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+<Callout type="info">
+
+Hanya disokong pada Linux, macOS dan Windows serta memerlukan keistimewaan tinggi.
+
+</Callout>
+
+Suntik TLS ClientHello palsu yang membawa SNI ini sebelum yang sebenar
+untuk memperdaya middlebox penapis SNI yang membenarkan nama hos tertentu.
+
+Lihat [`spoof`](/configuration/shared/tls/#spoof) TLS outbound untuk butiran
+dan keistimewaan yang diperlukan.
+
+#### tls_spoof_method
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Cara segmen palsu ditolak oleh pelayan sebenar. Lihat
+[`spoof_method`](/configuration/shared/tls/#spoof_method) TLS outbound untuk jadual penuh
+nilai yang diterima dan nota platform.
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+`sniff` melakukan penghiduan protokol pada sambungan.
+
+#### sniffer
+
+Penghidu yang didayakan.
+
+Semua penghidu didayakan secara lalai.
+
+Nilai protokol yang tersedia boleh didapati dalam [Hidu Protokol](/configuration/route/sniff/).
+
+#### timeout
+
+Tamat masa untuk penghiduan.
+
+`300ms` digunakan secara lalai.
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+`resolve` menyelesaikan destinasi permintaan daripada domain kepada alamat IP.
+
+#### server
+
+Menentukan tag pelayan DNS untuk digunakan dan bukannya memilih melalui penghalaan DNS.
+
+#### strategy
+
+Strategi penyelesaian DNS, nilai yang tersedia ialah: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+`dns.strategy` akan digunakan secara lalai.
+
+#### disable_cache
+
+Nyahaktifkan cache dan penyimpanan cache dalam pertanyaan ini.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Nyahaktifkan pengcachean DNS optimistik dalam pertanyaan ini.
+
+#### rewrite_ttl
+
+Tulis semula TTL dalam respons DNS.
+
+#### timeout
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Tulis ganti tamat masa pertanyaan DNS untuk carian ini.
+
+Akan menulis ganti `dns.timeout`.
+
+#### client_subnet
+
+Tambahkan rekod tambahan OPT `edns0-subnet` dengan awalan IP yang ditentukan pada setiap pertanyaan secara lalai.
+
+Jika nilai ialah alamat IP dan bukannya awalan, `/32` atau `/128` akan ditambah secara automatik.
+
+Akan menulis ganti `dns.client_subnet`.

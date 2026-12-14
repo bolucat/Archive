@@ -1,0 +1,39 @@
+---
+title: Resolved
+---
+
+Resolvedサービスは、ほかのプログラム（NetworkManagerなど）からDNS設定を受け取り、DNS解決を提供する、偽のsystemd-resolved DBUSサービスです。
+
+関連項目: [Resolved DNSサーバ](/configuration/dns/server/resolved/)
+
+### 構造
+
+```json
+{
+  "type": "resolved",
+  
+  ... // リッスンフィールド
+}
+```
+
+### リッスンフィールド
+
+詳細は[リッスンフィールド](/configuration/shared/listen/)を参照してください。
+
+### フィールド
+
+#### listen
+
+**必須**
+
+リッスンアドレス。
+
+デフォルトでは`127.0.0.53`が使用されます。
+
+#### listen_port
+
+**必須**
+
+リッスンポート。
+
+デフォルトでは`53`が使用されます。

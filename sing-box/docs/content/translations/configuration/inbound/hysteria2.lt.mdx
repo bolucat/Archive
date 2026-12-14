@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="Pakeitimai sing-box 1.14.0 versijoje">
+
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.11.0 versijoje">
+
+- ⚠️ [masquerade](#masquerade)
+- ⚠️ [ignore_client_bandwidth](#ignore_client_bandwidth)
+
+</Callout>
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-in",
+  
+  ... // Listen laukai
+
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "users": [
+    {
+      "name": "tobyxdd",
+      "password": "goofy_ahh_password"
+    }
+  ],
+  "ignore_client_bandwidth": false,
+  "tls": {},
+
+  ... // QUIC laukai
+
+  "masquerade": "", // arba {}
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "stun_domain_resolver": "", // arba {}
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  }
+}
+```
+
+<Callout type="warn" title="Skirtumas nuo oficialios Hysteria2">
+
+Oficiali programa palaiko autentifikavimo metodą, vadinamą **userpass**,
+kuris iš esmės naudoja derinį `<username>:<password>` kaip faktinį slaptažodį,
+o sing-box šio pseudonimo neteikia.
+Norėdami naudoti sing-box su oficialia programa, šį derinį turite įrašyti kaip faktinį slaptažodį.
+
+</Callout>
+
+### Listen laukai [#listen-fields]
+
+Išsamiau žr. [Listen laukai](/configuration/shared/listen/).
+
+### Laukai [#fields]
+
+#### up_mbps, down_mbps
+
+Didžiausias pralaidumas, Mbps.
+
+Jei tuščia – neribojama.
+
+Nesuderinama su `ignore_client_bandwidth`.
+
+#### obfs.type
+
+QUIC srauto maskuotojo tipas: vienas iš `salamander` `gecko`.
+
+Jei tuščia – išjungta.
+
+#### obfs.password
+
+QUIC srauto maskuotojo slaptažodis.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Mažiausias tinkle perduodamo paketo dydis baitais. Tik Gecko.
+
+Numatytoji reikšmė – `512`.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Didžiausias tinkle perduodamo paketo dydis baitais. Tik Gecko.
+
+Numatytoji reikšmė – `1200`.
+
+#### users
+
+Hysteria2 naudotojai.
+
+#### users.password
+
+Autentifikavimo slaptažodis.
+
+#### ignore_client_bandwidth
+
+*Kai `up_mbps` ir `down_mbps` nenustatyti*:
+
+Nurodo klientams naudoti BBR CC vietoj Hysteria CC.
+
+*Kai `up_mbps` ir `down_mbps` nustatyti*:
+
+Draudžia klientams naudoti BBR CC.
+
+#### tls
+
+**Privaloma**
+
+TLS konfigūracija; žr. [TLS](/configuration/shared/tls/#inbound).
+
+### QUIC laukai [#quic-fields]
+
+Išsamiau žr. [QUIC laukai](/configuration/shared/quic/).
+
+#### masquerade
+
+HTTP3 serverio elgsena (URL eilutės konfigūracija) nepavykus autentifikavimui.
+
+| Schema       | Pavyzdys                | Aprašymas                     |
+|--------------|-------------------------|-------------------------------|
+| `file`       | `file:///var/www`       | Kaip failų serveris           |
+| `http/https` | `http://127.0.0.1:8080` | Kaip atvirkštinis tarpinis serveris |
+
+Nesuderinama su `masquerade.type`.
+
+Jei maskavimas (masquerade) nesukonfigūruotas, grąžinamas 404 puslapis.
+
+#### masquerade.type
+
+HTTP3 serverio elgsena (objekto konfigūracija) nepavykus autentifikavimui.
+
+| Tipas    | Aprašymas                           | Laukai                              |
+|----------|-------------------------------------|-------------------------------------|
+| `file`   | Kaip failų serveris                 | `directory`                         |
+| `proxy`  | Kaip atvirkštinis tarpinis serveris | `url`, `rewrite_host`               |
+| `string` | Atsakyti fiksuotu atsakymu          | `status_code`, `headers`, `content` |
+
+Nesuderinama su `masquerade`.
+
+Jei maskavimas (masquerade) nesukonfigūruotas, grąžinamas 404 puslapis.
+
+#### masquerade.directory
+
+Failų serverio šakninis katalogas.
+
+#### masquerade.url
+
+Atvirkštinio tarpinio serverio paskirties URL.
+
+#### masquerade.rewrite_host
+
+Perrašyti `Host` antraštę į paskirties URL.
+
+#### masquerade.status_code
+
+Fiksuoto atsakymo būsenos kodas.
+
+#### masquerade.headers
+
+Fiksuoto atsakymo antraštės.
+
+#### masquerade.content
+
+Fiksuoto atsakymo turinys.
+
+#### bbr_profile
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+BBR spūsčių valdymo algoritmo profilis: vienas iš `conservative` `standard` `aggressive`.
+
+Numatytoji reikšmė – `standard`.
+
+#### brutal_debug
+
+Įjungti derinimo informacijos registravimą Hysteria Brutal CC.
+
+#### realm
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Užregistruoti šį įeinantįjį ryšį Hysteria Realm susitikimo (rendezvous) paslaugoje, kad būtų įjungtas NAT perėjimas.
+
+Apie susitikimo paslaugą žr. [Hysteria Realm](/configuration/service/hysteria-realm/).
+
+#### realm.server_url
+
+**Privaloma**
+
+Realm susitikimo paslaugos URL.
+
+#### realm.token
+
+Realm Bearer žetonas. Turi atitikti vieną iš `users[].token`, sukonfigūruotų realm paslaugoje.
+
+#### realm.realm_id
+
+**Privaloma**
+
+Vietos (slot) identifikatorius realm paslaugoje.
+
+1–64 simboliai, turi atitikti `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`.
+
+Išeinantieji ryšiai turi naudoti tą patį `realm_id`, kad rastų šį serverį.
+
+#### realm.stun_servers
+
+**Privaloma**
+
+STUN serverių sąrašas (`host` arba `host:port`), naudojamas viešiesiems adresams aptikti.
+
+#### realm.stun_domain_resolver
+
+Nustatyti domenų skyriklį STUN serverių domenų vardams spręsti.
+
+Ši parinktis naudoja tą patį formatą kaip [route DNS taisyklės veiksmas](/configuration/dns/rule_action/#route) be `action` lauko.
+
+Nustačius šią parinktį tiesiogiai į eilutę, tai atitinka šios parinkties `server` lauko nustatymą.
+
+Jei tuščia, naudojamas numatytasis domenų skyriklis.
+
+#### realm.ip_version
+
+Apriboti realm ryšius (STUN, hole punching ir gaunamą QUIC kelią) viena IP versija.
+
+`4` arba `6`. Jei tuščia – naudojamos abi.
+
+`listen` adresas turi būti suderinamas su pasirinkta versija.
+
+#### realm.port_mapping
+
+Palaikyti UDP prievado susiejimą vietiniame tinklų sietuve per UPnP arba NAT-PMP.
+
+Pagerina hole-punching patikimumą už tai palaikančių tinklų sietuvų.
+
+Reikia IPv4: nesuderinama su `"ip_version": 6`.
+
+#### realm.port_mapping.enabled
+
+Įjungti prievado susiejimą.
+
+#### realm.port_mapping.timeout
+
+Tinklų sietuvo aptikimo ir susiejimo operacijų laukimo laikas.
+
+Numatytoji reikšmė – `10s`.
+
+#### realm.port_mapping.lifetime
+
+Susiejimo nuomos galiojimo laikas.
+
+Numatytoji reikšmė – `10m`.
+
+#### realm.http_client
+
+HTTP klientas, naudojamas ryšiui su realm.
+
+Išsamiau žr. [HTTP klientas](/configuration/shared/http-client/).

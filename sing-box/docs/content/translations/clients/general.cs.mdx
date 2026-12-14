@@ -1,0 +1,60 @@
+---
+title: Obecné
+---
+
+Popisuje a vysvětluje funkce, které grafičtí klienti sing-box implementují jednotně.
+
+### Profil [#profile]
+
+Profil popisuje konfigurační soubor sing-box a jeho stav.
+
+#### Místní [#local]
+
+* Místní profil představuje místní konfiguraci sing-box s minimálním stavem
+* Grafický klient musí poskytovat editor pro úpravu obsahu konfigurace
+
+#### iCloud (v iOS a macOS) [#icloud-on-ios-and-macos]
+
+* Profil iCloud představuje vzdálenou konfiguraci sing-box, jejímž zdrojem aktualizací je iCloud
+* Konfigurační soubor je uložen ve složce sing-box na iCloudu
+* Grafický klient musí poskytovat editor pro úpravu obsahu konfigurace
+
+#### Vzdálený [#remote]
+
+* Vzdálený profil představuje vzdálenou konfiguraci sing-box, jejímž zdrojem aktualizací je URL.
+* Grafický klient by měl poskytovat prohlížeč obsahu konfigurace
+* Grafický klient musí implementovat automatickou aktualizaci profilu (výchozí interval je 60 minut) a ověřování HTTP Basic.
+
+Grafický klient zároveň musí podporovat import vzdálených profilů
+prostřednictvím specifického schématu URL. URL je definována takto:
+
+```
+sing-box://import-remote-profile?url=urlEncodedURL#urlEncodedName
+```
+
+### Řídicí panel [#dashboard]
+
+Když služba sing-box běží, grafický klient by měl poskytovat rozhraní řídicího panelu pro správu služby.
+
+#### Stav [#status]
+
+Řídicí panel by měl zobrazovat stavové informace, jako je paměť, připojení a provoz.
+
+#### Režim [#mode]
+
+Řídicí panel by měl poskytovat přepínač režimu, pokud konfigurace používá alespoň dvě hodnoty `clash_mode`.
+
+#### Skupiny [#groups]
+
+Pokud konfigurace obsahuje skupinová odchozí spojení (konkrétně Selector nebo URLTest),
+řídicí panel by měl poskytovat výběr skupiny pro zobrazení stavu nebo přepínání.
+
+### Ostatní [#chore]
+
+#### Jádro [#core]
+
+Grafičtí klienti by měli poskytovat sekci Jádro:
+
+* Zobrazení aktuální verze sing-box
+* Tlačítko pro vyčištění pracovního adresáře
+* Přepínač omezovače paměti

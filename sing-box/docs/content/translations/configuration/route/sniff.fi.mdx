@@ -1,0 +1,38 @@
+---
+title: Protokollan tunnistus
+---
+
+<Callout type="info" title="Muutokset sing-box 1.10.0:ssa">
+
+➕ QUIC-asiakastyypin tunnistustuki QUIC:lle  
+➕ Chromium-tuki QUIC:lle  
+➕ BitTorrent-tuki  
+➕ DTLS-tuki  
+➕ SSH-tuki  
+➕ RDP-tuki
+
+</Callout>
+
+Reitityssäännön toiminto [`sniff`](/configuration/route/rule_action/#sniff) tunnistaa yhteyden protokollan ja verkkotunnuksen (jos sellainen on).
+
+#### Tuetut protokollat [#supported-protocols]
+
+| Verkko | Protokolla | Verkkotunnus | Asiakas |
+|:-------:|:------------:|:-----------:|:----------------:|
+| TCP | `http` | Host | / |
+| TCP | `tls` | Palvelinnimi | / |
+| UDP | `quic` | Palvelinnimi | QUIC-asiakastyyppi |
+| UDP | `stun` | / | / |
+| TCP/UDP | `dns` | / | / |
+| TCP/UDP | `bittorrent` | / | / |
+| UDP | `dtls` | / | / |
+| TCP | `ssh` | / | SSH-asiakkaan nimi |
+| TCP | `rdp` | / | / |
+| UDP | `ntp` | / | / |
+
+| QUIC-asiakas | Tyyppi |
+|:------------------------:|:----------:|
+| Chromium/Cronet | `chromium` |
+| Safari/Apple Network API | `safari` |
+| Firefox / uquic firefox | `firefox` |
+| quic-go / uquic chrome | `quic-go` |

@@ -1,0 +1,46 @@
+---
+title: sing-box for Apple platforms
+---
+
+SFI/SFM/SFT пайдаланушыларға жергілікті немесе қашықтағы sing-box конфигурация файлдарын басқаруға және іске қосуға мүмкіндік береді,
+сондай-ақ TUN мөлдір проксиі сияқты платформаға тән функцияларды іске асырады.
+
+## Талаптар [#requirements]
+
+* iOS 15.0+ / macOS 13.0+ / Apple tvOS 17.0+
+* Қытайдың материктік бөлігінен тыс тіркелген Apple аккаунты
+
+## Жүктеп алу [#download]
+
+* [App Store](https://apps.apple.com/app/sing-box-mt/id6785326793) (iOS / Apple tvOS)
+* TestFlight (Beta)
+
+TestFlight квотасы тек [демеушілерге](/sponsors/) қолжетімді
+(бір реттік демеушілік те қабылданады).
+
+## Жүктеп алу (jailbreak жасалған iOS нұсқасы) [#download-ios-jailbreak-version]
+
+* [GitHub Releases](https://github.com/SagerNet/sing-box/releases)
+    * `SFI-iphoneos-arm64.deb`: rootless
+    * `SFI-iphoneos-arm64e.deb`: roothide
+
+SFI-дың jailbreak нұсқасы rootless немесе roothide iOS 15.0+ жүйесін қажет етеді.
+
+Қосымша мүмкіндіктер:
+
+* Құрылғыда [Tailscale SSH серверін](/configuration/endpoint/tailscale/#ssh_server) іске қосуға болады.
+* [Процестерді сәйкестендіру](/configuration/route/rule/#process_name) (`process_name`, `process_path`, `user` және т.б.) маршруттау және DNS ережелерінде жұмыс істейді.
+
+## Жүктеп алу (macOS дербес нұсқасы) [#download-macos-standalone-version]
+
+* [Homebrew Cask](https://formulae.brew.sh/cask/sfm)
+
+```bash
+# brew install sfm
+```
+
+* [GitHub Releases](https://github.com/SagerNet/sing-box/releases)
+
+## Бастапқы код [#source-code]
+
+* [GitHub](https://github.com/SagerNet/sing-box-for-apple)

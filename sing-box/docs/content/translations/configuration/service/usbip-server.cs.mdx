@@ -1,0 +1,76 @@
+---
+title: Server USB/IP
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Služba Server USB/IP exportuje místní USB zařízení prostřednictvím [USB/IP](https://usbip.sourceforge.net/),
+aby mohla být importována [Klientem USB/IP](/configuration/service/usbip-client/) nebo standardním USB/IP
+klientem.
+
+Dostupná v Linuxu, Windows a macOS (macOS vyžaduje sestavení s CGO a exportování zařízení
+vyžaduje vypnutí funkce System Integrity Protection). Není dostupná v iOS.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "usbip-server",
+
+  ... // Pole naslouchání
+
+  "provider": "",
+  "devices": []
+}
+```
+
+### Pole naslouchání [#listen-fields]
+
+Podrobnosti viz [Pole naslouchání](/configuration/shared/listen/).
+
+`listen_port` má výchozí hodnotu `3240`.
+
+### Pole [#fields]
+
+#### provider
+
+Poskytovatel zdroje zařízení.
+
+- `default`: Exportuje místní zařízení vyhovující poli `devices`. Výchozí hodnota.
+- `dynamic`: Zařízení jsou poskytována za běhu prostřednictvím klienta [sing-box API](/configuration/service/api/)
+  místo konfigurace, na podporovaných platformách: v grafických klientech sing-box pro
+  [macOS](/clients/apple/) a [Android](/clients/android/) a v prohlížečích založených na Chromiu se
+  [sing-box Dashboard](https://github.com/SagerNet/sing-box-dashboard).
+
+<Callout type="info">
+
+Poskytovatel `default` je podporován pouze při přímém spuštění z příkazové řádky v Linuxu, Windows
+a macOS a vyžaduje zvýšená oprávnění.
+
+</Callout>
+
+#### devices
+
+**Povinné** při použití poskytovatele `default`.
+
+Seznam pravidel pro výběr zařízení určující, která místní USB zařízení se mají exportovat.
+
+Formát objektu:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Pole objektu:
+
+- `bus_id`: ID sběrnice USB, např. `1-2`.
+- `vendor_id`: ID výrobce USB jako číslo.
+- `product_id`: ID produktu USB jako číslo.
+- `serial`: Sériové číslo zařízení.
+
+V rámci jednoho objektu se musí shodovat všechna zadaná pole; více objektů se kombinuje jako sjednocení. Vyžadováno je alespoň jedno pole.

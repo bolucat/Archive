@@ -1,0 +1,74 @@
+---
+title: Trojan
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-in",
+
+  ... // Polja za poslušanje
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "tls": {},
+  "fallback": {
+    "server": "127.0.0.1",
+    "server_port": 8080
+  },
+  "fallback_for_alpn": {
+    "http/1.1": {
+      "server": "127.0.0.1",
+      "server_port": 8081
+    }
+  },
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Polja za poslušanje [#listen-fields]
+
+Podrobnosti so v [Polja za poslušanje](/configuration/shared/listen/).
+
+### Polja [#fields]
+
+#### users
+
+**Obvezno**
+
+Uporabniki Trojan.
+
+#### tls
+
+Konfiguracija TLS, glejte [TLS](/configuration/shared/tls/#inbound).
+
+#### fallback
+
+<Callout type="error">
+
+Ni dokazov, da GFW zaznava in blokira strežnike Trojan na podlagi odgovorov HTTP, odpiranje standardnih vrat http/s na strežniku pa je veliko večji podpis.
+
+</Callout>
+
+Konfiguracija nadomestnega strežnika. Onemogočeno, če sta `fallback` in `fallback_for_alpn` prazna.
+
+#### fallback_for_alpn
+
+Konfiguracija nadomestnega strežnika za določen ALPN.
+
+Če ni prazno, bodo nadomestne zahteve TLS z ALPN, ki ni v tej tabeli, zavrnjene.
+
+#### multiplex
+
+Podrobnosti so v [Multiplex](/configuration/shared/multiplex/#inbound).
+
+#### transport
+
+Konfiguracija prenosa V2Ray, glejte [Prenos V2Ray](/configuration/shared/v2ray-transport/).

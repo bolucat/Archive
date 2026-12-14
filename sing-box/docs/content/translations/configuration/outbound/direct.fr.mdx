@@ -1,0 +1,52 @@
+---
+title: Direct
+---
+
+<Callout type="info" title="Modifications dans sing-box 1.11.0">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+Le sortant `direct` envoie les requêtes directement.
+
+### Structure
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // Champs de connexion
+}
+```
+
+### Champs [#fields]
+
+#### override_address
+
+<Callout type="error" title="Obsolète depuis sing-box 1.11.0">
+
+Les champs de remplacement de destination sont obsolètes depuis sing-box 1.11.0 et seront supprimés dans sing-box 1.13.0 ; voir [Migration](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Remplace l’adresse de destination de la connexion.
+
+#### override_port
+
+<Callout type="error" title="Obsolète depuis sing-box 1.11.0">
+
+Les champs de remplacement de destination sont obsolètes depuis sing-box 1.11.0 et seront supprimés dans sing-box 1.13.0 ; voir [Migration](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Remplace le port de destination de la connexion.
+
+### Champs de connexion [#dial-fields]
+
+Voir [Champs de connexion](/configuration/shared/dial/) pour plus de détails.

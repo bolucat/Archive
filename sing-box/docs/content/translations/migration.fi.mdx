@@ -1,0 +1,1685 @@
+---
+title: Siirtyminen
+---
+
+## 1.15.0
+
+### Siirry uuteen TUN-pinoon [#migrate-tun-stack]
+
+Versiosta 1.15.0 alkaen sing-tun käyttää omaa TCP/IP-pinoaan, joka tuo merkittäviä parannuksia kaikkiin aiempiin
+toteutuksiin verrattuna huippusuorituskyvyssä, energiatehokkuudessa ja muistinkäytössä.
+Poista `stack`-valinta käyttääksesi sitä.
+
+`stack`-valinta on vanhentunut sing-box 1.15.0:ssa ja se poistetaan sing-box 1.17.0:ssa.
+
+`with_gvisor`-[käännöstunniste](/installation/build-from-source/#build-tags) ei enää sisälly oletuksena;
+arvon `gvisor` tai `mixed` määrittäminen ilman sitä aiheuttaa vanhentumisvaroituksen ja palaa sing-tunin omaan TCP/IP-pinoon.
+
+<Tabs items={["Vanhentunut", "Siirretty"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"],
+      "stack": "system"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Siirretty">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.14.0
+
+### Siirrä macOS:n erillisen asiakasohjelman tiedot [#migrate-the-macos-standalone-client-data]
+
+Apple-alustojen asiakasohjelmat siirtyivät uudelle Apple-kehittäjätilille, joten macOS:n erillinen asiakasohjelma
+on uusi appi, eivätkä profiilit ja asetukset periydy.
+
+Ennen sing-box 1.14.0-rc.2:n tai uudemman käynnistämistä ne voidaan siirtää seuraavilla komennoilla:
+
+```bash
+mv ~/Library/Group\ Containers/287TTNZF8L.io.nekohasekai.sfavt \
+  ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+```
+
+Jos olet jo tehnyt siirron tämän komennon aiemmalla versiolla ja käynnistyksessä
+näkyy käyttöoikeuskehote, suorita seuraavat komennot ja käynnistä appi uudelleen:
+
+```bash
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+tccutil reset All io.nekohasekai.sfamt.standalone
+```
+
+### Siirrä sisäinen ACME varmenteen tarjoajaan [#migrate-inline-acme-to-certificate-provider]
+
+TLS:n sisäiset ACME-valinnat ovat vanhentuneita ja ne voidaan korvata varmenteen tarjoajilla.
+
+Useimmat `tls.acme`-kentät voidaan siirtää ACME-varmenteen tarjoajaan sellaisinaan.
+Katso sing-box 1.14.0:ssa lisätyt uudet kentät sivulta [ACME](/configuration/shared/certificate-provider/acme/).
+
+<Callout type="info" title="Viitteet">
+
+[TLS](/configuration/shared/tls/#certificate_provider) /
+[Varmenteen tarjoaja](/configuration/shared/certificate-provider/)
+
+</Callout>
+
+<Tabs items={["Vanhentunut", "Sisäinen", "Jaettu"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "acme": {
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Sisäinen">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": {
+          "type": "acme",
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Jaettu">
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "acme",
+      "tag": "my-cert",
+      "domain": ["example.com"],
+      "email": "admin@example.com"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": "my-cert"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+### Siirrä osoitesuodatuskentät vastaustäsmäytykseen [#migrate-address-filter-fields-to-response-matching]
+
+DNS-sääntöjen vanhat osoitesuodatuskentät (`ip_cidr`, `ip_is_private` ilman `match_response`-kenttää) ovat vanhentuneita
+yhdessä vanhan `rule_set_ip_cidr_accept_empty`-DNS-sääntökohdan kanssa. Myös DNS-sääntö, joka viittaa vain `ip_cidr`-kohtia
+sisältävään sääntöjoukkoon (esimerkiksi GeoIP-sääntöjoukkoon) ilman `match_response`-kenttää, hylätään
+käynnistyksessä, kun DNS-säännöt käyttävät sing-box 1.14.0:ssa lisättyjä ominaisuuksia, kuten `evaluate`, `match_response`
+tai `ip_version`.
+
+Käytä sing-box 1.14.0:ssa [`evaluate`](/configuration/dns/rule_action/#evaluate)-toimintoa
+DNS-vastauksen hakemiseen ja täsmää sitä vastaan nimenomaisesti `match_response`-kentällä.
+
+<Callout type="info" title="Viitteet">
+
+[DNS-sääntö](/configuration/dns/rule/) /
+[DNS-sääntötoiminto](/configuration/dns/rule_action/#evaluate)
+
+</Callout>
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "action": "evaluate",
+        "server": "remote"
+      },
+      {
+        "match_response": true,
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Siirrä riippumaton DNS-välimuisti [#migrate-independent-dns-cache]
+
+`independent_cache` on vanhentunut; poista kenttä.
+
+<Callout type="info" title="Viitteet">
+
+[DNS](/configuration/dns/)
+
+</Callout>
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "dns": {
+    "independent_cache": true
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "dns": {}
+}
+```
+
+</Tab>
+</Tabs>
+
+### Siirrä store_rdrc [#migrate-store_rdrc]
+
+`store_rdrc` on vanhentunut ja voidaan korvata kentällä `store_dns`,
+joka tallentaa koko DNS-välimuistin välimuistitiedostoon.
+
+<Callout type="info" title="Viitteet">
+
+[Välimuistitiedosto](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_dns": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Kenttien ip_version ja query_type toimintamuutokset DNS-säännöissä [#ip_version-and-query_type-behavior-changes-in-dns-rules]
+
+sing-box 1.14.0:ssa kenttien
+[`ip_version`](/configuration/dns/rule/#ip_version) ja
+[`query_type`](/configuration/dns/rule/#query_type) toiminta DNS-säännöissä sekä
+[`query_type`](/configuration/rule-set/headless-rule/#query_type)-kentän toiminta viitatuissa
+sääntöjoukoissa muuttuu kahdella tavalla.
+
+Ensinnäkin nämä kentät tulevat nyt voimaan myös silloin, kun DNS-sääntö täsmätään
+sisäisestä verkkotunnuksen selvityksestä, joka ei kohdistu tiettyyn DNS-palvelimeen, kuten
+reitityssäännön [`resolve`](/configuration/route/rule_action/#resolve)-toiminnosta
+ilman asetettua `server`-kenttää.
+
+Toiseksi kentän `ip_version` tai `query_type` asettaminen DNS-säännössä tai viittaaminen
+`query_type`-kentän sisältävään sääntöjoukkoon ei ole enää samassa DNS-määrityksessä
+yhteensopiva DNS-sääntöjen vanhojen osoitesuodatuskenttien, DNS-sääntötoiminnon vanhan
+`strategy`-valinnan eikä vanhan `rule_set_ip_cidr_accept_empty`-DNS-sääntökohdan kanssa.
+Tällainen määritys hylätään käynnistyksessä. Yhdistääksesi nämä kentät osoitepohjaiseen
+suodatukseen siirry vastaustäsmäytykseen [`evaluate`](/configuration/dns/rule_action/#evaluate)-toiminnolla ja
+[`match_response`](/configuration/dns/rule/#match_response)-kentällä; katso
+[Siirrä osoitesuodatuskentät vastaustäsmäytykseen](#migrate-address-filter-fields-to-response-matching).
+
+<Callout type="info" title="Viitteet">
+
+[DNS-sääntö](/configuration/dns/rule/) /
+[Päätön sääntö](/configuration/rule-set/headless-rule/) /
+[Reitityssääntötoiminto](/configuration/route/rule_action/#resolve)
+
+</Callout>
+
+## 1.12.0
+
+### Siirry uusiin DNS-palvelinmuotoihin [#migrate-to-new-dns-server-formats]
+
+DNS-palvelimet on uudistettu suorituskyvyn ja skaalautuvuuden parantamiseksi.
+
+<Callout type="info" title="Viitteet">
+
+[DNS-palvelin](/configuration/dns/server/) /
+[Vanha DNS-palvelin](/configuration/dns/server/legacy/)
+
+</Callout>
+
+<Tabs items={["Paikallinen", "TCP", "UDP", "TLS", "HTTPS", "QUIC", "HTTP3", "DHCP", "FakeIP", "RCode", "Palvelimet verkkotunnusosoitteella", "Palvelimet strategialla", "Palvelimet asiakkaan aliverkolla"]}>
+<Tab value="Paikallinen">
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TCP">
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tcp://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tcp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="UDP">
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TLS">
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tls://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTPS">
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="QUIC">
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "quic://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "quic",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTP3">
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "h3://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DHCP">
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "dhcp://auto"
+      },
+      {
+        "address": "dhcp://en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+      },
+      {
+        "type": "dhcp",
+        "interface": "en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="FakeIP">
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "address": "fakeip",
+        "tag": "fakeip"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ],
+    "fakeip": {
+      "enabled": true,
+      "inet4_range": "198.18.0.0/15",
+      "inet6_range": "2001:2::/48"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "fakeip",
+        "tag": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="RCode">
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "rcode://refused"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "domain": [
+          "example.com"
+        ],
+        // muut säännöt
+
+        "action": "predefined",
+        "rcode": "REFUSED"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Palvelimet verkkotunnusosoitteella">
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://dns.google/dns-query",
+        "address_resolver": "google"
+      },
+      {
+        "tag": "google",
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "dns.google",
+        "domain_resolver": "google"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Palvelimet strategialla">
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1",
+        "strategy": "ipv4_only"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "strategy": "ipv4_only"
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Palvelimet asiakkaan aliverkolla">
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### Siirrä outboundin DNS-sääntökohdat verkkotunnuksen selvittäjään [#migrate-outbound-dns-rule-items-to-domain-resolver]
+
+Vanhat outboundin DNS-säännöt ovat vanhentuneita ja ne voidaan korvata uusilla verkkotunnuksen selvittäjän valinnoilla.
+
+<Callout type="info" title="Viitteet">
+
+[DNS-sääntö](/configuration/dns/rule/#outbound) /
+[Dial-kentät](/configuration/shared/dial/#domain_resolver) /
+[Reititys](/configuration/route/#default_domain_resolver)
+
+</Callout>
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local",
+        "tag": "local"
+      }
+    ],
+    "rules": [
+      {
+        "outbound": "any",
+        "server": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "rewrite_ttl": 60,
+        "client_subnet": "1.1.1.1"
+      },
+      // tai "domain_resolver": "local",
+    }
+  ],
+
+  // tai
+
+  "route": {
+    "default_domain_resolver": {
+      "server": "local",
+      "rewrite_ttl": 60,
+      "client_subnet": "1.1.1.1"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Siirrä outboundin domain_strategy-valinta verkkotunnuksen selvittäjään [#migrate-outbound-domain-strategy-option-to-domain-resolver]
+
+<Callout type="info" title="Viitteet">
+
+[Dial-kentät](/configuration/shared/dial/#domain_strategy)
+
+</Callout>
+
+Dial-kenttien `domain_strategy`-valinta on vanhentunut ja se voidaan korvata uudella verkkotunnuksen selvittäjän valinnalla.
+
+Huomaa, että koska osa sing-box 1.12:ssa esitellyistä uusista DNS-palvelimista käyttää Dial-kenttiä,
+jotkut luulevat virheellisesti, että `domain_strategy` on sama ominaisuus kuin vanhoissa DNS-palvelimissa.
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_strategy": "prefer_ipv4",
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+ {
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "strategy": "prefer_ipv4"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.11.0
+
+### Siirrä vanhat erityisoutboundit sääntötoimintoihin [#migrate-legacy-special-outbounds-to-rule-actions]
+
+Vanhat erityisoutboundit ovat vanhentuneita ja ne voidaan korvata sääntötoiminnoilla.
+
+<Callout type="info" title="Viitteet">
+
+[Sääntötoiminto](/configuration/route/rule_action/) / 
+[Block](/configuration/outbound/block/) / 
+[DNS](/configuration/outbound/dns/)
+
+</Callout>
+
+<Tabs items={["Block", "DNS"]}>
+<Tab value="Block">
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "block",
+      "tag": "block"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "outbound": "block"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "action": "reject"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DNS">
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "inbound": [
+    {
+      ...,
+
+      "sniff": true
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "dns",
+      "type": "dns"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "protocol": "dns",
+        "outbound": "dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### Siirrä vanhat inbound-kentät sääntötoimintoihin [#migrate-legacy-inbound-fields-to-rule-actions]
+
+Inbound-kentät ovat vanhentuneita ja ne voidaan korvata sääntötoiminnoilla.
+
+<Callout type="info" title="Viitteet">
+
+[Listen-kentät](/configuration/shared/listen/) /
+[Sääntö](/configuration/route/rule/) / 
+[Sääntötoiminto](/configuration/route/rule_action/) / 
+[DNS-sääntö](/configuration/dns/rule/) / 
+[DNS-sääntötoiminto](/configuration/dns/rule_action/)
+
+</Callout>
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "sniff": true,
+      "sniff_timeout": "1s",
+      "domain_strategy": "prefer_ipv4"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "in"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": "in",
+        "action": "resolve",
+        "strategy": "prefer_ipv4"
+      },
+      {
+        "inbound": "in",
+        "action": "sniff",
+        "timeout": "1s"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Siirrä kohteen ohituskentät reititysvalintoihin [#migrate-destination-override-fields-to-route-options]
+
+Direct-outboundin kohteen ohituskentät ovat vanhentuneita ja ne voidaan korvata reititysvalinnoilla.
+
+<Callout type="info" title="Viitteet">
+
+[Sääntötoiminto](/configuration/route/rule_action/) /
+[Direct](/configuration/outbound/direct/)
+
+</Callout>
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "override_address": "1.1.1.1",
+      "override_port": 443
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "route-options", // tai route
+        "override_address": "1.1.1.1",
+        "override_port": 443
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Siirrä WireGuard-outbound päätepisteeksi [#migrate-wireguard-outbound-to-endpoint]
+
+WireGuard-outbound on vanhentunut ja se voidaan korvata päätepisteellä.
+
+<Callout type="info" title="Viitteet">
+
+[Päätepiste](/configuration/endpoint/) /
+[WireGuard-päätepiste](/configuration/endpoint/wireguard/) /
+[WireGuard-outbound](/configuration/outbound/wireguard/)
+
+</Callout>
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "wireguard",
+      "tag": "wg-out",
+
+      "server": "127.0.0.1",
+      "server_port": 10001,
+      "system_interface": true,
+      "gso": true,
+      "interface_name": "wg0",
+      "local_address": [
+        "10.0.0.1/32"
+      ],
+      "private_key": "<private_key>",
+      "peer_public_key": "<peer_public_key>",
+      "pre_shared_key": "<pre_shared_key>",
+      "reserved": [0, 0, 0],
+      "mtu": 1408
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "wireguard",
+      "tag": "wg-ep",
+      "system": true,
+      "name": "wg0",
+      "mtu": 1408,
+      "address": [
+        "10.0.0.2/32"
+      ],
+      "private_key": "<private_key>",
+      "listen_port": 10000,
+      "peers": [
+        {
+          "address": "127.0.0.1",
+          "port": 10001,
+          "public_key": "<peer_public_key>",
+          "pre_shared_key": "<pre_shared_key>",
+          "allowed_ips": [
+            "0.0.0.0/0"
+          ],
+          "persistent_keepalive_interval": 30,
+          "reserved": [0, 0, 0]
+        }
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.10.0
+
+### TUN-osoitekentät on yhdistetty [#tun-address-fields-are-merged]
+
+`inet4_address` ja `inet6_address` on yhdistetty kentäksi `address`,
+`inet4_route_address` ja `inet6_route_address` on yhdistetty kentäksi `route_address`,
+`inet4_route_exclude_address` ja `inet6_route_exclude_address` on yhdistetty kentäksi `route_exclude_address`.
+
+<Callout type="info" title="Viitteet">
+
+[TUN](/configuration/inbound/tun/)
+
+</Callout>
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "inet4_address": "172.19.0.1/30",
+      "inet6_address": "fdfe:dcba:9876::1/126",
+      "inet4_route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1"
+      ],
+      "inet6_route_address": [
+        "::/1",
+        "8000::/1"
+      ],
+      "inet4_route_exclude_address": [
+        "192.168.0.0/16"
+      ],
+      "inet6_route_exclude_address": [
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1",
+        "::/1",
+        "8000::/1"
+      ],
+      "route_exclude_address": [
+        "192.168.0.0/16",
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.9.5
+
+### Bundle Identifier -päivitykset Apple-alustojen asiakasohjelmissa [#bundle-identifier-updates-in-apple-platform-clients]
+
+Vanhan Apple-kehittäjätilimme ongelmien vuoksi
+voimme julkaista sing-box-apit uudelleen vain vaihtamalla Bundle Identifier -tunnisteet,
+mikä tarkoittaa, etteivät tiedot periydy automaattisesti.
+
+iOS:ssä sinun on varmuuskopioitava vanhat tietosi itse (jos sinulla on yhä pääsy niihin);  
+tvOS:ssä sinun on tuotava profiilit uudelleen iPhonesta tai iPadista tai luotava ne käsin;  
+macOS:ssä voit siirtää tietokansion seuraavalla komennolla:
+
+```bash
+cd ~/Library/Group\ Containers && \ 
+  mv group.io.nekohasekai.sfa group.io.nekohasekai.sfavt
+```
+
+## 1.9.0
+
+### Kentän `domain_suffix` toimintapäivitys [#domain_suffix-behavior-update]
+
+Ennen sing-box 1.9.0:aa `domain_suffix` täsmäsi kirjaimellisiin päätteisiin.
+
+sing-box 1.9.0 muuttaa `domain_suffix`-kentän toimintaa: jos säännön arvo alkaa merkillä `.`,
+toiminta säilyy ennallaan; muuten se täsmää muotoon `(domain|.+\.domain)`.
+
+### Kentän `process_path` muotopäivitys Windowsissa [#process_path-format-update-on-windows]
+
+sing-boxin `process_path`-sääntö on peritty Clashista;
+alkuperäinen koodi käyttää paikallisen järjestelmän polkumuotoa (esim. `\Device\HarddiskVolume1\folder\program.exe`),
+mutta kun laitteessa on useita levyjä, HarddiskVolumen sarjanumero ei ole vakaa.
+
+sing-box 1.9.0 saa QueryFullProcessImageNameW-funktion palauttamaan Win32-polun (kuten `C:\folder\program.exe`),
+mikä vaikuttaa olemassa oleviin `process_path`-käyttötapauksiin Windowsissa.
+
+## 1.8.0
+
+### Siirrä välimuistitiedosto Clash API:sta erillisiin asetuksiin [#migrate-cache-file-from-clash-api-to-independent-options]
+
+<Callout type="info" title="Viitteet">
+
+[Clash API](/configuration/experimental/clash-api/) / 
+[Välimuistitiedosto](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "experimental": {
+    "clash_api": {
+      "cache_file": "cache.db", // oletusarvo
+      "cahce_id": "my_profile2",
+      "store_mode": true,
+      "store_selected": true,
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "experimental"  : {
+    "cache_file": {
+      "enabled": true,
+      "path": "cache.db", // oletusarvo
+      "cache_id": "my_profile2",
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Siirrä GeoIP sääntöjoukkoihin [#migrate-geoip-to-rule-sets]
+
+<Callout type="info" title="Viitteet">
+
+[GeoIP](/configuration/route/geoip/) / 
+[Reititys](/configuration/route/) / 
+[Reitityssääntö](/configuration/route/rule/) / 
+[DNS-sääntö](/configuration/dns/rule/) / 
+[sääntöjoukko](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+`sing-box geoip` -komennoilla voit muuntaa mukautetun GeoIP-tietokannan sääntöjoukoiksi.
+
+</Callout>
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geoip": "private",
+        "outbound": "direct"
+      },
+      {
+        "geoip": "cn",
+        "outbound": "direct"
+      },
+      {
+        "source_geoip": "cn",
+        "outbound": "block"
+      }
+    ],
+    "geoip": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-cn",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-us",
+        "rule_set_ipcidr_match_source": true,
+        "outbound": "block"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geoip-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs",
+        "download_detour": "proxy"
+      },
+      {
+        "tag": "geoip-us",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-us.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // tarvitaan sääntöjoukkojen välimuistin tallentamiseen
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Siirrä Geosite sääntöjoukkoihin [#migrate-geosite-to-rule-sets]
+
+<Callout type="info" title="Viitteet">
+
+[Geosite](/configuration/route/geosite/) / 
+[Reititys](/configuration/route/) / 
+[Reitityssääntö](/configuration/route/rule/) / 
+[DNS-sääntö](/configuration/dns/rule/) / 
+[sääntöjoukko](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+`sing-box geosite` -komennoilla voit muuntaa mukautetun Geosite-tietokannan sääntöjoukoiksi.
+
+</Callout>
+
+<Tabs items={["Vanhentunut", "Uusi"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geosite": "cn",
+        "outbound": "direct"
+      }
+    ],
+    "geosite": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Uusi">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "rule_set": "geosite-cn",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geosite-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // tarvitaan sääntöjoukkojen välimuistin tallentamiseen
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>

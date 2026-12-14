@@ -1,0 +1,37 @@
+---
+title: Wi-Fiの状態
+---
+
+<Callout type="info" title="sing-box 1.13.0での変更">
+
+➕ Linuxのサポート  
+➕ Windowsのサポート
+
+</Callout>
+
+sing-boxはWi-Fiの状態を監視し、`wifi_ssid`と`wifi_bssid`に基づくルーティングルールを利用できるようにします。
+
+### プラットフォームのサポート
+
+| プラットフォーム  | サポート          | 備考                     |
+|-----------------|------------------|--------------------------|
+| Android         | ✅ | グラフィカルクライアントで |
+| Appleプラットフォーム | ✅ | グラフィカルクライアントで |
+| Linux           | ✅ | 対応するデーモンが必要     |
+| Windows         | ✅ | WLAN API                 |
+| その他          | ❌ |                          |
+
+### Linux
+
+次のバックエンドがサポートされており、優先順位に従って自動検出されます:
+
+| バックエンド       | インターフェイス |
+|------------------|-------------|
+| NetworkManager   | D-Bus       |
+| IWD              | D-Bus       |
+| wpa_supplicant   | Unixソケット |
+| ConnMan          | D-Bus       |
+
+### Windows
+
+Windows WLAN APIを使用します。

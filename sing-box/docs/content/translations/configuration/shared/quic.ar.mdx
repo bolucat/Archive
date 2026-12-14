@@ -1,0 +1,30 @@
+---
+title: حقول QUIC
+---
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+### الهيكل [#structure]
+
+```json
+{
+  "initial_packet_size": 0,
+  "disable_path_mtu_discovery": false,
+
+  ... // حقول HTTP2
+}
+```
+
+### الحقول [#fields]
+
+#### initial_packet_size
+
+حجم حزمة QUIC الأولية.
+
+#### disable_path_mtu_discovery
+
+تعطيل اكتشاف path MTU في QUIC.
+
+### حقول HTTP2 [#http2-fields]
+
+راجع [حقول HTTP2](/configuration/shared/http2/) للتفاصيل.

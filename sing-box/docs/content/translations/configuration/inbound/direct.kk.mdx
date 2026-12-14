@@ -1,0 +1,40 @@
+---
+title: Тікелей
+---
+
+`direct` кіріс қосылымы – туннель сервері.
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // Listen өрістері
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### Listen өрістері [#listen-fields]
+
+Толығырақ: [Listen өрістері](/configuration/shared/listen/).
+
+### Өрістер [#fields]
+
+#### network
+
+Тыңдау желісі: `tcp` немесе `udp`.
+
+Бос болса, екеуі де тыңдалады.
+
+#### override_address
+
+Қосылымның мақсатты мекенжайын қайта анықтау.
+
+#### override_port
+
+Қосылымның мақсатты портын қайта анықтау.

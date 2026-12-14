@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### server
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಸರ್ವರ್ ವಿಳಾಸ.
+
+#### server_port
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಸರ್ವರ್ ಪೋರ್ಟ್.
+
+#### password
+
+**ಅಗತ್ಯವಿದೆ**
+
+AnyTLS ಪಾಸ್‌ವರ್ಡ್.
+
+#### idle_session_check_interval
+
+ನಿಷ್ಕ್ರಿಯ ಸೆಶನ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸುವ ಮಧ್ಯಂತರ. ಡೀಫಾಲ್ಟ್: 30s.
+
+#### idle_session_timeout
+
+ಪರಿಶೀಲನೆಯಲ್ಲಿ, ಇದಕ್ಕಿಂತ ಹೆಚ್ಚು ಕಾಲ ನಿಷ್ಕ್ರಿಯವಾಗಿರುವ ಸೆಶನ್‌ಗಳನ್ನು ಮುಚ್ಚಿ. ಡೀಫಾಲ್ಟ್: 30s.
+
+#### min_idle_session
+
+ಪರಿಶೀಲನೆಯಲ್ಲಿ, ಕನಿಷ್ಠ ಮೊದಲ `n` ನಿಷ್ಕ್ರಿಯ ಸೆಶನ್‌ಗಳನ್ನು ತೆರೆದಿರಿಸಲಾಗುತ್ತದೆ. ಡೀಫಾಲ್ಟ್ ಮೌಲ್ಯ: `n`=0
+
+#### client_metadata
+
+[AnyTLS ಕ್ಲೈಂಟ್ ಮೆಟಾಡೇಟಾ](/manual/misc/anytls-client-metadata/) ನೋಡಿ.
+
+#### tls
+
+**ಅಗತ್ಯವಿದೆ**
+
+TLS ಕಾನ್ಫಿಗರೇಶನ್, [TLS](/configuration/shared/tls/#outbound) ನೋಡಿ.
+
+### ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು [#dial-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/) ನೋಡಿ.

@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="از sing-box 1.15.0" />
+
+### ساختار [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### فیلدها [#fields]
+
+#### endpoint
+
+**الزامی**
+
+tag مربوط به [Endpoint کلاینت IKEv2](/configuration/endpoint/ikev2-client/).
+
+هر endpoint کلاینت فقط توسط یک سرور DNS از نوع IKEv2 قابل استفاده است.
+
+پرس‌وجوهای DNS از طریق endpoint به سرورهای DNS ارسال‌شده توسط سرور IKEv2 فرستاده می‌شوند. پرس‌وجوهای زیر دامنه‌های split DNS ارسال‌شده ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) همیشه از آن‌ها استفاده می‌کنند.
+
+تنظیمات DNS ارسال‌شده در سیستم‌عامل نصب نمی‌شوند.
+
+#### accept_default_resolvers
+
+وقتی هیچ دامنهٔ split DNS ارسال نشده باشد، از سرورهای DNS ارسال‌شده به‌عنوان resolverهای پیش‌فرض استفاده می‌شود.
+
+در غیر این صورت، پرس‌وجوهای خارج از دامنه‌های split DNS ارسال‌شده `NXDOMAIN` برمی‌گردانند.
+
+#### accept_search_domain
+
+اگر فعال باشد، دامنه‌های split DNS ارسال‌شده به‌عنوان دامنهٔ جست‌وجو نیز استفاده می‌شوند: پرس‌وجوهای تک‌برچسبی (برای مثال `intranet`) با هر یک از آن‌ها دوباره امتحان می‌شوند تا یکی تفکیک شود.
+
+اگر همهٔ گسترش‌ها `NXDOMAIN` برگردانند، پرس‌وجوی تک‌برچسبی اصلی از رفتار عادی resolver پیش‌فرض پیروی می‌کند.
+
+### نمونه [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

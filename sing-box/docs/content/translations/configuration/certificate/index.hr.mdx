@@ -1,0 +1,63 @@
+---
+title: Certifikat
+---
+
+<Callout type="info" title="Promjene u verziji sing-box 1.13.0">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### Struktura
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+Oznaku JSON polja [] možete izostaviti kada sadržaj ima samo jednu stavku
+
+</Callout>
+
+### Polja
+
+#### store
+
+Zadani popis pouzdanih X509 CA certifikata.
+
+| Vrsta              | Opis                                                                                                           |
+|--------------------|----------------------------------------------------------------------------------------------------------------|
+| `system` (zadano)  | Pouzdani CA certifikati sustava                                                                                |
+| `mozilla`          | [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates) bez kineskih CA certifikata         |
+| `chrome`           | [Chrome Root Store](https://g.co/chrome/root-policy) bez kineskih CA certifikata                               |
+| `none`             | Prazan popis                                                                                                   |
+
+#### certificate
+
+Polje redaka certifikata kojima se vjeruje, u formatu PEM.
+
+#### certificate_path
+
+<Callout type="info">
+
+Automatski će se ponovno učitati ako se datoteka promijeni.
+
+</Callout>
+
+Putanje do certifikata kojima se vjeruje, u formatu PEM.
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+Automatski će se ponovno učitati ako se datoteka promijeni.
+
+</Callout>
+
+Putanja direktorija u kojem se traže certifikati kojima se vjeruje, u formatu PEM.

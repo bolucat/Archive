@@ -1,0 +1,230 @@
+---
+title: Paketinhallinta
+---
+
+## Asennus pakettivarastosta [#repository-installation]
+
+Käytä virallista APT- tai DNF-pakettivarastoa, niin saat päivitykset paketinhallinnan kautta.
+Seuraavat komennot asentavat vakaan version. Jos haluat seurata toista haaraa, korvaa viimeisen asennuskomennon `sing-box` kyseisen haaran paketin nimellä.
+
+| Paketti | Julkaisut |
+|---------|----------|
+| `sing-box` | Haaran `stable` vakaat julkaisut |
+| `sing-box-testing` | Haaran `testing` kehitysversiot, mukaan lukien alfa- ja beetaversiot sekä julkaisuehdokkaat |
+| `sing-box-beta` | Haaran `stable` esijulkaisut |
+| `sing-box-oldstable` | Edellisen vakaan haaran (`oldstable`) julkaisut, jos niitä on saatavilla |
+
+<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tab value="Debian / APT">
+
+Jos järjestelmästä puuttuu `systemd-sysusers`, asenna `systemd-standalone-sysusers` ennen sing-box 1.14:n asentamista.
+
+```bash
+sudo apt-get update &&
+sudo apt-get install ca-certificates curl &&
+sudo install -d -m 0755 /etc/apt/keyrings &&
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &&
+sudo apt-get install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 5">
+
+```bash
+sudo dnf install dnf5-plugins &&
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 4">
+
+```bash
+sudo dnf install dnf-plugins-core &&
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+Pidä asennettuna vain yksi näistä paketeista kerrallaan. Jos haluat siirtyä paketista `sing-box-beta` kehityshaaraan, varmuuskopioi hakemisto `/etc/sing-box/` ja suorita sitten järjestelmääsi vastaava komento.
+
+- APT – `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
+- DNF – `sudo dnf swap sing-box-beta sing-box-testing`
+
+Jos käytät APT:tä, vältä `purge`-komentoa ja säilytä nykyinen määritystiedosto, jos järjestelmä kysyy asiasta.
+Tarkista vaihdon jälkeen tiedosto `/etc/sing-box/config.json`. Jos palvelu oli käynnissä, käynnistä se uudelleen komennolla `sudo systemctl restart sing-box`.
+
+</Callout>
+
+## Manuaalinen asennus [#manual-installation]
+
+[Asennusskripti][installer] lataa paketin [GitHub Releases][releases] -palvelusta ja asentaa sen lisäämättä pakettivarastoa.
+Skripti tukee Debian- ja RPM-pohjaisia jakeluja sekä Arch Linuxia, Alpine Linuxia ja OpenWrt:tä (`opkg` tai `apk`).
+Suorita skripti pääkäyttäjänä, jos `sudo` ei ole käytettävissä.
+
+Asenna uusin vakaa versio seuraavalla komennolla.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh
+```
+
+Valitsimella `--beta` skripti valitsee GitHubin julkaisuluettelon ensimmäisen julkaisun. Se voi olla minkä tahansa haaran vakaa versio tai esijulkaisu.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+```
+
+Voit asentaa tietyn version antamalla versionumeron ilman alun `v`-kirjainta. Korvaa `1.14.9` haluamallasi versionumerolla.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+```
+
+## Hallinnoitu asennus [#managed-installation]
+
+<Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
+<Tab value="Linux">
+
+| Paketinhallinta | Alusta | Komento | Versio |
+|-----------------|----------|---------|---------|
+| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
+| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
+| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+
+</Tab>
+<Tab value="macOS">
+
+| Paketinhallinta | Komento | Versio |
+|-----------------|---------|---------|
+| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+
+</Tab>
+<Tab value="Windows">
+
+| Paketinhallinta | Komento | Versio |
+|-----------------|---------|---------|
+| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
+| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
+| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+
+</Tab>
+<Tab value="Android">
+
+| Paketinhallinta | Komento | Versio |
+|-----------------|---------|---------|
+| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+
+</Tab>
+<Tab value="FreeBSD">
+
+| Paketinhallinta | Komento | Versio |
+|-----------------|---------|---------|
+| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+
+</Tab>
+</Tabs>
+
+## Ongelmalliset lähteet [#problematic-sources]
+
+Tarkista asennettu versio, Go-työkaluketju ja käännöstunnisteet komennolla `sing-box version`.
+Ilmoita paketointiin liittyvistä ongelmista kyseisen paketin ylläpitäjille.
+
+| Lähde | Erot virallisiin julkaisuihin verrattuna |
+|--------|------------------------------------|
+| [Alpine Linux][alpine] | Paketista puuttuvat NaiveProxy-outbound, CCM ja OCM. |
+| [Termux][termux] | Paketista puuttuvat esimerkiksi ACME ja Tailscale. |
+| [FreeBSD ports][ports] | Oletuksena käytössä ovat vain `with_quic` ja `with_utls`. |
+| [Chocolatey][choco] | Paketti voi olla uusinta vakaata julkaisua vanhempi. |
+
+Pakettien ylläpitäjien kannattaa käyttää uusinta vakaata julkaisua, tuettua Go-versiota, sopivaa `release/DEFAULT_BUILD_TAGS*`-tiedostoa ja tiedostoa `release/LDFLAGS`.
+Käännöstunnisteiden muuttaminen voi poistaa ominaisuuksia käytöstä tai heikentää suorituskykyä. Katso [Kääntäminen lähdekoodista](/installation/build-from-source/).
+
+## Palvelun hallinta [#service-management]
+
+Viralliset Linux-paketit sisältävät esimerkkimääritykset tiedostossa `/etc/sing-box/config.json`.
+Korvaa ne omilla määrityksilläsi ennen palvelun käynnistämistä.
+
+<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
+<Tab value="systemd">
+
+Oletusarvoinen [systemd][systemd]-palvelu lataa kaikki hakemiston `/etc/sing-box/` tiedostot, joiden pääte on `.json`.
+Käytä malliyksikköä, jos haluat suorittaa erillisiä instansseja. Esimerkiksi `sing-box@home` lataa vain tiedoston `/etc/sing-box/home.json`.
+
+| Toiminto | Komento |
+|-----------|---------|
+| Tarkista määritykset | `sudo sing-box check -C /etc/sing-box` |
+| Ota automaattinen käynnistys käyttöön | `sudo systemctl enable sing-box` |
+| Poista automaattinen käynnistys käytöstä | `sudo systemctl disable sing-box` |
+| Käynnistä | `sudo systemctl start sing-box` |
+| Pysäytä | `sudo systemctl stop sing-box` |
+| Lataa uudelleen | `sudo systemctl reload sing-box` |
+| Käynnistä uudelleen | `sudo systemctl restart sing-box` |
+| Näytä tila | `sudo systemctl status sing-box` |
+| Näytä lokit | `sudo journalctl -u sing-box --output cat -e` |
+| Seuraa lokeja | `sudo journalctl -u sing-box --output cat -f` |
+
+</Tab>
+<Tab value="OpenRC">
+
+Alpine Linuxissa [OpenRC][openrc] lataa määritykset oletusarvoisesti hakemistosta `/etc/sing-box/`.
+Jos haluat käyttää toista tiedostoa tai hakemistoa, määritä `SINGBOX_CONFIG` tiedostossa `/etc/conf.d/sing-box`.
+
+| Toiminto | Komento |
+|-----------|---------|
+| Tarkista määritykset | `rc-service sing-box checkconfig` |
+| Ota automaattinen käynnistys käyttöön | `rc-update add sing-box default` |
+| Poista automaattinen käynnistys käytöstä | `rc-update del sing-box default` |
+| Käynnistä | `rc-service sing-box start` |
+| Pysäytä | `rc-service sing-box stop` |
+| Lataa uudelleen | `rc-service sing-box reload` |
+| Käynnistä uudelleen | `rc-service sing-box restart` |
+
+</Tab>
+<Tab value="OpenWrt">
+
+[OpenWrt][openwrt-procd]-järjestelmässä palvelua ohjataan tiedostolla `/etc/config/sing-box`.
+Asetuksen `enabled` arvon on oltava `1`. Asetuksen `conffile` oletusarvo on `/etc/sing-box/config.json`.
+
+| Toiminto | Komento |
+|-----------|---------|
+| Ota automaattinen käynnistys käyttöön | `/etc/init.d/sing-box enable` |
+| Poista automaattinen käynnistys käytöstä | `/etc/init.d/sing-box disable` |
+| Käynnistä | `/etc/init.d/sing-box start` |
+| Pysäytä | `/etc/init.d/sing-box stop` |
+| Käynnistä uudelleen | `/etc/init.d/sing-box restart` |
+| Näytä lokit | `logread -e sing-box` |
+| Seuraa lokeja | `logread -f -e sing-box` |
+
+</Tab>
+</Tabs>
+
+[installer]: https://sing-box.app/install.sh
+[releases]: https://github.com/SagerNet/sing-box/releases
+[alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+[arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+[nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+[brew]: https://formulae.brew.sh/formula/sing-box
+[choco]: https://community.chocolatey.org/packages/sing-box
+[scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+[winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+[termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
+[ports]: https://www.freshports.org/net/sing-box/
+[aosc]: https://packages.aosc.io/packages/sing-box
+[systemd]: https://systemd.io/
+[openrc]: https://github.com/OpenRC/openrc
+[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

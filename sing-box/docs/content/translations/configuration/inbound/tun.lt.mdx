@@ -1,0 +1,767 @@
+---
+title: Tun
+---
+
+<Callout type="info" title="Pakeitimai sing-box 1.15.0 versijoje">
+
+- ➕ [multi_queue](#multi_queue)
+- ⏳ [stack](#stack)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.14.0 versijoje">
+
+- ➕ [include_mac_address](#include_mac_address)
+- ➕ [exclude_mac_address](#exclude_mac_address)
+- ➕ [dns_mode](#dns_mode)
+- ➕ [dns_address](#dns_address)
+- ➕ [netns](#netns)
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.13.3 versijoje">
+
+- ⚠️ [strict_route](#strict_route)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.13.0 versijoje">
+
+- ➕ [auto_redirect_reset_mark](#auto_redirect_reset_mark)
+- ➕ [auto_redirect_nfqueue](#auto_redirect_nfqueue)
+- ➕ [exclude_mptcp](#exclude_mptcp)
+- ➕ [auto_redirect_iproute2_fallback_rule_index](#auto_redirect_iproute2_fallback_rule_index)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.12.0 versijoje">
+
+- ➕ [loopback_address](#loopback_address)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.11.0 versijoje">
+
+- 🗑️ [gso](#gso)
+- ⚠️ [route_address_set](#route_address_set)
+- ⚠️ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.10.0 versijoje">
+
+- ➕ [address](#address)
+- ⏳ [inet4_address](#inet4_address)
+- ⏳ [inet6_address](#inet6_address)
+- ➕ [route_address](#route_address)
+- ⏳ [inet4_route_address](#inet4_route_address)
+- ⏳ [inet6_route_address](#inet6_route_address)
+- ➕ [route_exclude_address](#route_exclude_address)
+- ⏳ [inet4_route_exclude_address](#inet4_route_exclude_address)
+- ⏳ [inet6_route_exclude_address](#inet6_route_exclude_address)
+- ➕ [iproute2_table_index](#iproute2_table_index)
+- ➕ [iproute2_rule_index](#iproute2_rule_index)
+- ➕ [auto_redirect](#auto_redirect)
+- ➕ [auto_redirect_input_mark](#auto_redirect_input_mark)
+- ➕ [auto_redirect_output_mark](#auto_redirect_output_mark)
+- ➕ [route_address_set](#route_address_set)
+- ➕ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.9.0 versijoje">
+
+- ➕ [platform.http_proxy.bypass_domain](#platformhttp_proxybypass_domain)
+- ➕ [platform.http_proxy.match_domain](#platformhttp_proxymatch_domain)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.8.0 versijoje">
+
+- ➕ [gso](#gso)
+- ⚠️ [stack](#stack)
+
+</Callout>
+
+<Callout type="info">
+
+Palaikoma tik Linux, Windows ir macOS sistemose.
+
+</Callout>
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "tun",
+  "tag": "tun-in",
+  "interface_name": "tun0",
+  "netns": "",
+  "address": [
+    "172.18.0.1/30",
+    "fdfe:dcba:9876::1/126"
+  ],
+  "mtu": 9000,
+  "dns_mode": "hijack",
+  "dns_address": [
+    "172.18.0.2",
+    "fdfe:dcba:9876::2"
+  ],
+  "auto_route": true,
+  "iproute2_table_index": 2022,
+  "iproute2_rule_index": 9000,
+  "auto_redirect": true,
+  "auto_redirect_input_mark": "0x2023",
+  "auto_redirect_output_mark": "0x2024",
+  "auto_redirect_reset_mark": "0x2025",
+  "auto_redirect_nfqueue": 100,
+  "auto_redirect_iproute2_fallback_rule_index": 32768,
+  "exclude_mptcp": false,
+  "loopback_address": [
+    "10.7.0.1"
+  ],
+  "strict_route": true,
+  "route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1",
+    "::/1",
+    "8000::/1"
+  ],
+  "route_exclude_address": [
+    "192.168.0.0/16",
+    "fc00::/7"
+  ],
+  "route_address_set": [
+    "geoip-cloudflare"
+  ],
+  "route_exclude_address_set": [
+    "geoip-cn"
+  ],
+  "endpoint_independent_nat": false,
+
+  ... // UDP NAT laukai
+
+  "multi_queue": false,
+  "include_interface": [
+    "lan0"
+  ],
+  "exclude_interface": [
+    "lan1"
+  ],
+  "include_uid": [
+    0
+  ],
+  "include_uid_range": [
+    "1000:99999"
+  ],
+  "exclude_uid": [
+    1000
+  ],
+  "exclude_uid_range": [
+    "1000:99999"
+  ],
+  "include_android_user": [
+    0,
+    10
+  ],
+  "include_package": [
+    "com.android.chrome"
+  ],
+  "exclude_package": [
+    "com.android.captiveportallogin"
+  ],
+  "include_mac_address": [
+    "00:11:22:33:44:55"
+  ],
+  "exclude_mac_address": [
+    "66:77:88:99:aa:bb"
+  ],
+  "platform": {
+    "http_proxy": {
+      "enabled": false,
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "bypass_domain": [],
+      "match_domain": []
+    }
+  },
+  // Pasenę
+  "stack": "system",
+  "gso": false,
+  "inet4_address": [
+    "172.19.0.1/30"
+  ],
+  "inet6_address": [
+    "fdfe:dcba:9876::1/126"
+  ],
+  "inet4_route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1"
+  ],
+  "inet6_route_address": [
+    "::/1",
+    "8000::/1"
+  ],
+  "inet4_route_exclude_address": [
+    "192.168.0.0/16"
+  ],
+  "inet6_route_exclude_address": [
+    "fc00::/7"
+  ]
+}
+```
+
+<Callout type="info">
+
+Kai turinys yra tik vienas elementas, JSON masyvo [] žymės galima nenurodyti
+
+</Callout>
+
+<Callout type="warn">
+
+Jei tun veikia neprivilegijuotu režimu, adresai ir MTU nebus sukonfigūruoti automatiškai; įsitikinkite, kad nustatymai tikslūs.
+
+</Callout>
+
+### Laukai [#fields]
+
+#### interface_name
+
+Virtualaus įrenginio pavadinimas; jei tuščias, parenkamas automatiškai.
+
+#### netns
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+<Callout type="info">
+
+Palaikoma tik Linux sistemoje.
+
+</Callout>
+
+Sukurti tun sąsają nurodytoje tinklo vardų srityje: pavadinimas, kelias arba
+[tinklo vardų srities](/configuration/network-namespace/) žymė.
+
+Nustačius, `auto_route` ir `auto_redirect` veikia vardų srities viduje, o jei vardų sritis priklauso dabartiniam naudotojui, root privilegijų nereikia.
+
+Nesuderinama su `platform`.
+
+#### address
+
+Tun sąsajos IPv4 ir IPv6 prefiksas.
+
+#### inet4_address
+
+<Callout type="error" title="Nenaudotina nuo sing-box 1.10.0">
+
+`inet4_address` sujungtas su `address` ir bus pašalintas sing-box 1.12.0 versijoje.
+
+</Callout>
+
+Tun sąsajos IPv4 prefiksas.
+
+#### inet6_address
+
+<Callout type="error" title="Nenaudotina nuo sing-box 1.10.0">
+
+`inet6_address` sujungtas su `address` ir bus pašalintas sing-box 1.12.0 versijoje.
+
+</Callout>
+
+Tun sąsajos IPv6 prefiksas.
+
+#### mtu
+
+Didžiausias perdavimo vienetas (MTU).
+
+#### dns_mode
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Kaip DNS tvarkomas TUN sąsajoje.
+
+| Režimas    | Aprašymas                                                                                                                                                     |
+|------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `disabled` | Nekonfigūruoti vietinio (native) DNS ir neperimti DNS srauto.                                                                                                 |
+| `native`   | Nustatyti platformos vietinį sąsajos DNS, kur įmanoma: atskirų sąsajų DNS Windows ir „Apple” platformose bei `systemd-resolved` sąsajos DNS Linux sistemoje.  |
+| `hijack`   | Tas pats kaip `native`, su papildomu 53 prievado perėmimu, aprašytu žemiau.                                                                                   |
+
+Kai įjungtas [`auto_route`](#auto_route), pagal numatytuosius nustatymus naudojama `hijack`, kitu atveju – `disabled`.
+
+`hijack` prie `native` prideda štai ką:
+
+*Linux sistemoje*: paties kompiuterio siunčiamos DNS užklausos į jo paties sąsajų adresus
+(pvz., `127.0.0.53` arba kompiuterio LAN pusės IP) neperimamos.
+
+- Be `auto_redirect`, 53 prievado srautas į tiesiogiai prijungtus potinklius taip pat
+  nukreipiamas per TUN. Kitų įrenginių siunčiamas DNS į kompiuterio sąsajų adresus (pvz., LAN klientų, naudojančių tinklų sietuvo LAN IP kaip DNS serverį) neperimamas.
+- Su `auto_redirect`, 53 prievado srautas nukreipiamas į
+  [`dns_address`](#dns_address), įskaitant kitų įrenginių DNS užklausas į kompiuterio sąsajų adresus.
+
+*Windows sistemoje su [`strict_route`](#strict_route)*: 53 prievado srautas, einantis per kitas sąsajas nei TUN, blokuojamas.
+
+#### dns_address
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+DNS serverių adresų, kuriuos naudoja [`dns_mode`](#dns_mode), sąrašas.
+
+Kai nenustatyta, naudojamas kitas adresas po pirmojo IPv4 ir IPv6 įrašo
+[`address`](#address) lauke, o ryšiai su juo tvarkomi kaip
+[`hijack-dns`](/configuration/route/rule_action/#hijack-dns) maršruto taisyklės veiksmas.
+
+Kai nustatyta, sukonfigūruokite [`hijack-dns`](/configuration/route/rule_action/#hijack-dns)
+maršruto taisyklę DNS srautui į šiuos adresus tvarkyti.
+
+#### gso
+
+<Callout type="error" title="Nenaudotina nuo sing-box 1.11.0">
+
+GSO nesuteikia jokių pranašumų skaidraus tarpinio serverio scenarijuose, yra nebenaudotinas, nebeveikia ir bus pašalintas sing-box 1.12.0 versijoje.
+
+</Callout>
+
+<Callout type="info">
+
+Palaikoma tik Linux sistemoje su įjungtu `auto_route`.
+
+</Callout>
+
+Įjungti bendrąjį segmentavimo iškrovimą (Generic Segmentation Offload).
+
+#### auto_route
+
+Nustatyti numatytąjį maršrutą į Tun.
+
+<Callout type="info">
+
+Norėdami išvengti srauto kilpos, nustatykite `route.auto_detect_interface`, `route.default_interface` arba `outbound.bind_interface`.
+
+</Callout>
+
+<Callout type="info" title="Naudojimas su Android VPN">
+
+Pagal numatytuosius nustatymus VPN turi pirmenybę prieš tun. Norėdami, kad tun eitų per VPN, įjunkite `route.override_android_vpn`.
+
+</Callout>
+
+<Callout type="info" title="Taip pat įjunkite auto_redirect">
+
+Linux sistemoje `auto_redirect` visada rekomenduojamas: jis užtikrina geresnį maršrutizavimą, didesnį našumą (geresnį nei tproxy) ir padeda išvengti TUN bei Docker tiltinių tinklų konfliktų.
+
+</Callout>
+
+#### iproute2_table_index
+
+`auto_route` sugeneruotas Linux iproute2 lentelės indeksas.
+
+Numatytoji reikšmė – `2022`.
+
+#### iproute2_rule_index
+
+`auto_route` sugeneruotas pradinis Linux iproute2 taisyklės indeksas.
+
+Numatytoji reikšmė – `9000`.
+
+#### auto_redirect
+
+<Callout type="info">
+
+Palaikoma tik Linux sistemoje su įjungtu `auto_route`.
+
+</Callout>
+
+Pagerinti TUN maršrutizavimą ir našumą naudojant nftables.
+
+Linux sistemoje `auto_redirect` visada rekomenduojamas: jis užtikrina geresnį maršrutizavimą,
+didesnį našumą (geresnį nei tproxy)
+ir padeda išvengti TUN bei Docker tiltinių tinklų konfliktų.
+
+Išankstiniam atitikimui (pre-matching) branduolyje reikalingas nfqueue palaikymas (`nfnetlink_queue`).
+
+`auto_redirect` visiškai palaikomas Android sistemoje per grafinės programos root tarnybą
+arba root apvalkalą, įskaitant persiunčiamą srautą (prieigos taškas, kartotuvas).
+
+`auto_redirect` taip pat automatiškai įterpia suderinamumo taisykles
+į OpenWrt fw4 lentelę, t. y.
+maršrutizatoriuose veikia be papildomos konfigūracijos.
+
+Nesuderinama su `route.default_mark` ir `[dialOptions].routing_mark`.
+
+#### auto_redirect_input_mark
+
+Įeinančio ryšio žymė (mark), kurią naudoja `auto_redirect`.
+
+Numatytoji reikšmė – `0x2023` (`0x400000` Android sistemoje).
+
+#### auto_redirect_output_mark
+
+Išeinančio ryšio žymė (mark), kurią naudoja `auto_redirect`.
+
+Numatytoji reikšmė – `0x2024` (`0x200000` Android sistemoje).
+
+#### auto_redirect_reset_mark
+
+Ryšio atstatymo žymė (reset mark), kurią naudoja `auto_redirect` išankstinis atitikimas.
+
+Numatytoji reikšmė – `0x2025` (`0x600000` Android sistemoje).
+
+#### auto_redirect_nfqueue
+
+NFQueue numeris, kurį naudoja `auto_redirect` išankstinis atitikimas.
+
+Numatytoji reikšmė – `100`.
+
+#### auto_redirect_iproute2_fallback_rule_index
+
+`auto_redirect` sugeneruotas atsarginis Linux iproute2 taisyklės indeksas.
+
+Ši taisyklė tikrinama po numatytųjų sistemos taisyklių (32766: main, 32767: default),
+nukreipiant srautą į sing-box lentelę tik tada, kai sistemos lentelėse nerandamas maršrutas.
+
+Numatytoji reikšmė – `32768`.
+
+#### exclude_mptcp
+
+<Callout type="info">
+
+Palaikoma tik Linux sistemoje su nftables ir reikalauja įjungtų `auto_route` bei `auto_redirect`.
+
+</Callout>
+
+Dėl protokolo apribojimų MPTCP negalima skaidriai perduoti per tarpinį serverį.
+
+Tokį srautą paprastai sukuria „Apple” sistemos.
+
+Įjungus, MPTCP ryšiai aplenks sing-box ir jungsis tiesiogiai; kitu atveju, siekiant išvengti klaidų, pagal numatytuosius nustatymus jie bus atmesti.
+
+#### loopback_address
+
+Grįžtamojo ryšio (loopback) adresai priverčia TCP ryšius į nurodytą adresą prisijungti prie šaltinio adreso.
+
+Parinkties reikšmės nustatymas į `10.7.0.1` pasiekia tą patį veikimą kaip SideStore/StosVPN.
+
+Kai įjungtas `auto_redirect`, tą patį veikimą galima pasiekti ir LAN įrenginiams (ne tik vietiniams) veikiant kaip tinklų sietuvui.
+
+#### strict_route
+
+Taikyti griežtas maršrutizavimo taisykles, kai įjungtas `auto_route`:
+
+*Linux sistemoje*:
+
+* Padaryti nepalaikomus tinklus nepasiekiamus
+* Dėl istorinių priežasčių, kai neįjungtas nei `strict_route`, nei `auto_redirect`, visas ICMP srautas neis per TUN.
+* Kai įjungtas `auto_redirect`, `strict_route` taip pat veikia `SO_BINDTODEVICE` srautą:
+    * Įjungta: `SO_BINDTODEVICE` srautas nukreipiamas per sing-box.
+    * Išjungta: `SO_BINDTODEVICE` srautas aplenkia sing-box.
+
+*Windows sistemoje*:
+
+* Padaryti nepalaikomus tinklus nepasiekiamus
+* Užkirsti kelią DNS nutekėjimui, kurį sukelia
+  Windows [įprasta kelių tinklų DNS skyrimo elgsena](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd197552%28v%3Dws.10%29)
+
+Tam tikrose situacijose tai gali trukdyti tinkamai veikti kai kurioms Windows programoms (pvz., VirtualBox).
+
+#### route_address
+
+Naudoti pasirinktinius maršrutus vietoj numatytųjų, kai įjungtas `auto_route`.
+
+#### inet4_route_address
+
+<Callout type="error" title="Nenaudotina nuo sing-box 1.10.0">
+
+`inet4_route_address` nebenaudotinas ir bus pašalintas sing-box 1.12.0 versijoje; vietoj to naudokite [route_address](#route_address).
+
+</Callout>
+
+Naudoti pasirinktinius maršrutus vietoj numatytųjų, kai įjungtas `auto_route`.
+
+#### inet6_route_address
+
+<Callout type="error" title="Nenaudotina nuo sing-box 1.10.0">
+
+`inet6_route_address` nebenaudotinas ir bus pašalintas sing-box 1.12.0 versijoje; vietoj to naudokite [route_address](#route_address).
+
+</Callout>
+
+Naudoti pasirinktinius maršrutus vietoj numatytųjų, kai įjungtas `auto_route`.
+
+#### route_exclude_address
+
+Išskirti pasirinktinius maršrutus, kai įjungtas `auto_route`.
+
+#### inet4_route_exclude_address
+
+<Callout type="error" title="Nenaudotina nuo sing-box 1.10.0">
+
+`inet4_route_exclude_address` nebenaudotinas ir bus pašalintas sing-box 1.12.0 versijoje; vietoj to naudokite [route_exclude_address](#route_exclude_address).
+
+</Callout>
+
+Išskirti pasirinktinius maršrutus, kai įjungtas `auto_route`.
+
+#### inet6_route_exclude_address
+
+<Callout type="error" title="Nenaudotina nuo sing-box 1.10.0">
+
+`inet6_route_exclude_address` nebenaudotinas ir bus pašalintas sing-box 1.12.0 versijoje; vietoj to naudokite [route_exclude_address](#route_exclude_address).
+
+</Callout>
+
+Išskirti pasirinktinius maršrutus, kai įjungtas `auto_route`.
+
+#### route_address_set
+
+<Tabs items={["Su įjungtu auto_redirect", "Be įjungto auto_redirect"]}>
+<Tab value="Su įjungtu auto_redirect">
+
+<Callout type="info">
+
+Palaikoma tik Linux sistemoje ir reikalauja įjungtų `auto_route` bei `auto_redirect`.
+
+</Callout>
+
+Atitikti paskirties IP CIDR taisykles nurodytuose taisyklių rinkiniuose išankstinio atitikimo metu.
+Neatitinkantis srautas aplenks sing-box maršrutus.
+
+Nesuderinama su `route.default_mark` ir `[dialOptions].routing_mark`.
+
+</Tab>
+<Tab value="Be įjungto auto_redirect">
+
+Pridėti paskirties IP CIDR taisykles iš nurodytų taisyklių rinkinių prie maršrutų; tai atitinka pridėjimą prie `route_address`.
+Neatitinkantis srautas aplenks sing-box maršrutus.
+
+Atkreipkite dėmesį, kad tai **neveikia Android ir „Apple” grafinėse programose**,
+nes jos negali apdoroti didelio maršrutų skaičiaus,
+tačiau puikiai veikia visuose komandinės eilutės klientuose bei Linux ir Windows grafinėse programose.
+
+</Tab>
+</Tabs>
+
+#### route_exclude_address_set
+
+<Tabs items={["Su įjungtu auto_redirect", "Be įjungto auto_redirect"]}>
+<Tab value="Su įjungtu auto_redirect">
+
+<Callout type="info">
+
+Palaikoma tik Linux sistemoje ir reikalauja įjungtų `auto_route` bei `auto_redirect`.
+
+</Callout>
+
+Atitikti paskirties IP CIDR taisykles nurodytuose taisyklių rinkiniuose išankstinio atitikimo metu.
+Atitinkantis srautas aplenks sing-box maršrutus.
+
+</Tab>
+<Tab value="Be įjungto auto_redirect">
+
+Pridėti paskirties IP CIDR taisykles iš nurodytų taisyklių rinkinių prie maršrutų; tai atitinka pridėjimą prie `route_exclude_address`.
+Atitinkantis srautas aplenks sing-box maršrutus.
+
+Atkreipkite dėmesį, kad tai **neveikia Android ir „Apple” grafinėse programose**,
+nes jos negali apdoroti didelio maršrutų skaičiaus,
+tačiau puikiai veikia visuose komandinės eilutės klientuose bei Linux ir Windows grafinėse programose.
+
+</Tab>
+</Tabs>
+
+#### endpoint_independent_nat
+
+Ši parinktis neturi poveikio ir gali būti pašalinta iš konfigūracijos.
+
+Nuo sing-box 1.14.0 naudokite [UDP NAT laukus](/configuration/shared/udp-nat/),
+kad pritaikytumėte susiejimo ir filtravimo veikimą.
+
+#### stack
+
+<Callout type="error" title="Nenaudotina nuo sing-box 1.15.0">
+
+`stack` nebenaudotinas ir bus pašalintas sing-box 1.17.0 versijoje.
+Pašalinkite `stack` parinktį, kad naudotumėte paties sing-tun TCP/IP steką.
+Žr. [Perkėlimas](/migration/#migrate-tun-stack).
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.15.0 versijoje">
+
+Nuo 1.15.0 sing-tun naudoja savo TCP/IP steką, pasižymintį reikšmingais patobulinimais, palyginti su visais ankstesniais
+sprendimais, didžiausio našumo, energijos vartojimo efektyvumo ir atminties naudojimo srityse.
+
+⚠️ `with_gvisor` [kompiliavimo žymė](/installation/build-from-source/#build-tags) pagal numatytuosius nustatymus nebeįtraukiama;
+sukonfigūravus `gvisor` arba `mixed` be jos, parodomas įspėjimas apie nenaudotiną funkciją ir grįžtama prie paties sing-tun TCP/IP steko.
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.8.0 versijoje">
+
+🗑️ Senasis LWIP stekas pripažintas nebenaudotinu ir pašalintas.
+
+</Callout>
+
+TCP/IP stekas.
+
+| Stekas   | Aprašymas                                                                                                |
+|----------|----------------------------------------------------------------------------------------------------------|
+| `system` | Atlikti L3 į L4 konvertavimą naudojant sistemos tinklo steką                                             |
+| `gvisor` | Atlikti L3 į L4 konvertavimą naudojant [gVisor](https://github.com/google/gvisor) virtualų tinklo steką  |
+| `mixed`  | Mišrus `system` TCP stekas ir `gvisor` UDP stekas                                                        |
+
+#### multi_queue
+
+<Callout type="info">
+
+Palaikoma tik Linux sistemoje ir reikalauja paties sing-tun TCP/IP steko.
+
+</Callout>
+
+Įjungti kelių eilių (multi-queue) palaikymą pagal `IFF_MULTI_QUEUE`, leidžiant pralaidumui didėti proporcingai CPU branduolių skaičiui.
+
+#### include_interface
+
+<Callout type="info">
+
+Sąsajų taisyklės palaikomos tik Linux sistemoje ir reikalauja auto_route.
+
+</Callout>
+
+Apriboti sąsajas maršrute. Pagal numatytuosius nustatymus neribojama.
+
+Nesuderinama su `exclude_interface`.
+
+#### exclude_interface
+
+<Callout type="warn">
+
+Kai įjungtas `strict_route`, grįžtamasis srautas į išskirtas sąsajas nebus automatiškai išskirtas, todėl pridėkite ir jas (pvz., `br-lan` ir `pppoe-wan`).
+
+</Callout>
+
+Išskirti sąsajas iš maršruto.
+
+Nesuderinama su `include_interface`.
+
+#### include_uid
+
+<Callout type="info">
+
+UID taisyklės palaikomos tik Linux sistemoje ir reikalauja auto_route.
+
+</Callout>
+
+Apriboti naudotojus maršrute. Pagal numatytuosius nustatymus neribojama.
+
+#### include_uid_range
+
+Apriboti naudotojus maršrute pagal intervalą.
+
+#### exclude_uid
+
+Išskirti naudotojus iš maršruto.
+
+#### exclude_uid_range
+
+Išskirti naudotojus iš maršruto pagal intervalą.
+
+#### include_android_user
+
+<Callout type="info">
+
+Android naudotojų ir paketų taisyklės palaikomos tik Android sistemoje ir reikalauja auto_route.
+
+</Callout>
+
+Apriboti Android naudotojus maršrute.
+
+| Įprastas naudotojas | ID |
+|---------------------|----|
+| Pagrindinis         | 0  |
+| Darbo profilis      | 10 |
+
+#### include_package
+
+Apriboti Android paketus maršrute.
+
+#### exclude_package
+
+Išskirti Android paketus iš maršruto.
+
+#### include_mac_address
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+<Callout type="info">
+
+Palaikoma tik Linux sistemoje su įjungtais `auto_route` ir `auto_redirect`.
+
+</Callout>
+
+Apriboti MAC adresus maršrute. Pagal numatytuosius nustatymus neribojama.
+
+Nesuderinama su `exclude_mac_address`.
+
+#### exclude_mac_address
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+<Callout type="info">
+
+Palaikoma tik Linux sistemoje su įjungtais `auto_route` ir `auto_redirect`.
+
+</Callout>
+
+Išskirti MAC adresus iš maršruto.
+
+Nesuderinama su `include_mac_address`.
+
+#### platform
+
+Platformai specifiniai nustatymai, kuriuos teikia klientų programos.
+
+#### platform.http_proxy
+
+Sistemos HTTP tarpinio serverio nustatymai.
+
+#### platform.http_proxy.enabled
+
+Įjungti sistemos HTTP tarpinį serverį.
+
+#### platform.http_proxy.server
+
+**Privaloma**
+
+HTTP tarpinio serverio adresas.
+
+#### platform.http_proxy.server_port
+
+**Privaloma**
+
+HTTP tarpinio serverio prievadas.
+
+#### platform.http_proxy.bypass_domain
+
+<Callout type="info">
+
+„Apple” platformose `bypass_domain` elementai atitinka pagrindinio kompiuterio vardo **galūnes (suffixes)**.
+
+</Callout>
+
+Pagrindinių kompiuterių vardai, aplenkiantys HTTP tarpinį serverį.
+
+#### platform.http_proxy.match_domain
+
+<Callout type="info">
+
+Palaikoma tik grafinėse programose „Apple” platformose.
+
+</Callout>
+
+Pagrindinių kompiuterių vardai, naudojantys HTTP tarpinį serverį.
+
+### UDP NAT laukai [#udp-nat-fields]
+
+Išsamiau žr. [UDP NAT laukai](/configuration/shared/udp-nat/).

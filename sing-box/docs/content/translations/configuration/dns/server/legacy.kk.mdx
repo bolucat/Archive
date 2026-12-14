@@ -1,0 +1,119 @@
+---
+title: Ескі
+---
+
+<Callout type="error" title="sing-box 1.14.0 нұсқасында жойылды">
+
+Ескі DNS серверлері sing-box 1.12.0 нұсқасында ескірді және sing-box 1.14.0 нұсқасында жойылды; қараңыз: [Көшу](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.9.0 нұсқасындағы өзгерістер">
+
+- ➕ [client_subnet](#client_subnet)
+
+</Callout>
+
+### Құрылым [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "",
+        "address": "",
+        "address_resolver": "",
+        "address_strategy": "",
+        "strategy": "",
+        "detour": "",
+        "client_subnet": ""
+      }
+    ]
+  }
+}
+```
+
+### Өрістер [#fields]
+
+#### tag
+
+DNS серверінің тегі.
+
+#### address
+
+**Міндетті**
+
+DNS серверінің мекенжайы.
+
+| Хаттама                              | Пішім                         |
+|--------------------------------------|-------------------------------|
+| `System`                             | `local`                       |
+| `TCP`                                | `tcp://1.0.0.1`               |
+| `UDP`                                | `8.8.8.8` `udp://8.8.4.4`     |
+| `TLS`                                | `tls://dns.google`            |
+| `HTTPS`                              | `https://1.1.1.1/dns-query`   |
+| `QUIC`                               | `quic://dns.adguard.com`      |
+| `HTTP3`                              | `h3://8.8.8.8/dns-query`      |
+| `RCode`                              | `rcode://refused`             |
+| `DHCP`                               | `dhcp://auto` немесе `dhcp://en0` |
+| [FakeIP](/configuration/dns/fakeip/) | `fakeip`                      |
+
+<Callout type="warn">
+
+Go-дың кірістірілген әдепкі шешушісінің орнына Android жүйелік DNS-і жұмыс істеуі үшін компиляция кезінде CGO-ны қосыңыз.
+
+</Callout>
+
+<Callout type="info">
+
+RCode тасымалы көбінесе сұрауларды бұғаттау үшін пайдаланылады. Оны ережелермен және `disable_cache` ереже параметрімен бірге пайдаланыңыз.
+
+</Callout>
+
+| RCode             | Сипаттамасы           | 
+|-------------------|-----------------------|
+| `success`         | `Қате жоқ`            |
+| `format_error`    | `Пішім қатесі`        |
+| `server_failure`  | `Сервер қатесі`      |
+| `name_error`      | `Домен жоқ` |
+| `not_implemented` | `Іске асырылмаған`     |
+| `refused`         | `Сұрау қабылданбады`       |
+
+#### address_resolver
+
+**Мекенжайда домен болса, міндетті**
+
+Мекенжайдағы домен атауын шешетін басқа сервердің тегі.
+
+#### address_strategy
+
+Мекенжайдағы домен атауын шешуге арналған домен стратегиясы.
+
+`prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only` мәндерінің бірі.
+
+Бос болса, `dns.strategy` қолданылады.
+
+#### strategy
+
+Домен атауларын шешуге арналған әдепкі домен стратегиясы.
+
+`prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only` мәндерінің бірі.
+
+Басқа параметрлер қайта анықтаса, әсері болмайды.
+
+#### detour
+
+DNS серверіне қосылуға арналған outbound тегі.
+
+Бос болса, әдепкі outbound қолданылады.
+
+#### client_subnet
+
+Әдепкі бойынша әр сұрауға көрсетілген IP префиксі бар `edns0-subnet` OPT қосымша жазбасын қосады.
+
+Мән префикс емес, IP мекенжайы болса, `/32` немесе `/128` автоматты түрде қосылады.
+
+`rules.[].client_subnet` арқылы қайта анықтауға болады.
+
+`dns.client_subnet` мәнін қайта анықтайды.

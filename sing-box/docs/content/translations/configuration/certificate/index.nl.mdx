@@ -1,0 +1,63 @@
+---
+title: Certificaat
+---
+
+<Callout type="info" title="Wijzigingen in sing-box 1.13.0">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### Structuur [#structure]
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+Je kunt de haken [] van de JSON-array weglaten als de inhoud uit één item bestaat
+
+</Callout>
+
+### Velden [#fields]
+
+#### store
+
+De standaardlijst met vertrouwde X509-CA-certificaten.
+
+| Type                 | Beschrijving                                                                                                   |
+|----------------------|----------------------------------------------------------------------------------------------------------------|
+| `system` (standaard) | Vertrouwde CA-certificaten van het systeem                                                                     |
+| `mozilla`            | [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates) zonder Chinese CA-certificaten     |
+| `chrome`             | [Chrome Root Store](https://g.co/chrome/root-policy) zonder Chinese CA-certificaten                           |
+| `none`               | Lege lijst                                                                                                     |
+
+#### certificate
+
+De array met regels van te vertrouwen certificaten, in PEM-indeling.
+
+#### certificate_path
+
+<Callout type="info">
+
+Wordt automatisch opnieuw geladen als het bestand wordt gewijzigd.
+
+</Callout>
+
+De paden naar te vertrouwen certificaten, in PEM-indeling.
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+Wordt automatisch opnieuw geladen als het bestand wordt gewijzigd.
+
+</Callout>
+
+Het pad van de map waarin naar te vertrouwen certificaten wordt gezocht, in PEM-indeling.

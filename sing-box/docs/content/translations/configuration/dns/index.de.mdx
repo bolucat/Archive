@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="Änderungen in sing-box 1.14.0">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="Änderungen in sing-box 1.12.0">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="Änderungen in sing-box 1.11.0">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // oder {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // Veraltet
+
+    "independent_cache": false,
+
+    // Entfernt
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### Felder [#fields]
+
+| Schlüssel | Format                          |
+|-----------|---------------------------------|
+| `servers` | Liste von [DNS-Servern](/configuration/dns/server/) |
+| `rules`   | Liste von [DNS-Regeln](/configuration/dns/rule/)     |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/) |
+
+#### final
+
+Tag des Standard-DNS-Servers.
+
+Ist das Feld leer, wird der erste Server verwendet.
+
+#### strategy
+
+Standard-Domain-Strategie zum Auflösen von Domainnamen.
+
+Einer der Werte `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+#### disable_cache
+
+Deaktiviert den DNS-Cache.
+
+Nicht kombinierbar mit `optimistic`.
+
+#### disable_expire
+
+Deaktiviert das Ablaufen des DNS-Caches.
+
+Nicht kombinierbar mit `optimistic`.
+
+#### independent_cache
+
+<Callout type="error" title="Veraltet seit sing-box 1.14.0">
+
+`independent_cache` ist veraltet und wird in sing-box 1.16.0 entfernt; siehe [Migration](/migration/#migrate-independent-dns-cache).
+
+</Callout>
+
+Macht den Cache jedes DNS-Servers für besondere Zwecke unabhängig. Ist dies aktiviert, verschlechtert sich die Leistung geringfügig.
+
+#### cache_capacity
+
+Kapazität des LRU-Caches.
+
+Werte kleiner als 1024 werden ignoriert.
+
+#### optimistic
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+Aktiviert optimistisches DNS-Caching. Ist ein zwischengespeicherter DNS-Eintrag abgelaufen, liegt aber noch innerhalb des Timeout-Fensters,
+wird sofort die veraltete Antwort zurückgegeben und im Hintergrund eine Aktualisierung ausgelöst.
+
+Nicht kombinierbar mit `disable_cache` und `disable_expire`.
+
+Akzeptiert einen booleschen Wert oder ein Objekt. Bei `true` wird der Standard-Timeout von `3d` verwendet.
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+Aktiviert optimistisches DNS-Caching.
+
+##### timeout
+
+Maximale Zeit, für die ein abgelaufener Cache-Eintrag optimistisch ausgeliefert werden darf.
+
+Standardmäßig wird `3d` verwendet.
+
+#### timeout
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+Standard-Timeout für jede DNS-Abfrage.
+
+Standardmäßig wird `10s` verwendet.
+
+Kann durch `rules.[].timeout` (DNS-Regelaktion), `resolve.timeout` (Routing-Regelaktion) oder `domain_resolver.timeout` überschrieben werden.
+
+#### reverse_mapping
+
+Speichert nach der Beantwortung einer DNS-Abfrage eine umgekehrte Zuordnung der IP-Adressen, um beim Routing Domainnamen bereitzustellen.
+
+Da dieser Vorgang darauf angewiesen ist, dass eine Anwendung Domainnamen auflöst, bevor sie eine Anfrage stellt, kann er
+in Umgebungen wie macOS problematisch sein, in denen DNS vom System weitergeleitet und zwischengespeichert wird.
+
+#### client_subnet
+
+Fügt standardmäßig jeder Anfrage einen zusätzlichen OPT-Eintrag `edns0-subnet` mit dem angegebenen IP-Präfix hinzu.
+
+Ist der Wert eine IP-Adresse statt eines Präfixes, wird automatisch `/32` bzw. `/128` angehängt.
+
+Kann durch `rules.[].client_subnet` (DNS-Regelaktion), `resolve.client_subnet` (Routing-Regelaktion) oder `domain_resolver.client_subnet` überschrieben werden.

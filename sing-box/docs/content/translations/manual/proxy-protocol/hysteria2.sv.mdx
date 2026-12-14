@@ -1,0 +1,219 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2 är ett enkelt kinesiskt protokoll baserat på QUIC.
+Försäljningsargumentet är Brutal, en algoritm för överbelastningskontroll som
+försöker nå en användardefinierad bandbredd trots paketförluster.
+
+<Callout type="warn">
+
+Även om GFW sällan blockerar UDP-baserade proxytjänster har sådana protokoll faktiskt betydligt mer påtagliga kännetecken än TCP-baserade proxytjänster.
+
+</Callout>
+
+| Specifikation | Motstår passiv identifiering | Motstår aktiva sonder |
+|---------------------------------------------------------------------------|---------------------------|-----------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️ | ✅ |
+
+## Lösenordsgenerator [#password-generator]
+
+<PasswordGenerator />
+
+## Skillnad mot officiella Hysteria [#difference-from-official-hysteria]
+
+Det officiella programmet har stöd för en autentiseringsmetod som kallas **userpass**,
+som i praktiken använder en kombination av `<username>:<password>` som det faktiska lösenordet,
+medan sing-box inte tillhandahåller detta alias.
+För att använda sing-box tillsammans med det officiella programmet behöver du fylla i den kombinationen som det faktiska lösenordet.
+
+## Serverexempel [#server-example]
+
+<Callout type="info">
+
+Ersätt värdena för `up_mbps` och `down_mbps` med serverns faktiska bandbredd.
+
+</Callout>
+
+<Tabs items={["Med lokalt certifikat", "Med ACME", "Med ACME och Cloudflare API"]}>
+<Tab value="Med lokalt certifikat">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Med ACME">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Med ACME och Cloudflare API">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Klientexempel [#client-example]
+
+<Callout type="info">
+
+Ersätt värdena för `up_mbps` och `down_mbps` med klientens faktiska bandbredd.
+
+</Callout>
+
+<Tabs items={["Med giltigt certifikat", "Med självsignerat certifikat", "Ignorera certifikatverifiering"]}>
+<Tab value="Med giltigt certifikat">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Med självsignerat certifikat">
+
+<Callout type="info" title="Tips">
+
+Använd kommandot `sing-box merge` för att slå ihop konfiguration och certifikat till en enda fil.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Ignorera certifikatverifiering">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

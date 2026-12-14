@@ -1,0 +1,60 @@
+---
+title: VMess
+---
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-in",
+
+  ... // ലിസൺ ഫീൽഡുകൾ
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "alterId": 0
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### ലിസൺ ഫീൽഡുകൾ [#listen-fields]
+
+വിശദാംശങ്ങൾക്ക് [ലിസൺ ഫീൽഡുകൾ](/configuration/shared/listen/) കാണുക.
+
+### ഫീൽഡുകൾ [#fields]
+
+#### users
+
+**ആവശ്യമാണ്**
+
+VMess ഉപയോക്താക്കൾ.
+
+| Alter ID | വിവരണം |
+|---|---|
+| 0 | ലെഗസി പ്രോട്ടോക്കോൾ പ്രവർത്തനരഹിതമാക്കുക |
+| > 0 | ലെഗസി പ്രോട്ടോക്കോൾ പ്രവർത്തനക്ഷമമാക്കുക |
+
+<Callout type="warn">
+
+ലെഗസി പ്രോട്ടോക്കോൾ പിന്തുണ (VMess MD5 പ്രാമാണീകരണം) അനുയോജ്യതാ ആവശ്യങ്ങൾക്കായി മാത്രമാണ് നൽകിയിരിക്കുന്നത്, alterId > 1 ഉപയോഗിക്കുന്നത് ശുപാർശ ചെയ്യുന്നില്ല.
+
+</Callout>
+
+#### tls
+
+TLS കോൺഫിഗറേഷൻ, [TLS](/configuration/shared/tls/#inbound) കാണുക.
+
+#### multiplex
+
+വിശദാംശങ്ങൾക്ക് [മൾട്ടിപ്ലക്സ്](/configuration/shared/multiplex/#inbound) കാണുക.
+
+#### transport
+
+V2Ray ട്രാൻസ്പോർട്ട് കോൺഫിഗറേഷൻ, [V2Ray ട്രാൻസ്പോർട്ട്](/configuration/shared/v2ray-transport/) കാണുക.

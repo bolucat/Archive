@@ -1,0 +1,86 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="自 sing-box 1.15.0 起" />
+
+### 結構
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-out",
+
+  "private_key": "",
+  "server_public_key": "",
+  "server_disco_key": "",
+  "pre_shared_key": "",
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // 撥號欄位
+}
+```
+
+### 欄位
+
+#### private_key
+
+私密金鑰。
+
+預設使用隨機金鑰。
+
+當伺服器透過 `users` 驗證用戶端，或 DERP 伺服器透過 `verify_client_inbound` 或 `verify_client_key`
+驗證用戶端時必填。
+
+#### server_public_key
+
+**必填**
+
+伺服器公開金鑰。
+
+#### server_disco_key
+
+**必填**
+
+伺服器 disco 公開金鑰。
+
+#### pre_shared_key
+
+預先共用金鑰。
+
+#### derp_map_url
+
+[DERP 區域對應表](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap) 的 URL。
+
+預設使用 `https://tailcat.dev/derpmap.json`。
+
+#### derp_region
+
+DERP 區域對應表 中的 DERP 區域 ID。
+
+與 `derp_servers` 衝突。
+
+#### derp_servers
+
+自訂 DERP 伺服器，請參閱 Tailcat 入站的 [derp_servers](/configuration/inbound/tailcat/#derp_servers)。
+
+與 `derp_map_url` 和 `derp_region` 衝突。
+
+#### http_client
+
+用於取得 DERP 區域對應表 的 HTTP 用戶端。
+
+請參閱 [HTTP 用戶端](/configuration/shared/http-client/)了解詳情。
+
+### 撥號欄位
+
+<Callout type="info">
+
+Tailcat 出站中的撥號欄位僅控制如何連線至 DERP 伺服器，與實際連線無關。
+
+</Callout>
+
+請參閱[撥號欄位](/configuration/shared/dial/)了解詳情。

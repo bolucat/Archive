@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+DERP ಸೇವೆಯು [derper](https://pkg.go.dev/tailscale.com/cmd/derper) ನಂತೆಯೇ Tailscale DERP ಸರ್ವರ್ ಆಗಿದೆ.
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು [#listen-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/listen/) ನೋಡಿ.
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### tls
+
+TLS ಕಾನ್ಫಿಗರೇಶನ್, [TLS](/configuration/shared/tls/#inbound) ನೋಡಿ.
+
+#### config_path
+
+**ಅಗತ್ಯವಿದೆ**
+
+Derper ಕಾನ್ಫಿಗರೇಶನ್ ಫೈಲ್ ಮಾರ್ಗ.
+
+ಉದಾಹರಣೆ: `derper.key`
+
+#### verify_client_endpoint
+
+ಕ್ಲೈಂಟ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಲು Tailscale ಎಂಡ್‌ಪಾಯಿಂಟ್‌ಗಳ ಟ್ಯಾಗ್‌ಗಳು.
+
+#### verify_client_url
+
+ಕ್ಲೈಂಟ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಲು URL.
+
+ಆಬ್ಜೆಕ್ಟ್ ಫಾರ್ಮ್ಯಾಟ್:
+
+```json
+{
+  "url": "",
+
+  ... // HTTP ಕ್ಲೈಂಟ್ ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+ಅರೇ ಮೌಲ್ಯವನ್ನು `__URL__` ಸ್ಟ್ರಿಂಗ್‌ಗೆ ಹೊಂದಿಸುವುದು ಈ ಕೆಳಗಿನದನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡುವುದಕ್ಕೆ ಸಮಾನವಾಗಿದೆ:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="sing-box 1.15.0 ರಿಂದ" />
+
+ಕ್ಲೈಂಟ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಲು Tailcat ಇನ್‌ಬೌಂಡ್ ಟ್ಯಾಗ್‌ಗಳು.
+
+#### verify_client_key
+
+<Callout type="info" title="sing-box 1.15.0 ರಿಂದ" />
+
+ಕ್ಲೈಂಟ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಲು Tailcat ಸಾರ್ವಜನಿಕ ಕೀಗಳು.
+
+#### home
+
+ರೂಟ್ ಮಾರ್ಗದಲ್ಲಿ ಏನು ಒದಗಿಸಬೇಕು. ಇದನ್ನು ಖಾಲಿಯಾಗಿ ಬಿಡಬಹುದು (ಡೀಫಾಲ್ಟ್, ಡೀಫಾಲ್ಟ್ ಮುಖಪುಟಕ್ಕಾಗಿ), ಖಾಲಿ ಪುಟಕ್ಕಾಗಿ `blank`, ಅಥವಾ ಮರುನಿರ್ದೇಶಿಸಲು URL.
+
+#### mesh_with
+
+ಇತರ DERP ಸರ್ವರ್‌ಗಳೊಂದಿಗೆ ಮೆಶ್ ಮಾಡಿ.
+
+ಆಬ್ಜೆಕ್ಟ್ ಫಾರ್ಮ್ಯಾಟ್:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+ಆಬ್ಜೆಕ್ಟ್ ಕ್ಷೇತ್ರಗಳು:
+
+- `server`: **ಅಗತ್ಯವಿದೆ** DERP ಸರ್ವರ್ ವಿಳಾಸ.
+- `server_port`: **ಅಗತ್ಯವಿದೆ** DERP ಸರ್ವರ್ ಪೋರ್ಟ್.
+- `host`: ಕಸ್ಟಮ್ DERP ಹೋಸ್ಟ್‌ನೇಮ್.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು`: [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/)
+
+#### mesh_psk
+
+DERP ಮೆಶ್‌ಗಾಗಿ ಪೂರ್ವ-ಹಂಚಿದ ಕೀ.
+
+#### mesh_psk_file
+
+DERP ಮೆಶ್‌ಗಾಗಿ ಪೂರ್ವ-ಹಂಚಿದ ಕೀ ಫೈಲ್.
+
+#### stun
+
+STUN ಸರ್ವರ್ ಲಿಸನ್ ಆಯ್ಕೆಗಳು.
+
+ಆಬ್ಜೆಕ್ಟ್ ಫಾರ್ಮ್ಯಾಟ್:
+
+```json
+{
+  "enabled": true,
+  
+  ... // ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+ಆಬ್ಜೆಕ್ಟ್ ಕ್ಷೇತ್ರಗಳು:
+
+- `enabled`: **ಅಗತ್ಯವಿದೆ** STUN ಸರ್ವರ್ ಸಕ್ರಿಯಗೊಳಿಸಿ.
+- `listen`: **ಅಗತ್ಯವಿದೆ** STUN ಸರ್ವರ್ ಲಿಸನ್ ವಿಳಾಸ, ಡೀಫಾಲ್ಟ್ ಆಗಿ `::`.
+- `listen_port`: **ಅಗತ್ಯವಿದೆ** STUN ಸರ್ವರ್ ಲಿಸನ್ ಪೋರ್ಟ್, ಡೀಫಾಲ್ಟ್ ಆಗಿ `3478`.
+- `ಇತರ ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು`: [ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/listen/)
+
+`stun` ಮೌಲ್ಯವನ್ನು `__PORT__` ಸಂಖ್ಯೆಗೆ ಹೊಂದಿಸುವುದು ಈ ಕೆಳಗಿನದನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡುವುದಕ್ಕೆ ಸಮಾನವಾಗಿದೆ:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

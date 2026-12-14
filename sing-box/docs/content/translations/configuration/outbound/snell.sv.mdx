@@ -1,0 +1,127 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 4,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "obfs_mode": "",
+  "obfs_host": "",
+
+  ... // Dial-fält
+}
+```
+
+### Struktur för version 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 6,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "mode": "",
+
+  ... // Dial-fält
+}
+```
+
+### Fält [#fields]
+
+#### server
+
+**Obligatoriskt**
+
+Serveradressen.
+
+#### server_port
+
+**Obligatoriskt**
+
+Serverporten.
+
+#### version
+
+**Obligatoriskt**
+
+Snell-protokollversionen, antingen `4` eller `6`.
+
+Version `4` har stöd för HTTP-obfuskering (`obfs_mode` / `obfs_host`); version `6`
+ersätter det med trafikformning (`mode`) och kräver en `psk` på 12 till 255
+byte.
+
+<Callout type="info">
+
+Eftersom vi medvetet inte stöder QUIC-proxyläget i Snell v5 är v5-trådprotokollet
+i praktiken identiskt med v4, så ingen separat v4-server eller v5-klient tillhandahålls.
+
+</Callout>
+
+#### psk
+
+**Obligatoriskt**
+
+Den fördelade nyckeln (pre-shared key).
+
+#### userkey
+
+Användarnyckeln som används för autentisering mot en fleranvändarserver.
+
+#### reuse
+
+Aktivera återanvändning av anslutningar (Snell v2-kommandot `CONNECT`).
+
+#### network
+
+Aktiverat nätverk
+
+Ett av `tcp` `udp`.
+
+Båda är aktiverade som standard.
+
+#### obfs_mode
+
+**Endast version 4**
+
+Läge för HTTP-obfuskering, antingen `none` eller `http`.
+
+`none` används som standard.
+
+#### obfs_host
+
+**Endast version 4**
+
+HTTP-huvudet `Host` som skickas när `obfs_mode` är `http`.
+
+`bing.com` används som standard.
+
+#### mode
+
+**Endast version 6**
+
+Läge för trafikformning, ett av `default` `unshaped` `unsafe-raw`.
+
+`default` används som standard.
+
+### Dial-fält [#dial-fields]
+
+Se [Dial-fält](/configuration/shared/dial/) för mer information.

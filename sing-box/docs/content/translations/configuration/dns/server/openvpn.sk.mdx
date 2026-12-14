@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+### Štruktúra [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Polia [#fields]
+
+#### endpoint
+
+**Povinné**
+
+Značka [klientského koncového bodu OpenVPN](/configuration/endpoint/openvpn-client/).
+
+Dopyty DNS sa odosielajú cez tento koncový bod na prekladače poskytnuté serverom OpenVPN.
+
+Podporované sú moderné voľby `dns` aj staršie voľby `dhcp-option DNS`/`DNS6` a `DOMAIN-ROUTE`. Voľba `dnssec yes` nie je podporovaná.
+
+#### accept_default_resolvers
+
+Použije poskytnuté prekladače pre dopyty, ktoré sa nezhodujú s poskytnutými `resolve-domains`, `DOMAIN-ROUTE` ani s príponou vyhľadávacej domény.
+
+Keď je vypnuté, nezhodujúce sa dopyty vrátia `NXDOMAIN`.
+
+#### accept_search_domain
+
+Keď je zapnuté a k dispozícii sú poskytnuté vyhľadávacie domény, jednoslovné dopyty (napr. `intranet`) sa postupne opakujú s každou vyhľadávacou doménou, kým sa niektorý nepreloží.
+
+Ak nie je k dispozícii žiadna vyhľadávacia doména, pôvodný jednoslovný dopyt sa riadi bežným správaním predvoleného prekladača.
+
+### Príklad [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

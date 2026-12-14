@@ -1,0 +1,326 @@
+---
+title: DNS 規則動作
+---
+
+<Callout type="info" title="sing-box 1.14.0 中的變更">
+
+- ⏳ [strategy](#strategy)
+- ➕ [evaluate](#evaluate)
+- ➕ [respond](#respond)
+- ➕ [disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [timeout](#timeout)
+- ➕ [race](#race)
+- ➕ [speculative](#speculative)
+- ➕ [remove_client_subnet](#remove_client_subnet)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 中的變更">
+
+- ➕ [strategy](#strategy)
+- ➕ [predefined](#predefined)
+
+</Callout>
+
+### 結構
+
+```json
+{
+  "action": "",
+  "race": false,
+
+  ... // 動作欄位
+}
+```
+
+#### action
+
+要執行的動作。預設使用 `route`。
+
+#### race
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+僅適用於 `route`、`respond`、`reject` 和 `predefined` 動作。
+
+需要 [`match_response`](/configuration/dns/rule/#match_response)（邏輯規則則需設定在子規則中）。與 `speculative` 衝突。
+
+預設情況下，規則會依列出的順序逐一比對：設定了 `match_response` 的規則會等待其參照的回應，在該規則判定完成前，不會比對任何後續規則。
+
+啟用 `race` 的規則（競速規則）不遵守此順序：在其參照的回應仍待處理時，規則比對會越過它繼續進行，因此競速規則的比對會平行執行，彼此之間以及與其後的規則之間皆然。每條競速規則會在其參照的回應可用時進行判定，第一條符合的競速規則會立即終止規則評估；其餘查詢則會取消。
+
+未啟用 `race` 的規則仍嚴格依列出的順序生效：只要前面還有尚未判定的競速規則，其他已符合規則的動作就會暫緩，直到確定沒有任何競速規則符合。
+
+### route
+
+```json
+{
+  "action": "route",  // 預設
+  "server": "",
+  "speculative": false,
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route` 沿用傳統規則的行為，將 DNS 請求路由至指定的伺服器。
+
+#### server
+
+**必填**
+
+目標伺服器的標籤。
+
+#### speculative
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+與 `race` 衝突。前面沒有 `race` 規則時無作用。
+
+預設情況下，不會與待判定的競速規則平行傳送查詢：已符合的 `route` 動作會暫緩其查詢，直到確定沒有任何競速規則符合。
+
+啟用 `speculative` 後，查詢會在規則符合時立即傳送，與待判定的競速規則平行進行；其回應只會在確定沒有任何競速規則符合後才使用。
+
+#### strategy
+
+<Callout type="error" title="已在 sing-box 1.14.0 中棄用">
+
+`strategy` 已在 sing-box 1.14.0 棄用，並將在 sing-box 1.16.0 移除。
+
+</Callout>
+
+為此查詢設定網域策略。
+
+可為 `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only` 其中之一。
+
+#### disable_cache
+
+在此查詢中停用快取讀取與快取儲存。
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+在此查詢中停用樂觀 DNS 快取。
+
+#### rewrite_ttl
+
+改寫 DNS 回應中的 TTL。
+
+#### timeout
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+覆寫符合查詢的 DNS 查詢逾時。
+
+會覆寫 `dns.timeout`。
+
+#### client_subnet
+
+預設為每個查詢附加含有指定 IP 前綴的 `edns0-subnet` OPT 額外記錄。
+
+若值為 IP 位址而非前綴，會自動附加 `/32` 或 `/128`。
+
+會覆寫 `dns.client_subnet`。
+
+#### remove_client_subnet
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+從查詢中移除 `edns0-subnet` OPT 額外記錄，並抑制 `dns.client_subnet`。
+
+與 `client_subnet` 衝突。
+
+### evaluate
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+```json
+{
+  "action": "evaluate",
+  "server": "",
+  "tag": "",
+  "speculative": false,
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`evaluate` 會向指定的伺服器傳送 DNS 查詢並儲存已評估的回應，供後續規則透過
+[`match_response`](/configuration/dns/rule/#match_response) 和回應欄位進行比對。與 `route` 不同，此動作**不會**終止規則評估。
+
+僅允許用於頂層 DNS 規則（不可用於邏輯子規則中）。使用 [`match_response`](/configuration/dns/rule/#match_response) 或回應比對欄位的規則，前面必須有使用 `evaluate` 動作的頂層規則。
+
+#### server
+
+**必填**
+
+目標伺服器的標籤。
+
+#### tag
+
+已評估回應的標籤。
+
+帶標籤的回應只能透過設為該標籤的 [`match_response`](/configuration/dns/rule/#match_response) 參照；
+`match_response: true` 參照的是最近一個未設定 `tag` 的 `evaluate` 動作的回應。
+
+#### speculative
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+前面沒有 `race` 規則時無作用。
+
+預設情況下，不會與待判定的競速規則平行傳送查詢：已符合的 `evaluate` 動作會暫緩其查詢，規則比對也會在此停止，直到確定沒有任何競速規則符合。
+
+啟用 `speculative` 後，查詢會在規則符合時立即傳送，與待判定的競速規則平行進行，規則比對也會繼續進行，不等待競速規則。
+
+#### disable_cache
+
+在此查詢中停用快取讀取與快取儲存。
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+在此查詢中停用樂觀 DNS 快取。
+
+#### rewrite_ttl
+
+改寫 DNS 回應中的 TTL。
+
+#### timeout
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+覆寫符合查詢的 DNS 查詢逾時。
+
+會覆寫 `dns.timeout`。
+
+#### client_subnet
+
+預設為每個查詢附加含有指定 IP 前綴的 `edns0-subnet` OPT 額外記錄。
+
+若值為 IP 位址而非前綴，會自動附加 `/32` 或 `/128`。
+
+會覆寫 `dns.client_subnet`。
+
+#### remove_client_subnet
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+從查詢中移除 `edns0-subnet` OPT 額外記錄，並抑制 `dns.client_subnet`。
+
+與 `client_subnet` 衝突。
+
+### respond
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+```json
+{
+  "action": "respond"
+}
+```
+
+`respond` 會終止規則評估，並傳回前面 [`evaluate`](/configuration/dns/rule_action/#evaluate) 動作的已評估回應。
+
+僅允許用於前面已有頂層 `evaluate` 規則的情況。若執行時到達此動作卻沒有已評估的回應，請求會以錯誤失敗，而不會繼續比對後續規則。
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route-options` 為路由設定選項。
+
+### reject
+
+```json
+{
+  "action": "reject",
+  "method": "",
+  "no_drop": false
+}
+```
+
+`reject` 會拒絕 DNS 請求。
+
+#### method
+
+- `default`：以 REFUSED 回覆。
+- `drop`：丟棄請求。
+
+預設使用 `default`。
+
+#### no_drop
+
+若未啟用，30 秒內觸發 50 次後，`method` 會暫時被覆寫為 `drop`。
+
+`method` 設為 drop 時無法使用。
+
+### predefined
+
+```json
+{
+  "action": "predefined",
+  "rcode": "",
+  "answer": [],
+  "ns": [],
+  "extra": []
+}
+```
+
+`predefined` 以預先定義的 DNS 記錄回應。
+
+#### rcode
+
+回應碼。
+
+| 值         | 舊版 rcode 伺服器中的值            | 說明            |
+|------------|----------------------------------|-----------------|
+| `NOERROR`  | `success`                        | 成功            |
+| `FORMERR`  | `format_error`                   | 錯誤的請求      |
+| `SERVFAIL` | `server_failure`                 | 伺服器失敗      |
+| `NXDOMAIN` | `name_error`                     | 找不到          |
+| `NOTIMP`   | `not_implemented`                | 未實作          |
+| `REFUSED`  | `refused`                        | 已拒絕          |
+
+預設使用 `NOERROR`。
+
+#### answer
+
+作為回答回應的文字 DNS 記錄清單。
+
+範例：
+
+| 記錄類型    | 範例                          |
+|-------------|-------------------------------|
+| `A`         | `localhost. IN A 127.0.0.1`   |
+| `AAAA`      | `localhost. IN AAAA ::1`      |
+| `TXT`       | `localhost. IN TXT \"Hello\"` |
+
+#### ns
+
+作為名稱伺服器回應的文字 DNS 記錄清單。
+
+#### extra
+
+作為額外記錄回應的文字 DNS 記錄清單。

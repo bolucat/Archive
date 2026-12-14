@@ -1,0 +1,32 @@
+---
+title: TCP Brutal
+---
+
+### সার্ভারের প্রয়োজনীয়তা [#server-requirements]
+
+* Linux
+* `brutal` কনজেশন কন্ট্রোল অ্যালগরিদম কার্নেল মডিউল ইনস্টল করা থাকতে হবে
+
+বিস্তারিত জানতে [tcp-brutal](https://github.com/apernet/tcp-brutal) দেখুন।
+
+### গঠন [#structure]
+
+```json
+{
+  "enabled": true,
+  "up_mbps": 100,
+  "down_mbps": 100
+}
+```
+
+### ফিল্ড [#fields]
+
+#### enabled
+
+TCP Brutal কনজেশন কন্ট্রোল অ্যালগরিদম চালু করে।
+
+#### up_mbps, down_mbps
+
+**আবশ্যক**
+
+আপলোড ও ডাউনলোড ব্যান্ডউইথ, Mbps-এ।

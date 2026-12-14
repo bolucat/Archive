@@ -1,0 +1,56 @@
+---
+title: ವೈಶಿಷ್ಟ್ಯಗಳು
+---
+
+#### UI ಆಯ್ಕೆಗಳು
+
+* ಯಾವಾಗಲೂ ಆನ್ (Always On)
+* ಎಲ್ಲಾ ನೆಟ್‌ವರ್ಕ್‌ಗಳನ್ನು ಸೇರಿಸಿ (LAN ಮತ್ತು ಸೆಲ್ಯುಲಾರ್ ಸೇವೆಗಳ ಟ್ರಾಫಿಕ್ ಅನ್ನು ಪ್ರಾಕ್ಸಿ ಮಾಡಿ)
+* (Apple tvOS) iPhone/iPad ನಿಂದ ಪ್ರೊಫೈಲ್ ಆಮದು ಮಾಡಿ
+
+#### ಸೇವೆ
+
+Application Extension ಅಥವಾ System Extension ಜೊತೆಗೆ NetworkExtension ಮೂಲಕ sing-box ಅನ್ನು ಚಲಾಯಿಸಲು SFI/SFM/SFT ನಿಮಗೆ ಅನುಮತಿಸುತ್ತದೆ.
+
+#### TUN
+
+SFI/SFM/SFT, NetworkExtension ಮೂಲಕ ವಿಶೇಷಾಧಿಕಾರ ರಹಿತ TUN ಅನುಷ್ಠಾನವನ್ನು ಒದಗಿಸುತ್ತದೆ.
+
+| TUN ಇನ್‌ಬೌಂಡ್ ಆಯ್ಕೆ            | ಲಭ್ಯವಿದೆ         | ಟಿಪ್ಪಣಿ              |
+|-------------------------------|-------------------|-------------------|
+| `interface_name`              | ❌ | Darwin ನಿರ್ವಹಿಸುತ್ತದೆ |
+| `inet4_address`               | ✅  | /                 |
+| `inet6_address`               | ✅  | /                 |
+| `mtu`                         | ✅  | /                 |
+| `gso`                         | ❌  | ಅನುಷ್ಠಾನಗೊಳಿಸಲಾಗಿಲ್ಲ   |
+| `auto_route`                  | ✅  | /                 |
+| `strict_route`                | ❌ | ಅನುಷ್ಠಾನಗೊಳಿಸಲಾಗಿಲ್ಲ   |
+| `inet4_route_address`         | ✅  | /                 |
+| `inet6_route_address`         | ✅  | /                 |
+| `inet4_route_exclude_address` | ✅  | /                 |
+| `inet6_route_exclude_address` | ✅  | /                 |
+| `stack`                       | ✅  | /                 |
+| `include_interface`           | ❌ | ಅನುಷ್ಠಾನಗೊಳಿಸಲಾಗಿಲ್ಲ   |
+| `exclude_interface`           | ❌ | ಅನುಷ್ಠಾನಗೊಳಿಸಲಾಗಿಲ್ಲ   |
+| `include_uid`                 | ❌ | ಅನುಷ್ಠಾನಗೊಳಿಸಲಾಗಿಲ್ಲ   |
+| `exclude_uid`                 | ❌ | ಅನುಷ್ಠಾನಗೊಳಿಸಲಾಗಿಲ್ಲ   |
+| `include_android_user`        | ❌ | ಅನುಷ್ಠಾನಗೊಳಿಸಲಾಗಿಲ್ಲ   |
+| `include_package`             | ❌ | ಅನುಷ್ಠಾನಗೊಳಿಸಲಾಗಿಲ್ಲ   |
+| `exclude_package`             | ❌ | ಅನುಷ್ಠಾನಗೊಳಿಸಲಾಗಿಲ್ಲ   |
+| `platform`                    | ✅  | /                 |
+
+| ರೂಟಿಂಗ್/DNS ನಿಯಮ ಆಯ್ಕೆ | ಲಭ್ಯವಿದೆ        | ಟಿಪ್ಪಣಿ                  |
+|-----------------------|------------------|-----------------------|
+| `process_name`        | ⚠️ | macOS ಸ್ವತಂತ್ರ ಮತ್ತು iOS jailbreak ಆವೃತ್ತಿಗಳಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತ |
+| `process_path`        | ⚠️ | macOS ಸ್ವತಂತ್ರ ಮತ್ತು iOS jailbreak ಆವೃತ್ತಿಗಳಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತ |
+| `process_path_regex`  | ⚠️ | macOS ಸ್ವತಂತ್ರ ಮತ್ತು iOS jailbreak ಆವೃತ್ತಿಗಳಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತ |
+| `package_name`        | ❌ | /                     |
+| `package_name_regex`  | ❌ | /                     |
+| `user`                | ⚠️ | macOS ಸ್ವತಂತ್ರ ಮತ್ತು iOS jailbreak ಆವೃತ್ತಿಗಳಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತ |
+| `user_id`             | ⚠️ | macOS ಸ್ವತಂತ್ರ ಮತ್ತು iOS jailbreak ಆವೃತ್ತಿಗಳಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತ |
+| `wifi_ssid`           | ⚠️ | iOS ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತ |
+| `wifi_bssid`          | ⚠️ | iOS ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತ |
+
+### ಇತರೆ
+
+* ಕ್ರ್ಯಾಶ್ ಲಾಗ್‌ಗಳು `ಸೆಟ್ಟಿಂಗ್‌ಗಳು` -> `ಸೇವೆಯ ಲಾಗ್ ವೀಕ್ಷಿಸಿ` ನಲ್ಲಿವೆ

@@ -1,0 +1,40 @@
+---
+title: Direct
+---
+
+Inbound `direct` là một máy chủ đường hầm.
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // Trường Listen
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### Trường Listen [#listen-fields]
+
+Xem [Trường Listen](/configuration/shared/listen/) để biết chi tiết.
+
+### Các trường [#fields]
+
+#### network
+
+Mạng lắng nghe, một trong `tcp` `udp`.
+
+Cả hai nếu để trống.
+
+#### override_address
+
+Ghi đè địa chỉ đích của kết nối.
+
+#### override_port
+
+Ghi đè cổng đích của kết nối.

@@ -1,0 +1,52 @@
+---
+title: Mixed
+---
+
+`mixed` ਇਨਬਾਊਂਡ ਇੱਕ socks4, socks4a, socks5 ਅਤੇ http ਸਰਵਰ ਹੈ।
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "type": "mixed",
+  "tag": "mixed-in",
+
+  ... // ਲਿਸਨ ਫ਼ੀਲਡ
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "set_system_proxy": false
+}
+```
+
+### ਲਿਸਨ ਫ਼ੀਲਡ [#listen-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [ਲਿਸਨ ਫ਼ੀਲਡ](/configuration/shared/listen/) ਦੇਖੋ।
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### users
+
+SOCKS ਅਤੇ HTTP ਵਰਤੋਂਕਾਰ।
+
+ਜੇ ਖਾਲੀ ਹੋਵੇ ਤਾਂ ਕਿਸੇ ਪ੍ਰਮਾਣੀਕਰਨ ਦੀ ਲੋੜ ਨਹੀਂ।
+
+#### set_system_proxy
+
+<Callout type="info">
+
+ਸਿਰਫ਼ Linux, Android, Windows ਅਤੇ macOS 'ਤੇ ਸਮਰਥਿਤ।
+
+</Callout>
+
+<Callout type="warn">
+
+Android ਅਤੇ Apple ਪਲੇਟਫ਼ਾਰਮਾਂ 'ਤੇ ਵਿਸ਼ੇਸ਼ ਅਧਿਕਾਰਾਂ ਤੋਂ ਬਿਨਾਂ ਕੰਮ ਕਰਨ ਲਈ, ਇਸ ਦੀ ਬਜਾਏ tun.platform.http_proxy ਵਰਤੋ।
+
+</Callout>
+
+ਸ਼ੁਰੂ ਹੋਣ 'ਤੇ ਸਿਸਟਮ ਪ੍ਰੌਕਸੀ ਸੰਰਚਨਾ ਆਪਣੇ ਆਪ ਸੈੱਟ ਕਰੋ ਅਤੇ ਬੰਦ ਹੋਣ 'ਤੇ ਸਾਫ਼ ਕਰੋ।

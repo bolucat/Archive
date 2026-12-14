@@ -1,0 +1,124 @@
+---
+title: TUIC
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "2DD61D93-75D8-4DA4-AC0E-6AECE7EAC365",
+  "password": "hello",
+  "congestion_control": "cubic",
+  "udp_relay_mode": "native",
+  "udp_over_stream": false,
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "network": "tcp",
+  "tls": {},
+
+  ... // Polja za QUIC
+
+  ... // Polja za povezivanje
+}
+```
+
+### Polja [#fields]
+
+#### server
+
+**Obavezno**
+
+Adresa poslužitelja.
+
+#### server_port
+
+**Obavezno**
+
+Port poslužitelja.
+
+#### uuid
+
+**Obavezno**
+
+UUID korisnika TUIC.
+
+#### password
+
+Lozinka korisnika TUIC.
+
+#### congestion_control
+
+Algoritam kontrole zagušenja za QUIC.
+
+Jedan od: `cubic`, `new_reno`, `bbr`.
+
+Zadano se koristi `cubic`.
+
+#### udp_relay_mode
+
+Način prosljeđivanja UDP paketa.
+
+| Način | Opis |
+|:---|:---|
+| native | izvorne UDP značajke |
+| quic | prosljeđivanje UDP-a bez gubitaka pomoću QUIC tokova, uvodi dodatno opterećenje |
+
+Zadano se koristi `native`.
+
+U sukobu s `udp_over_stream`.
+
+#### udp_over_stream
+
+Ovo je TUIC prilagodba [protokola UDP preko TCP-a](/configuration/shared/udp-over-tcp/), osmišljena da pruži način
+prosljeđivanja UDP-a temeljen na QUIC tokovima koji sam TUIC ne pruža. Budući da je riječ o dodatnom protokolu, morat ćete koristiti sing-box ili
+drugi program kompatibilan s tim protokolom kao poslužitelj.
+
+Ovaj način nema pozitivan učinak u uobičajenom UDP proxy scenariju i treba ga primjenjivati samo za prosljeđivanje strujnog UDP
+prometa (uglavnom QUIC tokova).
+
+U sukobu s `udp_relay_mode`.
+
+#### zero_rtt_handshake
+
+Omogućuje 0-RTT QUIC rukovanje veze na strani klijenta.
+To nema velik utjecaj na performanse jer je protokol u potpunosti multipleksiran.
+
+<Callout type="warn">
+
+Toplo se preporučuje onemogućiti ovu opciju jer je ranjiva na napade ponavljanjem (replay attack).
+Pogledajte [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones).
+
+</Callout>
+
+#### heartbeat
+
+Interval slanja paketa otkucaja (heartbeat) za održavanje veze aktivnom.
+
+Zadano se koristi `10s`.
+
+#### network
+
+Omogućena mreža.
+
+Jedna od `tcp` `udp`.
+
+Zadano su omogućene obje.
+
+#### tls
+
+**Obavezno**
+
+TLS konfiguracija, pogledajte [TLS](/configuration/shared/tls/#outbound).
+
+### Polja za QUIC [#quic-fields]
+
+Pojedinosti potražite u [Polja za QUIC](/configuration/shared/quic/).
+
+### Polja za povezivanje [#dial-fields]
+
+Pojedinosti potražite u [Polja za povezivanje](/configuration/shared/dial/).

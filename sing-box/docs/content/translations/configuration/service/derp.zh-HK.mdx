@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+DERP 服務是 Tailscale DERP 伺服器，類似於 [derper](https://pkg.go.dev/tailscale.com/cmd/derper)。
+
+### 結構
+
+```json
+{
+  "type": "derp",
+  
+  ... // 監聽欄位
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### 監聽欄位
+
+請參閱[監聽欄位](/configuration/shared/listen/)以了解詳情。
+
+### 欄位
+
+#### tls
+
+TLS 設定，請參閱 [TLS](/configuration/shared/tls/#入站)。
+
+#### config_path
+
+**必填**
+
+Derper 設定檔路徑。
+
+範例：`derper.key`
+
+#### verify_client_endpoint
+
+用於認證用戶端的 Tailscale 端點標籤。
+
+#### verify_client_url
+
+用於認證用戶端的 URL。
+
+物件格式：
+
+```json
+{
+  "url": "",
+
+  ... // HTTP 用戶端欄位
+}
+```
+
+將陣列值設為字串 `__URL__` 等同於設定：
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="自 sing-box 1.15.0 起" />
+
+用於認證用戶端的 Tailcat 入站標籤。
+
+#### verify_client_key
+
+<Callout type="info" title="自 sing-box 1.15.0 起" />
+
+用於認證用戶端的 Tailcat 公鑰。
+
+#### home
+
+在根路徑提供的內容。可留空（預設值，顯示預設主頁）、設為 `blank` 以顯示空白頁面，或設為要重新導向的 URL。
+
+#### mesh_with
+
+與其他 DERP 伺服器組成網狀網絡。
+
+物件格式：
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // 撥號欄位
+}
+```
+
+物件欄位：
+
+- `server`：**必填** DERP 伺服器地址。
+- `server_port`：**必填** DERP 伺服器連接埠。
+- `host`：自訂 DERP 主機名稱。
+- `tls`：[TLS](/configuration/shared/tls/#出站)
+- `撥號欄位`：[撥號欄位](/configuration/shared/dial/)
+
+#### mesh_psk
+
+DERP 網狀網絡的預共享密鑰。
+
+#### mesh_psk_file
+
+DERP 網狀網絡的預共享密鑰檔案。
+
+#### stun
+
+STUN 伺服器監聽選項。
+
+物件格式：
+
+```json
+{
+  "enabled": true,
+  
+  ... // 監聽欄位
+}
+```
+
+物件欄位：
+
+- `enabled`：**必填** 啟用 STUN 伺服器。
+- `listen`：**必填** STUN 伺服器監聽地址，預設為 `::`。
+- `listen_port`：**必填** STUN 伺服器監聽連接埠，預設為 `3478`。
+- `其他監聽欄位`：[監聽欄位](/configuration/shared/listen/)
+
+將 `stun` 值設為數字 `__PORT__` 等同於設定：
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+### Struktura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // Pola wybierania
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+Strefy `*.local.` oraz odwrotne strefy link-local IPv4/IPv6 są również rozwiązywane przez serwer [Lokalny](/configuration/dns/server/local/).
+
+</Callout>
+
+### Pola [#fields]
+
+#### interface
+
+Lista nazw interfejsów sieciowych, przez które mają być wysyłane zapytania mDNS.
+
+Gdy jest pusta, używane są wszystkie aktywne interfejsy obsługujące multicast inne niż loopback.
+
+### Pola wybierania [#dial-fields]
+
+Szczegóły znajdziesz w [Polach wybierania](/configuration/shared/dial/).

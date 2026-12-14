@@ -1,0 +1,35 @@
+---
+title: SOCKS
+---
+
+Intrarea `socks` este un server socks4, socks4a și socks5.
+
+### Structură [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-in",
+
+  ... // Câmpuri de ascultare
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ]
+}
+```
+
+### Câmpuri de ascultare [#listen-fields]
+
+Consultați [Câmpuri de ascultare](/configuration/shared/listen/) pentru detalii.
+
+### Câmpuri [#fields]
+
+#### users
+
+Utilizatori SOCKS.
+
+Nu este necesară autentificarea dacă este gol.

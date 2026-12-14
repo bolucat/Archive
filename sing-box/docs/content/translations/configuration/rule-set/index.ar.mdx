@@ -1,0 +1,181 @@
+---
+title: مجموعة القواعد
+---
+
+<Callout type="info" title="التغييرات في sing-box 1.14.0">
+
+- ➕ [http_client](#http_client)
+- ⏳ [download_detour](#download_detour)
+- ⚠️ [tag](#tag)
+- ➕ [initial_path](#initial_path)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.10.0">
+
+➕ `type: inline`
+
+</Callout>
+
+### الهيكل [#structure]
+
+<Tabs items={["مضمّن", "ملف محلي", "ملف بعيد"]}>
+<Tab value="مضمّن">
+
+```json
+{
+  "type": "inline", // اختياري
+  "tag": "",
+  "rules": []
+}
+```
+
+</Tab>
+<Tab value="ملف محلي">
+
+```json
+{
+  "type": "local",
+  "tag": "", // أو []
+  "format": "source", // أو binary
+  "path": ""
+}
+```
+
+</Tab>
+<Tab value="ملف بعيد">
+
+<Callout type="info">
+
+ستُخزَّن مجموعة القواعد البعيدة مؤقتًا إذا كان `experimental.cache_file.enabled`.
+
+</Callout>
+
+```json
+{
+  "type": "remote",
+  "tag": "", // أو []
+  "format": "source", // أو binary
+  "url": "",
+  "initial_path": "",
+  "http_client": "", // أو {}
+  "update_interval": "",
+
+  // مهمل
+
+  "download_detour": ""
+}
+```
+
+</Tab>
+</Tabs>
+
+### الحقول [#fields]
+
+#### type
+
+**مطلوب**
+
+نوع مجموعة القواعد، `local` أو `remote`.
+
+#### tag
+
+**مطلوب**
+
+وسم مجموعة القواعد.
+
+<Callout type="info" title="منذ sing-box 1.14.0">
+
+يقبل `tag` أيضًا قائمة من الوسوم لتعريف عدة مجموعات قواعد تتشارك الخيارات الأخرى دفعة واحدة.
+
+يُستبدَل العنصر النائب `{tag}` في `path` أو `url` أو `initial_path` بكل وسم،
+وهو مطلوب عند تعيين عدة وسوم.
+
+تتعارض الوسوم المتعددة مع `type: inline`.
+
+</Callout>
+
+### حقول القواعد المضمّنة [#inline-fields]
+
+#### rules
+
+**مطلوب**
+
+قائمة [قواعد بلا رأس](/configuration/rule-set/headless-rule/).
+
+### حقول الملفات المحلية أو البعيدة [#local-or-remote-fields]
+
+#### format
+
+**مطلوب**
+
+تنسيق ملف مجموعة القواعد، `source` أو `binary`.
+
+اختياري عندما يستخدم `path` أو `url` الامتداد `json` أو `srs`.
+
+### حقول الملفات المحلية [#local-fields]
+
+#### path
+
+**مطلوب**
+
+<Callout type="info">
+
+سيُعاد تحميله تلقائيًا عند تعديل الملف.
+
+</Callout>
+
+مسار ملف مجموعة القواعد.
+
+### حقول الملفات البعيدة [#remote-fields]
+
+#### url
+
+**مطلوب**
+
+عنوان URL لتنزيل مجموعة القواعد.
+
+#### initial_path
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+مسار ملف المحتوى الأولي لمجموعة القواعد.
+
+يُستخدم عند بدء التشغيل عندما لا تتوفر مجموعة قواعد مخزّنة مؤقتًا.
+
+#### http_client
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+عميل HTTP لتنزيل مجموعة القواعد.
+
+راجع [حقول عميل HTTP](/configuration/shared/http-client/) للتفاصيل.
+
+عندما يكون فارغًا، يُستخدم عميل HTTP الافتراضي: وهو العميل المسمّى في
+[`default_http_client`](/configuration/route/#default_http_client)، أو أول إدخال في `http_clients`
+على المستوى الأعلى عندما يكون `default_http_client` فارغًا.
+
+<Callout type="error" title="الافتراضي الضمني مُهمَل في sing-box 1.14.0">
+
+عندما لا يُعَدّ `http_clients` ولا `default_http_client`، يُستخدم عميل HTTP ضمني
+يتصل عبر الصادر الافتراضي. هذا الافتراضي الضمني
+مُهمَل في sing-box 1.14.0 وستتم إزالته في sing-box 1.16.0؛ يرجى تعريف
+`http_clients` بدلًا من ذلك.
+
+</Callout>
+
+#### update_interval
+
+الفاصل الزمني لتحديث مجموعة القواعد.
+
+سيُستخدم `1d` إذا كان فارغًا.
+
+#### download_detour
+
+<Callout type="error" title="مُهمَل في sing-box 1.14.0">
+
+`download_detour` مُهمَل في sing-box 1.14.0 وستتم إزالته في sing-box 1.16.0، استخدم `http_client` بدلًا منه.
+
+</Callout>
+
+وسم الصادر المستخدم لتنزيل مجموعة القواعد.

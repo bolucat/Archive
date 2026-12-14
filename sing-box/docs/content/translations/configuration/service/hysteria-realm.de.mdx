@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+Hysteria Realm ist ein Rendezvous-Dienst für die NAT-Traversierung von Hysteria2.
+
+Hysteria2-Server hinter NAT registrieren sich über das Inbound-Feld [`realm`](/configuration/inbound/hysteria2/#realm) beim Realm, und Clients verbinden sich über das Outbound-Feld [`realm`](/configuration/outbound/hysteria2/#realm) über den Realm mit ihnen.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // Listen-Felder
+
+  "tls": {},
+
+  ... // HTTP2-Felder
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### Listen-Felder [#listen-fields]
+
+Details findest du unter [Listen-Felder](/configuration/shared/listen/).
+
+### HTTP2-Felder [#http2-fields]
+
+Details findest du unter [HTTP2-Felder](/configuration/shared/http2/).
+
+### Felder [#fields]
+
+#### tls
+
+TLS-Konfiguration, siehe [TLS](/configuration/shared/tls/#inbound).
+
+Ist es konfiguriert, liefert der Realm HTTP/2 über TLS aus, andernfalls unverschlüsseltes HTTP/1.1.
+
+#### users
+
+**Erforderlich**
+
+Autorisierte Benutzer:innen.
+
+#### users.name
+
+**Erforderlich**
+
+Benutzername, der in Protokollen und als Kontingentschlüssel verwendet wird.
+
+#### users.token
+
+**Erforderlich**
+
+Bearer-Token, das Hysteria2-Inbounds und -Outbounds über `Authorization: Bearer <token>` vorlegen.
+
+#### users.max_realms
+
+Maximale Anzahl von Realm-Slots, die diese:r Benutzer:in gleichzeitig belegen darf.

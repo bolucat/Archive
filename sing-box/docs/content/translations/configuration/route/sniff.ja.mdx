@@ -1,0 +1,38 @@
+---
+title: プロトコルスニッフィング
+---
+
+<Callout type="info" title="sing-box 1.10.0での変更">
+
+➕ QUICのQUICクライアントタイプ検出のサポート  
+➕ QUICのChromiumサポート  
+➕ BitTorrentのサポート  
+➕ DTLSのサポート  
+➕ SSHのサポート  
+➕ RDPのサポート
+
+</Callout>
+
+ルートルールアクション[`sniff`](/configuration/route/rule_action/#sniff)は、接続のプロトコルとドメイン名（存在する場合）をスニッフィングします。
+
+#### 対応プロトコル
+
+| ネットワーク |   プロトコル   | ドメイン名 |      クライアント      |
+|:-------:|:------------:|:-----------:|:----------------:|
+|   TCP   |    `http`    |    Host     |        /         |
+|   TCP   |    `tls`     | サーバ名 |        /         |
+|   UDP   |    `quic`    | サーバ名 | QUICクライアントタイプ |
+|   UDP   |    `stun`    |      /      |        /         |
+| TCP/UDP |    `dns`     |      /      |        /         |
+| TCP/UDP | `bittorrent` |      /      |        /         |
+|   UDP   |    `dtls`    |      /      |        /         |
+|   TCP   |    `ssh`     |      /      | SSHクライアント名  |
+|   TCP   |    `rdp`     |      /      |        /         |
+|   UDP   |    `ntp`     |      /      |        /         |
+
+|       QUICクライアント        |    タイプ    |
+|:------------------------:|:----------:|
+|     Chromium/Cronet      | `chromium` |
+| Safari/Apple Network API |  `safari`  |
+| Firefox / uquic firefox  | `firefox`  |
+|  quic-go / uquic chrome  | `quic-go`  |

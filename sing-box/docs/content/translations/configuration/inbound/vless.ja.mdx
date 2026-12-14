@@ -1,0 +1,63 @@
+---
+title: VLESS
+---
+
+### 構造
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-in",
+
+  ... // リッスンフィールド
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "flow": ""
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### リッスンフィールド
+
+詳細は[リッスンフィールド](/configuration/shared/listen/)を参照してください。
+
+### フィールド
+
+#### users
+
+**必須**
+
+VLESSユーザ。
+
+#### users.uuid
+
+**必須**
+
+VLESSユーザID。
+
+#### users.flow
+
+VLESSサブプロトコル。
+
+使用可能な値:
+
+* `xtls-rprx-vision`
+
+#### tls
+
+TLS設定。[TLS](/configuration/shared/tls/#インバウンド)を参照してください。
+
+#### multiplex
+
+詳細は[マルチプレクス](/configuration/shared/multiplex/#インバウンド)を参照してください。
+
+#### transport
+
+V2Rayトランスポート設定。[V2Rayトランスポート](/configuration/shared/v2ray-transport/)を参照してください。

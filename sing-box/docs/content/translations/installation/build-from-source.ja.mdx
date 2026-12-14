@@ -1,0 +1,130 @@
+---
+title: ソースからビルド
+---
+
+## 要件
+
+### sing-box 1.15
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9
+
+* Go 1.18.5 - 1.22.x
+* `with_quic`または`with_utls`タグを有効にする場合はGo 1.20.0 - 1.22.x
+
+## シンプルなビルド
+
+```bash
+make
+```
+
+または、ビルドしてバイナリを`$GOBIN`にインストールします。
+
+```bash
+make install
+```
+
+## カスタムビルド
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+または
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## ビルドタグ
+
+| ビルドタグ | デフォルトで有効 | 説明 |
+|---|---|---|
+| `with_quic` | ✅ | QUICサポートを含めてビルドします。[QUICおよびHTTP3 DNSトランスポート](/configuration/dns/server/)、[Naiveインバウンド](/configuration/inbound/naive/)、[Hysteriaインバウンド](/configuration/inbound/hysteria/)、[Hysteriaアウトバウンド](/configuration/outbound/hysteria/)、および[V2Rayトランスポート#QUIC](/configuration/shared/v2ray-transport/#quic)を参照してください。 |
+| `with_grpc` | ❌ | 標準のgRPCサポートを含めてビルドします。[V2Rayトランスポート#gRPC](/configuration/shared/v2ray-transport/#grpc)を参照してください。 |
+| `with_dhcp` | ✅ | DHCPサポートを含めてビルドします。[DHCP DNSトランスポート](/configuration/dns/server/)を参照してください。 |
+| `with_wireguard` | ✅ | WireGuardサポートを含めてビルドします。[WireGuardアウトバウンド](/configuration/outbound/wireguard/)を参照してください。 |
+| `with_ikev2` | ✅ | IKEv2サポートを含めてビルドします。[IKEv2クライアントエンドポイント](/configuration/endpoint/ikev2-client/)、[IKEv2サーバエンドポイント](/configuration/endpoint/ikev2-server/)、および[IKEv2 DNSサーバ](/configuration/dns/server/ikev2/)を参照してください。 |
+| `with_utls` | ✅ | TLSアウトバウンド向けの[uTLS](https://github.com/refraction-networking/utls)サポートを含めてビルドします。[TLS](/configuration/shared/tls/#utls)を参照してください。 |
+| `with_acme` | ✅ | ACME TLS証明書発行サポートを含めてビルドします。[TLS](/configuration/shared/tls/)を参照してください。 |
+| `with_clash_api` | ✅ | Clash APIサポートを含めてビルドします。[Clash API](/configuration/experimental/clash-api/)を参照してください。 |
+| `with_v2ray_api` | ❌ | V2Ray APIサポートを含めてビルドします。[V2Ray API](/configuration/experimental/v2ray-api/)を参照してください。 |
+| `with_gvisor` | ❌ | gVisorサポートを含めてビルドします。非推奨の`gvisor` / `mixed` [Tunスタック](/configuration/inbound/tun/#stack)に必要です。 |
+| `with_embedded_tor`（CGOが必要） | ❌ | 組み込みTorサポートを含めてビルドします。[Torアウトバウンド](/configuration/outbound/tor/)を参照してください。 |
+| `with_tailscale` | ✅ | Tailscaleサポートを含めてビルドします。[Tailscaleエンドポイント](/configuration/endpoint/tailscale/)を参照してください。 |
+| `with_naive_outbound` | ✅ | NaiveProxyアウトバウンドのサポートを含めてビルドします。[NaiveProxyアウトバウンド](/configuration/outbound/naive/)を参照してください。 |
+| `with_cloudflared` | ✅ | Cloudflare Tunnelインバウンドのサポートを含めてビルドします。[Cloudflaredインバウンド](/configuration/inbound/cloudflared/)を参照してください。 |
+| `badlinkname` | ✅ | `go:linkname`による標準ライブラリ内部関数へのアクセスを有効にします。 |
+| `tfogo_checklinkname0` | ✅ | ビルドで`-checklinkname=0`リンカフラグを使用することを示します。`badlinkname`と併せて指定する必要があります。 |
+
+追加するものを本当に理解している場合を除き、デフォルトのビルドタグリストを変更することは推奨されません。
+
+## リンカフラグ
+
+公式ビルドに必要なリンカフラグは`release/LDFLAGS`で管理されています。ダウンストリームのビルドでは、このファイルを変更せずに使用してください。
+
+| フラグ | 説明 |
+|---|---|
+| `-checklinkname=0` | `badlinkname`ビルドタグと併せて指定する必要があります。 |
+
+## ダウンストリームのパッケージャ向け
+
+デフォルトのビルドタグリストとリンカフラグは、ダウンストリームのパッケージャが直接参照できるよう、リポジトリ内のファイルとして提供されています。
+
+| ファイル | 説明 |
+|------|-------------|
+| `release/DEFAULT_BUILD_TAGS` | Linux（一般的なアーキテクチャ）、Darwin、およびAndroid向けのデフォルト。 |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | Windows向けのデフォルト（`with_purego`を含む）。 |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | その他のプラットフォーム向けのデフォルト（`with_naive_outbound`を含まない）。 |
+| `release/LDFLAGS` | 必要なリンカフラグ（上記を参照）。 |
+
+## with_naive_outbound
+
+NaiveProxyアウトバウンドには、ターゲットプラットフォームに応じた特別なビルド設定が必要です。
+
+### サポートされるプラットフォーム
+
+| プラットフォーム | アーキテクチャ | モード | 要件 |
+|---|---|---|---|
+| Linux | amd64, arm64 | purego | なし（ライブラリは公式リリースに同梱） |
+| Linux | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO | Chromiumツールチェーン、実行時にglibc >= 2.31（loong64：>= 2.36） |
+| Linux (musl) | 386, amd64, arm, arm64, mipsle, riscv64, loong64 | CGO | Chromiumツールチェーン |
+| Windows | amd64, arm64 | purego | なし（ライブラリは公式リリースに同梱） |
+| Appleプラットフォーム | * | CGO | Xcode |
+| Android | * | CGO | Android NDK |
+
+### Windows
+
+`with_purego`タグを使用します。
+
+公式リリースでは、`libcronet.dll`がアーカイブに同梱されています。自分でビルドしたバイナリの場合は、[cronet-goのリリース](https://github.com/sagernet/cronet-go/releases)からダウンロードし、`sing-box.exe`と同じディレクトリ、または`PATH`に含まれるディレクトリに配置してください。
+
+### Linux（purego、amd64/arm64のみ）
+
+`with_purego`タグを使用します。
+
+公式リリースでは、`libcronet.so`がアーカイブに同梱されています。自分でビルドしたバイナリの場合は、[cronet-goのリリース](https://github.com/sagernet/cronet-go/releases)からダウンロードし、sing-boxバイナリと同じディレクトリ、またはシステムのライブラリパスに配置してください。
+
+### Linux（CGO）
+
+[cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions)を参照してください。
+
+- **glibcビルド**：実行時にglibc >= 2.31が必要です
+- **muslビルド**：`with_musl`タグを使用します。静的リンクされ、実行時の要件はありません
+
+### Appleプラットフォーム / Android
+
+[cronet-go](https://github.com/sagernet/cronet-go)を参照してください。

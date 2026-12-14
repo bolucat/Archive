@@ -1,0 +1,66 @@
+---
+title: Filter AdGuard DNS
+---
+
+sing-box podpira nekatere oblike naborov pravil iz drugih projektov, ki jih ni mogoče v celoti prevesti v sing-box,
+trenutno samo filter AdGuard DNS.
+
+Te oblike niso neposredno podprte kot izvorne oblike;
+namesto tega jih morate pretvoriti v binarni nabor pravil.
+
+## Pretvorba [#convert]
+
+Za pretvorbo v binarni nabor pravil uporabite `sing-box rule-set convert --type adguard [--output <file-name>.srs] <file-name>.txt`.
+
+## Zmogljivost [#performance]
+
+AdGuard hrani vsa pravila v pomnilniku in jih preverja zaporedno,
+medtem ko se sing-box odloča za visoko zmogljivost in manjšo porabo pomnilnika.
+Kompromis tega je, da ni mogoče ugotoviti, katera posamezna postavka pravila se je ujemala.
+
+## Združljivost [#compatibility]
+
+Podprta so skoraj vsa pravila v projektu [AdGuardSDNSFilter](https://github.com/AdguardTeam/AdGuardSDNSFilter)
+in pravila v naborih pravil, navedenih v [adguard-filter-list](https://github.com/ppfeufer/adguard-filter-list).
+
+## Podprte oblike [#supported-formats]
+
+### Filter AdGuard [#adguard-filter]
+
+#### Osnovna skladnja pravil [#basic-rule-syntax]
+
+| Skladnja | Podprto          |
+|----------|------------------|
+| `@@`     | ✅ | 
+| `\|\|`   | ✅ | 
+| `\|`     | ✅ | 
+| `^`      | ✅ | 
+| `*`      | ✅ | 
+
+#### Skladnja gostitelja [#host-syntax]
+
+| Skladnja             | Primer                   | Podprto                 |
+|----------------------|--------------------------|-------------------------|
+| Shema                | `https://`               | ⚠️ Prezrto    |
+| Domena               | `example.org`            | ✅            |
+| Naslov IP            | `1.1.1.1`, `10.0.0.`     | ❌            |
+| Regularni izraz      | `/regexp/`               | ✅            |
+| Vrata                | `example.org:80`         | ❌            |
+| Pot                  | `example.org/path/ad.js` | ❌            |
+
+#### Skladnja modifikatorjev [#modifier-syntax]
+
+| Modifikator           | Podprto                 |
+|-----------------------|-------------------------|
+| `$important`          | ✅            |
+| `$dnsrewrite=0.0.0.0` | ⚠️ Prezrto    |
+| Kateri koli drugi modifikatorji | ❌   |
+
+### Hosts [#hosts]
+
+Sprejete so samo postavke z naslovi IP `0.0.0.0`.
+
+### Preprosto [#simple]
+
+Kadar so vse vrstice pravil veljavne domene, se obravnavajo kot preprosta domenska pravila vrstico za vrstico, ki se,
+podobno kot datoteka hosts, ujemajo samo z natanko isto domeno.

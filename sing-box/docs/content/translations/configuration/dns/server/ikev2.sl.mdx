@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="Od različice sing-box 1.15.0" />
+
+### Struktura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Polja
+
+#### endpoint
+
+**Obvezno**
+
+Oznaka [odjemalske končne točke IKEv2](/configuration/endpoint/ikev2-client/).
+
+Vsako odjemalsko končno točko lahko uporablja samo en strežnik DNS IKEv2.
+
+Poizvedbe DNS se prek končne točke pošiljajo strežnikom DNS, ki jih potisne strežnik IKEv2. Poizvedbe v potisnjenih domenah split DNS ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) jih vedno uporabljajo.
+
+Potisnjene nastavitve DNS se ne namestijo v operacijski sistem.
+
+#### accept_default_resolvers
+
+Potisnjene strežnike DNS uporabi kot privzete razreševalnike, kadar ni potisnjenih domen split DNS.
+
+Sicer poizvedbe zunaj potisnjenih domen split DNS vrnejo `NXDOMAIN`.
+
+#### accept_search_domain
+
+Če je omogočeno, se potisnjene domene split DNS uporabijo tudi kot iskalne domene: poizvedbe z eno oznako (na primer `intranet`) se ponovijo z vsako od njih, dokler se ena ne razreši.
+
+Če vsaka razširitev vrne `NXDOMAIN`, se izvirna poizvedba z eno oznako obravnava po običajnem vedenju privzetega razreševalnika.
+
+### Primer
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

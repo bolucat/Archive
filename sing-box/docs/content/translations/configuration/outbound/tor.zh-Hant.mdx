@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### 結構
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // 撥號欄位
+}
+```
+
+<Callout type="info">
+
+預設不包含內嵌 Tor，請參閱[安裝](/installation/build-from-source/#建置標記)。
+
+</Callout>
+
+### 欄位
+
+#### executable_path
+
+Tor 可執行檔的路徑。
+
+若已設定，將忽略內嵌 Tor。
+
+#### extra_args
+
+啟動 Tor 實例時傳入的額外參數清單。
+
+#### data_directory
+
+**建議設定**
+
+Tor 的資料目錄。
+
+若未指定，每次啟動都會非常緩慢。
+
+#### torrc
+
+torrc 選項對應表。
+
+請參閱 [tor(1)](https://linux.die.net/man/1/tor) 了解詳情。
+
+### 撥號欄位
+
+請參閱[撥號欄位](/configuration/shared/dial/)了解詳情。

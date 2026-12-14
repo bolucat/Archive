@@ -1,0 +1,337 @@
+---
+title: Тақырыпсыз ереже
+---
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасындағы өзгерістер">
+
+- ➕ [package_name_regex](#package_name_regex)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 нұсқасындағы өзгерістер">
+
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 нұсқасындағы өзгерістер">
+
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+### Құрылым [#structure]
+
+```json
+{
+  "rules": [
+    {
+      "query_type": [
+        "A",
+        "HTTPS",
+        32768
+      ],
+      "network": [
+        "tcp"
+      ],
+      "domain": [
+        "test.com"
+      ],
+      "domain_suffix": [
+        ".cn"
+      ],
+      "domain_keyword": [
+        "test"
+      ],
+      "domain_regex": [
+        "^stun\\..+"
+      ],
+      "source_ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "source_port": [
+        12345
+      ],
+      "source_port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "port": [
+        80,
+        443
+      ],
+      "port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "process_name": [
+        "curl"
+      ],
+      "process_path": [
+        "/usr/bin/curl"
+      ],
+      "process_path_regex": [
+        "^/usr/bin/.+"
+      ],
+      "package_name": [
+        "com.termux"
+      ],
+      "package_name_regex": [
+        "^com\\.termux.*"
+      ],
+      "network_type": [
+        "wifi"
+      ],
+      "network_is_expensive": false,
+      "network_is_constrained": false,
+      "network_interface_address": {
+        "wifi": [
+          "2000::/3"
+        ]
+      },
+      "default_interface_address": [
+        "2000::/3"
+      ],
+      "wifi_ssid": [
+        "My WIFI"
+      ],
+      "wifi_bssid": [
+        "00:00:00:00:00:00"
+      ],
+      "invert": false
+    },
+    {
+      "type": "logical",
+      "mode": "and",
+      "rules": [],
+      "invert": false
+    }
+  ]
+}
+```
+
+<Callout type="info">
+
+Мазмұн бір ғана элементтен тұрса, JSON массивінің [] белгісін жазбауға болады
+
+</Callout>
+
+### Әдепкі өрістер [#default-fields]
+
+<Callout type="info">
+
+Әдепкі ереже мына сәйкестендіру логикасын пайдаланады:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `ip_cidr`) &&  
+(`port` || `port_range`) &&  
+`source_ip_cidr` &&\
+(`source_port` || `source_port_range`) &&  
+`басқа өрістер`
+
+</Callout>
+
+#### query_type
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасындағы өзгерістер">
+
+DNS ережесі осы ережелер жинағына сілтеме жасағанда, бұл өріс енді белгілі бір DNS серверіне бағытталмаған ішкі домен шешуінен сәйкес келетін DNS ережесіне де қолданылады. Қараңыз: [Көшіру](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+DNS ережесі осы өрісті қамтитын ережелер жинағына сілтеме жасағанда, ол дәл сол DNS конфигурациясындағы DNS ережелерінің Ескі мекенжай сүзгісі өрістерімен, ескі `strategy` DNS ережесі әрекетінің параметрімен және ескі `rule_set_ip_cidr_accept_empty` DNS ережесі элементімен үйлеспейді.
+
+</Callout>
+
+DNS сұрау түрі. Мәндер бүтін сандар немесе түр атауының жолдары болуы мүмкін.
+
+#### network
+
+`tcp` немесе `udp`.
+
+#### domain
+
+Толық доменді сәйкестендіру.
+
+#### domain_suffix
+
+Домен жұрнағын сәйкестендіру.
+
+#### domain_keyword
+
+Кілт сөз арқылы доменді сәйкестендіру.
+
+#### domain_regex
+
+Тұрақты өрнек арқылы доменді сәйкестендіру.
+
+#### source_ip_cidr
+
+Бастапқы IP CIDR сәйкестендіру.
+
+#### ip_cidr
+
+<Callout type="info">
+
+Маршрут/DNS ережелерінде `rule_set_ipcidr_match_source` қосулы кезде `ip_cidr` – `source_ip_cidr` үшін бүркеншік ат.
+
+</Callout>
+
+IP CIDR сәйкестендіру.
+
+#### source_port
+
+Бастапқы портты сәйкестендіру.
+
+#### source_port_range
+
+Бастапқы порт ауқымын сәйкестендіру.
+
+#### port
+
+Портты сәйкестендіру.
+
+#### port_range
+
+Порт ауқымын сәйкестендіру.
+
+#### process_name
+
+<Callout type="info">
+
+Тек Linux, Windows және macOS жүйелерінде қолдау көрсетіледі.
+
+</Callout>
+
+Процесс атауын сәйкестендіру.
+
+#### process_path
+
+<Callout type="info">
+
+Тек Linux, Windows және macOS жүйелерінде қолдау көрсетіледі.
+
+</Callout>
+
+Процесс жолын сәйкестендіру.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Тек Linux, Windows және macOS жүйелерінде қолдау көрсетіледі.
+
+</Callout>
+
+Тұрақты өрнек арқылы процесс жолын сәйкестендіру.
+
+#### package_name
+
+Android пакет атауын сәйкестендіру.
+
+#### package_name_regex
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+Тұрақты өрнек арқылы Android пакет атауын сәйкестендіру.
+
+#### network_type
+
+<Callout type="info">
+
+Тек Android және Apple платформаларындағы графикалық клиенттерде қолдау көрсетіледі.
+
+</Callout>
+
+Желі түрін сәйкестендіру.
+
+Қолжетімді мәндер: `wifi`, `cellular`, `ethernet` және `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Тек Android және Apple платформаларындағы графикалық клиенттерде қолдау көрсетіледі.
+
+</Callout>
+
+Желі шектеулі тарифті (Android жүйесінде) немесе ұялы байланыс не жеке кіру нүктесі сияқты қымбат (Apple платформаларында) деп есептелсе сәйкес келеді.
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Тек Apple платформаларындағы графикалық клиенттерде қолдау көрсетіледі.
+
+</Callout>
+
+Желі деректерді үнемдеу режимінде (Low Data Mode) болса сәйкес келеді.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Тек Android және Apple платформаларындағы графикалық клиенттерде қолдау көрсетіледі.
+
+</Callout>
+
+Желілік интерфейс (`network_type` сияқты мәндер) мекенжайын сәйкестендіру.
+
+#### default_interface_address
+
+<Callout type="info">
+
+Тек Linux, Windows және macOS жүйелерінде қолдау көрсетіледі.
+
+</Callout>
+
+Әдепкі интерфейс мекенжайын сәйкестендіру.
+
+#### wifi_ssid
+
+<Callout type="info">
+
+Тек Android және Apple платформаларындағы графикалық клиенттерде қолдау көрсетіледі.
+
+</Callout>
+
+Wi-Fi SSID мәнін сәйкестендіру.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+Тек Android және Apple платформаларындағы графикалық клиенттерде қолдау көрсетіледі.
+
+</Callout>
+
+Wi-Fi BSSID мәнін сәйкестендіру.
+
+#### invert
+
+Сәйкестік нәтижесін кері айналдыру.
+
+### Логикалық өрістер [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**Міндетті**
+
+`and` немесе `or`
+
+#### rules
+
+**Міндетті**
+
+Қосылған ережелер.

@@ -1,0 +1,119 @@
+---
+title: Régi
+---
+
+<Callout type="error" title="Eltávolítva a sing-box 1.14.0 verziójában">
+
+A régi DNS-kiszolgálók a sing-box 1.12.0 verziójában elavulttá váltak, és a sing-box 1.14.0 verziójában eltávolításra kerültek; lásd: [Migráció](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.9.0 verziójában">
+
+- ➕ [client_subnet](#client_subnet)
+
+</Callout>
+
+### Szerkezet [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "",
+        "address": "",
+        "address_resolver": "",
+        "address_strategy": "",
+        "strategy": "",
+        "detour": "",
+        "client_subnet": ""
+      }
+    ]
+  }
+}
+```
+
+### Mezők [#fields]
+
+#### tag
+
+A DNS-kiszolgáló címkéje.
+
+#### address
+
+**Kötelező**
+
+A DNS-kiszolgáló címe.
+
+| Protokoll                            | Formátum                      |
+|--------------------------------------|-------------------------------|
+| `System`                             | `local`                       |
+| `TCP`                                | `tcp://1.0.0.1`               |
+| `UDP`                                | `8.8.8.8` `udp://8.8.4.4`     |
+| `TLS`                                | `tls://dns.google`            |
+| `HTTPS`                              | `https://1.1.1.1/dns-query`   |
+| `QUIC`                               | `quic://dns.adguard.com`      |
+| `HTTP3`                              | `h3://8.8.8.8/dns-query`      |
+| `RCode`                              | `rcode://refused`             |
+| `DHCP`                               | `dhcp://auto` vagy `dhcp://en0` |
+| [FakeIP](/configuration/dns/fakeip/) | `fakeip`                      |
+
+<Callout type="warn">
+
+Ahhoz, hogy az Android rendszer-DNS-e legyen érvényben, és ne a Go beépített alapértelmezett feloldója, fordításkor engedélyezze a CGO-t.
+
+</Callout>
+
+<Callout type="info">
+
+Az RCode átvitelt gyakran lekérdezések blokkolására használják. Szabályokkal és a `disable_cache` szabálybeállítással együtt használja.
+
+</Callout>
+
+| RCode             | Leírás                | 
+|-------------------|-----------------------|
+| `success`         | `Nincs hiba`            |
+| `format_error`    | `Formátumhiba`        |
+| `server_failure`  | `Kiszolgálóhiba`      |
+| `name_error`      | `Nem létező tartomány` |
+| `not_implemented` | `Nincs megvalósítva`     |
+| `refused`         | `Lekérdezés elutasítva`       |
+
+#### address_resolver
+
+**Kötelező, ha a cím tartománynevet tartalmaz**
+
+Egy másik kiszolgáló címkéje, amely a címben szereplő tartománynevet oldja fel.
+
+#### address_strategy
+
+A címben szereplő tartománynév feloldásához használt tartománystratégia.
+
+Lehetséges értékek: `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+Ha üres, a `dns.strategy` lesz használva.
+
+#### strategy
+
+A tartománynevek feloldásához használt alapértelmezett tartománystratégia.
+
+Lehetséges értékek: `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+Nincs hatása, ha más beállítások felülbírálják.
+
+#### detour
+
+A DNS-kiszolgálóhoz való csatlakozáshoz használt outbound címkéje.
+
+Ha üres, az alapértelmezett outbound lesz használva.
+
+#### client_subnet
+
+Alapértelmezés szerint minden lekérdezéshez hozzáfűz egy `edns0-subnet` OPT kiegészítő rekordot a megadott IP-előtaggal.
+
+Ha az érték előtag helyett IP-cím, automatikusan `/32` vagy `/128` kerül hozzáfűzésre.
+
+Felülbírálható a `rules.[].client_subnet` beállítással.
+
+Felülbírálja a `dns.client_subnet` beállítást.

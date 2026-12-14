@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+`socks` ഔട്ട്‌ബൗണ്ട് ഒരു socks4/socks4a/socks5 ക്ലയന്റാണ്.
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // ഡയൽ ഫീൽഡുകൾ
+}
+```
+
+### ഫീൽഡുകൾ [#fields]
+
+#### server
+
+**ആവശ്യമാണ്**
+
+സെർവർ വിലാസം.
+
+#### server_port
+
+**ആവശ്യമാണ്**
+
+സെർവർ പോർട്ട്.
+
+#### version
+
+SOCKS പതിപ്പ്, `4`, `4a`, `5` എന്നിവയിലൊന്ന്.
+
+ഡിഫോൾട്ടായി SOCKS5 ഉപയോഗിക്കുന്നു.
+
+#### username
+
+SOCKS ഉപയോക്തൃനാമം.
+
+#### password
+
+SOCKS5 പാസ്‌വേഡ്.
+
+#### network
+
+പ്രവർത്തനക്ഷമമാക്കിയ നെറ്റ്‌വർക്ക്.
+
+`tcp`, `udp` എന്നിവയിലൊന്ന്.
+
+ഡിഫോൾട്ടായി രണ്ടും പ്രവർത്തനക്ഷമമാണ്.
+
+#### udp_over_tcp
+
+UDP over TCP പ്രോട്ടോക്കോൾ ക്രമീകരണങ്ങൾ.
+
+വിശദാംശങ്ങൾക്ക് [UDP Over TCP](/configuration/shared/udp-over-tcp/) കാണുക.
+
+### ഡയൽ ഫീൽഡുകൾ [#dial-fields]
+
+വിശദാംശങ്ങൾക്ക് [ഡയൽ ഫീൽഡുകൾ](/configuration/shared/dial/) കാണുക.

@@ -1,0 +1,37 @@
+---
+title: Stare Wi-Fi
+---
+
+<Callout type="info" title="Modificări în sing-box 1.13.0">
+
+➕ Suport Linux  
+➕ Suport Windows
+
+</Callout>
+
+sing-box poate monitoriza starea Wi-Fi pentru a activa reguli de rutare bazate pe `wifi_ssid` și `wifi_bssid`.
+
+### Suport platforme [#platform-support]
+
+| Platformă       | Suport           | Note                             |
+|-----------------|------------------|----------------------------------|
+| Android         | ✅ | În clientul grafic               |
+| Platforme Apple | ✅ | În clienții grafici              |
+| Linux           | ✅ | Necesită un daemon acceptat      |
+| Windows         | ✅ | WLAN API                         |
+| Altele          | ❌ |                                  |
+
+### Linux
+
+Sunt acceptate următoarele backend-uri și vor fi detectate automat în ordinea priorității:
+
+| Backend          | Interfață   |
+|------------------|-------------|
+| NetworkManager   | D-Bus       |
+| IWD              | D-Bus       |
+| wpa_supplicant   | Soclu Unix |
+| ConnMan          | D-Bus       |
+
+### Windows
+
+Utilizează Windows WLAN API.

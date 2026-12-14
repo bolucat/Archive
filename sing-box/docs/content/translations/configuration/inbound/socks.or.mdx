@@ -1,0 +1,35 @@
+---
+title: SOCKS
+---
+
+`socks` ଇନବାଉଣ୍ଡ ହେଉଛି ଏକ socks4, socks4a, socks5 ସର୍ଭର।
+
+### ଗଠନ
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-in",
+
+  ... // ଶୁଣିବା ଫିଲ୍ଡଗୁଡ଼ିକ
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ]
+}
+```
+
+### ଶୁଣିବା ଫିଲ୍ଡଗୁଡ଼ିକ
+
+ବିବରଣୀ ପାଇଁ [ଶୁଣିବା ଫିଲ୍ଡଗୁଡ଼ିକ](/configuration/shared/listen/) ଦେଖନ୍ତୁ।
+
+### ଫିଲ୍ଡଗୁଡ଼ିକ
+
+#### users
+
+SOCKS ବ୍ୟବହାରକାରୀ।
+
+ଖାଲି ଥିଲେ କୌଣସି ପ୍ରମାଣୀକରଣ ଆବଶ୍ୟକ ନାହିଁ।

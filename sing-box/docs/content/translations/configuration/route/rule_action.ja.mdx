@@ -1,0 +1,336 @@
+---
+title: ルールアクション
+---
+
+<Callout type="info" title="sing-box 1.13.0での変更">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0での変更">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## 最終アクション
+
+### route
+
+```json
+{
+  "action": "route", // デフォルト
+  "outbound": "",
+ 
+  ... // route-optionsフィールド
+}
+```
+
+`route`は、接続を指定したアウトバウンドにルーティングするという従来のルールの動作を引き継ぎます。
+
+#### outbound
+
+**必須**
+
+ターゲットアウトバウンドのタグ。
+
+#### route-optionsフィールド
+
+後述の`route-options`フィールドを参照してください。
+
+### bypass
+
+<Callout type="info">
+
+`auto_redirect`が有効なLinuxでのみサポートされています。
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // route-optionsフィールド
+}
+```
+
+`bypass`は、事前マッチにおいて自動リダイレクト接続に対しカーネルレベルでsing-boxをバイパスします。
+
+自動リダイレクト以外の接続と確立済みの接続では、`outbound`が指定されている場合は`route`と同じ動作になります。指定されていない場合、このルールはスキップされます。
+
+#### outbound
+
+ターゲットアウトバウンドのタグ。
+
+指定しない場合、このルールは自動リダイレクトからの[事前マッチ](/configuration/shared/pre-match/)でのみマッチし、それ以外のコンテキストではスキップされます。
+
+#### route-optionsフィールド
+
+後述の`route-options`フィールドを参照してください。
+
+### reject
+
+<Callout type="info" title="sing-box 1.13.0での変更">
+
+`reject`アクションを使用してICMPエコー（ping）リクエストを拒否（または直接応答）できます。
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // デフォルト
+  "no_drop": false
+}
+```
+
+`reject`は接続を拒否します。
+
+`sniff`アクションがまだ実行されていない場合、指定した方法でtun接続を拒否します。
+
+tun以外の接続と確立済みの接続は、単に閉じられます。
+
+#### method
+
+TCPおよびUDP接続の場合:
+
+- `default`: TCP接続にはTCP RSTで、UDPパケットにはICMPポート到達不能で応答します。
+- `drop`: パケットを破棄します。
+
+ICMPエコーリクエストの場合:
+
+- `default`: ICMPホスト到達不能で応答します。
+- `drop`: パケットを破棄します。
+- `reply`: ICMPエコー応答で応答します。
+
+#### no_drop
+
+有効でない場合、30秒以内に50回トリガーされると、`method`は一時的に`drop`に上書きされます。
+
+`method`がdropに設定されている場合は使用できません。
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+`hijack-dns`はDNSリクエストをハイジャックしてsing-boxのDNSモジュールに転送します。
+
+## 非最終アクション
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+`route-options`はルーティングのオプションを設定します。
+
+#### override_address
+
+接続の宛先アドレスを上書きします。
+
+#### override_port
+
+接続の宛先ポートを上書きします。
+
+#### network_strategy
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/#network_strategy)を参照してください。
+
+アウトバウンドがdirectで、`outbound.bind_interface`、`outbound.inet4_bind_address`、および`outbound.inet6_bind_address`が設定されていない場合にのみ有効です。
+
+#### fallback_delay
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/#fallback_delay)を参照してください。
+
+#### udp_disable_domain_unmapping
+
+有効にすると、ドメイン宛てのUDPプロキシリクエストに対し、マッピングされたドメインではなく元のパケットアドレスを応答で送信します。
+
+このオプションは、Surgeなど、ドメインアドレスを持つUDPパケットの受信に対応していないクライアントとの互換性のために使用されます。
+
+#### udp_connect
+
+有効にすると、リッスンする代わりにUDP接続を宛先に接続しようとします。
+
+#### udp_timeout
+
+UDP接続のタイムアウト。
+
+インバウンドのUDPタイムアウトより大きい値を設定しても効果はありません。
+
+プロトコルがスニッフィングされた接続のデフォルト値:
+
+| タイムアウト | プロトコル             |
+|---------|----------------------|
+| `10s`   | `dns`, `ntp`, `stun` |
+| `30s`   | `quic`, `dtls`       |
+
+プロトコルがスニッフィングされなかった場合、デフォルトで次のポートがプロトコルとして認識されます:
+
+| ポート | プロトコル |
+|------|----------|
+| 53   | `dns`    |
+| 123  | `ntp`    |
+| 443  | `quic`   |
+| 3478 | `stun`   |
+
+#### tls_fragment
+
+ファイアウォールを回避するためにTLSハンドシェイクをフラグメント化します。
+
+この機能は**平文パケットマッチング**に基づく単純なファイアウォールを回避するためのものであり、実際の検閲の回避に使用すべきではありません。
+
+パフォーマンスが低いため、まず`tls_record_fragment`を試し、ブロックされていることがわかっているサーバ名にのみ適用してください。
+
+Linux、Appleプラットフォーム、および（管理者権限が必要な）Windowsでは、待機時間を自動的に検出できます。それ以外の場合は、`tls_fragment_fallback_delay`で指定した固定時間の待機にフォールバックします。
+
+また、実際の待機時間が20ms未満の場合も、ターゲットがローカルまたは透過プロキシの背後にあるとみなされるため、固定時間の待機にフォールバックします。
+
+#### tls_fragment_fallback_delay
+
+TLSフラグメント化で待機時間を自動的に判断できない場合に使用するフォールバック値。
+
+デフォルトでは`500ms`が使用されます。
+
+#### tls_record_fragment
+
+ファイアウォールを回避するためにTLSハンドシェイクを複数のTLSレコードにフラグメント化します。
+
+#### tls_spoof
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+<Callout type="info">
+
+Linux、macOS、およびWindowsでのみサポートされ、昇格された権限が必要です。
+
+</Callout>
+
+特定のホスト名を許可するSNIフィルタリングミドルボックスを欺くため、このSNIを含む偽造TLS ClientHelloを本物のClientHelloの前に挿入します。
+
+詳細と必要な権限については、アウトバウンドTLSの[`spoof`](/configuration/shared/tls/#spoof)を参照してください。
+
+#### tls_spoof_method
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+偽造セグメントを実際のサーバに拒否させる方法。使用可能な値の一覧とプラットフォームに関する注意事項については、アウトバウンドTLSの[`spoof_method`](/configuration/shared/tls/#spoof_method)を参照してください。
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+`sniff`は接続に対してプロトコルスニッフィングを実行します。
+
+#### sniffer
+
+有効にするスニッファー。
+
+デフォルトではすべてのスニッファーが有効です。
+
+使用可能なプロトコルの値は[プロトコルスニッフィング](/configuration/route/sniff/)で確認できます。
+
+#### timeout
+
+スニッフィングのタイムアウト。
+
+デフォルトでは`300ms`が使用されます。
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+`resolve`はリクエストの宛先をドメインからIPアドレスに解決します。
+
+#### server
+
+DNSルーティングで選択する代わりに使用するDNSサーバのタグを指定します。
+
+#### strategy
+
+DNS解決戦略。使用可能な値: `prefer_ipv4`、`prefer_ipv6`、`ipv4_only`、`ipv6_only`。
+
+デフォルトでは`dns.strategy`が使用されます。
+
+#### disable_cache
+
+このクエリでキャッシュの使用と保存を無効にします。
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+このクエリで楽観的DNSキャッシュを無効にします。
+
+#### rewrite_ttl
+
+DNS応答のTTLを書き換えます。
+
+#### timeout
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+この解決でのDNSクエリのタイムアウトを上書きします。
+
+`dns.timeout`を上書きします。
+
+#### client_subnet
+
+デフォルトで、指定したIPプレフィックスを含む`edns0-subnet` OPT追加レコードをすべてのクエリに付加します。
+
+値がプレフィックスではなくIPアドレスの場合は、`/32`または`/128`が自動的に付加されます。
+
+`dns.client_subnet`を上書きします。

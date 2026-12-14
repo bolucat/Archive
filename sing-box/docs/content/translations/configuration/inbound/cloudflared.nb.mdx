@@ -1,0 +1,89 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+`cloudflared`-inbound kjører en innebygd Cloudflare Tunnel-klient og ruter all
+innkommende tunneltrafikk (TCP, UDP, ICMP) gjennom sing-box’ rutingsmotor.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // Dial-felt
+  },
+  "tunnel_dialer": {
+    ... // Dial-felt
+  }
+}
+```
+
+### Felt [#fields]
+
+#### token
+
+**Påkrevd**
+
+Base64-kodet tunneltoken fra Cloudflare Zero Trust-dashbordet
+(`Networks → Tunnels → Install connector`).
+
+#### ha_connections
+
+Antall høytilgjengelighetsforbindelser til Cloudflare-kanten.
+
+Begrenset av antallet oppdagede kantadresser.
+
+#### protocol
+
+Transportprotokoll for kanttilkoblinger.
+
+Enten `quic` eller `http2`.
+
+#### post_quantum
+
+Aktiver postkvante-nøkkelutveksling på kontrolltilkoblingen.
+
+#### edge_ip_version
+
+IP-versjon som brukes ved tilkobling til Cloudflare-kanten.
+
+En av `0` (automatisk), `4` eller `6`.
+
+#### datagram_version
+
+Datagramprotokollversjon som brukes til UDP-proxying over QUIC.
+
+Enten `v2` eller `v3`. Bare relevant når `protocol` er `quic`.
+
+#### grace_period
+
+Tidsvindu for kontrollert avslutning av pågående kanttilkoblinger.
+
+#### region
+
+Regionsvelger for Cloudflare-kanten.
+
+I konflikt med endepunkter innebygd i `token`.
+
+#### control_dialer
+
+[Dial-felt](/configuration/shared/dial/) som brukes når tunnelklienten kobler til
+Cloudflares kontrollplan.
+
+#### tunnel_dialer
+
+[Dial-felt](/configuration/shared/dial/) som brukes når tunnelklienten kobler til
+Cloudflares kant-dataplan.

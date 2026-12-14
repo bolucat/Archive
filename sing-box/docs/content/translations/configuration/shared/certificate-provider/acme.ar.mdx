@@ -1,0 +1,156 @@
+---
+title: ACME
+---
+
+<Callout type="info" title="التغييرات في sing-box 1.14.0">
+
+- ➕ [account_key](#account_key)
+- ➕ [key_type](#key_type)
+- ➕ [profile](#profile)
+- ➕ [http_client](#http_client)
+
+</Callout>
+
+<Callout type="info">
+
+يتطلب وسم البناء `with_acme`.
+
+</Callout>
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "acme",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "default_server_name": "",
+  "email": "",
+  "provider": "",
+  "account_key": "",
+  "disable_http_challenge": false,
+  "disable_tls_alpn_challenge": false,
+  "alternative_http_port": 0,
+  "alternative_tls_port": 0,
+  "external_account": {
+    "key_id": "",
+    "mac_key": ""
+  },
+  "dns01_challenge": {},
+  "key_type": "",
+  "profile": "",
+  "http_client": "" // أو {}
+}
+```
+
+### الحقول [#fields]
+
+#### domain
+
+**مطلوب**
+
+قائمة النطاقات.
+
+#### data_directory
+
+الدليل لتخزين بيانات ACME.
+
+يُستخدم `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic` إذا كان فارغًا.
+
+#### default_server_name
+
+اسم الخادم المستخدم عند اختيار شهادة إذا كان حقل ServerName في ClientHello فارغًا.
+
+#### email
+
+عنوان البريد الإلكتروني المستخدم عند إنشاء حساب خادم ACME أو تحديد حساب قائم.
+
+#### provider
+
+موفّر ACME CA المراد استخدامه.
+
+| القيمة                    | الموفّر       |
+|---------------------------|---------------|
+| `letsencrypt (افتراضي)`   | Let's Encrypt |
+| `zerossl`                 | ZeroSSL       |
+| `https://...`             | مخصص          |
+
+عندما يكون `provider` هو `zerossl`، سيطلب sing-box تلقائيًا بيانات اعتماد ZeroSSL EAB إذا كان `email` معيَّنًا وكان `external_account` فارغًا.
+
+عندما يكون `provider` هو `zerossl`، يلزم واحد على الأقل من `external_account` أو `email` أو `account_key`.
+
+#### account_key
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+المفتاح الخاص المرمَّز بتنسيق PEM لحساب ACME قائم.
+
+#### disable_http_challenge
+
+تعطيل جميع تحديات HTTP.
+
+#### disable_tls_alpn_challenge
+
+تعطيل جميع تحديات TLS-ALPN.
+
+#### alternative_http_port
+
+المنفذ البديل المستخدم لتحدي ACME HTTP؛ إذا لم يكن فارغًا، فسيُستخدم هذا المنفذ بدلًا من 80 لتشغيل مستمع لتحدي HTTP.
+
+#### alternative_tls_port
+
+المنفذ البديل المستخدم لتحدي ACME TLS-ALPN؛ يجب على النظام إعادة توجيه المنفذ 443 إلى هذا المنفذ لنجاح التحدي.
+
+#### external_account
+
+يحتوي EAB (ربط الحساب الخارجي — External Account Binding) على المعلومات اللازمة لربط أو تعيين حساب ACME بحساب آخر معروف لدى CA.
+
+تُستخدم عمليات ربط الحسابات الخارجية لربط حساب ACME بحساب قائم في نظام غير ACME، مثل قاعدة بيانات عملاء CA.
+
+لتمكين ربط حساب ACME، يحتاج CA المشغِّل لخادم ACME إلى تزويد عميل ACME بمفتاح MAC ومعرّف مفتاح، باستخدام آلية خارج ACME. §7.3.4
+
+#### external_account.key_id
+
+معرّف المفتاح.
+
+#### external_account.mac_key
+
+مفتاح MAC.
+
+#### dns01_challenge
+
+حقل تحدي ACME DNS01. عند تهيئته، تُعطَّل طرق التحدي الأخرى.
+
+راجع [حقول تحدي DNS01](/configuration/shared/dns01_challenge/) للتفاصيل.
+
+#### key_type
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+نوع المفتاح الخاص المُولَّد للشهادات الجديدة.
+
+| القيمة     | النوع   |
+|------------|---------|
+| `ed25519`  | Ed25519 |
+| `p256`     | P-256   |
+| `p384`     | P-384   |
+| `rsa2048`  | RSA     |
+| `rsa4096`  | RSA     |
+
+#### profile
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+ملف تعريف ACME المستخدم لإصدار الشهادات.
+
+عندما يكون فارغًا وكان `provider` هو Let's Encrypt، يُستخدم `shortlived` تلقائيًا إذا كان أي نطاق عنوان IP.
+
+#### http_client
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+عميل HTTP لجميع طلبات HTTP الخاصة بالموفّر.
+
+راجع [حقول عميل HTTP](/configuration/shared/http-client/) للتفاصيل.

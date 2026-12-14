@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+### માળખું [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### ફીલ્ડ [#fields]
+
+#### endpoint
+
+**આવશ્યક**
+
+[OpenVPN ક્લાયન્ટ એન્ડપોઇન્ટ](/configuration/endpoint/openvpn-client/)નો ટૅગ.
+
+DNS ક્વેરી એન્ડપોઇન્ટ દ્વારા OpenVPN સર્વરથી પુશ કરાયેલા રિઝૉલ્વરને મોકલવામાં આવે છે.
+
+આધુનિક `dns` વિકલ્પો અને લેગસી `dhcp-option DNS`/`DNS6` તથા `DOMAIN-ROUTE` વિકલ્પો બંને સમર્થિત છે. `dnssec yes` સમર્થિત નથી.
+
+#### accept_default_resolvers
+
+પુશ કરાયેલા `resolve-domains`, `DOMAIN-ROUTE`, અથવા સર્ચ-ડોમેન સફિક્સ સાથે મૅચ ન થતી ક્વેરી માટે પુશ કરાયેલા રિઝૉલ્વર વાપરો.
+
+અક્ષમ હોય ત્યારે, મૅચ ન થતી ક્વેરી `NXDOMAIN` પરત કરે છે.
+
+#### accept_search_domain
+
+સક્ષમ હોય અને પુશ કરાયેલા સર્ચ ડોમેન ઉપલબ્ધ હોય ત્યારે, સિંગલ-લેબલ ક્વેરી (ઉદાહરણ તરીકે, `intranet`) એક રિઝૉલ્વ ન થાય ત્યાં સુધી દરેક સર્ચ ડોમેન સાથે ફરી પ્રયાસ કરાય છે.
+
+જો કોઈ સર્ચ ડોમેન ઉપલબ્ધ ન હોય, તો મૂળ સિંગલ-લેબલ ક્વેરી સામાન્ય ડિફૉલ્ટ-રિઝૉલ્વર વર્તન અનુસરે છે.
+
+### ઉદાહરણ [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

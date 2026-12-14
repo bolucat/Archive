@@ -1,0 +1,63 @@
+---
+title: Сертификат
+---
+
+<Callout type="info" title="sing-box 1.13.0 нұсқасындағы өзгерістер">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### Құрылым [#structure]
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+Мазмұн бір ғана элементтен тұрса, JSON массивінің [] белгісін жазбауға болады
+
+</Callout>
+
+### Өрістер [#fields]
+
+#### store
+
+Сенімді X509 CA сертификаттарының әдепкі тізімі.
+
+| Түрі                 | Сипаттамасы                                                                                                    |
+|----------------------|----------------------------------------------------------------------------------------------------------------|
+| `system` (әдепкі)    | Жүйе сенетін CA сертификаттары                                                                                 |
+| `mozilla`            | Қытай CA сертификаттары алынып тасталған [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates) |
+| `chrome`             | Қытай CA сертификаттары алынып тасталған [Chrome Root Store](https://g.co/chrome/root-policy)                  |
+| `none`               | Бос тізім                                                                                                      |
+
+#### certificate
+
+Сенім артылатын сертификаттың PEM пішіміндегі жолдар массиві.
+
+#### certificate_path
+
+<Callout type="info">
+
+Файл өзгертілсе, автоматты түрде қайта жүктеледі.
+
+</Callout>
+
+Сенім артылатын сертификаттардың PEM пішіміндегі жолдары.
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+Файл өзгертілсе, автоматты түрде қайта жүктеледі.
+
+</Callout>
+
+Сенім артылатын PEM пішіміндегі сертификаттарды іздеуге арналған каталог жолы.

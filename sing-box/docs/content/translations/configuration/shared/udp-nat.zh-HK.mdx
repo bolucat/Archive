@@ -1,0 +1,68 @@
+---
+title: UDP NAT 欄位
+---
+
+<Callout type="info" title="sing-box 1.14.0 中的更改">
+
+- ➕ [udp_mapping](#udp_mapping)
+- ➕ [udp_filtering](#udp_filtering)
+- ➕ [udp_nat_max](#udp_nat_max)
+
+</Callout>
+
+### 結構
+
+```json
+{
+  "udp_timeout": "5m",
+  "udp_mapping": "endpoint_independent",
+  "udp_filtering": "endpoint_independent",
+  "udp_nat_max": 0
+}
+```
+
+### 欄位
+
+#### udp_timeout
+
+UDP NAT 過期時間。
+
+預設使用 `5m`。
+
+#### udp_mapping
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+UDP NAT 對應行為。
+
+| 值                           | 行為                                               |
+|------------------------------|----------------------------------------------------|
+| `endpoint_independent`       | 同一來源地址和連接埠對所有目的地重複使用同一個對應。 |
+| `address_dependent`          | 每個目的地地址使用各自的對應。                     |
+| `address_and_port_dependent` | 每個目的地地址和連接埠使用各自的對應。             |
+
+預設使用 `endpoint_independent`。
+
+#### udp_filtering
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+UDP NAT 篩選行為。
+
+| 值                           | 行為                                                   |
+|------------------------------|--------------------------------------------------------|
+| `endpoint_independent`       | 接受來自任何遠端端點的封包。                           |
+| `address_dependent`          | 僅接受來自曾傳送過封包的遠端地址的封包。               |
+| `address_and_port_dependent` | 僅接受來自曾傳送過封包的遠端地址和連接埠的封包。       |
+
+預設使用 `endpoint_independent`。
+
+#### udp_nat_max
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+UDP NAT 會話的最大數量。
+
+達到上限時，會關閉最久未使用的會話。
+
+未設定或設為 `0` 時，iOS 使用 `4096`。其他平台會根據總記憶體在 `4096` 到 `16384` 之間選擇數值；無法偵測總記憶體時使用 `16384`。

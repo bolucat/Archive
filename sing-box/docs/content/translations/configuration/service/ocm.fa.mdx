@@ -1,0 +1,187 @@
+---
+title: OCM
+---
+
+<Callout type="error" title="حذف‌شده در sing-box 1.14.10">
+
+سرویس OCM در sing-box 1.14.10 حذف شد. این نوع استفاده ارزشی ندارد؛ به‌جای آن از ADE استفاده کنید. این سرویس مدت‌هاست که نمی‌تواند به‌درستی کار کند و با خطراتی همراه است.
+
+</Callout>
+
+سرویس OCM (مخفف OpenAI Codex Multiplexer) یک سرویس مالتی‌پلکسینگ است که امکان دسترسی از راه دور به اشتراک محلی OpenAI Codex را از طریق توکن‌های سفارشی فراهم می‌کند.
+
+این سرویس احراز هویت OAuth با API اوپن‌ای‌آی را روی دستگاه محلی انجام می‌دهد و در عین حال به کلاینت‌های راه دور اجازه می‌دهد با استفاده از توکن‌های سفارشی احراز هویت کنند.
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "ocm",
+
+  ... // فیلدهای Listen
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### فیلدهای Listen [#listen-fields]
+
+برای جزئیات، [فیلدهای Listen](/configuration/shared/listen/) را ببینید.
+
+### فیلدها [#fields]
+
+#### credential_path
+
+مسیر فایل اطلاعات احراز هویت OAuth مربوط به OpenAI.
+
+اگر مشخص نشود، به‌طور پیش‌فرض برابر است با:
+- `$CODEX_HOME/auth.json` اگر متغیر محیطی `CODEX_HOME` تنظیم شده باشد
+- `~/.codex/auth.json` در غیر این صورت
+
+توکن‌های تازه‌سازی‌شده به‌طور خودکار در همان مکان بازنویسی می‌شوند.
+
+#### usages_path
+
+مسیر فایل برای ذخیرهٔ آمار تجمیعی استفاده از API.
+
+اگر مشخص نشود، ثبت آمار استفاده غیرفعال است.
+
+در صورت فعال بودن، سرویس آمار جامعی را ثبت و ذخیره می‌کند از جمله:
+- تعداد درخواست‌ها
+- مصرف توکن (ورودی، خروجی، کش‌شده)
+- هزینهٔ محاسبه‌شده به دلار آمریکا بر اساس تعرفهٔ OpenAI API
+
+آمار بر اساس مدل و در صورت فعال بودن احراز هویت، به‌صورت اختیاری بر اساس کاربر دسته‌بندی می‌شود.
+
+فایل آمار به‌طور خودکار هر دقیقه و هنگام خاموش شدن سرویس ذخیره می‌شود.
+
+#### users
+
+فهرست کاربران مجاز برای احراز هویت با توکن.
+
+اگر خالی باشد، نیازی به احراز هویت نیست.
+
+قالب شیء:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+فیلدهای شیء:
+
+- `name`: شناسهٔ نام کاربری برای مقاصد ردیابی.
+- `token`: توکن Bearer برای احراز هویت. کلاینت‌ها با تنظیم سرآیند `Authorization: Bearer <token>` احراز هویت می‌کنند.
+
+#### headers
+
+سرآیندهای HTTP سفارشی برای ارسال به OpenAI API.
+
+این سرآیندها جایگزین هر سرآیند موجود با نام یکسان می‌شوند.
+
+#### detour
+
+برچسب خروجی برای اتصال به OpenAI API.
+
+#### tls
+
+پیکربندی TLS؛ [TLS](/configuration/shared/tls/#inbound) را ببینید.
+
+### نمونه [#example]
+
+#### سرور [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "127.0.0.1",
+      "listen_port": 8080
+    }
+  ]
+}
+```
+
+#### کلاینت [#client]
+
+به `~/.codex/config.toml` اضافه کنید:
+
+```toml
+# profile = "ocm"                # تنظیم به‌عنوان نمایهٔ پیش‌فرض
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # اگر جدیدترین مدل هنوز به‌صورت عمومی منتشر نشده است
+# model_reasoning_effort = "xhigh"
+```
+
+سپس اجرا کنید:
+
+```bash
+codex --profile ocm
+```
+
+### نمونه همراه با احراز هویت [#example-with-authentication]
+
+#### سرور [#server-1]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./codex-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "sk-ocm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "sk-ocm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### کلاینت [#client-1]
+
+به `~/.codex/config.toml` اضافه کنید:
+
+```toml
+# profile = "ocm"                # تنظیم به‌عنوان نمایهٔ پیش‌فرض
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+experimental_bearer_token = "sk-ocm-hello-world"
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # اگر جدیدترین مدل هنوز به‌صورت عمومی منتشر نشده است
+# model_reasoning_effort = "xhigh"
+```
+
+سپس اجرا کنید:
+
+```bash
+codex --profile ocm
+```

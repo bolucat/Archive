@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### Полета
+
+#### service
+
+**Задължително**
+
+Етикетът на [услугата Resolved](/configuration/service/resolved/).
+
+#### accept_default_resolvers
+
+Указва дали освен съвпадащите домейни да се приемат и DNS резолверите по подразбиране за резервни заявки.
+
+По-конкретно, DNS резолверите по подразбиране са DNS сървъри, за които е зададено `SetLinkDefaultRoute` или `SetLinkDomains ~.`.
+
+Ако не е активирано, за заявки, които не съвпадат с домейни за търсене или съвпадение, ще се връща `NXDOMAIN`.
+
+### Примери
+
+<Tabs items={["Само split DNS", "Използване като глобален DNS"]}>
+<Tab value="Само split DNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Използване като глобален DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

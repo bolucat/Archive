@@ -1,0 +1,36 @@
+---
+title: એન્ડપોઇન્ટ
+---
+
+એન્ડપોઇન્ટ એ ઇનબાઉન્ડ અને આઉટબાઉન્ડ બંને વર્તન ધરાવતો પ્રોટોકૉલ છે.
+
+### માળખું [#structure]
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### ફીલ્ડ [#fields]
+
+| પ્રકાર             | ફૉર્મેટ                                  |
+|------------------|-----------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)               |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)               |
+| `openconnect`    | [OpenConnect ક્લાયન્ટ](/configuration/endpoint/openconnect/)    |
+| `openvpn-client` | [OpenVPN ક્લાયન્ટ](/configuration/endpoint/openvpn-client/)     |
+| `openvpn-server` | [OpenVPN સર્વર](/configuration/endpoint/openvpn-server/)     |
+| `ikev2-client`   | [IKEv2 ક્લાયન્ટ](/configuration/endpoint/ikev2-client/)         |
+| `ikev2-server`   | [IKEv2 સર્વર](/configuration/endpoint/ikev2-server/)         |
+| `masque-client`  | [MASQUE ક્લાયન્ટ](/configuration/endpoint/masque-client/)       |
+| `masque-server`  | [MASQUE સર્વર](/configuration/endpoint/masque-server/)       |
+
+#### tag
+
+એન્ડપોઇન્ટનો ટૅગ.

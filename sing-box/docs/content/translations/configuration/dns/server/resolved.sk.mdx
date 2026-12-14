@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### Polia [#fields]
+
+#### service
+
+**Povinné**
+
+Značka [služby Resolved](/configuration/service/resolved/).
+
+#### accept_default_resolvers
+
+Určuje, či majú byť predvolené prekladače DNS prijaté pre záložné dopyty okrem zhodujúcich sa domén.
+
+Konkrétne sú predvolenými prekladačmi DNS tie servery DNS, ktoré majú nastavené `SetLinkDefaultRoute` alebo `SetLinkDomains ~.`.
+
+Ak nie je zapnuté, pre požiadavky nezhodujúce sa s vyhľadávacími ani zhodujúcimi sa doménami sa vráti `NXDOMAIN`.
+
+### Príklady [#examples]
+
+<Tabs items={["Iba Split DNS", "Použiť ako globálne DNS"]}>
+<Tab value="Iba Split DNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Použiť ako globálne DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

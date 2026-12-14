@@ -1,0 +1,113 @@
+---
+title: Súbor vyrovnávacej pamäte
+---
+
+<Callout type="info" title="Zmeny v sing-box 1.15.0">
+
+- ➕ [buffer_size](#buffer_size)
+- ➕ [flush_interval](#flush_interval)
+
+</Callout>
+
+<Callout type="info" title="Zmeny v sing-box 1.14.0">
+
+- ⏳ [store_rdrc](#store_rdrc)
+- ⏳ [rdrc_timeout](#rdrc_timeout)
+- ➕ [store_dns](#store_dns)
+
+</Callout>
+
+<Callout type="info" title="Zmeny v sing-box 1.9.0">
+
+- ➕ [store_rdrc](#store_rdrc)
+- ➕ [rdrc_timeout](#rdrc_timeout)
+
+</Callout>
+
+### Štruktúra [#structure]
+
+```json
+{
+  "enabled": true,
+  "path": "",
+  "cache_id": "",
+  "store_fakeip": false,
+  "store_dns": false,
+  "buffer_size": "",
+  "flush_interval": "",
+
+  // Zastarané
+
+  "store_rdrc": false,
+  "rdrc_timeout": ""
+}
+```
+
+### Polia [#fields]
+
+#### enabled
+
+Zapne súbor vyrovnávacej pamäte.
+
+#### path
+
+Cesta k súboru vyrovnávacej pamäte.
+
+Ak je prázdne, použije sa `cache.db`.
+
+#### cache_id
+
+Identifikátor v súbore vyrovnávacej pamäte
+
+Ak nie je prázdny, údaje určené konfiguráciou budú používať samostatné úložisko s týmto kľúčom.
+
+#### store_fakeip
+
+Ukladá fakeip do súboru vyrovnávacej pamäte
+
+#### store_rdrc
+
+<Callout type="error" title="Zastarané v sing-box 1.14.0">
+
+`store_rdrc` je zastarané a bude odstránené v sing-box 1.16.0, pozrite [Migrácia](/migration/#migrate-store_rdrc).
+
+</Callout>
+
+Ukladá vyrovnávaciu pamäť odmietnutých odpovedí DNS do súboru vyrovnávacej pamäte
+
+Výsledky kontroly [starších polí filtra adries](/configuration/dns/rule/#legacy-address-filter-fields)
+sa budú ukladať do vyrovnávacej pamäte až do vypršania platnosti.
+
+#### rdrc_timeout
+
+<Callout type="error" title="Zastarané v sing-box 1.14.0">
+
+`rdrc_timeout` je zastarané a bude odstránené v sing-box 1.16.0, pozrite [Migrácia](/migration/#migrate-store_rdrc).
+
+</Callout>
+
+Časový limit vyrovnávacej pamäte odmietnutých odpovedí DNS.
+
+Predvolene sa používa `7d`.
+
+#### store_dns
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Ukladá vyrovnávaciu pamäť DNS do súboru vyrovnávacej pamäte.
+
+#### buffer_size
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Veľkosť vyrovnávacej pamäte na zápis.
+
+Predvolene sa používa `1MB`.
+
+#### flush_interval
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Interval automatického vyprázdňovania vyrovnávacej pamäte na zápis.
+
+Predvolene vypnuté.

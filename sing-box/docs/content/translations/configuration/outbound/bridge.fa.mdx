@@ -1,0 +1,79 @@
+---
+title: Bridge
+---
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+<Callout type="info">
+
+به دسترسی ویژه نیاز دارد. در Linux، macOS، Windows، Android روت‌شده و iOS جیلبریک‌شده پشتیبانی می‌شود.
+
+برای کلاینت‌های گرافیکی: در macOS فقط در نسخهٔ مستقل در دسترس است و به
+Helper Service نیاز دارد؛ در Android به دسترسی root نیاز دارد؛ در iOS به جیلبریک نیاز دارد.
+
+</Callout>
+
+`bridge` همتای L3 خروجی `direct` است: اتصال‌های L3
+(TCP، UDP و ICMP) را مستقیماً از یک رابط شبکه به بیرون می‌فرستد. ترافیک L3 را از یک TUN
+یا endpointهای L3 دیگر از طریق کنش `route` در
+[پیش‌تطبیق](/configuration/shared/pre-match/) به آن مسیریابی کنید؛ اتصال‌های L4 رد می‌شوند.
+
+ترافیک به نشانی‌های محلی دستگاه (loopback، یا نشانی‌های اختصاص‌یافته به
+رابط‌های شبکهٔ آن) رد می‌شود.
+
+توصیه می‌شود از [`preferred_by`](/configuration/route/rule/#preferred_by)
+به‌عنوان دروازه در قانون `route` استفاده کنید: این فیلد فقط در
+[پیش‌تطبیق](/configuration/shared/pre-match/) تطبیق می‌یابد و نشانی‌های محلی را که
+قابل مسیریابی نیستند مستثنا می‌کند.
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### فیلدها [#fields]
+
+#### interface
+
+نام رابطی که ترافیک بازارسال‌شده از آن خارج می‌شود.
+
+به‌طور پیش‌فرض از رابط پیش‌فرض استفاده می‌شود.
+
+#### bridge_name
+
+پیشوند نام سفارشی رابط TUN برای bridge؛ به‌طور پیش‌فرض از `bridge` استفاده می‌شود.
+
+در سکوهای Apple اثری ندارد.
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+فقط در Linux پشتیبانی می‌شود.
+
+</Callout>
+
+شاخص جدول iproute2 در Linux.
+
+به‌طور پیش‌فرض از `2200` + شاخص نمونه استفاده می‌شود.
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+فقط در Linux پشتیبانی می‌شود.
+
+</Callout>
+
+شاخص شروع قوانین iproute2 در Linux.
+
+به‌طور پیش‌فرض از `100` استفاده می‌شود.

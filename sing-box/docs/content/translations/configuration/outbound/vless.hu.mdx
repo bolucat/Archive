@@ -1,0 +1,86 @@
+---
+title: VLESS
+---
+
+### Szerkezet [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "flow": "xtls-rprx-vision",
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "multiplex": {},
+  "transport": {},
+
+  ... // Dial-mezők
+}
+```
+
+### Mezők [#fields]
+
+#### server
+
+**Kötelező**
+
+A szerver címe.
+
+#### server_port
+
+**Kötelező**
+
+A szerver portja.
+
+#### uuid
+
+**Kötelező**
+
+VLESS felhasználói azonosító.
+
+#### flow
+
+VLESS alprotokoll.
+
+Elérhető értékek:
+
+* `xtls-rprx-vision`
+
+#### network
+
+Engedélyezett hálózat.
+
+Értéke `tcp` vagy `udp`.
+
+Alapértelmezés szerint mindkettő engedélyezve van.
+
+#### tls
+
+TLS-konfiguráció, lásd: [TLS](/configuration/shared/tls/#outbound).
+
+#### packet_encoding
+
+UDP csomagkódolás; alapértelmezés szerint xudp.
+
+| Kódolás    | Leírás                |
+|------------|-----------------------|
+| (nincs)    | Letiltva              |
+| packetaddr | v2ray 5+ támogatja    |
+| xudp       | xray támogatja        |
+
+#### multiplex
+
+Részletekért lásd: [Multiplex](/configuration/shared/multiplex/#outbound).
+
+#### transport
+
+V2Ray Transport konfiguráció, lásd: [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### Dial-mezők [#dial-fields]
+
+Részletekért lásd: [Dial-mezők](/configuration/shared/dial/).

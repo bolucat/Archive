@@ -1,0 +1,39 @@
+---
+title: Resolved
+---
+
+Η υπηρεσία Resolved είναι μια εικονική υπηρεσία DBUS systemd-resolved για τη λήψη ρυθμίσεων DNS από άλλα προγράμματα (π.χ. NetworkManager) και την παροχή επίλυσης DNS.
+
+Δείτε επίσης: [Διακομιστής DNS Resolved](/configuration/dns/server/resolved/)
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "resolved",
+  
+  ... // Πεδία Listen
+}
+```
+
+### Πεδία Listen [#listen-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Listen](/configuration/shared/listen/).
+
+### Πεδία [#fields]
+
+#### listen
+
+**Υποχρεωτικό**
+
+Διεύθυνση ακρόασης.
+
+Από προεπιλογή χρησιμοποιείται `127.0.0.53`.
+
+#### listen_port
+
+**Υποχρεωτικό**
+
+Θύρα ακρόασης.
+
+Από προεπιλογή χρησιμοποιείται `53`.

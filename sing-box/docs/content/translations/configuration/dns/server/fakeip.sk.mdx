@@ -1,0 +1,31 @@
+---
+title: Fake IP
+---
+
+### Štruktúra [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "fakeip",
+        "tag": "",
+
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ]
+  }
+}
+```
+
+### Polia [#fields]
+
+#### inet4_range
+
+Rozsah adries IPv4 pre FakeIP.
+
+#### inet6_range
+
+Rozsah adries IPv6 pre FakeIP.

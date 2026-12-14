@@ -1,0 +1,43 @@
+---
+title: ฟิลด์ HTTP2
+---
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### ฟิลด์ [#fields]
+
+#### idle_timeout
+
+ระยะเวลาหมดเวลาการเชื่อมต่อที่ไม่ได้ใช้งาน ในรูปแบบ Duration ของ golang
+
+#### keep_alive_period
+
+ช่วงเวลา keep alive ในรูปแบบ Duration ของ golang
+
+#### stream_receive_window
+
+ขนาดหน้าต่างรับการควบคุมการไหลระดับสตรีมของ HTTP2
+
+รับรูปแบบขนาดหน่วยความจำ เช่น `"64 MB"`
+
+#### connection_receive_window
+
+ขนาดหน้าต่างรับการควบคุมการไหลระดับการเชื่อมต่อของ HTTP2
+
+รับรูปแบบขนาดหน่วยความจำ เช่น `"64 MB"`
+
+#### max_concurrent_streams
+
+จำนวนสตรีมพร้อมกันสูงสุดต่อหนึ่งการเชื่อมต่อ

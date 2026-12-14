@@ -1,0 +1,79 @@
+---
+title: מקומי
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.14.0">
+
+- ➕ [neighbor_domain](#neighbor_domain)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.13.0">
+
+- ➕ [prefer_go](#prefer_go)
+
+</Callout>
+
+### מבנה [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "",
+        "prefer_go": false,
+        "neighbor_domain": []
+
+        // שדות חיוג
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="ההבדל משרת local הישן">
+
+* שרת ה-local הישן מטפל רק בבקשות IP; השרת החדש מטפל בכל סוגי הבקשות ותומך בעיבוד מקבילי של בקשות IP.
+* שרת ה-local הישן משתמש כברירת מחדל ב-Outbound ברירת המחדל, אלא אם צוין detour; השרת החדש משתמש ב-dialer בדיוק כמו Outbound, מה שמקביל לשימוש ב-Outbound מסוג direct ריק כברירת מחדל.
+
+</Callout>
+
+### שדות [#fields]
+
+#### prefer_go
+
+כאשר האפשרות מופעלת, שרת ה-DNS מסוג `local` יפתור DNS באמצעות חיוג בעצמו בכל הזדמנות אפשרית.
+
+באופן ספציפי, היא משביתה את ההתנהגויות הבאות שנוספו כתכונות ב-sing-box 1.13.0:
+
+1. בפלטפורמות של Apple: ניסיון לפתור בקשות A/AAAA באמצעות `getaddrinfo` ב-NetworkExtension.
+2. ב-Linux: פתרון דרך ממשק ה-DBus של `systemd-resolved` כאשר הוא זמין.
+
+כחריג יחיד, היא אינה יכולה להשבית את ההתנהגות הבאה:
+
+1. בלקוח הגרפי של Android,
+‏`local` תמיד יפתור DNS דרך ממשק הפלטפורמה,
+מכיוון שאין דרך אחרת לקבל את שרתי ה-DNS במעלה הזרם;
+במכשירים עם גרסאות Android נמוכות מ-10, ממשק זה יכול לפתור רק בקשות A/AAAA.
+
+2. ב-macOS, ‏`local` ינסה קודם DHCP ב-Network Extension, ומכיוון ש-DHCP מכבד את שדות החיוג,
+הוא לא יושבת על ידי `prefer_go`.
+
+#### neighbor_domain
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+רשימה של סיומות דומיין שעבורן שאילתות A/AAAA נענות מתוך
+[ה-resolver של השכנים](/configuration/shared/neighbor/) במקום מהשרת במעלה הזרם.
+
+כל רשומה חייבת להתחיל ב-`.`. רק שאילתות שבהן חלק המארח (החלק
+שלפני הסיומת) אינו מכיל נקודות מותאמות; `.` תואם לכל
+שם בעל תווית אחת, כגון `nas`.
+
+דוגמה: `[".", ".lan"]`.
+
+### שדות חיוג [#dial-fields]
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).

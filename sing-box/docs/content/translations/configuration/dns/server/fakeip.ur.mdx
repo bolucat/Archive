@@ -1,0 +1,31 @@
+---
+title: Fake IP
+---
+
+### ساخت [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "fakeip",
+        "tag": "",
+
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ]
+  }
+}
+```
+
+### فیلڈز [#fields]
+
+#### inet4_range
+
+FakeIP کے لیے IPv4 ایڈریس رینج۔
+
+#### inet6_range
+
+FakeIP کے لیے IPv6 ایڈریس رینج۔

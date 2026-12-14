@@ -1,0 +1,713 @@
+---
+title: OpenVPN-klient
+---
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+<Callout type="info" title="Endringer i sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+## Struktur [#structure]
+
+```json
+{
+  "type": "openvpn-client",
+  "tag": "ovpn-client",
+
+  "mode": "tls",
+  "server": "127.0.0.1",
+  "server_port": 1194,
+  "servers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1194,
+      "network": "udp"
+    }
+  ],
+  "remote_random": false,
+  "network": "udp",
+  "address": [],
+  "peer_address": "",
+  "peer_address_ipv6": "",
+  "topology": "",
+  "username": "",
+  "password": "",
+  "auth_retry": "none",
+  "static_challenge": "",
+  "static_challenge_echo": false,
+  "static_key": [],
+  "static_key_path": "",
+  "key_direction": "",
+  "tls": {
+    "server_name": "",
+    "server_name_type": "name",
+    "certificate": [],
+    "certificate_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": "",
+    "peer_fingerprint": [],
+    "crl_path": "",
+    "remote_certificate_ku": [],
+    "remote_certificate_eku": "",
+    "remote_certificate_tls": "",
+    "certificate_profile": "",
+    "ns_certificate_type": "",
+    "version_min": "1.2",
+    "version_max": "",
+    "cipher": "",
+    "groups": "",
+    "control_wrap": {
+      "type": "",
+      "key": [],
+      "key_path": "",
+      "direction": ""
+    }
+  },
+  "cipher": "",
+  "data_ciphers": [],
+  "data_ciphers_fallback": "",
+  "auth": "",
+  "mss_fix": 0,
+  "mss_fix_disabled": false,
+  "mss_fix_mode": "",
+  "fragment": 0,
+  "replay_window": 0,
+  "replay_window_time": "",
+  "compression": "",
+  "compression_lzo": "",
+  "allow_compression": "no",
+  "route_no_pull": false,
+  "pull_filters": [
+    {
+      "action": "ignore",
+      "text": "route "
+    }
+  ],
+  "routes": [],
+  "route_gateway": "",
+  "route_metric": 0,
+  "redirect_gateway": false,
+  "redirect_gateway_flags": [],
+  "redirect_private": false,
+  "block_ipv6": false,
+  "ping_interval": "",
+  "ping_restart": "",
+  "ping_restart_disabled": false,
+  "renegotiate_interval": "",
+  "renegotiate_disabled": false,
+  "renegotiate_bytes": 0,
+  "renegotiate_packets": 0,
+  "tls_timeout": "",
+  "handshake_window": "",
+  "explicit_exit_notify": 0,
+  "system": false,
+  "name": "",
+  "mtu": 1500,
+  "on_demand": false,
+
+  ... // UDP NAT-felt
+
+  ... // Dial-felt
+}
+```
+
+<Callout type="info">
+
+Du kan utelate JSON-matrisetegnene `[]` når innholdet bare er ett element.
+
+</Callout>
+
+## Felt [#fields]
+
+### mode
+
+OpenVPN-øktmodus, enten `tls` eller `static_key`.
+
+`tls` brukes som standard.
+
+`static_key` er en avviklet OpenVPN-modus uten TLS-kontrollkanal eller fremoverhemmelighold (forward secrecy).
+
+### server
+
+OpenVPN-serveradresse.
+
+Enten `server` eller `servers` er påkrevd.
+
+I konflikt med `servers`.
+
+### server_port
+
+OpenVPN-serverport.
+
+Påkrevd når `server` er angitt.
+
+### servers
+
+Liste over OpenVPN-servere.
+
+Klienten prøver serverne i rekkefølge og går videre til neste server når en tilkobling mislykkes.
+
+Enten `server` eller `servers` er påkrevd.
+
+I konflikt med `server`.
+
+### servers.server
+
+**Påkrevd**
+
+OpenVPN-serveradresse.
+
+### servers.server_port
+
+**Påkrevd**
+
+OpenVPN-serverport.
+
+### servers.network
+
+OpenVPN-transportnettverk for denne serveren, enten `udp` eller `tcp`.
+
+Toppnivåfeltet `network` brukes som standard.
+
+### remote_random
+
+Bland rekkefølgen på `servers` tilfeldig før tilkobling.
+
+Deaktivert som standard.
+
+### network
+
+Standard transportnettverk for OpenVPN, enten `udp` eller `tcp`.
+
+`udp` brukes som standard.
+
+Denne verdien gjelder for `server` og for oppføringer i `servers` uten eget `network`.
+
+### address
+
+Lokale IPv4- og IPv6-tunnelprefikser.
+
+Minst én adresse er påkrevd i modusen `static_key`. I TLS-modus er disse
+adressene valgfrie og kan erstattes av adresser hentet fra
+serveren.
+
+### peer_address
+
+IPv4-adresse for tunnelmotpart og VPN-gateway.
+
+Påkrevd når en IPv4-`address` er konfigurert i modusen `static_key`.
+
+### peer_address_ipv6
+
+IPv6-adresse for tunnelmotpart og VPN-gateway.
+
+Påkrevd når en IPv6-`address` er konfigurert i modusen `static_key`.
+
+### topology
+
+Tunneltopologi, en av `net30`, `p2p` eller `subnet`.
+
+Topologien som hentes fra serveren brukes hvis feltet er tomt i TLS-modus.
+
+### username
+
+Brukernavn for OpenVPN-autentisering med brukernavn og passord.
+
+Bare tilgjengelig i TLS-modus.
+
+### password
+
+Passord for OpenVPN-autentisering med brukernavn og passord.
+
+### auth_retry
+
+Virkemåte etter mislykket autentisering med brukernavn og passord, en av `none`, `nointeract` eller `interact`.
+
+`none` brukes som standard og behandler en permanent autentiseringsfeil som avsluttende.
+
+`nointeract` og `interact` tillater nye autentiseringsforsøk.
+
+### static_challenge
+
+Statisk utfordringstekst som vises ved forespørsel om et autentiseringssvar.
+
+### static_challenge_echo
+
+Vis svaret på den statiske utfordringen i klartekst.
+
+### static_key
+
+Innhold for statisk OpenVPN-nøkkel.
+
+Påkrevd i modusen `static_key`.
+
+I konflikt med `static_key_path`.
+
+### static_key_path
+
+Sti til statisk OpenVPN-nøkkel.
+
+Påkrevd i modusen `static_key` når `static_key` ikke er angitt.
+
+I konflikt med `static_key`.
+
+### key_direction
+
+Retning for statisk nøkkel, enten `server` eller `client`.
+
+Nøkkelen brukes toveis hvis feltet er tomt. Bare tilgjengelig i modusen `static_key`.
+
+### tls
+
+Påkrevd i TLS-modus.
+
+TLS-konfigurasjon for OpenVPN-kontrollkanalen.
+
+### tls.server_name
+
+Forventet navn i serversertifikatet.
+
+Verifisering av sertifikatnavn er deaktivert hvis feltet er tomt.
+
+### tls.server_name_type
+
+Sertifikatfelt som matches av `tls.server_name`, en av `subject`, `name` eller `name-prefix`.
+
+`name` brukes som standard når `tls.server_name` er angitt.
+
+`subject` matcher hele sertifikatemnet (subject), `name` matcher common name nøyaktig, og `name-prefix` matcher et prefiks av common name.
+
+### tls.certificate
+
+Innhold for klarert CA-sertifikat.
+
+En av `tls.certificate`, `tls.certificate_path` eller `tls.peer_fingerprint` er påkrevd.
+
+I konflikt med `tls.certificate_path`.
+
+### tls.certificate_path
+
+Sti til klarert CA-sertifikat.
+
+En av `tls.certificate`, `tls.certificate_path` eller `tls.peer_fingerprint` er påkrevd.
+
+I konflikt med `tls.certificate`.
+
+### tls.client_certificate
+
+Innhold for klientsertifikat.
+
+I konflikt med `tls.client_certificate_path`.
+
+### tls.client_certificate_path
+
+Sti til klientsertifikat.
+
+I konflikt med `tls.client_certificate`.
+
+### tls.client_key
+
+Innhold for klientens private nøkkel.
+
+I konflikt med `tls.client_key_path`.
+
+### tls.client_key_path
+
+Sti til klientens private nøkkel.
+
+I konflikt med `tls.client_key`.
+
+Klientsertifikatet og klientnøkkelen må enten begge være angitt eller begge være tomme.
+
+### tls.peer_fingerprint
+
+Tillatte SHA-256-fingeravtrykk for serverens bladsertifikat.
+
+Hvert fingeravtrykk må bestå av 64 små heksadesimale tegn uten skilletegn.
+
+### tls.crl_path
+
+Sti til en PEM- eller DER-sertifikatoppkevringsliste (CRL) som brukes til å avvise tilbakekalte serversertifikater.
+
+Deaktivert som standard.
+
+### tls.remote_certificate_ku
+
+Påkrevde nøkkelbruksmasker for serversertifikatet, skrevet som heksadesimale verdier i OpenVPN-formatet `remote-cert-ku`.
+
+Sertifikatet må inneholde alle biter fra minst én konfigurert maske.
+
+Deaktivert som standard.
+
+### tls.remote_certificate_eku
+
+Påkrevd utvidet nøkkelbruk (EKU) for serversertifikatet.
+
+OpenSSL-navn, objektidentifikatorer og aliasene `server` og `client` godtas.
+
+Når feltet er angitt, erstatter det standardkontrollen `tls.remote_certificate_tls`.
+
+I konflikt med en eksplisitt konfigurert `tls.remote_certificate_tls`.
+
+### tls.remote_certificate_tls
+
+Formålskontroll for motpartens sertifikat, en av `server`, `client` eller `none`.
+
+`server` brukes som standard.
+
+`none` deaktiverer formålskontrollen for sertifikatet.
+
+I konflikt med `tls.remote_certificate_eku`.
+
+### tls.certificate_profile
+
+Sertifikatprofil, en av `insecure`, `legacy`, `preferred` eller `suiteb`.
+
+`legacy` brukes som standard.
+
+`insecure` godtar MD5- og SHA-1-signerte sertifikatkjeder og mindre eldre
+nøkler av hensyn til kompatibilitet med uforanderlige motparter. Bruk den bare når motparten ikke kan
+oppgraderes. `legacy` godtar SHA-1 men avviser MD5-signaturer; `preferred`
+krever sterkere signaturer og nøkler.
+
+Når `suiteb` er valgt, bruker TLS 1.2-chifferlisten som standard Suite B ECDHE-ECDSA AES-GCM-suitene når `tls.cipher` er tomt, og TLS-gruppene bruker `secp256r1` og `secp384r1` som standard når `tls.groups` er tomt.
+
+### tls.ns_certificate_type
+
+Avviklet Netscape-sertifikatkontroll, enten `server` eller `client`.
+
+Deaktivert som standard. Foretrekk `tls.remote_certificate_tls`.
+
+### tls.version_min
+
+Minste TLS-versjon, en av `1.0`, `1.1`, `1.2` eller `1.3`.
+
+`1.2` brukes som standard.
+
+### tls.version_max
+
+Høyeste TLS-versjon, en av `1.0`, `1.1`, `1.2` eller `1.3`.
+
+Den høyeste støttede versjonen brukes som standard.
+
+Verdien kan ikke være lavere enn `tls.version_min`.
+
+### tls.cipher
+
+Kolonseparerte OpenSSL- eller IANA-chiffersuitenavn som tillates for TLS 1.2 og tidligere, for eksempel `ECDHE-ECDSA-AES256-GCM-SHA384` eller `TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384`. Rekkefølgen i listen ignoreres.
+
+Standard TLS-chiffersuiter brukes når feltet er tomt.
+
+### tls.groups
+
+Kolonseparerte TLS-nøkkelutvekslingsgrupper. Rekkefølgen i listen ignoreres.
+
+Støttede grupper er `X25519`, `X25519MLKEM768`, `secp256r1`, `secp384r1` og `secp521r1`, inkludert deres vanlige OpenSSL- og NIST-aliaser. Navn skiller ikke mellom store og små bokstaver.
+
+Standard TLS-grupper brukes når feltet er tomt.
+
+### tls.control_wrap
+
+Innpakning av OpenVPN-kontrollkanalen.
+
+Tilsvarer OpenVPN `tls-auth`, `tls-crypt` og `tls-crypt-v2`.
+
+Deaktivert hvis feltet er tomt.
+
+### tls.control_wrap.type
+
+Type kontrollkanalinnpakning, en av `tls_auth`, `tls_crypt` eller `tls_crypt_v2`.
+
+### tls.control_wrap.key
+
+Nøkkelinnhold for innpakning av kontrollkanalen.
+
+I konflikt med `tls.control_wrap.key_path`.
+
+### tls.control_wrap.key_path
+
+Sti til nøkkel for innpakning av kontrollkanalen.
+
+I konflikt med `tls.control_wrap.key`.
+
+### tls.control_wrap.direction
+
+Nøkkelretning for `tls-auth`, enten `server` eller `client`.
+
+Bare tilgjengelig når `tls.control_wrap.type` er `tls_auth`. Nøkkelen brukes toveis hvis feltet er tomt.
+
+### cipher
+
+Datakanalchiffer som brukes i modusen `static_key`.
+
+Oppstrømsstandarden `BF-CBC` for statisk nøkkel brukes når feltet er tomt. Chiffere for statisk nøkkel omfatter `BF-CBC`,
+`CAST5-CBC`, `DES-CBC`, `DES-EDE-CBC`, `DES-EDE3-CBC`, familiene AES-CBC,
+ARIA-CBC og Camellia-CBC, `SEED-CBC`, `SM4-CBC` samt `NONE`.
+
+Bare tilgjengelig i modusen `static_key`.
+
+### data_ciphers
+
+Tillatte datakanalchiffere for OpenVPN.
+
+Bare tilgjengelig i TLS-modus.
+
+`AES-256-GCM`, `AES-128-GCM` og `CHACHA20-POLY1305` brukes som standard.
+
+AES-GCM-familien omfatter `AES-192-GCM`. Bevarte chiffere omfatter CBC-,
+CFB- og OFB-variantene av AES, ARIA, Camellia, DES, Blowfish og CAST5, CBC-,
+CFB- og OFB-variantene av SEED og SM4 samt `NONE`. CFB og OFB er bare tilgjengelige
+i TLS-modus.
+
+### data_ciphers_fallback
+
+Datakanalchiffer for motparter som ikke støtter chifferforhandling.
+
+Deaktivert som standard.
+
+Bare tilgjengelig i TLS-modus.
+
+### auth
+
+Autentiseringssammendrag (digest) for OpenVPN-datakanalen.
+
+`SHA1` brukes som standard. Gjelder bare for datachiffere uten AEAD og for `tls_auth`.
+
+### mss_fix
+
+Maksimal OpenVPN UDP-pakkestørrelse som brukes til å begrense MSS for TCP-tilkoblinger gjennom tunnelen.
+
+Når feltet er tomt, brukes OpenVPNs oppstrømsstandard: `fragment` når det er konfigurert,
+ellers `1492` for standard tunnel-MTU eller den konfigurerte tunnel-MTU-en.
+
+### mss_fix_disabled
+
+Deaktiver MSS-begrensning, inkludert standardbegrensningen.
+
+I konflikt med `mss_fix` og `mss_fix_mode`.
+
+### mss_fix_mode
+
+OpenVPN MSS-beregningsmodus for en eksplisitt `mss_fix`, enten `mtu` eller `fixed`.
+
+En tom verdi bruker OpenVPNs normale innkapslingsbevisste beregning. `mtu` tar også hensyn til de ytre IP- og UDP/TCP-transporthodene. `fixed` behandler `mss_fix` som en indre IPv4-pakkestørrelse.
+
+Krever `mss_fix`.
+
+### fragment
+
+Maksimal OpenVPN UDP-pakkestørrelse som brukes til fragmentering i OpenVPN-datakanalen.
+
+Deaktivert ved `0`. En verdi ulik null må være minst `68`.
+
+I konflikt med TCP-transport.
+
+### replay_window
+
+Størrelse på replay-vinduet for UDP-datakanalen. `64` brukes som standard. Maksimum er `65536`.
+
+### replay_window_time
+
+Varighet for replay-vinduet for UDP-datakanalen. `15s` brukes som standard, og maksimum er `10m`.
+
+Verdien må bruke hele sekunder.
+
+### compression
+
+Innrammingsmodus for OpenVPN `compress`, en av `none`, `no`, `lz4`, `lz4-v2`, `stub`, `stub-v2`, `disabled` eller `off`.
+
+Deaktivert som standard.
+
+### compression_lzo
+
+Modus for OpenVPN `comp-lzo`, en av `none`, `no`, `yes`, `adaptive`, `asym`, `disabled` eller `off`.
+
+Deaktivert som standard.
+
+### allow_compression
+
+Retningslinje for komprimering som pushes fra serveren, en av `no`, `asym` eller `yes`.
+
+`no` brukes som standard og tillater bare komprimeringsstub-innramming. `asym` godtar komprimerte pakker fra serveren, men komprimerer ikke utgående pakker. `yes` er et eldre alias for `asym`.
+
+I konflikt med ikke-stubkomprimering aktivert av `compression` eller `compression_lzo` når satt til `no`.
+
+### route_no_pull
+
+Ignorer ruter, DNS- og DHCP-innstillinger, rutemetrikker, `redirect-gateway`,
+`redirect-private`, `block-ipv6` og `block-outside-dns` som pushes fra serveren.
+
+Deaktivert som standard.
+
+### pull_filters
+
+Ordnede filtre for alternativer som pushes fra serveren.
+
+Det første filteret hvis `text` er et prefiks (med skille mellom store og små bokstaver) av hele det pushede alternativet blir brukt. Alternativer som ikke matcher noe filter, godtas.
+
+### pull_filters.action
+
+**Påkrevd**
+
+Filterhandling, en av `accept`, `ignore` eller `reject`.
+
+`accept` bruker alternativet, `ignore` forkaster det, og `reject` avslutter tilkoblingen.
+
+### pull_filters.text
+
+**Påkrevd**
+
+Prefiks med skille mellom store og små bokstaver som matches mot navnet og verdien til det pushede alternativet.
+
+For eksempel matcher `route ` pushede IPv4-rutealternativer uten å matche `route-gateway`.
+
+### routes
+
+IPv4- og IPv6-prefikser som foretrekkes av sing-box-ruting for dette OpenVPN-endepunktet.
+
+Disse rutene brukes i tillegg til ruter som godtas fra serveren.
+
+### route_gateway
+
+IPv4-gateway for ruter gjennom OpenVPN-endepunktet.
+
+Når feltet er tomt, brukes VPN-gatewayen mottatt fra serveren.
+
+### route_metric
+
+Standard metrikk for ruter gjennom OpenVPN-endepunktet.
+
+Plattformens standard brukes når verdien er `0`.
+
+### redirect_gateway
+
+Foretrekk OpenVPN-endepunktet for alle IPv4-destinasjoner i sing-box-ruting.
+
+Deaktivert som standard.
+
+### redirect_gateway_flags
+
+Flagg for OpenVPN `redirect-gateway`.
+
+`!ipv4` deaktiverer IPv4-preferanse, `def1` representerer den med to `/1`-prefikser,
+og `ipv6` foretrekker også de oppstrømsspesifikke IPv6-prefiksene.
+`local`, `autolocal`, `bypass-dhcp` og `bypass-dns` har ingen effekt.
+`block-local` støttes ikke.
+
+Tomt som standard.
+
+### redirect_private
+
+Godta `redirect_gateway_flags` uten å legge til en preferanse for standardrute.
+
+Deaktivert som standard.
+
+### block_ipv6
+
+Avvis IPv6-trafikk lokalt i stedet for å sende den gjennom VPN-et.
+
+Deaktivert som standard.
+
+### ping_interval
+
+Intervall etter hvilket klienten sender et datakanal-ping når ingen pakke har blitt sendt til serveren.
+
+En `ping`-verdi som pushes fra serveren overstyrer denne verdien.
+
+Verdien må bruke hele sekunder.
+
+Deaktivert som standard.
+
+### ping_restart
+
+Tid uten mottak av en pakke etter hvilken klienten kobler til serveren på nytt.
+
+En `ping-restart`-verdi som pushes fra serveren overstyrer denne verdien.
+
+Verdien må bruke hele sekunder.
+
+Når feltet er tomt, brukes `120s` for UDP-tilkoblinger med pull aktivert inntil
+serveren pusher en annen verdi. Det brukes ikke noe standard tidsavbrudd for mottak for TCP.
+
+### ping_restart_disabled
+
+Deaktiver det innledende UDP-pull-tidsavbruddet på `120s` og eventuelle lokalt konfigurerte ping-restart-tidsavbrudd.
+
+I konflikt med `ping_restart`.
+
+### renegotiate_interval
+
+Intervall for TLS-reforhandling i OpenVPN.
+
+Når feltet er tomt, brukes OpenVPN-standarden `1h`.
+
+### renegotiate_disabled
+
+Deaktiver tidsbasert TLS-reforhandling, inkludert standardintervallet.
+
+I konflikt med `renegotiate_interval`.
+
+### renegotiate_bytes
+
+Reforhandle datakanalnøkler etter dette antallet byte. `0` bruker OpenVPNs chifferavhengige standard.
+
+### renegotiate_packets
+
+Reforhandle datakanalnøkler etter dette antallet pakker. `0` bruker OpenVPNs chifferavhengige standard.
+
+### tls_timeout
+
+Innledende tidsavbrudd for gjensending av TLS-kontrollpakker. OpenVPN-standarden `2s` brukes når feltet er tomt.
+
+### handshake_window
+
+Maksimal tillatt tid for det innledende TLS-håndtrykket og hver reforhandling. OpenVPN-standarden `1m` brukes når feltet er tomt.
+
+### explicit_exit_notify
+
+Antall OpenVPN-avslutningsvarsler som sendes når en UDP-tilkobling lukkes.
+
+Varsler sendes med ett sekunds mellomrom. Deaktivert ved `0`.
+
+### system
+
+Bruk et systemgrensesnitt.
+
+Krever utvidede rettigheter og kan ikke komme i konflikt med eksisterende systemgrensesnitt.
+
+Hvis feltet er deaktivert, bruker sing-box den interne nettverksstakken.
+
+### name
+
+Tilpasset grensesnittnavn for systemgrensesnittet.
+
+Et automatisk generert `ovpn`-grensesnittnavn brukes som standard.
+
+### mtu
+
+MTU for OpenVPN-grensesnittet.
+
+Når feltet er tomt, brukes `1500` inntil en serverpushet MTU mottas.
+
+### on_demand
+
+<Callout type="info" title="Siden sing-box 1.15.0" />
+
+Tillat at endepunktet kobles fra ved behov.
+
+## UDP NAT-felt [#udp-nat-fields]
+
+Se [UDP NAT-felt](/configuration/shared/udp-nat/) for detaljer.
+
+## Dial-felt [#dial-fields]
+
+Se [Dial-felt](/configuration/shared/dial/) for detaljer.
+
+## Interaktiv autentisering [#interactive-authentication]
+
+Bruk `Verktøy` > `Endepunkter` i sing-box-dashbordet eller en hvilken som helst grafisk sing-box-klient for å autentisere og administrere endepunktet.

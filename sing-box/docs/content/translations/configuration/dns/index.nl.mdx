@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="Wijzigingen in sing-box 1.14.0">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.12.0">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.11.0">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### Structuur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // of {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // Verouderd
+
+    "independent_cache": false,
+
+    // Verwijderd
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### Velden [#fields]
+
+| Sleutel   | Indeling                                         |
+|-----------|--------------------------------------------------|
+| `servers` | Lijst van [DNS-server](/configuration/dns/server/) |
+| `rules`   | Lijst van [DNS-regel](/configuration/dns/rule/)    |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/)          |
+
+#### final
+
+Tag van de standaard DNS-server.
+
+Als dit veld leeg is, wordt de eerste server gebruikt.
+
+#### strategy
+
+Standaard domeinstrategie voor het omzetten van domeinnamen.
+
+Een van `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+#### disable_cache
+
+DNS-cache uitschakelen.
+
+Conflicteert met `optimistic`.
+
+#### disable_expire
+
+Verloop van de DNS-cache uitschakelen.
+
+Conflicteert met `optimistic`.
+
+#### independent_cache
+
+<Callout type="error" title="Verouderd in sing-box 1.14.0">
+
+`independent_cache` is verouderd en wordt verwijderd in sing-box 1.16.0, zie [Migratie](/migration/#migrate-independent-dns-cache).
+
+</Callout>
+
+Maakt de cache van elke DNS-server onafhankelijk voor speciale doeleinden. Indien ingeschakeld, vermindert dit de prestaties enigszins.
+
+#### cache_capacity
+
+Capaciteit van de LRU-cache.
+
+Waarden lager dan 1024 worden genegeerd.
+
+#### optimistic
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Optimistische DNS-caching inschakelen. Wanneer een gecachet DNS-item is verlopen maar nog binnen het time-outvenster valt,
+wordt het verouderde antwoord direct geretourneerd terwijl op de achtergrond wordt vernieuwd.
+
+Conflicteert met `disable_cache` en `disable_expire`.
+
+Accepteert een boolean of een object. Wanneer ingesteld op `true`, wordt de standaard time-out van `3d` gebruikt.
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+Optimistische DNS-caching inschakelen.
+
+##### timeout
+
+De maximale tijd dat een verlopen cache-item optimistisch kan worden geserveerd.
+
+Standaard wordt `3d` gebruikt.
+
+#### timeout
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Standaard time-out voor elke DNS-aanvraag.
+
+Standaard wordt `10s` gebruikt.
+
+Kan worden overschreven door `rules.[].timeout` (DNS-regelactie), `resolve.timeout` (routeregelactie) of `domain_resolver.timeout`.
+
+#### reverse_mapping
+
+Slaat na het beantwoorden van een DNS-aanvraag een omgekeerde koppeling van IP-adressen op om domeinnamen te leveren tijdens het routeren.
+
+Omdat dit proces afhankelijk is van het omzetten van domeinnamen door een app voordat deze een verzoek doet, kan dit
+problematisch zijn in omgevingen zoals macOS, waar DNS door het systeem wordt geproxyd en gecachet.
+
+#### client_subnet
+
+Voegt standaard een extra OPT-record `edns0-subnet` met het opgegeven IP-voorvoegsel toe aan elke aanvraag.
+
+Als de waarde een IP-adres is in plaats van een voorvoegsel, wordt automatisch `/32` of `/128` toegevoegd.
+
+Kan worden overschreven door `rules.[].client_subnet` (DNS-regelactie), `resolve.client_subnet` (routeregelactie) of `domain_resolver.client_subnet`.

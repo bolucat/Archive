@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+### Struktur
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Field
+
+#### endpoint
+
+**Wajib**
+
+Tag dari [Endpoint Klien IKEv2](/configuration/endpoint/ikev2-client/).
+
+Hanya satu server DNS IKEv2 yang dapat menggunakan setiap endpoint klien.
+
+Kueri DNS dikirim melalui endpoint ke server DNS yang di-push oleh server IKEv2. Kueri di bawah domain split DNS yang di-push ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) selalu menggunakannya.
+
+Pengaturan DNS yang di-push tidak dipasang ke sistem operasi.
+
+#### accept_default_resolvers
+
+Gunakan server DNS yang di-push sebagai resolver default ketika tidak ada domain split DNS yang di-push.
+
+Jika tidak, kueri di luar domain split DNS yang di-push akan mengembalikan `NXDOMAIN`.
+
+#### accept_search_domain
+
+Jika diaktifkan, domain split DNS yang di-push juga digunakan sebagai search domain: kueri label tunggal (misalnya, `intranet`) dicoba ulang dengan masing-masing domain tersebut hingga salah satunya berhasil di-resolve.
+
+Jika setiap ekspansi mengembalikan `NXDOMAIN`, kueri label tunggal asli mengikuti perilaku resolver default normal.
+
+### Contoh
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

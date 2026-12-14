@@ -1,0 +1,74 @@
+---
+title: Trojan
+---
+
+### માળખું [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-in",
+
+  ... // લિસન ફીલ્ડ
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "tls": {},
+  "fallback": {
+    "server": "127.0.0.1",
+    "server_port": 8080
+  },
+  "fallback_for_alpn": {
+    "http/1.1": {
+      "server": "127.0.0.1",
+      "server_port": 8081
+    }
+  },
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### લિસન ફીલ્ડ [#listen-fields]
+
+વિગતો માટે [લિસન ફીલ્ડ](/configuration/shared/listen/) જુઓ.
+
+### ફીલ્ડ [#fields]
+
+#### users
+
+**આવશ્યક**
+
+Trojan યુઝર.
+
+#### tls
+
+TLS કન્ફિગરેશન, [TLS](/configuration/shared/tls/#inbound) જુઓ.
+
+#### fallback
+
+<Callout type="error">
+
+GFW HTTP પ્રતિસાદોના આધારે Trojan સર્વરને ઓળખી બ્લૉક કરે છે તેનો કોઈ પુરાવો નથી, અને સર્વર પર માનક http/s પોર્ટ ખોલવો એ ઘણી મોટી નિશાની છે.
+
+</Callout>
+
+ફૉલબૅક સર્વર કન્ફિગરેશન. `fallback` અને `fallback_for_alpn` ખાલી હોય તો અક્ષમ.
+
+#### fallback_for_alpn
+
+નિર્દિષ્ટ ALPN માટે ફૉલબૅક સર્વર કન્ફિગરેશન.
+
+ખાલી ન હોય તો, આ કોષ્ટકમાં ન હોય તેવા ALPN સાથેની TLS ફૉલબૅક વિનંતીઓ નકારવામાં આવશે.
+
+#### multiplex
+
+વિગતો માટે [મલ્ટિપ્લેક્સ](/configuration/shared/multiplex/#inbound) જુઓ.
+
+#### transport
+
+V2Ray ટ્રાન્સપોર્ટ કન્ફિગરેશન, [V2Ray ટ્રાન્સપોર્ટ](/configuration/shared/v2ray-transport/) જુઓ.

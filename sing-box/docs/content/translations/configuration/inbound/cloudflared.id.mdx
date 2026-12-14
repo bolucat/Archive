@@ -1,0 +1,89 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Inbound `cloudflared` menjalankan klien Cloudflare Tunnel tertanam dan merutekan semua
+lalu lintas terowongan masuk (TCP, UDP, ICMP) melalui mesin perutean sing-box.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // Field Dial
+  },
+  "tunnel_dialer": {
+    ... // Field Dial
+  }
+}
+```
+
+### Field [#fields]
+
+#### token
+
+**Wajib**
+
+Token terowongan berenkode Base64 dari dasbor Cloudflare Zero Trust
+(`Networks → Tunnels → Install connector`).
+
+#### ha_connections
+
+Jumlah koneksi ketersediaan tinggi (high-availability) ke edge Cloudflare.
+
+Dibatasi oleh jumlah alamat edge yang ditemukan.
+
+#### protocol
+
+Protokol transport untuk koneksi edge.
+
+Salah satu dari `quic` atau `http2`.
+
+#### post_quantum
+
+Mengaktifkan pertukaran kunci pascakuantum pada koneksi kontrol.
+
+#### edge_ip_version
+
+Versi IP yang digunakan saat terhubung ke edge Cloudflare.
+
+Salah satu dari `0` (otomatis), `4`, atau `6`.
+
+#### datagram_version
+
+Versi protokol datagram yang digunakan untuk proxy UDP melalui QUIC.
+
+Salah satu dari `v2` atau `v3`. Hanya berlaku saat `protocol` adalah `quic`.
+
+#### grace_period
+
+Jendela penghentian anggun (graceful shutdown) untuk koneksi edge yang sedang berjalan.
+
+#### region
+
+Pemilih wilayah edge Cloudflare.
+
+Bertentangan dengan endpoint yang tertanam di dalam `token`.
+
+#### control_dialer
+
+[Field Dial](/configuration/shared/dial/) yang digunakan saat klien terowongan menghubungi
+bidang kontrol (control plane) Cloudflare.
+
+#### tunnel_dialer
+
+[Field Dial](/configuration/shared/dial/) yang digunakan saat klien terowongan menghubungi
+bidang data (data plane) edge Cloudflare.

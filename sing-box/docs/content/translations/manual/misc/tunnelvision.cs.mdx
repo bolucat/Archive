@@ -1,0 +1,37 @@
+---
+title: TunnelVision
+---
+
+TunnelVision je útok, který pomocí volby DHCP 121 nastaví trasy s vyšší prioritou,
+takže provoz neprochází přes VPN.
+
+Odkaz: https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2024-3661
+
+## Stav [#status]
+
+### Android
+
+Android volbu DHCP 121 nezpracovává, a proto není ohrožen.
+
+### Platformy Apple [#apple-platforms]
+
+Aktualizujte [grafického klienta sing-box](/clients/apple/#download) na verzi `1.9.0-rc.16` nebo novější
+a poté povolte `includeAllNetworks` v `Nastavení` — `Paketový tunel`, čímž nebudete ohroženi.
+
+Od sing-box 1.15.0 podporuje vlastní zásobník TCP/IP sing-tun volbu `includeAllNetworks`.
+Chcete-li jej použít, odstraňte volbu `stack`. Starší zásobníky `system` a `mixed` nejsou k dispozici,
+pokud je povoleno `includeAllNetworks`.
+
+### Linux
+
+Aktualizujte sing-box na verzi `1.9.0-rc.16` nebo novější; pravidla generovaná pomocí `auto-route` nejsou ohrožena.
+
+### Windows
+
+Zatím bez řešení.
+
+## Náhradní řešení [#workarounds]
+
+* Nepřipojujte se k nedůvěryhodným sítím
+* Přeposílejte provoz z nedůvěryhodné sítě přes jiné zařízení
+* Prostě to ignorujte

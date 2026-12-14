@@ -1,0 +1,44 @@
+---
+title: Selector
+---
+
+### ଗଠନ
+
+```json
+{
+  "type": "selector",
+  "tag": "select",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "default": "proxy-c",
+  "interrupt_exist_connections": false
+}
+```
+
+<Callout type="info">
+
+ବର୍ତ୍ତମାନ ସିଲେକ୍ଟରକୁ କେବଳ [Clash API](/configuration/experimental/clash-api/) ମାଧ୍ୟମରେ ନିୟନ୍ତ୍ରଣ କରାଯାଇପାରିବ।
+
+</Callout>
+
+### ଫିଲ୍ଡଗୁଡ଼ିକ
+
+#### outbounds
+
+**ଆବଶ୍ୟକ**
+
+ଚୟନ କରିବାକୁ ଥିବା ଆଉଟବାଉଣ୍ଡ ଟ୍ୟାଗ୍‌ଗୁଡ଼ିକର ତାଲିକା।
+
+#### default
+
+ଡିଫଲ୍ଟ ଆଉଟବାଉଣ୍ଡ ଟ୍ୟାଗ୍। ଖାଲି ଥିଲେ ପ୍ରଥମ ଆଉଟବାଉଣ୍ଡ ବ୍ୟବହୃତ ହେବ।
+
+#### interrupt_exist_connections
+
+ଚୟନିତ ଆଉଟବାଉଣ୍ଡ ପରିବର୍ତ୍ତିତ ହେଲେ ବିଦ୍ୟମାନ ସଂଯୋଗଗୁଡ଼ିକୁ ବାଧା ଦିଅନ୍ତୁ।
+
+କେବଳ ଇନବାଉଣ୍ଡ ସଂଯୋଗଗୁଡ଼ିକ ଏହି ସେଟିଂ ଦ୍ୱାରା ପ୍ରଭାବିତ ହୁଏ, ଆଭ୍ୟନ୍ତରୀଣ ସଂଯୋଗଗୁଡ଼ିକ ସର୍ବଦା ବାଧାପ୍ରାପ୍ତ ହେବ।

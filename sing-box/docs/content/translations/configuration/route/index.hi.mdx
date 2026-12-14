@@ -1,0 +1,208 @@
+---
+title: रूट
+---
+
+<Callout type="info" title="sing-box 1.14.0 में बदलाव">
+
+- ➕ [default_http_client](#default_http_client)
+- ➕ [find_neighbor](#find_neighbor)
+- ➕ [dhcp_lease_files](#dhcp_lease_files)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 में बदलाव">
+
+- ➕ [default_domain_resolver](#default_domain_resolver)
+- 🗑️ [geoip](/configuration/route/geoip/)
+- 🗑️ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 में बदलाव">
+
+- ➕ [default_network_strategy](#default_network_strategy)
+- ➕ [default_network_type](#default_network_type)
+- ➕ [default_fallback_network_type](#default_fallback_network_type)
+- ➕ [default_fallback_delay](#default_fallback_delay)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 में बदलाव">
+
+- ➕ [rule_set](#rule_set)
+- ⏳ [geoip](/configuration/route/geoip/)
+- ⏳ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+### संरचना [#structure]
+
+```json
+{
+  "route": {
+    "rules": [],
+    "rule_set": [],
+    "final": "",
+    "auto_detect_interface": false,
+    "override_android_vpn": false,
+    "default_interface": "",
+    "default_mark": 0,
+    "find_process": false,
+    "find_neighbor": false,
+    "dhcp_lease_files": [],
+    "default_http_client": "",
+    "default_domain_resolver": "", // या {}
+    "default_network_strategy": "",
+    "default_network_type": [],
+    "default_fallback_network_type": [],
+    "default_fallback_delay": "",
+    
+    // हटाए गए
+
+    "geoip": {},
+    "geosite": {}
+  }
+}
+```
+
+<Callout type="info">
+
+जब कंटेंट में सिर्फ़ एक आइटम हो, तो आप JSON Array [] टैग छोड़ सकते हैं
+
+</Callout>
+
+### फ़ील्ड [#fields]
+
+#### rules
+
+[रूट नियम](/configuration/route/rule/) की सूची
+
+#### rule_set
+
+[रूल-सेट](/configuration/rule-set/) की सूची
+
+#### final
+
+डिफ़ॉल्ट आउटबाउंड टैग। खाली होने पर पहला आउटबाउंड इस्तेमाल होगा।
+
+#### auto_detect_interface
+
+<Callout type="info">
+
+केवल Linux, Windows और macOS पर समर्थित।
+
+</Callout>
+
+tun के अंतर्गत रूटिंग लूप रोकने के लिए डिफ़ॉल्ट रूप से आउटबाउंड कनेक्शन को डिफ़ॉल्ट NIC से बाँधें।
+
+`outbound.bind_interface` सेट होने पर इसका कोई असर नहीं पड़ता।
+
+#### override_android_vpn
+
+<Callout type="info">
+
+केवल Android पर समर्थित।
+
+</Callout>
+
+`auto_detect_interface` चालू होने पर Android VPN को अपस्ट्रीम NIC के रूप में स्वीकार करें।
+
+#### default_interface
+
+<Callout type="info">
+
+केवल Linux, Windows और macOS पर समर्थित।
+
+</Callout>
+
+tun के अंतर्गत रूटिंग लूप रोकने के लिए डिफ़ॉल्ट रूप से आउटबाउंड कनेक्शन को तय किए गए NIC से बाँधें।
+
+`auto_detect_interface` सेट होने पर इसका कोई असर नहीं पड़ता।
+
+#### default_mark
+
+<Callout type="info">
+
+केवल Linux पर समर्थित।
+
+</Callout>
+
+डिफ़ॉल्ट रूप से रूटिंग मार्क सेट करें।
+
+`outbound.routing_mark` सेट होने पर इसका कोई असर नहीं पड़ता।
+
+#### find_process
+
+<Callout type="info">
+
+केवल Linux, Windows, और macOS पर समर्थित।
+
+</Callout>
+
+लॉगिंग के लिए प्रोसेस पाथ खोज चालू करें।
+
+जब `process_name`, `process_path` या `process_path_regex` नियम मौजूद हों तो प्रोसेस पाथ खोज अपने आप चालू हो जाती है।
+
+#### find_neighbor
+
+<Callout type="info" title="sing-box 1.14.0 से" />
+
+<Callout type="info">
+
+केवल Linux और macOS पर समर्थित।
+
+</Callout>
+
+जब कोई `source_mac_address` या `source_hostname` नियम मौजूद न हो, तो लॉगिंग के लिए नेबर रिज़ॉल्यूशन चालू करें।
+
+सेटअप के लिए [नेबर रिज़ॉल्यूशन](/configuration/shared/neighbor/) देखें।
+
+#### dhcp_lease_files
+
+<Callout type="info" title="sing-box 1.14.0 से" />
+
+<Callout type="info">
+
+केवल Linux और macOS पर समर्थित।
+
+</Callout>
+
+होस्टनेम और MAC एड्रेस रिज़ॉल्यूशन के लिए कस्टम DHCP लीज़ फ़ाइल पाथ।
+
+खाली होने पर सामान्य DHCP सर्वरों (dnsmasq, odhcpd, ISC dhcpd, Kea) से अपने आप पता लगाया जाता है।
+
+#### default_http_client
+
+<Callout type="info" title="sing-box 1.14.0 से" />
+
+रिमोट रूल-सेट द्वारा इस्तेमाल किए जाने वाले डिफ़ॉल्ट [HTTP क्लाइंट](/configuration/shared/http-client/) का टैग।
+
+खाली होने और `http_clients` परिभाषित होने पर पहला HTTP क्लाइंट इस्तेमाल होता है।
+
+#### default_domain_resolver
+
+विवरण के लिए [डायल फ़ील्ड](/configuration/shared/dial/#domain_resolver) देखें।
+
+`outbound.domain_resolver` से ओवरराइड किया जा सकता है।
+
+#### default_network_strategy
+
+विवरण के लिए [डायल फ़ील्ड](/configuration/shared/dial/#network_strategy) देखें।
+
+`outbound.bind_interface`, `outbound.inet4_bind_address` या `outbound.inet6_bind_address` सेट होने पर इसका कोई असर नहीं पड़ता।
+
+`outbound.network_strategy` से ओवरराइड किया जा सकता है।
+
+`default_interface` के साथ असंगत।
+
+#### default_network_type
+
+विवरण के लिए [डायल फ़ील्ड](/configuration/shared/dial/#network_type) देखें।
+
+#### default_fallback_network_type
+
+विवरण के लिए [डायल फ़ील्ड](/configuration/shared/dial/#fallback_network_type) देखें।
+
+#### default_fallback_delay
+
+विवरण के लिए [डायल फ़ील्ड](/configuration/shared/dial/#fallback_delay) देखें।

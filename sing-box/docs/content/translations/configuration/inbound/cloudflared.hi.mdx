@@ -1,0 +1,87 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="sing-box 1.14.0 से" />
+
+`cloudflared` इनबाउंड एक एम्बेडेड Cloudflare Tunnel क्लाइंट चलाता है और सभी
+आने वाले टनल ट्रैफ़िक (TCP, UDP, ICMP) को sing-box के रूटिंग इंजन से रूट करता है।
+
+### संरचना [#structure]
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // डायल फ़ील्ड
+  },
+  "tunnel_dialer": {
+    ... // डायल फ़ील्ड
+  }
+}
+```
+
+### फ़ील्ड [#fields]
+
+#### token
+
+**ज़रूरी**
+
+Cloudflare Zero Trust डैशबोर्ड से Base64-एनकोडेड टनल टोकन
+(`Networks → Tunnels → Install connector`)।
+
+#### ha_connections
+
+Cloudflare एज से हाई-अवेलेबिलिटी कनेक्शन की संख्या।
+
+खोजे गए एज एड्रेस की संख्या तक सीमित।
+
+#### protocol
+
+एज कनेक्शन के लिए ट्रांसपोर्ट प्रोटोकॉल।
+
+`quic`, `http2` में से कोई एक।
+
+#### post_quantum
+
+कंट्रोल कनेक्शन पर पोस्ट-क्वांटम की एक्सचेंज चालू करें।
+
+#### edge_ip_version
+
+Cloudflare एज से कनेक्ट करते समय इस्तेमाल होने वाला IP वर्शन।
+
+`0` (स्वचालित), `4`, `6` में से कोई एक।
+
+#### datagram_version
+
+QUIC पर UDP प्रॉक्सिंग के लिए इस्तेमाल होने वाला डेटाग्राम प्रोटोकॉल वर्शन।
+
+`v2`, `v3` में से कोई एक। केवल तब अर्थपूर्ण जब `protocol` `quic` हो।
+
+#### grace_period
+
+इन-फ़्लाइट एज कनेक्शन के लिए ग्रेसफ़ुल शटडाउन विंडो।
+
+#### region
+
+Cloudflare एज रीजन सेलेक्टर।
+
+`token` में एम्बेडेड एंडपॉइंट के साथ असंगत।
+
+#### control_dialer
+
+टनल क्लाइंट द्वारा Cloudflare कंट्रोल प्लेन को डायल करते समय इस्तेमाल किए जाने वाले [डायल फ़ील्ड](/configuration/shared/dial/)।
+
+#### tunnel_dialer
+
+टनल क्लाइंट द्वारा Cloudflare एज डेटा प्लेन को डायल करते समय इस्तेमाल किए जाने वाले [डायल फ़ील्ड](/configuration/shared/dial/)।

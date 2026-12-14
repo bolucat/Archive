@@ -1,0 +1,90 @@
+---
+title: UDP over TCP
+---
+
+<Callout type="warn">
+
+Tai nuosavybinis SagerNet sukurtas protokolas, o ne shadowsocks dalis.
+
+</Callout>
+
+UDP over TCP protokolas skirtas UDP paketams perduoti per TCP.
+
+### Struktūra [#structure]
+
+```json
+{
+  "enabled": true,
+  "version": 2
+}
+```
+
+<Callout type="info">
+
+Kai versija nenurodyta, struktūrą galima pakeisti logine reikšme.
+
+</Callout>
+
+### Laukai [#fields]
+
+#### enabled
+
+Įjungti UDP over TCP protokolą.
+
+#### version
+
+Protokolo versija: `1` arba `2`.
+
+Numatytoji reikšmė – 2.
+
+### Programų palaikymas [#application-support]
+
+| Projektas    | UoT v1               | UoT v2               |
+|--------------|----------------------|----------------------|
+| sing-box     | v0 (2022/08/11)      | v1.2-beta9           |
+| Clash.Meta   | v1.12.0 (2022/07/02) | v1.14.3 (2023/03/31) |
+| Shadowrocket | v2.2.12 (2022/08/13) | /                    |
+
+### Protokolo detalės [#protocol-details]
+
+#### 1 protokolo versija [#protocol-version-1]
+
+Klientas užklausia magiškojo adreso aukštesnio sluoksnio tarpinio serverio protokolui, kad nurodytų užklausą: `sp.udp-over-tcp.arpa`
+
+#### Srauto formatas [#stream-format]
+
+| ATYP | adresas     | prievadas | ilgis | duomenys    |
+|------|-------------|-----------|-------|-------------|
+| u8   | kintamas    | u16be     | u16be | kintamas    |
+
+**ATYP / adresas / prievadas**: Naudojamas SOCKS adreso formatas, tačiau su kitokiais adresų tipais:
+
+| ATYP   | Adreso tipas  |
+|--------|---------------|
+| `0x00` | IPv4 adresas  |
+| `0x01` | IPv6 adresas  |
+| `0x02` | Domeno vardas |
+
+#### 2 protokolo versija [#protocol-version-2]
+
+2 protokolo versija naudoja naują magiškąjį adresą: `sp.v2.udp-over-tcp.arpa`
+
+##### Užklausos formatas [#request-format]
+
+| isConnect | ATYP | adresas  | prievadas |
+|-----------|------|----------|-----------|
+| u8        | u8   | kintamas | u16be     |
+
+**isConnect**: Nustatykite į 1, kad nurodytumėte, jog srautas naudoja connect formatą, arba 0, kad išjungtumėte.
+
+**ATYP / adresas / prievadas**: Užklausos paskirtis, naudojamas SOCKS adreso formatas.
+
+##### Connect srauto formatas [#connect-stream-format]
+
+| ilgis | duomenys |
+|-------|----------|
+| u16be | kintamas |
+
+##### Ne connect srauto formatas [#non-connect-stream-format]
+
+Toks pat kaip 1 protokolo versijos srauto formatas.

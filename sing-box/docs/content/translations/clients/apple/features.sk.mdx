@@ -1,0 +1,56 @@
+---
+title: Funkcie
+---
+
+#### Možnosti rozhrania [#ui-options]
+
+* Vždy zapnuté
+* Zahrnúť všetky siete (proxy pre prevádzku LAN a mobilných služieb)
+* (Apple tvOS) Import profilu z iPhonu/iPadu
+
+#### Služba [#service]
+
+SFI/SFM/SFT umožňuje spúšťať sing-box prostredníctvom NetworkExtension s Application Extension alebo System Extension.
+
+#### TUN
+
+SFI/SFM/SFT poskytuje neprivilegovanú implementáciu TUN prostredníctvom NetworkExtension.
+
+| Voľba prichádzajúceho spojenia TUN | Dostupná | Poznámka |
+|---|---|---|
+| `interface_name` | ❌ | Spravované systémom Darwin |
+| `inet4_address` | ✅ | / |
+| `inet6_address` | ✅ | / |
+| `mtu` | ✅ | / |
+| `gso` | ❌ | Neimplementované |
+| `auto_route` | ✅ | / |
+| `strict_route` | ❌ | Neimplementované |
+| `inet4_route_address` | ✅ | / |
+| `inet6_route_address` | ✅ | / |
+| `inet4_route_exclude_address` | ✅ | / |
+| `inet6_route_exclude_address` | ✅ | / |
+| `stack` | ✅ | / |
+| `include_interface` | ❌ | Neimplementované |
+| `exclude_interface` | ❌ | Neimplementované |
+| `include_uid` | ❌ | Neimplementované |
+| `exclude_uid` | ❌ | Neimplementované |
+| `include_android_user` | ❌ | Neimplementované |
+| `include_package` | ❌ | Neimplementované |
+| `exclude_package` | ❌ | Neimplementované |
+| `platform` | ✅ | / |
+
+| Voľba pravidla smerovania/DNS | Dostupná | Poznámka |
+|---|---|---|
+| `process_name` | ⚠️ | Podporované iba v samostatnej verzii pre macOS a vo verzii pre iOS s jailbreakom |
+| `process_path` | ⚠️ | Podporované iba v samostatnej verzii pre macOS a vo verzii pre iOS s jailbreakom |
+| `process_path_regex` | ⚠️ | Podporované iba v samostatnej verzii pre macOS a vo verzii pre iOS s jailbreakom |
+| `package_name` | ❌ | / |
+| `package_name_regex` | ❌ | / |
+| `user` | ⚠️ | Podporované iba v samostatnej verzii pre macOS a vo verzii pre iOS s jailbreakom |
+| `user_id` | ⚠️ | Podporované iba v samostatnej verzii pre macOS a vo verzii pre iOS s jailbreakom |
+| `wifi_ssid` | ⚠️ | Podporované iba v iOS |
+| `wifi_bssid` | ⚠️ | Podporované iba v iOS |
+
+### Ostatné [#chore]
+
+* Denníky pádov nájdete v `Nastavenia` -> `Zobraziť denník služby`

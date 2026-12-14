@@ -1,0 +1,116 @@
+---
+title: HTTP-klient
+---
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+En streng eller et objekt.
+
+Hvis det er en streng: tagget for en delt [HTTP-klient](/configuration/shared/http-client/), der er defineret i `http_clients` på øverste niveau.
+
+Hvis det er et objekt:
+
+```json
+{
+  "engine": "",
+  "version": 0,
+  "disable_version_fallback": false,
+  "headers": {},
+
+  ... // HTTP2-felter
+
+  "tls": {},
+
+  ... // Dial-felter
+}
+```
+
+### Felter [#fields]
+
+#### engine
+
+Den HTTP-motor, der skal bruges.
+
+Værdier:
+
+* `go` (standard)
+* `apple`
+
+`apple` bruger NSURLSession og er kun tilgængelig på Apple-platforme.
+
+<Callout type="warn">
+
+Kun eksperimentelt: brug det ikke i kritiske kodestier på iOS og tvOS.
+
+</Callout>
+
+Understøttede felter:
+
+* `headers`
+* `tls.server_name` (skal matche anmodningens vært)
+* `tls.insecure`
+* `tls.min_version` / `tls.max_version`
+* `tls.certificate` / `tls.certificate_path`
+* `tls.certificate_sha256`
+* `tls.certificate_public_key_sha256`
+* Dial-felter
+
+Ikke-understøttede felter:
+
+* `version`
+* `disable_version_fallback`
+* HTTP2-felter
+* QUIC-felter
+* `tls.engine`
+* `tls.alpn`
+* `tls.disable_sni`
+* `tls.cipher_suites`
+* `tls.curve_preferences`
+* `tls.client_certificate` / `tls.client_certificate_path` / `tls.client_key` / `tls.client_key_path`
+* `tls.fragment` / `tls.record_fragment`
+* `tls.kernel_tx` / `tls.kernel_rx`
+* `tls.ech`
+* `tls.utls`
+* `tls.reality`
+
+#### version
+
+HTTP-version.
+
+Tilgængelige værdier: `1`, `2`, `3`.
+
+`2` bruges som standard.
+
+Ved `3` erstattes [HTTP2-felter](#http2-fields) af [QUIC-felter](#quic-fields).
+
+#### disable_version_fallback
+
+Deaktiver automatisk tilbagefald til en lavere HTTP-version.
+
+#### headers
+
+Brugerdefinerede HTTP-headere.
+
+Headeren `Host` bruges som anmodningens vært.
+
+### HTTP2-felter [#http2-fields]
+
+Når `version` er `2` (standard).
+
+Se [HTTP2-felter](/configuration/shared/http2/) for flere oplysninger.
+
+### QUIC-felter [#quic-fields]
+
+Når `version` er `3`.
+
+Se [QUIC-felter](/configuration/shared/quic/) for flere oplysninger.
+
+### TLS-felter [#tls-fields]
+
+Se [TLS](/configuration/shared/tls/#outbound) for flere oplysninger.
+
+### Dial-felter [#dial-fields]
+
+Se [Dial-felter](/configuration/shared/dial/) for flere oplysninger.

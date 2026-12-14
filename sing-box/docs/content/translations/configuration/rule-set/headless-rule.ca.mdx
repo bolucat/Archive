@@ -1,0 +1,344 @@
+---
+title: Regla sense capçalera
+---
+
+<Callout type="info" title="Canvis a sing-box 1.14.0">
+
+- ➕ [package_name_regex](#package_name_regex)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="Canvis a sing-box 1.13.0">
+
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="Canvis a sing-box 1.11.0">
+
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+### Estructura [#structure]
+
+```json
+{
+  "rules": [
+    {
+      "query_type": [
+        "A",
+        "HTTPS",
+        32768
+      ],
+      "network": [
+        "tcp"
+      ],
+      "domain": [
+        "test.com"
+      ],
+      "domain_suffix": [
+        ".cn"
+      ],
+      "domain_keyword": [
+        "test"
+      ],
+      "domain_regex": [
+        "^stun\\..+"
+      ],
+      "source_ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "source_port": [
+        12345
+      ],
+      "source_port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "port": [
+        80,
+        443
+      ],
+      "port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "process_name": [
+        "curl"
+      ],
+      "process_path": [
+        "/usr/bin/curl"
+      ],
+      "process_path_regex": [
+        "^/usr/bin/.+"
+      ],
+      "package_name": [
+        "com.termux"
+      ],
+      "package_name_regex": [
+        "^com\\.termux.*"
+      ],
+      "network_type": [
+        "wifi"
+      ],
+      "network_is_expensive": false,
+      "network_is_constrained": false,
+      "network_interface_address": {
+        "wifi": [
+          "2000::/3"
+        ]
+      },
+      "default_interface_address": [
+        "2000::/3"
+      ],
+      "wifi_ssid": [
+        "My WIFI"
+      ],
+      "wifi_bssid": [
+        "00:00:00:00:00:00"
+      ],
+      "invert": false
+    },
+    {
+      "type": "logical",
+      "mode": "and",
+      "rules": [],
+      "invert": false
+    }
+  ]
+}
+```
+
+<Callout type="info">
+
+Pots ometre els claudàtors [] de la matriu JSON quan el contingut és un sol element
+
+</Callout>
+
+### Camps per defecte [#default-fields]
+
+<Callout type="info">
+
+La regla per defecte utilitza la lògica de coincidència següent:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `ip_cidr`) &&  
+(`port` || `port_range`) &&  
+`source_ip_cidr` &&\
+(`source_port` || `source_port_range`) &&  
+`altres camps`
+
+</Callout>
+
+#### query_type
+
+<Callout type="info" title="Canvis a sing-box 1.14.0">
+
+Quan una regla DNS fa referència a aquest conjunt de regles, aquest camp ara també s’aplica
+quan la regla DNS coincideix amb una resolució interna de domini que
+no apunta a un servidor DNS específic. Consulta
+[Migració](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Quan una regla DNS fa referència a un conjunt de regles que conté aquest camp, la regla DNS
+és incompatible dins la mateixa configuració DNS amb els camps antics de filtre d’adreces
+a les regles DNS, l’opció antiga `strategy` d’acció de regla DNS
+i l’element antic `rule_set_ip_cidr_accept_empty` de regla DNS.
+
+</Callout>
+
+Tipus de consulta DNS. Els valors poden ser enters o cadenes amb el nom del tipus.
+
+#### network
+
+`tcp` o `udp`.
+
+#### domain
+
+Coincideix amb el domini complet.
+
+#### domain_suffix
+
+Coincideix amb el sufix del domini.
+
+#### domain_keyword
+
+Coincideix amb el domini mitjançant una paraula clau.
+
+#### domain_regex
+
+Coincideix amb el domini mitjançant una expressió regular.
+
+#### source_ip_cidr
+
+Coincideix amb el CIDR IP d’origen.
+
+#### ip_cidr
+
+<Callout type="info">
+
+`ip_cidr` és un àlies per a `source_ip_cidr` quan `rule_set_ipcidr_match_source` està activat a les regles d’encaminament o DNS.
+
+</Callout>
+
+Coincideix amb l’IP CIDR.
+
+#### source_port
+
+Coincideix amb el port d’origen.
+
+#### source_port_range
+
+Coincideix amb l’interval de ports d’origen.
+
+#### port
+
+Coincideix amb el port.
+
+#### port_range
+
+Coincideix amb l’interval de ports.
+
+#### process_name
+
+<Callout type="info">
+
+Només compatible amb Linux, Windows i macOS.
+
+</Callout>
+
+Coincideix amb el nom del procés.
+
+#### process_path
+
+<Callout type="info">
+
+Només compatible amb Linux, Windows i macOS.
+
+</Callout>
+
+Coincideix amb el camí del procés.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Només compatible amb Linux, Windows i macOS.
+
+</Callout>
+
+Coincideix amb el camí del procés mitjançant una expressió regular.
+
+#### package_name
+
+Coincideix amb el nom del paquet d’Android.
+
+#### package_name_regex
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Coincideix amb el nom del paquet d’Android mitjançant una expressió regular.
+
+#### network_type
+
+<Callout type="info">
+
+Només compatible amb clients gràfics en plataformes Android i d’Apple.
+
+</Callout>
+
+Coincideix amb el tipus de xarxa.
+
+Valors disponibles: `wifi`, `cellular`, `ethernet` i `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Només compatible amb clients gràfics en plataformes Android i d’Apple.
+
+</Callout>
+
+Coincideix si la xarxa es considera d’ús mesurat (a l’Android) o costosa,
+com ara dades mòbils o un punt d’accés personal (a les plataformes d’Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Només compatible amb clients gràfics en plataformes d’Apple.
+
+</Callout>
+
+Coincideix si la xarxa està en mode de dades reduïdes.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Només compatible amb clients gràfics en plataformes Android i d’Apple.
+
+</Callout>
+
+Coincideix amb l’adreça de la interfície de xarxa (els mateixos valors que `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Només compatible amb Linux, Windows i macOS.
+
+</Callout>
+
+Coincideix amb l’adreça de la interfície per defecte.
+
+#### wifi_ssid
+
+<Callout type="info">
+
+Només compatible amb clients gràfics en plataformes Android i d’Apple.
+
+</Callout>
+
+Coincideix amb l’SSID Wi‑Fi.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+Només compatible amb clients gràfics en plataformes Android i d’Apple.
+
+</Callout>
+
+Coincideix amb el BSSID Wi‑Fi.
+
+#### invert
+
+Inverteix el resultat de la coincidència.
+
+### Camps lògics [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**Obligatori**
+
+`and` o `or`
+
+#### rules
+
+**Obligatori**
+
+Regles incloses.

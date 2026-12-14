@@ -1,0 +1,130 @@
+<ContentDialog
+    x:Class="SFW.Profiles.ProfileDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:settings="using:SFW.Settings"
+    Closing="OnClosing"
+    Opened="OnOpened">
+    <ContentDialog.Resources>
+        <x:Double x:Key="ContentDialogMaxWidth">560</x:Double>
+        <Thickness x:Key="ContentDialogSeparatorThickness">0</Thickness>
+    </ContentDialog.Resources>
+
+    <Grid x:Name="RootGrid" Width="460">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer
+            x:Name="FormScroll"
+            HorizontalScrollBarVisibility="Disabled"
+            VerticalScrollBarVisibility="Auto">
+            <settings:SettingsGroup>
+                <settings:SettingsCard Header="Name">
+                    <TextBox
+                        x:Name="ProfileName"
+                        AutomationProperties.Name="Name"
+                        IsSpellCheckEnabled="False"
+                        KeyDown="OnFieldKeyDown"
+                        PlaceholderText="Required"
+                        Style="{StaticResource SettingsTextBoxStyle}" />
+                </settings:SettingsCard>
+                <settings:SettingsCard Header="Type">
+                    <Grid>
+                        <ComboBox
+                            x:Name="Kind"
+                            AutomationProperties.Name="Type"
+                            SelectionChanged="OnTypeChanged"
+                            Style="{StaticResource SettingsComboBoxStyle}">
+                            <ComboBoxItem Content="Local" />
+                            <ComboBoxItem Content="Remote" />
+                        </ComboBox>
+                        <TextBlock
+                            x:Name="TypeValue"
+                            Style="{StaticResource SettingsValueTextStyle}"
+                            Visibility="Collapsed" />
+                    </Grid>
+                </settings:SettingsCard>
+                <settings:SettingsCard x:Name="FileModeCard" Header="File">
+                    <ComboBox
+                        x:Name="FileMode"
+                        AutomationProperties.Name="File"
+                        SelectionChanged="OnFileModeChanged"
+                        Style="{StaticResource SettingsComboBoxStyle}">
+                        <ComboBoxItem Content="Create new" />
+                        <ComboBoxItem Content="Import" />
+                    </ComboBox>
+                </settings:SettingsCard>
+                <settings:SettingsCard x:Name="FilePathCard" Header="File path" Visibility="Collapsed">
+                    <Button x:Name="ChooseFile" MaxWidth="240" Click="OnChooseFile" Content="Choose" />
+                </settings:SettingsCard>
+                <settings:SettingsCard x:Name="UrlCard" Header="URL" Visibility="Collapsed">
+                    <TextBox
+                        x:Name="Url"
+                        AutomationProperties.Name="URL"
+                        IsSpellCheckEnabled="False"
+                        IsTextPredictionEnabled="False"
+                        KeyDown="OnFieldKeyDown"
+                        PlaceholderText="Required"
+                        Style="{StaticResource SettingsTextBoxStyle}" />
+                </settings:SettingsCard>
+                <settings:SettingsCard x:Name="AutoUpdateCard" Header="Auto update" Visibility="Collapsed">
+                    <ToggleSwitch
+                        x:Name="AutoUpdate"
+                        AutomationProperties.Name="Auto update"
+                        Style="{StaticResource SettingsToggleSwitchStyle}" />
+                </settings:SettingsCard>
+                <settings:SettingsCard x:Name="IntervalCard" Header="Interval (minutes)" Visibility="Collapsed">
+                    <NumberBox
+                        x:Name="Interval"
+                        Width="160"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="Interval (minutes)"
+                        IsEnabled="{x:Bind AutoUpdate.IsOn, Mode=OneWay}"
+                        Maximum="2147483647"
+                        Minimum="15"
+                        SmallChange="15"
+                        SpinButtonPlacementMode="Compact" />
+                </settings:SettingsCard>
+                <settings:SettingsCard x:Name="LastUpdatedCard" Header="Last updated" Visibility="Collapsed">
+                    <TextBlock x:Name="LastUpdatedValue" Style="{StaticResource SettingsValueTextStyle}" />
+                </settings:SettingsCard>
+            </settings:SettingsGroup>
+        </ScrollViewer>
+
+        <Grid Grid.Row="1" Style="{StaticResource DialogFooterStyle}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button
+                x:Name="ContentButton"
+                Click="OnOpenContent"
+                Visibility="Collapsed" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                <Button
+                    x:Name="PrimaryAction"
+                    MinWidth="96"
+                    Click="OnSaveClick"
+                    Style="{StaticResource AccentButtonStyle}">
+                    <Grid>
+                        <TextBlock x:Name="PrimaryLabel" HorizontalAlignment="Center" />
+                        <ProgressRing
+                            x:Name="SavingRing"
+                            Width="16"
+                            Height="16"
+                            IsActive="False"
+                            Visibility="Collapsed" />
+                    </Grid>
+                </Button>
+                <Button
+                    x:Name="CancelButton"
+                    MinWidth="96"
+                    Click="OnCancelClick"
+                    Content="Cancel" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</ContentDialog>

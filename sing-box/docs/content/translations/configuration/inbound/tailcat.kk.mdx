@@ -1,0 +1,97 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="sing-box 1.15.0 нұсқасынан бастап" />
+
+### Құрылым [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-in",
+
+  "private_key": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "name": "",
+      "public_key": ""
+    }
+  ],
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Dial өрістері
+}
+```
+
+### Өрістер [#fields]
+
+#### private_key
+
+**Міндетті**
+
+Жеке кілт.
+
+`sing-box generate tailcat-keypair` командасымен жасаңыз.
+
+#### pre_shared_key
+
+Алдын ала ортақ кілт.
+
+#### users
+
+Tailcat пайдаланушылары.
+
+Бос болса, клиенттер тексерілмейді.
+
+Клиенттерді тексеретін DERP серверін пайдалану үшін [DERP қызметінде](/configuration/service/derp/#verify_client_inbound) `verify_client_inbound` немесе `verify_client_key` орнатыңыз, ал клиенттер тұрақты жеке кілттерді пайдалануы керек.
+
+#### users.public_key
+
+**Міндетті**
+
+Клиенттің ашық кілті.
+
+#### derp_map_url
+
+[DERP картасының](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap) URL мекенжайы.
+
+Әдепкі бойынша `https://tailcat.dev/derpmap.json` қолданылады.
+
+#### derp_region
+
+DERP картасындағы DERP аймағының идентификаторы.
+
+`derp_servers` өрісімен үйлеспейді.
+
+#### derp_servers
+
+snake_case өріс атауларымен [DERPNode](https://pkg.go.dev/tailscale.com/tailcfg#DERPNode) пішіміндегі теңшелетін DERP серверлері.
+
+`derp_map_url` және `derp_region` өрістерімен үйлеспейді.
+
+Массив мәнін `__HOST__` жолына орнату мынаны баптауға баламалы:
+
+```json
+{ "host": __HOST__ }
+```
+
+#### http_client
+
+DERP картасын алуға пайдаланылатын HTTP клиенті.
+
+Толығырақ: [HTTP клиенті](/configuration/shared/http-client/).
+
+### Dial өрістері [#dial-fields]
+
+<Callout type="info">
+
+Tailcat кіріс қосылымдарындағы Dial өрістері тек DERP серверлеріне қалай қосылатынын басқарады және нақты қосылымдарға қатысы жоқ.
+
+</Callout>
+
+Толығырақ: [Dial өрістері](/configuration/shared/dial/).

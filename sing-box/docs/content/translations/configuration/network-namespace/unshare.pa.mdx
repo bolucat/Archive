@@ -1,0 +1,36 @@
+---
+title: Unshare
+---
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+root ਵਿਸ਼ੇਸ਼ ਅਧਿਕਾਰ ਤੋਂ ਬਿਨਾਂ ਇੱਕ ਨਵਾਂ ਨੈੱਟਵਰਕ ਨੇਮਸਪੇਸ ਬਣਾਓ।
+
+<Callout type="info">
+
+ਬਿਨਾਂ-root ਸੰਚਾਲਨ ਲਈ ਕਰਨਲ ਵੱਲੋਂ ਗ਼ੈਰ-ਵਿਸ਼ੇਸ਼-ਅਧਿਕਾਰ ਵਰਤੋਂਕਾਰ ਨੇਮਸਪੇਸ ਬਣਾਉਣ ਦੀ ਆਗਿਆ ਦੇਣੀ ਲੋੜੀਂਦੀ ਹੈ।
+
+</Callout>
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "unshare",
+      "tag": "",
+      "pid_file": ""
+    }
+  ]
+}
+```
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### pid_file
+
+ਜੇ ਸੈੱਟ ਕੀਤਾ ਜਾਵੇ, ਤਾਂ ਨੇਮਸਪੇਸ ਨੂੰ ਖੁੱਲ੍ਹਾ ਰੱਖਣ ਵਾਲੀ ਪ੍ਰਕਿਰਿਆ ਦਾ PID ਇਸ ਪਾਥ 'ਤੇ ਲਿਖਿਆ ਜਾਂਦਾ ਹੈ।
+
+ਜਦੋਂ sing-box root ਵਜੋਂ ਚੱਲਦਾ ਹੈ ਤਾਂ ਨੇਮਸਪੇਸ ਵਿੱਚ `nsenter -t <pid> -n` ਨਾਲ,
+ਜਾਂ ਨਹੀਂ ਤਾਂ `nsenter -t <pid> -U --preserve-credentials -n` ਨਾਲ ਦਾਖ਼ਲ ਹੋਇਆ ਜਾ ਸਕਦਾ ਹੈ।

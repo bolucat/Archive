@@ -1,0 +1,60 @@
+---
+title: VMess
+---
+
+### 구조
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-in",
+
+  ... // 리슨 필드
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "alterId": 0
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### 리슨 필드
+
+자세한 내용은 [리슨 필드](/configuration/shared/listen/)를 참조하세요.
+
+### 필드
+
+#### users
+
+**필수**
+
+VMess 사용자입니다.
+
+| Alter ID | 설명                    |
+|----------|-------------------------|
+| 0        | 레거시 프로토콜 비활성화 |
+| > 0      | 레거시 프로토콜 활성화   |
+
+<Callout type="warn">
+
+레거시 프로토콜 지원(VMess MD5 인증)은 호환성 목적으로만 제공되며, alterId > 1은 사용하지 않는 것이 좋습니다.
+
+</Callout>
+
+#### tls
+
+TLS 설정입니다. [TLS](/configuration/shared/tls/#인바운드)를 참조하세요.
+
+#### multiplex
+
+자세한 내용은 [멀티플렉스](/configuration/shared/multiplex/#인바운드)를 참조하세요.
+
+#### transport
+
+V2Ray 전송 설정입니다. [V2Ray 전송](/configuration/shared/v2ray-transport/)을 참조하세요.

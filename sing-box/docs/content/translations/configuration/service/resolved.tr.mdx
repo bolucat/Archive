@@ -1,0 +1,39 @@
+---
+title: Resolved
+---
+
+Resolved hizmeti, diğer programlardan (örneğin NetworkManager) DNS ayarlarını almak ve DNS çözümlemesi sağlamak için kullanılan sahte bir systemd-resolved DBUS hizmetidir.
+
+Ayrıca bakın: [Resolved DNS Sunucusu](/configuration/dns/server/resolved/)
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "resolved",
+  
+  ... // Listen alanları
+}
+```
+
+### Listen alanları [#listen-fields]
+
+Ayrıntılar için [Listen alanları](/configuration/shared/listen/) bölümüne bakın.
+
+### Alanlar [#fields]
+
+#### listen
+
+**Zorunlu**
+
+Dinleme adresi.
+
+Varsayılan olarak `127.0.0.53` kullanılır.
+
+#### listen_port
+
+**Zorunlu**
+
+Dinleme bağlantı noktası.
+
+Varsayılan olarak `53` kullanılır.

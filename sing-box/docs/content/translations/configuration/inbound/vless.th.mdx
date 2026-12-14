@@ -1,0 +1,63 @@
+---
+title: VLESS
+---
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-in",
+
+  ... // ฟิลด์ Listen
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "flow": ""
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### ฟิลด์ Listen [#listen-fields]
+
+ดูรายละเอียดที่[ฟิลด์ Listen](/configuration/shared/listen/)
+
+### ฟิลด์ [#fields]
+
+#### users
+
+**จำเป็น**
+
+ผู้ใช้ VLESS
+
+#### users.uuid
+
+**จำเป็น**
+
+ID ของผู้ใช้ VLESS
+
+#### users.flow
+
+โปรโตคอลย่อยของ VLESS
+
+ค่าที่ใช้ได้:
+
+* `xtls-rprx-vision`
+
+#### tls
+
+การกำหนดค่า TLS ดู [TLS](/configuration/shared/tls/#inbound)
+
+#### multiplex
+
+ดูรายละเอียดที่ [Multiplex](/configuration/shared/multiplex/#inbound)
+
+#### transport
+
+การกำหนดค่า V2Ray Transport ดู [V2Ray Transport](/configuration/shared/v2ray-transport/)

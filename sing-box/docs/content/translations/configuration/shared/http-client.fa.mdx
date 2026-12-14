@@ -1,0 +1,116 @@
+---
+title: کلاینت HTTP
+---
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+### ساختار [#structure]
+
+یک رشته یا یک شیء.
+
+هنگامی که رشته باشد، برچسب یک [کلاینت HTTP](/configuration/shared/http-client/) اشتراکی تعریف‌شده در فیلد سطح بالای `http_clients` است.
+
+هنگامی که شیء باشد:
+
+```json
+{
+  "engine": "",
+  "version": 0,
+  "disable_version_fallback": false,
+  "headers": {},
+
+  ... // فیلدهای HTTP2
+
+  "tls": {},
+
+  ... // فیلدهای Dial
+}
+```
+
+### فیلدها [#fields]
+
+#### engine
+
+موتور HTTP مورد استفاده.
+
+مقادیر:
+
+* `go` (پیش‌فرض)
+* `apple`
+
+`apple` از NSURLSession استفاده می‌کند و فقط در سکوهای Apple در دسترس است.
+
+<Callout type="warn">
+
+فقط آزمایشی: در مسیرهای پرتردد (hot paths) در iOS و tvOS استفاده نکنید.
+
+</Callout>
+
+فیلدهای پشتیبانی‌شده:
+
+* `headers`
+* `tls.server_name` (باید با میزبان درخواست مطابقت داشته باشد)
+* `tls.insecure`
+* `tls.min_version` / `tls.max_version`
+* `tls.certificate` / `tls.certificate_path`
+* `tls.certificate_sha256`
+* `tls.certificate_public_key_sha256`
+* فیلدهای Dial
+
+فیلدهای پشتیبانی‌نشده:
+
+* `version`
+* `disable_version_fallback`
+* فیلدهای HTTP2
+* فیلدهای QUIC
+* `tls.engine`
+* `tls.alpn`
+* `tls.disable_sni`
+* `tls.cipher_suites`
+* `tls.curve_preferences`
+* `tls.client_certificate` / `tls.client_certificate_path` / `tls.client_key` / `tls.client_key_path`
+* `tls.fragment` / `tls.record_fragment`
+* `tls.kernel_tx` / `tls.kernel_rx`
+* `tls.ech`
+* `tls.utls`
+* `tls.reality`
+
+#### version
+
+نسخهٔ HTTP.
+
+مقادیر مجاز: `1`، `2`، `3`.
+
+به‌طور پیش‌فرض از `2` استفاده می‌شود.
+
+هنگام تنظیم روی `3`، [فیلدهای HTTP2](#http2-fields) با [فیلدهای QUIC](#quic-fields) جایگزین می‌شوند.
+
+#### disable_version_fallback
+
+غیرفعال کردن بازگشت خودکار به نسخهٔ پایین‌تر HTTP.
+
+#### headers
+
+سرآیندهای HTTP سفارشی.
+
+سرآیند `Host` به‌عنوان میزبان درخواست استفاده می‌شود.
+
+### فیلدهای HTTP2 [#http2-fields]
+
+وقتی `version` برابر با `2` باشد (پیش‌فرض).
+
+برای جزئیات، [فیلدهای HTTP2](/configuration/shared/http2/) را ببینید.
+
+### فیلدهای QUIC [#quic-fields]
+
+وقتی `version` برابر با `3` باشد.
+
+برای جزئیات، [فیلدهای QUIC](/configuration/shared/quic/) را ببینید.
+
+### فیلدهای TLS [#tls-fields]
+
+برای جزئیات، [TLS](/configuration/shared/tls/#outbound) را ببینید.
+
+### فیلدهای Dial [#dial-fields]
+
+برای جزئیات، [فیلدهای Dial](/configuration/shared/dial/) را ببینید.

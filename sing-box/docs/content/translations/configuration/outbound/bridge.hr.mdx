@@ -1,0 +1,79 @@
+---
+title: Bridge
+---
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+<Callout type="info">
+
+Zahtijeva privilegije. Podržano na sustavima Linux, macOS, Windows, Android s root pristupom i iOS s jailbreakom.
+
+Za grafičke klijente: na sustavu macOS dostupno samo u samostalnoj verziji i zahtijeva uslugu
+Helper Service; na Androidu zahtijeva root dozvolu; na iOS-u zahtijeva jailbreak.
+
+</Callout>
+
+`bridge` je L3 pandan odlazne veze `direct`: prosljeđuje L3 veze
+(TCP, UDP i ICMP) izravno kroz mrežno sučelje. Usmjerite L3 promet prema njemu iz TUN-a
+ili drugih L3 krajnjih točaka putem akcije `route` u
+[Predpodudaranju](/configuration/shared/pre-match/); L4 veze bit će odbijene.
+
+Promet prema lokalnim adresama računala (povratna petlja ili adrese dodijeljene njegovim
+mrežnim sučeljima) bit će odbijen.
+
+Preporučuje se korištenje polja [`preferred_by`](/configuration/route/rule/#preferred_by)
+kao uvjeta u pravilu `route`: podudara se samo u
+[predpodudaranju](/configuration/shared/pre-match/) i isključuje lokalne adrese koje se
+ne mogu usmjeravati.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### Polja [#fields]
+
+#### interface
+
+Naziv sučelja za izlaz proslijeđenog prometa.
+
+Zadano se koristi zadano sučelje.
+
+#### bridge_name
+
+Prilagođeni prefiks naziva TUN sučelja mosta; zadano se koristi `bridge`.
+
+Nema učinka na platformama Apple.
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+Podržano samo na Linuxu.
+
+</Callout>
+
+Indeks Linux iproute2 tablice.
+
+Zadano se koristi `2200` + indeks instance.
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+Podržano samo na Linuxu.
+
+</Callout>
+
+Početni indeks Linux iproute2 pravila.
+
+Zadano se koristi `100`.

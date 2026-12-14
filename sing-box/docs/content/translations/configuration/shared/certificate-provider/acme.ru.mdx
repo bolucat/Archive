@@ -1,0 +1,162 @@
+---
+title: ACME
+---
+
+<Callout type="info" title="Изменения в sing-box 1.14.0">
+
+- ➕ [account_key](#account_key)
+- ➕ [key_type](#key_type)
+- ➕ [profile](#profile)
+- ➕ [http_client](#http_client)
+
+</Callout>
+
+<Callout type="info">
+
+Требуется тег сборки `with_acme`.
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "type": "acme",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "default_server_name": "",
+  "email": "",
+  "provider": "",
+  "account_key": "",
+  "disable_http_challenge": false,
+  "disable_tls_alpn_challenge": false,
+  "alternative_http_port": 0,
+  "alternative_tls_port": 0,
+  "external_account": {
+    "key_id": "",
+    "mac_key": ""
+  },
+  "dns01_challenge": {},
+  "key_type": "",
+  "profile": "",
+  "http_client": "" // или {}
+}
+```
+
+### Поля [#fields]
+
+#### domain
+
+**Обязательно**
+
+Список доменов.
+
+#### data_directory
+
+Каталог для хранения данных ACME.
+
+Если не задано, используется `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic`.
+
+#### default_server_name
+
+Имя сервера, используемое при выборе сертификата, если поле ServerName в ClientHello пусто.
+
+#### email
+
+Адрес электронной почты, используемый при создании или выборе существующей учетной записи на сервере ACME.
+
+#### provider
+
+Используемый поставщик CA для ACME.
+
+| Значение                | Поставщик     |
+|-------------------------|---------------|
+| `letsencrypt` (по умолчанию) | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | Пользовательский |
+
+Если `provider` имеет значение `zerossl`, sing-box автоматически запрашивает учетные данные ZeroSSL EAB, если задан `email`, а
+`external_account` пуст.
+
+Если `provider` имеет значение `zerossl`, требуется хотя бы один из параметров `external_account`, `email` или `account_key`.
+
+#### account_key
+
+<Callout type="info" title="Начиная с sing-box 1.14.0" />
+
+Закрытый ключ существующей учетной записи ACME в кодировке PEM.
+
+#### disable_http_challenge
+
+Отключить все проверки HTTP.
+
+#### disable_tls_alpn_challenge
+
+Отключить все проверки TLS-ALPN
+
+#### alternative_http_port
+
+Альтернативный порт для проверки ACME HTTP; если задан, этот порт используется вместо 80 для запуска
+прослушивателя проверки HTTP.
+
+#### alternative_tls_port
+
+Альтернативный порт для проверки ACME TLS-ALPN; для успешной проверки система должна перенаправлять порт 443 на этот
+порт.
+
+#### external_account
+
+EAB (External Account Binding) содержит информацию, необходимую для привязки или сопоставления учетной записи ACME с другой учетной записью,
+известной CA.
+
+Привязки внешних учетных записей используются для связи учетной записи ACME с существующей учетной записью в системе, не относящейся к ACME, например
+в базе данных клиентов CA.
+
+Чтобы включить привязку учетной записи ACME, CA, управляющий сервером ACME, должен предоставить клиенту ACME ключ MAC и
+идентификатор ключа с помощью механизма вне ACME. §7.3.4
+
+#### external_account.key_id
+
+Идентификатор ключа.
+
+#### external_account.mac_key
+
+Ключ MAC.
+
+#### dns01_challenge
+
+Поле проверки ACME DNS01. Если задано, другие методы проверки отключаются.
+
+Подробнее см. в разделе [Поля проверки DNS01](/configuration/shared/dns01_challenge/).
+
+#### key_type
+
+<Callout type="info" title="Начиная с sing-box 1.14.0" />
+
+Тип закрытого ключа, генерируемого для новых сертификатов.
+
+| Значение   | Тип     |
+|------------|---------|
+| `ed25519`  | Ed25519 |
+| `p256`     | P-256   |
+| `p384`     | P-384   |
+| `rsa2048`  | RSA     |
+| `rsa4096`  | RSA     |
+
+#### profile
+
+<Callout type="info" title="Начиная с sing-box 1.14.0" />
+
+Профиль ACME, используемый для выпуска сертификатов.
+
+Если не задано и `provider` — Let's Encrypt, при наличии домена, являющегося IP-адресом, автоматически используется `shortlived`.
+
+#### http_client
+
+<Callout type="info" title="Начиная с sing-box 1.14.0" />
+
+HTTP-клиент для всех HTTP-запросов поставщика.
+
+Подробнее см. в разделе [Поля HTTP-клиента](/configuration/shared/http-client/).

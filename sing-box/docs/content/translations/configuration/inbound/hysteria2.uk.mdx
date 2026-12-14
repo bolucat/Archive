@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="Зміни в sing-box 1.14.0">
+
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.11.0">
+
+- ⚠️ [masquerade](#masquerade)
+- ⚠️ [ignore_client_bandwidth](#ignore_client_bandwidth)
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-in",
+  
+  ... // Поля прослуховування
+
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "users": [
+    {
+      "name": "tobyxdd",
+      "password": "goofy_ahh_password"
+    }
+  ],
+  "ignore_client_bandwidth": false,
+  "tls": {},
+
+  ... // Поля QUIC
+
+  "masquerade": "", // або {}
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "stun_domain_resolver": "", // або {}
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  }
+}
+```
+
+<Callout type="warn" title="Відмінності від офіційного Hysteria2">
+
+Офіційна програма підтримує метод автентифікації **userpass**,
+який по суті використовує поєднання `<username>:<password>` як фактичний пароль,
+тоді як sing-box такого псевдоніма не надає.
+Щоб використовувати sing-box з офіційною програмою, укажіть це поєднання як фактичний пароль.
+
+</Callout>
+
+### Поля прослуховування [#listen-fields]
+
+Докладніше див. у розділі [Поля прослуховування](/configuration/shared/listen/).
+
+### Поля [#fields]
+
+#### up_mbps, down_mbps
+
+Максимальна пропускна здатність у Мбіт/с.
+
+Якщо не задано, не обмежено.
+
+Конфліктує з `ignore_client_bandwidth`.
+
+#### obfs.type
+
+Тип обфускатора трафіку QUIC: `salamander` або `gecko`.
+
+Якщо не задано, вимкнено.
+
+#### obfs.password
+
+Пароль обфускатора трафіку QUIC.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Мінімальний розмір пакета під час передавання в байтах. Лише для Gecko.
+
+За замовчуванням використовується `512`.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Максимальний розмір пакета під час передавання в байтах. Лише для Gecko.
+
+За замовчуванням використовується `1200`.
+
+#### users
+
+Користувачі Hysteria2
+
+#### users.password
+
+Пароль автентифікації
+
+#### ignore_client_bandwidth
+
+*Якщо `up_mbps` і `down_mbps` не задано*:
+
+Наказує клієнтам використовувати BBR CC замість Hysteria CC.
+
+*Якщо `up_mbps` і `down_mbps` задано*:
+
+Забороняє клієнтам використовувати BBR CC.
+
+#### tls
+
+**Обов’язково**
+
+Конфігурація TLS, див. [TLS](/configuration/shared/tls/#inbound).
+
+### Поля QUIC [#quic-fields]
+
+Докладніше див. у розділі [Поля QUIC](/configuration/shared/quic/).
+
+#### masquerade
+
+Поведінка сервера HTTP3 (конфігурація рядком URL) у разі невдалої автентифікації.
+
+| Схема        | Приклад                 | Опис                      |
+|--------------|-------------------------|---------------------------|
+| `file`       | `file:///var/www`       | Як файловий сервер        |
+| `http/https` | `http://127.0.0.1:8080` | Як зворотний проксі       |
+
+Конфліктує з `masquerade.type`.
+
+Якщо masquerade не налаштовано, повертається сторінка 404.
+
+#### masquerade.type
+
+Поведінка сервера HTTP3 (конфігурація обʼєктом) у разі невдалої автентифікації.
+
+| Тип      | Опис                             | Поля                                |
+|----------|----------------------------------|-------------------------------------|
+| `file`   | Як файловий сервер               | `directory`                         |
+| `proxy`  | Як зворотний проксі              | `url`, `rewrite_host`               |
+| `string` | Відповідати фіксованою відповіддю | `status_code`, `headers`, `content` |
+
+Конфліктує з `masquerade`.
+
+Якщо masquerade не налаштовано, повертається сторінка 404.
+
+#### masquerade.directory
+
+Кореневий каталог файлового сервера.
+
+#### masquerade.url
+
+Цільовий URL зворотного проксі.
+
+#### masquerade.rewrite_host
+
+Перезаписувати заголовок `Host` на цільовий URL.
+
+#### masquerade.status_code
+
+Код стану фіксованої відповіді.
+
+#### masquerade.headers
+
+Заголовки фіксованої відповіді.
+
+#### masquerade.content
+
+Вміст фіксованої відповіді.
+
+#### bbr_profile
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Профіль алгоритму керування перевантаженням BBR: `conservative`, `standard` або `aggressive`.
+
+За замовчуванням використовується `standard`.
+
+#### brutal_debug
+
+Увімкнути запис налагоджувальної інформації для Hysteria Brutal CC.
+
+#### realm
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Зареєструвати цей вхідний у службі рандеву Hysteria Realm для обходу NAT.
+
+Відомості про службу рандеву див. у розділі [Hysteria Realm](/configuration/service/hysteria-realm/).
+
+#### realm.server_url
+
+**Обов’язково**
+
+URL служби рандеву Realm.
+
+#### realm.token
+
+Токен Bearer для realm. Має збігатися з одним із `users[].token`, налаштованих у realm.
+
+#### realm.realm_id
+
+**Обов’язково**
+
+Ідентифікатор слота в realm.
+
+Від 1 до 64 символів, має відповідати `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`.
+
+Щоб знайти цей сервер, вихідні мають використовувати той самий `realm_id`.
+
+#### realm.stun_servers
+
+**Обов’язково**
+
+Список STUN-серверів (`host` або `host:port`) для виявлення публічних адрес.
+
+#### realm.stun_domain_resolver
+
+Задати резолвер доменів для розвʼязання доменних імен STUN-серверів.
+
+Цей параметр використовує той самий формат, що й [дія правила DNS route](/configuration/dns/rule_action/#route), але без поля `action`.
+
+Якщо задати цьому параметру рядок, це еквівалентно заданню `server` у цьому параметрі.
+
+Якщо не задано, використовується резолвер доменів за замовчуванням.
+
+#### realm.ip_version
+
+Обмежити зʼєднання realm (STUN, пробивання NAT і підсумковий шлях QUIC) однією версією IP.
+
+`4` або `6`. Якщо не задано, використовуються обидві.
+
+Адреса `listen` має бути сумісною з вибраною версією.
+
+#### realm.port_mapping
+
+Підтримувати прокидання UDP-порту на локальному шлюзі через UPnP або NAT-PMP.
+
+Підвищує надійність пробивання NAT за шлюзами, які це підтримують.
+
+Потрібен IPv4: конфліктує з `"ip_version": 6`.
+
+#### realm.port_mapping.enabled
+
+Увімкнути прокидання портів.
+
+#### realm.port_mapping.timeout
+
+Тайм-аут виявлення шлюзу та операцій прокидання.
+
+За замовчуванням використовується `10s`.
+
+#### realm.port_mapping.lifetime
+
+Строк оренди прокидання.
+
+За замовчуванням використовується `10m`.
+
+#### realm.http_client
+
+HTTP-клієнт для взаємодії з realm.
+
+Докладніше див. у розділі [HTTP-клієнт](/configuration/shared/http-client/).

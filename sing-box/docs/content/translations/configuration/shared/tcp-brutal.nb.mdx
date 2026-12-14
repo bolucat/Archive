@@ -1,0 +1,32 @@
+---
+title: TCP Brutal
+---
+
+### Serverkrav [#server-requirements]
+
+* Linux
+* Kjernemodulen for algoritmen for metningskontroll `brutal` installert
+
+Se [tcp-brutal](https://github.com/apernet/tcp-brutal) for mer informasjon.
+
+### Struktur [#structure]
+
+```json
+{
+  "enabled": true,
+  "up_mbps": 100,
+  "down_mbps": 100
+}
+```
+
+### Felt [#fields]
+
+#### enabled
+
+Aktiver algoritmen for metningskontroll TCP Brutal.
+
+#### up_mbps, down_mbps
+
+**Påkrevd**
+
+Båndbredde for opplasting og nedlasting, i Mbit/s.

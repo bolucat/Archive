@@ -1,0 +1,130 @@
+---
+title: Hysteria
+---
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-in",
+  
+  ... // Listen laukai
+
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+
+  "users": [
+    {
+      "name": "sekai",
+      "auth": "",
+      "auth_str": "password"
+    }
+  ],
+  
+  "tls": {},
+
+  ... // QUIC laukai
+
+  // Pasenę
+
+  "recv_window_conn": 0,
+  "recv_window_client": 0,
+  "max_conn_client": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### Listen laukai [#listen-fields]
+
+Išsamiau žr. [Listen laukai](/configuration/shared/listen/).
+
+### Laukai [#fields]
+
+#### up, down
+
+**Privaloma**
+
+Formatas: `[Sveikasis skaičius] [Vienetas]`, pvz., `100 Mbps, 640 KBps, 2 Gbps`
+
+Palaikomi vienetai (jautrūs raidžių registrui, b = bitai, B = baitai, 8b=1B):
+
+    bps (bitų per sekundę)
+    Bps (baitų per sekundę)
+    Kbps (kilobitų per sekundę)
+    KBps (kilobaitų per sekundę)
+    Mbps (megabitų per sekundę)
+    MBps (megabaitų per sekundę)
+    Gbps (gigabitų per sekundę)
+    GBps (gigabaitų per sekundę)
+    Tbps (terabitų per sekundę)
+    TBps (terabaitų per sekundę)
+
+#### up_mbps, down_mbps
+
+**Privaloma**
+
+`up, down` reikšmės Mbps vienetais.
+
+#### obfs
+
+Maskavimo slaptažodis.
+
+#### users
+
+Hysteria naudotojai.
+
+#### users.auth
+
+Autentifikavimo slaptažodis base64 formatu.
+
+#### users.auth_str
+
+Autentifikavimo slaptažodis.
+
+#### tls
+
+**Privaloma**
+
+TLS konfigūracija; žr. [TLS](/configuration/shared/tls/#inbound).
+
+### QUIC laukai [#quic-fields]
+
+Išsamiau žr. [QUIC laukai](/configuration/shared/quic/).
+
+### Nenaudotini laukai [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="Nenaudotina nuo sing-box 1.14.0">
+
+Vietoj to naudokite QUIC lauką `stream_receive_window`.
+
+</Callout>
+
+#### recv_window_client
+
+<Callout type="error" title="Nenaudotina nuo sing-box 1.14.0">
+
+Vietoj to naudokite QUIC lauką `connection_receive_window`.
+
+</Callout>
+
+#### max_conn_client
+
+<Callout type="error" title="Nenaudotina nuo sing-box 1.14.0">
+
+Vietoj to naudokite QUIC lauką `max_concurrent_streams`.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="Nenaudotina nuo sing-box 1.14.0">
+
+Vietoj to naudokite QUIC lauką `disable_path_mtu_discovery`.
+
+</Callout>

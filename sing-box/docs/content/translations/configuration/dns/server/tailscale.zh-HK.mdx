@@ -1,0 +1,131 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="sing-box 1.14.0 中的更改">
+
+- ➕ [accept_search_domain](#accept_search_domain)
+
+</Callout>
+
+### 結構
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "tag": "",
+
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### 欄位
+
+#### endpoint
+
+**必填**
+
+[Tailscale 端點](/configuration/endpoint/tailscale/)的標籤。
+
+#### accept_default_resolvers
+
+除了 MagicDNS 之外，是否亦接受預設 DNS 解析器作後備查詢之用。
+
+如未啟用，非 Tailscale 域名的查詢會傳回 `NXDOMAIN`。
+
+#### accept_search_domain
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+啟用後，單標籤查詢（例如 `my-device`）會逐一配合每個 Tailscale 搜尋域名重試，直至其中一個解析成功。
+
+### 範例
+
+<Tabs items={["只限 MagicDNS", "用作全局 DNS"]}>
+<Tab value="只限 MagicDNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ts",
+        "action": "route",
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="用作全局 DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

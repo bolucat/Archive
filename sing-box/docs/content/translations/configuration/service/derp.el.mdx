@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+Η υπηρεσία DERP είναι ένας διακομιστής Tailscale DERP, παρόμοιος με το [derper](https://pkg.go.dev/tailscale.com/cmd/derper).
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // Πεδία Listen
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### Πεδία Listen [#listen-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Listen](/configuration/shared/listen/).
+
+### Πεδία [#fields]
+
+#### tls
+
+Ρυθμίσεις TLS, δείτε το [TLS](/configuration/shared/tls/#inbound).
+
+#### config_path
+
+**Υποχρεωτικό**
+
+Διαδρομή αρχείου διαμόρφωσης του derper.
+
+Παράδειγμα: `derper.key`
+
+#### verify_client_endpoint
+
+Ετικέτες endpoints Tailscale για επαλήθευση προγραμμάτων-πελατών.
+
+#### verify_client_url
+
+URL για επαλήθευση προγραμμάτων-πελατών.
+
+Μορφή αντικειμένου:
+
+```json
+{
+  "url": "",
+
+  ... // Πεδία προγράμματος-πελάτη HTTP
+}
+```
+
+Ο ορισμός μιας τιμής πίνακα στη συμβολοσειρά `__URL__` ισοδυναμεί με τη διαμόρφωση:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="Από το sing-box 1.15.0" />
+
+Ετικέτες inbound Tailcat για επαλήθευση προγραμμάτων-πελατών.
+
+#### verify_client_key
+
+<Callout type="info" title="Από το sing-box 1.15.0" />
+
+Δημόσια κλειδιά Tailcat για επαλήθευση προγραμμάτων-πελατών.
+
+#### home
+
+Τι εξυπηρετείται στη ριζική διαδρομή. Μπορεί να μείνει κενό (η προεπιλογή, για μια προεπιλεγμένη αρχική σελίδα), `blank` για κενή σελίδα ή ένα URL για ανακατεύθυνση.
+
+#### mesh_with
+
+Διασύνδεση mesh με άλλους διακομιστές DERP.
+
+Μορφή αντικειμένου:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // Πεδία Dial
+}
+```
+
+Πεδία αντικειμένου:
+
+- `server`: **Υποχρεωτικό** Διεύθυνση διακομιστή DERP.
+- `server_port`: **Υποχρεωτικό** Θύρα διακομιστή DERP.
+- `host`: Προσαρμοσμένο όνομα κεντρικού υπολογιστή DERP.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `Πεδία Dial`: [Πεδία Dial](/configuration/shared/dial/)
+
+#### mesh_psk
+
+Προκαθορισμένο κλειδί για DERP mesh.
+
+#### mesh_psk_file
+
+Αρχείο προκαθορισμένου κλειδιού για DERP mesh.
+
+#### stun
+
+Επιλογές ακρόασης διακομιστή STUN.
+
+Μορφή αντικειμένου:
+
+```json
+{
+  "enabled": true,
+  
+  ... // Πεδία Listen
+}
+```
+
+Πεδία αντικειμένου:
+
+- `enabled`: **Υποχρεωτικό** Ενεργοποίηση διακομιστή STUN.
+- `listen`: **Υποχρεωτικό** Διεύθυνση ακρόασης διακομιστή STUN· από προεπιλογή `::`.
+- `listen_port`: **Υποχρεωτικό** Θύρα ακρόασης διακομιστή STUN· από προεπιλογή `3478`.
+- `άλλα Πεδία Listen`: [Πεδία Listen](/configuration/shared/listen/)
+
+Ο ορισμός της τιμής `stun` στον αριθμό `__PORT__` ισοδυναμεί με τη διαμόρφωση:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

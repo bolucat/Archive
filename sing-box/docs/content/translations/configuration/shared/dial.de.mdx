@@ -1,0 +1,295 @@
+---
+title: Dial-Felder
+---
+
+<Callout type="info" title="Änderungen in sing-box 1.14.0">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Änderungen in sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="Änderungen in sing-box 1.12.0">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Änderungen in sing-box 1.11.0">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // oder {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // Veraltet
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+Die JSON-Array-Klammern [] können weggelassen werden, wenn der Inhalt nur ein Element enthält
+
+</Callout>
+
+### Felder [#fields]
+
+#### detour
+
+Tag des vorgelagerten Outbounds.
+
+Ist dies aktiviert, werden alle anderen Felder ignoriert.
+
+#### bind_interface
+
+Netzwerkschnittstelle, an die gebunden wird.
+
+#### inet4_bind_address
+
+IPv4-Adresse, an die gebunden wird.
+
+#### inet6_bind_address
+
+IPv6-Adresse, an die gebunden wird.
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+Nur unter Linux unterstützt.
+
+</Callout>
+
+Reserviert beim Binden an eine Quelladresse keinen Port.
+
+So kann derselbe Quellport für mehrere Verbindungen wiederverwendet werden, solange das vollständige 4-Tupel (Quell-IP, Quellport, Ziel-IP, Zielport) eindeutig bleibt.
+
+#### routing_mark
+
+<Callout type="info">
+
+Nur unter Linux unterstützt.
+
+</Callout>
+
+Setzt die Netfilter-Routing-Markierung.
+
+Ganzzahlen (z. B. `1234`) und hexadezimale Zeichenketten (z. B. `"0x1234"`) werden unterstützt.
+
+#### reuse_addr
+
+Verwendet die Listener-Adresse wieder.
+
+#### netns
+
+<Callout type="info">
+
+Nur unter Linux unterstützt.
+
+</Callout>
+
+Legt den Netzwerk-Namespace fest, per Name oder Pfad.
+
+Seit sing-box 1.14.0 kann auch der Tag eines [Netzwerk-Namespace](/configuration/network-namespace/) verwendet werden.
+Auf einen `unshare`-Netzwerk-Namespace sollte nicht verwiesen werden.
+
+#### connect_timeout
+
+Verbindungs-Timeout im Duration-Format von Go.
+
+Eine Dauerangabe ist eine möglicherweise vorzeichenbehaftete Folge
+von Dezimalzahlen, jeweils mit optionalem Nachkommaanteil und Einheitensuffix,
+etwa "300ms", "-1.5h" oder "2h45m".
+Gültige Zeiteinheiten sind "ns", "us" (oder "µs"), "ms", "s", "m", "h".
+
+#### tcp_fast_open
+
+Aktiviert TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Go 1.21 erforderlich.
+
+</Callout>
+
+Aktiviert TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Deaktiviert TCP-Keepalive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Standardwert von `10m` auf `5m` geändert.
+
+</Callout>
+
+Anfängliche Wartezeit für TCP-Keepalive.
+
+Standardmäßig wird `5m` verwendet.
+
+#### tcp_keep_alive_interval
+
+TCP-Keepalive-Intervall.
+
+Standardmäßig wird `75s` verwendet.
+
+#### udp_fragment
+
+Aktiviert UDP-Fragmentierung.
+
+#### domain_resolver
+
+<Callout type="warn">
+
+`outbound`-DNS-Regelelemente sind veraltet und werden in sing-box 1.14.0 entfernt; daher ist dieses Element seit sing-box 1.14.0 für Outbounds/Endpunkte erforderlich, deren Serveradresse ein Domainname ist.
+
+</Callout>
+
+<Callout type="info">
+
+`domain_resolver` oder `route.default_domain_resolver` ist optional, wenn nur ein DNS-Server konfiguriert ist.
+
+</Callout>
+
+Legt den Domain-Resolver fest, der zum Auflösen von Domainnamen verwendet wird.
+
+Diese Option verwendet dasselbe Format wie die [DNS-Regelaktion route](/configuration/dns/rule_action/#route), jedoch ohne das Feld `action`.
+
+Diese Option direkt auf einen String zu setzen, entspricht dem Setzen von `server` dieser Optionen.
+
+| Ausgehende Verbindungen/Endpunkte | Betroffene Domains      |
+|--------------------|--------------------------|
+| `direct`           | Domain in der Anfrage    | 
+| andere             | Domain in der Serveradresse, Domain der ECH-Konfigurationsabfrage |
+
+#### network_strategy
+
+<Callout type="info">
+
+Nur in grafischen Clients unter Android und auf Apple-Plattformen mit aktiviertem `auto_detect_interface` unterstützt.
+
+</Callout>
+
+Strategie zur Auswahl von Netzwerkschnittstellen.
+
+Verfügbare Werte:
+
+- `default` (Standard): Verbindet nacheinander mit dem Standardnetzwerk oder den in `network_type` angegebenen Netzwerken.
+- `hybrid`: Verbindet gleichzeitig mit allen Netzwerken oder den in `network_type` angegebenen Netzwerken.
+- `fallback`: Verbindet gleichzeitig mit dem Standardnetzwerk oder den in `network_type` angegebenen bevorzugten Netzwerken und versucht Ausweichnetzwerke, wenn diese nicht verfügbar sind oder eine Zeitüberschreitung auftritt.
+
+Wenn bei fallback die bevorzugten Schnittstellen fehlschlagen oder eine Zeitüberschreitung auftritt,
+wird ein 15-sekündiger schneller Ausweichzustand aktiviert (gleichzeitige Verbindung mit allen bevorzugten und Ausweichnetzwerken),
+der sofort verlassen wird, sobald sich die bevorzugten Netzwerke erholen.
+
+Nicht kombinierbar mit `bind_interface`, `inet4_bind_address` und `inet6_bind_address`.
+
+#### network_type
+
+<Callout type="info">
+
+Nur in grafischen Clients unter Android und auf Apple-Plattformen mit aktiviertem `auto_detect_interface` unterstützt.
+
+</Callout>
+
+Netzwerktypen für die Netzwerkstrategie `default` oder `hybrid` bzw.
+bevorzugte Netzwerktypen für die Netzwerkstrategie `fallback`.
+
+Verfügbare Werte: `wifi`, `cellular`, `ethernet`, `other`.
+
+Standardmäßig wird das Standardnetzwerk des Geräts verwendet.
+
+#### fallback_network_type
+
+<Callout type="info">
+
+Nur in grafischen Clients unter Android und auf Apple-Plattformen mit aktiviertem `auto_detect_interface` unterstützt.
+
+</Callout>
+
+Ausweich-Netzwerktypen bei der Netzwerkstrategie `fallback`, wenn die bevorzugten Netzwerke nicht verfügbar sind oder eine Zeitüberschreitung auftritt.
+
+Standardmäßig werden alle Netzwerke außer den bevorzugten verwendet.
+
+#### fallback_delay
+
+<Callout type="info">
+
+Nur in grafischen Clients unter Android und auf Apple-Plattformen mit aktiviertem `auto_detect_interface` unterstützt.
+
+</Callout>
+
+Wartezeit, bevor eine RFC-6555-Fast-Fallback-Verbindung gestartet wird.
+
+Bei `domain_strategy` ist dies die Zeit, die auf eine erfolgreiche Verbindung gewartet wird, bevor angenommen wird,
+dass IPv4/IPv6 falsch konfiguriert ist, und auf den anderen Adresstyp ausgewichen wird.
+
+Bei `network_strategy` ist dies die Zeit, die auf eine erfolgreiche Verbindung gewartet wird, bevor auf andere
+Schnittstellen ausgewichen wird.
+
+Wirkt nur, wenn `domain_strategy` oder `network_strategy` gesetzt ist.
+
+Standardmäßig wird `300ms` verwendet.
+
+#### domain_strategy
+
+<Callout type="error" title="Veraltet seit sing-box 1.12.0">
+
+`domain_strategy` ist veraltet und wird in sing-box 1.14.0 entfernt; siehe [Migration](/migration/#migrate-outbound-domain-strategy-option-to-domain-resolver).
+
+</Callout>
+
+Verfügbare Werte: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Ist dies gesetzt, wird der angeforderte Domainname vor dem Verbindungsaufbau in eine IP aufgelöst.
+
+| Ausgehende Verbindung | Betroffene Domains       |
+|----------|--------------------------|
+| `direct` | Domain in der Anfrage    |
+| andere   | Domain in der Serveradresse |

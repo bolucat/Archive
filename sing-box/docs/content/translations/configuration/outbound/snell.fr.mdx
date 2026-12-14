@@ -1,0 +1,127 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Depuis sing-box 1.14.0" />
+
+### Structure
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 4,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "obfs_mode": "",
+  "obfs_host": "",
+
+  ... // Champs de connexion
+}
+```
+
+### Structure de la version 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 6,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "mode": "",
+
+  ... // Champs de connexion
+}
+```
+
+### Champs [#fields]
+
+#### server
+
+**Obligatoire**
+
+L’adresse du serveur.
+
+#### server_port
+
+**Obligatoire**
+
+Le port du serveur.
+
+#### version
+
+**Obligatoire**
+
+Version du protocole Snell : `4` ou `6`.
+
+La version `4` prend en charge l’obfuscation HTTP (`obfs_mode` / `obfs_host`) ; la version `6`
+la remplace par la mise en forme du trafic (`mode`) et nécessite une `psk` de 12 à 255
+octets.
+
+<Callout type="info">
+
+Comme nous ne prenons volontairement pas en charge le mode proxy QUIC de Snell v5, le protocole filaire v5
+est en pratique identique à v4 ; aucun serveur v4 ni client v5 distinct n’est donc fourni.
+
+</Callout>
+
+#### psk
+
+**Obligatoire**
+
+La clé prépartagée.
+
+#### userkey
+
+La clé utilisateur, utilisée pour s’authentifier auprès d’un serveur multi-utilisateur.
+
+#### reuse
+
+Active la réutilisation des connexions (commande `CONNECT` de Snell v2).
+
+#### network
+
+Réseau activé
+
+`tcp` ou `udp`.
+
+Les deux sont activés par défaut.
+
+#### obfs_mode
+
+**Version 4 uniquement**
+
+Mode d’obfuscation HTTP : `none` ou `http`.
+
+`none` est utilisé par défaut.
+
+#### obfs_host
+
+**Version 4 uniquement**
+
+L’en-tête HTTP `Host` envoyé lorsque `obfs_mode` vaut `http`.
+
+`bing.com` est utilisé par défaut.
+
+#### mode
+
+**Version 6 uniquement**
+
+Mode de mise en forme du trafic : `default`, `unshaped` ou `unsafe-raw`.
+
+`default` est utilisé par défaut.
+
+### Champs de connexion [#dial-fields]
+
+Voir [Champs de connexion](/configuration/shared/dial/) pour plus de détails.

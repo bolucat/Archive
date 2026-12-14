@@ -1,0 +1,100 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+### Štruktúra [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-in",
+
+  "private_key": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "name": "",
+      "public_key": ""
+    }
+  ],
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Polia vytáčania
+}
+```
+
+### Polia [#fields]
+
+#### private_key
+
+**Povinné**
+
+Súkromný kľúč.
+
+Vygenerujte pomocou `sing-box generate tailcat-keypair`.
+
+#### pre_shared_key
+
+Vopred zdieľaný kľúč.
+
+#### users
+
+Používatelia Tailcat.
+
+Ak je prázdne, klienti sa neoverujú.
+
+Ak chcete používať server DERP s overovaním klientov, nastavte `verify_client_inbound` alebo `verify_client_key` v
+[službe DERP](/configuration/service/derp/#verify_client_inbound); klienti potom musia používať pevné
+súkromné kľúče.
+
+#### users.public_key
+
+**Povinné**
+
+Verejný kľúč klienta.
+
+#### derp_map_url
+
+URL [mapy DERP](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap).
+
+Predvolene sa používa `https://tailcat.dev/derpmap.json`.
+
+#### derp_region
+
+ID regiónu DERP v mape DERP.
+
+Koliduje s `derp_servers`.
+
+#### derp_servers
+
+Vlastné servery DERP vo formáte [DERPNode](https://pkg.go.dev/tailscale.com/tailcfg#DERPNode) s
+názvami polí v snake_case.
+
+Koliduje s `derp_map_url` a `derp_region`.
+
+Nastavenie hodnoty poľa na reťazec `__HOST__` je ekvivalentné nasledujúcej konfigurácii:
+
+```json
+{ "host": __HOST__ }
+```
+
+#### http_client
+
+Klient HTTP používaný na stiahnutie mapy DERP.
+
+Podrobnosti sú uvedené v časti [Klient HTTP](/configuration/shared/http-client/).
+
+### Polia vytáčania [#dial-fields]
+
+<Callout type="info">
+
+Polia vytáčania v prichádzajúcich spojeniach Tailcat určujú iba spôsob pripájania k serverom DERP a so skutočnými spojeniami nemajú nič spoločné.
+
+</Callout>
+
+Podrobnosti sú uvedené v časti [Polia vytáčania](/configuration/shared/dial/).

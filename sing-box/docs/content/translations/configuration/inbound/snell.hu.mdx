@@ -1,0 +1,95 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+### Szerkezet [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // Listen-mezők
+
+  "version": 5,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "obfs_mode": ""
+}
+```
+
+### 6-os verzió szerkezete [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // Listen-mezők
+
+  "version": 6,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "mode": ""
+}
+```
+
+### Listen-mezők [#listen-fields]
+
+Részletekért lásd: [Listen-mezők](/configuration/shared/listen/).
+
+### Mezők [#fields]
+
+#### version
+
+**Kötelező**
+
+A Snell protokoll verziója: `5` vagy `6`.
+
+Az `5`-ös verzió támogatja a HTTP obfuszkációt (`obfs_mode`); a `6`-os verzió ezt forgalomformázással (`mode`) váltja fel, és 12–255 bájtos `psk` kulcsot követel meg.
+
+<Callout type="info">
+
+Mivel szándékosan nem támogatjuk a Snell v5 QUIC proxymódját, a v5 hálózati protokoll gyakorlatilag megegyezik a v4-gyel, ezért nincs külön v4 szerver vagy v5 kliens.
+
+</Callout>
+
+#### psk
+
+**Kötelező**
+
+Az előre megosztott kulcs (pre-shared key).
+
+#### users
+
+Snell felhasználók.
+
+Ha be van állítva, a szerver többfelhasználós módban fut: minden bejegyzés egy `name` (opcionális, a naplókban használatos) és egy `userkey` (a felhasználó kulcsa) mezővel rendelkezik.
+
+#### obfs_mode
+
+**Csak 5-ös verzió**
+
+HTTP obfuszkációs mód: `none` vagy `http`.
+
+Alapértelmezés szerint `none`.
+
+#### mode
+
+**Csak 6-os verzió**
+
+Forgalomformázási mód: `default`, `unshaped` vagy `unsafe-raw`.
+
+Alapértelmezés szerint `default`.

@@ -1,0 +1,60 @@
+---
+title: ShadowTLS
+---
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "tls": {},
+
+  ... // Dial alanları
+}
+```
+
+### Alanlar [#fields]
+
+#### server
+
+**Zorunlu**
+
+Sunucu adresi.
+
+#### server_port
+
+**Zorunlu**
+
+Sunucu bağlantı noktası.
+
+#### version
+
+ShadowTLS protokol sürümü.
+
+| Değer            | Protokol Sürümü                                                                         |
+|------------------|-----------------------------------------------------------------------------------------|
+| `1` (varsayılan) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2`              | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3`              | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+Parolayı ayarlar.
+
+Yalnızca ShadowTLS v2/v3 protokolünde kullanılabilir.
+
+#### tls
+
+**Zorunlu**
+
+TLS yapılandırması; [TLS](/configuration/shared/tls/#outbound) bölümüne bakın.
+
+### Dial alanları [#dial-fields]
+
+Ayrıntılar için [Dial alanları](/configuration/shared/dial/) bölümüne bakın.

@@ -1,0 +1,63 @@
+---
+title: ใบรับรอง
+---
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.13.0">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### โครงสร้าง
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+คุณสามารถละแท็กอาร์เรย์ JSON [] ได้เมื่อมีเนื้อหาเพียงรายการเดียว
+
+</Callout>
+
+### ฟิลด์
+
+#### store
+
+รายการใบรับรอง CA แบบ X509 ที่เชื่อถือได้เริ่มต้น
+
+| ประเภท | คำอธิบาย |
+|--------------------|----------------------------------------------------------------------------------------------------------------|
+| `system` (ค่าเริ่มต้น) | ใบรับรอง CA ที่เชื่อถือได้ของระบบ |
+| `mozilla`          | [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates) โดยลบใบรับรอง CA ของจีนออก |
+| `chrome`           | [Chrome Root Store](https://g.co/chrome/root-policy) โดยลบใบรับรอง CA ของจีนออก |
+| `none`             | รายการว่าง |
+
+#### certificate
+
+อาร์เรย์บรรทัดใบรับรองที่จะเชื่อถือ ในรูปแบบ PEM
+
+#### certificate_path
+
+<Callout type="info">
+
+จะโหลดใหม่โดยอัตโนมัติหากไฟล์ถูกแก้ไข
+
+</Callout>
+
+พาธของใบรับรองที่จะเชื่อถือ ในรูปแบบ PEM
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+จะโหลดใหม่โดยอัตโนมัติหากไฟล์ถูกแก้ไข
+
+</Callout>
+
+พาธไดเรกทอรีสำหรับค้นหาใบรับรองที่จะเชื่อถือ ในรูปแบบ PEM

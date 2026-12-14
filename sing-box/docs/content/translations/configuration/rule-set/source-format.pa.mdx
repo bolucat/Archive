@@ -1,0 +1,60 @@
+---
+title: ਸਰੋਤ ਫ਼ਾਰਮੈਟ
+---
+
+<Callout type="info" title="sing-box 1.14.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+➕ ਵਰਜਨ `5`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+➕ ਵਰਜਨ `4`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+➕ ਵਰਜਨ `3`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+➕ ਵਰਜਨ `2`
+
+</Callout>
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### ਕੰਪਾਈਲ ਕਰੋ [#compile]
+
+ਸਰੋਤ ਨੂੰ ਬਾਈਨਰੀ ਨਿਯਮ ਸੈੱਟ ਵਿੱਚ ਕੰਪਾਈਲ ਕਰਨ ਲਈ `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json` ਵਰਤੋ।
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### version
+
+**ਲੋੜੀਂਦਾ**
+
+ਨਿਯਮ ਸੈੱਟ ਦਾ ਵਰਜਨ।
+
+* 1: sing-box 1.8.0: ਸ਼ੁਰੂਆਤੀ ਨਿਯਮ ਸੈੱਟ ਵਰਜਨ।
+* 2: sing-box 1.10.0: ਬਾਈਨਰੀ ਨਿਯਮ ਸੈੱਟਾਂ ਵਿੱਚ `domain_suffix` ਨਿਯਮਾਂ ਦੀ ਮੈਮੋਰੀ ਵਰਤੋਂ ਨੂੰ ਅਨੁਕੂਲਿਤ ਕੀਤਾ ਗਿਆ।
+* 3: sing-box 1.11.0: `network_type`, `network_is_expensive` ਅਤੇ `network_is_constrained` ਨਿਯਮ ਆਈਟਮਾਂ ਸ਼ਾਮਲ ਕੀਤੀਆਂ ਗਈਆਂ।
+* 4: sing-box 1.13.0: `network_interface_address` ਅਤੇ `default_interface_address` ਨਿਯਮ ਆਈਟਮਾਂ ਸ਼ਾਮਲ ਕੀਤੀਆਂ ਗਈਆਂ।
+* 5: sing-box 1.14.0: `package_name_regex` ਨਿਯਮ ਆਈਟਮ ਸ਼ਾਮਲ ਕੀਤੀ ਗਈ।
+
+#### rules
+
+**ਲੋੜੀਂਦਾ**
+
+[ਹੈੱਡਲੈੱਸ ਨਿਯਮ](/configuration/rule-set/headless-rule/) ਦੀ ਸੂਚੀ।

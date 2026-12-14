@@ -1,0 +1,181 @@
+---
+title: Набір правил
+---
+
+<Callout type="info" title="Зміни в sing-box 1.14.0">
+
+- ➕ [http_client](#http_client)
+- ⏳ [download_detour](#download_detour)
+- ⚠️ [tag](#tag)
+- ➕ [initial_path](#initial_path)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.10.0">
+
+➕ `type: inline`
+
+</Callout>
+
+### Структура [#structure]
+
+<Tabs items={["Вбудований", "Локальний файл", "Віддалений файл"]}>
+<Tab value="Вбудований">
+
+```json
+{
+  "type": "inline", // необов’язково
+  "tag": "",
+  "rules": []
+}
+```
+
+</Tab>
+<Tab value="Локальний файл">
+
+```json
+{
+  "type": "local",
+  "tag": "", // або []
+  "format": "source", // або binary
+  "path": ""
+}
+```
+
+</Tab>
+<Tab value="Віддалений файл">
+
+<Callout type="info">
+
+Віддалений набір правил кешується, якщо увімкнено `experimental.cache_file.enabled`.
+
+</Callout>
+
+```json
+{
+  "type": "remote",
+  "tag": "", // або []
+  "format": "source", // або binary
+  "url": "",
+  "initial_path": "",
+  "http_client": "", // або {}
+  "update_interval": "",
+
+  // Застаріло
+
+  "download_detour": ""
+}
+```
+
+</Tab>
+</Tabs>
+
+### Поля [#fields]
+
+#### type
+
+**Обов’язково**
+
+Тип набору правил: `local` або `remote`.
+
+#### tag
+
+**Обов’язково**
+
+Тег набору правил.
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0">
+
+`tag` також приймає список тегів, щоб одразу визначити кілька наборів правил зі спільними іншими параметрами.
+
+Заповнювач `{tag}` у `path`, `url` або `initial_path` замінюється кожним тегом
+і є обовʼязковим, якщо задано кілька тегів.
+
+Кілька тегів конфліктують із `type: inline`.
+
+</Callout>
+
+### Поля вбудованого набору [#inline-fields]
+
+#### rules
+
+**Обов’язково**
+
+Список [автономних правил](/configuration/rule-set/headless-rule/).
+
+### Поля локального або віддаленого набору [#local-or-remote-fields]
+
+#### format
+
+**Обов’язково**
+
+Формат файлу набору правил: `source` або `binary`.
+
+Необовʼязково, якщо `path` або `url` має розширення `json` або `srs`.
+
+### Поля локального набору [#local-fields]
+
+#### path
+
+**Обов’язково**
+
+<Callout type="info">
+
+Автоматично перезавантажується в разі змінення файлу.
+
+</Callout>
+
+Шлях до файлу набору правил.
+
+### Поля віддаленого набору [#remote-fields]
+
+#### url
+
+**Обов’язково**
+
+URL для завантаження набору правил.
+
+#### initial_path
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Шлях до файлу з початковим вмістом набору правил.
+
+Використовується під час запуску, якщо кешований набір правил недоступний.
+
+#### http_client
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+HTTP-клієнт для завантаження набору правил.
+
+Докладніше див. у розділі [Поля HTTP-клієнта](/configuration/shared/http-client/).
+
+Якщо не задано, використовується стандартний HTTP-клієнт: вказаний у
+[`default_http_client`](/configuration/route/#default_http_client) або перший запис
+`http_clients` верхнього рівня, якщо `default_http_client` порожній.
+
+<Callout type="error" title="Неявне стандартне значення застаріло в sing-box 1.14.0">
+
+Якщо не налаштовано ні `http_clients`, ні `default_http_client`, використовується неявний HTTP-клієнт,
+що підключається через стандартне вихідне. Це неявне стандартне значення
+застаріло в sing-box 1.14.0 і буде видалене в sing-box 1.16.0; натомість визначте
+`http_clients`.
+
+</Callout>
+
+#### update_interval
+
+Інтервал оновлення набору правил.
+
+Якщо не задано, використовується `1d`.
+
+#### download_detour
+
+<Callout type="error" title="Застаріло в sing-box 1.14.0">
+
+`download_detour` застарів у sing-box 1.14.0 і буде видалений у sing-box 1.16.0, натомість використовуйте `http_client`.
+
+</Callout>
+
+Тег вихідного для завантаження набору правил.

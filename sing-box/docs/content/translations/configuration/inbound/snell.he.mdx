@@ -1,0 +1,98 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // שדות האזנה
+
+  "version": 5,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "obfs_mode": ""
+}
+```
+
+### מבנה גרסה 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // שדות האזנה
+
+  "version": 6,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "mode": ""
+}
+```
+
+### שדות האזנה [#listen-fields]
+
+לפרטים ראו [שדות האזנה](/configuration/shared/listen/).
+
+### שדות [#fields]
+
+#### version
+
+**חובה**
+
+גרסת פרוטוקול Snell, אחד מהערכים `5`, ‏`6`.
+
+גרסה `5` תומכת בערפול HTTP ‏(`obfs_mode`); גרסה `6` מחליפה אותו
+בעיצוב תעבורה (`mode`) ודורשת `psk` באורך של 12 עד 255 בתים.
+
+<Callout type="info">
+
+מכיוון שבכוונה איננו תומכים במצב ה-Proxy של QUIC ב-Snell v5, פרוטוקול התקשורת של v5
+זהה בפועל ל-v4, ולכן לא מסופקים שרת v4 או לקוח v5 נפרדים.
+
+</Callout>
+
+#### psk
+
+**חובה**
+
+המפתח המשותף מראש.
+
+#### users
+
+משתמשי Snell.
+
+כאשר השדה מוגדר, השרת פועל במצב מרובה משתמשים: לכל רשומה יש `name` (אופציונלי, משמש
+ביומנים) ו-`userkey` (המפתח של המשתמש).
+
+#### obfs_mode
+
+**גרסה 5 בלבד**
+
+מצב ערפול HTTP, אחד מהערכים `none`, ‏`http`.
+
+כברירת מחדל נעשה שימוש ב-`none`.
+
+#### mode
+
+**גרסה 6 בלבד**
+
+מצב עיצוב התעבורה, אחד מהערכים `default`, ‏`unshaped`, ‏`unsafe-raw`.
+
+כברירת מחדל נעשה שימוש ב-`default`.

@@ -1,0 +1,34 @@
+---
+title: DHCP
+---
+
+### Struktūra [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+        "tag": "",
+
+        "interface": "",
+        
+        // Dial laukai
+      }
+    ]
+  }
+}
+```
+
+### Laukai [#fields]
+
+#### interface
+
+Sąsajos, kurioje klausomasi, pavadinimas.
+
+Jei nenurodyta, naudojama numatytoji sąsaja.
+
+### Dial laukai [#dial-fields]
+
+Išsamiau žr. [Dial laukai](/configuration/shared/dial/).

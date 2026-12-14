@@ -1,0 +1,63 @@
+---
+title: Introducere
+---
+
+sing-box folosește JSON pentru fișierele de configurare.
+
+### Structură [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {},
+  "dns": {},
+  "ntp": {},
+  "certificate": {},
+  "certificate_providers": [],
+  "http_clients": [],
+  "network_namespaces": [],
+  "endpoints": [],
+  "inbounds": [],
+  "outbounds": [],
+  "route": {},
+  "services": [],
+  "experimental": {}
+}
+```
+
+### Câmpuri [#fields]
+
+| Cheie | Format |
+|---|---|
+| `$schema` | [JSON Schema](/configuration/schema/) |
+| `log` | [Jurnal](/configuration/log/) |
+| `dns` | [DNS](/configuration/dns/) |
+| `ntp` | [NTP](/configuration/ntp/) |
+| `certificate` | [Certificat](/configuration/certificate/) |
+| `certificate_providers` | [Furnizor de certificate](/configuration/shared/certificate-provider/) |
+| `http_clients` | [Client HTTP](/configuration/shared/http-client/) |
+| `network_namespaces` | [Spațiu de nume de rețea](/configuration/network-namespace/) |
+| `endpoints` | [Punct final](/configuration/endpoint/) |
+| `inbounds` | [Intrare](/configuration/inbound/) |
+| `outbounds` | [Ieșire](/configuration/outbound/) |
+| `route` | [Rutare](/configuration/route/) |
+| `services` | [Serviciu](/configuration/service/) |
+| `experimental` | [Experimental](/configuration/experimental/) |
+
+### Verificare [#check]
+
+```bash
+sing-box check
+```
+
+### Formatare [#format]
+
+```bash
+sing-box format -w -c config.json -D config_directory
+```
+
+### Îmbinare [#merge]
+
+```bash
+sing-box merge output.json -c config.json -D config_directory
+```

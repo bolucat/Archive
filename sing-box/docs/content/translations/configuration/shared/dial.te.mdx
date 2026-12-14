@@ -1,0 +1,288 @@
+---
+title: డయల్ ఫీల్డ్‌లు
+---
+
+<Callout type="info" title="sing-box 1.14.0 లో మార్పులు">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 లో మార్పులు">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 లో మార్పులు">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 లో మార్పులు">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // లేదా {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // వాడుకలో లేదు
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+కంటెంట్ కేవలం ఒకే అంశంగా ఉన్నప్పుడు JSON Array [] ట్యాగ్‌ను వదిలివేయవచ్చు
+
+</Callout>
+
+### ఫీల్డ్‌లు [#fields]
+
+#### detour
+
+అప్‌స్ట్రీమ్ అవుట్‌బౌండ్ ట్యాగ్.
+
+ప్రారంభించబడితే, ఇతర ఫీల్డ్‌లన్నీ విస్మరించబడతాయి.
+
+#### bind_interface
+
+బైండ్ చేయవలసిన నెట్‌వర్క్ ఇంటర్‌ఫేస్.
+
+#### inet4_bind_address
+
+బైండ్ చేయవలసిన IPv4 చిరునామా.
+
+#### inet6_bind_address
+
+బైండ్ చేయవలసిన IPv6 చిరునామా.
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+Linux లో మాత్రమే మద్దతు ఉంది.
+
+</Callout>
+
+సోర్స్ చిరునామాకు బైండ్ చేసేటప్పుడు పోర్ట్‌ను రిజర్వ్ చేయవద్దు.
+
+పూర్తి 4-టపుల్ (సోర్స్ IP, సోర్స్ పోర్ట్, గమ్యస్థాన IP, గమ్యస్థాన పోర్ట్) ప్రత్యేకంగా ఉన్నంత వరకు బహుళ కనెక్షన్‌ల కోసం అదే సోర్స్ పోర్ట్‌ను తిరిగి ఉపయోగించడానికి ఇది అనుమతిస్తుంది.
+
+#### routing_mark
+
+<Callout type="info">
+
+Linux లో మాత్రమే మద్దతు ఉంది.
+
+</Callout>
+
+netfilter రూటింగ్ మార్క్‌ను సెట్ చేయండి.
+
+పూర్ణాంకాలు (ఉదా. `1234`) మరియు స్ట్రింగ్ హెక్సాడెసిమల్స్ (ఉదా. `"0x1234"`) మద్దతు ఇస్తాయి.
+
+#### reuse_addr
+
+లిజనర్ చిరునామాను తిరిగి ఉపయోగించండి.
+
+#### netns
+
+<Callout type="info">
+
+Linux లో మాత్రమే మద్దతు ఉంది.
+
+</Callout>
+
+నెట్‌వర్క్ నేమ్‌స్పేస్, పేరు లేదా మార్గాన్ని సెట్ చేయండి.
+
+sing-box 1.14.0 నుండి, [నెట్‌వర్క్ నేమ్‌స్పేస్](/configuration/network-namespace/) ట్యాగ్‌ను కూడా ఉపయోగించవచ్చు.
+`unshare` నెట్‌వర్క్ నేమ్‌స్పేస్‌ను సూచించడాన్ని నివారించాలి.
+
+#### connect_timeout
+
+కనెక్ట్ టైమ్‌అవుట్, గోలాంగ్ Duration ఫార్మాట్‌లో.
+
+డ్యూరేషన్ స్ట్రింగ్ అనేది దశాంశ సంఖ్యల క్రమం (ఐచ్ఛికంగా గుర్తుతో), ప్రతి ఒక్కటి ఐచ్ఛిక భిన్నం మరియు యూనిట్ ప్రత్యయంతో ఉంటుంది, ఉదాహరణకు "300ms", "-1.5h" లేదా "2h45m".
+చెల్లుబాటు అయ్యే సమయ యూనిట్లు "ns", "us" (లేదా "µs"), "ms", "s", "m", "h".
+
+#### tcp_fast_open
+
+TCP Fast Open ను ప్రారంభించండి.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Go 1.21 అవసరం.
+
+</Callout>
+
+TCP Multi Path ను ప్రారంభించండి.
+
+#### disable_tcp_keep_alive
+
+TCP కీప్ అలైవ్‌ను నిలిపివేయండి.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+డిఫాల్ట్ విలువ `10m` నుండి `5m` కు మార్చబడింది.
+
+</Callout>
+
+TCP కీప్ అలైవ్ ప్రారంభ వ్యవధి.
+
+డిఫాల్ట్‌గా `5m` ఉపయోగించబడుతుంది.
+
+#### tcp_keep_alive_interval
+
+TCP కీప్ అలైవ్ వ్యవధి.
+
+డిఫాల్ట్‌గా `75s` ఉపయోగించబడుతుంది.
+
+#### udp_fragment
+
+UDP ఫ్రాగ్మెంటేషన్‌ను ప్రారంభించండి.
+
+#### domain_resolver
+
+<Callout type="warn">
+
+`outbound` DNS నియమ అంశాలు నిలిపివేయబడ్డాయి మరియు sing-box 1.14.0 లో తొలగించబడతాయి, కాబట్టి sing-box 1.14.0 నుండి సర్వర్ చిరునామాలో డొమైన్ పేరును ఉపయోగించే అవుట్‌బౌండ్/ఎండ్‌పాయింట్‌లకు ఈ అంశం అవసరం అవుతుంది.
+
+</Callout>
+
+<Callout type="info">
+
+ఒకే ఒక DNS సర్వర్ కాన్ఫిగర్ చేయబడినప్పుడు `domain_resolver` లేదా `route.default_domain_resolver` ఐచ్ఛికం.
+
+</Callout>
+
+డొమైన్ పేర్లను రిజాల్వ్ చేయడానికి ఉపయోగించే డొమైన్ రిజాల్వర్‌ను సెట్ చేయండి.
+
+ఈ ఎంపిక `action` ఫీల్డ్ లేకుండా [route DNS నియమ చర్య](/configuration/dns/rule_action/#route) ఫార్మాట్‌నే ఉపయోగిస్తుంది.
+
+ఈ ఎంపికను నేరుగా స్ట్రింగ్‌గా సెట్ చేయడం ఈ ఎంపిక యొక్క `server` ను సెట్ చేయడానికి సమానం.
+
+| అవుట్‌బౌండ్/ఎండ్‌పాయింట్‌లు | ప్రభావితమయ్యే డొమైన్‌లు |
+|---|---|
+| `direct` | అభ్యర్థనలోని డొమైన్ |
+| ఇతరవి | సర్వర్ చిరునామాలోని డొమైన్, ECH కాన్ఫిగ్ క్వెరీ డొమైన్ |
+
+#### network_strategy
+
+<Callout type="info">
+
+`auto_detect_interface` ప్రారంభించబడిన Android మరియు Apple ప్లాట్‌ఫారమ్‌లలోని గ్రాఫికల్ క్లయింట్‌లలో మాత్రమే మద్దతు ఇస్తుంది.
+
+</Callout>
+
+నెట్‌వర్క్ ఇంటర్‌ఫేస్‌లను ఎంచుకోవడానికి వ్యూహం.
+
+అందుబాటులో ఉన్న విలువలు:
+
+- `default` (డిఫాల్ట్): డిఫాల్ట్ నెట్‌వర్క్ లేదా `network_type` లో పేర్కొన్న నెట్‌వర్క్‌లకు వరుసగా కనెక్ట్ అవ్వండి.
+- `hybrid`: అన్ని నెట్‌వర్క్‌లకు లేదా `network_type` లో పేర్కొన్న నెట్‌వర్క్‌లకు ఏకకాలంలో కనెక్ట్ అవ్వండి.
+- `fallback`: డిఫాల్ట్ నెట్‌వర్క్ లేదా `network_type` లో పేర్కొన్న ప్రాధాన్య నెట్‌వర్క్‌లకు ఏకకాలంలో కనెక్ట్ అవ్వండి, మరియు అందుబాటులో లేనప్పుడు లేదా టైమ్‌అవుట్ అయినప్పుడు ఫాల్‌బ్యాక్ నెట్‌వర్క్‌లను ప్రయత్నించండి.
+
+ఫాల్‌బ్యాక్ కోసం, ప్రాధాన్య ఇంటర్‌ఫేస్‌లు విఫలమైనప్పుడు లేదా టైమ్‌అవుట్ అయినప్పుడు, ఇది 15s ఫాస్ట్ ఫాల్‌బ్యాక్ స్థితిలోకి ప్రవేశిస్తుంది (అన్ని ప్రాధాన్య మరియు ఫాల్‌బ్యాక్ నెట్‌వర్క్‌లకు ఏకకాలంలో కనెక్ట్ అవుతుంది), మరియు ప్రాధాన్య నెట్‌వర్క్‌లు పునరుద్ధరించబడితే వెంటనే నిష్క్రమిస్తుంది.
+
+`bind_interface`, `inet4_bind_address` మరియు `inet6_bind_address` తో విభేదిస్తుంది.
+
+#### network_type
+
+<Callout type="info">
+
+`auto_detect_interface` ప్రారంభించబడిన Android మరియు Apple ప్లాట్‌ఫారమ్‌లలోని గ్రాఫికల్ క్లయింట్‌లలో మాత్రమే మద్దతు ఇస్తుంది.
+
+</Callout>
+
+`default` లేదా `hybrid` నెట్‌వర్క్ వ్యూహాన్ని ఉపయోగిస్తున్నప్పుడు ఉపయోగించాల్సిన నెట్‌వర్క్ రకాలు లేదా `fallback` నెట్‌వర్క్ వ్యూహాన్ని ఉపయోగిస్తున్నప్పుడు ఉపయోగించాల్సిన ప్రాధాన్య నెట్‌వర్క్ రకాలు.
+
+అందుబాటులో ఉన్న విలువలు: `wifi`, `cellular`, `ethernet`, `other`.
+
+డిఫాల్ట్‌గా పరికరం యొక్క డిఫాల్ట్ నెట్‌వర్క్ ఉపయోగించబడుతుంది.
+
+#### fallback_network_type
+
+<Callout type="info">
+
+`auto_detect_interface` ప్రారంభించబడిన Android మరియు Apple ప్లాట్‌ఫారమ్‌లలోని గ్రాఫికల్ క్లయింట్‌లలో మాత్రమే మద్దతు ఇస్తుంది.
+
+</Callout>
+
+`fallback` నెట్‌వర్క్ వ్యూహాన్ని ఉపయోగిస్తున్నప్పుడు ప్రాధాన్య నెట్‌వర్క్‌లు అందుబాటులో లేనప్పుడు లేదా టైమ్‌అవుట్ అయినప్పుడు ఉపయోగించే ఫాల్‌బ్యాక్ నెట్‌వర్క్ రకాలు.
+
+డిఫాల్ట్‌గా ప్రాధాన్యమైనవి కాకుండా మిగతా అన్ని నెట్‌వర్క్‌లు ఉపయోగించబడతాయి.
+
+#### fallback_delay
+
+<Callout type="info">
+
+`auto_detect_interface` ప్రారంభించబడిన Android మరియు Apple ప్లాట్‌ఫారమ్‌లలోని గ్రాఫికల్ క్లయింట్‌లలో మాత్రమే మద్దతు ఇస్తుంది.
+
+</Callout>
+
+RFC 6555 ఫాస్ట్ ఫాల్‌బ్యాక్ కనెక్షన్‌ను ప్రారంభించే ముందు వేచి ఉండాల్సిన సమయం.
+
+`domain_strategy` కోసం, IPv4/IPv6 తప్పుగా కాన్ఫిగర్ చేయబడిందని భావించి ఇతర రకాల చిరునామాలకు ఫాల్‌బ్యాక్ అయ్యే ముందు కనెక్షన్ విజయవంతం కావడానికి వేచి ఉండాల్సిన సమయం.
+
+`network_strategy` కోసం, ఇతర ఇంటర్‌ఫేస్‌లకు ఫాల్‌బ్యాక్ అయ్యే ముందు కనెక్షన్ విజయవంతం కావడానికి వేచి ఉండాల్సిన సమయం.
+
+`domain_strategy` లేదా `network_strategy` సెట్ చేయబడినప్పుడు మాత్రమే ప్రభావం చూపుతుంది.
+
+డిఫాల్ట్‌గా `300ms` ఉపయోగించబడుతుంది.
+
+#### domain_strategy
+
+<Callout type="error" title="sing-box 1.12.0 లో నిలిపివేయబడింది">
+
+`domain_strategy` నిలిపివేయబడింది మరియు sing-box 1.14.0 లో తొలగించబడుతుంది, [మైగ్రేషన్](/migration/#migrate-outbound-domain-strategy-option-to-domain-resolver) చూడండి.
+
+</Callout>
+
+అందుబాటులో ఉన్న విలువలు: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+సెట్ చేయబడితే, కనెక్ట్ అయ్యే ముందు అభ్యర్థించిన డొమైన్ పేరు IP గా రిజాల్వ్ చేయబడుతుంది.
+
+| అవుట్‌బౌండ్ | ప్రభావితమయ్యే డొమైన్‌లు |
+|---|---|
+| `direct` | అభ్యర్థనలోని డొమైన్ |
+| ఇతరవి | సర్వర్ చిరునామాలోని డొమైన్ |

@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+Hysteria Realm הוא שירות מפגש (rendezvous) לחציית NAT עבור Hysteria2.
+
+שרתי Hysteria2 מאחורי NAT נרשמים ב-realm דרך שדה ה-inbound [`realm`](/configuration/inbound/hysteria2/#realm), ולקוחות מתחברים אליהם דרך ה-realm באמצעות שדה ה-outbound [`realm`](/configuration/outbound/hysteria2/#realm).
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // שדות האזנה
+
+  "tls": {},
+
+  ... // שדות HTTP2
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### שדות האזנה [#listen-fields]
+
+לפרטים ראו [שדות האזנה](/configuration/shared/listen/).
+
+### שדות HTTP2 [#http2-fields]
+
+לפרטים ראו [שדות HTTP2](/configuration/shared/http2/).
+
+### שדות [#fields]
+
+#### tls
+
+תצורת TLS, ראו [TLS](/configuration/shared/tls/#inbound).
+
+כאשר מוגדר, ה-realm מגיש HTTP/2 מעל TLS; אחרת מוגש HTTP/1.1 רגיל.
+
+#### users
+
+**חובה**
+
+משתמשים מורשים.
+
+#### users.name
+
+**חובה**
+
+שם המשתמש, המשמש ביומנים וכמפתח מכסה (quota).
+
+#### users.token
+
+**חובה**
+
+אסימון Bearer המוצג על ידי inbounds ו-outbounds של Hysteria2 באמצעות `Authorization: Bearer <token>`.
+
+#### users.max_realms
+
+המספר המרבי של משבצות realm שמשתמש זה רשאי להחזיק במקביל.

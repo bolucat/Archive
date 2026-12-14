@@ -1,0 +1,52 @@
+---
+title: Mixed
+---
+
+Połączenie przychodzące `mixed` to serwer socks4, socks4a, socks5 i http.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "mixed",
+  "tag": "mixed-in",
+
+  ... // Pola nasłuchiwania
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "set_system_proxy": false
+}
+```
+
+### Pola nasłuchiwania [#listen-fields]
+
+Szczegóły w sekcji [Pola nasłuchiwania](/configuration/shared/listen/).
+
+### Pola [#fields]
+
+#### users
+
+Użytkownicy SOCKS i HTTP.
+
+Jeśli puste, uwierzytelnianie nie jest wymagane.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Obsługiwane tylko w systemach Linux, Android, Windows i macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+Aby działało na Androidzie i platformach Apple bez uprawnień, użyj zamiast tego tun.platform.http_proxy.
+
+</Callout>
+
+Automatycznie ustawia konfigurację proxy systemowego przy uruchomieniu i usuwa ją przy zatrzymaniu.

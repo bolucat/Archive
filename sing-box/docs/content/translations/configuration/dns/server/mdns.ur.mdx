@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+### ساخت [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // ڈائل فیلڈز
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+`*.local.` اور IPv4/IPv6 لنک لوکل ریورس زونز کو [مقامی](/configuration/dns/server/local/) سرور کے ذریعے بھی حل کیا جاتا ہے۔
+
+</Callout>
+
+### فیلڈز [#fields]
+
+#### interface
+
+ان نیٹ ورک انٹرفیس ناموں کی فہرست جن پر mDNS کیوریز بھیجنی ہیں۔
+
+خالی ہونے پر وہ تمام انٹرفیس استعمال ہوتے ہیں جو فعال، ملٹی کاسٹ کے قابل اور نان لوپ بیک ہوں۔
+
+### ڈائل فیلڈز [#dial-fields]
+
+تفصیلات کے لیے [ڈائل فیلڈز](/configuration/shared/dial/) دیکھیں۔

@@ -1,0 +1,216 @@
+---
+title: ਪੁਰਾਣੀਆਂ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਦੀ ਸੂਚੀ
+---
+
+## 1.15.0
+
+#### TUN `stack` ਵਿਕਲਪ [#tun-stack-option]
+
+TUN `stack` ਵਿਕਲਪ ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ sing-box 1.17.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ।
+
+1.15.0 ਤੋਂ, sing-tun ਆਪਣਾ TCP/IP ਸਟੈਕ ਵਰਤਦਾ ਹੈ, ਜਿਸ ਵਿੱਚ ਸਿਖਰ ਪ੍ਰਦਰਸ਼ਨ, ਊਰਜਾ ਕੁਸ਼ਲਤਾ ਅਤੇ ਮੈਮੋਰੀ ਵਰਤੋਂ ਵਿੱਚ
+ਪਿਛਲੇ ਸਾਰੇ ਲਾਗੂਕਰਨਾਂ ਨਾਲੋਂ ਵੱਡੇ ਸੁਧਾਰ ਹਨ।
+ਇਸ ਨੂੰ ਵਰਤਣ ਲਈ `stack` ਵਿਕਲਪ ਹਟਾਓ, [ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-tun-stack) ਦੇਖੋ।
+
+`with_gvisor` [ਬਿਲਡ ਟੈਗ](/installation/build-from-source/#build-tags) ਹੁਣ ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਸ਼ਾਮਲ ਨਹੀਂ ਹੈ;
+ਇਸ ਤੋਂ ਬਿਨਾਂ `gvisor` ਜਾਂ `mixed` ਸੰਰਚਿਤ ਕਰਨ ਨਾਲ ਬੰਦ ਹੋਣ ਦੀ ਚੇਤਾਵਨੀ ਆਉਂਦੀ ਹੈ ਅਤੇ sing-tun ਦੇ ਆਪਣੇ TCP/IP ਸਟੈਕ 'ਤੇ ਫ਼ਾਲਬੈਕ ਹੁੰਦਾ ਹੈ।
+
+#### ਰੂਟ ਨਿਯਮ ਐਕਸ਼ਨਾਂ ਵਿੱਚ ਸੰਖਿਆਤਮਕ `fallback_delay` [#numeric-fallback_delay-in-route-rule-actions]
+
+ਰੂਟ ਨਿਯਮ ਐਕਸ਼ਨਾਂ ਵਿੱਚ ਸੰਖਿਆਤਮਕ `fallback_delay` ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ,
+ਇਸ ਦੀ ਬਜਾਏ ਮਿਆਦ ਸਟ੍ਰਿੰਗ (ਜਿਵੇਂ `"300ms"`) ਵਰਤੋ।
+
+ਪੁਰਾਣਾ ਫ਼ਾਰਮੈਟ sing-box 1.17.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ।
+
+## 1.14.10
+
+#### CCM ਅਤੇ OCM ਸੇਵਾਵਾਂ
+
+CCM ਅਤੇ OCM ਸੇਵਾਵਾਂ ਨੂੰ sing-box 1.14.10 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਗਿਆ ਸੀ।
+
+ਇਸ ਵਰਤੋਂ ਦਾ ਕੋਈ ਮੁੱਲ ਨਹੀਂ ਹੈ; ਇਸ ਦੀ ਬਜਾਏ ADE ਵਰਤੋ। ਦੋਵੇਂ ਸੇਵਾਵਾਂ ਲੰਬੇ ਸਮੇਂ ਤੋਂ ਸਹੀ ਢੰਗ ਨਾਲ ਕੰਮ ਕਰਨ ਵਿੱਚ ਅਸਮਰੱਥ ਰਹੀਆਂ ਹਨ ਅਤੇ ਇਹਨਾਂ ਵਿੱਚ ਜੋਖ਼ਮ ਹਨ।
+
+## 1.14.0
+
+#### ਪੁਰਾਣਾ `download_detour` ਰਿਮੋਟ ਨਿਯਮ ਸੈੱਟ ਵਿਕਲਪ [#legacy-download_detour-remote-rule-set-option]
+
+ਪੁਰਾਣਾ `download_detour` ਰਿਮੋਟ ਨਿਯਮ ਸੈੱਟ ਵਿਕਲਪ ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ,
+ਇਸ ਦੀ ਬਜਾਏ `http_client` ਵਰਤੋ।
+
+ਪੁਰਾਣਾ ਫ਼ੀਲਡ sing-box 1.16.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ।
+
+#### ਅਸਪਸ਼ਟ ਡਿਫ਼ੌਲਟ HTTP ਕਲਾਇੰਟ [#implicit-default-http-client]
+
+ਰਿਮੋਟ ਨਿਯਮ ਸੈੱਟਾਂ ਲਈ ਡਿਫ਼ੌਲਟ ਆਊਟਬਾਊਂਡ ਵਰਤਣ ਵਾਲਾ ਅਸਪਸ਼ਟ ਡਿਫ਼ੌਲਟ HTTP ਕਲਾਇੰਟ ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ।
+`http_clients` ਅਤੇ `route.default_http_client` ਨੂੰ ਸਪਸ਼ਟ ਤੌਰ 'ਤੇ ਸੰਰਚਿਤ ਕਰੋ।
+
+ਪੁਰਾਣਾ ਵਿਵਹਾਰ sing-box 1.16.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ।
+
+#### TLS ਵਿੱਚ ਇਨਲਾਈਨ ACME ਵਿਕਲਪ [#inline-acme-options-in-tls]
+
+ਇਨਲਾਈਨ ACME ਵਿਕਲਪ (`tls.acme`) ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤੇ ਗਏ ਹਨ
+ਅਤੇ ਇਹਨਾਂ ਨੂੰ ACME ਸਰਟੀਫ਼ਿਕੇਟ ਪ੍ਰਦਾਤਾ ਨਾਲ ਬਦਲਿਆ ਜਾ ਸਕਦਾ ਹੈ,
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-inline-acme-to-certificate-provider) ਦੇਖੋ।
+
+ਪੁਰਾਣੇ ਫ਼ੀਲਡ sing-box 1.16.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤੇ ਜਾਣਗੇ।
+
+#### ਪੁਰਾਣਾ `strategy` DNS ਨਿਯਮ ਐਕਸ਼ਨ ਵਿਕਲਪ [#legacy-strategy-dns-rule-action-option]
+
+ਪੁਰਾਣਾ `strategy` DNS ਨਿਯਮ ਐਕਸ਼ਨ ਵਿਕਲਪ ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ।
+
+ਪੁਰਾਣੇ ਫ਼ੀਲਡ sing-box 1.16.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤੇ ਜਾਣਗੇ।
+
+#### ਪੁਰਾਣੀ `rule_set_ip_cidr_accept_empty` DNS ਨਿਯਮ ਆਈਟਮ [#legacy-rule_set_ip_cidr_accept_empty-dns-rule-item]
+
+ਪੁਰਾਣੀ `rule_set_ip_cidr_accept_empty` DNS ਨਿਯਮ ਆਈਟਮ ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤੀ ਗਈ ਹੈ,
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-address-filter-fields-to-response-matching) ਦੇਖੋ।
+
+ਪੁਰਾਣੇ ਫ਼ੀਲਡ sing-box 1.16.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤੇ ਜਾਣਗੇ।
+
+#### `independent_cache` DNS ਵਿਕਲਪ [#independent_cache-dns-option]
+
+`independent_cache` DNS ਵਿਕਲਪ ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ,
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-independent-dns-cache) ਦੇਖੋ।
+
+ਪੁਰਾਣੇ ਫ਼ੀਲਡ sing-box 1.16.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤੇ ਜਾਣਗੇ।
+
+#### `store_rdrc` ਕੈਸ਼ ਫ਼ਾਈਲ ਵਿਕਲਪ [#store_rdrc-cache-file-option]
+
+`store_rdrc` ਕੈਸ਼ ਫ਼ਾਈਲ ਵਿਕਲਪ ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ,
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-store_rdrc) ਦੇਖੋ।
+
+ਪੁਰਾਣੇ ਫ਼ੀਲਡ sing-box 1.16.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤੇ ਜਾਣਗੇ।
+
+#### DNS ਨਿਯਮਾਂ ਵਿੱਚ ਪੁਰਾਣੇ ਪਤਾ ਫ਼ਿਲਟਰ ਫ਼ੀਲਡ [#legacy-address-filter-fields-in-dns-rules]
+
+DNS ਨਿਯਮਾਂ ਵਿੱਚ ਪੁਰਾਣੇ ਪਤਾ ਫ਼ਿਲਟਰ ਫ਼ੀਲਡ (`match_response` ਤੋਂ ਬਿਨਾਂ `ip_cidr`, `ip_is_private`)
+ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤੇ ਗਏ ਹਨ,
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-address-filter-fields-to-response-matching) ਦੇਖੋ।
+
+ਪੁਰਾਣਾ ਵਿਵਹਾਰ sing-box 1.16.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ।
+
+## 1.12.0
+
+#### ਪੁਰਾਣੇ DNS ਸਰਵਰ ਫ਼ਾਰਮੈਟ [#legacy-dns-server-formats]
+
+DNS ਸਰਵਰਾਂ ਨੂੰ ਰੀਫ਼ੈਕਟਰ ਕੀਤਾ ਗਿਆ ਹੈ,
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-to-new-dns-server-formats) ਦੇਖੋ।
+
+ਪੁਰਾਣੇ ਫ਼ਾਰਮੈਟ sing-box 1.14.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤੇ ਗਏ ਸਨ।
+
+#### `outbound` DNS ਨਿਯਮ ਆਈਟਮ [#outbound-dns-rule-item]
+
+ਪੁਰਾਣੇ `outbound` DNS ਨਿਯਮ ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤੇ ਗਏ ਹਨ
+ਅਤੇ ਇਹਨਾਂ ਨੂੰ ਡਾਇਲ ਫ਼ੀਲਡਾਂ ਨਾਲ ਬਦਲਿਆ ਜਾ ਸਕਦਾ ਹੈ,
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver) ਦੇਖੋ।
+
+#### ਪੁਰਾਣੇ ECH ਫ਼ੀਲਡ [#legacy-ech-fields]
+
+sing-box 1.12.0 ਵਿੱਚ ECH ਸਮਰਥਨ ਨੂੰ stdlib ਵਰਤਣ ਲਈ ਮਾਈਗ੍ਰੇਟ ਕੀਤਾ ਗਿਆ ਹੈ,
+ਜੋ PQ ਹਸਤਾਖਰ ਸਕੀਮਾਂ ਦੇ ਸਮਰਥਨ ਨਾਲ ਨਹੀਂ ਆਉਂਦਾ,
+ਇਸ ਲਈ `pq_signature_schemes_enabled` ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ ਹੁਣ ਕੰਮ ਨਹੀਂ ਕਰਦਾ।
+
+ਨਾਲ ਹੀ, `dynamic_record_sizing_disabled` ਦਾ ECH ਨਾਲ ਕੋਈ ਲੈਣਾ-ਦੇਣਾ ਨਹੀਂ ਹੈ,
+ਗ਼ਲਤੀ ਨਾਲ ਸ਼ਾਮਲ ਕੀਤਾ ਗਿਆ ਸੀ, ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ ਹੁਣ ਕੰਮ ਨਹੀਂ ਕਰਦਾ।
+
+ਇਹ ਫ਼ੀਲਡ sing-box 1.13.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤੇ ਗਏ ਸਨ।
+
+## 1.11.0
+
+#### ਪੁਰਾਣੇ ਖ਼ਾਸ ਆਊਟਬਾਊਂਡ [#legacy-special-outbounds]
+
+ਪੁਰਾਣੇ ਖ਼ਾਸ ਆਊਟਬਾਊਂਡ (`block` / `dns`) ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤੇ ਗਏ ਹਨ
+ਅਤੇ ਇਹਨਾਂ ਨੂੰ ਨਿਯਮ ਐਕਸ਼ਨਾਂ ਨਾਲ ਬਦਲਿਆ ਜਾ ਸਕਦਾ ਹੈ,
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-legacy-special-outbounds-to-rule-actions) ਦੇਖੋ।
+
+ਪੁਰਾਣੇ ਫ਼ੀਲਡ sing-box 1.13.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤੇ ਗਏ ਸਨ।
+
+#### ਪੁਰਾਣੇ ਇਨਬਾਊਂਡ ਫ਼ੀਲਡ [#legacy-inbound-fields]
+
+ਪੁਰਾਣੇ ਇਨਬਾਊਂਡ ਫ਼ੀਲਡ (`inbound.<sniff/domain_strategy/...>`) ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤੇ ਗਏ ਹਨ
+ਅਤੇ ਇਹਨਾਂ ਨੂੰ ਨਿਯਮ ਐਕਸ਼ਨਾਂ ਨਾਲ ਬਦਲਿਆ ਜਾ ਸਕਦਾ ਹੈ,
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-legacy-inbound-fields-to-rule-actions) ਦੇਖੋ।
+
+ਪੁਰਾਣੇ ਫ਼ੀਲਡ sing-box 1.13.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤੇ ਗਏ ਸਨ।
+
+#### ਡਾਇਰੈਕਟ ਆਊਟਬਾਊਂਡ ਵਿੱਚ ਮੰਜ਼ਿਲ ਓਵਰਰਾਈਡ ਫ਼ੀਲਡ [#destination-override-fields-in-direct-outbound]
+
+ਡਾਇਰੈਕਟ ਆਊਟਬਾਊਂਡ ਵਿੱਚ ਮੰਜ਼ਿਲ ਓਵਰਰਾਈਡ ਫ਼ੀਲਡ (`override_address` / `override_port`) ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤੇ ਗਏ ਹਨ
+ਅਤੇ ਇਹਨਾਂ ਨੂੰ ਨਿਯਮ ਐਕਸ਼ਨਾਂ ਨਾਲ ਬਦਲਿਆ ਜਾ ਸਕਦਾ ਹੈ,
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-destination-override-fields-to-route-options) ਦੇਖੋ।
+
+ਪੁਰਾਣੇ ਫ਼ੀਲਡ sing-box 1.13.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤੇ ਗਏ ਸਨ।
+
+#### WireGuard ਆਊਟਬਾਊਂਡ [#wireguard-outbound]
+
+WireGuard ਆਊਟਬਾਊਂਡ ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ ਇਸ ਨੂੰ ਐਂਡਪੁਆਇੰਟ ਨਾਲ ਬਦਲਿਆ ਜਾ ਸਕਦਾ ਹੈ,
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-wireguard-outbound-to-endpoint) ਦੇਖੋ।
+
+ਪੁਰਾਣਾ ਆਊਟਬਾਊਂਡ sing-box 1.13.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਗਿਆ ਸੀ।
+
+#### TUN ਵਿੱਚ GSO ਵਿਕਲਪ [#gso-option-in-tun]
+
+ਪਾਰਦਰਸ਼ੀ ਪ੍ਰੌਕਸੀ ਸਥਿਤੀਆਂ ਲਈ GSO ਦੇ ਕੋਈ ਫ਼ਾਇਦੇ ਨਹੀਂ ਹਨ, ਇਹ ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ ਹੁਣ TUN ਵਿੱਚ ਕੰਮ ਨਹੀਂ ਕਰਦਾ।
+
+ਪੁਰਾਣੇ ਫ਼ੀਲਡ sing-box 1.13.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤੇ ਗਏ ਸਨ।
+
+## 1.10.0
+
+#### TUN ਪਤਾ ਫ਼ੀਲਡ ਮਿਲਾ ਦਿੱਤੇ ਗਏ ਹਨ [#tun-address-fields-are-merged]
+
+`inet4_address` ਅਤੇ `inet6_address` ਨੂੰ `address` ਵਿੱਚ ਮਿਲਾ ਦਿੱਤਾ ਗਿਆ ਹੈ,
+`inet4_route_address` ਅਤੇ `inet6_route_address` ਨੂੰ `route_address` ਵਿੱਚ ਮਿਲਾ ਦਿੱਤਾ ਗਿਆ ਹੈ,
+`inet4_route_exclude_address` ਅਤੇ `inet6_route_exclude_address` ਨੂੰ `route_exclude_address` ਵਿੱਚ ਮਿਲਾ ਦਿੱਤਾ ਗਿਆ ਹੈ।
+
+ਪੁਰਾਣੇ ਫ਼ੀਲਡ sing-box 1.12.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤੇ ਗਏ ਸਨ।
+
+#### ਮੇਲ ਸਰੋਤ ਨਿਯਮ ਆਈਟਮਾਂ ਦੇ ਨਾਮ ਬਦਲੇ ਗਏ ਹਨ [#match-source-rule-items-are-renamed]
+
+`rule_set_ipcidr_match_source` ਰੂਟ ਅਤੇ DNS ਨਿਯਮ ਆਈਟਮਾਂ ਦਾ ਨਾਮ ਬਦਲ ਕੇ
+`rule_set_ip_cidr_match_source` ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ ਅਤੇ sing-box 1.11.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਗਿਆ ਸੀ।
+
+#### go1.18 ਅਤੇ go1.19 ਲਈ ਸਮਰਥਨ ਬੰਦ [#drop-support-for-go118-and-go119]
+
+ਰੱਖ-ਰਖਾਅ ਦੀਆਂ ਮੁਸ਼ਕਲਾਂ ਕਾਰਨ, sing-box 1.10.0 ਨੂੰ ਕੰਪਾਈਲ ਕਰਨ ਲਈ ਘੱਟੋ-ਘੱਟ Go 1.20 ਲੋੜੀਂਦਾ ਹੈ।
+
+## 1.8.0
+
+#### Clash API ਵਿੱਚ ਕੈਸ਼ ਫ਼ਾਈਲ ਅਤੇ ਸੰਬੰਧਿਤ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ [#cache-file-and-related-features-in-clash-api]
+
+Clash API ਵਿੱਚ `cache_file` ਅਤੇ ਸੰਬੰਧਿਤ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਨੂੰ ਸੁਤੰਤਰ `cache_file` ਵਿਕਲਪਾਂ ਵਿੱਚ ਮਾਈਗ੍ਰੇਟ ਕੀਤਾ ਗਿਆ ਹੈ,
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-cache-file-from-clash-api-to-independent-options) ਦੇਖੋ।
+
+#### GeoIP
+
+GeoIP ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ sing-box 1.12.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਗਿਆ ਸੀ।
+
+IP ਵਰਗੀਕਰਨ ਡੇਟਾਬੇਸ ਵਜੋਂ maxmind GeoIP ਰਾਸ਼ਟਰੀ ਡੇਟਾਬੇਸ,
+ਟਰੈਫ਼ਿਕ ਬਾਈਪਾਸਿੰਗ ਲਈ ਪੂਰੀ ਤਰ੍ਹਾਂ ਢੁਕਵਾਂ ਨਹੀਂ ਹੈ,
+ਅਤੇ ਸਾਰੇ ਮੌਜੂਦਾ ਲਾਗੂਕਰਨ ਉੱਚ ਮੈਮੋਰੀ ਵਰਤੋਂ ਅਤੇ ਔਖੇ ਪ੍ਰਬੰਧਨ ਤੋਂ ਪੀੜਤ ਹਨ।
+
+sing-box 1.8.0 [ਨਿਯਮ ਸੈੱਟ](/configuration/rule-set/) ਪੇਸ਼ ਕਰਦਾ ਹੈ, ਜੋ GeoIP ਦੀ ਪੂਰੀ ਤਰ੍ਹਾਂ ਥਾਂ ਲੈ ਸਕਦਾ ਹੈ,
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-geoip-to-rule-sets) ਦੇਖੋ।
+
+#### Geosite
+
+Geosite ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ sing-box 1.12.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਗਿਆ ਸੀ।
+
+ਸ਼ੁਰੂਆਤੀ ਟਰੈਫ਼ਿਕ ਬਾਈਪਾਸਿੰਗ ਹੱਲ ਵਜੋਂ V2Ray ਵੱਲੋਂ ਸੰਭਾਲਿਆ ਗਿਆ `domain-list-community` ਪ੍ਰੋਜੈਕਟ Geosite,
+ਰੱਖ-ਰਖਾਅ ਦੀ ਘਾਟ, ਗ਼ਲਤ ਨਿਯਮਾਂ ਅਤੇ ਔਖੇ ਪ੍ਰਬੰਧਨ ਸਮੇਤ ਕਈ ਸਮੱਸਿਆਵਾਂ ਤੋਂ ਪੀੜਤ ਹੈ।
+
+sing-box 1.8.0 [ਨਿਯਮ ਸੈੱਟ](/configuration/rule-set/) ਪੇਸ਼ ਕਰਦਾ ਹੈ, ਜੋ Geosite ਦੀ ਪੂਰੀ ਤਰ੍ਹਾਂ ਥਾਂ ਲੈ ਸਕਦਾ ਹੈ,
+[ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-geosite-to-rule-sets) ਦੇਖੋ।
+
+## 1.6.0
+
+ਹੇਠ ਲਿਖੀਆਂ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਨੂੰ 1.5.0 ਵਿੱਚ ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਜਾਵੇਗਾ ਅਤੇ 1.6.0 ਵਿੱਚ ਪੂਰੀ ਤਰ੍ਹਾਂ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ।
+
+#### ShadowsocksR
+
+ShadowsocksR ਸਮਰਥਨ ਕਦੇ ਵੀ ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਸਮਰੱਥ ਨਹੀਂ ਰਿਹਾ; ਕਿਉਂਕਿ ਗ਼ੈਰ-ਕਾਨੂੰਨੀ ਉਦਯੋਗ ਵਿੱਚ ਸਭ ਤੋਂ ਵੱਧ ਵਰਤੇ ਜਾਣ ਵਾਲੇ ਪ੍ਰੌਕਸੀ ਵਿਕਰੀ ਪੈਨਲ ਨੇ
+ਇਸ ਪ੍ਰੋਟੋਕੋਲ ਦੀ ਵਰਤੋਂ ਬੰਦ ਕਰ ਦਿੱਤੀ ਹੈ, ਇਸ ਲਈ ਇਸ ਦਾ ਰੱਖ-ਰਖਾਅ ਜਾਰੀ ਰੱਖਣ ਦਾ ਕੋਈ ਮਤਲਬ ਨਹੀਂ ਹੈ।
+
+#### ਪ੍ਰੌਕਸੀ ਪ੍ਰੋਟੋਕੋਲ [#proxy-protocol]
+
+ਪ੍ਰੌਕਸੀ ਪ੍ਰੋਟੋਕੋਲ Pull Request ਰਾਹੀਂ ਸ਼ਾਮਲ ਕੀਤਾ ਗਿਆ ਸੀ, ਇਸ ਵਿੱਚ ਸਮੱਸਿਆਵਾਂ ਹਨ, ਇਹ ਸਿਰਫ਼ nginx ਵਰਗੇ HTTP ਮਲਟੀਪਲੈਕਸਰਾਂ ਦੇ ਬੈਕਐਂਡ ਵੱਲੋਂ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ,
+ਇਹ ਦਖ਼ਲਅੰਦਾਜ਼ੀ ਵਾਲਾ ਹੈ ਅਤੇ ਪ੍ਰੌਕਸੀ ਉਦੇਸ਼ਾਂ ਲਈ ਅਰਥਹੀਣ ਹੈ।

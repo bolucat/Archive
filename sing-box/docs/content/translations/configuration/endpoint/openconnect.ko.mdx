@@ -1,0 +1,654 @@
+---
+title: OpenConnect 클라이언트
+---
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+<Callout type="info" title="sing-box 1.15.0의 변경 사항">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+**클라이언트 전용**
+
+## 구조
+
+```json
+{
+  "type": "openconnect",
+  "tag": "oc-client",
+
+  "system": false,
+  "name": "",
+
+  ... // UDP NAT 필드
+
+  "server": "vpn.example.com",
+  "flavor": "anyconnect",
+  "username": "",
+  "password": "",
+  "auth_group": "",
+  "cookie": "",
+  "token": {
+    "mode": "",
+    "secret": "",
+    "secret_path": "",
+    "pin": "",
+    "password": "",
+    "device_id": "",
+    "counter": 0
+  },
+  "reported_os": "",
+  "user_agent": "",
+  "version": "",
+  "local_hostname": "",
+  "mobile": {
+    "platform_version": "",
+    "device_type": "",
+    "device_unique_id": ""
+  },
+  "csd": {
+    "wrapper_path": ""
+  },
+  "hip": {
+    "wrapper_path": ""
+  },
+  "tncc": {
+    "wrapper_path": "",
+    "device_id": "",
+    "user_agent": "",
+    "machine_identification_enabled": false,
+    "certificates": [
+      {
+        "certificate": [],
+        "certificate_path": ""
+      }
+    ]
+  },
+  "fortinet_host_check": {
+    "hostcheck": "",
+    "check_virtual_desktop": ""
+  },
+  "no_udp": false,
+  "dtls_local_port": 0,
+  "compression_disabled": false,
+  "compression_mode": "",
+  "ipv6_disabled": false,
+  "http_keepalive_disabled": false,
+  "xml_post_disabled": false,
+  "external_auth_disabled": false,
+  "password_authentication_disabled": false,
+  "tcp_keep_alive_enabled": false,
+  "pfs": false,
+  "mtu": 0,
+  "base_mtu": 0,
+  "dpd_interval": "",
+  "reconnect_timeout": "",
+  "trojan_interval": "",
+  "queue_length": 0,
+  "allow_insecure_crypto": false,
+  "tls": {
+    "insecure": false,
+    "server_name": "",
+    "peer_fingerprint": [],
+    "system_trust_disabled": false,
+    "certificate_authority": [],
+    "certificate_authority_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": "",
+    "client_key_password": "",
+    "mca_certificate": [],
+    "mca_certificate_path": "",
+    "mca_key": [],
+    "mca_key_path": "",
+    "mca_key_password": ""
+  },
+  "form_entries": [
+    {
+      "form_id": "",
+      "submission_key": "",
+      "name": "",
+      "value": "",
+      "promote": false
+    }
+  ],
+  "on_demand": false,
+
+  ... // 다이얼 필드
+}
+```
+
+<Callout type="info">
+
+내용이 하나뿐인 경우 JSON 배열 []을 생략할 수 있습니다.
+
+</Callout>
+
+## 필드
+
+### system
+
+시스템 인터페이스를 사용합니다.
+
+권한이 필요하며 기존 시스템 인터페이스와 충돌하지 않아야 합니다.
+
+비활성화하면 sing-box는 내부 네트워크 스택을 사용합니다.
+
+### name
+
+시스템 인터페이스의 사용자 지정 인터페이스 이름입니다.
+
+기본적으로 자동 생성된 `oc` 인터페이스 이름이 사용됩니다.
+
+### server
+
+**필수**
+
+OpenConnect VPN 서버의 HTTPS URL입니다.
+
+생략하면 `https://` 스킴이 추가됩니다. URL의 사용자 정보, 쿼리 및 프래그먼트는 지원되지 않습니다.
+
+### flavor
+
+OpenConnect 프로토콜 플레이버로, `anyconnect`, `gp`, `fortinet`, `f5`, `pulse`, `nc` 중 하나입니다.
+
+기본값은 `anyconnect`입니다.
+
+### username
+
+일치하는 인증 양식 필드를 채우는 데 사용되는 사용자 이름입니다.
+
+### password
+
+일치하는 인증 양식 필드를 채우는 데 사용되는 암호입니다.
+
+### auth_group
+
+선택한 플레이버가 지원하는 경우, 일치하는 그룹, 렐름, 도메인 또는 게이트웨이 선택 항목을 미리 선택하는 데 사용되는 인증 그룹입니다.
+
+### cookie
+
+자격 증명을 먼저 묻지 않고 연결하는 데 사용되는 기존 인증 세션입니다.
+
+허용되는 형식은 `flavor`에 따라 다릅니다.
+
+- `anyconnect`: `webvpn` 값, 또는 `webvpn`을 포함하는 세미콜론으로 구분된 쿠키 목록.
+- `gp`: GlobalProtect 인증에서 반환된 인증된 쿼리 문자열 전체.
+- `nc`: `DSID` 값, 또는 `DSID`를 포함하는 세미콜론으로 구분된 쿠키 목록.
+- `pulse`: Pulse 인증 쿠키의 원시 값.
+- `f5`: `MRHSession` 값, 또는 `MRHSession`과 선택적으로 `F5_ST`를 포함하는 세미콜론으로 구분된 쿠키 목록.
+- `fortinet`: `SVPNCOOKIE` 값, 또는 `SVPNCOOKIE`를 포함하는 세미콜론으로 구분된 쿠키 목록.
+
+서버가 제공된 세션을 거부하면 일반 인증을 시도합니다.
+
+### token
+
+일치하는 토큰 필드 또는 HTTP Bearer 인증에 자동으로 응답하기 위한 토큰 구성입니다.
+
+`token.secret` 또는 `token.secret_path` 중 하나가 필요합니다.
+
+### token.mode
+
+**필수**
+
+토큰 모드로, 다음 중 하나입니다.
+
+- `totp`: 시간 기반 일회용 암호.
+- `hotp`: HMAC 기반 일회용 암호.
+- `stoken`: RSA SecurID 소프트웨어 토큰.
+- `oidc`: HTTP Bearer 인증에 사용되는 OIDC 액세스 토큰.
+
+### token.secret
+
+소프트웨어 토큰 시크릿입니다.
+
+`totp` 및 `hotp`의 경우 Base32 시크릿, `base32:` 접두사가 붙은 시크릿 또는 일치하는 유형의 `otpauth://` URI를 사용할 수 있습니다.
+
+`stoken`의 경우 인코딩된 RSA SecurID CTF 토큰 내용입니다.
+
+`oidc`의 경우 액세스 토큰 값입니다.
+
+`token.secret_path`와 함께 사용할 수 없습니다.
+
+### token.secret_path
+
+소프트웨어 토큰 시크릿 또는 OIDC 액세스 토큰의 경로입니다.
+
+`token.secret`과 함께 사용할 수 없습니다.
+
+### token.pin
+
+`stoken` 모드에서 사용하는 RSA SecurID PIN입니다.
+
+### token.password
+
+`stoken` 모드에서 암호로 보호된 RSA SecurID 토큰을 복호화하기 위한 암호입니다.
+
+### token.device_id
+
+`stoken` 모드에서 기기에 바인딩된 RSA SecurID 토큰을 복호화하기 위한 기기 ID입니다.
+
+### token.counter
+
+`hotp` 모드의 초기 카운터입니다.
+
+0이면 `otpauth://` URI에 카운터가 있는 경우 그 값을 사용하고, 없으면 카운터가 0부터 시작합니다.
+
+### reported_os
+
+선택한 플레이버가 지원하는 경우 VPN 서버에 보고되는 운영 체제 식별 정보입니다.
+
+`anyconnect`, `gp`, `pulse`의 경우 지원되는 값은 `linux`, `linux-64`, `win`, `mac-intel`, `android`, `apple-ios`입니다.
+
+기본값은 시스템 플랫폼에 따라 선택됩니다. Windows에서는 `win`, macOS에서는 `mac-intel`, Android에서는 `android`, iOS에서는 `apple-ios`, 기타 64비트 또는 32비트 시스템에서는 `linux-64` 또는 `linux`입니다.
+
+### user_agent
+
+선택한 플레이버가 지원하는 경우 VPN 서버에 보고되는 사용자 에이전트입니다.
+
+기본값은 플레이버마다 다릅니다. AnyConnect, Network Connect, Pulse 및 F5는 `AnyConnect-compatible OpenConnect VPN Agent v9.21`, GlobalProtect는 `PAN GlobalProtect`, Fortinet은 `Mozilla/5.0 SV1`을 사용합니다.
+
+### version
+
+선택한 플레이버가 지원하는 경우 `user_agent`와 별도로 보고되는 클라이언트 버전입니다.
+
+기본값은 `v9.21`입니다.
+
+### local_hostname
+
+선택한 플레이버가 지원하는 경우 VPN 서버에 보고되는 로컬 호스트 이름입니다.
+
+기본적으로 시스템 호스트 이름이 사용되며, 이를 사용할 수 없으면 `localhost`가 사용됩니다.
+
+### mobile
+
+AnyConnect 모바일 클라이언트 식별 정보입니다. 구성하는 경우 세 필드 모두 필수입니다.
+
+### mobile.platform_version
+
+AnyConnect 서버에 보고되는 모바일 운영 체제 버전입니다.
+
+### mobile.device_type
+
+AnyConnect 서버에 보고되는 모바일 기기 모델 또는 유형입니다.
+
+### mobile.device_unique_id
+
+AnyConnect 서버에 보고되는 모바일 기기 식별자입니다.
+
+### csd
+
+AnyConnect CSD/호스트 스캔 규정 준수 옵션입니다.
+
+기본적으로 서버가 요청하면 내장 CSD 처리가 사용됩니다.
+
+### csd.wrapper_path
+
+외부 AnyConnect CSD 래퍼 실행 파일의 경로입니다.
+
+비어 있으면 내장 CSD 처리가 사용됩니다.
+
+### hip
+
+GlobalProtect HIP 검사 및 보고 옵션입니다.
+
+기본적으로 서버가 요청하면 내장 HIP 보고가 사용됩니다.
+
+### hip.wrapper_path
+
+외부 GlobalProtect HIP 보고 래퍼 실행 파일의 경로입니다.
+
+비어 있으면 내장 HIP 보고가 사용됩니다.
+
+### tncc
+
+Network Connect TNCC 규정 준수 옵션입니다.
+
+기본적으로 서버가 요청하면 내장 TNCC 처리가 사용됩니다.
+
+### tncc.wrapper_path
+
+외부 Network Connect TNCC 래퍼 실행 파일의 경로입니다.
+
+비어 있으면 내장 TNCC 처리가 사용됩니다.
+
+`tncc.device_id`, `tncc.user_agent`, `tncc.machine_identification_enabled` 및 `tncc.certificates`와 함께 사용할 수 없습니다.
+
+### tncc.device_id
+
+내장 TNCC 핸들러가 보고하는 기기 ID입니다.
+
+`tncc.wrapper_path`와 함께 사용할 수 없습니다.
+
+### tncc.user_agent
+
+내장 TNCC 핸들러가 사용하는 사용자 에이전트입니다.
+
+기본값은 `Neoteris HC Http`입니다.
+
+`tncc.wrapper_path`와 함께 사용할 수 없습니다.
+
+### tncc.machine_identification_enabled
+
+플랫폼, 호스트 이름 및 감지된 MAC 주소를 포함한 내장 TNCC 기기 식별을 활성화합니다.
+
+`tncc.wrapper_path`와 함께 사용할 수 없습니다.
+
+### tncc.certificates
+
+내장 TNCC 핸들러가 인증서 요청에 응답하는 데 사용하는 기기 인증서입니다.
+
+`tncc.machine_identification_enabled`가 필요합니다.
+
+`tncc.wrapper_path`와 함께 사용할 수 없습니다.
+
+### tncc.certificates.certificate
+
+PEM 형식의 TNCC 기기 인증서 내용입니다.
+
+`tncc.certificates.certificate_path`와 함께 사용할 수 없습니다.
+
+### tncc.certificates.certificate_path
+
+PEM 형식의 TNCC 기기 인증서 경로입니다.
+
+`tncc.certificates.certificate`와 함께 사용할 수 없습니다.
+
+### fortinet_host_check
+
+서버가 요청할 때 제출되는 Fortinet 호스트 검사 결과 재정의입니다.
+
+`fortinet_host_check.hostcheck`가 비어 있으면 비활성화됩니다.
+
+일부 Fortinet 서버는 인식된 FortiClient 사용자 에이전트에만 호스트 검사를 요청합니다. 서버 정책에서 필요한 경우 `user_agent`를 구성하십시오.
+
+### fortinet_host_check.hostcheck
+
+Fortinet 호스트 검사 결과 문자열입니다.
+
+일반적인 형식은 `<security-status>,<os-version>`이며, 예를 들어 `0100,10.0.19042`입니다. `security-status`는 `0` 또는 `1` 문자 4개로 구성되며, 순서대로 타사 방화벽, 타사 바이러스 백신, FortiClient 방화벽, FortiClient 바이러스 백신을 나타냅니다.
+
+### fortinet_host_check.check_virtual_desktop
+
+Fortinet 가상 데스크톱 검사 결과 문자열입니다.
+
+FortiClient는 일반적으로 콜론으로 구분된 MAC 주소를 `|`로 연결하여 보냅니다. 예: `74:78:27:4d:81:93|84:1b:77:3a:95:84`
+
+### no_udp
+
+DTLS 또는 ESP 보조 데이터 채널을 비활성화하고 TLS 데이터 채널만 사용합니다.
+
+### dtls_local_port
+
+직접 DTLS 또는 ESP 보조 데이터 채널에서 사용하는 로컬 UDP 포트입니다.
+
+기본적으로 자동으로 선택된 임시 포트가 사용됩니다.
+
+### compression_disabled
+
+AnyConnect 압축 협상을 비활성화합니다.
+
+기본적으로 서버가 지원하는 경우 CSTP 및 DTLS에 대해 스테이트리스 `oc-lz4` 및 `lzs` 압축이 협상됩니다.
+
+`compression_mode`를 `all`로 설정하는 것과 함께 사용할 수 없습니다.
+
+### compression_mode
+
+AnyConnect 압축 모드로, 다음 중 하나입니다.
+
+- `stateless`: 스테이트리스 `oc-lz4` 및 `lzs` 압축을 알립니다.
+- `all`: 추가로 CSTP에 대해 스테이트풀 `deflate` 압축을 알립니다.
+
+기본값은 `stateless`입니다.
+
+### ipv6_disabled
+
+IPv6 터널 구성의 요청 및 사용을 비활성화합니다.
+
+### http_keepalive_disabled
+
+인증 및 구성 요청 중 HTTP 연결 재사용을 비활성화합니다.
+
+### xml_post_disabled
+
+AnyConnect XML POST 인증을 비활성화하고 레거시 GET 흐름으로 인증을 시작합니다.
+
+### external_auth_disabled
+
+AnyConnect, GlobalProtect 및 Fortinet에서 SSO, SAML 등의 외부 브라우저 인증을 비활성화합니다.
+
+### password_authentication_disabled
+
+서버가 성공이 아닌 인증 양식을 반환하면 AnyConnect 인증을 중단합니다. OpenConnect의 `--no-passwd` 동작과 같습니다.
+
+### tcp_keep_alive_enabled
+
+VPN 서버에 대한 직접 연결에서 TCP keep alive를 활성화합니다.
+
+`tcp_keep_alive` 또는 `tcp_keep_alive_interval`을 설정해도 활성화됩니다. 두 기간을 모두 지정하지 않고 활성화하면 운영 체제 기본값이 사용됩니다.
+
+`disable_tcp_keep_alive`와 함께 사용할 수 없습니다.
+
+### pfs
+
+TLS 1.2 이하에서 순방향 보안(forward secrecy)을 제공하는 TLS 암호화 스위트를 요구합니다.
+
+### mtu
+
+선호하는 터널 MTU입니다.
+
+협상된 MTU는 이 값으로 제한됩니다.
+
+`576` 미만의 0이 아닌 값은 `576`으로 처리됩니다. 최댓값은 `65535`입니다.
+
+### base_mtu
+
+외부 IP, 전송 및 프로토콜 오버헤드를 제외한 AnyConnect, GlobalProtect, F5 및 Fortinet 터널 MTU를 계산하는 데 사용되는 기본 경로 MTU입니다.
+
+기본값은 `1406`입니다.
+
+이 플레이버들은 `1280` 미만의 값을 `1280`으로 처리합니다. 최댓값은 `65535`입니다.
+
+### dpd_interval
+
+Dead Peer Detection 간격을 재정의합니다.
+
+기본적으로 서버가 제공한 간격 또는 플레이버별 간격이 사용됩니다.
+
+`2s` 미만의 양수 값은 `2s`로 처리됩니다. 음수 값은 사용할 수 없습니다.
+
+### reconnect_timeout
+
+재연결 시도가 실패한 후 누적되는 최대 백오프 시간입니다.
+
+기본값은 `300s`입니다.
+
+음수 값은 사용할 수 없습니다.
+
+### trojan_interval
+
+GlobalProtect HIP 보고 또는 Network Connect TNCC 검사 간격을 재정의합니다.
+
+기본적으로 서버가 제공한 간격이 사용됩니다. 서버가 간격을 제공하지 않으면 GlobalProtect는 `1h`를 사용합니다.
+
+음수 값은 사용할 수 없습니다.
+
+### queue_length
+
+VPN 전송과 터널 인터페이스 사이의 인바운드 및 아웃바운드 패킷 큐 길이입니다.
+
+기본값은 `32`입니다.
+
+### allow_insecure_crypto
+
+레거시 VPN 서버에 필요한 취약한 TLS 및 DTLS 암호화 스위트와 TLS 1.0 호환성을 활성화합니다.
+
+기본적으로 비활성화되어 있습니다. 비활성화된 경우 1.2 미만의 TLS 버전은 거부됩니다.
+
+### tls
+
+OpenConnect TLS 구성입니다.
+
+### tls.insecure
+
+VPN 서버 인증서 및 호스트 이름 검증을 비활성화합니다.
+
+기본적으로 비활성화되어 있습니다. 가능하면 `tls.certificate_authority` 또는 `tls.peer_fingerprint`를 사용하십시오.
+
+### tls.server_name
+
+TLS SNI 및 인증서 호스트 이름 검증에 사용되는 서버 이름입니다.
+
+기본적으로 `server`의 호스트 이름이 사용됩니다.
+
+### tls.peer_fingerprint
+
+허용되는 서버 인증서 지문입니다. 단일 문자열 또는 목록을 지정할 수 있습니다.
+
+지원되는 형식:
+
+- 접두사가 없는 SHA-1 인증서 지문(OpenConnect `--servercert`와 호환).
+- `sha1:<hex>`: SHA-1 SPKI 지문.
+- `sha256:<hex>`: SHA-256 SPKI 지문.
+- `pin-sha256:<base64>`: Base64로 인코딩된 SHA-256 SPKI 핀.
+
+모든 형식에서 인코딩된 지문은 최소 4자 이상의 접두사로 축약할 수 있습니다. 구성된 경우 피어 인증서는 이 지문 중 하나와 일치해야 합니다. 일치하면 원래 신뢰되지 않는 인증서도 허용될 수 있습니다.
+
+### tls.system_trust_disabled
+
+시스템 CA 인증서 풀을 비활성화합니다.
+
+활성화한 경우 `tls.certificate_authority` 또는 `tls.peer_fingerprint`를 사용하여 신뢰를 설정하십시오.
+
+### tls.certificate_authority
+
+PEM 형식의 추가 신뢰 CA 인증서 내용입니다.
+
+인증서는 시스템 인증서 풀에 추가됩니다.
+
+`tls.certificate_authority_path`와 함께 사용할 수 없습니다.
+
+### tls.certificate_authority_path
+
+PEM 형식의 추가 신뢰 CA 인증서 경로입니다.
+
+인증서는 시스템 인증서 풀에 추가됩니다.
+
+`tls.certificate_authority`와 함께 사용할 수 없습니다.
+
+### tls.client_certificate
+
+PEM 형식의 클라이언트 인증서 체인 내용입니다.
+
+`tls.client_certificate_path`와 함께 사용할 수 없습니다.
+
+### tls.client_certificate_path
+
+PEM 형식의 클라이언트 인증서 체인 경로입니다.
+
+`tls.client_certificate`와 함께 사용할 수 없습니다.
+
+### tls.client_key
+
+PEM 형식의 클라이언트 개인 키 내용입니다.
+
+`tls.client_key_path`와 함께 사용할 수 없습니다.
+
+### tls.client_key_path
+
+PEM 형식의 클라이언트 개인 키 경로입니다.
+
+`tls.client_key`와 함께 사용할 수 없습니다.
+
+클라이언트 인증서와 키는 둘 다 설정하거나 둘 다 비워 두어야 합니다.
+
+### tls.client_key_password
+
+암호화된 클라이언트 개인 키의 암호입니다.
+
+### tls.mca_certificate
+
+PEM 형식의 AnyConnect 다중 인증서 인증(MCA) 인증서 체인 내용입니다.
+
+`tls.mca_certificate_path`와 함께 사용할 수 없습니다.
+
+### tls.mca_certificate_path
+
+PEM 형식의 AnyConnect 다중 인증서 인증(MCA) 인증서 체인 경로입니다.
+
+`tls.mca_certificate`와 함께 사용할 수 없습니다.
+
+### tls.mca_key
+
+PEM 형식의 AnyConnect 다중 인증서 인증(MCA) 개인 키 내용입니다.
+
+`tls.mca_key_path`와 함께 사용할 수 없습니다.
+
+### tls.mca_key_path
+
+PEM 형식의 AnyConnect 다중 인증서 인증(MCA) 개인 키 경로입니다.
+
+`tls.mca_key`와 함께 사용할 수 없습니다.
+
+MCA 인증서와 키는 둘 다 설정하거나 둘 다 비워 두어야 합니다.
+
+### tls.mca_key_password
+
+암호화된 MCA 개인 키의 암호입니다.
+
+### form_entries
+
+인증 양식 필드 재정의입니다.
+
+항목은 `submission_key`가 설정된 경우 이를 기준으로, 그렇지 않으면 `form_id`와 `name`의 조합으로 일치합니다. 나중에 일치하는 항목이 우선합니다.
+
+### form_entries.form_id
+
+`form_entries.submission_key`가 비어 있을 때 `form_entries.name`과 함께 사용되는 인증 양식 식별자입니다.
+
+### form_entries.submission_key
+
+인증 필드 제출 키입니다.
+
+`form_entries.submission_key`, 또는 `form_entries.form_id`와 `form_entries.name` 둘 다 중 하나가 필요합니다.
+
+### form_entries.name
+
+`form_entries.submission_key`가 비어 있을 때 `form_entries.form_id`와 함께 사용되는 인증 필드 이름입니다.
+
+### form_entries.value
+
+일치하는 인증 필드에 자동으로 제공되는 값입니다.
+
+`form_entries.promote`와 함께 사용할 수 없습니다.
+
+### form_entries.promote
+
+자동 값을 제공하는 대신 일치하는 인증 필드를 대화형으로 묻습니다.
+
+`form_entries.value`와 함께 사용할 수 없습니다.
+
+### on_demand
+
+<Callout type="info" title="sing-box 1.15.0부터" />
+
+필요할 때 엔드포인트의 연결 해제를 허용합니다.
+
+## UDP NAT 필드
+
+자세한 내용은 [UDP NAT 필드](/configuration/shared/udp-nat/)를 참조하십시오.
+
+## 다이얼 필드
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/)를 참조하십시오.
+
+## 대화형 인증
+
+sing-box 대시보드 또는 모든 sing-box GUI 클라이언트의 `도구` > `엔드포인트`에서 엔드포인트를 인증하고 관리하십시오.
+
+## DNS
+
+푸시된 DNS 설정을 사용하려면 [OpenConnect DNS 서버](/configuration/dns/server/openconnect/)를 구성하십시오.

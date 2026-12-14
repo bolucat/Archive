@@ -1,0 +1,97 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="sing-box 1.15.0 முதல்" />
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-in",
+
+  "private_key": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "name": "",
+      "public_key": ""
+    }
+  ],
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // டயல் புலங்கள்
+}
+```
+
+### புலங்கள் [#fields]
+
+#### private_key
+
+**அவசியம்**
+
+தனிப்பட்ட விசை.
+
+`sing-box generate tailcat-keypair` மூலம் உருவாக்கவும்.
+
+#### pre_shared_key
+
+முன்-பகிரப்பட்ட விசை.
+
+#### users
+
+Tailcat பயனர்கள்.
+
+காலியாக இருந்தால் கிளையன்ட்கள் சரிபார்க்கப்படாது.
+
+கிளையன்ட் சரிபார்ப்புடன் DERP சர்வரைப் பயன்படுத்த, [DERP சேவை](/configuration/service/derp/#verify_client_inbound) இல் `verify_client_inbound` அல்லது `verify_client_key` ஐ அமைக்கவும், மேலும் கிளையன்ட்கள் நிலையான தனிப்பட்ட விசைகளைப் பயன்படுத்த வேண்டும்.
+
+#### users.public_key
+
+**அவசியம்**
+
+கிளையன்ட் பொது விசை.
+
+#### derp_map_url
+
+[DERP map](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap) இன் URL.
+
+இயல்புநிலையாக `https://tailcat.dev/derpmap.json` பயன்படுத்தப்படும்.
+
+#### derp_region
+
+DERP map இல் உள்ள DERP பகுதி ஐடி.
+
+`derp_servers` உடன் முரண்படுகிறது.
+
+#### derp_servers
+
+snake_case புலப் பெயர்களுடன் [DERPNode](https://pkg.go.dev/tailscale.com/tailcfg#DERPNode) வடிவத்தில் தனிப்பயன் DERP சர்வர்கள்.
+
+`derp_map_url` மற்றும் `derp_region` உடன் முரண்படுகிறது.
+
+அணி மதிப்பை `__HOST__` என்ற சரமாக அமைப்பது பின்வருமாறு உள்ளமைப்பதற்குச் சமம்:
+
+```json
+{ "host": __HOST__ }
+```
+
+#### http_client
+
+DERP map ஐப் பெறப் பயன்படும் HTTP கிளையன்ட்.
+
+விவரங்களுக்கு [HTTP கிளையன்ட்](/configuration/shared/http-client/) ஐப் பார்க்கவும்.
+
+### டயல் புலங்கள் [#dial-fields]
+
+<Callout type="info">
+
+Tailcat உள்வரும் அமைப்புகளில் உள்ள டயல் புலங்கள் DERP சர்வர்களுடன் எவ்வாறு இணைகிறது என்பதை மட்டுமே கட்டுப்படுத்துகின்றன, மேலும் உண்மையான இணைப்புகளுடன் எந்தத் தொடர்பும் இல்லை.
+
+</Callout>
+
+விவரங்களுக்கு [டயல் புலங்கள்](/configuration/shared/dial/) ஐப் பார்க்கவும்.

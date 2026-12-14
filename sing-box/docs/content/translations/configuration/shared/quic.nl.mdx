@@ -1,0 +1,30 @@
+---
+title: QUIC-velden
+---
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+### Structuur [#structure]
+
+```json
+{
+  "initial_packet_size": 0,
+  "disable_path_mtu_discovery": false,
+
+  ... // HTTP2-velden
+}
+```
+
+### Velden [#fields]
+
+#### initial_packet_size
+
+Initiële grootte van QUIC-pakketten.
+
+#### disable_path_mtu_discovery
+
+Schakel QUIC-pad-MTU-detectie uit.
+
+### HTTP2-velden [#http2-fields]
+
+Zie [HTTP2-velden](/configuration/shared/http2/) voor meer informatie.

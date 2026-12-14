@@ -1,0 +1,89 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+Der `cloudflared`-Inbound führt einen eingebetteten Cloudflare-Tunnel-Client aus und leitet den gesamten
+eingehenden Tunnel-Datenverkehr (TCP, UDP, ICMP) durch die Routing-Engine von sing-box.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // Dial-Felder
+  },
+  "tunnel_dialer": {
+    ... // Dial-Felder
+  }
+}
+```
+
+### Felder [#fields]
+
+#### token
+
+**Erforderlich**
+
+Base64-kodiertes Tunnel-Token aus dem Cloudflare-Zero-Trust-Dashboard
+(`Networks → Tunnels → Install connector`).
+
+#### ha_connections
+
+Anzahl der Hochverfügbarkeitsverbindungen zum Cloudflare-Edge.
+
+Begrenzt durch die Anzahl der ermittelten Edge-Adressen.
+
+#### protocol
+
+Transportprotokoll für Edge-Verbindungen.
+
+Entweder `quic` oder `http2`.
+
+#### post_quantum
+
+Aktiviert den Post-Quanten-Schlüsselaustausch auf der Steuerverbindung.
+
+#### edge_ip_version
+
+IP-Version, die beim Verbinden mit dem Cloudflare-Edge verwendet wird.
+
+Einer der Werte `0` (automatisch), `4` oder `6`.
+
+#### datagram_version
+
+Version des Datagrammprotokolls für UDP-Proxying über QUIC.
+
+Entweder `v2` oder `v3`. Nur relevant, wenn `protocol` auf `quic` gesetzt ist.
+
+#### grace_period
+
+Zeitfenster für das ordnungsgemäße Beenden laufender Edge-Verbindungen.
+
+#### region
+
+Regionsauswahl für den Cloudflare-Edge.
+
+Nicht kombinierbar mit Endpunkten, die in `token` eingebettet sind.
+
+#### control_dialer
+
+[Dial-Felder](/configuration/shared/dial/), die verwendet werden, wenn der Tunnel-Client die
+Cloudflare-Steuerungsebene kontaktiert.
+
+#### tunnel_dialer
+
+[Dial-Felder](/configuration/shared/dial/), die verwendet werden, wenn der Tunnel-Client die
+Datenebene des Cloudflare-Edge kontaktiert.

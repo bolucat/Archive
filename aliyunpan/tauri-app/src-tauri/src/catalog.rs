@@ -45,20 +45,37 @@ pub fn load_snapshot(
     known_revision: Option<u64>,
 ) -> Result<Option<Catalog>, AppError> {
     let db = connect(library)?;
-    // Check the revision and read the body from the same SQLite snapshot.
-    let row: Option<Option<String>> = db
+    read_snapshot(&db, known_revision)
+}
+
+fn read_snapshot(
+    db: &rusqlite::Connection,
+    known_revision: Option<u64>,
+) -> Result<Option<Catalog>, AppError> {
+    // Keep the revision match distinct from a damaged NULL body.
+    let row = db
         .query_row(
-            "SELECT CASE WHEN revision = ?1 THEN NULL ELSE body END FROM video_catalog WHERE id=1",
+            "SELECT CASE WHEN revision = ?1 THEN NULL ELSE body END,
+                    COALESCE(revision = ?1, 0)
+             FROM video_catalog WHERE id=1",
             [known_revision],
-            |row| row.get(0),
+            |row| {
+                if row.get::<_, bool>(1)? {
+                    return Ok(Ok(None));
+                }
+                let value = row.get_ref(0)?;
+                let body = value.as_str().map_err(|cause| {
+                    rusqlite::Error::FromSqlConversionFailure(0, value.data_type(), Box::new(cause))
+                })?;
+                // Deserialize while SQLite still owns the text buffer.
+                Ok(serde_json::from_str(body).map(Some))
+            },
         )
         .optional()
         .map_err(|_| error("CATALOG_STORAGE", "无法读取媒体库"))?;
     match row {
         None => Ok(Some(Catalog::default())),
-        Some(None) => Ok(None),
-        Some(Some(body)) => serde_json::from_str(&body)
-            .map(Some)
+        Some(catalog) => catalog
             .map_err(|_| error("CATALOG_CORRUPT", "媒体库数据损坏，未覆盖原数据")),
     }
 }
@@ -70,7 +87,17 @@ pub(crate) fn community_identity(
         "SELECT MIN(item.value) FROM video_catalog, json_each(video_catalog.body, '$.items') AS item
          WHERE video_catalog.id=1 AND json_extract(item.value, '$.sourceId')=?1
          AND json_extract(item.value, '$.fileId')=?2
-         HAVING COUNT(*)=1 AND json_type(MIN(item.value), '$.communityTvdbId')='text'",
+         HAVING COUNT(*)=1 AND (
+             json_type(MIN(item.value), '$.communityTvdbId')='text'
+             OR (
+                 json_extract(MIN(item.value), '$.type')='movie'
+                 AND (
+                     json_type(MIN(item.value), '$.tmdbId') IN ('integer', 'text')
+                     OR json_type(MIN(item.value), '$.imdbId')='text'
+                     OR json_type(MIN(item.value), '$.originalMetadata.imdbId')='text'
+                 )
+             )
+         )",
         params![source_id, file_id], |row| row.get(0),
     ).optional().map_err(|_| error("CATALOG_STORAGE", "无法读取媒体库"))?;
     row.map(|body| serde_json::from_str(&body)
@@ -163,9 +190,8 @@ fn save_inner(
     }
     crate::local_journal::ensure_catalog_writable(&tx)?;
     // A matching revision alone must never authorize overwriting corrupt data.
-    let previous: Option<String> = tx.query_row("SELECT body FROM video_catalog WHERE id=1", [], |row| row.get(0)).optional().map_err(|_| error("CATALOG_STORAGE", "无法读取媒体库"))?;
-    if let Some(body) = previous {
-        serde_json::from_str::<Catalog>(&body).map_err(|_| error("CATALOG_CORRUPT", "媒体库数据损坏，未覆盖原数据"))?;
+    if read_snapshot(&tx, None)?.is_some_and(|stored| stored.schema_version != 1) {
+        return Err(error("CATALOG_INVALID", "媒体库格式无效"));
     }
     tx.execute("INSERT INTO video_catalog(id,revision,body) VALUES(1,?1,?2) ON CONFLICT(id) DO UPDATE SET revision=excluded.revision,body=excluded.body",params![catalog.revision,body]).map_err(|_|error("CATALOG_STORAGE","无法保存媒体库"))?;
     let music_revision = if let Some(restore) = restored {
@@ -181,6 +207,7 @@ fn save_inner(
     };
     tx.commit()
         .map_err(|_| error("CATALOG_STORAGE", "无法提交媒体库"))?;
+    crate::storage::reclaim_sqlite_freelist(&db);
     Ok((catalog, music_revision))
 }
 
@@ -226,15 +253,7 @@ fn save_batch_inner(
         return Err(error("CATALOG_CONFLICT", "媒体库已更新，请刷新后重试"));
     }
     crate::local_journal::ensure_catalog_writable(&tx)?;
-    let previous: Option<String> = tx
-        .query_row("SELECT body FROM video_catalog WHERE id=1", [], |row| row.get(0))
-        .optional()
-        .map_err(|_| error("CATALOG_STORAGE", "无法读取媒体库"))?;
-    let mut catalog = match previous {
-        Some(body) => serde_json::from_str::<Catalog>(&body)
-            .map_err(|_| error("CATALOG_CORRUPT", "媒体库数据损坏，未覆盖原数据"))?,
-        None => Catalog::default(),
-    };
+    let mut catalog = read_snapshot(&tx, None)?.unwrap_or_default();
     let mut index = std::collections::HashMap::with_capacity(catalog.items.len());
     for (pos, existing) in catalog.items.iter().enumerate() {
         if let Some(id) = existing["id"].as_str() {
@@ -287,8 +306,7 @@ pub fn remove_local_source(library:&Library,source:&str)->Result<Catalog,AppErro
 fn remove_source_transaction(library:&Library,source:&str,local:bool)->Result<Catalog,AppError>{
  let mut db=connect(library)?;let tx=db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate).map_err(|_|error("CATALOG_STORAGE","无法清理来源"))?;
  crate::local_journal::ensure_catalog_writable(&tx)?;
- let body:Option<String>=tx.query_row("SELECT body FROM video_catalog WHERE id=1",[],|row|row.get(0)).optional().map_err(|_|error("CATALOG_STORAGE","无法读取来源关联"))?;
- let mut catalog=match body{Some(body)=>serde_json::from_str::<Catalog>(&body).map_err(|_|error("CATALOG_CORRUPT","媒体库损坏，未移除来源"))?,None=>Catalog::default()};validate(&catalog)?;
+ let mut catalog=read_snapshot(&tx,None)?.unwrap_or_default();validate(&catalog)?;
  let removed:std::collections::HashSet<String>=catalog.items.iter().filter(|item|item["sourceId"].as_str()==Some(source)).filter_map(|item|item["id"].as_str().map(str::to_owned)).collect();
  catalog.items.retain(|item|item["sourceId"].as_str()!=Some(source));
  for groups in [&mut catalog.playlists,&mut catalog.series]{for members in groups.as_object_mut().unwrap().values_mut(){members.as_array_mut().unwrap().retain(|id|!id.as_str().is_some_and(|id|removed.contains(id)));}}
@@ -297,7 +315,9 @@ fn remove_source_transaction(library:&Library,source:&str,local:bool)->Result<Ca
  if local{tx.execute("DELETE FROM sources WHERE id=?1",[source]).map_err(|_|error("CATALOG_STORAGE","无法移除本地来源"))?;}
  let body=serde_json::to_string(&catalog).map_err(|_|error("CATALOG_INVALID","媒体库格式无效"))?;
  tx.execute("INSERT INTO video_catalog(id,revision,body) VALUES(1,?1,?2) ON CONFLICT(id) DO UPDATE SET revision=excluded.revision,body=excluded.body",params![catalog.revision,body]).map_err(|_|error("CATALOG_STORAGE","无法保存来源清理"))?;
- tx.commit().map_err(|_|error("CATALOG_STORAGE","无法提交来源清理"))?;Ok(catalog)
+ tx.commit().map_err(|_|error("CATALOG_STORAGE","无法提交来源清理"))?;
+ crate::storage::reclaim_sqlite_freelist(&db);
+ Ok(catalog)
 }
 
 // Process-local scan leases. No credentials enter a lease or its receipts.
@@ -309,21 +329,25 @@ pub struct ScanRegistry {
     sessions: std::sync::Mutex<std::collections::HashMap<String, std::sync::Arc<ScanLease>>>,
 }
 struct ScanLease {
-    source: ScanSource,
-    phase: std::sync::Mutex<ScanPhase>,
+    state: std::sync::Mutex<ScanState>,
+}
+enum ScanState {
+    Active(ScanSource),
+    Cancelled,
+    Committed,
 }
 enum ScanSource { Remote(crate::accounts::Account), Local(crate::storage::LocalSource) }
 #[derive(Clone, Copy, PartialEq, Serialize)]
 #[serde(rename_all="snake_case")]
-pub enum ScanPhase { Active, Cancelled, Committed }
+pub enum ScanPhase { Cancelled, Committed }
 #[derive(Serialize)]
 #[serde(rename_all="camelCase")]
 pub struct ScanCancelReceipt { pub phase: ScanPhase }
 impl ScanRegistry {
     pub fn has_active_scan(&self) -> bool {
         self.sessions.lock().is_ok_and(|sessions| {
-            sessions.values().any(|lease| match lease.phase.try_lock() {
-                Ok(phase) => *phase == ScanPhase::Active,
+            sessions.values().any(|lease| match lease.state.try_lock() {
+                Ok(state) => matches!(*state, ScanState::Active(_)),
                 Err(std::sync::TryLockError::WouldBlock) => true,
                 Err(std::sync::TryLockError::Poisoned(_)) => false,
             })
@@ -335,12 +359,17 @@ impl ScanRegistry {
             let mut sessions=self.sessions.lock().map_err(|_|error("CATALOG_SCAN_LOCK", "扫描状态不可用"))?;
             // Bound closed receipts while retaining recent idempotent cancel acknowledgements.
             if sessions.len() >= 128 {
-                let closed=sessions.iter().find_map(|(key,lease)| lease.phase.try_lock().ok().filter(|phase| **phase!=ScanPhase::Active).map(|_|key.clone()));
+                let closed = sessions.iter().find_map(|(key, lease)| {
+                    let state = lease.state.try_lock().ok()?;
+                    (!matches!(*state, ScanState::Active(_))).then(|| key.clone())
+                });
                 if let Some(key)=closed { sessions.remove(&key); }
                 else { return Err(error("CATALOG_SCAN_LIMIT", "活跃扫描任务过多")); }
             }
             let token=uuid::Uuid::new_v4().to_string();
-            sessions.insert(token.clone(),std::sync::Arc::new(ScanLease{source,phase:std::sync::Mutex::new(ScanPhase::Active)}));
+            sessions.insert(token.clone(), std::sync::Arc::new(ScanLease {
+                state: std::sync::Mutex::new(ScanState::Active(source)),
+            }));
             Ok(token)
         };
         if let Some(expected)=expected {
@@ -358,9 +387,16 @@ impl ScanRegistry {
     }
     pub fn cancel(&self,token:&str)->Result<ScanCancelReceipt,AppError>{
         let lease=self.lease(token)?;
-        let mut phase=lease.phase.lock().map_err(|_|error("CATALOG_SCAN_LOCK", "扫描状态不可用"))?;
-        if *phase==ScanPhase::Active { *phase=ScanPhase::Cancelled; }
-        Ok(ScanCancelReceipt{phase:*phase})
+        let mut state = lease.state.lock().map_err(|_|error("CATALOG_SCAN_LOCK", "扫描状态不可用"))?;
+        let phase = match *state {
+            ScanState::Active(_) => {
+                *state = ScanState::Cancelled;
+                ScanPhase::Cancelled
+            }
+            ScanState::Cancelled => ScanPhase::Cancelled,
+            ScanState::Committed => ScanPhase::Committed,
+        };
+        Ok(ScanCancelReceipt { phase })
     }
     pub fn save(&self,library:&Library,accounts:&crate::accounts::Accounts,token:&str,revision:u64,catalog:Catalog,complete:bool)->Result<Catalog,AppError>{
         self.commit_with(library,accounts,token,revision,catalog,complete,||{})
@@ -375,17 +411,17 @@ impl ScanRegistry {
         allowed_source_ids: &std::collections::HashSet<String>,
     ) -> Result<ScanBatchCommitReceipt, AppError> {
         let lease = self.lease(token)?;
-        let phase = lease
-            .phase
+        let state = lease
+            .state
             .lock()
             .map_err(|_| error("CATALOG_SCAN_LOCK", "扫描状态不可用"))?;
-        if *phase != ScanPhase::Active {
+        let ScanState::Active(source) = &*state else {
             return Err(error(
                 "CATALOG_SCAN_CLOSED",
                 "扫描已取消或完成，已拒绝迟到提交",
             ));
-        }
-        match &lease.source {
+        };
+        match source {
             // No accounts.list/other account lock acquisition is allowed inside this closure.
             ScanSource::Remote(expected) => accounts.with_current(expected, || {
                 save_batch_inner(library, revision, items, None, allowed_source_ids)
@@ -397,14 +433,16 @@ impl ScanRegistry {
     }
     fn commit_with(&self,library:&Library,accounts:&crate::accounts::Accounts,token:&str,revision:u64,catalog:Catalog,complete:bool,at_commit:impl FnOnce())->Result<Catalog,AppError>{
         let lease=self.lease(token)?;
-        let mut phase=lease.phase.lock().map_err(|_|error("CATALOG_SCAN_LOCK", "扫描状态不可用"))?;
-        if *phase!=ScanPhase::Active { return Err(error("CATALOG_SCAN_CLOSED", "扫描已取消或完成，已拒绝迟到提交")); }
-        let saved=match &lease.source {
+        let mut state = lease.state.lock().map_err(|_|error("CATALOG_SCAN_LOCK", "扫描状态不可用"))?;
+        let ScanState::Active(source) = &*state else {
+            return Err(error("CATALOG_SCAN_CLOSED", "扫描已取消或完成，已拒绝迟到提交"));
+        };
+        let saved=match source {
             // No accounts.list/other account lock acquisition is allowed inside this closure.
             ScanSource::Remote(expected)=>accounts.with_current(expected,||{at_commit();save_inner(library,revision,catalog,None,None).map(|(catalog, _)| catalog)}),
             ScanSource::Local(source)=>{at_commit();save_inner(library,revision,catalog,Some(source),None).map(|(catalog, _)| catalog)},
         }?;
-        if complete { *phase=ScanPhase::Committed; }
+        if complete { *state = ScanState::Committed; }
         Ok(saved)
     }
 }
@@ -412,6 +450,65 @@ impl ScanRegistry {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn null_catalog_body_is_not_a_revision_match() {
+        let directory = tempfile::tempdir().unwrap();
+        let library = Library::open(directory.path()).unwrap();
+        let db = library.connect().unwrap();
+        db.execute_batch(
+            "CREATE TABLE video_catalog(id INTEGER PRIMARY KEY, revision INTEGER NOT NULL, body TEXT);
+             INSERT INTO video_catalog VALUES(1, 7, NULL);",
+        )
+        .unwrap();
+
+        assert!(load_snapshot(&library, Some(7)).unwrap().is_none());
+        assert_eq!(load_snapshot(&library, Some(6)).unwrap_err().code, "CATALOG_STORAGE");
+        assert_eq!(
+            save(&library, 7, Catalog::default()).unwrap_err().code,
+            "CATALOG_STORAGE"
+        );
+        assert_eq!(
+            save_batch_inner(&library, 7, vec![], None, &Default::default())
+                .unwrap_err()
+                .code,
+            "CATALOG_STORAGE"
+        );
+        let stored: (u64, Option<String>) = db
+            .query_row("SELECT revision, body FROM video_catalog", [], |row| {
+                Ok((row.get(0)?, row.get(1)?))
+            })
+            .unwrap();
+        assert_eq!(stored, (7, None));
+    }
+
+    #[test]
+    fn saving_catalog_preserves_a_future_schema_even_with_known_fields() {
+        let directory = tempfile::tempdir().unwrap();
+        let library = Library::open(directory.path()).unwrap();
+        let db = connect(&library).unwrap();
+        let future = Catalog { schema_version: 2, revision: 7, ..Catalog::default() };
+        let body = serde_json::to_string(&future).unwrap();
+        db.execute("INSERT INTO video_catalog VALUES(1, 7, ?1)", [&body]).unwrap();
+
+        assert_eq!(load(&library).unwrap().schema_version, 2);
+        assert_eq!(
+            save(&library, 7, Catalog::default()).unwrap_err().code,
+            "CATALOG_INVALID"
+        );
+        assert_eq!(
+            save_batch_inner(&library, 7, vec![], None, &Default::default())
+                .unwrap_err()
+                .code,
+            "CATALOG_INVALID"
+        );
+        let stored: (u64, String) = db
+            .query_row("SELECT revision, body FROM video_catalog", [], |row| {
+                Ok((row.get(0)?, row.get(1)?))
+            })
+            .unwrap();
+        assert_eq!(stored, (7, body));
+    }
 
     #[test]
     fn conditional_load_distinguishes_unchanged_updated_and_missing_catalogs() {
@@ -429,9 +526,37 @@ mod tests {
         assert_eq!(current.revision, first.revision + 1);
         assert_eq!(current.items[0]["id"], "changed");
 
+        let updated_item = serde_json::json!({"id": "changed", "title": "Updated in a batch"});
+        let batch = save_batch_inner(
+            &library,
+            current.revision,
+            vec![updated_item.clone()],
+            None,
+            &Default::default(),
+        )
+        .unwrap();
+        assert_eq!(load(&library).unwrap().items, [updated_item]);
+
         connect(&library).unwrap().execute("UPDATE video_catalog SET body='broken'", []).unwrap();
         assert_eq!(load_snapshot(&library, Some(first.revision)).unwrap_err().code, "CATALOG_CORRUPT");
         assert_eq!(load(&library).unwrap_err().code, "CATALOG_CORRUPT");
+        assert_eq!(
+            save(&library, batch.revision, current).unwrap_err().code,
+            "CATALOG_CORRUPT"
+        );
+        assert_eq!(
+            save_batch_inner(&library, batch.revision, vec![], None, &Default::default())
+                .unwrap_err()
+                .code,
+            "CATALOG_CORRUPT"
+        );
+        let db = connect(&library).unwrap();
+        let body: String = db
+            .query_row("SELECT body FROM video_catalog WHERE id=1", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(body, "broken");
+        db.execute("UPDATE video_catalog SET body=CAST(x'ff' AS TEXT)", []).unwrap();
+        assert_eq!(load(&library).unwrap_err().code, "CATALOG_STORAGE");
     }
 
     #[test]
@@ -448,10 +573,14 @@ mod tests {
         assert!(scans.has_active_scan());
         scans.cancel(&token).unwrap();
         assert!(!scans.has_active_scan());
+        assert!(matches!(*scans.lease(&token).unwrap().state.lock().unwrap(), ScanState::Cancelled));
+        assert!(matches!(scans.cancel(&token).unwrap().phase, ScanPhase::Cancelled));
         let token = scans.begin(&library, &accounts, &source.id, None).unwrap();
         let current = load(&library).unwrap();
         scans.save(&library, &accounts, &token, current.revision, current, true).unwrap();
         assert!(!scans.has_active_scan());
+        assert!(matches!(*scans.lease(&token).unwrap().state.lock().unwrap(), ScanState::Committed));
+        assert!(matches!(scans.cancel(&token).unwrap().phase, ScanPhase::Committed));
     }
 
     #[test]
@@ -523,6 +652,56 @@ mod tests {
         assert!(save(&library, 1, Catalog::default()).is_err());
         let body: String = db.query_row("SELECT body FROM video_catalog", [], |row| row.get(0)).unwrap();
         assert_eq!(body, "broken");
+    }
+
+    #[test]
+    fn reclaims_freelist_when_large_catalog_shrinks_for_new_and_legacy_databases() {
+        for legacy_auto_vacuum in [false, true] {
+            let directory = tempfile::tempdir().unwrap();
+            let library = Library::open(directory.path()).unwrap();
+            if legacy_auto_vacuum {
+                let db = connect(&library).unwrap();
+                db.execute_batch("PRAGMA auto_vacuum = NONE; VACUUM;").unwrap();
+            }
+            let mut large = Catalog::default();
+            large.items = (0..12_000)
+                .map(|i| {
+                    serde_json::json!({
+                        "id": format!("item-{i:05}"),
+                        "sourceId": "bulk-source",
+                        "name": format!("Synthetic Movie Title {i:05}"),
+                        "overview": "Synthetic overview payload to create a multi-megabyte SQLite catalog snapshot for freelist compaction testing."
+                    })
+                })
+                .collect();
+            let saved = save(&library, 0, large).unwrap();
+            let _ = connect(&library)
+                .unwrap()
+                .execute_batch("PRAGMA wal_checkpoint(TRUNCATE);");
+            let peak_bytes = std::fs::metadata(&library.path).unwrap().len();
+            assert!(
+                peak_bytes >= 2_500_000,
+                "expected large catalog main file >= 2.5MB, got {peak_bytes}"
+            );
+
+            let shrunk = remove_source(&library, "bulk-source").unwrap();
+            assert_eq!(shrunk.revision, saved.revision + 1);
+            assert!(shrunk.items.is_empty());
+
+            let after_bytes = std::fs::metadata(&library.path).unwrap().len();
+            assert!(
+                after_bytes < 512 * 1024,
+                "expected reclaimed main file < 512KB (legacy={legacy_auto_vacuum}), peak={peak_bytes}, after={after_bytes}"
+            );
+            let auto_vacuum: i64 = connect(&library)
+                .unwrap()
+                .query_row("PRAGMA auto_vacuum", [], |row| row.get(0))
+                .unwrap();
+            assert_eq!(auto_vacuum, 2, "database should use INCREMENTAL auto_vacuum");
+            let reloaded = load(&library).unwrap();
+            assert_eq!(reloaded.revision, shrunk.revision);
+            assert!(reloaded.items.is_empty());
+        }
     }
 }
 #[cfg(test)]mod cleanup_tests{use super::*;#[test]fn empty_source_removal_invalidates_inflight_scans_and_local_deletion_is_atomic(){let dir=tempfile::tempdir().unwrap();let library=Library::open(dir.path()).unwrap();library.connect().unwrap().execute("INSERT INTO sources VALUES('s','Synthetic','/synthetic')",[]).unwrap();let old=load(&library).unwrap();remove_local_source(&library,"s").unwrap();assert!(library.sources().unwrap().is_empty());assert!(save(&library,old.revision,old).is_err());let db=library.connect().unwrap();db.execute("INSERT INTO sources VALUES('x','Synthetic','/synthetic')",[]).unwrap();db.execute_batch("CREATE TRIGGER fail_catalog BEFORE UPDATE ON video_catalog BEGIN SELECT RAISE(ABORT,'fixture'); END;").unwrap();assert!(remove_local_source(&library,"x").is_err());assert_eq!(library.sources().unwrap().len(),1);}}

@@ -1,0 +1,58 @@
+---
+title: DNS server
+---
+
+<Callout type="info" title="Změny v sing-box 1.14.0">
+
+- ➕ [mdns](/configuration/dns/server/mdns/)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.12.0">
+
+- ➕ [type](#type)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "",
+        "tag": ""
+      }
+    ]
+  }
+}
+```
+
+#### type
+
+Typ DNS serveru.
+
+| Typ | Formát |
+|---|---|
+| prázdný (výchozí) | 🗑️ [Starší formát](/configuration/dns/server/legacy/) |
+| `local` | [Místní](/configuration/dns/server/local/) |
+| `hosts` | [Hosts](/configuration/dns/server/hosts/) |
+| `tcp` | [TCP](/configuration/dns/server/tcp/) |
+| `udp` | [UDP](/configuration/dns/server/udp/) |
+| `tls` | [TLS](/configuration/dns/server/tls/) |
+| `quic` | [QUIC](/configuration/dns/server/quic/) |
+| `https` | [HTTPS](/configuration/dns/server/https/) |
+| `h3` | [HTTP/3](/configuration/dns/server/http3/) |
+| `dhcp` | [DHCP](/configuration/dns/server/dhcp/) |
+| `mdns` | [mDNS](/configuration/dns/server/mdns/) |
+| `fakeip` | [Fake IP](/configuration/dns/server/fakeip/) |
+| `tailscale` | [Tailscale](/configuration/dns/server/tailscale/) |
+| `openconnect` | [OpenConnect](/configuration/dns/server/openconnect/) |
+| `openvpn` | [OpenVPN](/configuration/dns/server/openvpn/) |
+| `ikev2` | [IKEv2](/configuration/dns/server/ikev2/) |
+| `resolved` | [Resolved](/configuration/dns/server/resolved/) |
+
+#### tag
+
+Značka DNS serveru.

@@ -1,0 +1,38 @@
+---
+title: Protokol Algılama
+---
+
+<Callout type="info" title="sing-box 1.10.0 sürümündeki değişiklikler">
+
+➕ QUIC için QUIC istemci türü algılama desteği  
+➕ QUIC için Chromium desteği  
+➕ BitTorrent desteği  
+➕ DTLS desteği  
+➕ SSH desteği  
+➕ RDP desteği
+
+</Callout>
+
+[`sniff`](/configuration/route/rule_action/#sniff) yönlendirme kural eylemi bağlantının protokolünü ve (varsa) alan adını algılar.
+
+#### Desteklenen Protokoller [#supported-protocols]
+
+| Ağ      |   Protokol   | Alan Adı    |      İstemci       |
+|:-------:|:------------:|:-----------:|:------------------:|
+|   TCP   |    `http`    |    Host     |         /          |
+|   TCP   |    `tls`     | Sunucu Adı  |         /          |
+|   UDP   |    `quic`    | Sunucu Adı  | QUIC İstemci Türü  |
+|   UDP   |    `stun`    |      /      |         /          |
+| TCP/UDP |    `dns`     |      /      |         /          |
+| TCP/UDP | `bittorrent` |      /      |         /          |
+|   UDP   |    `dtls`    |      /      |         /          |
+|   TCP   |    `ssh`     |      /      |  SSH İstemci Adı   |
+|   TCP   |    `rdp`     |      /      |         /          |
+|   UDP   |    `ntp`     |      /      |         /          |
+
+|      QUIC İstemcisi      |    Tür     |
+|:------------------------:|:----------:|
+|     Chromium/Cronet      | `chromium` |
+| Safari/Apple Network API |  `safari`  |
+| Firefox / uquic firefox  | `firefox`  |
+|  quic-go / uquic chrome  | `quic-go`  |

@@ -1,0 +1,1682 @@
+---
+title: 마이그레이션
+---
+
+## 1.15.0
+
+### TUN 스택 마이그레이션
+
+1.15.0부터 sing-tun은 자체 TCP/IP 스택을 사용하며, 최대 성능, 에너지 효율, 메모리 사용량 모두에서
+이전의 모든 구현보다 크게 향상되었습니다.
+사용하려면 `stack` 옵션을 제거하십시오.
+
+`stack` 옵션은 sing-box 1.15.0에서 지원 중단되었으며 sing-box 1.17.0에서 제거될 예정입니다.
+
+`with_gvisor` [빌드 태그](/installation/build-from-source/#빌드-태그)는 더 이상 기본적으로 포함되지 않습니다.
+이 태그 없이 `gvisor` 또는 `mixed`를 구성하면 지원 중단 경고가 표시되고 sing-tun 자체 TCP/IP 스택으로 대체됩니다.
+
+<Tabs items={["지원 중단", "마이그레이션 후"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"],
+      "stack": "system"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="마이그레이션 후">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.14.0
+
+### macOS 독립 실행형 클라이언트 데이터 마이그레이션
+
+Apple 플랫폼 클라이언트가 새 Apple 개발자 계정으로 이전되었기 때문에 macOS 독립 실행형 클라이언트는
+새로운 응용 프로그램이 되었으며, 프로필과 설정은 이전되지 않습니다.
+
+sing-box 1.14.0-rc.2 이상을 시작하기 전에 다음 명령을 사용하여 마이그레이션할 수 있습니다.
+
+```bash
+mv ~/Library/Group\ Containers/287TTNZF8L.io.nekohasekai.sfavt \
+  ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+```
+
+이 명령의 이전 버전으로 이미 마이그레이션했으며 시작 시 권한 요청이 표시되는 경우,
+다음 명령을 실행하고 응용 프로그램을 다시 시작하십시오.
+
+```bash
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+tccutil reset All io.nekohasekai.sfamt.standalone
+```
+
+### 인라인 ACME를 인증서 공급자로 마이그레이션
+
+TLS의 인라인 ACME 옵션은 지원 중단되었으며 인증서 공급자로 대체할 수 있습니다.
+
+대부분의 `tls.acme` 필드는 변경 없이 ACME 인증서 공급자로 옮길 수 있습니다.
+sing-box 1.14.0에서 새로 추가된 필드는 [ACME](/configuration/shared/certificate-provider/acme/)를 참조하십시오.
+
+<Callout type="info" title="참고">
+
+[TLS](/configuration/shared/tls/#certificate_provider) /
+[인증서 공급자](/configuration/shared/certificate-provider/)
+
+</Callout>
+
+<Tabs items={["지원 중단", "인라인", "공유"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "acme": {
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="인라인">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": {
+          "type": "acme",
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="공유">
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "acme",
+      "tag": "my-cert",
+      "domain": ["example.com"],
+      "email": "admin@example.com"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": "my-cert"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+### 주소 필터 필드를 응답 매칭으로 마이그레이션
+
+DNS 규칙의 레거시 주소 필터 필드(`match_response` 없이 사용하는 `ip_cidr`, `ip_is_private`)는
+레거시 `rule_set_ip_cidr_accept_empty` DNS 규칙 항목과 함께 지원 중단되었습니다. DNS 규칙이 `evaluate`, `match_response`,
+`ip_version` 등 sing-box 1.14.0에서 추가된 기능을 사용하는 경우, `ip_cidr` 항목만 포함하는 규칙 세트(예: GeoIP 규칙 세트)를
+`match_response` 없이 참조하는 DNS 규칙도 시작 시 거부됩니다.
+
+sing-box 1.14.0에서는 [`evaluate`](/configuration/dns/rule_action/#evaluate) 액션을 사용하여
+DNS 응답을 가져온 다음 `match_response`로 명시적으로 매칭하십시오.
+
+<Callout type="info" title="참고">
+
+[DNS 규칙](/configuration/dns/rule/) /
+[DNS 규칙 액션](/configuration/dns/rule_action/#evaluate)
+
+</Callout>
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "action": "evaluate",
+        "server": "remote"
+      },
+      {
+        "match_response": true,
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### 독립 DNS 캐시 마이그레이션
+
+`independent_cache`는 지원 중단되었습니다. 이 필드를 제거하십시오.
+
+<Callout type="info" title="참고">
+
+[DNS](/configuration/dns/)
+
+</Callout>
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "dns": {
+    "independent_cache": true
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "dns": {}
+}
+```
+
+</Tab>
+</Tabs>
+
+### store_rdrc 마이그레이션
+
+`store_rdrc`는 지원 중단되었으며 `store_dns`로 대체할 수 있습니다.
+`store_dns`는 전체 DNS 캐시를 캐시 파일에 유지합니다.
+
+<Callout type="info" title="참고">
+
+[캐시 파일](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_dns": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### DNS 규칙의 ip_version 및 query_type 동작 변경
+
+sing-box 1.14.0에서는 DNS 규칙의
+[`ip_version`](/configuration/dns/rule/#ip_version) 및
+[`query_type`](/configuration/dns/rule/#query_type)과 참조되는 규칙 세트의
+[`query_type`](/configuration/rule-set/headless-rule/#query_type) 동작이
+두 가지 측면에서 변경됩니다.
+
+첫째, `server`가 설정되지 않은 [`resolve`](/configuration/route/rule_action/#resolve) 라우팅 규칙 액션처럼
+특정 DNS 서버를 대상으로 하지 않는 내부 도메인 확인에서 DNS 규칙이 매칭되는 경우에도
+이제 이러한 필드가 적용됩니다.
+
+둘째, DNS 규칙에서 `ip_version` 또는 `query_type`을 설정하거나 `query_type`을 포함하는
+규칙 세트를 참조하는 경우, 같은 DNS 구성에서 DNS 규칙의 레거시 주소 필터 필드,
+레거시 `strategy` DNS 규칙 액션 옵션 또는 레거시 `rule_set_ip_cidr_accept_empty`
+DNS 규칙 항목과 더 이상 함께 사용할 수 없습니다. 이러한 구성은 시작 시 거부됩니다. 이러한 필드를
+주소 기반 필터링과 결합하려면 [`evaluate`](/configuration/dns/rule_action/#evaluate) 액션과
+[`match_response`](/configuration/dns/rule/#match_response)를 통한 응답 매칭으로 마이그레이션하십시오.
+[주소 필터 필드를 응답 매칭으로 마이그레이션](#주소-필터-필드를-응답-매칭으로-마이그레이션)을 참조하십시오.
+
+<Callout type="info" title="참고">
+
+[DNS 규칙](/configuration/dns/rule/) /
+[헤드리스 규칙](/configuration/rule-set/headless-rule/) /
+[라우팅 규칙 액션](/configuration/route/rule_action/#resolve)
+
+</Callout>
+
+## 1.12.0
+
+### 새 DNS 서버 형식으로 마이그레이션
+
+더 나은 성능과 확장성을 위해 DNS 서버가 리팩터링되었습니다.
+
+<Callout type="info" title="참고">
+
+[DNS 서버](/configuration/dns/server/) /
+[레거시 DNS 서버](/configuration/dns/server/legacy/)
+
+</Callout>
+
+<Tabs items={["로컬", "TCP", "UDP", "TLS", "HTTPS", "QUIC", "HTTP3", "DHCP", "FakeIP", "RCode", "도메인 주소를 사용하는 서버", "strategy를 사용하는 서버", "클라이언트 서브넷을 사용하는 서버"]}>
+<Tab value="로컬">
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TCP">
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tcp://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tcp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="UDP">
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TLS">
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tls://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTPS">
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="QUIC">
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "quic://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "quic",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTP3">
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "h3://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DHCP">
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "dhcp://auto"
+      },
+      {
+        "address": "dhcp://en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+      },
+      {
+        "type": "dhcp",
+        "interface": "en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="FakeIP">
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "address": "fakeip",
+        "tag": "fakeip"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ],
+    "fakeip": {
+      "enabled": true,
+      "inet4_range": "198.18.0.0/15",
+      "inet6_range": "2001:2::/48"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "fakeip",
+        "tag": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="RCode">
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "rcode://refused"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "domain": [
+          "example.com"
+        ],
+        // 기타 규칙
+
+        "action": "predefined",
+        "rcode": "REFUSED"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="도메인 주소를 사용하는 서버">
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://dns.google/dns-query",
+        "address_resolver": "google"
+      },
+      {
+        "tag": "google",
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "dns.google",
+        "domain_resolver": "google"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="strategy를 사용하는 서버">
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1",
+        "strategy": "ipv4_only"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "strategy": "ipv4_only"
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="클라이언트 서브넷을 사용하는 서버">
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### outbound DNS 규칙 항목을 도메인 리졸버로 마이그레이션
+
+레거시 outbound DNS 규칙은 지원 중단되었으며 새 도메인 리졸버 옵션으로 대체할 수 있습니다.
+
+<Callout type="info" title="참고">
+
+[DNS 규칙](/configuration/dns/rule/#outbound) /
+[다이얼 필드](/configuration/shared/dial/#domain_resolver) /
+[라우팅](/configuration/route/#default_domain_resolver)
+
+</Callout>
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local",
+        "tag": "local"
+      }
+    ],
+    "rules": [
+      {
+        "outbound": "any",
+        "server": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "rewrite_ttl": 60,
+        "client_subnet": "1.1.1.1"
+      },
+      // 또는 "domain_resolver": "local",
+    }
+  ],
+
+  // 또는
+
+  "route": {
+    "default_domain_resolver": {
+      "server": "local",
+      "rewrite_ttl": 60,
+      "client_subnet": "1.1.1.1"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### 아웃바운드 도메인 전략 옵션을 도메인 리졸버로 마이그레이션
+
+<Callout type="info" title="참고">
+
+[다이얼 필드](/configuration/shared/dial/#domain_strategy)
+
+</Callout>
+
+다이얼 필드의 `domain_strategy` 옵션은 지원 중단되었으며 새 도메인 리졸버 옵션으로 대체할 수 있습니다.
+
+sing-box 1.12에서 도입된 일부 새 DNS 서버가 다이얼 필드를 사용하기 때문에
+일부 사용자는 `domain_strategy`를 레거시 DNS 서버의 기능과 같은 것으로 잘못 알고 있다는 점에 유의하십시오.
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_strategy": "prefer_ipv4",
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+ {
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "strategy": "prefer_ipv4"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.11.0
+
+### 레거시 특수 아웃바운드를 규칙 액션으로 마이그레이션
+
+레거시 특수 아웃바운드는 지원 중단되었으며 규칙 액션으로 대체할 수 있습니다.
+
+<Callout type="info" title="참고">
+
+[규칙 액션](/configuration/route/rule_action/) / 
+[Block](/configuration/outbound/block/) / 
+[DNS](/configuration/outbound/dns/)
+
+</Callout>
+
+<Tabs items={["Block", "DNS"]}>
+<Tab value="Block">
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "block",
+      "tag": "block"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "outbound": "block"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "action": "reject"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DNS">
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "inbound": [
+    {
+      ...,
+
+      "sniff": true
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "dns",
+      "type": "dns"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "protocol": "dns",
+        "outbound": "dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### 레거시 인바운드 필드를 규칙 액션으로 마이그레이션
+
+인바운드 필드는 지원 중단되었으며 규칙 액션으로 대체할 수 있습니다.
+
+<Callout type="info" title="참고">
+
+[리슨 필드](/configuration/shared/listen/) /
+[규칙](/configuration/route/rule/) / 
+[규칙 액션](/configuration/route/rule_action/) / 
+[DNS 규칙](/configuration/dns/rule/) / 
+[DNS 규칙 액션](/configuration/dns/rule_action/)
+
+</Callout>
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "sniff": true,
+      "sniff_timeout": "1s",
+      "domain_strategy": "prefer_ipv4"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "in"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": "in",
+        "action": "resolve",
+        "strategy": "prefer_ipv4"
+      },
+      {
+        "inbound": "in",
+        "action": "sniff",
+        "timeout": "1s"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### 대상 재정의 필드를 라우트 옵션으로 마이그레이션
+
+direct 아웃바운드의 대상 재정의 필드는 지원 중단되었으며 라우트 옵션으로 대체할 수 있습니다.
+
+<Callout type="info" title="참고">
+
+[규칙 액션](/configuration/route/rule_action/) /
+[Direct](/configuration/outbound/direct/)
+
+</Callout>
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "override_address": "1.1.1.1",
+      "override_port": 443
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "route-options", // 또는 route
+        "override_address": "1.1.1.1",
+        "override_port": 443
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### WireGuard 아웃바운드를 엔드포인트로 마이그레이션
+
+WireGuard 아웃바운드는 지원 중단되었으며 엔드포인트로 대체할 수 있습니다.
+
+<Callout type="info" title="참고">
+
+[엔드포인트](/configuration/endpoint/) /
+[WireGuard 엔드포인트](/configuration/endpoint/wireguard/) /
+[WireGuard 아웃바운드](/configuration/outbound/wireguard/)
+
+</Callout>
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "wireguard",
+      "tag": "wg-out",
+
+      "server": "127.0.0.1",
+      "server_port": 10001,
+      "system_interface": true,
+      "gso": true,
+      "interface_name": "wg0",
+      "local_address": [
+        "10.0.0.1/32"
+      ],
+      "private_key": "<private_key>",
+      "peer_public_key": "<peer_public_key>",
+      "pre_shared_key": "<pre_shared_key>",
+      "reserved": [0, 0, 0],
+      "mtu": 1408
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "wireguard",
+      "tag": "wg-ep",
+      "system": true,
+      "name": "wg0",
+      "mtu": 1408,
+      "address": [
+        "10.0.0.2/32"
+      ],
+      "private_key": "<private_key>",
+      "listen_port": 10000,
+      "peers": [
+        {
+          "address": "127.0.0.1",
+          "port": 10001,
+          "public_key": "<peer_public_key>",
+          "pre_shared_key": "<pre_shared_key>",
+          "allowed_ips": [
+            "0.0.0.0/0"
+          ],
+          "persistent_keepalive_interval": 30,
+          "reserved": [0, 0, 0]
+        }
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.10.0
+
+### TUN 주소 필드 통합
+
+`inet4_address`와 `inet6_address`는 `address`로,
+`inet4_route_address`와 `inet6_route_address`는 `route_address`로,
+`inet4_route_exclude_address`와 `inet6_route_exclude_address`는 `route_exclude_address`로 병합되었습니다.
+
+<Callout type="info" title="참고">
+
+[TUN](/configuration/inbound/tun/)
+
+</Callout>
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "inet4_address": "172.19.0.1/30",
+      "inet6_address": "fdfe:dcba:9876::1/126",
+      "inet4_route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1"
+      ],
+      "inet6_route_address": [
+        "::/1",
+        "8000::/1"
+      ],
+      "inet4_route_exclude_address": [
+        "192.168.0.0/16"
+      ],
+      "inet6_route_exclude_address": [
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1",
+        "::/1",
+        "8000::/1"
+      ],
+      "route_exclude_address": [
+        "192.168.0.0/16",
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.9.5
+
+### Apple 플랫폼 클라이언트의 Bundle Identifier 업데이트
+
+이전 Apple 개발자 계정의 문제로 인해 sing-box 앱을 다시 출시하려면
+Bundle Identifier를 변경할 수밖에 없었으며,
+이로 인해 데이터가 자동으로 이전되지 않습니다.
+
+iOS의 경우 이전 데이터를 직접 백업해야 합니다(아직 접근할 수 있는 경우).  
+tvOS의 경우 iPhone 또는 iPad에서 프로필을 다시 가져오거나 직접 생성해야 합니다.  
+macOS의 경우 다음 명령을 사용하여 데이터 폴더를 마이그레이션할 수 있습니다.
+
+```bash
+cd ~/Library/Group\ Containers && \ 
+  mv group.io.nekohasekai.sfa group.io.nekohasekai.sfavt
+```
+
+## 1.9.0
+
+### `domain_suffix` 동작 업데이트
+
+sing-box 1.9.0 이전에는 `domain_suffix`가 지정된 문자열을 그대로 접미사로 사용해 일치 여부를 확인했습니다.
+
+sing-box 1.9.0에서는 `domain_suffix`의 동작이 변경되었습니다. 규칙 값이 `.`으로 시작하면
+동작은 변경되지 않으며, 그렇지 않으면 대신 `(domain|.+\.domain)`과 매칭됩니다.
+
+### Windows의 `process_path` 형식 업데이트
+
+sing-box의 `process_path` 규칙은 Clash에서 계승되었으며,
+원래 코드는 로컬 시스템의 경로 형식(예: `\Device\HarddiskVolume1\folder\program.exe`)을 사용하지만,
+기기에 디스크가 여러 개 있으면 HarddiskVolume 번호가 안정적이지 않습니다.
+
+sing-box 1.9.0은 QueryFullProcessImageNameW가 Win32 경로(예: `C:\folder\program.exe`)를 출력하도록 변경하여,
+Windows에서 기존 `process_path` 사용 사례가 영향을 받습니다.
+
+## 1.8.0
+
+### Clash API의 캐시 파일을 독립 옵션으로 마이그레이션
+
+<Callout type="info" title="참고">
+
+[Clash API](/configuration/experimental/clash-api/) / 
+[캐시 파일](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "experimental": {
+    "clash_api": {
+      "cache_file": "cache.db", // 기본값
+      "cahce_id": "my_profile2",
+      "store_mode": true,
+      "store_selected": true,
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "experimental"  : {
+    "cache_file": {
+      "enabled": true,
+      "path": "cache.db", // 기본값
+      "cache_id": "my_profile2",
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### GeoIP를 규칙 세트로 마이그레이션
+
+<Callout type="info" title="참고">
+
+[GeoIP](/configuration/route/geoip/) / 
+[라우팅](/configuration/route/) / 
+[라우팅 규칙](/configuration/route/rule/) / 
+[DNS 규칙](/configuration/dns/rule/) / 
+[규칙 세트](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+`sing-box geoip` 명령을 사용하여 사용자 지정 GeoIP를 규칙 세트로 변환할 수 있습니다.
+
+</Callout>
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geoip": "private",
+        "outbound": "direct"
+      },
+      {
+        "geoip": "cn",
+        "outbound": "direct"
+      },
+      {
+        "source_geoip": "cn",
+        "outbound": "block"
+      }
+    ],
+    "geoip": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-cn",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-us",
+        "rule_set_ipcidr_match_source": true,
+        "outbound": "block"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geoip-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs",
+        "download_detour": "proxy"
+      },
+      {
+        "tag": "geoip-us",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-us.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // 규칙 세트 캐시를 저장하는 데 필요
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Geosite를 규칙 세트로 마이그레이션
+
+<Callout type="info" title="참고">
+
+[Geosite](/configuration/route/geosite/) / 
+[라우팅](/configuration/route/) / 
+[라우팅 규칙](/configuration/route/rule/) / 
+[DNS 규칙](/configuration/dns/rule/) / 
+[규칙 세트](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+`sing-box geosite` 명령을 사용하여 사용자 지정 Geosite를 규칙 세트로 변환할 수 있습니다.
+
+</Callout>
+
+<Tabs items={["지원 중단", "새 형식"]}>
+<Tab value="지원 중단">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geosite": "cn",
+        "outbound": "direct"
+      }
+    ],
+    "geosite": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="새 형식">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "rule_set": "geosite-cn",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geosite-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // 규칙 세트 캐시를 저장하는 데 필요
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>

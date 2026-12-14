@@ -1,0 +1,33 @@
+---
+title: FakeIP
+---
+
+<Callout type="error" title="Eltávolítva a sing-box 1.14.0 verziójában">
+
+A régi fake-ip konfiguráció a sing-box 1.12.0 verziójában elavulttá vált, és a sing-box 1.14.0 verziójában eltávolításra került; lásd: [Migráció](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+### Szerkezet [#structure]
+
+```json
+{
+  "enabled": true,
+  "inet4_range": "198.18.0.0/15",
+  "inet6_range": "2001:2::/48"
+}
+```
+
+### Mezők [#fields]
+
+#### enabled
+
+A FakeIP-szolgáltatás engedélyezése.
+
+#### inet4_range
+
+A FakeIP IPv4-címtartománya.
+
+#### inet6_range
+
+A FakeIP IPv6-címtartománya.

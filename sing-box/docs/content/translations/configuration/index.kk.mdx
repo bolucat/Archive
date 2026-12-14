@@ -1,0 +1,62 @@
+---
+title: Кіріспе
+---
+
+sing-box конфигурация файлдары үшін JSON пайдаланады.
+### Құрылым [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {},
+  "dns": {},
+  "ntp": {},
+  "certificate": {},
+  "certificate_providers": [],
+  "http_clients": [],
+  "network_namespaces": [],
+  "endpoints": [],
+  "inbounds": [],
+  "outbounds": [],
+  "route": {},
+  "services": [],
+  "experimental": {}
+}
+```
+
+### Өрістер [#fields]
+
+| Кілт           | Пішім                           |
+|----------------|---------------------------------|
+| `$schema`      | [JSON Schema](/configuration/schema/)        |
+| `log`          | [Журнал](/configuration/log/)                |
+| `dns`          | [DNS](/configuration/dns/)                   |
+| `ntp`          | [NTP](/configuration/ntp/)                   |
+| `certificate`  | [Сертификат](/configuration/certificate/)    |
+| `certificate_providers` | [Сертификат провайдері](/configuration/shared/certificate-provider/) |
+| `http_clients` | [HTTP клиенті](/configuration/shared/http-client/) |
+| `network_namespaces` | [Желі атаулар кеңістігі](/configuration/network-namespace/) |
+| `endpoints`    | [Соңғы нүкте](/configuration/endpoint/)         |
+| `inbounds`     | [Кіріс](/configuration/inbound/)           |
+| `outbounds`    | [Шығыс](/configuration/outbound/)         |
+| `route`        | [Маршрут](/configuration/route/)             |
+| `services`     | [Қызмет](/configuration/service/)            |
+| `experimental` | [Эксперименттік](/configuration/experimental/) |
+
+### Тексеру [#check]
+
+```bash
+sing-box check
+```
+
+### Пішімдеу [#format]
+
+```bash
+sing-box format -w -c config.json -D config_directory
+```
+
+### Біріктіру [#merge]
+
+```bash
+sing-box merge output.json -c config.json -D config_directory
+```

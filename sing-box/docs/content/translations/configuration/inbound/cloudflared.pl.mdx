@@ -1,0 +1,89 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Połączenie przychodzące `cloudflared` uruchamia wbudowanego klienta Cloudflare Tunnel i kieruje cały
+przychodzący ruch tunelu (TCP, UDP, ICMP) przez silnik routingu sing-box.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // Pola wybierania
+  },
+  "tunnel_dialer": {
+    ... // Pola wybierania
+  }
+}
+```
+
+### Pola [#fields]
+
+#### token
+
+**Wymagane**
+
+Token tunelu zakodowany w Base64 z panelu Cloudflare Zero Trust
+(`Networks → Tunnels → Install connector`).
+
+#### ha_connections
+
+Liczba połączeń wysokiej dostępności z brzegiem sieci Cloudflare.
+
+Ograniczona liczbą wykrytych adresów brzegowych.
+
+#### protocol
+
+Protokół transportowy połączeń brzegowych.
+
+Jeden z `quic` `http2`.
+
+#### post_quantum
+
+Włącza postkwantową wymianę kluczy w połączeniu sterującym.
+
+#### edge_ip_version
+
+Wersja IP używana przy łączeniu z brzegiem sieci Cloudflare.
+
+Jedna z `0` (automatycznie) `4` `6`.
+
+#### datagram_version
+
+Wersja protokołu datagramów używana do proxy UDP przez QUIC.
+
+Jedna z `v2` `v3`. Ma znaczenie tylko wtedy, gdy `protocol` ma wartość `quic`.
+
+#### grace_period
+
+Okno łagodnego zamykania dla trwających połączeń brzegowych.
+
+#### region
+
+Selektor regionu brzegowego Cloudflare.
+
+Koliduje z punktami końcowymi osadzonymi w `token`.
+
+#### control_dialer
+
+[Pola wybierania](/configuration/shared/dial/) używane, gdy klient tunelu łączy się
+z płaszczyzną sterowania Cloudflare.
+
+#### tunnel_dialer
+
+[Pola wybierania](/configuration/shared/dial/) używane, gdy klient tunelu łączy się
+z brzegową płaszczyzną danych Cloudflare.

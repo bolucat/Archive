@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="sing-box 1.14.0의 변경 사항">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0의 변경 사항">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0의 변경 사항">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### 구조
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // 또는 {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // 사용 중단됨
+
+    "independent_cache": false,
+
+    // 삭제됨
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### 필드
+
+| 키        | 형식                            |
+|-----------|---------------------------------|
+| `servers` | [DNS 서버](/configuration/dns/server/) 목록 |
+| `rules`   | [DNS 규칙](/configuration/dns/rule/) 목록     |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/) |
+
+#### final
+
+기본 DNS 서버의 태그입니다.
+
+비어 있으면 첫 번째 서버가 사용됩니다.
+
+#### strategy
+
+도메인 이름 확인에 사용할 기본 도메인 전략입니다.
+
+`prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only` 중 하나입니다.
+
+#### disable_cache
+
+DNS 캐시를 비활성화합니다.
+
+`optimistic`과 충돌합니다.
+
+#### disable_expire
+
+DNS 캐시 만료를 비활성화합니다.
+
+`optimistic`과 충돌합니다.
+
+#### independent_cache
+
+<Callout type="error" title="sing-box 1.14.0에서 더 이상 사용되지 않음">
+
+`independent_cache`는 더 이상 사용되지 않으며 sing-box 1.16.0에서 제거될 예정입니다. [마이그레이션](/migration/#독립-dns-캐시-마이그레이션)을 참조하십시오.
+
+</Callout>
+
+특수한 목적을 위해 각 DNS 서버의 캐시를 독립적으로 만듭니다. 활성화하면 성능이 약간 저하됩니다.
+
+#### cache_capacity
+
+LRU 캐시 용량입니다.
+
+1024보다 작은 값은 무시됩니다.
+
+#### optimistic
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+낙관적 DNS 캐싱을 활성화합니다. 캐시된 DNS 항목이 만료되었지만 아직 타임아웃 범위 내에 있으면
+오래된 응답을 즉시 반환하고 백그라운드에서 갱신을 시작합니다.
+
+`disable_cache` 및 `disable_expire`와 충돌합니다.
+
+불리언 또는 객체를 받습니다. `true`로 설정하면 기본 타임아웃인 `3d`가 사용됩니다.
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+낙관적 DNS 캐싱을 활성화합니다.
+
+##### timeout
+
+만료된 캐시 항목을 낙관적으로 제공할 수 있는 최대 시간입니다.
+
+기본적으로 `3d`가 사용됩니다.
+
+#### timeout
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+각 DNS 쿼리의 기본 타임아웃입니다.
+
+기본적으로 `10s`가 사용됩니다.
+
+`rules.[].timeout`(DNS 규칙 동작), `resolve.timeout`(라우트 규칙 동작) 또는 `domain_resolver.timeout`으로 재정의할 수 있습니다.
+
+#### reverse_mapping
+
+라우팅 시 도메인 이름을 제공하기 위해 DNS 쿼리에 응답한 후 IP 주소의 역방향 매핑을 저장합니다.
+
+이 과정은 애플리케이션이 요청을 보내기 전에 도메인 이름을 확인하는 동작에 의존하므로,
+macOS처럼 시스템이 DNS를 프록시하고 캐시하는 환경에서는 문제가 발생할 수 있습니다.
+
+#### client_subnet
+
+기본적으로 지정된 IP 접두사를 포함한 `edns0-subnet` OPT 추가 레코드를 모든 쿼리에 덧붙입니다.
+
+값이 접두사가 아닌 IP 주소이면 `/32` 또는 `/128`이 자동으로 덧붙여집니다.
+
+`rules.[].client_subnet`(DNS 규칙 동작), `resolve.client_subnet`(라우트 규칙 동작) 또는 `domain_resolver.client_subnet`으로 재정의할 수 있습니다.

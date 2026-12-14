@@ -1,0 +1,97 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="sing-box 1.15.0 sürümünden itibaren" />
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-in",
+
+  "private_key": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "name": "",
+      "public_key": ""
+    }
+  ],
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Dial alanları
+}
+```
+
+### Alanlar [#fields]
+
+#### private_key
+
+**Zorunlu**
+
+Özel anahtar.
+
+`sing-box generate tailcat-keypair` komutuyla oluşturun.
+
+#### pre_shared_key
+
+Önceden paylaşılan anahtar.
+
+#### users
+
+Tailcat kullanıcıları.
+
+Boş bırakılırsa istemciler doğrulanmaz.
+
+İstemci doğrulamalı bir DERP sunucusu kullanmak için [DERP hizmetinde](/configuration/service/derp/#verify_client_inbound) `verify_client_inbound` veya `verify_client_key` ayarını yapın ve istemcilerin sabit özel anahtarlar kullanmasını sağlayın.
+
+#### users.public_key
+
+**Zorunlu**
+
+İstemci genel anahtarı.
+
+#### derp_map_url
+
+[DERP haritasının](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap) URL’si.
+
+Varsayılan olarak `https://tailcat.dev/derpmap.json` kullanılır.
+
+#### derp_region
+
+DERP haritasındaki DERP bölge kimliği.
+
+`derp_servers` ile çakışır.
+
+#### derp_servers
+
+snake_case alan adlarıyla [DERPNode](https://pkg.go.dev/tailscale.com/tailcfg#DERPNode) biçiminde özel DERP sunucuları.
+
+`derp_map_url` ve `derp_region` ile çakışır.
+
+Dizi değerini `__HOST__` dizesine ayarlamak şunu yapılandırmakla eşdeğerdir:
+
+```json
+{ "host": __HOST__ }
+```
+
+#### http_client
+
+DERP haritasını getirmek için kullanılan HTTP istemcisi.
+
+Ayrıntılar için [HTTP İstemcisi](/configuration/shared/http-client/) bölümüne bakın.
+
+### Dial alanları [#dial-fields]
+
+<Callout type="info">
+
+Tailcat gelen bağlantılarındaki Dial alanları yalnızca DERP sunucularına nasıl bağlanılacağını denetler ve gerçek bağlantılarla ilgisi yoktur.
+
+</Callout>
+
+Ayrıntılar için [Dial alanları](/configuration/shared/dial/) bölümüne bakın.

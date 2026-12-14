@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="Siden sing-box 1.15.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Felt [#fields]
+
+#### endpoint
+
+**Påkrevd**
+
+Taggen for [IKEv2-klientendepunktet](/configuration/endpoint/ikev2-client/).
+
+Hvert klientendepunkt kan bare brukes av én IKEv2-DNS-server.
+
+DNS-forespørsler sendes via endepunktet til DNS-serverne som IKEv2-serveren sender ut. Forespørsler under utsendte split DNS-domener ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) bruker alltid disse.
+
+Utsendte DNS-innstillinger installeres ikke i operativsystemet.
+
+#### accept_default_resolvers
+
+Bruk de utsendte DNS-serverne som standardresolvere når ingen split DNS-domener sendes ut.
+
+Ellers returnerer forespørsler utenfor de utsendte split DNS-domenene `NXDOMAIN`.
+
+#### accept_search_domain
+
+Når det er aktivert, brukes utsendte split DNS-domener også som søkedomener: forespørsler med én etikett (for eksempel `intranet`) prøves på nytt med hvert av dem til ett av dem gir svar.
+
+Hvis hver utvidelse returnerer `NXDOMAIN`, følger den opprinnelige forespørselen med én etikett den vanlige oppførselen til standardresolveren.
+
+### Eksempel [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

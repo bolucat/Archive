@@ -1,0 +1,118 @@
+---
+title: Shadowsocks
+---
+
+Shadowsocks — самый известный прокси-протокол китайской разработки.
+Он существует в нескольких версиях, однако рекомендуется использовать только шифры AEAD 2022
+поверх TCP с мультиплексированием.
+
+| Шифры            | Спецификация                                               | Криптографическая стойкость | Устойчивость к пассивному обнаружению | Устойчивость к активному зондированию |
+|------------------|------------------------------------------------------------|-----------------------------|---------------------------------------|---------------------------------------|
+| Потоковые шифры  | [shadowsocks.org](https://shadowsocks.org/doc/stream.html) | ⚠️                          | ⚠️                                    | ⚠️                                    |
+| AEAD             | [shadowsocks.org](https://shadowsocks.org/doc/aead.html)   | ✅                          | ⚠️                                    | ⚠️                                    |
+| AEAD 2022        | [shadowsocks.org](https://shadowsocks.org/doc/sip022.html) | ✅                          | ✅                                    | ❓                                    |
+
+(Мы настоятельно рекомендуем использовать мультиплексирование для передачи UDP-трафика поверх TCP,
+поскольку в противном случае трафик уязвим к пассивному обнаружению.)
+
+## Генератор паролей [#password-generator]
+
+<PasswordGenerator dual={true} />
+
+## Пример сервера [#server-example]
+
+<Tabs items={["Один пользователь", "Несколько пользователей"]}>
+<Tab value="Один пользователь">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Несколько пользователей">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>",
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<user_password>"
+        }
+      ],
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Пример клиента [#client-example]
+
+<Tabs items={["Один пользователь", "Несколько пользователей"]}>
+<Tab value="Один пользователь">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Несколько пользователей">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>:<user_password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

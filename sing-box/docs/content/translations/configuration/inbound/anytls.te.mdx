@@ -1,0 +1,59 @@
+---
+title: AnyTLS
+---
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-in",
+
+  ... // లిజెన్ ఫీల్డ్‌లు
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "padding_scheme": [],
+  "tls": {}
+}
+```
+
+### లిజెన్ ఫీల్డ్‌లు [#listen-fields]
+
+వివరాల కోసం [లిజెన్ ఫీల్డ్‌లు](/configuration/shared/listen/) చూడండి.
+
+### ఫీల్డ్‌లు [#fields]
+
+#### users
+
+**అవసరం**
+
+AnyTLS వినియోగదారులు.
+
+#### padding_scheme
+
+AnyTLS ప్యాడింగ్ స్కీమ్ లైన్ అర్రే.
+
+డిఫాల్ట్ ప్యాడింగ్ స్కీమ్:
+
+```json
+[
+  "stop=8",
+  "0=30-30",
+  "1=100-400",
+  "2=400-500,c,500-1000,c,500-1000,c,500-1000,c,500-1000",
+  "3=9-9,500-1000",
+  "4=500-1000",
+  "5=500-1000",
+  "6=500-1000",
+  "7=500-1000"
+]
+```
+
+#### tls
+
+TLS కాన్ఫిగరేషన్, [TLS](/configuration/shared/tls/#inbound) చూడండి.

@@ -1,0 +1,69 @@
+---
+title: Campos de UDP NAT
+---
+
+<Callout type="info" title="Alterações no sing-box 1.14.0">
+
+- ➕ [udp_mapping](#udp_mapping)
+- ➕ [udp_filtering](#udp_filtering)
+- ➕ [udp_nat_max](#udp_nat_max)
+
+</Callout>
+
+### Estrutura
+
+```json
+{
+  "udp_timeout": "5m",
+  "udp_mapping": "endpoint_independent",
+  "udp_filtering": "endpoint_independent",
+  "udp_nat_max": 0
+}
+```
+
+### Campos
+
+#### udp_timeout
+
+Tempo de expiração do UDP NAT.
+
+`5m` é usado por padrão.
+
+#### udp_mapping
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+Comportamento de mapeamento do UDP NAT.
+
+| Valor                        | Comportamento                                                                 |
+|------------------------------|-------------------------------------------------------------------------------|
+| `endpoint_independent`       | Reutiliza o mesmo mapeamento para o mesmo endereço e porta de origem em todos os destinos. |
+| `address_dependent`          | Usa um mapeamento separado para cada endereço de destino.                          |
+| `address_and_port_dependent` | Usa um mapeamento separado para cada endereço e porta de destino.                 |
+
+`endpoint_independent` é usado por padrão.
+
+#### udp_filtering
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+Comportamento de filtragem do UDP NAT.
+
+| Valor                        | Comportamento                                                               |
+|------------------------------|-----------------------------------------------------------------------------|
+| `endpoint_independent`       | Aceita pacotes de qualquer endpoint remoto.                                    |
+| `address_dependent`          | Aceita pacotes apenas de endereços remotos para os quais foram enviados pacotes.  |
+| `address_and_port_dependent` | Aceita pacotes apenas de endereços e portas remotos para os quais foram enviados pacotes. |
+
+`endpoint_independent` é usado por padrão.
+
+#### udp_nat_max
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+Número máximo de sessões do UDP NAT.
+
+Quando o limite é atingido, a sessão usada menos recentemente é encerrada.
+
+Quando não definido ou definido como `0`, `4096` é usado no iOS. Em outras plataformas, um valor entre `4096` e `16384` é selecionado com base na memória total;
+`16384` é usado se a memória total não puder ser detectada.

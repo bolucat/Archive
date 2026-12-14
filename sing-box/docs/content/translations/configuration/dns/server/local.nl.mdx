@@ -1,0 +1,79 @@
+---
+title: Lokaal
+---
+
+<Callout type="info" title="Wijzigingen in sing-box 1.14.0">
+
+- ➕ [neighbor_domain](#neighbor_domain)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.13.0">
+
+- ➕ [prefer_go](#prefer_go)
+
+</Callout>
+
+### Structuur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "",
+        "prefer_go": false,
+        "neighbor_domain": []
+
+        // Verbindingsvelden
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Verschil met de verouderde lokale server">
+
+* De oude verouderde lokale server verwerkt alleen IP-verzoeken; de nieuwe verwerkt alle soorten verzoeken en ondersteunt gelijktijdige IP-verzoeken.
+* De oude lokale server gebruikt standaard de standaard outbound tenzij `detour` is opgegeven; de nieuwe gebruikt een dialer net als een outbound, wat overeenkomt met het standaard gebruiken van een lege direct-outbound.
+
+</Callout>
+
+### Velden [#fields]
+
+#### prefer_go
+
+Indien ingeschakeld lost de `local`-DNS-server DNS waar mogelijk zelf op door rechtstreeks verbinding te maken.
+
+Dit schakelt specifiek het volgende gedrag uit dat als functie is toegevoegd in sing-box 1.13.0:
+
+1. Op Apple-platforms: proberen A/AAAA-verzoeken op te lossen via `getaddrinfo` in NetworkExtension.
+2. Op Linux: oplossen via de DBus-interface van `systemd-resolved` wanneer beschikbaar.
+
+Als enige uitzondering kan het volgende gedrag niet worden uitgeschakeld:
+
+1. In de grafische Android-client
+lost `local` DNS altijd op via de platforminterface,
+omdat er geen andere manier is om upstream-DNS-servers op te halen.
+Op apparaten met Android lager dan versie 10 kan deze interface alleen A/AAAA-verzoeken oplossen.
+
+2. Op macOS probeert `local` eerst DHCP in de Network Extension; omdat DHCP rekening houdt met verbindingsvelden,
+wordt dit niet uitgeschakeld door `prefer_go`.
+
+#### neighbor_domain
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Een lijst met domeinachtervoegsels waarvoor A/AAAA-aanvragen worden beantwoord via de
+[buurresolver](/configuration/shared/neighbor/) in plaats van via upstream.
+
+Elke vermelding moet beginnen met `.`. Alleen aanvragen waarvan het hostdeel (het deel
+vóór het achtervoegsel) geen punten bevat komen overeen; `.` komt overeen met elke
+naam met één label, zoals `nas`.
+
+Voorbeeld: `[".", ".lan"]`.
+
+### Verbindingsvelden [#dial-fields]
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor details.

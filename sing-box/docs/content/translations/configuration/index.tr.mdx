@@ -1,0 +1,62 @@
+---
+title: Giriş
+---
+
+sing-box, yapılandırma dosyaları için JSON kullanır.
+### Yapı [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {},
+  "dns": {},
+  "ntp": {},
+  "certificate": {},
+  "certificate_providers": [],
+  "http_clients": [],
+  "network_namespaces": [],
+  "endpoints": [],
+  "inbounds": [],
+  "outbounds": [],
+  "route": {},
+  "services": [],
+  "experimental": {}
+}
+```
+
+### Alanlar [#fields]
+
+| Anahtar        | Biçim                           |
+|----------------|---------------------------------|
+| `$schema`      | [JSON Schema](/configuration/schema/)        |
+| `log`          | [Günlük](/configuration/log/)                |
+| `dns`          | [DNS](/configuration/dns/)                   |
+| `ntp`          | [NTP](/configuration/ntp/)                   |
+| `certificate`  | [Sertifika](/configuration/certificate/)     |
+| `certificate_providers` | [Sertifika sağlayıcı](/configuration/shared/certificate-provider/) |
+| `http_clients` | [HTTP istemcisi](/configuration/shared/http-client/) |
+| `network_namespaces` | [Ağ ad alanı](/configuration/network-namespace/) |
+| `endpoints`    | [Uç Nokta](/configuration/endpoint/)         |
+| `inbounds`     | [Gelen](/configuration/inbound/)           |
+| `outbounds`    | [Giden](/configuration/outbound/)         |
+| `route`        | [Yönlendirme](/configuration/route/)         |
+| `services`     | [Hizmet](/configuration/service/)            |
+| `experimental` | [Deneysel](/configuration/experimental/)     |
+
+### Denetleme [#check]
+
+```bash
+sing-box check
+```
+
+### Biçimlendirme [#format]
+
+```bash
+sing-box format -w -c config.json -D config_directory
+```
+
+### Birleştirme [#merge]
+
+```bash
+sing-box merge output.json -c config.json -D config_directory
+```

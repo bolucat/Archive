@@ -1,0 +1,156 @@
+---
+title: Hysteria
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.12.0">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+  "auth": "",
+  "auth_str": "password",
+  "network": "",
+  "tls": {},
+
+  ... // שדות QUIC
+
+  ... // שדות חיוג
+
+  // הוצא משימוש
+
+  "recv_window_conn": 0,
+  "recv_window": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### שדות [#fields]
+
+#### server
+
+**חובה**
+
+כתובת השרת.
+
+#### server_port
+
+**חובה**
+
+פורט השרת.
+
+#### server_ports
+
+רשימת טווחי הפורטים של השרת.
+
+מתנגש עם `server_port`.
+
+#### hop_interval
+
+מרווח הזמן של קפיצת הפורטים.
+
+כברירת מחדל נעשה שימוש ב-`30s`.
+
+#### up, down
+
+**חובה**
+
+פורמט: `[מספר שלם] [יחידה]`, לדוגמה `100 Mbps, 640 KBps, 2 Gbps`
+
+יחידות נתמכות (תלוי רישיות, ‏b = ביטים, ‏B = בתים, ‏8b=1B):
+
+    bps (ביטים לשנייה)
+    Bps (בתים לשנייה)
+    Kbps (קילוביטים לשנייה)
+    KBps (קילובתים לשנייה)
+    Mbps (מגה-ביטים לשנייה)
+    MBps (מגה-בתים לשנייה)
+    Gbps (גיגה-ביטים לשנייה)
+    GBps (גיגה-בתים לשנייה)
+    Tbps (טרה-ביטים לשנייה)
+    TBps (טרה-בתים לשנייה)
+
+#### up_mbps, down_mbps
+
+**חובה**
+
+‏`up, down` ביחידות Mbps.
+
+#### obfs
+
+סיסמת הערפול.
+
+#### auth
+
+סיסמת האימות, בקידוד base64.
+
+#### auth_str
+
+סיסמת האימות.
+
+#### network
+
+הרשת המופעלת
+
+אחד מ-`tcp` `udp`.
+
+שתיהן מופעלות כברירת מחדל.
+
+#### tls
+
+**חובה**
+
+תצורת TLS, ראו [TLS](/configuration/shared/tls/#outbound).
+
+### שדות QUIC [#quic-fields]
+
+לפרטים ראו [שדות QUIC](/configuration/shared/quic/).
+
+### שדות חיוג [#dial-fields]
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).
+
+### שדות שהוצאו משימוש [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="הוצא משימוש ב-sing-box 1.14.0">
+
+יש להשתמש בשדה ה-QUIC ‏`stream_receive_window` במקום זאת.
+
+</Callout>
+
+#### recv_window
+
+<Callout type="error" title="הוצא משימוש ב-sing-box 1.14.0">
+
+יש להשתמש בשדה ה-QUIC ‏`connection_receive_window` במקום זאת.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="הוצא משימוש ב-sing-box 1.14.0">
+
+יש להשתמש בשדה ה-QUIC ‏`disable_path_mtu_discovery` במקום זאת.
+
+</Callout>

@@ -1,0 +1,176 @@
+---
+title: Klien MASQUE
+---
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Endpoint `masque-client` adalah klien proxy IP melalui HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## Struktur [#structure]
+
+```json
+{
+  "type": "masque-client",
+  "tag": "masque-client",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "",
+  "password": "",
+  "protocol": "connect-ip",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "http2_connect_mode": "extended",
+  "capsule_include_context_id": true,
+  "tls": {},
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+  "on_demand": false,
+
+  ... // Field HTTP2 / Field QUIC
+  ... // Field UDP NAT
+  ... // Field Dial
+}
+```
+
+<Callout type="info">
+
+Jika hanya ada satu item, tanda kurung siku `[]` pada larik JSON dapat dihilangkan.
+
+</Callout>
+
+## Field [#fields]
+
+### server
+
+**Wajib**
+
+Alamat server.
+
+### server_port
+
+**Wajib**
+
+Port server.
+
+### username
+
+Nama pengguna otorisasi Basic.
+
+### password
+
+Kata sandi otorisasi Basic.
+
+### protocol
+
+Token protokol yang dikirim dalam header HTTP/1.1 `Upgrade` atau pseudo-header Extended CONNECT HTTP/2 dan HTTP/3 `:protocol`.
+
+Defaultnya `connect-ip`.
+
+### path
+
+Jalur templat URI untuk sumber daya proxy IP, dapat berisi variabel `target` dan `ipproto`.
+
+`/.well-known/masque/ip/{target}/{ipproto}/` digunakan secara default.
+
+### headers
+
+Header tambahan pada permintaan HTTP.
+
+### version
+
+Versi HTTP.
+
+Nilai yang tersedia: `1`, `2`, `3`.
+
+`3` digunakan secara default.
+
+Jika `2`, [Field QUIC](#quic-fields) digantikan oleh [Field HTTP2](#http2-fields).
+
+### disable_version_fallback
+
+Menonaktifkan fallback otomatis ke versi HTTP yang lebih rendah.
+
+### http2_connect_mode
+
+Memilih format permintaan CONNECT untuk HTTP/2, termasuk fallback dari HTTP/3.
+
+- `extended` (default) menggunakan Extended CONNECT dengan [protocol](#protocol) dan [path](#path).
+- `plain` mengirim permintaan CONNECT biasa ke host dan port. Mode ini menghilangkan `:protocol`, `:scheme`, dan `:path` serta tidak menambahkan header `Capsule-Protocol`.
+  Gunakan [headers](#headers) untuk header apa pun yang diperlukan oleh server.
+
+### capsule_include_context_id
+
+Menyertakan Context ID 0 sebelum setiap paket IP dalam kapsul DATAGRAM. Diaktifkan secara default.
+
+Nonaktifkan opsi ini untuk server yang mengirim dan menerima paket IP mentah dalam kapsul DATAGRAM.
+Datagram HTTP/3 native selalu menyertakan Context ID.
+
+### tls
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#outbound).
+
+Wajib untuk HTTP/3.
+
+### address
+
+Alamat terowongan lokal statis dalam notasi CIDR, misalnya `192.0.2.2/32` dan `2001:db8::2/128`.
+
+Jika kosong, klien meminta alamat dari server.
+Saat dikonfigurasi, klien menggunakan alamat ini pada setiap koneksi dan mengabaikan penetapan alamat dari server.
+Klien menerima paket yang ditujukan ke prefiks ini selain [advertise_routes](#advertise_routes).
+
+### advertise_routes
+
+Daftar prefiks IP yang diiklankan ke server.
+
+Server akan merutekan lalu lintas untuk prefiks ini ke endpoint ini, yang kemudian ditangani sebagai lalu lintas inbound.
+
+### system
+
+Menggunakan antarmuka sistem.
+
+Memerlukan hak akses dan tidak boleh bertentangan dengan antarmuka sistem yang ada.
+
+Jika dinonaktifkan, sing-box menggunakan stack jaringan internal.
+
+### name
+
+Nama antarmuka kustom untuk antarmuka sistem.
+
+Nama antarmuka `masque` yang dibuat otomatis digunakan secara default.
+
+### mtu
+
+MTU terowongan.
+
+`1280` akan digunakan secara default.
+
+### on_demand
+
+Mengizinkan endpoint diputus koneksinya saat diperlukan.
+
+## Field HTTP2 [#http2-fields]
+
+Saat `version` bernilai `2`.
+
+Lihat [Field HTTP2](/configuration/shared/http2/) untuk detailnya.
+
+## Field QUIC [#quic-fields]
+
+Saat `version` bernilai `3` (default).
+
+Lihat [Field QUIC](/configuration/shared/quic/) untuk detailnya.
+
+## Field UDP NAT [#udp-nat-fields]
+
+Lihat [Field UDP NAT](/configuration/shared/udp-nat/) untuk detailnya.
+
+## Field Dial [#dial-fields]
+
+Lihat [Field Dial](/configuration/shared/dial/) untuk detailnya.

@@ -1,0 +1,44 @@
+---
+title: sing-box for Apple platforms
+---
+
+SFI/SFM/SFT 讓用戶管理及執行本地或遠端 sing-box 設定檔案，並提供平台專屬功能的實現，例如 TUN 透明代理實現。
+
+## 系統要求
+
+* iOS 15.0+ / macOS 13.0+ / Apple tvOS 17.0+
+* 一個非中國內地地區的 Apple 帳戶
+
+## 下載
+
+* [App Store](https://apps.apple.com/app/sing-box-mt/id6785326793)（iOS / Apple tvOS）
+* TestFlight（Beta）
+
+TestFlight 名額只開放予[贊助者](/sponsors/)（接受一次性贊助）。
+
+## 下載（iOS 越獄版本）
+
+* [GitHub Releases](https://github.com/SagerNet/sing-box/releases)
+    * `SFI-iphoneos-arm64.deb`：rootless
+    * `SFI-iphoneos-arm64e.deb`：roothide
+
+SFI 越獄版本：需要 rootless 或 roothide 的 iOS 15.0+
+
+額外功能：
+
+* 可在裝置上執行 [Tailscale SSH 伺服器](/configuration/endpoint/tailscale/#ssh_server)。
+* [程序匹配](/configuration/route/rule/#process_name)（`process_name`、`process_path`、`user` 等）可在路由與 DNS 規則中使用。
+
+## 下載（macOS 獨立版本）
+
+* [Homebrew Cask](https://formulae.brew.sh/cask/sfm)
+
+```bash
+# brew install sfm
+```
+
+* [GitHub Releases](https://github.com/SagerNet/sing-box/releases)
+
+## 原始碼
+
+* [GitHub](https://github.com/SagerNet/sing-box-for-apple)

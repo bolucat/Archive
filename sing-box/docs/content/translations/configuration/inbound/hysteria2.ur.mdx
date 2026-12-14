@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="sing-box 1.14.0 میں تبدیلیاں">
+
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 میں تبدیلیاں">
+
+- ⚠️ [masquerade](#masquerade)
+- ⚠️ [ignore_client_bandwidth](#ignore_client_bandwidth)
+
+</Callout>
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-in",
+  
+  ... // لسن فیلڈز
+
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "users": [
+    {
+      "name": "tobyxdd",
+      "password": "goofy_ahh_password"
+    }
+  ],
+  "ignore_client_bandwidth": false,
+  "tls": {},
+
+  ... // QUIC فیلڈز
+
+  "masquerade": "", // یا {}
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "stun_domain_resolver": "", // یا {}
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  }
+}
+```
+
+<Callout type="warn" title="آفیشل Hysteria2 سے فرق">
+
+آفیشل پروگرام **userpass** نامی توثیقی طریقے کی حمایت کرتا ہے،
+جو بنیادی طور پر `<username>:<password>` کے امتزاج کو اصل پاس ورڈ کے طور پر استعمال کرتا ہے،
+جبکہ sing-box یہ عرف فراہم نہیں کرتا۔
+آفیشل پروگرام کے ساتھ sing-box استعمال کرنے کے لیے، آپ کو اصل پاس ورڈ کے طور پر یہی امتزاج درج کرنا ہوگا۔
+
+</Callout>
+
+### لسن فیلڈز [#listen-fields]
+
+تفصیلات کے لیے [لسن فیلڈز](/configuration/shared/listen/) دیکھیں۔
+
+### فیلڈز [#fields]
+
+#### up_mbps, down_mbps
+
+زیادہ سے زیادہ بینڈوتھ، Mbps میں۔
+
+خالی ہونے پر لامحدود۔
+
+`ignore_client_bandwidth` کے ساتھ متصادم۔
+
+#### obfs.type
+
+QUIC ٹریفک اوبفسکیٹر کی قسم، `salamander` یا `gecko` میں سے کوئی ایک۔
+
+خالی ہونے پر غیر فعال۔
+
+#### obfs.password
+
+QUIC ٹریفک اوبفسکیٹر پاس ورڈ۔
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+بائٹس میں کم از کم آن وائر پیکٹ سائز۔ صرف Gecko۔
+
+ڈیفالٹ طور پر `512` استعمال ہوتا ہے۔
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+بائٹس میں زیادہ سے زیادہ آن وائر پیکٹ سائز۔ صرف Gecko۔
+
+ڈیفالٹ طور پر `1200` استعمال ہوتا ہے۔
+
+#### users
+
+Hysteria2 صارفین
+
+#### users.password
+
+توثیقی پاس ورڈ
+
+#### ignore_client_bandwidth
+
+*جب `up_mbps` اور `down_mbps` سیٹ نہ ہوں*:
+
+کلائنٹس کو Hysteria CC کے بجائے BBR CC استعمال کرنے کا حکم دیتا ہے۔
+
+*جب `up_mbps` اور `down_mbps` سیٹ ہوں*:
+
+کلائنٹس کو BBR CC استعمال کرنے سے منع کرتا ہے۔
+
+#### tls
+
+**لازمی**
+
+TLS کنفیگریشن، [TLS](/configuration/shared/tls/#inbound) دیکھیں۔
+
+### QUIC فیلڈز [#quic-fields]
+
+تفصیلات کے لیے [QUIC فیلڈز](/configuration/shared/quic/) دیکھیں۔
+
+#### masquerade
+
+توثیق ناکام ہونے پر HTTP3 سرور کا رویہ (URL اسٹرنگ کنفیگریشن)۔
+
+| اسکیم        | مثال                    | تفصیل            |
+|--------------|-------------------------|--------------------|
+| `file`       | `file:///var/www`       | بطور فائل سرور   |
+| `http/https` | `http://127.0.0.1:8080` | بطور ریورس پراکسی |
+
+`masquerade.type` کے ساتھ متصادم۔
+
+اگر masquerade کنفیگر نہ کیا جائے تو 404 صفحہ واپس کیا جائے گا۔
+
+#### masquerade.type
+
+توثیق ناکام ہونے پر HTTP3 سرور کا رویہ (آبجیکٹ کنفیگریشن)۔
+
+| قسم      | تفصیل                      | فیلڈز                               |
+|----------|-----------------------------|-------------------------------------|
+| `file`   | بطور فائل سرور             | `directory`                         |
+| `proxy`  | بطور ریورس پراکسی          | `url`, `rewrite_host`               |
+| `string` | مقررہ جواب کے ساتھ رد عمل | `status_code`, `headers`, `content` |
+
+`masquerade` کے ساتھ متصادم۔
+
+اگر masquerade کنفیگر نہ کیا جائے تو 404 صفحہ واپس کیا جائے گا۔
+
+#### masquerade.directory
+
+فائل سرور روٹ ڈائریکٹری۔
+
+#### masquerade.url
+
+ریورس پراکسی ہدف URL۔
+
+#### masquerade.rewrite_host
+
+`Host` ہیڈر کو ہدف URL میں دوبارہ لکھیں۔
+
+#### masquerade.status_code
+
+مقررہ جواب اسٹیٹس کوڈ۔
+
+#### masquerade.headers
+
+مقررہ جواب ہیڈرز۔
+
+#### masquerade.content
+
+مقررہ جواب مواد۔
+
+#### bbr_profile
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+BBR کنجیشن کنٹرول الگورتھم پروفائل، `conservative`، `standard` یا `aggressive` میں سے کوئی ایک۔
+
+ڈیفالٹ طور پر `standard` استعمال ہوتا ہے۔
+
+#### brutal_debug
+
+Hysteria Brutal CC کے لیے ڈیبگ معلومات کی لاگنگ فعال کریں۔
+
+#### realm
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+NAT ٹریورسل فعال کرنے کے لیے اس ان باؤنڈ کو Hysteria Realm رینڈیزو سروس میں رجسٹر کریں۔
+
+رینڈیزو سروس کے لیے [Hysteria Realm](/configuration/service/hysteria-realm/) دیکھیں۔
+
+#### realm.server_url
+
+**لازمی**
+
+Realm رینڈیزو سروس URL۔
+
+#### realm.token
+
+realm کے لیے Bearer ٹوکن۔ realm پر کنفیگر کردہ `users[].token` میں سے کسی ایک سے مطابقت رکھنا لازمی ہے۔
+
+#### realm.realm_id
+
+**لازمی**
+
+realm پر سلاٹ شناخت کنندہ۔
+
+1–64 حروف، `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$` سے مطابقت رکھنا لازمی ہے۔
+
+اس سرور کو تلاش کرنے کے لیے آؤٹ باؤنڈز کو یہی `realm_id` استعمال کرنا لازمی ہے۔
+
+#### realm.stun_servers
+
+**لازمی**
+
+عوامی پتے دریافت کرنے کے لیے استعمال ہونے والے STUN سرورز (`host` یا `host:port`) کی فہرست۔
+
+#### realm.stun_domain_resolver
+
+STUN سرور کے ڈومین ناموں کو حل کرنے کے لیے استعمال ہونے والا ڈومین ریزالور سیٹ کریں۔
+
+یہ اختیار `action` فیلڈ کے بغیر [route DNS اصول ایکشن](/configuration/dns/rule_action/#route) جیسا فارمیٹ استعمال کرتا ہے۔
+
+اس اختیار کو براہ راست اسٹرنگ پر سیٹ کرنا اس اختیار کے `server` کو سیٹ کرنے کے برابر ہے۔
+
+خالی ہونے پر ڈیفالٹ ڈومین ریزالور استعمال ہوتا ہے۔
+
+#### realm.ip_version
+
+realm کنکشنز (STUN، ہول پنچنگ اور نتیجتاً QUIC پاتھ) کو صرف ایک IP ورژن تک محدود کریں۔
+
+`4` یا `6`۔ خالی ہونے پر دونوں استعمال ہوتے ہیں۔
+
+`listen` پتہ منتخب کردہ ورژن کے موافق ہونا لازمی ہے۔
+
+#### realm.port_mapping
+
+UPnP یا NAT-PMP کے ذریعے مقامی گیٹ وے پر UDP پورٹ میپنگ برقرار رکھیں۔
+
+اس کی حمایت کرنے والے گیٹ ویز کے پیچھے ہول پنچنگ کی قابل اعتمادی کو بہتر بناتا ہے۔
+
+IPv4 درکار ہے: `"ip_version": 6` کے ساتھ متصادم۔
+
+#### realm.port_mapping.enabled
+
+پورٹ میپنگ فعال کریں۔
+
+#### realm.port_mapping.timeout
+
+گیٹ وے دریافت اور میپنگ آپریشنز کے لیے ٹائم آؤٹ۔
+
+ڈیفالٹ طور پر `10s` استعمال ہوتا ہے۔
+
+#### realm.port_mapping.lifetime
+
+میپنگ کی لیز مدت۔
+
+ڈیفالٹ طور پر `10m` استعمال ہوتا ہے۔
+
+#### realm.http_client
+
+realm سے بات چیت کرنے کے لیے استعمال ہونے والا HTTP کلائنٹ۔
+
+تفصیلات کے لیے [HTTP کلائنٹ](/configuration/shared/http-client/) دیکھیں۔

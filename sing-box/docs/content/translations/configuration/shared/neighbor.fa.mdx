@@ -1,0 +1,49 @@
+---
+title: تفکیک همسایه
+---
+
+تطبیق دستگاه‌های LAN بر اساس نشانی MAC و نام میزبان با استفاده از
+آیتم‌های قاعدهٔ [`source_mac_address`](/configuration/route/rule/#source_mac_address) و
+[`source_hostname`](/configuration/route/rule/#source_hostname).
+
+تفکیک همسایه (Neighbor resolution) هنگامی که این آیتم‌های قاعده وجود داشته باشند
+یا هنگامی که یک [سرور DNS محلی](/configuration/dns/server/local/) فیلد
+[neighbor_domain](/configuration/dns/server/local/#neighbor_domain) را تنظیم کند، به‌طور خودکار فعال می‌شود.
+برای فعال کردن اجباری آن جهت ثبت گزارش بدون قاعده، از [`route.find_neighbor`](/configuration/route/#find_neighbor) استفاده کنید.
+
+## Linux
+
+به‌صورت بومی کار می‌کند. به هیچ تنظیم ویژه‌ای نیاز نیست.
+
+تفکیک نام میزبان نیازمند فایل‌های DHCP lease است که
+به‌طور خودکار از سرورهای DHCP رایج (dnsmasq، odhcpd، ISC dhcpd، Kea) شناسایی می‌شوند.
+مسیرهای سفارشی را می‌توان از طریق [`route.dhcp_lease_files`](/configuration/route/#dhcp_lease_files) تنظیم کرد.
+
+## Android
+
+<Callout type="info">
+
+فقط در کلاینت‌های گرافیکی پشتیبانی می‌شود.
+
+</Callout>
+
+نیازمند Android 11 یا بالاتر و دسترسی ROOT است.
+
+برای اشتراک‌گذاری اتصال VPN باید از [VPNHotspot](https://github.com/Mygod/VPNHotspot) استفاده شود.
+قابلیت‌های داخلی رام مانند «استفاده از VPN برای دستگاه‌های متصل» می‌توانند VPN را به اشتراک بگذارند،
+اما قادر به ارائهٔ اطلاعات نشانی MAC یا نام میزبان نیستند.
+
+در تنظیمات VPNHotspot، گزینهٔ **IP Masquerade Mode** را روی **None** قرار دهید.
+
+فقط قواعد route/DNS پشتیبانی می‌شوند. مسیرهای include/exclude در TUN پشتیبانی نمی‌شوند.
+
+### نمایش‌پذیری نام میزبان [#hostname-visibility]
+
+نام میزبان فقط در صورتی در sing-box قابل مشاهده است که در VPNHotspot قابل مشاهده باشد.
+برای دستگاه‌های Apple، در تنظیمات Wi-Fi شبکهٔ متصل، گزینهٔ **نشانی خصوصی Wi-Fi** را از **چرخشی** به **ثابت** تغییر دهید.
+دستگاه‌های غیر Apple همیشه قابل مشاهده هستند.
+
+## macOS
+
+نیازمند نسخهٔ مستقل (افزونهٔ سیستمی macOS) است.
+نسخهٔ App Store می‌تواند VPN را به‌عنوان hotspot به اشتراک بگذارد اما از خواندن نشانی MAC یا نام میزبان پشتیبانی نمی‌کند.

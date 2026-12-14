@@ -1,0 +1,37 @@
+---
+title: Wi-Fi 狀態
+---
+
+<Callout type="info" title="sing-box 1.13.0 中的更改">
+
+➕ Linux 支援  
+➕ Windows 支援
+
+</Callout>
+
+sing-box 可以監控 Wi-Fi 狀態，以啟用依據 `wifi_ssid` 和 `wifi_bssid` 的路由規則。
+
+### 平台支援
+
+| 平台       | 支援 | 備註                 |
+|------------|------|----------------------|
+| Android    | ✅ | 圖形介面用戶端中     |
+| Apple 平台 | ✅ | 圖形介面用戶端中     |
+| Linux      | ✅ | 需要受支援的常駐程式 |
+| Windows    | ✅ | WLAN API             |
+| 其他       | ❌ |                      |
+
+### Linux
+
+支援下列後端，並會依優先順序自動偵測：
+
+| 後端           | 介面        |
+|----------------|-------------|
+| NetworkManager | D-Bus       |
+| IWD            | D-Bus       |
+| wpa_supplicant | Unix 通訊端 |
+| ConnMan        | D-Bus       |
+
+### Windows
+
+使用 Windows WLAN API。

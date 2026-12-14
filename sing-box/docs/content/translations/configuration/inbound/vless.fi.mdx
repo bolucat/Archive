@@ -1,0 +1,63 @@
+---
+title: VLESS
+---
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-in",
+
+  ... // Listen-kentät
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "flow": ""
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Listen-kentät [#listen-fields]
+
+Katso lisätietoja kohdasta [Listen-kentät](/configuration/shared/listen/).
+
+### Kentät [#fields]
+
+#### users
+
+**Pakollinen**
+
+VLESS-käyttäjät.
+
+#### users.uuid
+
+**Pakollinen**
+
+VLESS-käyttäjätunnus.
+
+#### users.flow
+
+VLESS-aliprotokolla.
+
+Käytettävissä olevat arvot:
+
+* `xtls-rprx-vision`
+
+#### tls
+
+TLS-määritys, katso [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Katso lisätietoja kohdasta [Multiplex](/configuration/shared/multiplex/#inbound).
+
+#### transport
+
+V2Ray-siirtomääritys, katso [V2Ray-siirto](/configuration/shared/v2ray-transport/).

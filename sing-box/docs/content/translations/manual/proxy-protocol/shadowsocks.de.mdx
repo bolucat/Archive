@@ -1,0 +1,118 @@
+---
+title: Shadowsocks
+---
+
+Shadowsocks ist das bekannteste in China entwickelte Proxy-Protokoll.
+Es existiert in mehreren Versionen, empfohlen werden jedoch nur AEAD-2022-Chiffren
+über TCP mit Multiplexing.
+
+| Chiffren       | Spezifikation                                              | Kryptografisch solide | Resistent gegen passive Erkennung | Resistent gegen aktive Prüfungen |
+|----------------|------------------------------------------------------------|-------------------------|---------------------------|-----------------------|
+| Stromchiffren  | [shadowsocks.org](https://shadowsocks.org/doc/stream.html) | ⚠️        | ⚠️          | ⚠️      |
+| AEAD           | [shadowsocks.org](https://shadowsocks.org/doc/aead.html)   | ✅        | ⚠️          | ⚠️      |
+| AEAD 2022      | [shadowsocks.org](https://shadowsocks.org/doc/sip022.html) | ✅        | ✅          | ❓       |
+
+(Wir empfehlen dringend, UDP-Datenverkehr per Multiplexing über TCP zu senden, da
+er andernfalls für passive Erkennung anfällig ist.)
+
+## Passwortgenerator [#password-generator]
+
+<PasswordGenerator dual={true} />
+
+## Server-Beispiel [#server-example]
+
+<Tabs items={["Einzelbenutzer", "Mehrbenutzer"]}>
+<Tab value="Einzelbenutzer">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Mehrbenutzer">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>",
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<user_password>"
+        }
+      ],
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Client-Beispiel [#client-example]
+
+<Tabs items={["Einzelbenutzer", "Mehrbenutzer"]}>
+<Tab value="Einzelbenutzer">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Mehrbenutzer">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>:<user_password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

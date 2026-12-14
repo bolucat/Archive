@@ -1,0 +1,162 @@
+---
+title: ACME
+---
+
+<Callout type="info" title="Změny v sing-box 1.14.0">
+
+- ➕ [account_key](#account_key)
+- ➕ [key_type](#key_type)
+- ➕ [profile](#profile)
+- ➕ [http_client](#http_client)
+
+</Callout>
+
+<Callout type="info">
+
+Vyžaduje značku sestavení `with_acme`.
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "acme",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "default_server_name": "",
+  "email": "",
+  "provider": "",
+  "account_key": "",
+  "disable_http_challenge": false,
+  "disable_tls_alpn_challenge": false,
+  "alternative_http_port": 0,
+  "alternative_tls_port": 0,
+  "external_account": {
+    "key_id": "",
+    "mac_key": ""
+  },
+  "dns01_challenge": {},
+  "key_type": "",
+  "profile": "",
+  "http_client": "" // nebo {}
+}
+```
+
+### Pole [#fields]
+
+#### domain
+
+**Povinné**
+
+Seznam domén.
+
+#### data_directory
+
+Adresář pro ukládání dat ACME.
+
+Pokud je prázdné, použije se `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic`.
+
+#### default_server_name
+
+Název serveru, který se použije při výběru certifikátu, pokud je pole ServerName v ClientHello prázdné.
+
+#### email
+
+E-mailová adresa používaná při vytváření nebo výběru existujícího účtu na serveru ACME.
+
+#### provider
+
+Použitý poskytovatel ACME CA.
+
+| Hodnota | Poskytovatel |
+|---|---|
+| `letsencrypt` (výchozí) | Let's Encrypt |
+| `zerossl` | ZeroSSL |
+| `https://...` | Vlastní |
+
+Když má `provider` hodnotu `zerossl`, sing-box automaticky vyžádá přihlašovací údaje ZeroSSL EAB, pokud je nastaven `email` a
+`external_account` je prázdné.
+
+Když má `provider` hodnotu `zerossl`, je vyžadována alespoň jedna z hodnot `external_account`, `email` nebo `account_key`.
+
+#### account_key
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Soukromý klíč existujícího účtu ACME kódovaný v PEM.
+
+#### disable_http_challenge
+
+Zakáže všechny výzvy HTTP.
+
+#### disable_tls_alpn_challenge
+
+Zakáže všechny výzvy TLS-ALPN
+
+#### alternative_http_port
+
+Alternativní port pro výzvu ACME HTTP; pokud není prázdný, použije se místo portu 80 ke spuštění
+naslouchání pro výzvu HTTP.
+
+#### alternative_tls_port
+
+Alternativní port pro výzvu ACME TLS-ALPN; aby výzva uspěla, musí systém přesměrovat port 443 na tento
+port.
+
+#### external_account
+
+EAB (External Account Binding) obsahuje informace potřebné k navázání nebo namapování účtu ACME na jiný účet, který
+CA zná.
+
+Vazby externích účtů slouží k přiřazení účtu ACME k existujícímu účtu v systému mimo ACME, například
+v zákaznické databázi CA.
+
+Chcete-li povolit vazbu účtu ACME, musí CA provozující server ACME poskytnout klientovi ACME klíč MAC a
+identifikátor klíče prostřednictvím mechanismu mimo ACME. §7.3.4
+
+#### external_account.key_id
+
+Identifikátor klíče.
+
+#### external_account.mac_key
+
+Klíč MAC.
+
+#### dns01_challenge
+
+Pole výzvy ACME DNS01. Pokud je nakonfigurováno, ostatní metody výzev budou zakázány.
+
+Podrobnosti viz [Pole výzvy DNS01](/configuration/shared/dns01_challenge/).
+
+#### key_type
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Typ soukromého klíče generovaného pro nové certifikáty.
+
+| Hodnota | Typ |
+|---|---|
+| `ed25519` | Ed25519 |
+| `p256` | P-256 |
+| `p384` | P-384 |
+| `rsa2048` | RSA |
+| `rsa4096` | RSA |
+
+#### profile
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Profil ACME použitý pro vydávání certifikátů.
+
+Pokud je prázdné a `provider` je Let's Encrypt, automaticky se použije `shortlived`, pokud je některá doména IP adresou.
+
+#### http_client
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Klient HTTP pro všechny HTTP požadavky poskytovatele.
+
+Podrobnosti viz [Pole klienta HTTP](/configuration/shared/http-client/).

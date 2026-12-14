@@ -1,0 +1,30 @@
+---
+title: QUIC-mezők
+---
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+### Szerkezet [#structure]
+
+```json
+{
+  "initial_packet_size": 0,
+  "disable_path_mtu_discovery": false,
+
+  ... // HTTP2-mezők
+}
+```
+
+### Mezők [#fields]
+
+#### initial_packet_size
+
+Kezdeti QUIC-csomagméret.
+
+#### disable_path_mtu_discovery
+
+QUIC path MTU felderítés letiltása.
+
+### HTTP2-mezők [#http2-fields]
+
+Részletekért lásd: [HTTP2-mezők](/configuration/shared/http2/).

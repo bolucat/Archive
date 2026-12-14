@@ -1,0 +1,44 @@
+<UserControl
+    x:Class="SFW.Updates.UpdateSection"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:ui="using:SFW"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:settings="using:SFW.Settings">
+    <settings:SettingsGroup>
+        <settings:SettingsCard Header="Check for updates automatically" Glyph="{x:Bind ui:AppIcons.Clock}">
+            <ToggleSwitch x:Name="Automatic"
+                          AutomationProperties.Name="Check for updates automatically"
+                          Style="{StaticResource SettingsToggleSwitchStyle}" />
+        </settings:SettingsCard>
+        <settings:SettingsCard Header="Update track" Glyph="{x:Bind ui:AppIcons.Branch}">
+            <ComboBox x:Name="Channel"
+                      AutomationProperties.Name="Update track"
+                      Style="{StaticResource SettingsComboBoxStyle}">
+                <x:String>Stable</x:String>
+                <x:String>Beta</x:String>
+            </ComboBox>
+        </settings:SettingsCard>
+        <settings:SettingsCard Header="GitHub token" Glyph="{x:Bind ui:AppIcons.Key}">
+            <Button x:Name="TokenButton" Content="Set" Click="EditTokenClick" />
+        </settings:SettingsCard>
+        <settings:SettingsCard x:Name="CheckCard"
+                               Style="{StaticResource SettingsActionCardStyle}"
+                               Header="Check for updates"
+                               Glyph="{x:Bind ui:AppIcons.ArrowClockwise}"
+                               Click="CheckClick">
+            <settings:SettingsCard.ContextFlyout>
+                <MenuFlyout>
+                    <MenuFlyoutItem x:Name="ForceCheckItem" Text="Force show latest version as update" Click="ForceCheckClick" />
+                </MenuFlyout>
+            </settings:SettingsCard.ContextFlyout>
+        </settings:SettingsCard>
+        <settings:SettingsCard x:Name="Available"
+                               Style="{StaticResource SettingsActionCardStyle}"
+                               Header="Update"
+                               Glyph="{x:Bind ui:AppIcons.ArrowDownload}"
+                               Visibility="Collapsed"
+                               Click="ViewClick">
+            <TextBlock x:Name="AvailableVersion" Style="{StaticResource SettingsValueTextStyle}" />
+        </settings:SettingsCard>
+    </settings:SettingsGroup>
+</UserControl>

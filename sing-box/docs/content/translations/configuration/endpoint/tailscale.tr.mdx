@@ -1,0 +1,246 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="sing-box 1.15.0 sürümündeki değişiklikler">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 sürümündeki değişiklikler">
+
+- ➕ [listen_port](#listen_port)
+- ➕ [ssh_server](#ssh_server)
+- ➕ [taildrop_directory](#taildrop_directory)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 sürümündeki değişiklikler">
+
+- ➕ [relay_server_port](#relay_server_port)
+- ➕ [relay_server_static_endpoints](#relay_server_static_endpoints)
+- ➕ [system_interface](#system_interface)
+- ➕ [system_interface_name](#system_interface_name)
+- ➕ [system_interface_mtu](#system_interface_mtu)
+- ➕ [advertise_tags](#advertise_tags)
+
+</Callout>
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-ep",
+  "state_directory": "",
+  "auth_key": "",
+  "control_url": "",
+  "ephemeral": false,
+  "hostname": "",
+  "accept_routes": false,
+  "exit_node": "",
+  "exit_node_allow_lan_access": false,
+  "advertise_routes": [],
+  "advertise_exit_node": false,
+  "advertise_tags": [],
+  "listen_port": 0,
+  "relay_server_port": 0,
+  "relay_server_static_endpoints": [],
+  "system_interface": false,
+  "system_interface_name": "",
+  "system_interface_mtu": 0,
+  "udp_timeout": "5m",
+  "ssh_server": false, // veya {}
+  "taildrop_directory": "",
+  "on_demand": false,
+
+  ... // Dial alanları
+}
+```
+
+### Alanlar [#fields]
+
+#### state_directory
+
+Tailscale durumunun saklandığı dizin.
+
+Varsayılan olarak `tailscale` kullanılır.
+
+Örnek: `$HOME/.tailscale`
+
+#### auth_key
+
+<Callout type="info">
+
+Kimlik doğrulama anahtarı zorunlu değildir. Varsayılan olarak sing-box oturum açma URL’sini günlüğe kaydeder.
+
+</Callout>
+
+Düğümü oluşturmak için kullanılan kimlik doğrulama anahtarı. Düğüm daha önce saklanan durumdan zaten oluşturulmuşsa bu alan kullanılmaz.
+
+#### control_url
+
+Koordinasyon sunucusu URL’si.
+
+Varsayılan olarak `https://controlplane.tailscale.com` kullanılır.
+
+#### ephemeral
+
+Örneğin geçici (Ephemeral) düğüm olarak kaydedilip kaydedilmeyeceğini belirtir (https://tailscale.com/s/ephemeral-nodes).
+
+#### hostname
+
+Düğümün ana makine adı.
+
+Varsayılan olarak sistem ana makine adı kullanılır.
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren">
+
+iOS, tvOS ve Android’de varsayılan olarak aygıt adı kullanılır.
+
+</Callout>
+
+Örnek: `localhost`
+
+#### accept_routes
+
+Düğümün diğer düğümler tarafından duyurulan yönlendirmeleri kabul edip etmeyeceğini belirtir.
+
+#### exit_node
+
+Kullanılacak çıkış düğümünün (exit node) adı veya IP adresi.
+
+#### exit_node_allow_lan_access
+
+<Callout type="info">
+
+Çıkış düğümünde karşılık gelen bir duyurulmuş yönlendirme yoksa `exit_node_allow_lan_access` ayarlı olsa bile özel ağ trafiği çıkış düğümüne yönlendirilemez.
+
+</Callout>
+
+Yerel olarak erişilebilir alt ağların doğrudan mı yoksa çıkış düğümü üzerinden mi yönlendirileceğini belirtir.
+
+#### advertise_routes
+
+Mevcut düğüm üzerinden erişilebilir olarak Tailscale ağına duyurulacak CIDR önekleri.
+
+Örnek: `["192.168.1.1/24"]`
+
+#### advertise_exit_node
+
+Düğümün kendisini çıkış düğümü olarak duyurup duyurmayacağını belirtir.
+
+#### advertise_tags
+
+ACL uygulaması için bu düğüme duyurulacak etiketler.
+
+Örnek: `["tag:server"]`
+
+#### listen_port
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+WireGuard ve eşler arası trafik için dinlenecek UDP bağlantı noktası.
+
+Varsayılan olarak otomatik bir bağlantı noktası seçilir.
+
+#### relay_server_port
+
+Diğer Tailscale düğümlerinden gelen aktarma (relay) bağlantıları için dinlenecek bağlantı noktası.
+
+#### relay_server_static_endpoints
+
+Aktarma sunucusu için duyurulacak statik uç noktalar.
+
+#### system_interface
+
+Tailscale için bir sistem TUN arayüzü oluşturur.
+
+#### system_interface_name
+
+Özel TUN arayüz adı. Varsayılan olarak `tailscale` (veya macOS’te `utun`) kullanılır.
+
+#### system_interface_mtu
+
+TUN MTU değerini geçersiz kılar. Varsayılan olarak Tailscale’in kendi MTU değeri kullanılır.
+
+#### udp_timeout
+
+UDP NAT süre dolumu zamanı.
+
+Varsayılan olarak `5m` kullanılır.
+
+#### ssh_server
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+Tailnet 22 numaralı bağlantı noktasında bir Tailscale SSH sunucusu çalıştırır.
+
+Erişim, her bağlantıyı yerel bir kullanıcıyla eşleştiren Tailscale yönetim konsolundaki SSH ACL tarafından denetlenir. Bu kullanıcının nasıl çözümlendiği ve hangi kullanıcılara izin verildiği platforma bağlıdır:
+
+- **Linux** ve **macOS**: sing-box’ın çalıştığı kullanıcıdan farklı bir kullanıcıya geçmek için root olarak çalıştırılması gerekir.
+- **Windows**: komut satırı istemcisinde sing-box’ın çalıştığı hesaptan farklı bir yerel hesapla eşleştirilen oturumlar reddedilir. Grafik istemcide böyle bir kısıtlama yoktur.
+- **Android**: `root` süper kullanıcıdır (UID 0) ve `shell` ADB kabuk kullanıcısıdır (UID 2000); diğer tüm adlar yüklü bir uygulamanın paket adı olarak çözümlenir ve o uygulamanın UID’si ile veri dizini ana dizin olacak şekilde çalışır. `termux`, `com.termux` için ve `sing-box`, uygulamanın kendi paket adı için bir kısayoldur; Termux yüklüyse `root` ve `termux` kullanıcıları Termux ortamını yükler. sing-box uygulamasının kendisi olarak çalışmak root gerektirmez, ancak diğer tüm kullanıcılar için root erişimi gerekir.
+- **macOS**: SSH sunucusu yalnızca bağımsız (standalone) sürümde kullanılabilir ve Helper Service gerektirir; App Store sürümü desteklenmez.
+- **iOS**: SSH sunucusu yalnızca jailbreak derlemesinde kullanılabilir; App Store ve TestFlight sürümleri desteklenmez.
+- **tvOS**: henüz desteklenmiyor.
+
+Nesne biçimi:
+
+```json
+{
+  "enabled": true,
+  "disable_pty": false,
+  "disable_sftp": false,
+  "disable_forwarding": false
+}
+```
+
+`ssh_server` değerini `true` olarak ayarlamak `{ "enabled": true }` ile eşdeğerdir.
+
+#### ssh_server.enabled
+
+SSH sunucusunu etkinleştirir.
+
+#### ssh_server.disable_pty
+
+PTY ayırma isteklerini reddeder.
+
+#### ssh_server.disable_sftp
+
+SFTP alt sistemini reddeder.
+
+#### ssh_server.disable_forwarding
+
+SSH aracısı yönlendirmesi dâhil yerel ve uzak TCP ile Unix soketi yönlendirmesini reddeder.
+
+#### taildrop_directory
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+Tailnet eşlerinden alınan dosyaların saklandığı dizin.
+
+Göreli yollar, [state_directory](#state_directory) alanında olduğu gibi çalışma dizinine göre çözümlenir.
+
+Varsayılan olarak `Taildrop` kullanılır.
+
+#### on_demand
+
+<Callout type="info" title="sing-box 1.15.0 sürümünden itibaren" />
+
+Gerektiğinde uç nokta bağlantısının kesilmesine izin verir.
+
+### Dial alanları [#dial-fields]
+
+<Callout type="info">
+
+Tailscale uç noktalarındaki Dial alanları yalnızca denetim düzlemine nasıl bağlanılacağını denetler ve gerçek bağlantılarla ilgisi yoktur.
+
+</Callout>
+
+Ayrıntılar için [Dial alanları](/configuration/shared/dial/) bölümüne bakın.
+
+### Etkileşimli kimlik doğrulama [#interactive-authentication]
+
+Uç noktada kimlik doğrulaması yapmak ve uç noktayı yönetmek için sing-box kontrol panelinde veya herhangi bir sing-box grafik istemcisinde `Araçlar` > `Uç noktalar` menüsünü kullanın.

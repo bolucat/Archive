@@ -1,0 +1,98 @@
+---
+title: OpenConnect
+---
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+### Құрылым [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "tag": "",
+
+        "endpoint": "oc-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Өрістер [#fields]
+
+#### endpoint
+
+**Міндетті**
+
+[OpenConnect endpoint](/configuration/endpoint/openconnect/) тегі.
+
+DNS сұраулары OpenConnect endpoint арқылы VPN сервері жіберген шешушілерге жіберіледі.
+
+#### accept_default_resolvers
+
+Сәйкес келмеген сұраулар үшін VPN сервері жіберген жалпы шешушілерді қабылдау.
+
+Қосылса, жалпы шешушілер сервер барлық DNS-ті туннель арқылы өткізуді талап еткенде немесе split DNS ережелері мен жұрнақтарын бермегенде ғана әдепкі ретінде пайдаланылады. Әйтпесе сәйкес келмеген сұраулар `NXDOMAIN` қайтарады.
+
+#### accept_search_domain
+
+Қосылса және жіберілген іздеу домендері болса, бір белгіден тұратын сұраулар (мысалы, `intranet`) біреуі шешілгенше әр іздеу доменімен қайталанады.
+
+Іздеу доменімен толықтырудың бәрі `NXDOMAIN` қайтарса, бастапқы толық емес атау әдепкі шешушінің қалыпты әрекетіне сай өңделеді.
+
+### Мысалдар [#examples]
+
+<Tabs items={["Тек split DNS", "Жіберілген әдепкі шешушілерді қабылдау"]}>
+<Tab value="Тек split DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openconnect",
+        "tag": "oc",
+        "endpoint": "oc-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "oc",
+        "action": "route",
+        "server": "oc"
+      }
+    ],
+    "final": "local"
+  }
+}
+```
+
+</Tab>
+<Tab value="Жіберілген әдепкі шешушілерді қабылдау">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "endpoint": "oc-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

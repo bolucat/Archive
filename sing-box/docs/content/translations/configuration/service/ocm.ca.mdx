@@ -1,0 +1,187 @@
+---
+title: OCM
+---
+
+<Callout type="error" title="Eliminat a sing-box 1.14.10">
+
+El servei OCM es va eliminar a sing-box 1.14.10. Aquest ús no té cap valor; utilitza ADE en el seu lloc. Fa temps que el servei no pot funcionar correctament i comporta riscos.
+
+</Callout>
+
+El servei OCM (OpenAI Codex Multiplexer) és un servei de multiplexació que et permet accedir remotament a la subscripció local d’OpenAI Codex mitjançant testimonis personalitzats.
+
+Gestiona l’autenticació OAuth amb l’API d’OpenAI a la màquina local mentre permet que els clients remots s’autentiquin amb testimonis personalitzats.
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "ocm",
+
+  ... // Camps d’escolta
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### Camps d’escolta [#listen-fields]
+
+Consulta [Camps d’escolta](/configuration/shared/listen/) per obtenir més detalls.
+
+### Camps [#fields]
+
+#### credential_path
+
+Camí al fitxer de credencials OAuth d’OpenAI.
+
+Si no s’especifica, per defecte és:
+- `$CODEX_HOME/auth.json` si la variable d’entorn `CODEX_HOME` està definida
+- `~/.codex/auth.json` en cas contrari
+
+Els testimonis renovats s’escriuen automàticament a la mateixa ubicació.
+
+#### usages_path
+
+Camí al fitxer per desar estadístiques agregades d’ús de l’API.
+
+El seguiment d’ús queda desactivat si no s’especifica.
+
+Quan està activat, el servei registra i desa estadístiques completes, com ara:
+- Nombre de peticions
+- Ús de testimonis (entrada, sortida, en memòria cau)
+- Costos calculats en USD segons les tarifes de l’API d’OpenAI
+
+Les estadístiques s’organitzen per model i opcionalment per usuari quan l’autenticació està activada.
+
+El fitxer d’estadístiques es desa automàticament cada minut i en aturar el servei.
+
+#### users
+
+Llista d’usuaris autoritzats per a l’autenticació amb testimoni.
+
+Si és buit, no cal autenticació.
+
+Format de l’objecte:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+Camps de l’objecte:
+
+- `name`: Identificador del nom d’usuari per al seguiment.
+- `token`: Testimoni Bearer per a l’autenticació. Els clients s’autentiquen definint la capçalera `Authorization: Bearer <token>`.
+
+#### headers
+
+Capçaleres HTTP personalitzades per enviar a l’API d’OpenAI.
+
+Aquestes capçaleres substituiran qualsevol capçalera existent amb el mateix nom.
+
+#### detour
+
+Etiqueta de la sortida per connectar-se a l’API d’OpenAI.
+
+#### tls
+
+Configuració TLS; consulta [TLS](/configuration/shared/tls/#inbound).
+
+### Exemple [#example]
+
+#### Servidor [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "127.0.0.1",
+      "listen_port": 8080
+    }
+  ]
+}
+```
+
+#### Client
+
+Afegeix a `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # estableix-lo com a perfil per defecte
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # si l’últim model encara no s’ha publicat
+# model_reasoning_effort = "xhigh"
+```
+
+A continuació, executa:
+
+```bash
+codex --profile ocm
+```
+
+### Exemple amb autenticació [#example-with-authentication]
+
+#### Servidor [#server-1]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./codex-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "sk-ocm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "sk-ocm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Client
+
+Afegeix a `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # estableix-lo com a perfil per defecte
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+experimental_bearer_token = "sk-ocm-hello-world"
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # si l’últim model encara no s’ha publicat
+# model_reasoning_effort = "xhigh"
+```
+
+A continuació, executa:
+
+```bash
+codex --profile ocm
+```

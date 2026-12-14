@@ -1,0 +1,43 @@
+---
+title: HTTP2 ಕ್ಷೇತ್ರಗಳು
+---
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### idle_timeout
+
+ನಿಷ್ಕ್ರಿಯ ಸಂಪರ್ಕ ಟೈಮ್‌ಔಟ್, golang ನ Duration ಫಾರ್ಮ್ಯಾಟ್‌ನಲ್ಲಿ.
+
+#### keep_alive_period
+
+ಕೀಪ್ ಅಲೈವ್ ಅವಧಿ, golang ನ Duration ಫಾರ್ಮ್ಯಾಟ್‌ನಲ್ಲಿ.
+
+#### stream_receive_window
+
+HTTP2 ಸ್ಟ್ರೀಮ್-ಮಟ್ಟದ ಫ್ಲೋ-ಕಂಟ್ರೋಲ್ ರಿಸೀವ್ ವಿಂಡೋ ಗಾತ್ರ.
+
+ಮೆಮೊರಿ ಗಾತ್ರದ ಫಾರ್ಮ್ಯಾಟ್ ಅನ್ನು ಸ್ವೀಕರಿಸುತ್ತದೆ, ಉದಾ. `"64 MB"`.
+
+#### connection_receive_window
+
+HTTP2 ಸಂಪರ್ಕ-ಮಟ್ಟದ ಫ್ಲೋ-ಕಂಟ್ರೋಲ್ ರಿಸೀವ್ ವಿಂಡೋ ಗಾತ್ರ.
+
+ಮೆಮೊರಿ ಗಾತ್ರದ ಫಾರ್ಮ್ಯಾಟ್ ಅನ್ನು ಸ್ವೀಕರಿಸುತ್ತದೆ, ಉದಾ. `"64 MB"`.
+
+#### max_concurrent_streams
+
+ಪ್ರತಿ ಸಂಪರ್ಕಕ್ಕೆ ಗರಿಷ್ಠ ಏಕಕಾಲಿಕ ಸ್ಟ್ರೀಮ್‌ಗಳು.

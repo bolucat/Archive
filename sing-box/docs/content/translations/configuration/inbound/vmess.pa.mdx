@@ -1,0 +1,60 @@
+---
+title: VMess
+---
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-in",
+
+  ... // ਲਿਸਨ ਫ਼ੀਲਡ
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "alterId": 0
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### ਲਿਸਨ ਫ਼ੀਲਡ [#listen-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [ਲਿਸਨ ਫ਼ੀਲਡ](/configuration/shared/listen/) ਦੇਖੋ।
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### users
+
+**ਲੋੜੀਂਦਾ**
+
+VMess ਵਰਤੋਂਕਾਰ।
+
+| Alter ID | ਵੇਰਵਾ                     |
+|----------|-------------------------|
+| 0        | ਪੁਰਾਣਾ ਪ੍ਰੋਟੋਕੋਲ ਅਸਮਰੱਥ ਕਰੋ |
+| > 0      | ਪੁਰਾਣਾ ਪ੍ਰੋਟੋਕੋਲ ਸਮਰੱਥ ਕਰੋ  |
+
+<Callout type="warn">
+
+ਪੁਰਾਣਾ ਪ੍ਰੋਟੋਕੋਲ ਸਮਰਥਨ (VMess MD5 ਪ੍ਰਮਾਣੀਕਰਨ) ਸਿਰਫ਼ ਅਨੁਕੂਲਤਾ ਦੇ ਉਦੇਸ਼ਾਂ ਲਈ ਪ੍ਰਦਾਨ ਕੀਤਾ ਗਿਆ ਹੈ, alterId > 1 ਦੀ ਵਰਤੋਂ ਦੀ ਸਿਫ਼ਾਰਸ਼ ਨਹੀਂ ਕੀਤੀ ਜਾਂਦੀ।
+
+</Callout>
+
+#### tls
+
+TLS ਸੰਰਚਨਾ, [TLS](/configuration/shared/tls/#inbound) ਦੇਖੋ।
+
+#### multiplex
+
+ਵੇਰਵਿਆਂ ਲਈ [ਮਲਟੀਪਲੈਕਸ](/configuration/shared/multiplex/#inbound) ਦੇਖੋ।
+
+#### transport
+
+V2Ray ਟਰਾਂਸਪੋਰਟ ਸੰਰਚਨਾ, [V2Ray ਟਰਾਂਸਪੋਰਟ](/configuration/shared/v2ray-transport/) ਦੇਖੋ।

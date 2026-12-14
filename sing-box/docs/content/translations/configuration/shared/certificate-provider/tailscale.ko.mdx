@@ -1,0 +1,25 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+### 구조
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-cert",
+  "endpoint": "ts-ep"
+}
+```
+
+### 필드
+
+#### endpoint
+
+**필수**
+
+재사용할 [Tailscale 엔드포인트](/configuration/endpoint/tailscale/)의 태그입니다.
+
+Tailscale 관리 콘솔에서 [MagicDNS 및 HTTPS](https://tailscale.com/kb/1153/enabling-https)를 활성화해야 합니다.

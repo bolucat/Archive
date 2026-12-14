@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // Dial-kentät
+}
+```
+
+### Kentät [#fields]
+
+#### server
+
+**Pakollinen**
+
+Palvelimen osoite.
+
+#### server_port
+
+**Pakollinen**
+
+Palvelimen portti.
+
+#### password
+
+**Pakollinen**
+
+AnyTLS-salasana.
+
+#### idle_session_check_interval
+
+Käyttämättömien istuntojen tarkistusväli. Oletus: 30s.
+
+#### idle_session_timeout
+
+Tarkistuksessa suljetaan istunnot, jotka ovat olleet käyttämättöminä tätä pidempään. Oletus: 30s.
+
+#### min_idle_session
+
+Tarkistuksessa pidetään avoinna vähintään ensimmäiset `n` käyttämätöntä istuntoa. Oletusarvo: `n`=0
+
+#### client_metadata
+
+Katso [AnyTLS-asiakasohjelman metatiedot](/manual/misc/anytls-client-metadata/).
+
+#### tls
+
+**Pakollinen**
+
+TLS-määritys, katso [TLS](/configuration/shared/tls/#outbound).
+
+### Dial-kentät [#dial-fields]
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/).

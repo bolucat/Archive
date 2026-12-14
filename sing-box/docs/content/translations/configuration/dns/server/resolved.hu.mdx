@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### Mezők [#fields]
+
+#### service
+
+**Kötelező**
+
+A [Resolved szolgáltatás](/configuration/service/resolved/) címkéje.
+
+#### accept_default_resolvers
+
+Meghatározza, hogy az egyező tartományokon túl a tartalék lekérdezésekhez elfogadja-e az alapértelmezett DNS-feloldókat.
+
+Alapértelmezett DNS-feloldók azok a DNS-kiszolgálók, amelyeknél be van állítva a `SetLinkDefaultRoute` vagy a `SetLinkDomains ~.`.
+
+Ha nincs engedélyezve, a keresési vagy egyező tartományokra nem illeszkedő kérésekre `NXDOMAIN` a válasz.
+
+### Példák [#examples]
+
+<Tabs items={["Csak split DNS", "Használat globális DNS-ként"]}>
+<Tab value="Csak split DNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Használat globális DNS-ként">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

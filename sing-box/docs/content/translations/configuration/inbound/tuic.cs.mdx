@@ -1,0 +1,91 @@
+---
+title: TUIC
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-in",
+  
+  ... // Pole naslouchání
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "059032A9-7D40-4A96-9BB1-36823D848068",
+      "password": "hello"
+    }
+  ],
+  "congestion_control": "cubic",
+  "auth_timeout": "3s",
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "tls": {},
+
+  ... // Pole QUIC
+}
+```
+
+### Pole naslouchání [#listen-fields]
+
+Podrobnosti viz [Pole naslouchání](/configuration/shared/listen/).
+
+### Pole [#fields]
+
+#### users
+
+Uživatelé TUIC
+
+#### users.uuid
+
+**Povinné**
+
+UUID uživatele TUIC
+
+#### users.password
+
+Heslo uživatele TUIC
+
+#### congestion_control
+
+Algoritmus řízení zahlcení QUIC
+
+Jeden z: `cubic`, `new_reno`, `bbr`
+
+Ve výchozím stavu se používá `cubic`.
+
+#### auth_timeout
+
+Jak dlouho má server čekat, než klient odešle příkaz k ověření
+
+Ve výchozím stavu se používá `3s`.
+
+#### zero_rtt_handshake
+
+Povolí handshake spojení QUIC 0-RTT na straně klienta  
+Na výkon to nemá velký vliv, protože protokol je plně multiplexovaný  
+
+<Callout type="warn">
+
+Důrazně doporučujeme tuto volbu vypnout, protože je zranitelná vůči útokům přehráním.
+Viz [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones)
+
+</Callout>
+
+#### heartbeat
+
+Interval odesílání paketů heartbeat pro udržení spojení
+
+Ve výchozím stavu se používá `10s`.
+
+#### tls
+
+**Povinné**
+
+Konfigurace TLS, viz [TLS](/configuration/shared/tls/#inbound).
+
+### Pole QUIC [#quic-fields]
+
+Podrobnosti viz [Pole QUIC](/configuration/shared/quic/).

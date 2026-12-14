@@ -1,0 +1,285 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="sing-box 1.14.0-এ পরিবর্তন">
+
+- ➕ [hop_interval_max](#hop_interval_max)
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [disable_chrome_parrot](#disable_chrome_parrot)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0-এ পরিবর্তন">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### গঠন [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "hop_interval_max": "",
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "password": "goofy_ahh_password",
+  "network": "tcp",
+  "tls": {},
+
+  ... // QUIC ফিল্ড
+
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "disable_chrome_parrot": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  },
+
+  ... // ডায়াল ফিল্ড
+}
+```
+
+<Callout type="info">
+
+বিষয়বস্তুতে শুধুমাত্র একটি আইটেম থাকলে আপনি JSON অ্যারে `[]` ট্যাগ উপেক্ষা করতে পারেন।
+
+</Callout>
+
+<Callout type="warn" title="অফিশিয়াল Hysteria2-এর সাথে পার্থক্য">
+
+অফিশিয়াল Hysteria2 **userpass** নামে একটি অথেনটিকেশন পদ্ধতি সমর্থন করে,
+যা মূলত `<username>:<password>`-এর সমন্বয়কে প্রকৃত পাসওয়ার্ড হিসেবে ব্যবহার করে,
+কিন্তু sing-box এই অ্যালিয়াসটি সরবরাহ করে না।
+আপনি যদি অফিশিয়াল প্রোগ্রামের সাথে sing-box ব্যবহার করার পরিকল্পনা করেন,
+তবে লক্ষ্য রাখবেন যে পাসওয়ার্ড হিসেবে আপনাকে সেই সমন্বয়টিই পূরণ করতে হবে।
+
+</Callout>
+
+### ফিল্ড [#fields]
+
+#### server
+
+**আবশ্যক**
+
+সার্ভারের অ্যাড্রেস।
+
+`realm`-এর সাথে সাংঘর্ষিক।
+
+#### server_port
+
+**আবশ্যক**
+
+সার্ভারের পোর্ট।
+
+`server_ports` সেট করা থাকলে উপেক্ষিত হয়।
+
+`realm`-এর সাথে সাংঘর্ষিক।
+
+#### server_ports
+
+সার্ভার পোর্ট রেঞ্জের তালিকা।
+
+`server_port` ও `realm`-এর সাথে সাংঘর্ষিক।
+
+#### hop_interval
+
+পোর্ট হপিংয়ের বিরতি।
+
+ডিফল্টভাবে `30s` ব্যবহৃত হয়।
+
+#### hop_interval_max
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+র‍্যান্ডমাইজেশনের জন্য ব্যবহৃত সর্বোচ্চ পোর্ট হপিং বিরতি।
+
+সেট করা থাকলে প্রকৃত হপ বিরতি `hop_interval` ও `hop_interval_max`-এর মধ্য থেকে এলোমেলোভাবে নির্বাচিত হবে।
+
+#### up_mbps, down_mbps
+
+সর্বোচ্চ ব্যান্ডউইথ, Mbps-এ।
+
+খালি থাকলে Hysteria CC-এর পরিবর্তে BBR কনজেশন কন্ট্রোল অ্যালগরিদম ব্যবহৃত হবে।
+
+#### obfs.type
+
+QUIC ট্র্যাফিক অবফাস্কেটরের ধরন; `salamander` `gecko`-এর মধ্যে একটি।
+
+খালি থাকলে বন্ধ থাকে।
+
+#### obfs.password
+
+QUIC ট্র্যাফিক অবফাস্কেটরের পাসওয়ার্ড।
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+বাইটে সর্বনিম্ন অন-ওয়্যার প্যাকেট আকার। শুধুমাত্র Gecko-এর জন্য।
+
+ডিফল্টভাবে `512` ব্যবহৃত হয়।
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+বাইটে সর্বোচ্চ অন-ওয়্যার প্যাকেট আকার। শুধুমাত্র Gecko-এর জন্য।
+
+ডিফল্টভাবে `1200` ব্যবহৃত হয়।
+
+#### password
+
+অথেনটিকেশন পাসওয়ার্ড।
+
+#### network
+
+চালু থাকা নেটওয়ার্ক।
+
+`tcp` `udp`-এর মধ্যে একটি।
+
+ডিফল্টভাবে উভয়ই চালু থাকে।
+
+#### tls
+
+**আবশ্যক**
+
+TLS কনফিগারেশন, দেখুন [TLS](/configuration/shared/tls/#outbound)।
+
+### QUIC ফিল্ড [#quic-fields]
+
+বিস্তারিত জানতে [QUIC ফিল্ড](/configuration/shared/quic/) দেখুন।
+
+#### bbr_profile
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+BBR কনজেশন কন্ট্রোল অ্যালগরিদম প্রোফাইল; `conservative` `standard` `aggressive`-এর মধ্যে একটি।
+
+ডিফল্টভাবে `standard` ব্যবহৃত হয়।
+
+#### brutal_debug
+
+Hysteria Brutal CC-এর জন্য ডিবাগ তথ্য লগিং চালু করে।
+
+#### disable_chrome_parrot
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+Chrome QUIC ফিঙ্গারপ্রিন্ট অনুকরণ বন্ধ করে।
+
+এটি বন্ধ না থাকলে ক্লায়েন্টের QUIC হ্যান্ডশেক Chrome-এর মতো করে পাঠানো হয়, যাতে হ্যান্ডশেক ফিঙ্গারপ্রিন্টিংয়ের মাধ্যমে
+Hysteria ট্র্যাফিক শনাক্ত করা কঠিন হয়।
+
+Chrome-এর সাথে মেলাতে ক্লায়েন্ট Chrome-এর নিজস্ব QUIC প্যারামিটার ব্যবহার করে, যা কিছু সেটিংস ওভাররাইড করে:
+`idle_timeout` 30 সেকেন্ডে নির্দিষ্ট থাকে, `max_concurrent_streams` ও `initial_packet_size` Chrome-এর মান দিয়ে
+প্রতিস্থাপিত হয় এবং রিসিভ উইন্ডোগুলি কনফিগার করা সর্বোচ্চ মানে পৌঁছানোর আগে Chrome-এর প্রাথমিক মান থেকে শুরু হয়।
+
+<Callout type="warn">
+
+Chrome Ed25519-এর সমর্থন ঘোষণা করে না, তাই Ed25519 সার্টিফিকেট ব্যবহারকারী সার্ভারের হ্যান্ডশেক ব্যর্থ হবে।
+এর পরিবর্তে ECDSA বা RSA সার্টিফিকেট ব্যবহার করুন।
+
+</Callout>
+
+#### realm
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+একটি Hysteria Realm রঁদেভু সার্ভিসের মাধ্যমে Hysteria2 সার্ভারে সংযুক্ত হয়।
+
+`server`, `server_port` ও `server_ports`-এর সাথে সাংঘর্ষিক।
+
+TLS SNI ডিফল্টভাবে `server_url`-এর হোস্ট অংশ ব্যবহার করে। Hysteria2 সার্ভার যে সার্টিফিকেট দেয় তার সাথে মেলাতে `tls.server_name` সেট করুন।
+
+রঁদেভু সার্ভিসের জন্য [Hysteria Realm](/configuration/service/hysteria-realm/) দেখুন।
+
+#### realm.server_url
+
+**আবশ্যক**
+
+রিয়েলম রঁদেভু সার্ভিসের URL।
+
+#### realm.token
+
+রিয়েলমের জন্য Bearer টোকেন। রিয়েলমে কনফিগারকৃত `users[].token`-এর একটির সাথে মিলতে হবে।
+
+#### realm.realm_id
+
+**আবশ্যক**
+
+টার্গেট Hysteria2 সার্ভার যে স্লট আইডেন্টিফায়ারটি নিবন্ধন করেছে সেটিই।
+
+#### realm.stun_servers
+
+**আবশ্যক**
+
+এই ক্লায়েন্টের পাবলিক অ্যাড্রেস শনাক্ত করতে ব্যবহৃত STUN সার্ভারের তালিকা (`host` বা `host:port`)।
+
+ডোমেইন নেমগুলি ডায়াল ফিল্ডের [`domain_resolver`](/configuration/shared/dial/#domain_resolver) ব্যবহার করে রিজলভ হয়।
+
+#### realm.ip_version
+
+রিয়েলম সংযোগগুলি (STUN, হোল পাঞ্চিং ও ফলে তৈরি QUIC পাথ) একটি মাত্র IP সংস্করণে সীমাবদ্ধ করে।
+
+`4` বা `6`। খালি থাকলে উভয়ই ব্যবহৃত হয়।
+
+#### realm.port_mapping
+
+UPnP বা NAT-PMP-এর মাধ্যমে লোকাল গেটওয়েতে একটি UDP পোর্ট ম্যাপিং বজায় রাখে।
+
+এটি সমর্থনকারী গেটওয়ের পেছনে হোল-পাঞ্চিং নির্ভরযোগ্যতা বাড়ায়।
+
+IPv4 আবশ্যক: `"ip_version": 6`-এর সাথে সাংঘর্ষিক।
+
+#### realm.port_mapping.enabled
+
+পোর্ট ম্যাপিং চালু করে।
+
+#### realm.port_mapping.timeout
+
+গেটওয়ে শনাক্তকরণ ও ম্যাপিং কার্যক্রমের টাইমআউট।
+
+ডিফল্টভাবে `10s` ব্যবহৃত হয়।
+
+#### realm.port_mapping.lifetime
+
+ম্যাপিংয়ের লিজ আয়ুষ্কাল।
+
+ডিফল্টভাবে `10m` ব্যবহৃত হয়।
+
+#### realm.http_client
+
+রিয়েলমের সাথে যোগাযোগ করতে ব্যবহৃত HTTP ক্লায়েন্ট।
+
+বিস্তারিত জানতে [HTTP ক্লায়েন্ট](/configuration/shared/http-client/) দেখুন।
+
+### ডায়াল ফিল্ড [#dial-fields]
+
+বিস্তারিত জানতে [ডায়াল ফিল্ড](/configuration/shared/dial/) দেখুন।

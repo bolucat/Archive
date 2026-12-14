@@ -1,0 +1,44 @@
+---
+title: Selector
+---
+
+### Структура
+
+```json
+{
+  "type": "selector",
+  "tag": "select",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "default": "proxy-c",
+  "interrupt_exist_connections": false
+}
+```
+
+<Callout type="info">
+
+Наразі селектором можна керувати лише через [Clash API](/configuration/experimental/clash-api/).
+
+</Callout>
+
+### Поля
+
+#### outbounds
+
+**Обов’язково**
+
+Список тегів вихідних для вибору.
+
+#### default
+
+Тег вихідного за замовчуванням. Якщо не задано, використовується перший вихідний.
+
+#### interrupt_exist_connections
+
+Переривати наявні зʼєднання в разі зміни вибраного вихідного.
+
+Цей параметр впливає лише на вхідні зʼєднання; внутрішні зʼєднання перериваються завжди.

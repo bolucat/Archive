@@ -1,0 +1,154 @@
+---
+title: WireGuard
+---
+
+<Callout type="info" title="sing-box 1.15.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wg-ep",
+  
+  "system": false,
+  "name": "",
+  "mtu": 1408,
+  "address": [],
+  "private_key": "",
+  "listen_port": 10000,
+  "peers": [
+    {
+      "address": "127.0.0.1",
+      "port": 10001,
+      "public_key": "",
+      "pre_shared_key": "",
+      "allowed_ips": [],
+      "persistent_keepalive_interval": 0,
+      "reserved": [0, 0, 0]
+    }
+  ],
+
+  ... // UDP NAT ਫ਼ੀਲਡ
+
+  "workers": 0,
+  "on_demand": false,
+ 
+  ... // ਡਾਇਲ ਫ਼ੀਲਡ
+}
+```
+
+<Callout type="info">
+
+ਜਦੋਂ ਸਮੱਗਰੀ ਸਿਰਫ਼ ਇੱਕ ਆਈਟਮ ਹੋਵੇ ਤਾਂ ਤੁਸੀਂ JSON ਐਰੇ [] ਟੈਗ ਨੂੰ ਅਣਡਿੱਠ ਕਰ ਸਕਦੇ ਹੋ
+
+</Callout>
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### system
+
+ਸਿਸਟਮ ਇੰਟਰਫ਼ੇਸ ਵਰਤੋ।
+
+ਵਿਸ਼ੇਸ਼ ਅਧਿਕਾਰਾਂ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ ਅਤੇ ਮੌਜੂਦਾ ਸਿਸਟਮ ਇੰਟਰਫ਼ੇਸਾਂ ਨਾਲ ਟਕਰਾਅ ਨਹੀਂ ਹੋ ਸਕਦਾ।
+
+#### name
+
+ਸਿਸਟਮ ਇੰਟਰਫ਼ੇਸ ਲਈ ਕਸਟਮ ਇੰਟਰਫ਼ੇਸ ਨਾਮ।
+
+#### mtu
+
+WireGuard MTU।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `1408` ਵਰਤਿਆ ਜਾਵੇਗਾ।
+
+#### address
+
+**ਲੋੜੀਂਦਾ**
+
+ਇੰਟਰਫ਼ੇਸ ਨੂੰ ਨਿਰਧਾਰਤ ਕੀਤੇ ਜਾਣ ਵਾਲੇ IP (v4 ਜਾਂ v6) ਪਤਾ ਪ੍ਰੀਫ਼ਿਕਸਾਂ ਦੀ ਸੂਚੀ।
+
+#### private_key
+
+**ਲੋੜੀਂਦਾ**
+
+WireGuard ਲਈ base64-ਐਨਕੋਡ ਕੀਤੀਆਂ ਪਬਲਿਕ ਅਤੇ ਪ੍ਰਾਈਵੇਟ ਕੁੰਜੀਆਂ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ। ਇਹਨਾਂ ਨੂੰ wg(8) ਯੂਟਿਲਿਟੀ ਵਰਤ ਕੇ ਤਿਆਰ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ:
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+ਜਾਂ `sing-box generate wg-keypair`।
+
+#### peers
+
+**ਲੋੜੀਂਦਾ**
+
+WireGuard ਪੀਅਰਾਂ ਦੀ ਸੂਚੀ।
+
+#### peers.address
+
+WireGuard ਪੀਅਰ ਪਤਾ।
+
+#### peers.port
+
+WireGuard ਪੀਅਰ ਪੋਰਟ।
+
+#### peers.public_key
+
+**ਲੋੜੀਂਦਾ**
+
+WireGuard ਪੀਅਰ ਪਬਲਿਕ ਕੁੰਜੀ।
+
+#### peers.pre_shared_key
+
+WireGuard ਪੀਅਰ ਪ੍ਰੀ-ਸ਼ੇਅਰਡ ਕੁੰਜੀ।
+
+#### peers.allowed_ips
+
+**ਲੋੜੀਂਦਾ**
+
+WireGuard ਮਨਜ਼ੂਰਸ਼ੁਦਾ IP।
+
+#### peers.persistent_keepalive_interval
+
+WireGuard ਨਿਰੰਤਰ ਕੀਪ-ਅਲਾਈਵ ਅੰਤਰਾਲ, ਸਕਿੰਟਾਂ ਵਿੱਚ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਅਸਮਰੱਥ।
+
+#### peers.reserved
+
+WireGuard ਰਾਖਵੇਂ ਫ਼ੀਲਡ ਬਾਈਟ।
+
+#### workers
+
+WireGuard ਵਰਕਰ ਗਿਣਤੀ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ CPU ਗਿਣਤੀ ਵਰਤੀ ਜਾਂਦੀ ਹੈ।
+
+#### on_demand
+
+<Callout type="info" title="sing-box 1.15.0 ਤੋਂ" />
+
+ਲੋੜ ਪੈਣ 'ਤੇ ਐਂਡਪੁਆਇੰਟ ਨੂੰ ਡਿਸਕਨੈਕਟ ਹੋਣ ਦੀ ਆਗਿਆ ਦਿਓ।
+
+### UDP NAT ਫ਼ੀਲਡ [#udp-nat-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [UDP NAT ਫ਼ੀਲਡ](/configuration/shared/udp-nat/) ਦੇਖੋ।
+
+### ਡਾਇਲ ਫ਼ੀਲਡ [#dial-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [ਡਾਇਲ ਫ਼ੀਲਡ](/configuration/shared/dial/) ਦੇਖੋ।

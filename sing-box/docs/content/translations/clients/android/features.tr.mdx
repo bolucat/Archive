@@ -1,0 +1,86 @@
+---
+title: Özellikler
+---
+
+#### Arayüz seçenekleri [#ui-options]
+
+* Bildirimde gerçek zamanlı ağ hızını gösterme
+
+#### Hizmet [#service]
+
+SFA, sing-box’ı ForegroundService veya (TUN gerektiğinde) VpnService üzerinden çalıştırmanıza olanak tanır.
+
+#### TUN
+
+SFA, Android VpnService üzerinden ayrıcalık gerektirmeyen bir TUN uygulaması sunar.
+
+| TUN inbound seçeneği    | Kullanılabilir   | Not                |
+|-------------------------|------------------|--------------------|
+| `interface_name`        | ❌ | Android tarafından yönetilir |
+| `address`               | ✅ | /                  |
+| `mtu`                   | ✅ | /                  |
+| `auto_route`            | ✅ | /                  |
+| `strict_route`          | ❌ | Uygulanmadı        |
+| `route_address`         | ✅ | /                  |
+| `route_exclude_address` | ✅ | /                  |
+| `stack`                 | ✅ | /                  |
+| `include_interface`     | ❌ | İzin yok           |
+| `exclude_interface`     | ❌ | İzin yok           |
+| `include_uid`           | ❌ | İzin yok           |
+| `exclude_uid`           | ❌ | İzin yok           |
+| `include_android_user`  | ❌ | İzin yok           |
+| `include_package`       | ✅ | /                  |
+| `exclude_package`       | ✅ | /                  |
+| `platform`              | ✅ | /                  |
+
+| Yönlendirme/DNS kuralı seçeneği | Kullanılabilir | Not                    |
+|-----------------------|------------------|-----------------------------------|
+| `process_name`        | ❌ | İzin yok                          |
+| `process_path`        | ❌ | İzin yok                          |
+| `process_path_regex`  | ❌ | İzin yok                          |
+| `package_name`        | ✅ | /                                 |
+| `package_name_regex`  | ✅ | /                                 |
+| `user`                | ❌ | Bunun yerine `package_name` kullanın |
+| `user_id`             | ❌ | Bunun yerine `package_name` kullanın |
+| `wifi_ssid`           | ✅ | Hassas konum izni gerekir         |
+| `wifi_bssid`          | ✅ | Hassas konum izni gerekir         |
+
+<Callout type="info" title="Google Play sürümü">
+
+Google Play, SFA’nın `QUERY_ALL_PACKAGES` iznini kullanmasına izin vermez;
+bu nedenle Google Play sürümünde uygulama bazında proxy ve `package_name` kurallarını kullanmak için Shizuku, Root veya Xposed gerekir.
+
+</Callout>
+
+<Callout type="info" title="Sistem DNS’i">
+
+Android’in standart sistem DNS sorguları uygulamalar adına `netd` tarafından gönderilir;
+bu nedenle sorguyu başlatan uygulama DNS kuralları tarafından görülemez. Bunun yerine `package_name` kuralını `route.rules` içinde yapılandırın.
+
+</Callout>
+
+### Geçersiz kılma [#override]
+
+Profil yapılandırma öğelerini platforma özgü değerlerle geçersiz kılar.
+
+#### Uygulama bazında proxy [#per-app-proxy]
+
+SFA, `include_package` ve `exclude_package` yapılandırma öğelerini geçersiz kılmak için proxy’lenmesi veya atlanması gereken
+Android uygulamalarının listesini grafik arayüzde seçmenize olanak tanır.
+
+Seçici ayrıca “Çin uygulamaları” tarama özelliği de sunar ve Çinli kullanıcılara proxy gerektirmeyen uygulamaları atlamada
+mükemmel bir deneyim sağlar. Çin uygulamalarının veya SDK’larının özellikleri dex sınıf yolu ve diğer yöntemlerle
+tarandığından neredeyse hiçbir uygulama gözden kaçmaz.
+
+<Callout type="warn" title="Kilitleme">
+
+Uygulama bazında proxy, sistemin *Her zaman açık VPN* ve *VPN’siz bağlantıları engelle* (Lockdown) seçenekleriyle birlikte kullanılamaz;
+çünkü Android, VPN dışında bırakılan uygulamaların ağ erişimini engeller.
+Bunun yerine uygulamaları `route.rules` içinde `package_name` ile atlayın ve bir `direct` outbound’a yönlendirin.
+
+</Callout>
+
+### Diğer [#chore]
+
+* Çalışma dizini `/sdcard/Android/data/io.nekohasekai.sfa/files` konumundadır (harici dosyalar dizini)
+* Çökme günlükleri `$working_directory/crash_reports` altında arşivlenir

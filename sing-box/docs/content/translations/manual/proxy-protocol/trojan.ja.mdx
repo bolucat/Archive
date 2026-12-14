@@ -1,0 +1,201 @@
+---
+title: Trojan
+---
+
+Trojanは中国製のTLSプロキシの中で最も広く使われています。さまざまな組み合わせで使用できます。
+
+| プロトコルと実装の組み合わせ | 仕様                                                        | 受動的検出への耐性 | 能動的プローブへの耐性 |
+|-----------------------------------------|----------------------------------------------------------------------|---------------------------|-----------------------|
+| オリジナル / trojan-gfw                     | [trojan-gfw.github.io](https://trojan-gfw.github.io/trojan/protocol) | ✅          | ✅      |
+| 基本的なGo実装                 | /                                                                    | ⚠️          | ✅      |
+| V2Ray独自のトランスポートを使用        | 正式な定義なし                                                 | ⚠️          | ⚠️      |
+| uTLSを有効化                       | 正式な定義なし                                                 | ❓           | ✅      |
+
+## パスワードジェネレータ
+
+<PasswordGenerator />
+
+## サーバの例
+
+<Tabs items={["ローカル証明書を使用", "ACMEを使用", "ACMEとCloudflare APIを使用"]}>
+<Tab value="ローカル証明書を使用">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACMEを使用">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACMEとCloudflare APIを使用">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## クライアントの例
+
+<Tabs items={["有効な証明書を使用", "自己署名証明書を使用", "証明書の検証を無視"]}>
+<Tab value="有効な証明書を使用">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="自己署名証明書を使用">
+
+<Callout type="info" title="ヒント">
+
+`sing-box merge`コマンドを使用すると、設定と証明書を1つのファイルにまとめられます。
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="証明書の検証を無視">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

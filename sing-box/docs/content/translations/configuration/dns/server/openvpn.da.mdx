@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Felter [#fields]
+
+#### endpoint
+
+**Påkrævet**
+
+Tagget for [OpenVPN-klientendpointet](/configuration/endpoint/openvpn-client/).
+
+DNS-forespørgsler sendes via endpointet til de resolvere, som OpenVPN-serveren pusher.
+
+Både moderne `dns`-indstillinger og ældre indstillinger som `dhcp-option DNS`/`DNS6` og `DOMAIN-ROUTE` understøttes. `dnssec yes` understøttes ikke.
+
+#### accept_default_resolvers
+
+Brug pushede resolvere til forespørgsler, der ikke matcher et pushet `resolve-domains`, `DOMAIN-ROUTE` eller søgedomænesuffiks.
+
+Når det er deaktiveret, returnerer forespørgsler, der ikke matcher, `NXDOMAIN`.
+
+#### accept_search_domain
+
+Når det er aktiveret, og der findes pushede søgedomæner, forsøges forespørgsler med én etiket (f.eks. `intranet`) igen med hvert søgedomæne, indtil et af dem giver et svar.
+
+Hvis der ikke findes noget søgedomæne, følger den oprindelige forespørgsel med én etiket standardresolverens normale adfærd.
+
+### Eksempel [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

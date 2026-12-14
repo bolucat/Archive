@@ -1,0 +1,295 @@
+---
+title: Verbindingsvelden
+---
+
+<Callout type="info" title="Wijzigingen in sing-box 1.14.0">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.12.0">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.11.0">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### Structuur [#structure]
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // of {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // Verouderd
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+Je kunt de haken [] van de JSON-array weglaten als de inhoud uit één item bestaat
+
+</Callout>
+
+### Velden [#fields]
+
+#### detour
+
+De tag van de upstream-outbound.
+
+Indien ingeschakeld, worden alle andere velden genegeerd.
+
+#### bind_interface
+
+De netwerkinterface waaraan wordt gebonden.
+
+#### inet4_bind_address
+
+Het IPv4-adres waaraan wordt gebonden.
+
+#### inet6_bind_address
+
+Het IPv6-adres waaraan wordt gebonden.
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+Alleen ondersteund op Linux.
+
+</Callout>
+
+Reserveer geen poort bij het binden aan een bronadres.
+
+Hierdoor kan dezelfde bronpoort voor meerdere verbindingen worden hergebruikt, zolang het volledige viertal (bron-IP, bronpoort, doel-IP, doelpoort) uniek blijft.
+
+#### routing_mark
+
+<Callout type="info">
+
+Alleen ondersteund op Linux.
+
+</Callout>
+
+Stel de netfilter-routeringsmarkering in.
+
+Gehele getallen (bijvoorbeeld `1234`) en hexadecimale tekenreeksen (bijvoorbeeld `"0x1234"`) worden ondersteund.
+
+#### reuse_addr
+
+Hergebruik het adres van de listener.
+
+#### netns
+
+<Callout type="info">
+
+Alleen ondersteund op Linux.
+
+</Callout>
+
+Stel de netwerknamespace in, via naam of pad.
+
+Sinds sing-box 1.14.0 kan ook de tag van een [netwerknamespace](/configuration/network-namespace/) worden gebruikt.
+Verwijs bij voorkeur niet naar een `unshare`-netwerknamespace.
+
+#### connect_timeout
+
+Time-out voor verbinden, in de Duration-indeling van golang.
+
+Een duurtekenreeks is een reeks decimale getallen, eventueel met teken,
+elk met een optionele breuk en een eenheidsachtervoegsel,
+zoals "300ms", "-1.5h" of "2h45m".
+Geldige tijdseenheden zijn "ns", "us" (of "µs"), "ms", "s", "m", "h".
+
+#### tcp_fast_open
+
+Schakel TCP Fast Open in.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Go 1.21 vereist.
+
+</Callout>
+
+Schakel TCP Multi Path in.
+
+#### disable_tcp_keep_alive
+
+Schakel TCP-keepalive uit.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Standaardwaarde gewijzigd van `10m` naar `5m`.
+
+</Callout>
+
+Initiële periode van TCP-keepalive.
+
+Standaard wordt `5m` gebruikt.
+
+#### tcp_keep_alive_interval
+
+Interval van TCP-keepalive.
+
+Standaard wordt `75s` gebruikt.
+
+#### udp_fragment
+
+Schakel UDP-fragmentatie in.
+
+#### domain_resolver
+
+<Callout type="warn">
+
+DNS-regelitems van het type `outbound` zijn verouderd en worden verwijderd in sing-box 1.14.0. Daarom is dit item sinds sing-box 1.14.0 vereist voor outbounds/endpoints die een domeinnaam in het serveradres gebruiken.
+
+</Callout>
+
+<Callout type="info">
+
+`domain_resolver` of `route.default_domain_resolver` is optioneel als er maar één DNS-server is geconfigureerd.
+
+</Callout>
+
+Stel de resolver in die wordt gebruikt om domeinnamen om te zetten.
+
+Deze optie gebruikt dezelfde indeling als de [route-actie van DNS-regels](/configuration/dns/rule_action/#route), zonder het veld `action`.
+
+Deze optie rechtstreeks op een tekenreeks instellen staat gelijk aan het instellen van `server` van deze opties.
+
+| Uitgaande verbindingen/eindpunten | Betrokken domeinen       |
+|--------------------|--------------------------|
+| `direct`           | Domein in het verzoek    | 
+| overige            | Domein in het serveradres, domein van de ECH-configuratiequery |
+
+#### network_strategy
+
+<Callout type="info">
+
+Alleen ondersteund in grafische clients op Android en Apple-platforms met `auto_detect_interface` ingeschakeld.
+
+</Callout>
+
+Strategie voor het selecteren van netwerkinterfaces.
+
+Beschikbare waarden:
+
+- `default` (standaard): verbind achtereenvolgens met het standaardnetwerk of met de netwerken die in `network_type` zijn opgegeven.
+- `hybrid`: verbind tegelijk met alle netwerken of met de netwerken die in `network_type` zijn opgegeven.
+- `fallback`: verbind tegelijk met het standaardnetwerk of met de voorkeursnetwerken die in `network_type` zijn opgegeven, en probeer terugvalnetwerken als deze niet beschikbaar zijn of een time-out geven.
+
+Bij terugval geldt: als voorkeursinterfaces falen of een time-out geven,
+wordt 15 s lang een snelle terugvalstatus geactiveerd (tegelijk verbinden met alle voorkeurs- en terugvalnetwerken),
+die direct wordt verlaten zodra de voorkeursnetwerken herstellen.
+
+Conflicteert met `bind_interface`, `inet4_bind_address` en `inet6_bind_address`.
+
+#### network_type
+
+<Callout type="info">
+
+Alleen ondersteund in grafische clients op Android en Apple-platforms met `auto_detect_interface` ingeschakeld.
+
+</Callout>
+
+Netwerktypen die worden gebruikt bij de netwerkstrategie `default` of `hybrid`, of
+voorkeursnetwerktypen bij de netwerkstrategie `fallback`.
+
+Beschikbare waarden: `wifi`, `cellular`, `ethernet`, `other`.
+
+Standaard wordt het standaardnetwerk van het apparaat gebruikt.
+
+#### fallback_network_type
+
+<Callout type="info">
+
+Alleen ondersteund in grafische clients op Android en Apple-platforms met `auto_detect_interface` ingeschakeld.
+
+</Callout>
+
+Terugvalnetwerktypen als voorkeursnetwerken niet beschikbaar zijn of een time-out geven bij de netwerkstrategie `fallback`.
+
+Standaard worden alle netwerken behalve de voorkeursnetwerken gebruikt.
+
+#### fallback_delay
+
+<Callout type="info">
+
+Alleen ondersteund in grafische clients op Android en Apple-platforms met `auto_detect_interface` ingeschakeld.
+
+</Callout>
+
+De wachttijd voordat een Fast Fallback-verbinding volgens RFC 6555 wordt gestart.
+
+Voor `domain_strategy` is dit de tijd die wordt gewacht op een geslaagde verbinding voordat wordt aangenomen
+dat IPv4/IPv6 verkeerd is geconfigureerd en wordt teruggevallen op het andere adrestype.
+
+Voor `network_strategy` is dit de tijd die wordt gewacht op een geslaagde verbinding voordat wordt teruggevallen
+op andere interfaces.
+
+Heeft alleen effect als `domain_strategy` of `network_strategy` is ingesteld.
+
+Standaard wordt `300ms` gebruikt.
+
+#### domain_strategy
+
+<Callout type="error" title="Verouderd in sing-box 1.12.0">
+
+`domain_strategy` is verouderd en wordt verwijderd in sing-box 1.14.0, zie [Migratie](/migration/#migrate-outbound-domain-strategy-option-to-domain-resolver).
+
+</Callout>
+
+Beschikbare waarden: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Indien ingesteld, wordt de gevraagde domeinnaam vóór het verbinden omgezet naar een IP-adres.
+
+| Uitgaande verbinding | Betrokken domeinen       |
+|----------|--------------------------|
+| `direct` | Domein in het verzoek    |
+| overige  | Domein in het serveradres |

@@ -1,0 +1,40 @@
+---
+title: Direct
+---
+
+`direct`-inbound on tunnelipalvelin.
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // Listen-kentät
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### Listen-kentät [#listen-fields]
+
+Katso lisätietoja kohdasta [Listen-kentät](/configuration/shared/listen/).
+
+### Kentät [#fields]
+
+#### network
+
+Kuunteluverkko, joko `tcp` tai `udp`.
+
+Molemmat, jos kenttä on tyhjä.
+
+#### override_address
+
+Ohita yhteyden kohdeosoite.
+
+#### override_port
+
+Ohita yhteyden kohdeportti.

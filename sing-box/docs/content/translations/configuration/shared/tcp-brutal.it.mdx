@@ -1,0 +1,32 @@
+---
+title: TCP Brutal
+---
+
+### Requisiti del server [#server-requirements]
+
+* Linux
+* Modulo del kernel dell’algoritmo di controllo della congestione `brutal` installato
+
+Consulta [tcp-brutal](https://github.com/apernet/tcp-brutal) per i dettagli.
+
+### Struttura [#structure]
+
+```json
+{
+  "enabled": true,
+  "up_mbps": 100,
+  "down_mbps": 100
+}
+```
+
+### Campi [#fields]
+
+#### enabled
+
+Abilita l’algoritmo di controllo della congestione TCP Brutal.
+
+#### up_mbps, down_mbps
+
+**Obbligatorio**
+
+Larghezza di banda in upload e download, in Mbps.

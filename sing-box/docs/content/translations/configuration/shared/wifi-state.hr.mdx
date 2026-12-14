@@ -1,0 +1,37 @@
+---
+title: Stanje Wi-Fi mreže
+---
+
+<Callout type="info" title="Promjene u verziji sing-box 1.13.0">
+
+➕ Podrška za Linux  
+➕ Podrška za Windows
+
+</Callout>
+
+sing-box može pratiti stanje Wi-Fi mreže kako bi omogućio pravila usmjeravanja na temelju polja `wifi_ssid` i `wifi_bssid`.
+
+### Podrška za platforme [#platform-support]
+
+| Platforma              | Podrška          | Napomene                         |
+|------------------------|------------------|----------------------------------|
+| Android                | ✅ | U grafičkom klijentu             |
+| Platforme tvrtke Apple | ✅ | U grafičkim klijentima           |
+| Linux                  | ✅ | Zahtijeva podržani pozadinski servis |
+| Windows                | ✅ | WLAN API                         |
+| Ostalo                 | ❌ |                                  |
+
+### Linux
+
+Podržani su sljedeći pozadinski sustavi i otkrivaju se automatski prema prioritetu:
+
+| Pozadinski sustav | Sučelje     |
+|-------------------|-------------|
+| NetworkManager    | D-Bus       |
+| IWD               | D-Bus       |
+| wpa_supplicant    | Unix utičnica |
+| ConnMan           | D-Bus       |
+
+### Windows
+
+Koristi Windows WLAN API.

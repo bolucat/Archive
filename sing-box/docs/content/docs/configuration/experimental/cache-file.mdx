@@ -1,0 +1,113 @@
+---
+title: Cache File
+---
+
+<Callout type="info" title="Changes in sing-box 1.15.0">
+
+- ➕ [buffer_size](#buffer_size)
+- ➕ [flush_interval](#flush_interval)
+
+</Callout>
+
+<Callout type="info" title="Changes in sing-box 1.14.0">
+
+- ⏳ [store_rdrc](#store_rdrc)
+- ⏳ [rdrc_timeout](#rdrc_timeout)
+- ➕ [store_dns](#store_dns)
+
+</Callout>
+
+<Callout type="info" title="Changes in sing-box 1.9.0">
+
+- ➕ [store_rdrc](#store_rdrc)
+- ➕ [rdrc_timeout](#rdrc_timeout)
+
+</Callout>
+
+### Structure
+
+```json
+{
+  "enabled": true,
+  "path": "",
+  "cache_id": "",
+  "store_fakeip": false,
+  "store_dns": false,
+  "buffer_size": "",
+  "flush_interval": "",
+
+  // Deprecated
+
+  "store_rdrc": false,
+  "rdrc_timeout": ""
+}
+```
+
+### Fields
+
+#### enabled
+
+Enable cache file.
+
+#### path
+
+Path to the cache file.
+
+`cache.db` will be used if empty.
+
+#### cache_id
+
+Identifier in the cache file
+
+If not empty, configuration specified data will use a separate store keyed by it.
+
+#### store_fakeip
+
+Store fakeip in the cache file
+
+#### store_rdrc
+
+<Callout type="error" title="Deprecated in sing-box 1.14.0">
+
+`store_rdrc` is deprecated and will be removed in sing-box 1.16.0, check [Migration](/migration/#migrate-store_rdrc).
+
+</Callout>
+
+Store rejected DNS response cache in the cache file
+
+The check results of [Legacy Address Filter Fields](/configuration/dns/rule/#legacy-address-filter-fields)
+will be cached until expiration.
+
+#### rdrc_timeout
+
+<Callout type="error" title="Deprecated in sing-box 1.14.0">
+
+`rdrc_timeout` is deprecated and will be removed in sing-box 1.16.0, check [Migration](/migration/#migrate-store_rdrc).
+
+</Callout>
+
+Timeout of rejected DNS response cache.
+
+`7d` is used by default.
+
+#### store_dns
+
+<Callout type="info" title="Since sing-box 1.14.0" />
+
+Store DNS cache in the cache file.
+
+#### buffer_size
+
+<Callout type="info" title="Since sing-box 1.15.0" />
+
+Size of the write buffer.
+
+`1MB` is used by default.
+
+#### flush_interval
+
+<Callout type="info" title="Since sing-box 1.15.0" />
+
+Interval for flushing the write buffer automatically.
+
+Disabled by default.

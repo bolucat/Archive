@@ -1,0 +1,246 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="Thay đổi trong sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.14.0">
+
+- ➕ [listen_port](#listen_port)
+- ➕ [ssh_server](#ssh_server)
+- ➕ [taildrop_directory](#taildrop_directory)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.13.0">
+
+- ➕ [relay_server_port](#relay_server_port)
+- ➕ [relay_server_static_endpoints](#relay_server_static_endpoints)
+- ➕ [system_interface](#system_interface)
+- ➕ [system_interface_name](#system_interface_name)
+- ➕ [system_interface_mtu](#system_interface_mtu)
+- ➕ [advertise_tags](#advertise_tags)
+
+</Callout>
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-ep",
+  "state_directory": "",
+  "auth_key": "",
+  "control_url": "",
+  "ephemeral": false,
+  "hostname": "",
+  "accept_routes": false,
+  "exit_node": "",
+  "exit_node_allow_lan_access": false,
+  "advertise_routes": [],
+  "advertise_exit_node": false,
+  "advertise_tags": [],
+  "listen_port": 0,
+  "relay_server_port": 0,
+  "relay_server_static_endpoints": [],
+  "system_interface": false,
+  "system_interface_name": "",
+  "system_interface_mtu": 0,
+  "udp_timeout": "5m",
+  "ssh_server": false, // hoặc {}
+  "taildrop_directory": "",
+  "on_demand": false,
+
+  ... // Trường Dial
+}
+```
+
+### Các trường [#fields]
+
+#### state_directory
+
+Thư mục lưu trữ trạng thái Tailscale.
+
+Mặc định sử dụng `tailscale`.
+
+Ví dụ: `$HOME/.tailscale`
+
+#### auth_key
+
+<Callout type="info">
+
+Khóa xác thực không bắt buộc. Theo mặc định, sing-box sẽ ghi URL đăng nhập vào nhật ký.
+
+</Callout>
+
+Khóa xác thực để tạo nút. Nếu nút đã được tạo (từ trạng thái đã lưu trước đó), trường này sẽ không được sử dụng.
+
+#### control_url
+
+URL máy chủ điều phối.
+
+Mặc định sử dụng `https://controlplane.tailscale.com`.
+
+#### ephemeral
+
+Chỉ định xem phiên bản có đăng ký dưới dạng nút Ephemeral hay không (https://tailscale.com/s/ephemeral-nodes).
+
+#### hostname
+
+Tên máy chủ của nút.
+
+Mặc định sử dụng tên máy chủ hệ thống.
+
+<Callout type="info" title="Kể từ sing-box 1.14.0">
+
+Trên iOS, tvOS và Android, tên thiết bị được sử dụng theo mặc định.
+
+</Callout>
+
+Ví dụ: `localhost`
+
+#### accept_routes
+
+Chỉ định xem nút có chấp nhận các tuyến do các nút khác quảng bá hay không.
+
+#### exit_node
+
+Tên hoặc địa chỉ IP của nút thoát sẽ sử dụng.
+
+#### exit_node_allow_lan_access
+
+<Callout type="info">
+
+Khi nút thoát không có tuyến quảng bá tương ứng, lưu lượng riêng tư không thể được định tuyến tới nút thoát ngay cả khi đặt `exit_node_allow_lan_access`.
+
+</Callout>
+
+Chỉ định xem các mạng con có thể truy cập cục bộ sẽ được định tuyến trực tiếp hay qua nút thoát.
+
+#### advertise_routes
+
+Các tiền tố CIDR để quảng bá vào mạng Tailscale là có thể truy cập qua nút hiện tại.
+
+Ví dụ: `["192.168.1.1/24"]`
+
+#### advertise_exit_node
+
+Chỉ định xem nút có quảng bá chính nó làm nút thoát hay không.
+
+#### advertise_tags
+
+Các tag quảng bá cho nút này nhằm mục đích thực thi ACL.
+
+Ví dụ: `["tag:server"]`
+
+#### listen_port
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Cổng UDP để lắng nghe lưu lượng WireGuard và ngang hàng (peer-to-peer).
+
+Một cổng được chọn tự động theo mặc định.
+
+#### relay_server_port
+
+Cổng để lắng nghe các kết nối chuyển tiếp đến từ các nút Tailscale khác.
+
+#### relay_server_static_endpoints
+
+Các điểm cuối tĩnh để quảng bá cho máy chủ chuyển tiếp.
+
+#### system_interface
+
+Tạo giao diện TUN hệ thống cho Tailscale.
+
+#### system_interface_name
+
+Tên giao diện TUN tùy chỉnh. Mặc định sử dụng `tailscale` (hoặc `utun` trên macOS).
+
+#### system_interface_mtu
+
+Ghi đè MTU của TUN. Mặc định sử dụng MTU riêng của Tailscale.
+
+#### udp_timeout
+
+Thời gian hết hạn UDP NAT.
+
+Mặc định sử dụng `5m`.
+
+#### ssh_server
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Chạy máy chủ Tailscale SSH trên cổng tailnet 22.
+
+Quyền truy cập được kiểm soát bởi SSH ACL trong bảng điều khiển quản trị Tailscale, ánh xạ mỗi kết nối tới một người dùng cục bộ. Cách người dùng đó được phân giải và người dùng nào được phép phụ thuộc vào nền tảng:
+
+- **Linux** và **macOS**: việc chuyển sang người dùng khác với người dùng đang chạy sing-box yêu cầu chạy với quyền root.
+- **Windows**: trong ứng dụng khách dòng lệnh, các phiên được ánh xạ tới tài khoản cục bộ khác với tài khoản đang chạy sing-box sẽ bị từ chối. Trong ứng dụng khách đồ họa không có hạn chế này.
+- **Android**: `root` là siêu người dùng (UID 0) và `shell` là người dùng ADB shell (UID 2000); mọi tên khác được phân giải thành tên gói của ứng dụng đã cài đặt, chạy với UID của ứng dụng đó và thư mục dữ liệu của nó làm thư mục chính. `termux` là lối tắt cho `com.termux` và `sing-box` là tên gói của chính ứng dụng; khi cài Termux, người dùng `root` và `termux` sẽ nạp môi trường Termux. Chạy dưới chính ứng dụng sing-box không cần root, trong khi mọi người dùng khác cần được cấp quyền root.
+- **macOS**: máy chủ SSH chỉ khả dụng trong phiên bản độc lập và yêu cầu Helper Service; phiên bản App Store không được hỗ trợ.
+- **iOS**: máy chủ SSH chỉ khả dụng trong bản dựng jailbreak; phiên bản App Store và TestFlight không được hỗ trợ.
+- **tvOS**: chưa được hỗ trợ.
+
+Định dạng đối tượng:
+
+```json
+{
+  "enabled": true,
+  "disable_pty": false,
+  "disable_sftp": false,
+  "disable_forwarding": false
+}
+```
+
+Đặt giá trị `ssh_server` thành `true` tương đương với `{ "enabled": true }`.
+
+#### ssh_server.enabled
+
+Bật máy chủ SSH.
+
+#### ssh_server.disable_pty
+
+Từ chối yêu cầu cấp phát PTY.
+
+#### ssh_server.disable_sftp
+
+Từ chối hệ thống con SFTP.
+
+#### ssh_server.disable_forwarding
+
+Từ chối chuyển tiếp TCP cục bộ, từ xa và Unix-socket, bao gồm cả chuyển tiếp SSH agent.
+
+#### taildrop_directory
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Thư mục lưu trữ các tệp nhận được từ các peer trong tailnet.
+
+Đường dẫn tương đối được phân giải theo thư mục làm việc, giống như [state_directory](#state_directory).
+
+Mặc định sử dụng `Taildrop`.
+
+#### on_demand
+
+<Callout type="info" title="Kể từ sing-box 1.15.0" />
+
+Cho phép ngắt kết nối điểm cuối khi cần thiết.
+
+### Trường Dial [#dial-fields]
+
+<Callout type="info">
+
+Trường Dial trong các điểm cuối Tailscale chỉ kiểm soát cách kết nối tới mặt phẳng điều khiển và không ảnh hưởng đến các kết nối thực tế.
+
+</Callout>
+
+Xem [Trường Dial](/configuration/shared/dial/) để biết chi tiết.
+
+### Xác thực tương tác [#interactive-authentication]
+
+Sử dụng `Công cụ` > `Điểm cuối` trong bảng điều khiển sing-box hoặc bất kỳ ứng dụng khách đồ họa sing-box nào để xác thực và quản lý điểm cuối.

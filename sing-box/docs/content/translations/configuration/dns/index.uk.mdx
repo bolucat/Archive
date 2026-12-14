@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="Зміни в sing-box 1.14.0">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.12.0">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.11.0">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // або {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // Застаріло
+
+    "independent_cache": false,
+
+    // Видалено
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### Поля [#fields]
+
+| Ключ      | Формат                          |
+|-----------|---------------------------------|
+| `servers` | Список [DNS-серверів](/configuration/dns/server/) |
+| `rules`   | Список [правил DNS](/configuration/dns/rule/)     |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/) |
+
+#### final
+
+Тег стандартного DNS-сервера.
+
+Якщо не задано, використовується перший сервер.
+
+#### strategy
+
+Стандартна стратегія доменів для розвʼязання доменних імен.
+
+Одне зі значень: `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+#### disable_cache
+
+Вимкнути кеш DNS.
+
+Конфліктує з `optimistic`.
+
+#### disable_expire
+
+Вимкнути завершення терміну дії кешу DNS.
+
+Конфліктує з `optimistic`.
+
+#### independent_cache
+
+<Callout type="error" title="Застаріло в sing-box 1.14.0">
+
+`independent_cache` застарів і буде видалений у sing-box 1.16.0, див. розділ [Міграція](/migration/#migrate-independent-dns-cache).
+
+</Callout>
+
+Зробити кеш кожного DNS-сервера незалежним для особливих цілей. Якщо увімкнено, продуктивність дещо знижується.
+
+#### cache_capacity
+
+Місткість LRU-кешу.
+
+Значення, менші за 1024, ігноруються.
+
+#### optimistic
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Увімкнути оптимістичне кешування DNS. Якщо термін дії кешованого запису DNS минув, але він ще перебуває в межах
+вікна тайм-ауту, застарілу відповідь буде повернуто негайно, а у фоні запуститься оновлення.
+
+Конфліктує з `disable_cache` і `disable_expire`.
+
+Приймає логічне значення або обʼєкт. Якщо задано `true`, використовується стандартний тайм-аут `3d`.
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+Увімкнути оптимістичне кешування DNS.
+
+##### timeout
+
+Максимальний час, протягом якого прострочений запис кешу може оптимістично використовуватися для відповідей.
+
+За замовчуванням використовується `3d`.
+
+#### timeout
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Стандартний тайм-аут для кожного DNS-запиту.
+
+За замовчуванням використовується `10s`.
+
+Можна перевизначити параметром `rules.[].timeout` (дія правила DNS), `resolve.timeout` (дія правила маршрутизації) або `domain_resolver.timeout`.
+
+#### reverse_mapping
+
+Зберігає зворотне зіставлення IP-адрес після відповіді на DNS-запит, щоб надавати доменні імена під час маршрутизації.
+
+Оскільки цей процес залежить від того, що програма розвʼязує доменні імена перед виконанням запиту, він може
+працювати некоректно в таких середовищах, як macOS, де DNS проксіюється та кешується системою.
+
+#### client_subnet
+
+За замовчуванням додавати до кожного запиту додатковий запис OPT `edns0-subnet` із вказаним IP-префіксом.
+
+Якщо значення є IP-адресою, а не префіксом, автоматично додається `/32` або `/128`.
+
+Можна перевизначити параметром `rules.[].client_subnet` (дія правила DNS), `resolve.client_subnet` (дія правила маршрутизації) або `domain_resolver.client_subnet`.

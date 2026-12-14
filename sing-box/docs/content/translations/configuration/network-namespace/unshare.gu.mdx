@@ -1,0 +1,36 @@
+---
+title: Unshare
+---
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+root વિશેષાધિકાર વિના નવું નેટવર્ક નેમસ્પેસ બનાવો.
+
+<Callout type="info">
+
+રૂટલેસ કામગીરી માટે કર્નેલ દ્વારા અનપ્રિવિલેજ્ડ યુઝર નેમસ્પેસ બનાવવાની મંજૂરી આવશ્યક છે.
+
+</Callout>
+
+### માળખું [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "unshare",
+      "tag": "",
+      "pid_file": ""
+    }
+  ]
+}
+```
+
+### ફીલ્ડ [#fields]
+
+#### pid_file
+
+સેટ હોય ત્યારે, નેમસ્પેસ ખુલ્લું રાખતા પ્રોસેસનો PID આ પાથ પર લખાય છે.
+
+sing-box root તરીકે ચાલતું હોય ત્યારે `nsenter -t <pid> -n` દ્વારા,
+અન્યથા `nsenter -t <pid> -U --preserve-credentials -n` દ્વારા નેમસ્પેસમાં પ્રવેશી શકાય છે.

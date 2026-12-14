@@ -1,0 +1,43 @@
+---
+title: Geosite
+---
+
+<Callout type="error" title="Eltávolítva a sing-box 1.12.0 verziójában">
+
+A Geosite elavulttá vált a sing-box 1.8.0 verziójában, és a sing-box 1.12.0 verziójában eltávolításra került; lásd: [Migráció](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+### Szerkezet [#structure]
+
+```json
+{
+  "route": {
+    "geosite": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### Mezők [#fields]
+
+#### path
+
+A sing-geosite adatbázis elérési útja.
+
+Üres érték esetén a `geosite.db` kerül felhasználásra.
+
+#### download_url
+
+A sing-geosite adatbázis letöltési URL-címe.
+
+Alapértelmezés szerint `https://github.com/SagerNet/sing-geosite/releases/latest/download/geosite.db`.
+
+#### download_detour
+
+Az adatbázis letöltéséhez használt outbound címkéje.
+
+Üres érték esetén az alapértelmezett outbound kerül felhasználásra.

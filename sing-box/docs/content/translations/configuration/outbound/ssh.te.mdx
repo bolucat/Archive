@@ -1,0 +1,104 @@
+---
+title: SSH
+---
+
+<Callout type="info" title="sing-box 1.14.0 లో మార్పులు">
+
+- ➕ [cipher](#cipher)
+- ➕ [mac](#mac)
+- ➕ [kex_algorithm](#kex_algorithm)
+
+</Callout>
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "type": "ssh",
+  "tag": "ssh-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 22,
+  "user": "root",
+  "password": "admin",
+  "private_key": "",
+  "private_key_path": "$HOME/.ssh/id_rsa",
+  "private_key_passphrase": "",
+  "host_key": [
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdH..."
+  ],
+  "host_key_algorithms": [],
+  "client_version": "SSH-2.0-OpenSSH_7.4p1",
+  "cipher": [],
+  "mac": [],
+  "kex_algorithm": [],
+
+  ... // డయల్ ఫీల్డ్‌లు
+}
+```
+
+### ఫీల్డ్‌లు [#fields]
+
+#### server
+
+**అవసరం**
+
+సర్వర్ అడ్రస్.
+
+#### server_port
+
+సర్వర్ పోర్ట్. ఖాళీగా ఉంటే 22 ఉపయోగించబడుతుంది.
+
+#### user
+
+SSH వినియోగదారు; ఖాళీగా ఉంటే root ఉపయోగించబడుతుంది.
+
+#### password
+
+పాస్‌వర్డ్.
+
+#### private_key
+
+ప్రైవేట్ కీ.
+
+#### private_key_path
+
+ప్రైవేట్ కీ మార్గం.
+
+#### private_key_passphrase
+
+ప్రైవేట్ కీ పాస్‌ఫ్రేజ్.
+
+#### host_key
+
+హోస్ట్ కీ. ఖాళీగా ఉంటే ఏదైనా ఆమోదించబడుతుంది.
+
+#### host_key_algorithms
+
+హోస్ట్ కీ అల్గారిథమ్‌లు.
+
+#### client_version
+
+క్లయెంట్ వెర్షన్. ఖాళీగా ఉంటే యాదృచ్ఛిక వెర్షన్ ఉపయోగించబడుతుంది.
+
+#### cipher
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+అనుమతించబడిన సైఫర్‌లు. ఖాళీగా ఉంటే డిఫాల్ట్ విలువలు ఉపయోగించబడతాయి.
+
+#### mac
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+అనుమతించబడిన MAC అల్గారిథమ్‌లు. ఖాళీగా ఉంటే డిఫాల్ట్ విలువలు ఉపయోగించబడతాయి.
+
+#### kex_algorithm
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+అనుమతించబడిన కీ ఎక్స్‌ఛేంజ్ అల్గారిథమ్‌లు. ఖాళీగా ఉంటే డిఫాల్ట్ విలువలు ఉపయోగించబడతాయి.
+
+### డయల్ ఫీల్డ్‌లు [#dial-fields]
+
+వివరాల కోసం [డయల్ ఫీల్డ్‌లు](/configuration/shared/dial/) చూడండి.

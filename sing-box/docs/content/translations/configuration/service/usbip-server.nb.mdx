@@ -1,0 +1,76 @@
+---
+title: USB/IP-server
+---
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Tjenesten USB/IP-server eksporterer lokale USB-enheter over [USB/IP](https://usbip.sourceforge.net/),
+slik at de kan importeres av [USB/IP-klienten](/configuration/service/usbip-client/) eller en vanlig USB/IP-klient.
+
+Tilgjengelig på Linux, Windows og macOS (macOS krever et bygg med CGO, og eksport av enheter
+krever at System Integrity Protection er deaktivert). Ikke tilgjengelig på iOS.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "usbip-server",
+
+  ... // Listen-felt
+
+  "provider": "",
+  "devices": []
+}
+```
+
+### Listen-felt [#listen-fields]
+
+Se [Listen-felt](/configuration/shared/listen/) for detaljer.
+
+`listen_port` har standardverdien `3240`.
+
+### Felt [#fields]
+
+#### provider
+
+Leverandøren av enhetskilder.
+
+- `default`: Eksporterer de lokale enhetene som matches av `devices`. Standardverdi.
+- `dynamic`: Enheter gjøres tilgjengelige under kjøring via en [sing-box API](/configuration/service/api/)-klient
+  i stedet for fra konfigurasjonen, på støttede plattformer: de grafiske sing-box-klientene på
+  [macOS](/clients/apple/) og [Android](/clients/android/), samt Chromium-baserte nettlesere med
+  [sing-box Dashboard](https://github.com/SagerNet/sing-box-dashboard).
+
+<Callout type="info">
+
+Leverandøren `default` støttes bare ved direkte kjøring via kommandolinjen på Linux, Windows
+og macOS og krever utvidede rettigheter.
+
+</Callout>
+
+#### devices
+
+**Påkrevd** med leverandøren `default`.
+
+Liste over enhetstreff som velger hvilke lokale USB-enheter som skal eksporteres.
+
+Objektformat:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Objektfelt:
+
+- `bus_id`: USB-buss-ID, f.eks. `1-2`.
+- `vendor_id`: USB-leverandør-ID som et tall.
+- `product_id`: USB-produkt-ID som et tall.
+- `serial`: Enhetens serienummer.
+
+Innenfor ett objekt må alle angitte felt samsvare; flere objekter kombineres som en union. Minst
+ett felt er påkrevd.

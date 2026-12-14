@@ -1,0 +1,50 @@
+---
+title: TCP
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tcp",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 53,
+        
+        // Pole vytáčení
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Rozdíl oproti staršímu serveru TCP">
+
+* Starý server ve výchozím stavu používá výchozí odchozí spojení, pokud není zadáno `detour`; nový používá dialer stejně jako odchozí spojení, což odpovídá výchozímu použití prázdného přímého (`direct`) odchozího spojení.
+* Starý server používá k překladu doménového jména serveru pole `address_resolver` a `address_strategy`; nový místo nich používá `domain_resolver` a `domain_strategy` v [Polích vytáčení](/configuration/shared/dial/).
+
+</Callout>
+
+### Pole [#fields]
+
+#### server
+
+**Povinné**
+
+Adresa DNS serveru.
+
+Pokud je použito doménové jméno, musí být pro překlad IP adresy nastaveno také `domain_resolver`.
+
+#### server_port
+
+Port DNS serveru.
+
+Ve výchozím stavu se používá `53`.
+
+### Pole vytáčení [#dial-fields]
+
+Podrobnosti viz [Pole vytáčení](/configuration/shared/dial/).

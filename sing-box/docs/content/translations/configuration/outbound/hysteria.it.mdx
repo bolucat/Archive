@@ -1,0 +1,156 @@
+---
+title: Hysteria
+---
+
+<Callout type="info" title="Modifiche in sing-box 1.12.0">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### Struttura [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+  "auth": "",
+  "auth_str": "password",
+  "network": "",
+  "tls": {},
+
+  ... // Campi QUIC
+
+  ... // Campi di connessione
+
+  // Deprecati
+
+  "recv_window_conn": 0,
+  "recv_window": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### Campi [#fields]
+
+#### server
+
+**Obbligatorio**
+
+L’indirizzo del server.
+
+#### server_port
+
+**Obbligatorio**
+
+La porta del server.
+
+#### server_ports
+
+Elenco degli intervalli di porte del server.
+
+In conflitto con `server_port`.
+
+#### hop_interval
+
+Intervallo di port hopping.
+
+Per impostazione predefinita viene usato `30s`.
+
+#### up, down
+
+**Obbligatorio**
+
+Formato: `[Intero] [Unità]`, ad es. `100 Mbps, 640 KBps, 2 Gbps`
+
+Unità supportate (distinzione tra maiuscole e minuscole, b = bit, B = byte, 8b=1B):
+
+    bps (bit al secondo)
+    Bps (byte al secondo)
+    Kbps (kilobit al secondo)
+    KBps (kilobyte al secondo)
+    Mbps (megabit al secondo)
+    MBps (megabyte al secondo)
+    Gbps (gigabit al secondo)
+    GBps (gigabyte al secondo)
+    Tbps (terabit al secondo)
+    TBps (terabyte al secondo)
+
+#### up_mbps, down_mbps
+
+**Obbligatorio**
+
+`up, down` in Mbps.
+
+#### obfs
+
+Password di offuscamento.
+
+#### auth
+
+Password di autenticazione, in base64.
+
+#### auth_str
+
+Password di autenticazione.
+
+#### network
+
+Rete abilitata.
+
+Una tra `tcp` `udp`.
+
+Per impostazione predefinita sono abilitate entrambe.
+
+#### tls
+
+**Obbligatorio**
+
+Configurazione TLS, vedi [TLS](/configuration/shared/tls/#outbound).
+
+### Campi QUIC [#quic-fields]
+
+Consulta [Campi QUIC](/configuration/shared/quic/) per i dettagli.
+
+### Campi di connessione [#dial-fields]
+
+Consulta [Campi di connessione](/configuration/shared/dial/) per i dettagli.
+
+### Campi deprecati [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="Deprecato in sing-box 1.14.0">
+
+Usa invece il campo QUIC `stream_receive_window`.
+
+</Callout>
+
+#### recv_window
+
+<Callout type="error" title="Deprecato in sing-box 1.14.0">
+
+Usa invece il campo QUIC `connection_receive_window`.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="Deprecato in sing-box 1.14.0">
+
+Usa invece il campo QUIC `disable_path_mtu_discovery`.
+
+</Callout>

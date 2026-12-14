@@ -1,0 +1,224 @@
+---
+title: Champs d’écoute
+---
+
+<Callout type="info" title="Modifications dans sing-box 1.14.0">
+
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Modifications dans sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ⚠️ [tcp_keep_alive](#tcp_keep_alive)
+
+</Callout>
+
+<Callout type="info" title="Modifications dans sing-box 1.12.0">
+
+- ➕ [netns](#netns)
+- ➕ [bind_interface](#bind_interface)
+- ➕ [routing_mark](#routing_mark)
+- ➕ [reuse_addr](#reuse_addr)
+
+</Callout>
+
+<Callout type="info" title="Modifications dans sing-box 1.11.0">
+
+- ⏳ [sniff](#sniff)
+- ⏳ [sniff_override_destination](#sniff_override_destination)
+- ⏳ [sniff_timeout](#sniff_timeout)
+- ⏳ [domain_strategy](#domain_strategy)
+- ⏳ [udp_disable_domain_unmapping](#udp_disable_domain_unmapping)
+
+</Callout>
+
+### Structure
+
+```json
+{
+  "listen": "",
+  "listen_port": 0,
+  "bind_interface": "",
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+  "udp_timeout": "",
+  "detour": "",
+
+  // Obsolète
+  
+  "sniff": false,
+  "sniff_override_destination": false,
+  "sniff_timeout": "",
+  "domain_strategy": "",
+  "udp_disable_domain_unmapping": false
+}
+```
+
+### Champs [#fields]
+
+#### listen
+
+**Obligatoire**
+
+Adresse d’écoute.
+
+#### listen_port
+
+Port d’écoute.
+
+#### bind_interface
+
+Interface réseau à laquelle se lier.
+
+#### routing_mark
+
+<Callout type="info">
+
+Pris en charge uniquement sur Linux.
+
+</Callout>
+
+Définit la marque de routage netfilter.
+
+Les entiers (par exemple `1234`) et les chaînes hexadécimales (par exemple `"0x1234"`) sont pris en charge.
+
+#### reuse_addr
+
+Réutilise l’adresse de l’écouteur.
+
+#### netns
+
+<Callout type="info">
+
+Pris en charge uniquement sur Linux.
+
+</Callout>
+
+Définit l’espace de noms réseau, par nom ou par chemin.
+
+Depuis sing-box 1.14.0, l’étiquette d’un [espace de noms réseau](/configuration/network-namespace/) peut aussi être utilisée.
+
+#### tcp_fast_open
+
+Active TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Go 1.21 requis.
+
+</Callout>
+
+Active TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Désactive le keep-alive TCP.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Valeur par défaut modifiée de `10m` à `5m`.
+
+</Callout>
+
+Période initiale du keep-alive TCP.
+
+`5m` est utilisé par défaut.
+
+#### tcp_keep_alive_interval
+
+Intervalle du keep-alive TCP.
+
+`75s` est utilisé par défaut.
+
+#### udp_fragment
+
+Active la fragmentation UDP.
+
+#### udp_timeout
+
+Durée d’expiration du NAT UDP.
+
+`5m` est utilisé par défaut.
+
+#### detour
+
+S’il est défini, les connexions sont transférées vers l’entrant indiqué.
+
+Nécessite la prise en charge par l’entrant cible ; voir [Injectable](/configuration/inbound/#fields).
+
+#### sniff
+
+<Callout type="error" title="Obsolète depuis sing-box 1.11.0">
+
+Les champs d’entrant sont obsolètes et seront supprimés dans sing-box 1.13.0 ; voir [Migration](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Active la détection.
+
+Voir [Détection de protocole](/configuration/route/sniff/) pour plus de détails.
+
+#### sniff_override_destination
+
+<Callout type="error" title="Obsolète depuis sing-box 1.11.0">
+
+Les champs d’entrant sont obsolètes et seront supprimés dans sing-box 1.13.0.
+
+</Callout>
+
+Remplace l’adresse de destination de la connexion par le domaine détecté.
+
+Cela ne fonctionne pas si le nom de domaine est invalide (comme pour tor).
+
+#### sniff_timeout
+
+<Callout type="error" title="Obsolète depuis sing-box 1.11.0">
+
+Les champs d’entrant sont obsolètes et seront supprimés dans sing-box 1.13.0 ; voir [Migration](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Délai d’expiration de la détection.
+
+`300ms` est utilisé par défaut.
+
+#### domain_strategy
+
+<Callout type="error" title="Obsolète depuis sing-box 1.11.0">
+
+Les champs d’entrant sont obsolètes et seront supprimés dans sing-box 1.13.0 ; voir [Migration](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+L’une des valeurs `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+S’il est défini, le nom de domaine demandé est résolu en adresse IP avant le routage.
+
+Si `sniff_override_destination` est en vigueur, sa valeur sert de valeur de repli.
+
+#### udp_disable_domain_unmapping
+
+<Callout type="error" title="Obsolète depuis sing-box 1.11.0">
+
+Les champs d’entrant sont obsolètes et seront supprimés dans sing-box 1.13.0 ; voir [Migration](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Si cette option est activée, pour les requêtes proxy UDP adressées à un domaine,
+l’adresse d’origine du paquet est renvoyée dans la réponse au lieu du domaine associé.
+
+Cette option assure la compatibilité avec les clients qui
+ne prennent pas en charge la réception de paquets UDP avec des adresses de domaine, comme Surge.

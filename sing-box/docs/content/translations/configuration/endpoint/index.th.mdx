@@ -1,0 +1,36 @@
+---
+title: ปลายทาง
+---
+
+ปลายทางคือโปรโตคอลที่มีพฤติกรรมทั้งขาเข้าและขาออก
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### ฟิลด์ [#fields]
+
+| ประเภท           | รูปแบบ                                  |
+|------------------|-----------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)               |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)               |
+| `openconnect`    | [ไคลเอนต์ OpenConnect](/configuration/endpoint/openconnect/)    |
+| `openvpn-client` | [ไคลเอนต์ OpenVPN](/configuration/endpoint/openvpn-client/)     |
+| `openvpn-server` | [เซิร์ฟเวอร์ OpenVPN](/configuration/endpoint/openvpn-server/)     |
+| `ikev2-client`   | [ไคลเอนต์ IKEv2](/configuration/endpoint/ikev2-client/)         |
+| `ikev2-server`   | [เซิร์ฟเวอร์ IKEv2](/configuration/endpoint/ikev2-server/)         |
+| `masque-client`  | [ไคลเอนต์ MASQUE](/configuration/endpoint/masque-client/)       |
+| `masque-server`  | [เซิร์ฟเวอร์ MASQUE](/configuration/endpoint/masque-server/)       |
+
+#### tag
+
+แท็กของปลายทาง

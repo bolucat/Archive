@@ -1,0 +1,93 @@
+---
+title: Multipleksowanie
+---
+
+### Połączenie przychodzące [#inbound]
+
+```json
+{
+  "enabled": true,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### Połączenie wychodzące [#outbound]
+
+```json
+{
+  "enabled": true,
+  "protocol": "smux",
+  "max_connections": 4,
+  "min_streams": 4,
+  "max_streams": 0,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### Pola połączenia przychodzącego [#inbound-fields]
+
+#### enabled
+
+Włącza obsługę multipleksowania.
+
+#### padding
+
+Jeśli włączone, połączenia bez dopełnienia będą odrzucane.
+
+#### brutal
+
+Szczegóły w [TCP Brutal](/configuration/shared/tcp-brutal/).
+
+### Pola połączenia wychodzącego [#outbound-fields]
+
+#### enabled
+
+Włącza multipleksowanie.
+
+#### protocol
+
+Protokół multipleksowania.
+
+| Protokół | Opis |
+|---|---|
+| smux | https://github.com/xtaci/smux |
+| yamux | https://github.com/hashicorp/yamux |
+| h2mux | https://golang.org/x/net/http2 |
+
+Domyślnie używany jest h2mux.
+
+#### max_connections
+
+Maksymalna liczba połączeń.
+
+Wyklucza się z `max_streams`.
+
+#### min_streams
+
+Minimalna liczba multipleksowanych strumieni w połączeniu przed otwarciem nowego połączenia.
+
+Domyślnie używane jest `8`, gdy nie ustawiono ani `max_connections`, ani `max_streams`.
+
+Wyklucza się z `max_streams`.
+
+#### max_streams
+
+Maksymalna liczba multipleksowanych strumieni w połączeniu przed otwarciem nowego połączenia.
+
+Wyklucza się z `max_connections` i `min_streams`.
+
+#### padding
+
+<Callout type="info">
+
+Wymaga serwera sing-box w wersji 1.3-beta9 lub nowszej.
+
+</Callout>
+
+Włącza dopełnienie (padding).
+
+#### brutal
+
+Szczegóły w [TCP Brutal](/configuration/shared/tcp-brutal/).

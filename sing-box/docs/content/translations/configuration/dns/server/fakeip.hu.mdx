@@ -1,0 +1,31 @@
+---
+title: Fake IP
+---
+
+### Szerkezet [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "fakeip",
+        "tag": "",
+
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ]
+  }
+}
+```
+
+### Mezők [#fields]
+
+#### inet4_range
+
+A FakeIP IPv4-címtartománya.
+
+#### inet6_range
+
+A FakeIP IPv6-címtartománya.

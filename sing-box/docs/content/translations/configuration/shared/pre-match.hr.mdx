@@ -1,0 +1,88 @@
+---
+title: Prethodno podudaranje
+---
+
+<Callout type="info" title="Promjene u verziji sing-box 1.14.0">
+
+- ⚠️ [route](#route)
+- ➕ [sniff](#sniff)
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+
+</Callout>
+
+Prethodno podudaranje (pre-match) jest podudaranje pravila koje se izvršava prije uspostave veze.
+
+### Kako radi [#how-it-works]
+
+Kada dolazna veza sloja L3 (TUN, WireGuard ili Tailscale) primi zahtjev za povezivanje, veza još nije uspostavljena:
+za TCP veze još nisu dostupni podaci veze, dok je za UDP veze dostupan samo prvi paket.
+U ovoj fazi sing-box izvršava pravila usmjeravanja u načinu prethodnog podudaranja.
+
+Kada pravilo odgovara radnji koja zahtijeva više podataka o vezi nego što ih je dostupno, prethodno podudaranje zaustavlja se na tom pravilu.
+
+### Podržane radnje [#supported-actions]
+
+#### reject
+
+Odbija vezu pomoću TCP RST / ICMP unreachable.
+
+Pojedinosti potražite u [reject](/configuration/route/rule_action/#reject).
+
+#### route
+
+<Callout type="info" title="Promjene u verziji sing-box 1.14.0">
+
+Od verzije sing-box 1.14.0 na sloju L3 mogu se prosljeđivati i TCP i UDP veze;
+prethodno su bile podržane samo ICMP veze.
+
+</Callout>
+
+Prosljeđuje veze izravno na sloju L3 na navedenu odlaznu vezu,
+bez prolaska kroz pretvorbu iz sloja L3 u L4.
+
+Podržani ciljevi:
+
+- ICMP veze: odlazne veze Direct i Bridge te krajnje točke WireGuard / Tailscale.
+- TCP i UDP veze: odlazne veze Bridge te krajnje točke WireGuard / Tailscale.
+
+L3 prosljeđivanje primjenjuje se i kada nijedno pravilo ne odgovara, a zadana je odlazna veza podržani
+cilj; za grupe odlaznih veza koristi se trenutačno odabrana odlazna veza.
+
+Odredišta FakeIP zahtijevaju radnju `resolve` izvršenu u fazi prethodnog podudaranja;
+u suprotnom će veze biti odbijene.
+
+Pojedinosti potražite u [route](/configuration/route/rule_action/#route).
+
+#### sniff
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+Za UDP veze prepoznavanje protokola izvodi se na prvom paketu, a podudaranje pravila nastavlja se s prepoznatim metapodacima.
+
+Kada prepoznavanje zahtijeva više podataka (kao što je fragmentirani QUIC Client Hello), prethodno podudaranje zaustavlja se na tom pravilu.
+
+Za TCP veze prethodno podudaranje uvijek se zaustavlja na tom pravilu.
+
+Pojedinosti potražite u [sniff](/configuration/route/rule_action/#sniff).
+
+#### bypass
+
+<Callout type="info">
+
+Podržano samo na sustavu Linux uz omogućeno `auto_redirect`.
+
+</Callout>
+
+Zaobilazi sing-box i povezuje se izravno na razini jezgre.
+
+Ako nije navedeno polje `outbound`, pravilo se podudara samo u prethodnom podudaranju iz značajke `auto_redirect`,
+a u ostalim se kontekstima preskače.
+
+U svim ostalim kontekstima `bypass` s poljem `outbound` ponaša se kao radnja `route`.
+
+Pojedinosti potražite u [bypass](/configuration/route/rule_action/#bypass).

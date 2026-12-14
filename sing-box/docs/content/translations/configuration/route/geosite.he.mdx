@@ -1,0 +1,43 @@
+---
+title: Geosite
+---
+
+<Callout type="error" title="הוסר ב-sing-box 1.12.0">
+
+‏Geosite הוצא משימוש ב-sing-box 1.8.0 והוסר ב-sing-box 1.12.0; ראו [הגירה](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+### מבנה [#structure]
+
+```json
+{
+  "route": {
+    "geosite": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### שדות [#fields]
+
+#### path
+
+הנתיב למסד הנתונים sing-geosite.
+
+אם ריק, ייעשה שימוש ב-`geosite.db`.
+
+#### download_url
+
+כתובת ה-URL להורדת מסד הנתונים sing-geosite.
+
+ברירת המחדל היא `https://github.com/SagerNet/sing-geosite/releases/latest/download/geosite.db`.
+
+#### download_detour
+
+ה-tag של ה-Outbound שדרכו יורד מסד הנתונים.
+
+אם ריק, ייעשה שימוש ב-Outbound המוגדר כברירת מחדל.

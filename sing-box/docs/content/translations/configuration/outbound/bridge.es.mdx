@@ -1,0 +1,79 @@
+---
+title: Bridge
+---
+
+<Callout type="info" title="Desde sing-box 1.14.0" />
+
+<Callout type="info">
+
+Requiere privilegios. Compatible con Linux, macOS, Windows, Android con root e iOS con jailbreak.
+
+En los clientes gráficos: en macOS, solo está disponible en la versión independiente y requiere el
+Helper Service; en Android, requiere permiso de root; en iOS, requiere jailbreak.
+
+</Callout>
+
+`bridge` es el equivalente en L3 del saliente `direct`: reenvía las conexiones de L3
+(TCP, UDP e ICMP) directamente por una interfaz de red. Enruta hacia él el tráfico de L3 desde un TUN
+u otros endpoints de L3 mediante la acción `route` en la
+[coincidencia previa](/configuration/shared/pre-match/); las conexiones de L4 se rechazan.
+
+El tráfico dirigido a direcciones locales de la máquina (bucle invertido o direcciones asignadas a sus
+interfaces de red) se rechaza.
+
+Se recomienda usar [`preferred_by`](/configuration/route/rule/#preferred_by)
+como filtro en la regla `route`: solo coincide en la
+[coincidencia previa](/configuration/shared/pre-match/) y excluye las direcciones locales que
+no se pueden enrutar.
+
+### Estructura
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### Campos
+
+#### interface
+
+Nombre de la interfaz por la que sale el tráfico reenviado.
+
+Se usa la interfaz predeterminada de forma predeterminada.
+
+#### bridge_name
+
+Prefijo personalizado del nombre de la interfaz TUN de bridge; se usa `bridge` de forma predeterminada.
+
+No tiene efecto en las plataformas de Apple.
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+Solo compatible con Linux.
+
+</Callout>
+
+Índice de la tabla de iproute2 de Linux.
+
+Se usa `2200` + el índice de la instancia de forma predeterminada.
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+Solo compatible con Linux.
+
+</Callout>
+
+Índice inicial de las reglas de iproute2 de Linux.
+
+Se usa `100` de forma predeterminada.

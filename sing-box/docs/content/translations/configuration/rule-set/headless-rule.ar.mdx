@@ -1,0 +1,344 @@
+---
+title: قاعدة بلا رأس
+---
+
+<Callout type="info" title="التغييرات في sing-box 1.14.0">
+
+- ➕ [package_name_regex](#package_name_regex)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.13.0">
+
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.11.0">
+
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+### الهيكل [#structure]
+
+```json
+{
+  "rules": [
+    {
+      "query_type": [
+        "A",
+        "HTTPS",
+        32768
+      ],
+      "network": [
+        "tcp"
+      ],
+      "domain": [
+        "test.com"
+      ],
+      "domain_suffix": [
+        ".cn"
+      ],
+      "domain_keyword": [
+        "test"
+      ],
+      "domain_regex": [
+        "^stun\\..+"
+      ],
+      "source_ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "source_port": [
+        12345
+      ],
+      "source_port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "port": [
+        80,
+        443
+      ],
+      "port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "process_name": [
+        "curl"
+      ],
+      "process_path": [
+        "/usr/bin/curl"
+      ],
+      "process_path_regex": [
+        "^/usr/bin/.+"
+      ],
+      "package_name": [
+        "com.termux"
+      ],
+      "package_name_regex": [
+        "^com\\.termux.*"
+      ],
+      "network_type": [
+        "wifi"
+      ],
+      "network_is_expensive": false,
+      "network_is_constrained": false,
+      "network_interface_address": {
+        "wifi": [
+          "2000::/3"
+        ]
+      },
+      "default_interface_address": [
+        "2000::/3"
+      ],
+      "wifi_ssid": [
+        "My WIFI"
+      ],
+      "wifi_bssid": [
+        "00:00:00:00:00:00"
+      ],
+      "invert": false
+    },
+    {
+      "type": "logical",
+      "mode": "and",
+      "rules": [],
+      "invert": false
+    }
+  ]
+}
+```
+
+<Callout type="info">
+
+يمكنك حذف وسم مصفوفة JSON ‏[] عندما يحتوي المحتوى على عنصر واحد فقط
+
+</Callout>
+
+### الحقول الافتراضية [#default-fields]
+
+<Callout type="info">
+
+تستخدم القاعدة الافتراضية منطق المطابقة التالي:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `ip_cidr`) &&  
+(`port` || `port_range`) &&  
+`source_ip_cidr` &&\
+(`source_port` || `source_port_range`) &&  
+`الحقول الأخرى`
+
+</Callout>
+
+#### query_type
+
+<Callout type="info" title="التغييرات في sing-box 1.14.0">
+
+عندما تشير قاعدة DNS إلى مجموعة القواعد هذه، يسري هذا الحقل الآن أيضًا
+عند مطابقة قاعدة DNS أثناء تحليل نطاق داخلي
+لا يستهدف خادم DNS محددًا. راجع
+[الترحيل](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+عندما تشير قاعدة DNS إلى مجموعة قواعد تحتوي على هذا الحقل، تكون قاعدة DNS
+غير متوافقة في إعدادات DNS نفسها مع حقول تصفية العناوين القديمة في قواعد DNS،
+وخيار `strategy` القديم في إجراء قاعدة DNS،
+وعنصر قاعدة DNS القديم `rule_set_ip_cidr_accept_empty`.
+
+</Callout>
+
+نوع استعلام DNS. يمكن أن تكون القيم أعدادًا صحيحة أو سلاسل نصية بأسماء الأنواع.
+
+#### network
+
+`tcp` أو `udp`.
+
+#### domain
+
+مطابقة النطاق الكامل.
+
+#### domain_suffix
+
+مطابقة لاحقة النطاق.
+
+#### domain_keyword
+
+مطابقة النطاق باستخدام كلمة مفتاحية.
+
+#### domain_regex
+
+مطابقة النطاق باستخدام تعبير نمطي.
+
+#### source_ip_cidr
+
+مطابقة IP CIDR للمصدر.
+
+#### ip_cidr
+
+<Callout type="info">
+
+يكون `ip_cidr` اسمًا مستعارًا لـ `source_ip_cidr` عند تمكين `rule_set_ipcidr_match_source` في قواعد التوجيه/DNS.
+
+</Callout>
+
+مطابقة IP CIDR.
+
+#### source_port
+
+مطابقة منفذ المصدر.
+
+#### source_port_range
+
+مطابقة نطاق منافذ المصدر.
+
+#### port
+
+مطابقة المنفذ.
+
+#### port_range
+
+مطابقة نطاق المنافذ.
+
+#### process_name
+
+<Callout type="info">
+
+مدعوم على Linux وWindows وmacOS فقط.
+
+</Callout>
+
+مطابقة اسم العملية.
+
+#### process_path
+
+<Callout type="info">
+
+مدعوم على Linux وWindows وmacOS فقط.
+
+</Callout>
+
+مطابقة مسار العملية.
+
+#### process_path_regex
+
+<Callout type="info">
+
+مدعوم على Linux وWindows وmacOS فقط.
+
+</Callout>
+
+مطابقة مسار العملية باستخدام تعبير نمطي.
+
+#### package_name
+
+مطابقة اسم حزمة Android.
+
+#### package_name_regex
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+مطابقة اسم حزمة Android باستخدام تعبير نمطي.
+
+#### network_type
+
+<Callout type="info">
+
+مدعوم فقط في العملاء الرسومية على Android ومنصات Apple.
+
+</Callout>
+
+مطابقة نوع الشبكة.
+
+القيم المتاحة: `wifi` و`cellular` و`ethernet` و`other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+مدعوم فقط في العملاء الرسومية على Android ومنصات Apple.
+
+</Callout>
+
+المطابقة إذا اعتُبرت الشبكة محدودة الاستخدام (Metered، على Android) أو مكلفة،
+مثل الشبكة الخلوية أو نقطة الاتصال الشخصية (على منصات Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+مدعوم فقط في العملاء الرسومية على منصات Apple.
+
+</Callout>
+
+المطابقة إذا كانت الشبكة في وضع البيانات المنخفضة (Low Data Mode).
+
+#### network_interface_address
+
+<Callout type="info">
+
+مدعوم فقط في العملاء الرسومية على Android ومنصات Apple.
+
+</Callout>
+
+مطابقة عنوان واجهة الشبكة (بالقيم نفسها المستخدمة في `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+مدعوم على Linux وWindows وmacOS فقط.
+
+</Callout>
+
+مطابقة عنوان الواجهة الافتراضية.
+
+#### wifi_ssid
+
+<Callout type="info">
+
+مدعوم فقط في العملاء الرسومية على Android ومنصات Apple.
+
+</Callout>
+
+مطابقة SSID لشبكة WiFi.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+مدعوم فقط في العملاء الرسومية على Android ومنصات Apple.
+
+</Callout>
+
+مطابقة BSSID لشبكة WiFi.
+
+#### invert
+
+عكس نتيجة المطابقة.
+
+### الحقول المنطقية [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**مطلوب**
+
+`and` أو `or`
+
+#### rules
+
+**مطلوب**
+
+القواعد المُضمَّنة.

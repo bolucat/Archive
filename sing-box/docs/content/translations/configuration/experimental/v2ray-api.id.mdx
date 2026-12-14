@@ -1,0 +1,56 @@
+---
+title: V2Ray API
+---
+
+<Callout type="info">
+
+V2Ray API tidak disertakan secara default, lihat [Instalasi](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "listen": "127.0.0.1:8080",
+  "stats": {
+    "enabled": true,
+    "inbounds": [
+      "socks-in"
+    ],
+    "outbounds": [
+      "proxy",
+      "direct"
+    ],
+    "users": [
+      "sekai"
+    ]
+  }
+}
+```
+
+### Field [#fields]
+
+#### listen
+
+Alamat pendengaran API gRPC. V2Ray API akan dinonaktifkan jika kosong.
+
+#### stats
+
+Pengaturan layanan statistik lalu lintas.
+
+#### stats.enabled
+
+Mengaktifkan layanan statistik.
+
+#### stats.inbounds
+
+Daftar inbound untuk menghitung lalu lintas.
+
+#### stats.outbounds
+
+Daftar outbound untuk menghitung lalu lintas.
+
+#### stats.users
+
+Daftar pengguna untuk menghitung lalu lintas.

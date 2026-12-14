@@ -1,0 +1,120 @@
+---
+title: TUIC
+---
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "2DD61D93-75D8-4DA4-AC0E-6AECE7EAC365",
+  "password": "hello",
+  "congestion_control": "cubic",
+  "udp_relay_mode": "native",
+  "udp_over_stream": false,
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "network": "tcp",
+  "tls": {},
+
+  ... // QUIC ఫీల్డ్‌లు
+
+  ... // డయల్ ఫీల్డ్‌లు
+}
+```
+
+### ఫీల్డ్‌లు [#fields]
+
+#### server
+
+**అవసరం**
+
+సర్వర్ అడ్రస్.
+
+#### server_port
+
+**అవసరం**
+
+సర్వర్ పోర్ట్.
+
+#### uuid
+
+**అవసరం**
+
+TUIC వినియోగదారు uuid.
+
+#### password
+
+TUIC వినియోగదారు పాస్‌వర్డ్.
+
+#### congestion_control
+
+QUIC కంజెషన్ కంట్రోల్ అల్గారిథమ్.
+
+`cubic`, `new_reno`, `bbr` లో ఒకటి.
+
+డిఫాల్ట్‌గా `cubic` ఉపయోగించబడుతుంది.
+
+#### udp_relay_mode
+
+UDP ప్యాకెట్ రిలే మోడ్.
+
+| మోడ్   | వివరణ                                                                   |
+|:-------|:------------------------------------------------------------------------|
+| native | స్థానిక UDP లక్షణాలు                                                    |
+| quic   | QUIC స్ట్రీమ్‌లను ఉపయోగించి నష్టం లేని UDP రిలే; అదనపు ఓవర్‌హెడ్ ఉంటుంది |
+
+డిఫాల్ట్‌గా `native` ఉపయోగించబడుతుంది.
+
+`udp_over_stream` తో విరుద్ధం.
+
+#### udp_over_stream
+
+ఇది [UDP over TCP ప్రోటోకాల్](/configuration/shared/udp-over-tcp/) యొక్క TUIC పోర్ట్; TUIC అందించని QUIC స్ట్రీమ్ ఆధారిత UDP రిలే మోడ్‌ను అందించడానికి రూపొందించబడింది. ఇది యాడ్-ఆన్ ప్రోటోకాల్ కాబట్టి, మీరు సర్వర్‌గా sing-box లేదా ఈ ప్రోటోకాల్‌తో అనుకూలమైన మరొక ప్రోగ్రామ్‌ను ఉపయోగించాలి.
+
+సరైన UDP ప్రాక్సీ సందర్భంలో ఈ మోడ్ వల్ల సానుకూల ప్రభావం ఉండదు; స్ట్రీమింగ్ UDP ట్రాఫిక్‌ను (ప్రాథమికంగా QUIC స్ట్రీమ్‌లు) రిలే చేయడానికి మాత్రమే దీనిని ఉపయోగించాలి.
+
+`udp_relay_mode` తో విరుద్ధం.
+
+#### zero_rtt_handshake
+
+క్లయెంట్ వైపు 0-RTT QUIC కనెక్షన్ హ్యాండ్‌షేక్‌ను ప్రారంభించండి  
+ప్రోటోకాల్ పూర్తిగా మల్టీప్లెక్స్ చేయబడినందున ఇది పనితీరుపై పెద్ద ప్రభావం చూపదు  
+
+<Callout type="warn">
+
+ఇది రీప్లే దాడులకు గురయ్యే అవకాశం ఉన్నందున దీనిని నిలిపివేయడం గట్టిగా సిఫార్సు చేయబడింది. [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones) చూడండి.
+
+</Callout>
+
+#### heartbeat
+
+కనెక్షన్‌ను సజీవంగా ఉంచడానికి హార్ట్‌బీట్ ప్యాకెట్‌లను పంపే విరామం.
+
+డిఫాల్ట్‌గా `10s` ఉపయోగించబడుతుంది.
+
+#### network
+
+ప్రారంభించబడిన నెట్‌వర్క్.
+
+`tcp` `udp` లో ఒకటి.
+
+డిఫాల్ట్‌గా రెండూ ప్రారంభించబడతాయి.
+
+#### tls
+
+**అవసరం**
+
+TLS కాన్ఫిగరేషన్, [TLS](/configuration/shared/tls/#outbound) చూడండి.
+
+### QUIC ఫీల్డ్‌లు [#quic-fields]
+
+వివరాల కోసం [QUIC ఫీల్డ్‌లు](/configuration/shared/quic/) చూడండి.
+
+### డయల్ ఫీల్డ్‌లు [#dial-fields]
+
+వివరాల కోసం [డయల్ ఫీల్డ్‌లు](/configuration/shared/dial/) చూడండి.

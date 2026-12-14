@@ -1,0 +1,86 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-out",
+
+  "private_key": "",
+  "server_public_key": "",
+  "server_disco_key": "",
+  "pre_shared_key": "",
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Pole vytáčení
+}
+```
+
+### Pole [#fields]
+
+#### private_key
+
+Soukromý klíč.
+
+Ve výchozím stavu se použije náhodný klíč.
+
+Vyžadováno, pokud server ověřuje klienty pomocí `users` nebo pokud server DERP ověřuje klienty pomocí
+`verify_client_inbound` či `verify_client_key`.
+
+#### server_public_key
+
+**Povinné**
+
+Veřejný klíč serveru.
+
+#### server_disco_key
+
+**Povinné**
+
+Veřejný disco klíč serveru.
+
+#### pre_shared_key
+
+Předsdílený klíč (pre-shared key).
+
+#### derp_map_url
+
+URL adresa [mapy DERP](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap).
+
+Ve výchozím stavu se používá `https://tailcat.dev/derpmap.json`.
+
+#### derp_region
+
+ID regionu DERP v mapě DERP.
+
+Koliduje s `derp_servers`.
+
+#### derp_servers
+
+Vlastní servery DERP, viz [derp_servers](/configuration/inbound/tailcat/#derp_servers) v příchozím spojení Tailcat.
+
+Koliduje s `derp_map_url` a `derp_region`.
+
+#### http_client
+
+HTTP klient používaný ke stažení mapy DERP.
+
+Podrobnosti viz [HTTP klient](/configuration/shared/http-client/).
+
+### Pole vytáčení [#dial-fields]
+
+<Callout type="info">
+
+Pole vytáčení u odchozích spojení Tailcat řídí pouze způsob připojení k serverům DERP a nemají žádný vliv na skutečná spojení.
+
+</Callout>
+
+Podrobnosti viz [Pole vytáčení](/configuration/shared/dial/).

@@ -1,0 +1,103 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Dịch vụ sing-box API là một máy chủ gRPC để quan sát và điều khiển phiên bản sing-box đang chạy.
+
+Dịch vụ có thể được truy cập bởi các [ứng dụng khách đồ họa sing-box](/clients/) cho iOS, macOS và
+Android (thông qua tính năng Điều khiển từ xa), hoặc
+[bảng điều khiển sing-box](https://github.com/SagerNet/sing-box-dashboard).
+
+Máy chủ cũng chấp nhận các yêu cầu [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md).
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // Trường Listen
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // hoặc {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### Trường Listen [#listen-fields]
+
+Xem [Trường Listen](/configuration/shared/listen/) để biết chi tiết.
+
+### Các trường [#fields]
+
+#### secret
+
+Khóa bí mật cho API.
+
+Các ứng dụng khách xác thực bằng tiêu đề siêu dữ liệu gRPC chuẩn `authorization: Bearer <secret>`.
+
+Nếu để trống, xác thực sẽ bị tắt.
+
+#### access_control_allow_origin
+
+Các nguồn CORS được phép, mặc định sử dụng `*` nếu để trống.
+
+#### access_control_allow_private_network
+
+Cho phép truy cập từ mạng riêng.
+
+#### dashboard
+
+Bảng điều khiển web được tải xuống và phục vụ qua bộ lắng nghe API tại `/dashboard/`; các yêu cầu trình duyệt khác
+sẽ được chuyển hướng tới đó.
+
+<Callout type="info">
+
+Đối tượng này có thể được thay bằng giá trị boolean (tương đương `{ "enabled": <bool> }`),
+hoặc một chuỗi đường dẫn (tương đương `{ "enabled": true, "path": "<string>" }`).
+
+</Callout>
+
+##### enabled
+
+Bật bảng điều khiển.
+
+##### path
+
+Thư mục lưu trữ các tệp của bảng điều khiển.
+
+Mặc định sử dụng `dashboard` trong thư mục làm việc.
+
+Nếu thư mục chứa các tệp không phải do sing-box tải xuống, chúng sẽ được phục vụ nguyên trạng.
+
+##### download_url
+
+URL tải xuống gói lưu trữ (zip) của bảng điều khiển.
+
+Mặc định sử dụng `https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip`.
+
+##### http_client
+
+Ứng dụng khách HTTP dùng để tải xuống bảng điều khiển.
+
+Xem [Ứng dụng khách HTTP](/configuration/shared/http-client/) để biết chi tiết.
+
+##### update_interval
+
+Khoảng thời gian cập nhật bảng điều khiển.
+
+Mặc định sử dụng `1d`.
+
+#### tls
+
+Cấu hình TLS, xem [TLS](/configuration/shared/tls/#inbound).

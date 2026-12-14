@@ -1,0 +1,183 @@
+---
+title: Ескірген мүмкіндіктер тізімі
+---
+
+## 1.15.0
+
+#### TUN `stack` опциясы [#tun-stack-option]
+
+TUN `stack` опциясы ескірді және sing-box 1.17.0 нұсқасында жойылады.
+
+1.15.0 нұсқасынан бастап sing-tun ең жоғары өнімділік, энергия тиімділігі және жадты пайдалану бойынша алдыңғы барлық іске асырулардан айтарлықтай асып түсетін өз TCP/IP стегін пайдаланады.
+Оны пайдалану үшін `stack` опциясын алып тастаңыз; қараңыз: [Көшіру](/migration/#migrate-tun-stack).
+
+`with_gvisor` [құрастыру тегі](/installation/build-from-source/#build-tags) енді әдепкі бойынша қосылмайды; онсыз `gvisor` немесе `mixed` баптау ескіру туралы ескерту тудырып, sing-tun жүйесінің өз TCP/IP стегіне қайта оралады.
+
+#### Маршрут ережесі әрекеттеріндегі сандық `fallback_delay` [#numeric-fallback_delay-in-route-rule-actions]
+
+Маршрут ережесі әрекеттеріндегі сандық `fallback_delay` ескірді; оның орнына ұзақтық жолын (мысалы, `"300ms"`) пайдаланыңыз.
+
+Ескі пішім sing-box 1.17.0 нұсқасында жойылады.
+
+## 1.14.10
+
+#### CCM және OCM қызметтері
+
+CCM және OCM қызметтері sing-box 1.14.10 нұсқасында жойылды.
+
+Мұндай пайдаланудың құны жоқ; оның орнына ADE пайдаланыңыз. Екі қызмет те көптен бері дұрыс жұмыс істей алмайды және тәуекелдерге ие.
+
+## 1.14.0
+
+#### Ескі `download_detour` қашықтағы ережелер жинағы опциясы [#legacy-download_detour-remote-rule-set-option]
+
+Ескі `download_detour` қашықтағы ережелер жинағы опциясы ескірді; оның орнына `http_client` пайдаланыңыз.
+
+Ескі өріс sing-box 1.16.0 нұсқасында жойылады.
+
+#### Жасырын әдепкі HTTP клиенті [#implicit-default-http-client]
+
+Қашықтағы ережелер жинағы үшін әдепкі шығыс қосылымды пайдаланатын жасырын әдепкі HTTP клиенті ескірді.
+`http_clients` және `route.default_http_client` өрістерін анық баптаңыз.
+
+Ескі мінез-құлық sing-box 1.16.0 нұсқасында жойылады.
+
+#### TLS ішіндегі кірістірілген ACME опциялары [#inline-acme-options-in-tls]
+
+Кірістірілген ACME опциялары (`tls.acme`) ескірді және ACME сертификат провайдерімен алмастырылуы мүмкін; қараңыз: [Көшіру](/migration/#migrate-inline-acme-to-certificate-provider).
+
+Ескі өрістер sing-box 1.16.0 нұсқасында жойылады.
+
+#### Ескі `strategy` DNS ережесі әрекетінің опциясы [#legacy-strategy-dns-rule-action-option]
+
+Ескі `strategy` DNS ережесі әрекетінің опциясы ескірді.
+
+Ескі өрістер sing-box 1.16.0 нұсқасында жойылады.
+
+#### Ескі `rule_set_ip_cidr_accept_empty` DNS ережесі элементі [#legacy-rule_set_ip_cidr_accept_empty-dns-rule-item]
+
+Ескі `rule_set_ip_cidr_accept_empty` DNS ережесі элементі ескірді; қараңыз: [Көшіру](/migration/#migrate-address-filter-fields-to-response-matching).
+
+Ескі өрістер sing-box 1.16.0 нұсқасында жойылады.
+
+#### `independent_cache` DNS опциясы [#independent_cache-dns-option]
+
+`independent_cache` DNS опциясы ескірді; қараңыз: [Көшіру](/migration/#migrate-independent-dns-cache).
+
+Ескі өрістер sing-box 1.16.0 нұсқасында жойылады.
+
+#### `store_rdrc` кэш файлы опциясы [#store_rdrc-cache-file-option]
+
+`store_rdrc` кэш файлы опциясы ескірді; қараңыз: [Көшіру](/migration/#migrate-store_rdrc).
+
+Ескі өрістер sing-box 1.16.0 нұсқасында жойылады.
+
+#### DNS ережелеріндегі ескі мекенжай сүзгісі өрістері [#legacy-address-filter-fields-in-dns-rules]
+
+DNS ережелеріндегі ескі мекенжай сүзгісі өрістері (`match_response` опциясынсыз `ip_cidr`, `ip_is_private`) ескірді; қараңыз: [Көшіру](/migration/#migrate-address-filter-fields-to-response-matching).
+
+Ескі мінез-құлық sing-box 1.16.0 нұсқасында жойылады.
+
+## 1.12.0
+
+#### Ескі DNS сервері пішімдері [#legacy-dns-server-formats]
+
+DNS серверлері қайта өңделді; қараңыз: [Көшіру](/migration/#migrate-to-new-dns-server-formats).
+
+Ескі пішімдер sing-box 1.14.0 нұсқасында жойылды.
+
+#### `outbound` DNS ережесі элементі [#outbound-dns-rule-item]
+
+Ескі `outbound` DNS ережелері ескірді және Dial өрістерімен алмастырылуы мүмкін; қараңыз: [Көшіру](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver).
+
+#### Ескі ECH өрістері [#legacy-ech-fields]
+
+ECH қолдауы sing-box 1.12.0 нұсқасында стандартты кітапхананы пайдалануға көшірілді, ал онда PQ қолтаңба схемаларын қолдау жоқ, сондықтан `pq_signature_schemes_enabled` ескірді және бұдан былай жұмыс істемейді.
+
+Сонымен қатар `dynamic_record_sizing_disabled` өрісінің ECH-ке қатысы жоқ еді, ол қателесіп қосылған, ескірді және бұдан былай жұмыс істемейді.
+
+Бұл өрістер sing-box 1.13.0 нұсқасында жойылды.
+
+## 1.11.0
+
+#### Ескі арнайы шығыс қосылымдар [#legacy-special-outbounds]
+
+Ескі арнайы шығыс қосылымдар (`block` / `dns`) ескірді және ереже әрекеттерімен алмастырылуы мүмкін; қараңыз: [Көшіру](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+Ескі өрістер sing-box 1.13.0 нұсқасында жойылды.
+
+#### Ескі кіріс өрістері [#legacy-inbound-fields]
+
+Ескі кіріс өрістері (`inbound.<sniff/domain_strategy/...>`) ескірді және ереже әрекеттерімен алмастырылуы мүмкін; қараңыз: [Көшіру](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+Ескі өрістер sing-box 1.13.0 нұсқасында жойылды.
+
+#### Тікелей шығыс қосылымдағы мақсатты қайта анықтау өрістері [#destination-override-fields-in-direct-outbound]
+
+Тікелей шығыс қосылымдағы мақсатты қайта анықтау өрістері (`override_address` / `override_port`) ескірді және ереже әрекеттерімен алмастырылуы мүмкін; қараңыз: [Көшіру](/migration/#migrate-destination-override-fields-to-route-options).
+
+Ескі өрістер sing-box 1.13.0 нұсқасында жойылды.
+
+#### WireGuard шығыс қосылымы [#wireguard-outbound]
+
+WireGuard шығыс қосылымы ескірді және соңғы нүктемен алмастырылуы мүмкін; қараңыз: [Көшіру](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+Ескі шығыс қосылым sing-box 1.13.0 нұсқасында жойылды.
+
+#### TUN ішіндегі GSO опциясы [#gso-option-in-tun]
+
+GSO мөлдір прокси сценарийлерінде ешқандай артықшылық бермейді, ескірді және TUN ішінде бұдан былай жұмыс істемейді.
+
+Ескі өрістер sing-box 1.13.0 нұсқасында жойылды.
+
+## 1.10.0
+
+#### TUN мекенжай өрістері біріктірілді [#tun-address-fields-are-merged]
+
+`inet4_address` және `inet6_address` өрістері `address` ішіне,
+`inet4_route_address` және `inet6_route_address` өрістері `route_address` ішіне,
+`inet4_route_exclude_address` және `inet6_route_exclude_address` өрістері `route_exclude_address` ішіне біріктірілді.
+
+Ескі өрістер sing-box 1.12.0 нұсқасында жойылды.
+
+#### Бастапқы сәйкестендіру ереже элементтерінің атауы өзгертілді [#match-source-rule-items-are-renamed]
+
+`rule_set_ipcidr_match_source` маршрут және DNS ережесі элементтерінің атауы `rule_set_ip_cidr_match_source` болып өзгертілді және sing-box 1.11.0 нұсқасында жойылды.
+
+#### go1.18 және go1.19 қолдауы тоқтатылды [#drop-support-for-go118-and-go119]
+
+Қолдау көрсету қиындықтарына байланысты sing-box 1.10.0 компиляциялау үшін кемінде Go 1.20 қажет етеді.
+
+## 1.8.0
+
+#### Clash API ішіндегі кэш файлы және байланысты мүмкіндіктер [#cache-file-and-related-features-in-clash-api]
+
+Clash API ішіндегі `cache_file` және байланысты мүмкіндіктер тәуелсіз `cache_file` опцияларына көшірілді; қараңыз: [Көшіру](/migration/#migrate-cache-file-from-clash-api-to-independent-options).
+
+#### GeoIP
+
+GeoIP ескірді және sing-box 1.12.0 нұсқасында жойылды.
+
+IP жіктеу дерекқоры ретінде MaxMind GeoIP National Database трафикті айналып өтуге толық сай емес, ал барлық қолданыстағы іске асырулар жадты көп тұтынады және басқаруы қиын.
+
+sing-box 1.8.0 GeoIP-ді толығымен алмастыра алатын [ережелер жинағын](/configuration/rule-set/) ұсынады; қараңыз: [Көшіру](/migration/#migrate-geoip-to-rule-sets).
+
+#### Geosite
+
+Geosite ескірді және sing-box 1.12.0 нұсқасында жойылды.
+
+Ерте трафикті айналып өту шешімі ретінде V2Ray қолдайтын `domain-list-community` жобасы – Geosite қолдаудың болмауы, дәл емес ережелер және басқарудың қиындығы сияқты көптеген мәселелерден зардап шегеді.
+
+sing-box 1.8.0 Geosite-ты толығымен алмастыра алатын [ережелер жинағын](/configuration/rule-set/) ұсынады; қараңыз: [Көшіру](/migration/#migrate-geosite-to-rule-sets).
+
+## 1.6.0
+
+Келесі мүмкіндіктер 1.5.0 нұсқасында ескірген деп белгіленіп, 1.6.0 нұсқасында толығымен жойылады.
+
+#### ShadowsocksR
+
+ShadowsocksR қолдауы ешқашан әдепкі бойынша қосылмаған; заңсыз саладағы ең кең таралған прокси сату панелі бұл протоколды пайдалануды тоқтатқандықтан, оны қолдауды жалғастырудың мәні жоқ.
+
+#### Proxy Protocol
+
+Proxy Protocol тарту сұрауы арқылы қосылған, мәселелері бар, тек nginx сияқты HTTP мультиплексорларының бэкэндінде ғана қолданылады, араласушы болып табылады және прокси мақсаттары үшін мәнсіз.

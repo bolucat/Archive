@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { isLocalCoverData, validServerCover } from './cover'
 import {useErrorNotice} from '@/lib/useErrorNotice'
-import {computed,onMounted,onUnmounted,ref,watch,type ComputedRef} from 'vue'
+import {computed,markRaw,onActivated,onBeforeUnmount,onDeactivated,onMounted,ref,watch,type ComputedRef} from 'vue'
 import type {Account} from '../sources/contracts'
 import {serverItemRoute} from './itemRoute'
 import {categories,collectPlayable,collectEpisodeQueue,isServerPlaylistCandidate,setWatched,type BrowseRoute,type ServerItem} from './workspace'
@@ -25,13 +25,12 @@ import ServerRating from './ServerRating.vue'
 import ServerPlaylistPicker from './ServerPlaylistPicker.vue'
 import ServerShare from './ServerShare.vue'
 import UnifiedMediaRow from '../library/electron/UnifiedMediaRow.vue'
-import HomeShelfViewport from '../library/electron/HomeShelfViewport.vue'
+import ServerHomeShelfRows, { type ServerHomeChoice as HomeChoice, type ServerHomeRow as HomeRow, type ServerHomeShelfDisplay } from './ServerHomeShelfRows.vue'
 import type {UnifiedLibraryCard,UnifiedLibraryRow} from '../library/electron/types'
+import { ArrowUp, ArrowDown, LayoutGrid, Star } from 'lucide-vue-next'
 import ServerArtwork from './ServerArtwork.vue'
 const props=defineProps<{accounts:Account[];manager?:boolean;favoritesOnly?:boolean;hideFavorites?:boolean;unifiedLead?:boolean;hasLocalResume?:boolean}>()
 const emit=defineEmits<{navigate:[accountId:string,route:BrowseRoute];items:[items:HomeManagementItem[]];loading:[value:boolean];content:[visible:boolean];leadKind:[kind:'resume'|'latest']}>()
-interface HomeChoice { key: string; title: string; route: BrowseRoute }
-interface HomeRow extends HomeChoice { items: ServerItem[]; error?: string; loading: boolean; needsPreview: boolean }
 interface ServerHome {
  account: Account
  preferences: ServerPreferences
@@ -109,7 +108,8 @@ function sourceCover(id: string) { return sources.cards.find(card => card.id ===
 const orderedServers=computed(()=>[...servers.value].sort((a,b)=>{const order=sources.preferences.order,ai=order.indexOf(a.account.id),bi=order.indexOf(b.account.id);return (ai<0?99999:ai)-(bi<0?99999:bi)}))
 function moveSource(id:string,offset:number){const order=sources.cards.map(card=>card.id),index=order.indexOf(id),target=index+offset;if(index<0||target<0||target>=order.length)return;[order[index],order[target]]=[order[target]!,order[index]!];sources.reorder(order)}
 const homeArtwork=createHomeArtwork()
-const visibleShelves=new Set<string>()
+const nearbyShelves=new Set<string>()
+const viewportShelves=new Set<string>()
 function artworkPath(row: HomeRow,item: ServerItem) {
  return row.key==='resume' ? item.backdropPath||item.imagePath : item.imagePath
 }
@@ -166,53 +166,81 @@ interface HomeLoad {
  request: ReturnType<typeof createServerHomeRequestQueue>
 }
 let homeLoad: HomeLoad | undefined
-const standardChoices: HomeChoice[] = categories.map(category=>({
- key:category.id,title:category.title,route:{kind:'category',category:category.id,title:category.title}
-}))
-function choices(server: ServerHome): HomeChoice[] {
- return [...standardChoices,...server.libraries.map(library=>({
-  key:'library:'+library.id,title:library.name,route:serverItemRoute(library)
- }))]
+let active = true
+let reloadOnActivate = false
+const interruptedSources = new Set<string>()
+
+function startHomeLoad(): HomeLoad {
+ const controller = new AbortController()
+ return homeLoad = { controller, request: createServerHomeRequestQueue(controller.signal) }
+}
+const standardChoices = new Map<string, HomeChoice>(categories.map(category => [
+ category.id, {key:category.id,title:category.title,route:{kind:'category',category:category.id,title:category.title}},
+]))
+const choiceIndexes = new WeakMap<ServerItem[], ReadonlyMap<string, HomeChoice>>()
+function choices(server: ServerHome): ReadonlyMap<string, HomeChoice> {
+ const libraries = server.libraries
+ const cached = choiceIndexes.get(libraries)
+ if (cached) return cached
+ const available = new Map(standardChoices)
+ for (const library of libraries) {
+  const key = 'library:' + library.id
+  if (!available.has(key)) available.set(key, {key,title:library.name,route:serverItemRoute(library)})
+ }
+ // Discovery replaces the library array. Shelves, management and navigation share its routes.
+ choiceIndexes.set(libraries, available)
+ return available
 }
 
 function selectedRows(server: ServerHome): HomeRow[] {
  if(props.manager||props.favoritesOnly)return []
  const available=choices(server)
+ const existing=new Map(server.rows.map(row=>[row.key,row]))
  const keys=new Set([...server.preferences.home,...(props.unifiedLead?['resume','latest']:[])])
  return [...keys].flatMap(key=>{
-  const choice=available.find(option=>option.key===key)
+  const choice=available.get(key)
   if(!choice)return []
-  const row=server.rows.find(previous=>previous.key===key)
+  const row=existing.get(key)
   return row ? Object.assign(row,choice) : {...choice,items:[],loading:false,needsPreview:key.startsWith('library:')}
  })
 }
 
 function ownsHomeLoad(server: ServerHome, load: HomeLoad) {
- return !load.controller.signal.aborted && servers.value.includes(server)
+ return active && !load.controller.signal.aborted && servers.value.includes(server)
+}
+
+function hasShelfDemand(key: string) {
+ return nearbyShelves.has(key) || viewportShelves.has(key)
 }
 
 async function loadRow(server: ServerHome, row: HomeRow, load: HomeLoad, interactive = false) {
  if(row.loading||!ownsHomeLoad(server,load)||!server.rows.includes(row))return
- const isVisible=()=>visibleShelves.has(server.account.id+':'+row.key)
+ const shelfKey=server.account.id+':'+row.key
  const preview=row.needsPreview
  let leftViewport=false
  row.loading=true
  try{
   const result=await load.request(server.account,row.route,24,()=>{
-   if(interactive||isVisible())return 'visible'
-   return preview?'offscreen':'background'
+   if(interactive||viewportShelves.has(shelfKey))return 'visible'
+   if(!preview)return 'background'
+   return nearbyShelves.has(shelfKey)?'prefetch':'offscreen'
   })
   if(!ownsHomeLoad(server,load)||!server.rows.includes(row))return
-  row.items=result.items
+  row.items=markRaw(result.items)
   row.error=undefined
  }catch(cause){
   leftViewport=cause===homePreviewOutOfView
   if(!leftViewport&&ownsHomeLoad(server,load)&&server.rows.includes(row))row.error=asAppError(cause).message
  }finally{
-  row.needsPreview=leftViewport
+  if (!load.controller.signal.aborted) row.needsPreview=leftViewport
   row.loading=false
  }
- if(leftViewport&&isVisible())void loadRow(server,row,load)
+ if(leftViewport&&hasShelfDemand(shelfKey))void loadRow(server,row,load)
+}
+
+function loadNearbyRows(server: ServerHome, sessionLoad: HomeLoad) {
+ return Promise.all(server.rows.filter(row => row.needsPreview && hasShelfDemand(server.account.id + ':' + row.key))
+  .map(row => loadRow(server, row, sessionLoad)))
 }
 
 async function discover(server: ServerHome, sessionLoad: HomeLoad) {
@@ -221,22 +249,21 @@ async function discover(server: ServerHome, sessionLoad: HomeLoad) {
  try{
   const result=await sessionLoad.request(server.account,{kind:'root',title:'媒体库'},100)
   if(!ownsHomeLoad(server,sessionLoad))return
-  server.libraries=result.items
+  server.libraries=markRaw(result.items)
   server.error=undefined
  }catch(cause){
   if(ownsHomeLoad(server,sessionLoad))server.error=asAppError(cause).message
  }finally{server.discovering=false}
  if(!ownsHomeLoad(server,sessionLoad))return
  server.rows=selectedRows(server)
- await Promise.all(server.rows.filter(row=>row.needsPreview && visibleShelves.has(server.account.id+':'+row.key))
-  .map(row=>loadRow(server,row,sessionLoad)))
+ await loadNearbyRows(server, sessionLoad)
 }
 
-function setShelfVisibility(server: ServerHome,row: HomeRow,visible: boolean) {
- if(visible && !servers.value.includes(server))return
+function setShelfVisibility(server: ServerHome,row: HomeRow,visible: boolean, shelves: Set<string>) {
+ if(visible && (!servers.value.includes(server) || !server.rows.includes(row)))return
  const key=server.account.id+':'+row.key
- if(visible)visibleShelves.add(key)
- else visibleShelves.delete(key)
+ if(visible)shelves.add(key)
+ else shelves.delete(key)
  if(visible && row.needsPreview && !server.discovering && homeLoad)void loadRow(server,row,homeLoad)
  homeLoad?.request.prioritiesChanged()
 }
@@ -268,11 +295,14 @@ async function loadServer(server: ServerHome, load: HomeLoad) {
 }
 
 async function load() {
+ if (!active) {
+  reloadOnActivate = true
+  return
+ }
  generation++
  homeLoad?.controller.abort()
  homeArtwork.cancelPending()
- const controller=new AbortController()
- const sessionLoad=homeLoad={controller,request:createServerHomeRequestQueue(controller.signal)}
+ const sessionLoad = startHomeLoad()
  // An open item action belongs to the connection that produced the item.
  for(const target of [deleting,playlistTarget,ratingTarget,shareTarget]) {
   if(target.value&&!isCurrentConnection(target.value.account))target.value=undefined
@@ -282,13 +312,34 @@ async function load() {
  const previous=new Map(servers.value.map(server=>[connectionKey(server.account),server]))
  servers.value=props.accounts.filter(account=>['jellyfin','emby','plex'].includes(account.providerId))
   .map(account=>serverForLoad(account,previous.get(connectionKey(account))))
+ const activeIds = new Set(servers.value.map(server => server.account.id))
+ for (const key of shelfSnapshots.keys()) {
+  const accountId = key.split(':')[0]
+  if (accountId && !activeIds.has(accountId)) shelfSnapshots.delete(key)
+ }
  await Promise.all(servers.value.map(server=>loadServer(server,sessionLoad)))
 }
 function save(server:ServerHome,value:ServerPreferences){try{writePreferences(server.account.id,value);server.preferences=value;window.dispatchEvent(new CustomEvent('boxplayer:server-home-changed',{detail:server.account.id}))}catch(cause){server.error=(cause as Error).message}}
 function toggle(server:ServerHome,key:string,checked:boolean){save(server,{...server.preferences,home:checked?[...new Set([...server.preferences.home,key])]:server.preferences.home.filter(value=>value!==key)})}
 function move(server:ServerHome,key:string,offset:number){const keys=[...server.preferences.home],index=keys.indexOf(key),target=index+offset;if(index<0||target<0||target>=keys.length)return;[keys[index],keys[target]]=[keys[target]!,keys[index]!];save(server,{...server.preferences,home:keys})}
-const items=computed<HomeManagementItem[]>(()=>servers.value.flatMap(server=>choices(server).map(choice=>({id:server.account.id+':'+choice.key,title:choice.title,sourceId:server.account.id,sourceTitle:server.account.name,available:true,optIn:true}))))
-watch(items,value=>{emit('items',value);navigation.setServerMenus(servers.value.flatMap(server=>server.preferences.home.flatMap(key=>{const choice=choices(server).find(choice=>choice.key===key);return choice?[{accountId:server.account.id,id:server.account.id+':'+key,title:choice.title+' - '+server.account.name,route:choice.route}]:[]})))},{immediate:true})
+const items = computed<HomeManagementItem[]>(() => servers.value.flatMap(server =>
+ Array.from(choices(server).values(), choice => ({
+  id:server.account.id+':'+choice.key,title:choice.title,sourceId:server.account.id,
+  sourceTitle:server.account.name,available:true,optIn:true,
+ }))))
+watch(items, value => emit('items', value), {immediate:true})
+const serverMenus = computed(() => servers.value.flatMap(server => {
+ const available = choices(server)
+ return server.preferences.home.flatMap(key => {
+  const choice = available.get(key)
+  return choice ? [{
+   accountId:server.account.id,id:server.account.id+':'+key,
+   title:choice.title+' - '+server.account.name,route:choice.route,
+  }] : []
+ })
+}))
+watch(serverMenus, navigation.setServerMenus, {immediate:true})
+
 function canResume(item: ServerItem) {
  const progress = item.progress ?? 0
  return progress < 100 && (progress > 0 || !item.watched)
@@ -299,21 +350,56 @@ const leadKind = computed<'resume'|'latest'>(() => generalPreferences.recentlyPl
 watch(leadKind, kind => emit('leadKind', kind), { immediate:true })
 const leadSources = computed(() => props.unifiedLead ? orderedServers.value.flatMap(server =>
  server.rows.filter(row=>row.key===leadKind.value).map(row=>({server,row}))) : [])
-const leadCards = computed(() => leadSources.value.flatMap(({ server, row }) => {
- const cards = rowProjection(server, row).cards.value
- return row.key === 'resume' ? cards.filter((_, index) => canResume(row.items[index]!)) : cards
-}))
-function shownRows(server: ServerHome) {
- return server.rows.filter(row=> {
-  const shown = row.items.length || row.error || row.loading || row.needsPreview
-  if (!props.unifiedLead) return shown
-  if (row.key==='resume' || row.key==='latest' && leadKind.value==='latest') return row.error && !row.items.length
-  return server.preferences.home.includes(row.key) && shown
+const leadCards = computed<UnifiedLibraryCard[]>(previous => {
+ const next = leadSources.value.flatMap(({ server, row }) => {
+  const cards = rowProjection(server, row).cards.value
+  return row.key === 'resume' ? cards.filter((_, index) => canResume(row.items[index]!)) : cards
  })
+ if (previous && previous.length === next.length && previous.every((card, index) => card === next[index])) {
+  return previous
+ }
+ return next
+})
+const discoveryErrorRows = new WeakMap<ServerHome, ComputedRef<UnifiedLibraryRow>>()
+function discoveryErrorRow(server: ServerHome): UnifiedLibraryRow {
+ let cached = discoveryErrorRows.get(server)
+ if (!cached) {
+  cached = computed(() => ({
+   key: server.account.id,
+   title: server.account.name,
+   cards: [],
+   error: server.error,
+   retry: () => retryDiscovery(server),
+   more: () => emit('navigate', server.account.id, { kind: 'root', title: '媒体库' })
+  }))
+  discoveryErrorRows.set(server, cached)
+ }
+ return cached.value
+}
+const shelfDisplays = new WeakMap<ServerHome, ServerHomeShelfDisplay>()
+function shelfDisplay(server: ServerHome): ServerHomeShelfDisplay {
+ const cached = shelfDisplays.get(server)
+ if (cached) return cached
+ const display: ServerHomeShelfDisplay = {
+  row: row => rowProjection(server, row).display.value,
+  snapshot: key => snapshot(server.account.id + ':' + key),
+  visibility: (row, visible, inViewport) =>
+   setShelfVisibility(server, row, visible, inViewport ? viewportShelves : nearbyShelves),
+ }
+ shelfDisplays.set(server, display)
+ return display
 }
 watch([()=>JSON.stringify([...currentConnections.value]),()=>props.manager,()=>props.favoritesOnly,()=>props.unifiedLead],()=>void load(),{immediate:true})
+
+function reloadSource(index: number, sessionLoad: HomeLoad) {
+ const current = servers.value[index]!
+ generation++
+ servers.value[index] = serverForLoad(current.account, current)
+ sessionLoad.request.cancelAccount(current.account.id)
+ void loadServer(servers.value[index]!, sessionLoad)
+}
+
 function refresh(event: Event) {
- const sessionLoad = homeLoad
  let match: ((server: ServerHome) => boolean) | undefined
  if (event instanceof StorageEvent) {
   if (!event.key?.startsWith('boxplayer:server-workspace:')) return
@@ -323,17 +409,37 @@ function refresh(event: Event) {
   match = server => server.account.id === accountId
  }
  if (!match) { void load(); return }
- if (!sessionLoad) return
  const index = servers.value.findIndex(match)
  const current = servers.value[index]
  if (!current || !isCurrentConnection(current.account)) return
- generation++
- servers.value[index] = serverForLoad(current.account, current)
- sessionLoad.request.cancelAccount(current.account.id)
- void loadServer(servers.value[index]!, sessionLoad)
+ if (!active) interruptedSources.add(current.account.id)
+ else if (homeLoad) reloadSource(index, homeLoad)
 }
+
+onDeactivated(() => {
+ active = false
+ for (const server of servers.value) {
+  if (server.discovering || server.rows.some(row => row.loading)) interruptedSources.add(server.account.id)
+ }
+ homeLoad?.controller.abort()
+})
+onActivated(() => {
+ if (active) return
+ active = true
+ if (reloadOnActivate) {
+  reloadOnActivate = false
+  void load()
+ } else {
+  const sessionLoad = startHomeLoad()
+  servers.value.forEach((server, index) => {
+   if (interruptedSources.has(server.account.id)) reloadSource(index, sessionLoad)
+   else void loadNearbyRows(server, sessionLoad)
+  })
+ }
+ interruptedSources.clear()
+})
 onMounted(()=>{window.addEventListener('storage',refresh);window.addEventListener('boxplayer:server-home-changed',refresh)})
-onUnmounted(()=>{generation++;homeLoad?.controller.abort();window.removeEventListener('storage',refresh);window.removeEventListener('boxplayer:server-home-changed',refresh)})
+onBeforeUnmount(()=>{active=false;homeLoad?.controller.abort();homeArtwork.cancelPending();shelfSnapshots.clear();nearbyShelves.clear();viewportShelves.clear();window.removeEventListener('storage',refresh);window.removeEventListener('boxplayer:server-home-changed',refresh)})
 useErrorNotice(()=>error.value,{title:'服务器操作未完成'})
 </script>
 <template>
@@ -341,12 +447,14 @@ useErrorNotice(()=>error.value,{title:'服务器操作未完成'})
   <ServerPlaylistPicker v-if="playlistTarget" :key="JSON.stringify([playlistTarget.account.id, playlistTarget.item.id])" :account="playlistTarget.account" :item="playlistTarget.item" @close="playlistTarget=undefined" />
   <slot v-if="unifiedLead" name="lead" :kind="leadKind" :cards="leadCards" />
   <template v-for="server in orderedServers" :key="server.account.id">
-   <section v-if="manager" class="server-home-manager"><h3>{{server.account.name}}</h3><p v-if="server.error" role="alert">{{server.error}} <button :disabled="server.discovering" @click="retryDiscovery(server)">重试</button></p><label v-for="choice in choices(server)" :key="choice.key"><input type="checkbox" :checked="server.preferences.home.includes(choice.key)" @change="toggle(server,choice.key,($event.target as HTMLInputElement).checked)"/><span>{{choice.title}}</span><button aria-label="上移" @click.prevent="move(server,choice.key,-1)">↑</button><button aria-label="下移" @click.prevent="move(server,choice.key,1)">↓</button></label></section>
+   <section v-if="manager" class="server-home-manager"><h3>{{server.account.name}}</h3><p v-if="server.error" role="alert">{{server.error}} <button :disabled="server.discovering" @click="retryDiscovery(server)">重试</button></p><label v-for="choice in choices(server).values()" :key="choice.key"><input type="checkbox" :checked="server.preferences.home.includes(choice.key)" @change="toggle(server,choice.key,($event.target as HTMLInputElement).checked)"/><span>{{choice.title}}</span><button aria-label="上移" @click.prevent="move(server,choice.key,-1)"><ArrowUp :size="15" :stroke-width="1.75" /></button><button aria-label="下移" @click.prevent="move(server,choice.key,1)"><ArrowDown :size="15" :stroke-width="1.75" /></button></label></section>
    <template v-else>
-    <section v-if="!hideFavorites" class="server-home-favorites"><header><h2>{{server.account.name}}</h2><button @click="emit('navigate',server.account.id,{kind:'root',title:'媒体库'})">查看全部</button></header><div class="server-home-cards"><div role="button" tabindex="0" class="server-source-card" @contextmenu.prevent="sourceContext={id:server.account.id,x:$event.clientX,y:$event.clientY}" @click="emit('navigate',server.account.id,{kind:'root',title:'媒体库'})"><img v-if="sourceCover(server.account.id)" class="source-symbol source-cover-image" :src="sourceCover(server.account.id)" alt=""/><span v-else class="source-symbol">▣</span><strong>{{server.account.name}}</strong><span v-if="reordering"><button aria-label="前移来源" @click.stop="moveSource(server.account.id,-1)">↑</button><button aria-label="后移来源" @click.stop="moveSource(server.account.id,1)">↓</button><button @click.stop="reordering=false">完成</button></span></div><button v-for="favorite in server.preferences.favorites.filter(favorite=>favoritesOnly||!favorite.hiddenOnHome)" :key="favorite.key" @click="emit('navigate',server.account.id,favorite.route)" @contextmenu.prevent="openMenu($event,server,favorite.route,undefined,favorite)"><div class="favorite-art"><ServerArtwork v-if="favorite.cover" :account="server.account" :path="favorite.cover" :alt="favorite.title"/><span v-else>☆</span></div><strong>{{favorite.title}}</strong></button></div></section>
+    <section v-if="!hideFavorites" class="server-home-favorites"><header><h2>{{server.account.name}}</h2><button @click="emit('navigate',server.account.id,{kind:'root',title:'媒体库'})">查看全部</button></header><div class="server-home-cards"><div role="button" tabindex="0" class="server-source-card" @contextmenu.prevent="sourceContext={id:server.account.id,x:$event.clientX,y:$event.clientY}" @click="emit('navigate',server.account.id,{kind:'root',title:'媒体库'})"><img v-if="sourceCover(server.account.id)" class="source-symbol source-cover-image" :src="sourceCover(server.account.id)" alt=""/><span v-else class="source-symbol"><LayoutGrid :size="28" :stroke-width="1.75" /></span><strong>{{server.account.name}}</strong><span v-if="reordering"><button aria-label="前移来源" @click.stop="moveSource(server.account.id,-1)"><ArrowUp :size="14" :stroke-width="1.75" /></button><button aria-label="后移来源" @click.stop="moveSource(server.account.id,1)"><ArrowDown :size="14" :stroke-width="1.75" /></button><button @click.stop="reordering=false">完成</button></span></div><button v-for="favorite in server.preferences.favorites.filter(favorite=>favoritesOnly||!favorite.hiddenOnHome)" :key="favorite.key" @click="emit('navigate',server.account.id,favorite.route)" @contextmenu.prevent="openMenu($event,server,favorite.route,undefined,favorite)"><div class="favorite-art"><ServerArtwork v-if="favorite.cover" :account="server.account" :path="favorite.cover" :alt="favorite.title"/><span v-else><Star :size="24" :stroke-width="1.75" /></span></div><strong>{{favorite.title}}</strong></button></div></section>
     <UnifiedMediaRow v-if="server.error && !server.rows.some(row => row.error)" :retrying="server.discovering"
-      :row="{ key: server.account.id, title: server.account.name, cards: [], error: server.error, retry: () => retryDiscovery(server), more: () => emit('navigate', server.account.id, { kind: 'root', title: '媒体库' }) }" />
-    <template v-for="row in shownRows(server)" :key="row.key"><HomeShelfViewport @visible="visible=>setShelfVisibility(server,row,visible)" :snapshot="snapshot(server.account.id+':'+row.key)" :landscape="row.key==='resume'||!server.preferences.portrait" :reserve-height="row.needsPreview&&!row.items.length"><UnifiedMediaRow :row="rowProjection(server,row).display.value" :retrying="row.loading"/></HomeShelfViewport></template>
+      :row="discoveryErrorRow(server)" />
+    <ServerHomeShelfRows :rows="server.rows" :home-keys="server.preferences.home"
+      :portrait="server.preferences.portrait" :lead-kind="unifiedLead ? leadKind : undefined"
+      :display="shelfDisplay(server)" />
 
    </template>
   </template>

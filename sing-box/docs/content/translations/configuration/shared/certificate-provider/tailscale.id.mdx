@@ -1,0 +1,25 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-cert",
+  "endpoint": "ts-ep"
+}
+```
+
+### Field [#fields]
+
+#### endpoint
+
+**Wajib**
+
+Tag dari [endpoint Tailscale](/configuration/endpoint/tailscale/) yang akan digunakan kembali.
+
+[MagicDNS dan HTTPS](https://tailscale.com/kb/1153/enabling-https) harus diaktifkan di konsol admin Tailscale.

@@ -1,0 +1,36 @@
+---
+title: Unshare
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Cipta ruang nama rangkaian baharu, tanpa keistimewaan root.
+
+<Callout type="info">
+
+Operasi tanpa root memerlukan kernel membenarkan penciptaan ruang nama pengguna tanpa keistimewaan.
+
+</Callout>
+
+### Struktur
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "unshare",
+      "tag": "",
+      "pid_file": ""
+    }
+  ]
+}
+```
+
+### Medan
+
+#### pid_file
+
+Jika ditetapkan, PID proses yang memastikan ruang nama kekal terbuka akan ditulis ke laluan ini.
+
+Ruang nama boleh dimasuki dengan `nsenter -t <pid> -n` apabila sing-box dijalankan sebagai root,
+atau `nsenter -t <pid> -U --preserve-credentials -n` jika tidak.

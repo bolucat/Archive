@@ -1,0 +1,1686 @@
+---
+title: Migrasi
+---
+
+## 1.15.0
+
+### Migrasi stack TUN [#migrate-tun-stack]
+
+Sejak 1.15.0, sing-tun menggunakan stack TCP/IP miliknya sendiri, dengan peningkatan substansial dibandingkan semua implementasi
+sebelumnya dalam performa puncak, efisiensi energi, dan penggunaan memori.
+Hapus opsi `stack` untuk menggunakannya.
+
+Opsi `stack` sudah usang di sing-box 1.15.0 dan akan dihapus di sing-box 1.17.0.
+
+[Tag kompilasi](/installation/build-from-source/#build-tags) `with_gvisor` tidak lagi disertakan secara default;
+mengonfigurasi `gvisor` atau `mixed` tanpanya akan memicu peringatan usang dan beralih ke stack TCP/IP milik sing-tun sendiri.
+
+<Tabs items={["Usang", "Setelah migrasi"]}>
+<Tab value="Usang">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"],
+      "stack": "system"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Setelah migrasi">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.14.0
+
+### Migrasi data klien mandiri macOS [#migrate-the-macos-standalone-client-data]
+
+Klien platform Apple telah bermigrasi ke akun pengembang Apple yang baru, sehingga klien mandiri macOS
+merupakan aplikasi baru, dan profil serta pengaturan tidak diwariskan.
+
+Sebelum menjalankan sing-box 1.14.0-rc.2 atau yang lebih baru, data tersebut dapat dimigrasikan menggunakan perintah berikut:
+
+```bash
+mv ~/Library/Group\ Containers/287TTNZF8L.io.nekohasekai.sfavt \
+  ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+```
+
+Jika Anda sudah bermigrasi menggunakan versi lama perintah ini dan muncul permintaan izin
+saat startup, jalankan perintah berikut dan mulai ulang aplikasi:
+
+```bash
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+tccutil reset All io.nekohasekai.sfamt.standalone
+```
+
+### Migrasi ACME inline ke penyedia sertifikat [#migrate-inline-acme-to-certificate-provider]
+
+Opsi ACME inline di TLS sudah usang dan dapat digantikan oleh penyedia sertifikat.
+
+Sebagian besar field `tls.acme` dapat dipindahkan ke penyedia sertifikat ACME tanpa perubahan.
+Lihat [ACME](/configuration/shared/certificate-provider/acme/) untuk field yang baru ditambahkan di sing-box 1.14.0.
+
+<Callout type="info" title="Referensi">
+
+[TLS](/configuration/shared/tls/#certificate_provider) /
+[Penyedia Sertifikat](/configuration/shared/certificate-provider/)
+
+</Callout>
+
+<Tabs items={["Usang", "Inline", "Bersama"]}>
+<Tab value="Usang">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "acme": {
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Inline">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": {
+          "type": "acme",
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Bersama">
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "acme",
+      "tag": "my-cert",
+      "domain": ["example.com"],
+      "email": "admin@example.com"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": "my-cert"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrasi field filter alamat ke pencocokan respons [#migrate-address-filter-fields-to-response-matching]
+
+Field Filter Alamat lama (`ip_cidr`, `ip_is_private` tanpa `match_response`) dalam aturan DNS sudah usang,
+bersama dengan item aturan DNS `rule_set_ip_cidr_accept_empty` lama. Aturan DNS yang merujuk set aturan
+yang hanya berisi item `ip_cidr` (misalnya, set aturan GeoIP) tanpa `match_response` juga ditolak
+saat startup ketika aturan DNS menggunakan fitur yang ditambahkan di sing-box 1.14.0, seperti `evaluate`, `match_response`,
+atau `ip_version`.
+
+Di sing-box 1.14.0, gunakan aksi [`evaluate`](/configuration/dns/rule_action/#evaluate)
+untuk mengambil respons DNS, lalu cocokkan secara eksplisit dengan `match_response`.
+
+<Callout type="info" title="Referensi">
+
+[Aturan DNS](/configuration/dns/rule/) /
+[Aksi Aturan DNS](/configuration/dns/rule_action/#evaluate)
+
+</Callout>
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "action": "evaluate",
+        "server": "remote"
+      },
+      {
+        "match_response": true,
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrasi cache DNS independen [#migrate-independent-dns-cache]
+
+`independent_cache` sudah usang, hapus field tersebut.
+
+<Callout type="info" title="Referensi">
+
+[DNS](/configuration/dns/)
+
+</Callout>
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "dns": {
+    "independent_cache": true
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "dns": {}
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrasi store_rdrc [#migrate-store_rdrc]
+
+`store_rdrc` sudah usang dan dapat digantikan oleh `store_dns`,
+yang menyimpan seluruh cache DNS ke berkas cache.
+
+<Callout type="info" title="Referensi">
+
+[Berkas Cache](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_dns": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Perubahan perilaku ip_version dan query_type dalam aturan DNS [#ip_version-and-query_type-behavior-changes-in-dns-rules]
+
+Di sing-box 1.14.0, perilaku
+[`ip_version`](/configuration/dns/rule/#ip_version) dan
+[`query_type`](/configuration/dns/rule/#query_type) dalam aturan DNS, beserta
+[`query_type`](/configuration/rule-set/headless-rule/#query_type) dalam
+set aturan yang dirujuk, berubah dalam dua hal.
+
+Pertama, field-field ini kini juga berlaku ketika aturan DNS dicocokkan dari
+resolusi domain internal yang tidak menargetkan server DNS tertentu, seperti
+aksi aturan rute [`resolve`](/configuration/route/rule_action/#resolve)
+tanpa `server` yang ditetapkan.
+
+Kedua, menetapkan `ip_version` atau `query_type` dalam aturan DNS, atau merujuk
+set aturan yang berisi `query_type`, tidak lagi kompatibel dalam konfigurasi DNS
+yang sama dengan Field Filter Alamat lama dalam aturan DNS, opsi aksi aturan DNS
+`strategy` lama, atau item aturan DNS `rule_set_ip_cidr_accept_empty`
+lama. Konfigurasi seperti itu akan ditolak saat startup. Untuk menggabungkan
+field-field ini dengan pemfilteran berbasis alamat, migrasikan ke pencocokan respons melalui
+aksi [`evaluate`](/configuration/dns/rule_action/#evaluate) dan
+[`match_response`](/configuration/dns/rule/#match_response), lihat
+[Migrasi field filter alamat ke pencocokan respons](#migrate-address-filter-fields-to-response-matching).
+
+<Callout type="info" title="Referensi">
+
+[Aturan DNS](/configuration/dns/rule/) /
+[Aturan Headless](/configuration/rule-set/headless-rule/) /
+[Aksi Aturan Rute](/configuration/route/rule_action/#resolve)
+
+</Callout>
+
+## 1.12.0
+
+### Migrasi ke format server DNS baru [#migrate-to-new-dns-server-formats]
+
+Server DNS telah direfaktor untuk performa dan skalabilitas yang lebih baik.
+
+<Callout type="info" title="Referensi">
+
+[Server DNS](/configuration/dns/server/) /
+[Server DNS Lama](/configuration/dns/server/legacy/)
+
+</Callout>
+
+<Tabs items={["Lokal", "TCP", "UDP", "TLS", "HTTPS", "QUIC", "HTTP3", "DHCP", "FakeIP", "RCode", "Server dengan alamat domain", "Server dengan strategi", "Server dengan subnet klien"]}>
+<Tab value="Lokal">
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TCP">
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tcp://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tcp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="UDP">
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TLS">
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tls://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTPS">
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="QUIC">
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "quic://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "quic",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTP3">
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "h3://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DHCP">
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "dhcp://auto"
+      },
+      {
+        "address": "dhcp://en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+      },
+      {
+        "type": "dhcp",
+        "interface": "en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="FakeIP">
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "address": "fakeip",
+        "tag": "fakeip"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ],
+    "fakeip": {
+      "enabled": true,
+      "inet4_range": "198.18.0.0/15",
+      "inet6_range": "2001:2::/48"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "fakeip",
+        "tag": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="RCode">
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "rcode://refused"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "domain": [
+          "example.com"
+        ],
+        // aturan lain
+
+        "action": "predefined",
+        "rcode": "REFUSED"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Server dengan alamat domain">
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://dns.google/dns-query",
+        "address_resolver": "google"
+      },
+      {
+        "tag": "google",
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "dns.google",
+        "domain_resolver": "google"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Server dengan strategi">
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1",
+        "strategy": "ipv4_only"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "strategy": "ipv4_only"
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Server dengan subnet klien">
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### Migrasi item aturan DNS `outbound` ke resolver domain [#migrate-outbound-dns-rule-items-to-domain-resolver]
+
+Aturan DNS `outbound` lama sudah usang dan dapat digantikan oleh opsi resolver domain yang baru.
+
+<Callout type="info" title="Referensi">
+
+[Aturan DNS](/configuration/dns/rule/#outbound) /
+[Field Dial](/configuration/shared/dial/#domain_resolver) /
+[Rute](/configuration/route/#default_domain_resolver)
+
+</Callout>
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local",
+        "tag": "local"
+      }
+    ],
+    "rules": [
+      {
+        "outbound": "any",
+        "server": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "rewrite_ttl": 60,
+        "client_subnet": "1.1.1.1"
+      },
+      // atau "domain_resolver": "local",
+    }
+  ],
+
+  // atau
+
+  "route": {
+    "default_domain_resolver": {
+      "server": "local",
+      "rewrite_ttl": 60,
+      "client_subnet": "1.1.1.1"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrasi opsi strategi domain koneksi keluar ke resolver domain [#migrate-outbound-domain-strategy-option-to-domain-resolver]
+
+<Callout type="info" title="Referensi">
+
+[Field Dial](/configuration/shared/dial/#domain_strategy)
+
+</Callout>
+
+Opsi `domain_strategy` dalam Field Dial telah usang dan dapat digantikan dengan opsi resolver domain yang baru.
+
+Perhatikan bahwa karena beberapa server DNS baru yang diperkenalkan di sing-box 1.12 menggunakan Field Dial,
+sebagian orang keliru mengira bahwa `domain_strategy` adalah fitur yang sama seperti pada server DNS lama.
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_strategy": "prefer_ipv4",
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+ {
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "strategy": "prefer_ipv4"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.11.0
+
+### Migrasi koneksi keluar khusus lama ke aksi aturan [#migrate-legacy-special-outbounds-to-rule-actions]
+
+Koneksi keluar khusus lama sudah usang dan dapat digantikan oleh aksi aturan.
+
+<Callout type="info" title="Referensi">
+
+[Aksi Aturan](/configuration/route/rule_action/) /
+[Block](/configuration/outbound/block/) /
+[DNS](/configuration/outbound/dns/)
+
+</Callout>
+
+<Tabs items={["Block", "DNS"]}>
+<Tab value="Block">
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "block",
+      "tag": "block"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "outbound": "block"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "action": "reject"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DNS">
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "inbound": [
+    {
+      ...,
+
+      "sniff": true
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "dns",
+      "type": "dns"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "protocol": "dns",
+        "outbound": "dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### Migrasi field koneksi masuk lama ke aksi aturan [#migrate-legacy-inbound-fields-to-rule-actions]
+
+Field koneksi masuk sudah usang dan dapat digantikan oleh aksi aturan.
+
+<Callout type="info" title="Referensi">
+
+[Field Listen](/configuration/shared/listen/) /
+[Aturan](/configuration/route/rule/) /
+[Aksi Aturan](/configuration/route/rule_action/) /
+[Aturan DNS](/configuration/dns/rule/) /
+[Aksi Aturan DNS](/configuration/dns/rule_action/)
+
+</Callout>
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "sniff": true,
+      "sniff_timeout": "1s",
+      "domain_strategy": "prefer_ipv4"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "in"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": "in",
+        "action": "resolve",
+        "strategy": "prefer_ipv4"
+      },
+      {
+        "inbound": "in",
+        "action": "sniff",
+        "timeout": "1s"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrasi field penimpaan tujuan ke opsi rute [#migrate-destination-override-fields-to-route-options]
+
+Field penimpaan tujuan di koneksi keluar direct sudah usang dan dapat digantikan oleh opsi rute.
+
+<Callout type="info" title="Referensi">
+
+[Aksi Aturan](/configuration/route/rule_action/) /
+[Direct](/configuration/outbound/direct/)
+
+</Callout>
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "override_address": "1.1.1.1",
+      "override_port": 443
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "route-options", // atau route
+        "override_address": "1.1.1.1",
+        "override_port": 443
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrasi koneksi keluar WireGuard ke endpoint [#migrate-wireguard-outbound-to-endpoint]
+
+Koneksi keluar WireGuard sudah usang dan dapat digantikan oleh endpoint.
+
+<Callout type="info" title="Referensi">
+
+[Endpoint](/configuration/endpoint/) /
+[Endpoint WireGuard](/configuration/endpoint/wireguard/) /
+[Koneksi keluar WireGuard](/configuration/outbound/wireguard/)
+
+</Callout>
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "wireguard",
+      "tag": "wg-out",
+
+      "server": "127.0.0.1",
+      "server_port": 10001,
+      "system_interface": true,
+      "gso": true,
+      "interface_name": "wg0",
+      "local_address": [
+        "10.0.0.1/32"
+      ],
+      "private_key": "<private_key>",
+      "peer_public_key": "<peer_public_key>",
+      "pre_shared_key": "<pre_shared_key>",
+      "reserved": [0, 0, 0],
+      "mtu": 1408
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "wireguard",
+      "tag": "wg-ep",
+      "system": true,
+      "name": "wg0",
+      "mtu": 1408,
+      "address": [
+        "10.0.0.2/32"
+      ],
+      "private_key": "<private_key>",
+      "listen_port": 10000,
+      "peers": [
+        {
+          "address": "127.0.0.1",
+          "port": 10001,
+          "public_key": "<peer_public_key>",
+          "pre_shared_key": "<pre_shared_key>",
+          "allowed_ips": [
+            "0.0.0.0/0"
+          ],
+          "persistent_keepalive_interval": 30,
+          "reserved": [0, 0, 0]
+        }
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.10.0
+
+### Field alamat TUN digabungkan [#tun-address-fields-are-merged]
+
+`inet4_address` dan `inet6_address` digabungkan menjadi `address`,
+`inet4_route_address` dan `inet6_route_address` digabungkan menjadi `route_address`,
+`inet4_route_exclude_address` dan `inet6_route_exclude_address` digabungkan menjadi `route_exclude_address`.
+
+<Callout type="info" title="Referensi">
+
+[TUN](/configuration/inbound/tun/)
+
+</Callout>
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "inet4_address": "172.19.0.1/30",
+      "inet6_address": "fdfe:dcba:9876::1/126",
+      "inet4_route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1"
+      ],
+      "inet6_route_address": [
+        "::/1",
+        "8000::/1"
+      ],
+      "inet4_route_exclude_address": [
+        "192.168.0.0/16"
+      ],
+      "inet6_route_exclude_address": [
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1",
+        "::/1",
+        "8000::/1"
+      ],
+      "route_exclude_address": [
+        "192.168.0.0/16",
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.9.5
+
+### Pembaruan Bundle Identifier di klien platform Apple [#bundle-identifier-updates-in-apple-platform-clients]
+
+Karena masalah dengan akun pengembang Apple lama kami,
+kami hanya dapat mengubah Bundle Identifier untuk menghadirkan kembali aplikasi sing-box,
+yang berarti data tidak akan diwariskan secara otomatis.
+
+Untuk iOS, Anda perlu mencadangkan data lama Anda sendiri (jika Anda masih memiliki akses ke data tersebut);
+untuk tvOS, Anda perlu mengimpor ulang profil dari iPhone atau iPad Anda atau membuatnya secara manual;
+untuk macOS, Anda dapat memigrasikan folder data menggunakan perintah berikut:
+
+```bash
+cd ~/Library/Group\ Containers && \ 
+  mv group.io.nekohasekai.sfa group.io.nekohasekai.sfavt
+```
+
+## 1.9.0
+
+### Pembaruan perilaku `domain_suffix` [#domain_suffix-behavior-update]
+
+Sebelum sing-box 1.9.0, `domain_suffix` mencocokkan sufiks secara literal.
+
+sing-box 1.9.0 mengubah perilaku `domain_suffix`: Jika nilai aturan diawali dengan `.`,
+perilakunya tidak berubah, jika tidak, aturan akan mencocokkan `(domain|.+\.domain)` sebagai gantinya.
+
+### Pembaruan format `process_path` di Windows [#process_path-format-update-on-windows]
+
+Aturan `process_path` sing-box diwarisi dari Clash,
+kode aslinya menggunakan format jalur sistem lokal (misalnya `\Device\HarddiskVolume1\folder\program.exe`),
+tetapi ketika perangkat memiliki beberapa disk, nomor seri HarddiskVolume tidak stabil.
+
+sing-box 1.9.0 membuat QueryFullProcessImageNameW menghasilkan jalur Win32 (seperti `C:\folder\program.exe`),
+yang akan mengganggu kasus penggunaan `process_path` yang sudah ada di Windows.
+
+## 1.8.0
+
+### Migrasi berkas cache dari Clash API ke opsi independen [#migrate-cache-file-from-clash-api-to-independent-options]
+
+<Callout type="info" title="Referensi">
+
+[Clash API](/configuration/experimental/clash-api/) /
+[Berkas Cache](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "experimental": {
+    "clash_api": {
+      "cache_file": "cache.db", // nilai default
+      "cahce_id": "my_profile2",
+      "store_mode": true,
+      "store_selected": true,
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "experimental"  : {
+    "cache_file": {
+      "enabled": true,
+      "path": "cache.db", // nilai default
+      "cache_id": "my_profile2",
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrasi GeoIP ke set aturan [#migrate-geoip-to-rule-sets]
+
+<Callout type="info" title="Referensi">
+
+[GeoIP](/configuration/route/geoip/) /
+[Rute](/configuration/route/) /
+[Aturan Rute](/configuration/route/rule/) /
+[Aturan DNS](/configuration/dns/rule/) /
+[set aturan](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+Perintah `sing-box geoip` dapat membantu Anda mengonversi GeoIP kustom menjadi set aturan.
+
+</Callout>
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geoip": "private",
+        "outbound": "direct"
+      },
+      {
+        "geoip": "cn",
+        "outbound": "direct"
+      },
+      {
+        "source_geoip": "cn",
+        "outbound": "block"
+      }
+    ],
+    "geoip": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-cn",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-us",
+        "rule_set_ipcidr_match_source": true,
+        "outbound": "block"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geoip-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs",
+        "download_detour": "proxy"
+      },
+      {
+        "tag": "geoip-us",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-us.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // diperlukan untuk menyimpan cache set aturan
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrasi Geosite ke set aturan [#migrate-geosite-to-rule-sets]
+
+<Callout type="info" title="Referensi">
+
+[Geosite](/configuration/route/geosite/) /
+[Rute](/configuration/route/) /
+[Aturan Rute](/configuration/route/rule/) /
+[Aturan DNS](/configuration/dns/rule/) /
+[set aturan](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+Perintah `sing-box geosite` dapat membantu Anda mengonversi Geosite kustom menjadi set aturan.
+
+</Callout>
+
+<Tabs items={["Usang", "Baru"]}>
+<Tab value="Usang">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geosite": "cn",
+        "outbound": "direct"
+      }
+    ],
+    "geosite": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Baru">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "rule_set": "geosite-cn",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geosite-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // diperlukan untuk menyimpan cache set aturan
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>

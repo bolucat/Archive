@@ -1,0 +1,336 @@
+---
+title: விதிச் செயல்
+---
+
+<Callout type="info" title="sing-box 1.13.0 இல் மாற்றங்கள்">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 இல் மாற்றங்கள்">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 இல் மாற்றங்கள்">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## இறுதிச் செயல்கள் [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // இயல்புநிலை
+  "outbound": "",
+ 
+  ... // route-options புலங்கள்
+}
+```
+
+`route` என்பது குறிப்பிடப்பட்ட வெளிச்செல்லும் இணைப்பிற்கு இணைப்பை வழிநடத்தும் பாரம்பரிய விதி நடத்தையைப் பெறுகிறது.
+
+#### outbound
+
+**அவசியம்**
+
+இலக்கு வெளிச்செல்லும் குறிச்சொல்.
+
+#### route-options புலங்கள் [#route-options-fields]
+
+கீழே உள்ள `route-options` புலங்களைப் பார்க்கவும்.
+
+### bypass
+
+<Callout type="info">
+
+`auto_redirect` இயக்கப்பட்ட Linux இல் மட்டுமே ஆதரிக்கப்படுகிறது.
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // route-options புலங்கள்
+}
+```
+
+`bypass` என்பது முன்-பொருத்தத்தில் auto redirect இணைப்புகளுக்கு கர்னல் மட்டத்தில் sing-box ஐத் தவிர்த்துச் செல்லும்.
+
+auto-redirect அல்லாத இணைப்புகள் மற்றும் ஏற்கனவே நிறுவப்பட்ட இணைப்புகளுக்கு, `outbound` குறிப்பிடப்பட்டிருந்தால் நடத்தை `route` போன்றே இருக்கும்; இல்லையெனில் விதி தவிர்க்கப்படும்.
+
+#### outbound
+
+இலக்கு வெளிச்செல்லும் குறிச்சொல்.
+
+குறிப்பிடப்படாவிட்டால், விதி auto redirect இலிருந்து வரும் [முன்-பொருத்தம்](/configuration/shared/pre-match/) இல் மட்டுமே பொருந்தும், பிற சூழல்களில் தவிர்க்கப்படும்.
+
+#### route-options புலங்கள் [#route-options-fields-1]
+
+கீழே உள்ள `route-options` புலங்களைப் பார்க்கவும்.
+
+### reject
+
+<Callout type="info" title="sing-box 1.13.0 இல் மாற்றங்கள்">
+
+`reject` செயலைப் பயன்படுத்தி ICMP echo (ping) கோரிக்கைகளை நிராகரிக்கலாம் (அல்லது நேரடியாகப் பதிலளிக்கலாம்).
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // இயல்புநிலை
+  "no_drop": false
+}
+```
+
+`reject` இணைப்புகளை நிராகரிக்கிறது.
+
+`sniff` செயல் இன்னும் செய்யப்படவில்லை என்றால் tun இணைப்புகளை நிராகரிக்க குறிப்பிடப்பட்ட முறை பயன்படுத்தப்படும்.
+
+tun அல்லாத இணைப்புகள் மற்றும் ஏற்கனவே நிறுவப்பட்ட இணைப்புகளுக்கு, அவை வெறுமனே மூடப்படும்.
+
+#### method
+
+TCP மற்றும் UDP இணைப்புகளுக்கு:
+
+- `default`: TCP இணைப்புகளுக்கு TCP RST மற்றும் UDP பாக்கெட்டுகளுக்கு ICMP port unreachable உடன் பதிலளி.
+- `drop`: பாக்கெட்டுகளைக் கைவிடு.
+
+ICMP echo கோரிக்கைகளுக்கு:
+
+- `default`: ICMP host unreachable உடன் பதிலளி.
+- `drop`: பாக்கெட்டுகளைக் கைவிடு.
+- `reply`: ICMP echo reply உடன் பதிலளி.
+
+#### no_drop
+
+இயக்கப்படாவிட்டால், 30 விநாடிகளில் 50 தூண்டுதல்களுக்குப் பிறகு `method` தற்காலிகமாக `drop` ஆக மேலெழுதப்படும்.
+
+`method` மதிப்பு drop என அமைக்கப்பட்டிருக்கும்போது கிடைக்காது.
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+`hijack-dns` DNS கோரிக்கைகளை sing-box DNS தொகுதிக்குக் கைப்பற்றுகிறது.
+
+## இறுதியல்லாத செயல்கள் [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+`route-options` ரூட்டிங்கிற்கான விருப்பங்களை அமைக்கிறது.
+
+#### override_address
+
+இணைப்பின் இலக்கு முகவரியை மேலெழுது.
+
+#### override_port
+
+இணைப்பின் இலக்கு போர்ட்டை மேலெழுது.
+
+#### network_strategy
+
+விவரங்களுக்கு [டயல் புலங்கள்](/configuration/shared/dial/#network_strategy) ஐப் பார்க்கவும்.
+
+`outbound.bind_interface`, `outbound.inet4_bind_address` மற்றும் `outbound.inet6_bind_address` அமைக்கப்படாத direct வெளிச்செல்லும் அமைப்பாக இருந்தால் மட்டுமே செயல்படும்.
+
+#### fallback_delay
+
+விவரங்களுக்கு [டயல் புலங்கள்](/configuration/shared/dial/#fallback_delay) ஐப் பார்க்கவும்.
+
+#### udp_disable_domain_unmapping
+
+இயக்கப்பட்டால், டொமைனுக்கு அனுப்பப்படும் UDP ப்ராக்ஸி கோரிக்கைகளுக்கு, மேப் செய்யப்பட்ட டொமைனுக்குப் பதிலாக அசல் பாக்கெட் முகவரி பதிலில் அனுப்பப்படும்.
+
+Surge போன்ற டொமைன் முகவரிகளுடன் கூடிய UDP பாக்கெட்டுகளைப் பெறுவதை ஆதரிக்காத கிளையன்ட்களுடன் இணக்கத்தன்மைக்காக இந்த விருப்பம் பயன்படுத்தப்படுகிறது.
+
+#### udp_connect
+
+இயக்கப்பட்டால், கேட்பதற்குப் பதிலாக UDP இணைப்பை இலக்குடன் இணைக்க முயற்சிக்கும்.
+
+#### udp_timeout
+
+UDP இணைப்புகளுக்கான காலாவதி.
+
+உள்வரும் அமைப்புகளில் உள்ள UDP காலாவதியை விடப் பெரிய மதிப்பை அமைப்பது எந்த விளைவையும் ஏற்படுத்தாது.
+
+நெறிமுறை கண்டறியப்பட்ட இணைப்புகளுக்கான இயல்புநிலை மதிப்பு:
+
+| காலாவதி | நெறிமுறை             |
+|---------|----------------------|
+| `10s`   | `dns`, `ntp`, `stun` |
+| `30s`   | `quic`, `dtls`       |
+
+எந்த நெறிமுறையும் கண்டறியப்படாவிட்டால், பின்வரும் போர்ட்கள் இயல்புநிலையாக நெறிமுறைகளாக அடையாளம் காணப்படும்:
+
+| போர்ட் | நெறிமுறை |
+|--------|----------|
+| 53     | `dns`    |
+| 123    | `ntp`    |
+| 443    | `quic`   |
+| 3478   | `stun`   |
+
+#### tls_fragment
+
+ஃபயர்வால்களைத் தவிர்க்க TLS கைகுலுக்கல்களைத் துண்டாக்கு.
+
+இந்த அம்சம் **எளிய உரை பாக்கெட் பொருத்தம்** அடிப்படையிலான எளிய ஃபயர்வால்களைத் தவிர்ப்பதற்காக மட்டுமே உருவாக்கப்பட்டது; உண்மையான தணிக்கையைத் தவிர்க்க இதைப் பயன்படுத்தக் கூடாது.
+
+குறைந்த செயல்திறன் காரணமாக, முதலில் `tls_record_fragment` ஐ முயற்சிக்கவும், மேலும் தடுக்கப்பட்டதாக அறியப்பட்ட சர்வர் பெயர்களுக்கு மட்டுமே பயன்படுத்தவும்.
+
+Linux, Apple இயங்குதளங்கள், (நிர்வாகி சிறப்புரிமைகள் அவசியம்) Windows ஆகியவற்றில் காத்திருப்பு நேரம் தானாகவே கண்டறியப்படலாம். இல்லையெனில், `tls_fragment_fallback_delay` குறிப்பிட்ட நிலையான நேரத்திற்குக் காத்திருப்பதற்குத் திரும்பும்.
+
+மேலும், உண்மையான காத்திருப்பு நேரம் 20ms க்கும் குறைவாக இருந்தால், இலக்கு உள்ளூர் அல்லது வெளிப்படையான ப்ராக்ஸிக்குப் பின்னால் உள்ளதாகக் கருதப்படுவதால் அதுவும் நிலையான நேரத்திற்குக் காத்திருப்பதற்குத் திரும்பும்.
+
+#### tls_fragment_fallback_delay
+
+TLS பிரித்தல் தானாகக் காத்திருப்பு நேரத்தைத் தீர்மானிக்க முடியாதபோது பயன்படுத்தப்படும் மாற்று மதிப்பு.
+
+இயல்புநிலையாக `500ms` பயன்படுத்தப்படும்.
+
+#### tls_record_fragment
+
+ஃபயர்வால்களைத் தவிர்க்க TLS கைகுலுக்கலைப் பல TLS பதிவுகளாகத் துண்டாக்கு.
+
+#### tls_spoof
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+<Callout type="info">
+
+Linux, macOS மற்றும் Windows இல் மட்டுமே ஆதரிக்கப்படுகிறது, மேலும் உயர்த்தப்பட்ட சிறப்புரிமைகள் தேவை.
+
+</Callout>
+
+குறிப்பிட்ட ஹோஸ்ட்பெயர்களை அனுமதிக்கும் SNI-வடிகட்டல் இடைச்சாதனங்களை ஏமாற்ற, உண்மையான TLS ClientHello க்கு முன் இந்த SNI ஐக் கொண்ட போலி TLS ClientHello ஐ உட்செலுத்து.
+
+விவரங்கள் மற்றும் தேவையான சிறப்புரிமைகளுக்கு வெளிச்செல்லும் TLS [`spoof`](/configuration/shared/tls/#spoof) ஐப் பார்க்கவும்.
+
+#### tls_spoof_method
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+போலிப் பிரிவு உண்மையான சர்வரால் எவ்வாறு நிராகரிக்கப்படுகிறது. ஏற்றுக்கொள்ளப்படும் மதிப்புகளின் முழு அட்டவணை மற்றும் இயங்குதளக் குறிப்புகளுக்கு வெளிச்செல்லும் TLS [`spoof_method`](/configuration/shared/tls/#spoof_method) ஐப் பார்க்கவும்.
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+`sniff` இணைப்புகளில் நெறிமுறை கண்டறிதலைச் செய்கிறது.
+
+#### sniffer
+
+இயக்கப்பட்ட கண்டறிவிகள் (sniffers).
+
+இயல்புநிலையாக அனைத்து கண்டறிவிகளும் இயக்கப்படும்.
+
+கிடைக்கும் நெறிமுறை மதிப்புகளை [நெறிமுறை கண்டறிதல்](/configuration/route/sniff/) இல் காணலாம்.
+
+#### timeout
+
+கண்டறிதலுக்கான காலாவதி.
+
+இயல்புநிலையாக `300ms` பயன்படுத்தப்படும்.
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+`resolve` கோரிக்கை இலக்கை டொமைனிலிருந்து IP முகவரிகளுக்குத் தீர்க்கிறது.
+
+#### server
+
+DNS ரூட்டிங் வழியாகத் தேர்ந்தெடுப்பதற்குப் பதிலாகப் பயன்படுத்த வேண்டிய DNS சர்வர் குறிச்சொல்லைக் குறிப்பிடுகிறது.
+
+#### strategy
+
+DNS தீர்வு உத்தி; கிடைக்கும் மதிப்புகள்: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+இயல்புநிலையாக `dns.strategy` பயன்படுத்தப்படும்.
+
+#### disable_cache
+
+இந்த வினவலில் தற்காலிகச் சேமிப்பையும் சேமிப்பதையும் முடக்கு.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+இந்த வினவலில் நம்பிக்கை DNS தற்காலிகச் சேமிப்பை (optimistic DNS caching) முடக்கு.
+
+#### rewrite_ttl
+
+DNS பதில்களில் TTL ஐ மாற்றி எழுது.
+
+#### timeout
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+இந்தத் தேடலுக்கான DNS வினவல் காலாவதியை மேலெழுது.
+
+`dns.timeout` ஐ மேலெழுதும்.
+
+#### client_subnet
+
+இயல்புநிலையாக ஒவ்வொரு வினவலிலும் குறிப்பிடப்பட்ட IP முன்னொட்டுடன் கூடிய `edns0-subnet` OPT கூடுதல் பதிவைச் சேர்.
+
+மதிப்பு முன்னொட்டிற்குப் பதிலாக IP முகவரியாக இருந்தால், `/32` அல்லது `/128` தானாகவே சேர்க்கப்படும்.
+
+`dns.client_subnet` ஐ மேலெழுதும்.

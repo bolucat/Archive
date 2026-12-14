@@ -1,0 +1,1686 @@
+---
+title: Міграція
+---
+
+## 1.15.0
+
+### Міграція стека TUN [#migrate-tun-stack]
+
+Починаючи з 1.15.0 sing-tun використовує власний стек TCP/IP із суттєвими покращеннями порівняно
+з усіма попередніми реалізаціями щодо пікової продуктивності, енергоефективності та споживання памʼяті.
+Видаліть параметр `stack`, щоб використовувати його.
+
+Параметр `stack` застарів у sing-box 1.15.0 і буде видалений у sing-box 1.17.0.
+
+[Тег збірки](/installation/build-from-source/#build-tags) `with_gvisor` більше не додається за замовчуванням;
+налаштування `gvisor` або `mixed` без нього викликає попередження про застарілість і повернення до власного стека TCP/IP sing-tun.
+
+<Tabs items={["Застаріло", "Після міграції"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"],
+      "stack": "system"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Після міграції">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.14.0
+
+### Міграція даних автономного клієнта macOS [#migrate-the-macos-standalone-client-data]
+
+Клієнти для платформ Apple перейшли на новий обліковий запис розробника Apple, тому автономний клієнт macOS
+є новою програмою, а профілі й налаштування не успадковуються автоматично.
+
+Перед запуском sing-box 1.14.0-rc.2 або новішої версії їх можна перенести за допомогою таких команд:
+
+```bash
+mv ~/Library/Group\ Containers/287TTNZF8L.io.nekohasekai.sfavt \
+  ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+```
+
+Якщо міграцію вже було виконано ранішою версією цієї команди й під час запуску зʼявляється
+запит дозволів, виконайте такі команди та перезапустіть програму:
+
+```bash
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+tccutil reset All io.nekohasekai.sfamt.standalone
+```
+
+### Міграція вбудованого ACME на постачальника сертифікатів [#migrate-inline-acme-to-certificate-provider]
+
+Вбудовані параметри ACME в TLS застаріли та можуть бути замінені постачальниками сертифікатів.
+
+Більшість полів `tls.acme` можна перенести до постачальника сертифікатів ACME без змін.
+Поля, додані в sing-box 1.14.0, описано в розділі [ACME](/configuration/shared/certificate-provider/acme/).
+
+<Callout type="info" title="Посилання">
+
+[TLS](/configuration/shared/tls/#certificate_provider) /
+[Постачальник сертифікатів](/configuration/shared/certificate-provider/)
+
+</Callout>
+
+<Tabs items={["Застаріло", "Вбудований", "Спільний"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "acme": {
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Вбудований">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": {
+          "type": "acme",
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Спільний">
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "acme",
+      "tag": "my-cert",
+      "domain": ["example.com"],
+      "email": "admin@example.com"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": "my-cert"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+### Міграція полів фільтрації адрес на зіставлення відповідей [#migrate-address-filter-fields-to-response-matching]
+
+Застарілі поля фільтрації адрес (`ip_cidr`, `ip_is_private` без `match_response`) у правилах DNS визнано застарілими
+разом із застарілим елементом правила DNS `rule_set_ip_cidr_accept_empty`. Правило DNS, яке посилається на набір правил,
+що містить лише елементи `ip_cidr` (наприклад, набір правил GeoIP), без `match_response` також відхиляється
+під час запуску, якщо в правилах DNS використовуються функції, додані в sing-box 1.14.0, як-от `evaluate`, `match_response`
+або `ip_version`.
+
+У sing-box 1.14.0 використовуйте дію [`evaluate`](/configuration/dns/rule_action/#evaluate),
+щоб отримати DNS-відповідь, а потім явно зіставляйте її за допомогою `match_response`.
+
+<Callout type="info" title="Посилання">
+
+[Правило DNS](/configuration/dns/rule/) /
+[Дія правила DNS](/configuration/dns/rule_action/#evaluate)
+
+</Callout>
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "action": "evaluate",
+        "server": "remote"
+      },
+      {
+        "match_response": true,
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Міграція незалежного кешу DNS [#migrate-independent-dns-cache]
+
+Параметр `independent_cache` застарів — видаліть це поле.
+
+<Callout type="info" title="Посилання">
+
+[DNS](/configuration/dns/)
+
+</Callout>
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "dns": {
+    "independent_cache": true
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "dns": {}
+}
+```
+
+</Tab>
+</Tabs>
+
+### Міграція `store_rdrc` [#migrate-store_rdrc]
+
+Параметр `store_rdrc` застарів і може бути замінений на `store_dns`,
+який зберігає весь кеш DNS у файл кешу.
+
+<Callout type="info" title="Посилання">
+
+[Файл кешу](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_dns": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Зміни поведінки `ip_version` і `query_type` у правилах DNS [#ip_version-and-query_type-behavior-changes-in-dns-rules]
+
+У sing-box 1.14.0 поведінка полів
+[`ip_version`](/configuration/dns/rule/#ip_version) та
+[`query_type`](/configuration/dns/rule/#query_type) у правилах DNS, а також
+[`query_type`](/configuration/rule-set/headless-rule/#query_type) у підключених
+наборах правил змінюється двома способами.
+
+По-перше, ці поля тепер діють і тоді, коли правило DNS спрацьовує під час
+внутрішнього розвʼязання домену без зазначення конкретного DNS-сервера — наприклад, у
+дії правила маршрутизації [`resolve`](/configuration/route/rule_action/#resolve)
+без заданого `server`.
+
+По-друге, використання `ip_version` або `query_type` у правилі DNS чи посилання на
+набір правил, що містить `query_type`, більше не сумісні в одній конфігурації DNS
+із застарілими полями фільтрації адрес у правилах DNS, застарілим параметром дії
+правила DNS `strategy` або застарілим елементом правила DNS `rule_set_ip_cidr_accept_empty`.
+Таку конфігурацію буде відхилено під час запуску. Щоб поєднати ці поля з фільтрацією
+за адресами, перейдіть на зіставлення відповідей за допомогою дії
+[`evaluate`](/configuration/dns/rule_action/#evaluate) та
+[`match_response`](/configuration/dns/rule/#match_response), див.
+[Міграція полів фільтрації адрес на зіставлення відповідей](#migrate-address-filter-fields-to-response-matching).
+
+<Callout type="info" title="Посилання">
+
+[Правило DNS](/configuration/dns/rule/) /
+[Автономне правило](/configuration/rule-set/headless-rule/) /
+[Дія правила маршрутизації](/configuration/route/rule_action/#resolve)
+
+</Callout>
+
+## 1.12.0
+
+### Міграція на нові формати DNS-серверів [#migrate-to-new-dns-server-formats]
+
+DNS-сервери перероблено для вищої продуктивності й масштабованості.
+
+<Callout type="info" title="Посилання">
+
+[DNS-сервер](/configuration/dns/server/) /
+[Застарілий DNS-сервер](/configuration/dns/server/legacy/)
+
+</Callout>
+
+<Tabs items={["Локальний", "TCP", "UDP", "TLS", "HTTPS", "QUIC", "HTTP3", "DHCP", "FakeIP", "RCode", "Сервери з доменною адресою", "Сервери зі стратегією", "Сервери з підмережею клієнта"]}>
+<Tab value="Локальний">
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TCP">
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tcp://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tcp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="UDP">
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TLS">
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tls://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTPS">
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="QUIC">
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "quic://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "quic",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTP3">
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "h3://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DHCP">
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "dhcp://auto"
+      },
+      {
+        "address": "dhcp://en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+      },
+      {
+        "type": "dhcp",
+        "interface": "en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="FakeIP">
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "address": "fakeip",
+        "tag": "fakeip"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ],
+    "fakeip": {
+      "enabled": true,
+      "inet4_range": "198.18.0.0/15",
+      "inet6_range": "2001:2::/48"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "fakeip",
+        "tag": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="RCode">
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "rcode://refused"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "domain": [
+          "example.com"
+        ],
+        // інші правила
+
+        "action": "predefined",
+        "rcode": "REFUSED"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Сервери з доменною адресою">
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://dns.google/dns-query",
+        "address_resolver": "google"
+      },
+      {
+        "tag": "google",
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "dns.google",
+        "domain_resolver": "google"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Сервери зі стратегією">
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1",
+        "strategy": "ipv4_only"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "strategy": "ipv4_only"
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Сервери з підмережею клієнта">
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### Міграція елементів правил DNS `outbound` на `domain_resolver` [#migrate-outbound-dns-rule-items-to-domain-resolver]
+
+Застарілі правила DNS з `outbound` визнано застарілими та можуть бути замінені новими параметрами `domain_resolver`.
+
+<Callout type="info" title="Посилання">
+
+[Правило DNS](/configuration/dns/rule/#outbound) /
+[Поля підключення](/configuration/shared/dial/#domain_resolver) /
+[Маршрутизація](/configuration/route/#default_domain_resolver)
+
+</Callout>
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local",
+        "tag": "local"
+      }
+    ],
+    "rules": [
+      {
+        "outbound": "any",
+        "server": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "rewrite_ttl": 60,
+        "client_subnet": "1.1.1.1"
+      },
+      // або "domain_resolver": "local",
+    }
+  ],
+
+  // або
+
+  "route": {
+    "default_domain_resolver": {
+      "server": "local",
+      "rewrite_ttl": 60,
+      "client_subnet": "1.1.1.1"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Міграція параметра `domain_strategy` вихідних на `domain_resolver` [#migrate-outbound-domain-strategy-option-to-domain-resolver]
+
+<Callout type="info" title="Посилання">
+
+[Поля підключення](/configuration/shared/dial/#domain_strategy)
+
+</Callout>
+
+Параметр `domain_strategy` у полях підключення застарів і може бути замінений новим параметром `domain_resolver`.
+
+Зверніть увагу: оскільки частина нових DNS-серверів, доданих у sing-box 1.12, використовує поля підключення,
+деякі користувачі помилково вважають, що `domain_strategy` працює так само, як у застарілих DNS-серверах.
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_strategy": "prefer_ipv4",
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+ {
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "strategy": "prefer_ipv4"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.11.0
+
+### Міграція застарілих спеціальних вихідних на дії правил [#migrate-legacy-special-outbounds-to-rule-actions]
+
+Застарілі спеціальні вихідні визнано застарілими та можуть бути замінені діями правил.
+
+<Callout type="info" title="Посилання">
+
+[Дія правила](/configuration/route/rule_action/) /
+[Block](/configuration/outbound/block/) /
+[DNS](/configuration/outbound/dns/)
+
+</Callout>
+
+<Tabs items={["Block", "DNS"]}>
+<Tab value="Block">
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "block",
+      "tag": "block"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "outbound": "block"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "action": "reject"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DNS">
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "inbound": [
+    {
+      ...,
+
+      "sniff": true
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "dns",
+      "type": "dns"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "protocol": "dns",
+        "outbound": "dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### Міграція застарілих полів вхідних на дії правил [#migrate-legacy-inbound-fields-to-rule-actions]
+
+Поля вхідних застаріли та можуть бути замінені діями правил.
+
+<Callout type="info" title="Посилання">
+
+[Поля прослуховування](/configuration/shared/listen/) /
+[Правило](/configuration/route/rule/) /
+[Дія правила](/configuration/route/rule_action/) /
+[Правило DNS](/configuration/dns/rule/) /
+[Дія правила DNS](/configuration/dns/rule_action/)
+
+</Callout>
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "sniff": true,
+      "sniff_timeout": "1s",
+      "domain_strategy": "prefer_ipv4"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "in"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": "in",
+        "action": "resolve",
+        "strategy": "prefer_ipv4"
+      },
+      {
+        "inbound": "in",
+        "action": "sniff",
+        "timeout": "1s"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Міграція полів перевизначення призначення на параметри маршруту [#migrate-destination-override-fields-to-route-options]
+
+Поля перевизначення призначення у вихідному direct застаріли та можуть бути замінені параметрами маршруту (`route-options`).
+
+<Callout type="info" title="Посилання">
+
+[Дія правила](/configuration/route/rule_action/) /
+[Direct](/configuration/outbound/direct/)
+
+</Callout>
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "override_address": "1.1.1.1",
+      "override_port": 443
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "route-options", // або route
+        "override_address": "1.1.1.1",
+        "override_port": 443
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Міграція вихідного WireGuard на кінцеву точку [#migrate-wireguard-outbound-to-endpoint]
+
+Вихідний WireGuard застарів і може бути замінений кінцевою точкою.
+
+<Callout type="info" title="Посилання">
+
+[Кінцева точка](/configuration/endpoint/) /
+[Кінцева точка WireGuard](/configuration/endpoint/wireguard/) /
+[Вихідний WireGuard](/configuration/outbound/wireguard/)
+
+</Callout>
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "wireguard",
+      "tag": "wg-out",
+
+      "server": "127.0.0.1",
+      "server_port": 10001,
+      "system_interface": true,
+      "gso": true,
+      "interface_name": "wg0",
+      "local_address": [
+        "10.0.0.1/32"
+      ],
+      "private_key": "<private_key>",
+      "peer_public_key": "<peer_public_key>",
+      "pre_shared_key": "<pre_shared_key>",
+      "reserved": [0, 0, 0],
+      "mtu": 1408
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "wireguard",
+      "tag": "wg-ep",
+      "system": true,
+      "name": "wg0",
+      "mtu": 1408,
+      "address": [
+        "10.0.0.2/32"
+      ],
+      "private_key": "<private_key>",
+      "listen_port": 10000,
+      "peers": [
+        {
+          "address": "127.0.0.1",
+          "port": 10001,
+          "public_key": "<peer_public_key>",
+          "pre_shared_key": "<pre_shared_key>",
+          "allowed_ips": [
+            "0.0.0.0/0"
+          ],
+          "persistent_keepalive_interval": 30,
+          "reserved": [0, 0, 0]
+        }
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.10.0
+
+### Обʼєднання адресних полів TUN [#tun-address-fields-are-merged]
+
+Поля `inet4_address` і `inet6_address` обʼєднано в `address`,
+`inet4_route_address` і `inet6_route_address` — у `route_address`,
+`inet4_route_exclude_address` і `inet6_route_exclude_address` — у `route_exclude_address`.
+
+<Callout type="info" title="Посилання">
+
+[TUN](/configuration/inbound/tun/)
+
+</Callout>
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "inet4_address": "172.19.0.1/30",
+      "inet6_address": "fdfe:dcba:9876::1/126",
+      "inet4_route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1"
+      ],
+      "inet6_route_address": [
+        "::/1",
+        "8000::/1"
+      ],
+      "inet4_route_exclude_address": [
+        "192.168.0.0/16"
+      ],
+      "inet6_route_exclude_address": [
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1",
+        "::/1",
+        "8000::/1"
+      ],
+      "route_exclude_address": [
+        "192.168.0.0/16",
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.9.5
+
+### Зміна Bundle Identifier у клієнтах для платформ Apple [#bundle-identifier-updates-in-apple-platform-clients]
+
+Через проблеми з нашим старим обліковим записом розробника Apple
+ми змогли повернути програми sing-box до магазину лише змінивши Bundle Identifier,
+що означає, що дані не успадковуються автоматично.
+
+В iOS потрібно самостійно створити резервну копію старих даних (якщо до них ще є доступ);  
+у tvOS потрібно повторно імпортувати профілі з iPhone або iPad чи створити їх вручну;  
+у macOS можна перенести каталог даних за допомогою такої команди:
+
+```bash
+cd ~/Library/Group\ Containers && \ 
+  mv group.io.nekohasekai.sfa group.io.nekohasekai.sfavt
+```
+
+## 1.9.0
+
+### Зміна поведінки `domain_suffix` [#domain_suffix-behavior-update]
+
+До sing-box 1.9.0 поле `domain_suffix` виконувало буквальне зіставлення за суфіксом.
+
+У sing-box 1.9.0 поведінку `domain_suffix` змінено: якщо значення правила починається з `.`,
+поведінка залишається незмінною; інакше виконується зіставлення за шаблоном `(domain|.+\.domain)`.
+
+### Зміна формату `process_path` у Windows [#process_path-format-update-on-windows]
+
+Правило `process_path` у sing-box успадковано від Clash:
+початковий код використовував локальний системний формат шляху (наприклад, `\Device\HarddiskVolume1\folder\program.exe`),
+але за наявності кількох дисків номер HarddiskVolume нестабільний.
+
+У sing-box 1.9.0 функція `QueryFullProcessImageNameW` повертає шлях Win32 (наприклад, `C:\folder\program.exe`),
+що порушує сумісність із наявними правилами `process_path` у Windows.
+
+## 1.8.0
+
+### Міграція файлу кешу з Clash API до незалежних параметрів [#migrate-cache-file-from-clash-api-to-independent-options]
+
+<Callout type="info" title="Посилання">
+
+[Clash API](/configuration/experimental/clash-api/) /
+[Файл кешу](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "experimental": {
+    "clash_api": {
+      "cache_file": "cache.db", // значення за замовчуванням
+      "cahce_id": "my_profile2",
+      "store_mode": true,
+      "store_selected": true,
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "experimental"  : {
+    "cache_file": {
+      "enabled": true,
+      "path": "cache.db", // значення за замовчуванням
+      "cache_id": "my_profile2",
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Міграція з GeoIP на набори правил [#migrate-geoip-to-rule-sets]
+
+<Callout type="info" title="Посилання">
+
+[GeoIP](/configuration/route/geoip/) /
+[Маршрутизація](/configuration/route/) /
+[Правило маршрутизації](/configuration/route/rule/) /
+[Правило DNS](/configuration/dns/rule/) /
+[Набір правил](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+Команди `sing-box geoip` допоможуть перетворити власні бази GeoIP на набори правил.
+
+</Callout>
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geoip": "private",
+        "outbound": "direct"
+      },
+      {
+        "geoip": "cn",
+        "outbound": "direct"
+      },
+      {
+        "source_geoip": "cn",
+        "outbound": "block"
+      }
+    ],
+    "geoip": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-cn",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-us",
+        "rule_set_ipcidr_match_source": true,
+        "outbound": "block"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geoip-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs",
+        "download_detour": "proxy"
+      },
+      {
+        "tag": "geoip-us",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-us.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // потрібно для збереження кешу наборів правил
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Міграція з Geosite на набори правил [#migrate-geosite-to-rule-sets]
+
+<Callout type="info" title="Посилання">
+
+[Geosite](/configuration/route/geosite/) /
+[Маршрутизація](/configuration/route/) /
+[Правило маршрутизації](/configuration/route/rule/) /
+[Правило DNS](/configuration/dns/rule/) /
+[Набір правил](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+Команди `sing-box geosite` допоможуть перетворити власні бази Geosite на набори правил.
+
+</Callout>
+
+<Tabs items={["Застаріло", "Нове"]}>
+<Tab value="Застаріло">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geosite": "cn",
+        "outbound": "direct"
+      }
+    ],
+    "geosite": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Нове">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "rule_set": "geosite-cn",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geosite-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // потрібно для збереження кешу наборів правил
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>

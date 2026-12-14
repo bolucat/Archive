@@ -1,0 +1,88 @@
+---
+title: Předběžná shoda
+---
+
+<Callout type="info" title="Změny v sing-box 1.14.0">
+
+- ⚠️ [route](#route)
+- ➕ [sniff](#sniff)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+
+</Callout>
+
+Předběžná shoda je vyhodnocování pravidel, které probíhá před navázáním spojení.
+
+### Jak to funguje [#how-it-works]
+
+Když příchozí spojení L3 (TUN, WireGuard nebo Tailscale) obdrží požadavek na spojení, spojení ještě není navázáno:
+u spojení TCP nejsou k dispozici žádná data spojení, u spojení UDP je k dispozici pouze první paket.
+V této fázi sing-box vyhodnocuje pravidla směrování v režimu předběžné shody.
+
+Pokud pravidlo odpovídá akci, která vyžaduje více dat spojení, než je k dispozici, předběžná shoda se u tohoto pravidla zastaví.
+
+### Podporované akce [#supported-actions]
+
+#### reject
+
+Odmítne pomocí TCP RST / ICMP unreachable.
+
+Podrobnosti viz [reject](/configuration/route/rule_action/#reject).
+
+#### route
+
+<Callout type="info" title="Změny v sing-box 1.14.0">
+
+Od sing-box 1.14.0 lze na úrovni L3 přeposílat také spojení TCP a UDP;
+dříve byla podporována pouze spojení ICMP.
+
+</Callout>
+
+Přeposílá spojení přímo na úrovni L3 do zadaného odchozího spojení
+bez převodu z L3 na L4.
+
+Podporované cíle:
+
+- Spojení ICMP: odchozí spojení Direct a Bridge a koncové body WireGuard / Tailscale.
+- Spojení TCP a UDP: odchozí spojení Bridge a koncové body WireGuard / Tailscale.
+
+Přeposílání L3 se uplatní i tehdy, když žádné pravidlo neodpovídá a výchozí odchozí spojení je podporovaným
+cílem; u skupin odchozích spojení se použije aktuálně vybrané odchozí spojení.
+
+Cíle FakeIP vyžadují akci `resolve` provedenou v předběžné shodě,
+jinak budou spojení odmítnuta.
+
+Podrobnosti viz [route](/configuration/route/rule_action/#route).
+
+#### sniff
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+U spojení UDP probíhá detekce protokolu na prvním paketu a vyhodnocování pravidel pokračuje s detekovanými metadaty.
+
+Pokud detektory potřebují více dat (například fragmentovaný QUIC Client Hello), předběžná shoda se u tohoto pravidla zastaví.
+
+U spojení TCP se předběžná shoda u tohoto pravidla zastaví vždy.
+
+Podrobnosti viz [sniff](/configuration/route/rule_action/#sniff).
+
+#### bypass
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu s povoleným `auto_redirect`.
+
+</Callout>
+
+Obejde sing-box a připojí se přímo na úrovni jádra.
+
+Pokud není zadáno `outbound`, pravidlo odpovídá pouze v předběžné shodě z auto redirect
+a v jiných kontextech se přeskočí.
+
+Ve všech ostatních kontextech se bypass s `outbound` chová jako akce `route`.
+
+Podrobnosti viz [bypass](/configuration/route/rule_action/#bypass).

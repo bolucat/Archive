@@ -1,0 +1,180 @@
+---
+title: রুল সেট
+---
+
+<Callout type="info" title="sing-box 1.14.0-এ পরিবর্তন">
+
+- ➕ [http_client](#http_client)
+- ⏳ [download_detour](#download_detour)
+- ⚠️ [tag](#tag)
+- ➕ [initial_path](#initial_path)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0-এ পরিবর্তন">
+
+➕ `type: inline`
+
+</Callout>
+
+### গঠন [#structure]
+
+<Tabs items={["ইনলাইন", "লোকাল ফাইল", "রিমোট ফাইল"]}>
+<Tab value="ইনলাইন">
+
+```json
+{
+  "type": "inline", // ঐচ্ছিক
+  "tag": "",
+  "rules": []
+}
+```
+
+</Tab>
+<Tab value="লোকাল ফাইল">
+
+```json
+{
+  "type": "local",
+  "tag": "", // অথবা []
+  "format": "source", // অথবা binary
+  "path": ""
+}
+```
+
+</Tab>
+<Tab value="রিমোট ফাইল">
+
+<Callout type="info">
+
+`experimental.cache_file.enabled` চালু থাকলে রিমোট রুল সেট ক্যাশ করা হবে।
+
+</Callout>
+
+```json
+{
+  "type": "remote",
+  "tag": "", // অথবা []
+  "format": "source", // অথবা binary
+  "url": "",
+  "initial_path": "",
+  "http_client": "", // অথবা {}
+  "update_interval": "",
+
+  // অপ্রচলিত
+
+  "download_detour": ""
+}
+```
+
+</Tab>
+</Tabs>
+
+### ফিল্ড [#fields]
+
+#### type
+
+**আবশ্যক**
+
+রুল সেটের ধরন, `local` বা `remote`।
+
+#### tag
+
+**আবশ্যক**
+
+রুল সেটের ট্যাগ।
+
+<Callout type="info" title="sing-box 1.14.0 থেকে">
+
+একই সাথে অন্যান্য অপশন শেয়ার করে একাধিক রুল সেট নির্ধারণ করতে `tag`-এ ট্যাগের তালিকাও দেওয়া যায়।
+
+`path`, `url` বা `initial_path`-এ থাকা `{tag}` প্লেসহোল্ডার প্রতিটি ট্যাগ দিয়ে প্রতিস্থাপিত হয়
+এবং একাধিক ট্যাগ সেট করলে এটি আবশ্যক।
+
+একাধিক ট্যাগ `type: inline`-এর সাথে সাংঘর্ষিক।
+
+</Callout>
+
+### ইনলাইন ফিল্ড [#inline-fields]
+
+#### rules
+
+**আবশ্যক**
+
+[হেডলেস রুল](/configuration/rule-set/headless-rule/)-এর তালিকা।
+
+### লোকাল বা রিমোট ফিল্ড [#local-or-remote-fields]
+
+#### format
+
+**আবশ্যক**
+
+রুল সেট ফাইলের ফরম্যাট, `source` বা `binary`।
+
+`path` বা `url`-এ `json` বা `srs` এক্সটেনশন ব্যবহার করলে এটি ঐচ্ছিক।
+
+### লোকাল ফিল্ড [#local-fields]
+
+#### path
+
+**আবশ্যক**
+
+<Callout type="info">
+
+ফাইল পরিবর্তিত হলে এটি স্বয়ংক্রিয়ভাবে রিলোড হয়।
+
+</Callout>
+
+রুল সেটের ফাইল পাথ।
+
+### রিমোট ফিল্ড [#remote-fields]
+
+#### url
+
+**আবশ্যক**
+
+রুল সেটের ডাউনলোড URL।
+
+#### initial_path
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+প্রাথমিক রুল সেট বিষয়বস্তুর ফাইল পাথ।
+
+ক্যাশ করা কোনো রুল সেট উপলব্ধ না থাকলে শুরু হওয়ার সময় এটি ব্যবহৃত হয়।
+
+#### http_client
+
+<Callout type="info" title="sing-box 1.14.0 থেকে" />
+
+রুল সেট ডাউনলোড করার জন্য HTTP ক্লায়েন্ট।
+
+বিস্তারিত জানতে [HTTP ক্লায়েন্ট ফিল্ড](/configuration/shared/http-client/) দেখুন।
+
+খালি থাকলে ডিফল্ট HTTP ক্লায়েন্ট ব্যবহৃত হয়: যা
+[`default_http_client`](/configuration/route/#default_http_client) দ্বারা নির্ধারিত, অথবা `default_http_client` খালি থাকলে
+প্রথম টপ-লেভেল `http_clients` এন্ট্রি।
+
+<Callout type="error" title="sing-box 1.14.0-এ পরোক্ষ ডিফল্ট অপ্রচলিত">
+
+`http_clients` বা `default_http_client` কোনোটিই কনফিগার না থাকলে, ডিফল্ট আউটবাউন্ডের মাধ্যমে সংযোগকারী
+একটি পরোক্ষ HTTP ক্লায়েন্ট ব্যবহৃত হয়। এই পরোক্ষ ডিফল্টটি sing-box 1.14.0-এ অপ্রচলিত এবং
+sing-box 1.16.0-এ সরানো হবে; এর পরিবর্তে `http_clients` নির্ধারণ করুন।
+
+</Callout>
+
+#### update_interval
+
+রুল সেট আপডেটের বিরতি।
+
+খালি থাকলে `1d` ব্যবহার করা হবে।
+
+#### download_detour
+
+<Callout type="error" title="sing-box 1.14.0-এ অপ্রচলিত">
+
+`download_detour` sing-box 1.14.0-এ অপ্রচলিত এবং sing-box 1.16.0-এ সরানো হবে, এর পরিবর্তে `http_client` ব্যবহার করুন।
+
+</Callout>
+
+রুল সেট ডাউনলোড করার জন্য আউটবাউন্ডের ট্যাগ।

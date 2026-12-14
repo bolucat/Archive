@@ -1,0 +1,56 @@
+---
+title: V2Ray API
+---
+
+<Callout type="info">
+
+V2Ray API는 기본적으로 포함되어 있지 않습니다. [설치](/installation/build-from-source/#빌드-태그)를 참조하세요.
+
+</Callout>
+
+### 구조
+
+```json
+{
+  "listen": "127.0.0.1:8080",
+  "stats": {
+    "enabled": true,
+    "inbounds": [
+      "socks-in"
+    ],
+    "outbounds": [
+      "proxy",
+      "direct"
+    ],
+    "users": [
+      "sekai"
+    ]
+  }
+}
+```
+
+### 필드
+
+#### listen
+
+gRPC API 수신 대기 주소입니다. 비어 있으면 V2Ray API가 비활성화됩니다.
+
+#### stats
+
+트래픽 통계 서비스 설정입니다.
+
+#### stats.enabled
+
+통계 서비스를 활성화합니다.
+
+#### stats.inbounds
+
+트래픽을 집계할 인바운드 목록입니다.
+
+#### stats.outbounds
+
+트래픽을 집계할 아웃바운드 목록입니다.
+
+#### stats.users
+
+트래픽을 집계할 사용자 목록입니다.

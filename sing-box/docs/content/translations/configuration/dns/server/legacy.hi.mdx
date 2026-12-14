@@ -1,0 +1,119 @@
+---
+title: लेगेसी
+---
+
+<Callout type="error" title="sing-box 1.14.0 में हटाया गया">
+
+लेगेसी DNS सर्वर sing-box 1.12.0 में अप्रचलित हुए और sing-box 1.14.0 में हटा दिए गए, [माइग्रेशन](/migration/#migrate-to-new-dns-server-formats) देखें।
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.9.0 में बदलाव">
+
+- ➕ [client_subnet](#client_subnet)
+
+</Callout>
+
+### संरचना [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "",
+        "address": "",
+        "address_resolver": "",
+        "address_strategy": "",
+        "strategy": "",
+        "detour": "",
+        "client_subnet": ""
+      }
+    ]
+  }
+}
+```
+
+### फ़ील्ड [#fields]
+
+#### tag
+
+DNS सर्वर का टैग।
+
+#### address
+
+**ज़रूरी**
+
+DNS सर्वर का एड्रेस।
+
+| प्रोटोकॉल                             | फ़ॉर्मैट                        |
+|--------------------------------------|-------------------------------|
+| `System`                             | `local`                       |
+| `TCP`                                | `tcp://1.0.0.1`               |
+| `UDP`                                | `8.8.8.8` `udp://8.8.4.4`     |
+| `TLS`                                | `tls://dns.google`            |
+| `HTTPS`                              | `https://1.1.1.1/dns-query`   |
+| `QUIC`                               | `quic://dns.adguard.com`      |
+| `HTTP3`                              | `h3://8.8.8.8/dns-query`      |
+| `RCode`                              | `rcode://refused`             |
+| `DHCP`                               | `dhcp://auto` या `dhcp://en0` |
+| [FakeIP](/configuration/dns/fakeip/) | `fakeip`                      |
+
+<Callout type="warn">
+
+यह सुनिश्चित करने के लिए कि Go के बिल्ट-इन डिफ़ॉल्ट रिज़ॉल्वर के बजाय Android सिस्टम DNS लागू हो, कंपाइल करते समय CGO चालू करें।
+
+</Callout>
+
+<Callout type="info">
+
+RCode ट्रांसपोर्ट का इस्तेमाल अक्सर क्वेरी ब्लॉक करने के लिए किया जाता है। इसे नियमों और `disable_cache` नियम विकल्प के साथ इस्तेमाल करें।
+
+</Callout>
+
+| RCode             | विवरण           | 
+|-------------------|-----------------------|
+| `success`         | `कोई त्रुटि नहीं`            |
+| `format_error`    | `फ़ॉर्मैट त्रुटि`        |
+| `server_failure`  | `सर्वर विफलता`      |
+| `name_error`      | `गैर-मौजूद डोमेन` |
+| `not_implemented` | `लागू नहीं किया गया`     |
+| `refused`         | `क्वेरी अस्वीकृत`       |
+
+#### address_resolver
+
+**ज़रूरी, अगर एड्रेस में डोमेन हो**
+
+एड्रेस में मौजूद डोमेन नाम को रिज़ॉल्व करने के लिए किसी दूसरे सर्वर का टैग।
+
+#### address_strategy
+
+एड्रेस में मौजूद डोमेन नाम को रिज़ॉल्व करने के लिए डोमेन रणनीति।
+
+`prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only` में से कोई एक।
+
+खाली होने पर `dns.strategy` इस्तेमाल होगा।
+
+#### strategy
+
+डोमेन नाम रिज़ॉल्व करने के लिए डिफ़ॉल्ट डोमेन रणनीति।
+
+`prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only` में से कोई एक।
+
+अन्य सेटिंग्स से ओवरराइड होने पर इसका कोई असर नहीं पड़ता।
+
+#### detour
+
+DNS सर्वर से कनेक्ट करने के लिए आउटबाउंड का टैग।
+
+खाली होने पर डिफ़ॉल्ट आउटबाउंड इस्तेमाल होगा।
+
+#### client_subnet
+
+डिफ़ॉल्ट रूप से हर क्वेरी में तय किए गए IP प्रीफ़िक्स के साथ `edns0-subnet` OPT अतिरिक्त रिकॉर्ड जोड़ें।
+
+अगर मान प्रीफ़िक्स के बजाय IP एड्रेस है, तो `/32` या `/128` अपने आप जोड़ दिया जाएगा।
+
+`rules.[].client_subnet` से ओवरराइड किया जा सकता है।
+
+`dns.client_subnet` को ओवरराइड करेगा।

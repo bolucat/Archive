@@ -1,0 +1,113 @@
+---
+title: Fail Cache
+---
+
+<Callout type="info" title="Perubahan dalam sing-box 1.15.0">
+
+- ➕ [buffer_size](#buffer_size)
+- ➕ [flush_interval](#flush_interval)
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.14.0">
+
+- ⏳ [store_rdrc](#store_rdrc)
+- ⏳ [rdrc_timeout](#rdrc_timeout)
+- ➕ [store_dns](#store_dns)
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.9.0">
+
+- ➕ [store_rdrc](#store_rdrc)
+- ➕ [rdrc_timeout](#rdrc_timeout)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "enabled": true,
+  "path": "",
+  "cache_id": "",
+  "store_fakeip": false,
+  "store_dns": false,
+  "buffer_size": "",
+  "flush_interval": "",
+
+  // Tidak lagi disarankan
+
+  "store_rdrc": false,
+  "rdrc_timeout": ""
+}
+```
+
+### Medan [#fields]
+
+#### enabled
+
+Dayakan fail cache.
+
+#### path
+
+Laluan ke fail cache.
+
+`cache.db` akan digunakan jika kosong.
+
+#### cache_id
+
+Pengecam dalam fail cache.
+
+Jika tidak kosong, data yang ditentukan konfigurasi akan menggunakan storan berasingan yang berkunci dengannya.
+
+#### store_fakeip
+
+Simpan fakeip dalam fail cache.
+
+#### store_rdrc
+
+<Callout type="error" title="Lapuk dalam sing-box 1.14.0">
+
+`store_rdrc` telah lapuk dan akan dialih keluar dalam sing-box 1.16.0, semak [Migrasi](/migration/#migrate-store_rdrc).
+
+</Callout>
+
+Simpan cache respons DNS yang ditolak dalam fail cache.
+
+Hasil semakan [Medan Penapis Alamat Legasi](/configuration/dns/rule/#legacy-address-filter-fields)
+akan dicache sehingga tamat tempoh.
+
+#### rdrc_timeout
+
+<Callout type="error" title="Lapuk dalam sing-box 1.14.0">
+
+`rdrc_timeout` telah lapuk dan akan dialih keluar dalam sing-box 1.16.0, semak [Migrasi](/migration/#migrate-store_rdrc).
+
+</Callout>
+
+Tamat masa cache respons DNS yang ditolak.
+
+`7d` digunakan secara lalai.
+
+#### store_dns
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Simpan cache DNS dalam fail cache.
+
+#### buffer_size
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Saiz penimbal tulis.
+
+`1MB` digunakan secara lalai.
+
+#### flush_interval
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Selang untuk mengosongkan penimbal tulis secara automatik.
+
+Dinyahaktifkan secara lalai.

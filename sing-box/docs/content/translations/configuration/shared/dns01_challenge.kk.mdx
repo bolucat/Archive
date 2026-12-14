@@ -1,0 +1,124 @@
+---
+title: DNS01 тексеру өрістері
+---
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасындағы өзгерістер">
+
+- ➕ [ttl](#ttl)
+- ➕ [propagation_delay](#propagation_delay)
+- ➕ [propagation_timeout](#propagation_timeout)
+- ➕ [resolvers](#resolvers)
+- ➕ [override_domain](#override_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 нұсқасындағы өзгерістер">
+
+- ➕ [alidns.security_token](#security_token)
+- ➕ [cloudflare.zone_token](#zone_token)
+- ➕ [acmedns](#acme-dns)
+
+</Callout>
+
+### Құрылым [#structure]
+
+```json
+{
+  "ttl": "",
+  "propagation_delay": "",
+  "propagation_timeout": "",
+  "resolvers": [],
+  "override_domain": "",
+  "provider": "",
+
+  ... // Провайдер өрістері
+}
+```
+
+### Өрістер [#fields]
+
+#### ttl
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+DNS тексеруіне пайдаланылатын уақытша TXT жазбасының TTL уақыты.
+
+#### propagation_delay
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+Тексеру жазбасын жасағаннан кейін таралуын тексеруді бастамас бұрын күту уақыты.
+
+#### propagation_timeout
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+Тексеру жазбасының таралуын күтудің ең ұзақ уақыты.
+
+Таралуын тексеруді өшіру үшін `-1` орнатыңыз.
+
+#### resolvers
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+DNS таралуын тексеруге пайдаланылатын басым DNS шешушілері.
+
+#### override_domain
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+DNS тексеру жазбасы үшін пайдаланылатын домен атауын қайта анықтау.
+
+`_acme-challenge` басқа аймаққа берілген кезде пайдалы.
+
+#### provider
+
+DNS провайдері. Провайдерге тән өрістерді төменнен қараңыз.
+
+### Провайдер өрістері [#provider-fields]
+
+#### Alibaba Cloud DNS
+
+```json
+{
+  "provider": "alidns",
+  "access_key_id": "",
+  "access_key_secret": "",
+  "region_id": "",
+  "security_token": ""
+}
+```
+
+##### security_token
+
+STS уақытша тіркелгі деректеріне арналған қауіпсіздік токені.
+
+#### Cloudflare
+
+```json
+{
+  "provider": "cloudflare",
+  "api_token": "",
+  "zone_token": ""
+}
+```
+
+##### zone_token
+
+`Zone:Read` рұқсаты бар қосымша API токені.
+
+Берілген кезде `api_token` токенін бір аймақпен шектеуге мүмкіндік береді.
+
+#### ACME-DNS
+
+```json
+{
+  "provider": "acmedns",
+  "username": "",
+  "password": "",
+  "subdomain": "",
+  "server_url": ""
+}
+```
+
+Толығырақ: [ACME-DNS](https://github.com/joohoi/acme-dns).

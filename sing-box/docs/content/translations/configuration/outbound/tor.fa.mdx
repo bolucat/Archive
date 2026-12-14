@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // فیلدهای Dial
+}
+```
+
+<Callout type="info">
+
+Tor تعبیه‌شده به‌طور پیش‌فرض گنجانده نمی‌شود؛ [نصب](/installation/build-from-source/#build-tags) را ببینید.
+
+</Callout>
+
+### فیلدها [#fields]
+
+#### executable_path
+
+مسیر فایل اجرایی Tor.
+
+در صورت تنظیم، Tor تعبیه‌شده نادیده گرفته می‌شود.
+
+#### extra_args
+
+فهرست آرگومان‌های اضافه‌ای که هنگام شروع به نمونهٔ Tor داده می‌شوند.
+
+#### data_directory
+
+**توصیه‌شده**
+
+پوشهٔ دادهٔ Tor.
+
+اگر مشخص نشود، هر بار شروع بسیار کند خواهد بود.
+
+#### torrc
+
+نگاشت گزینه‌های torrc.
+
+برای جزئیات [tor(1)](https://linux.die.net/man/1/tor) را ببینید.
+
+### فیلدهای Dial [#dial-fields]
+
+برای جزئیات، [فیلدهای Dial](/configuration/shared/dial/) را ببینید.

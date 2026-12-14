@@ -1,0 +1,86 @@
+---
+title: HTTP
+---
+
+### 結構
+
+```json
+{
+  "type": "http",
+  "tag": "http-in",
+  
+  ... // 監聽欄位
+  
+  "version": [],
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "tls": {},
+  "set_system_proxy": false,
+
+  ... // HTTP2 欄位 / QUIC 欄位
+}
+```
+
+### 監聽欄位
+
+請參閱[監聽欄位](/configuration/shared/listen/)了解詳情。
+
+### 欄位
+
+#### version
+
+<Callout type="info" title="自 sing-box 1.15.0 起" />
+
+要提供的 HTTP 版本清單。
+
+可用值：`1`、`2`、`3`。
+
+預設使用 `1` 和 `2`。
+
+`3` 需要 TLS。
+
+#### tls
+
+TLS 設定，請參閱 [TLS](/configuration/shared/tls/#入站)。
+
+#### users
+
+HTTP 使用者。
+
+如果為空，則不需要驗證。
+
+#### set_system_proxy
+
+<Callout type="info">
+
+僅支援 Linux、Android、Windows 和 macOS。
+
+</Callout>
+
+<Callout type="warn">
+
+若要在沒有權限的情況下於 Android 和 Apple 平台上運作，請改用 tun.platform.http_proxy。
+
+</Callout>
+
+啟動時自動設定系統代理，並在停止時自動清除。
+
+### HTTP2 欄位
+
+<Callout type="info" title="自 sing-box 1.15.0 起" />
+
+當 `version` 包含 `2` 時。
+
+請參閱 [HTTP2 欄位](/configuration/shared/http2/)了解詳情。
+
+### QUIC 欄位
+
+<Callout type="info" title="自 sing-box 1.15.0 起" />
+
+當 `version` 包含 `3` 時，[HTTP2 欄位](#http2-欄位)會由 QUIC 欄位取代。
+
+請參閱 [QUIC 欄位](/configuration/shared/quic/)了解詳情。

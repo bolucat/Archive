@@ -1,0 +1,224 @@
+---
+title: Pola nasłuchiwania
+---
+
+<Callout type="info" title="Zmiany w sing-box 1.14.0">
+
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Zmiany w sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ⚠️ [tcp_keep_alive](#tcp_keep_alive)
+
+</Callout>
+
+<Callout type="info" title="Zmiany w sing-box 1.12.0">
+
+- ➕ [netns](#netns)
+- ➕ [bind_interface](#bind_interface)
+- ➕ [routing_mark](#routing_mark)
+- ➕ [reuse_addr](#reuse_addr)
+
+</Callout>
+
+<Callout type="info" title="Zmiany w sing-box 1.11.0">
+
+- ⏳ [sniff](#sniff)
+- ⏳ [sniff_override_destination](#sniff_override_destination)
+- ⏳ [sniff_timeout](#sniff_timeout)
+- ⏳ [domain_strategy](#domain_strategy)
+- ⏳ [udp_disable_domain_unmapping](#udp_disable_domain_unmapping)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "listen": "",
+  "listen_port": 0,
+  "bind_interface": "",
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+  "udp_timeout": "",
+  "detour": "",
+
+  // Przestarzałe
+  
+  "sniff": false,
+  "sniff_override_destination": false,
+  "sniff_timeout": "",
+  "domain_strategy": "",
+  "udp_disable_domain_unmapping": false
+}
+```
+
+### Pola [#fields]
+
+#### listen
+
+**Wymagane**
+
+Adres nasłuchiwania.
+
+#### listen_port
+
+Port nasłuchiwania.
+
+#### bind_interface
+
+Interfejs sieciowy, do którego następuje powiązanie.
+
+#### routing_mark
+
+<Callout type="info">
+
+Obsługiwane tylko w systemie Linux.
+
+</Callout>
+
+Ustawia znacznik routingu netfilter.
+
+Obsługiwane są liczby całkowite (np. `1234`) i ciągi szesnastkowe (np. `"0x1234"`).
+
+#### reuse_addr
+
+Ponowne użycie adresu nasłuchiwania.
+
+#### netns
+
+<Callout type="info">
+
+Obsługiwane tylko w systemie Linux.
+
+</Callout>
+
+Ustawia przestrzeń nazw sieci, nazwę lub ścieżkę.
+
+Od sing-box 1.14.0 można także użyć tagu [przestrzeni nazw sieci](/configuration/network-namespace/).
+
+#### tcp_fast_open
+
+Włącza TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Wymagane Go 1.21.
+
+</Callout>
+
+Włącza TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Wyłącza TCP keep alive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Wartość domyślna zmieniona z `10m` na `5m`.
+
+</Callout>
+
+Początkowy okres TCP keep alive.
+
+Domyślnie używane jest `5m`.
+
+#### tcp_keep_alive_interval
+
+Interwał TCP keep alive.
+
+Domyślnie używane jest `75s`.
+
+#### udp_fragment
+
+Włącza fragmentację UDP.
+
+#### udp_timeout
+
+Czas wygaśnięcia UDP NAT.
+
+Domyślnie używane jest `5m`.
+
+#### detour
+
+Jeśli ustawione, połączenia będą przekazywane do wskazanego połączenia przychodzącego.
+
+Wymaga obsługi przez docelowe połączenie przychodzące, zobacz [Możliwość wstrzykiwania](/configuration/inbound/#fields).
+
+#### sniff
+
+<Callout type="error" title="Przestarzałe w sing-box 1.11.0">
+
+Pola połączeń przychodzących są przestarzałe i zostaną usunięte w sing-box 1.13.0, zobacz [Migracja](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Włącza wykrywanie protokołu (sniffing).
+
+Szczegóły w sekcji [Wykrywanie protokołu](/configuration/route/sniff/).
+
+#### sniff_override_destination
+
+<Callout type="error" title="Przestarzałe w sing-box 1.11.0">
+
+Pola połączeń przychodzących są przestarzałe i zostaną usunięte w sing-box 1.13.0.
+
+</Callout>
+
+Zastępuje adres docelowy połączenia wykrytą domeną.
+
+Jeśli nazwa domeny jest nieprawidłowa (np. tor), nie zadziała.
+
+#### sniff_timeout
+
+<Callout type="error" title="Przestarzałe w sing-box 1.11.0">
+
+Pola połączeń przychodzących są przestarzałe i zostaną usunięte w sing-box 1.13.0, zobacz [Migracja](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Limit czasu wykrywania protokołu.
+
+Domyślnie używane jest `300ms`.
+
+#### domain_strategy
+
+<Callout type="error" title="Przestarzałe w sing-box 1.11.0">
+
+Pola połączeń przychodzących są przestarzałe i zostaną usunięte w sing-box 1.13.0, zobacz [Migracja](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Jedno z `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+Jeśli ustawione, żądana nazwa domeny zostanie przed routingiem rozwiązana na adres IP.
+
+Jeśli działa `sniff_override_destination`, jego wartość zostanie użyta jako rezerwowa.
+
+#### udp_disable_domain_unmapping
+
+<Callout type="error" title="Przestarzałe w sing-box 1.11.0">
+
+Pola połączeń przychodzących są przestarzałe i zostaną usunięte w sing-box 1.13.0, zobacz [Migracja](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Jeśli włączone, dla żądań proxy UDP adresowanych do domeny
+w odpowiedzi wysyłany będzie oryginalny adres pakietu zamiast zmapowanej domeny.
+
+Ta opcja służy zgodności z klientami, które
+nie obsługują odbierania pakietów UDP z adresami domenowymi, takimi jak Surge.

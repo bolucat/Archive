@@ -1,0 +1,116 @@
+---
+title: HTTP क्लाइंट
+---
+
+<Callout type="info" title="sing-box 1.14.0 से" />
+
+### संरचना [#structure]
+
+एक स्ट्रिंग या ऑब्जेक्ट।
+
+स्ट्रिंग होने पर, टॉप-लेवल `http_clients` में परिभाषित किसी साझा [HTTP क्लाइंट](/configuration/shared/http-client/) का टैग।
+
+ऑब्जेक्ट होने पर :
+
+```json
+{
+  "engine": "",
+  "version": 0,
+  "disable_version_fallback": false,
+  "headers": {},
+
+  ... // HTTP2 फ़ील्ड
+
+  "tls": {},
+
+  ... // डायल फ़ील्ड
+}
+```
+
+### फ़ील्ड [#fields]
+
+#### engine
+
+इस्तेमाल करने के लिए HTTP इंजन।
+
+मान :
+
+* `go` (डिफ़ॉल्ट)
+* `apple`
+
+`apple` NSURLSession इस्तेमाल करता है, केवल Apple प्लैटफ़ॉर्म पर उपलब्ध।
+
+<Callout type="warn">
+
+केवल प्रयोगात्मक : iOS और tvOS पर हॉट पाथ में इस्तेमाल न करें।
+
+</Callout>
+
+समर्थित फ़ील्ड :
+
+* `headers`
+* `tls.server_name` (अनुरोध होस्ट से मेल खाना चाहिए)
+* `tls.insecure`
+* `tls.min_version` / `tls.max_version`
+* `tls.certificate` / `tls.certificate_path`
+* `tls.certificate_sha256`
+* `tls.certificate_public_key_sha256`
+* डायल फ़ील्ड
+
+असमर्थित फ़ील्ड :
+
+* `version`
+* `disable_version_fallback`
+* HTTP2 फ़ील्ड
+* QUIC फ़ील्ड
+* `tls.engine`
+* `tls.alpn`
+* `tls.disable_sni`
+* `tls.cipher_suites`
+* `tls.curve_preferences`
+* `tls.client_certificate` / `tls.client_certificate_path` / `tls.client_key` / `tls.client_key_path`
+* `tls.fragment` / `tls.record_fragment`
+* `tls.kernel_tx` / `tls.kernel_rx`
+* `tls.ech`
+* `tls.utls`
+* `tls.reality`
+
+#### version
+
+HTTP वर्शन।
+
+उपलब्ध मान : `1`, `2`, `3`।
+
+डिफ़ॉल्ट रूप से `2` इस्तेमाल होता है।
+
+`3` होने पर, [HTTP2 फ़ील्ड](#http2-fields) की जगह [QUIC फ़ील्ड](#quic-fields) आ जाते हैं।
+
+#### disable_version_fallback
+
+निचले HTTP वर्शन पर ऑटोमैटिक फ़ॉलबैक बंद करें।
+
+#### headers
+
+कस्टम HTTP हेडर।
+
+`Host` हेडर अनुरोध होस्ट के रूप में इस्तेमाल होता है।
+
+### HTTP2 फ़ील्ड [#http2-fields]
+
+जब `version` `2` (डिफ़ॉल्ट) हो।
+
+विवरण के लिए [HTTP2 फ़ील्ड](/configuration/shared/http2/) देखें।
+
+### QUIC फ़ील्ड [#quic-fields]
+
+जब `version` `3` हो।
+
+विवरण के लिए [QUIC फ़ील्ड](/configuration/shared/quic/) देखें।
+
+### TLS फ़ील्ड [#tls-fields]
+
+विवरण के लिए [TLS](/configuration/shared/tls/#outbound) देखें।
+
+### डायल फ़ील्ड [#dial-fields]
+
+विवरण के लिए [डायल फ़ील्ड](/configuration/shared/dial/) देखें।

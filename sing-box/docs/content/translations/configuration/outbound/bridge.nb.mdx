@@ -1,0 +1,79 @@
+---
+title: Bridge
+---
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+<Callout type="info">
+
+Krever utvidede rettigheter. Støttes på Linux, macOS, Windows, rootet Android og jailbreaket iOS.
+
+For grafiske klienter: på macOS bare tilgjengelig i den frittstående versjonen og krever
+hjelpetjenesten (Helper Service); på Android kreves root-tilgang; på iOS kreves jailbreak.
+
+</Callout>
+
+`bridge` er L3-motstykket til `direct`-outbound: den videresender L3-tilkoblinger
+(TCP, UDP og ICMP) direkte ut via et nettverksgrensesnitt. Rut L3-trafikk til den fra en TUN
+eller andre L3-endepunkter via handlingen `route` i
+[Forhåndsmatching](/configuration/shared/pre-match/); L4-tilkoblinger avvises.
+
+Trafikk til maskinens lokale adresser (loopback eller adresser som er tilordnet dens
+nettverksgrensesnitt) avvises.
+
+Det anbefales å bruke [`preferred_by`](/configuration/route/rule/#preferred_by)
+som filter i `route`-regelen: det matcher bare ved
+[forhåndsmatching](/configuration/shared/pre-match/) og utelukker lokale adresser som
+ikke kan rutes.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### Felt [#fields]
+
+#### interface
+
+Navn på grensesnittet som videresendt trafikk skal sendes ut over.
+
+Standardgrensesnittet brukes som standard.
+
+#### bridge_name
+
+Tilpasset navneprefiks for broens TUN-grensesnitt; `bridge` brukes som standard.
+
+Har ingen virkning på Apple-plattformer.
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+Støttes bare på Linux.
+
+</Callout>
+
+Tabellindeks for Linux iproute2.
+
+`2200` + instansindeks brukes som standard.
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+Støttes bare på Linux.
+
+</Callout>
+
+Startindeks for regler i Linux iproute2.
+
+`100` brukes som standard.

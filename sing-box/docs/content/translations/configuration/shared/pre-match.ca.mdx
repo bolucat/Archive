@@ -1,0 +1,88 @@
+---
+title: Coincidència prèvia (pre-match)
+---
+
+<Callout type="info" title="Canvis a sing-box 1.14.0">
+
+- ⚠️ [route](#route)
+- ➕ [sniff](#sniff)
+
+</Callout>
+
+<Callout type="info" title="Canvis a sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+
+</Callout>
+
+El pre-match és la coincidència de regles que s’executa abans que s’estableixi la connexió.
+
+### Com funciona [#how-it-works]
+
+Quan una entrada L3 (TUN, WireGuard o Tailscale) rep una sol·licitud de connexió, la connexió encara no s’ha establert:
+per a les connexions TCP no hi ha cap dada de connexió disponible, mentre que per a les connexions UDP només hi ha disponible el primer paquet.
+En aquesta fase, sing-box executa les regles d’encaminament en mode pre-match.
+
+Quan una regla coincideix amb una acció que requereix més dades de connexió de les disponibles, el pre-match s’atura en aquesta regla.
+
+### Accions compatibles [#supported-actions]
+
+#### reject
+
+Rebutja amb TCP RST / ICMP unreachable.
+
+Consulta [reject](/configuration/route/rule_action/#reject) per a més detalls.
+
+#### route
+
+<Callout type="info" title="Canvis a sing-box 1.14.0">
+
+Des de sing-box 1.14.0, les connexions TCP i UDP també es poden reenviar a L3;
+abans només s’admetien les connexions ICMP.
+
+</Callout>
+
+Reenvia les connexions directament a L3 cap a la sortida especificada,
+sense passar per la traducció de L3 a L4.
+
+Destinacions compatibles:
+
+- Connexions ICMP: sortides Direct i Bridge, i punts finals WireGuard / Tailscale.
+- Connexions TCP i UDP: sortides Bridge, i punts finals WireGuard / Tailscale.
+
+El reenviament L3 també s’aplica quan cap regla coincideix i la sortida per defecte és una destinació
+compatible; per als grups de sortides, s’utilitza la sortida seleccionada actualment.
+
+Les destinacions FakeIP requereixen una acció `resolve` executada al pre-match;
+en cas contrari, les connexions es rebutgen.
+
+Consulta [route](/configuration/route/rule_action/#route) per a més detalls.
+
+#### sniff
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Per a les connexions UDP, la detecció s’executa sobre el primer paquet i la coincidència de regles continua amb les metadades detectades.
+
+Quan els detectors necessiten més dades (com un QUIC Client Hello fragmentat), el pre-match s’atura en aquesta regla.
+
+Per a les connexions TCP, el pre-match sempre s’atura en aquesta regla.
+
+Consulta [sniff](/configuration/route/rule_action/#sniff) per a més detalls.
+
+#### bypass
+
+<Callout type="info">
+
+Només compatible amb Linux amb `auto_redirect` activat.
+
+</Callout>
+
+Evita sing-box i es connecta directament a nivell del nucli.
+
+Si no s’especifica `outbound`, la regla només coincideix al pre-match d’auto redirect
+i s’omet en altres contextos.
+
+En tots els altres contextos, bypass amb `outbound` es comporta com l’acció `route`.
+
+Consulta [bypass](/configuration/route/rule_action/#bypass) per a més detalls.

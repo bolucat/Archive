@@ -1,0 +1,63 @@
+---
+title: Сертификат
+---
+
+<Callout type="info" title="Изменения в sing-box 1.13.0">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+Если содержимое состоит только из одного элемента, JSON-массив [] можно не указывать
+
+</Callout>
+
+### Поля [#fields]
+
+#### store
+
+Список доверенных сертификатов X509 CA по умолчанию.
+
+| Тип                    | Описание                                                                                                      |
+|------------------------|---------------------------------------------------------------------------------------------------------------|
+| `system` (по умолчанию) | Доверенные сертификаты CA системы                                                                            |
+| `mozilla`              | [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates) без китайских сертификатов CA      |
+| `chrome`               | [Chrome Root Store](https://g.co/chrome/root-policy) без китайских сертификатов CA                            |
+| `none`                 | Пустой список                                                                                                 |
+
+#### certificate
+
+Массив строк доверенного сертификата в формате PEM.
+
+#### certificate_path
+
+<Callout type="info">
+
+Автоматически перезагружается при изменении файла.
+
+</Callout>
+
+Пути к доверенным сертификатам в формате PEM.
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+Автоматически перезагружается при изменении файла.
+
+</Callout>
+
+Путь к каталогу, в котором выполняется поиск доверенных сертификатов в формате PEM.

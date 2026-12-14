@@ -1,0 +1,50 @@
+---
+title: TCP
+---
+
+### ساختار [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tcp",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 53,
+        
+        // فیلدهای Dial
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="تفاوت با سرور TCP قدیمی">
+
+* سرور قدیمی به‌طور پیش‌فرض از خروجی پیش‌فرض استفاده می‌کند مگر اینکه detour مشخص شده باشد؛ سرور جدید مانند خروجی‌ها از dialer استفاده می‌کند که به‌طور پیش‌فرض معادل استفاده از یک خروجی direct خالی است.
+* سرور قدیمی از `address_resolver` و `address_strategy` برای تفکیک نام دامنهٔ سرور استفاده می‌کند؛ سرور جدید به‌جای آن از `domain_resolver` و `domain_strategy` در [فیلدهای Dial](/configuration/shared/dial/) استفاده می‌کند.
+
+</Callout>
+
+### فیلدها [#fields]
+
+#### server
+
+**الزامی**
+
+آدرس سرور DNS.
+
+اگر از نام دامنه استفاده شود، `domain_resolver` نیز باید برای تفکیک آدرس IP تنظیم شود.
+
+#### server_port
+
+پورت سرور DNS.
+
+به‌طور پیش‌فرض از `53` استفاده می‌شود.
+
+### فیلدهای Dial [#dial-fields]
+
+برای جزئیات، [فیلدهای Dial](/configuration/shared/dial/) را ببینید.

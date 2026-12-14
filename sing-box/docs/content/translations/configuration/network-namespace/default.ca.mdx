@@ -1,0 +1,29 @@
+---
+title: Per defecte
+---
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+S’adjunta a un espai de noms de xarxa existent.
+
+### Estructura [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "default", // opcional
+      "tag": "",
+      "path": ""
+    }
+  ]
+}
+```
+
+### Camps [#fields]
+
+#### path
+
+**Obligatori**
+
+Nom o camí de l’espai de noms de xarxa, per exemple `sing` o `/run/netns/sing`.

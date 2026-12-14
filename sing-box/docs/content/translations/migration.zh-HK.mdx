@@ -1,0 +1,1658 @@
+---
+title: 遷移指南
+---
+
+## 1.15.0
+
+### 遷移 TUN 堆疊 [#遷移-tun-stack]
+
+自 1.15.0 起，sing-tun 使用自有的 TCP/IP 堆疊，在極限性能、能源效益及記憶體用量上均大幅優於以往所有實現。移除 `stack` 選項即可使用。
+
+`stack` 選項已在 sing-box 1.15.0 中棄用，並將在 sing-box 1.17.0 中移除。
+
+`with_gvisor` [建構標記](/installation/build-from-source/#建構標記)已不再預設包含；未包含該建構標記時設定 `gvisor` 或 `mixed` 會觸發棄用警告，並回退至 sing-tun 自有的 TCP/IP 堆疊。
+
+<Tabs items={["已棄用", "已遷移"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"],
+      "stack": "system"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="已遷移">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.14.0
+
+### 遷移 macOS 獨立版用戶端資料
+
+Apple 平台用戶端已遷移至新的 Apple 開發者帳戶，因此 macOS 獨立版用戶端是一個新的 App，設定檔及設定不會被沿用。
+
+在啟動 sing-box 1.14.0-rc.2 或更新版本之前，可使用以下指令遷移：
+
+```bash
+mv ~/Library/Group\ Containers/287TTNZF8L.io.nekohasekai.sfavt \
+  ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+```
+
+如果你已使用此指令的較早版本完成遷移，而啟動時出現權限提示，請執行以下指令並重新啟動 App：
+
+```bash
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+tccutil reset All io.nekohasekai.sfamt.standalone
+```
+
+### 遷移內嵌 ACME 到證書提供者
+
+TLS 中的內嵌 ACME 選項已棄用，並可由證書提供者取代。
+
+大部分 `tls.acme` 欄位可原封不動地移至 ACME 證書提供者。
+sing-box 1.14.0 新增的欄位請參閱 [ACME](/configuration/shared/certificate-provider/acme/)。
+
+<Callout type="info" title="參考">
+
+[TLS](/configuration/shared/tls/#certificate_provider) /
+[證書提供者](/configuration/shared/certificate-provider/)
+
+</Callout>
+
+<Tabs items={["已棄用", "內嵌", "共用"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "acme": {
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="內嵌">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": {
+          "type": "acme",
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="共用">
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "acme",
+      "tag": "my-cert",
+      "domain": ["example.com"],
+      "email": "admin@example.com"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": "my-cert"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+### 遷移地址篩選欄位到回應匹配
+
+DNS 規則中的舊版地址篩選欄位（未配合 `match_response` 使用的 `ip_cidr`、`ip_is_private`）已棄用，舊版 `rule_set_ip_cidr_accept_empty` DNS 規則項目亦一併棄用。當 DNS 規則使用 sing-box 1.14.0 新增的功能（例如 `evaluate`、`match_response` 或 `ip_version`）時，如 DNS 規則在未配合 `match_response` 的情況下引用只包含 `ip_cidr` 項目的規則集（例如 GeoIP 規則集），亦會在啟動時被拒絕。
+
+在 sing-box 1.14.0 中，請使用 [`evaluate`](/configuration/dns/rule_action/#evaluate) 動作取得 DNS 回應，再以 `match_response` 明確地對其進行匹配。
+
+<Callout type="info" title="參考">
+
+[DNS 規則](/configuration/dns/rule/) /
+[DNS 規則動作](/configuration/dns/rule_action/#evaluate)
+
+</Callout>
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "action": "evaluate",
+        "server": "remote"
+      },
+      {
+        "match_response": true,
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### 遷移獨立 DNS 快取 [#遷移-independent-dns-cache]
+
+`independent_cache` 已棄用，請移除該欄位。
+
+<Callout type="info" title="參考">
+
+[DNS](/configuration/dns/)
+
+</Callout>
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "dns": {
+    "independent_cache": true
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "dns": {}
+}
+```
+
+</Tab>
+</Tabs>
+
+### 遷移 store_rdrc
+
+`store_rdrc` 已棄用，並可由 `store_dns` 取代，後者會將完整的 DNS 快取持續保存至快取檔案。
+
+<Callout type="info" title="參考">
+
+[快取檔案](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_dns": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### DNS 規則中的 ip_version 和 query_type 行為更改
+
+在 sing-box 1.14.0 中，DNS 規則中的
+[`ip_version`](/configuration/dns/rule/#ip_version) 及
+[`query_type`](/configuration/dns/rule/#query_type)，以及所引用規則集中的
+[`query_type`](/configuration/rule-set/headless-rule/#query_type)，其行為有兩項更改。
+
+第一，當 DNS 規則由不指定特定 DNS 伺服器的內部域名解析所匹配時，這些欄位現在亦會生效，例如未設定 `server` 的 [`resolve`](/configuration/route/rule_action/#resolve) 路由規則動作。
+
+第二，在 DNS 規則中設定 `ip_version` 或 `query_type`，或引用包含 `query_type` 的規則集，在同一份 DNS 設定中不再與 DNS 規則中的舊版地址篩選欄位、舊版 `strategy` DNS 規則動作選項或舊版 `rule_set_ip_cidr_accept_empty` DNS 規則項目兼容。此類設定會在啟動時被拒絕。如要將這些欄位與基於地址的篩選結合使用，請透過
+[`evaluate`](/configuration/dns/rule_action/#evaluate) 動作及
+[`match_response`](/configuration/dns/rule/#match_response) 遷移至回應匹配，參閱[遷移地址篩選欄位到回應匹配](#遷移地址篩選欄位到回應匹配)。
+
+<Callout type="info" title="參考">
+
+[DNS 規則](/configuration/dns/rule/) /
+[無頭規則](/configuration/rule-set/headless-rule/) /
+[路由規則動作](/configuration/route/rule_action/#resolve)
+
+</Callout>
+
+## 1.12.0
+
+### 遷移到新的 DNS 伺服器格式
+
+DNS 伺服器已重構，以提升性能及擴展性。
+
+<Callout type="info" title="參考">
+
+[DNS 伺服器](/configuration/dns/server/) /
+[舊版 DNS 伺服器](/configuration/dns/server/legacy/)
+
+</Callout>
+
+<Tabs items={["本地", "TCP", "UDP", "TLS", "HTTPS", "QUIC", "HTTP3", "DHCP", "FakeIP", "RCode", "使用域名地址的伺服器", "設定策略的伺服器", "設定用戶端子網絡的伺服器"]}>
+<Tab value="本地">
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TCP">
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tcp://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tcp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="UDP">
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TLS">
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tls://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTPS">
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="QUIC">
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "quic://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "quic",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTP3">
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "h3://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DHCP">
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "dhcp://auto"
+      },
+      {
+        "address": "dhcp://en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+      },
+      {
+        "type": "dhcp",
+        "interface": "en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="FakeIP">
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "address": "fakeip",
+        "tag": "fakeip"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ],
+    "fakeip": {
+      "enabled": true,
+      "inet4_range": "198.18.0.0/15",
+      "inet6_range": "2001:2::/48"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "fakeip",
+        "tag": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="RCode">
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "rcode://refused"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "domain": [
+          "example.com"
+        ],
+        // 其他規則
+
+        "action": "predefined",
+        "rcode": "REFUSED"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="使用域名地址的伺服器">
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://dns.google/dns-query",
+        "address_resolver": "google"
+      },
+      {
+        "tag": "google",
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "dns.google",
+        "domain_resolver": "google"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="設定策略的伺服器">
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1",
+        "strategy": "ipv4_only"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "strategy": "ipv4_only"
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="設定用戶端子網絡的伺服器">
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### 遷移 outbound DNS 規則項目到域名解析選項
+
+舊版 outbound DNS 規則已棄用，並可由新的域名解析器選項取代。
+
+<Callout type="info" title="參考">
+
+[DNS 規則](/configuration/dns/rule/#outbound) /
+[撥號欄位](/configuration/shared/dial/#domain_resolver) /
+[路由](/configuration/route/#default_domain_resolver)
+
+</Callout>
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local",
+        "tag": "local"
+      }
+    ],
+    "rules": [
+      {
+        "outbound": "any",
+        "server": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "rewrite_ttl": 60,
+        "client_subnet": "1.1.1.1"
+      },
+      // 或 "domain_resolver": "local",
+    }
+  ],
+
+  // 或
+
+  "route": {
+    "default_domain_resolver": {
+      "server": "local",
+      "rewrite_ttl": 60,
+      "client_subnet": "1.1.1.1"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### 遷移出站域名策略選項到域名解析器
+
+<Callout type="info" title="參考">
+
+[撥號欄位](/configuration/shared/dial/#domain_strategy)
+
+</Callout>
+
+撥號欄位中的 `domain_strategy` 選項已棄用，並可由新的域名解析器選項取代。
+
+請注意，由於 sing-box 1.12 引入的部分新 DNS 伺服器使用了撥號欄位，有些人誤以為 `domain_strategy` 與舊版 DNS 伺服器中的功能相同。
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_strategy": "prefer_ipv4",
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+ {
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "strategy": "prefer_ipv4"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.11.0
+
+### 遷移舊版特殊出站到規則動作
+
+舊版特殊出站已棄用，並可由規則動作取代。
+
+<Callout type="info" title="參考">
+
+[規則動作](/configuration/route/rule_action/) / 
+[Block](/configuration/outbound/block/) / 
+[DNS](/configuration/outbound/dns/)
+
+</Callout>
+
+<Tabs items={["Block", "DNS"]}>
+<Tab value="Block">
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "block",
+      "tag": "block"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "outbound": "block"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "action": "reject"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DNS">
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "inbound": [
+    {
+      ...,
+
+      "sniff": true
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "dns",
+      "type": "dns"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "protocol": "dns",
+        "outbound": "dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### 遷移舊版入站欄位到規則動作
+
+入站欄位已棄用，並可由規則動作取代。
+
+<Callout type="info" title="參考">
+
+[監聽欄位](/configuration/shared/listen/) /
+[規則](/configuration/route/rule/) / 
+[規則動作](/configuration/route/rule_action/) / 
+[DNS 規則](/configuration/dns/rule/) / 
+[DNS 規則動作](/configuration/dns/rule_action/)
+
+</Callout>
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "sniff": true,
+      "sniff_timeout": "1s",
+      "domain_strategy": "prefer_ipv4"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "in"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": "in",
+        "action": "resolve",
+        "strategy": "prefer_ipv4"
+      },
+      {
+        "inbound": "in",
+        "action": "sniff",
+        "timeout": "1s"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### 遷移 direct 出站中的目標地址覆寫欄位到路由欄位
+
+direct 出站中的目標地址覆寫欄位已棄用，並可由路由選項取代。
+
+<Callout type="info" title="參考">
+
+[規則動作](/configuration/route/rule_action/) /
+[Direct](/configuration/outbound/direct/)
+
+</Callout>
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "override_address": "1.1.1.1",
+      "override_port": 443
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "route-options", // 或 route
+        "override_address": "1.1.1.1",
+        "override_port": 443
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### 遷移 WireGuard 出站到端點
+
+WireGuard 出站已棄用，並可由端點取代。
+
+<Callout type="info" title="參考">
+
+[端點](/configuration/endpoint/) /
+[WireGuard 端點](/configuration/endpoint/wireguard/) /
+[WireGuard 出站](/configuration/outbound/wireguard/)
+
+</Callout>
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "wireguard",
+      "tag": "wg-out",
+
+      "server": "127.0.0.1",
+      "server_port": 10001,
+      "system_interface": true,
+      "gso": true,
+      "interface_name": "wg0",
+      "local_address": [
+        "10.0.0.1/32"
+      ],
+      "private_key": "<private_key>",
+      "peer_public_key": "<peer_public_key>",
+      "pre_shared_key": "<pre_shared_key>",
+      "reserved": [0, 0, 0],
+      "mtu": 1408
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "wireguard",
+      "tag": "wg-ep",
+      "system": true,
+      "name": "wg0",
+      "mtu": 1408,
+      "address": [
+        "10.0.0.2/32"
+      ],
+      "private_key": "<private_key>",
+      "listen_port": 10000,
+      "peers": [
+        {
+          "address": "127.0.0.1",
+          "port": 10001,
+          "public_key": "<peer_public_key>",
+          "pre_shared_key": "<pre_shared_key>",
+          "allowed_ips": [
+            "0.0.0.0/0"
+          ],
+          "persistent_keepalive_interval": 30,
+          "reserved": [0, 0, 0]
+        }
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.10.0
+
+### TUN 地址欄位已合併
+
+`inet4_address` 及 `inet6_address` 已合併為 `address`，
+`inet4_route_address` 及 `inet6_route_address` 已合併為 `route_address`，
+`inet4_route_exclude_address` 及 `inet6_route_exclude_address` 已合併為 `route_exclude_address`。
+
+<Callout type="info" title="參考">
+
+[TUN](/configuration/inbound/tun/)
+
+</Callout>
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "inet4_address": "172.19.0.1/30",
+      "inet6_address": "fdfe:dcba:9876::1/126",
+      "inet4_route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1"
+      ],
+      "inet6_route_address": [
+        "::/1",
+        "8000::/1"
+      ],
+      "inet4_route_exclude_address": [
+        "192.168.0.0/16"
+      ],
+      "inet6_route_exclude_address": [
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1",
+        "::/1",
+        "8000::/1"
+      ],
+      "route_exclude_address": [
+        "192.168.0.0/16",
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.9.5
+
+### Apple 平台用戶端的 Bundle Identifier 更新
+
+由於我們舊的 Apple 開發者帳戶出現問題，我們只能更改 Bundle Identifier 來重新上架 sing-box App，這表示資料不會自動沿用。
+
+iOS 方面，你需要自行備份舊資料（如你仍能存取）；  
+tvOS 方面，你需要從 iPhone 或 iPad 重新匯入設定檔，或手動建立；  
+macOS 方面，你可以使用以下指令遷移資料檔案夾：
+
+```bash
+cd ~/Library/Group\ Containers && \ 
+  mv group.io.nekohasekai.sfa group.io.nekohasekai.sfavt
+```
+
+## 1.9.0
+
+### `domain_suffix` 行為更新
+
+在 sing-box 1.9.0 之前，`domain_suffix` 按字面值匹配後綴。
+
+sing-box 1.9.0 修改了 `domain_suffix` 的行為：如規則值以 `.` 為前綴，則行為不變；否則改為匹配 `(domain|.+\.domain)`。
+
+### Windows 上 `process_path` 格式的更新
+
+sing-box 的 `process_path` 規則沿用自 Clash，原始碼使用本地系統的路徑格式（例如 `\Device\HarddiskVolume1\folder\program.exe`），但當裝置有多個磁碟時，HarddiskVolume 序號並不穩定。
+
+sing-box 1.9.0 令 QueryFullProcessImageNameW 輸出 Win32 路徑（例如 `C:\folder\program.exe`），這會破壞 Windows 上現有的 `process_path` 使用情況。
+
+## 1.8.0
+
+### 將快取檔案從 Clash API 遷移到獨立選項
+
+<Callout type="info" title="參考">
+
+[Clash API](/configuration/experimental/clash-api/) / 
+[快取檔案](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "experimental": {
+    "clash_api": {
+      "cache_file": "cache.db", // 預設值
+      "cahce_id": "my_profile2",
+      "store_mode": true,
+      "store_selected": true,
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "experimental"  : {
+    "cache_file": {
+      "enabled": true,
+      "path": "cache.db", // 預設值
+      "cache_id": "my_profile2",
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### 遷移 GeoIP 到規則集
+
+<Callout type="info" title="參考">
+
+[GeoIP](/configuration/route/geoip/) / 
+[路由](/configuration/route/) / 
+[路由規則](/configuration/route/rule/) / 
+[DNS 規則](/configuration/dns/rule/) / 
+[規則集](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+`sing-box geoip` 指令可協助你將自訂 GeoIP 轉換為規則集。
+
+</Callout>
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geoip": "private",
+        "outbound": "direct"
+      },
+      {
+        "geoip": "cn",
+        "outbound": "direct"
+      },
+      {
+        "source_geoip": "cn",
+        "outbound": "block"
+      }
+    ],
+    "geoip": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-cn",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-us",
+        "rule_set_ipcidr_match_source": true,
+        "outbound": "block"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geoip-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs",
+        "download_detour": "proxy"
+      },
+      {
+        "tag": "geoip-us",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-us.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // 儲存規則集快取所需
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### 遷移 Geosite 到規則集
+
+<Callout type="info" title="參考">
+
+[Geosite](/configuration/route/geosite/) / 
+[路由](/configuration/route/) / 
+[路由規則](/configuration/route/rule/) / 
+[DNS 規則](/configuration/dns/rule/) / 
+[規則集](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+`sing-box geosite` 指令可協助你將自訂 Geosite 轉換為規則集。
+
+</Callout>
+
+<Tabs items={["已棄用", "新版"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geosite": "cn",
+        "outbound": "direct"
+      }
+    ],
+    "geosite": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="新版">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "rule_set": "geosite-cn",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geosite-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // 儲存規則集快取所需
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>

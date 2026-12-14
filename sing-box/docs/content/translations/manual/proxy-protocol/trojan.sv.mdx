@@ -1,0 +1,201 @@
+---
+title: Trojan
+---
+
+Trojan är den vanligaste TLS-proxyn som utvecklats i Kina. Den kan användas i olika kombinationer.
+
+| Protokoll- och implementationskombination | Specifikation | Motstår passiv identifiering | Motstår aktiva sonder |
+|-----------------------------------------|----------------------------------------------------------------------|---------------------------|-----------------------|
+| Ursprunglig version / trojan-gfw | [trojan-gfw.github.io](https://trojan-gfw.github.io/trojan/protocol) | ✅ | ✅ |
+| Grundläggande Go-implementation | / | ⚠️ | ✅ |
+| med privata transporter från V2Ray | Ingen formell definition | ⚠️ | ⚠️ |
+| med uTLS aktiverat | Ingen formell definition | ❓ | ✅ |
+
+## Lösenordsgenerator [#password-generator]
+
+<PasswordGenerator />
+
+## Serverexempel [#server-example]
+
+<Tabs items={["Med lokalt certifikat", "Med ACME", "Med ACME och Cloudflare API"]}>
+<Tab value="Med lokalt certifikat">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Med ACME">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Med ACME och Cloudflare API">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Klientexempel [#client-example]
+
+<Tabs items={["Med giltigt certifikat", "Med självsignerat certifikat", "Ignorera certifikatverifiering"]}>
+<Tab value="Med giltigt certifikat">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Med självsignerat certifikat">
+
+<Callout type="info" title="Tips">
+
+Använd kommandot `sing-box merge` för att slå ihop konfiguration och certifikat till en enda fil.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Ignorera certifikatverifiering">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

@@ -1,0 +1,60 @@
+---
+title: VMess
+---
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-in",
+
+  ... // Trường Listen
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "alterId": 0
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Trường Listen [#listen-fields]
+
+Xem [Trường Listen](/configuration/shared/listen/) để biết chi tiết.
+
+### Các trường [#fields]
+
+#### users
+
+**Bắt buộc**
+
+Người dùng VMess.
+
+| Alter ID | Mô tả                 |
+|----------|-----------------------|
+| 0        | Tắt giao thức cũ      |
+| > 0      | Bật giao thức cũ      |
+
+<Callout type="warn">
+
+Hỗ trợ giao thức cũ (Xác thực MD5 của VMess) chỉ nhằm mục đích tương thích, không khuyến nghị sử dụng alterId > 1.
+
+</Callout>
+
+#### tls
+
+Cấu hình TLS, xem [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Xem [Multiplex](/configuration/shared/multiplex/#inbound) để biết chi tiết.
+
+#### transport
+
+Cấu hình V2Ray Transport, xem [V2Ray Transport](/configuration/shared/v2ray-transport/).

@@ -1,0 +1,219 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2 بروتوكول بسيط صيني الصنع يعتمد على QUIC.
+وميزته الأساسية هي Brutal، وهي خوارزمية للتحكم في الازدحام
+تحاول تحقيق عرض نطاق يحدده المستخدم رغم فقدان الحزم.
+
+<Callout type="warn">
+
+رغم أن GFW نادرًا ما يحظر الوكلاء المعتمدين على UDP، فإن هذه البروتوكولات تمتلك في الواقع سمات أوضح بكثير من الوكلاء المعتمدين على TCP.
+
+</Callout>
+
+| المواصفات                                                                 | يقاوم الكشف السلبي | يقاوم الاستكشاف النشط |
+|---------------------------------------------------------------------------|---------------------------|-----------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️          | ✅      |
+
+## مولّد كلمات المرور [#password-generator]
+
+<PasswordGenerator />
+
+## الاختلاف عن Hysteria الرسمي [#difference-from-official-hysteria]
+
+يدعم البرنامج الرسمي طريقة مصادقة تُسمّى **userpass**،
+وهي في جوهرها تستخدم التركيبة `<username>:<password>` ككلمة المرور الفعلية،
+بينما لا يوفّر sing-box هذا الاسم المستعار.
+لاستخدام sing-box مع البرنامج الرسمي، يجب إدخال تلك التركيبة ككلمة المرور الفعلية.
+
+## مثال للخادم [#server-example]
+
+<Callout type="info">
+
+يرجى استبدال قيمتي `up_mbps` و`down_mbps` بعرض النطاق الفعلي للخادم.
+
+</Callout>
+
+<Tabs items={["مع شهادة محلية", "مع ACME", "مع ACME وCloudflare API"]}>
+<Tab value="مع شهادة محلية">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="مع ACME">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="مع ACME وCloudflare API">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## مثال للعميل [#client-example]
+
+<Callout type="info">
+
+يرجى استبدال قيمتي `up_mbps` و`down_mbps` بعرض النطاق الفعلي للعميل.
+
+</Callout>
+
+<Tabs items={["مع شهادة صالحة", "مع شهادة موقّعة ذاتيًا", "تجاهل التحقق من الشهادة"]}>
+<Tab value="مع شهادة صالحة">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="مع شهادة موقّعة ذاتيًا">
+
+<Callout type="info" title="تلميح">
+
+استخدم الأمر `sing-box merge` لدمج الإعدادات والشهادة في ملف واحد.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="تجاهل التحقق من الشهادة">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

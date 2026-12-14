@@ -1,0 +1,30 @@
+---
+title: Поля QUIC
+---
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+### Структура [#structure]
+
+```json
+{
+  "initial_packet_size": 0,
+  "disable_path_mtu_discovery": false,
+
+  ... // Поля HTTP2
+}
+```
+
+### Поля [#fields]
+
+#### initial_packet_size
+
+Початковий розмір пакета QUIC.
+
+#### disable_path_mtu_discovery
+
+Вимкнути виявлення MTU шляху QUIC.
+
+### Поля HTTP2 [#http2-fields]
+
+Докладніше див. у розділі [Поля HTTP2](/configuration/shared/http2/).

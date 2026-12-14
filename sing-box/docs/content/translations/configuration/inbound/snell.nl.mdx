@@ -1,0 +1,98 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // Luistervelden
+
+  "version": 5,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "obfs_mode": ""
+}
+```
+
+### Structuur van versie 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // Luistervelden
+
+  "version": 6,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "mode": ""
+}
+```
+
+### Luistervelden [#listen-fields]
+
+Zie [Luistervelden](/configuration/shared/listen/) voor meer informatie.
+
+### Velden [#fields]
+
+#### version
+
+**Vereist**
+
+De versie van het Snell-protocol, een van `5` `6`.
+
+Versie `5` ondersteunt HTTP-obfuscatie (`obfs_mode`). Versie `6` vervangt dit
+door traffic shaping (`mode`) en vereist een `psk` van 12 tot 255 bytes.
+
+<Callout type="info">
+
+Omdat we de QUIC-proxymodus van Snell v5 bewust niet ondersteunen, is het v5-wireprotocol
+in feite identiek aan v4. Er is daarom geen aparte v4-server of v5-client.
+
+</Callout>
+
+#### psk
+
+**Vereist**
+
+De vooraf gedeelde sleutel.
+
+#### users
+
+Snell-gebruikers.
+
+Indien ingesteld, draait de server in de modus voor meerdere gebruikers: elk item heeft een `name` (optioneel, gebruikt in
+logboeken) en een `userkey` (de sleutel van de gebruiker).
+
+#### obfs_mode
+
+**Alleen versie 5**
+
+HTTP-obfuscatiemodus, een van `none` `http`.
+
+Standaard wordt `none` gebruikt.
+
+#### mode
+
+**Alleen versie 6**
+
+Traffic-shapingmodus, een van `default` `unshaped` `unsafe-raw`.
+
+Standaard wordt `default` gebruikt.

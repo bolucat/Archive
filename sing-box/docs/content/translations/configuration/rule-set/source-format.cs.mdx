@@ -1,0 +1,60 @@
+---
+title: Zdrojový formát
+---
+
+<Callout type="info" title="Změny v sing-box 1.14.0">
+
+➕ verze `5`
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.13.0">
+
+➕ verze `4`
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.11.0">
+
+➕ verze `3`
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.10.0">
+
+➕ verze `2`
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### Kompilace [#compile]
+
+Použijte příkaz `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json` ke kompilaci zdrojové sady pravidel do binárního formátu.
+
+### Pole [#fields]
+
+#### version
+
+**Povinné**
+
+Verze sady pravidel.
+
+* 1: sing-box 1.8.0: Počáteční verze sady pravidel.
+* 2: sing-box 1.10.0: Optimalizováno využití paměti pravidel `domain_suffix` v binárních sadách pravidel.
+* 3: sing-box 1.11.0: Přidány položky pravidel `network_type`, `network_is_expensive` a `network_is_constrained`.
+* 4: sing-box 1.13.0: Přidány položky pravidel `network_interface_address` a `default_interface_address`.
+* 5: sing-box 1.14.0: Přidána položka pravidla `package_name_regex`.
+
+#### rules
+
+**Povinné**
+
+Seznam [pravidel bez hlavičky](/configuration/rule-set/headless-rule/).

@@ -1,0 +1,38 @@
+---
+title: זיהוי פרוטוקול
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.10.0">
+
+➕ תמיכה בזיהוי סוג לקוח QUIC  
+➕ תמיכה ב-Chromium עבור QUIC  
+➕ תמיכה ב-BitTorrent  
+➕ תמיכה ב-DTLS  
+➕ תמיכה ב-SSH  
+➕ תמיכה ב-RDP
+
+</Callout>
+
+פעולת כלל הניתוב [`sniff`](/configuration/route/rule_action/#sniff) מזהה את הפרוטוקול ואת שם הדומיין (אם קיים) של החיבור.
+
+#### פרוטוקולים נתמכים [#supported-protocols]
+
+|  רשת    |    פרוטוקול   |  שם דומיין  |       לקוח       |
+|:-------:|:------------:|:-----------:|:----------------:|
+|   TCP   |    `http`    |    Host     |        /         |
+|   TCP   |    `tls`     | שם השרת |        /         |
+|   UDP   |    `quic`    | שם השרת | סוג לקוח QUIC |
+|   UDP   |    `stun`    |      /      |        /         |
+| TCP/UDP |    `dns`     |      /      |        /         |
+| TCP/UDP | `bittorrent` |      /      |        /         |
+|   UDP   |    `dtls`    |      /      |        /         |
+|   TCP   |    `ssh`     |      /      | שם לקוח SSH |
+|   TCP   |    `rdp`     |      /      |        /         |
+|   UDP   |    `ntp`     |      /      |        /         |
+
+|        לקוח QUIC         |    סוג     |
+|:------------------------:|:----------:|
+|     Chromium/Cronet      | `chromium` |
+| Safari/Apple Network API |  `safari`  |
+| Firefox / uquic firefox  | `firefox`  |
+|  quic-go / uquic chrome  | `quic-go`  |

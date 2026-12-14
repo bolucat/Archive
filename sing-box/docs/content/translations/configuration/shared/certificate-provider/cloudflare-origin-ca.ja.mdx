@@ -1,0 +1,80 @@
+---
+title: Cloudflare Origin CA
+---
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+### 構造
+
+```json
+{
+  "type": "cloudflare-origin-ca",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "api_token": "",
+  "origin_ca_key": "",
+  "request_type": "",
+  "requested_validity": 0,
+  "http_client": "" // または {}
+}
+```
+
+### フィールド
+
+#### domain
+
+**必須**
+
+証明書に含めるドメイン名またはワイルドカードドメイン名のリスト。
+
+#### data_directory
+
+発行された証明書、秘密鍵、およびメタデータを保存するルートディレクトリ。
+
+空の場合、sing-boxはACME証明書プロバイダと同じデフォルトのデータディレクトリを使用します:
+`$XDG_DATA_HOME/certmagic`または`$HOME/.local/share/certmagic`。
+
+#### api_token
+
+証明書の作成に使用するCloudflare APIトークン。
+
+[Cloudflare Dashboard > My Profile > API Tokens](https://dash.cloudflare.com/profile/api-tokens)で取得または作成します。
+
+`Zone / SSL and Certificates / Edit`権限が必要です。
+
+`origin_ca_key`と同時に使用することはできません。
+
+#### origin_ca_key
+
+Cloudflare Origin CA Key。
+
+[Cloudflare Dashboard > My Profile > API Tokens > API Keys > Origin CA Key](https://dash.cloudflare.com/profile/api-tokens)で取得します。
+
+`api_token`と同時に使用することはできません。
+
+#### request_type
+
+Cloudflareに要求する署名タイプ。
+
+| 値                   | タイプ       |
+|----------------------|-------------|
+| `origin-rsa`         | RSA         |
+| `origin-ecc`         | ECDSA P-256 |
+
+空の場合は`origin-rsa`が使用されます。
+
+#### requested_validity
+
+要求する証明書の有効期間（日数）。
+
+使用可能な値: `7`、`30`、`90`、`365`、`730`、`1095`、`5475`。
+
+空の場合は`5475`日（15年）が使用されます。
+
+#### http_client
+
+プロバイダのすべてのHTTPリクエストに使用するHTTPクライアント。
+
+詳細は[HTTPクライアントフィールド](/configuration/shared/http-client/)を参照してください。

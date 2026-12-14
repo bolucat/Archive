@@ -1,0 +1,154 @@
+---
+title: WireGuard
+---
+
+<Callout type="info" title="sing-box 1.15.0 இல் மாற்றங்கள்">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 இல் மாற்றங்கள்">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wg-ep",
+  
+  "system": false,
+  "name": "",
+  "mtu": 1408,
+  "address": [],
+  "private_key": "",
+  "listen_port": 10000,
+  "peers": [
+    {
+      "address": "127.0.0.1",
+      "port": 10001,
+      "public_key": "",
+      "pre_shared_key": "",
+      "allowed_ips": [],
+      "persistent_keepalive_interval": 0,
+      "reserved": [0, 0, 0]
+    }
+  ],
+
+  ... // UDP NAT புலங்கள்
+
+  "workers": 0,
+  "on_demand": false,
+ 
+  ... // டயல் புலங்கள்
+}
+```
+
+<Callout type="info">
+
+உள்ளடக்கம் ஒரே ஒரு உருப்படியாக இருக்கும்போது JSON அணி [] குறிச்சொல்லைத் தவிர்க்கலாம்
+
+</Callout>
+
+### புலங்கள் [#fields]
+
+#### system
+
+கணினி இடைமுகத்தைப் பயன்படுத்து.
+
+சிறப்புரிமை தேவை மற்றும் ஏற்கனவே உள்ள கணினி இடைமுகங்களுடன் முரண்படக் கூடாது.
+
+#### name
+
+கணினி இடைமுகத்திற்கான தனிப்பயன் இடைமுகப் பெயர்.
+
+#### mtu
+
+WireGuard இடைமுக MTU.
+
+இயல்புநிலையாக `1408` பயன்படுத்தப்படும்.
+
+#### address
+
+**அவசியம்**
+
+இடைமுகத்திற்கு ஒதுக்கப்பட வேண்டிய IP (v4 அல்லது v6) முகவரி முன்னொட்டுகளின் பட்டியல்.
+
+#### private_key
+
+**அவசியம்**
+
+WireGuard க்கு base64-குறியாக்கம் செய்யப்பட்ட பொது மற்றும் தனிப்பட்ட விசைகள் தேவை. இவற்றை wg(8) பயன்பாட்டின் மூலம் உருவாக்கலாம்:
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+அல்லது `sing-box generate wg-keypair`.
+
+#### peers
+
+**அவசியம்**
+
+WireGuard சகாக்களின் பட்டியல்.
+
+#### peers.address
+
+WireGuard சக முகவரி.
+
+#### peers.port
+
+WireGuard சக போர்ட்.
+
+#### peers.public_key
+
+**அவசியம்**
+
+WireGuard சக பொது விசை.
+
+#### peers.pre_shared_key
+
+WireGuard சக முன்-பகிரப்பட்ட விசை.
+
+#### peers.allowed_ips
+
+**அவசியம்**
+
+WireGuard அனுமதிக்கப்பட்ட IP முகவரிகள்.
+
+#### peers.persistent_keepalive_interval
+
+WireGuard நிலையான keepalive இடைவெளி, விநாடிகளில்.
+
+இயல்புநிலையாக முடக்கப்பட்டுள்ளது.
+
+#### peers.reserved
+
+WireGuard ஒதுக்கப்பட்ட புல பைட்டுகள்.
+
+#### workers
+
+WireGuard பணியாளர் (worker) எண்ணிக்கை.
+
+இயல்புநிலையாக CPU எண்ணிக்கை பயன்படுத்தப்படும்.
+
+#### on_demand
+
+<Callout type="info" title="sing-box 1.15.0 முதல்" />
+
+தேவைப்படும்போது எண்ட்பாயின்ட் துண்டிக்கப்பட அனுமதி.
+
+### UDP NAT புலங்கள் [#udp-nat-fields]
+
+விவரங்களுக்கு [UDP NAT புலங்கள்](/configuration/shared/udp-nat/) ஐப் பார்க்கவும்.
+
+### டயல் புலங்கள் [#dial-fields]
+
+விவரங்களுக்கு [டயல் புலங்கள்](/configuration/shared/dial/) ஐப் பார்க்கவும்.

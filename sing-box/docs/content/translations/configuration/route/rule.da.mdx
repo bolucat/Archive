@@ -1,0 +1,627 @@
+---
+title: Routingregel
+---
+
+<Callout type="info" title="Ændringer i sing-box 1.15.0">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="Ændringer i sing-box 1.14.0">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [package_name_regex](#package_name_regex)
+
+</Callout>
+
+<Callout type="info" title="Ændringer i sing-box 1.13.0">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+- ➕ [preferred_by](#preferred_by)
+- ⚠️ [network](#network)
+
+</Callout>
+
+<Callout type="info" title="Ændringer i sing-box 1.11.0">
+
+- ➕ [action](#action)
+- ⚠️ [outbound](#outbound)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="Ændringer i sing-box 1.10.0">
+
+- ➕ [client](#client)
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="Ændringer i sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ➕ [ip_is_private](#ip_is_private)
+- ⏳ [source_geoip](#source_geoip)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "network": [
+          "tcp"
+        ],
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "client": [
+          "chromium",
+          "safari",
+          "firefox",
+          "quic-go"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "preferred_by": [
+          "tailscale",
+          "wireguard"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        // Forældet
+        "rule_set_ipcidr_match_source": false,
+        "rule_set_ip_cidr_match_source": false,
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+Du kan udelade JSON-arrayparenteserne `[]`, når indholdet kun består af ét element
+
+</Callout>
+
+### Standardfelter [#default-fields]
+
+<Callout type="info">
+
+Standardreglen bruger følgende matchningslogik:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `geoip` || `ip_cidr` || `ip_is_private`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`øvrige felter`
+
+Når et regelsæt kun indeholder en enkelt standardregel uden `invert`, betragtes dens felter som flettet ind i den ydre regel efter logikken ovenfor; ellers matches det som et `øvrigt felt`; forskellige regelsæt bevarer altid ELLER-semantik.
+
+</Callout>
+
+#### inbound
+
+Tags for [Inbound](/configuration/inbound/).
+
+#### ip_version
+
+4 eller 6.
+
+Ikke begrænset, hvis feltet er tomt.
+
+#### auth_user
+
+Match det godkendte brugernavn. Se de enkelte inbounds for detaljer.
+
+#### protocol
+
+Aflyttet protokol, se [Protokolaflytning](/configuration/route/sniff/) for detaljer.
+
+#### client
+
+Aflyttet klienttype, se [Protokolaflytning](/configuration/route/sniff/) for detaljer.
+
+#### network
+
+<Callout type="info" title="Ændringer i sing-box 1.13.0">
+
+Du kan matche ICMP-ekkoanmodninger (ping) via det nye netværk `icmp`.
+
+Sådan trafik stammer fra `TUN`-, `WireGuard`- og `Tailscale`-inbounds og kan routes til `Direct`-, `WireGuard`- og `Tailscale`-outbounds.
+
+</Callout>
+
+Match netværkstype.
+
+`tcp`, `udp` eller `icmp`.
+
+#### domain
+
+Match fuldt domæne.
+
+#### domain_suffix
+
+Match domænesuffiks.
+
+#### domain_keyword
+
+Match domæne vha. nøgleord.
+
+#### domain_regex
+
+Match domæne vha. regulært udtryk.
+
+#### geosite
+
+<Callout type="error" title="Forældet i sing-box 1.8.0">
+
+Geosite er forældet og fjernes i sing-box 1.12.0, se [Migrering](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+Match geosite.
+
+#### source_geoip
+
+<Callout type="error" title="Forældet i sing-box 1.8.0">
+
+GeoIP er forældet og fjernes i sing-box 1.12.0, se [Migrering](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Match kilde-GeoIP.
+
+#### geoip
+
+<Callout type="error" title="Forældet i sing-box 1.8.0">
+
+GeoIP er forældet og fjernes i sing-box 1.12.0, se [Migrering](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Match GeoIP.
+
+#### source_ip_cidr
+
+Match kilde-IP-CIDR.
+
+#### ip_is_private
+
+Match ikke-offentlig IP-adresse.
+
+#### ip_cidr
+
+Match IP-CIDR.
+
+#### source_ip_is_private
+
+Match ikke-offentlig kilde-IP-adresse.
+
+#### source_port
+
+Match kildeport.
+
+#### source_port_range
+
+Match kildeportinterval.
+
+#### port
+
+Match port.
+
+#### port_range
+
+Match portinterval.
+
+#### process_name
+
+<Callout type="info">
+
+Understøttes kun på Linux, Windows og macOS.
+
+</Callout>
+
+Match procesnavn.
+
+#### process_path
+
+<Callout type="info">
+
+Understøttes kun på Linux, Windows og macOS.
+
+</Callout>
+
+Match processti.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Understøttes kun på Linux, Windows og macOS.
+
+</Callout>
+
+Match processti vha. regulært udtryk.
+
+#### package_name
+
+Match Android-pakkenavn.
+
+#### package_name_regex
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Match Android-pakkenavn vha. regulært udtryk.
+
+#### user
+
+<Callout type="info">
+
+Understøttes kun på Linux.
+
+</Callout>
+
+Match brugernavn.
+
+#### user_id
+
+<Callout type="info">
+
+Understøttes kun på Linux.
+
+</Callout>
+
+Match bruger-id.
+
+#### clash_mode
+
+Match Clash-tilstand.
+
+#### network_type
+
+<Callout type="info">
+
+Understøttes kun i grafiske klienter på Android og Apple-platforme.
+
+</Callout>
+
+Match netværkstype.
+
+Tilgængelige værdier: `wifi`, `cellular`, `ethernet` og `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Understøttes kun i grafiske klienter på Android og Apple-platforme.
+
+</Callout>
+
+Match, hvis netværket betragtes som forbrugsbaseret (på Android) eller som dyrt,
+f.eks. mobilnetværk eller internetdeling (på Apple-platforme).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Understøttes kun i grafiske klienter på Apple-platforme.
+
+</Callout>
+
+Match, hvis netværket er i Lav dataforbrug-tilstand.
+
+#### interface_address
+
+<Callout type="info">
+
+Understøttes kun på Linux, Windows og macOS.
+
+</Callout>
+
+Match grænsefladeadresse.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Understøttes kun i grafiske klienter på Android og Apple-platforme.
+
+</Callout>
+
+Matcher adressen for netværksgrænsefladen (samme værdier som `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Understøttes kun på Linux, Windows og macOS.
+
+</Callout>
+
+Match standardgrænsefladens adresse.
+
+#### wifi_ssid
+
+Match Wi-Fi-SSID.
+
+Se [Wi-Fi-tilstand](/configuration/shared/wifi-state/) for detaljer.
+
+#### wifi_bssid
+
+Match Wi-Fi-BSSID.
+
+Se [Wi-Fi-tilstand](/configuration/shared/wifi-state/) for detaljer.
+
+#### preferred_by
+
+Match foretrukne ruter for de angivne outbounds.
+
+| Type | Match |
+|-------------|----------------------------------------------------|
+| `tailscale` | Match MagicDNS-domæner og peers’ tilladte IP-adresser |
+| `wireguard` | Match peers’ tilladte IP-adresser |
+| `openvpn-client` | Match tunnelruter, split DNS-domæner og søgedomæner |
+| `openconnect` | Match tunnelruter, split DNS-domæner og søgedomæner |
+| `masque-client` | Match ruter annonceret af serveren |
+| `masque-server` | Match adresser tildelt klienter og ruter annonceret af klienter |
+| `ikev2-client` | Match forhandlede ruter og split DNS-domæner |
+| `ikev2-server` | Match adresser tildelt klienter |
+| `bridge` | Match alle adresser undtagen maskinens lokale adresser, kun ved [forhåndsmatch](/configuration/shared/pre-match/) |
+
+#### dns_server_address
+
+<Callout type="info" title="Siden sing-box 1.15.0" />
+
+Match serveradresser for de angivne DNS-servere.
+
+| Type | Match |
+|---------------|-----------------------------------------------|
+| `local` | Match systemets DNS-servere |
+| `dhcp` | Match DNS-servere fra DHCP |
+| `resolved` | Match DNS-servere fra systemd-resolved-links |
+| `tailscale` | Match tailnettets DNS-resolvere |
+| `openvpn` | Match DNS-servere sendt fra VPN-serveren |
+| `openconnect` | Match DNS-servere sendt fra VPN-serveren |
+| `ikev2` | Match DNS-servere sendt fra VPN-serveren |
+
+#### dns_search_domain
+
+<Callout type="info" title="Siden sing-box 1.15.0" />
+
+Match søgedomæner for de angivne DNS-servere.
+
+| Type | Match |
+|---------------|--------------------------------------------------|
+| `local` | Match systemets søgedomæner |
+| `dhcp` | Match søgedomæner fra DHCP |
+| `resolved` | Match søgedomæner fra systemd-resolved-links |
+| `tailscale` | Match tailnettets søgedomæner |
+| `openvpn` | Match søgedomæner sendt fra VPN-serveren |
+| `openconnect` | Match søgedomæner sendt fra VPN-serveren |
+| `ikev2` | Match split DNS-domæner sendt fra VPN-serveren |
+
+#### source_mac_address
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+<Callout type="info">
+
+Understøttes kun på Linux, macOS eller i grafiske klienter på Android og macOS. Se [Naboopslag](/configuration/shared/neighbor/) for opsætning.
+
+</Callout>
+
+Match kildeenhedens MAC-adresse.
+
+#### source_hostname
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+<Callout type="info">
+
+Understøttes kun på Linux, macOS eller i grafiske klienter på Android og macOS. Se [Naboopslag](/configuration/shared/neighbor/) for opsætning.
+
+</Callout>
+
+Match kildeenhedens værtsnavn fra DHCP-leaser.
+
+#### rule_set
+
+Match [regelsæt](/configuration/route/#rule_set).
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="Forældet i sing-box 1.10.0">
+
+`rule_set_ipcidr_match_source` er omdøbt til `rule_set_ip_cidr_match_source` og fjernes i sing-box 1.11.0.
+
+</Callout>
+
+Lad `ip_cidr` i regelsæt matche kilde-IP.
+
+#### rule_set_ip_cidr_match_source
+
+Lad `ip_cidr` i regelsæt matche kilde-IP.
+
+#### invert
+
+Inverter matchresultatet.
+
+#### action
+
+**Påkrævet**
+
+Se [Regelhandlinger](/configuration/route/rule_action/) for detaljer.
+
+#### outbound
+
+<Callout type="error" title="Forældet i sing-box 1.11.0">
+
+Flyttet til [Regelhandling](/configuration/route/rule_action/#route).
+
+</Callout>
+
+### Logiske felter [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**Påkrævet**
+
+`and` eller `or`
+
+#### rules
+
+**Påkrævet**
+
+Inkluderede regler.

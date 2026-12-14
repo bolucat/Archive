@@ -1,0 +1,40 @@
+---
+title: Direct
+---
+
+A entrada `direct` é um servidor de túnel.
+
+### Estrutura
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // Campos de escuta
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### Campos de escuta
+
+Consulte [Campos de escuta](/configuration/shared/listen/) para obter mais detalhes.
+
+### Campos
+
+#### network
+
+Rede de escuta, `tcp` ou `udp`.
+
+Se estiver vazio, ambas.
+
+#### override_address
+
+Substitui o endereço de destino da ligação.
+
+#### override_port
+
+Substitui a porta de destino da ligação.

@@ -1,0 +1,25 @@
+<Project>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'SFW' or '$(MSBuildProjectName)' == 'Service'">
+    <Version>1.15.0-beta.1</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Company>SagerNet</Company>
+    <Product>sing-box</Product>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(Platform)' == 'ARM64'">win-arm64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <NativeRoot>$(MSBuildThisFileDirectory)build\native\$(RuntimeIdentifier)</NativeRoot>
+    <CronetPath>$(NativeRoot)\libcronet.dll</CronetPath>
+    <RestorePackagesPath>$(MSBuildThisFileDirectory)build\packages</RestorePackagesPath>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(NativeRoot)' != ''">
+    <PackageReference Include="SagerNet.Libbox" Version="0.0.0-local" GeneratePathProperty="true" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="11.0.1" />
+    <WindowsDriver Include="$(NativeRoot)\VBoxUSB.sys;$(NativeRoot)\VBoxUSB.inf;$(NativeRoot)\VBoxUSB.cat;$(NativeRoot)\VBoxUSBMon.sys" />
+    <WindowsDriver Include="$(NativeRoot)\usbip2_ude.sys;$(NativeRoot)\usbip2_ude.inf;$(NativeRoot)\usbip2_ude.cat" />
+    <WindowsDriver Include="$(NativeRoot)\usbip2_filter.sys;$(NativeRoot)\usbip2_filter.inf;$(NativeRoot)\usbip2_filter.cat" />
+    <WindowsDriver Include="$(NativeRoot)\WinDivert64.sys" Condition="'$(RuntimeIdentifier)' == 'win-x64'" />
+    <Content Include="@(WindowsDriver)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(NativeRoot)\licenses\*" Link="licenses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(CronetPath)" Link="libcronet.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

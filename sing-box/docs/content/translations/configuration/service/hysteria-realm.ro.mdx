@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Hysteria Realm este un serviciu de întâlnire (rendezvous) pentru traversarea NAT în Hysteria2.
+
+Serverele Hysteria2 din spatele NAT se înregistrează pe realm prin câmpul de intrare [`realm`](/configuration/inbound/hysteria2/#realm), iar clienții se conectează la ele prin realm folosind câmpul de ieșire [`realm`](/configuration/outbound/hysteria2/#realm).
+
+### Structură [#structure]
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // Câmpuri de ascultare
+
+  "tls": {},
+
+  ... // Câmpuri HTTP2
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### Câmpuri de ascultare [#listen-fields]
+
+Consultați [Câmpuri de ascultare](/configuration/shared/listen/) pentru detalii.
+
+### Câmpuri HTTP2 [#http2-fields]
+
+Consultați [Câmpuri HTTP2](/configuration/shared/http2/) pentru detalii.
+
+### Câmpuri [#fields]
+
+#### tls
+
+Configurarea TLS; consultați [TLS](/configuration/shared/tls/#inbound).
+
+Când este configurat, realm servește HTTP/2 prin TLS; în caz contrar, HTTP/1.1 simplu.
+
+#### users
+
+**Obligatoriu**
+
+Utilizatori autorizați.
+
+#### users.name
+
+**Obligatoriu**
+
+Nume de utilizator, folosit în jurnale și ca cheie pentru cotă.
+
+#### users.token
+
+**Obligatoriu**
+
+Jeton Bearer prezentat de intrările și ieșirile Hysteria2 prin antetul `Authorization: Bearer <token>`.
+
+#### users.max_realms
+
+Numărul maxim de sloturi realm pe care acest utilizator le poate deține simultan.

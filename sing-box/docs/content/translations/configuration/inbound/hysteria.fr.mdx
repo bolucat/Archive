@@ -1,0 +1,130 @@
+---
+title: Hysteria
+---
+
+### Structure
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-in",
+  
+  ... // Champs d’écoute
+
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+
+  "users": [
+    {
+      "name": "sekai",
+      "auth": "",
+      "auth_str": "password"
+    }
+  ],
+  
+  "tls": {},
+
+  ... // Champs QUIC
+
+  // Obsolète
+
+  "recv_window_conn": 0,
+  "recv_window_client": 0,
+  "max_conn_client": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### Champs d’écoute [#listen-fields]
+
+Voir [Champs d’écoute](/configuration/shared/listen/) pour plus de détails.
+
+### Champs [#fields]
+
+#### up, down
+
+**Obligatoire**
+
+Format : `[Entier] [Unité]`, par exemple `100 Mbps, 640 KBps, 2 Gbps`
+
+Unités prises en charge (sensibles à la casse, b = bits, B = octets, 8b=1B) :
+
+    bps (bits par seconde)
+    Bps (octets par seconde)
+    Kbps (kilobits par seconde)
+    KBps (kilooctets par seconde)
+    Mbps (mégabits par seconde)
+    MBps (mégaoctets par seconde)
+    Gbps (gigabits par seconde)
+    GBps (gigaoctets par seconde)
+    Tbps (térabits par seconde)
+    TBps (téraoctets par seconde)
+
+#### up_mbps, down_mbps
+
+**Obligatoire**
+
+`up, down` en Mbps.
+
+#### obfs
+
+Mot de passe d’obfuscation.
+
+#### users
+
+Utilisateurs Hysteria
+
+#### users.auth
+
+Mot de passe d’authentification, en base64.
+
+#### users.auth_str
+
+Mot de passe d’authentification.
+
+#### tls
+
+**Obligatoire**
+
+Configuration TLS ; voir [TLS](/configuration/shared/tls/#inbound).
+
+### Champs QUIC [#quic-fields]
+
+Voir [Champs QUIC](/configuration/shared/quic/) pour plus de détails.
+
+### Champs obsolètes [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="Obsolète depuis sing-box 1.14.0">
+
+Utilisez plutôt le champ QUIC `stream_receive_window`.
+
+</Callout>
+
+#### recv_window_client
+
+<Callout type="error" title="Obsolète depuis sing-box 1.14.0">
+
+Utilisez plutôt le champ QUIC `connection_receive_window`.
+
+</Callout>
+
+#### max_conn_client
+
+<Callout type="error" title="Obsolète depuis sing-box 1.14.0">
+
+Utilisez plutôt le champ QUIC `max_concurrent_streams`.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="Obsolète depuis sing-box 1.14.0">
+
+Utilisez plutôt le champ QUIC `disable_path_mtu_discovery`.
+
+</Callout>

@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+### Structuur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // Verbindingsvelden
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+`*.local.` en IPv4/IPv6 link-local reverse-zones worden ook opgelost door de server [Lokaal](/configuration/dns/server/local/).
+
+</Callout>
+
+### Velden [#fields]
+
+#### interface
+
+Lijst met namen van netwerkinterfaces waarover mDNS-aanvragen worden verzonden.
+
+Indien leeg, worden alle actieve interfaces gebruikt die multicast ondersteunen en geen loopback zijn.
+
+### Verbindingsvelden [#dial-fields]
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor details.

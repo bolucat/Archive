@@ -1,0 +1,219 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2 QUIC 'ਤੇ ਆਧਾਰਿਤ ਇੱਕ ਸਧਾਰਨ, ਚੀਨ-ਨਿਰਮਿਤ ਪ੍ਰੋਟੋਕੋਲ ਹੈ।
+ਇਸ ਦੀ ਮੁੱਖ ਖ਼ੂਬੀ Brutal ਹੈ, ਇੱਕ ਭੀੜ ਨਿਯੰਤਰਣ ਐਲਗੋਰਿਦਮ ਜੋ
+ਪੈਕੇਟ ਨੁਕਸਾਨ ਦੇ ਬਾਵਜੂਦ ਵਰਤੋਂਕਾਰ-ਨਿਰਧਾਰਤ ਬੈਂਡਵਿਡਥ ਪ੍ਰਾਪਤ ਕਰਨ ਦੀ ਕੋਸ਼ਿਸ਼ ਕਰਦਾ ਹੈ।
+
+<Callout type="warn">
+
+ਭਾਵੇਂ GFW ਸ਼ਾਇਦ ਹੀ UDP-ਆਧਾਰਿਤ ਪ੍ਰੌਕਸੀਆਂ ਨੂੰ ਬਲੌਕ ਕਰਦਾ ਹੈ, ਅਜਿਹੇ ਪ੍ਰੋਟੋਕੋਲਾਂ ਵਿੱਚ TCP-ਆਧਾਰਿਤ ਪ੍ਰੌਕਸੀਆਂ ਨਾਲੋਂ ਕਿਤੇ ਵੱਧ ਸਪਸ਼ਟ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਹੁੰਦੀਆਂ ਹਨ।
+
+</Callout>
+
+| ਵਿਸ਼ੇਸ਼ਤਾ                                                                 | ਨਿਸ਼ਕਿਰਿਆ ਖੋਜ ਦਾ ਵਿਰੋਧ | ਸਰਗਰਮ ਜਾਂਚ ਦਾ ਵਿਰੋਧ |
+|---------------------------------------------------------------------------|---------------------------|-----------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️                    | ✅                   |
+
+## ਪਾਸਵਰਡ ਜਨਰੇਟਰ [#password-generator]
+
+<PasswordGenerator />
+
+## ਅਧਿਕਾਰਤ Hysteria ਨਾਲੋਂ ਅੰਤਰ [#difference-from-official-hysteria]
+
+ਅਧਿਕਾਰਤ ਪ੍ਰੋਗਰਾਮ **userpass** ਨਾਮਕ ਪ੍ਰਮਾਣੀਕਰਨ ਵਿਧੀ ਦਾ ਸਮਰਥਨ ਕਰਦਾ ਹੈ,
+ਜੋ ਅਸਲ ਵਿੱਚ `<username>:<password>` ਦੇ ਸੁਮੇਲ ਨੂੰ ਅਸਲ ਪਾਸਵਰਡ ਵਜੋਂ ਵਰਤਦਾ ਹੈ,
+ਜਦੋਂ ਕਿ sing-box ਇਹ ਉਪਨਾਮ ਪ੍ਰਦਾਨ ਨਹੀਂ ਕਰਦਾ।
+ਅਧਿਕਾਰਤ ਪ੍ਰੋਗਰਾਮ ਨਾਲ sing-box ਵਰਤਣ ਲਈ, ਤੁਹਾਨੂੰ ਅਸਲ ਪਾਸਵਰਡ ਵਜੋਂ ਉਹੀ ਸੁਮੇਲ ਭਰਨਾ ਪਵੇਗਾ।
+
+## ਸਰਵਰ ਉਦਾਹਰਨ [#server-example]
+
+<Callout type="info">
+
+`up_mbps` ਅਤੇ `down_mbps` ਮੁੱਲਾਂ ਨੂੰ ਆਪਣੇ ਸਰਵਰ ਦੀ ਅਸਲ ਬੈਂਡਵਿਡਥ ਨਾਲ ਬਦਲੋ।
+
+</Callout>
+
+<Tabs items={["ਲੋਕਲ ਸਰਟੀਫ਼ਿਕੇਟ ਨਾਲ", "ACME ਨਾਲ", "ACME ਅਤੇ Cloudflare API ਨਾਲ"]}>
+<Tab value="ਲੋਕਲ ਸਰਟੀਫ਼ਿਕੇਟ ਨਾਲ">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME ਨਾਲ">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME ਅਤੇ Cloudflare API ਨਾਲ">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## ਕਲਾਇੰਟ ਉਦਾਹਰਨ [#client-example]
+
+<Callout type="info">
+
+`up_mbps` ਅਤੇ `down_mbps` ਮੁੱਲਾਂ ਨੂੰ ਆਪਣੇ ਕਲਾਇੰਟ ਦੀ ਅਸਲ ਬੈਂਡਵਿਡਥ ਨਾਲ ਬਦਲੋ।
+
+</Callout>
+
+<Tabs items={["ਵੈਧ ਸਰਟੀਫ਼ਿਕੇਟ ਨਾਲ", "ਸਵੈ-ਹਸਤਾਖਰਿਤ ਸਰਟੀਫ਼ਿਕੇਟ ਨਾਲ", "ਸਰਟੀਫ਼ਿਕੇਟ ਪੁਸ਼ਟੀ ਅਣਡਿੱਠ ਕਰੋ"]}>
+<Tab value="ਵੈਧ ਸਰਟੀਫ਼ਿਕੇਟ ਨਾਲ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ਸਵੈ-ਹਸਤਾਖਰਿਤ ਸਰਟੀਫ਼ਿਕੇਟ ਨਾਲ">
+
+<Callout type="info" title="ਸੁਝਾਅ">
+
+ਸੰਰਚਨਾ ਅਤੇ ਸਰਟੀਫ਼ਿਕੇਟ ਨੂੰ ਇੱਕ ਫ਼ਾਈਲ ਵਿੱਚ ਮਰਜ ਕਰਨ ਲਈ `sing-box merge` ਕਮਾਂਡ ਵਰਤੋ।
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ਸਰਟੀਫ਼ਿਕੇਟ ਪੁਸ਼ਟੀ ਅਣਡਿੱਠ ਕਰੋ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

@@ -1,0 +1,86 @@
+---
+title: HTTP
+---
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-in",
+  
+  ... // حقول الاستماع
+  
+  "version": [],
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "tls": {},
+  "set_system_proxy": false,
+
+  ... // حقول HTTP2 / حقول QUIC
+}
+```
+
+### حقول الاستماع [#listen-fields]
+
+راجع [حقول الاستماع](/configuration/shared/listen/) للتفاصيل.
+
+### الحقول [#fields]
+
+#### version
+
+<Callout type="info" title="منذ sing-box 1.15.0" />
+
+قائمة إصدارات HTTP التي يتم تقديمها.
+
+القيم المتاحة: `1` و`2` و`3`.
+
+يُستخدم `1` و`2` افتراضيًا.
+
+يلزم TLS لـ `3`.
+
+#### tls
+
+إعدادات TLS، راجع [TLS](/configuration/shared/tls/#inbound).
+
+#### users
+
+مستخدمو HTTP.
+
+لا تلزم المصادقة إذا كان فارغًا.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+مدعوم فقط على Linux وAndroid وWindows وmacOS.
+
+</Callout>
+
+<Callout type="warn">
+
+للعمل على Android ومنصات Apple بدون صلاحيات، استخدم tun.platform.http_proxy بدلًا من ذلك.
+
+</Callout>
+
+تعيين إعدادات وكيل النظام تلقائيًا عند البدء وتنظيفها عند الإيقاف.
+
+### حقول HTTP2 [#http2-fields]
+
+<Callout type="info" title="منذ sing-box 1.15.0" />
+
+عندما يحتوي `version` على `2`.
+
+راجع [حقول HTTP2](/configuration/shared/http2/) للتفاصيل.
+
+### حقول QUIC [#quic-fields]
+
+<Callout type="info" title="منذ sing-box 1.15.0" />
+
+عندما يحتوي `version` على `3`، يتم استبدال [حقول HTTP2](#http2-fields) بحقول QUIC.
+
+راجع [حقول QUIC](/configuration/shared/quic/) للتفاصيل.

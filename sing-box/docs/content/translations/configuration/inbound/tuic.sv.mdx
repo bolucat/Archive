@@ -1,0 +1,91 @@
+---
+title: TUIC
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-in",
+  
+  ... // Listen-fält
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "059032A9-7D40-4A96-9BB1-36823D848068",
+      "password": "hello"
+    }
+  ],
+  "congestion_control": "cubic",
+  "auth_timeout": "3s",
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "tls": {},
+
+  ... // QUIC-fält
+}
+```
+
+### Listen-fält [#listen-fields]
+
+Se [Listen-fält](/configuration/shared/listen/) för mer information.
+
+### Fält [#fields]
+
+#### users
+
+TUIC-användare.
+
+#### users.uuid
+
+**Obligatoriskt**
+
+TUIC-användarens UUID.
+
+#### users.password
+
+TUIC-användarens lösenord.
+
+#### congestion_control
+
+Algoritm för QUIC-överbelastningskontroll.
+
+Något av: `cubic`, `new_reno`, `bbr`.
+
+`cubic` används som standard.
+
+#### auth_timeout
+
+Hur länge servern ska vänta på att klienten skickar autentiseringskommandot.
+
+`3s` används som standard.
+
+#### zero_rtt_handshake
+
+Aktivera 0-RTT QUIC-anslutningshandskakning på klientsidan.  
+Detta har inte stor inverkan på prestandan eftersom protokollet är helt multiplexerat.  
+
+<Callout type="warn">
+
+Det rekommenderas starkt att inaktivera detta eftersom det är sårbart för återuppspelningsattacker.
+Se [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones).
+
+</Callout>
+
+#### heartbeat
+
+Intervall för att skicka pulsslagspaket för att hålla anslutningen vid liv.
+
+`10s` används som standard.
+
+#### tls
+
+**Obligatoriskt**
+
+TLS-konfiguration, se [TLS](/configuration/shared/tls/#inbound).
+
+### QUIC-fält [#quic-fields]
+
+Se [QUIC-fält](/configuration/shared/quic/) för mer information.

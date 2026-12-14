@@ -1,0 +1,30 @@
+---
+title: Campos do QUIC
+---
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+### Estrutura
+
+```json
+{
+  "initial_packet_size": 0,
+  "disable_path_mtu_discovery": false,
+
+  ... // Campos do HTTP2
+}
+```
+
+### Campos
+
+#### initial_packet_size
+
+Tamanho inicial dos pacotes QUIC.
+
+#### disable_path_mtu_discovery
+
+Desativa a descoberta da MTU do caminho no QUIC.
+
+### Campos do HTTP2
+
+Consulte [Campos do HTTP2](/configuration/shared/http2/) para obter mais detalhes.

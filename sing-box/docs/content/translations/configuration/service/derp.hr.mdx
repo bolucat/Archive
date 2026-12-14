@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+Usluga DERP jest Tailscale DERP poslužitelj, sličan alatu [derper](https://pkg.go.dev/tailscale.com/cmd/derper).
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // Polja za osluškivanje
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### Polja za osluškivanje [#listen-fields]
+
+Pojedinosti potražite u [Polja za osluškivanje](/configuration/shared/listen/).
+
+### Polja [#fields]
+
+#### tls
+
+Konfiguracija TLS-a, pogledajte [TLS](/configuration/shared/tls/#inbound).
+
+#### config_path
+
+**Obavezno**
+
+Putanja konfiguracijske datoteke za derper.
+
+Primjer: `derper.key`
+
+#### verify_client_endpoint
+
+Oznake Tailscale krajnjih točaka za provjeru klijenata.
+
+#### verify_client_url
+
+URL za provjeru klijenata.
+
+Format objekta:
+
+```json
+{
+  "url": "",
+
+  ... // Polja HTTP klijenta
+}
+```
+
+Postavljanje vrijednosti polja na znakovni niz `__URL__` ekvivalentno je konfiguraciji:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="Od verzije sing-box 1.15.0" />
+
+Oznake dolaznih veza Tailcat za provjeru klijenata.
+
+#### verify_client_key
+
+<Callout type="info" title="Od verzije sing-box 1.15.0" />
+
+Javni ključevi Tailcat za provjeru klijenata.
+
+#### home
+
+Što se poslužuje na korijenskoj putanji. Može ostati prazno (zadano, za zadanu početnu stranicu), `blank` za praznu stranicu ili URL na koji se preusmjerava.
+
+#### mesh_with
+
+Povezivanje u mrežu (mesh) s drugim DERP poslužiteljima.
+
+Format objekta:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // Polja za povezivanje
+}
+```
+
+Polja objekta:
+
+- `server`: **Obavezno** Adresa DERP poslužitelja.
+- `server_port`: **Obavezno** Port DERP poslužitelja.
+- `host`: Prilagođeni naziv glavnog računala za DERP.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `Polja za povezivanje`: [Polja za povezivanje](/configuration/shared/dial/)
+
+#### mesh_psk
+
+Unaprijed podijeljeni ključ za DERP mesh.
+
+#### mesh_psk_file
+
+Datoteka s unaprijed podijeljenim ključem za DERP mesh.
+
+#### stun
+
+Opcije osluškivanja za STUN poslužitelj.
+
+Format objekta:
+
+```json
+{
+  "enabled": true,
+  
+  ... // Polja za osluškivanje
+}
+```
+
+Polja objekta:
+
+- `enabled`: **Obavezno** Omogućuje STUN poslužitelj.
+- `listen`: **Obavezno** Adresa osluškivanja STUN poslužitelja, zadano `::`.
+- `listen_port`: **Obavezno** Port osluškivanja STUN poslužitelja, zadano `3478`.
+- `ostala polja za osluškivanje`: [Polja za osluškivanje](/configuration/shared/listen/)
+
+Postavljanje vrijednosti `stun` na broj `__PORT__` ekvivalentno je konfiguraciji:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

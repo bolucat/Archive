@@ -1,0 +1,214 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2 என்பது QUIC அடிப்படையிலான எளிமையான, சீனாவில் உருவாக்கப்பட்ட நெறிமுறை ஆகும். பாக்கெட் இழப்பு இருந்தபோதிலும் பயனர் வரையறுத்த அலைவரிசையை அடைய முயற்சிக்கும் Brutal என்ற நெரிசல் கட்டுப்பாட்டு வழிமுறை இதன் சிறப்பம்சம் ஆகும்.
+
+<Callout type="warn">
+
+GFW அரிதாகவே UDP அடிப்படையிலான ப்ராக்ஸிகளைத் தடுத்தாலும், அத்தகைய நெறிமுறைகள் உண்மையில் TCP அடிப்படையிலான ப்ராக்ஸிகளை விட மிகவும் வெளிப்படையான பண்புகளைக் கொண்டுள்ளன.
+
+</Callout>
+
+| விவரக்குறிப்பு                                                             | செயலற்ற கண்டறிதலை எதிர்க்கும் | செயலில் உள்ள ஆய்வுகளை எதிர்க்கும் |
+|---------------------------------------------------------------------------|-----------------------------|----------------------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️                          | ✅                               |
+
+## கடவுச்சொல் உருவாக்கி [#password-generator]
+
+<PasswordGenerator />
+
+## அதிகாரப்பூர்வ Hysteria இலிருந்து வேறுபாடு [#difference-from-official-hysteria]
+
+அதிகாரப்பூர்வ நிரல் **userpass** என்ற அங்கீகார முறையை ஆதரிக்கிறது; இது அடிப்படையில் `<username>:<password>` ஆகியவற்றின் சேர்க்கையை உண்மையான கடவுச்சொல்லாகப் பயன்படுத்துகிறது, ஆனால் sing-box இந்த மாற்றுப்பெயரை வழங்கவில்லை. அதிகாரப்பூர்வ நிரலுடன் sing-box ஐப் பயன்படுத்த, அந்தச் சேர்க்கையை உண்மையான கடவுச்சொல்லாக நிரப்ப வேண்டும்.
+
+## சர்வர் எடுத்துக்காட்டு [#server-example]
+
+<Callout type="info">
+
+`up_mbps` மற்றும் `down_mbps` மதிப்புகளை உங்கள் சர்வரின் உண்மையான அலைவரிசையுடன் மாற்றவும்.
+
+</Callout>
+
+<Tabs items={["உள்ளூர் சான்றிதழுடன்", "ACME உடன்", "ACME மற்றும் Cloudflare API உடன்"]}>
+<Tab value="உள்ளூர் சான்றிதழுடன்">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME உடன்">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME மற்றும் Cloudflare API உடன்">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## கிளையன்ட் எடுத்துக்காட்டு [#client-example]
+
+<Callout type="info">
+
+`up_mbps` மற்றும் `down_mbps` மதிப்புகளை உங்கள் கிளையன்ட்டின் உண்மையான அலைவரிசையுடன் மாற்றவும்.
+
+</Callout>
+
+<Tabs items={["செல்லுபடியாகும் சான்றிதழுடன்", "சுய-கையொப்பமிட்ட சான்றிதழுடன்", "சான்றிதழ் சரிபார்ப்பைப் புறக்கணி"]}>
+<Tab value="செல்லுபடியாகும் சான்றிதழுடன்">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="சுய-கையொப்பமிட்ட சான்றிதழுடன்">
+
+<Callout type="info" title="குறிப்பு">
+
+உள்ளமைவு மற்றும் சான்றிதழை ஒரே கோப்பில் இணைக்க `sing-box merge` கட்டளையைப் பயன்படுத்தவும்.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="சான்றிதழ் சரிபார்ப்பைப் புறக்கணி">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

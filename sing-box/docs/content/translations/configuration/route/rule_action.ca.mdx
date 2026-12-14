@@ -1,0 +1,350 @@
+---
+title: Acció de regla
+---
+
+<Callout type="info" title="Canvis a sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="Canvis a sing-box 1.14.0">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="Canvis a sing-box 1.12.0">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## Accions finals [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // per defecte
+  "outbound": "",
+ 
+  ... // Camps de route-options
+}
+```
+
+`route` hereta el comportament clàssic de les regles d’encaminar la connexió cap a la sortida especificada.
+
+#### outbound
+
+**Obligatori**
+
+Etiqueta de la sortida de destinació.
+
+#### Camps de route-options [#route-options-fields]
+
+Consulta els camps de `route-options` a continuació.
+
+### bypass
+
+<Callout type="info">
+
+Només compatible amb Linux amb `auto_redirect` activat.
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // Camps de route-options
+}
+```
+
+`bypass` evita sing-box a nivell de nucli per a connexions `auto_redirect` en precoincidència.
+
+Per a connexions que no siguin `auto_redirect` i connexions ja establertes,
+si s’especifica `outbound`, el comportament és igual que `route`;
+en cas contrari, la regla s’omet.
+
+#### outbound
+
+Etiqueta de la sortida de destinació.
+
+Si no s’especifica, la regla només coincideix en [precoincidència](/configuration/shared/pre-match/)
+des d’`auto_redirect` i s’omet en altres contextos.
+
+#### Camps de route-options [#route-options-fields-1]
+
+Consulta els camps de `route-options` a continuació.
+
+### reject
+
+<Callout type="info" title="Canvis a sing-box 1.13.0">
+
+Pots rebutjar (o respondre directament) les peticions ICMP echo (ping) mitjançant l’acció `reject`.
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // per defecte
+  "no_drop": false
+}
+```
+
+`reject` rebutja les connexions.
+
+El mètode especificat s’utilitza per rebutjar connexions TUN si encara no s’ha executat l’acció `sniff`.
+
+Les connexions que no siguin TUN i les connexions ja establertes simplement es tancaran.
+
+#### method
+
+Per a connexions TCP i UDP:
+
+- `default`: Respon amb TCP RST per a connexions TCP i ICMP port unreachable per a paquets UDP.
+- `drop`: Descarta els paquets.
+
+Per a peticions ICMP echo:
+
+- `default`: Respon amb ICMP host unreachable.
+- `drop`: Descarta els paquets.
+- `reply`: Respon amb ICMP echo reply.
+
+#### no_drop
+
+Si no està activat, `method` se substitueix temporalment per `drop` després de 50 activacions en 30s.
+
+No disponible quan `method` s’estableix a `drop`.
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+`hijack-dns` segresta les peticions DNS cap al mòdul DNS de sing-box.
+
+## Accions no finals [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+`route-options` defineix opcions per a l’encaminament.
+
+#### override_address
+
+Substitueix l’adreça de destinació de la connexió.
+
+#### override_port
+
+Substitueix el port de destinació de la connexió.
+
+#### network_strategy
+
+Consulta [Camps de connexió](/configuration/shared/dial/#network_strategy) per obtenir més detalls.
+
+Només té efecte si la sortida és direct sense `outbound.bind_interface`,
+`outbound.inet4_bind_address` ni `outbound.inet6_bind_address` definits.
+
+#### fallback_delay
+
+Consulta [Camps de connexió](/configuration/shared/dial/#fallback_delay) per obtenir més detalls.
+
+#### udp_disable_domain_unmapping
+
+Si s’activa, per a peticions proxy UDP adreçades a un domini,
+s’enviarà l’adreça del paquet original a la resposta en lloc del domini mapat.
+
+Aquesta opció s’utilitza per a la compatibilitat amb clients que
+no admeten rebre paquets UDP amb adreces de domini, com ara Surge.
+
+#### udp_connect
+
+Si s’activa, intenta connectar la connexió UDP amb la destinació en lloc d’escoltar.
+
+#### udp_timeout
+
+Temps d’espera per a connexions UDP.
+
+Definir un valor superior al temps d’espera UDP de les entrades no tindrà cap efecte.
+
+Valor per defecte per a connexions amb protocol detectat:
+
+| Temps d’espera | Protocol      |
+|---------|----------------------|
+| `10s`   | `dns`, `ntp`, `stun` |
+| `30s`   | `quic`, `dtls`       |
+
+Si no es detecta cap protocol, els ports següents es reconeixeran com a protocols per defecte:
+
+| Port | Protocol |
+|------|----------|
+| 53   | `dns`    |
+| 123  | `ntp`    |
+| 443  | `quic`   |
+| 3478 | `stun`   |
+
+#### tls_fragment
+
+Fragmenta les negociacions TLS per eludir tallafocs.
+
+Aquesta funció està pensada per eludir tallafocs senzills basats en la **coincidència de paquets en text pla**
+i no s’ha d’utilitzar per eludir censura real.
+
+A causa del baix rendiment, prova primer `tls_record_fragment` i aplica-ho només als noms de servidor que se sàpiga que estan bloquejats.
+
+A Linux, plataformes d’Apple i Windows (calen privilegis d’administrador),
+el temps d’espera es pot detectar automàticament. En cas contrari, es recorre a
+esperar un temps fix especificat per `tls_fragment_fallback_delay`.
+
+A més, si el temps d’espera real és inferior a 20ms, també es recorre a un temps d’espera fix,
+perquè la destinació es considera local o darrere d’un servidor intermediari transparent.
+
+#### tls_fragment_fallback_delay
+
+El valor de reserva utilitzat quan la segmentació TLS no pot determinar automàticament el temps d’espera.
+
+Per defecte s’utilitza `500ms`.
+
+#### tls_record_fragment
+
+Fragmenta la negociació TLS en diversos registres TLS per eludir tallafocs.
+
+#### tls_spoof
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+<Callout type="info">
+
+Només compatible amb Linux, macOS i Windows, i requereix privilegis elevats.
+
+</Callout>
+
+Injecta un TLS ClientHello falsificat amb aquest SNI abans del real,
+per enganyar els dispositius intermedis de filtratge d’SNI que permeten noms d’amfitrió concrets.
+
+Consulta [`spoof`](/configuration/shared/tls/#spoof) de TLS de sortida per obtenir més detalls
+i els privilegis necessaris.
+
+#### tls_spoof_method
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Com el servidor real rebutja el segment falsificat. Consulta
+[`spoof_method`](/configuration/shared/tls/#spoof_method) de TLS de sortida per veure la taula completa
+de valors acceptats i les notes de plataforma.
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+`sniff` duu a terme la detecció de protocols a les connexions.
+
+#### sniffer
+
+Detectors activats.
+
+Tots els detectors estan activats per defecte.
+
+Els valors de protocol disponibles es troben a [Detecció de protocols](/configuration/route/sniff/).
+
+#### timeout
+
+Temps d’espera per a la detecció.
+
+Per defecte s’utilitza `300ms`.
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+`resolve` resol la destinació de la petició de domini a adreces IP.
+
+#### server
+
+Especifica l’etiqueta del servidor DNS a utilitzar en lloc de seleccionar-lo mitjançant l’encaminament DNS.
+
+#### strategy
+
+Estratègia de resolució DNS; els valors disponibles són: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Per defecte s’utilitza `dns.strategy`.
+
+#### disable_cache
+
+Desactiva l’ús i el desament a la memòria cau per a aquesta consulta.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Desactiva la memòria cau DNS optimista per a aquesta consulta.
+
+#### rewrite_ttl
+
+Reescriu el TTL a les respostes DNS.
+
+#### timeout
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Substitueix el temps d’espera de la consulta DNS per a aquesta resolució.
+
+Substitueix `dns.timeout`.
+
+#### client_subnet
+
+Afegeix per defecte un registre extra OPT `edns0-subnet` amb el prefix IP especificat a cada consulta.
+
+Si el valor és una adreça IP en lloc d’un prefix, s’hi afegeix automàticament `/32` o `/128`.
+
+Substitueix `dns.client_subnet`.

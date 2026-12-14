@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="Thay đổi trong sing-box 1.14.0">
+
+- ➕ [hop_interval_max](#hop_interval_max)
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [disable_chrome_parrot](#disable_chrome_parrot)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.11.0">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "hop_interval_max": "",
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "password": "goofy_ahh_password",
+  "network": "tcp",
+  "tls": {},
+
+  ... // Trường QUIC
+
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "disable_chrome_parrot": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  },
+
+  ... // Trường Dial
+}
+```
+
+<Callout type="info">
+
+Bạn có thể bỏ qua dấu mảng JSON `[]` khi nội dung chỉ có một mục.
+
+</Callout>
+
+<Callout type="warn" title="Khác biệt so với Hysteria2 chính thức">
+
+Hysteria2 chính thức hỗ trợ phương thức xác thực gọi là **userpass**,
+về bản chất sử dụng tổ hợp `<username>:<password>` làm mật khẩu thực tế,
+trong khi sing-box không cung cấp bí danh này.
+Nếu bạn dự định dùng sing-box với chương trình chính thức,
+xin lưu ý rằng bạn cần điền tổ hợp đó làm mật khẩu.
+
+</Callout>
+
+### Các trường [#fields]
+
+#### server
+
+**Bắt buộc**
+
+Địa chỉ máy chủ.
+
+Xung đột với `realm`.
+
+#### server_port
+
+**Bắt buộc**
+
+Cổng máy chủ.
+
+Bị bỏ qua nếu đặt `server_ports`.
+
+Xung đột với `realm`.
+
+#### server_ports
+
+Danh sách dải cổng máy chủ.
+
+Xung đột với `server_port` và `realm`.
+
+#### hop_interval
+
+Khoảng thời gian nhảy cổng.
+
+Mặc định sử dụng `30s`.
+
+#### hop_interval_max
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Khoảng thời gian nhảy cổng tối đa, dùng cho việc ngẫu nhiên hóa.
+
+Nếu được đặt, khoảng thời gian nhảy thực tế sẽ được chọn ngẫu nhiên giữa `hop_interval` và `hop_interval_max`.
+
+#### up_mbps, down_mbps
+
+Băng thông tối đa, tính bằng Mbps.
+
+Nếu để trống, thuật toán kiểm soát tắc nghẽn BBR sẽ được dùng thay cho Hysteria CC.
+
+#### obfs.type
+
+Loại bộ làm nhiễu lưu lượng QUIC, một trong `salamander` `gecko`.
+
+Tắt nếu để trống.
+
+#### obfs.password
+
+Mật khẩu bộ làm nhiễu lưu lượng QUIC.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Kích thước gói tin tối thiểu trên đường truyền tính bằng byte. Chỉ dành cho Gecko.
+
+Mặc định sử dụng `512`.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Kích thước gói tin tối đa trên đường truyền tính bằng byte. Chỉ dành cho Gecko.
+
+Mặc định sử dụng `1200`.
+
+#### password
+
+Mật khẩu xác thực.
+
+#### network
+
+Mạng được bật.
+
+Một trong `tcp` `udp`.
+
+Cả hai được bật theo mặc định.
+
+#### tls
+
+**Bắt buộc**
+
+Cấu hình TLS, xem [TLS](/configuration/shared/tls/#outbound).
+
+### Trường QUIC [#quic-fields]
+
+Xem [Trường QUIC](/configuration/shared/quic/) để biết chi tiết.
+
+#### bbr_profile
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Hồ sơ thuật toán kiểm soát tắc nghẽn BBR, một trong `conservative` `standard` `aggressive`.
+
+Mặc định sử dụng `standard`.
+
+#### brutal_debug
+
+Bật ghi nhật ký thông tin gỡ lỗi cho Hysteria Brutal CC.
+
+#### disable_chrome_parrot
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Tắt giả lập dấu vân tay QUIC của Chrome.
+
+Nếu không tắt, quá trình bắt tay QUIC của ứng dụng khách sẽ mô phỏng Chrome để lưu lượng Hysteria
+khó bị nhận diện hơn bằng dấu vân tay bắt tay.
+
+Để khớp với Chrome, ứng dụng khách sử dụng các tham số QUIC riêng của Chrome, ghi đè một số cài đặt:
+`idle_timeout` được cố định ở 30 giây, `max_concurrent_streams` và `initial_packet_size` được thay bằng
+giá trị của Chrome, và các cửa sổ nhận bắt đầu từ giá trị ban đầu của Chrome trước khi tăng dần đến mức
+tối đa đã cấu hình.
+
+<Callout type="warn">
+
+Chrome không khai báo hỗ trợ Ed25519, vì vậy máy chủ sử dụng chứng chỉ Ed25519 sẽ bắt tay thất bại.
+Hãy sử dụng chứng chỉ ECDSA hoặc RSA thay thế.
+
+</Callout>
+
+#### realm
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Kết nối đến máy chủ Hysteria2 thông qua dịch vụ điểm hẹn Hysteria Realm.
+
+Xung đột với `server`, `server_port` và `server_ports`.
+
+TLS SNI mặc định lấy phần tên máy chủ của `server_url`. Hãy đặt `tls.server_name` khớp với chứng chỉ mà máy chủ Hysteria2 cung cấp.
+
+Xem [Hysteria Realm](/configuration/service/hysteria-realm/) cho dịch vụ điểm hẹn.
+
+#### realm.server_url
+
+**Bắt buộc**
+
+URL dịch vụ điểm hẹn Realm.
+
+#### realm.token
+
+Bearer token cho realm. Phải khớp với một trong các `users[].token` được cấu hình trên realm.
+
+#### realm.realm_id
+
+**Bắt buộc**
+
+Cùng mã định danh khe mà máy chủ Hysteria2 đích đã đăng ký.
+
+#### realm.stun_servers
+
+**Bắt buộc**
+
+Danh sách máy chủ STUN (`host` hoặc `host:port`) dùng để phát hiện địa chỉ công khai của ứng dụng khách này.
+
+Tên miền được phân giải bằng [`domain_resolver`](/configuration/shared/dial/#domain_resolver) từ Trường Dial.
+
+#### realm.ip_version
+
+Giới hạn các kết nối realm (STUN, đục lỗ NAT và đường dẫn QUIC kết quả) vào một phiên bản IP duy nhất.
+
+`4` hoặc `6`. Cả hai được dùng nếu để trống.
+
+#### realm.port_mapping
+
+Duy trì ánh xạ cổng UDP trên cổng cục bộ thông qua UPnP hoặc NAT-PMP.
+
+Cải thiện độ tin cậy khi đục lỗ NAT phía sau các cổng mạng có hỗ trợ.
+
+Yêu cầu IPv4: xung đột với `"ip_version": 6`.
+
+#### realm.port_mapping.enabled
+
+Bật ánh xạ cổng.
+
+#### realm.port_mapping.timeout
+
+Thời gian chờ cho các thao tác phát hiện cổng mạng và ánh xạ.
+
+Mặc định sử dụng `10s`.
+
+#### realm.port_mapping.lifetime
+
+Thời hạn thuê của ánh xạ.
+
+Mặc định sử dụng `10m`.
+
+#### realm.http_client
+
+Ứng dụng khách HTTP dùng để giao tiếp với realm.
+
+Xem [Ứng dụng khách HTTP](/configuration/shared/http-client/) để biết chi tiết.
+
+### Trường Dial [#dial-fields]
+
+Xem [Trường Dial](/configuration/shared/dial/) để biết chi tiết.

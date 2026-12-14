@@ -1,0 +1,60 @@
+---
+title: ShadowTLS
+---
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "tls": {},
+
+  ... // Trường Dial
+}
+```
+
+### Các trường [#fields]
+
+#### server
+
+**Bắt buộc**
+
+Địa chỉ máy chủ.
+
+#### server_port
+
+**Bắt buộc**
+
+Cổng máy chủ.
+
+#### version
+
+Phiên bản giao thức ShadowTLS.
+
+| Giá trị        | Phiên bản giao thức                                                                     |
+|----------------|-----------------------------------------------------------------------------------------|
+| `1` (mặc định) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2`            | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3`            | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+Đặt mật khẩu.
+
+Chỉ khả dụng trong giao thức ShadowTLS v2/v3.
+
+#### tls
+
+**Bắt buộc**
+
+Cấu hình TLS, xem [TLS](/configuration/shared/tls/#outbound).
+
+### Trường Dial [#dial-fields]
+
+Xem [Trường Dial](/configuration/shared/dial/) để biết chi tiết.

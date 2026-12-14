@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+### โครงสร้าง
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // ฟิลด์ Dial
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+`*.local.` และโซนย้อนกลับแบบ link-local ของ IPv4/IPv6 จะถูกแปลงโดยเซิร์ฟเวอร์ [ภายในเครื่อง](/configuration/dns/server/local/) ด้วย
+
+</Callout>
+
+### ฟิลด์
+
+#### interface
+
+รายการชื่ออินเทอร์เฟซเครือข่ายที่จะส่งคำขอ mDNS
+
+เมื่อว่างเปล่า จะใช้อินเทอร์เฟซทั้งหมดที่ทำงานอยู่ รองรับมัลติแคสต์ และไม่ใช่ลูปแบ็ก
+
+### ฟิลด์ Dial
+
+ดูรายละเอียดที่ [ฟิลด์ Dial](/configuration/shared/dial/)

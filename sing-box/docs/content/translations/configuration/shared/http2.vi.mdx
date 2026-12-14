@@ -1,0 +1,43 @@
+---
+title: Trường HTTP2
+---
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### Các trường [#fields]
+
+#### idle_timeout
+
+Thời gian chờ kết nối nhàn rỗi, theo định dạng Duration của golang.
+
+#### keep_alive_period
+
+Chu kỳ keep alive, theo định dạng Duration của golang.
+
+#### stream_receive_window
+
+Kích thước cửa sổ nhận kiểm soát luồng ở mức luồng HTTP2.
+
+Chấp nhận định dạng dung lượng bộ nhớ, ví dụ: `"64 MB"`.
+
+#### connection_receive_window
+
+Kích thước cửa sổ nhận kiểm soát luồng ở mức kết nối HTTP2.
+
+Chấp nhận định dạng dung lượng bộ nhớ, ví dụ: `"64 MB"`.
+
+#### max_concurrent_streams
+
+Số luồng đồng thời tối đa trên mỗi kết nối.

@@ -1,0 +1,36 @@
+---
+title: Unshare
+---
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Sukurti naują tinklo vardų sritį be root privilegijų.
+
+<Callout type="info">
+
+Veikimui be root teisių reikia, kad branduolys leistų kurti neprivilegijuotas naudotojų vardų sritis.
+
+</Callout>
+
+### Struktūra [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "unshare",
+      "tag": "",
+      "pid_file": ""
+    }
+  ]
+}
+```
+
+### Laukai [#fields]
+
+#### pid_file
+
+Jei nustatyta, vardų sritį atvirą laikančio proceso PID įrašomas šiuo keliu.
+
+Į vardų sritį galima patekti su `nsenter -t <pid> -n`, kai sing-box veikia su root teisėmis,
+arba su `nsenter -t <pid> -U --preserve-credentials -n` kitu atveju.

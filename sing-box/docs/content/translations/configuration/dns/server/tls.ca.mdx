@@ -1,0 +1,56 @@
+---
+title: DNS sobre TLS (DoT)
+---
+
+### Estructura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 853,
+        
+        "tls": {},
+        
+        // Camps de connexió
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Diferència amb el servidor TLS antic">
+
+* El servidor antic utilitza la sortida per defecte tret que s’especifiqui `detour`; el nou utilitza un marcador igual que una sortida, cosa que equival a utilitzar per defecte una sortida direct buida.
+* El servidor antic utilitza `address_resolver` i `address_strategy` per resoldre el nom de domini del servidor; el nou utilitza en el seu lloc `domain_resolver` i `domain_strategy` als [Camps de connexió](/configuration/shared/dial/).
+
+</Callout>
+
+### Camps [#fields]
+
+#### server
+
+**Obligatori**
+
+L’adreça del servidor DNS.
+
+Si s’utilitza un nom de domini, també cal definir `domain_resolver` per resoldre l’adreça IP.
+
+#### server_port
+
+El port del servidor DNS.
+
+Per defecte s’utilitza `853`.
+
+#### tls
+
+Configuració TLS; consulta [TLS](/configuration/shared/tls/#outbound).
+
+### Camps de connexió [#dial-fields]
+
+Consulta [Camps de connexió](/configuration/shared/dial/) per obtenir més detalls.

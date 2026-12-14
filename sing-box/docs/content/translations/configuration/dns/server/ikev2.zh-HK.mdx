@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="自 sing-box 1.15.0 起" />
+
+### 結構
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### 欄位
+
+#### endpoint
+
+**必填**
+
+[IKEv2 用戶端端點](/configuration/endpoint/ikev2-client/)的標籤。
+
+每個用戶端端點只可由一個 IKEv2 DNS 伺服器使用。
+
+DNS 查詢會透過此端點，傳送至 IKEv2 伺服器推送的 DNS 伺服器。推送的分割 DNS 域名（[RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)）下的查詢一律使用這些伺服器。
+
+推送的 DNS 設定不會安裝到作業系統中。
+
+#### accept_default_resolvers
+
+未有推送分割 DNS 域名時，將推送的 DNS 伺服器用作預設解析器。
+
+否則，推送的分割 DNS 域名以外的查詢會傳回 `NXDOMAIN`。
+
+#### accept_search_domain
+
+啟用後，推送的分割 DNS 域名亦會用作搜尋域名：單標籤查詢（例如 `intranet`）會逐一配合每個域名重試，直至其中一個解析成功。
+
+如所有展開都傳回 `NXDOMAIN`，原始的單標籤查詢會按一般的預設解析器行為處理。
+
+### 範例
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

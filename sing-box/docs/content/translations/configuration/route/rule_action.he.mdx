@@ -1,0 +1,350 @@
+---
+title: פעולת כלל
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.14.0">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.12.0">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## פעולות סופיות [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // ברירת מחדל
+  "outbound": "",
+ 
+  ... // שדות route-options
+}
+```
+
+‏`route` יורש את ההתנהגות הקלאסית של הכללים: ניתוב החיבור ל-Outbound שצוין.
+
+#### outbound
+
+**חובה**
+
+ה-tag של ה-Outbound היעד.
+
+#### שדות route-options [#route-options-fields]
+
+ראו את שדות `route-options` בהמשך.
+
+### bypass
+
+<Callout type="info">
+
+נתמך רק ב-Linux כאשר `auto_redirect` מופעל.
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // שדות route-options
+}
+```
+
+‏`bypass` עוקף את sing-box ברמת הליבה עבור חיבורי auto redirect בשלב ה-pre-match.
+
+עבור חיבורים שאינם auto redirect וחיבורים שכבר נוצרו,
+אם צוין `outbound`, ההתנהגות זהה ל-`route`;
+אחרת, המערכת תדלג על הכלל.
+
+#### outbound
+
+ה-tag של ה-Outbound היעד.
+
+אם לא צוין, הכלל מותאם רק ב-[pre-match](/configuration/shared/pre-match/)
+של auto redirect, וידולג בהקשרים אחרים.
+
+#### שדות route-options [#route-options-fields-1]
+
+ראו את שדות `route-options` בהמשך.
+
+### reject
+
+<Callout type="info" title="שינויים ב-sing-box 1.13.0">
+
+ניתן לדחות בקשות ICMP echo ‏(ping) (או להשיב להן ישירות) באמצעות הפעולה `reject`.
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // ברירת מחדל
+  "no_drop": false
+}
+```
+
+‏`reject` דוחה חיבורים
+
+השיטה שצוינה משמשת לדחיית חיבורי tun אם פעולת `sniff` טרם בוצעה.
+
+חיבורים שאינם tun וחיבורים שכבר נוצרו פשוט ייסגרו.
+
+#### method
+
+עבור חיבורי TCP ו-UDP:
+
+- `default`: מענה ב-TCP RST עבור חיבורי TCP, וב-ICMP port unreachable עבור מנות UDP.
+- `drop`: השלכת המנות.
+
+עבור בקשות ICMP echo:
+
+- `default`: מענה ב-ICMP host unreachable.
+- `drop`: השלכת המנות.
+- `reply`: מענה ב-ICMP echo reply.
+
+#### no_drop
+
+אם האפשרות אינה מופעלת, `method` יוחלף זמנית ל-`drop` לאחר 50 הפעלות בתוך 30 שניות.
+
+לא זמין כאשר `method` מוגדר ל-drop.
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+‏`hijack-dns` חוטף בקשות DNS ומעביר אותן למודול ה-DNS של sing-box.
+
+## פעולות שאינן סופיות [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+‏`route-options` מגדיר אפשרויות לניתוב.
+
+#### override_address
+
+דריסת כתובת היעד של החיבור.
+
+#### override_port
+
+דריסת פורט היעד של החיבור.
+
+#### network_strategy
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/#network_strategy).
+
+חל רק אם ה-Outbound הוא direct ולא הוגדרו `outbound.bind_interface`,
+‏`outbound.inet4_bind_address` ו-`outbound.inet6_bind_address`.
+
+#### fallback_delay
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/#fallback_delay).
+
+#### udp_disable_domain_unmapping
+
+כאשר האפשרות מופעלת, עבור בקשות Proxy של UDP המיועדות לדומיין,
+כתובת המנה המקורית תישלח בתגובה במקום הדומיין הממופה.
+
+אפשרות זו משמשת לתאימות עם לקוחות
+שאינם תומכים בקבלת מנות UDP עם כתובות דומיין, כגון Surge.
+
+#### udp_connect
+
+כאשר האפשרות מופעלת, המערכת מנסה לבצע connect לחיבור ה-UDP אל היעד במקום listen.
+
+#### udp_timeout
+
+זמן קצוב לחיבורי UDP.
+
+הגדרת ערך גדול יותר מהזמן הקצוב של UDP ב-Inbounds לא תשפיע.
+
+ערך ברירת המחדל לחיבורים שהפרוטוקול שלהם זוהה:
+
+| זמן קצוב | פרוטוקול            |
+|---------|----------------------|
+| `10s`   | `dns`, `ntp`, `stun` |
+| `30s`   | `quic`, `dtls`       |
+
+אם לא זוהה פרוטוקול, הפורטים הבאים יזוהו כברירת מחדל כפרוטוקולים הבאים:
+
+| פורט | פרוטוקול |
+|------|----------|
+| 53   | `dns`    |
+| 123  | `ntp`    |
+| 443  | `quic`   |
+| 3478 | `stun`   |
+
+#### tls_fragment
+
+פיצול לחיצות היד של TLS כדי לעקוף חומות אש.
+
+תכונה זו נועדה לעקוף חומות אש פשוטות המבוססות על **התאמת מנות בטקסט גלוי**,
+ואין להשתמש בה לעקיפת צנזורה אמיתית.
+
+בשל ביצועים ירודים, כדאי לנסות קודם את `tls_record_fragment`, ולהחיל רק על שמות שרתים שידוע שהם חסומים.
+
+ב-Linux, בפלטפורמות Apple וב-Windows (נדרשות הרשאות מנהל),
+ניתן לזהות את זמן ההמתנה אוטומטית. אחרת, המערכת תחזור
+להמתנה לפרק זמן קבוע שצוין ב-`tls_fragment_fallback_delay`.
+
+בנוסף, אם זמן ההמתנה בפועל קצר מ-20ms, המערכת תחזור גם כן להמתנה לפרק זמן קבוע,
+מכיוון שהיעד נחשב מקומי או נמצא מאחורי Proxy שקוף.
+
+#### tls_fragment_fallback_delay
+
+ערך הגיבוי שמשמש כאשר פיצול TLS אינו יכול לקבוע אוטומטית את זמן ההמתנה.
+
+כברירת מחדל נעשה שימוש ב-`500ms`.
+
+#### tls_record_fragment
+
+פיצול לחיצת היד של TLS לכמה רשומות TLS כדי לעקוף חומות אש.
+
+#### tls_spoof
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+<Callout type="info">
+
+נתמך רק ב-Linux, ב-macOS וב-Windows, ודורש הרשאות מוגברות.
+
+</Callout>
+
+הזרקת ClientHello מזויף של TLS הנושא SNI זה לפני ה-ClientHello האמיתי,
+כדי להטעות רכיבי ביניים המסננים SNI ומתירים שמות מארחים מסוימים.
+
+לפרטים ולהרשאות הנדרשות ראו [`spoof`](/configuration/shared/tls/#spoof)
+ב-TLS של Outbound.
+
+#### tls_spoof_method
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+האופן שבו השרת האמיתי דוחה את המקטע המזויף. לטבלה המלאה
+של הערכים המותרים ולהערות לפי פלטפורמה ראו [`spoof_method`](/configuration/shared/tls/#spoof_method)
+ב-TLS של Outbound.
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+‏`sniff` מבצע זיהוי פרוטוקול על החיבורים.
+
+#### sniffer
+
+מזהי הפרוטוקולים המופעלים.
+
+כל מזהי הפרוטוקולים מופעלים כברירת מחדל.
+
+את ערכי הפרוטוקולים הזמינים ניתן למצוא ב-[זיהוי פרוטוקול](/configuration/route/sniff/)
+
+#### timeout
+
+זמן קצוב לזיהוי.
+
+כברירת מחדל נעשה שימוש ב-`300ms`.
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+‏`resolve` מתרגם את יעד הבקשה מדומיין לכתובות IP.
+
+#### server
+
+ציון ה-tag של שרת ה-DNS שבו יש להשתמש, במקום בחירה באמצעות ניתוב DNS.
+
+#### strategy
+
+אסטרטגיית תרגום DNS; הערכים הזמינים: `prefer_ipv4`, ‏`prefer_ipv6`, ‏`ipv4_only`, ‏`ipv6_only`.
+
+כברירת מחדל נעשה שימוש ב-`dns.strategy`.
+
+#### disable_cache
+
+השבתת המטמון ושמירת המטמון בשאילתה זו.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+השבתת מטמון DNS אופטימי בשאילתה זו.
+
+#### rewrite_ttl
+
+שכתוב ה-TTL בתגובות DNS.
+
+#### timeout
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+דריסת הזמן הקצוב של שאילתת ה-DNS עבור חיפוש זה.
+
+דורס את `dns.timeout`.
+
+#### client_subnet
+
+הוספת רשומת OPT נוספת מסוג `edns0-subnet` עם קידומת ה-IP שצוינה לכל שאילתה כברירת מחדל.
+
+אם הערך הוא כתובת IP במקום קידומת, יתווסף אוטומטית `/32` או `/128`.
+
+דורס את `dns.client_subnet`.

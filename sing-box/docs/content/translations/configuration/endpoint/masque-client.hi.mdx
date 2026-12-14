@@ -1,0 +1,176 @@
+---
+title: MASQUE क्लाइंट
+---
+
+<Callout type="info" title="sing-box 1.15.0 से" />
+
+`masque-client` एंडपॉइंट HTTP पर IP प्रॉक्सी का क्लाइंट है ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP)।
+
+## संरचना [#structure]
+
+```json
+{
+  "type": "masque-client",
+  "tag": "masque-client",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "",
+  "password": "",
+  "protocol": "connect-ip",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "http2_connect_mode": "extended",
+  "capsule_include_context_id": true,
+  "tls": {},
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+  "on_demand": false,
+
+  ... // HTTP2 फ़ील्ड / QUIC फ़ील्ड
+  ... // UDP NAT फ़ील्ड
+  ... // डायल फ़ील्ड
+}
+```
+
+<Callout type="info">
+
+अगर सिर्फ़ एक आइटम है, तो आप JSON ऐरे के कोष्ठक `[]` छोड़ सकते हैं।
+
+</Callout>
+
+## फ़ील्ड [#fields]
+
+### server
+
+**ज़रूरी**
+
+सर्वर का एड्रेस।
+
+### server_port
+
+**ज़रूरी**
+
+सर्वर का पोर्ट।
+
+### username
+
+Basic प्रमाणीकरण यूज़रनेम।
+
+### password
+
+Basic प्रमाणीकरण पासवर्ड।
+
+### protocol
+
+HTTP/1.1 `Upgrade` हेडर या HTTP/2 और HTTP/3 Extended CONNECT `:protocol` स्यूडो-हेडर में भेजा गया प्रोटोकॉल टोकन।
+
+डिफ़ॉल्ट रूप से `connect-ip`।
+
+### path
+
+IP प्रॉक्सिंग रिसोर्स का URI टेम्पलेट पाथ, जिसमें `target` और `ipproto` वेरिएबल हो सकते हैं।
+
+डिफ़ॉल्ट रूप से `/.well-known/masque/ip/{target}/{ipproto}/` इस्तेमाल होता है।
+
+### headers
+
+HTTP रिक्वेस्ट के अतिरिक्त हेडर।
+
+### version
+
+HTTP वर्शन।
+
+उपलब्ध मान : `1`, `2`, `3`।
+
+डिफ़ॉल्ट रूप से `3` इस्तेमाल होता है।
+
+`2` होने पर, [QUIC फ़ील्ड](#quic-fields) की जगह [HTTP2 फ़ील्ड](#http2-fields) आ जाते हैं।
+
+### disable_version_fallback
+
+निचले HTTP वर्शन पर ऑटोमैटिक फ़ॉलबैक बंद करें।
+
+### http2_connect_mode
+
+HTTP/2 के लिए CONNECT रिक्वेस्ट फ़ॉर्मैट चुनता है, जिसमें HTTP/3 से फ़ॉलबैक भी शामिल है।
+
+- `extended` (डिफ़ॉल्ट) [protocol](#protocol) और [path](#path) के साथ Extended CONNECT इस्तेमाल करता है।
+- `plain` होस्ट और पोर्ट को सामान्य CONNECT रिक्वेस्ट भेजता है। यह `:protocol`, `:scheme` और `:path` छोड़ देता है और `Capsule-Protocol` हेडर नहीं जोड़ता।
+  सर्वर के लिए ज़रूरी किसी भी हेडर के लिए [headers](#headers) इस्तेमाल करें।
+
+### capsule_include_context_id
+
+DATAGRAM कैप्सूल में हर IP पैकेट से पहले Context ID 0 शामिल करें। डिफ़ॉल्ट रूप से चालू।
+
+उन सर्वरों के लिए यह विकल्प बंद करें जो DATAGRAM कैप्सूल में रॉ IP पैकेट भेजते और प्राप्त करते हैं।
+नेटिव HTTP/3 डेटाग्राम में हमेशा Context ID शामिल होता है।
+
+### tls
+
+TLS कॉन्फ़िगरेशन, [TLS](/configuration/shared/tls/#outbound) देखें।
+
+HTTP/3 के लिए ज़रूरी।
+
+### address
+
+CIDR नोटेशन में स्टैटिक लोकल टनल एड्रेस, उदाहरण के लिए `192.0.2.2/32` और `2001:db8::2/128`।
+
+खाली होने पर, क्लाइंट सर्वर से एड्रेस का अनुरोध करता है।
+कॉन्फ़िगर होने पर, क्लाइंट हर कनेक्शन पर यही एड्रेस इस्तेमाल करता है और सर्वर से मिले एड्रेस असाइनमेंट को अनदेखा करता है।
+क्लाइंट [advertise_routes](#advertise_routes) के अलावा इन प्रीफ़िक्स के लिए आने वाले पैकेट भी स्वीकार करता है।
+
+### advertise_routes
+
+सर्वर को विज्ञापित करने के लिए IP प्रीफ़िक्स की सूची।
+
+सर्वर इन प्रीफ़िक्स का ट्रैफ़िक इस एंडपॉइंट में रूट करेगा, जहाँ इसे इनबाउंड ट्रैफ़िक के रूप में संभाला जाता है।
+
+### system
+
+सिस्टम इंटरफ़ेस इस्तेमाल करें।
+
+विशेषाधिकार आवश्यक है और मौजूदा सिस्टम इंटरफ़ेस के साथ टकराव नहीं हो सकता।
+
+बंद होने पर, sing-box आंतरिक नेटवर्क स्टैक इस्तेमाल करता है।
+
+### name
+
+सिस्टम इंटरफ़ेस के लिए कस्टम इंटरफ़ेस नाम।
+
+डिफ़ॉल्ट रूप से अपने आप बना `masque` इंटरफ़ेस नाम इस्तेमाल होता है।
+
+### mtu
+
+टनल MTU।
+
+डिफ़ॉल्ट रूप से `1280` इस्तेमाल होगा।
+
+### on_demand
+
+आवश्यक होने पर एंडपॉइंट को डिस्कनेक्ट करने की अनुमति दें।
+
+## HTTP2 फ़ील्ड [#http2-fields]
+
+जब `version` `2` हो।
+
+विवरण के लिए [HTTP2 फ़ील्ड](/configuration/shared/http2/) देखें।
+
+## QUIC फ़ील्ड [#quic-fields]
+
+जब `version` `3` (डिफ़ॉल्ट) हो।
+
+विवरण के लिए [QUIC फ़ील्ड](/configuration/shared/quic/) देखें।
+
+## UDP NAT फ़ील्ड [#udp-nat-fields]
+
+विवरण के लिए [UDP NAT फ़ील्ड](/configuration/shared/udp-nat/) देखें।
+
+## डायल फ़ील्ड [#dial-fields]
+
+विवरण के लिए [डायल फ़ील्ड](/configuration/shared/dial/) देखें।

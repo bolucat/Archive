@@ -1,0 +1,230 @@
+---
+title: Manager de pachete
+---
+
+## Instalare din depozit [#repository-installation]
+
+Pentru a primi actualizări prin managerul de pachete, utilizați depozitul oficial APT sau DNF.
+Comenzile de mai jos instalează versiunea stabilă. Pentru a urmări o altă ramură, înlocuiți `sing-box` din ultima comandă de instalare cu numele pachetului corespunzător.
+
+| Pachet | Versiuni |
+|---------|----------|
+| `sing-box` | Versiuni stabile din ramura `stable` |
+| `sing-box-testing` | Versiuni de dezvoltare din ramura `testing`, inclusiv versiunile alfa, beta și cele candidate la lansare |
+| `sing-box-beta` | Versiuni preliminare din ramura `stable` |
+| `sing-box-oldstable` | Versiuni din ramura stabilă anterioară (`oldstable`), dacă sunt disponibile |
+
+<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tab value="Debian / APT">
+
+Dacă din sistem lipsește `systemd-sysusers`, instalați pachetul `systemd-standalone-sysusers` înainte de a instala sing-box 1.14.
+
+```bash
+sudo apt-get update &&
+sudo apt-get install ca-certificates curl &&
+sudo install -d -m 0755 /etc/apt/keyrings &&
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &&
+sudo apt-get install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 5">
+
+```bash
+sudo dnf install dnf5-plugins &&
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 4">
+
+```bash
+sudo dnf install dnf-plugins-core &&
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+Păstrați instalat doar unul dintre aceste pachete. Pentru a trece de la `sing-box-beta` la ramura de dezvoltare, creați o copie de siguranță a directorului `/etc/sing-box/` și executați comanda corespunzătoare sistemului dvs.
+
+- APT – `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
+- DNF – `sudo dnf swap sing-box-beta sing-box-testing`
+
+Dacă utilizați APT, evitați comanda `purge` și păstrați fișierul de configurare existent dacă vi se solicită să alegeți.
+După trecerea la noul pachet, verificați fișierul `/etc/sing-box/config.json`. Dacă serviciul era în execuție, reporniți-l cu `sudo systemctl restart sing-box`.
+
+</Callout>
+
+## Instalare manuală [#manual-installation]
+
+[Scriptul de instalare][installer] descarcă un pachet de pe [GitHub Releases][releases] și îl instalează fără a adăuga un depozit.
+Scriptul este compatibil cu distribuțiile bazate pe Debian sau care utilizează pachete RPM, precum și cu Arch Linux, Alpine Linux și OpenWrt (`opkg` sau `apk`).
+Dacă `sudo` nu este disponibil, executați scriptul ca utilizator root.
+
+Pentru a instala cea mai recentă versiune stabilă, executați comanda de mai jos.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh
+```
+
+Opțiunea `--beta` selectează prima intrare din lista de versiuni de pe GitHub. Aceasta poate fi o versiune stabilă sau preliminară din orice ramură.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+```
+
+Pentru a instala o anumită versiune, specificați numărul acesteia fără litera `v` de la început. Înlocuiți `1.14.9` cu versiunea dorită.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+```
+
+## Instalare gestionată [#managed-installation]
+
+<Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
+<Tab value="Linux">
+
+| Manager de pachete | Platformă | Comandă | Versiune |
+|-----------------|----------|---------|---------|
+| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
+| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
+| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+
+</Tab>
+<Tab value="macOS">
+
+| Manager de pachete | Comandă | Versiune |
+|-----------------|---------|---------|
+| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+
+</Tab>
+<Tab value="Windows">
+
+| Manager de pachete | Comandă | Versiune |
+|-----------------|---------|---------|
+| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
+| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
+| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+
+</Tab>
+<Tab value="Android">
+
+| Manager de pachete | Comandă | Versiune |
+|-----------------|---------|---------|
+| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+
+</Tab>
+<Tab value="FreeBSD">
+
+| Manager de pachete | Comandă | Versiune |
+|-----------------|---------|---------|
+| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+
+</Tab>
+</Tabs>
+
+## Surse problematice [#problematic-sources]
+
+Executați `sing-box version` pentru a verifica versiunea instalată, versiunea instrumentelor Go și etichetele de compilare.
+Raportați problemele de împachetare responsabililor pachetului respectiv.
+
+| Sursă | Diferențe față de versiunile oficiale |
+|--------|------------------------------------|
+| [Alpine Linux][alpine] | Lipsește suportul pentru ieșirea NaiveProxy și pentru funcțiile CCM și OCM. |
+| [Termux][termux] | Lipsește, printre altele, suportul pentru ACME și Tailscale. |
+| [Colecția de porturi FreeBSD][ports] | În mod implicit, sunt activate doar etichetele `with_quic` și `with_utls`. |
+| [Chocolatey][choco] | Pachetul poate fi mai vechi decât cea mai recentă versiune stabilă. |
+
+Responsabilii de pachete ar trebui să utilizeze cea mai recentă versiune stabilă, o versiune de Go acceptată, fișierul `release/DEFAULT_BUILD_TAGS*` corespunzător și fișierul `release/LDFLAGS`.
+Modificarea etichetelor de compilare poate dezactiva unele funcții sau reduce performanța. Consultați [Compilare din codul sursă](/installation/build-from-source/).
+
+## Gestionarea serviciului [#service-management]
+
+Pachetele oficiale pentru Linux includ un exemplu de configurare în fișierul `/etc/sing-box/config.json`.
+Înainte de a porni serviciul, înlocuiți exemplul cu propria configurație.
+
+<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
+<Tab value="systemd">
+
+Serviciul [systemd][systemd] implicit încarcă toate fișierele cu extensia `.json` din directorul `/etc/sing-box/`.
+Pentru a rula instanțe separate, utilizați șablonul de unitate. De exemplu, `sing-box@home` încarcă doar fișierul `/etc/sing-box/home.json`.
+
+| Operație | Comandă |
+|-----------|---------|
+| Verificarea configurației | `sudo sing-box check -C /etc/sing-box` |
+| Activarea pornirii automate | `sudo systemctl enable sing-box` |
+| Dezactivarea pornirii automate | `sudo systemctl disable sing-box` |
+| Pornire | `sudo systemctl start sing-box` |
+| Oprire | `sudo systemctl stop sing-box` |
+| Reîncărcarea configurației | `sudo systemctl reload sing-box` |
+| Repornire | `sudo systemctl restart sing-box` |
+| Stare | `sudo systemctl status sing-box` |
+| Afișarea jurnalelor | `sudo journalctl -u sing-box --output cat -e` |
+| Urmărirea jurnalelor | `sudo journalctl -u sing-box --output cat -f` |
+
+</Tab>
+<Tab value="OpenRC">
+
+În Alpine Linux, [OpenRC][openrc] încarcă implicit configurația din directorul `/etc/sing-box/`.
+Pentru a utiliza un alt fișier sau director, setați variabila `SINGBOX_CONFIG` în fișierul `/etc/conf.d/sing-box`.
+
+| Operație | Comandă |
+|-----------|---------|
+| Verificarea configurației | `rc-service sing-box checkconfig` |
+| Activarea pornirii automate | `rc-update add sing-box default` |
+| Dezactivarea pornirii automate | `rc-update del sing-box default` |
+| Pornire | `rc-service sing-box start` |
+| Oprire | `rc-service sing-box stop` |
+| Reîncărcarea configurației | `rc-service sing-box reload` |
+| Repornire | `rc-service sing-box restart` |
+
+</Tab>
+<Tab value="OpenWrt">
+
+În [OpenWrt][openwrt-procd], setările din `/etc/config/sing-box` controlează serviciul.
+Opțiunea `enabled` trebuie să aibă valoarea `1`. Valoarea implicită a opțiunii `conffile` este `/etc/sing-box/config.json`.
+
+| Operație | Comandă |
+|-----------|---------|
+| Activarea pornirii automate | `/etc/init.d/sing-box enable` |
+| Dezactivarea pornirii automate | `/etc/init.d/sing-box disable` |
+| Pornire | `/etc/init.d/sing-box start` |
+| Oprire | `/etc/init.d/sing-box stop` |
+| Repornire | `/etc/init.d/sing-box restart` |
+| Afișarea jurnalelor | `logread -e sing-box` |
+| Urmărirea jurnalelor | `logread -f -e sing-box` |
+
+</Tab>
+</Tabs>
+
+[installer]: https://sing-box.app/install.sh
+[releases]: https://github.com/SagerNet/sing-box/releases
+[alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+[arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+[nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+[brew]: https://formulae.brew.sh/formula/sing-box
+[choco]: https://community.chocolatey.org/packages/sing-box
+[scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+[winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+[termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
+[ports]: https://www.freshports.org/net/sing-box/
+[aosc]: https://packages.aosc.io/packages/sing-box
+[systemd]: https://systemd.io/
+[openrc]: https://github.com/OpenRC/openrc
+[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

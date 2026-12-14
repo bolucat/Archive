@@ -1,0 +1,103 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Tjenesten sing-box API er en gRPC-server til overvågning og styring af den kørende sing-box-instans.
+
+Den kan tilgås fra de [grafiske sing-box-klienter](/clients/) til iOS, macOS og
+Android (via funktionen Fjernbetjening) eller
+[sing-box dashboard](https://github.com/SagerNet/sing-box-dashboard).
+
+Serveren accepterer også [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md)-anmodninger.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // Listen-felter
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // eller {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### Listen-felter [#listen-fields]
+
+Se [Listen-felter](/configuration/shared/listen/) for detaljer.
+
+### Felter [#fields]
+
+#### secret
+
+Hemmelighed til API’et.
+
+Klienter godkender med standardheaderen `authorization: Bearer <secret>` i gRPC-metadata.
+
+Hvis feltet er tomt, er godkendelse deaktiveret.
+
+#### access_control_allow_origin
+
+Tilladte CORS-oprindelser; `*` bruges, hvis feltet er tomt.
+
+#### access_control_allow_private_network
+
+Tillad adgang fra privat netværk.
+
+#### dashboard
+
+Web-dashboard, der downloades og leveres via API-lytteren på `/dashboard/`; andre
+browseranmodninger omdirigeres dertil.
+
+<Callout type="info">
+
+Objektet kan erstattes af en boolesk værdi (svarer til `{ "enabled": <bool> }`)
+eller en strengsti (svarer til `{ "enabled": true, "path": "<string>" }`).
+
+</Callout>
+
+##### enabled
+
+Aktiver dashboardet.
+
+##### path
+
+Mappe, hvor dashboardets filer gemmes.
+
+`dashboard` i arbejdsmappen bruges som standard.
+
+Hvis mappen indeholder filer, som ikke er downloadet af sing-box, leveres de uændret.
+
+##### download_url
+
+Download-URL til dashboard-arkivet (zip).
+
+`https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip` bruges som standard.
+
+##### http_client
+
+HTTP-klient, der bruges til at downloade dashboardet.
+
+Se [HTTP-klientfelter](/configuration/shared/http-client/) for detaljer.
+
+##### update_interval
+
+Opdateringsinterval for dashboardet.
+
+`1d` bruges som standard.
+
+#### tls
+
+TLS-konfiguration, se [TLS](/configuration/shared/tls/#inbound).

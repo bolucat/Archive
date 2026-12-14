@@ -1,0 +1,124 @@
+---
+title: TUIC
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "2DD61D93-75D8-4DA4-AC0E-6AECE7EAC365",
+  "password": "hello",
+  "congestion_control": "cubic",
+  "udp_relay_mode": "native",
+  "udp_over_stream": false,
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "network": "tcp",
+  "tls": {},
+
+  ... // Pola QUIC
+
+  ... // Pola wybierania
+}
+```
+
+### Pola [#fields]
+
+#### server
+
+**Wymagane**
+
+Adres serwera.
+
+#### server_port
+
+**Wymagane**
+
+Port serwera.
+
+#### uuid
+
+**Wymagane**
+
+UUID użytkownika TUIC
+
+#### password
+
+Hasło użytkownika TUIC
+
+#### congestion_control
+
+Algorytm kontroli przeciążenia QUIC
+
+Jeden z: `cubic`, `new_reno`, `bbr`
+
+Domyślnie używany jest `cubic`.
+
+#### udp_relay_mode
+
+Tryb przekazywania pakietów UDP
+
+| Tryb | Opis |
+|:-------|:-------------------------------------------------------------------------|
+| native | natywne cechy UDP |
+| quic   | bezstratne przekazywanie UDP przez strumienie QUIC, wprowadza dodatkowy narzut |
+
+Domyślnie używany jest `native`.
+
+Koliduje z `udp_over_stream`.
+
+#### udp_over_stream
+
+To port [protokołu UDP over TCP](/configuration/shared/udp-over-tcp/) dla TUIC, zaprojektowany, aby zapewnić tryb przekazywania UDP
+oparty na strumieniach QUIC, którego TUIC nie oferuje. Ponieważ jest to protokół dodatkowy, jako serwera musisz użyć sing-box lub
+innego programu zgodnego z tym protokołem.
+
+Ten tryb nie daje żadnych korzyści w typowym scenariuszu proxy UDP i powinien być stosowany wyłącznie do przekazywania strumieniowego ruchu UDP
+(w zasadzie strumieni QUIC).
+
+Koliduje z `udp_relay_mode`.
+
+#### zero_rtt_handshake
+
+Włącza uzgadnianie połączenia QUIC 0-RTT po stronie klienta  
+Nie wpływa to znacząco na wydajność, ponieważ protokół jest w pełni multipleksowany  
+
+<Callout type="warn">
+
+Zdecydowanie zaleca się wyłączenie tej opcji, ponieważ jest podatna na ataki powtórzeniowe.
+Zobacz [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones)
+
+</Callout>
+
+#### heartbeat
+
+Interwał wysyłania pakietów heartbeat utrzymujących połączenie
+
+Domyślnie używane jest `10s`.
+
+#### network
+
+Włączona sieć
+
+Jedno z `tcp` `udp`.
+
+Domyślnie włączone są oba.
+
+#### tls
+
+**Wymagane**
+
+Konfiguracja TLS, zobacz [TLS](/configuration/shared/tls/#outbound).
+
+### Pola QUIC [#quic-fields]
+
+Szczegóły w sekcji [Pola QUIC](/configuration/shared/quic/).
+
+### Pola wybierania [#dial-fields]
+
+Szczegóły w sekcji [Pola wybierania](/configuration/shared/dial/).

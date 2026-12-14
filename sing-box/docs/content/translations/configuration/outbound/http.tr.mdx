@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+`http` giden bağlantısı bir HTTP CONNECT proxy istemcisidir.
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // HTTP2 alanları / QUIC alanları
+  ... // Dial alanları
+}
+```
+
+### Alanlar [#fields]
+
+#### server
+
+**Zorunlu**
+
+Sunucu adresi.
+
+#### server_port
+
+**Zorunlu**
+
+Sunucu bağlantı noktası.
+
+#### username
+
+Temel yetkilendirme kullanıcı adı.
+
+#### password
+
+Temel yetkilendirme parolası.
+
+#### path
+
+HTTP isteğinin yolu.
+
+#### headers
+
+HTTP isteğinin ek üstbilgileri.
+
+#### version
+
+<Callout type="info" title="sing-box 1.15.0 sürümünden itibaren" />
+
+HTTP sürümü.
+
+Kullanılabilir değerler: `1`, `2`, `3`.
+
+Varsayılan olarak `2` kullanılır; `path` veya `Host` üstbilgisi ayarlanmışsa `1` kullanılır.
+
+`path` ve `Host` üstbilgisi yalnızca `1` için kullanılabilir.
+
+`3` olduğunda [HTTP2 alanları](#http2-fields) yerine [QUIC alanları](#quic-fields) kullanılır.
+
+#### disable_version_fallback
+
+<Callout type="info" title="sing-box 1.15.0 sürümünden itibaren" />
+
+Daha düşük HTTP sürümüne otomatik geri dönüşü devre dışı bırakır.
+
+#### tls
+
+TLS yapılandırması; [TLS](/configuration/shared/tls/#outbound) bölümüne bakın.
+
+### HTTP2 alanları [#http2-fields]
+
+<Callout type="info" title="sing-box 1.15.0 sürümünden itibaren" />
+
+`version` değeri `2` (varsayılan) olduğunda kullanılır.
+
+Ayrıntılar için [HTTP2 alanları](/configuration/shared/http2/) bölümüne bakın.
+
+### QUIC alanları [#quic-fields]
+
+<Callout type="info" title="sing-box 1.15.0 sürümünden itibaren" />
+
+`version` değeri `3` olduğunda kullanılır.
+
+Ayrıntılar için [QUIC alanları](/configuration/shared/quic/) bölümüne bakın.
+
+### Dial alanları [#dial-fields]
+
+Ayrıntılar için [Dial alanları](/configuration/shared/dial/) bölümüne bakın.

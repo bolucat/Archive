@@ -1,0 +1,113 @@
+---
+title: ਕੈਸ਼ ਫ਼ਾਈਲ
+---
+
+<Callout type="info" title="sing-box 1.15.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [buffer_size](#buffer_size)
+- ➕ [flush_interval](#flush_interval)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ⏳ [store_rdrc](#store_rdrc)
+- ⏳ [rdrc_timeout](#rdrc_timeout)
+- ➕ [store_dns](#store_dns)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.9.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [store_rdrc](#store_rdrc)
+- ➕ [rdrc_timeout](#rdrc_timeout)
+
+</Callout>
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "enabled": true,
+  "path": "",
+  "cache_id": "",
+  "store_fakeip": false,
+  "store_dns": false,
+  "buffer_size": "",
+  "flush_interval": "",
+
+  // ਬਰਤਰਫ਼ ਕੀਤਾ ਗਿਆ
+
+  "store_rdrc": false,
+  "rdrc_timeout": ""
+}
+```
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### enabled
+
+ਕੈਸ਼ ਫ਼ਾਈਲ ਸਮਰੱਥ ਕਰੋ।
+
+#### path
+
+ਕੈਸ਼ ਫ਼ਾਈਲ ਦਾ ਪਾਥ।
+
+ਜੇ ਖਾਲੀ ਹੋਵੇ ਤਾਂ `cache.db` ਵਰਤਿਆ ਜਾਵੇਗਾ।
+
+#### cache_id
+
+ਕੈਸ਼ ਫ਼ਾਈਲ ਵਿੱਚ ਪਛਾਣਕਰਤਾ
+
+ਜੇ ਖਾਲੀ ਨਾ ਹੋਵੇ, ਤਾਂ ਸੰਰਚਨਾ ਵੱਲੋਂ ਨਿਰਧਾਰਤ ਡੇਟਾ ਇਸ ਨਾਲ ਕੁੰਜੀਬੱਧ ਵੱਖਰਾ ਸਟੋਰ ਵਰਤੇਗਾ।
+
+#### store_fakeip
+
+ਕੈਸ਼ ਫ਼ਾਈਲ ਵਿੱਚ fakeip ਸਟੋਰ ਕਰੋ
+
+#### store_rdrc
+
+<Callout type="error" title="sing-box 1.14.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+`store_rdrc` ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ sing-box 1.16.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ, [ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-store_rdrc) ਦੇਖੋ।
+
+</Callout>
+
+ਕੈਸ਼ ਫ਼ਾਈਲ ਵਿੱਚ ਅਸਵੀਕਾਰ ਕੀਤੇ DNS ਜਵਾਬ ਕੈਸ਼ ਨੂੰ ਸਟੋਰ ਕਰੋ
+
+[ਪੁਰਾਣੇ ਪਤਾ ਫ਼ਿਲਟਰ ਫ਼ੀਲਡਾਂ](/configuration/dns/rule/#legacy-address-filter-fields) ਦੇ ਜਾਂਚ ਨਤੀਜੇ
+ਮਿਆਦ ਪੁੱਗਣ ਤੱਕ ਕੈਸ਼ ਕੀਤੇ ਜਾਣਗੇ।
+
+#### rdrc_timeout
+
+<Callout type="error" title="sing-box 1.14.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+`rdrc_timeout` ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ sing-box 1.16.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ, [ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-store_rdrc) ਦੇਖੋ।
+
+</Callout>
+
+ਅਸਵੀਕਾਰ ਕੀਤੇ DNS ਜਵਾਬ ਕੈਸ਼ ਦਾ ਟਾਈਮਆਊਟ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `7d` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+#### store_dns
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+ਕੈਸ਼ ਫ਼ਾਈਲ ਵਿੱਚ DNS ਕੈਸ਼ ਸਟੋਰ ਕਰੋ।
+
+#### buffer_size
+
+<Callout type="info" title="sing-box 1.15.0 ਤੋਂ" />
+
+ਰਾਈਟ ਬਫ਼ਰ ਦਾ ਆਕਾਰ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `1MB` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+#### flush_interval
+
+<Callout type="info" title="sing-box 1.15.0 ਤੋਂ" />
+
+ਰਾਈਟ ਬਫ਼ਰ ਨੂੰ ਆਪਣੇ ਆਪ ਫ਼ਲੱਸ਼ ਕਰਨ ਦਾ ਅੰਤਰਾਲ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਅਸਮਰੱਥ।

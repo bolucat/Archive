@@ -1,0 +1,33 @@
+---
+title: FakeIP
+---
+
+<Callout type="error" title="Đã xóa trong sing-box 1.14.0">
+
+Cấu hình fake-ip cũ đã ngừng hỗ trợ trong sing-box 1.12.0 và bị xóa trong sing-box 1.14.0, xem [Di chuyển](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+### Cấu trúc
+
+```json
+{
+  "enabled": true,
+  "inet4_range": "198.18.0.0/15",
+  "inet6_range": "2001:2::/48"
+}
+```
+
+### Các trường
+
+#### enabled
+
+Bật dịch vụ FakeIP.
+
+#### inet4_range
+
+Dải địa chỉ IPv4 cho FakeIP.
+
+#### inet6_range
+
+Dải địa chỉ IPv6 cho FakeIP.

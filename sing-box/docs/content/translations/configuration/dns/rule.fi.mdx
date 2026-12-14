@@ -1,0 +1,841 @@
+---
+title: DNS-sääntö
+---
+
+<Callout type="info" title="Muutokset sing-box 1.15.0:ssa">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.14.0:ssa">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [preferred_by](#preferred_by)
+- ➕ [match_response](#match_response)
+- ⏳ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [response_rcode](#response_rcode)
+- ➕ [response_answer](#response_answer)
+- ➕ [response_ns](#response_ns)
+- ➕ [response_extra](#response_extra)
+- ➕ [package_name_regex](#package_name_regex)
+- ➕ [query_client_subnet](#query_client_subnet)
+- ➕ [query_dnssec](#query_dnssec)
+- ⚠️ [ip_version](#ip_version)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.13.0:ssa">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.12.0:ssa">
+
+- ➕ [ip_accept_any](#ip_accept_any)
+- ⏳ [outbound](#outbound)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.11.0:ssa">
+
+- ➕ [action](#action)
+- ⚠️ [server](#server)
+- ⚠️ [disable_cache](#disable_cache)
+- ⚠️ [rewrite_ttl](#rewrite_ttl)
+- ⚠️ [client_subnet](#client_subnet)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.10.0:ssa">
+
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.9.0:ssa">
+
+- ➕ [geoip](#geoip)
+- ➕ [ip_cidr](#ip_cidr)
+- ➕ [ip_is_private](#ip_is_private)
+- ➕ [client_subnet](#client_subnet)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.8.0:ssa">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### Rakenne [#structure]
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "query_type": [
+          "A",
+          "HTTPS",
+          32768
+        ],
+        "query_client_subnet": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "query_dnssec": false,
+        "network": "tcp",
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "preferred_by": [
+          "local",
+          "ts-dns"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        "rule_set_ip_cidr_match_source": false,
+        "match_response": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "ip_accept_any": false,
+        "response_rcode": "",
+        "response_answer": [],
+        "response_ns": [],
+        "response_extra": [],
+        "invert": false,
+        "outbound": [
+          "direct"
+        ],
+        "action": "route",
+        "server": "local",
+
+        // Vanhentunut
+
+        "rule_set_ip_cidr_accept_empty": false,
+        "rule_set_ipcidr_match_source": false,
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ]
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "action": "route",
+        "server": "local"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+Voit jättää JSON-taulukon []-merkit pois, kun sisältönä on vain yksi kohde
+
+</Callout>
+
+### Oletuskentät [#default-fields]
+
+<Callout type="info">
+
+Oletussääntö käyttää seuraavaa täsmäyslogiikkaa:
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `ip_cidr` || `ip_is_private` || `ip_accept_any`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`muut kentät`
+
+Kun sääntöjoukko sisältää vain yhden oletussäännön ilman `invert`-kenttää, sen kenttien katsotaan yhdistyvän ulompaan sääntöön yllä kuvatun logiikan mukaisesti; muussa tapauksessa se täsmätään `other field` -kenttänä. Eri sääntöjoukot säilyttävät aina OR-semantiikan.
+
+</Callout>
+
+#### inbound
+
+[Inboundien](/configuration/inbound/) tunnisteet.
+
+#### ip_version
+
+<Callout type="info" title="Muutokset sing-box 1.14.0:ssa">
+
+Kenttää sovelletaan nyt myös, kun DNS-sääntö täsmätään sisäisestä
+verkkotunnuksen selvityksestä, joka ei kohdistu tiettyyn DNS-palvelimeen, kuten
+reitityssäännön toiminnosta [`resolve`](/configuration/route/rule_action/#resolve), jolle ei ole
+määritetty `server`-kenttää. Katso
+[Siirtyminen](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Jos tämä kenttä määritetään, DNS-sääntö ei ole samassa DNS-määrityksessä
+yhteensopiva DNS-sääntöjen vanhojen osoitesuodatinkenttien, DNS-säännön toiminnon vanhan
+`strategy`-asetuksen eikä vanhan DNS-säännön kohteen
+`rule_set_ip_cidr_accept_empty` kanssa. Jos haluat yhdistää sen
+osoitepohjaiseen suodatukseen, käytä toimintoa [`evaluate`](/configuration/dns/rule_action/#evaluate)
+ja kenttää [`match_response`](#match_response).
+
+</Callout>
+
+4 (A-tyyppinen DNS-kysely) tai 6 (AAAA-tyyppinen DNS-kysely).
+
+Ei rajoitusta, jos kenttä on tyhjä.
+
+#### query_type
+
+<Callout type="info" title="Muutokset sing-box 1.14.0:ssa">
+
+Kenttää sovelletaan nyt myös, kun DNS-sääntö täsmätään sisäisestä
+verkkotunnuksen selvityksestä, joka ei kohdistu tiettyyn DNS-palvelimeen, kuten
+reitityssäännön toiminnosta [`resolve`](/configuration/route/rule_action/#resolve), jolle ei ole
+määritetty `server`-kenttää. Katso
+[Siirtyminen](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Jos tämä kenttä määritetään, DNS-sääntö ei ole samassa DNS-määrityksessä
+yhteensopiva DNS-sääntöjen vanhojen osoitesuodatinkenttien, DNS-säännön toiminnon vanhan
+`strategy`-asetuksen eikä vanhan DNS-säännön kohteen
+`rule_set_ip_cidr_accept_empty` kanssa. Jos haluat yhdistää sen
+osoitepohjaiseen suodatukseen, käytä toimintoa [`evaluate`](/configuration/dns/rule_action/#evaluate)
+ja kenttää [`match_response`](#match_response).
+
+</Callout>
+
+DNS-kyselyn tyyppi. Arvot voivat olla kokonaislukuja tai tyyppinimiä merkkijonoina.
+
+#### query_client_subnet
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Täsmää kyselyn `edns0-subnet`-OPT-lisätietueeseen (EDNS Client Subnet).
+
+Luetteloitu etuliite täsmää, kun se ei ole vastaanotettua asiakkaan aliverkkoa tarkempi ja sisältää sen osoitteen.
+
+Jos arvo on IP-osoite eikä etuliite, siihen lisätään automaattisesti `/32` tai `/128`.
+
+#### query_dnssec
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Täsmää kyselyihin, joissa DNSSEC OK (`DO`) -bitti on asetettu.
+
+#### network
+
+`tcp` tai `udp`.
+
+#### auth_user
+
+Käyttäjänimi, katso lisätietoja kunkin inboundin kohdalta.
+
+#### protocol
+
+Nuuskittu protokolla, katso lisätietoja kohdasta [Nuuskinta](/configuration/route/sniff/).
+
+#### domain
+
+Täsmää koko verkkotunnukseen.
+
+#### domain_suffix
+
+Täsmää verkkotunnuksen jälkiliitteeseen.
+
+#### domain_keyword
+
+Täsmää verkkotunnukseen avainsanan avulla.
+
+#### domain_regex
+
+Täsmää verkkotunnukseen säännöllisen lausekkeen avulla.
+
+#### geosite
+
+<Callout type="error" title="Vanhentunut sing-box 1.8.0:ssa">
+
+Geosite on vanhentunut ja poistetaan sing-box 1.12.0:ssa, katso [Siirtyminen](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+Täsmää geositeen.
+
+#### source_geoip
+
+<Callout type="error" title="Vanhentunut sing-box 1.8.0:ssa">
+
+GeoIP on vanhentunut ja poistetaan sing-box 1.12.0:ssa, katso [Siirtyminen](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Täsmää lähteen geoip-tietoon.
+
+#### source_ip_cidr
+
+Täsmää lähteen IP CIDR -alueeseen.
+
+#### source_ip_is_private
+
+Täsmää muuhun kuin julkiseen lähde-IP:hen.
+
+#### source_port
+
+Täsmää lähdeporttiin.
+
+#### source_port_range
+
+Täsmää lähdeporttialueeseen.
+
+#### port
+
+Täsmää porttiin.
+
+#### port_range
+
+Täsmää porttialueeseen.
+
+#### process_name
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, Windowsissa ja macOS:ssä.
+
+</Callout>
+
+Täsmää prosessin nimeen.
+
+#### process_path
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, Windowsissa ja macOS:ssä.
+
+</Callout>
+
+Täsmää prosessin polkuun.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, Windowsissa ja macOS:ssä.
+
+</Callout>
+
+Täsmää prosessin polkuun säännöllisen lausekkeen avulla.
+
+#### package_name
+
+Täsmää Android-paketin nimeen.
+
+#### package_name_regex
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Täsmää Android-paketin nimeen säännöllisen lausekkeen avulla.
+
+#### user
+
+<Callout type="info">
+
+Tuettu vain Linuxissa.
+
+</Callout>
+
+Täsmää käyttäjänimeen.
+
+#### user_id
+
+<Callout type="info">
+
+Tuettu vain Linuxissa.
+
+</Callout>
+
+Täsmää käyttäjätunnukseen (ID).
+
+#### clash_mode
+
+Täsmää Clash-tilaan.
+
+#### network_type
+
+<Callout type="info">
+
+Tuettu vain Androidin ja Apple-alustojen graafisissa asiakasohjelmissa.
+
+</Callout>
+
+Täsmää verkon tyyppiin.
+
+Käytettävissä olevat arvot: `wifi`, `cellular`, `ethernet` ja `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Tuettu vain Androidin ja Apple-alustojen graafisissa asiakasohjelmissa.
+
+</Callout>
+
+Täsmää, jos verkko katsotaan käytön mukaan laskutettavaksi (Androidissa) tai kalliiksi,
+kuten mobiiliverkko tai oma yhteyspiste (Apple-alustoilla).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Tuettu vain Apple-alustojen graafisissa asiakasohjelmissa.
+
+</Callout>
+
+Täsmää, jos verkko on vähäisen datan tilassa.
+
+#### interface_address
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, Windowsissa ja macOS:ssä.
+
+</Callout>
+
+Täsmää liitännän osoitteeseen.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Tuettu vain Androidin ja Apple-alustojen graafisissa asiakasohjelmissa.
+
+</Callout>
+
+Täsmää verkkoliitännän (samat arvot kuin `network_type`) osoitteeseen.
+
+#### default_interface_address
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, Windowsissa ja macOS:ssä.
+
+</Callout>
+
+Täsmää oletusliitännän osoitteeseen.
+
+#### source_mac_address
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+<Callout type="info">
+
+Tuettu vain Linuxissa ja macOS:ssä tai Androidin ja macOS:n graafisissa asiakasohjelmissa. Katso määritysohjeet kohdasta [Naapurien selvitys](/configuration/shared/neighbor/).
+
+</Callout>
+
+Täsmää lähdelaitteen MAC-osoitteeseen.
+
+#### source_hostname
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+<Callout type="info">
+
+Tuettu vain Linuxissa ja macOS:ssä tai Androidin ja macOS:n graafisissa asiakasohjelmissa. Katso määritysohjeet kohdasta [Naapurien selvitys](/configuration/shared/neighbor/).
+
+</Callout>
+
+Täsmää lähdelaitteen isäntänimeen DHCP-vuokrista.
+
+#### preferred_by
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Täsmää määritettyjen DNS-palvelimien ensisijaisiin verkkotunnuksiin.
+
+| Tyyppi | Täsmää |
+|---------------|------------------------------------------------------------------------------|
+| `hosts` | Täsmää ennalta määritettyihin merkintöihin ja hosts-tiedostojen merkintöihin |
+| `local` | Täsmää hosts-merkintöihin, naapureiden kautta selvitettyihin isäntiin ja paikallisiin mDNS-verkkotunnuksiin |
+| `mdns` | Täsmää paikallisiin mDNS-verkkotunnuksiin (`*.local.` sekä IPv4-/IPv6-linkkikohtaisten osoitteiden käänteisvyöhykkeet) |
+| `tailscale` | Täsmää MagicDNS-isäntiin ja DNS-reittien jälkiliitteisiin |
+| `openvpn`     | Täsmää VPN-palvelimen välittämiin split DNS- ja hakuverkkotunnuksiin |
+| `openconnect` | Täsmää VPN-palvelimen välittämiin split DNS- ja hakuverkkotunnuksiin |
+| `ikev2` | Täsmää VPN-palvelimen välittämiin split DNS -verkkotunnuksiin |
+| `resolved` | Täsmää systemd-resolved-linkkien split DNS- ja hakuverkkotunnuksiin |
+
+#### dns_server_address
+
+<Callout type="info" title="sing-box 1.15.0:sta alkaen" />
+
+Täsmää määritettyjen DNS-palvelimien palvelinosoitteisiin.
+
+| Tyyppi | Täsmää |
+|---------------|-----------------------------------------------|
+| `local` | Täsmää järjestelmän DNS-palvelimiin |
+| `dhcp` | Täsmää DHCP:stä saatuihin DNS-palvelimiin |
+| `resolved` | Täsmää systemd-resolved-linkkien DNS-palvelimiin |
+| `tailscale` | Täsmää tailnetin DNS-selvittimiin |
+| `openvpn` | Täsmää VPN-palvelimen välittämiin DNS-palvelimiin |
+| `openconnect` | Täsmää VPN-palvelimen välittämiin DNS-palvelimiin |
+| `ikev2` | Täsmää VPN-palvelimen välittämiin DNS-palvelimiin |
+
+#### dns_search_domain
+
+<Callout type="info" title="sing-box 1.15.0:sta alkaen" />
+
+Täsmää määritettyjen DNS-palvelimien hakuverkkotunnuksiin.
+
+| Tyyppi | Täsmää |
+|---------------|--------------------------------------------------|
+| `local` | Täsmää järjestelmän hakuverkkotunnuksiin |
+| `dhcp` | Täsmää DHCP:stä saatuihin hakuverkkotunnuksiin |
+| `resolved` | Täsmää systemd-resolved-linkkien hakuverkkotunnuksiin |
+| `tailscale` | Täsmää tailnetin hakuverkkotunnuksiin |
+| `openvpn` | Täsmää VPN-palvelimen välittämiin hakuverkkotunnuksiin |
+| `openconnect` | Täsmää VPN-palvelimen välittämiin hakuverkkotunnuksiin |
+| `ikev2` | Täsmää VPN-palvelimen välittämiin split DNS -verkkotunnuksiin |
+
+#### wifi_ssid
+
+<Callout type="info">
+
+Tuettu vain Androidin ja Apple-alustojen graafisissa asiakasohjelmissa tai Linuxissa.
+
+</Callout>
+
+Täsmää Wi-Fi-verkon SSID:hen.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+Tuettu vain Androidin ja Apple-alustojen graafisissa asiakasohjelmissa tai Linuxissa.
+
+</Callout>
+
+Täsmää Wi-Fi-verkon BSSID:hen.
+
+#### rule_set
+
+Täsmää [sääntöjoukkoon](/configuration/route/#rule_set).
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="Vanhentunut sing-box 1.10.0:ssa">
+
+`rule_set_ipcidr_match_source` on nimetty uudelleen muotoon `rule_set_ip_cidr_match_source`, ja se poistetaan sing-box 1.11.0:ssa.
+
+</Callout>
+
+Saa sääntöjoukkojen `ip_cidr`-sääntökohteet täsmäämään lähde-IP-osoitteeseen.
+
+#### rule_set_ip_cidr_match_source
+
+Saa sääntöjoukkojen `ip_cidr`-sääntökohteet täsmäämään lähde-IP-osoitteeseen.
+
+#### match_response
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Ota käyttöön vastauspohjainen täsmäys. Kun tämä on käytössä, sääntö täsmätään arvioituun vastaukseen
+(jonka edeltävä [`evaluate`](/configuration/dns/rule_action/#evaluate)-toiminto asettaa)
+eikä pelkästään alkuperäiseen kyselyyn.
+
+`true` tai `evaluate`-toiminnon `tag`: `true` täsmää viimeisimmän ilman `tag`-kenttää olevan
+`evaluate`-toiminnon vastaukseen; tunniste täsmää kyseisellä tunnisteella merkityn `evaluate`-toiminnon vastaukseen.
+
+Arvioitu vastaus voidaan myös palauttaa suoraan myöhemmällä [`respond`](/configuration/dns/rule_action/#respond)-toiminnolla;
+säännössä, jossa on `match_response`-tunniste, `respond` palauttaa tunnisteella merkityn vastauksen.
+
+Vaaditaan vastauksen täsmäyskentille (`response_rcode`, `response_answer`, `response_ns`, `response_extra`).
+Vaaditaan myös kentille `ip_cidr`, `ip_is_private` ja `ip_accept_any`, kun niitä käytetään `evaluate`-toiminnon tai vastauksen täsmäyskenttien kanssa.
+
+#### ip_accept_any
+
+Täsmää, kun DNS-kyselyn vastaus sisältää vähintään yhden osoitteen.
+
+#### invert
+
+Käännä täsmäyksen tulos.
+
+#### outbound
+
+<Callout type="error" title="Vanhentunut sing-box 1.12.0:ssa">
+
+`outbound`-sääntökohteet ovat vanhentuneita ja ne poistetaan sing-box 1.14.0:ssa, katso [Siirtyminen](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver).
+
+</Callout>
+
+Täsmää outboundiin.
+
+Arvolla `any` voidaan täsmätä mihin tahansa outboundiin.
+
+#### action
+
+**Pakollinen**
+
+Katso lisätietoja kohdasta [DNS-säännön toiminnot](/configuration/dns/rule_action/).
+
+#### server
+
+<Callout type="error" title="Vanhentunut sing-box 1.11.0:ssa">
+
+Siirretty kohtaan [DNS-säännön toiminto](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### disable_cache
+
+<Callout type="error" title="Vanhentunut sing-box 1.11.0:ssa">
+
+Siirretty kohtaan [DNS-säännön toiminto](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### rewrite_ttl
+
+<Callout type="error" title="Vanhentunut sing-box 1.11.0:ssa">
+
+Siirretty kohtaan [DNS-säännön toiminto](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### client_subnet
+
+<Callout type="error" title="Vanhentunut sing-box 1.11.0:ssa">
+
+Siirretty kohtaan [DNS-säännön toiminto](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+### Vanhat osoitesuodatinkentät [#legacy-address-filter-fields]
+
+<Callout type="error" title="Vanhentunut sing-box 1.14.0:ssa">
+
+Vanhat osoitesuodatinkentät ovat vanhentuneita ja ne poistetaan sing-box 1.16.0:ssa,
+katso [Siirtyminen](/migration/#migrate-address-filter-fields-to-response-matching).
+
+</Callout>
+
+Vaikuttaa vain osoitepyyntöihin (A/AAAA/HTTPS). Kun kyselyn tulokset eivät täsmää osoitesuodatuksen sääntökohteisiin, nykyinen sääntö ohitetaan.
+
+<Callout type="info">
+
+Sisällytettyjen sääntöjoukkojen `ip_cidr`-kohteet toimivat myös osoitesuodatinkenttinä.
+
+</Callout>
+
+<Callout type="info">
+
+Ota `experimental.cache_file.store_rdrc` käyttöön tulosten tallentamiseksi välimuistiin.
+
+</Callout>
+
+#### geoip
+
+<Callout type="error" title="Poistettu sing-box 1.12.0:ssa">
+
+GeoIP vanhentui sing-box 1.8.0:ssa ja poistettiin sing-box 1.12.0:ssa, katso [Siirtyminen](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Täsmää GeoIP kyselyn vastaukseen.
+
+#### ip_cidr
+
+Täsmää IP CIDR kyselyn vastaukseen.
+
+Vanhentunut vanhana osoitesuodatinkenttänä. Käytä sen sijaan yhdessä `match_response`-kentän kanssa,
+katso [Siirtyminen](/migration/#migrate-address-filter-fields-to-response-matching).
+
+#### ip_is_private
+
+Täsmää yksityinen IP kyselyn vastaukseen.
+
+Vanhentunut vanhana osoitesuodatinkenttänä. Käytä sen sijaan yhdessä `match_response`-kentän kanssa,
+katso [Siirtyminen](/migration/#migrate-address-filter-fields-to-response-matching).
+
+#### rule_set_ip_cidr_accept_empty
+
+<Callout type="error" title="Vanhentunut sing-box 1.14.0:ssa">
+
+`rule_set_ip_cidr_accept_empty` on vanhentunut ja poistetaan sing-box 1.16.0:ssa,
+katso [Siirtyminen](/migration/#migrate-address-filter-fields-to-response-matching).
+
+</Callout>
+
+Salli sääntöjoukkojen `ip_cidr`-sääntöjen hyväksyä tyhjä kyselyn vastaus.
+
+### Vastauksen täsmäyskentät [#response-match-fields]
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Arvioidun vastauksen täsmäyskentät. Edellyttää, että `match_response` on `true`
+ja että edeltävä sääntö, jonka toiminto on [`evaluate`](/configuration/dns/rule_action/#evaluate), täyttää vastauksen.
+
+Arvioitu vastaus voidaan myös palauttaa suoraan myöhemmällä [`respond`](/configuration/dns/rule_action/#respond)-toiminnolla.
+
+#### response_rcode
+
+Täsmää DNS-vastauskoodiin.
+
+Hyväksytyt arvot ovat samat kuin [predefined-toiminnon rcode-kentässä](/configuration/dns/rule_action/#rcode).
+
+#### response_answer
+
+Täsmää DNS-vastaustietueisiin.
+
+Tietueen muoto on sama kuin [predefined-toiminnon answer-kentässä](/configuration/dns/rule_action/#answer).
+
+#### response_ns
+
+Täsmää DNS-nimipalvelintietueisiin.
+
+Tietueen muoto on sama kuin [predefined-toiminnon ns-kentässä](/configuration/dns/rule_action/#ns).
+
+#### response_extra
+
+Täsmää DNS-lisätietueisiin.
+
+Tietueen muoto on sama kuin [predefined-toiminnon extra-kentässä](/configuration/dns/rule_action/#extra).
+
+### Loogiset kentät [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+`and` tai `or`
+
+#### rules
+
+Sisällytetyt säännöt.

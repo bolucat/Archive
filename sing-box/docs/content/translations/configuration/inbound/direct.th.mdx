@@ -1,0 +1,40 @@
+---
+title: Direct
+---
+
+ขาเข้า `direct` คือเซิร์ฟเวอร์อุโมงค์
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // ฟิลด์ Listen
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### ฟิลด์ Listen [#listen-fields]
+
+ดูรายละเอียดที่[ฟิลด์ Listen](/configuration/shared/listen/)
+
+### ฟิลด์ [#fields]
+
+#### network
+
+เครือข่ายที่รับฟัง เลือกได้หนึ่งค่าจาก `tcp` `udp`
+
+หากเว้นว่างจะรับฟังทั้งสองเครือข่าย
+
+#### override_address
+
+กำหนดทับที่อยู่ปลายทางของการเชื่อมต่อ
+
+#### override_port
+
+กำหนดทับพอร์ตปลายทางของการเชื่อมต่อ

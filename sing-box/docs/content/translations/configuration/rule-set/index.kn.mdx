@@ -1,0 +1,175 @@
+---
+title: ನಿಯಮ ಸೆಟ್
+---
+
+<Callout type="info" title="sing-box 1.14.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [http_client](#http_client)
+- ⏳ [download_detour](#download_detour)
+- ⚠️ [tag](#tag)
+- ➕ [initial_path](#initial_path)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+➕ `type: inline`
+
+</Callout>
+
+### ರಚನೆ [#structure]
+
+<Tabs items={["ಇನ್‌ಲೈನ್", "ಸ್ಥಳೀಯ ಫೈಲ್", "ರಿಮೋಟ್ ಫೈಲ್"]}>
+<Tab value="ಇನ್‌ಲೈನ್">
+
+```json
+{
+  "type": "inline", // ಐಚ್ಛಿಕ
+  "tag": "",
+  "rules": []
+}
+```
+
+</Tab>
+<Tab value="ಸ್ಥಳೀಯ ಫೈಲ್">
+
+```json
+{
+  "type": "local",
+  "tag": "", // ಅಥವಾ []
+  "format": "source", // ಅಥವಾ binary
+  "path": ""
+}
+```
+
+</Tab>
+<Tab value="ರಿಮೋಟ್ ಫೈಲ್">
+
+<Callout type="info">
+
+`experimental.cache_file.enabled` ಆಗಿದ್ದರೆ ರಿಮೋಟ್ ನಿಯಮ ಸೆಟ್ ಅನ್ನು ಕ್ಯಾಶ್ ಮಾಡಲಾಗುತ್ತದೆ.
+
+</Callout>
+
+```json
+{
+  "type": "remote",
+  "tag": "", // ಅಥವಾ []
+  "format": "source", // ಅಥವಾ binary
+  "url": "",
+  "initial_path": "",
+  "http_client": "", // ಅಥವಾ {}
+  "update_interval": "",
+
+  // ಬಳಕೆಯಲ್ಲಿಲ್ಲ
+
+  "download_detour": ""
+}
+```
+
+</Tab>
+</Tabs>
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### type
+
+**ಅಗತ್ಯವಿದೆ**
+
+ನಿಯಮ ಸೆಟ್ ಪ್ರಕಾರ, `local` ಅಥವಾ `remote`.
+
+#### tag
+
+**ಅಗತ್ಯವಿದೆ**
+
+ನಿಯಮ ಸೆಟ್‌ನ ಟ್ಯಾಗ್.
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ">
+
+ಇತರ ಆಯ್ಕೆಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳುವ ಬಹು ನಿಯಮ ಸೆಟ್‌ಗಳನ್ನು ಒಂದೇ ಬಾರಿಗೆ ವ್ಯಾಖ್ಯಾನಿಸಲು `tag` ಟ್ಯಾಗ್‌ಗಳ ಪಟ್ಟಿಯನ್ನೂ ಸ್ವೀಕರಿಸುತ್ತದೆ.
+
+`path`, `url` ಅಥವಾ `initial_path` ನಲ್ಲಿನ `{tag}` ಪ್ಲೇಸ್‌ಹೋಲ್ಡರ್ ಅನ್ನು ಪ್ರತಿ ಟ್ಯಾಗ್‌ನಿಂದ ಬದಲಾಯಿಸಲಾಗುತ್ತದೆ, ಮತ್ತು ಬಹು ಟ್ಯಾಗ್‌ಗಳನ್ನು ಹೊಂದಿಸಿದಾಗ ಅದು ಅಗತ್ಯವಿದೆ.
+
+ಬಹು ಟ್ಯಾಗ್‌ಗಳು `type: inline` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತವೆ.
+
+</Callout>
+
+### ಇನ್‌ಲೈನ್ ಕ್ಷೇತ್ರಗಳು [#inline-fields]
+
+#### rules
+
+**ಅಗತ್ಯವಿದೆ**
+
+[ಹೆಡ್‌ಲೆಸ್ ನಿಯಮ](/configuration/rule-set/headless-rule/) ಗಳ ಪಟ್ಟಿ.
+
+### ಸ್ಥಳೀಯ ಅಥವಾ ರಿಮೋಟ್ ಕ್ಷೇತ್ರಗಳು [#local-or-remote-fields]
+
+#### format
+
+**ಅಗತ್ಯವಿದೆ**
+
+ನಿಯಮ ಸೆಟ್ ಫೈಲ್‌ನ ಫಾರ್ಮ್ಯಾಟ್, `source` ಅಥವಾ `binary`.
+
+`path` ಅಥವಾ `url` ವಿಸ್ತರಣೆಯಾಗಿ `json` ಅಥವಾ `srs` ಬಳಸಿದಾಗ ಐಚ್ಛಿಕ.
+
+### ಸ್ಥಳೀಯ ಕ್ಷೇತ್ರಗಳು [#local-fields]
+
+#### path
+
+**ಅಗತ್ಯವಿದೆ**
+
+<Callout type="info">
+
+ಫೈಲ್ ಮಾರ್ಪಡಿಸಿದರೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮರುಲೋಡ್ ಮಾಡಲಾಗುತ್ತದೆ.
+
+</Callout>
+
+ನಿಯಮ ಸೆಟ್‌ನ ಫೈಲ್ ಮಾರ್ಗ.
+
+### ರಿಮೋಟ್ ಕ್ಷೇತ್ರಗಳು [#remote-fields]
+
+#### url
+
+**ಅಗತ್ಯವಿದೆ**
+
+ನಿಯಮ ಸೆಟ್‌ನ ಡೌನ್‌ಲೋಡ್ URL.
+
+#### initial_path
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+ಆರಂಭಿಕ ನಿಯಮ ಸೆಟ್ ವಿಷಯದ ಫೈಲ್ ಮಾರ್ಗ.
+
+ಯಾವುದೇ ಕ್ಯಾಶ್ ಮಾಡಿದ ನಿಯಮ ಸೆಟ್ ಲಭ್ಯವಿಲ್ಲದಿದ್ದಾಗ ಪ್ರಾರಂಭದಲ್ಲಿ ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### http_client
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+ನಿಯಮ ಸೆಟ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು HTTP ಕ್ಲೈಂಟ್.
+
+ವಿವರಗಳಿಗಾಗಿ [HTTP ಕ್ಲೈಂಟ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/http-client/) ನೋಡಿ.
+
+ಖಾಲಿಯಾಗಿದ್ದಾಗ, ಡೀಫಾಲ್ಟ್ HTTP ಕ್ಲೈಂಟ್ ಬಳಸಲಾಗುತ್ತದೆ: [`default_http_client`](/configuration/route/#default_http_client) ನಿಂದ ಹೆಸರಿಸಲಾದದ್ದು, ಅಥವಾ `default_http_client` ಖಾಲಿಯಾಗಿದ್ದಾಗ ಮೊದಲ ಟಾಪ್-ಲೆವೆಲ್ `http_clients` ನಮೂದು.
+
+<Callout type="error" title="sing-box 1.14.0 ನಲ್ಲಿ ಸೂಚ್ಯ ಡೀಫಾಲ್ಟ್ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+`http_clients` ಅಥವಾ `default_http_client` ಎರಡನ್ನೂ ಕಾನ್ಫಿಗರ್ ಮಾಡದಿದ್ದಾಗ, ಡೀಫಾಲ್ಟ್ ಔಟ್‌ಬೌಂಡ್ ಮೂಲಕ ಸಂಪರ್ಕಿಸುವ ಸೂಚ್ಯ HTTP ಕ್ಲೈಂಟ್ ಅನ್ನು ಬಳಸಲಾಗುತ್ತದೆ. ಈ ಸೂಚ್ಯ ಡೀಫಾಲ್ಟ್ ಅನ್ನು sing-box 1.14.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು sing-box 1.16.0 ನಲ್ಲಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ; ಬದಲಿಗೆ `http_clients` ಅನ್ನು ವ್ಯಾಖ್ಯಾನಿಸಿ.
+
+</Callout>
+
+#### update_interval
+
+ನಿಯಮ ಸೆಟ್‌ನ ನವೀಕರಣ ಮಧ್ಯಂತರ.
+
+ಖಾಲಿಯಾಗಿದ್ದರೆ `1d` ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### download_detour
+
+<Callout type="error" title="sing-box 1.14.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+`download_detour` ಅನ್ನು sing-box 1.14.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು sing-box 1.16.0 ನಲ್ಲಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ, ಬದಲಿಗೆ `http_client` ಬಳಸಿ.
+
+</Callout>
+
+ನಿಯಮ ಸೆಟ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಔಟ್‌ಬೌಂಡ್‌ನ ಟ್ಯಾಗ್.

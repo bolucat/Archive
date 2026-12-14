@@ -1,0 +1,246 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="التغييرات في sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.14.0">
+
+- ➕ [listen_port](#listen_port)
+- ➕ [ssh_server](#ssh_server)
+- ➕ [taildrop_directory](#taildrop_directory)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.13.0">
+
+- ➕ [relay_server_port](#relay_server_port)
+- ➕ [relay_server_static_endpoints](#relay_server_static_endpoints)
+- ➕ [system_interface](#system_interface)
+- ➕ [system_interface_name](#system_interface_name)
+- ➕ [system_interface_mtu](#system_interface_mtu)
+- ➕ [advertise_tags](#advertise_tags)
+
+</Callout>
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-ep",
+  "state_directory": "",
+  "auth_key": "",
+  "control_url": "",
+  "ephemeral": false,
+  "hostname": "",
+  "accept_routes": false,
+  "exit_node": "",
+  "exit_node_allow_lan_access": false,
+  "advertise_routes": [],
+  "advertise_exit_node": false,
+  "advertise_tags": [],
+  "listen_port": 0,
+  "relay_server_port": 0,
+  "relay_server_static_endpoints": [],
+  "system_interface": false,
+  "system_interface_name": "",
+  "system_interface_mtu": 0,
+  "udp_timeout": "5m",
+  "ssh_server": false, // أو {}
+  "taildrop_directory": "",
+  "on_demand": false,
+
+  ... // حقول الاتصال
+}
+```
+
+### الحقول [#fields]
+
+#### state_directory
+
+الدليل الذي تُخزَّن فيه حالة Tailscale.
+
+يُستخدم `tailscale` افتراضيًا.
+
+مثال: `$HOME/.tailscale`
+
+#### auth_key
+
+<Callout type="info">
+
+مفتاح المصادقة (Auth key) غير مطلوب. افتراضيًا، سيسجّل sing-box عنوان URL لتسجيل الدخول.
+
+</Callout>
+
+مفتاح المصادقة لإنشاء العقدة. إذا كانت العقدة قد أُنشئت بالفعل (من حالة مخزَّنة سابقًا)، فلن يُستخدم هذا الحقل.
+
+#### control_url
+
+عنوان URL لخادم التنسيق.
+
+يُستخدم `https://controlplane.tailscale.com` افتراضيًا.
+
+#### ephemeral
+
+يشير إلى ما إذا كان ينبغي تسجيل النسخة كعقدة مؤقتة (Ephemeral node: https://tailscale.com/s/ephemeral-nodes).
+
+#### hostname
+
+اسم المضيف للعقدة.
+
+يُستخدم اسم مضيف النظام افتراضيًا.
+
+<Callout type="info" title="منذ sing-box 1.14.0">
+
+على iOS و tvOS و Android، يُستخدم اسم الجهاز افتراضيًا.
+
+</Callout>
+
+مثال: `localhost`
+
+#### accept_routes
+
+يشير إلى ما إذا كان ينبغي للعقدة قبول المسارات المُعلَن عنها من العقد الأخرى.
+
+#### exit_node
+
+اسم أو عنوان IP لعقدة الخروج (exit node) المراد استخدامها.
+
+#### exit_node_allow_lan_access
+
+<Callout type="info">
+
+عندما لا تمتلك عقدة الخروج مسارًا مُعلَنًا مقابلًا، لا يمكن توجيه حركة المرور الخاصة إلى عقدة الخروج حتى لو كان `exit_node_allow_lan_access` معيَّنًا.
+
+</Callout>
+
+يشير إلى ما إذا كان ينبغي توجيه الشبكات الفرعية التي يمكن الوصول إليها محليًا مباشرةً أم عبر عقدة الخروج.
+
+#### advertise_routes
+
+بادئات CIDR للإعلان عنها داخل شبكة Tailscale بوصفها قابلة للوصول عبر العقدة الحالية.
+
+مثال: `["192.168.1.1/24"]`
+
+#### advertise_exit_node
+
+يشير إلى ما إذا كان ينبغي للعقدة الإعلان عن نفسها كعقدة خروج.
+
+#### advertise_tags
+
+الوسوم (tags) المراد الإعلان عنها لهذه العقدة لأغراض فرض قوائم التحكم بالوصول (ACL).
+
+مثال: `["tag:server"]`
+
+#### listen_port
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+منفذ UDP للاستماع إلى حركة مرور WireGuard وحركة المرور من نظير إلى نظير.
+
+يُختار منفذ تلقائيًا افتراضيًا.
+
+#### relay_server_port
+
+المنفذ للاستماع إلى اتصالات الترحيل (relay) الواردة من عقد Tailscale الأخرى.
+
+#### relay_server_static_endpoints
+
+نقاط النهاية الثابتة للإعلان عنها لخادم الترحيل.
+
+#### system_interface
+
+إنشاء واجهة TUN للنظام لصالح Tailscale.
+
+#### system_interface_name
+
+اسم واجهة TUN مخصص. افتراضيًا، يُستخدم `tailscale` (أو `utun` على macOS).
+
+#### system_interface_mtu
+
+تجاوز قيمة MTU لواجهة TUN. افتراضيًا، تُستخدم قيمة MTU الخاصة بـ Tailscale.
+
+#### udp_timeout
+
+مدة انتهاء صلاحية UDP NAT.
+
+يُستخدم `5m` افتراضيًا.
+
+#### ssh_server
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+تشغيل خادم Tailscale SSH على منفذ 22 في شبكة tailnet.
+
+يُتحكَّم في الوصول عبر قائمة SSH ACL في وحدة تحكم إدارة Tailscale، التي تربط كل اتصال بمستخدم محلي. وتعتمد طريقة تحليل هذا المستخدم والمستخدمين المسموح لهم على المنصة:
+
+- **Linux** و **macOS**: يتطلب التبديل إلى مستخدم غير الذي يعمل به sing-box التشغيل بصلاحيات root.
+- **Windows**: في عميل سطر الأوامر، تُرفَض الجلسات المرتبطة بحساب محلي غير الحساب الذي يعمل به sing-box. وفي العميل الرسومي لا يوجد هذا القيد.
+- **Android**: يمثّل `root` المستخدم الخارق (UID 0) ويمثّل `shell` مستخدم صدفة ADB (UID 2000)؛ ويُحلَّل أي اسم آخر كاسم حزمة تطبيق مثبَّت، فيعمل بـ UID ذلك التطبيق مع دليل بياناته كدليل رئيسي. يُعد `termux` اختصارًا لـ `com.termux` و `sing-box` اختصارًا لاسم حزمة التطبيق نفسه؛ وعندما يكون Termux مثبَّتًا، يحمّل المستخدمون `root` و `termux` بيئة Termux. لا يتطلب التشغيل كتطبيق sing-box نفسه صلاحيات root، بينما يتطلب أي مستخدم آخر صلاحيات root ممنوحة.
+- **macOS**: يتوفر خادم SSH فقط في الإصدار المستقل ويتطلب Helper Service؛ وإصدار App Store غير مدعوم.
+- **iOS**: يتوفر خادم SSH فقط في بناء كسر الحماية (jailbreak)؛ وإصدارا App Store و TestFlight غير مدعومين.
+- **tvOS**: غير مدعوم بعد.
+
+تنسيق الكائن:
+
+```json
+{
+  "enabled": true,
+  "disable_pty": false,
+  "disable_sftp": false,
+  "disable_forwarding": false
+}
+```
+
+تعيين قيمة `ssh_server` إلى `true` يكافئ `{ "enabled": true }`.
+
+#### ssh_server.enabled
+
+تمكين خادم SSH.
+
+#### ssh_server.disable_pty
+
+رفض طلبات تخصيص PTY.
+
+#### ssh_server.disable_sftp
+
+رفض النظام الفرعي SFTP.
+
+#### ssh_server.disable_forwarding
+
+رفض إعادة توجيه TCP و Unix-socket المحلية والبعيدة، بما في ذلك إعادة توجيه وكيل SSH.
+
+#### taildrop_directory
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+الدليل الذي تُخزَّن فيه الملفات المستلمة من أقران tailnet.
+
+تُحلَّل المسارات النسبية بالنسبة إلى دليل العمل، كما هو الحال مع [state_directory](#state_directory).
+
+يُستخدم `Taildrop` افتراضيًا.
+
+#### on_demand
+
+<Callout type="info" title="منذ sing-box 1.15.0" />
+
+السماح بفصل نقطة النهاية (endpoint) عند الضرورة.
+
+### حقول الاتصال [#dial-fields]
+
+<Callout type="info">
+
+تتحكم حقول الاتصال في نقاط نهاية Tailscale فقط في كيفية الاتصال بمستوى التحكم (control plane) ولا علاقة لها بالاتصالات الفعلية.
+
+</Callout>
+
+راجع [حقول الاتصال](/configuration/shared/dial/) للتفاصيل.
+
+### المصادقة التفاعلية [#interactive-authentication]
+
+استخدم `الأدوات` > `نقاط النهاية` في لوحة تحكم sing-box أو في أي عميل sing-box رسومي للمصادقة وإدارة نقطة النهاية.

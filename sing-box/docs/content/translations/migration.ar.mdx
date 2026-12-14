@@ -1,0 +1,1685 @@
+---
+title: الترحيل
+---
+
+## 1.15.0
+
+### ترحيل مكدس TUN [#migrate-tun-stack]
+
+منذ الإصدار 1.15.0، يستخدم sing-tun مكدس TCP/IP خاصًا به، مع تحسينات كبيرة مقارنةً بجميع التطبيقات السابقة
+في ذروة الأداء وكفاءة استهلاك الطاقة واستخدام الذاكرة.
+لاستخدامه، يرجى إزالة الخيار `stack`.
+
+الخيار `stack` مُهمَل في sing-box 1.15.0 وستتم إزالته في sing-box 1.17.0.
+
+لم يعد [وسم البناء](/installation/build-from-source/#build-tags) `with_gvisor` مُضمَّنًا افتراضيًا؛
+وتعيين `gvisor` أو `mixed` بدونه يُطلق تحذير إهمال ويعود إلى مكدس TCP/IP الخاص بـ sing-tun.
+
+<Tabs items={["مُهمَل", "بعد الترحيل"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"],
+      "stack": "system"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="بعد الترحيل">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.14.0
+
+### ترحيل بيانات عميل macOS المستقل [#migrate-the-macos-standalone-client-data]
+
+انتقلت عملاء منصات Apple إلى حساب مطوّر Apple جديد، لذا فإن عميل macOS المستقل
+تطبيق جديد، ولا تُورَث ملفات التعريف والإعدادات.
+
+قبل تشغيل sing-box 1.14.0-rc.2 أو أحدث، يمكن ترحيلها باستخدام الأوامر التالية:
+
+```bash
+mv ~/Library/Group\ Containers/287TTNZF8L.io.nekohasekai.sfavt \
+  ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+```
+
+إذا كنت قد رحّلت البيانات بالفعل باستخدام إصدار سابق من هذا الأمر وظهرت مطالبة بالإذن
+عند بدء التشغيل، فشغّل الأوامر التالية ثم أعد تشغيل التطبيق:
+
+```bash
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+tccutil reset All io.nekohasekai.sfamt.standalone
+```
+
+### ترحيل ACME المضمّن إلى موفّر الشهادات [#migrate-inline-acme-to-certificate-provider]
+
+خيارات ACME المضمّنة في TLS مُهمَلة ويمكن استبدالها بموفّري الشهادات.
+
+يمكن نقل معظم حقول `tls.acme` إلى موفّر شهادات ACME دون تغيير.
+راجع [ACME](/configuration/shared/certificate-provider/acme/) للاطلاع على الحقول المضافة حديثًا في sing-box 1.14.0.
+
+<Callout type="info" title="المراجع">
+
+[TLS](/configuration/shared/tls/#certificate_provider) /
+[موفّر الشهادات](/configuration/shared/certificate-provider/)
+
+</Callout>
+
+<Tabs items={["مُهمَل", "مضمّن", "مشترك"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "acme": {
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="مضمّن">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": {
+          "type": "acme",
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="مشترك">
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "acme",
+      "tag": "my-cert",
+      "domain": ["example.com"],
+      "email": "admin@example.com"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": "my-cert"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+### ترحيل حقول تصفية العناوين إلى مطابقة الاستجابة [#migrate-address-filter-fields-to-response-matching]
+
+حقول تصفية العناوين القديمة (`ip_cidr` و`ip_is_private` بدون `match_response`) في قواعد DNS مُهمَلة،
+وكذلك عنصر قاعدة DNS القديم `rule_set_ip_cidr_accept_empty`. كما تُرفَض عند بدء التشغيل قاعدة DNS التي تشير إلى مجموعة قواعد
+لا تحتوي إلا على عناصر `ip_cidr` (مثل مجموعة قواعد GeoIP) دون `match_response`،
+وذلك عندما تستخدم قواعد DNS ميزات أُضيفت في sing-box 1.14.0، مثل `evaluate` أو `match_response`
+أو `ip_version`.
+
+في sing-box 1.14.0، استخدم الإجراء [`evaluate`](/configuration/dns/rule_action/#evaluate)
+لجلب استجابة DNS، ثم طابِقها صراحةً باستخدام `match_response`.
+
+<Callout type="info" title="المراجع">
+
+[قاعدة DNS](/configuration/dns/rule/) /
+[إجراء قاعدة DNS](/configuration/dns/rule_action/#evaluate)
+
+</Callout>
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "action": "evaluate",
+        "server": "remote"
+      },
+      {
+        "match_response": true,
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### ترحيل ذاكرة DNS المؤقتة المستقلة [#migrate-independent-dns-cache]
+
+`independent_cache` مُهمَل، يرجى إزالة هذا الحقل.
+
+<Callout type="info" title="المراجع">
+
+[DNS](/configuration/dns/)
+
+</Callout>
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "dns": {
+    "independent_cache": true
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "dns": {}
+}
+```
+
+</Tab>
+</Tabs>
+
+### ترحيل store_rdrc [#migrate-store_rdrc]
+
+`store_rdrc` مُهمَل ويمكن استبداله بـ `store_dns`،
+الذي يحفظ ذاكرة DNS المؤقتة الكاملة في ملف التخزين المؤقت.
+
+<Callout type="info" title="المراجع">
+
+[ملف التخزين المؤقت](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_dns": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### تغييرات سلوك ip_version وquery_type في قواعد DNS [#ip_version-and-query_type-behavior-changes-in-dns-rules]
+
+في sing-box 1.14.0، يتغير سلوك
+[`ip_version`](/configuration/dns/rule/#ip_version) و
+[`query_type`](/configuration/dns/rule/#query_type) في قواعد DNS، إلى جانب
+[`query_type`](/configuration/rule-set/headless-rule/#query_type) في مجموعات القواعد
+المُشار إليها، بطريقتين.
+
+أولًا، أصبحت هذه الحقول تسري أيضًا عند مطابقة قاعدة DNS أثناء
+تحليل نطاق داخلي لا يستهدف خادم DNS محددًا، مثل
+إجراء قاعدة التوجيه [`resolve`](/configuration/route/rule_action/#resolve)
+دون تعيين `server`.
+
+ثانيًا، لم يعد تعيين `ip_version` أو `query_type` في قاعدة DNS، أو الإشارة إلى
+مجموعة قواعد تحتوي على `query_type`، متوافقًا في إعدادات DNS نفسها
+مع حقول تصفية العناوين القديمة في قواعد DNS، أو خيار `strategy` القديم في إجراء قاعدة DNS،
+أو عنصر قاعدة DNS القديم `rule_set_ip_cidr_accept_empty`. وستُرفَض هذه الإعدادات عند بدء التشغيل. ولدمج
+هذه الحقول مع التصفية المعتمدة على العناوين، يرجى الترحيل إلى مطابقة الاستجابة عبر
+الإجراء [`evaluate`](/configuration/dns/rule_action/#evaluate) و
+[`match_response`](/configuration/dns/rule/#match_response)، راجع
+[ترحيل حقول تصفية العناوين إلى مطابقة الاستجابة](#migrate-address-filter-fields-to-response-matching).
+
+<Callout type="info" title="المراجع">
+
+[قاعدة DNS](/configuration/dns/rule/) /
+[قاعدة بلا ترويسة](/configuration/rule-set/headless-rule/) /
+[إجراء قاعدة التوجيه](/configuration/route/rule_action/#resolve)
+
+</Callout>
+
+## 1.12.0
+
+### الترحيل إلى تنسيقات خوادم DNS الجديدة [#migrate-to-new-dns-server-formats]
+
+أُعيدت هيكلة خوادم DNS لتحسين الأداء وقابلية التوسع.
+
+<Callout type="info" title="المراجع">
+
+[خادم DNS](/configuration/dns/server/) /
+[خادم DNS القديم](/configuration/dns/server/legacy/)
+
+</Callout>
+
+<Tabs items={["محلي", "TCP", "UDP", "TLS", "HTTPS", "QUIC", "HTTP3", "DHCP", "FakeIP", "RCode", "خوادم بعنوان نطاق", "خوادم تستخدم استراتيجية", "خوادم تستخدم الشبكة الفرعية للعميل"]}>
+<Tab value="محلي">
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TCP">
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tcp://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tcp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="UDP">
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TLS">
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tls://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTPS">
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="QUIC">
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "quic://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "quic",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTP3">
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "h3://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DHCP">
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "dhcp://auto"
+      },
+      {
+        "address": "dhcp://en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+      },
+      {
+        "type": "dhcp",
+        "interface": "en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="FakeIP">
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "address": "fakeip",
+        "tag": "fakeip"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ],
+    "fakeip": {
+      "enabled": true,
+      "inet4_range": "198.18.0.0/15",
+      "inet6_range": "2001:2::/48"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "fakeip",
+        "tag": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="RCode">
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "rcode://refused"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "domain": [
+          "example.com"
+        ],
+        // قواعد أخرى
+
+        "action": "predefined",
+        "rcode": "REFUSED"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="خوادم بعنوان نطاق">
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://dns.google/dns-query",
+        "address_resolver": "google"
+      },
+      {
+        "tag": "google",
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "dns.google",
+        "domain_resolver": "google"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="خوادم تستخدم استراتيجية">
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1",
+        "strategy": "ipv4_only"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "strategy": "ipv4_only"
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="خوادم تستخدم الشبكة الفرعية للعميل">
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### ترحيل عناصر `outbound` في قواعد DNS إلى محلّل أسماء النطاقات [#migrate-outbound-dns-rule-items-to-domain-resolver]
+
+قواعد DNS القديمة التي تستخدم `outbound` مُهمَلة ويمكن استبدالها بخيارات محلّل أسماء النطاقات الجديدة.
+
+<Callout type="info" title="المراجع">
+
+[قاعدة DNS](/configuration/dns/rule/#outbound) /
+[حقول الاتصال](/configuration/shared/dial/#domain_resolver) /
+[التوجيه](/configuration/route/#default_domain_resolver)
+
+</Callout>
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local",
+        "tag": "local"
+      }
+    ],
+    "rules": [
+      {
+        "outbound": "any",
+        "server": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "rewrite_ttl": 60,
+        "client_subnet": "1.1.1.1"
+      },
+      // أو "domain_resolver": "local",
+    }
+  ],
+
+  // أو
+
+  "route": {
+    "default_domain_resolver": {
+      "server": "local",
+      "rewrite_ttl": 60,
+      "client_subnet": "1.1.1.1"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### ترحيل خيار استراتيجية النطاق في الصادر إلى محلّل أسماء النطاقات [#migrate-outbound-domain-strategy-option-to-domain-resolver]
+
+<Callout type="info" title="المراجع">
+
+[حقول الاتصال](/configuration/shared/dial/#domain_strategy)
+
+</Callout>
+
+خيار `domain_strategy` في حقول الاتصال (Dial Fields) مُهمَل ويمكن استبداله بخيار محلّل أسماء النطاقات الجديد.
+
+لاحظ أنه بسبب استخدام بعض خوادم DNS الجديدة التي قُدّمت في sing-box 1.12 لحقول الاتصال،
+يعتقد بعض الأشخاص خطأً أن `domain_strategy` هي الميزة نفسها الموجودة في خوادم DNS القديمة.
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_strategy": "prefer_ipv4",
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+ {
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "strategy": "prefer_ipv4"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.11.0
+
+### ترحيل الصادرات الخاصة القديمة إلى إجراءات القواعد [#migrate-legacy-special-outbounds-to-rule-actions]
+
+الصادرات الخاصة القديمة مُهمَلة ويمكن استبدالها بإجراءات القواعد.
+
+<Callout type="info" title="المراجع">
+
+[إجراء القاعدة](/configuration/route/rule_action/) / 
+[Block](/configuration/outbound/block/) / 
+[DNS](/configuration/outbound/dns/)
+
+</Callout>
+
+<Tabs items={["Block", "DNS"]}>
+<Tab value="Block">
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "block",
+      "tag": "block"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "outbound": "block"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "action": "reject"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DNS">
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "inbound": [
+    {
+      ...,
+
+      "sniff": true
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "dns",
+      "type": "dns"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "protocol": "dns",
+        "outbound": "dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### ترحيل حقول الوارد القديمة إلى إجراءات القواعد [#migrate-legacy-inbound-fields-to-rule-actions]
+
+حقول الوارد مُهمَلة ويمكن استبدالها بإجراءات القواعد.
+
+<Callout type="info" title="المراجع">
+
+[حقول الاستماع](/configuration/shared/listen/) /
+[القاعدة](/configuration/route/rule/) / 
+[إجراء القاعدة](/configuration/route/rule_action/) / 
+[قاعدة DNS](/configuration/dns/rule/) / 
+[إجراء قاعدة DNS](/configuration/dns/rule_action/)
+
+</Callout>
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "sniff": true,
+      "sniff_timeout": "1s",
+      "domain_strategy": "prefer_ipv4"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "in"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": "in",
+        "action": "resolve",
+        "strategy": "prefer_ipv4"
+      },
+      {
+        "inbound": "in",
+        "action": "sniff",
+        "timeout": "1s"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### ترحيل حقول تجاوز الوجهة إلى خيارات التوجيه [#migrate-destination-override-fields-to-route-options]
+
+حقول تجاوز الوجهة في الصادر direct مُهمَلة ويمكن استبدالها بخيارات التوجيه.
+
+<Callout type="info" title="المراجع">
+
+[إجراء القاعدة](/configuration/route/rule_action/) /
+[Direct](/configuration/outbound/direct/)
+
+</Callout>
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "override_address": "1.1.1.1",
+      "override_port": 443
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "route-options", // أو route
+        "override_address": "1.1.1.1",
+        "override_port": 443
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### ترحيل الصادر WireGuard إلى نقطة نهاية [#migrate-wireguard-outbound-to-endpoint]
+
+الصادر WireGuard مُهمَل ويمكن استبداله بنقطة نهاية (endpoint).
+
+<Callout type="info" title="المراجع">
+
+[نقطة النهاية](/configuration/endpoint/) /
+[نقطة النهاية WireGuard](/configuration/endpoint/wireguard/) /
+[الصادر WireGuard](/configuration/outbound/wireguard/)
+
+</Callout>
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "wireguard",
+      "tag": "wg-out",
+
+      "server": "127.0.0.1",
+      "server_port": 10001,
+      "system_interface": true,
+      "gso": true,
+      "interface_name": "wg0",
+      "local_address": [
+        "10.0.0.1/32"
+      ],
+      "private_key": "<private_key>",
+      "peer_public_key": "<peer_public_key>",
+      "pre_shared_key": "<pre_shared_key>",
+      "reserved": [0, 0, 0],
+      "mtu": 1408
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "wireguard",
+      "tag": "wg-ep",
+      "system": true,
+      "name": "wg0",
+      "mtu": 1408,
+      "address": [
+        "10.0.0.2/32"
+      ],
+      "private_key": "<private_key>",
+      "listen_port": 10000,
+      "peers": [
+        {
+          "address": "127.0.0.1",
+          "port": 10001,
+          "public_key": "<peer_public_key>",
+          "pre_shared_key": "<pre_shared_key>",
+          "allowed_ips": [
+            "0.0.0.0/0"
+          ],
+          "persistent_keepalive_interval": 30,
+          "reserved": [0, 0, 0]
+        }
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.10.0
+
+### دمج حقول عناوين TUN [#tun-address-fields-are-merged]
+
+دُمج `inet4_address` و`inet6_address` في `address`،
+ودُمج `inet4_route_address` و`inet6_route_address` في `route_address`،
+ودُمج `inet4_route_exclude_address` و`inet6_route_exclude_address` في `route_exclude_address`.
+
+<Callout type="info" title="المراجع">
+
+[TUN](/configuration/inbound/tun/)
+
+</Callout>
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "inet4_address": "172.19.0.1/30",
+      "inet6_address": "fdfe:dcba:9876::1/126",
+      "inet4_route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1"
+      ],
+      "inet6_route_address": [
+        "::/1",
+        "8000::/1"
+      ],
+      "inet4_route_exclude_address": [
+        "192.168.0.0/16"
+      ],
+      "inet6_route_exclude_address": [
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1",
+        "::/1",
+        "8000::/1"
+      ],
+      "route_exclude_address": [
+        "192.168.0.0/16",
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.9.5
+
+### تحديثات Bundle Identifier في عملاء منصات Apple [#bundle-identifier-updates-in-apple-platform-clients]
+
+بسبب مشكلات في حساب مطوّر Apple القديم الخاص بنا،
+لم يكن أمامنا سوى تغيير معرّفات الحزم (Bundle Identifiers) لإعادة إدراج تطبيقات sing-box،
+ما يعني أن البيانات لن تُورَث تلقائيًا.
+
+على iOS، يجب عليك نسخ بياناتك القديمة احتياطيًا بنفسك (إن كان لا يزال بإمكانك الوصول إليها)؛  
+وعلى tvOS، يجب عليك إعادة استيراد ملفات التعريف من iPhone أو iPad أو إنشاؤها يدويًا؛  
+وعلى macOS، يمكنك ترحيل مجلد البيانات باستخدام الأمر التالي:
+
+```bash
+cd ~/Library/Group\ Containers && \ 
+  mv group.io.nekohasekai.sfa group.io.nekohasekai.sfavt
+```
+
+## 1.9.0
+
+### تحديث سلوك `domain_suffix` [#domain_suffix-behavior-update]
+
+قبل sing-box 1.9.0، كان `domain_suffix` يطابق اللواحق الحرفية.
+
+يعدّل sing-box 1.9.0 سلوك `domain_suffix`: إذا كانت قيمة القاعدة تبدأ بـ `.`،
+فلا يتغير السلوك، وإلا فإنه يطابق `(domain|.+\.domain)` بدلًا من ذلك.
+
+### تحديث تنسيق `process_path` على Windows [#process_path-format-update-on-windows]
+
+قاعدة `process_path` في sing-box موروثة من Clash،
+وتستخدم الشيفرة الأصلية تنسيق المسار المحلي للنظام (مثل `\Device\HarddiskVolume1\folder\program.exe`)،
+لكن عندما يحتوي الجهاز على عدة أقراص، لا يكون الرقم التسلسلي لـ HarddiskVolume ثابتًا.
+
+يجعل sing-box 1.9.0 الدالة QueryFullProcessImageNameW تُخرج مسار Win32 (مثل `C:\folder\program.exe`)،
+وهو ما سيُخِلّ بحالات استخدام `process_path` الحالية على Windows.
+
+## 1.8.0
+
+### ترحيل ملف التخزين المؤقت من Clash API إلى خيارات مستقلة [#migrate-cache-file-from-clash-api-to-independent-options]
+
+<Callout type="info" title="المراجع">
+
+[Clash API](/configuration/experimental/clash-api/) / 
+[ملف التخزين المؤقت](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "experimental": {
+    "clash_api": {
+      "cache_file": "cache.db", // القيمة الافتراضية
+      "cahce_id": "my_profile2",
+      "store_mode": true,
+      "store_selected": true,
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "experimental"  : {
+    "cache_file": {
+      "enabled": true,
+      "path": "cache.db", // القيمة الافتراضية
+      "cache_id": "my_profile2",
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### ترحيل GeoIP إلى مجموعات القواعد [#migrate-geoip-to-rule-sets]
+
+<Callout type="info" title="المراجع">
+
+[GeoIP](/configuration/route/geoip/) / 
+[التوجيه](/configuration/route/) / 
+[قاعدة التوجيه](/configuration/route/rule/) / 
+[قاعدة DNS](/configuration/dns/rule/) / 
+[مجموعة القواعد](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+يمكن أن تساعدك أوامر `sing-box geoip` في تحويل GeoIP المخصص إلى مجموعات قواعد.
+
+</Callout>
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geoip": "private",
+        "outbound": "direct"
+      },
+      {
+        "geoip": "cn",
+        "outbound": "direct"
+      },
+      {
+        "source_geoip": "cn",
+        "outbound": "block"
+      }
+    ],
+    "geoip": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-cn",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-us",
+        "rule_set_ipcidr_match_source": true,
+        "outbound": "block"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geoip-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs",
+        "download_detour": "proxy"
+      },
+      {
+        "tag": "geoip-us",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-us.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // مطلوب لحفظ ذاكرة التخزين المؤقت لمجموعات القواعد
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### ترحيل Geosite إلى مجموعات القواعد [#migrate-geosite-to-rule-sets]
+
+<Callout type="info" title="المراجع">
+
+[Geosite](/configuration/route/geosite/) / 
+[التوجيه](/configuration/route/) / 
+[قاعدة التوجيه](/configuration/route/rule/) / 
+[قاعدة DNS](/configuration/dns/rule/) / 
+[مجموعة القواعد](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+يمكن أن تساعدك أوامر `sing-box geosite` في تحويل Geosite المخصص إلى مجموعات قواعد.
+
+</Callout>
+
+<Tabs items={["مُهمَل", "جديد"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geosite": "cn",
+        "outbound": "direct"
+      }
+    ],
+    "geosite": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="جديد">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "rule_set": "geosite-cn",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geosite-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // مطلوب لحفظ ذاكرة التخزين المؤقت لمجموعات القواعد
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>

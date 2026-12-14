@@ -1,0 +1,56 @@
+---
+title: قابلیت‌ها
+---
+
+#### گزینه‌های رابط کاربری [#ui-options]
+
+* همیشه روشن
+* شامل کردن همهٔ شبکه‌ها (پراکسی کردن ترافیک شبکهٔ محلی و سرویس‌های سلولی)
+* (Apple tvOS) وارد کردن پروفایل از iPhone/iPad
+
+#### سرویس [#service]
+
+SFI/SFM/SFT به شما امکان می‌دهد sing-box را از طریق NetworkExtension با Application Extension یا System Extension اجرا کنید.
+
+#### TUN
+
+SFI/SFM/SFT یک پیاده‌سازی TUN بدون نیاز به دسترسی ممتاز را از طریق NetworkExtension فراهم می‌کند.
+
+| گزینهٔ ورودی TUN              | در دسترس          | توضیح             |
+|-------------------------------|-------------------|-------------------|
+| `interface_name`              | ❌ | مدیریت‌شده توسط Darwin |
+| `inet4_address`               | ✅  | /                 |
+| `inet6_address`               | ✅  | /                 |
+| `mtu`                         | ✅  | /                 |
+| `gso`                         | ❌  | پیاده‌سازی نشده   |
+| `auto_route`                  | ✅  | /                 |
+| `strict_route`                | ❌ | پیاده‌سازی نشده   |
+| `inet4_route_address`         | ✅  | /                 |
+| `inet6_route_address`         | ✅  | /                 |
+| `inet4_route_exclude_address` | ✅  | /                 |
+| `inet6_route_exclude_address` | ✅  | /                 |
+| `stack`                       | ✅  | /                 |
+| `include_interface`           | ❌ | پیاده‌سازی نشده   |
+| `exclude_interface`           | ❌ | پیاده‌سازی نشده   |
+| `include_uid`                 | ❌ | پیاده‌سازی نشده   |
+| `exclude_uid`                 | ❌ | پیاده‌سازی نشده   |
+| `include_android_user`        | ❌ | پیاده‌سازی نشده   |
+| `include_package`             | ❌ | پیاده‌سازی نشده   |
+| `exclude_package`             | ❌ | پیاده‌سازی نشده   |
+| `platform`                    | ✅  | /                 |
+
+| گزینهٔ قانون مسیریابی یا DNS | در دسترس         | توضیح                 |
+|-----------------------|------------------|-----------------------|
+| `process_name`        | ⚠️ | فقط در نسخهٔ مستقل macOS و نسخهٔ جیلبریک iOS پشتیبانی می‌شود |
+| `process_path`        | ⚠️ | فقط در نسخهٔ مستقل macOS و نسخهٔ جیلبریک iOS پشتیبانی می‌شود |
+| `process_path_regex`  | ⚠️ | فقط در نسخهٔ مستقل macOS و نسخهٔ جیلبریک iOS پشتیبانی می‌شود |
+| `package_name`        | ❌ | /                     |
+| `package_name_regex`  | ❌ | /                     |
+| `user`                | ⚠️ | فقط در نسخهٔ مستقل macOS و نسخهٔ جیلبریک iOS پشتیبانی می‌شود |
+| `user_id`             | ⚠️ | فقط در نسخهٔ مستقل macOS و نسخهٔ جیلبریک iOS پشتیبانی می‌شود |
+| `wifi_ssid`           | ⚠️ | فقط در iOS پشتیبانی می‌شود |
+| `wifi_bssid`          | ⚠️ | فقط در iOS پشتیبانی می‌شود |
+
+### متفرقه [#chore]
+
+* گزارش‌های خرابی در `تنظیمات` -> `مشاهدهٔ گزارش سرویس` قرار دارند

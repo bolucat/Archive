@@ -1,0 +1,219 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2 એ QUIC પર આધારિત એક સરળ, ચીન-નિર્મિત પ્રોટોકૉલ છે.
+તેનું મુખ્ય આકર્ષણ Brutal છે, જે એક કન્જેશન કંટ્રોલ અલ્ગોરિધમ છે જે
+પૅકેટ લૉસ છતાં વપરાશકર્તા-નિર્ધારિત બૅન્ડવિડ્થ હાંસલ કરવાનો પ્રયાસ કરે છે.
+
+<Callout type="warn">
+
+GFW ભાગ્યે જ UDP-આધારિત પ્રૉક્સીઝને બ્લૉક કરતું હોવા છતાં, આવા પ્રોટોકૉલ્સમાં TCP-આધારિત પ્રૉક્સીઝ કરતાં ઘણી વધુ સ્પષ્ટ લાક્ષણિકતાઓ હોય છે.
+
+</Callout>
+
+| સ્પેસિફિકેશન                                                             | નિષ્ક્રિય શોધનો પ્રતિકાર | સક્રિય તપાસનો પ્રતિકાર |
+|---------------------------------------------------------------------------|---------------------------|-----------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️                      | ✅                     |
+
+## પાસવર્ડ જનરેટર [#password-generator]
+
+<PasswordGenerator />
+
+## અધિકૃત Hysteriaથી તફાવત [#difference-from-official-hysteria]
+
+સત્તાવાર પ્રોગ્રામ **userpass** નામની પ્રમાણીકરણ પદ્ધતિને સમર્થન આપે છે,
+જે મૂળભૂત રીતે `<username>:<password>`ના સંયોજનને વાસ્તવિક પાસવર્ડ તરીકે વાપરે છે,
+જ્યારે sing-box આ ઉપનામ આપતું નથી.
+સત્તાવાર પ્રોગ્રામ સાથે sing-box વાપરવા માટે, તમારે તે સંયોજન વાસ્તવિક પાસવર્ડ તરીકે ભરવું પડશે.
+
+## સર્વર ઉદાહરણ [#server-example]
+
+<Callout type="info">
+
+`up_mbps` અને `down_mbps` મૂલ્યોને તમારા સર્વરની વાસ્તવિક બૅન્ડવિડ્થ સાથે બદલો.
+
+</Callout>
+
+<Tabs items={["લોકલ પ્રમાણપત્ર સાથે", "ACME સાથે", "ACME અને Cloudflare API સાથે"]}>
+<Tab value="લોકલ પ્રમાણપત્ર સાથે">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME સાથે">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME અને Cloudflare API સાથે">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## ક્લાયન્ટ ઉદાહરણ [#client-example]
+
+<Callout type="info">
+
+`up_mbps` અને `down_mbps` મૂલ્યોને તમારા ક્લાયન્ટની વાસ્તવિક બૅન્ડવિડ્થ સાથે બદલો.
+
+</Callout>
+
+<Tabs items={["માન્ય પ્રમાણપત્ર સાથે", "સ્વ-હસ્તાક્ષરિત પ્રમાણપત્ર સાથે", "પ્રમાણપત્ર ચકાસણી અવગણો"]}>
+<Tab value="માન્ય પ્રમાણપત્ર સાથે">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="સ્વ-હસ્તાક્ષરિત પ્રમાણપત્ર સાથે">
+
+<Callout type="info" title="ટિપ">
+
+કન્ફિગરેશન અને પ્રમાણપત્રને એક ફાઇલમાં મર્જ કરવા માટે `sing-box merge` કમાન્ડ વાપરો.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="પ્રમાણપત્ર ચકાસણી અવગણો">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

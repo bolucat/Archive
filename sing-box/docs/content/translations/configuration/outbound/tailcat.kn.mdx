@@ -1,0 +1,85 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="sing-box 1.15.0 ರಿಂದ" />
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-out",
+
+  "private_key": "",
+  "server_public_key": "",
+  "server_disco_key": "",
+  "pre_shared_key": "",
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### private_key
+
+ಖಾಸಗಿ ಕೀ.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ ಯಾದೃಚ್ಛಿಕ ಕೀಯನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.
+
+ಸರ್ವರ್ `users` ಜೊತೆಗೆ ಕ್ಲೈಂಟ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿದಾಗ, ಅಥವಾ DERP ಸರ್ವರ್ `verify_client_inbound` ಅಥವಾ `verify_client_key` ಜೊತೆಗೆ ಕ್ಲೈಂಟ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿದಾಗ ಅಗತ್ಯವಿದೆ.
+
+#### server_public_key
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಸರ್ವರ್ ಸಾರ್ವಜನಿಕ ಕೀ.
+
+#### server_disco_key
+
+**ಅಗತ್ಯವಿದೆ**
+
+ಸರ್ವರ್ disco ಸಾರ್ವಜನಿಕ ಕೀ.
+
+#### pre_shared_key
+
+ಪೂರ್ವ-ಹಂಚಿದ ಕೀ.
+
+#### derp_map_url
+
+[DERP ನಕ್ಷೆ](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap) ಯ URL.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `https://tailcat.dev/derpmap.json` ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### derp_region
+
+DERP ನಕ್ಷೆಯಲ್ಲಿ DERP ಪ್ರದೇಶ ID.
+
+`derp_servers` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+#### derp_servers
+
+ಕಸ್ಟಮ್ DERP ಸರ್ವರ್‌ಗಳು, Tailcat ಇನ್‌ಬೌಂಡ್‌ನಲ್ಲಿ [derp_servers](/configuration/inbound/tailcat/#derp_servers) ನೋಡಿ.
+
+`derp_map_url` ಮತ್ತು `derp_region` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+#### http_client
+
+DERP ನಕ್ಷೆಯನ್ನು ಪಡೆಯಲು ಬಳಸುವ HTTP ಕ್ಲೈಂಟ್.
+
+ವಿವರಗಳಿಗಾಗಿ [HTTP ಕ್ಲೈಂಟ್](/configuration/shared/http-client/) ನೋಡಿ.
+
+### ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು [#dial-fields]
+
+<Callout type="info">
+
+Tailcat ಔಟ್‌ಬೌಂಡ್‌ಗಳಲ್ಲಿನ ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು ಅದು DERP ಸರ್ವರ್‌ಗಳಿಗೆ ಹೇಗೆ ಸಂಪರ್ಕಿಸುತ್ತದೆ ಎಂಬುದನ್ನು ಮಾತ್ರ ನಿಯಂತ್ರಿಸುತ್ತವೆ ಮತ್ತು ನಿಜವಾದ ಸಂಪರ್ಕಗಳೊಂದಿಗೆ ಯಾವುದೇ ಸಂಬಂಧವನ್ನು ಹೊಂದಿಲ್ಲ.
+
+</Callout>
+
+ವಿವರಗಳಿಗಾಗಿ [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/) ನೋಡಿ.

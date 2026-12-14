@@ -1,0 +1,29 @@
+---
+title: Implicit
+---
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Se atașează la un spațiu de nume de rețea existent.
+
+### Structură [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "default", // opțional
+      "tag": "",
+      "path": ""
+    }
+  ]
+}
+```
+
+### Câmpuri [#fields]
+
+#### path
+
+**Obligatoriu**
+
+Numele sau calea spațiului de nume de rețea, de exemplu `sing` sau `/run/netns/sing`.

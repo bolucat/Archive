@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### Πεδία [#fields]
+
+#### service
+
+**Υποχρεωτικό**
+
+Το tag της [υπηρεσίας Resolved](/configuration/service/resolved/).
+
+#### accept_default_resolvers
+
+Υποδεικνύει αν οι προεπιλεγμένοι επιλυτές DNS θα γίνονται δεκτοί για εφεδρικά ερωτήματα, επιπλέον των τομέων αντιστοίχισης.
+
+Συγκεκριμένα, προεπιλεγμένοι επιλυτές DNS είναι οι διακομιστές DNS για τους οποίους έχει οριστεί `SetLinkDefaultRoute` ή `SetLinkDomains ~.`.
+
+Αν δεν είναι ενεργοποιημένο, για αιτήματα που δεν ταιριάζουν με τομείς αναζήτησης ή αντιστοίχισης επιστρέφεται `NXDOMAIN`.
+
+### Παραδείγματα [#examples]
+
+<Tabs items={["Μόνο split DNS", "Χρήση ως καθολικό DNS"]}>
+<Tab value="Μόνο split DNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Χρήση ως καθολικό DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

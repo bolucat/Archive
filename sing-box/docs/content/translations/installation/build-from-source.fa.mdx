@@ -1,0 +1,130 @@
+---
+title: ساخت از کد منبع
+---
+
+## پیش‌نیازها [#requirements]
+
+### sing-box 1.15
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9
+
+* Go 1.18.5 - 1.22.x
+* Go 1.20.0 - 1.22.x در صورت فعال بودن برچسب `with_quic` یا `with_utls`
+
+## ساخت ساده [#simple-build]
+
+```bash
+make
+```
+
+یا ساخت و نصب فایل اجرایی در `$GOBIN`:
+
+```bash
+make install
+```
+
+## ساخت سفارشی [#custom-build]
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+یا
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## برچسب‌های ساخت [#build-tags]
+
+| برچسب ساخت                          | فعال به‌صورت پیش‌فرض | توضیحات                                                                                                                                                                                                                                                                                                          |
+|------------------------------------|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `with_quic`                        | ✅     | ساخت با پشتیبانی از QUIC؛ ببینید: [انتقال‌های DNS از نوع QUIC و HTTP3](/configuration/dns/server/)، [ورودی Naive](/configuration/inbound/naive/)، [ورودی Hysteria](/configuration/inbound/hysteria/)، [خروجی Hysteria](/configuration/outbound/hysteria/) و [لایهٔ انتقال V2Ray#QUIC](/configuration/shared/v2ray-transport/#quic). |
+| `with_grpc`                        | ❌    | ساخت با پشتیبانی از gRPC استاندارد؛ ببینید: [لایهٔ انتقال V2Ray#gRPC](/configuration/shared/v2ray-transport/#grpc).                                                                                                                                                                                                                      |
+| `with_dhcp`                        | ✅     | ساخت با پشتیبانی از DHCP؛ ببینید: [انتقال DNS از نوع DHCP](/configuration/dns/server/).                                                                                                                                                                                                                                                 |
+| `with_wireguard`                   | ✅     | ساخت با پشتیبانی از WireGuard؛ ببینید: [خروجی WireGuard](/configuration/outbound/wireguard/).                                                                                                                                                                                                                                    |
+| `with_ikev2`                       | ✅     | ساخت با پشتیبانی از IKEv2؛ ببینید: [Endpoint کلاینت IKEv2](/configuration/endpoint/ikev2-client/)، [Endpoint سرور IKEv2](/configuration/endpoint/ikev2-server/) و [سرور DNS از نوع IKEv2](/configuration/dns/server/ikev2/).                                                                                                         |
+| `with_utls`                        | ✅     | ساخت با پشتیبانی از [uTLS](https://github.com/refraction-networking/utls) برای TLS خروجی؛ ببینید: [TLS](/configuration/shared/tls/#utls).                                                                                                                                                                                          |
+| `with_acme`                        | ✅     | ساخت با پشتیبانی از صادرکنندهٔ گواهی TLS از نوع ACME؛ ببینید: [TLS](/configuration/shared/tls/).                                                                                                                                                                                                                                         |
+| `with_clash_api`                   | ✅     | ساخت با پشتیبانی از Clash API؛ ببینید: [Clash API](/configuration/experimental/clash-api/).                                                                                                                                                                                                                                         |
+| `with_v2ray_api`                   | ❌    | ساخت با پشتیبانی از V2Ray API؛ ببینید: [V2Ray API](/configuration/experimental/v2ray-api/).                                                                                                                                                                                                                                         |
+| `with_gvisor`                      | ❌     | ساخت با پشتیبانی از gVisor؛ مورد نیاز [stackهای Tun](/configuration/inbound/tun/#stack) منسوخ‌شدهٔ `gvisor` / `mixed`.                                                                                                                                                                   |
+| `with_embedded_tor` (نیازمند CGO) | ❌    | ساخت با پشتیبانی از Tor تعبیه‌شده؛ ببینید: [خروجی Tor](/configuration/outbound/tor/).                                                                                                                                                                                                                                             |
+| `with_tailscale`                   | ✅     | ساخت با پشتیبانی از Tailscale؛ ببینید: [Endpoint از نوع Tailscale](/configuration/endpoint/tailscale/).                                                                                                                                                                                                                                     |
+| `with_naive_outbound`              | ✅     | ساخت با پشتیبانی از خروجی NaiveProxy؛ ببینید: [خروجی NaiveProxy](/configuration/outbound/naive/).                                                                                                                                                                                                                             |
+| `with_cloudflared`                 | ✅     | ساخت با پشتیبانی از ورودی Cloudflare Tunnel؛ ببینید: [ورودی Cloudflared](/configuration/inbound/cloudflared/).                                                                                                                                                                                                                  |
+| `badlinkname`                      | ✅     | فعال‌سازی دسترسی `go:linkname` به توابع داخلی کتابخانهٔ استاندارد.                                                                                                                                                                                                                                                            |
+| `tfogo_checklinkname0`             | ✅     | نشان می‌دهد که ساخت از پرچم لینکر `-checklinkname=0` استفاده می‌کند. همراه با `badlinkname` الزامی است.                                                                                                                                                                                                                            |
+
+تغییر فهرست پیش‌فرض برچسب‌های ساخت توصیه نمی‌شود، مگر اینکه واقعاً بدانید چه چیزی را اضافه می‌کنید.
+
+## پرچم‌های لینکر [#linker-flags]
+
+پرچم‌های لینکر لازم برای ساخت‌های رسمی در `release/LDFLAGS` نگهداری می‌شوند. ساخت‌های downstream باید از این فایل بدون تغییر استفاده کنند.
+
+| پرچم                                                        | توضیحات                                                                                                                                                                                                           |
+|-------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `-checklinkname=0`                                          | همراه با برچسب ساخت `badlinkname` الزامی است.                                                                                                                                                                     |
+
+## برای بسته‌سازان downstream [#for-downstream-packagers]
+
+فهرست‌های پیش‌فرض برچسب ساخت و پرچم‌های لینکر به‌صورت فایل در مخزن موجودند تا بسته‌سازان downstream مستقیماً به آن‌ها ارجاع دهند:
+
+| فایل | توضیحات |
+|------|-------------|
+| `release/DEFAULT_BUILD_TAGS` | پیش‌فرض برای Linux (معماری‌های رایج)، Darwin و Android. |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | پیش‌فرض برای Windows (شامل `with_purego`). |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | پیش‌فرض برای سایر سکوها (بدون `with_naive_outbound`). |
+| `release/LDFLAGS` | پرچم‌های لینکر الزامی (بالا را ببینید). |
+
+## with_naive_outbound
+
+خروجی NaiveProxy بسته به سکوی هدف به پیکربندی ساخت ویژه‌ای نیاز دارد.
+
+### سکوهای پشتیبانی‌شده [#supported-platforms]
+
+| سکو             | معماری‌ها                                              | حالت   | پیش‌نیازها                                                      |
+|-----------------|--------------------------------------------------------|--------|-----------------------------------------------------------------|
+| Linux           | amd64, arm64                                           | purego | هیچ (کتابخانه در نسخه‌های رسمی گنجانده شده است)                |
+| Linux           | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO    | زنجیرهٔ ابزار Chromium، و glibc >= 2.31 (loong64: >= 2.36) در زمان اجرا |
+| Linux (musl)    | 386, amd64, arm, arm64, mipsle, riscv64, loong64       | CGO    | زنجیرهٔ ابزار Chromium                                          |
+| Windows         | amd64, arm64                                           | purego | هیچ (کتابخانه در نسخه‌های رسمی گنجانده شده است)                |
+| سکوهای Apple    | *                                                      | CGO    | Xcode                                                           |
+| Android         | *                                                      | CGO    | Android NDK                                                     |
+
+### Windows
+
+از برچسب `with_purego` استفاده کنید.
+
+در نسخه‌های رسمی، `libcronet.dll` داخل آرشیو قرار دارد. برای فایل‌های اجرایی ساخته‌شده توسط خودتان، آن را از [نسخه‌های cronet-go](https://github.com/sagernet/cronet-go/releases) دانلود کنید و در همان پوشهٔ `sing-box.exe` یا در یکی از پوشه‌های موجود در `PATH` قرار دهید.
+
+### Linux (purego، فقط amd64/arm64) [#linux-purego-amd64arm64-only]
+
+از برچسب `with_purego` استفاده کنید.
+
+در نسخه‌های رسمی، `libcronet.so` داخل آرشیو قرار دارد. برای فایل‌های اجرایی ساخته‌شده توسط خودتان، آن را از [نسخه‌های cronet-go](https://github.com/sagernet/cronet-go/releases) دانلود کنید و در همان پوشهٔ فایل اجرایی sing-box یا در مسیر کتابخانه‌های سیستم قرار دهید.
+
+### Linux (CGO)
+
+[cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions) را ببینید.
+
+- **ساخت glibc**: در زمان اجرا به glibc >= 2.31 نیاز دارد
+- **ساخت musl**: از برچسب `with_musl` استفاده کنید؛ به‌صورت ایستا لینک می‌شود و در زمان اجرا پیش‌نیازی ندارد
+
+### سکوهای Apple / Android [#apple-platforms--android]
+
+[cronet-go](https://github.com/sagernet/cronet-go) را ببینید.

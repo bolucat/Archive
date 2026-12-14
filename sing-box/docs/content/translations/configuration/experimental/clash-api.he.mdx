@@ -1,0 +1,186 @@
+---
+title: Clash API
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.10.0">
+
+- ➕ [access_control_allow_origin](#access_control_allow_origin)
+- ➕ [access_control_allow_private_network](#access_control_allow_private_network)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.8.0">
+
+- 🗑️ [store_mode](#store_mode)
+- 🗑️ [store_selected](#store_selected)
+- 🗑️ [store_fakeip](#store_fakeip)
+- 🗑️ [cache_file](#cache_file)
+- 🗑️ [cache_id](#cache_id)
+
+</Callout>
+
+### מבנה [#structure]
+
+<Tabs items={["מבנה", "דוגמה (מקוון)", "דוגמה (הורדה)"]}>
+<Tab value="מבנה">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "external_ui": "",
+  "external_ui_download_url": "",
+  "external_ui_download_detour": "",
+  "secret": "",
+  "default_mode": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+
+  // הוצא משימוש
+
+  "store_mode": false,
+  "store_selected": false,
+  "store_fakeip": false,
+  "cache_file": "",
+  "cache_id": ""
+}
+```
+
+</Tab>
+<Tab value="דוגמה (מקוון)">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "access_control_allow_origin": [
+    "http://127.0.0.1",
+    "http://yacd.haishan.me"
+  ],
+  "access_control_allow_private_network": true
+}
+```
+
+</Tab>
+<Tab value="דוגמה (הורדה)">
+
+```json
+{
+  "external_controller": "0.0.0.0:9090",
+  "external_ui": "dashboard"
+  // "external_ui_download_detour": "direct"
+}
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+ניתן להשמיט את סימון מערך ה-JSON ‏[] כאשר התוכן כולל פריט אחד בלבד
+
+</Callout>
+
+### שדות [#fields]
+
+#### external_controller
+
+כתובת ההאזנה של ה-API מסוג RESTful. אם ריקה, Clash API יושבת.
+
+#### external_ui
+
+נתיב יחסי לתיקיית התצורה או נתיב מוחלט לתיקייה
+שבה מוצבים משאבי אינטרנט סטטיים. לאחר מכן sing-box
+יגיש אותם בכתובת `http://{{external-controller}}/ui`.
+
+#### external_ui_download_url
+
+כתובת URL להורדת קובץ ה-ZIP של הממשק החיצוני; משמשת אם תיקיית `external_ui` שצוינה ריקה.
+
+אם ריק, ייעשה שימוש ב-`https://github.com/MetaCubeX/Yacd-meta/archive/gh-pages.zip`.
+
+#### external_ui_download_detour
+
+ה-tag של ה-Outbound שדרכו יורד הממשק החיצוני.
+
+אם ריק, ייעשה שימוש ב-Outbound המוגדר כברירת מחדל.
+
+#### secret
+
+סוד עבור ה-API מסוג RESTful (אופציונלי)
+האימות מתבצע באמצעות ציון כותרת ה-HTTP ‏`Authorization: Bearer ${secret}`
+יש להגדיר סוד תמיד אם RESTful API מאזין בכתובת 0.0.0.0
+
+#### default_mode
+
+מצב ברירת המחדל ב-clash; אם ריק, ייעשה שימוש ב-`Rule`.
+
+להגדרה זו אין השפעה ישירה, אך ניתן להשתמש בה בכללי ניתוב ו-DNS באמצעות פריט הכלל `clash_mode`.
+
+#### access_control_allow_origin
+
+המקורות המותרים ב-CORS; אם ריק, ייעשה שימוש ב-`*`.
+
+כדי לגשת ל-Clash API ברשת פרטית מאתר אינטרנט ציבורי, יש לציין אותו במפורש ב-`access_control_allow_origin` במקום להשתמש ב-`*`.
+
+#### access_control_allow_private_network
+
+מתן גישה מרשת פרטית.
+
+כדי לגשת ל-Clash API ברשת פרטית מאתר אינטרנט ציבורי, יש להפעיל את `access_control_allow_private_network`.
+
+#### store_mode
+
+<Callout type="error" title="הוצא משימוש ב-sing-box 1.8.0">
+
+‏`store_mode` הוצא משימוש ב-Clash API ומופעל כברירת מחדל אם `cache_file.enabled`.
+
+</Callout>
+
+שמירת מצב Clash בקובץ המטמון.
+
+#### store_selected
+
+<Callout type="error" title="הוצא משימוש ב-sing-box 1.8.0">
+
+‏`store_selected` הוצא משימוש ב-Clash API ומופעל כברירת מחדל אם `cache_file.enabled`.
+
+</Callout>
+
+<Callout type="info">
+
+יש להגדיר tag עבור ה-Outbounds המיועדים.
+
+</Callout>
+
+שמירת ה-Outbound שנבחר עבור ה-Outbound מסוג `Selector` בקובץ המטמון.
+
+#### store_fakeip
+
+<Callout type="error" title="הוצא משימוש ב-sing-box 1.8.0">
+
+‏`store_fakeip` הוצא משימוש ב-Clash API והועבר ל-`cache_file.store_fakeip`.
+
+</Callout>
+
+שמירת fakeip בקובץ המטמון.
+
+#### cache_file
+
+<Callout type="error" title="הוצא משימוש ב-sing-box 1.8.0">
+
+‏`cache_file` הוצא משימוש ב-Clash API והועבר ל-`cache_file.enabled` ול-`cache_file.path`.
+
+</Callout>
+
+נתיב קובץ המטמון; אם ריק, ייעשה שימוש ב-`cache.db`.
+
+#### cache_id
+
+<Callout type="error" title="הוצא משימוש ב-sing-box 1.8.0">
+
+‏`cache_id` הוצא משימוש ב-Clash API והועבר ל-`cache_file.cache_id`.
+
+</Callout>
+
+מזהה בקובץ המטמון.
+
+אם אינו ריק, הנתונים שצוינו בתצורה ישתמשו במאגר נפרד שהמפתח שלו הוא מזהה זה.

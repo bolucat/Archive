@@ -1,0 +1,52 @@
+---
+title: ਡਾਇਰੈਕਟ
+---
+
+<Callout type="info" title="sing-box 1.11.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+`direct` ਆਊਟਬਾਊਂਡ ਬੇਨਤੀਆਂ ਸਿੱਧੀਆਂ ਭੇਜਦਾ ਹੈ।
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // ਡਾਇਲ ਫ਼ੀਲਡ
+}
+```
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### override_address
+
+<Callout type="error" title="sing-box 1.11.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+ਮੰਜ਼ਿਲ ਓਵਰਰਾਈਡ ਫ਼ੀਲਡ sing-box 1.11.0 ਵਿੱਚ ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤੇ ਗਏ ਹਨ ਅਤੇ sing-box 1.13.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤੇ ਜਾਣਗੇ, [ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-destination-override-fields-to-route-options) ਦੇਖੋ।
+
+</Callout>
+
+ਕਨੈਕਸ਼ਨ ਮੰਜ਼ਿਲ ਪਤਾ ਓਵਰਰਾਈਡ ਕਰੋ।
+
+#### override_port
+
+<Callout type="error" title="sing-box 1.11.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+ਮੰਜ਼ਿਲ ਓਵਰਰਾਈਡ ਫ਼ੀਲਡ sing-box 1.11.0 ਵਿੱਚ ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤੇ ਗਏ ਹਨ ਅਤੇ sing-box 1.13.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤੇ ਜਾਣਗੇ, [ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-destination-override-fields-to-route-options) ਦੇਖੋ।
+
+</Callout>
+
+ਕਨੈਕਸ਼ਨ ਮੰਜ਼ਿਲ ਪੋਰਟ ਓਵਰਰਾਈਡ ਕਰੋ।
+
+### ਡਾਇਲ ਫ਼ੀਲਡ [#dial-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [ਡਾਇਲ ਫ਼ੀਲਡ](/configuration/shared/dial/) ਦੇਖੋ।

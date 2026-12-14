@@ -1,0 +1,295 @@
+---
+title: ダイヤルフィールド
+---
+
+<Callout type="info" title="sing-box 1.14.0での変更">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0での変更">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0での変更">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0での変更">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### 構造
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // または {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // 非推奨
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+内容が1項目のみの場合は、JSON配列の[]を省略できます。
+
+</Callout>
+
+### フィールド
+
+#### detour
+
+上流アウトバウンドのタグ。
+
+有効にすると、ほかのすべてのフィールドは無視されます。
+
+#### bind_interface
+
+バインドするネットワークインターフェイス。
+
+#### inet4_bind_address
+
+バインドするIPv4アドレス。
+
+#### inet6_bind_address
+
+バインドするIPv6アドレス。
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+Linuxでのみサポートされます。
+
+</Callout>
+
+送信元アドレスにバインドする際にポートを予約しません。
+
+完全な4タプル（送信元IP、送信元ポート、宛先IP、宛先ポート）が一意である限り、同じ送信元ポートを複数の接続で再利用できるようになります。
+
+#### routing_mark
+
+<Callout type="info">
+
+Linuxでのみサポートされます。
+
+</Callout>
+
+netfilterのルーティングマークを設定します。
+
+整数（例: `1234`）と16進数の文字列（例: `"0x1234"`）がサポートされます。
+
+#### reuse_addr
+
+リスナーのアドレスを再利用します。
+
+#### netns
+
+<Callout type="info">
+
+Linuxでのみサポートされます。
+
+</Callout>
+
+ネットワーク名前空間を名前またはパスで設定します。
+
+sing-box 1.14.0以降では、[ネットワーク名前空間](/configuration/network-namespace/)のタグも使用できます。
+`unshare`ネットワーク名前空間を参照することは避けてください。
+
+#### connect_timeout
+
+接続タイムアウト。golangのDuration形式で指定します。
+
+Duration文字列は、符号付きにもできる10進数の並びで、
+各数値には小数部と単位サフィックスを付けられます。
+例: "300ms"、"-1.5h"、"2h45m"。
+有効な時間単位は"ns"、"us"（または"µs"）、"ms"、"s"、"m"、"h"です。
+
+#### tcp_fast_open
+
+TCP Fast Openを有効にします。
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Go 1.21が必要です。
+
+</Callout>
+
+TCP Multi Pathを有効にします。
+
+#### disable_tcp_keep_alive
+
+TCPキープアライブを無効にします。
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+デフォルト値が`10m`から`5m`に変更されました。
+
+</Callout>
+
+TCPキープアライブの初回待機時間。
+
+デフォルトでは`5m`が使用されます。
+
+#### tcp_keep_alive_interval
+
+TCPキープアライブの間隔。
+
+デフォルトでは`75s`が使用されます。
+
+#### udp_fragment
+
+UDPフラグメンテーションを有効にします。
+
+#### domain_resolver
+
+<Callout type="warn">
+
+`outbound` DNSルール項目は非推奨となり、sing-box 1.14.0で削除される予定です。そのため、sing-box 1.14.0以降、サーバアドレスにドメイン名を使用するアウトバウンド/エンドポイントではこの項目が必須になります。
+
+</Callout>
+
+<Callout type="info">
+
+DNSサーバが1つだけ構成されている場合、`domain_resolver`または`route.default_domain_resolver`は省略できます。
+
+</Callout>
+
+ドメイン名の解決に使用するドメインリゾルバを設定します。
+
+このオプションは、`action`フィールドを除いて[ルートDNSルールアクション](/configuration/dns/rule_action/#route)と同じ形式を使用します。
+
+このオプションに文字列を直接設定することは、このオプションの`server`を設定することと同等です。
+
+| アウトバウンド/エンドポイント | 影響を受けるドメイン         |
+|--------------------|--------------------------|
+| `direct`           | リクエスト内のドメイン        | 
+| その他             | サーバアドレス内のドメイン、ECH設定クエリのドメイン |
+
+#### network_strategy
+
+<Callout type="info">
+
+`auto_detect_interface`が有効になっている、AndroidおよびAppleプラットフォームのグラフィカルクライアントでのみサポートされます。
+
+</Callout>
+
+ネットワークインターフェイスを選択するための戦略。
+
+使用可能な値:
+
+- `default`（デフォルト）: デフォルトネットワーク、または`network_type`で指定されたネットワークに順番に接続します。
+- `hybrid`: すべてのネットワーク、または`network_type`で指定されたネットワークに同時に接続します。
+- `fallback`: デフォルトネットワーク、または`network_type`で指定された優先ネットワークに同時に接続し、利用できない場合やタイムアウトした場合はフォールバックネットワークを試します。
+
+fallbackでは、優先インターフェイスが失敗またはタイムアウトすると、
+15秒間の高速フォールバック状態（すべての優先ネットワークとフォールバックネットワークに同時に接続）に入り、
+優先ネットワークが回復するとすぐに終了します。
+
+`bind_interface`、`inet4_bind_address`、`inet6_bind_address`と同時に使用することはできません。
+
+#### network_type
+
+<Callout type="info">
+
+`auto_detect_interface`が有効になっている、AndroidおよびAppleプラットフォームのグラフィカルクライアントでのみサポートされます。
+
+</Callout>
+
+ネットワーク戦略が`default`または`hybrid`の場合に使用するネットワークタイプ、
+またはネットワーク戦略が`fallback`の場合に使用する優先ネットワークタイプ。
+
+使用可能な値: `wifi`、`cellular`、`ethernet`、`other`。
+
+デフォルトでは、デバイスのデフォルトネットワークが使用されます。
+
+#### fallback_network_type
+
+<Callout type="info">
+
+`auto_detect_interface`が有効になっている、AndroidおよびAppleプラットフォームのグラフィカルクライアントでのみサポートされます。
+
+</Callout>
+
+ネットワーク戦略が`fallback`の場合に、優先ネットワークが利用できないときやタイムアウトしたときに使用するフォールバックネットワークタイプ。
+
+デフォルトでは、優先ネットワーク以外のすべてのネットワークが使用されます。
+
+#### fallback_delay
+
+<Callout type="info">
+
+`auto_detect_interface`が有効になっている、AndroidおよびAppleプラットフォームのグラフィカルクライアントでのみサポートされます。
+
+</Callout>
+
+RFC 6555 Fast Fallback接続を開始するまでの待機時間。
+
+`domain_strategy`の場合は、IPv4/IPv6の構成に問題があるとみなして
+もう一方の種類のアドレスにフォールバックするまでに、接続の成功を待機する時間です。
+
+`network_strategy`の場合は、ほかのインターフェイスにフォールバックするまでに、
+接続の成功を待機する時間です。
+
+`domain_strategy`または`network_strategy`が設定されている場合にのみ有効です。
+
+デフォルトでは`300ms`が使用されます。
+
+#### domain_strategy
+
+<Callout type="error" title="sing-box 1.12.0で非推奨">
+
+`domain_strategy`は非推奨となり、sing-box 1.14.0で削除される予定です。[移行](/migration/#アウトバウンドのドメイン戦略オプションからドメインリゾルバへの移行)を確認してください。
+
+</Callout>
+
+使用可能な値: `prefer_ipv4`、`prefer_ipv6`、`ipv4_only`、`ipv6_only`。
+
+設定すると、リクエストされたドメイン名は接続前にIPに解決されます。
+
+| アウトバウンド | 影響を受けるドメイン         |
+|----------|--------------------------|
+| `direct` | リクエスト内のドメイン        |
+| その他   | サーバアドレス内のドメイン |

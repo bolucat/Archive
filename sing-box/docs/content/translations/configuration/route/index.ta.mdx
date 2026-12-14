@@ -1,0 +1,208 @@
+---
+title: ரூட்டிங்
+---
+
+<Callout type="info" title="sing-box 1.14.0 இல் மாற்றங்கள்">
+
+- ➕ [default_http_client](#default_http_client)
+- ➕ [find_neighbor](#find_neighbor)
+- ➕ [dhcp_lease_files](#dhcp_lease_files)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 இல் மாற்றங்கள்">
+
+- ➕ [default_domain_resolver](#default_domain_resolver)
+- 🗑️ [geoip](/configuration/route/geoip/)
+- 🗑️ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 இல் மாற்றங்கள்">
+
+- ➕ [default_network_strategy](#default_network_strategy)
+- ➕ [default_network_type](#default_network_type)
+- ➕ [default_fallback_network_type](#default_fallback_network_type)
+- ➕ [default_fallback_delay](#default_fallback_delay)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 இல் மாற்றங்கள்">
+
+- ➕ [rule_set](#rule_set)
+- ⏳ [geoip](/configuration/route/geoip/)
+- ⏳ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "route": {
+    "rules": [],
+    "rule_set": [],
+    "final": "",
+    "auto_detect_interface": false,
+    "override_android_vpn": false,
+    "default_interface": "",
+    "default_mark": 0,
+    "find_process": false,
+    "find_neighbor": false,
+    "dhcp_lease_files": [],
+    "default_http_client": "",
+    "default_domain_resolver": "", // அல்லது {}
+    "default_network_strategy": "",
+    "default_network_type": [],
+    "default_fallback_network_type": [],
+    "default_fallback_delay": "",
+    
+    // அகற்றப்பட்டவை
+
+    "geoip": {},
+    "geosite": {}
+  }
+}
+```
+
+<Callout type="info">
+
+உள்ளடக்கம் ஒரே ஒரு உருப்படியாக இருக்கும்போது JSON அணி [] குறிச்சொல்லைத் தவிர்க்கலாம்
+
+</Callout>
+
+### புலங்கள் [#fields]
+
+#### rules
+
+[ரூட்டிங் விதி](/configuration/route/rule/) பட்டியல்
+
+#### rule_set
+
+[விதித் தொகுப்பு](/configuration/rule-set/) பட்டியல்
+
+#### final
+
+இயல்புநிலை வெளிச்செல்லும் குறிச்சொல். காலியாக இருந்தால் முதல் வெளிச்செல்லும் இணைப்பு பயன்படுத்தப்படும்.
+
+#### auto_detect_interface
+
+<Callout type="info">
+
+Linux, Windows மற்றும் macOS இல் மட்டுமே ஆதரிக்கப்படுகிறது.
+
+</Callout>
+
+tun இன் கீழ் ரூட்டிங் சுழற்சிகளைத் தடுக்க இயல்புநிலையாக வெளிச்செல்லும் இணைப்புகளை இயல்புநிலை NIC உடன் பிணை.
+
+`outbound.bind_interface` அமைக்கப்பட்டிருந்தால் எந்த விளைவும் இல்லை.
+
+#### override_android_vpn
+
+<Callout type="info">
+
+Android இல் மட்டுமே ஆதரிக்கப்படுகிறது.
+
+</Callout>
+
+`auto_detect_interface` இயக்கப்பட்டிருக்கும்போது Android VPN ஐ அப்ஸ்ட்ரீம் NIC ஆக ஏற்றுக்கொள்.
+
+#### default_interface
+
+<Callout type="info">
+
+Linux, Windows மற்றும் macOS இல் மட்டுமே ஆதரிக்கப்படுகிறது.
+
+</Callout>
+
+tun இன் கீழ் ரூட்டிங் சுழற்சிகளைத் தடுக்க இயல்புநிலையாக வெளிச்செல்லும் இணைப்புகளைக் குறிப்பிடப்பட்ட NIC உடன் பிணை.
+
+`auto_detect_interface` அமைக்கப்பட்டிருந்தால் எந்த விளைவும் இல்லை.
+
+#### default_mark
+
+<Callout type="info">
+
+Linux இல் மட்டுமே ஆதரிக்கப்படுகிறது.
+
+</Callout>
+
+இயல்புநிலையாக ரூட்டிங் குறியை (routing mark) அமை.
+
+`outbound.routing_mark` அமைக்கப்பட்டிருந்தால் எந்த விளைவும் இல்லை.
+
+#### find_process
+
+<Callout type="info">
+
+Linux, Windows மற்றும் macOS இல் மட்டுமே ஆதரிக்கப்படுகிறது.
+
+</Callout>
+
+பதிவு செய்வதற்காக செயல்முறைப் பாதைத் தேடலை இயக்கு.
+
+`process_name`, `process_path` அல்லது `process_path_regex` விதிகள் இருக்கும்போது செயல்முறைப் பாதைத் தேடல் தானாகவே இயக்கப்படும்.
+
+#### find_neighbor
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+<Callout type="info">
+
+Linux மற்றும் macOS இல் மட்டுமே ஆதரிக்கப்படுகிறது.
+
+</Callout>
+
+`source_mac_address` அல்லது `source_hostname` விதிகள் இல்லாதபோது பதிவு செய்வதற்காக அண்டை முகவரித் தீர்வை இயக்கு.
+
+அமைப்பதற்கு [அண்டை முகவரித் தீர்வு](/configuration/shared/neighbor/) ஐப் பார்க்கவும்.
+
+#### dhcp_lease_files
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+<Callout type="info">
+
+Linux மற்றும் macOS இல் மட்டுமே ஆதரிக்கப்படுகிறது.
+
+</Callout>
+
+ஹோஸ்ட்பெயர் மற்றும் MAC முகவரித் தீர்விற்கான தனிப்பயன் DHCP குத்தகைக் கோப்புப் பாதைகள்.
+
+காலியாக இருந்தால் பொதுவான DHCP சர்வர்களிலிருந்து (dnsmasq, odhcpd, ISC dhcpd, Kea) தானாகவே கண்டறியப்படும்.
+
+#### default_http_client
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+தொலை விதித் தொகுப்புகள் பயன்படுத்தும் இயல்புநிலை [HTTP கிளையன்ட்](/configuration/shared/http-client/) குறிச்சொல்.
+
+காலியாக இருந்து `http_clients` வரையறுக்கப்பட்டிருந்தால், முதல் HTTP கிளையன்ட் பயன்படுத்தப்படும்.
+
+#### default_domain_resolver
+
+விவரங்களுக்கு [டயல் புலங்கள்](/configuration/shared/dial/#domain_resolver) ஐப் பார்க்கவும்.
+
+`outbound.domain_resolver` ஆல் மேலெழுதப்படலாம்.
+
+#### default_network_strategy
+
+விவரங்களுக்கு [டயல் புலங்கள்](/configuration/shared/dial/#network_strategy) ஐப் பார்க்கவும்.
+
+`outbound.bind_interface`, `outbound.inet4_bind_address` அல்லது `outbound.inet6_bind_address` அமைக்கப்பட்டிருந்தால் எந்த விளைவும் இல்லை.
+
+`outbound.network_strategy` ஆல் மேலெழுதப்படலாம்.
+
+`default_interface` உடன் முரண்படுகிறது.
+
+#### default_network_type
+
+விவரங்களுக்கு [டயல் புலங்கள்](/configuration/shared/dial/#network_type) ஐப் பார்க்கவும்.
+
+#### default_fallback_network_type
+
+விவரங்களுக்கு [டயல் புலங்கள்](/configuration/shared/dial/#fallback_network_type) ஐப் பார்க்கவும்.
+
+#### default_fallback_delay
+
+விவரங்களுக்கு [டயல் புலங்கள்](/configuration/shared/dial/#fallback_delay) ஐப் பார்க்கவும்.

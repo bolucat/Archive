@@ -1,0 +1,111 @@
+---
+title: VMess
+---
+
+### গঠন [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "security": "auto",
+  "alter_id": 0,
+  "global_padding": false,
+  "authenticated_length": true,
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "transport": {},
+  "multiplex": {},
+
+  ... // ডায়াল ফিল্ড
+}
+```
+
+### ফিল্ড [#fields]
+
+#### server
+
+**আবশ্যক**
+
+সার্ভারের অ্যাড্রেস।
+
+#### server_port
+
+**আবশ্যক**
+
+সার্ভারের পোর্ট।
+
+#### uuid
+
+**আবশ্যক**
+
+VMess ইউজার ID।
+
+#### security
+
+এনক্রিপশন পদ্ধতি:
+
+* `auto`
+* `none`
+* `zero`
+* `aes-128-gcm`
+* `chacha20-poly1305`
+
+লিগ্যাসি এনক্রিপশন পদ্ধতি:
+
+* `aes-128-ctr`
+
+#### alter_id
+
+| Alter ID | বিবরণ                         |
+|----------|-------------------------------|
+| 0        | AEAD প্রোটোকল ব্যবহার করে     |
+| 1        | লিগ্যাসি প্রোটোকল ব্যবহার করে |
+| > 1      | অব্যবহৃত, 1-এর মতোই           |
+
+#### global_padding
+
+প্রোটোকল প্যারামিটার। চালু থাকলে এলোমেলোভাবে ট্র্যাফিক নষ্ট হবে (v2ray-তে ডিফল্টভাবে চালু থাকে এবং বন্ধ করা যায় না)।
+
+#### authenticated_length
+
+প্রোটোকল প্যারামিটার। দৈর্ঘ্য ব্লক এনক্রিপশন চালু করে।
+
+#### network
+
+চালু থাকা নেটওয়ার্ক।
+
+`tcp` `udp`-এর মধ্যে একটি।
+
+ডিফল্টভাবে উভয়ই চালু থাকে।
+
+#### tls
+
+TLS কনফিগারেশন, দেখুন [TLS](/configuration/shared/tls/#outbound)।
+
+#### packet_encoding
+
+UDP প্যাকেট এনকোডিং।
+
+| এনকোডিং    | বিবরণ                   |
+|------------|-------------------------|
+| (কোনোটিই নয়)     | বন্ধ                    |
+| packetaddr | v2ray 5+ দ্বারা সমর্থিত |
+| xudp       | xray দ্বারা সমর্থিত     |
+
+#### multiplex
+
+বিস্তারিত জানতে [মাল্টিপ্লেক্স](/configuration/shared/multiplex/#outbound) দেখুন।
+
+#### transport
+
+V2Ray ট্রান্সপোর্ট কনফিগারেশন, দেখুন [V2Ray ট্রান্সপোর্ট](/configuration/shared/v2ray-transport/)।
+
+### ডায়াল ফিল্ড [#dial-fields]
+
+বিস্তারিত জানতে [ডায়াল ফিল্ড](/configuration/shared/dial/) দেখুন।

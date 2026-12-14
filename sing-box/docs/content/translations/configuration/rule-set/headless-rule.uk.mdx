@@ -1,0 +1,344 @@
+---
+title: Автономне правило
+---
+
+<Callout type="info" title="Зміни в sing-box 1.14.0">
+
+- ➕ [package_name_regex](#package_name_regex)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.13.0">
+
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.11.0">
+
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "rules": [
+    {
+      "query_type": [
+        "A",
+        "HTTPS",
+        32768
+      ],
+      "network": [
+        "tcp"
+      ],
+      "domain": [
+        "test.com"
+      ],
+      "domain_suffix": [
+        ".cn"
+      ],
+      "domain_keyword": [
+        "test"
+      ],
+      "domain_regex": [
+        "^stun\\..+"
+      ],
+      "source_ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "source_port": [
+        12345
+      ],
+      "source_port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "port": [
+        80,
+        443
+      ],
+      "port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "process_name": [
+        "curl"
+      ],
+      "process_path": [
+        "/usr/bin/curl"
+      ],
+      "process_path_regex": [
+        "^/usr/bin/.+"
+      ],
+      "package_name": [
+        "com.termux"
+      ],
+      "package_name_regex": [
+        "^com\\.termux.*"
+      ],
+      "network_type": [
+        "wifi"
+      ],
+      "network_is_expensive": false,
+      "network_is_constrained": false,
+      "network_interface_address": {
+        "wifi": [
+          "2000::/3"
+        ]
+      },
+      "default_interface_address": [
+        "2000::/3"
+      ],
+      "wifi_ssid": [
+        "My WIFI"
+      ],
+      "wifi_bssid": [
+        "00:00:00:00:00:00"
+      ],
+      "invert": false
+    },
+    {
+      "type": "logical",
+      "mode": "and",
+      "rules": [],
+      "invert": false
+    }
+  ]
+}
+```
+
+<Callout type="info">
+
+Якщо вміст складається лише з одного елемента, JSON-масив [] можна не вказувати
+
+</Callout>
+
+### Стандартні поля [#default-fields]
+
+<Callout type="info">
+
+Стандартне правило використовує таку логіку зіставлення:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `ip_cidr`) &&  
+(`port` || `port_range`) &&  
+`source_ip_cidr` &&\
+(`source_port` || `source_port_range`) &&  
+`інші поля`
+
+</Callout>
+
+#### query_type
+
+<Callout type="info" title="Зміни в sing-box 1.14.0">
+
+Якщо правило DNS посилається на цей набір правил, тепер це поле також застосовується,
+коли правило DNS зіставляється під час внутрішнього розвʼязання домену, не
+спрямованого на конкретний DNS-сервер. Див. розділ
+[Міграція](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Якщо правило DNS посилається на набір правил, що містить це поле, таке правило DNS
+несумісне в тій самій конфігурації DNS із застарілими полями фільтрації
+адрес у правилах DNS, застарілим параметром дії правила DNS `strategy`
+і застарілим елементом правила DNS `rule_set_ip_cidr_accept_empty`.
+
+</Callout>
+
+Тип DNS-запиту. Значення можуть бути цілими числами або рядками з іменами типів.
+
+#### network
+
+`tcp` або `udp`.
+
+#### domain
+
+Зіставляти повний домен.
+
+#### domain_suffix
+
+Зіставляти суфікс домену.
+
+#### domain_keyword
+
+Зіставляти домен за ключовим словом.
+
+#### domain_regex
+
+Зіставляти домен за допомогою регулярного виразу.
+
+#### source_ip_cidr
+
+Зіставляти IP CIDR джерела.
+
+#### ip_cidr
+
+<Callout type="info">
+
+Якщо в правилах маршрутизації/DNS увімкнено `rule_set_ipcidr_match_source`, `ip_cidr` є псевдонімом `source_ip_cidr`.
+
+</Callout>
+
+Зіставляти IP CIDR.
+
+#### source_port
+
+Зіставляти порт джерела.
+
+#### source_port_range
+
+Зіставляти діапазон портів джерела.
+
+#### port
+
+Зіставляти порт.
+
+#### port_range
+
+Зіставляти діапазон портів.
+
+#### process_name
+
+<Callout type="info">
+
+Підтримується лише в Linux, Windows і macOS.
+
+</Callout>
+
+Зіставляти імʼя процесу.
+
+#### process_path
+
+<Callout type="info">
+
+Підтримується лише в Linux, Windows і macOS.
+
+</Callout>
+
+Зіставляти шлях процесу.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Підтримується лише в Linux, Windows і macOS.
+
+</Callout>
+
+Зіставляти шлях процесу за допомогою регулярного виразу.
+
+#### package_name
+
+Зіставляти імʼя пакета Android.
+
+#### package_name_regex
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Зіставляти імʼя пакета Android за допомогою регулярного виразу.
+
+#### network_type
+
+<Callout type="info">
+
+Підтримується лише в графічних клієнтах для Android і платформ Apple.
+
+</Callout>
+
+Зіставляти тип мережі.
+
+Доступні значення: `wifi`, `cellular`, `ethernet` і `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Підтримується лише в графічних клієнтах для Android і платформ Apple.
+
+</Callout>
+
+Збігається, якщо мережа вважається лімітною (в Android) або дорогою,
+наприклад стільникова мережа чи режим модема (на платформах Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Підтримується лише в графічних клієнтах для платформ Apple.
+
+</Callout>
+
+Збігається, якщо мережа перебуває в режимі економії даних.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Підтримується лише в графічних клієнтах для Android і платформ Apple.
+
+</Callout>
+
+Зіставляти адресу мережевого інтерфейсу (значення ті самі, що й у `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Підтримується лише в Linux, Windows і macOS.
+
+</Callout>
+
+Зіставляти адресу стандартного інтерфейсу.
+
+#### wifi_ssid
+
+<Callout type="info">
+
+Підтримується лише в графічних клієнтах для Android і платформ Apple.
+
+</Callout>
+
+Зіставляти SSID Wi-Fi.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+Підтримується лише в графічних клієнтах для Android і платформ Apple.
+
+</Callout>
+
+Зіставляти BSSID Wi-Fi.
+
+#### invert
+
+Інвертувати результат зіставлення.
+
+### Логічні поля [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**Обов’язково**
+
+`and` або `or`
+
+#### rules
+
+**Обов’язково**
+
+Вкладені правила.

@@ -1,0 +1,208 @@
+---
+title: Маршруттау
+---
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасындағы өзгерістер">
+
+- ➕ [default_http_client](#default_http_client)
+- ➕ [find_neighbor](#find_neighbor)
+- ➕ [dhcp_lease_files](#dhcp_lease_files)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 нұсқасындағы өзгерістер">
+
+- ➕ [default_domain_resolver](#default_domain_resolver)
+- 🗑️ [geoip](/configuration/route/geoip/)
+- 🗑️ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 нұсқасындағы өзгерістер">
+
+- ➕ [default_network_strategy](#default_network_strategy)
+- ➕ [default_network_type](#default_network_type)
+- ➕ [default_fallback_network_type](#default_fallback_network_type)
+- ➕ [default_fallback_delay](#default_fallback_delay)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 нұсқасындағы өзгерістер">
+
+- ➕ [rule_set](#rule_set)
+- ⏳ [geoip](/configuration/route/geoip/)
+- ⏳ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+### Құрылым [#structure]
+
+```json
+{
+  "route": {
+    "rules": [],
+    "rule_set": [],
+    "final": "",
+    "auto_detect_interface": false,
+    "override_android_vpn": false,
+    "default_interface": "",
+    "default_mark": 0,
+    "find_process": false,
+    "find_neighbor": false,
+    "dhcp_lease_files": [],
+    "default_http_client": "",
+    "default_domain_resolver": "", // немесе {}
+    "default_network_strategy": "",
+    "default_network_type": [],
+    "default_fallback_network_type": [],
+    "default_fallback_delay": "",
+    
+    // Жойылған
+
+    "geoip": {},
+    "geosite": {}
+  }
+}
+```
+
+<Callout type="info">
+
+Мазмұн бір ғана элементтен тұрса, JSON массивінің [] белгісін жазбауға болады
+
+</Callout>
+
+### Өрістер [#fields]
+
+#### rules
+
+[Маршрут ережелерінің](/configuration/route/rule/) тізімі.
+
+#### rule_set
+
+[Ережелер жинағының](/configuration/rule-set/) тізімі.
+
+#### final
+
+Әдепкі шығыс қосылым тегі. Бос болса, бірінші шығыс қосылым қолданылады.
+
+#### auto_detect_interface
+
+<Callout type="info">
+
+Тек Linux, Windows және macOS жүйелерінде қолдау көрсетіледі.
+
+</Callout>
+
+tun режимінде маршруттау ілмектерін болдырмау үшін шығыс қосылымдарды әдепкі желілік интерфейске (NIC) байланыстыру.
+
+`outbound.bind_interface` орнатылса, әсер етпейді.
+
+#### override_android_vpn
+
+<Callout type="info">
+
+Тек Android жүйесінде қолдау көрсетіледі.
+
+</Callout>
+
+`auto_detect_interface` қосулы кезде Android VPN-ді жоғарғы ағын желілік интерфейсі (NIC) ретінде қабылдау.
+
+#### default_interface
+
+<Callout type="info">
+
+Тек Linux, Windows және macOS жүйелерінде қолдау көрсетіледі.
+
+</Callout>
+
+tun режимінде маршруттау ілмектерін болдырмау үшін шығыс қосылымдарды көрсетілген желілік интерфейске (NIC) байланыстыру.
+
+`auto_detect_interface` орнатылса, әсер етпейді.
+
+#### default_mark
+
+<Callout type="info">
+
+Тек Linux жүйесінде қолдау көрсетіледі.
+
+</Callout>
+
+Әдепкі маршруттау белгісін орнату.
+
+`outbound.routing_mark` орнатылса, әсер етпейді.
+
+#### find_process
+
+<Callout type="info">
+
+Тек Linux, Windows және macOS жүйелерінде қолдау көрсетіледі.
+
+</Callout>
+
+Журналға жазу үшін процесс жолын іздеуді қосу.
+
+`process_name`, `process_path` немесе `process_path_regex` ережелері бар болғанда процесс жолын іздеу автоматты түрде қосылады.
+
+#### find_neighbor
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+<Callout type="info">
+
+Тек Linux және macOS жүйелерінде қолдау көрсетіледі.
+
+</Callout>
+
+`source_mac_address` немесе `source_hostname` ережелері болмағанда журналға жазу үшін көршілерді анықтауды қосу.
+
+Баптау туралы [Көршілерді анықтау](/configuration/shared/neighbor/) бөлімінен қараңыз.
+
+#### dhcp_lease_files
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+<Callout type="info">
+
+Тек Linux және macOS жүйелерінде қолдау көрсетіледі.
+
+</Callout>
+
+Хост атауы мен MAC мекенжайын анықтауға арналған теңшелетін DHCP жалға алу файлдарының жолдары.
+
+Бос болса, кең таралған DHCP серверлерінен (dnsmasq, odhcpd, ISC dhcpd, Kea) автоматты түрде анықталады.
+
+#### default_http_client
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасынан бастап" />
+
+Қашықтағы ережелер жинағы пайдаланатын әдепкі [HTTP клиентінің](/configuration/shared/http-client/) тегі.
+
+Бос болса және `http_clients` анықталған болса, бірінші HTTP клиенті қолданылады.
+
+#### default_domain_resolver
+
+Толығырақ: [Dial өрістері](/configuration/shared/dial/#domain_resolver).
+
+`outbound.domain_resolver` арқылы қайта анықталуы мүмкін.
+
+#### default_network_strategy
+
+Толығырақ: [Dial өрістері](/configuration/shared/dial/#network_strategy).
+
+`outbound.bind_interface`, `outbound.inet4_bind_address` немесе `outbound.inet6_bind_address` орнатылса, әсер етпейді.
+
+`outbound.network_strategy` арқылы қайта анықталуы мүмкін.
+
+`default_interface` өрісімен үйлеспейді.
+
+#### default_network_type
+
+Толығырақ: [Dial өрістері](/configuration/shared/dial/#network_type).
+
+#### default_fallback_network_type
+
+Толығырақ: [Dial өрістері](/configuration/shared/dial/#fallback_network_type).
+
+#### default_fallback_delay
+
+Толығырақ: [Dial өрістері](/configuration/shared/dial/#fallback_delay).

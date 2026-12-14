@@ -1,0 +1,246 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="Spremembe v različici sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="Spremembe v različici sing-box 1.14.0">
+
+- ➕ [listen_port](#listen_port)
+- ➕ [ssh_server](#ssh_server)
+- ➕ [taildrop_directory](#taildrop_directory)
+
+</Callout>
+
+<Callout type="info" title="Spremembe v različici sing-box 1.13.0">
+
+- ➕ [relay_server_port](#relay_server_port)
+- ➕ [relay_server_static_endpoints](#relay_server_static_endpoints)
+- ➕ [system_interface](#system_interface)
+- ➕ [system_interface_name](#system_interface_name)
+- ➕ [system_interface_mtu](#system_interface_mtu)
+- ➕ [advertise_tags](#advertise_tags)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-ep",
+  "state_directory": "",
+  "auth_key": "",
+  "control_url": "",
+  "ephemeral": false,
+  "hostname": "",
+  "accept_routes": false,
+  "exit_node": "",
+  "exit_node_allow_lan_access": false,
+  "advertise_routes": [],
+  "advertise_exit_node": false,
+  "advertise_tags": [],
+  "listen_port": 0,
+  "relay_server_port": 0,
+  "relay_server_static_endpoints": [],
+  "system_interface": false,
+  "system_interface_name": "",
+  "system_interface_mtu": 0,
+  "udp_timeout": "5m",
+  "ssh_server": false, // ali {}
+  "taildrop_directory": "",
+  "on_demand": false,
+
+  ... // Polja za povezovanje
+}
+```
+
+### Polja [#fields]
+
+#### state_directory
+
+Imenik, v katerem je shranjeno stanje storitve Tailscale.
+
+Privzeto se uporablja `tailscale`.
+
+Primer: `$HOME/.tailscale`
+
+#### auth_key
+
+<Callout type="info">
+
+Ključ za preverjanje pristnosti ni obvezen. Privzeto bo sing-box v dnevnik zapisal URL za prijavo.
+
+</Callout>
+
+Ključ za preverjanje pristnosti za ustvarjanje vozlišča. Če je vozlišče že ustvarjeno (iz predhodno shranjenega stanja), se to polje ne uporabi.
+
+#### control_url
+
+URL koordinacijskega strežnika.
+
+Privzeto se uporablja `https://controlplane.tailscale.com`.
+
+#### ephemeral
+
+Določa, ali naj se primerek registrira kot začasno vozlišče (Ephemeral node, https://tailscale.com/s/ephemeral-nodes).
+
+#### hostname
+
+Ime gostitelja vozlišča.
+
+Privzeto se uporablja ime gostitelja sistema.
+
+<Callout type="info" title="Od različice sing-box 1.14.0">
+
+V sistemih iOS, tvOS in Android se privzeto uporablja ime naprave.
+
+</Callout>
+
+Primer: `localhost`
+
+#### accept_routes
+
+Določa, ali naj vozlišče sprejema poti, ki jih oglašujejo druga vozlišča.
+
+#### exit_node
+
+Ime ali naslov IP izhodnega vozlišča za uporabo.
+
+#### exit_node_allow_lan_access
+
+<Callout type="info">
+
+Kadar izhodno vozlišče nima ustrezne oglaševane poti, zasebnega prometa ni mogoče usmeriti prek izhodnega vozlišča, tudi če je nastavljeno `exit_node_allow_lan_access`.
+
+</Callout>
+
+Določa, ali naj se lokalno dostopna podomrežja usmerjajo neposredno ali prek izhodnega vozlišča.
+
+#### advertise_routes
+
+Predpone CIDR za oglaševanje v omrežje Tailscale kot dosegljive prek trenutnega vozlišča.
+
+Primer: `["192.168.1.1/24"]`
+
+#### advertise_exit_node
+
+Določa, ali naj se vozlišče oglašuje kot izhodno vozlišče.
+
+#### advertise_tags
+
+Oznake za oglaševanje tega vozlišča za uveljavljanje pravil ACL.
+
+Primer: `["tag:server"]`
+
+#### listen_port
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Vrata UDP za poslušanje prometa WireGuard in povezav med vrstniki (peer-to-peer).
+
+Privzeto se vrata izberejo samodejno.
+
+#### relay_server_port
+
+Vrata za poslušanje dohodnih posredniških povezav drugih vozlišč Tailscale.
+
+#### relay_server_static_endpoints
+
+Statične končne točke, ki se oglašujejo za posredniški strežnik.
+
+#### system_interface
+
+Ustvari sistemski vmesnik TUN za Tailscale.
+
+#### system_interface_name
+
+Ime vmesnika TUN po meri. Privzeto se uporablja `tailscale` (ali `utun` v sistemu macOS).
+
+#### system_interface_mtu
+
+Preglasi MTU za TUN. Privzeto se uporablja lastni MTU storitve Tailscale.
+
+#### udp_timeout
+
+Čas poteka UDP NAT.
+
+Privzeto se uporablja `5m`.
+
+#### ssh_server
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Zažene strežnik Tailscale SSH na vratih 22 omrežja tailnet.
+
+Dostop nadzira SSH ACL v skrbniški konzoli Tailscale, ki vsako povezavo preslika na lokalnega uporabnika. Kako se ta uporabnik razreši in kateri uporabniki so dovoljeni, je odvisno od platforme:
+
+- **Linux** in **macOS**: preklop na drugega uporabnika kot tistega, pod katerim teče sing-box, zahteva izvajanje s pravicami root.
+- **Windows**: v odjemalcu ukazne vrstice so seje, preslikane na lokalni račun, drugačen od tistega, pod katerim teče sing-box, zavrnjene. V grafičnem odjemalcu te omejitve ni.
+- **Android**: `root` je superuporabnik (UID 0), `shell` pa uporabnik lupine ADB (UID 2000); vsako drugo ime se razreši kot ime paketa nameščene aplikacije in se izvaja pod UID te aplikacije z njenim podatkovnim imenikom kot domačim imenikom. `termux` je bližnjica za `com.termux`, `sing-box` pa za ime paketa same aplikacije; ko je nameščen Termux, uporabnika `root` in `termux` naložita okolje Termux. Izvajanje pod samo aplikacijo sing-box ne zahteva dostopa root, vsak drug uporabnik pa zahteva odobren dostop root.
+- **macOS**: strežnik SSH je na voljo samo v samostojni različici in zahteva storitev Helper Service; različica iz trgovine App Store ni podprta.
+- **iOS**: strežnik SSH je na voljo samo v različici jailbreak; različici App Store in TestFlight nista podprti.
+- **tvOS**: še ni podprto.
+
+Oblika objekta:
+
+```json
+{
+  "enabled": true,
+  "disable_pty": false,
+  "disable_sftp": false,
+  "disable_forwarding": false
+}
+```
+
+Nastavitev vrednosti `ssh_server` na `true` je enakovredna `{ "enabled": true }`.
+
+#### ssh_server.enabled
+
+Omogoči strežnik SSH.
+
+#### ssh_server.disable_pty
+
+Zavrne zahteve za dodelitev PTY.
+
+#### ssh_server.disable_sftp
+
+Zavrne podsistem SFTP.
+
+#### ssh_server.disable_forwarding
+
+Zavrne lokalno in oddaljeno posredovanje TCP in vtičnic Unix, vključno s posredovanjem agenta SSH.
+
+#### taildrop_directory
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Imenik za shranjevanje datotek, prejetih od vrstnikov v omrežju tailnet.
+
+Relativne poti se razrešujejo glede na delovni imenik, enako kot pri [state_directory](#state_directory).
+
+Privzeto se uporablja `Taildrop`.
+
+#### on_demand
+
+<Callout type="info" title="Od različice sing-box 1.15.0" />
+
+Omogoči prekinitev povezave končne točke, kadar je to potrebno.
+
+### Polja za povezovanje [#dial-fields]
+
+<Callout type="info">
+
+Polja za povezovanje v končnih točkah Tailscale nadzirajo samo način povezovanja z nadzorno ravnino in nimajo povezave z dejanskimi povezavami.
+
+</Callout>
+
+Podrobnosti so v [Polja za povezovanje](/configuration/shared/dial/).
+
+### Interaktivno preverjanje pristnosti [#interactive-authentication]
+
+Za preverjanje pristnosti in upravljanje končne točke uporabite `Orodja` > `Končne točke` na nadzorni plošči sing-box ali v katerem koli grafičnem odjemalcu sing-box.

@@ -1,0 +1,44 @@
+---
+title: JSON ਸਕੀਮਾ
+---
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+sing-box ਸੰਰਚਨਾ ਫ਼ਾਈਲਾਂ ਲਈ JSON Schema Draft 2020-12 ਪ੍ਰਦਾਨ ਕਰਦਾ ਹੈ।
+ਅਨੁਕੂਲ ਐਡੀਟਰ ਇਸ ਨੂੰ ਪੂਰਤੀ ਅਤੇ ਪ੍ਰਮਾਣਿਕਤਾ ਲਈ ਵਰਤ ਸਕਦੇ ਹਨ।
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json"
+}
+```
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### $schema
+
+ਅਨੁਕੂਲ ਐਡੀਟਰਾਂ ਵੱਲੋਂ ਵਰਤਿਆ ਜਾਣ ਵਾਲਾ ਸਕੀਮਾ URI।
+
+ਇਸ ਦਸਤਾਵੇਜ਼ ਨਾਲ ਪ੍ਰਕਾਸ਼ਿਤ ਸਕੀਮਾ
+[sing-box.sagernet.org/schema.json](https://sing-box.sagernet.org/schema.json) 'ਤੇ ਉਪਲਬਧ ਹੈ।
+
+### ਤਿਆਰ ਕਰੋ [#generate]
+
+ਇੰਸਟਾਲ ਕੀਤੀ ਬਾਈਨਰੀ ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਸਕੀਮਾ ਤਿਆਰ ਕਰਨ ਲਈ ਹੇਠ ਲਿਖੀ ਕਮਾਂਡ ਵਰਤੋ:
+
+```bash
+sing-box schema -o schema.json
+```
+
+`--output` ਤੋਂ ਬਿਨਾਂ, ਸਕੀਮਾ ਸਟੈਂਡਰਡ ਆਊਟਪੁੱਟ 'ਤੇ ਲਿਖਿਆ ਜਾਂਦਾ ਹੈ।
+ਤਿਆਰ ਕੀਤਾ ਸਕੀਮਾ ਮੌਜੂਦਾ ਬਿਲਡ ਵਿੱਚ ਸ਼ਾਮਲ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਨੂੰ ਦਰਸਾਉਂਦਾ ਹੈ।
+
+ਫਿਰ ਤੁਸੀਂ ਸੰਰਚਨਾ ਫ਼ਾਈਲ ਤੋਂ ਲੋਕਲ ਸਕੀਮਾ ਦਾ ਹਵਾਲਾ ਦੇ ਸਕਦੇ ਹੋ:
+
+```json
+{
+  "$schema": "./schema.json"
+}
+```

@@ -1,0 +1,124 @@
+---
+title: DNS01 ಚಾಲೆಂಜ್ ಕ್ಷೇತ್ರಗಳು
+---
+
+<Callout type="info" title="sing-box 1.14.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [ttl](#ttl)
+- ➕ [propagation_delay](#propagation_delay)
+- ➕ [propagation_timeout](#propagation_timeout)
+- ➕ [resolvers](#resolvers)
+- ➕ [override_domain](#override_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [alidns.security_token](#security_token)
+- ➕ [cloudflare.zone_token](#zone_token)
+- ➕ [acmedns](#acme-dns)
+
+</Callout>
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "ttl": "",
+  "propagation_delay": "",
+  "propagation_timeout": "",
+  "resolvers": [],
+  "override_domain": "",
+  "provider": "",
+
+  ... // ಪೂರೈಕೆದಾರ ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### ttl
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+DNS ಚಾಲೆಂಜ್‌ಗಾಗಿ ಬಳಸುವ ತಾತ್ಕಾಲಿಕ TXT ದಾಖಲೆಯ TTL.
+
+#### propagation_delay
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+ಚಾಲೆಂಜ್ ದಾಖಲೆಯನ್ನು ರಚಿಸಿದ ನಂತರ ಪ್ರಸರಣ (propagation) ಪರಿಶೀಲನೆಗಳನ್ನು ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು ಎಷ್ಟು ಸಮಯ ಕಾಯಬೇಕು.
+
+#### propagation_timeout
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+ಚಾಲೆಂಜ್ ದಾಖಲೆ ಪ್ರಸರಣವಾಗಲು ಕಾಯಬೇಕಾದ ಗರಿಷ್ಠ ಸಮಯ.
+
+ಪ್ರಸರಣ ಪರಿಶೀಲನೆಗಳನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲು `-1` ಗೆ ಹೊಂದಿಸಿ.
+
+#### resolvers
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+DNS ಪ್ರಸರಣ ಪರಿಶೀಲನೆಗಳಿಗಾಗಿ ಬಳಸಬೇಕಾದ ಆದ್ಯತೆಯ DNS ರಿಸಾಲ್ವರ್‌ಗಳು.
+
+#### override_domain
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+DNS ಚಾಲೆಂಜ್ ದಾಖಲೆಗಾಗಿ ಬಳಸುವ ಡೊಮೇನ್ ಹೆಸರನ್ನು ಓವರ್‌ರೈಡ್ ಮಾಡಿ.
+
+`_acme-challenge` ಅನ್ನು ಬೇರೆ ವಲಯಕ್ಕೆ ನಿಯೋಜಿಸಿದಾಗ ಉಪಯುಕ್ತವಾಗಿದೆ.
+
+#### provider
+
+DNS ಪೂರೈಕೆದಾರ. ಪೂರೈಕೆದಾರ-ನಿರ್ದಿಷ್ಟ ಕ್ಷೇತ್ರಗಳಿಗಾಗಿ ಕೆಳಗೆ ನೋಡಿ.
+
+### ಪೂರೈಕೆದಾರ ಕ್ಷೇತ್ರಗಳು [#provider-fields]
+
+#### Alibaba Cloud DNS [#alibaba-cloud-dns]
+
+```json
+{
+  "provider": "alidns",
+  "access_key_id": "",
+  "access_key_secret": "",
+  "region_id": "",
+  "security_token": ""
+}
+```
+
+##### security_token
+
+STS ತಾತ್ಕಾಲಿಕ ರುಜುವಾತುಗಳಿಗಾಗಿ ಸೆಕ್ಯುರಿಟಿ ಟೋಕನ್.
+
+#### Cloudflare [#cloudflare]
+
+```json
+{
+  "provider": "cloudflare",
+  "api_token": "",
+  "zone_token": ""
+}
+```
+
+##### zone_token
+
+`Zone:Read` ಅನುಮತಿಯೊಂದಿಗೆ ಐಚ್ಛಿಕ API ಟೋಕನ್.
+
+ಒದಗಿಸಿದಾಗ, `api_token` ಅನ್ನು ಒಂದೇ ವಲಯಕ್ಕೆ ಸೀಮಿತಗೊಳಿಸಲು ಅನುಮತಿಸುತ್ತದೆ.
+
+#### ACME-DNS
+
+```json
+{
+  "provider": "acmedns",
+  "username": "",
+  "password": "",
+  "subdomain": "",
+  "server_url": ""
+}
+```
+
+ವಿವರಗಳಿಗಾಗಿ [ACME-DNS](https://github.com/joohoi/acme-dns) ನೋಡಿ.

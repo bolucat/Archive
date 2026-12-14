@@ -1,0 +1,245 @@
+---
+title: Prenos V2Ray
+---
+
+V2Ray Transport je nabor zasebnih protokolov, ki jih je izumil v2ray in ki so onesnažili imena drugih protokolov, na primer
+`trojan-grpc` v orodju clash.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": ""
+}
+```
+
+Razpoložljivi prenosi:
+
+* HTTP
+* WebSocket
+* QUIC
+* gRPC
+* HTTPUpgrade
+
+<Callout type="warn" title="Razlika glede na v2ray-core">
+
+* Ni prenosa TCP; navaden HTTP je združen v prenos HTTP.
+* Ni prenosa mKCP.
+* Ni prenosa DomainSocket.
+
+</Callout>
+
+<Callout type="info">
+
+Oznako polja JSON [] lahko izpustite, kadar vsebina vsebuje samo en element
+
+</Callout>
+
+### HTTP
+
+```json
+{
+  "type": "http",
+  "host": [],
+  "path": "",
+  "method": "",
+  "headers": {},
+  "idle_timeout": "15s",
+  "ping_timeout": "15s"
+}
+```
+
+<Callout type="warn" title="Razlika glede na v2ray-core">
+
+TLS ni vsiljen. Če TLS ni nastavljen, se uporabi navaden HTTP 1.1.
+
+</Callout>
+
+#### host
+
+Seznam domen gostitelja.
+
+Odjemalec izbere naključno, strežnik pa preveri, če polje ni prazno.
+
+#### path
+
+<Callout type="warn">
+
+Dokumentacija V2Ray navaja, da mora biti pot med strežnikom in odjemalcem enaka,
+vendar dejanska koda odjemalcu omogoča dodajanje katere koli pripone poti.
+sing-box ima enako vedenje kot V2Ray, vendar upoštevajte, da to vedenje ne obstaja pri prenosih `WebSocket` in `HTTPUpgrade`.
+
+</Callout>
+
+Pot zahteve HTTP.
+
+Strežnik jo bo preveril.
+
+#### method
+
+Metoda zahteve HTTP.
+
+Strežnik jo bo preveril, če ni prazna.
+
+#### headers
+
+Dodatne glave zahteve HTTP.
+
+Strežnik jih bo zapisal v odgovor, če niso prazne.
+
+#### idle_timeout
+
+Pri strežniku HTTP2:
+
+Določa čas, po katerem naj se nedejavni odjemalci zaprejo z okvirjem GOAWAY. Okvirji PING se ne štejejo za dejavnost.
+
+Pri odjemalcu HTTP2:
+
+Določa časovno obdobje, po katerem se izvede preverjanje delovanja z okvirjem ping, če na povezavi ni bil prejet noben
+okvir. Upoštevajte, da se odgovor na ping šteje za prejet okvir, zato se bo preverjanje delovanja, če na povezavi ni drugega
+prometa, izvajalo ob vsakem intervalu. Če je vrednost enaka nič, se preverjanje delovanja ne bo
+izvajalo.
+
+Privzeto se uporabi nič.
+
+#### ping_timeout
+
+Pri odjemalcu HTTP2:
+
+Določa časovno omejitev po pošiljanju okvirja PING, v kateri mora prispeti odgovor.
+Če odgovor na okvir PING ne prispe v določenem času, se povezava zapre.
+Privzeta časovna omejitev je 15 sekund.
+
+### WebSocket
+
+```json
+{
+  "type": "ws",
+  "path": "",
+  "headers": {},
+  "max_early_data": 0,
+  "early_data_header_name": ""
+}
+```
+
+#### path
+
+Pot zahteve HTTP.
+
+Strežnik jo bo preveril.
+
+#### headers
+
+Dodatne glave zahteve HTTP.
+
+Strežnik jih bo zapisal v odgovor, če niso prazne.
+
+#### max_early_data
+
+Dovoljena velikost koristnega tovora v zahtevi. Omogočeno, če ni enako nič.
+
+#### early_data_header_name
+
+Zgodnji podatki se privzeto pošiljajo v poti namesto v glavi.
+
+Za združljivost s projektom Xray-core to nastavite na `Sec-WebSocket-Protocol`.
+
+Ujemati se mora s strežnikom.
+
+### QUIC
+
+```json
+{
+  "type": "quic"
+}
+```
+
+<Callout type="warn" title="Razlika glede na v2ray-core">
+
+Ni podpore za dodatno šifriranje:
+to je v bistvu dvojno šifriranje. Poleg tega Xray-core tukaj ni združljiv s projektom v2ray-core.
+
+</Callout>
+
+### gRPC
+
+<Callout type="info">
+
+Standardni gRPC ima dobro združljivost, vendar slabo zmogljivost in privzeto ni vključen; glejte [Namestitev](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+```json
+{
+  "type": "grpc",
+  "service_name": "TunService",
+  "idle_timeout": "15s",
+  "ping_timeout": "15s",
+  "permit_without_stream": false
+}
+```
+
+#### service_name
+
+Ime storitve gRPC.
+
+#### idle_timeout
+
+Pri standardnem strežniku/odjemalcu gRPC:
+
+Če prenos po tem času ne zazna nobene dejavnosti,
+pošlje ping sogovorniku, da preveri, ali je povezava še dejavna.
+
+Pri privzetem strežniku/odjemalcu gRPC:
+
+Ima enako vedenje kot ustrezna nastavitev pri prenosu HTTP.
+
+#### ping_timeout
+
+Pri standardnem strežniku/odjemalcu gRPC:
+
+Časovna omejitev, v kateri odjemalec po preverjanju keep-alive čaka na dejavnost.
+Če dejavnost ni zaznana, se povezava zapre.
+
+Pri privzetem strežniku/odjemalcu gRPC:
+
+Ima enako vedenje kot ustrezna nastavitev pri prenosu HTTP.
+
+#### permit_without_stream
+
+Pri standardnem odjemalcu gRPC:
+
+Če je omogočeno, prenos odjemalca pošilja preverjanja keep-alive tudi brez aktivnih povezav.
+Če je onemogočeno, se ob odsotnosti aktivnih povezav `idle_timeout` in `ping_timeout` prezreta in preverjanja keep-alive
+se ne pošiljajo.
+
+Privzeto onemogočeno.
+
+### HTTPUpgrade
+
+```json
+{
+  "type": "httpupgrade",
+  "host": "",
+  "path": "",
+  "headers": {}
+}
+```
+
+#### host
+
+Domena gostitelja.
+
+Strežnik jo bo preveril, če ni prazna.
+
+#### path
+
+Pot zahteve HTTP.
+
+Strežnik jo bo preveril.
+
+#### headers
+
+Dodatne glave zahteve HTTP.
+
+Strežnik jih bo zapisal v odgovor, če niso prazne.

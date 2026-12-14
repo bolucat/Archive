@@ -1,0 +1,130 @@
+---
+title: Kaynaktan derleme
+---
+
+## Gereksinimler [#requirements]
+
+### sing-box 1.15
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9
+
+* Go 1.18.5 - 1.22.x
+* `with_quic` veya `with_utls` etiketi etkinken Go 1.20.0 - 1.22.x
+
+## Basit Derleme [#simple-build]
+
+```bash
+make
+```
+
+Veya ikili dosyayı derleyip `$GOBIN` dizinine kurun:
+
+```bash
+make install
+```
+
+## Özel Derleme [#custom-build]
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+veya
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## Derleme Etiketleri [#build-tags]
+
+| Derleme Etiketi                    | Varsayılan olarak etkin | Açıklama                                                                                                                                                                                                                                                                                                                    |
+|------------------------------------|-------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `with_quic`                        | ✅                      | QUIC desteğiyle derler; [QUIC ve HTTP3 DNS taşımaları](/configuration/dns/server/), [Naive gelen](/configuration/inbound/naive/), [Hysteria Gelen](/configuration/inbound/hysteria/), [Hysteria Giden](/configuration/outbound/hysteria/) ve [V2Ray Taşıma#QUIC](/configuration/shared/v2ray-transport/#quic) bölümlerine bakın. |
+| `with_grpc`                        | ❌                      | Standart gRPC desteğiyle derler; [V2Ray Taşıma#gRPC](/configuration/shared/v2ray-transport/#grpc) bölümüne bakın.                                                                                                                                                                                                           |
+| `with_dhcp`                        | ✅                      | DHCP desteğiyle derler; [DHCP DNS taşıması](/configuration/dns/server/) bölümüne bakın.                                                                                                                                                                                                                                     |
+| `with_wireguard`                   | ✅                      | WireGuard desteğiyle derler; [WireGuard giden](/configuration/outbound/wireguard/) bölümüne bakın.                                                                                                                                                                                                                          |
+| `with_ikev2`                       | ✅                      | IKEv2 desteğiyle derler; [IKEv2 İstemci Uç Noktası](/configuration/endpoint/ikev2-client/), [IKEv2 Sunucu Uç Noktası](/configuration/endpoint/ikev2-server/) ve [IKEv2 DNS Sunucusu](/configuration/dns/server/ikev2/) bölümlerine bakın.                                                                                     |
+| `with_utls`                        | ✅                      | TLS giden bağlantısı için [uTLS](https://github.com/refraction-networking/utls) desteğiyle derler; [TLS](/configuration/shared/tls/#utls) bölümüne bakın.                                                                                                                                                                   |
+| `with_acme`                        | ✅                      | ACME TLS sertifika yayıncısı desteğiyle derler; [TLS](/configuration/shared/tls/) bölümüne bakın.                                                                                                                                                                                                                           |
+| `with_clash_api`                   | ✅                      | Clash API desteğiyle derler; [Clash API](/configuration/experimental/clash-api/) bölümüne bakın.                                                                                                                                                                                                                            |
+| `with_v2ray_api`                   | ❌                      | V2Ray API desteğiyle derler; [V2Ray API](/configuration/experimental/v2ray-api/) bölümüne bakın.                                                                                                                                                                                                                            |
+| `with_gvisor`                      | ❌                      | Kullanımdan kaldırılmış `gvisor` / `mixed` [Tun yığınları](/configuration/inbound/tun/#stack) için gereken gVisor desteğiyle derler.                                                                                                                                                                                        |
+| `with_embedded_tor` (CGO gerekli)  | ❌                      | Gömülü Tor desteğiyle derler; [Tor giden](/configuration/outbound/tor/) bölümüne bakın.                                                                                                                                                                                                                                     |
+| `with_tailscale`                   | ✅                      | Tailscale desteğiyle derler; [Tailscale uç noktası](/configuration/endpoint/tailscale/) bölümüne bakın.                                                                                                                                                                                                                     |
+| `with_naive_outbound`              | ✅                      | NaiveProxy giden bağlantısı desteğiyle derler; [NaiveProxy giden](/configuration/outbound/naive/) bölümüne bakın.                                                                                                                                                                                                           |
+| `with_cloudflared`                 | ✅                      | Cloudflare Tunnel gelen bağlantısı desteğiyle derler; [Cloudflared gelen](/configuration/inbound/cloudflared/) bölümüne bakın.                                                                                                                                                                                              |
+| `badlinkname`                      | ✅                      | Standart kütüphanenin dâhilî işlevlerine `go:linkname` erişimini etkinleştirir.                                                                                                                                                                                                                                             |
+| `tfogo_checklinkname0`             | ✅                      | Derlemenin `-checklinkname=0` bağlayıcı bayrağını kullandığını belirtir. `badlinkname` ile birlikte gereklidir.                                                                                                                                                                                                             |
+
+Ne eklediğinizi gerçekten bilmiyorsanız varsayılan derleme etiketi listesini değiştirmeniz önerilmez.
+
+## Bağlayıcı Bayrakları [#linker-flags]
+
+Resmî derlemeler için gereken bağlayıcı bayrakları `release/LDFLAGS` dosyasında tutulur. Alt akış derlemeleri bu dosyayı değiştirmeden kullanmalıdır.
+
+| Bayrak                                                      | Açıklama                                                                                                                                                                                                                |
+|-------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `-checklinkname=0`                                          | `badlinkname` derleme etiketiyle birlikte gereklidir.                                                                                                                                                                   |
+
+## Alt Akış Paketleyicileri İçin [#for-downstream-packagers]
+
+Varsayılan derleme etiketi listeleri ve bağlayıcı bayrakları, alt akış paketleyicilerinin doğrudan başvurabilmesi için depoda dosya olarak sunulur:
+
+| Dosya | Açıklama |
+|-------|----------|
+| `release/DEFAULT_BUILD_TAGS` | Linux (yaygın mimariler), Darwin ve Android için varsayılan. |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | Windows için varsayılan (`with_purego` içerir). |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | Diğer platformlar için varsayılan (`with_naive_outbound` içermez). |
+| `release/LDFLAGS` | Gerekli bağlayıcı bayrakları (yukarıya bakın). |
+
+## with_naive_outbound
+
+NaiveProxy giden bağlantısı hedef platformunuza bağlı olarak özel derleme yapılandırmaları gerektirir.
+
+### Desteklenen Platformlar [#supported-platforms]
+
+| Platform           | Mimariler                                              | Mod    | Gereksinimler                                                         |
+|--------------------|--------------------------------------------------------|--------|-----------------------------------------------------------------------|
+| Linux              | amd64, arm64                                           | purego | Yok (kütüphane resmî sürümlere dâhildir)                              |
+| Linux              | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO    | Chromium araç zinciri, çalışma zamanında glibc >= 2.31 (loong64: >= 2.36) |
+| Linux (musl)       | 386, amd64, arm, arm64, mipsle, riscv64, loong64       | CGO    | Chromium araç zinciri                                                 |
+| Windows            | amd64, arm64                                           | purego | Yok (kütüphane resmî sürümlere dâhildir)                              |
+| Apple platformları | *                                                      | CGO    | Xcode                                                                 |
+| Android            | *                                                      | CGO    | Android NDK                                                           |
+
+### Windows
+
+`with_purego` etiketini kullanın.
+
+Resmî sürümlerde `libcronet.dll` arşive dâhildir. Kendi derlediğiniz ikili dosyalar için [cronet-go sürümleri](https://github.com/sagernet/cronet-go/releases) sayfasından indirin ve `sing-box.exe` ile aynı dizine veya `PATH` içinde listelenen bir dizine yerleştirin.
+
+### Linux (purego, yalnızca amd64/arm64) [#linux-purego-amd64arm64-only]
+
+`with_purego` etiketini kullanın.
+
+Resmî sürümlerde `libcronet.so` arşive dâhildir. Kendi derlediğiniz ikili dosyalar için [cronet-go sürümleri](https://github.com/sagernet/cronet-go/releases) sayfasından indirin ve sing-box ikili dosyasıyla aynı dizine veya sistem kütüphane yoluna yerleştirin.
+
+### Linux (CGO)
+
+[cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions) deposuna bakın.
+
+- **glibc derlemesi**: Çalışma zamanında glibc >= 2.31 gerektirir
+- **musl derlemesi**: `with_musl` etiketini kullanın; statik bağlıdır, çalışma zamanı gereksinimi yoktur
+
+### Apple platformları / Android [#apple-platforms--android]
+
+[cronet-go](https://github.com/sagernet/cronet-go) deposuna bakın.

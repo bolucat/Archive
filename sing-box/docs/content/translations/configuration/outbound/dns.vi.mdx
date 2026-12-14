@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.11.0">
+
+Các outbound đặc biệt cũ đã ngừng hỗ trợ và sẽ bị xóa trong sing-box 1.13.0, xem [Di chuyển](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+</Callout>
+
+Outbound `dns` là một máy chủ DNS nội bộ.
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+Không có kết nối outbound nào do outbound DNS tạo ra, mọi yêu cầu đều được xử lý nội bộ.
+
+</Callout>
+
+### Các trường [#fields]
+
+Không có trường nào.

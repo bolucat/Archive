@@ -1,0 +1,66 @@
+---
+title: Trojan
+---
+
+### গঠন [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "network": "tcp",
+  "tls": {},
+  "multiplex": {},
+  "transport": {},
+
+  ... // ডায়াল ফিল্ড
+}
+```
+
+### ফিল্ড [#fields]
+
+#### server
+
+**আবশ্যক**
+
+সার্ভারের অ্যাড্রেস।
+
+#### server_port
+
+**আবশ্যক**
+
+সার্ভারের পোর্ট।
+
+#### password
+
+**আবশ্যক**
+
+Trojan পাসওয়ার্ড।
+
+#### network
+
+চালু থাকা নেটওয়ার্ক।
+
+`tcp` `udp`-এর মধ্যে একটি।
+
+ডিফল্টভাবে উভয়ই চালু থাকে।
+
+#### tls
+
+TLS কনফিগারেশন, দেখুন [TLS](/configuration/shared/tls/#outbound)।
+
+#### multiplex
+
+বিস্তারিত জানতে [মাল্টিপ্লেক্স](/configuration/shared/multiplex/#outbound) দেখুন।
+
+#### transport
+
+V2Ray ট্রান্সপোর্ট কনফিগারেশন, দেখুন [V2Ray ট্রান্সপোর্ট](/configuration/shared/v2ray-transport/)।
+
+### ডায়াল ফিল্ড [#dial-fields]
+
+বিস্তারিত জানতে [ডায়াল ফিল্ড](/configuration/shared/dial/) দেখুন।

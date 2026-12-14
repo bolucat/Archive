@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // Pole vytáčení
+}
+```
+
+### Pole [#fields]
+
+#### server
+
+**Povinné**
+
+Adresa serveru.
+
+#### server_port
+
+**Povinné**
+
+Port serveru.
+
+#### password
+
+**Povinné**
+
+Heslo AnyTLS.
+
+#### idle_session_check_interval
+
+Interval kontroly nečinných relací. Výchozí: 30s.
+
+#### idle_session_timeout
+
+Při kontrole zavře relace, které jsou nečinné déle než tato hodnota. Výchozí: 30s.
+
+#### min_idle_session
+
+Při kontrole zůstane otevřeno alespoň prvních `n` nečinných relací. Výchozí hodnota: `n`=0
+
+#### client_metadata
+
+Viz [metadata klienta AnyTLS](/manual/misc/anytls-client-metadata/).
+
+#### tls
+
+**Povinné**
+
+Konfigurace TLS, viz [TLS](/configuration/shared/tls/#outbound).
+
+### Pole vytáčení [#dial-fields]
+
+Podrobnosti viz [Pole vytáčení](/configuration/shared/dial/).

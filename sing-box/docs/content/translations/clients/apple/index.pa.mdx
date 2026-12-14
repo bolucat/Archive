@@ -1,0 +1,46 @@
+---
+title: Apple ਪਲੇਟਫ਼ਾਰਮਾਂ ਲਈ sing-box
+---
+
+SFI/SFM/SFT ਨਾਲ ਵਰਤੋਂਕਾਰ ਲੋਕਲ ਜਾਂ ਰਿਮੋਟ sing-box ਕੌਂਫ਼ਿਗਰੇਸ਼ਨ ਫ਼ਾਈਲਾਂ ਦਾ ਪ੍ਰਬੰਧ ਕਰ ਅਤੇ ਚਲਾ ਸਕਦੇ ਹਨ, ਅਤੇ ਇਹ
+ਪਲੇਟਫ਼ਾਰਮ-ਵਿਸ਼ੇਸ਼ ਫ਼ੰਕਸ਼ਨ ਇੰਪਲੀਮੈਂਟੇਸ਼ਨ ਦਿੰਦਾ ਹੈ, ਜਿਵੇਂ ਕਿ TUN ਟ੍ਰਾਂਸਪੇਰੈਂਟ ਪ੍ਰੌਕਸੀ ਇੰਪਲੀਮੈਂਟੇਸ਼ਨ।
+
+## ਲੋੜਾਂ [#requirements]
+
+* iOS 15.0+ / macOS 13.0+ / Apple tvOS 17.0+
+* ਮੇਨਲੈਂਡ ਚੀਨ ਤੋਂ ਬਾਹਰ ਦਾ Apple ਖਾਤਾ
+
+## ਡਾਊਨਲੋਡ [#download]
+
+* [App Store](https://apps.apple.com/app/sing-box-mt/id6785326793) (iOS / Apple tvOS)
+* TestFlight (ਬੀਟਾ)
+
+TestFlight ਕੋਟਾ ਸਿਰਫ਼ [ਸਪਾਂਸਰਾਂ](/sponsors/) ਲਈ ਉਪਲਬਧ ਹੈ
+(ਇੱਕ ਵਾਰ ਦੀ ਸਪਾਂਸਰਸ਼ਿਪ ਵੀ ਸਵੀਕਾਰ ਕੀਤੀ ਜਾਂਦੀ ਹੈ)।
+
+## ਡਾਊਨਲੋਡ (iOS ਜੇਲਬ੍ਰੇਕ ਵਰਜ਼ਨ) [#download-ios-jailbreak-version]
+
+* [GitHub Releases](https://github.com/SagerNet/sing-box/releases)
+    * `SFI-iphoneos-arm64.deb`: rootless
+    * `SFI-iphoneos-arm64e.deb`: roothide
+
+SFI ਦਾ ਜੇਲਬ੍ਰੇਕ ਵਰਜ਼ਨ: rootless ਜਾਂ roothide iOS 15.0+ ਦੀ ਲੋੜ ਹੈ
+
+ਵਾਧੂ ਫ਼ੀਚਰ:
+
+* ਇਹ ਡਿਵਾਈਸ 'ਤੇ [Tailscale SSH ਸਰਵਰ](/configuration/endpoint/tailscale/#ssh_server) ਚਲਾ ਸਕਦਾ ਹੈ।
+* ਰੂਟ ਅਤੇ DNS ਨਿਯਮਾਂ ਵਿੱਚ [ਪ੍ਰੋਸੈਸ ਮੈਚਿੰਗ](/configuration/route/rule/#process_name) (`process_name`, `process_path`, `user` ਆਦਿ) ਕੰਮ ਕਰਦੀ ਹੈ।
+
+## ਡਾਊਨਲੋਡ (macOS ਸਟੈਂਡਅਲੋਨ ਵਰਜ਼ਨ) [#download-macos-standalone-version]
+
+* [Homebrew Cask](https://formulae.brew.sh/cask/sfm)
+
+```bash
+# brew install sfm
+```
+
+* [GitHub Releases](https://github.com/SagerNet/sing-box/releases)
+
+## ਸੋਰਸ ਕੋਡ [#source-code]
+
+* [GitHub](https://github.com/SagerNet/sing-box-for-apple)

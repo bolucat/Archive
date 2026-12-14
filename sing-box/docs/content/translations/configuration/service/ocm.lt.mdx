@@ -1,0 +1,187 @@
+---
+title: OCM
+---
+
+<Callout type="error" title="Pašalinta sing-box 1.14.10 versijoje">
+
+OCM paslauga buvo pašalinta sing-box 1.14.10 versijoje. Toks naudojimas neturi jokios vertės; vietoj jo naudokite ADE. Ši paslauga jau seniai negali tinkamai veikti ir kelia riziką.
+
+</Callout>
+
+OCM (OpenAI Codex Multiplexer) paslauga yra tankinimo paslauga, leidžianti nuotoliniu būdu pasiekti savo vietinę OpenAI Codex prenumeratą naudojant pasirinktinius žetonus.
+
+Ji atlieka OAuth autentifikavimą su OpenAI API jūsų vietiniame kompiuteryje, kartu leisdama nuotoliniams klientams autentifikuotis naudojant pasirinktinius žetonus.
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "ocm",
+
+  ... // Listen laukai
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### Listen laukai [#listen-fields]
+
+Išsamiau žr. [Listen laukai](/configuration/shared/listen/).
+
+### Laukai [#fields]
+
+#### credential_path
+
+Kelias iki OpenAI OAuth prisijungimo duomenų failo.
+
+Jei nenurodyta, pagal numatytuosius nustatymus naudojama:
+- `$CODEX_HOME/auth.json`, jei nustatytas `CODEX_HOME` aplinkos kintamasis
+- `~/.codex/auth.json` kitu atveju
+
+Atnaujinti žetonai automatiškai įrašomi atgal į tą pačią vietą.
+
+#### usages_path
+
+Kelias iki failo, skirto apibendrintai API naudojimo statistikai saugoti.
+
+Jei nenurodyta, naudojimo sekimas išjungtas.
+
+Įjungus, paslauga seka ir išsaugo išsamią statistiką, įskaitant:
+- Užklausų skaičių
+- Žetonų (token) naudojimą (įvestis, išvestis, podėlis)
+- Apskaičiuotas išlaidas USD pagal OpenAI API kainodarą
+
+Statistika grupuojama pagal modelį ir, kai įjungtas autentifikavimas, pasirinktinai pagal naudotoją.
+
+Statistikos failas automatiškai išsaugomas kas minutę ir sustabdžius paslaugą.
+
+#### users
+
+Įgaliotų naudotojų sąrašas autentifikavimui žetonais.
+
+Jei tuščia, autentifikavimo nereikia.
+
+Objekto formatas:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+Objekto laukai:
+
+- `name`: Naudotojo vardo identifikatorius sekimo tikslais.
+- `token`: Bearer žetonas autentifikavimui. Klientai autentifikuojasi nustatydami antraštę `Authorization: Bearer <token>`.
+
+#### headers
+
+Pasirinktinės HTTP antraštės, siunčiamos OpenAI API.
+
+Šios antraštės perrašys bet kokias esamas to paties pavadinimo antraštes.
+
+#### detour
+
+Išeinančiojo ryšio žymė jungimuisi prie OpenAI API.
+
+#### tls
+
+TLS konfigūracija; žr. [TLS](/configuration/shared/tls/#inbound).
+
+### Pavyzdys [#example]
+
+#### Serveris [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "127.0.0.1",
+      "listen_port": 8080
+    }
+  ]
+}
+```
+
+#### Klientas [#client]
+
+Pridėkite į `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # nustatyti kaip numatytąjį profilį
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # jei naujausias modelis dar viešai neprieinamas
+# model_reasoning_effort = "xhigh"
+```
+
+Tada paleiskite:
+
+```bash
+codex --profile ocm
+```
+
+### Pavyzdys su autentifikavimu [#example-with-authentication]
+
+#### Serveris [#server-1]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./codex-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "sk-ocm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "sk-ocm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Klientas [#client-1]
+
+Pridėkite į `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # nustatyti kaip numatytąjį profilį
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+experimental_bearer_token = "sk-ocm-hello-world"
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # jei naujausias modelis dar viešai neprieinamas
+# model_reasoning_effort = "xhigh"
+```
+
+Tada paleiskite:
+
+```bash
+codex --profile ocm
+```

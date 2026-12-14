@@ -1,0 +1,107 @@
+---
+title: ShadowTLS
+---
+
+<Callout type="info" title="Cambios en sing-box 1.12.0">
+
+- ➕ [wildcard_sni](#wildcard_sni)
+
+</Callout>
+
+### Estructura
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-in",
+
+  ... // Campos de escucha
+
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "handshake": {
+    "server": "google.com",
+    "server_port": 443,
+    
+    ... // Campos de marcación
+  },
+  "handshake_for_server_name": {
+    "example.com": {
+      "server": "example.com",
+      "server_port": 443,
+
+      ... // Campos de marcación
+    }
+  },
+  "strict_mode": false,
+  "wildcard_sni": ""
+}
+```
+
+### Campos de escucha
+
+Consulta [Campos de escucha](/configuration/shared/listen/) para más detalles.
+
+### Campos
+
+#### version
+
+Versión del protocolo ShadowTLS.
+
+| Valor         | Versión del protocolo                                                                   |
+|---------------|-----------------------------------------------------------------------------------------|
+| `1` (predeterminado) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2`           | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3`           | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+Contraseña de ShadowTLS.
+
+Solo disponible en la versión 2 del protocolo ShadowTLS.
+
+#### users
+
+Usuarios de ShadowTLS.
+
+Solo disponible en la versión 3 del protocolo ShadowTLS.
+
+#### handshake
+
+**Obligatorio**
+
+Cuando `wildcard_sni` se establece en `all`, la dirección del servidor es opcional.
+
+Dirección del servidor de handshake y [campos de marcación](/configuration/shared/dial/).
+
+#### handshake_for_server_name
+
+Dirección del servidor de handshake y [campos de marcación](/configuration/shared/dial/) para un nombre de servidor concreto.
+
+Solo disponible en la versión 2/3 del protocolo ShadowTLS.
+
+#### strict_mode
+
+Modo estricto de ShadowTLS.
+
+Solo disponible en la versión 3 del protocolo ShadowTLS.
+
+#### wildcard_sni
+
+Modo SNI comodín de ShadowTLS.
+
+Los valores disponibles son:
+
+* `off`: (predeterminado) desactivado.
+* `authed`: el destino de las conexiones autenticadas se sobrescribe con `(servername):443`
+* `all`: el destino de todas las conexiones se sobrescribe con `(servername):443`
+
+Además, las conexiones que coinciden con `handshake_for_server_name` no se ven afectadas.
+
+Solo disponible en la versión 3 del protocolo ShadowTLS.

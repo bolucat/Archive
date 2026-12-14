@@ -1,0 +1,86 @@
+---
+title: HTTP
+---
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-in",
+  
+  ... // لسن فیلڈز
+  
+  "version": [],
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "tls": {},
+  "set_system_proxy": false,
+
+  ... // HTTP2 فیلڈز / QUIC فیلڈز
+}
+```
+
+### لسن فیلڈز [#listen-fields]
+
+تفصیلات کے لیے [لسن فیلڈز](/configuration/shared/listen/) دیکھیں۔
+
+### فیلڈز [#fields]
+
+#### version
+
+<Callout type="info" title="sing-box 1.15.0 سے" />
+
+خدمت فراہم کرنے کے لیے HTTP ورژنز کی فہرست۔
+
+دستیاب اقدار: `1`، `2`، `3`۔
+
+ڈیفالٹ طور پر `1` اور `2` استعمال ہوتے ہیں۔
+
+`3` کے لیے TLS لازمی ہے۔
+
+#### tls
+
+TLS کنفیگریشن، [TLS](/configuration/shared/tls/#inbound) دیکھیں۔
+
+#### users
+
+HTTP صارفین۔
+
+خالی ہونے پر کسی توثیق کی ضرورت نہیں۔
+
+#### set_system_proxy
+
+<Callout type="info">
+
+صرف Linux، Android، Windows اور macOS پر حمایت یافتہ۔
+
+</Callout>
+
+<Callout type="warn">
+
+Android اور Apple پلیٹ فارمز پر خصوصی اختیارات کے بغیر کام کرنے کے لیے، اس کے بجائے tun.platform.http_proxy استعمال کریں۔
+
+</Callout>
+
+شروع ہونے پر سسٹم پراکسی کنفیگریشن خودکار طور پر سیٹ کریں اور بند ہونے پر صاف کریں۔
+
+### HTTP2 فیلڈز [#http2-fields]
+
+<Callout type="info" title="sing-box 1.15.0 سے" />
+
+جب `version` میں `2` شامل ہو۔
+
+تفصیلات کے لیے [HTTP2 فیلڈز](/configuration/shared/http2/) دیکھیں۔
+
+### QUIC فیلڈز [#quic-fields]
+
+<Callout type="info" title="sing-box 1.15.0 سے" />
+
+جب `version` میں `3` شامل ہو تو [HTTP2 فیلڈز](#http2-fields) کی جگہ QUIC فیلڈز لے لیتے ہیں۔
+
+تفصیلات کے لیے [QUIC فیلڈز](/configuration/shared/quic/) دیکھیں۔

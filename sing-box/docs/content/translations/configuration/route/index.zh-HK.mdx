@@ -1,0 +1,208 @@
+---
+title: 路由
+---
+
+<Callout type="info" title="sing-box 1.14.0 中的更改">
+
+- ➕ [default_http_client](#default_http_client)
+- ➕ [find_neighbor](#find_neighbor)
+- ➕ [dhcp_lease_files](#dhcp_lease_files)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 中的更改">
+
+- ➕ [default_domain_resolver](#default_domain_resolver)
+- 🗑️ [geoip](/configuration/route/geoip/)
+- 🗑️ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 中的更改">
+
+- ➕ [default_network_strategy](#default_network_strategy)
+- ➕ [default_network_type](#default_network_type)
+- ➕ [default_fallback_network_type](#default_fallback_network_type)
+- ➕ [default_fallback_delay](#default_fallback_delay)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 中的更改">
+
+- ➕ [rule_set](#rule_set)
+- ⏳ [geoip](/configuration/route/geoip/)
+- ⏳ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+### 結構
+
+```json
+{
+  "route": {
+    "rules": [],
+    "rule_set": [],
+    "final": "",
+    "auto_detect_interface": false,
+    "override_android_vpn": false,
+    "default_interface": "",
+    "default_mark": 0,
+    "find_process": false,
+    "find_neighbor": false,
+    "dhcp_lease_files": [],
+    "default_http_client": "",
+    "default_domain_resolver": "", // 或 {}
+    "default_network_strategy": "",
+    "default_network_type": [],
+    "default_fallback_network_type": [],
+    "default_fallback_delay": "",
+    
+    // 已移除
+
+    "geoip": {},
+    "geosite": {}
+  }
+}
+```
+
+<Callout type="info">
+
+當內容只有一項時，可以省略 JSON 陣列 [] 標記。
+
+</Callout>
+
+### 欄位
+
+#### rules
+
+[路由規則](/configuration/route/rule/)的列表。
+
+#### rule_set
+
+[規則集](/configuration/rule-set/)的列表。
+
+#### final
+
+預設出站標籤。如留空，將使用第一個出站。
+
+#### auto_detect_interface
+
+<Callout type="info">
+
+只支援 Linux、Windows 與 macOS。
+
+</Callout>
+
+預設將出站連接綁定至預設網卡，以避免在 tun 下出現路由迴圈。
+
+如已設定 `outbound.bind_interface`，則此選項無效。
+
+#### override_android_vpn
+
+<Callout type="info">
+
+只支援 Android。
+
+</Callout>
+
+啟用 `auto_detect_interface` 時，接受 Android VPN 作為上游網卡。
+
+#### default_interface
+
+<Callout type="info">
+
+只支援 Linux、Windows 與 macOS。
+
+</Callout>
+
+預設將出站連接綁定至指定網卡，以避免在 tun 下出現路由迴圈。
+
+如已設定 `auto_detect_interface`，則此選項無效。
+
+#### default_mark
+
+<Callout type="info">
+
+只支援 Linux。
+
+</Callout>
+
+預設設定路由標記。
+
+如已設定 `outbound.routing_mark`，則此選項無效。
+
+#### find_process
+
+<Callout type="info">
+
+只支援 Linux、Windows 與 macOS。
+
+</Callout>
+
+啟用程序路徑搜尋，以用於記錄。
+
+當存在 `process_name`、`process_path` 或 `process_path_regex` 規則時，會自動啟用程序路徑搜尋。
+
+#### find_neighbor
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+<Callout type="info">
+
+只支援 Linux 與 macOS。
+
+</Callout>
+
+當不存在 `source_mac_address` 或 `source_hostname` 規則時，啟用鄰居解析以用於記錄。
+
+設定方式請參閱[鄰居解析](/configuration/shared/neighbor/)。
+
+#### dhcp_lease_files
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+<Callout type="info">
+
+只支援 Linux 與 macOS。
+
+</Callout>
+
+用於主機名稱與 MAC 地址解析的自訂 DHCP 租約檔案路徑。
+
+如留空，將自動從常見的 DHCP 伺服器（dnsmasq、odhcpd、ISC dhcpd、Kea）偵測。
+
+#### default_http_client
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+遠端規則集所使用的預設 [HTTP 用戶端](/configuration/shared/http-client/)標籤。
+
+如留空且已定義 `http_clients`，將使用第一個 HTTP 用戶端。
+
+#### default_domain_resolver
+
+詳情請參閱[撥號欄位](/configuration/shared/dial/#domain_resolver)。
+
+可被 `outbound.domain_resolver` 覆蓋。
+
+#### default_network_strategy
+
+詳情請參閱[撥號欄位](/configuration/shared/dial/#network_strategy)。
+
+如已設定 `outbound.bind_interface`、`outbound.inet4_bind_address` 或 `outbound.inet6_bind_address`，則此選項無效。
+
+可被 `outbound.network_strategy` 覆蓋。
+
+與 `default_interface` 衝突。
+
+#### default_network_type
+
+詳情請參閱[撥號欄位](/configuration/shared/dial/#network_type)。
+
+#### default_fallback_network_type
+
+詳情請參閱[撥號欄位](/configuration/shared/dial/#fallback_network_type)。
+
+#### default_fallback_delay
+
+詳情請參閱[撥號欄位](/configuration/shared/dial/#fallback_delay)。

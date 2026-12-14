@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+### Struktūra [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Laukai [#fields]
+
+#### endpoint
+
+**Privaloma**
+
+[OpenVPN kliento endpoint](/configuration/endpoint/openvpn-client/) žymė.
+
+DNS užklausos per endpoint siunčiamos OpenVPN serverio perduotiems sprendikliams.
+
+Palaikomos ir šiuolaikinės `dns` parinktys, ir senosios `dhcp-option DNS`/`DNS6` bei `DOMAIN-ROUTE` parinktys. `dnssec yes` nepalaikoma.
+
+#### accept_default_resolvers
+
+Naudoti perduotus sprendiklius užklausoms, kurios neatitinka jokios perduotos `resolve-domains`, `DOMAIN-ROUTE` ar paieškos domeno priesagos.
+
+Išjungus, neatitikusioms užklausoms grąžinamas `NXDOMAIN`.
+
+#### accept_search_domain
+
+Įjungus ir esant perduotiems paieškos domenams, vienos žymės užklausos (pavyzdžiui, `intranet`) kartojamos su kiekvienu paieškos domenu, kol kuri nors išsprendžiama.
+
+Jei paieškos domenų nėra, pradinė vienos žymės užklausa apdorojama įprasta numatytojo sprendiklio elgsena.
+
+### Pavyzdys [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

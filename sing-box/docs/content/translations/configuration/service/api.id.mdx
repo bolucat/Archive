@@ -1,0 +1,103 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Layanan sing-box API adalah server gRPC untuk memantau dan mengendalikan instans sing-box yang sedang berjalan.
+
+Layanan ini dapat diakses oleh [klien grafis sing-box](/clients/) untuk iOS, macOS, dan
+Android (melalui fitur Kendali Jarak Jauh), atau
+[dasbor sing-box](https://github.com/SagerNet/sing-box-dashboard).
+
+Server juga menerima permintaan [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md).
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // Field Listen
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // atau {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### Field Listen [#listen-fields]
+
+Lihat [Field Listen](/configuration/shared/listen/) untuk detailnya.
+
+### Field [#fields]
+
+#### secret
+
+Kunci rahasia untuk API.
+
+Klien melakukan autentikasi dengan header metadata gRPC standar `authorization: Bearer <secret>`.
+
+Jika kosong, autentikasi dinonaktifkan.
+
+#### access_control_allow_origin
+
+Origin yang diizinkan CORS, `*` akan digunakan jika kosong.
+
+#### access_control_allow_private_network
+
+Mengizinkan akses dari jaringan privat.
+
+#### dashboard
+
+Dasbor web yang diunduh dan disajikan melalui listener API di `/dashboard/`; permintaan browser lainnya
+dialihkan ke sana.
+
+<Callout type="info">
+
+Objek dapat diganti dengan nilai boolean (setara dengan `{ "enabled": <bool> }`),
+atau dengan jalur string (setara dengan `{ "enabled": true, "path": "<string>" }`).
+
+</Callout>
+
+##### enabled
+
+Mengaktifkan dasbor.
+
+##### path
+
+Direktori tempat berkas dasbor disimpan.
+
+`dashboard` di direktori kerja akan digunakan secara default.
+
+Jika direktori berisi berkas yang tidak diunduh oleh sing-box, berkas tersebut disajikan apa adanya.
+
+##### download_url
+
+URL unduhan arsip dasbor (zip).
+
+`https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip` akan digunakan secara default.
+
+##### http_client
+
+Klien HTTP yang digunakan untuk mengunduh dasbor.
+
+Lihat [Field Klien HTTP](/configuration/shared/http-client/) untuk detailnya.
+
+##### update_interval
+
+Interval pembaruan dasbor.
+
+`1d` akan digunakan secara default.
+
+#### tls
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#inbound).

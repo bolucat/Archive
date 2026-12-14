@@ -1,0 +1,52 @@
+---
+title: Mixed
+---
+
+Inbound `mixed` là một máy chủ socks4, socks4a, socks5 và http.
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "mixed",
+  "tag": "mixed-in",
+
+  ... // Trường Listen
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "set_system_proxy": false
+}
+```
+
+### Trường Listen [#listen-fields]
+
+Xem [Trường Listen](/configuration/shared/listen/) để biết chi tiết.
+
+### Các trường [#fields]
+
+#### users
+
+Người dùng SOCKS và HTTP.
+
+Không yêu cầu xác thực nếu để trống.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Chỉ hỗ trợ trên Linux, Android, Windows và macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+Để hoạt động trên nền tảng Android và Apple mà không cần quyền nâng cao, hãy sử dụng tun.platform.http_proxy thay thế.
+
+</Callout>
+
+Tự động đặt cấu hình proxy hệ thống khi khởi động và dọn dẹp khi dừng.

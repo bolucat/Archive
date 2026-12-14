@@ -1,0 +1,124 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+### 構造
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 4,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "obfs_mode": "",
+  "obfs_host": "",
+
+  ... // ダイヤルフィールド
+}
+```
+
+### バージョン6の構造
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 6,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "mode": "",
+
+  ... // ダイヤルフィールド
+}
+```
+
+### フィールド
+
+#### server
+
+**必須**
+
+サーバアドレス。
+
+#### server_port
+
+**必須**
+
+サーバポート。
+
+#### version
+
+**必須**
+
+Snellプロトコルのバージョン。`4`または`6`のいずれか。
+
+バージョン`4`はHTTP難読化（`obfs_mode` / `obfs_host`）をサポートします。バージョン`6`はこれをトラフィックシェーピング（`mode`）に置き換え、12〜255バイトの`psk`が必要です。
+
+<Callout type="info">
+
+Snell v5のQUICプロキシモードは意図的にサポートしていないため、v5のワイヤプロトコルは実質的にv4と同一です。そのため、v4サーバやv5クライアントは個別に提供されていません。
+
+</Callout>
+
+#### psk
+
+**必須**
+
+事前共有鍵。
+
+#### userkey
+
+マルチユーザサーバに対する認証に使用するユーザ鍵。
+
+#### reuse
+
+接続の再利用（Snell v2の`CONNECT`コマンド）を有効にします。
+
+#### network
+
+有効にするネットワーク。
+
+`tcp`または`udp`のいずれか。
+
+デフォルトでは両方が有効です。
+
+#### obfs_mode
+
+**バージョン4のみ**
+
+HTTP難読化モード。`none`または`http`のいずれか。
+
+デフォルトでは`none`が使用されます。
+
+#### obfs_host
+
+**バージョン4のみ**
+
+`obfs_mode`が`http`の場合に送信されるHTTP `Host`ヘッダ。
+
+デフォルトでは`bing.com`が使用されます。
+
+#### mode
+
+**バージョン6のみ**
+
+トラフィックシェーピングモード。`default`、`unshaped`、`unsafe-raw`のいずれか。
+
+デフォルトでは`default`が使用されます。
+
+### ダイヤルフィールド
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/)を参照してください。

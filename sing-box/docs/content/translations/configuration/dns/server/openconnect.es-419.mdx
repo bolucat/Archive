@@ -1,0 +1,98 @@
+---
+title: OpenConnect
+---
+
+<Callout type="info" title="Desde sing-box 1.14.0" />
+
+### Estructura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "tag": "",
+
+        "endpoint": "oc-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Campos
+
+#### endpoint
+
+**Obligatorio**
+
+La etiqueta del [endpoint OpenConnect](/configuration/endpoint/openconnect/).
+
+Las consultas DNS se envían a través del endpoint OpenConnect a los resolutores enviados por el servidor VPN.
+
+#### accept_default_resolvers
+
+Acepta los resolutores generales enviados por el servidor VPN para las consultas sin coincidencia.
+
+Si se habilita, los resolutores generales solo se usan como predeterminados si el servidor solicita enviar todo el DNS a través del túnel o si no proporciona reglas ni sufijos de DNS dividido. En caso contrario, las consultas sin coincidencia devuelven `NXDOMAIN`.
+
+#### accept_search_domain
+
+Si se habilita y hay dominios de búsqueda enviados disponibles, las consultas de una sola etiqueta (por ejemplo, `intranet`) se reintentan con cada dominio de búsqueda hasta que una se resuelva.
+
+Si todas las expansiones con dominios de búsqueda devuelven `NXDOMAIN`, el nombre original no calificado sigue el comportamiento normal del resolutor predeterminado.
+
+### Ejemplos
+
+<Tabs items={["Solo DNS dividido", "Aceptar los resolutores predeterminados enviados"]}>
+<Tab value="Solo DNS dividido">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openconnect",
+        "tag": "oc",
+        "endpoint": "oc-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "oc",
+        "action": "route",
+        "server": "oc"
+      }
+    ],
+    "final": "local"
+  }
+}
+```
+
+</Tab>
+<Tab value="Aceptar los resolutores predeterminados enviados">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "endpoint": "oc-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

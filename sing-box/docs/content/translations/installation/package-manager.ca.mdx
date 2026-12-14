@@ -1,0 +1,230 @@
+---
+title: Gestor de paquets
+---
+
+## Instal·lació des del repositori [#repository-installation]
+
+Utilitza el repositori oficial de l’APT o del DNF per rebre actualitzacions a través del gestor de paquets.
+Les ordres següents instal·len la versió estable. Per seguir una altra branca, substitueix `sing-box` pel nom del paquet corresponent a l’última ordre d’instal·lació.
+
+| Paquet | Versions |
+|---------|----------|
+| `sing-box` | Versions estables de la branca `stable` |
+| `sing-box-testing` | Versions de desenvolupament de la branca `testing`, incloses les versions alfa, beta i candidates a la publicació |
+| `sing-box-beta` | Versions preliminars de la branca `stable` |
+| `sing-box-oldstable` | Versions de la branca estable anterior (`oldstable`), quan n’hi hagi |
+
+<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tab value="Debian / APT">
+
+Si el sistema no disposa de `systemd-sysusers`, instal·la `systemd-standalone-sysusers` abans d’instal·lar el sing-box 1.14.
+
+```bash
+sudo apt-get update &&
+sudo apt-get install ca-certificates curl &&
+sudo install -d -m 0755 /etc/apt/keyrings &&
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &&
+sudo apt-get install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 5">
+
+```bash
+sudo dnf install dnf5-plugins &&
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 4">
+
+```bash
+sudo dnf install dnf-plugins-core &&
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+Instal·la només un d’aquests paquets alhora. Per passar de `sing-box-beta` a la branca de desenvolupament, fes una còpia de seguretat de `/etc/sing-box/` i executa l’ordre corresponent al teu sistema.
+
+- APT — `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
+- DNF — `sudo dnf swap sing-box-beta sing-box-testing`
+
+Si utilitzes l’APT, evita `purge` i conserva el fitxer de configuració actual si se’t demana.
+Després del canvi, revisa el fitxer `/etc/sing-box/config.json`. Si el servei s’estava executant, reinicia’l amb `sudo systemctl restart sing-box`.
+
+</Callout>
+
+## Instal·lació manual [#manual-installation]
+
+L’[script d’instal·lació][installer] descarrega un paquet de [GitHub Releases][releases] i l’instal·la sense afegir cap repositori.
+És compatible amb les distribucions basades en Debian o RPM, Arch Linux, Alpine Linux i OpenWrt (`opkg` o `apk`).
+Si `sudo` no està disponible, executa l’script com a usuari root.
+
+Executa l’ordre següent per instal·lar la versió estable més recent.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh
+```
+
+L’opció `--beta` selecciona la primera entrada de la llista de versions de GitHub. Pot ser una versió estable o preliminar de qualsevol branca.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+```
+
+Per instal·lar una versió concreta, indica’n el número sense la `v` inicial. Substitueix `1.14.9` per la versió que vulguis instal·lar.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+```
+
+## Instal·lació gestionada [#managed-installation]
+
+<Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
+<Tab value="Linux">
+
+| Gestor de paquets | Plataforma | Ordre | Versió |
+|-----------------|----------|---------|---------|
+| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
+| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
+| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+
+</Tab>
+<Tab value="macOS">
+
+| Gestor de paquets | Ordre | Versió |
+|-----------------|---------|---------|
+| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+
+</Tab>
+<Tab value="Windows">
+
+| Gestor de paquets | Ordre | Versió |
+|-----------------|---------|---------|
+| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
+| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
+| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+
+</Tab>
+<Tab value="Android">
+
+| Gestor de paquets | Ordre | Versió |
+|-----------------|---------|---------|
+| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+
+</Tab>
+<Tab value="FreeBSD">
+
+| Gestor de paquets | Ordre | Versió |
+|-----------------|---------|---------|
+| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+
+</Tab>
+</Tabs>
+
+## Fonts problemàtiques [#problematic-sources]
+
+Executa `sing-box version` per comprovar la versió instal·lada, la cadena d’eines del Go i les etiquetes de compilació.
+Comunica els problemes d’empaquetament als responsables del paquet corresponent.
+
+| Origen | Diferències respecte de les versions oficials |
+|--------|------------------------------------|
+| [Alpine Linux][alpine] | No inclou la sortida NaiveProxy, el CCM ni l’OCM. |
+| [Termux][termux] | No inclou funcions com ara l’ACME i el Tailscale. |
+| [FreeBSD ports][ports] | Per defecte, només activa `with_quic` i `with_utls`. |
+| [Chocolatey][choco] | És possible que encara no ofereixi la versió estable més recent. |
+
+Els responsables dels paquets haurien d’utilitzar la versió estable més recent, una versió del Go que encara tingui suport, el fitxer `release/DEFAULT_BUILD_TAGS*` adequat i `release/LDFLAGS`.
+Canviar les etiquetes de compilació pot desactivar funcions o reduir el rendiment. Consulta [Compilació des del codi font](/installation/build-from-source/).
+
+## Gestió del servei [#service-management]
+
+Els paquets oficials per a Linux inclouen una configuració d’exemple a `/etc/sing-box/config.json`.
+Substitueix-la per la teva configuració abans d’iniciar el servei.
+
+<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
+<Tab value="systemd">
+
+El servei predeterminat del [systemd][systemd] carrega tots els fitxers `.json` del directori `/etc/sing-box/`.
+Per executar instàncies independents, utilitza la unitat de plantilla. Per exemple, `sing-box@home` només carrega `/etc/sing-box/home.json`.
+
+| Operació | Ordre |
+|-----------|---------|
+| Comprova la configuració | `sudo sing-box check -C /etc/sing-box` |
+| Activa l’inici automàtic | `sudo systemctl enable sing-box` |
+| Desactiva l’inici automàtic | `sudo systemctl disable sing-box` |
+| Inicia | `sudo systemctl start sing-box` |
+| Atura | `sudo systemctl stop sing-box` |
+| Recarrega | `sudo systemctl reload sing-box` |
+| Reinicia | `sudo systemctl restart sing-box` |
+| Consulta l’estat | `sudo systemctl status sing-box` |
+| Mostra els registres | `sudo journalctl -u sing-box --output cat -e` |
+| Segueix els registres en temps real | `sudo journalctl -u sing-box --output cat -f` |
+
+</Tab>
+<Tab value="OpenRC">
+
+A l’Alpine Linux, l’[OpenRC][openrc] carrega per defecte la configuració de `/etc/sing-box/`.
+Per utilitzar un altre fitxer o directori, defineix `SINGBOX_CONFIG` a `/etc/conf.d/sing-box`.
+
+| Operació | Ordre |
+|-----------|---------|
+| Comprova la configuració | `rc-service sing-box checkconfig` |
+| Activa l’inici automàtic | `rc-update add sing-box default` |
+| Desactiva l’inici automàtic | `rc-update del sing-box default` |
+| Inicia | `rc-service sing-box start` |
+| Atura | `rc-service sing-box stop` |
+| Recarrega | `rc-service sing-box reload` |
+| Reinicia | `rc-service sing-box restart` |
+
+</Tab>
+<Tab value="OpenWrt">
+
+A l’[OpenWrt][openwrt-procd], el fitxer `/etc/config/sing-box` controla el servei.
+L’opció `enabled` ha de tenir el valor `1`. El valor per defecte de `conffile` és `/etc/sing-box/config.json`.
+
+| Operació | Ordre |
+|-----------|---------|
+| Activa l’inici automàtic | `/etc/init.d/sing-box enable` |
+| Desactiva l’inici automàtic | `/etc/init.d/sing-box disable` |
+| Inicia | `/etc/init.d/sing-box start` |
+| Atura | `/etc/init.d/sing-box stop` |
+| Reinicia | `/etc/init.d/sing-box restart` |
+| Mostra els registres | `logread -e sing-box` |
+| Segueix els registres en temps real | `logread -f -e sing-box` |
+
+</Tab>
+</Tabs>
+
+[installer]: https://sing-box.app/install.sh
+[releases]: https://github.com/SagerNet/sing-box/releases
+[alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+[arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+[nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+[brew]: https://formulae.brew.sh/formula/sing-box
+[choco]: https://community.chocolatey.org/packages/sing-box
+[scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+[winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+[termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
+[ports]: https://www.freshports.org/net/sing-box/
+[aosc]: https://packages.aosc.io/packages/sing-box
+[systemd]: https://systemd.io/
+[openrc]: https://github.com/OpenRC/openrc
+[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

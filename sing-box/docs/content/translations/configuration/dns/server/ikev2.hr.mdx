@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="Od verzije sing-box 1.15.0" />
+
+### Struktura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Polja
+
+#### endpoint
+
+**Obavezno**
+
+Oznaka [IKEv2 klijentske krajnje točke](/configuration/endpoint/ikev2-client/).
+
+Svaku klijentsku krajnju točku može koristiti samo jedan IKEv2 DNS poslužitelj.
+
+DNS upiti šalju se kroz krajnju točku DNS poslužiteljima koje šalje IKEv2 poslužitelj. Upiti unutar poslanih split DNS domena ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) uvijek ih koriste.
+
+Poslane DNS postavke ne instaliraju se u operacijski sustav.
+
+#### accept_default_resolvers
+
+Koristi poslane DNS poslužitelje kao zadane razrješivače kada nisu poslane split DNS domene.
+
+U suprotnom upiti izvan poslanih split DNS domena vraćaju `NXDOMAIN`.
+
+#### accept_search_domain
+
+Kada je omogućeno, poslane split DNS domene koriste se i kao domene pretraživanja: upiti s jednom oznakom (na primjer `intranet`) ponavljaju se sa svakom od njih dok se jedan ne razriješi.
+
+Ako svako proširenje vrati `NXDOMAIN`, izvorni upit s jednom oznakom slijedi uobičajeno ponašanje zadanog razrješivača.
+
+### Primjer
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

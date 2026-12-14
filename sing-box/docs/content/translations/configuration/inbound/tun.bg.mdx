@@ -1,0 +1,772 @@
+---
+title: Tun
+---
+
+<Callout type="info" title="Промени в sing-box 1.15.0">
+
+- ➕ [multi_queue](#multi_queue)
+- ⏳ [stack](#stack)
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.14.0">
+
+- ➕ [include_mac_address](#include_mac_address)
+- ➕ [exclude_mac_address](#exclude_mac_address)
+- ➕ [dns_mode](#dns_mode)
+- ➕ [dns_address](#dns_address)
+- ➕ [netns](#netns)
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.13.3">
+
+- ⚠️ [strict_route](#strict_route)
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.13.0">
+
+- ➕ [auto_redirect_reset_mark](#auto_redirect_reset_mark)
+- ➕ [auto_redirect_nfqueue](#auto_redirect_nfqueue)
+- ➕ [exclude_mptcp](#exclude_mptcp)
+- ➕ [auto_redirect_iproute2_fallback_rule_index](#auto_redirect_iproute2_fallback_rule_index)
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.12.0">
+
+- ➕ [loopback_address](#loopback_address)
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.11.0">
+
+- 🗑️ [gso](#gso)
+- ⚠️ [route_address_set](#route_address_set)
+- ⚠️ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.10.0">
+
+- ➕ [address](#address)
+- ⏳ [inet4_address](#inet4_address)
+- ⏳ [inet6_address](#inet6_address)
+- ➕ [route_address](#route_address)
+- ⏳ [inet4_route_address](#inet4_route_address)
+- ⏳ [inet6_route_address](#inet6_route_address)
+- ➕ [route_exclude_address](#route_exclude_address)
+- ⏳ [inet4_route_exclude_address](#inet4_route_exclude_address)
+- ⏳ [inet6_route_exclude_address](#inet6_route_exclude_address)
+- ➕ [iproute2_table_index](#iproute2_table_index)
+- ➕ [iproute2_rule_index](#iproute2_rule_index)
+- ➕ [auto_redirect](#auto_redirect)
+- ➕ [auto_redirect_input_mark](#auto_redirect_input_mark)
+- ➕ [auto_redirect_output_mark](#auto_redirect_output_mark)
+- ➕ [route_address_set](#route_address_set)
+- ➕ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.9.0">
+
+- ➕ [platform.http_proxy.bypass_domain](#platformhttp_proxybypass_domain)
+- ➕ [platform.http_proxy.match_domain](#platformhttp_proxymatch_domain)
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.8.0">
+
+- ➕ [gso](#gso)
+- ⚠️ [stack](#stack)
+
+</Callout>
+
+<Callout type="info">
+
+Поддържа се само в Linux, Windows и macOS.
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "type": "tun",
+  "tag": "tun-in",
+  "interface_name": "tun0",
+  "netns": "",
+  "address": [
+    "172.18.0.1/30",
+    "fdfe:dcba:9876::1/126"
+  ],
+  "mtu": 9000,
+  "dns_mode": "hijack",
+  "dns_address": [
+    "172.18.0.2",
+    "fdfe:dcba:9876::2"
+  ],
+  "auto_route": true,
+  "iproute2_table_index": 2022,
+  "iproute2_rule_index": 9000,
+  "auto_redirect": true,
+  "auto_redirect_input_mark": "0x2023",
+  "auto_redirect_output_mark": "0x2024",
+  "auto_redirect_reset_mark": "0x2025",
+  "auto_redirect_nfqueue": 100,
+  "auto_redirect_iproute2_fallback_rule_index": 32768,
+  "exclude_mptcp": false,
+  "loopback_address": [
+    "10.7.0.1"
+  ],
+  "strict_route": true,
+  "route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1",
+    "::/1",
+    "8000::/1"
+  ],
+  "route_exclude_address": [
+    "192.168.0.0/16",
+    "fc00::/7"
+  ],
+  "route_address_set": [
+    "geoip-cloudflare"
+  ],
+  "route_exclude_address_set": [
+    "geoip-cn"
+  ],
+  "endpoint_independent_nat": false,
+
+  ... // Полета за UDP NAT
+
+  "multi_queue": false,
+  "include_interface": [
+    "lan0"
+  ],
+  "exclude_interface": [
+    "lan1"
+  ],
+  "include_uid": [
+    0
+  ],
+  "include_uid_range": [
+    "1000:99999"
+  ],
+  "exclude_uid": [
+    1000
+  ],
+  "exclude_uid_range": [
+    "1000:99999"
+  ],
+  "include_android_user": [
+    0,
+    10
+  ],
+  "include_package": [
+    "com.android.chrome"
+  ],
+  "exclude_package": [
+    "com.android.captiveportallogin"
+  ],
+  "include_mac_address": [
+    "00:11:22:33:44:55"
+  ],
+  "exclude_mac_address": [
+    "66:77:88:99:aa:bb"
+  ],
+  "platform": {
+    "http_proxy": {
+      "enabled": false,
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "bypass_domain": [],
+      "match_domain": []
+    }
+  },
+  // Остаряло
+  "stack": "system",
+  "gso": false,
+  "inet4_address": [
+    "172.19.0.1/30"
+  ],
+  "inet6_address": [
+    "fdfe:dcba:9876::1/126"
+  ],
+  "inet4_route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1"
+  ],
+  "inet6_route_address": [
+    "::/1",
+    "8000::/1"
+  ],
+  "inet4_route_exclude_address": [
+    "192.168.0.0/16"
+  ],
+  "inet6_route_exclude_address": [
+    "fc00::/7"
+  ]
+}
+```
+
+<Callout type="info">
+
+Можете да пропуснете скобите за JSON масив `[]`, когато съдържанието е само един елемент.
+
+</Callout>
+
+<Callout type="warn">
+
+Ако tun работи в непривилегирован режим, адресите и MTU няма да бъдат конфигурирани автоматично; уверете се, че настройките са точни.
+
+</Callout>
+
+### Полета [#fields]
+
+#### interface_name
+
+Име на виртуалното устройство; избира се автоматично, ако е празно.
+
+#### netns
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+<Callout type="info">
+
+Поддържа се само в Linux.
+
+</Callout>
+
+Създава tun интерфейса в посоченото мрежово пространство от имена: име, път или етикет на
+[мрежово пространство от имена](/configuration/network-namespace/).
+
+Когато е зададено, `auto_route` и `auto_redirect` работят вътре в пространството от имена и не се изискват root права,
+ако пространството от имена е собственост на текущия потребител.
+
+В конфликт с `platform`.
+
+#### address
+
+IPv4 и IPv6 префикс за tun интерфейса.
+
+#### inet4_address
+
+<Callout type="error" title="Остаряло в sing-box 1.10.0">
+
+`inet4_address` е обединено в `address` и ще бъде премахнато в sing-box 1.12.0.
+
+</Callout>
+
+IPv4 префикс за tun интерфейса.
+
+#### inet6_address
+
+<Callout type="error" title="Остаряло в sing-box 1.10.0">
+
+`inet6_address` е обединено в `address` и ще бъде премахнато в sing-box 1.12.0.
+
+</Callout>
+
+IPv6 префикс за tun интерфейса.
+
+#### mtu
+
+Максимална предавателна единица (MTU).
+
+#### dns_mode
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+Начин на обработка на DNS върху TUN интерфейса.
+
+| Режим | Описание |
+|---|---|
+| `disabled` | Не конфигурира вградения DNS и не прихваща DNS трафика. |
+| `native` | Задава вградения DNS на интерфейса на платформата, където е възможно: DNS по интерфейс в Windows и платформите на Apple, и DNS по интерфейс чрез `systemd-resolved` в Linux. |
+| `hijack` | Същото като `native`, с допълнително прихващане на порт 53, описано по-долу. |
+
+По подразбиране се използва `hijack`, когато [`auto_route`](#auto_route) е активирано; в противен случай по подразбиране се използва `disabled`.
+
+`hijack` добавя следното към `native`:
+
+*В Linux*: DNS заявки, изпратени от самия хост към адреси на собствените му интерфейси
+(като `127.0.0.53` или LAN IP адреса на хоста), не се прихващат.
+
+- Без `auto_redirect` трафикът на порт 53 към директно свързани подмрежи
+  също се маршрутизира през TUN. DNS заявки, изпратени от други устройства към адреси на
+  интерфейсите на хоста (например LAN клиенти, използващи LAN IP адреса на шлюза като
+  свой DNS сървър), не се прихващат.
+- С `auto_redirect` трафикът на порт 53 се пренасочва към
+  [`dns_address`](#dns_address), включително DNS заявки, изпратени от други устройства към
+  адреси на интерфейсите на хоста.
+
+*В Windows със [`strict_route`](#strict_route)*: трафикът на порт 53, преминаващ
+през интерфейси, различни от TUN, се блокира.
+
+#### dns_address
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+Списък с адреси на DNS сървъри, използвани от [`dns_mode`](#dns_mode).
+
+Когато не е зададено, се използва следващият адрес след първия IPv4 и IPv6 запис в
+[`address`](#address), а връзките към него се обработват като
+действие на правило за маршрутизиране [`hijack-dns`](/configuration/route/rule_action/#hijack-dns).
+
+Когато е зададено, конфигурирайте правило за маршрутизиране [`hijack-dns`](/configuration/route/rule_action/#hijack-dns),
+за да обработвате DNS трафика към тези адреси.
+
+#### gso
+
+<Callout type="error" title="Остаряло в sing-box 1.11.0">
+
+GSO няма предимства при сценарии с прозрачно прокси, остаряло е, вече не работи и ще бъде премахнато в sing-box 1.12.0.
+
+</Callout>
+
+<Callout type="info">
+
+Поддържа се само в Linux с активирано `auto_route`.
+
+</Callout>
+
+Активира общо разтоварване на сегментацията (GSO).
+
+#### auto_route
+
+Задава маршрута по подразбиране към Tun.
+
+<Callout type="info">
+
+За да избегнете зацикляне на трафика, задайте `route.auto_detect_interface`, `route.default_interface` или `outbound.bind_interface`.
+
+</Callout>
+
+<Callout type="info" title="Използване с Android VPN">
+
+По подразбиране VPN има приоритет пред tun. За да преминава tun през VPN, активирайте `route.override_android_vpn`.
+
+</Callout>
+
+<Callout type="info" title="Активирайте и auto_redirect">
+
+`auto_redirect` винаги се препоръчва в Linux – осигурява по-добро маршрутизиране, по-висока производителност (по-добра от tproxy) и избягва конфликти между TUN и мостовите мрежи на Docker.
+
+</Callout>
+
+#### iproute2_table_index
+
+Индекс на Linux iproute2 таблицата, генерирана от `auto_route`.
+
+По подразбиране се използва `2022`.
+
+#### iproute2_rule_index
+
+Начален индекс на Linux iproute2 правилата, генерирани от `auto_route`.
+
+По подразбиране се използва `9000`.
+
+#### auto_redirect
+
+<Callout type="info">
+
+Поддържа се само в Linux с активирано `auto_route`.
+
+</Callout>
+
+Подобрява TUN маршрутизирането и производителността чрез nftables.
+
+`auto_redirect` винаги се препоръчва в Linux – осигурява по-добро маршрутизиране,
+по-висока производителност (по-добра от tproxy)
+и избягва конфликти между TUN и мостовите мрежи на Docker.
+
+Предварителното съпоставяне (pre-matching) изисква поддръжка на nfqueue в ядрото (`nfnetlink_queue`).
+
+`auto_redirect` се поддържа напълно в Android чрез root услугата на графичния клиент
+или root обвивка, включително пренасочения трафик (точка за достъп, повторител).
+
+`auto_redirect` също така автоматично вмъква правила за съвместимост
+в таблицата OpenWrt fw4, т.е.
+работи на рутери без допълнителна конфигурация.
+
+В конфликт с `route.default_mark` и `[dialOptions].routing_mark`.
+
+#### auto_redirect_input_mark
+
+Входна маркировка на връзката, използвана от `auto_redirect`.
+
+По подразбиране се използва `0x2023` (`0x400000` в Android).
+
+#### auto_redirect_output_mark
+
+Изходна маркировка на връзката, използвана от `auto_redirect`.
+
+По подразбиране се използва `0x2024` (`0x200000` в Android).
+
+#### auto_redirect_reset_mark
+
+Маркировка за нулиране на връзката, използвана от предварителното съпоставяне на `auto_redirect`.
+
+По подразбиране се използва `0x2025` (`0x600000` в Android).
+
+#### auto_redirect_nfqueue
+
+Номер на NFQueue, използван от предварителното съпоставяне на `auto_redirect`.
+
+По подразбиране се използва `100`.
+
+#### auto_redirect_iproute2_fallback_rule_index
+
+Индекс на резервното Linux iproute2 правило, генерирано от `auto_redirect`.
+
+Това правило се проверява след системните правила по подразбиране (32766: main, 32767: default),
+като маршрутизира трафика към таблицата на sing-box само когато не е намерен маршрут в системните таблици.
+
+По подразбиране се използва `32768`.
+
+#### exclude_mptcp
+
+<Callout type="info">
+
+Поддържа се само в Linux с nftables и изисква активирани `auto_route` и `auto_redirect`.
+
+</Callout>
+
+MPTCP не може да се проксира прозрачно поради ограничения на протокола.
+
+Такъв трафик обикновено се генерира от системите на Apple.
+
+Когато е активирано, MPTCP връзките заобикалят sing-box и се свързват директно; в противен случай по подразбиране се отхвърлят, за да се избегнат грешки.
+
+#### loopback_address
+
+Loopback адресите карат TCP връзките към посочения адрес да се свързват към адреса източник.
+
+Задаването на стойност `10.7.0.1` постига същото поведение като SideStore/StosVPN.
+
+Когато `auto_redirect` е активирано, същото поведение може да се постигне за LAN устройства (не само локално) в ролята на шлюз.
+
+#### strict_route
+
+Прилага строги правила за маршрутизиране, когато `auto_route` е активирано:
+
+*В Linux*:
+
+* Прави неподдържаните мрежи недостъпни
+* По наследени причини, когато нито `strict_route`, нито `auto_redirect` са активирани, целият ICMP трафик не преминава през TUN.
+* Когато `auto_redirect` е активирано, `strict_route` засяга и трафика `SO_BINDTODEVICE`:
+    * Активирано: трафикът `SO_BINDTODEVICE` се пренасочва през sing-box.
+    * Деактивирано: трафикът `SO_BINDTODEVICE` заобикаля sing-box.
+
+*В Windows*:
+
+* Прави неподдържаните мрежи недостъпни
+* Предотвратява изтичане на DNS, причинено от
+  [обичайното поведение за многоинтерфейсно DNS разрешаване на Windows](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd197552%28v%3Dws.10%29)
+
+Може да попречи на някои Windows приложения (като VirtualBox) да работят правилно в определени ситуации.
+
+#### route_address
+
+Използва персонализирани маршрути вместо тези по подразбиране, когато `auto_route` е активирано.
+
+#### inet4_route_address
+
+<Callout type="error" title="Остаряло в sing-box 1.10.0">
+
+`inet4_route_address` е остаряло и ще бъде премахнато в sing-box 1.12.0; използвайте [route_address](#route_address).
+
+</Callout>
+
+Използва персонализирани маршрути вместо тези по подразбиране, когато `auto_route` е активирано.
+
+#### inet6_route_address
+
+<Callout type="error" title="Остаряло в sing-box 1.10.0">
+
+`inet6_route_address` е остаряло и ще бъде премахнато в sing-box 1.12.0; използвайте [route_address](#route_address).
+
+</Callout>
+
+Използва персонализирани маршрути вместо тези по подразбиране, когато `auto_route` е активирано.
+
+#### route_exclude_address
+
+Изключва персонализирани маршрути, когато `auto_route` е активирано.
+
+#### inet4_route_exclude_address
+
+<Callout type="error" title="Остаряло в sing-box 1.10.0">
+
+`inet4_route_exclude_address` е остаряло и ще бъде премахнато в sing-box 1.12.0; използвайте [route_exclude_address](#route_exclude_address).
+
+</Callout>
+
+Изключва персонализирани маршрути, когато `auto_route` е активирано.
+
+#### inet6_route_exclude_address
+
+<Callout type="error" title="Остаряло в sing-box 1.10.0">
+
+`inet6_route_exclude_address` е остаряло и ще бъде премахнато в sing-box 1.12.0; използвайте [route_exclude_address](#route_exclude_address).
+
+</Callout>
+
+Изключва персонализирани маршрути, когато `auto_route` е активирано.
+
+#### route_address_set
+
+<Tabs items={["С активирано auto_redirect", "Без активирано auto_redirect"]}>
+<Tab value="С активирано auto_redirect">
+
+<Callout type="info">
+
+Поддържа се само в Linux и изисква активирани `auto_route` и `auto_redirect`.
+
+</Callout>
+
+Съпоставя правилата за целеви IP CIDR в посочените набори от правила по време на предварителното съпоставяне.
+Несъвпадналият трафик заобикаля маршрутите на sing-box.
+
+В конфликт с `route.default_mark` и `[dialOptions].routing_mark`.
+
+</Tab>
+<Tab value="Без активирано auto_redirect">
+
+Добавя правилата за целеви IP CIDR в посочените набори от правила към маршрутите, еквивалентно на добавяне в `route_address`.
+Несъвпадналият трафик заобикаля маршрутите на sing-box.
+
+Имайте предвид, че това **не работи в графичните клиенти за Android и Apple**,
+тъй като те не могат да обработват голям брой маршрути,
+но работи нормално във всички клиенти за команден ред и в графичните клиенти за Linux и Windows.
+
+</Tab>
+</Tabs>
+
+#### route_exclude_address_set
+
+<Tabs items={["С активирано auto_redirect", "Без активирано auto_redirect"]}>
+<Tab value="С активирано auto_redirect">
+
+<Callout type="info">
+
+Поддържа се само в Linux и изисква активирани `auto_route` и `auto_redirect`.
+
+</Callout>
+
+Съпоставя правилата за целеви IP CIDR в посочените набори от правила по време на предварителното съпоставяне.
+Съвпадналият трафик заобикаля маршрутите на sing-box.
+
+</Tab>
+<Tab value="Без активирано auto_redirect">
+
+Добавя правилата за целеви IP CIDR в посочените набори от правила към маршрутите, еквивалентно на добавяне в `route_exclude_address`.
+Съвпадналият трафик заобикаля маршрутите на sing-box.
+
+Имайте предвид, че това **не работи в графичните клиенти за Android и Apple**,
+тъй като те не могат да обработват голям брой маршрути,
+но работи нормално във всички клиенти за команден ред и в графичните клиенти за Linux и Windows.
+
+</Tab>
+</Tabs>
+
+#### endpoint_independent_nat
+
+Тази опция няма ефект и може да бъде премахната от конфигурацията.
+
+От sing-box 1.14.0 използвайте [Полета за UDP NAT](/configuration/shared/udp-nat/),
+за да персонализирате поведението на съпоставяне и филтриране.
+
+#### stack
+
+<Callout type="error" title="Остаряло в sing-box 1.15.0">
+
+`stack` е остаряло и ще бъде премахнато в sing-box 1.17.0.
+Премахнете опцията `stack`, за да използвате собствения TCP/IP стек на sing-tun.
+Вижте [Миграция](/migration/#migrate-tun-stack).
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.15.0">
+
+От версия 1.15.0 sing-tun използва собствен TCP/IP стек със съществени подобрения спрямо всички предишни
+реализации по отношение на пиковата производителност, енергийната ефективност и използването на памет.
+
+⚠️ Етикетът за компилация `with_gvisor` ([етикети за компилация](/installation/build-from-source/#build-tags)) вече не се включва по подразбиране;
+конфигурирането на `gvisor` или `mixed` без него извежда предупреждение за остаряла опция и преминава към собствения TCP/IP стек на sing-tun.
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.8.0">
+
+🗑️ Наследеният LWIP стек е обявен за остарял и премахнат.
+
+</Callout>
+
+TCP/IP стек.
+
+| Стек | Описание |
+|---|---|
+| `system` | Извършва преобразуване от L3 към L4 чрез системния мрежов стек |
+| `gvisor` | Извършва преобразуване от L3 към L4 чрез виртуалния мрежов стек на [gVisor](https://github.com/google/gvisor) |
+| `mixed` | Смесен `system` TCP стек и `gvisor` UDP стек |
+
+#### multi_queue
+
+<Callout type="info">
+
+Поддържа се само в Linux и изисква собствения TCP/IP стек на sing-tun.
+
+</Callout>
+
+Активира поддръжката на множество опашки на базата на `IFF_MULTI_QUEUE`, което позволява пропускателната способност да се мащабира с броя на процесорните ядра.
+
+#### include_interface
+
+<Callout type="info">
+
+Правилата за интерфейси се поддържат само в Linux и изискват `auto_route`.
+
+</Callout>
+
+Ограничава интерфейсите в маршрута. По подразбиране няма ограничение.
+
+В конфликт с `exclude_interface`.
+
+#### exclude_interface
+
+<Callout type="warn">
+
+Когато `strict_route` е активирано, обратният трафик към изключените интерфейси няма да бъде изключен автоматично, затова добавете и тях (пример: `br-lan` и `pppoe-wan`).
+
+</Callout>
+
+Изключва интерфейси от маршрута.
+
+В конфликт с `include_interface`.
+
+#### include_uid
+
+<Callout type="info">
+
+Правилата за UID се поддържат само в Linux и изискват `auto_route`.
+
+</Callout>
+
+Ограничава потребителите в маршрута. По подразбиране няма ограничение.
+
+#### include_uid_range
+
+Ограничава потребителите в маршрута, но в диапазон.
+
+#### exclude_uid
+
+Изключва потребители от маршрута.
+
+#### exclude_uid_range
+
+Изключва потребители от маршрута, но в диапазон.
+
+#### include_android_user
+
+<Callout type="info">
+
+Правилата за потребители и пакети в Android се поддържат само в Android и изискват `auto_route`.
+
+</Callout>
+
+Ограничава потребителите на Android в маршрута.
+
+| Често срещан потребител | ID |
+|---|---|
+| Основен | 0 |
+| Служебен профил | 10 |
+
+#### include_package
+
+Ограничава пакетите на Android в маршрута.
+
+#### exclude_package
+
+Изключва пакети на Android от маршрута.
+
+#### include_mac_address
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+<Callout type="info">
+
+Поддържа се само в Linux с активирани `auto_route` и `auto_redirect`.
+
+</Callout>
+
+Ограничава MAC адресите в маршрута. По подразбиране няма ограничение.
+
+В конфликт с `exclude_mac_address`.
+
+#### exclude_mac_address
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+<Callout type="info">
+
+Поддържа се само в Linux с активирани `auto_route` и `auto_redirect`.
+
+</Callout>
+
+Изключва MAC адреси от маршрута.
+
+В конфликт с `include_mac_address`.
+
+#### platform
+
+Настройки, специфични за платформата, предоставяни от клиентските приложения.
+
+#### platform.http_proxy
+
+Настройки на системното HTTP прокси.
+
+#### platform.http_proxy.enabled
+
+Активира системното HTTP прокси.
+
+#### platform.http_proxy.server
+
+**Задължително**
+
+Адрес на сървъра за HTTP прокси.
+
+#### platform.http_proxy.server_port
+
+**Задължително**
+
+Порт на сървъра за HTTP прокси.
+
+#### platform.http_proxy.bypass_domain
+
+<Callout type="info">
+
+На платформите на Apple елементите в `bypass_domain` съответстват на **наставки** на имена на хостове.
+
+</Callout>
+
+Имена на хостове, които заобикалят HTTP проксито.
+
+#### platform.http_proxy.match_domain
+
+<Callout type="info">
+
+Поддържа се само в графичните клиенти на платформите на Apple.
+
+</Callout>
+
+Имена на хостове, които използват HTTP проксито.
+
+### Полета за UDP NAT [#udp-nat-fields]
+
+Вижте [Полета за UDP NAT](/configuration/shared/udp-nat/) за подробности.

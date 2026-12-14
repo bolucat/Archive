@@ -1,0 +1,60 @@
+---
+title: 源檔案格式
+---
+
+<Callout type="info" title="sing-box 1.14.0 中的更改">
+
+➕ 版本 `5`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 中的更改">
+
+➕ 版本 `4`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 中的更改">
+
+➕ 版本 `3`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 中的更改">
+
+➕ 版本 `2`
+
+</Callout>
+
+### 結構
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### 編譯
+
+使用 `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json` 將源檔案編譯為二進制規則集。
+
+### 欄位
+
+#### version
+
+**必填**
+
+規則集版本。
+
+* 1：sing-box 1.8.0：初始規則集版本。
+* 2：sing-box 1.10.0：優化二進制規則集中 `domain_suffix` 規則的記憶體用量。
+* 3：sing-box 1.11.0：新增 `network_type`、`network_is_expensive` 與 `network_is_constrained` 規則項目。
+* 4：sing-box 1.13.0：新增 `network_interface_address` 與 `default_interface_address` 規則項目。
+* 5：sing-box 1.14.0：新增 `package_name_regex` 規則項目。
+
+#### rules
+
+**必填**
+
+[無頭規則](/configuration/rule-set/headless-rule/)的列表。

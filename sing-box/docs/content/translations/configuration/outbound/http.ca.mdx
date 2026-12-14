@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+La sortida `http` és un client de servidor intermediari HTTP CONNECT.
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // Camps HTTP2 / Camps QUIC
+  ... // Camps de connexió
+}
+```
+
+### Camps [#fields]
+
+#### server
+
+**Obligatori**
+
+L’adreça del servidor.
+
+#### server_port
+
+**Obligatori**
+
+El port del servidor.
+
+#### username
+
+Nom d’usuari de l’autenticació Basic.
+
+#### password
+
+Contrasenya de l’autenticació Basic.
+
+#### path
+
+Camí de la sol·licitud HTTP.
+
+#### headers
+
+Capçaleres addicionals de la sol·licitud HTTP.
+
+#### version
+
+<Callout type="info" title="Des de sing-box 1.15.0" />
+
+Versió d’HTTP.
+
+Valors disponibles: `1`, `2`, `3`.
+
+Per defecte s’utilitza `2`, o bé `1` si s’ha definit `path` o la capçalera `Host`.
+
+`path` i la capçalera `Host` només estan disponibles amb `1`.
+
+Amb `3`, els [Camps HTTP2](#http2-fields) se substitueixen pels [Camps QUIC](#quic-fields).
+
+#### disable_version_fallback
+
+<Callout type="info" title="Des de sing-box 1.15.0" />
+
+Desactiva el retorn automàtic a una versió d’HTTP inferior.
+
+#### tls
+
+Configuració TLS; consulta [TLS](/configuration/shared/tls/#outbound).
+
+### Camps HTTP2 [#http2-fields]
+
+<Callout type="info" title="Des de sing-box 1.15.0" />
+
+Quan `version` és `2` (per defecte).
+
+Consulta [Camps HTTP2](/configuration/shared/http2/) per a més detalls.
+
+### Camps QUIC [#quic-fields]
+
+<Callout type="info" title="Des de sing-box 1.15.0" />
+
+Quan `version` és `3`.
+
+Consulta [Camps QUIC](/configuration/shared/quic/) per a més detalls.
+
+### Camps de connexió [#dial-fields]
+
+Consulta [Camps de connexió](/configuration/shared/dial/) per a més detalls.

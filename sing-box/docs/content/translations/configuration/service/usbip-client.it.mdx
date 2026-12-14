@@ -1,0 +1,68 @@
+---
+title: Client USB/IP
+---
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+Il servizio Client USB/IP importa dispositivi USB remoti tramite [USB/IP](https://usbip.sourceforge.net/),
+esportati dal [Server USB/IP](/configuration/service/usbip-server/).
+
+Disponibile su Linux, Windows e macOS (macOS richiede una compilazione con CGO). Non disponibile su iOS.
+
+### Struttura [#structure]
+
+```json
+{
+  "type": "usbip-client",
+
+  ... // Campi di connessione
+
+  "server": "",
+  "server_port": 0,
+  "devices": []
+}
+```
+
+### Campi di connessione [#dial-fields]
+
+Vedi [Campi di connessione](/configuration/shared/dial/) per i dettagli.
+
+Ha effetto solo `detour`.
+
+### Campi [#fields]
+
+#### server
+
+**Obbligatorio**
+
+L’indirizzo del `usbip-server` remoto.
+
+#### server_port
+
+La porta del `usbip-server` remoto. Il valore predefinito è `3240`.
+
+#### devices
+
+Elenco di criteri di corrispondenza dei dispositivi per selezionare quali dispositivi remoti importare. Se vuoto, vengono importati
+tutti i dispositivi esportati.
+
+Formato dell’oggetto:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Campi dell’oggetto:
+
+- `bus_id`: ID del bus USB, ad esempio `1-2`.
+- `vendor_id`: ID del produttore USB, come numero.
+- `product_id`: ID del prodotto USB, come numero.
+- `serial`: Numero di serie del dispositivo.
+
+All’interno di uno stesso oggetto devono corrispondere tutti i campi specificati; più oggetti vengono combinati in unione. È obbligatorio
+almeno un campo.

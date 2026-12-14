@@ -1,0 +1,31 @@
+---
+title: Fake IP
+---
+
+### నిర్మాణం
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "fakeip",
+        "tag": "",
+
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ]
+  }
+}
+```
+
+### ఫీల్డ్‌లు
+
+#### inet4_range
+
+FakeIP కోసం IPv4 చిరునామా పరిధి.
+
+#### inet6_range
+
+FakeIP కోసం IPv6 చిరునామా పరిధి.

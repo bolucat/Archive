@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="Vanhentunut sing-box 1.11.0:ssa">
+
+Vanhat erikois-outboundit ovat vanhentuneita ja ne poistetaan sing-box 1.13.0:ssa, katso [Siirtyminen](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+</Callout>
+
+`dns`-outbound on sisäinen DNS-palvelin.
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+DNS-outbound ei tee lähteviä yhteyksiä; kaikki pyynnöt käsitellään sisäisesti.
+
+</Callout>
+
+### Kentät [#fields]
+
+Ei kenttiä.

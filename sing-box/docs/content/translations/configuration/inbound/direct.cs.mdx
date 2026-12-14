@@ -1,0 +1,40 @@
+---
+title: Direct
+---
+
+Příchozí spojení `direct` je tunelový server.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // Pole naslouchání
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### Pole naslouchání [#listen-fields]
+
+Podrobnosti viz [Pole naslouchání](/configuration/shared/listen/).
+
+### Pole [#fields]
+
+#### network
+
+Síť pro naslouchání, jedna z hodnot `tcp` `udp`.
+
+Obě, pokud je prázdné.
+
+#### override_address
+
+Přepíše cílovou adresu spojení.
+
+#### override_port
+
+Přepíše cílový port spojení.

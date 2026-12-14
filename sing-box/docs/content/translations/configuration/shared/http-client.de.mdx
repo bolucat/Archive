@@ -1,0 +1,116 @@
+---
+title: HTTP-Client
+---
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+Ein String oder ein Objekt.
+
+Als Zeichenkette: der Tag eines gemeinsam genutzten [HTTP-Clients](/configuration/shared/http-client/), der in `http_clients` auf oberster Ebene definiert ist.
+
+Als Objekt:
+
+```json
+{
+  "engine": "",
+  "version": 0,
+  "disable_version_fallback": false,
+  "headers": {},
+
+  ... // HTTP2-Felder
+
+  "tls": {},
+
+  ... // Dial-Felder
+}
+```
+
+### Felder [#fields]
+
+#### engine
+
+Zu verwendende HTTP-Engine.
+
+Werte:
+
+* `go` (Standard)
+* `apple`
+
+`apple` verwendet NSURLSession; nur auf Apple-Plattformen verfügbar.
+
+<Callout type="warn">
+
+Nur experimentell: nicht in Hot Paths unter iOS und tvOS verwenden.
+
+</Callout>
+
+Unterstützte Felder:
+
+* `headers`
+* `tls.server_name` (muss mit dem Host der Anfrage übereinstimmen)
+* `tls.insecure`
+* `tls.min_version` / `tls.max_version`
+* `tls.certificate` / `tls.certificate_path`
+* `tls.certificate_sha256`
+* `tls.certificate_public_key_sha256`
+* Dial-Felder
+
+Nicht unterstützte Felder:
+
+* `version`
+* `disable_version_fallback`
+* HTTP2-Felder
+* QUIC-Felder
+* `tls.engine`
+* `tls.alpn`
+* `tls.disable_sni`
+* `tls.cipher_suites`
+* `tls.curve_preferences`
+* `tls.client_certificate` / `tls.client_certificate_path` / `tls.client_key` / `tls.client_key_path`
+* `tls.fragment` / `tls.record_fragment`
+* `tls.kernel_tx` / `tls.kernel_rx`
+* `tls.ech`
+* `tls.utls`
+* `tls.reality`
+
+#### version
+
+HTTP-Version.
+
+Verfügbare Werte: `1`, `2`, `3`.
+
+Standardmäßig wird `2` verwendet.
+
+Bei `3` werden die [HTTP2-Felder](#http2-fields) durch die [QUIC-Felder](#quic-fields) ersetzt.
+
+#### disable_version_fallback
+
+Deaktiviert den automatischen Fallback auf eine niedrigere HTTP-Version.
+
+#### headers
+
+Benutzerdefinierte HTTP-Header.
+
+Der Header `Host` wird als Host der Anfrage verwendet.
+
+### HTTP2-Felder [#http2-fields]
+
+Wenn `version` den Wert `2` hat (Standard).
+
+Details findest du unter [HTTP2-Felder](/configuration/shared/http2/).
+
+### QUIC-Felder [#quic-fields]
+
+Wenn `version` den Wert `3` hat.
+
+Details findest du unter [QUIC-Felder](/configuration/shared/quic/).
+
+### TLS-Felder [#tls-fields]
+
+Details findest du unter [TLS](/configuration/shared/tls/#outbound).
+
+### Dial-Felder [#dial-fields]
+
+Details findest du unter [Dial-Felder](/configuration/shared/dial/).

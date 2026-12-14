@@ -1,0 +1,121 @@
+---
+title: TUIC
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "2DD61D93-75D8-4DA4-AC0E-6AECE7EAC365",
+  "password": "hello",
+  "congestion_control": "cubic",
+  "udp_relay_mode": "native",
+  "udp_over_stream": false,
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "network": "tcp",
+  "tls": {},
+
+  ... // Medan QUIC
+
+  ... // Medan Dail
+}
+```
+
+### Medan [#fields]
+
+#### server
+
+**Wajib**
+
+Alamat pelayan.
+
+#### server_port
+
+**Wajib**
+
+Port pelayan.
+
+#### uuid
+
+**Wajib**
+
+UUID pengguna TUIC.
+
+#### password
+
+Kata laluan pengguna TUIC.
+
+#### congestion_control
+
+Algoritma kawalan kesesakan QUIC.
+
+Salah satu daripada: `cubic`, `new_reno`, `bbr`
+
+`cubic` digunakan secara lalai.
+
+#### udp_relay_mode
+
+Mod geganti paket UDP.
+
+| Mod    | Perihalan                                                                |
+|:-------|:-------------------------------------------------------------------------|
+| native | ciri UDP natif                                                           |
+| quic   | geganti UDP tanpa kehilangan menggunakan strim QUIC, overhed tambahan diperkenalkan |
+
+`native` digunakan secara lalai.
+
+Bercanggah dengan `udp_over_stream`.
+
+#### udp_over_stream
+
+Ini ialah port TUIC bagi [protokol UDP over TCP](/configuration/shared/udp-over-tcp/), direka untuk menyediakan mod geganti UDP berasaskan strim QUIC yang tidak disediakan oleh TUIC. Memandangkan ia ialah protokol tambahan, anda perlu menggunakan sing-box atau program lain yang serasi dengan protokol ini sebagai pelayan.
+
+Mod ini tidak memberikan kesan positif dalam senario proksi UDP yang sewajarnya dan hanya harus digunakan untuk geganti trafik penstriman UDP (pada asasnya strim QUIC).
+
+Bercanggah dengan `udp_relay_mode`.
+
+#### zero_rtt_handshake
+
+Dayakan jabat tangan sambungan QUIC 0-RTT pada pihak klien.  
+Ini tidak memberi kesan besar terhadap prestasi kerana protokol ini dimultiplekskan sepenuhnya.  
+
+<Callout type="warn">
+
+Menyahaktifkan pilihan ini amat disyorkan kerana ia terdedah kepada serangan ulangan.
+Lihat [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones)
+
+</Callout>
+
+#### heartbeat
+
+Selang untuk menghantar paket denyutan jantung bagi mengekalkan sambungan aktif.
+
+`10s` digunakan secara lalai.
+
+#### network
+
+Rangkaian didayakan.
+
+Salah satu daripada `tcp` `udp`.
+
+Kedua-duanya didayakan secara lalai.
+
+#### tls
+
+**Wajib**
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#outbound).
+
+### Medan QUIC [#quic-fields]
+
+Lihat [Medan QUIC](/configuration/shared/quic/) untuk butiran.
+
+### Medan Dail [#dial-fields]
+
+Lihat [Medan Dail](/configuration/shared/dial/) untuk butiran.

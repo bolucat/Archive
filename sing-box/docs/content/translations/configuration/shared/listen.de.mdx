@@ -1,0 +1,224 @@
+---
+title: Listen-Felder
+---
+
+<Callout type="info" title="Änderungen in sing-box 1.14.0">
+
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Änderungen in sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ⚠️ [tcp_keep_alive](#tcp_keep_alive)
+
+</Callout>
+
+<Callout type="info" title="Änderungen in sing-box 1.12.0">
+
+- ➕ [netns](#netns)
+- ➕ [bind_interface](#bind_interface)
+- ➕ [routing_mark](#routing_mark)
+- ➕ [reuse_addr](#reuse_addr)
+
+</Callout>
+
+<Callout type="info" title="Änderungen in sing-box 1.11.0">
+
+- ⏳ [sniff](#sniff)
+- ⏳ [sniff_override_destination](#sniff_override_destination)
+- ⏳ [sniff_timeout](#sniff_timeout)
+- ⏳ [domain_strategy](#domain_strategy)
+- ⏳ [udp_disable_domain_unmapping](#udp_disable_domain_unmapping)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "listen": "",
+  "listen_port": 0,
+  "bind_interface": "",
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+  "udp_timeout": "",
+  "detour": "",
+
+  // Veraltet
+  
+  "sniff": false,
+  "sniff_override_destination": false,
+  "sniff_timeout": "",
+  "domain_strategy": "",
+  "udp_disable_domain_unmapping": false
+}
+```
+
+### Felder [#fields]
+
+#### listen
+
+**Erforderlich**
+
+Listen-Adresse.
+
+#### listen_port
+
+Listen-Port.
+
+#### bind_interface
+
+Netzwerkschnittstelle, an die gebunden wird.
+
+#### routing_mark
+
+<Callout type="info">
+
+Nur unter Linux unterstützt.
+
+</Callout>
+
+Setzt die Netfilter-Routing-Markierung.
+
+Ganzzahlen (z. B. `1234`) und hexadezimale Zeichenketten (z. B. `"0x1234"`) werden unterstützt.
+
+#### reuse_addr
+
+Verwendet die Listener-Adresse wieder.
+
+#### netns
+
+<Callout type="info">
+
+Nur unter Linux unterstützt.
+
+</Callout>
+
+Legt den Netzwerk-Namespace fest, per Name oder Pfad.
+
+Seit sing-box 1.14.0 kann auch der Tag eines [Netzwerk-Namespace](/configuration/network-namespace/) verwendet werden.
+
+#### tcp_fast_open
+
+Aktiviert TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Go 1.21 erforderlich.
+
+</Callout>
+
+Aktiviert TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Deaktiviert TCP-Keepalive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Standardwert von `10m` auf `5m` geändert.
+
+</Callout>
+
+Anfängliche Wartezeit für TCP-Keepalive.
+
+Standardmäßig wird `5m` verwendet.
+
+#### tcp_keep_alive_interval
+
+TCP-Keepalive-Intervall.
+
+Standardmäßig wird `75s` verwendet.
+
+#### udp_fragment
+
+Aktiviert UDP-Fragmentierung.
+
+#### udp_timeout
+
+Ablaufzeit für UDP-NAT.
+
+Standardmäßig wird `5m` verwendet.
+
+#### detour
+
+Ist dies gesetzt, werden Verbindungen an das angegebene Inbound weitergeleitet.
+
+Erfordert Unterstützung durch das Ziel-Inbound, siehe [Injizierbar](/configuration/inbound/#fields).
+
+#### sniff
+
+<Callout type="error" title="Veraltet seit sing-box 1.11.0">
+
+Inbound-Felder sind veraltet und werden in sing-box 1.13.0 entfernt; siehe [Migration](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Aktiviert die Protokollerkennung.
+
+Details findest du unter [Protokollerkennung](/configuration/route/sniff/).
+
+#### sniff_override_destination
+
+<Callout type="error" title="Veraltet seit sing-box 1.11.0">
+
+Inbound-Felder sind veraltet und werden in sing-box 1.13.0 entfernt.
+
+</Callout>
+
+Überschreibt die Zieladresse der Verbindung mit der erkannten Domain.
+
+Ist der Domainname ungültig (etwa bei tor), funktioniert dies nicht.
+
+#### sniff_timeout
+
+<Callout type="error" title="Veraltet seit sing-box 1.11.0">
+
+Inbound-Felder sind veraltet und werden in sing-box 1.13.0 entfernt; siehe [Migration](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Timeout für die Erkennung.
+
+Standardmäßig wird `300ms` verwendet.
+
+#### domain_strategy
+
+<Callout type="error" title="Veraltet seit sing-box 1.11.0">
+
+Inbound-Felder sind veraltet und werden in sing-box 1.13.0 entfernt; siehe [Migration](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Einer der Werte `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+Ist dies gesetzt, wird der angeforderte Domainname vor dem Routing in eine IP aufgelöst.
+
+Ist `sniff_override_destination` wirksam, wird dessen Wert als Ausweichwert verwendet.
+
+#### udp_disable_domain_unmapping
+
+<Callout type="error" title="Veraltet seit sing-box 1.11.0">
+
+Inbound-Felder sind veraltet und werden in sing-box 1.13.0 entfernt; siehe [Migration](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+</Callout>
+
+Ist dies aktiviert, wird bei UDP-Proxy-Anfragen an eine Domain
+in der Antwort die ursprüngliche Paketadresse statt der zugeordneten Domain gesendet.
+
+Diese Option dient der Kompatibilität mit Clients, die
+keine UDP-Pakete mit Domainadressen empfangen können, etwa Surge.

@@ -1,0 +1,64 @@
+---
+title: Naive
+---
+
+<Callout type="info" title="sing-box 1.13.0 இல் மாற்றங்கள்">
+
+- ➕ [quic_congestion_control](#quic_congestion_control)
+
+</Callout>
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-in",
+  "network": "udp",
+
+  ... // கேட்டல் புலங்கள்
+
+  "users": [
+    {
+      "username": "sekai",
+      "password": "password"
+    }
+  ],
+  "quic_congestion_control": "",
+  "tls": {}
+}
+```
+
+### கேட்டல் புலங்கள் [#listen-fields]
+
+விவரங்களுக்கு [கேட்டல் புலங்கள்](/configuration/shared/listen/) ஐப் பார்க்கவும்.
+
+### புலங்கள் [#fields]
+
+#### network
+
+கேட்கும் பிணையம்; `tcp` `udp` இல் ஒன்று.
+
+காலியாக இருந்தால் இரண்டும்.
+
+#### users
+
+**அவசியம்**
+
+Naive பயனர்கள்.
+
+#### quic_congestion_control
+
+QUIC நெரிசல் கட்டுப்பாட்டு வழிமுறை.
+
+| வழிமுறை   | விளக்கம்  |
+|-----------|-----------|
+| `bbr`     | BBR       |
+| `cubic`   | CUBIC     |
+| `reno`    | New Reno  |
+
+இயல்புநிலையாக `bbr` பயன்படுத்தப்படும்.
+
+#### tls
+
+TLS உள்ளமைவு; [TLS](/configuration/shared/tls/#inbound) ஐப் பார்க்கவும்.

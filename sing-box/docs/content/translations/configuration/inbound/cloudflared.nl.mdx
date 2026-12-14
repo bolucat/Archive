@@ -1,0 +1,89 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+De `cloudflared`-inbound draait een ingebouwde Cloudflare Tunnel-client en routeert al het
+inkomende tunnelverkeer (TCP, UDP, ICMP) via de routeringsengine van sing-box.
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // Verbindingsvelden
+  },
+  "tunnel_dialer": {
+    ... // Verbindingsvelden
+  }
+}
+```
+
+### Velden [#fields]
+
+#### token
+
+**Vereist**
+
+Base64-gecodeerd tunneltoken uit het Cloudflare Zero Trust-dashboard
+(`Networks → Tunnels → Install connector`).
+
+#### ha_connections
+
+Aantal verbindingen met hoge beschikbaarheid naar de Cloudflare-edge.
+
+Begrensd door het aantal gevonden edge-adressen.
+
+#### protocol
+
+Transportprotocol voor edge-verbindingen.
+
+Een van `quic` `http2`.
+
+#### post_quantum
+
+Schakel post-kwantumsleuteluitwisseling in op de controleverbinding.
+
+#### edge_ip_version
+
+IP-versie die wordt gebruikt om verbinding te maken met de Cloudflare-edge.
+
+Een van `0` (automatisch) `4` `6`.
+
+#### datagram_version
+
+Versie van het datagramprotocol voor UDP-proxy via QUIC.
+
+Een van `v2` `v3`. Alleen zinvol als `protocol` `quic` is.
+
+#### grace_period
+
+Venster voor netjes afsluiten van lopende edge-verbindingen.
+
+#### region
+
+Kiezer voor de Cloudflare-edge-regio.
+
+Conflicteert met endpoints die in `token` zijn ingebed.
+
+#### control_dialer
+
+[Verbindingsvelden](/configuration/shared/dial/) die worden gebruikt als de tunnelclient verbinding maakt met het
+controlevlak van Cloudflare.
+
+#### tunnel_dialer
+
+[Verbindingsvelden](/configuration/shared/dial/) die worden gebruikt als de tunnelclient verbinding maakt met het
+datavlak van de Cloudflare-edge.

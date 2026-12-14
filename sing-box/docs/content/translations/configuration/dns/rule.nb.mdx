@@ -1,0 +1,841 @@
+---
+title: DNS-regel
+---
+
+<Callout type="info" title="Endringer i sing-box 1.15.0">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="Endringer i sing-box 1.14.0">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [preferred_by](#preferred_by)
+- ➕ [match_response](#match_response)
+- ⏳ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [response_rcode](#response_rcode)
+- ➕ [response_answer](#response_answer)
+- ➕ [response_ns](#response_ns)
+- ➕ [response_extra](#response_extra)
+- ➕ [package_name_regex](#package_name_regex)
+- ➕ [query_client_subnet](#query_client_subnet)
+- ➕ [query_dnssec](#query_dnssec)
+- ⚠️ [ip_version](#ip_version)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="Endringer i sing-box 1.13.0">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="Endringer i sing-box 1.12.0">
+
+- ➕ [ip_accept_any](#ip_accept_any)
+- ⏳ [outbound](#outbound)
+
+</Callout>
+
+<Callout type="info" title="Endringer i sing-box 1.11.0">
+
+- ➕ [action](#action)
+- ⚠️ [server](#server)
+- ⚠️ [disable_cache](#disable_cache)
+- ⚠️ [rewrite_ttl](#rewrite_ttl)
+- ⚠️ [client_subnet](#client_subnet)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="Endringer i sing-box 1.10.0">
+
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="Endringer i sing-box 1.9.0">
+
+- ➕ [geoip](#geoip)
+- ➕ [ip_cidr](#ip_cidr)
+- ➕ [ip_is_private](#ip_is_private)
+- ➕ [client_subnet](#client_subnet)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+
+</Callout>
+
+<Callout type="info" title="Endringer i sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "query_type": [
+          "A",
+          "HTTPS",
+          32768
+        ],
+        "query_client_subnet": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "query_dnssec": false,
+        "network": "tcp",
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "preferred_by": [
+          "local",
+          "ts-dns"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        "rule_set_ip_cidr_match_source": false,
+        "match_response": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "ip_accept_any": false,
+        "response_rcode": "",
+        "response_answer": [],
+        "response_ns": [],
+        "response_extra": [],
+        "invert": false,
+        "outbound": [
+          "direct"
+        ],
+        "action": "route",
+        "server": "local",
+
+        // Utgått
+
+        "rule_set_ip_cidr_accept_empty": false,
+        "rule_set_ipcidr_match_source": false,
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ]
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "action": "route",
+        "server": "local"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+Du kan utelate JSON-matrisens [] når innholdet bare består av ett element
+
+</Callout>
+
+### Standardfelt [#default-fields]
+
+<Callout type="info">
+
+Standardregelen bruker følgende samsvarslogikk:
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `ip_cidr` || `ip_is_private` || `ip_accept_any`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`øvrige felt`
+
+Når et regelsett bare inneholder én standardregel uten `invert`, regnes feltene som slått sammen med den ytre regelen etter logikken ovenfor; ellers samsvares det som et `other field`. Ulike regelsett beholder alltid OR-semantikk.
+
+</Callout>
+
+#### inbound
+
+Tagger for [inbound](/configuration/inbound/).
+
+#### ip_version
+
+<Callout type="info" title="Endringer i sing-box 1.14.0">
+
+Feltet gjelder nå også når en DNS-regel samsvares fra et internt
+domeneoppslag som ikke er rettet mot en bestemt DNS-server, for eksempel en
+[`resolve`](/configuration/route/rule_action/#resolve)-regelhandling i route uten
+`server` angitt. Se
+[Migrering](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Hvis feltet angis, blir DNS-regelen inkompatibel i samme DNS-konfigurasjon
+med eldre adressefilterfelt i DNS-regler, det eldre alternativet `strategy`
+for DNS-regelhandlinger og det eldre DNS-regelelementet
+`rule_set_ip_cidr_accept_empty`. For å kombinere med
+adressebasert filtrering bruker du handlingen [`evaluate`](/configuration/dns/rule_action/#evaluate)
+og [`match_response`](#match_response).
+
+</Callout>
+
+4 (DNS-forespørsel av typen A) eller 6 (DNS-forespørsel av typen AAAA).
+
+Ingen begrensning hvis feltet er tomt.
+
+#### query_type
+
+<Callout type="info" title="Endringer i sing-box 1.14.0">
+
+Feltet gjelder nå også når en DNS-regel samsvares fra et internt
+domeneoppslag som ikke er rettet mot en bestemt DNS-server, for eksempel en
+[`resolve`](/configuration/route/rule_action/#resolve)-regelhandling i route uten
+`server` angitt. Se
+[Migrering](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Hvis feltet angis, blir DNS-regelen inkompatibel i samme DNS-konfigurasjon
+med eldre adressefilterfelt i DNS-regler, det eldre alternativet `strategy`
+for DNS-regelhandlinger og det eldre DNS-regelelementet
+`rule_set_ip_cidr_accept_empty`. For å kombinere med
+adressebasert filtrering bruker du handlingen [`evaluate`](/configuration/dns/rule_action/#evaluate)
+og [`match_response`](#match_response).
+
+</Callout>
+
+DNS-forespørselstype. Verdiene kan være heltall eller strenger med typenavn.
+
+#### query_client_subnet
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Samsvar med den ekstra OPT-posten `edns0-subnet` (EDNS Client Subnet) i forespørselen.
+
+Et oppført prefiks samsvarer når det ikke er mer spesifikt enn det mottatte klientundernettet og inneholder adressen til det.
+
+Hvis verdien er en IP-adresse i stedet for et prefiks, legges `/32` eller `/128` til automatisk.
+
+#### query_dnssec
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Samsvar med forespørsler der biten DNSSEC OK (`DO`) er satt.
+
+#### network
+
+`tcp` eller `udp`.
+
+#### auth_user
+
+Brukernavn, se hver enkelt inbound for mer informasjon.
+
+#### protocol
+
+Snifet protokoll, se [Sniffing](/configuration/route/sniff/) for mer informasjon.
+
+#### domain
+
+Samsvar med fullstendig domene.
+
+#### domain_suffix
+
+Samsvar med domenesuffiks.
+
+#### domain_keyword
+
+Samsvar med domene ved hjelp av nøkkelord.
+
+#### domain_regex
+
+Samsvar med domene ved hjelp av regulært uttrykk.
+
+#### geosite
+
+<Callout type="error" title="Avviklet i sing-box 1.8.0">
+
+Geosite er avviklet og fjernes i sing-box 1.12.0, se [Migrering](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+Samsvar med geosite.
+
+#### source_geoip
+
+<Callout type="error" title="Avviklet i sing-box 1.8.0">
+
+GeoIP er avviklet og fjernes i sing-box 1.12.0, se [Migrering](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Samsvar med kildens geoip.
+
+#### source_ip_cidr
+
+Samsvar med kildens IP CIDR.
+
+#### source_ip_is_private
+
+Samsvar med ikke-offentlig kilde-IP.
+
+#### source_port
+
+Samsvar med kildeport.
+
+#### source_port_range
+
+Samsvar med kildeportområde.
+
+#### port
+
+Samsvar med port.
+
+#### port_range
+
+Samsvar med portområde.
+
+#### process_name
+
+<Callout type="info">
+
+Støttes bare på Linux, Windows og macOS.
+
+</Callout>
+
+Samsvar med prosessnavn.
+
+#### process_path
+
+<Callout type="info">
+
+Støttes bare på Linux, Windows og macOS.
+
+</Callout>
+
+Samsvar med prosessbane.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Støttes bare på Linux, Windows og macOS.
+
+</Callout>
+
+Samsvar med prosessbane ved hjelp av regulært uttrykk.
+
+#### package_name
+
+Samsvar med Android-pakkenavn.
+
+#### package_name_regex
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Samsvar med Android-pakkenavn ved hjelp av regulært uttrykk.
+
+#### user
+
+<Callout type="info">
+
+Støttes bare på Linux.
+
+</Callout>
+
+Samsvar med brukernavn.
+
+#### user_id
+
+<Callout type="info">
+
+Støttes bare på Linux.
+
+</Callout>
+
+Samsvar med bruker-ID.
+
+#### clash_mode
+
+Samsvar med Clash-modus.
+
+#### network_type
+
+<Callout type="info">
+
+Støttes bare i grafiske klienter på Android- og Apple-plattformer.
+
+</Callout>
+
+Samsvar med nettverkstype.
+
+Tilgjengelige verdier: `wifi`, `cellular`, `ethernet` og `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Støttes bare i grafiske klienter på Android- og Apple-plattformer.
+
+</Callout>
+
+Samsvar hvis nettverket regnes som målt (på Android) eller kostbart,
+for eksempel mobilnett eller en personlig Wi-Fi-sone (på Apple-plattformer).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Støttes bare i grafiske klienter på Apple-plattformer.
+
+</Callout>
+
+Samsvar hvis nettverket er i modus for lav databruk.
+
+#### interface_address
+
+<Callout type="info">
+
+Støttes bare på Linux, Windows og macOS.
+
+</Callout>
+
+Samsvar med grensesnittadresse.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Støttes bare i grafiske klienter på Android- og Apple-plattformer.
+
+</Callout>
+
+Samsvarer med adressen til nettverksgrensesnittet (samme verdier som `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Støttes bare på Linux, Windows og macOS.
+
+</Callout>
+
+Samsvar med adressen til standardgrensesnittet.
+
+#### source_mac_address
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+<Callout type="info">
+
+Støttes bare på Linux og macOS eller i grafiske klienter på Android og macOS. Se [Naboppløsning](/configuration/shared/neighbor/) for oppsett.
+
+</Callout>
+
+Samsvar med MAC-adressen til kildeenheten.
+
+#### source_hostname
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+<Callout type="info">
+
+Støttes bare på Linux og macOS eller i grafiske klienter på Android og macOS. Se [Naboppløsning](/configuration/shared/neighbor/) for oppsett.
+
+</Callout>
+
+Samsvar med vertsnavnet til kildeenheten fra DHCP-leieavtaler.
+
+#### preferred_by
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Samsvar med de foretrukne domenene til de angitte DNS-serverne.
+
+| Type | Samsvarer med |
+|---------------|------------------------------------------------------------------------------|
+| `hosts` | Samsvarer med forhåndsdefinerte oppføringer og oppføringer i hosts-filer |
+| `local` | Samsvarer med hosts-oppføringer, verter slått opp via naboer og lokale mDNS-domener |
+| `mdns` | Samsvarer med lokale mDNS-domener (`*.local.` og omvendte soner for lenkelokale IPv4-/IPv6-adresser) |
+| `tailscale` | Samsvarer med MagicDNS-verter og suffikser for DNS-ruter |
+| `openvpn`     | Samsvarer med split DNS- og søkedomener som VPN-serveren sender ut |
+| `openconnect` | Samsvarer med split DNS- og søkedomener som VPN-serveren sender ut |
+| `ikev2` | Samsvarer med split DNS-domener som VPN-serveren sender ut |
+| `resolved` | Samsvarer med split DNS- og søkedomener fra systemd-resolved-lenker |
+
+#### dns_server_address
+
+<Callout type="info" title="Siden sing-box 1.15.0" />
+
+Samsvar med serveradressene til de angitte DNS-serverne.
+
+| Type | Samsvarer med |
+|---------------|-----------------------------------------------|
+| `local` | Samsvarer med systemets DNS-servere |
+| `dhcp` | Samsvarer med DNS-servere fra DHCP |
+| `resolved` | Samsvarer med DNS-servere fra systemd-resolved-lenker |
+| `tailscale` | Samsvarer med DNS-resolverne i tailnettet |
+| `openvpn` | Samsvarer med DNS-servere som VPN-serveren sender ut |
+| `openconnect` | Samsvarer med DNS-servere som VPN-serveren sender ut |
+| `ikev2` | Samsvarer med DNS-servere som VPN-serveren sender ut |
+
+#### dns_search_domain
+
+<Callout type="info" title="Siden sing-box 1.15.0" />
+
+Samsvar med søkedomenene til de angitte DNS-serverne.
+
+| Type | Samsvarer med |
+|---------------|--------------------------------------------------|
+| `local` | Samsvarer med systemets søkedomener |
+| `dhcp` | Samsvarer med søkedomener fra DHCP |
+| `resolved` | Samsvarer med søkedomener fra systemd-resolved-lenker |
+| `tailscale` | Samsvarer med søkedomenene i tailnettet |
+| `openvpn` | Samsvarer med søkedomener som VPN-serveren sender ut |
+| `openconnect` | Samsvarer med søkedomener som VPN-serveren sender ut |
+| `ikev2` | Samsvarer med split DNS-domener som VPN-serveren sender ut |
+
+#### wifi_ssid
+
+<Callout type="info">
+
+Støttes bare i grafiske klienter på Android- og Apple-plattformer eller på Linux.
+
+</Callout>
+
+Samsvar med Wi-Fi-SSID.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+Støttes bare i grafiske klienter på Android- og Apple-plattformer eller på Linux.
+
+</Callout>
+
+Samsvar med Wi-Fi-BSSID.
+
+#### rule_set
+
+Samsvar med [regelsett](/configuration/route/#rule_set).
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="Avviklet i sing-box 1.10.0">
+
+`rule_set_ipcidr_match_source` har fått nytt navn til `rule_set_ip_cidr_match_source` og fjernes i sing-box 1.11.0.
+
+</Callout>
+
+La regelelementene `ip_cidr` i regelsett samsvare med kilde-IP-adressen.
+
+#### rule_set_ip_cidr_match_source
+
+La regelelementene `ip_cidr` i regelsett samsvare med kilde-IP-adressen.
+
+#### match_response
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Aktiver svarbasert samsvar. Når det er aktivert, samsvarer regelen mot det evaluerte svaret
+(angitt av en foregående [`evaluate`](/configuration/dns/rule_action/#evaluate)-handling)
+i stedet for bare å samsvare med den opprinnelige forespørselen.
+
+`true` eller `tag` for en `evaluate`-handling: `true` samsvarer mot svaret fra den siste
+`evaluate`-handlingen uten `tag`; en tagg samsvarer mot svaret fra `evaluate`-handlingen med den taggen.
+
+Det evaluerte svaret kan også returneres direkte av en senere [`respond`](/configuration/dns/rule_action/#respond)-handling;
+i en regel med en `match_response`-tagg returnerer `respond` det taggede svaret.
+
+Kreves for feltene for svarsamsvar (`response_rcode`, `response_answer`, `response_ns`, `response_extra`).
+Kreves også for `ip_cidr`, `ip_is_private` og `ip_accept_any` når de brukes med `evaluate` eller feltene for svarsamsvar.
+
+#### ip_accept_any
+
+Samsvar når svaret på DNS-forespørselen inneholder minst én adresse.
+
+#### invert
+
+Inverter samsvarsresultatet.
+
+#### outbound
+
+<Callout type="error" title="Avviklet i sing-box 1.12.0">
+
+Regelelementene `outbound` er avviklet og fjernes i sing-box 1.14.0, se [Migrering](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver).
+
+</Callout>
+
+Samsvar med outbound.
+
+`any` kan brukes som verdi for å samsvare med en hvilken som helst outbound.
+
+#### action
+
+**Påkrevd**
+
+Se [DNS-regelhandlinger](/configuration/dns/rule_action/) for mer informasjon.
+
+#### server
+
+<Callout type="error" title="Avviklet i sing-box 1.11.0">
+
+Flyttet til [DNS-regelhandling](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### disable_cache
+
+<Callout type="error" title="Avviklet i sing-box 1.11.0">
+
+Flyttet til [DNS-regelhandling](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### rewrite_ttl
+
+<Callout type="error" title="Avviklet i sing-box 1.11.0">
+
+Flyttet til [DNS-regelhandling](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### client_subnet
+
+<Callout type="error" title="Avviklet i sing-box 1.11.0">
+
+Flyttet til [DNS-regelhandling](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+### Eldre adressefilterfelt [#legacy-address-filter-fields]
+
+<Callout type="error" title="Avviklet i sing-box 1.14.0">
+
+Eldre adressefilterfelt er avviklet og fjernes i sing-box 1.16.0,
+se [Migrering](/migration/#migrate-address-filter-fields-to-response-matching).
+
+</Callout>
+
+Gjelder bare for adresseforespørsler (A/AAAA/HTTPS). Når forespørselsresultatene ikke samsvarer med regelelementene for adressefiltrering, hoppes den gjeldende regelen over.
+
+<Callout type="info">
+
+`ip_cidr`-elementer i inkluderte regelsett fungerer også som adressefilterfelt.
+
+</Callout>
+
+<Callout type="info">
+
+Aktiver `experimental.cache_file.store_rdrc` for å hurtigbufre resultatene.
+
+</Callout>
+
+#### geoip
+
+<Callout type="error" title="Fjernet i sing-box 1.12.0">
+
+GeoIP ble avviklet i sing-box 1.8.0 og fjernet i sing-box 1.12.0, se [Migrering](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Samsvar GeoIP mot forespørselssvaret.
+
+#### ip_cidr
+
+Samsvar IP CIDR mot forespørselssvaret.
+
+Avviklet som eldre adressefilterfelt. Bruk i stedet sammen med `match_response`,
+se [Migrering](/migration/#migrate-address-filter-fields-to-response-matching).
+
+#### ip_is_private
+
+Samsvar privat IP mot forespørselssvaret.
+
+Avviklet som eldre adressefilterfelt. Bruk i stedet sammen med `match_response`,
+se [Migrering](/migration/#migrate-address-filter-fields-to-response-matching).
+
+#### rule_set_ip_cidr_accept_empty
+
+<Callout type="error" title="Avviklet i sing-box 1.14.0">
+
+`rule_set_ip_cidr_accept_empty` er avviklet og fjernes i sing-box 1.16.0,
+se [Migrering](/migration/#migrate-address-filter-fields-to-response-matching).
+
+</Callout>
+
+La `ip_cidr`-regler i regelsett godta tomme forespørselssvar.
+
+### Felt for svarsamsvar [#response-match-fields]
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Samsvarsfelt for det evaluerte svaret. Krever at `match_response` er satt til `true`,
+og at en foregående regel med handlingen [`evaluate`](/configuration/dns/rule_action/#evaluate) fyller ut svaret.
+
+Det evaluerte svaret kan også returneres direkte av en senere [`respond`](/configuration/dns/rule_action/#respond)-handling.
+
+#### response_rcode
+
+Samsvar med DNS-svarkode.
+
+Godtatte verdier er de samme som i [rcode for handlingen predefined](/configuration/dns/rule_action/#rcode).
+
+#### response_answer
+
+Samsvar med DNS-svarposter.
+
+Postformatet er det samme som i [answer for handlingen predefined](/configuration/dns/rule_action/#answer).
+
+#### response_ns
+
+Samsvar med DNS-navneserverposter.
+
+Postformatet er det samme som i [ns for handlingen predefined](/configuration/dns/rule_action/#ns).
+
+#### response_extra
+
+Samsvar med ekstra DNS-poster.
+
+Postformatet er det samme som i [extra for handlingen predefined](/configuration/dns/rule_action/#extra).
+
+### Logiske felt [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+`and` eller `or`
+
+#### rules
+
+Inkluderte regler.

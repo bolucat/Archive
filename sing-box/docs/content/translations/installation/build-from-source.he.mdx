@@ -1,0 +1,130 @@
+---
+title: בנייה מקוד המקור
+---
+
+## דרישות [#requirements]
+
+### sing-box 1.15
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9
+
+* Go 1.18.5 - 1.22.x
+* Go 1.20.0 - 1.22.x כאשר התג `with_quic` או `with_utls` מופעל
+
+## בנייה פשוטה [#simple-build]
+
+```bash
+make
+```
+
+או בנייה והתקנה של הקובץ הבינארי אל `$GOBIN`:
+
+```bash
+make install
+```
+
+## בנייה מותאמת אישית [#custom-build]
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+או
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## תגי build [#build-tags]
+
+| תג build                           | מופעל כברירת מחדל    | תיאור                                                                                                                                                                                                                                                                                                          |
+|------------------------------------|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `with_quic`                        | ✅     | בנייה עם תמיכה ב-QUIC, ראו [תעבורות DNS מסוג QUIC ו-HTTP3](/configuration/dns/server/), [Inbound מסוג Naive](/configuration/inbound/naive/), [Inbound מסוג Hysteria](/configuration/inbound/hysteria/), [Outbound מסוג Hysteria](/configuration/outbound/hysteria/) ו-[שכבת התעבורה של V2Ray#QUIC](/configuration/shared/v2ray-transport/#quic). |
+| `with_grpc`                        | ❌    | בנייה עם תמיכה ב-gRPC סטנדרטי, ראו [שכבת התעבורה של V2Ray#gRPC](/configuration/shared/v2ray-transport/#grpc).                                                                                                                                                                                                                      |
+| `with_dhcp`                        | ✅     | בנייה עם תמיכה ב-DHCP, ראו [תעבורת DNS מסוג DHCP](/configuration/dns/server/).                                                                                                                                                                                                                                                 |
+| `with_wireguard`                   | ✅     | בנייה עם תמיכה ב-WireGuard, ראו [Outbound מסוג WireGuard](/configuration/outbound/wireguard/).                                                                                                                                                                                                                                    |
+| `with_ikev2`                       | ✅     | בנייה עם תמיכה ב-IKEv2, ראו [Endpoint של לקוח IKEv2](/configuration/endpoint/ikev2-client/), [Endpoint של שרת IKEv2](/configuration/endpoint/ikev2-server/) ו-[שרת DNS מסוג IKEv2](/configuration/dns/server/ikev2/).                                                                                                         |
+| `with_utls`                        | ✅     | בנייה עם תמיכה ב-[uTLS](https://github.com/refraction-networking/utls) עבור TLS יוצא, ראו [TLS](/configuration/shared/tls/#utls).                                                                                                                                                                                          |
+| `with_acme`                        | ✅     | בנייה עם תמיכה במנפיק תעודות TLS מסוג ACME, ראו [TLS](/configuration/shared/tls/).                                                                                                                                                                                                                                         |
+| `with_clash_api`                   | ✅     | בנייה עם תמיכה ב-Clash API, ראו [Clash API](/configuration/experimental/clash-api/).                                                                                                                                                                                                                                         |
+| `with_v2ray_api`                   | ❌    | בנייה עם תמיכה ב-V2Ray API, ראו [V2Ray API](/configuration/experimental/v2ray-api/).                                                                                                                                                                                                                                         |
+| `with_gvisor`                      | ❌     | בנייה עם תמיכה ב-gVisor, הנדרשת עבור [מחסניות ה-Tun](/configuration/inbound/tun/#stack) המיושנות `gvisor` / `mixed`.                                                                                                                                                                   |
+| `with_embedded_tor` (נדרש CGO) | ❌    | בנייה עם תמיכה ב-Tor מוטמע, ראו [Outbound מסוג Tor](/configuration/outbound/tor/).                                                                                                                                                                                                                                             |
+| `with_tailscale`                   | ✅     | בנייה עם תמיכה ב-Tailscale, ראו [Endpoint מסוג Tailscale](/configuration/endpoint/tailscale/).                                                                                                                                                                                                                                     |
+| `with_naive_outbound`              | ✅     | בנייה עם תמיכה ב-Outbound מסוג NaiveProxy, ראו [Outbound מסוג NaiveProxy](/configuration/outbound/naive/).                                                                                                                                                                                                                             |
+| `with_cloudflared`                 | ✅     | בנייה עם תמיכה ב-Inbound מסוג Cloudflare Tunnel, ראו [Inbound מסוג Cloudflared](/configuration/inbound/cloudflared/).                                                                                                                                                                                                                  |
+| `badlinkname`                      | ✅     | הפעלת גישת `go:linkname` לפונקציות פנימיות של הספרייה הסטנדרטית.                                                                                                                                                                                                                                                            |
+| `tfogo_checklinkname0`             | ✅     | מציין שהבנייה משתמשת בדגל המקשר `-checklinkname=0`. נדרש יחד עם `badlinkname`.                                                                                                                                                                                                                            |
+
+לא מומלץ לשנות את רשימת תגי ה-build המוגדרת כברירת מחדל, אלא אם ידוע בדיוק מה מוסיפים.
+
+## דגלי מקשר [#linker-flags]
+
+דגלי המקשר הנדרשים לגרסאות הרשמיות מתוחזקים בקובץ `release/LDFLAGS`. בניות downstream צריכות להשתמש בקובץ זה ללא שינוי.
+
+| דגל                                                         | תיאור                                                                                                                                                                                                           |
+|-------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `-checklinkname=0`                                          | נדרש יחד עם תג ה-build ‏`badlinkname`.                                                                                                                                                                     |
+
+## עבור אורזי חבילות downstream [#for-downstream-packagers]
+
+רשימות תגי ה-build המוגדרות כברירת מחדל ודגלי המקשר זמינות כקבצים במאגר, כדי שאורזי חבילות downstream יוכלו להפנות אליהן ישירות:
+
+| קובץ | תיאור |
+|------|-------------|
+| `release/DEFAULT_BUILD_TAGS` | ברירת מחדל עבור Linux (ארכיטקטורות נפוצות), Darwin ו-Android. |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | ברירת מחדל עבור Windows (כולל `with_purego`). |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | ברירת מחדל עבור פלטפורמות אחרות (ללא `with_naive_outbound`). |
+| `release/LDFLAGS` | דגלי מקשר נדרשים (ראו לעיל). |
+
+## with_naive_outbound
+
+‏Outbound מסוג NaiveProxy דורש תצורות בנייה מיוחדות בהתאם לפלטפורמת היעד.
+
+### פלטפורמות נתמכות [#supported-platforms]
+
+| פלטפורמה        | ארכיטקטורות                                            | מצב    | דרישות                                                          |
+|-----------------|--------------------------------------------------------|--------|-----------------------------------------------------------------|
+| Linux           | amd64, arm64                                           | purego | אין (הספרייה כלולה בגרסאות הרשמיות)                |
+| Linux           | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO    | שרשרת הכלים של Chromium, ו-glibc >= 2.31 (loong64: >= 2.36) בזמן ריצה |
+| Linux (musl)    | 386, amd64, arm, arm64, mipsle, riscv64, loong64       | CGO    | שרשרת הכלים של Chromium                                         |
+| Windows         | amd64, arm64                                           | purego | אין (הספרייה כלולה בגרסאות הרשמיות)                |
+| פלטפורמות Apple | *                                                      | CGO    | Xcode                                                           |
+| Android         | *                                                      | CGO    | Android NDK                                                     |
+
+### Windows
+
+יש להשתמש בתג `with_purego`.
+
+בגרסאות הרשמיות, הקובץ `libcronet.dll` כלול בארכיון. עבור קבצים בינאריים שנבנו באופן עצמאי, יש להוריד אותו מ-[גרסאות cronet-go](https://github.com/sagernet/cronet-go/releases) ולהציבו באותה תיקייה של `sing-box.exe` או בתיקייה הרשומה ב-`PATH`.
+
+### Linux ‏(purego, amd64/arm64 בלבד) [#linux-purego-amd64arm64-only]
+
+יש להשתמש בתג `with_purego`.
+
+בגרסאות הרשמיות, הקובץ `libcronet.so` כלול בארכיון. עבור קבצים בינאריים שנבנו באופן עצמאי, יש להוריד אותו מ-[גרסאות cronet-go](https://github.com/sagernet/cronet-go/releases) ולהציבו באותה תיקייה של הקובץ הבינארי של sing-box או בנתיב הספריות של המערכת.
+
+### Linux (CGO)
+
+ראו [cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions).
+
+- **בניית glibc**: דורשת glibc >= 2.31 בזמן ריצה
+- **בניית musl**: יש להשתמש בתג `with_musl`; מקושרת סטטית, ללא דרישות בזמן ריצה
+
+### פלטפורמות Apple / Android [#apple-platforms--android]
+
+ראו [cronet-go](https://github.com/sagernet/cronet-go).

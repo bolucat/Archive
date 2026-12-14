@@ -1,0 +1,156 @@
+---
+title: Hysteria
+---
+
+<Callout type="info" title="Изменения в sing-box 1.12.0">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### Структура
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+  "auth": "",
+  "auth_str": "password",
+  "network": "",
+  "tls": {},
+
+  ... // Поля QUIC
+
+  ... // Поля подключения
+
+  // Устарело
+
+  "recv_window_conn": 0,
+  "recv_window": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### Поля
+
+#### server
+
+**Обязательно**
+
+Адрес сервера.
+
+#### server_port
+
+**Обязательно**
+
+Порт сервера.
+
+#### server_ports
+
+Список диапазонов портов сервера.
+
+Конфликтует с `server_port`.
+
+#### hop_interval
+
+Интервал смены портов.
+
+По умолчанию используется `30s`.
+
+#### up, down
+
+**Обязательно**
+
+Формат: `[Целое число] [Единица измерения]`, например `100 Mbps, 640 KBps, 2 Gbps`
+
+Поддерживаемые единицы (с учетом регистра, b — биты, B — байты, 8b=1B):
+
+    bps (биты в секунду)
+    Bps (байты в секунду)
+    Kbps (килобиты в секунду)
+    KBps (килобайты в секунду)
+    Mbps (мегабиты в секунду)
+    MBps (мегабайты в секунду)
+    Gbps (гигабиты в секунду)
+    GBps (гигабайты в секунду)
+    Tbps (терабиты в секунду)
+    TBps (терабайты в секунду)
+
+#### up_mbps, down_mbps
+
+**Обязательно**
+
+`up, down` в Мбит/с.
+
+#### obfs
+
+Пароль обфускации.
+
+#### auth
+
+Пароль аутентификации в base64.
+
+#### auth_str
+
+Пароль аутентификации.
+
+#### network
+
+Включенная сеть
+
+Одно из значений: `tcp`, `udp`.
+
+По умолчанию включены обе.
+
+#### tls
+
+**Обязательно**
+
+Конфигурация TLS, см. [TLS](/configuration/shared/tls/#outbound).
+
+### Поля QUIC
+
+Подробнее см. в разделе [Поля QUIC](/configuration/shared/quic/).
+
+### Поля подключения
+
+Подробнее см. в разделе [Поля подключения](/configuration/shared/dial/).
+
+### Устаревшие поля
+
+#### recv_window_conn
+
+<Callout type="error" title="Устарело в sing-box 1.14.0">
+
+Используйте вместо этого поле QUIC `stream_receive_window`.
+
+</Callout>
+
+#### recv_window
+
+<Callout type="error" title="Устарело в sing-box 1.14.0">
+
+Используйте вместо этого поле QUIC `connection_receive_window`.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="Устарело в sing-box 1.14.0">
+
+Используйте вместо этого поле QUIC `disable_path_mtu_discovery`.
+
+</Callout>

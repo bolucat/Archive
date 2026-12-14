@@ -1,0 +1,127 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 4,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "obfs_mode": "",
+  "obfs_host": "",
+
+  ... // Trường Dial
+}
+```
+
+### Cấu trúc phiên bản 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 6,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "mode": "",
+
+  ... // Trường Dial
+}
+```
+
+### Các trường [#fields]
+
+#### server
+
+**Bắt buộc**
+
+Địa chỉ máy chủ.
+
+#### server_port
+
+**Bắt buộc**
+
+Cổng máy chủ.
+
+#### version
+
+**Bắt buộc**
+
+Phiên bản giao thức Snell, một trong `4` `6`.
+
+Phiên bản `4` hỗ trợ làm nhiễu HTTP (`obfs_mode` / `obfs_host`); phiên bản `6`
+thay thế nó bằng định hình lưu lượng (`mode`) và yêu cầu `psk` dài từ 12 đến 255
+byte.
+
+<Callout type="info">
+
+Vì chúng tôi cố ý không hỗ trợ chế độ proxy QUIC của Snell v5, giao thức đường truyền v5
+về cơ bản giống hệt v4, do đó không cung cấp riêng máy chủ v4 hay ứng dụng khách v5.
+
+</Callout>
+
+#### psk
+
+**Bắt buộc**
+
+Khóa chia sẻ trước.
+
+#### userkey
+
+Khóa người dùng, dùng để xác thực với máy chủ nhiều người dùng.
+
+#### reuse
+
+Bật tái sử dụng kết nối (lệnh `CONNECT` của Snell v2).
+
+#### network
+
+Mạng được bật.
+
+Một trong `tcp` `udp`.
+
+Cả hai được bật theo mặc định.
+
+#### obfs_mode
+
+**Chỉ phiên bản 4**
+
+Chế độ làm nhiễu HTTP, một trong `none` `http`.
+
+Mặc định sử dụng `none`.
+
+#### obfs_host
+
+**Chỉ phiên bản 4**
+
+Tiêu đề HTTP `Host` được gửi khi `obfs_mode` là `http`.
+
+Mặc định sử dụng `bing.com`.
+
+#### mode
+
+**Chỉ phiên bản 6**
+
+Chế độ định hình lưu lượng, một trong `default` `unshaped` `unsafe-raw`.
+
+Mặc định sử dụng `default`.
+
+### Trường Dial [#dial-fields]
+
+Xem [Trường Dial](/configuration/shared/dial/) để biết chi tiết.

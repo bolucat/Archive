@@ -1,0 +1,74 @@
+---
+title: Trojan
+---
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-in",
+
+  ... // لسن فیلڈز
+
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "tls": {},
+  "fallback": {
+    "server": "127.0.0.1",
+    "server_port": 8080
+  },
+  "fallback_for_alpn": {
+    "http/1.1": {
+      "server": "127.0.0.1",
+      "server_port": 8081
+    }
+  },
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### لسن فیلڈز [#listen-fields]
+
+تفصیلات کے لیے [لسن فیلڈز](/configuration/shared/listen/) دیکھیں۔
+
+### فیلڈز [#fields]
+
+#### users
+
+**لازمی**
+
+Trojan صارفین۔
+
+#### tls
+
+TLS کنفیگریشن، [TLS](/configuration/shared/tls/#inbound) دیکھیں۔
+
+#### fallback
+
+<Callout type="error">
+
+اس بات کا کوئی ثبوت نہیں ہے کہ GFW HTTP جوابات کی بنیاد پر Trojan سرورز کی شناخت اور بلاک کرتا ہے، اور سرور پر معیاری http/s پورٹ کھولنا کہیں بڑا اشارہ ہے۔
+
+</Callout>
+
+فال بیک سرور کنفیگریشن۔ اگر `fallback` اور `fallback_for_alpn` خالی ہوں تو غیر فعال۔
+
+#### fallback_for_alpn
+
+متعین کردہ ALPN کے لیے فال بیک سرور کنفیگریشن۔
+
+خالی نہ ہونے پر اس جدول میں شامل نہ ہونے والے ALPN والی TLS فال بیک درخواستیں مسترد کر دی جائیں گی۔
+
+#### multiplex
+
+تفصیلات کے لیے [ملٹی پلیکس](/configuration/shared/multiplex/#inbound) دیکھیں۔
+
+#### transport
+
+V2Ray ٹرانسپورٹ کنفیگریشن، [V2Ray ٹرانسپورٹ](/configuration/shared/v2ray-transport/) دیکھیں۔

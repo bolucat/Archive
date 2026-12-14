@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+Изходящата връзка `http` представлява клиент за HTTP CONNECT прокси.
+
+### Структура [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // Полета за HTTP2 / Полета за QUIC
+  ... // Полета за свързване
+}
+```
+
+### Полета [#fields]
+
+#### server
+
+**Задължително**
+
+Адрес на сървъра.
+
+#### server_port
+
+**Задължително**
+
+Порт на сървъра.
+
+#### username
+
+Потребителско име за Basic оторизация.
+
+#### password
+
+Парола за Basic оторизация.
+
+#### path
+
+Път на HTTP заявката.
+
+#### headers
+
+Допълнителни заглавки на HTTP заявката.
+
+#### version
+
+<Callout type="info" title="От sing-box 1.15.0" />
+
+HTTP версия.
+
+Налични стойности: `1`, `2`, `3`.
+
+По подразбиране се използва `2`, или `1`, ако е зададено `path` или заглавката `Host`.
+
+`path` и заглавката `Host` са налични само за `1`.
+
+Когато е `3`, [Полета за HTTP2](#http2-fields) се заменят от [Полета за QUIC](#quic-fields).
+
+#### disable_version_fallback
+
+<Callout type="info" title="От sing-box 1.15.0" />
+
+Деактивира автоматичното преминаване към по-ниска HTTP версия.
+
+#### tls
+
+TLS конфигурация, вижте [TLS](/configuration/shared/tls/#outbound).
+
+### Полета за HTTP2 [#http2-fields]
+
+<Callout type="info" title="От sing-box 1.15.0" />
+
+Когато `version` е `2` (по подразбиране).
+
+Вижте [Полета за HTTP2](/configuration/shared/http2/) за подробности.
+
+### Полета за QUIC [#quic-fields]
+
+<Callout type="info" title="От sing-box 1.15.0" />
+
+Когато `version` е `3`.
+
+Вижте [Полета за QUIC](/configuration/shared/quic/) за подробности.
+
+### Полета за свързване [#dial-fields]
+
+Вижте [Полета за свързване](/configuration/shared/dial/) за подробности.

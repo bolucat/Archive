@@ -1,0 +1,43 @@
+---
+title: Espace de noms réseau
+---
+
+<Callout type="info" title="Depuis sing-box 1.14.0" />
+
+<Callout type="info">
+
+Pris en charge uniquement sur Linux.
+
+</Callout>
+
+Les espaces de noms réseau permettent d’exécuter des entrants et des sortants dans un espace de noms réseau Linux distinct,
+référencé par son étiquette depuis [tun](/configuration/inbound/tun/#netns),
+les [champs d’écoute](/configuration/shared/listen/#netns) et les [champs de connexion](/configuration/shared/dial/#netns).
+
+### Structure
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+Le type de l’espace de noms réseau ; `default` est utilisé par défaut.
+
+| Type      | Format                 |
+|-----------|------------------------|
+| `default` | [Par défaut](/configuration/network-namespace/default/)  |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/)  |
+
+#### tag
+
+**Obligatoire**
+
+L’étiquette de l’espace de noms réseau.

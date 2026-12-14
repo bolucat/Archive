@@ -1,0 +1,187 @@
+---
+title: OCM
+---
+
+<Callout type="error" title="Poistettu sing-box 1.14.10:ssa">
+
+OCM-palvelu poistettiin sing-box 1.14.10:ssa. Tällä käytöllä ei ole arvoa; käytä sen sijaan ADE:tä. Palvelu ei ole pitkään aikaan pystynyt toimimaan kunnolla ja sisältää riskejä.
+
+</Callout>
+
+OCM (OpenAI Codex Multiplexer) -palvelu on kanavointipalvelu, jonka avulla voit käyttää paikallista OpenAI Codex -tilaustasi etänä mukautettujen tunnusten avulla.
+
+Se hoitaa OAuth-todennuksen OpenAI:n API:n kanssa paikallisella koneellasi, kun taas etäasiakkaat voivat todentaa itsensä mukautetuilla tunnuksilla.
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "ocm",
+
+  ... // Listen-kentät
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### Listen-kentät [#listen-fields]
+
+Katso lisätietoja kohdasta [Listen-kentät](/configuration/shared/listen/).
+
+### Kentät [#fields]
+
+#### credential_path
+
+Polku OpenAI:n OAuth-tunnistetiedostoon.
+
+Jos kenttää ei määritetä, oletuksena käytetään polkua:
+- `$CODEX_HOME/auth.json`, jos `CODEX_HOME`-ympäristömuuttuja on asetettu
+- muutoin `~/.codex/auth.json`
+
+Päivitetyt tunnukset kirjoitetaan automaattisesti takaisin samaan sijaintiin.
+
+#### usages_path
+
+Polku tiedostoon, johon kootut API-käyttötilastot tallennetaan.
+
+Käytön seuranta on poissa käytöstä, jos kenttää ei määritetä.
+
+Kun seuranta on käytössä, palvelu seuraa ja tallentaa kattavia tilastoja, mukaan lukien:
+- Pyyntöjen määrä
+- Tunnusmäärät (syöte, tuloste, välimuisti)
+- Lasketut kustannukset USD:nä OpenAI API:n hinnoittelun perusteella
+
+Tilastot jaotellaan mallin ja valinnaisesti käyttäjän mukaan, kun todennus on käytössä.
+
+Tilastotiedosto tallennetaan automaattisesti joka minuutti sekä palvelun sammutuksen yhteydessä.
+
+#### users
+
+Luettelo valtuutetuista käyttäjistä tunnustodennusta varten.
+
+Jos luettelo on tyhjä, todennusta ei vaadita.
+
+Objektimuoto:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+Objektikentät:
+
+- `name`: Käyttäjänimen tunniste seurantaa varten.
+- `token`: Bearer-tunnus todennusta varten. Asiakkaat todentavat itsensä asettamalla otsikon `Authorization: Bearer <token>`.
+
+#### headers
+
+Mukautetut HTTP-otsikot, jotka lähetetään OpenAI API:lle.
+
+Nämä otsikot korvaavat samannimiset olemassa olevat otsikot.
+
+#### detour
+
+Outbound-tunniste OpenAI API:iin yhdistämistä varten.
+
+#### tls
+
+TLS-määritys, katso [TLS](/configuration/shared/tls/#inbound).
+
+### Esimerkki [#example]
+
+#### Palvelin [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "127.0.0.1",
+      "listen_port": 8080
+    }
+  ]
+}
+```
+
+#### Asiakas [#client]
+
+Lisää tiedostoon `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # aseta oletusprofiiliksi
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # jos uusinta mallia ei ole vielä julkaistu yleiseen käyttöön
+# model_reasoning_effort = "xhigh"
+```
+
+Suorita sitten:
+
+```bash
+codex --profile ocm
+```
+
+### Esimerkki todennuksella [#example-with-authentication]
+
+#### Palvelin [#server-1]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./codex-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "sk-ocm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "sk-ocm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Asiakas [#client-1]
+
+Lisää tiedostoon `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # aseta oletusprofiiliksi
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+experimental_bearer_token = "sk-ocm-hello-world"
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # jos uusinta mallia ei ole vielä julkaistu yleiseen käyttöön
+# model_reasoning_effort = "xhigh"
+```
+
+Suorita sitten:
+
+```bash
+codex --profile ocm
+```

@@ -1,0 +1,32 @@
+---
+title: TCP Brutal
+---
+
+### ਸਰਵਰ ਲੋੜਾਂ [#server-requirements]
+
+* Linux
+* `brutal` ਭੀੜ ਨਿਯੰਤਰਣ ਐਲਗੋਰਿਦਮ ਕਰਨਲ ਮਾਡਿਊਲ ਇੰਸਟਾਲ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ
+
+ਵੇਰਵਿਆਂ ਲਈ [tcp-brutal](https://github.com/apernet/tcp-brutal) ਦੇਖੋ।
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "enabled": true,
+  "up_mbps": 100,
+  "down_mbps": 100
+}
+```
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### enabled
+
+TCP Brutal ਭੀੜ ਨਿਯੰਤਰਣ ਐਲਗੋਰਿਦਮ ਸਮਰੱਥ ਕਰੋ।
+
+#### up_mbps, down_mbps
+
+**ਲੋੜੀਂਦਾ**
+
+ਅੱਪਲੋਡ ਅਤੇ ਡਾਊਨਲੋਡ ਬੈਂਡਵਿਡਥ, Mbps ਵਿੱਚ।

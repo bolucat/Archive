@@ -1,0 +1,176 @@
+---
+title: MASQUE-klient
+---
+
+<Callout type="info" title="Siden sing-box 1.15.0" />
+
+Slutpunktet `masque-client` er en klient til IP-proxy over HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## Struktur [#structure]
+
+```json
+{
+  "type": "masque-client",
+  "tag": "masque-client",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "",
+  "password": "",
+  "protocol": "connect-ip",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "http2_connect_mode": "extended",
+  "capsule_include_context_id": true,
+  "tls": {},
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+  "on_demand": false,
+
+  ... // HTTP2-felter / QUIC-felter
+  ... // UDP NAT-felter
+  ... // Dial-felter
+}
+```
+
+<Callout type="info">
+
+Du kan udelade JSON-arrayens [] når indholdet kun består af ét element
+
+</Callout>
+
+## Felter [#fields]
+
+### server
+
+**Påkrævet**
+
+Serveradressen.
+
+### server_port
+
+**Påkrævet**
+
+Serverporten.
+
+### username
+
+Brugernavn til Basic-godkendelse.
+
+### password
+
+Adgangskode til Basic-godkendelse.
+
+### protocol
+
+Protokoltoken, der sendes i HTTP/1.1-headeren `Upgrade` eller i pseudo-headeren `:protocol` for Extended CONNECT i HTTP/2 og HTTP/3.
+
+Standardværdien er `connect-ip`.
+
+### path
+
+Sti i form af URI-skabelon for IP-proxyressourcen, kan indeholde variablerne `target` og `ipproto`.
+
+`/.well-known/masque/ip/{target}/{ipproto}/` bruges som standard.
+
+### headers
+
+Ekstra headere i HTTP-anmodningen.
+
+### version
+
+HTTP-version.
+
+Tilgængelige værdier: `1`, `2`, `3`.
+
+`3` bruges som standard.
+
+Når værdien er `2`, erstattes [QUIC-felter](#quic-fields) af [HTTP2-felter](#http2-fields).
+
+### disable_version_fallback
+
+Deaktiver automatisk tilbagefald til en lavere HTTP-version.
+
+### http2_connect_mode
+
+Vælger formatet for CONNECT-anmodningen til HTTP/2, herunder tilbagefald fra HTTP/3.
+
+- `extended` (standard) bruger Extended CONNECT med [protocol](#protocol) og [path](#path).
+- `plain` sender en almindelig CONNECT-anmodning til værten og porten. Den udelader `:protocol`, `:scheme` og `:path` og tilføjer ikke headeren `Capsule-Protocol`.
+  Brug [headers](#headers) til eventuelle headers, som serveren kræver.
+
+### capsule_include_context_id
+
+Medtag Context ID 0 før hver IP-pakke i DATAGRAM-kapsler. Aktiveret som standard.
+
+Deaktiver denne indstilling for servere, der sender og modtager rå IP-pakker i DATAGRAM-kapsler.
+Indbyggede HTTP/3-datagrammer indeholder altid Context ID.
+
+### tls
+
+TLS-konfiguration, se [TLS](/configuration/shared/tls/#outbound).
+
+Påkrævet for HTTP/3.
+
+### address
+
+Statiske lokale tunneladresser i CIDR-notation, f.eks. `192.0.2.2/32` og `2001:db8::2/128`.
+
+Hvis feltet er tomt, anmoder klienten om adresser fra serveren.
+Når det er konfigureret, bruger klienten disse adresser på hver forbindelse og ignorerer adressetildelinger fra serveren.
+Klienten accepterer pakker til disse præfikser ud over [advertise_routes](#advertise_routes).
+
+### advertise_routes
+
+Liste over IP-præfikser, der annonceres til serveren.
+
+Serveren router trafik for disse præfikser til dette slutpunkt, hvor den håndteres som indgående trafik.
+
+### system
+
+Brug systemgrænsefladen.
+
+Kræver rettigheder og må ikke være i konflikt med eksisterende systemgrænseflader.
+
+Hvis det er deaktiveret, bruger sing-box den interne netværksstak.
+
+### name
+
+Brugerdefineret navn på systemgrænsefladen.
+
+Som standard bruges et automatisk genereret grænsefladenavn til `masque`.
+
+### mtu
+
+Tunnelens MTU.
+
+`1280` bruges som standard.
+
+### on_demand
+
+Tillad, at slutpunktet afbrydes, når det er nødvendigt.
+
+## HTTP2-felter [#http2-fields]
+
+Når `version` er `2`.
+
+Se [HTTP2-felter](/configuration/shared/http2/) for flere oplysninger.
+
+## QUIC-felter [#quic-fields]
+
+Når `version` er `3` (standard).
+
+Se [QUIC-felter](/configuration/shared/quic/) for flere oplysninger.
+
+## UDP NAT-felter [#udp-nat-fields]
+
+Se [UDP NAT-felter](/configuration/shared/udp-nat/) for flere oplysninger.
+
+## Dial-felter [#dial-fields]
+
+Se [Dial-felter](/configuration/shared/dial/) for flere oplysninger.

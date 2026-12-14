@@ -1,0 +1,89 @@
+---
+title: Cloudflared
+---
+
+<Callout type="info" title="Desde sing-box 1.14.0" />
+
+El entrante `cloudflared` ejecuta un cliente de Cloudflare Tunnel integrado y enruta todo
+el tráfico entrante del túnel (TCP, UDP, ICMP) a través del motor de enrutamiento de sing-box.
+
+### Estructura
+
+```json
+{
+  "type": "cloudflared",
+  "tag": "",
+
+  "token": "",
+  "ha_connections": 0,
+  "protocol": "",
+  "post_quantum": false,
+  "edge_ip_version": 0,
+  "datagram_version": "",
+  "grace_period": "",
+  "region": "",
+  "control_dialer": {
+    ... // Campos de marcación
+  },
+  "tunnel_dialer": {
+    ... // Campos de marcación
+  }
+}
+```
+
+### Campos
+
+#### token
+
+**Obligatorio**
+
+Token del túnel codificado en Base64, obtenido del panel de Cloudflare Zero Trust
+(`Networks → Tunnels → Install connector`).
+
+#### ha_connections
+
+Número de conexiones de alta disponibilidad con el edge de Cloudflare.
+
+Está limitado por el número de direcciones de edge descubiertas.
+
+#### protocol
+
+Protocolo de transporte de las conexiones con el edge.
+
+`quic` o `http2`.
+
+#### post_quantum
+
+Activa el intercambio de claves poscuántico en la conexión de control.
+
+#### edge_ip_version
+
+Versión de IP que se usa al conectarse al edge de Cloudflare.
+
+`0` (automático), `4` o `6`.
+
+#### datagram_version
+
+Versión del protocolo de datagramas que se usa para el proxy UDP sobre QUIC.
+
+`v2` o `v3`. Solo tiene efecto cuando `protocol` es `quic`.
+
+#### grace_period
+
+Margen de cierre ordenado para las conexiones con el edge en curso.
+
+#### region
+
+Selector de región del edge de Cloudflare.
+
+Incompatible con los endpoints incluidos en `token`.
+
+#### control_dialer
+
+[Campos de marcación](/configuration/shared/dial/) que se usan cuando el cliente del túnel se conecta al
+plano de control de Cloudflare.
+
+#### tunnel_dialer
+
+[Campos de marcación](/configuration/shared/dial/) que se usan cuando el cliente del túnel se conecta al
+plano de datos del edge de Cloudflare.

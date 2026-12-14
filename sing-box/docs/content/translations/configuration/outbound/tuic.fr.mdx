@@ -1,0 +1,124 @@
+---
+title: TUIC
+---
+
+### Structure
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "2DD61D93-75D8-4DA4-AC0E-6AECE7EAC365",
+  "password": "hello",
+  "congestion_control": "cubic",
+  "udp_relay_mode": "native",
+  "udp_over_stream": false,
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "network": "tcp",
+  "tls": {},
+
+  ... // Champs QUIC
+
+  ... // Champs de connexion
+}
+```
+
+### Champs [#fields]
+
+#### server
+
+**Obligatoire**
+
+L’adresse du serveur.
+
+#### server_port
+
+**Obligatoire**
+
+Le port du serveur.
+
+#### uuid
+
+**Obligatoire**
+
+UUID de l’utilisateur TUIC
+
+#### password
+
+Mot de passe de l’utilisateur TUIC
+
+#### congestion_control
+
+Algorithme de contrôle de congestion QUIC
+
+L’une des valeurs suivantes : `cubic`, `new_reno`, `bbr`
+
+`cubic` est utilisé par défaut.
+
+#### udp_relay_mode
+
+Mode de relais des paquets UDP
+
+| Mode   | Description                                                              |
+|:-------|:-------------------------------------------------------------------------|
+| native | caractéristiques UDP natives                                             |
+| quic   | relais UDP sans perte au moyen de flux QUIC, au prix d’une surcharge supplémentaire |
+
+`native` est utilisé par défaut.
+
+Incompatible avec `udp_over_stream`.
+
+#### udp_over_stream
+
+Il s’agit de l’adaptation à TUIC du [protocole UDP over TCP](/configuration/shared/udp-over-tcp/), conçue pour fournir un mode de relais UDP
+basé sur des flux QUIC que TUIC ne fournit pas. Comme il s’agit d’un protocole complémentaire, vous devez utiliser sing-box ou
+un autre programme compatible avec ce protocole comme serveur.
+
+Ce mode n’apporte aucun bénéfice dans un scénario de proxy UDP classique et ne doit servir qu’à relayer du trafic UDP
+en flux (essentiellement des flux QUIC).
+
+Incompatible avec `udp_relay_mode`.
+
+#### zero_rtt_handshake
+
+Active la négociation de connexion QUIC 0-RTT côté client  
+Cela n’a pas beaucoup d’incidence sur les performances, car le protocole est entièrement multiplexé  
+
+<Callout type="warn">
+
+Il est fortement recommandé de désactiver cette option, car elle est vulnérable aux attaques par rejeu.
+Voir [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones)
+
+</Callout>
+
+#### heartbeat
+
+Intervalle d’envoi des paquets de pulsation pour maintenir la connexion active
+
+`10s` est utilisé par défaut.
+
+#### network
+
+Réseau activé
+
+`tcp` ou `udp`.
+
+Les deux sont activés par défaut.
+
+#### tls
+
+**Obligatoire**
+
+Configuration TLS ; voir [TLS](/configuration/shared/tls/#outbound).
+
+### Champs QUIC [#quic-fields]
+
+Voir [Champs QUIC](/configuration/shared/quic/) pour plus de détails.
+
+### Champs de connexion [#dial-fields]
+
+Voir [Champs de connexion](/configuration/shared/dial/) pour plus de détails.

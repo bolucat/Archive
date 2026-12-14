@@ -1,0 +1,40 @@
+---
+title: Doğrudan
+---
+
+`direct` gelen bağlantısı bir tünel sunucusudur.
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // Listen alanları
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### Listen alanları [#listen-fields]
+
+Ayrıntılar için [Listen alanları](/configuration/shared/listen/) bölümüne bakın.
+
+### Alanlar [#fields]
+
+#### network
+
+Dinlenecek ağ; `tcp` veya `udp` değerlerinden biri.
+
+Boş bırakılırsa her ikisi de dinlenir.
+
+#### override_address
+
+Bağlantı hedef adresini geçersiz kılar.
+
+#### override_port
+
+Bağlantı hedef bağlantı noktasını geçersiz kılar.

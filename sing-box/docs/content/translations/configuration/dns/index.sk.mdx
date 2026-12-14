@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="Zmeny v sing-box 1.14.0">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="Zmeny v sing-box 1.12.0">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="Zmeny v sing-box 1.11.0">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### Štruktúra [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // alebo {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // Zastarané
+
+    "independent_cache": false,
+
+    // Odstránené
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### Polia [#fields]
+
+| Kľúč | Formát |
+|---|---|
+| `servers` | Zoznam [serverov DNS](/configuration/dns/server/) |
+| `rules` | Zoznam [pravidiel DNS](/configuration/dns/rule/) |
+| `fakeip` | 🗑️ [FakeIP](/configuration/dns/fakeip/) |
+
+#### final
+
+Značka predvoleného servera DNS.
+
+Ak je prázdna, použije sa prvý server.
+
+#### strategy
+
+Predvolená doménová stratégia na preklad názvov domén.
+
+Jedna z hodnôt `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+#### disable_cache
+
+Vypne vyrovnávaciu pamäť DNS.
+
+Koliduje s `optimistic`.
+
+#### disable_expire
+
+Vypne vypršanie platnosti vyrovnávacej pamäte DNS.
+
+Koliduje s `optimistic`.
+
+#### independent_cache
+
+<Callout type="error" title="Zastarané v sing-box 1.14.0">
+
+Voľba `independent_cache` je zastaraná a bude odstránená v sing-box 1.16.0, pozrite [Migrácia](/migration/#migrate-independent-dns-cache).
+
+</Callout>
+
+Zabezpečí, aby bola vyrovnávacia pamäť každého servera DNS nezávislá na špeciálne účely. Zapnutie mierne zníži výkon.
+
+#### cache_capacity
+
+Kapacita vyrovnávacej pamäte LRU.
+
+Hodnota menšia ako 1024 sa ignoruje.
+
+#### optimistic
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Zapne optimistické ukladanie DNS do vyrovnávacej pamäte. Keď platnosť záznamu DNS vo vyrovnávacej pamäti vypršala, ale stále je v časovom okne,
+okamžite sa vráti neaktuálna odpoveď a na pozadí sa spustí obnovenie.
+
+Koliduje s `disable_cache` a `disable_expire`.
+
+Prijíma logickú hodnotu alebo objekt. Pri nastavení na `true` sa použije predvolený časový limit `3d`.
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+Zapne optimistické ukladanie DNS do vyrovnávacej pamäte.
+
+##### timeout
+
+Maximálny čas, počas ktorého možno záznam s vypršanou platnosťou vo vyrovnávacej pamäti obsluhovať optimisticky.
+
+Predvolene sa používa `3d`.
+
+#### timeout
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Predvolený časový limit pre každý dopyt DNS.
+
+Predvolene sa používa `10s`.
+
+Môže byť prepísané hodnotou `rules.[].timeout` (akcia pravidla DNS), `resolve.timeout` (akcia pravidla smerovania) alebo `domain_resolver.timeout`.
+
+#### reverse_mapping
+
+Ukladá reverzné mapovanie IP adries po odpovedi na dopyt DNS, aby bolo možné pri smerovaní poskytnúť názvy domén.
+
+Keďže tento proces sa spolieha na to, že aplikácia preloží názvy domén pred odoslaním požiadavky, môže byť
+problematický v prostrediach, ako je macOS, kde systém DNS sprostredkúva a ukladá do vyrovnávacej pamäte.
+
+#### client_subnet
+
+Predvolene pripojí ku každému dopytu doplnkový záznam OPT `edns0-subnet` so zadaným IP prefixom.
+
+Ak je hodnotou IP adresa namiesto prefixu, automaticky sa pripojí `/32` alebo `/128`.
+
+Môže byť prepísané hodnotou `rules.[].client_subnet` (akcia pravidla DNS), `resolve.client_subnet` (akcia pravidla smerovania) alebo `domain_resolver.client_subnet`.

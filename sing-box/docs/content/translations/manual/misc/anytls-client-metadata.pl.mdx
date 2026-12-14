@@ -1,0 +1,64 @@
+---
+title: Metadane klienta AnyTLS
+---
+
+Protokół AnyTLS ma wadę projektową: jego ramka ustawień wymaga, aby klient
+wysyłał do serwera nazwę i wersję swojego oprogramowania, a specyfikacja
+protokołu wymaga, aby klienty nie maskowały tych informacji.
+
+To pole nie służy żadnemu celowi protokołu — AnyTLS ma już osobne pole wersji
+do negocjowania zgodności, a otwartoźródłowa implementacja serwera
+nie używa metadanych klienta. Pole to pozwala jednak dostawcom zbierać i śledzić typy klientów, a w przypadku
+klientów specyficznych dla platform potencjalnie wnioskować o informacjach prywatnych, takich jak typ i zakres wersji systemu operacyjnego —
+czyli o czymś, co nie powinno pojawiać się w protokole przeciwdziałającym cenzurze i czego użytkownicy się tam nie spodziewają. Otrzymaliśmy zgłoszenia, że
+komercyjni dostawcy proxy używają tych informacji do identyfikowania i blokowania
+połączeń z oficjalnej biblioteki udostępnionej przez AnyTLS na potrzeby integracji
+z sing-box, rzekomo dlatego, że nadużywający użytkownicy łączą się z ich serwerami za pomocą
+sing-box lub klientów korzystających z tej samej oficjalnej biblioteki. Wskazuje to, że
+metadane klienta są w praktyce zbierane i wykorzystywane do dyskryminacji.
+
+Specyfikacja protokołu stwierdza, że „maskowanie ich nie ma wartości”.
+Nie zgadzamy się: sytuacja jest analogiczna do implementowania TLS ECH GREASE przez przeglądarki —
+bez tego klienty chroniące prywatność mogą zostać rozpoznane po odcisku i potraktowane
+inaczej.
+
+## Stan [#status]
+
+### 2025-02-20
+
+Scaliliśmy
+[pull request dodający ten protokół](https://github.com/SagerNet/sing-box/pull/2615).
+Ponieważ w udostępnionej nam implementacji metadane były na stałe ustawione na `sing-anytls/<library version>`,
+a my nie przejrzeliśmy dokładnie specyfikacji
+protokołu ani innych implementacji, błędnie uznaliśmy, że
+nie są to informacje prywatne.
+
+### 2025-04-05
+
+Do dokumentu protokołu
+[dodano](https://github.com/anytls/anytls-go/commit/8812aae7ab29dd88bb89067b9ca676e2e7e29171)
+wymóg, aby implementacje zewnętrzne podawały prawdziwą nazwę i wersję
+oprogramowania, twierdząc, że „maskowanie ich nie ma wartości”.
+
+### 2026-07-18
+
+Wykryto, że [pull request zgłoszony do sing-box](https://github.com/SagerNet/sing-box/pull/4311)
+dodatkowo przesyłał nazwę `sing-box` i rzeczywistą wersję;
+zmiana została następnie wycofana i nigdy nie została wydana.
+
+### 2026-08-03
+
+Wydano sing-box 1.13.16 i 1.14.0-beta.5; metadane klienta w
+żądaniach AnyTLS są teraz domyślnie puste. Ze względu na zgodność opcja
+połączenia wychodzącego [client_metadata](/configuration/outbound/anytls/#client_metadata)
+pozwala użytkownikom ustawić własną wartość.
+
+Ponieważ otwartoźródłowa implementacja serwera nie używa tych informacji,
+a nie mają one żadnego uzasadnionego zastosowania, nie jest to uważane za zmianę niezgodną wstecz.
+
+## Zalecenia [#recommendations]
+
+Zalecamy, aby protokół AnyTLS usunął metadane klienta lub zastąpił
+je opcją, która domyślnie nie jest wysyłana i może być dostosowana przez
+użytkownika; a także aby inne implementacje klientów również podjęły działania, aby wspólnie położyć kres
+zbieraniu statystyk i dyskryminacji na podstawie metadanych klienta.

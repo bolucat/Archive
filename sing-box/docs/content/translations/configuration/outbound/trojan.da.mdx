@@ -1,0 +1,66 @@
+---
+title: Trojan
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "network": "tcp",
+  "tls": {},
+  "multiplex": {},
+  "transport": {},
+
+  ... // Dial-felter
+}
+```
+
+### Felter [#fields]
+
+#### server
+
+**Påkrævet**
+
+Serveradressen.
+
+#### server_port
+
+**Påkrævet**
+
+Serverporten.
+
+#### password
+
+**Påkrævet**
+
+Trojan-adgangskoden.
+
+#### network
+
+Aktiveret netværk
+
+En af `tcp` `udp`.
+
+Begge er aktiveret som standard.
+
+#### tls
+
+TLS-konfiguration, se [TLS](/configuration/shared/tls/#outbound).
+
+#### multiplex
+
+Se [Multiplex](/configuration/shared/multiplex/#outbound) for detaljer.
+
+#### transport
+
+V2Ray Transport-konfiguration, se [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### Dial-felter [#dial-fields]
+
+Se [Dial-felter](/configuration/shared/dial/) for detaljer.

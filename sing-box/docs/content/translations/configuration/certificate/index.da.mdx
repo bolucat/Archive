@@ -1,0 +1,63 @@
+---
+title: Certifikat
+---
+
+<Callout type="info" title="Ændringer i sing-box 1.13.0">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+Du kan udelade JSON-arrayens [] når indholdet kun består af ét element
+
+</Callout>
+
+### Felter [#fields]
+
+#### store
+
+Standardlisten over betroede X509-CA-certifikater.
+
+| Type | Beskrivelse |
+|--------------------|----------------------------------------------------------------------------------------------------------------|
+| `system` (standard) | CA-certifikater, som systemet har tillid til |
+| `mozilla` | [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates) med kinesiske CA-certifikater fjernet |
+| `chrome` | [Chrome Root Store](https://g.co/chrome/root-policy) med kinesiske CA-certifikater fjernet |
+| `none` | Tom liste |
+
+#### certificate
+
+Array med certifikatlinjer, der skal have tillid, i PEM-format.
+
+#### certificate_path
+
+<Callout type="info">
+
+Indlæses automatisk igen, hvis filen ændres.
+
+</Callout>
+
+Stier til certifikater, der skal have tillid, i PEM-format.
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+Indlæses automatisk igen, hvis filen ændres.
+
+</Callout>
+
+Sti til mappen, hvor der søges efter certifikater, der skal have tillid, i PEM-format.

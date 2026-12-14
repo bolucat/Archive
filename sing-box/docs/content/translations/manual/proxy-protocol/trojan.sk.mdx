@@ -1,0 +1,201 @@
+---
+title: Trojan
+---
+
+Trojan je najpoužívanejšie TLS proxy vytvorené v Číne. Možno ho používať v rôznych kombináciách.
+
+| Kombinácia protokolu a implementácie | Špecifikácia | Odolnosť voči pasívnej detekcii | Odolnosť voči aktívnemu sondovaniu |
+|---|---|---|---|
+| Originál / trojan-gfw | [trojan-gfw.github.io](https://trojan-gfw.github.io/trojan/protocol) | ✅ | ✅ |
+| Základná implementácia v Go | / | ⚠️ | ✅ |
+| so súkromnými transportmi V2Ray | Bez formálnej definície | ⚠️ | ⚠️ |
+| so zapnutým uTLS | Bez formálnej definície | ❓ | ✅ |
+
+## Generátor hesiel [#password-generator]
+
+<PasswordGenerator />
+
+## Príklad servera [#server-example]
+
+<Tabs items={["S lokálnym certifikátom", "S ACME", "S ACME a Cloudflare API"]}>
+<Tab value="S lokálnym certifikátom">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="S ACME">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="S ACME a Cloudflare API">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Príklad klienta [#client-example]
+
+<Tabs items={["S platným certifikátom", "So samopodpísaným certifikátom", "Ignorovať overenie certifikátu"]}>
+<Tab value="S platným certifikátom">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="So samopodpísaným certifikátom">
+
+<Callout type="info" title="Tip">
+
+Pomocou príkazu `sing-box merge` zlúčite konfiguráciu a certifikát do jedného súboru.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Ignorovať overenie certifikátu">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

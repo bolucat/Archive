@@ -1,0 +1,64 @@
+---
+title: Metadáta klienta AnyTLS
+---
+
+Protokol AnyTLS má konštrukčnú chybu: jeho rámec nastavení vyžaduje, aby klient
+odosielal serveru názov a verziu svojho softvéru, a špecifikácia protokolu
+vyžaduje, aby klienti tieto informácie nemaskovali.
+
+Toto pole neplní v protokole žiadny účel — AnyTLS už má na vyjednávanie kompatibility samostatné pole
+verzie a open-source implementácia servera
+metadáta klienta nepoužíva. Pole však umožňuje poskytovateľom zhromažďovať a sledovať typy klientov a pri
+klientoch špecifických pre platformu potenciálne odvodzovať súkromné informácie, ako je typ a rozsah verzií operačného systému —
+čo sa v protokole proti cenzúre objavovať nemá a používatelia to tam ani neočakávajú. Dostali sme správy, že
+komerční poskytovatelia proxy tieto informácie používajú na identifikáciu a blokovanie
+pripojení z oficiálnej knižnice, ktorú AnyTLS poskytuje na integráciu so sing-box,
+údajne preto, že sa k ich serverom pripájajú zneužívajúci používatelia pomocou
+sing-box alebo klientov využívajúcich tú istú oficiálnu knižnicu. To ukazuje, že
+metadáta klienta sa v praxi zhromažďujú a používajú na diskrimináciu.
+
+Špecifikácia protokolu uvádza, že „ich maskovanie nemá žiadnu hodnotu“.
+Nesúhlasíme: situácia je obdobná ako pri prehliadačoch implementujúcich TLS ECH GREASE —
+bez toho možno klientov chrániacich súkromie rozpoznať podľa odtlačku a zaobchádzať s nimi
+odlišne.
+
+## Stav [#status]
+
+### 2025-02-20
+
+Zlúčili sme
+[pull request pridávajúci tento protokol](https://github.com/SagerNet/sing-box/pull/2615).
+Keďže v implementácii poskytnutej na naše použitie boli metadáta pevne nastavené na `sing-anytls/<library version>`
+a špecifikáciu protokolu ani iné implementácie sme dôkladne nepreverili,
+mylne sme sa domnievali, že
+nejde o súkromné informácie.
+
+### 2025-04-05
+
+Do dokumentu protokolu bola
+[pridaná](https://github.com/anytls/anytls-go/commit/8812aae7ab29dd88bb89067b9ca676e2e7e29171)
+požiadavka, aby implementácie tretích strán vypĺňali skutočný názov a verziu
+softvéru, s tvrdením, že „ich maskovanie nemá žiadnu hodnotu“.
+
+### 2026-07-18
+
+Zistilo sa, že [pull request odoslaný do sing-box](https://github.com/SagerNet/sing-box/pull/4311)
+navyše odosielal názov `sing-box` a skutočnú verziu;
+zmena bola následne vrátená a nikdy nebola vydaná.
+
+### 2026-08-03
+
+Boli vydané sing-box 1.13.16 a 1.14.0-beta.5; metadáta klienta v
+požiadavkách AnyTLS sú teraz predvolene prázdne. Kvôli kompatibilite umožňuje voľba
+odchádzajúceho spojenia [client_metadata](/configuration/outbound/anytls/#client_metadata)
+používateľom nastaviť vlastnú hodnotu.
+
+Keďže open-source implementácia servera tieto informácie nepoužíva
+a nemajú žiadne legitímne využitie, nepovažuje sa to za spätne nekompatibilnú zmenu.
+
+## Odporúčania [#recommendations]
+
+Odporúčame, aby protokol AnyTLS metadáta klienta odstránil alebo ich nahradil
+voľbou, ktorá sa predvolene neodosiela a ktorú si môže používateľ
+prispôsobiť; a aby kroky podnikli aj ostatné implementácie klientov a spoločne tak ukončili
+zber štatistík a diskrimináciu na základe metadát klienta.

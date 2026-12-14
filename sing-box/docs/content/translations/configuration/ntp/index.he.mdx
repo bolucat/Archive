@@ -1,0 +1,52 @@
+---
+title: NTP
+---
+
+שירות לקוח NTP מובנה.
+
+כאשר הוא מופעל, הוא מספק זמן לפרוטוקולים כמו TLS/Shadowsocks/VMess, דבר שימושי בסביבות שבהן
+סנכרון זמן אינו אפשרי.
+
+### מבנה [#structure]
+
+```json
+{
+  "ntp": {
+    "enabled": false,
+    "server": "time.apple.com",
+    "server_port": 123,
+    "interval": "30m",
+    
+    ... // שדות חיוג
+  }
+}
+
+```
+
+### שדות [#fields]
+
+#### enabled
+
+הפעלת שירות NTP.
+
+#### server
+
+**חובה**
+
+כתובת שרת ה-NTP.
+
+#### server_port
+
+הפורט של שרת ה-NTP.
+
+כברירת מחדל נעשה שימוש ב-123.
+
+#### interval
+
+מרווח סנכרון הזמן.
+
+ברירת המחדל היא 30 דקות.
+
+### שדות חיוג [#dial-fields]
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).

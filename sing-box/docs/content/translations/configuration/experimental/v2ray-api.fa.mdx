@@ -1,0 +1,56 @@
+---
+title: V2Ray API
+---
+
+<Callout type="info">
+
+V2Ray API به‌طور پیش‌فرض گنجانده نشده است؛ [نصب](/installation/build-from-source/#build-tags) را ببینید.
+
+</Callout>
+
+### ساختار [#structure]
+
+```json
+{
+  "listen": "127.0.0.1:8080",
+  "stats": {
+    "enabled": true,
+    "inbounds": [
+      "socks-in"
+    ],
+    "outbounds": [
+      "proxy",
+      "direct"
+    ],
+    "users": [
+      "sekai"
+    ]
+  }
+}
+```
+
+### فیلدها [#fields]
+
+#### listen
+
+آدرس شنود API از نوع gRPC. اگر خالی باشد، V2Ray API غیرفعال می‌شود.
+
+#### stats
+
+تنظیمات سرویس آمار ترافیک.
+
+#### stats.enabled
+
+فعال‌سازی سرویس آمار.
+
+#### stats.inbounds
+
+فهرست ورودی‌هایی که ترافیک آن‌ها شمارش می‌شود.
+
+#### stats.outbounds
+
+فهرست خروجی‌هایی که ترافیک آن‌ها شمارش می‌شود.
+
+#### stats.users
+
+فهرست کاربرانی که ترافیک آن‌ها شمارش می‌شود.

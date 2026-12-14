@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="Föråldrat i sing-box 1.11.0">
+
+Äldre special-outbounds är föråldrade och tas bort i sing-box 1.13.0, se [Migrering](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+</Callout>
+
+`dns`-outbound är en intern DNS-server.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+DNS-outbound gör inga utgående anslutningar; alla förfrågningar hanteras internt.
+
+</Callout>
+
+### Fält [#fields]
+
+Inga fält.

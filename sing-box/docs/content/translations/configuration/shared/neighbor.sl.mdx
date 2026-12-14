@@ -1,0 +1,49 @@
+---
+title: Razreševanje sosedov
+---
+
+Ujema naprave v krajevnem omrežju po naslovu MAC in imenu gostitelja s postavkami pravil
+[`source_mac_address`](/configuration/route/rule/#source_mac_address) in
+[`source_hostname`](/configuration/route/rule/#source_hostname).
+
+Razreševanje sosedov je samodejno omogočeno, kadar obstajajo te postavke pravil
+ali kadar [lokalni strežnik DNS](/configuration/dns/server/local/) nastavi
+[neighbor_domain](/configuration/dns/server/local/#neighbor_domain).
+Za vsiljeno omogočenje za beleženje brez pravil uporabite [`route.find_neighbor`](/configuration/route/#find_neighbor).
+
+## Linux
+
+Deluje izvorno. Posebna nastavitev ni potrebna.
+
+Razreševanje imen gostiteljev zahteva datoteke najemov DHCP,
+ki se samodejno zaznajo pri običajnih strežnikih DHCP (dnsmasq, odhcpd, ISC dhcpd, Kea).
+Poti po meri lahko nastavite prek [`route.dhcp_lease_files`](/configuration/route/#dhcp_lease_files).
+
+## Android
+
+<Callout type="info">
+
+Podprto samo v grafičnih odjemalcih.
+
+</Callout>
+
+Zahteva Android 11 ali novejši in dostop ROOT.
+
+Za deljenje povezave VPN morate uporabiti [VPNHotspot](https://github.com/Mygod/VPNHotspot).
+Vgrajene funkcije ROM-a, kot je »Uporabi VPN za povezane naprave«, lahko delijo VPN,
+vendar ne zagotavljajo podatkov o naslovu MAC ali imenu gostitelja.
+
+V nastavitvah aplikacije VPNHotspot nastavite **IP Masquerade Mode** na **None**.
+
+Podprta so samo pravila usmerjanja in pravila DNS. Poti vključevanja/izključevanja TUN niso podprte.
+
+### Vidnost imena gostitelja [#hostname-visibility]
+
+Ime gostitelja je v sing-box vidno samo, če je vidno v aplikaciji VPNHotspot.
+V napravah Apple v nastavitvah Wi-Fi povezanega omrežja spremenite **Zasebni naslov Wi-Fi** iz **Spreminjajoč se** v **Fiksen**.
+Naprave drugih proizvajalcev so vedno vidne.
+
+## macOS
+
+Zahteva samostojno različico (sistemska razširitev za macOS).
+Različica iz trgovine App Store lahko deli VPN kot dostopno točko, vendar ne podpira branja naslova MAC ali imena gostitelja.

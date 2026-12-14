@@ -1,0 +1,66 @@
+---
+title: Trojan
+---
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "network": "tcp",
+  "tls": {},
+  "multiplex": {},
+  "transport": {},
+
+  ... // فیلدهای Dial
+}
+```
+
+### فیلدها [#fields]
+
+#### server
+
+**الزامی**
+
+آدرس سرور.
+
+#### server_port
+
+**الزامی**
+
+پورت سرور.
+
+#### password
+
+**الزامی**
+
+گذرواژهٔ Trojan.
+
+#### network
+
+شبکهٔ فعال
+
+یکی از `tcp` `udp`.
+
+به‌طور پیش‌فرض هر دو فعال‌اند.
+
+#### tls
+
+پیکربندی TLS؛ [TLS](/configuration/shared/tls/#outbound) را ببینید.
+
+#### multiplex
+
+برای جزئیات، [Multiplex](/configuration/shared/multiplex/#outbound) را ببینید.
+
+#### transport
+
+پیکربندی V2Ray Transport؛ [V2Ray Transport](/configuration/shared/v2ray-transport/) را ببینید.
+
+### فیلدهای Dial [#dial-fields]
+
+برای جزئیات، [فیلدهای Dial](/configuration/shared/dial/) را ببینید.

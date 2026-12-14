@@ -1,0 +1,98 @@
+---
+title: OpenConnect
+---
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+### מבנה [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "tag": "",
+
+        "endpoint": "oc-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### שדות [#fields]
+
+#### endpoint
+
+**חובה**
+
+‏tag של [נקודת קצה של OpenConnect](/configuration/endpoint/openconnect/).
+
+שאילתות DNS נשלחות אל ה-resolvers שנדחפו על ידי שרת ה-VPN דרך נקודת הקצה של OpenConnect.
+
+#### accept_default_resolvers
+
+קבלת ה-resolvers הכלליים שנדחפו על ידי שרת ה-VPN עבור שאילתות שאינן תואמות.
+
+כאשר האפשרות מופעלת, ה-resolvers הכלליים משמשים כברירת מחדל רק אם השרת מבקש שכל ה-DNS יעבור דרך המנהרה, או אם הוא אינו מספק כללי split-DNS או סיומות. אחרת, שאילתות שאינן תואמות מחזירות `NXDOMAIN`.
+
+#### accept_search_domain
+
+כאשר האפשרות מופעלת ויש דומייני חיפוש שנדחפו, שאילתות בעלות תווית אחת (לדוגמה, `intranet`) נשלחות שוב עם כל דומיין חיפוש עד שאחת מהן נפתרת.
+
+אם כל הרחבות דומייני החיפוש מחזירות `NXDOMAIN`, השם המקורי הלא מלא מתנהג לפי ההתנהגות הרגילה של ה-resolver המוגדר כברירת מחדל.
+
+### דוגמאות [#examples]
+
+<Tabs items={["DNS מפוצל בלבד", "קבלת שרתי ברירת המחדל שנשלחו מהשרת"]}>
+<Tab value="DNS מפוצל בלבד">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openconnect",
+        "tag": "oc",
+        "endpoint": "oc-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "oc",
+        "action": "route",
+        "server": "oc"
+      }
+    ],
+    "final": "local"
+  }
+}
+```
+
+</Tab>
+<Tab value="קבלת שרתי ברירת המחדל שנשלחו מהשרת">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "endpoint": "oc-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

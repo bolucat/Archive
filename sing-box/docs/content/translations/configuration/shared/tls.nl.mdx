@@ -1,0 +1,857 @@
+---
+title: TLS
+---
+
+<Callout type="info" title="Wijzigingen in sing-box 1.15.0">
+
+- ➕ [certificate_sha256](#certificate_sha256)
+- ➕ [client_certificate_sha256](#client_certificate_sha256)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.14.0">
+
+- ➕ [certificate_provider](#certificate_provider)
+- ➕ [handshake_timeout](#handshake_timeout)
+- ➕ [spoof](#spoof)
+- ➕ [spoof_method](#spoof_method)
+- ➕ [engine](#engine)
+- ⏳ [acme](#acme-fields)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.13.0">
+
+- ➕ [kernel_tx](#kernel_tx)
+- ➕ [kernel_rx](#kernel_rx)
+- ➕ [curve_preferences](#curve_preferences)
+- ➕ [certificate_public_key_sha256](#certificate_public_key_sha256)
+- ➕ [client_certificate](#client_certificate)
+- ➕ [client_certificate_path](#client_certificate_path)
+- ➕ [client_key](#client_key)
+- ➕ [client_key_path](#client_key_path)
+- ➕ [client_authentication](#client_authentication)
+- ➕ [client_certificate_public_key_sha256](#client_certificate_public_key_sha256)
+- ➕ [ech.query_server_name](#query_server_name)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.12.0">
+
+- ➕ [fragment](#fragment)
+- ➕ [fragment_fallback_delay](#fragment_fallback_delay)
+- ➕ [record_fragment](#record_fragment)
+- ⏳ [ech.pq_signature_schemes_enabled](#pq_signature_schemes_enabled)
+- ⏳ [ech.dynamic_record_sizing_disabled](#dynamic_record_sizing_disabled)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.10.0">
+
+- ⚠️ [utls](#utls)
+
+</Callout>
+
+### Inkomend [#inbound]
+
+```json
+{
+  "enabled": true,
+  "server_name": "",
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": [],
+  "certificate_path": "",
+  "client_authentication": "",
+  "client_certificate": [],
+  "client_certificate_path": [],
+  "client_certificate_sha256": [],
+  "client_certificate_public_key_sha256": [],
+  "key": [],
+  "key_path": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "certificate_provider": "",
+
+  // Verouderd
+
+  "acme": {
+    "domain": [],
+    "data_directory": "",
+    "default_server_name": "",
+    "email": "",
+    "provider": "",
+    "disable_http_challenge": false,
+    "disable_tls_alpn_challenge": false,
+    "alternative_http_port": 0,
+    "alternative_tls_port": 0,
+    "external_account": {
+      "key_id": "",
+      "mac_key": ""
+    },
+    "dns01_challenge": {}
+  },
+  "ech": {
+    "enabled": false,
+    "key": [],
+    "key_path": "",
+
+    // Verouderd
+    
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "reality": {
+    "enabled": false,
+    "handshake": {
+      "server": "google.com",
+      "server_port": 443,
+
+      ... // Verbindingsvelden
+    },
+    "private_key": "UuMBgl7MXTPx9inmQp2UC7Jcnwc6XYbwDNebonM-FCc",
+    "short_id": [
+      "0123456789abcdef"
+    ],
+    "max_time_difference": "1m"
+  }
+}
+```
+
+### Uitgaand [#outbound]
+
+```json
+{
+  "enabled": true,
+  "engine": "",
+  "disable_sni": false,
+  "server_name": "",
+  "insecure": false,
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": "",
+  "certificate_path": "",
+  "certificate_sha256": [],
+  "certificate_public_key_sha256": [],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "fragment": false,
+  "fragment_fallback_delay": "",
+  "record_fragment": false,
+  "spoof": "",
+  "spoof_method": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "ech": {
+    "enabled": false,
+    "config": [],
+    "config_path": "",
+    "query_server_name": "",
+
+    // Verouderd
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "utls": {
+    "enabled": false,
+    "fingerprint": ""
+  },
+  "reality": {
+    "enabled": false,
+    "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
+    "short_id": "0123456789abcdef"
+  }
+}
+```
+
+Waarden voor de TLS-versie:
+
+* `1.0`
+* `1.1`
+* `1.2`
+* `1.3`
+
+Waarden voor de cipher suites:
+
+* `TLS_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_AES_128_GCM_SHA256`
+* `TLS_AES_256_GCM_SHA384`
+* `TLS_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`
+
+<Callout type="info">
+
+Je kunt de haken [] van de JSON-array weglaten als de inhoud uit één item bestaat
+
+</Callout>
+
+### Velden [#fields]
+
+#### enabled
+
+Schakel TLS in.
+
+#### engine
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+**Alleen client**
+
+De te gebruiken TLS-engine.
+
+Waarden:
+
+* `go` (standaard)
+* `apple`
+* `windows`
+
+Ondersteunde velden:
+
+* `server_name`
+* `insecure`
+* `alpn`
+* `min_version`
+* `max_version`
+* `certificate` / `certificate_path`
+* `certificate_sha256`
+* `certificate_public_key_sha256`
+* `handshake_timeout`
+
+Niet-ondersteunde velden:
+
+* `disable_sni`
+* `cipher_suites`
+* `curve_preferences`
+* `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
+* `fragment` / `record_fragment`
+* `kernel_tx` / `kernel_rx`
+* `ech`
+* `utls`
+* `reality`
+
+<Callout type="info">
+
+`windows` gebruikt Schannel via SSPI. Alleen beschikbaar op Windows build 17763 of later (Windows 10 versie 1809, Windows Server 2019 of nieuwer).
+
+</Callout>
+
+<Callout type="info">
+
+Over TLS 1.3 wordt alleen onderhandeld op Windows 11 of Windows Server 2022 en nieuwer.
+
+</Callout>
+
+Het standaardversiebereik is TLS 1.2 tot TLS 1.3, net als bij de `go`-engine.
+
+#### disable_sni
+
+**Alleen client**
+
+Verstuur de servernaam niet in de ClientHello.
+
+#### server_name
+
+Wordt gebruikt om de hostnaam in de ontvangen certificaten te controleren, tenzij insecure is opgegeven.
+
+Wordt ook in de handshake van de client opgenomen ter ondersteuning van virtual hosting, tenzij het een IP-adres is.
+
+#### insecure
+
+**Alleen client**
+
+Accepteer elk servercertificaat.
+
+#### alpn
+
+Lijst met ondersteunde protocollen op applicatieniveau, in volgorde van voorkeur.
+
+Als beide peers ALPN ondersteunen, is het geselecteerde protocol een van deze lijst. De verbinding mislukt als er
+geen protocol is dat beide ondersteunen.
+
+Zie [Application-Layer Protocol Negotiation](https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation).
+
+#### min_version
+
+De minimaal aanvaardbare TLS-versie.
+
+Standaard wordt TLS 1.2 gebruikt.
+
+#### max_version
+
+De maximaal aanvaardbare TLS-versie.
+
+Standaard is de maximale versie momenteel TLS 1.3.
+
+#### cipher_suites
+
+Lijst met ingeschakelde cipher suites voor TLS 1.0–1.2. De volgorde van de lijst wordt genegeerd.
+Cipher suites van TLS 1.3 zijn niet configureerbaar.
+
+Als dit leeg is, wordt een veilige standaardlijst gebruikt. De standaard-cipher-suites kunnen in de loop van de tijd veranderen.
+
+#### curve_preferences
+
+Verzameling ondersteunde mechanismen voor sleuteluitwisseling. De volgorde van de lijst wordt genegeerd en de mechanismen worden
+uit deze lijst gekozen volgens een interne voorkeursvolgorde van Golang.
+
+Beschikbare waarden, tevens de standaardlijst:
+
+* `P256`
+* `P384`
+* `P521`
+* `X25519`
+* `X25519MLKEM768`
+
+#### certificate
+
+Array met regels van de certificaatketen van de server, in PEM-indeling.
+
+#### certificate_path
+
+<Callout type="info">
+
+Wordt automatisch opnieuw geladen als het bestand wordt gewijzigd.
+
+</Callout>
+
+Het pad naar de certificaatketen van de server, in PEM-indeling.
+
+#### certificate_sha256
+
+<Callout type="info" title="Sinds sing-box 1.15.0" />
+
+**Alleen client**
+
+Lijst met SHA-256-hashes van servercertificaten, in base64-indeling.
+
+De hash wordt berekend over het volledige DER-gecodeerde certificaat. Gebruik `certificate_public_key_sha256` om alleen de publieke sleutel vast te pinnen.
+
+Gebruik de volgende opdrachten om de SHA-256-hash van een certificaat te genereren:
+
+```bash
+# Voor een certificaatbestand
+openssl x509 -in certificate.pem -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Voor een certificaat van een externe server
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### certificate_public_key_sha256
+
+**Alleen client**
+
+Lijst met SHA-256-hashes van de publieke sleutels van servercertificaten, in base64-indeling.
+
+Gebruik de volgende opdrachten om de SHA-256-hash van de publieke sleutel van een certificaat te genereren:
+
+```bash
+# Voor een certificaatbestand
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Voor een certificaat van een externe server
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### client_certificate
+
+**Alleen client**
+
+Array met regels van de certificaatketen van de client, in PEM-indeling.
+
+#### client_certificate_path
+
+**Alleen client**
+
+Het pad naar de certificaatketen van de client, in PEM-indeling.
+
+#### client_key
+
+**Alleen client**
+
+Array met regels van de privésleutel van de client, in PEM-indeling.
+
+#### client_key_path
+
+**Alleen client**
+
+Het pad naar de privésleutel van de client, in PEM-indeling.
+
+#### key
+
+**Alleen server**
+
+Array met regels van de privésleutel van de server, in PEM-indeling.
+
+#### key_path
+
+**Alleen server**
+
+<Callout type="info">
+
+Wordt automatisch opnieuw geladen als het bestand wordt gewijzigd.
+
+</Callout>
+
+Het pad naar de privésleutel van de server, in PEM-indeling.
+
+#### client_authentication
+
+**Alleen server**
+
+Het type clientverificatie dat wordt gebruikt.
+
+Beschikbare waarden:
+
+* `no` (standaard)
+* `request`
+* `require-any`
+* `verify-if-given`
+* `require-and-verify`
+
+Als deze optie is ingesteld op `verify-if-given` of `require-and-verify`, is een van `client_certificate`, `client_certificate_path`,
+`client_certificate_sha256` of `client_certificate_public_key_sha256` vereist.
+
+#### client_certificate
+
+**Alleen server**
+
+Array met regels van de certificaatketen van de client, in PEM-indeling.
+
+#### client_certificate_path
+
+**Alleen server**
+
+<Callout type="info">
+
+Wordt automatisch opnieuw geladen als het bestand wordt gewijzigd.
+
+</Callout>
+
+Lijst met paden naar certificaatketens van clients, in PEM-indeling.
+
+#### client_certificate_sha256
+
+<Callout type="info" title="Sinds sing-box 1.15.0" />
+
+**Alleen server**
+
+Lijst met SHA-256-hashes van clientcertificaten, in base64-indeling.
+
+De hash wordt berekend over het volledige DER-gecodeerde certificaat, zie [certificate_sha256](#certificate_sha256).
+
+#### client_certificate_public_key_sha256
+
+**Alleen server**
+
+Lijst met SHA-256-hashes van de publieke sleutels van clientcertificaten, in base64-indeling.
+
+Gebruik de volgende opdrachten om de SHA-256-hash van de publieke sleutel van een certificaat te genereren:
+
+```bash
+# Voor een certificaatbestand
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Voor een certificaat van een externe server
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### kernel_tx
+
+<Callout type="info">
+
+Alleen ondersteund op Linux 5.1+. Gebruik indien mogelijk een nieuwere kernel.
+
+</Callout>
+
+<Callout type="info">
+
+Alleen TLS 1.3 wordt ondersteund.
+
+</Callout>
+
+<Callout type="warn">
+
+kTLS TX kan de prestaties alleen verbeteren als `splice(2)` beschikbaar is (beide kanten moeten TCP of TLS zijn zonder extra protocollen na de handshake). Anders verslechtert het de prestaties zeker.
+
+</Callout>
+
+Schakel ondersteuning voor TLS-verzending in de kernel in.
+
+#### kernel_rx
+
+<Callout type="info">
+
+Alleen ondersteund op Linux 5.1+. Gebruik indien mogelijk een nieuwere kernel.
+
+</Callout>
+
+<Callout type="info">
+
+Alleen TLS 1.3 wordt ondersteund.
+
+</Callout>
+
+<Callout type="error">
+
+kTLS RX verslechtert de prestaties zeker, ook als `splice(2)` wordt gebruikt. Inschakelen wordt daarom afgeraden.
+
+</Callout>
+
+Schakel ondersteuning voor TLS-ontvangst in de kernel in.
+
+#### handshake_timeout
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Time-out van de TLS-handshake, in de Duration-indeling van golang.
+
+Standaard wordt `15s` gebruikt.
+
+#### certificate_provider
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+**Alleen server**
+
+Een tekenreeks of een object.
+
+Als het een tekenreeks is: de tag van een gedeelde [certificaatprovider](/configuration/shared/certificate-provider/).
+
+Als het een object is: een inline certificaatprovider. Zie [Certificaatprovider](/configuration/shared/certificate-provider/) voor de beschikbare typen en velden.
+
+## Aangepaste TLS-ondersteuning [#custom-tls-support]
+
+<Callout type="info" title="QUIC-ondersteuning">
+
+In QUIC wordt alleen ECH ondersteund.
+
+</Callout>
+
+#### utls
+
+**Alleen client**
+
+<Callout type="error" title="Afgeraden">
+
+Onderzoekers hebben herhaaldelijk kwetsbaarheden voor fingerprinting in uTLS ontdekt.
+
+uTLS is een Go-bibliotheek die TLS-vingerafdrukken van browsers probeert na te bootsen door
+de structuur van de ClientHello te kopiëren. Browsers gebruiken echter compleet andere TLS-stacks
+(Chrome gebruikt BoringSSL, Firefox gebruikt NSS) met eigen implementatiegedrag
+dat niet kan worden nagebootst door alleen de handshake-indeling te kopiëren, waardoor detectie mogelijk is.
+Bovendien wordt de bibliotheek niet actief onderhouden en is de codekwaliteit slecht,
+waardoor deze ongeschikt is voor het omzeilen van censuur.
+
+Gebruik voor bescherming tegen TLS-fingerprinting in plaats daarvan [NaiveProxy](/configuration/inbound/naive/).
+
+</Callout>
+
+uTLS is een fork van "crypto/tls" die bescherming biedt tegen fingerprinting van de ClientHello.
+
+Beschikbare waarden voor de vingerafdruk:
+
+<Callout type="warn" title="Verwijderd sinds sing-box 1.10.0">
+
+Sommige verouderde chrome-vingerafdrukken zijn verwijderd en vallen terug op chrome:
+
+- ❌ chrome_psk
+- ❌ chrome_psk_shuffle
+- ❌ chrome_padding_psk_shuffle
+- ❌ chrome_pq
+- ❌ chrome_pq_psk
+
+</Callout>
+
+* chrome
+* firefox
+* edge
+* safari
+* 360
+* qq
+* ios
+* android
+* random
+* randomized
+
+Als dit leeg is, wordt de vingerafdruk van Chrome gebruikt.
+
+### ECH-velden [#ech-fields]
+
+ECH (Encrypted Client Hello) is een TLS-extensie waarmee een client het eerste deel van zijn ClientHello-bericht
+kan versleutelen.
+
+De ECH-sleutel en -configuratie kunnen worden gegenereerd met `sing-box generate ech-keypair`.
+
+#### pq_signature_schemes_enabled
+
+<Callout type="error" title="Verouderd in sing-box 1.12.0">
+
+`pq_signature_schemes_enabled` is verouderd in sing-box 1.12.0 en verwijderd in sing-box 1.13.0.
+
+</Callout>
+
+Schakel ondersteuning in voor post-kwantum-handtekeningschema’s van peercertificaten.
+
+#### dynamic_record_sizing_disabled
+
+<Callout type="error" title="Verouderd in sing-box 1.12.0">
+
+`dynamic_record_sizing_disabled` is verouderd in sing-box 1.12.0 en verwijderd in sing-box 1.13.0.
+
+</Callout>
+
+Schakelt het adaptief aanpassen van de grootte van TLS-records uit.
+
+Bij true wordt altijd de grootst mogelijke TLS-recordgrootte gebruikt.  
+Bij false kan de grootte van TLS-records worden aangepast om de latentie te verbeteren.
+
+#### key
+
+**Alleen server**
+
+Array met regels van de ECH-sleutel, in PEM-indeling.
+
+#### key_path
+
+**Alleen server**
+
+<Callout type="info">
+
+Wordt automatisch opnieuw geladen als het bestand wordt gewijzigd.
+
+</Callout>
+
+Het pad naar de ECH-sleutel, in PEM-indeling.
+
+#### config
+
+**Alleen client**
+
+Array met regels van de ECH-configuratie, in PEM-indeling.
+
+Als dit leeg is, wordt geprobeerd deze via DNS te laden.
+
+#### config_path
+
+**Alleen client**
+
+Het pad naar de ECH-configuratie, in PEM-indeling.
+
+Als dit leeg is, wordt geprobeerd deze via DNS te laden.
+
+#### query_server_name
+
+**Alleen client**
+
+Overschrijft de domeinnaam die voor query’s naar ECH-HTTPS-records wordt gebruikt.
+
+Als dit leeg is, wordt `server_name` voor de query’s gebruikt.
+
+#### fragment
+
+**Alleen client**
+
+Fragmenteer TLS-handshakes om firewalls te omzeilen.
+
+Deze functie is bedoeld om eenvoudige firewalls te omzeilen die werken op basis van **het matchen van pakketten in platte tekst**,
+en mag niet worden gebruikt om echte censuur te omzeilen.
+
+Vanwege de slechte prestaties kun je beter eerst `record_fragment` proberen en dit alleen toepassen op servernamen waarvan bekend is dat ze worden geblokkeerd.
+
+Op Linux, Apple-platforms en Windows (beheerdersrechten vereist)
+kan de wachttijd automatisch worden bepaald. Anders wordt teruggevallen op
+een vaste wachttijd die is opgegeven via `fragment_fallback_delay`.
+
+Daarnaast wordt ook teruggevallen op een vaste wachttijd als de werkelijke wachttijd minder dan 20 ms is,
+omdat het doel dan als lokaal of achter een transparante proxy wordt beschouwd.
+
+#### fragment_fallback_delay
+
+**Alleen client**
+
+De terugvalwaarde die wordt gebruikt als TLS-segmentatie de wachttijd niet automatisch kan bepalen.
+
+Standaard wordt `500ms` gebruikt.
+
+#### record_fragment
+
+**Alleen client**
+
+Fragmenteer de TLS-handshake in meerdere TLS-records om firewalls te omzeilen.
+
+#### spoof
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+**Alleen client**
+
+<Callout type="info">
+
+Alleen ondersteund op Linux, macOS en Windows, en vereist verhoogde rechten.
+
+</Callout>
+
+Injecteer vóór de echte ClientHello een vervalste TLS-ClientHello met een SNI op de toestaanlijst,
+om SNI-filterende middleboxes te misleiden die specifieke hostnamen toestaan.
+
+Vereist `CAP_NET_RAW` en `CAP_NET_ADMIN` op Linux, root op macOS en
+beheerdersrechten op Windows. Windows op ARM64 wordt niet ondersteund.
+
+#### spoof_method
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+**Alleen client**
+
+Hoe het vervalste segment door de echte server wordt geweigerd.
+
+| Waarde                       | Gedrag                                                                                                       |
+|------------------------------|--------------------------------------------------------------------------------------------------------------|
+| `wrong-sequence` (standaard) | Het TCP-volgnummer van het vervalste segment ligt vóór het ontvangstvenster van de server.                   |
+| `wrong-checksum`             | De TCP-checksum van het vervalste segment is opzettelijk ongeldig.                                           |
+| `wrong-ack`                  | Het TCP-bevestigingsnummer van het vervalste segment ligt vóór het verzendvenster van de server.             |
+| `wrong-md5`                  | Het vervalste segment bevat een TCP-MD5-handtekeningoptie.                                                   |
+| `wrong-timestamp`            | Het vervalste segment bevat een antedateerde TCP-tijdstempel. Alleen Linux/Windows; niet ondersteund op macOS. |
+
+### ACME-velden [#acme-fields]
+
+<Callout type="error" title="Verouderd in sing-box 1.14.0">
+
+Inline ACME-opties zijn verouderd in sing-box 1.14.0 en worden verwijderd in sing-box 1.16.0, zie [Migratie](/migration/#migrate-inline-acme-to-certificate-provider).
+
+</Callout>
+
+#### domain
+
+Lijst met domeinen.
+
+Als dit leeg is, wordt ACME uitgeschakeld.
+
+#### data_directory
+
+De map waarin ACME-gegevens worden opgeslagen.
+
+Als dit leeg is, wordt `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic` gebruikt.
+
+#### default_server_name
+
+Servernaam die bij het kiezen van een certificaat wordt gebruikt als het ServerName-veld van de ClientHello leeg is.
+
+#### email
+
+Het e-mailadres waarmee een account op de ACME-server wordt aangemaakt of een bestaand account wordt geselecteerd.
+
+#### provider
+
+De te gebruiken ACME-CA-provider.
+
+| Waarde                  | Provider      |
+|-------------------------|---------------|
+| `letsencrypt` (standaard) | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | Aangepast     |
+
+#### disable_http_challenge
+
+Schakel alle HTTP-challenges uit.
+
+#### disable_tls_alpn_challenge
+
+Schakel alle TLS-ALPN-challenges uit.
+
+#### alternative_http_port
+
+De alternatieve poort voor de ACME-HTTP-challenge. Als deze niet leeg is, wordt deze poort in plaats van 80 gebruikt om een
+listener voor de HTTP-challenge te starten.
+
+#### alternative_tls_port
+
+De alternatieve poort voor de ACME-TLS-ALPN-challenge. Het systeem moet 443 naar deze poort doorsturen om de challenge
+te laten slagen.
+
+#### external_account
+
+EAB (External Account Binding) bevat de informatie die nodig is om een ACME-account te koppelen aan een ander account dat
+bij de CA bekend is.
+
+External Account Bindings worden gebruikt om een ACME-account te koppelen aan een bestaand account in een niet-ACME-systeem, zoals
+een klantendatabase van de CA.
+
+Om ACME-accountkoppeling in te schakelen, moet de CA die de ACME-server beheert de ACME-client een MAC-sleutel en een
+sleutel-ID verstrekken via een mechanisme buiten ACME. §7.3.4
+
+#### external_account.key_id
+
+De sleutel-ID.
+
+#### external_account.mac_key
+
+De MAC-sleutel.
+
+#### dns01_challenge
+
+Veld voor de ACME-DNS01-challenge. Indien geconfigureerd, worden andere challengemethoden uitgeschakeld.
+
+Zie [Velden voor de DNS01-challenge](/configuration/shared/dns01_challenge/) voor meer informatie.
+
+### Reality-velden [#reality-fields]
+
+#### handshake
+
+**Alleen server**
+
+**Vereist**
+
+Adres van de handshakeserver en [Verbindingsvelden](/configuration/shared/dial/).
+
+#### private_key
+
+**Alleen server**
+
+**Vereist**
+
+Privésleutel, gegenereerd met `sing-box generate reality-keypair`.
+
+#### public_key
+
+**Alleen client**
+
+**Vereist**
+
+Publieke sleutel, gegenereerd met `sing-box generate reality-keypair`.
+
+#### short_id
+
+**Vereist**
+
+Een hexadecimale tekenreeks van nul tot acht tekens.
+
+#### max_time_difference
+
+**Alleen server**
+
+Het maximale tijdsverschil tussen de server en de client.
+
+Als dit leeg is, wordt de controle uitgeschakeld.

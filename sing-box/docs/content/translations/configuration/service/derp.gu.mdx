@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+DERP સેવા એ [derper](https://pkg.go.dev/tailscale.com/cmd/derper) જેવો Tailscale DERP સર્વર છે.
+
+### માળખું [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // લિસન ફીલ્ડ
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### લિસન ફીલ્ડ [#listen-fields]
+
+વિગતો માટે [લિસન ફીલ્ડ](/configuration/shared/listen/) જુઓ.
+
+### ફીલ્ડ [#fields]
+
+#### tls
+
+TLS કન્ફિગરેશન, [TLS](/configuration/shared/tls/#inbound) જુઓ.
+
+#### config_path
+
+**આવશ્યક**
+
+Derper કન્ફિગરેશન ફાઇલ પાથ.
+
+ઉદાહરણ : `derper.key`
+
+#### verify_client_endpoint
+
+ક્લાયન્ટ ચકાસવા માટે Tailscale એન્ડપોઇન્ટ ટૅગ.
+
+#### verify_client_url
+
+ક્લાયન્ટ ચકાસવા માટે URL.
+
+ઑબ્જેક્ટ ફૉર્મેટ :
+
+```json
+{
+  "url": "",
+
+  ... // HTTP ક્લાયન્ટ ફીલ્ડ
+}
+```
+
+Array મૂલ્યને સ્ટ્રિંગ `__URL__` સેટ કરવું નીચેના કન્ફિગરેશન સમાન છે :
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="sing-box 1.15.0 થી" />
+
+ક્લાયન્ટ ચકાસવા માટે Tailcat ઇનબાઉન્ડ ટૅગ.
+
+#### verify_client_key
+
+<Callout type="info" title="sing-box 1.15.0 થી" />
+
+ક્લાયન્ટ ચકાસવા માટે Tailcat પબ્લિક કી.
+
+#### home
+
+રૂટ પાથ પર શું સર્વ કરવું. તેને ખાલી છોડી શકાય છે (ડિફૉલ્ટ હોમપેજ માટે ડિફૉલ્ટ), ખાલી પૃષ્ઠ માટે `blank`, અથવા રીડાયરેક્ટ કરવા માટે URL
+
+#### mesh_with
+
+અન્ય DERP સર્વર સાથે મેશ કરો.
+
+ઑબ્જેક્ટ ફૉર્મેટ :
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // ડાયલ ફીલ્ડ
+}
+```
+
+ઑબ્જેક્ટ ફીલ્ડ :
+
+- `server`: **આવશ્યક** DERP સર્વર ઍડ્રેસ.
+- `server_port`: **આવશ્યક** DERP સર્વર પોર્ટ.
+- `host`: કસ્ટમ DERP હોસ્ટનેમ.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `ડાયલ ફીલ્ડ`: [ડાયલ ફીલ્ડ](/configuration/shared/dial/)
+
+#### mesh_psk
+
+DERP મેશ માટે પ્રી-શેર્ડ કી.
+
+#### mesh_psk_file
+
+DERP મેશ માટે પ્રી-શેર્ડ કી ફાઇલ.
+
+#### stun
+
+STUN સર્વર લિસન વિકલ્પો.
+
+ઑબ્જેક્ટ ફૉર્મેટ :
+
+```json
+{
+  "enabled": true,
+  
+  ... // લિસન ફીલ્ડ
+}
+```
+
+ઑબ્જેક્ટ ફીલ્ડ :
+
+- `enabled`: **આવશ્યક** STUN સર્વર સક્ષમ કરો.
+- `listen`: **આવશ્યક** STUN સર્વર લિસન ઍડ્રેસ, ડિફૉલ્ટ `::`.
+- `listen_port`: **આવશ્યક** STUN સર્વર લિસન પોર્ટ, ડિફૉલ્ટ `3478`.
+- `અન્ય લિસન ફીલ્ડ`: [લિસન ફીલ્ડ](/configuration/shared/listen/)
+
+`stun` મૂલ્યને સંખ્યા `__PORT__` સેટ કરવું નીચેના કન્ફિગરેશન સમાન છે :
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

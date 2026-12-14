@@ -1,0 +1,100 @@
+---
+title: Shadowsocks
+---
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "shadowsocks",
+  "tag": "ss-in",
+
+  ... // حقول الاستماع
+
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "managed": false,
+  "multiplex": {}
+}
+```
+
+### هيكل متعدد المستخدمين [#multi-user-structure]
+
+```json
+{
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "users": [
+    {
+      "name": "sekai",
+      "password": "PCD2Z4o12bKUoFa3cC97Hw=="
+    }
+  ],
+  "multiplex": {}
+}
+```
+
+### هيكل Relay [#relay-structure]
+
+```json
+{
+  "type": "shadowsocks",
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "destinations": [
+    {
+      "name": "test",
+      "server": "example.com",
+      "server_port": 8080,
+      "password": "PCD2Z4o12bKUoFa3cC97Hw=="
+    }
+  ],
+  "multiplex": {}
+}
+```
+
+### حقول الاستماع [#listen-fields]
+
+راجع [حقول الاستماع](/configuration/shared/listen/) للتفاصيل.
+
+### الحقول [#fields]
+
+#### network
+
+شبكة الاستماع، أحد `tcp` `udp`.
+
+كلاهما إذا كان فارغًا.
+
+#### method
+
+**مطلوب**
+
+| الطريقة                       | طول المفتاح |
+|-------------------------------|------------|
+| 2022-blake3-aes-128-gcm       | 16         |
+| 2022-blake3-aes-256-gcm       | 32         |
+| 2022-blake3-chacha20-poly1305 | 32         |
+| none                          | /          |
+| aes-128-gcm                   | /          |
+| aes-192-gcm                   | /          |
+| aes-256-gcm                   | /          |
+| chacha20-ietf-poly1305        | /          |
+| xchacha20-ietf-poly1305       | /          |
+
+#### password
+
+**مطلوب**
+
+| الطريقة       | تنسيق كلمة المرور                              |
+|---------------|------------------------------------------------|
+| none          | /                                              |
+| طرق 2022      | `sing-box generate rand --base64 <طول المفتاح>` |
+| طرق أخرى      | أي سلسلة نصية                                  |
+
+#### managed
+
+القيمة الافتراضية `false`. فعّل هذا عندما يُدار الوارد بواسطة [SSM API](/configuration/service/ssm-api/) للمستخدمين الديناميكيين.
+
+#### multiplex
+
+راجع [Multiplex](/configuration/shared/multiplex/#inbound) للتفاصيل.

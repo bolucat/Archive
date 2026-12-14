@@ -1,0 +1,219 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2 je jednostavan protokol kineskog podrijetla temeljen na protokolu QUIC.
+Njegova je glavna prednost Brutal, algoritam kontrole zagušenja koji
+pokušava postići korisnički definiranu propusnost unatoč gubitku paketa.
+
+<Callout type="warn">
+
+Iako GFW rijetko blokira proxyje temeljene na UDP-u, takvi protokoli zapravo imaju znatno očitije značajke od proxyja temeljenih na TCP-u.
+
+</Callout>
+
+| Specifikacija                                                             | Otpornost na pasivno otkrivanje | Otpornost na aktivno sondiranje |
+|---------------------------------------------------------------------------|---------------------------------|---------------------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️          | ✅      |
+
+## Generator lozinki [#password-generator]
+
+<PasswordGenerator />
+
+## Razlika u odnosu na službeni Hysteria [#difference-from-official-hysteria]
+
+Službeni program podržava metodu autentifikacije pod nazivom **userpass**,
+koja u osnovi koristi kombinaciju `<username>:<password>` kao stvarnu lozinku,
+dok sing-box ne nudi taj zamjenski naziv.
+Za korištenje programa sing-box sa službenim programom trebate unijeti tu kombinaciju kao stvarnu lozinku.
+
+## Primjer poslužitelja [#server-example]
+
+<Callout type="info">
+
+Zamijenite vrijednosti `up_mbps` i `down_mbps` stvarnom propusnošću svojeg poslužitelja.
+
+</Callout>
+
+<Tabs items={["S lokalnim certifikatom", "S ACME-om", "S ACME-om i Cloudflare API-jem"]}>
+<Tab value="S lokalnim certifikatom">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="S ACME-om">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="S ACME-om i Cloudflare API-jem">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Primjer klijenta [#client-example]
+
+<Callout type="info">
+
+Zamijenite vrijednosti `up_mbps` i `down_mbps` stvarnom propusnošću svojeg klijenta.
+
+</Callout>
+
+<Tabs items={["S valjanim certifikatom", "Sa samopotpisanim certifikatom", "Zanemari provjeru certifikata"]}>
+<Tab value="S valjanim certifikatom">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Sa samopotpisanim certifikatom">
+
+<Callout type="info" title="Savjet">
+
+Upotrijebite naredbu `sing-box merge` za spajanje konfiguracije i certifikata u jednu datoteku.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Zanemari provjeru certifikata">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

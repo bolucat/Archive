@@ -1,0 +1,60 @@
+---
+title: VMess
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-in",
+
+  ... // Field Listen
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "alterId": 0
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Field Listen [#listen-fields]
+
+Lihat [Field Listen](/configuration/shared/listen/) untuk detailnya.
+
+### Field [#fields]
+
+#### users
+
+**Wajib**
+
+Pengguna VMess.
+
+| Alter ID | Deskripsi                     |
+|----------|-------------------------------|
+| 0        | Menonaktifkan protokol lama   |
+| > 0      | Mengaktifkan protokol lama    |
+
+<Callout type="warn">
+
+Dukungan protokol lama (Autentikasi MD5 VMess) disediakan hanya untuk tujuan kompatibilitas; penggunaan `alterId > 1` tidak disarankan.
+
+</Callout>
+
+#### tls
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Lihat [Multiplex](/configuration/shared/multiplex/#inbound) untuk detailnya.
+
+#### transport
+
+Konfigurasi V2Ray Transport, lihat [V2Ray Transport](/configuration/shared/v2ray-transport/).

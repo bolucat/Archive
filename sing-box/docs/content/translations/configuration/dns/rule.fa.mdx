@@ -1,0 +1,841 @@
+---
+title: قانون DNS
+---
+
+<Callout type="info" title="تغییرات در sing-box 1.15.0">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.14.0">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [preferred_by](#preferred_by)
+- ➕ [match_response](#match_response)
+- ⏳ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [response_rcode](#response_rcode)
+- ➕ [response_answer](#response_answer)
+- ➕ [response_ns](#response_ns)
+- ➕ [response_extra](#response_extra)
+- ➕ [package_name_regex](#package_name_regex)
+- ➕ [query_client_subnet](#query_client_subnet)
+- ➕ [query_dnssec](#query_dnssec)
+- ⚠️ [ip_version](#ip_version)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.13.0">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.12.0">
+
+- ➕ [ip_accept_any](#ip_accept_any)
+- ⏳ [outbound](#outbound)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.11.0">
+
+- ➕ [action](#action)
+- ⚠️ [server](#server)
+- ⚠️ [disable_cache](#disable_cache)
+- ⚠️ [rewrite_ttl](#rewrite_ttl)
+- ⚠️ [client_subnet](#client_subnet)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.10.0">
+
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.9.0">
+
+- ➕ [geoip](#geoip)
+- ➕ [ip_cidr](#ip_cidr)
+- ➕ [ip_is_private](#ip_is_private)
+- ➕ [client_subnet](#client_subnet)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### ساختار [#structure]
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "query_type": [
+          "A",
+          "HTTPS",
+          32768
+        ],
+        "query_client_subnet": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "query_dnssec": false,
+        "network": "tcp",
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "preferred_by": [
+          "local",
+          "ts-dns"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        "rule_set_ip_cidr_match_source": false,
+        "match_response": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "ip_accept_any": false,
+        "response_rcode": "",
+        "response_answer": [],
+        "response_ns": [],
+        "response_extra": [],
+        "invert": false,
+        "outbound": [
+          "direct"
+        ],
+        "action": "route",
+        "server": "local",
+
+        // منسوخ‌شده
+
+        "rule_set_ip_cidr_accept_empty": false,
+        "rule_set_ipcidr_match_source": false,
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ]
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "action": "route",
+        "server": "local"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+وقتی محتوا فقط یک آیتم است، می‌توانید نشانهٔ آرایهٔ JSON یعنی [] را حذف کنید
+
+</Callout>
+
+### فیلدهای پیش‌فرض [#default-fields]
+
+<Callout type="info">
+
+قانون پیش‌فرض از منطق تطبیق زیر استفاده می‌کند:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `ip_cidr` || `ip_is_private` || `ip_accept_any`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`سایر فیلدها`
+
+وقتی یک rule-set فقط شامل یک قانون پیش‌فرض بدون `invert` باشد، فیلدهای آن طبق منطق بالا با قانون بیرونی ادغام‌شده در نظر گرفته می‌شوند؛ در غیر این صورت، به‌عنوان یک `other field` تطبیق داده می‌شود؛ rule-setهای مختلف همیشه معنای OR را حفظ می‌کنند.
+
+</Callout>
+
+#### inbound
+
+tagهای [ورودی](/configuration/inbound/).
+
+#### ip_version
+
+<Callout type="info" title="تغییرات در sing-box 1.14.0">
+
+این فیلد اکنون همچنین زمانی اعمال می‌شود که یک قانون DNS از یک تفکیک دامنهٔ داخلی
+تطبیق داده شود که سرور DNS مشخصی را هدف نمی‌گیرد، مانند کنش قانون مسیریابی
+[`resolve`](/configuration/route/rule_action/#resolve) بدون تنظیم
+`server`. ببینید:
+[مهاجرت](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+تنظیم این فیلد باعث می‌شود قانون DNS در همان پیکربندی DNS
+با فیلدهای فیلتر نشانی قدیمی در قوانین DNS، گزینهٔ قدیمی
+`strategy` در کنش قانون DNS و آیتم قدیمی
+`rule_set_ip_cidr_accept_empty` در قانون DNS ناسازگار شود. برای ترکیب با
+فیلترینگ مبتنی بر نشانی، از کنش [`evaluate`](/configuration/dns/rule_action/#evaluate)
+و [`match_response`](#match_response) استفاده کنید.
+
+</Callout>
+
+4 (پرس‌وجوی DNS از نوع A) یا 6 (پرس‌وجوی DNS از نوع AAAA).
+
+اگر خالی باشد، محدودیتی ندارد.
+
+#### query_type
+
+<Callout type="info" title="تغییرات در sing-box 1.14.0">
+
+این فیلد اکنون همچنین زمانی اعمال می‌شود که یک قانون DNS از یک تفکیک دامنهٔ داخلی
+تطبیق داده شود که سرور DNS مشخصی را هدف نمی‌گیرد، مانند کنش قانون مسیریابی
+[`resolve`](/configuration/route/rule_action/#resolve) بدون تنظیم
+`server`. ببینید:
+[مهاجرت](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+تنظیم این فیلد باعث می‌شود قانون DNS در همان پیکربندی DNS
+با فیلدهای فیلتر نشانی قدیمی در قوانین DNS، گزینهٔ قدیمی
+`strategy` در کنش قانون DNS و آیتم قدیمی
+`rule_set_ip_cidr_accept_empty` در قانون DNS ناسازگار شود. برای ترکیب با
+فیلترینگ مبتنی بر نشانی، از کنش [`evaluate`](/configuration/dns/rule_action/#evaluate)
+و [`match_response`](#match_response) استفاده کنید.
+
+</Callout>
+
+نوع پرس‌وجوی DNS. مقادیر می‌توانند عدد صحیح یا رشتهٔ نام نوع باشند.
+
+#### query_client_subnet
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+تطبیق رکورد اضافی OPT از نوع `edns0-subnet` ‏(EDNS Client Subnet) در پرس‌وجو.
+
+یک پیشوند فهرست‌شده زمانی تطبیق دارد که از زیرشبکهٔ کلاینت دریافت‌شده خاص‌تر نباشد و نشانی آن را در بر بگیرد.
+
+اگر مقدار به‌جای پیشوند یک آدرس IP باشد، `/32` یا `/128` به‌طور خودکار اضافه می‌شود.
+
+#### query_dnssec
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+تطبیق پرس‌وجوهایی که بیت DNSSEC OK ‏(`DO`) در آن‌ها تنظیم شده است.
+
+#### network
+
+`tcp` یا `udp`.
+
+#### auth_user
+
+نام کاربری؛ برای جزئیات، هر ورودی را ببینید.
+
+#### protocol
+
+پروتکل شناسایی‌شده؛ برای جزئیات، [شناسایی پروتکل](/configuration/route/sniff/) را ببینید.
+
+#### domain
+
+تطبیق دامنهٔ کامل.
+
+#### domain_suffix
+
+تطبیق پسوند دامنه.
+
+#### domain_keyword
+
+تطبیق دامنه با کلیدواژه.
+
+#### domain_regex
+
+تطبیق دامنه با عبارت منظم.
+
+#### geosite
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.8.0">
+
+Geosite منسوخ شده است و در sing-box 1.12.0 حذف خواهد شد؛ [مهاجرت](/migration/#migrate-geosite-to-rule-sets) را ببینید.
+
+</Callout>
+
+تطبیق geosite.
+
+#### source_geoip
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.8.0">
+
+GeoIP منسوخ شده است و در sing-box 1.12.0 حذف خواهد شد؛ [مهاجرت](/migration/#migrate-geoip-to-rule-sets) را ببینید.
+
+</Callout>
+
+تطبیق geoip مبدأ.
+
+#### source_ip_cidr
+
+تطبیق IP CIDR مبدأ.
+
+#### source_ip_is_private
+
+تطبیق IP مبدأ غیرعمومی.
+
+#### source_port
+
+تطبیق پورت مبدأ.
+
+#### source_port_range
+
+تطبیق بازهٔ پورت مبدأ.
+
+#### port
+
+تطبیق پورت.
+
+#### port_range
+
+تطبیق بازهٔ پورت.
+
+#### process_name
+
+<Callout type="info">
+
+فقط در Linux، Windows و macOS پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق نام فرایند.
+
+#### process_path
+
+<Callout type="info">
+
+فقط در Linux، Windows و macOS پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق مسیر فرایند.
+
+#### process_path_regex
+
+<Callout type="info">
+
+فقط در Linux، Windows و macOS پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق مسیر فرایند با عبارت منظم.
+
+#### package_name
+
+تطبیق نام بستهٔ اندروید.
+
+#### package_name_regex
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+تطبیق نام بستهٔ اندروید با عبارت منظم.
+
+#### user
+
+<Callout type="info">
+
+فقط در Linux پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق نام کاربر.
+
+#### user_id
+
+<Callout type="info">
+
+فقط در Linux پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق شناسهٔ کاربر.
+
+#### clash_mode
+
+تطبیق حالت Clash.
+
+#### network_type
+
+<Callout type="info">
+
+فقط در کلاینت‌های گرافیکی Android و سکوهای Apple پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق نوع شبکه.
+
+مقادیر مجاز: `wifi`، `cellular`، `ethernet` و `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+فقط در کلاینت‌های گرافیکی Android و سکوهای Apple پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق در صورتی که شبکه محدود (Metered، در Android) یا پرهزینه در نظر گرفته شود،
+مانند شبکهٔ سلولی یا Personal Hotspot (در سکوهای Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+فقط در کلاینت‌های گرافیکی سکوهای Apple پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق در صورتی که شبکه در حالت Low Data Mode باشد.
+
+#### interface_address
+
+<Callout type="info">
+
+فقط در Linux، Windows و macOS پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق آدرس رابط.
+
+#### network_interface_address
+
+<Callout type="info">
+
+فقط در کلاینت‌های گرافیکی Android و سکوهای Apple پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق آدرس رابط شبکه (با همان مقادیر `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+فقط در Linux، Windows و macOS پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق آدرس رابط پیش‌فرض.
+
+#### source_mac_address
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+<Callout type="info">
+
+فقط در Linux، macOS یا در کلاینت‌های گرافیکی Android و macOS پشتیبانی می‌شود. برای راه‌اندازی، [تفکیک همسایه](/configuration/shared/neighbor/) را ببینید.
+
+</Callout>
+
+تطبیق آدرس MAC دستگاه مبدأ.
+
+#### source_hostname
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+<Callout type="info">
+
+فقط در Linux، macOS یا در کلاینت‌های گرافیکی Android و macOS پشتیبانی می‌شود. برای راه‌اندازی، [تفکیک همسایه](/configuration/shared/neighbor/) را ببینید.
+
+</Callout>
+
+تطبیق نام میزبان دستگاه مبدأ از leaseهای DHCP.
+
+#### preferred_by
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+تطبیق دامنه‌های ترجیحی سرورهای DNS مشخص‌شده.
+
+| نوع           | تطبیق                                                                        |
+|---------------|------------------------------------------------------------------------------|
+| `hosts`       | تطبیق مدخل‌های ازپیش‌تعریف‌شده و مدخل‌های فایل‌های hosts                          |
+| `local`       | تطبیق مدخل‌های hosts، میزبان‌های تفکیک‌شده از طریق همسایه و دامنه‌های محلی mDNS         |
+| `mdns`        | تطبیق دامنه‌های محلی mDNS ‏(`*.local.` و ناحیه‌های معکوس link-local در IPv4/IPv6) |
+| `tailscale`   | تطبیق میزبان‌های MagicDNS و پسوندهای مسیر DNS                                  |
+| `openvpn`     | تطبیق دامنه‌های split DNS و جست‌وجوی ارسال‌شده توسط سرور VPN                  |
+| `openconnect` | تطبیق دامنه‌های split DNS و جست‌وجوی ارسال‌شده توسط سرور VPN                  |
+| `ikev2`       | تطبیق دامنه‌های split DNS ارسال‌شده توسط سرور VPN                             |
+| `resolved`    | تطبیق دامنه‌های split DNS و جست‌وجو از پیوندهای systemd-resolved               |
+
+#### dns_server_address
+
+<Callout type="info" title="از sing-box 1.15.0" />
+
+تطبیق آدرس‌های سرور مربوط به سرورهای DNS مشخص‌شده.
+
+| نوع           | تطبیق                                         |
+|---------------|-----------------------------------------------|
+| `local`       | تطبیق سرورهای DNS سیستم                      |
+| `dhcp`        | تطبیق سرورهای DNS دریافتی از DHCP                   |
+| `resolved`    | تطبیق سرورهای DNS از پیوندهای systemd-resolved |
+| `tailscale`   | تطبیق resolverهای DNS مربوط به tailnet            |
+| `openvpn`     | تطبیق سرورهای DNS ارسال‌شده توسط سرور VPN    |
+| `openconnect` | تطبیق سرورهای DNS ارسال‌شده توسط سرور VPN    |
+| `ikev2`       | تطبیق سرورهای DNS ارسال‌شده توسط سرور VPN    |
+
+#### dns_search_domain
+
+<Callout type="info" title="از sing-box 1.15.0" />
+
+تطبیق دامنه‌های جست‌وجوی سرورهای DNS مشخص‌شده.
+
+| نوع           | تطبیق                                            |
+|---------------|--------------------------------------------------|
+| `local`       | تطبیق دامنه‌های جست‌وجوی سیستم                      |
+| `dhcp`        | تطبیق دامنه‌های جست‌وجوی دریافتی از DHCP                   |
+| `resolved`    | تطبیق دامنه‌های جست‌وجو از پیوندهای systemd-resolved |
+| `tailscale`   | تطبیق دامنه‌های جست‌وجوی tailnet              |
+| `openvpn`     | تطبیق دامنه‌های جست‌وجوی ارسال‌شده توسط سرور VPN    |
+| `openconnect` | تطبیق دامنه‌های جست‌وجوی ارسال‌شده توسط سرور VPN    |
+| `ikev2`       | تطبیق دامنه‌های split DNS ارسال‌شده توسط سرور VPN |
+
+#### wifi_ssid
+
+<Callout type="info">
+
+فقط در کلاینت‌های گرافیکی روی Android و سکوهای Apple، یا روی Linux پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق SSID شبکهٔ WiFi.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+فقط در کلاینت‌های گرافیکی روی Android و سکوهای Apple، یا روی Linux پشتیبانی می‌شود.
+
+</Callout>
+
+تطبیق BSSID شبکهٔ WiFi.
+
+#### rule_set
+
+تطبیق [مجموعه قوانین](/configuration/route/#rule_set).
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.10.0">
+
+`rule_set_ipcidr_match_source` به `rule_set_ip_cidr_match_source` تغییر نام داده است و در sing-box 1.11.0 حذف خواهد شد.
+
+</Callout>
+
+باعث می‌شود آیتم‌های قانون `ip_cidr` در rule-setها با IP مبدأ تطبیق داده شوند.
+
+#### rule_set_ip_cidr_match_source
+
+باعث می‌شود آیتم‌های قانون `ip_cidr` در rule-setها با IP مبدأ تطبیق داده شوند.
+
+#### match_response
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+فعال کردن تطبیق مبتنی بر پاسخ. اگر فعال باشد، این قانون با پاسخ ارزیابی‌شده
+(که توسط یک کنش [`evaluate`](/configuration/dns/rule_action/#evaluate) پیشین تنظیم شده است)
+تطبیق داده می‌شود، نه فقط با پرس‌وجوی اصلی.
+
+`true` یا `tag` یک کنش `evaluate`: ‏`true` با پاسخ آخرین کنش
+`evaluate` بدون `tag` تطبیق داده می‌شود؛ یک tag با پاسخ کنش `evaluate` دارای همان tag تطبیق داده می‌شود.
+
+پاسخ ارزیابی‌شده همچنین می‌تواند مستقیماً توسط یک کنش [`respond`](/configuration/dns/rule_action/#respond) بعدی برگردانده شود؛
+در قانونی که `match_response` آن یک tag است، `respond` پاسخ دارای آن tag را برمی‌گرداند.
+
+برای فیلدهای تطبیق پاسخ (`response_rcode`، `response_answer`، `response_ns`، `response_extra`) الزامی است.
+همچنین برای `ip_cidr`، `ip_is_private` و `ip_accept_any` هنگامی که همراه با `evaluate` یا فیلدهای تطبیق پاسخ استفاده می‌شوند الزامی است.
+
+#### ip_accept_any
+
+تطبیق در صورتی که پاسخ پرس‌وجوی DNS دست‌کم شامل یک نشانی باشد.
+
+#### invert
+
+معکوس‌کردن نتیجهٔ تطبیق.
+
+#### outbound
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.12.0">
+
+آیتم‌های قانون `outbound` منسوخ شده‌اند و در sing-box 1.14.0 حذف خواهند شد؛ [مهاجرت](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver) را ببینید. 
+
+</Callout>
+
+تطبیق خروجی.
+
+مقدار `any` را می‌توان برای تطبیق هر خروجی به کار برد.
+
+#### action
+
+**الزامی**
+
+برای جزئیات [کنش‌های قانون DNS](/configuration/dns/rule_action/) را ببینید.
+
+#### server
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.11.0">
+
+به [کنش قانون DNS](/configuration/dns/rule_action/#route) منتقل شده است.
+
+</Callout>
+
+#### disable_cache
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.11.0">
+
+به [کنش قانون DNS](/configuration/dns/rule_action/#route) منتقل شده است.
+
+</Callout>
+
+#### rewrite_ttl
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.11.0">
+
+به [کنش قانون DNS](/configuration/dns/rule_action/#route) منتقل شده است.
+
+</Callout>
+
+#### client_subnet
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.11.0">
+
+به [کنش قانون DNS](/configuration/dns/rule_action/#route) منتقل شده است.
+
+</Callout>
+
+### فیلدهای فیلتر نشانی قدیمی [#legacy-address-filter-fields]
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.14.0">
+
+فیلدهای فیلتر نشانی قدیمی منسوخ شده‌اند و در sing-box 1.16.0 حذف خواهند شد؛
+[مهاجرت](/migration/#migrate-address-filter-fields-to-response-matching) را ببینید.
+
+</Callout>
+
+فقط برای درخواست‌های نشانی (A/AAAA/HTTPS) اثر دارد. وقتی نتایج پرس‌وجو با آیتم‌های قانون فیلتر نشانی تطبیق نداشته باشند، قانون جاری نادیده گرفته می‌شود.
+
+<Callout type="info">
+
+آیتم‌های `ip_cidr` در rule-setهای گنجانده‌شده نیز به‌عنوان فیلد فیلتر نشانی اثر دارند.
+
+</Callout>
+
+<Callout type="info">
+
+برای ذخیرهٔ نتایج در حافظهٔ نهان، `experimental.cache_file.store_rdrc` را فعال کنید.
+
+</Callout>
+
+#### geoip
+
+<Callout type="error" title="حذف‌شده در sing-box 1.12.0">
+
+GeoIP در sing-box 1.8.0 منسوخ شده و در sing-box 1.12.0 حذف شده است؛ [مهاجرت](/migration/#migrate-geoip-to-rule-sets) را ببینید.
+
+</Callout>
+
+تطبیق GeoIP با پاسخ پرس‌وجو.
+
+#### ip_cidr
+
+تطبیق IP CIDR با پاسخ پرس‌وجو.
+
+به‌عنوان فیلد فیلتر نشانی قدیمی، منسوخ شده است. به‌جای آن همراه با `match_response` استفاده کنید؛
+[مهاجرت](/migration/#migrate-address-filter-fields-to-response-matching) را ببینید.
+
+#### ip_is_private
+
+تطبیق IP خصوصی با پاسخ پرس‌وجو.
+
+به‌عنوان فیلد فیلتر نشانی قدیمی، منسوخ شده است. به‌جای آن همراه با `match_response` استفاده کنید؛
+[مهاجرت](/migration/#migrate-address-filter-fields-to-response-matching) را ببینید.
+
+#### rule_set_ip_cidr_accept_empty
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.14.0">
+
+`rule_set_ip_cidr_accept_empty` منسوخ شده است و در sing-box 1.16.0 حذف خواهد شد؛
+[مهاجرت](/migration/#migrate-address-filter-fields-to-response-matching) را ببینید.
+
+</Callout>
+
+باعث می‌شود قوانین `ip_cidr` در rule-setها پاسخ خالی پرس‌وجو را بپذیرند.
+
+### فیلدهای تطبیق پاسخ [#response-match-fields]
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+فیلدهای تطبیق برای پاسخ ارزیابی‌شده. نیازمند آن است که `match_response` روی `true` تنظیم شده باشد
+و یک قانون پیشین با کنش [`evaluate`](/configuration/dns/rule_action/#evaluate) پاسخ را فراهم کرده باشد.
+
+آن پاسخ ارزیابی‌شده همچنین می‌تواند مستقیماً توسط یک کنش [`respond`](/configuration/dns/rule_action/#respond) بعدی برگردانده شود.
+
+#### response_rcode
+
+تطبیق کد پاسخ DNS.
+
+مقادیر پذیرفتنی همانند [rcode در کنش predefined](/configuration/dns/rule_action/#rcode) است.
+
+#### response_answer
+
+تطبیق رکوردهای answer در DNS.
+
+قالب رکورد همانند [answer در کنش predefined](/configuration/dns/rule_action/#answer) است.
+
+#### response_ns
+
+تطبیق رکوردهای name server در DNS.
+
+قالب رکورد همانند [ns در کنش predefined](/configuration/dns/rule_action/#ns) است.
+
+#### response_extra
+
+تطبیق رکوردهای extra در DNS.
+
+قالب رکورد همانند [extra در کنش predefined](/configuration/dns/rule_action/#extra) است.
+
+### فیلدهای منطقی [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+`and` یا `or`
+
+#### rules
+
+قوانین شامل‌شده.

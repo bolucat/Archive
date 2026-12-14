@@ -1,0 +1,201 @@
+---
+title: Trojan
+---
+
+Trojan é o proxy TLS de origem chinesa mais utilizado. Ele pode ser usado em várias combinações.
+
+| Combinação de protocolo e implementação | Especificação                                                        | Resiste à detecção passiva | Resiste a sondagens ativas |
+|-----------------------------------------|----------------------------------------------------------------------|----------------------------|----------------------------|
+| Original / trojan-gfw                   | [trojan-gfw.github.io](https://trojan-gfw.github.io/trojan/protocol) | ✅          | ✅      |
+| Implementação básica em Go              | /                                                                    | ⚠️          | ✅      |
+| Com transporte privado do V2Ray         | Sem definição formal                                                 | ⚠️          | ⚠️      |
+| Com uTLS ativado                        | Sem definição formal                                                 | ❓           | ✅      |
+
+## Gerador de senhas [#password-generator]
+
+<PasswordGenerator />
+
+## Exemplo de servidor [#server-example]
+
+<Tabs items={["Com certificado local", "Com ACME", "Com ACME e API da Cloudflare"]}>
+<Tab value="Com certificado local">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Com ACME">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Com ACME e API da Cloudflare">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Exemplo de cliente [#client-example]
+
+<Tabs items={["Com certificado válido", "Com certificado autoassinado", "Ignorar verificação de certificado"]}>
+<Tab value="Com certificado válido">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Com certificado autoassinado">
+
+<Callout type="info" title="Dica">
+
+Use o comando `sing-box merge` para mesclar a configuração e o certificado em um único arquivo.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Ignorar verificação de certificado">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

@@ -1,0 +1,112 @@
+---
+title: കാഷെ ഫയൽ
+---
+
+<Callout type="info" title="sing-box 1.15.0-ലെ മാറ്റങ്ങൾ">
+
+- ➕ [buffer_size](#buffer_size)
+- ➕ [flush_interval](#flush_interval)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0-ലെ മാറ്റങ്ങൾ">
+
+- ⏳ [store_rdrc](#store_rdrc)
+- ⏳ [rdrc_timeout](#rdrc_timeout)
+- ➕ [store_dns](#store_dns)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.9.0-ലെ മാറ്റങ്ങൾ">
+
+- ➕ [store_rdrc](#store_rdrc)
+- ➕ [rdrc_timeout](#rdrc_timeout)
+
+</Callout>
+
+### ഘടന [#structure]
+
+```json
+{
+  "enabled": true,
+  "path": "",
+  "cache_id": "",
+  "store_fakeip": false,
+  "store_dns": false,
+  "buffer_size": "",
+  "flush_interval": "",
+
+  // കാലഹരണപ്പെട്ടത്
+
+  "store_rdrc": false,
+  "rdrc_timeout": ""
+}
+```
+
+### ഫീൽഡുകൾ [#fields]
+
+#### enabled
+
+കാഷെ ഫയൽ പ്രവർത്തനക്ഷമമാക്കുക.
+
+#### path
+
+കാഷെ ഫയലിലേക്കുള്ള പാത.
+
+ശൂന്യമാണെങ്കിൽ `cache.db` ഉപയോഗിക്കുന്നു.
+
+#### cache_id
+
+കാഷെ ഫയലിലെ ഐഡന്റിഫയർ.
+
+ശൂന്യമല്ലെങ്കിൽ, കോൺഫിഗറേഷൻ വ്യക്തമാക്കിയ ഡാറ്റ അത് കീ ആക്കി ഒരു പ്രത്യേക സ്റ്റോർ ഉപയോഗിക്കും.
+
+#### store_fakeip
+
+കാഷെ ഫയലിൽ fakeip സംഭരിക്കുക.
+
+#### store_rdrc
+
+<Callout type="error" title="sing-box 1.14.0-ൽ ഒഴിവാക്കി">
+
+`store_rdrc` ഒഴിവാക്കപ്പെട്ടിരിക്കുന്നു, sing-box 1.16.0-ൽ നീക്കം ചെയ്യപ്പെടും, [മൈഗ്രേഷൻ](/migration/#migrate-store_rdrc) കാണുക.
+
+</Callout>
+
+നിരസിച്ച DNS പ്രതികരണ കാഷെ കാഷെ ഫയലിൽ സംഭരിക്കുക.
+
+[ലെഗസി അഡ്രസ് ഫിൽട്ടർ ഫീൽഡുകളുടെ](/configuration/dns/rule/#legacy-address-filter-fields) പരിശോധനാ ഫലങ്ങൾ കാലഹരണപ്പെടുന്നതുവരെ കാഷെ ചെയ്യപ്പെടും.
+
+#### rdrc_timeout
+
+<Callout type="error" title="sing-box 1.14.0-ൽ ഒഴിവാക്കി">
+
+`rdrc_timeout` ഒഴിവാക്കപ്പെട്ടിരിക്കുന്നു, sing-box 1.16.0-ൽ നീക്കം ചെയ്യപ്പെടും, [മൈഗ്രേഷൻ](/migration/#migrate-store_rdrc) കാണുക.
+
+</Callout>
+
+നിരസിച്ച DNS പ്രതികരണ കാഷെയുടെ ടൈംഔട്ട്.
+
+ഡിഫോൾട്ടായി `7d` ഉപയോഗിക്കുന്നു.
+
+#### store_dns
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ" />
+
+കാഷെ ഫയലിൽ DNS കാഷെ സംഭരിക്കുക.
+
+#### buffer_size
+
+<Callout type="info" title="sing-box 1.15.0 മുതൽ" />
+
+റൈറ്റ് ബഫറിന്റെ വലിപ്പം.
+
+ഡിഫോൾട്ടായി `1MB` ഉപയോഗിക്കുന്നു.
+
+#### flush_interval
+
+<Callout type="info" title="sing-box 1.15.0 മുതൽ" />
+
+റൈറ്റ് ബഫർ സ്വയമേവ ഫ്ലഷ് ചെയ്യാനുള്ള ഇടവേള.
+
+ഡിഫോൾട്ടായി പ്രവർത്തനരഹിതമാണ്.

@@ -1,0 +1,66 @@
+---
+title: Trojan
+---
+
+### Структура
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "network": "tcp",
+  "tls": {},
+  "multiplex": {},
+  "transport": {},
+
+  ... // Поля подключения
+}
+```
+
+### Поля
+
+#### server
+
+**Обязательно**
+
+Адрес сервера.
+
+#### server_port
+
+**Обязательно**
+
+Порт сервера.
+
+#### password
+
+**Обязательно**
+
+Пароль Trojan.
+
+#### network
+
+Включенная сеть
+
+Одно из значений: `tcp`, `udp`.
+
+По умолчанию включены обе.
+
+#### tls
+
+Конфигурация TLS, см. [TLS](/configuration/shared/tls/#outbound).
+
+#### multiplex
+
+Подробнее см. в разделе [Мультиплексирование](/configuration/shared/multiplex/#outbound).
+
+#### transport
+
+Конфигурация V2Ray Transport, см. [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### Поля подключения
+
+Подробнее см. в разделе [Поля подключения](/configuration/shared/dial/).

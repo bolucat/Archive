@@ -1,0 +1,79 @@
+---
+title: Bridge
+---
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+<Callout type="info">
+
+Zahteva pravice. Podprto v sistemih Linux, macOS, Windows, Android z dostopom root in iOS z jailbreakom.
+
+Za grafične odjemalce: v sistemu macOS je na voljo samo v samostojni različici in zahteva storitev
+Helper Service; v sistemu Android zahteva dovoljenje root; v sistemu iOS zahteva jailbreak.
+
+</Callout>
+
+`bridge` je različica L3 odhodne povezave `direct`: povezave L3
+(TCP, UDP in ICMP) posreduje neposredno prek omrežnega vmesnika. Promet L3 usmerite vanj iz TUN
+ali drugih končnih točk L3 z dejanjem `route` v
+[Predhodnem ujemanju](/configuration/shared/pre-match/); povezave L4 bodo zavrnjene.
+
+Promet na lokalne naslove računalnika (povratna zanka ali naslovi, dodeljeni njegovim
+omrežnim vmesnikom) bo zavrnjen.
+
+Priporočljivo je uporabiti [`preferred_by`](/configuration/route/rule/#preferred_by)
+kot pogoj v pravilu `route`: ujema se samo pri
+[predhodnem ujemanju](/configuration/shared/pre-match/) in izključi lokalne naslove, ki jih
+ni mogoče usmeriti.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### Polja [#fields]
+
+#### interface
+
+Ime vmesnika za izstop posredovanega prometa.
+
+Privzeto se uporablja privzeti vmesnik.
+
+#### bridge_name
+
+Predpona imena vmesnika TUN mostu po meri; privzeto se uporablja `bridge`.
+
+Na platformah Apple nima učinka.
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+Podprto samo v sistemu Linux.
+
+</Callout>
+
+Indeks tabele Linux iproute2.
+
+Privzeto se uporablja `2200` + indeks primerka.
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+Podprto samo v sistemu Linux.
+
+</Callout>
+
+Začetni indeks pravila Linux iproute2.
+
+Privzeto se uporablja `100`.

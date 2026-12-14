@@ -1,0 +1,181 @@
+---
+title: Skup pravila
+---
+
+<Callout type="info" title="Promjene u verziji sing-box 1.14.0">
+
+- ➕ [http_client](#http_client)
+- ⏳ [download_detour](#download_detour)
+- ⚠️ [tag](#tag)
+- ➕ [initial_path](#initial_path)
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.10.0">
+
+➕ `type: inline`
+
+</Callout>
+
+### Struktura [#structure]
+
+<Tabs items={["Umetnuto", "Lokalna datoteka", "Udaljena datoteka"]}>
+<Tab value="Umetnuto">
+
+```json
+{
+  "type": "inline", // neobavezno
+  "tag": "",
+  "rules": []
+}
+```
+
+</Tab>
+<Tab value="Lokalna datoteka">
+
+```json
+{
+  "type": "local",
+  "tag": "", // ili []
+  "format": "source", // ili binary
+  "path": ""
+}
+```
+
+</Tab>
+<Tab value="Udaljena datoteka">
+
+<Callout type="info">
+
+Udaljeni skup pravila bit će predmemoriran ako je omogućeno `experimental.cache_file.enabled`.
+
+</Callout>
+
+```json
+{
+  "type": "remote",
+  "tag": "", // ili []
+  "format": "source", // ili binary
+  "url": "",
+  "initial_path": "",
+  "http_client": "", // ili {}
+  "update_interval": "",
+
+  // Zastarjelo
+
+  "download_detour": ""
+}
+```
+
+</Tab>
+</Tabs>
+
+### Polja [#fields]
+
+#### type
+
+**Obavezno**
+
+Vrsta skupa pravila: `local` ili `remote`.
+
+#### tag
+
+**Obavezno**
+
+Oznaka skupa pravila.
+
+<Callout type="info" title="Od verzije sing-box 1.14.0">
+
+`tag` također prihvaća popis oznaka za istovremeno definiranje više skupova pravila koji dijele ostale opcije.
+
+Rezervirano mjesto `{tag}` u poljima `path`, `url` ili `initial_path` zamjenjuje se svakom pojedinom oznakom
+te je obavezno kada je postavljeno više oznaka.
+
+Više oznaka nije kompatibilno s vrstom `type: inline`.
+
+</Callout>
+
+### Polja za umetnuti skup pravila [#inline-fields]
+
+#### rules
+
+**Obavezno**
+
+Popis [bezglavih pravila](/configuration/rule-set/headless-rule/).
+
+### Polja za lokalnu ili udaljenu datoteku [#local-or-remote-fields]
+
+#### format
+
+**Obavezno**
+
+Format datoteke skupa pravila: `source` ili `binary`.
+
+Neobavezno kada `path` ili `url` koristi nastavak `json` ili `srs`.
+
+### Polja za lokalnu datoteku [#local-fields]
+
+#### path
+
+**Obavezno**
+
+<Callout type="info">
+
+Automatski se ponovno učitava ako se datoteka izmijeni.
+
+</Callout>
+
+Putanja do datoteke skupa pravila.
+
+### Polja za udaljenu datoteku [#remote-fields]
+
+#### url
+
+**Obavezno**
+
+URL za preuzimanje skupa pravila.
+
+#### initial_path
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+Putanja datoteke s početnim sadržajem skupa pravila.
+
+Koristi se pri pokretanju kada predmemorirani skup pravila nije dostupan.
+
+#### http_client
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+HTTP klijent za preuzimanje skupa pravila.
+
+Pojedinosti potražite u [Polja HTTP klijenta](/configuration/shared/http-client/).
+
+Kada je prazno, koristi se zadani HTTP klijent: onaj naveden u
+[`default_http_client`](/configuration/route/#default_http_client) ili prva stavka najviše razine
+`http_clients` kada je `default_http_client` prazan.
+
+<Callout type="error" title="Implicitna zadana vrijednost zastarjela je u verziji sing-box 1.14.0">
+
+Kada nisu konfigurirani ni `http_clients` ni `default_http_client`, koristi se implicitni HTTP
+klijent koji se povezuje preko zadane odlazne veze. Ova implicitna zadana vrijednost
+zastarjela je u verziji sing-box 1.14.0 i bit će uklonjena u verziji sing-box 1.16.0; umjesto toga definirajte
+`http_clients`.
+
+</Callout>
+
+#### update_interval
+
+Interval ažuriranja skupa pravila.
+
+Ako je prazno, koristi se `1d`.
+
+#### download_detour
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.14.0">
+
+`download_detour` je zastarjelo u verziji sing-box 1.14.0 i bit će uklonjeno u verziji sing-box 1.16.0; umjesto toga koristite `http_client`.
+
+</Callout>
+
+Oznaka odlazne veze za preuzimanje skupa pravila.

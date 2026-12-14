@@ -1,0 +1,63 @@
+---
+title: Tanúsítvány
+---
+
+<Callout type="info" title="Változások a sing-box 1.13.0 verziójában">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### Szerkezet [#structure]
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+Ha a tartalom csak egy elemből áll, a JSON-tömb [] jelölés elhagyható
+
+</Callout>
+
+### Mezők [#fields]
+
+#### store
+
+Az alapértelmezett megbízható X509 CA-tanúsítványlista.
+
+| Típus                     | Leírás                                                                                                         |
+|---------------------------|----------------------------------------------------------------------------------------------------------------|
+| `system` (alapértelmezett) | A rendszer által megbízhatónak tekintett CA-tanúsítványok                                                     |
+| `mozilla`                 | [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates) a kínai CA-tanúsítványok nélkül    |
+| `chrome`                  | [Chrome Root Store](https://g.co/chrome/root-policy) a kínai CA-tanúsítványok nélkül                           |
+| `none`                    | Üres lista                                                                                                     |
+
+#### certificate
+
+A megbízhatónak tekintendő tanúsítvány sorainak tömbje, PEM formátumban.
+
+#### certificate_path
+
+<Callout type="info">
+
+A fájl módosításakor automatikusan újratöltődik.
+
+</Callout>
+
+A megbízhatónak tekintendő tanúsítványok elérési útjai, PEM formátumban.
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+A fájl módosításakor automatikusan újratöltődik.
+
+</Callout>
+
+A megbízhatónak tekintendő tanúsítványok keresésére szolgáló könyvtár elérési útja, PEM formátumban.

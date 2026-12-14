@@ -1,0 +1,201 @@
+---
+title: Trojan
+---
+
+Trojan er den mest brukte TLS-proxyen laget i Kina. Den kan brukes i ulike kombinasjoner.
+
+| Protokoll- og implementasjonskombinasjon | Spesifikasjon | Motstår passiv deteksjon | Motstår aktive sonder |
+|-----------------------------------------|----------------------------------------------------------------------|---------------------------|-----------------------|
+| Opprinnelig versjon / trojan-gfw | [trojan-gfw.github.io](https://trojan-gfw.github.io/trojan/protocol) | ✅ | ✅ |
+| Grunnleggende Go-implementasjon | / | ⚠️ | ✅ |
+| med private transporter fra V2Ray | Ingen formell definisjon | ⚠️ | ⚠️ |
+| med uTLS aktivert | Ingen formell definisjon | ❓ | ✅ |
+
+## Passordgenerator [#password-generator]
+
+<PasswordGenerator />
+
+## Servereksempel [#server-example]
+
+<Tabs items={["Med lokalt sertifikat", "Med ACME", "Med ACME og Cloudflare API"]}>
+<Tab value="Med lokalt sertifikat">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Med ACME">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Med ACME og Cloudflare API">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Klienteksempel [#client-example]
+
+<Tabs items={["Med gyldig sertifikat", "Med selvsignert sertifikat", "Ignorer sertifikatverifisering"]}>
+<Tab value="Med gyldig sertifikat">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Med selvsignert sertifikat">
+
+<Callout type="info" title="Tips">
+
+Bruk kommandoen `sing-box merge` til å slå sammen konfigurasjon og sertifikat i én fil.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Ignorer sertifikatverifisering">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

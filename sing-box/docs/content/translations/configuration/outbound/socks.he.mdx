@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+ה-Outbound מסוג `socks` הוא לקוח socks4/socks4a/socks5.
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // שדות חיוג
+}
+```
+
+### שדות [#fields]
+
+#### server
+
+**חובה**
+
+כתובת השרת.
+
+#### server_port
+
+**חובה**
+
+פורט השרת.
+
+#### version
+
+גרסת SOCKS, אחד מהערכים `4`, ‏`4a`, ‏`5`.
+
+כברירת מחדל נעשה שימוש ב-SOCKS5.
+
+#### username
+
+שם המשתמש של SOCKS.
+
+#### password
+
+הסיסמה של SOCKS5.
+
+#### network
+
+הרשת המופעלת
+
+אחד מ-`tcp` `udp`.
+
+שתיהן מופעלות כברירת מחדל.
+
+#### udp_over_tcp
+
+הגדרות פרוטוקול UDP over TCP.
+
+לפרטים ראו [UDP Over TCP](/configuration/shared/udp-over-tcp/).
+
+### שדות חיוג [#dial-fields]
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).

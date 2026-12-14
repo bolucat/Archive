@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+Odchádzajúce spojenie `socks` je klient socks4/socks4a/socks5.
+
+### Štruktúra [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // Polia vytáčania
+}
+```
+
+### Polia [#fields]
+
+#### server
+
+**Povinné**
+
+Adresa servera.
+
+#### server_port
+
+**Povinné**
+
+Port servera.
+
+#### version
+
+Verzia SOCKS, jedna z `4` `4a` `5`.
+
+Predvolene sa používa SOCKS5.
+
+#### username
+
+Používateľské meno SOCKS.
+
+#### password
+
+Heslo SOCKS5.
+
+#### network
+
+Zapnutá sieť
+
+Jedna z hodnôt `tcp` `udp`.
+
+Predvolene sú zapnuté obe.
+
+#### udp_over_tcp
+
+Nastavenia protokolu UDP over TCP.
+
+Podrobnosti sú uvedené v časti [UDP cez TCP](/configuration/shared/udp-over-tcp/).
+
+### Polia vytáčania [#dial-fields]
+
+Podrobnosti sú uvedené v časti [Polia vytáčania](/configuration/shared/dial/).

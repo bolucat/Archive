@@ -1,0 +1,25 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+### 構造
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-cert",
+  "endpoint": "ts-ep"
+}
+```
+
+### フィールド
+
+#### endpoint
+
+**必須**
+
+再利用する[Tailscaleエンドポイント](/configuration/endpoint/tailscale/)のタグ。
+
+Tailscale管理コンソールで[MagicDNSとHTTPS](https://tailscale.com/kb/1153/enabling-https)を有効にする必要があります。

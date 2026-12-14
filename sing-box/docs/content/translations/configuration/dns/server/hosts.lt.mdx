@@ -1,0 +1,130 @@
+---
+title: Hosts
+---
+
+### Struktūra [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "hosts",
+        "tag": "",
+
+        "path": [],
+        "predefined": {}
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+Kai turinys yra tik vienas elementas, JSON masyvo [] žymės galima nenurodyti
+
+</Callout>
+
+### Laukai [#fields]
+
+#### path
+
+hosts failų kelių sąrašas.
+
+Numatytoji reikšmė – `/etc/hosts`.
+
+Windows sistemoje numatytoji reikšmė – `C:\Windows\System32\Drivers\etc\hosts`.
+
+Pavyzdys:
+
+```json
+{
+  // "path": "/etc/hosts"
+  
+  "path": [
+    "/etc/hosts",
+    "$HOME/.hosts"
+  ]
+}
+```
+
+#### predefined
+
+Iš anksto apibrėžti hosts įrašai.
+
+Pavyzdys:
+
+```json
+{
+  "predefined": {
+    "www.google.com": "127.0.0.1",
+    "localhost": [
+      "127.0.0.1",
+      "::1"
+    ]
+  }
+}
+```
+
+### Pavyzdžiai [#examples]
+
+<Tabs items={["Naudoti hosts, jei prieinama"]}>
+<Tab value="Naudoti hosts, jei prieinama">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        ...
+      },
+      {
+        "type": "hosts",
+        "tag": "hosts"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "hosts",
+        "action": "route",
+        "server": "hosts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        ...
+      },
+      {
+        "type": "hosts",
+        "tag": "hosts"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "hosts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>

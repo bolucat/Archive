@@ -1,0 +1,69 @@
+---
+title: Polia UDP NAT
+---
+
+<Callout type="info" title="Zmeny v sing-box 1.14.0">
+
+- ➕ [udp_mapping](#udp_mapping)
+- ➕ [udp_filtering](#udp_filtering)
+- ➕ [udp_nat_max](#udp_nat_max)
+
+</Callout>
+
+### Štruktúra [#structure]
+
+```json
+{
+  "udp_timeout": "5m",
+  "udp_mapping": "endpoint_independent",
+  "udp_filtering": "endpoint_independent",
+  "udp_nat_max": 0
+}
+```
+
+### Polia [#fields]
+
+#### udp_timeout
+
+Doba platnosti UDP NAT.
+
+Predvolene sa použije `5m`.
+
+#### udp_mapping
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Správanie mapovania UDP NAT.
+
+| Hodnota | Správanie |
+|---|---|
+| `endpoint_independent` | Pre rovnakú zdrojovú adresu a port znovu použije rovnaké mapovanie pre všetky ciele. |
+| `address_dependent` | Pre každú cieľovú adresu použije samostatné mapovanie. |
+| `address_and_port_dependent` | Pre každú cieľovú adresu a port použije samostatné mapovanie. |
+
+Predvolene sa používa `endpoint_independent`.
+
+#### udp_filtering
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Správanie filtrovania UDP NAT.
+
+| Hodnota | Správanie |
+|---|---|
+| `endpoint_independent` | Prijíma pakety z ľubovoľného vzdialeného koncového bodu. |
+| `address_dependent` | Prijíma pakety iba zo vzdialených adries, na ktoré boli pakety odoslané. |
+| `address_and_port_dependent` | Prijíma pakety iba zo vzdialených adries a portov, na ktoré boli pakety odoslané. |
+
+Predvolene sa používa `endpoint_independent`.
+
+#### udp_nat_max
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Maximálny počet relácií UDP NAT.
+
+Po dosiahnutí limitu sa zatvorí najdlhšie nepoužitá relácia.
+
+Ak nie je nastavené alebo je nastavené na `0`, v iOS sa použije `4096`. Na ostatných platformách sa podľa celkovej pamäte zvolí hodnota od `4096` do `16384`;
+ak celkovú pamäť nemožno zistiť, použije sa `16384`.

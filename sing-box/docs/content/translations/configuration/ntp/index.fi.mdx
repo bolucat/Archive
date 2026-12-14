@@ -1,0 +1,52 @@
+---
+title: NTP
+---
+
+Sisäänrakennettu NTP-asiakaspalvelu.
+
+Kun palvelu on käytössä, se tarjoaa ajan protokollille, kuten TLS/Shadowsocks/VMess. Tämä on hyödyllistä ympäristöissä,
+joissa ajan synkronointi ei ole mahdollista.
+
+### Rakenne [#structure]
+
+```json
+{
+  "ntp": {
+    "enabled": false,
+    "server": "time.apple.com",
+    "server_port": 123,
+    "interval": "30m",
+    
+    ... // Dial-kentät
+  }
+}
+
+```
+
+### Kentät [#fields]
+
+#### enabled
+
+Ota NTP-palvelu käyttöön.
+
+#### server
+
+**Pakollinen**
+
+NTP-palvelimen osoite.
+
+#### server_port
+
+NTP-palvelimen portti.
+
+Oletuksena käytetään arvoa 123.
+
+#### interval
+
+Ajan synkronoinnin väli.
+
+Oletuksena käytetään 30 minuuttia.
+
+### Dial-kentät [#dial-fields]
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/).

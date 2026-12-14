@@ -1,0 +1,104 @@
+---
+title: SSH
+---
+
+<Callout type="info" title="sing-box 1.14.0 sürümündeki değişiklikler">
+
+- ➕ [cipher](#cipher)
+- ➕ [mac](#mac)
+- ➕ [kex_algorithm](#kex_algorithm)
+
+</Callout>
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "ssh",
+  "tag": "ssh-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 22,
+  "user": "root",
+  "password": "admin",
+  "private_key": "",
+  "private_key_path": "$HOME/.ssh/id_rsa",
+  "private_key_passphrase": "",
+  "host_key": [
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdH..."
+  ],
+  "host_key_algorithms": [],
+  "client_version": "SSH-2.0-OpenSSH_7.4p1",
+  "cipher": [],
+  "mac": [],
+  "kex_algorithm": [],
+
+  ... // Dial alanları
+}
+```
+
+### Alanlar [#fields]
+
+#### server
+
+**Zorunlu**
+
+Sunucu adresi.
+
+#### server_port
+
+Sunucu bağlantı noktası. Boş bırakılırsa 22 kullanılır.
+
+#### user
+
+SSH kullanıcısı; boş bırakılırsa root kullanılır.
+
+#### password
+
+Parola.
+
+#### private_key
+
+Özel anahtar.
+
+#### private_key_path
+
+Özel anahtar yolu.
+
+#### private_key_passphrase
+
+Özel anahtar parolası.
+
+#### host_key
+
+Ana bilgisayar anahtarı. Boş bırakılırsa herhangi biri kabul edilir.
+
+#### host_key_algorithms
+
+Ana bilgisayar anahtarı algoritmaları.
+
+#### client_version
+
+İstemci sürümü. Boş bırakılırsa rastgele bir sürüm kullanılır.
+
+#### cipher
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+İzin verilen şifreler. Boş bırakılırsa varsayılan değerler kullanılır.
+
+#### mac
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+İzin verilen MAC algoritmaları. Boş bırakılırsa varsayılan değerler kullanılır.
+
+#### kex_algorithm
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+İzin verilen anahtar değişim algoritmaları. Boş bırakılırsa varsayılan değerler kullanılır.
+
+### Dial alanları [#dial-fields]
+
+Ayrıntılar için [Dial alanları](/configuration/shared/dial/) bölümüne bakın.

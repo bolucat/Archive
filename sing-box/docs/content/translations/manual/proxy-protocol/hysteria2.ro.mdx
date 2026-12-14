@@ -1,0 +1,219 @@
+---
+title: Hysteria 2
+---
+
+Hysteria 2 este un protocol simplu de origine chineză, bazat pe QUIC.
+Punctul său forte este Brutal, un algoritm de control al congestiei care
+încearcă să atingă o lățime de bandă definită de utilizator în pofida pierderilor de pachete.
+
+<Callout type="warn">
+
+Deși GFW blochează rar proxy-urile bazate pe UDP, astfel de protocoale prezintă de fapt caracteristici mult mai evidente decât proxy-urile bazate pe TCP.
+
+</Callout>
+
+| Specificație                                                              | Rezistă la detectarea pasivă | Rezistă la sondarea activă |
+|---------------------------------------------------------------------------|------------------------------|----------------------------|
+| [hysteria.network](https://v2.hysteria.network/docs/developers/Protocol/) | ⚠️          | ✅      |
+
+## Generator de parole [#password-generator]
+
+<PasswordGenerator />
+
+## Diferența față de Hysteria oficial [#difference-from-official-hysteria]
+
+Programul oficial acceptă o metodă de autentificare numită **userpass**,
+care folosește în esență o combinație `<username>:<password>` drept parolă reală,
+în timp ce sing-box nu oferă acest alias.
+Pentru a utiliza sing-box cu programul oficial, trebuie să introduceți acea combinație drept parolă reală.
+
+## Exemplu de server [#server-example]
+
+<Callout type="info">
+
+Înlocuiți valorile `up_mbps` și `down_mbps` cu lățimea de bandă reală a serverului.
+
+</Callout>
+
+<Tabs items={["Cu certificat local", "Cu ACME", "Cu ACME și Cloudflare API"]}>
+<Tab value="Cu certificat local">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Cu ACME">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Cu ACME și Cloudflare API">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "listen": "::",
+      "listen_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<password>"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Exemplu de client [#client-example]
+
+<Callout type="info">
+
+Înlocuiți valorile `up_mbps` și `down_mbps` cu lățimea de bandă reală a clientului.
+
+</Callout>
+
+<Tabs items={["Cu certificat valid", "Cu certificat autosemnat", "Ignorare verificare certificat"]}>
+<Tab value="Cu certificat valid">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Cu certificat autosemnat">
+
+<Callout type="info" title="Sfat">
+
+Utilizați comanda `sing-box merge` pentru a îmbina configurarea și certificatul într-un singur fișier.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Ignorare verificare certificat">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "up_mbps": 100,
+      "down_mbps": 100,
+      "password": "<password>",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

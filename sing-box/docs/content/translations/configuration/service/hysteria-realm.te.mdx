@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+Hysteria Realm అనేది Hysteria2 NAT ట్రావర్సల్ కోసం ఒక రెండెజౌస్ సేవ.
+
+NAT వెనుక ఉన్న Hysteria2 సర్వర్‌లు [`realm`](/configuration/inbound/hysteria2/#realm) ఇన్‌బౌండ్ ఫీల్డ్ ద్వారా రెల్మ్‌లో నమోదు చేసుకుంటాయి మరియు క్లయింట్‌లు [`realm`](/configuration/outbound/hysteria2/#realm) అవుట్‌బౌండ్ ఫీల్డ్ ద్వారా రెల్మ్ గుండా వాటికి కనెక్ట్ అవుతాయి.
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // లిజెన్ ఫీల్డ్‌లు
+
+  "tls": {},
+
+  ... // HTTP2 ఫీల్డ్‌లు
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### లిజెన్ ఫీల్డ్‌లు [#listen-fields]
+
+వివరాల కోసం [లిజెన్ ఫీల్డ్‌లు](/configuration/shared/listen/) చూడండి.
+
+### HTTP2 ఫీల్డ్‌లు [#http2-fields]
+
+వివరాల కోసం [HTTP2 ఫీల్డ్‌లు](/configuration/shared/http2/) చూడండి.
+
+### ఫీల్డ్‌లు [#fields]
+
+#### tls
+
+TLS కాన్ఫిగరేషన్, [TLS](/configuration/shared/tls/#inbound) చూడండి.
+
+కాన్ఫిగర్ చేయబడినప్పుడు, రెల్మ్ TLS పై HTTP/2 ను అందిస్తుంది; లేకపోతే సాధారణ HTTP/1.1.
+
+#### users
+
+**అవసరం**
+
+అధికారం పొందిన వినియోగదారులు.
+
+#### users.name
+
+**అవసరం**
+
+వినియోగదారు పేరు, లాగ్‌లలో మరియు కోటా కీగా ఉపయోగించబడుతుంది.
+
+#### users.token
+
+**అవసరం**
+
+`Authorization: Bearer <token>` ద్వారా Hysteria2 ఇన్‌బౌండ్‌లు మరియు అవుట్‌బౌండ్‌లు సమర్పించే బేరర్ టోకెన్.
+
+#### users.max_realms
+
+ఈ వినియోగదారు ఏకకాలంలో కలిగి ఉండగల గరిష్ట రెల్మ్ స్లాట్‌ల సంఖ్య.

@@ -1,0 +1,186 @@
+---
+title: Clash API
+---
+
+<Callout type="info" title="تغییرات در sing-box 1.10.0">
+
+- ➕ [access_control_allow_origin](#access_control_allow_origin)
+- ➕ [access_control_allow_private_network](#access_control_allow_private_network)
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.8.0">
+
+- 🗑️ [store_mode](#store_mode)
+- 🗑️ [store_selected](#store_selected)
+- 🗑️ [store_fakeip](#store_fakeip)
+- 🗑️ [cache_file](#cache_file)
+- 🗑️ [cache_id](#cache_id)
+
+</Callout>
+
+### ساختار [#structure]
+
+<Tabs items={["ساختار", "نمونه (آنلاین)", "نمونه (دانلود)"]}>
+<Tab value="ساختار">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "external_ui": "",
+  "external_ui_download_url": "",
+  "external_ui_download_detour": "",
+  "secret": "",
+  "default_mode": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+
+  // منسوخ‌شده
+
+  "store_mode": false,
+  "store_selected": false,
+  "store_fakeip": false,
+  "cache_file": "",
+  "cache_id": ""
+}
+```
+
+</Tab>
+<Tab value="نمونه (آنلاین)">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "access_control_allow_origin": [
+    "http://127.0.0.1",
+    "http://yacd.haishan.me"
+  ],
+  "access_control_allow_private_network": true
+}
+```
+
+</Tab>
+<Tab value="نمونه (دانلود)">
+
+```json
+{
+  "external_controller": "0.0.0.0:9090",
+  "external_ui": "dashboard"
+  // "external_ui_download_detour": "direct"
+}
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+وقتی محتوا فقط یک آیتم است، می‌توانید نشانهٔ آرایهٔ JSON یعنی [] را حذف کنید
+
+</Callout>
+
+### فیلدها [#fields]
+
+#### external_controller
+
+آدرس شنود API وب RESTful. اگر خالی باشد، Clash API غیرفعال می‌شود.
+
+#### external_ui
+
+مسیری نسبی به پوشهٔ پیکربندی یا مسیری مطلق به پوشه‌ای
+که منابع وب ایستا را در آن قرار می‌دهید. sing-box سپس
+آن را در `http://{{external-controller}}/ui` ارائه می‌کند.
+
+#### external_ui_download_url
+
+URL دانلود فایل ZIP رابط کاربری خارجی؛ اگر پوشهٔ مشخص‌شده در `external_ui` خالی باشد استفاده می‌شود.
+
+اگر خالی باشد، از `https://github.com/MetaCubeX/Yacd-meta/archive/gh-pages.zip` استفاده می‌شود.
+
+#### external_ui_download_detour
+
+tag خروجی برای دانلود رابط کاربری خارجی.
+
+اگر خالی باشد، از خروجی پیش‌فرض استفاده می‌شود.
+
+#### secret
+
+کلید محرمانه برای API از نوع RESTful (اختیاری)
+احراز هویت با مشخص‌کردن هدر HTTP به‌صورت `Authorization: Bearer ${secret}`
+اگر RESTful API روی 0.0.0.0 شنود می‌کند، همیشه یک کلید محرمانه تنظیم کنید
+
+#### default_mode
+
+حالت پیش‌فرض در clash؛ اگر خالی باشد، از `Rule` استفاده می‌شود.
+
+این تنظیم اثر مستقیمی ندارد، اما می‌توان از طریق آیتم قانون `clash_mode` در قوانین مسیریابی و DNS از آن استفاده کرد.
+
+#### access_control_allow_origin
+
+مبدأهای مجاز CORS؛ اگر خالی باشد، از `*` استفاده می‌شود.
+
+برای دسترسی به Clash API در یک شبکهٔ خصوصی از یک وب‌سایت عمومی، باید آن را به‌جای `*` به‌صراحت در `access_control_allow_origin` مشخص کنید.
+
+#### access_control_allow_private_network
+
+اجازهٔ دسترسی از شبکهٔ خصوصی.
+
+برای دسترسی به Clash API در یک شبکهٔ خصوصی از یک وب‌سایت عمومی، `access_control_allow_private_network` باید فعال باشد.
+
+#### store_mode
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.8.0">
+
+`store_mode` در Clash API منسوخ شده است و در صورت فعال بودن `cache_file.enabled` به‌طور پیش‌فرض فعال است.
+
+</Callout>
+
+ذخیرهٔ حالت Clash در فایل کش.
+
+#### store_selected
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.8.0">
+
+`store_selected` در Clash API منسوخ شده است و در صورت فعال بودن `cache_file.enabled` به‌طور پیش‌فرض فعال است.
+
+</Callout>
+
+<Callout type="info">
+
+tag باید برای خروجی‌های هدف تنظیم شود.
+
+</Callout>
+
+ذخیرهٔ خروجی انتخاب‌شده برای خروجی `Selector` در فایل کش.
+
+#### store_fakeip
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.8.0">
+
+`store_fakeip` در Clash API منسوخ شده و به `cache_file.store_fakeip` منتقل شده است.
+
+</Callout>
+
+ذخیرهٔ fakeip در فایل کش.
+
+#### cache_file
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.8.0">
+
+`cache_file` در Clash API منسوخ شده و به `cache_file.enabled` و `cache_file.path` منتقل شده است.
+
+</Callout>
+
+مسیر فایل کش؛ اگر خالی باشد، از `cache.db` استفاده می‌شود.
+
+#### cache_id
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.8.0">
+
+`cache_id` در Clash API منسوخ شده و به `cache_file.cache_id` منتقل شده است.
+
+</Callout>
+
+شناسه در فایل کش.
+
+اگر خالی نباشد، داده‌های مشخص‌شده در پیکربندی از یک مخزن جداگانه با این کلید استفاده می‌کنند.

@@ -1,0 +1,53 @@
+---
+title: URLTest
+---
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "urltest",
+  "tag": "auto",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "url": "",
+  "interval": "",
+  "tolerance": 0,
+  "idle_timeout": "",
+  "interrupt_exist_connections": false
+}
+```
+
+### فیلدها [#fields]
+
+#### outbounds
+
+**الزامی**
+
+فهرست tagهای خروجی برای آزمایش.
+
+#### url
+
+URL آزمایش. اگر خالی باشد، از `https://www.gstatic.com/generate_204` استفاده می‌شود.
+
+#### interval
+
+فاصلهٔ زمانی آزمایش. اگر خالی باشد، از `3m` استفاده می‌شود.
+
+#### tolerance
+
+تحمل آزمایش بر حسب میلی‌ثانیه. اگر خالی باشد، از `50` استفاده می‌شود.
+
+#### idle_timeout
+
+مهلت بیکاری. اگر خالی باشد، از `30m` استفاده می‌شود.
+
+#### interrupt_exist_connections
+
+قطع اتصال‌های موجود هنگام تغییر خروجی انتخاب‌شده.
+
+این تنظیم فقط بر اتصال‌های ورودی اثر دارد؛ اتصال‌های داخلی همیشه قطع می‌شوند.

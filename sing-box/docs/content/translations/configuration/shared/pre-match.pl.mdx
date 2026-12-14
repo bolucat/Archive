@@ -1,0 +1,88 @@
+---
+title: Dopasowanie wstępne
+---
+
+<Callout type="info" title="Zmiany w sing-box 1.14.0">
+
+- ⚠️ [route](#route)
+- ➕ [sniff](#sniff)
+
+</Callout>
+
+<Callout type="info" title="Zmiany w sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+
+</Callout>
+
+Dopasowanie wstępne to dopasowywanie reguł wykonywane przed nawiązaniem połączenia.
+
+### Jak to działa [#how-it-works]
+
+Gdy połączenie przychodzące L3 (TUN, WireGuard lub Tailscale) otrzymuje żądanie połączenia, połączenie nie zostało jeszcze nawiązane:
+dla połączeń TCP nie są dostępne żadne dane połączenia, a dla połączeń UDP dostępny jest tylko pierwszy pakiet.
+W tej fazie sing-box wykonuje reguły routingu w trybie dopasowania wstępnego.
+
+Gdy reguła dopasuje akcję wymagającą większej ilości danych połączenia niż dostępne, dopasowanie wstępne zatrzymuje się na tej regule.
+
+### Obsługiwane akcje [#supported-actions]
+
+#### reject
+
+Odrzuca za pomocą TCP RST / ICMP unreachable.
+
+Szczegóły w [reject](/configuration/route/rule_action/#reject).
+
+#### route
+
+<Callout type="info" title="Zmiany w sing-box 1.14.0">
+
+Od sing-box 1.14.0 połączenia TCP i UDP również mogą być przekazywane w warstwie L3;
+wcześniej obsługiwane były tylko połączenia ICMP.
+
+</Callout>
+
+Przekazuje połączenia bezpośrednio w warstwie L3 do wskazanego połączenia wychodzącego,
+bez translacji z L3 na L4.
+
+Obsługiwane cele:
+
+- Połączenia ICMP: połączenia wychodzące Direct i Bridge oraz punkty końcowe WireGuard / Tailscale.
+- Połączenia TCP i UDP: połączenia wychodzące Bridge oraz punkty końcowe WireGuard / Tailscale.
+
+Przekazywanie L3 ma zastosowanie również wtedy, gdy żadna reguła nie pasuje, a domyślne połączenie wychodzące jest obsługiwanym
+celem; dla grup połączeń wychodzących używane jest aktualnie wybrane połączenie wychodzące.
+
+Cele FakeIP wymagają akcji `resolve` wykonanej w dopasowaniu wstępnym,
+w przeciwnym razie połączenia zostaną odrzucone.
+
+Szczegóły w [route](/configuration/route/rule_action/#route).
+
+#### sniff
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Dla połączeń UDP wykrywanie protokołu działa na pierwszym pakiecie, a dopasowywanie reguł jest kontynuowane z wykrytymi metadanymi.
+
+Gdy mechanizmy wykrywania wymagają więcej danych (np. pofragmentowanego QUIC Client Hello), dopasowanie wstępne zatrzymuje się na tej regule.
+
+Dla połączeń TCP dopasowanie wstępne zawsze zatrzymuje się na tej regule.
+
+Szczegóły w [sniff](/configuration/route/rule_action/#sniff).
+
+#### bypass
+
+<Callout type="info">
+
+Obsługiwane tylko w systemie Linux z włączonym `auto_redirect`.
+
+</Callout>
+
+Omija sing-box i łączy bezpośrednio na poziomie jądra.
+
+Jeśli `outbound` nie jest określone, reguła pasuje tylko w dopasowaniu wstępnym z auto redirect
+i jest pomijana w innych kontekstach.
+
+We wszystkich pozostałych kontekstach bypass z `outbound` zachowuje się jak akcja `route`.
+
+Szczegóły w [bypass](/configuration/route/rule_action/#bypass).

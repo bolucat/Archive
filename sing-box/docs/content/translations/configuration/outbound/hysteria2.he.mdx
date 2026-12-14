@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.14.0">
+
+- ➕ [hop_interval_max](#hop_interval_max)
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [disable_chrome_parrot](#disable_chrome_parrot)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.11.0">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "hop_interval_max": "",
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "password": "goofy_ahh_password",
+  "network": "tcp",
+  "tls": {},
+
+  ... // שדות QUIC
+
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "disable_chrome_parrot": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  },
+
+  ... // שדות חיוג
+}
+```
+
+<Callout type="info">
+
+ניתן להשמיט את סימון מערך ה-JSON ‏[] כאשר התוכן כולל פריט אחד בלבד
+
+</Callout>
+
+<Callout type="warn" title="ההבדל מ-Hysteria2 הרשמי">
+
+‏Hysteria2 הרשמי תומך בשיטת אימות בשם **userpass**,
+שבעצם משתמשת בצירוף `<username>:<password>` כסיסמה בפועל,
+בעוד ש-sing-box אינו מספק כינוי זה.
+אם בכוונתך להשתמש ב-sing-box יחד עם התוכנה הרשמית,
+יש לשים לב שיהיה צורך להזין את הצירוף כסיסמה.
+
+</Callout>
+
+### שדות [#fields]
+
+#### server
+
+**חובה**
+
+כתובת השרת.
+
+מתנגש עם `realm`.
+
+#### server_port
+
+**חובה**
+
+פורט השרת.
+
+המערכת מתעלמת משדה זה אם `server_ports` מוגדר.
+
+מתנגש עם `realm`.
+
+#### server_ports
+
+רשימת טווחי הפורטים של השרת.
+
+מתנגש עם `server_port` ועם `realm`.
+
+#### hop_interval
+
+מרווח הזמן של קפיצת הפורטים.
+
+כברירת מחדל נעשה שימוש ב-`30s`.
+
+#### hop_interval_max
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+מרווח הזמן המרבי לקפיצת פורטים, המשמש להגרלה.
+
+אם השדה מוגדר, מרווח הקפיצה בפועל ייבחר באקראי בין `hop_interval` ל-`hop_interval_max`.
+
+#### up_mbps, down_mbps
+
+רוחב הפס המרבי, ביחידות Mbps.
+
+אם השדה ריק, ייעשה שימוש באלגוריתם בקרת העומס BBR במקום ב-Hysteria CC.
+
+#### obfs.type
+
+סוג מערפל תעבורת ה-QUIC, אחד מהערכים `salamander`, ‏`gecko`.
+
+מושבת אם השדה ריק.
+
+#### obfs.password
+
+הסיסמה של מערפל תעבורת ה-QUIC.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+גודל המנה המינימלי על הקו, בבתים. ‏Gecko בלבד.
+
+כברירת מחדל נעשה שימוש ב-`512`.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+גודל המנה המרבי על הקו, בבתים. ‏Gecko בלבד.
+
+כברירת מחדל נעשה שימוש ב-`1200`.
+
+#### password
+
+סיסמת האימות.
+
+#### network
+
+הרשת המופעלת
+
+אחד מ-`tcp` `udp`.
+
+שתיהן מופעלות כברירת מחדל.
+
+#### tls
+
+**חובה**
+
+תצורת TLS, ראו [TLS](/configuration/shared/tls/#outbound).
+
+### שדות QUIC [#quic-fields]
+
+לפרטים ראו [שדות QUIC](/configuration/shared/quic/).
+
+#### bbr_profile
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+פרופיל אלגוריתם בקרת העומס BBR, אחד מהערכים `conservative`, ‏`standard`, ‏`aggressive`.
+
+כברירת מחדל נעשה שימוש ב-`standard`.
+
+#### brutal_debug
+
+הפעלת רישום מידע ניפוי באגים עבור Hysteria Brutal CC.
+
+#### disable_chrome_parrot
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+השבתת החיקוי של טביעת האצבע של QUIC של Chrome.
+
+אם האפשרות אינה מושבתת, לחיצת היד של QUIC בלקוח מחקה את זו של Chrome, כך שקשה יותר לזהות את תעבורת Hysteria
+באמצעות טביעת אצבע של לחיצת היד.
+
+כדי להתאים ל-Chrome, הלקוח משתמש בפרמטרי ה-QUIC של Chrome עצמו, שעוקפים חלק מההגדרות:
+‏`idle_timeout` מקובע על 30 שניות, `max_concurrent_streams` ו-`initial_packet_size` מוחלפים
+בערכים של Chrome, וחלונות הקבלה מתחילים בערכים ההתחלתיים של Chrome לפני שהם גדלים עד לערכים המרביים
+שהוגדרו.
+
+<Callout type="warn">
+
+‏Chrome אינו מצהיר על תמיכה ב-Ed25519, ולכן לחיצת היד עם שרת שמשתמש בתעודת Ed25519 תיכשל.
+יש להשתמש בתעודת ECDSA או RSA במקום זאת.
+
+</Callout>
+
+#### realm
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+התחברות לשרת Hysteria2 דרך שירות מפגש של Hysteria Realm.
+
+מתנגש עם `server`, ‏`server_port` ו-`server_ports`.
+
+ה-SNI של TLS הוא כברירת מחדל חלק המארח של `server_url`. יש להגדיר את `tls.server_name` כך שיתאים לתעודה ששרת ה-Hysteria2 מציג.
+
+לשירות המפגש ראו [Hysteria Realm](/configuration/service/hysteria-realm/).
+
+#### realm.server_url
+
+**חובה**
+
+כתובת ה-URL של שירות המפגש של ה-Realm.
+
+#### realm.token
+
+אסימון Bearer עבור ה-realm. חייב להתאים לאחד מערכי `users[].token` שהוגדרו ב-realm.
+
+#### realm.realm_id
+
+**חובה**
+
+אותו מזהה משבצת ששרת ה-Hysteria2 המיועד רשם.
+
+#### realm.stun_servers
+
+**חובה**
+
+רשימת שרתי STUN ‏(`host` או `host:port`) שמשמשים לגילוי הכתובות הציבוריות של לקוח זה.
+
+שמות דומיין נפתרים באמצעות [`domain_resolver`](/configuration/shared/dial/#domain_resolver) משדות החיוג.
+
+#### realm.ip_version
+
+הגבלת חיבורי ה-realm ‏(STUN, ‏hole punching ונתיב ה-QUIC שנוצר) לגרסת IP אחת.
+
+‏`4` או `6`. אם השדה ריק, נעשה שימוש בשתיהן.
+
+#### realm.port_mapping
+
+שמירה על מיפוי פורט UDP בשער המקומי באמצעות UPnP או NAT-PMP.
+
+משפר את אמינות ה-hole punching מאחורי שערים שתומכים בכך.
+
+דורש IPv4: מתנגש עם `"ip_version": 6`.
+
+#### realm.port_mapping.enabled
+
+הפעלת מיפוי פורטים.
+
+#### realm.port_mapping.timeout
+
+הזמן הקצוב לגילוי השער ולפעולות המיפוי.
+
+כברירת מחדל נעשה שימוש ב-`10s`.
+
+#### realm.port_mapping.lifetime
+
+משך החכירה של המיפוי.
+
+כברירת מחדל נעשה שימוש ב-`10m`.
+
+#### realm.http_client
+
+לקוח ה-HTTP שמשמש לתקשורת עם ה-realm.
+
+לפרטים ראו [לקוח HTTP](/configuration/shared/http-client/).
+
+### שדות חיוג [#dial-fields]
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).

@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="Desde o sing-box 1.15.0" />
+
+### Estrutura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Campos
+
+#### endpoint
+
+**Obrigatório**
+
+A tag do [endpoint cliente IKEv2](/configuration/endpoint/ikev2-client/).
+
+Cada endpoint cliente só pode ser usado por um servidor DNS IKEv2.
+
+As consultas DNS são enviadas pelo endpoint aos servidores DNS enviados pelo servidor IKEv2. Consultas sob os domínios de split DNS enviados ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) sempre os usam.
+
+As configurações de DNS enviadas não são instaladas no sistema operacional.
+
+#### accept_default_resolvers
+
+Usa os servidores DNS enviados como resolvedores padrão quando nenhum domínio de split DNS é enviado.
+
+Caso contrário, as consultas fora dos domínios de split DNS enviados retornam `NXDOMAIN`.
+
+#### accept_search_domain
+
+Quando ativado, os domínios de split DNS enviados também são usados como domínios de pesquisa: consultas de rótulo único (por exemplo, `intranet`) são repetidas com cada um deles até que uma seja resolvida.
+
+Se todas as expansões retornarem `NXDOMAIN`, a consulta original de rótulo único segue o comportamento normal do resolvedor padrão.
+
+### Exemplo
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

@@ -1,0 +1,127 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 4,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "obfs_mode": "",
+  "obfs_host": "",
+
+  ... // Dial-Felder
+}
+```
+
+### Struktur für Version 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 6,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "mode": "",
+
+  ... // Dial-Felder
+}
+```
+
+### Felder [#fields]
+
+#### server
+
+**Erforderlich**
+
+Die Serveradresse.
+
+#### server_port
+
+**Erforderlich**
+
+Der Serverport.
+
+#### version
+
+**Erforderlich**
+
+Die Version des Snell-Protokolls, entweder `4` oder `6`.
+
+Version `4` unterstützt HTTP-Verschleierung (`obfs_mode` / `obfs_host`); Version `6`
+ersetzt diese durch Traffic Shaping (`mode`) und erfordert einen `psk` mit 12 bis 255
+Byte.
+
+<Callout type="info">
+
+Da wir den QUIC-Proxy-Modus von Snell v5 bewusst nicht unterstützen, ist das v5-Leitungsprotokoll
+praktisch identisch mit v4. Daher werden kein separater v4-Server und kein v5-Client bereitgestellt.
+
+</Callout>
+
+#### psk
+
+**Erforderlich**
+
+Der Pre-Shared Key.
+
+#### userkey
+
+Der Benutzerschlüssel zur Authentifizierung bei einem Mehrbenutzerserver.
+
+#### reuse
+
+Aktiviert die Wiederverwendung von Verbindungen (den `CONNECT`-Befehl von Snell v2).
+
+#### network
+
+Aktiviertes Netzwerk
+
+Entweder `tcp` oder `udp`.
+
+Standardmäßig sind beide aktiviert.
+
+#### obfs_mode
+
+**Nur Version 4**
+
+HTTP-Verschleierungsmodus, entweder `none` oder `http`.
+
+Standardmäßig wird `none` verwendet.
+
+#### obfs_host
+
+**Nur Version 4**
+
+Der HTTP-`Host`-Header, der gesendet wird, wenn `obfs_mode` den Wert `http` hat.
+
+Standardmäßig wird `bing.com` verwendet.
+
+#### mode
+
+**Nur Version 6**
+
+Traffic-Shaping-Modus, einer der Werte `default`, `unshaped` oder `unsafe-raw`.
+
+Standardmäßig wird `default` verwendet.
+
+### Dial-Felder [#dial-fields]
+
+Details findest du unter [Dial-Felder](/configuration/shared/dial/).

@@ -1,0 +1,60 @@
+---
+title: VMess
+---
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-in",
+
+  ... // ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "alterId": 0
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು [#listen-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [ಲಿಸನ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/listen/) ನೋಡಿ.
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### users
+
+**ಅಗತ್ಯವಿದೆ**
+
+VMess ಬಳಕೆದಾರರು.
+
+| Alter ID | ವಿವರಣೆ |
+|---|---|
+| 0 | ಲೆಗಸಿ ಪ್ರೋಟೋಕಾಲ್ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ |
+| > 0 | ಲೆಗಸಿ ಪ್ರೋಟೋಕಾಲ್ ಸಕ್ರಿಯಗೊಳಿಸಿ |
+
+<Callout type="warn">
+
+ಲೆಗಸಿ ಪ್ರೋಟೋಕಾಲ್ ಬೆಂಬಲ (VMess MD5 ದೃಢೀಕರಣ) ಕೇವಲ ಹೊಂದಾಣಿಕೆ ಉದ್ದೇಶಗಳಿಗಾಗಿ ಮಾತ್ರ ಒದಗಿಸಲಾಗಿದೆ, alterId > 1 ಬಳಕೆಯನ್ನು ಶಿಫಾರಸು ಮಾಡಲಾಗುವುದಿಲ್ಲ.
+
+</Callout>
+
+#### tls
+
+TLS ಕಾನ್ಫಿಗರೇಶನ್, [TLS](/configuration/shared/tls/#inbound) ನೋಡಿ.
+
+#### multiplex
+
+ವಿವರಗಳಿಗಾಗಿ [ಮಲ್ಟಿಪ್ಲೆಕ್ಸ್](/configuration/shared/multiplex/#inbound) ನೋಡಿ.
+
+#### transport
+
+V2Ray ಟ್ರಾನ್ಸ್‌ಪೋರ್ಟ್ ಕಾನ್ಫಿಗರೇಶನ್, [V2Ray ಟ್ರಾನ್ಸ್‌ಪೋರ್ಟ್](/configuration/shared/v2ray-transport/) ನೋಡಿ.

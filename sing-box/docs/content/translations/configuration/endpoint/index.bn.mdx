@@ -1,0 +1,36 @@
+---
+title: এন্ডপয়েন্ট
+---
+
+এন্ডপয়েন্ট হলো এমন একটি প্রোটোকল যার ইনবাউন্ড ও আউটবাউন্ড উভয় আচরণই রয়েছে।
+
+### গঠন [#structure]
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### ফিল্ড [#fields]
+
+| ধরন              | ফরম্যাট                                                       |
+|------------------|---------------------------------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)               |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)               |
+| `openconnect`    | [OpenConnect ক্লায়েন্ট](/configuration/endpoint/openconnect/) |
+| `openvpn-client` | [OpenVPN ক্লায়েন্ট](/configuration/endpoint/openvpn-client/) |
+| `openvpn-server` | [OpenVPN সার্ভার](/configuration/endpoint/openvpn-server/)    |
+| `ikev2-client`   | [IKEv2 ক্লায়েন্ট](/configuration/endpoint/ikev2-client/)     |
+| `ikev2-server`   | [IKEv2 সার্ভার](/configuration/endpoint/ikev2-server/)        |
+| `masque-client`  | [MASQUE ক্লায়েন্ট](/configuration/endpoint/masque-client/)   |
+| `masque-server`  | [MASQUE সার্ভার](/configuration/endpoint/masque-server/)      |
+
+#### tag
+
+এন্ডপয়েন্টের ট্যাগ।

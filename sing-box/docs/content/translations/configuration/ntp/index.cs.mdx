@@ -1,0 +1,52 @@
+---
+title: NTP
+---
+
+Vestavěná služba klienta NTP.
+
+Pokud je povolena, poskytuje čas pro protokoly jako TLS/Shadowsocks/VMess, což je užitečné v prostředích, kde
+synchronizace času není možná.
+
+### Struktura [#structure]
+
+```json
+{
+  "ntp": {
+    "enabled": false,
+    "server": "time.apple.com",
+    "server_port": 123,
+    "interval": "30m",
+    
+    ... // Pole vytáčení
+  }
+}
+
+```
+
+### Pole [#fields]
+
+#### enabled
+
+Povolí službu NTP.
+
+#### server
+
+**Povinné**
+
+Adresa serveru NTP.
+
+#### server_port
+
+Port serveru NTP.
+
+Ve výchozím stavu se používá 123.
+
+#### interval
+
+Interval synchronizace času.
+
+Ve výchozím stavu se používá 30 minut.
+
+### Pole vytáčení [#dial-fields]
+
+Podrobnosti viz [Pole vytáčení](/configuration/shared/dial/).

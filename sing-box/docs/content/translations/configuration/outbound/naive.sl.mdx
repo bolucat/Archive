@@ -1,0 +1,138 @@
+---
+title: Naive
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-out",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "sekai",
+  "password": "password",
+  "insecure_concurrency": 0,
+  "extra_headers": {},
+  "stream_receive_window": "",
+  "udp_over_tcp": false | {},
+  "quic": false,
+  "quic_congestion_control": "",
+  "quic_session_receive_window": "",
+  "tls": {},
+
+  ... // Polja za povezovanje
+}
+```
+
+<Callout type="warn" title="Podpora platform">
+
+Odhodna povezava NaiveProxy je na voljo samo na platformah Apple, Android, Windows in v določenih gradnjah za Linux.
+
+**Uradne različice izdaj:**
+
+| Različica gradnje | Platforme | Opis |
+|---|---|---|
+| (brez pripone) | Linux amd64/arm64 | gradnja purego, vključuje `libcronet.so` |
+| `-glibc` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | gradnja CGO, dinamično povezana z glibc, zahteva glibc >= 2.31 (loong64: >= 2.36) |
+| `-musl` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | gradnja CGO, statično povezana z musl |
+| (brez pripone) | Windows amd64/arm64 | gradnja purego, vključuje `libcronet.dll` |
+
+Za Linux izberite različico glibc ali musl glede na vrsto knjižnice libc vaše distribucije.
+
+**Zahteve med izvajanjem:**
+
+- **Linux purego**: `libcronet.so` mora biti v istem imeniku kot binarna datoteka sing-box ali na sistemski poti knjižnic
+- **Windows**: `libcronet.dll` mora biti v istem imeniku kot `sing-box.exe` ali v imeniku, navedenem v `PATH`
+
+Za lastno prevedene binarne datoteke glejte [Gradnja iz izvorne kode](/installation/build-from-source/#with_naive_outbound).
+
+</Callout>
+
+### Polja [#fields]
+
+#### server
+
+**Obvezno**
+
+Naslov strežnika.
+
+#### server_port
+
+**Obvezno**
+
+Vrata strežnika.
+
+#### username
+
+Uporabniško ime za preverjanje pristnosti.
+
+#### password
+
+Geslo za preverjanje pristnosti.
+
+#### insecure_concurrency
+
+Število sočasnih tunelskih povezav. Več povezav olajša zaznavanje tuneliranja z analizo prometa, kar izniči namen zasnove NaiveProxy za odpornost proti analizi prometa.
+
+#### extra_headers
+
+Dodatne glave za pošiljanje v zahtevah HTTP.
+
+#### stream_receive_window
+
+Okno za nadzor pretoka.
+
+Kadar je omogočeno `quic`, določa začetno sprejemno okno toka QUIC; privzeto se uporablja `6 MB`.
+
+Sicer določa sprejemno okno seje HTTP/2, sprejemno okno toka je nastavljeno na polovico te vrednosti, privzeto pa se uporablja `4 MB` v sistemu iOS in `128 MB` na drugih platformah.
+
+#### udp_over_tcp
+
+Nastavitve protokola UDP prek TCP.
+
+Podrobnosti so v [UDP prek TCP](/configuration/shared/udp-over-tcp/).
+
+#### quic
+
+Uporabi QUIC namesto HTTP/2.
+
+#### quic_congestion_control
+
+Algoritem za nadzor prezasedenosti QUIC.
+
+| Algoritem | Opis |
+|---|---|
+| `bbr` | BBR |
+| `bbr2` | BBRv2 |
+| `cubic` | CUBIC |
+| `reno` | New Reno |
+
+Privzeto se uporablja `cubic` (privzeta izbira brskalnika Chromium, na katerem temelji NaiveProxy).
+
+#### quic_session_receive_window
+
+<Callout type="info">
+
+Uporablja se samo, ko je omogočeno `quic`.
+
+</Callout>
+
+Začetno sprejemno okno seje QUIC.
+
+Privzeto se uporablja `15 MB`.
+
+#### tls
+
+**Obvezno**
+
+Konfiguracija TLS, glejte [TLS](/configuration/shared/tls/#outbound).
+
+Podprti so samo `server_name`, `certificate`, `certificate_path` in `ech`.
+
+Samopodpisana potrdila bistveno spremenijo vedenje prometa, kar izniči namen zasnove NaiveProxy za odpornost proti analizi prometa, zato jih v produkciji ne uporabljajte.
+
+### Polja za povezovanje [#dial-fields]
+
+Podrobnosti so v [Polja za povezovanje](/configuration/shared/dial/).

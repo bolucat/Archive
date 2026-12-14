@@ -1,0 +1,162 @@
+---
+title: ACME
+---
+
+<Callout type="info" title="Änderungen in sing-box 1.14.0">
+
+- ➕ [account_key](#account_key)
+- ➕ [key_type](#key_type)
+- ➕ [profile](#profile)
+- ➕ [http_client](#http_client)
+
+</Callout>
+
+<Callout type="info">
+
+Das Build-Tag `with_acme` ist erforderlich.
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "acme",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "default_server_name": "",
+  "email": "",
+  "provider": "",
+  "account_key": "",
+  "disable_http_challenge": false,
+  "disable_tls_alpn_challenge": false,
+  "alternative_http_port": 0,
+  "alternative_tls_port": 0,
+  "external_account": {
+    "key_id": "",
+    "mac_key": ""
+  },
+  "dns01_challenge": {},
+  "key_type": "",
+  "profile": "",
+  "http_client": "" // oder {}
+}
+```
+
+### Felder [#fields]
+
+#### domain
+
+**Erforderlich**
+
+Liste von Domains.
+
+#### data_directory
+
+Verzeichnis zum Speichern der ACME-Daten.
+
+Ist das Feld leer, wird `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic` verwendet.
+
+#### default_server_name
+
+Servername, der bei der Zertifikatsauswahl verwendet wird, wenn das ServerName-Feld des ClientHello leer ist.
+
+#### email
+
+E-Mail-Adresse, die beim Erstellen oder Auswählen eines bestehenden ACME-Serverkontos verwendet wird.
+
+#### provider
+
+Zu verwendender ACME-CA-Anbieter.
+
+| Wert                    | Anbieter      |
+|-------------------------|---------------|
+| `letsencrypt` (Standard) | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | Benutzerdefiniert |
+
+Ist `provider` auf `zerossl` gesetzt, fordert sing-box automatisch ZeroSSL-EAB-Anmeldedaten an, wenn `email` gesetzt und
+`external_account` leer ist.
+
+Ist `provider` auf `zerossl` gesetzt, ist mindestens eines der Felder `external_account`, `email` oder `account_key` erforderlich.
+
+#### account_key
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+PEM-kodierter privater Schlüssel eines bestehenden ACME-Kontos.
+
+#### disable_http_challenge
+
+Deaktiviert alle HTTP-Challenges.
+
+#### disable_tls_alpn_challenge
+
+Deaktiviert alle TLS-ALPN-Challenges.
+
+#### alternative_http_port
+
+Alternativer Port für die ACME-HTTP-Challenge; ist er nicht leer, wird statt Port 80 dieser Port verwendet, um einen
+Listener für die HTTP-Challenge zu starten.
+
+#### alternative_tls_port
+
+Alternativer Port für die ACME-TLS-ALPN-Challenge; das System muss Port 443 an diesen Port weiterleiten, damit die Challenge
+gelingt.
+
+#### external_account
+
+EAB (External Account Binding) enthält die Informationen, die nötig sind, um ein ACME-Konto an ein anderes, der CA bekanntes Konto
+zu binden oder ihm zuzuordnen.
+
+External Account Bindings dienen dazu, ein ACME-Konto mit einem bestehenden Konto in einem Nicht-ACME-System zu verknüpfen, etwa
+einer Kundendatenbank der CA.
+
+Um die ACME-Kontobindung zu aktivieren, muss die CA, die den ACME-Server betreibt, dem ACME-Client einen MAC-Schlüssel und eine
+Schlüsselkennung über einen Mechanismus außerhalb von ACME bereitstellen. §7.3.4
+
+#### external_account.key_id
+
+Die Schlüsselkennung.
+
+#### external_account.mac_key
+
+Der MAC-Schlüssel.
+
+#### dns01_challenge
+
+Feld für die ACME-DNS01-Challenge. Ist es konfiguriert, werden andere Challenge-Methoden deaktiviert.
+
+Details findest du unter [DNS01-Challenge-Felder](/configuration/shared/dns01_challenge/).
+
+#### key_type
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+Typ des privaten Schlüssels, der für neue Zertifikate erzeugt wird.
+
+| Wert       | Typ     |
+|------------|---------|
+| `ed25519`  | Ed25519 |
+| `p256`     | P-256   |
+| `p384`     | P-384   |
+| `rsa2048`  | RSA     |
+| `rsa4096`  | RSA     |
+
+#### profile
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+ACME-Profil für die Zertifikatsausstellung.
+
+Ist das Feld leer und `provider` Let's Encrypt, wird automatisch `shortlived` verwendet, wenn eine der Domains eine IP-Adresse ist.
+
+#### http_client
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+HTTP-Client für alle HTTP-Anfragen des Anbieters.
+
+Details findest du unter [HTTP-Client-Felder](/configuration/shared/http-client/).

@@ -1,0 +1,69 @@
+---
+title: DNS over HTTP3 (DoH3)
+---
+
+### מבנה [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 443,
+        
+        "path": "",
+        "headers": {},
+        
+        "tls": {},
+        
+        // שדות חיוג
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="ההבדל משרת H3 הישן">
+
+* השרת הישן משתמש כברירת מחדל ב-Outbound המוגדר כברירת מחדל, אלא אם צוין detour; השרת החדש משתמש ב-dialer בדיוק כמו Outbound, מה שמקביל לשימוש ב-Outbound ריק מסוג direct כברירת מחדל.
+* השרת הישן משתמש ב-`address_resolver` וב-`address_strategy` כדי לתרגם את שם הדומיין של השרת; השרת החדש משתמש במקום זאת ב-`domain_resolver` וב-`domain_strategy` ב-[שדות חיוג](/configuration/shared/dial/).
+
+</Callout>
+
+### שדות [#fields]
+
+#### server
+
+**חובה**
+
+הכתובת של שרת ה-DNS.
+
+אם נעשה שימוש בשם דומיין, יש להגדיר גם את `domain_resolver` כדי לתרגם את כתובת ה-IP.
+
+#### server_port
+
+הפורט של שרת ה-DNS.
+
+כברירת מחדל ייעשה שימוש ב-`443`.
+
+#### path
+
+הנתיב של שרת ה-DNS.
+
+כברירת מחדל ייעשה שימוש ב-`/dns-query`.
+
+#### headers
+
+כותרות נוספות שיישלחו לשרת ה-DNS.
+
+#### tls
+
+תצורת TLS, ראו [TLS](/configuration/shared/tls/#outbound).
+
+### שדות חיוג [#dial-fields]
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).

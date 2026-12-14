@@ -1,0 +1,654 @@
+---
+title: Ứng dụng khách OpenConnect
+---
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+<Callout type="info" title="Thay đổi trong sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+**Chỉ dành cho ứng dụng khách**
+
+## Cấu trúc [#structure]
+
+```json
+{
+  "type": "openconnect",
+  "tag": "oc-client",
+
+  "system": false,
+  "name": "",
+
+  ... // Trường UDP NAT
+
+  "server": "vpn.example.com",
+  "flavor": "anyconnect",
+  "username": "",
+  "password": "",
+  "auth_group": "",
+  "cookie": "",
+  "token": {
+    "mode": "",
+    "secret": "",
+    "secret_path": "",
+    "pin": "",
+    "password": "",
+    "device_id": "",
+    "counter": 0
+  },
+  "reported_os": "",
+  "user_agent": "",
+  "version": "",
+  "local_hostname": "",
+  "mobile": {
+    "platform_version": "",
+    "device_type": "",
+    "device_unique_id": ""
+  },
+  "csd": {
+    "wrapper_path": ""
+  },
+  "hip": {
+    "wrapper_path": ""
+  },
+  "tncc": {
+    "wrapper_path": "",
+    "device_id": "",
+    "user_agent": "",
+    "machine_identification_enabled": false,
+    "certificates": [
+      {
+        "certificate": [],
+        "certificate_path": ""
+      }
+    ]
+  },
+  "fortinet_host_check": {
+    "hostcheck": "",
+    "check_virtual_desktop": ""
+  },
+  "no_udp": false,
+  "dtls_local_port": 0,
+  "compression_disabled": false,
+  "compression_mode": "",
+  "ipv6_disabled": false,
+  "http_keepalive_disabled": false,
+  "xml_post_disabled": false,
+  "external_auth_disabled": false,
+  "password_authentication_disabled": false,
+  "tcp_keep_alive_enabled": false,
+  "pfs": false,
+  "mtu": 0,
+  "base_mtu": 0,
+  "dpd_interval": "",
+  "reconnect_timeout": "",
+  "trojan_interval": "",
+  "queue_length": 0,
+  "allow_insecure_crypto": false,
+  "tls": {
+    "insecure": false,
+    "server_name": "",
+    "peer_fingerprint": [],
+    "system_trust_disabled": false,
+    "certificate_authority": [],
+    "certificate_authority_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": "",
+    "client_key_password": "",
+    "mca_certificate": [],
+    "mca_certificate_path": "",
+    "mca_key": [],
+    "mca_key_path": "",
+    "mca_key_password": ""
+  },
+  "form_entries": [
+    {
+      "form_id": "",
+      "submission_key": "",
+      "name": "",
+      "value": "",
+      "promote": false
+    }
+  ],
+  "on_demand": false,
+
+  ... // Trường Dial
+}
+```
+
+<Callout type="info">
+
+Bạn có thể bỏ qua dấu mảng JSON `[]` khi nội dung chỉ có một mục.
+
+</Callout>
+
+## Các trường [#fields]
+
+### system
+
+Sử dụng giao diện hệ thống.
+
+Yêu cầu quyền nâng cao và không thể xung đột với các giao diện hệ thống hiện có.
+
+Nếu tắt, sing-box sử dụng ngăn xếp mạng nội bộ.
+
+### name
+
+Tên giao diện tùy chỉnh cho giao diện hệ thống.
+
+Mặc định sử dụng tên giao diện `oc` được tạo tự động.
+
+### server
+
+**Bắt buộc**
+
+URL HTTPS của máy chủ VPN OpenConnect.
+
+Lược đồ `https://` sẽ được thêm vào nếu bỏ qua. Không hỗ trợ thông tin người dùng, chuỗi truy vấn và đoạn phân mảnh trong URL.
+
+### flavor
+
+Biến thể giao thức OpenConnect, một trong `anyconnect`, `gp`, `fortinet`, `f5`, `pulse` hoặc `nc`.
+
+Mặc định sử dụng `anyconnect`.
+
+### username
+
+Tên người dùng được dùng để điền các trường biểu mẫu xác thực tương ứng.
+
+### password
+
+Mật khẩu được dùng để điền các trường biểu mẫu xác thực tương ứng.
+
+### auth_group
+
+Nhóm xác thực dùng để chọn trước nhóm, realm, tên miền hoặc cổng phù hợp khi được biến thể đã chọn hỗ trợ.
+
+### cookie
+
+Phiên xác thực hiện có dùng để kết nối mà không cần yêu cầu nhập thông tin xác thực trước.
+
+Định dạng được chấp nhận tùy thuộc vào `flavor`:
+
+- `anyconnect`: Giá trị `webvpn`, hoặc danh sách cookie phân tách bằng dấu chấm phẩy có chứa `webvpn`.
+- `gp`: Chuỗi truy vấn đã xác thực đầy đủ do quá trình xác thực GlobalProtect trả về.
+- `nc`: Giá trị `DSID`, hoặc danh sách cookie phân tách bằng dấu chấm phẩy có chứa `DSID`.
+- `pulse`: Giá trị cookie xác thực Pulse thô.
+- `f5`: Giá trị `MRHSession`, hoặc danh sách cookie phân tách bằng dấu chấm phẩy có chứa `MRHSession` và tùy chọn `F5_ST`.
+- `fortinet`: Giá trị `SVPNCOOKIE`, hoặc danh sách cookie phân tách bằng dấu chấm phẩy có chứa `SVPNCOOKIE`.
+
+Nếu máy chủ từ chối phiên được cung cấp, quá trình xác thực thông thường sẽ được thử.
+
+### token
+
+Cấu hình token để tự động trả lời các trường token tương ứng hoặc xác thực HTTP Bearer.
+
+Cần một trong `token.secret` hoặc `token.secret_path`.
+
+### token.mode
+
+**Bắt buộc**
+
+Chế độ token, một trong:
+
+- `totp`: Mật khẩu dùng một lần theo thời gian (Time-based One-Time Password).
+- `hotp`: Mật khẩu dùng một lần theo HMAC (HMAC-based One-Time Password).
+- `stoken`: Token phần mềm RSA SecurID.
+- `oidc`: Access token OIDC dùng cho xác thực HTTP Bearer.
+
+### token.secret
+
+Khóa bí mật của token phần mềm.
+
+Đối với `totp` và `hotp`, giá trị này có thể là khóa bí mật Base32, khóa bí mật có tiền tố `base32:`, hoặc URI `otpauth://` cùng loại.
+
+Đối với `stoken`, đây là nội dung token CTF RSA SecurID đã mã hóa.
+
+Đối với `oidc`, đây là giá trị access token.
+
+Xung đột với `token.secret_path`.
+
+### token.secret_path
+
+Đường dẫn đến khóa bí mật token phần mềm hoặc access token OIDC.
+
+Xung đột với `token.secret`.
+
+### token.pin
+
+Mã PIN RSA SecurID cho chế độ `stoken`.
+
+### token.password
+
+Mật khẩu để giải mã token RSA SecurID được bảo vệ bằng mật khẩu trong chế độ `stoken`.
+
+### token.device_id
+
+ID thiết bị để giải mã token RSA SecurID gắn với thiết bị trong chế độ `stoken`.
+
+### token.counter
+
+Bộ đếm ban đầu cho chế độ `hotp`.
+
+Nếu bằng 0, bộ đếm từ URI `otpauth://` sẽ được dùng nếu có; nếu không, bộ đếm bắt đầu từ 0.
+
+### reported_os
+
+Định danh hệ điều hành báo cáo tới máy chủ VPN khi được biến thể đã chọn hỗ trợ.
+
+Đối với `anyconnect`, `gp` và `pulse`, các giá trị được hỗ trợ là `linux`, `linux-64`, `win`, `mac-intel`, `android` và `apple-ios`.
+
+Giá trị mặc định được chọn theo nền tảng hệ thống: `win` trên Windows, `mac-intel` trên macOS, `android` trên Android, `apple-ios` trên iOS, và `linux-64` hoặc `linux` trên các hệ thống 64-bit hoặc 32-bit khác.
+
+### user_agent
+
+User agent báo cáo tới máy chủ VPN khi được biến thể đã chọn hỗ trợ.
+
+Giá trị mặc định tùy theo biến thể. AnyConnect, Network Connect, Pulse và F5 sử dụng `AnyConnect-compatible OpenConnect VPN Agent v9.21`; GlobalProtect sử dụng `PAN GlobalProtect`; Fortinet sử dụng `Mozilla/5.0 SV1`.
+
+### version
+
+Phiên bản ứng dụng khách được báo cáo riêng với `user_agent` khi được biến thể đã chọn hỗ trợ.
+
+Mặc định sử dụng `v9.21`.
+
+### local_hostname
+
+Tên máy chủ cục bộ báo cáo tới máy chủ VPN khi được biến thể đã chọn hỗ trợ.
+
+Mặc định sử dụng tên máy chủ hệ thống, hoặc `localhost` nếu không khả dụng.
+
+### mobile
+
+Định danh ứng dụng khách di động AnyConnect. Khi được cấu hình, cả ba trường đều bắt buộc.
+
+### mobile.platform_version
+
+Phiên bản hệ điều hành di động báo cáo tới máy chủ AnyConnect.
+
+### mobile.device_type
+
+Mẫu hoặc loại thiết bị di động báo cáo tới máy chủ AnyConnect.
+
+### mobile.device_unique_id
+
+Mã định danh thiết bị di động báo cáo tới máy chủ AnyConnect.
+
+### csd
+
+Tùy chọn tuân thủ CSD/quét máy chủ AnyConnect.
+
+Mặc định sử dụng bộ xử lý CSD tích hợp khi máy chủ yêu cầu.
+
+### csd.wrapper_path
+
+Đường dẫn đến tệp thực thi wrapper CSD AnyConnect bên ngoài.
+
+Sử dụng bộ xử lý CSD tích hợp nếu để trống.
+
+### hip
+
+Tùy chọn kiểm tra và báo cáo HIP của GlobalProtect.
+
+Mặc định sử dụng báo cáo HIP tích hợp khi máy chủ yêu cầu.
+
+### hip.wrapper_path
+
+Đường dẫn đến tệp thực thi wrapper báo cáo HIP GlobalProtect bên ngoài.
+
+Sử dụng báo cáo HIP tích hợp nếu để trống.
+
+### tncc
+
+Tùy chọn tuân thủ TNCC của Network Connect.
+
+Mặc định sử dụng bộ xử lý TNCC tích hợp khi máy chủ yêu cầu.
+
+### tncc.wrapper_path
+
+Đường dẫn đến tệp thực thi wrapper TNCC Network Connect bên ngoài.
+
+Sử dụng bộ xử lý TNCC tích hợp nếu để trống.
+
+Xung đột với `tncc.device_id`, `tncc.user_agent`, `tncc.machine_identification_enabled` và `tncc.certificates`.
+
+### tncc.device_id
+
+ID thiết bị được báo cáo bởi bộ xử lý TNCC tích hợp.
+
+Xung đột với `tncc.wrapper_path`.
+
+### tncc.user_agent
+
+User agent được sử dụng bởi bộ xử lý TNCC tích hợp.
+
+Mặc định sử dụng `Neoteris HC Http`.
+
+Xung đột với `tncc.wrapper_path`.
+
+### tncc.machine_identification_enabled
+
+Bật nhận dạng máy TNCC tích hợp, bao gồm nền tảng, tên máy chủ và các địa chỉ MAC quan sát được.
+
+Xung đột với `tncc.wrapper_path`.
+
+### tncc.certificates
+
+Chứng chỉ máy được bộ xử lý TNCC tích hợp sử dụng để trả lời các yêu cầu chứng chỉ.
+
+Yêu cầu `tncc.machine_identification_enabled`.
+
+Xung đột với `tncc.wrapper_path`.
+
+### tncc.certificates.certificate
+
+Nội dung chứng chỉ máy TNCC ở định dạng PEM.
+
+Xung đột với `tncc.certificates.certificate_path`.
+
+### tncc.certificates.certificate_path
+
+Đường dẫn chứng chỉ máy TNCC ở định dạng PEM.
+
+Xung đột với `tncc.certificates.certificate`.
+
+### fortinet_host_check
+
+Ghi đè kết quả hostcheck Fortinet, được gửi khi máy chủ yêu cầu.
+
+Bị tắt nếu `fortinet_host_check.hostcheck` để trống.
+
+Một số máy chủ Fortinet chỉ yêu cầu hostcheck từ các user agent FortiClient được nhận dạng. Hãy cấu hình `user_agent` khi chính sách máy chủ yêu cầu.
+
+### fortinet_host_check.hostcheck
+
+Chuỗi kết quả hostcheck Fortinet.
+
+Định dạng thông thường là `<security-status>,<os-version>`, ví dụ `0100,10.0.19042`. `security-status` gồm bốn ký tự `0` hoặc `1` đại diện lần lượt cho tường lửa bên thứ ba, phần mềm diệt virus bên thứ ba, tường lửa FortiClient và phần mềm diệt virus FortiClient.
+
+### fortinet_host_check.check_virtual_desktop
+
+Chuỗi kết quả kiểm tra máy tính ảo Fortinet.
+
+FortiClient thường gửi các địa chỉ MAC phân tách bằng dấu hai chấm và nối bằng `|`, ví dụ `74:78:27:4d:81:93|84:1b:77:3a:95:84`.
+
+### no_udp
+
+Tắt kênh dữ liệu phụ DTLS hoặc ESP và chỉ sử dụng kênh dữ liệu TLS.
+
+### dtls_local_port
+
+Cổng UDP cục bộ được dùng bởi kênh dữ liệu phụ DTLS hoặc ESP trực tiếp.
+
+Mặc định sử dụng một cổng tạm thời được chọn tự động.
+
+### compression_disabled
+
+Tắt thương lượng nén AnyConnect.
+
+Theo mặc định, nén không trạng thái `oc-lz4` và `lzs` được thương lượng cho CSTP và DTLS khi máy chủ hỗ trợ.
+
+Xung đột với `compression_mode` được đặt thành `all`.
+
+### compression_mode
+
+Chế độ nén AnyConnect, một trong:
+
+- `stateless`: Quảng bá nén không trạng thái `oc-lz4` và `lzs`.
+- `all`: Quảng bá thêm nén có trạng thái `deflate` cho CSTP.
+
+Mặc định sử dụng `stateless`.
+
+### ipv6_disabled
+
+Tắt yêu cầu và sử dụng cấu hình đường hầm IPv6.
+
+### http_keepalive_disabled
+
+Tắt tái sử dụng kết nối HTTP trong quá trình gửi yêu cầu xác thực và cấu hình.
+
+### xml_post_disabled
+
+Tắt xác thực XML POST của AnyConnect và bắt đầu xác thực bằng luồng GET cũ.
+
+### external_auth_disabled
+
+Tắt xác thực bằng trình duyệt bên ngoài như SSO và SAML cho AnyConnect, GlobalProtect và Fortinet.
+
+### password_authentication_disabled
+
+Hủy xác thực AnyConnect nếu máy chủ trả về biểu mẫu xác thực không thành công, tương ứng hành vi `--no-passwd` của OpenConnect.
+
+### tcp_keep_alive_enabled
+
+Bật TCP keep alive cho kết nối trực tiếp tới máy chủ VPN.
+
+Đặt `tcp_keep_alive` hoặc `tcp_keep_alive_interval` cũng sẽ bật tùy chọn này. Khi bật mà không đặt thời lượng nào, giá trị mặc định của hệ điều hành sẽ được sử dụng.
+
+Xung đột với `disable_tcp_keep_alive`.
+
+### pfs
+
+Yêu cầu các bộ mã hóa TLS có bí mật chuyển tiếp (forward-secret) cho TLS 1.2 trở về trước.
+
+### mtu
+
+MTU đường hầm ưu tiên.
+
+MTU được thương lượng sẽ bị giới hạn không vượt quá giá trị này.
+
+Các giá trị khác 0 nhỏ hơn `576` được coi là `576`. Giá trị tối đa là `65535`.
+
+### base_mtu
+
+MTU đường dẫn cơ sở dùng để tính MTU đường hầm AnyConnect, GlobalProtect, F5 và Fortinet sau khi trừ phần tiêu đề IP ngoài, giao thức truyền tải và giao thức VPN.
+
+Mặc định sử dụng `1406`.
+
+Các biến thể này coi giá trị nhỏ hơn `1280` là `1280`. Giá trị tối đa là `65535`.
+
+### dpd_interval
+
+Ghi đè khoảng thời gian Phát hiện peer chết (Dead Peer Detection).
+
+Mặc định sử dụng khoảng thời gian do máy chủ cung cấp hoặc theo từng biến thể.
+
+Các giá trị dương nhỏ hơn `2s` được coi là `2s`. Giá trị không được âm.
+
+### reconnect_timeout
+
+Tổng thời gian chờ lùi (backoff) tích lũy tối đa sau các lần thử kết nối lại thất bại.
+
+Mặc định sử dụng `300s`.
+
+Giá trị không được âm.
+
+### trojan_interval
+
+Ghi đè khoảng thời gian giữa các lần gửi báo cáo HIP của GlobalProtect hoặc kiểm tra TNCC của Network Connect.
+
+Mặc định sử dụng khoảng thời gian do máy chủ cung cấp. GlobalProtect dùng `1h` khi máy chủ không cung cấp.
+
+Giá trị không được âm.
+
+### queue_length
+
+Độ dài hàng đợi gói tin inbound và outbound giữa lớp truyền tải VPN và giao diện đường hầm.
+
+Mặc định sử dụng `32`.
+
+### allow_insecure_crypto
+
+Bật các bộ mã hóa TLS và DTLS yếu cũng như khả năng tương thích TLS 1.0 cần thiết cho các máy chủ VPN cũ.
+
+Tắt theo mặc định; nếu tắt, các phiên bản TLS dưới 1.2 sẽ bị từ chối.
+
+### tls
+
+Cấu hình TLS của OpenConnect.
+
+### tls.insecure
+
+Tắt xác minh chứng chỉ và tên máy chủ của máy chủ VPN.
+
+Tắt theo mặc định. Nên ưu tiên `tls.certificate_authority` hoặc `tls.peer_fingerprint` khi có thể.
+
+### tls.server_name
+
+Tên máy chủ dùng cho TLS SNI và xác minh tên máy chủ chứng chỉ.
+
+Mặc định sử dụng tên máy chủ từ `server`.
+
+### tls.peer_fingerprint
+
+Các dấu vân tay chứng chỉ máy chủ được phép. Có thể chỉ định một chuỗi đơn hoặc một danh sách.
+
+Các định dạng được hỗ trợ:
+
+- Dấu vân tay chứng chỉ SHA-1 không tiền tố tương thích với `--servercert` của OpenConnect.
+- `sha1:<hex>`: Dấu vân tay SPKI SHA-1.
+- `sha256:<hex>`: Dấu vân tay SPKI SHA-256.
+- `pin-sha256:<base64>`: Ghim SPKI SHA-256 mã hóa Base64.
+
+Dấu vân tay đã mã hóa ở mọi định dạng có thể viết tắt thành tiền tố tối thiểu 4 ký tự. Khi được cấu hình, chứng chỉ peer phải khớp một trong các dấu vân tay này; một kết quả khớp có thể cho phép chứng chỉ vốn không được tin cậy.
+
+### tls.system_trust_disabled
+
+Tắt kho chứng chỉ CA hệ thống.
+
+Sử dụng `tls.certificate_authority` hoặc `tls.peer_fingerprint` để thiết lập độ tin cậy khi bật tùy chọn này.
+
+### tls.certificate_authority
+
+Nội dung chứng chỉ CA đáng tin cậy bổ sung ở định dạng PEM.
+
+Các chứng chỉ này được thêm vào kho chứng chỉ hệ thống.
+
+Xung đột với `tls.certificate_authority_path`.
+
+### tls.certificate_authority_path
+
+Đường dẫn đến các chứng chỉ CA đáng tin cậy bổ sung ở định dạng PEM.
+
+Các chứng chỉ này được thêm vào kho chứng chỉ hệ thống.
+
+Xung đột với `tls.certificate_authority`.
+
+### tls.client_certificate
+
+Nội dung chuỗi chứng chỉ ứng dụng khách ở định dạng PEM.
+
+Xung đột với `tls.client_certificate_path`.
+
+### tls.client_certificate_path
+
+Đường dẫn chuỗi chứng chỉ ứng dụng khách ở định dạng PEM.
+
+Xung đột với `tls.client_certificate`.
+
+### tls.client_key
+
+Nội dung khóa riêng tư ứng dụng khách ở định dạng PEM.
+
+Xung đột với `tls.client_key_path`.
+
+### tls.client_key_path
+
+Đường dẫn khóa riêng tư ứng dụng khách ở định dạng PEM.
+
+Xung đột với `tls.client_key`.
+
+Chứng chỉ và khóa ứng dụng khách phải cùng được đặt hoặc cùng để trống.
+
+### tls.client_key_password
+
+Mật khẩu cho khóa riêng tư ứng dụng khách đã mã hóa.
+
+### tls.mca_certificate
+
+Nội dung chuỗi chứng chỉ xác thực đa chứng chỉ (MCA) của AnyConnect ở định dạng PEM.
+
+Xung đột với `tls.mca_certificate_path`.
+
+### tls.mca_certificate_path
+
+Đường dẫn chuỗi chứng chỉ xác thực đa chứng chỉ (MCA) của AnyConnect ở định dạng PEM.
+
+Xung đột với `tls.mca_certificate`.
+
+### tls.mca_key
+
+Nội dung khóa riêng tư xác thực đa chứng chỉ (MCA) của AnyConnect ở định dạng PEM.
+
+Xung đột với `tls.mca_key_path`.
+
+### tls.mca_key_path
+
+Đường dẫn khóa riêng tư xác thực đa chứng chỉ (MCA) của AnyConnect ở định dạng PEM.
+
+Xung đột với `tls.mca_key`.
+
+Chứng chỉ và khóa MCA phải cùng được đặt hoặc cùng để trống.
+
+### tls.mca_key_password
+
+Mật khẩu cho khóa riêng tư MCA đã mã hóa.
+
+### form_entries
+
+Các giá trị ghi đè cho trường biểu mẫu xác thực.
+
+Một mục khớp theo `submission_key` khi được đặt, hoặc theo tổ hợp `form_id` và `name`. Các mục khớp sau sẽ được ưu tiên.
+
+### form_entries.form_id
+
+Mã định danh biểu mẫu xác thực dùng cùng `form_entries.name` khi `form_entries.submission_key` trống.
+
+### form_entries.submission_key
+
+Khóa gửi trường xác thực.
+
+Bắt buộc có `form_entries.submission_key` hoặc cả hai trường `form_entries.form_id` và `form_entries.name`.
+
+### form_entries.name
+
+Tên trường xác thực dùng cùng `form_entries.form_id` khi `form_entries.submission_key` trống.
+
+### form_entries.value
+
+Giá trị được cung cấp tự động cho trường xác thực tương ứng.
+
+Xung đột với `form_entries.promote`.
+
+### form_entries.promote
+
+Yêu cầu nhập tương tác cho trường xác thực tương ứng thay vì cung cấp giá trị tự động.
+
+Xung đột với `form_entries.value`.
+
+### on_demand
+
+<Callout type="info" title="Kể từ sing-box 1.15.0" />
+
+Cho phép ngắt kết nối điểm cuối khi cần thiết.
+
+## Trường UDP NAT [#udp-nat-fields]
+
+Xem [Trường UDP NAT](/configuration/shared/udp-nat/) để biết chi tiết.
+
+## Trường Dial [#dial-fields]
+
+Xem [Trường Dial](/configuration/shared/dial/) để biết chi tiết.
+
+## Xác thực tương tác [#interactive-authentication]
+
+Sử dụng `Công cụ` > `Điểm cuối` trong bảng điều khiển sing-box hoặc bất kỳ ứng dụng khách đồ họa sing-box nào để xác thực và quản lý điểm cuối.
+
+## DNS
+
+Cấu hình một [máy chủ DNS OpenConnect](/configuration/dns/server/openconnect/) để sử dụng các cài đặt DNS được đẩy xuống.

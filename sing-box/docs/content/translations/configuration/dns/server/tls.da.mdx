@@ -1,0 +1,56 @@
+---
+title: DNS over TLS (DoT)
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 853,
+        
+        "tls": {},
+        
+        // Dial-felter
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Forskel fra den ældre TLS-server">
+
+* Den gamle server bruger som standard standard-outbound, medmindre detour er angivet; den nye bruger en dialer ligesom en outbound, hvilket som standard svarer til en tom direct-outbound.
+* Den gamle server bruger `address_resolver` og `address_strategy` til at slå domænenavnet i serveren op; den nye bruger i stedet `domain_resolver` og `domain_strategy` i [Dial-felter](/configuration/shared/dial/).
+
+</Callout>
+
+### Felter [#fields]
+
+#### server
+
+**Påkrævet**
+
+DNS-serverens adresse.
+
+Hvis der bruges et domænenavn, skal `domain_resolver` også angives for at slå IP-adressen op.
+
+#### server_port
+
+DNS-serverens port.
+
+`853` bruges som standard.
+
+#### tls
+
+TLS-konfiguration, se [TLS](/configuration/shared/tls/#outbound).
+
+### Dial-felter [#dial-fields]
+
+Se [Dial-felter](/configuration/shared/dial/) for flere oplysninger.

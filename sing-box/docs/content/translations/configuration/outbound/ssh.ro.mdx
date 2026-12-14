@@ -1,0 +1,104 @@
+---
+title: SSH
+---
+
+<Callout type="info" title="Modificări în sing-box 1.14.0">
+
+- ➕ [cipher](#cipher)
+- ➕ [mac](#mac)
+- ➕ [kex_algorithm](#kex_algorithm)
+
+</Callout>
+
+### Structură [#structure]
+
+```json
+{
+  "type": "ssh",
+  "tag": "ssh-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 22,
+  "user": "root",
+  "password": "admin",
+  "private_key": "",
+  "private_key_path": "$HOME/.ssh/id_rsa",
+  "private_key_passphrase": "",
+  "host_key": [
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdH..."
+  ],
+  "host_key_algorithms": [],
+  "client_version": "SSH-2.0-OpenSSH_7.4p1",
+  "cipher": [],
+  "mac": [],
+  "kex_algorithm": [],
+
+  ... // Câmpuri de conectare
+}
+```
+
+### Câmpuri [#fields]
+
+#### server
+
+**Obligatoriu**
+
+Adresa serverului.
+
+#### server_port
+
+Portul serverului. Dacă este gol, se va folosi 22.
+
+#### user
+
+Utilizator SSH; dacă este gol, se va folosi `root`.
+
+#### password
+
+Parola.
+
+#### private_key
+
+Cheia privată.
+
+#### private_key_path
+
+Calea către cheia privată.
+
+#### private_key_passphrase
+
+Fraza de acces a cheii private.
+
+#### host_key
+
+Cheia gazdei. Acceptă orice cheie dacă este gol.
+
+#### host_key_algorithms
+
+Algoritmii cheii gazdei.
+
+#### client_version
+
+Versiunea clientului. Dacă este gol, se va folosi o versiune aleatorie.
+
+#### cipher
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Cifruri permise. Dacă este gol, se folosesc valorile implicite.
+
+#### mac
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Algoritmi MAC permiși. Dacă este gol, se folosesc valorile implicite.
+
+#### kex_algorithm
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Algoritmi permiși de schimb de chei. Dacă este gol, se folosesc valorile implicite.
+
+### Câmpuri de conectare [#dial-fields]
+
+Consultați [Câmpuri de conectare](/configuration/shared/dial/) pentru detalii.

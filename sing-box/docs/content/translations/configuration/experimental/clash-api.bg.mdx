@@ -1,0 +1,184 @@
+---
+title: Clash API
+---
+
+<Callout type="info" title="Промени в sing-box 1.10.0">
+
+- ➕ [access_control_allow_origin](#access_control_allow_origin)
+- ➕ [access_control_allow_private_network](#access_control_allow_private_network)
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.8.0">
+
+- 🗑️ [store_mode](#store_mode)
+- 🗑️ [store_selected](#store_selected)
+- 🗑️ [store_fakeip](#store_fakeip)
+- 🗑️ [cache_file](#cache_file)
+- 🗑️ [cache_id](#cache_id)
+
+</Callout>
+
+### Структура [#structure]
+
+<Tabs items={["Структура", "Пример (онлайн)", "Пример (изтегляне)"]}>
+<Tab value="Структура">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "external_ui": "",
+  "external_ui_download_url": "",
+  "external_ui_download_detour": "",
+  "secret": "",
+  "default_mode": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+
+  // Остаряло
+
+  "store_mode": false,
+  "store_selected": false,
+  "store_fakeip": false,
+  "cache_file": "",
+  "cache_id": ""
+}
+```
+
+</Tab>
+<Tab value="Пример (онлайн)">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "access_control_allow_origin": [
+    "http://127.0.0.1",
+    "http://yacd.haishan.me"
+  ],
+  "access_control_allow_private_network": true
+}
+```
+
+</Tab>
+<Tab value="Пример (изтегляне)">
+
+```json
+{
+  "external_controller": "0.0.0.0:9090",
+  "external_ui": "dashboard"
+  // "external_ui_download_detour": "direct"
+}
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+Можете да пропуснете скобите за JSON масив `[]`, когато съдържанието е само един елемент.
+
+</Callout>
+
+### Полета [#fields]
+
+#### external_controller
+
+Адрес за слушане на RESTful уеб API. Ако е празно, Clash API е деактивиран.
+
+#### external_ui
+
+Относителен път спрямо директорията с конфигурацията или абсолютен път до директория, в която сте поставили статични уеб ресурси. sing-box ще ги обслужва на `http://{{external-controller}}/ui`.
+
+#### external_ui_download_url
+
+URL адрес за изтегляне на ZIP архив с външен потребителски интерфейс; използва се, ако указаната директория `external_ui` е празна.
+
+Ако е празно, се използва `https://github.com/MetaCubeX/Yacd-meta/archive/gh-pages.zip`.
+
+#### external_ui_download_detour
+
+Етикет на изходящата връзка за изтегляне на външния потребителски интерфейс.
+
+Ако е празно, се използва изходящата връзка по подразбиране.
+
+#### secret
+
+Таен ключ за RESTful API (по избор).
+Удостоверяването се извършва чрез HTTP заглавката `Authorization: Bearer ${secret}`.
+ВИНАГИ задавайте таен ключ, ако RESTful API слуша на `0.0.0.0`.
+
+#### default_mode
+
+Режим по подразбиране в Clash; ако е празно, се използва `Rule`.
+
+Тази настройка няма пряк ефект, но може да се използва в правилата за маршрутизиране и DNS правилата чрез елемента `clash_mode`.
+
+#### access_control_allow_origin
+
+Разрешени CORS източници; ако е празно, се използва `*`.
+
+За достъп до Clash API в частна мрежа от публичен уебсайт трябва изрично да го посочите в `access_control_allow_origin`, вместо да използвате `*`.
+
+#### access_control_allow_private_network
+
+Позволява достъп от частна мрежа.
+
+За достъп до Clash API в частна мрежа от публичен уебсайт `access_control_allow_private_network` трябва да бъде активирано.
+
+#### store_mode
+
+<Callout type="error" title="Остаряло в sing-box 1.8.0">
+
+`store_mode` е остаряло в Clash API и е активирано по подразбиране при `cache_file.enabled`.
+
+</Callout>
+
+Съхранява режима на Clash в кеш файла.
+
+#### store_selected
+
+<Callout type="error" title="Остаряло в sing-box 1.8.0">
+
+`store_selected` е остаряло в Clash API и е активирано по подразбиране при `cache_file.enabled`.
+
+</Callout>
+
+<Callout type="info">
+
+За целевите изходящи връзки трябва да бъде зададен етикет.
+
+</Callout>
+
+Съхранява избраната изходяща връзка за изходящата връзка `Selector` в кеш файла.
+
+#### store_fakeip
+
+<Callout type="error" title="Остаряло в sing-box 1.8.0">
+
+`store_fakeip` е остаряло в Clash API и е преместено в `cache_file.store_fakeip`.
+
+</Callout>
+
+Съхранява FakeIP в кеш файла.
+
+#### cache_file
+
+<Callout type="error" title="Остаряло в sing-box 1.8.0">
+
+`cache_file` е остаряло в Clash API и е преместено в `cache_file.enabled` и `cache_file.path`.
+
+</Callout>
+
+Път до кеш файла; ако е празно, се използва `cache.db`.
+
+#### cache_id
+
+<Callout type="error" title="Остаряло в sing-box 1.8.0">
+
+`cache_id` е остаряло в Clash API и е преместено в `cache_file.cache_id`.
+
+</Callout>
+
+Идентификатор в кеш файла.
+
+Ако не е празно, данните за конфигурацията използват отделно хранилище с този ключ.

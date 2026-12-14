@@ -1,0 +1,52 @@
+---
+title: Direct
+---
+
+<Callout type="info" title="sing-box 1.11.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+`direct` ಔಟ್‌ಬೌಂಡ್ ವಿನಂತಿಗಳನ್ನು ನೇರವಾಗಿ ಕಳುಹಿಸುತ್ತದೆ.
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### override_address
+
+<Callout type="error" title="sing-box 1.11.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+ಗಮ್ಯಸ್ಥಾನ ಓವರ್‌ರೈಡ್ ಕ್ಷೇತ್ರಗಳನ್ನು sing-box 1.11.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು sing-box 1.13.0 ನಲ್ಲಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ, [ವಲಸೆ](/migration/#migrate-destination-override-fields-to-route-options) ನೋಡಿ.
+
+</Callout>
+
+ಸಂಪರ್ಕ ಗಮ್ಯಸ್ಥಾನ ವಿಳಾಸವನ್ನು ಓವರ್‌ರೈಡ್ ಮಾಡಿ.
+
+#### override_port
+
+<Callout type="error" title="sing-box 1.11.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+ಗಮ್ಯಸ್ಥಾನ ಓವರ್‌ರೈಡ್ ಕ್ಷೇತ್ರಗಳನ್ನು sing-box 1.11.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು sing-box 1.13.0 ನಲ್ಲಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ, [ವಲಸೆ](/migration/#migrate-destination-override-fields-to-route-options) ನೋಡಿ.
+
+</Callout>
+
+ಸಂಪರ್ಕ ಗಮ್ಯಸ್ಥಾನ ಪೋರ್ಟ್ ಅನ್ನು ಓವರ್‌ರೈಡ್ ಮಾಡಿ.
+
+### ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು [#dial-fields]
+
+ವಿವರಗಳಿಗಾಗಿ [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/) ನೋಡಿ.

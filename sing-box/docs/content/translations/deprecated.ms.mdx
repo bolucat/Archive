@@ -1,0 +1,216 @@
+---
+title: Senarai Ciri Ditamatkan
+---
+
+## 1.15.0
+
+#### Pilihan `stack` TUN
+
+Pilihan `stack` TUN telah ditamatkan dan akan dialih keluar dalam sing-box 1.17.0.
+
+Sejak 1.15.0, sing-tun menggunakan tindanan TCP/IP sendiri, dengan penambahbaikan ketara berbanding semua pelaksanaan
+sebelumnya dari segi prestasi puncak, kecekapan tenaga dan penggunaan memori.
+Alih keluar pilihan `stack` untuk menggunakannya, lihat [Migrasi](/migration/#migrate-tun-stack).
+
+[Tag binaan](/installation/build-from-source/#build-tags) `with_gvisor` tidak lagi disertakan secara lalai;
+mengkonfigurasi `gvisor` atau `mixed` tanpanya akan mencetuskan amaran penamatan dan beralih kepada tindanan TCP/IP sing-tun sendiri.
+
+#### `fallback_delay` berangka dalam tindakan peraturan penghalaan
+
+`fallback_delay` berangka dalam tindakan peraturan penghalaan telah ditamatkan,
+gunakan rentetan tempoh (seperti `"300ms"`) sebagai ganti.
+
+Format lama akan dialih keluar dalam sing-box 1.17.0.
+
+## 1.14.10
+
+#### Perkhidmatan CCM dan OCM
+
+Perkhidmatan CCM dan OCM telah dialih keluar dalam sing-box 1.14.10.
+
+Penggunaan ini tidak mempunyai nilai; gunakan ADE sebagai ganti. Kedua-dua perkhidmatan sudah lama tidak dapat berfungsi dengan baik dan membawa risiko.
+
+## 1.14.0
+
+#### Pilihan set peraturan jauh `download_detour` lama [#pilihan-rule-set-jauh-download_detour-lama]
+
+Pilihan set peraturan jauh `download_detour` lama telah ditamatkan,
+gunakan `http_client` sebagai ganti.
+
+Medan lama akan dialih keluar dalam sing-box 1.16.0.
+
+#### Klien HTTP lalai tersirat
+
+Klien HTTP lalai tersirat yang menggunakan sambungan keluar lalai untuk set peraturan jauh telah ditamatkan.
+Konfigurasikan `http_clients` dan `route.default_http_client` secara eksplisit.
+
+Tingkah laku lama akan dialih keluar dalam sing-box 1.16.0.
+
+#### Pilihan ACME sebaris dalam TLS
+
+Pilihan ACME sebaris (`tls.acme`) telah ditamatkan
+dan boleh digantikan dengan penyedia sijil ACME,
+lihat [Migrasi](/migration/#migrate-inline-acme-to-certificate-provider).
+
+Medan lama akan dialih keluar dalam sing-box 1.16.0.
+
+#### Pilihan tindakan peraturan DNS `strategy` lama
+
+Pilihan tindakan peraturan DNS `strategy` lama telah ditamatkan.
+
+Medan lama akan dialih keluar dalam sing-box 1.16.0.
+
+#### Item peraturan DNS `rule_set_ip_cidr_accept_empty` lama
+
+Item peraturan DNS `rule_set_ip_cidr_accept_empty` lama telah ditamatkan,
+lihat [Migrasi](/migration/#migrate-address-filter-fields-to-response-matching).
+
+Medan lama akan dialih keluar dalam sing-box 1.16.0.
+
+#### Pilihan DNS `independent_cache`
+
+Pilihan DNS `independent_cache` telah ditamatkan,
+lihat [Migrasi](/migration/#migrate-independent-dns-cache).
+
+Medan lama akan dialih keluar dalam sing-box 1.16.0.
+
+#### Pilihan fail cache `store_rdrc`
+
+Pilihan fail cache `store_rdrc` telah ditamatkan,
+lihat [Migrasi](/migration/#migrate-store_rdrc).
+
+Medan lama akan dialih keluar dalam sing-box 1.16.0.
+
+#### Medan Penapis Alamat lama dalam peraturan DNS
+
+Medan Penapis Alamat lama (`ip_cidr`, `ip_is_private` tanpa `match_response`)
+dalam peraturan DNS telah ditamatkan,
+lihat [Migrasi](/migration/#migrate-address-filter-fields-to-response-matching).
+
+Tingkah laku lama akan dialih keluar dalam sing-box 1.16.0.
+
+## 1.12.0
+
+#### Format pelayan DNS lama
+
+Pelayan DNS telah difaktor semula,
+lihat [Migrasi](/migration/#migrate-to-new-dns-server-formats).
+
+Format lama telah dialih keluar dalam sing-box 1.14.0.
+
+#### Item peraturan DNS `outbound`
+
+Peraturan DNS `outbound` lama telah ditamatkan
+dan boleh digantikan dengan medan dail,
+lihat [Migrasi](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver).
+
+#### Medan ECH lama
+
+Sokongan ECH telah dipindahkan untuk menggunakan stdlib dalam sing-box 1.12.0,
+yang tidak menyokong skema tandatangan PQ,
+jadi `pq_signature_schemes_enabled` telah ditamatkan dan tidak lagi berfungsi.
+
+Selain itu, `dynamic_record_sizing_disabled` tiada kaitan dengan ECH,
+ditambah secara tersilap, telah ditamatkan dan tidak lagi berfungsi.
+
+Medan-medan ini telah dialih keluar dalam sing-box 1.13.0.
+
+## 1.11.0
+
+#### Sambungan keluar khas lama [#outbound-khas-lama]
+
+Sambungan keluar khas lama (`block` / `dns`) telah ditamatkan
+dan boleh digantikan dengan tindakan peraturan,
+lihat [Migrasi](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+Medan lama telah dialih keluar dalam sing-box 1.13.0.
+
+#### Medan sambungan masuk lama [#medan-inbound-lama]
+
+Medan sambungan masuk lama (`inbound.<sniff/domain_strategy/...>`) telah ditamatkan
+dan boleh digantikan dengan tindakan peraturan,
+lihat [Migrasi](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+Medan lama telah dialih keluar dalam sing-box 1.13.0.
+
+#### Medan penggantian destinasi dalam sambungan keluar direct [#medan-penggantian-destinasi-dalam-outbound-direct]
+
+Medan penggantian destinasi (`override_address` / `override_port`) dalam sambungan keluar direct telah ditamatkan
+dan boleh digantikan dengan tindakan peraturan,
+lihat [Migrasi](/migration/#migrate-destination-override-fields-to-route-options).
+
+Medan lama telah dialih keluar dalam sing-box 1.13.0.
+
+#### Sambungan keluar WireGuard [#outbound-wireguard]
+
+Sambungan keluar WireGuard telah ditamatkan dan boleh digantikan dengan titik akhir,
+lihat [Migrasi](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+Sambungan keluar lama telah dialih keluar dalam sing-box 1.13.0.
+
+#### Pilihan GSO dalam TUN
+
+GSO tidak memberi sebarang kelebihan untuk senario proksi telus, telah ditamatkan dan tidak lagi berfungsi dalam TUN.
+
+Medan lama telah dialih keluar dalam sing-box 1.13.0.
+
+## 1.10.0
+
+#### Medan alamat TUN digabungkan
+
+`inet4_address` dan `inet6_address` digabungkan ke dalam `address`,
+`inet4_route_address` dan `inet6_route_address` digabungkan ke dalam `route_address`,
+`inet4_route_exclude_address` dan `inet6_route_exclude_address` digabungkan ke dalam `route_exclude_address`.
+
+Medan lama telah dialih keluar dalam sing-box 1.12.0.
+
+#### Item peraturan padanan sumber dinamakan semula
+
+Item peraturan penghalaan dan DNS `rule_set_ipcidr_match_source` dinamakan semula kepada
+`rule_set_ip_cidr_match_source` dan telah dialih keluar dalam sing-box 1.11.0.
+
+#### Sokongan untuk go1.18 dan go1.19 digugurkan
+
+Disebabkan kesukaran penyelenggaraan, sing-box 1.10.0 memerlukan sekurang-kurangnya Go 1.20 untuk dikompil.
+
+## 1.8.0
+
+#### Fail cache dan ciri berkaitan dalam Clash API
+
+`cache_file` dan ciri berkaitan dalam Clash API dipindahkan ke pilihan `cache_file` yang berasingan,
+lihat [Migrasi](/migration/#migrate-cache-file-from-clash-api-to-independent-options).
+
+#### GeoIP
+
+GeoIP telah ditamatkan dan dialih keluar dalam sing-box 1.12.0.
+
+Pangkalan data GeoIP National maxmind, sebagai pangkalan data klasifikasi IP,
+tidak sepenuhnya sesuai untuk pintasan trafik,
+dan semua pelaksanaan sedia ada mengalami penggunaan memori yang tinggi dan sukar diurus.
+
+sing-box 1.8.0 memperkenalkan [set peraturan](/configuration/rule-set/), yang boleh menggantikan GeoIP sepenuhnya,
+lihat [Migrasi](/migration/#migrate-geoip-to-rule-sets).
+
+#### Geosite
+
+Geosite telah ditamatkan dan dialih keluar dalam sing-box 1.12.0.
+
+Geosite, projek `domain-list-community` yang diselenggara oleh V2Ray sebagai penyelesaian pintasan trafik awal,
+mengalami beberapa masalah, termasuk kurang penyelenggaraan, peraturan yang tidak tepat dan sukar diurus.
+
+sing-box 1.8.0 memperkenalkan [set peraturan](/configuration/rule-set/), yang boleh menggantikan Geosite sepenuhnya,
+lihat [Migrasi](/migration/#migrate-geosite-to-rule-sets).
+
+## 1.6.0
+
+Ciri-ciri berikut akan ditanda sebagai ditamatkan dalam 1.5.0 dan dialih keluar sepenuhnya dalam 1.6.0.
+
+#### ShadowsocksR
+
+Sokongan ShadowsocksR tidak pernah didayakan secara lalai; memandangkan panel jualan proksi yang paling biasa digunakan dalam
+industri haram telah berhenti menggunakan protokol ini, tidak masuk akal untuk terus menyelenggaranya.
+
+#### Proxy Protocol
+
+Proxy Protocol ditambah melalui Pull Request, mempunyai masalah, hanya digunakan oleh bahagian belakang pemultipleks HTTP seperti nginx,
+bersifat mengganggu, dan tidak bermakna untuk tujuan proksi.

@@ -1,0 +1,32 @@
+---
+title: TCP Brutal
+---
+
+### Serverio reikalavimai [#server-requirements]
+
+* Linux
+* Įdiegtas `brutal` spūsčių valdymo algoritmo branduolio modulis
+
+Išsamiau žr. [tcp-brutal](https://github.com/apernet/tcp-brutal).
+
+### Struktūra [#structure]
+
+```json
+{
+  "enabled": true,
+  "up_mbps": 100,
+  "down_mbps": 100
+}
+```
+
+### Laukai [#fields]
+
+#### enabled
+
+Įjungti TCP Brutal spūsčių valdymo algoritmą.
+
+#### up_mbps, down_mbps
+
+**Privaloma**
+
+Išsiuntimo ir atsisiuntimo pralaidumas, Mbps.

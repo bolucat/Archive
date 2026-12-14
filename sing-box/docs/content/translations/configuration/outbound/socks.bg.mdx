@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+Изходящата връзка `socks` представлява клиент за socks4/socks4a/socks5.
+
+### Структура [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // Полета за свързване
+}
+```
+
+### Полета [#fields]
+
+#### server
+
+**Задължително**
+
+Адрес на сървъра.
+
+#### server_port
+
+**Задължително**
+
+Порт на сървъра.
+
+#### version
+
+Версия на SOCKS – една от `4` `4a` `5`.
+
+По подразбиране се използва SOCKS5.
+
+#### username
+
+Потребителско име за SOCKS.
+
+#### password
+
+Парола за SOCKS5.
+
+#### network
+
+Активирана мрежа.
+
+Една от `tcp` `udp`.
+
+По подразбиране са активирани и двете.
+
+#### udp_over_tcp
+
+Настройки на протокола UDP over TCP.
+
+Вижте [UDP Over TCP](/configuration/shared/udp-over-tcp/) за подробности.
+
+### Полета за свързване [#dial-fields]
+
+Вижте [Полета за свързване](/configuration/shared/dial/) за подробности.

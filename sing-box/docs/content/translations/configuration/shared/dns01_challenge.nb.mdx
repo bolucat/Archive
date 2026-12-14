@@ -1,0 +1,124 @@
+---
+title: Felt for DNS01-utfordring
+---
+
+<Callout type="info" title="Endringer i sing-box 1.14.0">
+
+- ➕ [ttl](#ttl)
+- ➕ [propagation_delay](#propagation_delay)
+- ➕ [propagation_timeout](#propagation_timeout)
+- ➕ [resolvers](#resolvers)
+- ➕ [override_domain](#override_domain)
+
+</Callout>
+
+<Callout type="info" title="Endringer i sing-box 1.13.0">
+
+- ➕ [alidns.security_token](#security_token)
+- ➕ [cloudflare.zone_token](#zone_token)
+- ➕ [acmedns](#acme-dns)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "ttl": "",
+  "propagation_delay": "",
+  "propagation_timeout": "",
+  "resolvers": [],
+  "override_domain": "",
+  "provider": "",
+
+  ... // Leverandørfelt
+}
+```
+
+### Felt [#fields]
+
+#### ttl
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+TTL for den midlertidige TXT-posten som brukes for DNS-utfordringen.
+
+#### propagation_delay
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Hvor lenge det skal ventes etter at utfordringsposten er opprettet, før spredningskontrollene starter.
+
+#### propagation_timeout
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Den lengste tiden det ventes på at utfordringsposten skal spres.
+
+Angi `-1` for å deaktivere spredningskontrollene.
+
+#### resolvers
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Foretrukne DNS-resolvere som brukes til kontroll av DNS-spredning.
+
+#### override_domain
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Overstyr domenenavnet som brukes for DNS-utfordringsposten.
+
+Nyttig når `_acme-challenge` er delegert til en annen sone.
+
+#### provider
+
+DNS-leverandøren. Se nedenfor for leverandørspesifikke felt.
+
+### Leverandørfelt [#provider-fields]
+
+#### Alibaba Cloud DNS
+
+```json
+{
+  "provider": "alidns",
+  "access_key_id": "",
+  "access_key_secret": "",
+  "region_id": "",
+  "security_token": ""
+}
+```
+
+##### security_token
+
+Sikkerhetstoken for midlertidig STS-legitimasjon.
+
+#### Cloudflare
+
+```json
+{
+  "provider": "cloudflare",
+  "api_token": "",
+  "zone_token": ""
+}
+```
+
+##### zone_token
+
+Valgfritt API-token med tillatelsen `Zone:Read`.
+
+Når det er angitt, kan `api_token` avgrenses til én enkelt sone.
+
+#### ACME-DNS
+
+```json
+{
+  "provider": "acmedns",
+  "username": "",
+  "password": "",
+  "subdomain": "",
+  "server_url": ""
+}
+```
+
+Se [ACME-DNS](https://github.com/joohoi/acme-dns) for mer informasjon.

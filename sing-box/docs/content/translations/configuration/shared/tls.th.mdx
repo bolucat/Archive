@@ -1,0 +1,855 @@
+---
+title: TLS
+---
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.15.0">
+
+- ➕ [certificate_sha256](#certificate_sha256)
+- ➕ [client_certificate_sha256](#client_certificate_sha256)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.14.0">
+
+- ➕ [certificate_provider](#certificate_provider)
+- ➕ [handshake_timeout](#handshake_timeout)
+- ➕ [spoof](#spoof)
+- ➕ [spoof_method](#spoof_method)
+- ➕ [engine](#engine)
+- ⏳ [acme](#acme-fields)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.13.0">
+
+- ➕ [kernel_tx](#kernel_tx)
+- ➕ [kernel_rx](#kernel_rx)
+- ➕ [curve_preferences](#curve_preferences)
+- ➕ [certificate_public_key_sha256](#certificate_public_key_sha256)
+- ➕ [client_certificate](#client_certificate)
+- ➕ [client_certificate_path](#client_certificate_path)
+- ➕ [client_key](#client_key)
+- ➕ [client_key_path](#client_key_path)
+- ➕ [client_authentication](#client_authentication)
+- ➕ [client_certificate_public_key_sha256](#client_certificate_public_key_sha256)
+- ➕ [ech.query_server_name](#query_server_name)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.12.0">
+
+- ➕ [fragment](#fragment)
+- ➕ [fragment_fallback_delay](#fragment_fallback_delay)
+- ➕ [record_fragment](#record_fragment)
+- ⏳ [ech.pq_signature_schemes_enabled](#pq_signature_schemes_enabled)
+- ⏳ [ech.dynamic_record_sizing_disabled](#dynamic_record_sizing_disabled)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.10.0">
+
+- ⚠️ [utls](#utls)
+
+</Callout>
+
+### ขาเข้า [#inbound]
+
+```json
+{
+  "enabled": true,
+  "server_name": "",
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": [],
+  "certificate_path": "",
+  "client_authentication": "",
+  "client_certificate": [],
+  "client_certificate_path": [],
+  "client_certificate_sha256": [],
+  "client_certificate_public_key_sha256": [],
+  "key": [],
+  "key_path": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "certificate_provider": "",
+
+  // เลิกใช้แล้ว
+
+  "acme": {
+    "domain": [],
+    "data_directory": "",
+    "default_server_name": "",
+    "email": "",
+    "provider": "",
+    "disable_http_challenge": false,
+    "disable_tls_alpn_challenge": false,
+    "alternative_http_port": 0,
+    "alternative_tls_port": 0,
+    "external_account": {
+      "key_id": "",
+      "mac_key": ""
+    },
+    "dns01_challenge": {}
+  },
+  "ech": {
+    "enabled": false,
+    "key": [],
+    "key_path": "",
+
+    // เลิกใช้แล้ว
+    
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "reality": {
+    "enabled": false,
+    "handshake": {
+      "server": "google.com",
+      "server_port": 443,
+
+      ... // ฟิลด์ Dial
+    },
+    "private_key": "UuMBgl7MXTPx9inmQp2UC7Jcnwc6XYbwDNebonM-FCc",
+    "short_id": [
+      "0123456789abcdef"
+    ],
+    "max_time_difference": "1m"
+  }
+}
+```
+
+### ขาออก [#outbound]
+
+```json
+{
+  "enabled": true,
+  "engine": "",
+  "disable_sni": false,
+  "server_name": "",
+  "insecure": false,
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": "",
+  "certificate_path": "",
+  "certificate_sha256": [],
+  "certificate_public_key_sha256": [],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "fragment": false,
+  "fragment_fallback_delay": "",
+  "record_fragment": false,
+  "spoof": "",
+  "spoof_method": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "ech": {
+    "enabled": false,
+    "config": [],
+    "config_path": "",
+    "query_server_name": "",
+
+    // เลิกใช้แล้ว
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "utls": {
+    "enabled": false,
+    "fingerprint": ""
+  },
+  "reality": {
+    "enabled": false,
+    "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
+    "short_id": "0123456789abcdef"
+  }
+}
+```
+
+ค่าเวอร์ชัน TLS:
+
+* `1.0`
+* `1.1`
+* `1.2`
+* `1.3`
+
+ค่าชุดการเข้ารหัส:
+
+* `TLS_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_AES_128_GCM_SHA256`
+* `TLS_AES_256_GCM_SHA384`
+* `TLS_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`
+
+<Callout type="info">
+
+คุณสามารถละเครื่องหมาย JSON Array `[]` ได้เมื่อมีข้อมูลเพียงรายการเดียว
+
+</Callout>
+
+### ฟิลด์ [#fields]
+
+#### enabled
+
+เปิดใช้งาน TLS
+
+#### engine
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+เอนจิน TLS ที่จะใช้
+
+ค่า:
+
+* `go` (ค่าเริ่มต้น)
+* `apple`
+* `windows`
+
+ฟิลด์ที่รองรับ:
+
+* `server_name`
+* `insecure`
+* `alpn`
+* `min_version`
+* `max_version`
+* `certificate` / `certificate_path`
+* `certificate_sha256`
+* `certificate_public_key_sha256`
+* `handshake_timeout`
+
+ฟิลด์ที่ไม่รองรับ:
+
+* `disable_sni`
+* `cipher_suites`
+* `curve_preferences`
+* `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
+* `fragment` / `record_fragment`
+* `kernel_tx` / `kernel_rx`
+* `ech`
+* `utls`
+* `reality`
+
+<Callout type="info">
+
+`windows` ใช้ Schannel ผ่าน SSPI ใช้ได้เฉพาะบน Windows build 17763 ขึ้นไป (Windows 10 เวอร์ชัน 1809, Windows Server 2019 หรือใหม่กว่า)
+
+</Callout>
+
+<Callout type="info">
+
+TLS 1.3 จะถูกเจรจาเฉพาะบน Windows 11 หรือ Windows Server 2022 ขึ้นไปเท่านั้น
+
+</Callout>
+
+ช่วงเวอร์ชันเริ่มต้นคือ TLS 1.2 ถึง TLS 1.3 ซึ่งตรงกับเอนจิน `go`
+
+#### disable_sni
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+ไม่ส่งชื่อเซิร์ฟเวอร์ใน ClientHello
+
+#### server_name
+
+ใช้เพื่อตรวจสอบชื่อโฮสต์บนใบรับรองที่ส่งกลับมาเว้นแต่จะตั้งค่า insecure
+
+นอกจากนี้ยังถูกรวมไว้ในการจับมือของไคลเอนต์เพื่อรองรับ virtual hosting เว้นแต่จะเป็นที่อยู่ IP
+
+#### insecure
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+ยอมรับใบรับรองเซิร์ฟเวอร์ใดๆ ทั้งหมด
+
+#### alpn
+
+รายการโปรโตคอลระดับแอปพลิเคชันที่รองรับตามลำดับความสำคัญ
+
+หากทั้งสองฝ่ายรองรับ ALPN โปรโตคอลที่เลือกจะเป็นหนึ่งในรายการนี้ และการเชื่อมต่อจะล้มเหลวหากไม่มีโปรโตคอลที่รองรับร่วมกัน
+
+ดู [Application-Layer Protocol Negotiation](https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation)
+
+#### min_version
+
+เวอร์ชัน TLS ต่ำสุดที่ยอมรับได้
+
+ใช้ TLS 1.2 โดยค่าเริ่มต้น
+
+#### max_version
+
+เวอร์ชัน TLS สูงสุดที่ยอมรับได้
+
+โดยค่าเริ่มต้น เวอร์ชันสูงสุดในปัจจุบันคือ TLS 1.3
+
+#### cipher_suites
+
+รายการชุดการเข้ารหัส TLS 1.0–1.2 ที่เปิดใช้งาน ลำดับในรายการจะถูกละเว้น
+โปรดทราบว่าไม่สามารถกำหนดค่าชุดการเข้ารหัสของ TLS 1.3 ได้
+
+หากว่างเปล่า จะใช้รายการเริ่มต้นที่ปลอดภัย รายการชุดการเข้ารหัสเริ่มต้นอาจเปลี่ยนแปลงได้ตามเวลา
+
+#### curve_preferences
+
+ชุดกลไกการแลกเปลี่ยนคีย์ที่รองรับ ลำดับในรายการจะถูกละเว้น และจะเลือกกลไกการแลกเปลี่ยนคีย์
+จากรายการนี้ตามลำดับความสำคัญภายในของ Golang
+
+ค่าที่ใช้ได้ซึ่งเป็นรายการเริ่มต้นด้วย:
+
+* `P256`
+* `P384`
+* `P521`
+* `X25519`
+* `X25519MLKEM768`
+
+#### certificate
+
+อาร์เรย์บรรทัดของห่วงโซ่ใบรับรองเซิร์ฟเวอร์ในรูปแบบ PEM
+
+#### certificate_path
+
+<Callout type="info">
+
+จะโหลดซ้ำโดยอัตโนมัติหากไฟล์มีการเปลี่ยนแปลง
+
+</Callout>
+
+พาธไปยังห่วงโซ่ใบรับรองเซิร์ฟเวอร์ในรูปแบบ PEM
+
+#### certificate_sha256
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.15.0" />
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+รายการแฮช SHA-256 ของใบรับรองเซิร์ฟเวอร์ในรูปแบบ base64
+
+แฮชคำนวณจากใบรับรองรูปแบบ DER ทั้งฉบับ ใช้ `certificate_public_key_sha256` หากต้องการปักหมุดเฉพาะคีย์สาธารณะ
+
+ในการสร้างแฮช SHA-256 สำหรับใบรับรอง ให้ใช้คำสั่งต่อไปนี้:
+
+```bash
+# สำหรับไฟล์ใบรับรอง
+openssl x509 -in certificate.pem -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# สำหรับใบรับรองจากเซิร์ฟเวอร์ระยะไกล
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### certificate_public_key_sha256
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+รายการแฮช SHA-256 ของคีย์สาธารณะของใบรับรองเซิร์ฟเวอร์ในรูปแบบ base64
+
+ในการสร้างแฮช SHA-256 สำหรับคีย์สาธารณะของใบรับรอง ให้ใช้คำสั่งต่อไปนี้:
+
+```bash
+# สำหรับไฟล์ใบรับรอง
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# สำหรับใบรับรองจากเซิร์ฟเวอร์ระยะไกล
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### client_certificate
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+อาร์เรย์บรรทัดของห่วงโซ่ใบรับรองไคลเอนต์ในรูปแบบ PEM
+
+#### client_certificate_path
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+พาธไปยังห่วงโซ่ใบรับรองไคลเอนต์ในรูปแบบ PEM
+
+#### client_key
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+อาร์เรย์บรรทัดของคีย์ส่วนตัวไคลเอนต์ในรูปแบบ PEM
+
+#### client_key_path
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+พาธไปยังคีย์ส่วนตัวไคลเอนต์ในรูปแบบ PEM
+
+#### key
+
+**สำหรับเซิร์ฟเวอร์เท่านั้น**
+
+อาร์เรย์บรรทัดของคีย์ส่วนตัวเซิร์ฟเวอร์ในรูปแบบ PEM
+
+#### key_path
+
+**สำหรับเซิร์ฟเวอร์เท่านั้น**
+
+<Callout type="info">
+
+จะโหลดซ้ำโดยอัตโนมัติหากไฟล์มีการเปลี่ยนแปลง
+
+</Callout>
+
+พาธไปยังคีย์ส่วนตัวเซิร์ฟเวอร์ในรูปแบบ PEM
+
+#### client_authentication
+
+**สำหรับเซิร์ฟเวอร์เท่านั้น**
+
+ประเภทการยืนยันตัวตนไคลเอนต์ที่จะใช้
+
+ค่าที่ใช้ได้:
+
+* `no` (ค่าเริ่มต้น)
+* `request`
+* `require-any`
+* `verify-if-given`
+* `require-and-verify`
+
+ต้องระบุอย่างน้อยหนึ่งรายการจาก `client_certificate`, `client_certificate_path`, `client_certificate_sha256` หรือ `client_certificate_public_key_sha256`
+หากตั้งค่าตัวเลือกนี้เป็น `verify-if-given` หรือ `require-and-verify`
+
+#### client_certificate
+
+**สำหรับเซิร์ฟเวอร์เท่านั้น**
+
+อาร์เรย์บรรทัดของห่วงโซ่ใบรับรองไคลเอนต์ในรูปแบบ PEM
+
+#### client_certificate_path
+
+**สำหรับเซิร์ฟเวอร์เท่านั้น**
+
+<Callout type="info">
+
+จะโหลดซ้ำโดยอัตโนมัติหากไฟล์มีการเปลี่ยนแปลง
+
+</Callout>
+
+รายการพาธไปยังห่วงโซ่ใบรับรองไคลเอนต์ในรูปแบบ PEM
+
+#### client_certificate_sha256
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.15.0" />
+
+**สำหรับเซิร์ฟเวอร์เท่านั้น**
+
+รายการแฮช SHA-256 ของใบรับรองไคลเอนต์ในรูปแบบ base64
+
+แฮชคำนวณจากใบรับรองรูปแบบ DER ทั้งฉบับ ดู [certificate_sha256](#certificate_sha256)
+
+#### client_certificate_public_key_sha256
+
+**สำหรับเซิร์ฟเวอร์เท่านั้น**
+
+รายการแฮช SHA-256 ของคีย์สาธารณะของใบรับรองไคลเอนต์ในรูปแบบ base64
+
+ในการสร้างแฮช SHA-256 สำหรับคีย์สาธารณะของใบรับรอง ให้ใช้คำสั่งต่อไปนี้:
+
+```bash
+# สำหรับไฟล์ใบรับรอง
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# สำหรับใบรับรองจากเซิร์ฟเวอร์ระยะไกล
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### kernel_tx
+
+<Callout type="info">
+
+รองรับบน Linux 5.1+ เท่านั้น ควรใช้เคอร์เนลรุ่นใหม่กว่าหากเป็นไปได้
+
+</Callout>
+
+<Callout type="info">
+
+รองรับเฉพาะ TLS 1.3
+
+</Callout>
+
+<Callout type="warn">
+
+kTLS TX อาจช่วยเพิ่มประสิทธิภาพได้เฉพาะเมื่อมี `splice(2)` (ปลายทั้งสองด้านต้องเป็น TCP หรือ TLS โดยไม่มีโปรโตคอลเพิ่มเติมหลังการจับมือ) มิฉะนั้นจะทำให้ประสิทธิภาพลดลงอย่างแน่นอน
+
+</Callout>
+
+เปิดใช้งานการรองรับการส่ง TLS ในระดับเคอร์เนล
+
+#### kernel_rx
+
+<Callout type="info">
+
+รองรับบน Linux 5.1+ เท่านั้น ควรใช้เคอร์เนลรุ่นใหม่กว่าหากเป็นไปได้
+
+</Callout>
+
+<Callout type="info">
+
+รองรับเฉพาะ TLS 1.3
+
+</Callout>
+
+<Callout type="error">
+
+kTLS RX จะทำให้ประสิทธิภาพลดลงอย่างแน่นอนแม้ว่าจะใช้ `splice(2)` อยู่ จึงไม่แนะนำให้เปิดใช้งาน
+
+</Callout>
+
+เปิดใช้งานการรองรับการรับ TLS ในระดับเคอร์เนล
+
+#### handshake_timeout
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+ระยะเวลาหมดเวลาการจับมือ TLS ในรูปแบบ Duration ของ golang
+
+ใช้ `15s` โดยค่าเริ่มต้น
+
+#### certificate_provider
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+**สำหรับเซิร์ฟเวอร์เท่านั้น**
+
+สตริงหรือออบเจ็กต์
+
+เมื่อเป็นสตริง คือ tag ของ[ผู้ให้บริการใบรับรอง](/configuration/shared/certificate-provider/) ที่ใช้ร่วมกัน
+
+เมื่อเป็นออบเจ็กต์ คือผู้ให้บริการใบรับรองแบบอินไลน์ ดู[ผู้ให้บริการใบรับรอง](/configuration/shared/certificate-provider/)สำหรับประเภทและฟิลด์ที่ใช้ได้
+
+## การรองรับ TLS แบบกำหนดเอง [#custom-tls-support]
+
+<Callout type="info" title="การรองรับ QUIC">
+
+ใน QUIC รองรับเฉพาะ ECH เท่านั้น
+
+</Callout>
+
+#### utls
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+<Callout type="error" title="ไม่แนะนำ">
+
+นักวิจัยได้ค้นพบช่องโหว่ด้านการตรวจจับลายนิ้วมือใน uTLS ซ้ำหลายครั้ง
+
+uTLS เป็นไลบรารี Go ที่พยายามเลียนแบบลายนิ้วมือ TLS ของเบราว์เซอร์ด้วยการคัดลอก
+โครงสร้าง ClientHello อย่างไรก็ตาม เบราว์เซอร์ใช้สแตก TLS ที่แตกต่างกันโดยสิ้นเชิง
+(Chrome ใช้ BoringSSL ส่วน Firefox ใช้ NSS) โดยมีพฤติกรรมการทำงานเฉพาะตัว
+ที่ไม่สามารถเลียนแบบได้เพียงแค่คัดลอกรูปแบบการจับมือ ทำให้สามารถตรวจจับได้
+นอกจากนี้ ไลบรารียังขาดการดูแลรักษาอย่างต่อเนื่องและมีคุณภาพโค้ดต่ำ
+จึงไม่เหมาะสำหรับการหลีกเลี่ยงการเซ็นเซอร์
+
+หากต้องการต้านทานการตรวจจับลายนิ้วมือ TLS ให้ใช้ [NaiveProxy](/configuration/inbound/naive/) แทน
+
+</Callout>
+
+uTLS เป็น fork ของ "crypto/tls" ที่ช่วยต้านทานการตรวจจับลายนิ้วมือ ClientHello
+
+ค่าลายนิ้วมือที่ใช้ได้:
+
+<Callout type="warn" title="ลบออกตั้งแต่ sing-box 1.10.0">
+
+ลายนิ้วมือ chrome แบบเก่าบางรายการถูกลบออกแล้วและจะสลับไปใช้ chrome แทน:
+
+- ❌ chrome_psk
+- ❌ chrome_psk_shuffle
+- ❌ chrome_padding_psk_shuffle
+- ❌ chrome_pq
+- ❌ chrome_pq_psk
+
+</Callout>
+
+* chrome
+* firefox
+* edge
+* safari
+* 360
+* qq
+* ios
+* android
+* random
+* randomized
+
+จะใช้ลายนิ้วมือ Chrome หากว่างเปล่า
+
+### ฟิลด์ ECH [#ech-fields]
+
+ECH (Encrypted Client Hello) เป็นส่วนขยาย TLS ที่ช่วยให้ไคลเอนต์เข้ารหัสส่วนแรกของข้อความ ClientHello ได้
+
+สามารถสร้างคีย์และการกำหนดค่า ECH ได้ด้วย `sing-box generate ech-keypair`
+
+#### pq_signature_schemes_enabled
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.12.0">
+
+`pq_signature_schemes_enabled` เลิกใช้ใน sing-box 1.12.0 และถูกลบออกใน sing-box 1.13.0
+
+</Callout>
+
+เปิดใช้งานการรองรับรูปแบบลายเซ็นใบรับรองแบบโพสต์ควอนตัมของเพียร์
+
+#### dynamic_record_sizing_disabled
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.12.0">
+
+`dynamic_record_sizing_disabled` เลิกใช้ใน sing-box 1.12.0 และถูกลบออกใน sing-box 1.13.0
+
+</Callout>
+
+ปิดใช้งานการปรับขนาดเรคคอร์ด TLS แบบปรับตัวได้
+
+เมื่อเป็น true จะใช้ขนาดเรคคอร์ด TLS ที่ใหญ่ที่สุดเท่าที่เป็นไปได้เสมอ  
+เมื่อเป็น false ขนาดของเรคคอร์ด TLS อาจถูกปรับเพื่อช่วยลดความหน่วง
+
+#### key
+
+**สำหรับเซิร์ฟเวอร์เท่านั้น**
+
+อาร์เรย์บรรทัดของคีย์ ECH ในรูปแบบ PEM
+
+#### key_path
+
+**สำหรับเซิร์ฟเวอร์เท่านั้น**
+
+<Callout type="info">
+
+จะโหลดซ้ำโดยอัตโนมัติหากไฟล์มีการเปลี่ยนแปลง
+
+</Callout>
+
+พาธไปยังคีย์ ECH ในรูปแบบ PEM
+
+#### config
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+อาร์เรย์บรรทัดของการกำหนดค่า ECH ในรูปแบบ PEM
+
+หากว่างเปล่า จะพยายามโหลดจาก DNS
+
+#### config_path
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+พาธไปยังการกำหนดค่า ECH ในรูปแบบ PEM
+
+หากว่างเปล่า จะพยายามโหลดจาก DNS
+
+#### query_server_name
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+แทนที่ชื่อโดเมนที่ใช้สำหรับคำขอเรคคอร์ด HTTPS ของ ECH
+
+หากว่างเปล่า จะใช้ `server_name` สำหรับคำขอ
+
+#### fragment
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+แบ่งส่วนการจับมือ TLS เพื่อหลีกเลี่ยงไฟร์วอลล์
+
+ฟีเจอร์นี้มีไว้เพื่อหลีกเลี่ยงไฟร์วอลล์อย่างง่ายที่อาศัย**การจับคู่แพ็กเก็ตข้อความธรรมดา**
+และไม่ควรใช้เพื่อหลีกเลี่ยงการเซ็นเซอร์จริง
+
+เนื่องจากประสิทธิภาพต่ำ ควรลองใช้ `record_fragment` ก่อน และใช้เฉพาะกับชื่อเซิร์ฟเวอร์ที่ทราบว่าถูกบล็อกเท่านั้น
+
+บน Linux แพลตฟอร์ม Apple และ Windows (ต้องใช้สิทธิ์ผู้ดูแลระบบ)
+สามารถตรวจหาเวลารอได้โดยอัตโนมัติ มิฉะนั้นจะสลับไป
+รอตามเวลาคงที่ที่ระบุใน `fragment_fallback_delay`
+
+นอกจากนี้ หากเวลารอจริงน้อยกว่า 20ms ก็จะสลับไปรอตามเวลาคงที่เช่นกัน
+เนื่องจากถือว่าเป้าหมายอยู่ภายในเครื่องหรืออยู่หลังพร็อกซีแบบโปร่งใส
+
+#### fragment_fallback_delay
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+ค่าสำรองที่ใช้เมื่อการแบ่งส่วน TLS ไม่สามารถกำหนดเวลารอโดยอัตโนมัติได้
+
+ใช้ `500ms` โดยค่าเริ่มต้น
+
+#### record_fragment
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+แบ่งส่วนการจับมือ TLS ออกเป็นหลายเรคคอร์ด TLS เพื่อหลีกเลี่ยงไฟร์วอลล์
+
+#### spoof
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+<Callout type="info">
+
+รองรับบน Linux, macOS และ Windows เท่านั้น และต้องใช้สิทธิ์ระดับสูง
+
+</Callout>
+
+แทรก TLS ClientHello ปลอมที่มี SNI ที่อยู่ในรายการอนุญาตก่อนแพ็กเก็ตจริง
+เพื่อหลอกอุปกรณ์กลางที่กรอง SNI ซึ่งอนุญาตเฉพาะชื่อโฮสต์บางรายการ
+
+ต้องใช้ `CAP_NET_RAW` และ `CAP_NET_ADMIN` บน Linux สิทธิ์ root บน macOS และ
+สิทธิ์ Administrator บน Windows ไม่รองรับ Windows บน ARM64
+
+#### spoof_method
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+วิธีที่เซิร์ฟเวอร์จริงปฏิเสธเซกเมนต์ปลอม
+
+| ค่า                        | พฤติกรรม                                                                                       |
+|----------------------------|------------------------------------------------------------------------------------------------|
+| `wrong-sequence` (ค่าเริ่มต้น) | หมายเลขลำดับ TCP ของเซกเมนต์ปลอมถูกตั้งไว้ก่อนหน้าต่างรับของเซิร์ฟเวอร์                             |
+| `wrong-checksum`           | ค่า checksum ของ TCP ในเซกเมนต์ปลอมถูกทำให้ไม่ถูกต้องโดยเจตนา                                       |
+| `wrong-ack`                | หมายเลขยืนยันการรับ TCP ของเซกเมนต์ปลอมถูกตั้งไว้ก่อนหน้าต่างส่งของเซิร์ฟเวอร์                       |
+| `wrong-md5`                | เซกเมนต์ปลอมมีตัวเลือกลายเซ็น TCP-MD5                                                           |
+| `wrong-timestamp`          | เซกเมนต์ปลอมมีเวลาประทับ TCP ย้อนหลัง รองรับเฉพาะ Linux/Windows ไม่รองรับบน macOS                  |
+
+### ฟิลด์ ACME [#acme-fields]
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.14.0">
+
+ตัวเลือก ACME แบบอินไลน์เลิกใช้ใน sing-box 1.14.0 และจะถูกลบออกใน sing-box 1.16.0 ดู[การย้ายระบบ](/migration/#migrate-inline-acme-to-certificate-provider)
+
+</Callout>
+
+#### domain
+
+รายการโดเมน
+
+จะปิดใช้งาน ACME หากว่างเปล่า
+
+#### data_directory
+
+ไดเรกทอรีสำหรับจัดเก็บข้อมูล ACME
+
+จะใช้ `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic` หากว่างเปล่า
+
+#### default_server_name
+
+ชื่อเซิร์ฟเวอร์ที่ใช้เมื่อเลือกใบรับรองหากฟิลด์ ServerName ของ ClientHello ว่างเปล่า
+
+#### email
+
+ที่อยู่อีเมลที่ใช้เมื่อสร้างหรือเลือกบัญชีเซิร์ฟเวอร์ ACME ที่มีอยู่แล้ว
+
+#### provider
+
+ผู้ให้บริการ ACME CA ที่จะใช้
+
+| ค่า                     | ผู้ให้บริการ  |
+|-------------------------|---------------|
+| `letsencrypt (ค่าเริ่มต้น)` | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | กำหนดเอง      |
+
+#### disable_http_challenge
+
+ปิดใช้งาน HTTP challenge ทั้งหมด
+
+#### disable_tls_alpn_challenge
+
+ปิดใช้งาน TLS-ALPN challenge ทั้งหมด
+
+#### alternative_http_port
+
+พอร์ตสำรองที่ใช้สำหรับ ACME HTTP challenge หากไม่ว่างเปล่า จะใช้พอร์ตนี้แทนพอร์ต 80 เพื่อเปิด
+listener สำหรับ HTTP challenge
+
+#### alternative_tls_port
+
+พอร์ตสำรองที่ใช้สำหรับ ACME TLS-ALPN challenge ระบบต้องส่งต่อพอร์ต 443 มายังพอร์ตนี้เพื่อให้ challenge
+สำเร็จ
+
+#### external_account
+
+EAB (External Account Binding) มีข้อมูลที่จำเป็นในการผูกหรือแมปบัญชี ACME เข้ากับบัญชีอื่นที่
+CA รู้จัก
+
+การผูกบัญชีภายนอก ใช้เพื่อเชื่อมโยงบัญชี ACME กับบัญชีที่มีอยู่ในระบบที่ไม่ใช่ ACME เช่น
+ฐานข้อมูลลูกค้าของ CA
+
+หากต้องการเปิดใช้งานการผูกบัญชี ACME CA ที่ให้บริการเซิร์ฟเวอร์ ACME ต้องส่งคีย์ MAC และ
+ตัวระบุคีย์ให้ไคลเอนต์ ACME ผ่านกลไกอื่นนอกเหนือจาก ACME §7.3.4
+
+#### external_account.key_id
+
+ตัวระบุคีย์
+
+#### external_account.mac_key
+
+คีย์ MAC
+
+#### dns01_challenge
+
+ฟิลด์ ACME DNS01 challenge หากกำหนดค่าไว้ วิธี challenge อื่นๆ จะถูกปิดใช้งาน
+
+ดูรายละเอียดที่[ฟิลด์ DNS01 Challenge](/configuration/shared/dns01_challenge/)
+
+### ฟิลด์ Reality [#reality-fields]
+
+#### handshake
+
+**สำหรับเซิร์ฟเวอร์เท่านั้น**
+
+**จำเป็น**
+
+ที่อยู่เซิร์ฟเวอร์จับมือและ[ฟิลด์ Dial](/configuration/shared/dial/)
+
+#### private_key
+
+**สำหรับเซิร์ฟเวอร์เท่านั้น**
+
+**จำเป็น**
+
+คีย์ส่วนตัว สร้างด้วย `sing-box generate reality-keypair`
+
+#### public_key
+
+**สำหรับไคลเอนต์เท่านั้น**
+
+**จำเป็น**
+
+คีย์สาธารณะ สร้างด้วย `sing-box generate reality-keypair`
+
+#### short_id
+
+**จำเป็น**
+
+สตริงเลขฐานสิบหกความยาว 0 ถึง 8 หลัก
+
+#### max_time_difference
+
+**สำหรับเซิร์ฟเวอร์เท่านั้น**
+
+ความต่างของเวลาสูงสุดระหว่างเซิร์ฟเวอร์และไคลเอนต์
+
+ปิดการตรวจสอบหากว่างเปล่า

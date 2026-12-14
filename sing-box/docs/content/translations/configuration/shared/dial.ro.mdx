@@ -1,0 +1,295 @@
+---
+title: Câmpuri de conectare
+---
+
+<Callout type="info" title="Modificări în sing-box 1.14.0">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.12.0">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.11.0">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### Structură [#structure]
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // sau {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // Învechit
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+Puteți omite eticheta de matrice JSON [] atunci când conținutul are un singur element
+
+</Callout>
+
+### Câmpuri [#fields]
+
+#### detour
+
+Eticheta ieșirii din amonte.
+
+Dacă este activat, toate celelalte câmpuri vor fi ignorate.
+
+#### bind_interface
+
+Interfața de rețea de care se face legarea.
+
+#### inet4_bind_address
+
+Adresa IPv4 de care se face legarea.
+
+#### inet6_bind_address
+
+Adresa IPv6 de care se face legarea.
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+Acceptat doar pe Linux.
+
+</Callout>
+
+Nu rezervă un port la legarea de o adresă sursă.
+
+Aceasta permite reutilizarea aceluiași port sursă pentru mai multe conexiuni dacă tuplul complet de 4 elemente (IP sursă, port sursă, IP destinație, port destinație) rămâne unic.
+
+#### routing_mark
+
+<Callout type="info">
+
+Acceptat doar pe Linux.
+
+</Callout>
+
+Setează marcajul de rutare netfilter.
+
+Sunt acceptate numere întregi (de ex. `1234`) și șiruri hexazecimale (de ex. `"0x1234"`).
+
+#### reuse_addr
+
+Reutilizează adresa ascultătorului.
+
+#### netns
+
+<Callout type="info">
+
+Acceptat doar pe Linux.
+
+</Callout>
+
+Setează spațiul de nume de rețea, numele sau calea.
+
+Începând cu sing-box 1.14.0, poate fi folosită și eticheta unui [spațiu de nume de rețea](/configuration/network-namespace/).
+Referirea la un spațiu de nume de rețea de tip `unshare` trebuie evitată.
+
+#### connect_timeout
+
+Durata de expirare a conectării, în formatul Duration din Go.
+
+Un șir de durată este o secvență, eventual cu semn, de
+numere zecimale, fiecare cu parte fracționară opțională și un sufix de unitate,
+cum ar fi „300ms”, „-1.5h” sau „2h45m”.
+Unitățile de timp valide sunt „ns”, „us” (sau „µs”), „ms”, „s”, „m”, „h”.
+
+#### tcp_fast_open
+
+Activează TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Necesită Go 1.21.
+
+</Callout>
+
+Activează TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Dezactivează TCP keep-alive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Valoarea implicită s-a modificat de la `10m` la `5m`.
+
+</Callout>
+
+Perioada inițială TCP keep-alive.
+
+Implicit se utilizează `5m`.
+
+#### tcp_keep_alive_interval
+
+Intervalul TCP keep-alive.
+
+Implicit se utilizează `75s`.
+
+#### udp_fragment
+
+Activează fragmentarea UDP.
+
+#### domain_resolver
+
+<Callout type="warn">
+
+Elementele de regulă DNS `outbound` sunt învechite și vor fi eliminate în sing-box 1.14.0, astfel încât acest element devine obligatoriu pentru ieșirile și punctele finale care utilizează un nume de domeniu în adresa serverului începând cu sing-box 1.14.0.
+
+</Callout>
+
+<Callout type="info">
+
+`domain_resolver` sau `route.default_domain_resolver` este opțional atunci când este configurat un singur server DNS.
+
+</Callout>
+
+Setează rezolvatorul de domenii utilizat pentru rezolvarea numelor de domenii.
+
+Această opțiune folosește același format ca [acțiunea de regulă DNS route](/configuration/dns/rule_action/#route) fără câmpul `action`.
+
+Setarea directă a acestei opțiuni la un șir este echivalentă cu setarea câmpului `server` al acestei opțiuni.
+
+| Ieșiri / puncte finale | Domenii afectate         |
+|------------------------|--------------------------|
+| `direct`               | Domeniul din solicitare  |
+| altele                 | Domeniul din adresa serverului, domeniul interogării de configurare ECH |
+
+#### network_strategy
+
+<Callout type="info">
+
+Acceptat doar în clienții grafici de pe Android și platformele Apple cu `auto_detect_interface` activat.
+
+</Callout>
+
+Strategia pentru selectarea interfețelor de rețea.
+
+Valori disponibile:
+
+- `default` (implicit): Se conectează secvențial la rețeaua implicită sau la rețelele specificate în `network_type`.
+- `hybrid`: Se conectează simultan la toate rețelele sau la rețelele specificate în `network_type`.
+- `fallback`: Se conectează simultan la rețeaua implicită sau la rețelele preferate specificate în `network_type` și încearcă rețelele de rezervă când acestea sunt indisponibile sau expiră timpul.
+
+Pentru `fallback`, când interfețele preferate eșuează sau expiră timpul,
+se intră într-o stare de comutare rapidă de 15 s (conectare simultană la toate rețelele preferate și de rezervă)
+și se iese imediat dacă rețelele preferate revin.
+
+Intră în conflict cu `bind_interface`, `inet4_bind_address` și `inet6_bind_address`.
+
+#### network_type
+
+<Callout type="info">
+
+Acceptat doar în clienții grafici de pe Android și platformele Apple cu `auto_detect_interface` activat.
+
+</Callout>
+
+Tipurile de rețea utilizate cu strategia `default` sau `hybrid` ori
+tipurile de rețea preferate utilizate cu strategia `fallback`.
+
+Valori disponibile: `wifi`, `cellular`, `ethernet` și `other`.
+
+Implicit se utilizează rețeaua implicită a dispozitivului.
+
+#### fallback_network_type
+
+<Callout type="info">
+
+Acceptat doar în clienții grafici de pe Android și platformele Apple cu `auto_detect_interface` activat.
+
+</Callout>
+
+Tipurile de rețea de rezervă utilizate când rețelele preferate sunt indisponibile sau expiră timpul în strategia `fallback`.
+
+Implicit se utilizează toate celelalte rețele cu excepția celor preferate.
+
+#### fallback_delay
+
+<Callout type="info">
+
+Acceptat doar în clienții grafici de pe Android și platformele Apple cu `auto_detect_interface` activat.
+
+</Callout>
+
+Durata de așteptare înainte de a iniția o conexiune de rezervă rapidă conform RFC 6555.
+
+Pentru `domain_strategy`, reprezintă timpul de așteptare pentru reușita conexiunii înainte de a presupune
+că IPv4/IPv6 este configurat greșit și a trece la celălalt tip de adrese.
+
+Pentru `network_strategy`, reprezintă timpul de așteptare pentru reușita conexiunii înainte de a trece
+la alte interfețe.
+
+Are efect doar atunci când este setat `domain_strategy` sau `network_strategy`.
+
+Implicit se utilizează `300ms`.
+
+#### domain_strategy
+
+<Callout type="error" title="Învechit în sing-box 1.12.0">
+
+`domain_strategy` este învechit și va fi eliminat în sing-box 1.14.0; consultați [Migrare](/migration/#migrate-outbound-domain-strategy-option-to-domain-resolver).
+
+</Callout>
+
+Valori disponibile: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Dacă este setat, numele de domeniu solicitat va fi rezolvat în adresă IP înainte de conectare.
+
+| Ieșire   | Domenii afectate          |
+|----------|---------------------------|
+| `direct` | Domeniul din solicitare   |
+| altele   | Domeniul din adresa serverului |

@@ -96,7 +96,7 @@ impl Downloads {
                 "传输数据库来自较新版本，未修改原文件",
             ));
         }
-        database.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS transfer_tasks (id TEXT PRIMARY KEY, record TEXT NOT NULL); CREATE TABLE IF NOT EXISTS transfer_chunks (task_id TEXT NOT NULL, part_index INTEGER NOT NULL, start_byte INTEGER NOT NULL, length INTEGER NOT NULL, done INTEGER NOT NULL, PRIMARY KEY(task_id,part_index)); CREATE TABLE IF NOT EXISTS transfer_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL); INSERT OR IGNORE INTO transfer_meta VALUES ('sequence','0'); PRAGMA user_version=1;").map_err(disk)?;
+        database.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS transfer_tasks (id TEXT PRIMARY KEY, record TEXT NOT NULL); CREATE TABLE IF NOT EXISTS transfer_chunks (task_id TEXT NOT NULL, part_index INTEGER NOT NULL, start_byte INTEGER NOT NULL, length INTEGER NOT NULL, done INTEGER NOT NULL, PRIMARY KEY(task_id,part_index)); CREATE TABLE IF NOT EXISTS transfer_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL); INSERT OR IGNORE INTO transfer_meta VALUES ('sequence','0');").map_err(disk)?;
         let has_kind: i64 = database
             .query_row(
                 "SELECT COUNT(*) FROM pragma_table_info('transfer_tasks') WHERE name='kind'",
@@ -106,7 +106,7 @@ impl Downloads {
             .map_err(disk)?;
         if has_kind == 0 {
             database.execute_batch("BEGIN IMMEDIATE; ALTER TABLE transfer_tasks ADD COLUMN kind TEXT NOT NULL DEFAULT 'download'; PRAGMA user_version=2; COMMIT;").map_err(disk)?;
-        } else {
+        } else if schema < 2 {
             database
                 .pragma_update(None, "user_version", 2)
                 .map_err(disk)?;
@@ -419,12 +419,18 @@ impl Downloads {
         task.error_code = None;
         self.save(&task)?;
         let result = async {
-            // A durable serial prefix has no chunk manifest. Repartitioning it would
-            // discard valid progress when parallel downloads are enabled on resume.
-            let serial_checkpoint = task.offset > 0 && self.database.lock().unwrap()
-                .query_row("SELECT COUNT(*) FROM transfer_chunks WHERE task_id=?1", [&task.id], |row| row.get::<_, i64>(0))
-                .map_err(disk)? == 0;
-            if task.size_known && threads > 1 && task.size >= 1024 * 1024 && !serial_checkpoint {
+            let has_segments = self.database.lock().map_err(disk)?
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM transfer_chunks WHERE task_id=?1)",
+                    [&task.id],
+                    |row| row.get::<_, bool>(0),
+                )
+                .map_err(disk)?;
+            // A segmented offset counts bytes across disjoint ranges. Keep using
+            // the manifest even when the new concurrency limit is one.
+            let start_segmented =
+                threads > 1 && task.size_known && task.size >= 1024 * 1024 && task.offset == 0;
+            if has_segments || start_segmented {
                 if super::segments::copy(
                     self,
                     &mut task,

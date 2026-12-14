@@ -1,0 +1,60 @@
+---
+title: VMess
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-in",
+
+  ... // Pole naslouchání
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "alterId": 0
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Pole naslouchání [#listen-fields]
+
+Podrobnosti viz [Pole naslouchání](/configuration/shared/listen/).
+
+### Pole [#fields]
+
+#### users
+
+**Povinné**
+
+Uživatelé VMess.
+
+| Alter ID | Popis |
+|---|---|
+| 0 | Zakáže starší protokol |
+| > 0 | Povolí starší protokol |
+
+<Callout type="warn">
+
+Podpora staršího protokolu (ověřování VMess MD5) je poskytována pouze kvůli kompatibilitě, použití alterId > 1 se nedoporučuje.
+
+</Callout>
+
+#### tls
+
+Konfigurace TLS, viz [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Podrobnosti viz [Multiplex](/configuration/shared/multiplex/#inbound).
+
+#### transport
+
+Konfigurace transportu V2Ray, viz [V2Ray Transport](/configuration/shared/v2ray-transport/).

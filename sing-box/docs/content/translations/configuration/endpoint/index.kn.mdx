@@ -1,0 +1,36 @@
+---
+title: ಎಂಡ್‌ಪಾಯಿಂಟ್
+---
+
+ಎಂಡ್‌ಪಾಯಿಂಟ್ ಎಂಬುದು ಇನ್‌ಬೌಂಡ್ ಮತ್ತು ಔಟ್‌ಬೌಂಡ್ ವರ್ತನೆಯನ್ನು ಹೊಂದಿರುವ ಪ್ರೋಟೋಕಾಲ್ ಆಗಿದೆ.
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+| ಪ್ರಕಾರ | ಫಾರ್ಮ್ಯಾಟ್ |
+|---|---|
+| `wireguard` | [WireGuard](/configuration/endpoint/wireguard/) |
+| `tailscale` | [Tailscale](/configuration/endpoint/tailscale/) |
+| `openconnect` | [OpenConnect ಕ್ಲೈಂಟ್](/configuration/endpoint/openconnect/) |
+| `openvpn-client` | [OpenVPN ಕ್ಲೈಂಟ್](/configuration/endpoint/openvpn-client/) |
+| `openvpn-server` | [OpenVPN ಸರ್ವರ್](/configuration/endpoint/openvpn-server/) |
+| `ikev2-client` | [IKEv2 ಕ್ಲೈಂಟ್](/configuration/endpoint/ikev2-client/) |
+| `ikev2-server` | [IKEv2 ಸರ್ವರ್](/configuration/endpoint/ikev2-server/) |
+| `masque-client` | [MASQUE ಕ್ಲೈಂಟ್](/configuration/endpoint/masque-client/) |
+| `masque-server` | [MASQUE ಸರ್ವರ್](/configuration/endpoint/masque-server/) |
+
+#### tag
+
+ಎಂಡ್‌ಪಾಯಿಂಟ್‌ನ ಟ್ಯಾಗ್.

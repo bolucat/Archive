@@ -1,0 +1,66 @@
+---
+title: Trojan
+---
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "trojan",
+  "tag": "trojan-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "network": "tcp",
+  "tls": {},
+  "multiplex": {},
+  "transport": {},
+
+  ... // حقول الاتصال
+}
+```
+
+### الحقول [#fields]
+
+#### server
+
+**مطلوب**
+
+عنوان الخادم.
+
+#### server_port
+
+**مطلوب**
+
+منفذ الخادم.
+
+#### password
+
+**مطلوب**
+
+كلمة مرور Trojan.
+
+#### network
+
+الشبكة المُمكَّنة
+
+أحد `tcp` `udp`.
+
+كلاهما مُمكَّن افتراضيًا.
+
+#### tls
+
+إعدادات TLS، راجع [TLS](/configuration/shared/tls/#outbound).
+
+#### multiplex
+
+راجع [Multiplex](/configuration/shared/multiplex/#outbound) للتفاصيل.
+
+#### transport
+
+إعدادات V2Ray Transport، راجع [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### حقول الاتصال [#dial-fields]
+
+راجع [حقول الاتصال](/configuration/shared/dial/) للتفاصيل.

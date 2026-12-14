@@ -1,0 +1,53 @@
+---
+title: SSM API
+---
+
+Η υπηρεσία SSM API είναι ένας διακομιστής RESTful API για τη διαχείριση διακομιστών Shadowsocks.
+
+Δείτε https://github.com/Shadowsocks-NET/shadowsocks-specs/blob/main/2023-1-shadowsocks-server-management-api-v1.md
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "ssm-api",
+  
+  ... // Πεδία Listen
+  
+  "servers": {},
+  "cache_path": "",
+  "tls": {}
+}
+```
+
+### Πεδία Listen [#listen-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Listen](/configuration/shared/listen/).
+
+### Πεδία [#fields]
+
+#### servers
+
+**Υποχρεωτικό**
+
+Ένα αντικείμενο αντιστοίχισης από endpoints HTTP σε ετικέτες [Εισερχόμενου Shadowsocks](/configuration/inbound/shadowsocks/).
+
+Τα επιλεγμένα inbounds Shadowsocks πρέπει να έχουν διαμορφωθεί με ενεργοποιημένο το [managed](/configuration/inbound/shadowsocks/#managed).
+
+Παράδειγμα:
+
+```json
+{
+  "servers": {
+    "/": "ss-in"
+  }
+}
+```
+
+#### cache_path
+
+Αν έχει οριστεί, όταν ο διακομιστής πρόκειται να σταματήσει, η κίνηση και η κατάσταση χρηστών αποθηκεύονται στο καθορισμένο αρχείο JSON για επαναφορά στην επόμενη εκκίνηση.
+
+#### tls
+
+Ρυθμίσεις TLS, δείτε το [TLS](/configuration/shared/tls/#inbound).

@@ -1,0 +1,31 @@
+---
+title: Fake IP
+---
+
+### 結構
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "fakeip",
+        "tag": "",
+
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ]
+  }
+}
+```
+
+### 欄位
+
+#### inet4_range
+
+FakeIP 使用的 IPv4 地址範圍。
+
+#### inet6_range
+
+FakeIP 使用的 IPv6 地址範圍。

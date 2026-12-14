@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="منسوخ‌شده در sing-box 1.11.0">
+
+خروجی‌های ویژهٔ قدیمی منسوخ شده‌اند و در sing-box 1.13.0 حذف خواهند شد؛ [مهاجرت](/migration/#migrate-legacy-special-outbounds-to-rule-actions) را ببینید.
+
+</Callout>
+
+خروجی `dns` یک سرور DNS داخلی است.
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+خروجی DNS هیچ اتصال خروجی برقرار نمی‌کند و همهٔ درخواست‌ها به‌صورت داخلی رسیدگی می‌شوند.
+
+</Callout>
+
+### فیلدها [#fields]
+
+بدون فیلد.

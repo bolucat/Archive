@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="sing-box 1.14.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // ਜਾਂ {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // ਬਰਤਰਫ਼ ਕੀਤਾ ਗਿਆ
+
+    "independent_cache": false,
+
+    // ਹਟਾਏ ਗਏ
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### ਫ਼ੀਲਡ [#fields]
+
+| ਕੁੰਜੀ | ਫ਼ਾਰਮੈਟ |
+|---|---|
+| `servers` | [DNS ਸਰਵਰ](/configuration/dns/server/) ਦੀ ਸੂਚੀ |
+| `rules`   | [DNS ਨਿਯਮ](/configuration/dns/rule/) ਦੀ ਸੂਚੀ |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/) |
+
+#### final
+
+ਡਿਫ਼ੌਲਟ DNS ਸਰਵਰ ਟੈਗ।
+
+ਖ਼ਾਲੀ ਹੋਣ 'ਤੇ ਪਹਿਲਾ ਸਰਵਰ ਵਰਤਿਆ ਜਾਵੇਗਾ।
+
+#### strategy
+
+ਡੋਮੇਨ ਨਾਮ ਰਿਜ਼ੌਲਵ ਕਰਨ ਲਈ ਡਿਫ਼ੌਲਟ ਡੋਮੇਨ ਰਣਨੀਤੀ।
+
+`prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only` ਵਿੱਚੋਂ ਇੱਕ।
+
+#### disable_cache
+
+DNS ਕੈਸ਼ ਬੰਦ ਕਰੋ।
+
+`optimistic` ਨਾਲ ਟਕਰਾਉਂਦਾ ਹੈ।
+
+#### disable_expire
+
+DNS ਕੈਸ਼ ਦੀ ਮਿਆਦ ਖ਼ਤਮ ਹੋਣਾ ਬੰਦ ਕਰੋ।
+
+`optimistic` ਨਾਲ ਟਕਰਾਉਂਦਾ ਹੈ।
+
+#### independent_cache
+
+<Callout type="error" title="sing-box 1.14.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+`independent_cache` ਬਰਤਰਫ਼ ਹੈ ਅਤੇ sing-box 1.16.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ, [ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-independent-dns-cache) ਦੇਖੋ।
+
+</Callout>
+
+ਖ਼ਾਸ ਮਕਸਦਾਂ ਲਈ ਹਰ DNS ਸਰਵਰ ਦੀ ਕੈਸ਼ ਵੱਖਰੀ ਰੱਖੋ। ਚਾਲੂ ਕਰਨ 'ਤੇ ਕਾਰਗੁਜ਼ਾਰੀ ਥੋੜ੍ਹੀ ਘਟੇਗੀ।
+
+#### cache_capacity
+
+LRU ਕੈਸ਼ ਸਮਰੱਥਾ।
+
+1024 ਤੋਂ ਘੱਟ ਮੁੱਲ ਨੂੰ ਅਣਡਿੱਠ ਕੀਤਾ ਜਾਵੇਗਾ।
+
+#### optimistic
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+ਆਪਟੀਮਿਸਟਿਕ DNS ਕੈਸ਼ਿੰਗ ਚਾਲੂ ਕਰੋ। ਜਦੋਂ ਕੈਸ਼ ਕੀਤੀ DNS ਐਂਟਰੀ ਦੀ ਮਿਆਦ ਖ਼ਤਮ ਹੋ ਗਈ ਹੋਵੇ ਪਰ ਉਹ ਅਜੇ ਵੀ ਟਾਈਮਆਊਟ ਵਿੰਡੋ ਵਿੱਚ ਹੋਵੇ,
+ਤਾਂ ਪੁਰਾਣਾ ਰਿਸਪਾਂਸ ਤੁਰੰਤ ਵਾਪਸ ਕੀਤਾ ਜਾਂਦਾ ਹੈ ਅਤੇ ਬੈਕਗ੍ਰਾਊਂਡ ਵਿੱਚ ਰਿਫ਼ਰੈਸ਼ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ।
+
+`disable_cache` ਅਤੇ `disable_expire` ਨਾਲ ਟਕਰਾਉਂਦਾ ਹੈ।
+
+ਬੂਲੀਅਨ ਜਾਂ ਆਬਜੈਕਟ ਸਵੀਕਾਰ ਕਰਦਾ ਹੈ। `true` ਸੈੱਟ ਕਰਨ 'ਤੇ ਡਿਫ਼ੌਲਟ ਟਾਈਮਆਊਟ `3d` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+ਆਪਟੀਮਿਸਟਿਕ DNS ਕੈਸ਼ਿੰਗ ਚਾਲੂ ਕਰੋ।
+
+##### timeout
+
+ਮਿਆਦ ਖ਼ਤਮ ਹੋ ਚੁੱਕੀ ਕੈਸ਼ ਐਂਟਰੀ ਨੂੰ ਆਪਟੀਮਿਸਟਿਕ ਤਰੀਕੇ ਨਾਲ ਵੱਧ ਤੋਂ ਵੱਧ ਕਿੰਨੇ ਸਮੇਂ ਤੱਕ ਦਿੱਤਾ ਜਾ ਸਕਦਾ ਹੈ।
+
+ਡਿਫ਼ੌਲਟ ਰੂਪ ਵਿੱਚ `3d` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+#### timeout
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+ਹਰ DNS ਕੁਐਰੀ ਲਈ ਡਿਫ਼ੌਲਟ ਟਾਈਮਆਊਟ।
+
+ਡਿਫ਼ੌਲਟ ਰੂਪ ਵਿੱਚ `10s` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+`rules.[].timeout` (DNS ਨਿਯਮ ਐਕਸ਼ਨ), `resolve.timeout` (ਰੂਟ ਨਿਯਮ ਐਕਸ਼ਨ) ਜਾਂ `domain_resolver.timeout` ਨਾਲ ਓਵਰਰਾਈਡ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ।
+
+#### reverse_mapping
+
+ਰਾਊਟਿੰਗ ਸਮੇਂ ਡੋਮੇਨ ਨਾਮ ਦੇਣ ਲਈ, DNS ਕੁਐਰੀ ਦਾ ਜਵਾਬ ਦੇਣ ਤੋਂ ਬਾਅਦ IP ਐਡਰੈੱਸਾਂ ਦੀ ਰਿਵਰਸ ਮੈਪਿੰਗ ਸਟੋਰ ਕਰਦਾ ਹੈ।
+
+ਕਿਉਂਕਿ ਇਹ ਪ੍ਰਕਿਰਿਆ ਰਿਕੁਐਸਟ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਕਿਸੇ ਐਪਲੀਕੇਸ਼ਨ ਵੱਲੋਂ ਡੋਮੇਨ ਨਾਮ ਰਿਜ਼ੌਲਵ ਕਰਨ 'ਤੇ ਨਿਰਭਰ ਹੈ, ਇਸ ਲਈ
+macOS ਵਰਗੇ ਮਾਹੌਲ ਵਿੱਚ, ਜਿੱਥੇ ਸਿਸਟਮ DNS ਨੂੰ ਪ੍ਰੌਕਸੀ ਅਤੇ ਕੈਸ਼ ਕਰਦਾ ਹੈ, ਸਮੱਸਿਆ ਹੋ ਸਕਦੀ ਹੈ।
+
+#### client_subnet
+
+ਡਿਫ਼ੌਲਟ ਰੂਪ ਵਿੱਚ ਹਰ ਕੁਐਰੀ ਵਿੱਚ ਦਿੱਤੇ IP ਪ੍ਰੀਫ਼ਿਕਸ ਨਾਲ `edns0-subnet` OPT ਵਾਧੂ ਰਿਕਾਰਡ ਜੋੜੋ।
+
+ਜੇ ਮੁੱਲ ਪ੍ਰੀਫ਼ਿਕਸ ਦੀ ਬਜਾਏ IP ਐਡਰੈੱਸ ਹੈ, ਤਾਂ `/32` ਜਾਂ `/128` ਆਪਣੇ-ਆਪ ਜੋੜ ਦਿੱਤਾ ਜਾਵੇਗਾ।
+
+`rules.[].client_subnet` (DNS ਨਿਯਮ ਐਕਸ਼ਨ), `resolve.client_subnet` (ਰੂਟ ਨਿਯਮ ਐਕਸ਼ਨ) ਜਾਂ `domain_resolver.client_subnet` ਨਾਲ ਓਵਰਰਾਈਡ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ।

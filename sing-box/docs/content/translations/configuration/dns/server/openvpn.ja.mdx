@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+### 構造
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### フィールド
+
+#### endpoint
+
+**必須**
+
+[OpenVPNクライアントエンドポイント](/configuration/endpoint/openvpn-client/)のタグ。
+
+DNSクエリは、エンドポイントを経由してOpenVPNサーバからプッシュされたリゾルバに送信されます。
+
+新しい`dns`オプションと、旧来の`dhcp-option DNS`/`DNS6`および`DOMAIN-ROUTE`オプションの両方に対応しています。`dnssec yes`には対応していません。
+
+#### accept_default_resolvers
+
+プッシュされた`resolve-domains`、`DOMAIN-ROUTE`、または検索ドメインのサフィックスにマッチしないクエリに、プッシュされたリゾルバを使用します。
+
+無効の場合、マッチしないクエリには`NXDOMAIN`が返されます。
+
+#### accept_search_domain
+
+有効にした場合、プッシュされた検索ドメインがあれば、単一ラベルのクエリ（例: `intranet`）は、いずれかで解決されるまで各検索ドメインを付加して再試行されます。
+
+検索ドメインがない場合、元の単一ラベルのクエリは通常のデフォルトリゾルバの動作に従います。
+
+### 例
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

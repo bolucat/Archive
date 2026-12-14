@@ -1,0 +1,103 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="От версия sing-box 1.14.0" />
+
+Услугата sing-box API представлява gRPC сървър за наблюдение и управление на работещата инстанция на sing-box.
+
+Тя може да бъде достъпена чрез [графичните клиенти на sing-box](/clients/) за iOS, macOS и
+Android (чрез функцията за отдалечено управление) или чрез
+[таблото за управление на sing-box](https://github.com/SagerNet/sing-box-dashboard).
+
+Сървърът приема също и заявки [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md).
+
+### Структура [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // Полета за слушане
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // или {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### Полета за слушане [#listen-fields]
+
+Вижте [Полета за слушане](/configuration/shared/listen/) за подробности.
+
+### Полета [#fields]
+
+#### secret
+
+Тайна за API.
+
+Клиентите се удостоверяват със стандартната gRPC заглавка за метаданни `authorization: Bearer <secret>`.
+
+Ако е празно, удостоверяването е деактивирано.
+
+#### access_control_allow_origin
+
+Разрешени CORS източници; ако е празно, се използва `*`.
+
+#### access_control_allow_private_network
+
+Разрешава достъп от частна мрежа.
+
+#### dashboard
+
+Уеб табло за управление, изтегляно и обслужвано през API слушателя на път `/dashboard/`; останалите заявки
+от браузъра се пренасочват към него.
+
+<Callout type="info">
+
+Обектът може да бъде заменен с булева стойност (еквивалентно на `{ "enabled": <bool> }`)
+или с низ за път (еквивалентно на `{ "enabled": true, "path": "<string>" }`).
+
+</Callout>
+
+##### enabled
+
+Активира таблото за управление.
+
+##### path
+
+Директория, в която се съхраняват файловете на таблото за управление.
+
+По подразбиране се използва `dashboard` в работната директория.
+
+Ако директорията съдържа файлове, които не са изтеглени от sing-box, те се обслужват такива, каквито са.
+
+##### download_url
+
+URL адрес за изтегляне на архива на таблото за управление (zip).
+
+По подразбиране се използва `https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip`.
+
+##### http_client
+
+HTTP клиент, използван за изтегляне на таблото за управление.
+
+Вижте [Полета за HTTP клиент](/configuration/shared/http-client/) за подробности.
+
+##### update_interval
+
+Интервал на обновяване на таблото за управление.
+
+По подразбиране се използва `1d`.
+
+#### tls
+
+Конфигурация на TLS, вижте [TLS](/configuration/shared/tls/#inbound).

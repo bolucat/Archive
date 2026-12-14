@@ -1,0 +1,186 @@
+---
+title: Clash API
+---
+
+<Callout type="info" title="Perubahan dalam sing-box 1.10.0">
+
+- ➕ [access_control_allow_origin](#access_control_allow_origin)
+- ➕ [access_control_allow_private_network](#access_control_allow_private_network)
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.8.0">
+
+- 🗑️ [store_mode](#store_mode)
+- 🗑️ [store_selected](#store_selected)
+- 🗑️ [store_fakeip](#store_fakeip)
+- 🗑️ [cache_file](#cache_file)
+- 🗑️ [cache_id](#cache_id)
+
+</Callout>
+
+### Struktur [#structure]
+
+<Tabs items={["Struktur", "Contoh (dalam talian)", "Contoh (muat turun)"]}>
+<Tab value="Struktur">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "external_ui": "",
+  "external_ui_download_url": "",
+  "external_ui_download_detour": "",
+  "secret": "",
+  "default_mode": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+
+  // Tidak lagi disarankan
+
+  "store_mode": false,
+  "store_selected": false,
+  "store_fakeip": false,
+  "cache_file": "",
+  "cache_id": ""
+}
+```
+
+</Tab>
+<Tab value="Contoh (dalam talian)">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "access_control_allow_origin": [
+    "http://127.0.0.1",
+    "http://yacd.haishan.me"
+  ],
+  "access_control_allow_private_network": true
+}
+```
+
+</Tab>
+<Tab value="Contoh (muat turun)">
+
+```json
+{
+  "external_controller": "0.0.0.0:9090",
+  "external_ui": "dashboard"
+  // "external_ui_download_detour": "direct"
+}
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+Jika hanya ada satu item, anda boleh mengabaikan kurungan siku `[]` pada tatasusunan JSON.
+
+</Callout>
+
+### Medan [#fields]
+
+#### external_controller
+
+Alamat pendengaran API web RESTful. Clash API akan dinyahaktifkan jika kosong.
+
+#### external_ui
+
+Laluan relatif kepada direktori konfigurasi atau laluan mutlak ke
+direktori tempat anda meletakkan sumber web statik. sing-box kemudiannya akan
+menyajikannya di `http://{{external-controller}}/ui`.
+
+#### external_ui_download_url
+
+URL muat turun ZIP untuk UI luaran, akan digunakan jika direktori `external_ui` yang ditentukan adalah kosong.
+
+`https://github.com/MetaCubeX/Yacd-meta/archive/gh-pages.zip` akan digunakan jika kosong.
+
+#### external_ui_download_detour
+
+Tag outbound untuk memuat turun UI luaran.
+
+Outbound lalai akan digunakan jika kosong.
+
+#### secret
+
+Rahsia untuk API RESTful (pilihan).
+Sahkan dengan menentukan pengepala HTTP `Authorization: Bearer ${secret}`.
+SENTIASA tetapkan rahsia jika API RESTful mendengar pada `0.0.0.0`.
+
+#### default_mode
+
+Mod lalai dalam Clash, `Rule` akan digunakan jika kosong.
+
+Tetapan ini tidak mempunyai kesan langsung, tetapi boleh digunakan dalam peraturan penghalaan dan DNS melalui item peraturan `clash_mode`.
+
+#### access_control_allow_origin
+
+Asal yang dibenarkan CORS, `*` akan digunakan jika kosong.
+
+Untuk mengakses Clash API pada rangkaian peribadi daripada laman web awam, anda mesti menyatakannya secara eksplisit dalam `access_control_allow_origin` dan bukannya menggunakan `*`.
+
+#### access_control_allow_private_network
+
+Benarkan akses daripada rangkaian peribadi.
+
+Untuk mengakses Clash API pada rangkaian peribadi daripada laman web awam, `access_control_allow_private_network` mesti didayakan.
+
+#### store_mode
+
+<Callout type="error" title="Lapuk dalam sing-box 1.8.0">
+
+`store_mode` telah lapuk dalam Clash API dan didayakan secara lalai jika `cache_file.enabled` aktif.
+
+</Callout>
+
+Simpan mod Clash dalam fail cache.
+
+#### store_selected
+
+<Callout type="error" title="Lapuk dalam sing-box 1.8.0">
+
+`store_selected` telah lapuk dalam Clash API dan didayakan secara lalai jika `cache_file.enabled` aktif.
+
+</Callout>
+
+<Callout type="info">
+
+Tag mesti ditetapkan untuk outbound sasaran.
+
+</Callout>
+
+Simpan outbound yang dipilih bagi outbound `Selector` dalam fail cache.
+
+#### store_fakeip
+
+<Callout type="error" title="Lapuk dalam sing-box 1.8.0">
+
+`store_fakeip` telah lapuk dalam Clash API dan dipindahkan ke `cache_file.store_fakeip`.
+
+</Callout>
+
+Simpan fakeip dalam fail cache.
+
+#### cache_file
+
+<Callout type="error" title="Lapuk dalam sing-box 1.8.0">
+
+`cache_file` telah lapuk dalam Clash API dan dipindahkan ke `cache_file.enabled` dan `cache_file.path`.
+
+</Callout>
+
+Laluan fail cache, `cache.db` akan digunakan jika kosong.
+
+#### cache_id
+
+<Callout type="error" title="Lapuk dalam sing-box 1.8.0">
+
+`cache_id` telah lapuk dalam Clash API dan dipindahkan ke `cache_file.cache_id`.
+
+</Callout>
+
+Pengecam dalam fail cache.
+
+Jika tidak kosong, data yang ditentukan konfigurasi akan menggunakan storan berasingan yang berkunci dengannya.

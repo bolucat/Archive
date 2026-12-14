@@ -1,0 +1,216 @@
+---
+title: רשימת תכונות שהוצאו משימוש
+---
+
+## 1.15.0
+
+#### האפשרות `stack` של TUN [#tun-stack-option]
+
+האפשרות `stack` של TUN הוצאה משימוש ותוסר ב-sing-box 1.17.0.
+
+החל מ-1.15.0, ‏sing-tun משתמש במחסנית TCP/IP משלו, עם שיפורים משמעותיים לעומת כל המימושים הקודמים
+בביצועי שיא, ביעילות אנרגטית ובצריכת זיכרון.
+כדי להשתמש בה, יש להסיר את האפשרות `stack`; ראו [הגירה](/migration/#migrate-tun-stack).
+
+[תג ה-build](/installation/build-from-source/#build-tags) ‏`with_gvisor` כבר אינו כלול כברירת מחדל;
+הגדרת `gvisor` או `mixed` בלעדיו מפיקה אזהרת הוצאה משימוש וחוזרת למחסנית ה-TCP/IP של sing-tun עצמו.
+
+#### ערך מספרי של `fallback_delay` בפעולות של כללי ניתוב [#numeric-fallback_delay-in-route-rule-actions]
+
+ערך מספרי של `fallback_delay` בפעולות של כללי ניתוב הוצא משימוש;
+יש להשתמש במחרוזת משך זמן (כגון `"300ms"`) במקום זאת.
+
+הפורמט הישן יוסר ב-sing-box 1.17.0.
+
+## 1.14.10
+
+#### שירותי CCM ו-OCM
+
+שירותי CCM ו-OCM הוסרו ב-sing-box 1.14.10.
+
+לשימוש זה אין ערך; יש להשתמש ב-ADE במקום זאת. שני השירותים אינם מסוגלים לפעול כראוי מזה זמן רב וטומנים בחובם סיכונים.
+
+## 1.14.0
+
+#### האפשרות הישנה `download_detour` בערכת כללים מרוחקת [#legacy-download_detour-remote-rule-set-option]
+
+האפשרות הישנה `download_detour` בערכת כללים מרוחקת הוצאה משימוש;
+יש להשתמש ב-`http_client` במקום זאת.
+
+השדה הישן יוסר ב-sing-box 1.16.0.
+
+#### לקוח HTTP מובלע כברירת מחדל [#implicit-default-http-client]
+
+לקוח ה-HTTP המובלע כברירת מחדל, שמשתמש בחיבור היוצא המוגדר כברירת מחדל עבור ערכות כללים מרוחקות, הוצא משימוש.
+יש להגדיר במפורש את `http_clients` ואת `route.default_http_client`.
+
+ההתנהגות הישנה תוסר ב-sing-box 1.16.0.
+
+#### אפשרויות ACME מוטבעות ב-TLS [#inline-acme-options-in-tls]
+
+אפשרויות ACME מוטבעות (`tls.acme`) הוצאו משימוש
+וניתן להחליף אותן בספק התעודות של ACME;
+ראו [הגירה](/migration/#migrate-inline-acme-to-certificate-provider).
+
+השדות הישנים יוסרו ב-sing-box 1.16.0.
+
+#### האפשרות הישנה `strategy` בפעולת כלל DNS [#legacy-strategy-dns-rule-action-option]
+
+האפשרות הישנה `strategy` בפעולת כלל DNS הוצאה משימוש.
+
+השדות הישנים יוסרו ב-sing-box 1.16.0.
+
+#### פריט כלל ה-DNS הישן `rule_set_ip_cidr_accept_empty` [#legacy-rule_set_ip_cidr_accept_empty-dns-rule-item]
+
+פריט כלל ה-DNS הישן `rule_set_ip_cidr_accept_empty` הוצא משימוש;
+ראו [הגירה](/migration/#migrate-address-filter-fields-to-response-matching).
+
+השדות הישנים יוסרו ב-sing-box 1.16.0.
+
+#### אפשרות ה-DNS ‏`independent_cache` [#independent_cache-dns-option]
+
+אפשרות ה-DNS ‏`independent_cache` הוצאה משימוש;
+ראו [הגירה](/migration/#migrate-independent-dns-cache).
+
+השדות הישנים יוסרו ב-sing-box 1.16.0.
+
+#### אפשרות קובץ המטמון `store_rdrc` [#store_rdrc-cache-file-option]
+
+אפשרות קובץ המטמון `store_rdrc` הוצאה משימוש;
+ראו [הגירה](/migration/#migrate-store_rdrc).
+
+השדות הישנים יוסרו ב-sing-box 1.16.0.
+
+#### שדות סינון כתובות ישנים בכללי DNS [#legacy-address-filter-fields-in-dns-rules]
+
+שדות סינון כתובות ישנים (`ip_cidr`, ‏`ip_is_private` ללא `match_response`)
+בכללי DNS הוצאו משימוש;
+ראו [הגירה](/migration/#migrate-address-filter-fields-to-response-matching).
+
+ההתנהגות הישנה תוסר ב-sing-box 1.16.0.
+
+## 1.12.0
+
+#### פורמטים ישנים של שרתי DNS [#legacy-dns-server-formats]
+
+שרתי ה-DNS עברו ארגון מחדש;
+ראו [הגירה](/migration/#migrate-to-new-dns-server-formats).
+
+הפורמטים הישנים הוסרו ב-sing-box 1.14.0.
+
+#### פריט כלל ה-DNS ‏`outbound` [#outbound-dns-rule-item]
+
+כללי DNS ישנים מסוג `outbound` הוצאו משימוש
+וניתן להחליף אותם בשדות חיוג (dial);
+ראו [הגירה](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver).
+
+#### שדות ECH ישנים [#legacy-ech-fields]
+
+התמיכה ב-ECH הועברה לשימוש בספרייה הסטנדרטית ב-sing-box 1.12.0,
+שאינה תומכת בסכמות חתימה מסוג PQ,
+ולכן `pq_signature_schemes_enabled` הוצא משימוש ואינו פועל עוד.
+
+כמו כן, ל-`dynamic_record_sizing_disabled` אין שום קשר ל-ECH;
+הוא נוסף בטעות, הוצא משימוש ואינו פועל עוד.
+
+שדות אלה הוסרו ב-sing-box 1.13.0.
+
+## 1.11.0
+
+#### חיבורים יוצאים מיוחדים ישנים [#legacy-special-outbounds]
+
+החיבורים היוצאים המיוחדים הישנים (`block` / `dns`) הוצאו משימוש
+וניתן להחליף אותם בפעולות כלל;
+ראו [הגירה](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+השדות הישנים הוסרו ב-sing-box 1.13.0.
+
+#### שדות חיבור נכנס ישנים [#legacy-inbound-fields]
+
+שדות החיבור הנכנס הישנים (`inbound.<sniff/domain_strategy/...>`) הוצאו משימוש
+וניתן להחליף אותם בפעולות כלל;
+ראו [הגירה](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+השדות הישנים הוסרו ב-sing-box 1.13.0.
+
+#### שדות דריסת יעד בחיבור היוצא מסוג direct [#destination-override-fields-in-direct-outbound]
+
+שדות דריסת היעד (`override_address` / `override_port`) בחיבור היוצא מסוג direct הוצאו משימוש
+וניתן להחליף אותם בפעולות כלל;
+ראו [הגירה](/migration/#migrate-destination-override-fields-to-route-options).
+
+השדות הישנים הוסרו ב-sing-box 1.13.0.
+
+#### חיבור יוצא מסוג WireGuard [#wireguard-outbound]
+
+‏חיבור יוצא מסוג WireGuard הוצא משימוש וניתן להחליפו בנקודת קצה;
+ראו [הגירה](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+החיבור היוצא הישן הוסר ב-sing-box 1.13.0.
+
+#### האפשרות GSO ב-TUN [#gso-option-in-tun]
+
+ל-GSO אין יתרונות בתרחישי Proxy שקוף; הוא הוצא משימוש ואינו פועל עוד ב-TUN.
+
+השדות הישנים הוסרו ב-sing-box 1.13.0.
+
+## 1.10.0
+
+#### שדות הכתובות של TUN אוחדו [#tun-address-fields-are-merged]
+
+‏`inet4_address` ו-`inet6_address` אוחדו לתוך `address`,
+‏`inet4_route_address` ו-`inet6_route_address` אוחדו לתוך `route_address`,
+‏`inet4_route_exclude_address` ו-`inet6_route_exclude_address` אוחדו לתוך `route_exclude_address`.
+
+השדות הישנים הוסרו ב-sing-box 1.12.0.
+
+#### פריטי כללים להתאמת מקור שונו שמם [#match-source-rule-items-are-renamed]
+
+שמם של פריטי כללי הניתוב וה-DNS ‏`rule_set_ipcidr_match_source` שונה
+ל-`rule_set_ip_cidr_match_source`, והם הוסרו ב-sing-box 1.11.0.
+
+#### הפסקת התמיכה ב-go1.18 וב-go1.19 [#drop-support-for-go118-and-go119]
+
+בשל קשיי תחזוקה, sing-box 1.10.0 דורש לפחות Go 1.20 להידור.
+
+## 1.8.0
+
+#### קובץ המטמון ותכונות קשורות ב-Clash API [#cache-file-and-related-features-in-clash-api]
+
+‏`cache_file` והתכונות הקשורות ב-Clash API הועברו לאפשרויות `cache_file` עצמאיות;
+ראו [הגירה](/migration/#migrate-cache-file-from-clash-api-to-independent-options).
+
+#### GeoIP
+
+‏GeoIP הוצא משימוש והוסר ב-sing-box 1.12.0.
+
+מסד הנתונים הלאומי GeoIP של maxmind, כמסד נתונים לסיווג כתובות IP,
+אינו מתאים לחלוטין לעקיפת תעבורה,
+וכל המימושים הקיימים סובלים מצריכת זיכרון גבוהה ומקושי בניהול.
+
+‏sing-box 1.8.0 מציג את [ערכת כללים](/configuration/rule-set/), שיכולה להחליף את GeoIP לחלוטין;
+ראו [הגירה](/migration/#migrate-geoip-to-rule-sets).
+
+#### Geosite
+
+‏Geosite הוצא משימוש והוסר ב-sing-box 1.12.0.
+
+‏Geosite, פרויקט `domain-list-community` שמתוחזק על ידי V2Ray כפתרון מוקדם לעקיפת תעבורה,
+סובל ממספר בעיות, בהן היעדר תחזוקה, כללים לא מדויקים וקושי בניהול.
+
+‏sing-box 1.8.0 מציג את [ערכת כללים](/configuration/rule-set/), שיכולה להחליף את Geosite לחלוטין;
+ראו [הגירה](/migration/#migrate-geosite-to-rule-sets).
+
+## 1.6.0
+
+התכונות הבאות יסומנו כמוצאות משימוש ב-1.5.0 ויוסרו לחלוטין ב-1.6.0.
+
+#### ShadowsocksR
+
+התמיכה ב-ShadowsocksR מעולם לא הופעלה כברירת מחדל, ומאחר שפאנל מכירת ה-Proxy הנפוץ ביותר
+בתעשייה הבלתי חוקית הפסיק להשתמש בפרוטוקול זה, אין טעם להמשיך לתחזק אותו.
+
+#### Proxy Protocol
+
+‏Proxy Protocol נוסף באמצעות Pull Request, יש בו בעיות, משתמשים בו רק צדי השרת של מרבבי HTTP כגון nginx,
+הוא פולשני וחסר משמעות למטרות Proxy.

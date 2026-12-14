@@ -1,0 +1,138 @@
+---
+title: Naive
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-out",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "sekai",
+  "password": "password",
+  "insecure_concurrency": 0,
+  "extra_headers": {},
+  "stream_receive_window": "",
+  "udp_over_tcp": false | {},
+  "quic": false,
+  "quic_congestion_control": "",
+  "quic_session_receive_window": "",
+  "tls": {},
+
+  ... // Pole vytáčení
+}
+```
+
+<Callout type="warn" title="Podpora platforem">
+
+Odchozí spojení NaiveProxy je dostupné pouze na platformách Apple, v Androidu, Windows a v některých sestaveních pro Linux.
+
+**Varianty oficiálních sestavení vydání:**
+
+| Varianta sestavení | Platformy | Popis |
+|---------------|-----------|-------------|
+| (bez přípony) | Linux amd64/arm64 | sestavení purego, obsahuje `libcronet.so` |
+| `-glibc` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | sestavení CGO, dynamicky linkované s glibc, vyžaduje glibc >= 2.31 (loong64: >= 2.36) |
+| `-musl` | Linux 386/amd64/arm/arm64/mipsle/riscv64/loong64 | sestavení CGO, staticky linkované s musl |
+| (bez přípony) | Windows amd64/arm64 | sestavení purego, obsahuje `libcronet.dll` |
+
+V Linuxu zvolte variantu glibc nebo musl podle typu libc vaší distribuce.
+
+**Požadavky za běhu:**
+
+- **Linux purego**: `libcronet.so` musí být ve stejném adresáři jako binární soubor sing-box nebo v systémové cestě knihoven
+- **Windows**: `libcronet.dll` musí být ve stejném adresáři jako `sing-box.exe` nebo v adresáři uvedeném v `PATH`
+
+Pro vlastní sestavení viz [Sestavení ze zdrojového kódu](/installation/build-from-source/#with_naive_outbound).
+
+</Callout>
+
+### Pole [#fields]
+
+#### server
+
+**Povinné**
+
+Adresa serveru.
+
+#### server_port
+
+**Povinné**
+
+Port serveru.
+
+#### username
+
+Ověřovací uživatelské jméno.
+
+#### password
+
+Heslo pro ověření.
+
+#### insecure_concurrency
+
+Počet souběžných spojení tunelu. Více spojení usnadňuje odhalení tunelování analýzou provozu, což maří záměr návrhu NaiveProxy odolávat analýze provozu.
+
+#### extra_headers
+
+Dodatečné hlavičky odesílané v požadavcích HTTP.
+
+#### stream_receive_window
+
+Okno řízení toku.
+
+Pokud je povoleno `quic`, nastavuje počáteční okno příjmu proudu QUIC a ve výchozím stavu se používá `6 MB`.
+
+Jinak nastavuje okno příjmu relace HTTP/2, okno příjmu proudu se nastaví na jeho polovinu a ve výchozím stavu se používá `4 MB` v iOS a `128 MB` na ostatních platformách.
+
+#### udp_over_tcp
+
+Nastavení protokolu UDP over TCP.
+
+Podrobnosti viz [UDP přes TCP](/configuration/shared/udp-over-tcp/).
+
+#### quic
+
+Použije QUIC místo HTTP/2.
+
+#### quic_congestion_control
+
+Algoritmus řízení zahlcení QUIC.
+
+| Algoritmus | Popis |
+|-----------|-------------|
+| `bbr` | BBR |
+| `bbr2` | BBRv2 |
+| `cubic` | CUBIC |
+| `reno` | New Reno |
+
+Ve výchozím stavu se používá `cubic` (výchozí v Chromiu, na kterém je NaiveProxy založen).
+
+#### quic_session_receive_window
+
+<Callout type="info">
+
+Používá se pouze tehdy, když je povoleno `quic`.
+
+</Callout>
+
+Počáteční okno příjmu relace QUIC.
+
+Ve výchozím stavu se používá `15 MB`.
+
+#### tls
+
+**Povinné**
+
+Konfigurace TLS, viz [TLS](/configuration/shared/tls/#outbound).
+
+Podporovány jsou pouze `server_name`, `certificate`, `certificate_path` a `ech`.
+
+Certifikáty podepsané sebou samým výrazně mění chování provozu, což maří záměr návrhu NaiveProxy odolávat analýze provozu, a neměly by se používat v produkci.
+
+### Pole vytáčení [#dial-fields]
+
+Podrobnosti viz [Pole vytáčení](/configuration/shared/dial/).

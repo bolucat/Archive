@@ -1,0 +1,216 @@
+---
+title: Lista de funcionalidades obsoletas
+---
+
+## 1.15.0
+
+#### Opção `stack` de TUN [#tun-stack-option]
+
+A opção `stack` de TUN está obsoleta e será removida no sing-box 1.17.0.
+
+Desde a versão 1.15.0, o sing-tun utiliza a sua própria pilha TCP/IP, com melhorias substanciais em relação a todas as
+implementações anteriores em desempenho máximo, eficiência energética e utilização de memória.
+Remova a opção `stack` para a utilizar; consulte [Migração](/migration/#migrate-tun-stack).
+
+A [etiqueta de compilação](/installation/build-from-source/#build-tags) `with_gvisor` deixou de estar incluída por predefinição;
+configurar `gvisor` ou `mixed` sem ela aciona um aviso de obsolescência e recorre à pilha TCP/IP própria do sing-tun.
+
+#### `fallback_delay` numérico em ações de regra de encaminhamento [#numeric-fallback_delay-in-route-rule-actions]
+
+`fallback_delay` numérico em ações de regra de encaminhamento está obsoleto;
+utilize antes uma cadeia de duração (como `"300ms"`).
+
+O formato antigo será removido no sing-box 1.17.0.
+
+## 1.14.10
+
+#### Serviços CCM e OCM
+
+Os serviços CCM e OCM foram removidos no sing-box 1.14.10.
+
+Esta utilização não tem valor; utilize o ADE em alternativa. Ambos os serviços há muito que não conseguem funcionar corretamente e comportam riscos.
+
+## 1.14.0
+
+#### Opção legada `download_detour` de conjunto de regras remoto [#legacy-download_detour-remote-rule-set-option]
+
+A opção legada `download_detour` de conjunto de regras remoto está obsoleta;
+utilize `http_client` em alternativa.
+
+O campo antigo será removido no sing-box 1.16.0.
+
+#### Cliente HTTP predefinido implícito [#implicit-default-http-client]
+
+O cliente HTTP predefinido implícito que utiliza a saída predefinida para conjuntos de regras remotos está obsoleto.
+Configure `http_clients` e `route.default_http_client` de forma explícita.
+
+O comportamento antigo será removido no sing-box 1.16.0.
+
+#### Opções ACME integradas em TLS [#inline-acme-options-in-tls]
+
+As opções ACME integradas (`tls.acme`) estão obsoletas
+e podem ser substituídas pelo fornecedor de certificados ACME;
+consulte [Migração](/migration/#migrate-inline-acme-to-certificate-provider).
+
+Os campos antigos serão removidos no sing-box 1.16.0.
+
+#### Opção legada `strategy` de ação de regra DNS [#legacy-strategy-dns-rule-action-option]
+
+A opção legada `strategy` de ação de regra DNS está obsoleta.
+
+Os campos antigos serão removidos no sing-box 1.16.0.
+
+#### Elemento legado `rule_set_ip_cidr_accept_empty` de regra DNS [#legacy-rule_set_ip_cidr_accept_empty-dns-rule-item]
+
+O elemento legado `rule_set_ip_cidr_accept_empty` de regra DNS está obsoleto;
+consulte [Migração](/migration/#migrate-address-filter-fields-to-response-matching).
+
+Os campos antigos serão removidos no sing-box 1.16.0.
+
+#### Opção DNS `independent_cache` [#independent_cache-dns-option]
+
+A opção DNS `independent_cache` está obsoleta;
+consulte [Migração](/migration/#migrate-independent-dns-cache).
+
+Os campos antigos serão removidos no sing-box 1.16.0.
+
+#### Opção `store_rdrc` do ficheiro de cache [#store_rdrc-cache-file-option]
+
+A opção `store_rdrc` do ficheiro de cache está obsoleta;
+consulte [Migração](/migration/#migrate-store_rdrc).
+
+Os campos antigos serão removidos no sing-box 1.16.0.
+
+#### Campos legados de filtragem de endereços em regras DNS [#legacy-address-filter-fields-in-dns-rules]
+
+Os campos legados de filtragem de endereços (`ip_cidr`, `ip_is_private` sem `match_response`)
+em regras DNS estão obsoletos;
+consulte [Migração](/migration/#migrate-address-filter-fields-to-response-matching).
+
+O comportamento antigo será removido no sing-box 1.16.0.
+
+## 1.12.0
+
+#### Formatos legados de servidor DNS [#legacy-dns-server-formats]
+
+Os servidores DNS foram refatorizados;
+consulte [Migração](/migration/#migrate-to-new-dns-server-formats).
+
+Os formatos antigos foram removidos no sing-box 1.14.0.
+
+#### Elemento `outbound` de regra DNS [#outbound-dns-rule-item]
+
+As regras DNS legadas `outbound` estão obsoletas
+e podem ser substituídas por campos de marcação;
+consulte [Migração](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver).
+
+#### Campos legados de ECH [#legacy-ech-fields]
+
+O suporte a ECH foi migrado para a biblioteca padrão no sing-box 1.12.0,
+que não inclui suporte para esquemas de assinatura PQ,
+pelo que `pq_signature_schemes_enabled` ficou obsoleto e deixou de funcionar.
+
+Além disso, `dynamic_record_sizing_disabled` não está relacionado com ECH,
+foi adicionado por engano, ficou obsoleto e deixou de funcionar.
+
+Estes campos foram removidos no sing-box 1.13.0.
+
+## 1.11.0
+
+#### Saídas especiais legadas [#legacy-special-outbounds]
+
+As saídas especiais legadas (`block` / `dns`) estão obsoletas
+e podem ser substituídas por ações de regra;
+consulte [Migração](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+Os campos antigos foram removidos no sing-box 1.13.0.
+
+#### Campos legados de entrada [#legacy-inbound-fields]
+
+Os campos legados de entrada (`inbound.<sniff/domain_strategy/...>`) estão obsoletos
+e podem ser substituídos por ações de regra;
+consulte [Migração](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+Os campos antigos foram removidos no sing-box 1.13.0.
+
+#### Campos de substituição de destino na saída direct [#destination-override-fields-in-direct-outbound]
+
+Os campos de substituição de destino (`override_address` / `override_port`) na saída direct estão obsoletos
+e podem ser substituídos por ações de regra;
+consulte [Migração](/migration/#migrate-destination-override-fields-to-route-options).
+
+Os campos antigos foram removidos no sing-box 1.13.0.
+
+#### Saída WireGuard [#wireguard-outbound]
+
+A saída WireGuard está obsoleta e pode ser substituída por um ponto final;
+consulte [Migração](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+A saída antiga foi removida no sing-box 1.13.0.
+
+#### Opção GSO em TUN [#gso-option-in-tun]
+
+O GSO não oferece vantagens em cenários de proxy transparente, está obsoleto e deixou de funcionar em TUN.
+
+Os campos antigos foram removidos no sing-box 1.13.0.
+
+## 1.10.0
+
+#### Fusão dos campos de endereço de TUN [#tun-address-fields-are-merged]
+
+`inet4_address` e `inet6_address` foram fundidos em `address`,
+`inet4_route_address` e `inet6_route_address` foram fundidos em `route_address`,
+`inet4_route_exclude_address` e `inet6_route_exclude_address` foram fundidos em `route_exclude_address`.
+
+Os campos antigos foram removidos no sing-box 1.12.0.
+
+#### Alteração de nome dos elementos de regra de correspondência de origem [#match-source-rule-items-are-renamed]
+
+Os elementos de regra de encaminhamento e DNS `rule_set_ipcidr_match_source` passaram a denominar-se
+`rule_set_ip_cidr_match_source` e foram removidos no sing-box 1.11.0.
+
+#### Fim do suporte a go1.18 e go1.19 [#drop-support-for-go118-and-go119]
+
+Devido a dificuldades de manutenção, o sing-box 1.10.0 requer pelo menos Go 1.20 para compilar.
+
+## 1.8.0
+
+#### Ficheiro de cache e funcionalidades relacionadas na Clash API [#cache-file-and-related-features-in-clash-api]
+
+`cache_file` e as funcionalidades relacionadas na Clash API foram migrados para opções independentes de `cache_file`;
+consulte [Migração](/migration/#migrate-cache-file-from-clash-api-to-independent-options).
+
+#### GeoIP
+
+O GeoIP está obsoleto e foi removido no sing-box 1.12.0.
+
+A base de dados nacional MaxMind GeoIP, sendo uma base de dados de classificação de IP,
+não é totalmente adequada para o desvio de tráfego,
+e todas as implementações existentes apresentam elevado consumo de memória e gestão complexa.
+
+O sing-box 1.8.0 introduz [conjunto de regras](/configuration/rule-set/), que pode substituir completamente o GeoIP;
+consulte [Migração](/migration/#migrate-geoip-to-rule-sets).
+
+#### Geosite
+
+O Geosite está obsoleto e foi removido no sing-box 1.12.0.
+
+O Geosite, o projeto `domain-list-community` mantido pelo V2Ray como solução inicial de desvio de tráfego,
+apresenta vários problemas, incluindo falta de manutenção, regras imprecisas e gestão complexa.
+
+O sing-box 1.8.0 introduz [conjunto de regras](/configuration/rule-set/), que pode substituir completamente o Geosite;
+consulte [Migração](/migration/#migrate-geosite-to-rule-sets).
+
+## 1.6.0
+
+As funcionalidades seguintes serão marcadas como obsoletas na 1.5.0 e removidas por completo na 1.6.0.
+
+#### ShadowsocksR
+
+O suporte a ShadowsocksR nunca esteve ativo por predefinição; uma vez que o painel de venda de proxies mais comum na
+indústria ilegal deixou de utilizar este protocolo, não faz sentido continuar a mantê-lo.
+
+#### Proxy Protocol
+
+O Proxy Protocol foi adicionado por Pull Request, apresenta problemas, é utilizado apenas no backend de multiplexadores HTTP como o nginx,
+é intrusivo e não faz sentido para fins de proxy.

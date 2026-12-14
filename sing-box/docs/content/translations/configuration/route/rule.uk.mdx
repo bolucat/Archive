@@ -1,0 +1,627 @@
+---
+title: Правило маршрутизації
+---
+
+<Callout type="info" title="Зміни в sing-box 1.15.0">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.14.0">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [package_name_regex](#package_name_regex)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.13.0">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+- ➕ [preferred_by](#preferred_by)
+- ⚠️ [network](#network)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.11.0">
+
+- ➕ [action](#action)
+- ⚠️ [outbound](#outbound)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.10.0">
+
+- ➕ [client](#client)
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="Зміни в sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ➕ [ip_is_private](#ip_is_private)
+- ⏳ [source_geoip](#source_geoip)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "network": [
+          "tcp"
+        ],
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "client": [
+          "chromium",
+          "safari",
+          "firefox",
+          "quic-go"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "preferred_by": [
+          "tailscale",
+          "wireguard"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        // Застаріло
+        "rule_set_ipcidr_match_source": false,
+        "rule_set_ip_cidr_match_source": false,
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+Якщо вміст складається лише з одного елемента, JSON-масив [] можна не вказувати
+
+</Callout>
+
+### Стандартні поля [#default-fields]
+
+<Callout type="info">
+
+Стандартне правило використовує таку логіку зіставлення:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `geoip` || `ip_cidr` || `ip_is_private`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`інші поля`
+
+Якщо набір правил містить лише одне стандартне правило без `invert`, його поля вважаються обʼєднаними із зовнішнім правилом відповідно до наведеної вище логіки; інакше він зіставляється як `other field`; різні набори правил завжди зберігають семантику АБО.
+
+</Callout>
+
+#### inbound
+
+Теги [вхідних](/configuration/inbound/).
+
+#### ip_version
+
+4 або 6.
+
+Якщо не задано, обмежень немає.
+
+#### auth_user
+
+Зіставляє ім’я автентифікованого користувача. Докладніше див. в описі кожного вхідного підключення.
+
+#### protocol
+
+Протокол, визначений під час аналізу, докладніше див. у розділі [Аналіз протоколів](/configuration/route/sniff/).
+
+#### client
+
+Тип клієнта, визначений під час аналізу, докладніше див. у розділі [Аналіз протоколів](/configuration/route/sniff/).
+
+#### network
+
+<Callout type="info" title="Зміни в sing-box 1.13.0">
+
+Ехо-запити ICMP (ping) можна зіставляти за допомогою нової мережі `icmp`.
+
+Такий трафік надходить від вхідних `TUN`, `WireGuard` і `Tailscale` і може спрямовуватися до вихідних `Direct`, `WireGuard` і `Tailscale`.
+
+</Callout>
+
+Зіставляти тип мережі.
+
+`tcp`, `udp` або `icmp`.
+
+#### domain
+
+Зіставляти повний домен.
+
+#### domain_suffix
+
+Зіставляти суфікс домену.
+
+#### domain_keyword
+
+Зіставляти домен за ключовим словом.
+
+#### domain_regex
+
+Зіставляти домен за допомогою регулярного виразу.
+
+#### geosite
+
+<Callout type="error" title="Застаріло в sing-box 1.8.0">
+
+Geosite застарів і буде видалений у sing-box 1.12.0, див. розділ [Міграція](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+Зіставляти geosite.
+
+#### source_geoip
+
+<Callout type="error" title="Застаріло в sing-box 1.8.0">
+
+GeoIP застарів і буде видалений у sing-box 1.12.0, див. розділ [Міграція](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Зіставляти geoip джерела.
+
+#### geoip
+
+<Callout type="error" title="Застаріло в sing-box 1.8.0">
+
+GeoIP застарів і буде видалений у sing-box 1.12.0, див. розділ [Міграція](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Зіставляти geoip.
+
+#### source_ip_cidr
+
+Зіставляти IP CIDR джерела.
+
+#### ip_is_private
+
+Зіставляти непублічну IP-адресу.
+
+#### ip_cidr
+
+Зіставляти IP CIDR.
+
+#### source_ip_is_private
+
+Зіставляти непублічну IP-адресу джерела.
+
+#### source_port
+
+Зіставляти порт джерела.
+
+#### source_port_range
+
+Зіставляти діапазон портів джерела.
+
+#### port
+
+Зіставляти порт.
+
+#### port_range
+
+Зіставляти діапазон портів.
+
+#### process_name
+
+<Callout type="info">
+
+Підтримується лише в Linux, Windows і macOS.
+
+</Callout>
+
+Зіставляти імʼя процесу.
+
+#### process_path
+
+<Callout type="info">
+
+Підтримується лише в Linux, Windows і macOS.
+
+</Callout>
+
+Зіставляти шлях процесу.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Підтримується лише в Linux, Windows і macOS.
+
+</Callout>
+
+Зіставляти шлях процесу за допомогою регулярного виразу.
+
+#### package_name
+
+Зіставляти імʼя пакета Android.
+
+#### package_name_regex
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+Зіставляти імʼя пакета Android за допомогою регулярного виразу.
+
+#### user
+
+<Callout type="info">
+
+Підтримується лише в Linux.
+
+</Callout>
+
+Зіставляти імʼя користувача.
+
+#### user_id
+
+<Callout type="info">
+
+Підтримується лише в Linux.
+
+</Callout>
+
+Зіставляти ідентифікатор користувача.
+
+#### clash_mode
+
+Зіставляти режим Clash.
+
+#### network_type
+
+<Callout type="info">
+
+Підтримується лише в графічних клієнтах для Android і платформ Apple.
+
+</Callout>
+
+Зіставляти тип мережі.
+
+Доступні значення: `wifi`, `cellular`, `ethernet` і `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Підтримується лише в графічних клієнтах для Android і платформ Apple.
+
+</Callout>
+
+Збігається, якщо мережа вважається лімітною (в Android) або дорогою,
+наприклад стільникова мережа чи режим модема (на платформах Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Підтримується лише в графічних клієнтах для платформ Apple.
+
+</Callout>
+
+Збігається, якщо мережа перебуває в режимі економії даних.
+
+#### interface_address
+
+<Callout type="info">
+
+Підтримується лише в Linux, Windows і macOS.
+
+</Callout>
+
+Зіставляти адресу інтерфейсу.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Підтримується лише в графічних клієнтах для Android і платформ Apple.
+
+</Callout>
+
+Зіставляти адресу мережевого інтерфейсу (значення ті самі, що й у `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Підтримується лише в Linux, Windows і macOS.
+
+</Callout>
+
+Зіставляти адресу стандартного інтерфейсу.
+
+#### wifi_ssid
+
+Зіставляти SSID Wi-Fi.
+
+Докладніше див. у розділі [Стан Wi-Fi](/configuration/shared/wifi-state/).
+
+#### wifi_bssid
+
+Зіставляти BSSID Wi-Fi.
+
+Докладніше див. у розділі [Стан Wi-Fi](/configuration/shared/wifi-state/).
+
+#### preferred_by
+
+Зіставляти пріоритетні маршрути вказаних вихідних.
+
+| Тип         | Зіставлення |
+|-------------|-------------|
+| `tailscale` | Домени MagicDNS і дозволені IP-адреси вузлів |
+| `wireguard` | Дозволені IP-адреси вузлів |
+| `openvpn-client` | Маршрути тунелю, домени розділеного DNS і домени пошуку |
+| `openconnect` | Маршрути тунелю, домени розділеного DNS і домени пошуку |
+| `masque-client` | Маршрути, оголошені сервером |
+| `masque-server` | Адреси, призначені клієнтам, і маршрути, оголошені клієнтами |
+| `ikev2-client` | Узгоджені маршрути та домени розділеного DNS |
+| `ikev2-server` | Адреси, призначені клієнтам |
+| `bridge`    | Усі адреси, крім локальних адрес машини, лише в [попередньому зіставленні](/configuration/shared/pre-match/) |
+
+#### dns_server_address
+
+<Callout type="info" title="Починаючи з sing-box 1.15.0" />
+
+Зіставляти адреси вказаних DNS-серверів.
+
+| Тип           | Зіставлення |
+|---------------|-------------|
+| `local`       | Системні DNS-сервери |
+| `dhcp`        | DNS-сервери з DHCP |
+| `resolved`    | DNS-сервери з каналів systemd-resolved |
+| `tailscale`   | DNS-резолвери tailnet |
+| `openvpn`     | DNS-сервери, передані VPN-сервером |
+| `openconnect` | DNS-сервери, передані VPN-сервером |
+| `ikev2`       | DNS-сервери, передані VPN-сервером |
+
+#### dns_search_domain
+
+<Callout type="info" title="Починаючи з sing-box 1.15.0" />
+
+Зіставляти домени пошуку вказаних DNS-серверів.
+
+| Тип           | Зіставлення |
+|---------------|-------------|
+| `local`       | Системні домени пошуку |
+| `dhcp`        | Домени пошуку з DHCP |
+| `resolved`    | Домени пошуку з каналів systemd-resolved |
+| `tailscale`   | Домени пошуку tailnet |
+| `openvpn`     | Домени пошуку, передані VPN-сервером |
+| `openconnect` | Домени пошуку, передані VPN-сервером |
+| `ikev2`       | Домени розділеного DNS, передані VPN-сервером |
+
+#### source_mac_address
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+<Callout type="info">
+
+Підтримується лише в Linux, macOS або в графічних клієнтах для Android і macOS. Налаштування описано в розділі [Розвʼязання сусідів](/configuration/shared/neighbor/).
+
+</Callout>
+
+Зіставляти MAC-адресу пристрою-джерела.
+
+#### source_hostname
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+<Callout type="info">
+
+Підтримується лише в Linux, macOS або в графічних клієнтах для Android і macOS. Налаштування описано в розділі [Розвʼязання сусідів](/configuration/shared/neighbor/).
+
+</Callout>
+
+Зіставляти імʼя хоста пристрою-джерела з оренд DHCP.
+
+#### rule_set
+
+Зіставляти [набір правил](/configuration/route/#rule_set).
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="Застаріло в sing-box 1.10.0">
+
+`rule_set_ipcidr_match_source` перейменовано на `rule_set_ip_cidr_match_source`, і його буде видалено в sing-box 1.11.0.
+
+</Callout>
+
+Зіставляти `ip_cidr` у наборах правил з IP-адресою джерела.
+
+#### rule_set_ip_cidr_match_source
+
+Зіставляти `ip_cidr` у наборах правил з IP-адресою джерела.
+
+#### invert
+
+Інвертувати результат зіставлення.
+
+#### action
+
+**Обов’язково**
+
+Докладніше див. у розділі [Дії правил](/configuration/route/rule_action/).
+
+#### outbound
+
+<Callout type="error" title="Застаріло в sing-box 1.11.0">
+
+Переміщено до [дії правила](/configuration/route/rule_action/#route).
+
+</Callout>
+
+### Логічні поля [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**Обов’язково**
+
+`and` або `or`
+
+#### rules
+
+**Обов’язково**
+
+Вкладені правила.

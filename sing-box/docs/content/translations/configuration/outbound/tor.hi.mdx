@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### संरचना [#structure]
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // डायल फ़ील्ड
+}
+```
+
+<Callout type="info">
+
+एम्बेडेड Tor डिफ़ॉल्ट रूप से शामिल नहीं है, [इंस्टॉलेशन](/installation/build-from-source/#build-tags) देखें।
+
+</Callout>
+
+### फ़ील्ड [#fields]
+
+#### executable_path
+
+Tor एक्ज़ीक्यूटेबल का पाथ।
+
+सेट होने पर एम्बेडेड Tor अनदेखा कर दिया जाएगा।
+
+#### extra_args
+
+शुरू करते समय Tor इंस्टेंस को पास किए जाने वाले अतिरिक्त आर्ग्यूमेंट की सूची।
+
+#### data_directory
+
+**अनुशंसित**
+
+Tor की डेटा डायरेक्टरी।
+
+तय न होने पर हर बार शुरू होने में बहुत समय लगेगा।
+
+#### torrc
+
+torrc विकल्पों का मैप।
+
+विवरण के लिए [tor(1)](https://linux.die.net/man/1/tor) देखें।
+
+### डायल फ़ील्ड [#dial-fields]
+
+विवरण के लिए [डायल फ़ील्ड](/configuration/shared/dial/) देखें।

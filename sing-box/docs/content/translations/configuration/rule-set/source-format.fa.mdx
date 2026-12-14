@@ -1,0 +1,60 @@
+---
+title: قالب منبع
+---
+
+<Callout type="info" title="تغییرات در sing-box 1.14.0">
+
+➕ نسخهٔ `5`
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.13.0">
+
+➕ نسخهٔ `4`
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.11.0">
+
+➕ نسخهٔ `3`
+
+</Callout>
+
+<Callout type="info" title="تغییرات در sing-box 1.10.0">
+
+➕ نسخهٔ `2`
+
+</Callout>
+
+### ساختار [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### کامپایل [#compile]
+
+برای کامپایل منبع به rule-set دودویی از `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json` استفاده کنید.
+
+### فیلدها [#fields]
+
+#### version
+
+**الزامی**
+
+نسخهٔ rule-set.
+
+* 1: sing-box 1.8.0: نسخهٔ اولیهٔ rule-set.
+* 2: sing-box 1.10.0: بهینه‌سازی مصرف حافظهٔ قوانین `domain_suffix` در rule-setهای دودویی.
+* 3: sing-box 1.11.0: افزودن آیتم‌های قانون `network_type`، `network_is_expensive` و `network_is_constrained`.
+* 4: sing-box 1.13.0: افزودن آیتم‌های قانون `network_interface_address` و `default_interface_address`.
+* 5: sing-box 1.14.0: افزودن آیتم قانون `package_name_regex`.
+
+#### rules
+
+**الزامی**
+
+فهرست [قوانین بدون سرآیند](/configuration/rule-set/headless-rule/).

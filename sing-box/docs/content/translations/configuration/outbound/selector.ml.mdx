@@ -1,0 +1,44 @@
+---
+title: Selector
+---
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "selector",
+  "tag": "select",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "default": "proxy-c",
+  "interrupt_exist_connections": false
+}
+```
+
+<Callout type="info">
+
+നിലവിൽ [Clash API](/configuration/experimental/clash-api/) വഴി മാത്രമേ സെലക്ടറിനെ നിയന്ത്രിക്കാൻ കഴിയൂ.
+
+</Callout>
+
+### ഫീൽഡുകൾ [#fields]
+
+#### outbounds
+
+**ആവശ്യമാണ്**
+
+തിരഞ്ഞെടുക്കാനുള്ള ഔട്ട്‌ബൗണ്ട് ടാഗുകളുടെ ലിസ്റ്റ്.
+
+#### default
+
+ഡിഫോൾട്ട് ഔട്ട്‌ബൗണ്ട് ടാഗ്. ശൂന്യമാണെങ്കിൽ ആദ്യത്തെ ഔട്ട്‌ബൗണ്ട് ഉപയോഗിക്കും.
+
+#### interrupt_exist_connections
+
+തിരഞ്ഞെടുത്ത ഔട്ട്‌ബൗണ്ട് മാറുമ്പോൾ നിലവിലുള്ള കണക്ഷനുകൾ തടസ്സപ്പെടുത്തുക.
+
+ഇൻബൗണ്ട് കണക്ഷനുകളെ മാത്രമേ ഈ ക്രമീകരണം ബാധിക്കൂ, ആന്തരിക കണക്ഷനുകൾ എല്ലായ്പ്പോഴും തടസ്സപ്പെടും.

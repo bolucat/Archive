@@ -1,0 +1,336 @@
+---
+title: నియమ చర్య
+---
+
+<Callout type="info" title="sing-box 1.13.0 లో మార్పులు">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 లో మార్పులు">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 లో మార్పులు">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## తుది చర్యలు [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // డిఫాల్ట్
+  "outbound": "",
+ 
+  ... // route-options ఫీల్డ్‌లు
+}
+```
+
+`route` అనేది నిర్దేశించిన అవుట్‌బౌండ్‌కు కనెక్షన్‌ను రూట్ చేసే క్లాసిక్ నియమ ప్రవర్తనను కొనసాగిస్తుంది.
+
+#### outbound
+
+**అవసరం**
+
+లక్ష్య అవుట్‌బౌండ్ ట్యాగ్.
+
+#### route-options ఫీల్డ్‌లు [#route-options-fields]
+
+కింద ఉన్న `route-options` ఫీల్డ్‌లను చూడండి.
+
+### bypass
+
+<Callout type="info">
+
+`auto_redirect` ప్రారంభించబడిన Linux లో మాత్రమే మద్దతు ఉంది.
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // route-options ఫీల్డ్‌లు
+}
+```
+
+`bypass` అనేది ప్రీ-మ్యాచ్‌లో auto redirect కనెక్షన్‌ల కోసం కెర్నల్ స్థాయిలో sing-box ను బైపాస్ చేస్తుంది.
+
+auto-redirect కాని కనెక్షన్‌లు మరియు ఇప్పటికే స్థాపించబడిన కనెక్షన్‌ల కోసం, `outbound` పేర్కొనబడితే ప్రవర్తన `route` మాదిరిగానే ఉంటుంది; లేకపోతే నియమం దాటవేయబడుతుంది.
+
+#### outbound
+
+లక్ష్య అవుట్‌బౌండ్ ట్యాగ్.
+
+పేర్కొనకపోతే, నియమం auto redirect నుండి వచ్చే [ప్రీ-మ్యాచ్](/configuration/shared/pre-match/) లో మాత్రమే మ్యాచ్ అవుతుంది మరియు ఇతర సందర్భాలలో దాటవేయబడుతుంది.
+
+#### route-options ఫీల్డ్‌లు [#route-options-fields-1]
+
+కింద ఉన్న `route-options` ఫీల్డ్‌లను చూడండి.
+
+### reject
+
+<Callout type="info" title="sing-box 1.13.0 లో మార్పులు">
+
+`reject` చర్యను ఉపయోగించి ICMP echo (ping) అభ్యర్థనలను తిరస్కరించవచ్చు (లేదా నేరుగా బదులివ్వవచ్చు).
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // డిఫాల్ట్
+  "no_drop": false
+}
+```
+
+`reject` కనెక్షన్‌లను తిరస్కరిస్తుంది.
+
+`sniff` చర్య ఇంకా జరగనట్లయితే tun కనెక్షన్‌లను తిరస్కరించడానికి నిర్దేశించిన పద్ధతి ఉపయోగించబడుతుంది.
+
+tun కాని కనెక్షన్‌లు మరియు ఇప్పటికే స్థాపించబడిన కనెక్షన్‌లు కేవలం మూసివేయబడతాయి.
+
+#### method
+
+TCP మరియు UDP కనెక్షన్‌ల కోసం:
+
+- `default`: TCP కనెక్షన్‌లకు TCP RST మరియు UDP ప్యాకెట్‌లకు ICMP port unreachable తో బదులివ్వండి.
+- `drop`: ప్యాకెట్‌లను వదిలివేయండి.
+
+ICMP echo అభ్యర్థనల కోసం:
+
+- `default`: ICMP host unreachable తో బదులివ్వండి.
+- `drop`: ప్యాకెట్‌లను వదిలివేయండి.
+- `reply`: ICMP echo reply తో బదులివ్వండి.
+
+#### no_drop
+
+ప్రారంభించకపోతే, 30s లో 50 ట్రిగ్గర్‌ల తర్వాత `method` తాత్కాలికంగా `drop` కు ఓవర్‌రైట్ చేయబడుతుంది.
+
+`method` ను drop గా సెట్ చేసినప్పుడు అందుబాటులో ఉండదు.
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+`hijack-dns` DNS అభ్యర్థనలను sing-box DNS మాడ్యూల్‌కు హైజాక్ చేస్తుంది.
+
+## తుది కాని చర్యలు [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+`route-options` రూటింగ్ కోసం ఎంపికలను సెట్ చేస్తుంది.
+
+#### override_address
+
+కనెక్షన్ గమ్యస్థాన అడ్రస్‌ను ఓవర్‌రైడ్ చేయండి.
+
+#### override_port
+
+కనెక్షన్ గమ్యస్థాన పోర్ట్‌ను ఓవర్‌రైడ్ చేయండి.
+
+#### network_strategy
+
+వివరాల కోసం [డయల్ ఫీల్డ్‌లు](/configuration/shared/dial/#network_strategy) చూడండి.
+
+`outbound.bind_interface`, `outbound.inet4_bind_address` మరియు `outbound.inet6_bind_address` సెట్ చేయని direct అవుట్‌బౌండ్ అయితే మాత్రమే ప్రభావం చూపుతుంది.
+
+#### fallback_delay
+
+వివరాల కోసం [డయల్ ఫీల్డ్‌లు](/configuration/shared/dial/#fallback_delay) చూడండి.
+
+#### udp_disable_domain_unmapping
+
+ప్రారంభిస్తే, డొమైన్‌కు పంపబడిన UDP ప్రాక్సీ అభ్యర్థనల కోసం, మ్యాప్ చేసిన డొమైన్‌కు బదులుగా అసలు ప్యాకెట్ అడ్రస్ ప్రతిస్పందనలో పంపబడుతుంది.
+
+Surge వంటి డొమైన్ అడ్రస్‌లతో UDP ప్యాకెట్‌లను స్వీకరించడానికి మద్దతు ఇవ్వని క్లయెంట్‌లతో అనుకూలత కోసం ఈ ఎంపిక ఉపయోగించబడుతుంది.
+
+#### udp_connect
+
+ప్రారంభిస్తే, వినడానికి బదులుగా UDP కనెక్షన్‌ను గమ్యస్థానానికి కనెక్ట్ చేయడానికి ప్రయత్నిస్తుంది.
+
+#### udp_timeout
+
+UDP కనెక్షన్‌ల కోసం టైమ్‌అవుట్.
+
+ఇన్‌బౌండ్‌లలోని UDP టైమ్‌అవుట్ కంటే పెద్ద విలువను సెట్ చేస్తే ప్రభావం ఉండదు.
+
+ప్రోటోకాల్ స్నిఫ్ చేసిన కనెక్షన్‌లకు డిఫాల్ట్ విలువ:
+
+| టైమ్‌అవుట్ | ప్రోటోకాల్           |
+|-----------|----------------------|
+| `10s`     | `dns`, `ntp`, `stun` |
+| `30s`     | `quic`, `dtls`       |
+
+ఏ ప్రోటోకాల్ స్నిఫ్ కాకపోతే, కింది పోర్ట్‌లు డిఫాల్ట్‌గా ప్రోటోకాల్‌లుగా గుర్తించబడతాయి:
+
+| పోర్ట్ | ప్రోటోకాల్ |
+|--------|------------|
+| 53     | `dns`      |
+| 123    | `ntp`      |
+| 443    | `quic`     |
+| 3478   | `stun`     |
+
+#### tls_fragment
+
+ఫైర్‌వాల్‌లను బైపాస్ చేయడానికి TLS హ్యాండ్‌షేక్‌లను ముక్కలు చేయండి.
+
+ఈ ఫీచర్ **ప్లెయిన్‌టెక్స్ట్ ప్యాకెట్ మ్యాచింగ్** ఆధారిత సాధారణ ఫైర్‌వాల్‌లను తప్పించుకోవడానికి ఉద్దేశించబడింది మరియు నిజమైన సెన్సార్‌షిప్‌ను తప్పించుకోవడానికి ఉపయోగించకూడదు.
+
+తక్కువ పనితీరు కారణంగా, ముందుగా `tls_record_fragment` ప్రయత్నించండి మరియు బ్లాక్ చేయబడినట్లు తెలిసిన సర్వర్ పేర్లకు మాత్రమే వర్తింపజేయండి.
+
+Linux, Apple ప్లాట్‌ఫామ్‌లు, (అడ్మినిస్ట్రేటర్ అనుమతులు అవసరం) Windows లో వేచి ఉండే సమయం స్వయంచాలకంగా గుర్తించబడుతుంది. లేకపోతే, అది `tls_fragment_fallback_delay` పేర్కొన్న స్థిర సమయం వేచి ఉండటానికి మారుతుంది.
+
+అదనంగా, అసలు వేచి ఉండే సమయం 20ms కంటే తక్కువగా ఉంటే, లక్ష్యం స్థానికంగా లేదా పారదర్శక ప్రాక్సీ వెనుక ఉన్నట్లు పరిగణించబడుతుంది కాబట్టి అది కూడా స్థిర సమయం వేచి ఉండటానికి మారుతుంది.
+
+#### tls_fragment_fallback_delay
+
+TLS విభజన వేచి ఉండే సమయాన్ని స్వయంచాలకంగా నిర్ణయించలేనప్పుడు ఉపయోగించే ఫాల్‌బ్యాక్ విలువ.
+
+డిఫాల్ట్‌గా `500ms` ఉపయోగించబడుతుంది.
+
+#### tls_record_fragment
+
+ఫైర్‌వాల్‌లను బైపాస్ చేయడానికి TLS హ్యాండ్‌షేక్‌ను బహుళ TLS రికార్డులుగా ముక్కలు చేయండి.
+
+#### tls_spoof
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+<Callout type="info">
+
+Linux, macOS మరియు Windows లో మాత్రమే మద్దతు ఉంది మరియు ఉన్నత అనుమతులు అవసరం.
+
+</Callout>
+
+నిర్దిష్ట హోస్ట్‌పేర్లను అనుమతించే SNI-ఫిల్టరింగ్ మిడిల్‌బాక్స్‌లను మోసం చేయడానికి, అసలు TLS ClientHello ముందు ఈ SNI ని కలిగి ఉన్న నకిలీ TLS ClientHello ను ఇంజెక్ట్ చేయండి.
+
+వివరాలు మరియు అవసరమైన అనుమతుల కోసం అవుట్‌బౌండ్ TLS [`spoof`](/configuration/shared/tls/#spoof) చూడండి.
+
+#### tls_spoof_method
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+నకిలీ విభాగం అసలు సర్వర్ ద్వారా ఎలా తిరస్కరించబడుతుంది. ఆమోదించబడిన విలువల పూర్తి పట్టిక మరియు ప్లాట్‌ఫామ్ గమనికల కోసం అవుట్‌బౌండ్ TLS [`spoof_method`](/configuration/shared/tls/#spoof_method) చూడండి.
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+`sniff` కనెక్షన్‌లపై ప్రోటోకాల్ స్నిఫింగ్ నిర్వహిస్తుంది.
+
+#### sniffer
+
+ప్రారంభించబడిన స్నిఫర్‌లు.
+
+డిఫాల్ట్‌గా అన్ని స్నిఫర్‌లు ప్రారంభించబడతాయి.
+
+అందుబాటులో ఉన్న ప్రోటోకాల్ విలువలను [ప్రోటోకాల్ స్నిఫ్](/configuration/route/sniff/) లో కనుగొనవచ్చు.
+
+#### timeout
+
+స్నిఫింగ్ కోసం టైమ్‌అవుట్.
+
+డిఫాల్ట్‌గా `300ms` ఉపయోగించబడుతుంది.
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+`resolve` అభ్యర్థన గమ్యస్థానాన్ని డొమైన్ నుండి IP అడ్రస్‌లకు పరిష్కరిస్తుంది.
+
+#### server
+
+DNS రూటింగ్ ద్వారా ఎంచుకోవడానికి బదులుగా ఉపయోగించాల్సిన DNS సర్వర్ ట్యాగ్‌ను నిర్దేశిస్తుంది.
+
+#### strategy
+
+DNS పరిష్కార వ్యూహం; అందుబాటులో ఉన్న విలువలు: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+డిఫాల్ట్‌గా `dns.strategy` ఉపయోగించబడుతుంది.
+
+#### disable_cache
+
+ఈ క్వెరీలో కాష్ మరియు కాష్ సేవ్‌ను నిలిపివేయండి.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+ఈ క్వెరీలో ఆప్టిమిస్టిక్ DNS కాషింగ్‌ను నిలిపివేయండి.
+
+#### rewrite_ttl
+
+DNS ప్రతిస్పందనలలో TTL ను తిరిగి వ్రాయండి.
+
+#### timeout
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+ఈ లుకప్ కోసం DNS క్వెరీ టైమ్‌అవుట్‌ను ఓవర్‌రైడ్ చేయండి.
+
+`dns.timeout` ను ఓవర్‌రైడ్ చేస్తుంది.
+
+#### client_subnet
+
+డిఫాల్ట్‌గా ప్రతి క్వెరీకి నిర్దేశించిన IP ప్రిఫిక్స్‌తో `edns0-subnet` OPT అదనపు రికార్డును జోడించండి.
+
+విలువ ప్రిఫిక్స్‌కు బదులుగా IP అడ్రస్ అయితే, `/32` లేదా `/128` స్వయంచాలకంగా చేర్చబడుతుంది.
+
+`dns.client_subnet` ను ఓవర్‌రైడ్ చేస్తుంది.

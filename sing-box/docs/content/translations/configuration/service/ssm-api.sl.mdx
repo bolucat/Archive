@@ -1,0 +1,54 @@
+---
+title: SSM API
+---
+
+Storitev SSM API je strežnik RESTful API za upravljanje strežnikov Shadowsocks.
+
+Glejte https://github.com/Shadowsocks-NET/shadowsocks-specs/blob/main/2023-1-shadowsocks-server-management-api-v1.md
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "ssm-api",
+  
+  ... // Polja za poslušanje
+  
+  "servers": {},
+  "cache_path": "",
+  "tls": {}
+}
+```
+
+### Polja za poslušanje [#listen-fields]
+
+Podrobnosti so v [Polja za poslušanje](/configuration/shared/listen/).
+
+### Polja [#fields]
+
+#### servers
+
+**Obvezno**
+
+Objekt preslikave končnih točk HTTP v oznake [dohodnih povezav Shadowsocks](/configuration/inbound/shadowsocks/).
+
+Izbrane dohodne povezave Shadowsocks morajo imeti omogočeno možnost [managed](/configuration/inbound/shadowsocks/#managed).
+
+Primer:
+
+```json
+{
+  "servers": {
+    "/": "ss-in"
+  }
+}
+```
+
+#### cache_path
+
+Če je nastavljeno, se ob zaustavljanju strežnika stanje prometa in uporabnikov shrani v določeno datoteko JSON,
+da se ob naslednjem zagonu obnovi.
+
+#### tls
+
+Konfiguracija TLS, glejte [TLS](/configuration/shared/tls/#inbound).

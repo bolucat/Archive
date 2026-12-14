@@ -1,0 +1,46 @@
+---
+title: sing-box for Apple platforms
+---
+
+SFI/SFM/SFT consentono di gestire ed eseguire file di configurazione di sing-box locali o remoti e forniscono
+implementazioni di funzioni specifiche della piattaforma, come il proxy trasparente TUN.
+
+## Requisiti [#requirements]
+
+* iOS 15.0+ / macOS 13.0+ / Apple tvOS 17.0+
+* Un account Apple al di fuori della Cina continentale
+
+## Download
+
+* [App Store](https://apps.apple.com/app/sing-box-mt/id6785326793) (iOS / Apple tvOS)
+* TestFlight (Beta)
+
+I posti su TestFlight sono disponibili solo per gli [sponsor](/sponsors/)
+(sono accettate anche sponsorizzazioni una tantum).
+
+## Download (versione iOS per jailbreak) [#download-ios-jailbreak-version]
+
+* [GitHub Releases](https://github.com/SagerNet/sing-box/releases)
+    * `SFI-iphoneos-arm64.deb`: rootless
+    * `SFI-iphoneos-arm64e.deb`: roothide
+
+La versione di SFI per jailbreak richiede iOS 15.0+ con rootless o roothide.
+
+Funzionalità aggiuntive:
+
+* Può eseguire un [server SSH Tailscale](/configuration/endpoint/tailscale/#ssh_server) sul dispositivo.
+* La [corrispondenza dei processi](/configuration/route/rule/#process_name) (`process_name`, `process_path`, `user` e così via) funziona nelle regole di instradamento e DNS.
+
+## Download (versione standalone per macOS) [#download-macos-standalone-version]
+
+* [Homebrew Cask](https://formulae.brew.sh/cask/sfm)
+
+```bash
+# brew install sfm
+```
+
+* [GitHub Releases](https://github.com/SagerNet/sing-box/releases)
+
+## Codice sorgente [#source-code]
+
+* [GitHub](https://github.com/SagerNet/sing-box-for-apple)

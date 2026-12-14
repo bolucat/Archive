@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+De DERP-service is een Tailscale DERP-server, vergelijkbaar met [derper](https://pkg.go.dev/tailscale.com/cmd/derper).
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // Luistervelden
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### Luistervelden [#listen-fields]
+
+Zie [Luistervelden](/configuration/shared/listen/) voor details.
+
+### Velden [#fields]
+
+#### tls
+
+TLS-configuratie, zie [TLS](/configuration/shared/tls/#inbound).
+
+#### config_path
+
+**Vereist**
+
+Pad naar het derper-configuratiebestand.
+
+Voorbeeld: `derper.key`
+
+#### verify_client_endpoint
+
+Tags van Tailscale-endpoints om clients te verifiëren.
+
+#### verify_client_url
+
+URL om clients te verifiëren.
+
+Objectindeling:
+
+```json
+{
+  "url": "",
+
+  ... // HTTP-clientvelden
+}
+```
+
+Het instellen van een arraywaarde op een string `__URL__` komt overeen met het configureren van:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="Sinds sing-box 1.15.0" />
+
+Tags van Tailcat-inbounds om clients te verifiëren.
+
+#### verify_client_key
+
+<Callout type="info" title="Sinds sing-box 1.15.0" />
+
+Publieke Tailcat-sleutels om clients te verifiëren.
+
+#### home
+
+Wat op het hoofdpad wordt geserveerd. Dit mag leeg blijven (standaard, voor een standaard startpagina), `blank` voor een lege pagina, of een URL waarnaar wordt omgeleid.
+
+#### mesh_with
+
+Mesh met andere DERP-servers.
+
+Objectindeling:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // Verbindingsvelden
+}
+```
+
+Objectvelden:
+
+- `server`: **Vereist** Adres van de DERP-server.
+- `server_port`: **Vereist** Poort van de DERP-server.
+- `host`: Aangepaste DERP-hostnaam.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `Verbindingsvelden`: [Verbindingsvelden](/configuration/shared/dial/)
+
+#### mesh_psk
+
+Vooraf gedeelde sleutel voor DERP-mesh.
+
+#### mesh_psk_file
+
+Bestand met vooraf gedeelde sleutel voor DERP-mesh.
+
+#### stun
+
+Luisteropties van de STUN-server.
+
+Objectindeling:
+
+```json
+{
+  "enabled": true,
+  
+  ... // Luistervelden
+}
+```
+
+Objectvelden:
+
+- `enabled`: **Vereist** STUN-server inschakelen.
+- `listen`: **Vereist** Luisteradres van de STUN-server, standaard `::`.
+- `listen_port`: **Vereist** Luisterpoort van de STUN-server, standaard `3478`.
+- `overige luistervelden`: [Luistervelden](/configuration/shared/listen/)
+
+Het instellen van de waarde van `stun` op een getal `__PORT__` komt overeen met het configureren van:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

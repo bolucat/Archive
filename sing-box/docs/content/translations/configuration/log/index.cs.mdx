@@ -1,0 +1,35 @@
+---
+title: Protokol
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "log": {
+    "disabled": false,
+    "level": "info",
+    "output": "box.log",
+    "timestamp": true
+  }
+}
+
+```
+
+### Pole [#fields]
+
+#### disabled
+
+Zakáže protokolování, po spuštění se nic nevypisuje.
+
+#### level
+
+Úroveň protokolování. Jedna z hodnot: `trace` `debug` `info` `warn` `error` `fatal` `panic`.
+
+#### output
+
+Cesta k výstupnímu souboru. Po povolení se protokol nebude vypisovat do konzole.
+
+#### timestamp
+
+Přidá ke každému řádku čas.

@@ -1,0 +1,86 @@
+---
+title: HTTP
+---
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-in",
+  
+  ... // Camps d'escolta
+  
+  "version": [],
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "tls": {},
+  "set_system_proxy": false,
+
+  ... // Camps HTTP2 / Camps QUIC
+}
+```
+
+### Camps d’escolta [#listen-fields]
+
+Consulta [Camps d’escolta](/configuration/shared/listen/) per a més detalls.
+
+### Camps [#fields]
+
+#### version
+
+<Callout type="info" title="Des de sing-box 1.15.0" />
+
+Llista de versions d’HTTP que se serveixen.
+
+Valors disponibles: `1`, `2`, `3`.
+
+Per defecte s’utilitzen `1` i `2`.
+
+`3` requereix TLS.
+
+#### tls
+
+Configuració TLS; consulta [TLS](/configuration/shared/tls/#inbound).
+
+#### users
+
+Usuaris HTTP.
+
+Si és buit, no cal autenticació.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Només compatible amb Linux, Android, Windows i macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+Per funcionar a Android i a les plataformes d’Apple sense privilegis, utilitza tun.platform.http_proxy.
+
+</Callout>
+
+Defineix automàticament la configuració del servidor intermediari del sistema en iniciar i la neteja en aturar.
+
+### Camps HTTP2 [#http2-fields]
+
+<Callout type="info" title="Des de sing-box 1.15.0" />
+
+Quan `version` conté `2`.
+
+Consulta [Camps HTTP2](/configuration/shared/http2/) per a més detalls.
+
+### Camps QUIC [#quic-fields]
+
+<Callout type="info" title="Des de sing-box 1.15.0" />
+
+Quan `version` conté `3`, els [Camps HTTP2](#http2-fields) se substitueixen pels camps QUIC.
+
+Consulta [Camps QUIC](/configuration/shared/quic/) per a més detalls.

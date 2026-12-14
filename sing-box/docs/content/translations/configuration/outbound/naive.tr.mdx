@@ -1,0 +1,138 @@
+---
+title: Naive
+---
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-out",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "sekai",
+  "password": "password",
+  "insecure_concurrency": 0,
+  "extra_headers": {},
+  "stream_receive_window": "",
+  "udp_over_tcp": false | {},
+  "quic": false,
+  "quic_congestion_control": "",
+  "quic_session_receive_window": "",
+  "tls": {},
+
+  ... // Dial alanları
+}
+```
+
+<Callout type="warn" title="Platform Desteği">
+
+NaiveProxy giden bağlantısı yalnızca Apple platformlarında, Android, Windows ve belirli Linux derlemelerinde kullanılabilir.
+
+**Resmî Sürüm Derleme Varyantları:**
+
+| Derleme Varyantı | Platformlar | Açıklama |
+|------------------|-------------|----------|
+| (soneksiz) | Linux amd64/arm64 | purego derlemesi, `libcronet.so` dâhildir |
+| `-glibc` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | CGO derlemesi, glibc ile dinamik bağlı, glibc >= 2.31 gerektirir (loong64: >= 2.36) |
+| `-musl` | Linux 386/amd64/arm/arm64/mipsle/mips64le/riscv64/loong64 | CGO derlemesi, musl ile statik bağlı |
+| (soneksiz) | Windows amd64/arm64 | purego derlemesi, `libcronet.dll` dâhildir |
+
+Linux için dağıtımınızın libc türüne göre glibc veya musl varyantını seçin.
+
+**Çalışma Zamanı Gereksinimleri:**
+
+- **Linux purego**: `libcronet.so` dosyasının sing-box ikili dosyasıyla aynı dizinde veya sistem kütüphane yolunda bulunması gerekir
+- **Windows**: `libcronet.dll` dosyasının `sing-box.exe` ile aynı dizinde veya `PATH` içinde listelenen bir dizinde bulunması gerekir
+
+Kendi derlediğiniz ikili dosyalar için [Kaynaktan derleme](/installation/build-from-source/#with_naive_outbound) bölümüne bakın.
+
+</Callout>
+
+### Alanlar [#fields]
+
+#### server
+
+**Zorunlu**
+
+Sunucu adresi.
+
+#### server_port
+
+**Zorunlu**
+
+Sunucu bağlantı noktası.
+
+#### username
+
+Kimlik doğrulama kullanıcı adı.
+
+#### password
+
+Kimlik doğrulama parolası.
+
+#### insecure_concurrency
+
+Eşzamanlı tünel bağlantılarının sayısı. Birden fazla bağlantı, trafik analizi yoluyla tünellemenin tespit edilmesini kolaylaştırır ve NaiveProxy’nin trafik analizine dirençli tasarım amacını bozar.
+
+#### extra_headers
+
+HTTP isteklerinde gönderilecek ek üstbilgiler.
+
+#### stream_receive_window
+
+Akış denetimi penceresi.
+
+`quic` etkinleştirildiğinde başlangıç QUIC akış alım penceresini ayarlar ve varsayılan olarak `6 MB` kullanılır.
+
+Aksi hâlde HTTP/2 oturum alım penceresini ayarlar, akış alım penceresi bunun yarısına ayarlanır ve varsayılan olarak iOS’te `4 MB`, diğer platformlarda `128 MB` kullanılır.
+
+#### udp_over_tcp
+
+UDP over TCP protokolü ayarları.
+
+Ayrıntılar için [UDP Over TCP](/configuration/shared/udp-over-tcp/) bölümüne bakın.
+
+#### quic
+
+HTTP/2 yerine QUIC kullanır.
+
+#### quic_congestion_control
+
+QUIC tıkanıklık denetimi algoritması.
+
+| Algoritma | Açıklama |
+|-----------|----------|
+| `bbr` | BBR |
+| `bbr2` | BBRv2 |
+| `cubic` | CUBIC |
+| `reno` | New Reno |
+
+Varsayılan olarak `cubic` kullanılır (NaiveProxy’nin temel aldığı Chromium’un varsayılanıdır).
+
+#### quic_session_receive_window
+
+<Callout type="info">
+
+Yalnızca `quic` etkinleştirildiğinde kullanılır.
+
+</Callout>
+
+Başlangıç QUIC oturum alım penceresi.
+
+Varsayılan olarak `15 MB` kullanılır.
+
+#### tls
+
+**Zorunlu**
+
+TLS yapılandırması; [TLS](/configuration/shared/tls/#outbound) bölümüne bakın.
+
+Yalnızca `server_name`, `certificate`, `certificate_path` ve `ech` desteklenir.
+
+Kendinden imzalı sertifikalar trafik davranışını önemli ölçüde değiştirerek NaiveProxy’nin trafik analizine dirençli tasarım amacını bozar ve üretim ortamında kullanılmamalıdır.
+
+### Dial alanları [#dial-fields]
+
+Ayrıntılar için [Dial alanları](/configuration/shared/dial/) bölümüne bakın.

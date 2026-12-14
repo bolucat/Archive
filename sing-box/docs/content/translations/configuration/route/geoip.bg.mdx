@@ -1,0 +1,43 @@
+---
+title: GeoIP
+---
+
+<Callout type="error" title="Премахнато в sing-box 1.12.0">
+
+GeoIP е обявено за остаряло в sing-box 1.8.0 и премахнато в sing-box 1.12.0; проверете [Миграция](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "route": {
+    "geoip": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### Полета [#fields]
+
+#### path
+
+Път до базата данни sing-geoip.
+
+Ако е празно, се използва `geoip.db`.
+
+#### download_url
+
+URL адрес за изтегляне на базата данни sing-geoip.
+
+По подразбиране е `https://github.com/SagerNet/sing-geoip/releases/latest/download/geoip.db`.
+
+#### download_detour
+
+Етикет на изходящата връзка за изтегляне на базата данни.
+
+Ако е празно, се използва изходящата връзка по подразбиране.

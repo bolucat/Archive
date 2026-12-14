@@ -1,0 +1,248 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="sing-box 1.15.0 में बदलाव">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 में बदलाव">
+
+- ➕ [listen_port](#listen_port)
+- ➕ [ssh_server](#ssh_server)
+- ➕ [taildrop_directory](#taildrop_directory)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 में बदलाव">
+
+- ➕ [relay_server_port](#relay_server_port)
+- ➕ [relay_server_static_endpoints](#relay_server_static_endpoints)
+- ➕ [system_interface](#system_interface)
+- ➕ [system_interface_name](#system_interface_name)
+- ➕ [system_interface_mtu](#system_interface_mtu)
+- ➕ [advertise_tags](#advertise_tags)
+
+</Callout>
+
+### संरचना [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-ep",
+  "state_directory": "",
+  "auth_key": "",
+  "control_url": "",
+  "ephemeral": false,
+  "hostname": "",
+  "accept_routes": false,
+  "exit_node": "",
+  "exit_node_allow_lan_access": false,
+  "advertise_routes": [],
+  "advertise_exit_node": false,
+  "advertise_tags": [],
+  "listen_port": 0,
+  "relay_server_port": 0,
+  "relay_server_static_endpoints": [],
+  "system_interface": false,
+  "system_interface_name": "",
+  "system_interface_mtu": 0,
+  "udp_timeout": "5m",
+  "ssh_server": false, // या {}
+  "taildrop_directory": "",
+  "on_demand": false,
+
+  ... // डायल फ़ील्ड
+}
+```
+
+### फ़ील्ड [#fields]
+
+#### state_directory
+
+वह डायरेक्टरी जहाँ Tailscale की स्थिति सहेजी जाती है।
+
+डिफ़ॉल्ट रूप से `tailscale` इस्तेमाल होता है।
+
+उदाहरण : `$HOME/.tailscale`
+
+#### auth_key
+
+<Callout type="info">
+
+पुष्टि करने वाली कुंजी ज़रूरी नहीं है। डिफ़ॉल्ट रूप से, sing-box लॉगिन URL को लॉग करेगा।
+
+</Callout>
+
+नोड बनाने के लिए पुष्टि करने वाली कुंजी। अगर नोड पहले से बना हुआ है (पहले से सहेजी गई स्थिति से), तो यह फ़ील्ड
+इस्तेमाल नहीं होता।
+
+#### control_url
+
+कोऑर्डिनेशन सर्वर URL।
+
+डिफ़ॉल्ट रूप से `https://controlplane.tailscale.com` इस्तेमाल होता है।
+
+#### ephemeral
+
+बताता है कि इंस्टेंस को Ephemeral नोड (https://tailscale.com/s/ephemeral-nodes) के रूप में पंजीकृत होना चाहिए या नहीं।
+
+#### hostname
+
+नोड का होस्टनेम।
+
+डिफ़ॉल्ट रूप से सिस्टम होस्टनेम इस्तेमाल होता है।
+
+<Callout type="info" title="sing-box 1.14.0 से">
+
+iOS, tvOS और Android पर, डिफ़ॉल्ट रूप से डिवाइस का नाम इस्तेमाल होता है।
+
+</Callout>
+
+उदाहरण : `localhost`
+
+#### accept_routes
+
+बताता है कि नोड को अन्य नोड द्वारा विज्ञापित रूट स्वीकार करने चाहिए या नहीं।
+
+#### exit_node
+
+इस्तेमाल करने के लिए एग्ज़िट नोड का नाम या IP एड्रेस।
+
+#### exit_node_allow_lan_access
+
+<Callout type="info">
+
+जब एग्ज़िट नोड के पास संबंधित विज्ञापित रूट न हो, तो `exit_node_allow_lan_access` सेट होने पर भी प्राइवेट ट्रैफ़िक को एग्ज़िट नोड पर रूट नहीं किया जा सकता।
+
+</Callout>
+
+बताता है कि लोकली एक्सेसिबल सबनेट सीधे रूट किए जाने चाहिए या एग्ज़िट नोड के ज़रिए।
+
+#### advertise_routes
+
+Tailscale नेटवर्क में मौजूदा नोड से पहुँचने योग्य के रूप में विज्ञापित किए जाने वाले CIDR प्रीफ़िक्स।
+
+उदाहरण : `["192.168.1.1/24"]`
+
+#### advertise_exit_node
+
+बताता है कि नोड को स्वयं को एग्ज़िट नोड के रूप में विज्ञापित करना चाहिए या नहीं।
+
+#### advertise_tags
+
+ACL लागू करने के उद्देश्य से इस नोड के लिए विज्ञापित किए जाने वाले टैग।
+
+उदाहरण : `["tag:server"]`
+
+#### listen_port
+
+<Callout type="info" title="sing-box 1.14.0 से" />
+
+WireGuard और पीयर-टू-पीयर ट्रैफ़िक के लिए लिसन करने वाला UDP पोर्ट।
+
+डिफ़ॉल्ट रूप से एक पोर्ट अपने आप चुना जाता है।
+
+#### relay_server_port
+
+अन्य Tailscale नोड से आने वाले रिले कनेक्शन के लिए लिसन करने वाला पोर्ट।
+
+#### relay_server_static_endpoints
+
+रिले सर्वर के लिए विज्ञापित किए जाने वाले स्टैटिक एंडपॉइंट।
+
+#### system_interface
+
+Tailscale के लिए सिस्टम TUN इंटरफ़ेस बनाएँ।
+
+#### system_interface_name
+
+कस्टम TUN इंटरफ़ेस नाम। डिफ़ॉल्ट रूप से `tailscale` (या macOS पर `utun`) इस्तेमाल होगा।
+
+#### system_interface_mtu
+
+TUN MTU को ओवरराइड करें। डिफ़ॉल्ट रूप से Tailscale का अपना MTU इस्तेमाल होता है।
+
+#### udp_timeout
+
+UDP NAT समाप्ति समय।
+
+डिफ़ॉल्ट रूप से `5m` इस्तेमाल होगा।
+
+#### ssh_server
+
+<Callout type="info" title="sing-box 1.14.0 से" />
+
+tailnet पोर्ट 22 पर Tailscale SSH सर्वर चलाएँ।
+
+एक्सेस Tailscale एडमिन कंसोल के SSH ACL से नियंत्रित होता है, जो हर कनेक्शन को लोकल यूज़र से मैप करता है। वह यूज़र कैसे रिज़ॉल्व होता है और कौन से यूज़र अनुमत हैं, यह प्लैटफ़ॉर्म पर निर्भर करता है :
+
+- **Linux** और **macOS**: sing-box जिस यूज़र के रूप में चल रहा है उसके अलावा किसी अन्य यूज़र पर स्विच करने के लिए root के रूप में चलना ज़रूरी है।
+- **Windows**: कमांड लाइन क्लाइंट में, sing-box जिस लोकल अकाउंट के रूप में चल रहा है उसके अलावा किसी अन्य अकाउंट से मैप किए गए सत्र अस्वीकार कर दिए जाते हैं। ग्राफ़िकल क्लाइंट में ऐसी कोई सीमा नहीं है।
+- **Android**: `root` सुपरयूज़र (UID 0) है और `shell` ADB शेल यूज़र (UID 2000) है; हर अन्य नाम को इंस्टॉल किए गए एप्लिकेशन के पैकेज नाम के रूप में रिज़ॉल्व किया जाता है, जो उस एप्लिकेशन के UID और उसकी डेटा डायरेक्टरी को होम डायरेक्टरी मानकर चलता है। `termux` `com.termux` का शॉर्टकट है और `sing-box` ऐप के अपने पैकेज नाम का; Termux इंस्टॉल होने पर `root` और `termux` यूज़र Termux एनवायरनमेंट लोड करते हैं। sing-box एप्लिकेशन के रूप में चलने के लिए root ज़रूरी नहीं है, जबकि किसी भी दूसरे यूज़र के लिए root ऐक्सेस की अनुमति मिलना ज़रूरी है।
+- **macOS**: SSH सर्वर केवल स्टैंडअलोन वर्शन में उपलब्ध है और इसके लिए Helper Service ज़रूरी है; App Store वर्शन समर्थित नहीं है।
+- **iOS**: SSH सर्वर केवल जेलब्रेक बिल्ड में उपलब्ध है; App Store और TestFlight वर्शन समर्थित नहीं हैं।
+- **tvOS**: अभी समर्थित नहीं है।
+
+ऑब्जेक्ट फ़ॉर्मैट :
+
+```json
+{
+  "enabled": true,
+  "disable_pty": false,
+  "disable_sftp": false,
+  "disable_forwarding": false
+}
+```
+
+`ssh_server` का मान `true` सेट करना `{ "enabled": true }` के बराबर है।
+
+#### ssh_server.enabled
+
+SSH सर्वर चालू करें।
+
+#### ssh_server.disable_pty
+
+PTY आवंटन अनुरोध अस्वीकार करें।
+
+#### ssh_server.disable_sftp
+
+SFTP सबसिस्टम अस्वीकार करें।
+
+#### ssh_server.disable_forwarding
+
+SSH एजेंट फ़ॉरवर्डिंग सहित लोकल और रिमोट TCP तथा Unix-सॉकेट फ़ॉरवर्डिंग अस्वीकार करें।
+
+#### taildrop_directory
+
+<Callout type="info" title="sing-box 1.14.0 से" />
+
+वह डायरेक्टरी जहाँ tailnet पीयर से प्राप्त फ़ाइलें सहेजी जाती हैं।
+
+रिलेटिव पाथ को [state_directory](#state_directory) की तरह वर्किंग डायरेक्टरी के सापेक्ष रिज़ॉल्व किया जाता
+है।
+
+डिफ़ॉल्ट रूप से `Taildrop` इस्तेमाल होता है।
+
+#### on_demand
+
+<Callout type="info" title="sing-box 1.15.0 से" />
+
+आवश्यक होने पर एंडपॉइंट को डिस्कनेक्ट करने की अनुमति दें।
+
+### डायल फ़ील्ड [#dial-fields]
+
+<Callout type="info">
+
+Tailscale एंडपॉइंट में डायल फ़ील्ड केवल यह नियंत्रित करते हैं कि वह कंट्रोल प्लेन से कैसे कनेक्ट होता है और वास्तविक कनेक्शन से इनका कोई लेना-देना नहीं है।
+
+</Callout>
+
+विवरण के लिए [डायल फ़ील्ड](/configuration/shared/dial/) देखें।
+
+### इंटरैक्टिव प्रमाणीकरण [#interactive-authentication]
+
+एंडपॉइंट को प्रमाणित और प्रबंधित करने के लिए sing-box डैशबोर्ड या किसी भी sing-box ग्राफ़िकल क्लाइंट में `टूल` > `एंडपॉइंट` इस्तेमाल करें।

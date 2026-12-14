@@ -1,0 +1,35 @@
+---
+title: Unshare
+---
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+Root ayrıcalığı olmadan yeni bir ağ ad alanı oluşturur.
+
+<Callout type="info">
+
+Root yetkisi olmadan çalışabilmek için çekirdeğin ayrıcalıksız kullanıcı ad alanı oluşturmaya izin vermesi gerekir.
+
+</Callout>
+
+### Yapı [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "unshare",
+      "tag": "",
+      "pid_file": ""
+    }
+  ]
+}
+```
+
+### Alanlar [#fields]
+
+#### pid_file
+
+Ayarlanırsa ad alanını açık tutan işlemin PID’i bu yola yazılır.
+
+sing-box root olarak çalıştırıldığında ad alanına `nsenter -t <pid> -n`, aksi hâlde `nsenter -t <pid> -U --preserve-credentials -n` komutuyla girilebilir.

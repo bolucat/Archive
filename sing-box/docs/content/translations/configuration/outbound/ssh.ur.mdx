@@ -1,0 +1,104 @@
+---
+title: SSH
+---
+
+<Callout type="info" title="sing-box 1.14.0 میں تبدیلیاں">
+
+- ➕ [cipher](#cipher)
+- ➕ [mac](#mac)
+- ➕ [kex_algorithm](#kex_algorithm)
+
+</Callout>
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "ssh",
+  "tag": "ssh-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 22,
+  "user": "root",
+  "password": "admin",
+  "private_key": "",
+  "private_key_path": "$HOME/.ssh/id_rsa",
+  "private_key_passphrase": "",
+  "host_key": [
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdH..."
+  ],
+  "host_key_algorithms": [],
+  "client_version": "SSH-2.0-OpenSSH_7.4p1",
+  "cipher": [],
+  "mac": [],
+  "kex_algorithm": [],
+
+  ... // ڈائل فیلڈز
+}
+```
+
+### فیلڈز [#fields]
+
+#### server
+
+**لازمی**
+
+سرور کا پتہ۔
+
+#### server_port
+
+سرور کا پورٹ۔ خالی ہونے پر 22 استعمال ہوگا۔
+
+#### user
+
+SSH صارف، خالی ہونے پر root استعمال ہوگا۔
+
+#### password
+
+پاس ورڈ۔
+
+#### private_key
+
+نجی کلید۔
+
+#### private_key_path
+
+نجی کلید پاتھ۔
+
+#### private_key_passphrase
+
+نجی کلید پاس فریز۔
+
+#### host_key
+
+ہوسٹ کلید۔ خالی ہونے پر کوئی بھی قبول کریں۔
+
+#### host_key_algorithms
+
+ہوسٹ کلید الگورتھمز۔
+
+#### client_version
+
+کلائنٹ ورژن۔ خالی ہونے پر بے ترتیب ورژن استعمال ہوگا۔
+
+#### cipher
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+مجاز سائفرز۔ خالی ہونے پر ڈیفالٹ اقدار استعمال ہوتی ہیں۔
+
+#### mac
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+مجاز MAC الگورتھمز۔ خالی ہونے پر ڈیفالٹ اقدار استعمال ہوتی ہیں۔
+
+#### kex_algorithm
+
+<Callout type="info" title="sing-box 1.14.0 سے" />
+
+مجاز کلید تبادلہ الگورتھمز۔ خالی ہونے پر ڈیفالٹ اقدار استعمال ہوتی ہیں۔
+
+### ڈائل فیلڈز [#dial-fields]
+
+تفصیلات کے لیے [ڈائل فیلڈز](/configuration/shared/dial/) دیکھیں۔

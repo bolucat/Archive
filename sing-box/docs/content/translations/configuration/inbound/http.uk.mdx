@@ -1,0 +1,86 @@
+---
+title: HTTP
+---
+
+### Структура [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-in",
+  
+  ... // Поля прослуховування
+  
+  "version": [],
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "tls": {},
+  "set_system_proxy": false,
+
+  ... // Поля HTTP2 / поля QUIC
+}
+```
+
+### Поля прослуховування [#listen-fields]
+
+Докладніше див. у розділі [Поля прослуховування](/configuration/shared/listen/).
+
+### Поля [#fields]
+
+#### version
+
+<Callout type="info" title="Починаючи з sing-box 1.15.0" />
+
+Список версій HTTP, що обслуговуються.
+
+Доступні значення: `1`, `2`, `3`.
+
+За замовчуванням використовуються `1` і `2`.
+
+Для `3` потрібен TLS.
+
+#### tls
+
+Конфігурація TLS, див. [TLS](/configuration/shared/tls/#inbound).
+
+#### users
+
+Користувачі HTTP.
+
+Якщо не задано, автентифікація не потрібна.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Підтримується лише в Linux, Android, Windows і macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+Для роботи на Android і платформах Apple без привілеїв використовуйте натомість tun.platform.http_proxy.
+
+</Callout>
+
+Автоматично налаштовувати системний проксі під час запуску й очищати налаштування під час зупинки.
+
+### Поля HTTP2 [#http2-fields]
+
+<Callout type="info" title="Починаючи з sing-box 1.15.0" />
+
+Якщо `version` містить `2`.
+
+Докладніше див. у розділі [Поля HTTP2](/configuration/shared/http2/).
+
+### Поля QUIC [#quic-fields]
+
+<Callout type="info" title="Починаючи з sing-box 1.15.0" />
+
+Якщо `version` містить `3`, [поля HTTP2](#http2-fields) замінюються полями QUIC.
+
+Докладніше див. у розділі [Поля QUIC](/configuration/shared/quic/).

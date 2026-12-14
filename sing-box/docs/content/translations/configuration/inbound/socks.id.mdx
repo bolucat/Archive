@@ -1,0 +1,35 @@
+---
+title: SOCKS
+---
+
+Inbound `socks` adalah server SOCKS4, SOCKS4a, dan SOCKS5.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-in",
+
+  ... // Field Listen
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ]
+}
+```
+
+### Field Listen [#listen-fields]
+
+Lihat [Field Listen](/configuration/shared/listen/) untuk detailnya.
+
+### Field [#fields]
+
+#### users
+
+Pengguna SOCKS.
+
+Tidak diperlukan autentikasi jika kosong.

@@ -1,0 +1,43 @@
+---
+title: GeoIP
+---
+
+<Callout type="error" title="أُزيل في sing-box 1.12.0">
+
+أُهمِل GeoIP في sing-box 1.8.0 وأُزيل في sing-box 1.12.0، راجع [الترحيل](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+### الهيكل [#structure]
+
+```json
+{
+  "route": {
+    "geoip": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### الحقول [#fields]
+
+#### path
+
+مسار قاعدة بيانات sing-geoip.
+
+سيُستخدم `geoip.db` إذا كان فارغًا.
+
+#### download_url
+
+عنوان URL لتنزيل قاعدة بيانات sing-geoip.
+
+القيمة الافتراضية هي `https://github.com/SagerNet/sing-geoip/releases/latest/download/geoip.db`.
+
+#### download_detour
+
+وسم الصادر المستخدم لتنزيل قاعدة البيانات.
+
+سيُستخدم الصادر الافتراضي إذا كان فارغًا.

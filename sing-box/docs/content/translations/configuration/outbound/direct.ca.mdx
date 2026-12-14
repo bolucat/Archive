@@ -1,0 +1,52 @@
+---
+title: Direct
+---
+
+<Callout type="info" title="Canvis a sing-box 1.11.0">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+La sortida `direct` envia les sol·licituds directament.
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // Camps de connexió
+}
+```
+
+### Camps [#fields]
+
+#### override_address
+
+<Callout type="error" title="Obsolet a sing-box 1.11.0">
+
+Els camps de substitució de la destinació són obsolets a sing-box 1.11.0 i s’eliminaran a sing-box 1.13.0; consulta [Migració](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Substitueix l’adreça de destinació de la connexió.
+
+#### override_port
+
+<Callout type="error" title="Obsolet a sing-box 1.11.0">
+
+Els camps de substitució de la destinació són obsolets a sing-box 1.11.0 i s’eliminaran a sing-box 1.13.0; consulta [Migració](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Substitueix el port de destinació de la connexió.
+
+### Camps de connexió [#dial-fields]
+
+Consulta [Camps de connexió](/configuration/shared/dial/) per a més detalls.

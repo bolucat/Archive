@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.14.0">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.12.0">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.11.0">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### โครงสร้าง
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // หรือ {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // เลิกใช้แล้ว
+
+    "independent_cache": false,
+
+    // นำออกแล้ว
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### ฟิลด์
+
+| คีย์       | รูปแบบ                          |
+|-----------|---------------------------------|
+| `servers` | รายการของ [เซิร์ฟเวอร์ DNS](/configuration/dns/server/) |
+| `rules`   | รายการของ [กฎ DNS](/configuration/dns/rule/)     |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/) |
+
+#### final
+
+tag ของเซิร์ฟเวอร์ DNS เริ่มต้น
+
+จะใช้เซิร์ฟเวอร์แรกหากว่างเปล่า
+
+#### strategy
+
+กลยุทธ์โดเมนเริ่มต้นสำหรับการแปลงชื่อโดเมน
+
+หนึ่งใน `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`
+
+#### disable_cache
+
+ปิดใช้งานแคช DNS
+
+ขัดแย้งกับ `optimistic`
+
+#### disable_expire
+
+ปิดใช้งานการหมดอายุของแคช DNS
+
+ขัดแย้งกับ `optimistic`
+
+#### independent_cache
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.14.0">
+
+`independent_cache` เลิกใช้แล้ว และจะถูกลบออกใน sing-box 1.16.0 ดู[การย้ายระบบ](/migration/#migrate-independent-dns-cache)
+
+</Callout>
+
+ทำให้แคชของเซิร์ฟเวอร์ DNS แต่ละตัวเป็นอิสระต่อกันสำหรับวัตถุประสงค์พิเศษ หากเปิดใช้งาน ประสิทธิภาพจะลดลงเล็กน้อย
+
+#### cache_capacity
+
+ความจุของแคช LRU
+
+ค่าที่น้อยกว่า 1024 จะถูกละเว้น
+
+#### optimistic
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+เปิดใช้งานแคช DNS แบบ optimistic เมื่อรายการ DNS ในแคชหมดอายุแล้วแต่ยังอยู่ในช่วงเวลา timeout
+จะส่งคืนการตอบกลับเก่าทันทีพร้อมกับเริ่มการรีเฟรชในเบื้องหลัง
+
+ขัดแย้งกับ `disable_cache` และ `disable_expire`
+
+รับค่า boolean หรือออบเจ็กต์ เมื่อตั้งค่าเป็น `true` จะใช้ timeout เริ่มต้น `3d`
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+เปิดใช้งานแคช DNS แบบ optimistic
+
+##### timeout
+
+ระยะเวลาสูงสุดที่รายการแคชที่หมดอายุแล้วสามารถให้บริการแบบ optimistic ได้
+
+ใช้ `3d` โดยค่าเริ่มต้น
+
+#### timeout
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+timeout เริ่มต้นสำหรับแต่ละคำขอ DNS
+
+ใช้ `10s` โดยค่าเริ่มต้น
+
+สามารถแทนที่ได้ด้วย `rules.[].timeout` (การดำเนินการของกฎ DNS), `resolve.timeout` (การดำเนินการของกฎการกำหนดเส้นทาง) หรือ `domain_resolver.timeout`
+
+#### reverse_mapping
+
+จัดเก็บการแมปย้อนกลับของที่อยู่ IP หลังจากตอบคำขอ DNS เพื่อให้ได้ชื่อโดเมนเมื่อกำหนดเส้นทาง
+
+เนื่องจากกระบวนการนี้อาศัยการที่แอปพลิเคชันแปลงชื่อโดเมนก่อนส่งคำขอ จึงอาจ
+เกิดปัญหาในสภาพแวดล้อมอย่าง macOS ที่ระบบทำพร็อกซีและแคช DNS เอง
+
+#### client_subnet
+
+เพิ่มเรคคอร์ดเสริม OPT `edns0-subnet` พร้อมพรีฟิกซ์ IP ที่ระบุในทุกคำขอโดยค่าเริ่มต้น
+
+หากค่าเป็นที่อยู่ IP แทนที่จะเป็นพรีฟิกซ์ จะเพิ่ม `/32` หรือ `/128` ให้โดยอัตโนมัติ
+
+สามารถแทนที่ได้ด้วย `rules.[].client_subnet` (การดำเนินการของกฎ DNS), `resolve.client_subnet` (การดำเนินการของกฎการกำหนดเส้นทาง) หรือ `domain_resolver.client_subnet`

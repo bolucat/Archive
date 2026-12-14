@@ -1,0 +1,60 @@
+---
+title: ShadowTLS
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "tls": {},
+
+  ... // Polja za povezivanje
+}
+```
+
+### Polja [#fields]
+
+#### server
+
+**Obavezno**
+
+Adresa poslužitelja.
+
+#### server_port
+
+**Obavezno**
+
+Port poslužitelja.
+
+#### version
+
+Verzija protokola ShadowTLS.
+
+| Vrijednost | Verzija protokola |
+|---|---|
+| `1` (zadano) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2` | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3` | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+Postavlja lozinku.
+
+Dostupno samo u protokolu ShadowTLS v2/v3.
+
+#### tls
+
+**Obavezno**
+
+TLS konfiguracija, pogledajte [TLS](/configuration/shared/tls/#outbound).
+
+### Polja za povezivanje [#dial-fields]
+
+Pojedinosti potražite u [Polja za povezivanje](/configuration/shared/dial/).

@@ -1,0 +1,31 @@
+---
+title: Fake IP
+---
+
+### โครงสร้าง
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "fakeip",
+        "tag": "",
+
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ]
+  }
+}
+```
+
+### ฟิลด์
+
+#### inet4_range
+
+ช่วงที่อยู่ IPv4 สำหรับ FakeIP
+
+#### inet6_range
+
+ช่วงที่อยู่ IPv6 สำหรับ FakeIP

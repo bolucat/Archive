@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Hysteria Realm är en mötestjänst för NAT-genomgång i Hysteria2.
+
+Hysteria2-servrar bakom NAT registrerar sig hos realm via inbound-fältet [`realm`](/configuration/inbound/hysteria2/#realm), och klienter ansluter till dem via realm med hjälp av outbound-fältet [`realm`](/configuration/outbound/hysteria2/#realm).
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // Listen-fält
+
+  "tls": {},
+
+  ... // HTTP2-fält
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### Listen-fält [#listen-fields]
+
+Se [Listen-fält](/configuration/shared/listen/) för mer information.
+
+### HTTP2-fält [#http2-fields]
+
+Se [HTTP2-fält](/configuration/shared/http2/) för mer information.
+
+### Fält [#fields]
+
+#### tls
+
+TLS-konfiguration, se [TLS](/configuration/shared/tls/#inbound).
+
+När TLS har konfigurerats använder realm HTTP/2 över TLS; i annat fall vanlig HTTP/1.1.
+
+#### users
+
+**Obligatoriskt**
+
+Behöriga användare.
+
+#### users.name
+
+**Obligatoriskt**
+
+Användarnamn, används i loggar och som kvotnyckel.
+
+#### users.token
+
+**Obligatoriskt**
+
+Bearer-token som presenteras av Hysteria2-inbounds och -outbounds via `Authorization: Bearer <token>`.
+
+#### users.max_realms
+
+Högsta antal realm-platser som denna användare får inneha samtidigt.

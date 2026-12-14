@@ -1,0 +1,627 @@
+---
+title: Regla d’encaminament
+---
+
+<Callout type="info" title="Canvis a sing-box 1.15.0">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="Canvis a sing-box 1.14.0">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [package_name_regex](#package_name_regex)
+
+</Callout>
+
+<Callout type="info" title="Canvis a sing-box 1.13.0">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+- ➕ [preferred_by](#preferred_by)
+- ⚠️ [network](#network)
+
+</Callout>
+
+<Callout type="info" title="Canvis a sing-box 1.11.0">
+
+- ➕ [action](#action)
+- ⚠️ [outbound](#outbound)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="Canvis a sing-box 1.10.0">
+
+- ➕ [client](#client)
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="Canvis a sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ➕ [ip_is_private](#ip_is_private)
+- ⏳ [source_geoip](#source_geoip)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### Estructura [#structure]
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "network": [
+          "tcp"
+        ],
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "client": [
+          "chromium",
+          "safari",
+          "firefox",
+          "quic-go"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "preferred_by": [
+          "tailscale",
+          "wireguard"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        // Obsolets
+        "rule_set_ipcidr_match_source": false,
+        "rule_set_ip_cidr_match_source": false,
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+Pots ometre els claudàtors [] de la matriu JSON quan el contingut és un sol element
+
+</Callout>
+
+### Camps per defecte [#default-fields]
+
+<Callout type="info">
+
+La regla per defecte utilitza la lògica de coincidència següent:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `geoip` || `ip_cidr` || `ip_is_private`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`altres camps`
+
+Quan un conjunt de regles conté només una única regla per defecte sense `invert`, els seus camps es consideren fusionats a la regla exterior segons la lògica anterior; en cas contrari, s’avalua com un `altre camp`; els diferents conjunts de regles sempre mantenen la semàntica OR.
+
+</Callout>
+
+#### inbound
+
+Etiquetes d’[Entrada](/configuration/inbound/).
+
+#### ip_version
+
+4 o 6.
+
+Sense límit si és buit.
+
+#### auth_user
+
+Comprova si coincideix el nom de l’usuari autenticat. Consulta cada entrada per obtenir més detalls.
+
+#### protocol
+
+Protocol detectat; consulta [Detecció de protocols](/configuration/route/sniff/) per obtenir més detalls.
+
+#### client
+
+Tipus de client detectat; consulta [Detecció de protocols](/configuration/route/sniff/) per obtenir més detalls.
+
+#### network
+
+<Callout type="info" title="Canvis a sing-box 1.13.0">
+
+Pots fer coincidir peticions ICMP echo (ping) mitjançant la nova xarxa `icmp`.
+
+Aquest trànsit s’origina a les entrades `TUN`, `WireGuard` i `Tailscale` i es pot encaminar cap a les sortides `Direct`, `WireGuard` i `Tailscale`.
+
+</Callout>
+
+Coincideix amb el tipus de xarxa.
+
+`tcp`, `udp` o `icmp`.
+
+#### domain
+
+Coincideix amb el domini complet.
+
+#### domain_suffix
+
+Coincideix amb el sufix del domini.
+
+#### domain_keyword
+
+Coincideix amb el domini mitjançant una paraula clau.
+
+#### domain_regex
+
+Coincideix amb el domini mitjançant una expressió regular.
+
+#### geosite
+
+<Callout type="error" title="Obsolet a sing-box 1.8.0">
+
+Geosite és obsolet i s’eliminarà a sing-box 1.12.0; consulta [Migració](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+Coincideix amb geosite.
+
+#### source_geoip
+
+<Callout type="error" title="Obsolet a sing-box 1.8.0">
+
+GeoIP és obsolet i s’eliminarà a sing-box 1.12.0; consulta [Migració](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Coincideix amb el geoip d’origen.
+
+#### geoip
+
+<Callout type="error" title="Obsolet a sing-box 1.8.0">
+
+GeoIP és obsolet i s’eliminarà a sing-box 1.12.0; consulta [Migració](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Coincideix amb geoip.
+
+#### source_ip_cidr
+
+Coincideix amb el CIDR IP d’origen.
+
+#### ip_is_private
+
+Coincideix amb una IP no pública.
+
+#### ip_cidr
+
+Coincideix amb l’IP CIDR.
+
+#### source_ip_is_private
+
+Coincideix amb una IP d’origen no pública.
+
+#### source_port
+
+Coincideix amb el port d’origen.
+
+#### source_port_range
+
+Coincideix amb l’interval de ports d’origen.
+
+#### port
+
+Coincideix amb el port.
+
+#### port_range
+
+Coincideix amb l’interval de ports.
+
+#### process_name
+
+<Callout type="info">
+
+Només compatible amb Linux, Windows i macOS.
+
+</Callout>
+
+Coincideix amb el nom del procés.
+
+#### process_path
+
+<Callout type="info">
+
+Només compatible amb Linux, Windows i macOS.
+
+</Callout>
+
+Coincideix amb el camí del procés.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Només compatible amb Linux, Windows i macOS.
+
+</Callout>
+
+Coincideix amb el camí del procés mitjançant una expressió regular.
+
+#### package_name
+
+Coincideix amb el nom del paquet d’Android.
+
+#### package_name_regex
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+Coincideix amb el nom del paquet d’Android mitjançant una expressió regular.
+
+#### user
+
+<Callout type="info">
+
+Només compatible amb Linux.
+
+</Callout>
+
+Coincideix amb el nom d’usuari.
+
+#### user_id
+
+<Callout type="info">
+
+Només compatible amb Linux.
+
+</Callout>
+
+Coincideix amb l’ID d’usuari.
+
+#### clash_mode
+
+Coincideix amb el mode Clash.
+
+#### network_type
+
+<Callout type="info">
+
+Només compatible amb clients gràfics en plataformes Android i d’Apple.
+
+</Callout>
+
+Coincideix amb el tipus de xarxa.
+
+Valors disponibles: `wifi`, `cellular`, `ethernet` i `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Només compatible amb clients gràfics en plataformes Android i d’Apple.
+
+</Callout>
+
+Coincideix si la xarxa es considera d’ús mesurat (a l’Android) o costosa,
+com ara dades mòbils o un punt d’accés personal (a les plataformes d’Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Només compatible amb clients gràfics en plataformes d’Apple.
+
+</Callout>
+
+Coincideix si la xarxa està en mode de dades reduïdes.
+
+#### interface_address
+
+<Callout type="info">
+
+Només compatible amb Linux, Windows i macOS.
+
+</Callout>
+
+Coincideix amb l’adreça de la interfície.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Només compatible amb clients gràfics en plataformes Android i d’Apple.
+
+</Callout>
+
+Coincideix amb l’adreça de la interfície de xarxa (els mateixos valors que `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Només compatible amb Linux, Windows i macOS.
+
+</Callout>
+
+Coincideix amb l’adreça de la interfície per defecte.
+
+#### wifi_ssid
+
+Coincideix amb l’SSID Wi‑Fi.
+
+Consulta [Estat Wi‑Fi](/configuration/shared/wifi-state/) per obtenir més detalls.
+
+#### wifi_bssid
+
+Coincideix amb el BSSID Wi‑Fi.
+
+Consulta [Estat Wi‑Fi](/configuration/shared/wifi-state/) per obtenir més detalls.
+
+#### preferred_by
+
+Coincideix amb les rutes preferides de les sortides especificades.
+
+| Tipus          | Coincidència                                                                                                  |
+|----------------|---------------------------------------------------------------------------------------------------------------|
+| `tailscale`    | Coincideix amb dominis MagicDNS i les IP permeses dels iguals                                                 |
+| `wireguard`    | Coincideix amb les IP permeses dels iguals                                                                    |
+| `openvpn-client` | Coincideix amb rutes del túnel, dominis split DNS i dominis de cerca |
+| `openconnect` | Coincideix amb rutes del túnel, dominis split DNS i dominis de cerca |
+| `masque-client` | Coincideix amb les rutes anunciades pel servidor |
+| `masque-server` | Coincideix amb les adreces assignades als clients i les rutes anunciades pels clients |
+| `ikev2-client` | Coincideix amb rutes negociades i dominis split DNS                                                           |
+| `ikev2-server` | Coincideix amb les adreces assignades als clients                                                             |
+| `bridge`       | Coincideix amb totes les adreces excepte les adreces locals de la màquina, només en [precoincidència](/configuration/shared/pre-match/) |
+
+#### dns_server_address
+
+<Callout type="info" title="Des de sing-box 1.15.0" />
+
+Coincideix amb les adreces dels servidors DNS especificats.
+
+| Tipus         | Coincidència                                                |
+|---------------|-------------------------------------------------------------|
+| `local`       | Coincideix amb els servidors DNS del sistema                |
+| `dhcp`        | Coincideix amb els servidors DNS obtinguts per DHCP         |
+| `resolved`    | Coincideix amb els servidors DNS dels enllaços de systemd-resolved |
+| `tailscale`   | Coincideix amb els resolutors DNS de la tailnet             |
+| `openvpn`     | Coincideix amb els servidors DNS enviats pel servidor VPN   |
+| `openconnect` | Coincideix amb els servidors DNS enviats pel servidor VPN   |
+| `ikev2`       | Coincideix amb els servidors DNS enviats pel servidor VPN   |
+
+#### dns_search_domain
+
+<Callout type="info" title="Des de sing-box 1.15.0" />
+
+Coincideix amb els dominis de cerca dels servidors DNS especificats.
+
+| Tipus         | Coincidència                                                     |
+|---------------|------------------------------------------------------------------|
+| `local`       | Coincideix amb els dominis de cerca del sistema                  |
+| `dhcp`        | Coincideix amb els dominis de cerca obtinguts per DHCP           |
+| `resolved`    | Coincideix amb els dominis de cerca dels enllaços de systemd-resolved |
+| `tailscale`   | Coincideix amb els dominis de cerca de la tailnet                |
+| `openvpn`     | Coincideix amb els dominis de cerca enviats pel servidor VPN     |
+| `openconnect` | Coincideix amb els dominis de cerca enviats pel servidor VPN     |
+| `ikev2`       | Coincideix amb els dominis split DNS enviats pel servidor VPN    |
+
+#### source_mac_address
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+<Callout type="info">
+
+Només compatible amb Linux, macOS o clients gràfics a Android i macOS. Consulta [Resolució de veïns](/configuration/shared/neighbor/) per a la configuració.
+
+</Callout>
+
+Coincideix amb l’adreça MAC del dispositiu d’origen.
+
+#### source_hostname
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+<Callout type="info">
+
+Només compatible amb Linux, macOS o clients gràfics a Android i macOS. Consulta [Resolució de veïns](/configuration/shared/neighbor/) per a la configuració.
+
+</Callout>
+
+Coincideix amb el nom d’amfitrió del dispositiu d’origen obtingut dels arrendaments DHCP.
+
+#### rule_set
+
+Coincideix amb el [conjunt de regles](/configuration/route/#rule_set).
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="Obsolet a sing-box 1.10.0">
+
+`rule_set_ipcidr_match_source` s’ha reanomenat a `rule_set_ip_cidr_match_source` i s’eliminarà a sing-box 1.11.0.
+
+</Callout>
+
+Fa que `ip_cidr` als conjunts de regles coincideixi amb la IP d’origen.
+
+#### rule_set_ip_cidr_match_source
+
+Fa que `ip_cidr` als conjunts de regles coincideixi amb la IP d’origen.
+
+#### invert
+
+Inverteix el resultat de la coincidència.
+
+#### action
+
+**Obligatori**
+
+Consulta [Accions de regla](/configuration/route/rule_action/) per obtenir més detalls.
+
+#### outbound
+
+<Callout type="error" title="Obsolet a sing-box 1.11.0">
+
+Mogut a [Acció de regla](/configuration/route/rule_action/#route).
+
+</Callout>
+
+### Camps lògics [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**Obligatori**
+
+`and` o `or`
+
+#### rules
+
+**Obligatori**
+
+Regles incloses.

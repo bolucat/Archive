@@ -1,0 +1,43 @@
+---
+title: Geosite
+---
+
+<Callout type="error" title="Removido no sing-box 1.12.0">
+
+O Geosite foi descontinuado no sing-box 1.8.0 e removido no sing-box 1.12.0; consulte [Migração](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+### Estrutura
+
+```json
+{
+  "route": {
+    "geosite": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### Campos
+
+#### path
+
+O caminho da base de dados sing-geosite.
+
+Se estiver vazio, é utilizado `geosite.db`.
+
+#### download_url
+
+O URL de transferência da base de dados sing-geosite.
+
+A predefinição é `https://github.com/SagerNet/sing-geosite/releases/latest/download/geosite.db`.
+
+#### download_detour
+
+A etiqueta da saída utilizada para transferir a base de dados.
+
+Se estiver vazio, é utilizada a saída predefinida.

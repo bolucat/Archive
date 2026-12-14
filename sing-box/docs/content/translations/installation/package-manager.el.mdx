@@ -1,0 +1,230 @@
+---
+title: Διαχειριστής πακέτων
+---
+
+## Εγκατάσταση από αποθετήριο [#repository-installation]
+
+Χρησιμοποιήστε το επίσημο αποθετήριο για το APT ή το DNF, ώστε να λαμβάνετε ενημερώσεις μέσω του διαχειριστή πακέτων.
+Οι παρακάτω εντολές εγκαθιστούν τη σταθερή έκδοση. Για να ακολουθήσετε άλλον κλάδο, αντικαταστήστε το `sing-box` στην τελευταία εντολή εγκατάστασης με το όνομα του αντίστοιχου πακέτου.
+
+| Πακέτο | Εκδόσεις |
+|---------|----------|
+| `sing-box` | Σταθερές εκδόσεις του κλάδου `stable` |
+| `sing-box-testing` | Εκδόσεις ανάπτυξης του κλάδου `testing`, στις οποίες περιλαμβάνονται εκδόσεις άλφα και βήτα, καθώς και υποψήφιες τελικές εκδόσεις |
+| `sing-box-beta` | Προεκδόσεις του κλάδου `stable` |
+| `sing-box-oldstable` | Εκδόσεις του προηγούμενου σταθερού κλάδου (`oldstable`), όταν είναι διαθέσιμες |
+
+<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tab value="Debian / APT">
+
+Αν το `systemd-sysusers` λείπει από το σύστημά σας, εγκαταστήστε το `systemd-standalone-sysusers` πριν εγκαταστήσετε το sing-box 1.14.
+
+```bash
+sudo apt-get update &&
+sudo apt-get install ca-certificates curl &&
+sudo install -d -m 0755 /etc/apt/keyrings &&
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &&
+sudo apt-get install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 5">
+
+```bash
+sudo dnf install dnf5-plugins &&
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 4">
+
+```bash
+sudo dnf install dnf-plugins-core &&
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+Εγκαταστήστε μόνο ένα από αυτά τα πακέτα κάθε φορά. Για να μεταβείτε από το `sing-box-beta` στον κλάδο ανάπτυξης, δημιουργήστε ένα αντίγραφο ασφαλείας του καταλόγου `/etc/sing-box/` και εκτελέστε την εντολή που αντιστοιχεί στο σύστημά σας.
+
+- APT – `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
+- DNF – `sudo dnf swap sing-box-beta sing-box-testing`
+
+Αν χρησιμοποιείτε το APT, αποφύγετε την εντολή `purge` και διατηρήστε το υπάρχον αρχείο διαμόρφωσης αν σας ζητηθεί.
+Ελέγξτε το αρχείο `/etc/sing-box/config.json` μετά τη μετάβαση. Αν η υπηρεσία εκτελούνταν ήδη, επανεκκινήστε την με την εντολή `sudo systemctl restart sing-box`.
+
+</Callout>
+
+## Χειροκίνητη εγκατάσταση [#manual-installation]
+
+Το [σενάριο εγκατάστασης][installer] κατεβάζει ένα πακέτο από το [GitHub Releases][releases] και το εγκαθιστά χωρίς να προσθέσει αποθετήριο.
+Υποστηρίζει τις διανομές που βασίζονται στο Debian ή στο RPM, καθώς και τα Arch Linux, Alpine Linux και OpenWrt (`opkg` ή `apk`).
+Αν το `sudo` δεν είναι διαθέσιμο, εκτελέστε το σενάριο ως root.
+
+Εγκαταστήστε την πιο πρόσφατη σταθερή έκδοση με την παρακάτω εντολή.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh
+```
+
+Με την επιλογή `--beta`, το σενάριο επιλέγει την πρώτη καταχώριση στη λίστα εκδόσεων του GitHub. Μπορεί να πρόκειται για σταθερή έκδοση ή προέκδοση από οποιονδήποτε κλάδο.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+```
+
+Για να εγκαταστήσετε μια συγκεκριμένη έκδοση, δώστε τον αριθμό της χωρίς το αρχικό `v`. Αντικαταστήστε το `1.14.9` με τον αριθμό της έκδοσης που θέλετε.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+```
+
+## Διαχειριζόμενη εγκατάσταση [#managed-installation]
+
+<Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
+<Tab value="Linux">
+
+| Διαχειριστής πακέτων | Πλατφόρμα | Εντολή | Έκδοση |
+|-----------------|----------|---------|---------|
+| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
+| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
+| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+
+</Tab>
+<Tab value="macOS">
+
+| Διαχειριστής πακέτων | Εντολή | Έκδοση |
+|-----------------|---------|---------|
+| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+
+</Tab>
+<Tab value="Windows">
+
+| Διαχειριστής πακέτων | Εντολή | Έκδοση |
+|-----------------|---------|---------|
+| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
+| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
+| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+
+</Tab>
+<Tab value="Android">
+
+| Διαχειριστής πακέτων | Εντολή | Έκδοση |
+|-----------------|---------|---------|
+| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+
+</Tab>
+<Tab value="FreeBSD">
+
+| Διαχειριστής πακέτων | Εντολή | Έκδοση |
+|-----------------|---------|---------|
+| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+
+</Tab>
+</Tabs>
+
+## Προβληματικές πηγές [#problematic-sources]
+
+Εκτελέστε την εντολή `sing-box version` για να ελέγξετε την εγκατεστημένη έκδοση, την αλυσίδα εργαλείων της Go και τις ετικέτες μεταγλώττισης.
+Αναφέρετε τυχόν προβλήματα που αφορούν τη δημιουργία του πακέτου στους συντηρητές του.
+
+| Πηγή | Διαφορές από τις επίσημες εκδόσεις |
+|--------|------------------------------------|
+| [Alpine Linux][alpine] | Δεν υποστηρίζει τις εξερχόμενες συνδέσεις NaiveProxy, το CCM και το OCM. |
+| [Termux][termux] | Δεν περιλαμβάνει λειτουργίες όπως το ACME και το Tailscale. |
+| [FreeBSD ports][ports] | Από προεπιλογή είναι ενεργοποιημένες μόνο οι ετικέτες `with_quic` και `with_utls`. |
+| [Chocolatey][choco] | Το πακέτο ενδέχεται να είναι παλαιότερο από την πιο πρόσφατη σταθερή έκδοση. |
+
+Οι συντηρητές πακέτων θα πρέπει να χρησιμοποιούν την πιο πρόσφατη σταθερή έκδοση, μια υποστηριζόμενη έκδοση της Go, το κατάλληλο αρχείο `release/DEFAULT_BUILD_TAGS*` και το αρχείο `release/LDFLAGS`.
+Η αλλαγή των ετικετών μεταγλώττισης μπορεί να απενεργοποιήσει λειτουργίες ή να μειώσει την απόδοση. Δείτε την ενότητα [Μεταγλώττιση από πηγαίο κώδικα](/installation/build-from-source/).
+
+## Διαχείριση υπηρεσίας [#service-management]
+
+Τα επίσημα πακέτα για Linux περιλαμβάνουν ένα παράδειγμα διαμόρφωσης στο αρχείο `/etc/sing-box/config.json`.
+Αντικαταστήστε το με τη δική σας διαμόρφωση πριν ξεκινήσετε την υπηρεσία.
+
+<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
+<Tab value="systemd">
+
+Η προεπιλεγμένη υπηρεσία του [systemd][systemd] φορτώνει όλα τα αρχεία `.json` του καταλόγου `/etc/sing-box/`.
+Για να εκτελέσετε ξεχωριστές παρουσίες της υπηρεσίας, χρησιμοποιήστε τη μονάδα προτύπου. Για παράδειγμα, η μονάδα `sing-box@home` φορτώνει μόνο το αρχείο `/etc/sing-box/home.json`.
+
+| Ενέργεια | Εντολή |
+|-----------|---------|
+| Έλεγχος διαμόρφωσης | `sudo sing-box check -C /etc/sing-box` |
+| Ενεργοποίηση αυτόματης εκκίνησης | `sudo systemctl enable sing-box` |
+| Απενεργοποίηση αυτόματης εκκίνησης | `sudo systemctl disable sing-box` |
+| Εκκίνηση | `sudo systemctl start sing-box` |
+| Διακοπή | `sudo systemctl stop sing-box` |
+| Επαναφόρτωση | `sudo systemctl reload sing-box` |
+| Επανεκκίνηση | `sudo systemctl restart sing-box` |
+| Προβολή κατάστασης | `sudo systemctl status sing-box` |
+| Προβολή αρχείων καταγραφής | `sudo journalctl -u sing-box --output cat -e` |
+| Παρακολούθηση αρχείων καταγραφής | `sudo journalctl -u sing-box --output cat -f` |
+
+</Tab>
+<Tab value="OpenRC">
+
+Στο Alpine Linux, το [OpenRC][openrc] φορτώνει από προεπιλογή τη διαμόρφωση από τον κατάλογο `/etc/sing-box/`.
+Ορίστε τη μεταβλητή `SINGBOX_CONFIG` στο αρχείο `/etc/conf.d/sing-box` για να χρησιμοποιήσετε διαφορετικό αρχείο ή κατάλογο.
+
+| Ενέργεια | Εντολή |
+|-----------|---------|
+| Έλεγχος διαμόρφωσης | `rc-service sing-box checkconfig` |
+| Ενεργοποίηση αυτόματης εκκίνησης | `rc-update add sing-box default` |
+| Απενεργοποίηση αυτόματης εκκίνησης | `rc-update del sing-box default` |
+| Εκκίνηση | `rc-service sing-box start` |
+| Διακοπή | `rc-service sing-box stop` |
+| Επαναφόρτωση | `rc-service sing-box reload` |
+| Επανεκκίνηση | `rc-service sing-box restart` |
+
+</Tab>
+<Tab value="OpenWrt">
+
+Στο [OpenWrt][openwrt-procd], το αρχείο `/etc/config/sing-box` ελέγχει την υπηρεσία.
+Η επιλογή `enabled` πρέπει να έχει την τιμή `1`. Η προεπιλεγμένη τιμή της επιλογής `conffile` είναι `/etc/sing-box/config.json`.
+
+| Ενέργεια | Εντολή |
+|-----------|---------|
+| Ενεργοποίηση αυτόματης εκκίνησης | `/etc/init.d/sing-box enable` |
+| Απενεργοποίηση αυτόματης εκκίνησης | `/etc/init.d/sing-box disable` |
+| Εκκίνηση | `/etc/init.d/sing-box start` |
+| Διακοπή | `/etc/init.d/sing-box stop` |
+| Επανεκκίνηση | `/etc/init.d/sing-box restart` |
+| Προβολή αρχείων καταγραφής | `logread -e sing-box` |
+| Παρακολούθηση αρχείων καταγραφής | `logread -f -e sing-box` |
+
+</Tab>
+</Tabs>
+
+[installer]: https://sing-box.app/install.sh
+[releases]: https://github.com/SagerNet/sing-box/releases
+[alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+[arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+[nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+[brew]: https://formulae.brew.sh/formula/sing-box
+[choco]: https://community.chocolatey.org/packages/sing-box
+[scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+[winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+[termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
+[ports]: https://www.freshports.org/net/sing-box/
+[aosc]: https://packages.aosc.io/packages/sing-box
+[systemd]: https://systemd.io/
+[openrc]: https://github.com/OpenRC/openrc
+[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

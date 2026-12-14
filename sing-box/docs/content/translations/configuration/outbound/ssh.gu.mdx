@@ -1,0 +1,104 @@
+---
+title: SSH
+---
+
+<Callout type="info" title="sing-box 1.14.0 માં ફેરફારો">
+
+- ➕ [cipher](#cipher)
+- ➕ [mac](#mac)
+- ➕ [kex_algorithm](#kex_algorithm)
+
+</Callout>
+
+### માળખું [#structure]
+
+```json
+{
+  "type": "ssh",
+  "tag": "ssh-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 22,
+  "user": "root",
+  "password": "admin",
+  "private_key": "",
+  "private_key_path": "$HOME/.ssh/id_rsa",
+  "private_key_passphrase": "",
+  "host_key": [
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdH..."
+  ],
+  "host_key_algorithms": [],
+  "client_version": "SSH-2.0-OpenSSH_7.4p1",
+  "cipher": [],
+  "mac": [],
+  "kex_algorithm": [],
+
+  ... // ડાયલ ફીલ્ડ
+}
+```
+
+### ફીલ્ડ [#fields]
+
+#### server
+
+**આવશ્યક**
+
+સર્વર ઍડ્રેસ.
+
+#### server_port
+
+સર્વર પોર્ટ. ખાલી હોય તો 22 વપરાશે.
+
+#### user
+
+SSH યુઝર, ખાલી હોય તો root વપરાશે.
+
+#### password
+
+પાસવર્ડ.
+
+#### private_key
+
+પ્રાઇવેટ કી.
+
+#### private_key_path
+
+પ્રાઇવેટ કી પાથ.
+
+#### private_key_passphrase
+
+પ્રાઇવેટ કી પાસફ્રેઝ.
+
+#### host_key
+
+હોસ્ટ કી. ખાલી હોય તો કોઈપણ સ્વીકારો.
+
+#### host_key_algorithms
+
+હોસ્ટ કી અલ્ગોરિધમ.
+
+#### client_version
+
+ક્લાયન્ટ વર્ઝન. ખાલી હોય તો રૅન્ડમ વર્ઝન વપરાશે.
+
+#### cipher
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+માન્ય સાઇફર. ખાલી હોય તો ડિફૉલ્ટ મૂલ્યો વપરાય છે.
+
+#### mac
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+માન્ય MAC અલ્ગોરિધમ. ખાલી હોય તો ડિફૉલ્ટ મૂલ્યો વપરાય છે.
+
+#### kex_algorithm
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+માન્ય કી એક્સચેન્જ અલ્ગોરિધમ. ખાલી હોય તો ડિફૉલ્ટ મૂલ્યો વપરાય છે.
+
+### ડાયલ ફીલ્ડ [#dial-fields]
+
+વિગતો માટે [ડાયલ ફીલ્ડ](/configuration/shared/dial/) જુઓ.

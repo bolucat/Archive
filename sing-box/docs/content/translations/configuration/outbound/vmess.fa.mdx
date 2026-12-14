@@ -1,0 +1,111 @@
+---
+title: VMess
+---
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "security": "auto",
+  "alter_id": 0,
+  "global_padding": false,
+  "authenticated_length": true,
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "transport": {},
+  "multiplex": {},
+
+  ... // فیلدهای Dial
+}
+```
+
+### فیلدها [#fields]
+
+#### server
+
+**الزامی**
+
+آدرس سرور.
+
+#### server_port
+
+**الزامی**
+
+پورت سرور.
+
+#### uuid
+
+**الزامی**
+
+شناسهٔ کاربر VMess.
+
+#### security
+
+روش‌های رمزگذاری:
+
+* `auto`
+* `none`
+* `zero`
+* `aes-128-gcm`
+* `chacha20-poly1305`
+
+روش‌های رمزگذاری قدیمی:
+
+* `aes-128-ctr`
+
+#### alter_id
+
+| Alter ID | توضیح               |
+|----------|---------------------|
+| 0        | استفاده از پروتکل AEAD |
+| 1        | استفاده از پروتکل قدیمی |
+| > 1      | استفاده نمی‌شود، همانند 1 |
+
+#### global_padding
+
+پارامتر پروتکل. در صورت فعال بودن، به‌طور تصادفی ترافیک هدر می‌دهد (در v2ray به‌طور پیش‌فرض فعال است و نمی‌توان آن را غیرفعال کرد).
+
+#### authenticated_length
+
+پارامتر پروتکل. فعال کردن رمزگذاری بلوک طول.
+
+#### network
+
+شبکهٔ فعال
+
+یکی از `tcp` `udp`.
+
+به‌طور پیش‌فرض هر دو فعال‌اند.
+
+#### tls
+
+پیکربندی TLS؛ [TLS](/configuration/shared/tls/#outbound) را ببینید.
+
+#### packet_encoding
+
+کدگذاری بستهٔ UDP.
+
+| کدگذاری    | توضیح                 |
+|------------|-----------------------|
+| (هیچ)      | غیرفعال               |
+| packetaddr | پشتیبانی‌شده در v2ray 5+ |
+| xudp       | پشتیبانی‌شده در xray  |
+
+#### multiplex
+
+برای جزئیات، [Multiplex](/configuration/shared/multiplex/#outbound) را ببینید.
+
+#### transport
+
+پیکربندی V2Ray Transport؛ [V2Ray Transport](/configuration/shared/v2ray-transport/) را ببینید.
+
+### فیلدهای Dial [#dial-fields]
+
+برای جزئیات، [فیلدهای Dial](/configuration/shared/dial/) را ببینید.

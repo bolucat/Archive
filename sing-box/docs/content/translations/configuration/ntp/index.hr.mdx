@@ -1,0 +1,51 @@
+---
+title: NTP
+---
+
+Ugrađena NTP klijentska usluga.
+
+Ako je omogućena, pružat će vrijeme za protokole kao što su TLS/Shadowsocks/VMess, što je korisno u okruženjima gdje sinkronizacija vremena nije moguća.
+
+### Struktura [#structure]
+
+```json
+{
+  "ntp": {
+    "enabled": false,
+    "server": "time.apple.com",
+    "server_port": 123,
+    "interval": "30m",
+    
+    ... // Polja za povezivanje
+  }
+}
+
+```
+
+### Polja [#fields]
+
+#### enabled
+
+Omogućuje NTP uslugu.
+
+#### server
+
+**Obavezno**
+
+Adresa NTP poslužitelja.
+
+#### server_port
+
+Port NTP poslužitelja.
+
+Zadano se koristi 123.
+
+#### interval
+
+Interval sinkronizacije vremena.
+
+Zadano se koristi 30 minuta.
+
+### Polja za povezivanje [#dial-fields]
+
+Pojedinosti potražite u [Polja za povezivanje](/configuration/shared/dial/).

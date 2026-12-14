@@ -1,0 +1,627 @@
+---
+title: OpenVPN ସର୍ଭର
+---
+
+<Callout type="info" title="sing-box 1.14.0 ଠାରୁ" />
+
+<Callout type="info" title="sing-box 1.15.0 ରେ ପରିବର୍ତ୍ତନ">
+
+- ➕ [users.address](#usersaddress)
+
+</Callout>
+
+## ଗଠନ
+
+```json
+{
+  "type": "openvpn-server",
+  "tag": "ovpn-server",
+
+  ... // ଶୁଣିବା ଫିଲ୍ଡଗୁଡ଼ିକ
+
+  "system": false,
+  "name": "",
+  "mtu": 1500,
+  "mode": "tls",
+  "network": "udp",
+  "remote": "",
+  "remote_port": 0,
+  "max_clients": 1024,
+  "address": [],
+  "peer_address": "",
+  "peer_address_ipv6": "",
+  "topology": "subnet",
+  "duplicate_cn": false,
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "static_key": [],
+  "static_key_path": "",
+  "key_direction": "",
+  "tls": {
+    "certificate": [],
+    "certificate_path": "",
+    "key": [],
+    "key_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "verify_client_certificate": "require",
+    "client_name": "",
+    "client_name_type": "name",
+    "peer_fingerprint": [],
+    "crl_path": "",
+    "remote_certificate_ku": [],
+    "remote_certificate_eku": "",
+    "remote_certificate_tls": "",
+    "certificate_profile": "",
+    "ns_certificate_type": "",
+    "version_min": "1.2",
+    "version_max": "",
+    "cipher": "",
+    "groups": "",
+    "control_wrap": {
+      "type": "tls_crypt",
+      "key": [],
+      "key_path": "",
+      "direction": "",
+      "force_cookie": false
+    }
+  },
+  "cipher": "",
+  "data_ciphers": [],
+  "data_ciphers_fallback": "",
+  "auth": "",
+  "mss_fix": 0,
+  "mss_fix_disabled": false,
+  "mss_fix_mode": "",
+  "replay_window": 0,
+  "replay_window_time": "",
+  "push": {
+    "routes": [],
+    "dns": [],
+    "dns_servers": [],
+    "search_domains": [],
+    "dhcp_options": [],
+    "redirect_gateway": false,
+    "redirect_gateway_flags": [],
+    "block_outside_dns": false,
+    "ping_interval": "",
+    "ping_restart": ""
+  },
+  "ping_interval": "",
+  "ping_restart": "",
+  "renegotiate_interval": "",
+  "renegotiate_disabled": false,
+  "renegotiate_bytes": 0,
+  "renegotiate_packets": 0,
+  "handshake_window": "1m",
+
+  ... // UDP NAT ଫିଲ୍ଡଗୁଡ଼ିକ
+}
+```
+
+<Callout type="info">
+
+ବିଷୟବସ୍ତୁ କେବଳ ଗୋଟିଏ ଆଇଟମ୍ ଥିଲେ ଆପଣ JSON ଆରେ [] ଟ୍ୟାଗ୍ ଉପେକ୍ଷା କରିପାରିବେ
+
+</Callout>
+
+## ଶୁଣିବା ଫିଲ୍ଡଗୁଡ଼ିକ
+
+ବିବରଣୀ ପାଇଁ [ଶୁଣିବା ଫିଲ୍ଡଗୁଡ଼ିକ](/configuration/shared/listen/) ଦେଖନ୍ତୁ। `udp_timeout` ତଳେ ଥିବା [UDP NAT ଫିଲ୍ଡଗୁଡ଼ିକ](#udp-nat-ଫିଲ୍ଡଗୁଡ଼ିକ) ର ଅଂଶ।
+
+## ଫିଲ୍ଡଗୁଡ଼ିକ
+
+### system
+
+ସିଷ୍ଟମ୍ ଇଣ୍ଟରଫେସ୍ ବ୍ୟବହାର କରନ୍ତୁ।
+
+ବିଶେଷାଧିକାର ଆବଶ୍ୟକ ଏବଂ ବିଦ୍ୟମାନ ସିଷ୍ଟମ୍ ଇଣ୍ଟରଫେସ୍ ସହ ବିରୋଧ କରିପାରିବ ନାହିଁ।
+
+ଅକ୍ଷମ ହେଲେ, sing-box ଆଭ୍ୟନ୍ତରୀଣ ନେଟୱର୍କ ଷ୍ଟାକ୍ ବ୍ୟବହାର କରେ।
+
+### name
+
+ସିଷ୍ଟମ୍ ଇଣ୍ଟରଫେସ୍ ପାଇଁ କଷ୍ଟମ୍ ଇଣ୍ଟରଫେସ୍ ନାମ।
+
+ଡିଫଲ୍ଟ ଭାବରେ ଏକ ସ୍ୱୟଂଚାଳିତ ଭାବରେ ଉତ୍ପନ୍ନ `ovpn` ଇଣ୍ଟରଫେସ୍ ନାମ ବ୍ୟବହୃତ ହୁଏ।
+
+### mtu
+
+OpenVPN ଇଣ୍ଟରଫେସ୍ MTU।
+
+ଡିଫଲ୍ଟ ଭାବରେ `1500` ବ୍ୟବହୃତ ହେବ।
+
+### mode
+
+OpenVPN ସେସନ୍ ମୋଡ୍, `tls` କିମ୍ବା `static_key` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+ଡିଫଲ୍ଟ ଭାବରେ `tls` ବ୍ୟବହୃତ ହୁଏ।
+
+`static_key` TLS କଣ୍ଟ୍ରୋଲ୍ ଚ୍ୟାନେଲ୍ କିମ୍ବା ଫରୱାର୍ଡ ସିକ୍ରେସି ବିନା ଜଣେ ପିଅର୍‌କୁ ସେବା ଦିଏ।
+
+### network
+
+OpenVPN ପରିବହନ ନେଟୱର୍କ, `udp` କିମ୍ବା `tcp` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+ଡିଫଲ୍ଟ ଭାବରେ `udp` ବ୍ୟବହୃତ ହେବ।
+
+ପ୍ରତି ଏଣ୍ଡପଏଣ୍ଟରେ କେବଳ ଗୋଟିଏ ପରିବହନ ନେଟୱର୍କ ପରିବେଷଣ କରାଯାଏ; ଉଭୟ TCP ଏବଂ UDP ପରିବେଷଣ କରିବାକୁ,
+ପୃଥକ୍ `address` ସବନେଟ୍ ସହ ଦୁଇଟି ଏଣ୍ଡପଏଣ୍ଟ କନଫିଗର୍ କରନ୍ତୁ।
+
+### remote
+
+ଏକ UDP `static_key` ସର୍ଭର ପାଇଁ ସ୍ଥିର ରିମୋଟ୍ ପିଅର୍ ଠିକଣା।
+
+UDP `static_key` ମୋଡ୍‌ରେ `remote_port` ସହ ଆବଶ୍ୟକ।
+
+### remote_port
+
+ଏକ UDP `static_key` ସର୍ଭର ପାଇଁ ସ୍ଥିର ରିମୋଟ୍ ପିଅର୍ ପୋର୍ଟ।
+
+UDP `static_key` ମୋଡ୍‌ରେ `remote` ସହ ଆବଶ୍ୟକ।
+
+### max_clients
+
+ସ୍ଥାପିତ ଏବଂ ବିଚାରାଧୀନ TLS କ୍ଲାଏଣ୍ଟ ସେସନ୍‌ଗୁଡ଼ିକର ସର୍ବାଧିକ ସଂଖ୍ୟା।
+
+ଡିଫଲ୍ଟ ଭାବରେ `1024` ବ୍ୟବହୃତ ହୁଏ। ସର୍ବାଧିକ ମୂଲ୍ୟ ହେଉଛି `16777215`।
+
+`static_key` ମୋଡ୍‌ରେ `0` କିମ୍ବା `1` ହେବା ଆବଶ୍ୟକ।
+
+### address
+
+**ଆବଶ୍ୟକ**
+
+OpenVPN ସର୍ଭର ଠିକଣା ପ୍ରିଫିକ୍ସ ତାଲିକା।
+
+ସର୍ବାଧିକ ଗୋଟିଏ IPv4 ପ୍ରିଫିକ୍ସ ଏବଂ ଗୋଟିଏ IPv6 ପ୍ରିଫିକ୍ସ ସମର୍ଥିତ।
+
+ପ୍ରିଫିକ୍ସ ଠିକଣା ସର୍ଭର ଇଣ୍ଟରଫେସ୍‌କୁ ଆବଣ୍ଟିତ ହୁଏ। ମାସ୍କ ହୋଇଥିବା ପ୍ରିଫିକ୍ସ କ୍ଲାଏଣ୍ଟ ଠିକଣା ପୁଲ୍ ଏବଂ ରୁଟ୍ ଭାବରେ ବ୍ୟବହୃତ ହୁଏ।
+
+ପ୍ରଥମ IPv4 ଏବଂ IPv6 ପ୍ରିଫିକ୍ସ ଠିକଣାଗୁଡ଼ିକ ଏଣ୍ଡପଏଣ୍ଟର ସ୍ଥାନୀୟ ଠିକଣା ଭାବରେ ବ୍ୟବହୃତ ହୁଏ।
+
+`static_key` ମୋଡ୍‌ରେ ଏଗୁଡ଼ିକ ଠିକଣା ପୁଲ୍ ବଦଳରେ ସ୍ଥାନୀୟ ଟନେଲ୍ ପ୍ରିଫିକ୍ସ ଅଟେ।
+
+### peer_address
+
+IPv4 ଟନେଲ୍ ପିଅର୍ ଠିକଣା।
+
+`static_key` ମୋଡ୍‌ରେ ଏକ IPv4 `address` କନଫିଗର୍ ଥିଲେ ଆବଶ୍ୟକ।
+
+### peer_address_ipv6
+
+IPv6 ଟନେଲ୍ ପିଅର୍ ଠିକଣା।
+
+`static_key` ମୋଡ୍‌ରେ ଏକ IPv6 `address` କନଫିଗର୍ ଥିଲେ ଆବଶ୍ୟକ।
+
+### topology
+
+କ୍ଲାଏଣ୍ଟଗୁଡ଼ିକୁ ପୁସ୍ ହେଉଥିବା OpenVPN ଟପୋଲୋଜି, `subnet`, `p2p` କିମ୍ବା `net30` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+TLS ମୋଡ୍‌ରେ ଡିଫଲ୍ଟ ଭାବରେ `subnet` ବ୍ୟବହୃତ ହୁଏ। `static_key` ମୋଡ୍‌ରେ ଡିଫଲ୍ଟ ଭାବରେ `p2p` ବ୍ୟବହୃତ ହୁଏ।
+
+### duplicate_cn
+
+ସମାନ ପ୍ରମାଣୀକୃତ ସାର୍ଟିଫିକେଟ୍ ସାଧାରଣ ନାମ କିମ୍ବା ବ୍ୟବହାରକାରୀ ନାମ ସହ ଏକାଧିକ ସକ୍ରିୟ କ୍ଲାଏଣ୍ଟକୁ ଅନୁମତି ଦିଅନ୍ତୁ।
+
+ଅକ୍ଷମ ହେଲେ, ଏକ ନୂଆ ପ୍ରମାଣୀକୃତ ସେସନ୍ ସମାନ ପରିଚୟ ଥିବା ବିଦ୍ୟମାନ ସେସନ୍‌କୁ ପ୍ରତିସ୍ଥାପିତ କରେ ଏବଂ ଉପଲବ୍ଧ ଥିଲେ ଏହାର ଟନେଲ୍ ଠିକଣା ପୁନଃବ୍ୟବହାର କରେ।
+
+ଡିଫଲ୍ଟ ଭାବରେ ଅକ୍ଷମ।
+
+କେବଳ TLS ମୋଡ୍‌ରେ ଉପଲବ୍ଧ।
+
+### users
+
+OpenVPN ବ୍ୟବହାରକାରୀ ନାମ/ପାସୱାର୍ଡ ବ୍ୟବହାରକାରୀଙ୍କ ତାଲିକା।
+
+ସେଟ୍ ଥିଲେ, କ୍ଲାଏଣ୍ଟଗୁଡ଼ିକ `tls.verify_client_certificate` ଦ୍ୱାରା କନଫିଗର୍ ହୋଇଥିବା ଯେକୌଣସି ସାର୍ଟିଫିକେଟ୍ ନୀତି ବ୍ୟତୀତ ବ୍ୟବହାରକାରୀ ନାମ/ପାସୱାର୍ଡ ପ୍ରମାଣୀକରଣ ପାସ୍ କରିବା ଆବଶ୍ୟକ।
+
+କେବଳ TLS ମୋଡ୍‌ରେ ଉପଲବ୍ଧ।
+
+### users.username
+
+ବ୍ୟବହାରକାରୀ ନାମ।
+
+### users.password
+
+ପାସୱାର୍ଡ।
+
+### users.address
+
+<Callout type="info" title="sing-box 1.15.0 ଠାରୁ" />
+
+ବ୍ୟବହାରକାରୀଙ୍କ ପାଇଁ ସଂରକ୍ଷିତ, [address](#address) ଭିତରେ ଥିବା IP ପ୍ରିଫିକ୍ସର ତାଲିକା।
+
+### static_key
+
+OpenVPN ଷ୍ଟାଟିକ୍ କି ବିଷୟବସ୍ତୁ।
+
+`static_key` ମୋଡ୍‌ରେ ଆବଶ୍ୟକ।
+
+`static_key_path` ସହ ବିରୋଧ କରେ।
+
+### static_key_path
+
+OpenVPN ଷ୍ଟାଟିକ୍ କି ପାଥ୍।
+
+`static_key` ସେଟ୍ ନଥିଲେ `static_key` ମୋଡ୍‌ରେ ଆବଶ୍ୟକ।
+
+`static_key` ସହ ବିରୋଧ କରେ।
+
+### key_direction
+
+ଷ୍ଟାଟିକ୍ କି ଦିଗ, `server` କିମ୍ବା `client` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+ଖାଲି ଥିଲେ କି ଦ୍ୱି-ଦିଗୀୟ ଭାବରେ ବ୍ୟବହୃତ ହୁଏ। ପାରମ୍ପରିକ ଭାବରେ ସର୍ଭର `server` ଏବଂ ପିଅର୍ `client` ବ୍ୟବହାର କରେ।
+
+କେବଳ `static_key` ମୋଡ୍‌ରେ ଉପଲବ୍ଧ।
+
+### tls
+
+TLS ମୋଡ୍‌ରେ ଆବଶ୍ୟକ।
+
+OpenVPN କଣ୍ଟ୍ରୋଲ୍ ଚ୍ୟାନେଲ୍ TLS କନଫିଗରେସନ୍।
+
+### tls.certificate
+
+TLS ସର୍ଭର ସାର୍ଟିଫିକେଟ୍ ବିଷୟବସ୍ତୁ।
+
+`tls.certificate` କିମ୍ବା `tls.certificate_path` ମଧ୍ୟରୁ ଗୋଟିଏ ଆବଶ୍ୟକ।
+
+`tls.certificate_path` ସହ ବିରୋଧ କରେ।
+
+### tls.certificate_path
+
+TLS ସର୍ଭର ସାର୍ଟିଫିକେଟ୍ ପାଥ୍।
+
+`tls.certificate` କିମ୍ବା `tls.certificate_path` ମଧ୍ୟରୁ ଗୋଟିଏ ଆବଶ୍ୟକ।
+
+`tls.certificate` ସହ ବିରୋଧ କରେ।
+
+### tls.key
+
+TLS ସର୍ଭର ପ୍ରାଇଭେଟ୍ କି ବିଷୟବସ୍ତୁ।
+
+`tls.key` କିମ୍ବା `tls.key_path` ମଧ୍ୟରୁ ଗୋଟିଏ ଆବଶ୍ୟକ।
+
+`tls.key_path` ସହ ବିରୋଧ କରେ।
+
+### tls.key_path
+
+TLS ସର୍ଭର ପ୍ରାଇଭେଟ୍ କି ପାଥ୍।
+
+`tls.key` କିମ୍ବା `tls.key_path` ମଧ୍ୟରୁ ଗୋଟିଏ ଆବଶ୍ୟକ।
+
+`tls.key` ସହ ବିରୋଧ କରେ।
+
+### tls.client_certificate
+
+TLS CA ସାର୍ଟିଫିକେଟ୍ ବିଷୟବସ୍ତୁ, କ୍ଲାଏଣ୍ଟ ସାର୍ଟିଫିକେଟ୍ ଯାଞ୍ଚ କରିବା ପାଇଁ ବ୍ୟବହୃତ।
+
+`tls.verify_client_certificate` `require` କିମ୍ବା `optional` ଥିଲେ `tls.client_certificate`, `tls.client_certificate_path`, କିମ୍ବା `tls.peer_fingerprint` ମଧ୍ୟରୁ ଗୋଟିଏ ଆବଶ୍ୟକ।
+
+`tls.client_certificate_path` ସହ ବିରୋଧ କରେ।
+
+### tls.client_certificate_path
+
+TLS CA ସାର୍ଟିଫିକେଟ୍ ପାଥ୍, କ୍ଲାଏଣ୍ଟ ସାର୍ଟିଫିକେଟ୍ ଯାଞ୍ଚ କରିବା ପାଇଁ ବ୍ୟବହୃତ।
+
+`tls.verify_client_certificate` `require` କିମ୍ବା `optional` ଥିଲେ `tls.client_certificate`, `tls.client_certificate_path`, କିମ୍ବା `tls.peer_fingerprint` ମଧ୍ୟରୁ ଗୋଟିଏ ଆବଶ୍ୟକ।
+
+`tls.client_certificate` ସହ ବିରୋଧ କରେ।
+
+### tls.verify_client_certificate
+
+OpenVPN କ୍ଲାଏଣ୍ଟ ସାର୍ଟିଫିକେଟ୍ ନୀତି, `require`, `optional` କିମ୍ବା `none` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+ଡିଫଲ୍ଟ ଭାବରେ `require` ବ୍ୟବହୃତ ହେବ।
+
+`optional` ରେ ସେଟ୍ ଥିଲେ, ପ୍ରଦାନ କରାଗଲେ ଏକ କ୍ଲାଏଣ୍ଟ ସାର୍ଟିଫିକେଟ୍ ଯାଞ୍ଚ ହୁଏ, କିନ୍ତୁ ସାର୍ଟିଫିକେଟ୍ ବିନା କ୍ଲାଏଣ୍ଟଗୁଡ଼ିକୁ ଅନୁମତି ଦିଆଯାଏ।
+
+`none` ରେ ସେଟ୍ ଥିଲେ, କ୍ଲାଏଣ୍ଟ ସାର୍ଟିଫିକେଟ୍ ଅନୁରୋଧ କରାଯାଏ ନାହିଁ।
+
+### tls.client_name
+
+ପ୍ରତ୍ୟାଶିତ କ୍ଲାଏଣ୍ଟ ସାର୍ଟିଫିକେଟ୍ ନାମ। ଖାଲି ଥିଲେ ଅକ୍ଷମ।
+
+### tls.client_name_type
+
+`tls.client_name` ଦ୍ୱାରା ମେଳ ହେଉଥିବା ସାର୍ଟିଫିକେଟ୍ ଫିଲ୍ଡ, `subject`, `name`, କିମ୍ବା `name-prefix` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+`tls.client_name` କନଫିଗର୍ ଥିଲେ ଡିଫଲ୍ଟ ଭାବରେ `name` ବ୍ୟବହୃତ ହୁଏ।
+
+### tls.peer_fingerprint
+
+କ୍ଲାଏଣ୍ଟ ଲିଫ୍ ସାର୍ଟିଫିକେଟ୍‌ର ଅନୁମୋଦିତ SHA-256 ଫିଙ୍ଗରପ୍ରିଣ୍ଟ। କ୍ଲାଏଣ୍ଟ CA ବିନା କେବଳ ଫିଙ୍ଗରପ୍ରିଣ୍ଟ ଯାଞ୍ଚ ବ୍ୟବହାର କରାଯାଇପାରିବ।
+
+### tls.crl_path
+
+ପ୍ରତ୍ୟାହୃତ କ୍ଲାଏଣ୍ଟ ସାର୍ଟିଫିକେଟ୍ ପ୍ରତ୍ୟାଖ୍ୟାନ କରିବା ପାଇଁ ବ୍ୟବହୃତ ଏକ ସାର୍ଟିଫିକେଟ୍ ପ୍ରତ୍ୟାହାର ତାଲିକାର ପାଥ୍।
+
+### tls.remote_certificate_ku
+
+OpenVPN `remote-cert-ku` ଫର୍ମାଟ୍‌ରେ ଆବଶ୍ୟକ କ୍ଲାଏଣ୍ଟ ସାର୍ଟିଫିକେଟ୍ କି ବ୍ୟବହାର ମାସ୍କ।
+
+### tls.remote_certificate_eku
+
+ଆବଶ୍ୟକ କ୍ଲାଏଣ୍ଟ ସାର୍ଟିଫିକେଟ୍ ବିସ୍ତାରିତ କି ବ୍ୟବହାର। ସ୍ପଷ୍ଟ ଭାବରେ କନଫିଗର୍ ହୋଇଥିବା `tls.remote_certificate_tls` ସହ ବିରୋଧ କରେ।
+
+### tls.remote_certificate_tls
+
+କ୍ଲାଏଣ୍ଟ ସାର୍ଟିଫିକେଟ୍ ଉଦ୍ଦେଶ୍ୟ ଯାଞ୍ଚ, `server`, `client`, କିମ୍ବା `none` ମଧ୍ୟରୁ ଗୋଟିଏ। ଡିଫଲ୍ଟ ଭାବରେ `client` ବ୍ୟବହୃତ ହୁଏ।
+
+### tls.certificate_profile
+
+ସାର୍ଟିଫିକେଟ୍ ପ୍ରୋଫାଇଲ୍, `insecure`, `legacy`, `preferred`, କିମ୍ବା `suiteb` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+ଡିଫଲ୍ଟ ଭାବରେ `legacy` ବ୍ୟବହୃତ ହୁଏ।
+
+`insecure` ଅପରିବର୍ତ୍ତନୀୟ ପିଅର୍ ସହ ସୁସଙ୍ଗତତା ପାଇଁ MD5- ଏବଂ SHA-1-ସ୍ୱାକ୍ଷରିତ ସାର୍ଟିଫିକେଟ୍ ଚେନ୍ ଏବଂ ଛୋଟ ପୁରୁଣା କି ଗ୍ରହଣ କରେ। କେବଳ ପିଅର୍ ଅପଗ୍ରେଡ୍ ହୋଇନପାରିଲେ ଏହାକୁ ବ୍ୟବହାର କରନ୍ତୁ। `legacy` SHA-1 ଗ୍ରହଣ କରେ କିନ୍ତୁ MD5 ସିଗ୍ନେଚର୍ ପ୍ରତ୍ୟାଖ୍ୟାନ କରେ; `preferred` ଶକ୍ତିଶାଳୀ ସିଗ୍ନେଚର୍ ଏବଂ କି ଆବଶ୍ୟକ କରେ।
+
+ଯେତେବେଳେ `suiteb` ଚୟନିତ ହୁଏ, `tls.cipher` ଖାଲି ଥିଲେ TLS 1.2 ସାଇଫର୍ ତାଲିକା ଡିଫଲ୍ଟ ଭାବରେ Suite B ECDHE-ECDSA AES-GCM ସୁଟ୍ ବ୍ୟବହାର କରେ, ଏବଂ `tls.groups` ଖାଲି ଥିଲେ TLS ଗ୍ରୁପ୍ ଡିଫଲ୍ଟ ଭାବରେ `secp256r1` ଏବଂ `secp384r1` ବ୍ୟବହାର କରେ।
+
+### tls.ns_certificate_type
+
+ଅପ୍ରଚଳିତ Netscape ସାର୍ଟିଫିକେଟ୍ ପ୍ରକାର ଯାଞ୍ଚ, `server` କିମ୍ବା `client` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+### tls.version_min
+
+ସର୍ବନିମ୍ନ TLS ସଂସ୍କରଣ। ଡିଫଲ୍ଟ ଭାବରେ `1.2` ବ୍ୟବହୃତ ହୁଏ।
+
+### tls.version_max
+
+ସର୍ବାଧିକ TLS ସଂସ୍କରଣ। ଡିଫଲ୍ଟ ଭାବରେ ସର୍ବାଧିକ ସମର୍ଥିତ ସଂସ୍କରଣ ବ୍ୟବହୃତ ହୁଏ।
+
+### tls.cipher
+
+TLS 1.2 ଏବଂ ପୂର୍ବ ସଂସ୍କରଣ ପାଇଁ ଅନୁମୋଦିତ କୋଲନ୍-ପୃଥକ୍ OpenSSL କିମ୍ବା IANA ସାଇଫର୍ ସୁଟ୍ ନାମ, ଯେପରିକି `ECDHE-ECDSA-AES256-GCM-SHA384` କିମ୍ବା `TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384`। ତାଲିକାର କ୍ରମ ଉପେକ୍ଷା କରାଯାଏ।
+
+ଖାଲି ଥିଲେ ଡିଫଲ୍ଟ TLS ସାଇଫର୍ ସୁଟ୍ ବ୍ୟବହୃତ ହୁଏ।
+
+### tls.groups
+
+କୋଲନ୍-ପୃଥକ୍ TLS କି ବିନିମୟ ଗ୍ରୁପ୍। ତାଲିକାର କ୍ରମ ଉପେକ୍ଷା କରାଯାଏ।
+
+ସମର୍ଥିତ ଗ୍ରୁପ୍‌ଗୁଡ଼ିକ ହେଉଛି `X25519`, `X25519MLKEM768`, `secp256r1`, `secp384r1` ଏବଂ `secp521r1`, ସେମାନଙ୍କର ସାଧାରଣ OpenSSL ଏବଂ NIST ଉପନାମ ସମେତ। ନାମଗୁଡ଼ିକ କେସ୍-ସମ୍ବେଦନଶୀଳ ନୁହେଁ।
+
+ଖାଲି ଥିଲେ ଡିଫଲ୍ଟ TLS ଗ୍ରୁପ୍ ବ୍ୟବହୃତ ହୁଏ।
+
+### tls.control_wrap
+
+OpenVPN କଣ୍ଟ୍ରୋଲ୍ ଚ୍ୟାନେଲ୍ ର୍ୟାପିଂ।
+
+OpenVPN `tls-auth`, `tls-crypt` ଏବଂ `tls-crypt-v2` ସହ ସମାନ।
+
+ଡିଫଲ୍ଟ ଭାବରେ ଅକ୍ଷମ।
+
+### tls.control_wrap.type
+
+**ଆବଶ୍ୟକ**
+
+କଣ୍ଟ୍ରୋଲ୍ ଚ୍ୟାନେଲ୍ ର୍ୟାପିଂ ପ୍ରକାର, `tls_auth`, `tls_crypt` କିମ୍ବା `tls_crypt_v2` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+`tls_crypt_v2` ପାଇଁ, କି ହେଉଛି ସର୍ଭର କି।
+
+### tls.control_wrap.key
+
+କଣ୍ଟ୍ରୋଲ୍ ଚ୍ୟାନେଲ୍ ର୍ୟାପିଂ କି ବିଷୟବସ୍ତୁ।
+
+`tls.control_wrap.key` କିମ୍ବା `tls.control_wrap.key_path` ମଧ୍ୟରୁ ଗୋଟିଏ ଆବଶ୍ୟକ।
+
+`tls.control_wrap.key_path` ସହ ବିରୋଧ କରେ।
+
+### tls.control_wrap.key_path
+
+କଣ୍ଟ୍ରୋଲ୍ ଚ୍ୟାନେଲ୍ ର୍ୟାପିଂ କି ପାଥ୍।
+
+`tls.control_wrap.key` କିମ୍ବା `tls.control_wrap.key_path` ମଧ୍ୟରୁ ଗୋଟିଏ ଆବଶ୍ୟକ।
+
+`tls.control_wrap.key` ସହ ବିରୋଧ କରେ।
+
+### tls.control_wrap.direction
+
+OpenVPN `tls-auth` କି ଦିଗ, `server` କିମ୍ବା `client` ମଧ୍ୟରୁ ଗୋଟିଏ।
+
+କେବଳ `tls.control_wrap.type` `tls_auth` ଥିଲେ ଉପଲବ୍ଧ।
+
+`server` OpenVPN କି ଦିଗ `0` ସହ ମ୍ୟାପ୍ ହୁଏ, ଏବଂ `client` `1` ସହ ମ୍ୟାପ୍ ହୁଏ; ପରମ୍ପରା ଅନୁଯାୟୀ ସର୍ଭର `0` ଏବଂ କ୍ଲାଏଣ୍ଟ `1` ବ୍ୟବହାର କରନ୍ତି।
+
+ଖାଲି ଥିଲେ, କି ଦ୍ୱି-ଦିଗୀୟ ଭାବରେ ବ୍ୟବହୃତ ହୁଏ, ଯାହା ଉଭୟ ପିଅର୍‌ରେ ବାଦ୍ ପଡ଼ିଥିବା `key-direction` ସହ ମେଳ ଖାଏ।
+
+### tls.control_wrap.force_cookie
+
+UDP ଉପରେ `tls-crypt-v2` କ୍ଲାଏଣ୍ଟଗୁଡ଼ିକୁ ଷ୍ଟେଟଲେସ୍ ସେସନ୍ କୁକି ସମର୍ଥନ କରିବାକୁ ବାଧ୍ୟ କରନ୍ତୁ।
+
+କେବଳ `tls.control_wrap.type` `tls_crypt_v2` ଥିଲେ ଉପଲବ୍ଧ। ଅକ୍ଷମ ହେଲେ,
+କୁକି ସମର୍ଥନ ବିନା କ୍ଲାଏଣ୍ଟଗୁଡ଼ିକ ଅପଷ୍ଟ୍ରିମ୍ `allow-noncookie` ଆଚରଣ ବ୍ୟବହାର କରି ଗ୍ରହଣ କରାଯାଏ।
+
+ଡିଫଲ୍ଟ ଭାବରେ ଅକ୍ଷମ।
+
+### cipher
+
+`static_key` ମୋଡ୍‌ରେ ବ୍ୟବହୃତ ଡାଟା-ଚ୍ୟାନେଲ୍ ସାଇଫର୍।
+
+ଖାଲି ଥିଲେ ଅପଷ୍ଟ୍ରିମ୍ ଷ୍ଟାଟିକ୍-କି ଡିଫଲ୍ଟ `BF-CBC` ବ୍ୟବହୃତ ହୁଏ। ସମର୍ଥିତ
+ଷ୍ଟାଟିକ୍-କି ସାଇଫର୍‌ଗୁଡ଼ିକ ହେଉଛି AES-CBC, ARIA-CBC, Camellia-CBC, DES-CBC,
+Blowfish-CBC, CAST5-CBC ପରିବାର, `SEED-CBC`, `SM4-CBC` ଏବଂ `NONE`।
+
+କେବଳ `static_key` ମୋଡ୍‌ରେ ଉପଲବ୍ଧ।
+
+### data_ciphers
+
+ଅନୁମୋଦିତ OpenVPN ଡାଟା ଚ୍ୟାନେଲ୍ ସାଇଫର୍।
+
+ଡିଫଲ୍ଟ ଭାବରେ `AES-256-GCM`, `AES-128-GCM` ଏବଂ `CHACHA20-POLY1305` ବ୍ୟବହୃତ ହୁଏ।
+
+AES-GCM ପରିବାରରେ `AES-192-GCM` ଅନ୍ତର୍ଭୁକ୍ତ। ସଂରକ୍ଷିତ ସାଇଫର୍‌ରେ AES, ARIA, Camellia, DES, Blowfish ଏବଂ CAST5 ର CBC, CFB ଏବଂ OFB ରୂପ, SEED ଏବଂ SM4 ର CBC, CFB ଏବଂ OFB ରୂପ, ଏବଂ `NONE` ଅନ୍ତର୍ଭୁକ୍ତ। CFB ଏବଂ OFB କେବଳ TLS ମୋଡ୍‌ରେ ଉପଲବ୍ଧ।
+
+କେବଳ TLS ମୋଡ୍‌ରେ ଉପଲବ୍ଧ।
+
+### data_ciphers_fallback
+
+ସାଇଫର୍ ଆଲୋଚନା ସମର୍ଥନ କରୁନଥିବା ପୁରୁଣା କ୍ଲାଏଣ୍ଟ ପାଇଁ OpenVPN ଡାଟା ଚ୍ୟାନେଲ୍ ସାଇଫର୍।
+
+OpenVPN `data-ciphers-fallback` ସହ ସମାନ।
+
+ଡିଫଲ୍ଟ ଭାବରେ ଅକ୍ଷମ।
+
+କେବଳ TLS ମୋଡ୍‌ରେ ଉପଲବ୍ଧ।
+
+### auth
+
+OpenVPN ଡାଟା ଚ୍ୟାନେଲ୍ ପ୍ରମାଣୀକରଣ ଡାଇଜେଷ୍ଟ।
+
+ଡିଫଲ୍ଟ ଭାବରେ `SHA1` ବ୍ୟବହୃତ ହେବ। ଏହା କେବଳ ଅଣ-AEAD ଡାଟା ସାଇଫର୍ ଏବଂ `tls_auth` ରେ ପ୍ରଯୁଜ୍ୟ।
+
+### mss_fix
+
+TCP MSS କ୍ଲାମ୍ପ୍ କରିବା ପାଇଁ ବ୍ୟବହୃତ ସର୍ବାଧିକ ଏନକ୍ୟାପସୁଲେଟେଡ୍ ପ୍ୟାକେଟ୍ ଆକାର। ଅପଷ୍ଟ୍ରିମ୍ ଡିଫଲ୍ଟ ଗଣନା ଡିଫଲ୍ଟ MTU ସହିତ `1492` ବ୍ୟବହାର କରେ।
+
+### mss_fix_disabled
+
+ଡିଫଲ୍ଟ କ୍ଲାମ୍ପ୍ ସମେତ MSS କ୍ଲାମ୍ପିଂ ଅକ୍ଷମ କରନ୍ତୁ।
+
+### mss_fix_mode
+
+ଏକ ସ୍ପଷ୍ଟ `mss_fix` ପାଇଁ ଗଣନା ମୋଡ୍, `mtu` କିମ୍ବା `fixed` ମଧ୍ୟରୁ ଗୋଟିଏ। `mss_fix` ଆବଶ୍ୟକ।
+
+### replay_window
+
+UDP ଡାଟା-ଚ୍ୟାନେଲ୍ ରିପ୍ଲେ ୱିଣ୍ଡୋ ଆକାର। ଡିଫଲ୍ଟ ଭାବରେ `64` ବ୍ୟବହୃତ ହୁଏ।
+
+### replay_window_time
+
+UDP ରିପ୍ଲେ ୱିଣ୍ଡୋ ଅବଧି। ଡିଫଲ୍ଟ ଭାବରେ `15s` ବ୍ୟବହୃତ ହୁଏ। ମୂଲ୍ୟ ପୂର୍ଣ୍ଣ ସେକେଣ୍ଡ ବ୍ୟବହାର କରିବା ଆବଶ୍ୟକ।
+
+### push
+
+କ୍ଲାଏଣ୍ଟଗୁଡ଼ିକୁ ପୁସ୍ ହେଉଥିବା ବିକଳ୍ପ।
+
+### push.routes
+
+କ୍ଲାଏଣ୍ଟଗୁଡ଼ିକୁ ପୁସ୍ କରିବାକୁ ଥିବା ରୁଟ୍।
+
+IPv4 ଏବଂ IPv6 ପ୍ରିଫିକ୍ସ ମିଶ୍ରିତ ହୋଇପାରେ।
+
+### push.dns
+
+କ୍ଲାଏଣ୍ଟଗୁଡ଼ିକୁ ପୁସ୍ କରିବାକୁ ଥିବା DNS ସର୍ଭର ଠିକଣା।
+
+ପୁରୁଣା `dhcp-option DNS`/`DNS6` ବ୍ୟବହାର କରେ। ଏକ ପୁସ୍ ହୋଇଥିବା ଆଧୁନିକ DNS ସର୍ଭର ଗ୍ରୁପ୍ ସୁସଙ୍ଗତ କ୍ଲାଏଣ୍ଟଗୁଡ଼ିକରେ ଏହି ଠିକଣାଗୁଡ଼ିକୁ ଓଭରରାଇଡ୍ କରେ।
+
+### push.dns_servers
+
+ପୁସ୍ କରିବାକୁ ଥିବା ଆଧୁନିକ OpenVPN DNS ସର୍ଭର ଗ୍ରୁପ୍। ପ୍ରତ୍ୟେକ ଏଣ୍ଟ୍ରିରେ `priority`, `addresses`, ବୈକଳ୍ପିକ `resolve_domains`, `dnssec`, `transport` ଏବଂ `sni` ଥାଏ।
+
+ଠିକଣାଗୁଡ଼ିକ ଏକ IP ଠିକଣା କିମ୍ବା `IP:port` ଗ୍ରହଣ କରେ (IPv6 ପୋର୍ଟ `[IPv6]:port` ବ୍ୟବହାର କରେ)। `transport` ହେଉଛି `plain`, `dot`, କିମ୍ବା `doh` ମଧ୍ୟରୁ ଗୋଟିଏ; `dnssec` ହେଉଛି `yes`, `optional`, କିମ୍ବା `no` ମଧ୍ୟରୁ ଗୋଟିଏ। OpenVPN କ୍ଲାଏଣ୍ଟଗୁଡ଼ିକ କେବଳ ସର୍ବନିମ୍ନ ପ୍ରାଥମିକତା ସଂଖ୍ୟା ଥିବା ଗ୍ରୁପ୍ ପ୍ରୟୋଗ କରନ୍ତି।
+
+### push.search_domains
+
+ପୁସ୍ କରିବାକୁ ଥିବା ଆଧୁନିକ OpenVPN ସର୍ଚ୍ଚ ଡୋମେନ୍।
+
+### push.dhcp_options
+
+`dhcp-option` ପ୍ରିଫିକ୍ସ ବିନା ପୁସ୍ କରିବାକୁ ଥିବା ଅତିରିକ୍ତ ପୁରୁଣା `dhcp-option` ମୂଲ୍ୟ।
+
+### push.redirect_gateway
+
+କ୍ଲାଏଣ୍ଟଗୁଡ଼ିକୁ `redirect-gateway` ପୁସ୍ କରନ୍ତୁ, ଯାହା `push.redirect_gateway_flags` ଅନୁଯାୟୀ VPN ଦେଇ କ୍ଲାଏଣ୍ଟ ଟ୍ରାଫିକ୍ ରୁଟ୍ କରେ।
+
+`push.redirect_gateway_flags` ଖାଲି ଥିଲେ, ଡିଫଲ୍ଟ ଭାବରେ `def1` ବ୍ୟବହୃତ ହୁଏ।
+
+### push.redirect_gateway_flags
+
+କ୍ଲାଏଣ୍ଟଗୁଡ଼ିକୁ ପୁସ୍ କରିବାକୁ ଥିବା OpenVPN `redirect-gateway` ଫ୍ଲାଗ୍।
+
+କେବଳ `push.redirect_gateway` ସକ୍ଷମ ଥିଲେ ଉପଲବ୍ଧ।
+
+ଡିଫଲ୍ଟ ଭାବରେ `def1` ବ୍ୟବହୃତ ହୁଏ।
+
+### push.block_outside_dns
+
+କ୍ଲାଏଣ୍ଟଗୁଡ଼ିକୁ `block-outside-dns` ପୁସ୍ କରନ୍ତୁ, ଯାହା Windows କ୍ଲାଏଣ୍ଟରେ VPN ବାହାରେ DNS କ୍ୱେରୀ ଅବରୋଧ କରେ।
+
+### push.ping_interval
+
+କ୍ଲାଏଣ୍ଟଗୁଡ଼ିକୁ ପୁସ୍ ହେଉଥିବା OpenVPN `ping` ଅନ୍ତରାଳ।
+
+କୌଣସି ପ୍ୟାକେଟ୍ ନପଠାଇ ଅନ୍ତରାଳ ଅତିକ୍ରମ କରିବା ପରେ, କ୍ଲାଏଣ୍ଟ ସର୍ଭରକୁ ଏକ ଡାଟା-ଚ୍ୟାନେଲ୍ ପିଙ୍ଗ୍ ପଠାଏ।
+
+ମୂଲ୍ୟ ପୂର୍ଣ୍ଣ ସେକେଣ୍ଡ ବ୍ୟବହାର କରିବା ଆବଶ୍ୟକ।
+
+ଡିଫଲ୍ଟ ଭାବରେ ଅକ୍ଷମ।
+
+### push.ping_restart
+
+କ୍ଲାଏଣ୍ଟଗୁଡ଼ିକୁ ପୁସ୍ ହେଉଥିବା OpenVPN `ping-restart` ଟାଇମଆଉଟ୍।
+
+କୌଣସି ପ୍ୟାକେଟ୍ ଗ୍ରହଣ ନକରି ଟାଇମଆଉଟ୍ ଅତିକ୍ରମ କରିବା ପରେ, କ୍ଲାଏଣ୍ଟ ସର୍ଭର ସହ ପୁନଃସଂଯୋଗ କରେ।
+
+ମୂଲ୍ୟ ପୂର୍ଣ୍ଣ ସେକେଣ୍ଡ ବ୍ୟବହାର କରିବା ଆବଶ୍ୟକ।
+
+ଡିଫଲ୍ଟ ଭାବରେ ଅକ୍ଷମ।
+
+### ping_interval
+
+କୌଣସି କ୍ଲାଏଣ୍ଟକୁ ପ୍ୟାକେଟ୍ ପଠାଯାଇନଥିଲେ କେତେ ଅନ୍ତରାଳ ପରେ ସର୍ଭର ଏକ ଡାଟା-ଚ୍ୟାନେଲ୍ ପିଙ୍ଗ୍ ପଠାଏ।
+
+ଏହି ମୂଲ୍ୟ ସର୍ଭରରେ ପ୍ରଯୁଜ୍ୟ। କ୍ଲାଏଣ୍ଟ କନଫିଗର୍ କରିବାକୁ `push.ping_interval` ବ୍ୟବହାର କରନ୍ତୁ।
+
+ମୂଲ୍ୟ ପୂର୍ଣ୍ଣ ସେକେଣ୍ଡ ବ୍ୟବହାର କରିବା ଆବଶ୍ୟକ।
+
+ଡିଫଲ୍ଟ ଭାବରେ ଅକ୍ଷମ।
+
+### ping_restart
+
+କୌଣସି ପ୍ୟାକେଟ୍ ଗ୍ରହଣ ନକରି କେତେ ସମୟ ପରେ ସର୍ଭର କ୍ଲାଏଣ୍ଟ ସେସନ୍ ବନ୍ଦ କରେ।
+
+ଏହି ମୂଲ୍ୟ ସର୍ଭରରେ ପ୍ରଯୁଜ୍ୟ। କ୍ଲାଏଣ୍ଟ କନଫିଗର୍ କରିବାକୁ `push.ping_restart` ବ୍ୟବହାର କରନ୍ତୁ।
+
+ମୂଲ୍ୟ ପୂର୍ଣ୍ଣ ସେକେଣ୍ଡ ବ୍ୟବହାର କରିବା ଆବଶ୍ୟକ।
+
+ଡିଫଲ୍ଟ ଭାବରେ ଅକ୍ଷମ।
+
+### renegotiate_interval
+
+OpenVPN TLS ପୁନଃ-ଆଲୋଚନା ଅନ୍ତରାଳ।
+
+ଖାଲି ଥିଲେ, OpenVPN ଡିଫଲ୍ଟ `1h` ବ୍ୟବହୃତ ହୁଏ।
+
+କେବଳ TLS ମୋଡ୍‌ରେ ଉପଲବ୍ଧ।
+
+### renegotiate_disabled
+
+ଡିଫଲ୍ଟ ଅନ୍ତରାଳ ସମେତ ସମୟ-ଆଧାରିତ TLS ପୁନଃ-ଆଲୋଚନା ଅକ୍ଷମ କରନ୍ତୁ।
+
+କେବଳ TLS ମୋଡ୍‌ରେ ଉପଲବ୍ଧ।
+
+### renegotiate_bytes
+
+ଏତେ ବାଇଟ୍ ପରେ ଡାଟା-ଚ୍ୟାନେଲ୍ କି ପୁନଃ-ଆଲୋଚନା କରନ୍ତୁ। `0` ସାଇଫର୍-ନିର୍ଭରଶୀଳ OpenVPN ଡିଫଲ୍ଟ ବ୍ୟବହାର କରେ।
+
+କେବଳ TLS ମୋଡ୍‌ରେ ଉପଲବ୍ଧ।
+
+### renegotiate_packets
+
+ଏତେ ପ୍ୟାକେଟ୍ ପରେ ଡାଟା-ଚ୍ୟାନେଲ୍ କି ପୁନଃ-ଆଲୋଚନା କରନ୍ତୁ। `0` ସାଇଫର୍-ନିର୍ଭରଶୀଳ OpenVPN ଡିଫଲ୍ଟ ବ୍ୟବହାର କରେ।
+
+କେବଳ TLS ମୋଡ୍‌ରେ ଉପଲବ୍ଧ।
+
+### handshake_window
+
+ପ୍ରାରମ୍ଭିକ TLS ହ୍ୟାଣ୍ଡସେକ୍ ଏବଂ ପ୍ରତ୍ୟେକ TLS ପୁନଃ-ଆଲୋଚନା ପାଇଁ ଅନୁମୋଦିତ ସର୍ବାଧିକ ସମୟ।
+
+ଡିଫଲ୍ଟ ଭାବରେ `1m` ବ୍ୟବହୃତ ହୁଏ।
+
+କେବଳ TLS ମୋଡ୍‌ରେ ଉପଲବ୍ଧ।
+
+## UDP NAT ଫିଲ୍ଡଗୁଡ଼ିକ
+
+ଏହି ଫିଲ୍ଡଗୁଡ଼ିକ OpenVPN ଇଣ୍ଟରଫେସ୍ ଦେଇ ଟ୍ରାଫିକ୍ ପାଇଁ UDP ସେସନ୍ କନଫିଗର୍ କରେ।
+
+ବିବରଣୀ ପାଇଁ [UDP NAT ଫିଲ୍ଡଗୁଡ଼ିକ](/configuration/shared/udp-nat/) ଦେଖନ୍ତୁ।

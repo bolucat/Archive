@@ -1,0 +1,69 @@
+---
+title: DNS over HTTP3 (DoH3)
+---
+
+### Štruktúra [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 443,
+        
+        "path": "",
+        "headers": {},
+        
+        "tls": {},
+        
+        // Polia vytáčania
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Rozdiel oproti staršiemu serveru H3">
+
+* Starý server predvolene používa predvolené odchádzajúce spojenie, pokiaľ nie je zadané `detour`; nový používa dialer rovnako ako odchádzajúce spojenie, čo zodpovedá predvolenému použitiu prázdneho priameho (`direct`) odchádzajúceho spojenia.
+* Starý server používa na preklad názvu domény servera polia `address_resolver` a `address_strategy`; nový namiesto nich používa `domain_resolver` a `domain_strategy` v [Poliach vytáčania](/configuration/shared/dial/).
+
+</Callout>
+
+### Polia [#fields]
+
+#### server
+
+**Povinné**
+
+Adresa servera DNS.
+
+Ak sa použije názov domény, na preklad IP adresy musí byť nastavené aj `domain_resolver`.
+
+#### server_port
+
+Port servera DNS.
+
+Predvolene sa používa `443`.
+
+#### path
+
+Cesta servera DNS.
+
+Predvolene sa používa `/dns-query`.
+
+#### headers
+
+Ďalšie hlavičky odosielané serveru DNS.
+
+#### tls
+
+Konfigurácia TLS, pozrite [TLS](/configuration/shared/tls/#outbound).
+
+### Polia vytáčania [#dial-fields]
+
+Podrobnosti pozrite v [Poliach vytáčania](/configuration/shared/dial/).

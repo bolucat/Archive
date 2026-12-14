@@ -1,0 +1,60 @@
+---
+title: Forrásformátum
+---
+
+<Callout type="info" title="Változások a sing-box 1.14.0 verziójában">
+
+➕ `5`-ös verzió
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.13.0 verziójában">
+
+➕ `4`-es verzió
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.11.0 verziójában">
+
+➕ `3`-as verzió
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.10.0 verziójában">
+
+➕ `2`-es verzió
+
+</Callout>
+
+### Szerkezet [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### Fordítás [#compile]
+
+Használja a `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json` parancsot a forrás bináris szabálykészletté fordításához.
+
+### Mezők [#fields]
+
+#### version
+
+**Kötelező**
+
+A szabálykészlet verziója.
+
+* 1: sing-box 1.8.0: Kezdeti szabálykészlet-verzió.
+* 2: sing-box 1.10.0: A `domain_suffix` szabályok memóriahasználatának optimalizálása bináris szabálykészletekben.
+* 3: sing-box 1.11.0: A `network_type`, `network_is_expensive` és `network_is_constrained` szabályelemek hozzáadása.
+* 4: sing-box 1.13.0: A `network_interface_address` és `default_interface_address` szabályelemek hozzáadása.
+* 5: sing-box 1.14.0: A `package_name_regex` szabályelem hozzáadása.
+
+#### rules
+
+**Kötelező**
+
+[Fejléc nélküli szabályok](/configuration/rule-set/headless-rule/) listája.

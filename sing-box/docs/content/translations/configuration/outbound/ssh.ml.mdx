@@ -1,0 +1,104 @@
+---
+title: SSH
+---
+
+<Callout type="info" title="sing-box 1.14.0-ലെ മാറ്റങ്ങൾ">
+
+- ➕ [cipher](#cipher)
+- ➕ [mac](#mac)
+- ➕ [kex_algorithm](#kex_algorithm)
+
+</Callout>
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "ssh",
+  "tag": "ssh-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 22,
+  "user": "root",
+  "password": "admin",
+  "private_key": "",
+  "private_key_path": "$HOME/.ssh/id_rsa",
+  "private_key_passphrase": "",
+  "host_key": [
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdH..."
+  ],
+  "host_key_algorithms": [],
+  "client_version": "SSH-2.0-OpenSSH_7.4p1",
+  "cipher": [],
+  "mac": [],
+  "kex_algorithm": [],
+
+  ... // ഡയൽ ഫീൽഡുകൾ
+}
+```
+
+### ഫീൽഡുകൾ [#fields]
+
+#### server
+
+**ആവശ്യമാണ്**
+
+സെർവർ വിലാസം.
+
+#### server_port
+
+സെർവർ പോർട്ട്. ശൂന്യമാണെങ്കിൽ 22 ഉപയോഗിക്കും.
+
+#### user
+
+SSH ഉപയോക്താവ്, ശൂന്യമാണെങ്കിൽ root ഉപയോഗിക്കും.
+
+#### password
+
+പാസ്‌വേഡ്.
+
+#### private_key
+
+പ്രൈവറ്റ് കീ.
+
+#### private_key_path
+
+പ്രൈവറ്റ് കീ പാത.
+
+#### private_key_passphrase
+
+പ്രൈവറ്റ് കീ പാസ്ഫ്രെയ്സ്.
+
+#### host_key
+
+ഹോസ്റ്റ് കീ. ശൂന്യമാണെങ്കിൽ ഏതും സ്വീകരിക്കും.
+
+#### host_key_algorithms
+
+ഹോസ്റ്റ് കീ അൽഗോരിതങ്ങൾ.
+
+#### client_version
+
+ക്ലയന്റ് പതിപ്പ്. ശൂന്യമാണെങ്കിൽ റാൻഡം പതിപ്പ് ഉപയോഗിക്കും.
+
+#### cipher
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ" />
+
+അനുവദനീയമായ സൈഫറുകൾ. ശൂന്യമാണെങ്കിൽ ഡിഫോൾട്ട് മൂല്യങ്ങൾ ഉപയോഗിക്കും.
+
+#### mac
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ" />
+
+അനുവദനീയമായ MAC അൽഗോരിതങ്ങൾ. ശൂന്യമാണെങ്കിൽ ഡിഫോൾട്ട് മൂല്യങ്ങൾ ഉപയോഗിക്കും.
+
+#### kex_algorithm
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ" />
+
+അനുവദനീയമായ കീ എക്സ്ചേഞ്ച് അൽഗോരിതങ്ങൾ. ശൂന്യമാണെങ്കിൽ ഡിഫോൾട്ട് മൂല്യങ്ങൾ ഉപയോഗിക്കും.
+
+### ഡയൽ ഫീൽഡുകൾ [#dial-fields]
+
+വിശദാംശങ്ങൾക്ക് [ഡയൽ ഫീൽഡുകൾ](/configuration/shared/dial/) കാണുക.

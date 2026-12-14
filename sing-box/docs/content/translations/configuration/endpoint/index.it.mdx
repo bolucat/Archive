@@ -1,0 +1,36 @@
+---
+title: Endpoint
+---
+
+Un endpoint è un protocollo che gestisce sia le connessioni in entrata sia quelle in uscita.
+
+### Struttura [#structure]
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### Campi [#fields]
+
+| Tipo             | Formato                                 |
+|------------------|-----------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)               |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)               |
+| `openconnect`    | [Client OpenConnect](/configuration/endpoint/openconnect/)    |
+| `openvpn-client` | [Client OpenVPN](/configuration/endpoint/openvpn-client/)     |
+| `openvpn-server` | [Server OpenVPN](/configuration/endpoint/openvpn-server/)     |
+| `ikev2-client`   | [Client IKEv2](/configuration/endpoint/ikev2-client/)         |
+| `ikev2-server`   | [Server IKEv2](/configuration/endpoint/ikev2-server/)         |
+| `masque-client`  | [Client MASQUE](/configuration/endpoint/masque-client/)       |
+| `masque-server`  | [Server MASQUE](/configuration/endpoint/masque-server/)       |
+
+#### tag
+
+Il tag dell’endpoint.

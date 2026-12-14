@@ -1,0 +1,54 @@
+---
+title: SSM API
+---
+
+Služba SSM API je server RESTful API pro správu serverů Shadowsocks.
+
+Viz https://github.com/Shadowsocks-NET/shadowsocks-specs/blob/main/2023-1-shadowsocks-server-management-api-v1.md
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "ssm-api",
+  
+  ... // Pole naslouchání
+  
+  "servers": {},
+  "cache_path": "",
+  "tls": {}
+}
+```
+
+### Pole naslouchání [#listen-fields]
+
+Podrobnosti viz [Pole naslouchání](/configuration/shared/listen/).
+
+### Pole [#fields]
+
+#### servers
+
+**Povinné**
+
+Objekt mapující koncové body HTTP na značky [příchozích spojení Shadowsocks](/configuration/inbound/shadowsocks/).
+
+Vybraná příchozí spojení Shadowsocks musí mít povolenou volbu [managed](/configuration/inbound/shadowsocks/#managed).
+
+Příklad:
+
+```json
+{
+  "servers": {
+    "/": "ss-in"
+  }
+}
+```
+
+#### cache_path
+
+Pokud je nastavena, při ukončování serveru se stav provozu a uživatelů uloží do zadaného souboru JSON,
+aby mohl být při příštím spuštění obnoven.
+
+#### tls
+
+Konfigurace TLS, viz [TLS](/configuration/shared/tls/#inbound).

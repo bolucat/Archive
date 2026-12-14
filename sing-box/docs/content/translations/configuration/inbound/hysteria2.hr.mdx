@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="Promjene u verziji sing-box 1.14.0">
+
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.11.0">
+
+- ⚠️ [masquerade](#masquerade)
+- ⚠️ [ignore_client_bandwidth](#ignore_client_bandwidth)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-in",
+  
+  ... // Polja za osluškivanje
+
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "users": [
+    {
+      "name": "tobyxdd",
+      "password": "goofy_ahh_password"
+    }
+  ],
+  "ignore_client_bandwidth": false,
+  "tls": {},
+
+  ... // Polja za QUIC
+
+  "masquerade": "", // ili {}
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "stun_domain_resolver": "", // ili {}
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  }
+}
+```
+
+<Callout type="warn" title="Razlika u odnosu na službeni Hysteria2">
+
+Službeni program podržava metodu provjere autentičnosti pod nazivom **userpass**,
+koja u osnovi koristi kombinaciju `<username>:<password>` kao stvarnu lozinku,
+dok sing-box ne pruža taj alias.
+Da biste koristili sing-box sa službenim programom, tu kombinaciju trebate upisati kao stvarnu lozinku.
+
+</Callout>
+
+### Polja za osluškivanje [#listen-fields]
+
+Pojedinosti potražite u [Polja za osluškivanje](/configuration/shared/listen/).
+
+### Polja [#fields]
+
+#### up_mbps, down_mbps
+
+Maksimalna propusnost, u Mbps.
+
+Nije ograničeno ako je prazno.
+
+U sukobu s `ignore_client_bandwidth`.
+
+#### obfs.type
+
+Vrsta zamagljivanja (obfuscator) QUIC prometa, jedna od `salamander` `gecko`.
+
+Onemogućeno ako je prazno.
+
+#### obfs.password
+
+Lozinka za zamagljivanje QUIC prometa.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+Minimalna veličina paketa na mreži u bajtovima. Samo za Gecko.
+
+Zadano se koristi `512`.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+Maksimalna veličina paketa na mreži u bajtovima. Samo za Gecko.
+
+Zadano se koristi `1200`.
+
+#### users
+
+Korisnici Hysteria2.
+
+#### users.password
+
+Lozinka za provjeru autentičnosti.
+
+#### ignore_client_bandwidth
+
+*Kada `up_mbps` i `down_mbps` nisu postavljeni*:
+
+Nalaže klijentima korištenje BBR kontrole zagušenja umjesto Hysteria kontrole zagušenja.
+
+*Kada su `up_mbps` i `down_mbps` postavljeni*:
+
+Zabranjuje klijentima korištenje BBR kontrole zagušenja.
+
+#### tls
+
+**Obavezno**
+
+TLS konfiguracija, pogledajte [TLS](/configuration/shared/tls/#inbound).
+
+### Polja za QUIC [#quic-fields]
+
+Pojedinosti potražite u [Polja za QUIC](/configuration/shared/quic/).
+
+#### masquerade
+
+Ponašanje HTTP3 poslužitelja (konfiguracija URL niza) kada provjera autentičnosti ne uspije.
+
+| Shema | Primjer | Opis |
+|---|---|---|
+| `file` | `file:///var/www` | Kao poslužitelj datoteka |
+| `http/https` | `http://127.0.0.1:8080` | Kao obrnuti proxy |
+
+U sukobu s `masquerade.type`.
+
+Ako maskiranje nije konfigurirano, vratit će se stranica 404.
+
+#### masquerade.type
+
+Ponašanje HTTP3 poslužitelja (konfiguracija objekta) kada provjera autentičnosti ne uspije.
+
+| Vrsta | Opis | Polja |
+|---|---|---|
+| `file` | Kao poslužitelj datoteka | `directory` |
+| `proxy` | Kao obrnuti proxy | `url`, `rewrite_host` |
+| `string` | Odgovara fiksnim odgovorom | `status_code`, `headers`, `content` |
+
+U sukobu s `masquerade`.
+
+Ako maskiranje nije konfigurirano, vratit će se stranica 404.
+
+#### masquerade.directory
+
+Korijenski direktorij poslužitelja datoteka.
+
+#### masquerade.url
+
+Ciljni URL obrnutog proxyja.
+
+#### masquerade.rewrite_host
+
+Prepisuje zaglavlje `Host` na ciljni URL.
+
+#### masquerade.status_code
+
+Kôd statusa fiksnog odgovora.
+
+#### masquerade.headers
+
+Zaglavlja fiksnog odgovora.
+
+#### masquerade.content
+
+Sadržaj fiksnog odgovora.
+
+#### bbr_profile
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+Profil algoritma za kontrolu zagušenja BBR, jedan od `conservative` `standard` `aggressive`.
+
+Zadano se koristi `standard`.
+
+#### brutal_debug
+
+Omogućuje zapisivanje informacija za otklanjanje pogrešaka za Hysteria Brutal CC.
+
+#### realm
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+Registrira ovu dolaznu vezu na rendezvous uslugu Hysteria Realm radi omogućivanja probijanja NAT-a.
+
+Za rendezvous uslugu pogledajte [Hysteria Realm](/configuration/service/hysteria-realm/).
+
+#### realm.server_url
+
+**Obavezno**
+
+URL rendezvous usluge Realm.
+
+#### realm.token
+
+Bearer token za realm. Mora se podudarati s jednim od `users[].token` konfiguriranih na realmu.
+
+#### realm.realm_id
+
+**Obavezno**
+
+Identifikator mjesta (slot) na realmu.
+
+1 – 64 znaka, mora odgovarati izrazu `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`.
+
+Odlazne veze moraju koristiti isti `realm_id` za pronalazak ovog poslužitelja.
+
+#### realm.stun_servers
+
+**Obavezno**
+
+Popis STUN poslužitelja (`host` ili `host:port`) koji se koriste za otkrivanje javnih adresa.
+
+#### realm.stun_domain_resolver
+
+Postavlja razrješivač domena za razrješavanje naziva domena STUN poslužitelja.
+
+Ova opcija koristi isti format kao [akcija DNS pravila route](/configuration/dns/rule_action/#route) bez polja `action`.
+
+Izravno postavljanje ove opcije na niz ekvivalentno je postavljanju `server` u tim opcijama.
+
+Ako je prazno, koristi se zadani razrješivač domena.
+
+#### realm.ip_version
+
+Ograničava realm veze (STUN, probijanje rupa i rezultirajuću QUIC putanju) na jednu IP verziju.
+
+`4` ili `6`. Ako je prazno, koriste se obje.
+
+Adresa `listen` mora biti kompatibilna s odabranom verzijom.
+
+#### realm.port_mapping
+
+Održava mapiranje UDP porta na lokalnom mrežnom prolazu putem protokola UPnP ili NAT-PMP.
+
+Poboljšava pouzdanost probijanja rupa iza mrežnih prolaza koji ga podržavaju.
+
+Zahtijeva IPv4: u sukobu s `"ip_version": 6`.
+
+#### realm.port_mapping.enabled
+
+Omogućuje mapiranje porta.
+
+#### realm.port_mapping.timeout
+
+Vremensko ograničenje za otkrivanje mrežnog prolaza i operacije mapiranja.
+
+Zadano se koristi `10s`.
+
+#### realm.port_mapping.lifetime
+
+Trajanje zakupa mapiranja.
+
+Zadano se koristi `10m`.
+
+#### realm.http_client
+
+HTTP klijent koji se koristi za komunikaciju s realmom.
+
+Pojedinosti potražite u [HTTP klijent](/configuration/shared/http-client/).

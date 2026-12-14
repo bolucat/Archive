@@ -1,0 +1,98 @@
+---
+title: OpenConnect
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+### Štruktúra [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "tag": "",
+
+        "endpoint": "oc-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Polia [#fields]
+
+#### endpoint
+
+**Povinné**
+
+Značka [koncového bodu OpenConnect](/configuration/endpoint/openconnect/).
+
+Dopyty DNS sa odosielajú cez koncový bod OpenConnect na prekladače poskytnuté serverom VPN.
+
+#### accept_default_resolvers
+
+Prijme všeobecné prekladače poskytnuté serverom VPN pre dopyty, ktoré sa nezhodujú so žiadnym pravidlom.
+
+Keď je zapnuté, všeobecné prekladače sa použijú ako predvolené iba vtedy, ak server vyžaduje všetku prevádzku DNS cez tunel alebo ak neposkytuje pravidlá ani prípony split-DNS. V opačnom prípade nezhodujúce sa dopyty vrátia `NXDOMAIN`.
+
+#### accept_search_domain
+
+Keď je zapnuté a k dispozícii sú poskytnuté vyhľadávacie domény, jednoslovné dopyty (napr. `intranet`) sa postupne opakujú s každou vyhľadávacou doménou, kým sa niektorý nepreloží.
+
+Ak každé rozšírenie vyhľadávacou doménou vráti `NXDOMAIN`, pôvodný nekvalifikovaný názov sa riadi bežným správaním predvoleného prekladača.
+
+### Príklady [#examples]
+
+<Tabs items={["Iba Split DNS", "Prijať poskytnuté predvolené prekladače"]}>
+<Tab value="Iba Split DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openconnect",
+        "tag": "oc",
+        "endpoint": "oc-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "oc",
+        "action": "route",
+        "server": "oc"
+      }
+    ],
+    "final": "local"
+  }
+}
+```
+
+</Tab>
+<Tab value="Prijať poskytnuté predvolené prekladače">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "endpoint": "oc-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

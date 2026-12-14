@@ -1,0 +1,841 @@
+---
+title: DNS-regel
+---
+
+<Callout type="info" title="Wijzigingen in sing-box 1.15.0">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.14.0">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [preferred_by](#preferred_by)
+- ➕ [match_response](#match_response)
+- ⏳ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [response_rcode](#response_rcode)
+- ➕ [response_answer](#response_answer)
+- ➕ [response_ns](#response_ns)
+- ➕ [response_extra](#response_extra)
+- ➕ [package_name_regex](#package_name_regex)
+- ➕ [query_client_subnet](#query_client_subnet)
+- ➕ [query_dnssec](#query_dnssec)
+- ⚠️ [ip_version](#ip_version)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.13.0">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.12.0">
+
+- ➕ [ip_accept_any](#ip_accept_any)
+- ⏳ [outbound](#outbound)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.11.0">
+
+- ➕ [action](#action)
+- ⚠️ [server](#server)
+- ⚠️ [disable_cache](#disable_cache)
+- ⚠️ [rewrite_ttl](#rewrite_ttl)
+- ⚠️ [client_subnet](#client_subnet)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.10.0">
+
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [rule_set_ip_cidr_accept_empty](#rule_set_ip_cidr_accept_empty)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.9.0">
+
+- ➕ [geoip](#geoip)
+- ➕ [ip_cidr](#ip_cidr)
+- ➕ [ip_is_private](#ip_is_private)
+- ➕ [client_subnet](#client_subnet)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### Structuur [#structure]
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "query_type": [
+          "A",
+          "HTTPS",
+          32768
+        ],
+        "query_client_subnet": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "query_dnssec": false,
+        "network": "tcp",
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "preferred_by": [
+          "local",
+          "ts-dns"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        "rule_set_ip_cidr_match_source": false,
+        "match_response": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "ip_accept_any": false,
+        "response_rcode": "",
+        "response_answer": [],
+        "response_ns": [],
+        "response_extra": [],
+        "invert": false,
+        "outbound": [
+          "direct"
+        ],
+        "action": "route",
+        "server": "local",
+
+        // Verouderd
+
+        "rule_set_ip_cidr_accept_empty": false,
+        "rule_set_ipcidr_match_source": false,
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ]
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "action": "route",
+        "server": "local"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+Je kunt de haken [] van de JSON-array weglaten als de inhoud uit één item bestaat
+
+</Callout>
+
+### Standaardvelden [#default-fields]
+
+<Callout type="info">
+
+De standaardregel gebruikt de volgende vergelijkingslogica:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `ip_cidr` || `ip_is_private` || `ip_accept_any`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`overige velden`
+
+Wanneer een regelset slechts één standaardregel zonder `invert` bevat, worden de velden daarvan volgens bovenstaande logica beschouwd als samengevoegd met de buitenste regel; anders wordt de regelset vergeleken als een `overig veld`. Verschillende regelsets behouden altijd OR-semantiek.
+
+</Callout>
+
+#### inbound
+
+Tags van [Inbound](/configuration/inbound/).
+
+#### ip_version
+
+<Callout type="info" title="Wijzigingen in sing-box 1.14.0">
+
+Dit veld is nu ook van toepassing wanneer een DNS-regel wordt vergeleken tijdens een interne
+domeinomzetting die niet op een specifieke DNS-server is gericht, zoals een
+routeregelactie [`resolve`](/configuration/route/rule_action/#resolve) zonder ingestelde
+`server`. Zie
+[Migratie](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Het instellen van dit veld maakt de DNS-regel binnen dezelfde DNS-configuratie incompatibel
+met verouderde velden voor adresfilters in DNS-regels, de verouderde optie
+`strategy` van DNS-regelacties en het verouderde DNS-regelitem
+`rule_set_ip_cidr_accept_empty`. Gebruik voor het combineren met
+adresfiltering de actie [`evaluate`](/configuration/dns/rule_action/#evaluate)
+en [`match_response`](#match_response).
+
+</Callout>
+
+4 (A-DNS-aanvraag) of 6 (AAAA-DNS-aanvraag).
+
+Niet beperkt indien leeg.
+
+#### query_type
+
+<Callout type="info" title="Wijzigingen in sing-box 1.14.0">
+
+Dit veld is nu ook van toepassing wanneer een DNS-regel wordt vergeleken tijdens een interne
+domeinomzetting die niet op een specifieke DNS-server is gericht, zoals een
+routeregelactie [`resolve`](/configuration/route/rule_action/#resolve) zonder ingestelde
+`server`. Zie
+[Migratie](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Het instellen van dit veld maakt de DNS-regel binnen dezelfde DNS-configuratie incompatibel
+met verouderde velden voor adresfilters in DNS-regels, de verouderde optie
+`strategy` van DNS-regelacties en het verouderde DNS-regelitem
+`rule_set_ip_cidr_accept_empty`. Gebruik voor het combineren met
+adresfiltering de actie [`evaluate`](/configuration/dns/rule_action/#evaluate)
+en [`match_response`](#match_response).
+
+</Callout>
+
+DNS-aanvraagtype. Waarden kunnen gehele getallen of typenaamstrings zijn.
+
+#### query_client_subnet
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Komt overeen met het extra OPT-record `edns0-subnet` (EDNS Client Subnet) in de aanvraag.
+
+Een opgegeven voorvoegsel komt overeen wanneer het niet specifieker is dan het ontvangen clientsubnet en het adres ervan bevat.
+
+Als de waarde een IP-adres is in plaats van een voorvoegsel, wordt automatisch `/32` of `/128` toegevoegd.
+
+#### query_dnssec
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Komt overeen met aanvragen waarbij het bit DNSSEC OK (`DO`) is ingesteld.
+
+#### network
+
+`tcp` of `udp`.
+
+#### auth_user
+
+Gebruikersnaam, zie elke inbound voor details.
+
+#### protocol
+
+Gesnifft protocol, zie [Protocolsniffing](/configuration/route/sniff/) voor details.
+
+#### domain
+
+Komt overeen met het volledige domein.
+
+#### domain_suffix
+
+Komt overeen met het domeinachtervoegsel.
+
+#### domain_keyword
+
+Komt overeen met het domein via een trefwoord.
+
+#### domain_regex
+
+Komt overeen met het domein via een reguliere expressie.
+
+#### geosite
+
+<Callout type="error" title="Verouderd in sing-box 1.8.0">
+
+Geosite is verouderd en wordt verwijderd in sing-box 1.12.0, zie [Migratie](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+Komt overeen met geosite.
+
+#### source_geoip
+
+<Callout type="error" title="Verouderd in sing-box 1.8.0">
+
+GeoIP is verouderd en wordt verwijderd in sing-box 1.12.0, zie [Migratie](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Komt overeen met bron-GeoIP.
+
+#### source_ip_cidr
+
+Komt overeen met bron-IP-CIDR.
+
+#### source_ip_is_private
+
+Komt overeen met niet-openbaar bron-IP.
+
+#### source_port
+
+Komt overeen met bronpoort.
+
+#### source_port_range
+
+Komt overeen met bronpoortbereik.
+
+#### port
+
+Komt overeen met poort.
+
+#### port_range
+
+Komt overeen met poortbereik.
+
+#### process_name
+
+<Callout type="info">
+
+Alleen ondersteund op Linux, Windows en macOS.
+
+</Callout>
+
+Komt overeen met procesnaam.
+
+#### process_path
+
+<Callout type="info">
+
+Alleen ondersteund op Linux, Windows en macOS.
+
+</Callout>
+
+Komt overeen met procespad.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Alleen ondersteund op Linux, Windows en macOS.
+
+</Callout>
+
+Komt overeen met procespad via een reguliere expressie.
+
+#### package_name
+
+Komt overeen met Android-pakketnaam.
+
+#### package_name_regex
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Komt overeen met Android-pakketnaam via een reguliere expressie.
+
+#### user
+
+<Callout type="info">
+
+Alleen ondersteund op Linux.
+
+</Callout>
+
+Komt overeen met gebruikersnaam.
+
+#### user_id
+
+<Callout type="info">
+
+Alleen ondersteund op Linux.
+
+</Callout>
+
+Komt overeen met gebruikers-ID.
+
+#### clash_mode
+
+Komt overeen met Clash-modus.
+
+#### network_type
+
+<Callout type="info">
+
+Alleen ondersteund in grafische clients op Android en Apple-platforms.
+
+</Callout>
+
+Komt overeen met netwerktype.
+
+Beschikbare waarden: `wifi`, `cellular`, `ethernet` en `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Alleen ondersteund in grafische clients op Android en Apple-platforms.
+
+</Callout>
+
+Komt overeen als het netwerk wordt beschouwd als een verbinding met datalimiet (op Android) of als kostbaar,
+zoals mobiel netwerk of een persoonlijke hotspot (op Apple-platforms).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Alleen ondersteund in grafische clients op Apple-platforms.
+
+</Callout>
+
+Komt overeen als het netwerk zich in de databesparingsmodus bevindt.
+
+#### interface_address
+
+<Callout type="info">
+
+Alleen ondersteund op Linux, Windows en macOS.
+
+</Callout>
+
+Komt overeen met interfaceadres.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Alleen ondersteund in grafische clients op Android en Apple-platforms.
+
+</Callout>
+
+Komt overeen met het adres van de netwerkinterface (dezelfde waarden als `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Alleen ondersteund op Linux, Windows en macOS.
+
+</Callout>
+
+Komt overeen met het adres van de standaardinterface.
+
+#### source_mac_address
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+<Callout type="info">
+
+Alleen ondersteund op Linux, macOS of in grafische clients op Android en macOS. Zie [Buurresolutie](/configuration/shared/neighbor/) voor de instelling.
+
+</Callout>
+
+Komt overeen met het MAC-adres van het bronapparaat.
+
+#### source_hostname
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+<Callout type="info">
+
+Alleen ondersteund op Linux, macOS of in grafische clients op Android en macOS. Zie [Buurresolutie](/configuration/shared/neighbor/) voor de instelling.
+
+</Callout>
+
+Komt overeen met de hostnaam van het bronapparaat uit DHCP-leases.
+
+#### preferred_by
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Komt overeen met de voorkeursdomeinen van opgegeven DNS-servers.
+
+| Type          | Overeenkomst                                                                      |
+|---------------|-----------------------------------------------------------------------------------|
+| `hosts`       | Komt overeen met vooraf gedefinieerde items en items in hosts-bestanden           |
+| `local`       | Komt overeen met hosts-items, via buren opgeloste hosts en lokale mDNS-domeinen   |
+| `mdns`        | Komt overeen met lokale mDNS-domeinen (`*.local.` en IPv4/IPv6 link-local reverse-zones) |
+| `tailscale`   | Komt overeen met MagicDNS-hosts en DNS-routeachtervoegsels                        |
+| `openvpn`     | Komt overeen met split-DNS- en zoekdomeinen die door de VPN-server zijn gepusht   |
+| `openconnect` | Komt overeen met split-DNS- en zoekdomeinen die door de VPN-server zijn gepusht   |
+| `ikev2`       | Komt overeen met split-DNS-domeinen die door de VPN-server zijn gepusht           |
+| `resolved`    | Komt overeen met split-DNS- en zoekdomeinen uit systemd-resolved-koppelingen      |
+
+#### dns_server_address
+
+<Callout type="info" title="Sinds sing-box 1.15.0" />
+
+Komt overeen met de serveradressen van opgegeven DNS-servers.
+
+| Type          | Overeenkomst                                                 |
+|---------------|--------------------------------------------------------------|
+| `local`       | Komt overeen met systeem-DNS-servers                         |
+| `dhcp`        | Komt overeen met DNS-servers uit DHCP                        |
+| `resolved`    | Komt overeen met DNS-servers uit systemd-resolved-koppelingen |
+| `tailscale`   | Komt overeen met DNS-resolvers van het tailnet               |
+| `openvpn`     | Komt overeen met DNS-servers die door de VPN-server zijn gepusht |
+| `openconnect` | Komt overeen met DNS-servers die door de VPN-server zijn gepusht |
+| `ikev2`       | Komt overeen met DNS-servers die door de VPN-server zijn gepusht |
+
+#### dns_search_domain
+
+<Callout type="info" title="Sinds sing-box 1.15.0" />
+
+Komt overeen met de zoekdomeinen van opgegeven DNS-servers.
+
+| Type          | Overeenkomst                                                    |
+|---------------|-----------------------------------------------------------------|
+| `local`       | Komt overeen met systeemzoekdomeinen                            |
+| `dhcp`        | Komt overeen met zoekdomeinen uit DHCP                          |
+| `resolved`    | Komt overeen met zoekdomeinen uit systemd-resolved-koppelingen  |
+| `tailscale`   | Komt overeen met zoekdomeinen van het tailnet                   |
+| `openvpn`     | Komt overeen met zoekdomeinen die door de VPN-server zijn gepusht |
+| `openconnect` | Komt overeen met zoekdomeinen die door de VPN-server zijn gepusht |
+| `ikev2`       | Komt overeen met split-DNS-domeinen die door de VPN-server zijn gepusht |
+
+#### wifi_ssid
+
+<Callout type="info">
+
+Alleen ondersteund in grafische clients op Android en Apple-platforms, of op Linux.
+
+</Callout>
+
+Komt overeen met wifi-SSID.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+Alleen ondersteund in grafische clients op Android en Apple-platforms, of op Linux.
+
+</Callout>
+
+Komt overeen met wifi-BSSID.
+
+#### rule_set
+
+Komt overeen met [regelset](/configuration/route/#rule_set).
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="Verouderd in sing-box 1.10.0">
+
+`rule_set_ipcidr_match_source` is hernoemd naar `rule_set_ip_cidr_match_source` en wordt verwijderd in sing-box 1.11.0.
+
+</Callout>
+
+Laat `ip_cidr`-regelitems in regelsets overeenkomen met het bron-IP.
+
+#### rule_set_ip_cidr_match_source
+
+Laat `ip_cidr`-regelitems in regelsets overeenkomen met het bron-IP.
+
+#### match_response
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Schakelt matching op basis van antwoorden in. Indien ingeschakeld vergelijkt deze regel tegen het geëvalueerde antwoord
+(ingesteld door een voorafgaande [`evaluate`](/configuration/dns/rule_action/#evaluate)-actie)
+in plaats van alleen tegen de oorspronkelijke aanvraag.
+
+`true` of de `tag` van een `evaluate`-actie: `true` vergelijkt tegen het antwoord van de laatste
+`evaluate`-actie zonder `tag`; een tag vergelijkt tegen het antwoord van de `evaluate`-actie met die tag.
+
+Het geëvalueerde antwoord kan ook direct worden geretourneerd door een latere [`respond`](/configuration/dns/rule_action/#respond)-actie;
+in een regel met een `match_response`-tag retourneert `respond` het getagde antwoord.
+
+Vereist voor velden voor antwoordmatching (`response_rcode`, `response_answer`, `response_ns`, `response_extra`).
+Ook vereist voor `ip_cidr`, `ip_is_private` en `ip_accept_any` bij gebruik met `evaluate` of velden voor antwoordmatching.
+
+#### ip_accept_any
+
+Komt overeen wanneer het antwoord op de DNS-aanvraag minstens één adres bevat.
+
+#### invert
+
+Keert het vergelijkingsresultaat om.
+
+#### outbound
+
+<Callout type="error" title="Verouderd in sing-box 1.12.0">
+
+Regelitems met `outbound` zijn verouderd en worden verwijderd in sing-box 1.14.0, zie [Migratie](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver). 
+
+</Callout>
+
+Komt overeen met outbound.
+
+`any` kan als waarde worden gebruikt om met elke outbound overeen te komen.
+
+#### action
+
+**Vereist**
+
+Zie [DNS-regelacties](/configuration/dns/rule_action/) voor details.
+
+#### server
+
+<Callout type="error" title="Verouderd in sing-box 1.11.0">
+
+Verplaatst naar [DNS-regelactie](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### disable_cache
+
+<Callout type="error" title="Verouderd in sing-box 1.11.0">
+
+Verplaatst naar [DNS-regelactie](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### rewrite_ttl
+
+<Callout type="error" title="Verouderd in sing-box 1.11.0">
+
+Verplaatst naar [DNS-regelactie](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+#### client_subnet
+
+<Callout type="error" title="Verouderd in sing-box 1.11.0">
+
+Verplaatst naar [DNS-regelactie](/configuration/dns/rule_action/#route).
+
+</Callout>
+
+### Verouderde velden voor adresfilters [#legacy-address-filter-fields]
+
+<Callout type="error" title="Verouderd in sing-box 1.14.0">
+
+Verouderde velden voor adresfilters zijn verouderd en worden verwijderd in sing-box 1.16.0,
+zie [Migratie](/migration/#migrate-address-filter-fields-to-response-matching).
+
+</Callout>
+
+Alleen van kracht voor adresverzoeken (A/AAAA/HTTPS). Wanneer de aanvraagresultaten niet overeenkomen met de adresfilteritems, wordt de huidige regel overgeslagen.
+
+<Callout type="info">
+
+`ip_cidr`-items in opgenomen regelsets werken ook als adresfilterveld.
+
+</Callout>
+
+<Callout type="info">
+
+Schakel `experimental.cache_file.store_rdrc` in om resultaten te cachen.
+
+</Callout>
+
+#### geoip
+
+<Callout type="error" title="Verwijderd in sing-box 1.12.0">
+
+GeoIP is verouderd in sing-box 1.8.0 en verwijderd in sing-box 1.12.0, zie [Migratie](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Komt overeen met GeoIP in het aanvraagantwoord.
+
+#### ip_cidr
+
+Komt overeen met IP-CIDR in het aanvraagantwoord.
+
+Verouderd als verouderd veld voor adresfilters. Gebruik in plaats daarvan met `match_response`,
+zie [Migratie](/migration/#migrate-address-filter-fields-to-response-matching).
+
+#### ip_is_private
+
+Komt overeen met een privé-IP in het aanvraagantwoord.
+
+Verouderd als verouderd veld voor adresfilters. Gebruik in plaats daarvan met `match_response`,
+zie [Migratie](/migration/#migrate-address-filter-fields-to-response-matching).
+
+#### rule_set_ip_cidr_accept_empty
+
+<Callout type="error" title="Verouderd in sing-box 1.14.0">
+
+`rule_set_ip_cidr_accept_empty` is verouderd en wordt verwijderd in sing-box 1.16.0,
+zie [Migratie](/migration/#migrate-address-filter-fields-to-response-matching).
+
+</Callout>
+
+Laat `ip_cidr`-regels in regelsets een leeg aanvraagantwoord accepteren.
+
+### Velden voor antwoordmatching [#response-match-fields]
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Vergelijkingsvelden voor het geëvalueerde antwoord. Vereisen dat `match_response` is ingesteld op `true`
+en dat een voorafgaande regel met de actie [`evaluate`](/configuration/dns/rule_action/#evaluate) het antwoord vult.
+
+Dat geëvalueerde antwoord kan ook direct worden geretourneerd door een latere [`respond`](/configuration/dns/rule_action/#respond)-actie.
+
+#### response_rcode
+
+Komt overeen met de DNS-antwoordcode.
+
+Geaccepteerde waarden zijn gelijk aan die in [rcode van de actie predefined](/configuration/dns/rule_action/#rcode).
+
+#### response_answer
+
+Komt overeen met DNS-antwoordrecords.
+
+De recordindeling is gelijk aan die in [answer van de actie predefined](/configuration/dns/rule_action/#answer).
+
+#### response_ns
+
+Komt overeen met DNS-nameserverrecords.
+
+De recordindeling is gelijk aan die in [ns van de actie predefined](/configuration/dns/rule_action/#ns).
+
+#### response_extra
+
+Komt overeen met extra DNS-records.
+
+De recordindeling is gelijk aan die in [extra van de actie predefined](/configuration/dns/rule_action/#extra).
+
+### Logische velden [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+`and` of `or`
+
+#### rules
+
+Opgenomen regels.

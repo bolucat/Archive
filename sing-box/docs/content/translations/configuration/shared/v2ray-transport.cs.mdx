@@ -1,0 +1,245 @@
+---
+title: Přenos V2Ray
+---
+
+V2Ray Transport je sada soukromých protokolů vymyšlených v2ray, která znečistila názvy jiných protokolů, například
+`trojan-grpc` v clash.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": ""
+}
+```
+
+Dostupné transporty:
+
+* HTTP
+* WebSocket
+* QUIC
+* gRPC
+* HTTPUpgrade
+
+<Callout type="warn" title="Rozdíly oproti v2ray-core">
+
+* Žádný transport TCP, prostý HTTP je sloučen s transportem HTTP.
+* Žádný transport mKCP.
+* Žádný transport DomainSocket.
+
+</Callout>
+
+<Callout type="info">
+
+Pokud obsah obsahuje jen jednu položku, můžete vynechat závorky pole JSON []
+
+</Callout>
+
+### HTTP
+
+```json
+{
+  "type": "http",
+  "host": [],
+  "path": "",
+  "method": "",
+  "headers": {},
+  "idle_timeout": "15s",
+  "ping_timeout": "15s"
+}
+```
+
+<Callout type="warn" title="Rozdíly oproti v2ray-core">
+
+TLS není vynucováno. Pokud TLS není nakonfigurováno, použije se prostý HTTP 1.1.
+
+</Callout>
+
+#### host
+
+Seznam domén hostitele.
+
+Klient vybírá náhodně a server ověřuje, pokud seznam není prázdný.
+
+#### path
+
+<Callout type="warn">
+
+Dokumentace V2Ray uvádí, že cesta mezi serverem a klientem musí být shodná,
+ale skutečný kód klientovi umožňuje přidat k cestě libovolnou příponu.
+sing-box se chová stejně jako V2Ray, ale mějte na paměti, že toto chování neexistuje v transportech `WebSocket` a `HTTPUpgrade`.
+
+</Callout>
+
+Cesta požadavku HTTP.
+
+Server ji ověřuje.
+
+#### method
+
+Metoda požadavku HTTP.
+
+Server ověřuje, pokud není prázdné.
+
+#### headers
+
+Dodatečné hlavičky požadavku HTTP.
+
+Pokud nejsou prázdné, server je zapíše do odpovědi.
+
+#### idle_timeout
+
+Na serveru HTTP2:
+
+Určuje dobu, po které mají být nečinní klienti uzavřeni rámcem GOAWAY. Rámce PING se nepovažují za aktivitu.
+
+V klientovi HTTP2:
+
+Určuje dobu, po které se provede kontrola stavu pomocí rámce ping, pokud ve spojení nebyly přijaty
+žádné rámce. Upozorňujeme, že odpověď na ping se považuje za přijatý rámec, takže pokud ve spojení není žádný jiný
+provoz, kontrola stavu se provede v každém intervalu. Pokud je hodnota nula, kontrola stavu se
+neprovádí.
+
+Ve výchozím stavu se používá nula.
+
+#### ping_timeout
+
+V klientovi HTTP2:
+
+Určuje časový limit po odeslání rámce PING, během kterého musí být přijata odpověď.
+Pokud odpověď na rámec PING není přijata v zadaném časovém limitu, spojení se uzavře.
+Výchozí časový limit je 15 sekund.
+
+### WebSocket
+
+```json
+{
+  "type": "ws",
+  "path": "",
+  "headers": {},
+  "max_early_data": 0,
+  "early_data_header_name": ""
+}
+```
+
+#### path
+
+Cesta požadavku HTTP.
+
+Server ji ověřuje.
+
+#### headers
+
+Dodatečné hlavičky požadavku HTTP.
+
+Pokud nejsou prázdné, server je zapíše do odpovědi.
+
+#### max_early_data
+
+Povolená velikost dat v požadavku. Povoleno, pokud není nula.
+
+#### early_data_header_name
+
+Ve výchozím stavu se early data posílají v cestě místo v hlavičce.
+
+Pro kompatibilitu s Xray-core nastavte tuto hodnotu na `Sec-WebSocket-Protocol`.
+
+Musí odpovídat serveru.
+
+### QUIC
+
+```json
+{
+  "type": "quic"
+}
+```
+
+<Callout type="warn" title="Rozdíly oproti v2ray-core">
+
+Bez podpory dodatečného šifrování:
+jde v podstatě o dvojité šifrování. Navíc zde Xray-core není kompatibilní s v2ray-core.
+
+</Callout>
+
+### gRPC
+
+<Callout type="info">
+
+Standardní gRPC má dobrou kompatibilitu, ale slabý výkon a ve výchozím stavu není zahrnuto, viz [Instalace](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+```json
+{
+  "type": "grpc",
+  "service_name": "TunService",
+  "idle_timeout": "15s",
+  "ping_timeout": "15s",
+  "permit_without_stream": false
+}
+```
+
+#### service_name
+
+Název služby gRPC.
+
+#### idle_timeout
+
+Ve standardním serveru/klientovi gRPC:
+
+Pokud transport po tuto dobu nezaznamená žádnou aktivitu,
+pošle klientovi ping, aby ověřil, zda je spojení stále aktivní.
+
+Ve výchozím serveru/klientovi gRPC:
+
+Chová se stejně jako odpovídající nastavení v transportu HTTP.
+
+#### ping_timeout
+
+Ve standardním serveru/klientovi gRPC:
+
+Časový limit, po který klient po provedení kontroly keepalive čeká na aktivitu.
+Pokud není zjištěna žádná aktivita, spojení se uzavře.
+
+Ve výchozím serveru/klientovi gRPC:
+
+Chová se stejně jako odpovídající nastavení v transportu HTTP.
+
+#### permit_without_stream
+
+Ve standardním klientovi gRPC:
+
+Pokud je povoleno, transport klienta posílá pingy keepalive i bez aktivních spojení.
+Pokud je zakázáno a neexistují žádná aktivní spojení, `idle_timeout` a `ping_timeout` se ignorují a žádné pingy keepalive
+se neposílají.
+
+Ve výchozím stavu zakázáno.
+
+### HTTPUpgrade
+
+```json
+{
+  "type": "httpupgrade",
+  "host": "",
+  "path": "",
+  "headers": {}
+}
+```
+
+#### host
+
+Doména hostitele.
+
+Server ověřuje, pokud není prázdné.
+
+#### path
+
+Cesta požadavku HTTP.
+
+Server ji ověřuje.
+
+#### headers
+
+Dodatečné hlavičky požadavku HTTP.
+
+Pokud nejsou prázdné, server je zapíše do odpovědi.

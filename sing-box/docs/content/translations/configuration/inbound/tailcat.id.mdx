@@ -1,0 +1,100 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-in",
+
+  "private_key": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "name": "",
+      "public_key": ""
+    }
+  ],
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Field Dial
+}
+```
+
+### Field [#fields]
+
+#### private_key
+
+**Wajib**
+
+Kunci privat.
+
+Buat dengan `sing-box generate tailcat-keypair`.
+
+#### pre_shared_key
+
+Kunci pra-berbagi.
+
+#### users
+
+Pengguna Tailcat.
+
+Klien tidak diverifikasi jika kosong.
+
+Untuk menggunakan server DERP dengan verifikasi klien, atur `verify_client_inbound` atau `verify_client_key` di
+[layanan DERP](/configuration/service/derp/#verify_client_inbound), dan klien harus menggunakan
+kunci privat tetap.
+
+#### users.public_key
+
+**Wajib**
+
+Kunci publik klien.
+
+#### derp_map_url
+
+URL dari [peta DERP](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap).
+
+`https://tailcat.dev/derpmap.json` digunakan secara default.
+
+#### derp_region
+
+ID wilayah DERP dalam peta DERP.
+
+Bertentangan dengan `derp_servers`.
+
+#### derp_servers
+
+Server DERP kustom dalam format [DERPNode](https://pkg.go.dev/tailscale.com/tailcfg#DERPNode), dengan
+nama field snake_case.
+
+Bertentangan dengan `derp_map_url` dan `derp_region`.
+
+Mengatur nilai Array menjadi string `__HOST__` setara dengan mengonfigurasi:
+
+```json
+{ "host": __HOST__ }
+```
+
+#### http_client
+
+Klien HTTP yang digunakan untuk mengambil peta DERP.
+
+Lihat [Klien HTTP](/configuration/shared/http-client/) untuk detailnya.
+
+### Field Dial [#dial-fields]
+
+<Callout type="info">
+
+Field Dial pada inbound Tailcat hanya mengendalikan cara koneksi ke server DERP dan tidak berkaitan dengan koneksi aktual.
+
+</Callout>
+
+Lihat [Field Dial](/configuration/shared/dial/) untuk detailnya.

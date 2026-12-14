@@ -7,7 +7,7 @@ use crate::settings::AppError;
 use rusqlite::params;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::time::Instant;
+use std::{collections::HashSet, time::Instant};
 
 fn db_error(_: rusqlite::Error) -> AppError {
     AppError::new("AGENT_INDEX_DB", "无法读写本地目录快照索引", true)
@@ -189,6 +189,21 @@ pub fn replace_folder_snapshot(
             false,
         ));
     }
+    let mut file_ids = HashSet::with_capacity(entries.len());
+    for entry in entries {
+        if entry.source_id != source_id
+            || entry.drive_id != drive_id
+            || entry.parent_id != parent_id
+            || entry.file_id.trim().is_empty()
+            || !file_ids.insert(entry.file_id.as_str())
+        {
+            return Err(AppError::new(
+                "AGENT_INPUT",
+                "目录快照范围或文件标识无效，已保留原索引",
+                false,
+            ));
+        }
+    }
     let mut db = ledger.connect()?;
     let tx = db
         .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
@@ -220,9 +235,6 @@ pub fn replace_folder_snapshot(
             )
             .map_err(db_error)?;
         for entry in entries {
-            if entry.file_id.trim().is_empty() {
-                continue;
-            }
             let key = compute_entry_key(source_id, drive_id, &entry.file_id);
             let ext = extract_ext(&entry.name, entry.is_dir);
             stmt.execute(params![
@@ -423,13 +435,25 @@ pub fn clear_source_index(ledger: &AgentLedger, source_id: &str) -> Result<usize
     if source_id.trim().is_empty() {
         return Err(AppError::new("AGENT_INPUT", "待清除的来源 ID 不能为空", false));
     }
-    let removed = ledger
-        .connect()?
+    let db = ledger.connect()?;
+    let removed = db
         .execute(
             "DELETE FROM drive_index_entries WHERE source_id = ?1",
             params![source_id],
         )
         .map_err(db_error)?;
+    if removed > 0 {
+        let remaining: i64 = db
+            .query_row("SELECT COUNT(*) FROM drive_index_entries", [], |row| row.get(0))
+            .unwrap_or(1);
+        if removed >= 1_000 || remaining == 0 {
+            let _ = db.execute(
+                "INSERT INTO drive_index_fts(drive_index_fts) VALUES('optimize')",
+                [],
+            );
+        }
+        crate::storage::reclaim_sqlite_freelist(&db);
+    }
     Ok(removed)
 }
 
@@ -528,6 +552,39 @@ mod tests {
         assert_eq!(cjk.entries.len(), 1);
         assert_eq!(cjk.entries[0].file_id, "fid_8888");
         assert!(cjk.elapsed_ms < 50);
+    }
+
+    #[test]
+    fn invalid_folder_refresh_keeps_previous_entries_and_fts_terms() {
+        let dir = tempfile::tempdir().unwrap();
+        let ledger = AgentLedger::open(dir.path()).unwrap();
+        let valid = IndexEntryInput {
+            source_id: "source".into(),
+            drive_id: "drive".into(),
+            file_id: "file".into(),
+            parent_id: "parent".into(),
+            name: "ExistingReport.pdf".into(),
+            is_dir: false,
+            size: 12,
+            modified: None,
+            content_hash: None,
+        };
+        let replace = |entries: &[IndexEntryInput]| {
+            replace_folder_snapshot(&ledger, "source", "drive", "parent", entries)
+        };
+        assert_eq!(replace(std::slice::from_ref(&valid)).unwrap(), 1);
+        let mut invalid = valid.clone();
+        invalid.file_id = " ".into();
+        assert_eq!(replace(&[invalid]).unwrap_err().code, "AGENT_INPUT");
+        let mut mismatched = valid.clone();
+        mismatched.drive_id = "other".into();
+        assert_eq!(replace(&[mismatched]).unwrap_err().code, "AGENT_INPUT");
+        assert_eq!(replace(&[valid.clone(), valid]).unwrap_err().code, "AGENT_INPUT");
+        let query = IndexSearchQuery { query: "ExistingReport".into(), ..Default::default() };
+        assert_eq!(search_fts(&ledger, &query).unwrap().entries.len(), 1);
+
+        assert_eq!(replace(&[]).unwrap(), 0);
+        assert!(search_fts(&ledger, &query).unwrap().entries.is_empty());
     }
 
     #[test]
@@ -636,5 +693,73 @@ mod tests {
         )
         .unwrap();
         assert_eq!(beta.entries.len(), 1);
+    }
+
+    #[test]
+    fn clearing_large_source_index_reclaims_disk_space_while_keeping_siblings() {
+        let dir = tempfile::tempdir().unwrap();
+        let ledger = AgentLedger::open(dir.path()).unwrap();
+        let mut entries = Vec::with_capacity(15_001);
+        for i in 0..15_000 {
+            entries.push(IndexEntryInput {
+                source_id: "bulk-src".into(),
+                drive_id: "drv-bulk".into(),
+                file_id: format!("bulk_{i:05}"),
+                parent_id: format!("folder_{}", i % 40),
+                name: format!("BulkArchiveItem_{i:05}_2026_4K_HDR_Remux_LongFileName.mkv"),
+                is_dir: false,
+                size: 4096 + i as i64,
+                modified: Some(1_700_000_000 + i as i64),
+                content_hash: Some(format!("sha256_bulk_entry_digest_{i:05}")),
+            });
+        }
+        entries.push(IndexEntryInput {
+            source_id: "keep-src".into(),
+            drive_id: "drv-keep".into(),
+            file_id: "keep_1".into(),
+            parent_id: "0".into(),
+            name: "KeepImportantMaster.mkv".into(),
+            is_dir: false,
+            size: 9999,
+            modified: Some(1_700_999_999),
+            content_hash: None,
+        });
+        assert_eq!(upsert_entries(&ledger, &entries).unwrap(), 15_001);
+        let _ = ledger
+            .connect()
+            .unwrap()
+            .execute_batch("PRAGMA wal_checkpoint(TRUNCATE);");
+        let peak_bytes = std::fs::metadata(&ledger.path).unwrap().len();
+        assert!(
+            peak_bytes >= 3_000_000,
+            "expected large index db >= 3MB, got {peak_bytes}"
+        );
+
+        let removed = clear_source_index(&ledger, "bulk-src").unwrap();
+        assert_eq!(removed, 15_000);
+        let after_bytes = std::fs::metadata(&ledger.path).unwrap().len();
+        assert!(
+            after_bytes < peak_bytes / 2,
+            "expected reclaimed agent_ledger.db < half of peak, peak={peak_bytes}, after={after_bytes}"
+        );
+        let kept = search_fts(
+            &ledger,
+            &IndexSearchQuery {
+                query: "KeepImportantMaster".into(),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(kept.entries.len(), 1);
+        assert_eq!(kept.entries[0].source_id, "keep-src");
+        let gone = search_fts(
+            &ledger,
+            &IndexSearchQuery {
+                query: "BulkArchiveItem".into(),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert!(gone.entries.is_empty());
     }
 }

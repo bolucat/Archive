@@ -1,0 +1,60 @@
+---
+title: VMess
+---
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-in",
+
+  ... // Camps d'escolta
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "alterId": 0
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Camps d’escolta [#listen-fields]
+
+Consulta [Camps d’escolta](/configuration/shared/listen/) per a més detalls.
+
+### Camps [#fields]
+
+#### users
+
+**Obligatori**
+
+Usuaris de VMess.
+
+| Alter ID | Descripció                       |
+|----------|----------------------------------|
+| 0        | Desactiva el protocol antic      |
+| > 0      | Activa el protocol antic         |
+
+<Callout type="warn">
+
+La compatibilitat amb el protocol antic (autenticació MD5 de VMess) només es proporciona per compatibilitat; no es recomana utilitzar alterId > 1.
+
+</Callout>
+
+#### tls
+
+Configuració TLS; consulta [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Consulta [Multiplex](/configuration/shared/multiplex/#inbound) per a més detalls.
+
+#### transport
+
+Configuració del transport V2Ray; consulta [Transport V2Ray](/configuration/shared/v2ray-transport/).

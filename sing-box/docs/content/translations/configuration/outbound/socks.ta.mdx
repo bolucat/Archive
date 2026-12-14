@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+`socks` வெளிச்செல்லும் அமைப்பு ஒரு socks4/socks4a/socks5 கிளையன்ட் ஆகும்.
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // டயல் புலங்கள்
+}
+```
+
+### புலங்கள் [#fields]
+
+#### server
+
+**அவசியம்**
+
+சர்வர் முகவரி.
+
+#### server_port
+
+**அவசியம்**
+
+சர்வர் போர்ட்.
+
+#### version
+
+SOCKS பதிப்பு; `4` `4a` `5` இல் ஒன்று.
+
+இயல்புநிலையாக SOCKS5 பயன்படுத்தப்படும்.
+
+#### username
+
+SOCKS பயனர்பெயர்.
+
+#### password
+
+SOCKS5 கடவுச்சொல்.
+
+#### network
+
+இயக்கப்பட்ட பிணையம்.
+
+`tcp` `udp` இல் ஒன்று.
+
+இயல்புநிலையாக இரண்டும் இயக்கப்படும்.
+
+#### udp_over_tcp
+
+UDP over TCP நெறிமுறை அமைப்புகள்.
+
+விவரங்களுக்கு [UDP over TCP](/configuration/shared/udp-over-tcp/) ஐப் பார்க்கவும்.
+
+### டயல் புலங்கள் [#dial-fields]
+
+விவரங்களுக்கு [டயல் புலங்கள்](/configuration/shared/dial/) ஐப் பார்க்கவும்.

@@ -1,0 +1,230 @@
+---
+title: Upravitelj paketa
+---
+
+## Instalacija iz repozitorija [#repository-installation]
+
+Da biste primali ažuriranja putem upravitelja paketa, upotrijebite službeni repozitorij APT ili DNF.
+Sljedeće naredbe instaliraju stabilnu inačicu. Ako želite primati izdanja iz druge grane, u posljednjoj naredbi za instalaciju zamijenite `sing-box` nazivom odgovarajućeg paketa.
+
+| Paket | Izdanja |
+|---------|----------|
+| `sing-box` | Stabilna izdanja iz grane `stable` |
+| `sing-box-testing` | Razvojna izdanja iz grane `testing`, uključujući alfa i beta inačice te kandidate za izdanje |
+| `sing-box-beta` | Predizdanja iz grane `stable` |
+| `sing-box-oldstable` | Izdanja iz prethodne stabilne grane (`oldstable`), ako su dostupna |
+
+<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tab value="Debian / APT">
+
+Ako u sustavu nema alata `systemd-sysusers`, prije instalacije programa sing-box 1.14 instalirajte paket `systemd-standalone-sysusers`.
+
+```bash
+sudo apt-get update &&
+sudo apt-get install ca-certificates curl &&
+sudo install -d -m 0755 /etc/apt/keyrings &&
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &&
+sudo apt-get install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 5">
+
+```bash
+sudo dnf install dnf5-plugins &&
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 4">
+
+```bash
+sudo dnf install dnf-plugins-core &&
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+Istodobno imajte instaliran samo jedan od ovih paketa. Za prelazak s paketa `sing-box-beta` na razvojnu granu izradite sigurnosnu kopiju direktorija `/etc/sing-box/` i pokrenite naredbu za svoj sustav.
+
+- APT – `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
+- DNF – `sudo dnf swap sing-box-beta sing-box-testing`
+
+Ako upotrebljavate APT, nemojte koristiti `purge`. Ako se prikaže upit, zadržite postojeću konfiguracijsku datoteku.
+Nakon prelaska provjerite datoteku `/etc/sing-box/config.json`. Ako je usluga bila pokrenuta, ponovno je pokrenite naredbom `sudo systemctl restart sing-box`.
+
+</Callout>
+
+## Ručna instalacija [#manual-installation]
+
+[Instalacijska skripta][installer] preuzima paket sa stranice [GitHub Releases][releases] i instalira ga bez dodavanja repozitorija.
+Podržava distribucije koje se temelje na Debianu ili upotrebljavaju RPM pakete, kao i Arch Linux, Alpine Linux i OpenWrt (`opkg` ili `apk`).
+Ako naredba `sudo` nije dostupna, pokrenite skriptu kao korisnik root.
+
+Najnovije stabilno izdanje instalirajte sljedećom naredbom.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh
+```
+
+Uz opciju `--beta` skripta odabire prvu stavku na popisu izdanja na GitHubu. To može biti stabilno izdanje ili predizdanje iz bilo koje grane.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+```
+
+Za instalaciju određenog izdanja navedite broj inačice bez početnog slova `v`. Umjesto `1.14.9` unesite željenu inačicu.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+```
+
+## Upravljana instalacija [#managed-installation]
+
+<Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
+<Tab value="Linux">
+
+| Upravitelj paketa | Platforma | Naredba | Inačica |
+|-----------------|----------|---------|---------|
+| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
+| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
+| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+
+</Tab>
+<Tab value="macOS">
+
+| Upravitelj paketa | Naredba | Inačica |
+|-----------------|---------|---------|
+| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+
+</Tab>
+<Tab value="Windows">
+
+| Upravitelj paketa | Naredba | Inačica |
+|-----------------|---------|---------|
+| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
+| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
+| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+
+</Tab>
+<Tab value="Android">
+
+| Upravitelj paketa | Naredba | Inačica |
+|-----------------|---------|---------|
+| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+
+</Tab>
+<Tab value="FreeBSD">
+
+| Upravitelj paketa | Naredba | Inačica |
+|-----------------|---------|---------|
+| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+
+</Tab>
+</Tabs>
+
+## Problematični izvori [#problematic-sources]
+
+Naredbom `sing-box version` provjerite instaliranu inačicu, inačicu alata za Go i oznake izgradnje.
+Probleme s izradom paketa prijavite održavateljima tog paketa.
+
+| Izvor | Razlike u odnosu na službena izdanja |
+|--------|------------------------------------|
+| [Alpine Linux][alpine] | Nema podrške za odlazne veze NaiveProxy ni za značajke CCM i OCM. |
+| [Termux][termux] | Između ostalog, nema podrške za ACME i Tailscale. |
+| [FreeBSD Ports][ports] | Prema zadanim postavkama omogućene su samo oznake `with_quic` i `with_utls`. |
+| [Chocolatey][choco] | Paket može biti stariji od najnovijeg stabilnog izdanja. |
+
+Održavatelji paketa trebali bi upotrebljavati najnovije stabilno izdanje, podržanu inačicu jezika Go, odgovarajuću datoteku `release/DEFAULT_BUILD_TAGS*` i datoteku `release/LDFLAGS`.
+Promjenom oznaka izgradnje možete onemogućiti neke značajke ili smanjiti performanse. Više informacija potražite u odjeljku [Izgradnja iz izvornog koda](/installation/build-from-source/).
+
+## Upravljanje uslugom [#service-management]
+
+Službeni paketi za Linux sadrže primjer konfiguracije u datoteci `/etc/sing-box/config.json`.
+Prije pokretanja usluge zamijenite ga vlastitom konfiguracijom.
+
+<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
+<Tab value="systemd">
+
+Zadana usluga sustava [systemd][systemd] učitava sve datoteke s nastavkom `.json` iz direktorija `/etc/sing-box/`.
+Za pokretanje zasebnih instanci upotrijebite predložak jedinice. Na primjer, `sing-box@home` učitava samo datoteku `/etc/sing-box/home.json`.
+
+| Radnja | Naredba |
+|-----------|---------|
+| Provjeri konfiguraciju | `sudo sing-box check -C /etc/sing-box` |
+| Omogući pokretanje pri podizanju sustava | `sudo systemctl enable sing-box` |
+| Onemogući pokretanje pri podizanju sustava | `sudo systemctl disable sing-box` |
+| Pokreni | `sudo systemctl start sing-box` |
+| Zaustavi | `sudo systemctl stop sing-box` |
+| Ponovno učitaj konfiguraciju | `sudo systemctl reload sing-box` |
+| Ponovno pokreni | `sudo systemctl restart sing-box` |
+| Prikaži stanje | `sudo systemctl status sing-box` |
+| Prikaži zapisnike | `sudo journalctl -u sing-box --output cat -e` |
+| Prati zapisnike | `sudo journalctl -u sing-box --output cat -f` |
+
+</Tab>
+<Tab value="OpenRC">
+
+U sustavu Alpine Linux [OpenRC][openrc] prema zadanim postavkama učitava konfiguraciju iz direktorija `/etc/sing-box/`.
+Ako želite upotrijebiti drugu datoteku ili direktorij, postavite varijablu `SINGBOX_CONFIG` u datoteci `/etc/conf.d/sing-box`.
+
+| Radnja | Naredba |
+|-----------|---------|
+| Provjeri konfiguraciju | `rc-service sing-box checkconfig` |
+| Omogući pokretanje pri podizanju sustava | `rc-update add sing-box default` |
+| Onemogući pokretanje pri podizanju sustava | `rc-update del sing-box default` |
+| Pokreni | `rc-service sing-box start` |
+| Zaustavi | `rc-service sing-box stop` |
+| Ponovno učitaj konfiguraciju | `rc-service sing-box reload` |
+| Ponovno pokreni | `rc-service sing-box restart` |
+
+</Tab>
+<Tab value="OpenWrt">
+
+U sustavu [OpenWrt][openwrt-procd] radom usluge upravljaju postavke u datoteci `/etc/config/sing-box`.
+Opcija `enabled` mora biti postavljena na `1`. Zadana je vrijednost opcije `conffile` `/etc/sing-box/config.json`.
+
+| Radnja | Naredba |
+|-----------|---------|
+| Omogući pokretanje pri podizanju sustava | `/etc/init.d/sing-box enable` |
+| Onemogući pokretanje pri podizanju sustava | `/etc/init.d/sing-box disable` |
+| Pokreni | `/etc/init.d/sing-box start` |
+| Zaustavi | `/etc/init.d/sing-box stop` |
+| Ponovno pokreni | `/etc/init.d/sing-box restart` |
+| Prikaži zapisnike | `logread -e sing-box` |
+| Prati zapisnike | `logread -f -e sing-box` |
+
+</Tab>
+</Tabs>
+
+[installer]: https://sing-box.app/install.sh
+[releases]: https://github.com/SagerNet/sing-box/releases
+[alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+[arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+[nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+[brew]: https://formulae.brew.sh/formula/sing-box
+[choco]: https://community.chocolatey.org/packages/sing-box
+[scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+[winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+[termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
+[ports]: https://www.freshports.org/net/sing-box/
+[aosc]: https://packages.aosc.io/packages/sing-box
+[systemd]: https://systemd.io/
+[openrc]: https://github.com/OpenRC/openrc
+[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

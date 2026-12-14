@@ -1,0 +1,118 @@
+---
+title: Shadowsocks
+---
+
+Shadowsocks هو بروتوكول الوكيل صيني الصنع الأكثر شهرة.
+وله إصدارات متعددة، لكن لا يُوصى إلا بخوارزميات التشفير AEAD 2022
+عبر TCP مع تعدد الإرسال (multiplexing).
+
+| خوارزميات التشفير | المواصفات                                               | سليم تشفيريًا | يقاوم الكشف السلبي | يقاوم الاستكشاف النشط |
+|----------------|------------------------------------------------------------|-------------------------|---------------------------|-----------------------|
+| تشفير التدفق   | [shadowsocks.org](https://shadowsocks.org/doc/stream.html) | ⚠️        | ⚠️          | ⚠️      |
+| AEAD           | [shadowsocks.org](https://shadowsocks.org/doc/aead.html)   | ✅        | ⚠️          | ⚠️      |
+| AEAD 2022      | [shadowsocks.org](https://shadowsocks.org/doc/sip022.html) | ✅        | ✅          | ❓       |
+
+(نوصي بشدة باستخدام تعدد الإرسال لإرسال حركة UDP عبر TCP، لأن
+خلاف ذلك يكون عرضة للكشف السلبي.)
+
+## مولّد كلمات المرور [#password-generator]
+
+<PasswordGenerator dual={true} />
+
+## مثال للخادم [#server-example]
+
+<Tabs items={["مستخدم واحد", "مستخدمون متعددون"]}>
+<Tab value="مستخدم واحد">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="مستخدمون متعددون">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>",
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<user_password>"
+        }
+      ],
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## مثال للعميل [#client-example]
+
+<Tabs items={["مستخدم واحد", "مستخدمون متعددون"]}>
+<Tab value="مستخدم واحد">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="مستخدمون متعددون">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>:<user_password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

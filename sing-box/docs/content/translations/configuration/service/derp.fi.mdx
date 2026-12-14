@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+DERP-palvelu on Tailscale DERP -palvelin, joka vastaa [derper](https://pkg.go.dev/tailscale.com/cmd/derper)-palvelinta.
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // Listen-kentät
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### Listen-kentät [#listen-fields]
+
+Katso lisätietoja kohdasta [Listen-kentät](/configuration/shared/listen/).
+
+### Kentät [#fields]
+
+#### tls
+
+TLS-määritys, katso [TLS](/configuration/shared/tls/#inbound).
+
+#### config_path
+
+**Pakollinen**
+
+Polku Derper-määritystiedostoon.
+
+Esimerkki: `derper.key`
+
+#### verify_client_endpoint
+
+Tailscale-päätepisteiden tunnisteet asiakkaiden vahvistamiseen.
+
+#### verify_client_url
+
+URL-osoite asiakkaiden vahvistamiseen.
+
+Objektimuoto:
+
+```json
+{
+  "url": "",
+
+  ... // HTTP-asiakkaan kentät
+}
+```
+
+Taulukkoarvon asettaminen merkkijonoksi `__URL__` vastaa määritystä:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="sing-box 1.15.0:sta alkaen" />
+
+Tailcat-inboundien tunnisteet asiakkaiden vahvistamiseen.
+
+#### verify_client_key
+
+<Callout type="info" title="sing-box 1.15.0:sta alkaen" />
+
+Tailcatin julkiset avaimet asiakkaiden vahvistamiseen.
+
+#### home
+
+Mitä juuripolussa tarjotaan. Kenttä voidaan jättää tyhjäksi (oletus, oletusetusivu), asettaa arvoon `blank` tyhjää sivua varten tai asettaa URL-osoitteeksi, johon uudelleenohjataan
+
+#### mesh_with
+
+Muodosta mesh-verkko muiden DERP-palvelinten kanssa.
+
+Objektimuoto:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // Dial-kentät
+}
+```
+
+Objektikentät:
+
+- `server`: **Pakollinen** DERP-palvelimen osoite.
+- `server_port`: **Pakollinen** DERP-palvelimen portti.
+- `host`: Mukautettu DERP-isäntänimi.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `Dial-kentät`: [Dial-kentät](/configuration/shared/dial/)
+
+#### mesh_psk
+
+Esijaettu avain DERP-meshille.
+
+#### mesh_psk_file
+
+Esijaetun avaimen tiedosto DERP-meshille.
+
+#### stun
+
+STUN-palvelimen kuunteluvalinnat.
+
+Objektimuoto:
+
+```json
+{
+  "enabled": true,
+  
+  ... // Listen-kentät
+}
+```
+
+Objektikentät:
+
+- `enabled`: **Pakollinen** Ota STUN-palvelin käyttöön.
+- `listen`: **Pakollinen** STUN-palvelimen kuunteluosoite, oletus on `::`.
+- `listen_port`: **Pakollinen** STUN-palvelimen kuunteluportti, oletus on `3478`.
+- `muut Listen-kentät`: [Listen-kentät](/configuration/shared/listen/)
+
+Kentän `stun` asettaminen numeroksi `__PORT__` vastaa määritystä:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

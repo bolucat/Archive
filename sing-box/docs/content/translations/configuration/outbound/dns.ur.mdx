@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="sing-box 1.11.0 میں فرسودہ">
+
+پرانے خصوصی آؤٹ باؤنڈز فرسودہ ہو چکے ہیں اور sing-box 1.13.0 میں ہٹا دیے جائیں گے، [منتقلی](/migration/#migrate-legacy-special-outbounds-to-rule-actions) دیکھیں۔
+
+</Callout>
+
+`dns` آؤٹ باؤنڈ ایک اندرونی DNS سرور ہے۔
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+DNS آؤٹ باؤنڈ کی جانب سے کوئی آؤٹ باؤنڈ کنکشنز نہیں ہوتے، تمام درخواستیں اندرونی طور پر سنبھالی جاتی ہیں۔
+
+</Callout>
+
+### فیلڈز [#fields]
+
+کوئی فیلڈز نہیں۔

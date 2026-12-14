@@ -1,0 +1,43 @@
+---
+title: Nätverksnamnrymd
+---
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+<Callout type="info">
+
+Stöds endast på Linux.
+
+</Callout>
+
+Nätverksnamnrymder gör det möjligt att köra inbounds och outbounds i en separat Linux-nätverksnamnrymd,
+som refereras via tagg från [tun](/configuration/inbound/tun/#netns),
+[Listen-fält](/configuration/shared/listen/#netns) och [Dial-fält](/configuration/shared/dial/#netns).
+
+### Struktur [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+Typ av nätverksnamnrymd, `default` används som standard.
+
+| Typ       | Format                                                |
+|-----------|-------------------------------------------------------|
+| `default` | [Standard](/configuration/network-namespace/default/)  |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/)  |
+
+#### tag
+
+**Obligatoriskt**
+
+Tagg för nätverksnamnrymden.

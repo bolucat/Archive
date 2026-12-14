@@ -1,0 +1,174 @@
+---
+title: WireGuard
+---
+
+<Callout type="error" title="sing-box 1.11.0-এ অপ্রচলিত">
+
+WireGuard আউটবাউন্ড অপ্রচলিত এবং sing-box 1.13.0-এ সরানো হবে, [মাইগ্রেশন](/migration/#migrate-wireguard-outbound-to-endpoint) দেখুন।
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0-এ পরিবর্তন">
+
+- 🗑️ [gso](#gso)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0-এ পরিবর্তন">
+
+- ➕ [gso](#gso)
+
+</Callout>
+
+### গঠন [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wireguard-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "system_interface": false,
+  "interface_name": "wg0",
+  "local_address": [
+    "10.0.0.1/32"
+  ],
+  "private_key": "YNXtAzepDqRv9H52osJVDQnznT5AM11eCK3ESpwSt04=",
+  "peers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1080,
+      "public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+      "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+      "allowed_ips": [
+        "0.0.0.0/0"
+      ],
+      "reserved": [0, 0, 0]
+    }
+  ],
+  "peer_public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+  "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+  "reserved": [0, 0, 0],
+  "workers": 4,
+  "mtu": 1408,
+  "network": "tcp",
+
+  // অপ্রচলিত
+  
+  "gso": false,
+
+  ... // ডায়াল ফিল্ড
+}
+```
+
+### ফিল্ড [#fields]
+
+#### server
+
+**মাল্টি-পিয়ার বন্ধ থাকলে আবশ্যক**
+
+সার্ভারের অ্যাড্রেস।
+
+#### server_port
+
+**মাল্টি-পিয়ার বন্ধ থাকলে আবশ্যক**
+
+সার্ভারের পোর্ট।
+
+#### system_interface
+
+সিস্টেম ইন্টারফেস ব্যবহার করে।
+
+প্রিভিলেজ আবশ্যক এবং বিদ্যমান সিস্টেম ইন্টারফেসের সাথে সাংঘর্ষিক হতে পারবে না।
+
+#### interface_name
+
+সিস্টেম ইন্টারফেসের জন্য কাস্টম ইন্টারফেসের নাম।
+
+#### gso
+
+<Callout type="error" title="sing-box 1.11.0-এ অপ্রচলিত">
+
+উপলব্ধ থাকলে GSO স্বয়ংক্রিয়ভাবে চালু হবে।
+
+</Callout>
+
+<Callout type="info">
+
+শুধুমাত্র Linux-এ সমর্থিত।
+
+</Callout>
+
+জেনেরিক সেগমেন্টেশন অফলোড চালু করার চেষ্টা করে।
+
+#### local_address
+
+**আবশ্যক**
+
+ইন্টারফেসে বরাদ্দ করার জন্য IP (v4 বা v6) অ্যাড্রেস প্রিফিক্সের তালিকা।
+
+#### private_key
+
+**আবশ্যক**
+
+WireGuard-এর জন্য base64-এনকোডেড পাবলিক ও প্রাইভেট কী আবশ্যক। এগুলি wg(8) ইউটিলিটি ব্যবহার করে তৈরি করা যায়:
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+#### peers
+
+মাল্টি-পিয়ার সমর্থন।
+
+চালু থাকলে `server, server_port, peer_public_key, pre_shared_key` উপেক্ষা করা হবে।
+
+#### peers.allowed_ips
+
+WireGuard অনুমোদিত IP।
+
+#### peers.reserved
+
+WireGuard রিজার্ভড ফিল্ড বাইট।
+
+খালি থাকলে `$outbound.reserved` ব্যবহৃত হবে।
+
+#### peer_public_key
+
+**মাল্টি-পিয়ার বন্ধ থাকলে আবশ্যক**
+
+WireGuard পিয়ারের পাবলিক কী।
+
+#### pre_shared_key
+
+WireGuard প্রি-শেয়ার্ড কী।
+
+#### reserved
+
+WireGuard রিজার্ভড ফিল্ড বাইট।
+
+#### workers
+
+WireGuard ওয়ার্কারের সংখ্যা।
+
+ডিফল্টভাবে CPU সংখ্যা ব্যবহৃত হয়।
+
+#### mtu
+
+WireGuard MTU।
+
+খালি থাকলে 1408 ব্যবহৃত হবে।
+
+#### network
+
+চালু থাকা নেটওয়ার্ক।
+
+`tcp` `udp`-এর মধ্যে একটি।
+
+ডিফল্টভাবে উভয়ই চালু থাকে।
+
+### ডায়াল ফিল্ড [#dial-fields]
+
+বিস্তারিত জানতে [ডায়াল ফিল্ড](/configuration/shared/dial/) দেখুন।

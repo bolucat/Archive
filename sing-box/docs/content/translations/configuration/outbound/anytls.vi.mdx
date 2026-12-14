@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // Trường Dial
+}
+```
+
+### Các trường [#fields]
+
+#### server
+
+**Bắt buộc**
+
+Địa chỉ máy chủ.
+
+#### server_port
+
+**Bắt buộc**
+
+Cổng máy chủ.
+
+#### password
+
+**Bắt buộc**
+
+Mật khẩu AnyTLS.
+
+#### idle_session_check_interval
+
+Khoảng thời gian kiểm tra các phiên nhàn rỗi. Mặc định: 30s.
+
+#### idle_session_timeout
+
+Trong quá trình kiểm tra, đóng các phiên đã nhàn rỗi lâu hơn thời gian này. Mặc định: 30s.
+
+#### min_idle_session
+
+Trong quá trình kiểm tra, giữ mở ít nhất `n` phiên nhàn rỗi đầu tiên. Giá trị mặc định: `n`=0
+
+#### client_metadata
+
+Xem [Siêu dữ liệu ứng dụng khách AnyTLS](/manual/misc/anytls-client-metadata/).
+
+#### tls
+
+**Bắt buộc**
+
+Cấu hình TLS, xem [TLS](/configuration/shared/tls/#outbound).
+
+### Trường Dial [#dial-fields]
+
+Xem [Trường Dial](/configuration/shared/dial/) để biết chi tiết.

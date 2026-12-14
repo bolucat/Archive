@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+`socks` આઉટબાઉન્ડ એ socks4/socks4a/socks5 ક્લાયન્ટ છે.
+
+### માળખું [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // ડાયલ ફીલ્ડ
+}
+```
+
+### ફીલ્ડ [#fields]
+
+#### server
+
+**આવશ્યક**
+
+સર્વરનું ઍડ્રેસ.
+
+#### server_port
+
+**આવશ્યક**
+
+સર્વરનો પોર્ટ.
+
+#### version
+
+SOCKS વર્ઝન, `4`, `4a`, `5`માંથી કોઈ એક.
+
+ડિફૉલ્ટ રૂપે SOCKS5 વપરાય છે.
+
+#### username
+
+SOCKS યુઝરનેમ.
+
+#### password
+
+SOCKS5 પાસવર્ડ.
+
+#### network
+
+સક્ષમ નેટવર્ક
+
+`tcp`, `udp`માંથી કોઈ એક.
+
+ડિફૉલ્ટ રૂપે બંને સક્ષમ છે.
+
+#### udp_over_tcp
+
+UDP over TCP પ્રોટોકૉલ સેટિંગ્સ.
+
+વિગતો માટે [UDP Over TCP](/configuration/shared/udp-over-tcp/) જુઓ.
+
+### ડાયલ ફીલ્ડ [#dial-fields]
+
+વિગતો માટે [ડાયલ ફીલ્ડ](/configuration/shared/dial/) જુઓ.

@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="Από το sing-box 1.15.0" />
+
+### Δομή [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Πεδία [#fields]
+
+#### endpoint
+
+**Υποχρεωτικό**
+
+Το tag του [Endpoint προγράμματος-πελάτη IKEv2](/configuration/endpoint/ikev2-client/).
+
+Κάθε endpoint προγράμματος-πελάτη μπορεί να χρησιμοποιείται από έναν μόνο διακομιστή DNS IKEv2.
+
+Τα ερωτήματα DNS αποστέλλονται μέσω του endpoint στους διακομιστές DNS που προωθεί ο διακομιστής IKEv2. Τα ερωτήματα κάτω από προωθημένους τομείς split DNS ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) τους χρησιμοποιούν πάντα.
+
+Οι προωθημένες ρυθμίσεις DNS δεν εγκαθίστανται στο λειτουργικό σύστημα.
+
+#### accept_default_resolvers
+
+Χρήση των προωθημένων διακομιστών DNS ως προεπιλεγμένων επιλυτών όταν δεν προωθούνται τομείς split DNS.
+
+Διαφορετικά, τα ερωτήματα εκτός των προωθημένων τομέων split DNS επιστρέφουν `NXDOMAIN`.
+
+#### accept_search_domain
+
+Όταν είναι ενεργοποιημένο, οι προωθημένοι τομείς split DNS χρησιμοποιούνται επίσης ως τομείς αναζήτησης: τα ερωτήματα μίας ετικέτας (για παράδειγμα, `intranet`) επαναλαμβάνονται με καθέναν από αυτούς μέχρι να επιλυθεί κάποιο.
+
+Αν κάθε επέκταση επιστρέψει `NXDOMAIN`, το αρχικό ερώτημα μίας ετικέτας ακολουθεί την κανονική συμπεριφορά του προεπιλεγμένου επιλυτή.
+
+### Παράδειγμα [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

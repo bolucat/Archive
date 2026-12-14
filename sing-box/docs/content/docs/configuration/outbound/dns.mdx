@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="Deprecated in sing-box 1.11.0">
+
+Legacy special outbounds are deprecated and will be removed in sing-box 1.13.0, check [Migration](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+</Callout>
+
+`dns` outbound is a internal DNS server.
+
+### Structure
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+There are no outbound connections by the DNS outbound, all requests are handled internally.
+
+</Callout>
+
+### Fields
+
+No fields.

@@ -1,0 +1,100 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="sing-box 1.15.0 से" />
+
+### संरचना [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-in",
+
+  "private_key": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "name": "",
+      "public_key": ""
+    }
+  ],
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // डायल फ़ील्ड
+}
+```
+
+### फ़ील्ड [#fields]
+
+#### private_key
+
+**ज़रूरी**
+
+प्राइवेट की।
+
+`sing-box generate tailcat-keypair` से जनरेट करें।
+
+#### pre_shared_key
+
+प्री-शेयर्ड की।
+
+#### users
+
+Tailcat यूज़र।
+
+खाली होने पर क्लाइंट सत्यापित नहीं किए जाते।
+
+क्लाइंट सत्यापन वाले DERP सर्वर का इस्तेमाल करने के लिए, [DERP सेवा](/configuration/service/derp/#verify_client_inbound) में
+`verify_client_inbound` या `verify_client_key` सेट करें, और क्लाइंट को निश्चित
+प्राइवेट की इस्तेमाल करनी होंगी।
+
+#### users.public_key
+
+**ज़रूरी**
+
+क्लाइंट पब्लिक की।
+
+#### derp_map_url
+
+[DERP मैप](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap) का URL।
+
+डिफ़ॉल्ट रूप से `https://tailcat.dev/derpmap.json` इस्तेमाल होता है।
+
+#### derp_region
+
+DERP मैप में DERP रीजन ID।
+
+`derp_servers` के साथ असंगत।
+
+#### derp_servers
+
+[DERPNode](https://pkg.go.dev/tailscale.com/tailcfg#DERPNode) फ़ॉर्मैट में कस्टम DERP सर्वर,
+snake_case फ़ील्ड नामों के साथ।
+
+`derp_map_url` और `derp_region` के साथ असंगत।
+
+Array मान को स्ट्रिंग `__HOST__` सेट करना इस कॉन्फ़िगरेशन के बराबर है :
+
+```json
+{ "host": __HOST__ }
+```
+
+#### http_client
+
+DERP मैप लाने के लिए इस्तेमाल किया जाने वाला HTTP क्लाइंट।
+
+विवरण के लिए [HTTP क्लाइंट](/configuration/shared/http-client/) देखें।
+
+### डायल फ़ील्ड [#dial-fields]
+
+<Callout type="info">
+
+Tailcat इनबाउंड में डायल फ़ील्ड केवल यह नियंत्रित करते हैं कि वह DERP सर्वरों से कैसे कनेक्ट होता है और वास्तविक कनेक्शन से इनका कोई लेना-देना नहीं है।
+
+</Callout>
+
+विवरण के लिए [डायल फ़ील्ड](/configuration/shared/dial/) देखें।

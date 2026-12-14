@@ -1,0 +1,33 @@
+---
+title: FakeIP
+---
+
+<Callout type="error" title="sing-box 1.14.0 ରେ ହଟାଯାଇଛି">
+
+ପୁରୁଣା fake-ip କନଫିଗରେସନ୍ sing-box 1.12.0 ରେ ଅପ୍ରଚଳିତ ହୋଇଛି ଏବଂ sing-box 1.14.0 ରେ ହଟାଯାଇଛି, [ସ୍ଥାନାନ୍ତରଣ](/migration/#migrate-to-new-dns-server-formats) ଦେଖନ୍ତୁ।
+
+</Callout>
+
+### ଗଠନ
+
+```json
+{
+  "enabled": true,
+  "inet4_range": "198.18.0.0/15",
+  "inet6_range": "2001:2::/48"
+}
+```
+
+### ଫିଲ୍ଡଗୁଡ଼ିକ
+
+#### enabled
+
+FakeIP ସେବା ସକ୍ଷମ କରନ୍ତୁ।
+
+#### inet4_range
+
+FakeIP ପାଇଁ IPv4 ଠିକଣା ପରିସର।
+
+#### inet6_range
+
+FakeIP ପାଇଁ IPv6 ଠିକଣା ପରିସର।

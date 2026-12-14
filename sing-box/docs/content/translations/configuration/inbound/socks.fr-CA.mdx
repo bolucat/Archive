@@ -1,0 +1,35 @@
+---
+title: SOCKS
+---
+
+L’entrant `socks` est un serveur socks4, socks4a et socks5.
+
+### Structure
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-in",
+
+  ... // Champs d’écoute
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ]
+}
+```
+
+### Champs d’écoute [#listen-fields]
+
+Voir [Champs d’écoute](/configuration/shared/listen/) pour plus de détails.
+
+### Champs [#fields]
+
+#### users
+
+Utilisateurs SOCKS.
+
+Aucune authentification n’est requise si ce champ est vide.

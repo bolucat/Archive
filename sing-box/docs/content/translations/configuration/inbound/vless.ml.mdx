@@ -1,0 +1,63 @@
+---
+title: VLESS
+---
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-in",
+
+  ... // ലിസൺ ഫീൽഡുകൾ
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "flow": ""
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### ലിസൺ ഫീൽഡുകൾ [#listen-fields]
+
+വിശദാംശങ്ങൾക്ക് [ലിസൺ ഫീൽഡുകൾ](/configuration/shared/listen/) കാണുക.
+
+### ഫീൽഡുകൾ [#fields]
+
+#### users
+
+**ആവശ്യമാണ്**
+
+VLESS ഉപയോക്താക്കൾ.
+
+#### users.uuid
+
+**ആവശ്യമാണ്**
+
+VLESS ഉപയോക്തൃ ID.
+
+#### users.flow
+
+VLESS സബ്-പ്രോട്ടോക്കോൾ.
+
+ലഭ്യമായ മൂല്യങ്ങൾ:
+
+* `xtls-rprx-vision`
+
+#### tls
+
+TLS കോൺഫിഗറേഷൻ, [TLS](/configuration/shared/tls/#inbound) കാണുക.
+
+#### multiplex
+
+വിശദാംശങ്ങൾക്ക് [മൾട്ടിപ്ലക്സ്](/configuration/shared/multiplex/#inbound) കാണുക.
+
+#### transport
+
+V2Ray ട്രാൻസ്പോർട്ട് കോൺഫിഗറേഷൻ, [V2Ray ട്രാൻസ്പോർട്ട്](/configuration/shared/v2ray-transport/) കാണുക.

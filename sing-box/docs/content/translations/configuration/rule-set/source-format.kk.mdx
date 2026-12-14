@@ -1,0 +1,60 @@
+---
+title: Бастапқы пішім
+---
+
+<Callout type="info" title="sing-box 1.14.0 нұсқасындағы өзгерістер">
+
+➕ `5`-нұсқа
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 нұсқасындағы өзгерістер">
+
+➕ `4`-нұсқа
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 нұсқасындағы өзгерістер">
+
+➕ `3`-нұсқа
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 нұсқасындағы өзгерістер">
+
+➕ `2`-нұсқа
+
+</Callout>
+
+### Құрылым [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### Компиляциялау [#compile]
+
+Бастапқы файлды бинарлық ережелер жинағына компиляциялау үшін `sing-box rule-set compile [--output <файл-атауы>.srs] <файл-атауы>.json` командасын пайдаланыңыз.
+
+### Өрістер [#fields]
+
+#### version
+
+**Міндетті**
+
+Ережелер жинағының нұсқасы.
+
+* 1: sing-box 1.8.0: Ережелер жинағының бастапқы нұсқасы.
+* 2: sing-box 1.10.0: Бинарлық ережелер жинағындағы `domain_suffix` ережелерінің жад пайдалануы оңтайландырылды.
+* 3: sing-box 1.11.0: `network_type`, `network_is_expensive` және `network_is_constrained` ереже элементтері қосылды.
+* 4: sing-box 1.13.0: `network_interface_address` және `default_interface_address` ереже элементтері қосылды.
+* 5: sing-box 1.14.0: `package_name_regex` ереже элементі қосылды.
+
+#### rules
+
+**Міндетті**
+
+[Тақырыпсыз ережелер](/configuration/rule-set/headless-rule/) тізімі.

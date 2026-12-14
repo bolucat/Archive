@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+Perkhidmatan DERP ialah pelayan DERP Tailscale, serupa dengan [derper](https://pkg.go.dev/tailscale.com/cmd/derper).
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // Medan Dengar
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### Medan Dengar [#listen-fields]
+
+Lihat [Medan Dengar](/configuration/shared/listen/) untuk butiran.
+
+### Medan [#fields]
+
+#### tls
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#inbound).
+
+#### config_path
+
+**Wajib**
+
+Laluan fail konfigurasi derper.
+
+Contoh: `derper.key`
+
+#### verify_client_endpoint
+
+Tag titik akhir Tailscale untuk mengesahkan klien.
+
+#### verify_client_url
+
+URL untuk mengesahkan klien.
+
+Format objek:
+
+```json
+{
+  "url": "",
+
+  ... // Medan Klien HTTP
+}
+```
+
+Menetapkan nilai Array kepada rentetan `__URL__` adalah bersamaan dengan mengkonfigurasi:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Tag inbound Tailcat untuk mengesahkan klien.
+
+#### verify_client_key
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Kunci awam Tailcat untuk mengesahkan klien.
+
+#### home
+
+Kandungan yang disajikan di laluan akar. Ia boleh dibiarkan kosong (lalai, untuk halaman utama lalai), `blank` untuk halaman kosong atau URL untuk pengalihan.
+
+#### mesh_with
+
+Jaringan mesh dengan pelayan DERP lain.
+
+Format objek:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // Medan Dail
+}
+```
+
+Medan objek:
+
+- `server`: **Wajib** Alamat pelayan DERP.
+- `server_port`: **Wajib** Port pelayan DERP.
+- `host`: Nama hos DERP tersuai.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `Medan Dail`: [Medan Dail](/configuration/shared/dial/)
+
+#### mesh_psk
+
+Kunci pradikongsi untuk mesh DERP.
+
+#### mesh_psk_file
+
+Fail kunci pradikongsi untuk mesh DERP.
+
+#### stun
+
+Pilihan pendengaran pelayan STUN.
+
+Format objek:
+
+```json
+{
+  "enabled": true,
+  
+  ... // Medan Dengar
+}
+```
+
+Medan objek:
+
+- `enabled`: **Wajib** Dayakan pelayan STUN.
+- `listen`: **Wajib** Alamat pendengaran pelayan STUN, lalai ialah `::`.
+- `listen_port`: **Wajib** Port pendengaran pelayan STUN, lalai ialah `3478`.
+- `Medan Dengar lain`: [Medan Dengar](/configuration/shared/listen/)
+
+Menetapkan nilai `stun` kepada nombor `__PORT__` adalah bersamaan dengan mengkonfigurasi:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

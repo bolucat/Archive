@@ -1,0 +1,124 @@
+---
+title: TUIC
+---
+
+### গঠন [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "2DD61D93-75D8-4DA4-AC0E-6AECE7EAC365",
+  "password": "hello",
+  "congestion_control": "cubic",
+  "udp_relay_mode": "native",
+  "udp_over_stream": false,
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "network": "tcp",
+  "tls": {},
+
+  ... // QUIC ফিল্ড
+
+  ... // ডায়াল ফিল্ড
+}
+```
+
+### ফিল্ড [#fields]
+
+#### server
+
+**আবশ্যক**
+
+সার্ভারের অ্যাড্রেস।
+
+#### server_port
+
+**আবশ্যক**
+
+সার্ভারের পোর্ট।
+
+#### uuid
+
+**আবশ্যক**
+
+TUIC ব্যবহারকারীর uuid।
+
+#### password
+
+TUIC ব্যবহারকারীর পাসওয়ার্ড।
+
+#### congestion_control
+
+QUIC কনজেশন কন্ট্রোল অ্যালগরিদম।
+
+এদের মধ্যে একটি: `cubic`, `new_reno`, `bbr`।
+
+ডিফল্টভাবে `cubic` ব্যবহৃত হয়।
+
+#### udp_relay_mode
+
+UDP প্যাকেট রিলে মোড।
+
+| মোড    | বিবরণ                                                                   |
+|:-------|:------------------------------------------------------------------------|
+| native | নেটিভ UDP বৈশিষ্ট্য                                                     |
+| quic   | QUIC স্ট্রিম ব্যবহার করে লসলেস UDP রিলে, অতিরিক্ত ওভারহেড যুক্ত হয়     |
+
+ডিফল্টভাবে `native` ব্যবহৃত হয়।
+
+`udp_over_stream`-এর সাথে সাংঘর্ষিক।
+
+#### udp_over_stream
+
+এটি [UDP over TCP প্রোটোকল](/configuration/shared/udp-over-tcp/)-এর TUIC পোর্ট, যা QUIC
+স্ট্রিম-ভিত্তিক UDP রিলে মোড প্রদানের জন্য তৈরি করা হয়েছে যা TUIC নিজে দেয় না। যেহেতু এটি একটি অ্যাড-অন প্রোটোকল,
+তাই সার্ভার হিসেবে আপনাকে sing-box অথবা এই প্রোটোকলের সাথে সামঞ্জস্যপূর্ণ অন্য কোনো প্রোগ্রাম ব্যবহার করতে হবে।
+
+সঠিক UDP প্রক্সি ব্যবহারের ক্ষেত্রে এই মোডের কোনো ইতিবাচক প্রভাব নেই এবং এটি শুধুমাত্র স্ট্রিমিং UDP
+ট্র্যাফিক (মূলত QUIC স্ট্রিম) রিলে করার জন্যই প্রয়োগ করা উচিত।
+
+`udp_relay_mode`-এর সাথে সাংঘর্ষিক।
+
+#### zero_rtt_handshake
+
+ক্লায়েন্টের দিকে 0-RTT QUIC সংযোগ হ্যান্ডশেক চালু করে।  
+যেহেতু প্রোটোকলটি সম্পূর্ণ মাল্টিপ্লেক্সড, তাই পারফরম্যান্সে এর তেমন কোনো প্রভাব নেই।  
+
+<Callout type="warn">
+
+এটি বন্ধ রাখার জোরালো পরামর্শ দেওয়া হয়, কারণ এটি রিপ্লে আক্রমণের ঝুঁকিতে থাকে।
+দেখুন [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones)।
+
+</Callout>
+
+#### heartbeat
+
+সংযোগ সচল রাখার জন্য হার্টবিট প্যাকেট পাঠানোর বিরতি।
+
+ডিফল্টভাবে `10s` ব্যবহৃত হয়।
+
+#### network
+
+চালু থাকা নেটওয়ার্ক।
+
+`tcp` `udp`-এর মধ্যে একটি।
+
+ডিফল্টভাবে উভয়ই চালু থাকে।
+
+#### tls
+
+**আবশ্যক**
+
+TLS কনফিগারেশন, দেখুন [TLS](/configuration/shared/tls/#outbound)।
+
+### QUIC ফিল্ড [#quic-fields]
+
+বিস্তারিত জানতে [QUIC ফিল্ড](/configuration/shared/quic/) দেখুন।
+
+### ডায়াল ফিল্ড [#dial-fields]
+
+বিস্তারিত জানতে [ডায়াল ফিল্ড](/configuration/shared/dial/) দেখুন।

@@ -1,0 +1,63 @@
+---
+title: Certificat
+---
+
+<Callout type="info" title="Canvis a sing-box 1.13.0">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### Estructura [#structure]
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+Pots ometre els claudàtors [] de la matriu JSON quan el contingut és un sol element
+
+</Callout>
+
+### Camps [#fields]
+
+#### store
+
+La llista per defecte de certificats CA X509 de confiança.
+
+| Tipus                   | Descripció                                                                                                     |
+|-------------------------|----------------------------------------------------------------------------------------------------------------|
+| `system` (per defecte)  | Certificats CA de confiança del sistema                                                                        |
+| `mozilla`               | [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates) sense els certificats CA xinesos   |
+| `chrome`                | [Chrome Root Store](https://g.co/chrome/root-policy) sense els certificats CA xinesos                         |
+| `none`                  | Llista buida                                                                                                   |
+
+#### certificate
+
+La matriu de línies dels certificats de confiança, en format PEM.
+
+#### certificate_path
+
+<Callout type="info">
+
+Es torna a carregar automàticament si el fitxer es modifica.
+
+</Callout>
+
+Els camins dels certificats de confiança, en format PEM.
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+Es torna a carregar automàticament si el fitxer es modifica.
+
+</Callout>
+
+El camí del directori on cercar els certificats de confiança, en format PEM.

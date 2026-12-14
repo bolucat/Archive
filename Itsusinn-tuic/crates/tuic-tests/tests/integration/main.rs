@@ -12,6 +12,7 @@ mod ech;
 mod echo;
 mod graceful_shutdown;
 mod guard_drop;
+mod idle_heartbeat;
 mod negative_handshake;
 mod post_quantum;
 #[cfg(not(target_arch = "loongarch64"))]

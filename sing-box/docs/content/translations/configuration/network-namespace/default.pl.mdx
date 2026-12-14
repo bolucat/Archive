@@ -1,0 +1,29 @@
+---
+title: Domyślna
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Dołącza do istniejącej przestrzeni nazw sieci.
+
+### Struktura [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "default", // opcjonalnie
+      "tag": "",
+      "path": ""
+    }
+  ]
+}
+```
+
+### Pola [#fields]
+
+#### path
+
+**Wymagane**
+
+Nazwa lub ścieżka przestrzeni nazw sieci, na przykład `sing` lub `/run/netns/sing`.

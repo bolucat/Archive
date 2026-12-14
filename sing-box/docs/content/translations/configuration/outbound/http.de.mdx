@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+Der `http`-Outbound ist ein HTTP-CONNECT-Proxy-Client.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // HTTP2-Felder / QUIC-Felder
+  ... // Dial-Felder
+}
+```
+
+### Felder [#fields]
+
+#### server
+
+**Erforderlich**
+
+Die Serveradresse.
+
+#### server_port
+
+**Erforderlich**
+
+Der Serverport.
+
+#### username
+
+Benutzername für die Basic-Autorisierung.
+
+#### password
+
+Passwort für die Basic-Autorisierung.
+
+#### path
+
+Pfad der HTTP-Anfrage.
+
+#### headers
+
+Zusätzliche Header der HTTP-Anfrage.
+
+#### version
+
+<Callout type="info" title="Seit sing-box 1.15.0" />
+
+HTTP-Version.
+
+Verfügbare Werte: `1`, `2`, `3`.
+
+Standardmäßig wird `2` verwendet bzw. `1`, wenn `path` oder der `Host`-Header gesetzt ist.
+
+`path` und der `Host`-Header sind nur für `1` verfügbar.
+
+Bei `3` werden die [HTTP2-Felder](#http2-fields) durch die [QUIC-Felder](#quic-fields) ersetzt.
+
+#### disable_version_fallback
+
+<Callout type="info" title="Seit sing-box 1.15.0" />
+
+Deaktiviert den automatischen Fallback auf eine niedrigere HTTP-Version.
+
+#### tls
+
+TLS-Konfiguration, siehe [TLS](/configuration/shared/tls/#outbound).
+
+### HTTP2-Felder [#http2-fields]
+
+<Callout type="info" title="Seit sing-box 1.15.0" />
+
+Wenn `version` den Wert `2` hat (Standard).
+
+Details findest du unter [HTTP2-Felder](/configuration/shared/http2/).
+
+### QUIC-Felder [#quic-fields]
+
+<Callout type="info" title="Seit sing-box 1.15.0" />
+
+Wenn `version` den Wert `3` hat.
+
+Details findest du unter [QUIC-Felder](/configuration/shared/quic/).
+
+### Dial-Felder [#dial-fields]
+
+Details findest du unter [Dial-Felder](/configuration/shared/dial/).

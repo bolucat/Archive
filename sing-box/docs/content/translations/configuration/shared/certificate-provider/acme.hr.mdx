@@ -1,0 +1,162 @@
+---
+title: ACME
+---
+
+<Callout type="info" title="Promjene u verziji sing-box 1.14.0">
+
+- ➕ [account_key](#account_key)
+- ➕ [key_type](#key_type)
+- ➕ [profile](#profile)
+- ➕ [http_client](#http_client)
+
+</Callout>
+
+<Callout type="info">
+
+Potrebna je oznaka izgradnje `with_acme`.
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "acme",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "default_server_name": "",
+  "email": "",
+  "provider": "",
+  "account_key": "",
+  "disable_http_challenge": false,
+  "disable_tls_alpn_challenge": false,
+  "alternative_http_port": 0,
+  "alternative_tls_port": 0,
+  "external_account": {
+    "key_id": "",
+    "mac_key": ""
+  },
+  "dns01_challenge": {},
+  "key_type": "",
+  "profile": "",
+  "http_client": "" // ili {}
+}
+```
+
+### Polja [#fields]
+
+#### domain
+
+**Obavezno**
+
+Popis domena.
+
+#### data_directory
+
+Direktorij za pohranu ACME podataka.
+
+Ako je prazno, koristi se `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic`.
+
+#### default_server_name
+
+Naziv poslužitelja koji se koristi pri odabiru certifikata ako je polje ServerName u poruci ClientHello prazno.
+
+#### email
+
+Adresa e-pošte koja se koristi pri izradi novog ili odabiru postojećeg računa na ACME poslužitelju.
+
+#### provider
+
+Pružatelj ACME CA certifikata koji se koristi.
+
+| Vrijednost              | Pružatelj     |
+|-------------------------|---------------|
+| `letsencrypt (zadano)`  | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | Prilagođeno   |
+
+Kada je `provider` postavljen na `zerossl`, sing-box će automatski zatražiti ZeroSSL EAB vjerodajnice ako je postavljeno polje `email`, a
+`external_account` je prazno.
+
+Kada je `provider` postavljen na `zerossl`, obavezno je barem jedno od polja `external_account`, `email` ili `account_key`.
+
+#### account_key
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+Privatni ključ postojećeg ACME računa u PEM zapisu.
+
+#### disable_http_challenge
+
+Onemogućuje sve HTTP izazove.
+
+#### disable_tls_alpn_challenge
+
+Onemogućuje sve TLS-ALPN izazove.
+
+#### alternative_http_port
+
+Zamjenski port koji se koristi za ACME HTTP izazov; ako nije prazno, ovaj se port koristi umjesto porta 80 za pokretanje
+slušatelja za HTTP izazov.
+
+#### alternative_tls_port
+
+Zamjenski port koji se koristi za ACME TLS-ALPN izazov; sustav mora proslijediti port 443 na ovaj port kako bi izazov
+uspio.
+
+#### external_account
+
+EAB (External Account Binding) sadrži informacije potrebne za povezivanje ili preslikavanje ACME računa na drugi račun poznat
+izdavatelju certifikata (CA).
+
+Povezivanje vanjskog računa koristi se za pridruživanje ACME računa postojećem računu u sustavu izvan ACME-a, kao što je
+baza korisnika izdavatelja certifikata.
+
+Za omogućivanje povezivanja ACME računa, CA koji upravlja ACME poslužiteljem mora ACME klijentu osigurati MAC ključ i
+identifikator ključa putem nekog mehanizma izvan ACME-a. §7.3.4
+
+#### external_account.key_id
+
+Identifikator ključa.
+
+#### external_account.mac_key
+
+MAC ključ.
+
+#### dns01_challenge
+
+Polje za ACME DNS01 izazov. Ako je konfigurirano, ostale metode izazova bit će onemogućene.
+
+Pojedinosti potražite u [Polja DNS01 izazova](/configuration/shared/dns01_challenge/).
+
+#### key_type
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+Vrsta privatnog ključa koji se generira za nove certifikate.
+
+| Vrijednost | Vrsta   |
+|------------|---------|
+| `ed25519`  | Ed25519 |
+| `p256`     | P-256   |
+| `p384`     | P-384   |
+| `rsa2048`  | RSA     |
+| `rsa4096`  | RSA     |
+
+#### profile
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+ACME profil koji se koristi za izdavanje certifikata.
+
+Kada je prazno i `provider` je Let's Encrypt, automatski se koristi `shortlived` ako je bilo koja domena IP adresa.
+
+#### http_client
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+HTTP klijent za sve HTTP zahtjeve pružatelja.
+
+Pojedinosti potražite u [Polja HTTP klijenta](/configuration/shared/http-client/).

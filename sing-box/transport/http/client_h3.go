@@ -112,16 +112,10 @@ func (c *http3ClientImpl) acquire(ctx context.Context) (*http3Conn, error) {
 }
 
 func (c *http3ClientImpl) dialConn(ctx context.Context, offer *dialOffer) (*http3Conn, error) {
-	dialCtx := ctx
-	if deadline, ok := ctx.Deadline(); ok && c.allowFallback {
-		var cancel context.CancelFunc
-		dialCtx, cancel = context.WithTimeout(ctx, time.Until(deadline)/2)
-		defer cancel()
-	}
 	var quicConn *quic.Conn
-	rawConn, err := c.dialer.DialContext(adapter.ContextForMultiplexSession(dialCtx), N.NetworkUDP, c.server)
+	rawConn, err := c.dialer.DialContext(adapter.ContextForMultiplexSession(ctx), N.NetworkUDP, c.server)
 	if err == nil {
-		quicConn, err = qtls.DialEarly(dialCtx, rawConn, c.tlsConfig, c.quicConfig, nil)
+		quicConn, err = qtls.DialEarly(ctx, rawConn, c.tlsConfig, c.quicConfig, nil)
 		if err != nil {
 			rawConn.Close()
 		} else {
@@ -210,8 +204,22 @@ func (c *http3ClientImpl) openRequestStream(ctx context.Context, extendedConnect
 }
 
 func (c *http3ClientImpl) openStream(ctx context.Context, request *http.Request, extendedConnect bool, keepSession bool) (*http3.RequestStream, *http3Conn, error) {
-	conn, stream, err := c.openRequestStream(ctx, extendedConnect, keepSession)
+	openCtx := ctx
+	var cancel context.CancelFunc
+	if deadline, ok := ctx.Deadline(); ok && c.allowFallback {
+		openCtx, cancel = context.WithTimeout(ctx, time.Until(deadline)/2)
+	}
+	conn, stream, err := c.openRequestStream(openCtx, extendedConnect, keepSession)
+	if cancel != nil {
+		cancel()
+	}
 	if err != nil {
+		if ctx.Err() != nil {
+			return nil, nil, ctx.Err()
+		}
+		if openCtx.Err() == context.DeadlineExceeded && errors.Is(err, context.DeadlineExceeded) {
+			err = E.Cause1(ErrHTTP3Unavailable, err)
+		}
 		return nil, nil, err
 	}
 	stop := context.AfterFunc(ctx, func() {

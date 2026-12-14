@@ -1,0 +1,130 @@
+---
+title: Hysteria
+---
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-in",
+  
+  ... // கேட்டல் புலங்கள்
+
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+
+  "users": [
+    {
+      "name": "sekai",
+      "auth": "",
+      "auth_str": "password"
+    }
+  ],
+  
+  "tls": {},
+
+  ... // QUIC புலங்கள்
+
+  // வழக்கொழிந்தது
+
+  "recv_window_conn": 0,
+  "recv_window_client": 0,
+  "max_conn_client": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### கேட்டல் புலங்கள் [#listen-fields]
+
+விவரங்களுக்கு [கேட்டல் புலங்கள்](/configuration/shared/listen/) ஐப் பார்க்கவும்.
+
+### புலங்கள் [#fields]
+
+#### up, down [#up-down]
+
+**அவசியம்**
+
+வடிவம்: `[முழு எண்] [அலகு]` எ.கா. `100 Mbps, 640 KBps, 2 Gbps`
+
+ஆதரிக்கப்படும் அலகுகள் (எழுத்து வகை வேறுபாடு உண்டு, b = பிட்கள், B = பைட்டுகள், 8b=1B):
+
+    bps (விநாடிக்கு பிட்கள்)
+    Bps (விநாடிக்கு பைட்டுகள்)
+    Kbps (விநாடிக்கு கிலோபிட்கள்)
+    KBps (விநாடிக்கு கிலோபைட்டுகள்)
+    Mbps (விநாடிக்கு மெகாபிட்கள்)
+    MBps (விநாடிக்கு மெகாபைட்டுகள்)
+    Gbps (விநாடிக்கு ஜிகாபிட்கள்)
+    GBps (விநாடிக்கு ஜிகாபைட்டுகள்)
+    Tbps (விநாடிக்கு டெராபிட்கள்)
+    TBps (விநாடிக்கு டெராபைட்டுகள்)
+
+#### up_mbps, down_mbps [#up_mbps-down_mbps]
+
+**அவசியம்**
+
+Mbps இல் `up, down`.
+
+#### obfs
+
+குழப்பமாக்கப்பட்ட (obfuscated) கடவுச்சொல்.
+
+#### users
+
+Hysteria பயனர்கள்.
+
+#### users.auth
+
+base64 இல் அங்கீகாரக் கடவுச்சொல்.
+
+#### users.auth_str
+
+அங்கீகாரக் கடவுச்சொல்.
+
+#### tls
+
+**அவசியம்**
+
+TLS உள்ளமைவு; [TLS](/configuration/shared/tls/#inbound) ஐப் பார்க்கவும்.
+
+### QUIC புலங்கள் [#quic-fields]
+
+விவரங்களுக்கு [QUIC புலங்கள்](/configuration/shared/quic/) ஐப் பார்க்கவும்.
+
+### வழக்கொழிந்த புலங்கள் [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="sing-box 1.14.0 இல் வழக்கொழிந்தது">
+
+இதற்குப் பதிலாக QUIC புலங்களில் உள்ள `stream_receive_window` ஐப் பயன்படுத்தவும்.
+
+</Callout>
+
+#### recv_window_client
+
+<Callout type="error" title="sing-box 1.14.0 இல் வழக்கொழிந்தது">
+
+இதற்குப் பதிலாக QUIC புலங்களில் உள்ள `connection_receive_window` ஐப் பயன்படுத்தவும்.
+
+</Callout>
+
+#### max_conn_client
+
+<Callout type="error" title="sing-box 1.14.0 இல் வழக்கொழிந்தது">
+
+இதற்குப் பதிலாக QUIC புலங்களில் உள்ள `max_concurrent_streams` ஐப் பயன்படுத்தவும்.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="sing-box 1.14.0 இல் வழக்கொழிந்தது">
+
+இதற்குப் பதிலாக QUIC புலங்களில் உள்ள `disable_path_mtu_discovery` ஐப் பயன்படுத்தவும்.
+
+</Callout>

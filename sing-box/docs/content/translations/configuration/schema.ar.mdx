@@ -1,0 +1,44 @@
+---
+title: JSON Schema
+---
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+يوفّر sing-box مخطط JSON Schema Draft 2020-12 لملفات الإعدادات.
+ويمكن للمحررات المتوافقة استخدامه للإكمال التلقائي والتحقق من الصحة.
+
+### الهيكل [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json"
+}
+```
+
+### الحقول [#fields]
+
+#### $schema
+
+عنوان URI للمخطط الذي تستخدمه المحررات المتوافقة.
+
+المخطط المنشور مع هذا التوثيق متاح على
+[sing-box.sagernet.org/schema.json](https://sing-box.sagernet.org/schema.json).
+
+### التوليد [#generate]
+
+استخدم الأمر التالي لتوليد مخطط مطابق للملف التنفيذي المثبّت:
+
+```bash
+sing-box schema -o schema.json
+```
+
+بدون `--output`، يُكتَب المخطط إلى المخرج القياسي.
+ويعكس المخطط المُولَّد الميزات المضمّنة في البناء الحالي.
+
+يمكنك بعد ذلك الإشارة إلى المخطط المحلي من ملف الإعدادات:
+
+```json
+{
+  "$schema": "./schema.json"
+}
+```

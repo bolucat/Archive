@@ -1,0 +1,216 @@
+---
+title: Popis zastarjelih značajki
+---
+
+## 1.15.0
+
+#### Opcija `stack` za TUN [#tun-stack-option]
+
+Opcija `stack` za TUN zastarjela je i bit će uklonjena u verziji sing-box 1.17.0.
+
+Od verzije 1.15.0 sing-tun koristi vlastiti TCP/IP stog sa značajnim poboljšanjima u odnosu na sve prethodne
+implementacije u vršnim performansama, energetskoj učinkovitosti i potrošnji memorije.
+Uklonite opciju `stack` kako biste ga koristili; pogledajte [Migracija](/migration/#migrate-tun-stack).
+
+[Oznaka izgradnje](/installation/build-from-source/#build-tags) `with_gvisor` više nije uključena po zadanim postavkama;
+konfiguriranje vrijednosti `gvisor` ili `mixed` bez nje pokreće upozorenje o zastarjelosti i prebacuje se na vlastiti TCP/IP stog biblioteke sing-tun.
+
+#### Numerički `fallback_delay` u radnjama pravila usmjeravanja [#numeric-fallback_delay-in-route-rule-actions]
+
+Numerički `fallback_delay` u radnjama pravila usmjeravanja zastario je;
+umjesto toga upotrijebite znakovni niz trajanja (kao što je `"300ms"`).
+
+Stari format bit će uklonjen u verziji sing-box 1.17.0.
+
+## 1.14.10
+
+#### Usluge CCM i OCM
+
+Usluge CCM i OCM uklonjene su u verziji sing-box 1.14.10.
+
+Ova upotreba nema vrijednost; umjesto toga koristite ADE. Obje usluge već dugo ne mogu ispravno raditi i nose rizike.
+
+## 1.14.0
+
+#### Naslijeđena opcija `download_detour` udaljenog skupa pravila [#legacy-download_detour-remote-rule-set-option]
+
+Naslijeđena opcija `download_detour` za udaljeni skup pravila zastarjela je;
+umjesto toga koristite `http_client`.
+
+Staro polje bit će uklonjeno u verziji sing-box 1.16.0.
+
+#### Implicitni zadani HTTP klijent [#implicit-default-http-client]
+
+Implicitni zadani HTTP klijent koji koristi zadanu odlaznu vezu za udaljene skupove pravila zastario je.
+Eksplicitno konfigurirajte `http_clients` i `route.default_http_client`.
+
+Staro ponašanje bit će uklonjeno u verziji sing-box 1.16.0.
+
+#### Umetnute ACME opcije u TLS-u [#inline-acme-options-in-tls]
+
+Umetnute ACME opcije (`tls.acme`) zastarjele su
+i mogu se zamijeniti ACME pružateljem certifikata;
+pogledajte [Migracija](/migration/#migrate-inline-acme-to-certificate-provider).
+
+Stara polja bit će uklonjena u verziji sing-box 1.16.0.
+
+#### Naslijeđena opcija `strategy` u radnji DNS pravila [#legacy-strategy-dns-rule-action-option]
+
+Naslijeđena opcija `strategy` u radnji DNS pravila zastarjela je.
+
+Stara polja bit će uklonjena u verziji sing-box 1.16.0.
+
+#### Naslijeđena stavka DNS pravila `rule_set_ip_cidr_accept_empty` [#legacy-rule_set_ip_cidr_accept_empty-dns-rule-item]
+
+Naslijeđena stavka DNS pravila `rule_set_ip_cidr_accept_empty` zastarjela je;
+pogledajte [Migracija](/migration/#migrate-address-filter-fields-to-response-matching).
+
+Stara polja bit će uklonjena u verziji sing-box 1.16.0.
+
+#### DNS opcija `independent_cache` [#independent_cache-dns-option]
+
+DNS opcija `independent_cache` zastarjela je;
+pogledajte [Migracija](/migration/#migrate-independent-dns-cache).
+
+Stara polja bit će uklonjena u verziji sing-box 1.16.0.
+
+#### Opcija datoteke predmemorije `store_rdrc` [#store_rdrc-cache-file-option]
+
+Opcija datoteke predmemorije `store_rdrc` zastarjela je;
+pogledajte [Migracija](/migration/#migrate-store_rdrc).
+
+Stara polja bit će uklonjena u verziji sing-box 1.16.0.
+
+#### Naslijeđena polja filtra adresa u DNS pravilima [#legacy-address-filter-fields-in-dns-rules]
+
+Naslijeđena polja filtra adresa (`ip_cidr`, `ip_is_private` bez `match_response`)
+u DNS pravilima zastarjela su;
+pogledajte [Migracija](/migration/#migrate-address-filter-fields-to-response-matching).
+
+Staro ponašanje bit će uklonjeno u verziji sing-box 1.16.0.
+
+## 1.12.0
+
+#### Naslijeđeni formati DNS poslužitelja [#legacy-dns-server-formats]
+
+DNS poslužitelji su refaktorirani;
+pogledajte [Migracija](/migration/#migrate-to-new-dns-server-formats).
+
+Stari formati uklonjeni su u verziji sing-box 1.14.0.
+
+#### Stavka DNS pravila `outbound` [#outbound-dns-rule-item]
+
+Naslijeđena DNS pravila s poljem `outbound` zastarjela su
+i mogu se zamijeniti poljima za povezivanje;
+pogledajte [Migracija](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver).
+
+#### Naslijeđena polja za ECH [#legacy-ech-fields]
+
+Podrška za ECH premještena je na standardnu biblioteku u verziji sing-box 1.12.0,
+koja ne dolazi s podrškom za PQ sheme potpisa,
+pa je `pq_signature_schemes_enabled` zastarjelo i više ne radi.
+
+Također, `dynamic_record_sizing_disabled` nema nikakve veze s ECH-om,
+dodano je pogreškom, zastarjelo je i više ne radi.
+
+Ta su polja uklonjena u verziji sing-box 1.13.0.
+
+## 1.11.0
+
+#### Naslijeđene posebne odlazne veze [#legacy-special-outbounds]
+
+Naslijeđene posebne odlazne veze (`block` / `dns`) zastarjele su
+i mogu se zamijeniti radnjama pravila;
+pogledajte [Migracija](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+Stara polja uklonjena su u verziji sing-box 1.13.0.
+
+#### Naslijeđena polja dolaznih veza [#legacy-inbound-fields]
+
+Naslijeđena polja dolaznih veza (`inbound.<sniff/domain_strategy/...>`) zastarjela su
+i mogu se zamijeniti radnjama pravila;
+pogledajte [Migracija](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+Stara polja uklonjena su u verziji sing-box 1.13.0.
+
+#### Polja nadjačavanja odredišta u izravnoj odlaznoj vezi [#destination-override-fields-in-direct-outbound]
+
+Polja nadjačavanja odredišta (`override_address` / `override_port`) u izravnoj odlaznoj vezi zastarjela su
+i mogu se zamijeniti radnjama pravila;
+pogledajte [Migracija](/migration/#migrate-destination-override-fields-to-route-options).
+
+Stara polja uklonjena su u verziji sing-box 1.13.0.
+
+#### Odlazna veza WireGuard [#wireguard-outbound]
+
+Odlazna veza WireGuard zastarjela je i može se zamijeniti krajnjom točkom;
+pogledajte [Migracija](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+Stara odlazna veza uklonjena je u verziji sing-box 1.13.0.
+
+#### Opcija GSO u TUN-u [#gso-option-in-tun]
+
+GSO nema prednosti u scenarijima transparentnog proxyja, zastario je i više ne radi u TUN-u.
+
+Stara polja uklonjena su u verziji sing-box 1.13.0.
+
+## 1.10.0
+
+#### Polja adresa za TUN spojena su [#tun-address-fields-are-merged]
+
+`inet4_address` i `inet6_address` spojeni su u `address`,
+`inet4_route_address` i `inet6_route_address` spojeni su u `route_address`,
+`inet4_route_exclude_address` i `inet6_route_exclude_address` spojeni su u `route_exclude_address`.
+
+Stara polja uklonjena su u verziji sing-box 1.12.0.
+
+#### Stavke pravila za podudaranje izvora preimenovane su [#match-source-rule-items-are-renamed]
+
+Stavke pravila usmjeravanja i DNS pravila `rule_set_ipcidr_match_source` preimenovane su u
+`rule_set_ip_cidr_match_source` i uklonjene u verziji sing-box 1.11.0.
+
+#### Ukinuta podrška za go1.18 i go1.19 [#drop-support-for-go118-and-go119]
+
+Zbog poteškoća u održavanju, sing-box 1.10.0 za kompilaciju zahtijeva najmanje Go 1.20.
+
+## 1.8.0
+
+#### Datoteka predmemorije i povezane značajke u Clash API-ju [#cache-file-and-related-features-in-clash-api]
+
+`cache_file` i povezane značajke u Clash API-ju premještene su u neovisne opcije `cache_file`;
+pogledajte [Migracija](/migration/#migrate-cache-file-from-clash-api-to-independent-options).
+
+#### GeoIP
+
+GeoIP je zastario i uklonjen je u verziji sing-box 1.12.0.
+
+Nacionalna baza podataka MaxMind GeoIP, kao baza za klasifikaciju IP adresa,
+nije u potpunosti prikladna za zaobilaženje prometa,
+a sve postojeće implementacije imaju veliku potrošnju memorije i teško se održavaju.
+
+sing-box 1.8.0 uvodi [skup pravila](/configuration/rule-set/), koji može u potpunosti zamijeniti GeoIP;
+pogledajte [Migracija](/migration/#migrate-geoip-to-rule-sets).
+
+#### Geosite
+
+Geosite je zastario i uklonjen je u verziji sing-box 1.12.0.
+
+Geosite, projekt `domain-list-community` koji je V2Ray održavao kao rano rješenje za zaobilaženje prometa,
+ima niz problema, uključujući nedostatak održavanja, netočna pravila i teško upravljanje.
+
+sing-box 1.8.0 uvodi [skup pravila](/configuration/rule-set/), koji može u potpunosti zamijeniti Geosite;
+pogledajte [Migracija](/migration/#migrate-geosite-to-rule-sets).
+
+## 1.6.0
+
+Sljedeće značajke bit će označene kao zastarjele u verziji 1.5.0 i potpuno uklonjene u verziji 1.6.0.
+
+#### ShadowsocksR
+
+Podrška za ShadowsocksR nikada nije bila omogućena po zadanim postavkama; budući da je najčešće korištena ploča za prodaju proxyja u
+ilegalnoj industriji prestala koristiti ovaj protokol, više nema smisla održavati ga.
+
+#### Proxy Protocol [#proxy-protocol]
+
+Proxy Protocol dodan je putem pull zahtjeva, ima problema, koristi se samo na pozadinskoj strani HTTP multipleksera poput nginxa,
+nametljiv je i besmislen za proxy svrhe.

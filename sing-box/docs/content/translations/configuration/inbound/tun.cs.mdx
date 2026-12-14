@@ -1,0 +1,775 @@
+---
+title: Tun
+---
+
+<Callout type="info" title="Změny v sing-box 1.15.0">
+
+- ➕ [multi_queue](#multi_queue)
+- ⏳ [stack](#stack)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.14.0">
+
+- ➕ [include_mac_address](#include_mac_address)
+- ➕ [exclude_mac_address](#exclude_mac_address)
+- ➕ [dns_mode](#dns_mode)
+- ➕ [dns_address](#dns_address)
+- ➕ [netns](#netns)
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.13.3">
+
+- ⚠️ [strict_route](#strict_route)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.13.0">
+
+- ➕ [auto_redirect_reset_mark](#auto_redirect_reset_mark)
+- ➕ [auto_redirect_nfqueue](#auto_redirect_nfqueue)
+- ➕ [exclude_mptcp](#exclude_mptcp)
+- ➕ [auto_redirect_iproute2_fallback_rule_index](#auto_redirect_iproute2_fallback_rule_index)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.12.0">
+
+- ➕ [loopback_address](#loopback_address)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.11.0">
+
+- 🗑️ [gso](#gso)
+- ⚠️ [route_address_set](#route_address_set)
+- ⚠️ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.10.0">
+
+- ➕ [address](#address)
+- ⏳ [inet4_address](#inet4_address)
+- ⏳ [inet6_address](#inet6_address)
+- ➕ [route_address](#route_address)
+- ⏳ [inet4_route_address](#inet4_route_address)
+- ⏳ [inet6_route_address](#inet6_route_address)
+- ➕ [route_exclude_address](#route_exclude_address)
+- ⏳ [inet4_route_exclude_address](#inet4_route_exclude_address)
+- ⏳ [inet6_route_exclude_address](#inet6_route_exclude_address)
+- ➕ [iproute2_table_index](#iproute2_table_index)
+- ➕ [iproute2_rule_index](#iproute2_rule_index)
+- ➕ [auto_redirect](#auto_redirect)
+- ➕ [auto_redirect_input_mark](#auto_redirect_input_mark)
+- ➕ [auto_redirect_output_mark](#auto_redirect_output_mark)
+- ➕ [route_address_set](#route_address_set)
+- ➕ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.9.0">
+
+- ➕ [platform.http_proxy.bypass_domain](#platformhttp_proxybypass_domain)
+- ➕ [platform.http_proxy.match_domain](#platformhttp_proxymatch_domain)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.8.0">
+
+- ➕ [gso](#gso)
+- ⚠️ [stack](#stack)
+
+</Callout>
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu, Windows a macOS.
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "tun",
+  "tag": "tun-in",
+  "interface_name": "tun0",
+  "netns": "",
+  "address": [
+    "172.18.0.1/30",
+    "fdfe:dcba:9876::1/126"
+  ],
+  "mtu": 9000,
+  "dns_mode": "hijack",
+  "dns_address": [
+    "172.18.0.2",
+    "fdfe:dcba:9876::2"
+  ],
+  "auto_route": true,
+  "iproute2_table_index": 2022,
+  "iproute2_rule_index": 9000,
+  "auto_redirect": true,
+  "auto_redirect_input_mark": "0x2023",
+  "auto_redirect_output_mark": "0x2024",
+  "auto_redirect_reset_mark": "0x2025",
+  "auto_redirect_nfqueue": 100,
+  "auto_redirect_iproute2_fallback_rule_index": 32768,
+  "exclude_mptcp": false,
+  "loopback_address": [
+    "10.7.0.1"
+  ],
+  "strict_route": true,
+  "route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1",
+    "::/1",
+    "8000::/1"
+  ],
+  "route_exclude_address": [
+    "192.168.0.0/16",
+    "fc00::/7"
+  ],
+  "route_address_set": [
+    "geoip-cloudflare"
+  ],
+  "route_exclude_address_set": [
+    "geoip-cn"
+  ],
+  "endpoint_independent_nat": false,
+
+  ... // Pole UDP NAT
+
+  "multi_queue": false,
+  "include_interface": [
+    "lan0"
+  ],
+  "exclude_interface": [
+    "lan1"
+  ],
+  "include_uid": [
+    0
+  ],
+  "include_uid_range": [
+    "1000:99999"
+  ],
+  "exclude_uid": [
+    1000
+  ],
+  "exclude_uid_range": [
+    "1000:99999"
+  ],
+  "include_android_user": [
+    0,
+    10
+  ],
+  "include_package": [
+    "com.android.chrome"
+  ],
+  "exclude_package": [
+    "com.android.captiveportallogin"
+  ],
+  "include_mac_address": [
+    "00:11:22:33:44:55"
+  ],
+  "exclude_mac_address": [
+    "66:77:88:99:aa:bb"
+  ],
+  "platform": {
+    "http_proxy": {
+      "enabled": false,
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "bypass_domain": [],
+      "match_domain": []
+    }
+  },
+  // Zastaralé
+  "stack": "system",
+  "gso": false,
+  "inet4_address": [
+    "172.19.0.1/30"
+  ],
+  "inet6_address": [
+    "fdfe:dcba:9876::1/126"
+  ],
+  "inet4_route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1"
+  ],
+  "inet6_route_address": [
+    "::/1",
+    "8000::/1"
+  ],
+  "inet4_route_exclude_address": [
+    "192.168.0.0/16"
+  ],
+  "inet6_route_exclude_address": [
+    "fc00::/7"
+  ]
+}
+```
+
+<Callout type="info">
+
+Pokud obsah obsahuje jen jednu položku, můžete vynechat závorky pole JSON []
+
+</Callout>
+
+<Callout type="warn">
+
+Pokud tun běží v neprivilegovaném režimu, adresy a MTU se nenakonfigurují automaticky; ujistěte se, že je nastavení správné.
+
+</Callout>
+
+### Pole [#fields]
+
+#### interface_name
+
+Název virtuálního zařízení; pokud je prázdný, vybere se automaticky.
+
+#### netns
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu.
+
+</Callout>
+
+Vytvoří rozhraní tun v zadaném síťovém jmenném prostoru: název, cesta nebo tag
+[síťového jmenného prostoru](/configuration/network-namespace/).
+
+Pokud je nastaveno, `auto_route` a `auto_redirect` pracují uvnitř jmenného prostoru a oprávnění root
+nejsou potřeba, pokud jmenný prostor patří aktuálnímu uživateli.
+
+Koliduje s `platform`.
+
+#### address
+
+Prefixy IPv4 a IPv6 rozhraní tun.
+
+#### inet4_address
+
+<Callout type="error" title="Zastaralé v sing-box 1.10.0">
+
+`inet4_address` bylo sloučeno do `address` a bude odstraněno v sing-box 1.12.0.
+
+</Callout>
+
+Prefix IPv4 rozhraní tun.
+
+#### inet6_address
+
+<Callout type="error" title="Zastaralé v sing-box 1.10.0">
+
+`inet6_address` bylo sloučeno do `address` a bude odstraněno v sing-box 1.12.0.
+
+</Callout>
+
+Prefix IPv6 rozhraní tun.
+
+#### mtu
+
+Maximální přenosová jednotka.
+
+#### dns_mode
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Způsob zpracování DNS na rozhraní TUN.
+
+| Režim      | Popis                                                                                                                                                      |
+|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `disabled` | Nekonfiguruje nativní DNS a nezachytává provoz DNS.                                                                                                        |
+| `native`   | Nastaví nativní DNS rozhraní platformy, kde je to možné: DNS pro jednotlivá rozhraní ve Windows a na platformách Apple a DNS rozhraní `systemd-resolved` v Linuxu. |
+| `hijack`   | Stejné jako `native`, navíc se zachytáváním portu 53 popsaným níže.                                                                                        |
+
+Ve výchozím stavu se používá `hijack`, pokud je povoleno [`auto_route`](#auto_route), jinak se ve výchozím stavu používá `disabled`.
+
+`hijack` k `native` přidává následující:
+
+*V Linuxu*: DNS odesílané samotným hostitelem na adresy jeho vlastních rozhraní
+(například `127.0.0.53` nebo IP hostitele na straně LAN) se nezachytává.
+
+- Bez `auto_redirect` se provoz na port 53 do přímo připojených podsítí
+  také směruje přes TUN. DNS odesílané jinými zařízeními na adresy
+  rozhraní hostitele (například klienti LAN, kteří jako DNS server používají
+  IP brány na straně LAN) se nezachytává.
+- S `auto_redirect` se provoz na port 53 přesměruje na
+  [`dns_address`](#dns_address), včetně DNS odesílaného jinými zařízeními na
+  adresy rozhraní hostitele.
+
+*Ve Windows se [`strict_route`](#strict_route)*: provoz na port 53 procházející
+jinými rozhraními než TUN je blokován.
+
+#### dns_address
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Seznam adres serverů DNS používaných režimem [`dns_mode`](#dns_mode).
+
+Pokud není nastaveno, použije se další adresa po prvním záznamu IPv4 a IPv6 v
+[`address`](#address) a spojení na ni se zpracují jako směrovací akce
+[`hijack-dns`](/configuration/route/rule_action/#hijack-dns).
+
+Pokud je nastaveno, nakonfigurujte směrovací pravidlo [`hijack-dns`](/configuration/route/rule_action/#hijack-dns)
+pro zpracování provozu DNS na tyto adresy.
+
+#### gso
+
+<Callout type="error" title="Zastaralé v sing-box 1.11.0">
+
+GSO nemá pro scénáře transparentní proxy žádné výhody, je zastaralé, již nefunguje a bude odstraněno v sing-box 1.12.0.
+
+</Callout>
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu s povoleným `auto_route`.
+
+</Callout>
+
+Povolí generic segmentation offload.
+
+#### auto_route
+
+Nastaví výchozí trasu na Tun.
+
+<Callout type="info">
+
+Abyste se vyhnuli smyčce provozu, nastavte `route.auto_detect_interface`, `route.default_interface` nebo `outbound.bind_interface`
+
+</Callout>
+
+<Callout type="info" title="Použití s VPN v Androidu">
+
+Ve výchozím stavu má VPN přednost před tun. Aby tun procházel přes VPN, povolte `route.override_android_vpn`.
+
+</Callout>
+
+<Callout type="info" title="Povolte také auto_redirect">
+
+`auto_redirect` se v Linuxu vždy doporučuje: poskytuje lepší směrování, vyšší výkon (lepší než tproxy) a zabraňuje konfliktům mezi TUN a síťmi Docker bridge.
+
+</Callout>
+
+#### iproute2_table_index
+
+Index tabulky iproute2 v Linuxu generované pomocí `auto_route`.
+
+Ve výchozím stavu se používá `2022`.
+
+#### iproute2_rule_index
+
+Počáteční index pravidel iproute2 v Linuxu generovaných pomocí `auto_route`.
+
+Ve výchozím stavu se používá `9000`.
+
+#### auto_redirect
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu s povoleným `auto_route`.
+
+</Callout>
+
+Zlepšuje směrování a výkon TUN pomocí nftables.
+
+`auto_redirect` se v Linuxu vždy doporučuje: poskytuje lepší směrování,
+vyšší výkon (lepší než tproxy)
+a zabraňuje konfliktům mezi TUN a síťmi Docker bridge.
+
+Předběžné párování vyžaduje podporu nfqueue v jádře (`nfnetlink_queue`).
+
+`auto_redirect` je v Androidu plně podporováno prostřednictvím root služby grafického klienta
+nebo root shellu, včetně přeposílaného provozu (hotspot, opakovač).
+
+`auto_redirect` také automaticky vkládá pravidla kompatibility
+do tabulky fw4 v OpenWrt, tj.
+na routerech funguje bez jakékoli další konfigurace.
+
+Koliduje s `route.default_mark` a `[dialOptions].routing_mark`.
+
+#### auto_redirect_input_mark
+
+Značka vstupních spojení používaná `auto_redirect`.
+
+Ve výchozím stavu se používá `0x2023` (`0x400000` v Androidu).
+
+#### auto_redirect_output_mark
+
+Značka výstupních spojení používaná `auto_redirect`.
+
+Ve výchozím stavu se používá `0x2024` (`0x200000` v Androidu).
+
+#### auto_redirect_reset_mark
+
+Značka resetu spojení používaná při předběžném párování `auto_redirect`.
+
+Ve výchozím stavu se používá `0x2025` (`0x600000` v Androidu).
+
+#### auto_redirect_nfqueue
+
+Číslo NFQueue používané při předběžném párování `auto_redirect`.
+
+Ve výchozím stavu se používá `100`.
+
+#### auto_redirect_iproute2_fallback_rule_index
+
+Index záložního pravidla iproute2 v Linuxu generovaného pomocí `auto_redirect`.
+
+Toto pravidlo se kontroluje po výchozích systémových pravidlech (32766: main, 32767: default)
+a směruje provoz do tabulky sing-box pouze tehdy, když v systémových tabulkách není nalezena žádná trasa.
+
+Ve výchozím stavu se používá `32768`.
+
+#### exclude_mptcp
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu s nftables; vyžaduje povolené `auto_route` a `auto_redirect`.
+
+</Callout>
+
+Provoz MPTCP nelze kvůli omezením protokolu transparentně proxyovat.
+
+Takový provoz obvykle vytvářejí systémy Apple.
+
+Pokud je povoleno, spojení MPTCP obejdou sing-box a připojí se přímo; ve výchozím stavu jsou odmítnuta, aby se předešlo chybám.
+
+#### loopback_address
+
+Adresy zpětné smyčky způsobí, že spojení TCP na zadanou adresu se připojí na zdrojovou adresu.
+
+Nastavení hodnoty `10.7.0.1` dosáhne stejného chování jako SideStore/StosVPN.
+
+Pokud je povoleno `auto_redirect`, lze stejného chování dosáhnout i pro zařízení LAN (nejen lokálně) v roli brány.
+
+#### strict_route
+
+Vynutí striktní pravidla směrování, když je povoleno `auto_route`:
+
+*V Linuxu*:
+
+* Nepodporované sítě se stanou nedosažitelnými
+* Z historických důvodů, pokud není povoleno ani `strict_route`, ani `auto_redirect`, veškerý provoz ICMP neprochází přes TUN.
+* Pokud je povoleno `auto_redirect`, `strict_route` ovlivňuje také provoz `SO_BINDTODEVICE`:
+    * Povoleno: provoz `SO_BINDTODEVICE` se přesměruje přes sing-box.
+    * Zakázáno: provoz `SO_BINDTODEVICE` obchází sing-box.
+
+*Ve Windows*:
+
+* Nepodporované sítě se stanou nedosažitelnými
+* Zabraňuje únikům DNS způsobeným
+  [běžným chováním překladu DNS ve vícedomých systémech](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd197552%28v%3Dws.10%29) ve Windows
+
+V některých situacích může bránit správnému fungování některých aplikací Windows (například VirtualBox).
+
+#### route_address
+
+Použije vlastní trasy místo výchozí, když je povoleno `auto_route`.
+
+#### inet4_route_address
+
+<Callout type="error" title="Zastaralé v sing-box 1.10.0">
+
+`inet4_route_address` je zastaralé a bude odstraněno v sing-box 1.12.0; místo toho použijte
+[route_address](#route_address).
+
+</Callout>
+
+Použije vlastní trasy místo výchozí, když je povoleno `auto_route`.
+
+#### inet6_route_address
+
+<Callout type="error" title="Zastaralé v sing-box 1.10.0">
+
+`inet6_route_address` je zastaralé a bude odstraněno v sing-box 1.12.0; místo toho použijte
+[route_address](#route_address).
+
+</Callout>
+
+Použije vlastní trasy místo výchozí, když je povoleno `auto_route`.
+
+#### route_exclude_address
+
+Vyloučí vlastní trasy, když je povoleno `auto_route`.
+
+#### inet4_route_exclude_address
+
+<Callout type="error" title="Zastaralé v sing-box 1.10.0">
+
+`inet4_route_exclude_address` je zastaralé a bude odstraněno v sing-box 1.12.0; místo toho
+použijte [route_exclude_address](#route_exclude_address).
+
+</Callout>
+
+Vyloučí vlastní trasy, když je povoleno `auto_route`.
+
+#### inet6_route_exclude_address
+
+<Callout type="error" title="Zastaralé v sing-box 1.10.0">
+
+`inet6_route_exclude_address` je zastaralé a bude odstraněno v sing-box 1.12.0; místo toho
+použijte [route_exclude_address](#route_exclude_address).
+
+</Callout>
+
+Vyloučí vlastní trasy, když je povoleno `auto_route`.
+
+#### route_address_set
+
+<Tabs items={["S povoleným auto_redirect", "Bez povoleného auto_redirect"]}>
+<Tab value="S povoleným auto_redirect">
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu; vyžaduje povolené `auto_route` a `auto_redirect`.
+
+</Callout>
+
+Při předběžném párování porovnává pravidla cílových IP CIDR v zadaných sadách pravidel.
+Nespárovaný provoz obchází trasy sing-box.
+
+Koliduje s `route.default_mark` a `[dialOptions].routing_mark`.
+
+</Tab>
+<Tab value="Bez povoleného auto_redirect">
+
+Přidá pravidla cílových IP CIDR ze zadaných sad pravidel do tras, což je ekvivalentní přidání do `route_address`.
+Nespárovaný provoz obchází trasy sing-box.
+
+Upozorňujeme, že **to nefunguje v grafických klientech pro Android a platformy Apple**,
+protože nezvládnou velký počet tras,
+jinak to ale funguje správně ve všech klientech příkazové řádky a v grafických klientech pro Linux a Windows.
+
+</Tab>
+</Tabs>
+
+#### route_exclude_address_set
+
+<Tabs items={["S povoleným auto_redirect", "Bez povoleného auto_redirect"]}>
+<Tab value="S povoleným auto_redirect">
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu; vyžaduje povolené `auto_route` a `auto_redirect`.
+
+</Callout>
+
+Při předběžném párování porovnává pravidla cílových IP CIDR v zadaných sadách pravidel.
+Spárovaný provoz obchází trasy sing-box.
+
+</Tab>
+<Tab value="Bez povoleného auto_redirect">
+
+Přidá pravidla cílových IP CIDR ze zadaných sad pravidel do tras, což je ekvivalentní přidání do `route_exclude_address`.
+Spárovaný provoz obchází trasy sing-box.
+
+Upozorňujeme, že **to nefunguje v grafických klientech pro Android a platformy Apple**,
+protože nezvládnou velký počet tras,
+jinak to ale funguje správně ve všech klientech příkazové řádky a v grafických klientech pro Linux a Windows.
+
+</Tab>
+</Tabs>
+
+#### endpoint_independent_nat
+
+Tato volba nemá žádný účinek a lze ji z konfigurace odstranit.
+
+Od sing-box 1.14.0 použijte k přizpůsobení chování mapování a filtrování [pole UDP NAT](/configuration/shared/udp-nat/).
+
+#### stack
+
+<Callout type="error" title="Zastaralé v sing-box 1.15.0">
+
+`stack` je zastaralé a bude odstraněno v sing-box 1.17.0.
+Odstraňte volbu `stack`, abyste používali vlastní zásobník TCP/IP sing-tun.
+Viz [Migrace](/migration/#migrate-tun-stack).
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.15.0">
+
+Od verze 1.15.0 používá sing-tun vlastní zásobník TCP/IP, který oproti všem předchozím
+implementacím výrazně zlepšuje špičkový výkon, energetickou účinnost a využití paměti.
+
+⚠️ [Značka sestavení](/installation/build-from-source/#build-tags) `with_gvisor` již není ve výchozím stavu zahrnuta;
+nastavení `gvisor` nebo `mixed` bez ní vyvolá varování o zastarání a použije se vlastní zásobník TCP/IP sing-tun.
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.8.0">
+
+🗑️ Starší zásobník LWIP byl označen jako zastaralý a odstraněn.
+
+</Callout>
+
+Zásobník TCP/IP.
+
+| Zásobník | Popis                                                                                                 | 
+|----------|-------------------------------------------------------------------------------------------------------|
+| `system` | Převod L3 na L4 pomocí systémového síťového zásobníku                                                 |
+| `gvisor` | Převod L3 na L4 pomocí virtuálního síťového zásobníku [gVisor](https://github.com/google/gvisor)      |
+| `mixed`  | Kombinace zásobníku TCP `system` a zásobníku UDP `gvisor`                                             |
+
+#### multi_queue
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu; vyžaduje vlastní zásobník TCP/IP sing-tun.
+
+</Callout>
+
+Povolí podporu více front založenou na `IFF_MULTI_QUEUE`, takže propustnost škáluje s počtem jader CPU.
+
+#### include_interface
+
+<Callout type="info">
+
+Pravidla rozhraní jsou podporována pouze v Linuxu a vyžadují auto_route.
+
+</Callout>
+
+Omezí rozhraní ve směrování. Ve výchozím stavu bez omezení.
+
+Koliduje s `exclude_interface`.
+
+#### exclude_interface
+
+<Callout type="warn">
+
+Pokud je povoleno `strict_route`, zpětný provoz do vyloučených rozhraní se automaticky nevylučuje, proto je přidejte také (příklad: `br-lan` a `pppoe-wan`).
+
+</Callout>
+
+Vyloučí rozhraní ze směrování.
+
+Koliduje s `include_interface`.
+
+#### include_uid
+
+<Callout type="info">
+
+Pravidla UID jsou podporována pouze v Linuxu a vyžadují auto_route.
+
+</Callout>
+
+Omezí uživatele ve směrování. Ve výchozím stavu bez omezení.
+
+#### include_uid_range
+
+Omezí uživatele ve směrování, podle rozsahu.
+
+#### exclude_uid
+
+Vyloučí uživatele ze směrování.
+
+#### exclude_uid_range
+
+Vyloučí uživatele ze směrování, podle rozsahu.
+
+#### include_android_user
+
+<Callout type="info">
+
+Pravidla uživatelů a balíčků Androidu jsou podporována pouze v Androidu a vyžadují auto_route.
+
+</Callout>
+
+Omezí uživatele Androidu ve směrování.
+
+| Běžný uživatel   | ID |
+|------------------|----|
+| Hlavní           | 0  |
+| Pracovní profil  | 10 |
+
+#### include_package
+
+Omezí balíčky Androidu ve směrování.
+
+#### exclude_package
+
+Vyloučí balíčky Androidu ze směrování.
+
+#### include_mac_address
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu s povolenými `auto_route` a `auto_redirect`.
+
+</Callout>
+
+Omezí adresy MAC ve směrování. Ve výchozím stavu bez omezení.
+
+Koliduje s `exclude_mac_address`.
+
+#### exclude_mac_address
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu s povolenými `auto_route` a `auto_redirect`.
+
+</Callout>
+
+Vyloučí adresy MAC ze směrování.
+
+Koliduje s `include_mac_address`.
+
+#### platform
+
+Nastavení specifická pro platformu, poskytovaná klientskými aplikacemi.
+
+#### platform.http_proxy
+
+Nastavení systémové proxy HTTP.
+
+#### platform.http_proxy.enabled
+
+Povolí systémovou proxy HTTP.
+
+#### platform.http_proxy.server
+
+**Povinné**
+
+Adresa serveru proxy HTTP.
+
+#### platform.http_proxy.server_port
+
+**Povinné**
+
+Port serveru proxy HTTP.
+
+#### platform.http_proxy.bypass_domain
+
+<Callout type="info">
+
+Na platformách Apple položky `bypass_domain` odpovídají **příponám** názvů hostitelů.
+
+</Callout>
+
+Názvy hostitelů, které obcházejí proxy HTTP.
+
+#### platform.http_proxy.match_domain
+
+<Callout type="info">
+
+Podporováno pouze v grafických klientech na platformách Apple.
+
+</Callout>
+
+Názvy hostitelů, které používají proxy HTTP.
+
+### Pole UDP NAT [#udp-nat-fields]
+
+Podrobnosti viz [Pole UDP NAT](/configuration/shared/udp-nat/).

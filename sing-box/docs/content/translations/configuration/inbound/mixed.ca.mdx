@@ -1,0 +1,52 @@
+---
+title: Mixed
+---
+
+L’entrada `mixed` és un servidor socks4, socks4a, socks5 i http.
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "mixed",
+  "tag": "mixed-in",
+
+  ... // Camps d'escolta
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "set_system_proxy": false
+}
+```
+
+### Camps d’escolta [#listen-fields]
+
+Consulta [Camps d’escolta](/configuration/shared/listen/) per a més detalls.
+
+### Camps [#fields]
+
+#### users
+
+Usuaris SOCKS i HTTP.
+
+Si és buit, no cal autenticació.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Només compatible amb Linux, Android, Windows i macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+Per funcionar a Android i a les plataformes d’Apple sense privilegis, utilitza tun.platform.http_proxy.
+
+</Callout>
+
+Defineix automàticament la configuració del servidor intermediari del sistema en iniciar i la neteja en aturar.

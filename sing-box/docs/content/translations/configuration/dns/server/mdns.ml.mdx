@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ" />
+
+### ഘടന
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // ഡയൽ ഫീൽഡുകൾ
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+`*.local.`, IPv4/IPv6 link-local റിവേഴ്സ് സോണുകൾ എന്നിവ [പ്രാദേശികം](/configuration/dns/server/local/) സെർവറും റിസോൾവ് ചെയ്യുന്നു.
+
+</Callout>
+
+### ഫീൽഡുകൾ
+
+#### interface
+
+mDNS ക്വറികൾ അയയ്ക്കേണ്ട നെറ്റ്‌വർക്ക് ഇന്റർഫേസ് നാമങ്ങളുടെ ലിസ്റ്റ്.
+
+ശൂന്യമാണെങ്കിൽ, പ്രവർത്തനത്തിലുള്ളതും multicast ശേഷിയുള്ളതും loopback അല്ലാത്തതുമായ എല്ലാ ഇന്റർഫേസുകളും ഉപയോഗിക്കും.
+
+### ഡയൽ ഫീൽഡുകൾ
+
+വിശദാംശങ്ങൾക്ക് [ഡയൽ ഫീൽഡുകൾ](/configuration/shared/dial/) കാണുക.

@@ -1,0 +1,246 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="Perubahan dalam sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.14.0">
+
+- ➕ [listen_port](#listen_port)
+- ➕ [ssh_server](#ssh_server)
+- ➕ [taildrop_directory](#taildrop_directory)
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.13.0">
+
+- ➕ [relay_server_port](#relay_server_port)
+- ➕ [relay_server_static_endpoints](#relay_server_static_endpoints)
+- ➕ [system_interface](#system_interface)
+- ➕ [system_interface_name](#system_interface_name)
+- ➕ [system_interface_mtu](#system_interface_mtu)
+- ➕ [advertise_tags](#advertise_tags)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-ep",
+  "state_directory": "",
+  "auth_key": "",
+  "control_url": "",
+  "ephemeral": false,
+  "hostname": "",
+  "accept_routes": false,
+  "exit_node": "",
+  "exit_node_allow_lan_access": false,
+  "advertise_routes": [],
+  "advertise_exit_node": false,
+  "advertise_tags": [],
+  "listen_port": 0,
+  "relay_server_port": 0,
+  "relay_server_static_endpoints": [],
+  "system_interface": false,
+  "system_interface_name": "",
+  "system_interface_mtu": 0,
+  "udp_timeout": "5m",
+  "ssh_server": false, // atau {}
+  "taildrop_directory": "",
+  "on_demand": false,
+
+  ... // Medan Dail
+}
+```
+
+### Medan [#fields]
+
+#### state_directory
+
+Direktori tempat keadaan Tailscale disimpan.
+
+`tailscale` digunakan secara lalai.
+
+Contoh: `$HOME/.tailscale`
+
+#### auth_key
+
+<Callout type="info">
+
+Kunci pengesahan tidak wajib. Secara lalai, sing-box akan melog URL log masuk.
+
+</Callout>
+
+Kunci pengesahan untuk mencipta nod. Jika nod sudah dicipta (daripada keadaan yang disimpan sebelum ini), medan ini tidak digunakan.
+
+#### control_url
+
+URL pelayan penyelarasan.
+
+`https://controlplane.tailscale.com` digunakan secara lalai.
+
+#### ephemeral
+
+Menunjukkan sama ada tika harus mendaftar sebagai nod Ephemeral (https://tailscale.com/s/ephemeral-nodes).
+
+#### hostname
+
+Nama hos nod.
+
+Nama hos sistem digunakan secara lalai.
+
+<Callout type="info" title="Sejak sing-box 1.14.0">
+
+Pada iOS, tvOS dan Android, nama peranti digunakan secara lalai.
+
+</Callout>
+
+Contoh: `localhost`
+
+#### accept_routes
+
+Menunjukkan sama ada nod harus menerima laluan yang diiklankan oleh nod lain.
+
+#### exit_node
+
+Nama atau alamat IP nod keluar untuk digunakan.
+
+#### exit_node_allow_lan_access
+
+<Callout type="info">
+
+Apabila nod keluar tidak mempunyai laluan diiklankan yang sepadan, trafik peribadi tidak boleh dihalakan ke nod keluar walaupun `exit_node_allow_lan_access` ditetapkan.
+
+</Callout>
+
+Menunjukkan sama ada subnet yang boleh diakses secara setempat harus dihalakan secara terus atau melalui nod keluar.
+
+#### advertise_routes
+
+Awalan CIDR untuk diiklankan ke dalam rangkaian Tailscale sebagai boleh dicapai melalui nod semasa.
+
+Contoh: `["192.168.1.1/24"]`
+
+#### advertise_exit_node
+
+Menunjukkan sama ada nod harus mengiklankan dirinya sebagai nod keluar.
+
+#### advertise_tags
+
+Tag untuk diiklankan bagi nod ini, untuk tujuan penguatkuasaan ACL.
+
+Contoh: `["tag:server"]`
+
+#### listen_port
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Port UDP untuk mendengar trafik WireGuard dan rakan ke rakan.
+
+Port dipilih secara automatik secara lalai.
+
+#### relay_server_port
+
+Port untuk mendengar sambungan geganti masuk daripada nod Tailscale lain.
+
+#### relay_server_static_endpoints
+
+Titik akhir statik untuk diiklankan bagi pelayan geganti.
+
+#### system_interface
+
+Cipta antara muka TUN sistem untuk Tailscale.
+
+#### system_interface_name
+
+Nama antara muka TUN tersuai. Secara lalai, `tailscale` (atau `utun` pada macOS) akan digunakan.
+
+#### system_interface_mtu
+
+Tulis ganti MTU TUN. Secara lalai, MTU milik Tailscale sendiri digunakan.
+
+#### udp_timeout
+
+Masa tamat tempoh UDP NAT.
+
+`5m` akan digunakan secara lalai.
+
+#### ssh_server
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Jalankan pelayan SSH Tailscale pada port tailnet 22.
+
+Akses dikawal oleh ACL SSH dalam konsol pentadbir Tailscale yang memetakan setiap sambungan kepada pengguna setempat. Cara pengguna itu diselesaikan dan pengguna mana yang dibenarkan bergantung pada platform:
+
+- **Linux** dan **macOS**: bertukar kepada pengguna selain pengguna yang menjalankan sing-box memerlukan pelaksanaan sebagai root.
+- **Windows**: dalam klien baris perintah, sesi yang dipetakan kepada akaun setempat selain akaun yang menjalankan sing-box akan ditolak. Dalam klien grafik, tiada sekatan sedemikian.
+- **Android**: `root` ialah pengguna super (UID 0) dan `shell` ialah pengguna shell ADB (UID 2000); setiap nama lain diselesaikan sebagai nama pakej aplikasi yang dipasang dan dijalankan sebagai UID aplikasi tersebut dengan direktori datanya sebagai direktori utama. `termux` ialah pintasan bagi `com.termux`, dan `sing-box` bagi nama pakej aplikasi itu sendiri; apabila Termux dipasang, pengguna `root` dan `termux` memuatkan persekitaran Termux. Menjalankan sebagai aplikasi sing-box sendiri tidak memerlukan root, manakala mana-mana pengguna lain memerlukan akses root yang diberikan.
+- **macOS**: pelayan SSH hanya tersedia dalam versi kendiri dan memerlukan Helper Service; versi App Store tidak disokong.
+- **iOS**: pelayan SSH hanya tersedia dalam binaan jailbreak; versi App Store dan TestFlight tidak disokong.
+- **tvOS**: belum disokong.
+
+Format objek:
+
+```json
+{
+  "enabled": true,
+  "disable_pty": false,
+  "disable_sftp": false,
+  "disable_forwarding": false
+}
+```
+
+Menetapkan nilai `ssh_server` kepada `true` adalah bersamaan dengan `{ "enabled": true }`.
+
+#### ssh_server.enabled
+
+Dayakan pelayan SSH.
+
+#### ssh_server.disable_pty
+
+Tolak permintaan peruntukan PTY.
+
+#### ssh_server.disable_sftp
+
+Tolak subsistem SFTP.
+
+#### ssh_server.disable_forwarding
+
+Tolak pemajuan TCP setempat dan jauh serta soket Unix, termasuk pemajuan ejen SSH.
+
+#### taildrop_directory
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Direktori tempat fail yang diterima daripada rakan tailnet disimpan.
+
+Laluan relatif diselesaikan berbanding direktori kerja, seperti [state_directory](#state_directory).
+
+`Taildrop` digunakan secara lalai.
+
+#### on_demand
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Benarkan titik akhir diputuskan sambungannya apabila perlu.
+
+### Medan Dail [#dial-fields]
+
+<Callout type="info">
+
+Medan Dail dalam titik akhir Tailscale hanya mengawal cara ia menyambung ke satah kawalan dan tiada kaitan dengan sambungan sebenar.
+
+</Callout>
+
+Lihat [Medan Dail](/configuration/shared/dial/) untuk butiran.
+
+### Pengesahan interaktif [#interactive-authentication]
+
+Gunakan `Alatan` > `Titik Akhir` dalam papan pemuka sing-box atau mana-mana klien grafik sing-box untuk mengesahkan dan mengurus titik akhir.

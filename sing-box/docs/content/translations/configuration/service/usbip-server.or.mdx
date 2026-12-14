@@ -1,0 +1,69 @@
+---
+title: USB/IP ସର୍ଭର
+---
+
+<Callout type="info" title="sing-box 1.14.0 ଠାରୁ" />
+
+USB/IP ସର୍ଭର ସେବା [USB/IP କ୍ଲାଏଣ୍ଟ](/configuration/service/usbip-client/) କିମ୍ବା ଏକ ମାନକ USB/IP କ୍ଲାଏଣ୍ଟ ଦ୍ୱାରା ଆମଦାନୀ ହେବା ପାଇଁ [USB/IP](https://usbip.sourceforge.net/) ଉପରେ ସ୍ଥାନୀୟ USB ଡିଭାଇସ୍‌ଗୁଡ଼ିକୁ ରପ୍ତାନି କରେ।
+
+Linux, Windows ଏବଂ macOS ରେ ଉପଲବ୍ଧ (macOS ପାଇଁ CGO ସହ ବିଲ୍ଡ ଆବଶ୍ୟକ, ଏବଂ ଡିଭାଇସ୍ ରପ୍ତାନି କରିବା ପାଇଁ System Integrity Protection ଅକ୍ଷମ କରିବା ଆବଶ୍ୟକ)। iOS ରେ ଉପଲବ୍ଧ ନୁହେଁ।
+
+### ଗଠନ
+
+```json
+{
+  "type": "usbip-server",
+
+  ... // ଶୁଣିବା ଫିଲ୍ଡଗୁଡ଼ିକ
+
+  "provider": "",
+  "devices": []
+}
+```
+
+### ଶୁଣିବା ଫିଲ୍ଡଗୁଡ଼ିକ
+
+ବିବରଣୀ ପାଇଁ [ଶୁଣିବା ଫିଲ୍ଡଗୁଡ଼ିକ](/configuration/shared/listen/) ଦେଖନ୍ତୁ।
+
+`listen_port` ଡିଫଲ୍ଟ ଭାବରେ `3240`।
+
+### ଫିଲ୍ଡଗୁଡ଼ିକ
+
+#### provider
+
+ଡିଭାଇସ୍ ଉତ୍ସ ପ୍ରଦାନକାରୀ।
+
+- `default`: `devices` ଦ୍ୱାରା ମେଳ ଖାଇଥିବା ସ୍ଥାନୀୟ ଡିଭାଇସ୍‌ଗୁଡ଼ିକୁ ରପ୍ତାନି କରେ। ଡିଫଲ୍ଟ ମୂଲ୍ୟ।
+- `dynamic`: ସମର୍ଥିତ ପ୍ଲାଟଫର୍ମଗୁଡ଼ିକରେ କନଫିଗରେସନ୍ ପରିବର୍ତ୍ତେ ଏକ [sing-box API](/configuration/service/api/) କ୍ଲାଏଣ୍ଟ ମାଧ୍ୟମରେ ରନଟାଇମ୍‌ରେ ଡିଭାଇସ୍ ପ୍ରଦାନ କରାଯାଏ: [macOS](/clients/apple/) ଏବଂ [Android](/clients/android/) ରେ sing-box ଗ୍ରାଫିକାଲ୍ କ୍ଲାଏଣ୍ଟ, ଏବଂ [sing-box Dashboard](https://github.com/SagerNet/sing-box-dashboard) ସହ Chromium-ଆଧାରିତ ବ୍ରାଉଜର୍।
+
+<Callout type="info">
+
+`default` ପ୍ରଦାନକାରୀ କେବଳ Linux, Windows ଏବଂ macOS ରେ CLI ମାଧ୍ୟମରେ ସିଧାସଳଖ ଚଲାଇବା ସମୟରେ ସମର୍ଥିତ, ଏବଂ ଉନ୍ନତ ବିଶେଷାଧିକାର ଆବଶ୍ୟକ କରେ।
+
+</Callout>
+
+#### devices
+
+`default` ପ୍ରଦାନକାରୀ ସହିତ **ଆବଶ୍ୟକ**।
+
+କେଉଁ ସ୍ଥାନୀୟ USB ଡିଭାଇସ୍‌ଗୁଡ଼ିକୁ ରପ୍ତାନି କରାଯିବ ତାହା ଚୟନ କରୁଥିବା ଡିଭାଇସ୍ ମେଳ ତାଲିକା।
+
+ଅବଜେକ୍ଟ ଫର୍ମାଟ୍:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+ଅବଜେକ୍ଟ ଫିଲ୍ଡଗୁଡ଼ିକ:
+
+- `bus_id`: USB ବସ୍ ID, ଯେପରିକି `1-2`।
+- `vendor_id`: USB ଭେଣ୍ଡର୍ ID, ଏକ ସଂଖ୍ୟା ଭାବରେ।
+- `product_id`: USB ପ୍ରଡକ୍ଟ ID, ଏକ ସଂଖ୍ୟା ଭାବରେ।
+- `serial`: ଡିଭାଇସ୍ ସିରିଆଲ୍ ନମ୍ବର।
+
+ଗୋଟିଏ ଅବଜେକ୍ଟ ମଧ୍ୟରେ, ସମସ୍ତ ନିର୍ଦ୍ଦିଷ୍ଟ ଫିଲ୍ଡ ମେଳ ଖାଇବା ଆବଶ୍ୟକ; ଏକାଧିକ ଅବଜେକ୍ଟ ଏକ ୟୁନିଅନ୍ ଭାବରେ ମିଳିତ ହୁଏ। ଅତି କମ୍‌ରେ ଗୋଟିଏ ଫିଲ୍ଡ ଆବଶ୍ୟକ।

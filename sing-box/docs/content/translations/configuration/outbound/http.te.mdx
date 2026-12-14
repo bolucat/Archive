@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+`http` అవుట్‌బౌండ్ ఒక HTTP CONNECT ప్రాక్సీ క్లయెంట్.
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // HTTP2 ఫీల్డ్‌లు / QUIC ఫీల్డ్‌లు
+  ... // డయల్ ఫీల్డ్‌లు
+}
+```
+
+### ఫీల్డ్‌లు [#fields]
+
+#### server
+
+**అవసరం**
+
+సర్వర్ అడ్రస్.
+
+#### server_port
+
+**అవసరం**
+
+సర్వర్ పోర్ట్.
+
+#### username
+
+బేసిక్ ఆథరైజేషన్ వినియోగదారు పేరు.
+
+#### password
+
+బేసిక్ ఆథరైజేషన్ పాస్‌వర్డ్.
+
+#### path
+
+HTTP అభ్యర్థన మార్గం.
+
+#### headers
+
+HTTP అభ్యర్థన యొక్క అదనపు హెడర్‌లు.
+
+#### version
+
+<Callout type="info" title="sing-box 1.15.0 నుండి" />
+
+HTTP వెర్షన్.
+
+అందుబాటులో ఉన్న విలువలు: `1`, `2`, `3`.
+
+డిఫాల్ట్‌గా `2`, లేదా `path` లేదా `Host` హెడర్ సెట్ చేస్తే `1` ఉపయోగించబడుతుంది.
+
+`path` మరియు `Host` హెడర్ `1` కోసం మాత్రమే అందుబాటులో ఉంటాయి.
+
+`3` అయినప్పుడు, [HTTP2 ఫీల్డ్‌లు](#http2-fields) స్థానంలో [QUIC ఫీల్డ్‌లు](#quic-fields) ఉపయోగించబడతాయి.
+
+#### disable_version_fallback
+
+<Callout type="info" title="sing-box 1.15.0 నుండి" />
+
+తక్కువ HTTP వెర్షన్‌కు స్వయంచాలక ఫాల్‌బ్యాక్‌ను నిలిపివేయండి.
+
+#### tls
+
+TLS కాన్ఫిగరేషన్, [TLS](/configuration/shared/tls/#outbound) చూడండి.
+
+### HTTP2 ఫీల్డ్‌లు [#http2-fields]
+
+<Callout type="info" title="sing-box 1.15.0 నుండి" />
+
+`version` విలువ `2` (డిఫాల్ట్) అయినప్పుడు.
+
+వివరాల కోసం [HTTP2 ఫీల్డ్‌లు](/configuration/shared/http2/) చూడండి.
+
+### QUIC ఫీల్డ్‌లు [#quic-fields]
+
+<Callout type="info" title="sing-box 1.15.0 నుండి" />
+
+`version` విలువ `3` అయినప్పుడు.
+
+వివరాల కోసం [QUIC ఫీల్డ్‌లు](/configuration/shared/quic/) చూడండి.
+
+### డయల్ ఫీల్డ్‌లు [#dial-fields]
+
+వివరాల కోసం [డయల్ ఫీల్డ్‌లు](/configuration/shared/dial/) చూడండి.

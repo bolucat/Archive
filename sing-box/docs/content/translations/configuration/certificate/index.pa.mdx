@@ -1,0 +1,63 @@
+---
+title: ਸਰਟੀਫ਼ਿਕੇਟ
+---
+
+<Callout type="info" title="sing-box 1.13.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+ਜੇ ਸਿਰਫ਼ ਇੱਕ ਆਈਟਮ ਹੈ, ਤਾਂ ਤੁਸੀਂ JSON ਐਰੇ ਦੀਆਂ ਵਰਗ ਬਰੈਕਟਾਂ [] ਛੱਡ ਸਕਦੇ ਹੋ।
+
+</Callout>
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### store
+
+ਡਿਫ਼ੌਲਟ X509 ਭਰੋਸੇਯੋਗ CA ਸਰਟੀਫ਼ਿਕੇਟ ਸੂਚੀ।
+
+| ਕਿਸਮ | ਵੇਰਵਾ |
+|---|---|
+| `system` (ਡਿਫ਼ੌਲਟ) | ਸਿਸਟਮ ਦੇ ਭਰੋਸੇਯੋਗ CA ਸਰਟੀਫ਼ਿਕੇਟ |
+| `mozilla` | ਚੀਨੀ CA ਸਰਟੀਫ਼ਿਕੇਟ ਹਟਾ ਕੇ [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates) |
+| `chrome` | ਚੀਨੀ CA ਸਰਟੀਫ਼ਿਕੇਟ ਹਟਾ ਕੇ [Chrome Root Store](https://g.co/chrome/root-policy) |
+| `none` | ਖ਼ਾਲੀ ਸੂਚੀ |
+
+#### certificate
+
+ਭਰੋਸਾ ਕਰਨ ਲਈ ਸਰਟੀਫ਼ਿਕੇਟ ਲਾਈਨਾਂ ਦਾ ਐਰੇ, PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ।
+
+#### certificate_path
+
+<Callout type="info">
+
+ਫ਼ਾਈਲ ਬਦਲਣ 'ਤੇ ਆਪਣੇ-ਆਪ ਮੁੜ ਲੋਡ ਹੋ ਜਾਵੇਗੀ।
+
+</Callout>
+
+ਭਰੋਸਾ ਕਰਨ ਲਈ ਸਰਟੀਫ਼ਿਕੇਟਾਂ ਦੇ ਪਾਥ, PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ।
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+ਫ਼ਾਈਲ ਬਦਲਣ 'ਤੇ ਆਪਣੇ-ਆਪ ਮੁੜ ਲੋਡ ਹੋ ਜਾਵੇਗੀ।
+
+</Callout>
+
+ਭਰੋਸਾ ਕਰਨ ਲਈ ਸਰਟੀਫ਼ਿਕੇਟ ਲੱਭਣ ਵਾਸਤੇ ਡਾਇਰੈਕਟਰੀ ਪਾਥ, PEM ਫ਼ਾਰਮੈਟ ਵਿੱਚ।

@@ -1,0 +1,127 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 4,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "obfs_mode": "",
+  "obfs_host": "",
+
+  ... // Pole vytáčení
+}
+```
+
+### Struktura verze 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 6,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "mode": "",
+
+  ... // Pole vytáčení
+}
+```
+
+### Pole [#fields]
+
+#### server
+
+**Povinné**
+
+Adresa serveru.
+
+#### server_port
+
+**Povinné**
+
+Port serveru.
+
+#### version
+
+**Povinné**
+
+Verze protokolu Snell, jedna z `4` `6`.
+
+Verze `4` podporuje obfuskaci HTTP (`obfs_mode` / `obfs_host`); verze `6`
+ji nahrazuje tvarováním provozu (`mode`) a vyžaduje `psk` o délce 12 až 255
+bajtů.
+
+<Callout type="info">
+
+Protože záměrně nepodporujeme režim proxy QUIC ve Snell v5, je drátový protokol v5
+fakticky shodný s v4, a proto není k dispozici samostatný server v4 ani klient v5.
+
+</Callout>
+
+#### psk
+
+**Povinné**
+
+Předsdílený klíč.
+
+#### userkey
+
+Klíč uživatele, používaný k ověření vůči serveru s více uživateli.
+
+#### reuse
+
+Povolí opakované použití spojení (příkaz `CONNECT` ve Snell v2).
+
+#### network
+
+Povolená síť
+
+Jedna z hodnot `tcp` `udp`.
+
+Ve výchozím stavu jsou povoleny obě.
+
+#### obfs_mode
+
+**Pouze verze 4**
+
+Režim obfuskace HTTP, jeden z `none` `http`.
+
+Ve výchozím stavu se používá `none`.
+
+#### obfs_host
+
+**Pouze verze 4**
+
+Hlavička HTTP `Host` odesílaná, když je `obfs_mode` nastaveno na `http`.
+
+Ve výchozím stavu se používá `bing.com`.
+
+#### mode
+
+**Pouze verze 6**
+
+Režim tvarování provozu, jeden z `default` `unshaped` `unsafe-raw`.
+
+Ve výchozím stavu se používá `default`.
+
+### Pole vytáčení [#dial-fields]
+
+Podrobnosti viz [Pole vytáčení](/configuration/shared/dial/).

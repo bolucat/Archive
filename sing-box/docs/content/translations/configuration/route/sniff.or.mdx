@@ -1,0 +1,38 @@
+---
+title: ପ୍ରୋଟୋକଲ୍ ସ୍ନିଫ୍
+---
+
+<Callout type="info" title="sing-box 1.10.0 ରେ ପରିବର୍ତ୍ତନ">
+
+➕ QUIC ପାଇଁ QUIC କ୍ଲାଏଣ୍ଟ ପ୍ରକାର ଚିହ୍ନଟ ସମର୍ଥନ  
+➕ QUIC ପାଇଁ Chromium ସମର୍ଥନ  
+➕ BitTorrent ସମର୍ଥନ  
+➕ DTLS ସମର୍ଥନ  
+➕ SSH ସମର୍ଥନ  
+➕ RDP ସମର୍ଥନ
+
+</Callout>
+
+[`sniff`](/configuration/route/rule_action/#sniff) ରୁଟ୍ ନିୟମ କାର୍ଯ୍ୟ ସଂଯୋଗର ପ୍ରୋଟୋକଲ୍ ଓ ଡୋମେନ୍ ନାମ (ଯଦି ଉପସ୍ଥିତ ଥାଏ) ଚିହ୍ନଟ କରେ।
+
+#### ସମର୍ଥିତ ପ୍ରୋଟୋକଲ୍ [#supported-protocols]
+
+| ନେଟୱର୍କ | ପ୍ରୋଟୋକଲ୍    | ଡୋମେନ୍ ନାମ   | କ୍ଲାଏଣ୍ଟ          |
+|:-------:|:------------:|:-----------:|:----------------:|
+|   TCP   |    `http`    |    Host     |        /         |
+|   TCP   |    `tls`     | ସର୍ଭର ନାମ |        /         |
+|   UDP   |    `quic`    | ସର୍ଭର ନାମ | QUIC କ୍ଲାଏଣ୍ଟ ପ୍ରକାର |
+|   UDP   |    `stun`    |      /      |        /         |
+| TCP/UDP |    `dns`     |      /      |        /         |
+| TCP/UDP | `bittorrent` |      /      |        /         |
+|   UDP   |    `dtls`    |      /      |        /         |
+|   TCP   |    `ssh`     |      /      | SSH କ୍ଲାଏଣ୍ଟ ନାମ   |
+|   TCP   |    `rdp`     |      /      |        /         |
+|   UDP   |    `ntp`     |      /      |        /         |
+
+|       QUIC କ୍ଲାଏଣ୍ଟ         |   ପ୍ରକାର    |
+|:------------------------:|:----------:|
+|     Chromium/Cronet      | `chromium` |
+| Safari/Apple Network API |  `safari`  |
+| Firefox / uquic firefox  | `firefox`  |
+|  quic-go / uquic chrome  | `quic-go`  |

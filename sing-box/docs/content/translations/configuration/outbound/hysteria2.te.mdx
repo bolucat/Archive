@@ -1,0 +1,277 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="sing-box 1.14.0 లో మార్పులు">
+
+- ➕ [hop_interval_max](#hop_interval_max)
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [disable_chrome_parrot](#disable_chrome_parrot)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 లో మార్పులు">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "hop_interval_max": "",
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "password": "goofy_ahh_password",
+  "network": "tcp",
+  "tls": {},
+
+  ... // QUIC ఫీల్డ్‌లు
+
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "disable_chrome_parrot": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  },
+
+  ... // డయల్ ఫీల్డ్‌లు
+}
+```
+
+<Callout type="info">
+
+కంటెంట్ కేవలం ఒకే అంశంగా ఉన్నప్పుడు JSON Array [] ట్యాగ్‌ను వదిలివేయవచ్చు
+
+</Callout>
+
+<Callout type="warn" title="అధికారిక Hysteria2 నుండి తేడా">
+
+అధికారిక Hysteria2 **userpass** అనే ప్రమాణీకరణ పద్ధతికి మద్దతు ఇస్తుంది; ఇది ప్రాథమికంగా `<username>:<password>` కలయికను అసలు పాస్‌వర్డ్‌గా ఉపయోగిస్తుంది, కానీ sing-box ఈ మారుపేరును అందించదు. మీరు అధికారిక ప్రోగ్రామ్‌తో sing-box ఉపయోగించాలని ప్లాన్ చేస్తుంటే, ఆ కలయికను పాస్‌వర్డ్‌గా పూరించాలని గమనించండి.
+
+</Callout>
+
+### ఫీల్డ్‌లు [#fields]
+
+#### server
+
+**అవసరం**
+
+సర్వర్ అడ్రస్.
+
+`realm` తో విరుద్ధం.
+
+#### server_port
+
+**అవసరం**
+
+సర్వర్ పోర్ట్.
+
+`server_ports` సెట్ చేస్తే విస్మరించబడుతుంది.
+
+`realm` తో విరుద్ధం.
+
+#### server_ports
+
+సర్వర్ పోర్ట్ పరిధి జాబితా.
+
+`server_port` మరియు `realm` లతో విరుద్ధం.
+
+#### hop_interval
+
+పోర్ట్ హాపింగ్ విరామం.
+
+డిఫాల్ట్‌గా `30s` ఉపయోగించబడుతుంది.
+
+#### hop_interval_max
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+రాండమైజేషన్ కోసం ఉపయోగించే గరిష్ఠ పోర్ట్ హాపింగ్ విరామం.
+
+సెట్ చేసినప్పుడు, అసలు హాప్ విరామం `hop_interval` మరియు `hop_interval_max` మధ్య యాదృచ్ఛికంగా ఎంచుకోబడుతుంది.
+
+#### up_mbps, down_mbps [#up_mbps-down_mbps]
+
+గరిష్ఠ బ్యాండ్‌విడ్త్, Mbps లో.
+
+ఖాళీగా ఉంటే, Hysteria CC కు బదులుగా BBR కంజెషన్ కంట్రోల్ అల్గారిథమ్ ఉపయోగించబడుతుంది.
+
+#### obfs.type
+
+QUIC ట్రాఫిక్ ఆబ్ఫస్కేటర్ రకం; `salamander` `gecko` లో ఒకటి.
+
+ఖాళీగా ఉంటే నిలిపివేయబడుతుంది.
+
+#### obfs.password
+
+QUIC ట్రాఫిక్ ఆబ్ఫస్కేటర్ పాస్‌వర్డ్.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+బైట్‌లలో కనీస ఆన్-వైర్ ప్యాకెట్ పరిమాణం. Gecko కు మాత్రమే.
+
+డిఫాల్ట్‌గా `512` ఉపయోగించబడుతుంది.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+బైట్‌లలో గరిష్ఠ ఆన్-వైర్ ప్యాకెట్ పరిమాణం. Gecko కు మాత్రమే.
+
+డిఫాల్ట్‌గా `1200` ఉపయోగించబడుతుంది.
+
+#### password
+
+ప్రమాణీకరణ పాస్‌వర్డ్.
+
+#### network
+
+ప్రారంభించబడిన నెట్‌వర్క్.
+
+`tcp` `udp` లో ఒకటి.
+
+డిఫాల్ట్‌గా రెండూ ప్రారంభించబడతాయి.
+
+#### tls
+
+**అవసరం**
+
+TLS కాన్ఫిగరేషన్, [TLS](/configuration/shared/tls/#outbound) చూడండి.
+
+### QUIC ఫీల్డ్‌లు [#quic-fields]
+
+వివరాల కోసం [QUIC ఫీల్డ్‌లు](/configuration/shared/quic/) చూడండి.
+
+#### bbr_profile
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+BBR కంజెషన్ కంట్రోల్ అల్గారిథమ్ ప్రొఫైల్; `conservative` `standard` `aggressive` లో ఒకటి.
+
+డిఫాల్ట్‌గా `standard` ఉపయోగించబడుతుంది.
+
+#### brutal_debug
+
+Hysteria Brutal CC కోసం డీబగ్ సమాచార లాగింగ్‌ను ప్రారంభించండి.
+
+#### disable_chrome_parrot
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+Chrome QUIC ఫింగర్‌ప్రింట్ అనుకరణను నిలిపివేయండి.
+
+ఇది నిలిపివేయబడకపోతే, హ్యాండ్‌షేక్ ఫింగర్‌ప్రింటింగ్ ద్వారా Hysteria ట్రాఫిక్‌ను గుర్తించడం కష్టతరం చేయడానికి క్లయెంట్ యొక్క QUIC హ్యాండ్‌షేక్ Chrome మాదిరిగా అనుకరించబడుతుంది.
+
+Chrome కు సరిపోయేలా, క్లయెంట్ Chrome స్వంత QUIC పారామీటర్‌లను ఉపయోగిస్తుంది; ఇది కొన్ని సెట్టింగ్‌లను ఓవర్‌రైడ్ చేస్తుంది: `idle_timeout` 30 సెకన్లుగా స్థిరంగా ఉంటుంది, `max_concurrent_streams` మరియు `initial_packet_size` Chrome విలువలతో భర్తీ చేయబడతాయి, మరియు రిసీవ్ విండోలు కాన్ఫిగర్ చేసిన గరిష్ఠాలకు పెరగడానికి ముందు Chrome ప్రారంభ విలువలతో ప్రారంభమవుతాయి.
+
+<Callout type="warn">
+
+Chrome Ed25519 మద్దతును ప్రకటించదు; కాబట్టి Ed25519 సర్టిఫికెట్ ఉపయోగించే సర్వర్ హ్యాండ్‌షేక్‌లో విఫలమవుతుంది. బదులుగా ECDSA లేదా RSA సర్టిఫికెట్ ఉపయోగించండి.
+
+</Callout>
+
+#### realm
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+Hysteria Realm రెండెవూ సేవ ద్వారా Hysteria2 సర్వర్‌కు కనెక్ట్ చేయండి.
+
+`server`, `server_port` మరియు `server_ports` లతో విరుద్ధం.
+
+TLS SNI డిఫాల్ట్‌గా `server_url` యొక్క హోస్ట్ భాగాన్ని ఉపయోగిస్తుంది. Hysteria2 సర్వర్ అందించే సర్టిఫికెట్‌తో మ్యాచ్ అవ్వడానికి `tls.server_name` సెట్ చేయండి.
+
+రెండెవూ సేవ కోసం [Hysteria Realm](/configuration/service/hysteria-realm/) చూడండి.
+
+#### realm.server_url
+
+**అవసరం**
+
+Realm రెండెవూ సేవ URL.
+
+#### realm.token
+
+realm కోసం Bearer టోకెన్. realm లో కాన్ఫిగర్ చేసిన `users[].token` లో ఒకదానితో మ్యాచ్ కావాలి.
+
+#### realm.realm_id
+
+**అవసరం**
+
+లక్ష్య Hysteria2 సర్వర్ నమోదు చేసిన అదే స్లాట్ ఐడెంటిఫైయర్.
+
+#### realm.stun_servers
+
+**అవసరం**
+
+ఈ క్లయెంట్ యొక్క పబ్లిక్ అడ్రస్‌లను కనుగొనడానికి ఉపయోగించే STUN సర్వర్‌ల జాబితా (`host` లేదా `host:port`).
+
+డయల్ ఫీల్డ్‌లలోని [`domain_resolver`](/configuration/shared/dial/#domain_resolver) ఉపయోగించి డొమైన్ పేర్లు పరిష్కరించబడతాయి.
+
+#### realm.ip_version
+
+realm కనెక్షన్‌లను (STUN, హోల్ పంచింగ్ మరియు ఫలిత QUIC మార్గం) ఒకే IP వెర్షన్‌కు పరిమితం చేయండి.
+
+`4` లేదా `6`. ఖాళీగా ఉంటే రెండూ ఉపయోగించబడతాయి.
+
+#### realm.port_mapping
+
+UPnP లేదా NAT-PMP ద్వారా స్థానిక గేట్‌వేలో UDP పోర్ట్ మ్యాపింగ్‌ను నిర్వహించండి.
+
+దీనికి మద్దతు ఇచ్చే గేట్‌వేల వెనుక హోల్-పంచింగ్ విశ్వసనీయతను మెరుగుపరుస్తుంది.
+
+IPv4 అవసరం: `"ip_version": 6` తో విరుద్ధం.
+
+#### realm.port_mapping.enabled
+
+పోర్ట్ మ్యాపింగ్‌ను ప్రారంభించండి.
+
+#### realm.port_mapping.timeout
+
+గేట్‌వే డిస్కవరీ మరియు మ్యాపింగ్ ఆపరేషన్‌ల కోసం టైమ్‌అవుట్.
+
+డిఫాల్ట్‌గా `10s` ఉపయోగించబడుతుంది.
+
+#### realm.port_mapping.lifetime
+
+మ్యాపింగ్ యొక్క లీజ్ జీవితకాలం.
+
+డిఫాల్ట్‌గా `10m` ఉపయోగించబడుతుంది.
+
+#### realm.http_client
+
+realm తో కమ్యూనికేట్ చేయడానికి ఉపయోగించే HTTP క్లయెంట్.
+
+వివరాల కోసం [HTTP క్లయెంట్](/configuration/shared/http-client/) చూడండి.
+
+### డయల్ ఫీల్డ్‌లు [#dial-fields]
+
+వివరాల కోసం [డయల్ ఫీల్డ్‌లు](/configuration/shared/dial/) చూడండి.

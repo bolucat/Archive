@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // Πεδία Dial
+}
+```
+
+### Πεδία [#fields]
+
+#### server
+
+**Υποχρεωτικό**
+
+Η διεύθυνση του διακομιστή.
+
+#### server_port
+
+**Υποχρεωτικό**
+
+Η θύρα του διακομιστή.
+
+#### password
+
+**Υποχρεωτικό**
+
+Ο κωδικός πρόσβασης AnyTLS.
+
+#### idle_session_check_interval
+
+Διάστημα ελέγχου για αδρανείς συνεδρίες. Προεπιλογή: 30s.
+
+#### idle_session_timeout
+
+Κατά τον έλεγχο, κλείνει συνεδρίες που παραμένουν αδρανείς για περισσότερο από αυτό το διάστημα. Προεπιλογή: 30s.
+
+#### min_idle_session
+
+Κατά τον έλεγχο, διατηρούνται ανοιχτές τουλάχιστον οι πρώτες `n` αδρανείς συνεδρίες. Προεπιλεγμένη τιμή: `n`=0.
+
+#### client_metadata
+
+Δείτε [Μεταδεδομένα προγράμματος-πελάτη AnyTLS](/manual/misc/anytls-client-metadata/).
+
+#### tls
+
+**Υποχρεωτικό**
+
+Ρυθμίσεις TLS, δείτε το [TLS](/configuration/shared/tls/#outbound).
+
+### Πεδία Dial [#dial-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Dial](/configuration/shared/dial/).

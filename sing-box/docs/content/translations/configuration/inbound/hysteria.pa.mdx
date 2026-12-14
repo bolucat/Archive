@@ -1,0 +1,130 @@
+---
+title: Hysteria
+---
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-in",
+  
+  ... // ਲਿਸਨ ਫ਼ੀਲਡ
+
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+
+  "users": [
+    {
+      "name": "sekai",
+      "auth": "",
+      "auth_str": "password"
+    }
+  ],
+  
+  "tls": {},
+
+  ... // QUIC ਫ਼ੀਲਡ
+
+  // ਬਰਤਰਫ਼ ਕੀਤਾ ਗਿਆ
+
+  "recv_window_conn": 0,
+  "recv_window_client": 0,
+  "max_conn_client": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### ਲਿਸਨ ਫ਼ੀਲਡ [#listen-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [ਲਿਸਨ ਫ਼ੀਲਡ](/configuration/shared/listen/) ਦੇਖੋ।
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### up, down
+
+**ਲੋੜੀਂਦਾ**
+
+ਫ਼ਾਰਮੈਟ: `[ਪੂਰਨ ਅੰਕ] [ਇਕਾਈ]` ਜਿਵੇਂ `100 Mbps, 640 KBps, 2 Gbps`
+
+ਸਮਰਥਿਤ ਇਕਾਈਆਂ (ਕੇਸ ਸੰਵੇਦਨਸ਼ੀਲ, b = ਬਿੱਟ, B = ਬਾਈਟ, 8b=1B):
+
+    bps (ਬਿੱਟ ਪ੍ਰਤੀ ਸਕਿੰਟ)
+    Bps (ਬਾਈਟ ਪ੍ਰਤੀ ਸਕਿੰਟ)
+    Kbps (ਕਿਲੋਬਿੱਟ ਪ੍ਰਤੀ ਸਕਿੰਟ)
+    KBps (ਕਿਲੋਬਾਈਟ ਪ੍ਰਤੀ ਸਕਿੰਟ)
+    Mbps (ਮੈਗਾਬਿੱਟ ਪ੍ਰਤੀ ਸਕਿੰਟ)
+    MBps (ਮੈਗਾਬਾਈਟ ਪ੍ਰਤੀ ਸਕਿੰਟ)
+    Gbps (ਗੀਗਾਬਿੱਟ ਪ੍ਰਤੀ ਸਕਿੰਟ)
+    GBps (ਗੀਗਾਬਾਈਟ ਪ੍ਰਤੀ ਸਕਿੰਟ)
+    Tbps (ਟੇਰਾਬਿੱਟ ਪ੍ਰਤੀ ਸਕਿੰਟ)
+    TBps (ਟੇਰਾਬਾਈਟ ਪ੍ਰਤੀ ਸਕਿੰਟ)
+
+#### up_mbps, down_mbps
+
+**ਲੋੜੀਂਦਾ**
+
+`up, down` Mbps ਵਿੱਚ।
+
+#### obfs
+
+ਓਬਫ਼ਸਕੇਟ ਕੀਤਾ ਪਾਸਵਰਡ।
+
+#### users
+
+Hysteria ਵਰਤੋਂਕਾਰ
+
+#### users.auth
+
+ਪ੍ਰਮਾਣੀਕਰਨ ਪਾਸਵਰਡ, base64 ਵਿੱਚ।
+
+#### users.auth_str
+
+ਪ੍ਰਮਾਣੀਕਰਨ ਪਾਸਵਰਡ।
+
+#### tls
+
+**ਲੋੜੀਂਦਾ**
+
+TLS ਸੰਰਚਨਾ, [TLS](/configuration/shared/tls/#inbound) ਦੇਖੋ।
+
+### QUIC ਫ਼ੀਲਡ [#quic-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [QUIC ਫ਼ੀਲਡ](/configuration/shared/quic/) ਦੇਖੋ।
+
+### ਪੁਰਾਣੇ ਫ਼ੀਲਡ [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="sing-box 1.14.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+ਇਸ ਦੀ ਬਜਾਏ QUIC ਫ਼ੀਲਡ `stream_receive_window` ਵਰਤੋ।
+
+</Callout>
+
+#### recv_window_client
+
+<Callout type="error" title="sing-box 1.14.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+ਇਸ ਦੀ ਬਜਾਏ QUIC ਫ਼ੀਲਡ `connection_receive_window` ਵਰਤੋ।
+
+</Callout>
+
+#### max_conn_client
+
+<Callout type="error" title="sing-box 1.14.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+ਇਸ ਦੀ ਬਜਾਏ QUIC ਫ਼ੀਲਡ `max_concurrent_streams` ਵਰਤੋ।
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="sing-box 1.14.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+ਇਸ ਦੀ ਬਜਾਏ QUIC ਫ਼ੀਲਡ `disable_path_mtu_discovery` ਵਰਤੋ।
+
+</Callout>

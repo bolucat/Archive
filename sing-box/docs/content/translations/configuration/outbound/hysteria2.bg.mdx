@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="Промени в sing-box 1.14.0">
+
+- ➕ [hop_interval_max](#hop_interval_max)
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [disable_chrome_parrot](#disable_chrome_parrot)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="Промени в sing-box 1.11.0">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "hop_interval_max": "",
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "password": "goofy_ahh_password",
+  "network": "tcp",
+  "tls": {},
+
+  ... // Полета за QUIC
+
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "disable_chrome_parrot": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  },
+
+  ... // Полета за свързване
+}
+```
+
+<Callout type="info">
+
+Можете да пропуснете скобите за JSON масив `[]`, когато съдържанието е само един елемент.
+
+</Callout>
+
+<Callout type="warn" title="Разлика спрямо официалния Hysteria2">
+
+Официалният Hysteria2 поддържа метод за удостоверяване, наречен **userpass**,
+който по същество използва комбинацията `<username>:<password>` като действителна парола,
+докато sing-box не предоставя този псевдоним.
+Ако планирате да използвате sing-box с официалната програма,
+имайте предвид, че ще трябва да въведете тази комбинация като парола.
+
+</Callout>
+
+### Полета [#fields]
+
+#### server
+
+**Задължително**
+
+Адрес на сървъра.
+
+В конфликт с `realm`.
+
+#### server_port
+
+**Задължително**
+
+Порт на сървъра.
+
+Игнорира се, ако е зададено `server_ports`.
+
+В конфликт с `realm`.
+
+#### server_ports
+
+Списък с диапазони от портове на сървъра.
+
+В конфликт със `server_port` и `realm`.
+
+#### hop_interval
+
+Интервал за смяна на портовете (port hopping).
+
+По подразбиране се използва `30s`.
+
+#### hop_interval_max
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+Максимален интервал за смяна на портовете, използван за рандомизиране.
+
+Ако е зададено, действителният интервал се избира на случаен принцип между `hop_interval` и `hop_interval_max`.
+
+#### up_mbps, down_mbps
+
+Максимална пропускателна способност в Mbps.
+
+Ако е празно, вместо Hysteria CC се използва алгоритъмът за контрол на претоварването BBR.
+
+#### obfs.type
+
+Тип на обфускатора за QUIC трафик – един от `salamander` `gecko`.
+
+Деактивирано, ако е празно.
+
+#### obfs.password
+
+Парола на обфускатора за QUIC трафик.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+Минимален размер на пакета по мрежата в байтове. Само за Gecko.
+
+По подразбиране се използва `512`.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+Максимален размер на пакета по мрежата в байтове. Само за Gecko.
+
+По подразбиране се използва `1200`.
+
+#### password
+
+Парола за удостоверяване.
+
+#### network
+
+Активирана мрежа.
+
+Една от `tcp` `udp`.
+
+По подразбиране са активирани и двете.
+
+#### tls
+
+**Задължително**
+
+TLS конфигурация, вижте [TLS](/configuration/shared/tls/#outbound).
+
+### Полета за QUIC [#quic-fields]
+
+Вижте [Полета за QUIC](/configuration/shared/quic/) за подробности.
+
+#### bbr_profile
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+Профил на алгоритъма за контрол на претоварването BBR – един от `conservative` `standard` `aggressive`.
+
+По подразбиране се използва `standard`.
+
+#### brutal_debug
+
+Активира записването на отстранителна информация за Hysteria Brutal CC.
+
+#### disable_chrome_parrot
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+Деактивира имитирането на QUIC отпечатъка на Chrome.
+
+Ако не е деактивирано, QUIC ръкостискането на клиента имитира това на Chrome, за да е по-трудно трафикът на Hysteria
+да бъде разпознат по отпечатъка на ръкостискането.
+
+За да съвпада с Chrome, клиентът използва собствените QUIC параметри на Chrome, които презаписват някои настройки:
+`idle_timeout` е фиксиран на 30 секунди, `max_concurrent_streams` и `initial_packet_size` се заменят със
+стойностите на Chrome, а приемните прозорци започват от началните стойности на Chrome, преди да нараснат до конфигурираните
+максимуми.
+
+<Callout type="warn">
+
+Chrome не обявява поддръжка на Ed25519, така че сървър, използващ Ed25519 сертификат, ще се провали при
+ръкостискането. Използвайте вместо това ECDSA или RSA сертификат.
+
+</Callout>
+
+#### realm
+
+<Callout type="info" title="От sing-box 1.14.0" />
+
+Свързва се със сървър Hysteria2 чрез услуга за среща (rendezvous) Hysteria Realm.
+
+В конфликт със `server`, `server_port` и `server_ports`.
+
+TLS SNI по подразбиране използва частта с хоста от `server_url`. Задайте `tls.server_name`, за да съответства на сертификата, представен от сървъра Hysteria2.
+
+Вижте [Hysteria Realm](/configuration/service/hysteria-realm/) за услугата за среща.
+
+#### realm.server_url
+
+**Задължително**
+
+URL адрес на услугата за среща Realm.
+
+#### realm.token
+
+Bearer токен за realm. Трябва да съвпада с един от `users[].token`, конфигурирани в realm.
+
+#### realm.realm_id
+
+**Задължително**
+
+Същият идентификатор на слот, регистриран от целевия сървър Hysteria2.
+
+#### realm.stun_servers
+
+**Задължително**
+
+Списък със STUN сървъри (`host` или `host:port`), използвани за откриване на публичните адреси на този клиент.
+
+Имената на домейни се разрешават чрез [`domain_resolver`](/configuration/shared/dial/#domain_resolver) от Полета за свързване.
+
+#### realm.ip_version
+
+Ограничава realm връзките (STUN, пробиване на NAT и получената QUIC пътека) до една IP версия.
+
+`4` или `6`. Ако е празно, се използват и двете.
+
+#### realm.port_mapping
+
+Поддържа пренасочване на UDP порт върху локалния шлюз чрез UPnP или NAT-PMP.
+
+Подобрява надеждността на пробиването на NAT зад шлюзове, които го поддържат.
+
+Изисква IPv4: в конфликт с `"ip_version": 6`.
+
+#### realm.port_mapping.enabled
+
+Активира пренасочването на порт.
+
+#### realm.port_mapping.timeout
+
+Време на изчакване за откриване на шлюза и операции по пренасочване.
+
+По подразбиране се използва `10s`.
+
+#### realm.port_mapping.lifetime
+
+Продължителност на наема за пренасочването.
+
+По подразбиране се използва `10m`.
+
+#### realm.http_client
+
+HTTP клиент, използван за комуникация с realm.
+
+Вижте [HTTP клиент](/configuration/shared/http-client/) за подробности.
+
+### Полета за свързване [#dial-fields]
+
+Вижте [Полета за свързване](/configuration/shared/dial/) за подробности.

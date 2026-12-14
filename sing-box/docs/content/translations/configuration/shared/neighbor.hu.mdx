@@ -1,0 +1,49 @@
+---
+title: Szomszédfeloldás
+---
+
+LAN-eszközök illesztése MAC-cím és állomásnév alapján a
+[`source_mac_address`](/configuration/route/rule/#source_mac_address) és a
+[`source_hostname`](/configuration/route/rule/#source_hostname) szabályelemek segítségével.
+
+A szomszédfeloldás automatikusan engedélyezésre kerül, ha ezek a szabályelemek szerepelnek,
+vagy ha egy [helyi DNS-kiszolgáló](/configuration/dns/server/local/) beállítja a
+[neighbor_domain](/configuration/dns/server/local/#neighbor_domain) mezőt.
+Használja a [`route.find_neighbor`](/configuration/route/#find_neighbor) beállítást a naplózáshoz történő kényszerített engedélyezéshez szabályok nélkül.
+
+## Linux
+
+Natívan működik. Nem igényel külön beállítást.
+
+Az állomásnév-feloldáshoz DHCP-bérletifájlok szükségesek,
+amelyeket a rendszer automatikusan felismer az elterjedt DHCP-szerverekből (dnsmasq, odhcpd, ISC dhcpd, Kea).
+Egyéni elérési utak a [`route.dhcp_lease_files`](/configuration/route/#dhcp_lease_files) mezővel állíthatók be.
+
+## Android
+
+<Callout type="info">
+
+Csak grafikus kliensekben támogatott.
+
+</Callout>
+
+Android 11 vagy újabb és ROOT jogosultság szükséges.
+
+A VPN-kapcsolat megosztásához a [VPNHotspot](https://github.com/Mygod/VPNHotspot) alkalmazást kell használni.
+A ROM beépített funkciói – például a „VPN használata a csatlakoztatott eszközökhöz” – meg tudják osztani a VPN-t,
+de nem szolgáltatnak MAC-cím vagy állomásnév információt.
+
+A VPNHotspot beállításaiban állítsa az **IP Masquerade Mode** opciót **None** értékre.
+
+Csak útválasztási/DNS-szabályok támogatottak. A TUN include/exclude útvonalak nem támogatottak.
+
+### Állomásnév láthatósága [#hostname-visibility]
+
+Az állomásnév csak akkor látható a sing-boxban, ha a VPNHotspotban is látható.
+Apple-eszközökön módosítsa a **Privát Wi-Fi-cím** beállítást **Váltakozó** helyett **Rögzített** értékre
+a csatlakoztatott hálózat Wi-Fi-beállításaiban. A nem Apple-eszközök mindig láthatók.
+
+## macOS
+
+Az önálló verzió (macOS rendszerbővítmény) szükséges.
+Az App Store-verzió képes hotspotként megosztani a VPN-t, de nem támogatja a MAC-cím vagy az állomásnév kiolvasását.

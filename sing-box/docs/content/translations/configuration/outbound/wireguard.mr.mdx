@@ -1,0 +1,174 @@
+---
+title: WireGuard
+---
+
+<Callout type="error" title="sing-box 1.11.0 मध्ये कालबाह्य">
+
+WireGuard आउटबाउंड कालबाह्य आहे आणि sing-box 1.13.0 मध्ये काढून टाकले जाईल, [स्थलांतर](/migration/#migrate-wireguard-outbound-to-endpoint) पहा.
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 मधील बदल">
+
+- 🗑️ [gso](#gso)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 मधील बदल">
+
+- ➕ [gso](#gso)
+
+</Callout>
+
+### रचना [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wireguard-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "system_interface": false,
+  "interface_name": "wg0",
+  "local_address": [
+    "10.0.0.1/32"
+  ],
+  "private_key": "YNXtAzepDqRv9H52osJVDQnznT5AM11eCK3ESpwSt04=",
+  "peers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1080,
+      "public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+      "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+      "allowed_ips": [
+        "0.0.0.0/0"
+      ],
+      "reserved": [0, 0, 0]
+    }
+  ],
+  "peer_public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+  "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+  "reserved": [0, 0, 0],
+  "workers": 4,
+  "mtu": 1408,
+  "network": "tcp",
+
+  // कालबाह्य
+  
+  "gso": false,
+
+  ... // डायल फील्ड
+}
+```
+
+### फील्ड [#fields]
+
+#### server
+
+**मल्टी-पीअर अक्षम असताना आवश्यक**
+
+सर्व्हरचा ॲड्रेस.
+
+#### server_port
+
+**मल्टी-पीअर अक्षम असताना आवश्यक**
+
+सर्व्हरचा पोर्ट.
+
+#### system_interface
+
+सिस्टम इंटरफेस वापरा.
+
+विशेषाधिकार आवश्यक आहेत आणि विद्यमान सिस्टम इंटरफेसशी संघर्ष होऊ शकत नाही.
+
+#### interface_name
+
+सिस्टम इंटरफेससाठी कस्टम इंटरफेस नाव.
+
+#### gso
+
+<Callout type="error" title="sing-box 1.11.0 मध्ये कालबाह्य">
+
+उपलब्ध असल्यास GSO आपोआप सक्षम होईल.
+
+</Callout>
+
+<Callout type="info">
+
+फक्त Linux वर समर्थित.
+
+</Callout>
+
+जेनेरिक सेगमेंटेशन ऑफलोड (GSO) सक्षम करण्याचा प्रयत्न करा.
+
+#### local_address
+
+**आवश्यक**
+
+इंटरफेसला नेमून देण्यासाठी IP (v4 किंवा v6) ॲड्रेस प्रीफिक्सची यादी.
+
+#### private_key
+
+**आवश्यक**
+
+WireGuard ला base64-एन्कोडेड सार्वजनिक आणि खाजगी की आवश्यक असतात. त्या wg(8) युटिलिटीने तयार करता येतात :
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+#### peers
+
+मल्टी-पीअर समर्थन. 
+
+सक्षम केल्यावर, `server, server_port, peer_public_key, pre_shared_key` दुर्लक्षित केले जातील.
+
+#### peers.allowed_ips
+
+WireGuard अनुमत IP.
+
+#### peers.reserved
+
+WireGuard राखीव फील्ड बाइट.
+
+रिकामे असल्यास `$outbound.reserved` वापरले जाईल.
+
+#### peer_public_key
+
+**मल्टी-पीअर अक्षम असताना आवश्यक**
+
+WireGuard पीअर सार्वजनिक की.
+
+#### pre_shared_key
+
+WireGuard प्री-शेअर्ड की.
+
+#### reserved
+
+WireGuard राखीव फील्ड बाइट.
+
+#### workers
+
+WireGuard वर्कर संख्या.
+
+डिफॉल्टनुसार CPU संख्या वापरली जाते.
+
+#### mtu
+
+WireGuard चे MTU.
+
+रिकामे असल्यास 1408 वापरले जाईल.
+
+#### network
+
+सक्षम नेटवर्क
+
+`tcp`, `udp` पैकी एक.
+
+डिफॉल्टनुसार दोन्ही सक्षम आहेत.
+
+### डायल फील्ड [#dial-fields]
+
+तपशीलांसाठी [डायल फील्ड](/configuration/shared/dial/) पहा.

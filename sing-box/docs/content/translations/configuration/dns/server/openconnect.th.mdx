@@ -1,0 +1,98 @@
+---
+title: OpenConnect
+---
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+### โครงสร้าง
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "tag": "",
+
+        "endpoint": "oc-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### ฟิลด์
+
+#### endpoint
+
+**จำเป็น**
+
+tag ของ[ปลายทาง OpenConnect](/configuration/endpoint/openconnect/)
+
+คำขอ DNS จะถูกส่งไปยังตัวแปลงชื่อที่เซิร์ฟเวอร์ VPN พุชมาผ่านปลายทาง OpenConnect
+
+#### accept_default_resolvers
+
+ยอมรับตัวแปลงชื่อทั่วไปที่เซิร์ฟเวอร์ VPN พุชมาสำหรับคำขอที่ไม่ตรงกัน
+
+เมื่อเปิดใช้งาน ตัวแปลงชื่อทั่วไปจะถูกใช้เป็นค่าเริ่มต้นก็ต่อเมื่อเซิร์ฟเวอร์ร้องขอให้ DNS ทั้งหมดผ่านทันเนล หรือหากเซิร์ฟเวอร์ไม่ได้ให้กฎหรือส่วนท้ายของ split-DNS มิฉะนั้น คำขอที่ไม่ตรงกันจะส่งคืน `NXDOMAIN`
+
+#### accept_search_domain
+
+เมื่อเปิดใช้งานและมีโดเมนค้นหาที่ถูกพุชมา คำขอแบบป้ายกำกับเดียว (เช่น `intranet`) จะถูกลองใหม่กับโดเมนค้นหาแต่ละรายการจนกว่าจะแปลงได้
+
+หากการขยายโดเมนค้นหาทุกครั้งส่งคืน `NXDOMAIN` ชื่อเดิมที่ไม่สมบูรณ์จะทำงานตามพฤติกรรมตัวแปลงชื่อเริ่มต้นตามปกติ
+
+### ตัวอย่าง
+
+<Tabs items={["เฉพาะ split DNS", "ยอมรับตัวแปลงชื่อเริ่มต้นที่ถูกพุชมา"]}>
+<Tab value="เฉพาะ split DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openconnect",
+        "tag": "oc",
+        "endpoint": "oc-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "oc",
+        "action": "route",
+        "server": "oc"
+      }
+    ],
+    "final": "local"
+  }
+}
+```
+
+</Tab>
+<Tab value="ยอมรับตัวแปลงชื่อเริ่มต้นที่ถูกพุชมา">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "endpoint": "oc-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

@@ -1,0 +1,246 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.14.0">
+
+- ➕ [listen_port](#listen_port)
+- ➕ [ssh_server](#ssh_server)
+- ➕ [taildrop_directory](#taildrop_directory)
+
+</Callout>
+
+<Callout type="info" title="שינויים ב-sing-box 1.13.0">
+
+- ➕ [relay_server_port](#relay_server_port)
+- ➕ [relay_server_static_endpoints](#relay_server_static_endpoints)
+- ➕ [system_interface](#system_interface)
+- ➕ [system_interface_name](#system_interface_name)
+- ➕ [system_interface_mtu](#system_interface_mtu)
+- ➕ [advertise_tags](#advertise_tags)
+
+</Callout>
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-ep",
+  "state_directory": "",
+  "auth_key": "",
+  "control_url": "",
+  "ephemeral": false,
+  "hostname": "",
+  "accept_routes": false,
+  "exit_node": "",
+  "exit_node_allow_lan_access": false,
+  "advertise_routes": [],
+  "advertise_exit_node": false,
+  "advertise_tags": [],
+  "listen_port": 0,
+  "relay_server_port": 0,
+  "relay_server_static_endpoints": [],
+  "system_interface": false,
+  "system_interface_name": "",
+  "system_interface_mtu": 0,
+  "udp_timeout": "5m",
+  "ssh_server": false, // או {}
+  "taildrop_directory": "",
+  "on_demand": false,
+
+  ... // שדות חיוג
+}
+```
+
+### שדות [#fields]
+
+#### state_directory
+
+התיקייה שבה מאוחסן מצב Tailscale.
+
+כברירת מחדל נעשה שימוש ב-`tailscale`.
+
+דוגמה: `$HOME/.tailscale`
+
+#### auth_key
+
+<Callout type="info">
+
+מפתח אימות (Auth key) אינו חובה. כברירת מחדל, sing-box יתעד ביומן את כתובת ה-URL להתחברות.
+
+</Callout>
+
+מפתח האימות ליצירת הצומת. אם הצומת כבר נוצר (ממצב שנשמר קודם לכן), שדה זה אינו בשימוש.
+
+#### control_url
+
+כתובת ה-URL של שרת התיאום.
+
+כברירת מחדל נעשה שימוש ב-`https://controlplane.tailscale.com`.
+
+#### ephemeral
+
+מציין אם המופע צריך להירשם כצומת זמני (Ephemeral node: https://tailscale.com/s/ephemeral-nodes).
+
+#### hostname
+
+שם המארח של הצומת.
+
+כברירת מחדל נעשה שימוש בשם המארח של המערכת.
+
+<Callout type="info" title="החל מ-sing-box 1.14.0">
+
+ב-iOS, tvOS ו-Android נעשה שימוש בשם המכשיר כברירת מחדל.
+
+</Callout>
+
+דוגמה: `localhost`
+
+#### accept_routes
+
+מציין אם הצומת צריך לקבל נתיבים שפורסמו על ידי צמתים אחרים.
+
+#### exit_node
+
+שם או כתובת IP של צומת היציאה (exit node) לשימוש.
+
+#### exit_node_allow_lan_access
+
+<Callout type="info">
+
+כאשר לצומת היציאה אין נתיב מפורסם תואם, לא ניתן לנתב תעבורה פרטית אל צומת היציאה גם אם `exit_node_allow_lan_access` מוגדר.
+
+</Callout>
+
+מציין אם רשתות משנה הנגישות מקומית ינותבו ישירות או דרך צומת היציאה.
+
+#### advertise_routes
+
+קידומות CIDR לפרסום ברשת Tailscale כנגישות דרך הצומת הנוכחי.
+
+דוגמה: `["192.168.1.1/24"]`
+
+#### advertise_exit_node
+
+מציין אם הצומת צריך לפרסם את עצמו כצומת יציאה.
+
+#### advertise_tags
+
+תגיות (tags) לפרסום עבור צומת זה, לצורך אכיפת ACL.
+
+דוגמה: `["tag:server"]`
+
+#### listen_port
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+פורט ה-UDP להאזנה לתעבורת WireGuard ותעבורת peer-to-peer.
+
+כברירת מחדל נבחר פורט באופן אוטומטי.
+
+#### relay_server_port
+
+הפורט להאזנה לחיבורי ממסר (relay) נכנסים מצמתי Tailscale אחרים.
+
+#### relay_server_static_endpoints
+
+נקודות קצה סטטיות לפרסום עבור שרת הממסר.
+
+#### system_interface
+
+יצירת ממשק TUN של המערכת עבור Tailscale.
+
+#### system_interface_name
+
+שם ממשק TUN מותאם אישית. כברירת מחדל נעשה שימוש ב-`tailscale` (או `utun` ב-macOS).
+
+#### system_interface_mtu
+
+עקיפת ה-MTU של ה-TUN. כברירת מחדל נעשה שימוש ב-MTU של Tailscale עצמו.
+
+#### udp_timeout
+
+זמן תפוגת UDP NAT.
+
+כברירת מחדל נעשה שימוש ב-`5m`.
+
+#### ssh_server
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+הרצת שרת Tailscale SSH בפורט 22 של ה-tailnet.
+
+הגישה נשלטת באמצעות ה-SSH ACL במסוף הניהול של Tailscale, הממפה כל חיבור למשתמש מקומי. אופן הפתרון של משתמש זה ואילו משתמשים מותרים תלוי בפלטפורמה:
+
+- **Linux** ו-**macOS**: מעבר למשתמש אחר מזה ש-sing-box רץ תחתיו דורש הרצה כ-root.
+- **Windows**: בלקוח שורת הפקודה, הפעלות הממופות לחשבון מקומי אחר מזה ש-sing-box רץ תחתיו נדחות. בלקוח הגרפי אין הגבלה כזו.
+- **Android**: ‏`root` הוא משתמש העל (UID 0) ו-`shell` הוא משתמש מעטפת ה-ADB (UID 2000); כל שם אחר נפתר כשם החבילה של אפליקציה מותקנת, ורץ תחת ה-UID של אותה אפליקציה עם תיקיית הנתונים שלה כתיקיית הבית. ‏`termux` הוא קיצור ל-`com.termux`, ו-`sing-box` לשם החבילה של האפליקציה עצמה; כאשר Termux מותקן, המשתמשים `root` ו-`termux` טוענים את סביבת Termux. הרצה כאפליקציית sing-box עצמה אינה דורשת root, בעוד שכל משתמש אחר דורש גישת root מאושרת.
+- **macOS**: שרת ה-SSH זמין רק בגרסה העצמאית (standalone) ודורש את Helper Service; גרסת App Store אינה נתמכת.
+- **iOS**: שרת ה-SSH זמין רק ב-build ל-jailbreak; גרסאות App Store ו-TestFlight אינן נתמכות.
+- **tvOS**: עדיין אינו נתמך.
+
+פורמט האובייקט:
+
+```json
+{
+  "enabled": true,
+  "disable_pty": false,
+  "disable_sftp": false,
+  "disable_forwarding": false
+}
+```
+
+הגדרת ערך `ssh_server` ל-`true` שקולה ל-`{ "enabled": true }`.
+
+#### ssh_server.enabled
+
+הפעלת שרת ה-SSH.
+
+#### ssh_server.disable_pty
+
+דחיית בקשות הקצאת PTY.
+
+#### ssh_server.disable_sftp
+
+דחיית תת-המערכת SFTP.
+
+#### ssh_server.disable_forwarding
+
+דחיית העברת TCP ו-Unix-socket מקומית ומרוחקת, כולל העברת SSH agent.
+
+#### taildrop_directory
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+התיקייה שבה מאוחסנים קבצים המתקבלים מעמיתי tailnet.
+
+נתיבים יחסיים נפתרים ביחס לתיקיית העבודה, בדומה ל-[state_directory](#state_directory).
+
+כברירת מחדל נעשה שימוש ב-`Taildrop`.
+
+#### on_demand
+
+<Callout type="info" title="החל מ-sing-box 1.15.0" />
+
+אפשור ניתוק נקודת הקצה בעת הצורך.
+
+### שדות חיוג [#dial-fields]
+
+<Callout type="info">
+
+שדות חיוג בנקודות הקצה של Tailscale שולטים רק באופן החיבור למישור הבקרה (control plane) ואין להם קשר לחיבורים בפועל.
+
+</Callout>
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).
+
+### אימות אינטראקטיבי [#interactive-authentication]
+
+יש להשתמש ב-`כלים` > `נקודות קצה` בלוח הבקרה של sing-box או בכל לקוח גרפי של sing-box לצורך אימות וניהול של נקודת הקצה.

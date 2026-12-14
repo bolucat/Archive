@@ -1,0 +1,69 @@
+---
+title: USB/IP సర్వర్
+---
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+USB/IP సర్వర్ సేవ స్థానిక USB పరికరాలను [USB/IP](https://usbip.sourceforge.net/) ద్వారా ఎగుమతి చేస్తుంది, తద్వారా వాటిని [USB/IP క్లయింట్](/configuration/service/usbip-client/) లేదా ప్రామాణిక USB/IP క్లయింట్ ద్వారా దిగుమతి చేసుకోవచ్చు.
+
+Linux, Windows మరియు macOS లో అందుబాటులో ఉంది (macOS కి CGO తో బిల్డ్ అవసరం, మరియు పరికరాలను ఎగుమతి చేయడానికి System Integrity Protection ను నిలిపివేయడం అవసరం). iOS లో అందుబాటులో లేదు.
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "type": "usbip-server",
+
+  ... // లిజెన్ ఫీల్డ్‌లు
+
+  "provider": "",
+  "devices": []
+}
+```
+
+### లిజెన్ ఫీల్డ్‌లు [#listen-fields]
+
+వివరాల కోసం [లిజెన్ ఫీల్డ్‌లు](/configuration/shared/listen/) చూడండి.
+
+`listen_port` డిఫాల్ట్‌గా `3240`.
+
+### ఫీల్డ్‌లు [#fields]
+
+#### provider
+
+పరికర మూల ప్రొవైడర్.
+
+- `default`: `devices` తో సరిపోలే స్థానిక పరికరాలను ఎగుమతి చేస్తుంది. డిఫాల్ట్ విలువ.
+- `dynamic`: కాన్ఫిగరేషన్ నుండి కాకుండా రన్‌టైమ్‌లో [sing-box API](/configuration/service/api/) క్లయింట్ ద్వారా పరికరాలు అందించబడతాయి, మద్దతు ఉన్న ప్లాట్‌ఫారమ్‌లలో: [macOS](/clients/apple/) మరియు [Android](/clients/android/) లోని sing-box గ్రాఫికల్ క్లయింట్‌లు, మరియు [sing-box డ్యాష్‌బోర్డ్](https://github.com/SagerNet/sing-box-dashboard) తో Chromium-ఆధారిత బ్రౌజర్‌లు.
+
+<Callout type="info">
+
+`default` ప్రొవైడర్ Linux, Windows మరియు macOS లో నేరుగా CLI ద్వారా అమలు చేసినప్పుడు మాత్రమే మద్దతు ఇస్తుంది మరియు అడ్మినిస్ట్రేటర్ అధికారాలు అవసరం.
+
+</Callout>
+
+#### devices
+
+`default` ప్రొవైడర్‌తో **తప్పనిసరి**.
+
+ఏ స్థానిక USB పరికరాలను ఎగుమతి చేయాలో ఎంచుకునే పరికర సరిపోలికల జాబితా.
+
+ఆబ్జెక్ట్ ఫార్మాట్:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+ఆబ్జెక్ట్ ఫీల్డ్‌లు:
+
+- `bus_id`: USB బస్ ID, ఉదా. `1-2`.
+- `vendor_id`: USB వెండర్ ID, సంఖ్యగా.
+- `product_id`: USB ప్రొడక్ట్ ID, సంఖ్యగా.
+- `serial`: పరికర సీరియల్ నంబర్.
+
+ఒక ఆబ్జెక్ట్‌లో, పేర్కొన్న అన్ని ఫీల్డ్‌లు సరిపోలాలి; బహుళ ఆబ్జెక్ట్‌లు యూనియన్‌గా కలపబడతాయి. కనీసం ఒక ఫీల్డ్ అవసరం.

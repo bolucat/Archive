@@ -1,0 +1,133 @@
+---
+title: CCM
+---
+
+<Callout type="error" title="sing-box 1.14.10 sürümünde kaldırıldı">
+
+CCM hizmeti sing-box 1.14.10 sürümünde kaldırıldı. Bu kullanımın bir değeri yoktur; bunun yerine ADE kullanın. Hizmet uzun süredir düzgün çalışamamaktadır ve riskler taşımaktadır.
+
+</Callout>
+
+CCM (Claude Code Multiplexer) hizmeti, yerel Claude Code aboneliğinize özel belirteçler aracılığıyla uzaktan erişmenizi sağlayan bir çoklama hizmetidir.
+
+Yerel makinenizde Claude API ile OAuth kimlik doğrulamasını yönetirken uzak Claude Code örneklerinin `ANTHROPIC_AUTH_TOKEN` ortam değişkeni aracılığıyla Auth Token kullanarak kimlik doğrulamasına olanak tanır.
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "ccm",
+
+  ... // Listen alanları
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### Listen alanları [#listen-fields]
+
+Ayrıntılar için [Listen alanları](/configuration/shared/listen/) bölümüne bakın.
+
+### Alanlar [#fields]
+
+#### credential_path
+
+Claude Code OAuth kimlik bilgileri dosyasının yolu.
+
+Belirtilmezse varsayılan değerler şunlardır:
+- `CLAUDE_CONFIG_DIR` ortam değişkeni ayarlanmışsa `$CLAUDE_CONFIG_DIR/.credentials.json`
+- Aksi hâlde `~/.claude/.credentials.json`
+
+macOS’te kimlik bilgileri önce sistem anahtar zincirinden okunur; kullanılamıyorsa dosyaya geri dönülür.
+
+Yenilenen belirteçler otomatik olarak aynı konuma geri yazılır.
+
+#### usages_path
+
+Toplanan API kullanım istatistiklerinin saklanacağı dosyanın yolu.
+
+Belirtilmezse kullanım takibi devre dışı bırakılır.
+
+Etkinleştirildiğinde hizmet aşağıdakiler dâhil kapsamlı istatistikleri izler ve kaydeder:
+- İstek sayıları
+- Belirteç kullanımı (girdi, çıktı, önbellek okuma, önbellek oluşturma)
+- Claude API fiyatlandırmasına göre USD cinsinden hesaplanan maliyetler
+
+İstatistikler modele, bağlam penceresine (200k standart ve 1M premium) ve kimlik doğrulaması etkinse isteğe bağlı olarak kullanıcıya göre düzenlenir.
+
+İstatistik dosyası her dakika ve hizmet kapatılırken otomatik olarak kaydedilir.
+
+#### users
+
+Belirteç kimlik doğrulaması için yetkili kullanıcıların listesi.
+
+Boş bırakılırsa kimlik doğrulaması gerekmez.
+
+Nesne biçimi:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+Nesne alanları:
+
+- `name`: İzleme amaçlı kullanıcı adı tanımlayıcısı.
+- `token`: Kimlik doğrulaması için Bearer belirteci. Claude Code, `ANTHROPIC_AUTH_TOKEN` ortam değişkenini kendi belirteç değerine ayarlayarak kimlik doğrular.
+
+#### headers
+
+Claude API’ye gönderilecek özel HTTP üstbilgileri.
+
+Bu üstbilgiler aynı ada sahip mevcut tüm üstbilgileri geçersiz kılar.
+
+#### detour
+
+Claude API’ye bağlanmak için kullanılacak giden bağlantı etiketi.
+
+#### tls
+
+TLS yapılandırması; [TLS](/configuration/shared/tls/#inbound) bölümüne bakın.
+
+### Örnek [#example]
+
+#### Sunucu [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ccm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./claude-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "ak-ccm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "ak-ccm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### İstemci [#client]
+
+```bash
+export ANTHROPIC_BASE_URL="http://127.0.0.1:8080"
+export ANTHROPIC_AUTH_TOKEN="ak-ccm-hello-world"
+
+claude
+```

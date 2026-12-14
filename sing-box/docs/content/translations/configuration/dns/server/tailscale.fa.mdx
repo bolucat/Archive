@@ -1,0 +1,131 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="تغییرات در sing-box 1.14.0">
+
+- ➕ [accept_search_domain](#accept_search_domain)
+
+</Callout>
+
+### ساختار [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "tag": "",
+
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### فیلدها [#fields]
+
+#### endpoint
+
+**الزامی**
+
+tag مربوط به [Endpoint از نوع Tailscale](/configuration/endpoint/tailscale/).
+
+#### accept_default_resolvers
+
+مشخص می‌کند که آیا علاوه بر MagicDNS، resolverهای DNS پیش‌فرض نیز برای پرس‌وجوهای جایگزین پذیرفته شوند.
+
+اگر فعال نباشد، برای پرس‌وجوهای دامنه‌های غیر Tailscale مقدار `NXDOMAIN` برگردانده می‌شود.
+
+#### accept_search_domain
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+اگر فعال باشد، پرس‌وجوهای تک‌برچسبی (مثلاً `my-device`) با هر دامنهٔ جست‌وجوی Tailscale دوباره امتحان می‌شوند تا یکی تفکیک شود.
+
+### نمونه‌ها [#examples]
+
+<Tabs items={["فقط MagicDNS", "استفاده به‌عنوان DNS سراسری"]}>
+<Tab value="فقط MagicDNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ts",
+        "action": "route",
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="استفاده به‌عنوان DNS سراسری">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

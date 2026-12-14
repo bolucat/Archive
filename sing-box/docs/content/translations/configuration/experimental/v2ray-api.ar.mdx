@@ -1,0 +1,56 @@
+---
+title: V2Ray API
+---
+
+<Callout type="info">
+
+لا يكون V2Ray API مُضمَّنًا افتراضيًا، راجع [التثبيت](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### الهيكل [#structure]
+
+```json
+{
+  "listen": "127.0.0.1:8080",
+  "stats": {
+    "enabled": true,
+    "inbounds": [
+      "socks-in"
+    ],
+    "outbounds": [
+      "proxy",
+      "direct"
+    ],
+    "users": [
+      "sekai"
+    ]
+  }
+}
+```
+
+### الحقول [#fields]
+
+#### listen
+
+عنوان استماع واجهة gRPC API. سيُعطَّل V2Ray API إذا كان فارغًا.
+
+#### stats
+
+إعدادات خدمة إحصاءات حركة البيانات.
+
+#### stats.enabled
+
+تمكين خدمة الإحصاءات.
+
+#### stats.inbounds
+
+قائمة الواردات التي تُحسَب حركة بياناتها.
+
+#### stats.outbounds
+
+قائمة الصادرات التي تُحسَب حركة بياناتها.
+
+#### stats.users
+
+قائمة المستخدمين الذين تُحسَب حركة بياناتهم.

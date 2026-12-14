@@ -1,0 +1,336 @@
+---
+title: Ενέργεια κανόνα
+---
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.13.0">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.14.0">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.12.0">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## Τελικές ενέργειες [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // προεπιλογή
+  "outbound": "",
+ 
+  ... // Πεδία route-options
+}
+```
+
+Το `route` κληρονομεί την κλασική συμπεριφορά κανόνα δρομολόγησης της σύνδεσης στο καθορισμένο outbound.
+
+#### outbound
+
+**Υποχρεωτικό**
+
+Ετικέτα του outbound προορισμού.
+
+#### Πεδία route-options [#route-options-fields]
+
+Δείτε τα πεδία `route-options` παρακάτω.
+
+### bypass
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux με ενεργοποιημένο το `auto_redirect`.
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // Πεδία route-options
+}
+```
+
+Το `bypass` παρακάμπτει το sing-box σε επίπεδο πυρήνα για συνδέσεις `auto_redirect` κατά την προαντιστοίχιση.
+
+Για συνδέσεις χωρίς `auto_redirect` και ήδη εγκαθιδρυμένες συνδέσεις, αν έχει καθοριστεί το `outbound`, η συμπεριφορά είναι ίδια με το `route`· διαφορετικά ο κανόνας παραλείπεται.
+
+#### outbound
+
+Ετικέτα του outbound προορισμού.
+
+Αν δεν καθοριστεί, ο κανόνας αντιστοιχεί μόνο στην [προαντιστοίχιση](/configuration/shared/pre-match/) από `auto_redirect` και παραλείπεται σε άλλα πλαίσια.
+
+#### Πεδία route-options [#route-options-fields-1]
+
+Δείτε τα πεδία `route-options` παρακάτω.
+
+### reject
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.13.0">
+
+Μπορείτε να απορρίπτετε (ή να απαντάτε απευθείας σε) αιτήματα ICMP echo (ping) χρησιμοποιώντας την ενέργεια `reject`.
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // προεπιλογή
+  "no_drop": false
+}
+```
+
+Το `reject` απορρίπτει συνδέσεις.
+
+Η καθορισμένη μέθοδος χρησιμοποιείται για την απόρριψη συνδέσεων tun αν δεν έχει εκτελεστεί ακόμη η ενέργεια `sniff`.
+
+Για συνδέσεις εκτός tun και ήδη εγκαθιδρυμένες συνδέσεις, η σύνδεση απλώς κλείνει.
+
+#### method
+
+Για συνδέσεις TCP και UDP:
+
+- `default`: Απάντηση με TCP RST για συνδέσεις TCP και ICMP port unreachable για πακέτα UDP.
+- `drop`: Απόρριψη πακέτων.
+
+Για αιτήματα ICMP echo:
+
+- `default`: Απάντηση με ICMP host unreachable.
+- `drop`: Απόρριψη πακέτων.
+- `reply`: Απάντηση με ICMP echo reply.
+
+#### no_drop
+
+Αν δεν είναι ενεργοποιημένο, το `method` αντικαθίσταται προσωρινά με `drop` μετά από 50 ενεργοποιήσεις σε 30 δευτερόλεπτα.
+
+Δεν είναι διαθέσιμο όταν το `method` έχει οριστεί σε `drop`.
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+Το `hijack-dns` υποκλέπτει αιτήματα DNS προς τη μονάδα DNS του sing-box.
+
+## Μη τελικές ενέργειες [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+Το `route-options` ορίζει επιλογές για τη δρομολόγηση.
+
+#### override_address
+
+Παράκαμψη της διεύθυνσης προορισμού της σύνδεσης.
+
+#### override_port
+
+Παράκαμψη της θύρας προορισμού της σύνδεσης.
+
+#### network_strategy
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Dial](/configuration/shared/dial/#network_strategy).
+
+Έχει αποτέλεσμα μόνο αν το outbound είναι `direct` χωρίς να έχουν οριστεί τα `outbound.bind_interface`, `outbound.inet4_bind_address` και `outbound.inet6_bind_address`.
+
+#### fallback_delay
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Dial](/configuration/shared/dial/#fallback_delay).
+
+#### udp_disable_domain_unmapping
+
+Αν είναι ενεργοποιημένο, για αιτήματα διακομιστή μεσολάβησης UDP προς ένα όνομα τομέα, στην απόκριση αποστέλλεται η αρχική διεύθυνση πακέτου αντί του αντιστοιχισμένου τομέα.
+
+Αυτή η επιλογή χρησιμοποιείται για συμβατότητα με προγράμματα-πελάτες που δεν υποστηρίζουν λήψη πακέτων UDP με διευθύνσεις τομέα, όπως το Surge.
+
+#### udp_connect
+
+Αν είναι ενεργοποιημένο, επιχειρεί σύνδεση της σύνδεσης UDP στον προορισμό αντί ακρόασης.
+
+#### udp_timeout
+
+Χρονικό όριο για συνδέσεις UDP.
+
+Ο ορισμός τιμής μεγαλύτερης από το χρονικό όριο UDP στα inbounds δεν έχει αποτέλεσμα.
+
+Προεπιλεγμένη τιμή για συνδέσεις με ανιχνευμένο πρωτόκολλο:
+
+| Χρονικό όριο | Πρωτόκολλο           |
+|--------------|----------------------|
+| `10s`        | `dns`, `ntp`, `stun` |
+| `30s`        | `quic`, `dtls`       |
+
+Αν δεν ανιχνευθεί πρωτόκολλο, οι παρακάτω θύρες αναγνωρίζονται από προεπιλογή ως πρωτόκολλα:
+
+| Θύρα | Πρωτόκολλο |
+|------|------------|
+| 53   | `dns`      |
+| 123  | `ntp`      |
+| 443  | `quic`     |
+| 3478 | `stun`     |
+
+#### tls_fragment
+
+Κατακερματισμός χειραψιών TLS για παράκαμψη τειχών προστασίας.
+
+Αυτή η λειτουργία προορίζεται για παράκαμψη απλών τειχών προστασίας που βασίζονται σε **αντιστοίχιση πακέτων απλού κειμένου** και δεν πρέπει να χρησιμοποιείται για παράκαμψη πραγματικής λογοκρισίας.
+
+Λόγω χαμηλής απόδοσης, δοκιμάστε πρώτα το `tls_record_fragment` και εφαρμόστε το μόνο σε ονόματα διακομιστών που είναι γνωστό ότι αποκλείονται.
+
+Σε Linux, πλατφόρμες Apple και Windows (απαιτούνται δικαιώματα διαχειριστή), ο χρόνος αναμονής μπορεί να ανιχνευθεί αυτόματα. Διαφορετικά, γίνεται εναλλακτική αναμονή για σταθερό χρόνο που καθορίζεται από το `tls_fragment_fallback_delay`.
+
+Επιπλέον, αν ο πραγματικός χρόνος αναμονής είναι μικρότερος από 20 ms, γίνεται επίσης εναλλακτική αναμονή για σταθερό χρόνο, επειδή ο προορισμός θεωρείται τοπικός ή πίσω από διαφανή διακομιστή μεσολάβησης.
+
+#### tls_fragment_fallback_delay
+
+Η εφεδρική τιμή που χρησιμοποιείται όταν ο κατακερματισμός TLS δεν μπορεί να προσδιορίσει αυτόματα τον χρόνο αναμονής.
+
+Από προεπιλογή χρησιμοποιείται `500ms`.
+
+#### tls_record_fragment
+
+Κατακερματισμός της χειραψίας TLS σε πολλαπλές εγγραφές TLS για παράκαμψη τειχών προστασίας.
+
+#### tls_spoof
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux, macOS και Windows και απαιτεί αυξημένα δικαιώματα.
+
+</Callout>
+
+Έγχυση ενός πλαστού TLS ClientHello που φέρει αυτό το SNI πριν από το πραγματικό, για παραπλάνηση ενδιάμεσων συστημάτων φιλτραρίσματος SNI που επιτρέπουν συγκεκριμένα ονόματα κεντρικών υπολογιστών.
+
+Για λεπτομέρειες και απαιτούμενα δικαιώματα, δείτε το [`spoof`](/configuration/shared/tls/#spoof) στο εξερχόμενο TLS.
+
+#### tls_spoof_method
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Πώς απορρίπτεται το πλαστό τμήμα από τον πραγματικό διακομιστή. Δείτε το [`spoof_method`](/configuration/shared/tls/#spoof_method) στο εξερχόμενο TLS για τον πλήρη πίνακα αποδεκτών τιμών και σημειώσεις πλατφόρμας.
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+Το `sniff` εκτελεί ανίχνευση πρωτοκόλλου στις συνδέσεις.
+
+#### sniffer
+
+Ενεργοποιημένοι ανιχνευτές (sniffers).
+
+Από προεπιλογή είναι ενεργοποιημένοι όλοι οι ανιχνευτές.
+
+Οι διαθέσιμες τιμές πρωτοκόλλων βρίσκονται στην [Ανίχνευση πρωτοκόλλου](/configuration/route/sniff/).
+
+#### timeout
+
+Χρονικό όριο για την ανίχνευση.
+
+Από προεπιλογή χρησιμοποιείται `300ms`.
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+Το `resolve` επιλύει τον προορισμό του αιτήματος από όνομα τομέα σε διευθύνσεις IP.
+
+#### server
+
+Καθορίζει την ετικέτα διακομιστή DNS προς χρήση αντί επιλογής μέσω δρομολόγησης DNS.
+
+#### strategy
+
+Στρατηγική επίλυσης DNS· διαθέσιμες τιμές: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Από προεπιλογή χρησιμοποιείται το `dns.strategy`.
+
+#### disable_cache
+
+Απενεργοποίηση χρήσης και αποθήκευσης στην προσωρινή μνήμη για αυτό το ερώτημα.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Απενεργοποίηση αισιόδοξης προσωρινής αποθήκευσης DNS για αυτό το ερώτημα.
+
+#### rewrite_ttl
+
+Επανεγγραφή TTL στις αποκρίσεις DNS.
+
+#### timeout
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Παράκαμψη του χρονικού ορίου ερωτήματος DNS για αυτήν την αναζήτηση.
+
+Υπερισχύει του `dns.timeout`.
+
+#### client_subnet
+
+Προσάρτηση πρόσθετης εγγραφής OPT `edns0-subnet` με το καθορισμένο πρόθεμα IP σε κάθε ερώτημα από προεπιλογή.
+
+Αν η τιμή είναι διεύθυνση IP αντί προθέματος, προσαρτάται αυτόματα `/32` ή `/128`.
+
+Υπερισχύει του `dns.client_subnet`.

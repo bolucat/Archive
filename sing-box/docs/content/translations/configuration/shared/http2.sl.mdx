@@ -1,0 +1,43 @@
+---
+title: Polja HTTP2
+---
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+### Struktura [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### Polja [#fields]
+
+#### idle_timeout
+
+Časovna omejitev nedejavne povezave v obliki Duration jezika Go.
+
+#### keep_alive_period
+
+Obdobje ohranjanja povezave (keep-alive) v obliki Duration jezika Go.
+
+#### stream_receive_window
+
+Velikost sprejemnega okna za nadzor pretoka na ravni toka HTTP2.
+
+Sprejema obliko velikosti pomnilnika, na primer `"64 MB"`.
+
+#### connection_receive_window
+
+Velikost sprejemnega okna za nadzor pretoka na ravni povezave HTTP2.
+
+Sprejema obliko velikosti pomnilnika, na primer `"64 MB"`.
+
+#### max_concurrent_streams
+
+Največje število sočasnih tokov na povezavo.

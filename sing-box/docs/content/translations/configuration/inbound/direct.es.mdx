@@ -1,0 +1,40 @@
+---
+title: Direct
+---
+
+El entrante `direct` es un servidor de túnel.
+
+### Estructura
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // Campos de escucha
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### Campos de escucha
+
+Consulta [Campos de escucha](/configuration/shared/listen/) para más detalles.
+
+### Campos
+
+#### network
+
+Red de escucha, `tcp` o `udp`.
+
+Si está vacío, ambas.
+
+#### override_address
+
+Anula la dirección de destino de la conexión.
+
+#### override_port
+
+Anula el puerto de destino de la conexión.

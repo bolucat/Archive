@@ -1,0 +1,100 @@
+---
+title: Shadowsocks
+---
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "type": "shadowsocks",
+  "tag": "ss-in",
+
+  ... // ฟิลด์ Listen
+
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "managed": false,
+  "multiplex": {}
+}
+```
+
+### โครงสร้างแบบหลายผู้ใช้ [#multi-user-structure]
+
+```json
+{
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "users": [
+    {
+      "name": "sekai",
+      "password": "PCD2Z4o12bKUoFa3cC97Hw=="
+    }
+  ],
+  "multiplex": {}
+}
+```
+
+### โครงสร้างแบบรีเลย์ [#relay-structure]
+
+```json
+{
+  "type": "shadowsocks",
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "destinations": [
+    {
+      "name": "test",
+      "server": "example.com",
+      "server_port": 8080,
+      "password": "PCD2Z4o12bKUoFa3cC97Hw=="
+    }
+  ],
+  "multiplex": {}
+}
+```
+
+### ฟิลด์ Listen [#listen-fields]
+
+ดูรายละเอียดที่[ฟิลด์ Listen](/configuration/shared/listen/)
+
+### ฟิลด์ [#fields]
+
+#### network
+
+เครือข่ายที่รับฟัง เลือกได้หนึ่งค่าจาก `tcp` `udp`
+
+หากเว้นว่างจะรับฟังทั้งสองเครือข่าย
+
+#### method
+
+**จำเป็น**
+
+| วิธีการ                        | ความยาวคีย์ |
+|-------------------------------|------------|
+| 2022-blake3-aes-128-gcm       | 16         |
+| 2022-blake3-aes-256-gcm       | 32         |
+| 2022-blake3-chacha20-poly1305 | 32         |
+| none                          | /          |
+| aes-128-gcm                   | /          |
+| aes-192-gcm                   | /          |
+| aes-256-gcm                   | /          |
+| chacha20-ietf-poly1305        | /          |
+| xchacha20-ietf-poly1305       | /          |
+
+#### password
+
+**จำเป็น**
+
+| วิธีการ        | รูปแบบรหัสผ่าน                                |
+|---------------|------------------------------------------------|
+| none          | /                                              |
+| วิธีการ 2022  | `sing-box generate rand --base64 <ความยาวคีย์>` |
+| วิธีการอื่นๆ | สตริงใดก็ได้                                     |
+
+#### managed
+
+ค่าเริ่มต้นคือ `false` เปิดใช้งานเมื่อขาเข้านี้ถูกจัดการโดย [SSM API](/configuration/service/ssm-api/) สำหรับผู้ใช้แบบไดนามิก
+
+#### multiplex
+
+ดูรายละเอียดที่ [Multiplex](/configuration/shared/multiplex/#inbound)

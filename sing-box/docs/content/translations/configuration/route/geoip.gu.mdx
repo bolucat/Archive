@@ -1,0 +1,43 @@
+---
+title: GeoIP
+---
+
+<Callout type="error" title="sing-box 1.12.0 માં દૂર કરાયું">
+
+GeoIP sing-box 1.8.0 માં અપ્રચલિત થયું અને sing-box 1.12.0 માં દૂર કરાયું, [સ્થાનાંતરણ](/migration/#migrate-geoip-to-rule-sets) જુઓ.
+
+</Callout>
+
+### માળખું [#structure]
+
+```json
+{
+  "route": {
+    "geoip": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### ફીલ્ડ [#fields]
+
+#### path
+
+sing-geoip ડેટાબેઝનો પાથ.
+
+ખાલી હોય તો `geoip.db` વપરાશે.
+
+#### download_url
+
+sing-geoip ડેટાબેઝનું ડાઉનલોડ URL.
+
+ડિફૉલ્ટ `https://github.com/SagerNet/sing-geoip/releases/latest/download/geoip.db` છે.
+
+#### download_detour
+
+ડેટાબેઝ ડાઉનલોડ કરવા માટે આઉટબાઉન્ડનો ટૅગ.
+
+ખાલી હોય તો ડિફૉલ્ટ આઉટબાઉન્ડનો ઉપયોગ થશે.

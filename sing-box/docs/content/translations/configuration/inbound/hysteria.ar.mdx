@@ -1,0 +1,130 @@
+---
+title: Hysteria
+---
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-in",
+  
+  ... // حقول الاستماع
+
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+
+  "users": [
+    {
+      "name": "sekai",
+      "auth": "",
+      "auth_str": "password"
+    }
+  ],
+  
+  "tls": {},
+
+  ... // حقول QUIC
+
+  // مهمل
+
+  "recv_window_conn": 0,
+  "recv_window_client": 0,
+  "max_conn_client": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### حقول الاستماع [#listen-fields]
+
+راجع [حقول الاستماع](/configuration/shared/listen/) للتفاصيل.
+
+### الحقول [#fields]
+
+#### up, down
+
+**مطلوب**
+
+التنسيق: `[عدد صحيح] [وحدة]`، مثل `100 Mbps, 640 KBps, 2 Gbps`
+
+الوحدات المدعومة (حساسة لحالة الأحرف، b = بت، B = بايت، 8b=1B):
+
+    bps (بت في الثانية)
+    Bps (بايت في الثانية)
+    Kbps (كيلوبت في الثانية)
+    KBps (كيلوبايت في الثانية)
+    Mbps (ميغابت في الثانية)
+    MBps (ميغابايت في الثانية)
+    Gbps (غيغابت في الثانية)
+    GBps (غيغابايت في الثانية)
+    Tbps (تيرابت في الثانية)
+    TBps (تيرابايت في الثانية)
+
+#### up_mbps, down_mbps
+
+**مطلوب**
+
+`up, down` بوحدة Mbps.
+
+#### obfs
+
+كلمة مرور التشويش.
+
+#### users
+
+مستخدمو Hysteria
+
+#### users.auth
+
+كلمة مرور المصادقة، بترميز base64.
+
+#### users.auth_str
+
+كلمة مرور المصادقة.
+
+#### tls
+
+**مطلوب**
+
+إعدادات TLS، راجع [TLS](/configuration/shared/tls/#inbound).
+
+### حقول QUIC [#quic-fields]
+
+راجع [حقول QUIC](/configuration/shared/quic/) للتفاصيل.
+
+### الحقول المُهمَلة [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="مُهمَل في sing-box 1.14.0">
+
+استخدم حقل QUIC ‏`stream_receive_window` بدلًا من ذلك.
+
+</Callout>
+
+#### recv_window_client
+
+<Callout type="error" title="مُهمَل في sing-box 1.14.0">
+
+استخدم حقل QUIC ‏`connection_receive_window` بدلًا من ذلك.
+
+</Callout>
+
+#### max_conn_client
+
+<Callout type="error" title="مُهمَل في sing-box 1.14.0">
+
+استخدم حقل QUIC ‏`max_concurrent_streams` بدلًا من ذلك.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="مُهمَل في sing-box 1.14.0">
+
+استخدم حقل QUIC ‏`disable_path_mtu_discovery` بدلًا من ذلك.
+
+</Callout>

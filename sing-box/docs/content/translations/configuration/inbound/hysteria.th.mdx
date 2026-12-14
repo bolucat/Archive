@@ -1,0 +1,130 @@
+---
+title: Hysteria
+---
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-in",
+  
+  ... // ฟิลด์ Listen
+
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+
+  "users": [
+    {
+      "name": "sekai",
+      "auth": "",
+      "auth_str": "password"
+    }
+  ],
+  
+  "tls": {},
+
+  ... // ฟิลด์ QUIC
+
+  // เลิกใช้แล้ว
+
+  "recv_window_conn": 0,
+  "recv_window_client": 0,
+  "max_conn_client": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### ฟิลด์ Listen [#listen-fields]
+
+ดูรายละเอียดที่[ฟิลด์ Listen](/configuration/shared/listen/)
+
+### ฟิลด์ [#fields]
+
+#### up, down
+
+**จำเป็น**
+
+รูปแบบ: `[จำนวนเต็ม] [หน่วย]` เช่น `100 Mbps, 640 KBps, 2 Gbps`
+
+หน่วยที่รองรับ (คำนึงถึงตัวพิมพ์เล็ก-ใหญ่, b = บิต, B = ไบต์, 8b=1B):
+
+    bps (บิตต่อวินาที)
+    Bps (ไบต์ต่อวินาที)
+    Kbps (กิโลบิตต่อวินาที)
+    KBps (กิโลไบต์ต่อวินาที)
+    Mbps (เมกะบิตต่อวินาที)
+    MBps (เมกะไบต์ต่อวินาที)
+    Gbps (กิกะบิตต่อวินาที)
+    GBps (กิกะไบต์ต่อวินาที)
+    Tbps (เทราบิตต่อวินาที)
+    TBps (เทราไบต์ต่อวินาที)
+
+#### up_mbps, down_mbps
+
+**จำเป็น**
+
+ค่า `up, down` ในหน่วย Mbps
+
+#### obfs
+
+รหัสผ่านสำหรับการพรางข้อมูล
+
+#### users
+
+ผู้ใช้ Hysteria
+
+#### users.auth
+
+รหัสผ่านการยืนยันตัวตนในรูปแบบ base64
+
+#### users.auth_str
+
+รหัสผ่านการยืนยันตัวตน
+
+#### tls
+
+**จำเป็น**
+
+การกำหนดค่า TLS ดู [TLS](/configuration/shared/tls/#inbound)
+
+### ฟิลด์ QUIC [#quic-fields]
+
+ดูรายละเอียดที่[ฟิลด์ QUIC](/configuration/shared/quic/)
+
+### ฟิลด์ที่เลิกใช้แล้ว [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.14.0">
+
+ใช้ฟิลด์ QUIC `stream_receive_window` แทน
+
+</Callout>
+
+#### recv_window_client
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.14.0">
+
+ใช้ฟิลด์ QUIC `connection_receive_window` แทน
+
+</Callout>
+
+#### max_conn_client
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.14.0">
+
+ใช้ฟิลด์ QUIC `max_concurrent_streams` แทน
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="เลิกใช้ใน sing-box 1.14.0">
+
+ใช้ฟิลด์ QUIC `disable_path_mtu_discovery` แทน
+
+</Callout>

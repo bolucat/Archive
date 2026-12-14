@@ -1,0 +1,36 @@
+---
+title: Соңғы нүкте
+---
+
+Соңғы нүкте — кіріс және шығыс қосылымдарының екеуін де өңдейтін хаттама.
+
+### Құрылым [#structure]
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### Өрістер [#fields]
+
+| Түрі             | Пішім                                   |
+|------------------|-----------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)               |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)               |
+| `openconnect`    | [OpenConnect клиенті](/configuration/endpoint/openconnect/)   |
+| `openvpn-client` | [OpenVPN клиенті](/configuration/endpoint/openvpn-client/)    |
+| `openvpn-server` | [OpenVPN сервері](/configuration/endpoint/openvpn-server/)    |
+| `ikev2-client`   | [IKEv2 клиенті](/configuration/endpoint/ikev2-client/)        |
+| `ikev2-server`   | [IKEv2 сервері](/configuration/endpoint/ikev2-server/)        |
+| `masque-client`  | [MASQUE клиенті](/configuration/endpoint/masque-client/)      |
+| `masque-server`  | [MASQUE сервері](/configuration/endpoint/masque-server/)      |
+
+#### tag
+
+Соңғы нүктенің тегі.

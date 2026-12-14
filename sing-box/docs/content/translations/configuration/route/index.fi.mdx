@@ -1,0 +1,208 @@
+---
+title: Reititys
+---
+
+<Callout type="info" title="Muutokset sing-box 1.14.0:ssa">
+
+- ➕ [default_http_client](#default_http_client)
+- ➕ [find_neighbor](#find_neighbor)
+- ➕ [dhcp_lease_files](#dhcp_lease_files)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.12.0:ssa">
+
+- ➕ [default_domain_resolver](#default_domain_resolver)
+- 🗑️ [geoip](/configuration/route/geoip/)
+- 🗑️ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.11.0:ssa">
+
+- ➕ [default_network_strategy](#default_network_strategy)
+- ➕ [default_network_type](#default_network_type)
+- ➕ [default_fallback_network_type](#default_fallback_network_type)
+- ➕ [default_fallback_delay](#default_fallback_delay)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.8.0:ssa">
+
+- ➕ [rule_set](#rule_set)
+- ⏳ [geoip](/configuration/route/geoip/)
+- ⏳ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+### Rakenne [#structure]
+
+```json
+{
+  "route": {
+    "rules": [],
+    "rule_set": [],
+    "final": "",
+    "auto_detect_interface": false,
+    "override_android_vpn": false,
+    "default_interface": "",
+    "default_mark": 0,
+    "find_process": false,
+    "find_neighbor": false,
+    "dhcp_lease_files": [],
+    "default_http_client": "",
+    "default_domain_resolver": "", // tai {}
+    "default_network_strategy": "",
+    "default_network_type": [],
+    "default_fallback_network_type": [],
+    "default_fallback_delay": "",
+    
+    // Poistettu
+
+    "geoip": {},
+    "geosite": {}
+  }
+}
+```
+
+<Callout type="info">
+
+Voit jättää JSON-taulukon hakasulkeet `[]` pois, kun sisältönä on vain yksi kohde
+
+</Callout>
+
+### Kentät [#fields]
+
+#### rules
+
+Luettelo [reitityssäännöistä](/configuration/route/rule/)
+
+#### rule_set
+
+Luettelo [sääntöjoukoista](/configuration/rule-set/)
+
+#### final
+
+Oletusarvoinen outbound-tunniste. Jos kenttä on tyhjä, käytetään ensimmäistä outboundia.
+
+#### auto_detect_interface
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, Windowsissa ja macOS:ssä.
+
+</Callout>
+
+Sido lähtevät yhteydet oletusverkkokorttiin reitityssilmukoiden estämiseksi tun-liitännän kanssa.
+
+Ei vaikuta, jos `outbound.bind_interface` on asetettu.
+
+#### override_android_vpn
+
+<Callout type="info">
+
+Tuettu vain Androidissa.
+
+</Callout>
+
+Hyväksy Android VPN ylemmäksi verkkokortiksi, kun `auto_detect_interface` on käytössä.
+
+#### default_interface
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, Windowsissa ja macOS:ssä.
+
+</Callout>
+
+Sido lähtevät yhteydet määritettyyn verkkokorttiin oletuksena reitityssilmukoiden estämiseksi tun-liitännän kanssa.
+
+Ei vaikuta, jos `auto_detect_interface` on asetettu.
+
+#### default_mark
+
+<Callout type="info">
+
+Tuettu vain Linuxissa.
+
+</Callout>
+
+Aseta reititysmerkintä oletuksena.
+
+Ei vaikuta, jos `outbound.routing_mark` on asetettu.
+
+#### find_process
+
+<Callout type="info">
+
+Tuettu vain Linuxissa, Windowsissa ja macOS:ssä.
+
+</Callout>
+
+Ota käyttöön prosessipolun haku lokitusta varten.
+
+Prosessipolun haku otetaan käyttöön automaattisesti, kun `process_name`-, `process_path`- tai `process_path_regex`-sääntöjä on käytössä.
+
+#### find_neighbor
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+<Callout type="info">
+
+Tuettu vain Linuxissa ja macOS:ssä.
+
+</Callout>
+
+Ota naapuriselvitys käyttöön lokitusta varten, kun `source_mac_address`- tai `source_hostname`-sääntöjä ei ole.
+
+Katso määritysohjeet kohdasta [Naapuriselvitys](/configuration/shared/neighbor/).
+
+#### dhcp_lease_files
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+<Callout type="info">
+
+Tuettu vain Linuxissa ja macOS:ssä.
+
+</Callout>
+
+Mukautetut DHCP-vuokratiedostojen polut isäntänimen ja MAC-osoitteen selvittämistä varten.
+
+Jos kenttä on tyhjä, ne tunnistetaan automaattisesti yleisimmistä DHCP-palvelimista (dnsmasq, odhcpd, ISC dhcpd, Kea).
+
+#### default_http_client
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Etäsääntöjoukkojen käyttämän oletus-[HTTP-asiakkaan](/configuration/shared/http-client/) tunniste.
+
+Jos kenttä on tyhjä ja `http_clients` on määritetty, käytetään ensimmäistä HTTP-asiakasta.
+
+#### default_domain_resolver
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/#domain_resolver).
+
+Voidaan ohittaa kentällä `outbound.domain_resolver`.
+
+#### default_network_strategy
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/#network_strategy).
+
+Ei vaikuta, jos `outbound.bind_interface`, `outbound.inet4_bind_address` tai `outbound.inet6_bind_address` on asetettu.
+
+Voidaan ohittaa kentällä `outbound.network_strategy`.
+
+Ristiriidassa kentän `default_interface` kanssa.
+
+#### default_network_type
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/#network_type).
+
+#### default_fallback_network_type
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/#fallback_network_type).
+
+#### default_fallback_delay
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/#fallback_delay).

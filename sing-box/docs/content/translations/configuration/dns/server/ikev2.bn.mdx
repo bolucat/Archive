@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="sing-box 1.15.0 থেকে" />
+
+### গঠন [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### ফিল্ড [#fields]
+
+#### endpoint
+
+**আবশ্যক**
+
+[IKEv2 ক্লায়েন্ট এন্ডপয়েন্ট](/configuration/endpoint/ikev2-client/)-এর ট্যাগ।
+
+প্রতিটি ক্লায়েন্ট এন্ডপয়েন্ট শুধুমাত্র একটি IKEv2 DNS সার্ভার ব্যবহার করতে পারে।
+
+DNS কোয়েরিগুলি এন্ডপয়েন্টের মাধ্যমে IKEv2 সার্ভার কর্তৃক পুশ করা DNS সার্ভারগুলিতে পাঠানো হয়। পুশ করা স্প্লিট DNS ডোমেইনের ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) অধীনে থাকা কোয়েরিগুলি সর্বদা এগুলি ব্যবহার করে।
+
+পুশ করা DNS সেটিংস অপারেটিং সিস্টেমে ইনস্টল করা হয় না।
+
+#### accept_default_resolvers
+
+কোনো স্প্লিট DNS ডোমেইন পুশ করা না হলে পুশ করা DNS সার্ভারগুলিকে ডিফল্ট রিজলভার হিসেবে ব্যবহার করে।
+
+অন্যথায়, পুশ করা স্প্লিট DNS ডোমেইনের বাইরের কোয়েরিগুলি `NXDOMAIN` ফেরত দেয়।
+
+#### accept_search_domain
+
+চালু থাকলে পুশ করা স্প্লিট DNS ডোমেইনগুলি সার্চ ডোমেইন হিসেবেও ব্যবহৃত হয়: একক-লেবেল কোয়েরি (যেমন `intranet`) একটি রিজলভ না হওয়া পর্যন্ত প্রতিটির সাথে পুনরায় চেষ্টা করা হয়।
+
+প্রতিটি সম্প্রসারণ `NXDOMAIN` ফেরত দিলে মূল একক-লেবেল কোয়েরিটি স্বাভাবিক ডিফল্ট-রিজলভার আচরণ অনুসরণ করে।
+
+### উদাহরণ [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

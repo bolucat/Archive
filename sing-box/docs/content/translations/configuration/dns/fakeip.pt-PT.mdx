@@ -1,0 +1,33 @@
+---
+title: FakeIP
+---
+
+<Callout type="error" title="Removido no sing-box 1.14.0">
+
+A configuração antiga de fake-ip foi descontinuada no sing-box 1.12.0 e removida no sing-box 1.14.0; consulte [Migração](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+### Estrutura
+
+```json
+{
+  "enabled": true,
+  "inet4_range": "198.18.0.0/15",
+  "inet6_range": "2001:2::/48"
+}
+```
+
+### Campos
+
+#### enabled
+
+Ativa o serviço FakeIP.
+
+#### inet4_range
+
+Intervalo de endereços IPv4 para o FakeIP.
+
+#### inet6_range
+
+Intervalo de endereços IPv6 para o FakeIP.

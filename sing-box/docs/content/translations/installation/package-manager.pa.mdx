@@ -1,0 +1,230 @@
+---
+title: ਪੈਕੇਜ ਮੈਨੇਜਰ
+---
+
+## ਰਿਪੋਜ਼ਿਟਰੀ ਤੋਂ ਇੰਸਟਾਲ ਕਰਨਾ [#repository-installation]
+
+ਆਪਣੇ ਪੈਕੇਜ ਮੈਨੇਜਰ ਰਾਹੀਂ ਅੱਪਡੇਟ ਲੈਣ ਲਈ ਅਧਿਕਾਰਤ APT ਜਾਂ DNF ਰਿਪੋਜ਼ਿਟਰੀ ਵਰਤੋ।
+ਹੇਠਾਂ ਦਿੱਤੀਆਂ ਕਮਾਂਡਾਂ ਨਾਲ ਸਥਿਰ ਰਿਲੀਜ਼ ਇੰਸਟਾਲ ਹੁੰਦੀ ਹੈ। ਕਿਸੇ ਹੋਰ ਬ੍ਰਾਂਚ ਦੇ ਅੱਪਡੇਟ ਲੈਣ ਲਈ ਇੰਸਟਾਲ ਕਰਨ ਦੀ ਆਖ਼ਰੀ ਕਮਾਂਡ ਵਿੱਚ `sing-box` ਦੀ ਥਾਂ ਉਸ ਬ੍ਰਾਂਚ ਦੇ ਪੈਕੇਜ ਦਾ ਨਾਂ ਲਿਖੋ।
+
+| ਪੈਕੇਜ | ਰਿਲੀਜ਼ਾਂ |
+|---------|----------|
+| `sing-box` | `stable` ਬ੍ਰਾਂਚ ਦੀਆਂ ਸਥਿਰ ਰਿਲੀਜ਼ਾਂ |
+| `sing-box-testing` | `testing` ਬ੍ਰਾਂਚ ਦੀਆਂ ਡਿਵੈਲਪਮੈਂਟ ਰਿਲੀਜ਼ਾਂ, ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਅਲਫ਼ਾ, ਬੀਟਾ ਅਤੇ ਰਿਲੀਜ਼ ਕੈਂਡੀਡੇਟ ਸ਼ਾਮਲ ਹਨ |
+| `sing-box-beta` | `stable` ਬ੍ਰਾਂਚ ਦੀਆਂ ਪ੍ਰੀ-ਰਿਲੀਜ਼ਾਂ |
+| `sing-box-oldstable` | ਪਿਛਲੀ ਸਥਿਰ ਬ੍ਰਾਂਚ (`oldstable`) ਦੀਆਂ ਰਿਲੀਜ਼ਾਂ, ਜਦੋਂ ਉਪਲਬਧ ਹੋਣ |
+
+<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tab value="Debian / APT">
+
+ਜੇ ਤੁਹਾਡੇ ਸਿਸਟਮ 'ਤੇ `systemd-sysusers` ਨਹੀਂ ਹੈ ਤਾਂ sing-box 1.14 ਇੰਸਟਾਲ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ `systemd-standalone-sysusers` ਇੰਸਟਾਲ ਕਰੋ।
+
+```bash
+sudo apt-get update &&
+sudo apt-get install ca-certificates curl &&
+sudo install -d -m 0755 /etc/apt/keyrings &&
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &&
+sudo apt-get install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 5">
+
+```bash
+sudo dnf install dnf5-plugins &&
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 4">
+
+```bash
+sudo dnf install dnf-plugins-core &&
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+ਇੱਕ ਸਮੇਂ ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਸਿਰਫ਼ ਇੱਕ ਪੈਕੇਜ ਇੰਸਟਾਲ ਕਰੋ। `sing-box-beta` ਤੋਂ ਡਿਵੈਲਪਮੈਂਟ ਬ੍ਰਾਂਚ 'ਤੇ ਜਾਣ ਲਈ ਪਹਿਲਾਂ `/etc/sing-box/` ਦਾ ਬੈਕਅੱਪ ਲਓ ਅਤੇ ਫਿਰ ਆਪਣੇ ਸਿਸਟਮ ਲਈ ਦਿੱਤੀ ਕਮਾਂਡ ਚਲਾਓ।
+
+- APT — `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
+- DNF — `sudo dnf swap sing-box-beta sing-box-testing`
+
+APT ਵਿੱਚ `purge` ਨਾ ਵਰਤੋ ਅਤੇ ਜੇ ਪੁੱਛਿਆ ਜਾਵੇ ਤਾਂ ਮੌਜੂਦਾ ਸੰਰਚਨਾ ਫ਼ਾਈਲ ਰੱਖਣ ਦਾ ਵਿਕਲਪ ਚੁਣੋ।
+ਬ੍ਰਾਂਚ ਬਦਲਣ ਤੋਂ ਬਾਅਦ `/etc/sing-box/config.json` ਦੀ ਜਾਂਚ ਕਰੋ। ਜੇ ਸੇਵਾ ਪਹਿਲਾਂ ਤੋਂ ਚੱਲ ਰਹੀ ਸੀ ਤਾਂ ਇਸ ਨੂੰ ਮੁੜ ਸ਼ੁਰੂ ਕਰਨ ਲਈ `sudo systemctl restart sing-box` ਚਲਾਓ।
+
+</Callout>
+
+## ਮੈਨੂਅਲ ਇੰਸਟਾਲੇਸ਼ਨ [#manual-installation]
+
+[ਇੰਸਟਾਲੇਸ਼ਨ ਸਕ੍ਰਿਪਟ][installer] [GitHub Releases][releases] ਤੋਂ ਪੈਕੇਜ ਡਾਊਨਲੋਡ ਕਰਦੀ ਹੈ ਅਤੇ ਕੋਈ ਰਿਪੋਜ਼ਿਟਰੀ ਜੋੜੇ ਬਿਨਾਂ ਇਸ ਨੂੰ ਇੰਸਟਾਲ ਕਰਦੀ ਹੈ।
+ਇਹ ਸਕ੍ਰਿਪਟ Debian ਅਤੇ RPM 'ਤੇ ਆਧਾਰਿਤ ਡਿਸਟ੍ਰੀਬਿਊਸ਼ਨਾਂ, Arch Linux, Alpine Linux ਅਤੇ OpenWrt (`opkg` ਜਾਂ `apk`) 'ਤੇ ਚੱਲਦੀ ਹੈ।
+ਜੇ `sudo` ਉਪਲਬਧ ਨਹੀਂ ਹੈ ਤਾਂ ਸਕ੍ਰਿਪਟ ਨੂੰ ਰੂਟ ਵਰਤੋਂਕਾਰ ਵਜੋਂ ਚਲਾਓ।
+
+ਸਭ ਤੋਂ ਨਵੀਂ ਸਥਿਰ ਰਿਲੀਜ਼ ਇੰਸਟਾਲ ਕਰਨ ਲਈ ਹੇਠਾਂ ਦਿੱਤੀ ਕਮਾਂਡ ਚਲਾਓ।
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh
+```
+
+`--beta` ਵਿਕਲਪ GitHub ਦੀ ਰਿਲੀਜ਼ ਸੂਚੀ ਵਿੱਚੋਂ ਪਹਿਲੀ ਐਂਟਰੀ ਚੁਣਦਾ ਹੈ। ਇਹ ਕਿਸੇ ਵੀ ਬ੍ਰਾਂਚ ਦੀ ਸਥਿਰ ਰਿਲੀਜ਼ ਜਾਂ ਪ੍ਰੀ-ਰਿਲੀਜ਼ ਹੋ ਸਕਦੀ ਹੈ।
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+```
+
+ਕਿਸੇ ਖ਼ਾਸ ਰਿਲੀਜ਼ ਨੂੰ ਇੰਸਟਾਲ ਕਰਨ ਲਈ ਉਸ ਦਾ ਵਰਜਨ ਲਿਖਣ ਵੇਲੇ ਸ਼ੁਰੂ ਦਾ `v` ਛੱਡ ਦਿਓ। `1.14.9` ਦੀ ਥਾਂ ਆਪਣੀ ਪਸੰਦ ਦਾ ਵਰਜਨ ਲਿਖੋ।
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+```
+
+## ਪ੍ਰਬੰਧਿਤ ਇੰਸਟਾਲੇਸ਼ਨ [#managed-installation]
+
+<Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
+<Tab value="Linux">
+
+| ਪੈਕੇਜ ਮੈਨੇਜਰ | ਪਲੇਟਫ਼ਾਰਮ | ਕਮਾਂਡ | ਵਰਜਨ |
+|-----------------|----------|---------|---------|
+| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
+| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
+| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+
+</Tab>
+<Tab value="macOS">
+
+| ਪੈਕੇਜ ਮੈਨੇਜਰ | ਕਮਾਂਡ | ਵਰਜਨ |
+|-----------------|---------|---------|
+| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+
+</Tab>
+<Tab value="Windows">
+
+| ਪੈਕੇਜ ਮੈਨੇਜਰ | ਕਮਾਂਡ | ਵਰਜਨ |
+|-----------------|---------|---------|
+| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
+| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
+| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+
+</Tab>
+<Tab value="Android">
+
+| ਪੈਕੇਜ ਮੈਨੇਜਰ | ਕਮਾਂਡ | ਵਰਜਨ |
+|-----------------|---------|---------|
+| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+
+</Tab>
+<Tab value="FreeBSD">
+
+| ਪੈਕੇਜ ਮੈਨੇਜਰ | ਕਮਾਂਡ | ਵਰਜਨ |
+|-----------------|---------|---------|
+| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+
+</Tab>
+</Tabs>
+
+## ਸਮੱਸਿਆ ਵਾਲੇ ਸਰੋਤ [#problematic-sources]
+
+ਇੰਸਟਾਲ ਕੀਤੇ ਵਰਜਨ, Go ਟੂਲਚੇਨ ਅਤੇ ਬਿਲਡ ਟੈਗਾਂ ਦੀ ਜਾਂਚ ਕਰਨ ਲਈ `sing-box version` ਚਲਾਓ।
+ਪੈਕੇਜਿੰਗ ਨਾਲ ਜੁੜੀਆਂ ਸਮੱਸਿਆਵਾਂ ਬਾਰੇ ਸੰਬੰਧਿਤ ਪੈਕੇਜ ਦੀ ਸਾਂਭ-ਸੰਭਾਲ ਕਰਨ ਵਾਲਿਆਂ ਨੂੰ ਦੱਸੋ।
+
+| ਸਰੋਤ | ਅਧਿਕਾਰਤ ਰਿਲੀਜ਼ਾਂ ਨਾਲੋਂ ਫ਼ਰਕ |
+|--------|------------------------------------|
+| [Alpine Linux][alpine] | NaiveProxy ਆਊਟਬਾਊਂਡ, CCM ਅਤੇ OCM ਸ਼ਾਮਲ ਨਹੀਂ ਹਨ। |
+| [Termux][termux] | ACME ਅਤੇ Tailscale ਵਰਗੀਆਂ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਸ਼ਾਮਲ ਨਹੀਂ ਹਨ। |
+| [FreeBSD ports][ports] | ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਸਿਰਫ਼ `with_quic` ਅਤੇ `with_utls` ਸਮਰੱਥ ਹੁੰਦੇ ਹਨ। |
+| [Chocolatey][choco] | ਉਪਲਬਧ ਵਰਜਨ ਸਭ ਤੋਂ ਨਵੀਂ ਸਥਿਰ ਰਿਲੀਜ਼ ਤੋਂ ਪੁਰਾਣਾ ਹੋ ਸਕਦਾ ਹੈ। |
+
+ਪੈਕੇਜ ਦੀ ਸਾਂਭ-ਸੰਭਾਲ ਕਰਨ ਵਾਲਿਆਂ ਨੂੰ ਸਭ ਤੋਂ ਨਵੀਂ ਸਥਿਰ ਰਿਲੀਜ਼, Go ਦਾ ਸਮਰਥਿਤ ਵਰਜਨ, ਢੁਕਵੀਂ `release/DEFAULT_BUILD_TAGS*` ਫ਼ਾਈਲ ਅਤੇ `release/LDFLAGS` ਵਰਤਣੇ ਚਾਹੀਦੇ ਹਨ।
+ਬਿਲਡ ਟੈਗ ਬਦਲਣ ਨਾਲ ਕੁਝ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਬੰਦ ਹੋ ਸਕਦੀਆਂ ਹਨ ਜਾਂ ਕਾਰਗੁਜ਼ਾਰੀ ਘਟ ਸਕਦੀ ਹੈ। [ਸਰੋਤ ਤੋਂ ਬਿਲਡ ਕਰੋ](/installation/build-from-source/) ਦੇਖੋ।
+
+## ਸੇਵਾ ਪ੍ਰਬੰਧਨ [#service-management]
+
+ਅਧਿਕਾਰਤ Linux ਪੈਕੇਜਾਂ ਵਿੱਚ `/etc/sing-box/config.json` ਫ਼ਾਈਲ ਵਿੱਚ ਸੰਰਚਨਾ ਦਾ ਨਮੂਨਾ ਦਿੱਤਾ ਹੁੰਦਾ ਹੈ।
+ਸੇਵਾ ਸ਼ੁਰੂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਇਸ ਦੀ ਥਾਂ ਆਪਣੀ ਸੰਰਚਨਾ ਲਿਖੋ।
+
+<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
+<Tab value="systemd">
+
+ਡਿਫ਼ੌਲਟ [systemd][systemd] ਸੇਵਾ `/etc/sing-box/` ਵਿੱਚ ਮੌਜੂਦ ਸਾਰੀਆਂ `.json` ਫ਼ਾਈਲਾਂ ਲੋਡ ਕਰਦੀ ਹੈ।
+ਵੱਖੋ-ਵੱਖਰੇ ਇੰਸਟੈਂਸ ਚਲਾਉਣ ਲਈ ਟੈਂਪਲੇਟ ਯੂਨਿਟ ਵਰਤੋ। ਮਿਸਾਲ ਵਜੋਂ, `sing-box@home` ਸਿਰਫ਼ `/etc/sing-box/home.json` ਲੋਡ ਕਰਦੀ ਹੈ।
+
+| ਕਾਰਵਾਈ | ਕਮਾਂਡ |
+|-----------|---------|
+| ਸੰਰਚਨਾ ਦੀ ਜਾਂਚ ਕਰੋ | `sudo sing-box check -C /etc/sing-box` |
+| ਬੂਟ ਵੇਲੇ ਸੇਵਾ ਆਪਣੇ ਆਪ ਸ਼ੁਰੂ ਕਰੋ | `sudo systemctl enable sing-box` |
+| ਬੂਟ ਵੇਲੇ ਸੇਵਾ ਦਾ ਆਪਣੇ ਆਪ ਸ਼ੁਰੂ ਹੋਣਾ ਬੰਦ ਕਰੋ | `sudo systemctl disable sing-box` |
+| ਸ਼ੁਰੂ ਕਰੋ | `sudo systemctl start sing-box` |
+| ਬੰਦ ਕਰੋ | `sudo systemctl stop sing-box` |
+| ਮੁੜ ਲੋਡ ਕਰੋ | `sudo systemctl reload sing-box` |
+| ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ | `sudo systemctl restart sing-box` |
+| ਸਥਿਤੀ ਦੇਖੋ | `sudo systemctl status sing-box` |
+| ਲੌਗ ਦੇਖੋ | `sudo journalctl -u sing-box --output cat -e` |
+| ਨਵੇਂ ਲੌਗ ਆਉਂਦੇ ਸਾਰ ਦੇਖੋ | `sudo journalctl -u sing-box --output cat -f` |
+
+</Tab>
+<Tab value="OpenRC">
+
+Alpine Linux 'ਤੇ [OpenRC][openrc] ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `/etc/sing-box/` ਤੋਂ ਸੰਰਚਨਾ ਲੋਡ ਕਰਦਾ ਹੈ।
+ਕੋਈ ਹੋਰ ਫ਼ਾਈਲ ਜਾਂ ਡਾਇਰੈਕਟਰੀ ਵਰਤਣ ਲਈ `/etc/conf.d/sing-box` ਵਿੱਚ `SINGBOX_CONFIG` ਦਾ ਮੁੱਲ ਉਸ ਦੇ ਪਾਥ 'ਤੇ ਸੈੱਟ ਕਰੋ।
+
+| ਕਾਰਵਾਈ | ਕਮਾਂਡ |
+|-----------|---------|
+| ਸੰਰਚਨਾ ਦੀ ਜਾਂਚ ਕਰੋ | `rc-service sing-box checkconfig` |
+| ਬੂਟ ਵੇਲੇ ਸੇਵਾ ਆਪਣੇ ਆਪ ਸ਼ੁਰੂ ਕਰੋ | `rc-update add sing-box default` |
+| ਬੂਟ ਵੇਲੇ ਸੇਵਾ ਦਾ ਆਪਣੇ ਆਪ ਸ਼ੁਰੂ ਹੋਣਾ ਬੰਦ ਕਰੋ | `rc-update del sing-box default` |
+| ਸ਼ੁਰੂ ਕਰੋ | `rc-service sing-box start` |
+| ਬੰਦ ਕਰੋ | `rc-service sing-box stop` |
+| ਮੁੜ ਲੋਡ ਕਰੋ | `rc-service sing-box reload` |
+| ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ | `rc-service sing-box restart` |
+
+</Tab>
+<Tab value="OpenWrt">
+
+[OpenWrt][openwrt-procd] 'ਤੇ `/etc/config/sing-box` ਫ਼ਾਈਲ ਰਾਹੀਂ ਸੇਵਾ ਨੂੰ ਕੰਟਰੋਲ ਕੀਤਾ ਜਾਂਦਾ ਹੈ।
+`enabled` ਵਿਕਲਪ ਦਾ ਮੁੱਲ `1` ਹੋਣਾ ਲਾਜ਼ਮੀ ਹੈ। `conffile` ਵਿਕਲਪ ਦਾ ਡਿਫ਼ੌਲਟ ਮੁੱਲ `/etc/sing-box/config.json` ਹੈ।
+
+| ਕਾਰਵਾਈ | ਕਮਾਂਡ |
+|-----------|---------|
+| ਬੂਟ ਵੇਲੇ ਸੇਵਾ ਆਪਣੇ ਆਪ ਸ਼ੁਰੂ ਕਰੋ | `/etc/init.d/sing-box enable` |
+| ਬੂਟ ਵੇਲੇ ਸੇਵਾ ਦਾ ਆਪਣੇ ਆਪ ਸ਼ੁਰੂ ਹੋਣਾ ਬੰਦ ਕਰੋ | `/etc/init.d/sing-box disable` |
+| ਸ਼ੁਰੂ ਕਰੋ | `/etc/init.d/sing-box start` |
+| ਬੰਦ ਕਰੋ | `/etc/init.d/sing-box stop` |
+| ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ | `/etc/init.d/sing-box restart` |
+| ਲੌਗ ਦੇਖੋ | `logread -e sing-box` |
+| ਨਵੇਂ ਲੌਗ ਆਉਂਦੇ ਸਾਰ ਦੇਖੋ | `logread -f -e sing-box` |
+
+</Tab>
+</Tabs>
+
+[installer]: https://sing-box.app/install.sh
+[releases]: https://github.com/SagerNet/sing-box/releases
+[alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+[arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+[nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+[brew]: https://formulae.brew.sh/formula/sing-box
+[choco]: https://community.chocolatey.org/packages/sing-box
+[scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+[winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+[termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
+[ports]: https://www.freshports.org/net/sing-box/
+[aosc]: https://packages.aosc.io/packages/sing-box
+[systemd]: https://systemd.io/
+[openrc]: https://github.com/OpenRC/openrc
+[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

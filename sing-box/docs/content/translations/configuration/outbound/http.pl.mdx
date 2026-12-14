@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+Połączenie wychodzące `http` to klient proxy HTTP CONNECT.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // Pola HTTP2 / Pola QUIC
+  ... // Pola wybierania
+}
+```
+
+### Pola [#fields]
+
+#### server
+
+**Wymagane**
+
+Adres serwera.
+
+#### server_port
+
+**Wymagane**
+
+Port serwera.
+
+#### username
+
+Nazwa użytkownika uwierzytelniania Basic.
+
+#### password
+
+Hasło uwierzytelniania Basic.
+
+#### path
+
+Ścieżka żądania HTTP.
+
+#### headers
+
+Dodatkowe nagłówki żądania HTTP.
+
+#### version
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Wersja HTTP.
+
+Dostępne wartości: `1`, `2`, `3`.
+
+Domyślnie używane jest `2`, lub `1`, jeśli ustawiono `path` albo nagłówek `Host`.
+
+`path` i nagłówek `Host` są dostępne tylko dla `1`.
+
+Przy `3` [pola HTTP2](#http2-fields) są zastępowane [polami QUIC](#quic-fields).
+
+#### disable_version_fallback
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Wyłącza automatyczny powrót do niższej wersji HTTP.
+
+#### tls
+
+Konfiguracja TLS, zobacz [TLS](/configuration/shared/tls/#outbound).
+
+### Pola HTTP2 [#http2-fields]
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Gdy `version` ma wartość `2` (domyślnie).
+
+Szczegóły w sekcji [Pola HTTP2](/configuration/shared/http2/).
+
+### Pola QUIC [#quic-fields]
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Gdy `version` ma wartość `3`.
+
+Szczegóły w sekcji [Pola QUIC](/configuration/shared/quic/).
+
+### Pola wybierania [#dial-fields]
+
+Szczegóły w sekcji [Pola wybierania](/configuration/shared/dial/).

@@ -1,0 +1,32 @@
+---
+title: TCP Brutal
+---
+
+### سرور تقاضے [#server-requirements]
+
+* Linux
+* `brutal` کنجیشن کنٹرول الگورتھم کرنل ماڈیول انسٹال ہونا چاہیے
+
+تفصیلات کے لیے [tcp-brutal](https://github.com/apernet/tcp-brutal) دیکھیں۔
+
+### ساخت [#structure]
+
+```json
+{
+  "enabled": true,
+  "up_mbps": 100,
+  "down_mbps": 100
+}
+```
+
+### فیلڈز [#fields]
+
+#### enabled
+
+TCP Brutal کنجیشن کنٹرول الگورتھم فعال کریں۔
+
+#### up_mbps, down_mbps
+
+**لازمی**
+
+اپ لوڈ اور ڈاؤن لوڈ بینڈوتھ، Mbps میں۔

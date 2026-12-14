@@ -1,0 +1,246 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="Zmeny v sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="Zmeny v sing-box 1.14.0">
+
+- ➕ [listen_port](#listen_port)
+- ➕ [ssh_server](#ssh_server)
+- ➕ [taildrop_directory](#taildrop_directory)
+
+</Callout>
+
+<Callout type="info" title="Zmeny v sing-box 1.13.0">
+
+- ➕ [relay_server_port](#relay_server_port)
+- ➕ [relay_server_static_endpoints](#relay_server_static_endpoints)
+- ➕ [system_interface](#system_interface)
+- ➕ [system_interface_name](#system_interface_name)
+- ➕ [system_interface_mtu](#system_interface_mtu)
+- ➕ [advertise_tags](#advertise_tags)
+
+</Callout>
+
+### Štruktúra [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-ep",
+  "state_directory": "",
+  "auth_key": "",
+  "control_url": "",
+  "ephemeral": false,
+  "hostname": "",
+  "accept_routes": false,
+  "exit_node": "",
+  "exit_node_allow_lan_access": false,
+  "advertise_routes": [],
+  "advertise_exit_node": false,
+  "advertise_tags": [],
+  "listen_port": 0,
+  "relay_server_port": 0,
+  "relay_server_static_endpoints": [],
+  "system_interface": false,
+  "system_interface_name": "",
+  "system_interface_mtu": 0,
+  "udp_timeout": "5m",
+  "ssh_server": false, // alebo {}
+  "taildrop_directory": "",
+  "on_demand": false,
+
+  ... // Polia vytáčania
+}
+```
+
+### Polia [#fields]
+
+#### state_directory
+
+Adresár, v ktorom sa ukladá stav Tailscale.
+
+Predvolene sa používa `tailscale`.
+
+Príklad: `$HOME/.tailscale`
+
+#### auth_key
+
+<Callout type="info">
+
+Overovací kľúč nie je povinný. Predvolene sing-box zapíše prihlasovaciu URL do denníka.
+
+</Callout>
+
+Overovací kľúč na vytvorenie uzla. Ak je uzol už vytvorený (z predtým uloženého stavu), toto pole sa nepoužije.
+
+#### control_url
+
+URL koordinačného servera.
+
+Predvolene sa používa `https://controlplane.tailscale.com`.
+
+#### ephemeral
+
+Určuje, či sa má inštancia zaregistrovať ako dočasný (ephemeral) uzol (https://tailscale.com/s/ephemeral-nodes).
+
+#### hostname
+
+Názov hostiteľa uzla.
+
+Predvolene sa používa systémový názov hostiteľa.
+
+<Callout type="info" title="Od sing-box 1.14.0">
+
+V systémoch iOS, tvOS a Android sa predvolene používa názov zariadenia.
+
+</Callout>
+
+Príklad: `localhost`
+
+#### accept_routes
+
+Určuje, či má uzol prijímať trasy oznamované inými uzlami.
+
+#### exit_node
+
+Názov alebo IP adresa výstupného uzla (exit node), ktorý sa má použiť.
+
+#### exit_node_allow_lan_access
+
+<Callout type="info">
+
+Keď výstupný uzol nemá zodpovedajúcu oznamovanú trasu, privátnu prevádzku nemožno smerovať na výstupný uzol, ani keď je nastavené `exit_node_allow_lan_access`.
+
+</Callout>
+
+Určuje, či sa majú lokálne dostupné podsiete smerovať priamo, alebo cez výstupný uzol.
+
+#### advertise_routes
+
+CIDR prefixy, ktoré sa majú v sieti Tailscale oznamovať ako dostupné cez aktuálny uzol.
+
+Príklad: `["192.168.1.1/24"]`
+
+#### advertise_exit_node
+
+Určuje, či sa má uzol oznamovať ako výstupný uzol.
+
+#### advertise_tags
+
+Značky oznamované pre tento uzol na účely uplatňovania pravidiel ACL.
+
+Príklad: `["tag:server"]`
+
+#### listen_port
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+UDP port na počúvanie prevádzky WireGuard a peer-to-peer.
+
+Predvolene sa port vyberie automaticky.
+
+#### relay_server_port
+
+Port na počúvanie prichádzajúcich prenosových (relay) spojení od ostatných uzlov Tailscale.
+
+#### relay_server_static_endpoints
+
+Statické koncové body oznamované pre prenosový server.
+
+#### system_interface
+
+Vytvorí systémové rozhranie TUN pre Tailscale.
+
+#### system_interface_name
+
+Vlastný názov rozhrania TUN. Predvolene sa použije `tailscale` (alebo `utun` v macOS).
+
+#### system_interface_mtu
+
+Prepíše MTU rozhrania TUN. Predvolene sa použije vlastné MTU Tailscale.
+
+#### udp_timeout
+
+Čas vypršania UDP NAT.
+
+Predvolene sa používa `5m`.
+
+#### ssh_server
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Spustí server Tailscale SSH na porte 22 siete tailnet.
+
+Prístup je riadený pomocou SSH ACL v administračnej konzole Tailscale, ktorá každé pripojenie mapuje na lokálneho používateľa. Spôsob prekladu tohto používateľa a to, ktorí používatelia sú povolení, závisí od platformy:
+
+- **Linux** a **macOS**: prepnutie na iného používateľa, než pod ktorým beží sing-box, vyžaduje spustenie s oprávneniami root.
+- **Windows**: v klientovi príkazového riadka sú relácie namapované na iný lokálny účet, než pod ktorým beží sing-box, odmietnuté. V grafickom klientovi takéto obmedzenie neplatí.
+- **Android**: `root` je superpoužívateľ (UID 0) a `shell` je používateľ ADB shellu (UID 2000); každé iné meno sa preloží ako názov balíka nainštalovanej aplikácie a beží pod UID tejto aplikácie s jej dátovým adresárom ako domovským adresárom. `termux` je skratka pre `com.termux` a `sing-box` pre názov balíka samotnej aplikácie; keď je nainštalovaný Termux, používatelia `root` a `termux` načítajú prostredie Termux. Beh pod samotnou aplikáciou sing-box nevyžaduje root, zatiaľ čo každý iný používateľ vyžaduje udelený prístup root.
+- **macOS**: server SSH je dostupný iba v samostatnej verzii a vyžaduje službu Helper Service; verzia z App Storu nie je podporovaná.
+- **iOS**: server SSH je dostupný iba v zostavení pre jailbreak; verzie z App Storu a TestFlightu nie sú podporované.
+- **tvOS**: zatiaľ nie je podporované.
+
+Formát objektu:
+
+```json
+{
+  "enabled": true,
+  "disable_pty": false,
+  "disable_sftp": false,
+  "disable_forwarding": false
+}
+```
+
+Nastavenie hodnoty `ssh_server` na `true` je ekvivalentné `{ "enabled": true }`.
+
+#### ssh_server.enabled
+
+Zapne server SSH.
+
+#### ssh_server.disable_pty
+
+Odmietne požiadavky na pridelenie PTY.
+
+#### ssh_server.disable_sftp
+
+Odmietne subsystém SFTP.
+
+#### ssh_server.disable_forwarding
+
+Odmietne lokálne aj vzdialené presmerovanie portov TCP a Unix soketov vrátane presmerovania SSH agenta.
+
+#### taildrop_directory
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Adresár, do ktorého sa ukladajú súbory prijaté od partnerov zo siete tailnet.
+
+Relatívne cesty sa vyhodnocujú voči pracovnému adresáru rovnako ako pri [state_directory](#state_directory).
+
+Predvolene sa používa `Taildrop`.
+
+#### on_demand
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Umožňuje v prípade potreby koncový bod odpojiť.
+
+### Polia vytáčania [#dial-fields]
+
+<Callout type="info">
+
+Polia vytáčania pri koncových bodoch Tailscale riadia iba spôsob pripojenia k riadiacej rovine (control plane) a nemajú žiadny vplyv na skutočné spojenia.
+
+</Callout>
+
+Podrobnosti pozrite v [Poliach vytáčania](/configuration/shared/dial/).
+
+### Interaktívne overovanie [#interactive-authentication]
+
+Na overenie a správu koncového bodu použite `Nástroje` > `Koncové body` v paneli sing-box alebo v akomkoľvek grafickom klientovi sing-box.

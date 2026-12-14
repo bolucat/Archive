@@ -1,0 +1,187 @@
+---
+title: OCM
+---
+
+<Callout type="error" title="sing-box 1.14.10 में हटाया गया">
+
+OCM सेवा को sing-box 1.14.10 में हटा दिया गया। इस उपयोग का कोई मूल्य नहीं है; इसकी जगह ADE इस्तेमाल करें। यह सेवा लंबे समय से ठीक से काम करने में असमर्थ रही है और इसमें जोखिम हैं।
+
+</Callout>
+
+OCM (OpenAI Codex Multiplexer) सेवा एक मल्टीप्लेक्सिंग सेवा है जो आपको कस्टम टोकन के ज़रिए अपनी लोकल OpenAI Codex सदस्यता को रिमोटली एक्सेस करने देती है।
+
+यह आपकी लोकल मशीन पर OpenAI के API के साथ OAuth प्रमाणीकरण संभालती है, जबकि रिमोट क्लाइंट को कस्टम टोकन से प्रमाणित होने देती है।
+
+### संरचना [#structure]
+
+```json
+{
+  "type": "ocm",
+
+  ... // लिसन फ़ील्ड
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### लिसन फ़ील्ड [#listen-fields]
+
+विवरण के लिए [लिसन फ़ील्ड](/configuration/shared/listen/) देखें।
+
+### फ़ील्ड [#fields]
+
+#### credential_path
+
+OpenAI OAuth क्रेडेंशियल फ़ाइल का पाथ।
+
+अगर तय न हो, तो डिफ़ॉल्ट मान :
+- `$CODEX_HOME/auth.json` अगर `CODEX_HOME` एनवायरनमेंट वेरिएबल सेट हो
+- वरना `~/.codex/auth.json`
+
+रीफ़्रेश किए गए टोकन अपने आप उसी स्थान पर वापस लिख दिए जाते हैं।
+
+#### usages_path
+
+समेकित API उपयोग आँकड़े सहेजने के लिए फ़ाइल का पाथ।
+
+तय न होने पर उपयोग ट्रैकिंग बंद रहती है।
+
+चालू होने पर, सेवा व्यापक आँकड़े ट्रैक और सहेजती है जिनमें शामिल हैं :
+- अनुरोधों की संख्या
+- टोकन उपयोग (इनपुट, आउटपुट, कैश्ड)
+- OpenAI API मूल्य निर्धारण के आधार पर USD में गणना की गई लागत
+
+आँकड़े मॉडल और प्रमाणीकरण चालू होने पर वैकल्पिक रूप से यूज़र के अनुसार व्यवस्थित किए जाते हैं।
+
+आँकड़ा फ़ाइल हर मिनट और सेवा बंद होने पर अपने आप सहेजी जाती है।
+
+#### users
+
+टोकन प्रमाणीकरण के लिए अधिकृत यूज़र की सूची।
+
+खाली होने पर, किसी प्रमाणीकरण की आवश्यकता नहीं है।
+
+ऑब्जेक्ट फ़ॉर्मैट :
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+ऑब्जेक्ट फ़ील्ड :
+
+- `name`: ट्रैकिंग उद्देश्य के लिए यूज़रनेम पहचानकर्ता।
+- `token`: प्रमाणीकरण के लिए Bearer टोकन। क्लाइंट `Authorization: Bearer <token>` हेडर सेट करके प्रमाणित होते हैं।
+
+#### headers
+
+OpenAI API को भेजने के लिए कस्टम HTTP हेडर।
+
+ये हेडर उसी नाम के किसी भी मौजूदा हेडर को ओवरराइड कर देंगे।
+
+#### detour
+
+OpenAI API से कनेक्ट करने के लिए आउटबाउंड टैग।
+
+#### tls
+
+TLS कॉन्फ़िगरेशन, [TLS](/configuration/shared/tls/#inbound) देखें।
+
+### उदाहरण [#example]
+
+#### सर्वर [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "127.0.0.1",
+      "listen_port": 8080
+    }
+  ]
+}
+```
+
+#### क्लाइंट [#client]
+
+`~/.codex/config.toml` में जोड़ें :
+
+```toml
+# profile = "ocm"                # डिफ़ॉल्ट प्रोफ़ाइल के रूप में सेट करें
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # अगर सबसे नया मॉडल अभी सार्वजनिक रूप से उपलब्ध नहीं है
+# model_reasoning_effort = "xhigh"
+```
+
+फिर चलाएँ :
+
+```bash
+codex --profile ocm
+```
+
+### प्रमाणीकरण के साथ उदाहरण [#example-with-authentication]
+
+#### सर्वर [#server-1]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./codex-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "sk-ocm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "sk-ocm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### क्लाइंट [#client-1]
+
+`~/.codex/config.toml` में जोड़ें :
+
+```toml
+# profile = "ocm"                # डिफ़ॉल्ट प्रोफ़ाइल के रूप में सेट करें
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+experimental_bearer_token = "sk-ocm-hello-world"
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # अगर सबसे नया मॉडल अभी सार्वजनिक रूप से उपलब्ध नहीं है
+# model_reasoning_effort = "xhigh"
+```
+
+फिर चलाएँ :
+
+```bash
+codex --profile ocm
+```

@@ -1,0 +1,836 @@
+---
+title: TLS
+---
+
+<Callout type="info" title="sing-box 1.15.0 中的變更">
+
+- ➕ [certificate_sha256](#certificate_sha256)
+- ➕ [client_certificate_sha256](#client_certificate_sha256)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 中的變更">
+
+- ➕ [certificate_provider](#certificate_provider)
+- ➕ [handshake_timeout](#handshake_timeout)
+- ➕ [spoof](#spoof)
+- ➕ [spoof_method](#spoof_method)
+- ➕ [engine](#engine)
+- ⏳ [acme](#acme-欄位)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 中的變更">
+
+- ➕ [kernel_tx](#kernel_tx)
+- ➕ [kernel_rx](#kernel_rx)
+- ➕ [curve_preferences](#curve_preferences)
+- ➕ [certificate_public_key_sha256](#certificate_public_key_sha256)
+- ➕ [client_certificate](#client_certificate)
+- ➕ [client_certificate_path](#client_certificate_path)
+- ➕ [client_key](#client_key)
+- ➕ [client_key_path](#client_key_path)
+- ➕ [client_authentication](#client_authentication)
+- ➕ [client_certificate_public_key_sha256](#client_certificate_public_key_sha256)
+- ➕ [ech.query_server_name](#query_server_name)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 中的變更">
+
+- ➕ [fragment](#fragment)
+- ➕ [fragment_fallback_delay](#fragment_fallback_delay)
+- ➕ [record_fragment](#record_fragment)
+- ⏳ [ech.pq_signature_schemes_enabled](#pq_signature_schemes_enabled)
+- ⏳ [ech.dynamic_record_sizing_disabled](#dynamic_record_sizing_disabled)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 中的變更">
+
+- ⚠️ [utls](#utls)
+
+</Callout>
+
+### 入站
+
+```json
+{
+  "enabled": true,
+  "server_name": "",
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": [],
+  "certificate_path": "",
+  "client_authentication": "",
+  "client_certificate": [],
+  "client_certificate_path": [],
+  "client_certificate_sha256": [],
+  "client_certificate_public_key_sha256": [],
+  "key": [],
+  "key_path": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "certificate_provider": "",
+
+  // 已棄用
+
+  "acme": {
+    "domain": [],
+    "data_directory": "",
+    "default_server_name": "",
+    "email": "",
+    "provider": "",
+    "disable_http_challenge": false,
+    "disable_tls_alpn_challenge": false,
+    "alternative_http_port": 0,
+    "alternative_tls_port": 0,
+    "external_account": {
+      "key_id": "",
+      "mac_key": ""
+    },
+    "dns01_challenge": {}
+  },
+  "ech": {
+    "enabled": false,
+    "key": [],
+    "key_path": "",
+
+    // 已棄用
+    
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "reality": {
+    "enabled": false,
+    "handshake": {
+      "server": "google.com",
+      "server_port": 443,
+
+      ... // 撥號欄位
+    },
+    "private_key": "UuMBgl7MXTPx9inmQp2UC7Jcnwc6XYbwDNebonM-FCc",
+    "short_id": [
+      "0123456789abcdef"
+    ],
+    "max_time_difference": "1m"
+  }
+}
+```
+
+### 出站
+
+```json
+{
+  "enabled": true,
+  "engine": "",
+  "disable_sni": false,
+  "server_name": "",
+  "insecure": false,
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": "",
+  "certificate_path": "",
+  "certificate_sha256": [],
+  "certificate_public_key_sha256": [],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "fragment": false,
+  "fragment_fallback_delay": "",
+  "record_fragment": false,
+  "spoof": "",
+  "spoof_method": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "ech": {
+    "enabled": false,
+    "config": [],
+    "config_path": "",
+    "query_server_name": "",
+
+    // 已棄用
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "utls": {
+    "enabled": false,
+    "fingerprint": ""
+  },
+  "reality": {
+    "enabled": false,
+    "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
+    "short_id": "0123456789abcdef"
+  }
+}
+```
+
+TLS 版本值：
+
+* `1.0`
+* `1.1`
+* `1.2`
+* `1.3`
+
+加密套件值：
+
+* `TLS_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_AES_128_GCM_SHA256`
+* `TLS_AES_256_GCM_SHA384`
+* `TLS_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`
+
+<Callout type="info">
+
+當內容只有一項時，可以省略 JSON 陣列 [] 標記。
+
+</Callout>
+
+### 欄位
+
+#### enabled
+
+啟用 TLS。
+
+#### engine
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+**僅用戶端**
+
+要使用的 TLS 引擎。
+
+可用值：
+
+* `go`（預設）
+* `apple`
+* `windows`
+
+支援的欄位：
+
+* `server_name`
+* `insecure`
+* `alpn`
+* `min_version`
+* `max_version`
+* `certificate` / `certificate_path`
+* `certificate_sha256`
+* `certificate_public_key_sha256`
+* `handshake_timeout`
+
+不支援的欄位：
+
+* `disable_sni`
+* `cipher_suites`
+* `curve_preferences`
+* `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
+* `fragment` / `record_fragment`
+* `kernel_tx` / `kernel_rx`
+* `ech`
+* `utls`
+* `reality`
+
+<Callout type="info">
+
+`windows` 透過 SSPI 使用 Schannel，僅適用於 Windows 組建 17763 或以上版本（Windows 10 版本 1809、Windows Server 2019 或更新版本）。
+
+</Callout>
+
+<Callout type="info">
+
+僅在 Windows 11 或 Windows Server 2022 及更新版本上才會協商 TLS 1.3。
+
+</Callout>
+
+預設版本範圍為 TLS 1.2 至 TLS 1.3，與 `go` 引擎相同。
+
+#### disable_sni
+
+**僅用戶端**
+
+不在 ClientHello 中傳送伺服器名稱。
+
+#### server_name
+
+除非已設定 insecure，否則用於驗證所傳回憑證上的主機名稱。
+
+除非是 IP 位址，否則也會包含在用戶端的交握中，以支援虛擬主機。
+
+#### insecure
+
+**僅用戶端**
+
+接受任何伺服器憑證。
+
+#### alpn
+
+支援的應用層協定清單，依偏好順序排列。
+
+若雙方都支援 ALPN，選定的協定會是此清單中的其中一個；若沒有雙方都支援的協定，連線將會失敗。
+
+請參閱 [Application-Layer Protocol Negotiation](https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation)。
+
+#### min_version
+
+可接受的最低 TLS 版本。
+
+預設使用 TLS 1.2。
+
+#### max_version
+
+可接受的最高 TLS 版本。
+
+預設的最高版本目前為 TLS 1.3。
+
+#### cipher_suites
+
+啟用的 TLS 1.0 – 1.2 加密套件清單。清單順序會被忽略。請注意，TLS 1.3 的加密套件無法設定。
+
+若為空，則使用安全的預設清單。預設加密套件可能會隨時間變更。
+
+#### curve_preferences
+
+支援的金鑰交換機制集合。清單順序會被忽略，金鑰交換機制會依 Golang 的內部偏好順序從此清單中選擇。
+
+可用值（同時也是預設清單）：
+
+* `P256`
+* `P384`
+* `P521`
+* `X25519`
+* `X25519MLKEM768`
+
+#### certificate
+
+伺服器憑證鏈的行陣列，採用 PEM 格式。
+
+#### certificate_path
+
+<Callout type="info">
+
+檔案修改後會自動重新載入。
+
+</Callout>
+
+伺服器憑證鏈的路徑，採用 PEM 格式。
+
+#### certificate_sha256
+
+<Callout type="info" title="自 sing-box 1.15.0 起" />
+
+**僅用戶端**
+
+伺服器憑證的 SHA-256 雜湊清單，採用 base64 格式。
+
+雜湊根據整個 DER 編碼的憑證計算。若只要固定公開金鑰，請使用 `certificate_public_key_sha256`。
+
+若要產生憑證的 SHA-256 雜湊，請使用以下指令：
+
+```bash
+# 憑證檔案
+openssl x509 -in certificate.pem -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# 遠端伺服器的憑證
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### certificate_public_key_sha256
+
+**僅用戶端**
+
+伺服器憑證公開金鑰的 SHA-256 雜湊清單，採用 base64 格式。
+
+若要產生憑證公開金鑰的 SHA-256 雜湊，請使用以下指令：
+
+```bash
+# 憑證檔案
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# 遠端伺服器的憑證
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### client_certificate
+
+**僅用戶端**
+
+用戶端憑證鏈的行陣列，採用 PEM 格式。
+
+#### client_certificate_path
+
+**僅用戶端**
+
+用戶端憑證鏈的路徑，採用 PEM 格式。
+
+#### client_key
+
+**僅用戶端**
+
+用戶端私密金鑰的行陣列，採用 PEM 格式。
+
+#### client_key_path
+
+**僅用戶端**
+
+用戶端私密金鑰的路徑，採用 PEM 格式。
+
+#### key
+
+**僅伺服器**
+
+伺服器私密金鑰的行陣列，採用 PEM 格式。
+
+#### key_path
+
+**僅伺服器**
+
+<Callout type="info">
+
+檔案修改後會自動重新載入。
+
+</Callout>
+
+伺服器私密金鑰的路徑，採用 PEM 格式。
+
+#### client_authentication
+
+**僅伺服器**
+
+要使用的用戶端驗證類型。
+
+可用值：
+
+* `no`（預設）
+* `request`
+* `require-any`
+* `verify-if-given`
+* `require-and-verify`
+
+若此選項設為 `verify-if-given` 或 `require-and-verify`，則必須設定 `client_certificate`、`client_certificate_path`、`client_certificate_sha256` 或 `client_certificate_public_key_sha256` 其中之一。
+
+#### client_certificate
+
+**僅伺服器**
+
+用戶端憑證鏈的行陣列，採用 PEM 格式。
+
+#### client_certificate_path
+
+**僅伺服器**
+
+<Callout type="info">
+
+檔案修改後會自動重新載入。
+
+</Callout>
+
+用戶端憑證鏈的路徑清單，採用 PEM 格式。
+
+#### client_certificate_sha256
+
+<Callout type="info" title="自 sing-box 1.15.0 起" />
+
+**僅伺服器**
+
+用戶端憑證的 SHA-256 雜湊清單，採用 base64 格式。
+
+雜湊根據整個 DER 編碼的憑證計算，請參閱 [certificate_sha256](#certificate_sha256)。
+
+#### client_certificate_public_key_sha256
+
+**僅伺服器**
+
+用戶端憑證公開金鑰的 SHA-256 雜湊清單，採用 base64 格式。
+
+若要產生憑證公開金鑰的 SHA-256 雜湊，請使用以下指令：
+
+```bash
+# 憑證檔案
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# 遠端伺服器的憑證
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### kernel_tx
+
+<Callout type="info">
+
+僅支援 Linux 5.1 以上版本，請盡可能使用較新的核心。
+
+</Callout>
+
+<Callout type="info">
+
+僅支援 TLS 1.3。
+
+</Callout>
+
+<Callout type="warn">
+
+只有在可使用 `splice(2)` 時（兩端都必須是 TCP，或交握後沒有其他協定的 TLS），kTLS TX 才可能提升效能；否則必定會降低效能。
+
+</Callout>
+
+啟用核心 TLS 傳送支援。
+
+#### kernel_rx
+
+<Callout type="info">
+
+僅支援 Linux 5.1 以上版本，請盡可能使用較新的核心。
+
+</Callout>
+
+<Callout type="info">
+
+僅支援 TLS 1.3。
+
+</Callout>
+
+<Callout type="error">
+
+即使使用了 `splice(2)`，kTLS RX 也必定會降低效能，因此不建議啟用。
+
+</Callout>
+
+啟用核心 TLS 接收支援。
+
+#### handshake_timeout
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+TLS 交握逾時，採用 golang 的 Duration 格式。
+
+預設使用 `15s`。
+
+#### certificate_provider
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+**僅伺服器**
+
+字串或物件。
+
+為字串時，代表共用[憑證提供者](/configuration/shared/certificate-provider/)的標籤。
+
+為物件時，代表內嵌的憑證提供者。可用的類型和欄位請參閱[憑證提供者](/configuration/shared/certificate-provider/)。
+
+## 自訂 TLS 支援
+
+<Callout type="info" title="QUIC 支援">
+
+QUIC 中僅支援 ECH。
+
+</Callout>
+
+#### utls
+
+**僅用戶端**
+
+<Callout type="error" title="不建議使用">
+
+研究人員已多次發現 uTLS 存在指紋識別漏洞。
+
+uTLS 是一個 Go 程式庫，試圖透過複製 ClientHello 結構來模仿瀏覽器的 TLS 指紋。然而，瀏覽器使用的是完全不同的 TLS 堆疊（Chrome 使用 BoringSSL，Firefox 使用 NSS），其實作行為各有不同，僅複製交握格式無法重現，因此仍可被偵測。此外，該程式庫缺乏積極維護，程式碼品質不佳，不適合用於規避審查。
+
+若要抵禦 TLS 指紋識別，請改用 [NaiveProxy](/configuration/inbound/naive/)。
+
+</Callout>
+
+uTLS 是「crypto/tls」的分支，提供抵禦 ClientHello 指紋識別的能力。
+
+可用的指紋值：
+
+<Callout type="warn" title="自 sing-box 1.10.0 起移除">
+
+部分舊版 chrome 指紋已移除，並將改用 chrome：
+
+- ❌ chrome_psk
+- ❌ chrome_psk_shuffle
+- ❌ chrome_padding_psk_shuffle
+- ❌ chrome_pq
+- ❌ chrome_pq_psk
+
+</Callout>
+
+* chrome
+* firefox
+* edge
+* safari
+* 360
+* qq
+* ios
+* android
+* random
+* randomized
+
+若為空，則使用 Chrome 指紋。
+
+### ECH 欄位
+
+ECH（Encrypted Client Hello）是一種 TLS 擴充功能，可讓用戶端加密其 ClientHello 訊息的第一部分。
+
+ECH 金鑰和設定可透過 `sing-box generate ech-keypair` 產生。
+
+#### pq_signature_schemes_enabled
+
+<Callout type="error" title="已在 sing-box 1.12.0 中棄用">
+
+`pq_signature_schemes_enabled` 已在 sing-box 1.12.0 中棄用，並已在 sing-box 1.13.0 中移除。
+
+</Callout>
+
+啟用對後量子對等憑證簽章方案的支援。
+
+#### dynamic_record_sizing_disabled
+
+<Callout type="error" title="已在 sing-box 1.12.0 中棄用">
+
+`dynamic_record_sizing_disabled` 已在 sing-box 1.12.0 中棄用，並已在 sing-box 1.13.0 中移除。
+
+</Callout>
+
+停用 TLS 記錄大小的自動調整。
+
+為 true 時，一律使用最大的 TLS 記錄大小。為 false 時，可能會調整 TLS 記錄大小以嘗試降低延遲。
+
+#### key
+
+**僅伺服器**
+
+ECH 金鑰的行陣列，採用 PEM 格式。
+
+#### key_path
+
+**僅伺服器**
+
+<Callout type="info">
+
+檔案修改後會自動重新載入。
+
+</Callout>
+
+ECH 金鑰的路徑，採用 PEM 格式。
+
+#### config
+
+**僅用戶端**
+
+ECH 設定的行陣列，採用 PEM 格式。
+
+若為空，會嘗試從 DNS 載入。
+
+#### config_path
+
+**僅用戶端**
+
+ECH 設定的路徑，採用 PEM 格式。
+
+若為空，會嘗試從 DNS 載入。
+
+#### query_server_name
+
+**僅用戶端**
+
+覆寫 ECH HTTPS 記錄查詢所用的網域名稱。
+
+若為空，則使用 `server_name` 進行查詢。
+
+#### fragment
+
+**僅用戶端**
+
+將 TLS 交握分段以繞過防火牆。
+
+此功能用於規避基於**明文封包比對**的簡易防火牆，不應用於規避真正的審查。
+
+由於效能不佳，請先嘗試 `record_fragment`，且僅對已知遭封鎖的伺服器名稱使用。
+
+在 Linux、Apple 平台和 Windows（需要管理員權限）上，可以自動偵測等待時間。否則，會改為等待
+`fragment_fallback_delay` 指定的固定時間。
+
+此外，若實際等待時間少於 20ms，也會改為等待固定時間，因為此時目標會被視為位於本機或透明代理之後。
+
+#### fragment_fallback_delay
+
+**僅用戶端**
+
+TLS 分段無法自動判定等待時間時使用的備援值。
+
+預設使用 `500ms`。
+
+#### record_fragment
+
+**僅用戶端**
+
+將 TLS 交握分段為多個 TLS 記錄以繞過防火牆。
+
+#### spoof
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+**僅用戶端**
+
+<Callout type="info">
+
+僅支援 Linux、macOS 和 Windows，且需要提升的權限。
+
+</Callout>
+
+在真正的 ClientHello 之前，注入一個帶有允許清單內 SNI 的偽造 TLS ClientHello，以欺騙只放行特定主機名稱的 SNI 過濾中介設備。
+
+在 Linux 上需要 `CAP_NET_RAW` 和 `CAP_NET_ADMIN`，在 macOS 上需要 root，在 Windows 上需要系統管理員權限。不支援 ARM64 上的 Windows。
+
+#### spoof_method
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+**僅用戶端**
+
+讓真正的伺服器拒絕偽造區段的方式。
+
+| 值                         | 行為                                                                       |
+|----------------------------|----------------------------------------------------------------------------|
+| `wrong-sequence`（預設）   | 偽造區段的 TCP 序號位於伺服器接收視窗之前。                                |
+| `wrong-checksum`           | 偽造區段的 TCP 檢查碼刻意設為無效。                                        |
+| `wrong-ack`                | 偽造區段的 TCP 確認號位於伺服器傳送視窗之前。                              |
+| `wrong-md5`                | 偽造區段帶有 TCP-MD5 簽章選項。                                            |
+| `wrong-timestamp`          | 偽造區段帶有回溯的 TCP 時間戳記。僅限 Linux/Windows，不支援 macOS。       |
+
+### ACME 欄位
+
+<Callout type="error" title="已在 sing-box 1.14.0 中棄用">
+
+內嵌 ACME 選項已在 sing-box 1.14.0 中棄用，並將在 sing-box 1.16.0 中移除，請參閱[遷移指南](/migration/#遷移內嵌-acme-到憑證提供者)。
+
+</Callout>
+
+#### domain
+
+網域清單。
+
+若為空，則停用 ACME。
+
+#### data_directory
+
+儲存 ACME 資料的目錄。
+
+若為空，則使用 `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic`。
+
+#### default_server_name
+
+ClientHello 的 ServerName 欄位為空時，選擇憑證所用的伺服器名稱。
+
+#### email
+
+建立或選擇現有 ACME 伺服器帳號時使用的電子郵件地址。
+
+#### provider
+
+要使用的 ACME CA 供應商。
+
+| 值                      | 供應商        |
+|-------------------------|---------------|
+| `letsencrypt`（預設）    | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | 自訂          |
+
+#### disable_http_challenge
+
+停用所有 HTTP 驗證。
+
+#### disable_tls_alpn_challenge
+
+停用所有 TLS-ALPN 驗證。
+
+#### alternative_http_port
+
+ACME HTTP 驗證使用的替代連接埠；若不為空，會改用此連接埠而非 80 來啟動 HTTP 驗證的監聽器。
+
+#### alternative_tls_port
+
+ACME TLS-ALPN 驗證使用的替代連接埠；系統必須將 443 轉送至此連接埠，驗證才能成功。
+
+#### external_account
+
+EAB（External Account Binding，外部帳號綁定）包含將 ACME 帳號綁定或對應至 CA 已知的其他帳號所需的資訊。
+
+外部帳號綁定用於將 ACME 帳號與非 ACME 系統（例如 CA 客戶資料庫）中的現有帳號建立關聯。
+
+若要啟用 ACME 帳號綁定，營運 ACME 伺服器的 CA 需要透過 ACME 以外的某種機制，向 ACME 用戶端提供 MAC 金鑰和金鑰識別碼。§7.3.4
+
+#### external_account.key_id
+
+金鑰識別碼。
+
+#### external_account.mac_key
+
+MAC 金鑰。
+
+#### dns01_challenge
+
+ACME DNS01 驗證欄位。若已設定，會停用其他驗證方式。
+
+詳情請參閱 [DNS01 驗證欄位](/configuration/shared/dns01_challenge/)。
+
+### Reality 欄位
+
+#### handshake
+
+**僅伺服器**
+
+**必填**
+
+交握伺服器位址及[撥號欄位](/configuration/shared/dial/)。
+
+#### private_key
+
+**僅伺服器**
+
+**必填**
+
+私密金鑰，由 `sing-box generate reality-keypair` 產生。
+
+#### public_key
+
+**僅用戶端**
+
+**必填**
+
+公開金鑰，由 `sing-box generate reality-keypair` 產生。
+
+#### short_id
+
+**必填**
+
+零到八位數的十六進位字串。
+
+#### max_time_difference
+
+**僅伺服器**
+
+伺服器與用戶端之間允許的最大時間差。
+
+若為空，則停用檢查。

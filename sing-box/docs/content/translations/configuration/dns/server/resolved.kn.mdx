@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### ಕ್ಷೇತ್ರಗಳು
+
+#### service
+
+**ಅಗತ್ಯವಿದೆ**
+
+[Resolved ಸೇವೆ](/configuration/service/resolved/) ಯ ಟ್ಯಾಗ್.
+
+#### accept_default_resolvers
+
+ಹೊಂದಿಕೆಯಾಗುವ ಡೊಮೇನ್‌ಗಳ ಜೊತೆಗೆ, ಫಾಲ್‌ಬ್ಯಾಕ್ ಪ್ರಶ್ನೆಗಳಿಗೆ ಡೀಫಾಲ್ಟ್ DNS ರಿಸಾಲ್ವರ್‌ಗಳನ್ನು ಸ್ವೀಕರಿಸಬೇಕೇ ಎಂಬುದನ್ನು ಸೂಚಿಸುತ್ತದೆ.
+
+ನಿರ್ದಿಷ್ಟವಾಗಿ, ಡೀಫಾಲ್ಟ್ DNS ರಿಸಾಲ್ವರ್‌ಗಳು ಎಂದರೆ `SetLinkDefaultRoute` ಅಥವಾ `SetLinkDomains ~.` ಹೊಂದಿಸಲಾದ DNS ಸರ್ವರ್‌ಗಳು.
+
+ಸಕ್ರಿಯಗೊಳಿಸದಿದ್ದರೆ, search ಅಥವಾ match ಡೊಮೇನ್‌ಗಳಿಗೆ ಹೊಂದಿಕೆಯಾಗದ ವಿನಂತಿಗಳಿಗೆ `NXDOMAIN` ಹಿಂತಿರುಗಿಸಲಾಗುತ್ತದೆ.
+
+### ಉದಾಹರಣೆಗಳು
+
+<Tabs items={["Split DNS ಮಾತ್ರ", "ಜಾಗತಿಕ DNS ಆಗಿ ಬಳಸಿ"]}>
+<Tab value="Split DNS ಮಾತ್ರ">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="ಜಾಗತಿಕ DNS ಆಗಿ ಬಳಸಿ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

@@ -1,0 +1,654 @@
+---
+title: OpenConnect klientas
+---
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+<Callout type="info" title="Pakeitimai sing-box 1.15.0 versijoje">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+**Tik klientas**
+
+## Struktūra [#structure]
+
+```json
+{
+  "type": "openconnect",
+  "tag": "oc-client",
+
+  "system": false,
+  "name": "",
+
+  ... // UDP NAT laukai
+
+  "server": "vpn.example.com",
+  "flavor": "anyconnect",
+  "username": "",
+  "password": "",
+  "auth_group": "",
+  "cookie": "",
+  "token": {
+    "mode": "",
+    "secret": "",
+    "secret_path": "",
+    "pin": "",
+    "password": "",
+    "device_id": "",
+    "counter": 0
+  },
+  "reported_os": "",
+  "user_agent": "",
+  "version": "",
+  "local_hostname": "",
+  "mobile": {
+    "platform_version": "",
+    "device_type": "",
+    "device_unique_id": ""
+  },
+  "csd": {
+    "wrapper_path": ""
+  },
+  "hip": {
+    "wrapper_path": ""
+  },
+  "tncc": {
+    "wrapper_path": "",
+    "device_id": "",
+    "user_agent": "",
+    "machine_identification_enabled": false,
+    "certificates": [
+      {
+        "certificate": [],
+        "certificate_path": ""
+      }
+    ]
+  },
+  "fortinet_host_check": {
+    "hostcheck": "",
+    "check_virtual_desktop": ""
+  },
+  "no_udp": false,
+  "dtls_local_port": 0,
+  "compression_disabled": false,
+  "compression_mode": "",
+  "ipv6_disabled": false,
+  "http_keepalive_disabled": false,
+  "xml_post_disabled": false,
+  "external_auth_disabled": false,
+  "password_authentication_disabled": false,
+  "tcp_keep_alive_enabled": false,
+  "pfs": false,
+  "mtu": 0,
+  "base_mtu": 0,
+  "dpd_interval": "",
+  "reconnect_timeout": "",
+  "trojan_interval": "",
+  "queue_length": 0,
+  "allow_insecure_crypto": false,
+  "tls": {
+    "insecure": false,
+    "server_name": "",
+    "peer_fingerprint": [],
+    "system_trust_disabled": false,
+    "certificate_authority": [],
+    "certificate_authority_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": "",
+    "client_key_password": "",
+    "mca_certificate": [],
+    "mca_certificate_path": "",
+    "mca_key": [],
+    "mca_key_path": "",
+    "mca_key_password": ""
+  },
+  "form_entries": [
+    {
+      "form_id": "",
+      "submission_key": "",
+      "name": "",
+      "value": "",
+      "promote": false
+    }
+  ],
+  "on_demand": false,
+
+  ... // Dial laukai
+}
+```
+
+<Callout type="info">
+
+Kai turinys yra tik vienas elementas, JSON masyvo [] žymės galima nenurodyti.
+
+</Callout>
+
+## Laukai [#fields]
+
+### system
+
+Naudoti sistemos sąsają.
+
+Reikia privilegijų, be to, ji negali konfliktuoti su esamomis sistemos sąsajomis.
+
+Jei išjungta, sing-box naudoja vidinį tinklo steką.
+
+### name
+
+Pasirinktinis sistemos sąsajos pavadinimas.
+
+Pagal numatytuosius nustatymus naudojamas automatiškai sugeneruotas `oc` sąsajos pavadinimas.
+
+### server
+
+**Privaloma**
+
+OpenConnect VPN serverio HTTPS URL.
+
+Jei nenurodyta, pridedama `https://` schema. URL naudotojo informacija, užklausos ir fragmentai nepalaikomi.
+
+### flavor
+
+OpenConnect protokolo atmaina: viena iš `anyconnect`, `gp`, `fortinet`, `f5`, `pulse` arba `nc`.
+
+Numatytoji reikšmė – `anyconnect`.
+
+### username
+
+Naudotojo vardas, skirtas atitinkamiems autentifikavimo formos laukams užpildyti.
+
+### password
+
+Slaptažodis, skirtas atitinkamiems autentifikavimo formos laukams užpildyti.
+
+### auth_group
+
+Autentifikavimo grupė, naudojama iš anksto pasirinkti atitinkamą grupės, srities (realm), domeno ar tinklų sietuvo parinktį, kai tai palaiko pasirinkta atmaina.
+
+### cookie
+
+Esamas autentifikavimo seansas, naudojamas prisijungti prieš tai neprašant prisijungimo duomenų.
+
+Priimamas formatas priklauso nuo `flavor`:
+
+- `anyconnect`: `webvpn` reikšmė arba kabliataškiais atskirtas slapukų sąrašas, kuriame yra `webvpn`.
+- `gp`: Visa autentifikuota užklausos eilutė, kurią grąžino GlobalProtect autentifikavimas.
+- `nc`: `DSID` reikšmė arba kabliataškiais atskirtas slapukų sąrašas, kuriame yra `DSID`.
+- `pulse`: Neapdorota Pulse autentifikavimo slapuko reikšmė.
+- `f5`: `MRHSession` reikšmė arba kabliataškiais atskirtas slapukų sąrašas, kuriame yra `MRHSession` ir pasirinktinai `F5_ST`.
+- `fortinet`: `SVPNCOOKIE` reikšmė arba kabliataškiais atskirtas slapukų sąrašas, kuriame yra `SVPNCOOKIE`.
+
+Jei serveris atmeta pateiktą seansą, bandomas įprastas autentifikavimas.
+
+### token
+
+Žetono (token) konfigūracija, skirta automatiškai atsakyti į atitinkamus žetono laukus arba HTTP Bearer autentifikavimą.
+
+Privaloma nurodyti `token.secret` arba `token.secret_path`.
+
+### token.mode
+
+**Privaloma**
+
+Žetono režimas, vienas iš:
+
+- `totp`: Laiku pagrįstas vienkartinis slaptažodis (Time-based One-Time Password).
+- `hotp`: HMAC pagrįstas vienkartinis slaptažodis (HMAC-based One-Time Password).
+- `stoken`: RSA SecurID programinis žetonas.
+- `oidc`: OIDC prieigos žetonas, naudojamas HTTP Bearer autentifikavimui.
+
+### token.secret
+
+Programinio žetono paslaptis.
+
+`totp` ir `hotp` atveju tai gali būti Base32 paslaptis, paslaptis su prefiksu `base32:` arba atitinkamo tipo `otpauth://` URI.
+
+`stoken` atveju tai yra užkoduotas RSA SecurID CTF žetono turinys.
+
+`oidc` atveju tai yra prieigos žetono reikšmė.
+
+Nesuderinama su `token.secret_path`.
+
+### token.secret_path
+
+Kelias iki programinio žetono paslapties arba OIDC prieigos žetono.
+
+Nesuderinama su `token.secret`.
+
+### token.pin
+
+RSA SecurID PIN kodas `stoken` režimui.
+
+### token.password
+
+Slaptažodis slaptažodžiu apsaugotam RSA SecurID žetonui iššifruoti `stoken` režimu.
+
+### token.device_id
+
+Įrenginio ID su įrenginiu susietam RSA SecurID žetonui iššifruoti `stoken` režimu.
+
+### token.counter
+
+Pradinis skaitiklis `hotp` režimui.
+
+Jei nulis, naudojamas skaitiklis iš `otpauth://` URI, jei jis pateiktas; kitu atveju skaitiklis pradedamas nuo nulio.
+
+### reported_os
+
+VPN serveriui pranešama operacinės sistemos tapatybė, kai tai palaiko pasirinkta atmaina.
+
+`anyconnect`, `gp` ir `pulse` atvejais palaikomos reikšmės yra `linux`, `linux-64`, `win`, `mac-intel`, `android` ir `apple-ios`.
+
+Numatytoji reikšmė parenkama pagal sistemos platformą: `win` Windows sistemoje, `mac-intel` macOS, `android` Android, `apple-ios` iOS ir `linux-64` arba `linux` kitose 64 bitų arba 32 bitų sistemose.
+
+### user_agent
+
+VPN serveriui pranešamas User-Agent, kai tai palaiko pasirinkta atmaina.
+
+Numatytoji reikšmė priklauso nuo atmainos. AnyConnect, Network Connect, Pulse ir F5 naudoja `AnyConnect-compatible OpenConnect VPN Agent v9.21`; GlobalProtect naudoja `PAN GlobalProtect`; Fortinet naudoja `Mozilla/5.0 SV1`.
+
+### version
+
+Kliento versija, pranešama atskirai nuo `user_agent`, kai tai palaiko pasirinkta atmaina.
+
+Numatytoji reikšmė – `v9.21`.
+
+### local_hostname
+
+VPN serveriui pranešamas vietinis pagrindinio kompiuterio vardas, kai tai palaiko pasirinkta atmaina.
+
+Pagal numatytuosius nustatymus naudojamas sistemos pagrindinio kompiuterio vardas arba `localhost`, jei jis nepasiekiamas.
+
+### mobile
+
+AnyConnect mobiliojo kliento tapatybė. Sukonfigūravus, būtini visi trys laukai.
+
+### mobile.platform_version
+
+AnyConnect serveriui pranešama mobiliosios operacinės sistemos versija.
+
+### mobile.device_type
+
+AnyConnect serveriui pranešamas mobiliojo įrenginio modelis arba tipas.
+
+### mobile.device_unique_id
+
+AnyConnect serveriui pranešamas mobiliojo įrenginio identifikatorius.
+
+### csd
+
+AnyConnect CSD / pagrindinio kompiuterio tikrinimo atitikties parinktys.
+
+Serveriui paprašius, pagal numatytuosius nustatymus naudojamas įtaisytasis CSD apdorojimas.
+
+### csd.wrapper_path
+
+Kelias iki išorinio AnyConnect CSD apvalkalo (wrapper) vykdomojo failo.
+
+Jei tuščias, naudojamas įtaisytasis CSD apdorojimas.
+
+### hip
+
+GlobalProtect HIP patikros ir ataskaitų parinktys.
+
+Serveriui paprašius, pagal numatytuosius nustatymus naudojamas įtaisytasis HIP ataskaitų teikimas.
+
+### hip.wrapper_path
+
+Kelias iki išorinio GlobalProtect HIP ataskaitų apvalkalo vykdomojo failo.
+
+Jei tuščias, naudojamas įtaisytasis HIP ataskaitų teikimas.
+
+### tncc
+
+Network Connect TNCC atitikties parinktys.
+
+Serveriui paprašius, pagal numatytuosius nustatymus naudojamas įtaisytasis TNCC apdorojimas.
+
+### tncc.wrapper_path
+
+Kelias iki išorinio Network Connect TNCC apvalkalo vykdomojo failo.
+
+Jei tuščias, naudojamas įtaisytasis TNCC apdorojimas.
+
+Nesuderinama su `tncc.device_id`, `tncc.user_agent`, `tncc.machine_identification_enabled` ir `tncc.certificates`.
+
+### tncc.device_id
+
+Įrenginio ID, kurį praneša įtaisytasis TNCC apdorojimo modulis.
+
+Nesuderinama su `tncc.wrapper_path`.
+
+### tncc.user_agent
+
+User-Agent, kurį naudoja įtaisytasis TNCC apdorojimo modulis.
+
+Numatytoji reikšmė – `Neoteris HC Http`.
+
+Nesuderinama su `tncc.wrapper_path`.
+
+### tncc.machine_identification_enabled
+
+Įjungti įtaisytąjį TNCC įrenginio identifikavimą, įskaitant platformą, pagrindinio kompiuterio vardą ir pastebėtus MAC adresus.
+
+Nesuderinama su `tncc.wrapper_path`.
+
+### tncc.certificates
+
+Įrenginio sertifikatai, kuriuos naudoja įtaisytasis TNCC modulis atsakydamas į sertifikatų užklausas.
+
+Reikia `tncc.machine_identification_enabled`.
+
+Nesuderinama su `tncc.wrapper_path`.
+
+### tncc.certificates.certificate
+
+TNCC įrenginio sertifikato turinys PEM formatu.
+
+Nesuderinama su `tncc.certificates.certificate_path`.
+
+### tncc.certificates.certificate_path
+
+Kelias iki TNCC įrenginio sertifikato PEM formatu.
+
+Nesuderinama su `tncc.certificates.certificate`.
+
+### fortinet_host_check
+
+Fortinet hostcheck rezultato perrašymas, pateikiamas serveriui paprašius.
+
+Išjungta, jei `fortinet_host_check.hostcheck` yra tuščias.
+
+Kai kurie Fortinet serveriai hostcheck prašo tik iš atpažintų FortiClient User-Agent. Jei to reikalauja serverio politika, sukonfigūruokite `user_agent`.
+
+### fortinet_host_check.hostcheck
+
+Fortinet hostcheck rezultato eilutė.
+
+Įprastas formatas yra `<security-status>,<os-version>`, pvz., `0100,10.0.19042`. `security-status` sudaro keturi `0` arba `1` simboliai, reiškiantys tokia tvarka: trečiosios šalies užkardą, trečiosios šalies antivirusinę programą, FortiClient užkardą ir FortiClient antivirusinę programą.
+
+### fortinet_host_check.check_virtual_desktop
+
+Fortinet virtualaus darbalaukio patikros rezultato eilutė.
+
+FortiClient įprastai siunčia dvitaškiais atskirtus MAC adresus, sujungtus simboliu `|`, pvz., `74:78:27:4d:81:93|84:1b:77:3a:95:84`.
+
+### no_udp
+
+Išjungti antrinį DTLS arba ESP duomenų kanalą ir naudoti tik TLS duomenų kanalą.
+
+### dtls_local_port
+
+Vietinis UDP prievadas, naudojamas tiesioginio antrinio DTLS arba ESP duomenų kanalo.
+
+Pagal numatytuosius nustatymus naudojamas automatiškai parinktas laikinas prievadas.
+
+### compression_disabled
+
+Išjungti AnyConnect glaudinimo derinimą.
+
+Pagal numatytuosius nustatymus CSTP ir DTLS kanalams derinamas be būsenos `oc-lz4` ir `lzs` glaudinimas, jei jį palaiko serveris.
+
+Nesuderinama su `compression_mode`, nustatytu į `all`.
+
+### compression_mode
+
+AnyConnect glaudinimo režimas, vienas iš:
+
+- `stateless`: Skelbti be būsenos `oc-lz4` ir `lzs` glaudinimą.
+- `all`: Papildomai skelbti su būsena `deflate` glaudinimą CSTP kanalui.
+
+Numatytoji reikšmė – `stateless`.
+
+### ipv6_disabled
+
+Išjungti IPv6 tunelio konfigūracijos užklausimą ir naudojimą.
+
+### http_keepalive_disabled
+
+Išjungti pakartotinį HTTP ryšių naudojimą autentifikavimo ir konfigūravimo užklausų metu.
+
+### xml_post_disabled
+
+Išjungti AnyConnect XML POST autentifikavimą ir pradėti autentifikavimą senuoju GET srautu.
+
+### external_auth_disabled
+
+Išjungti išorinės naršyklės autentifikavimą, pvz., SSO ir SAML, skirta AnyConnect, GlobalProtect ir Fortinet.
+
+### password_authentication_disabled
+
+Nutraukti AnyConnect autentifikavimą, jei serveris grąžina nesėkmingą autentifikavimo formą, atitinkant OpenConnect `--no-passwd` veikimą.
+
+### tcp_keep_alive_enabled
+
+Įjungti TCP keep-alive tiesioginiams VPN serverio ryšiams.
+
+Tai taip pat įjungiama nustačius `tcp_keep_alive` arba `tcp_keep_alive_interval`. Įjungus nenurodžius nė vienos trukmės, naudojamos operacinės sistemos numatytosios reikšmės.
+
+Nesuderinama su `disable_tcp_keep_alive`.
+
+### pfs
+
+Reikalauti TLS 1.2 ir ankstesnių versijų šifrų rinkinių su priekiniu slaptumu (forward secrecy).
+
+### mtu
+
+Pageidaujamas tunelio MTU.
+
+Suderintas MTU ribojamas šia reikšme.
+
+Nenulinės reikšmės, mažesnės nei `576`, laikomos `576`. Didžiausia reikšmė – `65535`.
+
+### base_mtu
+
+Bazinis kelio MTU, naudojamas apskaičiuoti AnyConnect, GlobalProtect, F5 ir Fortinet tunelio MTU atskaičius išorinio IP, transporto ir protokolo papildomas išlaidas.
+
+Numatytoji reikšmė – `1406`.
+
+Šios atmainos reikšmes, mažesnes nei `1280`, laiko `1280`. Didžiausia reikšmė – `65535`.
+
+### dpd_interval
+
+Perrašyti Dead Peer Detection intervalą.
+
+Pagal numatytuosius nustatymus naudojamas serverio pateiktas arba atmainai būdingas intervalas.
+
+Teigiamos reikšmės, mažesnės nei `2s`, laikomos `2s`. Reikšmė negali būti neigiama.
+
+### reconnect_timeout
+
+Didžiausias sukauptas delsos (backoff) laikas po nesėkmingų bandymų prisijungti iš naujo.
+
+Numatytoji reikšmė – `300s`.
+
+Reikšmė negali būti neigiama.
+
+### trojan_interval
+
+Perrašyti intervalą tarp GlobalProtect HIP ataskaitų arba Network Connect TNCC patikrų.
+
+Pagal numatytuosius nustatymus naudojamas serverio pateiktas intervalas. GlobalProtect naudoja `1h`, jei serveris jo nepateikia.
+
+Reikšmė negali būti neigiama.
+
+### queue_length
+
+Gaunamų ir siunčiamų paketų eilės ilgis tarp VPN transporto ir tunelio sąsajos.
+
+Numatytoji reikšmė – `32`.
+
+### allow_insecure_crypto
+
+Įjungti silpnus TLS ir DTLS šifrų rinkinius bei TLS 1.0 suderinamumą, kurio reikalauja pasenę VPN serveriai.
+
+Pagal numatytuosius nustatymus išjungta; kitu atveju žemesnės nei 1.2 TLS versijos atmetamos.
+
+### tls
+
+OpenConnect TLS konfigūracija.
+
+### tls.insecure
+
+Išjungti VPN serverio sertifikato ir pagrindinio kompiuterio vardo tikrinimą.
+
+Pagal numatytuosius nustatymus išjungta. Kai įmanoma, naudokite `tls.certificate_authority` arba `tls.peer_fingerprint`.
+
+### tls.server_name
+
+Serverio vardas, naudojamas TLS SNI ir sertifikato pagrindinio kompiuterio vardo tikrinimui.
+
+Pagal numatytuosius nustatymus naudojamas pagrindinio kompiuterio vardas iš `server`.
+
+### tls.peer_fingerprint
+
+Leidžiami serverio sertifikato kontroliniai kodai (fingerprints). Galima nurodyti vieną eilutę arba sąrašą.
+
+Palaikomi formatai:
+
+- SHA-1 sertifikato kontrolinis kodas be prefikso, suderinamas su OpenConnect `--servercert`.
+- `sha1:<hex>`: SHA-1 SPKI kontrolinis kodas.
+- `sha256:<hex>`: SHA-256 SPKI kontrolinis kodas.
+- `pin-sha256:<base64>`: Base64 koduotas SHA-256 SPKI pin.
+
+Kiekvieno formato užkoduotą kontrolinį kodą galima sutrumpinti iki ne trumpesnio nei keturių simbolių prefikso. Sukonfigūravus, partnerio sertifikatas turi atitikti vieną iš šių kontrolinių kodų; atitikimas gali patvirtinti sertifikatą, kuris kitu atveju nėra patikimas.
+
+### tls.system_trust_disabled
+
+Išjungti sistemos CA sertifikatų saugyklą.
+
+Įjungus, pasitikėjimui nustatyti naudokite `tls.certificate_authority` arba `tls.peer_fingerprint`.
+
+### tls.certificate_authority
+
+Papildomo patikimo CA sertifikato turinys PEM formatu.
+
+Sertifikatai pridedami prie sistemos sertifikatų saugyklos.
+
+Nesuderinama su `tls.certificate_authority_path`.
+
+### tls.certificate_authority_path
+
+Kelias iki papildomų patikimų CA sertifikatų PEM formatu.
+
+Sertifikatai pridedami prie sistemos sertifikatų saugyklos.
+
+Nesuderinama su `tls.certificate_authority`.
+
+### tls.client_certificate
+
+Kliento sertifikatų grandinės turinys PEM formatu.
+
+Nesuderinama su `tls.client_certificate_path`.
+
+### tls.client_certificate_path
+
+Kelias iki kliento sertifikatų grandinės PEM formatu.
+
+Nesuderinama su `tls.client_certificate`.
+
+### tls.client_key
+
+Kliento privačiojo rakto turinys PEM formatu.
+
+Nesuderinama su `tls.client_key_path`.
+
+### tls.client_key_path
+
+Kelias iki kliento privačiojo rakto PEM formatu.
+
+Nesuderinama su `tls.client_key`.
+
+Kliento sertifikatas ir raktas turi būti abu nustatyti arba abu tušti.
+
+### tls.client_key_password
+
+Slaptažodis užšifruotam kliento privačiajam raktui.
+
+### tls.mca_certificate
+
+AnyConnect kelių sertifikatų autentifikavimo (MCA) sertifikatų grandinės turinys PEM formatu.
+
+Nesuderinama su `tls.mca_certificate_path`.
+
+### tls.mca_certificate_path
+
+Kelias iki AnyConnect kelių sertifikatų autentifikavimo (MCA) sertifikatų grandinės PEM formatu.
+
+Nesuderinama su `tls.mca_certificate`.
+
+### tls.mca_key
+
+AnyConnect kelių sertifikatų autentifikavimo (MCA) privačiojo rakto turinys PEM formatu.
+
+Nesuderinama su `tls.mca_key_path`.
+
+### tls.mca_key_path
+
+Kelias iki AnyConnect kelių sertifikatų autentifikavimo (MCA) privačiojo rakto PEM formatu.
+
+Nesuderinama su `tls.mca_key`.
+
+MCA sertifikatas ir raktas turi būti abu nustatyti arba abu tušti.
+
+### tls.mca_key_password
+
+Slaptažodis užšifruotam MCA privačiajam raktui.
+
+### form_entries
+
+Autentifikavimo formos laukų perrašymai.
+
+Įrašas atitinka pagal `submission_key`, kai jis nustatytas, arba pagal `form_id` ir `name` derinį. Vėlesni atitinkantys įrašai turi pirmenybę.
+
+### form_entries.form_id
+
+Autentifikavimo formos identifikatorius, naudojamas kartu su `form_entries.name`, kai `form_entries.submission_key` yra tuščias.
+
+### form_entries.submission_key
+
+Autentifikavimo lauko pateikimo raktas.
+
+Privaloma nurodyti `form_entries.submission_key` arba abu `form_entries.form_id` ir `form_entries.name`.
+
+### form_entries.name
+
+Autentifikavimo lauko pavadinimas, naudojamas kartu su `form_entries.form_id`, kai `form_entries.submission_key` yra tuščias.
+
+### form_entries.value
+
+Reikšmė, automatiškai pateikiama atitinkamam autentifikavimo laukui.
+
+Nesuderinama su `form_entries.promote`.
+
+### form_entries.promote
+
+Interaktyviai prašyti atitinkamo autentifikavimo lauko reikšmės, užuot pateikus automatinę reikšmę.
+
+Nesuderinama su `form_entries.value`.
+
+### on_demand
+
+<Callout type="info" title="Nuo sing-box 1.15.0" />
+
+Leisti prireikus atjungti galinį tašką.
+
+## UDP NAT laukai [#udp-nat-fields]
+
+Išsamiau žr. [UDP NAT laukai](/configuration/shared/udp-nat/).
+
+## Dial laukai [#dial-fields]
+
+Išsamiau žr. [Dial laukai](/configuration/shared/dial/).
+
+## Interaktyvus autentifikavimas [#interactive-authentication]
+
+Norėdami autentifikuoti ir valdyti galinį tašką, naudokite `Įrankiai` > `Galiniai taškai` sing-box valdymo skydelyje arba bet kurioje sing-box grafinėje programoje.
+
+## DNS
+
+Norėdami naudoti serverio atsiųstus DNS nustatymus, sukonfigūruokite [OpenConnect DNS serverį](/configuration/dns/server/openconnect/).

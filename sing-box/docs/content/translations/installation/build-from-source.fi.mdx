@@ -1,0 +1,130 @@
+---
+title: Kääntäminen lähdekoodista
+---
+
+## Vaatimukset [#requirements]
+
+### sing-box 1.15
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9
+
+* Go 1.18.5 - 1.22.x
+* Go 1.20.0 - 1.22.x, kun tunniste `with_quic` tai `with_utls` on käytössä
+
+## Yksinkertainen kääntäminen [#simple-build]
+
+```bash
+make
+```
+
+Tai käännä ja asenna binääri hakemistoon `$GOBIN`:
+
+```bash
+make install
+```
+
+## Mukautettu kääntäminen [#custom-build]
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+tai
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## Käännöstunnisteet [#build-tags]
+
+| Käännöstunniste | Oletuksena käytössä | Kuvaus |
+|------------------------------------|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `with_quic` | ✅ | Käännä QUIC-tuella, katso [QUIC- ja HTTP3-DNS-siirrot](/configuration/dns/server/), [Naive-inbound](/configuration/inbound/naive/), [Hysteria-inbound](/configuration/inbound/hysteria/), [Hysteria-outbound](/configuration/outbound/hysteria/) ja [V2Ray-siirto#QUIC](/configuration/shared/v2ray-transport/#quic). |
+| `with_grpc` | ❌ | Käännä tavallisen gRPC:n tuella, katso [V2Ray-siirto#gRPC](/configuration/shared/v2ray-transport/#grpc). |
+| `with_dhcp` | ✅ | Käännä DHCP-tuella, katso [DHCP-DNS-siirto](/configuration/dns/server/). |
+| `with_wireguard` | ✅ | Käännä WireGuard-tuella, katso [WireGuard-outbound](/configuration/outbound/wireguard/). |
+| `with_ikev2` | ✅ | Käännä IKEv2-tuella, katso [IKEv2-asiakasendpoint](/configuration/endpoint/ikev2-client/), [IKEv2-palvelinendpoint](/configuration/endpoint/ikev2-server/) ja [IKEv2-DNS-palvelin](/configuration/dns/server/ikev2/). |
+| `with_utls` | ✅ | Käännä [uTLS](https://github.com/refraction-networking/utls)-tuella lähtevää TLS:ää varten, katso [TLS](/configuration/shared/tls/#utls). |
+| `with_acme` | ✅ | Käännä ACME-TLS-varmenteiden myöntäjän tuella, katso [TLS](/configuration/shared/tls/). |
+| `with_clash_api` | ✅ | Käännä Clash API -tuella, katso [Clash API](/configuration/experimental/clash-api/). |
+| `with_v2ray_api` | ❌ | Käännä V2Ray API -tuella, katso [V2Ray API](/configuration/experimental/v2ray-api/). |
+| `with_gvisor` | ❌ | Käännä gVisor-tuella, vaaditaan vanhentuneille [Tun-pinoille](/configuration/inbound/tun/#stack) `gvisor` / `mixed`. |
+| `with_embedded_tor` (vaatii CGO:n) | ❌ | Käännä sulautetun Torin tuella, katso [Tor-outbound](/configuration/outbound/tor/). |
+| `with_tailscale` | ✅ | Käännä Tailscale-tuella, katso [Tailscale-endpoint](/configuration/endpoint/tailscale/). |
+| `with_naive_outbound` | ✅ | Käännä NaiveProxy-outboundin tuella, katso [NaiveProxy-outbound](/configuration/outbound/naive/). |
+| `with_cloudflared` | ✅ | Käännä Cloudflare Tunnel -inboundin tuella, katso [Cloudflared-inbound](/configuration/inbound/cloudflared/). |
+| `badlinkname` | ✅ | Ota käyttöön `go:linkname`-pääsy vakiokirjaston sisäisiin funktioihin. |
+| `tfogo_checklinkname0` | ✅ | Ilmaisee, että käännöksessä käytetään linkittäjän lippua `-checklinkname=0`. Vaaditaan yhdessä `badlinkname`-tunnisteen kanssa. |
+
+Oletusarvoista käännöstunnisteluetteloa ei suositella muutettavaksi, ellet todella tiedä, mitä olet lisäämässä.
+
+## Linkittäjän liput [#linker-flags]
+
+Virallisten käännösten vaatimat linkittäjän liput ylläpidetään tiedostossa `release/LDFLAGS`. Jatkokehittäjien käännösten tulee käyttää tiedostoa muuttamattomana.
+
+| Lippu | Kuvaus |
+|-------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `-checklinkname=0` | Vaaditaan yhdessä käännöstunnisteen `badlinkname` kanssa. |
+
+## Jakelupakettien ylläpitäjille [#for-downstream-packagers]
+
+Oletusarvoiset käännöstunnisteluettelot ja linkittäjän liput ovat tiedostoina tietovarastossa, jotta jakelupakettien ylläpitäjät voivat viitata niihin suoraan:
+
+| Tiedosto | Kuvaus |
+|------|-------------|
+| `release/DEFAULT_BUILD_TAGS` | Oletus Linuxille (yleiset arkkitehtuurit), Darwinille ja Androidille. |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | Oletus Windowsille (sisältää tunnisteen `with_purego`). |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | Oletus muille alustoille (ilman tunnistetta `with_naive_outbound`). |
+| `release/LDFLAGS` | Vaaditut linkittäjän liput (katso yllä). |
+
+## with_naive_outbound
+
+NaiveProxy-outbound vaatii kohdealustasta riippuen erityisiä käännösmäärityksiä.
+
+### Tuetut alustat [#supported-platforms]
+
+| Alusta | Arkkitehtuurit | Tila | Vaatimukset |
+|-----------------|--------------------------------------------------------|--------|-----------------------------------------------------------------|
+| Linux | amd64, arm64 | purego | Ei mitään (kirjasto sisältyy virallisiin julkaisuihin) |
+| Linux | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO | Chromium-työkaluketju, ajonaikainen glibc >= 2.31 (loong64: >= 2.36) |
+| Linux (musl) | 386, amd64, arm, arm64, mipsle, riscv64, loong64 | CGO | Chromium-työkaluketju |
+| Windows | amd64, arm64 | purego | Ei mitään (kirjasto sisältyy virallisiin julkaisuihin) |
+| Apple-alustat | * | CGO | Xcode |
+| Android         | *                                                      | CGO    | Android NDK                                                     |
+
+### Windows
+
+Käytä tunnistetta `with_purego`.
+
+Virallisissa julkaisuissa `libcronet.dll` sisältyy arkistoon. Jos käännät binäärin itse, lataa kirjasto [cronet-go-julkaisuista](https://github.com/sagernet/cronet-go/releases) ja sijoita se samaan hakemistoon kuin `sing-box.exe` tai johonkin `PATH`-muuttujassa lueteltuun hakemistoon.
+
+### Linux (purego, vain amd64/arm64) [#linux-purego-amd64arm64-only]
+
+Käytä tunnistetta `with_purego`.
+
+Virallisissa julkaisuissa `libcronet.so` sisältyy arkistoon. Jos käännät binäärin itse, lataa kirjasto [cronet-go-julkaisuista](https://github.com/sagernet/cronet-go/releases) ja sijoita se samaan hakemistoon kuin sing-box-binääri tai järjestelmän kirjastopolkuun.
+
+### Linux (CGO)
+
+Katso [cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions).
+
+- **glibc-käännös**: Vaatii ajonaikaisen glibc:n >= 2.31
+- **musl-käännös**: Käytä tunnistetta `with_musl`, staattisesti linkitetty, ei ajonaikaisia vaatimuksia
+
+### Apple-alustat / Android [#apple-platforms--android]
+
+Katso [cronet-go](https://github.com/sagernet/cronet-go).

@@ -1,0 +1,29 @@
+---
+title: Par défaut
+---
+
+<Callout type="info" title="Depuis sing-box 1.14.0" />
+
+Se rattache à un espace de noms réseau existant.
+
+### Structure
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "default", // facultatif
+      "tag": "",
+      "path": ""
+    }
+  ]
+}
+```
+
+### Champs [#fields]
+
+#### path
+
+**Obligatoire**
+
+Nom ou chemin de l’espace de noms réseau, par exemple `sing` ou `/run/netns/sing`.

@@ -1,0 +1,111 @@
+---
+title: VMess
+---
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "security": "auto",
+  "alter_id": 0,
+  "global_padding": false,
+  "authenticated_length": true,
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "transport": {},
+  "multiplex": {},
+
+  ... // Trường Dial
+}
+```
+
+### Các trường [#fields]
+
+#### server
+
+**Bắt buộc**
+
+Địa chỉ máy chủ.
+
+#### server_port
+
+**Bắt buộc**
+
+Cổng máy chủ.
+
+#### uuid
+
+**Bắt buộc**
+
+ID người dùng VMess.
+
+#### security
+
+Các phương thức mã hóa:
+
+* `auto`
+* `none`
+* `zero`
+* `aes-128-gcm`
+* `chacha20-poly1305`
+
+Các phương thức mã hóa cũ:
+
+* `aes-128-ctr`
+
+#### alter_id
+
+| Alter ID | Mô tả                    |
+|----------|--------------------------|
+| 0        | Sử dụng giao thức AEAD   |
+| 1        | Sử dụng giao thức cũ     |
+| > 1      | Không dùng, giống như 1  |
+
+#### global_padding
+
+Tham số giao thức. Sẽ lãng phí lưu lượng ngẫu nhiên nếu bật (được bật theo mặc định trong v2ray và không thể tắt).
+
+#### authenticated_length
+
+Tham số giao thức. Bật mã hóa khối độ dài.
+
+#### network
+
+Mạng được bật.
+
+Một trong `tcp` `udp`.
+
+Cả hai được bật theo mặc định.
+
+#### tls
+
+Cấu hình TLS, xem [TLS](/configuration/shared/tls/#outbound).
+
+#### packet_encoding
+
+Mã hóa gói UDP.
+
+| Mã hóa     | Mô tả                  |
+|------------|------------------------|
+| (không có) | Đã tắt                 |
+| packetaddr | Được v2ray 5+ hỗ trợ   |
+| xudp       | Được xray hỗ trợ       |
+
+#### multiplex
+
+Xem [Multiplex](/configuration/shared/multiplex/#outbound) để biết chi tiết.
+
+#### transport
+
+Cấu hình V2Ray Transport, xem [V2Ray Transport](/configuration/shared/v2ray-transport/).
+
+### Trường Dial [#dial-fields]
+
+Xem [Trường Dial](/configuration/shared/dial/) để biết chi tiết.

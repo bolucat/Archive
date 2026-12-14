@@ -1,0 +1,91 @@
+---
+title: TUIC
+---
+
+### Структура [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-in",
+  
+  ... // Полета за слушане
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "059032A9-7D40-4A96-9BB1-36823D848068",
+      "password": "hello"
+    }
+  ],
+  "congestion_control": "cubic",
+  "auth_timeout": "3s",
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "tls": {},
+
+  ... // Полета за QUIC
+}
+```
+
+### Полета за слушане [#listen-fields]
+
+Вижте [Полета за слушане](/configuration/shared/listen/) за подробности.
+
+### Полета [#fields]
+
+#### users
+
+Потребители на TUIC.
+
+#### users.uuid
+
+**Задължително**
+
+UUID на потребител на TUIC.
+
+#### users.password
+
+Парола на потребител на TUIC.
+
+#### congestion_control
+
+Алгоритъм за контрол на претоварването за QUIC.
+
+Един от: `cubic`, `new_reno`, `bbr`.
+
+По подразбиране се използва `cubic`.
+
+#### auth_timeout
+
+Колко време сървърът да изчака клиента да изпрати командата за удостоверяване.
+
+По подразбиране се използва `3s`.
+
+#### zero_rtt_handshake
+
+Активира 0-RTT QUIC ръкостискане на връзката от страна на клиента.
+Това няма съществено влияние върху производителността, тъй като протоколът е напълно мултиплексиран.
+
+<Callout type="warn">
+
+Силно се препоръчва да деактивирате тази опция, тъй като е уязвима на атаки с повторно изпращане (replay attacks).
+Вижте [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones).
+
+</Callout>
+
+#### heartbeat
+
+Интервал за изпращане на heartbeat пакети за поддържане на връзката активна.
+
+По подразбиране се използва `10s`.
+
+#### tls
+
+**Задължително**
+
+TLS конфигурация, вижте [TLS](/configuration/shared/tls/#inbound).
+
+### Полета за QUIC [#quic-fields]
+
+Вижте [Полета за QUIC](/configuration/shared/quic/) за подробности.

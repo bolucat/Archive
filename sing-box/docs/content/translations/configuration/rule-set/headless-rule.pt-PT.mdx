@@ -1,0 +1,344 @@
+---
+title: Regra headless
+---
+
+<Callout type="info" title="Alterações no sing-box 1.14.0">
+
+- ➕ [package_name_regex](#package_name_regex)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.13.0">
+
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="Alterações no sing-box 1.11.0">
+
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+### Estrutura
+
+```json
+{
+  "rules": [
+    {
+      "query_type": [
+        "A",
+        "HTTPS",
+        32768
+      ],
+      "network": [
+        "tcp"
+      ],
+      "domain": [
+        "test.com"
+      ],
+      "domain_suffix": [
+        ".cn"
+      ],
+      "domain_keyword": [
+        "test"
+      ],
+      "domain_regex": [
+        "^stun\\..+"
+      ],
+      "source_ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "source_port": [
+        12345
+      ],
+      "source_port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "port": [
+        80,
+        443
+      ],
+      "port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "process_name": [
+        "curl"
+      ],
+      "process_path": [
+        "/usr/bin/curl"
+      ],
+      "process_path_regex": [
+        "^/usr/bin/.+"
+      ],
+      "package_name": [
+        "com.termux"
+      ],
+      "package_name_regex": [
+        "^com\\.termux.*"
+      ],
+      "network_type": [
+        "wifi"
+      ],
+      "network_is_expensive": false,
+      "network_is_constrained": false,
+      "network_interface_address": {
+        "wifi": [
+          "2000::/3"
+        ]
+      },
+      "default_interface_address": [
+        "2000::/3"
+      ],
+      "wifi_ssid": [
+        "My WIFI"
+      ],
+      "wifi_bssid": [
+        "00:00:00:00:00:00"
+      ],
+      "invert": false
+    },
+    {
+      "type": "logical",
+      "mode": "and",
+      "rules": [],
+      "invert": false
+    }
+  ]
+}
+```
+
+<Callout type="info">
+
+Pode omitir os parênteses retos de array JSON [] quando o conteúdo tiver apenas um item
+
+</Callout>
+
+### Campos predefinidos
+
+<Callout type="info">
+
+A regra predefinida utiliza a seguinte lógica de correspondência:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `ip_cidr`) &&  
+(`port` || `port_range`) &&  
+`source_ip_cidr` &&\
+(`source_port` || `source_port_range`) &&  
+`outros campos`
+
+</Callout>
+
+#### query_type
+
+<Callout type="info" title="Alterações no sing-box 1.14.0">
+
+Quando uma regra de DNS referencia este conjunto de regras, este campo passa também a aplicar-se
+quando a regra de DNS é correspondida a partir de uma resolução de domínio interna que
+não se destina a um servidor DNS específico. Consulte
+[Migração](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Quando uma regra de DNS referencia um conjunto de regras que contém este campo, a regra
+de DNS fica incompatível, na mesma configuração de DNS, com os campos antigos de filtragem
+de endereços nas regras de DNS, com a opção antiga `strategy` das ações de regra de DNS
+e com o item antigo de regra de DNS `rule_set_ip_cidr_accept_empty`.
+
+</Callout>
+
+Tipo de consulta DNS. Os valores podem ser inteiros ou cadeias com o nome do tipo.
+
+#### network
+
+`tcp` ou `udp`.
+
+#### domain
+
+Corresponde ao domínio completo.
+
+#### domain_suffix
+
+Corresponde ao sufixo de domínio.
+
+#### domain_keyword
+
+Corresponde ao domínio através de uma palavra-chave.
+
+#### domain_regex
+
+Corresponde ao domínio através de uma expressão regular.
+
+#### source_ip_cidr
+
+Corresponde ao CIDR do IP de origem.
+
+#### ip_cidr
+
+<Callout type="info">
+
+`ip_cidr` é um alias de `source_ip_cidr` quando `rule_set_ipcidr_match_source` está ativado nas regras de encaminhamento/DNS.
+
+</Callout>
+
+Corresponde ao CIDR do IP.
+
+#### source_port
+
+Corresponde à porta de origem.
+
+#### source_port_range
+
+Corresponde ao intervalo de portas de origem.
+
+#### port
+
+Corresponde à porta.
+
+#### port_range
+
+Corresponde ao intervalo de portas.
+
+#### process_name
+
+<Callout type="info">
+
+Suportado apenas em Linux, Windows e macOS.
+
+</Callout>
+
+Corresponde ao nome do processo.
+
+#### process_path
+
+<Callout type="info">
+
+Suportado apenas em Linux, Windows e macOS.
+
+</Callout>
+
+Corresponde ao caminho do processo.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Suportado apenas em Linux, Windows e macOS.
+
+</Callout>
+
+Corresponde ao caminho do processo através de uma expressão regular.
+
+#### package_name
+
+Corresponde ao nome do pacote Android.
+
+#### package_name_regex
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+Corresponde ao nome do pacote Android através de uma expressão regular.
+
+#### network_type
+
+<Callout type="info">
+
+Suportado apenas nos clientes gráficos para Android e plataformas Apple.
+
+</Callout>
+
+Corresponde ao tipo de rede.
+
+Valores disponíveis: `wifi`, `cellular`, `ethernet` e `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Suportado apenas nos clientes gráficos para Android e plataformas Apple.
+
+</Callout>
+
+Corresponde se a rede for considerada limitada (no Android) ou dispendiosa,
+como os dados móveis ou um hotspot pessoal (nas plataformas Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Suportado apenas nos clientes gráficos para plataformas Apple.
+
+</Callout>
+
+Corresponde se a rede estiver no modo de poucos dados.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Suportado apenas nos clientes gráficos para Android e plataformas Apple.
+
+</Callout>
+
+Corresponde ao endereço da interface de rede (mesmos valores de `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Suportado apenas em Linux, Windows e macOS.
+
+</Callout>
+
+Corresponde ao endereço da interface predefinida.
+
+#### wifi_ssid
+
+<Callout type="info">
+
+Suportado apenas nos clientes gráficos para Android e plataformas Apple.
+
+</Callout>
+
+Corresponde ao SSID da rede Wi-Fi.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+Suportado apenas nos clientes gráficos para Android e plataformas Apple.
+
+</Callout>
+
+Corresponde ao BSSID da rede Wi-Fi.
+
+#### invert
+
+Inverte o resultado da correspondência.
+
+### Campos lógicos
+
+#### type
+
+`logical`
+
+#### mode
+
+**Obrigatório**
+
+`and` ou `or`
+
+#### rules
+
+**Obrigatório**
+
+Regras incluídas.

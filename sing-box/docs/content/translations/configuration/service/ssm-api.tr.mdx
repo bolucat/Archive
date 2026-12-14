@@ -1,0 +1,53 @@
+---
+title: SSM API
+---
+
+SSM API hizmeti, Shadowsocks sunucularını yönetmek için kullanılan bir RESTful API sunucusudur.
+
+Bakın: https://github.com/Shadowsocks-NET/shadowsocks-specs/blob/main/2023-1-shadowsocks-server-management-api-v1.md
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "ssm-api",
+  
+  ... // Listen alanları
+  
+  "servers": {},
+  "cache_path": "",
+  "tls": {}
+}
+```
+
+### Listen alanları [#listen-fields]
+
+Ayrıntılar için [Listen alanları](/configuration/shared/listen/) bölümüne bakın.
+
+### Alanlar [#fields]
+
+#### servers
+
+**Zorunlu**
+
+HTTP uç noktalarından [Shadowsocks Gelen Bağlantısı](/configuration/inbound/shadowsocks/) etiketlerine eşleme yapan bir nesne.
+
+Seçilen Shadowsocks gelen bağlantıları [managed](/configuration/inbound/shadowsocks/#managed) etkinleştirilmiş olarak yapılandırılmalıdır.
+
+Örnek:
+
+```json
+{
+  "servers": {
+    "/": "ss-in"
+  }
+}
+```
+
+#### cache_path
+
+Ayarlanırsa sunucu durmak üzereyken trafik ve kullanıcı durumu bir sonraki başlangıçta geri yüklenmek üzere belirtilen JSON dosyasına kaydedilir.
+
+#### tls
+
+TLS yapılandırması; [TLS](/configuration/shared/tls/#inbound) bölümüne bakın.

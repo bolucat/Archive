@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="Починаючи з sing-box 1.14.0" />
+
+### Структура [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Поля [#fields]
+
+#### endpoint
+
+**Обов’язково**
+
+Тег [кінцевої точки клієнта OpenVPN](/configuration/endpoint/openvpn-client/).
+
+DNS-запити надсилаються через кінцеву точку до резолверів, переданих сервером OpenVPN.
+
+Підтримуються як сучасні параметри `dns`, так і застарілі параметри `dhcp-option DNS`/`DNS6` і `DOMAIN-ROUTE`. `dnssec yes` не підтримується.
+
+#### accept_default_resolvers
+
+Використовувати передані резолвери для запитів, що не відповідають переданим `resolve-domains`, `DOMAIN-ROUTE` або суфіксу домену пошуку.
+
+Якщо вимкнено, незіставлені запити повертають `NXDOMAIN`.
+
+#### accept_search_domain
+
+Якщо увімкнено й доступні передані домени пошуку, запити з однієї мітки (наприклад, `intranet`) повторюються з кожним доменом пошуку, доки один не буде розвʼязано.
+
+Якщо домени пошуку недоступні, початковий запит з однієї мітки обробляється звичайним чином стандартним резолвером.
+
+### Приклад [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

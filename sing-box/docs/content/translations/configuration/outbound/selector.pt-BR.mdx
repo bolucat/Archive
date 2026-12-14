@@ -1,0 +1,44 @@
+---
+title: Selector
+---
+
+### Estrutura
+
+```json
+{
+  "type": "selector",
+  "tag": "select",
+  
+  "outbounds": [
+    "proxy-a",
+    "proxy-b",
+    "proxy-c"
+  ],
+  "default": "proxy-c",
+  "interrupt_exist_connections": false
+}
+```
+
+<Callout type="info">
+
+Atualmente, o seletor só pode ser controlado pela [API do Clash](/configuration/experimental/clash-api/).
+
+</Callout>
+
+### Campos
+
+#### outbounds
+
+**Obrigatório**
+
+Lista de tags de saída a selecionar.
+
+#### default
+
+A tag da saída padrão. Se estiver vazia, a primeira saída será usada.
+
+#### interrupt_exist_connections
+
+Interrompe as conexões existentes quando a saída selecionada muda.
+
+Esta configuração afeta apenas as conexões de entrada; as conexões internas sempre serão interrompidas.

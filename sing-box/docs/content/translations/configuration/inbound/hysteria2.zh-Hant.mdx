@@ -1,0 +1,283 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="sing-box 1.14.0 中的變更">
+
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 中的變更">
+
+- ⚠️ [masquerade](#masquerade)
+- ⚠️ [ignore_client_bandwidth](#ignore_client_bandwidth)
+
+</Callout>
+
+### 結構
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-in",
+  
+  ... // 監聽欄位
+
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "users": [
+    {
+      "name": "tobyxdd",
+      "password": "goofy_ahh_password"
+    }
+  ],
+  "ignore_client_bandwidth": false,
+  "tls": {},
+
+  ... // QUIC 欄位
+
+  "masquerade": "", // 或 {}
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "stun_domain_resolver": "", // 或 {}
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  }
+}
+```
+
+<Callout type="warn" title="與官方 Hysteria2 的差異">
+
+官方程式支援一種名為 **userpass** 的驗證方式，本質上是以 `<username>:<password>` 的組合作為實際密碼，而 sing-box 不提供此別名。若要將 sing-box 與官方程式搭配使用，需要將該組合填寫為實際密碼。
+
+</Callout>
+
+### 監聽欄位
+
+請參閱[監聽欄位](/configuration/shared/listen/)了解詳情。
+
+### 欄位
+
+#### up_mbps, down_mbps
+
+最大頻寬，單位為 Mbps。
+
+若為空則不限制。
+
+與 `ignore_client_bandwidth` 衝突。
+
+#### obfs.type
+
+QUIC 流量混淆器類型，可選 `salamander` `gecko`。
+
+若為空則停用。
+
+#### obfs.password
+
+QUIC 流量混淆器密碼。
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+最小線上封包大小（位元組）。僅限 Gecko。
+
+預設使用 `512`。
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+最大線上封包大小（位元組）。僅限 Gecko。
+
+預設使用 `1200`。
+
+#### users
+
+Hysteria2 使用者
+
+#### users.password
+
+驗證密碼
+
+#### ignore_client_bandwidth
+
+*當 `up_mbps` 和 `down_mbps` 未設定時*：
+
+指示用戶端使用 BBR 壅塞控制演算法而非 Hysteria CC。
+
+*當 `up_mbps` 和 `down_mbps` 已設定時*：
+
+禁止用戶端使用 BBR 壅塞控制演算法。
+
+#### tls
+
+**必填**
+
+TLS 設定，請參閱 [TLS](/configuration/shared/tls/#入站)。
+
+### QUIC 欄位
+
+請參閱 [QUIC 欄位](/configuration/shared/quic/)了解詳情。
+
+#### masquerade
+
+驗證失敗時 HTTP3 伺服器的行為（URL 字串設定）。
+
+| 協定         | 範例                      | 說明        |
+|--------------|-------------------------|-----------|
+| `file`       | `file:///var/www`       | 作為檔案伺服器 |
+| `http/https` | `http://127.0.0.1:8080` | 作為反向代理  |
+
+與 `masquerade.type` 衝突。
+
+若未設定 masquerade，將傳回 404 頁面。
+
+#### masquerade.type
+
+驗證失敗時 HTTP3 伺服器的行為（物件設定）。
+
+| 類型       | 說明      | 欄位                                  |
+|----------|---------|-------------------------------------|
+| `file`   | 作為檔案伺服器 | `directory`                         |
+| `proxy`  | 作為反向代理  | `url`, `rewrite_host`               |
+| `string` | 傳回固定回應  | `status_code`, `headers`, `content` |
+
+與 `masquerade` 衝突。
+
+若未設定 masquerade，將傳回 404 頁面。
+
+#### masquerade.directory
+
+檔案伺服器根目錄。
+
+#### masquerade.url
+
+反向代理目標 URL。
+
+#### masquerade.rewrite_host
+
+將 `Host` 標頭改寫為目標 URL。
+
+#### masquerade.status_code
+
+固定回應狀態碼。
+
+#### masquerade.headers
+
+固定回應標頭。
+
+#### masquerade.content
+
+固定回應內容。
+
+#### bbr_profile
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+BBR 壅塞控制演算法設定檔，可選 `conservative` `standard` `aggressive`。
+
+預設使用 `standard`。
+
+#### brutal_debug
+
+為 Hysteria Brutal CC 啟用除錯資訊記錄。
+
+#### realm
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+將此入站註冊至 Hysteria Realm 會合服務，以啟用 NAT 穿透。
+
+會合服務請參閱 [Hysteria Realm](/configuration/service/hysteria-realm/)。
+
+#### realm.server_url
+
+**必填**
+
+Realm 會合服務 URL。
+
+#### realm.token
+
+Realm 的 Bearer 權杖。必須與 realm 上設定的其中一個 `users[].token` 相符。
+
+#### realm.realm_id
+
+**必填**
+
+Realm 上的槽位識別碼。
+
+1–64 個字元，必須符合 `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`。
+
+出站必須使用相同的 `realm_id` 才能找到此伺服器。
+
+#### realm.stun_servers
+
+**必填**
+
+用於探索公用位址的 STUN 伺服器清單（`host` 或 `host:port`）。
+
+#### realm.stun_domain_resolver
+
+設定用於解析 STUN 伺服器網域名稱的網域解析器。
+
+此選項的格式與[路由 DNS 規則動作](/configuration/dns/rule_action/#route)相同，但不含 `action` 欄位。
+
+若直接將此選項設為字串，等同於設定此選項的 `server`。
+
+若為空，則使用預設網域解析器。
+
+#### realm.ip_version
+
+將 realm 連線（STUN、打洞，以及最終的 QUIC 路徑）限制為單一 IP 版本。
+
+`4` 或 `6`。若為空則兩者皆使用。
+
+`listen` 位址必須與所選版本相容。
+
+#### realm.port_mapping
+
+透過 UPnP 或 NAT-PMP 在本機閘道上維護 UDP 連接埠對應。
+
+在支援此功能的閘道後方可提升打洞的可靠性。
+
+需要 IPv4：與 `"ip_version": 6` 衝突。
+
+#### realm.port_mapping.enabled
+
+啟用連接埠對應。
+
+#### realm.port_mapping.timeout
+
+閘道探索與對應操作的逾時。
+
+預設使用 `10s`。
+
+#### realm.port_mapping.lifetime
+
+對應的租用期限。
+
+預設使用 `10m`。
+
+#### realm.http_client
+
+用於與 realm 通訊的 HTTP 用戶端。
+
+請參閱 [HTTP 用戶端](/configuration/shared/http-client/)了解詳情。

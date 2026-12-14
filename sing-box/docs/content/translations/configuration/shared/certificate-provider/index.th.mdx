@@ -1,0 +1,30 @@
+---
+title: ผู้ให้บริการใบรับรอง
+---
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### ฟิลด์ [#fields]
+
+| ประเภท | รูปแบบ           |
+|--------|------------------|
+| `acme` | [ACME](/configuration/shared/certificate-provider/acme/)   |
+| `tailscale` | [Tailscale](/configuration/shared/certificate-provider/tailscale/) |
+| `cloudflare-origin-ca` | [Cloudflare Origin CA](/configuration/shared/certificate-provider/cloudflare-origin-ca/) |
+
+#### tag
+
+tag ของผู้ให้บริการใบรับรอง

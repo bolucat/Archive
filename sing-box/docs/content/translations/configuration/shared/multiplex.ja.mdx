@@ -1,0 +1,93 @@
+---
+title: マルチプレックス
+---
+
+### インバウンド
+
+```json
+{
+  "enabled": true,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### アウトバウンド
+
+```json
+{
+  "enabled": true,
+  "protocol": "smux",
+  "max_connections": 4,
+  "min_streams": 4,
+  "max_streams": 0,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### インバウンドフィールド
+
+#### enabled
+
+マルチプレックスのサポートを有効にします。
+
+#### padding
+
+有効にすると、パディングされていない接続は拒否されます。
+
+#### brutal
+
+詳細は[TCP Brutal](/configuration/shared/tcp-brutal/)を参照してください。
+
+### アウトバウンドフィールド
+
+#### enabled
+
+マルチプレックスを有効にします。
+
+#### protocol
+
+マルチプレックスプロトコル。
+
+| プロトコル | 説明                        |
+|----------|------------------------------------|
+| smux     | https://github.com/xtaci/smux      |
+| yamux    | https://github.com/hashicorp/yamux |
+| h2mux    | https://golang.org/x/net/http2     |
+
+デフォルトではh2muxが使用されます。
+
+#### max_connections
+
+最大接続数。
+
+`max_streams`と同時に使用することはできません。
+
+#### min_streams
+
+新しい接続を開く前に、1つの接続で多重化する最小ストリーム数。
+
+`max_connections`と`max_streams`のどちらも設定されていない場合、デフォルトでは`8`が使用されます。
+
+`max_streams`と同時に使用することはできません。
+
+#### max_streams
+
+新しい接続を開く前に、1つの接続で多重化する最大ストリーム数。
+
+`max_connections`および`min_streams`と同時に使用することはできません。
+
+#### padding
+
+<Callout type="info">
+
+sing-boxサーバのバージョン1.3-beta9以降が必要です。
+
+</Callout>
+
+パディングを有効にします。
+
+#### brutal
+
+詳細は[TCP Brutal](/configuration/shared/tcp-brutal/)を参照してください。

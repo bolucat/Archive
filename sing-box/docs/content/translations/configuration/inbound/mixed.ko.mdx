@@ -1,0 +1,52 @@
+---
+title: Mixed
+---
+
+`mixed` 인바운드는 socks4, socks4a, socks5 및 http 서버입니다.
+
+### 구조
+
+```json
+{
+  "type": "mixed",
+  "tag": "mixed-in",
+
+  ... // 리슨 필드
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "set_system_proxy": false
+}
+```
+
+### 리슨 필드
+
+자세한 내용은 [리슨 필드](/configuration/shared/listen/)를 참조하세요.
+
+### 필드
+
+#### users
+
+SOCKS 및 HTTP 사용자입니다.
+
+비어 있으면 인증이 필요하지 않습니다.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Linux, Android, Windows 및 macOS에서만 지원됩니다.
+
+</Callout>
+
+<Callout type="warn">
+
+Android 및 Apple 플랫폼에서 권한 없이 작동하게 하려면 대신 tun.platform.http_proxy를 사용하세요.
+
+</Callout>
+
+시작할 때 시스템 프록시 설정을 자동으로 구성하고, 중지할 때 정리합니다.

@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="التغييرات في sing-box 1.14.0">
+
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.11.0">
+
+- ⚠️ [masquerade](#masquerade)
+- ⚠️ [ignore_client_bandwidth](#ignore_client_bandwidth)
+
+</Callout>
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-in",
+  
+  ... // حقول الاستماع
+
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "users": [
+    {
+      "name": "tobyxdd",
+      "password": "goofy_ahh_password"
+    }
+  ],
+  "ignore_client_bandwidth": false,
+  "tls": {},
+
+  ... // حقول QUIC
+
+  "masquerade": "", // أو {}
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "stun_domain_resolver": "", // أو {}
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  }
+}
+```
+
+<Callout type="warn" title="الاختلاف عن Hysteria2 الرسمي">
+
+يدعم البرنامج الرسمي طريقة مصادقة تُسمى **userpass**،
+وهي في الأساس تستخدم تركيبة `<username>:<password>` ككلمة المرور الفعلية،
+بينما لا يوفر sing-box هذا الاسم المستعار.
+لاستخدام sing-box مع البرنامج الرسمي، يجب إدخال تلك التركيبة ككلمة المرور الفعلية.
+
+</Callout>
+
+### حقول الاستماع [#listen-fields]
+
+راجع [حقول الاستماع](/configuration/shared/listen/) للتفاصيل.
+
+### الحقول [#fields]
+
+#### up_mbps, down_mbps
+
+الحد الأقصى لعرض النطاق الترددي، بوحدة Mbps.
+
+غير مقيد إذا كان فارغًا.
+
+يتعارض مع `ignore_client_bandwidth`.
+
+#### obfs.type
+
+نوع مشوّش حركة مرور QUIC، أحد `salamander` `gecko`.
+
+معطّل إذا كان فارغًا.
+
+#### obfs.password
+
+كلمة مرور مشوّش حركة مرور QUIC.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+الحد الأدنى لحجم الحزمة على السلك بالبايت. لـ Gecko فقط.
+
+يُستخدم `512` افتراضيًا.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+الحد الأقصى لحجم الحزمة على السلك بالبايت. لـ Gecko فقط.
+
+يُستخدم `1200` افتراضيًا.
+
+#### users
+
+مستخدمو Hysteria2
+
+#### users.password
+
+كلمة مرور المصادقة
+
+#### ignore_client_bandwidth
+
+*عندما لا يتم تعيين `up_mbps` و`down_mbps`*:
+
+يأمر العملاء باستخدام BBR CC بدلًا من Hysteria CC.
+
+*عندما يتم تعيين `up_mbps` و`down_mbps`*:
+
+يمنع العملاء من استخدام BBR CC.
+
+#### tls
+
+**مطلوب**
+
+إعدادات TLS، راجع [TLS](/configuration/shared/tls/#inbound).
+
+### حقول QUIC [#quic-fields]
+
+راجع [حقول QUIC](/configuration/shared/quic/) للتفاصيل.
+
+#### masquerade
+
+سلوك خادم HTTP3 (إعداد بصيغة سلسلة URL) عند فشل المصادقة.
+
+| المخطط       | مثال                    | الوصف              |
+|--------------|-------------------------|--------------------|
+| `file`       | `file:///var/www`       | كخادم ملفات        |
+| `http/https` | `http://127.0.0.1:8080` | كوكيل عكسي         |
+
+يتعارض مع `masquerade.type`.
+
+سيتم إرجاع صفحة 404 إذا لم يتم إعداد masquerade.
+
+#### masquerade.type
+
+سلوك خادم HTTP3 (إعداد بصيغة كائن) عند فشل المصادقة.
+
+| النوع    | الوصف                       | الحقول                              |
+|----------|-----------------------------|-------------------------------------|
+| `file`   | كخادم ملفات                 | `directory`                         |
+| `proxy`  | كوكيل عكسي                  | `url`, `rewrite_host`               |
+| `string` | الرد باستجابة ثابتة          | `status_code`, `headers`, `content` |
+
+يتعارض مع `masquerade`.
+
+سيتم إرجاع صفحة 404 إذا لم يتم إعداد masquerade.
+
+#### masquerade.directory
+
+الدليل الجذر لخادم الملفات.
+
+#### masquerade.url
+
+عنوان URL الهدف للوكيل العكسي.
+
+#### masquerade.rewrite_host
+
+إعادة كتابة الترويسة `Host` إلى عنوان URL الهدف.
+
+#### masquerade.status_code
+
+رمز حالة الاستجابة الثابتة.
+
+#### masquerade.headers
+
+ترويسات الاستجابة الثابتة.
+
+#### masquerade.content
+
+محتوى الاستجابة الثابتة.
+
+#### bbr_profile
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+ملف تعريف خوارزمية التحكم في الازدحام BBR، أحد `conservative` `standard` `aggressive`.
+
+يُستخدم `standard` افتراضيًا.
+
+#### brutal_debug
+
+تفعيل تسجيل معلومات التصحيح لـ Hysteria Brutal CC.
+
+#### realm
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+تسجيل هذا الوارد في خدمة التقاء Hysteria Realm لتفعيل اجتياز NAT.
+
+راجع [Hysteria Realm](/configuration/service/hysteria-realm/) لخدمة الالتقاء.
+
+#### realm.server_url
+
+**مطلوب**
+
+عنوان URL لخدمة الالتقاء الخاصة بـ Realm.
+
+#### realm.token
+
+رمز Bearer لـ realm. يجب أن يطابق أحد قيم `users[].token` المُعدّة على realm.
+
+#### realm.realm_id
+
+**مطلوب**
+
+معرّف الخانة على realm.
+
+من 1 إلى 64 حرفًا، ويجب أن يطابق `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`.
+
+يجب أن تستخدم الصادرات نفس `realm_id` للعثور على هذا الخادم.
+
+#### realm.stun_servers
+
+**مطلوب**
+
+قائمة خوادم STUN ‏(`host` أو `host:port`) المستخدمة لاكتشاف العناوين العامة.
+
+#### realm.stun_domain_resolver
+
+تعيين محلّل النطاق المستخدم لحل أسماء نطاقات خوادم STUN.
+
+يستخدم هذا الخيار نفس تنسيق [إجراء route في قاعدة DNS](/configuration/dns/rule_action/#route) بدون الحقل `action`.
+
+تعيين هذا الخيار مباشرةً إلى سلسلة نصية يعادل تعيين `server` لهذا الخيار.
+
+إذا كان فارغًا، يُستخدم محلّل النطاق الافتراضي.
+
+#### realm.ip_version
+
+قصر اتصالات realm ‏(STUN واختراق NAT ومسار QUIC الناتج) على إصدار IP واحد.
+
+`4` أو `6`. يُستخدم كلاهما إذا كان فارغًا.
+
+يجب أن يكون عنوان `listen` متوافقًا مع الإصدار المحدد.
+
+#### realm.port_mapping
+
+الحفاظ على تعيين منفذ UDP على البوابة المحلية عبر UPnP أو NAT-PMP.
+
+يحسّن موثوقية اختراق NAT خلف البوابات التي تدعمه.
+
+يتطلب IPv4: يتعارض مع `"ip_version": 6`.
+
+#### realm.port_mapping.enabled
+
+تفعيل تعيين المنفذ.
+
+#### realm.port_mapping.timeout
+
+المهلة لاكتشاف البوابة وعمليات التعيين.
+
+يُستخدم `10s` افتراضيًا.
+
+#### realm.port_mapping.lifetime
+
+مدة صلاحية عقد التعيين.
+
+يُستخدم `10m` افتراضيًا.
+
+#### realm.http_client
+
+عميل HTTP المستخدم للتواصل مع realm.
+
+راجع [عميل HTTP](/configuration/shared/http-client/) للتفاصيل.

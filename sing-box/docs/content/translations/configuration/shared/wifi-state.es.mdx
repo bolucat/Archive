@@ -1,0 +1,37 @@
+---
+title: Estado de la Wi-Fi
+---
+
+<Callout type="info" title="Cambios en sing-box 1.13.0">
+
+➕ Compatibilidad con Linux  
+➕ Compatibilidad con Windows
+
+</Callout>
+
+sing-box puede supervisar el estado de la Wi-Fi para habilitar reglas de enrutamiento basadas en `wifi_ssid` y `wifi_bssid`.
+
+### Compatibilidad de plataformas
+
+| Plataforma      | Compatibilidad   | Notas                    |
+|-----------------|------------------|--------------------------|
+| Android         | ✅ | En el cliente gráfico    |
+| Plataformas de Apple | ✅ | En los clientes gráficos |
+| Linux           | ✅ | Requiere un daemon compatible |
+| Windows         | ✅ | WLAN API                 |
+| Otras           | ❌ |                          |
+
+### Linux
+
+Se admiten los siguientes backends, que se detectan automáticamente por orden de prioridad:
+
+| Backend          | Interfaz    |
+|------------------|-------------|
+| NetworkManager   | D-Bus       |
+| IWD              | D-Bus       |
+| wpa_supplicant   | Socket de Unix |
+| ConnMan          | D-Bus       |
+
+### Windows
+
+Usa la API WLAN de Windows.

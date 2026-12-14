@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="Thay đổi trong sing-box 1.14.0">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.12.0">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.11.0">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### Cấu trúc
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // hoặc {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // Không còn khuyến nghị sử dụng
+
+    "independent_cache": false,
+
+    // Đã loại bỏ
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### Các trường
+
+| Khóa       | Định dạng                          |
+|-----------|---------------------------------|
+| `servers` | Danh sách [Máy chủ DNS](/configuration/dns/server/) |
+| `rules`   | Danh sách [Quy tắc DNS](/configuration/dns/rule/)     |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/) |
+
+#### final
+
+Tag máy chủ DNS mặc định.
+
+Máy chủ đầu tiên sẽ được sử dụng nếu để trống.
+
+#### strategy
+
+Chiến lược tên miền mặc định để phân giải tên miền.
+
+Một trong `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+#### disable_cache
+
+Tắt bộ nhớ đệm DNS.
+
+Xung đột với `optimistic`.
+
+#### disable_expire
+
+Tắt hết hạn bộ nhớ đệm DNS.
+
+Xung đột với `optimistic`.
+
+#### independent_cache
+
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.14.0">
+
+`independent_cache` đã ngừng hỗ trợ và sẽ bị xóa trong sing-box 1.16.0, xem [Di chuyển](/migration/#migrate-independent-dns-cache).
+
+</Callout>
+
+Làm cho bộ nhớ đệm của mỗi máy chủ DNS độc lập cho các mục đích đặc biệt. Nếu bật, hiệu năng sẽ giảm nhẹ.
+
+#### cache_capacity
+
+Dung lượng bộ nhớ đệm LRU.
+
+Giá trị nhỏ hơn 1024 sẽ bị bỏ qua.
+
+#### optimistic
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Bật bộ nhớ đệm DNS lạc quan. Khi một mục DNS trong bộ nhớ đệm đã hết hạn nhưng vẫn nằm trong khoảng thời gian chờ,
+phản hồi cũ sẽ được trả về ngay lập tức trong khi một lần làm mới nền được kích hoạt.
+
+Xung đột với `disable_cache` và `disable_expire`.
+
+Chấp nhận giá trị boolean hoặc đối tượng. Khi đặt thành `true`, thời gian chờ mặc định `3d` được sử dụng.
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+Bật bộ nhớ đệm DNS lạc quan.
+
+##### timeout
+
+Thời gian tối đa mà một mục bộ nhớ đệm đã hết hạn có thể được phục vụ theo cách lạc quan.
+
+Mặc định sử dụng `3d`.
+
+#### timeout
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Thời gian chờ mặc định cho mỗi truy vấn DNS.
+
+Mặc định sử dụng `10s`.
+
+Có thể bị ghi đè bởi `rules.[].timeout` (hành động quy tắc DNS), `resolve.timeout` (hành động quy tắc định tuyến) hoặc `domain_resolver.timeout`.
+
+#### reverse_mapping
+
+Lưu ánh xạ ngược của địa chỉ IP sau khi phản hồi truy vấn DNS để cung cấp tên miền khi định tuyến.
+
+Vì quá trình này dựa vào việc ứng dụng phân giải tên miền trước khi gửi yêu cầu, nó có thể
+gặp vấn đề trong các môi trường như macOS, nơi DNS được hệ thống proxy và lưu đệm.
+
+#### client_subnet
+
+Mặc định thêm một bản ghi bổ sung OPT `edns0-subnet` với tiền tố IP được chỉ định vào mọi truy vấn.
+
+Nếu giá trị là địa chỉ IP thay vì tiền tố, `/32` hoặc `/128` sẽ được tự động thêm vào.
+
+Có thể bị ghi đè bởi `rules.[].client_subnet` (hành động quy tắc DNS), `resolve.client_subnet` (hành động quy tắc định tuyến) hoặc `domain_resolver.client_subnet`.

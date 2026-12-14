@@ -1,0 +1,43 @@
+---
+title: HTTP2-felter
+---
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### Felter [#fields]
+
+#### idle_timeout
+
+Tidsgrænse for inaktive forbindelser i Go-formatet Duration.
+
+#### keep_alive_period
+
+Periode for keep alive i Go-formatet Duration.
+
+#### stream_receive_window
+
+Størrelse på modtagevinduet til flowkontrol på streamniveau i HTTP2.
+
+Accepterer formatet for hukommelsesstørrelse, f.eks. `"64 MB"`.
+
+#### connection_receive_window
+
+Størrelse på modtagevinduet til flowkontrol på forbindelsesniveau i HTTP2.
+
+Accepterer formatet for hukommelsesstørrelse, f.eks. `"64 MB"`.
+
+#### max_concurrent_streams
+
+Maksimalt antal samtidige streams pr. forbindelse.

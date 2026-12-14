@@ -1,0 +1,30 @@
+---
+title: QUIC-kentät
+---
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+### Rakenne [#structure]
+
+```json
+{
+  "initial_packet_size": 0,
+  "disable_path_mtu_discovery": false,
+
+  ... // HTTP2-kentät
+}
+```
+
+### Kentät [#fields]
+
+#### initial_packet_size
+
+QUIC-paketin alkukoko.
+
+#### disable_path_mtu_discovery
+
+Poista QUIC-polun MTU:n selvitys käytöstä.
+
+### HTTP2-kentät [#http2-fields]
+
+Katso lisätietoja kohdasta [HTTP2-kentät](/configuration/shared/http2/).

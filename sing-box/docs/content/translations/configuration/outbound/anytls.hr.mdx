@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // Polja za povezivanje
+}
+```
+
+### Polja [#fields]
+
+#### server
+
+**Obavezno**
+
+Adresa poslužitelja.
+
+#### server_port
+
+**Obavezno**
+
+Port poslužitelja.
+
+#### password
+
+**Obavezno**
+
+Lozinka za AnyTLS.
+
+#### idle_session_check_interval
+
+Interval provjere neaktivnih sesija. Zadano: 30s.
+
+#### idle_session_timeout
+
+Pri provjeri zatvara sesije koje su neaktivne dulje od ove vrijednosti. Zadano: 30s.
+
+#### min_idle_session
+
+Pri provjeri najmanje prvih `n` neaktivnih sesija ostaje otvoreno. Zadana vrijednost: `n`=0.
+
+#### client_metadata
+
+Provjerite [Metapodaci AnyTLS klijenta](/manual/misc/anytls-client-metadata/).
+
+#### tls
+
+**Obavezno**
+
+TLS konfiguracija, pogledajte [TLS](/configuration/shared/tls/#outbound).
+
+### Polja za povezivanje [#dial-fields]
+
+Pojedinosti potražite u [Polja za povezivanje](/configuration/shared/dial/).

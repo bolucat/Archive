@@ -1,0 +1,91 @@
+---
+title: TUIC
+---
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-in",
+  
+  ... // Πεδία Listen
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "059032A9-7D40-4A96-9BB1-36823D848068",
+      "password": "hello"
+    }
+  ],
+  "congestion_control": "cubic",
+  "auth_timeout": "3s",
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "tls": {},
+
+  ... // Πεδία QUIC
+}
+```
+
+### Πεδία Listen [#listen-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Listen](/configuration/shared/listen/).
+
+### Πεδία [#fields]
+
+#### users
+
+Χρήστες TUIC.
+
+#### users.uuid
+
+**Υποχρεωτικό**
+
+UUID χρήστη TUIC.
+
+#### users.password
+
+Κωδικός πρόσβασης χρήστη TUIC.
+
+#### congestion_control
+
+Αλγόριθμος ελέγχου συμφόρησης QUIC.
+
+Ένας από τους: `cubic`, `new_reno`, `bbr`.
+
+Από προεπιλογή χρησιμοποιείται `cubic`.
+
+#### auth_timeout
+
+Πόσο χρόνο θα αναμένει ο διακομιστής για να αποστείλει το πρόγραμμα-πελάτης την εντολή ελέγχου ταυτότητας.
+
+Από προεπιλογή χρησιμοποιείται `3s`.
+
+#### zero_rtt_handshake
+
+Ενεργοποίηση χειραψίας σύνδεσης QUIC 0-RTT από την πλευρά του προγράμματος-πελάτη.  
+Αυτό δεν επηρεάζει σημαντικά την απόδοση, καθώς το πρωτόκολλο υποστηρίζει πλήρη πολυπλεξία.
+
+<Callout type="warn">
+
+Συνιστάται ιδιαίτερα η απενεργοποίησή του, καθώς είναι ευάλωτο σε επιθέσεις επανάληψης (replay attacks).
+Δείτε [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones)
+
+</Callout>
+
+#### heartbeat
+
+Διάστημα αποστολής πακέτων heartbeat για τη διατήρηση της σύνδεσης ενεργής.
+
+Από προεπιλογή χρησιμοποιείται `10s`.
+
+#### tls
+
+**Υποχρεωτικό**
+
+Ρυθμίσεις TLS, δείτε το [TLS](/configuration/shared/tls/#inbound).
+
+### Πεδία QUIC [#quic-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία QUIC](/configuration/shared/quic/).

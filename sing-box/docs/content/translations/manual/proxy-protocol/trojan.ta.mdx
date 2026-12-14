@@ -1,0 +1,201 @@
+---
+title: Trojan
+---
+
+Trojan என்பது சீனாவில் உருவாக்கப்பட்ட மிகவும் பொதுவாகப் பயன்படுத்தப்படும் TLS ப்ராக்ஸி ஆகும். இதை பல்வேறு சேர்க்கைகளில் பயன்படுத்தலாம்.
+
+| நெறிமுறை மற்றும் செயலாக்க சேர்க்கை       | விவரக்குறிப்பு                                                        | செயலற்ற கண்டறிதலை எதிர்க்கும் | செயலில் உள்ள ஆய்வுகளை எதிர்க்கும் |
+|-----------------------------------------|----------------------------------------------------------------------|-----------------------------|----------------------------------|
+| அசல் பதிப்பு / trojan-gfw                     | [trojan-gfw.github.io](https://trojan-gfw.github.io/trojan/protocol) | ✅                          | ✅                               |
+| அடிப்படை Go செயலாக்கம்                    | /                                                                    | ⚠️                          | ✅                               |
+| V2Ray தனியார் போக்குவரத்துடன்           | முறையான வரையறை இல்லை                                                | ⚠️                          | ⚠️                               |
+| uTLS இயக்கப்பட்டதுடன்                   | முறையான வரையறை இல்லை                                                | ❓                          | ✅                               |
+
+## கடவுச்சொல் உருவாக்கி [#password-generator]
+
+<PasswordGenerator />
+
+## சர்வர் எடுத்துக்காட்டு [#server-example]
+
+<Tabs items={["உள்ளூர் சான்றிதழுடன்", "ACME உடன்", "ACME மற்றும் Cloudflare API உடன்"]}>
+<Tab value="உள்ளூர் சான்றிதழுடன்">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME உடன்">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME மற்றும் Cloudflare API உடன்">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## கிளையன்ட் எடுத்துக்காட்டு [#client-example]
+
+<Tabs items={["செல்லுபடியாகும் சான்றிதழுடன்", "சுய-கையொப்பமிட்ட சான்றிதழுடன்", "சான்றிதழ் சரிபார்ப்பைப் புறக்கணி"]}>
+<Tab value="செல்லுபடியாகும் சான்றிதழுடன்">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="சுய-கையொப்பமிட்ட சான்றிதழுடன்">
+
+<Callout type="info" title="குறிப்பு">
+
+உள்ளமைவு மற்றும் சான்றிதழை ஒரே கோப்பில் இணைக்க `sing-box merge` கட்டளையைப் பயன்படுத்தவும்.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="சான்றிதழ் சரிபார்ப்பைப் புறக்கணி">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

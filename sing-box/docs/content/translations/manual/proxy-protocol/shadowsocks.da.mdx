@@ -1,0 +1,118 @@
+---
+title: Shadowsocks
+---
+
+Shadowsocks er den mest velkendte kinesiskudviklede proxyprotokol.
+Den findes i flere versioner, men kun AEAD 2022-krypteringsmetoder
+over TCP med multipleksing anbefales.
+
+| Krypteringsmetoder | Specifikation | Kryptografisk solid | Modstår passiv detektion | Modstår aktive prober |
+|----------------|------------------------------------------------------------|-------------------------|---------------------------|-----------------------|
+| Strømkryptering | [shadowsocks.org](https://shadowsocks.org/doc/stream.html) | ⚠️ | ⚠️ | ⚠️ |
+| AEAD | [shadowsocks.org](https://shadowsocks.org/doc/aead.html) | ✅ | ⚠️ | ⚠️ |
+| AEAD 2022 | [shadowsocks.org](https://shadowsocks.org/doc/sip022.html) | ✅ | ✅ | ❓ |
+
+(Vi anbefaler kraftigt at bruge multipleksing til at sende UDP-trafik over TCP, fordi
+alternativet er sårbart over for passiv detektion.)
+
+## Adgangskodegenerator [#password-generator]
+
+<PasswordGenerator dual={true} />
+
+## Servereksempel [#server-example]
+
+<Tabs items={["Enkeltbruger", "Flerbruger"]}>
+<Tab value="Enkeltbruger">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Flerbruger">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>",
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<user_password>"
+        }
+      ],
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Klienteksempel [#client-example]
+
+<Tabs items={["Enkeltbruger", "Flerbruger"]}>
+<Tab value="Enkeltbruger">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Flerbruger">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>:<user_password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

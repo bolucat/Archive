@@ -1,0 +1,118 @@
+---
+title: Shadowsocks
+---
+
+Shadowsocks हा चीनमध्ये बनवलेला सर्वात प्रसिद्ध प्रॉक्सी प्रोटोकॉल आहे.
+तो अनेक आवृत्त्यांमध्ये अस्तित्वात आहे, परंतु फक्त मल्टीप्लेक्सिंगसह TCP वर
+AEAD 2022 सायफर वापरण्याची शिफारस केली जाते.
+
+| सायफर        | तपशील                                              | क्रिप्टोग्राफिकदृष्ट्या सुरक्षित | निष्क्रिय ओळखीचा प्रतिकार | सक्रिय तपासणीचा प्रतिकार |
+|----------------|------------------------------------------------------------|-------------------------|---------------------------|-----------------------|
+| स्ट्रीम सायफर | [shadowsocks.org](https://shadowsocks.org/doc/stream.html) | ⚠️        | ⚠️          | ⚠️      |
+| AEAD           | [shadowsocks.org](https://shadowsocks.org/doc/aead.html)   | ✅        | ⚠️          | ⚠️      |
+| AEAD 2022      | [shadowsocks.org](https://shadowsocks.org/doc/sip022.html) | ✅        | ✅          | ❓       |
+
+(TCP वर UDP ट्रॅफिक पाठवण्यासाठी मल्टीप्लेक्सिंग वापरण्याची आम्ही जोरदार शिफारस करतो, कारण
+तसे न केल्यास ते निष्क्रिय ओळखीसाठी असुरक्षित ठरते.)
+
+## पासवर्ड जनरेटर [#password-generator]
+
+<PasswordGenerator dual={true} />
+
+## सर्व्हर उदाहरण [#server-example]
+
+<Tabs items={["सिंगल-यूजर", "मल्टी-यूजर"]}>
+<Tab value="सिंगल-यूजर">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="मल्टी-यूजर">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>",
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<user_password>"
+        }
+      ],
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## क्लायंट उदाहरण [#client-example]
+
+<Tabs items={["सिंगल-यूजर", "मल्टी-यूजर"]}>
+<Tab value="सिंगल-यूजर">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="मल्टी-यूजर">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>:<user_password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

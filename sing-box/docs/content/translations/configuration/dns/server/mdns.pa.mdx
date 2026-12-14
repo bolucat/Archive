@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="sing-box 1.14.0 ਤੋਂ" />
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // ਡਾਇਲ ਫ਼ੀਲਡ
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+`*.local.` ਅਤੇ IPv4/IPv6 ਲਿੰਕ-ਲੋਕਲ ਰਿਵਰਸ ਜ਼ੋਨਾਂ ਨੂੰ [ਲੋਕਲ](/configuration/dns/server/local/) ਸਰਵਰ ਵੱਲੋਂ ਵੀ ਹੱਲ ਕੀਤਾ ਜਾਂਦਾ ਹੈ।
+
+</Callout>
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### interface
+
+ਉਹਨਾਂ ਨੈੱਟਵਰਕ ਇੰਟਰਫ਼ੇਸ ਨਾਮਾਂ ਦੀ ਸੂਚੀ ਜਿਨ੍ਹਾਂ 'ਤੇ mDNS ਪੁੱਛਗਿੱਛਾਂ ਭੇਜਣੀਆਂ ਹਨ।
+
+ਜਦੋਂ ਖਾਲੀ ਹੋਵੇ, ਤਾਂ ਉਹ ਸਾਰੇ ਇੰਟਰਫ਼ੇਸ ਵਰਤੇ ਜਾਂਦੇ ਹਨ ਜੋ ਚਾਲੂ, ਮਲਟੀਕਾਸਟ-ਸਮਰੱਥ ਅਤੇ ਗ਼ੈਰ-ਲੂਪਬੈਕ ਹਨ।
+
+### ਡਾਇਲ ਫ਼ੀਲਡ [#dial-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [ਡਾਇਲ ਫ਼ੀਲਡ](/configuration/shared/dial/) ਦੇਖੋ।

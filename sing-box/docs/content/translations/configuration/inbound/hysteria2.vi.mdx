@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="Thay đổi trong sing-box 1.14.0">
+
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.11.0">
+
+- ⚠️ [masquerade](#masquerade)
+- ⚠️ [ignore_client_bandwidth](#ignore_client_bandwidth)
+
+</Callout>
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-in",
+  
+  ... // Trường Listen
+
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "users": [
+    {
+      "name": "tobyxdd",
+      "password": "goofy_ahh_password"
+    }
+  ],
+  "ignore_client_bandwidth": false,
+  "tls": {},
+
+  ... // Trường QUIC
+
+  "masquerade": "", // hoặc {}
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "stun_domain_resolver": "", // hoặc {}
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  }
+}
+```
+
+<Callout type="warn" title="Khác biệt so với Hysteria2 chính thức">
+
+Chương trình chính thức hỗ trợ phương thức xác thực gọi là **userpass**,
+về bản chất sử dụng tổ hợp `<username>:<password>` làm mật khẩu thực tế,
+trong khi sing-box không cung cấp bí danh này.
+Để dùng sing-box với chương trình chính thức, bạn cần điền tổ hợp đó làm mật khẩu thực tế.
+
+</Callout>
+
+### Trường Listen [#listen-fields]
+
+Xem [Trường Listen](/configuration/shared/listen/) để biết chi tiết.
+
+### Các trường [#fields]
+
+#### up_mbps, down_mbps
+
+Băng thông tối đa, tính bằng Mbps.
+
+Không giới hạn nếu để trống.
+
+Xung đột với `ignore_client_bandwidth`.
+
+#### obfs.type
+
+Loại bộ làm nhiễu lưu lượng QUIC, một trong `salamander` `gecko`.
+
+Tắt nếu để trống.
+
+#### obfs.password
+
+Mật khẩu bộ làm nhiễu lưu lượng QUIC.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Kích thước gói tin tối thiểu trên đường truyền tính bằng byte. Chỉ dành cho Gecko.
+
+Mặc định sử dụng `512`.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Kích thước gói tin tối đa trên đường truyền tính bằng byte. Chỉ dành cho Gecko.
+
+Mặc định sử dụng `1200`.
+
+#### users
+
+Người dùng Hysteria2.
+
+#### users.password
+
+Mật khẩu xác thực.
+
+#### ignore_client_bandwidth
+
+*Khi không đặt `up_mbps` và `down_mbps`*:
+
+Yêu cầu ứng dụng khách dùng BBR CC thay vì Hysteria CC.
+
+*Khi có đặt `up_mbps` và `down_mbps`*:
+
+Từ chối ứng dụng khách dùng BBR CC.
+
+#### tls
+
+**Bắt buộc**
+
+Cấu hình TLS, xem [TLS](/configuration/shared/tls/#inbound).
+
+### Trường QUIC [#quic-fields]
+
+Xem [Trường QUIC](/configuration/shared/quic/) để biết chi tiết.
+
+#### masquerade
+
+Hành vi máy chủ HTTP3 (cấu hình chuỗi URL) khi xác thực thất bại.
+
+| Lược đồ      | Ví dụ                   | Mô tả               |
+|--------------|-------------------------|---------------------|
+| `file`       | `file:///var/www`       | Làm máy chủ tệp     |
+| `http/https` | `http://127.0.0.1:8080` | Làm reverse proxy   |
+
+Xung đột với `masquerade.type`.
+
+Trang 404 sẽ được trả về nếu không cấu hình masquerade.
+
+#### masquerade.type
+
+Hành vi máy chủ HTTP3 (cấu hình đối tượng) khi xác thực thất bại.
+
+| Loại     | Mô tả                          | Các trường                          |
+|----------|--------------------------------|-------------------------------------|
+| `file`   | Làm máy chủ tệp                | `directory`                         |
+| `proxy`  | Làm reverse proxy              | `url`, `rewrite_host`               |
+| `string` | Trả về một phản hồi cố định    | `status_code`, `headers`, `content` |
+
+Xung đột với `masquerade`.
+
+Trang 404 sẽ được trả về nếu không cấu hình masquerade.
+
+#### masquerade.directory
+
+Thư mục gốc của máy chủ tệp.
+
+#### masquerade.url
+
+URL đích của reverse proxy.
+
+#### masquerade.rewrite_host
+
+Ghi lại tiêu đề `Host` thành URL đích.
+
+#### masquerade.status_code
+
+Mã trạng thái của phản hồi cố định.
+
+#### masquerade.headers
+
+Các tiêu đề của phản hồi cố định.
+
+#### masquerade.content
+
+Nội dung của phản hồi cố định.
+
+#### bbr_profile
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Hồ sơ thuật toán kiểm soát tắc nghẽn BBR, một trong `conservative` `standard` `aggressive`.
+
+Mặc định sử dụng `standard`.
+
+#### brutal_debug
+
+Bật ghi nhật ký thông tin gỡ lỗi cho Hysteria Brutal CC.
+
+#### realm
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Đăng ký inbound này với dịch vụ điểm hẹn Hysteria Realm để bật vượt NAT.
+
+Xem [Hysteria Realm](/configuration/service/hysteria-realm/) cho dịch vụ điểm hẹn.
+
+#### realm.server_url
+
+**Bắt buộc**
+
+URL dịch vụ điểm hẹn Realm.
+
+#### realm.token
+
+Bearer token cho realm. Phải khớp với một trong các `users[].token` được cấu hình trên realm.
+
+#### realm.realm_id
+
+**Bắt buộc**
+
+Mã định danh khe trên realm.
+
+1–64 ký tự, phải khớp `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`.
+
+Outbound phải sử dụng cùng `realm_id` để tìm máy chủ này.
+
+#### realm.stun_servers
+
+**Bắt buộc**
+
+Danh sách máy chủ STUN (`host` hoặc `host:port`) dùng để phát hiện địa chỉ công khai.
+
+#### realm.stun_domain_resolver
+
+Đặt trình phân giải tên miền dùng để phân giải tên miền máy chủ STUN.
+
+Tùy chọn này sử dụng cùng định dạng với [hành động quy tắc DNS route](/configuration/dns/rule_action/#route) nhưng không có trường `action`.
+
+Đặt trực tiếp tùy chọn này thành một chuỗi tương đương với việc đặt `server` của tùy chọn này.
+
+Nếu để trống, trình phân giải tên miền mặc định sẽ được sử dụng.
+
+#### realm.ip_version
+
+Giới hạn các kết nối realm (STUN, đục lỗ NAT và đường dẫn QUIC kết quả) vào một phiên bản IP duy nhất.
+
+`4` hoặc `6`. Cả hai được dùng nếu để trống.
+
+Địa chỉ `listen` phải tương thích với phiên bản đã chọn.
+
+#### realm.port_mapping
+
+Duy trì ánh xạ cổng UDP trên cổng cục bộ thông qua UPnP hoặc NAT-PMP.
+
+Cải thiện độ tin cậy khi đục lỗ NAT phía sau các cổng mạng có hỗ trợ.
+
+Yêu cầu IPv4: xung đột với `"ip_version": 6`.
+
+#### realm.port_mapping.enabled
+
+Bật ánh xạ cổng.
+
+#### realm.port_mapping.timeout
+
+Thời gian chờ cho các thao tác phát hiện cổng mạng và ánh xạ.
+
+Mặc định sử dụng `10s`.
+
+#### realm.port_mapping.lifetime
+
+Thời hạn thuê của ánh xạ.
+
+Mặc định sử dụng `10m`.
+
+#### realm.http_client
+
+Ứng dụng khách HTTP dùng để giao tiếp với realm.
+
+Xem [Ứng dụng khách HTTP](/configuration/shared/http-client/) để biết chi tiết.

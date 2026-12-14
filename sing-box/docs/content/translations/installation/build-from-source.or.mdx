@@ -1,0 +1,130 @@
+---
+title: ସୋର୍ସରୁ ବିଲ୍ଡ କରନ୍ତୁ
+---
+
+## ଆବଶ୍ୟକତା
+
+### sing-box 1.15
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9
+
+* Go 1.18.5 - 1.22.x
+* `with_quic` କିମ୍ବା `with_utls` ଟ୍ୟାଗ୍ ସକ୍ଷମ ଥିଲେ Go 1.20.0 - 1.22.x
+
+## ସରଳ ବିଲ୍ଡ
+
+```bash
+make
+```
+
+କିମ୍ବା ବାଇନାରୀ ବିଲ୍ଡ କରି `$GOBIN` ରେ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ:
+
+```bash
+make install
+```
+
+## କଷ୍ଟମ୍ ବିଲ୍ଡ
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+କିମ୍ବା
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## ବିଲ୍ଡ ଟ୍ୟାଗ୍
+
+| ବିଲ୍ଡ ଟ୍ୟାଗ୍                          | ଡିଫଲ୍ଟ ଭାବରେ ସକ୍ଷମ   | ବିବରଣୀ                                                                                                                                                                                                                                                                                                                    |
+|------------------------------------|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `with_quic`                        | ✅     | QUIC ସମର୍ଥନ ସହ ବିଲ୍ଡ କରନ୍ତୁ, [QUIC ଏବଂ HTTP3 DNS ପରିବହନ](/configuration/dns/server/), [Naive ଇନବାଉଣ୍ଡ](/configuration/inbound/naive/), [Hysteria ଇନବାଉଣ୍ଡ](/configuration/inbound/hysteria/), [Hysteria ଆଉଟବାଉଣ୍ଡ](/configuration/outbound/hysteria/) ଏବଂ [V2Ray ପରିବହନ#QUIC](/configuration/shared/v2ray-transport/#quic) ଦେଖନ୍ତୁ। |
+| `with_grpc`                        | ❌    | ମାନକ gRPC ସମର୍ଥନ ସହ ବିଲ୍ଡ କରନ୍ତୁ, [V2Ray ପରିବହନ#gRPC](/configuration/shared/v2ray-transport/#grpc) ଦେଖନ୍ତୁ।                                                                                                                                                                                                                      |
+| `with_dhcp`                        | ✅     | DHCP ସମର୍ଥନ ସହ ବିଲ୍ଡ କରନ୍ତୁ, [DHCP DNS ପରିବହନ](/configuration/dns/server/) ଦେଖନ୍ତୁ।                                                                                                                                                                                                                                                 |
+| `with_wireguard`                   | ✅     | WireGuard ସମର୍ଥନ ସହ ବିଲ୍ଡ କରନ୍ତୁ, [WireGuard ଆଉଟବାଉଣ୍ଡ](/configuration/outbound/wireguard/) ଦେଖନ୍ତୁ।                                                                                                                                                                                                                                    |
+| `with_ikev2`                       | ✅     | IKEv2 ସମର୍ଥନ ସହ ବିଲ୍ଡ କରନ୍ତୁ, [IKEv2 କ୍ଲାଏଣ୍ଟ ଏଣ୍ଡପଏଣ୍ଟ](/configuration/endpoint/ikev2-client/), [IKEv2 ସର୍ଭର ଏଣ୍ଡପଏଣ୍ଟ](/configuration/endpoint/ikev2-server/) ଏବଂ [IKEv2 DNS ସର୍ଭର](/configuration/dns/server/ikev2/) ଦେଖନ୍ତୁ।                                                                                                         |
+| `with_utls`                        | ✅     | TLS ଆଉଟବାଉଣ୍ଡ ପାଇଁ [uTLS](https://github.com/refraction-networking/utls) ସମର୍ଥନ ସହ ବିଲ୍ଡ କରନ୍ତୁ, [TLS](/configuration/shared/tls/#utls) ଦେଖନ୍ତୁ।                                                                                                                                                                                          |
+| `with_acme`                        | ✅     | ACME TLS ସାର୍ଟିଫିକେଟ୍ ଜାରିକାରୀ ସମର୍ଥନ ସହ ବିଲ୍ଡ କରନ୍ତୁ, [TLS](/configuration/shared/tls/) ଦେଖନ୍ତୁ।                                                                                                                                                                                                                                         |
+| `with_clash_api`                   | ✅     | Clash API ସମର୍ଥନ ସହ ବିଲ୍ଡ କରନ୍ତୁ, [Clash API](/configuration/experimental/clash-api/) ଦେଖନ୍ତୁ।                                                                                                                                                                                                                                         |
+| `with_v2ray_api`                   | ❌    | V2Ray API ସମର୍ଥନ ସହ ବିଲ୍ଡ କରନ୍ତୁ, [V2Ray API](/configuration/experimental/v2ray-api/) ଦେଖନ୍ତୁ।                                                                                                                                                                                                                                         |
+| `with_gvisor`                      | ❌     | gVisor ସମର୍ଥନ ସହ ବିଲ୍ଡ କରନ୍ତୁ, ଅପ୍ରଚଳିତ `gvisor` / `mixed` [Tun ଷ୍ଟାକ୍](/configuration/inbound/tun/#stack) ପାଇଁ ଆବଶ୍ୟକ।                                                                                                                                                                   |
+| `with_embedded_tor` (CGO ଆବଶ୍ୟକ) | ❌    | ଏମ୍ବେଡେଡ୍ Tor ସମର୍ଥନ ସହ ବିଲ୍ଡ କରନ୍ତୁ, [Tor ଆଉଟବାଉଣ୍ଡ](/configuration/outbound/tor/) ଦେଖନ୍ତୁ।                                                                                                                                                                                                                                             |
+| `with_tailscale`                   | ✅     | Tailscale ସମର୍ଥନ ସହ ବିଲ୍ଡ କରନ୍ତୁ, [Tailscale ଏଣ୍ଡପଏଣ୍ଟ](/configuration/endpoint/tailscale/) ଦେଖନ୍ତୁ।                                                                                                                                                                                                                                     |
+| `with_naive_outbound`              | ✅     | NaiveProxy ଆଉଟବାଉଣ୍ଡ ସମର୍ଥନ ସହ ବିଲ୍ଡ କରନ୍ତୁ, [NaiveProxy ଆଉଟବାଉଣ୍ଡ](/configuration/outbound/naive/) ଦେଖନ୍ତୁ।                                                                                                                                                                                                                             |
+| `with_cloudflared`                 | ✅     | Cloudflare Tunnel ଇନବାଉଣ୍ଡ ସମର୍ଥନ ସହ ବିଲ୍ଡ କରନ୍ତୁ, [Cloudflared ଇନବାଉଣ୍ଡ](/configuration/inbound/cloudflared/) ଦେଖନ୍ତୁ।                                                                                                                                                                                                                  |
+| `badlinkname`                      | ✅     | ଆଭ୍ୟନ୍ତରୀଣ ମାନକ ଲାଇବ୍ରେରୀ ଫଙ୍କସନ୍‌ଗୁଡ଼ିକରେ `go:linkname` ଆକ୍ସେସ୍ ସକ୍ଷମ କରନ୍ତୁ।                                                                                                                                                                                                                                                            |
+| `tfogo_checklinkname0`             | ✅     | ସୂଚାଏ ଯେ ବିଲ୍ଡ `-checklinkname=0` ଲିଙ୍କର୍ ଫ୍ଲାଗ୍ ବ୍ୟବହାର କରେ। `badlinkname` ସହିତ ମିଶି ଆବଶ୍ୟକ।                                                                                                                                                                                                                            |
+
+ଆପଣ ପ୍ରକୃତରେ କ'ଣ ଯୋଗ କରୁଛନ୍ତି ତାହା ନଜାଣି ଡିଫଲ୍ଟ ବିଲ୍ଡ ଟ୍ୟାଗ୍ ତାଲିକା ପରିବର୍ତ୍ତନ କରିବାକୁ ସୁପାରିଶ କରାଯାଏ ନାହିଁ।
+
+## ଲିଙ୍କର୍ ଫ୍ଲାଗ୍
+
+ଆନୁଷ୍ଠାନିକ ବିଲ୍ଡ ପାଇଁ ଆବଶ୍ୟକ ଲିଙ୍କର୍ ଫ୍ଲାଗ୍‌ଗୁଡ଼ିକ `release/LDFLAGS` ରେ ରକ୍ଷଣାବେକ୍ଷଣ କରାଯାଏ। ଡାଉନଷ୍ଟ୍ରିମ୍ ବିଲ୍ଡଗୁଡ଼ିକ ସେହି ଫାଇଲ୍‌କୁ ଅପରିବର୍ତ୍ତିତ ଭାବରେ ବ୍ୟବହାର କରିବା ଉଚିତ।
+
+| ଫ୍ଲାଗ୍                                                        | ବିବରଣୀ                                                                                                                                                                                                             |
+|-------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `-checklinkname=0`                                          | `badlinkname` ବିଲ୍ଡ ଟ୍ୟାଗ୍ ସହିତ ମିଶି ଆବଶ୍ୟକ।                                                                                                                                                                     |
+
+## ଡାଉନଷ୍ଟ୍ରିମ୍ ପ୍ୟାକେଜର୍‌ମାନଙ୍କ ପାଇଁ
+
+ଡାଉନଷ୍ଟ୍ରିମ୍ ପ୍ୟାକେଜର୍‌ମାନେ ସିଧାସଳଖ ସନ୍ଦର୍ଭ କରିବା ପାଇଁ ଡିଫଲ୍ଟ ବିଲ୍ଡ ଟ୍ୟାଗ୍ ତାଲିକା ଏବଂ ଲିଙ୍କର୍ ଫ୍ଲାଗ୍‌ଗୁଡ଼ିକ ରିପୋଜିଟୋରୀରେ ଫାଇଲ୍ ଭାବରେ ଉପଲବ୍ଧ:
+
+| ଫାଇଲ୍ | ବିବରଣୀ |
+|------|-------------|
+| `release/DEFAULT_BUILD_TAGS` | Linux (ସାଧାରଣ ଆର୍କିଟେକ୍ଚର୍), Darwin ଏବଂ Android ପାଇଁ ଡିଫଲ୍ଟ। |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | Windows ପାଇଁ ଡିଫଲ୍ଟ (`with_purego` ଅନ୍ତର୍ଭୁକ୍ତ)। |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | ଅନ୍ୟ ପ୍ଲାଟଫର୍ମଗୁଡ଼ିକ ପାଇଁ ଡିଫଲ୍ଟ (`with_naive_outbound` ବିନା)। |
+| `release/LDFLAGS` | ଆବଶ୍ୟକ ଲିଙ୍କର୍ ଫ୍ଲାଗ୍ (ଉପରେ ଦେଖନ୍ତୁ)। |
+
+## with_naive_outbound
+
+NaiveProxy ଆଉଟବାଉଣ୍ଡ ପାଇଁ ଆପଣଙ୍କ ଲକ୍ଷ୍ୟ ପ୍ଲାଟଫର୍ମ ଉପରେ ନିର୍ଭର କରି ବିଶେଷ ବିଲ୍ଡ କନଫିଗରେସନ୍ ଆବଶ୍ୟକ।
+
+### ସମର୍ଥିତ ପ୍ଲାଟଫର୍ମ
+
+| ପ୍ଲାଟଫର୍ମ        | ଆର୍କିଟେକ୍ଚର୍                                          | ମୋଡ୍   | ଆବଶ୍ୟକତା                                                    |
+|-----------------|--------------------------------------------------------|--------|-----------------------------------------------------------------|
+| Linux           | amd64, arm64                                           | purego | କିଛି ନାହିଁ (ଆନୁଷ୍ଠାନିକ ରିଲିଜ୍‌ରେ ଲାଇବ୍ରେରୀ ଅନ୍ତର୍ଭୁକ୍ତ)                    |
+| Linux           | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO    | Chromium ଟୁଲଚେନ୍, ରନଟାଇମ୍‌ରେ glibc >= 2.31 (loong64: >= 2.36) |
+| Linux (musl)    | 386, amd64, arm, arm64, mipsle, riscv64, loong64       | CGO    | Chromium ଟୁଲଚେନ୍                                              |
+| Windows         | amd64, arm64                                           | purego | କିଛି ନାହିଁ (ଆନୁଷ୍ଠାନିକ ରିଲିଜ୍‌ରେ ଲାଇବ୍ରେରୀ ଅନ୍ତର୍ଭୁକ୍ତ)                    |
+| Apple ପ୍ଲାଟଫର୍ମ | *                                                      | CGO    | Xcode                                                           |
+| Android         | *                                                      | CGO    | Android NDK                                                     |
+
+### Windows
+
+`with_purego` ଟ୍ୟାଗ୍ ବ୍ୟବହାର କରନ୍ତୁ।
+
+ଆନୁଷ୍ଠାନିକ ରିଲିଜ୍ ପାଇଁ, ଆର୍କାଇଭ୍‌ରେ `libcronet.dll` ଅନ୍ତର୍ଭୁକ୍ତ ଥାଏ। ନିଜେ ବିଲ୍ଡ କରିଥିବା ବାଇନାରୀ ପାଇଁ, [cronet-go ରିଲିଜ୍ ପୃଷ୍ଠା](https://github.com/sagernet/cronet-go/releases) ରୁ ଡାଉନଲୋଡ୍ କରନ୍ତୁ ଏବଂ `sing-box.exe` ସହିତ ସମାନ ଡିରେକ୍ଟୋରୀରେ କିମ୍ବା `PATH` ରେ ତାଲିକାଭୁକ୍ତ ଏକ ଡିରେକ୍ଟୋରୀରେ ରଖନ୍ତୁ।
+
+### Linux (purego, କେବଳ amd64/arm64)
+
+`with_purego` ଟ୍ୟାଗ୍ ବ୍ୟବହାର କରନ୍ତୁ।
+
+ଆନୁଷ୍ଠାନିକ ରିଲିଜ୍ ପାଇଁ, ଆର୍କାଇଭ୍‌ରେ `libcronet.so` ଅନ୍ତର୍ଭୁକ୍ତ ଥାଏ। ନିଜେ ବିଲ୍ଡ କରିଥିବା ବାଇନାରୀ ପାଇଁ, [cronet-go ରିଲିଜ୍ ପୃଷ୍ଠା](https://github.com/sagernet/cronet-go/releases) ରୁ ଡାଉନଲୋଡ୍ କରନ୍ତୁ ଏବଂ sing-box ବାଇନାରୀ ସହିତ ସମାନ ଡିରେକ୍ଟୋରୀରେ କିମ୍ବା ସିଷ୍ଟମ୍ ଲାଇବ୍ରେରୀ ପାଥ୍‌ରେ ରଖନ୍ତୁ।
+
+### Linux (CGO)
+
+[cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions) ଦେଖନ୍ତୁ।
+
+- **glibc ବିଲ୍ଡ**: ରନଟାଇମ୍‌ରେ glibc >= 2.31 ଆବଶ୍ୟକ
+- **musl ବିଲ୍ଡ**: `with_musl` ଟ୍ୟାଗ୍ ବ୍ୟବହାର କରନ୍ତୁ, ଷ୍ଟାଟିକାଲି ଲିଙ୍କ୍ ହୋଇଥିବା, କୌଣସି ରନଟାଇମ୍ ଆବଶ୍ୟକତା ନାହିଁ
+
+### Apple ପ୍ଲାଟଫର୍ମ / Android
+
+[cronet-go](https://github.com/sagernet/cronet-go) ଦେଖନ୍ତୁ।

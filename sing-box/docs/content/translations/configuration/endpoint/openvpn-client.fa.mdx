@@ -1,0 +1,706 @@
+---
+title: کلاینت OpenVPN
+---
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+<Callout type="info" title="تغییرات در sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+## ساختار [#structure]
+
+```json
+{
+  "type": "openvpn-client",
+  "tag": "ovpn-client",
+
+  "mode": "tls",
+  "server": "127.0.0.1",
+  "server_port": 1194,
+  "servers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1194,
+      "network": "udp"
+    }
+  ],
+  "remote_random": false,
+  "network": "udp",
+  "address": [],
+  "peer_address": "",
+  "peer_address_ipv6": "",
+  "topology": "",
+  "username": "",
+  "password": "",
+  "auth_retry": "none",
+  "static_challenge": "",
+  "static_challenge_echo": false,
+  "static_key": [],
+  "static_key_path": "",
+  "key_direction": "",
+  "tls": {
+    "server_name": "",
+    "server_name_type": "name",
+    "certificate": [],
+    "certificate_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": "",
+    "peer_fingerprint": [],
+    "crl_path": "",
+    "remote_certificate_ku": [],
+    "remote_certificate_eku": "",
+    "remote_certificate_tls": "",
+    "certificate_profile": "",
+    "ns_certificate_type": "",
+    "version_min": "1.2",
+    "version_max": "",
+    "cipher": "",
+    "groups": "",
+    "control_wrap": {
+      "type": "",
+      "key": [],
+      "key_path": "",
+      "direction": ""
+    }
+  },
+  "cipher": "",
+  "data_ciphers": [],
+  "data_ciphers_fallback": "",
+  "auth": "",
+  "mss_fix": 0,
+  "mss_fix_disabled": false,
+  "mss_fix_mode": "",
+  "fragment": 0,
+  "replay_window": 0,
+  "replay_window_time": "",
+  "compression": "",
+  "compression_lzo": "",
+  "allow_compression": "no",
+  "route_no_pull": false,
+  "pull_filters": [
+    {
+      "action": "ignore",
+      "text": "route "
+    }
+  ],
+  "routes": [],
+  "route_gateway": "",
+  "route_metric": 0,
+  "redirect_gateway": false,
+  "redirect_gateway_flags": [],
+  "redirect_private": false,
+  "block_ipv6": false,
+  "ping_interval": "",
+  "ping_restart": "",
+  "ping_restart_disabled": false,
+  "renegotiate_interval": "",
+  "renegotiate_disabled": false,
+  "renegotiate_bytes": 0,
+  "renegotiate_packets": 0,
+  "tls_timeout": "",
+  "handshake_window": "",
+  "explicit_exit_notify": 0,
+  "system": false,
+  "name": "",
+  "mtu": 1500,
+  "on_demand": false,
+
+  ... // فیلدهای UDP NAT
+
+  ... // فیلدهای Dial
+}
+```
+
+<Callout type="info">
+
+وقتی محتوا فقط یک آیتم است، می‌توانید نشانهٔ آرایهٔ JSON یعنی [] را حذف کنید.
+
+</Callout>
+
+## فیلدها [#fields]
+
+### mode
+
+حالت نشست OpenVPN؛ یکی از `tls` یا `static_key`.
+
+به‌طور پیش‌فرض از `tls` استفاده می‌شود.
+
+`static_key` یک حالت منسوخ‌شده در OpenVPN بدون کانال کنترل TLS و بدون محرمانگی پیشرو است.
+
+### server
+
+آدرس سرور OpenVPN.
+
+یا `server` یا `servers` الزامی است.
+
+با `servers` تداخل دارد.
+
+### server_port
+
+پورت سرور OpenVPN.
+
+هنگام تنظیم بودن `server` الزامی است.
+
+### servers
+
+فهرست سرورهای OpenVPN.
+
+کلاینت سرورها را به ترتیب امتحان می‌کند و در صورت شکست اتصال به سرور بعدی می‌رود.
+
+یا `server` یا `servers` الزامی است.
+
+با `server` تداخل دارد.
+
+### servers.server
+
+**الزامی**
+
+آدرس سرور OpenVPN.
+
+### servers.server_port
+
+**الزامی**
+
+پورت سرور OpenVPN.
+
+### servers.network
+
+شبکهٔ انتقال OpenVPN برای این سرور؛ یکی از `udp` یا `tcp`.
+
+به‌طور پیش‌فرض از `network` سطح بالا استفاده می‌شود.
+
+### remote_random
+
+تصادفی‌سازی ترتیب `servers` پیش از برقراری اتصال.
+
+به‌طور پیش‌فرض غیرفعال است.
+
+### network
+
+شبکهٔ انتقال پیش‌فرض OpenVPN؛ یکی از `udp` یا `tcp`.
+
+به‌طور پیش‌فرض از `udp` استفاده می‌شود.
+
+این مقدار برای `server` و برای ورودی‌های `servers` که `network` اختصاصی خود را ندارند اعمال می‌شود.
+
+### address
+
+پیشوندهای محلی IPv4 و IPv6 تونل.
+
+در حالت `static_key` حداقل یک نشانی الزامی است. در حالت TLS این نشانی‌ها اختیاری هستند و می‌توانند با نشانی‌های دریافتی از سرور جایگزین شوند.
+
+### peer_address
+
+نشانی همتای IPv4 تونل و دروازهٔ VPN.
+
+هنگام پیکربندی یک `address` از نوع IPv4 در حالت `static_key` الزامی است.
+
+### peer_address_ipv6
+
+نشانی همتای IPv6 تونل و دروازهٔ VPN.
+
+هنگام پیکربندی یک `address` از نوع IPv6 در حالت `static_key` الزامی است.
+
+### topology
+
+توپولوژی تونل؛ یکی از `net30`، `p2p` یا `subnet`.
+
+در صورت خالی بودن در حالت TLS، از توپولوژی دریافتی از سرور استفاده می‌شود.
+
+### username
+
+نام کاربری برای احراز هویت نام کاربری/گذرواژهٔ OpenVPN.
+
+فقط در حالت TLS در دسترس است.
+
+### password
+
+گذرواژه برای احراز هویت نام کاربری/گذرواژهٔ OpenVPN.
+
+### auth_retry
+
+رفتار پس از شکست احراز هویت نام کاربری/گذرواژه؛ یکی از `none`، `nointeract` یا `interact`.
+
+به‌طور پیش‌فرض از `none` استفاده می‌شود و شکست دائمی احراز هویت را پایانی تلقی می‌کند.
+
+`nointeract` و `interact` امکان تلاش مجدد برای احراز هویت را فراهم می‌کنند.
+
+### static_challenge
+
+متن چالش ایستا که هنگام درخواست پاسخ احراز هویت نمایش داده می‌شود.
+
+### static_challenge_echo
+
+نمایش پاسخ چالش ایستا به‌صورت متن ساده.
+
+### static_key
+
+محتوای کلید ایستای OpenVPN.
+
+در حالت `static_key` الزامی است.
+
+با `static_key_path` تداخل دارد.
+
+### static_key_path
+
+مسیر کلید ایستای OpenVPN.
+
+در حالت `static_key` هنگامی که `static_key` تنظیم نشده باشد الزامی است.
+
+با `static_key` تداخل دارد.
+
+### key_direction
+
+جهت کلید ایستا؛ یکی از `server` یا `client`.
+
+در صورت خالی بودن، کلید به‌صورت دوطرفه استفاده می‌شود. فقط در حالت `static_key` در دسترس است.
+
+### tls
+
+در حالت TLS الزامی است.
+
+پیکربندی TLS کانال کنترل OpenVPN.
+
+### tls.server_name
+
+نام مورد انتظار گواهی سرور.
+
+در صورت خالی بودن، راستی‌آزمایی نام گواهی غیرفعال است.
+
+### tls.server_name_type
+
+فیلد گواهی که با `tls.server_name` تطبیق داده می‌شود؛ یکی از `subject`، `name` یا `name-prefix`.
+
+هنگام تنظیم بودن `tls.server_name` به‌طور پیش‌فرض از `name` استفاده می‌شود.
+
+`subject` با کل subject گواهی، `name` دقیقاً با نام مشترک (common name) و `name-prefix` با پیشوند نام مشترک تطبیق داده می‌شود.
+
+### tls.certificate
+
+محتوای گواهی CA مورد اعتماد.
+
+یکی از `tls.certificate`، `tls.certificate_path` یا `tls.peer_fingerprint` الزامی است.
+
+با `tls.certificate_path` تداخل دارد.
+
+### tls.certificate_path
+
+مسیر گواهی CA مورد اعتماد.
+
+یکی از `tls.certificate`، `tls.certificate_path` یا `tls.peer_fingerprint` الزامی است.
+
+با `tls.certificate` تداخل دارد.
+
+### tls.client_certificate
+
+محتوای گواهی کلاینت.
+
+با `tls.client_certificate_path` تداخل دارد.
+
+### tls.client_certificate_path
+
+مسیر گواهی کلاینت.
+
+با `tls.client_certificate` تداخل دارد.
+
+### tls.client_key
+
+محتوای کلید خصوصی کلاینت.
+
+با `tls.client_key_path` تداخل دارد.
+
+### tls.client_key_path
+
+مسیر کلید خصوصی کلاینت.
+
+با `tls.client_key` تداخل دارد.
+
+گواهی کلاینت و کلید آن باید هر دو تنظیم شده باشند یا هر دو خالی باشند.
+
+### tls.peer_fingerprint
+
+اثرانگشت‌های SHA-256 مجاز برای گواهی برگ (leaf) سرور.
+
+هر اثرانگشت باید ۶۴ نویسهٔ شانزده‌شانزدهی با حروف کوچک و بدون جداکننده باشد.
+
+### tls.crl_path
+
+مسیر فهرست لغو گواهی (CRL) با قالب PEM یا DER که برای رد گواهی‌های لغوشدهٔ سرور استفاده می‌شود.
+
+به‌طور پیش‌فرض غیرفعال است.
+
+### tls.remote_certificate_ku
+
+ماسک‌های الزامی کاربرد کلید (key usage) گواهی سرور، نوشته‌شده به‌صورت مقادیر شانزده‌شانزدهی در قالب `remote-cert-ku` مربوط به OpenVPN.
+
+گواهی باید تمام بیت‌های دست‌کم یکی از ماسک‌های پیکربندی‌شده را دارا باشد.
+
+به‌طور پیش‌فرض غیرفعال است.
+
+### tls.remote_certificate_eku
+
+کاربرد گستردهٔ کلید (extended key usage) الزامی گواهی سرور.
+
+نام‌های OpenSSL، شناسه‌های شیء (OID) و نام‌های مستعار `server` و `client` پذیرفته می‌شوند.
+
+در صورت تنظیم، این فیلد جایگزین بررسی پیش‌فرض `tls.remote_certificate_tls` می‌شود.
+
+با `tls.remote_certificate_tls` که به‌صراحت پیکربندی شده باشد تداخل دارد.
+
+### tls.remote_certificate_tls
+
+بررسی هدف گواهی همتا؛ یکی از `server`، `client` یا `none`.
+
+به‌طور پیش‌فرض از `server` استفاده می‌شود.
+
+`none` بررسی هدف گواهی را غیرفعال می‌کند.
+
+با `tls.remote_certificate_eku` تداخل دارد.
+
+### tls.certificate_profile
+
+نمایهٔ (profile) گواهی؛ یکی از `insecure`، `legacy`، `preferred` یا `suiteb`.
+
+به‌طور پیش‌فرض از `legacy` استفاده می‌شود.
+
+`insecure` زنجیره‌های گواهی امضاشده با MD5 و SHA-1 و کلیدهای قدیمی‌تر کوچکتر را برای سازگاری با همتایان غیرقابل‌ارتقا می‌پذیرد. فقط زمانی از آن استفاده کنید که امکان ارتقای همتا وجود ندارد. `legacy` امضاهای SHA-1 را می‌پذیرد اما MD5 را رد می‌کند؛ `preferred` امضاها و کلیدهای قوی‌تر را الزامی می‌داند.
+
+هنگام انتخاب `suiteb`، در صورت خالی بودن `tls.cipher` فهرست رمز TLS 1.2 به‌طور پیش‌فرض روی مجموعه‌های Suite B ECDHE-ECDSA AES-GCM قرار می‌گیرد و در صورت خالی بودن `tls.groups` گروه‌های TLS به‌طور پیش‌فرض برابر با `secp256r1` و `secp384r1` خواهند بود.
+
+### tls.ns_certificate_type
+
+بررسی منسوخ‌شدهٔ نوع گواهی Netscape؛ یکی از `server` یا `client`.
+
+به‌طور پیش‌فرض غیرفعال است. `tls.remote_certificate_tls` را ترجیح دهید.
+
+### tls.version_min
+
+حداقل نسخهٔ TLS؛ یکی از `1.0`، `1.1`، `1.2` یا `1.3`.
+
+به‌طور پیش‌فرض از `1.2` استفاده می‌شود.
+
+### tls.version_max
+
+حداکثر نسخهٔ TLS؛ یکی از `1.0`، `1.1`، `1.2` یا `1.3`.
+
+به‌طور پیش‌فرض از حداکثر نسخهٔ پشتیبانی‌شده استفاده می‌شود.
+
+این مقدار نمی‌تواند کمتر از `tls.version_min` باشد.
+
+### tls.cipher
+
+نام مجموعه‌های رمز OpenSSL یا IANA جداشده با دونقطه که برای TLS 1.2 و نسخه‌های پیش‌تر مجاز هستند، مانند `ECDHE-ECDSA-AES256-GCM-SHA384` یا `TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384`. ترتیب فهرست نادیده گرفته می‌شود.
+
+در صورت خالی بودن، از مجموعه‌های رمز پیش‌فرض TLS استفاده می‌شود.
+
+### tls.groups
+
+گروه‌های تبادل کلید TLS جداشده با دونقطه. ترتیب فهرست نادیده گرفته می‌شود.
+
+گروه‌های پشتیبانی‌شده عبارت‌اند از `X25519`، `X25519MLKEM768`، `secp256r1`، `secp384r1` و `secp521r1` شامل نام‌های مستعار رایج OpenSSL و NIST آن‌ها. نام‌ها به بزرگی و کوچکی حروف حساس نیستند.
+
+در صورت خالی بودن، از گروه‌های پیش‌فرض TLS استفاده می‌شود.
+
+### tls.control_wrap
+
+پوشش (wrapping) کانال کنترل OpenVPN.
+
+معادل `tls-auth`، `tls-crypt` و `tls-crypt-v2` در OpenVPN.
+
+در صورت خالی بودن غیرفعال است.
+
+### tls.control_wrap.type
+
+نوع پوشش کانال کنترل؛ یکی از `tls_auth`، `tls_crypt` یا `tls_crypt_v2`.
+
+### tls.control_wrap.key
+
+محتوای کلید پوشش کانال کنترل.
+
+با `tls.control_wrap.key_path` تداخل دارد.
+
+### tls.control_wrap.key_path
+
+مسیر کلید پوشش کانال کنترل.
+
+با `tls.control_wrap.key` تداخل دارد.
+
+### tls.control_wrap.direction
+
+جهت کلید `tls-auth`؛ یکی از `server` یا `client`.
+
+فقط زمانی در دسترس است که `tls.control_wrap.type` برابر با `tls_auth` باشد. در صورت خالی بودن، کلید به‌صورت دوطرفه استفاده می‌شود.
+
+### cipher
+
+رمز کانال داده مورد استفاده در حالت `static_key`.
+
+در صورت خالی بودن، از پیش‌فرض بالادستی static-key یعنی `BF-CBC` استفاده می‌شود. رمزهای static-key شامل `BF-CBC`،
+`CAST5-CBC`، `DES-CBC`، `DES-EDE-CBC`، `DES-EDE3-CBC`، خانواده‌های AES-CBC،
+ARIA-CBC و Camellia-CBC، `SEED-CBC`، `SM4-CBC` و `NONE` هستند.
+
+فقط در حالت `static_key` در دسترس است.
+
+### data_ciphers
+
+رمزهای مجاز کانال دادهٔ OpenVPN.
+
+فقط در حالت TLS در دسترس است.
+
+به‌طور پیش‌فرض از `AES-256-GCM`، `AES-128-GCM` و `CHACHA20-POLY1305` استفاده می‌شود.
+
+خانوادهٔ AES-GCM شامل `AES-192-GCM` نیز هست. رمزهای نگه‌داشته‌شده شامل حالت‌های CBC،
+CFB و OFB از AES، ARIA، Camellia، DES، Blowfish و CAST5، حالت‌های CBC،
+CFB و OFB از SEED و SM4، و `NONE` هستند. CFB و OFB فقط
+در حالت TLS در دسترس‌اند.
+
+### data_ciphers_fallback
+
+رمز کانال داده برای همتایانی که از مذاکرهٔ رمز پشتیبانی نمی‌کنند.
+
+به‌طور پیش‌فرض غیرفعال است.
+
+فقط در حالت TLS در دسترس است.
+
+### auth
+
+چکیدهٔ احراز هویت کانال دادهٔ OpenVPN.
+
+به‌طور پیش‌فرض از `SHA1` استفاده می‌شود. فقط برای رمزهای دادهٔ غیر AEAD و `tls_auth` اعمال می‌شود.
+
+### mss_fix
+
+حداکثر اندازهٔ بستهٔ UDP در OpenVPN برای محدود کردن (clamp) مقدار MSS اتصال‌های TCP عبوری از تونل.
+
+در صورت خالی بودن، از پیش‌فرض بالادستی OpenVPN استفاده می‌شود: در صورت پیکربندی `fragment` همان مقدار،
+در غیر این صورت `1492` برای MTU پیش‌فرض تونل یا MTU پیکربندی‌شدهٔ تونل.
+
+### mss_fix_disabled
+
+غیرفعال کردن محدودسازی MSS، از جمله محدودسازی پیش‌فرض.
+
+با `mss_fix` و `mss_fix_mode` تداخل دارد.
+
+### mss_fix_mode
+
+حالت محاسبهٔ MSS در OpenVPN برای یک `mss_fix` صریح؛ یکی از `mtu` یا `fixed`.
+
+مقدار خالی از محاسبهٔ عادی آگاه از کپسوله‌سازی OpenVPN استفاده می‌کند. `mtu` سرآیندهای IP بیرونی و لایهٔ انتقال UDP/TCP را نیز در نظر می‌گیرد. `fixed` مقدار `mss_fix` را به‌عنوان اندازهٔ بستهٔ IPv4 داخلی تلقی می‌کند.
+
+نیازمند `mss_fix` است.
+
+### fragment
+
+حداکثر اندازهٔ بستهٔ UDP در OpenVPN برای تکه‌تکه‌سازی کانال دادهٔ OpenVPN.
+
+هنگام `0` غیرفعال است. مقدار غیرصفر باید حداقل `68` باشد.
+
+با لایهٔ انتقال TCP تداخل دارد.
+
+### replay_window
+
+اندازهٔ پنجرهٔ بازپخش (replay window) کانال دادهٔ UDP. به‌طور پیش‌فرض از `64` استفاده می‌شود. حداکثر مقدار `65536` است.
+
+### replay_window_time
+
+مدت زمان پنجرهٔ بازپخش کانال دادهٔ UDP. به‌طور پیش‌فرض از `15s` استفاده می‌شود و حداکثر آن `10m` است.
+
+مقدار باید بر حسب ثانیه‌های کامل باشد.
+
+### compression
+
+حالت قالب‌بندی `compress` در OpenVPN؛ یکی از `none`، `no`، `lz4`، `lz4-v2`، `stub`، `stub-v2`، `disabled` یا `off`.
+
+به‌طور پیش‌فرض غیرفعال است.
+
+### compression_lzo
+
+حالت `comp-lzo` در OpenVPN؛ یکی از `none`، `no`، `yes`، `adaptive`، `asym`، `disabled` یا `off`.
+
+به‌طور پیش‌فرض غیرفعال است.
+
+### allow_compression
+
+سیاست فشرده‌سازی ارسال‌شده توسط سرور؛ یکی از `no`، `asym` یا `yes`.
+
+به‌طور پیش‌فرض از `no` استفاده می‌شود و فقط قالب‌بندی stub فشرده‌سازی را مجاز می‌داند. `asym` بسته‌های فشرده را از سرور می‌پذیرد اما بسته‌های خروجی را فشرده نمی‌کند. `yes` یک نام مستعار قدیمی برای `asym` است.
+
+هنگام تنظیم روی `no`، با فشرده‌سازی غیر stub فعال‌شده توسط `compression` یا `compression_lzo` تداخل دارد.
+
+### route_no_pull
+
+نادیده گرفتن مسیرها، تنظیمات DNS و DHCP، متریک‌های مسیر، `redirect-gateway`،
+`redirect-private`، `block-ipv6` و `block-outside-dns` ارسال‌شده از سوی سرور.
+
+به‌طور پیش‌فرض غیرفعال است.
+
+### pull_filters
+
+فیلترهای مرتب‌شده برای گزینه‌های ارسال‌شده توسط سرور.
+
+نخستین فیلتری که `text` آن پیشوندی حساس به بزرگی و کوچکی حروف از کل گزینهٔ ارسال‌شده باشد اعمال می‌شود. گزینه‌هایی که با هیچ فیلتری تطابق نداشته باشند پذیرفته می‌شوند.
+
+### pull_filters.action
+
+**الزامی**
+
+عملیات فیلتر؛ یکی از `accept`، `ignore` یا `reject`.
+
+`accept` گزینه را اعمال می‌کند، `ignore` آن را کنار می‌گذارد و `reject` اتصال را قطع می‌کند.
+
+### pull_filters.text
+
+**الزامی**
+
+پیشوند حساس به بزرگی و کوچکی حروف برای تطبیق با نام و مقدار گزینهٔ ارسال‌شده.
+
+برای مثال، `route ` با گزینه‌های مسیر IPv4 ارسال‌شده تطبیق پیدا می‌کند بدون آنکه با `route-gateway` تطابق یابد.
+
+### routes
+
+پیشوندهای IPv4 و IPv6 ترجیح‌داده‌شده توسط مسیریابی sing-box برای این نقطهٔ پایانی از نوع OpenVPN.
+
+این مسیرها علاوه بر مسیرهای پذیرفته‌شده از سرور استفاده می‌شوند.
+
+### route_gateway
+
+دروازهٔ IPv4 برای مسیرهای عبوری از نقطهٔ پایانی از نوع OpenVPN.
+
+در صورت خالی بودن، از دروازهٔ VPN دریافت‌شده از سرور استفاده می‌شود.
+
+### route_metric
+
+متریک پیش‌فرض برای مسیرهای عبوری از نقطهٔ پایانی از نوع OpenVPN.
+
+هنگام `0` از پیش‌فرض سکو استفاده می‌شود.
+
+### redirect_gateway
+
+ترجیح دادن نقطهٔ پایانی از نوع OpenVPN برای همهٔ مقصدهای IPv4 در مسیریابی sing-box.
+
+به‌طور پیش‌فرض غیرفعال است.
+
+### redirect_gateway_flags
+
+پرچم‌های `redirect-gateway` در OpenVPN.
+
+`!ipv4` ترجیح IPv4 را غیرفعال می‌کند، `def1` آن را با دو پیشوند `/1` نشان می‌دهد و `ipv6` پیشوندهای IPv6 ویژهٔ بالادستی را نیز ترجیح می‌دهد.
+`local`، `autolocal`، `bypass-dhcp` و `bypass-dns` اثری ندارند.
+`block-local` پشتیبانی نمی‌شود.
+
+به‌طور پیش‌فرض خالی است.
+
+### redirect_private
+
+پذیرش `redirect_gateway_flags` بدون افزودن ترجیح مسیر پیش‌فرض.
+
+به‌طور پیش‌فرض غیرفعال است.
+
+### block_ipv6
+
+رد کردن محلی ترافیک IPv6 به جای ارسال آن از طریق VPN.
+
+به‌طور پیش‌فرض غیرفعال است.
+
+### ping_interval
+
+فاصلهٔ زمانی که پس از آن در صورت ارسال نشدن هیچ بسته‌ای به سرور، کلاینت یک پینگ کانال داده ارسال می‌کند.
+
+مقدار `ping` ارسال‌شده از سوی سرور OpenVPN این مقدار را بازنویسی می‌کند.
+
+مقدار باید بر حسب ثانیه‌های کامل باشد.
+
+به‌طور پیش‌فرض غیرفعال است.
+
+### ping_restart
+
+مدت زمان بدون دریافت هیچ بسته‌ای که پس از آن کلاینت دوباره به سرور متصل می‌شود.
+
+مقدار `ping-restart` ارسال‌شده از سوی سرور OpenVPN این مقدار را بازنویسی می‌کند.
+
+مقدار باید بر حسب ثانیه‌های کامل باشد.
+
+در صورت خالی بودن، برای اتصال‌های UDP با pull فعال از `120s` استفاده می‌شود تا زمانی که سرور مقدار دیگری ارسال کند. برای TCP مهلت دریافت پیش‌فرضی استفاده نمی‌شود.
+
+### ping_restart_disabled
+
+غیرفعال کردن مهلت اولیهٔ `120s` برای UDP pull و هر مهلت ping restart پیکربندی‌شده به‌صورت محلی.
+
+با `ping_restart` تداخل دارد.
+
+### renegotiate_interval
+
+فاصلهٔ زمانی مذاکرهٔ مجدد TLS در OpenVPN.
+
+در صورت خالی بودن، از پیش‌فرض OpenVPN یعنی `1h` استفاده می‌شود.
+
+### renegotiate_disabled
+
+غیرفعال کردن مذاکرهٔ مجدد TLS مبتنی بر زمان، از جمله فاصلهٔ زمانی پیش‌فرض.
+
+با `renegotiate_interval` تداخل دارد.
+
+### renegotiate_bytes
+
+مذاکرهٔ مجدد کلیدهای کانال داده پس از این تعداد بایت. `0` از پیش‌فرض وابسته به رمز در OpenVPN استفاده می‌کند.
+
+### renegotiate_packets
+
+مذاکرهٔ مجدد کلیدهای کانال داده پس از این تعداد بسته. `0` از پیش‌فرض وابسته به رمز در OpenVPN استفاده می‌کند.
+
+### tls_timeout
+
+مهلت اولیهٔ ارسال مجدد برای بسته‌های کنترل TLS. در صورت خالی بودن از پیش‌فرض OpenVPN یعنی `2s` استفاده می‌شود.
+
+### handshake_window
+
+حداکثر زمان مجاز برای دست‌دادن اولیهٔ TLS و هر مذاکرهٔ مجدد. در صورت خالی بودن از پیش‌فرض OpenVPN یعنی `1m` استفاده می‌شود.
+
+### explicit_exit_notify
+
+تعداد اعلان‌های خروج OpenVPN ارسال‌شده هنگام بستن یک اتصال UDP.
+
+اعلان‌ها با فاصلهٔ یک ثانیه ارسال می‌شوند. هنگام `0` غیرفعال است.
+
+### system
+
+استفاده از یک رابط سیستمی.
+
+نیازمند دسترسی سطح بالا است و نباید با رابط‌های سیستمی موجود تداخل داشته باشد.
+
+در صورت غیرفعال بودن، sing-box از پشتهٔ شبکهٔ داخلی استفاده می‌کند.
+
+### name
+
+نام سفارشی برای رابط سیستمی.
+
+به‌طور پیش‌فرض از یک نام رابط `ovpn` که به‌صورت خودکار تولید می‌شود استفاده خواهد شد.
+
+### mtu
+
+MTU رابط OpenVPN.
+
+در صورت خالی بودن، تا زمان دریافت MTU ارسال‌شده از سوی سرور از `1500` استفاده می‌شود.
+
+### on_demand
+
+<Callout type="info" title="از sing-box 1.15.0" />
+
+اجازه می‌دهد نقطهٔ پایانی در صورت لزوم قطع شود.
+
+## فیلدهای UDP NAT [#udp-nat-fields]
+
+برای جزئیات، [فیلدهای UDP NAT](/configuration/shared/udp-nat/) را ببینید.
+
+## فیلدهای Dial [#dial-fields]
+
+برای جزئیات، [فیلدهای Dial](/configuration/shared/dial/) را ببینید.
+
+## احراز هویت تعاملی [#interactive-authentication]
+
+از `ابزارها` > `نقاط اتصال` در داشبورد sing-box یا هر کلاینت گرافیکی sing-box برای احراز هویت و مدیریت نقطهٔ پایانی استفاده کنید.

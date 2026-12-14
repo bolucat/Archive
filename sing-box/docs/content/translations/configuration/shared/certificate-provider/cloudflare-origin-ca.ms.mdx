@@ -1,0 +1,80 @@
+---
+title: Cloudflare Origin CA
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "cloudflare-origin-ca",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "api_token": "",
+  "origin_ca_key": "",
+  "request_type": "",
+  "requested_validity": 0,
+  "http_client": "" // atau {}
+}
+```
+
+### Medan [#fields]
+
+#### domain
+
+**Wajib**
+
+Senarai nama domain atau nama domain kad bebas untuk disertakan dalam sijil.
+
+#### data_directory
+
+Direktori akar yang digunakan untuk menyimpan sijil yang dikeluarkan, kunci peribadi dan metadata.
+
+Jika kosong, sing-box menggunakan direktori data lalai yang sama seperti penyedia sijil ACME:
+`$XDG_DATA_HOME/certmagic` atau `$HOME/.local/share/certmagic`.
+
+#### api_token
+
+Token API Cloudflare yang digunakan untuk mencipta sijil.
+
+Dapatkan atau cipta satu dalam [Papan Pemuka Cloudflare > Profil Saya > Token API](https://dash.cloudflare.com/profile/api-tokens).
+
+Memerlukan kebenaran `Zone / SSL and Certificates / Edit`.
+
+Bercanggah dengan `origin_ca_key`.
+
+#### origin_ca_key
+
+Kunci Cloudflare Origin CA.
+
+Dapatkannya dalam [Papan Pemuka Cloudflare > Profil Saya > Token API > Kunci API > Origin CA Key](https://dash.cloudflare.com/profile/api-tokens).
+
+Bercanggah dengan `api_token`.
+
+#### request_type
+
+Jenis tandatangan untuk diminta daripada Cloudflare.
+
+| Nilai        | Jenis       |
+|--------------|-------------|
+| `origin-rsa` | RSA         |
+| `origin-ecc` | ECDSA P-256 |
+
+`origin-rsa` digunakan jika kosong.
+
+#### requested_validity
+
+Tempoh sah sijil yang diminta dalam hari.
+
+Nilai yang tersedia: `7`, `30`, `90`, `365`, `730`, `1095`, `5475`.
+
+`5475` hari (15 tahun) digunakan jika kosong.
+
+#### http_client
+
+Klien HTTP untuk semua permintaan HTTP penyedia.
+
+Lihat [Medan Klien HTTP](/configuration/shared/http-client/) untuk butiran.

@@ -1,0 +1,60 @@
+---
+title: VMess
+---
+
+### 結構
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-in",
+
+  ... // 監聽欄位
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "alterId": 0
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### 監聽欄位
+
+參閱[監聽欄位](/configuration/shared/listen/)了解詳情。
+
+### 欄位
+
+#### users
+
+**必填**
+
+VMess 用戶。
+
+| Alter ID | 說明                    |
+|----------|-------------------------|
+| 0        | 停用舊版協定            |
+| > 0      | 啟用舊版協定            |
+
+<Callout type="warn">
+
+舊版協定支援（VMess MD5 認證）只為兼容性而提供，不建議使用 alterId > 1。
+
+</Callout>
+
+#### tls
+
+TLS 設定，參閱 [TLS](/configuration/shared/tls/#入站)。
+
+#### multiplex
+
+參閱[多工](/configuration/shared/multiplex/#入站)了解詳情。
+
+#### transport
+
+V2Ray 傳輸層設定，參閱 [V2Ray 傳輸層](/configuration/shared/v2ray-transport/)。

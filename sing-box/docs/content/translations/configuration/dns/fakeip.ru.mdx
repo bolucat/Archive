@@ -1,0 +1,33 @@
+---
+title: FakeIP
+---
+
+<Callout type="error" title="Удалено в sing-box 1.14.0">
+
+Устаревшая конфигурация fake-ip объявлена устаревшей в sing-box 1.12.0 и удалена в sing-box 1.14.0, см. раздел [Миграция](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+### Структура [#structure]
+
+```json
+{
+  "enabled": true,
+  "inet4_range": "198.18.0.0/15",
+  "inet6_range": "2001:2::/48"
+}
+```
+
+### Поля [#fields]
+
+#### enabled
+
+Включить службу FakeIP.
+
+#### inet4_range
+
+Диапазон адресов IPv4 для FakeIP.
+
+#### inet6_range
+
+Диапазон адресов IPv6 для FakeIP.

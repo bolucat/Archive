@@ -1,0 +1,35 @@
+---
+title: SOCKS
+---
+
+De `socks`-inbound is een socks4-, socks4a- en socks5-server.
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-in",
+
+  ... // Luistervelden
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ]
+}
+```
+
+### Luistervelden [#listen-fields]
+
+Zie [Luistervelden](/configuration/shared/listen/) voor meer informatie.
+
+### Velden [#fields]
+
+#### users
+
+SOCKS-gebruikers.
+
+Als dit leeg is, is geen verificatie vereist.

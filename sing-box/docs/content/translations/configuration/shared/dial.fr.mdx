@@ -1,0 +1,295 @@
+---
+title: Champs de connexion
+---
+
+<Callout type="info" title="Modifications dans sing-box 1.14.0">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Modifications dans sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="Modifications dans sing-box 1.12.0">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Modifications dans sing-box 1.11.0">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### Structure
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // ou {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // Obsolète
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+Vous pouvez omettre les crochets de tableau JSON [] lorsque le contenu ne comporte qu’un seul élément
+
+</Callout>
+
+### Champs [#fields]
+
+#### detour
+
+Étiquette du sortant amont.
+
+Si cette option est activée, tous les autres champs sont ignorés.
+
+#### bind_interface
+
+Interface réseau à laquelle se lier.
+
+#### inet4_bind_address
+
+Adresse IPv4 à laquelle se lier.
+
+#### inet6_bind_address
+
+Adresse IPv6 à laquelle se lier.
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+Pris en charge uniquement sur Linux.
+
+</Callout>
+
+Ne réserve pas de port lors de la liaison à une adresse source.
+
+Cela permet de réutiliser le même port source pour plusieurs connexions tant que le quadruplet complet (IP source, port source, IP de destination, port de destination) reste unique.
+
+#### routing_mark
+
+<Callout type="info">
+
+Pris en charge uniquement sur Linux.
+
+</Callout>
+
+Définit la marque de routage netfilter.
+
+Les entiers (par exemple `1234`) et les chaînes hexadécimales (par exemple `"0x1234"`) sont pris en charge.
+
+#### reuse_addr
+
+Réutilise l’adresse de l’écouteur.
+
+#### netns
+
+<Callout type="info">
+
+Pris en charge uniquement sur Linux.
+
+</Callout>
+
+Définit l’espace de noms réseau, par nom ou par chemin.
+
+Depuis sing-box 1.14.0, l’étiquette d’un [espace de noms réseau](/configuration/network-namespace/) peut aussi être utilisée.
+Il est déconseillé de référencer un espace de noms réseau `unshare`.
+
+#### connect_timeout
+
+Délai d’expiration de la connexion, au format Duration de Go.
+
+Une chaîne de durée est une suite, éventuellement signée,
+de nombres décimaux, chacun avec une fraction facultative et un suffixe d’unité,
+comme "300ms", "-1.5h" ou "2h45m".
+Les unités de temps valides sont "ns", "us" (ou "µs"), "ms", "s", "m", "h".
+
+#### tcp_fast_open
+
+Active TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Go 1.21 requis.
+
+</Callout>
+
+Active TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Désactive le keep-alive TCP.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Valeur par défaut modifiée de `10m` à `5m`.
+
+</Callout>
+
+Période initiale du keep-alive TCP.
+
+`5m` est utilisé par défaut.
+
+#### tcp_keep_alive_interval
+
+Intervalle du keep-alive TCP.
+
+`75s` est utilisé par défaut.
+
+#### udp_fragment
+
+Active la fragmentation UDP.
+
+#### domain_resolver
+
+<Callout type="warn">
+
+Les éléments de règle DNS `outbound` sont obsolètes et seront supprimés dans sing-box 1.14.0 ; cet élément sera donc obligatoire à partir de sing-box 1.14.0 pour les sortants et points de terminaison dont l’adresse de serveur est un nom de domaine.
+
+</Callout>
+
+<Callout type="info">
+
+`domain_resolver` ou `route.default_domain_resolver` est facultatif lorsqu’un seul serveur DNS est configuré.
+
+</Callout>
+
+Définit le résolveur de domaine à utiliser pour résoudre les noms de domaine.
+
+Cette option utilise le même format que l’[action de règle DNS route](/configuration/dns/rule_action/#route), sans le champ `action`.
+
+Définir directement cette option sur une chaîne équivaut à définir le champ `server` de ces options.
+
+| Sortants/points de terminaison | Domaines concernés |
+|--------------------|--------------------------|
+| `direct`           | Domaine de la requête    | 
+| autres             | Domaine de l’adresse du serveur, domaine de la requête de configuration ECH |
+
+#### network_strategy
+
+<Callout type="info">
+
+Pris en charge uniquement dans les clients graphiques sur Android et les plateformes Apple, avec `auto_detect_interface` activé.
+
+</Callout>
+
+Stratégie de sélection des interfaces réseau.
+
+Valeurs disponibles :
+
+- `default` (par défaut) : se connecte successivement au réseau par défaut ou aux réseaux indiqués dans `network_type`.
+- `hybrid` : se connecte simultanément à tous les réseaux ou aux réseaux indiqués dans `network_type`.
+- `fallback` : se connecte simultanément au réseau par défaut ou aux réseaux préférés indiqués dans `network_type`, et essaie les réseaux de repli en cas d’indisponibilité ou de délai dépassé.
+
+En mode fallback, lorsque les interfaces préférées échouent ou dépassent le délai,
+un état de repli rapide de 15 s est activé (connexion simultanée à tous les réseaux préférés et de repli),
+dont on sort immédiatement si les réseaux préférés sont rétablis.
+
+Incompatible avec `bind_interface`, `inet4_bind_address` et `inet6_bind_address`.
+
+#### network_type
+
+<Callout type="info">
+
+Pris en charge uniquement dans les clients graphiques sur Android et les plateformes Apple, avec `auto_detect_interface` activé.
+
+</Callout>
+
+Types de réseau à utiliser avec la stratégie réseau `default` ou `hybrid`, ou
+types de réseau préférés avec la stratégie réseau `fallback`.
+
+Valeurs disponibles : `wifi`, `cellular`, `ethernet`, `other`.
+
+Le réseau par défaut de l’appareil est utilisé par défaut.
+
+#### fallback_network_type
+
+<Callout type="info">
+
+Pris en charge uniquement dans les clients graphiques sur Android et les plateformes Apple, avec `auto_detect_interface` activé.
+
+</Callout>
+
+Types de réseau de repli lorsque les réseaux préférés sont indisponibles ou dépassent le délai avec la stratégie réseau `fallback`.
+
+Tous les réseaux autres que les réseaux préférés sont utilisés par défaut.
+
+#### fallback_delay
+
+<Callout type="info">
+
+Pris en charge uniquement dans les clients graphiques sur Android et les plateformes Apple, avec `auto_detect_interface` activé.
+
+</Callout>
+
+Durée d’attente avant de lancer une connexion RFC 6555 Fast Fallback.
+
+Pour `domain_strategy`, il s’agit du temps d’attente de la réussite de la connexion avant de considérer
+qu’IPv4/IPv6 est mal configuré et de se replier sur l’autre type d’adresse.
+
+Pour `network_strategy`, il s’agit du temps d’attente de la réussite de la connexion avant de se replier
+sur d’autres interfaces.
+
+Ne s’applique que si `domain_strategy` ou `network_strategy` est défini.
+
+`300ms` est utilisé par défaut.
+
+#### domain_strategy
+
+<Callout type="error" title="Obsolète depuis sing-box 1.12.0">
+
+`domain_strategy` est obsolète et sera supprimé dans sing-box 1.14.0 ; voir [Migration](/migration/#migrate-outbound-domain-strategy-option-to-domain-resolver).
+
+</Callout>
+
+Valeurs disponibles : `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+S’il est défini, le nom de domaine demandé est résolu en adresse IP avant la connexion.
+
+| Sortant  | Domaines concernés       |
+|----------|--------------------------|
+| `direct` | Domaine de la requête    |
+| autres   | Domaine de l’adresse du serveur |

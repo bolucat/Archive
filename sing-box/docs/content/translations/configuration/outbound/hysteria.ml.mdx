@@ -1,0 +1,156 @@
+---
+title: Hysteria
+---
+
+<Callout type="info" title="sing-box 1.12.0-ലെ മാറ്റങ്ങൾ">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+  "auth": "",
+  "auth_str": "password",
+  "network": "",
+  "tls": {},
+
+  ... // QUIC ഫീൽഡുകൾ
+
+  ... // ഡയൽ ഫീൽഡുകൾ
+
+  // കാലഹരണപ്പെട്ടത്
+
+  "recv_window_conn": 0,
+  "recv_window": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### ഫീൽഡുകൾ [#fields]
+
+#### server
+
+**ആവശ്യമാണ്**
+
+സെർവർ വിലാസം.
+
+#### server_port
+
+**ആവശ്യമാണ്**
+
+സെർവർ പോർട്ട്.
+
+#### server_ports
+
+സെർവർ പോർട്ട് പരിധി ലിസ്റ്റ്.
+
+`server_port`-മായി വൈരുദ്ധ്യമുണ്ട്.
+
+#### hop_interval
+
+പോർട്ട് ഹോപ്പിംഗ് ഇടവേള.
+
+ഡിഫോൾട്ടായി `30s` ഉപയോഗിക്കുന്നു.
+
+#### up, down [#up-down]
+
+**ആവശ്യമാണ്**
+
+ഫോർമാറ്റ്: `[പൂർണ്ണസംഖ്യ] [യൂണിറ്റ്]` ഉദാ. `100 Mbps, 640 KBps, 2 Gbps`
+
+പിന്തുണയ്ക്കുന്ന യൂണിറ്റുകൾ (കേസ് സെൻസിറ്റീവ്, b = ബിറ്റുകൾ, B = ബൈറ്റുകൾ, 8b=1B):
+
+    bps (സെക്കൻഡിൽ ബിറ്റുകൾ)
+    Bps (സെക്കൻഡിൽ ബൈറ്റുകൾ)
+    Kbps (സെക്കൻഡിൽ കിലോബിറ്റുകൾ)
+    KBps (സെക്കൻഡിൽ കിലോബൈറ്റുകൾ)
+    Mbps (സെക്കൻഡിൽ മെഗാബിറ്റുകൾ)
+    MBps (സെക്കൻഡിൽ മെഗാബൈറ്റുകൾ)
+    Gbps (സെക്കൻഡിൽ ഗിഗാബിറ്റുകൾ)
+    GBps (സെക്കൻഡിൽ ഗിഗാബൈറ്റുകൾ)
+    Tbps (സെക്കൻഡിൽ ടെറാബിറ്റുകൾ)
+    TBps (സെക്കൻഡിൽ ടെറാബൈറ്റുകൾ)
+
+#### up_mbps, down_mbps [#up_mbps-down_mbps]
+
+**ആവശ്യമാണ്**
+
+`up, down` Mbps-ൽ.
+
+#### obfs
+
+ഒബ്ഫസ്കേറ്റ് ചെയ്ത പാസ്‌വേഡ്.
+
+#### auth
+
+പ്രാമാണീകരണ പാസ്‌വേഡ്, base64-ൽ.
+
+#### auth_str
+
+പ്രാമാണീകരണ പാസ്‌വേഡ്.
+
+#### network
+
+പ്രവർത്തനക്ഷമമാക്കിയ നെറ്റ്‌വർക്ക്.
+
+`tcp`, `udp` എന്നിവയിലൊന്ന്.
+
+ഡിഫോൾട്ടായി രണ്ടും പ്രവർത്തനക്ഷമമാണ്.
+
+#### tls
+
+**ആവശ്യമാണ്**
+
+TLS കോൺഫിഗറേഷൻ, [TLS](/configuration/shared/tls/#outbound) കാണുക.
+
+### QUIC ഫീൽഡുകൾ [#quic-fields]
+
+വിശദാംശങ്ങൾക്ക് [QUIC ഫീൽഡുകൾ](/configuration/shared/quic/) കാണുക.
+
+### ഡയൽ ഫീൽഡുകൾ [#dial-fields]
+
+വിശദാംശങ്ങൾക്ക് [ഡയൽ ഫീൽഡുകൾ](/configuration/shared/dial/) കാണുക.
+
+### ഒഴിവാക്കിയ ഫീൽഡുകൾ [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="sing-box 1.14.0-ൽ ഒഴിവാക്കി">
+
+പകരം QUIC ഫീൽഡുകളിലെ `stream_receive_window` ഉപയോഗിക്കുക.
+
+</Callout>
+
+#### recv_window
+
+<Callout type="error" title="sing-box 1.14.0-ൽ ഒഴിവാക്കി">
+
+പകരം QUIC ഫീൽഡുകളിലെ `connection_receive_window` ഉപയോഗിക്കുക.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="sing-box 1.14.0-ൽ ഒഴിവാക്കി">
+
+പകരം QUIC ഫീൽഡുകളിലെ `disable_path_mtu_discovery` ഉപയോഗിക്കുക.
+
+</Callout>

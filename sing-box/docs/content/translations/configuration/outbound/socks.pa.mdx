@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+`socks` ਆਊਟਬਾਊਂਡ ਇੱਕ socks4/socks4a/socks5 ਕਲਾਇੰਟ ਹੈ।
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // ਡਾਇਲ ਫ਼ੀਲਡ
+}
+```
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### server
+
+**ਲੋੜੀਂਦਾ**
+
+ਸਰਵਰ ਦਾ ਪਤਾ।
+
+#### server_port
+
+**ਲੋੜੀਂਦਾ**
+
+ਸਰਵਰ ਦਾ ਪੋਰਟ।
+
+#### version
+
+SOCKS ਵਰਜਨ, `4`, `4a` ਜਾਂ `5` ਵਿੱਚੋਂ ਇੱਕ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ SOCKS5 ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
+
+#### username
+
+SOCKS ਵਰਤੋਂਕਾਰ ਨਾਮ।
+
+#### password
+
+SOCKS5 ਪਾਸਵਰਡ।
+
+#### network
+
+ਸਮਰੱਥ ਨੈੱਟਵਰਕ
+
+`tcp` ਜਾਂ `udp` ਵਿੱਚੋਂ ਇੱਕ।
+
+ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਦੋਵੇਂ ਸਮਰੱਥ ਹਨ।
+
+#### udp_over_tcp
+
+UDP over TCP ਪ੍ਰੋਟੋਕੋਲ ਸੈਟਿੰਗਾਂ।
+
+ਵੇਰਵਿਆਂ ਲਈ [UDP Over TCP](/configuration/shared/udp-over-tcp/) ਦੇਖੋ।
+
+### ਡਾਇਲ ਫ਼ੀਲਡ [#dial-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [ਡਾਇਲ ਫ਼ੀਲਡ](/configuration/shared/dial/) ਦੇਖੋ।

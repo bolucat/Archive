@@ -1,0 +1,69 @@
+---
+title: Pola UDP NAT
+---
+
+<Callout type="info" title="Zmiany w sing-box 1.14.0">
+
+- ➕ [udp_mapping](#udp_mapping)
+- ➕ [udp_filtering](#udp_filtering)
+- ➕ [udp_nat_max](#udp_nat_max)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "udp_timeout": "5m",
+  "udp_mapping": "endpoint_independent",
+  "udp_filtering": "endpoint_independent",
+  "udp_nat_max": 0
+}
+```
+
+### Pola [#fields]
+
+#### udp_timeout
+
+Czas wygaśnięcia UDP NAT.
+
+Domyślnie używane jest `5m`.
+
+#### udp_mapping
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Zachowanie mapowania UDP NAT.
+
+| Wartość | Zachowanie |
+|---|---|
+| `endpoint_independent` | Ponownie używa tego samego mapowania dla tego samego adresu i portu źródłowego dla wszystkich celów. |
+| `address_dependent` | Używa osobnego mapowania dla każdego adresu docelowego. |
+| `address_and_port_dependent` | Używa osobnego mapowania dla każdego adresu i portu docelowego. |
+
+Domyślnie używane jest `endpoint_independent`.
+
+#### udp_filtering
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Zachowanie filtrowania UDP NAT.
+
+| Wartość | Zachowanie |
+|---|---|
+| `endpoint_independent` | Akceptuje pakiety z dowolnego zdalnego punktu końcowego. |
+| `address_dependent` | Akceptuje pakiety tylko ze zdalnych adresów, do których wysłano pakiety. |
+| `address_and_port_dependent` | Akceptuje pakiety tylko ze zdalnych adresów i portów, do których wysłano pakiety. |
+
+Domyślnie używane jest `endpoint_independent`.
+
+#### udp_nat_max
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Maksymalna liczba sesji UDP NAT.
+
+Po osiągnięciu limitu zamykana jest najdawniej używana sesja.
+
+Gdy nieustawione lub ustawione na `0`, w iOS używane jest `4096`. Na pozostałych platformach wartość od `4096` do `16384` jest wybierana na podstawie całkowitej pamięci;
+jeśli nie można jej wykryć, używane jest `16384`.

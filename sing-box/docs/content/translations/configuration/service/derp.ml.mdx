@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+[derper](https://pkg.go.dev/tailscale.com/cmd/derper)-ന് സമാനമായ ഒരു Tailscale DERP സെർവറാണ് DERP സേവനം.
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // ലിസൺ ഫീൽഡുകൾ
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### ലിസൺ ഫീൽഡുകൾ [#listen-fields]
+
+വിശദാംശങ്ങൾക്ക് [ലിസൺ ഫീൽഡുകൾ](/configuration/shared/listen/) കാണുക.
+
+### ഫീൽഡുകൾ [#fields]
+
+#### tls
+
+TLS കോൺഫിഗറേഷൻ, [TLS](/configuration/shared/tls/#inbound) കാണുക.
+
+#### config_path
+
+**ആവശ്യമാണ്**
+
+Derper കോൺഫിഗറേഷൻ ഫയൽ പാത.
+
+ഉദാഹരണം: `derper.key`
+
+#### verify_client_endpoint
+
+ക്ലയന്റുകളെ പരിശോധിക്കാനുള്ള Tailscale എൻഡ്‌പോയിന്റുകളുടെ ടാഗുകൾ.
+
+#### verify_client_url
+
+ക്ലയന്റുകളെ പരിശോധിക്കാനുള്ള URL.
+
+ഒബ്ജക്റ്റ് ഫോർമാറ്റ്:
+
+```json
+{
+  "url": "",
+
+  ... // HTTP ക്ലയന്റ് ഫീൽഡുകൾ
+}
+```
+
+അറേ മൂല്യം `__URL__` എന്ന സ്ട്രിംഗായി സജ്ജീകരിക്കുന്നത് താഴെ പറയുന്നത് കോൺഫിഗർ ചെയ്യുന്നതിന് തുല്യമാണ്:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="sing-box 1.15.0 മുതൽ" />
+
+ക്ലയന്റുകളെ പരിശോധിക്കാനുള്ള Tailcat ഇൻബൗണ്ട് ടാഗുകൾ.
+
+#### verify_client_key
+
+<Callout type="info" title="sing-box 1.15.0 മുതൽ" />
+
+ക്ലയന്റുകളെ പരിശോധിക്കാനുള്ള Tailcat പബ്ലിക് കീകൾ.
+
+#### home
+
+റൂട്ട് പാതയിൽ എന്താണ് നൽകേണ്ടത്. ഇത് ശൂന്യമായി വിടാം (ഡിഫോൾട്ട്, ഒരു ഡിഫോൾട്ട് ഹോംപേജിനായി), ശൂന്യമായ പേജിനായി `blank`, അല്ലെങ്കിൽ റീഡയറക്ട് ചെയ്യാനുള്ള ഒരു URL.
+
+#### mesh_with
+
+മറ്റ് DERP സെർവറുകളുമായി മെഷ് ചെയ്യുക.
+
+ഒബ്ജക്റ്റ് ഫോർമാറ്റ്:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // ഡയൽ ഫീൽഡുകൾ
+}
+```
+
+ഒബ്ജക്റ്റ് ഫീൽഡുകൾ:
+
+- `server`: **ആവശ്യമാണ്** DERP സെർവർ വിലാസം.
+- `server_port`: **ആവശ്യമാണ്** DERP സെർവർ പോർട്ട്.
+- `host`: ഇഷ്ടാനുസൃത DERP ഹോസ്റ്റ്നെയിം.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `ഡയൽ ഫീൽഡുകൾ`: [ഡയൽ ഫീൽഡുകൾ](/configuration/shared/dial/)
+
+#### mesh_psk
+
+DERP മെഷിനുള്ള പ്രീ-ഷെയർഡ് കീ.
+
+#### mesh_psk_file
+
+DERP മെഷിനുള്ള പ്രീ-ഷെയർഡ് കീ ഫയൽ.
+
+#### stun
+
+STUN സെർവർ ലിസൺ ഓപ്ഷനുകൾ.
+
+ഒബ്ജക്റ്റ് ഫോർമാറ്റ്:
+
+```json
+{
+  "enabled": true,
+  
+  ... // ലിസൺ ഫീൽഡുകൾ
+}
+```
+
+ഒബ്ജക്റ്റ് ഫീൽഡുകൾ:
+
+- `enabled`: **ആവശ്യമാണ്** STUN സെർവർ പ്രവർത്തനക്ഷമമാക്കുക.
+- `listen`: **ആവശ്യമാണ്** STUN സെർവർ ലിസൺ വിലാസം, ഡിഫോൾട്ടായി `::`.
+- `listen_port`: **ആവശ്യമാണ്** STUN സെർവർ ലിസൺ പോർട്ട്, ഡിഫോൾട്ടായി `3478`.
+- `മറ്റ് ലിസൺ ഫീൽഡുകൾ`: [ലിസൺ ഫീൽഡുകൾ](/configuration/shared/listen/)
+
+`stun` മൂല്യം `__PORT__` എന്ന സംഖ്യയായി സജ്ജീകരിക്കുന്നത് താഴെ പറയുന്നത് കോൺഫിഗർ ചെയ്യുന്നതിന് തുല്യമാണ്:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

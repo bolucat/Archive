@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### Kentät [#fields]
+
+#### service
+
+**Pakollinen**
+
+[Resolved-palvelun](/configuration/service/resolved/) tunniste.
+
+#### accept_default_resolvers
+
+Ilmaisee, hyväksytäänkö oletus-DNS-selvittimet varakyselyille täsmäävien verkkotunnusten lisäksi.
+
+Oletus-DNS-selvittimillä tarkoitetaan DNS-palvelimia, joille on asetettu `SetLinkDefaultRoute` tai `SetLinkDomains ~.`.
+
+Jos tämä ei ole käytössä, `NXDOMAIN` palautetaan pyynnöille, jotka eivät täsmää haku- tai täsmäysverkkotunnuksiin.
+
+### Esimerkkejä [#examples]
+
+<Tabs items={["Vain split DNS", "Käytä globaalina DNS:nä"]}>
+<Tab value="Vain split DNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Käytä globaalina DNS:nä">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

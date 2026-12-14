@@ -1,0 +1,187 @@
+---
+title: OCM
+---
+
+<Callout type="error" title="Odstranjeno v različici sing-box 1.14.10">
+
+Storitev OCM je bila odstranjena v različici sing-box 1.14.10. Ta uporaba nima vrednosti; namesto tega uporabite ADE. Storitev že dolgo ne more pravilno delovati in prinaša tveganja.
+
+</Callout>
+
+Storitev OCM (OpenAI Codex Multiplexer) je storitev za multipleksiranje, ki vam omogoča oddaljen dostop do vaše lokalne naročnine OpenAI Codex prek žetonov po meri.
+
+Upravlja preverjanje pristnosti OAuth z API-jem OpenAI na vašem lokalnem računalniku, medtem ko oddaljenim odjemalcem omogoča preverjanje pristnosti z žetoni po meri.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "ocm",
+
+  ... // Polja za poslušanje
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### Polja za poslušanje [#listen-fields]
+
+Podrobnosti so v [Polja za poslušanje](/configuration/shared/listen/).
+
+### Polja [#fields]
+
+#### credential_path
+
+Pot do datoteke poverilnic OAuth za OpenAI.
+
+Če ni določena, se privzeto uporabi:
+- `$CODEX_HOME/auth.json`, če je nastavljena spremenljivka okolja `CODEX_HOME`
+- `~/.codex/auth.json` v nasprotnem primeru
+
+Osveženi žetoni se samodejno zapišejo nazaj na isto mesto.
+
+#### usages_path
+
+Pot do datoteke za shranjevanje združene statistike uporabe API-ja.
+
+Če ni določena, je sledenje uporabi onemogočeno.
+
+Kadar je omogočeno, storitev spremlja in shranjuje obsežno statistiko, vključno z:
+- številom zahtev
+- porabo žetonov (vhodni, izhodni, predpomnjeni)
+- izračunanimi stroški v USD na podlagi cenika API-ja OpenAI
+
+Statistika je razvrščena po modelu in izbirno po uporabniku, kadar je preverjanje pristnosti omogočeno.
+
+Datoteka s statistiko se samodejno shrani vsako minuto in ob zaustavitvi storitve.
+
+#### users
+
+Seznam pooblaščenih uporabnikov za preverjanje pristnosti z žetonom.
+
+Če je prazen, preverjanje pristnosti ni potrebno.
+
+Oblika objekta:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+Polja objekta:
+
+- `name`: Uporabniško ime za sledenje.
+- `token`: Nosilni žeton za preverjanje pristnosti. Odjemalci se preverijo tako, da nastavijo glavo `Authorization: Bearer <token>`.
+
+#### headers
+
+Glave HTTP po meri, ki se pošljejo API-ju OpenAI.
+
+Te glave preglasijo vse obstoječe glave z enakim imenom.
+
+#### detour
+
+Oznaka odhodne povezave za povezovanje z API-jem OpenAI.
+
+#### tls
+
+Konfiguracija TLS, glejte [TLS](/configuration/shared/tls/#inbound).
+
+### Primer [#example]
+
+#### Strežnik [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "127.0.0.1",
+      "listen_port": 8080
+    }
+  ]
+}
+```
+
+#### Odjemalec [#client]
+
+Dodajte v `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # nastavi kot privzeti profil
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # če najnovejši model še ni javno dostopen
+# model_reasoning_effort = "xhigh"
+```
+
+Nato zaženite:
+
+```bash
+codex --profile ocm
+```
+
+### Primer s preverjanjem pristnosti [#example-with-authentication]
+
+#### Strežnik [#server-1]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./codex-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "sk-ocm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "sk-ocm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Odjemalec [#client-1]
+
+Dodajte v `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # nastavi kot privzeti profil
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+experimental_bearer_token = "sk-ocm-hello-world"
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # če najnovejši model še ni javno dostopen
+# model_reasoning_effort = "xhigh"
+```
+
+Nato zaženite:
+
+```bash
+codex --profile ocm
+```

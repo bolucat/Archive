@@ -1,0 +1,124 @@
+---
+title: DNS01 ଚ୍ୟାଲେଞ୍ଜ ଫିଲ୍ଡଗୁଡ଼ିକ
+---
+
+<Callout type="info" title="sing-box 1.14.0 ରେ ପରିବର୍ତ୍ତନ">
+
+- ➕ [ttl](#ttl)
+- ➕ [propagation_delay](#propagation_delay)
+- ➕ [propagation_timeout](#propagation_timeout)
+- ➕ [resolvers](#resolvers)
+- ➕ [override_domain](#override_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 ରେ ପରିବର୍ତ୍ତନ">
+
+- ➕ [alidns.security_token](#security_token)
+- ➕ [cloudflare.zone_token](#zone_token)
+- ➕ [acmedns](#acme-dns)
+
+</Callout>
+
+### ଗଠନ
+
+```json
+{
+  "ttl": "",
+  "propagation_delay": "",
+  "propagation_timeout": "",
+  "resolvers": [],
+  "override_domain": "",
+  "provider": "",
+
+  ... // ପ୍ରଦାନକାରୀ ଫିଲ୍ଡଗୁଡ଼ିକ
+}
+```
+
+### ଫିଲ୍ଡଗୁଡ଼ିକ
+
+#### ttl
+
+<Callout type="info" title="sing-box 1.14.0 ଠାରୁ" />
+
+DNS ଚ୍ୟାଲେଞ୍ଜ ପାଇଁ ବ୍ୟବହୃତ ଅସ୍ଥାୟୀ TXT ରେକର୍ଡର TTL।
+
+#### propagation_delay
+
+<Callout type="info" title="sing-box 1.14.0 ଠାରୁ" />
+
+ପ୍ରସାର ଯାଞ୍ଚ ଆରମ୍ଭ କରିବା ପୂର୍ବରୁ ଚ୍ୟାଲେଞ୍ଜ ରେକର୍ଡ ତିଆରି କରିବା ପରେ କେତେ ସମୟ ଅପେକ୍ଷା କରିବେ।
+
+#### propagation_timeout
+
+<Callout type="info" title="sing-box 1.14.0 ଠାରୁ" />
+
+ଚ୍ୟାଲେଞ୍ଜ ରେକର୍ଡ ପ୍ରସାରିତ ହେବା ପାଇଁ ଅପେକ୍ଷା କରିବାର ସର୍ବାଧିକ ସମୟ।
+
+ପ୍ରସାର ଯାଞ୍ଚ ଅକ୍ଷମ କରିବାକୁ `-1` ସେଟ୍ କରନ୍ତୁ।
+
+#### resolvers
+
+<Callout type="info" title="sing-box 1.14.0 ଠାରୁ" />
+
+DNS ପ୍ରସାର ଯାଞ୍ଚ ପାଇଁ ବ୍ୟବହାର କରିବାକୁ ଥିବା ପସନ୍ଦିତ DNS ରିଜଲ୍ଭର୍।
+
+#### override_domain
+
+<Callout type="info" title="sing-box 1.14.0 ଠାରୁ" />
+
+DNS ଚ୍ୟାଲେଞ୍ଜ ରେକର୍ଡ ପାଇଁ ବ୍ୟବହୃତ ଡୋମେନ୍ ନାମ ଓଭରରାଇଡ୍ କରନ୍ତୁ।
+
+ଯେତେବେଳେ `_acme-challenge` ଏକ ଭିନ୍ନ ଜୋନ୍‌କୁ ଦିଆଯାଇଥାଏ ସେତେବେଳେ ଉପଯୋଗୀ।
+
+#### provider
+
+DNS ପ୍ରଦାନକାରୀ। ପ୍ରଦାନକାରୀ-ନିର୍ଦ୍ଦିଷ୍ଟ ଫିଲ୍ଡଗୁଡ଼ିକ ପାଇଁ ତଳେ ଦେଖନ୍ତୁ।
+
+### ପ୍ରଦାନକାରୀ ଫିଲ୍ଡଗୁଡ଼ିକ
+
+#### Alibaba Cloud DNS
+
+```json
+{
+  "provider": "alidns",
+  "access_key_id": "",
+  "access_key_secret": "",
+  "region_id": "",
+  "security_token": ""
+}
+```
+
+##### security_token
+
+STS ଅସ୍ଥାୟୀ କ୍ରେଡେନସିଆଲ୍ ପାଇଁ ସୁରକ୍ଷା ଟୋକେନ୍।
+
+#### Cloudflare
+
+```json
+{
+  "provider": "cloudflare",
+  "api_token": "",
+  "zone_token": ""
+}
+```
+
+##### zone_token
+
+`Zone:Read` ଅନୁମତି ସହ ବୈକଳ୍ପିକ API ଟୋକେନ୍।
+
+ପ୍ରଦାନ କରାଗଲେ, `api_token` କୁ ଏକକ ଜୋନ୍‌ରେ ସୀମିତ କରିବାକୁ ଅନୁମତି ଦିଏ।
+
+#### ACME-DNS
+
+```json
+{
+  "provider": "acmedns",
+  "username": "",
+  "password": "",
+  "subdomain": "",
+  "server_url": ""
+}
+```
+
+ବିବରଣୀ ପାଇଁ [ACME-DNS](https://github.com/joohoi/acme-dns) ଦେଖନ୍ତୁ।

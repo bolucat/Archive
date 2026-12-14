@@ -1,0 +1,40 @@
+---
+title: Direct
+---
+
+`direct` 인바운드는 터널 서버입니다.
+
+### 구조
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // 리슨 필드
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### 리슨 필드
+
+자세한 내용은 [리슨 필드](/configuration/shared/listen/)를 참조하세요.
+
+### 필드
+
+#### network
+
+리슨할 네트워크로, `tcp` `udp` 중 하나입니다.
+
+비어 있으면 둘 다 사용합니다.
+
+#### override_address
+
+연결 대상 주소를 재정의합니다.
+
+#### override_port
+
+연결 대상 포트를 재정의합니다.

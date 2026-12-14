@@ -1,0 +1,34 @@
+---
+title: DHCP
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+        "tag": "",
+
+        "interface": "",
+        
+        // Dial-fält
+      }
+    ]
+  }
+}
+```
+
+### Fält [#fields]
+
+#### interface
+
+Namnet på gränssnittet att lyssna på.
+
+Om det utelämnas används standardgränssnittet.
+
+### Dial-fält [#dial-fields]
+
+Se [Dial-fält](/configuration/shared/dial/) för mer information.

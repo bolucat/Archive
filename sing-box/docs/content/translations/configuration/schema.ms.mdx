@@ -1,0 +1,44 @@
+---
+title: JSON Schema
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+sing-box menyediakan JSON Schema Draft 2020-12 untuk fail konfigurasi.
+Editor yang serasi boleh menggunakannya untuk pelengkapan dan pengesahan.
+
+### Struktur
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json"
+}
+```
+
+### Medan
+
+#### $schema
+
+URI skema yang digunakan oleh editor yang serasi.
+
+Skema yang diterbitkan bersama dokumentasi ini tersedia di
+[sing-box.sagernet.org/schema.json](https://sing-box.sagernet.org/schema.json).
+
+### Jana
+
+Gunakan arahan berikut untuk menjana skema yang sepadan dengan binari yang dipasang:
+
+```bash
+sing-box schema -o schema.json
+```
+
+Tanpa `--output`, skema ditulis ke output standard.
+Skema yang dijana mencerminkan ciri yang disertakan dalam binaan semasa.
+
+Anda kemudian boleh merujuk skema setempat daripada fail konfigurasi:
+
+```json
+{
+  "$schema": "./schema.json"
+}
+```

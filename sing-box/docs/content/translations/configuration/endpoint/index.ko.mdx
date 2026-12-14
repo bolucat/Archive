@@ -1,0 +1,36 @@
+---
+title: 엔드포인트
+---
+
+엔드포인트는 인바운드와 아웃바운드 동작을 모두 갖는 프로토콜입니다.
+
+### 구조
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### 필드
+
+| 유형               | 형식                                      |
+|------------------|-----------------------------------------|
+| `wireguard`      | [WireGuard](/configuration/endpoint/wireguard/)               |
+| `tailscale`      | [Tailscale](/configuration/endpoint/tailscale/)               |
+| `openconnect`    | [OpenConnect 클라이언트](/configuration/endpoint/openconnect/)    |
+| `openvpn-client` | [OpenVPN 클라이언트](/configuration/endpoint/openvpn-client/)     |
+| `openvpn-server` | [OpenVPN 서버](/configuration/endpoint/openvpn-server/)       |
+| `ikev2-client`   | [IKEv2 클라이언트](/configuration/endpoint/ikev2-client/)         |
+| `ikev2-server`   | [IKEv2 서버](/configuration/endpoint/ikev2-server/)           |
+| `masque-client`  | [MASQUE 클라이언트](/configuration/endpoint/masque-client/)       |
+| `masque-server`  | [MASQUE 서버](/configuration/endpoint/masque-server/)         |
+
+#### tag
+
+엔드포인트의 태그입니다.

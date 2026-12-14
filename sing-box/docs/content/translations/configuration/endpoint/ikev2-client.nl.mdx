@@ -1,0 +1,282 @@
+---
+title: IKEv2-client
+---
+
+<Callout type="info" title="Sinds sing-box 1.15.0" />
+
+Het `ikev2-client`-eindpunt is een IKEv2/IPsec-client ([RFC 7296](https://datatracker.ietf.org/doc/html/rfc7296)).
+
+## Structuur [#structure]
+
+```json
+{
+  "type": "ikev2-client",
+  "tag": "ikev2-client",
+
+  "server": "127.0.0.1",
+  "server_port": 500,
+  "transport": "udp",
+  "nat_traversal_port": 4500,
+  "tcp_fallback": true,
+  "tcp_fallback_port": 4500,
+  "local_id": "",
+  "remote_id": "",
+  "certificate": [],
+  "certificate_path": "",
+  "pre_shared_key": "",
+  "username": "",
+  "password": "",
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "eap_tls": {
+    "identity": "",
+    "server_name": "",
+    "certificate": [],
+    "certificate_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": ""
+  },
+  "ike_proposals": [],
+  "esp_proposals": [],
+  "post_quantum": "",
+  "dpd_interval": "2m",
+  "ike_lifetime": "4h",
+  "child_lifetime": "2h",
+  "system": false,
+  "name": "",
+  "mtu": 0,
+  "on_demand": false,
+
+  ... // UDP-NAT-velden
+  ... // Verbindingsvelden
+}
+```
+
+## Velden [#fields]
+
+### server
+
+**Vereist**
+
+Het serveradres.
+
+### server_port
+
+Beginpoort voor het gekozen transport. Standaard `500` voor `udp` en `4500` voor `udp_encapsulation` en `tcp`.
+
+### transport
+
+| Waarde              | Gedrag |
+|---------------------|----------|
+| `udp`               | Begin op `server_port` en schakel daarna over naar `nat_traversal_port` ([RFC 3948](https://datatracker.ietf.org/doc/html/rfc3948)). |
+| `udp_encapsulation` | Gebruik UDP-encapsulatie op `server_port` vanaf het eerste bericht. |
+| `tcp`               | Gebruik TCP-encapsulatie op `server_port` ([RFC 9329](https://datatracker.ietf.org/doc/html/rfc9329)). |
+
+Standaard `udp`.
+
+### nat_traversal_port
+
+UDP-poort voor NAT-traversal. Alleen beschikbaar met `udp`. Standaard `4500`.
+
+Als dit dezelfde poort is als `server_port`, begint de UDP-encapsulatie bij het eerste bericht.
+
+### tcp_fallback
+
+Probeer het opnieuw via TCP als het transport `udp` of `udp_encapsulation` mislukt tijdens het opzetten van de verbinding.
+
+Standaard uitgeschakeld.
+
+### tcp_fallback_port
+
+TCP-poort die wordt gebruikt als `tcp_fallback` is ingeschakeld. Standaard `4500`.
+
+### local_id
+
+IKE-identiteit van de client.
+
+| Indeling                                   | Identiteitstype  |
+|--------------------------------------------|------------------|
+| IP-adres                                   | `ID_IPV4_ADDR` / `ID_IPV6_ADDR` |
+| Domeinnaam, of `@` gevolgd door een domein | `ID_FQDN`        |
+| E-mailadres, of `@@` gevolgd door een waarde | `ID_RFC822_ADDR` |
+| `@#` gevolgd door hexadecimale cijfers     | `ID_KEY_ID`      |
+| `dn:` gevolgd door een distinguished name  | `ID_DER_ASN1_DN` |
+| `%null`                                    | `ID_NULL`        |
+
+Een distinguished name wordt geschreven in de volgorde van het onderwerp van het certificaat, zoals `openssl x509 -subject` dat weergeeft, bijvoorbeeld `dn:C=US, O=Example, CN=client`.
+
+De standaardwaarde is de certificaatidentiteit bij certificaatverificatie, de EAP-identiteit bij EAP-TLS, `username` bij EAP-MSCHAPv2 en een willekeurige sleutel-ID bij een vooraf gedeelde sleutel.
+
+Bij verificatie met een certificaat moet deze overeenkomen met het certificaat.
+
+### remote_id
+
+IKE-identiteit van de server, in dezelfde indeling als `local_id`.
+
+Als dit is ingesteld, moet de server zich met deze identiteit verifiëren.
+
+Standaard moet het servercertificaat geldig zijn voor `server`.
+
+### certificate
+
+Array met regels van vertrouwde CA-certificaten om het servercertificaat te controleren, in PEM-indeling.
+
+Als dit leeg is, worden de vertrouwde CA-certificaten gebruikt die in [Certificaat](/configuration/certificate/) zijn geconfigureerd.
+
+Bij een vooraf gedeelde sleutel wordt het servercertificaat niet gecontroleerd.
+
+### certificate_path
+
+Pad naar vertrouwde CA-certificaten om het servercertificaat te controleren, in PEM-indeling.
+
+### pre_shared_key
+
+Verifieer met een vooraf gedeelde sleutel.
+
+De server wordt met dezelfde sleutel geverifieerd.
+
+Precies één van `pre_shared_key`, `username`, `client_certificate` of `client_certificate_path`, en `eap_tls` moet zijn ingesteld.
+
+### username
+
+EAP-MSCHAPv2-gebruikersnaam.
+
+### password
+
+EAP-MSCHAPv2-wachtwoord.
+
+### client_certificate
+
+Array met regels van de clientcertificaatketen voor IKEv2-certificaatverificatie, in PEM-indeling.
+
+### client_certificate_path
+
+Pad naar de clientcertificaatketen voor IKEv2-certificaatverificatie, in PEM-indeling.
+
+### client_key
+
+Array met regels van de privésleutel van de client voor IKEv2-certificaatverificatie, in PEM-indeling.
+
+### client_key_path
+
+Pad naar de privésleutel van de client voor IKEv2-certificaatverificatie, in PEM-indeling.
+
+### eap_tls
+
+Verifieer met EAP-TLS.
+
+Stel binnen `eap_tls` `client_certificate` of `client_certificate_path` in, en `client_key` of `client_key_path`.
+
+#### identity
+
+EAP-identiteit.
+
+Standaard wordt de identiteit van het clientcertificaat gebruikt.
+
+#### server_name
+
+Servernaam om het interne TLS-servercertificaat te controleren.
+
+Standaard wordt `remote_id` of `server` gebruikt.
+
+#### certificate
+
+Array met regels van vertrouwde CA-certificaten om het interne TLS-servercertificaat te controleren, in PEM-indeling.
+
+Standaard worden de buitenste vertrouwde CA-certificaten gebruikt.
+
+#### certificate_path
+
+Pad naar vertrouwde CA-certificaten om het interne TLS-servercertificaat te controleren, in PEM-indeling.
+
+#### client_certificate
+
+Array met regels van de certificaatketen van de client, in PEM-indeling.
+
+#### client_certificate_path
+
+Het pad naar de certificaatketen van de client, in PEM-indeling.
+
+#### client_key
+
+Array met regels van de privésleutel van de client, in PEM-indeling.
+
+#### client_key_path
+
+Het pad naar de privésleutel van de client, in PEM-indeling.
+
+### ike_proposals
+
+IKE SA-voorstellen in strongSwan-indeling.
+
+Voor oudere peers ondersteunen IKE- en ESP-voorstellen `sha1` en `modp1024`. IKE-voorstellen ondersteunen ook `prfsha1`. Deze algoritmen zijn standaard uitgeschakeld.
+
+Sluit `post_quantum` uit.
+
+### esp_proposals
+
+ESP-voorstellen (Child SA) in strongSwan-indeling. Methoden voor sleuteluitwisseling in deze voorstellen gelden bij het vernieuwen van de sleutels van een Child SA.
+
+### post_quantum
+
+Gebruik ML-KEM als extra sleuteluitwisseling voor de IKE SA ([RFC 9370](https://datatracker.ietf.org/doc/html/rfc9370)).
+
+| Waarde      | Gedrag |
+|-------------|----------|
+| `preferred` | Verkies hybride sleuteluitwisseling en sta klassieke sleuteluitwisseling toe. |
+| `required`  | Vereis hybride sleuteluitwisseling. |
+
+Standaard uitgeschakeld. Deze instelling wijzigt de ESP-voorstellen niet.
+
+### dpd_interval
+
+Inactiviteitsinterval voordat de peer wordt gepeild. Standaard `2m`.
+
+### ike_lifetime
+
+Maximale levensduur van een IKE SA. Standaard `4h`.
+
+### child_lifetime
+
+Maximale levensduur van een Child SA. Standaard `2h`.
+
+### system
+
+Gebruik een systeeminterface.
+
+Vereist rechten en mag niet conflicteren met bestaande systeeminterfaces.
+
+Het eindpunt configureert de interfaceadressen en MTU, maar installeert geen
+routes of DNS-instellingen in het besturingssysteem.
+
+Als dit is uitgeschakeld, gebruikt sing-box de interne netwerkstack.
+
+### name
+
+Aangepaste naam voor de systeeminterface.
+
+Standaard wordt een automatisch gegenereerde `ikev2`-interfacenaam gebruikt.
+
+### mtu
+
+Tunnel-MTU.
+
+Als dit is ingesteld, wordt deze gebruikt, ook als een pad van 1500 bytes die niet kan dragen (bijvoorbeeld op jumboframe-verbindingen), en wordt deze alleen verlaagd als een kleinere pad-MTU wordt gedetecteerd.
+
+Standaard wordt de grootste MTU gebruikt die in een pad van 1500 bytes past; deze wordt verlaagd als een kleinere pad-MTU wordt gedetecteerd.
+
+### on_demand
+
+Sta toe dat het eindpunt wordt losgekoppeld als dat nodig is.
+
+## UDP-NAT-velden [#udp-nat-fields]
+
+Zie [UDP-NAT-velden](/configuration/shared/udp-nat/) voor meer informatie.
+
+## Verbindingsvelden [#dial-fields]
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor meer informatie.

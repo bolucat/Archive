@@ -1,0 +1,86 @@
+---
+title: HTTP
+---
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-in",
+  
+  ... // Πεδία Listen
+  
+  "version": [],
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "tls": {},
+  "set_system_proxy": false,
+
+  ... // Πεδία HTTP2 / Πεδία QUIC
+}
+```
+
+### Πεδία Listen [#listen-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Listen](/configuration/shared/listen/).
+
+### Πεδία [#fields]
+
+#### version
+
+<Callout type="info" title="Από το sing-box 1.15.0" />
+
+Λίστα εκδόσεων HTTP προς εξυπηρέτηση.
+
+Διαθέσιμες τιμές: `1`, `2`, `3`.
+
+Από προεπιλογή χρησιμοποιούνται `1` και `2`.
+
+Απαιτείται TLS για το `3`.
+
+#### tls
+
+Ρυθμίσεις TLS, δείτε το [TLS](/configuration/shared/tls/#inbound).
+
+#### users
+
+Χρήστες HTTP.
+
+Δεν απαιτείται έλεγχος ταυτότητας αν είναι κενό.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux, Android, Windows και macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+Για λειτουργία σε Android και πλατφόρμες Apple χωρίς δικαιώματα, χρησιμοποιήστε αντ’ αυτού το `tun.platform.http_proxy`.
+
+</Callout>
+
+Αυτόματος ορισμός της διαμόρφωσης διακομιστή μεσολάβησης συστήματος κατά την εκκίνηση και καθαρισμός κατά τη διακοπή.
+
+### Πεδία HTTP2 [#http2-fields]
+
+<Callout type="info" title="Από το sing-box 1.15.0" />
+
+Όταν το `version` περιέχει `2`.
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία HTTP2](/configuration/shared/http2/).
+
+### Πεδία QUIC [#quic-fields]
+
+<Callout type="info" title="Από το sing-box 1.15.0" />
+
+Όταν το `version` περιέχει `3`, τα [Πεδία HTTP2](#http2-fields) αντικαθίστανται από τα Πεδία QUIC.
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία QUIC](/configuration/shared/quic/).

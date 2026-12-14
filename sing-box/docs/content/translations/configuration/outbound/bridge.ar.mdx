@@ -1,0 +1,79 @@
+---
+title: Bridge
+---
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+<Callout type="info">
+
+يتطلب صلاحيات. مدعوم على Linux وmacOS وWindows وAndroid مع صلاحيات root وiOS بعد كسر الحماية.
+
+للعملاء الرسوميين: على macOS، متاح فقط في الإصدار المستقل ويتطلب
+Helper Service؛ وعلى Android، يتطلب صلاحية root؛ وعلى iOS، يتطلب كسر الحماية.
+
+</Callout>
+
+`bridge` هو نظير الصادر `direct` في الطبقة L3: فهو يمرر اتصالات L3
+(TCP وUDP وICMP) مباشرةً عبر واجهة شبكة. وجّه حركة مرور L3 إليه من TUN
+أو من نقاط نهاية L3 أخرى عبر الإجراء `route` في
+[المطابقة المسبقة](/configuration/shared/pre-match/)؛ وسيتم رفض اتصالات L4.
+
+سيتم رفض حركة المرور إلى العناوين المحلية للجهاز (loopback، أو العناوين المخصصة
+لواجهات الشبكة الخاصة به).
+
+يوصى باستخدام [`preferred_by`](/configuration/route/rule/#preferred_by)
+كبوابة في قاعدة `route`: فهو لا يطابق إلا في
+[المطابقة المسبقة](/configuration/shared/pre-match/) ويستثني العناوين المحلية التي
+لا يمكن توجيهها.
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### الحقول [#fields]
+
+#### interface
+
+اسم الواجهة التي تخرج منها حركة المرور المُمرَّرة.
+
+ستُستخدم الواجهة الافتراضية افتراضيًا.
+
+#### bridge_name
+
+بادئة اسم مخصصة لواجهة TUN الخاصة بـ bridge، ويُستخدم `bridge` افتراضيًا.
+
+غير فعّال على منصات Apple.
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+مدعوم على Linux فقط.
+
+</Callout>
+
+فهرس جدول iproute2 في Linux.
+
+يُستخدم `2200` + فهرس المثيل افتراضيًا.
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+مدعوم على Linux فقط.
+
+</Callout>
+
+فهرس بداية قواعد iproute2 في Linux.
+
+يُستخدم `100` افتراضيًا.

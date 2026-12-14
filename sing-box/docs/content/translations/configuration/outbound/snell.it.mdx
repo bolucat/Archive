@@ -1,0 +1,127 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+### Struttura [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 4,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "obfs_mode": "",
+  "obfs_host": "",
+
+  ... // Campi di connessione
+}
+```
+
+### Struttura della versione 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 6,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "mode": "",
+
+  ... // Campi di connessione
+}
+```
+
+### Campi [#fields]
+
+#### server
+
+**Obbligatorio**
+
+L’indirizzo del server.
+
+#### server_port
+
+**Obbligatorio**
+
+La porta del server.
+
+#### version
+
+**Obbligatorio**
+
+La versione del protocollo Snell, una tra `4` `6`.
+
+La versione `4` supporta l’offuscamento HTTP (`obfs_mode` / `obfs_host`); la versione `6`
+lo sostituisce con il traffic shaping (`mode`) e richiede una `psk` da 12 a 255
+byte.
+
+<Callout type="info">
+
+Poiché non supportiamo intenzionalmente la modalità proxy QUIC di Snell v5, il protocollo di rete v5
+è di fatto identico a v4, quindi non viene fornito un server v4 o un client v5 separato.
+
+</Callout>
+
+#### psk
+
+**Obbligatorio**
+
+La chiave precondivisa.
+
+#### userkey
+
+La chiave utente, usata per autenticarsi presso un server multiutente.
+
+#### reuse
+
+Abilita il riutilizzo delle connessioni (il comando `CONNECT` di Snell v2).
+
+#### network
+
+Rete abilitata.
+
+Una tra `tcp` `udp`.
+
+Per impostazione predefinita sono abilitate entrambe.
+
+#### obfs_mode
+
+**Solo versione 4**
+
+Modalità di offuscamento HTTP, una tra `none` `http`.
+
+Per impostazione predefinita viene usato `none`.
+
+#### obfs_host
+
+**Solo versione 4**
+
+L’intestazione HTTP `Host` inviata quando `obfs_mode` è `http`.
+
+Per impostazione predefinita viene usato `bing.com`.
+
+#### mode
+
+**Solo versione 6**
+
+Modalità di traffic shaping, una tra `default` `unshaped` `unsafe-raw`.
+
+Per impostazione predefinita viene usato `default`.
+
+### Campi di connessione [#dial-fields]
+
+Consulta [Campi di connessione](/configuration/shared/dial/) per i dettagli.

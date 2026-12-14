@@ -1,0 +1,43 @@
+---
+title: Espacio de nombres de red
+---
+
+<Callout type="info" title="Desde sing-box 1.14.0" />
+
+<Callout type="info">
+
+Solo compatible con Linux.
+
+</Callout>
+
+Los espacios de nombres de red permiten que entrantes y salientes se ejecuten dentro de un espacio de nombres de red de Linux independiente,
+referenciado por etiqueta desde [tun](/configuration/inbound/tun/#netns),
+[Campos de escucha](/configuration/shared/listen/#netns) y [Campos de marcación](/configuration/shared/dial/#netns).
+
+### Estructura [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+Tipo de espacio de nombres de red; se usa `default` de forma predeterminada.
+
+| Tipo      | Formato                                                           |
+|-----------|-------------------------------------------------------------------|
+| `default` | [Predeterminado](/configuration/network-namespace/default/)       |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/)              |
+
+#### tag
+
+**Obligatorio**
+
+Etiqueta del espacio de nombres de red.

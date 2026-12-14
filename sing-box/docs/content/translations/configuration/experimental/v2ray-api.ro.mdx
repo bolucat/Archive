@@ -1,0 +1,56 @@
+---
+title: V2Ray API
+---
+
+<Callout type="info">
+
+V2Ray API nu este inclus implicit; consultați [Instalare](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Structură [#structure]
+
+```json
+{
+  "listen": "127.0.0.1:8080",
+  "stats": {
+    "enabled": true,
+    "inbounds": [
+      "socks-in"
+    ],
+    "outbounds": [
+      "proxy",
+      "direct"
+    ],
+    "users": [
+      "sekai"
+    ]
+  }
+}
+```
+
+### Câmpuri [#fields]
+
+#### listen
+
+Adresa de ascultare pentru API-ul gRPC. Dacă este gol, V2Ray API va fi dezactivat.
+
+#### stats
+
+Setările serviciului de statistici de trafic.
+
+#### stats.enabled
+
+Activează serviciul de statistici.
+
+#### stats.inbounds
+
+Lista intrărilor pentru contorizarea traficului.
+
+#### stats.outbounds
+
+Lista ieșirilor pentru contorizarea traficului.
+
+#### stats.users
+
+Lista utilizatorilor pentru contorizarea traficului.

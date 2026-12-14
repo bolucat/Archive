@@ -1,0 +1,131 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="sing-box 1.14.0의 변경 사항">
+
+- ➕ [accept_search_domain](#accept_search_domain)
+
+</Callout>
+
+### 구조
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "tag": "",
+
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### 필드
+
+#### endpoint
+
+**필수**
+
+[Tailscale 엔드포인트](/configuration/endpoint/tailscale/)의 태그입니다.
+
+#### accept_default_resolvers
+
+MagicDNS 외에 폴백 쿼리에 기본 DNS 리졸버를 수락할지 여부입니다.
+
+활성화하지 않으면 Tailscale이 아닌 도메인 쿼리에는 `NXDOMAIN`이 반환됩니다.
+
+#### accept_search_domain
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+활성화하면 단일 레이블 쿼리(예: `my-device`)는 하나가 확인될 때까지 각 Tailscale 검색 도메인에 대해 재시도됩니다.
+
+### 예시
+
+<Tabs items={["MagicDNS만", "전역 DNS로 사용"]}>
+<Tab value="MagicDNS만">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ts",
+        "action": "route",
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="전역 DNS로 사용">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

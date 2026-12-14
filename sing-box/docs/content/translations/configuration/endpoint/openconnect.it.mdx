@@ -1,0 +1,654 @@
+---
+title: Client OpenConnect
+---
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+<Callout type="info" title="Modifiche in sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+**Solo client**
+
+## Struttura [#structure]
+
+```json
+{
+  "type": "openconnect",
+  "tag": "oc-client",
+
+  "system": false,
+  "name": "",
+
+  ... // Campi NAT UDP
+
+  "server": "vpn.example.com",
+  "flavor": "anyconnect",
+  "username": "",
+  "password": "",
+  "auth_group": "",
+  "cookie": "",
+  "token": {
+    "mode": "",
+    "secret": "",
+    "secret_path": "",
+    "pin": "",
+    "password": "",
+    "device_id": "",
+    "counter": 0
+  },
+  "reported_os": "",
+  "user_agent": "",
+  "version": "",
+  "local_hostname": "",
+  "mobile": {
+    "platform_version": "",
+    "device_type": "",
+    "device_unique_id": ""
+  },
+  "csd": {
+    "wrapper_path": ""
+  },
+  "hip": {
+    "wrapper_path": ""
+  },
+  "tncc": {
+    "wrapper_path": "",
+    "device_id": "",
+    "user_agent": "",
+    "machine_identification_enabled": false,
+    "certificates": [
+      {
+        "certificate": [],
+        "certificate_path": ""
+      }
+    ]
+  },
+  "fortinet_host_check": {
+    "hostcheck": "",
+    "check_virtual_desktop": ""
+  },
+  "no_udp": false,
+  "dtls_local_port": 0,
+  "compression_disabled": false,
+  "compression_mode": "",
+  "ipv6_disabled": false,
+  "http_keepalive_disabled": false,
+  "xml_post_disabled": false,
+  "external_auth_disabled": false,
+  "password_authentication_disabled": false,
+  "tcp_keep_alive_enabled": false,
+  "pfs": false,
+  "mtu": 0,
+  "base_mtu": 0,
+  "dpd_interval": "",
+  "reconnect_timeout": "",
+  "trojan_interval": "",
+  "queue_length": 0,
+  "allow_insecure_crypto": false,
+  "tls": {
+    "insecure": false,
+    "server_name": "",
+    "peer_fingerprint": [],
+    "system_trust_disabled": false,
+    "certificate_authority": [],
+    "certificate_authority_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": "",
+    "client_key_password": "",
+    "mca_certificate": [],
+    "mca_certificate_path": "",
+    "mca_key": [],
+    "mca_key_path": "",
+    "mca_key_password": ""
+  },
+  "form_entries": [
+    {
+      "form_id": "",
+      "submission_key": "",
+      "name": "",
+      "value": "",
+      "promote": false
+    }
+  ],
+  "on_demand": false,
+
+  ... // Campi di connessione
+}
+```
+
+<Callout type="info">
+
+Puoi omettere le parentesi dell’array JSON [] quando il contenuto è un solo elemento.
+
+</Callout>
+
+## Campi [#fields]
+
+### system
+
+Usa un’interfaccia di sistema.
+
+Richiede privilegi e non deve entrare in conflitto con le interfacce di sistema esistenti.
+
+Se disabilitato, sing-box usa lo stack di rete interno.
+
+### name
+
+Nome personalizzato dell’interfaccia di sistema.
+
+Per impostazione predefinita viene usato un nome di interfaccia `oc` generato automaticamente.
+
+### server
+
+**Obbligatorio**
+
+URL HTTPS del server VPN OpenConnect.
+
+Lo schema `https://` viene aggiunto se omesso. Le informazioni utente, le query e i frammenti dell’URL non sono supportati.
+
+### flavor
+
+Variante del protocollo OpenConnect, una tra `anyconnect`, `gp`, `fortinet`, `f5`, `pulse` o `nc`.
+
+Per impostazione predefinita viene usato `anyconnect`.
+
+### username
+
+Nome utente usato per compilare i campi corrispondenti del modulo di autenticazione.
+
+### password
+
+Password usata per compilare i campi corrispondenti del modulo di autenticazione.
+
+### auth_group
+
+Gruppo di autenticazione usato per preselezionare il gruppo, il realm, il dominio o il gateway corrispondente, se supportato dalla variante selezionata.
+
+### cookie
+
+Sessione di autenticazione esistente usata per connettersi senza prima chiedere le credenziali.
+
+Il formato accettato dipende da `flavor`:
+
+- `anyconnect`: un valore `webvpn`, oppure un elenco di cookie separati da punto e virgola che contiene `webvpn`.
+- `gp`: la query string autenticata completa restituita dall’autenticazione GlobalProtect.
+- `nc`: un valore `DSID`, oppure un elenco di cookie separati da punto e virgola che contiene `DSID`.
+- `pulse`: il valore grezzo del cookie di autenticazione Pulse.
+- `f5`: un valore `MRHSession`, oppure un elenco di cookie separati da punto e virgola che contiene `MRHSession` e facoltativamente `F5_ST`.
+- `fortinet`: un valore `SVPNCOOKIE`, oppure un elenco di cookie separati da punto e virgola che contiene `SVPNCOOKIE`.
+
+Se il server rifiuta la sessione fornita, viene tentata l’autenticazione normale.
+
+### token
+
+Configurazione del token per rispondere automaticamente ai campi token corrispondenti o all’autenticazione HTTP Bearer.
+
+È obbligatorio uno tra `token.secret` e `token.secret_path`.
+
+### token.mode
+
+**Obbligatorio**
+
+Modalità del token, una tra:
+
+- `totp`: password monouso basata sul tempo (TOTP).
+- `hotp`: password monouso basata su HMAC (HOTP).
+- `stoken`: token software RSA SecurID.
+- `oidc`: token di accesso OIDC usato per l’autenticazione HTTP Bearer.
+
+### token.secret
+
+Segreto del token software.
+
+Per `totp` e `hotp`, può essere un segreto Base32, un segreto con prefisso `base32:` o un URI `otpauth://` del tipo corrispondente.
+
+Per `stoken`, è il contenuto codificato del token RSA SecurID CTF.
+
+Per `oidc`, è il valore del token di accesso.
+
+In conflitto con `token.secret_path`.
+
+### token.secret_path
+
+Percorso del segreto del token software o del token di accesso OIDC.
+
+In conflitto con `token.secret`.
+
+### token.pin
+
+PIN RSA SecurID per la modalità `stoken`.
+
+### token.password
+
+Password per decifrare un token RSA SecurID protetto da password in modalità `stoken`.
+
+### token.device_id
+
+ID del dispositivo per decifrare un token RSA SecurID legato al dispositivo in modalità `stoken`.
+
+### token.counter
+
+Contatore iniziale per la modalità `hotp`.
+
+Se zero, viene usato il contatore di un URI `otpauth://`, se presente; altrimenti il contatore parte da zero.
+
+### reported_os
+
+Identità del sistema operativo comunicata al server VPN, se supportata dalla variante selezionata.
+
+Per `anyconnect`, `gp` e `pulse`, i valori supportati sono `linux`, `linux-64`, `win`, `mac-intel`, `android` e `apple-ios`.
+
+Il valore predefinito dipende dalla piattaforma: `win` su Windows, `mac-intel` su macOS, `android` su Android, `apple-ios` su iOS e `linux-64` o `linux` sugli altri sistemi a 64 o 32 bit.
+
+### user_agent
+
+User agent comunicato al server VPN, se supportato dalla variante selezionata.
+
+Il valore predefinito dipende dalla variante. AnyConnect, Network Connect, Pulse e F5 usano `AnyConnect-compatible OpenConnect VPN Agent v9.21`; GlobalProtect usa `PAN GlobalProtect`; Fortinet usa `Mozilla/5.0 SV1`.
+
+### version
+
+Versione del client comunicata separatamente da `user_agent`, se supportata dalla variante selezionata.
+
+Per impostazione predefinita viene usato `v9.21`.
+
+### local_hostname
+
+Nome host locale comunicato al server VPN, se supportato dalla variante selezionata.
+
+Per impostazione predefinita viene usato il nome host del sistema, oppure `localhost` se non è disponibile.
+
+### mobile
+
+Identità del client mobile AnyConnect. Se configurata, tutti e tre i campi sono obbligatori.
+
+### mobile.platform_version
+
+Versione del sistema operativo mobile comunicata al server AnyConnect.
+
+### mobile.device_type
+
+Modello o tipo del dispositivo mobile comunicato al server AnyConnect.
+
+### mobile.device_unique_id
+
+Identificatore del dispositivo mobile comunicato al server AnyConnect.
+
+### csd
+
+Opzioni di conformità CSD/host scan di AnyConnect.
+
+Per impostazione predefinita, quando il server lo richiede, viene usata la gestione CSD integrata.
+
+### csd.wrapper_path
+
+Percorso di un eseguibile wrapper CSD di AnyConnect esterno.
+
+Se vuoto, viene usata la gestione CSD integrata.
+
+### hip
+
+Opzioni di controllo e report HIP di GlobalProtect.
+
+Per impostazione predefinita, quando il server lo richiede, viene usato il report HIP integrato.
+
+### hip.wrapper_path
+
+Percorso di un eseguibile wrapper esterno per i report HIP di GlobalProtect.
+
+Se vuoto, viene usato il report HIP integrato.
+
+### tncc
+
+Opzioni di conformità TNCC di Network Connect.
+
+Per impostazione predefinita, quando il server lo richiede, viene usata la gestione TNCC integrata.
+
+### tncc.wrapper_path
+
+Percorso di un eseguibile wrapper TNCC di Network Connect esterno.
+
+Se vuoto, viene usata la gestione TNCC integrata.
+
+In conflitto con `tncc.device_id`, `tncc.user_agent`, `tncc.machine_identification_enabled` e `tncc.certificates`.
+
+### tncc.device_id
+
+ID del dispositivo comunicato dal gestore TNCC integrato.
+
+In conflitto con `tncc.wrapper_path`.
+
+### tncc.user_agent
+
+User agent usato dal gestore TNCC integrato.
+
+Per impostazione predefinita viene usato `Neoteris HC Http`.
+
+In conflitto con `tncc.wrapper_path`.
+
+### tncc.machine_identification_enabled
+
+Abilita l’identificazione della macchina del TNCC integrato, inclusi la piattaforma, il nome host e gli indirizzi MAC rilevati.
+
+In conflitto con `tncc.wrapper_path`.
+
+### tncc.certificates
+
+Certificati della macchina usati dal gestore TNCC integrato per rispondere alle richieste di certificato.
+
+Richiede `tncc.machine_identification_enabled`.
+
+In conflitto con `tncc.wrapper_path`.
+
+### tncc.certificates.certificate
+
+Contenuto del certificato della macchina TNCC in formato PEM.
+
+In conflitto con `tncc.certificates.certificate_path`.
+
+### tncc.certificates.certificate_path
+
+Percorso del certificato della macchina TNCC in formato PEM.
+
+In conflitto con `tncc.certificates.certificate`.
+
+### fortinet_host_check
+
+Sostituzione del risultato dell’hostcheck Fortinet, inviata quando il server lo richiede.
+
+Disabilitato se `fortinet_host_check.hostcheck` è vuoto.
+
+Alcuni server Fortinet richiedono l’hostcheck solo agli user agent FortiClient riconosciuti. Configura `user_agent` se la policy del server lo richiede.
+
+### fortinet_host_check.hostcheck
+
+Stringa del risultato dell’hostcheck Fortinet.
+
+Il formato convenzionale è `<security-status>,<os-version>`, ad esempio `0100,10.0.19042`. `security-status` contiene quattro caratteri `0` o `1` che rappresentano, nell’ordine, firewall di terze parti, antivirus di terze parti, firewall FortiClient e antivirus FortiClient.
+
+### fortinet_host_check.check_virtual_desktop
+
+Stringa del risultato del controllo del desktop virtuale Fortinet.
+
+Di norma FortiClient invia indirizzi MAC separati da due punti e uniti da `|`, ad esempio `74:78:27:4d:81:93|84:1b:77:3a:95:84`.
+
+### no_udp
+
+Disabilita il canale dati secondario DTLS o ESP e usa solo il canale dati TLS.
+
+### dtls_local_port
+
+Porta UDP locale usata dal canale dati secondario diretto DTLS o ESP.
+
+Per impostazione predefinita viene usata una porta effimera selezionata automaticamente.
+
+### compression_disabled
+
+Disabilita la negoziazione della compressione AnyConnect.
+
+Per impostazione predefinita, se il server la supporta, per CSTP e DTLS viene negoziata la compressione stateless `oc-lz4` e `lzs`.
+
+In conflitto con `compression_mode` impostato su `all`.
+
+### compression_mode
+
+Modalità di compressione AnyConnect, una tra:
+
+- `stateless`: annuncia la compressione stateless `oc-lz4` e `lzs`.
+- `all`: annuncia inoltre la compressione stateful `deflate` per CSTP.
+
+Per impostazione predefinita viene usato `stateless`.
+
+### ipv6_disabled
+
+Disabilita la richiesta e l’uso della configurazione del tunnel IPv6.
+
+### http_keepalive_disabled
+
+Disabilita il riutilizzo delle connessioni HTTP durante le richieste di autenticazione e configurazione.
+
+### xml_post_disabled
+
+Disabilita l’autenticazione XML POST di AnyConnect e avvia l’autenticazione con il flusso GET legacy.
+
+### external_auth_disabled
+
+Disabilita l’autenticazione tramite browser esterno, come SSO e SAML, per AnyConnect, GlobalProtect e Fortinet.
+
+### password_authentication_disabled
+
+Interrompe l’autenticazione AnyConnect se il server restituisce un modulo di autenticazione non riuscito, come il comportamento di `--no-passwd` di OpenConnect.
+
+### tcp_keep_alive_enabled
+
+Abilita il keep-alive TCP per le connessioni dirette al server VPN.
+
+Viene abilitato anche impostando `tcp_keep_alive` o `tcp_keep_alive_interval`. Se abilitato senza nessuna delle due durate, vengono usati i valori predefiniti del sistema operativo.
+
+In conflitto con `disable_tcp_keep_alive`.
+
+### pfs
+
+Richiede suite di cifratura TLS con forward secrecy per TLS 1.2 e versioni precedenti.
+
+### mtu
+
+MTU preferita del tunnel.
+
+La MTU negoziata viene limitata a questo valore.
+
+I valori diversi da zero inferiori a `576` vengono trattati come `576`. Il valore massimo è `65535`.
+
+### base_mtu
+
+MTU di base del percorso usata per calcolare la MTU del tunnel AnyConnect, GlobalProtect, F5 e Fortinet al netto dell’overhead di IP esterno, trasporto e protocollo.
+
+Per impostazione predefinita viene usato `1406`.
+
+Queste varianti trattano i valori inferiori a `1280` come `1280`. Il valore massimo è `65535`.
+
+### dpd_interval
+
+Sostituisce l’intervallo di Dead Peer Detection.
+
+Per impostazione predefinita viene usato l’intervallo fornito dal server o specifico della variante.
+
+I valori positivi inferiori a `2s` vengono trattati come `2s`. Il valore non deve essere negativo.
+
+### reconnect_timeout
+
+Tempo massimo di backoff accumulato dopo tentativi di riconnessione falliti.
+
+Per impostazione predefinita viene usato `300s`.
+
+Il valore non deve essere negativo.
+
+### trojan_interval
+
+Sostituisce l’intervallo tra i report HIP di GlobalProtect o i controlli TNCC di Network Connect.
+
+Per impostazione predefinita viene usato l’intervallo fornito dal server. GlobalProtect usa `1h` quando il server non ne fornisce uno.
+
+Il valore non deve essere negativo.
+
+### queue_length
+
+Lunghezza della coda dei pacchetti in ingresso e in uscita tra il trasporto VPN e l’interfaccia del tunnel.
+
+Per impostazione predefinita viene usato `32`.
+
+### allow_insecure_crypto
+
+Abilita le suite di cifratura TLS e DTLS deboli e la compatibilità con TLS 1.0 richieste dai server VPN legacy.
+
+Disabilitato per impostazione predefinita; altrimenti le versioni TLS inferiori a 1.2 vengono rifiutate.
+
+### tls
+
+Configurazione TLS di OpenConnect.
+
+### tls.insecure
+
+Disabilita la verifica del certificato e del nome host del server VPN.
+
+Disabilitato per impostazione predefinita. Quando possibile, preferisci `tls.certificate_authority` o `tls.peer_fingerprint`.
+
+### tls.server_name
+
+Nome del server usato per l’SNI TLS e per la verifica del nome host del certificato.
+
+Per impostazione predefinita viene usato il nome host di `server`.
+
+### tls.peer_fingerprint
+
+Impronte consentite del certificato del server. Puoi specificare una singola stringa o un elenco.
+
+Formati supportati:
+
+- Un’impronta SHA-1 del certificato senza prefisso, compatibile con `--servercert` di OpenConnect.
+- `sha1:<hex>`: impronta SPKI SHA-1.
+- `sha256:<hex>`: impronta SPKI SHA-256.
+- `pin-sha256:<base64>`: pin SPKI SHA-256 codificato in Base64.
+
+In ogni formato l’impronta codificata può essere abbreviata a un prefisso di almeno quattro caratteri. Se configurato, il certificato del peer deve corrispondere a una di queste impronte; una corrispondenza può autorizzare un certificato altrimenti non attendibile.
+
+### tls.system_trust_disabled
+
+Disabilita il pool di certificati CA di sistema.
+
+Se abilitato, usa `tls.certificate_authority` o `tls.peer_fingerprint` per stabilire l’attendibilità.
+
+### tls.certificate_authority
+
+Contenuto dei certificati CA attendibili aggiuntivi in formato PEM.
+
+I certificati vengono aggiunti al pool di certificati di sistema.
+
+In conflitto con `tls.certificate_authority_path`.
+
+### tls.certificate_authority_path
+
+Percorso dei certificati CA attendibili aggiuntivi in formato PEM.
+
+I certificati vengono aggiunti al pool di certificati di sistema.
+
+In conflitto con `tls.certificate_authority`.
+
+### tls.client_certificate
+
+Contenuto della catena di certificati del client in formato PEM.
+
+In conflitto con `tls.client_certificate_path`.
+
+### tls.client_certificate_path
+
+Percorso della catena di certificati del client in formato PEM.
+
+In conflitto con `tls.client_certificate`.
+
+### tls.client_key
+
+Contenuto della chiave privata del client in formato PEM.
+
+In conflitto con `tls.client_key_path`.
+
+### tls.client_key_path
+
+Percorso della chiave privata del client in formato PEM.
+
+In conflitto con `tls.client_key`.
+
+Il certificato e la chiave del client devono essere entrambi impostati o entrambi vuoti.
+
+### tls.client_key_password
+
+Password della chiave privata cifrata del client.
+
+### tls.mca_certificate
+
+Contenuto della catena di certificati per l’autenticazione a più certificati (MCA) di AnyConnect in formato PEM.
+
+In conflitto con `tls.mca_certificate_path`.
+
+### tls.mca_certificate_path
+
+Percorso della catena di certificati per l’autenticazione a più certificati (MCA) di AnyConnect in formato PEM.
+
+In conflitto con `tls.mca_certificate`.
+
+### tls.mca_key
+
+Contenuto della chiave privata per l’autenticazione a più certificati (MCA) di AnyConnect in formato PEM.
+
+In conflitto con `tls.mca_key_path`.
+
+### tls.mca_key_path
+
+Percorso della chiave privata per l’autenticazione a più certificati (MCA) di AnyConnect in formato PEM.
+
+In conflitto con `tls.mca_key`.
+
+Il certificato e la chiave MCA devono essere entrambi impostati o entrambi vuoti.
+
+### tls.mca_key_password
+
+Password della chiave privata MCA cifrata.
+
+### form_entries
+
+Sostituzioni dei campi del modulo di autenticazione.
+
+Una voce corrisponde tramite `submission_key`, se impostato, oppure tramite la combinazione di `form_id` e `name`. Le voci corrispondenti successive hanno la precedenza.
+
+### form_entries.form_id
+
+Identificatore del modulo di autenticazione usato con `form_entries.name` quando `form_entries.submission_key` è vuoto.
+
+### form_entries.submission_key
+
+Chiave di invio del campo di autenticazione.
+
+È obbligatorio `form_entries.submission_key` oppure sia `form_entries.form_id` sia `form_entries.name`.
+
+### form_entries.name
+
+Nome del campo di autenticazione usato con `form_entries.form_id` quando `form_entries.submission_key` è vuoto.
+
+### form_entries.value
+
+Valore fornito automaticamente per il campo di autenticazione corrispondente.
+
+In conflitto con `form_entries.promote`.
+
+### form_entries.promote
+
+Chiede il campo di autenticazione corrispondente in modo interattivo invece di fornire un valore automatico.
+
+In conflitto con `form_entries.value`.
+
+### on_demand
+
+<Callout type="info" title="Da sing-box 1.15.0" />
+
+Consente di disconnettere l’endpoint quando necessario.
+
+## Campi NAT UDP [#udp-nat-fields]
+
+Consulta [Campi NAT UDP](/configuration/shared/udp-nat/) per i dettagli.
+
+## Campi di connessione [#dial-fields]
+
+Consulta [Campi di connessione](/configuration/shared/dial/) per i dettagli.
+
+## Autenticazione interattiva [#interactive-authentication]
+
+Usa `Strumenti` > `Endpoint` nella dashboard di sing-box o in qualsiasi client grafico di sing-box per autenticare e gestire l’endpoint.
+
+## DNS
+
+Configura un [server DNS OpenConnect](/configuration/dns/server/openconnect/) per usare le impostazioni DNS inviate dal server.

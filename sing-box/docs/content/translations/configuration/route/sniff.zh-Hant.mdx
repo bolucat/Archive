@@ -1,0 +1,38 @@
+---
+title: 協定探測
+---
+
+<Callout type="info" title="sing-box 1.10.0 中的變更">
+
+➕ QUIC 的用戶端類型探測支援  
+➕ QUIC 的 Chromium 支援  
+➕ BitTorrent 支援  
+➕ DTLS 支援  
+➕ SSH 支援  
+➕ RDP 支援
+
+</Callout>
+
+[`sniff`](/configuration/route/rule_action/#sniff) 路由規則動作會探測連線的協定與網域名稱（如有）。
+
+#### 支援的協定
+
+|  網路   |      協定      |    網域名稱     |     用戶端     |
+|:-------:|:------------:|:-----------:|:-----------:|
+|   TCP   |    `http`    |    Host     |      /      |
+|   TCP   |    `tls`     | 伺服器名稱 |      /      |
+|   UDP   |    `quic`    | 伺服器名稱 | QUIC 用戶端類型  |
+|   UDP   |    `stun`    |      /      |      /      |
+| TCP/UDP |    `dns`     |      /      |      /      |
+| TCP/UDP | `bittorrent` |      /      |      /      |
+|   UDP   |    `dtls`    |      /      |      /      |
+|   TCP   |    `ssh`     |      /      |  SSH 用戶端名稱  |
+|   TCP   |    `rdp`     |      /      |      /      |
+|   UDP   |    `ntp`     |      /      |      /      |
+
+|         QUIC 用戶端          |     類型     |
+|:------------------------:|:----------:|
+|     Chromium/Cronet      | `chromium` |
+| Safari/Apple Network API |  `safari`  |
+| Firefox / uquic firefox  | `firefox`  |
+|  quic-go / uquic chrome  | `quic-go`  |

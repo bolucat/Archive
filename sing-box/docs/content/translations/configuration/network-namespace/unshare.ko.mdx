@@ -1,0 +1,36 @@
+---
+title: Unshare
+---
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+root 권한 없이 새 네트워크 네임스페이스를 생성합니다.
+
+<Callout type="info">
+
+root 없이 동작하려면 커널이 비특권 사용자 네임스페이스 생성을 허용해야 합니다.
+
+</Callout>
+
+### 구조
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "unshare",
+      "tag": "",
+      "pid_file": ""
+    }
+  ]
+}
+```
+
+### 필드
+
+#### pid_file
+
+설정하면 네임스페이스를 열린 상태로 유지하는 프로세스의 PID가 이 경로에 기록됩니다.
+
+sing-box를 root로 실행하는 경우 `nsenter -t <pid> -n`으로,
+그렇지 않은 경우 `nsenter -t <pid> -U --preserve-credentials -n`으로 네임스페이스에 들어갈 수 있습니다.

@@ -1,0 +1,111 @@
+---
+title: VMess
+---
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "security": "auto",
+  "alter_id": 0,
+  "global_padding": false,
+  "authenticated_length": true,
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "transport": {},
+  "multiplex": {},
+
+  ... // Camps de connexió
+}
+```
+
+### Camps [#fields]
+
+#### server
+
+**Obligatori**
+
+L’adreça del servidor.
+
+#### server_port
+
+**Obligatori**
+
+El port del servidor.
+
+#### uuid
+
+**Obligatori**
+
+L’ID d’usuari de VMess.
+
+#### security
+
+Mètodes de xifratge:
+
+* `auto`
+* `none`
+* `zero`
+* `aes-128-gcm`
+* `chacha20-poly1305`
+
+Mètodes de xifratge antics:
+
+* `aes-128-ctr`
+
+#### alter_id
+
+| Alter ID | Descripció                    |
+|----------|-------------------------------|
+| 0        | Utilitza el protocol AEAD     |
+| 1        | Utilitza el protocol antic    |
+| > 1      | Sense ús, igual que 1         |
+
+#### global_padding
+
+Paràmetre del protocol. Si s’activa, malbarata trànsit aleatòriament (activat per defecte a v2ray i no es pot desactivar).
+
+#### authenticated_length
+
+Paràmetre del protocol. Activa el xifratge del bloc de longitud.
+
+#### network
+
+Xarxa activada.
+
+Una de `tcp` `udp`.
+
+Per defecte s’activen totes dues.
+
+#### tls
+
+Configuració TLS; consulta [TLS](/configuration/shared/tls/#outbound).
+
+#### packet_encoding
+
+Codificació dels paquets UDP.
+
+| Codificació | Descripció                |
+|-------------|---------------------------|
+| (cap)       | Desactivada               |
+| packetaddr  | Compatible amb v2ray 5+   |
+| xudp        | Compatible amb xray       |
+
+#### multiplex
+
+Consulta [Multiplex](/configuration/shared/multiplex/#outbound) per a més detalls.
+
+#### transport
+
+Configuració del transport V2Ray; consulta [Transport V2Ray](/configuration/shared/v2ray-transport/).
+
+### Camps de connexió [#dial-fields]
+
+Consulta [Camps de connexió](/configuration/shared/dial/) per a més detalls.

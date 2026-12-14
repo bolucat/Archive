@@ -1,0 +1,856 @@
+---
+title: TLS
+---
+
+<Callout type="info" title="Promjene u verziji sing-box 1.15.0">
+
+- ➕ [certificate_sha256](#certificate_sha256)
+- ➕ [client_certificate_sha256](#client_certificate_sha256)
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.14.0">
+
+- ➕ [certificate_provider](#certificate_provider)
+- ➕ [handshake_timeout](#handshake_timeout)
+- ➕ [spoof](#spoof)
+- ➕ [spoof_method](#spoof_method)
+- ➕ [engine](#engine)
+- ⏳ [acme](#acme-fields)
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.13.0">
+
+- ➕ [kernel_tx](#kernel_tx)
+- ➕ [kernel_rx](#kernel_rx)
+- ➕ [curve_preferences](#curve_preferences)
+- ➕ [certificate_public_key_sha256](#certificate_public_key_sha256)
+- ➕ [client_certificate](#client_certificate)
+- ➕ [client_certificate_path](#client_certificate_path)
+- ➕ [client_key](#client_key)
+- ➕ [client_key_path](#client_key_path)
+- ➕ [client_authentication](#client_authentication)
+- ➕ [client_certificate_public_key_sha256](#client_certificate_public_key_sha256)
+- ➕ [ech.query_server_name](#query_server_name)
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.12.0">
+
+- ➕ [fragment](#fragment)
+- ➕ [fragment_fallback_delay](#fragment_fallback_delay)
+- ➕ [record_fragment](#record_fragment)
+- ⏳ [ech.pq_signature_schemes_enabled](#pq_signature_schemes_enabled)
+- ⏳ [ech.dynamic_record_sizing_disabled](#dynamic_record_sizing_disabled)
+
+</Callout>
+
+<Callout type="info" title="Promjene u verziji sing-box 1.10.0">
+
+- ⚠️ [utls](#utls)
+
+</Callout>
+
+### Dolazno [#inbound]
+
+```json
+{
+  "enabled": true,
+  "server_name": "",
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": [],
+  "certificate_path": "",
+  "client_authentication": "",
+  "client_certificate": [],
+  "client_certificate_path": [],
+  "client_certificate_sha256": [],
+  "client_certificate_public_key_sha256": [],
+  "key": [],
+  "key_path": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "certificate_provider": "",
+
+  // Zastarjelo
+
+  "acme": {
+    "domain": [],
+    "data_directory": "",
+    "default_server_name": "",
+    "email": "",
+    "provider": "",
+    "disable_http_challenge": false,
+    "disable_tls_alpn_challenge": false,
+    "alternative_http_port": 0,
+    "alternative_tls_port": 0,
+    "external_account": {
+      "key_id": "",
+      "mac_key": ""
+    },
+    "dns01_challenge": {}
+  },
+  "ech": {
+    "enabled": false,
+    "key": [],
+    "key_path": "",
+
+    // Zastarjelo
+    
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "reality": {
+    "enabled": false,
+    "handshake": {
+      "server": "google.com",
+      "server_port": 443,
+
+      ... // Polja za povezivanje
+    },
+    "private_key": "UuMBgl7MXTPx9inmQp2UC7Jcnwc6XYbwDNebonM-FCc",
+    "short_id": [
+      "0123456789abcdef"
+    ],
+    "max_time_difference": "1m"
+  }
+}
+```
+
+### Odlazno [#outbound]
+
+```json
+{
+  "enabled": true,
+  "engine": "",
+  "disable_sni": false,
+  "server_name": "",
+  "insecure": false,
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": "",
+  "certificate_path": "",
+  "certificate_sha256": [],
+  "certificate_public_key_sha256": [],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "fragment": false,
+  "fragment_fallback_delay": "",
+  "record_fragment": false,
+  "spoof": "",
+  "spoof_method": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "ech": {
+    "enabled": false,
+    "config": [],
+    "config_path": "",
+    "query_server_name": "",
+
+    // Zastarjelo
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "utls": {
+    "enabled": false,
+    "fingerprint": ""
+  },
+  "reality": {
+    "enabled": false,
+    "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
+    "short_id": "0123456789abcdef"
+  }
+}
+```
+
+Vrijednosti verzije TLS-a:
+
+* `1.0`
+* `1.1`
+* `1.2`
+* `1.3`
+
+Vrijednosti skupova šifri:
+
+* `TLS_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_AES_128_GCM_SHA256`
+* `TLS_AES_256_GCM_SHA384`
+* `TLS_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`
+
+<Callout type="info">
+
+Oznaku JSON polja [] možete izostaviti kada sadržaj ima samo jednu stavku
+
+</Callout>
+
+### Polja [#fields]
+
+#### enabled
+
+Omogućuje TLS.
+
+#### engine
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+**Samo klijent**
+
+TLS pogon koji se koristi.
+
+Vrijednosti:
+
+* `go` (zadano)
+* `apple`
+* `windows`
+
+Podržana polja:
+
+* `server_name`
+* `insecure`
+* `alpn`
+* `min_version`
+* `max_version`
+* `certificate` / `certificate_path`
+* `certificate_sha256`
+* `certificate_public_key_sha256`
+* `handshake_timeout`
+
+Nepodržana polja:
+
+* `disable_sni`
+* `cipher_suites`
+* `curve_preferences`
+* `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
+* `fragment` / `record_fragment`
+* `kernel_tx` / `kernel_rx`
+* `ech`
+* `utls`
+* `reality`
+
+<Callout type="info">
+
+`windows` koristi Schannel putem SSPI-ja. Dostupno samo na sustavu Windows build 17763 ili novijem (Windows 10 verzija 1809, Windows Server 2019 ili noviji).
+
+</Callout>
+
+<Callout type="info">
+
+TLS 1.3 pregovara se samo na sustavu Windows 11 ili Windows Server 2022 i novijima.
+
+</Callout>
+
+Zadani raspon verzija jest TLS 1.2 do TLS 1.3, što odgovara pogonu `go`.
+
+#### disable_sni
+
+**Samo klijent**
+
+Ne šalje naziv poslužitelja u poruci ClientHello.
+
+#### server_name
+
+Koristi se za provjeru naziva glavnog računala na vraćenim certifikatima, osim ako je postavljeno `insecure`.
+
+Također se uključuje u klijentovo rukovanje radi podrške virtualnom hostingu, osim ako je riječ o IP adresi.
+
+#### insecure
+
+**Samo klijent**
+
+Prihvaća bilo koji certifikat poslužitelja.
+
+#### alpn
+
+Popis podržanih protokola aplikacijskog sloja, redoslijedom prioriteta.
+
+Ako obje strane podržavaju ALPN, odabrat će se protokol s ovog popisa, a veza će biti neuspješna ako nema
+obostrano podržanog protokola.
+
+Pogledajte [Application-Layer Protocol Negotiation](https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation).
+
+#### min_version
+
+Najniža prihvatljiva verzija TLS-a.
+
+Zadano se koristi TLS 1.2.
+
+#### max_version
+
+Najviša prihvatljiva verzija TLS-a.
+
+Zadano je trenutačno najviša verzija TLS 1.3.
+
+#### cipher_suites
+
+Popis omogućenih skupova šifri za TLS 1.0 – 1.2. Redoslijed popisa se zanemaruje.
+Imajte na umu da skupovi šifri za TLS 1.3 nisu podesivi.
+
+Ako je prazno, koristi se siguran zadani popis. Zadani skupovi šifri mogu se mijenjati tijekom vremena.
+
+#### curve_preferences
+
+Skup podržanih mehanizama razmjene ključeva. Redoslijed popisa se zanemaruje, a mehanizmi razmjene ključeva odabiru se
+s ovog popisa prema internom redoslijedu prioriteta jezika Go.
+
+Dostupne vrijednosti, ujedno i zadani popis:
+
+* `P256`
+* `P384`
+* `P521`
+* `X25519`
+* `X25519MLKEM768`
+
+#### certificate
+
+Polje redaka lanca certifikata poslužitelja u PEM formatu.
+
+#### certificate_path
+
+<Callout type="info">
+
+Automatski se ponovno učitava ako se datoteka izmijeni.
+
+</Callout>
+
+Putanja do lanca certifikata poslužitelja u PEM formatu.
+
+#### certificate_sha256
+
+<Callout type="info" title="Od verzije sing-box 1.15.0" />
+
+**Samo klijent**
+
+Popis SHA-256 sažetaka certifikata poslužitelja u base64 formatu.
+
+Sažetak se računa nad cijelim certifikatom kodiranim u DER formatu. Upotrijebite `certificate_public_key_sha256` za prikvačivanje samo javnog ključa.
+
+Za generiranje SHA-256 sažetka certifikata upotrijebite sljedeće naredbe:
+
+```bash
+# Za datoteku s certifikatom
+openssl x509 -in certificate.pem -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Za certifikat s udaljenog poslužitelja
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### certificate_public_key_sha256
+
+**Samo klijent**
+
+Popis SHA-256 sažetaka javnih ključeva certifikata poslužitelja u base64 formatu.
+
+Za generiranje SHA-256 sažetka javnog ključa certifikata upotrijebite sljedeće naredbe:
+
+```bash
+# Za datoteku s certifikatom
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Za certifikat s udaljenog poslužitelja
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### client_certificate
+
+**Samo klijent**
+
+Polje redaka lanca certifikata klijenta u PEM formatu.
+
+#### client_certificate_path
+
+**Samo klijent**
+
+Putanja do lanca certifikata klijenta u PEM formatu.
+
+#### client_key
+
+**Samo klijent**
+
+Polje redaka privatnog ključa klijenta u PEM formatu.
+
+#### client_key_path
+
+**Samo klijent**
+
+Putanja do privatnog ključa klijenta u PEM formatu.
+
+#### key
+
+**Samo poslužitelj**
+
+Polje redaka privatnog ključa poslužitelja u PEM formatu.
+
+#### key_path
+
+**Samo poslužitelj**
+
+<Callout type="info">
+
+Automatski se ponovno učitava ako se datoteka izmijeni.
+
+</Callout>
+
+Putanja do privatnog ključa poslužitelja u PEM formatu.
+
+#### client_authentication
+
+**Samo poslužitelj**
+
+Vrsta autentifikacije klijenta koja se koristi.
+
+Dostupne vrijednosti:
+
+* `no` (zadano)
+* `request`
+* `require-any`
+* `verify-if-given`
+* `require-and-verify`
+
+Jedno od polja `client_certificate`, `client_certificate_path`, `client_certificate_sha256` ili `client_certificate_public_key_sha256` obavezno je
+ako je ova opcija postavljena na `verify-if-given` ili `require-and-verify`.
+
+#### client_certificate
+
+**Samo poslužitelj**
+
+Polje redaka lanca certifikata klijenta u PEM formatu.
+
+#### client_certificate_path
+
+**Samo poslužitelj**
+
+<Callout type="info">
+
+Automatski se ponovno učitava ako se datoteka izmijeni.
+
+</Callout>
+
+Popis putanja do lanca certifikata klijenta u PEM formatu.
+
+#### client_certificate_sha256
+
+<Callout type="info" title="Od verzije sing-box 1.15.0" />
+
+**Samo poslužitelj**
+
+Popis SHA-256 sažetaka certifikata klijenata u base64 formatu.
+
+Sažetak se računa nad cijelim certifikatom kodiranim u DER formatu, pogledajte [certificate_sha256](#certificate_sha256).
+
+#### client_certificate_public_key_sha256
+
+**Samo poslužitelj**
+
+Popis SHA-256 sažetaka javnih ključeva certifikata klijenata u base64 formatu.
+
+Za generiranje SHA-256 sažetka javnog ključa certifikata upotrijebite sljedeće naredbe:
+
+```bash
+# Za datoteku s certifikatom
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Za certifikat s udaljenog poslužitelja
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### kernel_tx
+
+<Callout type="info">
+
+Podržano samo na sustavu Linux 5.1+; po mogućnosti koristite noviju jezgru.
+
+</Callout>
+
+<Callout type="info">
+
+Podržan je samo TLS 1.3.
+
+</Callout>
+
+<Callout type="warn">
+
+kTLS TX može poboljšati performanse samo kada je dostupan `splice(2)` (oba kraja moraju biti TCP ili TLS bez dodatnih protokola nakon rukovanja); u suprotnom će sigurno smanjiti performanse.
+
+</Callout>
+
+Omogućuje podršku za slanje putem kernel TLS-a.
+
+#### kernel_rx
+
+<Callout type="info">
+
+Podržano samo na sustavu Linux 5.1+; po mogućnosti koristite noviju jezgru.
+
+</Callout>
+
+<Callout type="info">
+
+Podržan je samo TLS 1.3.
+
+</Callout>
+
+<Callout type="error">
+
+kTLS RX sigurno će smanjiti performanse čak i ako se koristi `splice(2)`, stoga njegovo omogućivanje nije preporučeno.
+
+</Callout>
+
+Omogućuje podršku za primanje putem kernel TLS-a.
+
+#### handshake_timeout
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+Vremensko ograničenje TLS rukovanja u formatu Duration jezika Go.
+
+Zadano se koristi `15s`.
+
+#### certificate_provider
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+**Samo poslužitelj**
+
+Znakovni niz ili objekt.
+
+Kada je znakovni niz, predstavlja oznaku zajedničkog [pružatelja certifikata](/configuration/shared/certificate-provider/).
+
+Kada je objekt, predstavlja umetnutog pružatelja certifikata. Dostupne vrste i polja potražite u [Pružatelj certifikata](/configuration/shared/certificate-provider/).
+
+## Prilagođena podrška za TLS [#custom-tls-support]
+
+<Callout type="info" title="Podrška za QUIC">
+
+U protokolu QUIC podržan je samo ECH.
+
+</Callout>
+
+#### utls
+
+**Samo klijent**
+
+<Callout type="error" title="Nije preporučeno">
+
+Istraživači su u biblioteci uTLS više puta otkrili ranjivosti u vezi s otiscima prstiju (fingerprinting).
+
+uTLS je Go biblioteka koja pokušava oponašati TLS otiske prstiju preglednika kopiranjem
+strukture poruke ClientHello. Međutim, preglednici koriste potpuno različite TLS stogove
+(Chrome koristi BoringSSL, Firefox koristi NSS) s različitim ponašanjem implementacije
+koje se ne može oponašati jednostavnim kopiranjem formata rukovanja, što omogućuje otkrivanje.
+Osim toga, biblioteka nema aktivno održavanje i ima lošu kvalitetu koda,
+zbog čega nije prikladna za zaobilaženje cenzure.
+
+Za otpornost na TLS otiske prstiju umjesto toga upotrijebite [NaiveProxy](/configuration/inbound/naive/).
+
+</Callout>
+
+uTLS je račvanje biblioteke „crypto/tls“ koje pruža otpornost na otkrivanje otiska prsta poruke ClientHello.
+
+Dostupne vrijednosti otiska prsta:
+
+<Callout type="warn" title="Uklonjeno od verzije sing-box 1.10.0">
+
+Neki stariji otisci prstiju preglednika Chrome uklonjeni su i prebacit će se na `chrome`:
+
+- ❌ chrome_psk
+- ❌ chrome_psk_shuffle
+- ❌ chrome_padding_psk_shuffle
+- ❌ chrome_pq
+- ❌ chrome_pq_psk
+
+</Callout>
+
+* chrome
+* firefox
+* edge
+* safari
+* 360
+* qq
+* ios
+* android
+* random
+* randomized
+
+Ako je prazno, koristi se otisak prsta `chrome`.
+
+### Polja za ECH [#ech-fields]
+
+ECH (Encrypted Client Hello) jest TLS proširenje koje klijentu omogućuje šifriranje prvog dijela poruke ClientHello.
+
+ECH ključ i konfiguraciju možete generirati naredbom `sing-box generate ech-keypair`.
+
+#### pq_signature_schemes_enabled
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.12.0">
+
+`pq_signature_schemes_enabled` zastarjelo je u verziji sing-box 1.12.0 i uklonjeno u verziji sing-box 1.13.0.
+
+</Callout>
+
+Omogućuje podršku za postkvantne sheme potpisa certifikata druge strane.
+
+#### dynamic_record_sizing_disabled
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.12.0">
+
+`dynamic_record_sizing_disabled` zastarjelo je u verziji sing-box 1.12.0 i uklonjeno u verziji sing-box 1.13.0.
+
+</Callout>
+
+Onemogućuje prilagodljivo određivanje veličine TLS zapisa.
+
+Kada je `true`, uvijek se koristi najveća moguća veličina TLS zapisa.  
+Kada je `false`, veličina TLS zapisa može se prilagođavati radi smanjenja latencije.
+
+#### key
+
+**Samo poslužitelj**
+
+Polje redaka ECH ključa u PEM formatu.
+
+#### key_path
+
+**Samo poslužitelj**
+
+<Callout type="info">
+
+Automatski se ponovno učitava ako se datoteka izmijeni.
+
+</Callout>
+
+Putanja do ECH ključa u PEM formatu.
+
+#### config
+
+**Samo klijent**
+
+Polje redaka ECH konfiguracije u PEM formatu.
+
+Ako je prazno, pokušat će se učitati putem DNS-a.
+
+#### config_path
+
+**Samo klijent**
+
+Putanja do ECH konfiguracije u PEM formatu.
+
+Ako je prazno, pokušat će se učitati putem DNS-a.
+
+#### query_server_name
+
+**Samo klijent**
+
+Nadjačava naziv domene koji se koristi za upite ECH HTTPS zapisa.
+
+Ako je prazno, za upite se koristi `server_name`.
+
+#### fragment
+
+**Samo klijent**
+
+Fragmentira TLS rukovanja radi zaobilaženja vatrozida.
+
+Ova je značajka namijenjena zaobilaženju jednostavnih vatrozida temeljenih na **podudaranju paketa u običnom tekstu**
+te se ne smije koristiti za zaobilaženje stvarne cenzure.
+
+Zbog slabijih performansi prvo isprobajte `record_fragment` i primijenite ga samo na nazive poslužitelja za koje znate da su blokirani.
+
+Na sustavu Linux, platformama tvrtke Apple i sustavu Windows (potrebne su administratorske ovlasti)
+vrijeme čekanja može se automatski otkriti. U suprotnom će se koristiti
+čekanje fiksnog vremena navedenog u `fragment_fallback_delay`.
+
+Osim toga, ako je stvarno vrijeme čekanja kraće od 20 ms, također će se primijeniti fiksno vrijeme čekanja
+jer se odredište smatra lokalnim ili iza transparentnog proxyja.
+
+#### fragment_fallback_delay
+
+**Samo klijent**
+
+Zamjenska vrijednost koja se koristi kada TLS segmentacija ne može automatski odrediti vrijeme čekanja.
+
+Zadano se koristi `500ms`.
+
+#### record_fragment
+
+**Samo klijent**
+
+Fragmentira TLS rukovanje u više TLS zapisa radi zaobilaženja vatrozida.
+
+#### spoof
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+**Samo klijent**
+
+<Callout type="info">
+
+Podržano samo na sustavima Linux, macOS i Windows te zahtijeva povišene ovlasti.
+
+</Callout>
+
+Umeće krivotvorenu poruku TLS ClientHello s dopuštenim SNI-jem prije stvarne poruke
+kako bi zavarao posredničke uređaje za filtriranje SNI-ja koji propuštaju određene nazive glavnih računala.
+
+Zahtijeva `CAP_NET_RAW` i `CAP_NET_ADMIN` na sustavu Linux, root ovlasti na sustavu macOS te
+administratorske ovlasti na sustavu Windows. Windows na arhitekturi ARM64 nije podržan.
+
+#### spoof_method
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+**Samo klijent**
+
+Način na koji stvarni poslužitelj odbacuje krivotvoreni segment.
+
+| Vrijednost                 | Ponašanje                                                                                                        |
+|----------------------------|------------------------------------------------------------------------------------------------------------------|
+| `wrong-sequence` (zadano)  | TCP redni broj krivotvorenog segmenta postavlja se ispred prijemnog prozora poslužitelja.                        |
+| `wrong-checksum`           | TCP kontrolni zbroj krivotvorenog segmenta namjerno je nevaljan.                                                 |
+| `wrong-ack`                | TCP broj potvrde krivotvorenog segmenta postavlja se ispred odašiljačkog prozora poslužitelja.                   |
+| `wrong-md5`                | Krivotvoreni segment nosi opciju TCP-MD5 potpisa.                                                                |
+| `wrong-timestamp`          | Krivotvoreni segment nosi stariji TCP vremenski žig. Samo Linux/Windows; nije podržano na sustavu macOS.         |
+
+### Polja za ACME [#acme-fields]
+
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.14.0">
+
+Umetnute ACME opcije zastarjele su u verziji sing-box 1.14.0 i bit će uklonjene u verziji sing-box 1.16.0; pogledajte [Migracija](/migration/#migrate-inline-acme-to-certificate-provider).
+
+</Callout>
+
+#### domain
+
+Popis domena.
+
+Ako je prazno, ACME je onemogućen.
+
+#### data_directory
+
+Direktorij za pohranu ACME podataka.
+
+Ako je prazno, koristi se `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic`.
+
+#### default_server_name
+
+Naziv poslužitelja koji se koristi pri odabiru certifikata ako je polje ServerName u poruci ClientHello prazno.
+
+#### email
+
+Adresa e-pošte koja se koristi pri izradi novog ili odabiru postojećeg računa na ACME poslužitelju.
+
+#### provider
+
+Pružatelj ACME CA certifikata koji se koristi.
+
+| Vrijednost              | Pružatelj     |
+|-------------------------|---------------|
+| `letsencrypt (zadano)`  | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | Prilagođeno   |
+
+#### disable_http_challenge
+
+Onemogućuje sve HTTP izazove.
+
+#### disable_tls_alpn_challenge
+
+Onemogućuje sve TLS-ALPN izazove.
+
+#### alternative_http_port
+
+Zamjenski port koji se koristi za ACME HTTP izazov; ako nije prazno, ovaj se port koristi umjesto porta 80 za pokretanje
+slušatelja za HTTP izazov.
+
+#### alternative_tls_port
+
+Zamjenski port koji se koristi za ACME TLS-ALPN izazov; sustav mora proslijediti port 443 na ovaj port kako bi izazov
+uspio.
+
+#### external_account
+
+EAB (External Account Binding) sadrži informacije potrebne za povezivanje ili preslikavanje ACME računa na drugi račun poznat
+izdavatelju certifikata (CA).
+
+Povezivanje vanjskog računa koristi se za pridruživanje ACME računa postojećem računu u sustavu izvan ACME-a, kao što je
+baza korisnika izdavatelja certifikata.
+
+Za omogućivanje povezivanja ACME računa, CA koji upravlja ACME poslužiteljem mora ACME klijentu osigurati MAC ključ i
+identifikator ključa putem nekog mehanizma izvan ACME-a. §7.3.4
+
+#### external_account.key_id
+
+Identifikator ključa.
+
+#### external_account.mac_key
+
+MAC ključ.
+
+#### dns01_challenge
+
+Polje za ACME DNS01 izazov. Ako je konfigurirano, ostale metode izazova bit će onemogućene.
+
+Pojedinosti potražite u [Polja DNS01 izazova](/configuration/shared/dns01_challenge/).
+
+### Polja za Reality [#reality-fields]
+
+#### handshake
+
+**Samo poslužitelj**
+
+**Obavezno**
+
+Adresa poslužitelja za rukovanje i [Polja za povezivanje](/configuration/shared/dial/).
+
+#### private_key
+
+**Samo poslužitelj**
+
+**Obavezno**
+
+Privatni ključ generiran naredbom `sing-box generate reality-keypair`.
+
+#### public_key
+
+**Samo klijent**
+
+**Obavezno**
+
+Javni ključ generiran naredbom `sing-box generate reality-keypair`.
+
+#### short_id
+
+**Obavezno**
+
+Heksadekadski znakovni niz od nula do osam znamenki.
+
+#### max_time_difference
+
+**Samo poslužitelj**
+
+Najveća dopuštena vremenska razlika između poslužitelja i klijenta.
+
+Ako je prazno, provjera je onemogućena.

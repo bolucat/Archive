@@ -1,0 +1,29 @@
+---
+title: Predeterminado
+---
+
+<Callout type="info" title="Desde sing-box 1.14.0" />
+
+Se acopla a un espacio de nombres de red existente.
+
+### Estructura [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "default", // opcional
+      "tag": "",
+      "path": ""
+    }
+  ]
+}
+```
+
+### Campos [#fields]
+
+#### path
+
+**Obligatorio**
+
+Nombre o ruta del espacio de nombres de red, por ejemplo `sing` o `/run/netns/sing`.

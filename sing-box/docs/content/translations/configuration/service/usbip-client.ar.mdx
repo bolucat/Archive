@@ -1,0 +1,66 @@
+---
+title: عميل USB/IP
+---
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+تستورد خدمة عميل USB/IP أجهزة USB البعيدة عبر [USB/IP](https://usbip.sourceforge.net/)،
+والمُصدَّرة بواسطة [خادم USB/IP](/configuration/service/usbip-server/).
+
+متاحة على Linux و Windows و macOS (يتطلب macOS بناءً يدعم CGO). غير متاحة على iOS.
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "usbip-client",
+
+  ... // حقول الاتصال
+
+  "server": "",
+  "server_port": 0,
+  "devices": []
+}
+```
+
+### حقول الاتصال [#dial-fields]
+
+راجع [حقول الاتصال](/configuration/shared/dial/) للتفاصيل.
+
+لا يؤثر سوى الحقل `detour`.
+
+### الحقول [#fields]
+
+#### server
+
+**مطلوب**
+
+عنوان `usbip-server` البعيد.
+
+#### server_port
+
+منفذ `usbip-server` البعيد. القيمة الافتراضية هي `3240`.
+
+#### devices
+
+قائمة مطابقات الأجهزة التي تحدد الأجهزة البعيدة المراد استيرادها. إذا كانت فارغة، تُستورد جميع الأجهزة المُصدَّرة.
+
+تنسيق الكائن:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+حقول الكائن:
+
+- `bus_id`: معرّف ناقل USB، مثل `1-2`.
+- `vendor_id`: معرّف الشركة المصنّعة لـ USB كرقم.
+- `product_id`: معرّف منتج USB كرقم.
+- `serial`: الرقم التسلسلي للجهاز.
+
+ضمن الكائن الواحد، يجب أن تتطابق جميع الحقول المحددة؛ وتُدمج الكائنات المتعددة كاتحاد (union). يجب تحديد حقل واحد على الأقل.

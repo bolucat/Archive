@@ -1,0 +1,35 @@
+---
+title: SOCKS
+---
+
+الوارد `socks` هو خادم socks4 وsocks4a وsocks5.
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-in",
+
+  ... // حقول الاستماع
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ]
+}
+```
+
+### حقول الاستماع [#listen-fields]
+
+راجع [حقول الاستماع](/configuration/shared/listen/) للتفاصيل.
+
+### الحقول [#fields]
+
+#### users
+
+مستخدمو SOCKS.
+
+لا تلزم المصادقة إذا كان فارغًا.

@@ -1,0 +1,183 @@
+---
+title: Kullanımdan Kaldırılan Özellikler Listesi
+---
+
+## 1.15.0
+
+#### TUN `stack` seçeneği [#tun-stack-option]
+
+TUN `stack` seçeneği kullanımdan kaldırıldı ve sing-box 1.17.0 sürümünde kaldırılacak.
+
+1.15.0 sürümünden itibaren sing-tun, en yüksek performans, enerji verimliliği ve bellek kullanımı açısından önceki tüm uygulamalara kıyasla önemli iyileştirmeler sunan kendi TCP/IP yığınını kullanır.
+Bunu kullanmak için `stack` seçeneğini kaldırın; [Geçiş](/migration/#migrate-tun-stack) bölümüne bakın.
+
+`with_gvisor` [derleme etiketi](/installation/build-from-source/#build-tags) artık varsayılan olarak dâhil edilmemektedir; bu etiket olmadan `gvisor` veya `mixed` yapılandırmak kullanımdan kaldırma uyarısı tetikler ve sing-tun’un kendi TCP/IP yığınına geri döner.
+
+#### Yönlendirme kuralı eylemlerinde sayısal `fallback_delay` [#numeric-fallback_delay-in-route-rule-actions]
+
+Yönlendirme kuralı eylemlerinde sayısal `fallback_delay` kullanımdan kaldırıldı; bunun yerine bir süre dizesi (örneğin `"300ms"`) kullanın.
+
+Eski biçim sing-box 1.17.0 sürümünde kaldırılacak.
+
+## 1.14.10
+
+#### CCM ve OCM hizmetleri
+
+CCM ve OCM hizmetleri sing-box 1.14.10 sürümünde kaldırıldı.
+
+Bu kullanımın bir değeri yoktur; bunun yerine ADE kullanın. Her iki hizmet de uzun süredir düzgün çalışamamaktadır ve riskler taşımaktadır.
+
+## 1.14.0
+
+#### Eski `download_detour` uzak kural seti seçeneği [#legacy-download_detour-remote-rule-set-option]
+
+Eski `download_detour` uzak kural seti seçeneği kullanımdan kaldırıldı; bunun yerine `http_client` kullanın.
+
+Eski alan sing-box 1.16.0 sürümünde kaldırılacak.
+
+#### Örtük varsayılan HTTP istemcisi [#implicit-default-http-client]
+
+Uzak kural setleri için varsayılan giden bağlantıyı kullanan örtük varsayılan HTTP istemcisi kullanımdan kaldırıldı.
+`http_clients` ve `route.default_http_client` alanlarını açıkça yapılandırın.
+
+Eski davranış sing-box 1.16.0 sürümünde kaldırılacak.
+
+#### TLS içinde satır içi ACME seçenekleri [#inline-acme-options-in-tls]
+
+Satır içi ACME seçenekleri (`tls.acme`) kullanımdan kaldırıldı ve ACME sertifika sağlayıcısıyla değiştirilebilir; [Geçiş](/migration/#migrate-inline-acme-to-certificate-provider) bölümüne bakın.
+
+Eski alanlar sing-box 1.16.0 sürümünde kaldırılacak.
+
+#### Eski `strategy` DNS kuralı eylemi seçeneği [#legacy-strategy-dns-rule-action-option]
+
+Eski `strategy` DNS kuralı eylemi seçeneği kullanımdan kaldırıldı.
+
+Eski alanlar sing-box 1.16.0 sürümünde kaldırılacak.
+
+#### Eski `rule_set_ip_cidr_accept_empty` DNS kuralı öğesi [#legacy-rule_set_ip_cidr_accept_empty-dns-rule-item]
+
+Eski `rule_set_ip_cidr_accept_empty` DNS kuralı öğesi kullanımdan kaldırıldı; [Geçiş](/migration/#migrate-address-filter-fields-to-response-matching) bölümüne bakın.
+
+Eski alanlar sing-box 1.16.0 sürümünde kaldırılacak.
+
+#### `independent_cache` DNS seçeneği [#independent_cache-dns-option]
+
+`independent_cache` DNS seçeneği kullanımdan kaldırıldı; [Geçiş](/migration/#migrate-independent-dns-cache) bölümüne bakın.
+
+Eski alanlar sing-box 1.16.0 sürümünde kaldırılacak.
+
+#### `store_rdrc` önbellek dosyası seçeneği [#store_rdrc-cache-file-option]
+
+`store_rdrc` önbellek dosyası seçeneği kullanımdan kaldırıldı; [Geçiş](/migration/#migrate-store_rdrc) bölümüne bakın.
+
+Eski alanlar sing-box 1.16.0 sürümünde kaldırılacak.
+
+#### DNS kurallarında Eski Adres Filtresi Alanları [#legacy-address-filter-fields-in-dns-rules]
+
+DNS kurallarındaki Eski Adres Filtresi Alanları (`match_response` olmadan `ip_cidr`, `ip_is_private`) kullanımdan kaldırıldı; [Geçiş](/migration/#migrate-address-filter-fields-to-response-matching) bölümüne bakın.
+
+Eski davranış sing-box 1.16.0 sürümünde kaldırılacak.
+
+## 1.12.0
+
+#### Eski DNS sunucusu biçimleri [#legacy-dns-server-formats]
+
+DNS sunucuları yeniden yapılandırıldı; [Geçiş](/migration/#migrate-to-new-dns-server-formats) bölümüne bakın.
+
+Eski biçimler sing-box 1.14.0 sürümünde kaldırıldı.
+
+#### `outbound` DNS kuralı öğesi [#outbound-dns-rule-item]
+
+Eski `outbound` DNS kuralları kullanımdan kaldırıldı ve Dial alanlarıyla değiştirilebilir; [Geçiş](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver) bölümüne bakın.
+
+#### Eski ECH alanları [#legacy-ech-fields]
+
+ECH desteği sing-box 1.12.0 sürümünde standart kütüphaneyi kullanacak şekilde geçirildi; bu kütüphane PQ imza şemalarını desteklemediğinden `pq_signature_schemes_enabled` kullanımdan kaldırıldı ve artık çalışmıyor.
+
+Ayrıca `dynamic_record_sizing_disabled` seçeneğinin ECH ile ilgisi yoktu, yanlışlıkla eklenmişti, kullanımdan kaldırıldı ve artık çalışmıyor.
+
+Bu alanlar sing-box 1.13.0 sürümünde kaldırıldı.
+
+## 1.11.0
+
+#### Eski özel giden bağlantılar [#legacy-special-outbounds]
+
+Eski özel giden bağlantılar (`block` / `dns`) kullanımdan kaldırıldı ve kural eylemleriyle değiştirilebilir; [Geçiş](/migration/#migrate-legacy-special-outbounds-to-rule-actions) bölümüne bakın.
+
+Eski alanlar sing-box 1.13.0 sürümünde kaldırıldı.
+
+#### Eski gelen bağlantı alanları [#legacy-inbound-fields]
+
+Eski gelen bağlantı alanları (`inbound.<sniff/domain_strategy/...>`) kullanımdan kaldırıldı ve kural eylemleriyle değiştirilebilir; [Geçiş](/migration/#migrate-legacy-inbound-fields-to-rule-actions) bölümüne bakın.
+
+Eski alanlar sing-box 1.13.0 sürümünde kaldırıldı.
+
+#### Doğrudan giden bağlantıda hedef geçersiz kılma alanları [#destination-override-fields-in-direct-outbound]
+
+Doğrudan giden bağlantıdaki hedef geçersiz kılma alanları (`override_address` / `override_port`) kullanımdan kaldırıldı ve kural eylemleriyle değiştirilebilir; [Geçiş](/migration/#migrate-destination-override-fields-to-route-options) bölümüne bakın.
+
+Eski alanlar sing-box 1.13.0 sürümünde kaldırıldı.
+
+#### WireGuard giden bağlantısı [#wireguard-outbound]
+
+WireGuard giden bağlantısı kullanımdan kaldırıldı ve uç noktayla değiştirilebilir; [Geçiş](/migration/#migrate-wireguard-outbound-to-endpoint) bölümüne bakın.
+
+Eski giden bağlantı sing-box 1.13.0 sürümünde kaldırıldı.
+
+#### TUN içinde GSO seçeneği [#gso-option-in-tun]
+
+GSO’nun saydam proxy senaryolarında hiçbir avantajı yoktur, kullanımdan kaldırılmıştır ve TUN içinde artık çalışmamaktadır.
+
+Eski alanlar sing-box 1.13.0 sürümünde kaldırıldı.
+
+## 1.10.0
+
+#### TUN adres alanları birleştirildi [#tun-address-fields-are-merged]
+
+`inet4_address` ve `inet6_address` alanları `address` içinde,
+`inet4_route_address` ve `inet6_route_address` alanları `route_address` içinde,
+`inet4_route_exclude_address` ve `inet6_route_exclude_address` alanları `route_exclude_address` içinde birleştirildi.
+
+Eski alanlar sing-box 1.12.0 sürümünde kaldırıldı.
+
+#### Kaynak eşleme kural öğeleri yeniden adlandırıldı [#match-source-rule-items-are-renamed]
+
+`rule_set_ipcidr_match_source` yönlendirme ve DNS kuralı öğelerinin adı `rule_set_ip_cidr_match_source` olarak değiştirildi ve sing-box 1.11.0 sürümünde kaldırıldı.
+
+#### go1.18 ve go1.19 desteği sonlandırıldı [#drop-support-for-go118-and-go119]
+
+Bakım zorlukları nedeniyle sing-box 1.10.0 derlemek için en az Go 1.20 gerektirir.
+
+## 1.8.0
+
+#### Clash API içindeki önbellek dosyası ve ilgili özellikler [#cache-file-and-related-features-in-clash-api]
+
+Clash API içindeki `cache_file` ve ilgili özellikler bağımsız `cache_file` seçeneklerine taşındı; [Geçiş](/migration/#migrate-cache-file-from-clash-api-to-independent-options) bölümüne bakın.
+
+#### GeoIP
+
+GeoIP kullanımdan kaldırıldı ve sing-box 1.12.0 sürümünde silindi.
+
+Bir IP sınıflandırma veritabanı olan MaxMind GeoIP Ulusal Veritabanı trafik atlama için tamamen uygun değildir ve mevcut tüm uygulamalar yüksek bellek tüketimi ile zor yönetim sorunlarından muzdariptir.
+
+sing-box 1.8.0, GeoIP’nin yerini tamamen alabilen [kural setini](/configuration/rule-set/) sunar; [Geçiş](/migration/#migrate-geoip-to-rule-sets) bölümüne bakın.
+
+#### Geosite
+
+Geosite kullanımdan kaldırıldı ve sing-box 1.12.0 sürümünde silindi.
+
+Erken dönem bir trafik atlama çözümü olarak V2Ray tarafından sürdürülen `domain-list-community` projesi olan Geosite, bakım eksikliği, hatalı kurallar ve zor yönetim gibi pek çok sorundan muzdariptir.
+
+sing-box 1.8.0, Geosite’ın yerini tamamen alabilen [kural setini](/configuration/rule-set/) sunar; [Geçiş](/migration/#migrate-geosite-to-rule-sets) bölümüne bakın.
+
+## 1.6.0
+
+Aşağıdaki özellikler 1.5.0 sürümünde kullanımdan kaldırılmış olarak işaretlenecek ve 1.6.0 sürümünde tamamen kaldırılacaktır.
+
+#### ShadowsocksR
+
+ShadowsocksR desteği hiçbir zaman varsayılan olarak etkinleştirilmemiştir; yasa dışı sektördeki en yaygın kullanılan proxy satış paneli bu protokolü kullanmayı bıraktığından bakımını sürdürmenin bir anlamı kalmamıştır.
+
+#### Proxy Protocol
+
+Proxy Protocol bir çekme isteğiyle eklenmiştir, sorunludur, yalnızca nginx gibi HTTP çoklayıcılarının arka ucu tarafından kullanılır, müdahalecidir ve proxy amaçları açısından anlamsızdır.

@@ -1,0 +1,79 @@
+---
+title: Vietinis
+---
+
+<Callout type="info" title="Pakeitimai sing-box 1.14.0 versijoje">
+
+- ➕ [neighbor_domain](#neighbor_domain)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.13.0 versijoje">
+
+- ➕ [prefer_go](#prefer_go)
+
+</Callout>
+
+### Struktūra [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "",
+        "prefer_go": false,
+        "neighbor_domain": []
+
+        // Dial laukai
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Skirtumas nuo senojo vietinio serverio">
+
+* Senasis vietinis serveris apdoroja tik IP užklausas; naujasis apdoroja visų tipų užklausas ir palaiko lygiagretų IP užklausų vykdymą.
+* Senasis vietinis serveris pagal numatytuosius nustatymus naudoja numatytąjį outbound, nebent nurodytas detour; naujasis, kaip ir outbound, naudoja dialer, o tai pagal numatytuosius nustatymus prilygsta tuščio direct outbound naudojimui.
+
+</Callout>
+
+### Laukai [#fields]
+
+#### prefer_go
+
+Įjungus, `local` DNS serveris, kai tik įmanoma, DNS sprendžia pats užmegzdamas ryšius.
+
+Konkrečiai, jis išjungia šias elgsenas, kurios buvo pridėtos kaip funkcijos sing-box 1.13.0 versijoje:
+
+1. Apple platformose: bandymas spręsti A/AAAA užklausas per `getaddrinfo` NetworkExtension aplinkoje.
+2. Linux: sprendimas per `systemd-resolved` DBus sąsają, kai ji prieinama.
+
+Vienintelė išimtis – jis negali išjungti šios elgsenos:
+
+1. Android grafiniame kliente
+`local` visada sprendžia DNS per platformos sąsają,
+nes kito būdo gauti upstream DNS serverius nėra;
+įrenginiuose su senesne nei 10 Android versija ši sąsaja gali spręsti tik A/AAAA užklausas.
+
+2. macOS sistemoje `local` Network Extension aplinkoje pirmiausia bando DHCP; kadangi DHCP atsižvelgia į Dial laukus,
+`prefer_go` jo neišjungia.
+
+#### neighbor_domain
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Domenų priesagų sąrašas, kurioms A/AAAA užklausos atsakomos ne iš upstream, o iš
+[kaimynų sprendiklio](/configuration/shared/neighbor/).
+
+Kiekvienas įrašas turi prasidėti `.`. Tikrinamos tik tos užklausos, kurių kompiuterio dalyje (dalyje
+prieš priesagą) nėra taškų; `.` atitinka bet kurį
+vienos žymės vardą, pvz., `nas`.
+
+Pavyzdys: `[".", ".lan"]`.
+
+### Dial laukai [#dial-fields]
+
+Išsamiau žr. [Dial laukai](/configuration/shared/dial/).

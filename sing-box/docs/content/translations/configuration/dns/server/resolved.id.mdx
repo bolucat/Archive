@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### Field
+
+#### service
+
+**Wajib**
+
+Tag dari [Layanan Resolved](/configuration/service/resolved/).
+
+#### accept_default_resolvers
+
+Menunjukkan apakah resolver DNS default harus diterima untuk kueri fallback selain domain yang cocok.
+
+Secara spesifik, resolver DNS default adalah server DNS yang memiliki pengaturan `SetLinkDefaultRoute` atau `SetLinkDomains ~.`.
+
+Jika tidak diaktifkan, `NXDOMAIN` akan dikembalikan untuk permintaan yang tidak cocok dengan search domain atau match domain.
+
+### Contoh-contoh
+
+<Tabs items={["Hanya split DNS", "Gunakan sebagai DNS global"]}>
+<Tab value="Hanya split DNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Gunakan sebagai DNS global">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

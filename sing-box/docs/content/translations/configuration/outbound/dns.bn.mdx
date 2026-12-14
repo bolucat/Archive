@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="sing-box 1.11.0-এ অপ্রচলিত">
+
+লিগ্যাসি বিশেষ আউটবাউন্ডগুলি অপ্রচলিত এবং sing-box 1.13.0-এ সরানো হবে, [মাইগ্রেশন](/migration/#migrate-legacy-special-outbounds-to-rule-actions) দেখুন।
+
+</Callout>
+
+`dns` আউটবাউন্ড হলো একটি অভ্যন্তরীণ DNS সার্ভার।
+
+### গঠন [#structure]
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+DNS আউটবাউন্ড দ্বারা কোনো আউটবাউন্ড সংযোগ স্থাপিত হয় না; সমস্ত রিকোয়েস্ট অভ্যন্তরীণভাবে পরিচালিত হয়।
+
+</Callout>
+
+### ফিল্ড [#fields]
+
+কোনো ফিল্ড নেই।

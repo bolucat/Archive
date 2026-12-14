@@ -1,0 +1,46 @@
+---
+title: sing-box for Apple platforms
+---
+
+SFI/SFM/SFT cho phép người dùng quản lý và chạy các tệp cấu hình sing-box cục bộ hoặc từ xa, đồng thời cung cấp
+các chức năng triển khai riêng cho nền tảng, chẳng hạn như triển khai proxy trong suốt TUN.
+
+## Yêu cầu [#requirements]
+
+* iOS 15.0+ / macOS 13.0+ / Apple tvOS 17.0+
+* Tài khoản Apple ngoài Trung Quốc đại lục
+
+## Tải xuống [#download]
+
+* [App Store](https://apps.apple.com/app/sing-box-mt/id6785326793) (iOS / Apple tvOS)
+* TestFlight (Beta)
+
+Hạn mức TestFlight chỉ dành cho [nhà tài trợ](/sponsors/)
+(chấp nhận tài trợ một lần).
+
+## Tải xuống (phiên bản jailbreak iOS) [#download-ios-jailbreak-version]
+
+* [GitHub Releases](https://github.com/SagerNet/sing-box/releases)
+    * `SFI-iphoneos-arm64.deb`: rootless
+    * `SFI-iphoneos-arm64e.deb`: roothide
+
+Phiên bản jailbreak của SFI: yêu cầu iOS 15.0+ rootless hoặc roothide
+
+Tính năng bổ sung:
+
+* Có thể chạy [máy chủ SSH Tailscale](/configuration/endpoint/tailscale/#ssh_server) trên thiết bị.
+* [Khớp tiến trình](/configuration/route/rule/#process_name) (`process_name`, `process_path`, `user`, v.v.) hoạt động trong các quy tắc định tuyến và DNS.
+
+## Tải xuống (phiên bản độc lập cho macOS) [#download-macos-standalone-version]
+
+* [Homebrew Cask](https://formulae.brew.sh/cask/sfm)
+
+```bash
+# brew install sfm
+```
+
+* [GitHub Releases](https://github.com/SagerNet/sing-box/releases)
+
+## Mã nguồn [#source-code]
+
+* [GitHub](https://github.com/SagerNet/sing-box-for-apple)

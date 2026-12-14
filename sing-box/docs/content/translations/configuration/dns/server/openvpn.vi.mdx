@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+### Cấu trúc
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Các trường
+
+#### endpoint
+
+**Bắt buộc**
+
+Tag của [Điểm cuối máy khách OpenVPN](/configuration/endpoint/openvpn-client/).
+
+Truy vấn DNS được gửi qua điểm cuối đến các bộ phân giải do máy chủ OpenVPN đẩy xuống.
+
+Hỗ trợ cả tùy chọn `dns` hiện đại lẫn các tùy chọn cũ `dhcp-option DNS`/`DNS6` và `DOMAIN-ROUTE`. Không hỗ trợ `dnssec yes`.
+
+#### accept_default_resolvers
+
+Sử dụng các bộ phân giải được đẩy xuống cho các truy vấn không khớp với hậu tố `resolve-domains`, `DOMAIN-ROUTE` hoặc tên miền tìm kiếm được đẩy xuống.
+
+Khi tắt, các truy vấn không khớp sẽ trả về `NXDOMAIN`.
+
+#### accept_search_domain
+
+Khi bật và có các tên miền tìm kiếm được đẩy xuống, các truy vấn một nhãn (ví dụ `intranet`) sẽ được thử lại với từng tên miền tìm kiếm cho đến khi phân giải được.
+
+Nếu không có tên miền tìm kiếm nào, truy vấn một nhãn ban đầu sẽ tuân theo hành vi bộ phân giải mặc định thông thường.
+
+### Ví dụ
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

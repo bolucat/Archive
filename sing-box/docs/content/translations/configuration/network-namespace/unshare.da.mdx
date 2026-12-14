@@ -1,0 +1,36 @@
+---
+title: Unshare
+---
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Opret et nyt netværksnavnerum uden root-rettigheder.
+
+<Callout type="info">
+
+Kørsel uden root-rettigheder kræver, at kernen tillader oprettelse af uprivilegerede brugernavnerum.
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "unshare",
+      "tag": "",
+      "pid_file": ""
+    }
+  ]
+}
+```
+
+### Felter [#fields]
+
+#### pid_file
+
+Hvis angivet, skrives PID for den proces, der holder navnerummet åbent, til denne sti.
+
+Navnerummet kan tilgås med `nsenter -t <pid> -n`, når sing-box køres som root,
+eller `nsenter -t <pid> -U --preserve-credentials -n` ellers.

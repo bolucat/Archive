@@ -1,0 +1,98 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="sing-box 1.14.0以降" />
+
+### 構造
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // リッスンフィールド
+
+  "version": 5,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "obfs_mode": ""
+}
+```
+
+### バージョン6の構造
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // リッスンフィールド
+
+  "version": 6,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "mode": ""
+}
+```
+
+### リッスンフィールド
+
+詳細は[リッスンフィールド](/configuration/shared/listen/)を参照してください。
+
+### フィールド
+
+#### version
+
+**必須**
+
+Snellプロトコルのバージョン。`5`、`6`のいずれかです。
+
+バージョン`5`はHTTP難読化（`obfs_mode`）をサポートします。バージョン`6`はこれをトラフィックシェーピング（`mode`）に置き換え、
+12〜255バイトの`psk`が必要です。
+
+<Callout type="info">
+
+Snell v5のQUICプロキシモードは意図的にサポートしていないため、v5のワイヤプロトコルは実質的にv4と同一です。
+そのため、v4サーバやv5クライアントは個別に提供していません。
+
+</Callout>
+
+#### psk
+
+**必須**
+
+事前共有鍵。
+
+#### users
+
+Snellユーザ。
+
+設定すると、サーバはマルチユーザモードで動作します。各エントリには`name`（省略可能、ログで使用）と
+`userkey`（ユーザの鍵）があります。
+
+#### obfs_mode
+
+**バージョン5のみ**
+
+HTTP難読化モード。`none`、`http`のいずれかです。
+
+デフォルトは`none`です。
+
+#### mode
+
+**バージョン6のみ**
+
+トラフィックシェーピングモード。`default`、`unshaped`、`unsafe-raw`のいずれかです。
+
+デフォルトは`default`です。

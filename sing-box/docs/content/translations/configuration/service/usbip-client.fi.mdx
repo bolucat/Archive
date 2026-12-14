@@ -1,0 +1,68 @@
+---
+title: USB/IP-asiakas
+---
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+USB/IP-asiakaspalvelu tuo etä-USB-laitteita [USB/IP](https://usbip.sourceforge.net/)-protokollan yli,
+kun ne on viety [USB/IP-palvelimella](/configuration/service/usbip-server/).
+
+Saatavilla Linuxissa, Windowsissa ja macOS:ssä (macOS edellyttää CGO-käännöstä). Ei saatavilla iOS:ssä.
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "usbip-client",
+
+  ... // Dial-kentät
+
+  "server": "",
+  "server_port": 0,
+  "devices": []
+}
+```
+
+### Dial-kentät [#dial-fields]
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/).
+
+Vain `detour` vaikuttaa.
+
+### Kentät [#fields]
+
+#### server
+
+**Pakollinen**
+
+Etä-`usbip-server`-palvelimen osoite.
+
+#### server_port
+
+Etä-`usbip-server`-palvelimen portti. Oletus on `3240`.
+
+#### devices
+
+Luettelo laitetäsmäytyksistä, jotka valitsevat tuotavat etälaitteet. Jos luettelo on tyhjä, kaikki viedyt
+laitteet tuodaan.
+
+Objektimuoto:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Objektikentät:
+
+- `bus_id`: USB-väylätunnus, esim. `1-2`.
+- `vendor_id`: USB-valmistajatunnus numerona.
+- `product_id`: USB-tuotetunnus numerona.
+- `serial`: Laitteen sarjanumero.
+
+Yhden objektin sisällä kaikkien määritettyjen kenttien on täsmättävä; useat objektit yhdistetään unionina. Vähintään
+yksi kenttä on pakollinen.

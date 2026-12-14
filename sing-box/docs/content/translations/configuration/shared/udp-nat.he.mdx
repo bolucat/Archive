@@ -1,0 +1,69 @@
+---
+title: שדות UDP NAT
+---
+
+<Callout type="info" title="שינויים ב-sing-box 1.14.0">
+
+- ➕ [udp_mapping](#udp_mapping)
+- ➕ [udp_filtering](#udp_filtering)
+- ➕ [udp_nat_max](#udp_nat_max)
+
+</Callout>
+
+### מבנה [#structure]
+
+```json
+{
+  "udp_timeout": "5m",
+  "udp_mapping": "endpoint_independent",
+  "udp_filtering": "endpoint_independent",
+  "udp_nat_max": 0
+}
+```
+
+### שדות [#fields]
+
+#### udp_timeout
+
+זמן תפוגת UDP NAT.
+
+כברירת מחדל נעשה שימוש ב-`5m`.
+
+#### udp_mapping
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+התנהגות המיפוי (mapping) של UDP NAT.
+
+| ערך                          | התנהגות                                                                       |
+|------------------------------|-------------------------------------------------------------------------------|
+| `endpoint_independent`       | שימוש חוזר באותו מיפוי עבור אותה כתובת מקור ופורט לכל היעדים.                 |
+| `address_dependent`          | שימוש במיפוי נפרד לכל כתובת יעד.                                              |
+| `address_and_port_dependent` | שימוש במיפוי נפרד לכל כתובת יעד ופורט.                                        |
+
+כברירת מחדל נעשה שימוש ב-`endpoint_independent`.
+
+#### udp_filtering
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+התנהגות הסינון (filtering) של UDP NAT.
+
+| ערך                          | התנהגות                                                                       |
+|------------------------------|-------------------------------------------------------------------------------|
+| `endpoint_independent`       | קבלת מנות מכל נקודת קצה מרוחקת.                                               |
+| `address_dependent`          | קבלת מנות רק מכתובות מרוחקות שאליהן נשלחו מנות.                               |
+| `address_and_port_dependent` | קבלת מנות רק מכתובות ופורטים מרוחקים שאליהם נשלחו מנות.                       |
+
+כברירת מחדל נעשה שימוש ב-`endpoint_independent`.
+
+#### udp_nat_max
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+מספר מרבי של הפעלות UDP NAT.
+
+כאשר מגיעים למגבלה, נסגרת ההפעלה שלא הייתה בשימוש במשך הזמן הארוך ביותר.
+
+כאשר לא מוגדר או מוגדר כ-`0`, נעשה שימוש ב-`4096` ב-iOS. בפלטפורמות אחרות נבחר ערך בין `4096` ל-`16384` בהתאם לסך הזיכרון;
+אם לא ניתן לזהות את סך הזיכרון, נעשה שימוש ב-`16384`.

@@ -1,0 +1,34 @@
+---
+title: DHCP
+---
+
+### מבנה [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+        "tag": "",
+
+        "interface": "",
+        
+        // שדות חיוג
+      }
+    ]
+  }
+}
+```
+
+### שדות [#fields]
+
+#### interface
+
+שם הממשק שעליו מאזינים.
+
+אם הושמט, ייעשה שימוש בממשק ברירת המחדל.
+
+### שדות חיוג [#dial-fields]
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).

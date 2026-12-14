@@ -1,0 +1,1686 @@
+---
+title: Di chuyển
+---
+
+## 1.15.0
+
+### Di chuyển ngăn xếp TUN [#migrate-tun-stack]
+
+Kể từ 1.15.0, sing-tun sử dụng ngăn xếp TCP/IP riêng, với những cải tiến đáng kể so với tất cả các triển khai
+trước đây về hiệu năng đỉnh, hiệu quả năng lượng và mức sử dụng bộ nhớ.
+Hãy xóa tùy chọn `stack` để sử dụng nó.
+
+Tùy chọn `stack` đã ngừng hỗ trợ trong sing-box 1.15.0 và sẽ bị xóa trong sing-box 1.17.0.
+
+[Thẻ biên dịch](/installation/build-from-source/#build-tags) `with_gvisor` không còn được bao gồm theo mặc định;
+cấu hình `gvisor` hoặc `mixed` khi không có nó sẽ kích hoạt cảnh báo ngừng hỗ trợ và chuyển về ngăn xếp TCP/IP riêng của sing-tun.
+
+<Tabs items={["Đã ngừng hỗ trợ", "Sau khi di chuyển"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"],
+      "stack": "system"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Sau khi di chuyển">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.14.0
+
+### Di chuyển dữ liệu ứng dụng khách độc lập cho macOS [#migrate-the-macos-standalone-client-data]
+
+Các ứng dụng khách nền tảng Apple đã chuyển sang tài khoản nhà phát triển Apple mới, vì vậy ứng dụng khách độc lập cho macOS
+là một ứng dụng mới, và hồ sơ cũng như cài đặt không được kế thừa.
+
+Trước khi khởi động sing-box 1.14.0-rc.2 trở lên, có thể di chuyển dữ liệu bằng các lệnh sau:
+
+```bash
+mv ~/Library/Group\ Containers/287TTNZF8L.io.nekohasekai.sfavt \
+  ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+```
+
+Nếu bạn đã di chuyển bằng phiên bản cũ hơn của lệnh này và xuất hiện lời nhắc cấp quyền
+khi khởi động, hãy chạy các lệnh sau và khởi động lại ứng dụng:
+
+```bash
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+tccutil reset All io.nekohasekai.sfamt.standalone
+```
+
+### Di chuyển ACME nội tuyến sang nhà cung cấp chứng chỉ [#migrate-inline-acme-to-certificate-provider]
+
+Các tùy chọn ACME nội tuyến trong TLS đã ngừng hỗ trợ và có thể được thay thế bằng nhà cung cấp chứng chỉ.
+
+Hầu hết các trường `tls.acme` có thể được chuyển nguyên vẹn vào nhà cung cấp chứng chỉ ACME.
+Xem [ACME](/configuration/shared/certificate-provider/acme/) để biết các trường mới được thêm trong sing-box 1.14.0.
+
+<Callout type="info" title="Tham khảo">
+
+[TLS](/configuration/shared/tls/#certificate_provider) /
+[Nhà cung cấp chứng chỉ](/configuration/shared/certificate-provider/)
+
+</Callout>
+
+<Tabs items={["Đã ngừng hỗ trợ", "Nội tuyến", "Dùng chung"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "acme": {
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nội tuyến">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": {
+          "type": "acme",
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Dùng chung">
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "acme",
+      "tag": "my-cert",
+      "domain": ["example.com"],
+      "email": "admin@example.com"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": "my-cert"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+### Di chuyển các trường bộ lọc địa chỉ sang khớp phản hồi [#migrate-address-filter-fields-to-response-matching]
+
+Các trường bộ lọc địa chỉ cũ (`ip_cidr`, `ip_is_private` khi không có `match_response`) trong quy tắc DNS đã ngừng hỗ trợ,
+cùng với mục quy tắc DNS `rule_set_ip_cidr_accept_empty` cũ. Một quy tắc DNS tham chiếu đến bộ quy tắc
+chỉ chứa các mục `ip_cidr` (ví dụ: bộ quy tắc GeoIP) mà không có `match_response` cũng sẽ bị từ chối
+khi khởi động nếu các quy tắc DNS sử dụng những tính năng được thêm trong sing-box 1.14.0, như `evaluate`, `match_response`
+hoặc `ip_version`.
+
+Trong sing-box 1.14.0, hãy dùng hành động [`evaluate`](/configuration/dns/rule_action/#evaluate)
+để lấy phản hồi DNS, sau đó khớp tường minh với nó bằng `match_response`.
+
+<Callout type="info" title="Tham khảo">
+
+[Quy tắc DNS](/configuration/dns/rule/) /
+[Hành động quy tắc DNS](/configuration/dns/rule_action/#evaluate)
+
+</Callout>
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "action": "evaluate",
+        "server": "remote"
+      },
+      {
+        "match_response": true,
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Di chuyển bộ nhớ đệm DNS độc lập [#migrate-independent-dns-cache]
+
+`independent_cache` đã ngừng hỗ trợ, hãy xóa trường này.
+
+<Callout type="info" title="Tham khảo">
+
+[DNS](/configuration/dns/)
+
+</Callout>
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "dns": {
+    "independent_cache": true
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "dns": {}
+}
+```
+
+</Tab>
+</Tabs>
+
+### Di chuyển store_rdrc [#migrate-store_rdrc]
+
+`store_rdrc` đã ngừng hỗ trợ và có thể được thay thế bằng `store_dns`,
+tùy chọn này lưu toàn bộ bộ nhớ đệm DNS vào tệp bộ nhớ đệm.
+
+<Callout type="info" title="Tham khảo">
+
+[Tệp bộ nhớ đệm](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_dns": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Thay đổi hành vi của ip_version và query_type trong quy tắc DNS [#ip_version-and-query_type-behavior-changes-in-dns-rules]
+
+Trong sing-box 1.14.0, hành vi của
+[`ip_version`](/configuration/dns/rule/#ip_version) và
+[`query_type`](/configuration/dns/rule/#query_type) trong quy tắc DNS, cùng với
+[`query_type`](/configuration/rule-set/headless-rule/#query_type) trong các
+bộ quy tắc được tham chiếu, thay đổi theo hai cách.
+
+Thứ nhất, các trường này giờ cũng có hiệu lực khi một quy tắc DNS được khớp từ
+một lần phân giải tên miền nội bộ không nhắm đến máy chủ DNS cụ thể nào, chẳng hạn như
+hành động quy tắc định tuyến [`resolve`](/configuration/route/rule_action/#resolve)
+khi không đặt `server`.
+
+Thứ hai, việc đặt `ip_version` hoặc `query_type` trong quy tắc DNS, hoặc tham chiếu đến
+bộ quy tắc chứa `query_type`, không còn tương thích trong cùng một cấu hình
+DNS với các trường bộ lọc địa chỉ cũ trong quy tắc DNS, tùy chọn hành động quy tắc DNS
+`strategy` cũ, hoặc mục quy tắc DNS `rule_set_ip_cidr_accept_empty`
+cũ. Cấu hình như vậy sẽ bị từ chối khi khởi động. Để kết hợp
+các trường này với việc lọc dựa trên địa chỉ, hãy chuyển sang khớp phản hồi thông qua
+hành động [`evaluate`](/configuration/dns/rule_action/#evaluate) và
+[`match_response`](/configuration/dns/rule/#match_response), xem
+[Di chuyển các trường bộ lọc địa chỉ sang khớp phản hồi](#migrate-address-filter-fields-to-response-matching).
+
+<Callout type="info" title="Tham khảo">
+
+[Quy tắc DNS](/configuration/dns/rule/) /
+[Quy tắc không đầu](/configuration/rule-set/headless-rule/) /
+[Hành động quy tắc định tuyến](/configuration/route/rule_action/#resolve)
+
+</Callout>
+
+## 1.12.0
+
+### Di chuyển sang định dạng máy chủ DNS mới [#migrate-to-new-dns-server-formats]
+
+Máy chủ DNS đã được tái cấu trúc để có hiệu năng và khả năng mở rộng tốt hơn.
+
+<Callout type="info" title="Tham khảo">
+
+[Máy chủ DNS](/configuration/dns/server/) /
+[Máy chủ DNS cũ](/configuration/dns/server/legacy/)
+
+</Callout>
+
+<Tabs items={["Cục bộ", "TCP", "UDP", "TLS", "HTTPS", "QUIC", "HTTP3", "DHCP", "FakeIP", "RCode", "Máy chủ có địa chỉ tên miền", "Máy chủ có chiến lược", "Máy chủ có mạng con của máy khách"]}>
+<Tab value="Cục bộ">
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TCP">
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tcp://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tcp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="UDP">
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TLS">
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tls://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTPS">
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="QUIC">
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "quic://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "quic",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTP3">
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "h3://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DHCP">
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "dhcp://auto"
+      },
+      {
+        "address": "dhcp://en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+      },
+      {
+        "type": "dhcp",
+        "interface": "en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="FakeIP">
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "address": "fakeip",
+        "tag": "fakeip"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ],
+    "fakeip": {
+      "enabled": true,
+      "inet4_range": "198.18.0.0/15",
+      "inet6_range": "2001:2::/48"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "fakeip",
+        "tag": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="RCode">
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "rcode://refused"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "domain": [
+          "example.com"
+        ],
+        // các quy tắc khác
+
+        "action": "predefined",
+        "rcode": "REFUSED"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Máy chủ có địa chỉ tên miền">
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://dns.google/dns-query",
+        "address_resolver": "google"
+      },
+      {
+        "tag": "google",
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "dns.google",
+        "domain_resolver": "google"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Máy chủ có chiến lược">
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1",
+        "strategy": "ipv4_only"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "strategy": "ipv4_only"
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Máy chủ có mạng con của máy khách">
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### Di chuyển các mục quy tắc DNS `outbound` sang trình phân giải tên miền [#migrate-outbound-dns-rule-items-to-domain-resolver]
+
+Các quy tắc DNS `outbound` cũ đã ngừng hỗ trợ và có thể được thay thế bằng các tùy chọn trình phân giải tên miền mới.
+
+<Callout type="info" title="Tham khảo">
+
+[Quy tắc DNS](/configuration/dns/rule/#outbound) /
+[Trường Dial](/configuration/shared/dial/#domain_resolver) /
+[Định tuyến](/configuration/route/#default_domain_resolver)
+
+</Callout>
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local",
+        "tag": "local"
+      }
+    ],
+    "rules": [
+      {
+        "outbound": "any",
+        "server": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "rewrite_ttl": 60,
+        "client_subnet": "1.1.1.1"
+      },
+      // hoặc "domain_resolver": "local",
+    }
+  ],
+
+  // hoặc
+
+  "route": {
+    "default_domain_resolver": {
+      "server": "local",
+      "rewrite_ttl": 60,
+      "client_subnet": "1.1.1.1"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Di chuyển tùy chọn chiến lược phân giải tên miền của đầu ra sang trình phân giải tên miền [#migrate-outbound-domain-strategy-option-to-domain-resolver]
+
+<Callout type="info" title="Tham khảo">
+
+[Trường Dial](/configuration/shared/dial/#domain_strategy)
+
+</Callout>
+
+Tùy chọn `domain_strategy` trong Trường Dial đã ngừng hỗ trợ và có thể được thay thế bằng tùy chọn trình phân giải tên miền mới.
+
+Lưu ý rằng do một số máy chủ DNS mới được giới thiệu trong sing-box 1.12 sử dụng Trường Dial,
+một số người nhầm tưởng rằng `domain_strategy` là cùng một tính năng như trong các máy chủ DNS cũ.
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_strategy": "prefer_ipv4",
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+ {
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "strategy": "prefer_ipv4"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.11.0
+
+### Di chuyển các đầu ra đặc biệt cũ sang hành động quy tắc [#migrate-legacy-special-outbounds-to-rule-actions]
+
+Các đầu ra đặc biệt cũ đã ngừng hỗ trợ và có thể được thay thế bằng hành động quy tắc.
+
+<Callout type="info" title="Tham khảo">
+
+[Hành động quy tắc](/configuration/route/rule_action/) /
+[Block](/configuration/outbound/block/) /
+[DNS](/configuration/outbound/dns/)
+
+</Callout>
+
+<Tabs items={["Block", "DNS"]}>
+<Tab value="Block">
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "block",
+      "tag": "block"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "outbound": "block"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "action": "reject"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DNS">
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "inbound": [
+    {
+      ...,
+
+      "sniff": true
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "dns",
+      "type": "dns"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "protocol": "dns",
+        "outbound": "dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### Di chuyển các trường đầu vào cũ sang hành động quy tắc [#migrate-legacy-inbound-fields-to-rule-actions]
+
+Các trường đầu vào đã ngừng hỗ trợ và có thể được thay thế bằng hành động quy tắc.
+
+<Callout type="info" title="Tham khảo">
+
+[Trường Listen](/configuration/shared/listen/) /
+[Quy tắc](/configuration/route/rule/) /
+[Hành động quy tắc](/configuration/route/rule_action/) /
+[Quy tắc DNS](/configuration/dns/rule/) /
+[Hành động quy tắc DNS](/configuration/dns/rule_action/)
+
+</Callout>
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "sniff": true,
+      "sniff_timeout": "1s",
+      "domain_strategy": "prefer_ipv4"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "in"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": "in",
+        "action": "resolve",
+        "strategy": "prefer_ipv4"
+      },
+      {
+        "inbound": "in",
+        "action": "sniff",
+        "timeout": "1s"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Di chuyển các trường ghi đè đích sang tùy chọn định tuyến [#migrate-destination-override-fields-to-route-options]
+
+Các trường ghi đè đích trong đầu ra direct đã ngừng hỗ trợ và có thể được thay thế bằng tùy chọn định tuyến.
+
+<Callout type="info" title="Tham khảo">
+
+[Hành động quy tắc](/configuration/route/rule_action/) /
+[Direct](/configuration/outbound/direct/)
+
+</Callout>
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "override_address": "1.1.1.1",
+      "override_port": 443
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "route-options", // hoặc route
+        "override_address": "1.1.1.1",
+        "override_port": 443
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Di chuyển đầu ra WireGuard sang điểm cuối [#migrate-wireguard-outbound-to-endpoint]
+
+Đầu ra WireGuard đã ngừng hỗ trợ và có thể được thay thế bằng điểm cuối.
+
+<Callout type="info" title="Tham khảo">
+
+[Điểm cuối](/configuration/endpoint/) /
+[Điểm cuối WireGuard](/configuration/endpoint/wireguard/) /
+[Đầu ra WireGuard](/configuration/outbound/wireguard/)
+
+</Callout>
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "wireguard",
+      "tag": "wg-out",
+
+      "server": "127.0.0.1",
+      "server_port": 10001,
+      "system_interface": true,
+      "gso": true,
+      "interface_name": "wg0",
+      "local_address": [
+        "10.0.0.1/32"
+      ],
+      "private_key": "<private_key>",
+      "peer_public_key": "<peer_public_key>",
+      "pre_shared_key": "<pre_shared_key>",
+      "reserved": [0, 0, 0],
+      "mtu": 1408
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "wireguard",
+      "tag": "wg-ep",
+      "system": true,
+      "name": "wg0",
+      "mtu": 1408,
+      "address": [
+        "10.0.0.2/32"
+      ],
+      "private_key": "<private_key>",
+      "listen_port": 10000,
+      "peers": [
+        {
+          "address": "127.0.0.1",
+          "port": 10001,
+          "public_key": "<peer_public_key>",
+          "pre_shared_key": "<pre_shared_key>",
+          "allowed_ips": [
+            "0.0.0.0/0"
+          ],
+          "persistent_keepalive_interval": 30,
+          "reserved": [0, 0, 0]
+        }
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.10.0
+
+### Các trường địa chỉ TUN được hợp nhất [#tun-address-fields-are-merged]
+
+`inet4_address` và `inet6_address` được hợp nhất thành `address`,
+`inet4_route_address` và `inet6_route_address` được hợp nhất thành `route_address`,
+`inet4_route_exclude_address` và `inet6_route_exclude_address` được hợp nhất thành `route_exclude_address`.
+
+<Callout type="info" title="Tham khảo">
+
+[TUN](/configuration/inbound/tun/)
+
+</Callout>
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "inet4_address": "172.19.0.1/30",
+      "inet6_address": "fdfe:dcba:9876::1/126",
+      "inet4_route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1"
+      ],
+      "inet6_route_address": [
+        "::/1",
+        "8000::/1"
+      ],
+      "inet4_route_exclude_address": [
+        "192.168.0.0/16"
+      ],
+      "inet6_route_exclude_address": [
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1",
+        "::/1",
+        "8000::/1"
+      ],
+      "route_exclude_address": [
+        "192.168.0.0/16",
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.9.5
+
+### Cập nhật Bundle Identifier trong các ứng dụng khách nền tảng Apple [#bundle-identifier-updates-in-apple-platform-clients]
+
+Do sự cố với tài khoản nhà phát triển Apple cũ của chúng tôi,
+chúng tôi chỉ có thể thay đổi Bundle Identifier để đưa các ứng dụng sing-box trở lại,
+điều đó có nghĩa là dữ liệu sẽ không được kế thừa tự động.
+
+Với iOS, bạn cần tự sao lưu dữ liệu cũ (nếu bạn vẫn còn quyền truy cập vào nó);
+với tvOS, bạn cần nhập lại hồ sơ từ iPhone hoặc iPad hoặc tạo thủ công;
+với macOS, bạn có thể di chuyển thư mục dữ liệu bằng lệnh sau:
+
+```bash
+cd ~/Library/Group\ Containers && \ 
+  mv group.io.nekohasekai.sfa group.io.nekohasekai.sfavt
+```
+
+## 1.9.0
+
+### Cập nhật hành vi của `domain_suffix` [#domain_suffix-behavior-update]
+
+Trước sing-box 1.9.0, `domain_suffix` khớp hậu tố theo nghĩa đen.
+
+sing-box 1.9.0 thay đổi hành vi của `domain_suffix`: Nếu giá trị quy tắc có tiền tố `.`,
+hành vi không thay đổi, nếu không, nó sẽ khớp `(domain|.+\.domain)` thay thế.
+
+### Cập nhật định dạng `process_path` trên Windows [#process_path-format-update-on-windows]
+
+Quy tắc `process_path` của sing-box được kế thừa từ Clash,
+mã gốc sử dụng định dạng đường dẫn của hệ thống cục bộ (ví dụ `\Device\HarddiskVolume1\folder\program.exe`),
+nhưng khi thiết bị có nhiều ổ đĩa, số thứ tự HarddiskVolume không ổn định.
+
+sing-box 1.9.0 khiến QueryFullProcessImageNameW xuất ra đường dẫn Win32 (chẳng hạn `C:\folder\program.exe`),
+điều này sẽ phá vỡ các trường hợp sử dụng `process_path` hiện có trên Windows.
+
+## 1.8.0
+
+### Di chuyển tệp bộ nhớ đệm từ Clash API sang các tùy chọn độc lập [#migrate-cache-file-from-clash-api-to-independent-options]
+
+<Callout type="info" title="Tham khảo">
+
+[Clash API](/configuration/experimental/clash-api/) /
+[Tệp bộ nhớ đệm](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "experimental": {
+    "clash_api": {
+      "cache_file": "cache.db", // giá trị mặc định
+      "cahce_id": "my_profile2",
+      "store_mode": true,
+      "store_selected": true,
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "experimental"  : {
+    "cache_file": {
+      "enabled": true,
+      "path": "cache.db", // giá trị mặc định
+      "cache_id": "my_profile2",
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Di chuyển GeoIP sang bộ quy tắc [#migrate-geoip-to-rule-sets]
+
+<Callout type="info" title="Tham khảo">
+
+[GeoIP](/configuration/route/geoip/) /
+[Định tuyến](/configuration/route/) /
+[Quy tắc định tuyến](/configuration/route/rule/) /
+[Quy tắc DNS](/configuration/dns/rule/) /
+[bộ quy tắc](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+Các lệnh `sing-box geoip` có thể giúp bạn chuyển đổi GeoIP tùy chỉnh thành bộ quy tắc.
+
+</Callout>
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geoip": "private",
+        "outbound": "direct"
+      },
+      {
+        "geoip": "cn",
+        "outbound": "direct"
+      },
+      {
+        "source_geoip": "cn",
+        "outbound": "block"
+      }
+    ],
+    "geoip": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-cn",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-us",
+        "rule_set_ipcidr_match_source": true,
+        "outbound": "block"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geoip-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs",
+        "download_detour": "proxy"
+      },
+      {
+        "tag": "geoip-us",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-us.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // cần thiết để lưu bộ nhớ đệm của bộ quy tắc
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Di chuyển Geosite sang bộ quy tắc [#migrate-geosite-to-rule-sets]
+
+<Callout type="info" title="Tham khảo">
+
+[Geosite](/configuration/route/geosite/) /
+[Định tuyến](/configuration/route/) /
+[Quy tắc định tuyến](/configuration/route/rule/) /
+[Quy tắc DNS](/configuration/dns/rule/) /
+[bộ quy tắc](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+Các lệnh `sing-box geosite` có thể giúp bạn chuyển đổi Geosite tùy chỉnh thành bộ quy tắc.
+
+</Callout>
+
+<Tabs items={["Đã ngừng hỗ trợ", "Mới"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geosite": "cn",
+        "outbound": "direct"
+      }
+    ],
+    "geosite": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Mới">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "rule_set": "geosite-cn",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geosite-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // cần thiết để lưu bộ nhớ đệm của bộ quy tắc
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>

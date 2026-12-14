@@ -1,0 +1,33 @@
+---
+title: FakeIP
+---
+
+<Callout type="error" title="sing-box 1.14.0 मध्ये काढून टाकले">
+
+लेगसी fake-ip कॉंफिगरेशन sing-box 1.12.0 मध्ये कालबाह्य झाले आणि sing-box 1.14.0 मध्ये काढून टाकले, [मायग्रेशन](/migration/#migrate-to-new-dns-server-formats) पहा.
+
+</Callout>
+
+### रचना [#structure]
+
+```json
+{
+  "enabled": true,
+  "inet4_range": "198.18.0.0/15",
+  "inet6_range": "2001:2::/48"
+}
+```
+
+### फील्ड [#fields]
+
+#### enabled
+
+FakeIP सर्व्हिस सक्षम करा.
+
+#### inet4_range
+
+FakeIP साठी IPv4 ॲड्रेस रेंज.
+
+#### inet6_range
+
+FakeIP साठी IPv6 ॲड्रेस रेंज.

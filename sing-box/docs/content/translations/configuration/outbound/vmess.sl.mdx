@@ -1,0 +1,111 @@
+---
+title: VMess
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "security": "auto",
+  "alter_id": 0,
+  "global_padding": false,
+  "authenticated_length": true,
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "transport": {},
+  "multiplex": {},
+
+  ... // Polja za povezovanje
+}
+```
+
+### Polja [#fields]
+
+#### server
+
+**Obvezno**
+
+Naslov strežnika.
+
+#### server_port
+
+**Obvezno**
+
+Vrata strežnika.
+
+#### uuid
+
+**Obvezno**
+
+ID uporabnika VMess.
+
+#### security
+
+Načini šifriranja:
+
+* `auto`
+* `none`
+* `zero`
+* `aes-128-gcm`
+* `chacha20-poly1305`
+
+Zastareli načini šifriranja:
+
+* `aes-128-ctr`
+
+#### alter_id
+
+| Alter ID | Opis |
+|---|---|
+| 0 | Uporabi protokol AEAD |
+| 1 | Uporabi zastareli protokol |
+| > 1 | Neuporabljeno, enako kot 1 |
+
+#### global_padding
+
+Parameter protokola. Če je omogočeno, naključno porablja dodaten promet (v v2ray je privzeto omogočeno in ga ni mogoče onemogočiti).
+
+#### authenticated_length
+
+Parameter protokola. Omogoči šifriranje bloka dolžine.
+
+#### network
+
+Omogočeno omrežje.
+
+Eno izmed `tcp` `udp`.
+
+Privzeto sta omogočeni obe.
+
+#### tls
+
+Konfiguracija TLS, glejte [TLS](/configuration/shared/tls/#outbound).
+
+#### packet_encoding
+
+Kodiranje paketov UDP.
+
+| Kodiranje | Opis |
+|---|---|
+| (brez) | Onemogočeno |
+| packetaddr | Podprto v v2ray 5+ |
+| xudp | Podprto v xray |
+
+#### multiplex
+
+Podrobnosti so v [Multiplex](/configuration/shared/multiplex/#outbound).
+
+#### transport
+
+Konfiguracija prenosa V2Ray, glejte [Prenos V2Ray](/configuration/shared/v2ray-transport/).
+
+### Polja za povezovanje [#dial-fields]
+
+Podrobnosti so v [Polja za povezovanje](/configuration/shared/dial/).

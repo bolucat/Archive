@@ -1,0 +1,63 @@
+---
+title: சான்றிதழ்
+---
+
+<Callout type="info" title="sing-box 1.13.0 இல் மாற்றங்கள்">
+
+- ➕ [Chrome Root Store](#store)
+
+</Callout>
+
+### கட்டமைப்பு
+
+```json
+{
+  "store": "",
+  "certificate": [],
+  "certificate_path": [],
+  "certificate_directory_path": []
+}
+```
+
+<Callout type="info">
+
+ஒரே ஒரு உருப்படி இருந்தால், JSON அணியின் சதுர அடைப்புக்குறிகளை [] தவிர்க்கலாம்.
+
+</Callout>
+
+### புலங்கள்
+
+#### store
+
+இயல்புநிலை X509 நம்பகமான CA சான்றிதழ் பட்டியல்.
+
+| வகை               | விளக்கம்                                                                                                    |
+|--------------------|----------------------------------------------------------------------------------------------------------------|
+| `system` (இயல்புநிலை) | கணினியால் நம்பப்படும் CA சான்றிதழ்கள்                                                                                 |
+| `mozilla`          | சீன CA சான்றிதழ்கள் நீக்கப்பட்ட [Mozilla Included List](https://wiki.mozilla.org/CA/Included_Certificates) |
+| `chrome`           | சீன CA சான்றிதழ்கள் நீக்கப்பட்ட [Chrome Root Store](https://g.co/chrome/root-policy)                        |
+| `none`             | வெற்றுப் பட்டியல்                                                                                                     |
+
+#### certificate
+
+நம்ப வேண்டிய சான்றிதழ் வரிகளின் அணி, PEM வடிவத்தில்.
+
+#### certificate_path
+
+<Callout type="info">
+
+கோப்பு மாற்றப்பட்டால் தானாகவே மீண்டும் ஏற்றப்படும்.
+
+</Callout>
+
+நம்ப வேண்டிய சான்றிதழ்களின் பாதைகள், PEM வடிவத்தில்.
+
+#### certificate_directory_path
+
+<Callout type="info">
+
+கோப்பு மாற்றப்பட்டால் தானாகவே மீண்டும் ஏற்றப்படும்.
+
+</Callout>
+
+நம்ப வேண்டிய சான்றிதழ்களைத் தேட வேண்டிய அடைவுப் பாதை, PEM வடிவத்தில்.

@@ -1,0 +1,1684 @@
+---
+title: Migrace
+---
+
+## 1.15.0
+
+### Migrace zásobníku TUN [#migrate-tun-stack]
+
+Od verze 1.15.0 používá sing-tun vlastní zásobník TCP/IP, který oproti všem předchozím
+implementacím výrazně zlepšuje špičkový výkon, energetickou účinnost i využití paměti.
+Chcete-li jej použít, odstraňte volbu `stack`.
+
+Volba `stack` je od sing-box 1.15.0 zastaralá a bude odstraněna v sing-box 1.17.0.
+
+[Značka sestavení](/installation/build-from-source/#build-tags) `with_gvisor` již není ve výchozím stavu zahrnuta;
+nastavení `gvisor` nebo `mixed` bez ní vyvolá varování o zastarání a přepne se na vlastní zásobník TCP/IP sing-tun.
+
+<Tabs items={["Zastaralé", "Po migraci"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"],
+      "stack": "system"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Po migraci">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.14.0
+
+### Migrace dat samostatného klienta pro macOS [#migrate-the-macos-standalone-client-data]
+
+Klienti pro platformy Apple byli převedeni na nový vývojářský účet Apple, takže samostatný klient pro macOS
+je novou aplikací a profily ani nastavení se nedědí.
+
+Před spuštěním sing-box 1.14.0-rc.2 nebo novějšího je lze převést pomocí následujících příkazů:
+
+```bash
+mv ~/Library/Group\ Containers/287TTNZF8L.io.nekohasekai.sfavt \
+  ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+```
+
+Pokud jste data již převedli starší verzí tohoto příkazu a při spuštění se
+zobrazí výzva k oprávnění, spusťte následující příkazy a aplikaci restartujte:
+
+```bash
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+tccutil reset All io.nekohasekai.sfamt.standalone
+```
+
+### Migrace vloženého ACME na poskytovatele certifikátů [#migrate-inline-acme-to-certificate-provider]
+
+Vložené volby ACME v TLS jsou zastaralé a lze je nahradit poskytovateli certifikátů.
+
+Většinu polí `tls.acme` lze beze změny přesunout do poskytovatele certifikátů ACME.
+Pole nově přidaná v sing-box 1.14.0 popisuje [ACME](/configuration/shared/certificate-provider/acme/).
+
+<Callout type="info" title="Odkazy">
+
+[TLS](/configuration/shared/tls/#certificate_provider) /
+[Poskytovatel certifikátů](/configuration/shared/certificate-provider/)
+
+</Callout>
+
+<Tabs items={["Zastaralé", "Vložené", "Sdílené"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "acme": {
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Vložené">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": {
+          "type": "acme",
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Sdílené">
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "acme",
+      "tag": "my-cert",
+      "domain": ["example.com"],
+      "email": "admin@example.com"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": "my-cert"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrace polí filtru adres na shodu s odpovědí [#migrate-address-filter-fields-to-response-matching]
+
+Starší pole filtru adres (`ip_cidr`, `ip_is_private` bez `match_response`) v pravidlech DNS jsou zastaralá,
+stejně jako starší položka pravidla DNS `rule_set_ip_cidr_accept_empty`. Pravidlo DNS, které odkazuje na sadu pravidel
+obsahující pouze položky `ip_cidr` (například sadu pravidel GeoIP) bez `match_response`, je rovněž při spuštění odmítnuto,
+pokud pravidla DNS používají funkce přidané v sing-box 1.14.0, jako jsou `evaluate`, `match_response`
+nebo `ip_version`.
+
+V sing-box 1.14.0 použijte akci [`evaluate`](/configuration/dns/rule_action/#evaluate)
+k získání odpovědi DNS a poté s ní explicitně porovnávejte pomocí `match_response`.
+
+<Callout type="info" title="Odkazy">
+
+[Pravidlo DNS](/configuration/dns/rule/) /
+[Akce pravidla DNS](/configuration/dns/rule_action/#evaluate)
+
+</Callout>
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "action": "evaluate",
+        "server": "remote"
+      },
+      {
+        "match_response": true,
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrace nezávislé mezipaměti DNS [#migrate-independent-dns-cache]
+
+`independent_cache` je zastaralé, odstraňte toto pole.
+
+<Callout type="info" title="Odkazy">
+
+[DNS](/configuration/dns/)
+
+</Callout>
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "dns": {
+    "independent_cache": true
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "dns": {}
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrace store_rdrc [#migrate-store_rdrc]
+
+`store_rdrc` je zastaralé a lze jej nahradit volbou `store_dns`,
+která ukládá celou mezipaměť DNS do souboru mezipaměti.
+
+<Callout type="info" title="Odkazy">
+
+[Soubor mezipaměti](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_dns": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Změny chování ip_version a query_type v pravidlech DNS [#ip_version-and-query_type-behavior-changes-in-dns-rules]
+
+V sing-box 1.14.0 se chování
+[`ip_version`](/configuration/dns/rule/#ip_version) a
+[`query_type`](/configuration/dns/rule/#query_type) v pravidlech DNS, spolu s
+[`query_type`](/configuration/rule-set/headless-rule/#query_type) v odkazovaných
+sadách pravidel, mění dvěma způsoby.
+
+Zaprvé se tato pole nyní uplatní i tehdy, když je pravidlo DNS vyhodnocováno při
+interním překladu domény, který necílí na konkrétní server DNS, například
+akcí pravidla směrování [`resolve`](/configuration/route/rule_action/#resolve)
+bez nastaveného `server`.
+
+Zadruhé nastavení `ip_version` nebo `query_type` v pravidle DNS nebo odkaz na
+sadu pravidel obsahující `query_type` již není v téže konfiguraci DNS
+kompatibilní se staršími poli filtru adres v pravidlech DNS, starší volbou
+`strategy` akce pravidla DNS ani se starší položkou pravidla DNS `rule_set_ip_cidr_accept_empty`.
+Taková konfigurace bude při spuštění odmítnuta. Chcete-li tato pole
+kombinovat s filtrováním podle adres, přejděte na shodu s odpovědí pomocí
+akce [`evaluate`](/configuration/dns/rule_action/#evaluate) a
+[`match_response`](/configuration/dns/rule/#match_response), viz
+[Migrace polí filtru adres na shodu s odpovědí](#migrate-address-filter-fields-to-response-matching).
+
+<Callout type="info" title="Odkazy">
+
+[Pravidlo DNS](/configuration/dns/rule/) /
+[Bezhlavé pravidlo](/configuration/rule-set/headless-rule/) /
+[Akce pravidla směrování](/configuration/route/rule_action/#resolve)
+
+</Callout>
+
+## 1.12.0
+
+### Migrace na nové formáty serverů DNS [#migrate-to-new-dns-server-formats]
+
+Servery DNS byly přepracovány pro lepší výkon a škálovatelnost.
+
+<Callout type="info" title="Odkazy">
+
+[Server DNS](/configuration/dns/server/) /
+[Starší server DNS](/configuration/dns/server/legacy/)
+
+</Callout>
+
+<Tabs items={["Místní", "TCP", "UDP", "TLS", "HTTPS", "QUIC", "HTTP3", "DHCP", "FakeIP", "RCode", "Servery s doménovou adresou", "Servery se strategií", "Servery s podsítí klienta"]}>
+<Tab value="Místní">
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TCP">
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tcp://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tcp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="UDP">
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TLS">
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tls://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTPS">
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="QUIC">
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "quic://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "quic",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTP3">
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "h3://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DHCP">
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "dhcp://auto"
+      },
+      {
+        "address": "dhcp://en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+      },
+      {
+        "type": "dhcp",
+        "interface": "en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="FakeIP">
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "address": "fakeip",
+        "tag": "fakeip"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ],
+    "fakeip": {
+      "enabled": true,
+      "inet4_range": "198.18.0.0/15",
+      "inet6_range": "2001:2::/48"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "fakeip",
+        "tag": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="RCode">
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "rcode://refused"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "domain": [
+          "example.com"
+        ],
+        // další pravidla
+
+        "action": "predefined",
+        "rcode": "REFUSED"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Servery s doménovou adresou">
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://dns.google/dns-query",
+        "address_resolver": "google"
+      },
+      {
+        "tag": "google",
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "dns.google",
+        "domain_resolver": "google"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Servery se strategií">
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1",
+        "strategy": "ipv4_only"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "strategy": "ipv4_only"
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Servery s podsítí klienta">
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab></Tabs>
+
+### Migrace položek pravidel DNS outbound na překladač domén [#migrate-outbound-dns-rule-items-to-domain-resolver]
+
+Starší pravidla DNS outbound jsou zastaralá a lze je nahradit novými volbami překladače domén.
+
+<Callout type="info" title="Odkazy">
+
+[Pravidlo DNS](/configuration/dns/rule/#outbound) /
+[Pole vytáčení](/configuration/shared/dial/#domain_resolver) /
+[Směrování](/configuration/route/#default_domain_resolver)
+
+</Callout>
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local",
+        "tag": "local"
+      }
+    ],
+    "rules": [
+      {
+        "outbound": "any",
+        "server": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "rewrite_ttl": 60,
+        "client_subnet": "1.1.1.1"
+      },
+      // nebo "domain_resolver": "local",
+    }
+  ],
+
+  // nebo
+
+  "route": {
+    "default_domain_resolver": {
+      "server": "local",
+      "rewrite_ttl": 60,
+      "client_subnet": "1.1.1.1"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrace volby doménové strategie odchozího spojení na překladač domén [#migrate-outbound-domain-strategy-option-to-domain-resolver]
+
+<Callout type="info" title="Odkazy">
+
+[Pole vytáčení](/configuration/shared/dial/#domain_strategy)
+
+</Callout>
+
+Volba `domain_strategy` v polích vytáčení je zastaralá a lze ji nahradit novou volbou překladače domén.
+
+Upozorňujeme, že protože některé nové servery DNS zavedené v sing-box 1.12 používají pole vytáčení,
+někteří lidé mylně považují `domain_strategy` za stejnou funkci jako ve starších serverech DNS.
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_strategy": "prefer_ipv4",
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+ {
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "strategy": "prefer_ipv4"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.11.0
+
+### Migrace starších speciálních odchozích spojení na akce pravidel [#migrate-legacy-special-outbounds-to-rule-actions]
+
+Starší speciální odchozí spojení jsou zastaralá a lze je nahradit akcemi pravidel.
+
+<Callout type="info" title="Odkazy">
+
+[Akce pravidla](/configuration/route/rule_action/) / 
+[Block](/configuration/outbound/block/) / 
+[DNS](/configuration/outbound/dns/)
+
+</Callout>
+
+<Tabs items={["Block", "DNS"]}>
+<Tab value="Block">
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "block",
+      "tag": "block"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "outbound": "block"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "action": "reject"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DNS">
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "inbound": [
+    {
+      ...,
+
+      "sniff": true
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "dns",
+      "type": "dns"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "protocol": "dns",
+        "outbound": "dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab></Tabs>
+
+### Migrace starších polí příchozích spojení na akce pravidel [#migrate-legacy-inbound-fields-to-rule-actions]
+
+Pole příchozích spojení jsou zastaralá a lze je nahradit akcemi pravidel.
+
+<Callout type="info" title="Odkazy">
+
+[Pole naslouchání](/configuration/shared/listen/) /
+[Pravidlo](/configuration/route/rule/) / 
+[Akce pravidla](/configuration/route/rule_action/) / 
+[Pravidlo DNS](/configuration/dns/rule/) / 
+[Akce pravidla DNS](/configuration/dns/rule_action/)
+
+</Callout>
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "sniff": true,
+      "sniff_timeout": "1s",
+      "domain_strategy": "prefer_ipv4"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "in"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": "in",
+        "action": "resolve",
+        "strategy": "prefer_ipv4"
+      },
+      {
+        "inbound": "in",
+        "action": "sniff",
+        "timeout": "1s"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrace polí přepsání cíle na volby směrování [#migrate-destination-override-fields-to-route-options]
+
+Pole přepsání cíle v odchozím spojení direct jsou zastaralá a lze je nahradit volbami směrování.
+
+<Callout type="info" title="Odkazy">
+
+[Akce pravidla](/configuration/route/rule_action/) /
+[Direct](/configuration/outbound/direct/)
+
+</Callout>
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "override_address": "1.1.1.1",
+      "override_port": 443
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "route-options", // nebo route
+        "override_address": "1.1.1.1",
+        "override_port": 443
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrace odchozího spojení WireGuard na koncový bod [#migrate-wireguard-outbound-to-endpoint]
+
+Odchozí spojení WireGuard je zastaralé a lze jej nahradit koncovým bodem.
+
+<Callout type="info" title="Odkazy">
+
+[Koncový bod](/configuration/endpoint/) /
+[Koncový bod WireGuard](/configuration/endpoint/wireguard/) /
+[Odchozí spojení WireGuard](/configuration/outbound/wireguard/)
+
+</Callout>
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "wireguard",
+      "tag": "wg-out",
+
+      "server": "127.0.0.1",
+      "server_port": 10001,
+      "system_interface": true,
+      "gso": true,
+      "interface_name": "wg0",
+      "local_address": [
+        "10.0.0.1/32"
+      ],
+      "private_key": "<private_key>",
+      "peer_public_key": "<peer_public_key>",
+      "pre_shared_key": "<pre_shared_key>",
+      "reserved": [0, 0, 0],
+      "mtu": 1408
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "wireguard",
+      "tag": "wg-ep",
+      "system": true,
+      "name": "wg0",
+      "mtu": 1408,
+      "address": [
+        "10.0.0.2/32"
+      ],
+      "private_key": "<private_key>",
+      "listen_port": 10000,
+      "peers": [
+        {
+          "address": "127.0.0.1",
+          "port": 10001,
+          "public_key": "<peer_public_key>",
+          "pre_shared_key": "<pre_shared_key>",
+          "allowed_ips": [
+            "0.0.0.0/0"
+          ],
+          "persistent_keepalive_interval": 30,
+          "reserved": [0, 0, 0]
+        }
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.10.0
+
+### Sloučení polí adres TUN [#tun-address-fields-are-merged]
+
+`inet4_address` a `inet6_address` byly sloučeny do `address`,
+`inet4_route_address` a `inet6_route_address` byly sloučeny do `route_address`,
+`inet4_route_exclude_address` a `inet6_route_exclude_address` byly sloučeny do `route_exclude_address`.
+
+<Callout type="info" title="Odkazy">
+
+[TUN](/configuration/inbound/tun/)
+
+</Callout>
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "inet4_address": "172.19.0.1/30",
+      "inet6_address": "fdfe:dcba:9876::1/126",
+      "inet4_route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1"
+      ],
+      "inet6_route_address": [
+        "::/1",
+        "8000::/1"
+      ],
+      "inet4_route_exclude_address": [
+        "192.168.0.0/16"
+      ],
+      "inet6_route_exclude_address": [
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1",
+        "::/1",
+        "8000::/1"
+      ],
+      "route_exclude_address": [
+        "192.168.0.0/16",
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.9.5
+
+### Změny Bundle Identifier v klientech pro platformy Apple [#bundle-identifier-updates-in-apple-platform-clients]
+
+Kvůli problémům s naším starým vývojářským účtem Apple
+jsme mohli aplikace sing-box znovu zveřejnit pouze změnou Bundle Identifier,
+což znamená, že data nebudou automaticky převzata.
+
+Na iOS si musíte stará data zálohovat sami (pokud k nim stále máte přístup);  
+na tvOS musíte profily znovu importovat z iPhonu nebo iPadu, případně je vytvořit ručně;  
+na macOS můžete složku s daty převést následujícím příkazem:
+
+```bash
+cd ~/Library/Group\ Containers && \ 
+  mv group.io.nekohasekai.sfa group.io.nekohasekai.sfavt
+```
+
+## 1.9.0
+
+### Změna chování `domain_suffix` [#domain_suffix-behavior-update]
+
+Před sing-box 1.9.0 odpovídalo `domain_suffix` doslovným příponám.
+
+sing-box 1.9.0 mění chování `domain_suffix`: pokud hodnota pravidla začíná znakem `.`,
+chování se nemění, jinak se místo toho porovnává `(domain|.+\.domain)`.
+
+### Změna formátu `process_path` ve Windows [#process_path-format-update-on-windows]
+
+Pravidlo `process_path` v sing-box je převzato z Clash,
+původní kód používá formát cest místního systému (např. `\Device\HarddiskVolume1\folder\program.exe`),
+ale pokud má zařízení více disků, sériové číslo HarddiskVolume není stabilní.
+
+sing-box 1.9.0 zajišťuje, že QueryFullProcessImageNameW vrací cestu Win32 (například `C:\folder\program.exe`),
+což naruší stávající použití `process_path` ve Windows.
+
+## 1.8.0
+
+### Migrace souboru mezipaměti z Clash API do samostatných voleb [#migrate-cache-file-from-clash-api-to-independent-options]
+
+<Callout type="info" title="Odkazy">
+
+[Clash API](/configuration/experimental/clash-api/) / 
+[Soubor mezipaměti](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "experimental": {
+    "clash_api": {
+      "cache_file": "cache.db", // výchozí hodnota
+      "cahce_id": "my_profile2",
+      "store_mode": true,
+      "store_selected": true,
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "experimental"  : {
+    "cache_file": {
+      "enabled": true,
+      "path": "cache.db", // výchozí hodnota
+      "cache_id": "my_profile2",
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrace GeoIP na sady pravidel [#migrate-geoip-to-rule-sets]
+
+<Callout type="info" title="Odkazy">
+
+[GeoIP](/configuration/route/geoip/) / 
+[Směrování](/configuration/route/) / 
+[Pravidlo směrování](/configuration/route/rule/) / 
+[Pravidlo DNS](/configuration/dns/rule/) / 
+[Sada pravidel](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+Příkazy `sing-box geoip` vám mohou pomoci převést vlastní GeoIP na sady pravidel.
+
+</Callout>
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geoip": "private",
+        "outbound": "direct"
+      },
+      {
+        "geoip": "cn",
+        "outbound": "direct"
+      },
+      {
+        "source_geoip": "cn",
+        "outbound": "block"
+      }
+    ],
+    "geoip": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-cn",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-us",
+        "rule_set_ipcidr_match_source": true,
+        "outbound": "block"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geoip-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs",
+        "download_detour": "proxy"
+      },
+      {
+        "tag": "geoip-us",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-us.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // nutné k uložení mezipaměti sad pravidel
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrace Geosite na sady pravidel [#migrate-geosite-to-rule-sets]
+
+<Callout type="info" title="Odkazy">
+
+[Geosite](/configuration/route/geosite/) / 
+[Směrování](/configuration/route/) / 
+[Pravidlo směrování](/configuration/route/rule/) / 
+[Pravidlo DNS](/configuration/dns/rule/) / 
+[Sada pravidel](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+Příkazy `sing-box geosite` vám mohou pomoci převést vlastní Geosite na sady pravidel.
+
+</Callout>
+
+<Tabs items={["Zastaralé", "Nové"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geosite": "cn",
+        "outbound": "direct"
+      }
+    ],
+    "geosite": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Nové">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "rule_set": "geosite-cn",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geosite-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // nutné k uložení mezipaměti sad pravidel
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>

@@ -1,0 +1,201 @@
+---
+title: Trojan
+---
+
+Trojan, Çin’de geliştirilmiş en yaygın kullanılan TLS proxy’sidir. Çeşitli birleşimlerde kullanılabilir.
+
+| Protokol ve uygulama birleşimi          | Belirtim                                                             | Pasif tespitte dirençli | Etkin yoklamalara dirençli |
+|-----------------------------------------|----------------------------------------------------------------------|-------------------------|----------------------------|
+| Özgün / trojan-gfw                      | [trojan-gfw.github.io](https://trojan-gfw.github.io/trojan/protocol) | ✅                      | ✅                         |
+| Temel Go uygulaması                     | /                                                                    | ⚠️                      | ✅                         |
+| V2Ray özel taşımalarıyla                | Resmî tanım yok                                                      | ⚠️                      | ⚠️                         |
+| uTLS etkinken                           | Resmî tanım yok                                                      | ❓                      | ✅                         |
+
+## Parola Oluşturucu [#password-generator]
+
+<PasswordGenerator />
+
+## Sunucu Örneği [#server-example]
+
+<Tabs items={["Yerel sertifika ile", "ACME ile", "ACME ve Cloudflare API ile"]}>
+<Tab value="Yerel sertifika ile">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME ile">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="ACME ve Cloudflare API ile">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## İstemci Örneği [#client-example]
+
+<Tabs items={["Geçerli sertifika ile", "Kendinden imzalı sertifika ile", "Sertifika doğrulamasını yoksay"]}>
+<Tab value="Geçerli sertifika ile">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Kendinden imzalı sertifika ile">
+
+<Callout type="info" title="İpucu">
+
+Yapılandırma ve sertifikayı tek bir dosyada birleştirmek için `sing-box merge` komutunu kullanın.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Sertifika doğrulamasını yoksay">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

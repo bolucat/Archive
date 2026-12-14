@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+DERP-tjänsten är en Tailscale DERP-server, liknande [derper](https://pkg.go.dev/tailscale.com/cmd/derper).
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // Listen-fält
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### Listen-fält [#listen-fields]
+
+Se [Listen-fält](/configuration/shared/listen/) för mer information.
+
+### Fält [#fields]
+
+#### tls
+
+TLS-konfiguration, se [TLS](/configuration/shared/tls/#inbound).
+
+#### config_path
+
+**Obligatoriskt**
+
+Sökväg till Derper-konfigurationsfilen.
+
+Exempel: `derper.key`
+
+#### verify_client_endpoint
+
+Taggar för Tailscale-slutpunkter som verifierar klienter.
+
+#### verify_client_url
+
+URL för att verifiera klienter.
+
+Objektformat:
+
+```json
+{
+  "url": "",
+
+  ... // HTTP-klientfält
+}
+```
+
+Att ange ett arrayvärde som strängen `__URL__` motsvarar konfigurationen:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="Sedan sing-box 1.15.0" />
+
+Taggar för Tailcat-inbounds som verifierar klienter.
+
+#### verify_client_key
+
+<Callout type="info" title="Sedan sing-box 1.15.0" />
+
+Publika Tailcat-nycklar för att verifiera klienter.
+
+#### home
+
+Vad som ska serveras på rotsökvägen. Fältet kan lämnas tomt (standard, för en standardstartsida), anges som `blank` för en tom sida eller som en URL att omdirigera till
+
+#### mesh_with
+
+Skapa mesh med andra DERP-servrar.
+
+Objektformat:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // Dial-fält
+}
+```
+
+Objektfält:
+
+- `server`: **Obligatoriskt** DERP-serveradress.
+- `server_port`: **Obligatoriskt** DERP-serverport.
+- `host`: Anpassat DERP-värdnamn.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `Dial-fält`: [Dial-fält](/configuration/shared/dial/)
+
+#### mesh_psk
+
+Fördelad nyckel för DERP-mesh.
+
+#### mesh_psk_file
+
+Fil med fördelad nyckel för DERP-mesh.
+
+#### stun
+
+Lyssningsalternativ för STUN-servern.
+
+Objektformat:
+
+```json
+{
+  "enabled": true,
+  
+  ... // Listen-fält
+}
+```
+
+Objektfält:
+
+- `enabled`: **Obligatoriskt** Aktivera STUN-servern.
+- `listen`: **Obligatoriskt** Lyssningsadress för STUN-servern, standard är `::`.
+- `listen_port`: **Obligatoriskt** Lyssningsport för STUN-servern, standard är `3478`.
+- `övriga Listen-fält`: [Listen-fält](/configuration/shared/listen/)
+
+Att ange `stun` som talet `__PORT__` motsvarar konfigurationen:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

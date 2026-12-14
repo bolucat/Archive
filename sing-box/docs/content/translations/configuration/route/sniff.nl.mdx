@@ -1,0 +1,38 @@
+---
+title: Protocolsniffing
+---
+
+<Callout type="info" title="Wijzigingen in sing-box 1.10.0">
+
+➕ Detectie van QUIC-clienttype voor QUIC  
+➕ Ondersteuning voor Chromium bij QUIC  
+➕ Ondersteuning voor BitTorrent  
+➕ Ondersteuning voor DTLS  
+➕ Ondersteuning voor SSH  
+➕ Ondersteuning voor RDP
+
+</Callout>
+
+De routeregelactie [`sniff`](/configuration/route/rule_action/#sniff) snifft het protocol en (indien aanwezig) de domeinnaam van de verbinding.
+
+#### Ondersteunde protocollen [#supported-protocols]
+
+| Netwerk |   Protocol   | Domeinnaam  |      Client      |
+|:-------:|:------------:|:-----------:|:----------------:|
+|   TCP   |    `http`    |    Host     |        /         |
+|   TCP   |    `tls`     | Servernaam |        /         |
+|   UDP   |    `quic`    | Servernaam | QUIC-clienttype |
+|   UDP   |    `stun`    |      /      |        /         |
+| TCP/UDP |    `dns`     |      /      |        /         |
+| TCP/UDP | `bittorrent` |      /      |        /         |
+|   UDP   |    `dtls`    |      /      |        /         |
+|   TCP   |    `ssh`     |      /      | SSH-clientnaam  |
+|   TCP   |    `rdp`     |      /      |        /         |
+|   UDP   |    `ntp`     |      /      |        /         |
+
+|       QUIC-client        |    Type    |
+|:------------------------:|:----------:|
+|     Chromium/Cronet      | `chromium` |
+| Safari/Apple Network API |  `safari`  |
+| Firefox / uquic firefox  | `firefox`  |
+|  quic-go / uquic chrome  | `quic-go`  |

@@ -1,0 +1,52 @@
+---
+title: NTP
+---
+
+Layanan klien NTP bawaan.
+
+Jika diaktifkan, layanan ini akan menyediakan waktu untuk protokol seperti TLS/Shadowsocks/VMess, yang berguna untuk lingkungan di mana sinkronisasi
+waktu tidak memungkinkan.
+
+### Struktur
+
+```json
+{
+  "ntp": {
+    "enabled": false,
+    "server": "time.apple.com",
+    "server_port": 123,
+    "interval": "30m",
+    
+    ... // Field Dial
+  }
+}
+
+```
+
+### Field
+
+#### enabled
+
+Mengaktifkan layanan NTP.
+
+#### server
+
+**Wajib**
+
+Alamat server NTP.
+
+#### server_port
+
+Port server NTP.
+
+123 digunakan secara default.
+
+#### interval
+
+Interval sinkronisasi waktu.
+
+30 menit digunakan secara default.
+
+### Field Dial
+
+Lihat [Field Dial](/configuration/shared/dial/) untuk detailnya.

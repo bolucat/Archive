@@ -1,0 +1,201 @@
+---
+title: Trojan
+---
+
+Το Trojan είναι ο πιο συχνά χρησιμοποιούμενος διακομιστής μεσολάβησης TLS κινεζικής κατασκευής. Μπορεί να χρησιμοποιηθεί σε διάφορους συνδυασμούς.
+
+| Συνδυασμός πρωτοκόλλου και υλοποίησης      | Προδιαγραφή                                                          | Ανθεκτικό σε παθητική ανίχνευση | Ανθεκτικό σε ενεργές διερευνήσεις |
+|--------------------------------------------|----------------------------------------------------------------------|---------------------------------|-----------------------------------|
+| Αρχική υλοποίηση / trojan-gfw                        | [trojan-gfw.github.io](https://trojan-gfw.github.io/trojan/protocol) | ✅                              | ✅                                |
+| Βασική υλοποίηση Go                        | /                                                                    | ⚠️                              | ✅                                |
+| με ιδιωτική μεταφορά από το V2Ray          | Χωρίς επίσημο ορισμό                                                 | ⚠️                              | ⚠️                                |
+| με ενεργοποιημένο uTLS                     | Χωρίς επίσημο ορισμό                                                 | ❓                              | ✅                                |
+
+## Γεννήτρια κωδικών πρόσβασης [#password-generator]
+
+<PasswordGenerator />
+
+## Παράδειγμα διακομιστή [#server-example]
+
+<Tabs items={["Με τοπικό πιστοποιητικό", "Με ACME", "Με ACME και Cloudflare API"]}>
+<Tab value="Με τοπικό πιστοποιητικό">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "key_path": "/path/to/key.pem",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Με ACME">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Με ACME και Cloudflare API">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "listen": "::",
+      "listen_port": 8080,
+      "users": [
+        {
+          "name": "example",
+          "password": "password"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "acme": {
+          "domain": "example.org",
+          "email": "admin@example.org",
+          "dns01_challenge": {
+            "provider": "cloudflare",
+            "api_token": "my_token"
+          }
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Παράδειγμα προγράμματος-πελάτη [#client-example]
+
+<Tabs items={["Με έγκυρο πιστοποιητικό", "Με αυτοϋπογεγραμμένο πιστοποιητικό", "Αγνόηση επαλήθευσης πιστοποιητικού"]}>
+<Tab value="Με έγκυρο πιστοποιητικό">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Με αυτοϋπογεγραμμένο πιστοποιητικό">
+
+<Callout type="info" title="Συμβουλή">
+
+Χρησιμοποιήστε την εντολή `sing-box merge` για να συγχωνεύσετε τη διαμόρφωση και το πιστοποιητικό σε ένα αρχείο.
+
+</Callout>
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "certificate_path": "/path/to/certificate.pem"
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Αγνόηση επαλήθευσης πιστοποιητικού">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "password": "password",
+      "tls": {
+        "enabled": true,
+        "server_name": "example.org",
+        "insecure": true
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

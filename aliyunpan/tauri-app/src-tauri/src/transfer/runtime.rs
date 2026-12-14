@@ -25,7 +25,8 @@ pub(super) type Resolve = Arc<
         + Send
         + Sync,
 >;
-pub(super) type Release = Arc<dyn Fn(String) + Send + Sync>;
+pub(super) type Release =
+    Arc<dyn Fn(String) -> Pin<Box<dyn Future<Output = ()> + Send>> + Send + Sync>;
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct Config {
@@ -111,6 +112,7 @@ pub(crate) struct Service {
     shutdown_token: Mutex<Option<CancellationToken>>,
     shutdown_at: AtomicU64,
     system_summary: Mutex<Option<SystemSummary>>,
+    system_refresh: Mutex<()>,
     pub downloads: Arc<Downloads>,
     pub uploads: Arc<super::upload::Uploads>,
     destinations: Mutex<std::collections::HashSet<std::path::PathBuf>>,
@@ -159,6 +161,7 @@ impl Service {
             shutdown_token: Default::default(),
             shutdown_at: AtomicU64::new(0),
             system_summary: Mutex::new(None),
+            system_refresh: Mutex::new(()),
             downloads,
             uploads,
             destinations: Default::default(),
@@ -283,9 +286,6 @@ impl Service {
         Ok(next)
     }
     pub async fn kick(self: &Arc<Self>) -> Result<(), AppError> {
-        if self.shutdown_at.load(Ordering::SeqCst) > 0 {
-            self.cancel_shutdown();
-        }
         let _control = self.control.lock().await;
         if self.exiting.load(Ordering::SeqCst) {
             return Ok(());
@@ -343,7 +343,7 @@ impl Service {
                                 let _ = service.downloads.save(&current);
                             }
                         }
-                        (service.release)(url);
+                        (service.release)(url).await;
                     }
                     Err(error) => {
                         if let Ok(mut task) = service.downloads.get(&task.id) {
@@ -579,12 +579,18 @@ impl Service {
         }
     }
     fn system_summary(&self) -> Result<SystemSummary, AppError> {
-        let sequence = self.downloads.sequence()?;
         let mut cached = self.system_summary.lock().unwrap();
+        let db = self.downloads.database.lock().map_err(super::download::disk)?;
+        let sequence = db
+            .query_row(
+                "SELECT CAST(value AS INTEGER) FROM transfer_meta WHERE key='sequence'",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(super::download::disk)?;
         if let Some(summary) = *cached {
             if summary.sequence == sequence { return Ok(summary); }
         }
-        let db = self.downloads.database.lock().map_err(super::download::disk)?;
         let mut query = db.prepare("SELECT kind, json_extract(record,'$.status'), json_extract(record,'$.size'), json_extract(record,'$.offset') FROM transfer_tasks").map_err(super::download::disk)?;
         let rows = query.query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, u64>(2)?, row.get::<_, u64>(3)?))).map_err(super::download::disk)?;
         let (mut busy, mut total, mut offset, mut complete, mut count) = (false, 0u64, 0u64, true, 0usize);
@@ -610,7 +616,13 @@ impl Service {
     fn refresh_system(self: &Arc<Self>) {
         use tauri::Manager;
         let Some(app) = &self.app else { return };
+        let _refresh = self.system_refresh.lock().unwrap();
+        if self.exiting.load(Ordering::SeqCst) {
+            return;
+        }
         let Ok(SystemSummary { busy, total, offset, complete, .. }) = self.system_summary() else { return };
+        // A terminal record can be visible before its worker has released the gateway.
+        let busy = busy || !self.jobs.lock().unwrap().is_empty();
         let config = self.config.lock().unwrap().clone();
         if let Some(window) = app.get_webview_window("main") {
             let _ = window.set_progress_bar(tauri::window::ProgressBarState {
@@ -840,10 +852,13 @@ impl Service {
         Ok(true)
     }
     pub async fn shutdown(&self) {
-        self.cancel_shutdown();
-        self.awake.lock().unwrap().take();
-        let _control = self.control.lock().await;
         self.exiting.store(true, Ordering::SeqCst);
+        {
+            let _refresh = self.system_refresh.lock().unwrap();
+            self.cancel_shutdown();
+            self.awake.lock().unwrap().take();
+        }
+        let _control = self.control.lock().await;
         let finished: Vec<_> = self
             .jobs
             .lock()
@@ -1110,10 +1125,15 @@ pub(crate) fn transfer_remove_completed(
     remove_files: bool,
 ) -> Result<bool, AppError> {
     task_window(&window)?;
-    let task = state.transfers.downloads.get(&id)?;
+    remove_completed_record(&state.transfers.downloads, &id, remove_files)
+}
+
+fn remove_completed_record(downloads: &Downloads, id: &str, remove_files: bool) -> Result<bool, AppError> {
+    let task = downloads.get(id)?;
     if task.status != Status::Completed {
         return Err(error("TRANSFER_STATE", "下载尚未完成"));
     }
+    let mut file_removed = false;
     // Original UI supplies its existing per-operation confirmation. Refuse to delete a replaced file.
     if remove_files && task.destination.exists() && task.is_directory {
         let metadata = task.destination.symlink_metadata().map_err(AppError::io)?;
@@ -1123,6 +1143,7 @@ pub(crate) fn transfer_remove_completed(
             return Err(error("TRANSFER_CHANGED", "下载文件夹已变化，未删除"));
         }
         std::fs::remove_dir(&task.destination).map_err(AppError::io)?;
+        file_removed = true;
     } else if remove_files && task.destination.exists() {
         use sha2::{Digest, Sha256};
         use std::io::Read;
@@ -1140,8 +1161,12 @@ pub(crate) fn transfer_remove_completed(
             return Err(error("TRANSFER_CHANGED", "已下载文件已变化，未删除文件"));
         }
         std::fs::remove_file(&task.destination).map_err(AppError::io)?;
+        file_removed = true;
     }
-    state.transfers.downloads.forget(&id)?;
+    downloads.forget(id).map_err(|cause| if file_removed {
+        AppError::new("TRANSFER_FILE_REMOVED_RECORD_UNKNOWN",
+            "本地文件已删除，但未确认下载记录是否已移除。请刷新后检查；若记录仍在，仅移除记录。", false)
+    } else { cause })?;
     Ok(true)
 }
 
@@ -1166,11 +1191,36 @@ mod tests {
     use super::*;
     use std::sync::atomic::AtomicUsize;
     #[test]
+    fn failed_history_write_distinguishes_a_removed_file_from_an_untouched_one() {
+        use sha2::{Digest, Sha256};
+        let folder = tempfile::tempdir().unwrap();
+        let dl = Downloads::open(&folder.path().join("state")).unwrap();
+        let file = folder.path().join("clip");
+        let mut task = dl.enqueue("qa", "qa", "a", &file, 3, None).unwrap();
+        std::fs::write(&file, b"abc").unwrap();
+        task.status = Status::Completed; task.offset = 3;
+        task.actual_sha256 = Some(format!("{:x}", Sha256::digest(b"abc")));
+        dl.save(&task).unwrap();
+        dl.database.lock().unwrap().execute_batch("CREATE TRIGGER qa_keep BEFORE DELETE ON transfer_tasks BEGIN SELECT RAISE(ABORT,'qa'); END;").unwrap();
+        assert_eq!(remove_completed_record(&dl,&task.id,false).unwrap_err().code, "TRANSFER_STORAGE");
+        assert_eq!(std::fs::read(&file).unwrap(), b"abc");
+        let failure = remove_completed_record(&dl,&task.id,true).unwrap_err();
+        assert_eq!(failure.code, "TRANSFER_FILE_REMOVED_RECORD_UNKNOWN");
+        assert!(!failure.retryable);
+        assert!(!file.exists());
+        assert!(dl.get(&task.id).is_ok());
+        dl.database.lock().unwrap().execute_batch("DROP TRIGGER qa_keep").unwrap();
+        // A replacement at the same path must survive a record-only recovery.
+        std::fs::write(&file, b"replacement").unwrap();
+        assert!(remove_completed_record(&dl,&task.id,false).unwrap());
+        assert_eq!(std::fs::read(&file).unwrap(), b"replacement");
+    }
+    #[test]
     fn system_summary_refreshes_when_transfer_sequence_changes() {
         let directory = tempfile::tempdir().unwrap();
         let service = Service::open(&directory.path().join("state"),
             Arc::new(|_| Box::pin(async { Err(error("TEST", "unused")) })),
-            Arc::new(|_| {}), None).unwrap();
+            Arc::new(|_| Box::pin(async {})), None).unwrap();
         let empty = service.system_summary().unwrap();
         assert!(!empty.busy && !empty.complete);
         let mut task = service.downloads.enqueue("account", "source", "file", &directory.path().join("file"), 6, None).unwrap();
@@ -1197,6 +1247,28 @@ mod tests {
         assert!(!cancelled.busy && !cancelled.complete);
         assert_eq!((cancelled.total, cancelled.offset), (0, 0));
     }
+    #[tokio::test]
+    async fn idle_scheduler_followup_preserves_countdown_until_explicit_cancel() {
+        let directory = tempfile::tempdir().unwrap();
+        let service = Service::open(
+            &directory.path().join("state"),
+            Arc::new(|_| Box::pin(std::future::pending())),
+            Arc::new(|_| Box::pin(async {})),
+            None,
+        ).unwrap();
+        let token = CancellationToken::new();
+        *service.shutdown_token.lock().unwrap() = Some(token.clone());
+        service.shutdown_at.store(60, Ordering::SeqCst);
+
+        service.kick().await.unwrap();
+        assert_eq!(service.snapshot().unwrap().shutdown_at, Some(60));
+        assert!(!token.is_cancelled());
+
+        service.cancel_shutdown();
+        assert_eq!(service.snapshot().unwrap().shutdown_at, None);
+        assert!(token.is_cancelled());
+    }
+
     async fn wait(service: &Service, predicate: impl Fn(&Snapshot) -> bool) {
         for _ in 0..300 {
             if predicate(&service.snapshot().unwrap()) {
@@ -1247,7 +1319,7 @@ mod tests {
                     })
                 })
             }),
-            Arc::new(|_| {}),
+            Arc::new(|_| Box::pin(async {})),
             None,
         )
         .unwrap();
@@ -1285,7 +1357,7 @@ mod tests {
         let service = Service::open(
             &directory.path().join("state"),
             Arc::new(|_| Box::pin(std::future::pending())),
-            Arc::new(|_| {}),
+            Arc::new(|_| Box::pin(async {})),
             None,
         )
         .unwrap();
@@ -1320,12 +1392,103 @@ mod tests {
         assert!(service.downloads.get(&task.id).is_err());
     }
     #[tokio::test]
+    async fn remove_waits_for_gateway_revocation_and_clears_partial_file() {
+        use std::time::Duration;
+        use tokio::sync::Notify;
+
+        let directory = tempfile::tempdir().unwrap();
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        let request_started = Arc::new(Notify::new());
+        let started = request_started.clone();
+        let router = axum::Router::new().route(
+            "/",
+            axum::routing::get(move || async move {
+                started.notify_one();
+                std::future::pending::<axum::http::StatusCode>().await
+            }),
+        );
+        let upstream = tokio::spawn(async { axum::serve(listener, router).await.unwrap() });
+        let gateway = crate::gateway::Gateway::new(Arc::new(|media| Box::pin(async move {
+            Ok(media)
+        }))).unwrap();
+        let resolver = gateway.clone();
+        let revoker = gateway.clone();
+        let release_started = Arc::new(Notify::new());
+        let allow_release = Arc::new(Notify::new());
+        let started = release_started.clone();
+        let allow = allow_release.clone();
+        let service = Service::open(
+            &directory.path().join("state"),
+            Arc::new(move |task| {
+                let gateway = resolver.clone();
+                let url = url.clone();
+                Box::pin(async move {
+                    let mut media = ResolvedMedia {
+                        schema_version: 1,
+                        source_id: task.source_id,
+                        account_id: task.account_id,
+                        file_id: task.file_id,
+                        url,
+                        headers: Default::default(),
+                        expires_at: None,
+                    };
+                    media.url = gateway.register(media.clone()).await?;
+                    Ok(media)
+                })
+            }),
+            Arc::new(move |url| {
+                let gateway = revoker.clone();
+                let started = started.clone();
+                let allow = allow.clone();
+                Box::pin(async move {
+                    started.notify_one();
+                    allow.notified().await;
+                    gateway.revoke(&url).await;
+                })
+            }),
+            None,
+        ).unwrap();
+        let task = service.downloads.enqueue(
+            "account", "source", "file", &directory.path().join("output"), 6, None,
+        ).unwrap();
+        service.kick().await.unwrap();
+        tokio::time::timeout(Duration::from_secs(5), request_started.notified())
+            .await.unwrap();
+
+        let ids = [task.id.clone()];
+        let removal = service.command("remove", &ids, false);
+        tokio::pin!(removal);
+        tokio::select! {
+            result = &mut removal => panic!("remove returned before revocation: {result:?}"),
+            result = tokio::time::timeout(Duration::from_secs(5), release_started.notified()) => {
+                result.unwrap();
+            }
+        }
+        assert_eq!(gateway.test_resource_count().await, 1);
+        assert!(service.downloads.part(&task.id).exists());
+        assert!(service.jobs.lock().unwrap().contains_key(&task.id));
+
+        allow_release.notify_one();
+        tokio::time::timeout(Duration::from_secs(5), removal).await.unwrap().unwrap();
+        assert_eq!(gateway.test_resource_count().await, 0);
+        assert!(!service.downloads.part(&task.id).exists());
+        assert!(!task.destination.exists());
+        assert!(service.downloads.list().unwrap().is_empty());
+        assert!(service.jobs.lock().unwrap().is_empty());
+        assert!(!service.system_summary().unwrap().busy);
+        service.shutdown().await;
+        upstream.abort();
+        let _ = upstream.await;
+    }
+
+    #[tokio::test]
     async fn config_revisions_and_destination_grants_are_enforced() {
         let directory = tempfile::tempdir().unwrap();
         let service = Service::open(
             &directory.path().join("state"),
             Arc::new(|_| Box::pin(std::future::pending())),
-            Arc::new(|_| {}),
+            Arc::new(|_| Box::pin(async {})),
             None,
         )
         .unwrap();
@@ -1348,7 +1511,7 @@ mod tests {
         let service = Service::open(
             &directory.path().join("state"),
             Arc::new(|_| Box::pin(std::future::pending())),
-            Arc::new(|_| {}),
+            Arc::new(|_| Box::pin(async {})),
             None,
         )
         .unwrap();

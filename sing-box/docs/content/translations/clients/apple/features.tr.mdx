@@ -1,0 +1,56 @@
+---
+title: Özellikler
+---
+
+#### Arayüz seçenekleri [#ui-options]
+
+* Her Zaman Açık
+* Tüm Ağları Dahil Et (LAN ve hücresel hizmet trafiğini proxy’den geçirir)
+* (Apple tvOS) iPhone/iPad’den profil içe aktarma
+
+#### Hizmet [#service]
+
+SFI/SFM/SFT, sing-box’ı NetworkExtension üzerinden Application Extension veya System Extension ile çalıştırmanıza olanak tanır.
+
+#### TUN
+
+SFI/SFM/SFT, NetworkExtension üzerinden ayrıcalık gerektirmeyen bir TUN uygulaması sunar.
+
+| TUN inbound seçeneği          | Kullanılabilir    | Not               |
+|-------------------------------|-------------------|-------------------|
+| `interface_name`              | ❌ | Darwin tarafından yönetilir |
+| `inet4_address`               | ✅  | /                 |
+| `inet6_address`               | ✅  | /                 |
+| `mtu`                         | ✅  | /                 |
+| `gso`                         | ❌  | Uygulanmadı       |
+| `auto_route`                  | ✅  | /                 |
+| `strict_route`                | ❌ | Uygulanmadı       |
+| `inet4_route_address`         | ✅  | /                 |
+| `inet6_route_address`         | ✅  | /                 |
+| `inet4_route_exclude_address` | ✅  | /                 |
+| `inet6_route_exclude_address` | ✅  | /                 |
+| `stack`                       | ✅  | /                 |
+| `include_interface`           | ❌ | Uygulanmadı       |
+| `exclude_interface`           | ❌ | Uygulanmadı       |
+| `include_uid`                 | ❌ | Uygulanmadı       |
+| `exclude_uid`                 | ❌ | Uygulanmadı       |
+| `include_android_user`        | ❌ | Uygulanmadı       |
+| `include_package`             | ❌ | Uygulanmadı       |
+| `exclude_package`             | ❌ | Uygulanmadı       |
+| `platform`                    | ✅  | /                 |
+
+| Yönlendirme/DNS kuralı seçeneği | Kullanılabilir | Not              |
+|-----------------------|------------------|-----------------------|
+| `process_name`        | ⚠️ | Yalnızca bağımsız macOS ve jailbreak’li iOS sürümlerinde desteklenir |
+| `process_path`        | ⚠️ | Yalnızca bağımsız macOS ve jailbreak’li iOS sürümlerinde desteklenir |
+| `process_path_regex`  | ⚠️ | Yalnızca bağımsız macOS ve jailbreak’li iOS sürümlerinde desteklenir |
+| `package_name`        | ❌ | /                     |
+| `package_name_regex`  | ❌ | /                     |
+| `user`                | ⚠️ | Yalnızca bağımsız macOS ve jailbreak’li iOS sürümlerinde desteklenir |
+| `user_id`             | ⚠️ | Yalnızca bağımsız macOS ve jailbreak’li iOS sürümlerinde desteklenir |
+| `wifi_ssid`           | ⚠️ | Yalnızca iOS’ta desteklenir |
+| `wifi_bssid`          | ⚠️ | Yalnızca iOS’ta desteklenir |
+
+### Diğer [#chore]
+
+* Çökme günlükleri `Ayarlar` -> `Servis Günlüğünü Görüntüle` konumundadır

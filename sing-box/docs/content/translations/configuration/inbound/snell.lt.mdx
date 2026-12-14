@@ -1,0 +1,97 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // Listen laukai
+
+  "version": 5,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "obfs_mode": ""
+}
+```
+
+### 6 versijos struktūra [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-in",
+
+  ... // Listen laukai
+
+  "version": 6,
+  "psk": "password",
+  "users": [
+    {
+      "name": "sekai",
+      "userkey": "user-password"
+    }
+  ],
+  "mode": ""
+}
+```
+
+### Listen laukai [#listen-fields]
+
+Išsamiau žr. [Listen laukai](/configuration/shared/listen/).
+
+### Laukai [#fields]
+
+#### version
+
+**Privaloma**
+
+Snell protokolo versija: viena iš `5` `6`.
+
+`5` versija palaiko HTTP maskavimą (`obfs_mode`); `6` versija ją pakeičia
+srauto formavimu (`mode`) ir reikalauja 12–255 baitų `psk`.
+
+<Callout type="info">
+
+Kadangi sąmoningai nepalaikome Snell v5 QUIC tarpinio serverio režimo, v5 tinklo protokolas
+iš esmės sutampa su v4, todėl atskiro v4 serverio ar v5 kliento nėra.
+
+</Callout>
+
+#### psk
+
+**Privaloma**
+
+Iš anksto bendrinamas raktas (pre-shared key).
+
+#### users
+
+Snell naudotojai.
+
+Nustačius, serveris veikia kelių naudotojų režimu: kiekvienas įrašas turi `name` (neprivalomas, naudojamas žurnaluose) ir `userkey` (naudotojo raktas).
+
+#### obfs_mode
+
+**Tik 5 versija**
+
+HTTP maskavimo režimas: vienas iš `none` `http`.
+
+Numatytoji reikšmė – `none`.
+
+#### mode
+
+**Tik 6 versija**
+
+Srauto formavimo režimas: vienas iš `default` `unshaped` `unsafe-raw`.
+
+Numatytoji reikšmė – `default`.

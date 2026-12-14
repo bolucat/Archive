@@ -1,0 +1,124 @@
+---
+title: DNS01-haasteen kentät
+---
+
+<Callout type="info" title="Muutokset sing-box 1.14.0:ssa">
+
+- ➕ [ttl](#ttl)
+- ➕ [propagation_delay](#propagation_delay)
+- ➕ [propagation_timeout](#propagation_timeout)
+- ➕ [resolvers](#resolvers)
+- ➕ [override_domain](#override_domain)
+
+</Callout>
+
+<Callout type="info" title="Muutokset sing-box 1.13.0:ssa">
+
+- ➕ [alidns.security_token](#security_token)
+- ➕ [cloudflare.zone_token](#zone_token)
+- ➕ [acmedns](#acme-dns)
+
+</Callout>
+
+### Rakenne [#structure]
+
+```json
+{
+  "ttl": "",
+  "propagation_delay": "",
+  "propagation_timeout": "",
+  "resolvers": [],
+  "override_domain": "",
+  "provider": "",
+
+  ... // Palveluntarjoajan kentät
+}
+```
+
+### Kentät [#fields]
+
+#### ttl
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+DNS-haasteessa käytettävän tilapäisen TXT-tietueen TTL.
+
+#### propagation_delay
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Kuinka kauan haastetietueen luomisen jälkeen odotetaan ennen leviämistarkistusten aloittamista.
+
+#### propagation_timeout
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Pisin aika, jonka haastetietueen leviämistä odotetaan.
+
+Aseta arvoksi `-1`, jos haluat poistaa leviämistarkistukset käytöstä.
+
+#### resolvers
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Ensisijaiset DNS-selvittimet, joita käytetään DNS-leviämisen tarkistuksiin.
+
+#### override_domain
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+Ohita DNS-haastetietueessa käytettävä verkkotunnus.
+
+Hyödyllinen, kun `_acme-challenge` on delegoitu toiselle vyöhykkeelle.
+
+#### provider
+
+DNS-palveluntarjoaja. Katso palveluntarjoajakohtaiset kentät alta.
+
+### Palveluntarjoajan kentät [#provider-fields]
+
+#### Alibaba Cloud DNS
+
+```json
+{
+  "provider": "alidns",
+  "access_key_id": "",
+  "access_key_secret": "",
+  "region_id": "",
+  "security_token": ""
+}
+```
+
+##### security_token
+
+STS:n tilapäisten tunnistetietojen suojaustunnus.
+
+#### Cloudflare
+
+```json
+{
+  "provider": "cloudflare",
+  "api_token": "",
+  "zone_token": ""
+}
+```
+
+##### zone_token
+
+Valinnainen API-tunnus, jolla on `Zone:Read`-käyttöoikeus.
+
+Kun se on annettu, `api_token` voidaan rajata yhteen vyöhykkeeseen.
+
+#### ACME-DNS
+
+```json
+{
+  "provider": "acmedns",
+  "username": "",
+  "password": "",
+  "subdomain": "",
+  "server_url": ""
+}
+```
+
+Katso lisätietoja kohdasta [ACME-DNS](https://github.com/joohoi/acme-dns).

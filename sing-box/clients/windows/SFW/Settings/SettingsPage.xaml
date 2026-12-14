@@ -1,0 +1,297 @@
+<UserControl
+    x:Class="SFW.Settings.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:ui="using:SFW"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:SFW.Settings">
+    <Grid>
+        <ScrollViewer x:Name="RootView">
+            <StackPanel Style="{StaticResource SettingsPageContentStyle}">
+                <local:SettingsGroup>
+                    <local:SettingsCard Style="{StaticResource SettingsNavigationCardStyle}"
+                                        Header="App"
+                                        Glyph="{x:Bind ui:AppIcons.WindowSettings}"
+                                        Click="OpenApp" />
+                    <local:SettingsCard x:Name="CoreNavCard"
+                                        Style="{StaticResource SettingsNavigationCardStyle}"
+                                        Header="Core"
+                                        Glyph="{x:Bind ui:AppIcons.DeveloperBoard}"
+                                        Click="OpenCore" />
+                    <local:SettingsCard Style="{StaticResource SettingsNavigationCardStyle}"
+                                        Header="Remote control"
+                                        Glyph="{x:Bind ui:AppIcons.DesktopSignal}"
+                                        Click="OpenRemoteControl" />
+                </local:SettingsGroup>
+
+                <TextBlock Style="{StaticResource SettingsSectionHeaderTextStyle}" Text="About" />
+                <local:SettingsGroup>
+                    <local:SettingsCard Style="{StaticResource SettingsActionCardStyle}"
+                                        Header="Documentation"
+                                        Glyph="{x:Bind ui:AppIcons.Book}"
+                                        Click="OpenDocumentation">
+                        <local:SettingsCard.ContextFlyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem Text="Changelog" Click="OpenChangelog" />
+                                <MenuFlyoutItem Text="Configuration" Click="OpenConfiguration" />
+                            </MenuFlyout>
+                        </local:SettingsCard.ContextFlyout>
+                    </local:SettingsCard>
+                    <local:SettingsCard Style="{StaticResource SettingsActionCardStyle}"
+                                        Header="Source code"
+                                        Glyph="{x:Bind ui:AppIcons.Code}"
+                                        Click="OpenSourceCode">
+                        <local:SettingsCard.ContextFlyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem Text="Releases" Click="OpenReleases" />
+                            </MenuFlyout>
+                        </local:SettingsCard.ContextFlyout>
+                    </local:SettingsCard>
+                </local:SettingsGroup>
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="AppView" Visibility="Collapsed">
+            <StackPanel Style="{StaticResource SettingsPageContentStyle}">
+                <local:SettingsGroup>
+                    <local:SettingsCard Header="Appearance" Glyph="{x:Bind ui:AppIcons.Color}">
+                        <ComboBox x:Name="Theme"
+                                  AutomationProperties.Name="Appearance"
+                                  MinWidth="168"
+                                  Style="{StaticResource SettingsComboBoxStyle}">
+                            <x:String>Use system setting</x:String>
+                            <x:String>Light</x:String>
+                            <x:String>Dark</x:String>
+                        </ComboBox>
+                    </local:SettingsCard>
+                    <local:SettingsCard Header="Open at sign-in" Glyph="{x:Bind ui:AppIcons.Power}">
+                        <ToggleSwitch x:Name="Login"
+                                      AutomationProperties.Name="Open at sign-in"
+                                      Style="{StaticResource SettingsToggleSwitchStyle}" />
+                    </local:SettingsCard>
+                    <local:SettingsCard Header="Show tray icon" Glyph="{x:Bind ui:AppIcons.PanelBottom}">
+                        <ToggleSwitch x:Name="TraySwitch"
+                                      AutomationProperties.Name="Show tray icon"
+                                      Style="{StaticResource SettingsToggleSwitchStyle}" />
+                    </local:SettingsCard>
+                    <local:SettingsCard x:Name="BackgroundCard" Header="Close to tray" Glyph="{x:Bind ui:AppIcons.PanelBottomContract}">
+                        <ToggleSwitch x:Name="BackgroundSwitch"
+                                      AutomationProperties.Name="Close to tray"
+                                      Style="{StaticResource SettingsToggleSwitchStyle}" />
+                    </local:SettingsCard>
+                    <local:SettingsCard Header="Cache size" Glyph="{x:Bind ui:AppIcons.HardDrive}">
+                        <TextBlock x:Name="CacheSize" Style="{StaticResource SettingsValueTextStyle}" />
+                    </local:SettingsCard>
+                    <local:SettingsCard x:Name="ClearCacheCard"
+                                        Style="{StaticResource SettingsDestructiveCardStyle}"
+                                        Header="Clear cache"
+                                        Glyph="{x:Bind ui:AppIcons.Delete}"
+                                        Visibility="Collapsed"
+                                        Click="ClearCache" />
+                </local:SettingsGroup>
+
+                <TextBlock Style="{StaticResource SettingsSectionHeaderTextStyle}" Text="Tailscale" />
+                <local:SettingsGroup>
+                    <local:SettingsCard Style="{StaticResource SettingsNavigationCardStyle}"
+                                        Header="Ghostty configuration"
+                                        Glyph="{x:Bind ui:AppIcons.WindowConsole}"
+                                        Click="OpenGhosttyConfig" />
+                </local:SettingsGroup>
+
+                <TextBlock Style="{StaticResource SettingsSectionHeaderTextStyle}" Text="Updates" />
+                <ContentPresenter x:Name="UpdatesSlot" HorizontalContentAlignment="Stretch" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="CoreView" Visibility="Collapsed">
+            <StackPanel Style="{StaticResource SettingsPageContentStyle}">
+                <local:SettingsGroup>
+                    <local:SettingsCard Header="Version" Glyph="{x:Bind ui:AppIcons.Info}">
+                        <local:SettingsCard.ContextFlyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem Text="Copy" Click="CopyCoreVersion" />
+                            </MenuFlyout>
+                        </local:SettingsCard.ContextFlyout>
+                        <TextBlock x:Name="CoreVersion" Style="{StaticResource SettingsValueTextStyle}" IsTextSelectionEnabled="True" />
+                    </local:SettingsCard>
+                    <local:SettingsCard Header="Data size" Glyph="{x:Bind ui:AppIcons.HardDrive}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ProgressRing x:Name="WorkingSizeSpinner" Width="16" Height="16" IsActive="False" Visibility="Collapsed" />
+                            <TextBlock x:Name="WorkingSize" Style="{StaticResource SettingsValueTextStyle}" IsTextSelectionEnabled="True" />
+                        </StackPanel>
+                    </local:SettingsCard>
+                </local:SettingsGroup>
+
+                <StackPanel x:Name="SecuritySection" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource SettingsSectionHeaderTextStyle}" Text="Security" />
+                    <local:SettingsGroup>
+                        <local:SettingsCard Header="Insecure mode" Glyph="{x:Bind ui:AppIcons.LockOpen}">
+                            <ToggleSwitch x:Name="InsecureMode"
+                                          AutomationProperties.Name="Insecure mode"
+                                          Style="{StaticResource SettingsToggleSwitchStyle}"
+                                          Toggled="ChangeSecurity" />
+                        </local:SettingsCard>
+                    </local:SettingsGroup>
+                    <TextBlock Style="{StaticResource SettingsSectionFooterTextStyle}"
+                               Text="Allow configurations to use privileges unrelated to networking." />
+                </StackPanel>
+
+                <StackPanel x:Name="WarningOptions" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource SettingsSectionHeaderTextStyle}" Text="Beta settings" />
+                    <local:SettingsGroup>
+                        <local:SettingsCard Header="Disable deprecated warnings" Glyph="{x:Bind ui:AppIcons.Warning}">
+                            <ToggleSwitch x:Name="DisableWarnings"
+                                          AutomationProperties.Name="Disable deprecated warnings"
+                                          Style="{StaticResource SettingsToggleSwitchStyle}" />
+                        </local:SettingsCard>
+                    </local:SettingsGroup>
+                </StackPanel>
+
+                <TextBlock Style="{StaticResource SettingsSectionHeaderTextStyle}" Text="Working directory" />
+                <local:SettingsGroup>
+                    <local:SettingsCard x:Name="ClearWorkingCard"
+                                        Style="{StaticResource SettingsDestructiveCardStyle}"
+                                        Header="Destroy"
+                                        Glyph="{x:Bind ui:AppIcons.Delete}"
+                                        Click="ClearWorking" />
+                </local:SettingsGroup>
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="RemoteControlView" Visibility="Collapsed">
+            <StackPanel Style="{StaticResource SettingsPageContentStyle}">
+                <Grid ColumnDefinitions="*,Auto" Margin="1,0,0,6">
+                    <TextBlock Style="{StaticResource SettingsSectionHeaderTextStyle}" Margin="0" VerticalAlignment="Center" Text="Servers" />
+                    <Button Grid.Column="1" Width="32" Height="32" Padding="0" Style="{StaticResource SubtleButtonStyle}"
+                            AutomationProperties.Name="New server" ToolTipService.ToolTip="New server" Click="AddServer">
+                        <FontIcon FontFamily="{StaticResource FilledIconFont}" Glyph="{x:Bind ui:AppIcons.Add}" FontSize="16" />
+                    </Button>
+                </Grid>
+                <local:SettingsGroup x:Name="ServerGroup" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="GhosttyConfigView" Visibility="Collapsed">
+            <StackPanel Style="{StaticResource SettingsPageContentStyle}">
+                <TextBlock Style="{StaticResource SettingsSectionHeaderTextStyle}" Margin="1,0,0,6" Text="Light configuration" />
+                <local:SettingsGroup>
+                    <local:SettingsCard x:Name="GhosttyLightThemeCard"
+                                        Style="{StaticResource SettingsNavigationCardStyle}"
+                                        Header="Theme"
+                                        Click="OpenGhosttyLightTheme">
+                        <TextBlock x:Name="GhosttyLightThemeValue" Style="{StaticResource SettingsValueTextStyle}" />
+                    </local:SettingsCard>
+                    <local:SettingsCard Header="Custom configuration">
+                        <ToggleSwitch x:Name="GhosttyLightCustomSwitch"
+                                      AutomationProperties.Name="Custom configuration"
+                                      Style="{StaticResource SettingsToggleSwitchStyle}"
+                                      Toggled="GhosttyLightCustomToggled" />
+                    </local:SettingsCard>
+                    <local:SettingsCard x:Name="GhosttyLightEditCard"
+                                        Style="{StaticResource SettingsNavigationCardStyle}"
+                                        Header="Edit custom configuration"
+                                        Visibility="Collapsed"
+                                        Click="OpenGhosttyLightCustom" />
+                </local:SettingsGroup>
+
+                <TextBlock Style="{StaticResource SettingsSectionHeaderTextStyle}" Text="Dark configuration" />
+                <local:SettingsGroup>
+                    <local:SettingsCard x:Name="GhosttyDarkThemeCard"
+                                        Style="{StaticResource SettingsNavigationCardStyle}"
+                                        Header="Theme"
+                                        Click="OpenGhosttyDarkTheme">
+                        <TextBlock x:Name="GhosttyDarkThemeValue" Style="{StaticResource SettingsValueTextStyle}" />
+                    </local:SettingsCard>
+                    <local:SettingsCard Header="Custom configuration">
+                        <ToggleSwitch x:Name="GhosttyDarkCustomSwitch"
+                                      AutomationProperties.Name="Custom configuration"
+                                      Style="{StaticResource SettingsToggleSwitchStyle}"
+                                      Toggled="GhosttyDarkCustomToggled" />
+                    </local:SettingsCard>
+                    <local:SettingsCard x:Name="GhosttyDarkEditCard"
+                                        Style="{StaticResource SettingsNavigationCardStyle}"
+                                        Header="Edit custom configuration"
+                                        Visibility="Collapsed"
+                                        Click="OpenGhosttyDarkCustom" />
+                </local:SettingsGroup>
+
+                <TextBlock Style="{StaticResource SettingsSectionHeaderTextStyle}" Text="Font configuration" />
+                <local:SettingsGroup>
+                    <local:SettingsCard Header="Follow theme">
+                        <ToggleSwitch x:Name="GhosttyFontFollowSwitch"
+                                      AutomationProperties.Name="Follow theme"
+                                      Style="{StaticResource SettingsToggleSwitchStyle}"
+                                      Toggled="GhosttyFontFollowToggled" />
+                    </local:SettingsCard>
+                    <local:SettingsCard x:Name="GhosttyFontFamilyCard"
+                                        Style="{StaticResource SettingsNavigationCardStyle}"
+                                        Header="Font"
+                                        Visibility="Collapsed"
+                                        Click="OpenGhosttyFont">
+                        <TextBlock x:Name="GhosttyFontFamilyValue" Style="{StaticResource SettingsValueTextStyle}" />
+                    </local:SettingsCard>
+                    <local:SettingsCard x:Name="GhosttyFontSizeCard"
+                                        Header="Size"
+                                        Visibility="Collapsed">
+                        <NumberBox x:Name="GhosttyFontSizeBox"
+                                   AutomationProperties.Name="Size"
+                                   Minimum="8"
+                                   Maximum="32"
+                                   SmallChange="1"
+                                   SpinButtonPlacementMode="Inline"
+                                   Width="128"
+                                   VerticalAlignment="Center"
+                                   ValueChanged="GhosttyFontSizeChanged" />
+                    </local:SettingsCard>
+                </local:SettingsGroup>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid x:Name="GhosttyPickerView"
+              Padding="20,4,20,20"
+              RowDefinitions="Auto,*"
+              RowSpacing="12"
+              Visibility="Collapsed">
+            <TextBox x:Name="GhosttyPickerSearch"
+                     IsSpellCheckEnabled="False"
+                     IsTextPredictionEnabled="False"
+                     TextChanged="GhosttyPickerSearchChanged" />
+            <Border Grid.Row="1" Style="{StaticResource SettingsGroupBorderStyle}">
+                <ListView x:Name="GhosttyPickerList"
+                          IsItemClickEnabled="True"
+                          SelectionMode="None"
+                          ItemClick="GhosttyPickerItemClick"
+                          ContainerContentChanging="GhosttyPickerContainerContentChanging">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem" BasedOn="{StaticResource ListViewItemExpanded}">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Padding" Value="16,0" />
+                            <Setter Property="MinHeight" Value="44" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                </ListView>
+            </Border>
+        </Grid>
+
+        <Grid x:Name="GhosttyCustomView"
+              Padding="20,4,20,20"
+              Visibility="Collapsed">
+            <Border x:Name="GhosttyCustomDropBorder"
+                    AllowDrop="True"
+                    BorderThickness="2"
+                    BorderBrush="Transparent"
+                    CornerRadius="6">
+                <TextBox x:Name="GhosttyCustomEditor"
+                         AcceptsReturn="True"
+                         FontFamily="Consolas"
+                         IsSpellCheckEnabled="False"
+                         IsTextPredictionEnabled="False"
+                         TextWrapping="NoWrap"
+                         HorizontalAlignment="Stretch"
+                         VerticalAlignment="Stretch"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         TextChanged="GhosttyCustomTextChanged" />
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

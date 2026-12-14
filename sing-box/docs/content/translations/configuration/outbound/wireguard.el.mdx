@@ -1,0 +1,174 @@
+---
+title: WireGuard
+---
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.11.0">
+
+Το outbound WireGuard είναι παρωχημένο και θα αφαιρεθεί στο sing-box 1.13.0· δείτε [Μετεγκατάσταση](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.11.0">
+
+- 🗑️ [gso](#gso)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.8.0">
+
+- ➕ [gso](#gso)
+
+</Callout>
+
+### Δομή [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wireguard-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "system_interface": false,
+  "interface_name": "wg0",
+  "local_address": [
+    "10.0.0.1/32"
+  ],
+  "private_key": "YNXtAzepDqRv9H52osJVDQnznT5AM11eCK3ESpwSt04=",
+  "peers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1080,
+      "public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+      "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+      "allowed_ips": [
+        "0.0.0.0/0"
+      ],
+      "reserved": [0, 0, 0]
+    }
+  ],
+  "peer_public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+  "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+  "reserved": [0, 0, 0],
+  "workers": 4,
+  "mtu": 1408,
+  "network": "tcp",
+
+  // Παρωχημένο
+  
+  "gso": false,
+
+  ... // Πεδία Dial
+}
+```
+
+### Πεδία [#fields]
+
+#### server
+
+**Υποχρεωτικό αν η υποστήριξη πολλαπλών κόμβων είναι απενεργοποιημένη**
+
+Η διεύθυνση του διακομιστή.
+
+#### server_port
+
+**Υποχρεωτικό αν η υποστήριξη πολλαπλών κόμβων είναι απενεργοποιημένη**
+
+Η θύρα του διακομιστή.
+
+#### system_interface
+
+Χρήση διεπαφής συστήματος.
+
+Απαιτεί αυξημένα δικαιώματα και δεν μπορεί να έρχεται σε διένεξη με υπάρχουσες διεπαφές συστήματος.
+
+#### interface_name
+
+Προσαρμοσμένο όνομα διεπαφής για τη διεπαφή συστήματος.
+
+#### gso
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.11.0">
+
+Το GSO ενεργοποιείται αυτόματα όταν είναι διαθέσιμο.
+
+</Callout>
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux.
+
+</Callout>
+
+Προσπάθεια ενεργοποίησης generic segmentation offload.
+
+#### local_address
+
+**Υποχρεωτικό**
+
+Λίστα προθεμάτων διευθύνσεων IP (v4 ή v6) που θα εκχωρηθούν στη διεπαφή.
+
+#### private_key
+
+**Υποχρεωτικό**
+
+Το WireGuard απαιτεί δημόσια και ιδιωτικά κλειδιά κωδικοποιημένα σε base64. Αυτά μπορούν να δημιουργηθούν με το εργαλείο wg(8):
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+#### peers
+
+Υποστήριξη πολλαπλών κόμβων.
+
+Αν είναι ενεργοποιημένο, τα `server, server_port, peer_public_key, pre_shared_key` αγνοούνται.
+
+#### peers.allowed_ips
+
+Επιτρεπόμενες διευθύνσεις IP WireGuard.
+
+#### peers.reserved
+
+Byte δεσμευμένου πεδίου WireGuard.
+
+Αν είναι κενό, χρησιμοποιείται το `$outbound.reserved`.
+
+#### peer_public_key
+
+**Υποχρεωτικό αν η υποστήριξη πολλαπλών κόμβων είναι απενεργοποιημένη**
+
+Δημόσιο κλειδί απομακρυσμένου κόμβου WireGuard.
+
+#### pre_shared_key
+
+Προκαθορισμένο κλειδί WireGuard.
+
+#### reserved
+
+Byte δεσμευμένου πεδίου WireGuard.
+
+#### workers
+
+Αριθμός εργαζομένων (workers) WireGuard.
+
+Από προεπιλογή χρησιμοποιείται ο αριθμός πυρήνων CPU.
+
+#### mtu
+
+MTU WireGuard.
+
+Αν είναι κενό, χρησιμοποιείται `1408`.
+
+#### network
+
+Ενεργοποιημένο δίκτυο.
+
+Ένα από τα `tcp`, `udp`.
+
+Από προεπιλογή είναι ενεργοποιημένα και τα δύο.
+
+### Πεδία Dial [#dial-fields]
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία Dial](/configuration/shared/dial/).

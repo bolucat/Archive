@@ -1,0 +1,224 @@
+---
+title: लिसन फील्ड
+---
+
+<Callout type="info" title="sing-box 1.14.0 मधील बदल">
+
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 मधील बदल">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ⚠️ [tcp_keep_alive](#tcp_keep_alive)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 मधील बदल">
+
+- ➕ [netns](#netns)
+- ➕ [bind_interface](#bind_interface)
+- ➕ [routing_mark](#routing_mark)
+- ➕ [reuse_addr](#reuse_addr)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 मधील बदल">
+
+- ⏳ [sniff](#sniff)
+- ⏳ [sniff_override_destination](#sniff_override_destination)
+- ⏳ [sniff_timeout](#sniff_timeout)
+- ⏳ [domain_strategy](#domain_strategy)
+- ⏳ [udp_disable_domain_unmapping](#udp_disable_domain_unmapping)
+
+</Callout>
+
+### रचना [#structure]
+
+```json
+{
+  "listen": "",
+  "listen_port": 0,
+  "bind_interface": "",
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+  "udp_timeout": "",
+  "detour": "",
+
+  // कालबाह्य
+  
+  "sniff": false,
+  "sniff_override_destination": false,
+  "sniff_timeout": "",
+  "domain_strategy": "",
+  "udp_disable_domain_unmapping": false
+}
+```
+
+### फील्ड [#fields]
+
+#### listen
+
+**आवश्यक**
+
+लिसन ॲड्रेस.
+
+#### listen_port
+
+लिसन पोर्ट.
+
+#### bind_interface
+
+बाइंड करण्यासाठी नेटवर्क इंटरफेस.
+
+#### routing_mark
+
+<Callout type="info">
+
+फक्त Linux वर समर्थित.
+
+</Callout>
+
+netfilter रूटिंग मार्क सेट करा.
+
+पूर्णांक (उदा. `1234`) आणि स्ट्रिंग हेक्साडेसिमल (उदा. `"0x1234"`) समर्थित आहेत.
+
+#### reuse_addr
+
+लिसनर ॲड्रेसचा पुनर्वापर करा.
+
+#### netns
+
+<Callout type="info">
+
+फक्त Linux वर समर्थित.
+
+</Callout>
+
+नेटवर्क नेमस्पेस, नाव किंवा पाथ सेट करा.
+
+sing-box 1.14.0 पासून, [नेटवर्क नेमस्पेस](/configuration/network-namespace/) चा टॅग देखील वापरता येतो.
+
+#### tcp_fast_open
+
+TCP Fast Open सक्षम करा.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Go 1.21 आवश्यक आहे.
+
+</Callout>
+
+TCP Multi Path सक्षम करा.
+
+#### disable_tcp_keep_alive
+
+TCP keep alive अक्षम करा.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+डिफॉल्ट मूल्य `10m` वरून `5m` केले गेले.
+
+</Callout>
+
+TCP keep alive प्रारंभिक कालावधी.
+
+डिफॉल्टनुसार `5m` वापरला जाईल.
+
+#### tcp_keep_alive_interval
+
+TCP keep alive अंतर.
+
+डिफॉल्टनुसार `75s` वापरले जाईल.
+
+#### udp_fragment
+
+UDP फ्रॅगमेंटेशन सक्षम करा.
+
+#### udp_timeout
+
+UDP NAT कालबाह्यता वेळ.
+
+डिफॉल्टनुसार `5m` वापरला जाईल.
+
+#### detour
+
+सेट केल्यावर, कनेक्शन निर्दिष्ट इनबाउंडवर फॉरवर्ड केली जातील.
+
+लक्ष्य इनबाउंडचे समर्थन आवश्यक आहे, [इंजेक्टेबल](/configuration/inbound/#fields) पहा.
+
+#### sniff
+
+<Callout type="error" title="sing-box 1.11.0 मध्ये कालबाह्य">
+
+इनबाउंड फील्ड कालबाह्य आहेत आणि sing-box 1.13.0 मध्ये काढून टाकली जातील, [स्थलांतर](/migration/#migrate-legacy-inbound-fields-to-rule-actions) पहा.
+
+</Callout>
+
+स्निफिंग सक्षम करा.
+
+तपशीलांसाठी [प्रोटोकॉल स्निफ](/configuration/route/sniff/) पहा.
+
+#### sniff_override_destination
+
+<Callout type="error" title="sing-box 1.11.0 मध्ये कालबाह्य">
+
+इनबाउंड फील्ड कालबाह्य आहेत आणि sing-box 1.13.0 मध्ये काढून टाकली जातील.
+
+</Callout>
+
+स्निफ केलेल्या डोमेनने कनेक्शनचा गंतव्य ॲड्रेस ओव्हरराइड करा.
+
+डोमेन नाव अवैध असल्यास (जसे की tor), हे काम करणार नाही.
+
+#### sniff_timeout
+
+<Callout type="error" title="sing-box 1.11.0 मध्ये कालबाह्य">
+
+इनबाउंड फील्ड कालबाह्य आहेत आणि sing-box 1.13.0 मध्ये काढून टाकली जातील, [स्थलांतर](/migration/#migrate-legacy-inbound-fields-to-rule-actions) पहा.
+
+</Callout>
+
+स्निफिंगसाठी टाइमआउट.
+
+डिफॉल्टनुसार `300ms` वापरले जाते.
+
+#### domain_strategy
+
+<Callout type="error" title="sing-box 1.11.0 मध्ये कालबाह्य">
+
+इनबाउंड फील्ड कालबाह्य आहेत आणि sing-box 1.13.0 मध्ये काढून टाकली जातील, [स्थलांतर](/migration/#migrate-legacy-inbound-fields-to-rule-actions) पहा.
+
+</Callout>
+
+`prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only` पैकी एक.
+
+सेट केल्यावर, रूटिंगपूर्वी विनंती केलेले डोमेन नाव IP मध्ये रिझॉल्व्ह केले जाईल.
+
+`sniff_override_destination` लागू असल्यास, त्याचे मूल्य फॉलबॅक म्हणून घेतले जाईल.
+
+#### udp_disable_domain_unmapping
+
+<Callout type="error" title="sing-box 1.11.0 मध्ये कालबाह्य">
+
+इनबाउंड फील्ड कालबाह्य आहेत आणि sing-box 1.13.0 मध्ये काढून टाकली जातील, [स्थलांतर](/migration/#migrate-legacy-inbound-fields-to-rule-actions) पहा.
+
+</Callout>
+
+सक्षम केल्यावर, डोमेनला पाठवलेल्या UDP प्रॉक्सी विनंत्यांसाठी, 
+प्रतिसादात मॅप केलेल्या डोमेनऐवजी मूळ पॅकेट ॲड्रेस पाठवला जाईल.
+
+हा पर्याय डोमेन ॲड्रेससह UDP पॅकेट स्वीकारण्यास समर्थन न देणाऱ्या क्लायंटशी 
+सुसंगततेसाठी वापरला जातो, जसे की Surge.

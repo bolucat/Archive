@@ -1,0 +1,175 @@
+---
+title: Client MASQUE
+---
+
+<Callout type="info" title="Depuis sing-box 1.15.0" />
+
+Le point de terminaison `masque-client` est un client de proxy IP sur HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## Structure
+
+```json
+{
+  "type": "masque-client",
+  "tag": "masque-client",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "",
+  "password": "",
+  "protocol": "connect-ip",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "http2_connect_mode": "extended",
+  "capsule_include_context_id": true,
+  "tls": {},
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+  "on_demand": false,
+
+  ... // Champs HTTP2 / Champs QUIC
+  ... // Champs UDP NAT
+  ... // Champs de connexion
+}
+```
+
+<Callout type="info">
+
+Vous pouvez omettre les crochets de tableau JSON [] lorsque le contenu ne comporte qu’un seul élément
+
+</Callout>
+
+## Champs [#fields]
+
+### server
+
+**Obligatoire**
+
+L’adresse du serveur.
+
+### server_port
+
+**Obligatoire**
+
+Le port du serveur.
+
+### username
+
+Nom d’utilisateur de l’autorisation Basic.
+
+### password
+
+Mot de passe de l’autorisation Basic.
+
+### protocol
+
+Jeton de protocole envoyé dans l’en-tête HTTP/1.1 `Upgrade` ou dans le pseudo-en-tête `:protocol` de l’Extended CONNECT HTTP/2 et HTTP/3.
+
+`connect-ip` par défaut.
+
+### path
+
+Chemin du modèle d’URI de la ressource de proxy IP ; peut contenir les variables `target` et `ipproto`.
+
+`/.well-known/masque/ip/{target}/{ipproto}/` est utilisé par défaut.
+
+### headers
+
+En-têtes supplémentaires de la requête HTTP.
+
+### version
+
+Version HTTP.
+
+Valeurs disponibles : `1`, `2`, `3`.
+
+`3` est utilisé par défaut.
+
+Avec `2`, les [champs QUIC](#quic-fields) sont remplacés par les [champs HTTP2](#http2-fields).
+
+### disable_version_fallback
+
+Désactive le repli automatique vers une version HTTP inférieure.
+
+### http2_connect_mode
+
+Sélectionne le format de requête CONNECT pour HTTP/2, y compris lors du repli depuis HTTP/3.
+
+- `extended` (par défaut) utilise l’Extended CONNECT avec [protocol](#protocol) et [path](#path).
+- `plain` envoie une requête CONNECT classique vers l’hôte et le port. Elle omet `:protocol`, `:scheme` et `:path` et n’ajoute pas l’en-tête `Capsule-Protocol`. Utilisez [headers](#headers) pour tout en-tête exigé par le serveur.
+
+### capsule_include_context_id
+
+Inclut le Context ID 0 avant chaque paquet IP dans les capsules DATAGRAM. Activé par défaut.
+
+Désactivez cette option pour les serveurs qui envoient et reçoivent des paquets IP bruts dans les capsules DATAGRAM.
+Les datagrammes HTTP/3 natifs incluent toujours le Context ID.
+
+### tls
+
+Configuration TLS ; voir [TLS](/configuration/shared/tls/#outbound).
+
+Requis pour HTTP/3.
+
+### address
+
+Adresses de tunnel locales statiques en notation CIDR, par exemple `192.0.2.2/32` et `2001:db8::2/128`.
+
+Si ce champ est vide, le client demande des adresses au serveur.
+S’il est configuré, le client utilise ces adresses pour chaque connexion et ignore les attributions d’adresses du serveur.
+Le client accepte les paquets destinés à ces préfixes en plus de [advertise_routes](#advertise_routes).
+
+### advertise_routes
+
+Liste de préfixes IP à annoncer au serveur.
+
+Le serveur achemine le trafic de ces préfixes vers ce point de terminaison, où il est traité comme trafic entrant.
+
+### system
+
+Utilise une interface système.
+
+Nécessite des privilèges et ne doit pas entrer en conflit avec des interfaces système existantes.
+
+Si cette option est désactivée, sing-box utilise la pile réseau interne.
+
+### name
+
+Nom d’interface personnalisé pour l’interface système.
+
+Un nom d’interface `masque` généré automatiquement est utilisé par défaut.
+
+### mtu
+
+MTU du tunnel.
+
+`1280` est utilisé par défaut.
+
+### on_demand
+
+Autorise la déconnexion du point de terminaison lorsque c’est nécessaire.
+
+## Champs HTTP2 [#http2-fields]
+
+Lorsque `version` vaut `2`.
+
+Voir [Champs HTTP2](/configuration/shared/http2/) pour plus de détails.
+
+## Champs QUIC [#quic-fields]
+
+Lorsque `version` vaut `3` (par défaut).
+
+Voir [Champs QUIC](/configuration/shared/quic/) pour plus de détails.
+
+## Champs UDP NAT [#udp-nat-fields]
+
+Voir [Champs UDP NAT](/configuration/shared/udp-nat/) pour plus de détails.
+
+## Champs de connexion [#dial-fields]
+
+Voir [Champs de connexion](/configuration/shared/dial/) pour plus de détails.

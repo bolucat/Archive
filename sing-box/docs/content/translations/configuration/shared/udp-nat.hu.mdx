@@ -1,0 +1,69 @@
+---
+title: UDP NAT-mezők
+---
+
+<Callout type="info" title="Változások a sing-box 1.14.0 verziójában">
+
+- ➕ [udp_mapping](#udp_mapping)
+- ➕ [udp_filtering](#udp_filtering)
+- ➕ [udp_nat_max](#udp_nat_max)
+
+</Callout>
+
+### Szerkezet [#structure]
+
+```json
+{
+  "udp_timeout": "5m",
+  "udp_mapping": "endpoint_independent",
+  "udp_filtering": "endpoint_independent",
+  "udp_nat_max": 0
+}
+```
+
+### Mezők [#fields]
+
+#### udp_timeout
+
+UDP NAT lejárati idő.
+
+Alapértelmezés szerint `5m`.
+
+#### udp_mapping
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+UDP NAT leképezési viselkedés.
+
+| Érték                        | Viselkedés                                                                            |
+|------------------------------|---------------------------------------------------------------------------------------|
+| `endpoint_independent`       | Ugyanazon leképezés újrafelhasználása azonos forráscímhez és forrásponthoz minden célra. |
+| `address_dependent`          | Külön leképezés használata minden célcímhez.                                          |
+| `address_and_port_dependent` | Külön leképezés használata minden célcímhez és célporthoz.                            |
+
+Alapértelmezés szerint `endpoint_independent`.
+
+#### udp_filtering
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+UDP NAT szűrési viselkedés.
+
+| Érték                        | Viselkedés                                                                                       |
+|------------------------------|--------------------------------------------------------------------------------------------------|
+| `endpoint_independent`       | Csomagok elfogadása bármely távoli végponttól.                                                   |
+| `address_dependent`          | Csomagok elfogadása csak olyan távoli címektől, amelyekre korábban csomagot küldtek.             |
+| `address_and_port_dependent` | Csomagok elfogadása csak olyan távoli címektől és portokról, amelyekre korábban csomagot küldtek. |
+
+Alapértelmezés szerint `endpoint_independent`.
+
+#### udp_nat_max
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+UDP NAT munkamenetek maximális száma.
+
+A korlát elérésekor a legrégebben használt munkamenet lezárásra kerül.
+
+Ha nincs megadva vagy `0`, iOS-en `4096` kerül felhasználásra. Más platformokon a teljes memória alapján `4096` és `16384` közötti érték kerül kiválasztásra;
+ha a teljes memória nem észlelhető, `16384` kerül felhasználásra.

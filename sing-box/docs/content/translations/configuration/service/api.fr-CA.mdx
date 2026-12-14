@@ -1,0 +1,103 @@
+---
+title: API sing-box
+---
+
+<Callout type="info" title="Depuis sing-box 1.14.0" />
+
+Le service API de sing-box est un serveur gRPC permettant d’observer et de contrôler l’instance sing-box en cours d’exécution.
+
+Il est accessible à partir des [clients graphiques sing-box](/clients/) pour iOS, macOS et
+Android (au moyen de la fonctionnalité de contrôle à distance), ou à partir du
+[tableau de bord sing-box](https://github.com/SagerNet/sing-box-dashboard).
+
+Le serveur accepte aussi les requêtes [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md).
+
+### Structure
+
+```json
+{
+  "type": "api",
+  
+  ... // Champs d’écoute
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // ou {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### Champs d’écoute [#listen-fields]
+
+Voir [Champs d’écoute](/configuration/shared/listen/) pour plus de détails.
+
+### Champs [#fields]
+
+#### secret
+
+Secret de l’API.
+
+Les clients s’authentifient avec l’en-tête de métadonnées gRPC standard `authorization: Bearer <secret>`.
+
+Si ce champ est vide, l’authentification est désactivée.
+
+#### access_control_allow_origin
+
+Origines autorisées par CORS; `*` est utilisé si ce champ est vide.
+
+#### access_control_allow_private_network
+
+Autorise l’accès à partir d’un réseau privé.
+
+#### dashboard
+
+Tableau de bord Web téléchargé et servi sur l’écouteur de l’API à l’adresse `/dashboard/`; les autres requêtes
+de navigateur y sont redirigées.
+
+<Callout type="info">
+
+L’objet peut être remplacé par une valeur booléenne (équivalente à `{ "enabled": <bool> }`)
+ou par un chemin sous forme de chaîne (équivalent à `{ "enabled": true, "path": "<string>" }`).
+
+</Callout>
+
+##### enabled
+
+Active le tableau de bord.
+
+##### path
+
+Répertoire dans lequel les fichiers du tableau de bord sont stockés.
+
+`dashboard` dans le répertoire de travail est utilisé par défaut.
+
+Si le répertoire contient des fichiers qui n’ont pas été téléchargés par sing-box, ils sont servis tels quels.
+
+##### download_url
+
+URL de téléchargement de l’archive du tableau de bord (zip).
+
+`https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip` est utilisé par défaut.
+
+##### http_client
+
+Client HTTP utilisé pour télécharger le tableau de bord.
+
+Voir [Champs du client HTTP](/configuration/shared/http-client/) pour plus de détails.
+
+##### update_interval
+
+Intervalle de mise à jour du tableau de bord.
+
+`1d` est utilisé par défaut.
+
+#### tls
+
+Configuration TLS; voir [TLS](/configuration/shared/tls/#inbound).

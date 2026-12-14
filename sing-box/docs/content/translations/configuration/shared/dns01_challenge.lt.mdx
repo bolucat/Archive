@@ -1,0 +1,124 @@
+---
+title: DNS01 iššūkio laukai
+---
+
+<Callout type="info" title="Pakeitimai sing-box 1.14.0 versijoje">
+
+- ➕ [ttl](#ttl)
+- ➕ [propagation_delay](#propagation_delay)
+- ➕ [propagation_timeout](#propagation_timeout)
+- ➕ [resolvers](#resolvers)
+- ➕ [override_domain](#override_domain)
+
+</Callout>
+
+<Callout type="info" title="Pakeitimai sing-box 1.13.0 versijoje">
+
+- ➕ [alidns.security_token](#security_token)
+- ➕ [cloudflare.zone_token](#zone_token)
+- ➕ [acmedns](#acme-dns)
+
+</Callout>
+
+### Struktūra [#structure]
+
+```json
+{
+  "ttl": "",
+  "propagation_delay": "",
+  "propagation_timeout": "",
+  "resolvers": [],
+  "override_domain": "",
+  "provider": "",
+
+  ... // Teikėjo laukai
+}
+```
+
+### Laukai [#fields]
+
+#### ttl
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Laikinojo TXT įrašo, naudojamo DNS iššūkiui, TTL reikšmė.
+
+#### propagation_delay
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Kiek laiko laukti sukūrus iššūkio įrašą, prieš pradedant plitimo patikras.
+
+#### propagation_timeout
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Didžiausias laikas, kurį laukiama iššūkio įrašo paplitimo.
+
+Nustatykite `-1`, kad išjungtumėte plitimo patikras.
+
+#### resolvers
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Pageidaujami DNS skyrikliai DNS plitimo patikroms atlikti.
+
+#### override_domain
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+Perrašyti domeno vardą, naudojamą DNS iššūkio įrašui.
+
+Naudinga, kai `_acme-challenge` deleguotas kitai zonai.
+
+#### provider
+
+DNS teikėjas. Konkretaus teikėjo laukus žr. žemiau.
+
+### Teikėjo laukai [#provider-fields]
+
+#### Alibaba Cloud DNS
+
+```json
+{
+  "provider": "alidns",
+  "access_key_id": "",
+  "access_key_secret": "",
+  "region_id": "",
+  "security_token": ""
+}
+```
+
+##### security_token
+
+Saugos žetonas STS laikiniems prisijungimo duomenims.
+
+#### Cloudflare
+
+```json
+{
+  "provider": "cloudflare",
+  "api_token": "",
+  "zone_token": ""
+}
+```
+
+##### zone_token
+
+Neprivalomas API žetonas su `Zone:Read` leidimu.
+
+Nurodžius, leidžia `api_token` apriboti vienai zonai.
+
+#### ACME-DNS
+
+```json
+{
+  "provider": "acmedns",
+  "username": "",
+  "password": "",
+  "subdomain": "",
+  "server_url": ""
+}
+```
+
+Išsamiau žr. [ACME-DNS](https://github.com/joohoi/acme-dns).

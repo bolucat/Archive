@@ -1,0 +1,282 @@
+---
+title: Client IKEv2
+---
+
+<Callout type="info" title="Des de sing-box 1.15.0" />
+
+El punt final `ikev2-client` és un client IKEv2/IPsec ([RFC 7296](https://datatracker.ietf.org/doc/html/rfc7296)).
+
+## Estructura [#structure]
+
+```json
+{
+  "type": "ikev2-client",
+  "tag": "ikev2-client",
+
+  "server": "127.0.0.1",
+  "server_port": 500,
+  "transport": "udp",
+  "nat_traversal_port": 4500,
+  "tcp_fallback": true,
+  "tcp_fallback_port": 4500,
+  "local_id": "",
+  "remote_id": "",
+  "certificate": [],
+  "certificate_path": "",
+  "pre_shared_key": "",
+  "username": "",
+  "password": "",
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "eap_tls": {
+    "identity": "",
+    "server_name": "",
+    "certificate": [],
+    "certificate_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": ""
+  },
+  "ike_proposals": [],
+  "esp_proposals": [],
+  "post_quantum": "",
+  "dpd_interval": "2m",
+  "ike_lifetime": "4h",
+  "child_lifetime": "2h",
+  "system": false,
+  "name": "",
+  "mtu": 0,
+  "on_demand": false,
+
+  ... // Camps de NAT UDP
+  ... // Camps de connexió
+}
+```
+
+## Camps [#fields]
+
+### server
+
+**Obligatori**
+
+L’adreça del servidor.
+
+### server_port
+
+Port inicial per al transport seleccionat. Per defecte és `500` per a `udp` i `4500` per a `udp_encapsulation` i `tcp`.
+
+### transport
+
+| Valor               | Comportament |
+|---------------------|----------|
+| `udp`               | Comença a `server_port` i després canvia a `nat_traversal_port` ([RFC 3948](https://datatracker.ietf.org/doc/html/rfc3948)). |
+| `udp_encapsulation` | Utilitza l’encapsulació UDP a `server_port` des del primer missatge. |
+| `tcp`               | Utilitza l’encapsulació TCP a `server_port` ([RFC 9329](https://datatracker.ietf.org/doc/html/rfc9329)). |
+
+Per defecte és `udp`.
+
+### nat_traversal_port
+
+Port UDP per al travessament de NAT. Només disponible amb `udp`. Per defecte és `4500`.
+
+Si es defineix el mateix port que `server_port`, l’encapsulació UDP comença amb el primer missatge.
+
+### tcp_fallback
+
+Torna-ho a provar per TCP si el transport `udp` o `udp_encapsulation` falla durant l’establiment de la connexió.
+
+Desactivat per defecte.
+
+### tcp_fallback_port
+
+Port TCP que s’utilitza quan `tcp_fallback` està activat. Per defecte és `4500`.
+
+### local_id
+
+Identitat IKE del client.
+
+| Format                                     | Tipus d’identitat |
+|--------------------------------------------|------------------|
+| Adreça IP                                  | `ID_IPV4_ADDR` / `ID_IPV6_ADDR` |
+| Nom de domini, o `@` seguit d’un domini    | `ID_FQDN`        |
+| Adreça electrònica, o `@@` seguit d’un valor | `ID_RFC822_ADDR` |
+| `@#` seguit de xifres hexadecimals         | `ID_KEY_ID`      |
+| `dn:` seguit d’un nom distintiu            | `ID_DER_ASN1_DN` |
+| `%null`                                    | `ID_NULL`        |
+
+Un nom distintiu s’escriu en l’ordre del subjecte del certificat, tal com el mostra `openssl x509 -subject`, per exemple `dn:C=US, O=Example, CN=client`.
+
+El valor per defecte és la identitat del certificat per a l’autenticació amb certificat, la identitat EAP per a EAP-TLS, `username` per a EAP-MSCHAPv2 i un ID de clau aleatori per a una clau precompartida.
+
+En autenticar-se amb un certificat, ha de coincidir amb el certificat.
+
+### remote_id
+
+Identitat IKE del servidor, en el mateix format que `local_id`.
+
+Si es defineix, el servidor s’ha d’autenticar amb aquesta identitat.
+
+Per defecte, el certificat del servidor ha de ser vàlid per a `server`.
+
+### certificate
+
+Matriu de línies de certificats de CA de confiança per verificar el certificat del servidor, en format PEM.
+
+Si és buit, s’utilitzen els certificats de CA de confiança configurats a [Certificat](/configuration/certificate/).
+
+Amb una clau precompartida no es verifica el certificat del servidor.
+
+### certificate_path
+
+Camí dels certificats de CA de confiança per verificar el certificat del servidor, en format PEM.
+
+### pre_shared_key
+
+Autentica’t amb una clau precompartida.
+
+El servidor s’autentica amb la mateixa clau.
+
+S’ha de definir exactament un de `pre_shared_key`, `username`, `client_certificate` o `client_certificate_path`, i `eap_tls`.
+
+### username
+
+Nom d’usuari d’EAP-MSCHAPv2.
+
+### password
+
+Contrasenya d’EAP-MSCHAPv2.
+
+### client_certificate
+
+Matriu de línies de la cadena de certificats del client per a l’autenticació IKEv2 amb certificat, en format PEM.
+
+### client_certificate_path
+
+Camí de la cadena de certificats del client per a l’autenticació IKEv2 amb certificat, en format PEM.
+
+### client_key
+
+Matriu de línies de la clau privada del client per a l’autenticació IKEv2 amb certificat, en format PEM.
+
+### client_key_path
+
+Camí de la clau privada del client per a l’autenticació IKEv2 amb certificat, en format PEM.
+
+### eap_tls
+
+Autentica’t amb EAP-TLS.
+
+Dins d’`eap_tls`, defineix `client_certificate` o `client_certificate_path` i `client_key` o `client_key_path`.
+
+#### identity
+
+Identitat EAP.
+
+Per defecte s’utilitza la identitat del certificat del client.
+
+#### server_name
+
+Nom del servidor per verificar el certificat del servidor TLS intern.
+
+Per defecte s’utilitza `remote_id` o `server`.
+
+#### certificate
+
+Matriu de línies de certificats de CA de confiança per verificar el certificat del servidor TLS intern, en format PEM.
+
+Per defecte s’utilitzen els certificats de CA de confiança exteriors.
+
+#### certificate_path
+
+Camí dels certificats de CA de confiança per verificar el certificat del servidor TLS intern, en format PEM.
+
+#### client_certificate
+
+Matriu de línies de la cadena de certificats del client, en format PEM.
+
+#### client_certificate_path
+
+El camí de la cadena de certificats del client, en format PEM.
+
+#### client_key
+
+Matriu de línies de la clau privada del client, en format PEM.
+
+#### client_key_path
+
+El camí de la clau privada del client, en format PEM.
+
+### ike_proposals
+
+Propostes d’IKE SA en format strongSwan.
+
+Per als iguals més antics, les propostes IKE i ESP admeten `sha1` i `modp1024`. Les propostes IKE també admeten `prfsha1`. Aquests algorismes estan desactivats per defecte.
+
+Mútuament excloent amb `post_quantum`.
+
+### esp_proposals
+
+Propostes ESP (Child SA) en format strongSwan. Els mètodes d’intercanvi de claus d’aquestes propostes s’apliquen en renovar les claus d’una Child SA.
+
+### post_quantum
+
+Utilitza ML-KEM com a intercanvi de claus addicional per a l’IKE SA ([RFC 9370](https://datatracker.ietf.org/doc/html/rfc9370)).
+
+| Valor       | Comportament |
+|-------------|----------|
+| `preferred` | Prefereix l’intercanvi de claus híbrid i permet l’intercanvi clàssic. |
+| `required`  | Requereix l’intercanvi de claus híbrid. |
+
+Desactivat per defecte. Aquesta opció no modifica les propostes ESP.
+
+### dpd_interval
+
+Interval d’inactivitat abans de sondejar l’igual. Per defecte és `2m`.
+
+### ike_lifetime
+
+Durada màxima d’una IKE SA. Per defecte és `4h`.
+
+### child_lifetime
+
+Durada màxima d’una Child SA. Per defecte és `2h`.
+
+### system
+
+Utilitza una interfície del sistema.
+
+Requereix privilegis i no pot entrar en conflicte amb les interfícies del sistema existents.
+
+El punt final configura les adreces i l’MTU de la interfície, però no instal·la
+rutes ni configuració DNS del sistema operatiu.
+
+Si està desactivat, sing-box utilitza la pila de xarxa interna.
+
+### name
+
+Nom personalitzat de la interfície del sistema.
+
+Per defecte s’utilitza un nom d’interfície `ikev2` generat automàticament.
+
+### mtu
+
+MTU del túnel.
+
+Si es defineix, s’utilitza encara que un camí de 1500 bytes no la pugui transportar (per exemple, en enllaços amb trames jumbo), i només es redueix quan es detecta una MTU de camí més petita.
+
+Per defecte s’utilitza l’MTU més gran que cap en un camí de 1500 bytes, i es redueix quan es detecta una MTU de camí més petita.
+
+### on_demand
+
+Permet desconnectar el punt final quan calgui.
+
+## Camps de NAT UDP [#udp-nat-fields]
+
+Consulta [Camps de NAT UDP](/configuration/shared/udp-nat/) per a més detalls.
+
+## Camps de connexió [#dial-fields]
+
+Consulta [Camps de connexió](/configuration/shared/dial/) per a més detalls.

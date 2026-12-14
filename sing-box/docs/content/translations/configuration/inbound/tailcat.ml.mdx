@@ -1,0 +1,97 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="sing-box 1.15.0 മുതൽ" />
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-in",
+
+  "private_key": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "name": "",
+      "public_key": ""
+    }
+  ],
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // ഡയൽ ഫീൽഡുകൾ
+}
+```
+
+### ഫീൽഡുകൾ [#fields]
+
+#### private_key
+
+**ആവശ്യമാണ്**
+
+പ്രൈവറ്റ് കീ.
+
+`sing-box generate tailcat-keypair` ഉപയോഗിച്ച് സൃഷ്ടിക്കുക.
+
+#### pre_shared_key
+
+പ്രീ-ഷെയർഡ് കീ.
+
+#### users
+
+Tailcat ഉപയോക്താക്കൾ.
+
+ശൂന്യമാണെങ്കിൽ ക്ലയന്റുകളെ പരിശോധിക്കില്ല.
+
+ക്ലയന്റ് പരിശോധനയുള്ള ഒരു DERP സെർവർ ഉപയോഗിക്കാൻ, [DERP സേവനത്തിൽ](/configuration/service/derp/#verify_client_inbound) `verify_client_inbound` അല്ലെങ്കിൽ `verify_client_key` സജ്ജീകരിക്കുക, കൂടാതെ ക്ലയന്റുകൾ നിശ്ചിത പ്രൈവറ്റ് കീകൾ ഉപയോഗിക്കണം.
+
+#### users.public_key
+
+**ആവശ്യമാണ്**
+
+ക്ലയന്റ് പബ്ലിക് കീ.
+
+#### derp_map_url
+
+[DERP മാപ്പിന്റെ](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap) URL.
+
+ഡിഫോൾട്ടായി `https://tailcat.dev/derpmap.json` ഉപയോഗിക്കുന്നു.
+
+#### derp_region
+
+DERP മാപ്പിലെ DERP റീജിയൻ ID.
+
+`derp_servers`-മായി വൈരുദ്ധ്യമുണ്ട്.
+
+#### derp_servers
+
+snake_case ഫീൽഡ് നാമങ്ങളുള്ള, [DERPNode](https://pkg.go.dev/tailscale.com/tailcfg#DERPNode) ഫോർമാറ്റിലുള്ള ഇഷ്ടാനുസൃത DERP സെർവറുകൾ.
+
+`derp_map_url`, `derp_region` എന്നിവയുമായി വൈരുദ്ധ്യമുണ്ട്.
+
+അറേ മൂല്യം `__HOST__` എന്ന സ്ട്രിംഗായി സജ്ജീകരിക്കുന്നത് താഴെ പറയുന്നത് കോൺഫിഗർ ചെയ്യുന്നതിന് തുല്യമാണ്:
+
+```json
+{ "host": __HOST__ }
+```
+
+#### http_client
+
+DERP മാപ്പ് ലഭ്യമാക്കാൻ ഉപയോഗിക്കുന്ന HTTP ക്ലയന്റ്.
+
+വിശദാംശങ്ങൾക്ക് [HTTP ക്ലയന്റ്](/configuration/shared/http-client/) കാണുക.
+
+### ഡയൽ ഫീൽഡുകൾ [#dial-fields]
+
+<Callout type="info">
+
+Tailcat ഇൻബൗണ്ടുകളിലെ ഡയൽ ഫീൽഡുകൾ അത് DERP സെർവറുകളിലേക്ക് എങ്ങനെ കണക്റ്റ് ചെയ്യുന്നു എന്ന് മാത്രമേ നിയന്ത്രിക്കൂ, യഥാർത്ഥ കണക്ഷനുകളുമായി അവയ്ക്ക് യാതൊരു ബന്ധവുമില്ല.
+
+</Callout>
+
+വിശദാംശങ്ങൾക്ക് [ഡയൽ ഫീൽഡുകൾ](/configuration/shared/dial/) കാണുക.

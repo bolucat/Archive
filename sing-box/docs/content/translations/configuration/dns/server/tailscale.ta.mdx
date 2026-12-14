@@ -1,0 +1,131 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="sing-box 1.14.0 இல் மாற்றங்கள்">
+
+- ➕ [accept_search_domain](#accept_search_domain)
+
+</Callout>
+
+### கட்டமைப்பு
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "tag": "",
+
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### புலங்கள்
+
+#### endpoint
+
+**அவசியம்**
+
+[Tailscale எண்ட்பாயிண்ட்](/configuration/endpoint/tailscale/) இன் குறிச்சொல் (tag).
+
+#### accept_default_resolvers
+
+MagicDNS க்கு மேலதிகமாக, மாற்று (fallback) வினவல்களுக்கு இயல்புநிலை DNS resolver களை ஏற்க வேண்டுமா என்பதைக் குறிக்கிறது.
+
+இயக்கப்படாவிட்டால், Tailscale அல்லாத டொமைன் வினவல்களுக்கு `NXDOMAIN` திருப்பப்படும்.
+
+#### accept_search_domain
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+இயக்கப்பட்டால், ஒற்றை-லேபிள் வினவல்கள் (எ.கா. `my-device`) ஒன்று தீர்க்கப்படும் வரை ஒவ்வொரு Tailscale search domain க்கும் எதிராக மீண்டும் முயற்சிக்கப்படும்.
+
+### எடுத்துக்காட்டுகள்
+
+<Tabs items={["MagicDNS மட்டும்", "உலகளாவிய DNS ஆகப் பயன்படுத்து"]}>
+<Tab value="MagicDNS மட்டும்">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ts",
+        "action": "route",
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "tailscale",
+        "tag": "ts",
+        "endpoint": "ts-ep"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "ts"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="உலகளாவிய DNS ஆகப் பயன்படுத்து">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tailscale",
+        "endpoint": "ts-ep",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

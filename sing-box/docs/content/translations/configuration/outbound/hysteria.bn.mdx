@@ -1,0 +1,156 @@
+---
+title: Hysteria
+---
+
+<Callout type="info" title="sing-box 1.12.0-এ পরিবর্তন">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### গঠন [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+  "auth": "",
+  "auth_str": "password",
+  "network": "",
+  "tls": {},
+
+  ... // QUIC ফিল্ড
+
+  ... // ডায়াল ফিল্ড
+
+  // অপ্রচলিত
+
+  "recv_window_conn": 0,
+  "recv_window": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### ফিল্ড [#fields]
+
+#### server
+
+**আবশ্যক**
+
+সার্ভারের অ্যাড্রেস।
+
+#### server_port
+
+**আবশ্যক**
+
+সার্ভারের পোর্ট।
+
+#### server_ports
+
+সার্ভার পোর্ট রেঞ্জের তালিকা।
+
+`server_port`-এর সাথে সাংঘর্ষিক।
+
+#### hop_interval
+
+পোর্ট হপিংয়ের বিরতি।
+
+ডিফল্টভাবে `30s` ব্যবহৃত হয়।
+
+#### up, down
+
+**আবশ্যক**
+
+ফরম্যাট: `[পূর্ণসংখ্যা] [একক]` যেমন `100 Mbps, 640 KBps, 2 Gbps`
+
+সমর্থিত একক (কেস সেনসিটিভ, b = বিট, B = বাইট, 8b=1B):
+
+    bps (প্রতি সেকেন্ডে বিট)
+    Bps (প্রতি সেকেন্ডে বাইট)
+    Kbps (প্রতি সেকেন্ডে কিলোবিট)
+    KBps (প্রতি সেকেন্ডে কিলোবাইট)
+    Mbps (প্রতি সেকেন্ডে মেগাবিট)
+    MBps (প্রতি সেকেন্ডে মেগাবাইট)
+    Gbps (প্রতি সেকেন্ডে গিগাবিট)
+    GBps (প্রতি সেকেন্ডে গিগাবাইট)
+    Tbps (প্রতি সেকেন্ডে টেরাবিট)
+    TBps (প্রতি সেকেন্ডে টেরাবাইট)
+
+#### up_mbps, down_mbps
+
+**আবশ্যক**
+
+Mbps-এ `up, down`।
+
+#### obfs
+
+অবফাস্কেটেড পাসওয়ার্ড।
+
+#### auth
+
+অথেনটিকেশন পাসওয়ার্ড, base64 ফরম্যাটে।
+
+#### auth_str
+
+অথেনটিকেশন পাসওয়ার্ড।
+
+#### network
+
+চালু থাকা নেটওয়ার্ক।
+
+`tcp` `udp`-এর মধ্যে একটি।
+
+ডিফল্টভাবে উভয়ই চালু থাকে।
+
+#### tls
+
+**আবশ্যক**
+
+TLS কনফিগারেশন, দেখুন [TLS](/configuration/shared/tls/#outbound)।
+
+### QUIC ফিল্ড [#quic-fields]
+
+বিস্তারিত জানতে [QUIC ফিল্ড](/configuration/shared/quic/) দেখুন।
+
+### ডায়াল ফিল্ড [#dial-fields]
+
+বিস্তারিত জানতে [ডায়াল ফিল্ড](/configuration/shared/dial/) দেখুন।
+
+### অপ্রচলিত ফিল্ড [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="sing-box 1.14.0-এ অপ্রচলিত">
+
+এর পরিবর্তে QUIC ফিল্ড `stream_receive_window` ব্যবহার করুন।
+
+</Callout>
+
+#### recv_window
+
+<Callout type="error" title="sing-box 1.14.0-এ অপ্রচলিত">
+
+এর পরিবর্তে QUIC ফিল্ড `connection_receive_window` ব্যবহার করুন।
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="sing-box 1.14.0-এ অপ্রচলিত">
+
+এর পরিবর্তে QUIC ফিল্ড `disable_path_mtu_discovery` ব্যবহার করুন।
+
+</Callout>

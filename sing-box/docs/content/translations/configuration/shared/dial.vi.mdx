@@ -1,0 +1,295 @@
+---
+title: Trường Dial
+---
+
+<Callout type="info" title="Thay đổi trong sing-box 1.14.0">
+
+- ⚠️ [domain_resolver](#domain_resolver)
+- ⚠️ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.13.0">
+
+- ➕ [disable_tcp_keep_alive](#disable_tcp_keep_alive)
+- ➕ [tcp_keep_alive](#tcp_keep_alive)
+- ➕ [tcp_keep_alive_interval](#tcp_keep_alive_interval)
+- ➕ [bind_address_no_port](#bind_address_no_port)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.12.0">
+
+- ➕ [domain_resolver](#domain_resolver)
+- ⏳ [domain_strategy](#domain_strategy)
+- ➕ [netns](#netns)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.11.0">
+
+- ➕ [network_strategy](#network_strategy)
+- ⚠️ [fallback_delay](#fallback_delay)
+- ⚠️ [network_type](#network_type)
+- ⚠️ [fallback_network_type](#fallback_network_type)
+
+</Callout>
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "detour": "",
+  "bind_interface": "",
+  "inet4_bind_address": "",
+  "inet6_bind_address": "",
+  "bind_address_no_port": false,
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "connect_timeout": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+
+  "domain_resolver": "", // hoặc {}
+  "network_strategy": "",
+  "network_type": [],
+  "fallback_network_type": [],
+  "fallback_delay": "",
+
+  // Không còn khuyến nghị sử dụng
+  
+  "domain_strategy": ""
+}
+```
+
+<Callout type="info">
+
+Bạn có thể bỏ qua dấu mảng JSON `[]` khi nội dung chỉ có một mục.
+
+</Callout>
+
+### Các trường [#fields]
+
+#### detour
+
+Tag của outbound upstream.
+
+Nếu bật, tất cả các trường khác sẽ bị bỏ qua.
+
+#### bind_interface
+
+Giao diện mạng cần gắn kết.
+
+#### inet4_bind_address
+
+Địa chỉ IPv4 cần gắn kết.
+
+#### inet6_bind_address
+
+Địa chỉ IPv6 cần gắn kết.
+
+#### bind_address_no_port
+
+<Callout type="info">
+
+Chỉ hỗ trợ trên Linux.
+
+</Callout>
+
+Không giữ trước cổng khi gắn kết vào địa chỉ nguồn.
+
+Điều này cho phép tái sử dụng cùng một cổng nguồn cho nhiều kết nối miễn là bộ 4 đầy đủ (IP nguồn, cổng nguồn, IP đích, cổng đích) vẫn là duy nhất.
+
+#### routing_mark
+
+<Callout type="info">
+
+Chỉ hỗ trợ trên Linux.
+
+</Callout>
+
+Đặt dấu định tuyến netfilter.
+
+Hỗ trợ số nguyên (ví dụ: `1234`) và chuỗi thập lục phân (ví dụ: `"0x1234"`).
+
+#### reuse_addr
+
+Tái sử dụng địa chỉ bộ lắng nghe.
+
+#### netns
+
+<Callout type="info">
+
+Chỉ hỗ trợ trên Linux.
+
+</Callout>
+
+Đặt không gian tên mạng, tên hoặc đường dẫn.
+
+Kể từ sing-box 1.14.0, cũng có thể sử dụng tag của một [không gian tên mạng](/configuration/network-namespace/).
+Nên tránh tham chiếu đến không gian tên mạng `unshare`.
+
+#### connect_timeout
+
+Thời gian chờ kết nối, theo định dạng Duration của golang.
+
+Chuỗi thời lượng là một chuỗi số thập phân có thể có dấu,
+mỗi số có phần thập phân tùy chọn và hậu tố đơn vị,
+chẳng hạn như "300ms", "-1.5h" hoặc "2h45m".
+Các đơn vị thời gian hợp lệ là "ns", "us" (hoặc "µs"), "ms", "s", "m", "h".
+
+#### tcp_fast_open
+
+Bật TCP Fast Open.
+
+#### tcp_multi_path
+
+<Callout type="warn">
+
+Yêu cầu Go 1.21.
+
+</Callout>
+
+Bật TCP Multi Path.
+
+#### disable_tcp_keep_alive
+
+Tắt TCP keep alive.
+
+#### tcp_keep_alive
+
+<Callout type="info">
+
+Giá trị mặc định đã thay đổi từ `10m` sang `5m`.
+
+</Callout>
+
+Chu kỳ ban đầu của TCP keep alive.
+
+Mặc định sử dụng `5m`.
+
+#### tcp_keep_alive_interval
+
+Khoảng thời gian TCP keep alive.
+
+Mặc định sử dụng `75s`.
+
+#### udp_fragment
+
+Bật phân mảnh UDP.
+
+#### domain_resolver
+
+<Callout type="warn">
+
+Các mục quy tắc DNS `outbound` đã ngừng hỗ trợ và sẽ bị xóa trong sing-box 1.14.0, do đó mục này sẽ bắt buộc đối với outbound/endpoint sử dụng tên miền trong địa chỉ máy chủ kể từ sing-box 1.14.0.
+
+</Callout>
+
+<Callout type="info">
+
+`domain_resolver` hoặc `route.default_domain_resolver` là tùy chọn khi chỉ cấu hình một máy chủ DNS.
+
+</Callout>
+
+Đặt trình phân giải tên miền dùng để phân giải tên miền.
+
+Tùy chọn này sử dụng cùng định dạng với [hành động quy tắc DNS route](/configuration/dns/rule_action/#route) nhưng không có trường `action`.
+
+Đặt trực tiếp tùy chọn này thành một chuỗi tương đương với việc đặt `server` của tùy chọn này.
+
+| Đầu ra/điểm cuối | Các tên miền bị ảnh hưởng |
+|-------------------|---------------------------|
+| `direct`          | Tên miền trong yêu cầu    | 
+| loại khác         | Tên miền trong địa chỉ máy chủ, tên miền của truy vấn cấu hình ECH |
+
+#### network_strategy
+
+<Callout type="info">
+
+Chỉ hỗ trợ trong các ứng dụng khách đồ họa trên nền tảng Android và Apple khi bật `auto_detect_interface`.
+
+</Callout>
+
+Chiến lược chọn giao diện mạng.
+
+Các giá trị khả dụng:
+
+- `default` (mặc định): Kết nối tuần tự đến mạng mặc định hoặc các mạng được chỉ định trong `network_type`.
+- `hybrid`: Kết nối đồng thời đến tất cả các mạng hoặc các mạng được chỉ định trong `network_type`.
+- `fallback`: Kết nối đồng thời đến mạng mặc định hoặc các mạng ưu tiên được chỉ định trong `network_type`, và thử các mạng dự phòng khi không khả dụng hoặc hết thời gian chờ.
+
+Đối với chế độ dự phòng, khi các giao diện ưu tiên gặp lỗi hoặc hết thời gian chờ,
+nó sẽ chuyển sang trạng thái dự phòng nhanh 15 giây (kết nối đồng thời đến tất cả các mạng ưu tiên và dự phòng),
+và thoát ngay lập tức nếu các mạng ưu tiên phục hồi.
+
+Xung đột với `bind_interface`, `inet4_bind_address` và `inet6_bind_address`.
+
+#### network_type
+
+<Callout type="info">
+
+Chỉ hỗ trợ trong các ứng dụng khách đồ họa trên nền tảng Android và Apple khi bật `auto_detect_interface`.
+
+</Callout>
+
+Các loại mạng sử dụng khi dùng chiến lược mạng `default` hoặc `hybrid`, hoặc
+các loại mạng ưu tiên sử dụng khi dùng chiến lược mạng `fallback`.
+
+Các giá trị khả dụng: `wifi`, `cellular`, `ethernet`, `other`.
+
+Mặc định sử dụng mạng mặc định của thiết bị.
+
+#### fallback_network_type
+
+<Callout type="info">
+
+Chỉ hỗ trợ trong các ứng dụng khách đồ họa trên nền tảng Android và Apple khi bật `auto_detect_interface`.
+
+</Callout>
+
+Các loại mạng dự phòng khi các mạng ưu tiên không khả dụng hoặc hết thời gian chờ trong chiến lược mạng `fallback`.
+
+Mặc định sử dụng tất cả các mạng khác ngoại trừ mạng ưu tiên.
+
+#### fallback_delay
+
+<Callout type="info">
+
+Chỉ hỗ trợ trong các ứng dụng khách đồ họa trên nền tảng Android và Apple khi bật `auto_detect_interface`.
+
+</Callout>
+
+Khoảng thời gian chờ trước khi tạo kết nối dự phòng nhanh RFC 6555.
+
+Đối với `domain_strategy`, đây là khoảng thời gian chờ kết nối thành công trước khi coi
+rằng IPv4/IPv6 bị cấu hình sai và chuyển sang loại địa chỉ khác.
+
+Đối với `network_strategy`, đây là khoảng thời gian chờ kết nối thành công trước khi chuyển
+sang các giao diện khác.
+
+Chỉ có hiệu lực khi đặt `domain_strategy` hoặc `network_strategy`.
+
+Mặc định sử dụng `300ms`.
+
+#### domain_strategy
+
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.12.0">
+
+`domain_strategy` đã ngừng hỗ trợ và sẽ bị xóa trong sing-box 1.14.0, xem [Di chuyển](/migration/#migrate-outbound-domain-strategy-option-to-domain-resolver).
+
+</Callout>
+
+Các giá trị khả dụng: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Nếu đặt, tên miền được yêu cầu sẽ được phân giải thành IP trước khi kết nối.
+
+| Đầu ra | Các tên miền bị ảnh hưởng      |
+|-----------|--------------------------------|
+| `direct`  | Tên miền trong yêu cầu         |
+| loại khác | Tên miền trong địa chỉ máy chủ |

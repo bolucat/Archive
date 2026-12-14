@@ -1,0 +1,29 @@
+---
+title: Standard
+---
+
+<Callout type="info" title="Seit sing-box 1.14.0" />
+
+Verbindet sich mit einem vorhandenen Netzwerk-Namespace.
+
+### Struktur [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "default", // optional
+      "tag": "",
+      "path": ""
+    }
+  ]
+}
+```
+
+### Felder [#fields]
+
+#### path
+
+**Erforderlich**
+
+Name oder Pfad des Netzwerk-Namespace, zum Beispiel `sing` oder `/run/netns/sing`.

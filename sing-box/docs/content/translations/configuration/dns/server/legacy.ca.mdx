@@ -1,0 +1,119 @@
+---
+title: Antic
+---
+
+<Callout type="error" title="Eliminat a sing-box 1.14.0">
+
+Els servidors DNS antics van quedar obsolets a sing-box 1.12.0 i es van eliminar a sing-box 1.14.0; consulta [Migració](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+<Callout type="info" title="Canvis a sing-box 1.9.0">
+
+- ➕ [client_subnet](#client_subnet)
+
+</Callout>
+
+### Estructura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "",
+        "address": "",
+        "address_resolver": "",
+        "address_strategy": "",
+        "strategy": "",
+        "detour": "",
+        "client_subnet": ""
+      }
+    ]
+  }
+}
+```
+
+### Camps [#fields]
+
+#### tag
+
+L’etiqueta del servidor DNS.
+
+#### address
+
+**Obligatori**
+
+L’adreça del servidor DNS.
+
+| Protocol                             | Format                        |
+|--------------------------------------|-------------------------------|
+| `System`                             | `local`                       |
+| `TCP`                                | `tcp://1.0.0.1`               |
+| `UDP`                                | `8.8.8.8` `udp://8.8.4.4`     |
+| `TLS`                                | `tls://dns.google`            |
+| `HTTPS`                              | `https://1.1.1.1/dns-query`   |
+| `QUIC`                               | `quic://dns.adguard.com`      |
+| `HTTP3`                              | `h3://8.8.8.8/dns-query`      |
+| `RCode`                              | `rcode://refused`             |
+| `DHCP`                               | `dhcp://auto` o `dhcp://en0` |
+| [FakeIP](/configuration/dns/fakeip/) | `fakeip`                      |
+
+<Callout type="warn">
+
+Per assegurar que s’utilitzi el DNS del sistema Android en lloc del resolutor per defecte integrat a Go, activa CGO en compilar.
+
+</Callout>
+
+<Callout type="info">
+
+El transport RCode s’utilitza sovint per bloquejar consultes. Utilitza’l amb regles i l’opció de regla `disable_cache`.
+
+</Callout>
+
+| RCode             | Descripció            | 
+|-------------------|-----------------------|
+| `success`         | Sense error           |
+| `format_error`    | Error de format       |
+| `server_failure`  | Error del servidor    |
+| `name_error`      | Domini inexistent     |
+| `not_implemented` | No implementat        |
+| `refused`         | Consulta rebutjada    |
+
+#### address_resolver
+
+**Obligatori si l’adreça conté un domini**
+
+Etiqueta d’un altre servidor per resoldre el nom de domini de l’adreça.
+
+#### address_strategy
+
+L’estratègia de domini per resoldre el nom de domini de l’adreça.
+
+Un dels valors `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Si és buit, s’utilitzarà `dns.strategy`.
+
+#### strategy
+
+Estratègia de domini per defecte per resoldre noms de domini.
+
+Un dels valors `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+No té efecte si se substitueix per altres paràmetres.
+
+#### detour
+
+Etiqueta d’una sortida per connectar-se al servidor DNS.
+
+Si és buit, s’utilitzarà la sortida per defecte.
+
+#### client_subnet
+
+Afegeix per defecte un registre extra OPT `edns0-subnet` amb el prefix IP especificat a cada consulta.
+
+Si el valor és una adreça IP en lloc d’un prefix, s’hi afegeix automàticament `/32` o `/128`.
+
+Es pot substituir mitjançant `rules.[].client_subnet`.
+
+Substitueix `dns.client_subnet`.

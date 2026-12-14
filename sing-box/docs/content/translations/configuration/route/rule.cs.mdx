@@ -1,0 +1,627 @@
+---
+title: Pravidlo směrování
+---
+
+<Callout type="info" title="Změny v sing-box 1.15.0">
+
+- ➕ [dns_server_address](#dns_server_address)
+- ➕ [dns_search_domain](#dns_search_domain)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.14.0">
+
+- ➕ [source_mac_address](#source_mac_address)
+- ➕ [source_hostname](#source_hostname)
+- ➕ [package_name_regex](#package_name_regex)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.13.0">
+
+- ➕ [interface_address](#interface_address)
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+- ➕ [preferred_by](#preferred_by)
+- ⚠️ [network](#network)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.11.0">
+
+- ➕ [action](#action)
+- ⚠️ [outbound](#outbound)
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.10.0">
+
+- ➕ [client](#client)
+- ⏳ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [rule_set_ip_cidr_match_source](#rule_set_ip_cidr_match_source)
+- ➕ [process_path_regex](#process_path_regex)
+
+</Callout>
+
+<Callout type="info" title="Změny v sing-box 1.8.0">
+
+- ➕ [rule_set](#rule_set)
+- ➕ [rule_set_ipcidr_match_source](#rule_set_ipcidr_match_source)
+- ➕ [source_ip_is_private](#source_ip_is_private)
+- ➕ [ip_is_private](#ip_is_private)
+- ⏳ [source_geoip](#source_geoip)
+- ⏳ [geoip](#geoip)
+- ⏳ [geosite](#geosite)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "inbound": [
+          "mixed-in"
+        ],
+        "ip_version": 6,
+        "network": [
+          "tcp"
+        ],
+        "auth_user": [
+          "usera",
+          "userb"
+        ],
+        "protocol": [
+          "tls",
+          "http",
+          "quic"
+        ],
+        "client": [
+          "chromium",
+          "safari",
+          "firefox",
+          "quic-go"
+        ],
+        "domain": [
+          "test.com"
+        ],
+        "domain_suffix": [
+          ".cn"
+        ],
+        "domain_keyword": [
+          "test"
+        ],
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "geosite": [
+          "cn"
+        ],
+        "source_geoip": [
+          "private"
+        ],
+        "geoip": [
+          "cn"
+        ],
+        "source_ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "source_ip_is_private": false,
+        "ip_cidr": [
+          "10.0.0.0/24",
+          "192.168.0.1"
+        ],
+        "ip_is_private": false,
+        "source_port": [
+          12345
+        ],
+        "source_port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "port": [
+          80,
+          443
+        ],
+        "port_range": [
+          "1000:2000",
+          ":3000",
+          "4000:"
+        ],
+        "process_name": [
+          "curl"
+        ],
+        "process_path": [
+          "/usr/bin/curl"
+        ],
+        "process_path_regex": [
+          "^/usr/bin/.+"
+        ],
+        "package_name": [
+          "com.termux"
+        ],
+        "package_name_regex": [
+          "^com\\.termux.*"
+        ],
+        "user": [
+          "sekai"
+        ],
+        "user_id": [
+          1000
+        ],
+        "clash_mode": "direct",
+        "network_type": [
+          "wifi"
+        ],
+        "network_is_expensive": false,
+        "network_is_constrained": false,
+        "interface_address": {
+          "en0": [
+            "2000::/3"
+          ]
+        },
+        "network_interface_address": {
+          "wifi": [
+            "2000::/3"
+          ]
+        },
+        "default_interface_address": [
+          "2000::/3"
+        ],
+        "wifi_ssid": [
+          "My WIFI"
+        ],
+        "wifi_bssid": [
+          "00:00:00:00:00:00"
+        ],
+        "preferred_by": [
+          "tailscale",
+          "wireguard"
+        ],
+        "dns_server_address": {
+          "local": [
+            "192.168.1.1/32"
+          ]
+        },
+        "dns_search_domain": {
+          "ts-dns": [
+            "example.ts.net"
+          ]
+        },
+        "source_mac_address": [
+          "00:11:22:33:44:55"
+        ],
+        "source_hostname": [
+          "my-device"
+        ],
+        "rule_set": [
+          "geoip-cn",
+          "geosite-cn"
+        ],
+        // Zastaralé
+        "rule_set_ipcidr_match_source": false,
+        "rule_set_ip_cidr_match_source": false,
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [],
+        "invert": false,
+        "action": "route",
+        "outbound": "direct"
+      }
+    ]
+  }
+}
+
+```
+
+<Callout type="info">
+
+Závorky pole JSON `[]` lze vynechat, pokud obsah tvoří pouze jedna položka
+
+</Callout>
+
+### Výchozí pole [#default-fields]
+
+<Callout type="info">
+
+Výchozí pravidlo používá následující logiku porovnávání:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `geosite` || `geoip` || `ip_cidr` || `ip_is_private`) &&  
+(`port` || `port_range`) &&  
+(`source_geoip` || `source_ip_cidr` || `source_ip_is_private`) &&  
+(`source_port` || `source_port_range`) &&  
+`ostatní pole`
+
+Pokud sada pravidel obsahuje pouze jedno výchozí pravidlo bez `invert`, považují se jeho pole za sloučená do vnějšího pravidla podle výše uvedené logiky; v opačném případě se porovnává jako `ostatní pole`; různé sady pravidel si vždy zachovávají sémantiku OR.
+
+</Callout>
+
+#### inbound
+
+Značky [příchozích spojení](/configuration/inbound/).
+
+#### ip_version
+
+4 nebo 6.
+
+Bez omezení, pokud je prázdné.
+
+#### auth_user
+
+Porovnává jméno ověřeného uživatele. Podrobnosti viz jednotlivá příchozí spojení.
+
+#### protocol
+
+Detekovaný protokol, podrobnosti viz [Detekce protokolu](/configuration/route/sniff/).
+
+#### client
+
+Detekovaný typ klienta, podrobnosti viz [Detekce protokolu](/configuration/route/sniff/).
+
+#### network
+
+<Callout type="info" title="Změny v sing-box 1.13.0">
+
+Můžete porovnávat požadavky ICMP echo (ping) pomocí nové sítě `icmp`.
+
+Tento provoz pochází z příchozích spojení `TUN`, `WireGuard` a `Tailscale` a lze jej směrovat do odchozích spojení `Direct`, `WireGuard` a `Tailscale`.
+
+</Callout>
+
+Porovnává typ sítě.
+
+`tcp`, `udp` nebo `icmp`.
+
+#### domain
+
+Porovnává celou doménu.
+
+#### domain_suffix
+
+Porovnává příponu domény.
+
+#### domain_keyword
+
+Porovnává doménu pomocí klíčového slova.
+
+#### domain_regex
+
+Porovnává doménu pomocí regulárního výrazu.
+
+#### geosite
+
+<Callout type="error" title="Zastaralé v sing-box 1.8.0">
+
+Geosite je zastaralé a bude odstraněno v sing-box 1.12.0, viz [Migrace](/migration/#migrate-geosite-to-rule-sets).
+
+</Callout>
+
+Porovnává geosite.
+
+#### source_geoip
+
+<Callout type="error" title="Zastaralé v sing-box 1.8.0">
+
+GeoIP je zastaralé a bude odstraněno v sing-box 1.12.0, viz [Migrace](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Porovnává zdrojové GeoIP.
+
+#### geoip
+
+<Callout type="error" title="Zastaralé v sing-box 1.8.0">
+
+GeoIP je zastaralé a bude odstraněno v sing-box 1.12.0, viz [Migrace](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+Porovnává GeoIP.
+
+#### source_ip_cidr
+
+Porovnává zdrojový IP CIDR.
+
+#### ip_is_private
+
+Porovnává neveřejnou IP adresu.
+
+#### ip_cidr
+
+Porovnává IP CIDR.
+
+#### source_ip_is_private
+
+Porovnává neveřejnou zdrojovou IP adresu.
+
+#### source_port
+
+Porovnává zdrojový port.
+
+#### source_port_range
+
+Porovnává rozsah zdrojových portů.
+
+#### port
+
+Porovnává port.
+
+#### port_range
+
+Porovnává rozsah portů.
+
+#### process_name
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu, Windows a macOS.
+
+</Callout>
+
+Porovnává název procesu.
+
+#### process_path
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu, Windows a macOS.
+
+</Callout>
+
+Porovnává cestu k procesu.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu, Windows a macOS.
+
+</Callout>
+
+Porovnává cestu k procesu pomocí regulárního výrazu.
+
+#### package_name
+
+Porovnává název balíčku v Androidu.
+
+#### package_name_regex
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Porovnává název balíčku v Androidu pomocí regulárního výrazu.
+
+#### user
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu.
+
+</Callout>
+
+Porovnává uživatelské jméno.
+
+#### user_id
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu.
+
+</Callout>
+
+Porovnává ID uživatele.
+
+#### clash_mode
+
+Porovnává režim Clash.
+
+#### network_type
+
+<Callout type="info">
+
+Podporováno pouze v grafických klientech na platformách Android a Apple.
+
+</Callout>
+
+Porovnává typ sítě.
+
+Dostupné hodnoty: `wifi`, `cellular`, `ethernet` a `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Podporováno pouze v grafických klientech na platformách Android a Apple.
+
+</Callout>
+
+Vyhovuje, pokud je síť považována za měřenou (v Androidu) nebo za drahou,
+například mobilní síť či Osobní hotspot (na platformách Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Podporováno pouze v grafických klientech na platformách Apple.
+
+</Callout>
+
+Vyhovuje, pokud je síť v režimu nízkých dat (Low Data Mode).
+
+#### interface_address
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu, Windows a macOS.
+
+</Callout>
+
+Porovnává adresu rozhraní.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Podporováno pouze v grafických klientech na platformách Android a Apple.
+
+</Callout>
+
+Porovnává adresu síťového rozhraní (stejné hodnoty jako `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu, Windows a macOS.
+
+</Callout>
+
+Porovnává adresu výchozího rozhraní.
+
+#### wifi_ssid
+
+Porovnává SSID sítě Wi-Fi.
+
+Podrobnosti viz [Stav Wi-Fi](/configuration/shared/wifi-state/).
+
+#### wifi_bssid
+
+Porovnává BSSID sítě Wi-Fi.
+
+Podrobnosti viz [Stav Wi-Fi](/configuration/shared/wifi-state/).
+
+#### preferred_by
+
+Porovnává preferované trasy zadaných odchozích spojení.
+
+| Typ | Shoda |
+|---|---|
+| `tailscale` | Porovnává domény MagicDNS a povolené IP adresy protějšků |
+| `wireguard` | Porovnává povolené IP adresy protějšků |
+| `openvpn-client` | Porovnává trasy tunelu, domény split DNS a vyhledávací domény |
+| `openconnect` | Porovnává trasy tunelu, domény split DNS a vyhledávací domény |
+| `masque-client` | Porovnává trasy ohlášené serverem |
+| `masque-server` | Porovnává adresy přidělené klientům a trasy ohlášené klienty |
+| `ikev2-client` | Porovnává vyjednané trasy a domény split DNS |
+| `ikev2-server` | Porovnává adresy přidělené klientům |
+| `bridge` | Porovnává všechny adresy kromě místních adres zařízení, pouze v [předběžné shodě](/configuration/shared/pre-match/) |
+
+#### dns_server_address
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Porovnává adresy serverů zadaných DNS serverů.
+
+| Typ | Shoda |
+|---|---|
+| `local` | Porovnává systémové DNS servery |
+| `dhcp` | Porovnává DNS servery z DHCP |
+| `resolved` | Porovnává DNS servery z linek systemd-resolved |
+| `tailscale` | Porovnává DNS překladače sítě tailnet |
+| `openvpn` | Porovnává DNS servery předané VPN serverem |
+| `openconnect` | Porovnává DNS servery předané VPN serverem |
+| `ikev2` | Porovnává DNS servery předané VPN serverem |
+
+#### dns_search_domain
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Porovnává vyhledávací domény zadaných DNS serverů.
+
+| Typ | Shoda |
+|---|---|
+| `local` | Porovnává systémové vyhledávací domény |
+| `dhcp` | Porovnává vyhledávací domény z DHCP |
+| `resolved` | Porovnává vyhledávací domény z linek systemd-resolved |
+| `tailscale` | Porovnává vyhledávací domény sítě tailnet |
+| `openvpn` | Porovnává vyhledávací domény předané VPN serverem |
+| `openconnect` | Porovnává vyhledávací domény předané VPN serverem |
+| `ikev2` | Porovnává domény split DNS předané VPN serverem |
+
+#### source_mac_address
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu, macOS nebo v grafických klientech pro Android a macOS. Nastavení viz [Rozpoznávání sousedů](/configuration/shared/neighbor/).
+
+</Callout>
+
+Porovnává MAC adresu zdrojového zařízení.
+
+#### source_hostname
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+<Callout type="info">
+
+Podporováno pouze v Linuxu, macOS nebo v grafických klientech pro Android a macOS. Nastavení viz [Rozpoznávání sousedů](/configuration/shared/neighbor/).
+
+</Callout>
+
+Porovnává název hostitele zdrojového zařízení z pronájmů DHCP.
+
+#### rule_set
+
+Porovnává [sadu pravidel](/configuration/route/#rule_set).
+
+#### rule_set_ipcidr_match_source
+
+<Callout type="error" title="Zastaralé v sing-box 1.10.0">
+
+Volba `rule_set_ipcidr_match_source` byla přejmenována na `rule_set_ip_cidr_match_source` a bude odstraněna v sing-box 1.11.0.
+
+</Callout>
+
+Způsobí, že položky pravidel `ip_cidr` v sadách pravidel porovnávají zdrojovou IP adresu.
+
+#### rule_set_ip_cidr_match_source
+
+Způsobí, že položky pravidel `ip_cidr` v sadách pravidel porovnávají zdrojovou IP adresu.
+
+#### invert
+
+Invertuje výsledek porovnání.
+
+#### action
+
+**Povinné**
+
+Podrobnosti viz [Akce pravidel](/configuration/route/rule_action/).
+
+#### outbound
+
+<Callout type="error" title="Zastaralé v sing-box 1.11.0">
+
+Přesunuto do [Akce pravidla](/configuration/route/rule_action/#route).
+
+</Callout>
+
+### Logická pole [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**Povinné**
+
+`and` nebo `or`
+
+#### rules
+
+**Povinné**
+
+Zahrnutá pravidla.

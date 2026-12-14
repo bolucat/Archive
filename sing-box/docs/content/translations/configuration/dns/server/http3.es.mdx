@@ -1,0 +1,69 @@
+---
+title: DNS sobre HTTP3 (DoH3)
+---
+
+### Estructura
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "tag": "",
+        
+        "server": "",
+        "server_port": 443,
+        
+        "path": "",
+        "headers": {},
+        
+        "tls": {},
+        
+        // Campos de marcación
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Diferencias con el servidor H3 heredado">
+
+* El servidor antiguo usa de forma predeterminada el saliente predeterminado, salvo que se especifique `detour`; el nuevo usa un marcador (dialer) igual que un saliente, lo que equivale a usar de forma predeterminada un saliente `direct` vacío.
+* El servidor antiguo usa `address_resolver` y `address_strategy` para resolver el nombre de dominio del servidor; el nuevo usa en su lugar `domain_resolver` y `domain_strategy` de [Campos de marcación](/configuration/shared/dial/).
+
+</Callout>
+
+### Campos
+
+#### server
+
+**Obligatorio**
+
+La dirección del servidor DNS.
+
+Si se usa un nombre de dominio, también debe establecerse `domain_resolver` para resolver la dirección IP.
+
+#### server_port
+
+El puerto del servidor DNS.
+
+Se usa `443` de forma predeterminada.
+
+#### path
+
+La ruta del servidor DNS.
+
+Se usa `/dns-query` de forma predeterminada.
+
+#### headers
+
+Cabeceras adicionales que se envían al servidor DNS.
+
+#### tls
+
+Configuración de TLS; consulta [TLS](/configuration/shared/tls/#outbound).
+
+### Campos de marcación
+
+Consulta [Campos de marcación](/configuration/shared/dial/) para más detalles.

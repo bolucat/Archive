@@ -1,0 +1,40 @@
+---
+title: Resolved
+---
+
+Resolved سروس دیگر پروگراموں (مثلاً NetworkManager) سے DNS سیٹنگز موصول کرنے
+اور DNS حل فراہم کرنے کے لیے ایک جعلی systemd-resolved DBUS سروس ہے۔
+
+یہ بھی دیکھیں: [Resolved DNS سرور](/configuration/dns/server/resolved/)
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "resolved",
+  
+  ... // لسن فیلڈز
+}
+```
+
+### لسن فیلڈز [#listen-fields]
+
+تفصیلات کے لیے [لسن فیلڈز](/configuration/shared/listen/) دیکھیں۔
+
+### فیلڈز [#fields]
+
+#### listen
+
+**لازمی**
+
+سننے کا پتہ۔
+
+ڈیفالٹ طور پر `127.0.0.53` استعمال ہوگا۔
+
+#### listen_port
+
+**لازمی**
+
+سننے کا پورٹ۔
+
+ڈیفالٹ طور پر `53` استعمال ہوگا۔

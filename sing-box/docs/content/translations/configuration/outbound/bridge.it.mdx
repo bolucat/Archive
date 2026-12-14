@@ -1,0 +1,79 @@
+---
+title: Bridge
+---
+
+<Callout type="info" title="Da sing-box 1.14.0" />
+
+<Callout type="info">
+
+Richiede privilegi. Supportato su Linux, macOS, Windows, Android con root e iOS con jailbreak.
+
+Per i client grafici: su macOS è disponibile solo nella versione standalone e richiede l’Helper
+Service; su Android richiede i permessi di root; su iOS richiede il jailbreak.
+
+</Callout>
+
+`bridge` è la controparte L3 dell’outbound `direct`: inoltra le connessioni L3
+(TCP, UDP e ICMP) direttamente verso l’esterno tramite un’interfaccia di rete. Instrada verso di esso il traffico L3 da un TUN
+o da altri endpoint L3 tramite l’azione `route` nel
+[Pre-match](/configuration/shared/pre-match/); le connessioni L4 vengono rifiutate.
+
+Il traffico verso gli indirizzi locali della macchina (loopback o indirizzi assegnati alle sue
+interfacce di rete) viene rifiutato.
+
+Si consiglia di usare [`preferred_by`](/configuration/route/rule/#preferred_by)
+come filtro nella regola `route`: corrisponde solo nel
+[pre-match](/configuration/shared/pre-match/) ed esclude gli indirizzi locali che
+non possono essere instradati.
+
+### Struttura [#structure]
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### Campi [#fields]
+
+#### interface
+
+Nome dell’interfaccia da cui esce il traffico inoltrato.
+
+Per impostazione predefinita viene usata l’interfaccia predefinita.
+
+#### bridge_name
+
+Prefisso personalizzato del nome dell’interfaccia TUN del bridge; per impostazione predefinita viene usato `bridge`.
+
+Non ha effetto sulle piattaforme Apple.
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+Supportato solo su Linux.
+
+</Callout>
+
+Indice della tabella iproute2 di Linux.
+
+Per impostazione predefinita viene usato `2200` + l’indice dell’istanza.
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+Supportato solo su Linux.
+
+</Callout>
+
+Indice iniziale delle regole iproute2 di Linux.
+
+Per impostazione predefinita viene usato `100`.

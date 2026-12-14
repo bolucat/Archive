@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="Obsolète depuis sing-box 1.11.0">
+
+Les anciens sortants spéciaux sont obsolètes et seront supprimés dans sing-box 1.13.0 ; voir [Migration](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+</Callout>
+
+Le sortant `dns` est un serveur DNS interne.
+
+### Structure
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+Le sortant DNS n’établit aucune connexion sortante : toutes les requêtes sont traitées en interne.
+
+</Callout>
+
+### Champs [#fields]
+
+Aucun champ.

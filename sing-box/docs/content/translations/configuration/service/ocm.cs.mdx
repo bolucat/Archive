@@ -1,0 +1,187 @@
+---
+title: OCM
+---
+
+<Callout type="error" title="Odstraněno v sing-box 1.14.10">
+
+Služba OCM byla odstraněna v sing-box 1.14.10. Toto použití nemá žádnou hodnotu; místo něj použijte ADE. Služba již delší dobu nemůže správně fungovat a představuje rizika.
+
+</Callout>
+
+Služba OCM (OpenAI Codex Multiplexer) je multiplexovací služba, která vám umožňuje vzdáleně přistupovat k místnímu předplatnému OpenAI Codex pomocí vlastních tokenů.
+
+Zajišťuje OAuth ověřování vůči rozhraní OpenAI API na vašem místním počítači, zatímco vzdáleným klientům umožňuje ověřovat se pomocí vlastních tokenů.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "ocm",
+
+  ... // Pole naslouchání
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### Pole naslouchání [#listen-fields]
+
+Podrobnosti viz [Pole naslouchání](/configuration/shared/listen/).
+
+### Pole [#fields]
+
+#### credential_path
+
+Cesta k souboru s přihlašovacími údaji OAuth pro OpenAI.
+
+Pokud není zadána, použije se výchozí cesta:
+- `$CODEX_HOME/auth.json`, pokud je nastavena proměnná prostředí `CODEX_HOME`
+- `~/.codex/auth.json` v ostatních případech
+
+Obnovené tokeny se automaticky zapisují zpět na stejné místo.
+
+#### usages_path
+
+Cesta k souboru pro ukládání agregovaných statistik využití API.
+
+Pokud není zadána, sledování využití je zakázáno.
+
+Při povolení služba sleduje a ukládá podrobné statistiky včetně:
+- Počtů požadavků
+- Spotřeby tokenů (vstupní, výstupní, z mezipaměti)
+- Vypočtených nákladů v USD na základě ceníku OpenAI API
+
+Statistiky jsou členěny podle modelu a volitelně podle uživatele, pokud je povoleno ověřování.
+
+Soubor se statistikami se automaticky ukládá každou minutu a při ukončení služby.
+
+#### users
+
+Seznam oprávněných uživatelů pro ověřování tokenem.
+
+Pokud je prázdný, ověřování se nevyžaduje.
+
+Formát objektu:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+Pole objektu:
+
+- `name`: Identifikátor uživatelského jména pro účely sledování.
+- `token`: Bearer token pro ověřování. Klienti se ověřují nastavením hlavičky `Authorization: Bearer <token>`.
+
+#### headers
+
+Vlastní hlavičky HTTP odesílané do OpenAI API.
+
+Tyto hlavičky přepíší všechny existující hlavičky se stejným názvem.
+
+#### detour
+
+Značka odchozího spojení pro připojení k OpenAI API.
+
+#### tls
+
+Konfigurace TLS, viz [TLS](/configuration/shared/tls/#inbound).
+
+### Příklad [#example]
+
+#### Server [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "127.0.0.1",
+      "listen_port": 8080
+    }
+  ]
+}
+```
+
+#### Klient [#client]
+
+Přidejte do `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # nastavit jako výchozí profil
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # pokud nejnovější model ještě není veřejně dostupný
+# model_reasoning_effort = "xhigh"
+```
+
+Poté spusťte:
+
+```bash
+codex --profile ocm
+```
+
+### Příklad s ověřováním [#example-with-authentication]
+
+#### Server [#server-1]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./codex-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "sk-ocm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "sk-ocm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Klient [#client-1]
+
+Přidejte do `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # nastavit jako výchozí profil
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+experimental_bearer_token = "sk-ocm-hello-world"
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # pokud nejnovější model ještě není veřejně dostupný
+# model_reasoning_effort = "xhigh"
+```
+
+Poté spusťte:
+
+```bash
+codex --profile ocm
+```

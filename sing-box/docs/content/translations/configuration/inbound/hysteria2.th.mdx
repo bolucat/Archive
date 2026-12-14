@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.14.0">
+
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.11.0">
+
+- ⚠️ [masquerade](#masquerade)
+- ⚠️ [ignore_client_bandwidth](#ignore_client_bandwidth)
+
+</Callout>
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-in",
+  
+  ... // ฟิลด์ Listen
+
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "users": [
+    {
+      "name": "tobyxdd",
+      "password": "goofy_ahh_password"
+    }
+  ],
+  "ignore_client_bandwidth": false,
+  "tls": {},
+
+  ... // ฟิลด์ QUIC
+
+  "masquerade": "", // หรือ {}
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "stun_domain_resolver": "", // หรือ {}
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  }
+}
+```
+
+<Callout type="warn" title="ความแตกต่างจาก Hysteria2 อย่างเป็นทางการ">
+
+โปรแกรมอย่างเป็นทางการรองรับวิธีการยืนยันตัวตนที่เรียกว่า **userpass**
+ซึ่งโดยพื้นฐานแล้วจะใช้การรวมกันของ `<username>:<password>` เป็นรหัสผ่านจริง
+ในขณะที่ sing-box ไม่มีชื่อแฝงนี้
+หากต้องการใช้งาน sing-box ร่วมกับโปรแกรมอย่างเป็นทางการ คุณต้องกรอกค่าที่รวมกันนั้นเป็นรหัสผ่านจริง
+
+</Callout>
+
+### ฟิลด์ Listen [#listen-fields]
+
+ดูรายละเอียดที่[ฟิลด์ Listen](/configuration/shared/listen/)
+
+### ฟิลด์ [#fields]
+
+#### up_mbps, down_mbps
+
+แบนด์วิดท์สูงสุดในหน่วย Mbps
+
+ไม่จำกัดหากเว้นว่าง
+
+ขัดแย้งกับ `ignore_client_bandwidth`
+
+#### obfs.type
+
+ประเภทตัวพรางข้อมูลการรับส่ง QUIC เลือกได้หนึ่งค่าจาก `salamander` `gecko`
+
+ปิดใช้งานหากเว้นว่าง
+
+#### obfs.password
+
+รหัสผ่านของตัวพรางข้อมูลการรับส่ง QUIC
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+ขนาดแพ็กเก็ตขั้นต่ำบนสายส่งในหน่วยไบต์ สำหรับ Gecko เท่านั้น
+
+ค่าเริ่มต้นคือ `512`
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+ขนาดแพ็กเก็ตสูงสุดบนสายส่งในหน่วยไบต์ สำหรับ Gecko เท่านั้น
+
+ค่าเริ่มต้นคือ `1200`
+
+#### users
+
+ผู้ใช้ Hysteria2
+
+#### users.password
+
+รหัสผ่านการยืนยันตัวตน
+
+#### ignore_client_bandwidth
+
+*เมื่อไม่ได้ตั้งค่า `up_mbps` และ `down_mbps`*:
+
+สั่งให้ไคลเอนต์ใช้ BBR CC แทน Hysteria CC
+
+*เมื่อตั้งค่า `up_mbps` และ `down_mbps`*:
+
+ปฏิเสธไม่ให้ไคลเอนต์ใช้ BBR CC
+
+#### tls
+
+**จำเป็น**
+
+การกำหนดค่า TLS ดู [TLS](/configuration/shared/tls/#inbound)
+
+### ฟิลด์ QUIC [#quic-fields]
+
+ดูรายละเอียดที่[ฟิลด์ QUIC](/configuration/shared/quic/)
+
+#### masquerade
+
+พฤติกรรมของเซิร์ฟเวอร์ HTTP3 (การกำหนดค่าแบบสตริง URL) เมื่อการยืนยันตัวตนล้มเหลว
+
+| รูปแบบ       | ตัวอย่าง                 | คำอธิบาย        |
+|--------------|-------------------------|--------------------|
+| `file`       | `file:///var/www`       | ทำหน้าที่เป็นเซิร์ฟเวอร์ไฟล์   |
+| `http/https` | `http://127.0.0.1:8080` | ทำหน้าที่เป็นรีเวิร์สพร็อกซี |
+
+ขัดแย้งกับ `masquerade.type`
+
+หากไม่ได้กำหนดค่า masquerade ระบบจะส่งกลับหน้า 404
+
+#### masquerade.type
+
+พฤติกรรมของเซิร์ฟเวอร์ HTTP3 (การกำหนดค่าแบบอ็อบเจกต์) เมื่อการยืนยันตัวตนล้มเหลว
+
+| ประเภท     | คำอธิบาย                 | ฟิลด์                              |
+|----------|-----------------------------|-------------------------------------|
+| `file`   | ทำหน้าที่เป็นเซิร์ฟเวอร์ไฟล์            | `directory`                         |
+| `proxy`  | ทำหน้าที่เป็นรีเวิร์สพร็อกซี          | `url`, `rewrite_host`               |
+| `string` | ตอบกลับด้วยคำตอบแบบคงที่ | `status_code`, `headers`, `content` |
+
+ขัดแย้งกับ `masquerade`
+
+หากไม่ได้กำหนดค่า masquerade ระบบจะส่งกลับหน้า 404
+
+#### masquerade.directory
+
+ไดเรกทอรีรากของเซิร์ฟเวอร์ไฟล์
+
+#### masquerade.url
+
+URL เป้าหมายของรีเวิร์สพร็อกซี
+
+#### masquerade.rewrite_host
+
+เขียนทับส่วนหัว `Host` เป็น URL เป้าหมาย
+
+#### masquerade.status_code
+
+รหัสสถานะของคำตอบแบบคงที่
+
+#### masquerade.headers
+
+ส่วนหัวของคำตอบแบบคงที่
+
+#### masquerade.content
+
+เนื้อหาของคำตอบแบบคงที่
+
+#### bbr_profile
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+โปรไฟล์อัลกอริทึมควบคุมความแออัด BBR เลือกได้หนึ่งค่าจาก `conservative` `standard` `aggressive`
+
+ค่าเริ่มต้นคือ `standard`
+
+#### brutal_debug
+
+เปิดใช้งานการบันทึกข้อมูลดีบักสำหรับ Hysteria Brutal CC
+
+#### realm
+
+<Callout type="info" title="ตั้งแต่ sing-box 1.14.0" />
+
+ลงทะเบียนขาเข้านี้กับบริการนัดพบ Hysteria Realm เพื่อเปิดใช้งานการข้าม NAT
+
+ดูรายละเอียดบริการนัดพบที่ [Hysteria Realm](/configuration/service/hysteria-realm/)
+
+#### realm.server_url
+
+**จำเป็น**
+
+URL ของบริการนัดพบ Realm
+
+#### realm.token
+
+โทเค็น Bearer สำหรับ realm ต้องตรงกับหนึ่งใน `users[].token` ที่กำหนดค่าไว้บน realm
+
+#### realm.realm_id
+
+**จำเป็น**
+
+ตัวระบุสล็อตบน realm
+
+ความยาว 1–64 อักขระ ต้องตรงกับ `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`
+
+ขาออกต้องใช้ `realm_id` เดียวกันเพื่อค้นหาเซิร์ฟเวอร์นี้
+
+#### realm.stun_servers
+
+**จำเป็น**
+
+รายการเซิร์ฟเวอร์ STUN (`host` หรือ `host:port`) ที่ใช้ค้นหาที่อยู่สาธารณะ
+
+#### realm.stun_domain_resolver
+
+ตั้งค่าตัวแปลงโดเมนที่ใช้สำหรับแปลงชื่อโดเมนของเซิร์ฟเวอร์ STUN
+
+ตัวเลือกนี้ใช้รูปแบบเดียวกับ[การดำเนินการของกฎ DNS แบบ route](/configuration/dns/rule_action/#route) โดยไม่มีฟิลด์ `action`
+
+การตั้งค่าตัวเลือกนี้เป็นสตริงโดยตรงจะเทียบเท่ากับการตั้งค่า `server` ของตัวเลือกนี้
+
+หากเว้นว่างจะใช้ตัวแปลงโดเมนเริ่มต้น
+
+#### realm.ip_version
+
+จำกัดการเชื่อมต่อ realm (STUN, การเจาะรู NAT และเส้นทาง QUIC ที่ได้) ให้ใช้เฉพาะ IP เวอร์ชันเดียว
+
+`4` หรือ `6` หากเว้นว่างจะใช้ทั้งสองเวอร์ชัน
+
+ที่อยู่ `listen` ต้องเข้ากันได้กับเวอร์ชันที่เลือก
+
+#### realm.port_mapping
+
+รักษาการแมปพอร์ต UDP บนเกตเวย์ท้องถิ่นผ่าน UPnP หรือ NAT-PMP
+
+ช่วยเพิ่มความน่าเชื่อถือในการเจาะรู NAT เมื่ออยู่หลังเกตเวย์ที่รองรับ
+
+ต้องใช้ IPv4: ขัดแย้งกับ `"ip_version": 6`
+
+#### realm.port_mapping.enabled
+
+เปิดใช้งานการแมปพอร์ต
+
+#### realm.port_mapping.timeout
+
+เวลาหมดเวลาสำหรับการค้นหาเกตเวย์และการดำเนินการแมป
+
+ค่าเริ่มต้นคือ `10s`
+
+#### realm.port_mapping.lifetime
+
+ระยะเวลาการเช่าของการแมป
+
+ค่าเริ่มต้นคือ `10m`
+
+#### realm.http_client
+
+ไคลเอนต์ HTTP ที่ใช้สื่อสารกับ realm
+
+ดูรายละเอียดที่[ไคลเอนต์ HTTP](/configuration/shared/http-client/)

@@ -1,0 +1,124 @@
+---
+title: TUIC
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "2DD61D93-75D8-4DA4-AC0E-6AECE7EAC365",
+  "password": "hello",
+  "congestion_control": "cubic",
+  "udp_relay_mode": "native",
+  "udp_over_stream": false,
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "network": "tcp",
+  "tls": {},
+
+  ... // Field QUIC
+
+  ... // Field Dial
+}
+```
+
+### Field [#fields]
+
+#### server
+
+**Wajib**
+
+Alamat server.
+
+#### server_port
+
+**Wajib**
+
+Port server.
+
+#### uuid
+
+**Wajib**
+
+UUID pengguna TUIC.
+
+#### password
+
+Kata sandi pengguna TUIC.
+
+#### congestion_control
+
+Algoritma kontrol kemacetan QUIC.
+
+Salah satu dari: `cubic`, `new_reno`, `bbr`.
+
+`cubic` digunakan secara default.
+
+#### udp_relay_mode
+
+Mode relay paket UDP.
+
+| Mode   | Deskripsi                                                                      |
+|:-------|:-------------------------------------------------------------------------------|
+| native | Karakteristik UDP bawaan                                                       |
+| quic   | Relay UDP tanpa kehilangan paket menggunakan stream QUIC; ada overhead tambahan |
+
+`native` digunakan secara default.
+
+Bertentangan dengan `udp_over_stream`.
+
+#### udp_over_stream
+
+Ini adalah port TUIC dari [protokol UDP over TCP](/configuration/shared/udp-over-tcp/), yang dirancang untuk menyediakan mode relay UDP berbasis stream QUIC
+yang tidak disediakan oleh TUIC. Karena ini adalah protokol tambahan, Anda perlu menggunakan sing-box atau
+program lain yang kompatibel dengan protokol tersebut sebagai server.
+
+Mode ini tidak memiliki efek positif dalam skenario proxy UDP normal dan hanya boleh diterapkan untuk merelay
+lalu lintas UDP streaming (pada dasarnya stream QUIC).
+
+Bertentangan dengan `udp_relay_mode`.
+
+#### zero_rtt_handshake
+
+Mengaktifkan jabat tangan koneksi QUIC 0-RTT di sisi klien.  
+Opsi ini tidak banyak memengaruhi performa karena protokol sudah sepenuhnya dimultiplex.
+
+<Callout type="warn">
+
+Sangat disarankan untuk menonaktifkan opsi ini karena rentan terhadap serangan replay.
+Lihat [Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones)
+
+</Callout>
+
+#### heartbeat
+
+Interval pengiriman paket heartbeat untuk menjaga koneksi tetap aktif.
+
+`10s` digunakan secara default.
+
+#### network
+
+Jaringan yang diaktifkan.
+
+Salah satu dari `tcp` atau `udp`.
+
+Keduanya diaktifkan secara default.
+
+#### tls
+
+**Wajib**
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#outbound).
+
+### Field QUIC [#quic-fields]
+
+Lihat [Field QUIC](/configuration/shared/quic/) untuk detailnya.
+
+### Field Dial [#dial-fields]
+
+Lihat [Field Dial](/configuration/shared/dial/) untuk detailnya.

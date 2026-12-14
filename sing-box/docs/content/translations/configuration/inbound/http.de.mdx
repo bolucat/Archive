@@ -1,0 +1,86 @@
+---
+title: HTTP
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-in",
+  
+  ... // Listen-Felder
+  
+  "version": [],
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "tls": {},
+  "set_system_proxy": false,
+
+  ... // HTTP2-Felder / QUIC-Felder
+}
+```
+
+### Listen-Felder [#listen-fields]
+
+Details findest du unter [Listen-Felder](/configuration/shared/listen/).
+
+### Felder [#fields]
+
+#### version
+
+<Callout type="info" title="Seit sing-box 1.15.0" />
+
+Liste der bereitzustellenden HTTP-Versionen.
+
+Verfügbare Werte: `1`, `2`, `3`.
+
+Standardmäßig werden `1` und `2` verwendet.
+
+Für `3` ist TLS erforderlich.
+
+#### tls
+
+TLS-Konfiguration, siehe [TLS](/configuration/shared/tls/#inbound).
+
+#### users
+
+HTTP-Benutzer:innen.
+
+Wenn leer, ist keine Authentifizierung erforderlich.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Nur unter Linux, Android, Windows und macOS unterstützt.
+
+</Callout>
+
+<Callout type="warn">
+
+Um unter Android und auf Apple-Plattformen ohne Privilegien zu funktionieren, verwende stattdessen tun.platform.http_proxy.
+
+</Callout>
+
+Setzt beim Start automatisch die System-Proxy-Konfiguration und bereinigt sie beim Beenden.
+
+### HTTP2-Felder [#http2-fields]
+
+<Callout type="info" title="Seit sing-box 1.15.0" />
+
+Wenn `version` den Wert `2` enthält.
+
+Details findest du unter [HTTP2-Felder](/configuration/shared/http2/).
+
+### QUIC-Felder [#quic-fields]
+
+<Callout type="info" title="Seit sing-box 1.15.0" />
+
+Wenn `version` den Wert `3` enthält, werden die [HTTP2-Felder](#http2-fields) durch die QUIC-Felder ersetzt.
+
+Details findest du unter [QUIC-Felder](/configuration/shared/quic/).

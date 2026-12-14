@@ -1,0 +1,35 @@
+---
+title: SOCKS
+---
+
+A entrada `socks` é um servidor socks4, socks4a e socks5.
+
+### Estrutura
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-in",
+
+  ... // Campos de escuta
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ]
+}
+```
+
+### Campos de escuta
+
+Consulte [Campos de escuta](/configuration/shared/listen/) para mais detalhes.
+
+### Campos
+
+#### users
+
+Usuários SOCKS.
+
+Se estiver vazio, nenhuma autenticação será exigida.

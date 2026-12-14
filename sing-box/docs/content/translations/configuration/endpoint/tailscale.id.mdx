@@ -1,0 +1,247 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="Perubahan di sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="Perubahan di sing-box 1.14.0">
+
+- ➕ [listen_port](#listen_port)
+- ➕ [ssh_server](#ssh_server)
+- ➕ [taildrop_directory](#taildrop_directory)
+
+</Callout>
+
+<Callout type="info" title="Perubahan di sing-box 1.13.0">
+
+- ➕ [relay_server_port](#relay_server_port)
+- ➕ [relay_server_static_endpoints](#relay_server_static_endpoints)
+- ➕ [system_interface](#system_interface)
+- ➕ [system_interface_name](#system_interface_name)
+- ➕ [system_interface_mtu](#system_interface_mtu)
+- ➕ [advertise_tags](#advertise_tags)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-ep",
+  "state_directory": "",
+  "auth_key": "",
+  "control_url": "",
+  "ephemeral": false,
+  "hostname": "",
+  "accept_routes": false,
+  "exit_node": "",
+  "exit_node_allow_lan_access": false,
+  "advertise_routes": [],
+  "advertise_exit_node": false,
+  "advertise_tags": [],
+  "listen_port": 0,
+  "relay_server_port": 0,
+  "relay_server_static_endpoints": [],
+  "system_interface": false,
+  "system_interface_name": "",
+  "system_interface_mtu": 0,
+  "udp_timeout": "5m",
+  "ssh_server": false, // atau {}
+  "taildrop_directory": "",
+  "on_demand": false,
+
+  ... // Field Dial
+}
+```
+
+### Field [#fields]
+
+#### state_directory
+
+Direktori tempat menyimpan status Tailscale.
+
+`tailscale` digunakan secara default.
+
+Contoh: `$HOME/.tailscale`
+
+#### auth_key
+
+<Callout type="info">
+
+Kunci autentikasi tidak wajib. Secara default, sing-box akan mencatat URL masuk di log.
+
+</Callout>
+
+Kunci autentikasi untuk membuat node. Jika node sudah dibuat (dari status yang sebelumnya tersimpan), field ini tidak
+digunakan.
+
+#### control_url
+
+URL server koordinasi.
+
+`https://controlplane.tailscale.com` digunakan secara default.
+
+#### ephemeral
+
+Menunjukkan apakah instans harus mendaftar sebagai node Ephemeral (https://tailscale.com/s/ephemeral-nodes).
+
+#### hostname
+
+Nama host node.
+
+Nama host sistem digunakan secara default.
+
+<Callout type="info" title="Sejak sing-box 1.14.0">
+
+Di iOS, tvOS, dan Android, nama perangkat digunakan secara default.
+
+</Callout>
+
+Contoh: `localhost`
+
+#### accept_routes
+
+Menunjukkan apakah node harus menerima rute yang diiklankan oleh node lain.
+
+#### exit_node
+
+Nama atau alamat IP exit node yang akan digunakan.
+
+#### exit_node_allow_lan_access
+
+<Callout type="info">
+
+Ketika exit node tidak memiliki rute iklan yang sesuai, lalu lintas privat tidak dapat dirutekan ke exit node meskipun `exit_node_allow_lan_access` diatur.
+
+</Callout>
+
+Menunjukkan apakah subnet yang dapat diakses secara lokal harus dirutekan secara langsung atau melalui exit node.
+
+#### advertise_routes
+
+Prefiks CIDR yang diiklankan ke jaringan Tailscale agar dapat dijangkau melalui node saat ini.
+
+Contoh: `["192.168.1.1/24"]`
+
+#### advertise_exit_node
+
+Menunjukkan apakah node harus mengiklankan dirinya sebagai exit node.
+
+#### advertise_tags
+
+Tag yang diiklankan untuk node ini, untuk keperluan penegakan ACL.
+
+Contoh: `["tag:server"]`
+
+#### listen_port
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Port UDP yang didengarkan untuk lalu lintas WireGuard dan peer-to-peer.
+
+Port dipilih secara otomatis secara default.
+
+#### relay_server_port
+
+Port yang didengarkan untuk koneksi relay masuk dari node Tailscale lain.
+
+#### relay_server_static_endpoints
+
+Endpoint statis yang diiklankan untuk server relay.
+
+#### system_interface
+
+Membuat antarmuka TUN sistem untuk Tailscale.
+
+#### system_interface_name
+
+Nama antarmuka TUN kustom. Secara default, `tailscale` (atau `utun` di macOS) akan digunakan.
+
+#### system_interface_mtu
+
+Menimpa MTU TUN. Secara default, MTU milik Tailscale sendiri yang digunakan.
+
+#### udp_timeout
+
+Waktu kedaluwarsa UDP NAT.
+
+`5m` akan digunakan secara default.
+
+#### ssh_server
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Menjalankan server Tailscale SSH pada port tailnet 22.
+
+Akses dikendalikan oleh SSH ACL di konsol admin Tailscale, yang memetakan setiap koneksi ke pengguna lokal. Cara pengguna tersebut di-resolve dan pengguna mana yang diizinkan bergantung pada platform:
+
+- **Linux** dan **macOS**: beralih ke pengguna selain pengguna yang menjalankan sing-box memerlukan izin root.
+- **Windows**: pada klien baris perintah, sesi yang dipetakan ke akun lokal selain akun yang menjalankan sing-box akan ditolak. Pada klien grafis, tidak ada batasan tersebut.
+- **Android**: `root` adalah superuser (UID 0) dan `shell` adalah pengguna shell ADB (UID 2000); setiap nama lain di-resolve sebagai nama paket aplikasi terpasang dan dijalankan dengan UID aplikasi tersebut serta direktori datanya sebagai direktori beranda. `termux` adalah pintasan untuk `com.termux`, dan `sing-box` untuk nama paket aplikasi itu sendiri; saat Termux terpasang, pengguna `root` dan `termux` memuat lingkungan Termux. Berjalan sebagai aplikasi sing-box sendiri tidak memerlukan root, sedangkan pengguna lainnya memerlukan akses root yang diberikan.
+- **macOS**: server SSH hanya tersedia di versi mandiri dan memerlukan Layanan Pembantu; versi App Store tidak didukung.
+- **iOS**: server SSH hanya tersedia di build jailbreak; versi App Store dan TestFlight tidak didukung.
+- **tvOS**: belum didukung.
+
+Format objek:
+
+```json
+{
+  "enabled": true,
+  "disable_pty": false,
+  "disable_sftp": false,
+  "disable_forwarding": false
+}
+```
+
+Mengatur nilai `ssh_server` menjadi `true` setara dengan `{ "enabled": true }`.
+
+#### ssh_server.enabled
+
+Mengaktifkan server SSH.
+
+#### ssh_server.disable_pty
+
+Menolak permintaan alokasi PTY.
+
+#### ssh_server.disable_sftp
+
+Menolak subsistem SFTP.
+
+#### ssh_server.disable_forwarding
+
+Menolak penerusan TCP lokal dan jarak jauh serta soket Unix, termasuk penerusan agen SSH.
+
+#### taildrop_directory
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Direktori tempat menyimpan berkas yang diterima dari peer tailnet.
+
+Jalur relatif di-resolve terhadap direktori kerja, seperti halnya [state_directory](#state_directory).
+
+`Taildrop` digunakan secara default.
+
+#### on_demand
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Mengizinkan endpoint diputus koneksinya saat diperlukan.
+
+### Field Dial [#dial-fields]
+
+<Callout type="info">
+
+Field Dial pada endpoint Tailscale hanya mengendalikan cara koneksi ke bidang kontrol (control plane) dan tidak berkaitan dengan koneksi aktual.
+
+</Callout>
+
+Lihat [Field Dial](/configuration/shared/dial/) untuk detailnya.
+
+### Autentikasi interaktif [#interactive-authentication]
+
+Gunakan `Alat` > `Endpoint` di dasbor sing-box atau klien grafis sing-box mana pun untuk mengautentikasi dan mengelola endpoint.

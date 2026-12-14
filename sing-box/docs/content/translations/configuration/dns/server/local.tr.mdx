@@ -1,0 +1,79 @@
+---
+title: Yerel
+---
+
+<Callout type="info" title="sing-box 1.14.0 sürümündeki değişiklikler">
+
+- ➕ [neighbor_domain](#neighbor_domain)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 sürümündeki değişiklikler">
+
+- ➕ [prefer_go](#prefer_go)
+
+</Callout>
+
+### Yapı [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "",
+        "prefer_go": false,
+        "neighbor_domain": []
+
+        // Dial alanları
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info" title="Eski yerel sunucudan farkı">
+
+* Eski yerel sunucu yalnızca IP isteklerini işler; yenisi tüm istek türlerini işler ve IP istekleri için eşzamanlı çalışmayı destekler.
+* Eski yerel sunucu, detour belirtilmedikçe varsayılan olarak varsayılan outbound’u kullanır; yenisi ise outbound gibi bir dialer kullanır ve bu varsayılan olarak boş bir direct outbound kullanmaya eşdeğerdir.
+
+</Callout>
+
+### Alanlar [#fields]
+
+#### prefer_go
+
+Etkinleştirildiğinde `local` DNS sunucusu, mümkün olan her durumda DNS’i kendisi bağlantı kurarak çözümler.
+
+Özellikle sing-box 1.13.0 sürümünde özellik olarak eklenen şu davranışları devre dışı bırakır:
+
+1. Apple platformlarında: NetworkExtension içinde A/AAAA isteklerini `getaddrinfo` ile çözümlemeyi denemek.
+2. Linux’ta: Kullanılabilir olduğunda `systemd-resolved` DBus arayüzü üzerinden çözümlemek.
+
+Tek istisna olarak şu davranışı devre dışı bırakamaz:
+
+1. Android grafik istemcisinde
+upstream DNS sunucularını elde etmenin başka bir yolu olmadığından
+`local` DNS’i her zaman platform arayüzü üzerinden çözümler;
+Android 10’dan eski sürümleri çalıştıran cihazlarda bu arayüz yalnızca A/AAAA isteklerini çözümleyebilir.
+
+2. macOS’ta `local`, Network Extension içinde önce DHCP’yi dener; DHCP, Dial alanlarına uyduğundan
+`prefer_go` tarafından devre dışı bırakılmaz.
+
+#### neighbor_domain
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+A/AAAA sorgularının upstream yerine [komşu çözümleyici](/configuration/shared/neighbor/)
+tarafından yanıtlandığı alan adı soneklerinin listesi.
+
+Her girdi `.` ile başlamalıdır. Yalnızca ana bilgisayar kısmı (sonekten önceki kısım)
+nokta içermeyen sorgular eşleşir; `.`, `nas` gibi tek etiketli
+herhangi bir adla eşleşir.
+
+Örnek: `[".", ".lan"]`.
+
+### Dial alanları [#dial-fields]
+
+Ayrıntılar için [Dial alanları](/configuration/shared/dial/) bölümüne bakın.

@@ -1,0 +1,181 @@
+---
+title: Regelsett
+---
+
+<Callout type="info" title="Endringer i sing-box 1.14.0">
+
+- ➕ [http_client](#http_client)
+- ⏳ [download_detour](#download_detour)
+- ⚠️ [tag](#tag)
+- ➕ [initial_path](#initial_path)
+
+</Callout>
+
+<Callout type="info" title="Endringer i sing-box 1.10.0">
+
+➕ `type: inline`
+
+</Callout>
+
+### Struktur [#structure]
+
+<Tabs items={["Innebygd", "Lokal fil", "Ekstern fil"]}>
+<Tab value="Innebygd">
+
+```json
+{
+  "type": "inline", // valgfritt
+  "tag": "",
+  "rules": []
+}
+```
+
+</Tab>
+<Tab value="Lokal fil">
+
+```json
+{
+  "type": "local",
+  "tag": "", // eller []
+  "format": "source", // eller binary
+  "path": ""
+}
+```
+
+</Tab>
+<Tab value="Ekstern fil">
+
+<Callout type="info">
+
+Eksterne regelsett hurtigbufres hvis `experimental.cache_file.enabled` er aktivert.
+
+</Callout>
+
+```json
+{
+  "type": "remote",
+  "tag": "", // eller []
+  "format": "source", // eller binary
+  "url": "",
+  "initial_path": "",
+  "http_client": "", // eller {}
+  "update_interval": "",
+
+  // Utgått
+
+  "download_detour": ""
+}
+```
+
+</Tab>
+</Tabs>
+
+### Felt [#fields]
+
+#### type
+
+**Påkrevd**
+
+Type regelsett, `local` eller `remote`.
+
+#### tag
+
+**Påkrevd**
+
+Tagg for regelsett.
+
+<Callout type="info" title="Siden sing-box 1.14.0">
+
+`tag` godtar også en liste over tagger for å definere flere regelsett som deler øvrige alternativer samtidig.
+
+Plassholderen `{tag}` i `path`, `url` eller `initial_path` erstattes av hver tagg
+og er påkrevd når flere tagger er angitt.
+
+Flere tagger er i konflikt med `type: inline`.
+
+</Callout>
+
+### Innebygde felt [#inline-fields]
+
+#### rules
+
+**Påkrevd**
+
+Liste over [hodeløse regler](/configuration/rule-set/headless-rule/).
+
+### Lokale eller eksterne felt [#local-or-remote-fields]
+
+#### format
+
+**Påkrevd**
+
+Format for regelsettfilen, `source` eller `binary`.
+
+Valgfritt når `path` eller `url` bruker filendelsen `json` eller `srs`.
+
+### Lokale felt [#local-fields]
+
+#### path
+
+**Påkrevd**
+
+<Callout type="info">
+
+Lastes inn på nytt automatisk hvis filen endres.
+
+</Callout>
+
+Filbane til regelsettet.
+
+### Eksterne felt [#remote-fields]
+
+#### url
+
+**Påkrevd**
+
+Nedlastings-URL for regelsettet.
+
+#### initial_path
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+Filbane til startinnhold for regelsettet.
+
+Brukes ved oppstart når ingen hurtigbufret versjon av regelsettet er tilgjengelig.
+
+#### http_client
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+HTTP-klient for nedlasting av regelsettet.
+
+Se [HTTP-klientfelt](/configuration/shared/http-client/) for detaljer.
+
+Når feltet er tomt, brukes standard HTTP-klient: den som er angitt av
+[`default_http_client`](/configuration/route/#default_http_client), eller den første oppføringen på toppnivå
+i `http_clients` når `default_http_client` er tomt.
+
+<Callout type="error" title="Implisitt standard avviklet i sing-box 1.14.0">
+
+Når verken `http_clients` eller `default_http_client` er konfigurert, brukes en implisitt
+HTTP-klient som kobler til gjennom standard outbound. Denne implisitte standarden er
+avviklet i sing-box 1.14.0 og fjernes i sing-box 1.16.0; definer
+`http_clients` i stedet.
+
+</Callout>
+
+#### update_interval
+
+Oppdateringsintervall for regelsettet.
+
+`1d` brukes hvis feltet er tomt.
+
+#### download_detour
+
+<Callout type="error" title="Avviklet i sing-box 1.14.0">
+
+`download_detour` er avviklet i sing-box 1.14.0 og fjernes i sing-box 1.16.0, bruk `http_client` i stedet.
+
+</Callout>
+
+Tagg for den outbound-en som brukes til å laste ned regelsettet.

@@ -1,0 +1,30 @@
+---
+title: DNS
+---
+
+<Callout type="error" title="مُهمَل في sing-box 1.11.0">
+
+الصادرات الخاصة القديمة مُهمَلة وستتم إزالتها في sing-box 1.13.0، يرجى مراجعة [الترحيل](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+</Callout>
+
+الصادر `dns` هو خادم DNS داخلي.
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "dns",
+  "tag": "dns-out"
+}
+```
+
+<Callout type="info">
+
+لا يُنشئ الصادر DNS أي اتصالات صادرة، إذ تُعالَج جميع الطلبات داخليًا.
+
+</Callout>
+
+### الحقول [#fields]
+
+لا توجد حقول.

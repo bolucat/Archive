@@ -1,0 +1,43 @@
+---
+title: Tinklo vardų sritis
+---
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+<Callout type="info">
+
+Palaikoma tik Linux sistemoje.
+
+</Callout>
+
+Tinklo vardų sritys leidžia įeinantiesiems ir išeinantiesiems ryšiams veikti atskiroje Linux tinklo vardų srityje,
+į kurią nurodoma pagal žymę iš [tun](/configuration/inbound/tun/#netns),
+[Listen laukai](/configuration/shared/listen/#netns) ir [Dial laukai](/configuration/shared/dial/#netns).
+
+### Struktūra [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+#### type
+
+Tinklo vardų srities tipas; numatytoji reikšmė – `default`.
+
+| Tipas     | Formatas                 |
+|-----------|--------------------------|
+| `default` | [Numatytoji](/configuration/network-namespace/default/)  |
+| `unshare` | [Unshare](/configuration/network-namespace/unshare/)  |
+
+#### tag
+
+**Privaloma**
+
+Tinklo vardų srities žymė.

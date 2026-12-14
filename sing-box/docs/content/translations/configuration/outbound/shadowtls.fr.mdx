@@ -1,0 +1,60 @@
+---
+title: ShadowTLS
+---
+
+### Structure
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "tls": {},
+
+  ... // Champs de connexion
+}
+```
+
+### Champs [#fields]
+
+#### server
+
+**Obligatoire**
+
+L’adresse du serveur.
+
+#### server_port
+
+**Obligatoire**
+
+Le port du serveur.
+
+#### version
+
+Version du protocole ShadowTLS.
+
+| Valeur        | Version du protocole                                                                    |
+|---------------|-----------------------------------------------------------------------------------------|
+| `1` (par défaut) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2`           | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3`           | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+Définit le mot de passe.
+
+Disponible uniquement avec le protocole ShadowTLS v2/v3.
+
+#### tls
+
+**Obligatoire**
+
+Configuration TLS ; voir [TLS](/configuration/shared/tls/#outbound).
+
+### Champs de connexion [#dial-fields]
+
+Voir [Champs de connexion](/configuration/shared/dial/) pour plus de détails.

@@ -1,0 +1,286 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="Ändringar i sing-box 1.14.0">
+
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="Ändringar i sing-box 1.11.0">
+
+- ⚠️ [masquerade](#masquerade)
+- ⚠️ [ignore_client_bandwidth](#ignore_client_bandwidth)
+
+</Callout>
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-in",
+  
+  ... // Listen-fält
+
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "users": [
+    {
+      "name": "tobyxdd",
+      "password": "goofy_ahh_password"
+    }
+  ],
+  "ignore_client_bandwidth": false,
+  "tls": {},
+
+  ... // QUIC-fält
+
+  "masquerade": "", // eller {}
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "stun_domain_resolver": "", // eller {}
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  }
+}
+```
+
+<Callout type="warn" title="Skillnad mot officiella Hysteria2">
+
+Det officiella programmet stöder en autentiseringsmetod kallad **userpass**,
+som i praktiken använder en kombination av `<username>:<password>` som det faktiska lösenordet,
+medan sing-box inte tillhandahåller detta alias.
+För att använda sing-box tillsammans med det officiella programmet måste du ange den kombinationen som det faktiska lösenordet.
+
+</Callout>
+
+### Listen-fält [#listen-fields]
+
+Se [Listen-fält](/configuration/shared/listen/) för mer information.
+
+### Fält [#fields]
+
+#### up_mbps, down_mbps
+
+Maximal bandbredd i Mbps.
+
+Obegränsad om fältet är tomt.
+
+I konflikt med `ignore_client_bandwidth`.
+
+#### obfs.type
+
+Typ av obfuskering för QUIC-trafik, antingen `salamander` eller `gecko`.
+
+Inaktiverat om fältet är tomt.
+
+#### obfs.password
+
+Lösenord för obfuskering av QUIC-trafik.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Minsta paketstorlek på nätverket i byte. Endast Gecko.
+
+`512` används som standard.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Maximal paketstorlek på nätverket i byte. Endast Gecko.
+
+`1200` används som standard.
+
+#### users
+
+Hysteria2-användare.
+
+#### users.password
+
+Autentiseringslösenord.
+
+#### ignore_client_bandwidth
+
+*När `up_mbps` och `down_mbps` inte är angivna*:
+
+Instruerar klienter att använda BBR CC istället för Hysteria CC.
+
+*När `up_mbps` och `down_mbps` är angivna*:
+
+Nekar klienter att använda BBR CC.
+
+#### tls
+
+**Obligatoriskt**
+
+TLS-konfiguration, se [TLS](/configuration/shared/tls/#inbound).
+
+### QUIC-fält [#quic-fields]
+
+Se [QUIC-fält](/configuration/shared/quic/) för mer information.
+
+#### masquerade
+
+HTTP3-serverns beteende (URL-strängskonfiguration) när autentiseringen misslyckas.
+
+| Schema       | Exempel                 | Beskrivning           |
+|--------------|-------------------------|-----------------------|
+| `file`       | `file:///var/www`       | Som en filserver      |
+| `http/https` | `http://127.0.0.1:8080` | Som en omvänd proxy   |
+
+I konflikt med `masquerade.type`.
+
+En 404-sida returneras om `masquerade` inte är konfigurerat.
+
+#### masquerade.type
+
+HTTP3-serverns beteende (objektkonfiguration) när autentiseringen misslyckas.
+
+| Typ      | Beskrivning               | Fält                                |
+|----------|---------------------------|-------------------------------------|
+| `file`   | Som en filserver          | `directory`                         |
+| `proxy`  | Som en omvänd proxy       | `url`, `rewrite_host`               |
+| `string` | Svara med ett fast svar   | `status_code`, `headers`, `content` |
+
+I konflikt med `masquerade`.
+
+En 404-sida returneras om `masquerade` inte är konfigurerat.
+
+#### masquerade.directory
+
+Rotkatalog för filservern.
+
+#### masquerade.url
+
+Mål-URL för omvänd proxy.
+
+#### masquerade.rewrite_host
+
+Skriv om `Host`-huvudet till mål-URL:en.
+
+#### masquerade.status_code
+
+Statuskod för fast svar.
+
+#### masquerade.headers
+
+Rubriker för fast svar.
+
+#### masquerade.content
+
+Innehåll för fast svar.
+
+#### bbr_profile
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Profil för BBR-överbelastningskontroll, något av `conservative`, `standard` eller `aggressive`.
+
+`standard` används som standard.
+
+#### brutal_debug
+
+Aktivera felsökningsloggning för Hysteria Brutal CC.
+
+#### realm
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+Registrera denna inbound hos en Hysteria Realm-mötestjänst för att möjliggöra NAT-genomträngning.
+
+Se [Hysteria Realm](/configuration/service/hysteria-realm/) för mötestjänsten.
+
+#### realm.server_url
+
+**Obligatoriskt**
+
+URL för Realm-mötestjänsten.
+
+#### realm.token
+
+Bearer-token för realm-tjänsten. Måste matcha något av `users[].token` som konfigurerats på realm-tjänsten.
+
+#### realm.realm_id
+
+**Obligatoriskt**
+
+Platsidentifierare på realm-tjänsten.
+
+1–64 tecken, måste matcha `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`.
+
+Outbounds måste använda samma `realm_id` för att hitta denna server.
+
+#### realm.stun_servers
+
+**Obligatoriskt**
+
+Lista över STUN-servrar (`host` eller `host:port`) som används för att upptäcka publika adresser.
+
+#### realm.stun_domain_resolver
+
+Ange domänupplösare som används för att lösa STUN-servrarnas domännamn.
+
+Detta alternativ använder samma format som [DNS-regelåtgärden route](/configuration/dns/rule_action/#route) utan fältet `action`.
+
+Att ange alternativet direkt som en sträng motsvarar att ställa in `server` för detta alternativ.
+
+Om fältet är tomt används standarddomänupplösaren.
+
+#### realm.ip_version
+
+Begränsa realm-anslutningar (STUN, håltagning och den resulterande QUIC-vägen) till en enda IP-version.
+
+`4` eller `6`. Båda används om fältet är tomt.
+
+Adressen i `listen` måste vara kompatibel med den valda versionen.
+
+#### realm.port_mapping
+
+Upprätthåll en UDP-portmappning på den lokala gatewayen via UPnP eller NAT-PMP.
+
+Förbättrar tillförlitligheten vid håltagning bakom gatewayer som stöder detta.
+
+Kräver IPv4: i konflikt med `"ip_version": 6`.
+
+#### realm.port_mapping.enabled
+
+Aktivera portmappning.
+
+#### realm.port_mapping.timeout
+
+Tidsgräns för gatewayupptäckt och mappningsåtgärder.
+
+`10s` används som standard.
+
+#### realm.port_mapping.lifetime
+
+Lånetid för mappningen.
+
+`10m` används som standard.
+
+#### realm.http_client
+
+HTTP-klient som används för att kommunicera med realm-tjänsten.
+
+Se [HTTP-klient](/configuration/shared/http-client/) för mer information.

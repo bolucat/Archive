@@ -1,0 +1,127 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="Des de sing-box 1.14.0" />
+
+### Estructura [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 4,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "obfs_mode": "",
+  "obfs_host": "",
+
+  ... // Camps de connexió
+}
+```
+
+### Estructura de la versió 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 6,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "mode": "",
+
+  ... // Camps de connexió
+}
+```
+
+### Camps [#fields]
+
+#### server
+
+**Obligatori**
+
+L’adreça del servidor.
+
+#### server_port
+
+**Obligatori**
+
+El port del servidor.
+
+#### version
+
+**Obligatori**
+
+La versió del protocol Snell, una de `4` `6`.
+
+La versió `4` admet l’ofuscació HTTP (`obfs_mode` / `obfs_host`); la versió `6`
+la substitueix per la conformació del trànsit (`mode`) i requereix una `psk` de 12 a 255
+bytes.
+
+<Callout type="info">
+
+Com que intencionadament no admetem el mode de servidor intermediari QUIC de Snell v5, el protocol de xarxa v5
+és en la pràctica idèntic al v4; per tant, no es proporciona cap servidor v4 ni client v5 separat.
+
+</Callout>
+
+#### psk
+
+**Obligatori**
+
+La clau precompartida.
+
+#### userkey
+
+La clau d’usuari, utilitzada per autenticar-se en un servidor multiusuari.
+
+#### reuse
+
+Activa la reutilització de connexions (l’ordre `CONNECT` de Snell v2).
+
+#### network
+
+Xarxa activada.
+
+Una de `tcp` `udp`.
+
+Per defecte s’activen totes dues.
+
+#### obfs_mode
+
+**Només versió 4**
+
+Mode d’ofuscació HTTP, un de `none` `http`.
+
+Per defecte s’utilitza `none`.
+
+#### obfs_host
+
+**Només versió 4**
+
+La capçalera HTTP `Host` que s’envia quan `obfs_mode` és `http`.
+
+Per defecte s’utilitza `bing.com`.
+
+#### mode
+
+**Només versió 6**
+
+Mode de conformació del trànsit, un de `default` `unshaped` `unsafe-raw`.
+
+Per defecte s’utilitza `default`.
+
+### Camps de connexió [#dial-fields]
+
+Consulta [Camps de connexió](/configuration/shared/dial/) per a més detalls.

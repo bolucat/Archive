@@ -1,0 +1,276 @@
+---
+title: Serveur IKEv2
+---
+
+<Callout type="info" title="Depuis sing-box 1.15.0" />
+
+Le point de terminaison `ikev2-server` est un serveur IKEv2/IPsec ([RFC 7296](https://datatracker.ietf.org/doc/html/rfc7296)).
+
+## Structure
+
+```json
+{
+  "type": "ikev2-server",
+  "tag": "ikev2-server",
+
+  ... // Champs d’écoute
+
+  "nat_traversal_port": 4500,
+  "tcp_encapsulation": false,
+  "tcp_port": 4500,
+  "local_id": "",
+  "certificate": [],
+  "certificate_path": "",
+  "key": [],
+  "key_path": "",
+  "certificate_provider": "",
+  "pre_shared_key": "",
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "eap_tls": {
+    "client_certificate": [],
+    "client_certificate_path": ""
+  },
+  "ike_proposals": [],
+  "esp_proposals": [],
+  "post_quantum": "",
+  "dpd_interval": "2m",
+  "ike_lifetime": "4h",
+  "child_lifetime": "2h",
+  "address": [],
+  "advertise_routes": [],
+  "dns": [],
+  "split_dns_domains": [],
+  "system": false,
+  "name": "",
+  "mtu": 0,
+
+  ... // Champs UDP NAT
+}
+```
+
+## Champs d’écoute [#listen-fields]
+
+Voir [Champs d’écoute](/configuration/shared/listen/) pour plus de détails. `udp_timeout` fait partie des [champs UDP NAT](#udp-nat-fields) ci-dessous.
+
+`listen_port` est le port UDP d’IKE, `500` par défaut.
+
+Les clients IKEv2 natifs, comme ceux d’iOS, de macOS et de Windows, se connectent uniquement aux ports par défaut.
+
+<Callout type="info" title="Windows">
+
+Si Windows ne propose que le groupe MODP de 1024 bits, il ne peut pas se connecter avec les propositions par défaut du serveur.
+La commande suivante configure Windows pour utiliser un groupe plus robuste.
+
+```powershell
+Set-VpnConnectionIPsecConfiguration -ConnectionName <name> -AuthenticationTransformConstants GCMAES256 -CipherTransformConstants GCMAES256 -EncryptionMethod AES256 -IntegrityCheckMethod SHA256 -DHGroup Group14 -PfsGroup None -Force
+```
+
+</Callout>
+
+## Champs [#fields]
+
+### nat_traversal_port
+
+Port UDP de traversée de NAT ([RFC 3948](https://datatracker.ietf.org/doc/html/rfc3948)).
+
+`4500` est utilisé par défaut.
+
+S’il est égal à `listen_port`, seul ce port est utilisé, et les clients doivent utiliser le tramage de traversée de NAT dès le premier message.
+
+### tcp_encapsulation
+
+Accepte également les connexions sur TCP ([RFC 9329](https://datatracker.ietf.org/doc/html/rfc9329)).
+
+### tcp_port
+
+Port TCP pour `tcp_encapsulation`.
+
+`4500` est utilisé par défaut.
+
+### local_id
+
+Identité IKE du serveur; voir [local_id](/configuration/endpoint/ikev2-client/#local_id) du client IKEv2 pour le format.
+
+L’identité du certificat est utilisée par défaut.
+
+Sans certificat, l’adresse locale à laquelle le client se connecte est utilisée par défaut.
+
+Avec un certificat, elle doit correspondre au certificat.
+
+Les clients qui indiquent une identité distante doivent utiliser cette valeur.
+
+### certificate
+
+Tableau de lignes de la chaîne de certificats du serveur, au format PEM.
+
+### certificate_path
+
+Le chemin de la chaîne de certificats du serveur, au format PEM.
+
+### key
+
+Tableau de lignes de la clé privée du serveur, au format PEM.
+
+### key_path
+
+Le chemin de la clé privée du serveur, au format PEM.
+
+### certificate_provider
+
+Une chaîne ou un objet.
+
+S’il s’agit d’une chaîne, l’étiquette d’un [fournisseur de certificats](/configuration/shared/certificate-provider/) partagé.
+
+S’il s’agit d’un objet, un fournisseur de certificats intégré. Voir [Fournisseur de certificats](/configuration/shared/certificate-provider/) pour les types et champs disponibles.
+
+Incompatible avec `certificate`, `certificate_path`, `key` et `key_path`.
+
+Le certificat est demandé avec, comme nom de serveur, l’identité de nom de domaine demandée par le client (son `remote_id`).
+Lorsque le client ne demande aucune identité ou une identité qui n’est pas un nom de domaine, le nom de serveur est vide;
+le fournisseur doit donc servir un certificat sans nom de serveur, par exemple avec [default_server_name](/configuration/shared/certificate-provider/acme/#default_server_name) du fournisseur ACME.
+
+### pre_shared_key
+
+Accepte les clients authentifiés avec cette clé prépartagée.
+
+Au moins un des éléments suivants doit être défini : `pre_shared_key`, `users`, `client_certificate` ou `client_certificate_path`, et `eap_tls`.
+
+### users
+
+Accepte les utilisateurs EAP-MSCHAPv2.
+
+Nécessite un certificat de serveur.
+
+### users.address
+
+Liste des préfixes IP compris dans [address](#address) réservés à l’utilisateur.
+
+### client_certificate
+
+Tableau de lignes de certificats d’AC de confiance servant à vérifier les certificats des clients, au format PEM.
+
+Accepte les clients authentifiés par certificat IKEv2.
+
+Nécessite un certificat de serveur.
+
+### client_certificate_path
+
+Le chemin des certificats d’AC de confiance servant à vérifier les certificats des clients, au format PEM.
+
+### eap_tls
+
+Accepte les clients authentifiés avec EAP-TLS.
+
+Le certificat du serveur est utilisé comme certificat du serveur TLS interne.
+
+Pour vérifier les certificats clients EAP-TLS, définissez `eap_tls.client_certificate` ou `eap_tls.client_certificate_path`.
+
+#### client_certificate
+
+Tableau de lignes de certificats d’AC de confiance servant à vérifier les certificats des clients, au format PEM.
+
+#### client_certificate_path
+
+Le chemin des certificats d’AC de confiance servant à vérifier les certificats des clients, au format PEM.
+
+### ike_proposals
+
+Propositions IKE SA au format strongSwan.
+
+Pour les pairs plus anciens, les propositions IKE et ESP prennent en charge `sha1` et `modp1024`. Les propositions IKE prennent aussi en charge `prfsha1`. Ces algorithmes sont désactivés par défaut.
+
+Incompatible avec `post_quantum`.
+
+### esp_proposals
+
+Propositions ESP (Child SA) au format strongSwan. Les méthodes d’échange de clés de ces propositions s’appliquent lors du renouvellement de clés d’une Child SA.
+
+### post_quantum
+
+Utilise ML-KEM comme échange de clés supplémentaire pour l’IKE SA ([RFC 9370](https://datatracker.ietf.org/doc/html/rfc9370)).
+
+| Valeur      | Comportement |
+|-------------|----------|
+| `preferred` | Préfère l’échange de clés hybride et autorise l’échange de clés classique. |
+| `required`  | Exige l’échange de clés hybride. |
+
+Désactivé par défaut. Ce paramètre ne modifie pas les propositions ESP.
+
+### dpd_interval
+
+Intervalle d’inactivité avant de sonder le pair. `2m` par défaut.
+
+### ike_lifetime
+
+Durée de vie maximale d’une IKE SA. `4h` par défaut.
+
+### child_lifetime
+
+Durée de vie maximale d’une Child SA. `2h` par défaut.
+
+### address
+
+**Obligatoire**
+
+Liste de préfixes IP du réseau du tunnel.
+
+L’adresse du préfixe est utilisée par le serveur lui-même; les autres adresses du préfixe sont attribuées aux clients.
+
+### advertise_routes
+
+Liste de préfixes IP à annoncer aux clients, en plus du réseau du tunnel.
+
+Le trafic des clients vers d’autres destinations est rejeté.
+
+Toutes les adresses sont annoncées par défaut.
+
+### dns
+
+Adresses des serveurs DNS à envoyer aux clients.
+
+### split_dns_domains
+
+Liste de domaines DNS fractionnés à envoyer aux clients ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)).
+
+Les noms situés sous ces domaines sont résolus avec les serveurs DNS envoyés.
+
+Nécessite `dns`.
+
+### system
+
+Utilise une interface système.
+
+Nécessite des privilèges et ne doit pas entrer en conflit avec des interfaces système existantes.
+
+Le point de terminaison configure les adresses et le MTU de l’interface, mais n’installe ni
+routes ni paramètres DNS dans le système d’exploitation.
+
+Si cette option est désactivée, sing-box utilise la pile réseau interne.
+
+### name
+
+Nom d’interface personnalisé pour l’interface système.
+
+Un nom d’interface `ikev2` généré automatiquement est utilisé par défaut.
+
+### mtu
+
+MTU du tunnel.
+
+S’il est défini, il est utilisé même si un chemin de 1500 octets ne peut pas le transporter (par exemple sur des liaisons à trames jumbo).
+
+Par défaut, le plus grand MTU compatible avec un chemin de 1500 octets est utilisé.
+
+Dans les deux cas, lorsqu’un MTU de chemin plus petit est détecté pour un client, il n’est réduit que pour ce client.
+
+## Champs UDP NAT [#udp-nat-fields]
+
+Voir [Champs UDP NAT](/configuration/shared/udp-nat/) pour plus de détails.

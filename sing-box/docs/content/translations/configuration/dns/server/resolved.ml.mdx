@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### ഫീൽഡുകൾ
+
+#### service
+
+**ആവശ്യമാണ്**
+
+[Resolved സേവനം](/configuration/service/resolved/)-ന്റെ ടാഗ്.
+
+#### accept_default_resolvers
+
+പൊരുത്തപ്പെടുന്ന ഡൊമെയ്‌നുകൾക്ക് പുറമേ, ഫോൾബാക്ക് ക്വറികൾക്കായി സ്ഥിരസ്ഥിതി DNS റിസോൾവറുകൾ സ്വീകരിക്കണമോ എന്ന് സൂചിപ്പിക്കുന്നു.
+
+പ്രത്യേകമായി, `SetLinkDefaultRoute` അല്ലെങ്കിൽ `SetLinkDomains ~.` സജ്ജമാക്കിയ DNS സെർവറുകളാണ് സ്ഥിരസ്ഥിതി DNS റിസോൾവറുകൾ.
+
+പ്രവർത്തനക്ഷമമാക്കിയില്ലെങ്കിൽ, search അല്ലെങ്കിൽ match ഡൊമെയ്‌നുകളുമായി പൊരുത്തപ്പെടാത്ത അഭ്യർത്ഥനകൾക്ക് `NXDOMAIN` നൽകും.
+
+### ഉദാഹരണങ്ങൾ
+
+<Tabs items={["Split DNS മാത്രം", "ആഗോള DNS ആയി ഉപയോഗിക്കുക"]}>
+<Tab value="Split DNS മാത്രം">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="ആഗോള DNS ആയി ഉപയോഗിക്കുക">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

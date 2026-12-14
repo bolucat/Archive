@@ -1,0 +1,176 @@
+---
+title: לקוח MASQUE
+---
+
+<Callout type="info" title="החל מ-sing-box 1.15.0" />
+
+נקודת הקצה ‏`masque-client` היא לקוח פרוקסי ל-IP מעל HTTP (‏[RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## מבנה [#structure]
+
+```json
+{
+  "type": "masque-client",
+  "tag": "masque-client",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "",
+  "password": "",
+  "protocol": "connect-ip",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "http2_connect_mode": "extended",
+  "capsule_include_context_id": true,
+  "tls": {},
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+  "on_demand": false,
+
+  ... // שדות HTTP2 / שדות QUIC
+  ... // שדות UDP NAT
+  ... // שדות חיוג
+}
+```
+
+<Callout type="info">
+
+ניתן להשמיט את סימון מערך ה-JSON ‏[] כאשר התוכן כולל פריט אחד בלבד
+
+</Callout>
+
+## שדות [#fields]
+
+### server
+
+**חובה**
+
+כתובת השרת.
+
+### server_port
+
+**חובה**
+
+פורט השרת.
+
+### username
+
+שם משתמש לאימות Basic.
+
+### password
+
+סיסמה לאימות Basic.
+
+### protocol
+
+אסימון פרוטוקול הנשלח בכותרת `Upgrade` של HTTP/1.1 או בפסאודו-כותרת `:protocol` של Extended CONNECT ב-HTTP/2 ו-HTTP/3.
+
+ברירת המחדל היא `connect-ip`.
+
+### path
+
+הנתיב בתבנית ה-URI של משאב הפרוקסי ל-IP. הנתיב עשוי להכיל את המשתנים `target` ו-`ipproto`.
+
+כברירת מחדל נעשה שימוש ב-`/.well-known/masque/ip/{target}/{ipproto}/`.
+
+### headers
+
+כותרות נוספות של בקשת ה-HTTP.
+
+### version
+
+גרסת HTTP.
+
+ערכים זמינים: `1`, `2`, `3`.
+
+כברירת מחדל נעשה שימוש ב-`3`.
+
+כאשר הערך הוא `2`, [שדות QUIC](#quic-fields) מוחלפים ב[שדות HTTP2](#http2-fields).
+
+### disable_version_fallback
+
+השבתת נסיגה אוטומטית לגרסת HTTP נמוכה יותר.
+
+### http2_connect_mode
+
+בוחר את פורמט בקשת ה-CONNECT עבור HTTP/2, כולל נסיגה מ-HTTP/3.
+
+- `extended` (ברירת מחדל) משתמש ב-Extended CONNECT עם [protocol](#protocol) ו-[path](#path).
+- `plain` שולח בקשת CONNECT רגילה למארח ולפורט. הוא משמיט את `:protocol`, `:scheme` ו-`:path` ואינו מוסיף את כותרת `Capsule-Protocol`.
+  יש להשתמש ב-[headers](#headers) עבור כל כותרת הנדרשת על ידי השרת.
+
+### capsule_include_context_id
+
+הכללת Context ID 0 לפני כל מנת IP בקפסולות DATAGRAM. מופעל כברירת מחדל.
+
+יש להשבית אפשרות זו עבור שרתים השולחים ומקבלים מנות IP גולמיות בקפסולות DATAGRAM.
+דאטאגרמות HTTP/3 ילידיות תמיד כוללות את ה-Context ID.
+
+### tls
+
+תצורת TLS, ראו [TLS](/configuration/shared/tls/#outbound).
+
+נדרש עבור HTTP/3.
+
+### address
+
+כתובות מנהרה מקומיות סטטיות ברישום CIDR, לדוגמה `192.0.2.2/32` ו-`2001:db8::2/128`.
+
+אם ריק, הלקוח מבקש כתובות מהשרת.
+כאשר מוגדר, הלקוח משתמש בכתובות אלו בכל חיבור ומתעלם מהקצאות כתובות מהשרת.
+הלקוח מקבל מנות המיועדות לקידומות אלו בנוסף ל-[advertise_routes](#advertise_routes).
+
+### advertise_routes
+
+רשימת קידומות IP לפרסום לשרת.
+
+השרת ינתב תעבורה עבור קידומות אלו אל נקודת קצה זו, שם היא תטופל כתעבורה נכנסת.
+
+### system
+
+שימוש בממשק מערכת.
+
+דורש הרשאות מוגברות ואינו יכול להתנגש עם ממשקי מערכת קיימים.
+
+אם מושבת, sing-box משתמש במחסנית הרשת הפנימית.
+
+### name
+
+שם ממשק מותאם אישית עבור ממשק המערכת.
+
+כברירת מחדל נעשה שימוש בשם ממשק `masque` שנוצר אוטומטית.
+
+### mtu
+
+‏MTU של המנהרה.
+
+כברירת מחדל נעשה שימוש ב-`1280`.
+
+### on_demand
+
+אפשור ניתוק נקודת הקצה בעת הצורך.
+
+## שדות HTTP2 [#http2-fields]
+
+כאשר `version` הוא `2`.
+
+לפרטים ראו [שדות HTTP2](/configuration/shared/http2/).
+
+## שדות QUIC [#quic-fields]
+
+כאשר `version` הוא `3` (ברירת מחדל).
+
+לפרטים ראו [שדות QUIC](/configuration/shared/quic/).
+
+## שדות UDP NAT [#udp-nat-fields]
+
+לפרטים ראו [שדות UDP NAT](/configuration/shared/udp-nat/).
+
+## שדות חיוג [#dial-fields]
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).

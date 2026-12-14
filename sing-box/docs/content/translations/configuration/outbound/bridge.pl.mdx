@@ -1,0 +1,79 @@
+---
+title: Bridge
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+<Callout type="info">
+
+Wymaga uprawnień. Obsługiwane w systemach Linux, macOS, Windows, Android z rootem i iOS z jailbreakiem.
+
+W klientach graficznych: w macOS dostępne tylko w wersji samodzielnej i wymaga
+usługi pomocniczej (Helper Service); w Androidzie wymaga uprawnień root; w iOS wymaga jailbreaka.
+
+</Callout>
+
+`bridge` to odpowiednik połączenia wychodzącego `direct` w warstwie L3: przekazuje połączenia L3
+(TCP, UDP i ICMP) bezpośrednio przez interfejs sieciowy. Kieruj do niego ruch L3 z TUN
+lub innych punktów końcowych L3 za pomocą akcji `route` we
+[wstępnym dopasowaniu](/configuration/shared/pre-match/); połączenia L4 są odrzucane.
+
+Ruch do lokalnych adresów maszyny (pętla zwrotna lub adresy przypisane do jej
+interfejsów sieciowych) jest odrzucany.
+
+Zaleca się używanie [`preferred_by`](/configuration/route/rule/#preferred_by)
+jako warunku w regule `route`: dopasowuje ono tylko we
+[wstępnym dopasowaniu](/configuration/shared/pre-match/) i wyklucza adresy lokalne, których
+nie można routować.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### Pola [#fields]
+
+#### interface
+
+Nazwa interfejsu, przez który wychodzi przekazywany ruch.
+
+Domyślnie używany jest interfejs domyślny.
+
+#### bridge_name
+
+Własny prefiks nazwy interfejsu TUN mostu; domyślnie używane jest `bridge`.
+
+Nie działa na platformach Apple.
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+Obsługiwane tylko w systemie Linux.
+
+</Callout>
+
+Indeks tablicy iproute2 w Linuksie.
+
+Domyślnie używane jest `2200` + indeks instancji.
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+Obsługiwane tylko w systemie Linux.
+
+</Callout>
+
+Początkowy indeks reguł iproute2 w Linuksie.
+
+Domyślnie używane jest `100`.

@@ -1,0 +1,40 @@
+---
+title: Direct
+---
+
+Połączenie przychodzące `direct` to serwer tunelu.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // Pola nasłuchiwania
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### Pola nasłuchiwania [#listen-fields]
+
+Szczegóły w sekcji [Pola nasłuchiwania](/configuration/shared/listen/).
+
+### Pola [#fields]
+
+#### network
+
+Sieć nasłuchiwania, jedno z `tcp` `udp`.
+
+Oba, jeśli puste.
+
+#### override_address
+
+Nadpisuje adres docelowy połączenia.
+
+#### override_port
+
+Nadpisuje port docelowy połączenia.

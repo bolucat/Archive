@@ -1,0 +1,856 @@
+---
+title: TLS
+---
+
+<Callout type="info" title="التغييرات في sing-box 1.15.0">
+
+- ➕ [certificate_sha256](#certificate_sha256)
+- ➕ [client_certificate_sha256](#client_certificate_sha256)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.14.0">
+
+- ➕ [certificate_provider](#certificate_provider)
+- ➕ [handshake_timeout](#handshake_timeout)
+- ➕ [spoof](#spoof)
+- ➕ [spoof_method](#spoof_method)
+- ➕ [engine](#engine)
+- ⏳ [acme](#acme-fields)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.13.0">
+
+- ➕ [kernel_tx](#kernel_tx)
+- ➕ [kernel_rx](#kernel_rx)
+- ➕ [curve_preferences](#curve_preferences)
+- ➕ [certificate_public_key_sha256](#certificate_public_key_sha256)
+- ➕ [client_certificate](#client_certificate)
+- ➕ [client_certificate_path](#client_certificate_path)
+- ➕ [client_key](#client_key)
+- ➕ [client_key_path](#client_key_path)
+- ➕ [client_authentication](#client_authentication)
+- ➕ [client_certificate_public_key_sha256](#client_certificate_public_key_sha256)
+- ➕ [ech.query_server_name](#query_server_name)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.12.0">
+
+- ➕ [fragment](#fragment)
+- ➕ [fragment_fallback_delay](#fragment_fallback_delay)
+- ➕ [record_fragment](#record_fragment)
+- ⏳ [ech.pq_signature_schemes_enabled](#pq_signature_schemes_enabled)
+- ⏳ [ech.dynamic_record_sizing_disabled](#dynamic_record_sizing_disabled)
+
+</Callout>
+
+<Callout type="info" title="التغييرات في sing-box 1.10.0">
+
+- ⚠️ [utls](#utls)
+
+</Callout>
+
+### الوارد [#inbound]
+
+```json
+{
+  "enabled": true,
+  "server_name": "",
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": [],
+  "certificate_path": "",
+  "client_authentication": "",
+  "client_certificate": [],
+  "client_certificate_path": [],
+  "client_certificate_sha256": [],
+  "client_certificate_public_key_sha256": [],
+  "key": [],
+  "key_path": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "certificate_provider": "",
+
+  // مهمل
+
+  "acme": {
+    "domain": [],
+    "data_directory": "",
+    "default_server_name": "",
+    "email": "",
+    "provider": "",
+    "disable_http_challenge": false,
+    "disable_tls_alpn_challenge": false,
+    "alternative_http_port": 0,
+    "alternative_tls_port": 0,
+    "external_account": {
+      "key_id": "",
+      "mac_key": ""
+    },
+    "dns01_challenge": {}
+  },
+  "ech": {
+    "enabled": false,
+    "key": [],
+    "key_path": "",
+
+    // مهمل
+    
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "reality": {
+    "enabled": false,
+    "handshake": {
+      "server": "google.com",
+      "server_port": 443,
+
+      ... // حقول الاتصال
+    },
+    "private_key": "UuMBgl7MXTPx9inmQp2UC7Jcnwc6XYbwDNebonM-FCc",
+    "short_id": [
+      "0123456789abcdef"
+    ],
+    "max_time_difference": "1m"
+  }
+}
+```
+
+### الصادر [#outbound]
+
+```json
+{
+  "enabled": true,
+  "engine": "",
+  "disable_sni": false,
+  "server_name": "",
+  "insecure": false,
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": "",
+  "certificate_path": "",
+  "certificate_sha256": [],
+  "certificate_public_key_sha256": [],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "fragment": false,
+  "fragment_fallback_delay": "",
+  "record_fragment": false,
+  "spoof": "",
+  "spoof_method": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "ech": {
+    "enabled": false,
+    "config": [],
+    "config_path": "",
+    "query_server_name": "",
+
+    // مهمل
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "utls": {
+    "enabled": false,
+    "fingerprint": ""
+  },
+  "reality": {
+    "enabled": false,
+    "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
+    "short_id": "0123456789abcdef"
+  }
+}
+```
+
+قيم إصدار TLS:
+
+* `1.0`
+* `1.1`
+* `1.2`
+* `1.3`
+
+قيم مجموعات التشفير:
+
+* `TLS_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_AES_128_GCM_SHA256`
+* `TLS_AES_256_GCM_SHA384`
+* `TLS_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`
+
+<Callout type="info">
+
+يمكنك حذف وسم مصفوفة JSON ‏[] عندما يحتوي المحتوى على عنصر واحد فقط
+
+</Callout>
+
+### الحقول [#fields]
+
+#### enabled
+
+تفعيل TLS.
+
+#### engine
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+**عميل فقط**
+
+محرك TLS المراد استخدامه.
+
+القيم:
+
+* `go` (افتراضي)
+* `apple`
+* `windows`
+
+الحقول المدعومة:
+
+* `server_name`
+* `insecure`
+* `alpn`
+* `min_version`
+* `max_version`
+* `certificate` / `certificate_path`
+* `certificate_sha256`
+* `certificate_public_key_sha256`
+* `handshake_timeout`
+
+الحقول غير المدعومة:
+
+* `disable_sni`
+* `cipher_suites`
+* `curve_preferences`
+* `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
+* `fragment` / `record_fragment`
+* `kernel_tx` / `kernel_rx`
+* `ech`
+* `utls`
+* `reality`
+
+<Callout type="info">
+
+يستخدم `windows` واجهة Schannel عبر SSPI. متاح فقط على Windows الإصدار 17763 أو الأحدث (Windows 10 الإصدار 1809 أو Windows Server 2019 أو أحدث).
+
+</Callout>
+
+<Callout type="info">
+
+يتم التفاوض على TLS 1.3 فقط على Windows 11 أو Windows Server 2022 والأحدث.
+
+</Callout>
+
+نطاق الإصدارات الافتراضي هو من TLS 1.2 إلى TLS 1.3، بما يطابق محرك `go`.
+
+#### disable_sni
+
+**عميل فقط**
+
+عدم إرسال اسم الخادم في ClientHello.
+
+#### server_name
+
+يُستخدم للتحقق من اسم المضيف في الشهادات المُرجَعة ما لم يتم تفعيل `insecure`.
+
+كما يُضمَّن في مصافحة العميل لدعم الاستضافة الافتراضية ما لم يكن عنوان IP.
+
+#### insecure
+
+**عميل فقط**
+
+يقبل أي شهادة خادم.
+
+#### alpn
+
+قائمة بروتوكولات طبقة التطبيق المدعومة، مرتّبة حسب الأفضلية.
+
+إذا كان كلا الطرفين يدعمان ALPN، فسيكون البروتوكول المحدَّد واحدًا من هذه القائمة، وسيفشل الاتصال إذا لم يوجد
+بروتوكول مدعوم بشكل متبادل.
+
+راجع [Application-Layer Protocol Negotiation](https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation).
+
+#### min_version
+
+الحد الأدنى المقبول لإصدار TLS.
+
+يُستخدم TLS 1.2 افتراضيًا.
+
+#### max_version
+
+الحد الأقصى المقبول لإصدار TLS.
+
+افتراضيًا، الحد الأقصى للإصدار هو حاليًا TLS 1.3.
+
+#### cipher_suites
+
+قائمة مجموعات التشفير المفعَّلة لإصدارات TLS 1.0–1.2. يتم تجاهل ترتيب القائمة.
+يُرجى ملاحظة أن مجموعات تشفير TLS 1.3 غير قابلة للتهيئة.
+
+إذا كانت فارغة، تُستخدم قائمة افتراضية آمنة. قد تتغير مجموعات التشفير الافتراضية بمرور الوقت.
+
+#### curve_preferences
+
+مجموعة آليات تبادل المفاتيح المدعومة. يتم تجاهل ترتيب القائمة، وتُختار آليات تبادل المفاتيح
+من هذه القائمة وفق ترتيب تفضيل داخلي في Golang.
+
+القيم المتاحة، وهي أيضًا القائمة الافتراضية:
+
+* `P256`
+* `P384`
+* `P521`
+* `X25519`
+* `X25519MLKEM768`
+
+#### certificate
+
+مصفوفة أسطر سلسلة شهادات الخادم بتنسيق PEM.
+
+#### certificate_path
+
+<Callout type="info">
+
+تُعاد القراءة تلقائيًا عند تعديل الملف.
+
+</Callout>
+
+مسار سلسلة شهادات الخادم بتنسيق PEM.
+
+#### certificate_sha256
+
+<Callout type="info" title="منذ sing-box 1.15.0" />
+
+**عميل فقط**
+
+قائمة بصمات SHA-256 لشهادات الخادم بتنسيق base64.
+
+تُحسب البصمة على كامل الشهادة المرمَّزة بتنسيق DER. استخدم `certificate_public_key_sha256` لتثبيت المفتاح العام فقط.
+
+لتوليد بصمة SHA-256 لشهادة، استخدم الأوامر التالية:
+
+```bash
+# لملف شهادة
+openssl x509 -in certificate.pem -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# لشهادة من خادم بعيد
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### certificate_public_key_sha256
+
+**عميل فقط**
+
+قائمة بصمات SHA-256 للمفاتيح العامة لشهادات الخادم بتنسيق base64.
+
+لتوليد بصمة SHA-256 للمفتاح العام لشهادة، استخدم الأوامر التالية:
+
+```bash
+# لملف شهادة
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# لشهادة من خادم بعيد
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### client_certificate
+
+**عميل فقط**
+
+مصفوفة أسطر سلسلة شهادات العميل بتنسيق PEM.
+
+#### client_certificate_path
+
+**عميل فقط**
+
+مسار سلسلة شهادات العميل بتنسيق PEM.
+
+#### client_key
+
+**عميل فقط**
+
+مصفوفة أسطر المفتاح الخاص للعميل بتنسيق PEM.
+
+#### client_key_path
+
+**عميل فقط**
+
+مسار المفتاح الخاص للعميل بتنسيق PEM.
+
+#### key
+
+**خادم فقط**
+
+مصفوفة أسطر المفتاح الخاص للخادم بتنسيق PEM.
+
+#### key_path
+
+**خادم فقط**
+
+<Callout type="info">
+
+تُعاد القراءة تلقائيًا عند تعديل الملف.
+
+</Callout>
+
+مسار المفتاح الخاص للخادم بتنسيق PEM.
+
+#### client_authentication
+
+**خادم فقط**
+
+نوع مصادقة العميل المراد استخدامه.
+
+القيم المتاحة:
+
+* `no` (افتراضي)
+* `request`
+* `require-any`
+* `verify-if-given`
+* `require-and-verify`
+
+يلزم تعيين واحد من `client_certificate` أو `client_certificate_path` أو `client_certificate_sha256` أو `client_certificate_public_key_sha256`
+إذا كان هذا الخيار مضبوطًا على `verify-if-given` أو `require-and-verify`.
+
+#### client_certificate
+
+**خادم فقط**
+
+مصفوفة أسطر سلسلة شهادات العميل بتنسيق PEM.
+
+#### client_certificate_path
+
+**خادم فقط**
+
+<Callout type="info">
+
+تُعاد القراءة تلقائيًا عند تعديل الملف.
+
+</Callout>
+
+قائمة مسارات سلسلة شهادات العميل بتنسيق PEM.
+
+#### client_certificate_sha256
+
+<Callout type="info" title="منذ sing-box 1.15.0" />
+
+**خادم فقط**
+
+قائمة بصمات SHA-256 لشهادات العميل بتنسيق base64.
+
+تُحسب البصمة على كامل الشهادة المرمَّزة بتنسيق DER، راجع [certificate_sha256](#certificate_sha256).
+
+#### client_certificate_public_key_sha256
+
+**خادم فقط**
+
+قائمة بصمات SHA-256 للمفاتيح العامة لشهادات العميل بتنسيق base64.
+
+لتوليد بصمة SHA-256 للمفتاح العام لشهادة، استخدم الأوامر التالية:
+
+```bash
+# لملف شهادة
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# لشهادة من خادم بعيد
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### kernel_tx
+
+<Callout type="info">
+
+مدعوم فقط على Linux 5.1+؛ يُفضَّل استخدام نواة أحدث إن أمكن.
+
+</Callout>
+
+<Callout type="info">
+
+يدعم TLS 1.3 فقط.
+
+</Callout>
+
+<Callout type="warn">
+
+قد يحسّن kTLS TX الأداء فقط عندما تكون `splice(2)` متاحة (يجب أن يكون كلا الطرفين TCP أو TLS دون بروتوكولات إضافية بعد المصافحة)؛ وإلا فسيؤدي حتمًا إلى تراجع الأداء.
+
+</Callout>
+
+تفعيل دعم إرسال TLS في النواة (kernel TLS TX).
+
+#### kernel_rx
+
+<Callout type="info">
+
+مدعوم فقط على Linux 5.1+؛ يُفضَّل استخدام نواة أحدث إن أمكن.
+
+</Callout>
+
+<Callout type="info">
+
+يدعم TLS 1.3 فقط.
+
+</Callout>
+
+<Callout type="error">
+
+سيؤدي kTLS RX حتمًا إلى تراجع الأداء حتى عند استخدام `splice(2)`، لذا لا يُوصى بتفعيله.
+
+</Callout>
+
+تفعيل دعم استقبال TLS في النواة (kernel TLS RX).
+
+#### handshake_timeout
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+مهلة مصافحة TLS، بتنسيق Duration في golang.
+
+تُستخدم `15s` افتراضيًا.
+
+#### certificate_provider
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+**خادم فقط**
+
+سلسلة نصية أو كائن.
+
+عندما تكون سلسلة نصية، تمثّل وسم [موفّر شهادات](/configuration/shared/certificate-provider/) مشترك.
+
+عندما تكون كائنًا، تمثّل موفّر شهادات مضمَّنًا. راجع [موفّر شهادات](/configuration/shared/certificate-provider/) للاطلاع على الأنواع والحقول المتاحة.
+
+## دعم TLS المخصص [#custom-tls-support]
+
+<Callout type="info" title="دعم QUIC">
+
+يدعم QUIC ميزة ECH فقط.
+
+</Callout>
+
+#### utls
+
+**عميل فقط**
+
+<Callout type="error" title="غير موصى به">
+
+اكتشف الباحثون ثغرات متكررة في البصمة الرقمية (fingerprinting) في مكتبة uTLS.
+
+‏uTLS هي مكتبة Go تحاول محاكاة بصمات TLS للمتصفحات عبر نسخ
+بنية ClientHello. إلا أن المتصفحات تستخدم مكدسات TLS مختلفة تمامًا
+(يستخدم Chrome مكتبة BoringSSL ويستخدم Firefox مكتبة NSS) ذات سلوكيات تنفيذ مميزة
+لا يمكن تقليدها بمجرد نسخ تنسيق المصافحة، مما يجعل اكتشافها ممكنًا.
+علاوة على ذلك، تفتقر المكتبة إلى الصيانة النشطة وتعاني من ضعف جودة الشيفرة،
+مما يجعلها غير مناسبة لتجاوز الرقابة.
+
+لمقاومة بصمة TLS، استخدم [NaiveProxy](/configuration/inbound/naive/) بدلًا من ذلك.
+
+</Callout>
+
+‏uTLS هي تفريعة من "crypto/tls" توفر مقاومة ضد استخلاص بصمة ClientHello.
+
+قيم البصمات المتاحة:
+
+<Callout type="warn" title="أُزيل منذ sing-box 1.10.0">
+
+أُزيلت بعض بصمات chrome القديمة وستعود تلقائيًا إلى chrome:
+
+- ❌ chrome_psk
+- ❌ chrome_psk_shuffle
+- ❌ chrome_padding_psk_shuffle
+- ❌ chrome_pq
+- ❌ chrome_pq_psk
+
+</Callout>
+
+* chrome
+* firefox
+* edge
+* safari
+* 360
+* qq
+* ios
+* android
+* random
+* randomized
+
+تُستخدم بصمة Chrome إذا كان فارغًا.
+
+### حقول ECH [#ech-fields]
+
+‏ECH (تشفير Client Hello — Encrypted Client Hello) هي إضافة لبروتوكول TLS تتيح للعميل تشفير الجزء الأول من رسالة ClientHello
+الخاصة به.
+
+يمكن توليد مفتاح وإعدادات ECH باستخدام `sing-box generate ech-keypair`.
+
+#### pq_signature_schemes_enabled
+
+<Callout type="error" title="مُهمَل في sing-box 1.12.0">
+
+أُهمِل `pq_signature_schemes_enabled` في sing-box 1.12.0 وأُزيل في sing-box 1.13.0.
+
+</Callout>
+
+تفعيل دعم مخططات توقيع شهادات الأقران المقاومة للحوسبة الكمية (post-quantum).
+
+#### dynamic_record_sizing_disabled
+
+<Callout type="error" title="مُهمَل في sing-box 1.12.0">
+
+أُهمِل `dynamic_record_sizing_disabled` في sing-box 1.12.0 وأُزيل في sing-box 1.13.0.
+
+</Callout>
+
+يعطّل التحجيم التكيّفي لسجلات TLS.
+
+عند القيمة true، يُستخدم دائمًا أكبر حجم ممكن لسجل TLS.  
+عند القيمة false، قد يُعدَّل حجم سجلات TLS في محاولة لتحسين زمن الاستجابة.
+
+#### key
+
+**خادم فقط**
+
+مصفوفة أسطر مفتاح ECH بتنسيق PEM.
+
+#### key_path
+
+**خادم فقط**
+
+<Callout type="info">
+
+تُعاد القراءة تلقائيًا عند تعديل الملف.
+
+</Callout>
+
+مسار مفتاح ECH بتنسيق PEM.
+
+#### config
+
+**عميل فقط**
+
+مصفوفة أسطر إعدادات ECH بتنسيق PEM.
+
+إذا كان فارغًا، ستُجرى محاولة التحميل من DNS.
+
+#### config_path
+
+**عميل فقط**
+
+مسار إعدادات ECH بتنسيق PEM.
+
+إذا كان فارغًا، ستُجرى محاولة التحميل من DNS.
+
+#### query_server_name
+
+**عميل فقط**
+
+يستبدل اسم النطاق المستخدم لاستعلامات سجل HTTPS الخاصة بـ ECH.
+
+إذا كان فارغًا، يُستخدم `server_name` للاستعلامات.
+
+#### fragment
+
+**عميل فقط**
+
+تجزئة مصافحات TLS لتجاوز جدران الحماية.
+
+صُمِّمت هذه الميزة لتجاوز جدران الحماية البسيطة المعتمدة على **مطابقة الحزم النصية الواضحة**،
+ويجب عدم استخدامها لتجاوز الرقابة الحقيقية.
+
+نظرًا لانخفاض الأداء، يُرجى تجربة `record_fragment` أولًا، وتطبيقه فقط على أسماء الخوادم المعروف أنها محجوبة.
+
+على Linux ومنصات Apple وWindows (يتطلب صلاحيات المسؤول)،
+يمكن اكتشاف وقت الانتظار تلقائيًا. وخلاف ذلك، يعود النظام إلى
+الانتظار لمدة ثابتة يحددها `fragment_fallback_delay`.
+
+بالإضافة إلى ذلك، إذا كان وقت الانتظار الفعلي أقل من 20ms، فسيعود أيضًا إلى الانتظار لمدة ثابتة،
+لأن الوجهة تُعدّ محلية أو خلف وكيل شفاف.
+
+#### fragment_fallback_delay
+
+**عميل فقط**
+
+القيمة الاحتياطية المستخدمة عندما لا تتمكن تجزئة TLS من تحديد وقت الانتظار تلقائيًا.
+
+تُستخدم `500ms` افتراضيًا.
+
+#### record_fragment
+
+**عميل فقط**
+
+تجزئة مصافحة TLS إلى عدة سجلات TLS لتجاوز جدران الحماية.
+
+#### spoof
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+**عميل فقط**
+
+<Callout type="info">
+
+مدعوم فقط على Linux وmacOS وWindows، ويتطلب صلاحيات مرتفعة.
+
+</Callout>
+
+حقن حزمة TLS ClientHello مزوّرة تحمل SNI مدرجًا في القائمة البيضاء قبل الحزمة الحقيقية،
+لخداع الأجهزة الوسيطة التي تصفّي SNI وتسمح بأسماء مضيفين محددة.
+
+يتطلب `CAP_NET_RAW` و`CAP_NET_ADMIN` على Linux، وصلاحيات root على macOS،
+وصلاحيات Administrator على Windows. نظام Windows على ARM64 غير مدعوم.
+
+#### spoof_method
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+**عميل فقط**
+
+كيفية رفض المقطع المزوّر من قِبل الخادم الحقيقي.
+
+| القيمة                     | السلوك                                                                                                         |
+|----------------------------|----------------------------------------------------------------------------------------------------------------|
+| `wrong-sequence` (افتراضي) | يُوضع رقم تسلسل TCP للمقطع المزوّر قبل نافذة الاستقبال لدى الخادم.                                              |
+| `wrong-checksum`           | يكون المجموع الاختباري (checksum) لبروتوكول TCP في المقطع المزوّر غير صالح عمدًا.                              |
+| `wrong-ack`                | يُوضع رقم إقرار TCP للمقطع المزوّر قبل نافذة الإرسال لدى الخادم.                                               |
+| `wrong-md5`                | يحمل المقطع المزوّر خيار توقيع TCP-MD5.                                                                        |
+| `wrong-timestamp`          | يحمل المقطع المزوّر طابعًا زمنيًا قديمًا لـ TCP. على Linux/Windows فقط؛ غير مدعوم على macOS.                   |
+
+### حقول ACME [#acme-fields]
+
+<Callout type="error" title="مُهمَل في sing-box 1.14.0">
+
+خيارات ACME المضمَّنة مُهمَلة في sing-box 1.14.0 وستُزال في sing-box 1.16.0؛ راجع [الترحيل](/migration/#migrate-inline-acme-to-certificate-provider).
+
+</Callout>
+
+#### domain
+
+قائمة النطاقات.
+
+سيُعطَّل ACME إذا كانت فارغة.
+
+#### data_directory
+
+الدليل لتخزين بيانات ACME.
+
+يُستخدم `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic` إذا كان فارغًا.
+
+#### default_server_name
+
+اسم الخادم المستخدم عند اختيار شهادة إذا كان حقل ServerName في ClientHello فارغًا.
+
+#### email
+
+عنوان البريد الإلكتروني المستخدم عند إنشاء حساب خادم ACME أو تحديد حساب قائم.
+
+#### provider
+
+موفّر ACME CA المراد استخدامه.
+
+| القيمة                    | الموفّر       |
+|-------------------------|---------------|
+| `letsencrypt (افتراضي)`   | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`             | مخصص          |
+
+#### disable_http_challenge
+
+تعطيل جميع تحديات HTTP.
+
+#### disable_tls_alpn_challenge
+
+تعطيل جميع تحديات TLS-ALPN.
+
+#### alternative_http_port
+
+المنفذ البديل المستخدم لتحدي ACME HTTP؛ إذا لم يكن فارغًا، فسيُستخدم هذا المنفذ بدلًا من 80 لتشغيل
+مستمع لتحدي HTTP.
+
+#### alternative_tls_port
+
+المنفذ البديل المستخدم لتحدي ACME TLS-ALPN؛ يجب على النظام إعادة توجيه المنفذ 443 إلى هذا المنفذ لنجاح التحدي.
+
+#### external_account
+
+يحتوي EAB (ربط الحساب الخارجي — External Account Binding) على المعلومات اللازمة لربط أو تعيين حساب ACME بحساب آخر معروف
+لدى CA.
+
+تُستخدم عمليات ربط الحسابات الخارجية لربط حساب ACME بحساب قائم في نظام غير ACME، مثل
+قاعدة بيانات عملاء CA.
+
+لتمكين ربط حساب ACME، يحتاج CA المشغِّل لخادم ACME إلى تزويد عميل ACME بمفتاح MAC و
+معرّف مفتاح، باستخدام آلية خارج ACME. §7.3.4
+
+#### external_account.key_id
+
+معرّف المفتاح.
+
+#### external_account.mac_key
+
+مفتاح MAC.
+
+#### dns01_challenge
+
+حقل تحدي ACME DNS01. في حال تهيئته، ستُعطَّل طرق التحدي الأخرى.
+
+راجع [حقول تحدي DNS01](/configuration/shared/dns01_challenge/) للتفاصيل.
+
+### حقول Reality [#reality-fields]
+
+#### handshake
+
+**خادم فقط**
+
+**مطلوب**
+
+عنوان خادم المصافحة و[حقول الاتصال](/configuration/shared/dial/).
+
+#### private_key
+
+**خادم فقط**
+
+**مطلوب**
+
+المفتاح الخاص، يُولَّد عبر `sing-box generate reality-keypair`.
+
+#### public_key
+
+**عميل فقط**
+
+**مطلوب**
+
+المفتاح العام، يُولَّد عبر `sing-box generate reality-keypair`.
+
+#### short_id
+
+**مطلوب**
+
+سلسلة ست عشرية تتكون من صفر إلى ثمانية أرقام.
+
+#### max_time_difference
+
+**خادم فقط**
+
+الحد الأقصى لفارق الوقت بين الخادم والعميل.
+
+يُعطَّل الفحص إذا كان فارغًا.

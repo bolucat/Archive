@@ -1,0 +1,52 @@
+---
+title: Direct
+---
+
+<Callout type="info" title="sing-box 1.11.0-ലെ മാറ്റങ്ങൾ">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+`direct` ഔട്ട്‌ബൗണ്ട് അഭ്യർത്ഥനകൾ നേരിട്ട് അയയ്ക്കുന്നു.
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // ഡയൽ ഫീൽഡുകൾ
+}
+```
+
+### ഫീൽഡുകൾ [#fields]
+
+#### override_address
+
+<Callout type="error" title="sing-box 1.11.0-ൽ ഒഴിവാക്കി">
+
+ലക്ഷ്യസ്ഥാന ഓവർറൈഡ് ഫീൽഡുകൾ sing-box 1.11.0-ൽ ഒഴിവാക്കപ്പെട്ടു, sing-box 1.13.0-ൽ നീക്കം ചെയ്യപ്പെടും, [മൈഗ്രേഷൻ](/migration/#migrate-destination-override-fields-to-route-options) കാണുക.
+
+</Callout>
+
+കണക്ഷൻ ലക്ഷ്യസ്ഥാന വിലാസം ഓവർറൈഡ് ചെയ്യുക.
+
+#### override_port
+
+<Callout type="error" title="sing-box 1.11.0-ൽ ഒഴിവാക്കി">
+
+ലക്ഷ്യസ്ഥാന ഓവർറൈഡ് ഫീൽഡുകൾ sing-box 1.11.0-ൽ ഒഴിവാക്കപ്പെട്ടു, sing-box 1.13.0-ൽ നീക്കം ചെയ്യപ്പെടും, [മൈഗ്രേഷൻ](/migration/#migrate-destination-override-fields-to-route-options) കാണുക.
+
+</Callout>
+
+കണക്ഷൻ ലക്ഷ്യസ്ഥാന പോർട്ട് ഓവർറൈഡ് ചെയ്യുക.
+
+### ഡയൽ ഫീൽഡുകൾ [#dial-fields]
+
+വിശദാംശങ്ങൾക്ക് [ഡയൽ ഫീൽഡുകൾ](/configuration/shared/dial/) കാണുക.

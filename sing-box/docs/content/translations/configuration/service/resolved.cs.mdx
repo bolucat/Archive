@@ -1,0 +1,40 @@
+---
+title: Resolved
+---
+
+Služba Resolved je emulovaná DBUS služba systemd-resolved pro příjem nastavení DNS z jiných programů
+(např. NetworkManager) a poskytování překladu DNS.
+
+Viz také: [DNS server Resolved](/configuration/dns/server/resolved/)
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "resolved",
+  
+  ... // Pole naslouchání
+}
+```
+
+### Pole naslouchání [#listen-fields]
+
+Podrobnosti viz [Pole naslouchání](/configuration/shared/listen/).
+
+### Pole [#fields]
+
+#### listen
+
+**Povinné**
+
+Adresa naslouchání.
+
+Ve výchozím nastavení se použije `127.0.0.53`.
+
+#### listen_port
+
+**Povinné**
+
+Port naslouchání.
+
+Ve výchozím nastavení se použije `53`.

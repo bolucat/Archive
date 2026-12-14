@@ -1,0 +1,43 @@
+---
+title: Medan HTTP2
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "idle_timeout": "",
+  "keep_alive_period": "",
+  "stream_receive_window": "",
+  "connection_receive_window": "",
+  "max_concurrent_streams": 0
+}
+```
+
+### Medan [#fields]
+
+#### idle_timeout
+
+Tamat masa sambungan melahu, dalam format Duration Go.
+
+#### keep_alive_period
+
+Tempoh keep-alive, dalam format Duration Go.
+
+#### stream_receive_window
+
+Saiz tetingkap terima kawalan aliran peringkat strim HTTP2.
+
+Menerima format saiz memori, contohnya `"64 MB"`.
+
+#### connection_receive_window
+
+Saiz tetingkap terima kawalan aliran peringkat sambungan HTTP2.
+
+Menerima format saiz memori, contohnya `"64 MB"`.
+
+#### max_concurrent_streams
+
+Bilangan maksimum strim serentak bagi setiap sambungan.

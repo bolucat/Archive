@@ -1,0 +1,124 @@
+---
+title: Campos del desafío DNS01
+---
+
+<Callout type="info" title="Cambios en sing-box 1.14.0">
+
+- ➕ [ttl](#ttl)
+- ➕ [propagation_delay](#propagation_delay)
+- ➕ [propagation_timeout](#propagation_timeout)
+- ➕ [resolvers](#resolvers)
+- ➕ [override_domain](#override_domain)
+
+</Callout>
+
+<Callout type="info" title="Cambios en sing-box 1.13.0">
+
+- ➕ [alidns.security_token](#security_token)
+- ➕ [cloudflare.zone_token](#zone_token)
+- ➕ [acmedns](#acme-dns)
+
+</Callout>
+
+### Estructura
+
+```json
+{
+  "ttl": "",
+  "propagation_delay": "",
+  "propagation_timeout": "",
+  "resolvers": [],
+  "override_domain": "",
+  "provider": "",
+
+  ... // Campos del proveedor
+}
+```
+
+### Campos
+
+#### ttl
+
+<Callout type="info" title="Desde sing-box 1.14.0" />
+
+El TTL del registro TXT temporal que se usa para el desafío DNS.
+
+#### propagation_delay
+
+<Callout type="info" title="Desde sing-box 1.14.0" />
+
+Cuánto tiempo esperar tras crear el registro del desafío antes de empezar a comprobar la propagación.
+
+#### propagation_timeout
+
+<Callout type="info" title="Desde sing-box 1.14.0" />
+
+El tiempo máximo de espera para que se propague el registro del desafío.
+
+Establécelo en `-1` para deshabilitar las comprobaciones de propagación.
+
+#### resolvers
+
+<Callout type="info" title="Desde sing-box 1.14.0" />
+
+Resolutores DNS preferidos para las comprobaciones de propagación de DNS.
+
+#### override_domain
+
+<Callout type="info" title="Desde sing-box 1.14.0" />
+
+Anula el nombre de dominio que se usa para el registro del desafío DNS.
+
+Es útil cuando `_acme-challenge` está delegado a otra zona.
+
+#### provider
+
+El proveedor de DNS. Consulta más abajo los campos específicos de cada proveedor.
+
+### Campos del proveedor
+
+#### Alibaba Cloud DNS
+
+```json
+{
+  "provider": "alidns",
+  "access_key_id": "",
+  "access_key_secret": "",
+  "region_id": "",
+  "security_token": ""
+}
+```
+
+##### security_token
+
+El token de seguridad para las credenciales temporales de STS.
+
+#### Cloudflare
+
+```json
+{
+  "provider": "cloudflare",
+  "api_token": "",
+  "zone_token": ""
+}
+```
+
+##### zone_token
+
+Token de API opcional con el permiso `Zone:Read`.
+
+Si se indica, permite limitar el alcance de `api_token` a una sola zona.
+
+#### ACME-DNS
+
+```json
+{
+  "provider": "acmedns",
+  "username": "",
+  "password": "",
+  "subdomain": "",
+  "server_url": ""
+}
+```
+
+Consulta [ACME-DNS](https://github.com/joohoi/acme-dns) para más detalles.

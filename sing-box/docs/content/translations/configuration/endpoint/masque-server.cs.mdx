@@ -1,0 +1,133 @@
+---
+title: Server MASQUE
+---
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Koncový bod `masque-server` je server pro proxování IP přes HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## Struktura [#structure]
+
+```json
+{
+  "type": "masque-server",
+  "tag": "masque-server",
+
+  ... // Pole naslouchání
+
+  "version": [],
+  "users": [
+    {
+      "username": "",
+      "password": "",
+      "address": []
+    }
+  ],
+  "tls": {},
+  "path": "",
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+
+  ... // Pole HTTP2 / Pole QUIC
+  ... // Pole UDP NAT
+}
+```
+
+<Callout type="info">
+
+Závorky pole JSON `[]` lze vynechat, pokud obsah tvoří pouze jedna položka
+
+</Callout>
+
+## Pole naslouchání [#listen-fields]
+
+Podrobnosti viz [Pole naslouchání](/configuration/shared/listen/). Pole `udp_timeout` je součástí [Polí UDP NAT](#udp-nat-fields) níže.
+
+## Pole [#fields]
+
+### version
+
+Seznam obsluhovaných verzí HTTP.
+
+Dostupné hodnoty: `1`, `2`, `3`.
+
+Ve výchozím stavu se používají všechny verze.
+
+Pro `3` je vyžadováno TLS.
+
+### users
+
+HTTP uživatelé ověřovaní pomocí hlavičky `Authorization`.
+
+Pokud je prázdné, není vyžadováno žádné ověřování.
+
+### users.address
+
+Seznam IP prefixů v rámci [address](#address) vyhrazených pro uživatele.
+
+### tls
+
+Konfigurace TLS, viz [TLS](/configuration/shared/tls/#inbound).
+
+Proxování IP musí probíhat přes TLS nebo QUIC. Ponechte zakázáno pouze tehdy, pokud je server umístěn za HTTP prostředníkem, který ukončuje TLS.
+
+### path
+
+Cesta šablony URI prostředku pro proxování IP, může obsahovat proměnné `target` a `ipproto`.
+
+Ve výchozím stavu se používá `/.well-known/masque/ip/{target}/{ipproto}/`.
+
+### address
+
+**Povinné**
+
+Seznam IP prefixů tunelové sítě, nejvýše jeden pro každou verzi IP.
+
+Adresu z prefixu používá samotný server, ostatní adresy v prefixu jsou přidělovány klientům.
+
+### advertise_routes
+
+Seznam IP prefixů oznamovaných klientům navíc k tunelové síti.
+
+Provoz od klientů k jiným cílům je odmítnut.
+
+Ve výchozím stavu jsou oznamovány všechny adresy.
+
+### system
+
+Použije systémové rozhraní.
+
+Vyžaduje oprávnění a nesmí kolidovat s existujícími systémovými rozhraními.
+
+Pokud je zakázáno, sing-box používá interní síťový zásobník.
+
+### name
+
+Vlastní název rozhraní pro systémové rozhraní.
+
+Ve výchozím stavu se používá automaticky vygenerovaný název rozhraní `masque`.
+
+### mtu
+
+MTU tunelu.
+
+Ve výchozím stavu se používá `1280`.
+
+## Pole HTTP2 [#http2-fields]
+
+Když `version` obsahuje `2`.
+
+Podrobnosti viz [Pole HTTP2](/configuration/shared/http2/).
+
+## Pole QUIC [#quic-fields]
+
+Když `version` obsahuje `3` (výchozí), [Pole HTTP2](#http2-fields) jsou nahrazena Poli QUIC.
+
+Podrobnosti viz [Pole QUIC](/configuration/shared/quic/).
+
+## Pole UDP NAT [#udp-nat-fields]
+
+Podrobnosti viz [Pole UDP NAT](/configuration/shared/udp-nat/).

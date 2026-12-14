@@ -1,0 +1,63 @@
+---
+title: Uvod
+---
+
+sing-box koristi JSON za konfiguracijske datoteke.
+
+### Struktura [#structure]
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {},
+  "dns": {},
+  "ntp": {},
+  "certificate": {},
+  "certificate_providers": [],
+  "http_clients": [],
+  "network_namespaces": [],
+  "endpoints": [],
+  "inbounds": [],
+  "outbounds": [],
+  "route": {},
+  "services": [],
+  "experimental": {}
+}
+```
+
+### Polja [#fields]
+
+| Ključ | Format |
+|---|---|
+| `$schema` | [JSON Schema](/configuration/schema/) |
+| `log` | [Zapisnik](/configuration/log/) |
+| `dns` | [DNS](/configuration/dns/) |
+| `ntp` | [NTP](/configuration/ntp/) |
+| `certificate` | [Certifikat](/configuration/certificate/) |
+| `certificate_providers` | [Pružatelj certifikata](/configuration/shared/certificate-provider/) |
+| `http_clients` | [HTTP klijent](/configuration/shared/http-client/) |
+| `network_namespaces` | [Mrežni prostor imena](/configuration/network-namespace/) |
+| `endpoints` | [Krajnja točka](/configuration/endpoint/) |
+| `inbounds` | [Dolazno](/configuration/inbound/) |
+| `outbounds` | [Odlazno](/configuration/outbound/) |
+| `route` | [Usmjeravanje](/configuration/route/) |
+| `services` | [Usluga](/configuration/service/) |
+| `experimental` | [Eksperimentalno](/configuration/experimental/) |
+
+### Provjera [#check]
+
+```bash
+sing-box check
+```
+
+### Formatiranje [#format]
+
+```bash
+sing-box format -w -c config.json -D config_directory
+```
+
+### Spajanje [#merge]
+
+```bash
+sing-box merge output.json -c config.json -D config_directory
+```

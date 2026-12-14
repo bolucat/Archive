@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+`http` வெளிச்செல்லும் அமைப்பு ஒரு HTTP CONNECT ப்ராக்ஸி கிளையன்ட் ஆகும்.
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // HTTP2 புலங்கள் / QUIC புலங்கள்
+  ... // டயல் புலங்கள்
+}
+```
+
+### புலங்கள் [#fields]
+
+#### server
+
+**அவசியம்**
+
+சர்வர் முகவரி.
+
+#### server_port
+
+**அவசியம்**
+
+சர்வர் போர்ட்.
+
+#### username
+
+அடிப்படை அங்கீகாரப் பயனர்பெயர்.
+
+#### password
+
+அடிப்படை அங்கீகாரக் கடவுச்சொல்.
+
+#### path
+
+HTTP கோரிக்கையின் பாதை.
+
+#### headers
+
+HTTP கோரிக்கையின் கூடுதல் தலைப்புகள்.
+
+#### version
+
+<Callout type="info" title="sing-box 1.15.0 முதல்" />
+
+HTTP பதிப்பு.
+
+கிடைக்கும் மதிப்புகள்: `1`, `2`, `3`.
+
+இயல்புநிலையாக `2`, அல்லது `path` அல்லது `Host` தலைப்பு அமைக்கப்பட்டிருந்தால் `1` பயன்படுத்தப்படும்.
+
+`path` மற்றும் `Host` தலைப்பு ஆகியவை `1` க்கு மட்டுமே கிடைக்கும்.
+
+`3` ஆக இருக்கும்போது, [HTTP2 புலங்கள்](#http2-fields) என்பதற்குப் பதிலாக [QUIC புலங்கள்](#quic-fields) பயன்படுத்தப்படும்.
+
+#### disable_version_fallback
+
+<Callout type="info" title="sing-box 1.15.0 முதல்" />
+
+குறைந்த HTTP பதிப்பிற்கு தானாகத் திரும்புவதை முடக்கு.
+
+#### tls
+
+TLS உள்ளமைவு; [TLS](/configuration/shared/tls/#outbound) ஐப் பார்க்கவும்.
+
+### HTTP2 புலங்கள் [#http2-fields]
+
+<Callout type="info" title="sing-box 1.15.0 முதல்" />
+
+`version` மதிப்பு `2` (இயல்புநிலை) ஆக இருக்கும்போது.
+
+விவரங்களுக்கு [HTTP2 புலங்கள்](/configuration/shared/http2/) ஐப் பார்க்கவும்.
+
+### QUIC புலங்கள் [#quic-fields]
+
+<Callout type="info" title="sing-box 1.15.0 முதல்" />
+
+`version` மதிப்பு `3` ஆக இருக்கும்போது.
+
+விவரங்களுக்கு [QUIC புலங்கள்](/configuration/shared/quic/) ஐப் பார்க்கவும்.
+
+### டயல் புலங்கள் [#dial-fields]
+
+விவரங்களுக்கு [டயல் புலங்கள்](/configuration/shared/dial/) ஐப் பார்க்கவும்.

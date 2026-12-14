@@ -1,0 +1,153 @@
+---
+title: DNS
+---
+
+<Callout type="info" title="Modificări în sing-box 1.14.0">
+
+- ⏳ [independent_cache](#independent_cache)
+- ➕ [optimistic](#optimistic)
+- ➕ [timeout](#timeout)
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.12.0">
+
+- ✨ [servers](/configuration/dns/server/)
+
+</Callout>
+
+<Callout type="info" title="Modificări în sing-box 1.11.0">
+
+- ➕ [cache_capacity](#cache_capacity)
+
+</Callout>
+
+### Structură
+
+```json
+{
+  "dns": {
+    "servers": [],
+    "rules": [],
+    "final": "",
+    "strategy": "",
+    "disable_cache": false,
+    "disable_expire": false,
+    "cache_capacity": 0,
+    "optimistic": false, // sau {}
+    "timeout": "",
+    "reverse_mapping": false,
+    "client_subnet": "",
+
+    // Învechit
+
+    "independent_cache": false,
+
+    // Eliminate
+
+    "fakeip": {}
+  }
+}
+
+```
+
+### Câmpuri
+
+| Cheie     | Format                          |
+|-----------|---------------------------------|
+| `servers` | Listă de [servere DNS](/configuration/dns/server/) |
+| `rules`   | Listă de [reguli DNS](/configuration/dns/rule/)     |
+| `fakeip`  | 🗑️ [FakeIP](/configuration/dns/fakeip/) |
+
+#### final
+
+Eticheta serverului DNS implicit.
+
+Dacă este gol, se folosește primul server.
+
+#### strategy
+
+Strategia de domeniu implicită pentru rezolvarea numelor de domeniu.
+
+Una dintre `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+#### disable_cache
+
+Dezactivează memoria cache DNS.
+
+Intră în conflict cu `optimistic`.
+
+#### disable_expire
+
+Dezactivează expirarea memoriei cache DNS.
+
+Intră în conflict cu `optimistic`.
+
+#### independent_cache
+
+<Callout type="error" title="Depreciat în sing-box 1.14.0">
+
+`independent_cache` este depreciat și va fi eliminat în sing-box 1.16.0, consultați [Migrare](/migration/#migrate-independent-dns-cache).
+
+</Callout>
+
+Face ca memoria cache a fiecărui server DNS să fie independentă, pentru scopuri speciale. Dacă este activat, performanța scade ușor.
+
+#### cache_capacity
+
+Capacitatea memoriei cache LRU.
+
+Valorile mai mici de 1024 sunt ignorate.
+
+#### optimistic
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Activează memorarea optimistă în cache DNS. Când o intrare DNS din cache a expirat, dar se află încă în fereastra de expirare,
+răspunsul învechit este returnat imediat, iar în fundal se declanșează o reîmprospătare.
+
+Intră în conflict cu `disable_cache` și `disable_expire`.
+
+Acceptă o valoare booleană sau un obiect. Când este setat la `true`, se folosește expirarea implicită de `3d`.
+
+```json
+{
+  "enabled": true,
+  "timeout": "3d"
+}
+```
+
+##### enabled
+
+Activează memorarea optimistă în cache DNS.
+
+##### timeout
+
+Timpul maxim în care o intrare expirată din cache poate fi servită optimist.
+
+Implicit se folosește `3d`.
+
+#### timeout
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Expirarea implicită pentru fiecare interogare DNS.
+
+Implicit se folosește `10s`.
+
+Poate fi suprascrisă de `rules.[].timeout` (acțiune de regulă DNS), `resolve.timeout` (acțiune de regulă de rutare) sau `domain_resolver.timeout`.
+
+#### reverse_mapping
+
+Stochează o mapare inversă a adreselor IP după răspunsul la o interogare DNS, pentru a furniza nume de domeniu la rutare.
+
+Deoarece acest proces se bazează pe faptul că o aplicație rezolvă numele de domeniu înainte de a face o cerere, poate fi
+problematic în medii precum macOS, unde DNS-ul este trecut prin proxy și memorat în cache de sistem.
+
+#### client_subnet
+
+Adaugă implicit fiecărei interogări o înregistrare suplimentară OPT `edns0-subnet` cu prefixul IP specificat.
+
+Dacă valoarea este o adresă IP în loc de prefix, se adaugă automat `/32` sau `/128`.
+
+Poate fi suprascris de `rules.[].client_subnet` (acțiune de regulă DNS), `resolve.client_subnet` (acțiune de regulă de rutare) sau `domain_resolver.client_subnet`.

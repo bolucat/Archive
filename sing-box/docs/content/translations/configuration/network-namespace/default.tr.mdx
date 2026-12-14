@@ -1,0 +1,29 @@
+---
+title: Varsayılan
+---
+
+<Callout type="info" title="sing-box 1.14.0 sürümünden itibaren" />
+
+Mevcut bir ağ ad alanına bağlanır.
+
+### Yapı [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "default", // isteğe bağlı
+      "tag": "",
+      "path": ""
+    }
+  ]
+}
+```
+
+### Alanlar [#fields]
+
+#### path
+
+**Zorunlu**
+
+Ağ ad alanının adı veya yolu; örneğin `sing` veya `/run/netns/sing`.

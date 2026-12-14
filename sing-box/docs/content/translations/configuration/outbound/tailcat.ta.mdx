@@ -1,0 +1,85 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="sing-box 1.15.0 முதல்" />
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-out",
+
+  "private_key": "",
+  "server_public_key": "",
+  "server_disco_key": "",
+  "pre_shared_key": "",
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // டயல் புலங்கள்
+}
+```
+
+### புலங்கள் [#fields]
+
+#### private_key
+
+தனிப்பட்ட விசை.
+
+இயல்புநிலையாக சீரற்ற விசை பயன்படுத்தப்படும்.
+
+சர்வர் `users` மூலம் கிளையன்ட்களைச் சரிபார்க்கும்போது, அல்லது DERP சர்வர் `verify_client_inbound` அல்லது `verify_client_key` மூலம் கிளையன்ட்களைச் சரிபார்க்கும்போது அவசியம்.
+
+#### server_public_key
+
+**அவசியம்**
+
+சர்வர் பொது விசை.
+
+#### server_disco_key
+
+**அவசியம்**
+
+சர்வர் disco பொது விசை.
+
+#### pre_shared_key
+
+முன்-பகிரப்பட்ட விசை.
+
+#### derp_map_url
+
+[DERP map](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap) இன் URL.
+
+இயல்புநிலையாக `https://tailcat.dev/derpmap.json` பயன்படுத்தப்படும்.
+
+#### derp_region
+
+DERP map இல் உள்ள DERP பகுதி ஐடி.
+
+`derp_servers` உடன் முரண்படுகிறது.
+
+#### derp_servers
+
+தனிப்பயன் DERP சர்வர்கள்; Tailcat உள்வரும் அமைப்பில் உள்ள [derp_servers](/configuration/inbound/tailcat/#derp_servers) ஐப் பார்க்கவும்.
+
+`derp_map_url` மற்றும் `derp_region` உடன் முரண்படுகிறது.
+
+#### http_client
+
+DERP map ஐப் பெறப் பயன்படும் HTTP கிளையன்ட்.
+
+விவரங்களுக்கு [HTTP கிளையன்ட்](/configuration/shared/http-client/) ஐப் பார்க்கவும்.
+
+### டயல் புலங்கள் [#dial-fields]
+
+<Callout type="info">
+
+Tailcat வெளிச்செல்லும் அமைப்புகளில் உள்ள டயல் புலங்கள் DERP சர்வர்களுடன் எவ்வாறு இணைகிறது என்பதை மட்டுமே கட்டுப்படுத்துகின்றன, மேலும் உண்மையான இணைப்புகளுடன் எந்தத் தொடர்பும் இல்லை.
+
+</Callout>
+
+விவரங்களுக்கு [டயல் புலங்கள்](/configuration/shared/dial/) ஐப் பார்க்கவும்.

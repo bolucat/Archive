@@ -1,0 +1,35 @@
+---
+title: Registre
+---
+
+### Estructura [#structure]
+
+```json
+{
+  "log": {
+    "disabled": false,
+    "level": "info",
+    "output": "box.log",
+    "timestamp": true
+  }
+}
+
+```
+
+### Camps [#fields]
+
+#### disabled
+
+Desactiva el registre; no hi ha cap sortida després de l’inici.
+
+#### level
+
+Nivell de registre. Un de: `trace` `debug` `info` `warn` `error` `fatal` `panic`.
+
+#### output
+
+Camí del fitxer de sortida. Un cop activat, el registre ja no s’escriu a la consola.
+
+#### timestamp
+
+Afegeix l’hora a cada línia.

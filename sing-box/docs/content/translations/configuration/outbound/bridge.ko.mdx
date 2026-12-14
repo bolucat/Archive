@@ -1,0 +1,73 @@
+---
+title: Bridge
+---
+
+<Callout type="info" title="sing-box 1.14.0부터" />
+
+<Callout type="info">
+
+권한이 필요합니다. Linux, macOS, Windows, 루팅된 Android 및 탈옥된 iOS에서 지원됩니다.
+
+그래픽 클라이언트의 경우: macOS에서는 독립 실행형 버전에서만 사용할 수 있으며 헬퍼 서비스가 필요합니다. Android에서는 루트 권한이 필요합니다. iOS에서는 탈옥이 필요합니다.
+
+</Callout>
+
+`bridge`는 `direct` 아웃바운드의 L3 버전입니다. L3 연결(TCP, UDP 및 ICMP)을 네트워크 인터페이스에서 직접 전달합니다.
+TUN 또는 기타 L3 엔드포인트에서 [사전 매칭](/configuration/shared/pre-match/)의 `route` 액션을 통해 L3 트래픽을 이 아웃바운드로 라우팅하세요. L4 연결은 거부됩니다.
+
+머신의 로컬 주소(루프백 또는 네트워크 인터페이스에 할당된 주소)로 향하는 트래픽은 거부됩니다.
+
+`route` 규칙의 게이트로 [`preferred_by`](/configuration/route/rule/#preferred_by)를 사용하는 것이 좋습니다.
+이 항목은 [사전 매칭](/configuration/shared/pre-match/)에서만 매칭되며 라우팅할 수 없는 로컬 주소를 제외합니다.
+
+### 구조
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### 필드
+
+#### interface
+
+전달된 트래픽이 나갈 인터페이스 이름입니다.
+
+기본적으로 기본 인터페이스가 사용됩니다.
+
+#### bridge_name
+
+사용자 지정 브리지 TUN 인터페이스 이름 접두사입니다. 기본적으로 `bridge`가 사용됩니다.
+
+Apple 플랫폼에서는 적용되지 않습니다.
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+Linux에서만 지원됩니다.
+
+</Callout>
+
+Linux iproute2 테이블 인덱스입니다.
+
+기본적으로 `2200` + 인스턴스 인덱스가 사용됩니다.
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+Linux에서만 지원됩니다.
+
+</Callout>
+
+Linux iproute2 규칙 시작 인덱스입니다.
+
+기본적으로 `100`이 사용됩니다.

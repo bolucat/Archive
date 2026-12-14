@@ -1,0 +1,43 @@
+---
+title: GeoIP
+---
+
+<Callout type="error" title="sing-box 1.12.0 нұсқасында жойылды">
+
+GeoIP sing-box 1.8.0 нұсқасында ескірді және sing-box 1.12.0 нұсқасында жойылды; қараңыз: [Көшіру](/migration/#migrate-geoip-to-rule-sets).
+
+</Callout>
+
+### Құрылым [#structure]
+
+```json
+{
+  "route": {
+    "geoip": {
+      "path": "",
+      "download_url": "",
+      "download_detour": ""
+    }
+  }
+}
+```
+
+### Өрістер [#fields]
+
+#### path
+
+sing-geoip дерекқорының жолы.
+
+Бос болса, `geoip.db` қолданылады.
+
+#### download_url
+
+sing-geoip дерекқорының жүктеу URL мекенжайы.
+
+Әдепкі мән: `https://github.com/SagerNet/sing-geoip/releases/latest/download/geoip.db`.
+
+#### download_detour
+
+Дерекқорды жүктеуге арналған шығыс қосылымның тегі.
+
+Бос болса, әдепкі шығыс қосылым қолданылады.

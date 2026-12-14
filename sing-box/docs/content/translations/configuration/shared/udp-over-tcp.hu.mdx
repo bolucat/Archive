@@ -1,0 +1,90 @@
+---
+title: UDP over TCP
+---
+
+<Callout type="warn">
+
+Ez a SagerNet által létrehozott saját protokoll, nem a shadowsocks része.
+
+</Callout>
+
+Az UDP over TCP protokoll UDP-csomagok TCP-n keresztüli továbbítására szolgál.
+
+### Szerkezet [#structure]
+
+```json
+{
+  "enabled": true,
+  "version": 2
+}
+```
+
+<Callout type="info">
+
+Ha a verzió nincs megadva, a szerkezet helyettesíthető logikai értékkel.
+
+</Callout>
+
+### Mezők [#fields]
+
+#### enabled
+
+Az UDP over TCP protokoll engedélyezése.
+
+#### version
+
+A protokoll verziója: `1` vagy `2`.
+
+Alapértelmezés szerint 2.
+
+### Alkalmazástámogatás [#application-support]
+
+| Projekt      | UoT v1               | UoT v2               |
+|--------------|----------------------|----------------------|
+| sing-box     | v0 (2022/08/11)      | v1.2-beta9           |
+| Clash.Meta   | v1.12.0 (2022/07/02) | v1.14.3 (2023/03/31) |
+| Shadowrocket | v2.2.12 (2022/08/13) | /                    |
+
+### Protokollrészletek [#protocol-details]
+
+#### 1-es protokollverzió [#protocol-version-1]
+
+A kliens a felső rétegű proxyprotokollnak a mágikus címet kéri a kérés jelzéséhez: `sp.udp-over-tcp.arpa`
+
+#### Adatfolyam-formátum [#stream-format]
+
+| ATYP | cím      | port  | hossz | adat     |
+|------|----------|-------|-------|----------|
+| u8   | változó  | u16be | u16be | változó  |
+
+**ATYP / cím / port**: A SOCKS címformátumot használja, de eltérő címtípusokkal:
+
+| ATYP   | Címtípus      |
+|--------|---------------|
+| `0x00` | IPv4-cím      |
+| `0x01` | IPv6-cím      |
+| `0x02` | Tartománynév  |
+
+#### 2-es protokollverzió [#protocol-version-2]
+
+A 2-es protokollverzió új mágikus címet használ: `sp.v2.udp-over-tcp.arpa`
+
+##### Kérésformátum [#request-format]
+
+| isConnect | ATYP | cím      | port  |
+|-----------|------|----------|-------|
+| u8        | u8   | változó  | u16be |
+
+**isConnect**: `1` érték jelzi, hogy az adatfolyam a connect formátumot használja, `0` letiltja.
+
+**ATYP / cím / port**: A kérés célja, a SOCKS címformátumot használja.
+
+##### Connect adatfolyam-formátum [#connect-stream-format]
+
+| hossz | adat     |
+|-------|----------|
+| u16be | változó  |
+
+##### Nem connect adatfolyam-formátum [#non-connect-stream-format]
+
+Megegyezik az 1-es protokollverzió adatfolyam-formátumával.

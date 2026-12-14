@@ -1,0 +1,38 @@
+---
+title: Zaznavanje protokola
+---
+
+<Callout type="info" title="Spremembe v različici sing-box 1.10.0">
+
+➕ Podpora za zaznavanje vrste odjemalca QUIC za QUIC  
+➕ Podpora za Chromium za QUIC  
+➕ Podpora za BitTorrent  
+➕ Podpora za DTLS  
+➕ Podpora za SSH  
+➕ Podpora za RDP
+
+</Callout>
+
+Dejanje pravila usmerjanja [`sniff`](/configuration/route/rule_action/#sniff) zazna protokol in domensko ime (če je prisotno) povezave.
+
+#### Podprti protokoli [#supported-protocols]
+
+| Omrežje | Protokol | Domensko ime | Odjemalec |
+|:---:|:---:|:---:|:---:|
+| TCP | `http` | Host | / |
+| TCP | `tls` | Ime strežnika | / |
+| UDP | `quic` | Ime strežnika | Vrsta odjemalca QUIC |
+| UDP | `stun` | / | / |
+| TCP/UDP | `dns` | / | / |
+| TCP/UDP | `bittorrent` | / | / |
+| UDP | `dtls` | / | / |
+| TCP | `ssh` | / | Ime odjemalca SSH |
+| TCP | `rdp` | / | / |
+| UDP | `ntp` | / | / |
+
+| Odjemalec QUIC | Vrsta |
+|:---:|:---:|
+| Chromium/Cronet | `chromium` |
+| Safari/Apple Network API | `safari` |
+| Firefox / uquic firefox | `firefox` |
+| quic-go / uquic chrome | `quic-go` |

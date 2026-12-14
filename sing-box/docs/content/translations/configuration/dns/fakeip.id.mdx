@@ -1,0 +1,33 @@
+---
+title: FakeIP
+---
+
+<Callout type="error" title="Dihapus di sing-box 1.14.0">
+
+Konfigurasi fake-ip lama sudah usang di sing-box 1.12.0 dan dihapus di sing-box 1.14.0, lihat [Migrasi](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+### Struktur
+
+```json
+{
+  "enabled": true,
+  "inet4_range": "198.18.0.0/15",
+  "inet6_range": "2001:2::/48"
+}
+```
+
+### Field
+
+#### enabled
+
+Mengaktifkan layanan FakeIP.
+
+#### inet4_range
+
+Rentang alamat IPv4 untuk FakeIP.
+
+#### inet6_range
+
+Rentang alamat IPv6 untuk FakeIP.

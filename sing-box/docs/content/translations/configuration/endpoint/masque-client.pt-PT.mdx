@@ -1,0 +1,176 @@
+---
+title: Cliente MASQUE
+---
+
+<Callout type="info" title="Desde o sing-box 1.15.0" />
+
+O ponto final `masque-client` é um cliente de proxy IP sobre HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484), CONNECT-IP).
+
+## Estrutura
+
+```json
+{
+  "type": "masque-client",
+  "tag": "masque-client",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "",
+  "password": "",
+  "protocol": "connect-ip",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "http2_connect_mode": "extended",
+  "capsule_include_context_id": true,
+  "tls": {},
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+  "on_demand": false,
+
+  ... // Campos do HTTP2 / Campos do QUIC
+  ... // Campos de UDP NAT
+  ... // Campos de marcação
+}
+```
+
+<Callout type="info">
+
+Pode omitir os parênteses retos de array JSON [] quando o conteúdo tiver apenas um item
+
+</Callout>
+
+## Campos
+
+### server
+
+**Obrigatório**
+
+O endereço do servidor.
+
+### server_port
+
+**Obrigatório**
+
+A porta do servidor.
+
+### username
+
+Nome de utilizador da autorização básica.
+
+### password
+
+Palavra-passe da autorização básica.
+
+### protocol
+
+Token de protocolo enviado no cabeçalho `Upgrade` do HTTP/1.1 ou no pseudocabeçalho `:protocol` do Extended CONNECT do HTTP/2 e HTTP/3.
+
+A predefinição é `connect-ip`.
+
+### path
+
+Caminho de modelo de URI do recurso de proxy IP; pode conter as variáveis `target` e `ipproto`.
+
+Por predefinição, é utilizado `/.well-known/masque/ip/{target}/{ipproto}/`.
+
+### headers
+
+Cabeçalhos adicionais do pedido HTTP.
+
+### version
+
+Versão do HTTP.
+
+Valores disponíveis: `1`, `2`, `3`.
+
+Por predefinição, é utilizado `3`.
+
+Quando `2`, os [campos do QUIC](#quic-fields) são substituídos pelos [campos do HTTP2](#http2-fields).
+
+### disable_version_fallback
+
+Desativa o recurso automático a uma versão inferior do HTTP.
+
+### http2_connect_mode
+
+Seleciona o formato do pedido CONNECT para HTTP/2, incluindo o recurso a partir do HTTP/3.
+
+- `extended` (predefinição) utiliza Extended CONNECT com [protocol](#protocol) e [path](#path).
+- `plain` envia um pedido CONNECT normal para o anfitrião e a porta. Omite `:protocol`, `:scheme` e `:path` e não adiciona o cabeçalho `Capsule-Protocol`.
+  Utilize [headers](#headers) para quaisquer cabeçalhos exigidos pelo servidor.
+
+### capsule_include_context_id
+
+Inclui o Context ID 0 antes de cada pacote IP nas cápsulas DATAGRAM. Ativado por predefinição.
+
+Desative esta opção para servidores que enviam e recebem pacotes IP brutos em cápsulas DATAGRAM.
+Os datagramas nativos do HTTP/3 incluem sempre o Context ID.
+
+### tls
+
+Configuração de TLS; consulte [TLS](/configuration/shared/tls/#outbound).
+
+Obrigatório para HTTP/3.
+
+### address
+
+Endereços locais estáticos do túnel em notação CIDR, por exemplo, `192.0.2.2/32` e `2001:db8::2/128`.
+
+Se estiver vazio, o cliente pede endereços ao servidor.
+Quando configurado, o cliente utiliza estes endereços em todas as ligações e ignora as atribuições de endereços do servidor.
+O cliente aceita pacotes destinados a estes prefixos, além de [advertise_routes](#advertise_routes).
+
+### advertise_routes
+
+Lista de prefixos IP a anunciar ao servidor.
+
+O servidor encaminha o tráfego destes prefixos para este ponto final, onde é tratado como tráfego de entrada.
+
+### system
+
+Utiliza a interface do sistema.
+
+Requer privilégios e não pode entrar em conflito com as interfaces do sistema existentes.
+
+Se estiver desativado, o sing-box utiliza a pilha de rede interna.
+
+### name
+
+Nome personalizado da interface do sistema.
+
+Por predefinição, é utilizado um nome de interface `masque` gerado automaticamente.
+
+### mtu
+
+MTU do túnel.
+
+Por predefinição, é utilizado `1280`.
+
+### on_demand
+
+Permite que o ponto final seja desligado quando necessário.
+
+## Campos do HTTP2 [#http2-fields]
+
+Quando `version` é `2`.
+
+Consulte [Campos do HTTP2](/configuration/shared/http2/) para obter mais detalhes.
+
+## Campos do QUIC [#quic-fields]
+
+Quando `version` é `3` (predefinição).
+
+Consulte [Campos do QUIC](/configuration/shared/quic/) para obter mais detalhes.
+
+## Campos de UDP NAT
+
+Consulte [Campos de UDP NAT](/configuration/shared/udp-nat/) para obter mais detalhes.
+
+## Campos de marcação
+
+Consulte [Campos de marcação](/configuration/shared/dial/) para obter mais detalhes.

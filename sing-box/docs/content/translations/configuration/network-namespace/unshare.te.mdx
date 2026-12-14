@@ -1,0 +1,35 @@
+---
+title: Unshare
+---
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+root అనుమతి లేకుండా కొత్త నెట్‌వర్క్ నేమ్‌స్పేస్ సృష్టించండి.
+
+<Callout type="info">
+
+root లేని ఆపరేషన్ కోసం ప్రత్యేక అనుమతులు లేని యూజర్ నేమ్‌స్పేస్ సృష్టిని కెర్నల్ అనుమతించాలి.
+
+</Callout>
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "unshare",
+      "tag": "",
+      "pid_file": ""
+    }
+  ]
+}
+```
+
+### ఫీల్డ్‌లు [#fields]
+
+#### pid_file
+
+సెట్ చేసినప్పుడు, నేమ్‌స్పేస్‌ను తెరిచి ఉంచే ప్రాసెస్ PID ఈ మార్గానికి వ్రాయబడుతుంది.
+
+sing-box root గా నడుస్తున్నప్పుడు `nsenter -t <pid> -n` తో, లేకపోతే `nsenter -t <pid> -U --preserve-credentials -n` తో నేమ్‌స్పేస్‌లోకి ప్రవేశించవచ్చు.

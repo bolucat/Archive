@@ -1,0 +1,35 @@
+---
+title: ਲੌਗ
+---
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "log": {
+    "disabled": false,
+    "level": "info",
+    "output": "box.log",
+    "timestamp": true
+  }
+}
+
+```
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### disabled
+
+ਲੌਗਿੰਗ ਅਸਮਰੱਥ ਕਰੋ, ਸ਼ੁਰੂ ਹੋਣ ਤੋਂ ਬਾਅਦ ਕੋਈ ਆਊਟਪੁੱਟ ਨਹੀਂ।
+
+#### level
+
+ਲੌਗ ਪੱਧਰ। ਇਹਨਾਂ ਵਿੱਚੋਂ ਇੱਕ: `trace`, `debug`, `info`, `warn`, `error`, `fatal`, `panic`।
+
+#### output
+
+ਆਊਟਪੁੱਟ ਫ਼ਾਈਲ ਪਾਥ। ਸਮਰੱਥ ਹੋਣ ਤੋਂ ਬਾਅਦ ਕੰਸੋਲ 'ਤੇ ਲੌਗ ਨਹੀਂ ਲਿਖੇਗਾ।
+
+#### timestamp
+
+ਹਰੇਕ ਲਾਈਨ ਵਿੱਚ ਸਮਾਂ ਜੋੜੋ।

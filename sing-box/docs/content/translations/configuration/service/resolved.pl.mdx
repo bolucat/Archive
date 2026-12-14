@@ -1,0 +1,40 @@
+---
+title: Resolved
+---
+
+Usługa Resolved to emulowana usługa DBUS systemd-resolved służąca do odbierania ustawień DNS z innych programów
+(np. NetworkManager) oraz udostępniania rozwiązywania nazw DNS.
+
+Zobacz także: [Serwer DNS Resolved](/configuration/dns/server/resolved/)
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "resolved",
+  
+  ... // Pola nasłuchiwania
+}
+```
+
+### Pola nasłuchiwania [#listen-fields]
+
+Szczegóły zobacz w [Polach nasłuchiwania](/configuration/shared/listen/).
+
+### Pola [#fields]
+
+#### listen
+
+**Wymagane**
+
+Adres nasłuchiwania.
+
+Domyślnie używane jest `127.0.0.53`.
+
+#### listen_port
+
+**Wymagane**
+
+Port nasłuchiwania.
+
+Domyślnie używane jest `53`.

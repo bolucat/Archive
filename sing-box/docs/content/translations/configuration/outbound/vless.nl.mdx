@@ -1,0 +1,86 @@
+---
+title: VLESS
+---
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "flow": "xtls-rprx-vision",
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "multiplex": {},
+  "transport": {},
+
+  ... // Verbindingsvelden
+}
+```
+
+### Velden [#fields]
+
+#### server
+
+**Vereist**
+
+Het serveradres.
+
+#### server_port
+
+**Vereist**
+
+De serverpoort.
+
+#### uuid
+
+**Vereist**
+
+VLESS-gebruikers-ID.
+
+#### flow
+
+VLESS-subprotocol.
+
+Beschikbare waarden:
+
+* `xtls-rprx-vision`
+
+#### network
+
+Ingeschakeld netwerk.
+
+Een van `tcp` `udp`.
+
+Standaard zijn beide ingeschakeld.
+
+#### tls
+
+TLS-configuratie, zie [TLS](/configuration/shared/tls/#outbound).
+
+#### packet_encoding
+
+Codering van UDP-pakketten. Standaard wordt xudp gebruikt.
+
+| Codering   | Beschrijving              |
+|------------|---------------------------|
+| (geen)     | Uitgeschakeld             |
+| packetaddr | Ondersteund door v2ray 5+ |
+| xudp       | Ondersteund door xray     |
+
+#### multiplex
+
+Zie [Multiplex](/configuration/shared/multiplex/#outbound) voor meer informatie.
+
+#### transport
+
+Configuratie van het V2Ray-transport, zie [V2Ray-transport](/configuration/shared/v2ray-transport/).
+
+### Verbindingsvelden [#dial-fields]
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor meer informatie.

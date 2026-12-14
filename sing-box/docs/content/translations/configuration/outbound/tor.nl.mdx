@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // Verbindingsvelden
+}
+```
+
+<Callout type="info">
+
+Ingebouwde Tor is niet standaard inbegrepen, zie [Installatie](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Velden [#fields]
+
+#### executable_path
+
+Het pad naar het uitvoerbare bestand van Tor.
+
+Als dit is ingesteld, wordt de ingebouwde Tor genegeerd.
+
+#### extra_args
+
+Lijst met extra argumenten die bij het starten aan de Tor-instantie worden doorgegeven.
+
+#### data_directory
+
+**Aanbevolen**
+
+De gegevensmap van Tor.
+
+Als deze niet is opgegeven, verloopt elke start erg traag.
+
+#### torrc
+
+Map met torrc-opties.
+
+Zie [tor(1)](https://linux.die.net/man/1/tor) voor meer informatie.
+
+### Verbindingsvelden [#dial-fields]
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor meer informatie.

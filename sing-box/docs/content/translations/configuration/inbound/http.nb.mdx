@@ -1,0 +1,86 @@
+---
+title: HTTP
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-in",
+  
+  ... // Listen-felt
+  
+  "version": [],
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "tls": {},
+  "set_system_proxy": false,
+
+  ... // HTTP2-felt / QUIC-felt
+}
+```
+
+### Listen-felt [#listen-fields]
+
+Se [Listen-felt](/configuration/shared/listen/) for detaljer.
+
+### Felt [#fields]
+
+#### version
+
+<Callout type="info" title="Siden sing-box 1.15.0" />
+
+Liste over HTTP-versjoner som skal betjenes.
+
+Tilgjengelige verdier: `1`, `2`, `3`.
+
+`1` og `2` brukes som standard.
+
+TLS er påkrevd for `3`.
+
+#### tls
+
+TLS-konfigurasjon, se [TLS](/configuration/shared/tls/#inbound).
+
+#### users
+
+HTTP-brukere.
+
+Ingen autentisering kreves hvis feltet er tomt.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Støttes kun på Linux, Android, Windows og macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+Bruk `tun.platform.http_proxy` i stedet for å bruke dette på Android og Apple-plattformer uten utvidede rettigheter.
+
+</Callout>
+
+Angi systemproxykonfigurasjon automatisk ved oppstart og rydd opp ved stopp.
+
+### HTTP2-felt [#http2-fields]
+
+<Callout type="info" title="Siden sing-box 1.15.0" />
+
+Når `version` inneholder `2`.
+
+Se [HTTP2-felt](/configuration/shared/http2/) for detaljer.
+
+### QUIC-felt [#quic-fields]
+
+<Callout type="info" title="Siden sing-box 1.15.0" />
+
+Når `version` inneholder `3`, erstattes [HTTP2-felt](#http2-fields) med QUIC-felt.
+
+Se [QUIC-felt](/configuration/shared/quic/) for detaljer.

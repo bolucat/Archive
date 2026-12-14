@@ -1,0 +1,113 @@
+---
+title: कॅश फाइल
+---
+
+<Callout type="info" title="sing-box 1.15.0 मधील बदल">
+
+- ➕ [buffer_size](#buffer_size)
+- ➕ [flush_interval](#flush_interval)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 मधील बदल">
+
+- ⏳ [store_rdrc](#store_rdrc)
+- ⏳ [rdrc_timeout](#rdrc_timeout)
+- ➕ [store_dns](#store_dns)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.9.0 मधील बदल">
+
+- ➕ [store_rdrc](#store_rdrc)
+- ➕ [rdrc_timeout](#rdrc_timeout)
+
+</Callout>
+
+### रचना [#structure]
+
+```json
+{
+  "enabled": true,
+  "path": "",
+  "cache_id": "",
+  "store_fakeip": false,
+  "store_dns": false,
+  "buffer_size": "",
+  "flush_interval": "",
+
+  // कालबाह्य
+
+  "store_rdrc": false,
+  "rdrc_timeout": ""
+}
+```
+
+### फील्ड [#fields]
+
+#### enabled
+
+कॅश फाइल सक्षम करा.
+
+#### path
+
+कॅश फाइलचा पाथ.
+
+रिकामा असल्यास `cache.db` वापरली जाईल.
+
+#### cache_id
+
+कॅश फाइलमधील आयडेंटिफायर
+
+रिकामा नसल्यास, कॉन्फिगरेशनने निर्दिष्ट केलेला डेटा या की अंतर्गत वेगळा स्टोअर वापरेल.
+
+#### store_fakeip
+
+कॅश फाइलमध्ये fakeip साठवा
+
+#### store_rdrc
+
+<Callout type="error" title="sing-box 1.14.0 मध्ये कालबाह्य">
+
+`store_rdrc` कालबाह्य आहे आणि sing-box 1.16.0 मध्ये काढून टाकले जाईल, [स्थलांतर](/migration/#migrate-store_rdrc) पहा.
+
+</Callout>
+
+नाकारलेला DNS प्रतिसाद कॅश कॅश फाइलमध्ये साठवा
+
+[लेगसी ॲड्रेस फिल्टर फील्ड](/configuration/dns/rule/#legacy-address-filter-fields) चे तपासणी निकाल
+कालबाह्य होईपर्यंत कॅश केले जातील.
+
+#### rdrc_timeout
+
+<Callout type="error" title="sing-box 1.14.0 मध्ये कालबाह्य">
+
+`rdrc_timeout` कालबाह्य आहे आणि sing-box 1.16.0 मध्ये काढून टाकले जाईल, [स्थलांतर](/migration/#migrate-store_rdrc) पहा.
+
+</Callout>
+
+नाकारलेल्या DNS प्रतिसाद कॅशचा टाइमआउट.
+
+डिफॉल्टनुसार `7d` वापरला जातो.
+
+#### store_dns
+
+<Callout type="info" title="sing-box 1.14.0 पासून" />
+
+DNS कॅश कॅश फाइलमध्ये साठवा.
+
+#### buffer_size
+
+<Callout type="info" title="sing-box 1.15.0 पासून" />
+
+राइट बफरचा आकार.
+
+डिफॉल्टनुसार `1MB` वापरला जातो.
+
+#### flush_interval
+
+<Callout type="info" title="sing-box 1.15.0 पासून" />
+
+राइट बफर आपोआप फ्लश करण्याचा कालावधी.
+
+डिफॉल्टनुसार अक्षम.

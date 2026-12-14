@@ -1,0 +1,80 @@
+---
+title: Cloudflare Origin CA
+---
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+### Szerkezet [#structure]
+
+```json
+{
+  "type": "cloudflare-origin-ca",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "api_token": "",
+  "origin_ca_key": "",
+  "request_type": "",
+  "requested_validity": 0,
+  "http_client": "" // vagy {}
+}
+```
+
+### Mezők [#fields]
+
+#### domain
+
+**Kötelező**
+
+A tanúsítványba foglalni kívánt tartománynevek vagy helyettesítő karakteres (wildcard) tartománynevek listája.
+
+#### data_directory
+
+A kiállított tanúsítvány, privát kulcs és metaadatok tárolására szolgáló gyökérkönyvtár.
+
+Üres érték esetén a sing-box ugyanazt az alapértelmezett adatkönyvtárat használja, mint az ACME tanúsítványszolgáltató:
+`$XDG_DATA_HOME/certmagic` vagy `$HOME/.local/share/certmagic`.
+
+#### api_token
+
+A tanúsítvány létrehozásához használt Cloudflare API-token.
+
+Szerezzen be vagy hozzon létre egyet itt: [Cloudflare Dashboard > My Profile > API Tokens](https://dash.cloudflare.com/profile/api-tokens).
+
+Igényli a `Zone / SSL and Certificates / Edit` jogosultságot.
+
+Ütközik az `origin_ca_key` mezővel.
+
+#### origin_ca_key
+
+Cloudflare Origin CA kulcs.
+
+Szerezze be innen: [Cloudflare Dashboard > My Profile > API Tokens > API Keys > Origin CA Key](https://dash.cloudflare.com/profile/api-tokens).
+
+Ütközik az `api_token` mezővel.
+
+#### request_type
+
+A Cloudflare-től igényelt aláírástípus.
+
+| Érték                | Típus       |
+|----------------------|-------------|
+| `origin-rsa`         | RSA         |
+| `origin-ecc`         | ECDSA P-256 |
+
+Üres érték esetén `origin-rsa`.
+
+#### requested_validity
+
+Az igényelt tanúsítvány érvényességi ideje napokban.
+
+Elérhető értékek: `7`, `30`, `90`, `365`, `730`, `1095`, `5475`.
+
+Üres érték esetén `5475` nap (15 év).
+
+#### http_client
+
+A szolgáltató összes HTTP-kéréséhez használt HTTP-kliens.
+
+Részletekért lásd: [HTTP-kliens mezők](/configuration/shared/http-client/).

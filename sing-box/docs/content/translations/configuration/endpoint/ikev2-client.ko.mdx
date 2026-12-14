@@ -1,0 +1,281 @@
+---
+title: IKEv2 클라이언트
+---
+
+<Callout type="info" title="sing-box 1.15.0부터" />
+
+`ikev2-client` 엔드포인트는 IKEv2/IPsec([RFC 7296](https://datatracker.ietf.org/doc/html/rfc7296)) 클라이언트입니다.
+
+## 구조
+
+```json
+{
+  "type": "ikev2-client",
+  "tag": "ikev2-client",
+
+  "server": "127.0.0.1",
+  "server_port": 500,
+  "transport": "udp",
+  "nat_traversal_port": 4500,
+  "tcp_fallback": true,
+  "tcp_fallback_port": 4500,
+  "local_id": "",
+  "remote_id": "",
+  "certificate": [],
+  "certificate_path": "",
+  "pre_shared_key": "",
+  "username": "",
+  "password": "",
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "eap_tls": {
+    "identity": "",
+    "server_name": "",
+    "certificate": [],
+    "certificate_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": ""
+  },
+  "ike_proposals": [],
+  "esp_proposals": [],
+  "post_quantum": "",
+  "dpd_interval": "2m",
+  "ike_lifetime": "4h",
+  "child_lifetime": "2h",
+  "system": false,
+  "name": "",
+  "mtu": 0,
+  "on_demand": false,
+
+  ... // UDP NAT 필드
+  ... // 다이얼 필드
+}
+```
+
+## 필드
+
+### server
+
+**필수**
+
+서버 주소입니다.
+
+### server_port
+
+선택한 전송 방식의 초기 포트입니다. 기본값은 `udp`의 경우 `500`, `udp_encapsulation`과 `tcp`의 경우 `4500`입니다.
+
+### transport
+
+| 값                   | 동작 |
+|---------------------|----------|
+| `udp`               | `server_port`에서 시작한 다음 `nat_traversal_port`로 전환합니다([RFC 3948](https://datatracker.ietf.org/doc/html/rfc3948)). |
+| `udp_encapsulation` | 첫 번째 메시지부터 `server_port`에서 UDP 캡슐화를 사용합니다. |
+| `tcp`               | `server_port`에서 TCP 캡슐화를 사용합니다([RFC 9329](https://datatracker.ietf.org/doc/html/rfc9329)). |
+
+기본값은 `udp`입니다.
+
+### nat_traversal_port
+
+NAT 통과에 사용할 UDP 포트입니다. `udp`에서만 사용할 수 있습니다. 기본값은 `4500`입니다.
+
+`server_port`와 같은 포트로 설정하면 첫 번째 메시지부터 UDP 캡슐화가 시작됩니다.
+
+### tcp_fallback
+
+연결 설정 중 `udp` 또는 `udp_encapsulation` 전송 방식이 실패하면 TCP로 재시도합니다.
+
+기본적으로 비활성화되어 있습니다.
+
+### tcp_fallback_port
+
+`tcp_fallback`이 활성화된 경우 사용할 TCP 포트입니다. 기본값은 `4500`입니다.
+
+### local_id
+
+클라이언트의 IKE ID입니다.
+
+| 형식                                         | ID 유형            |
+|--------------------------------------------|------------------|
+| IP 주소                                      | `ID_IPV4_ADDR` / `ID_IPV6_ADDR` |
+| 도메인 이름 또는 `@` 뒤에 오는 도메인                    | `ID_FQDN`        |
+| 이메일 주소 또는 `@@` 뒤에 오는 값                     | `ID_RFC822_ADDR` |
+| `@#` 뒤에 오는 16진수                            | `ID_KEY_ID`      |
+| `dn:` 뒤에 오는 고유 이름                          | `ID_DER_ASN1_DN` |
+| `%null`                                    | `ID_NULL`        |
+
+고유 이름은 `openssl x509 -subject`가 출력하는 것과 같은 인증서 주체 순서로 작성합니다(예: `dn:C=US, O=Example, CN=client`).
+
+기본값은 인증서 인증의 경우 인증서 ID, EAP-TLS의 경우 EAP ID, EAP-MSCHAPv2의 경우 `username`, 사전 공유 키의 경우 무작위 키 ID입니다.
+
+인증서로 인증하는 경우 인증서와 일치해야 합니다.
+
+### remote_id
+
+서버의 IKE ID이며 형식은 `local_id`와 같습니다.
+
+설정하면 서버는 이 ID로 인증해야 합니다.
+
+기본적으로 서버 인증서는 `server`에 대해 유효해야 합니다.
+
+### certificate
+
+서버 인증서를 검증하는 데 사용할 신뢰할 수 있는 CA 인증서의 줄 배열(PEM 형식)입니다.
+
+비어 있으면 [인증서](/configuration/certificate/)에서 구성한 신뢰할 수 있는 CA 인증서가 사용됩니다.
+
+사전 공유 키를 사용하면 서버 인증서를 검증하지 않습니다.
+
+### certificate_path
+
+서버 인증서를 검증하는 데 사용할 신뢰할 수 있는 CA 인증서의 경로(PEM 형식)입니다.
+
+### pre_shared_key
+
+사전 공유 키로 인증합니다.
+
+서버도 같은 키로 인증됩니다.
+
+`pre_shared_key`, `username`, `client_certificate` 또는 `client_certificate_path`, `eap_tls` 중 정확히 하나를 설정해야 합니다.
+
+### username
+
+EAP-MSCHAPv2 사용자 이름입니다.
+
+### password
+
+EAP-MSCHAPv2 암호입니다.
+
+### client_certificate
+
+IKEv2 인증서 인증에 사용할 클라이언트 인증서 체인의 줄 배열(PEM 형식)입니다.
+
+### client_certificate_path
+
+IKEv2 인증서 인증에 사용할 클라이언트 인증서 체인의 경로(PEM 형식)입니다.
+
+### client_key
+
+IKEv2 인증서 인증에 사용할 클라이언트 개인 키의 줄 배열(PEM 형식)입니다.
+
+### client_key_path
+
+IKEv2 인증서 인증에 사용할 클라이언트 개인 키의 경로(PEM 형식)입니다.
+
+### eap_tls
+
+EAP-TLS로 인증합니다.
+
+`eap_tls` 안에서 `client_certificate` 또는 `client_certificate_path` 중 하나와 `client_key` 또는 `client_key_path` 중 하나를 설정하십시오.
+
+#### identity
+
+EAP ID입니다.
+
+기본적으로 클라이언트 인증서의 ID가 사용됩니다.
+
+#### server_name
+
+내부 TLS 서버 인증서를 검증하는 데 사용할 서버 이름입니다.
+
+기본적으로 `remote_id` 또는 `server`가 사용됩니다.
+
+#### certificate
+
+내부 TLS 서버 인증서를 검증하는 데 사용할 신뢰할 수 있는 CA 인증서의 줄 배열(PEM 형식)입니다.
+
+기본적으로 외부의 신뢰할 수 있는 CA 인증서가 사용됩니다.
+
+#### certificate_path
+
+내부 TLS 서버 인증서를 검증하는 데 사용할 신뢰할 수 있는 CA 인증서의 경로(PEM 형식)입니다.
+
+#### client_certificate
+
+클라이언트 인증서 체인의 줄 배열(PEM 형식)입니다.
+
+#### client_certificate_path
+
+클라이언트 인증서 체인의 경로(PEM 형식)입니다.
+
+#### client_key
+
+클라이언트 개인 키의 줄 배열(PEM 형식)입니다.
+
+#### client_key_path
+
+클라이언트 개인 키의 경로(PEM 형식)입니다.
+
+### ike_proposals
+
+strongSwan 형식의 IKE SA 제안입니다.
+
+이전 피어와의 호환을 위해 IKE 및 ESP 제안은 `sha1`과 `modp1024`를 지원합니다. IKE 제안은 `prfsha1`도 지원합니다. 이 알고리즘들은 기본적으로 비활성화되어 있습니다.
+
+`post_quantum`과 함께 사용할 수 없습니다.
+
+### esp_proposals
+
+strongSwan 형식의 ESP(Child SA) 제안입니다. 이 제안의 키 교환 방식은 Child SA의 키를 갱신할 때 적용됩니다.
+
+### post_quantum
+
+IKE SA의 추가 키 교환으로 ML-KEM을 사용합니다([RFC 9370](https://datatracker.ietf.org/doc/html/rfc9370)).
+
+| 값           | 동작 |
+|-------------|----------|
+| `preferred` | 하이브리드 키 교환을 우선하고 기존 키 교환도 허용합니다. |
+| `required`  | 하이브리드 키 교환을 요구합니다. |
+
+기본적으로 비활성화되어 있습니다. 이 설정은 ESP 제안을 변경하지 않습니다.
+
+### dpd_interval
+
+피어를 확인하기 전까지의 유휴 간격입니다. 기본값은 `2m`입니다.
+
+### ike_lifetime
+
+IKE SA의 최대 수명입니다. 기본값은 `4h`입니다.
+
+### child_lifetime
+
+Child SA의 최대 수명입니다. 기본값은 `2h`입니다.
+
+### system
+
+시스템 인터페이스를 사용합니다.
+
+권한이 필요하며 기존 시스템 인터페이스와 충돌하지 않아야 합니다.
+
+엔드포인트는 인터페이스 주소와 MTU를 구성하지만 운영 체제 라우트나 DNS 설정은 설치하지 않습니다.
+
+비활성화하면 sing-box는 내부 네트워크 스택을 사용합니다.
+
+### name
+
+시스템 인터페이스의 사용자 지정 인터페이스 이름입니다.
+
+기본적으로 자동 생성된 `ikev2` 인터페이스 이름이 사용됩니다.
+
+### mtu
+
+터널 MTU입니다.
+
+설정하면 1500바이트 경로로 전달할 수 없는 경우에도(예: 점보 프레임 링크) 해당 값이 사용되며, 더 작은 경로 MTU가 감지된 경우에만 낮아집니다.
+
+기본적으로 1500바이트 경로에 맞는 가장 큰 MTU가 사용되며, 더 작은 경로 MTU가 감지되면 낮아집니다.
+
+### on_demand
+
+필요할 때 엔드포인트의 연결 해제를 허용합니다.
+
+## UDP NAT 필드
+
+자세한 내용은 [UDP NAT 필드](/configuration/shared/udp-nat/)를 참조하십시오.
+
+## 다이얼 필드
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/)를 참조하십시오.

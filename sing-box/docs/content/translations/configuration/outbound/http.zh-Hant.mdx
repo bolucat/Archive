@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+`http` 出站是 HTTP CONNECT 代理用戶端。
+
+### 結構
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // HTTP2 欄位 / QUIC 欄位
+  ... // 撥號欄位
+}
+```
+
+### 欄位
+
+#### server
+
+**必填**
+
+伺服器位址。
+
+#### server_port
+
+**必填**
+
+伺服器連接埠。
+
+#### username
+
+Basic 驗證使用者名稱。
+
+#### password
+
+Basic 驗證密碼。
+
+#### path
+
+HTTP 請求路徑。
+
+#### headers
+
+HTTP 請求的額外標頭。
+
+#### version
+
+<Callout type="info" title="自 sing-box 1.15.0 起" />
+
+HTTP 版本。
+
+可用值：`1`、`2`、`3`。
+
+預設使用 `2`；若設定了 `path` 或 `Host` 標頭，則預設使用 `1`。
+
+`path` 與 `Host` 標頭僅在 `1` 時可用。
+
+為 `3` 時，[HTTP2 欄位](#http2-欄位)會由 [QUIC 欄位](#quic-欄位)取代。
+
+#### disable_version_fallback
+
+<Callout type="info" title="自 sing-box 1.15.0 起" />
+
+停用自動回退至較低的 HTTP 版本。
+
+#### tls
+
+TLS 設定，請參閱 [TLS](/configuration/shared/tls/#出站)。
+
+### HTTP2 欄位
+
+<Callout type="info" title="自 sing-box 1.15.0 起" />
+
+`version` 為 `2`（預設）時使用。
+
+請參閱 [HTTP2 欄位](/configuration/shared/http2/)了解詳情。
+
+### QUIC 欄位
+
+<Callout type="info" title="自 sing-box 1.15.0 起" />
+
+`version` 為 `3` 時使用。
+
+請參閱 [QUIC 欄位](/configuration/shared/quic/)了解詳情。
+
+### 撥號欄位
+
+請參閱[撥號欄位](/configuration/shared/dial/)了解詳情。

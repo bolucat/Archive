@@ -1,0 +1,80 @@
+---
+title: Cloudflare Origin CA
+---
+
+<Callout type="info" title="Sedan sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "cloudflare-origin-ca",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "api_token": "",
+  "origin_ca_key": "",
+  "request_type": "",
+  "requested_validity": 0,
+  "http_client": "" // eller {}
+}
+```
+
+### Fält [#fields]
+
+#### domain
+
+**Obligatoriskt**
+
+Lista med domännamn eller domännamn med jokertecken som ska ingå i certifikatet.
+
+#### data_directory
+
+Rotkatalog där det utfärdade certifikatet, den privata nyckeln och metadata lagras.
+
+Om fältet är tomt använder sing-box samma standarddatakatalog som certifikatleverantören ACME:
+`$XDG_DATA_HOME/certmagic` eller `$HOME/.local/share/certmagic`.
+
+#### api_token
+
+Cloudflare API-token som används för att skapa certifikatet.
+
+Hämta eller skapa en i [Cloudflare Dashboard > My Profile > API Tokens](https://dash.cloudflare.com/profile/api-tokens).
+
+Kräver behörigheten `Zone / SSL and Certificates / Edit`.
+
+Står i konflikt med `origin_ca_key`.
+
+#### origin_ca_key
+
+Cloudflare Origin CA-nyckel.
+
+Hämta den i [Cloudflare Dashboard > My Profile > API Tokens > API Keys > Origin CA Key](https://dash.cloudflare.com/profile/api-tokens).
+
+Står i konflikt med `api_token`.
+
+#### request_type
+
+Signaturtypen som ska begäras från Cloudflare.
+
+| Värde | Typ |
+|----------------------|-------------|
+| `origin-rsa`         | RSA         |
+| `origin-ecc`         | ECDSA P-256 |
+
+Om fältet är tomt används `origin-rsa`.
+
+#### requested_validity
+
+Certifikatets begärda giltighetstid i dagar.
+
+Tillgängliga värden: `7`, `30`, `90`, `365`, `730`, `1095`, `5475`.
+
+Om fältet är tomt används `5475` dagar (15 år).
+
+#### http_client
+
+HTTP-klient för alla leverantörens HTTP-förfrågningar.
+
+Se [HTTP-klientfält](/configuration/shared/http-client/) för mer information.

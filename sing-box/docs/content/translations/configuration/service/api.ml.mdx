@@ -1,0 +1,99 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="sing-box 1.14.0 മുതൽ" />
+
+പ്രവർത്തിക്കുന്ന sing-box ഇൻസ്റ്റൻസ് നിരീക്ഷിക്കാനും നിയന്ത്രിക്കാനുമുള്ള ഒരു gRPC സെർവറാണ് sing-box API സേവനം.
+
+iOS, macOS, Android എന്നിവയ്ക്കുള്ള [sing-box ഗ്രാഫിക്കൽ ക്ലയന്റുകൾ](/clients/) (റിമോട്ട് കൺട്രോൾ സവിശേഷത വഴി), അല്ലെങ്കിൽ [sing-box ഡാഷ്‌ബോർഡ്](https://github.com/SagerNet/sing-box-dashboard) വഴി ഇത് ആക്സസ് ചെയ്യാം.
+
+സെർവർ [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md) അഭ്യർത്ഥനകളും സ്വീകരിക്കുന്നു.
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // ലിസൺ ഫീൽഡുകൾ
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // അല്ലെങ്കിൽ {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### ലിസൺ ഫീൽഡുകൾ [#listen-fields]
+
+വിശദാംശങ്ങൾക്ക് [ലിസൺ ഫീൽഡുകൾ](/configuration/shared/listen/) കാണുക.
+
+### ഫീൽഡുകൾ [#fields]
+
+#### secret
+
+API-യ്ക്കുള്ള സീക്രട്ട്.
+
+ക്ലയന്റുകൾ സ്റ്റാൻഡേർഡ് `authorization: Bearer <secret>` gRPC മെറ്റാഡാറ്റ ഹെഡർ ഉപയോഗിച്ച് പ്രാമാണീകരിക്കുന്നു.
+
+ശൂന്യമാണെങ്കിൽ, പ്രാമാണീകരണം പ്രവർത്തനരഹിതമാണ്.
+
+#### access_control_allow_origin
+
+CORS അനുവദനീയ ഒറിജിനുകൾ, ശൂന്യമാണെങ്കിൽ `*` ഉപയോഗിക്കുന്നു.
+
+#### access_control_allow_private_network
+
+സ്വകാര്യ നെറ്റ്‌വർക്കിൽ നിന്നുള്ള ആക്സസ് അനുവദിക്കുക.
+
+#### dashboard
+
+API ലിസണറിൽ `/dashboard/`-ൽ ഡൗൺലോഡ് ചെയ്ത് സേവനം നൽകുന്ന വെബ് ഡാഷ്‌ബോർഡ്; മറ്റ് ബ്രൗസർ അഭ്യർത്ഥനകൾ ഇതിലേക്ക് റീഡയറക്ട് ചെയ്യപ്പെടുന്നു.
+
+<Callout type="info">
+
+ഒബ്ജക്റ്റിന് പകരം ഒരു ബൂളിയൻ മൂല്യമോ (`{ "enabled": <bool> }` എന്നതിന് തുല്യം) അല്ലെങ്കിൽ ഒരു സ്ട്രിംഗ് പാതയോ (`{ "enabled": true, "path": "<string>" }` എന്നതിന് തുല്യം) നൽകാം.
+
+</Callout>
+
+##### enabled
+
+ഡാഷ്‌ബോർഡ് പ്രവർത്തനക്ഷമമാക്കുക.
+
+##### path
+
+ഡാഷ്‌ബോർഡ് ഫയലുകൾ സംഭരിക്കുന്ന ഡയറക്ടറി.
+
+ഡിഫോൾട്ടായി വർക്കിംഗ് ഡയറക്ടറിയിലെ `dashboard` ഉപയോഗിക്കുന്നു.
+
+ഡയറക്ടറിയിൽ sing-box ഡൗൺലോഡ് ചെയ്യാത്ത ഫയലുകൾ ഉണ്ടെങ്കിൽ, അവ അതുപോലെ തന്നെ സേവനം നൽകും.
+
+##### download_url
+
+ഡാഷ്‌ബോർഡ് ആർക്കൈവിന്റെ (zip) ഡൗൺലോഡ് URL.
+
+ഡിഫോൾട്ടായി `https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip` ഉപയോഗിക്കുന്നു.
+
+##### http_client
+
+ഡാഷ്‌ബോർഡ് ഡൗൺലോഡ് ചെയ്യാൻ ഉപയോഗിക്കുന്ന HTTP ക്ലയന്റ്.
+
+വിശദാംശങ്ങൾക്ക് [HTTP ക്ലയന്റ് ഫീൽഡുകൾ](/configuration/shared/http-client/) കാണുക.
+
+##### update_interval
+
+ഡാഷ്‌ബോർഡിന്റെ അപ്ഡേറ്റ് ഇടവേള.
+
+ഡിഫോൾട്ടായി `1d` ഉപയോഗിക്കുന്നു.
+
+#### tls
+
+TLS കോൺഫിഗറേഷൻ, [TLS](/configuration/shared/tls/#inbound) കാണുക.

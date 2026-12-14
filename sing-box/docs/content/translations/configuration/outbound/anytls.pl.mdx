@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // Pola wybierania
+}
+```
+
+### Pola [#fields]
+
+#### server
+
+**Wymagane**
+
+Adres serwera.
+
+#### server_port
+
+**Wymagane**
+
+Port serwera.
+
+#### password
+
+**Wymagane**
+
+Hasło AnyTLS.
+
+#### idle_session_check_interval
+
+Interwał sprawdzania bezczynnych sesji. Domyślnie: 30s.
+
+#### idle_session_timeout
+
+Podczas sprawdzania zamyka sesje bezczynne dłużej niż ta wartość. Domyślnie: 30s.
+
+#### min_idle_session
+
+Podczas sprawdzania co najmniej pierwsze `n` bezczynnych sesji pozostaje otwartych. Wartość domyślna: `n`=0
+
+#### client_metadata
+
+Zobacz [metadane klienta AnyTLS](/manual/misc/anytls-client-metadata/).
+
+#### tls
+
+**Wymagane**
+
+Konfiguracja TLS, zobacz [TLS](/configuration/shared/tls/#outbound).
+
+### Pola wybierania [#dial-fields]
+
+Szczegóły w sekcji [Pola wybierania](/configuration/shared/dial/).

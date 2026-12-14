@@ -1,0 +1,337 @@
+---
+title: 無頭規則
+---
+
+<Callout type="info" title="sing-box 1.14.0 中的變更">
+
+- ➕ [package_name_regex](#package_name_regex)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 中的變更">
+
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 中的變更">
+
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+### 結構
+
+```json
+{
+  "rules": [
+    {
+      "query_type": [
+        "A",
+        "HTTPS",
+        32768
+      ],
+      "network": [
+        "tcp"
+      ],
+      "domain": [
+        "test.com"
+      ],
+      "domain_suffix": [
+        ".cn"
+      ],
+      "domain_keyword": [
+        "test"
+      ],
+      "domain_regex": [
+        "^stun\\..+"
+      ],
+      "source_ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "source_port": [
+        12345
+      ],
+      "source_port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "port": [
+        80,
+        443
+      ],
+      "port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "process_name": [
+        "curl"
+      ],
+      "process_path": [
+        "/usr/bin/curl"
+      ],
+      "process_path_regex": [
+        "^/usr/bin/.+"
+      ],
+      "package_name": [
+        "com.termux"
+      ],
+      "package_name_regex": [
+        "^com\\.termux.*"
+      ],
+      "network_type": [
+        "wifi"
+      ],
+      "network_is_expensive": false,
+      "network_is_constrained": false,
+      "network_interface_address": {
+        "wifi": [
+          "2000::/3"
+        ]
+      },
+      "default_interface_address": [
+        "2000::/3"
+      ],
+      "wifi_ssid": [
+        "My WIFI"
+      ],
+      "wifi_bssid": [
+        "00:00:00:00:00:00"
+      ],
+      "invert": false
+    },
+    {
+      "type": "logical",
+      "mode": "and",
+      "rules": [],
+      "invert": false
+    }
+  ]
+}
+```
+
+<Callout type="info">
+
+當內容只有一項時，可以省略 JSON 陣列 [] 標記。
+
+</Callout>
+
+### 預設欄位
+
+<Callout type="info">
+
+預設規則使用以下比對邏輯：  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `ip_cidr`) &&  
+(`port` || `port_range`) &&  
+`source_ip_cidr` &&\
+(`source_port` || `source_port_range`) &&  
+`其他欄位`
+
+</Callout>
+
+#### query_type
+
+<Callout type="info" title="sing-box 1.14.0 中的變更">
+
+當 DNS 規則參照此規則集時，若 DNS 規則是在不指定特定 DNS 伺服器的內部網域解析中被比對，此欄位現在同樣適用。請參閱[遷移指南](/migration/#dns-規則中的-ip_version-和-query_type-行為變更)。
+
+當 DNS 規則參照包含此欄位的規則集時，該 DNS 規則無法在同一 DNS 設定中與 DNS 規則中的舊版位址篩選欄位、舊版 `strategy` DNS 規則動作選項，以及舊版 `rule_set_ip_cidr_accept_empty` DNS 規則項目並用。
+
+</Callout>
+
+DNS 查詢類型。值可以是整數或類型名稱字串。
+
+#### network
+
+`tcp` 或 `udp`。
+
+#### domain
+
+比對完整網域。
+
+#### domain_suffix
+
+比對網域字尾。
+
+#### domain_keyword
+
+以關鍵字比對網域。
+
+#### domain_regex
+
+以正規表示式比對網域。
+
+#### source_ip_cidr
+
+比對來源 IP CIDR。
+
+#### ip_cidr
+
+<Callout type="info">
+
+在路由/DNS 規則中啟用 `rule_set_ipcidr_match_source` 時，`ip_cidr` 為 `source_ip_cidr` 的別名。
+
+</Callout>
+
+比對 IP CIDR。
+
+#### source_port
+
+比對來源連接埠。
+
+#### source_port_range
+
+比對來源連接埠範圍。
+
+#### port
+
+比對連接埠。
+
+#### port_range
+
+比對連接埠範圍。
+
+#### process_name
+
+<Callout type="info">
+
+僅支援 Linux、Windows 與 macOS。
+
+</Callout>
+
+比對處理程序名稱。
+
+#### process_path
+
+<Callout type="info">
+
+僅支援 Linux、Windows 與 macOS。
+
+</Callout>
+
+比對處理程序路徑。
+
+#### process_path_regex
+
+<Callout type="info">
+
+僅支援 Linux、Windows 與 macOS。
+
+</Callout>
+
+以正規表示式比對處理程序路徑。
+
+#### package_name
+
+比對 Android 套件名稱。
+
+#### package_name_regex
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+以正規表示式比對 Android 套件名稱。
+
+#### network_type
+
+<Callout type="info">
+
+僅支援 Android 與 Apple 平台上的圖形用戶端。
+
+</Callout>
+
+比對網路類型。
+
+可用值：`wifi`、`cellular`、`ethernet` 與 `other`。
+
+#### network_is_expensive
+
+<Callout type="info">
+
+僅支援 Android 與 Apple 平台上的圖形用戶端。
+
+</Callout>
+
+當網路被視為計量付費（Android）或被視為高成本，例如行動網路或個人熱點（Apple 平台）時符合。
+
+#### network_is_constrained
+
+<Callout type="info">
+
+僅支援 Apple 平台上的圖形用戶端。
+
+</Callout>
+
+當網路處於低數據模式時符合。
+
+#### network_interface_address
+
+<Callout type="info">
+
+僅支援 Android 與 Apple 平台上的圖形用戶端。
+
+</Callout>
+
+比對網路介面（可用值與 `network_type` 相同）的位址。
+
+#### default_interface_address
+
+<Callout type="info">
+
+僅支援 Linux、Windows 與 macOS。
+
+</Callout>
+
+比對預設介面的位址。
+
+#### wifi_ssid
+
+<Callout type="info">
+
+僅支援 Android 與 Apple 平台上的圖形用戶端。
+
+</Callout>
+
+比對 Wi-Fi SSID。
+
+#### wifi_bssid
+
+<Callout type="info">
+
+僅支援 Android 與 Apple 平台上的圖形用戶端。
+
+</Callout>
+
+比對 Wi-Fi BSSID。
+
+#### invert
+
+反轉比對結果。
+
+### 邏輯欄位
+
+#### type
+
+`logical`
+
+#### mode
+
+**必填**
+
+`and` 或 `or`
+
+#### rules
+
+**必填**
+
+包含的規則。

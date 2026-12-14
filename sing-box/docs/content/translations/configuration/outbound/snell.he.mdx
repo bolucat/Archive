@@ -1,0 +1,127 @@
+---
+title: Snell
+---
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 4,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "obfs_mode": "",
+  "obfs_host": "",
+
+  ... // שדות חיוג
+}
+```
+
+### מבנה גרסה 6 [#version-6-structure]
+
+```json
+{
+  "type": "snell",
+  "tag": "snell-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": 6,
+  "psk": "password",
+  "userkey": "",
+  "reuse": false,
+  "network": "tcp",
+  "mode": "",
+
+  ... // שדות חיוג
+}
+```
+
+### שדות [#fields]
+
+#### server
+
+**חובה**
+
+כתובת השרת.
+
+#### server_port
+
+**חובה**
+
+פורט השרת.
+
+#### version
+
+**חובה**
+
+גרסת פרוטוקול Snell, אחד מהערכים `4`, ‏`6`.
+
+גרסה `4` תומכת בערפול HTTP ‏(`obfs_mode` / `obfs_host`); גרסה `6`
+מחליפה אותו בעיצוב תעבורה (`mode`) ודורשת `psk` באורך של 12 עד 255
+בתים.
+
+<Callout type="info">
+
+מכיוון שבכוונה איננו תומכים במצב ה-Proxy של QUIC ב-Snell v5, פרוטוקול התקשורת של v5
+זהה בפועל ל-v4, ולכן לא מסופקים שרת v4 או לקוח v5 נפרדים.
+
+</Callout>
+
+#### psk
+
+**חובה**
+
+המפתח המשותף מראש.
+
+#### userkey
+
+מפתח המשתמש, המשמש לאימות מול שרת מרובה משתמשים.
+
+#### reuse
+
+הפעלת שימוש חוזר בחיבורים (הפקודה `CONNECT` של Snell v2).
+
+#### network
+
+הרשת המופעלת
+
+אחד מ-`tcp` `udp`.
+
+שתיהן מופעלות כברירת מחדל.
+
+#### obfs_mode
+
+**גרסה 4 בלבד**
+
+מצב ערפול HTTP, אחד מהערכים `none`, ‏`http`.
+
+כברירת מחדל נעשה שימוש ב-`none`.
+
+#### obfs_host
+
+**גרסה 4 בלבד**
+
+כותרת ה-HTTP ‏`Host` שנשלחת כאשר `obfs_mode` הוא `http`.
+
+כברירת מחדל נעשה שימוש ב-`bing.com`.
+
+#### mode
+
+**גרסה 6 בלבד**
+
+מצב עיצוב התעבורה, אחד מהערכים `default`, ‏`unshaped`, ‏`unsafe-raw`.
+
+כברירת מחדל נעשה שימוש ב-`default`.
+
+### שדות חיוג [#dial-fields]
+
+לפרטים ראו [שדות חיוג](/configuration/shared/dial/).

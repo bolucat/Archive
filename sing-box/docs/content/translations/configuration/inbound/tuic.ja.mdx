@@ -1,0 +1,91 @@
+---
+title: TUIC
+---
+
+### 構造
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-in",
+  
+  ... // リッスンフィールド
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "059032A9-7D40-4A96-9BB1-36823D848068",
+      "password": "hello"
+    }
+  ],
+  "congestion_control": "cubic",
+  "auth_timeout": "3s",
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "tls": {},
+
+  ... // QUICフィールド
+}
+```
+
+### リッスンフィールド
+
+詳細は[リッスンフィールド](/configuration/shared/listen/)を参照してください。
+
+### フィールド
+
+#### users
+
+TUICユーザ。
+
+#### users.uuid
+
+**必須**
+
+TUICユーザのUUID。
+
+#### users.password
+
+TUICユーザのパスワード。
+
+#### congestion_control
+
+QUICの輻輳制御アルゴリズム。
+
+`cubic`、`new_reno`、`bbr`のいずれかです。
+
+デフォルトは`cubic`です。
+
+#### auth_timeout
+
+クライアントが認証コマンドを送信するまでサーバが待機する時間。
+
+デフォルトは`3s`です。
+
+#### zero_rtt_handshake
+
+クライアント側で0-RTT QUIC接続ハンドシェイクを有効にします。  
+プロトコルは完全に多重化されているため、パフォーマンスへの影響は大きくありません。  
+
+<Callout type="warn">
+
+リプレイ攻撃に対して脆弱であるため、無効にすることを強く推奨します。
+[Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones)を参照してください。
+
+</Callout>
+
+#### heartbeat
+
+接続を維持するためにハートビートパケットを送信する間隔。
+
+デフォルトは`10s`です。
+
+#### tls
+
+**必須**
+
+TLS設定。[TLS](/configuration/shared/tls/#インバウンド)を参照してください。
+
+### QUICフィールド
+
+詳細は[QUICフィールド](/configuration/shared/quic/)を参照してください。

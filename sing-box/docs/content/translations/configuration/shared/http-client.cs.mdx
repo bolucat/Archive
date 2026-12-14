@@ -1,0 +1,116 @@
+---
+title: Klient HTTP
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+### Struktura [#structure]
+
+Řetězec nebo objekt.
+
+V případě řetězce jde o tag sdíleného [klienta HTTP](/configuration/shared/http-client/) definovaného v `http_clients` nejvyšší úrovně.
+
+V případě objektu:
+
+```json
+{
+  "engine": "",
+  "version": 0,
+  "disable_version_fallback": false,
+  "headers": {},
+
+  ... // Pole HTTP2
+
+  "tls": {},
+
+  ... // Pole vytáčení
+}
+```
+
+### Pole [#fields]
+
+#### engine
+
+Použitý HTTP engine.
+
+Hodnoty:
+
+* `go` (výchozí)
+* `apple`
+
+`apple` používá NSURLSession a je k dispozici pouze na platformách Apple.
+
+<Callout type="warn">
+
+Pouze experimentální: nepoužívejte v kritických cestách v iOS a tvOS.
+
+</Callout>
+
+Podporovaná pole:
+
+* `headers`
+* `tls.server_name` (musí odpovídat hostiteli požadavku)
+* `tls.insecure`
+* `tls.min_version` / `tls.max_version`
+* `tls.certificate` / `tls.certificate_path`
+* `tls.certificate_sha256`
+* `tls.certificate_public_key_sha256`
+* Pole vytáčení
+
+Nepodporovaná pole:
+
+* `version`
+* `disable_version_fallback`
+* Pole HTTP2
+* Pole QUIC
+* `tls.engine`
+* `tls.alpn`
+* `tls.disable_sni`
+* `tls.cipher_suites`
+* `tls.curve_preferences`
+* `tls.client_certificate` / `tls.client_certificate_path` / `tls.client_key` / `tls.client_key_path`
+* `tls.fragment` / `tls.record_fragment`
+* `tls.kernel_tx` / `tls.kernel_rx`
+* `tls.ech`
+* `tls.utls`
+* `tls.reality`
+
+#### version
+
+Verze HTTP.
+
+Dostupné hodnoty: `1`, `2`, `3`.
+
+Ve výchozím stavu se používá `2`.
+
+Při `3` jsou [pole HTTP2](#http2-fields) nahrazena [poli QUIC](#quic-fields).
+
+#### disable_version_fallback
+
+Zakáže automatický návrat na nižší verzi HTTP.
+
+#### headers
+
+Vlastní HTTP hlavičky.
+
+Hlavička `Host` se použije jako hostitel požadavku.
+
+### Pole HTTP2 [#http2-fields]
+
+Když má `version` hodnotu `2` (výchozí).
+
+Podrobnosti viz [Pole HTTP2](/configuration/shared/http2/).
+
+### Pole QUIC [#quic-fields]
+
+Když má `version` hodnotu `3`.
+
+Podrobnosti viz [Pole QUIC](/configuration/shared/quic/).
+
+### Pole TLS [#tls-fields]
+
+Podrobnosti viz [TLS](/configuration/shared/tls/#outbound).
+
+### Pole vytáčení [#dial-fields]
+
+Podrobnosti viz [Pole vytáčení](/configuration/shared/dial/).

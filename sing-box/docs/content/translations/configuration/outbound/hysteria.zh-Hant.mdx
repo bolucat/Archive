@@ -1,0 +1,156 @@
+---
+title: Hysteria
+---
+
+<Callout type="info" title="sing-box 1.12.0 中的變更">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### 結構
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+  "auth": "",
+  "auth_str": "password",
+  "network": "",
+  "tls": {},
+
+  ... // QUIC 欄位
+
+  ... // 撥號欄位
+
+  // 已棄用
+
+  "recv_window_conn": 0,
+  "recv_window": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### 欄位
+
+#### server
+
+**必填**
+
+伺服器位址。
+
+#### server_port
+
+**必填**
+
+伺服器連接埠。
+
+#### server_ports
+
+伺服器連接埠範圍清單。
+
+與 `server_port` 衝突。
+
+#### hop_interval
+
+連接埠跳躍間隔。
+
+預設使用 `30s`。
+
+#### up, down
+
+**必填**
+
+格式：`[整數] [單位]`，例如：`100 Mbps, 640 KBps, 2 Gbps`
+
+支援的單位（區分大小寫，b 表示位元，B 表示位元組，8b = 1B）：
+
+    bps (每秒 bit)
+    Bps (每秒 byte)
+    Kbps (每秒 Kb)
+    KBps (每秒 KB)
+    Mbps (每秒 Mb)
+    MBps (每秒 MB)
+    Gbps (每秒 Gb)
+    GBps (每秒 GB)
+    Tbps (每秒 Tb)
+    TBps (每秒 TB)
+
+#### up_mbps, down_mbps
+
+**必填**
+
+以 Mbps 為單位的 `up, down`。
+
+#### obfs
+
+混淆密碼。
+
+#### auth
+
+base64 編碼的驗證密碼。
+
+#### auth_str
+
+驗證密碼。
+
+#### network
+
+啟用的網路協定。
+
+`tcp` 或 `udp`。
+
+預設皆啟用。
+
+#### tls
+
+**必填**
+
+TLS 設定，請參閱 [TLS](/configuration/shared/tls/#出站)。
+
+### QUIC 欄位
+
+請參閱 [QUIC 欄位](/configuration/shared/quic/)了解詳情。
+
+### 撥號欄位
+
+請參閱[撥號欄位](/configuration/shared/dial/)了解詳情。
+
+### 已棄用欄位
+
+#### recv_window_conn
+
+<Callout type="error" title="已在 sing-box 1.14.0 中棄用">
+
+請改用 QUIC 欄位 `stream_receive_window`。
+
+</Callout>
+
+#### recv_window
+
+<Callout type="error" title="已在 sing-box 1.14.0 中棄用">
+
+請改用 QUIC 欄位 `connection_receive_window`。
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="已在 sing-box 1.14.0 中棄用">
+
+請改用 QUIC 欄位 `disable_path_mtu_discovery`。
+
+</Callout>

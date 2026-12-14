@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // Field Dial
+}
+```
+
+### Field [#fields]
+
+#### server
+
+**Wajib**
+
+Alamat server.
+
+#### server_port
+
+**Wajib**
+
+Port server.
+
+#### password
+
+**Wajib**
+
+Kata sandi AnyTLS.
+
+#### idle_session_check_interval
+
+Interval pemeriksaan sesi diam (idle). Default: `30s`.
+
+#### idle_session_timeout
+
+Dalam pemeriksaan, tutup sesi yang telah diam lebih lama dari waktu ini. Default: `30s`.
+
+#### min_idle_session
+
+Dalam pemeriksaan, setidaknya `n` sesi diam pertama tetap dibuka. Nilai default: `n`=0.
+
+#### client_metadata
+
+Lihat [Metadata klien AnyTLS](/manual/misc/anytls-client-metadata/).
+
+#### tls
+
+**Wajib**
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#outbound).
+
+### Field Dial [#dial-fields]
+
+Lihat [Field Dial](/configuration/shared/dial/) untuk detailnya.

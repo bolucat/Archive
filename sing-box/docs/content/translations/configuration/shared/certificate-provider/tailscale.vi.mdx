@@ -1,0 +1,25 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-cert",
+  "endpoint": "ts-ep"
+}
+```
+
+### Các trường [#fields]
+
+#### endpoint
+
+**Bắt buộc**
+
+Tag của [endpoint Tailscale](/configuration/endpoint/tailscale/) cần dùng lại.
+
+Phải bật [MagicDNS và HTTPS](https://tailscale.com/kb/1153/enabling-https) trong bảng điều khiển quản trị Tailscale.

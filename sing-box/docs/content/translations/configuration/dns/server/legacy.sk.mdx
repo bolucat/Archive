@@ -1,0 +1,119 @@
+---
+title: Starší formát
+---
+
+<Callout type="error" title="Odstránené v sing-box 1.14.0">
+
+Staršie servery DNS boli označené ako zastarané v sing-box 1.12.0 a odstránené v sing-box 1.14.0, pozrite [Migrácia](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+<Callout type="info" title="Zmeny v sing-box 1.9.0">
+
+- ➕ [client_subnet](#client_subnet)
+
+</Callout>
+
+### Štruktúra [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "",
+        "address": "",
+        "address_resolver": "",
+        "address_strategy": "",
+        "strategy": "",
+        "detour": "",
+        "client_subnet": ""
+      }
+    ]
+  }
+}
+```
+
+### Polia [#fields]
+
+#### tag
+
+Značka servera DNS.
+
+#### address
+
+**Povinné**
+
+Adresa servera DNS.
+
+| Protokol | Formát |
+|---|---|
+| `System` | `local` |
+| `TCP` | `tcp://1.0.0.1` |
+| `UDP` | `8.8.8.8` `udp://8.8.4.4` |
+| `TLS` | `tls://dns.google` |
+| `HTTPS` | `https://1.1.1.1/dns-query` |
+| `QUIC` | `quic://dns.adguard.com` |
+| `HTTP3` | `h3://8.8.8.8/dns-query` |
+| `RCode` | `rcode://refused` |
+| `DHCP` | `dhcp://auto` alebo `dhcp://en0` |
+| [FakeIP](/configuration/dns/fakeip/) | `fakeip` |
+
+<Callout type="warn">
+
+Aby ste zabezpečili použitie systémového DNS Androidu namiesto vstavaného predvoleného prekladača Go, zapnite pri kompilácii CGO.
+
+</Callout>
+
+<Callout type="info">
+
+Prenos RCode sa často používa na blokovanie dopytov. Používajte ho spolu s pravidlami a voľbou pravidla `disable_cache`.
+
+</Callout>
+
+| RCode | Popis |
+|---|---|
+| `success` | `Bez chyby` |
+| `format_error` | `Chyba formátu` |
+| `server_failure` | `Chyba servera` |
+| `name_error` | `Neexistujúca doména` |
+| `not_implemented` | `Neimplementované` |
+| `refused` | `Dopyt odmietnutý` |
+
+#### address_resolver
+
+**Povinné, ak adresa obsahuje doménu**
+
+Značka iného servera na preklad názvu domény v adrese.
+
+#### address_strategy
+
+Doménová stratégia na preklad názvu domény v adrese.
+
+Jedna z hodnôt `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+Ak je prázdna, použije sa `dns.strategy`.
+
+#### strategy
+
+Predvolená doménová stratégia na preklad názvov domén.
+
+Jedna z hodnôt `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+Nemá žiadny účinok, ak je prepísaná inými nastaveniami.
+
+#### detour
+
+Značka odchádzajúceho spojenia na pripojenie k serveru DNS.
+
+Ak je prázdna, použije sa predvolené odchádzajúce spojenie.
+
+#### client_subnet
+
+Predvolene pripojí ku každému dopytu doplnkový záznam OPT `edns0-subnet` so zadaným IP prefixom.
+
+Ak je hodnotou IP adresa namiesto prefixu, automaticky sa pripojí `/32` alebo `/128`.
+
+Môže byť prepísané hodnotou `rules.[].client_subnet`.
+
+Prepisuje `dns.client_subnet`.

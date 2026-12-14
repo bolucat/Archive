@@ -1,0 +1,52 @@
+---
+title: Mixed
+---
+
+`mixed` ઇનબાઉન્ડ એ socks4, socks4a, socks5 અને http સર્વર છે.
+
+### માળખું [#structure]
+
+```json
+{
+  "type": "mixed",
+  "tag": "mixed-in",
+
+  ... // લિસન ફીલ્ડ
+
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "set_system_proxy": false
+}
+```
+
+### લિસન ફીલ્ડ [#listen-fields]
+
+વિગતો માટે [લિસન ફીલ્ડ](/configuration/shared/listen/) જુઓ.
+
+### ફીલ્ડ [#fields]
+
+#### users
+
+SOCKS અને HTTP યુઝર.
+
+ખાલી હોય તો કોઈ પ્રમાણીકરણની જરૂર નથી.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+ફક્ત Linux, Android, Windows અને macOS પર સમર્થિત.
+
+</Callout>
+
+<Callout type="warn">
+
+વિશેષાધિકાર વિના Android અને Apple પ્લેટફોર્મ પર કામ કરવા માટે, તેની જગ્યાએ tun.platform.http_proxy વાપરો.
+
+</Callout>
+
+શરૂ થાય ત્યારે સિસ્ટમ પ્રોક્સી કન્ફિગરેશન આપમેળે સેટ કરો અને બંધ થાય ત્યારે સાફ કરો.

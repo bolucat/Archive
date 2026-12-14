@@ -1,0 +1,130 @@
+---
+title: Hysteria
+---
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "hysteria",
+  "tag": "hysteria-in",
+  
+  ... // Listen-felter
+
+  "up": "100 Mbps",
+  "up_mbps": 100,
+  "down": "100 Mbps",
+  "down_mbps": 100,
+  "obfs": "fuck me till the daylight",
+
+  "users": [
+    {
+      "name": "sekai",
+      "auth": "",
+      "auth_str": "password"
+    }
+  ],
+  
+  "tls": {},
+
+  ... // QUIC-felter
+
+  // Forældet
+
+  "recv_window_conn": 0,
+  "recv_window_client": 0,
+  "max_conn_client": 0,
+  "disable_mtu_discovery": false
+}
+```
+
+### Listen-felter [#listen-fields]
+
+Se [Listen-felter](/configuration/shared/listen/) for detaljer.
+
+### Felter [#fields]
+
+#### up, down
+
+**Påkrævet**
+
+Format: `[Heltal] [Enhed]`, f.eks. `100 Mbps, 640 KBps, 2 Gbps`
+
+Understøttede enheder (forskel på store og små bogstaver, b = bit, B = bytes, 8b=1B):
+
+    bps (bit pr. sekund)
+    Bps (byte pr. sekund)
+    Kbps (kilobit pr. sekund)
+    KBps (kilobyte pr. sekund)
+    Mbps (megabit pr. sekund)
+    MBps (megabyte pr. sekund)
+    Gbps (gigabit pr. sekund)
+    GBps (gigabyte pr. sekund)
+    Tbps (terabit pr. sekund)
+    TBps (terabyte pr. sekund)
+
+#### up_mbps, down_mbps
+
+**Påkrævet**
+
+`up, down` i Mbps.
+
+#### obfs
+
+Obfuskeringsadgangskode.
+
+#### users
+
+Hysteria-brugere.
+
+#### users.auth
+
+Godkendelsesadgangskode i base64.
+
+#### users.auth_str
+
+Godkendelsesadgangskode.
+
+#### tls
+
+**Påkrævet**
+
+TLS-konfiguration, se [TLS](/configuration/shared/tls/#inbound).
+
+### QUIC-felter [#quic-fields]
+
+Se [QUIC-felter](/configuration/shared/quic/) for detaljer.
+
+### Forældede felter [#deprecated-fields]
+
+#### recv_window_conn
+
+<Callout type="error" title="Forældet i sing-box 1.14.0">
+
+Brug QUIC-feltet `stream_receive_window` i stedet.
+
+</Callout>
+
+#### recv_window_client
+
+<Callout type="error" title="Forældet i sing-box 1.14.0">
+
+Brug QUIC-feltet `connection_receive_window` i stedet.
+
+</Callout>
+
+#### max_conn_client
+
+<Callout type="error" title="Forældet i sing-box 1.14.0">
+
+Brug QUIC-feltet `max_concurrent_streams` i stedet.
+
+</Callout>
+
+#### disable_mtu_discovery
+
+<Callout type="error" title="Forældet i sing-box 1.14.0">
+
+Brug QUIC-feltet `disable_path_mtu_discovery` i stedet.
+
+</Callout>

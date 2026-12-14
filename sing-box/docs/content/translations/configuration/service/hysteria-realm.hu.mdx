@@ -1,0 +1,69 @@
+---
+title: Hysteria Realm
+---
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+A Hysteria Realm egy találkozási (rendezvous) szolgáltatás a Hysteria2 NAT-átjáráshoz.
+
+A NAT mögött lévő Hysteria2 szerverek a [`realm`](/configuration/inbound/hysteria2/#realm) inbound mezővel regisztrálnak a realmre, a kliensek pedig a [`realm`](/configuration/outbound/hysteria2/#realm) outbound mezővel csatlakoznak hozzájuk a realmen keresztül.
+
+### Szerkezet [#structure]
+
+```json
+{
+  "type": "hysteria-realm",
+
+  ... // Listen-mezők
+
+  "tls": {},
+
+  ... // HTTP2-mezők
+
+  "users": [
+    {
+      "name": "",
+      "token": "",
+      "max_realms": 0
+    }
+  ]
+}
+```
+
+### Listen-mezők [#listen-fields]
+
+Részletekért lásd: [Listen-mezők](/configuration/shared/listen/).
+
+### HTTP2-mezők [#http2-fields]
+
+Részletekért lásd: [HTTP2-mezők](/configuration/shared/http2/).
+
+### Mezők [#fields]
+
+#### tls
+
+TLS-konfiguráció, lásd: [TLS](/configuration/shared/tls/#inbound).
+
+Ha be van állítva, a realm HTTP/2-t szolgál ki TLS felett; egyébként sima HTTP/1.1-et.
+
+#### users
+
+**Kötelező**
+
+Engedélyezett felhasználók.
+
+#### users.name
+
+**Kötelező**
+
+Felhasználónév, amely a naplókban és kvótakulcsként használatos.
+
+#### users.token
+
+**Kötelező**
+
+Bearer token, amelyet a Hysteria2 inboundok és outboundok az `Authorization: Bearer <token>` fejléccel mutatnak be.
+
+#### users.max_realms
+
+Azon realm slotok maximális száma, amelyeket ez a felhasználó egyidejűleg birtokolhat.

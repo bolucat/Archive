@@ -1,0 +1,51 @@
+---
+title: NTP
+---
+
+組み込みの NTP クライアントサービスです。
+
+有効にすると、TLS/Shadowsocks/VMess などのプロトコルに時刻を提供します。時刻同期ができない環境で役立ちます。
+
+### 構造
+
+```json
+{
+  "ntp": {
+    "enabled": false,
+    "server": "time.apple.com",
+    "server_port": 123,
+    "interval": "30m",
+    
+    ... // ダイヤルフィールド
+  }
+}
+
+```
+
+### フィールド
+
+#### enabled
+
+NTP サービスを有効にします。
+
+#### server
+
+**必須**
+
+NTP サーバのアドレス。
+
+#### server_port
+
+NTP サーバのポート。
+
+デフォルトでは 123 が使用されます。
+
+#### interval
+
+時刻同期の間隔。
+
+デフォルトでは 30 分が使用されます。
+
+### ダイヤルフィールド
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/)を参照してください。

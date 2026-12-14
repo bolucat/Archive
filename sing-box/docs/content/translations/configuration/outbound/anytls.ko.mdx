@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### 구조
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // 다이얼 필드
+}
+```
+
+### 필드
+
+#### server
+
+**필수**
+
+서버 주소입니다.
+
+#### server_port
+
+**필수**
+
+서버 포트입니다.
+
+#### password
+
+**필수**
+
+AnyTLS 비밀번호입니다.
+
+#### idle_session_check_interval
+
+유휴 세션을 확인하는 간격입니다. 기본값: 30s.
+
+#### idle_session_timeout
+
+확인 시 이 시간보다 오래 유휴 상태인 세션을 닫습니다. 기본값: 30s.
+
+#### min_idle_session
+
+확인 시 최소한 처음 `n`개의 유휴 세션은 열린 상태로 유지됩니다. 기본값: `n`=0
+
+#### client_metadata
+
+[AnyTLS 클라이언트 메타데이터](/manual/misc/anytls-client-metadata/)를 확인하세요.
+
+#### tls
+
+**필수**
+
+TLS 설정입니다. [TLS](/configuration/shared/tls/#아웃바운드)를 참조하세요.
+
+### 다이얼 필드
+
+자세한 내용은 [다이얼 필드](/configuration/shared/dial/)를 참조하세요.

@@ -1,0 +1,70 @@
+---
+title: SOCKS
+---
+
+ขาออก `socks` คือไคลเอนต์ socks4/socks4a/socks5
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "type": "socks",
+  "tag": "socks-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "version": "5",
+  "username": "sekai",
+  "password": "admin",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+
+  ... // ฟิลด์ Dial
+}
+```
+
+### ฟิลด์ [#fields]
+
+#### server
+
+**จำเป็น**
+
+ที่อยู่เซิร์ฟเวอร์
+
+#### server_port
+
+**จำเป็น**
+
+พอร์ตเซิร์ฟเวอร์
+
+#### version
+
+เวอร์ชัน SOCKS เลือกได้หนึ่งค่าจาก `4` `4a` `5`
+
+ค่าเริ่มต้นคือ SOCKS5
+
+#### username
+
+ชื่อผู้ใช้ SOCKS
+
+#### password
+
+รหัสผ่าน SOCKS5
+
+#### network
+
+เครือข่ายที่เปิดใช้งาน
+
+เลือกได้หนึ่งค่าจาก `tcp` `udp`
+
+ค่าเริ่มต้นเปิดใช้งานทั้งสองเครือข่าย
+
+#### udp_over_tcp
+
+การตั้งค่าโปรโตคอล UDP over TCP
+
+ดูรายละเอียดที่ [UDP Over TCP](/configuration/shared/udp-over-tcp/)
+
+### ฟิลด์ Dial [#dial-fields]
+
+ดูรายละเอียดที่[ฟิลด์ Dial](/configuration/shared/dial/)

@@ -80,20 +80,32 @@ func (d *stackDevice) UpdateConfiguration(configuration Configuration) error {
 }
 
 func (d *stackDevice) WriteInboundBuffers(packetBuffers []*buf.Buffer) error {
-	return d.processInboundBuffers(packetBuffers, d.writeBuffers)
+	return d.WriteInboundBuffersWithUser(packetBuffers, "")
 }
 
 func (d *stackDevice) WaitWriteInboundBuffers(packetBuffers []*buf.Buffer) error {
-	return d.processInboundBuffers(packetBuffers, d.waitWriteBuffers)
+	return d.WaitWriteInboundBuffersWithUser(packetBuffers, "")
 }
 
-func (d *stackDevice) writeBuffers(packetBuffers []*buf.Buffer) error {
-	_, err := d.memoryTun.WritePackets(common.Map(packetBuffers, (*buf.Buffer).Bytes))
+func (d *stackDevice) WriteInboundBuffersWithUser(packetBuffers []*buf.Buffer, user string) error {
+	return d.processInboundBuffers(packetBuffers, func(buffers []*buf.Buffer) error {
+		return d.writeBuffers(buffers, user, false)
+	})
+}
+
+func (d *stackDevice) WaitWriteInboundBuffersWithUser(packetBuffers []*buf.Buffer, user string) error {
+	return d.processInboundBuffers(packetBuffers, func(buffers []*buf.Buffer) error {
+		return d.writeBuffers(buffers, user, true)
+	})
+}
+
+func (d *stackDevice) writeBuffers(packetBuffers []*buf.Buffer, user string, wait bool) error {
+	packets := common.Map(packetBuffers, (*buf.Buffer).Bytes)
+	if wait {
+		return d.memoryTun.WaitWritePacketsWithUser(packets, user)
+	}
+	_, err := d.memoryTun.WritePacketsWithUser(packets, user)
 	return err
-}
-
-func (d *stackDevice) waitWriteBuffers(packetBuffers []*buf.Buffer) error {
-	return d.memoryTun.WaitWritePackets(common.Map(packetBuffers, (*buf.Buffer).Bytes))
 }
 
 func (d *stackDevice) DialContext(ctx context.Context, network string, destination M.Socksaddr) (net.Conn, error) {

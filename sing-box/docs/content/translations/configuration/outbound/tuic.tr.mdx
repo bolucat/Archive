@@ -1,0 +1,121 @@
+---
+title: TUIC
+---
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "2DD61D93-75D8-4DA4-AC0E-6AECE7EAC365",
+  "password": "hello",
+  "congestion_control": "cubic",
+  "udp_relay_mode": "native",
+  "udp_over_stream": false,
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "network": "tcp",
+  "tls": {},
+
+  ... // QUIC alanları
+
+  ... // Dial alanları
+}
+```
+
+### Alanlar [#fields]
+
+#### server
+
+**Zorunlu**
+
+Sunucu adresi.
+
+#### server_port
+
+**Zorunlu**
+
+Sunucu bağlantı noktası.
+
+#### uuid
+
+**Zorunlu**
+
+TUIC kullanıcı UUID’si.
+
+#### password
+
+TUIC kullanıcı parolası.
+
+#### congestion_control
+
+QUIC tıkanıklık denetimi algoritması.
+
+Şunlardan biri: `cubic`, `new_reno`, `bbr`.
+
+Varsayılan olarak `cubic` kullanılır.
+
+#### udp_relay_mode
+
+UDP paket aktarım modu.
+
+| Mod    | Açıklama                                                             |
+|:-------|:---------------------------------------------------------------------|
+| native | yerel UDP özellikleri                                                |
+| quic   | QUIC akışları kullanan kayıpsız UDP aktarımı, ek yük getirir         |
+
+Varsayılan olarak `native` kullanılır.
+
+`udp_over_stream` ile çakışır.
+
+#### udp_over_stream
+
+Bu, TUIC’in sunmadığı QUIC akışı tabanlı bir UDP aktarım modu sağlamak üzere tasarlanmış [UDP over TCP protokolünün](/configuration/shared/udp-over-tcp/) TUIC uyarlamasıdır. Ek bir protokol olduğundan sunucu olarak sing-box’ı veya bu protokolle uyumlu başka bir programı kullanmanız gerekir.
+
+Bu modun düzgün bir UDP proxy senaryosunda olumlu bir etkisi yoktur ve yalnızca akış tabanlı UDP trafiğini (temelde QUIC akışlarını) aktarmak için uygulanmalıdır.
+
+`udp_relay_mode` ile çakışır.
+
+#### zero_rtt_handshake
+
+İstemci tarafında 0-RTT QUIC bağlantı el sıkışmasını etkinleştirir.  
+Protokol tamamen çoklandığı için performans üzerinde büyük bir etkisi yoktur.  
+
+<Callout type="warn">
+
+Yeniden oynatma saldırılarına açık olduğu için bunu devre dışı bırakmanız önemle önerilir.
+[Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones) yazısına bakın.
+
+</Callout>
+
+#### heartbeat
+
+Bağlantıyı canlı tutmak için kalp atışı paketlerinin gönderilme aralığı.
+
+Varsayılan olarak `10s` kullanılır.
+
+#### network
+
+Etkin ağ.
+
+`tcp` veya `udp` değerlerinden biri.
+
+Varsayılan olarak her ikisi de etkindir.
+
+#### tls
+
+**Zorunlu**
+
+TLS yapılandırması; [TLS](/configuration/shared/tls/#outbound) bölümüne bakın.
+
+### QUIC alanları [#quic-fields]
+
+Ayrıntılar için [QUIC alanları](/configuration/shared/quic/) bölümüne bakın.
+
+### Dial alanları [#dial-fields]
+
+Ayrıntılar için [Dial alanları](/configuration/shared/dial/) bölümüne bakın.

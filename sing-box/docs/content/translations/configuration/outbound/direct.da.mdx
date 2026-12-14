@@ -1,0 +1,52 @@
+---
+title: Direct
+---
+
+<Callout type="info" title="Ændringer i sing-box 1.11.0">
+
+- ⏳ [override_address](#override_address)
+- ⏳ [override_port](#override_port)
+
+</Callout>
+
+`direct`-outbound sender anmodninger direkte.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-out",
+  
+  "override_address": "1.0.0.1",
+  "override_port": 53,
+  
+  ... // Dial-felter
+}
+```
+
+### Felter [#fields]
+
+#### override_address
+
+<Callout type="error" title="Forældet i sing-box 1.11.0">
+
+Felter til tilsidesættelse af destination er forældede i sing-box 1.11.0 og fjernes i sing-box 1.13.0, se [Migrering](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Tilsidesæt forbindelsens destinationsadresse.
+
+#### override_port
+
+<Callout type="error" title="Forældet i sing-box 1.11.0">
+
+Felter til tilsidesættelse af destination er forældede i sing-box 1.11.0 og fjernes i sing-box 1.13.0, se [Migrering](/migration/#migrate-destination-override-fields-to-route-options).
+
+</Callout>
+
+Tilsidesæt forbindelsens destinationsport.
+
+### Dial-felter [#dial-fields]
+
+Se [Dial-felter](/configuration/shared/dial/) for detaljer.

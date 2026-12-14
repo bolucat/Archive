@@ -1,0 +1,63 @@
+---
+title: VLESS
+---
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-in",
+
+  ... // Luistervelden
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+      "flow": ""
+    }
+  ],
+  "tls": {},
+  "multiplex": {},
+  "transport": {}
+}
+```
+
+### Luistervelden [#listen-fields]
+
+Zie [Luistervelden](/configuration/shared/listen/) voor meer informatie.
+
+### Velden [#fields]
+
+#### users
+
+**Vereist**
+
+VLESS-gebruikers.
+
+#### users.uuid
+
+**Vereist**
+
+VLESS-gebruikers-ID.
+
+#### users.flow
+
+VLESS-subprotocol.
+
+Beschikbare waarden:
+
+* `xtls-rprx-vision`
+
+#### tls
+
+TLS-configuratie, zie [TLS](/configuration/shared/tls/#inbound).
+
+#### multiplex
+
+Zie [Multiplex](/configuration/shared/multiplex/#inbound) voor meer informatie.
+
+#### transport
+
+Configuratie van het V2Ray-transport, zie [V2Ray-transport](/configuration/shared/v2ray-transport/).

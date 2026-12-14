@@ -1,0 +1,1686 @@
+---
+title: Migración
+---
+
+## 1.15.0
+
+### Migrar la pila TUN [#migrate-tun-stack]
+
+Desde 1.15.0, sing-tun utiliza su propia pila TCP/IP, con mejoras sustanciales respecto a todas las
+implementaciones anteriores en rendimiento máximo, eficiencia energética y uso de memoria.
+Elimina la opción `stack` para usarla.
+
+La opción `stack` está obsoleta en sing-box 1.15.0 y se eliminará en sing-box 1.17.0.
+
+La [etiqueta de compilación](/installation/build-from-source/#build-tags) `with_gvisor` ya no se incluye de forma predeterminada;
+configurar `gvisor` o `mixed` sin ella genera una advertencia de obsolescencia y recurre a la pila TCP/IP propia de sing-tun.
+
+<Tabs items={["Obsoleto", "Migrado"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"],
+      "stack": "system"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Migrado">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": ["172.18.0.1/30"]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.14.0
+
+### Migrar los datos del cliente independiente de macOS [#migrate-the-macos-standalone-client-data]
+
+Los clientes para las plataformas de Apple han migrado a una nueva cuenta de desarrollador de Apple, por lo que el cliente independiente de macOS
+es una nueva aplicación y los perfiles y ajustes no se heredan.
+
+Antes de iniciar sing-box 1.14.0-rc.2 o una versión posterior, puedes migrarlos con los siguientes comandos:
+
+```bash
+mv ~/Library/Group\ Containers/287TTNZF8L.io.nekohasekai.sfavt \
+  ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+```
+
+Si ya has migrado usando una versión anterior de este comando y aparece una solicitud de permisos
+al iniciar, ejecuta los siguientes comandos y reinicia la aplicación:
+
+```bash
+xattr -c ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt
+rm ~/Library/Group\ Containers/P8XK3KHB48.io.nekohasekai.sfamt/.com.apple.containermanagerd.metadata.plist
+tccutil reset All io.nekohasekai.sfamt.standalone
+```
+
+### Migrar ACME en línea al proveedor de certificados [#migrate-inline-acme-to-certificate-provider]
+
+Las opciones ACME en línea en TLS están obsoletas y pueden sustituirse por proveedores de certificados.
+
+La mayoría de los campos de `tls.acme` pueden trasladarse sin cambios al proveedor de certificados ACME.
+Consulta [ACME](/configuration/shared/certificate-provider/acme/) para ver los campos añadidos en sing-box 1.14.0.
+
+<Callout type="info" title="Referencias">
+
+[TLS](/configuration/shared/tls/#certificate_provider) /
+[Proveedor de certificados](/configuration/shared/certificate-provider/)
+
+</Callout>
+
+<Tabs items={["Obsoleto", "En línea", "Compartido"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "acme": {
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="En línea">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": {
+          "type": "acme",
+          "domain": ["example.com"],
+          "email": "admin@example.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Compartido">
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "acme",
+      "tag": "my-cert",
+      "domain": ["example.com"],
+      "email": "admin@example.com"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "trojan",
+      "tls": {
+        "enabled": true,
+        "certificate_provider": "my-cert"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrar los campos de filtrado de direcciones a la coincidencia de respuestas [#migrate-address-filter-fields-to-response-matching]
+
+Los campos heredados de filtrado de direcciones (`ip_cidr`, `ip_is_private` sin `match_response`) en las reglas DNS están obsoletos,
+junto con el elemento heredado `rule_set_ip_cidr_accept_empty` de las reglas DNS. Una regla DNS que haga referencia a un conjunto de reglas
+que solo contenga elementos `ip_cidr` (por ejemplo, un conjunto de reglas GeoIP) sin `match_response` también se rechaza
+al iniciar cuando las reglas DNS utilizan funciones añadidas en sing-box 1.14.0, como `evaluate`, `match_response`
+o `ip_version`.
+
+En sing-box 1.14.0, utiliza la acción [`evaluate`](/configuration/dns/rule_action/#evaluate)
+para obtener una respuesta DNS y luego haz la coincidencia explícitamente con `match_response`.
+
+<Callout type="info" title="Referencias">
+
+[Regla DNS](/configuration/dns/rule/) /
+[Acción de regla DNS](/configuration/dns/rule_action/#evaluate)
+
+</Callout>
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "action": "evaluate",
+        "server": "remote"
+      },
+      {
+        "match_response": true,
+        "rule_set": "geoip-cn",
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "action": "route",
+        "server": "remote"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrar la caché DNS independiente [#migrate-independent-dns-cache]
+
+`independent_cache` está obsoleto; elimina el campo.
+
+<Callout type="info" title="Referencias">
+
+[DNS](/configuration/dns/)
+
+</Callout>
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "dns": {
+    "independent_cache": true
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "dns": {}
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrar `store_rdrc` [#migrate-store_rdrc]
+
+`store_rdrc` está obsoleto y puede sustituirse por `store_dns`,
+que guarda la caché DNS completa en el archivo de caché.
+
+<Callout type="info" title="Referencias">
+
+[Archivo de caché](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_rdrc": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_dns": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Cambios de comportamiento de `ip_version` y `query_type` en reglas DNS [#ip_version-and-query_type-behavior-changes-in-dns-rules]
+
+En sing-box 1.14.0, el comportamiento de
+[`ip_version`](/configuration/dns/rule/#ip_version) y
+[`query_type`](/configuration/dns/rule/#query_type) en las reglas DNS, junto con
+[`query_type`](/configuration/rule-set/headless-rule/#query_type) en los conjuntos de reglas
+referenciados, cambia en dos aspectos.
+
+En primer lugar, estos campos ahora también surten efecto cuando una regla DNS coincide desde una
+resolución interna de dominio que no apunta a un servidor DNS específico, como
+la acción de regla de enrutamiento [`resolve`](/configuration/route/rule_action/#resolve)
+sin un `server` configurado.
+
+En segundo lugar, configurar `ip_version` o `query_type` en una regla DNS, o hacer referencia a un
+conjunto de reglas que contenga `query_type`, ya no es compatible en la misma configuración DNS
+con los campos heredados de filtrado de direcciones en reglas DNS, la opción heredada
+`strategy` de la acción de regla DNS ni el elemento heredado `rule_set_ip_cidr_accept_empty`
+de reglas DNS. Una configuración así se rechazará al iniciar. Para combinar
+estos campos con el filtrado basado en direcciones, migra a la coincidencia de respuestas mediante
+la acción [`evaluate`](/configuration/dns/rule_action/#evaluate) y
+[`match_response`](/configuration/dns/rule/#match_response); consulta
+[Migrar los campos de filtrado de direcciones a la coincidencia de respuestas](#migrate-address-filter-fields-to-response-matching).
+
+<Callout type="info" title="Referencias">
+
+[Regla DNS](/configuration/dns/rule/) /
+[Regla headless](/configuration/rule-set/headless-rule/) /
+[Acción de regla de enrutamiento](/configuration/route/rule_action/#resolve)
+
+</Callout>
+
+## 1.12.0
+
+### Migrar a los nuevos formatos de servidor DNS [#migrate-to-new-dns-server-formats]
+
+Los servidores DNS se han refactorizado para ofrecer un mejor rendimiento y escalabilidad.
+
+<Callout type="info" title="Referencias">
+
+[Servidor DNS](/configuration/dns/server/) /
+[Servidor DNS heredado](/configuration/dns/server/legacy/)
+
+</Callout>
+
+<Tabs items={["Local", "TCP", "UDP", "TLS", "HTTPS", "QUIC", "HTTP3", "DHCP", "FakeIP", "RCode", "Servidores con dirección de dominio", "Servidores con estrategia", "Servidores con subred de cliente"]}>
+<Tab value="Local">
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TCP">
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tcp://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tcp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="UDP">
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="TLS">
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "tls://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "tls",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTPS">
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="QUIC">
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "quic://1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "quic",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="HTTP3">
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "h3://1.1.1.1/dns-query"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "h3",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DHCP">
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "dhcp://auto"
+      },
+      {
+        "address": "dhcp://en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+      },
+      {
+        "type": "dhcp",
+        "interface": "en0"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="FakeIP">
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "address": "fakeip",
+        "tag": "fakeip"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ],
+    "fakeip": {
+      "enabled": true,
+      "inet4_range": "198.18.0.0/15",
+      "inet6_range": "2001:2::/48"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "fakeip",
+        "tag": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "2001:2::/48"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "server": "fakeip"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="RCode">
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "rcode://refused"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "dns": {
+    "rules": [
+      {
+        "domain": [
+          "example.com"
+        ],
+        // otras reglas
+
+        "action": "predefined",
+        "rcode": "REFUSED"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Servidores con dirección de dominio">
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https://dns.google/dns-query",
+        "address_resolver": "google"
+      },
+      {
+        "tag": "google",
+        "address": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "https",
+        "server": "dns.google",
+        "domain_resolver": "google"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Servidores con estrategia">
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1",
+        "strategy": "ipv4_only"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "strategy": "prefer_ipv6"
+      }
+    ],
+    "strategy": "ipv4_only"
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="Servidores con subred de cliente">
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "1.1.1.1"
+      },
+      {
+        "tag": "google",
+        "address": "8.8.8.8",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "udp",
+        "server": "1.1.1.1"
+      },
+      {
+        "type": "udp",
+        "tag": "google",
+        "server": "8.8.8.8"
+      }
+    ],
+    "rules": [
+      {
+        "domain": "google.com",
+        "server": "google",
+        "client_subnet": "1.1.1.1"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### Migrar los elementos `outbound` de reglas DNS al resolvedor de dominios [#migrate-outbound-dns-rule-items-to-domain-resolver]
+
+Las reglas DNS heredadas `outbound` están obsoletas y pueden sustituirse por las nuevas opciones de resolvedor de dominios.
+
+<Callout type="info" title="Referencias">
+
+[Regla DNS](/configuration/dns/rule/#outbound) /
+[Campos de marcación](/configuration/shared/dial/#domain_resolver) /
+[Enrutamiento](/configuration/route/#default_domain_resolver)
+
+</Callout>
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "local",
+        "tag": "local"
+      }
+    ],
+    "rules": [
+      {
+        "outbound": "any",
+        "server": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "rewrite_ttl": 60,
+        "client_subnet": "1.1.1.1"
+      },
+      // o "domain_resolver": "local",
+    }
+  ],
+
+  // o
+
+  "route": {
+    "default_domain_resolver": {
+      "server": "local",
+      "rewrite_ttl": 60,
+      "client_subnet": "1.1.1.1"
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrar la opción `domain_strategy` de salientes al resolvedor de dominios [#migrate-outbound-domain-strategy-option-to-domain-resolver]
+
+<Callout type="info" title="Referencias">
+
+[Campos de marcación](/configuration/shared/dial/#domain_strategy)
+
+</Callout>
+
+La opción `domain_strategy` en los campos de marcación está obsoleta y puede sustituirse por la nueva opción de resolvedor de dominios.
+
+Ten en cuenta que, dado que algunos de los nuevos servidores DNS introducidos en sing-box 1.12 utilizan los campos de marcación,
+algunos usuarios creen erróneamente que `domain_strategy` es la misma función que en los servidores DNS heredados.
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_strategy": "prefer_ipv4",
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+ {
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ]
+  },
+  "outbounds": [
+    {
+      "type": "socks",
+      "server": "example.org",
+      "server_port": 2080,
+      "domain_resolver": {
+        "server": "local",
+        "strategy": "prefer_ipv4"
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.11.0
+
+### Migrar los salientes especiales heredados a acciones de reglas [#migrate-legacy-special-outbounds-to-rule-actions]
+
+Los salientes especiales heredados están obsoletos y pueden sustituirse por acciones de reglas.
+
+<Callout type="info" title="Referencias">
+
+[Acción de regla](/configuration/route/rule_action/) / 
+[Block](/configuration/outbound/block/) / 
+[DNS](/configuration/outbound/dns/)
+
+</Callout>
+
+<Tabs items={["Block", "DNS"]}>
+<Tab value="Block">
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "block",
+      "tag": "block"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "outbound": "block"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        ...,
+
+        "action": "reject"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="DNS">
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "inbound": [
+    {
+      ...,
+
+      "sniff": true
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "dns",
+      "type": "dns"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "protocol": "dns",
+        "outbound": "dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+</Tabs>
+
+### Migrar los campos de entrante heredados a acciones de reglas [#migrate-legacy-inbound-fields-to-rule-actions]
+
+Los campos de entrante están obsoletos y pueden sustituirse por acciones de reglas.
+
+<Callout type="info" title="Referencias">
+
+[Campos de escucha](/configuration/shared/listen/) /
+[Regla](/configuration/route/rule/) / 
+[Acción de regla](/configuration/route/rule_action/) / 
+[Regla DNS](/configuration/dns/rule/) / 
+[Acción de regla DNS](/configuration/dns/rule_action/)
+
+</Callout>
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "sniff": true,
+      "sniff_timeout": "1s",
+      "domain_strategy": "prefer_ipv4"
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "in"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "inbound": "in",
+        "action": "resolve",
+        "strategy": "prefer_ipv4"
+      },
+      {
+        "inbound": "in",
+        "action": "sniff",
+        "timeout": "1s"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrar los campos de sustitución de destino a opciones de ruta [#migrate-destination-override-fields-to-route-options]
+
+Los campos de sustitución de destino en el saliente direct están obsoletos y pueden sustituirse por opciones de ruta.
+
+<Callout type="info" title="Referencias">
+
+[Acción de regla](/configuration/route/rule_action/) /
+[Direct](/configuration/outbound/direct/)
+
+</Callout>
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "direct",
+      "override_address": "1.1.1.1",
+      "override_port": 443
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "action": "route-options", // o route
+        "override_address": "1.1.1.1",
+        "override_port": 443
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrar el saliente WireGuard a endpoint [#migrate-wireguard-outbound-to-endpoint]
+
+El saliente WireGuard está obsoleto y puede sustituirse por un endpoint.
+
+<Callout type="info" title="Referencias">
+
+[Endpoint](/configuration/endpoint/) /
+[Endpoint WireGuard](/configuration/endpoint/wireguard/) /
+[Saliente WireGuard](/configuration/outbound/wireguard/)
+
+</Callout>
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "wireguard",
+      "tag": "wg-out",
+
+      "server": "127.0.0.1",
+      "server_port": 10001,
+      "system_interface": true,
+      "gso": true,
+      "interface_name": "wg0",
+      "local_address": [
+        "10.0.0.1/32"
+      ],
+      "private_key": "<private_key>",
+      "peer_public_key": "<peer_public_key>",
+      "pre_shared_key": "<pre_shared_key>",
+      "reserved": [0, 0, 0],
+      "mtu": 1408
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "endpoints": [
+    {
+      "type": "wireguard",
+      "tag": "wg-ep",
+      "system": true,
+      "name": "wg0",
+      "mtu": 1408,
+      "address": [
+        "10.0.0.2/32"
+      ],
+      "private_key": "<private_key>",
+      "listen_port": 10000,
+      "peers": [
+        {
+          "address": "127.0.0.1",
+          "port": 10001,
+          "public_key": "<peer_public_key>",
+          "pre_shared_key": "<pre_shared_key>",
+          "allowed_ips": [
+            "0.0.0.0/0"
+          ],
+          "persistent_keepalive_interval": 30,
+          "reserved": [0, 0, 0]
+        }
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.10.0
+
+### Fusión de los campos de dirección de TUN [#tun-address-fields-are-merged]
+
+`inet4_address` e `inet6_address` se han fusionado en `address`,
+`inet4_route_address` e `inet6_route_address` se han fusionado en `route_address`,
+`inet4_route_exclude_address` e `inet6_route_exclude_address` se han fusionado en `route_exclude_address`.
+
+<Callout type="info" title="Referencias">
+
+[TUN](/configuration/inbound/tun/)
+
+</Callout>
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "inet4_address": "172.19.0.1/30",
+      "inet6_address": "fdfe:dcba:9876::1/126",
+      "inet4_route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1"
+      ],
+      "inet6_route_address": [
+        "::/1",
+        "8000::/1"
+      ],
+      "inet4_route_exclude_address": [
+        "192.168.0.0/16"
+      ],
+      "inet6_route_exclude_address": [
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9876::1/126"
+      ],
+      "route_address": [
+        "0.0.0.0/1",
+        "128.0.0.0/1",
+        "::/1",
+        "8000::/1"
+      ],
+      "route_exclude_address": [
+        "192.168.0.0/16",
+        "fc00::/7"
+      ]
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## 1.9.5
+
+### Actualizaciones del Bundle Identifier en clientes para plataformas de Apple [#bundle-identifier-updates-in-apple-platform-clients]
+
+Debido a problemas con nuestra antigua cuenta de desarrollador de Apple,
+solo podemos cambiar los Bundle Identifier para volver a publicar las aplicaciones de sing-box,
+lo que implica que los datos no se heredarán automáticamente.
+
+En iOS, debes hacer una copia de seguridad de tus datos antiguos manualmente (si aún tienes acceso a ellos);  
+en tvOS, debes volver a importar los perfiles desde tu iPhone o iPad, o crearlos manualmente;  
+en macOS, puedes migrar la carpeta de datos mediante el siguiente comando:
+
+```bash
+cd ~/Library/Group\ Containers && \ 
+  mv group.io.nekohasekai.sfa group.io.nekohasekai.sfavt
+```
+
+## 1.9.0
+
+### Actualización del comportamiento de `domain_suffix` [#domain_suffix-behavior-update]
+
+Antes de sing-box 1.9.0, `domain_suffix` coincidía con sufijos literales.
+
+sing-box 1.9.0 modifica el comportamiento de `domain_suffix`: si el valor de la regla empieza por `.`,
+el comportamiento no cambia; de lo contrario, coincide con `(domain|.+\.domain)`.
+
+### Actualización del formato de `process_path` en Windows [#process_path-format-update-on-windows]
+
+La regla `process_path` de sing-box se hereda de Clash:
+el código original utiliza el formato de ruta del sistema local (p. ej., `\Device\HarddiskVolume1\folder\program.exe`),
+pero cuando el dispositivo tiene varios discos, el número de serie de HarddiskVolume no es estable.
+
+sing-box 1.9.0 hace que QueryFullProcessImageNameW devuelva una ruta Win32 (como `C:\folder\program.exe`),
+lo que afectará a los usos existentes de `process_path` en Windows.
+
+## 1.8.0
+
+### Migrar el archivo de caché de Clash API a opciones independientes [#migrate-cache-file-from-clash-api-to-independent-options]
+
+<Callout type="info" title="Referencias">
+
+[Clash API](/configuration/experimental/clash-api/) / 
+[Archivo de caché](/configuration/experimental/cache-file/)
+
+</Callout>
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "experimental": {
+    "clash_api": {
+      "cache_file": "cache.db", // valor predeterminado
+      "cahce_id": "my_profile2",
+      "store_mode": true,
+      "store_selected": true,
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "experimental"  : {
+    "cache_file": {
+      "enabled": true,
+      "path": "cache.db", // valor predeterminado
+      "cache_id": "my_profile2",
+      "store_fakeip": true
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrar GeoIP a conjuntos de reglas [#migrate-geoip-to-rule-sets]
+
+<Callout type="info" title="Referencias">
+
+[GeoIP](/configuration/route/geoip/) / 
+[Enrutamiento](/configuration/route/) / 
+[Regla de enrutamiento](/configuration/route/rule/) / 
+[Regla DNS](/configuration/dns/rule/) / 
+[conjunto de reglas](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+Los comandos `sing-box geoip` pueden ayudarte a convertir archivos GeoIP personalizados en conjuntos de reglas.
+
+</Callout>
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geoip": "private",
+        "outbound": "direct"
+      },
+      {
+        "geoip": "cn",
+        "outbound": "direct"
+      },
+      {
+        "source_geoip": "cn",
+        "outbound": "block"
+      }
+    ],
+    "geoip": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-cn",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "geoip-us",
+        "rule_set_ipcidr_match_source": true,
+        "outbound": "block"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geoip-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-cn.srs",
+        "download_detour": "proxy"
+      },
+      {
+        "tag": "geoip-us",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geoip/rule-set/geoip-us.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // necesario para guardar la caché de los conjuntos de reglas
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+### Migrar Geosite a conjuntos de reglas [#migrate-geosite-to-rule-sets]
+
+<Callout type="info" title="Referencias">
+
+[Geosite](/configuration/route/geosite/) / 
+[Enrutamiento](/configuration/route/) / 
+[Regla de enrutamiento](/configuration/route/rule/) / 
+[Regla DNS](/configuration/dns/rule/) / 
+[conjunto de reglas](/configuration/rule-set/)
+
+</Callout>
+
+<Callout type="idea">
+
+Los comandos `sing-box geosite` pueden ayudarte a convertir archivos Geosite personalizados en conjuntos de reglas.
+
+</Callout>
+
+<Tabs items={["Obsoleto", "Nuevo"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "geosite": "cn",
+        "outbound": "direct"
+      }
+    ],
+    "geosite": {
+      "download_detour": "proxy"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab value="Nuevo">
+
+```json
+{
+  "route": {
+    "rules": [
+      {
+        "rule_set": "geosite-cn",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geosite-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs",
+        "download_detour": "proxy"
+      }
+    ]
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true // necesario para guardar la caché de los conjuntos de reglas
+    }
+  }
+}
+```
+
+</Tab>
+</Tabs>

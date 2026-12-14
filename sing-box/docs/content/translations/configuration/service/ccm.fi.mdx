@@ -1,0 +1,133 @@
+---
+title: CCM
+---
+
+<Callout type="error" title="Poistettu sing-box 1.14.10:ssa">
+
+CCM-palvelu poistettiin sing-box 1.14.10:ssa. Tällä käytöllä ei ole arvoa; käytä sen sijaan ADE:tä. Palvelu ei ole pitkään aikaan pystynyt toimimaan kunnolla ja sisältää riskejä.
+
+</Callout>
+
+CCM (Claude Code Multiplexer) -palvelu on kanavointipalvelu, jonka avulla voit käyttää paikallista Claude Code -tilaustasi etänä mukautettujen tunnusten avulla.
+
+Se hoitaa OAuth-todennuksen Clauden API:n kanssa paikallisella koneellasi, kun taas etä-Claude Code voi todentaa itsensä Auth-tunnuksilla `ANTHROPIC_AUTH_TOKEN`-ympäristömuuttujan kautta.
+
+### Rakenne [#structure]
+
+```json
+{
+  "type": "ccm",
+
+  ... // Listen-kentät
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### Listen-kentät [#listen-fields]
+
+Katso lisätietoja kohdasta [Listen-kentät](/configuration/shared/listen/).
+
+### Kentät [#fields]
+
+#### credential_path
+
+Polku Claude Coden OAuth-tunnistetiedostoon.
+
+Jos kenttää ei määritetä, oletuksena käytetään polkua:
+- `$CLAUDE_CONFIG_DIR/.credentials.json`, jos `CLAUDE_CONFIG_DIR`-ympäristömuuttuja on asetettu
+- muutoin `~/.claude/.credentials.json`
+
+macOS:ssä tunnistetiedot luetaan ensin järjestelmän avainnipusta, ja jos niitä ei ole saatavilla, siirrytään tiedostoon.
+
+Päivitetyt tunnukset kirjoitetaan automaattisesti takaisin samaan sijaintiin.
+
+#### usages_path
+
+Polku tiedostoon, johon kootut API-käyttötilastot tallennetaan.
+
+Käytön seuranta on poissa käytöstä, jos kenttää ei määritetä.
+
+Kun seuranta on käytössä, palvelu seuraa ja tallentaa kattavia tilastoja, mukaan lukien:
+- Pyyntöjen määrä
+- Tunnusmäärät (syöte, tuloste, välimuistin luku, välimuistin luonti)
+- Lasketut kustannukset USD:nä Claude API:n hinnoittelun perusteella
+
+Tilastot jaotellaan mallin, konteksti-ikkunan (200k vakio vs. 1M premium) ja valinnaisesti käyttäjän mukaan, kun todennus on käytössä.
+
+Tilastotiedosto tallennetaan automaattisesti joka minuutti sekä palvelun sammutuksen yhteydessä.
+
+#### users
+
+Luettelo valtuutetuista käyttäjistä tunnustodennusta varten.
+
+Jos luettelo on tyhjä, todennusta ei vaadita.
+
+Objektimuoto:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+Objektikentät:
+
+- `name`: Käyttäjänimen tunniste seurantaa varten.
+- `token`: Bearer-tunnus todennusta varten. Claude Code todentaa itsensä asettamalla `ANTHROPIC_AUTH_TOKEN`-ympäristömuuttujan arvoksi tunnuksensa.
+
+#### headers
+
+Mukautetut HTTP-otsikot, jotka lähetetään Claude API:lle.
+
+Nämä otsikot korvaavat samannimiset olemassa olevat otsikot.
+
+#### detour
+
+Outbound-tunniste Claude API:iin yhdistämistä varten.
+
+#### tls
+
+TLS-määritys, katso [TLS](/configuration/shared/tls/#inbound).
+
+### Esimerkki [#example]
+
+#### Palvelin [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ccm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./claude-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "ak-ccm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "ak-ccm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Asiakas [#client]
+
+```bash
+export ANTHROPIC_BASE_URL="http://127.0.0.1:8080"
+export ANTHROPIC_AUTH_TOKEN="ak-ccm-hello-world"
+
+claude
+```

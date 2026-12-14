@@ -1,0 +1,654 @@
+---
+title: Odjemalec OpenConnect
+---
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+<Callout type="info" title="Spremembe v različici sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+**Samo odjemalec**
+
+## Struktura
+
+```json
+{
+  "type": "openconnect",
+  "tag": "oc-client",
+
+  "system": false,
+  "name": "",
+
+  ... // Polja UDP NAT
+
+  "server": "vpn.example.com",
+  "flavor": "anyconnect",
+  "username": "",
+  "password": "",
+  "auth_group": "",
+  "cookie": "",
+  "token": {
+    "mode": "",
+    "secret": "",
+    "secret_path": "",
+    "pin": "",
+    "password": "",
+    "device_id": "",
+    "counter": 0
+  },
+  "reported_os": "",
+  "user_agent": "",
+  "version": "",
+  "local_hostname": "",
+  "mobile": {
+    "platform_version": "",
+    "device_type": "",
+    "device_unique_id": ""
+  },
+  "csd": {
+    "wrapper_path": ""
+  },
+  "hip": {
+    "wrapper_path": ""
+  },
+  "tncc": {
+    "wrapper_path": "",
+    "device_id": "",
+    "user_agent": "",
+    "machine_identification_enabled": false,
+    "certificates": [
+      {
+        "certificate": [],
+        "certificate_path": ""
+      }
+    ]
+  },
+  "fortinet_host_check": {
+    "hostcheck": "",
+    "check_virtual_desktop": ""
+  },
+  "no_udp": false,
+  "dtls_local_port": 0,
+  "compression_disabled": false,
+  "compression_mode": "",
+  "ipv6_disabled": false,
+  "http_keepalive_disabled": false,
+  "xml_post_disabled": false,
+  "external_auth_disabled": false,
+  "password_authentication_disabled": false,
+  "tcp_keep_alive_enabled": false,
+  "pfs": false,
+  "mtu": 0,
+  "base_mtu": 0,
+  "dpd_interval": "",
+  "reconnect_timeout": "",
+  "trojan_interval": "",
+  "queue_length": 0,
+  "allow_insecure_crypto": false,
+  "tls": {
+    "insecure": false,
+    "server_name": "",
+    "peer_fingerprint": [],
+    "system_trust_disabled": false,
+    "certificate_authority": [],
+    "certificate_authority_path": "",
+    "client_certificate": [],
+    "client_certificate_path": "",
+    "client_key": [],
+    "client_key_path": "",
+    "client_key_password": "",
+    "mca_certificate": [],
+    "mca_certificate_path": "",
+    "mca_key": [],
+    "mca_key_path": "",
+    "mca_key_password": ""
+  },
+  "form_entries": [
+    {
+      "form_id": "",
+      "submission_key": "",
+      "name": "",
+      "value": "",
+      "promote": false
+    }
+  ],
+  "on_demand": false,
+
+  ... // Polja za povezovanje
+}
+```
+
+<Callout type="info">
+
+Oznako polja JSON [] lahko izpustite, kadar vsebina vsebuje samo en element.
+
+</Callout>
+
+## Polja
+
+### system
+
+Uporabi sistemski vmesnik.
+
+Zahteva privilegije in ne sme biti v sporu z obstoječimi sistemskimi vmesniki.
+
+Če je onemogočeno, sing-box uporablja notranji omrežni sklad.
+
+### name
+
+Ime sistemskega vmesnika po meri.
+
+Privzeto se uporabi samodejno ustvarjeno ime vmesnika `oc`.
+
+### server
+
+**Obvezno**
+
+URL HTTPS strežnika VPN OpenConnect.
+
+Shema `https://` se doda, če je izpuščena. Uporabniški podatki, poizvedbe in fragmenti v URL-ju niso podprti.
+
+### flavor
+
+Različica protokola OpenConnect, ena od `anyconnect`, `gp`, `fortinet`, `f5`, `pulse` ali `nc`.
+
+Privzeto se uporabi `anyconnect`.
+
+### username
+
+Uporabniško ime za izpolnjevanje ustreznih polj obrazca za overjanje.
+
+### password
+
+Geslo za izpolnjevanje ustreznih polj obrazca za overjanje.
+
+### auth_group
+
+Skupina za overjanje za vnaprejšnjo izbiro ustrezne skupine, področja, domene ali prehoda, kadar to izbrana različica podpira.
+
+### cookie
+
+Obstoječa seja overjanja za povezavo brez predhodnega poziva za poverilnice.
+
+Sprejeta oblika je odvisna od `flavor`:
+
+- `anyconnect`: vrednost `webvpn` ali s podpičji ločen seznam piškotkov, ki vsebuje `webvpn`.
+- `gp`: celoten overjeni niz poizvedbe, ki ga vrne overjanje GlobalProtect.
+- `nc`: vrednost `DSID` ali s podpičji ločen seznam piškotkov, ki vsebuje `DSID`.
+- `pulse`: surova vrednost piškotka za overjanje Pulse.
+- `f5`: vrednost `MRHSession` ali s podpičji ločen seznam piškotkov, ki vsebuje `MRHSession` in po želji `F5_ST`.
+- `fortinet`: vrednost `SVPNCOOKIE` ali s podpičji ločen seznam piškotkov, ki vsebuje `SVPNCOOKIE`.
+
+Če strežnik zavrne podano sejo, se poskusi običajno overjanje.
+
+### token
+
+Konfiguracija žetona za samodejno odgovarjanje na ustrezna polja žetona ali overjanje HTTP Bearer.
+
+Zahtevan je eden od `token.secret` ali `token.secret_path`.
+
+### token.mode
+
+**Obvezno**
+
+Način žetona, eden od:
+
+- `totp`: časovno enkratno geslo.
+- `hotp`: enkratno geslo na podlagi HMAC.
+- `stoken`: programski žeton RSA SecurID.
+- `oidc`: dostopni žeton OIDC za overjanje HTTP Bearer.
+
+### token.secret
+
+Skrivnost programskega žetona.
+
+Za `totp` in `hotp` je to lahko skrivnost Base32, skrivnost s predpono `base32:` ali URI `otpauth://` ustrezne vrste.
+
+Za `stoken` je to kodirana vsebina žetona RSA SecurID CTF.
+
+Za `oidc` je to vrednost dostopnega žetona.
+
+V sporu s `token.secret_path`.
+
+### token.secret_path
+
+Pot do skrivnosti programskega žetona ali dostopnega žetona OIDC.
+
+V sporu s `token.secret`.
+
+### token.pin
+
+PIN RSA SecurID za način `stoken`.
+
+### token.password
+
+Geslo za dešifriranje z geslom zaščitenega žetona RSA SecurID v načinu `stoken`.
+
+### token.device_id
+
+ID naprave za dešifriranje na napravo vezanega žetona RSA SecurID v načinu `stoken`.
+
+### token.counter
+
+Začetni števec za način `hotp`.
+
+Če je nič, se uporabi števec iz URI-ja `otpauth://`, če obstaja; sicer se števec začne pri nič.
+
+### reported_os
+
+Identiteta operacijskega sistema, sporočena strežniku VPN, kadar to izbrana različica podpira.
+
+Za `anyconnect`, `gp` in `pulse` so podprte vrednosti `linux`, `linux-64`, `win`, `mac-intel`, `android` in `apple-ios`.
+
+Privzeta vrednost se izbere glede na platformo sistema: `win` v sistemu Windows, `mac-intel` v sistemu macOS, `android` v Androidu, `apple-ios` v sistemu iOS ter `linux-64` ali `linux` v drugih 64-bitnih ali 32-bitnih sistemih.
+
+### user_agent
+
+Uporabniški agent, sporočen strežniku VPN, kadar to izbrana različica podpira.
+
+Privzeta vrednost je odvisna od različice. AnyConnect, Network Connect, Pulse in F5 uporabljajo `AnyConnect-compatible OpenConnect VPN Agent v9.21`; GlobalProtect uporablja `PAN GlobalProtect`; Fortinet uporablja `Mozilla/5.0 SV1`.
+
+### version
+
+Različica odjemalca, sporočena ločeno od `user_agent`, kadar to izbrana različica podpira.
+
+Privzeto se uporabi `v9.21`.
+
+### local_hostname
+
+Lokalno ime gostitelja, sporočeno strežniku VPN, kadar to izbrana različica podpira.
+
+Privzeto se uporabi ime gostitelja sistema ali `localhost`, če ni na voljo.
+
+### mobile
+
+Identiteta mobilnega odjemalca AnyConnect. Če je nastavljena, so vsa tri polja obvezna.
+
+### mobile.platform_version
+
+Različica mobilnega operacijskega sistema, sporočena strežniku AnyConnect.
+
+### mobile.device_type
+
+Model ali vrsta mobilne naprave, sporočena strežniku AnyConnect.
+
+### mobile.device_unique_id
+
+Identifikator mobilne naprave, sporočen strežniku AnyConnect.
+
+### csd
+
+Možnosti skladnosti AnyConnect CSD/host scan.
+
+Kadar strežnik to zahteva, se privzeto uporabi vgrajena obdelava CSD.
+
+### csd.wrapper_path
+
+Pot do zunanje izvršljive datoteke ovoja AnyConnect CSD.
+
+Če je prazno, se uporabi vgrajena obdelava CSD.
+
+### hip
+
+Možnosti preverjanja in poročanja GlobalProtect HIP.
+
+Kadar strežnik to zahteva, se privzeto uporabi vgrajeno poročanje HIP.
+
+### hip.wrapper_path
+
+Pot do zunanje izvršljive datoteke ovoja za poročilo GlobalProtect HIP.
+
+Če je prazno, se uporabi vgrajeno poročanje HIP.
+
+### tncc
+
+Možnosti skladnosti Network Connect TNCC.
+
+Kadar strežnik to zahteva, se privzeto uporabi vgrajena obdelava TNCC.
+
+### tncc.wrapper_path
+
+Pot do zunanje izvršljive datoteke ovoja Network Connect TNCC.
+
+Če je prazno, se uporabi vgrajena obdelava TNCC.
+
+V sporu s `tncc.device_id`, `tncc.user_agent`, `tncc.machine_identification_enabled` in `tncc.certificates`.
+
+### tncc.device_id
+
+ID naprave, ki ga sporoča vgrajena obdelava TNCC.
+
+V sporu s `tncc.wrapper_path`.
+
+### tncc.user_agent
+
+Uporabniški agent, ki ga uporablja vgrajena obdelava TNCC.
+
+Privzeto se uporabi `Neoteris HC Http`.
+
+V sporu s `tncc.wrapper_path`.
+
+### tncc.machine_identification_enabled
+
+Omogoči vgrajeno identifikacijo računalnika TNCC, vključno s platformo, imenom gostitelja in zaznanimi naslovi MAC.
+
+V sporu s `tncc.wrapper_path`.
+
+### tncc.certificates
+
+Potrdila računalnika, ki jih vgrajena obdelava TNCC uporablja za odgovarjanje na zahteve za potrdila.
+
+Zahteva `tncc.machine_identification_enabled`.
+
+V sporu s `tncc.wrapper_path`.
+
+### tncc.certificates.certificate
+
+Vsebina potrdila računalnika TNCC v obliki PEM.
+
+V sporu s `tncc.certificates.certificate_path`.
+
+### tncc.certificates.certificate_path
+
+Pot do potrdila računalnika TNCC v obliki PEM.
+
+V sporu s `tncc.certificates.certificate`.
+
+### fortinet_host_check
+
+Preglasitev rezultata Fortinet hostcheck, poslana, ko jo strežnik zahteva.
+
+Onemogočeno, če je `fortinet_host_check.hostcheck` prazno.
+
+Nekateri strežniki Fortinet zahtevajo hostcheck samo od prepoznanih uporabniških agentov FortiClient. Nastavite `user_agent`, kadar to zahteva pravilnik strežnika.
+
+### fortinet_host_check.hostcheck
+
+Niz z rezultatom Fortinet hostcheck.
+
+Običajna oblika je `<security-status>,<os-version>`, na primer `0100,10.0.19042`. `security-status` vsebuje štiri znake `0` ali `1`, ki po vrsti predstavljajo požarni zid tretje osebe, protivirusni program tretje osebe, požarni zid FortiClient in protivirusni program FortiClient.
+
+### fortinet_host_check.check_virtual_desktop
+
+Niz z rezultatom preverjanja navideznega namizja Fortinet.
+
+FortiClient običajno pošlje z dvopičji ločene naslove MAC, združene z `|`, na primer `74:78:27:4d:81:93|84:1b:77:3a:95:84`.
+
+### no_udp
+
+Onemogoči sekundarni podatkovni kanal DTLS ali ESP in uporablja samo podatkovni kanal TLS.
+
+### dtls_local_port
+
+Lokalna vrata UDP, ki jih uporablja neposredni sekundarni podatkovni kanal DTLS ali ESP.
+
+Privzeto se uporabijo samodejno izbrana začasna vrata.
+
+### compression_disabled
+
+Onemogoči pogajanje o stiskanju AnyConnect.
+
+Privzeto se za CSTP in DTLS dogovori stiskanje brez stanja `oc-lz4` in `lzs`, kadar ga strežnik podpira.
+
+V sporu s `compression_mode`, nastavljenim na `all`.
+
+### compression_mode
+
+Način stiskanja AnyConnect, eden od:
+
+- `stateless`: oglašuje stiskanje brez stanja `oc-lz4` in `lzs`.
+- `all`: dodatno oglašuje stiskanje s stanjem `deflate` za CSTP.
+
+Privzeto se uporabi `stateless`.
+
+### ipv6_disabled
+
+Onemogoči zahtevanje in uporabo konfiguracije tunela IPv6.
+
+### http_keepalive_disabled
+
+Onemogoči ponovno uporabo povezave HTTP med zahtevami za overjanje in konfiguracijo.
+
+### xml_post_disabled
+
+Onemogoči overjanje AnyConnect XML POST in začne overjanje s starim potekom GET.
+
+### external_auth_disabled
+
+Onemogoči overjanje prek zunanjega brskalnika, kot sta SSO in SAML, za AnyConnect, GlobalProtect in Fortinet.
+
+### password_authentication_disabled
+
+Prekine overjanje AnyConnect, če strežnik vrne neuspešen obrazec za overjanje, kar ustreza vedenju možnosti OpenConnect `--no-passwd`.
+
+### tcp_keep_alive_enabled
+
+Omogoči TCP keep alive za neposredne povezave s strežnikom VPN.
+
+Tudi nastavitev `tcp_keep_alive` ali `tcp_keep_alive_interval` ga omogoči. Če je omogočeno brez katerega koli trajanja, se uporabijo privzete vrednosti operacijskega sistema.
+
+V sporu z `disable_tcp_keep_alive`.
+
+### pfs
+
+Za TLS 1.2 in starejše zahteva nabore šifer TLS s popolno vnaprejšnjo tajnostjo.
+
+### mtu
+
+Prednostni MTU tunela.
+
+Dogovorjeni MTU je omejen na to vrednost.
+
+Neničelne vrednosti pod `576` se obravnavajo kot `576`. Največja vrednost je `65535`.
+
+### base_mtu
+
+Osnovni MTU poti za izračun MTU tunela za AnyConnect, GlobalProtect, F5 in Fortinet po odštetju dodatnih podatkov zunanjega IP, prenosa in protokola.
+
+Privzeto se uporabi `1406`.
+
+Te različice vrednosti pod `1280` obravnavajo kot `1280`. Največja vrednost je `65535`.
+
+### dpd_interval
+
+Preglasi interval zaznavanja nedosegljivega soležnika (Dead Peer Detection).
+
+Privzeto se uporabi interval, ki ga zagotovi strežnik, ali interval, specifičen za različico.
+
+Pozitivne vrednosti pod `2s` se obravnavajo kot `2s`. Vrednost ne sme biti negativna.
+
+### reconnect_timeout
+
+Največji skupni čas odmika po neuspelih poskusih ponovne povezave.
+
+Privzeto se uporabi `300s`.
+
+Vrednost ne sme biti negativna.
+
+### trojan_interval
+
+Preglasi interval med poročili GlobalProtect HIP ali preverjanji Network Connect TNCC.
+
+Privzeto se uporabi interval, ki ga zagotovi strežnik. GlobalProtect uporabi `1h`, če ga strežnik ne zagotovi.
+
+Vrednost ne sme biti negativna.
+
+### queue_length
+
+Dolžina vhodne in izhodne čakalne vrste paketov med prenosom VPN in vmesnikom tunela.
+
+Privzeto se uporabi `32`.
+
+### allow_insecure_crypto
+
+Omogoči šibke nabore šifer TLS in DTLS ter združljivost s TLS 1.0, ki jo zahtevajo stari strežniki VPN.
+
+Privzeto onemogočeno; sicer se različice TLS, starejše od 1.2, zavrnejo.
+
+### tls
+
+Konfiguracija TLS za OpenConnect.
+
+### tls.insecure
+
+Onemogoči preverjanje potrdila in imena gostitelja strežnika VPN.
+
+Privzeto onemogočeno. Kadar je mogoče, raje uporabite `tls.certificate_authority` ali `tls.peer_fingerprint`.
+
+### tls.server_name
+
+Ime strežnika za TLS SNI in preverjanje imena gostitelja v potrdilu.
+
+Privzeto se uporabi ime gostitelja iz `server`.
+
+### tls.peer_fingerprint
+
+Dovoljeni prstni odtisi potrdila strežnika. Navedete lahko en niz ali seznam.
+
+Podprte oblike:
+
+- Prstni odtis potrdila SHA-1 brez predpone, združljiv z možnostjo OpenConnect `--servercert`.
+- `sha1:<hex>`: prstni odtis SPKI SHA-1.
+- `sha256:<hex>`: prstni odtis SPKI SHA-256.
+- `pin-sha256:<base64>`: pin SPKI SHA-256, kodiran v Base64.
+
+Kodirani prstni odtis je v vsaki obliki mogoče skrajšati na predpono z vsaj štirimi znaki. Če je nastavljeno, se mora potrdilo soležnika ujemati z enim od teh prstnih odtisov; ujemanje lahko odobri potrdilo, ki sicer ni zaupanja vredno.
+
+### tls.system_trust_disabled
+
+Onemogoči sistemski nabor potrdil overiteljev.
+
+Če je omogočeno, za vzpostavitev zaupanja uporabite `tls.certificate_authority` ali `tls.peer_fingerprint`.
+
+### tls.certificate_authority
+
+Vsebina dodatnih zaupanja vrednih potrdil overiteljev v obliki PEM.
+
+Potrdila se dodajo v sistemski nabor potrdil.
+
+V sporu s `tls.certificate_authority_path`.
+
+### tls.certificate_authority_path
+
+Pot do dodatnih zaupanja vrednih potrdil overiteljev v obliki PEM.
+
+Potrdila se dodajo v sistemski nabor potrdil.
+
+V sporu s `tls.certificate_authority`.
+
+### tls.client_certificate
+
+Vsebina verige odjemalskega potrdila v obliki PEM.
+
+V sporu s `tls.client_certificate_path`.
+
+### tls.client_certificate_path
+
+Pot do verige odjemalskega potrdila v obliki PEM.
+
+V sporu s `tls.client_certificate`.
+
+### tls.client_key
+
+Vsebina zasebnega ključa odjemalca v obliki PEM.
+
+V sporu s `tls.client_key_path`.
+
+### tls.client_key_path
+
+Pot do zasebnega ključa odjemalca v obliki PEM.
+
+V sporu s `tls.client_key`.
+
+Odjemalsko potrdilo in ključ morata biti oba nastavljena ali oba prazna.
+
+### tls.client_key_password
+
+Geslo za šifrirani zasebni ključ odjemalca.
+
+### tls.mca_certificate
+
+Vsebina verige potrdil za overjanje AnyConnect z več potrdili (MCA) v obliki PEM.
+
+V sporu s `tls.mca_certificate_path`.
+
+### tls.mca_certificate_path
+
+Pot do verige potrdil za overjanje AnyConnect z več potrdili (MCA) v obliki PEM.
+
+V sporu s `tls.mca_certificate`.
+
+### tls.mca_key
+
+Vsebina zasebnega ključa za overjanje AnyConnect z več potrdili (MCA) v obliki PEM.
+
+V sporu s `tls.mca_key_path`.
+
+### tls.mca_key_path
+
+Pot do zasebnega ključa za overjanje AnyConnect z več potrdili (MCA) v obliki PEM.
+
+V sporu s `tls.mca_key`.
+
+Potrdilo in ključ MCA morata biti oba nastavljena ali oba prazna.
+
+### tls.mca_key_password
+
+Geslo za šifrirani zasebni ključ MCA.
+
+### form_entries
+
+Preglasitve polj obrazca za overjanje.
+
+Vnos se ujema po `submission_key`, če je nastavljen, ali po kombinaciji `form_id` in `name`. Poznejši ujemajoči se vnosi imajo prednost.
+
+### form_entries.form_id
+
+Identifikator obrazca za overjanje, uporabljen z `form_entries.name`, kadar je `form_entries.submission_key` prazno.
+
+### form_entries.submission_key
+
+Ključ za oddajo polja za overjanje.
+
+Zahtevan je `form_entries.submission_key` ali oba `form_entries.form_id` in `form_entries.name`.
+
+### form_entries.name
+
+Ime polja za overjanje, uporabljeno s `form_entries.form_id`, kadar je `form_entries.submission_key` prazno.
+
+### form_entries.value
+
+Vrednost, ki se samodejno vnese za ustrezno polje za overjanje.
+
+V sporu s `form_entries.promote`.
+
+### form_entries.promote
+
+Za ustrezno polje za overjanje vpraša interaktivno, namesto da bi samodejno vnesel vrednost.
+
+V sporu s `form_entries.value`.
+
+### on_demand
+
+<Callout type="info" title="Od različice sing-box 1.15.0" />
+
+Dovoli, da se končna točka po potrebi odklopi.
+
+## Polja UDP NAT
+
+Podrobnosti so v [Polja UDP NAT](/configuration/shared/udp-nat/).
+
+## Polja za povezovanje
+
+Podrobnosti so v [Polja za povezovanje](/configuration/shared/dial/).
+
+## Interaktivno overjanje
+
+Za overjanje in upravljanje končne točke uporabite `Orodja` > `Končne točke` na nadzorni plošči sing-box ali v katerem koli grafičnem odjemalcu sing-box.
+
+## DNS
+
+Nastavite [strežnik DNS OpenConnect](/configuration/dns/server/openconnect/) za uporabo potisnjenih nastavitev DNS.

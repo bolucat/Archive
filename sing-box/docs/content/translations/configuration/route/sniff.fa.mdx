@@ -1,0 +1,38 @@
+---
+title: شناسایی پروتکل
+---
+
+<Callout type="info" title="تغییرات در sing-box 1.10.0">
+
+➕ پشتیبانی از تشخیص نوع کلاینت QUIC  
+➕ پشتیبانی از Chromium برای QUIC  
+➕ پشتیبانی از BitTorrent  
+➕ پشتیبانی از DTLS  
+➕ پشتیبانی از SSH  
+➕ پشتیبانی از RDP
+
+</Callout>
+
+کنش قانون مسیریابی [`sniff`](/configuration/route/rule_action/#sniff) پروتکل و نام دامنهٔ (در صورت وجود) اتصال را شناسایی می‌کند.
+
+#### پروتکل‌های پشتیبانی‌شده [#supported-protocols]
+
+| شبکه    |    پروتکل    |  نام دامنه  |      کلاینت      |
+|:-------:|:------------:|:-----------:|:----------------:|
+|   TCP   |    `http`    |    Host     |        /         |
+|   TCP   |    `tls`     | نام سرور |        /         |
+|   UDP   |    `quic`    | نام سرور | نوع کلاینت QUIC |
+|   UDP   |    `stun`    |      /      |        /         |
+| TCP/UDP |    `dns`     |      /      |        /         |
+| TCP/UDP | `bittorrent` |      /      |        /         |
+|   UDP   |    `dtls`    |      /      |        /         |
+|   TCP   |    `ssh`     |      /      | نام کلاینت SSH |
+|   TCP   |    `rdp`     |      /      |        /         |
+|   UDP   |    `ntp`     |      /      |        /         |
+
+|       کلاینت QUIC        |    نوع     |
+|:------------------------:|:----------:|
+|     Chromium/Cronet      | `chromium` |
+| Safari/Apple Network API |  `safari`  |
+| Firefox / uquic firefox  | `firefox`  |
+|  quic-go / uquic chrome  | `quic-go`  |

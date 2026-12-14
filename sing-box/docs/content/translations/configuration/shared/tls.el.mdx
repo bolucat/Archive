@@ -1,0 +1,838 @@
+---
+title: TLS
+---
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.15.0">
+
+- ➕ [certificate_sha256](#certificate_sha256)
+- ➕ [client_certificate_sha256](#client_certificate_sha256)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.14.0">
+
+- ➕ [certificate_provider](#certificate_provider)
+- ➕ [handshake_timeout](#handshake_timeout)
+- ➕ [spoof](#spoof)
+- ➕ [spoof_method](#spoof_method)
+- ➕ [engine](#engine)
+- ⏳ [acme](#acme-fields)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.13.0">
+
+- ➕ [kernel_tx](#kernel_tx)
+- ➕ [kernel_rx](#kernel_rx)
+- ➕ [curve_preferences](#curve_preferences)
+- ➕ [certificate_public_key_sha256](#certificate_public_key_sha256)
+- ➕ [client_certificate](#client_certificate)
+- ➕ [client_certificate_path](#client_certificate_path)
+- ➕ [client_key](#client_key)
+- ➕ [client_key_path](#client_key_path)
+- ➕ [client_authentication](#client_authentication)
+- ➕ [client_certificate_public_key_sha256](#client_certificate_public_key_sha256)
+- ➕ [ech.query_server_name](#query_server_name)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.12.0">
+
+- ➕ [fragment](#fragment)
+- ➕ [fragment_fallback_delay](#fragment_fallback_delay)
+- ➕ [record_fragment](#record_fragment)
+- ⏳ [ech.pq_signature_schemes_enabled](#pq_signature_schemes_enabled)
+- ⏳ [ech.dynamic_record_sizing_disabled](#dynamic_record_sizing_disabled)
+
+</Callout>
+
+<Callout type="info" title="Αλλαγές στο sing-box 1.10.0">
+
+- ⚠️ [utls](#utls)
+
+</Callout>
+
+### Εισερχόμενα [#inbound]
+
+```json
+{
+  "enabled": true,
+  "server_name": "",
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": [],
+  "certificate_path": "",
+  "client_authentication": "",
+  "client_certificate": [],
+  "client_certificate_path": [],
+  "client_certificate_sha256": [],
+  "client_certificate_public_key_sha256": [],
+  "key": [],
+  "key_path": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "certificate_provider": "",
+
+  // Παρωχημένο
+
+  "acme": {
+    "domain": [],
+    "data_directory": "",
+    "default_server_name": "",
+    "email": "",
+    "provider": "",
+    "disable_http_challenge": false,
+    "disable_tls_alpn_challenge": false,
+    "alternative_http_port": 0,
+    "alternative_tls_port": 0,
+    "external_account": {
+      "key_id": "",
+      "mac_key": ""
+    },
+    "dns01_challenge": {}
+  },
+  "ech": {
+    "enabled": false,
+    "key": [],
+    "key_path": "",
+
+    // Παρωχημένο
+    
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "reality": {
+    "enabled": false,
+    "handshake": {
+      "server": "google.com",
+      "server_port": 443,
+
+      ... // Πεδία Dial
+    },
+    "private_key": "UuMBgl7MXTPx9inmQp2UC7Jcnwc6XYbwDNebonM-FCc",
+    "short_id": [
+      "0123456789abcdef"
+    ],
+    "max_time_difference": "1m"
+  }
+}
+```
+
+### Εξερχόμενα [#outbound]
+
+```json
+{
+  "enabled": true,
+  "engine": "",
+  "disable_sni": false,
+  "server_name": "",
+  "insecure": false,
+  "alpn": [],
+  "min_version": "",
+  "max_version": "",
+  "cipher_suites": [],
+  "curve_preferences": [],
+  "certificate": "",
+  "certificate_path": "",
+  "certificate_sha256": [],
+  "certificate_public_key_sha256": [],
+  "client_certificate": [],
+  "client_certificate_path": "",
+  "client_key": [],
+  "client_key_path": "",
+  "fragment": false,
+  "fragment_fallback_delay": "",
+  "record_fragment": false,
+  "spoof": "",
+  "spoof_method": "",
+  "kernel_tx": false,
+  "kernel_rx": false,
+  "handshake_timeout": "",
+  "ech": {
+    "enabled": false,
+    "config": [],
+    "config_path": "",
+    "query_server_name": "",
+
+    // Παρωχημένο
+    "pq_signature_schemes_enabled": false,
+    "dynamic_record_sizing_disabled": false
+  },
+  "utls": {
+    "enabled": false,
+    "fingerprint": ""
+  },
+  "reality": {
+    "enabled": false,
+    "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
+    "short_id": "0123456789abcdef"
+  }
+}
+```
+
+Τιμές έκδοσης TLS:
+
+* `1.0`
+* `1.1`
+* `1.2`
+* `1.3`
+
+Τιμές σουιτών κρυπτογράφησης:
+
+* `TLS_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_AES_128_GCM_SHA256`
+* `TLS_AES_256_GCM_SHA384`
+* `TLS_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA`
+* `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA`
+* `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`
+* `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`
+* `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`
+* `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`
+
+<Callout type="info">
+
+Μπορείτε να παραλείψετε τον πίνακα JSON [] όταν το περιεχόμενο είναι μόνο ένα στοιχείο
+
+</Callout>
+
+### Πεδία [#fields]
+
+#### enabled
+
+Ενεργοποίηση TLS.
+
+#### engine
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+Μηχανή TLS προς χρήση.
+
+Τιμές:
+
+* `go` (προεπιλογή)
+* `apple`
+* `windows`
+
+Υποστηριζόμενα πεδία:
+
+* `server_name`
+* `insecure`
+* `alpn`
+* `min_version`
+* `max_version`
+* `certificate` / `certificate_path`
+* `certificate_sha256`
+* `certificate_public_key_sha256`
+* `handshake_timeout`
+
+Μη υποστηριζόμενα πεδία:
+
+* `disable_sni`
+* `cipher_suites`
+* `curve_preferences`
+* `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
+* `fragment` / `record_fragment`
+* `kernel_tx` / `kernel_rx`
+* `ech`
+* `utls`
+* `reality`
+
+<Callout type="info">
+
+Το `windows` χρησιμοποιεί Schannel μέσω SSPI. Διαθέσιμο μόνο σε Windows build 17763 ή νεότερο (Windows 10 έκδοση 1809, Windows Server 2019 ή νεότερο).
+
+</Callout>
+
+<Callout type="info">
+
+Το TLS 1.3 διαπραγματεύεται μόνο σε Windows 11 ή Windows Server 2022 και νεότερα.
+
+</Callout>
+
+Το προεπιλεγμένο εύρος εκδόσεων είναι από TLS 1.2 έως TLS 1.3, αντίστοιχα με τη μηχανή `go`.
+
+#### disable_sni
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+Μη αποστολή ονόματος διακομιστή στο ClientHello.
+
+#### server_name
+
+Χρησιμοποιείται για την επαλήθευση του ονόματος κεντρικού υπολογιστή στα επιστρεφόμενα πιστοποιητικά, εκτός αν έχει δοθεί `insecure`.
+
+Περιλαμβάνεται επίσης στη χειραψία του προγράμματος-πελάτη για υποστήριξη εικονικής φιλοξενίας (virtual hosting), εκτός αν είναι διεύθυνση IP.
+
+#### insecure
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+Αποδοχή οποιουδήποτε πιστοποιητικού διακομιστή.
+
+#### alpn
+
+Λίστα υποστηριζόμενων πρωτοκόλλων επιπέδου εφαρμογής, κατά σειρά προτίμησης.
+
+Αν και οι δύο κόμβοι υποστηρίζουν ALPN, το επιλεγμένο πρωτόκολλο θα είναι ένα από αυτήν τη λίστα και η σύνδεση θα αποτύχει αν δεν υπάρχει αμοιβαία υποστηριζόμενο πρωτόκολλο.
+
+Δείτε [Application-Layer Protocol Negotiation](https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation).
+
+#### min_version
+
+Η ελάχιστη αποδεκτή έκδοση TLS.
+
+Από προεπιλογή χρησιμοποιείται TLS 1.2.
+
+#### max_version
+
+Η μέγιστη αποδεκτή έκδοση TLS.
+
+Από προεπιλογή, η μέγιστη έκδοση είναι επί του παρόντος TLS 1.3.
+
+#### cipher_suites
+
+Λίστα ενεργοποιημένων σουιτών κρυπτογράφησης TLS 1.0–1.2. Η σειρά της λίστας αγνοείται.
+Σημειώστε ότι οι σουίτες κρυπτογράφησης TLS 1.3 δεν είναι διαμορφώσιμες.
+
+Αν είναι κενή, χρησιμοποιείται μια ασφαλής προεπιλεγμένη λίστα. Οι προεπιλεγμένες σουίτες κρυπτογράφησης ενδέχεται να αλλάξουν με την πάροδο του χρόνου.
+
+#### curve_preferences
+
+Σύνολο υποστηριζόμενων μηχανισμών ανταλλαγής κλειδιών. Η σειρά της λίστας αγνοείται και οι μηχανισμοί ανταλλαγής κλειδιών επιλέγονται από αυτήν τη λίστα βάσει εσωτερικής σειράς προτίμησης της Go.
+
+Διαθέσιμες τιμές, που αποτελούν και την προεπιλεγμένη λίστα:
+
+* `P256`
+* `P384`
+* `P521`
+* `X25519`
+* `X25519MLKEM768`
+
+#### certificate
+
+Πίνακας γραμμών αλυσίδας πιστοποιητικών διακομιστή, σε μορφή PEM.
+
+#### certificate_path
+
+<Callout type="info">
+
+Επαναφορτώνεται αυτόματα αν τροποποιηθεί το αρχείο.
+
+</Callout>
+
+Η διαδρομή προς την αλυσίδα πιστοποιητικού διακομιστή, σε μορφή PEM.
+
+#### certificate_sha256
+
+<Callout type="info" title="Από το sing-box 1.15.0" />
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+Λίστα κατακερματισμών SHA-256 πιστοποιητικών διακομιστή, σε μορφή base64.
+
+Ο κατακερματισμός υπολογίζεται σε ολόκληρο το πιστοποιητικό με κωδικοποίηση DER. Χρησιμοποιήστε το `certificate_public_key_sha256` για καρφίτσωμα μόνο του δημόσιου κλειδιού.
+
+Για τη δημιουργία του κατακερματισμού SHA-256 για ένα πιστοποιητικό, χρησιμοποιήστε τις παρακάτω εντολές:
+
+```bash
+# Για αρχείο πιστοποιητικού
+openssl x509 -in certificate.pem -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Για πιστοποιητικό από απομακρυσμένο διακομιστή
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### certificate_public_key_sha256
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+Λίστα κατακερματισμών SHA-256 δημόσιων κλειδιών πιστοποιητικών διακομιστή, σε μορφή base64.
+
+Για τη δημιουργία του κατακερματισμού SHA-256 για το δημόσιο κλειδί ενός πιστοποιητικού, χρησιμοποιήστε τις παρακάτω εντολές:
+
+```bash
+# Για αρχείο πιστοποιητικού
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Για πιστοποιητικό από απομακρυσμένο διακομιστή
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### client_certificate
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+Πίνακας γραμμών αλυσίδας πιστοποιητικού πελάτη, σε μορφή PEM.
+
+#### client_certificate_path
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+Η διαδρομή προς την αλυσίδα πιστοποιητικού πελάτη, σε μορφή PEM.
+
+#### client_key
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+Πίνακας γραμμών ιδιωτικού κλειδιού πελάτη, σε μορφή PEM.
+
+#### client_key_path
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+Η διαδρομή προς το ιδιωτικό κλειδί πελάτη, σε μορφή PEM.
+
+#### key
+
+**Μόνο για διακομιστή**
+
+Πίνακας γραμμών ιδιωτικού κλειδιού διακομιστή, σε μορφή PEM.
+
+#### key_path
+
+**Μόνο για διακομιστή**
+
+<Callout type="info">
+
+Επαναφορτώνεται αυτόματα αν τροποποιηθεί το αρχείο.
+
+</Callout>
+
+Η διαδρομή προς το ιδιωτικό κλειδί διακομιστή, σε μορφή PEM.
+
+#### client_authentication
+
+**Μόνο για διακομιστή**
+
+Ο τύπος ελέγχου ταυτότητας πελάτη προς χρήση.
+
+Διαθέσιμες τιμές:
+
+* `no` (προεπιλογή)
+* `request`
+* `require-any`
+* `verify-if-given`
+* `require-and-verify`
+
+Απαιτείται ένα από τα `client_certificate`, `client_certificate_path`, `client_certificate_sha256` ή `client_certificate_public_key_sha256` αν αυτή η επιλογή οριστεί σε `verify-if-given` ή `require-and-verify`.
+
+#### client_certificate
+
+**Μόνο για διακομιστή**
+
+Πίνακας γραμμών αλυσίδας πιστοποιητικού πελάτη, σε μορφή PEM.
+
+#### client_certificate_path
+
+**Μόνο για διακομιστή**
+
+<Callout type="info">
+
+Επαναφορτώνεται αυτόματα αν τροποποιηθεί το αρχείο.
+
+</Callout>
+
+Λίστα διαδρομών προς αλυσίδα πιστοποιητικού πελάτη, σε μορφή PEM.
+
+#### client_certificate_sha256
+
+<Callout type="info" title="Από το sing-box 1.15.0" />
+
+**Μόνο για διακομιστή**
+
+Λίστα κατακερματισμών SHA-256 πιστοποιητικών πελάτη, σε μορφή base64.
+
+Ο κατακερματισμός υπολογίζεται σε ολόκληρο το πιστοποιητικό με κωδικοποίηση DER· δείτε [certificate_sha256](#certificate_sha256).
+
+#### client_certificate_public_key_sha256
+
+**Μόνο για διακομιστή**
+
+Λίστα κατακερματισμών SHA-256 δημόσιων κλειδιών πιστοποιητικών πελάτη, σε μορφή base64.
+
+Για τη δημιουργία του κατακερματισμού SHA-256 για το δημόσιο κλειδί ενός πιστοποιητικού, χρησιμοποιήστε τις παρακάτω εντολές:
+
+```bash
+# Για αρχείο πιστοποιητικού
+openssl x509 -in certificate.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+
+# Για πιστοποιητικό από απομακρυσμένο διακομιστή
+echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/null | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+#### kernel_tx
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux 5.1+· χρησιμοποιήστε νεότερο πυρήνα αν είναι δυνατό.
+
+</Callout>
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο το TLS 1.3.
+
+</Callout>
+
+<Callout type="warn">
+
+Το kTLS TX μπορεί να βελτιώσει την απόδοση μόνο όταν είναι διαθέσιμο το `splice(2)` (και τα δύο άκρα πρέπει να είναι TCP ή TLS χωρίς πρόσθετα πρωτόκολλα μετά τη χειραψία)· διαφορετικά θα υποβαθμίσει σίγουρα την απόδοση.
+
+</Callout>
+
+Ενεργοποίηση υποστήριξης μετάδοσης kernel TLS.
+
+#### kernel_rx
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux 5.1+· χρησιμοποιήστε νεότερο πυρήνα αν είναι δυνατό.
+
+</Callout>
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο το TLS 1.3.
+
+</Callout>
+
+<Callout type="error">
+
+Το kTLS RX θα υποβαθμίσει σίγουρα την απόδοση ακόμη και αν χρησιμοποιείται το `splice(2)`, επομένως δεν συνιστάται η ενεργοποίησή του.
+
+</Callout>
+
+Ενεργοποίηση υποστήριξης λήψης kernel TLS.
+
+#### handshake_timeout
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+Χρονικό όριο χειραψίας TLS, σε μορφή Duration της Go.
+
+Από προεπιλογή χρησιμοποιείται `15s`.
+
+#### certificate_provider
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+**Μόνο για διακομιστή**
+
+Συμβολοσειρά ή αντικείμενο.
+
+Όταν είναι συμβολοσειρά, η ετικέτα ενός κοινόχρηστου [Παρόχου πιστοποιητικών](/configuration/shared/certificate-provider/).
+
+Όταν είναι αντικείμενο, ένας ενσωματωμένος πάροχος πιστοποιητικών. Για τους διαθέσιμους τύπους και τα πεδία, δείτε [Πάροχος πιστοποιητικών](/configuration/shared/certificate-provider/).
+
+## Υποστήριξη προσαρμοσμένου TLS [#custom-tls-support]
+
+<Callout type="info" title="Υποστήριξη QUIC">
+
+Στο QUIC υποστηρίζεται μόνο το ECH.
+
+</Callout>
+
+#### utls
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+<Callout type="error" title="Δεν συνιστάται">
+
+Στο uTLS έχουν ανακαλυφθεί επανειλημμένα ευπάθειες ανίχνευσης αποτυπώματος από ερευνητές.
+
+Το uTLS είναι μια βιβλιοθήκη Go που επιχειρεί να μιμηθεί τα αποτυπώματα TLS προγραμμάτων περιήγησης αντιγράφοντας τη δομή του ClientHello. Ωστόσο, τα προγράμματα περιήγησης χρησιμοποιούν εντελώς διαφορετικές στοίβες TLS (το Chrome χρησιμοποιεί BoringSSL, το Firefox χρησιμοποιεί NSS) με διακριτές συμπεριφορές υλοποίησης που δεν μπορούν να αναπαραχθούν απλώς αντιγράφοντας τη μορφή χειραψίας, καθιστώντας δυνατή την ανίχνευση.
+Επιπλέον, η βιβλιοθήκη στερείται ενεργής συντήρησης και έχει χαμηλή ποιότητα κώδικα, καθιστώντας την ακατάλληλη για παράκαμψη λογοκρισίας.
+
+Για ανθεκτικότητα σε αποτύπωμα TLS, χρησιμοποιήστε αντ’ αυτού [NaiveProxy](/configuration/inbound/naive/).
+
+</Callout>
+
+Το uTLS είναι ένα fork του «crypto/tls» που παρέχει ανθεκτικότητα στο αποτύπωμα ClientHello.
+
+Διαθέσιμες τιμές αποτυπώματος:
+
+<Callout type="warn" title="Αφαιρέθηκε από το sing-box 1.10.0">
+
+Ορισμένα παλιά αποτυπώματα chrome έχουν αφαιρεθεί και θα επανέρχονται στο chrome:
+
+- ❌ chrome_psk
+- ❌ chrome_psk_shuffle
+- ❌ chrome_padding_psk_shuffle
+- ❌ chrome_pq
+- ❌ chrome_pq_psk
+
+</Callout>
+
+* chrome
+* firefox
+* edge
+* safari
+* 360
+* qq
+* ios
+* android
+* random
+* randomized
+
+Αν είναι κενό, χρησιμοποιείται το αποτύπωμα Chrome.
+
+### Πεδία ECH [#ech-fields]
+
+Το ECH (Encrypted Client Hello) είναι μια επέκταση TLS που επιτρέπει σε ένα πρόγραμμα-πελάτης να κρυπτογραφεί το πρώτο μέρος του μηνύματος ClientHello.
+
+Το κλειδί και η διαμόρφωση ECH μπορούν να δημιουργηθούν με την εντολή `sing-box generate ech-keypair`.
+
+#### pq_signature_schemes_enabled
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.12.0">
+
+Το `pq_signature_schemes_enabled` κατέστη παρωχημένο στο sing-box 1.12.0 και αφαιρέθηκε στο sing-box 1.13.0.
+
+</Callout>
+
+Ενεργοποίηση υποστήριξης σχημάτων υπογραφής πιστοποιητικού απομακρυσμένου κόμβου post-quantum.
+
+#### dynamic_record_sizing_disabled
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.12.0">
+
+Το `dynamic_record_sizing_disabled` κατέστη παρωχημένο στο sing-box 1.12.0 και αφαιρέθηκε στο sing-box 1.13.0.
+
+</Callout>
+
+Απενεργοποιεί την προσαρμοστική ρύθμιση μεγέθους εγγραφών TLS.
+
+Όταν είναι `true`, χρησιμοποιείται πάντα το μεγαλύτερο δυνατό μέγεθος εγγραφής TLS.  
+Όταν είναι `false`, το μέγεθος των εγγραφών TLS μπορεί να προσαρμόζεται σε μια προσπάθεια βελτίωσης της καθυστέρησης.
+
+#### key
+
+**Μόνο για διακομιστή**
+
+Πίνακας γραμμών κλειδιού ECH, σε μορφή PEM.
+
+#### key_path
+
+**Μόνο για διακομιστή**
+
+<Callout type="info">
+
+Επαναφορτώνεται αυτόματα αν τροποποιηθεί το αρχείο.
+
+</Callout>
+
+Η διαδρομή προς το κλειδί ECH, σε μορφή PEM.
+
+#### config
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+Πίνακας γραμμών διαμόρφωσης ECH, σε μορφή PEM.
+
+Αν είναι κενός, επιχειρείται φόρτωση από DNS.
+
+#### config_path
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+Η διαδρομή προς τη διαμόρφωση ECH, σε μορφή PEM.
+
+Αν είναι κενή, επιχειρείται φόρτωση από DNS.
+
+#### query_server_name
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+Παρακάμπτει το όνομα τομέα που χρησιμοποιείται για ερωτήματα εγγραφών HTTPS ECH.
+
+Αν είναι κενό, χρησιμοποιείται το `server_name` για τα ερωτήματα.
+
+#### fragment
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+Κατακερματισμός χειραψιών TLS για παράκαμψη τειχών προστασίας.
+
+Αυτή η λειτουργία προορίζεται για παράκαμψη απλών τειχών προστασίας που βασίζονται σε **αντιστοίχιση πακέτων απλού κειμένου** και δεν πρέπει να χρησιμοποιείται για παράκαμψη πραγματικής λογοκρισίας.
+
+Λόγω χαμηλής απόδοσης, δοκιμάστε πρώτα το `record_fragment` και εφαρμόστε το μόνο σε ονόματα διακομιστών που είναι γνωστό ότι αποκλείονται.
+
+Σε Linux, πλατφόρμες Apple και Windows (απαιτούνται δικαιώματα διαχειριστή), ο χρόνος αναμονής μπορεί να ανιχνευθεί αυτόματα. Διαφορετικά, γίνεται εναλλακτική αναμονή για σταθερό χρόνο που καθορίζεται από το `fragment_fallback_delay`.
+
+Επιπλέον, αν ο πραγματικός χρόνος αναμονής είναι μικρότερος από 20 ms, γίνεται επίσης εναλλακτική αναμονή για σταθερό χρόνο, επειδή ο προορισμός θεωρείται τοπικός ή πίσω από διαφανή διακομιστή μεσολάβησης.
+
+#### fragment_fallback_delay
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+Η εφεδρική τιμή που χρησιμοποιείται όταν ο κατακερματισμός TLS δεν μπορεί να προσδιορίσει αυτόματα τον χρόνο αναμονής.
+
+Από προεπιλογή χρησιμοποιείται `500ms`.
+
+#### record_fragment
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+Κατακερματισμός της χειραψίας TLS σε πολλαπλές εγγραφές TLS για παράκαμψη τειχών προστασίας.
+
+#### spoof
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+<Callout type="info">
+
+Υποστηρίζεται μόνο σε Linux, macOS και Windows και απαιτεί αυξημένα δικαιώματα.
+
+</Callout>
+
+Έγχυση ενός πλαστού TLS ClientHello που φέρει ένα επιτρεπόμενο SNI πριν από το πραγματικό, για παραπλάνηση ενδιάμεσων συστημάτων φιλτραρίσματος SNI που επιτρέπουν συγκεκριμένα ονόματα κεντρικών υπολογιστών.
+
+Απαιτεί `CAP_NET_RAW` και `CAP_NET_ADMIN` σε Linux, root σε macOS και διαχειριστή σε Windows. Τα Windows σε ARM64 δεν υποστηρίζονται.
+
+#### spoof_method
+
+<Callout type="info" title="Από το sing-box 1.14.0" />
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+Πώς απορρίπτεται το πλαστό τμήμα από τον πραγματικό διακομιστή.
+
+| Τιμή                        | Συμπεριφορά                                                                                                  |
+|-----------------------------|--------------------------------------------------------------------------------------------------------------|
+| `wrong-sequence` (προεπιλογή) | Ο αριθμός ακολουθίας TCP του πλαστού τμήματος τοποθετείται πριν από το παράθυρο λήψης του διακομιστή.         |
+| `wrong-checksum`            | Το άθροισμα ελέγχου TCP του πλαστού τμήματος είναι σκόπιμα μη έγκυρο.                                         |
+| `wrong-ack`                 | Ο αριθμός επιβεβαίωσης TCP του πλαστού τμήματος τοποθετείται πριν από το παράθυρο αποστολής του διακομιστή.   |
+| `wrong-md5`                 | Το πλαστό τμήμα φέρει επιλογή υπογραφής TCP-MD5.                                                              |
+| `wrong-timestamp`           | Το πλαστό τμήμα φέρει προγενέστερη χρονική σήμανση TCP. Μόνο για Linux/Windows· δεν υποστηρίζεται σε macOS.   |
+
+### Πεδία ACME [#acme-fields]
+
+<Callout type="error" title="Παρωχημένο στο sing-box 1.14.0">
+
+Οι ενσωματωμένες επιλογές ACME είναι παρωχημένες στο sing-box 1.14.0 και θα αφαιρεθούν στο sing-box 1.16.0· δείτε [Μετεγκατάσταση](/migration/#migrate-inline-acme-to-certificate-provider).
+
+</Callout>
+
+#### domain
+
+Λίστα τομέων.
+
+Αν είναι κενή, το ACME απενεργοποιείται.
+
+#### data_directory
+
+Ο κατάλογος αποθήκευσης δεδομένων ACME.
+
+Αν είναι κενός, χρησιμοποιείται `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic`.
+
+#### default_server_name
+
+Όνομα διακομιστή που χρησιμοποιείται κατά την επιλογή πιστοποιητικού αν το πεδίο ServerName του ClientHello είναι κενό.
+
+#### email
+
+Η διεύθυνση email που χρησιμοποιείται κατά τη δημιουργία ή επιλογή υπάρχοντος λογαριασμού διακομιστή ACME.
+
+#### provider
+
+Ο πάροχος CA ACME προς χρήση.
+
+| Τιμή                     | Πάροχος        |
+|--------------------------|----------------|
+| `letsencrypt` (προεπιλογή)  | Let's Encrypt  |
+| `zerossl`                | ZeroSSL        |
+| `https://...`            | Προσαρμοσμένος |
+
+#### disable_http_challenge
+
+Απενεργοποίηση όλων των προκλήσεων HTTP.
+
+#### disable_tls_alpn_challenge
+
+Απενεργοποίηση όλων των προκλήσεων TLS-ALPN.
+
+#### alternative_http_port
+
+Η εναλλακτική θύρα για την πρόκληση ACME HTTP· αν δεν είναι κενή, χρησιμοποιείται αυτή η θύρα αντί της 80 για την εκκίνηση listener για την πρόκληση HTTP.
+
+#### alternative_tls_port
+
+Η εναλλακτική θύρα για την πρόκληση ACME TLS-ALPN· το σύστημα πρέπει να προωθεί τη θύρα 443 σε αυτήν τη θύρα για να επιτύχει η πρόκληση.
+
+#### external_account
+
+Το EAB (External Account Binding) περιέχει πληροφορίες απαραίτητες για τη σύνδεση ή αντιστοίχιση ενός λογαριασμού ACME με κάποιον άλλο λογαριασμό γνωστό στην CA.
+
+Οι συνδέσεις εξωτερικού λογαριασμού χρησιμοποιούνται για τη συσχέτιση ενός λογαριασμού ACME με υπάρχοντα λογαριασμό σε σύστημα εκτός ACME, όπως μια βάση δεδομένων πελατών της CA.
+
+Για την ενεργοποίηση σύνδεσης λογαριασμού ACME, η CA που λειτουργεί τον διακομιστή ACME πρέπει να παρέχει στο πρόγραμμα-πελάτη ACME ένα κλειδί MAC και ένα αναγνωριστικό κλειδιού, χρησιμοποιώντας κάποιον μηχανισμό εκτός ACME. §7.3.4
+
+#### external_account.key_id
+
+Το αναγνωριστικό κλειδιού.
+
+#### external_account.mac_key
+
+Το κλειδί MAC.
+
+#### dns01_challenge
+
+Πεδίο πρόκλησης ACME DNS01. Αν διαμορφωθεί, οι υπόλοιπες μέθοδοι πρόκλησης απενεργοποιούνται.
+
+Για λεπτομέρειες, ανατρέξτε στα [Πεδία πρόκλησης DNS01](/configuration/shared/dns01_challenge/).
+
+### Πεδία Reality [#reality-fields]
+
+#### handshake
+
+**Μόνο για διακομιστή**
+
+**Υποχρεωτικό**
+
+Διεύθυνση διακομιστή χειραψίας και [Πεδία Dial](/configuration/shared/dial/).
+
+#### private_key
+
+**Μόνο για διακομιστή**
+
+**Υποχρεωτικό**
+
+Ιδιωτικό κλειδί, δημιουργημένο με `sing-box generate reality-keypair`.
+
+#### public_key
+
+**Μόνο για πρόγραμμα-πελάτη**
+
+**Υποχρεωτικό**
+
+Δημόσιο κλειδί, δημιουργημένο με `sing-box generate reality-keypair`.
+
+#### short_id
+
+**Υποχρεωτικό**
+
+Μια δεκαεξαδική συμβολοσειρά από μηδέν έως οκτώ ψηφία.
+
+#### max_time_difference
+
+**Μόνο για διακομιστή**
+
+Η μέγιστη διαφορά ώρας μεταξύ του διακομιστή και του προγράμματος-πελάτη.
+
+Αν είναι κενή, ο έλεγχος απενεργοποιείται.

@@ -1,0 +1,118 @@
+---
+title: Shadowsocks
+---
+
+Shadowsocks é o protocolo de proxy de origem chinesa mais conhecido.
+Existe em várias versões, mas recomenda-se apenas cifras AEAD 2022
+sobre TCP com multiplexação.
+
+| Cifras           | Especificação                                              | Criptograficamente segura | Resiste à detecção passiva | Resiste a sondagens ativas |
+|------------------|------------------------------------------------------------|---------------------------|----------------------------|----------------------------|
+| Cifras de fluxo  | [shadowsocks.org](https://shadowsocks.org/doc/stream.html) | ⚠️        | ⚠️          | ⚠️      |
+| AEAD             | [shadowsocks.org](https://shadowsocks.org/doc/aead.html)   | ✅        | ⚠️          | ⚠️      |
+| AEAD 2022        | [shadowsocks.org](https://shadowsocks.org/doc/sip022.html) | ✅        | ✅          | ❓       |
+
+(Recomendamos fortemente usar multiplexação para enviar tráfego UDP sobre TCP, pois
+não fazer isso é vulnerável à detecção passiva.)
+
+## Gerador de senhas [#password-generator]
+
+<PasswordGenerator dual={true} />
+
+## Exemplo de servidor [#server-example]
+
+<Tabs items={["Usuário único", "Multiusuário"]}>
+<Tab value="Usuário único">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Multiusuário">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>",
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<user_password>"
+        }
+      ],
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Exemplo de cliente [#client-example]
+
+<Tabs items={["Usuário único", "Multiusuário"]}>
+<Tab value="Usuário único">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Multiusuário">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>:<user_password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

@@ -1,0 +1,85 @@
+---
+title: 機能
+---
+
+#### UI オプション
+
+* 通知にリアルタイムのネットワーク速度を表示
+
+#### サービス
+
+SFA では、ForegroundService または VpnService（TUN が必要な場合）を通じて sing-box を実行できます。
+
+#### TUN
+
+SFA は、Android VpnService を通じて非特権の TUN 実装を提供します。
+
+| TUN インバウンドオプション | 利用可否     | 備考               |
+|-------------------------|------------------|--------------------|
+| `interface_name`        | ❌ | Android が管理     |
+| `address`               | ✅ | /                  |
+| `mtu`                   | ✅ | /                  |
+| `auto_route`            | ✅ | /                  |
+| `strict_route`          | ❌ | 未実装             |
+| `route_address`         | ✅ | /                  |
+| `route_exclude_address` | ✅ | /                  |
+| `stack`                 | ✅ | /                  |
+| `include_interface`     | ❌ | 権限なし           |
+| `exclude_interface`     | ❌ | 権限なし           |
+| `include_uid`           | ❌ | 権限なし           |
+| `exclude_uid`           | ❌ | 権限なし           |
+| `include_android_user`  | ❌ | 権限なし           |
+| `include_package`       | ✅ | /                  |
+| `exclude_package`       | ✅ | /                  |
+| `platform`              | ✅ | /                  |
+
+| ルーティング/DNS ルールオプション | 利用可否 | 備考                    |
+|-----------------------|------------------|-----------------------------------|
+| `process_name`        | ❌ | 権限なし                          |
+| `process_path`        | ❌ | 権限なし                          |
+| `process_path_regex`  | ❌ | 権限なし                          |
+| `package_name`        | ✅ | /                                 |
+| `package_name_regex`  | ✅ | /                                 |
+| `user`                | ❌ | 代わりに `package_name` を使用        |
+| `user_id`             | ❌ | 代わりに `package_name` を使用        |
+| `wifi_ssid`           | ✅ | 正確な位置情報の権限が必要 |
+| `wifi_bssid`          | ✅ | 正確な位置情報の権限が必要 |
+
+<Callout type="info" title="Google Play 版">
+
+Google Play では SFA が `QUERY_ALL_PACKAGES` 権限を使用することが許可されていないため、
+Google Play 版でアプリごとのプロキシと `package_name` ルールを使用するには、Shizuku、Root または Xposed が必要です。
+
+</Callout>
+
+<Callout type="info" title="システム DNS">
+
+Android 標準のシステム DNS クエリはアプリに代わって `netd` から送信されるため、
+DNS ルールからは送信元のアプリを識別できません。代わりに `route.rules` で `package_name` を設定してください。
+
+</Callout>
+
+### オーバーライド
+
+プロファイルの設定項目をプラットフォーム固有の値でオーバーライドします。
+
+#### アプリごとのプロキシ
+
+SFA では、プロキシまたはバイパスが必要な Android アプリの一覧を GUI で選択し、
+`include_package` と `exclude_package` の設定項目をオーバーライドできます。
+
+特に、セレクタには「中国アプリ」スキャン機能もあり、プロキシが不要なアプリをバイパスするための優れたエクスペリエンスを中国のユーザに提供します。
+具体的には、dex のクラスパスなどの手段で中国のアプリや SDK の特徴をスキャンするため、検出漏れはほとんどありません。
+
+<Callout type="warn" title="ロックダウン">
+
+Android は VPN から除外されたアプリのネットワークアクセスをブロックするため、
+アプリごとのプロキシは、システムの *常時接続 VPN* および *VPN を使用しない接続をブロック*（ロックダウン）と併用できません。
+代わりに、`route.rules` で `package_name` を使用してアプリをバイパスし、`direct` アウトバウンドにルーティングしてください。
+
+</Callout>
+
+### その他
+
+* 作業ディレクトリは `/sdcard/Android/data/io.nekohasekai.sfa/files`（外部ファイルディレクトリ）にあります
+* クラッシュログは `$working_directory/crash_reports` 以下にアーカイブされます

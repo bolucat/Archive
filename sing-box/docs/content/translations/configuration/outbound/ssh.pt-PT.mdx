@@ -1,0 +1,104 @@
+---
+title: SSH
+---
+
+<Callout type="info" title="Alterações no sing-box 1.14.0">
+
+- ➕ [cipher](#cipher)
+- ➕ [mac](#mac)
+- ➕ [kex_algorithm](#kex_algorithm)
+
+</Callout>
+
+### Estrutura
+
+```json
+{
+  "type": "ssh",
+  "tag": "ssh-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 22,
+  "user": "root",
+  "password": "admin",
+  "private_key": "",
+  "private_key_path": "$HOME/.ssh/id_rsa",
+  "private_key_passphrase": "",
+  "host_key": [
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdH..."
+  ],
+  "host_key_algorithms": [],
+  "client_version": "SSH-2.0-OpenSSH_7.4p1",
+  "cipher": [],
+  "mac": [],
+  "kex_algorithm": [],
+
+  ... // Campos de marcação
+}
+```
+
+### Campos
+
+#### server
+
+**Obrigatório**
+
+Endereço do servidor.
+
+#### server_port
+
+Porta do servidor. Se estiver vazia, é utilizada a 22.
+
+#### user
+
+Utilizador do SSH; se estiver vazio, é utilizado root.
+
+#### password
+
+Palavra-passe.
+
+#### private_key
+
+Chave privada.
+
+#### private_key_path
+
+Caminho da chave privada.
+
+#### private_key_passphrase
+
+Frase de acesso da chave privada.
+
+#### host_key
+
+Chave do anfitrião. Se estiver vazia, é aceite qualquer uma.
+
+#### host_key_algorithms
+
+Algoritmos de chave do anfitrião.
+
+#### client_version
+
+Versão do cliente. Se estiver vazia, é utilizada uma versão aleatória.
+
+#### cipher
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+Cifras permitidas. Se estiver vazio, são utilizados os valores predefinidos.
+
+#### mac
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+Algoritmos MAC permitidos. Se estiver vazio, são utilizados os valores predefinidos.
+
+#### kex_algorithm
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+Algoritmos de troca de chaves permitidos. Se estiver vazio, são utilizados os valores predefinidos.
+
+### Campos de marcação
+
+Consulte [Campos de marcação](/configuration/shared/dial/) para obter mais detalhes.

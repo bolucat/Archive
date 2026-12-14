@@ -1,0 +1,69 @@
+---
+title: AnyTLS
+---
+
+### الهيكل [#structure]
+
+```json
+{
+  "type": "anytls",
+  "tag": "anytls-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "idle_session_check_interval": "30s",
+  "idle_session_timeout": "30s",
+  "min_idle_session": 5,
+  "client_metadata": "",
+  "tls": {},
+
+  ... // حقول الاتصال
+}
+```
+
+### الحقول [#fields]
+
+#### server
+
+**مطلوب**
+
+عنوان الخادم.
+
+#### server_port
+
+**مطلوب**
+
+منفذ الخادم.
+
+#### password
+
+**مطلوب**
+
+كلمة مرور AnyTLS.
+
+#### idle_session_check_interval
+
+الفاصل الزمني لفحص الجلسات الخاملة. الافتراضي: 30s.
+
+#### idle_session_timeout
+
+في كل فحص، تُغلق الجلسات التي ظلت خاملة لمدة أطول من هذه. الافتراضي: 30s.
+
+#### min_idle_session
+
+في كل فحص، تُبقى أول `n` جلسة خاملة على الأقل مفتوحة. القيمة الافتراضية: `n`=0
+
+#### client_metadata
+
+راجع [بيانات تعريف عميل AnyTLS](/manual/misc/anytls-client-metadata/).
+
+#### tls
+
+**مطلوب**
+
+إعدادات TLS، راجع [TLS](/configuration/shared/tls/#outbound).
+
+### حقول الاتصال [#dial-fields]
+
+راجع [حقول الاتصال](/configuration/shared/dial/) للتفاصيل.

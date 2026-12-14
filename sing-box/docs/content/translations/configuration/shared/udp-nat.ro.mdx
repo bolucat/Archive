@@ -1,0 +1,69 @@
+---
+title: Câmpuri UDP NAT
+---
+
+<Callout type="info" title="Modificări în sing-box 1.14.0">
+
+- ➕ [udp_mapping](#udp_mapping)
+- ➕ [udp_filtering](#udp_filtering)
+- ➕ [udp_nat_max](#udp_nat_max)
+
+</Callout>
+
+### Structură [#structure]
+
+```json
+{
+  "udp_timeout": "5m",
+  "udp_mapping": "endpoint_independent",
+  "udp_filtering": "endpoint_independent",
+  "udp_nat_max": 0
+}
+```
+
+### Câmpuri [#fields]
+
+#### udp_timeout
+
+Durata de expirare UDP NAT.
+
+Implicit se utilizează `5m`.
+
+#### udp_mapping
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Comportamentul de mapare UDP NAT.
+
+| Valoare                      | Comportament                                                                          |
+|------------------------------|---------------------------------------------------------------------------------------|
+| `endpoint_independent`       | Reutilizează aceeași mapare pentru aceeași adresă sursă și port pentru toate destinațiile. |
+| `address_dependent`          | Utilizează o mapare separată pentru fiecare adresă de destinație.                     |
+| `address_and_port_dependent` | Utilizează o mapare separată pentru fiecare adresă și port de destinație.             |
+
+Implicit se utilizează `endpoint_independent`.
+
+#### udp_filtering
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Comportamentul de filtrare UDP NAT.
+
+| Valoare                      | Comportament                                                                          |
+|------------------------------|---------------------------------------------------------------------------------------|
+| `endpoint_independent`       | Acceptă pachete de la orice punct final la distanță.                                  |
+| `address_dependent`          | Acceptă pachete doar de la adresele la distanță către care au fost trimise pachete.   |
+| `address_and_port_dependent` | Acceptă pachete doar de la adresele și porturile la distanță către care au fost trimise pachete. |
+
+Implicit se utilizează `endpoint_independent`.
+
+#### udp_nat_max
+
+<Callout type="info" title="Începând cu sing-box 1.14.0" />
+
+Numărul maxim de sesiuni UDP NAT.
+
+Când se atinge limita, se închide sesiunea utilizată cel mai puțin recent.
+
+Când nu este setat sau este setat la `0`, pe iOS se utilizează `4096`. Pe celelalte platforme, se selectează o valoare între `4096` și `16384` pe baza memoriei totale;
+dacă memoria totală nu poate fi detectată, se utilizează `16384`.

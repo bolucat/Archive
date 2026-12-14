@@ -1,0 +1,216 @@
+---
+title: Llista de funcions obsoletes
+---
+
+## 1.15.0
+
+#### Opció `stack` de TUN [#tun-stack-option]
+
+L’opció `stack` de TUN és obsoleta i s’eliminarà a sing-box 1.17.0.
+
+Des de 1.15.0, sing-tun utilitza la seva pròpia pila TCP/IP, amb millores substancials respecte a totes les
+implementacions anteriors en rendiment màxim, eficiència energètica i ús de memòria.
+Elimina l’opció `stack` per utilitzar-la; consulta [Migració](/migration/#migrate-tun-stack).
+
+L’[etiqueta de compilació](/installation/build-from-source/#build-tags) `with_gvisor` ja no s’inclou per defecte;
+configurar `gvisor` o `mixed` sense aquesta etiqueta activa un avís d’obsolescència i recorre a la pila TCP/IP pròpia de sing-tun.
+
+#### `fallback_delay` numèric a les accions de regles d’encaminament [#numeric-fallback_delay-in-route-rule-actions]
+
+El valor numèric de `fallback_delay` a les accions de regles d’encaminament és obsolet;
+utilitza en el seu lloc una cadena de durada (com ara `"300ms"`).
+
+El format antic s’eliminarà a sing-box 1.17.0.
+
+## 1.14.10
+
+#### Serveis CCM i OCM
+
+Els serveis CCM i OCM es van eliminar a sing-box 1.14.10.
+
+Aquest ús no té cap valor; utilitza ADE en el seu lloc. Fa temps que tots dos serveis no poden funcionar correctament i comporten riscos.
+
+## 1.14.0
+
+#### Opció antiga `download_detour` dels conjunts de regles remots [#legacy-download_detour-remote-rule-set-option]
+
+L’opció antiga `download_detour` dels conjunts de regles remots és obsoleta;
+utilitza `http_client` en el seu lloc.
+
+El camp antic s’eliminarà a sing-box 1.16.0.
+
+#### Client HTTP per defecte implícit [#implicit-default-http-client]
+
+El client HTTP per defecte implícit que utilitza la sortida per defecte per als conjunts de regles remots és obsolet.
+Configura `http_clients` i `route.default_http_client` explícitament.
+
+El comportament antic s’eliminarà a sing-box 1.16.0.
+
+#### Opcions ACME integrades a TLS [#inline-acme-options-in-tls]
+
+Les opcions ACME integrades (`tls.acme`) són obsoletes
+i es poden substituir pel proveïdor de certificats ACME;
+consulta [Migració](/migration/#migrate-inline-acme-to-certificate-provider).
+
+Els camps antics s’eliminaran a sing-box 1.16.0.
+
+#### Opció antiga `strategy` d’acció de regla DNS [#legacy-strategy-dns-rule-action-option]
+
+L’opció antiga `strategy` d’acció de regla DNS és obsoleta.
+
+Els camps antics s’eliminaran a sing-box 1.16.0.
+
+#### Element antic `rule_set_ip_cidr_accept_empty` de regla DNS [#legacy-rule_set_ip_cidr_accept_empty-dns-rule-item]
+
+L’element antic `rule_set_ip_cidr_accept_empty` de regla DNS és obsolet;
+consulta [Migració](/migration/#migrate-address-filter-fields-to-response-matching).
+
+Els camps antics s’eliminaran a sing-box 1.16.0.
+
+#### Opció DNS `independent_cache` [#independent_cache-dns-option]
+
+L’opció DNS `independent_cache` és obsoleta;
+consulta [Migració](/migration/#migrate-independent-dns-cache).
+
+Els camps antics s’eliminaran a sing-box 1.16.0.
+
+#### Opció `store_rdrc` del fitxer de memòria cau [#store_rdrc-cache-file-option]
+
+L’opció `store_rdrc` del fitxer de memòria cau és obsoleta;
+consulta [Migració](/migration/#migrate-store_rdrc).
+
+Els camps antics s’eliminaran a sing-box 1.16.0.
+
+#### Camps antics de filtre d’adreces a les regles DNS [#legacy-address-filter-fields-in-dns-rules]
+
+Els camps antics de filtre d’adreces (`ip_cidr`, `ip_is_private` sense `match_response`)
+a les regles DNS són obsolets;
+consulta [Migració](/migration/#migrate-address-filter-fields-to-response-matching).
+
+El comportament antic s’eliminarà a sing-box 1.16.0.
+
+## 1.12.0
+
+#### Formats antics de servidor DNS [#legacy-dns-server-formats]
+
+Els servidors DNS s’han refactoritzat;
+consulta [Migració](/migration/#migrate-to-new-dns-server-formats).
+
+Els formats antics es van eliminar a sing-box 1.14.0.
+
+#### Element `outbound` de regla DNS [#outbound-dns-rule-item]
+
+Les regles DNS `outbound` antigues són obsoletes
+i es poden substituir pels camps de connexió;
+consulta [Migració](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver).
+
+#### Camps ECH antics [#legacy-ech-fields]
+
+La compatibilitat amb ECH s’ha migrat a la biblioteca estàndard a sing-box 1.12.0,
+que no inclou compatibilitat amb esquemes de signatura PQ,
+de manera que `pq_signature_schemes_enabled` ha quedat obsolet i ja no funciona.
+
+A més, `dynamic_record_sizing_disabled` no té res a veure amb ECH,
+es va afegir per error, ha quedat obsolet i ja no funciona.
+
+Aquests camps es van eliminar a sing-box 1.13.0.
+
+## 1.11.0
+
+#### Sortides especials antigues [#legacy-special-outbounds]
+
+Les sortides especials antigues (`block` / `dns`) són obsoletes
+i es poden substituir per accions de regles;
+consulta [Migració](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+Els camps antics es van eliminar a sing-box 1.13.0.
+
+#### Camps d’entrada antics [#legacy-inbound-fields]
+
+Els camps d’entrada antics (`inbound.<sniff/domain_strategy/...>`) són obsolets
+i es poden substituir per accions de regles;
+consulta [Migració](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+Els camps antics es van eliminar a sing-box 1.13.0.
+
+#### Camps de substitució de destinació a la sortida direct [#destination-override-fields-in-direct-outbound]
+
+Els camps de substitució de destinació (`override_address` / `override_port`) a la sortida direct són obsolets
+i es poden substituir per accions de regles;
+consulta [Migració](/migration/#migrate-destination-override-fields-to-route-options).
+
+Els camps antics es van eliminar a sing-box 1.13.0.
+
+#### Sortida WireGuard [#wireguard-outbound]
+
+La sortida WireGuard és obsoleta i es pot substituir per un punt final;
+consulta [Migració](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+La sortida antiga es va eliminar a sing-box 1.13.0.
+
+#### Opció GSO a TUN [#gso-option-in-tun]
+
+GSO no ofereix cap avantatge en escenaris de servidor intermediari transparent, és obsoleta i ja no funciona a TUN.
+
+Els camps antics es van eliminar a sing-box 1.13.0.
+
+## 1.10.0
+
+#### Els camps d’adreça TUN s’han fusionat [#tun-address-fields-are-merged]
+
+`inet4_address` i `inet6_address` s’han fusionat a `address`,
+`inet4_route_address` i `inet6_route_address` s’han fusionat a `route_address`,
+`inet4_route_exclude_address` i `inet6_route_exclude_address` s’han fusionat a `route_exclude_address`.
+
+Els camps antics es van eliminar a sing-box 1.12.0.
+
+#### Els elements de regla de coincidència d’origen s’han reanomenat [#match-source-rule-items-are-renamed]
+
+Els elements de regla d’encaminament i DNS `rule_set_ipcidr_match_source` s’han reanomenat a
+`rule_set_ip_cidr_match_source` i es van eliminar a sing-box 1.11.0.
+
+#### Eliminació de la compatibilitat amb go1.18 i go1.19 [#drop-support-for-go118-and-go119]
+
+A causa de dificultats de manteniment, sing-box 1.10.0 requereix com a mínim Go 1.20 per compilar.
+
+## 1.8.0
+
+#### Fitxer de memòria cau i funcions relacionades a Clash API [#cache-file-and-related-features-in-clash-api]
+
+`cache_file` i les funcions relacionades a Clash API s’han migrat a les opcions independents `cache_file`;
+consulta [Migració](/migration/#migrate-cache-file-from-clash-api-to-independent-options).
+
+#### GeoIP
+
+GeoIP és obsolet i es va eliminar a sing-box 1.12.0.
+
+La base de dades nacional MaxMind GeoIP, com a base de dades de classificació d’IP,
+no és del tot adequada per a la derivació de trànsit,
+i totes les implementacions existents pateixen un alt consum de memòria i una gestió difícil.
+
+sing-box 1.8.0 introdueix el [conjunt de regles](/configuration/rule-set/), que pot substituir completament GeoIP;
+consulta [Migració](/migration/#migrate-geoip-to-rule-sets).
+
+#### Geosite
+
+Geosite és obsolet i es va eliminar a sing-box 1.12.0.
+
+Geosite, el projecte `domain-list-community` mantingut per V2Ray com una solució inicial de derivació de trànsit,
+pateix diversos problemes, com la manca de manteniment, regles imprecises i una gestió difícil.
+
+sing-box 1.8.0 introdueix el [conjunt de regles](/configuration/rule-set/), que pot substituir completament Geosite;
+consulta [Migració](/migration/#migrate-geosite-to-rule-sets).
+
+## 1.6.0
+
+Les funcions següents es van marcar com a obsoletes a 1.5.0 i es van eliminar completament a 1.6.0.
+
+#### ShadowsocksR
+
+La compatibilitat amb ShadowsocksR no s’ha activat mai per defecte; com que el panell de venda de servidors intermediaris més utilitzat en la
+indústria il·legal va deixar d’utilitzar aquest protocol, no té sentit continuar mantenint-lo.
+
+#### Proxy Protocol
+
+Proxy Protocol es va afegir mitjançant una Pull Request, presenta problemes, només l’utilitza el dorsal de multiplexors HTTP com nginx,
+és intrusiu i no té sentit per a usos de servidor intermediari.

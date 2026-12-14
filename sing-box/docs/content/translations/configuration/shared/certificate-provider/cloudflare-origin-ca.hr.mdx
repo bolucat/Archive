@@ -1,0 +1,80 @@
+---
+title: Cloudflare Origin CA
+---
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "cloudflare-origin-ca",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "api_token": "",
+  "origin_ca_key": "",
+  "request_type": "",
+  "requested_validity": 0,
+  "http_client": "" // ili {}
+}
+```
+
+### Polja [#fields]
+
+#### domain
+
+**Obavezno**
+
+Popis naziva domena ili zamjenskih naziva domena (wildcard) koje treba uključiti u certifikat.
+
+#### data_directory
+
+Korijenski direktorij za pohranu izdanog certifikata, privatnog ključa i metapodataka.
+
+Ako je prazno, sing-box koristi isti zadani podatkovni direktorij kao pružatelj certifikata ACME:
+`$XDG_DATA_HOME/certmagic` ili `$HOME/.local/share/certmagic`.
+
+#### api_token
+
+Cloudflare API token koji se koristi za izradu certifikata.
+
+Preuzmite ga ili izradite na [Cloudflare Dashboard > My Profile > API Tokens](https://dash.cloudflare.com/profile/api-tokens).
+
+Zahtijeva dopuštenje `Zone / SSL and Certificates / Edit`.
+
+U sukobu je s poljem `origin_ca_key`.
+
+#### origin_ca_key
+
+Cloudflare Origin CA ključ.
+
+Preuzmite ga na [Cloudflare Dashboard > My Profile > API Tokens > API Keys > Origin CA Key](https://dash.cloudflare.com/profile/api-tokens).
+
+U sukobu je s poljem `api_token`.
+
+#### request_type
+
+Vrsta potpisa koja se traži od usluge Cloudflare.
+
+| Vrijednost           | Vrsta       |
+|----------------------|-------------|
+| `origin-rsa`         | RSA         |
+| `origin-ecc`         | ECDSA P-256 |
+
+Ako je prazno, koristi se `origin-rsa`.
+
+#### requested_validity
+
+Zatražena valjanost certifikata u danima.
+
+Dostupne vrijednosti: `7`, `30`, `90`, `365`, `730`, `1095`, `5475`.
+
+Ako je prazno, koristi se `5475` dana (15 godina).
+
+#### http_client
+
+HTTP klijent za sve HTTP zahtjeve pružatelja.
+
+Pojedinosti potražite u [Polja HTTP klijenta](/configuration/shared/http-client/).

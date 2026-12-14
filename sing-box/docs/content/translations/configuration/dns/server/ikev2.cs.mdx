@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+### Struktura [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Pole [#fields]
+
+#### endpoint
+
+**Povinné**
+
+Značka [klientského koncového bodu IKEv2](/configuration/endpoint/ikev2-client/).
+
+Každý klientský koncový bod může používat pouze jeden DNS server IKEv2.
+
+DNS dotazy jsou odesílány přes tento koncový bod na DNS servery předané serverem IKEv2. Dotazy spadající pod předané domény split DNS ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) je používají vždy.
+
+Předaná nastavení DNS se neinstalují do operačního systému.
+
+#### accept_default_resolvers
+
+Použije předané DNS servery jako výchozí překladače, pokud nejsou předány žádné domény split DNS.
+
+V opačném případě dotazy mimo předané domény split DNS vrátí `NXDOMAIN`.
+
+#### accept_search_domain
+
+Při povolení se předané domény split DNS používají také jako vyhledávací domény: jednoslovné dotazy (například `intranet`) se postupně opakují s každou z nich, dokud se některý nepřeloží.
+
+Pokud každé rozšíření vrátí `NXDOMAIN`, původní jednoslovný dotaz se řídí běžným chováním výchozího překladače.
+
+### Příklad [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

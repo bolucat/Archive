@@ -1,0 +1,85 @@
+---
+title: Tailcat
+---
+
+<Callout type="info" title="A sing-box 1.15.0 verziója óta" />
+
+### Szerkezet [#structure]
+
+```json
+{
+  "type": "tailcat",
+  "tag": "tailcat-out",
+
+  "private_key": "",
+  "server_public_key": "",
+  "server_disco_key": "",
+  "pre_shared_key": "",
+  "derp_map_url": "",
+  "derp_region": 0,
+  "derp_servers": [],
+  "http_client": {},
+
+  ... // Dial-mezők
+}
+```
+
+### Mezők [#fields]
+
+#### private_key
+
+Privát kulcs.
+
+Alapértelmezés szerint véletlenszerű kulcs kerül felhasználásra.
+
+Kötelező, ha a szerver a `users` mezővel ellenőrzi a klienseket, vagy a DERP-szerver a `verify_client_inbound` vagy a `verify_client_key` mezővel ellenőrzi a klienseket.
+
+#### server_public_key
+
+**Kötelező**
+
+Szerver nyilvános kulcsa.
+
+#### server_disco_key
+
+**Kötelező**
+
+Szerver disco nyilvános kulcsa.
+
+#### pre_shared_key
+
+Előre megosztott kulcs (pre-shared key).
+
+#### derp_map_url
+
+A [DERP-térkép](https://pkg.go.dev/tailscale.com/tailcfg#DERPMap) URL-címe.
+
+Alapértelmezés szerint `https://tailcat.dev/derpmap.json`.
+
+#### derp_region
+
+DERP régióazonosító a DERP-térképben.
+
+Ütközik a `derp_servers` mezővel.
+
+#### derp_servers
+
+Egyéni DERP-szerverek; lásd a Tailcat inbound [derp_servers](/configuration/inbound/tailcat/#derp_servers) mezőjét.
+
+Ütközik a `derp_map_url` és `derp_region` mezőkkel.
+
+#### http_client
+
+A DERP-térkép letöltéséhez használt HTTP-kliens.
+
+Részletekért lásd: [HTTP-kliens](/configuration/shared/http-client/).
+
+### Dial-mezők [#dial-fields]
+
+<Callout type="info">
+
+A Tailcat outboundok Dial-mezői csak a DERP-szerverekhez való csatlakozást szabályozzák, és nincs közük a tényleges kapcsolatokhoz.
+
+</Callout>
+
+Részletekért lásd: [Dial-mezők](/configuration/shared/dial/).

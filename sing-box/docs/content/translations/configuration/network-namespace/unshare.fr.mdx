@@ -1,0 +1,36 @@
+---
+title: Unshare
+---
+
+<Callout type="info" title="Depuis sing-box 1.14.0" />
+
+Crée un nouvel espace de noms réseau, sans privilèges root.
+
+<Callout type="info">
+
+Le fonctionnement sans root nécessite que le noyau autorise la création d’espaces de noms utilisateur non privilégiés.
+
+</Callout>
+
+### Structure
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "unshare",
+      "tag": "",
+      "pid_file": ""
+    }
+  ]
+}
+```
+
+### Champs [#fields]
+
+#### pid_file
+
+S’il est défini, le PID du processus qui maintient l’espace de noms ouvert est écrit dans ce chemin.
+
+Il est possible d’entrer dans l’espace de noms avec `nsenter -t <pid> -n` lorsque sing-box est exécuté en tant que root,
+ou avec `nsenter -t <pid> -U --preserve-credentials -n` dans le cas contraire.

@@ -1,0 +1,347 @@
+---
+title: Szabályművelet
+---
+
+<Callout type="info" title="Változások a sing-box 1.13.0 verziójában">
+
+- ➕ [bypass](#bypass)
+- ⚠️ [reject](#reject)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.14.0 verziójában">
+
+- ➕ [resolve.disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [resolve.timeout](#timeout)
+- ➕ [tls_spoof](#tls_spoof)
+- ➕ [tls_spoof_method](#tls_spoof_method)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.12.0 verziójában">
+
+- ➕ [tls_fragment](#tls_fragment)
+- ➕ [tls_fragment_fallback_delay](#tls_fragment_fallback_delay)
+- ➕ [tls_record_fragment](#tls_record_fragment)
+- ➕ [resolve.disable_cache](#disable_cache)
+- ➕ [resolve.rewrite_ttl](#rewrite_ttl)
+- ➕ [resolve.client_subnet](#client_subnet)
+
+</Callout>
+
+## Végleges műveletek [#final-actions]
+
+### route
+
+```json
+{
+  "action": "route", // alapértelmezett
+  "outbound": "",
+ 
+  ... // route-options mezők
+}
+```
+
+A `route` örökli a klasszikus szabályviselkedést, amely a kapcsolatot a megadott outboundra irányítja.
+
+#### outbound
+
+**Kötelező**
+
+A cél outbound címkéje.
+
+#### route-options mezők [#route-options-fields]
+
+Lásd az alábbi `route-options` mezőket.
+
+### bypass
+
+<Callout type="info">
+
+Csak Linux rendszeren támogatott, engedélyezett `auto_redirect` mellett.
+
+</Callout>
+
+```json
+{
+  "action": "bypass",
+  "outbound": "",
+
+  ... // route-options mezők
+}
+```
+
+A `bypass` kernelszinten kikerüli a sing-boxot az automatikusan átirányított kapcsolatoknál az előillesztés (pre-match) során.
+
+Nem automatikusan átirányított és már létrejött kapcsolatok esetén,
+ha az `outbound` meg van adva, a viselkedés megegyezik a `route` művelettel;
+ellenkező esetben a szabály kihagyásra kerül.
+
+#### outbound
+
+A cél outbound címkéje.
+
+Ha nincs megadva, a szabály csak az automatikus átirányításból származó [előillesztésben](/configuration/shared/pre-match/) illeszkedik, más kontextusokban kihagyásra kerül.
+
+#### route-options mezők [#route-options-fields-1]
+
+Lásd az alábbi `route-options` mezőket.
+
+### reject
+
+<Callout type="info" title="Változások a sing-box 1.13.0 verziójában">
+
+A `reject` művelettel elutasíthatók (vagy közvetlenül megválaszolhatók) az ICMP echo (ping) kérések.
+
+</Callout>
+
+```json
+{
+  "action": "reject",
+  "method": "default", // alapértelmezett
+  "no_drop": false
+}
+```
+
+A `reject` elutasítja a kapcsolatokat.
+
+A megadott módszer tun-kapcsolatok elutasítására szolgál, ha a `sniff` művelet még nem történt meg.
+
+Nem tun és már létrejött kapcsolatok egyszerűen lezárásra kerülnek.
+
+#### method
+
+TCP- és UDP-kapcsolatokhoz:
+
+- `default`: TCP-kapcsolatok esetén TCP RST válasszal, UDP-csomagok esetén ICMP port unreachable üzenettel válaszol.
+- `drop`: Csomagok eldobása.
+
+ICMP echo kérésekhez:
+
+- `default`: ICMP host unreachable üzenettel válaszol.
+- `drop`: Csomagok eldobása.
+- `reply`: ICMP echo reply üzenettel válaszol.
+
+#### no_drop
+
+Ha nincs engedélyezve, 30 másodperc alatt 50 kiváltás után a `method` ideiglenesen `drop` értékre íródik felül.
+
+Nem érhető el, ha a `method` értéke `drop`.
+
+### hijack-dns
+
+```json
+{
+  "action": "hijack-dns"
+}
+```
+
+A `hijack-dns` a sing-box DNS-moduljához téríti el a DNS-kéréseket.
+
+## Nem végleges műveletek [#non-final-actions]
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "override_address": "",
+  "override_port": 0,
+  "network_strategy": "",
+  "fallback_delay": "",
+  "udp_disable_domain_unmapping": false,
+  "udp_connect": false,
+  "udp_timeout": "",
+  "tls_fragment": false,
+  "tls_fragment_fallback_delay": "",
+  "tls_record_fragment": false,
+  "tls_spoof": "",
+  "tls_spoof_method": ""
+}
+```
+
+A `route-options` útválasztási beállításokat ad meg.
+
+#### override_address
+
+A kapcsolat célcímének felülbírálása.
+
+#### override_port
+
+A kapcsolat célportjának felülbírálása.
+
+#### network_strategy
+
+Részletekért lásd: [Dial-mezők](/configuration/shared/dial/#network_strategy).
+
+Csak akkor lép életbe, ha az outbound `direct`, és nincs beállítva az `outbound.bind_interface`,
+`outbound.inet4_bind_address` vagy `outbound.inet6_bind_address`.
+
+#### fallback_delay
+
+Részletekért lásd: [Dial-mezők](/configuration/shared/dial/#fallback_delay).
+
+#### udp_disable_domain_unmapping
+
+Engedélyezésekor a tartománynévre címzett UDP proxykéréseknél
+a válaszban a leképezett tartománynév helyett az eredeti csomagcím kerül elküldésre.
+
+Ez a beállítás olyan kliensekkel való kompatibilitásra szolgál, amelyek
+nem támogatják a tartományneves UDP-csomagok fogadását, például a Surge.
+
+#### udp_connect
+
+Engedélyezésekor figyelés (listen) helyett megpróbálja a célhoz csatlakoztatni (connect) az UDP-kapcsolatot.
+
+#### udp_timeout
+
+Időkorlát UDP-kapcsolatokhoz.
+
+Az inboundokban beállított UDP-időkorlátnál nagyobb érték megadásának nincs hatása.
+
+Alapértelmezett érték protokollészlelt kapcsolatokhoz:
+
+| Időkorlát | Protokoll            |
+|-----------|----------------------|
+| `10s`     | `dns`, `ntp`, `stun` |
+| `30s`     | `quic`, `dtls`       |
+
+Ha nem történt protokollészlelés, az alábbi portok alapértelmezés szerint protokollként lesznek felismerve:
+
+| Port | Protokoll |
+|------|-----------|
+| 53   | `dns`     |
+| 123  | `ntp`     |
+| 443  | `quic`    |
+| 3478 | `stun`    |
+
+#### tls_fragment
+
+TLS kézfogások darabolása a tűzfalak megkerüléséhez.
+
+Ez a funkció az egyszerű, **egyszerű szöveges csomagillesztésen** alapuló tűzfalak megkerülésére szolgál,
+és nem valódi cenzúra megkerülésére használatos.
+
+A gyenge teljesítmény miatt először próbálja ki a `tls_record_fragment` beállítást, és csak ismerten blokkolt szervernevekre alkalmazza.
+
+Linuxon, Apple-platformokon és (rendszergazdai jogosultsággal) Windowson
+a várakozási idő automatikusan észlelhető. Ellenkező esetben a `tls_fragment_fallback_delay`
+által megadott rögzített várakozási időre esik vissza.
+
+Ezenkívül, ha a tényleges várakozási idő 20 ms-nál kevesebb, szintén a rögzített várakozási időre esik vissza,
+mivel a cél helyinek vagy transzparens proxy mögöttinek minősül.
+
+#### tls_fragment_fallback_delay
+
+A tartalék érték, amely akkor használatos, ha a TLS-darabolás nem tudja automatikusan meghatározni a várakozási időt.
+
+Alapértelmezés szerint `500ms`.
+
+#### tls_record_fragment
+
+A TLS kézfogás több TLS rekordba való darabolása a tűzfalak megkerüléséhez.
+
+#### tls_spoof
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+<Callout type="info">
+
+Csak Linux, macOS és Windows rendszeren támogatott, és emelt jogosultságot igényel.
+
+</Callout>
+
+Egy hamisított, ezt az SNI-t hordozó TLS ClientHello befecskendezése a valódi elé,
+hogy megtévessze a meghatározott állomásneveket engedélyező SNI-szűrő közbenső eszközöket.
+
+Részletekért és a szükséges jogosultságokért lásd a kimenő TLS [`spoof`](/configuration/shared/tls/#spoof) beállítását.
+
+#### tls_spoof_method
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+Hogyan utasítja el a valódi szerver a hamisított szegmenst. Az elfogadott értékek teljes táblázatát és a platformmegjegyzéseket lásd a kimenő TLS
+[`spoof_method`](/configuration/shared/tls/#spoof_method) beállításánál.
+
+### sniff
+
+```json
+{
+  "action": "sniff",
+  "sniffer": [],
+  "timeout": ""
+}
+```
+
+A `sniff` protokollészlelést végez a kapcsolatokon.
+
+#### sniffer
+
+Engedélyezett észlelők (snifferek).
+
+Alapértelmezés szerint minden észlelő engedélyezett.
+
+Az elérhető protokollértékek a [Protokollészlelés](/configuration/route/sniff/) oldalon találhatók.
+
+#### timeout
+
+Időkorlát az észleléshez.
+
+Alapértelmezés szerint `300ms`.
+
+### resolve
+
+```json
+{
+  "action": "resolve",
+  "server": "",
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null
+}
+```
+
+A `resolve` feloldja a kérés célját tartománynévről IP-címekre.
+
+#### server
+
+Megadja a használandó DNS-kiszolgáló címkéjét a DNS-útválasztáson keresztüli kiválasztás helyett.
+
+#### strategy
+
+DNS-feloldási stratégia; elérhető értékek: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Alapértelmezés szerint a `dns.strategy` kerül felhasználásra.
+
+#### disable_cache
+
+A gyorsítótár használatának és mentésének letiltása ebben a lekérdezésben.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+Az optimista DNS-gyorsítótárazás letiltása ebben a lekérdezésben.
+
+#### rewrite_ttl
+
+A TTL átírása a DNS-válaszokban.
+
+#### timeout
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+A DNS-lekérdezés időkorlátjának felülbírálása ennél a feloldásnál.
+
+Felülírja a `dns.timeout` beállítást.
+
+#### client_subnet
+
+Alapértelmezés szerint minden lekérdezéshez hozzáfűz egy `edns0-subnet` OPT kiegészítő rekordot a megadott IP-előtaggal.
+
+Ha az érték előtag helyett IP-cím, automatikusan `/32` vagy `/128` kerül hozzáfűzésre.
+
+Felülírja a `dns.client_subnet` beállítást.

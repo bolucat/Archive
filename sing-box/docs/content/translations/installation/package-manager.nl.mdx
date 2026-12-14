@@ -1,0 +1,230 @@
+---
+title: Pakketbeheerder
+---
+
+## Installatie via een repository [#repository-installation]
+
+Gebruik de officiële repository voor APT of DNF om updates via je pakketbeheerder te ontvangen.
+Met de onderstaande opdrachten installeer je de stabiele versie. Wil je een andere branch volgen, vervang dan `sing-box` in de laatste installatieopdracht door de bijbehorende pakketnaam.
+
+| Pakket | Versies |
+|---------|----------|
+| `sing-box` | Stabiele versies uit de branch `stable` |
+| `sing-box-testing` | Ontwikkelversies uit de branch `testing`, waaronder alfa- en bètaversies en release candidates |
+| `sing-box-beta` | Voorlopige versies uit de branch `stable` |
+| `sing-box-oldstable` | Versies uit de vorige stabiele branch (`oldstable`), indien beschikbaar |
+
+<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tab value="Debian / APT">
+
+Als `systemd-sysusers` op je systeem ontbreekt, installeer dan `systemd-standalone-sysusers` voordat je sing-box 1.14 installeert.
+
+```bash
+sudo apt-get update &&
+sudo apt-get install ca-certificates curl &&
+sudo install -d -m 0755 /etc/apt/keyrings &&
+sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+Types: deb
+URIs: https://deb.sagernet.org/
+Suites: *
+Components: *
+Signed-By: /etc/apt/keyrings/sagernet.asc
+EOF_APT
+sudo apt-get update &&
+sudo apt-get install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 5">
+
+```bash
+sudo dnf install dnf5-plugins &&
+sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+<Tab value="Red Hat / DNF 4">
+
+```bash
+sudo dnf install dnf-plugins-core &&
+sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
+sudo dnf install sing-box
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+Installeer slechts één van deze pakketten tegelijk. Maak een reservekopie van `/etc/sing-box/` voordat je van `sing-box-beta` overstapt op de ontwikkelbranch. Voer vervolgens de opdracht voor je systeem uit.
+
+- APT – `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
+- DNF – `sudo dnf swap sing-box-beta sing-box-testing`
+
+Gebruik bij APT geen `purge` en behoud het bestaande configuratiebestand als je die keuze krijgt.
+Controleer na de overstap `/etc/sing-box/config.json`. Als de service actief was, start je deze opnieuw met `sudo systemctl restart sing-box`.
+
+</Callout>
+
+## Handmatige installatie [#manual-installation]
+
+Het [installatiescript][installer] downloadt een pakket van [GitHub Releases][releases] en installeert het zonder een repository toe te voegen.
+Het script ondersteunt distributies op basis van Debian of RPM, Arch Linux, Alpine Linux en OpenWrt (`opkg` of `apk`).
+Voer het script uit als root als `sudo` niet beschikbaar is.
+
+Met de volgende opdracht installeer je de nieuwste stabiele versie.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh
+```
+
+De optie `--beta` selecteert de eerste vermelding in de lijst met releases op GitHub. Dit kan een stabiele of voorlopige versie uit elke branch zijn.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
+```
+
+Geef voor een specifieke versie het versienummer op zonder de `v` aan het begin. Vervang `1.14.9` door het gewenste versienummer.
+
+```shell
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+```
+
+## Beheerde installatie [#managed-installation]
+
+<Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
+<Tab value="Linux">
+
+| Pakketbeheerder | Platform | Opdracht | Versie |
+|-----------------|----------|---------|---------|
+| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
+| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
+| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+
+</Tab>
+<Tab value="macOS">
+
+| Pakketbeheerder | Opdracht | Versie |
+|-----------------|---------|---------|
+| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+
+</Tab>
+<Tab value="Windows">
+
+| Pakketbeheerder | Opdracht | Versie |
+|-----------------|---------|---------|
+| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
+| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
+| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+
+</Tab>
+<Tab value="Android">
+
+| Pakketbeheerder | Opdracht | Versie |
+|-----------------|---------|---------|
+| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+
+</Tab>
+<Tab value="FreeBSD">
+
+| Pakketbeheerder | Opdracht | Versie |
+|-----------------|---------|---------|
+| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+
+</Tab>
+</Tabs>
+
+## Problematische bronnen [#problematic-sources]
+
+Controleer de geïnstalleerde versie, de Go-toolchain en de buildtags met `sing-box version`.
+Meld problemen met de samenstelling van een pakket bij de beheerders van dat pakket.
+
+| Bron | Verschillen met de officiële versies |
+|--------|------------------------------------|
+| [Alpine Linux][alpine] | De NaiveProxy-outbound, CCM en OCM ontbreken. |
+| [Termux][termux] | Functies zoals ACME en Tailscale ontbreken. |
+| [FreeBSD ports][ports] | Standaard zijn alleen `with_quic` en `with_utls` ingeschakeld. |
+| [Chocolatey][choco] | De aangeboden versie kan achterlopen op de nieuwste stabiele versie. |
+
+Pakketbeheerders kunnen het beste de nieuwste stabiele versie, een ondersteunde Go-versie, het juiste bestand `release/DEFAULT_BUILD_TAGS*` en `release/LDFLAGS` gebruiken.
+Als je de buildtags wijzigt, kunnen functies wegvallen of de prestaties afnemen. Zie [Compileren vanuit broncode](/installation/build-from-source/).
+
+## Servicebeheer [#service-management]
+
+De officiële Linux-pakketten bevatten een voorbeeldconfiguratie in `/etc/sing-box/config.json`.
+Vervang deze door je eigen configuratie voordat je de service start.
+
+<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
+<Tab value="systemd">
+
+De standaardservice van [systemd][systemd] laadt alle `.json`-bestanden in `/etc/sing-box/`.
+Gebruik de sjabloonunit om afzonderlijke instanties uit te voeren. Zo laadt `sing-box@home` alleen `/etc/sing-box/home.json`.
+
+| Handeling | Opdracht |
+|-----------|---------|
+| Controleer de configuratie | `sudo sing-box check -C /etc/sing-box` |
+| Schakel automatisch starten in | `sudo systemctl enable sing-box` |
+| Schakel automatisch starten uit | `sudo systemctl disable sing-box` |
+| Start | `sudo systemctl start sing-box` |
+| Stop | `sudo systemctl stop sing-box` |
+| Laad opnieuw | `sudo systemctl reload sing-box` |
+| Herstart | `sudo systemctl restart sing-box` |
+| Toon de status | `sudo systemctl status sing-box` |
+| Bekijk de logboeken | `sudo journalctl -u sing-box --output cat -e` |
+| Volg de logboeken | `sudo journalctl -u sing-box --output cat -f` |
+
+</Tab>
+<Tab value="OpenRC">
+
+Op Alpine Linux laadt [OpenRC][openrc] de configuratie standaard uit `/etc/sing-box/`.
+Stel `SINGBOX_CONFIG` in `/etc/conf.d/sing-box` in om een ander bestand of een andere map te gebruiken.
+
+| Handeling | Opdracht |
+|-----------|---------|
+| Controleer de configuratie | `rc-service sing-box checkconfig` |
+| Schakel automatisch starten in | `rc-update add sing-box default` |
+| Schakel automatisch starten uit | `rc-update del sing-box default` |
+| Start | `rc-service sing-box start` |
+| Stop | `rc-service sing-box stop` |
+| Laad opnieuw | `rc-service sing-box reload` |
+| Herstart | `rc-service sing-box restart` |
+
+</Tab>
+<Tab value="OpenWrt">
+
+Op [OpenWrt][openwrt-procd] beheer je de service via `/etc/config/sing-box`.
+De optie `enabled` moet op `1` staan. De standaardwaarde van `conffile` is `/etc/sing-box/config.json`.
+
+| Handeling | Opdracht |
+|-----------|---------|
+| Schakel automatisch starten in | `/etc/init.d/sing-box enable` |
+| Schakel automatisch starten uit | `/etc/init.d/sing-box disable` |
+| Start | `/etc/init.d/sing-box start` |
+| Stop | `/etc/init.d/sing-box stop` |
+| Herstart | `/etc/init.d/sing-box restart` |
+| Bekijk de logboeken | `logread -e sing-box` |
+| Volg de logboeken | `logread -f -e sing-box` |
+
+</Tab>
+</Tabs>
+
+[installer]: https://sing-box.app/install.sh
+[releases]: https://github.com/SagerNet/sing-box/releases
+[alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+[arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+[nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+[brew]: https://formulae.brew.sh/formula/sing-box
+[choco]: https://community.chocolatey.org/packages/sing-box
+[scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+[winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+[termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
+[ports]: https://www.freshports.org/net/sing-box/
+[aosc]: https://packages.aosc.io/packages/sing-box
+[systemd]: https://systemd.io/
+[openrc]: https://github.com/OpenRC/openrc
+[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

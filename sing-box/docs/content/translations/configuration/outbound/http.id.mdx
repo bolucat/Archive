@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+Outbound `http` adalah klien proxy HTTP CONNECT.
+
+### Struktur [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // Field HTTP2 / Field QUIC
+  ... // Field Dial
+}
+```
+
+### Field [#fields]
+
+#### server
+
+**Wajib**
+
+Alamat server.
+
+#### server_port
+
+**Wajib**
+
+Port server.
+
+#### username
+
+Nama pengguna otorisasi Basic.
+
+#### password
+
+Kata sandi otorisasi Basic.
+
+#### path
+
+Jalur permintaan HTTP.
+
+#### headers
+
+Header tambahan pada permintaan HTTP.
+
+#### version
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Versi HTTP.
+
+Nilai yang tersedia: `1`, `2`, `3`.
+
+`2` digunakan secara default, atau `1` jika `path` atau header `Host` diatur.
+
+`path` dan header `Host` hanya tersedia untuk `1`.
+
+Jika `3`, [Field HTTP2](#http2-fields) digantikan oleh [Field QUIC](#quic-fields).
+
+#### disable_version_fallback
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Menonaktifkan fallback otomatis ke versi HTTP yang lebih rendah.
+
+#### tls
+
+Konfigurasi TLS, lihat [TLS](/configuration/shared/tls/#outbound).
+
+### Field HTTP2 [#http2-fields]
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Saat `version` bernilai `2` (default).
+
+Lihat [Field HTTP2](/configuration/shared/http2/) untuk detailnya.
+
+### Field QUIC [#quic-fields]
+
+<Callout type="info" title="Sejak sing-box 1.15.0" />
+
+Saat `version` bernilai `3`.
+
+Lihat [Field QUIC](/configuration/shared/quic/) untuk detailnya.
+
+### Field Dial [#dial-fields]
+
+Lihat [Field Dial](/configuration/shared/dial/) untuk detailnya.

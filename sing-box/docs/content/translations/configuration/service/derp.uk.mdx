@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+Служба DERP — це сервер Tailscale DERP, подібний до [derper](https://pkg.go.dev/tailscale.com/cmd/derper).
+
+### Структура [#structure]
+
+```json
+{
+  "type": "derp",
+  
+  ... // Поля прослуховування
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### Поля прослуховування [#listen-fields]
+
+Докладніше див. у розділі [Поля прослуховування](/configuration/shared/listen/).
+
+### Поля [#fields]
+
+#### tls
+
+Конфігурація TLS, див. [TLS](/configuration/shared/tls/#inbound).
+
+#### config_path
+
+**Обовʼязково**
+
+Шлях до файлу конфігурації derper.
+
+Приклад: `derper.key`
+
+#### verify_client_endpoint
+
+Теги кінцевих точок Tailscale для перевірки клієнтів.
+
+#### verify_client_url
+
+URL для перевірки клієнтів.
+
+Формат обʼєкта:
+
+```json
+{
+  "url": "",
+
+  ... // Поля HTTP-клієнта
+}
+```
+
+Задання значення елемента масиву рядком `__URL__` еквівалентно конфігурації:
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="Починаючи з sing-box 1.15.0" />
+
+Теги вхідних Tailcat для перевірки клієнтів.
+
+#### verify_client_key
+
+<Callout type="info" title="Починаючи з sing-box 1.15.0" />
+
+Відкриті ключі Tailcat для перевірки клієнтів.
+
+#### home
+
+Що віддавати за кореневим шляхом. Може бути порожнім (за замовчуванням — стандартна домашня сторінка), `blank` для порожньої сторінки або URL для перенаправлення.
+
+#### mesh_with
+
+Обʼєднання в mesh-мережу з іншими серверами DERP.
+
+Формат обʼєкта:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // Поля підключення
+}
+```
+
+Поля обʼєкта:
+
+- `server`: **Обовʼязково** Адреса сервера DERP.
+- `server_port`: **Обовʼязково** Порт сервера DERP.
+- `host`: Власне імʼя хоста DERP.
+- `tls`: [TLS](/configuration/shared/tls/#outbound)
+- `Поля підключення`: [Поля підключення](/configuration/shared/dial/)
+
+#### mesh_psk
+
+Попередньо спільний ключ для mesh-мережі DERP.
+
+#### mesh_psk_file
+
+Файл попередньо спільного ключа для mesh-мережі DERP.
+
+#### stun
+
+Параметри прослуховування STUN-сервера.
+
+Формат обʼєкта:
+
+```json
+{
+  "enabled": true,
+  
+  ... // Поля прослуховування
+}
+```
+
+Поля обʼєкта:
+
+- `enabled`: **Обовʼязково** Увімкнути STUN-сервер.
+- `listen`: **Обовʼязково** Адреса прослуховування STUN-сервера, за замовчуванням `::`.
+- `listen_port`: **Обовʼязково** Порт прослуховування STUN-сервера, за замовчуванням `3478`.
+- `інші поля прослуховування`: [Поля прослуховування](/configuration/shared/listen/)
+
+Задання значення `stun` числом `__PORT__` еквівалентно конфігурації:
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

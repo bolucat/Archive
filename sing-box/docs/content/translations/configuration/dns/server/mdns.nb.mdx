@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="Siden sing-box 1.14.0" />
+
+### Struktur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // Dial-felt
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+`*.local.` og omvendte soner for lenkelokale IPv4-/IPv6-adresser slås også opp av serveren [Lokal](/configuration/dns/server/local/).
+
+</Callout>
+
+### Felt [#fields]
+
+#### interface
+
+Liste over navn på nettverksgrensesnitt som mDNS-forespørsler skal sendes på.
+
+Hvis listen er tom, brukes alle grensesnitt som er aktive, støtter multicast og ikke er loopback-grensesnitt.
+
+### Dial-felt [#dial-fields]
+
+Se [Dial-felt](/configuration/shared/dial/) for mer informasjon.

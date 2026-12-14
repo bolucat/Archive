@@ -1,0 +1,162 @@
+---
+title: ACME
+---
+
+<Callout type="info" title="sing-box 1.14.0 માં ફેરફારો">
+
+- ➕ [account_key](#account_key)
+- ➕ [key_type](#key_type)
+- ➕ [profile](#profile)
+- ➕ [http_client](#http_client)
+
+</Callout>
+
+<Callout type="info">
+
+`with_acme` બિલ્ડ ટૅગ આવશ્યક છે.
+
+</Callout>
+
+### માળખું [#structure]
+
+```json
+{
+  "type": "acme",
+  "tag": "",
+
+  "domain": [],
+  "data_directory": "",
+  "default_server_name": "",
+  "email": "",
+  "provider": "",
+  "account_key": "",
+  "disable_http_challenge": false,
+  "disable_tls_alpn_challenge": false,
+  "alternative_http_port": 0,
+  "alternative_tls_port": 0,
+  "external_account": {
+    "key_id": "",
+    "mac_key": ""
+  },
+  "dns01_challenge": {},
+  "key_type": "",
+  "profile": "",
+  "http_client": "" // અથવા {}
+}
+```
+
+### ફીલ્ડ [#fields]
+
+#### domain
+
+**આવશ્યક**
+
+ડોમેનની સૂચિ.
+
+#### data_directory
+
+ACME ડેટા સંગ્રહિત કરવાની ડિરેક્ટરી.
+
+ખાલી હોય તો `$XDG_DATA_HOME/certmagic|$HOME/.local/share/certmagic` વપરાશે.
+
+#### default_server_name
+
+ClientHelloનું ServerName ફીલ્ડ ખાલી હોય તો પ્રમાણપત્ર પસંદ કરતી વખતે વાપરવાનું સર્વર નામ.
+
+#### email
+
+નવું અથવા હાલનું ACME સર્વર અકાઉન્ટ બનાવતી કે પસંદ કરતી વખતે વાપરવાનું ઇમેઇલ ઍડ્રેસ.
+
+#### provider
+
+વાપરવા માટે ACME CA પ્રદાતા.
+
+| મૂલ્ય                   | પ્રદાતા      |
+|-------------------------|---------------|
+| `letsencrypt (ડિફૉલ્ટ)` | Let's Encrypt |
+| `zerossl`               | ZeroSSL       |
+| `https://...`           | કસ્ટમ        |
+
+જ્યારે `provider` `zerossl` હોય, ત્યારે જો `email` સેટ હોય અને `external_account` ખાલી હોય તો sing-box
+આપમેળે ZeroSSL EAB ક્રેડેન્શિયલની વિનંતી કરશે.
+
+જ્યારે `provider` `zerossl` હોય, ત્યારે `external_account`, `email`, અથવા `account_key`માંથી ઓછામાં ઓછું એક આવશ્યક છે.
+
+#### account_key
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+હાલના ACME અકાઉન્ટની PEM-એનકોડેડ પ્રાઇવેટ કી.
+
+#### disable_http_challenge
+
+તમામ HTTP ચૅલેન્જ અક્ષમ કરો.
+
+#### disable_tls_alpn_challenge
+
+તમામ TLS-ALPN ચૅલેન્જ અક્ષમ કરો
+
+#### alternative_http_port
+
+ACME HTTP ચૅલેન્જ માટે વૈકલ્પિક પોર્ટ; ખાલી ન હોય તો, HTTP ચૅલેન્જ માટે લિસનર શરૂ કરવા
+80ને બદલે આ પોર્ટ વપરાશે.
+
+#### alternative_tls_port
+
+ACME TLS-ALPN ચૅલેન્જ માટે વૈકલ્પિક પોર્ટ; ચૅલેન્જ સફળ થવા માટે સિસ્ટમે 443ને આ પોર્ટ પર
+ફૉરવર્ડ કરવો આવશ્યક છે.
+
+#### external_account
+
+EAB (External Account Binding)માં ACME અકાઉન્ટને CAને જ્ઞાત અન્ય કોઈ અકાઉન્ટ સાથે
+બાઇન્ડ અથવા મૅપ કરવા માટે જરૂરી માહિતી હોય છે.
+
+એક્સટર્નલ અકાઉન્ટ બાઇન્ડિંગનો ઉપયોગ ACME અકાઉન્ટને CA કસ્ટમર ડેટાબેઝ જેવી
+બિન-ACME સિસ્ટમમાં રહેલા હાલના અકાઉન્ટ સાથે જોડવા માટે થાય છે.
+
+ACME અકાઉન્ટ બાઇન્ડિંગ સક્ષમ કરવા માટે, ACME સર્વર ચલાવતા CAએ ACMEની બહારની કોઈ પદ્ધતિથી
+ACME ક્લાયન્ટને MAC કી અને કી આઇડેન્ટિફાયર આપવાં જરૂરી છે. §7.3.4
+
+#### external_account.key_id
+
+કી આઇડેન્ટિફાયર.
+
+#### external_account.mac_key
+
+MAC કી.
+
+#### dns01_challenge
+
+ACME DNS01 ચૅલેન્જ ફીલ્ડ. કન્ફિગર કરાય તો અન્ય ચૅલેન્જ પદ્ધતિઓ અક્ષમ થઈ જશે.
+
+વિગતો માટે [DNS01 ચૅલેન્જ ફીલ્ડ](/configuration/shared/dns01_challenge/) જુઓ.
+
+#### key_type
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+નવાં પ્રમાણપત્રો માટે જનરેટ કરવાની પ્રાઇવેટ કીનો પ્રકાર.
+
+| મૂલ્ય      | પ્રકાર    |
+|------------|---------|
+| `ed25519`  | Ed25519 |
+| `p256`     | P-256   |
+| `p384`     | P-384   |
+| `rsa2048`  | RSA     |
+| `rsa4096`  | RSA     |
+
+#### profile
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+પ્રમાણપત્ર જારી કરવા માટે વપરાતી ACME પ્રોફાઇલ.
+
+ખાલી હોય અને `provider` Let's Encrypt હોય ત્યારે, કોઈપણ ડોમેન IP ઍડ્રેસ હોય તો આપમેળે `shortlived` વપરાશે.
+
+#### http_client
+
+<Callout type="info" title="sing-box 1.14.0 થી" />
+
+તમામ પ્રદાતા HTTP વિનંતીઓ માટે HTTP ક્લાયન્ટ.
+
+વિગતો માટે [HTTP ક્લાયન્ટ ફીલ્ડ](/configuration/shared/http-client/) જુઓ.

@@ -1,0 +1,104 @@
+---
+title: SSH
+---
+
+<Callout type="info" title="Změny v sing-box 1.14.0">
+
+- ➕ [cipher](#cipher)
+- ➕ [mac](#mac)
+- ➕ [kex_algorithm](#kex_algorithm)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "ssh",
+  "tag": "ssh-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 22,
+  "user": "root",
+  "password": "admin",
+  "private_key": "",
+  "private_key_path": "$HOME/.ssh/id_rsa",
+  "private_key_passphrase": "",
+  "host_key": [
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdH..."
+  ],
+  "host_key_algorithms": [],
+  "client_version": "SSH-2.0-OpenSSH_7.4p1",
+  "cipher": [],
+  "mac": [],
+  "kex_algorithm": [],
+
+  ... // Pole vytáčení
+}
+```
+
+### Pole [#fields]
+
+#### server
+
+**Povinné**
+
+Adresa serveru.
+
+#### server_port
+
+Port serveru. Pokud je prázdné, použije se 22.
+
+#### user
+
+Uživatel SSH; pokud je prázdné, použije se root.
+
+#### password
+
+Heslo.
+
+#### private_key
+
+Soukromý klíč.
+
+#### private_key_path
+
+Cesta k soukromému klíči.
+
+#### private_key_passphrase
+
+Heslo k soukromému klíči.
+
+#### host_key
+
+Klíč hostitele. Pokud je prázdné, přijme se jakýkoli.
+
+#### host_key_algorithms
+
+Algoritmy klíče hostitele.
+
+#### client_version
+
+Verze klienta. Pokud je prázdné, použije se náhodná verze.
+
+#### cipher
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Povolené šifry. Pokud je prázdné, použijí se výchozí hodnoty.
+
+#### mac
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Povolené algoritmy MAC. Pokud je prázdné, použijí se výchozí hodnoty.
+
+#### kex_algorithm
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Povolené algoritmy výměny klíčů. Pokud je prázdné, použijí se výchozí hodnoty.
+
+### Pole vytáčení [#dial-fields]
+
+Podrobnosti viz [Pole vytáčení](/configuration/shared/dial/).

@@ -1,0 +1,25 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="החל מ-sing-box 1.14.0" />
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-cert",
+  "endpoint": "ts-ep"
+}
+```
+
+### שדות [#fields]
+
+#### endpoint
+
+**חובה**
+
+ה-tag של [נקודת הקצה של Tailscale](/configuration/endpoint/tailscale/) לשימוש חוזר.
+
+יש להפעיל [MagicDNS ו-HTTPS](https://tailscale.com/kb/1153/enabling-https) במסוף הניהול של Tailscale.

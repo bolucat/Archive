@@ -1,0 +1,208 @@
+---
+title: ರೂಟ್
+---
+
+<Callout type="info" title="sing-box 1.14.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [default_http_client](#default_http_client)
+- ➕ [find_neighbor](#find_neighbor)
+- ➕ [dhcp_lease_files](#dhcp_lease_files)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [default_domain_resolver](#default_domain_resolver)
+- 🗑️ [geoip](/configuration/route/geoip/)
+- 🗑️ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [default_network_strategy](#default_network_strategy)
+- ➕ [default_network_type](#default_network_type)
+- ➕ [default_fallback_network_type](#default_fallback_network_type)
+- ➕ [default_fallback_delay](#default_fallback_delay)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [rule_set](#rule_set)
+- ⏳ [geoip](/configuration/route/geoip/)
+- ⏳ [geosite](/configuration/route/geosite/)
+
+</Callout>
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "route": {
+    "rules": [],
+    "rule_set": [],
+    "final": "",
+    "auto_detect_interface": false,
+    "override_android_vpn": false,
+    "default_interface": "",
+    "default_mark": 0,
+    "find_process": false,
+    "find_neighbor": false,
+    "dhcp_lease_files": [],
+    "default_http_client": "",
+    "default_domain_resolver": "", // ಅಥವಾ {}
+    "default_network_strategy": "",
+    "default_network_type": [],
+    "default_fallback_network_type": [],
+    "default_fallback_delay": "",
+    
+    // ತೆಗೆದುಹಾಕಲಾಗಿದೆ
+
+    "geoip": {},
+    "geosite": {}
+  }
+}
+```
+
+<Callout type="info">
+
+ವಿಷಯವು ಕೇವಲ ಒಂದು ಐಟಂ ಆಗಿದ್ದಾಗ ನೀವು JSON Array [] ಟ್ಯಾಗ್ ಅನ್ನು ನಿರ್ಲಕ್ಷಿಸಬಹುದು
+
+</Callout>
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### rules
+
+[ರೂಟ್ ನಿಯಮ](/configuration/route/rule/) ಗಳ ಪಟ್ಟಿ.
+
+#### rule_set
+
+[ನಿಯಮ ಸೆಟ್](/configuration/rule-set/) ಗಳ ಪಟ್ಟಿ.
+
+#### final
+
+ಡೀಫಾಲ್ಟ್ ಔಟ್‌ಬೌಂಡ್ ಟ್ಯಾಗ್. ಖಾಲಿಯಾಗಿದ್ದರೆ ಮೊದಲ ಔಟ್‌ಬೌಂಡ್ ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### auto_detect_interface
+
+<Callout type="info">
+
+Linux, Windows ಮತ್ತು macOS ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ.
+
+</Callout>
+
+tun ಅಡಿಯಲ್ಲಿ ರೂಟಿಂಗ್ ಲೂಪ್‌ಗಳನ್ನು ತಡೆಯಲು ಔಟ್‌ಬೌಂಡ್ ಸಂಪರ್ಕಗಳನ್ನು ಡೀಫಾಲ್ಟ್ ಆಗಿ ಡೀಫಾಲ್ಟ್ NIC ಗೆ ಬೈಂಡ್ ಮಾಡಿ.
+
+`outbound.bind_interface` ಹೊಂದಿಸಿದ್ದರೆ ಯಾವುದೇ ಪರಿಣಾಮವಿಲ್ಲ.
+
+#### override_android_vpn
+
+<Callout type="info">
+
+Android ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ.
+
+</Callout>
+
+`auto_detect_interface` ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ Android VPN ಅನ್ನು ಅಪ್‌ಸ್ಟ್ರೀಮ್ NIC ಆಗಿ ಸ್ವೀಕರಿಸಿ.
+
+#### default_interface
+
+<Callout type="info">
+
+Linux, Windows ಮತ್ತು macOS ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ.
+
+</Callout>
+
+tun ಅಡಿಯಲ್ಲಿ ರೂಟಿಂಗ್ ಲೂಪ್‌ಗಳನ್ನು ತಡೆಯಲು ಔಟ್‌ಬೌಂಡ್ ಸಂಪರ್ಕಗಳನ್ನು ಡೀಫಾಲ್ಟ್ ಆಗಿ ನಿರ್ದಿಷ್ಟಪಡಿಸಿದ NIC ಗೆ ಬೈಂಡ್ ಮಾಡಿ.
+
+`auto_detect_interface` ಹೊಂದಿಸಿದ್ದರೆ ಯಾವುದೇ ಪರಿಣಾಮವಿಲ್ಲ.
+
+#### default_mark
+
+<Callout type="info">
+
+Linux ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ.
+
+</Callout>
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ ರೂಟಿಂಗ್ ಮಾರ್ಕ್ ಹೊಂದಿಸಿ.
+
+`outbound.routing_mark` ಹೊಂದಿಸಿದ್ದರೆ ಯಾವುದೇ ಪರಿಣಾಮವಿಲ್ಲ.
+
+#### find_process
+
+<Callout type="info">
+
+Linux, Windows ಮತ್ತು macOS ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ.
+
+</Callout>
+
+ಲಾಗಿಂಗ್‌ಗಾಗಿ ಪ್ರಕ್ರಿಯೆ ಮಾರ್ಗ ಹುಡುಕಾಟವನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ.
+
+`process_name`, `process_path` ಅಥವಾ `process_path_regex` ನಿಯಮಗಳು ಇದ್ದಾಗ ಪ್ರಕ್ರಿಯೆ ಮಾರ್ಗ ಹುಡುಕಾಟವು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸಕ್ರಿಯಗೊಳ್ಳುತ್ತದೆ.
+
+#### find_neighbor
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+<Callout type="info">
+
+Linux ಮತ್ತು macOS ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ.
+
+</Callout>
+
+`source_mac_address` ಅಥವಾ `source_hostname` ನಿಯಮಗಳು ಇಲ್ಲದಿದ್ದಾಗ ಲಾಗಿಂಗ್‌ಗಾಗಿ ನೇಬರ್ ರೆಸಲ್ಯೂಶನ್ ಸಕ್ರಿಯಗೊಳಿಸಿ.
+
+ಸೆಟಪ್‌ಗಾಗಿ [ನೇಬರ್ ರೆಸಲ್ಯೂಶನ್](/configuration/shared/neighbor/) ನೋಡಿ.
+
+#### dhcp_lease_files
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+<Callout type="info">
+
+Linux ಮತ್ತು macOS ನಲ್ಲಿ ಮಾತ್ರ ಬೆಂಬಲಿತವಾಗಿದೆ.
+
+</Callout>
+
+ಹೋಸ್ಟ್‌ನೇಮ್ ಮತ್ತು MAC ವಿಳಾಸ ರೆಸಲ್ಯೂಶನ್‌ಗಾಗಿ ಕಸ್ಟಮ್ DHCP ಲೀಸ್ ಫೈಲ್ ಮಾರ್ಗಗಳು.
+
+ಖಾಲಿಯಾಗಿದ್ದರೆ ಸಾಮಾನ್ಯ DHCP ಸರ್ವರ್‌ಗಳಿಂದ (dnsmasq, odhcpd, ISC dhcpd, Kea) ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪತ್ತೆ ಮಾಡಲಾಗುತ್ತದೆ.
+
+#### default_http_client
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+ರಿಮೋಟ್ ನಿಯಮ ಸೆಟ್‌ಗಳು ಬಳಸುವ ಡೀಫಾಲ್ಟ್ [HTTP ಕ್ಲೈಂಟ್](/configuration/shared/http-client/) ನ ಟ್ಯಾಗ್.
+
+ಖಾಲಿಯಾಗಿದ್ದರೆ ಮತ್ತು `http_clients` ಅನ್ನು ವ್ಯಾಖ್ಯಾನಿಸಿದ್ದರೆ, ಮೊದಲ HTTP ಕ್ಲೈಂಟ್ ಅನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### default_domain_resolver
+
+ವಿವರಗಳಿಗಾಗಿ [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/#domain_resolver) ನೋಡಿ.
+
+`outbound.domain_resolver` ಮೂಲಕ ಓವರ್‌ರೈಡ್ ಮಾಡಬಹುದು.
+
+#### default_network_strategy
+
+ವಿವರಗಳಿಗಾಗಿ [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/#network_strategy) ನೋಡಿ.
+
+`outbound.bind_interface`, `outbound.inet4_bind_address` ಅಥವಾ `outbound.inet6_bind_address` ಹೊಂದಿಸಿದ್ದರೆ ಯಾವುದೇ ಪರಿಣಾಮವಿಲ್ಲ.
+
+`outbound.network_strategy` ಮೂಲಕ ಓವರ್‌ರೈಡ್ ಮಾಡಬಹುದು.
+
+`default_interface` ಜೊತೆಗೆ ಸಂಘರ್ಷಿಸುತ್ತದೆ.
+
+#### default_network_type
+
+ವಿವರಗಳಿಗಾಗಿ [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/#network_type) ನೋಡಿ.
+
+#### default_fallback_network_type
+
+ವಿವರಗಳಿಗಾಗಿ [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/#fallback_network_type) ನೋಡಿ.
+
+#### default_fallback_delay
+
+ವಿವರಗಳಿಗಾಗಿ [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/#fallback_delay) ನೋಡಿ.

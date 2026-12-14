@@ -1,0 +1,130 @@
+---
+title: Compiler à partir des sources
+---
+
+## Configuration requise [#requirements]
+
+### sing-box 1.15
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9
+
+* Go 1.18.5 - 1.22.x
+* Go 1.20.0 - 1.22.x si l’étiquette `with_quic` ou `with_utls` est activé
+
+## Compilation simple [#simple-build]
+
+```bash
+make
+```
+
+Ou compilez et installez le binaire dans `$GOBIN` :
+
+```bash
+make install
+```
+
+## Compilation personnalisée [#custom-build]
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+ou
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## Étiquettes de compilation [#build-tags]
+
+| Étiquette de compilation           | Activé par défaut    | Description                                                                                                                                                                                                                                                                                                                    |
+|------------------------------------|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `with_quic`                        | ✅     | Compile avec la prise en charge de QUIC; voir [transports DNS QUIC et HTTP3](/configuration/dns/server/), [entrant Naive](/configuration/inbound/naive/), [entrant Hysteria](/configuration/inbound/hysteria/), [sortant Hysteria](/configuration/outbound/hysteria/) et [Transport V2Ray#QUIC](/configuration/shared/v2ray-transport/#quic). |
+| `with_grpc`                        | ❌    | Compile avec la prise en charge standard de gRPC; voir [Transport V2Ray#gRPC](/configuration/shared/v2ray-transport/#grpc).                                                                                                                                                                                                                      |
+| `with_dhcp`                        | ✅     | Compile avec la prise en charge de DHCP; voir [transport DNS DHCP](/configuration/dns/server/).                                                                                                                                                                                                                                                 |
+| `with_wireguard`                   | ✅     | Compile avec la prise en charge de WireGuard; voir [sortant WireGuard](/configuration/outbound/wireguard/).                                                                                                                                                                                                                                    |
+| `with_ikev2`                       | ✅     | Compile avec la prise en charge d’IKEv2; voir [point de terminaison client IKEv2](/configuration/endpoint/ikev2-client/), [point de terminaison serveur IKEv2](/configuration/endpoint/ikev2-server/) et [serveur DNS IKEv2](/configuration/dns/server/ikev2/).                                                                                                         |
+| `with_utls`                        | ✅     | Compile avec la prise en charge d’[uTLS](https://github.com/refraction-networking/utls) pour le TLS sortant; voir [TLS](/configuration/shared/tls/#utls).                                                                                                                                                                                          |
+| `with_acme`                        | ✅     | Compile avec la prise en charge de l’émetteur de certificats TLS ACME; voir [TLS](/configuration/shared/tls/).                                                                                                                                                                                                                                         |
+| `with_clash_api`                   | ✅     | Compile avec la prise en charge de l’API Clash; voir [API Clash](/configuration/experimental/clash-api/).                                                                                                                                                                                                                                         |
+| `with_v2ray_api`                   | ❌    | Compile avec la prise en charge de l’API V2Ray; voir [API V2Ray](/configuration/experimental/v2ray-api/).                                                                                                                                                                                                                                         |
+| `with_gvisor`                      | ❌     | Compile avec la prise en charge de gVisor, requise par les [piles Tun](/configuration/inbound/tun/#stack) obsolètes `gvisor` / `mixed`.                                                                                                                                                                   |
+| `with_embedded_tor` (CGO requis)   | ❌    | Compile avec la prise en charge de Tor intégré; voir [sortant Tor](/configuration/outbound/tor/).                                                                                                                                                                                                                                             |
+| `with_tailscale`                   | ✅     | Compile avec la prise en charge de Tailscale; voir [point de terminaison Tailscale](/configuration/endpoint/tailscale/).                                                                                                                                                                                                                                     |
+| `with_naive_outbound`              | ✅     | Compile avec la prise en charge du sortant NaiveProxy; voir [sortant NaiveProxy](/configuration/outbound/naive/).                                                                                                                                                                                                                             |
+| `with_cloudflared`                 | ✅     | Compile avec la prise en charge de l’entrant Cloudflare Tunnel; voir [entrant Cloudflared](/configuration/inbound/cloudflared/).                                                                                                                                                                                                                  |
+| `badlinkname`                      | ✅     | Active l’accès `go:linkname` aux fonctions internes de la bibliothèque standard.                                                                                                                                                                                                                                                            |
+| `tfogo_checklinkname0`             | ✅     | Indique que la compilation utilise l’option d’éditeur de liens `-checklinkname=0`. Requise avec `badlinkname`.                                                                                                                                                                                                                            |
+
+Il est déconseillé de modifier la liste des étiquettes de compilation par défaut, à moins de savoir exactement ce que vous ajoutez.
+
+## Options de l’éditeur de liens [#linker-flags]
+
+Les options de l’éditeur de liens requises pour les compilations officielles sont maintenues dans `release/LDFLAGS`. Les compilations en aval doivent utiliser ce fichier tel quel.
+
+| Option                                                      | Description                                                                                                                                                                                                             |
+|-------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `-checklinkname=0`                                          | Requise avec l’étiquette de compilation `badlinkname`.                                                                                                                                                                     |
+
+## Pour les empaqueteurs en aval [#for-downstream-packagers]
+
+Les listes d’étiquettes de compilation par défaut et les options de l’éditeur de liens sont disponibles sous forme de fichiers dans le dépôt, afin que les empaqueteurs en aval puissent s’y référer directement :
+
+| Fichier | Description |
+|------|-------------|
+| `release/DEFAULT_BUILD_TAGS` | Par défaut pour Linux (architectures courantes), Darwin et Android. |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | Par défaut pour Windows (inclut `with_purego`). |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | Par défaut pour les autres plateformes (sans `with_naive_outbound`). |
+| `release/LDFLAGS` | Options de l’éditeur de liens requises (voir ci-dessus). |
+
+## with_naive_outbound
+
+Le sortant NaiveProxy nécessite des configurations de compilation particulières selon la plateforme cible.
+
+### Plateformes prises en charge [#supported-platforms]
+
+| Plateforme      | Architectures                                          | Mode   | Configuration requise                                           |
+|-----------------|--------------------------------------------------------|--------|-----------------------------------------------------------------|
+| Linux           | amd64, arm64                                           | purego | Aucune (bibliothèque incluse dans les versions officielles)     |
+| Linux           | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO    | Chaîne d’outils Chromium, glibc >= 2.31 (loong64 : >= 2.36) à l’exécution |
+| Linux (musl)    | 386, amd64, arm, arm64, mipsle, riscv64, loong64       | CGO    | Chaîne d’outils Chromium                                        |
+| Windows         | amd64, arm64                                           | purego | Aucune (bibliothèque incluse dans les versions officielles)     |
+| Plateformes Apple | *                                                    | CGO    | Xcode                                                           |
+| Android         | *                                                      | CGO    | Android NDK                                                     |
+
+### Windows
+
+Utilisez l’étiquette `with_purego`.
+
+Dans les versions officielles, `libcronet.dll` est inclus dans l’archive. Pour les binaires que vous compilez vous-même, téléchargez-le à partir des [versions de cronet-go](https://github.com/sagernet/cronet-go/releases) et placez-le dans le même répertoire que `sing-box.exe` ou dans un répertoire figurant dans `PATH`.
+
+### Linux (purego, amd64/arm64 uniquement) [#linux-purego-amd64arm64-only]
+
+Utilisez l’étiquette `with_purego`.
+
+Dans les versions officielles, `libcronet.so` est inclus dans l’archive. Pour les binaires que vous compilez vous-même, téléchargez-le à partir des [versions de cronet-go](https://github.com/sagernet/cronet-go/releases) et placez-le dans le même répertoire que le binaire sing-box ou dans un chemin de bibliothèques système.
+
+### Linux (CGO)
+
+Voir [cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions).
+
+- **Compilation glibc** : nécessite glibc >= 2.31 à l’exécution
+- **Compilation musl** : utilisez l’étiquette `with_musl`; liaison statique, aucune exigence à l’exécution
+
+### Plateformes Apple / Android [#apple-platforms--android]
+
+Voir [cronet-go](https://github.com/sagernet/cronet-go).

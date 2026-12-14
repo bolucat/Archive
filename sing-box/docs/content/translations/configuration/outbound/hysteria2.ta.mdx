@@ -1,0 +1,277 @@
+---
+title: Hysteria2
+---
+
+<Callout type="info" title="sing-box 1.14.0 இல் மாற்றங்கள்">
+
+- ➕ [hop_interval_max](#hop_interval_max)
+- ➕ [bbr_profile](#bbr_profile)
+- ➕ [disable_chrome_parrot](#disable_chrome_parrot)
+- ➕ [realm](#realm)
+- ⚠️ [obfs](#obfstype)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 இல் மாற்றங்கள்">
+
+- ➕ [server_ports](#server_ports)
+- ➕ [hop_interval](#hop_interval)
+
+</Callout>
+
+### கட்டமைப்பு [#structure]
+
+```json
+{
+  "type": "hysteria2",
+  "tag": "hy2-out",
+
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "server_ports": [
+    "2080:3000"
+  ],
+  "hop_interval": "",
+  "hop_interval_max": "",
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "obfs": {
+    "type": "salamander",
+    "password": "cry_me_a_r1ver"
+  },
+  "password": "goofy_ahh_password",
+  "network": "tcp",
+  "tls": {},
+
+  ... // QUIC புலங்கள்
+
+  "bbr_profile": "",
+  "brutal_debug": false,
+  "disable_chrome_parrot": false,
+  "realm": {
+    "server_url": "https://realm.example.com",
+    "token": "",
+    "realm_id": "",
+    "stun_servers": [],
+    "ip_version": 0,
+    "port_mapping": {
+      "enabled": false,
+      "timeout": "",
+      "lifetime": ""
+    },
+    "http_client": {}
+  },
+
+  ... // டயல் புலங்கள்
+}
+```
+
+<Callout type="info">
+
+உள்ளடக்கம் ஒரே ஒரு உருப்படியாக இருக்கும்போது JSON அணி [] குறிச்சொல்லைத் தவிர்க்கலாம்
+
+</Callout>
+
+<Callout type="warn" title="அதிகாரப்பூர்வ Hysteria2 இலிருந்து வேறுபாடு">
+
+அதிகாரப்பூர்வ Hysteria2 **userpass** என்ற அங்கீகார முறையை ஆதரிக்கிறது; இது அடிப்படையில் `<username>:<password>` ஆகியவற்றின் சேர்க்கையை உண்மையான கடவுச்சொல்லாகப் பயன்படுத்துகிறது, ஆனால் sing-box இந்த மாற்றுப்பெயரை வழங்கவில்லை. அதிகாரப்பூர்வ நிரலுடன் sing-box ஐப் பயன்படுத்தத் திட்டமிட்டால், அந்தச் சேர்க்கையைக் கடவுச்சொல்லாக நிரப்ப வேண்டும் என்பதைக் கவனத்தில் கொள்ளவும்.
+
+</Callout>
+
+### புலங்கள் [#fields]
+
+#### server
+
+**அவசியம்**
+
+சர்வர் முகவரி.
+
+`realm` உடன் முரண்படுகிறது.
+
+#### server_port
+
+**அவசியம்**
+
+சர்வர் போர்ட்.
+
+`server_ports` அமைக்கப்பட்டிருந்தால் புறக்கணிக்கப்படும்.
+
+`realm` உடன் முரண்படுகிறது.
+
+#### server_ports
+
+சர்வர் போர்ட் வரம்புப் பட்டியல்.
+
+`server_port` மற்றும் `realm` உடன் முரண்படுகிறது.
+
+#### hop_interval
+
+போர்ட் மாறும் (port hopping) இடைவெளி.
+
+இயல்புநிலையாக `30s` பயன்படுத்தப்படும்.
+
+#### hop_interval_max
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+சீரற்றமயமாக்கலுக்குப் பயன்படும் அதிகபட்ச போர்ட் மாறும் இடைவெளி.
+
+அமைக்கப்பட்டால், உண்மையான மாறும் இடைவெளி `hop_interval` மற்றும் `hop_interval_max` க்கு இடையில் சீரற்ற முறையில் தேர்ந்தெடுக்கப்படும்.
+
+#### up_mbps, down_mbps [#up_mbps-down_mbps]
+
+அதிகபட்ச அலைவரிசை, Mbps இல்.
+
+காலியாக இருந்தால், Hysteria CC க்குப் பதிலாக BBR நெரிசல் கட்டுப்பாட்டு வழிமுறை பயன்படுத்தப்படும்.
+
+#### obfs.type
+
+QUIC போக்குவரத்து குழப்பமாக்கி வகை; `salamander` `gecko` இல் ஒன்று.
+
+காலியாக இருந்தால் முடக்கப்படும்.
+
+#### obfs.password
+
+QUIC போக்குவரத்து குழப்பமாக்கி கடவுச்சொல்.
+
+#### obfs.min_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+பைட்டுகளில் குறைந்தபட்ச ஆன்-வயர் பாக்கெட் அளவு. Gecko க்கு மட்டுமே.
+
+இயல்புநிலையாக `512` பயன்படுத்தப்படும்.
+
+#### obfs.max_packet_size
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+பைட்டுகளில் அதிகபட்ச ஆன்-வயர் பாக்கெட் அளவு. Gecko க்கு மட்டுமே.
+
+இயல்புநிலையாக `1200` பயன்படுத்தப்படும்.
+
+#### password
+
+அங்கீகாரக் கடவுச்சொல்.
+
+#### network
+
+இயக்கப்பட்ட பிணையம்.
+
+`tcp` `udp` இல் ஒன்று.
+
+இயல்புநிலையாக இரண்டும் இயக்கப்படும்.
+
+#### tls
+
+**அவசியம்**
+
+TLS உள்ளமைவு; [TLS](/configuration/shared/tls/#outbound) ஐப் பார்க்கவும்.
+
+### QUIC புலங்கள் [#quic-fields]
+
+விவரங்களுக்கு [QUIC புலங்கள்](/configuration/shared/quic/) ஐப் பார்க்கவும்.
+
+#### bbr_profile
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+BBR நெரிசல் கட்டுப்பாட்டு வழிமுறை சுயவிவரம்; `conservative` `standard` `aggressive` இல் ஒன்று.
+
+இயல்புநிலையாக `standard` பயன்படுத்தப்படும்.
+
+#### brutal_debug
+
+Hysteria Brutal CC க்கான பிழைத்திருத்தத் தகவல் பதிவை இயக்கு.
+
+#### disable_chrome_parrot
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+Chrome QUIC கைரேகைப் போலியாக்கலை (fingerprint parroting) முடக்கு.
+
+இது முடக்கப்படாவிட்டால், கைகுலுக்கல் கைரேகை மூலம் Hysteria போக்குவரத்தைக் கண்டறிவது கடினமாக இருக்க கிளையன்ட்டின் QUIC கைகுலுக்கல் Chrome இன் கைகுலுக்கலைப் போல் ஆக்கப்படும்.
+
+Chrome உடன் பொருந்த, கிளையன்ட் Chrome இன் சொந்த QUIC அளவுருக்களைப் பயன்படுத்துகிறது; இது சில அமைப்புகளை மேலெழுதும்: `idle_timeout` 30 விநாடிகளாக நிலையாக்கப்படும், `max_concurrent_streams` மற்றும் `initial_packet_size` ஆகியவை Chrome இன் மதிப்புகளால் மாற்றப்படும், மேலும் பெறுதல் சாளரங்கள் உள்ளமைக்கப்பட்ட அதிகபட்சங்களுக்கு வளர்வதற்கு முன் Chrome இன் தொடக்க மதிப்புகளில் தொடங்கும்.
+
+<Callout type="warn">
+
+Chrome Ed25519 க்கான ஆதரவை அறிவிக்காது; எனவே Ed25519 சான்றிதழைப் பயன்படுத்தும் சர்வர் கைகுலுக்கலில் தோல்வியடையும். இதற்குப் பதிலாக ECDSA அல்லது RSA சான்றிதழைப் பயன்படுத்தவும்.
+
+</Callout>
+
+#### realm
+
+<Callout type="info" title="sing-box 1.14.0 முதல்" />
+
+Hysteria Realm சந்திப்புச் சேவை வழியாக Hysteria2 சர்வருக்கு இணை.
+
+`server`, `server_port` மற்றும் `server_ports` உடன் முரண்படுகிறது.
+
+TLS SNI இயல்புநிலையாக `server_url` இன் ஹோஸ்ட் பகுதியைப் பயன்படுத்தும். Hysteria2 சர்வர் வழங்கும் சான்றிதழுடன் பொருந்த `tls.server_name` ஐ அமைக்கவும்.
+
+சந்திப்புச் சேவைக்கு [Hysteria Realm](/configuration/service/hysteria-realm/) ஐப் பார்க்கவும்.
+
+#### realm.server_url
+
+**அவசியம்**
+
+Realm சந்திப்புச் சேவை URL.
+
+#### realm.token
+
+realm க்கான Bearer டோக்கன். realm இல் உள்ளமைக்கப்பட்ட `users[].token` இல் ஒன்றுடன் பொருந்த வேண்டும்.
+
+#### realm.realm_id
+
+**அவசியம்**
+
+இலக்கு Hysteria2 சர்வர் பதிவு செய்த அதே ஸ்லாட் அடையாளங்காட்டி.
+
+#### realm.stun_servers
+
+**அவசியம்**
+
+இந்த கிளையன்ட்டின் பொது முகவரிகளைக் கண்டறியப் பயன்படும் STUN சர்வர்களின் பட்டியல் (`host` அல்லது `host:port`).
+
+டொமைன் பெயர்கள் டயல் புலங்களில் உள்ள [`domain_resolver`](/configuration/shared/dial/#domain_resolver) ஐப் பயன்படுத்தித் தீர்க்கப்படும்.
+
+#### realm.ip_version
+
+realm இணைப்புகளை (STUN, hole punching மற்றும் அதன் விளைவான QUIC பாதை) ஒரே ஒரு IP பதிப்பிற்குள் வரம்புப்படுத்து.
+
+`4` அல்லது `6`. காலியாக இருந்தால் இரண்டும் பயன்படுத்தப்படும்.
+
+#### realm.port_mapping
+
+UPnP அல்லது NAT-PMP வழியாக உள்ளூர் கேட்வேயில் UDP போர்ட் மேப்பிங்கைப் பராமரி.
+
+அதை ஆதரிக்கும் கேட்வேகளுக்குப் பின்னால் hole-punching நம்பகத்தன்மையை மேம்படுத்துகிறது.
+
+IPv4 தேவை: `"ip_version": 6` உடன் முரண்படுகிறது.
+
+#### realm.port_mapping.enabled
+
+போர்ட் மேப்பிங்கை இயக்கு.
+
+#### realm.port_mapping.timeout
+
+கேட்வே கண்டறிதல் மற்றும் மேப்பிங் செயல்பாடுகளுக்கான காலாவதி.
+
+இயல்புநிலையாக `10s` பயன்படுத்தப்படும்.
+
+#### realm.port_mapping.lifetime
+
+மேப்பிங்கின் குத்தகை ஆயுட்காலம்.
+
+இயல்புநிலையாக `10m` பயன்படுத்தப்படும்.
+
+#### realm.http_client
+
+realm உடன் தொடர்புகொள்ளப் பயன்படும் HTTP கிளையன்ட்.
+
+விவரங்களுக்கு [HTTP கிளையன்ட்](/configuration/shared/http-client/) ஐப் பார்க்கவும்.
+
+### டயல் புலங்கள் [#dial-fields]
+
+விவரங்களுக்கு [டயல் புலங்கள்](/configuration/shared/dial/) ஐப் பார்க்கவும்.

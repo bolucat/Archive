@@ -1,0 +1,38 @@
+---
+title: Protokollavlyssning
+---
+
+<Callout type="info" title="Ändringar i sing-box 1.10.0">
+
+➕ Stöd för identifiering av QUIC-klienttyp för QUIC  
+➕ Chromium-stöd för QUIC  
+➕ BitTorrent-stöd  
+➕ DTLS-stöd  
+➕ SSH-stöd  
+➕ RDP-stöd
+
+</Callout>
+
+Routningsregelåtgärden [`sniff`](/configuration/route/rule_action/#sniff) avlyssnar anslutningens protokoll och domännamn (om sådant finns).
+
+#### Protokoll som stöds [#supported-protocols]
+
+| Nätverk | Protokoll | Domännamn | Klient |
+|:-------:|:------------:|:-----------:|:----------------:|
+| TCP | `http` | Host | / |
+| TCP | `tls` | Servernamn | / |
+| UDP | `quic` | Servernamn | QUIC-klienttyp |
+| UDP | `stun` | / | / |
+| TCP/UDP | `dns` | / | / |
+| TCP/UDP | `bittorrent` | / | / |
+| UDP | `dtls` | / | / |
+| TCP | `ssh` | / | SSH-klientnamn |
+| TCP | `rdp` | / | / |
+| UDP | `ntp` | / | / |
+
+| QUIC-klient | Typ |
+|:------------------------:|:----------:|
+| Chromium/Cronet | `chromium` |
+| Safari/Apple Network API | `safari` |
+| Firefox / uquic firefox | `firefox` |
+| quic-go / uquic chrome | `quic-go` |

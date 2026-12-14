@@ -1,0 +1,30 @@
+---
+title: ಪ್ರಮಾಣಪತ್ರ ಪೂರೈಕೆದಾರ
+---
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "certificate_providers": [
+    {
+      "type": "",
+      "tag": ""
+    }
+  ]
+}
+```
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+| ಪ್ರಕಾರ | ಫಾರ್ಮ್ಯಾಟ್ |
+|---|---|
+| `acme` | [ACME](/configuration/shared/certificate-provider/acme/) |
+| `tailscale` | [Tailscale](/configuration/shared/certificate-provider/tailscale/) |
+| `cloudflare-origin-ca` | [Cloudflare Origin CA](/configuration/shared/certificate-provider/cloudflare-origin-ca/) |
+
+#### tag
+
+ಪ್ರಮಾಣಪತ್ರ ಪೂರೈಕೆದಾರರ ಟ್ಯಾಗ್.

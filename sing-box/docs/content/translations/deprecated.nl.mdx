@@ -1,0 +1,216 @@
+---
+title: Lijst met verouderde functies
+---
+
+## 1.15.0
+
+#### TUN-optie `stack` [#tun-stack-option]
+
+De TUN-optie `stack` is verouderd en wordt verwijderd in sing-box 1.17.0.
+
+Sinds 1.15.0 gebruikt sing-tun zijn eigen TCP/IP-stack, met aanzienlijke verbeteringen ten opzichte van alle eerdere
+implementaties in piekprestaties, energie-efficiëntie en geheugengebruik.
+Verwijder de optie `stack` om deze te gebruiken, zie [Migratie](/migration/#migrate-tun-stack).
+
+De [buildtag](/installation/build-from-source/#build-tags) `with_gvisor` is niet langer standaard inbegrepen.
+Als je zonder deze tag `gvisor` of `mixed` configureert, wordt een verouderingswaarschuwing getoond en wordt teruggevallen op de eigen TCP/IP-stack van sing-tun.
+
+#### Numerieke `fallback_delay` in routeregelacties [#numeric-fallback_delay-in-route-rule-actions]
+
+Numerieke `fallback_delay` in routeregelacties is verouderd.
+Gebruik in plaats daarvan een duurstring (zoals `"300ms"`).
+
+De oude indeling wordt verwijderd in sing-box 1.17.0.
+
+## 1.14.10
+
+#### CCM- en OCM-services
+
+De CCM- en OCM-services zijn verwijderd in sing-box 1.14.10.
+
+Dit gebruik heeft geen waarde; gebruik in plaats daarvan ADE. Beide services kunnen al geruime tijd niet goed werken en brengen risico’s met zich mee.
+
+## 1.14.0
+
+#### Verouderde optie `download_detour` voor externe regelsets [#legacy-download_detour-remote-rule-set-option]
+
+De verouderde optie `download_detour` voor externe regelsets is verouderd.
+Gebruik in plaats daarvan `http_client`.
+
+Het oude veld wordt verwijderd in sing-box 1.16.0.
+
+#### Impliciete standaard HTTP-client [#implicit-default-http-client]
+
+De impliciete standaard HTTP-client die de standaard outbound gebruikt voor externe regelsets is verouderd.
+Configureer `http_clients` en `route.default_http_client` expliciet.
+
+Het oude gedrag wordt verwijderd in sing-box 1.16.0.
+
+#### Inline ACME-opties in TLS [#inline-acme-options-in-tls]
+
+Inline ACME-opties (`tls.acme`) zijn verouderd
+en kunnen worden vervangen door de ACME-certificaatprovider,
+zie [Migratie](/migration/#migrate-inline-acme-to-certificate-provider).
+
+De oude velden worden verwijderd in sing-box 1.16.0.
+
+#### Verouderde optie `strategy` voor DNS-regelacties [#legacy-strategy-dns-rule-action-option]
+
+De verouderde optie `strategy` voor DNS-regelacties is verouderd.
+
+De oude velden worden verwijderd in sing-box 1.16.0.
+
+#### Verouderd DNS-regelitem `rule_set_ip_cidr_accept_empty` [#legacy-rule_set_ip_cidr_accept_empty-dns-rule-item]
+
+Het verouderde DNS-regelitem `rule_set_ip_cidr_accept_empty` is verouderd,
+zie [Migratie](/migration/#migrate-address-filter-fields-to-response-matching).
+
+De oude velden worden verwijderd in sing-box 1.16.0.
+
+#### DNS-optie `independent_cache` [#independent_cache-dns-option]
+
+De DNS-optie `independent_cache` is verouderd,
+zie [Migratie](/migration/#migrate-independent-dns-cache).
+
+De oude velden worden verwijderd in sing-box 1.16.0.
+
+#### Cachebestandsoptie `store_rdrc` [#store_rdrc-cache-file-option]
+
+De cachebestandsoptie `store_rdrc` is verouderd,
+zie [Migratie](/migration/#migrate-store_rdrc).
+
+De oude velden worden verwijderd in sing-box 1.16.0.
+
+#### Verouderde velden voor adresfilters in DNS-regels [#legacy-address-filter-fields-in-dns-rules]
+
+Verouderde velden voor adresfilters (`ip_cidr`, `ip_is_private` zonder `match_response`)
+in DNS-regels zijn verouderd,
+zie [Migratie](/migration/#migrate-address-filter-fields-to-response-matching).
+
+Het oude gedrag wordt verwijderd in sing-box 1.16.0.
+
+## 1.12.0
+
+#### Verouderde indelingen voor DNS-servers [#legacy-dns-server-formats]
+
+DNS-servers zijn opnieuw ontworpen,
+zie [Migratie](/migration/#migrate-to-new-dns-server-formats).
+
+De oude indelingen zijn verwijderd in sing-box 1.14.0.
+
+#### DNS-regelitem `outbound` [#outbound-dns-rule-item]
+
+Verouderde `outbound`-DNS-regels zijn verouderd
+en kunnen worden vervangen door verbindingsvelden,
+zie [Migratie](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver).
+
+#### Verouderde ECH-velden [#legacy-ech-fields]
+
+ECH-ondersteuning is in sing-box 1.12.0 gemigreerd naar stdlib,
+dat geen ondersteuning biedt voor PQ-handtekeningschema’s.
+Daarom is `pq_signature_schemes_enabled` verouderd en werkt het niet meer.
+
+Daarnaast heeft `dynamic_record_sizing_disabled` niets met ECH te maken.
+Het is per ongeluk toegevoegd, is verouderd en werkt niet meer.
+
+Deze velden zijn verwijderd in sing-box 1.13.0.
+
+## 1.11.0
+
+#### Verouderde speciale outbounds [#legacy-special-outbounds]
+
+Verouderde speciale outbounds (`block` / `dns`) zijn verouderd
+en kunnen worden vervangen door regelacties,
+zie [Migratie](/migration/#migrate-legacy-special-outbounds-to-rule-actions).
+
+De oude velden zijn verwijderd in sing-box 1.13.0.
+
+#### Verouderde inboundvelden [#legacy-inbound-fields]
+
+Verouderde inboundvelden (`inbound.<sniff/domain_strategy/...>`) zijn verouderd
+en kunnen worden vervangen door regelacties,
+zie [Migratie](/migration/#migrate-legacy-inbound-fields-to-rule-actions).
+
+De oude velden zijn verwijderd in sing-box 1.13.0.
+
+#### Velden voor bestemmingsoverschrijving in direct-outbound [#destination-override-fields-in-direct-outbound]
+
+Velden voor bestemmingsoverschrijving (`override_address` / `override_port`) in direct-outbound zijn verouderd
+en kunnen worden vervangen door regelacties,
+zie [Migratie](/migration/#migrate-destination-override-fields-to-route-options).
+
+De oude velden zijn verwijderd in sing-box 1.13.0.
+
+#### WireGuard-outbound [#wireguard-outbound]
+
+WireGuard-outbound is verouderd en kan worden vervangen door een endpoint,
+zie [Migratie](/migration/#migrate-wireguard-outbound-to-endpoint).
+
+De oude outbound is verwijderd in sing-box 1.13.0.
+
+#### GSO-optie in TUN [#gso-option-in-tun]
+
+GSO biedt geen voordelen voor transparante proxyscenario’s, is verouderd en werkt niet meer in TUN.
+
+De oude velden zijn verwijderd in sing-box 1.13.0.
+
+## 1.10.0
+
+#### TUN-adresvelden zijn samengevoegd [#tun-address-fields-are-merged]
+
+`inet4_address` en `inet6_address` zijn samengevoegd tot `address`,
+`inet4_route_address` en `inet6_route_address` zijn samengevoegd tot `route_address`,
+`inet4_route_exclude_address` en `inet6_route_exclude_address` zijn samengevoegd tot `route_exclude_address`.
+
+De oude velden zijn verwijderd in sing-box 1.12.0.
+
+#### Regelitems voor bronmatching zijn hernoemd [#match-source-rule-items-are-renamed]
+
+De route- en DNS-regelitems `rule_set_ipcidr_match_source` zijn hernoemd naar
+`rule_set_ip_cidr_match_source` en zijn verwijderd in sing-box 1.11.0.
+
+#### Ondersteuning voor go1.18 en go1.19 verwijderd [#drop-support-for-go118-and-go119]
+
+Vanwege onderhoudsproblemen vereist sing-box 1.10.0 minimaal Go 1.20 om te compileren.
+
+## 1.8.0
+
+#### Cachebestand en gerelateerde functies in Clash API [#cache-file-and-related-features-in-clash-api]
+
+`cache_file` en gerelateerde functies in Clash API zijn gemigreerd naar onafhankelijke `cache_file`-opties,
+zie [Migratie](/migration/#migrate-cache-file-from-clash-api-to-independent-options).
+
+#### GeoIP
+
+GeoIP is verouderd en is verwijderd in sing-box 1.12.0.
+
+De nationale MaxMind GeoIP-database is als IP-classificatiedatabase
+niet volledig geschikt voor verkeersomleiding,
+en alle bestaande implementaties kampen met een hoog geheugengebruik en lastig beheer.
+
+sing-box 1.8.0 introduceert [regelsets](/configuration/rule-set/), waarmee GeoIP volledig kan worden vervangen,
+zie [Migratie](/migration/#migrate-geoip-to-rule-sets).
+
+#### Geosite
+
+Geosite is verouderd en is verwijderd in sing-box 1.12.0.
+
+Geosite, het project `domain-list-community` dat door V2Ray werd onderhouden als vroege oplossing voor verkeersomleiding,
+kampt met een aantal problemen, waaronder gebrek aan onderhoud, onnauwkeurige regels en lastig beheer.
+
+sing-box 1.8.0 introduceert [regelsets](/configuration/rule-set/), waarmee Geosite volledig kan worden vervangen,
+zie [Migratie](/migration/#migrate-geosite-to-rule-sets).
+
+## 1.6.0
+
+De volgende functies zijn in 1.5.0 als verouderd gemarkeerd en in 1.6.0 volledig verwijderd.
+
+#### ShadowsocksR
+
+Ondersteuning voor ShadowsocksR is nooit standaard ingeschakeld geweest. Aangezien het meest gebruikte proxyverkooppanel in de
+illegale sector is gestopt met het gebruik van dit protocol, heeft het geen zin om het te blijven onderhouden.
+
+#### Proxy Protocol
+
+Proxy Protocol is via een Pull Request toegevoegd, kent problemen, wordt alleen gebruikt door de backend van HTTP-multiplexers zoals nginx,
+is ingrijpend en heeft geen nut voor proxydoeleinden.

@@ -1,0 +1,93 @@
+---
+title: Мультиплекстеу
+---
+
+### Кіріс [#inbound]
+
+```json
+{
+  "enabled": true,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### Шығыс [#outbound]
+
+```json
+{
+  "enabled": true,
+  "protocol": "smux",
+  "max_connections": 4,
+  "min_streams": 4,
+  "max_streams": 0,
+  "padding": false,
+  "brutal": {}
+}
+```
+
+### Кіріс өрістері [#inbound-fields]
+
+#### enabled
+
+Multiplex қолдауын қосу.
+
+#### padding
+
+Қосылса, толтырылмаған қосылымдар қабылданбайды.
+
+#### brutal
+
+Толығырақ: [TCP Brutal](/configuration/shared/tcp-brutal/).
+
+### Шығыс өрістері [#outbound-fields]
+
+#### enabled
+
+Multiplex қосу.
+
+#### protocol
+
+Multiplex протоколы.
+
+| Протокол | Сипаттама                          |
+|----------|------------------------------------|
+| smux     | https://github.com/xtaci/smux      |
+| yamux    | https://github.com/hashicorp/yamux |
+| h2mux    | https://golang.org/x/net/http2     |
+
+Әдепкі бойынша h2mux қолданылады.
+
+#### max_connections
+
+Ең көп қосылым саны.
+
+`max_streams` өрісімен үйлеспейді.
+
+#### min_streams
+
+Жаңа қосылым ашпас бұрын бір қосылымдағы ең аз мультиплекстелген ағындар саны.
+
+`max_connections` те, `max_streams` те орнатылмағанда әдепкі бойынша `8` қолданылады.
+
+`max_streams` өрісімен үйлеспейді.
+
+#### max_streams
+
+Жаңа қосылым ашпас бұрын бір қосылымдағы ең көп мультиплекстелген ағындар саны.
+
+`max_connections` және `min_streams` өрістерімен үйлеспейді.
+
+#### padding
+
+<Callout type="info">
+
+sing-box серверінің 1.3-beta9 немесе одан жаңа нұсқасын қажет етеді.
+
+</Callout>
+
+Толтыруды қосу.
+
+#### brutal
+
+Толығырақ: [TCP Brutal](/configuration/shared/tcp-brutal/).

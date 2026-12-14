@@ -1,0 +1,118 @@
+---
+title: Resolved
+---
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "tag": "",
+
+        "service": "resolved",
+        "accept_default_resolvers": false
+      }
+    ]
+  }
+}
+```
+
+### फील्ड [#fields]
+
+#### service
+
+**आवश्यक**
+
+[Resolved सेवा](/configuration/service/resolved/) चा टॅग.
+
+#### accept_default_resolvers
+
+जुळणाऱ्या डोमेनव्यतिरिक्त फॉलबॅक क्वेरींसाठी डिफॉल्ट DNS रिझॉल्व्हर स्वीकारायचे की नाही हे दर्शवते.
+
+विशेषतः, डिफॉल्ट DNS रिझॉल्व्हर म्हणजे असे DNS सर्व्हर ज्यांवर `SetLinkDefaultRoute` किंवा `SetLinkDomains ~.` सेट केलेले आहे.
+
+सक्षम नसल्यास, सर्च किंवा मॅच डोमेनशी न जुळणाऱ्या विनंत्यांसाठी `NXDOMAIN` परत केले जाईल.
+
+### उदाहरणे [#examples]
+
+<Tabs items={["फक्त Split DNS", "ग्लोबल DNS म्हणून वापरा"]}>
+<Tab value="फक्त Split DNS">
+
+<Tabs items={["sing-box 1.14.0", "sing-box < 1.14.0"]}>
+<Tab value="sing-box 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "resolved",
+        "action": "route",
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+<Tab value="sing-box < 1.14.0">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "resolved",
+        "tag": "resolved",
+        "service": "resolved"
+      }
+    ],
+    "rules": [
+      {
+        "ip_accept_any": true,
+        "server": "resolved"
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab value="ग्लोबल DNS म्हणून वापरा">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "resolved",
+        "service": "resolved",
+        "accept_default_resolvers": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

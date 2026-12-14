@@ -1,0 +1,79 @@
+---
+title: Bridge
+---
+
+<Callout type="info" title="Desde o sing-box 1.14.0" />
+
+<Callout type="info">
+
+Requer privilégios. Compatível com Linux, macOS, Windows, Android com root e iOS com jailbreak.
+
+Para clientes gráficos: no macOS, disponível apenas na versão independente e requer o
+Helper Service; no Android, requer permissão de root; no iOS, requer jailbreak.
+
+</Callout>
+
+`bridge` é a contraparte em L3 da saída `direct`: encaminha conexões L3
+(TCP, UDP e ICMP) diretamente por uma interface de rede. Roteie o tráfego L3 para ela a partir de um TUN
+ou de outros endpoints L3 por meio da ação `route` na
+[pré-correspondência](/configuration/shared/pre-match/); conexões L4 serão rejeitadas.
+
+O tráfego para endereços locais da máquina (loopback ou endereços atribuídos às suas
+interfaces de rede) será rejeitado.
+
+Recomenda-se usar [`preferred_by`](/configuration/route/rule/#preferred_by)
+como filtro na regra `route`: ele só corresponde na
+[pré-correspondência](/configuration/shared/pre-match/) e exclui endereços locais que
+não podem ser roteados.
+
+### Estrutura
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### Campos
+
+#### interface
+
+Nome da interface pela qual o tráfego encaminhado sai.
+
+A interface padrão é usada por padrão.
+
+#### bridge_name
+
+Prefixo personalizado do nome da interface TUN do bridge; `bridge` é usado por padrão.
+
+Não tem efeito em plataformas Apple.
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+Compatível apenas com Linux.
+
+</Callout>
+
+Índice da tabela do iproute2 do Linux.
+
+`2200` + o índice da instância é usado por padrão.
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+Compatível apenas com Linux.
+
+</Callout>
+
+Índice inicial das regras do iproute2 do Linux.
+
+`100` é usado por padrão.

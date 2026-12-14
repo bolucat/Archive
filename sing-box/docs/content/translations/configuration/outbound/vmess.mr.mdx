@@ -1,0 +1,111 @@
+---
+title: VMess
+---
+
+### रचना [#structure]
+
+```json
+{
+  "type": "vmess",
+  "tag": "vmess-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "security": "auto",
+  "alter_id": 0,
+  "global_padding": false,
+  "authenticated_length": true,
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "transport": {},
+  "multiplex": {},
+
+  ... // डायल फील्ड
+}
+```
+
+### फील्ड [#fields]
+
+#### server
+
+**आवश्यक**
+
+सर्व्हरचा ॲड्रेस.
+
+#### server_port
+
+**आवश्यक**
+
+सर्व्हरचा पोर्ट.
+
+#### uuid
+
+**आवश्यक**
+
+VMess वापरकर्ता id.
+
+#### security
+
+एन्क्रिप्शन पद्धती :
+
+* `auto`
+* `none`
+* `zero`
+* `aes-128-gcm`
+* `chacha20-poly1305`
+
+लेगसी एन्क्रिप्शन पद्धती :
+
+* `aes-128-ctr`
+
+#### alter_id
+
+| Alter ID | वर्णन         |
+|----------|---------------------|
+| 0        | AEAD प्रोटोकॉल वापरा   |
+| 1        | लेगसी प्रोटोकॉल वापरा |
+| > 1      | न वापरलेले, 1 सारखेच   |
+
+#### global_padding
+
+प्रोटोकॉल पॅरामीटर. सक्षम असल्यास यादृच्छिकपणे ट्रॅफिक वाया जाईल (v2ray मध्ये डिफॉल्टनुसार सक्षम आणि अक्षम करता येत नाही).
+
+#### authenticated_length
+
+प्रोटोकॉल पॅरामीटर. लांबी ब्लॉक एन्क्रिप्शन सक्षम करा.
+
+#### network
+
+सक्षम नेटवर्क
+
+`tcp`, `udp` पैकी एक.
+
+डिफॉल्टनुसार दोन्ही सक्षम आहेत.
+
+#### tls
+
+TLS कॉन्फिगरेशन, [TLS](/configuration/shared/tls/#outbound) पहा.
+
+#### packet_encoding
+
+UDP पॅकेट एन्कोडिंग.
+
+| एन्कोडिंग   | वर्णन           |
+|------------|-----------------------|
+| (काहीही नाही)     | अक्षम              |
+| packetaddr | v2ray 5+ द्वारे समर्थित |
+| xudp       | xray द्वारे समर्थित     |
+
+#### multiplex
+
+तपशीलांसाठी [मल्टीप्लेक्स](/configuration/shared/multiplex/#outbound) पहा.
+
+#### transport
+
+V2Ray ट्रान्सपोर्ट कॉन्फिगरेशन, [V2Ray ट्रान्सपोर्ट](/configuration/shared/v2ray-transport/) पहा.
+
+### डायल फील्ड [#dial-fields]
+
+तपशीलांसाठी [डायल फील्ड](/configuration/shared/dial/) पहा.

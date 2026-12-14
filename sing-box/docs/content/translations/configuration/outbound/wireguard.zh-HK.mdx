@@ -1,0 +1,174 @@
+---
+title: WireGuard
+---
+
+<Callout type="error" title="已在 sing-box 1.11.0 中棄用">
+
+WireGuard 出站已棄用，並將在 sing-box 1.13.0 中移除，參閱[遷移指南](/migration/#遷移-wireguard-出站到端點)。
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 中的更改">
+
+- 🗑️ [gso](#gso)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 中的更改">
+
+- ➕ [gso](#gso)
+
+</Callout>
+
+### 結構
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wireguard-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "system_interface": false,
+  "interface_name": "wg0",
+  "local_address": [
+    "10.0.0.1/32"
+  ],
+  "private_key": "YNXtAzepDqRv9H52osJVDQnznT5AM11eCK3ESpwSt04=",
+  "peers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1080,
+      "public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+      "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+      "allowed_ips": [
+        "0.0.0.0/0"
+      ],
+      "reserved": [0, 0, 0]
+    }
+  ],
+  "peer_public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+  "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+  "reserved": [0, 0, 0],
+  "workers": 4,
+  "mtu": 1408,
+  "network": "tcp",
+
+  // 已棄用
+  
+  "gso": false,
+
+  ... // 撥號欄位
+}
+```
+
+### 欄位
+
+#### server
+
+**停用多對等端時必填**
+
+伺服器地址。
+
+#### server_port
+
+**停用多對等端時必填**
+
+伺服器連接埠。
+
+#### system_interface
+
+使用系統介面。
+
+需要特殊權限，且不可與現有的系統介面衝突。
+
+#### interface_name
+
+系統介面的自訂介面名稱。
+
+#### gso
+
+<Callout type="error" title="已在 sing-box 1.11.0 中棄用">
+
+GSO 會在可用時自動啟用。
+
+</Callout>
+
+<Callout type="info">
+
+只支援 Linux。
+
+</Callout>
+
+嘗試啟用通用分段卸載（GSO）。
+
+#### local_address
+
+**必填**
+
+要分配給介面的 IP（v4 或 v6）地址前綴列表。
+
+#### private_key
+
+**必填**
+
+WireGuard 需要 base64 編碼的公鑰與私鑰，可使用 wg(8) 工具生成：
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+#### peers
+
+多對等端支援。
+
+啟用後，將忽略 `server, server_port, peer_public_key, pre_shared_key`。
+
+#### peers.allowed_ips
+
+WireGuard 允許的 IP。
+
+#### peers.reserved
+
+WireGuard 保留欄位 byte。
+
+如留空，將使用 `$outbound.reserved`。
+
+#### peer_public_key
+
+**停用多對等端時必填**
+
+WireGuard 對等端公鑰。
+
+#### pre_shared_key
+
+WireGuard 預共享密鑰。
+
+#### reserved
+
+WireGuard 保留欄位 byte。
+
+#### workers
+
+WireGuard worker 數量。
+
+預設使用 CPU 數量。
+
+#### mtu
+
+WireGuard MTU。
+
+如留空，將使用 1408。
+
+#### network
+
+啟用的網絡協定。
+
+`tcp` 或 `udp`。
+
+預設兩者皆啟用。
+
+### 撥號欄位
+
+參閱[撥號欄位](/configuration/shared/dial/)了解詳情。

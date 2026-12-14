@@ -74,8 +74,13 @@ struct ConfigFile {
 	#[educe(Default(expression = UdpRelayMode::Native))]
 	pub udp_relay_mode: UdpRelayMode,
 
+	/// On Quinn, a resumed TCP request may send the CONNECT
+	/// header before handshake completion.
 	#[educe(Default = false)]
 	pub zero_rtt_handshake: bool,
+
+	pub security: SecurityConfig,
+	pub experimental: ExperimentalConfig,
 
 	#[educe(Default(expression = Duration::from_secs(8)))]
 	#[serde(with = "humantime_serde")]
@@ -129,11 +134,51 @@ struct ConfigFile {
 #[derive(Debug, Clone, Deserialize, serde::Serialize, Educe)]
 #[educe(Default)]
 #[serde(default, deny_unknown_fields)]
-pub struct TlsConfig {
+pub struct SecurityConfig {
 	/// Prefer hybrid post-quantum key exchange without requiring it from the server.
 	#[educe(Default = PREFER_POST_QUANTUM_DEFAULT)]
 	#[serde(rename = "prefer-post-quantum", alias = "prefer_post_quantum")]
 	pub prefer_post_quantum: bool,
+}
+
+#[derive(Debug, Clone, Deserialize, serde::Serialize, Educe)]
+#[educe(Default)]
+#[serde(default, deny_unknown_fields)]
+pub struct ExperimentalConfig {
+	/// Allow replayable early authentication and TCP/UDP data before Finished.
+	#[educe(Default = false)]
+	pub early_auth: bool,
+
+	/// Suppress periodic TUIC heartbeat traffic without disabling incoming streams.
+	#[educe(Default = false)]
+	pub disable_heartbeat: bool,
+
+	/// Quinn idle timeout. Zero disables the local limit. Both peers must
+	/// opt out to retain a connection indefinitely.
+	#[educe(Default(expression = Duration::from_secs(30)))]
+	#[serde(with = "humantime_serde")]
+	pub max_idle_time: Duration,
+
+	/// Pad the first Quinn application datagram after silence to 1200 bytes.
+	#[educe(Default = false)]
+	pub idle_padding: bool,
+
+	#[educe(Default(expression = Duration::from_secs(30)))]
+	#[serde(with = "humantime_serde")]
+	pub idle_padding_threshold: Duration,
+
+	/// Override the Quinn's bounded queue for packets arriving before their keys.
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub handshake_buffer: Option<bool>,
+	/// Override early CRYPTO recovery and cross-space PTO probing during resumption.
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub fast_handshake_recovery: Option<bool>,
+}
+
+#[derive(Debug, Clone, Deserialize, serde::Serialize, Educe)]
+#[educe(Default)]
+#[serde(default, deny_unknown_fields)]
+pub struct TlsConfig {
 	/// Path to a binary ECHConfigList.
 	pub ech_config_list: Option<PathBuf>,
 	#[educe(Default(expression = Vec::new()))]
@@ -252,7 +297,7 @@ impl From<ConfigFile> for Config {
 				password: file.password,
 				ip: file.ip,
 				ipstack_prefer: file.ipstack_prefer,
-				prefer_post_quantum: file.tls.prefer_post_quantum,
+				prefer_post_quantum: file.security.prefer_post_quantum,
 				ech_config_list: file.tls.ech_config_list,
 				certificates: file.tls.certificates,
 				udp_relay_mode: file.udp_relay_mode,
@@ -261,6 +306,14 @@ impl From<ConfigFile> for Config {
 				quiche: file.backend.quiche,
 				alpn: file.tls.alpn,
 				zero_rtt_handshake: file.zero_rtt_handshake,
+				early_auth: file.experimental.early_auth,
+				handshake_buffer: file.experimental.handshake_buffer,
+				fast_handshake_recovery: file.experimental.fast_handshake_recovery,
+
+				disable_heartbeat: file.experimental.disable_heartbeat,
+				max_idle_time: file.experimental.max_idle_time,
+				idle_padding: file.experimental.idle_padding,
+				idle_padding_threshold: file.experimental.idle_padding_threshold,
 				disable_sni: file.tls.disable_sni,
 				sni: file.tls.sni,
 				timeout: file.timeout,
@@ -299,6 +352,15 @@ impl From<Config> for ConfigFile {
 			ipstack_prefer: relay.ipstack_prefer,
 			udp_relay_mode: relay.udp_relay_mode,
 			zero_rtt_handshake: relay.zero_rtt_handshake,
+			experimental: ExperimentalConfig {
+				early_auth: relay.early_auth,
+				disable_heartbeat: relay.disable_heartbeat,
+				max_idle_time: relay.max_idle_time,
+				idle_padding: relay.idle_padding,
+				idle_padding_threshold: relay.idle_padding_threshold,
+				handshake_buffer: relay.handshake_buffer,
+				fast_handshake_recovery: relay.fast_handshake_recovery,
+			},
 			timeout: relay.timeout,
 			heartbeat: relay.heartbeat,
 			gc_interval: relay.gc_interval,
@@ -308,8 +370,10 @@ impl From<Config> for ConfigFile {
 			reconnect_initial_backoff: relay.reconnect_initial_backoff,
 			reconnect_max_backoff: relay.reconnect_max_backoff,
 			lazy: relay.lazy,
-			tls: TlsConfig {
+			security: SecurityConfig {
 				prefer_post_quantum: relay.prefer_post_quantum,
+			},
+			tls: TlsConfig {
 				ech_config_list: relay.ech_config_list,
 				certificates: relay.certificates,
 				alpn: relay.alpn,
@@ -350,14 +414,89 @@ pub struct Config {
 	pub log_level: String,
 }
 
+fn migrate_sections(values: &mut figment::value::Dict) -> eyre::Result<()> {
+	use figment::value::{Dict, Value};
+
+	if let Some(section) = values.remove("experiment") {
+		eyre::ensure!(
+			!values.contains_key("experimental"),
+			"use only one of experimental and experiment"
+		);
+		values.insert("experimental".into(), section);
+	}
+	let mut take_table = |key: &str| -> eyre::Result<Dict> {
+		match values.remove(key) {
+			None => Ok(Dict::new()),
+			Some(Value::Dict(_, table)) => Ok(table),
+			Some(_) => eyre::bail!("{key} must be a table"),
+		}
+	};
+	let mut experimental = take_table("experimental")?;
+	let mut security = take_table("security")?;
+	if let Some(Value::Dict(_, tls)) = values.get_mut("tls") {
+		eyre::ensure!(
+			!(tls.contains_key("prefer-post-quantum") && tls.contains_key("prefer_post_quantum")),
+			"duplicate tls.prefer-post-quantum"
+		);
+		for key in ["prefer-post-quantum", "prefer_post_quantum"] {
+			if let Some(value) = tls.remove(key)
+				&& !security.contains_key("prefer-post-quantum")
+				&& !security.contains_key("prefer_post_quantum")
+			{
+				security.insert(key.into(), value);
+			}
+		}
+	}
+	if let Some(value) = experimental.remove("zero_rtt_handshake") {
+		values.insert("zero_rtt_handshake".into(), value);
+	}
+
+	for key in [
+		"early_auth",
+		"disable_heartbeat",
+		"max_idle_time",
+		"idle_padding",
+		"idle_padding_threshold",
+		"handshake_buffer",
+		"fast_handshake_recovery",
+	] {
+		if let Some(value) = values.remove(key) {
+			experimental.entry(key.to_owned()).or_insert(value);
+		}
+	}
+	values.insert("security".into(), Value::from(security));
+	values.insert("experimental".into(), Value::from(experimental));
+	Ok(())
+}
+
 impl<'de> Deserialize<'de> for Config {
 	fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
 		let mut values = figment::value::Dict::deserialize(deserializer)?;
 		migrate_relay(&mut values).map_err(D::Error::custom)?;
-		let config = Figment::from(Serialized::defaults(values))
-			.extract::<ConfigFile>()
-			.map(Config::from)
-			.map_err(D::Error::custom)?;
+		migrate_sections(&mut values).map_err(D::Error::custom)?;
+		let source = Figment::from(Serialized::defaults(values));
+		let mut file: ConfigFile = source.extract().map_err(D::Error::custom)?;
+		// Check presence after legacy migration: explicit 30s, 0s and false
+		// must take precedence even when they match a normal default.
+		if file.experimental.disable_heartbeat {
+			const IDLE_WITHOUT_HEARTBEAT: Duration = Duration::from_secs(5 * 60);
+			match file.backend.mode {
+				BackendMode::Quinn => {
+					if !source.contains("experimental.max_idle_time") {
+						file.experimental.max_idle_time = IDLE_WITHOUT_HEARTBEAT;
+					}
+					if !source.contains("experimental.idle_padding") {
+						file.experimental.idle_padding = true;
+					}
+				}
+				BackendMode::Quiche => {
+					if !source.contains("backend.quiche.max_idle_time") {
+						file.backend.quiche.max_idle_time = IDLE_WITHOUT_HEARTBEAT;
+					}
+				}
+			}
+		}
+		let config = Config::from(file);
 		config.validate().map_err(D::Error::custom)?;
 		Ok(config)
 	}
@@ -405,6 +544,34 @@ pub struct Relay {
 
 	#[educe(Default = false)]
 	pub zero_rtt_handshake: bool,
+
+	/// Allow replayable early authentication and TCP/UDP data before Finished.
+	#[educe(Default = false)]
+	pub early_auth: bool,
+	/// Override the Quinn's bounded queue for packets arriving before their keys.
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub handshake_buffer: Option<bool>,
+	/// Override early CRYPTO recovery and cross-space PTO probing during resumption.
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub fast_handshake_recovery: Option<bool>,
+
+	/// Suppress periodic TUIC heartbeat traffic without disabling incoming streams.
+	#[educe(Default = false)]
+	pub disable_heartbeat: bool,
+
+	/// Quinn idle timeout. Zero disables the local limit. Both peers must
+	/// opt out to retain a connection indefinitely.
+	#[educe(Default(expression = Duration::from_secs(30)))]
+	#[serde(with = "humantime_serde")]
+	pub max_idle_time: Duration,
+
+	/// Pad the first Quinn application datagram after silence to 1200 bytes.
+	#[educe(Default = false)]
+	pub idle_padding: bool,
+
+	#[educe(Default(expression = Duration::from_secs(30)))]
+	#[serde(with = "humantime_serde")]
+	pub idle_padding_threshold: Duration,
 
 	#[educe(Default = false)]
 	pub disable_sni: bool,
@@ -573,6 +740,26 @@ pub(crate) struct LocalCredentials<'a> {
 impl Config {
 	/// Return the complete SOCKS credential pair, if configured, after validating startup options.
 	pub(crate) fn validate(&self) -> eyre::Result<Option<LocalCredentials<'_>>> {
+		if self.relay.early_auth && (!self.relay.zero_rtt_handshake || self.relay.backend_mode != BackendMode::Quinn) {
+			bail!("early_auth requires the quinn backend and zero_rtt_handshake = true");
+		}
+		if (self.relay.handshake_buffer == Some(true) || self.relay.fast_handshake_recovery == Some(true))
+			&& (!self.relay.zero_rtt_handshake || self.relay.backend_mode != BackendMode::Quinn)
+		{
+			bail!("handshake_buffer and fast_handshake_recovery require the quinn backend and zero_rtt_handshake = true");
+		}
+		if self.relay.idle_padding && self.relay.backend_mode != BackendMode::Quinn {
+			bail!("idle_padding requires the quinn backend");
+		}
+		if self.relay.idle_padding && self.relay.idle_padding_threshold.is_zero() {
+			bail!("idle_padding_threshold must be positive");
+		}
+		if !self.relay.max_idle_time.is_zero() && self.relay.max_idle_time.as_millis() == 0 {
+			bail!("max_idle_time must be zero or at least 1ms");
+		}
+		if self.relay.heartbeat.is_zero() {
+			bail!("heartbeat must be positive, use disable_heartbeat to disable keepalives");
+		}
 		if self.relay.ech_config_list.is_some() && self.relay.disable_sni {
 			eyre::bail!("tls.ech_config_list cannot be combined with tls.disable_sni");
 		}
@@ -872,6 +1059,168 @@ pub enum ConfigError {
 #[cfg(test)]
 mod tests {
 	use super::*;
+
+	#[test]
+	fn heartbeat_disabled_idle_defaults() -> eyre::Result<()> {
+		for (text, ext) in [
+			("[experimental]\ndisable_heartbeat = true", ".toml"),
+			(r#"{"disable_heartbeat":true}"#, ".json"),
+			("{experiment: {disable_heartbeat: true}}", ".json5"),
+			("relay:\n  disable_heartbeat: true", ".yaml"),
+		] {
+			let cfg = test_parse_config(text, ext)?;
+			assert_eq!(cfg.relay.max_idle_time, Duration::from_secs(300));
+			assert!(cfg.relay.idle_padding);
+			assert_eq!(cfg.relay.idle_padding_threshold, Duration::from_secs(30));
+			let parsed: Config = toml::from_str(&toml::to_string(&cfg)?)?;
+			assert_eq!(parsed.relay.max_idle_time, cfg.relay.max_idle_time);
+			assert!(parsed.relay.idle_padding);
+		}
+		let explicit: Config =
+			toml::from_str("[experimental]\ndisable_heartbeat = true\nmax_idle_time = '30s'\nidle_padding = false")?;
+		assert_eq!(explicit.relay.max_idle_time, Duration::from_secs(30));
+		assert!(!explicit.relay.idle_padding);
+		let unlimited: Config = toml::from_str("[relay]\ndisable_heartbeat = true\nmax_idle_time = '0s'")?;
+		assert!(unlimited.relay.max_idle_time.is_zero());
+		assert!(unlimited.relay.idle_padding);
+		let unpadded: Config = toml::from_str("disable_heartbeat = true\nidle_padding = false")?;
+		assert_eq!(unpadded.relay.max_idle_time, Duration::from_secs(300));
+		assert!(!unpadded.relay.idle_padding);
+		assert!(toml::from_str::<Config>("disable_heartbeat = true\nidle_padding_threshold = '0s'").is_err());
+		Ok(())
+	}
+
+	#[test]
+	fn heartbeat_disabled_quiche_idle_defaults() -> eyre::Result<()> {
+		let base = "disable_heartbeat = true\n[backend]\nmode = 'quiche'";
+		let cfg: Config = toml::from_str(base)?;
+		assert_eq!(cfg.relay.quiche.max_idle_time, Duration::from_secs(300));
+		assert!(!cfg.relay.idle_padding);
+		let explicit: Config = toml::from_str(&format!("{base}\n[backend.quiche]\nmax_idle_time = '30s'"))?;
+		assert_eq!(explicit.relay.quiche.max_idle_time, Duration::from_secs(30));
+		assert!(toml::from_str::<Config>(&format!("{base}\n[experimental]\nidle_padding = true")).is_err());
+		Ok(())
+	}
+
+	#[test]
+	fn relay_options_roundtrip() -> eyre::Result<()> {
+		let defaults = Config::default();
+		assert_eq!(defaults.relay.max_idle_time, Duration::from_secs(30));
+		assert!(!defaults.relay.idle_padding);
+		assert_eq!(defaults.relay.idle_padding_threshold, Duration::from_secs(30));
+		for options in [
+			"idle_padding = true\nidle_padding_threshold = '0s'",
+			"idle_padding = true\n[backend]\nmode = 'quiche'",
+			"max_idle_time = '100us'",
+		] {
+			assert!(toml::from_str::<Config>(options).is_err());
+		}
+		let unlimited: Config = toml::from_str("max_idle_time = '0s'")?;
+		assert!(unlimited.relay.max_idle_time.is_zero());
+		assert!(!defaults.relay.disable_heartbeat);
+		assert!(!defaults.relay.early_auth);
+		assert!(toml::from_str::<Config>("early_auth = true").is_err());
+		assert!(
+			toml::from_str::<Config>(
+				r#"early_auth = true
+zero_rtt_handshake = true
+[backend]
+mode = "quiche""#
+			)
+			.is_err()
+		);
+		let cfg: Config = toml::from_str(
+			r#"
+server = "localhost:443"
+disable_heartbeat = true
+max_idle_time = "10m"
+idle_padding = true
+idle_padding_threshold = "20s"
+zero_rtt_handshake = true
+early_auth = true
+[relay]
+disable_heartbeat = false
+heartbeat = "7s"
+"#,
+		)?;
+		let parsed: Config = toml::from_str(&toml::to_string(&cfg)?)?;
+		assert_eq!(parsed.relay.max_idle_time, Duration::from_secs(600));
+		assert!(parsed.relay.idle_padding);
+		assert_eq!(parsed.relay.idle_padding_threshold, Duration::from_secs(20));
+		assert!(parsed.relay.disable_heartbeat);
+		assert!(parsed.relay.early_auth);
+		assert_eq!(parsed.relay.heartbeat, Duration::from_secs(7));
+		let legacy: Config = toml::from_str("[relay]\nserver = \"localhost:443\"\ndisable_heartbeat = true")?;
+		assert!(legacy.relay.disable_heartbeat);
+		for (text, ext) in [
+			(
+				r#"{"server":"localhost:443","early_auth":true,"disable_heartbeat":true,"zero_rtt_handshake":true}"#,
+				".json",
+			),
+			(
+				"server: localhost:443\nearly_auth: true\ndisable_heartbeat: true\nzero_rtt_handshake: true",
+				".yaml",
+			),
+		] {
+			let cfg = test_parse_config(text, ext)?;
+			assert!(cfg.relay.early_auth && cfg.relay.disable_heartbeat);
+		}
+		Ok(())
+	}
+
+
+	#[test]
+	fn config_sections_reject_ambiguity() {
+		for input in [
+			"[experiment]\n[experimental]",
+			"[tls]\nprefer-post-quantum = true\nprefer_post_quantum = false",
+			"[security]\nprefer-post-quantum = true\nprefer_post_quantum = false",
+			"[experimental]\nhandshake_bufffer = false",
+		] {
+			assert!(toml::from_str::<Config>(input).is_err(), "{input}");
+		}
+	}
+
+	#[test]
+	fn security_and_idle_settings() -> eyre::Result<()> {
+		let cfg = test_parse_config(
+			r#"
+disable_heartbeat = false
+max_idle_time = "5s"
+[tls]
+prefer-post-quantum = true
+[security]
+prefer_post_quantum = false
+[experiment]
+zero_rtt_handshake = true
+early_auth = true
+disable_heartbeat = true
+max_idle_time = "2m"
+idle_padding = true
+idle_padding_threshold = "45s"
+handshake_buffer = true
+fast_handshake_recovery = false
+"#,
+			".toml",
+		)?;
+		assert!(!cfg.relay.prefer_post_quantum);
+		assert!(cfg.relay.zero_rtt_handshake && cfg.relay.early_auth);
+		assert!(cfg.relay.disable_heartbeat && cfg.relay.idle_padding);
+		assert_eq!(cfg.relay.max_idle_time.as_secs(), 120);
+		assert_eq!(cfg.relay.idle_padding_threshold.as_secs(), 45);
+		assert_eq!(cfg.relay.handshake_buffer, Some(true));
+		assert_eq!(cfg.relay.fast_handshake_recovery, Some(false));
+		let text = toml::to_string(&cfg)?;
+		let parsed: toml::Value = toml::from_str(&text)?;
+		assert_eq!(parsed["security"]["prefer-post-quantum"].as_bool(), Some(false));
+		assert_eq!(parsed["experimental"]["disable_heartbeat"].as_bool(), Some(true));
+		assert!(parsed["tls"].get("prefer-post-quantum").is_none());
+		assert!(parsed.get("disable_heartbeat").is_none());
+		assert!(toml::from_str::<Config>(&text)?.relay.early_auth);
+		let legacy = test_parse_config("relay:\n  prefer_post_quantum: false\n  disable_heartbeat: true", ".yaml")?;
+		assert!(legacy.relay.disable_heartbeat && !legacy.relay.prefer_post_quantum);
+		Ok(())
+	}
 
 	#[test]
 	fn prefer_post_quantum_config_roundtrip() -> eyre::Result<()> {

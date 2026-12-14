@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="sing-box 1.14.0:sta alkaen" />
+
+### Rakenne [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // Dial-kentät
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+Myös [Paikallinen](/configuration/dns/server/local/)-palvelin selvittää `*.local.`-nimet sekä IPv4-/IPv6-linkkikohtaisten osoitteiden käänteisvyöhykkeet.
+
+</Callout>
+
+### Kentät [#fields]
+
+#### interface
+
+Luettelo verkkoliitäntöjen nimistä, joiden kautta mDNS-kyselyt lähetetään.
+
+Jos luettelo on tyhjä, käytetään kaikkia liitäntöjä, jotka ovat käytössä, tukevat monilähetystä eivätkä ole loopback-liitäntöjä.
+
+### Dial-kentät [#dial-fields]
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/).

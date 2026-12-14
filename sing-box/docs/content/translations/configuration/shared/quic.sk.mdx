@@ -1,0 +1,30 @@
+---
+title: Polia QUIC
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+### Štruktúra [#structure]
+
+```json
+{
+  "initial_packet_size": 0,
+  "disable_path_mtu_discovery": false,
+
+  ... // Polia HTTP2
+}
+```
+
+### Polia [#fields]
+
+#### initial_packet_size
+
+Počiatočná veľkosť paketu QUIC.
+
+#### disable_path_mtu_discovery
+
+Vypne zisťovanie MTU cesty QUIC.
+
+### Polia HTTP2 [#http2-fields]
+
+Podrobnosti sú uvedené v časti [Polia HTTP2](/configuration/shared/http2/).

@@ -1,0 +1,154 @@
+---
+title: WireGuard
+---
+
+<Callout type="info" title="Wijzigingen in sing-box 1.15.0">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.14.0">
+
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wg-ep",
+  
+  "system": false,
+  "name": "",
+  "mtu": 1408,
+  "address": [],
+  "private_key": "",
+  "listen_port": 10000,
+  "peers": [
+    {
+      "address": "127.0.0.1",
+      "port": 10001,
+      "public_key": "",
+      "pre_shared_key": "",
+      "allowed_ips": [],
+      "persistent_keepalive_interval": 0,
+      "reserved": [0, 0, 0]
+    }
+  ],
+
+  ... // UDP-NAT-velden
+
+  "workers": 0,
+  "on_demand": false,
+ 
+  ... // Verbindingsvelden
+}
+```
+
+<Callout type="info">
+
+Je kunt de haken [] van de JSON-array weglaten als de inhoud uit één item bestaat
+
+</Callout>
+
+### Velden [#fields]
+
+#### system
+
+Gebruik een systeeminterface.
+
+Vereist rechten en mag niet conflicteren met bestaande systeeminterfaces.
+
+#### name
+
+Aangepaste naam voor de systeeminterface.
+
+#### mtu
+
+MTU van WireGuard.
+
+Standaard wordt `1408` gebruikt.
+
+#### address
+
+**Vereist**
+
+Lijst met IP-adresprefixen (v4 of v6) die aan de interface worden toegewezen.
+
+#### private_key
+
+**Vereist**
+
+WireGuard vereist base64-gecodeerde publieke en privésleutels. Je kunt ze genereren met het hulpprogramma wg(8):
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+of `sing-box generate wg-keypair`.
+
+#### peers
+
+**Vereist**
+
+Lijst met WireGuard-peers.
+
+#### peers.address
+
+Adres van de WireGuard-peer.
+
+#### peers.port
+
+Poort van de WireGuard-peer.
+
+#### peers.public_key
+
+**Vereist**
+
+Publieke sleutel van de WireGuard-peer.
+
+#### peers.pre_shared_key
+
+Vooraf gedeelde sleutel van de WireGuard-peer.
+
+#### peers.allowed_ips
+
+**Vereist**
+
+Toegestane IP's van WireGuard.
+
+#### peers.persistent_keepalive_interval
+
+Interval voor persistente keepalive van WireGuard, in seconden.
+
+Standaard uitgeschakeld.
+
+#### peers.reserved
+
+Bytes van het gereserveerde veld van WireGuard.
+
+#### workers
+
+Aantal WireGuard-workers.
+
+Standaard wordt het aantal CPU's gebruikt.
+
+#### on_demand
+
+<Callout type="info" title="Sinds sing-box 1.15.0" />
+
+Sta toe dat het eindpunt wordt losgekoppeld als dat nodig is.
+
+### UDP-NAT-velden [#udp-nat-fields]
+
+Zie [UDP-NAT-velden](/configuration/shared/udp-nat/) voor meer informatie.
+
+### Verbindingsvelden [#dial-fields]
+
+Zie [Verbindingsvelden](/configuration/shared/dial/) voor meer informatie.

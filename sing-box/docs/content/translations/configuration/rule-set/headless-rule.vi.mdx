@@ -1,0 +1,343 @@
+---
+title: Quy tắc không đầu
+---
+
+<Callout type="info" title="Thay đổi trong sing-box 1.14.0">
+
+- ➕ [package_name_regex](#package_name_regex)
+- ⚠️ [query_type](#query_type)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.13.0">
+
+- ➕ [network_interface_address](#network_interface_address)
+- ➕ [default_interface_address](#default_interface_address)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.11.0">
+
+- ➕ [network_type](#network_type)
+- ➕ [network_is_expensive](#network_is_expensive)
+- ➕ [network_is_constrained](#network_is_constrained)
+
+</Callout>
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "rules": [
+    {
+      "query_type": [
+        "A",
+        "HTTPS",
+        32768
+      ],
+      "network": [
+        "tcp"
+      ],
+      "domain": [
+        "test.com"
+      ],
+      "domain_suffix": [
+        ".cn"
+      ],
+      "domain_keyword": [
+        "test"
+      ],
+      "domain_regex": [
+        "^stun\\..+"
+      ],
+      "source_ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "ip_cidr": [
+        "10.0.0.0/24",
+        "192.168.0.1"
+      ],
+      "source_port": [
+        12345
+      ],
+      "source_port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "port": [
+        80,
+        443
+      ],
+      "port_range": [
+        "1000:2000",
+        ":3000",
+        "4000:"
+      ],
+      "process_name": [
+        "curl"
+      ],
+      "process_path": [
+        "/usr/bin/curl"
+      ],
+      "process_path_regex": [
+        "^/usr/bin/.+"
+      ],
+      "package_name": [
+        "com.termux"
+      ],
+      "package_name_regex": [
+        "^com\\.termux.*"
+      ],
+      "network_type": [
+        "wifi"
+      ],
+      "network_is_expensive": false,
+      "network_is_constrained": false,
+      "network_interface_address": {
+        "wifi": [
+          "2000::/3"
+        ]
+      },
+      "default_interface_address": [
+        "2000::/3"
+      ],
+      "wifi_ssid": [
+        "My WIFI"
+      ],
+      "wifi_bssid": [
+        "00:00:00:00:00:00"
+      ],
+      "invert": false
+    },
+    {
+      "type": "logical",
+      "mode": "and",
+      "rules": [],
+      "invert": false
+    }
+  ]
+}
+```
+
+<Callout type="info">
+
+Bạn có thể bỏ qua dấu mảng JSON `[]` khi nội dung chỉ có một mục.
+
+</Callout>
+
+### Các trường mặc định [#default-fields]
+
+<Callout type="info">
+
+Quy tắc mặc định sử dụng logic khớp sau:  
+(`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `ip_cidr`) &&  
+(`port` || `port_range`) &&  
+`source_ip_cidr` &&\
+(`source_port` || `source_port_range`) &&  
+`các trường khác`
+
+</Callout>
+
+#### query_type
+
+<Callout type="info" title="Thay đổi trong sing-box 1.14.0">
+
+Khi một quy tắc DNS tham chiếu đến bộ quy tắc này, trường này hiện cũng áp dụng
+khi quy tắc DNS được khớp từ quá trình phân giải tên miền nội bộ mà
+không nhắm tới một máy chủ DNS cụ thể. Xem
+[Di chuyển](/migration/#ip_version-and-query_type-behavior-changes-in-dns-rules).
+
+Khi một quy tắc DNS tham chiếu đến bộ quy tắc chứa trường này, quy tắc DNS
+không tương thích trong cùng cấu hình DNS với Các trường bộ lọc địa chỉ cũ trong quy tắc DNS,
+tùy chọn hành động quy tắc DNS `strategy` cũ và mục quy tắc DNS `rule_set_ip_cidr_accept_empty` cũ.
+
+</Callout>
+
+Loại truy vấn DNS. Giá trị có thể là số nguyên hoặc chuỗi tên loại.
+
+#### network
+
+`tcp` hoặc `udp`.
+
+#### domain
+
+Khớp toàn bộ tên miền.
+
+#### domain_suffix
+
+Khớp hậu tố tên miền.
+
+#### domain_keyword
+
+Khớp tên miền bằng từ khóa.
+
+#### domain_regex
+
+Khớp tên miền bằng biểu thức chính quy.
+
+#### source_ip_cidr
+
+Khớp IP CIDR nguồn.
+
+#### ip_cidr
+
+<Callout type="info">
+
+`ip_cidr` là bí danh cho `source_ip_cidr` khi bật `rule_set_ipcidr_match_source` trong quy tắc định tuyến/DNS.
+
+</Callout>
+
+Khớp IP CIDR.
+
+#### source_port
+
+Khớp cổng nguồn.
+
+#### source_port_range
+
+Khớp dải cổng nguồn.
+
+#### port
+
+Khớp cổng.
+
+#### port_range
+
+Khớp dải cổng.
+
+#### process_name
+
+<Callout type="info">
+
+Chỉ hỗ trợ trên Linux, Windows và macOS.
+
+</Callout>
+
+Khớp tên tiến trình.
+
+#### process_path
+
+<Callout type="info">
+
+Chỉ hỗ trợ trên Linux, Windows và macOS.
+
+</Callout>
+
+Khớp đường dẫn tiến trình.
+
+#### process_path_regex
+
+<Callout type="info">
+
+Chỉ hỗ trợ trên Linux, Windows và macOS.
+
+</Callout>
+
+Khớp đường dẫn tiến trình bằng biểu thức chính quy.
+
+#### package_name
+
+Khớp tên gói Android.
+
+#### package_name_regex
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Khớp tên gói Android bằng biểu thức chính quy.
+
+#### network_type
+
+<Callout type="info">
+
+Chỉ hỗ trợ trong các ứng dụng khách đồ họa trên nền tảng Android và Apple.
+
+</Callout>
+
+Khớp loại mạng.
+
+Các giá trị khả dụng: `wifi`, `cellular`, `ethernet` và `other`.
+
+#### network_is_expensive
+
+<Callout type="info">
+
+Chỉ hỗ trợ trong các ứng dụng khách đồ họa trên nền tảng Android và Apple.
+
+</Callout>
+
+Khớp nếu mạng được coi là có giới hạn lưu lượng (trên Android) hoặc có chi phí cao,
+chẳng hạn như mạng di động hoặc điểm phát sóng cá nhân (trên nền tảng Apple).
+
+#### network_is_constrained
+
+<Callout type="info">
+
+Chỉ hỗ trợ trong các ứng dụng khách đồ họa trên nền tảng Apple.
+
+</Callout>
+
+Khớp nếu mạng đang ở Chế độ dữ liệu thấp.
+
+#### network_interface_address
+
+<Callout type="info">
+
+Chỉ hỗ trợ trong các ứng dụng khách đồ họa trên nền tảng Android và Apple.
+
+</Callout>
+
+Khớp địa chỉ giao diện mạng (cùng các giá trị như `network_type`).
+
+#### default_interface_address
+
+<Callout type="info">
+
+Chỉ hỗ trợ trên Linux, Windows và macOS.
+
+</Callout>
+
+Khớp địa chỉ giao diện mặc định.
+
+#### wifi_ssid
+
+<Callout type="info">
+
+Chỉ hỗ trợ trong các ứng dụng khách đồ họa trên nền tảng Android và Apple.
+
+</Callout>
+
+Khớp WiFi SSID.
+
+#### wifi_bssid
+
+<Callout type="info">
+
+Chỉ hỗ trợ trong các ứng dụng khách đồ họa trên nền tảng Android và Apple.
+
+</Callout>
+
+Khớp WiFi BSSID.
+
+#### invert
+
+Đảo ngược kết quả khớp.
+
+### Các trường logic [#logical-fields]
+
+#### type
+
+`logical`
+
+#### mode
+
+**Bắt buộc**
+
+`and` hoặc `or`
+
+#### rules
+
+**Bắt buộc**
+
+Các quy tắc được bao gồm.

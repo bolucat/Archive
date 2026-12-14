@@ -1,0 +1,86 @@
+---
+title: HTTP
+---
+
+### 構造
+
+```json
+{
+  "type": "http",
+  "tag": "http-in",
+  
+  ... // リッスンフィールド
+  
+  "version": [],
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "tls": {},
+  "set_system_proxy": false,
+
+  ... // HTTP2フィールド / QUICフィールド
+}
+```
+
+### リッスンフィールド
+
+詳細は[リッスンフィールド](/configuration/shared/listen/)を参照してください。
+
+### フィールド
+
+#### version
+
+<Callout type="info" title="sing-box 1.15.0以降" />
+
+提供するHTTPバージョンのリスト。
+
+使用可能な値: `1`、`2`、`3`。
+
+デフォルトでは`1`と`2`を使用します。
+
+`3`にはTLSが必要です。
+
+#### tls
+
+TLS設定。[TLS](/configuration/shared/tls/#インバウンド)を参照してください。
+
+#### users
+
+HTTPユーザ。
+
+空の場合は認証不要です。
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Linux、Android、Windows、およびmacOSでのみサポートされています。
+
+</Callout>
+
+<Callout type="warn">
+
+AndroidおよびAppleプラットフォームで特権なしで動作させるには、代わりにtun.platform.http_proxyを使用してください。
+
+</Callout>
+
+起動時にシステムプロキシ設定を自動的に設定し、停止時にクリーンアップします。
+
+### HTTP2フィールド
+
+<Callout type="info" title="sing-box 1.15.0以降" />
+
+`version`に`2`が含まれる場合。
+
+詳細は[HTTP2フィールド](/configuration/shared/http2/)を参照してください。
+
+### QUICフィールド
+
+<Callout type="info" title="sing-box 1.15.0以降" />
+
+`version`に`3`が含まれる場合、[HTTP2フィールド](#http2フィールド)はQUICフィールドに置き換えられます。
+
+詳細は[QUICフィールド](/configuration/shared/quic/)を参照してください。

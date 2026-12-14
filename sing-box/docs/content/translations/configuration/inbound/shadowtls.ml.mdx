@@ -1,0 +1,107 @@
+---
+title: ShadowTLS
+---
+
+<Callout type="info" title="sing-box 1.12.0-ലെ മാറ്റങ്ങൾ">
+
+- ➕ [wildcard_sni](#wildcard_sni)
+
+</Callout>
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-in",
+
+  ... // ലിസൺ ഫീൽഡുകൾ
+
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "handshake": {
+    "server": "google.com",
+    "server_port": 443,
+    
+    ... // ഡയൽ ഫീൽഡുകൾ
+  },
+  "handshake_for_server_name": {
+    "example.com": {
+      "server": "example.com",
+      "server_port": 443,
+
+      ... // ഡയൽ ഫീൽഡുകൾ
+    }
+  },
+  "strict_mode": false,
+  "wildcard_sni": ""
+}
+```
+
+### ലിസൺ ഫീൽഡുകൾ [#listen-fields]
+
+വിശദാംശങ്ങൾക്ക് [ലിസൺ ഫീൽഡുകൾ](/configuration/shared/listen/) കാണുക.
+
+### ഫീൽഡുകൾ [#fields]
+
+#### version
+
+ShadowTLS പ്രോട്ടോക്കോൾ പതിപ്പ്.
+
+| മൂല്യം | പ്രോട്ടോക്കോൾ പതിപ്പ് |
+|---|---|
+| `1` (ഡിഫോൾട്ട്) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2` | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3` | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+ShadowTLS പാസ്‌വേഡ്.
+
+ShadowTLS പ്രോട്ടോക്കോൾ 2-ൽ മാത്രം ലഭ്യം.
+
+#### users
+
+ShadowTLS ഉപയോക്താക്കൾ.
+
+ShadowTLS പ്രോട്ടോക്കോൾ 3-ൽ മാത്രം ലഭ്യം.
+
+#### handshake
+
+**ആവശ്യമാണ്**
+
+`wildcard_sni` എന്നത് `all` ആയി കോൺഫിഗർ ചെയ്യുമ്പോൾ, സെർവർ വിലാസം ഓപ്ഷണലാണ്.
+
+ഹാൻഡ്‌ഷെയ്ക്ക് സെർവർ വിലാസവും [ഡയൽ ഫീൽഡുകളും](/configuration/shared/dial/).
+
+#### handshake_for_server_name
+
+പ്രത്യേക സെർവർ നാമത്തിനുള്ള ഹാൻഡ്‌ഷെയ്ക്ക് സെർവർ വിലാസവും [ഡയൽ ഫീൽഡുകളും](/configuration/shared/dial/).
+
+ShadowTLS പ്രോട്ടോക്കോൾ 2/3-ൽ മാത്രം ലഭ്യം.
+
+#### strict_mode
+
+ShadowTLS സ്ട്രിക്റ്റ് മോഡ്.
+
+ShadowTLS പ്രോട്ടോക്കോൾ 3-ൽ മാത്രം ലഭ്യം.
+
+#### wildcard_sni
+
+ShadowTLS വൈൽഡ്‌കാർഡ് SNI മോഡ്.
+
+ലഭ്യമായ മൂല്യങ്ങൾ:
+
+* `off`: (ഡിഫോൾട്ട്) പ്രവർത്തനരഹിതമാണ്.
+* `authed`: പ്രാമാണീകരിച്ച കണക്ഷനുകളുടെ ലക്ഷ്യസ്ഥാനം `(servername):443` എന്ന് തിരുത്തിയെഴുതും
+* `all`: എല്ലാ കണക്ഷനുകളുടെയും ലക്ഷ്യസ്ഥാനം `(servername):443` എന്ന് തിരുത്തിയെഴുതും
+
+കൂടാതെ, `handshake_for_server_name`-മായി പൊരുത്തപ്പെടുന്ന കണക്ഷനുകളെ ബാധിക്കില്ല.
+
+ShadowTLS പ്രോട്ടോക്കോൾ 3-ൽ മാത്രം ലഭ്യം.

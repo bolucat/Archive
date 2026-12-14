@@ -1,0 +1,34 @@
+---
+title: DHCP
+---
+
+### Rakenne [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "dhcp",
+        "tag": "",
+
+        "interface": "",
+        
+        // Dial-kentät
+      }
+    ]
+  }
+}
+```
+
+### Kentät [#fields]
+
+#### interface
+
+Kuunneltavan liitännän nimi.
+
+Jos tätä ei määritetä, käytetään oletusliitäntää.
+
+### Dial-kentät [#dial-fields]
+
+Katso lisätietoja kohdasta [Dial-kentät](/configuration/shared/dial/).

@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="منذ sing-box 1.14.0" />
+
+### الهيكل [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // حقول الاتصال
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+يحلّل خادم [محلي](/configuration/dns/server/local/) أيضًا `*.local.` ومناطق البحث العكسي link-local لـ IPv4/IPv6.
+
+</Callout>
+
+### الحقول [#fields]
+
+#### interface
+
+قائمة بأسماء واجهات الشبكة التي تُرسَل عليها استعلامات mDNS.
+
+عندما تكون فارغة، تُستخدم جميع الواجهات النشطة التي تدعم البث المتعدد (multicast) وليست loopback.
+
+### حقول الاتصال [#dial-fields]
+
+راجع [حقول الاتصال](/configuration/shared/dial/) للتفاصيل.

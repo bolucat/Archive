@@ -1,0 +1,86 @@
+---
+title: HTTP
+---
+
+### Structuur [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-in",
+  
+  ... // Luistervelden
+  
+  "version": [],
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin"
+    }
+  ],
+  "tls": {},
+  "set_system_proxy": false,
+
+  ... // HTTP2-velden / QUIC-velden
+}
+```
+
+### Luistervelden [#listen-fields]
+
+Zie [Luistervelden](/configuration/shared/listen/) voor meer informatie.
+
+### Velden [#fields]
+
+#### version
+
+<Callout type="info" title="Sinds sing-box 1.15.0" />
+
+Lijst met HTTP-versies die worden aangeboden.
+
+Beschikbare waarden: `1`, `2`, `3`.
+
+Standaard worden `1` en `2` gebruikt.
+
+Voor `3` is TLS vereist.
+
+#### tls
+
+TLS-configuratie, zie [TLS](/configuration/shared/tls/#inbound).
+
+#### users
+
+HTTP-gebruikers.
+
+Als dit leeg is, is geen verificatie vereist.
+
+#### set_system_proxy
+
+<Callout type="info">
+
+Alleen ondersteund op Linux, Android, Windows en macOS.
+
+</Callout>
+
+<Callout type="warn">
+
+Gebruik in plaats daarvan tun.platform.http_proxy om zonder rechten op Android en Apple-platforms te werken.
+
+</Callout>
+
+Stel bij het starten automatisch de systeemproxyconfiguratie in en ruim deze bij het stoppen op.
+
+### HTTP2-velden [#http2-fields]
+
+<Callout type="info" title="Sinds sing-box 1.15.0" />
+
+Als `version` `2` bevat.
+
+Zie [HTTP2-velden](/configuration/shared/http2/) voor meer informatie.
+
+### QUIC-velden [#quic-fields]
+
+<Callout type="info" title="Sinds sing-box 1.15.0" />
+
+Als `version` `3` bevat, worden de [HTTP2-velden](#http2-fields) vervangen door QUIC-velden.
+
+Zie [QUIC-velden](/configuration/shared/quic/) voor meer informatie.

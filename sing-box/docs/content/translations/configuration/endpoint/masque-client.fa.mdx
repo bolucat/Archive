@@ -1,0 +1,176 @@
+---
+title: کلاینت MASQUE
+---
+
+<Callout type="info" title="از sing-box 1.15.0" />
+
+نقطهٔ پایانی از نوع `masque-client` یک کلاینت پراکسی IP روی HTTP ([RFC 9484](https://datatracker.ietf.org/doc/html/rfc9484)،‏ CONNECT-IP) است.
+
+## ساختار [#structure]
+
+```json
+{
+  "type": "masque-client",
+  "tag": "masque-client",
+
+  "server": "127.0.0.1",
+  "server_port": 443,
+  "username": "",
+  "password": "",
+  "protocol": "connect-ip",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "http2_connect_mode": "extended",
+  "capsule_include_context_id": true,
+  "tls": {},
+  "address": [],
+  "advertise_routes": [],
+  "system": false,
+  "name": "",
+  "mtu": 1280,
+  "on_demand": false,
+
+  ... // فیلدهای HTTP2 / فیلدهای QUIC
+  ... // فیلدهای UDP NAT
+  ... // فیلدهای Dial
+}
+```
+
+<Callout type="info">
+
+وقتی محتوا فقط یک آیتم است، می‌توانید نشانهٔ آرایهٔ JSON یعنی [] را حذف کنید
+
+</Callout>
+
+## فیلدها [#fields]
+
+### server
+
+**الزامی**
+
+آدرس سرور.
+
+### server_port
+
+**الزامی**
+
+پورت سرور.
+
+### username
+
+نام کاربری احراز هویت Basic.
+
+### password
+
+گذرواژهٔ احراز هویت Basic.
+
+### protocol
+
+توکن پروتکل ارسال‌شده در سرآیند `Upgrade` در HTTP/1.1 یا شبه‌سرآیند `:protocol` در Extended CONNECT در HTTP/2 و HTTP/3.
+
+به‌طور پیش‌فرض برابر با `connect-ip` است.
+
+### path
+
+الگوی مسیر URI منبع پراکسی IP؛ می‌تواند شامل متغیرهای `target` و `ipproto` باشد.
+
+به‌طور پیش‌فرض از `/.well-known/masque/ip/{target}/{ipproto}/` استفاده می‌شود.
+
+### headers
+
+سرآیندهای اضافی درخواست HTTP.
+
+### version
+
+نسخهٔ HTTP.
+
+مقادیر مجاز: `1`، `2`، `3`.
+
+به‌طور پیش‌فرض از `3` استفاده می‌شود.
+
+هنگام تنظیم روی `2`، [فیلدهای QUIC](#quic-fields) با [فیلدهای HTTP2](#http2-fields) جایگزین می‌شوند.
+
+### disable_version_fallback
+
+غیرفعال کردن بازگشت خودکار به نسخهٔ پایین‌تر HTTP.
+
+### http2_connect_mode
+
+قالب درخواست CONNECT برای HTTP/2، از جمله هنگام بازگشت از HTTP/3، را انتخاب می‌کند.
+
+- `extended` (پیش‌فرض) از Extended CONNECT همراه با [protocol](#protocol) و [path](#path) استفاده می‌کند.
+- `plain` یک درخواست CONNECT معمولی به میزبان و پورت ارسال می‌کند. `:protocol`، `:scheme` و `:path` را حذف می‌کند و سرآیند `Capsule-Protocol` را اضافه نمی‌کند.
+  برای هر سرآیندی که سرور نیاز دارد از [headers](#headers) استفاده کنید.
+
+### capsule_include_context_id
+
+درج Context ID برابر با 0 پیش از هر بستهٔ IP در کپسول‌های DATAGRAM. به‌طور پیش‌فرض فعال است.
+
+این گزینه را برای سرورهایی غیرفعال کنید که بسته‌های IP خام را در کپسول‌های DATAGRAM ارسال و دریافت می‌کنند.
+دیتاگرام‌های بومی HTTP/3 همیشه شامل Context ID هستند.
+
+### tls
+
+پیکربندی TLS؛ [TLS](/configuration/shared/tls/#outbound) را ببینید.
+
+برای HTTP/3 الزامی است.
+
+### address
+
+نشانی‌های ایستا (static) تونل محلی با نمادگذاری CIDR، برای مثال `192.0.2.2/32` و `2001:db8::2/128`.
+
+اگر خالی باشد، کلاینت نشانی‌ها را از سرور درخواست می‌کند.
+در صورت پیکربندی، کلاینت در هر اتصال از این نشانی‌ها استفاده می‌کند و تخصیص نشانی از سوی سرور را نادیده می‌گیرد.
+کلاینت علاوه بر [advertise_routes](#advertise_routes)، بسته‌های با مقصد این پیشوندها را نیز می‌پذیرد.
+
+### advertise_routes
+
+فهرست پیشوندهای IP برای اعلان به سرور.
+
+سرور ترافیک مربوط به این پیشوندها را به درون این نقطهٔ پایانی مسیریابی می‌کند و در آنجا به‌عنوان ترافیک ورودی پردازش می‌شود.
+
+### system
+
+استفاده از رابط سیستمی.
+
+نیازمند دسترسی سطح بالا است و نباید با رابط‌های سیستمی موجود تداخل داشته باشد.
+
+در صورت غیرفعال بودن، sing-box از پشتهٔ شبکهٔ داخلی استفاده می‌کند.
+
+### name
+
+نام سفارشی برای رابط سیستمی.
+
+به‌طور پیش‌فرض از یک نام رابط `masque` که به‌صورت خودکار تولید می‌شود استفاده خواهد شد.
+
+### mtu
+
+MTU تونل.
+
+به‌طور پیش‌فرض از `1280` استفاده می‌شود.
+
+### on_demand
+
+اجازه می‌دهد نقطهٔ پایانی در صورت لزوم قطع شود.
+
+## فیلدهای HTTP2 [#http2-fields]
+
+وقتی `version` برابر با `2` باشد.
+
+برای جزئیات، [فیلدهای HTTP2](/configuration/shared/http2/) را ببینید.
+
+## فیلدهای QUIC [#quic-fields]
+
+وقتی `version` برابر با `3` باشد (پیش‌فرض).
+
+برای جزئیات، [فیلدهای QUIC](/configuration/shared/quic/) را ببینید.
+
+## فیلدهای UDP NAT [#udp-nat-fields]
+
+برای جزئیات، [فیلدهای UDP NAT](/configuration/shared/udp-nat/) را ببینید.
+
+## فیلدهای Dial [#dial-fields]
+
+برای جزئیات، [فیلدهای Dial](/configuration/shared/dial/) را ببینید.

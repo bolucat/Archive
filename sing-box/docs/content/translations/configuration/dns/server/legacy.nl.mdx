@@ -1,0 +1,119 @@
+---
+title: Verouderd
+---
+
+<Callout type="error" title="Verwijderd in sing-box 1.14.0">
+
+Verouderde DNS-servers zijn verouderd in sing-box 1.12.0 en verwijderd in sing-box 1.14.0, zie [Migratie](/migration/#migrate-to-new-dns-server-formats).
+
+</Callout>
+
+<Callout type="info" title="Wijzigingen in sing-box 1.9.0">
+
+- ➕ [client_subnet](#client_subnet)
+
+</Callout>
+
+### Structuur [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "",
+        "address": "",
+        "address_resolver": "",
+        "address_strategy": "",
+        "strategy": "",
+        "detour": "",
+        "client_subnet": ""
+      }
+    ]
+  }
+}
+```
+
+### Velden [#fields]
+
+#### tag
+
+De tag van de DNS-server.
+
+#### address
+
+**Vereist**
+
+Het adres van de DNS-server.
+
+| Protocol                             | Indeling                      |
+|--------------------------------------|-------------------------------|
+| `System`                             | `local`                       |
+| `TCP`                                | `tcp://1.0.0.1`               |
+| `UDP`                                | `8.8.8.8` `udp://8.8.4.4`     |
+| `TLS`                                | `tls://dns.google`            |
+| `HTTPS`                              | `https://1.1.1.1/dns-query`   |
+| `QUIC`                               | `quic://dns.adguard.com`      |
+| `HTTP3`                              | `h3://8.8.8.8/dns-query`      |
+| `RCode`                              | `rcode://refused`             |
+| `DHCP`                               | `dhcp://auto` of `dhcp://en0` |
+| [FakeIP](/configuration/dns/fakeip/) | `fakeip`                      |
+
+<Callout type="warn">
+
+Schakel CGO tijdens het compileren in om ervoor te zorgen dat Android-systeem-DNS wordt gebruikt in plaats van de ingebouwde standaardresolver van Go.
+
+</Callout>
+
+<Callout type="info">
+
+Het RCode-transport wordt vaak gebruikt om aanvragen te blokkeren. Gebruik het samen met regels en de regeloptie `disable_cache`.
+
+</Callout>
+
+| RCode             | Beschrijving          | 
+|-------------------|-----------------------|
+| `success`         | Geen fout             |
+| `format_error`    | Indelingsfout         |
+| `server_failure`  | Serverfout            |
+| `name_error`      | Niet-bestaand domein  |
+| `not_implemented` | Niet geïmplementeerd  |
+| `refused`         | Aanvraag geweigerd    |
+
+#### address_resolver
+
+**Vereist als het adres een domein bevat**
+
+Tag van een andere server om de domeinnaam in het adres op te lossen.
+
+#### address_strategy
+
+De domeinstrategie voor het oplossen van de domeinnaam in het adres.
+
+Een van `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Standaard wordt `dns.strategy` gebruikt indien leeg.
+
+#### strategy
+
+Standaard domeinstrategie voor het oplossen van domeinnamen.
+
+Een van `prefer_ipv4`, `prefer_ipv6`, `ipv4_only`, `ipv6_only`.
+
+Heeft geen effect indien overschreven door andere instellingen.
+
+#### detour
+
+Tag van een outbound om verbinding te maken met de DNS-server.
+
+Standaard wordt de standaard outbound gebruikt indien leeg.
+
+#### client_subnet
+
+Voegt standaard een extra OPT-record `edns0-subnet` met het opgegeven IP-voorvoegsel toe aan elke aanvraag.
+
+Als de waarde een IP-adres is in plaats van een voorvoegsel, wordt automatisch `/32` of `/128` toegevoegd.
+
+Kan worden overschreven door `rules.[].client_subnet`.
+
+Overschrijft `dns.client_subnet`.

@@ -1,0 +1,35 @@
+---
+title: Jurnal
+---
+
+### Structură [#structure]
+
+```json
+{
+  "log": {
+    "disabled": false,
+    "level": "info",
+    "output": "box.log",
+    "timestamp": true
+  }
+}
+
+```
+
+### Câmpuri [#fields]
+
+#### disabled
+
+Dezactivează jurnalizarea; nu există ieșire după pornire.
+
+#### level
+
+Nivelul jurnalului. Unul dintre: `trace` `debug` `info` `warn` `error` `fatal` `panic`.
+
+#### output
+
+Calea fișierului de ieșire. După activare, jurnalul nu va mai fi scris în consolă.
+
+#### timestamp
+
+Adaugă marcaj temporal fiecărei linii.

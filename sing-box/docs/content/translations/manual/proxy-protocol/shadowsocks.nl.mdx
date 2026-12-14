@@ -1,0 +1,118 @@
+---
+title: Shadowsocks
+---
+
+Shadowsocks is het bekendste in China ontwikkelde proxyprotocol.
+Het bestaat in meerdere versies, maar alleen AEAD 2022-cijfers
+over TCP met multiplexing worden aanbevolen.
+
+| Cijfers       | Specificatie                                               | Cryptografisch sterk | Bestand tegen passieve detectie | Bestand tegen actieve probes |
+|---------------|------------------------------------------------------------|----------------------|---------------------------------|------------------------------|
+| Stroomcijfers | [shadowsocks.org](https://shadowsocks.org/doc/stream.html) | ⚠️                   | ⚠️                              | ⚠️                           |
+| AEAD          | [shadowsocks.org](https://shadowsocks.org/doc/aead.html)   | ✅                   | ⚠️                              | ⚠️                           |
+| AEAD 2022     | [shadowsocks.org](https://shadowsocks.org/doc/sip022.html) | ✅                   | ✅                              | ❓                           |
+
+(We raden sterk aan multiplexing te gebruiken om UDP-verkeer over TCP te verzenden, omdat
+het anders kwetsbaar is voor passieve detectie.)
+
+## Wachtwoordgenerator [#password-generator]
+
+<PasswordGenerator dual={true} />
+
+## Servervoorbeeld [#server-example]
+
+<Tabs items={["Eén gebruiker", "Meerdere gebruikers"]}>
+<Tab value="Eén gebruiker">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Meerdere gebruikers">
+
+```json
+ {
+  "inbounds": [
+    {
+      "type": "shadowsocks",
+      "listen": "::",
+      "listen_port": 8080,
+      "network": "tcp",
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>",
+      "users": [
+        {
+          "name": "sekai",
+          "password": "<user_password>"
+        }
+      ],
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>
+
+## Clientvoorbeeld [#client-example]
+
+<Tabs items={["Eén gebruiker", "Meerdere gebruikers"]}>
+<Tab value="Eén gebruiker">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+<Tab value="Meerdere gebruikers">
+
+```json
+{
+  "outbounds": [
+    {
+      "type": "shadowsocks",
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "method": "2022-blake3-aes-128-gcm",
+      "password": "<server_password>:<user_password>",
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ]
+}
+```
+
+</Tab>
+</Tabs>

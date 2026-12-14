@@ -1,0 +1,29 @@
+---
+title: Standaard
+---
+
+<Callout type="info" title="Sinds sing-box 1.14.0" />
+
+Koppel aan een bestaande netwerknamespace.
+
+### Structuur [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "default", // optioneel
+      "tag": "",
+      "path": ""
+    }
+  ]
+}
+```
+
+### Velden [#fields]
+
+#### path
+
+**Vereist**
+
+Naam of pad van de netwerknamespace, bijvoorbeeld `sing` of `/run/netns/sing`.

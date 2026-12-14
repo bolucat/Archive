@@ -1,0 +1,103 @@
+---
+title: sing-box API
+---
+
+<Callout type="info" title="از sing-box 1.14.0" />
+
+سرویس sing-box API یک سرور gRPC برای مشاهده و کنترل نمونهٔ در حال اجرای sing-box است.
+
+می‌توان از طریق [کلاینت‌های گرافیکی sing-box](/clients/) برای iOS، macOS و
+Android (از طریق قابلیت کنترل از راه دور)، یا
+[داشبورد sing-box](https://github.com/SagerNet/sing-box-dashboard) به آن دسترسی داشت.
+
+این سرور درخواست‌های [gRPC-Web](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md) را نیز می‌پذیرد.
+
+### ساختار [#structure]
+
+```json
+{
+  "type": "api",
+  
+  ... // فیلدهای Listen
+  
+  "secret": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+  "dashboard": {
+    "enabled": true,
+    "path": "",
+    "download_url": "",
+    "http_client": "", // یا {}
+    "update_interval": ""
+  },
+  "tls": {}
+}
+```
+
+### فیلدهای Listen [#listen-fields]
+
+برای جزئیات، [فیلدهای Listen](/configuration/shared/listen/) را ببینید.
+
+### فیلدها [#fields]
+
+#### secret
+
+رمز (secret) برای API.
+
+کلاینت‌ها با سرآیند فرادادهٔ استاندارد gRPC یعنی `authorization: Bearer <secret>` احراز هویت می‌کنند.
+
+اگر خالی باشد، احراز هویت غیرفعال است.
+
+#### access_control_allow_origin
+
+مبدأهای مجاز CORS؛ اگر خالی باشد از `*` استفاده می‌شود.
+
+#### access_control_allow_private_network
+
+اجازهٔ دسترسی از شبکهٔ خصوصی.
+
+#### dashboard
+
+داشبورد وب که دانلود می‌شود و از طریق شنوندهٔ API در `/dashboard/` ارائه می‌شود؛ سایر درخواست‌های
+مرورگر به آن هدایت می‌شوند.
+
+<Callout type="info">
+
+این شیء را می‌توان با یک مقدار بولی (معادل `{ "enabled": <bool> }`)
+یا با یک مسیر رشته‌ای (معادل `{ "enabled": true, "path": "<string>" }`) جایگزین کرد.
+
+</Callout>
+
+##### enabled
+
+فعال کردن داشبورد.
+
+##### path
+
+پوشه‌ای که فایل‌های داشبورد در آن ذخیره می‌شوند.
+
+به‌طور پیش‌فرض از `dashboard` در پوشهٔ کاری استفاده می‌شود.
+
+اگر پوشه شامل فایل‌هایی باشد که sing-box دانلود نکرده است، همان‌طور که هستند ارائه می‌شوند.
+
+##### download_url
+
+URL دانلود بایگانی داشبورد (zip).
+
+به‌طور پیش‌فرض از `https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip` استفاده می‌شود.
+
+##### http_client
+
+کلاینت HTTP مورد استفاده برای دانلود داشبورد.
+
+برای جزئیات [فیلدهای کلاینت HTTP](/configuration/shared/http-client/) را ببینید.
+
+##### update_interval
+
+فاصلهٔ زمانی به‌روزرسانی داشبورد.
+
+به‌طور پیش‌فرض از `1d` استفاده می‌شود.
+
+#### tls
+
+پیکربندی TLS؛ [TLS](/configuration/shared/tls/#inbound) را ببینید.

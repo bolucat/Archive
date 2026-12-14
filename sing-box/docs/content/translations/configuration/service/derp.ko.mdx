@@ -1,0 +1,145 @@
+---
+title: DERP
+---
+
+DERP 서비스는 [derper](https://pkg.go.dev/tailscale.com/cmd/derper)와 유사한 Tailscale DERP 서버입니다.
+
+### 구조
+
+```json
+{
+  "type": "derp",
+  
+  ... // 수신 대기 필드
+
+  "tls": {},
+  "config_path": "",
+  "verify_client_endpoint": [],
+  "verify_client_url": [],
+  "verify_client_inbound": [],
+  "verify_client_key": [],
+  "home": "",
+  "mesh_with": [],
+  "mesh_psk": "",
+  "mesh_psk_file": "",
+  "stun": {}
+}
+```
+
+### 수신 대기 필드
+
+자세한 내용은 [수신 대기 필드](/configuration/shared/listen/)를 참조하십시오.
+
+### 필드
+
+#### tls
+
+TLS 설정입니다. [TLS](/configuration/shared/tls/#인바운드)를 참조하십시오.
+
+#### config_path
+
+**필수**
+
+Derper 설정 파일 경로입니다.
+
+예: `derper.key`
+
+#### verify_client_endpoint
+
+클라이언트 검증에 사용할 Tailscale 엔드포인트 태그입니다.
+
+#### verify_client_url
+
+클라이언트 검증에 사용할 URL입니다.
+
+객체 형식:
+
+```json
+{
+  "url": "",
+
+  ... // HTTP 클라이언트 필드
+}
+```
+
+배열 값을 문자열 `__URL__`로 설정하는 것은 다음과 같이 설정하는 것과 동일합니다.
+
+```json
+{ "url": __URL__ }
+```
+
+#### verify_client_inbound
+
+<Callout type="info" title="sing-box 1.15.0부터" />
+
+클라이언트 검증에 사용할 Tailcat 인바운드 태그입니다.
+
+#### verify_client_key
+
+<Callout type="info" title="sing-box 1.15.0부터" />
+
+클라이언트 검증에 사용할 Tailcat 공개 키입니다.
+
+#### home
+
+루트 경로에서 제공할 내용입니다. 비워 두거나(기본값, 기본 홈페이지), 빈 페이지를 위한 `blank`, 또는 리디렉션할 URL을 지정할 수 있습니다.
+
+#### mesh_with
+
+다른 DERP 서버와 메시를 구성합니다.
+
+객체 형식:
+
+```json
+{
+  "server": "",
+  "server_port": 0,
+  "host": "",
+  "tls": {},
+  
+  ... // 다이얼 필드
+}
+```
+
+객체 필드:
+
+- `server`: **필수** DERP 서버 주소입니다.
+- `server_port`: **필수** DERP 서버 포트입니다.
+- `host`: 사용자 지정 DERP 호스트 이름입니다.
+- `tls`: [TLS](/configuration/shared/tls/#아웃바운드)
+- `다이얼 필드`: [다이얼 필드](/configuration/shared/dial/)
+
+#### mesh_psk
+
+DERP 메시의 사전 공유 키입니다.
+
+#### mesh_psk_file
+
+DERP 메시의 사전 공유 키 파일입니다.
+
+#### stun
+
+STUN 서버 수신 대기 옵션입니다.
+
+객체 형식:
+
+```json
+{
+  "enabled": true,
+  
+  ... // 수신 대기 필드
+}
+```
+
+객체 필드:
+
+- `enabled`: **필수** STUN 서버를 활성화합니다.
+- `listen`: **필수** STUN 서버 수신 대기 주소입니다. 기본값은 `::`입니다.
+- `listen_port`: **필수** STUN 서버 수신 대기 포트입니다. 기본값은 `3478`입니다.
+- `기타 수신 대기 필드`: [수신 대기 필드](/configuration/shared/listen/)
+
+`stun` 값을 숫자 `__PORT__`로 설정하는 것은 다음과 같이 설정하는 것과 동일합니다.
+
+```json
+{ "enabled": true, "listen_port": __PORT__ }
+```

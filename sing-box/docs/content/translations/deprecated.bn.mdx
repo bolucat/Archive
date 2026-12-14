@@ -1,0 +1,215 @@
+---
+title: অপ্রচলিত ফিচারের তালিকা
+---
+
+## 1.15.0
+
+#### TUN `stack` অপশন [#tun-stack-option]
+
+TUN `stack` অপশনটি অপ্রচলিত এবং sing-box 1.17.0-এ সরানো হবে।
+
+1.15.0 থেকে sing-tun নিজস্ব TCP/IP স্ট্যাক ব্যবহার করে, যা সর্বোচ্চ পারফরম্যান্স, বিদ্যুৎ সাশ্রয় ও মেমরি ব্যবহারের দিক থেকে
+পূর্ববর্তী সকল ইমপ্লিমেন্টেশনের তুলনায় উল্লেখযোগ্যভাবে উন্নত।
+এটি ব্যবহার করতে `stack` অপশনটি সরিয়ে দিন, [মাইগ্রেশন](/migration/#migrate-tun-stack) দেখুন।
+
+`with_gvisor` [বিল্ড ট্যাগ](/installation/build-from-source/#build-tags) এখন আর ডিফল্টভাবে অন্তর্ভুক্ত থাকে না;
+এটি ছাড়া `gvisor` বা `mixed` কনফিগার করলে একটি অপ্রচলন সতর্কতা দেখানো হয় এবং এটি sing-tun-এর নিজস্ব TCP/IP স্ট্যাকে ফিরে আসে।
+
+#### রাউট রুল অ্যাকশনে সংখ্যাবাচক `fallback_delay` [#numeric-fallback_delay-in-route-rule-actions]
+
+রাউট রুল অ্যাকশনে সংখ্যাবাচক `fallback_delay` অপ্রচলিত,
+এর পরিবর্তে সময়কালের স্ট্রিং (যেমন `"300ms"`) ব্যবহার করুন।
+
+পুরানো ফরম্যাটটি sing-box 1.17.0-এ সরানো হবে।
+
+## 1.14.10
+
+#### CCM এবং OCM সার্ভিস
+
+CCM এবং OCM সার্ভিসগুলি sing-box 1.14.10-এ সরানো হয়েছে।
+
+এই ব্যবহারের কোনো মূল্য নেই; এর পরিবর্তে ADE ব্যবহার করুন। উভয় সার্ভিসই দীর্ঘদিন ধরে সঠিকভাবে কাজ করতে পারছে না এবং এতে ঝুঁকি রয়েছে।
+
+## 1.14.0
+
+#### লিগ্যাসি `download_detour` রিমোট রুল সেট অপশন [#legacy-download_detour-remote-rule-set-option]
+
+লিগ্যাসি `download_detour` রিমোট রুল সেট অপশনটি অপ্রচলিত,
+এর পরিবর্তে `http_client` ব্যবহার করুন।
+
+পুরানো ফিল্ডটি sing-box 1.16.0-এ সরানো হবে।
+
+#### পরোক্ষ ডিফল্ট HTTP ক্লায়েন্ট [#implicit-default-http-client]
+
+রিমোট রুল সেটের জন্য ডিফল্ট আউটবাউন্ড ব্যবহারকারী পরোক্ষ ডিফল্ট HTTP ক্লায়েন্ট অপ্রচলিত।
+সুস্পষ্টভাবে `http_clients` ও `route.default_http_client` কনফিগার করুন।
+
+পুরানো আচরণটি sing-box 1.16.0-এ সরানো হবে।
+
+#### TLS-এ ইনলাইন ACME অপশন [#inline-acme-options-in-tls]
+
+ইনলাইন ACME অপশনগুলি (`tls.acme`) অপ্রচলিত
+এবং এগুলির পরিবর্তে ACME সার্টিফিকেট প্রোভাইডার ব্যবহার করা যায়,
+[মাইগ্রেশন](/migration/#migrate-inline-acme-to-certificate-provider) দেখুন।
+
+পুরানো ফিল্ডগুলি sing-box 1.16.0-এ সরানো হবে।
+
+#### লিগ্যাসি `strategy` DNS রুল অ্যাকশন অপশন [#legacy-strategy-dns-rule-action-option]
+
+লিগ্যাসি `strategy` DNS রুল অ্যাকশন অপশনটি অপ্রচলিত।
+
+পুরানো ফিল্ডগুলি sing-box 1.16.0-এ সরানো হবে।
+
+#### লিগ্যাসি `rule_set_ip_cidr_accept_empty` DNS রুল আইটেম [#legacy-rule_set_ip_cidr_accept_empty-dns-rule-item]
+
+লিগ্যাসি `rule_set_ip_cidr_accept_empty` DNS রুল আইটেমটি অপ্রচলিত,
+[মাইগ্রেশন](/migration/#migrate-address-filter-fields-to-response-matching) দেখুন।
+
+পুরানো ফিল্ডগুলি sing-box 1.16.0-এ সরানো হবে।
+
+#### `independent_cache` DNS অপশন [#independent_cache-dns-option]
+
+`independent_cache` DNS অপশনটি অপ্রচলিত,
+[মাইগ্রেশন](/migration/#migrate-independent-dns-cache) দেখুন।
+
+পুরানো ফিল্ডগুলি sing-box 1.16.0-এ সরানো হবে।
+
+#### `store_rdrc` ক্যাশ ফাইল অপশন [#store_rdrc-cache-file-option]
+
+`store_rdrc` ক্যাশ ফাইল অপশনটি অপ্রচলিত,
+[মাইগ্রেশন](/migration/#migrate-store_rdrc) দেখুন।
+
+পুরানো ফিল্ডগুলি sing-box 1.16.0-এ সরানো হবে।
+
+#### DNS রুলে লিগ্যাসি অ্যাড্রেস ফিল্টার ফিল্ড [#legacy-address-filter-fields-in-dns-rules]
+
+DNS রুলে লিগ্যাসি অ্যাড্রেস ফিল্টার ফিল্ডগুলি (`match_response` ছাড়া `ip_cidr`, `ip_is_private`) অপ্রচলিত,
+[মাইগ্রেশন](/migration/#migrate-address-filter-fields-to-response-matching) দেখুন।
+
+পুরানো আচরণটি sing-box 1.16.0-এ সরানো হবে।
+
+## 1.12.0
+
+#### লিগ্যাসি DNS সার্ভার ফরম্যাট [#legacy-dns-server-formats]
+
+DNS সার্ভারগুলি পুনর্গঠন করা হয়েছে,
+[মাইগ্রেশন](/migration/#migrate-to-new-dns-server-formats) দেখুন।
+
+পুরানো ফরম্যাটগুলি sing-box 1.14.0-এ সরানো হয়েছে।
+
+#### `outbound` DNS রুল আইটেম [#outbound-dns-rule-item]
+
+লিগ্যাসি `outbound` DNS রুলগুলি অপ্রচলিত
+এবং এগুলির পরিবর্তে ডায়াল ফিল্ড ব্যবহার করা যায়,
+[মাইগ্রেশন](/migration/#migrate-outbound-dns-rule-items-to-domain-resolver) দেখুন।
+
+#### লিগ্যাসি ECH ফিল্ড [#legacy-ech-fields]
+
+sing-box 1.12.0-এ ECH সমর্থন stdlib ব্যবহারে স্থানান্তরিত হয়েছে,
+যেখানে PQ সিগনেচার স্কিমের সমর্থন নেই,
+তাই `pq_signature_schemes_enabled` অপ্রচলিত হয়েছে এবং আর কাজ করে না।
+
+এছাড়াও `dynamic_record_sizing_disabled`-এর সাথে ECH-এর কোনো সম্পর্ক নেই,
+এটি ভুলবশত যোগ করা হয়েছিল, তাই এটি অপ্রচলিত হয়েছে এবং আর কাজ করে না।
+
+এই ফিল্ডগুলি sing-box 1.13.0-এ সরানো হয়েছে।
+
+## 1.11.0
+
+#### লিগ্যাসি বিশেষ আউটবাউন্ড [#legacy-special-outbounds]
+
+লিগ্যাসি বিশেষ আউটবাউন্ডগুলি (`block` / `dns`) অপ্রচলিত
+এবং এগুলির পরিবর্তে রুল অ্যাকশন ব্যবহার করা যায়,
+[মাইগ্রেশন](/migration/#migrate-legacy-special-outbounds-to-rule-actions) দেখুন।
+
+পুরানো ফিল্ডগুলি sing-box 1.13.0-এ সরানো হয়েছে।
+
+#### লিগ্যাসি ইনবাউন্ড ফিল্ড [#legacy-inbound-fields]
+
+লিগ্যাসি ইনবাউন্ড ফিল্ডগুলি (`inbound.<sniff/domain_strategy/...>`) অপ্রচলিত
+এবং এগুলির পরিবর্তে রুল অ্যাকশন ব্যবহার করা যায়,
+[মাইগ্রেশন](/migration/#migrate-legacy-inbound-fields-to-rule-actions) দেখুন।
+
+পুরানো ফিল্ডগুলি sing-box 1.13.0-এ সরানো হয়েছে।
+
+#### ডাইরেক্ট আউটবাউন্ডে গন্তব্য ওভাররাইড ফিল্ড [#destination-override-fields-in-direct-outbound]
+
+ডাইরেক্ট আউটবাউন্ডে গন্তব্য ওভাররাইড ফিল্ডগুলি (`override_address` / `override_port`) অপ্রচলিত
+এবং এগুলির পরিবর্তে রুল অ্যাকশন ব্যবহার করা যায়,
+[মাইগ্রেশন](/migration/#migrate-destination-override-fields-to-route-options) দেখুন।
+
+পুরানো ফিল্ডগুলি sing-box 1.13.0-এ সরানো হয়েছে।
+
+#### WireGuard আউটবাউন্ড [#wireguard-outbound]
+
+WireGuard আউটবাউন্ড অপ্রচলিত এবং এর পরিবর্তে এন্ডপয়েন্ট ব্যবহার করা যায়,
+[মাইগ্রেশন](/migration/#migrate-wireguard-outbound-to-endpoint) দেখুন।
+
+পুরানো আউটবাউন্ডটি sing-box 1.13.0-এ সরানো হয়েছে।
+
+#### TUN-এ GSO অপশন [#gso-option-in-tun]
+
+ট্রান্সপারেন্ট প্রক্সি ব্যবহারের ক্ষেত্রে GSO-এর কোনো সুবিধা নেই, এটি অপ্রচলিত এবং TUN-এ আর কাজ করে না।
+
+পুরানো ফিল্ডগুলি sing-box 1.13.0-এ সরানো হয়েছে।
+
+## 1.10.0
+
+#### TUN অ্যাড্রেস ফিল্ডগুলি একীভূত করা হয়েছে [#tun-address-fields-are-merged]
+
+`inet4_address` ও `inet6_address` একীভূত হয়ে `address` হয়েছে,
+`inet4_route_address` ও `inet6_route_address` একীভূত হয়ে `route_address` হয়েছে,
+`inet4_route_exclude_address` ও `inet6_route_exclude_address` একীভূত হয়ে `route_exclude_address` হয়েছে।
+
+পুরানো ফিল্ডগুলি sing-box 1.12.0-এ সরানো হয়েছে।
+
+#### ম্যাচ সোর্স রুল আইটেমগুলির নাম পরিবর্তন [#match-source-rule-items-are-renamed]
+
+`rule_set_ipcidr_match_source` রাউট ও DNS রুল আইটেমগুলির নাম পরিবর্তন করে
+`rule_set_ip_cidr_match_source` করা হয়েছে এবং পুরানোটি sing-box 1.11.0-এ সরানো হয়েছে।
+
+#### go1.18 ও go1.19-এর সমর্থন বন্ধ [#drop-support-for-go118-and-go119]
+
+রক্ষণাবেক্ষণের জটিলতার কারণে sing-box 1.10.0 কম্পাইল করতে কমপক্ষে Go 1.20 প্রয়োজন।
+
+## 1.8.0
+
+#### Clash API-এ ক্যাশ ফাইল ও সংশ্লিষ্ট ফিচার [#cache-file-and-related-features-in-clash-api]
+
+Clash API-এর `cache_file` ও সংশ্লিষ্ট ফিচারগুলি স্বতন্ত্র `cache_file` অপশনে স্থানান্তরিত হয়েছে,
+[মাইগ্রেশন](/migration/#migrate-cache-file-from-clash-api-to-independent-options) দেখুন।
+
+#### GeoIP [#geoip]
+
+GeoIP অপ্রচলিত এবং sing-box 1.12.0-এ সরানো হয়েছে।
+
+IP শ্রেণিবিন্যাস ডেটাবেস হিসেবে maxmind GeoIP ন্যাশনাল ডেটাবেস
+ট্র্যাফিক বাইপাসিংয়ের জন্য সম্পূর্ণ উপযুক্ত নয়,
+এবং বিদ্যমান সব ইমপ্লিমেন্টেশনেই উচ্চ মেমরি ব্যবহার ও পরিচালনার জটিলতা রয়েছে।
+
+sing-box 1.8.0-এ [রুল সেট](/configuration/rule-set/) যুক্ত করা হয়েছে, যা সম্পূর্ণভাবে GeoIP-এর বিকল্প হিসেবে কাজ করতে পারে,
+[মাইগ্রেশন](/migration/#migrate-geoip-to-rule-sets) দেখুন।
+
+#### Geosite [#geosite]
+
+Geosite অপ্রচলিত এবং sing-box 1.12.0-এ সরানো হয়েছে।
+
+প্রাথমিক ট্র্যাফিক বাইপাসিং সমাধান হিসেবে V2Ray-এর রক্ষণাবেক্ষণ করা `domain-list-community` প্রকল্প Geosite-এ
+রক্ষণাবেক্ষণের অভাব, ত্রুটিপূর্ণ রুল ও পরিচালনার জটিলতাসহ বেশ কিছু সমস্যা রয়েছে।
+
+sing-box 1.8.0-এ [রুল সেট](/configuration/rule-set/) যুক্ত করা হয়েছে, যা সম্পূর্ণভাবে Geosite-এর বিকল্প হিসেবে কাজ করতে পারে,
+[মাইগ্রেশন](/migration/#migrate-geosite-to-rule-sets) দেখুন।
+
+## 1.6.0
+
+নিম্নলিখিত ফিচারগুলি 1.5.0-এ অপ্রচলিত হিসেবে চিহ্নিত হবে এবং 1.6.0-এ সম্পূর্ণভাবে সরানো হবে।
+
+#### ShadowsocksR [#shadowsocksr]
+
+ShadowsocksR সমর্থন কখনোই ডিফল্টভাবে চালু ছিল না; অবৈধ খাতে সবচেয়ে বেশি ব্যবহৃত প্রক্সি বিক্রয় প্যানেলগুলি
+এই প্রোটোকল ব্যবহার বন্ধ করায় এটি রক্ষণাবেক্ষণ অব্যাহত রাখার কোনো যৌক্তিকতা নেই।
+
+#### Proxy Protocol [#proxy-protocol]
+
+Proxy Protocol একটি Pull Request-এর মাধ্যমে যুক্ত হয়েছিল, এতে সমস্যা রয়েছে, এটি শুধুমাত্র nginx-এর মতো HTTP মাল্টিপ্লেক্সারের ব্যাকএন্ডে ব্যবহৃত হয়,
+এটি হস্তক্ষেপমূলক এবং প্রক্সির উদ্দেশ্যে অর্থহীন।

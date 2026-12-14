@@ -1,0 +1,187 @@
+---
+title: OCM
+---
+
+<Callout type="error" title="הוסר ב-sing-box 1.14.10">
+
+שירות OCM הוסר ב-sing-box 1.14.10. לשימוש זה אין ערך; יש להשתמש ב-ADE במקום זאת. השירות אינו מסוגל לפעול כראוי מזה זמן רב וטומן בחובו סיכונים.
+
+</Callout>
+
+שירות OCM (‏OpenAI Codex Multiplexer) הוא שירות ריבוב המאפשר גישה מרחוק למנוי OpenAI Codex המקומי באמצעות אסימונים מותאמים אישית.
+
+הוא מטפל באימות OAuth מול ה-API של OpenAI במחשב המקומי, ובמקביל מאפשר ללקוחות מרוחקים להתאמת באמצעות אסימונים מותאמים אישית.
+
+### מבנה [#structure]
+
+```json
+{
+  "type": "ocm",
+
+  ... // שדות האזנה
+
+  "credential_path": "",
+  "usages_path": "",
+  "users": [],
+  "headers": {},
+  "detour": "",
+  "tls": {}
+}
+```
+
+### שדות האזנה [#listen-fields]
+
+לפרטים ראו [שדות האזנה](/configuration/shared/listen/).
+
+### שדות [#fields]
+
+#### credential_path
+
+נתיב לקובץ פרטי האימות של OAuth עבור OpenAI.
+
+אם לא צוין, ברירת המחדל היא:
+- `$CODEX_HOME/auth.json` אם משתנה הסביבה `CODEX_HOME` מוגדר
+- `~/.codex/auth.json` אחרת
+
+אסימונים שרועננו נכתבים אוטומטית חזרה לאותו מיקום.
+
+#### usages_path
+
+נתיב לקובץ לאחסון נתוני סטטיסטיקה מצטברים של שימוש ב-API.
+
+מעקב השימוש מושבת אם לא צוין.
+
+כאשר מופעל, השירות עוקב ושומר סטטיסטיקות מקיפות הכוללות:
+- מספר בקשות
+- צריכת אסימונים (קלט, פלט, מהמטמון)
+- עלויות מחושבות בדולר ארה״ב על בסיס תמחור ה-API של OpenAI
+
+הסטטיסטיקות מסודרות לפי מודל, ובאופן אופציונלי לפי משתמש כאשר האימות מופעל.
+
+קובץ הסטטיסטיקות נשמר אוטומטית מדי דקה ובעת כיבוי השירות.
+
+#### users
+
+רשימת משתמשים מורשים לאימות באמצעות אסימון.
+
+אם ריקה, לא נדרש אימות.
+
+פורמט האובייקט:
+
+```json
+{
+  "name": "",
+  "token": ""
+}
+```
+
+שדות האובייקט:
+
+- `name`: מזהה שם משתמש לצורכי מעקב.
+- `token`: אסימון Bearer לאימות. לקוחות מתאמתים על ידי הגדרת הכותרת `Authorization: Bearer <token>`.
+
+#### headers
+
+כותרות HTTP מותאמות אישית לשליחה אל ה-API של OpenAI.
+
+כותרות אלו ידרסו כל כותרת קיימת בעלת אותו שם.
+
+#### detour
+
+ה-tag של ה-Outbound המשמש לחיבור אל ה-API של OpenAI.
+
+#### tls
+
+תצורת TLS, ראו [TLS](/configuration/shared/tls/#inbound).
+
+### דוגמה [#example]
+
+#### שרת [#server]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "127.0.0.1",
+      "listen_port": 8080
+    }
+  ]
+}
+```
+
+#### לקוח [#client]
+
+יש להוסיף אל `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # הגדרה כפרופיל ברירת המחדל
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # אם המודל החדש ביותר עדיין לא זמין לציבור
+# model_reasoning_effort = "xhigh"
+```
+
+ולאחר מכן להריץ:
+
+```bash
+codex --profile ocm
+```
+
+### דוגמה עם אימות [#example-with-authentication]
+
+#### שרת [#server-1]
+
+```json
+{
+  "services": [
+    {
+      "type": "ocm",
+      "listen": "0.0.0.0",
+      "listen_port": 8080,
+      "usages_path": "./codex-usages.json",
+      "users": [
+        {
+          "name": "alice",
+          "token": "sk-ocm-hello-world"
+        },
+        {
+          "name": "bob",
+          "token": "sk-ocm-hello-bob"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### לקוח [#client-1]
+
+יש להוסיף אל `~/.codex/config.toml`:
+
+```toml
+# profile = "ocm"                # הגדרה כפרופיל ברירת המחדל
+
+[model_providers.ocm]
+name = "OCM Proxy"
+base_url = "http://127.0.0.1:8080/v1"
+supports_websockets = true
+experimental_bearer_token = "sk-ocm-hello-world"
+
+[profiles.ocm]
+model_provider = "ocm"
+# model = "gpt-5.4"              # אם המודל החדש ביותר עדיין לא זמין לציבור
+# model_reasoning_effort = "xhigh"
+```
+
+ולאחר מכן להריץ:
+
+```bash
+codex --profile ocm
+```

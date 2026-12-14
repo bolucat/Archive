@@ -1,0 +1,113 @@
+---
+title: Tệp bộ nhớ đệm
+---
+
+<Callout type="info" title="Thay đổi trong sing-box 1.15.0">
+
+- ➕ [buffer_size](#buffer_size)
+- ➕ [flush_interval](#flush_interval)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.14.0">
+
+- ⏳ [store_rdrc](#store_rdrc)
+- ⏳ [rdrc_timeout](#rdrc_timeout)
+- ➕ [store_dns](#store_dns)
+
+</Callout>
+
+<Callout type="info" title="Thay đổi trong sing-box 1.9.0">
+
+- ➕ [store_rdrc](#store_rdrc)
+- ➕ [rdrc_timeout](#rdrc_timeout)
+
+</Callout>
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "enabled": true,
+  "path": "",
+  "cache_id": "",
+  "store_fakeip": false,
+  "store_dns": false,
+  "buffer_size": "",
+  "flush_interval": "",
+
+  // Không còn khuyến nghị sử dụng
+
+  "store_rdrc": false,
+  "rdrc_timeout": ""
+}
+```
+
+### Các trường [#fields]
+
+#### enabled
+
+Bật tệp bộ nhớ đệm.
+
+#### path
+
+Đường dẫn đến tệp bộ nhớ đệm.
+
+Mặc định sử dụng `cache.db` nếu để trống.
+
+#### cache_id
+
+Định danh trong tệp bộ nhớ đệm.
+
+Nếu không trống, dữ liệu được chỉ định trong cấu hình sẽ sử dụng kho lưu trữ riêng theo khóa này.
+
+#### store_fakeip
+
+Lưu fakeip trong tệp bộ nhớ đệm.
+
+#### store_rdrc
+
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.14.0">
+
+`store_rdrc` đã ngừng hỗ trợ và sẽ bị xóa trong sing-box 1.16.0, xem [Di chuyển](/migration/#migrate-store_rdrc).
+
+</Callout>
+
+Lưu bộ nhớ đệm phản hồi DNS bị từ chối trong tệp bộ nhớ đệm.
+
+Kết quả kiểm tra của [Các trường bộ lọc địa chỉ cũ](/configuration/dns/rule/#legacy-address-filter-fields)
+sẽ được lưu đệm cho đến khi hết hạn.
+
+#### rdrc_timeout
+
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.14.0">
+
+`rdrc_timeout` đã ngừng hỗ trợ và sẽ bị xóa trong sing-box 1.16.0, xem [Di chuyển](/migration/#migrate-store_rdrc).
+
+</Callout>
+
+Thời gian chờ của bộ nhớ đệm phản hồi DNS bị từ chối.
+
+Mặc định sử dụng `7d`.
+
+#### store_dns
+
+<Callout type="info" title="Kể từ sing-box 1.14.0" />
+
+Lưu bộ nhớ đệm DNS trong tệp bộ nhớ đệm.
+
+#### buffer_size
+
+<Callout type="info" title="Kể từ sing-box 1.15.0" />
+
+Kích thước bộ đệm ghi.
+
+Mặc định sử dụng `1MB`.
+
+#### flush_interval
+
+<Callout type="info" title="Kể từ sing-box 1.15.0" />
+
+Khoảng thời gian tự động ghi xả bộ đệm ghi.
+
+Tắt theo mặc định.

@@ -1,0 +1,64 @@
+---
+title: Naive
+---
+
+<Callout type="info" title="Változások a sing-box 1.13.0 verziójában">
+
+- ➕ [quic_congestion_control](#quic_congestion_control)
+
+</Callout>
+
+### Szerkezet [#structure]
+
+```json
+{
+  "type": "naive",
+  "tag": "naive-in",
+  "network": "udp",
+
+  ... // Listen-mezők
+
+  "users": [
+    {
+      "username": "sekai",
+      "password": "password"
+    }
+  ],
+  "quic_congestion_control": "",
+  "tls": {}
+}
+```
+
+### Listen-mezők [#listen-fields]
+
+Részletekért lásd: [Listen-mezők](/configuration/shared/listen/).
+
+### Mezők [#fields]
+
+#### network
+
+Figyelési hálózat: `tcp` vagy `udp`.
+
+Üres érték esetén mindkettő.
+
+#### users
+
+**Kötelező**
+
+Naive felhasználók.
+
+#### quic_congestion_control
+
+QUIC torlódásvezérlési algoritmus.
+
+| Algoritmus     | Leírás                          |
+|----------------|---------------------------------|
+| `bbr`          | BBR                             |
+| `cubic`        | CUBIC                           |
+| `reno`         | New Reno                        |
+
+Alapértelmezés szerint `bbr`.
+
+#### tls
+
+TLS-konfiguráció, lásd: [TLS](/configuration/shared/tls/#inbound).

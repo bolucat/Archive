@@ -1,0 +1,53 @@
+---
+title: SSM API
+---
+
+Shadowsocks സെർവറുകൾ നിയന്ത്രിക്കാനുള്ള ഒരു RESTful API സെർവറാണ് SSM API സേവനം.
+
+https://github.com/Shadowsocks-NET/shadowsocks-specs/blob/main/2023-1-shadowsocks-server-management-api-v1.md കാണുക
+
+### ഘടന [#structure]
+
+```json
+{
+  "type": "ssm-api",
+  
+  ... // ലിസൺ ഫീൽഡുകൾ
+  
+  "servers": {},
+  "cache_path": "",
+  "tls": {}
+}
+```
+
+### ലിസൺ ഫീൽഡുകൾ [#listen-fields]
+
+വിശദാംശങ്ങൾക്ക് [ലിസൺ ഫീൽഡുകൾ](/configuration/shared/listen/) കാണുക.
+
+### ഫീൽഡുകൾ [#fields]
+
+#### servers
+
+**ആവശ്യമാണ്**
+
+HTTP എൻഡ്‌പോയിന്റുകളിൽ നിന്ന് [Shadowsocks ഇൻബൗണ്ട്](/configuration/inbound/shadowsocks/) ടാഗുകളിലേക്കുള്ള മാപ്പിംഗ് ഒബ്ജക്റ്റ്.
+
+തിരഞ്ഞെടുത്ത Shadowsocks ഇൻബൗണ്ടുകൾ [managed](/configuration/inbound/shadowsocks/#managed) പ്രവർത്തനക്ഷമമാക്കി കോൺഫിഗർ ചെയ്തിരിക്കണം.
+
+ഉദാഹരണം:
+
+```json
+{
+  "servers": {
+    "/": "ss-in"
+  }
+}
+```
+
+#### cache_path
+
+സജ്ജീകരിച്ചാൽ, സെർവർ നിർത്താൻ പോകുമ്പോൾ, അടുത്ത സ്റ്റാർട്ടപ്പിൽ പുനഃസ്ഥാപിക്കുന്നതിനായി ട്രാഫിക്കും ഉപയോക്തൃ സ്റ്റേറ്റും നിർദ്ദിഷ്ട JSON ഫയലിൽ സംരക്ഷിക്കപ്പെടും.
+
+#### tls
+
+TLS കോൺഫിഗറേഷൻ, [TLS](/configuration/shared/tls/#inbound) കാണുക.

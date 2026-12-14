@@ -1,0 +1,246 @@
+---
+title: Tailscale
+---
+
+<Callout type="info" title="sing-box 1.15.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [on_demand](#on_demand)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.14.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [listen_port](#listen_port)
+- ➕ [ssh_server](#ssh_server)
+- ➕ [taildrop_directory](#taildrop_directory)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ➕ [relay_server_port](#relay_server_port)
+- ➕ [relay_server_static_endpoints](#relay_server_static_endpoints)
+- ➕ [system_interface](#system_interface)
+- ➕ [system_interface_name](#system_interface_name)
+- ➕ [system_interface_mtu](#system_interface_mtu)
+- ➕ [advertise_tags](#advertise_tags)
+
+</Callout>
+
+### ರಚನೆ [#structure]
+
+```json
+{
+  "type": "tailscale",
+  "tag": "ts-ep",
+  "state_directory": "",
+  "auth_key": "",
+  "control_url": "",
+  "ephemeral": false,
+  "hostname": "",
+  "accept_routes": false,
+  "exit_node": "",
+  "exit_node_allow_lan_access": false,
+  "advertise_routes": [],
+  "advertise_exit_node": false,
+  "advertise_tags": [],
+  "listen_port": 0,
+  "relay_server_port": 0,
+  "relay_server_static_endpoints": [],
+  "system_interface": false,
+  "system_interface_name": "",
+  "system_interface_mtu": 0,
+  "udp_timeout": "5m",
+  "ssh_server": false, // ಅಥವಾ {}
+  "taildrop_directory": "",
+  "on_demand": false,
+
+  ... // ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು
+}
+```
+
+### ಕ್ಷೇತ್ರಗಳು [#fields]
+
+#### state_directory
+
+Tailscale ಸ್ಥಿತಿಯನ್ನು ಸಂಗ್ರಹಿಸುವ ಡೈರೆಕ್ಟರಿ.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `tailscale` ಬಳಸಲಾಗುತ್ತದೆ.
+
+ಉದಾಹರಣೆ: `$HOME/.tailscale`
+
+#### auth_key
+
+<Callout type="info">
+
+ದೃಢೀಕರಣ ಕೀ ಅಗತ್ಯವಿಲ್ಲ. ಡೀಫಾಲ್ಟ್ ಆಗಿ, sing-box ಲಾಗಿನ್ URL ಅನ್ನು ಲಾಗ್ ಮಾಡುತ್ತದೆ.
+
+</Callout>
+
+ನೋಡ್ ರಚಿಸಲು ದೃಢೀಕರಣ ಕೀ. ನೋಡ್ ಈಗಾಗಲೇ ರಚಿಸಲ್ಪಟ್ಟಿದ್ದರೆ (ಹಿಂದೆ ಸಂಗ್ರಹಿಸಿದ ಸ್ಥಿತಿಯಿಂದ), ಈ ಕ್ಷೇತ್ರವನ್ನು ಬಳಸಲಾಗುವುದಿಲ್ಲ.
+
+#### control_url
+
+ಸಮನ್ವಯ ಸರ್ವರ್ URL.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `https://controlplane.tailscale.com` ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### ephemeral
+
+ಇನ್‌ಸ್ಟನ್ಸ್ Ephemeral ನೋಡ್ (https://tailscale.com/s/ephemeral-nodes) ಆಗಿ ನೋಂದಾಯಿಸಿಕೊಳ್ಳಬೇಕೆಂದು ಸೂಚಿಸುತ್ತದೆ.
+
+#### hostname
+
+ನೋಡ್‌ನ ಹೋಸ್ಟ್‌ನೇಮ್.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ ಸಿಸ್ಟಮ್ ಹೋಸ್ಟ್‌ನೇಮ್ ಬಳಸಲಾಗುತ್ತದೆ.
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ">
+
+iOS, tvOS ಮತ್ತು Android ನಲ್ಲಿ ಡೀಫಾಲ್ಟ್ ಆಗಿ ಸಾಧನದ ಹೆಸರನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.
+
+</Callout>
+
+ಉದಾಹರಣೆ: `localhost`
+
+#### accept_routes
+
+ಇತರ ನೋಡ್‌ಗಳು ಜಾಹೀರಾತು ಮಾಡಿದ ರೂಟ್‌ಗಳನ್ನು ನೋಡ್ ಸ್ವೀಕರಿಸಬೇಕೆಂದು ಸೂಚಿಸುತ್ತದೆ.
+
+#### exit_node
+
+ಬಳಸಬೇಕಾದ ಎಕ್ಸಿಟ್ ನೋಡ್ ಹೆಸರು ಅಥವಾ IP ವಿಳಾಸ.
+
+#### exit_node_allow_lan_access
+
+<Callout type="info">
+
+ಎಕ್ಸಿಟ್ ನೋಡ್ ಅನುಗುಣವಾದ ಜಾಹೀರಾತು ರೂಟ್ ಅನ್ನು ಹೊಂದಿರದಿದ್ದಾಗ, `exit_node_allow_lan_access` ಹೊಂದಿಸಿದ್ದರೂ ಸಹ ಖಾಸಗಿ ಟ್ರಾಫಿಕ್‌ಗಳನ್ನು ಎಕ್ಸಿಟ್ ನೋಡ್‌ಗೆ ರೂಟ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.
+
+</Callout>
+
+ಸ್ಥಳೀಯವಾಗಿ ಪ್ರವೇಶಿಸಬಹುದಾದ ಸಬ್‌ನೆಟ್‌ಗಳನ್ನು ನೇರವಾಗಿ ರೂಟ್ ಮಾಡಬೇಕೇ ಅಥವಾ ಎಕ್ಸಿಟ್ ನೋಡ್ ಮೂಲಕ ರೂಟ್ ಮಾಡಬೇಕೇ ಎಂದು ಸೂಚಿಸುತ್ತದೆ.
+
+#### advertise_routes
+
+ಪ್ರಸ್ತುತ ನೋಡ್ ಮೂಲಕ ತಲುಪಬಹುದಾದಂತೆ Tailscale ನೆಟ್‌ವರ್ಕ್‌ಗೆ ಜಾಹೀರಾತು ಮಾಡಲು CIDR ಪೂರ್ವಪ್ರತ್ಯಯಗಳು.
+
+ಉದಾಹರಣೆ: `["192.168.1.1/24"]`
+
+#### advertise_exit_node
+
+ನೋಡ್ ತನ್ನನ್ನು ತಾನು ಎಕ್ಸಿಟ್ ನೋಡ್ ಆಗಿ ಜಾಹೀರಾತು ಮಾಡಬೇಕೆಂದು ಸೂಚಿಸುತ್ತದೆ.
+
+#### advertise_tags
+
+ACL ಜಾರಿ ಉದ್ದೇಶಗಳಿಗಾಗಿ ಈ ನೋಡ್‌ಗಾಗಿ ಜಾಹೀರಾತು ಮಾಡಲು ಟ್ಯಾಗ್‌ಗಳು.
+
+ಉದಾಹರಣೆ: `["tag:server"]`
+
+#### listen_port
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+WireGuard ಮತ್ತು ಪೀರ್-ಟು-ಪೀರ್ ಟ್ರಾಫಿಕ್‌ಗಾಗಿ ಲಿಸನ್ ಮಾಡಲು UDP ಪೋರ್ಟ್.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ ಪೋರ್ಟ್ ಅನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಆಯ್ಕೆ ಮಾಡಲಾಗುತ್ತದೆ.
+
+#### relay_server_port
+
+ಇತರ Tailscale ನೋಡ್‌ಗಳಿಂದ ಬರುವ ರಿಲೇ ಸಂಪರ್ಕಗಳಿಗಾಗಿ ಲಿಸನ್ ಮಾಡಲು ಪೋರ್ಟ್.
+
+#### relay_server_static_endpoints
+
+ರಿಲೇ ಸರ್ವರ್‌ಗಾಗಿ ಜಾಹೀರಾತು ಮಾಡಲು ಸ್ಥಿರ ಎಂಡ್‌ಪಾಯಿಂಟ್‌ಗಳು.
+
+#### system_interface
+
+Tailscale ಗಾಗಿ ಸಿಸ್ಟಮ್ TUN ಇಂಟರ್‌ಫೇಸ್ ರಚಿಸಿ.
+
+#### system_interface_name
+
+ಕಸ್ಟಮ್ TUN ಇಂಟರ್‌ಫೇಸ್ ಹೆಸರು. ಡೀಫಾಲ್ಟ್ ಆಗಿ, `tailscale` (ಅಥವಾ macOS ನಲ್ಲಿ `utun`) ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### system_interface_mtu
+
+TUN MTU ಅನ್ನು ಓವರ್‌ರೈಡ್ ಮಾಡಿ. ಡೀಫಾಲ್ಟ್ ಆಗಿ, Tailscale ನ ಸ್ವಂತ MTU ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### udp_timeout
+
+UDP NAT ಮುಕ್ತಾಯ ಸಮಯ.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `5m` ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### ssh_server
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+tailnet ಪೋರ್ಟ್ 22 ನಲ್ಲಿ Tailscale SSH ಸರ್ವರ್ ಅನ್ನು ಚಲಾಯಿಸಿ.
+
+ಪ್ರವೇಶವನ್ನು Tailscale ಅಡ್ಮಿನ್ ಕನ್ಸೋಲ್‌ನಲ್ಲಿನ SSH ACL ನಿಂದ ನಿಯಂತ್ರಿಸಲಾಗುತ್ತದೆ, ಇದು ಪ್ರತಿ ಸಂಪರ್ಕವನ್ನು ಸ್ಥಳೀಯ ಬಳಕೆದಾರರಿಗೆ ಮ್ಯಾಪ್ ಮಾಡುತ್ತದೆ. ಆ ಬಳಕೆದಾರರನ್ನು ಹೇಗೆ ರೆಸಾಲ್ವ್ ಮಾಡಲಾಗುತ್ತದೆ ಮತ್ತು ಯಾವ ಬಳಕೆದಾರರನ್ನು ಅನುಮತಿಸಲಾಗುತ್ತದೆ ಎಂಬುದು ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಅನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ:
+
+- **Linux** ಮತ್ತು **macOS**: sing-box ಚಾಲನೆಯಲ್ಲಿರುವ ಬಳಕೆದಾರರಲ್ಲದ ಬೇರೆ ಬಳಕೆದಾರರಿಗೆ ಬದಲಾಯಿಸಲು root ಆಗಿ ಚಲಾಯಿಸುವ ಅಗತ್ಯವಿದೆ.
+- **Windows**: ಕಮಾಂಡ್ ಲೈನ್ ಕ್ಲೈಂಟ್‌ನಲ್ಲಿ, sing-box ಚಾಲನೆಯಲ್ಲಿರುವ ಖಾತೆಯಲ್ಲದ ಬೇರೆ ಸ್ಥಳೀಯ ಖಾತೆಗೆ ಮ್ಯಾಪ್ ಮಾಡಲಾದ ಸೆಶನ್‌ಗಳನ್ನು ನಿರಾಕರಿಸಲಾಗುತ್ತದೆ. ಗ್ರಾಫಿಕಲ್ ಕ್ಲೈಂಟ್‌ನಲ್ಲಿ ಅಂತಹ ಯಾವುದೇ ನಿರ್ಬಂಧವಿಲ್ಲ.
+- **Android**: `root` ಸೂಪರ್‌ಯೂಸರ್ (UID 0) ಮತ್ತು `shell` ADB ಶೆಲ್ ಬಳಕೆದಾರ (UID 2000); ಉಳಿದೆಲ್ಲಾ ಹೆಸರುಗಳನ್ನು ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲಾದ ಅಪ್ಲಿಕೇಶನ್‌ನ ಪ್ಯಾಕೇಜ್ ಹೆಸರಾಗಿ ರೆಸಾಲ್ವ್ ಮಾಡಲಾಗುತ್ತದೆ, ಅದರ ಡೇಟಾ ಡೈರೆಕ್ಟರಿಯನ್ನು ಹೋಮ್ ಡೈರೆಕ್ಟರಿಯಾಗಿ ಹೊಂದಿಸಿ ಆ ಅಪ್ಲಿಕೇಶನ್‌ನ UID ಆಗಿ ಚಲಾಯಿಸಲಾಗುತ್ತದೆ. `termux` ಎಂಬುದು `com.termux` ಗಾಗಿ ಶಾರ್ಟ್‌ಕಟ್ ಆಗಿದೆ ಮತ್ತು `sing-box` ಅಪ್ಲಿಕೇಶನ್‌ನ ಸ್ವಂತ ಪ್ಯಾಕೇಜ್ ಹೆಸರಿಗಾಗಿ; Termux ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿದಾಗ, `root` ಮತ್ತು `termux` ಬಳಕೆದಾರರು Termux ಪರಿಸರವನ್ನು ಲೋಡ್ ಮಾಡುತ್ತಾರೆ. sing-box ಅಪ್ಲಿಕೇಶನ್ ಆಗಿಯೇ ಚಲಾಯಿಸಲು root ಅಗತ್ಯವಿಲ್ಲ, ಆದರೆ ಬೇರೆ ಯಾವುದೇ ಬಳಕೆದಾರರಿಗೆ ಅನುಮತಿಸಲಾದ root ಪ್ರವೇಶದ ಅಗತ್ಯವಿದೆ.
+- **macOS**: SSH ಸರ್ವರ್ ಸ್ಟ್ಯಾಂಡ್‌ಅಲೋನ್ ಆವೃತ್ತಿಯಲ್ಲಿ ಮಾತ್ರ ಲಭ್ಯವಿದೆ ಮತ್ತು Helper Service ಅಗತ್ಯವಿದೆ; App Store ಆವೃತ್ತಿ ಬೆಂಬಲಿತವಾಗಿಲ್ಲ.
+- **iOS**: SSH ಸರ್ವರ್ ಜೈಲ್‌ಬ್ರೇಕ್ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ಮಾತ್ರ ಲಭ್ಯವಿದೆ; App Store ಮತ್ತು TestFlight ಆವೃತ್ತಿಗಳು ಬೆಂಬಲಿತವಾಗಿಲ್ಲ.
+- **tvOS**: ಇನ್ನೂ ಬೆಂಬಲಿತವಾಗಿಲ್ಲ.
+
+ಆಬ್ಜೆಕ್ಟ್ ಫಾರ್ಮ್ಯಾಟ್:
+
+```json
+{
+  "enabled": true,
+  "disable_pty": false,
+  "disable_sftp": false,
+  "disable_forwarding": false
+}
+```
+
+`ssh_server` ಮೌಲ್ಯವನ್ನು `true` ಗೆ ಹೊಂದಿಸುವುದು `{ "enabled": true }` ಗೆ ಸಮಾನವಾಗಿದೆ.
+
+#### ssh_server.enabled
+
+SSH ಸರ್ವರ್ ಸಕ್ರಿಯಗೊಳಿಸಿ.
+
+#### ssh_server.disable_pty
+
+PTY ಹಂಚಿಕೆ ವಿನಂತಿಗಳನ್ನು ನಿರಾಕರಿಸಿ.
+
+#### ssh_server.disable_sftp
+
+SFTP ಸಬ್‌ಸಿಸ್ಟಮ್ ನಿರಾಕರಿಸಿ.
+
+#### ssh_server.disable_forwarding
+
+SSH ಏಜೆಂಟ್ ಫಾರ್ವರ್ಡಿಂಗ್ ಸೇರಿದಂತೆ ಸ್ಥಳೀಯ ಮತ್ತು ರಿಮೋಟ್ TCP ಹಾಗೂ Unix-ಸಾಕೆಟ್ ಫಾರ್ವರ್ಡಿಂಗ್ ನಿರಾಕರಿಸಿ.
+
+#### taildrop_directory
+
+<Callout type="info" title="sing-box 1.14.0 ರಿಂದ" />
+
+tailnet ಪೀರ್‌ಗಳಿಂದ ಸ್ವೀಕರಿಸಿದ ಫೈಲ್‌ಗಳನ್ನು ಸಂಗ್ರಹಿಸುವ ಡೈರೆಕ್ಟರಿ.
+
+[state_directory](#state_directory) ನಂತೆಯೇ ಸಾಪೇಕ್ಷ ಮಾರ್ಗಗಳನ್ನು ವರ್ಕಿಂಗ್ ಡೈರೆಕ್ಟರಿಗೆ ಅನುಗುಣವಾಗಿ ರೆಸಾಲ್ವ್ ಮಾಡಲಾಗುತ್ತದೆ.
+
+ಡೀಫಾಲ್ಟ್ ಆಗಿ `Taildrop` ಬಳಸಲಾಗುತ್ತದೆ.
+
+#### on_demand
+
+<Callout type="info" title="sing-box 1.15.0 ರಿಂದ" />
+
+ಅಗತ್ಯವಿದ್ದಾಗ ಎಂಡ್‌ಪಾಯಿಂಟ್ ಅನ್ನು ಸಂಪರ್ಕ ಕಡಿತಗೊಳಿಸಲು ಅನುಮತಿಸಿ.
+
+### ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು [#dial-fields]
+
+<Callout type="info">
+
+Tailscale ಎಂಡ್‌ಪಾಯಿಂಟ್‌ಗಳಲ್ಲಿನ ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು ಅದು ನಿಯಂತ್ರಣ ಪ್ಲೇನ್‌ಗೆ ಹೇಗೆ ಸಂಪರ್ಕಿಸುತ್ತದೆ ಎಂಬುದನ್ನು ಮಾತ್ರ ನಿಯಂತ್ರಿಸುತ್ತವೆ ಮತ್ತು ನಿಜವಾದ ಸಂಪರ್ಕಗಳೊಂದಿಗೆ ಯಾವುದೇ ಸಂಬಂಧವನ್ನು ಹೊಂದಿಲ್ಲ.
+
+</Callout>
+
+ವಿವರಗಳಿಗಾಗಿ [ಡಯಲ್ ಕ್ಷೇತ್ರಗಳು](/configuration/shared/dial/) ನೋಡಿ.
+
+### ಸಂವಾದಾತ್ಮಕ ದೃಢೀಕರಣ [#interactive-authentication]
+
+ಎಂಡ್‌ಪಾಯಿಂಟ್ ಅನ್ನು ದೃಢೀಕರಿಸಲು ಮತ್ತು ನಿರ್ವಹಿಸಲು sing-box ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಅಥವಾ ಯಾವುದೇ sing-box ಗ್ರಾಫಿಕಲ್ ಕ್ಲೈಂಟ್‌ನಲ್ಲಿ `ಪರಿಕರಗಳು` > `ಎಂಡ್‌ಪಾಯಿಂಟ್‌ಗಳು` ಬಳಸಿ.

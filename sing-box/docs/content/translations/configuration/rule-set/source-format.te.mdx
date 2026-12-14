@@ -1,0 +1,60 @@
+---
+title: సోర్స్ ఫార్మాట్
+---
+
+<Callout type="info" title="sing-box 1.14.0 లో మార్పులు">
+
+➕ వెర్షన్ `5`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.13.0 లో మార్పులు">
+
+➕ వెర్షన్ `4`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0 లో మార్పులు">
+
+➕ వెర్షన్ `3`
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.10.0 లో మార్పులు">
+
+➕ వెర్షన్ `2`
+
+</Callout>
+
+### నిర్మాణం [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### కంపైల్ [#compile]
+
+సోర్స్‌ను బైనరీ రూల్ సెట్‌గా కంపైల్ చేయడానికి `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json` ఉపయోగించండి.
+
+### ఫీల్డ్‌లు [#fields]
+
+#### version
+
+**అవసరం**
+
+రూల్ సెట్ వెర్షన్.
+
+* 1: sing-box 1.8.0: ప్రారంభ రూల్ సెట్ వెర్షన్.
+* 2: sing-box 1.10.0: బైనరీ రూల్ సెట్‌లలో `domain_suffix` నియమాల మెమరీ వినియోగం ఆప్టిమైజ్ చేయబడింది.
+* 3: sing-box 1.11.0: `network_type`, `network_is_expensive` మరియు `network_is_constrained` నియమ అంశాలు జోడించబడ్డాయి.
+* 4: sing-box 1.13.0: `network_interface_address` మరియు `default_interface_address` నియమ అంశాలు జోడించబడ్డాయి.
+* 5: sing-box 1.14.0: `package_name_regex` నియమ అంశం జోడించబడింది.
+
+#### rules
+
+**అవసరం**
+
+[హెడ్‌లెస్ నియమాల](/configuration/rule-set/headless-rule/) జాబితా.

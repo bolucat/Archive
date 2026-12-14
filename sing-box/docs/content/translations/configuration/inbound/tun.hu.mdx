@@ -1,0 +1,751 @@
+---
+title: Tun
+---
+
+<Callout type="info" title="Változások a sing-box 1.15.0 verziójában">
+
+- ➕ [multi_queue](#multi_queue)
+- ⏳ [stack](#stack)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.14.0 verziójában">
+
+- ➕ [include_mac_address](#include_mac_address)
+- ➕ [exclude_mac_address](#exclude_mac_address)
+- ➕ [dns_mode](#dns_mode)
+- ➕ [dns_address](#dns_address)
+- ➕ [netns](#netns)
+- ➕ [udp_mapping](/configuration/shared/udp-nat/#udp_mapping)
+- ➕ [udp_filtering](/configuration/shared/udp-nat/#udp_filtering)
+- ➕ [udp_nat_max](/configuration/shared/udp-nat/#udp_nat_max)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.13.3 verziójában">
+
+- ⚠️ [strict_route](#strict_route)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.13.0 verziójában">
+
+- ➕ [auto_redirect_reset_mark](#auto_redirect_reset_mark)
+- ➕ [auto_redirect_nfqueue](#auto_redirect_nfqueue)
+- ➕ [exclude_mptcp](#exclude_mptcp)
+- ➕ [auto_redirect_iproute2_fallback_rule_index](#auto_redirect_iproute2_fallback_rule_index)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.12.0 verziójában">
+
+- ➕ [loopback_address](#loopback_address)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.11.0 verziójában">
+
+- 🗑️ [gso](#gso)
+- ⚠️ [route_address_set](#route_address_set)
+- ⚠️ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.10.0 verziójában">
+
+- ➕ [address](#address)
+- ⏳ [inet4_address](#inet4_address)
+- ⏳ [inet6_address](#inet6_address)
+- ➕ [route_address](#route_address)
+- ⏳ [inet4_route_address](#inet4_route_address)
+- ⏳ [inet6_route_address](#inet6_route_address)
+- ➕ [route_exclude_address](#route_exclude_address)
+- ⏳ [inet4_route_exclude_address](#inet4_route_exclude_address)
+- ⏳ [inet6_route_exclude_address](#inet6_route_exclude_address)
+- ➕ [iproute2_table_index](#iproute2_table_index)
+- ➕ [iproute2_rule_index](#iproute2_rule_index)
+- ➕ [auto_redirect](#auto_redirect)
+- ➕ [auto_redirect_input_mark](#auto_redirect_input_mark)
+- ➕ [auto_redirect_output_mark](#auto_redirect_output_mark)
+- ➕ [route_address_set](#route_address_set)
+- ➕ [route_exclude_address_set](#route_exclude_address_set)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.9.0 verziójában">
+
+- ➕ [platform.http_proxy.bypass_domain](#platformhttp_proxybypass_domain)
+- ➕ [platform.http_proxy.match_domain](#platformhttp_proxymatch_domain)
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.8.0 verziójában">
+
+- ➕ [gso](#gso)
+- ⚠️ [stack](#stack)
+
+</Callout>
+
+<Callout type="info">
+
+Csak Linux, Windows és macOS rendszeren támogatott.
+
+</Callout>
+
+### Szerkezet [#structure]
+
+```json
+{
+  "type": "tun",
+  "tag": "tun-in",
+  "interface_name": "tun0",
+  "netns": "",
+  "address": [
+    "172.18.0.1/30",
+    "fdfe:dcba:9876::1/126"
+  ],
+  "mtu": 9000,
+  "dns_mode": "hijack",
+  "dns_address": [
+    "172.18.0.2",
+    "fdfe:dcba:9876::2"
+  ],
+  "auto_route": true,
+  "iproute2_table_index": 2022,
+  "iproute2_rule_index": 9000,
+  "auto_redirect": true,
+  "auto_redirect_input_mark": "0x2023",
+  "auto_redirect_output_mark": "0x2024",
+  "auto_redirect_reset_mark": "0x2025",
+  "auto_redirect_nfqueue": 100,
+  "auto_redirect_iproute2_fallback_rule_index": 32768,
+  "exclude_mptcp": false,
+  "loopback_address": [
+    "10.7.0.1"
+  ],
+  "strict_route": true,
+  "route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1",
+    "::/1",
+    "8000::/1"
+  ],
+  "route_exclude_address": [
+    "192.168.0.0/16",
+    "fc00::/7"
+  ],
+  "route_address_set": [
+    "geoip-cloudflare"
+  ],
+  "route_exclude_address_set": [
+    "geoip-cn"
+  ],
+  "endpoint_independent_nat": false,
+
+  ... // UDP NAT-mezők
+
+  "multi_queue": false,
+  "include_interface": [
+    "lan0"
+  ],
+  "exclude_interface": [
+    "lan1"
+  ],
+  "include_uid": [
+    0
+  ],
+  "include_uid_range": [
+    "1000:99999"
+  ],
+  "exclude_uid": [
+    1000
+  ],
+  "exclude_uid_range": [
+    "1000:99999"
+  ],
+  "include_android_user": [
+    0,
+    10
+  ],
+  "include_package": [
+    "com.android.chrome"
+  ],
+  "exclude_package": [
+    "com.android.captiveportallogin"
+  ],
+  "include_mac_address": [
+    "00:11:22:33:44:55"
+  ],
+  "exclude_mac_address": [
+    "66:77:88:99:aa:bb"
+  ],
+  "platform": {
+    "http_proxy": {
+      "enabled": false,
+      "server": "127.0.0.1",
+      "server_port": 8080,
+      "bypass_domain": [],
+      "match_domain": []
+    }
+  },
+  // Elavult
+  "stack": "system",
+  "gso": false,
+  "inet4_address": [
+    "172.19.0.1/30"
+  ],
+  "inet6_address": [
+    "fdfe:dcba:9876::1/126"
+  ],
+  "inet4_route_address": [
+    "0.0.0.0/1",
+    "128.0.0.0/1"
+  ],
+  "inet6_route_address": [
+    "::/1",
+    "8000::/1"
+  ],
+  "inet4_route_exclude_address": [
+    "192.168.0.0/16"
+  ],
+  "inet6_route_exclude_address": [
+    "fc00::/7"
+  ]
+}
+```
+
+<Callout type="info">
+
+A JSON-tömb [] jelölése elhagyható, ha a tartalom csak egyetlen elemből áll.
+
+</Callout>
+
+<Callout type="warn">
+
+Ha a tun nem privilegizált módban fut, a címek és az MTU nem kerülnek automatikusan konfigurálásra; győződjön meg arról, hogy a beállítások pontosak.
+
+</Callout>
+
+### Mezők [#fields]
+
+#### interface_name
+
+Virtuális eszköz neve; üres érték esetén automatikusan kiválasztásra kerül.
+
+#### netns
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+<Callout type="info">
+
+Csak Linux rendszeren támogatott.
+
+</Callout>
+
+A tun interfész létrehozása a megadott hálózati névtérben: név, elérési út vagy egy [hálózati névtér](/configuration/network-namespace/) címkéje.
+
+Beállítása esetén az `auto_route` és az `auto_redirect` a névtéren belül működik, és nem szükséges root jogosultság, ha a névtér az aktuális felhasználó tulajdona.
+
+Ütközik a `platform` mezővel.
+
+#### address
+
+IPv4 és IPv6 előtag a tun interfészhez.
+
+#### inet4_address
+
+<Callout type="error" title="Elavulttá vált a sing-box 1.10.0 verziójában">
+
+Az `inet4_address` beolvadt az `address` mezőbe, és a sing-box 1.12.0 verziójában eltávolításra kerül.
+
+</Callout>
+
+IPv4 előtag a tun interfészhez.
+
+#### inet6_address
+
+<Callout type="error" title="Elavulttá vált a sing-box 1.10.0 verziójában">
+
+Az `inet6_address` beolvadt az `address` mezőbe, és a sing-box 1.12.0 verziójában eltávolításra kerül.
+
+</Callout>
+
+IPv6 előtag a tun interfészhez.
+
+#### mtu
+
+A maximális átviteli egység (MTU).
+
+#### dns_mode
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+Hogyan kezeli a TUN interfész a DNS-t.
+
+| Mód        | Leírás                                                                                                                                                              |
+|------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `disabled` | Nem konfigurál natív DNS-t, és nem téríti el a DNS-forgalmat.                                                                                                       |
+| `native`   | Beállítja a platform natív interfész-DNS-ét, ahol lehetséges: interfészenkénti DNS Windows és Apple-platformokon, valamint `systemd-resolved` interfész-DNS Linuxon. |
+| `hijack`   | Ugyanaz, mint a `native`, kiegészítve az alább ismertetett 53-as port eltérítésével.                                                                                |
+
+Ha az [`auto_route`](#auto_route) engedélyezve van, alapértelmezés szerint `hijack`, különben alapértelmezés szerint `disabled`.
+
+A `hijack` a következőket adja hozzá a `native` módhoz:
+
+*Linuxon*: A gazdagép által a saját interfészeinek címeire (például `127.0.0.53` vagy a gazdagép LAN-oldali IP-címe) küldött DNS nem kerül eltérítésre.
+
+- `auto_redirect` nélkül a közvetlenül csatlakozó alhálózatok felé irányuló 53-as portú forgalom is a TUN-on keresztül halad. A más eszközök által a gazdagép interfészeinek címeire küldött DNS (például az átjáró LAN-oldali IP-címét DNS-kiszolgálóként használó LAN-kliensek esetében) nem kerül eltérítésre.
+- `auto_redirect` használatával az 53-as portú forgalom a [`dns_address`](#dns_address) címre irányítódik át, beleértve a más eszközök által a gazdagép interfészeinek címeire küldött DNS-t is.
+
+*Windowson [`strict_route`](#strict_route) beállítással*: a TUN-on kívüli interfészeken áthaladó 53-as portú forgalom blokkolásra kerül.
+
+#### dns_address
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+A [`dns_mode`](#dns_mode) által használt DNS-kiszolgálócímek listája.
+
+Ha nincs megadva, az [`address`](#address) mező első IPv4 és IPv6 bejegyzése utáni következő cím kerül felhasználásra, és az oda irányuló kapcsolatok [`hijack-dns`](/configuration/route/rule_action/#hijack-dns) útválasztási szabályműveletként kezelődnek.
+
+Ha meg van adva, konfiguráljon egy [`hijack-dns`](/configuration/route/rule_action/#hijack-dns) útválasztási szabályt az ezekre a címekre érkező DNS-forgalom kezeléséhez.
+
+#### gso
+
+<Callout type="error" title="Elavulttá vált a sing-box 1.11.0 verziójában">
+
+A GSO-nak nincs előnye transzparens proxy környezetben, elavult, már nem működik, és a sing-box 1.12.0 verziójában eltávolításra kerül.
+
+</Callout>
+
+<Callout type="info">
+
+Csak Linux rendszeren támogatott, engedélyezett `auto_route` mellett.
+
+</Callout>
+
+Általános szegmentálás-tehermentesítés (Generic Segmentation Offload) engedélyezése.
+
+#### auto_route
+
+Az alapértelmezett útvonal beállítása a Tun interfészre.
+
+<Callout type="info">
+
+A forgalmi hurok elkerüléséhez állítsa be a `route.auto_detect_interface`, a `route.default_interface` vagy az `outbound.bind_interface` mezőt.
+
+</Callout>
+
+<Callout type="info" title="Használat Android VPN-nel">
+
+Alapértelmezés szerint a VPN elsőbbséget élvez a tun interfésszel szemben. Ahhoz, hogy a tun a VPN-en keresztül haladjon, engedélyezze a `route.override_android_vpn` beállítást.
+
+</Callout>
+
+<Callout type="info" title="Engedélyezze az auto_redirect beállítást is">
+
+Linuxon az `auto_redirect` mindig ajánlott: jobb útválasztást, magasabb teljesítményt (jobbat, mint a tproxy) biztosít, és elkerüli a TUN és a Docker híd-hálózatok közötti ütközéseket.
+
+</Callout>
+
+#### iproute2_table_index
+
+Az `auto_route` által generált Linux iproute2 táblaindex.
+
+Alapértelmezés szerint `2022`.
+
+#### iproute2_rule_index
+
+Az `auto_route` által generált Linux iproute2 szabály kezdőindexe.
+
+Alapértelmezés szerint `9000`.
+
+#### auto_redirect
+
+<Callout type="info">
+
+Csak Linux rendszeren támogatott, engedélyezett `auto_route` mellett.
+
+</Callout>
+
+A TUN útválasztás és teljesítmény javítása nftables segítségével.
+
+Linuxon az `auto_redirect` mindig ajánlott: jobb útválasztást, magasabb teljesítményt (jobbat, mint a tproxy) biztosít, és elkerüli a TUN és a Docker híd-hálózatok közötti ütközéseket.
+
+Az előillesztés (pre-matching) nfqueue támogatást igényel a kernelben (`nfnetlink_queue`).
+
+Az `auto_redirect` teljes mértékben támogatott Androidon a grafikus kliens root szolgáltatásán vagy root shellen keresztül, beleértve a továbbított forgalmat (hotspot, jelerősítő) is.
+
+Az `auto_redirect` automatikusan kompatibilitási szabályokat is beszúr az OpenWrt fw4 táblájába, így routereken minden további konfiguráció nélkül működik.
+
+Ütközik a `route.default_mark` és a `[dialOptions].routing_mark` mezőkkel.
+
+#### auto_redirect_input_mark
+
+Az `auto_redirect` által használt bejövő kapcsolatjelölés (mark).
+
+Alapértelmezés szerint `0x2023` (Androidon `0x400000`).
+
+#### auto_redirect_output_mark
+
+Az `auto_redirect` által használt kimenő kapcsolatjelölés (mark).
+
+Alapértelmezés szerint `0x2024` (Androidon `0x200000`).
+
+#### auto_redirect_reset_mark
+
+Az `auto_redirect` előillesztése által használt kapcsolat-visszaállítási jelölés (reset mark).
+
+Alapértelmezés szerint `0x2025` (Androidon `0x600000`).
+
+#### auto_redirect_nfqueue
+
+Az `auto_redirect` előillesztése által használt NFQueue-szám.
+
+Alapértelmezés szerint `100`.
+
+#### auto_redirect_iproute2_fallback_rule_index
+
+Az `auto_redirect` által generált Linux iproute2 tartalék szabályindex.
+
+Ezt a szabályt a rendszer alapértelmezett szabályai (32766: main, 32767: default) után ellenőrzi a rendszer, és csak akkor irányítja a forgalmat a sing-box táblába, ha a rendszertáblákban nem található útvonal.
+
+Alapértelmezés szerint `32768`.
+
+#### exclude_mptcp
+
+<Callout type="info">
+
+Csak Linux rendszeren támogatott nftables használatával, valamint engedélyezett `auto_route` és `auto_redirect` mellett.
+
+</Callout>
+
+Az MPTCP protokollkorlátok miatt nem proxizható transzparensen.
+
+Ilyen forgalmat általában Apple-rendszerek hoznak létre.
+
+Ha engedélyezve van, az MPTCP-kapcsolatok megkerülik a sing-boxot és közvetlenül csatlakoznak; egyébként a hibák elkerülése érdekében alapértelmezés szerint elutasításra kerülnek.
+
+#### loopback_address
+
+A visszacsatolási (loopback) címek a megadott címre irányuló TCP-kapcsolatokat a forráscímhez csatlakoztatják.
+
+Az opció `10.7.0.1` értékre állítása ugyanazt a viselkedést éri el, mint a SideStore/StosVPN.
+
+Ha az `auto_redirect` engedélyezve van, ugyanez a viselkedés átjáróként a LAN-eszközök számára is elérhető (nem csak helyileg).
+
+#### strict_route
+
+Szigorú útválasztási szabályok kikényszerítése, ha az `auto_route` engedélyezve van:
+
+*Linuxon*:
+
+* A nem támogatott hálózatok elérhetetlenné tétele
+* Történeti okokból, ha sem a `strict_route`, sem az `auto_redirect` nincs engedélyezve, az ICMP-forgalom nem halad át a TUN interfészen.
+* Ha az `auto_redirect` engedélyezve van, a `strict_route` a `SO_BINDTODEVICE` forgalomra is hatással van:
+    * Engedélyezve: a `SO_BINDTODEVICE` forgalom a sing-boxon keresztül irányítódik át.
+    * Letiltva: a `SO_BINDTODEVICE` forgalom megkerüli a sing-boxot.
+
+*Windowson*:
+
+* A nem támogatott hálózatok elérhetetlenné tétele
+* a Windows [szokásos többhálózatos DNS-feloldási viselkedése](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd197552%28v%3Dws.10%29) által okozott DNS-szivárgás megelőzése
+
+Bizonyos helyzetekben megakadályozhatja egyes Windows-alkalmazások (például a VirtualBox) megfelelő működését.
+
+#### route_address
+
+Egyéni útvonalak használata az alapértelmezett helyett, ha az `auto_route` engedélyezve van.
+
+#### inet4_route_address
+
+<Callout type="error" title="Elavulttá vált a sing-box 1.10.0 verziójában">
+
+Az `inet4_route_address` elavult, és a sing-box 1.12.0 verziójában eltávolításra kerül; használja helyette a [route_address](#route_address) mezőt.
+
+</Callout>
+
+Egyéni útvonalak használata az alapértelmezett helyett, ha az `auto_route` engedélyezve van.
+
+#### inet6_route_address
+
+<Callout type="error" title="Elavulttá vált a sing-box 1.10.0 verziójában">
+
+Az `inet6_route_address` elavult, és a sing-box 1.12.0 verziójában eltávolításra kerül; használja helyette a [route_address](#route_address) mezőt.
+
+</Callout>
+
+Egyéni útvonalak használata az alapértelmezett helyett, ha az `auto_route` engedélyezve van.
+
+#### route_exclude_address
+
+Egyéni útvonalak kizárása, ha az `auto_route` engedélyezve van.
+
+#### inet4_route_exclude_address
+
+<Callout type="error" title="Elavulttá vált a sing-box 1.10.0 verziójában">
+
+Az `inet4_route_exclude_address` elavult, és a sing-box 1.12.0 verziójában eltávolításra kerül; használja helyette a [route_exclude_address](#route_exclude_address) mezőt.
+
+</Callout>
+
+Egyéni útvonalak kizárása, ha az `auto_route` engedélyezve van.
+
+#### inet6_route_exclude_address
+
+<Callout type="error" title="Elavulttá vált a sing-box 1.10.0 verziójában">
+
+Az `inet6_route_exclude_address` elavult, és a sing-box 1.12.0 verziójában eltávolításra kerül; használja helyette a [route_exclude_address](#route_exclude_address) mezőt.
+
+</Callout>
+
+Egyéni útvonalak kizárása, ha az `auto_route` engedélyezve van.
+
+#### route_address_set
+
+<Tabs items={["Engedélyezett auto_redirect mellett", "Letiltott auto_redirect mellett"]}>
+<Tab value="Engedélyezett auto_redirect mellett">
+
+<Callout type="info">
+
+Csak Linux rendszeren támogatott, engedélyezett `auto_route` és `auto_redirect` mellett.
+
+</Callout>
+
+A megadott szabálykészletekben szereplő cél IP CIDR-szabályok illesztése az előillesztés (pre-matching) során.
+A nem illeszkedő forgalom megkerüli a sing-box útvonalait.
+
+Ütközik a `route.default_mark` és a `[dialOptions].routing_mark` mezőkkel.
+
+</Tab>
+<Tab value="Letiltott auto_redirect mellett">
+
+A megadott szabálykészletekben szereplő cél IP CIDR-szabályok hozzáadása az útvonalakhoz, ami egyenértékű a `route_address` mezőhöz való hozzáadással.
+A nem illeszkedő forgalom megkerüli a sing-box útvonalait.
+
+Megjegyzés: **nem működik az Android és Apple grafikus kliensekben**,
+mivel azok nem képesek nagy számú útvonal kezelésére,
+de minden parancssori kliensben, valamint a Linux és Windows grafikus kliensekben megfelelően működik.
+
+</Tab>
+</Tabs>
+
+#### route_exclude_address_set
+
+<Tabs items={["Engedélyezett auto_redirect mellett", "Letiltott auto_redirect mellett"]}>
+<Tab value="Engedélyezett auto_redirect mellett">
+
+<Callout type="info">
+
+Csak Linux rendszeren támogatott, engedélyezett `auto_route` és `auto_redirect` mellett.
+
+</Callout>
+
+A megadott szabálykészletekben szereplő cél IP CIDR-szabályok illesztése az előillesztés (pre-matching) során.
+Az illeszkedő forgalom megkerüli a sing-box útvonalait.
+
+</Tab>
+<Tab value="Letiltott auto_redirect mellett">
+
+A megadott szabálykészletekben szereplő cél IP CIDR-szabályok hozzáadása az útvonalakhoz, ami egyenértékű a `route_exclude_address` mezőhöz való hozzáadással.
+Az illeszkedő forgalom megkerüli a sing-box útvonalait.
+
+Megjegyzés: **nem működik az Android és Apple grafikus kliensekben**,
+mivel azok nem képesek nagy számú útvonal kezelésére,
+de minden parancssori kliensben, valamint a Linux és Windows grafikus kliensekben megfelelően működik.
+
+</Tab>
+</Tabs>
+
+#### endpoint_independent_nat
+
+Ez a beállítás nincs hatással a működésre, és eltávolítható a konfigurációból.
+
+A sing-box 1.14.0 verziója óta használja az [UDP NAT-mezőket](/configuration/shared/udp-nat/) a leképezési és szűrési viselkedés testreszabásához.
+
+#### stack
+
+<Callout type="error" title="Elavulttá vált a sing-box 1.15.0 verziójában">
+
+A `stack` elavult, és a sing-box 1.17.0 verziójában eltávolításra kerül.
+Távolítsa el a `stack` beállítást a sing-tun saját TCP/IP vermének használatához.
+Lásd: [Migráció](/migration/#migrate-tun-stack).
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.15.0 verziójában">
+
+Az 1.15.0 verziótól a sing-tun saját TCP/IP vermet használ, amely jelentős előrelépést nyújt az összes korábbi megvalósításhoz képest csúcsteljesítmény, energiahatékonyság és memóriahasználat terén.
+
+⚠️ A `with_gvisor` [fordítási címke](/installation/build-from-source/#build-tags) alapértelmezés szerint már nincs beépítve;
+a `gvisor` vagy `mixed` konfigurálása nélküle elavulási figyelmeztetést vált ki, és a sing-tun saját TCP/IP vermére esik vissza.
+
+</Callout>
+
+<Callout type="info" title="Változások a sing-box 1.8.0 verziójában">
+
+🗑️ A régi LWIP verem elavulttá vált és eltávolításra került.
+
+</Callout>
+
+TCP/IP verem.
+
+| Verem    | Leírás                                                                                                   |
+|----------|----------------------------------------------------------------------------------------------------------|
+| `system` | L3–L4 átalakítás végrehajtása a rendszer hálózati vermével                                               |
+| `gvisor` | L3–L4 átalakítás végrehajtása a [gVisor](https://github.com/google/gvisor) virtuális hálózati vermével   |
+| `mixed`  | Vegyes `system` TCP verem és `gvisor` UDP verem                                                          |
+
+#### multi_queue
+
+<Callout type="info">
+
+Csak Linux rendszeren támogatott, és a sing-tun saját TCP/IP vermét igényli.
+
+</Callout>
+
+Az `IFF_MULTI_QUEUE` alapú több-soros (multi-queue) támogatás engedélyezése, amely lehetővé teszi az átviteli sebesség skálázását a CPU-magok számával.
+
+#### include_interface
+
+<Callout type="info">
+
+Az interfészszabályok csak Linux rendszeren támogatottak, és igénylik az auto_route beállítást.
+
+</Callout>
+
+Az útvonalban részt vevő interfészek korlátozása. Alapértelmezés szerint nincs korlátozva.
+
+Ütközik az `exclude_interface` mezővel.
+
+#### exclude_interface
+
+<Callout type="warn">
+
+Engedélyezett `strict_route` mellett a kizárt interfészekre visszatérő forgalom nem kerül automatikusan kizárásra, ezért adja hozzá azokat is (például: `br-lan` és `pppoe-wan`).
+
+</Callout>
+
+Interfészek kizárása az útvonalból.
+
+Ütközik az `include_interface` mezővel.
+
+#### include_uid
+
+<Callout type="info">
+
+A UID-szabályok csak Linux rendszeren támogatottak, és igénylik az auto_route beállítást.
+
+</Callout>
+
+Az útvonalban részt vevő felhasználók korlátozása. Alapértelmezés szerint nincs korlátozva.
+
+#### include_uid_range
+
+Az útvonalban részt vevő felhasználók korlátozása tartomány alapján.
+
+#### exclude_uid
+
+Felhasználók kizárása az útvonalból.
+
+#### exclude_uid_range
+
+Felhasználók kizárása az útvonalból tartomány alapján.
+
+#### include_android_user
+
+<Callout type="info">
+
+Az Android felhasználói és csomagszabályok csak Android rendszeren támogatottak, és igénylik az auto_route beállítást.
+
+</Callout>
+
+Az útvonalban részt vevő Android-felhasználók korlátozása.
+
+| Gyakori felhasználó | Azonosító |
+|---------------------|-----------|
+| Fő                  | 0         |
+| Munkaprofil         | 10        |
+
+#### include_package
+
+Az útvonalban részt vevő Android-csomagok korlátozása.
+
+#### exclude_package
+
+Android-csomagok kizárása az útvonalból.
+
+#### include_mac_address
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+<Callout type="info">
+
+Csak Linux rendszeren támogatott, engedélyezett `auto_route` és `auto_redirect` mellett.
+
+</Callout>
+
+Az útvonalban részt vevő MAC-címek korlátozása. Alapértelmezés szerint nincs korlátozva.
+
+Ütközik az `exclude_mac_address` mezővel.
+
+#### exclude_mac_address
+
+<Callout type="info" title="A sing-box 1.14.0 verziója óta" />
+
+<Callout type="info">
+
+Csak Linux rendszeren támogatott, engedélyezett `auto_route` és `auto_redirect` mellett.
+
+</Callout>
+
+MAC-címek kizárása az útvonalból.
+
+Ütközik az `include_mac_address` mezővel.
+
+#### platform
+
+Platformspecifikus beállítások, amelyeket a kliensalkalmazások biztosítanak.
+
+#### platform.http_proxy
+
+Rendszerszintű HTTP-proxy beállításai.
+
+#### platform.http_proxy.enabled
+
+Rendszerszintű HTTP-proxy engedélyezése.
+
+#### platform.http_proxy.server
+
+**Kötelező**
+
+HTTP-proxyszerver címe.
+
+#### platform.http_proxy.server_port
+
+**Kötelező**
+
+HTTP-proxyszerver portja.
+
+#### platform.http_proxy.bypass_domain
+
+<Callout type="info">
+
+Apple-platformokon a `bypass_domain` elemek állomásnév-**utótagokra** illeszkednek.
+
+</Callout>
+
+A HTTP-proxyt megkerülő állomásnevek.
+
+#### platform.http_proxy.match_domain
+
+<Callout type="info">
+
+Csak az Apple-platformok grafikus klienseiben támogatott.
+
+</Callout>
+
+A HTTP-proxyt használó állomásnevek.
+
+### UDP NAT-mezők [#udp-nat-fields]
+
+Részletekért lásd: [UDP NAT-mezők](/configuration/shared/udp-nat/).

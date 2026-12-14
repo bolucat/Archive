@@ -1,0 +1,101 @@
+---
+title: HTTP
+---
+
+`http` آؤٹ باؤنڈ ایک HTTP CONNECT پراکسی کلائنٹ ہے۔
+
+### ساخت [#structure]
+
+```json
+{
+  "type": "http",
+  "tag": "http-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "username": "sekai",
+  "password": "admin",
+  "path": "",
+  "headers": {},
+  "version": 0,
+  "disable_version_fallback": false,
+  "tls": {},
+
+  ... // HTTP2 فیلڈز / QUIC فیلڈز
+  ... // ڈائل فیلڈز
+}
+```
+
+### فیلڈز [#fields]
+
+#### server
+
+**لازمی**
+
+سرور کا پتہ۔
+
+#### server_port
+
+**لازمی**
+
+سرور کا پورٹ۔
+
+#### username
+
+بنیادی توثیق کا صارف نام۔
+
+#### password
+
+بنیادی توثیق کا پاس ورڈ۔
+
+#### path
+
+HTTP درخواست کا پاتھ۔
+
+#### headers
+
+HTTP درخواست کے اضافی ہیڈرز۔
+
+#### version
+
+<Callout type="info" title="sing-box 1.15.0 سے" />
+
+HTTP ورژن۔
+
+دستیاب اقدار: `1`، `2`، `3`۔
+
+ڈیفالٹ طور پر `2` استعمال ہوتا ہے، یا اگر `path` یا `Host` ہیڈر سیٹ ہو تو `1`۔
+
+`path` اور `Host` ہیڈر صرف `1` کے لیے دستیاب ہیں۔
+
+جب `3` ہو تو [HTTP2 فیلڈز](#http2-fields) کی جگہ [QUIC فیلڈز](#quic-fields) لے لیتے ہیں۔
+
+#### disable_version_fallback
+
+<Callout type="info" title="sing-box 1.15.0 سے" />
+
+نچلے HTTP ورژن پر خودکار فال بیک غیر فعال کریں۔
+
+#### tls
+
+TLS کنفیگریشن، [TLS](/configuration/shared/tls/#outbound) دیکھیں۔
+
+### HTTP2 فیلڈز [#http2-fields]
+
+<Callout type="info" title="sing-box 1.15.0 سے" />
+
+جب `version` `2` (ڈیفالٹ) ہو۔
+
+تفصیلات کے لیے [HTTP2 فیلڈز](/configuration/shared/http2/) دیکھیں۔
+
+### QUIC فیلڈز [#quic-fields]
+
+<Callout type="info" title="sing-box 1.15.0 سے" />
+
+جب `version` `3` ہو۔
+
+تفصیلات کے لیے [QUIC فیلڈز](/configuration/shared/quic/) دیکھیں۔
+
+### ڈائل فیلڈز [#dial-fields]
+
+تفصیلات کے لیے [ڈائل فیلڈز](/configuration/shared/dial/) دیکھیں۔

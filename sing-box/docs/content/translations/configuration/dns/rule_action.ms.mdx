@@ -1,0 +1,341 @@
+---
+title: Tindakan Peraturan DNS
+---
+
+<Callout type="info" title="Perubahan dalam sing-box 1.14.0">
+
+- ⏳ [strategy](#strategy)
+- ➕ [evaluate](#evaluate)
+- ➕ [respond](#respond)
+- ➕ [disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [timeout](#timeout)
+- ➕ [race](#race)
+- ➕ [speculative](#speculative)
+- ➕ [remove_client_subnet](#remove_client_subnet)
+
+</Callout>
+
+<Callout type="info" title="Perubahan dalam sing-box 1.12.0">
+
+- ➕ [strategy](#strategy)
+- ➕ [predefined](#predefined)
+
+</Callout>
+
+### Struktur
+
+```json
+{
+  "action": "",
+  "race": false,
+
+  ... // Medan tindakan
+}
+```
+
+#### action
+
+Tindakan yang akan dilakukan. `route` akan digunakan secara lalai.
+
+#### race
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Hanya tersedia dengan tindakan `route`, `respond`, `reject` dan `predefined`.
+
+Memerlukan [`match_response`](/configuration/dns/rule/#match_response) (untuk peraturan logik, dalam sub-peraturan).
+Bercanggah dengan `speculative`.
+
+Secara lalai, peraturan dipadankan satu demi satu mengikut susunan senarai: peraturan dengan `match_response`
+menunggu respons yang dirujuknya, dan tiada peraturan seterusnya dipadankan sehingga ia dinilai.
+
+Peraturan dengan `race` didayakan tidak mengekalkan susunan ini: pemadanan peraturan diteruskan melepasinya semasa
+respons yang dirujuknya masih belum selesai, jadi pemadanan peraturan race berjalan secara selari — sesama sendiri
+dan dengan peraturan selepasnya. Setiap peraturan race dinilai sebaik sahaja respons yang dirujuknya
+tersedia, dan peraturan race pertama yang sepadan menamatkan penilaian peraturan
+serta-merta; pertanyaan yang selebihnya dibatalkan.
+
+Peraturan tanpa `race` masih berkuat kuasa mengikut susunan senarai dengan ketat: semasa peraturan race sebelumnya
+belum dinilai, tindakan mana-mana peraturan lain yang sepadan ditahan sehingga tiada peraturan race yang
+sepadan.
+
+### route
+
+```json
+{
+  "action": "route",  // lalai
+  "server": "",
+  "speculative": false,
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route` mewarisi tingkah laku peraturan klasik yang menghalakan permintaan DNS ke pelayan yang ditentukan.
+
+#### server
+
+**Wajib**
+
+Tag pelayan sasaran.
+
+#### speculative
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Bercanggah dengan `race`. Tiada kesan tanpa peraturan `race` sebelumnya.
+
+Secara lalai, tiada pertanyaan dihantar secara selari dengan peraturan race yang belum selesai: tindakan `route` yang sepadan
+menahan pertanyaannya sehingga tiada peraturan race yang sepadan.
+
+Apabila `speculative` didayakan, pertanyaan dihantar sebaik sahaja peraturan sepadan, secara selari dengan
+peraturan race yang belum selesai; responsnya hanya digunakan selepas tiada peraturan race yang sepadan.
+
+#### strategy
+
+<Callout type="error" title="Ditamatkan dalam sing-box 1.14.0">
+
+`strategy` telah ditamatkan dalam sing-box 1.14.0 dan akan dialih keluar dalam sing-box 1.16.0.
+
+</Callout>
+
+Tetapkan strategi domain untuk pertanyaan ini.
+
+Salah satu daripada `prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only`.
+
+#### disable_cache
+
+Nyahdayakan cache dan simpanan cache dalam pertanyaan ini.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Nyahdayakan cache DNS optimistik dalam pertanyaan ini.
+
+#### rewrite_ttl
+
+Tulis semula TTL dalam respons DNS.
+
+#### timeout
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Gantikan tamat masa pertanyaan DNS untuk pertanyaan yang sepadan.
+
+Akan menggantikan `dns.timeout`.
+
+#### client_subnet
+
+Tambah rekod tambahan OPT `edns0-subnet` dengan awalan IP yang ditentukan pada setiap pertanyaan secara lalai.
+
+Jika nilai ialah alamat IP dan bukan awalan, `/32` atau `/128` akan ditambah secara automatik.
+
+Akan menggantikan `dns.client_subnet`.
+
+#### remove_client_subnet
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Alih keluar rekod tambahan OPT `edns0-subnet` daripada pertanyaan, dan sekat `dns.client_subnet`.
+
+Bercanggah dengan `client_subnet`.
+
+### evaluate
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+```json
+{
+  "action": "evaluate",
+  "server": "",
+  "tag": "",
+  "speculative": false,
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`evaluate` menghantar pertanyaan DNS kepada pelayan yang ditentukan dan menyimpan respons yang dinilai supaya peraturan seterusnya
+boleh memadankannya menggunakan [`match_response`](/configuration/dns/rule/#match_response) dan medan respons.
+Tidak seperti `route`, ia **tidak** menamatkan penilaian peraturan.
+
+Hanya dibenarkan pada peraturan DNS peringkat atas (bukan dalam sub-peraturan logik).
+Peraturan yang menggunakan [`match_response`](/configuration/dns/rule/#match_response) atau Medan Padanan Respons
+memerlukan peraturan peringkat atas sebelumnya dengan tindakan `evaluate`.
+
+#### server
+
+**Wajib**
+
+Tag pelayan sasaran.
+
+#### tag
+
+Tag respons yang dinilai.
+
+Respons bertag hanya dirujuk melalui [`match_response`](/configuration/dns/rule/#match_response) dengan tag tersebut;
+`match_response: true` merujuk respons tindakan `evaluate` terkini tanpa `tag`.
+
+#### speculative
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Tiada kesan tanpa peraturan `race` sebelumnya.
+
+Secara lalai, tiada pertanyaan dihantar secara selari dengan peraturan race yang belum selesai: tindakan `evaluate` yang sepadan
+menahan pertanyaannya, dan pemadanan peraturan berhenti di situ, sehingga tiada peraturan race yang sepadan.
+
+Apabila `speculative` didayakan, pertanyaan dihantar sebaik sahaja peraturan sepadan, secara selari dengan
+peraturan race yang belum selesai, dan pemadanan peraturan diteruskan tanpa menunggunya.
+
+#### disable_cache
+
+Nyahdayakan cache dan simpanan cache dalam pertanyaan ini.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Nyahdayakan cache DNS optimistik dalam pertanyaan ini.
+
+#### rewrite_ttl
+
+Tulis semula TTL dalam respons DNS.
+
+#### timeout
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Gantikan tamat masa pertanyaan DNS untuk pertanyaan yang sepadan.
+
+Akan menggantikan `dns.timeout`.
+
+#### client_subnet
+
+Tambah rekod tambahan OPT `edns0-subnet` dengan awalan IP yang ditentukan pada setiap pertanyaan secara lalai.
+
+Jika nilai ialah alamat IP dan bukan awalan, `/32` atau `/128` akan ditambah secara automatik.
+
+Akan menggantikan `dns.client_subnet`.
+
+#### remove_client_subnet
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+Alih keluar rekod tambahan OPT `edns0-subnet` daripada pertanyaan, dan sekat `dns.client_subnet`.
+
+Bercanggah dengan `client_subnet`.
+
+### respond
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+```json
+{
+  "action": "respond"
+}
+```
+
+`respond` menamatkan penilaian peraturan dan mengembalikan respons yang dinilai daripada tindakan [`evaluate`](/configuration/dns/rule_action/#evaluate) sebelumnya.
+
+Hanya dibenarkan selepas peraturan `evaluate` peringkat atas sebelumnya. Jika tindakan dicapai tanpa respons yang dinilai semasa masa jalan, permintaan gagal dengan ralat dan bukannya diteruskan ke peraturan seterusnya.
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route-options` menetapkan pilihan untuk penghalaan.
+
+### reject
+
+```json
+{
+  "action": "reject",
+  "method": "",
+  "no_drop": false
+}
+```
+
+`reject` menolak permintaan DNS.
+
+#### method
+
+- `default`: Balas dengan REFUSED.
+- `drop`: Gugurkan permintaan.
+
+`default` akan digunakan secara lalai.
+
+#### no_drop
+
+Jika tidak didayakan, `method` akan ditimpa sementara kepada `drop` selepas 50 pencetusan dalam 30s.
+
+Tidak tersedia apabila `method` ditetapkan kepada drop.
+
+### predefined
+
+```json
+{
+  "action": "predefined",
+  "rcode": "",
+  "answer": [],
+  "ns": [],
+  "extra": []
+}
+```
+
+`predefined` menjawab dengan rekod DNS yang dipratentukan.
+
+#### rcode
+
+Kod respons.
+
+| Nilai      | Nilai dalam pelayan rcode lama | Penerangan     |
+|------------|----------------------------------|-----------------|
+| `NOERROR`  | `success`                        | Ok              |
+| `FORMERR`  | `format_error`                   | Permintaan tidak sah     |
+| `SERVFAIL` | `server_failure`                 | Kegagalan pelayan  |
+| `NXDOMAIN` | `name_error`                     | Tidak dijumpai       |
+| `NOTIMP`   | `not_implemented`                | Tidak dilaksanakan |
+| `REFUSED`  | `refused`                        | Ditolak         |
+
+`NOERROR` akan digunakan secara lalai.
+
+#### answer
+
+Senarai rekod DNS teks untuk dijawab sebagai jawapan.
+
+Contoh:
+
+| Jenis Rekod | Contoh                       |
+|-------------|-------------------------------|
+| `A`         | `localhost. IN A 127.0.0.1`   |
+| `AAAA`      | `localhost. IN AAAA ::1`      |
+| `TXT`       | `localhost. IN TXT \"Hello\"` |
+
+#### ns
+
+Senarai rekod DNS teks untuk dijawab sebagai pelayan nama.
+
+#### extra
+
+Senarai rekod DNS teks untuk dijawab sebagai rekod tambahan.

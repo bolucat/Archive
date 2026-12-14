@@ -1,0 +1,40 @@
+---
+title: ਡਾਇਰੈਕਟ
+---
+
+`direct` ਇਨਬਾਊਂਡ ਇੱਕ ਟਨਲ ਸਰਵਰ ਹੈ।
+
+### ਢਾਂਚਾ [#structure]
+
+```json
+{
+  "type": "direct",
+  "tag": "direct-in",
+  
+  ... // ਲਿਸਨ ਫ਼ੀਲਡ
+
+  "network": "udp",
+  "override_address": "1.0.0.1",
+  "override_port": 53
+}
+```
+
+### ਲਿਸਨ ਫ਼ੀਲਡ [#listen-fields]
+
+ਵੇਰਵਿਆਂ ਲਈ [ਲਿਸਨ ਫ਼ੀਲਡ](/configuration/shared/listen/) ਦੇਖੋ।
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### network
+
+ਸੁਣਨ ਵਾਲਾ ਨੈੱਟਵਰਕ, `tcp` ਜਾਂ `udp` ਵਿੱਚੋਂ ਇੱਕ।
+
+ਜੇ ਖਾਲੀ ਹੋਵੇ ਤਾਂ ਦੋਵੇਂ।
+
+#### override_address
+
+ਕਨੈਕਸ਼ਨ ਮੰਜ਼ਿਲ ਪਤਾ ਓਵਰਰਾਈਡ ਕਰੋ।
+
+#### override_port
+
+ਕਨੈਕਸ਼ਨ ਮੰਜ਼ਿਲ ਪੋਰਟ ਓਵਰਰਾਈਡ ਕਰੋ।

@@ -1,0 +1,341 @@
+---
+title: DNS నియమ చర్య
+---
+
+<Callout type="info" title="sing-box 1.14.0 లో మార్పులు">
+
+- ⏳ [strategy](#strategy)
+- ➕ [evaluate](#evaluate)
+- ➕ [respond](#respond)
+- ➕ [disable_optimistic_cache](#disable_optimistic_cache)
+- ➕ [timeout](#timeout)
+- ➕ [race](#race)
+- ➕ [speculative](#speculative)
+- ➕ [remove_client_subnet](#remove_client_subnet)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.12.0 లో మార్పులు">
+
+- ➕ [strategy](#strategy)
+- ➕ [predefined](#predefined)
+
+</Callout>
+
+### నిర్మాణం
+
+```json
+{
+  "action": "",
+  "race": false,
+
+  ... // చర్య ఫీల్డ్‌లు
+}
+```
+
+#### action
+
+అమలు చేయాల్సిన చర్య. డిఫాల్ట్‌గా `route` ఉపయోగించబడుతుంది.
+
+#### race
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+`route`, `respond`, `reject` మరియు `predefined` చర్యలతో మాత్రమే అందుబాటులో ఉంటుంది.
+
+[`match_response`](/configuration/dns/rule/#match_response) అవసరం (లాజికల్ నియమాల కోసం, ఉప-నియమాలలో).
+`speculative` తో విరుద్ధం.
+
+డిఫాల్ట్‌గా, నియమాలు జాబితా చేయబడిన క్రమంలో ఒకదాని తర్వాత ఒకటి సరిపోల్చబడతాయి: `match_response` ఉన్న నియమం
+అది సూచించే ప్రతిస్పందనల కోసం వేచి ఉంటుంది, మరియు అది నిర్ణయించబడే వరకు తదుపరి నియమం ఏదీ సరిపోల్చబడదు.
+
+`race` ప్రారంభించబడిన నియమం ఈ క్రమాన్ని పట్టుకోదు: అది సూచించే ప్రతిస్పందనలు ఇంకా పెండింగ్‌లో ఉండగానే
+నియమ సరిపోలిక దానిని దాటి కొనసాగుతుంది, కాబట్టి race నియమాల సరిపోలిక సమాంతరంగా నడుస్తుంది — ఒకదానితో ఒకటి
+మరియు వాటి తర్వాత ఉన్న నియమాలతో. ప్రతి race నియమం అది సూచించే ప్రతిస్పందనలు అందుబాటులోకి వచ్చిన వెంటనే నిర్ణయించబడుతుంది,
+మరియు సరిపోలిన మొదటి race నియమం వెంటనే నియమ మూల్యాంకనాన్ని ముగిస్తుంది;
+మిగిలిన ప్రశ్నలు రద్దు చేయబడతాయి.
+
+`race` లేని నియమాలు ఇప్పటికీ ఖచ్చితంగా జాబితా చేయబడిన క్రమంలోనే అమలులోకి వస్తాయి: ముందున్న race నియమం
+ఇంకా నిర్ణయించబడనప్పుడు, సరిపోలిన ఏ ఇతర నియమం యొక్క చర్య అయినా race నియమాలు ఏవీ
+సరిపోలలేదని తేలే వరకు నిలిపి ఉంచబడుతుంది.
+
+### route
+
+```json
+{
+  "action": "route",  // డిఫాల్ట్
+  "server": "",
+  "speculative": false,
+  "strategy": "",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route` DNS అభ్యర్థనలను పేర్కొన్న సర్వర్‌కు రూట్ చేసే సాంప్రదాయ నియమ ప్రవర్తనను వారసత్వంగా పొందుతుంది.
+
+#### server
+
+**తప్పనిసరి**
+
+లక్ష్య సర్వర్ యొక్క ట్యాగ్.
+
+#### speculative
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+`race` తో విరుద్ధం. ముందున్న `race` నియమం లేకుండా ఎటువంటి ప్రభావం ఉండదు.
+
+డిఫాల్ట్‌గా, పెండింగ్‌లో ఉన్న race నియమాలతో సమాంతరంగా ఏ ప్రశ్నా పంపబడదు: సరిపోలిన `route` చర్య
+race నియమాలు ఏవీ సరిపోలలేదని తేలే వరకు దాని ప్రశ్నను నిలిపి ఉంచుతుంది.
+
+`speculative` ప్రారంభించినప్పుడు, నియమం సరిపోలిన వెంటనే ప్రశ్న పంపబడుతుంది, పెండింగ్‌లో ఉన్న race నియమాలతో
+సమాంతరంగా; race నియమాలు ఏవీ సరిపోలలేదని తేలిన తర్వాత మాత్రమే దాని ప్రతిస్పందన ఉపయోగించబడుతుంది.
+
+#### strategy
+
+<Callout type="error" title="sing-box 1.14.0 లో నిలిపివేయబడింది">
+
+`strategy` sing-box 1.14.0 లో నిలిపివేయబడింది మరియు sing-box 1.16.0 లో తొలగించబడుతుంది.
+
+</Callout>
+
+ఈ ప్రశ్న కోసం డొమైన్ వ్యూహాన్ని సెట్ చేయండి.
+
+`prefer_ipv4` `prefer_ipv6` `ipv4_only` `ipv6_only` లో ఒకటి.
+
+#### disable_cache
+
+ఈ ప్రశ్నలో కాష్ మరియు కాష్ సేవ్ చేయడాన్ని నిలిపివేయండి.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+ఈ ప్రశ్నలో ఆశావాద DNS కాషింగ్‌ను నిలిపివేయండి.
+
+#### rewrite_ttl
+
+DNS ప్రతిస్పందనలలో TTL ను తిరిగి వ్రాయండి.
+
+#### timeout
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+సరిపోలిన ప్రశ్నల కోసం DNS ప్రశ్న timeout ను ఓవర్‌రైడ్ చేయండి.
+
+`dns.timeout` ను ఓవర్‌రైడ్ చేస్తుంది.
+
+#### client_subnet
+
+డిఫాల్ట్‌గా ప్రతి ప్రశ్నకు పేర్కొన్న IP ప్రిఫిక్స్‌తో `edns0-subnet` OPT అదనపు రికార్డ్‌ను జోడించండి.
+
+విలువ ప్రిఫిక్స్‌కు బదులుగా IP చిరునామా అయితే, `/32` లేదా `/128` స్వయంచాలకంగా జోడించబడుతుంది.
+
+`dns.client_subnet` ను ఓవర్‌రైడ్ చేస్తుంది.
+
+#### remove_client_subnet
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+ప్రశ్న నుండి `edns0-subnet` OPT అదనపు రికార్డ్‌ను తొలగించండి, మరియు `dns.client_subnet` ను అణచివేయండి.
+
+`client_subnet` తో విరుద్ధం.
+
+### evaluate
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+```json
+{
+  "action": "evaluate",
+  "server": "",
+  "tag": "",
+  "speculative": false,
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`evaluate` పేర్కొన్న సర్వర్‌కు DNS ప్రశ్నను పంపి, మూల్యాంకనం చేసిన ప్రతిస్పందనను సేవ్ చేస్తుంది; తదుపరి నియమాలు
+[`match_response`](/configuration/dns/rule/#match_response) మరియు ప్రతిస్పందన ఫీల్డ్‌లను ఉపయోగించి దానితో సరిపోల్చవచ్చు.
+`route` వలె కాకుండా, ఇది నియమ మూల్యాంకనాన్ని **ముగించదు**.
+
+అగ్ర-స్థాయి DNS నియమాలలో మాత్రమే అనుమతించబడుతుంది (లాజికల్ ఉప-నియమాల లోపల కాదు).
+[`match_response`](/configuration/dns/rule/#match_response) లేదా ప్రతిస్పందన సరిపోలిక ఫీల్డ్‌లను ఉపయోగించే నియమాలకు
+`evaluate` చర్యతో కూడిన ముందున్న అగ్ర-స్థాయి నియమం అవసరం.
+
+#### server
+
+**తప్పనిసరి**
+
+లక్ష్య సర్వర్ యొక్క ట్యాగ్.
+
+#### tag
+
+మూల్యాంకనం చేసిన ప్రతిస్పందన యొక్క ట్యాగ్.
+
+ట్యాగ్ ఉన్న ప్రతిస్పందన ఆ ట్యాగ్‌తో [`match_response`](/configuration/dns/rule/#match_response) ద్వారా మాత్రమే సూచించబడుతుంది;
+`match_response: true` అనేది `tag` లేని తాజా `evaluate` చర్య యొక్క ప్రతిస్పందనను సూచిస్తుంది.
+
+#### speculative
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+ముందున్న `race` నియమం లేకుండా ఎటువంటి ప్రభావం ఉండదు.
+
+డిఫాల్ట్‌గా, పెండింగ్‌లో ఉన్న race నియమాలతో సమాంతరంగా ఏ ప్రశ్నా పంపబడదు: సరిపోలిన `evaluate` చర్య
+race నియమాలు ఏవీ సరిపోలలేదని తేలే వరకు దాని ప్రశ్నను నిలిపి ఉంచుతుంది, మరియు నియమ సరిపోలిక అక్కడే ఆగుతుంది.
+
+`speculative` ప్రారంభించినప్పుడు, నియమం సరిపోలిన వెంటనే ప్రశ్న పంపబడుతుంది, పెండింగ్‌లో ఉన్న race నియమాలతో
+సమాంతరంగా, మరియు నియమ సరిపోలిక వాటి కోసం వేచి ఉండకుండా కొనసాగుతుంది.
+
+#### disable_cache
+
+ఈ ప్రశ్నలో కాష్ మరియు కాష్ సేవ్ చేయడాన్ని నిలిపివేయండి.
+
+#### disable_optimistic_cache
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+ఈ ప్రశ్నలో ఆశావాద DNS కాషింగ్‌ను నిలిపివేయండి.
+
+#### rewrite_ttl
+
+DNS ప్రతిస్పందనలలో TTL ను తిరిగి వ్రాయండి.
+
+#### timeout
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+సరిపోలిన ప్రశ్నల కోసం DNS ప్రశ్న timeout ను ఓవర్‌రైడ్ చేయండి.
+
+`dns.timeout` ను ఓవర్‌రైడ్ చేస్తుంది.
+
+#### client_subnet
+
+డిఫాల్ట్‌గా ప్రతి ప్రశ్నకు పేర్కొన్న IP ప్రిఫిక్స్‌తో `edns0-subnet` OPT అదనపు రికార్డ్‌ను జోడించండి.
+
+విలువ ప్రిఫిక్స్‌కు బదులుగా IP చిరునామా అయితే, `/32` లేదా `/128` స్వయంచాలకంగా జోడించబడుతుంది.
+
+`dns.client_subnet` ను ఓవర్‌రైడ్ చేస్తుంది.
+
+#### remove_client_subnet
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+ప్రశ్న నుండి `edns0-subnet` OPT అదనపు రికార్డ్‌ను తొలగించండి, మరియు `dns.client_subnet` ను అణచివేయండి.
+
+`client_subnet` తో విరుద్ధం.
+
+### respond
+
+<Callout type="info" title="sing-box 1.14.0 నుండి" />
+
+```json
+{
+  "action": "respond"
+}
+```
+
+`respond` నియమ మూల్యాంకనాన్ని ముగించి, ముందున్న [`evaluate`](/configuration/dns/rule_action/#evaluate) చర్య నుండి మూల్యాంకనం చేసిన ప్రతిస్పందనను తిరిగి ఇస్తుంది.
+
+ముందున్న అగ్ర-స్థాయి `evaluate` నియమం తర్వాత మాత్రమే అనుమతించబడుతుంది. రన్‌టైమ్‌లో మూల్యాంకనం చేసిన ప్రతిస్పందన లేకుండా ఈ చర్యను చేరుకుంటే, అభ్యర్థన తదుపరి నియమాలకు వెళ్లకుండా లోపంతో విఫలమవుతుంది.
+
+### route-options
+
+```json
+{
+  "action": "route-options",
+  "disable_cache": false,
+  "disable_optimistic_cache": false,
+  "rewrite_ttl": null,
+  "timeout": "",
+  "client_subnet": null,
+  "remove_client_subnet": false
+}
+```
+
+`route-options` రూటింగ్ కోసం ఎంపికలను సెట్ చేస్తుంది.
+
+### reject
+
+```json
+{
+  "action": "reject",
+  "method": "",
+  "no_drop": false
+}
+```
+
+`reject` DNS అభ్యర్థనలను తిరస్కరిస్తుంది.
+
+#### method
+
+- `default`: REFUSED తో ప్రత్యుత్తరం ఇవ్వండి.
+- `drop`: అభ్యర్థనను వదిలివేయండి.
+
+డిఫాల్ట్‌గా `default` ఉపయోగించబడుతుంది.
+
+#### no_drop
+
+ప్రారంభించకపోతే, 30s లో 50 సార్లు ట్రిగ్గర్ అయిన తర్వాత `method` తాత్కాలికంగా `drop` కు ఓవర్‌రైట్ చేయబడుతుంది.
+
+`method` drop కు సెట్ చేసినప్పుడు అందుబాటులో ఉండదు.
+
+### predefined
+
+```json
+{
+  "action": "predefined",
+  "rcode": "",
+  "answer": [],
+  "ns": [],
+  "extra": []
+}
+```
+
+`predefined` ముందే నిర్వచించిన DNS రికార్డులతో ప్రతిస్పందిస్తుంది.
+
+#### rcode
+
+ప్రతిస్పందన కోడ్.
+
+| విలువ      | పాత rcode సర్వర్‌లో విలువ | వివరణ     |
+|------------|----------------------------------|-----------------|
+| `NOERROR`  | `success`                        | సరే              |
+| `FORMERR`  | `format_error`                   | చెడు అభ్యర్థన     |
+| `SERVFAIL` | `server_failure`                 | సర్వర్ వైఫల్యం  |
+| `NXDOMAIN` | `name_error`                     | కనుగొనబడలేదు       |
+| `NOTIMP`   | `not_implemented`                | అమలు చేయబడలేదు |
+| `REFUSED`  | `refused`                        | తిరస్కరించబడింది         |
+
+డిఫాల్ట్‌గా `NOERROR` ఉపయోగించబడుతుంది.
+
+#### answer
+
+సమాధానాలుగా పంపాల్సిన టెక్స్ట్ DNS రికార్డుల జాబితా.
+
+ఉదాహరణలు:
+
+| రికార్డ్ రకం | ఉదాహరణ                       |
+|-------------|-------------------------------|
+| `A`         | `localhost. IN A 127.0.0.1`   |
+| `AAAA`      | `localhost. IN AAAA ::1`      |
+| `TXT`       | `localhost. IN TXT \"Hello\"` |
+
+#### ns
+
+నేమ్ సర్వర్‌లుగా పంపాల్సిన టెక్స్ట్ DNS రికార్డుల జాబితా.
+
+#### extra
+
+అదనపు రికార్డులుగా పంపాల్సిన టెక్స్ట్ DNS రికార్డుల జాబితా.

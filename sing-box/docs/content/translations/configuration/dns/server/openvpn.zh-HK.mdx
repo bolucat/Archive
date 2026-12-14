@@ -1,0 +1,78 @@
+---
+title: OpenVPN
+---
+
+<Callout type="info" title="自 sing-box 1.14.0 起" />
+
+### 結構
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openvpn",
+        "tag": "",
+
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### 欄位
+
+#### endpoint
+
+**必填**
+
+[OpenVPN 用戶端端點](/configuration/endpoint/openvpn-client/)的標籤。
+
+DNS 查詢會透過此端點，傳送至 OpenVPN 伺服器推送的解析器。
+
+同時支援新式 `dns` 選項，以及舊式 `dhcp-option DNS`/`DNS6` 和 `DOMAIN-ROUTE` 選項。不支援 `dnssec yes`。
+
+#### accept_default_resolvers
+
+對於不匹配推送的 `resolve-domains`、`DOMAIN-ROUTE` 或搜尋域名後綴的查詢，使用推送的解析器。
+
+停用時，未匹配的查詢會傳回 `NXDOMAIN`。
+
+#### accept_search_domain
+
+啟用並有推送的搜尋域名時，單標籤查詢（例如 `intranet`）會逐一配合每個搜尋域名重試，直至其中一個解析成功。
+
+如沒有可用的搜尋域名，原始的單標籤查詢會按一般的預設解析器行為處理。
+
+### 範例
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openvpn",
+        "tag": "ovpn-dns",
+        "endpoint": "ovpn-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ovpn-dns",
+        "action": "route",
+        "server": "ovpn-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

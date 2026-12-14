@@ -1,0 +1,37 @@
+---
+title: Trạng thái Wi-Fi
+---
+
+<Callout type="info" title="Thay đổi trong sing-box 1.13.0">
+
+➕ Hỗ trợ Linux  
+➕ Hỗ trợ Windows
+
+</Callout>
+
+sing-box có thể giám sát trạng thái Wi-Fi để kích hoạt các quy tắc định tuyến dựa trên `wifi_ssid` và `wifi_bssid`.
+
+### Hỗ trợ nền tảng [#platform-support]
+
+| Nền tảng        | Hỗ trợ | Ghi chú                      |
+|-----------------|--------|------------------------------|
+| Android         | ✅     | Trong ứng dụng khách đồ họa  |
+| Nền tảng Apple  | ✅     | Trong ứng dụng khách đồ họa  |
+| Linux           | ✅     | Yêu cầu daemon được hỗ trợ   |
+| Windows         | ✅     | WLAN API                     |
+| Khác            | ❌     |                              |
+
+### Linux
+
+Các backend sau được hỗ trợ và sẽ tự động phát hiện theo thứ tự ưu tiên:
+
+| Backend        | Giao diện   |
+|----------------|-------------|
+| NetworkManager | D-Bus       |
+| IWD            | D-Bus       |
+| wpa_supplicant | Socket Unix |
+| ConnMan        | D-Bus       |
+
+### Windows
+
+Sử dụng Windows WLAN API.

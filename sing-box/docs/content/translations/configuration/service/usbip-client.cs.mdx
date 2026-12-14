@@ -1,0 +1,66 @@
+---
+title: Klient USB/IP
+---
+
+<Callout type="info" title="Od sing-box 1.14.0" />
+
+Služba Klient USB/IP importuje vzdálená USB zařízení prostřednictvím [USB/IP](https://usbip.sourceforge.net/),
+exportovaná [Serverem USB/IP](/configuration/service/usbip-server/).
+
+Dostupná v Linuxu, Windows a macOS (macOS vyžaduje sestavení s CGO). Není dostupná v iOS.
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "usbip-client",
+
+  ... // Pole vytáčení
+
+  "server": "",
+  "server_port": 0,
+  "devices": []
+}
+```
+
+### Pole vytáčení [#dial-fields]
+
+Podrobnosti viz [Pole vytáčení](/configuration/shared/dial/).
+
+Uplatní se pouze `detour`.
+
+### Pole [#fields]
+
+#### server
+
+**Povinné**
+
+Adresa vzdáleného `usbip-server`.
+
+#### server_port
+
+Port vzdáleného `usbip-server`. Výchozí hodnota je `3240`.
+
+#### devices
+
+Seznam pravidel pro výběr zařízení určující, která vzdálená zařízení se mají importovat. Pokud je prázdný, importují se všechna exportovaná zařízení.
+
+Formát objektu:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Pole objektu:
+
+- `bus_id`: ID sběrnice USB, např. `1-2`.
+- `vendor_id`: ID výrobce USB jako číslo.
+- `product_id`: ID produktu USB jako číslo.
+- `serial`: Sériové číslo zařízení.
+
+V rámci jednoho objektu se musí shodovat všechna zadaná pole; více objektů se kombinuje jako sjednocení. Vyžadováno je alespoň jedno pole.

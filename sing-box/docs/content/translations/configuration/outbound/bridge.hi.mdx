@@ -1,0 +1,78 @@
+---
+title: Bridge
+---
+
+<Callout type="info" title="sing-box 1.14.0 से" />
+
+<Callout type="info">
+
+विशेषाधिकार आवश्यक है। Linux, macOS, Windows, रूटेड Android, और जेलब्रोकन iOS पर समर्थित।
+
+ग्राफ़िकल क्लाइंट के लिए : macOS पर केवल स्टैंडअलोन वर्शन में उपलब्ध है और इसके लिए
+Helper Service ज़रूरी है; Android पर root अनुमति ज़रूरी है; iOS पर जेलब्रेक ज़रूरी है।
+
+</Callout>
+
+`bridge` `direct` आउटबाउंड का L3 समकक्ष है : यह L3 कनेक्शन
+(TCP, UDP और ICMP) को सीधे नेटवर्क इंटरफ़ेस से बाहर फ़ॉरवर्ड करता है। TUN
+या अन्य L3 एंडपॉइंट से L3 ट्रैफ़िक को [प्री-मैच](/configuration/shared/pre-match/) में `route` एक्शन के ज़रिए
+इस पर रूट करें; L4 कनेक्शन अस्वीकार कर दिए जाएँगे।
+
+मशीन के लोकल एड्रेस (लूपबैक, या इसके नेटवर्क इंटरफ़ेस को दिए गए एड्रेस)
+पर जाने वाला ट्रैफ़िक अस्वीकार कर दिया जाएगा।
+
+`route` नियम में गेट के रूप में [`preferred_by`](/configuration/route/rule/#preferred_by) इस्तेमाल करने की
+सलाह दी जाती है : यह केवल [प्री-मैच](/configuration/shared/pre-match/) में मैच होता है और उन लोकल एड्रेस को
+बाहर रखता है जिन्हें रूट नहीं किया जा सकता।
+
+### संरचना [#structure]
+
+```json
+{
+  "type": "bridge",
+  "tag": "bridge-out",
+
+  "interface": "",
+  "bridge_name": "",
+  "iproute2_table_index": 0,
+  "iproute2_rule_index": 0
+}
+```
+
+### फ़ील्ड [#fields]
+
+#### interface
+
+फ़ॉरवर्ड किए गए ट्रैफ़िक के बाहर जाने के लिए इंटरफ़ेस का नाम।
+
+डिफ़ॉल्ट रूप से डिफ़ॉल्ट इंटरफ़ेस इस्तेमाल होगा।
+
+#### bridge_name
+
+कस्टम ब्रिज TUN इंटरफ़ेस नाम प्रीफ़िक्स, डिफ़ॉल्ट रूप से `bridge` इस्तेमाल होता है।
+
+Apple प्लैटफ़ॉर्म पर प्रभावी नहीं।
+
+#### iproute2_table_index
+
+<Callout type="info">
+
+केवल Linux पर समर्थित।
+
+</Callout>
+
+Linux iproute2 टेबल इंडेक्स।
+
+डिफ़ॉल्ट रूप से `2200` + इंस्टेंस इंडेक्स इस्तेमाल होता है।
+
+#### iproute2_rule_index
+
+<Callout type="info">
+
+केवल Linux पर समर्थित।
+
+</Callout>
+
+Linux iproute2 नियम स्टार्ट इंडेक्स।
+
+डिफ़ॉल्ट रूप से `100` इस्तेमाल होता है।

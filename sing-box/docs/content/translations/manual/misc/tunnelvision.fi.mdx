@@ -1,0 +1,37 @@
+---
+title: TunnelVision
+---
+
+TunnelVision on hyökkäys, joka käyttää DHCP-valintaa 121 määrittääkseen korkeamman prioriteetin reittejä
+siten, ettei liikenne kulje VPN:n kautta.
+
+Viite: https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2024-3661
+
+## Tila [#status]
+
+### Android
+
+Android ei käsittele DHCP-valintaa 121 eikä haavoittuvuus koske sitä.
+
+### Apple-alustat [#apple-platforms]
+
+Päivitä [graafinen sing-box-asiakasohjelma](/clients/apple/#download) versioon `1.9.0-rc.16` tai uudempaan
+ja ota sitten käyttöön `includeAllNetworks` kohdassa `Asetukset` – `Pakettitunneli`, jolloin haavoittuvuus ei koske sinua.
+
+sing-box 1.15.0:sta alkaen sing-tunin oma TCP/IP-pino tukee asetusta `includeAllNetworks`.
+Poista `stack`-valinta käyttääksesi sitä. Vanhat `system`- ja `mixed`-pinot eivät ole käytettävissä,
+kun `includeAllNetworks` on käytössä.
+
+### Linux
+
+Päivitä sing-box versioon `1.9.0-rc.16` tai uudempaan; `auto-route`-toiminnon generoimat säännöt eivät ole alttiita haavoittuvuudelle.
+
+### Windows
+
+Ratkaisua ei ole vielä saatavilla.
+
+## Kiertotavat [#workarounds]
+
+* Älä yhdistä epäluotettaviin verkkoihin
+* Välitä epäluotettava verkko toisen laitteen kautta
+* Jätä asia huomiotta

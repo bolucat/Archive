@@ -1,0 +1,186 @@
+---
+title: Clash API
+---
+
+<Callout type="info" title="sing-box 1.10.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- ➕ [access_control_allow_origin](#access_control_allow_origin)
+- ➕ [access_control_allow_private_network](#access_control_allow_private_network)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0 ਵਿੱਚ ਬਦਲਾਅ">
+
+- 🗑️ [store_mode](#store_mode)
+- 🗑️ [store_selected](#store_selected)
+- 🗑️ [store_fakeip](#store_fakeip)
+- 🗑️ [cache_file](#cache_file)
+- 🗑️ [cache_id](#cache_id)
+
+</Callout>
+
+### ਢਾਂਚਾ [#structure]
+
+<Tabs items={["ਢਾਂਚਾ", "ਉਦਾਹਰਨ (ਔਨਲਾਈਨ)", "ਉਦਾਹਰਨ (ਡਾਊਨਲੋਡ)"]}>
+<Tab value="ਢਾਂਚਾ">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "external_ui": "",
+  "external_ui_download_url": "",
+  "external_ui_download_detour": "",
+  "secret": "",
+  "default_mode": "",
+  "access_control_allow_origin": [],
+  "access_control_allow_private_network": false,
+
+  // ਬਰਤਰਫ਼ ਕੀਤਾ ਗਿਆ
+
+  "store_mode": false,
+  "store_selected": false,
+  "store_fakeip": false,
+  "cache_file": "",
+  "cache_id": ""
+}
+```
+
+</Tab>
+<Tab value="ਉਦਾਹਰਨ (ਔਨਲਾਈਨ)">
+
+```json
+{
+  "external_controller": "127.0.0.1:9090",
+  "access_control_allow_origin": [
+    "http://127.0.0.1",
+    "http://yacd.haishan.me"
+  ],
+  "access_control_allow_private_network": true
+}
+```
+
+</Tab>
+<Tab value="ਉਦਾਹਰਨ (ਡਾਊਨਲੋਡ)">
+
+```json
+{
+  "external_controller": "0.0.0.0:9090",
+  "external_ui": "dashboard"
+  // "external_ui_download_detour": "direct"
+}
+```
+
+</Tab>
+</Tabs>
+
+<Callout type="info">
+
+ਜਦੋਂ ਸਮੱਗਰੀ ਸਿਰਫ਼ ਇੱਕ ਆਈਟਮ ਹੋਵੇ ਤਾਂ ਤੁਸੀਂ JSON ਐਰੇ [] ਟੈਗ ਨੂੰ ਅਣਡਿੱਠ ਕਰ ਸਕਦੇ ਹੋ
+
+</Callout>
+
+### ਫ਼ੀਲਡ [#fields]
+
+#### external_controller
+
+RESTful ਵੈੱਬ API ਸੁਣਨ ਵਾਲਾ ਪਤਾ। ਜੇ ਖਾਲੀ ਹੋਵੇ ਤਾਂ Clash API ਅਸਮਰੱਥ ਹੋ ਜਾਵੇਗਾ।
+
+#### external_ui
+
+ਸੰਰਚਨਾ ਡਾਇਰੈਕਟਰੀ ਦਾ ਰਿਲੇਟਿਵ ਪਾਥ ਜਾਂ ਉਸ ਡਾਇਰੈਕਟਰੀ ਦਾ ਐਬਸੋਲਿਊਟ ਪਾਥ
+ਜਿਸ ਵਿੱਚ ਤੁਸੀਂ ਕੁਝ ਸਥਿਰ ਵੈੱਬ ਸਰੋਤ ਰੱਖਦੇ ਹੋ। sing-box ਫਿਰ
+ਇਸ ਨੂੰ `http://{{external-controller}}/ui` 'ਤੇ ਸੇਵਾ ਦੇਵੇਗਾ।
+
+#### external_ui_download_url
+
+ਬਾਹਰੀ UI ਲਈ ZIP ਡਾਊਨਲੋਡ URL, ਜੇ ਨਿਰਧਾਰਤ `external_ui` ਡਾਇਰੈਕਟਰੀ ਖਾਲੀ ਹੋਵੇ ਤਾਂ ਵਰਤਿਆ ਜਾਵੇਗਾ।
+
+ਜੇ ਖਾਲੀ ਹੋਵੇ ਤਾਂ `https://github.com/MetaCubeX/Yacd-meta/archive/gh-pages.zip` ਵਰਤਿਆ ਜਾਵੇਗਾ।
+
+#### external_ui_download_detour
+
+ਬਾਹਰੀ UI ਡਾਊਨਲੋਡ ਕਰਨ ਲਈ ਆਊਟਬਾਊਂਡ ਦਾ ਟੈਗ।
+
+ਜੇ ਖਾਲੀ ਹੋਵੇ ਤਾਂ ਡਿਫ਼ੌਲਟ ਆਊਟਬਾਊਂਡ ਵਰਤਿਆ ਜਾਵੇਗਾ।
+
+#### secret
+
+RESTful API ਲਈ ਸੀਕਰੇਟ (ਵਿਕਲਪਿਕ)
+HTTP ਹੈਡਰ `Authorization: Bearer ${secret}` ਨਿਰਧਾਰਤ ਕਰਕੇ ਪ੍ਰਮਾਣਿਤ ਕਰੋ
+ਜੇ RESTful API 0.0.0.0 'ਤੇ ਸੁਣ ਰਿਹਾ ਹੈ ਤਾਂ ਹਮੇਸ਼ਾਂ ਸੀਕਰੇਟ ਸੈੱਟ ਕਰੋ
+
+#### default_mode
+
+clash ਵਿੱਚ ਡਿਫ਼ੌਲਟ ਮੋਡ, ਜੇ ਖਾਲੀ ਹੋਵੇ ਤਾਂ `Rule` ਵਰਤਿਆ ਜਾਵੇਗਾ।
+
+ਇਸ ਸੈਟਿੰਗ ਦਾ ਕੋਈ ਸਿੱਧਾ ਪ੍ਰਭਾਵ ਨਹੀਂ ਹੁੰਦਾ, ਪਰ ਇਸ ਨੂੰ `clash_mode` ਨਿਯਮ ਆਈਟਮ ਰਾਹੀਂ ਰੂਟਿੰਗ ਅਤੇ DNS ਨਿਯਮਾਂ ਵਿੱਚ ਵਰਤਿਆ ਜਾ ਸਕਦਾ ਹੈ।
+
+#### access_control_allow_origin
+
+CORS ਮਨਜ਼ੂਰਸ਼ੁਦਾ ਮੂਲ, ਜੇ ਖਾਲੀ ਹੋਵੇ ਤਾਂ `*` ਵਰਤਿਆ ਜਾਵੇਗਾ।
+
+ਜਨਤਕ ਵੈੱਬਸਾਈਟ ਤੋਂ ਨਿੱਜੀ ਨੈੱਟਵਰਕ 'ਤੇ Clash API ਤੱਕ ਪਹੁੰਚ ਕਰਨ ਲਈ, ਤੁਹਾਨੂੰ `*` ਵਰਤਣ ਦੀ ਬਜਾਏ ਇਸ ਨੂੰ `access_control_allow_origin` ਵਿੱਚ ਸਪਸ਼ਟ ਤੌਰ 'ਤੇ ਨਿਰਧਾਰਤ ਕਰਨਾ ਲਾਜ਼ਮੀ ਹੈ।
+
+#### access_control_allow_private_network
+
+ਨਿੱਜੀ ਨੈੱਟਵਰਕ ਤੋਂ ਪਹੁੰਚ ਦੀ ਆਗਿਆ ਦਿਓ।
+
+ਜਨਤਕ ਵੈੱਬਸਾਈਟ ਤੋਂ ਨਿੱਜੀ ਨੈੱਟਵਰਕ 'ਤੇ Clash API ਤੱਕ ਪਹੁੰਚ ਕਰਨ ਲਈ, `access_control_allow_private_network` ਸਮਰੱਥ ਹੋਣਾ ਲਾਜ਼ਮੀ ਹੈ।
+
+#### store_mode
+
+<Callout type="error" title="sing-box 1.8.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+Clash API ਵਿੱਚ `store_mode` ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ ਜੇ `cache_file.enabled` ਹੋਵੇ ਤਾਂ ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਸਮਰੱਥ ਹੁੰਦਾ ਹੈ।
+
+</Callout>
+
+ਕੈਸ਼ ਫ਼ਾਈਲ ਵਿੱਚ Clash ਮੋਡ ਸਟੋਰ ਕਰੋ।
+
+#### store_selected
+
+<Callout type="error" title="sing-box 1.8.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+Clash API ਵਿੱਚ `store_selected` ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ ਜੇ `cache_file.enabled` ਹੋਵੇ ਤਾਂ ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ ਸਮਰੱਥ ਹੁੰਦਾ ਹੈ।
+
+</Callout>
+
+<Callout type="info">
+
+ਟਾਰਗੇਟ ਆਊਟਬਾਊਂਡਾਂ ਲਈ ਟੈਗ ਸੈੱਟ ਹੋਣਾ ਲਾਜ਼ਮੀ ਹੈ।
+
+</Callout>
+
+ਕੈਸ਼ ਫ਼ਾਈਲ ਵਿੱਚ `Selector` ਆਊਟਬਾਊਂਡ ਲਈ ਚੁਣਿਆ ਗਿਆ ਆਊਟਬਾਊਂਡ ਸਟੋਰ ਕਰੋ।
+
+#### store_fakeip
+
+<Callout type="error" title="sing-box 1.8.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+Clash API ਵਿੱਚ `store_fakeip` ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ `cache_file.store_fakeip` ਵਿੱਚ ਮਾਈਗ੍ਰੇਟ ਕੀਤਾ ਗਿਆ ਹੈ।
+
+</Callout>
+
+ਕੈਸ਼ ਫ਼ਾਈਲ ਵਿੱਚ fakeip ਸਟੋਰ ਕਰੋ।
+
+#### cache_file
+
+<Callout type="error" title="sing-box 1.8.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+Clash API ਵਿੱਚ `cache_file` ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ `cache_file.enabled` ਅਤੇ `cache_file.path` ਵਿੱਚ ਮਾਈਗ੍ਰੇਟ ਕੀਤਾ ਗਿਆ ਹੈ।
+
+</Callout>
+
+ਕੈਸ਼ ਫ਼ਾਈਲ ਪਾਥ, ਜੇ ਖਾਲੀ ਹੋਵੇ ਤਾਂ `cache.db` ਵਰਤਿਆ ਜਾਵੇਗਾ।
+
+#### cache_id
+
+<Callout type="error" title="sing-box 1.8.0 ਵਿੱਚ ਬਰਤਰਫ਼">
+
+Clash API ਵਿੱਚ `cache_id` ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ `cache_file.cache_id` ਵਿੱਚ ਮਾਈਗ੍ਰੇਟ ਕੀਤਾ ਗਿਆ ਹੈ।
+
+</Callout>
+
+ਕੈਸ਼ ਫ਼ਾਈਲ ਵਿੱਚ ਪਛਾਣਕਰਤਾ।
+
+ਜੇ ਖਾਲੀ ਨਾ ਹੋਵੇ, ਤਾਂ ਸੰਰਚਨਾ ਵੱਲੋਂ ਨਿਰਧਾਰਤ ਡੇਟਾ ਇਸ ਨਾਲ ਕੁੰਜੀਬੱਧ ਵੱਖਰਾ ਸਟੋਰ ਵਰਤੇਗਾ।

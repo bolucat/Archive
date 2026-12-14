@@ -1,0 +1,57 @@
+---
+title: Tor
+---
+
+### Estrutura
+
+```json
+{
+  "type": "tor",
+  "tag": "tor-out",
+  
+  "executable_path": "/usr/bin/tor",
+  "extra_args": [],
+  "data_directory": "$HOME/.cache/tor",
+  "torrc": {
+    "ClientOnly": 1
+  },
+
+  ... // Campos de discagem
+}
+```
+
+<Callout type="info">
+
+O Tor integrado não é incluído por padrão; consulte [Instalação](/installation/build-from-source/#build-tags).
+
+</Callout>
+
+### Campos
+
+#### executable_path
+
+O caminho para o executável do Tor.
+
+Se definido, o Tor integrado será ignorado.
+
+#### extra_args
+
+Lista de argumentos extras passados à instância do Tor ao iniciar.
+
+#### data_directory
+
+**Recomendado**
+
+O diretório de dados do Tor.
+
+Se não for especificado, cada inicialização será muito lenta.
+
+#### torrc
+
+Mapa de opções do torrc.
+
+Consulte [tor(1)](https://linux.die.net/man/1/tor) para mais detalhes.
+
+### Campos de discagem
+
+Consulte [Campos de discagem](/configuration/shared/dial/) para mais detalhes.

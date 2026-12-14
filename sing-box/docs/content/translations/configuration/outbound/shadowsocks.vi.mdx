@@ -1,0 +1,106 @@
+---
+title: Shadowsocks
+---
+
+### Cấu trúc [#structure]
+
+```json
+{
+  "type": "shadowsocks",
+  "tag": "ss-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "method": "2022-blake3-aes-128-gcm",
+  "password": "8JCsPssfgS8tiRwiMlhARg==",
+  "plugin": "",
+  "plugin_opts": "",
+  "network": "udp",
+  "udp_over_tcp": false | {},
+  "multiplex": {},
+
+  ... // Trường Dial
+}
+```
+
+### Các trường [#fields]
+
+#### server
+
+**Bắt buộc**
+
+Địa chỉ máy chủ.
+
+#### server_port
+
+**Bắt buộc**
+
+Cổng máy chủ.
+
+#### method
+
+**Bắt buộc**
+
+Các phương thức mã hóa:
+
+* `2022-blake3-aes-128-gcm`
+* `2022-blake3-aes-256-gcm`
+* `2022-blake3-chacha20-poly1305`
+* `none`
+* `aes-128-gcm`
+* `aes-192-gcm`
+* `aes-256-gcm`
+* `chacha20-ietf-poly1305`
+* `xchacha20-ietf-poly1305`
+
+Các phương thức mã hóa cũ:
+
+* `aes-128-ctr`
+* `aes-192-ctr`
+* `aes-256-ctr`
+* `aes-128-cfb`
+* `aes-192-cfb`
+* `aes-256-cfb`
+* `rc4-md5`
+* `chacha20-ietf`
+* `xchacha20`
+
+#### password
+
+**Bắt buộc**
+
+Mật khẩu shadowsocks.
+
+#### plugin
+
+Plugin SIP003 của Shadowsocks, được triển khai nội bộ.
+
+Chỉ hỗ trợ `obfs-local` và `v2ray-plugin`.
+
+#### plugin_opts
+
+Các tùy chọn của plugin SIP003 Shadowsocks.
+
+#### network
+
+Mạng được bật.
+
+Một trong `tcp` `udp`.
+
+Cả hai được bật theo mặc định.
+
+#### udp_over_tcp
+
+Cấu hình UDP over TCP.
+
+Xem [UDP over TCP](/configuration/shared/udp-over-tcp/) để biết chi tiết.
+
+Xung đột với `multiplex`.
+
+#### multiplex
+
+Xem [Multiplex](/configuration/shared/multiplex/#outbound) để biết chi tiết.
+
+### Trường Dial [#dial-fields]
+
+Xem [Trường Dial](/configuration/shared/dial/) để biết chi tiết.

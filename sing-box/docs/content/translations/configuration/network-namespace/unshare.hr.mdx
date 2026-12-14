@@ -1,0 +1,36 @@
+---
+title: Unshare
+---
+
+<Callout type="info" title="Od verzije sing-box 1.14.0" />
+
+Stvara novi mrežni prostor imena bez root ovlasti.
+
+<Callout type="info">
+
+Rad bez root ovlasti zahtijeva da jezgra dopušta stvaranje korisničkih prostora imena bez privilegija.
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "network_namespaces": [
+    {
+      "type": "unshare",
+      "tag": "",
+      "pid_file": ""
+    }
+  ]
+}
+```
+
+### Polja [#fields]
+
+#### pid_file
+
+Ako je postavljeno, PID procesa koji drži prostor imena otvorenim zapisuje se na ovu putanju.
+
+U prostor imena može se ući naredbom `nsenter -t <pid> -n` kada se sing-box izvodi kao root,
+ili `nsenter -t <pid> -U --preserve-credentials -n` u suprotnom.

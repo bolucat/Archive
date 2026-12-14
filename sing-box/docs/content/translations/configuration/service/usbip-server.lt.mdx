@@ -1,0 +1,71 @@
+---
+title: USB/IP serveris
+---
+
+<Callout type="info" title="Nuo sing-box 1.14.0" />
+
+USB/IP serverio paslauga eksportuoja vietinius USB įrenginius per [USB/IP](https://usbip.sourceforge.net/),
+kad juos galėtų importuoti [USB/IP klientas](/configuration/service/usbip-client/) arba standartinis USB/IP klientas.
+
+Prieinama Linux, Windows ir macOS sistemose (macOS reikalinga kompiliacija su CGO, o įrenginių eksportavimui būtina išjungti System Integrity Protection). Neprieinama iOS sistemoje.
+
+### Struktūra [#structure]
+
+```json
+{
+  "type": "usbip-server",
+
+  ... // Listen laukai
+
+  "provider": "",
+  "devices": []
+}
+```
+
+### Listen laukai [#listen-fields]
+
+Išsamiau žr. [Listen laukai](/configuration/shared/listen/).
+
+Numatytoji `listen_port` reikšmė – `3240`.
+
+### Laukai [#fields]
+
+#### provider
+
+Įrenginių šaltinio teikėjas.
+
+- `default`: Eksportuoja vietinius įrenginius, atitinkančius `devices`. Numatytoji reikšmė.
+- `dynamic`: Įrenginiai pateikiami vykdymo metu per [sing-box API](/configuration/service/api/) klientą vietoj konfigūracijos palaikomose platformose: [macOS](/clients/apple/) ir [Android](/clients/android/) sing-box grafinėse programose bei Chromium pagrindu veikiančiose naršyklėse su [sing-box valdymo skydeliu](https://github.com/SagerNet/sing-box-dashboard).
+
+<Callout type="info">
+
+`default` teikėjas palaikomas tik paleidžiant tiesiogiai per CLI Linux, Windows
+ir macOS sistemose, ir reikalauja išplėstinių privilegijų.
+
+</Callout>
+
+#### devices
+
+**Privaloma** su `default` teikėju.
+
+Įrenginių atitikčių sąrašas, parenkantis, kuriuos vietinius USB įrenginius eksportuoti.
+
+Objekto formatas:
+
+```json
+{
+  "bus_id": "",
+  "vendor_id": 0,
+  "product_id": 0,
+  "serial": ""
+}
+```
+
+Objekto laukai:
+
+- `bus_id`: USB magistralės ID, pvz., `1-2`.
+- `vendor_id`: USB gamintojo ID skaičiumi.
+- `product_id`: USB produkto ID skaičiumi.
+- `serial`: Įrenginio serijos numeris.
+
+Viename objekte turi atitikti visi nurodyti laukai; keli objektai sujungiami kaip sąjunga. Būtinas bent vienas laukas.

@@ -1,0 +1,98 @@
+---
+title: OpenConnect
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+### Struktur
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "tag": "",
+
+        "endpoint": "oc-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### Field
+
+#### endpoint
+
+**Wajib**
+
+Tag dari [Endpoint OpenConnect](/configuration/endpoint/openconnect/).
+
+Kueri DNS dikirim ke resolver yang di-push oleh server VPN melalui endpoint OpenConnect.
+
+#### accept_default_resolvers
+
+Menerima resolver umum yang di-push oleh server VPN untuk kueri yang tidak cocok.
+
+Jika diaktifkan, resolver umum digunakan sebagai default hanya jika server meminta semua DNS melalui terowongan, atau jika server tidak menyediakan aturan atau sufiks split-DNS. Jika tidak, kueri yang tidak cocok mengembalikan `NXDOMAIN`.
+
+#### accept_search_domain
+
+Jika diaktifkan dan search domain yang di-push tersedia, kueri label tunggal (misalnya, `intranet`) dicoba ulang dengan setiap search domain hingga salah satunya berhasil di-resolve.
+
+Jika setiap ekspansi search domain mengembalikan `NXDOMAIN`, nama asli yang tidak lengkap mengikuti perilaku resolver default normal.
+
+### Contoh-contoh
+
+<Tabs items={["Hanya split DNS", "Terima resolver default yang di-push"]}>
+<Tab value="Hanya split DNS">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "openconnect",
+        "tag": "oc",
+        "endpoint": "oc-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "oc",
+        "action": "route",
+        "server": "oc"
+      }
+    ],
+    "final": "local"
+  }
+}
+```
+
+</Tab>
+<Tab value="Terima resolver default yang di-push">
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "openconnect",
+        "endpoint": "oc-client",
+        "accept_default_resolvers": true,
+        "accept_search_domain": true
+      }
+    ]
+  }
+}
+```
+
+</Tab>
+</Tabs>

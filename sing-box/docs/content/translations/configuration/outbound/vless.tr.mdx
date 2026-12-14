@@ -1,0 +1,86 @@
+---
+title: VLESS
+---
+
+### Yapı [#structure]
+
+```json
+{
+  "type": "vless",
+  "tag": "vless-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+  "flow": "xtls-rprx-vision",
+  "network": "tcp",
+  "tls": {},
+  "packet_encoding": "",
+  "multiplex": {},
+  "transport": {},
+
+  ... // Dial alanları
+}
+```
+
+### Alanlar [#fields]
+
+#### server
+
+**Zorunlu**
+
+Sunucu adresi.
+
+#### server_port
+
+**Zorunlu**
+
+Sunucu bağlantı noktası.
+
+#### uuid
+
+**Zorunlu**
+
+VLESS kullanıcı kimliği.
+
+#### flow
+
+VLESS alt protokolü.
+
+Kullanılabilir değerler:
+
+* `xtls-rprx-vision`
+
+#### network
+
+Etkin ağ.
+
+`tcp` veya `udp` değerlerinden biri.
+
+Varsayılan olarak her ikisi de etkindir.
+
+#### tls
+
+TLS yapılandırması; [TLS](/configuration/shared/tls/#outbound) bölümüne bakın.
+
+#### packet_encoding
+
+UDP paket kodlaması; varsayılan olarak xudp kullanılır.
+
+| Kodlama    | Açıklama                     |
+|------------|------------------------------|
+| (yok)      | Devre dışı                   |
+| packetaddr | v2ray 5+ tarafından desteklenir |
+| xudp       | xray tarafından desteklenir  |
+
+#### multiplex
+
+Ayrıntılar için [Multiplex](/configuration/shared/multiplex/#outbound) bölümüne bakın.
+
+#### transport
+
+V2Ray Taşıma yapılandırması; [V2Ray Taşıma](/configuration/shared/v2ray-transport/) bölümüne bakın.
+
+### Dial alanları [#dial-fields]
+
+Ayrıntılar için [Dial alanları](/configuration/shared/dial/) bölümüne bakın.

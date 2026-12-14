@@ -1,0 +1,91 @@
+---
+title: TUIC
+---
+
+### 구조
+
+```json
+{
+  "type": "tuic",
+  "tag": "tuic-in",
+  
+  ... // 리슨 필드
+
+  "users": [
+    {
+      "name": "sekai",
+      "uuid": "059032A9-7D40-4A96-9BB1-36823D848068",
+      "password": "hello"
+    }
+  ],
+  "congestion_control": "cubic",
+  "auth_timeout": "3s",
+  "zero_rtt_handshake": false,
+  "heartbeat": "10s",
+  "tls": {},
+
+  ... // QUIC 필드
+}
+```
+
+### 리슨 필드
+
+자세한 내용은 [리슨 필드](/configuration/shared/listen/)를 참조하세요.
+
+### 필드
+
+#### users
+
+TUIC 사용자입니다.
+
+#### users.uuid
+
+**필수**
+
+TUIC 사용자 UUID입니다.
+
+#### users.password
+
+TUIC 사용자 비밀번호입니다.
+
+#### congestion_control
+
+QUIC 혼잡 제어 알고리즘입니다.
+
+`cubic`, `new_reno`, `bbr` 중 하나입니다.
+
+기본값은 `cubic`입니다.
+
+#### auth_timeout
+
+클라이언트가 인증 명령을 보낼 때까지 서버가 기다리는 시간입니다.
+
+기본값은 `3s`입니다.
+
+#### zero_rtt_handshake
+
+클라이언트 측에서 0-RTT QUIC 연결 핸드셰이크를 활성화합니다.  
+프로토콜이 완전히 멀티플렉싱되므로 성능에 큰 영향을 주지 않습니다.  
+
+<Callout type="warn">
+
+재전송 공격에 취약하므로 비활성화하는 것을 강력히 권장합니다.
+[Attack of the clones](https://blog.cloudflare.com/even-faster-connection-establishment-with-quic-0-rtt-resumption/#attack-of-the-clones)를 참조하세요.
+
+</Callout>
+
+#### heartbeat
+
+연결을 유지하기 위해 하트비트 패킷을 보내는 간격입니다.
+
+기본값은 `10s`입니다.
+
+#### tls
+
+**필수**
+
+TLS 설정입니다. [TLS](/configuration/shared/tls/#인바운드)를 참조하세요.
+
+### QUIC 필드
+
+자세한 내용은 [QUIC 필드](/configuration/shared/quic/)를 참조하세요.

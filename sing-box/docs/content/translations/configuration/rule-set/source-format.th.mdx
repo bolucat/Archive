@@ -1,0 +1,60 @@
+---
+title: รูปแบบต้นฉบับ
+---
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.14.0">
+
+➕ เวอร์ชัน `5`
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.13.0">
+
+➕ เวอร์ชัน `4`
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.11.0">
+
+➕ เวอร์ชัน `3`
+
+</Callout>
+
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.10.0">
+
+➕ เวอร์ชัน `2`
+
+</Callout>
+
+### โครงสร้าง [#structure]
+
+```json
+{
+  "version": 3,
+  "rules": []
+}
+```
+
+### การคอมไพล์ [#compile]
+
+ใช้ `sing-box rule-set compile [--output <file-name>.srs] <file-name>.json` เพื่อคอมไพล์ต้นฉบับเป็นชุดกฎแบบไบนารี
+
+### ฟิลด์ [#fields]
+
+#### version
+
+**จำเป็น**
+
+เวอร์ชันของชุดกฎ
+
+* 1: sing-box 1.8.0: เวอร์ชันชุดกฎเริ่มต้น
+* 2: sing-box 1.10.0: ปรับปรุงการใช้หน่วยความจำของกฎ `domain_suffix` ในชุดกฎแบบไบนารี
+* 3: sing-box 1.11.0: เพิ่มรายการกฎ `network_type`, `network_is_expensive` และ `network_is_constrained`
+* 4: sing-box 1.13.0: เพิ่มรายการกฎ `network_interface_address` และ `default_interface_address`
+* 5: sing-box 1.14.0: เพิ่มรายการกฎ `package_name_regex`
+
+#### rules
+
+**จำเป็น**
+
+รายการของ[กฎแบบไม่มีส่วนหัว](/configuration/rule-set/headless-rule/)

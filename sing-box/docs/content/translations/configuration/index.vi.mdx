@@ -1,0 +1,62 @@
+---
+title: Giới thiệu
+---
+
+sing-box sử dụng JSON cho các tệp cấu hình.
+### Cấu trúc
+
+```json
+{
+  "$schema": "https://sing-box.sagernet.org/schema.json",
+  "log": {},
+  "dns": {},
+  "ntp": {},
+  "certificate": {},
+  "certificate_providers": [],
+  "http_clients": [],
+  "network_namespaces": [],
+  "endpoints": [],
+  "inbounds": [],
+  "outbounds": [],
+  "route": {},
+  "services": [],
+  "experimental": {}
+}
+```
+
+### Các trường
+
+| Khóa | Định dạng |
+|----------------|---------------------------------|
+| `$schema`      | [JSON Schema](/configuration/schema/)        |
+| `log`          | [Nhật ký](/configuration/log/)                   |
+| `dns`          | [DNS](/configuration/dns/)                   |
+| `ntp`          | [NTP](/configuration/ntp/)                   |
+| `certificate`  | [Chứng chỉ](/configuration/certificate/)   |
+| `certificate_providers` | [Nhà cung cấp chứng chỉ](/configuration/shared/certificate-provider/) |
+| `http_clients` | [Máy khách HTTP](/configuration/shared/http-client/) |
+| `network_namespaces` | [Không gian tên mạng](/configuration/network-namespace/) |
+| `endpoints`    | [Điểm cuối](/configuration/endpoint/)         |
+| `inbounds`     | [Đầu vào](/configuration/inbound/)           |
+| `outbounds`    | [Đầu ra](/configuration/outbound/)         |
+| `route`        | [Định tuyến](/configuration/route/)               |
+| `services`     | [Dịch vụ](/configuration/service/)           |
+| `experimental` | [Thử nghiệm](/configuration/experimental/) |
+
+### Kiểm tra
+
+```bash
+sing-box check
+```
+
+### Định dạng
+
+```bash
+sing-box format -w -c config.json -D config_directory
+```
+
+### Hợp nhất
+
+```bash
+sing-box merge output.json -c config.json -D config_directory
+```

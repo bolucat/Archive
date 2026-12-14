@@ -1,0 +1,78 @@
+---
+title: IKEv2
+---
+
+<Callout type="info" title="sing-box 1.15.0 سے" />
+
+### ساخت [#structure]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "ikev2",
+        "tag": "",
+
+        "endpoint": "ikev2-client",
+        "accept_default_resolvers": false,
+        "accept_search_domain": false
+      }
+    ]
+  }
+}
+```
+
+### فیلڈز [#fields]
+
+#### endpoint
+
+**لازمی**
+
+[IKEv2 کلائنٹ اینڈ پوائنٹ](/configuration/endpoint/ikev2-client/) کا ٹیگ۔
+
+ہر کلائنٹ اینڈ پوائنٹ صرف ایک IKEv2 DNS سرور استعمال کر سکتا ہے۔
+
+DNS کیوریز اینڈ پوائنٹ کے ذریعے IKEv2 سرور کی جانب سے پُش کیے گئے DNS سرورز کو بھیجی جاتی ہیں۔ پُش کیے گئے اسپلٹ DNS ڈومینز ([RFC 8598](https://datatracker.ietf.org/doc/html/rfc8598)) کے تحت کیوریز ہمیشہ انہیں استعمال کرتی ہیں۔
+
+پُش کی گئی DNS سیٹنگز آپریٹنگ سسٹم میں انسٹال نہیں کی جاتیں۔
+
+#### accept_default_resolvers
+
+جب کوئی اسپلٹ DNS ڈومینز پُش نہ کیے جائیں تو پُش کیے گئے DNS سرورز کو ڈیفالٹ ریزالورز کے طور پر استعمال کریں۔
+
+بصورت دیگر، پُش کیے گئے اسپلٹ DNS ڈومینز سے باہر کی کیوریز `NXDOMAIN` واپس کرتی ہیں۔
+
+#### accept_search_domain
+
+فعال ہونے پر، پُش کیے گئے اسپلٹ DNS ڈومینز کو سرچ ڈومینز کے طور پر بھی استعمال کیا جاتا ہے: سنگل لیبل کیوریز (مثال کے طور پر `intranet`) کو ان میں سے ہر ایک کے ساتھ دوبارہ آزمایا جاتا ہے جب تک کہ کوئی حل نہ ہو جائے۔
+
+اگر ہر توسیع `NXDOMAIN` واپس کرے تو اصل سنگل لیبل کیوری معمول کے ڈیفالٹ ریزالور رویے کی پیروی کرتی ہے۔
+
+### مثال [#example]
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      },
+      {
+        "type": "ikev2",
+        "tag": "ikev2-dns",
+        "endpoint": "ikev2-client"
+      }
+    ],
+    "rules": [
+      {
+        "preferred_by": "ikev2-dns",
+        "action": "route",
+        "server": "ikev2-dns"
+      }
+    ],
+    "final": "local"
+  }
+}
+```

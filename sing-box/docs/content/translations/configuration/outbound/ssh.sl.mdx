@@ -1,0 +1,104 @@
+---
+title: SSH
+---
+
+<Callout type="info" title="Spremembe v različici sing-box 1.14.0">
+
+- ➕ [cipher](#cipher)
+- ➕ [mac](#mac)
+- ➕ [kex_algorithm](#kex_algorithm)
+
+</Callout>
+
+### Struktura [#structure]
+
+```json
+{
+  "type": "ssh",
+  "tag": "ssh-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 22,
+  "user": "root",
+  "password": "admin",
+  "private_key": "",
+  "private_key_path": "$HOME/.ssh/id_rsa",
+  "private_key_passphrase": "",
+  "host_key": [
+    "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdH..."
+  ],
+  "host_key_algorithms": [],
+  "client_version": "SSH-2.0-OpenSSH_7.4p1",
+  "cipher": [],
+  "mac": [],
+  "kex_algorithm": [],
+
+  ... // Polja za povezovanje
+}
+```
+
+### Polja [#fields]
+
+#### server
+
+**Obvezno**
+
+Naslov strežnika.
+
+#### server_port
+
+Vrata strežnika. Če je prazno, se uporabi 22.
+
+#### user
+
+Uporabnik SSH; če je prazno, se uporabi `root`.
+
+#### password
+
+Geslo.
+
+#### private_key
+
+Zasebni ključ.
+
+#### private_key_path
+
+Pot do zasebnega ključa.
+
+#### private_key_passphrase
+
+Geslo zasebnega ključa.
+
+#### host_key
+
+Ključ gostitelja. Če je prazno, sprejme katerega koli.
+
+#### host_key_algorithms
+
+Algoritmi ključa gostitelja.
+
+#### client_version
+
+Različica odjemalca. Če je prazno, se uporabi naključna različica.
+
+#### cipher
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Dovoljene šifre. Če je prazno, se uporabijo privzete vrednosti.
+
+#### mac
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Dovoljeni algoritmi MAC. Če je prazno, se uporabijo privzete vrednosti.
+
+#### kex_algorithm
+
+<Callout type="info" title="Od različice sing-box 1.14.0" />
+
+Dovoljeni algoritmi za izmenjavo ključev. Če je prazno, se uporabijo privzete vrednosti.
+
+### Polja za povezovanje [#dial-fields]
+
+Podrobnosti so v [Polja za povezovanje](/configuration/shared/dial/).

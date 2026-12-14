@@ -1,0 +1,174 @@
+---
+title: WireGuard
+---
+
+<Callout type="error" title="sing-box 1.11.0で非推奨">
+
+WireGuardアウトバウンドは非推奨となり、sing-box 1.13.0で削除されます。[移行](/migration/#wireguardアウトバウンドからエンドポイントへの移行)を確認してください。
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.11.0での変更">
+
+- 🗑️ [gso](#gso)
+
+</Callout>
+
+<Callout type="info" title="sing-box 1.8.0での変更">
+
+- ➕ [gso](#gso)
+
+</Callout>
+
+### 構造
+
+```json
+{
+  "type": "wireguard",
+  "tag": "wireguard-out",
+  
+  "server": "127.0.0.1",
+  "server_port": 1080,
+  "system_interface": false,
+  "interface_name": "wg0",
+  "local_address": [
+    "10.0.0.1/32"
+  ],
+  "private_key": "YNXtAzepDqRv9H52osJVDQnznT5AM11eCK3ESpwSt04=",
+  "peers": [
+    {
+      "server": "127.0.0.1",
+      "server_port": 1080,
+      "public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+      "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+      "allowed_ips": [
+        "0.0.0.0/0"
+      ],
+      "reserved": [0, 0, 0]
+    }
+  ],
+  "peer_public_key": "Z1XXLsKYkYxuiYjJIkRvtIKFepCYHTgON+GwPq7SOV4=",
+  "pre_shared_key": "31aIhAPwktDGpH4JDhA8GNvjFXEf/a6+UaQRyOAiyfM=",
+  "reserved": [0, 0, 0],
+  "workers": 4,
+  "mtu": 1408,
+  "network": "tcp",
+
+  // 非推奨
+  
+  "gso": false,
+
+  ... // ダイヤルフィールド
+}
+```
+
+### フィールド
+
+#### server
+
+**マルチピアが無効な場合は必須**
+
+サーバアドレス。
+
+#### server_port
+
+**マルチピアが無効な場合は必須**
+
+サーバポート。
+
+#### system_interface
+
+システムインターフェイスを使用します。
+
+権限が必要で、既存のシステムインターフェイスと競合してはなりません。
+
+#### interface_name
+
+システムインターフェイスのカスタムインターフェイス名。
+
+#### gso
+
+<Callout type="error" title="sing-box 1.11.0で非推奨">
+
+GSOは利用可能な場合に自動的に有効になります。
+
+</Callout>
+
+<Callout type="info">
+
+Linuxでのみサポートされます。
+
+</Callout>
+
+Generic Segmentation Offloadの有効化を試みます。
+
+#### local_address
+
+**必須**
+
+インターフェイスに割り当てるIP（v4またはv6）アドレスプレフィックスのリスト。
+
+#### private_key
+
+**必須**
+
+WireGuardにはbase64でエンコードされた公開鍵と秘密鍵が必要です。これらはwg(8)ユーティリティを使用して生成できます:
+
+```shell
+wg genkey
+echo "private key" | wg pubkey
+```
+
+#### peers
+
+マルチピアのサポート。
+
+有効にすると、`server, server_port, peer_public_key, pre_shared_key`は無視されます。
+
+#### peers.allowed_ips
+
+WireGuardの許可されたIP。
+
+#### peers.reserved
+
+WireGuardの予約フィールドのバイト。
+
+空の場合は`$outbound.reserved`が使用されます。
+
+#### peer_public_key
+
+**マルチピアが無効な場合は必須**
+
+WireGuardピアの公開鍵。
+
+#### pre_shared_key
+
+WireGuardの事前共有鍵。
+
+#### reserved
+
+WireGuardの予約フィールドのバイト。
+
+#### workers
+
+WireGuardのワーカー数。
+
+デフォルトではCPU数が使用されます。
+
+#### mtu
+
+WireGuardのMTU。
+
+空の場合は1408が使用されます。
+
+#### network
+
+有効にするネットワーク。
+
+`tcp`または`udp`のいずれか。
+
+デフォルトでは両方が有効です。
+
+### ダイヤルフィールド
+
+詳細は[ダイヤルフィールド](/configuration/shared/dial/)を参照してください。

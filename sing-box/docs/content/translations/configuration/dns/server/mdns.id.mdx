@@ -1,0 +1,42 @@
+---
+title: mDNS
+---
+
+<Callout type="info" title="Sejak sing-box 1.14.0" />
+
+### Struktur
+
+```json
+{
+  "dns": {
+    "servers": [
+      {
+        "type": "mdns",
+        "tag": "",
+
+        "interface": [],
+
+        // Field Dial
+      }
+    ]
+  }
+}
+```
+
+<Callout type="info">
+
+`*.local.` dan zona balik link-local IPv4/IPv6 juga di-resolve oleh server [Lokal](/configuration/dns/server/local/).
+
+</Callout>
+
+### Field
+
+#### interface
+
+Daftar nama antarmuka jaringan untuk mengirim kueri mDNS.
+
+Jika kosong, semua antarmuka yang aktif, mendukung multicast, dan bukan loopback akan digunakan.
+
+### Field Dial
+
+Lihat [Field Dial](/configuration/shared/dial/) untuk detailnya.

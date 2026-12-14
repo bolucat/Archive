@@ -1,0 +1,130 @@
+---
+title: सोर्सवरून बिल्ड करा
+---
+
+## आवश्यकता [#requirements]
+
+### sing-box 1.15
+
+* Go 1.26.11 - ~
+
+### sing-box 1.14
+
+* Go 1.26.0 - ~
+
+### sing-box 1.11
+
+* Go 1.23.1 - ~
+
+### sing-box 1.10
+
+* Go 1.20.0 - ~
+
+### sing-box 1.9
+
+* Go 1.18.5 - 1.22.x
+* `with_quic` किंवा `with_utls` टॅग सक्षम असताना Go 1.20.0 - 1.22.x
+
+## साधा बिल्ड [#simple-build]
+
+```bash
+make
+```
+
+किंवा बायनरी बिल्ड करून `$GOBIN` मध्ये इंस्टॉल करा :
+
+```bash
+make install
+```
+
+## कस्टम बिल्ड [#custom-build]
+
+```bash
+TAGS="tag_a tag_b" make
+```
+
+किंवा
+
+```bash
+go build -tags "tag_a tag_b" ./cmd/sing-box
+```
+
+## बिल्ड टॅग [#build-tags]
+
+| बिल्ड टॅग                          | डिफॉल्टनुसार सक्षम   | वर्णन                                                                                                                                                                                                                                                                                                                    |
+|------------------------------------|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `with_quic`                        | ✅     | QUIC समर्थनासह बिल्ड करा, [QUIC आणि HTTP3 DNS ट्रान्सपोर्ट](/configuration/dns/server/), [Naive इनबाउंड](/configuration/inbound/naive/), [Hysteria इनबाउंड](/configuration/inbound/hysteria/), [Hysteria आउटबाउंड](/configuration/outbound/hysteria/) आणि [V2Ray ट्रान्सपोर्ट#QUIC](/configuration/shared/v2ray-transport/#quic) पहा. |
+| `with_grpc`                        | ❌    | मानक gRPC समर्थनासह बिल्ड करा, [V2Ray ट्रान्सपोर्ट#gRPC](/configuration/shared/v2ray-transport/#grpc) पहा.                                                                                                                                                                                                                      |
+| `with_dhcp`                        | ✅     | DHCP समर्थनासह बिल्ड करा, [DHCP DNS ट्रान्सपोर्ट](/configuration/dns/server/) पहा.                                                                                                                                                                                                                                                 |
+| `with_wireguard`                   | ✅     | WireGuard समर्थनासह बिल्ड करा, [WireGuard आउटबाउंड](/configuration/outbound/wireguard/) पहा.                                                                                                                                                                                                                                    |
+| `with_ikev2`                       | ✅     | IKEv2 समर्थनासह बिल्ड करा, [IKEv2 क्लायंट एंडपॉइंट](/configuration/endpoint/ikev2-client/), [IKEv2 सर्व्हर एंडपॉइंट](/configuration/endpoint/ikev2-server/) आणि [IKEv2 DNS सर्व्हर](/configuration/dns/server/ikev2/) पहा.                                                                                                         |
+| `with_utls`                        | ✅     | TLS आउटबाउंडसाठी [uTLS](https://github.com/refraction-networking/utls) समर्थनासह बिल्ड करा, [TLS](/configuration/shared/tls/#utls) पहा.                                                                                                                                                                                          |
+| `with_acme`                        | ✅     | ACME TLS प्रमाणपत्र जारीकर्ता समर्थनासह बिल्ड करा, [TLS](/configuration/shared/tls/) पहा.                                                                                                                                                                                                                                         |
+| `with_clash_api`                   | ✅     | Clash API समर्थनासह बिल्ड करा, [Clash API](/configuration/experimental/clash-api/) पहा.                                                                                                                                                                                                                                         |
+| `with_v2ray_api`                   | ❌    | V2Ray API समर्थनासह बिल्ड करा, [V2Ray API](/configuration/experimental/v2ray-api/) पहा.                                                                                                                                                                                                                                         |
+| `with_gvisor`                      | ❌     | gVisor समर्थनासह बिल्ड करा, जे कालबाह्य `gvisor` / `mixed` [Tun स्टॅक](/configuration/inbound/tun/#stack) साठी आवश्यक आहे.                                                                                                                                                                   |
+| `with_embedded_tor` (CGO आवश्यक) | ❌    | एम्बेडेड Tor समर्थनासह बिल्ड करा, [Tor आउटबाउंड](/configuration/outbound/tor/) पहा.                                                                                                                                                                                                                                             |
+| `with_tailscale`                   | ✅     | Tailscale समर्थनासह बिल्ड करा, [Tailscale एंडपॉइंट](/configuration/endpoint/tailscale/) पहा.                                                                                                                                                                                                                                     |
+| `with_naive_outbound`              | ✅     | NaiveProxy आउटबाउंड समर्थनासह बिल्ड करा, [NaiveProxy आउटबाउंड](/configuration/outbound/naive/) पहा.                                                                                                                                                                                                                             |
+| `with_cloudflared`                 | ✅     | Cloudflare Tunnel इनबाउंड समर्थनासह बिल्ड करा, [Cloudflared इनबाउंड](/configuration/inbound/cloudflared/) पहा.                                                                                                                                                                                                                  |
+| `badlinkname`                      | ✅     | अंतर्गत मानक लायब्ररी फंक्शनसाठी `go:linkname` ॲक्सेस सक्षम करा.                                                                                                                                                                                                                                                            |
+| `tfogo_checklinkname0`             | ✅     | बिल्ड `-checklinkname=0` लिंकर फ्लॅग वापरतो हे दर्शवते. `badlinkname` सोबत आवश्यक.                                                                                                                                                                                                                            |
+
+तुम्ही नेमके काय जोडत आहात हे पूर्णपणे माहीत नसल्यास डिफॉल्ट बिल्ड टॅग यादी बदलण्याची शिफारस केली जात नाही.
+
+## लिंकर फ्लॅग [#linker-flags]
+
+अधिकृत बिल्डसाठी आवश्यक लिंकर फ्लॅग `release/LDFLAGS` मध्ये ठेवले जातात. डाउनस्ट्रीम बिल्डने ती फाइल न बदलता वापरावी.
+
+| फ्लॅग                                                        | वर्णन                                                                                                                                                                                                             |
+|-------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `-checklinkname=0`                                          | `badlinkname` बिल्ड टॅगसोबत आवश्यक.                                                                                                                                                                     |
+
+## डाउनस्ट्रीम पॅकेजरसाठी [#for-downstream-packagers]
+
+डाउनस्ट्रीम पॅकेजरना थेट संदर्भ देण्यासाठी डिफॉल्ट बिल्ड टॅग याद्या आणि लिंकर फ्लॅग रिपॉझिटरीमध्ये फाइल म्हणून उपलब्ध आहेत :
+
+| फाइल | वर्णन |
+|------|-------------|
+| `release/DEFAULT_BUILD_TAGS` | Linux (सामान्य आर्किटेक्चर), Darwin आणि Android साठी डिफॉल्ट. |
+| `release/DEFAULT_BUILD_TAGS_WINDOWS` | Windows साठी डिफॉल्ट (`with_purego` समाविष्ट). |
+| `release/DEFAULT_BUILD_TAGS_OTHERS` | इतर प्लॅटफॉर्मसाठी डिफॉल्ट (`with_naive_outbound` नाही). |
+| `release/LDFLAGS` | आवश्यक लिंकर फ्लॅग (वर पहा). |
+
+## with_naive_outbound
+
+NaiveProxy आउटबाउंडसाठी तुमच्या लक्ष्य प्लॅटफॉर्मनुसार विशेष बिल्ड कॉन्फिगरेशन आवश्यक असते.
+
+### समर्थित प्लॅटफॉर्म [#supported-platforms]
+
+| प्लॅटफॉर्म        | आर्किटेक्चर                                          | मोड   | आवश्यकता                                                    |
+|-----------------|--------------------------------------------------------|--------|-----------------------------------------------------------------|
+| Linux           | amd64, arm64                                           | purego | काहीही नाही (अधिकृत रिलीझमध्ये लायब्ररी समाविष्ट)                    |
+| Linux           | 386, amd64, arm, arm64, mipsle, mips64le, riscv64, loong64 | CGO    | Chromium टूलचेन, रनटाइमवर glibc >= 2.31 (loong64: >= 2.36) |
+| Linux (musl)    | 386, amd64, arm, arm64, mipsle, riscv64, loong64       | CGO    | Chromium टूलचेन                                              |
+| Windows         | amd64, arm64                                           | purego | काहीही नाही (अधिकृत रिलीझमध्ये लायब्ररी समाविष्ट)                    |
+| Apple प्लॅटफॉर्म | *                                                      | CGO    | Xcode                                                           |
+| Android         | *                                                      | CGO    | Android NDK                                                     |
+
+### Windows
+
+`with_purego` टॅग वापरा.
+
+अधिकृत रिलीझसाठी, आर्काइव्हमध्ये `libcronet.dll` समाविष्ट आहे. स्वतः बिल्ड केलेल्या बायनरीसाठी, [cronet-go च्या प्रकाशन पृष्ठावरून](https://github.com/sagernet/cronet-go/releases) डाउनलोड करा आणि `sing-box.exe` असलेल्याच डिरेक्टरीमध्ये किंवा `PATH` मधील एखाद्या डिरेक्टरीमध्ये ठेवा.
+
+### Linux (purego, फक्त amd64/arm64) [#linux-purego-amd64arm64-only]
+
+`with_purego` टॅग वापरा.
+
+अधिकृत रिलीझसाठी, आर्काइव्हमध्ये `libcronet.so` समाविष्ट आहे. स्वतः बिल्ड केलेल्या बायनरीसाठी, [cronet-go च्या प्रकाशन पृष्ठावरून](https://github.com/sagernet/cronet-go/releases) डाउनलोड करा आणि sing-box बायनरी असलेल्याच डिरेक्टरीमध्ये किंवा सिस्टम लायब्ररी पाथमध्ये ठेवा.
+
+### Linux (CGO)
+
+[cronet-go](https://github.com/sagernet/cronet-go#linux-build-instructions) पहा.
+
+- **glibc बिल्ड**: रनटाइमवर glibc >= 2.31 आवश्यक
+- **musl बिल्ड**: `with_musl` टॅग वापरा, स्टॅटिकली लिंक्ड, कोणत्याही रनटाइम आवश्यकतेशिवाय
+
+### Apple प्लॅटफॉर्म / Android [#apple-platforms--android]
+
+[cronet-go](https://github.com/sagernet/cronet-go) पहा.

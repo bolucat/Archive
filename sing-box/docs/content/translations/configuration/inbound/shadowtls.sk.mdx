@@ -1,0 +1,107 @@
+---
+title: ShadowTLS
+---
+
+<Callout type="info" title="Zmeny v sing-box 1.12.0">
+
+- ➕ [wildcard_sni](#wildcard_sni)
+
+</Callout>
+
+### Štruktúra [#structure]
+
+```json
+{
+  "type": "shadowtls",
+  "tag": "st-in",
+
+  ... // Polia počúvania
+
+  "version": 3,
+  "password": "fuck me till the daylight",
+  "users": [
+    {
+      "name": "sekai",
+      "password": "8JCsPssfgS8tiRwiMlhARg=="
+    }
+  ],
+  "handshake": {
+    "server": "google.com",
+    "server_port": 443,
+    
+    ... // Polia vytáčania
+  },
+  "handshake_for_server_name": {
+    "example.com": {
+      "server": "example.com",
+      "server_port": 443,
+
+      ... // Polia vytáčania
+    }
+  },
+  "strict_mode": false,
+  "wildcard_sni": ""
+}
+```
+
+### Polia počúvania [#listen-fields]
+
+Podrobnosti sú uvedené v časti [Polia počúvania](/configuration/shared/listen/).
+
+### Polia [#fields]
+
+#### version
+
+Verzia protokolu ShadowTLS.
+
+| Hodnota | Verzia protokolu |
+|---|---|
+| `1` (predvolené) | [ShadowTLS v1](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v1) |
+| `2` | [ShadowTLS v2](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-en.md#v2) |
+| `3` | [ShadowTLS v3](https://github.com/ihciah/shadow-tls/blob/master/docs/protocol-v3-en.md) |
+
+#### password
+
+Heslo ShadowTLS.
+
+Dostupné iba v protokole ShadowTLS 2.
+
+#### users
+
+Používatelia ShadowTLS.
+
+Dostupné iba v protokole ShadowTLS 3.
+
+#### handshake
+
+**Povinné**
+
+Ak je `wildcard_sni` nastavené na `all`, adresa servera je voliteľná.
+
+Adresa servera na handshake a [polia vytáčania](/configuration/shared/dial/).
+
+#### handshake_for_server_name
+
+Adresa servera na handshake a [polia vytáčania](/configuration/shared/dial/) pre konkrétny názov servera.
+
+Dostupné iba v protokole ShadowTLS 2/3.
+
+#### strict_mode
+
+Striktný režim ShadowTLS.
+
+Dostupné iba v protokole ShadowTLS 3.
+
+#### wildcard_sni
+
+Režim zástupného SNI ShadowTLS.
+
+Dostupné hodnoty:
+
+* `off`: (predvolené) Vypnuté.
+* `authed`: Overeným spojeniam bude cieľ prepísaný na `(servername):443`
+* `all`: Všetkým spojeniam bude cieľ prepísaný na `(servername):443`
+
+Spojenia zodpovedajúce `handshake_for_server_name` navyše nie sú ovplyvnené.
+
+Dostupné iba v protokole ShadowTLS 3.
