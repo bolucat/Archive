@@ -35,8 +35,8 @@ typedef struct _HevSocks5UDPFrame HevSocks5UDPFrame;
 struct _HevSocks5UDPFrame
 {
     HevListNode node;
-    HevSocks5Addr addr;
     struct pbuf *data;
+    HevSocks5Addr addr;
 };
 
 static int
@@ -72,6 +72,23 @@ task_io_yielder (HevTaskYieldType type, void *data)
     hev_socks5_tunnel_update_session (node);
 
     return res;
+}
+
+static void
+hev_socks5_session_udp_update (HevSocks5SessionUDP *self, int replied)
+{
+    int timeout;
+
+    if (self->established)
+        return;
+
+    self->replied |= replied;
+    if (!self->replied || ((int)(hev_time_ms () - self->stream_ts) < 0))
+        return;
+
+    self->established = 1;
+    timeout = hev_config_get_misc_udp_read_write_timeout ();
+    hev_socks5_set_timeout (HEV_SOCKS5 (self), timeout);
 }
 
 static int
@@ -116,6 +133,8 @@ hev_socks5_session_udp_fwd_f (HevSocks5SessionUDP *self)
             pbuf_free (buf);
             self->frames--;
         }
+
+        hev_socks5_session_udp_update (self, 0);
     }
 
     return 1;
@@ -199,6 +218,8 @@ hev_socks5_session_udp_fwd_b (HevSocks5SessionUDP *self, char *buf,
         return -1;
     }
 
+    hev_socks5_session_udp_update (self, 1);
+
     gso = hev_tunnel_get_offload () & HEV_TUNNEL_OFFLOAD_UDP;
 
     for (i = 0; i < res; i += n) {
@@ -265,6 +286,8 @@ udp_recv_handler (void *arg, struct udp_pcb *pcb, struct pbuf *p,
 {
     HevSocks5SessionUDP *self = arg;
     HevSocks5UDPFrame *frame;
+    HevSocks5Addr saddr;
+    int alen, res;
 
     if (!p) {
         hev_socks5_session_terminate (HEV_SOCKS5_SESSION (self));
@@ -285,7 +308,14 @@ udp_recv_handler (void *arg, struct udp_pcb *pcb, struct pbuf *p,
         p = q;
     }
 
-    frame = hev_malloc (sizeof (HevSocks5UDPFrame));
+    res = hev_socks5_addr_from_lwip (&saddr, &pcb->local_ip, pcb->local_port);
+    if (res < 0) {
+        pbuf_free (p);
+        return;
+    }
+
+    alen = hev_socks5_addr_len (&saddr);
+    frame = hev_malloc (offsetof (HevSocks5UDPFrame, addr) + alen);
     if (!frame) {
         pbuf_free (p);
         return;
@@ -293,9 +323,9 @@ udp_recv_handler (void *arg, struct udp_pcb *pcb, struct pbuf *p,
 
     frame->data = p;
     memset (&frame->node, 0, sizeof (frame->node));
-    hev_socks5_addr_from_lwip (&frame->addr, &pcb->local_ip, pcb->local_port);
+    memcpy (&frame->addr, &saddr, alen);
 
-    if (frame->addr.atype == HEV_SOCKS5_ADDR_TYPE_NAME) {
+    if (saddr.atype == HEV_SOCKS5_ADDR_TYPE_NAME) {
         self->addr = ip_2_ip4 (&pcb->local_ip)->addr;
         self->port = pcb->local_port;
     }
@@ -362,15 +392,13 @@ hev_socks5_session_udp_set_upstream_addr (HevSocks5Client *base,
 }
 
 /*
- * Returns -1 when the session is done, otherwise it is idle: 0 if nothing was
- * transferred, 1 if something was.
+ * Returns -1 when the session is done, 0 when it is idle.
  */
 static __attribute__ ((noinline)) int
 udp_splice_active (HevSocks5SessionUDP *self, unsigned int size,
                    unsigned int num, int *res_f, int *res_b)
 {
     char *buf = alloca (size * num);
-    int busy = 0;
 
     for (;;) {
         HevTaskYieldType type;
@@ -389,14 +417,30 @@ udp_splice_active (HevSocks5SessionUDP *self, unsigned int size,
 
         /* Nothing in flight, leave the frame to let the stack be released. */
         if (type == HEV_TASK_WAITIO)
-            return busy;
+            return 0;
 
         if (task_io_yielder (type, self))
             break;
-        busy = 1;
     }
 
     return -1;
+}
+
+/*
+ * Whether udp_splice_active has work, checked without entering it: its frames
+ * lie below the buffer and would touch the released stack. The control
+ * connection is checked before each wait.
+ */
+static int
+udp_splice_pending (HevSocks5SessionUDP *self, int fd, int res_f, int res_b)
+{
+    if ((res_f >= 0) && (self->frames > 0))
+        return 1;
+
+    if ((res_b >= 0) && hev_socks5_session_readable (fd))
+        return 1;
+
+    return 0;
 }
 
 static void
@@ -407,8 +451,8 @@ hev_socks5_session_udp_splice (HevSocks5Session *base)
     int res_f = 1, res_b = 1;
     int released = 0;
     unsigned int size;
+    int timeout;
     int num;
-    int res;
     int fd;
 
     LOG_D ("%p socks5 session udp splice", self);
@@ -417,16 +461,23 @@ hev_socks5_session_udp_splice (HevSocks5Session *base)
     size = UDP_BUF_SIZE + 256;
     num = hev_config_get_misc_udp_copy_buffer_nums ();
 
+    timeout = hev_config_get_misc_udp_new_timeout ();
+    if (timeout < hev_config_get_misc_udp_read_write_timeout ())
+        hev_socks5_set_timeout (HEV_SOCKS5 (self), timeout);
+    else
+        self->established = 1;
+    self->stream_ts = hev_time_ms () + UDP_STREAM_TIME;
+
     fd = hev_socks5_udp_get_fd (HEV_SOCKS5_UDP (self));
     if (hev_task_mod_fd (task, fd, POLLIN | POLLOUT) < 0)
         hev_task_add_fd (task, fd, POLLIN | POLLOUT);
 
     for (;;) {
-        res = udp_splice_active (self, size, num, &res_f, &res_b);
-        if (res < 0)
-            break;
-        if (res > 0)
+        if (!released || udp_splice_pending (self, fd, res_f, res_b)) {
+            if (udp_splice_active (self, size, num, &res_f, &res_b) < 0)
+                break;
             released = 0;
+        }
 
         if (udp_check_ctrl (HEV_SOCKS5 (self)) < 0)
             break;

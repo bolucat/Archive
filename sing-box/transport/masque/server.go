@@ -22,7 +22,7 @@ import (
 
 type ServerHandler interface {
 	WriteInboundBuffers(packetBuffers []*buf.Buffer) error
-	WaitWriteInboundBuffers(packetBuffers []*buf.Buffer, user string) error
+	WaitWriteInboundBuffers(packetBuffers []*buf.Buffer) error
 	FrontHeadroom() int
 	NewOutboundQueue(handler func(packetBuffers []*buf.Buffer)) *tun.OutboundQueue
 }
@@ -309,6 +309,24 @@ func (s *Server) Contains(address netip.Addr) bool {
 	})
 }
 
+func (s *Server) AuthenticatedUsername(sourceAddress netip.Addr) string {
+	s.access.RLock()
+	defer s.access.RUnlock()
+	current, loaded := s.addresses[sourceAddress]
+	if loaded {
+		return current.user
+	}
+	if s.reserved.Contains(sourceAddress) {
+		return ""
+	}
+	for _, advertisement := range slices.Backward(s.advertisements) {
+		if rangesContain(advertisement.peerRoutes, sourceAddress) {
+			return advertisement.user
+		}
+	}
+	return ""
+}
+
 func (s *Server) WritePacketBuffers(packetBuffers []*buf.Buffer, forwarded bool) error {
 	var (
 		replies       []*buf.Buffer
@@ -447,7 +465,7 @@ func (s *serverSession) handlePacket(buffer *buf.Buffer) {
 			break
 		}
 		if target == nil {
-			err := s.server.handler.WaitWriteInboundBuffers([]*buf.Buffer{buffer}, s.user)
+			err := s.server.handler.WaitWriteInboundBuffers([]*buf.Buffer{buffer})
 			if err != nil {
 				s.server.logger.DebugContext(s.ctx, E.Cause(err, "write packet to device"))
 			}

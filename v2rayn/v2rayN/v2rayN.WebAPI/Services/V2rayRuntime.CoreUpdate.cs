@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
+using ServiceLib.Helper;
 using ServiceLib.Services;
 using v2rayN.WebAPI.Contracts;
 
@@ -478,7 +479,7 @@ public sealed partial class V2rayRuntime
                         var result = await ApplyCoreUpdateAsync(stage, token, batch: true);
                         overallSuccess &= result.Success;
                         PublishCoreUpdateProgress(stage.CoreType,
-                            result.Success ? "completed" : "failed",
+                            CoreUpdateWorkflow.GetTerminalPhase(result.Success),
                             isComplete: true,
                             success: result.Success,
                             result.CoreWasRunning,
@@ -651,7 +652,7 @@ public sealed partial class V2rayRuntime
 
             PublishCoreUpdateProgress(
                 coreType,
-                "completed",
+                CoreUpdateWorkflow.GetTerminalPhase(result.Success),
                 isComplete: true,
                 success: result.Success,
                 result.CoreWasRunning,
@@ -1020,14 +1021,7 @@ public sealed partial class V2rayRuntime
                 _ => null,
             }
             : Utils.IsLinux()
-                ? RuntimeInformation.ProcessArchitecture switch
-                {
-                    Architecture.Arm64 => coreInfo.DownloadUrlLinuxArm64,
-                    Architecture.RiscV64 => coreInfo.DownloadUrlLinuxRiscV64,
-                    Architecture.LoongArch64 => coreInfo.DownloadUrlLinuxLoong64,
-                    Architecture.X64 => coreInfo.DownloadUrlLinux64,
-                    _ => null,
-                }
+                ? coreInfo.GetLinuxDownloadUrl(RuntimeInformation.ProcessArchitecture)
                 : Utils.IsMacOS()
                     ? RuntimeInformation.ProcessArchitecture switch
                     {
@@ -1240,35 +1234,11 @@ public sealed partial class V2rayRuntime
         {
             foreach (var name in names.Distinct(StringComparer.Ordinal))
             {
-                files.Add(GetManagedSrsPath(srsDirectory, type, name));
+                files.Add(SrsFileHelper.GetManagedSrsPath(srsDirectory, type, name));
             }
         }
 
         return files.OrderBy(path => path, StringComparerForPaths).ToArray();
-    }
-
-    private static string GetManagedSrsPath(string srsDirectory, string type, string name)
-    {
-        if (string.IsNullOrWhiteSpace(name)
-            || name is "." or ".."
-            || name.Contains('/')
-            || name.Contains('\\')
-            || name.Contains(':')
-            || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
-            || !string.Equals(name, name.TrimEnd(' ', '.'), StringComparison.Ordinal)
-            || Path.GetFileName(name) != name)
-        {
-            throw new InvalidDataException("A GeoFiles rule-set name is not a safe file name.");
-        }
-
-        var directory = Path.GetFullPath(srsDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        var path = Path.GetFullPath(Path.Combine(directory, $"{type}-{name}.srs"));
-        if (!string.Equals(Path.GetDirectoryName(path), directory,
-                OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
-        {
-            throw new InvalidDataException("A GeoFiles rule-set path escapes the managed rules directory.");
-        }
-        return path;
     }
 
     private static void AddPrefixedItems(IEnumerable<string>? items, string prefix, ICollection<string> output)
@@ -1280,7 +1250,7 @@ public sealed partial class V2rayRuntime
 
         foreach (var item in items)
         {
-            if (item.StartsWith(prefix, StringComparison.Ordinal))
+            if (!string.IsNullOrEmpty(item) && item.StartsWith(prefix, StringComparison.Ordinal))
             {
                 output.Add(item[prefix.Length..]);
             }
@@ -1430,6 +1400,8 @@ internal static class CoreUpdateRuntimePolicy
 
 internal static class CoreUpdateWorkflow
 {
+    public static string GetTerminalPhase(bool success) => success ? "completed" : "failed";
+
     public static void RestorePreviousDirectory(
         string installPath,
         string backupPath,

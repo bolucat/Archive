@@ -2,56 +2,42 @@
 title: ప్యాకేజీ మేనేజర్
 ---
 
-## రిపోజిటరీ నుంచి ఇన్‌స్టాలేషన్ [#repository-installation]
+## రిపోజిటరీ ఇన్‌స్టాలేషన్ [#repository-installation]
 
-మీ ప్యాకేజీ మేనేజర్ ద్వారా అప్‌డేట్‌లు పొందడానికి అధికారిక APT లేదా DNF రిపోజిటరీని ఉపయోగించండి.
-కింది కమాండ్‌లు స్థిరమైన విడుదలను ఇన్‌స్టాల్ చేస్తాయి. వేరే బ్రాంచ్ నుంచి విడుదలలు పొందాలంటే చివరి ఇన్‌స్టాలేషన్ కమాండ్‌లో `sing-box` బదులుగా ఆ బ్రాంచ్‌కు సంబంధించిన ప్యాకేజీ పేరును ఇవ్వండి.
-
-| ప్యాకేజీ | విడుదలలు |
-|---------|----------|
-| `sing-box` | `stable` బ్రాంచ్ నుంచి స్థిరమైన విడుదలలు |
-| `sing-box-testing` | `testing` బ్రాంచ్ నుంచి ఆల్ఫా, బీటా, రిలీజ్ క్యాండిడేట్‌లతో సహా డెవలప్‌మెంట్ విడుదలలు |
-| `sing-box-beta` | `stable` బ్రాంచ్ నుంచి ప్రీ-రిలీజ్‌లు |
-| `sing-box-oldstable` | మునుపటి స్థిరమైన బ్రాంచ్ (`oldstable`) నుంచి అందుబాటులో ఉన్న విడుదలలు |
-
-<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tabs items={["Debian / APT", "Redhat / DNF 5", "Redhat / DNF 4"]}>
 <Tab value="Debian / APT">
 
-మీ సిస్టమ్‌లో `systemd-sysusers` లేకపోతే sing-box 1.14ను ఇన్‌స్టాల్ చేసే ముందు `systemd-standalone-sysusers` ప్యాకేజీని ఇన్‌స్టాల్ చేయండి.
-
 ```bash
-sudo apt-get update &&
-sudo apt-get install ca-certificates curl &&
-sudo install -d -m 0755 /etc/apt/keyrings &&
-sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
-sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
-sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+sudo mkdir -p /etc/apt/keyrings &&
+   sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+   sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+   echo '
 Types: deb
 URIs: https://deb.sagernet.org/
 Suites: *
 Components: *
+Enabled: yes
 Signed-By: /etc/apt/keyrings/sagernet.asc
-EOF_APT
-sudo apt-get update &&
-sudo apt-get install sing-box
+' | sudo tee /etc/apt/sources.list.d/sagernet.sources &&
+   sudo apt-get update &&
+   sudo apt-get install sing-box # or sing-box-testing
 ```
 
 </Tab>
-<Tab value="Red Hat / DNF 5">
+<Tab value="Redhat / DNF 5">
 
 ```bash
-sudo dnf install dnf5-plugins &&
 sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
-sudo dnf install sing-box
+sudo dnf install sing-box # or sing-box-testing
 ```
 
 </Tab>
-<Tab value="Red Hat / DNF 4">
+<Tab value="Redhat / DNF 4">
 
 ```bash
-sudo dnf install dnf-plugins-core &&
+sudo dnf -y install dnf-plugins-core &&
 sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
-sudo dnf install sing-box
+sudo dnf install sing-box # or sing-box-testing
 ```
 
 </Tab>
@@ -59,38 +45,33 @@ sudo dnf install sing-box
 
 <Callout type="info">
 
-ఒకేసారి ఒక ప్యాకేజీని మాత్రమే ఇన్‌స్టాల్ చేయండి. `sing-box-beta` నుంచి డెవలప్‌మెంట్ బ్రాంచ్‌కు మారడానికి ముందుగా `/etc/sing-box/` డైరెక్టరీని బ్యాకప్ చేసి, మీ సిస్టమ్‌కు సరిపోయే కమాండ్‌ను అమలు చేయండి.
+మీరు ఇప్పటికే `sing-box-beta` ఇన్‌స్టాల్ చేసి ఉంటే, `/etc/sing-box/config.json` కోల్పోకుండా `sing-box-testing` కు మారండి:
 
-- APT — `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
-- DNF — `sudo dnf swap sing-box-beta sing-box-testing`
+- Debian / APT: `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing` (`purge` ఉపయోగించవద్దు; అడిగినప్పుడు ఇప్పటికే ఉన్న కాన్ఫిగరేషన్ ఫైల్‌ను ఉంచండి)
+- Redhat / DNF: `sudo dnf swap sing-box-beta sing-box-testing`
 
-APTలో `purge` ఉపయోగించవద్దు. అడిగితే ప్రస్తుతం ఉన్న కాన్ఫిగరేషన్ ఫైల్‌ను అలాగే ఉంచండి.
-బ్రాంచ్ మార్చిన తర్వాత `/etc/sing-box/config.json` ఫైల్‌ను తనిఖీ చేయండి. సర్వీస్ అప్పటికే నడుస్తుంటే `sudo systemctl restart sing-box` కమాండ్‌తో దాన్ని పునఃప్రారంభించండి.
+`sing-box` సేవ ఇప్పటికే నడుస్తుంటే, మారిన తర్వాత `sudo systemctl restart sing-box` ను అమలు చేయండి.
 
 </Callout>
 
 ## మాన్యువల్ ఇన్‌స్టాలేషన్ [#manual-installation]
 
-[ఇన్‌స్టాలేషన్ స్క్రిప్ట్][installer] రిపోజిటరీని జోడించకుండానే [GitHub Releases][releases] నుంచి ప్యాకేజీని డౌన్‌లోడ్ చేసి ఇన్‌స్టాల్ చేస్తుంది.
-ఇది Debian, RPM ఆధారిత డిస్ట్రిబ్యూషన్‌లతో పాటు Arch Linux, Alpine Linux, OpenWrt (`opkg` లేదా `apk`)కు మద్దతు ఇస్తుంది.
-`sudo` అందుబాటులో లేకపోతే స్క్రిప్ట్‌ను root యూజర్‌గా అమలు చేయండి.
-
-తాజా స్థిరమైన విడుదలను ఇన్‌స్టాల్ చేయడానికి కింది కమాండ్‌ను అమలు చేయండి.
+ఈ స్క్రిప్ట్ deb లేదా rpm ఆధారిత Linux డిస్ట్రిబ్యూషన్‌లు, ArchLinux మరియు OpenWrt కోసం GitHub విడుదలల నుండి తాజా ప్యాకేజీని డౌన్‌లోడ్ చేసి ఇన్‌స్టాల్ చేస్తుంది.
 
 ```shell
 curl -fsSL https://sing-box.app/install.sh | sh
 ```
 
-`--beta` ఎంపిక GitHub విడుదలల జాబితాలో మొదటి ఎంట్రీని ఎంచుకుంటుంది. ఇది ఏ బ్రాంచ్ నుంచైనా వచ్చిన స్థిరమైన విడుదల లేదా ప్రీ-రిలీజ్ కావచ్చు.
+లేదా తాజా బీటా:
 
 ```shell
 curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
 ```
 
-నిర్దిష్ట విడుదలను ఇన్‌స్టాల్ చేయడానికి వెర్షన్ నంబర్‌ను మొదట్లోని `v` లేకుండా ఇవ్వండి. `1.14.9` స్థానంలో మీకు కావలసిన వెర్షన్ నంబర్‌ను ఇవ్వండి.
+లేదా నిర్దిష్ట వెర్షన్:
 
 ```shell
-curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version <version>
 ```
 
 ## నిర్వహించబడే ఇన్‌స్టాలేషన్ [#managed-installation]
@@ -98,133 +79,97 @@ curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
 <Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
 <Tab value="Linux">
 
-| ప్యాకేజీ మేనేజర్ | ప్లాట్‌ఫారమ్ | కమాండ్ | వెర్షన్ |
-|-----------------|----------|---------|---------|
-| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
-| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
-| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
-| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
-| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+| రకం | ప్లాట్‌ఫారమ్ | ఆదేశం | లింక్ |
+|---|---|---|---|
+| pacman | Arch Linux | `pacman -S sing-box` | [![Arch Linux ప్యాకేజీ](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
+| nixpkgs | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs అస్థిర ప్యాకేజీ](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | macOS / Linux | `brew install sing-box` | [![Homebrew ప్యాకేజీ](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| APK | Alpine | `apk add sing-box` | [![Alpine Linux Edge ప్యాకేజీ](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
+| DEB | AOSC | `oma install sing-box` | [![AOSC ప్యాకేజీ](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
 
 </Tab>
 <Tab value="macOS">
 
-| ప్యాకేజీ మేనేజర్ | కమాండ్ | వెర్షన్ |
-|-----------------|---------|---------|
-| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| రకం | ప్లాట్‌ఫారమ్ | ఆదేశం | లింక్ |
+|---|---|---|---|
+| Homebrew | macOS | `brew install sing-box` | [![Homebrew ప్యాకేజీ](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
 
 </Tab>
 <Tab value="Windows">
 
-| ప్యాకేజీ మేనేజర్ | కమాండ్ | వెర్షన్ |
-|-----------------|---------|---------|
-| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
-| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
-| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+| రకం | ప్లాట్‌ఫారమ్ | ఆదేశం | లింక్ |
+|---|---|---|---|
+| Scoop | Windows | `scoop install sing-box` | [![Scoop ప్యాకేజీ](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
+| Chocolatey | Windows | `choco install sing-box` | [![Chocolatey ప్యాకేజీ](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+| winget | Windows | `winget install --id SagerNet.sing-box --exact` | [![winget ప్యాకేజీ](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
 
 </Tab>
 <Tab value="Android">
 
-| ప్యాకేజీ మేనేజర్ | కమాండ్ | వెర్షన్ |
-|-----------------|---------|---------|
-| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+| రకం | ప్లాట్‌ఫారమ్ | ఆదేశం | లింక్ |
+|---|---|---|---|
+| Termux | Android | `pkg install sing-box` | [![Termux ప్యాకేజీ](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
 
 </Tab>
 <Tab value="FreeBSD">
 
-| ప్యాకేజీ మేనేజర్ | కమాండ్ | వెర్షన్ |
-|-----------------|---------|---------|
-| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+| రకం | ప్లాట్‌ఫారమ్ | ఆదేశం | లింక్ |
+|---|---|---|---|
+| FreshPorts | FreeBSD | `pkg install sing-box` | [![FreeBSD పోర్ట్](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
 
 </Tab>
 </Tabs>
 
 ## సమస్యాత్మక మూలాలు [#problematic-sources]
 
-ఇన్‌స్టాల్ చేసిన వెర్షన్, Go టూల్‌చెయిన్, బిల్డ్ ట్యాగ్‌లను తనిఖీ చేయడానికి `sing-box version` కమాండ్‌ను అమలు చేయండి.
-ప్యాకేజింగ్‌కు సంబంధించిన సమస్యలను ఆయా ప్యాకేజీల నిర్వాహకులకు నివేదించండి.
+| రకం | ప్లాట్‌ఫారమ్ | లింక్ | సమస్యలు |
+|---|---|---|---|
+| APK | Alpine | [aports](https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/community/sing-box) | సమస్యాత్మక బిల్డ్ ట్యాగ్ జాబితా మార్పు |
+| Termux | Android | [termux-packages][termux] | సమస్యాత్మక బిల్డ్ ట్యాగ్ జాబితా మార్పు |
+| FreshPorts | FreeBSD | [FreeBSD ports][ports] | సమస్యాత్మక బిల్డ్ ట్యాగ్ జాబితా మార్పు |
 
-| మూలం | అధికారిక విడుదలలతో పోలిస్తే తేడాలు |
-|--------|------------------------------------|
-| [Alpine Linux][alpine] | NaiveProxy అవుట్‌బౌండ్, CCM, OCM ఇందులో లేవు. |
-| [Termux][termux] | ACME, Tailscale వంటి ఫీచర్‌లు ఇందులో లేవు. |
-| [FreeBSD ports][ports] | డిఫాల్ట్‌గా `with_quic`, `with_utls` మాత్రమే ఎనేబుల్ చేసి ఉంటాయి. |
-| [Chocolatey][choco] | తాజా స్థిరమైన విడుదల అందుబాటులోకి రావడంలో ఆలస్యం కావచ్చు. |
+మీరు వీటి వినియోగదారు అయితే, దయచేసి వారికి సమస్యలను నివేదించండి:
 
-ప్యాకేజీ నిర్వాహకులు తాజా స్థిరమైన విడుదల, మద్దతు ఉన్న Go వెర్షన్, తగిన `release/DEFAULT_BUILD_TAGS*` ఫైల్, `release/LDFLAGS` ఉపయోగించాలి.
-బిల్డ్ ట్యాగ్‌లను మారిస్తే కొన్ని ఫీచర్‌లు పని చేయకపోవచ్చు లేదా పనితీరు తగ్గవచ్చు. [సోర్స్ నుండి బిల్డ్ చేయండి](/installation/build-from-source/) విభాగాన్ని చూడండి.
+1. సంబంధిత కార్యాచరణపై పూర్తి అవగాహన లేకుండా విడుదల బిల్డ్ ట్యాగ్‌లను మార్చవద్దు: డిఫాల్ట్ కాని లేబుల్‌లను ప్రారంభించడం వల్ల పనితీరు తగ్గవచ్చు; డిఫాల్ట్ లేబుల్‌లు లేకపోవడం వినియోగదారులలో గందరగోళాన్ని కలిగించవచ్చు.
+2. sing-box కొన్ని పాత Go వెర్షన్‌లతో కంపైల్ చేయడానికి మద్దతు ఇస్తుంది, కానీ ఇది సిఫారసు చేయబడదు (ముఖ్యంగా Go ద్వారా ఇకపై మద్దతు ఇవ్వబడని వెర్షన్‌లు).
 
 ## సేవా నిర్వహణ [#service-management]
 
-అధికారిక Linux ప్యాకేజీల్లో `/etc/sing-box/config.json` ఫైల్‌లో నమూనా కాన్ఫిగరేషన్ ఉంటుంది.
-సర్వీస్‌ను ప్రారంభించే ముందు దాని స్థానంలో మీ సొంత కాన్ఫిగరేషన్‌ను ఉంచండి.
+[systemd][systemd] ఉన్న Linux సిస్టమ్‌ల కోసం, సాధారణంగా ఇన్‌స్టాలేషన్‌లో ఇప్పటికే sing-box సేవ చేర్చబడి ఉంటుంది, మీరు ఈ క్రింది ఆదేశాన్ని ఉపయోగించి సేవను నిర్వహించవచ్చు:
 
-<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
-<Tab value="systemd">
+| ఆపరేషన్ | ఆదేశం |
+|---|---|
+| ప్రారంభించు (Enable) | `sudo systemctl enable sing-box` |
+| నిలిపివేయు (Disable) | `sudo systemctl disable sing-box` |
+| మొదలుపెట్టు (Start) | `sudo systemctl start sing-box` |
+| ఆపు (Stop) | `sudo systemctl stop sing-box` |
+| ముగించు (Kill) | `sudo systemctl kill sing-box` |
+| పునఃప్రారంభించు (Restart) | `sudo systemctl restart sing-box` |
+| లాగ్‌లు | `sudo journalctl -u sing-box --output cat -e` |
+| కొత్త లాగ్‌లు | `sudo journalctl -u sing-box --output cat -f` |
 
-డిఫాల్ట్ [systemd][systemd] సర్వీస్ `/etc/sing-box/` డైరెక్టరీలోని అన్ని `.json` ఫైళ్లను లోడ్ చేస్తుంది.
-వేర్వేరు ఇన్‌స్టాన్స్‌లను నడపడానికి టెంప్లేట్ యూనిట్‌ను ఉపయోగించండి. ఉదాహరణకు, `sing-box@home` యూనిట్ `/etc/sing-box/home.json` ఫైల్‌ను మాత్రమే లోడ్ చేస్తుంది.
-
-| చర్య | కమాండ్ |
-|-----------|---------|
-| కాన్ఫిగరేషన్‌ను తనిఖీ చేయండి | `sudo sing-box check -C /etc/sing-box` |
-| బూట్ సమయంలో ఆటోమేటిక్‌గా ప్రారంభమయ్యేలా చేయండి | `sudo systemctl enable sing-box` |
-| బూట్ సమయంలో ఆటోమేటిక్‌గా ప్రారంభం కాకుండా చేయండి | `sudo systemctl disable sing-box` |
-| ప్రారంభించండి | `sudo systemctl start sing-box` |
-| ఆపండి | `sudo systemctl stop sing-box` |
-| రీలోడ్ చేయండి | `sudo systemctl reload sing-box` |
-| పునఃప్రారంభించండి | `sudo systemctl restart sing-box` |
-| స్థితిని చూడండి | `sudo systemctl status sing-box` |
-| లాగ్‌లను చూడండి | `sudo journalctl -u sing-box --output cat -e` |
-| కొత్త లాగ్‌లు రాగానే చూడండి | `sudo journalctl -u sing-box --output cat -f` |
-
-</Tab>
-<Tab value="OpenRC">
-
-Alpine Linuxలో [OpenRC][openrc] డిఫాల్ట్‌గా `/etc/sing-box/` డైరెక్టరీ నుంచి కాన్ఫిగరేషన్‌ను లోడ్ చేస్తుంది.
-వేరే ఫైల్ లేదా డైరెక్టరీని ఉపయోగించడానికి `/etc/conf.d/sing-box` ఫైల్‌లో `SINGBOX_CONFIG` విలువగా దాని పాత్‌ను సెట్ చేయండి.
-
-| చర్య | కమాండ్ |
-|-----------|---------|
-| కాన్ఫిగరేషన్‌ను తనిఖీ చేయండి | `rc-service sing-box checkconfig` |
-| బూట్ సమయంలో ఆటోమేటిక్‌గా ప్రారంభమయ్యేలా చేయండి | `rc-update add sing-box default` |
-| బూట్ సమయంలో ఆటోమేటిక్‌గా ప్రారంభం కాకుండా చేయండి | `rc-update del sing-box default` |
-| ప్రారంభించండి | `rc-service sing-box start` |
-| ఆపండి | `rc-service sing-box stop` |
-| రీలోడ్ చేయండి | `rc-service sing-box reload` |
-| పునఃప్రారంభించండి | `rc-service sing-box restart` |
-
-</Tab>
-<Tab value="OpenWrt">
-
-[OpenWrt][openwrt-procd] సిస్టమ్‌లో `/etc/config/sing-box` ఫైల్ సర్వీస్‌ను నియంత్రిస్తుంది.
-`enabled` ఎంపిక విలువను `1`కి సెట్ చేయాలి. `conffile` ఎంపిక డిఫాల్ట్ విలువ `/etc/sing-box/config.json`.
-
-| చర్య | కమాండ్ |
-|-----------|---------|
-| బూట్ సమయంలో ఆటోమేటిక్‌గా ప్రారంభమయ్యేలా చేయండి | `/etc/init.d/sing-box enable` |
-| బూట్ సమయంలో ఆటోమేటిక్‌గా ప్రారంభం కాకుండా చేయండి | `/etc/init.d/sing-box disable` |
-| ప్రారంభించండి | `/etc/init.d/sing-box start` |
-| ఆపండి | `/etc/init.d/sing-box stop` |
-| పునఃప్రారంభించండి | `/etc/init.d/sing-box restart` |
-| లాగ్‌లను చూడండి | `logread -e sing-box` |
-| కొత్త లాగ్‌లు రాగానే చూడండి | `logread -f -e sing-box` |
-
-</Tab>
-</Tabs>
-
-[installer]: https://sing-box.app/install.sh
-[releases]: https://github.com/SagerNet/sing-box/releases
 [alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+
 [arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+
 [nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+
 [brew]: https://formulae.brew.sh/formula/sing-box
-[choco]: https://community.chocolatey.org/packages/sing-box
+
+[openwrt]: https://github.com/openwrt/packages/tree/master/net/sing-box
+
+[immortalwrt]: https://github.com/immortalwrt/packages/tree/master/net/sing-box
+
+[choco]: https://chocolatey.org/packages/sing-box
+
 [scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+
 [winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+
 [termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
-[ports]: https://www.freshports.org/net/sing-box/
+
+[ports]: https://www.freshports.org/net/sing-box
+
 [aosc]: https://packages.aosc.io/packages/sing-box
+
 [systemd]: https://systemd.io/
-[openrc]: https://github.com/OpenRC/openrc
-[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

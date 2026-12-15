@@ -13,13 +13,13 @@ require (
 	github.com/gofrs/uuid/v5 v5.5.1
 	github.com/opencontainers/image-spec v1.1.0
 	github.com/sagernet/quic-go v0.66.0-sing-box-mod.1.0.20261130042949-65dfae751cb1
-	github.com/sagernet/sing v0.9.7-0.20261214002422-703a6b8c4579
-	github.com/sagernet/sing-ikev2 v0.0.0-20261213144324-c5de721caf95
-	github.com/sagernet/sing-openvpn v0.1.1-0.20261213145514-8051cbc54e57
+	github.com/sagernet/sing v0.9.7-0.20261215065026-5380e42d66c5
+	github.com/sagernet/sing-ikev2 v0.0.0-20261215040758-3ccc2fd0e583
+	github.com/sagernet/sing-openvpn v0.1.1-0.20261215040731-74f4ff0a0eea
 	github.com/sagernet/sing-quic v0.7.2-0.20261207120018-5d931954bd65
 	github.com/sagernet/sing-shadowsocks v0.2.9-0.20261213145502-4f499931b16e
 	github.com/sagernet/sing-shadowsocks2 v0.2.2-0.20261130040933-46f0d2cda3d6
-	github.com/sagernet/sing-tun v0.9.7-0.20261214042514-587e0212a6ed
+	github.com/sagernet/sing-tun v0.9.7-0.20261215065202-9b1f375535b1
 	github.com/sagernet/tailscale v1.106.3-sing-box-1.15-mod.1
 	github.com/spyzhov/ajson v0.9.4
 	github.com/stretchr/testify v1.12.1
@@ -162,8 +162,8 @@ require (
 	github.com/sagernet/sing-openconnect v0.1.1-0.20261212042432-a68be7bbf3dd // indirect
 	github.com/sagernet/sing-shadowtls v0.2.2-0.20261130041900-48a23e99c5db // indirect
 	github.com/sagernet/sing-snell v0.0.0-20261130040758-408285b2f496 // indirect
-	github.com/sagernet/sing-usbip v0.0.0-20261213125708-20ca06a085d0 // indirect
-	github.com/sagernet/sing-vmess v0.2.9-0.20261213020719-44cfe5639813 // indirect
+	github.com/sagernet/sing-usbip v0.0.0-20261215065319-9b98aa2e5327 // indirect
+	github.com/sagernet/sing-vmess v0.2.9-0.20261215040148-b26a184b5b73 // indirect
 	github.com/sagernet/smux v1.5.50-sing-box-mod.1 // indirect
 	github.com/sagernet/wireguard-go v0.0.8-0.20261213132850-1f513125c8ed // indirect
 	github.com/sagernet/ws v0.0.0-20231204124109-acfe8907c854 // indirect

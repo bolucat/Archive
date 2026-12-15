@@ -48,6 +48,59 @@ public class ModeRuleUpgradeTests
     }
 
     [TestMethod]
+    public void RuleBlobsTreatOptionalFinalNewlineAsEquivalent()
+    {
+        using var fixture = new UpgradeFixture();
+        fixture.PutMode("eof.txt", "rule");
+        var withoutNewline = ModeRuleSource.ReadBlobs(fixture.Mode("eof.txt"));
+
+        fixture.PutMode("eof.txt", "rule\n");
+        var withNewline = ModeRuleSource.ReadBlobs(fixture.Mode("eof.txt"));
+        Assert.IsTrue(withoutNewline.Matches(withNewline.Raw));
+        Assert.IsTrue(withNewline.Matches(withoutNewline.Raw));
+
+        fixture.PutMode("eof.txt", "other");
+        var changed = ModeRuleSource.ReadBlobs(fixture.Mode("eof.txt"));
+        Assert.IsFalse(changed.Matches(withoutNewline.Raw));
+
+        fixture.PutMode("eof.txt", "rule\r\n");
+        var crlf = ModeRuleSource.ReadBlobs(fixture.Mode("eof.txt"));
+        Assert.IsTrue(crlf.Matches(withoutNewline.Raw));
+        Assert.IsTrue(withoutNewline.Matches(crlf.Raw));
+
+        fixture.PutMode("eof.txt", "rule\n\n");
+        var extraBlankLine = ModeRuleSource.ReadBlobs(fixture.Mode("eof.txt"));
+        Assert.IsFalse(extraBlankLine.Matches(withNewline.Raw));
+        Assert.IsFalse(withNewline.Matches(extraBlankLine.Raw));
+    }
+
+    [TestMethod]
+    public void MixedEndingBaselineSurvivesReloadWithoutHidingActualEdits()
+    {
+        var mixed = new ModeRuleBlobs("规则\r\nrule\nlast"u8.ToArray());
+        var lf = new ModeRuleBlobs("规则\nrule\nlast\n"u8.ToArray());
+        var crlf = new ModeRuleBlobs("规则\r\nrule\r\nlast"u8.ToArray());
+        Assert.IsTrue(lf.CouldMatchMixedEndings("规则\r\nrule\nlast"u8.Length));
+        Assert.IsFalse(lf.CouldMatchMixedEndings(1000));
+        Assert.IsTrue(mixed.Matches(crlf.Raw));
+        Assert.IsTrue(crlf.Matches(lf.Raw));
+        Assert.IsTrue(mixed.HasMixedEndings);
+        Assert.IsFalse(crlf.HasMixedEndings);
+        Assert.IsFalse(lf.HasMixedEndings);
+
+        var manifest = new ModeRuleManifest();
+        manifest.RecordBaseline("rules.txt", mixed);
+        manifest = JsonSerializer.Deserialize<ModeRuleManifest>(JsonSerializer.Serialize(manifest));
+        var sha = manifest.Blobs["rules.txt"];
+        Assert.AreEqual(mixed.Raw, sha);
+        Assert.IsTrue(manifest.Matches(lf, sha));
+        Assert.IsTrue(manifest.Matches(crlf, sha));
+        Assert.IsFalse(manifest.Matches(new ModeRuleBlobs("规则\nrule\nlast\n\n"u8.ToArray()), sha));
+        Assert.IsFalse(manifest.Matches(new ModeRuleBlobs("规则\nlast\nrule"u8.ToArray()), sha));
+        Assert.IsFalse(manifest.Matches(new ModeRuleBlobs(null), sha));
+    }
+
+    [TestMethod]
     public async Task UpgradePreservesLocalRulesCollisionsReferencesAndIncludes()
     {
         using var fixture = new UpgradeFixture();

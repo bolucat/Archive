@@ -65,8 +65,13 @@ internal static class MihomoConfig
         ["store-fake-ip"] = false
     };
 
-    internal static Dictionary<string, object?> BuildProxy(Server server, string upstream, string name = "upstream")
+    internal static Dictionary<string, object?> BuildProxy(Server server, string upstream, string name = "upstream") =>
+        BuildProxyForSubscription(server, upstream, null, name);
+
+    internal static Dictionary<string, object?> BuildProxyForSubscription(Server server, string upstream,
+        Subscription? importing, string name = "upstream", XhttpOptions? xhttp = null)
     {
+        xhttp = TransportCompatibility.EnsureSupported(server, CoreSelector.CoreKind.Mihomo, xhttp);
         var extra = server.ProtoExtra;
         var proxy = new Dictionary<string, object?>
         {
@@ -75,10 +80,12 @@ internal static class MihomoConfig
             ["server"] = upstream,
             ["port"] = server.Port
         };
+        if (extra.TcpFastOpen == true) proxy["tfo"] = true;
+        if (extra.MultiPathTcp == true) proxy["mptcp"] = true;
         if (server.ConfigType is not (EConfigType.HTTP or EConfigType.TUIC or EConfigType.SSH or EConfigType.ShadowTLS))
-            proxy["udp"] = true;
+            proxy["udp"] = extra.Udp ?? true;
         else if (server.ConfigType == EConfigType.ShadowTLS && extra.Uot == true)
-            proxy["udp"] = true;
+            proxy["udp"] = extra.Udp ?? true;
 
         switch (server)
         {
@@ -88,7 +95,7 @@ internal static class MihomoConfig
                 if (server.Password.IsNotEmpty()) proxy["password"] = server.Password;
                 if (server is HttpServer)
                 {
-                    var headers = SingboxController.BuildHeaders(extra.HttpHeaders);
+                    var headers = ProxyHeaders.Parse(extra.HttpHeaders);
                     if (headers.Count > 0)
                         proxy["headers"] = headers.ToDictionary(header => header.Key, header => header.Value.Single());
                     ConfigureTls(proxy, server, "sni");
@@ -100,18 +107,21 @@ internal static class MihomoConfig
                 ConfigureShadowsocks(proxy, server);
                 break;
             case ShadowsocksRServer ssr:
+                var bundled = CustomCoreHelper.ResolveForServer(ssr, importing) == null;
+                if (bundled && !ShadowsocksRUtil.SupportsBuiltIn(ssr))
+                    throw new MessageException(i18N.Translate(ShadowsocksRUtil.UnsupportedByMihomo));
                 proxy["type"] = "ssr";
-                proxy["cipher"] = ssr.EncryptMethod;
+                proxy["cipher"] = bundled ? ssr.EncryptMethod.ToLowerInvariant() : ssr.EncryptMethod;
                 proxy["password"] = ssr.Password;
-                proxy["protocol"] = ssr.Protocol;
+                proxy["protocol"] = bundled ? ssr.Protocol.ToLowerInvariant() : ssr.Protocol;
                 proxy["protocol-param"] = ssr.ProtocolParam ?? "";
-                proxy["obfs"] = ssr.OBFS;
+                proxy["obfs"] = bundled ? ssr.OBFS.ToLowerInvariant() : ssr.OBFS;
                 proxy["obfs-param"] = ssr.OBFSParam ?? "";
                 break;
             case VLESSServer:
             case VMessServer:
             case TrojanServer:
-                ConfigureV2ray(proxy, server);
+                ConfigureV2ray(proxy, server, xhttp?.Mihomo);
                 break;
             case WireGuardServer:
                 ConfigureWireGuard(proxy, server);
@@ -126,9 +136,22 @@ internal static class MihomoConfig
                 if (!proxy.ContainsKey("alpn")) proxy["alpn"] = Array.Empty<string>();
                 proxy["uuid"] = server.Username;
                 proxy["password"] = server.Password;
-                proxy["udp-relay-mode"] = extra.TuicUdpRelayMode.IsNullOrEmpty() ? "native" : extra.TuicUdpRelayMode;
+                if (extra.TuicHeartbeatMs is { } heartbeat) proxy["heartbeat-interval"] = heartbeat;
+                if (extra.TuicUdpOverStream == true)
+                {
+                    proxy["udp-over-stream"] = true;
+                    proxy["udp-over-stream-version"] = extra.TuicUdpOverStreamVersion ?? 2;
+                }
+                else
+                    proxy["udp-relay-mode"] = extra.TuicUdpRelayMode.IsNullOrEmpty() ? "native" : extra.TuicUdpRelayMode;
                 if (extra.TuicReduceRtt == true) proxy["reduce-rtt"] = true;
-                if (extra.TuicDisableSni == true) proxy["disable-sni"] = true;
+                if (extra.TuicDisableSni == true)
+                {
+                    proxy["disable-sni"] = true;
+                    // Mihomo disables the default TLS verifier with SNI. Keep the original verification name.
+                    if (proxy["skip-cert-verify"] is false)
+                        proxy["name-cert-verify"] = proxy["sni"];
+                }
                 proxy["congestion-controller"] = extra.CongestionControl.IsNullOrEmpty() ? "bbr" : extra.CongestionControl;
                 break;
             case AnyTLSServer:
@@ -159,7 +182,7 @@ internal static class MihomoConfig
         return proxy;
     }
 
-    private static void ConfigureV2ray(Dictionary<string, object?> proxy, Server server)
+    private static void ConfigureV2ray(Dictionary<string, object?> proxy, Server server, Dictionary<string, object>? xhttp)
     {
         var extra = server.ProtoExtra;
         if (server is TrojanServer)
@@ -175,6 +198,10 @@ internal static class MihomoConfig
             if (server.MuxEnabled == true)
                 throw new MessageException(i18N.Translate("Disable legacy V2Ray Mux for this Mihomo node."));
             proxy["uuid"] = Guid.TryParse(server.Password, out var id) ? id.ToString() : server.Password.GenerateUUIDv5();
+            if (extra.PacketEncoding is "xudp" or "packet")
+                proxy["packet-encoding"] = extra.PacketEncoding;
+            else if (extra.PacketEncoding == "none")
+                proxy["xudp"] = false;
             if (server.ConfigType == EConfigType.VMess)
             {
                 proxy["cipher"] = extra.VmessSecurity.IsNullOrEmpty() ? "auto" : extra.VmessSecurity;
@@ -197,28 +224,31 @@ internal static class MihomoConfig
         {
             case null or "" or "tcp" or "raw" when server.HeaderType.IsNullOrEmpty() || server.HeaderType == "none":
                 break;
+            case "tcp" or "raw" when server is VMessServer && server.HeaderType == Constants.TcpHeaderHttp:
+                proxy["network"] = "http";
+                var request = SubscriptionTransport.ReadTcpHttp(server) ??
+                    throw new MessageException(i18N.Translate("Check the transport settings."));
+                proxy["http-opts"] = new { method = request.Method, path = request.Paths, headers = request.Headers };
+                break;
             case "ws" or "httpupgrade":
                 proxy["network"] = "ws";
                 var defaultHost = network == "httpupgrade" && (server.StreamSecurity is "tls" or "reality")
                     ? ProxyUri.Host(server.Sni.IsNotEmpty() ? server.Sni : server.Address)
                     : authority;
+                var options = SubscriptionTransport.WebSocketOptions(server);
                 var ws = new Dictionary<string, object?>
                 {
-                    ["path"] = path,
-                    ["headers"] = new Dictionary<string, string> { ["Host"] = host.IsNullOrEmpty() ? defaultHost : host }
+                    ["path"] = options.Path,
+                    ["headers"] = SubscriptionTransport.WebSocketHeaders(server, host.IsNullOrEmpty() ? defaultHost : host)
                 };
                 if (network == "httpupgrade")
-                    ws["v2ray-http-upgrade"] = true;
-                else
                 {
-                    var earlyData = path.IndexOf("?ed=", StringComparison.Ordinal);
-                    if (earlyData >= 0 && int.TryParse(path[(earlyData + 4)..], out var size) && size > 0)
-                    {
-                        ws["path"] = path[..earlyData];
-                        ws["max-early-data"] = size;
-                        ws["early-data-header-name"] = "Sec-WebSocket-Protocol";
-                    }
+                    ws["v2ray-http-upgrade"] = true;
+                    if (extra.WsUpgradeFastOpen == true)
+                        ws["v2ray-http-upgrade-fast-open"] = true;
                 }
+                if (options.Size > 0) ws["max-early-data"] = options.Size;
+                if (options.Header.IsNotEmpty()) ws["early-data-header-name"] = options.Header;
                 proxy["ws-opts"] = ws;
                 break;
             case "http" or "h2" when server is not TrojanServer:
@@ -227,28 +257,34 @@ internal static class MihomoConfig
                 break;
             case "grpc" when server.HeaderType != Constants.GrpcMultiMode && host.IsNullOrEmpty():
                 proxy["network"] = "grpc";
-                proxy["grpc-opts"] = new Dictionary<string, string> { ["grpc-service-name"] = server.Path ?? "" };
+                var grpc = new Dictionary<string, string> { ["grpc-service-name"] = server.Path ?? "" };
+                if (extra.GrpcUserAgent.IsNotEmpty())
+                    grpc["grpc-user-agent"] = extra.GrpcUserAgent;
+                proxy["grpc-opts"] = grpc;
                 break;
             case "kcp" when server.ConfigType == EConfigType.VMess:
-                var kcp = Global.Settings.V2RayConfig.KcpItem;
+                var kcp = NodeKcpOptions.Resolve(extra.Kcp);
+                if (kcp.Tti is < 0 or > NodeKcpOptions.MaxTti)
+                    throw new MessageException(i18N.TranslateFormat("Invalid value for {0}.", "KCP TTI"));
                 proxy["network"] = "mkcp";
                 proxy["mkcp-opts"] = new Dictionary<string, object?>
                 {
                     ["mtu"] = kcp.Mtu, ["tti"] = kcp.Tti, ["uplink-capacity"] = kcp.UplinkCapacity,
                     ["downlink-capacity"] = kcp.DownlinkCapacity, ["congestion"] = kcp.Congestion,
-                    ["read-buffer"] = kcp.ReadBufferSize, ["write-buffer"] = kcp.WriteBufferSize,
+                    ["read-buffer"] = NodeKcpOptions.MihomoBufferBytes(extra.Kcp?.ReadBufferSize, kcp.ReadBufferSize),
+                    ["write-buffer"] = NodeKcpOptions.MihomoBufferBytes(extra.Kcp?.WriteBufferSize, kcp.WriteBufferSize),
                     ["seed"] = server.Path ?? "", ["header"] = server.HeaderType ?? "none"
                 };
                 break;
             case "xhttp" when server is VLESSServer:
                 proxy["network"] = "xhttp";
                 var xhttpHost = server.Sni.IsNotEmpty() && server.StreamSecurity == "tls" ? server.Sni : server.Address;
-                proxy["xhttp-opts"] = new
-                {
-                    path,
-                    host = host.IsNotEmpty() ? host : ProxyUri.Host(xhttpHost),
-                    mode = Constants.XhttpMode.Contains(server.HeaderType) ? server.HeaderType : "auto"
-                };
+                if (xhttp == null)
+                    throw new MessageException(i18N.Translate("The selected core cannot preserve the node's transport settings."));
+                xhttp["path"] = path;
+                xhttp["host"] = host.IsNotEmpty() ? host : ProxyUri.Host(xhttpHost);
+                xhttp["mode"] = Constants.XhttpMode.Contains(server.HeaderType) ? server.HeaderType : "auto";
+                proxy["xhttp-opts"] = xhttp;
                 break;
             default:
                 throw new MessageException(i18N.TranslateFormat("Mihomo does not support the {0} transport for this node. Update the server transport.", network));
@@ -292,15 +328,19 @@ internal static class MihomoConfig
                 if (Option("certRaw") != null)
                     throw new MessageException(i18N.Translate("The Shadowsocks plugin node requires a verifiable TLS certificate."));
                 proxy["plugin"] = plugin;
-                proxy["plugin-opts"] = new Dictionary<string, object?>
+                var pluginOptions = new Dictionary<string, object?>
                 {
                     ["mode"] = "websocket",
                     ["host"] = Option("host") ?? pluginHost,
                     ["path"] = server.Path.IsNotEmpty() ? server.Path : ShadowsocksUtil.DecodePluginPath(Option("path") ?? "/"),
                     ["tls"] = options.Contains("tls") || server.StreamSecurity == "tls",
                     ["skip-cert-verify"] = server.AllowInsecure ?? Global.Settings.V2RayConfig.CoreBasicItem.DefAllowInsecure,
-                    ["mux"] = int.TryParse(Option("mux"), out var mux) && mux > 0
+                    ["mux"] = ulong.TryParse(Option("mux"), out var mux) && mux > 0
                 };
+                if (extra.SsPluginHeaders.IsNotEmpty())
+                    pluginOptions["headers"] = ProxyHeaders.ParseWebSocket(
+                        extra.SsPluginHeaders, null, "plugin-opts.headers", allowHost: true);
+                proxy["plugin-opts"] = pluginOptions;
                 break;
             default:
                 throw new MessageException(i18N.TranslateFormat("Mihomo does not support the Shadowsocks plugin {0}.", plugin));
@@ -325,14 +365,30 @@ internal static class MihomoConfig
         }
 
         proxy["private-key"] = server.Password;
-        proxy["public-key"] = extra.WgPublicKey.IsNullOrEmpty() ? server.PublicKey : extra.WgPublicKey;
-        if (extra.WgPresharedKey.IsNotEmpty()) proxy["pre-shared-key"] = extra.WgPresharedKey;
+        // Mihomo installs per-peer AllowedIPs only from peers[]. A top-level list is ignored.
+        var peer = proxy;
+        if (WireGuardConfig.AllowedIPs(extra.WgAllowedIPs) is { } routes)
+        {
+            peer = new Dictionary<string, object?>
+            {
+                ["server"] = proxy["server"], ["port"] = proxy["port"], ["allowed-ips"] = routes
+            };
+            proxy["peers"] = new[] { peer };
+        }
+        peer["public-key"] = extra.WgPublicKey.IsNullOrEmpty() ? server.PublicKey : extra.WgPublicKey;
+        if (extra.WgPresharedKey.IsNotEmpty()) peer["pre-shared-key"] = extra.WgPresharedKey;
+        if (extra.WgPersistentKeepalive is { } keepalive) proxy["persistent-keepalive"] = keepalive;
+        if (!string.IsNullOrWhiteSpace(extra.WgDns))
+        {
+            proxy["remote-dns-resolve"] = true;
+            proxy["dns"] = extra.WgDns.Split(',', StringSplitOptions.TrimEntries);
+        }
         proxy["mtu"] = extra.WgMtu is > 0 ? extra.WgMtu : 1280;
         if (Utils.Utils.String2List(extra.WgReserved) is { Count: > 0 } reserved)
         {
             if (reserved.Count != 3 || reserved.Any(value => !byte.TryParse(value, out _)))
                 throw new MessageException(i18N.Translate("WireGuard reserved must contain three values between 0 and 255."));
-            proxy["reserved"] = reserved.Select(int.Parse).ToArray();
+            peer["reserved"] = reserved.Select(int.Parse).ToArray();
         }
 
         if (server is AmneziaWGServer)
@@ -406,14 +462,15 @@ internal static class MihomoConfig
         var security = server.StreamSecurity?.Trim().ToLowerInvariant();
         if (security is not (null or "" or "none" or "tls" or "reality"))
             throw new MessageException(i18N.TranslateFormat("Mihomo does not support TLS type {0}.", security));
-        var hysteria2 = server is Hysteria2Server;
-        if (!hysteria2 && server.CertSha.IsNotEmpty())
-            throw new MessageException(i18N.Translate("Replace the certificate pin with the corresponding PEM certificate."));
         var reality = security == "reality";
-        if (!ServerValidator.CanPreserveStaticEch(server, !reality && (required || security == "tls")))
+        if (server.CertSha.IsNotEmpty() && (reality || !required && security != "tls"))
+            throw new MessageException(i18N.Translate("The node specifies a TLS certificate but TLS is disabled."));
+        if (!ServerValidator.CanPreserveEch(server, !reality && (required || security == "tls")))
             throw new MessageException(i18N.Translate("Mihomo cannot preserve this custom ECH configuration."));
         if (!required && !reality && security != "tls") return;
-        var handshakeHost = Utils.Utils.String2List(server.RequestHost)?.FirstOrDefault()?.Trim();
+        // TCP camouflage sets the HTTP Host only after the TLS handshake.
+        var handshakeHost = SubscriptionTransport.IsTcpHttp(server)
+            ? null : Utils.Utils.String2List(server.RequestHost)?.FirstOrDefault()?.Trim();
         proxy[sniKey] = server.Sni.IsNotEmpty() ? server.Sni : handshakeHost ?? server.Address;
         if (server is VMessServer or VLESSServer or HttpServer)
             proxy["tls"] = true;
@@ -426,24 +483,42 @@ internal static class MihomoConfig
             if (server is not (VMessServer or VLESSServer or TrojanServer) || server.PublicKey.IsNullOrWhiteSpace() ||
                 server.SpiderX.IsNotEmpty() && server.SpiderX != "/" || server.Mldsa65Verify.IsNotEmpty())
                 throw new MessageException(i18N.Translate("Mihomo cannot preserve this REALITY configuration."));
-            proxy["reality-opts"] = new Dictionary<string, string>
+            var options = new Dictionary<string, object>
             {
                 ["public-key"] = server.PublicKey,
                 ["short-id"] = server.ShortId ?? ""
             };
+            if (server.ProtoExtra.RealitySupportX25519Mlkem768 is { } hybrid)
+                options["support-x25519mlkem768"] = hybrid;
+            proxy["reality-opts"] = options;
             fingerprint = ServerHelper.GetRealityFingerprint(server);
         }
         else
             proxy["skip-cert-verify"] = server.AllowInsecure ?? Global.Settings.V2RayConfig.CoreBasicItem.DefAllowInsecure;
-        if (hysteria2 && !string.IsNullOrWhiteSpace(server.CertSha))
+        ConfigurePinAndEch(proxy, server);
+        if (fingerprint.IsNotEmpty() && fingerprint != "none" && server is VMessServer or VLESSServer or TrojanServer or AnyTLSServer or ShadowTLSServer)
+            proxy["client-fingerprint"] = fingerprint;
+    }
+
+    private static void ConfigurePinAndEch(Dictionary<string, object?> proxy, Server server)
+    {
+        if (!string.IsNullOrWhiteSpace(server.CertSha))
         {
-            proxy["fingerprint"] = server.CertSha.Trim();
+            var pin = ServerValidator.NormalizeCertificatePin(server.CertSha);
+            if (!ServerValidator.IsCertificatePin(pin))
+                throw new MessageException(i18N.Translate("Invalid certificate SHA-256 fingerprint."));
+            proxy["fingerprint"] = pin;
             proxy["skip-cert-verify"] = false;
         }
         if (!string.IsNullOrWhiteSpace(server.EchConfigList))
             proxy["ech-opts"] = new { enable = true, config = server.EchConfigList.Trim() };
-        if (fingerprint.IsNotEmpty() && fingerprint != "none" && server is VMessServer or VLESSServer or TrojanServer or AnyTLSServer or ShadowTLSServer)
-            proxy["client-fingerprint"] = fingerprint;
+        else if (server.EchEnabled)
+        {
+            var ech = new Dictionary<string, object?> { ["enable"] = true };
+            if (!string.IsNullOrWhiteSpace(server.EchQueryServerName))
+                ech["query-server-name"] = server.EchQueryServerName;
+            proxy["ech-opts"] = ech;
+        }
     }
 
     private static void ConfigureShadowTls(Dictionary<string, object?> proxy, Server server)
@@ -523,8 +598,6 @@ internal static class MihomoConfig
             throw new MessageException(i18N.Translate("TrustTunnel does not support REALITY."));
         if (security is not (null or "" or "none" or "tls"))
             throw new MessageException(i18N.TranslateFormat("Mihomo does not support TLS type {0}.", security));
-        if (!string.IsNullOrWhiteSpace(server.CertSha))
-            throw new MessageException(i18N.Translate("Replace the certificate pin with the corresponding PEM certificate."));
         if (!string.IsNullOrWhiteSpace(server.EchForceQuery) &&
             !string.Equals(server.EchForceQuery.Trim(), Constants.None, StringComparison.OrdinalIgnoreCase))
             throw new MessageException(i18N.Translate("Mihomo cannot preserve this custom ECH configuration."));
@@ -549,14 +622,7 @@ internal static class MihomoConfig
             proxy["name-cert-verify"] = extra.TrustTunnelNameCertVerify.Trim();
         if (!string.IsNullOrWhiteSpace(server.Cert))
             proxy["certificate"] = server.Cert.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
-        if (!string.IsNullOrWhiteSpace(server.EchConfigList))
-        {
-            proxy["ech-opts"] = new Dictionary<string, object?>
-            {
-                ["enable"] = true,
-                ["config"] = server.EchConfigList.Trim()
-            };
-        }
+        ConfigurePinAndEch(proxy, server);
 
         if (extra.TrustTunnelHealthCheck is { } healthCheck)
             proxy["health-check"] = healthCheck;

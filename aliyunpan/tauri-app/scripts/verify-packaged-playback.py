@@ -170,7 +170,16 @@ def verify(directory, expected_architecture, staged=None, macos_headless=False):
         verify_linux_libraries(directory, expected_architecture)
     mpv_name, renderer_name = RUNTIMES[sys.platform]
     patterns = {"linux": "libbluray.so.2", "win32": "libbluray-*.dll", "darwin": "libbluray.*.dylib"}
-    bluray_path = next(iter(sorted(directory.glob(patterns[sys.platform]))), None)
+    candidates = sorted(directory.glob(patterns[sys.platform]))
+    if sys.platform == "darwin":
+        # Universal packages can carry different libbluray sonames per slice.
+        candidates = [
+            path for path in candidates
+            if platform.machine() in subprocess.check_output(
+                ["lipo", "-archs", str(path)], text=True
+            ).split()
+        ]
+    bluray_path = next(iter(candidates), None)
     if bluray_path is None:
         raise RuntimeError(f"Packaged Blu-ray library missing from {directory}")
     mpv = load(directory, mpv_name)
@@ -213,6 +222,11 @@ def verify(directory, expected_architecture, staged=None, macos_headless=False):
         if macos:
             check(set_option(context, b"bluray-device", b""), "Check native Blu-ray reader")
         check(initialize(context), "Initialize packaged libmpv")
+        if macos:
+            formats = ctypes.c_char_p()
+            check(get_property(context, b"coreaudio-dolby-formats", 1, ctypes.byref(formats)),
+                  "Check CoreAudio Dolby patch")
+            bind(mpv, "mpv_free", None, handle)(formats)
         renderer = software_output(mpv, context, check) if linux else nullcontext(lambda: True)
         with renderer as picture_ready, tempfile.TemporaryDirectory(prefix="boxplayer-release-playback-") as temporary:
             if linux:

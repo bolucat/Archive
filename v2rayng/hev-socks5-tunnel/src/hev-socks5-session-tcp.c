@@ -148,6 +148,10 @@ tcp_recv_handler (void *arg, struct tcp_pcb *pcb, struct pbuf *p, err_t err)
     HevSocks5SessionTCP *self = arg;
 
     if (p) {
+        /* Don't delay the ACK, it stalls small writes with Nagle on. */
+        if (p->flags & PBUF_FLAG_PUSH)
+            tcp_set_flags (pcb, TF_ACK_NOW);
+
         if (self->queue)
             pbuf_cat (self->queue, p);
         else
@@ -203,14 +207,12 @@ hev_socks5_session_tcp_new (struct tcp_pcb *pcb, HevTaskMutex *mutex)
 }
 
 /*
- * Returns -1 when the session is done, otherwise it is idle: 0 if nothing was
- * transferred, 1 if something was.
+ * Returns -1 when the session is done, 0 when it is idle.
  */
 static __attribute__ ((noinline)) int
 tcp_splice_active (HevSocks5Session *base, int size, int *res_f, int *res_b)
 {
     HevSocks5SessionTCP *self = HEV_SOCKS5_SESSION_TCP (base);
-    int busy = 0;
 
     self->buffer = hev_ring_buffer_alloca (size);
     if (!self->buffer)
@@ -235,12 +237,11 @@ tcp_splice_active (HevSocks5Session *base, int size, int *res_f, int *res_b)
         if (type == HEV_TASK_WAITIO && self->pcb &&
             hev_ring_buffer_get_use_size (self->buffer) == 0) {
             self->buffer = NULL;
-            return busy;
+            return 0;
         }
 
         if (task_io_yielder (type, base) < 0)
             break;
-        busy = 1;
     }
 
     while (self->pcb) {
@@ -253,6 +254,23 @@ tcp_splice_active (HevSocks5Session *base, int size, int *res_f, int *res_b)
 
     self->buffer = NULL;
     return -1;
+}
+
+/*
+ * Whether tcp_splice_active has work, checked without entering it: its frames
+ * lie below the buffer and would touch the released stack. A pcb error needs
+ * no check, it sets the timeout to zero and the next wait ends.
+ */
+static int
+tcp_splice_pending (HevSocks5SessionTCP *self, int res_f, int res_b)
+{
+    if ((res_f >= 0) && (self->queue || self->pcb_eof))
+        return 1;
+
+    if ((res_b >= 0) && hev_socks5_session_readable (HEV_SOCKS5 (self)->fd))
+        return 1;
+
+    return 0;
 }
 
 static void
@@ -270,17 +288,21 @@ hev_socks5_session_tcp_splice (HevSocks5Session *base)
     if (!self->pcb)
         return;
 
+    res = hev_socks5_socket_set_nodelay (HEV_SOCKS5 (self)->fd);
+    if (res < 0)
+        LOG_D ("%p socks5 session tcp nodelay", self);
+
     /* Hold whole (super) segments, a full buffer is sent in full packets. */
     tcp_buffer_size = hev_config_get_misc_tcp_buffer_size ();
     if (tcp_buffer_size > self->pcb->mss)
         tcp_buffer_size -= tcp_buffer_size % self->pcb->mss;
 
     for (;;) {
-        res = tcp_splice_active (base, tcp_buffer_size, &res_f, &res_b);
-        if (res < 0)
-            break;
-        if (res > 0)
+        if (!released || tcp_splice_pending (self, res_f, res_b)) {
+            if (tcp_splice_active (base, tcp_buffer_size, &res_f, &res_b) < 0)
+                break;
             released = 0;
+        }
 
         released = hev_socks5_session_idle_wait (base, released);
         if (released < 0)
@@ -335,6 +357,8 @@ hev_socks5_session_tcp_construct (HevSocks5SessionTCP *self,
     tcp_recv (pcb, tcp_recv_handler);
     tcp_sent (pcb, tcp_sent_handler);
     tcp_err (pcb, tcp_err_handler);
+
+    tcp_nagle_disable (pcb);
 
     self->pcb = pcb;
     self->mutex = mutex;

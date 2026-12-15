@@ -21,7 +21,7 @@ public class TUNController : IModeController
     private TunMode _mode = new();
     private SocksServer? _socksServer;
     private string? _resolvedProxyAddress;
-    private readonly List<IPAddress> _serverRemoteAddresses = new();
+    private IPAddress? _serverRemoteAddress;
     private TUNConfig _tunConfig = new();
 
     private NetRoute _tun;
@@ -32,7 +32,7 @@ public class TUNController : IModeController
     private bool _ipv6Configured;
     private bool _tun2SocksInitialized;
     private bool _dnsInitialized;
-    private readonly List<NetRoute> _createdRoutes = new();
+    private readonly List<(NetRoute Route, AddressFamily Family)> _createdRoutes = new();
 
     public string Name => "tun2socks";
     public string InterfaceName => "Netch";
@@ -44,28 +44,19 @@ public class TUNController : IModeController
         if (mode is not TunMode tunMode)
             throw new InvalidOperationException();
 
+        await CoreVersion.RequireStableAsync(Path.Combine(Global.NetchDir, Constants.TUN2SocksFile));
+        await CoreVersion.RequireStableAsync(Path.Combine(Global.NetchDir, Constants.WintunDllFile));
         _mode = tunMode;
         _socksServer = server;
         _tunConfig = tunMode.Network ?? Global.Settings.TUNTAP;
         ValidateConfiguration(_mode, _tunConfig);
 
-        var remoteHostname = server.RemoteHostname.IsNullOrEmpty() ? server.Address : server.RemoteHostname;
-        // A and AAAA lookups are independent; resolve them in parallel.
-        var remoteIPv4Task = DnsUtils.LookupAsync(remoteHostname, AddressFamily.InterNetwork);
-        var remoteIPv6Task = DnsUtils.LookupAsync(remoteHostname, AddressFamily.InterNetworkV6);
-        var remoteIPv4 = await remoteIPv4Task;
-        var remoteIPv6 = await remoteIPv6Task;
-        if (remoteIPv4 != null)
-            _serverRemoteAddresses.Add(remoteIPv4);
-        if (remoteIPv6 != null && !_serverRemoteAddresses.Contains(remoteIPv6))
-            _serverRemoteAddresses.Add(remoteIPv6);
-
-        if (_serverRemoteAddresses.Count == 0)
-            throw new MessageException("TUN mode requires an IPv4 or IPv6 address for the proxy server bypass route.");
-
-        _serverRemoteAddresses.RemoveAll(address => IPAddress.IsLoopback(address) ||
-            (!_tunConfig.EnableIPv6 && address.AddressFamily == AddressFamily.InterNetworkV6));
-        Log.Information("Resolved proxy server route exclusions: {Addresses}", string.Join(", ", _serverRemoteAddresses));
+        (_resolvedProxyAddress, _serverRemoteAddress) = await ResolveProxyAsync(server);
+        if (IPAddress.IsLoopback(_serverRemoteAddress) ||
+            (!_tunConfig.EnableIPv6 && _serverRemoteAddress.AddressFamily == AddressFamily.InterNetworkV6))
+            _serverRemoteAddress = null;
+        if (_serverRemoteAddress != null)
+            Log.Information("Resolved proxy server route exclusion: {Address}", _serverRemoteAddress);
 
         _outbound = NetRoute.GetBestRouteTemplate();
         if (_tunConfig.EnableIPv6 && NeedsIPv6Outbound())
@@ -74,7 +65,6 @@ public class TUNController : IModeController
         if (!File.Exists(Path.Combine(Global.NetchDir, Constants.WintunDllFile)))
             throw new MessageException($"Missing {Constants.WintunDllFile}.");
 
-        _resolvedProxyAddress = await server.AutoResolveHostnameAsync();
         var proxyHost = ProxyUri.Host(_resolvedProxyAddress);
         var username = server.Auth() ? server.Username : null;
         var password = server.Auth() ? server.Password : null;
@@ -177,7 +167,7 @@ public class TUNController : IModeController
             _ipv6Configured = false;
             _socksServer = null;
             _resolvedProxyAddress = null;
-            _serverRemoteAddresses.Clear();
+            _serverRemoteAddress = null;
             _outbound6 = null;
         }
 
@@ -200,7 +190,7 @@ public class TUNController : IModeController
         var invalidRoute = config.BypassIPs
             .Concat(mode.Handle)
             .Concat(mode.Bypass)
-            .FirstOrDefault(rule => !RouteUtils.TryParseIPNetwork(rule, out _, out _));
+            .FirstOrDefault(rule => !RouteUtils.TryParseRoute(rule, out _, out _));
         if (invalidRoute != null)
             throw new MessageException($"TUN mode only supports IPv4/IPv6 CIDR routes: {invalidRoute}");
     }
@@ -274,13 +264,8 @@ public class TUNController : IModeController
                 otherBootstrapIps = await ResolveEndpointIpsAsync(otherEndpoint, _ipv6Configured, "AioDNS international");
         }
 
-        foreach (var serverRemoteAddress in _serverRemoteAddresses)
-        {
-            var template = GetTemplate(_outbound, _outbound6, serverRemoteAddress);
-            EnsureTrackedRoute(template.FillTemplate(
-                serverRemoteAddress.ToString(),
-                serverRemoteAddress.AddressFamily == AddressFamily.InterNetwork ? (byte)32 : (byte)128));
-        }
+        if (_serverRemoteAddress != null)
+            EnsureAddressHostRoute(_outbound, _outbound6, _serverRemoteAddress);
 
         EnsureTrackedRoutes(_outbound, _outbound6, _tunConfig.BypassIPs);
         EnsureTrackedRoutes(_tun, _ipv6Configured ? _tun6 : null, _mode.Handle);
@@ -292,9 +277,8 @@ public class TUNController : IModeController
             {
                 var dnsAddress = IPAddress.Parse(_tunConfig.DNS);
                 var dnsTemplate = GetTemplate(_tun, _ipv6Configured ? _tun6 : null, dnsAddress);
-                EnsureTrackedRoute(dnsTemplate.FillTemplate(
-                    _tunConfig.DNS,
-                    dnsAddress.AddressFamily == AddressFamily.InterNetwork ? (byte)32 : (byte)128));
+                var prefix = dnsAddress.AddressFamily == AddressFamily.InterNetwork ? (byte)32 : (byte)128;
+                EnsureTrackedRoute(dnsTemplate.FillTemplate(_tunConfig.DNS, prefix), dnsAddress.AddressFamily);
             }
 
             tunNetworkInterface.SetDns(_tunConfig.DNS);
@@ -326,8 +310,8 @@ public class TUNController : IModeController
     {
         for (var i = _createdRoutes.Count - 1; i >= 0; i--)
         {
-            var route = _createdRoutes[i];
-            if (!RouteUtils.DeleteRoute(route))
+            var (route, family) = _createdRoutes[i];
+            if (!RouteUtils.DeleteRoute(route, family))
                 Log.Warning("Failed to delete route {Network}/{Cidr} via {Gateway}", route.Network, route.Cidr, route.Gateway);
         }
 
@@ -346,19 +330,29 @@ public class TUNController : IModeController
     {
         foreach (var rule in rules)
         {
-            if (!RouteUtils.TryParseIPNetwork(rule, out var network, out var cidr))
+            if (!RouteUtils.TryParseRoute(rule, out var address, out var cidr))
                 throw new MessageException($"Invalid TUN route: {rule}");
 
-            var address = IPAddress.Parse(network);
             if (!_tunConfig.EnableIPv6 && address.AddressFamily == AddressFamily.InterNetworkV6)
                 continue;
 
             var template = GetTemplate(ipv4Template, ipv6Template, address);
-            EnsureTrackedRoute(template.FillTemplate(network, (byte)cidr));
+            EnsureTrackedRoute(template.FillTemplate(address.ToString(), (byte)cidr), address.AddressFamily);
         }
     }
 
-    private static async Task<IReadOnlyList<IPAddress>> ResolveEndpointIpsAsync(
+    internal static async Task<(string ProxyAddress, IPAddress BypassAddress)> ResolveProxyAsync(SocksServer server)
+    {
+        // A local core supplies the IP it dials. Direct SOCKS must bypass the very same IP tun2socks uses.
+        var proxy = await server.AutoResolveHostnameAsync();
+        var remote = string.IsNullOrWhiteSpace(server.RemoteHostname)
+            ? IPAddress.Parse(proxy)
+            : await DnsUtils.LookupAsync(server.RemoteHostname, dns: Global.Settings.OutboundDNS)
+              ?? throw new MessageException(i18N.Translate("Lookup Server hostname failed"));
+        return (proxy, remote);
+    }
+
+    internal static async Task<IReadOnlyList<IPAddress>> ResolveEndpointIpsAsync(
         DnsEndpoint endpoint,
         bool allowIPv6,
         string label)
@@ -385,9 +379,8 @@ public class TUNController : IModeController
     private void EnsureAddressHostRoute(NetRoute ipv4Template, NetRoute? ipv6Template, IPAddress address)
     {
         var template = GetTemplate(ipv4Template, ipv6Template, address);
-        EnsureTrackedRoute(template.FillTemplate(
-            address.ToString(),
-            address.AddressFamily == AddressFamily.InterNetwork ? (byte)32 : (byte)128));
+        var prefix = address.AddressFamily == AddressFamily.InterNetwork ? (byte)32 : (byte)128;
+        EnsureTrackedRoute(template.FillTemplate(address.ToString(), prefix), address.AddressFamily);
     }
 
     private static NetRoute GetTemplate(NetRoute ipv4Template, NetRoute? ipv6Template, IPAddress address)
@@ -401,13 +394,10 @@ public class TUNController : IModeController
         throw new MessageException($"No IPv6 route template is available for {address}.");
     }
 
-    private void EnsureTrackedRoute(NetRoute route)
+    private void EnsureTrackedRoute(NetRoute route, AddressFamily family)
     {
-        if (!IPAddress.TryParse(route.Network, out var address))
-            throw new MessageException($"Invalid TUN route address: {route.Network}");
-
         var status = RouteHelper.CreateRouteStatus(
-            address.AddressFamily,
+            family,
             route.Network,
             route.Cidr,
             route.Gateway,
@@ -416,7 +406,7 @@ public class TUNController : IModeController
 
         if (status == 0)
         {
-            _createdRoutes.Add(route);
+            _createdRoutes.Add((route, family));
             return;
         }
 
@@ -435,7 +425,7 @@ public class TUNController : IModeController
 
     private bool NeedsIPv6Outbound()
     {
-        if (_serverRemoteAddresses.Any(x => x.AddressFamily == AddressFamily.InterNetworkV6))
+        if (_serverRemoteAddress?.AddressFamily == AddressFamily.InterNetworkV6)
             return true;
 
         if (_tunConfig.BypassIPs.Concat(_mode.Bypass).Any(IsIPv6Route))
@@ -472,8 +462,8 @@ public class TUNController : IModeController
 
     private static bool IsIPv6Route(string value)
     {
-        return RouteUtils.TryParseIPNetwork(value, out var network, out _) &&
-               IPAddress.Parse(network).AddressFamily == AddressFamily.InterNetworkV6;
+        return RouteUtils.TryParseRoute(value, out var address, out _) &&
+               address.AddressFamily == AddressFamily.InterNetworkV6;
     }
 
     #endregion

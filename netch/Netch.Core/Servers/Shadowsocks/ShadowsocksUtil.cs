@@ -4,6 +4,7 @@ using Netch.Manager;
 using Netch.Models;
 using Netch.Services;
 using Netch.Utils;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -47,86 +48,45 @@ public class ShadowsocksUtil : ServerUtilBase, IServerUtil
         {
             return string.Empty;
         }
-        var remark = string.Empty;
-        if (item.Remarks.IsNotEmpty())
+        var userInfo = Utils.Utils.Base64Encode($"{item.ProtoExtra.SsMethod}:{item.Password}", true);
+        var query = new ShareUriBuilder(item);
+        var plugin = SharePlugin(item);
+        query.Add("plugin", plugin);
+        if (item.ProtoExtra.Uot == true) query.Add("uot", "1");
+        if (plugin.IsNotEmpty() || item.StreamSecurity == Constants.StreamSecurity)
+            query.AddFlag("allowInsecure", item.AllowInsecure);
+        return query.BuildWithToken(userInfo);
+    }
+
+    private static string SharePlugin(ShadowsocksServer item)
+    {
+        var extra = item.ProtoExtra;
+        if (extra.SsPlugin.IsNotEmpty())
         {
-            remark = "#" + Utils.Utils.UrlEncode(item.Remarks);
+            if (extra.SsPluginOptions.IsNullOrEmpty()) return extra.SsPlugin;
+            var options = extra.SsPluginOptions;
+            return extra.SsPlugin + ";" + (options.EndsWith(';') ? options[..^1] : options);
         }
-        var pw = Utils.Utils.Base64Encode($"{item.ProtoExtra.SsMethod}:{item.Password}", true);
+        if (item.Network == nameof(ETransport.tcp) && item.HeaderType == Constants.TcpHeaderHttp)
+            return $"obfs-local;obfs=http;obfs-host={item.RequestHost}";
 
-        // plugin
-        var plugin = string.Empty;
-        var pluginArgs = string.Empty;
-
-        if (item.ProtoExtra.SsPlugin.IsNotEmpty())
+        // Legacy nodes store the v2ray-plugin transport on Server itself.
+        var args = item.Network switch
         {
-            plugin = item.ProtoExtra.SsPlugin;
-            pluginArgs = item.ProtoExtra.SsPluginOptions ?? string.Empty;
-        }
-        else if (item.Network == nameof(ETransport.tcp) && item.HeaderType == Constants.TcpHeaderHttp)
+            nameof(ETransport.ws) => $"mode=websocket;host={item.RequestHost};path={EncodePluginPath(item.Path)};",
+            nameof(ETransport.quic) => "mode=quic;",
+            _ => string.Empty
+        };
+        if (item.StreamSecurity == Constants.StreamSecurity)
         {
-            plugin = "obfs-local";
-            pluginArgs = $"obfs=http;obfs-host={item.RequestHost};";
-        }
-        else
-        {
-            if (item.Network == nameof(ETransport.ws))
+            args += "tls;";
+            if (CertPemManager.ParsePemChain(item.Cert).FirstOrDefault() is { } cert)
             {
-                pluginArgs += "mode=websocket;";
-                pluginArgs += $"host={item.RequestHost};";
-                // https://github.com/shadowsocks/v2ray-plugin/blob/e9af1cdd2549d528deb20a4ab8d61c5fbe51f306/args.go#L172
-                // Equal signs and commas [and backslashes] must be escaped with a backslash.
-                var path = EncodePluginPath(item.Path);
-                pluginArgs += $"path={path};";
-            }
-            else if (item.Network == nameof(ETransport.quic))
-            {
-                pluginArgs += "mode=quic;";
-            }
-            if (item.StreamSecurity == Constants.StreamSecurity)
-            {
-                pluginArgs += "tls;";
-                var certs = CertPemManager.ParsePemChain(item.Cert);
-                if (certs.Count > 0)
-                {
-                    var cert = certs.First();
-                    const string beginMarker = "-----BEGIN CERTIFICATE-----\n";
-                    const string endMarker = "\n-----END CERTIFICATE-----";
-
-                    var base64Content = cert.Replace(beginMarker, "").Replace(endMarker, "").Trim();
-
-                    base64Content = base64Content.Replace("=", "\\=");
-
-                    pluginArgs += $"certRaw={base64Content};";
-                }
-            }
-            if (pluginArgs.Length > 0)
-            {
-                plugin = "v2ray-plugin";
-                pluginArgs += "mux=0;";
+                var body = cert.Replace("-----BEGIN CERTIFICATE-----\n", "").Replace("\n-----END CERTIFICATE-----", "").Trim();
+                args += "certRaw=" + body.Replace("=", "\\=") + ";";
             }
         }
-
-        var dicQuery = new Dictionary<string, string>();
-        if (plugin.IsNotEmpty())
-        {
-            var pluginStr = pluginArgs.IsNotEmpty() ? plugin + ";" + pluginArgs : plugin;
-            if (pluginStr.EndsWith(';'))
-            {
-                pluginStr = pluginStr[..^1];
-            }
-            dicQuery["plugin"] = Utils.Utils.UrlEncode(pluginStr);
-        }
-        if (item.ProtoExtra.Uot == true)
-        {
-            dicQuery["uot"] = "1";
-        }
-        if (item.AllowInsecure is { } allowInsecure && (plugin.IsNotEmpty() || item.StreamSecurity == Constants.StreamSecurity))
-        {
-            dicQuery["allowInsecure"] = allowInsecure ? "1" : "0";
-        }
-
-        return ToUri(EConfigType.Shadowsocks, item.Address, item.Port, pw, dicQuery, remark);
+        return args.Length == 0 ? string.Empty : $"v2ray-plugin;{args}mux=0";
     }
 
     public IEnumerable<Server> ParseUri(string str)
@@ -154,18 +114,15 @@ public class ShadowsocksUtil : ServerUtilBase, IServerUtil
             return false;
 
         if (!IsSupportedCipher(server.ProtoExtra.SsMethod))
-        {
-            Log.Warning("Unsupported SS Encrypt Method: {Method}", server.ProtoExtra.SsMethod);
             return false;
-        }
 
         return ServerValidator.IsValidShadowsocksPassword(server.ProtoExtra.SsMethod, server.Password);
     }
 
-    private static readonly Regex UrlFinder = new(@"^ss://(?<base64>[A-Za-z0-9+/=_-]+)/*(?:#(?<tag>.*))?$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex UrlFinder = new(@"^ss://(?<base64>[A-Za-z0-9+/=_-]+)(?:\?(?<query>[^#]*))?(?:#(?<tag>.*))?$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex DetailsParser = new(@"^((?<method>.+?):(?<password>.*)@(?<hostname>.+?):(?<port>\d+?))$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-    private IEnumerable<Server> ResolveSsd(string str)
+    internal IEnumerable<Server> ResolveSsd(string str, NodeImportIssues? issues = null, int line = 0)
     {
         var jsonText = Utils.Utils.Base64Decode(str["ssd://".Length..]);
         if (string.IsNullOrWhiteSpace(jsonText))
@@ -187,54 +144,68 @@ public class ShadowsocksUtil : ServerUtilBase, IServerUtil
             if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("servers", out var serversNode) || serversNode.ValueKind != JsonValueKind.Array)
                 return [];
 
-            var airport = ReadString(root, "airport");
-            var defaultPort = ReadInt(root, "port");
-            var defaultMethod = ReadString(root, "encryption");
-            var defaultPassword = ReadString(root, "password");
-            var defaultPlugin = ReadString(root, "plugin");
-            var defaultPluginOpts = ReadString(root, "plugin_options");
-
             var results = new List<Server>();
+            var index = 0;
             foreach (var entry in serversNode.EnumerateArray())
             {
-                if (entry.ValueKind != JsonValueKind.Object)
-                    continue;
-
-                var item = new ShadowsocksServer
+                index++;
+                try
                 {
-                    Address = ReadString(entry, "server").Trim('[', ']'),
-                    Port = ReadInt(entry, "port") is > 0 and var p ? p : defaultPort,
-                    Password = ReadString(entry, "password") is { Length: > 0 } pw ? pw : defaultPassword,
-                    Remarks = ReadString(entry, "remarks") is { Length: > 0 } r ? r : airport
-                };
-                item.ProtoExtra.SsMethod = ReadString(entry, "encryption") is { Length: > 0 } m ? m : defaultMethod;
+                    if (entry.ValueKind != JsonValueKind.Object)
+                        throw new SubscriptionParseException(SubscriptionIssueKind.InvalidFormat, "servers", "Expected a server object.");
 
-                var plugin = ReadString(entry, "plugin") is { Length: > 0 } ep ? ep : defaultPlugin;
-                var pluginOpts = ReadString(entry, "plugin_options") is { Length: > 0 } epo ? epo : defaultPluginOpts;
-                ApplyPlugin(item, plugin, pluginOpts);
+                    // Decode only the defaults this entry uses. A broken override must never
+                    // redirect a node to the default port or discard its valid siblings.
+                    string Inherit(string name) => ReadString(entry, name) is { Length: > 0 } value
+                        ? value : ReadString(root, name);
+                    var item = new ShadowsocksServer
+                    {
+                        Address = ReadString(entry, "server").Trim().Trim('[', ']'),
+                        Port = ReadPort(entry, root),
+                        Password = Inherit("password"),
+                        Remarks = ReadString(entry, "remarks") is { Length: > 0 } r ? r : ReadString(root, "airport")
+                    };
+                    if (Uri.CheckHostName(item.Address) == UriHostNameType.Unknown)
+                        throw new SubscriptionParseException(SubscriptionIssueKind.InvalidValue, "server", "Invalid SSD host.");
+                    item.ProtoExtra.SsMethod = Inherit("encryption");
 
-                if (CheckServer(item))
+                    var plugin = Inherit("plugin");
+                    var pluginOpts = Inherit("plugin_options");
+                    if (plugin.Length == 0 && pluginOpts.Length > 0)
+                        throw new SubscriptionParseException(SubscriptionIssueKind.MissingField, "plugin", "Plugin options require a plugin.");
+                    ApplyPlugin(item, plugin, pluginOpts);
+                    if (!CheckServer(item))
+                        throw new SubscriptionParseException(SubscriptionIssueKind.InvalidValue, "servers", "Invalid SSD cipher or password.");
                     results.Add(item);
+                }
+                catch (Exception error) when (error is FormatException or InvalidOperationException or JsonException or ArgumentException or OverflowException)
+                {
+                    issues?.Record($"SSD line {line}, server", index, TypeName, error);
+                }
             }
             return results;
         }
 
-        static string ReadString(JsonElement element, string name) =>
-            element.TryGetProperty(name, out var prop) && prop.ValueKind == JsonValueKind.String ? prop.GetString() ?? string.Empty : string.Empty;
-
-        static int ReadInt(JsonElement element, string name)
+        static string ReadString(JsonElement element, string name)
         {
-            if (!element.TryGetProperty(name, out var prop))
-                return 0;
-            if (prop.ValueKind == JsonValueKind.Number && prop.TryGetInt32(out var val))
-                return val;
-            if (prop.ValueKind == JsonValueKind.String && int.TryParse(prop.GetString(), out val))
-                return val;
-            return 0;
+            if (!element.TryGetProperty(name, out var prop) || prop.ValueKind == JsonValueKind.Null)
+                return string.Empty;
+            return prop.ValueKind == JsonValueKind.String ? prop.GetString() ?? string.Empty :
+                throw new SubscriptionParseException(SubscriptionIssueKind.InvalidValue, name, "Expected an SSD string.");
+        }
+
+        static int ReadPort(JsonElement entry, JsonElement root)
+        {
+            if (!entry.TryGetProperty("port", out var prop) && !root.TryGetProperty("port", out prop))
+                throw new SubscriptionParseException(SubscriptionIssueKind.MissingField, "port", "Missing SSD port.");
+            if (prop.ValueKind is JsonValueKind.Number or JsonValueKind.String &&
+                ushort.TryParse(prop.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var port) && port > 0)
+                return port;
+            throw new SubscriptionParseException(SubscriptionIssueKind.InvalidValue, "port", "Invalid SSD port.");
         }
     }
 
-    private static ShadowsocksServer? ResolveSSLegacy(string result)
+    private static Server? ResolveSSLegacy(string result)
     {
         var match = UrlFinder.Match(result);
         if (!match.Success)
@@ -266,7 +237,7 @@ public class ShadowsocksUtil : ServerUtilBase, IServerUtil
         item.Password = details.Groups["password"].Value;
         item.Address = details.Groups["hostname"].Value.Trim('[', ']');
         item.Port = details.Groups["port"].Value.ToInt();
-        return item;
+        return ApplyQuery(item, match.Groups["query"].Value);
     }
 
     private static Server? ResolveSip002(string result)
@@ -304,27 +275,30 @@ public class ShadowsocksUtil : ServerUtilBase, IServerUtil
             item.Password = userInfoParts[1];
         }
 
-        var queryParameters = Utils.Utils.ParseQueryString(parsedUrl.Query);
-        if (queryParameters["plugin"] is { } pluginStr)
-        {
-            var pluginParts = pluginStr.Split([';'], StringSplitOptions.RemoveEmptyEntries);
-            if (pluginParts.Length == 0)
-            {
-                return null;
-            }
+        return ApplyQuery(item, parsedUrl.Query);
+    }
 
-            ApplyPlugin(item, pluginParts[0], string.Join(";", pluginParts.Skip(1)));
+    private static Server? ApplyQuery(ShadowsocksServer item, string query)
+    {
+        var queryParameters = Utils.Utils.ParseQueryString(query);
+        var separate = QueryAlias(queryParameters, "plugin-opts", "plugin_opts", "pluginOpts", "plugin_options").TrimEnd(';');
+        var plugin = queryParameters["plugin"];
+        if (separate.Length > 0)
+        {
+            var parts = (plugin ?? "").Split(';', 2);
+            if (string.IsNullOrWhiteSpace(parts[0]) || parts.Length == 2 &&
+                parts[1].TrimEnd(';') is { Length: > 0 } inline && inline != separate)
+                throw new SubscriptionParseException(SubscriptionIssueKind.InvalidValue, "plugin-opts", "Missing plugin or conflicting plugin options.");
+            plugin = parts[0] + ";" + separate;
         }
-
-        var uot = GetFirstQueryValue(queryParameters, "uot", "udp-over-tcp", "udp_over_tcp");
-        if (queryParameters["plugin"] is { } rawPlugin)
+        if (plugin is { Length: > 0 })
         {
-            var (isShadowTls, pluginOpts) = ShadowTLSUtil.ParsePluginOptions(rawPlugin);
+            var (isShadowTls, pluginOpts) = ShadowTLSUtil.ParsePluginOptions(plugin);
             if (isShadowTls)
             {
                 var shadowTls = ShadowTLSUtil.CreateFromShadowsocks(
-                    parsedUrl.IdnHost,
-                    parsedUrl.Port,
+                    item.Address,
+                    item.Port,
                     item.Remarks,
                     item.ProtoExtra.SsMethod ?? string.Empty,
                     item.Password,
@@ -332,17 +306,17 @@ public class ShadowsocksUtil : ServerUtilBase, IServerUtil
                     queryParameters);
                 return shadowTls != null && new ShadowTLSUtil().CheckServer(shadowTls) ? shadowTls : null;
             }
+            var pluginParts = plugin.Split(';', 2);
+            if (string.IsNullOrWhiteSpace(pluginParts[0]))
+                return null;
+            ApplyPlugin(item, pluginParts[0], pluginParts.Length == 2 ? pluginParts[1].TrimEnd(';') : string.Empty);
         }
-        if (uot is "1" or "2" || uot.Equals("true", StringComparison.OrdinalIgnoreCase))
-            item.ProtoExtra.Uot = true;
-        else if (uot is "0" || uot.Equals("false", StringComparison.OrdinalIgnoreCase))
-            item.ProtoExtra.Uot = false;
-
+        item.ProtoExtra.Uot = ParseUdpOverTcp(queryParameters);
         item.AllowInsecure = ParseAllowInsecure(queryParameters);
         return item;
     }
 
-    private static void ApplyPlugin(ShadowsocksServer item, string? pluginName, string? options)
+    internal static void ApplyPlugin(ShadowsocksServer item, string? pluginName, string? options)
     {
         if (pluginName.IsNullOrEmpty())
             return;
@@ -353,23 +327,73 @@ public class ShadowsocksUtil : ServerUtilBase, IServerUtil
             pluginName = "obfs-local";
         }
 
-        item.ProtoExtra.SsPlugin = pluginName;
-        item.ProtoExtra.SsPluginOptions = options ?? string.Empty;
-
-        var pluginParts = (options ?? string.Empty).Split([';'], StringSplitOptions.RemoveEmptyEntries);
+        var pluginParts = (options ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (pluginName == "obfs-local")
         {
-            var obfsMode = pluginParts.FirstOrDefault(t => t.StartsWith("obfs="));
-            var obfsHost = pluginParts.FirstOrDefault(t => t.StartsWith("obfs-host="));
-
-            if (obfsMode != null && obfsMode.Contains("obfs=http") && obfsHost.IsNotEmpty())
+            var obfs = new Dictionary<string, string>();
+            foreach (var part in pluginParts)
+            {
+                var pair = part.Split('=', 2, StringSplitOptions.TrimEntries);
+                var key = pair[0] switch
+                {
+                    "mode" or "obfs" => "obfs",
+                    "host" or "obfs-host" => "obfs-host",
+                    _ => throw new SubscriptionParseException(SubscriptionIssueKind.UnsupportedOption, "plugin-opts",
+                        "Cannot preserve this obfs-local option.")
+                };
+                if (pair.Length != 2 || pair[1].Length == 0 ||
+                    key == "obfs" && pair[1] is not ("http" or "tls") ||
+                    obfs.TryGetValue(key, out var previous) && previous != pair[1])
+                    throw new SubscriptionParseException(SubscriptionIssueKind.InvalidValue, $"plugin-opts.{key}",
+                        "Invalid or conflicting obfs-local setting.");
+                obfs[key] = pair[1];
+            }
+            pluginParts = obfs.Select(option => $"{option.Key}={option.Value}").ToArray();
+            if (obfs.GetValueOrDefault("obfs", "http") == "http" && obfs.TryGetValue("obfs-host", out var host))
             {
                 item.Network = Constants.DefaultNetwork;
                 item.HeaderType = Constants.TcpHeaderHttp;
-                item.RequestHost = obfsHost["obfs-host=".Length..];
+                item.RequestHost = host;
             }
         }
         else if (pluginName == "v2ray-plugin")
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            for (var i = 0; i < pluginParts.Length; i++)
+            {
+                var pair = pluginParts[i].Split('=', 2);
+                if (!seen.Add(pair[0]))
+                    throw new SubscriptionParseException(SubscriptionIssueKind.InvalidValue, "plugin-opts", "Duplicate plugin setting.");
+                switch (pair[0])
+                {
+                    case "tls":
+                        // Some implementations enable TLS by presence, even for tls=0.
+                        if (pair.Length > 1 && ParseBoolFlag(pair[1]) != true)
+                            throw new SubscriptionParseException(SubscriptionIssueKind.InvalidValue, "plugin-opts.tls", "Ambiguous TLS flag.");
+                        pluginParts[i] = "tls";
+                        break;
+                    case "mux" when pair.Length == 1 || ParseBoolFlag(pair[1]) == true:
+                        pluginParts[i] = "mux=1";
+                        break;
+                    case "mux" when ParseBoolFlag(pair[1]) == false:
+                        pluginParts[i] = "mux=0";
+                        break;
+                    case "mux" when ulong.TryParse(pair[1], NumberStyles.None, CultureInfo.InvariantCulture, out _):
+                        break;
+                    case "mux":
+                        throw new SubscriptionParseException(SubscriptionIssueKind.InvalidValue, "plugin-opts.mux",
+                            "Expected a boolean or a non-negative mux concurrency.");
+                    case "mode" or "host" or "path" or "certRaw" when pair.Length == 2:
+                        break;
+                    default:
+                        throw new SubscriptionParseException(SubscriptionIssueKind.UnsupportedOption, "plugin-opts",
+                            "Cannot preserve the v2ray-plugin option or external certificate.");
+                }
+            }
+        }
+        item.ProtoExtra.SsPlugin = pluginName;
+        item.ProtoExtra.SsPluginOptions = string.Join(';', pluginParts);
+        if (pluginName == "v2ray-plugin")
         {
             var mode = pluginParts.FirstOrDefault(t => t.StartsWith("mode="), "mode=websocket");
             var host = pluginParts.FirstOrDefault(t => t.StartsWith("host="));

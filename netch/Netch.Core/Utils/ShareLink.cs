@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using System.Text.Json;
 using Netch.Enums;
+using Netch.Interfaces;
 using Netch.JsonConverter;
 using Netch.Models;
 using Netch.Servers;
@@ -14,114 +15,126 @@ public static class ShareLink
         if (server.ConfigType == EConfigType.ExternalCli)
             throw new NotSupportedException(i18N.Translate("External CLI nodes cannot be shared as links."));
 
-        if (!string.IsNullOrWhiteSpace(server.Cert) && server is not ShadowsocksServer)
+        if (!string.IsNullOrWhiteSpace(server.Cert) && server is not ShadowsocksServer ||
+            server.EchEnabled || SubscriptionTransport.RequiresNetchLink(server) ||
+            server.CertSha.IsNotEmpty() && server.ConfigType is not (EConfigType.Hysteria2 or EConfigType.AnyTLS
+                or EConfigType.VLESS or EConfigType.VMess or EConfigType.Trojan))
             return GetNetchLink(server);
 
         var link = ServerHelper.GetUtilByTypeName(server.ConfigType.ToString()).GetShareLink(server);
         return string.IsNullOrWhiteSpace(link) ? GetNetchLink(server) : link;
     }
 
-    public static List<Server> ParseText(string text) => ParseText(text, out _);
+    public static List<Server> ParseText(string text) => ParseText(text, new NodeImportIssues());
 
     public static List<Server> ParseText(string text, out int skipped)
     {
-        text = text.TrimStart('\uFEFF');
-        try
-        {
-            text = URLSafeBase64Decode(text);
-        }
-        catch
-        {
-            // ignored
-        }
-
-        if (ClashProxyList.TryParse(text, out skipped) is { } clashServers)
-            return clashServers;
-
-        var list = new List<Server>();
-        var lineCount = 0;
-        var failedLineCount = 0;
-
-        foreach (var line in text.GetLines())
-        {
-            var trimmed = line.Trim();
-            if (trimmed.Length == 0)
-                continue;
-
-            lineCount++;
-            try
-            {
-                var parsed = ParseUri(trimmed).Where(node => node is not null).ToList();
-                if (parsed.Count == 0)
-                {
-                    failedLineCount++;
-                    Log.Warning("Share link line produced no server. Scheme: {Scheme}, line: {LineNumber}, length: {LineLength}", GetSafeScheme(trimmed), lineCount, trimmed.Length);
-                    continue;
-                }
-
-                list.AddRange(parsed);
-            }
-            catch (Exception e)
-            {
-                failedLineCount++;
-                Log.Error(e, "Parse servers from share link error. Scheme: {Scheme}, line: {LineNumber}, length: {LineLength}", GetSafeScheme(trimmed), lineCount, trimmed.Length);
-            }
-        }
-
-        skipped = failedLineCount;
-        Log.Information("Parsed {ServerCount} server(s) from {LineCount} share-link line(s); {FailedLineCount} line(s) failed", list.Count, lineCount, failedLineCount);
-        return list;
+        var issues = new NodeImportIssues();
+        var servers = ParseText(text, issues);
+        skipped = issues.Skipped;
+        return servers;
     }
 
-    private static IEnumerable<Server> ParseUri(in string text)
+    public static List<Server> ParseText(string text, NodeImportIssues issues)
     {
-        var list = new List<Server>();
+        var nodes = ParseCandidates(text, issues);
+        issues.FilterByCore(nodes);
+        return nodes;
+    }
 
-        if (text.StartsWith("tg://socks?", StringComparison.OrdinalIgnoreCase) ||
-            text.StartsWith("https://t.me/socks?", StringComparison.OrdinalIgnoreCase))
+    public static List<Server> ParseCandidates(string text, NodeImportIssues issues) =>
+        ParseCandidates(text, issues, null);
+
+    internal static List<Server> ParseCandidates(string text, NodeImportIssues issues, SubscriptionMetadata? metadata) =>
+        SubscriptionDocument.Read(text, issues, metadata, out _);
+
+    public static (List<Server> Nodes, string Group) ParseImportCandidates(string text, NodeImportIssues issues, string? filePath = null)
+    {
+        var nodes = SubscriptionDocument.Read(text, issues, null, out var isClashYaml);
+        var group = nodes.Count == 0 ? Constants.DefaultGroup : NodeGroupHelper.ResolveImportGroupName(text, filePath, isClashYaml);
+        return (nodes, group);
+    }
+
+    internal static void ReadUri(string text, List<Server> nodes, NodeImportIssues issues,
+        Dictionary<string, IServerUtil?> schemes, int line, bool subscription)
+    {
+        var protocol = "unknown";
+        var skippedBefore = issues.Skipped;
+        var countBefore = nodes.Count;
+        try
         {
-            var util = ServerHelper.GetUtilByTypeName(nameof(EConfigType.SOCKS));
-            var parsed = util.ParseUri(text);
-            if (parsed != null)
-                list.AddRange(parsed.Where(node => node is not null && util.CheckServer(node)));
+            var parsed = ParseUri(UnescapeQuerySeparators(text), issues, schemes, line, subscription, ref protocol);
+            foreach (var node in parsed ?? [])
+            {
+                if (node == null) continue;
+                try
+                {
+                    if (!node.Remarks.IsNullOrWhiteSpace())
+                        node.Remarks = RemoveEmoji(node.Remarks);
+                    issues.ValidateFields(node, "URI line", line);
+                    nodes.Add(node);
+                }
+                catch (Exception e)
+                {
+                    issues.Record("URI line", line, node.ConfigType.ToString(), e);
+                }
+            }
+            if (nodes.Count == countBefore && issues.Skipped == skippedBefore)
+                throw new SubscriptionParseException(SubscriptionIssueKind.InvalidValue, "node", "Protocol parser returned no valid endpoint.");
         }
-        else if (text.StartsWith("Netch://", StringComparison.OrdinalIgnoreCase))
+        catch (Exception e)
         {
-            list.Add(ParseNetchUri(text));
+            issues.Record("URI line", line, protocol, e);
         }
+    }
+
+    private static IEnumerable<Server>? ParseUri(string text, NodeImportIssues issues,
+        Dictionary<string, IServerUtil?> schemes, int line, bool subscription, ref string protocol)
+    {
+        if (text.StartsWith("Netch://", StringComparison.OrdinalIgnoreCase))
+        {
+            protocol = "Netch";
+            return [ParseNetchUri(text)];
+        }
+
+        var telegram = text.StartsWith("tg://socks?", StringComparison.OrdinalIgnoreCase) ||
+            text.StartsWith("https://t.me/socks?", StringComparison.OrdinalIgnoreCase);
+        IServerUtil? util;
+        if (telegram)
+            util = ServerHelper.GetUtilByTypeName(nameof(EConfigType.SOCKS));
         else
         {
             var scheme = GetUriScheme(text);
-            var util = ServerHelper.GetUtilByUriScheme(scheme);
-            if (util != null)
-            {
-                var parsed = util.ParseUri(text);
-                if (parsed != null)
-                {
-                    list.AddRange(parsed.Where(node => node is not null &&
-                        ServerHelper.GetUtilByTypeName(node.ConfigType.ToString()).CheckServer(node)));
-                }
-            }
-            else
-                Log.Warning("\"{Scheme}\" scheme share link not supported", scheme);
+            if (!schemes.TryGetValue(scheme, out util))
+                schemes[scheme] = util = ServerHelper.GetUtilByUriScheme(scheme);
         }
-
-        foreach (var node in list.Where(node => node is not null && !node.Remarks.IsNullOrWhiteSpace()))
-            node.Remarks = RemoveEmoji(node.Remarks);
-
-        return list;
+        if (util == null)
+            throw new SubscriptionParseException(SubscriptionIssueKind.UnsupportedProtocol, "scheme", "Unknown URI scheme.");
+        protocol = util.TypeName;
+        return util switch
+        {
+            ShadowsocksUtil ss when text.StartsWith("ssd://", StringComparison.OrdinalIgnoreCase) =>
+                ss.ResolveSsd(text, issues, line),
+            MieruUtil mieru => mieru.ParseNodes(text, issues, line),
+            HttpUtil => HttpUtil.ParseUri(text, subscription),
+            _ => util.ParseUri(text)
+        };
     }
 
-    private static string GetSafeScheme(string text)
+    // Only HTML query separators are escaped here. Protocol readers decode each value once.
+    private static string UnescapeQuerySeparators(string text)
     {
-        try
-        {
-            return GetUriScheme(text);
-        }
-        catch
-        {
-            return "<invalid>";
-        }
+        var start = text.IndexOf('?');
+        if (start < 0 || !text.Contains("&amp;", StringComparison.OrdinalIgnoreCase)) return text;
+        var end = text.IndexOf('#');
+        if (end < 0) end = text.Length;
+        return start >= end ? text : text[..start] + text[start..end].Replace("&amp;", "&", StringComparison.OrdinalIgnoreCase) + text[end..];
+    }
+
+    internal static bool StartsWithScheme(string text)
+    {
+        var end = text.IndexOf("://", StringComparison.Ordinal);
+        return end > 0 && Uri.CheckSchemeName(text[..end]);
     }
 
     public static string GetUriScheme(string text)
@@ -144,6 +157,8 @@ public static class ShareLink
             throw new FormatException(i18N.Translate("External CLI nodes cannot be imported from share links."));
         if (server == null || server.Address.IsNullOrWhiteSpace() || server.Port is < 1 or > ushort.MaxValue)
             throw new FormatException("The Netch link must contain an address and a valid port.");
+        // Scene IDs belong to the local settings file, including for older links that still include one.
+        server.Id = Guid.NewGuid().ToString("N");
         server.ProtoExtra.CustomCoreId = null;
         return server;
     }
@@ -154,6 +169,7 @@ public static class ShareLink
             throw new NotSupportedException(i18N.Translate("External CLI nodes cannot be shared as links."));
 
         var clone = (Server)s.Clone();
+        clone.Id = null;
         clone.ProtoExtra = clone.ProtoExtra with { CustomCoreId = null };
         var jsonSerializerOptions = Global.NewCustomJsonSerializerOptions();
         jsonSerializerOptions.WriteIndented = false;
@@ -167,13 +183,14 @@ public static class ShareLink
     /// </summary>
     /// <param name="text">需要解码的字符串</param>
     /// <returns>解码后的字符串</returns>
-    public static string URLSafeBase64Decode(string text)
+    public static string URLSafeBase64Decode(string text) => Encoding.UTF8.GetString(DecodeBase64Bytes(text));
+
+    internal static byte[] DecodeBase64Bytes(string text)
     {
         var clean = string.Concat(text.Where(c => !char.IsWhiteSpace(c)))
             .Replace('-', '+')
             .Replace('_', '/');
-        return Encoding.UTF8.GetString(
-            Convert.FromBase64String(clean.PadRight(clean.Length + (4 - clean.Length % 4) % 4, '=')));
+        return Convert.FromBase64String(clean.PadRight(clean.Length + (4 - clean.Length % 4) % 4, '='));
     }
 
     /// <summary>

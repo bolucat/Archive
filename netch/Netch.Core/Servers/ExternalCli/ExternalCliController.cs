@@ -95,14 +95,10 @@ public sealed class ExternalCliController : Guard, IServerController
         {
             if (CustomCoreHelper.Validate(_customCore) is { } validationError)
                 throw new MessageException(i18N.Translate(validationError));
+            if (server is MieruServer && MieruUtil.NeedsCustomMtu(server.ProtoExtra) && !CustomCoreHelper.UsesMieruMtu(server, _customCore))
+                throw new MessageException(i18N.Translate("The selected core cannot preserve the node's transport settings."));
 
-            var upstream = (IPAddress.TryParse(Global.Settings.OutboundDNS, out var dns)
-                    ? await DnsUtils.LookupAsync(server.Address, dns: dns.ToString(), useCache: false)
-                    : null)
-                ?? await DnsUtils.LookupAsync(server.Address)
-                ?? throw new MessageException(i18N.Translate("Lookup Server hostname failed"));
-
-            upstreamIp = upstream.ToString();
+            upstreamIp = await server.AutoResolveHostnameAsync();
             if (RequireLocalHttpProxy)
             {
                 cliListenAddress = IPAddress.Loopback.ToString();

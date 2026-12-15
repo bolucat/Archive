@@ -117,6 +117,9 @@ public static class ServerEditorHelper
         server.StreamSecurity = Constants.None;
     }
 
+    public static bool HasTlsEditor(EConfigType protocol) =>
+        protocol != EConfigType.Shadowsocks && ServerValidator.SupportsTls(protocol);
+
     public static void PrepareForSave(Server server, bool resetShadowsocksTransport = false)
     {
         ArgumentNullException.ThrowIfNull(server);
@@ -189,6 +192,8 @@ public static class ServerEditorHelper
             case EConfigType.Shadowsocks:
                 if (extra.SsPlugin != "v2ray-plugin")
                     server.AllowInsecure = null;
+                if (extra.SsPlugin != "v2ray-plugin" || SubscriptionTransport.PluginMode(extra.SsPluginOptions) == "quic")
+                    extra.SsPluginHeaders = null;
                 if (resetShadowsocksTransport)
                     ResetShadowsocksTransport(server);
                 break;
@@ -221,6 +226,7 @@ public static class ServerEditorHelper
 
             case EConfigType.Mieru:
                 ClearTlsFields(server);
+                extra.MieruProfile = extra.MieruProfile?.Trim();
                 extra.MieruTransport = string.IsNullOrWhiteSpace(extra.MieruTransport)
                     ? "TCP"
                     : extra.MieruTransport.Trim().ToUpperInvariant();
@@ -279,12 +285,41 @@ public static class ServerEditorHelper
                 break;
         }
 
-        if (protocol is EConfigType.VLESS or EConfigType.VMess or EConfigType.Trojan &&
-            server.GetNetwork() != nameof(ETransport.xhttp))
-            server.Extra = string.Empty;
+        if (protocol is EConfigType.VLESS or EConfigType.VMess or EConfigType.Trojan)
+        {
+            var network = server.GetNetwork();
+            if (network == "tcp" && string.Equals(server.HeaderType?.Trim(), Constants.TcpHeaderHttp, StringComparison.OrdinalIgnoreCase))
+                server.HeaderType = Constants.TcpHeaderHttp;
+            if (network != nameof(ETransport.xhttp))
+                server.Extra = string.Empty;
+            if (string.IsNullOrWhiteSpace(server.Extra))
+                extra.PreferMihomoXhttp = false;
+            if (network != nameof(ETransport.grpc))
+                extra.GrpcUserAgent = null;
+            if (!SubscriptionTransport.IsTcpHttp(server))
+            {
+                extra.TcpHttpMethod = null;
+                extra.TcpHttpExtraPaths = null;
+                extra.TcpHttpHeaders = null;
+            }
+            if (network != nameof(ETransport.kcp))
+                extra.Kcp = null;
+            if (network is not ("ws" or "httpupgrade"))
+            {
+                extra.WsHeaders = null;
+                extra.WsEarlyData = null;
+                extra.WsEarlyDataHeader = null;
+            }
+            if (network != "httpupgrade")
+                extra.WsUpgradeFastOpen = null;
+        }
 
-        if (protocol is not (EConfigType.WireGuard or EConfigType.AmneziaWG or EConfigType.ShadowsocksR or EConfigType.SOCKS or EConfigType.Shadowsocks or EConfigType.SSH or EConfigType.Mieru or EConfigType.ShadowQUIC or EConfigType.ExternalCli) &&
-            server.StreamSecurity != Constants.StreamSecurity)
+        if (server.StreamSecurity != Constants.StreamSecurity || !string.IsNullOrWhiteSpace(server.EchConfigList))
+            server.EchEnabled = false;
+        if (!server.EchEnabled)
+            server.EchQueryServerName = null;
+
+        if (HasTlsEditor(protocol) && server.StreamSecurity != Constants.StreamSecurity)
         {
             server.Cert = string.Empty;
             server.CertSha = string.Empty;
@@ -296,6 +331,7 @@ public static class ServerEditorHelper
             server.StreamSecurity != Constants.StreamSecurityReality)
         {
             server.PublicKey = string.Empty;
+            extra.RealitySupportX25519Mlkem768 = null;
             server.ShortId = string.Empty;
             server.SpiderX = string.Empty;
             server.Mldsa65Verify = string.Empty;
@@ -352,10 +388,47 @@ public static class ServerEditorHelper
     {
         ArgumentNullException.ThrowIfNull(server);
         ArgumentNullException.ThrowIfNull(util);
-        if (ServerValidator.Validate(server) is { } validationError)
-            return validationError;
-
+        try
+        {
+            SubscriptionTransport.ValidateFields(server);
+            // Address-dependent core checks and CLI templates need a complete endpoint.
+            if (ServerValidator.Validate(server) is { } validationError)
+                return validationError;
+            var xhttp = XhttpOptions.ForServer(server);
+            var core = Servers.CoreSelector.SelectCore(server, xhttp: xhttp);
+            TransportCompatibility.Validate(server, core, xhttp: xhttp);
+        }
+        catch (SubscriptionParseException e)
+        {
+            return e.Kind == SubscriptionIssueKind.UnsupportedOption
+                ? "The selected core cannot preserve the node's transport settings."
+                : "Check the transport settings.";
+        }
         return util.CheckServer(server) ? null : "Check the required protocol fields.";
+    }
+
+    public static Task SaveNodeAsync(Server server, Server? existing)
+    {
+        var nodes = Global.Settings.Server;
+        if (existing == null)
+        {
+            server.Group = Constants.DefaultGroup;
+            server.IsSub = false;
+            return Configuration.ApplyChangeAsync(() => nodes.Add(server), () => nodes.Remove(server));
+        }
+
+        return Configuration.ApplyChangeAsync(() =>
+        {
+            var index = nodes.IndexOf(existing);
+            if (index < 0)
+                throw new MessageException(i18N.Translate("The node changed. Reopen the editor and try again."));
+            nodes[index] = server;
+        }, () =>
+        {
+            var index = nodes.IndexOf(server);
+            if (index >= 0)
+                nodes[index] = existing;
+        });
     }
 
     private static void NormalizeMultilineHeaders(string? headers, Action<string> assign)

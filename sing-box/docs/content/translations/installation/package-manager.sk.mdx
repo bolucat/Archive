@@ -4,54 +4,40 @@ title: Správca balíkov
 
 ## Inštalácia z repozitára [#repository-installation]
 
-Ak chcete dostávať aktualizácie prostredníctvom správcu balíkov, použite oficiálny repozitár APT alebo DNF.
-Nasledujúce príkazy nainštalujú stabilnú verziu. Ak chcete sledovať inú vetvu, v poslednom príkaze na inštaláciu nahraďte `sing-box` názvom príslušného balíka.
-
-| Balík | Verzie |
-|---------|----------|
-| `sing-box` | Stabilné verzie z vetvy `stable` |
-| `sing-box-testing` | Vývojové verzie z vetvy `testing` vrátane verzií alfa, beta a kandidátov na vydanie |
-| `sing-box-beta` | Predbežné verzie z vetvy `stable` |
-| `sing-box-oldstable` | Verzie z predchádzajúcej stabilnej vetvy (`oldstable`), ak sú k dispozícii |
-
-<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tabs items={["Debian / APT", "Redhat / DNF 5", "Redhat / DNF 4"]}>
 <Tab value="Debian / APT">
 
-Ak v systéme chýba `systemd-sysusers`, pred inštaláciou sing-box 1.14 nainštalujte balík `systemd-standalone-sysusers`.
-
 ```bash
-sudo apt-get update &&
-sudo apt-get install ca-certificates curl &&
-sudo install -d -m 0755 /etc/apt/keyrings &&
-sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
-sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
-sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+sudo mkdir -p /etc/apt/keyrings &&
+   sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+   sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+   echo '
 Types: deb
 URIs: https://deb.sagernet.org/
 Suites: *
 Components: *
+Enabled: yes
 Signed-By: /etc/apt/keyrings/sagernet.asc
-EOF_APT
-sudo apt-get update &&
-sudo apt-get install sing-box
+' | sudo tee /etc/apt/sources.list.d/sagernet.sources &&
+   sudo apt-get update &&
+   sudo apt-get install sing-box # or sing-box-testing
 ```
 
 </Tab>
-<Tab value="Red Hat / DNF 5">
+<Tab value="Redhat / DNF 5">
 
 ```bash
-sudo dnf install dnf5-plugins &&
 sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
-sudo dnf install sing-box
+sudo dnf install sing-box # or sing-box-testing
 ```
 
 </Tab>
-<Tab value="Red Hat / DNF 4">
+<Tab value="Redhat / DNF 4">
 
 ```bash
-sudo dnf install dnf-plugins-core &&
+sudo dnf -y install dnf-plugins-core &&
 sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
-sudo dnf install sing-box
+sudo dnf install sing-box # or sing-box-testing
 ```
 
 </Tab>
@@ -59,38 +45,34 @@ sudo dnf install sing-box
 
 <Callout type="info">
 
-Majte nainštalovaný vždy len jeden z týchto balíkov. Ak chcete prejsť z balíka `sing-box-beta` na vývojovú vetvu, zálohujte adresár `/etc/sing-box/` a spustite príkaz pre svoj systém.
+Ak už máte nainštalovaný `sing-box-beta`, prejdite na `sing-box-testing` bez straty súboru `/etc/sing-box/config.json`:
 
-- APT – `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
-- DNF – `sudo dnf swap sing-box-beta sing-box-testing`
+- Debian / APT: `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing` (nepoužívajte `purge`; pri výzve ponechajte existujúci konfiguračný súbor)
+- Redhat / DNF: `sudo dnf swap sing-box-beta sing-box-testing`
 
-V APT nepoužívajte `purge`. Ak sa vás správca balíkov opýta, ponechajte existujúci konfiguračný súbor.
-Po prechode skontrolujte súbor `/etc/sing-box/config.json`. Ak bola služba spustená, reštartujte ju príkazom `sudo systemctl restart sing-box`.
+Ak služba `sing-box` už bežala, po prechode spustite príkaz `sudo systemctl restart sing-box`.
 
 </Callout>
 
 ## Ručná inštalácia [#manual-installation]
 
-[Inštalačný skript][installer] stiahne balík z [GitHub Releases][releases] a nainštaluje ho bez pridania repozitára.
-Podporuje distribúcie založené na Debiane alebo používajúce balíky RPM, Arch Linux, Alpine Linux a OpenWrt (`opkg` alebo `apk`).
-Ak príkaz `sudo` nie je k dispozícii, spustite skript ako používateľ root.
-
-Najnovšiu stabilnú verziu nainštalujete nasledujúcim príkazom.
+Skript stiahne a nainštaluje najnovší balík z vydaní na GitHube
+pre distribúcie Linuxu založené na deb alebo rpm, ArchLinux a OpenWrt.
 
 ```shell
 curl -fsSL https://sing-box.app/install.sh | sh
 ```
 
-S voľbou `--beta` skript vyberie prvú položku v zozname vydaní na GitHube. Môže ísť o stabilnú alebo predbežnú verziu z ľubovoľnej vetvy.
+alebo najnovšiu betaverziu:
 
 ```shell
 curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
 ```
 
-Ak chcete nainštalovať konkrétnu verziu, zadajte jej číslo bez úvodného `v`. Namiesto `1.14.9` zadajte požadovanú verziu.
+alebo konkrétnu verziu:
 
 ```shell
-curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version <version>
 ```
 
 ## Spravovaná inštalácia [#managed-installation]
@@ -98,133 +80,100 @@ curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
 <Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
 <Tab value="Linux">
 
-| Správca balíkov | Platforma | Príkaz | Verzia |
-|-----------------|----------|---------|---------|
-| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
-| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
-| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
-| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
-| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+| Typ      | Platforma     | Príkaz                       | Odkaz                                                                                                         |
+|----------|---------------|------------------------------|---------------------------------------------------------------------------------------------------------------|
+| pacman   | Arch Linux    | `pacman -S sing-box`         | [![Arch Linux package](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch]                  |
+| nixpkgs  | NixOS         | `nix-env -iA nixos.sing-box` | [![nixpkgs unstable package](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | macOS / Linux | `brew install sing-box`      | [![Homebrew package](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew]                |
+| APK      | Alpine        | `apk add sing-box`           | [![Alpine Linux Edge package](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine]  |
+| DEB      | AOSC          | `oma install sing-box`       | [![AOSC package](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc]                        |
 
 </Tab>
 <Tab value="macOS">
 
-| Správca balíkov | Príkaz | Verzia |
-|-----------------|---------|---------|
-| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| Typ      | Platforma | Príkaz                 | Odkaz                                                                                           |
+|----------|----------|-------------------------|------------------------------------------------------------------------------------------------|
+| Homebrew | macOS    | `brew install sing-box` | [![Homebrew package](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
 
 </Tab>
 <Tab value="Windows">
 
-| Správca balíkov | Príkaz | Verzia |
-|-----------------|---------|---------|
-| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
-| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
-| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+| Typ        | Platforma | Príkaz                   | Odkaz                                                                                                |
+|------------|----------|---------------------------|-----------------------------------------------------------------------------------------------------|
+| Scoop      | Windows  | `scoop install sing-box`  | [![Scoop package](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop]           |
+| Chocolatey | Windows  | `choco install sing-box`  | [![Chocolatey package](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+| winget     | Windows  | `winget install --id SagerNet.sing-box --exact` | [![winget package](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
 
 </Tab>
 <Tab value="Android">
 
-| Správca balíkov | Príkaz | Verzia |
-|-----------------|---------|---------|
-| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+| Typ    | Platforma | Príkaz            | Odkaz                                                                                         |
+|--------|----------|--------------------|----------------------------------------------------------------------------------------------|
+| Termux | Android  | `pkg install sing-box` | [![Termux package](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
 
 </Tab>
 <Tab value="FreeBSD">
 
-| Správca balíkov | Príkaz | Verzia |
-|-----------------|---------|---------|
-| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+| Typ        | Platforma | Príkaz                | Odkaz                                                                                       |
+|------------|----------|------------------------|--------------------------------------------------------------------------------------------|
+| FreshPorts | FreeBSD  | `pkg install sing-box` | [![FreeBSD port](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
 
 </Tab>
 </Tabs>
 
 ## Problematické zdroje [#problematic-sources]
 
-Príkazom `sing-box version` zistíte nainštalovanú verziu, verziu použitých nástrojov Go a značky zostavenia.
-Problémy s prípravou balíka nahláste jeho správcom.
+| Typ        | Platforma | Odkaz                                                                                     | Problémy                             |
+|------------|----------|-------------------------------------------------------------------------------------------|-----------------------------------------|
+| APK | Alpine | [aports](https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/community/sing-box) | Problematická úprava zoznamu značiek zostavenia |
+| Termux     | Android  | [termux-packages][termux]                                                                 | Problematická úprava zoznamu značiek zostavenia |
+| FreshPorts | FreeBSD  | [FreeBSD ports][ports]                                                                    | Problematická úprava zoznamu značiek zostavenia |
 
-| Zdroj | Rozdiely oproti oficiálnym vydaniam |
-|--------|------------------------------------|
-| [Alpine Linux][alpine] | Chýba podpora odchádzajúcich spojení NaiveProxy, CCM a OCM. |
-| [Termux][termux] | Chýba napríklad podpora ACME a Tailscale. |
-| [Porty FreeBSD][ports] | Predvolene sú povolené iba značky `with_quic` a `with_utls`. |
-| [Chocolatey][choco] | Môže zaostávať za najnovšou stabilnou verziou. |
+Ak ich používate, nahláste im, prosím, tieto problémy:
 
-Správcovia balíkov by mali používať najnovšie stabilné vydanie, podporovanú verziu Go, príslušný súbor `release/DEFAULT_BUILD_TAGS*` a súbor `release/LDFLAGS`.
-Zmenou značiek zostavenia môžete vypnúť niektoré funkcie alebo znížiť výkon. Podrobnosti nájdete v časti [Zostavenie zo zdrojového kódu](/installation/build-from-source/).
+1. Neupravujte, prosím, značky zostavenia vydaní bez úplného pochopenia súvisiacej funkcionality: zapnutie nepredvolených
+   značiek môže znížiť výkon a chýbajúce predvolené značky môžu používateľov mýliť.
+2. sing-box podporuje kompiláciu niektorými staršími verziami Go, no neodporúča sa to (najmä verziami, ktoré už
+   Go nepodporuje).
 
 ## Správa služby [#service-management]
 
-Oficiálne balíky pre Linux obsahujú vzorovú konfiguráciu v súbore `/etc/sing-box/config.json`.
-Pred spustením služby ju nahraďte vlastnou konfiguráciou.
+V systémoch Linux so [systemd][systemd] inštalácia zvyčajne už obsahuje službu sing-box,
+ktorú môžete spravovať nasledujúcimi príkazmi:
 
-<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
-<Tab value="systemd">
+| Operácia  | Príkaz                                        |
+|-----------|-----------------------------------------------|
+| Povoliť   | `sudo systemctl enable sing-box`              |
+| Zakázať   | `sudo systemctl disable sing-box`             |
+| Spustiť   | `sudo systemctl start sing-box`               |
+| Zastaviť  | `sudo systemctl stop sing-box`                |
+| Ukončiť násilne | `sudo systemctl kill sing-box`                |
+| Reštartovať | `sudo systemctl restart sing-box`             |
+| Denníky   | `sudo journalctl -u sing-box --output cat -e` |
+| Nové záznamy denníka | `sudo journalctl -u sing-box --output cat -f` |
 
-Predvolená služba [systemd][systemd] načíta všetky súbory s príponou `.json` v adresári `/etc/sing-box/`.
-Ak chcete spustiť samostatné inštancie, použite šablónu jednotky. Napríklad `sing-box@home` načíta iba súbor `/etc/sing-box/home.json`.
-
-| Operácia | Príkaz |
-|-----------|---------|
-| Skontrolovať konfiguráciu | `sudo sing-box check -C /etc/sing-box` |
-| Povoliť spúšťanie pri štarte systému | `sudo systemctl enable sing-box` |
-| Zakázať spúšťanie pri štarte systému | `sudo systemctl disable sing-box` |
-| Spustiť | `sudo systemctl start sing-box` |
-| Zastaviť | `sudo systemctl stop sing-box` |
-| Znova načítať konfiguráciu | `sudo systemctl reload sing-box` |
-| Reštartovať | `sudo systemctl restart sing-box` |
-| Zobraziť stav | `sudo systemctl status sing-box` |
-| Zobraziť denníky | `sudo journalctl -u sing-box --output cat -e` |
-| Sledovať denníky | `sudo journalctl -u sing-box --output cat -f` |
-
-</Tab>
-<Tab value="OpenRC">
-
-V distribúcii Alpine Linux načítava [OpenRC][openrc] konfiguráciu predvolene z adresára `/etc/sing-box/`.
-Ak chcete použiť iný súbor alebo adresár, nastavte premennú `SINGBOX_CONFIG` v súbore `/etc/conf.d/sing-box`.
-
-| Operácia | Príkaz |
-|-----------|---------|
-| Skontrolovať konfiguráciu | `rc-service sing-box checkconfig` |
-| Povoliť spúšťanie pri štarte systému | `rc-update add sing-box default` |
-| Zakázať spúšťanie pri štarte systému | `rc-update del sing-box default` |
-| Spustiť | `rc-service sing-box start` |
-| Zastaviť | `rc-service sing-box stop` |
-| Znova načítať konfiguráciu | `rc-service sing-box reload` |
-| Reštartovať | `rc-service sing-box restart` |
-
-</Tab>
-<Tab value="OpenWrt">
-
-V systéme [OpenWrt][openwrt-procd] sa služba riadi nastaveniami v súbore `/etc/config/sing-box`.
-Voľba `enabled` musí mať hodnotu `1`. Predvolená hodnota voľby `conffile` je `/etc/sing-box/config.json`.
-
-| Operácia | Príkaz |
-|-----------|---------|
-| Povoliť spúšťanie pri štarte systému | `/etc/init.d/sing-box enable` |
-| Zakázať spúšťanie pri štarte systému | `/etc/init.d/sing-box disable` |
-| Spustiť | `/etc/init.d/sing-box start` |
-| Zastaviť | `/etc/init.d/sing-box stop` |
-| Reštartovať | `/etc/init.d/sing-box restart` |
-| Zobraziť denníky | `logread -e sing-box` |
-| Sledovať denníky | `logread -f -e sing-box` |
-
-</Tab>
-</Tabs>
-
-[installer]: https://sing-box.app/install.sh
-[releases]: https://github.com/SagerNet/sing-box/releases
 [alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+
 [arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+
 [nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+
 [brew]: https://formulae.brew.sh/formula/sing-box
-[choco]: https://community.chocolatey.org/packages/sing-box
+
+[openwrt]: https://github.com/openwrt/packages/tree/master/net/sing-box
+
+[immortalwrt]: https://github.com/immortalwrt/packages/tree/master/net/sing-box
+
+[choco]: https://chocolatey.org/packages/sing-box
+
 [scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+
 [winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+
 [termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
-[ports]: https://www.freshports.org/net/sing-box/
+
+[ports]: https://www.freshports.org/net/sing-box
+
 [aosc]: https://packages.aosc.io/packages/sing-box
+
 [systemd]: https://systemd.io/
-[openrc]: https://github.com/OpenRC/openrc
-[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

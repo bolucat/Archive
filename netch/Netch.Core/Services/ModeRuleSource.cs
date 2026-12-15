@@ -4,6 +4,54 @@ using Netch.Models;
 
 namespace Netch.Services;
 
+public sealed class ModeRuleBlobs(byte[]? bytes)
+{
+    public string? Raw { get; } = bytes == null ? null : ModeRuleSource.GitBlobId(bytes);
+
+    // Latin1 round-trips every byte, including UTF-8 BOMs and non-ASCII rule text.
+    private string Lf => field ??= Encoding.Latin1.GetString(bytes ?? []).Replace("\r\n", "\n", StringComparison.Ordinal);
+    public string? Normalized => bytes == null || Lf.Length == bytes.Length ? Raw : field ??= Blob(Lf);
+
+    private static string Blob(string text) => ModeRuleSource.GitBlobId(Encoding.Latin1.GetBytes(text));
+
+    // A single final newline is optional. Never collapse extra blank lines.
+    private string? Alternate => !Lf.EndsWith('\n') ? Lf + "\n" :
+        Lf.EndsWith("\n\n", StringComparison.Ordinal) ? null : Lf[..^1];
+
+    private HashSet<string>? _variants;
+    public bool Matches(string? blobId)
+    {
+        if (blobId == null || bytes == null)
+            return false;
+        if (Raw == blobId || Normalized == blobId)
+            return true;
+        if (_variants == null)
+        {
+            _variants = [];
+            var crlf = Lf.Replace("\n", "\r\n", StringComparison.Ordinal);
+            if (crlf.Length != Lf.Length && crlf.Length != bytes.Length)
+                _variants.Add(Blob(crlf));
+            if (Alternate is { } alternate)
+            {
+                _variants.Add(Blob(alternate));
+                if (alternate.Contains('\n'))
+                    _variants.Add(Blob(alternate.Replace("\n", "\r\n", StringComparison.Ordinal)));
+            }
+        }
+        return _variants.Contains(blobId);
+    }
+
+    public bool HasMixedEndings => bytes != null && bytes.AsSpan().Contains((byte)'\r') &&
+        Lf.Length < bytes.Length && bytes.Length < Lf.Length + Lf.AsSpan().Count('\n');
+
+    public bool CouldMatchMixedEndings(long size)
+    {
+        // Mixed files are strictly between the all-LF and all-CRLF sizes.
+        bool Fits(string text) => size > text.Length && size < text.Length + text.AsSpan().Count('\n');
+        return Raw != null && (Fits(Lf) || (Alternate is { } alternate && Fits(alternate)));
+    }
+}
+
 public static class ModeRuleSource
 {
     public const string Repository = "netchx/netch";
@@ -30,25 +78,29 @@ public static class ModeRuleSource
         return Convert.ToHexStringLower(hash.GetHashAndReset());
     }
 
-    public static (string? Raw, string? Normalized) ReadBlobs(string path)
-    {
-        if (!File.Exists(path))
-            return (null, null);
-
-        var bytes = File.ReadAllBytes(path);
-        var raw = GitBlobId(bytes);
-        // Windows checkouts can expand LF to CRLF while GitHub keeps the LF blob.
-        if (!bytes.AsSpan().Contains((byte)'\r'))
-            return (raw, raw);
-        var lf = Encoding.Latin1.GetString(bytes).Replace("\r\n", "\n", StringComparison.Ordinal);
-        return (raw, GitBlobId(Encoding.Latin1.GetBytes(lf)));
-    }
+    public static ModeRuleBlobs ReadBlobs(string path) =>
+        new(File.Exists(path) ? File.ReadAllBytes(path) : null);
 }
 
 public sealed class ModeRuleManifest
 {
     public string? Source { get; set; }
     public DateTimeOffset? SynchronizedAt { get; set; }
+
+    // Mixed line endings cannot be reconstructed from a tree SHA alone.
+    public Dictionary<string, string> MixedLineEndings { get; init; } = new();
+
+    public bool Matches(ModeRuleBlobs local, string sha) =>
+        local.Raw == sha || local.Matches(MixedLineEndings.GetValueOrDefault(sha, sha));
+
+    public void RecordBaseline(string path, ModeRuleBlobs remote)
+    {
+        if (remote.Raw is not { } sha)
+            return;
+        Blobs[path] = sha;
+        if (remote.HasMixedEndings && remote.Normalized is { } normalized)
+            MixedLineEndings[sha] = normalized;
+    }
 
     private Dictionary<string, string> _blobs = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, string> Blobs

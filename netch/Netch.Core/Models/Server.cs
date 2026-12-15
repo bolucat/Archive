@@ -14,7 +14,14 @@ public abstract class Server : ICloneable
     [JsonIgnore]
     public int Delay { get; private set; } = DelayStatus.Untested;
 
-    internal void SetDelay(int delay) => Delay = delay;
+    [JsonIgnore]
+    public DelayTestMode? LastDelayMode { get; private set; }
+
+    internal int SetDelay(int delay, DelayTestMode? mode = null)
+    {
+        LastDelayMode = delay == DelayStatus.Untested ? null : mode;
+        return Delay = delay;
+    }
 
     /// <summary>
     ///     稳定标识，场景按它引用节点；订阅更新时由 <see cref="SubscriptionUtil" /> 沿用
@@ -53,6 +60,9 @@ public abstract class Server : ICloneable
     public bool? MuxEnabled { get; set; }
     public string Cert { get; set; }
     public string CertSha { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool EchEnabled { get; set; }
+    public string? EchQueryServerName { get; set; }
     public string EchConfigList { get; set; }
     public string EchForceQuery { get; set; }
 
@@ -124,17 +134,19 @@ public abstract class Server : ICloneable
     public async Task<int> PingAsync(CancellationToken ct)
     {
         if (ConfigType == EConfigType.ExternalCli)
-            return Delay = DelayStatus.Untested;
+            return SetDelay(DelayStatus.Untested);
+
+        var mode = Global.Settings.DelayTestMode == DelayTestMode.ICMPing ? DelayTestMode.ICMPing : DelayTestMode.TCPing;
 
         try
         {
             var timeout = Math.Clamp(Global.Settings.DelayTestTimeout, Constants.MinDelayTestTimeout, Constants.MaxDelayTestTimeout);
             var ips = await DnsUtils.LookupAllAsync(Address, dns: Global.Settings.OutboundDNS, timeout: Math.Min(timeout, 3000), ct: ct);
             if (ips.Length == 0)
-                return Delay = DelayStatus.DnsFailed;
+                return SetDelay(DelayStatus.DnsFailed, mode);
 
-            var useIcmp = Global.Settings.DelayTestMode == DelayTestMode.ICMPing;
-            return Delay = await DelayTestHelper.ProbeRawEndpointAsync(ips, Port, timeout, useIcmp, ct);
+            var delay = await DelayTestHelper.ProbeRawEndpointAsync(ips, Port, timeout, mode == DelayTestMode.ICMPing, ct);
+            return SetDelay(delay, mode);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -142,7 +154,7 @@ public abstract class Server : ICloneable
         }
         catch (Exception)
         {
-            return Delay = DelayStatus.Unreachable;
+            return SetDelay(DelayStatus.Unreachable, mode);
         }
     }
 
@@ -171,6 +183,25 @@ public abstract class Server : ICloneable
 
 public record ProtocolExtraItem
 {
+    public bool? Udp { get; set; }
+    public bool? TcpFastOpen { get; set; }
+    public bool? MultiPathTcp { get; set; }
+    public string? PacketEncoding { get; set; }
+    public bool? RealitySupportX25519Mlkem768 { get; set; }
+    // Native Clash XHTTP options use the same JSON as Xray extra but prefer Mihomo when supported.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool PreferMihomoXhttp { get; set; }
+    public string? GrpcUserAgent { get; set; }
+    public string? WsHeaders { get; set; }
+    public int? WsEarlyData { get; set; }
+    public string? WsEarlyDataHeader { get; set; }
+    public bool? WsUpgradeFastOpen { get; set; }
+    public NodeKcpOptions? Kcp { get; set; }
+    // TCP HTTP camouflage keeps the first path and Host on Server. Other values use one line per entry.
+    public string? TcpHttpMethod { get; set; }
+    public string? TcpHttpExtraPaths { get; set; }
+    public string? TcpHttpHeaders { get; set; }
+
     // sing-box common
     public bool? Uot { get; set; }
     public string? CongestionControl { get; set; }
@@ -190,6 +221,7 @@ public record ProtocolExtraItem
     public string? SsMethod { get; set; }
     public string? SsPlugin { get; set; }
     public string? SsPluginOptions { get; set; }
+    public string? SsPluginHeaders { get; set; }
 
     // wireguard
     public string? WgPublicKey { get; set; }
@@ -197,6 +229,9 @@ public record ProtocolExtraItem
     public string? WgInterfaceAddress { get; set; }
     public string? WgReserved { get; set; }
     public int? WgMtu { get; set; }
+    public string? WgAllowedIPs { get; set; }
+    public int? WgPersistentKeepalive { get; set; }
+    public string? WgDns { get; set; }
 
     // hysteria2
     /// <summary>
@@ -218,6 +253,9 @@ public record ProtocolExtraItem
     public string? TuicUdpRelayMode { get; set; }
     public bool? TuicReduceRtt { get; set; }
     public bool? TuicDisableSni { get; set; }
+    public int? TuicHeartbeatMs { get; set; }
+    public bool? TuicUdpOverStream { get; set; }
+    public int? TuicUdpOverStreamVersion { get; set; }
 
     // AnyTLS
     public int? AnyTlsIdleSessionCheckIntervalSeconds { get; set; }
@@ -252,10 +290,21 @@ public record ProtocolExtraItem
     public int? TrustTunnelMaxStreams { get; set; }
 
     // Mieru
+    public string? MieruProfile { get; set; }
+    public int? MieruMtu { get; set; }
     public string? MieruTransport { get; set; }
     public string? MieruPortRange { get; set; }
-    public string? MieruMultiplexing { get; set; }
-    public string? MieruHandshakeMode { get; set; }
+    // Protobuf enum zero and an omitted option both mean to use the Mieru default.
+    public string? MieruMultiplexing
+    {
+        get;
+        set => field = string.Equals(value?.Trim(), "MULTIPLEXING_DEFAULT", StringComparison.OrdinalIgnoreCase) ? null : value;
+    }
+    public string? MieruHandshakeMode
+    {
+        get;
+        set => field = string.Equals(value?.Trim(), "HANDSHAKE_DEFAULT", StringComparison.OrdinalIgnoreCase) ? null : value;
+    }
     public string? MieruTrafficPattern { get; set; }
 
     // ShadowQUIC
@@ -317,8 +366,8 @@ public static class ServerExtension
 {
     public static async Task<string> AutoResolveHostnameAsync(this Server server, AddressFamily inet = AddressFamily.Unspecified)
     {
-        // ! MainController cached
-        return (await DnsUtils.LookupAsync(server.Address, inet))!.ToString();
+        var address = await DnsUtils.LookupAsync(server.Address, inet, dns: Global.Settings.OutboundDNS);
+        return address?.ToString() ?? throw new MessageException(i18N.Translate("Lookup Server hostname failed"));
     }
 
     public static bool IsInGroup(this Server server)

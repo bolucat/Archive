@@ -23,8 +23,6 @@ type Device interface {
 	UpdateConfiguration(configuration Configuration) error
 	WriteInboundBuffers(packetBuffers []*buf.Buffer) error
 	WaitWriteInboundBuffers(packetBuffers []*buf.Buffer) error
-	WriteInboundBuffersWithUser(packetBuffers []*buf.Buffer, user string) error
-	WaitWriteInboundBuffersWithUser(packetBuffers []*buf.Buffer, user string) error
 	SetPacketWriter(writer PacketWriter)
 	PortAddresses() (netip.Addr, netip.Addr)
 	PortMTU() uint32

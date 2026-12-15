@@ -6,15 +6,19 @@ using System.Text.Json;
 using Netch.Controllers;
 using Netch.Interfaces;
 using Netch.Models;
+using Netch.Services;
 using Netch.Utils;
 
 namespace Netch.Servers;
 
 public sealed class MihomoController : Guard, IServerController
 {
+    private readonly bool _isCustomExecutable;
+
     public MihomoController(string? executablePath = null) : base(ResolveExecutable(executablePath), encoding: Encoding.UTF8)
     {
-        if (!string.IsNullOrWhiteSpace(executablePath))
+        _isCustomExecutable = !string.IsNullOrWhiteSpace(executablePath);
+        if (_isCustomExecutable)
         {
             var dir = Path.GetDirectoryName(ExecutablePath);
             if (!string.IsNullOrEmpty(dir))
@@ -34,15 +38,13 @@ public sealed class MihomoController : Guard, IServerController
 
     public async Task<SocksServer> StartAsync(Server server)
     {
+        if (!_isCustomExecutable)
+            await CoreVersion.RequireStableAsync(ExecutablePath);
+
         var address = this.LocalAddress();
         var port = this.Socks5LocalPort();
-        // MainController primes the system DNS cache before starting the proxy.
-        var upstream = (IPAddress.TryParse(Global.Settings.OutboundDNS, out var dns)
-                ? await DnsUtils.LookupAsync(server.Address, dns: dns.ToString(), useCache: false)
-                : null)
-            ?? await DnsUtils.LookupAsync(server.Address)
-            ?? throw new MessageException(i18N.Translate("Lookup Server hostname failed"));
-        var config = MihomoConfig.Build(server, upstream.ToString(), address, port);
+        var upstream = await server.AutoResolveHostnameAsync();
+        var config = MihomoConfig.Build(server, upstream, address, port);
         var dataDirectory = Path.Combine(Global.NetchDir, "data");
         var configPath = Path.Combine(Global.NetchDir, Constants.TempConfig);
         Directory.CreateDirectory(dataDirectory);
@@ -73,7 +75,7 @@ public sealed class MihomoController : Guard, IServerController
             throw new MessageException(i18N.TranslateFormat("Mihomo failed to start. {0} See logging\\mihomo.log.", error.Message));
         }
 
-        return new SocksServer(localIp.ToString(), port, upstream.ToString());
+        return new SocksServer(localIp.ToString(), port, upstream);
     }
 
     protected override void OnStartFailed() { }

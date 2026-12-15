@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using Netch.Enums;
 using Netch.Models;
 using Netch.Servers;
+using Netch.Services;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 
@@ -20,121 +21,187 @@ internal static class ClashProxyList
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
-    internal static bool IsClashYaml(string text)
+    private static SubscriptionParseException Invalid(string field, string reason) =>
+        new(SubscriptionIssueKind.InvalidValue, field, reason);
+
+    private static SubscriptionParseException Unsupported(string field, string reason) =>
+        new(SubscriptionIssueKind.UnsupportedOption, field, reason);
+
+    private static SubscriptionParseException Missing(string field, string reason) =>
+        new(SubscriptionIssueKind.MissingField, field, reason);
+
+    private static YamlStream? LoadDocument(string text)
     {
         if (!text.Contains("proxies", StringComparison.Ordinal) &&
             !text.Contains("proxy-providers", StringComparison.Ordinal))
-            return false;
+            return null;
 
         var yaml = new YamlStream();
-        try
-        {
-            using var reader = new StringReader(text.TrimStart('\uFEFF'));
-            yaml.Load(reader);
-        }
-        catch (YamlException)
-        {
-            return false;
-        }
-
-        if (yaml.Documents.FirstOrDefault()?.RootNode is not YamlMappingNode root)
-            return false;
-
-        if (root.Children.TryGetValue(new YamlScalarNode("proxies"), out var list))
-            return list is YamlSequenceNode;
-
-        return root.Children.ContainsKey(new YamlScalarNode("proxy-providers"));
+        using var reader = new StringReader(text.TrimStart('\uFEFF'));
+        yaml.Load(reader);
+        return yaml;
     }
 
-    internal static List<Server>? TryParse(string text, out int skipped)
+    internal static bool IsClashYaml(string text)
     {
-        skipped = 0;
-        if (!text.Contains("proxies", StringComparison.Ordinal) &&
-            !text.Contains("proxy-providers", StringComparison.Ordinal))
-            return null;
-
-        var yaml = new YamlStream();
         try
         {
-            using var reader = new StringReader(text.TrimStart('\uFEFF'));
-            yaml.Load(reader);
+            return LoadDocument(text)?.Documents.Select(d => d.RootNode).OfType<YamlMappingNode>().Any(root =>
+                GetRootField(root, "proxies") is YamlSequenceNode || GetRootField(root, "proxy-providers") is YamlMappingNode) == true;
         }
-        catch (YamlException)
+        catch (Exception e) when (e is YamlException or InvalidOperationException or FormatException)
         {
-            if (text.GetLines().Any(line =>
-                {
-                    var end = line.IndexOf("://", StringComparison.Ordinal);
-                    return end > 0 && Uri.CheckSchemeName(line[..end]);
-                }))
+            return false;
+        }
+    }
+
+    internal static List<Server>? TryParse(string text, NodeImportIssues issues, out bool isClashYaml)
+    {
+        isClashYaml = false;
+        YamlStream? yaml;
+        try
+        {
+            yaml = LoadDocument(text);
+            if (yaml == null) return null;
+        }
+        catch (Exception e) when (e is YamlException or InvalidOperationException)
+        {
+            // A URI can contain "proxies". Once a mapping has started, however,
+            // an embedded URL in a broken configuration is not a standalone node.
+            if (text.GetLines().FirstOrDefault(line => line.Contains(':')) is { } first &&
+                ShareLink.StartsWithScheme(first.TrimStart()))
                 return null;
-            Log.Warning("Could not read Clash YAML");
+            issues.DocumentError("Invalid YAML.", (e as YamlException)?.Start.Line);
             return [];
         }
 
-        if (yaml.Documents.FirstOrDefault()?.RootNode is not YamlMappingNode root)
-            return null;
-        if (!root.Children.TryGetValue(new YamlScalarNode("proxies"), out var list))
-            return root.Children.ContainsKey(new YamlScalarNode("proxy-providers")) ? [] : null;
-        if (list is not YamlSequenceNode proxies)
-            return [];
-
-        var imported = new List<Server>();
-        foreach (var proxy in proxies)
+        var lists = new List<YamlSequenceNode>();
+        bool? groupAsClash = null;
+        var recognized = false;
+        var hasProviders = false;
+        for (var document = 0; document < yaml.Documents.Count; document++)
         {
-            try
+            if (yaml.Documents[document].RootNode is not YamlMappingNode root) continue;
+            // A bad container must not hide its sibling or lists from other documents.
+            foreach (var key in new[] { "proxies", "proxy-providers" })
             {
-                imported.Add(Parse(new Fields(proxy)));
-            }
-            catch (FormatException)
-            {
-                skipped++;
+                YamlNode? container = null;
+                try
+                {
+                    container = GetRootField(root, key);
+                    if (container == null) continue;
+                    recognized = true;
+                    if (IsYamlNull(container)) continue;
+                    if (key == "proxies")
+                    {
+                        lists.Add(container as YamlSequenceNode ?? throw Invalid(key, "Expected a proxy sequence."));
+                        groupAsClash ??= true;
+                        continue;
+                    }
+                    hasProviders = true;
+                    if (container is not YamlMappingNode map)
+                        throw Invalid(key, "Expected a provider mapping.");
+                    groupAsClash ??= true;
+                    CollectInlinePayloads(map, lists, issues);
+                }
+                catch (FormatException e)
+                {
+                    // A bad root merge can abort IsClashYaml before a later valid document.
+                    if (container == null) groupAsClash ??= false;
+                    recognized = true;
+                    issues.Record("YAML document", document + 1, key, e);
+                }
             }
         }
 
-        Log.Information("Imported {ServerCount} Clash node(s); skipped {SkippedCount}", imported.Count, skipped);
+        if (!recognized) return null;
+        isClashYaml = groupAsClash == true;
+        var imported = new List<Server>();
+        var position = 0;
+        foreach (var proxy in lists.SelectMany(list => list.Children))
+            issues.ReadEntry(proxy, imported, "YAML proxy", ++position, Parse);
+        if (position == 0 && issues.Skipped == 0)
+            issues.DocumentError(hasProviders ? "No inline nodes." : "No nodes found.");
         return imported;
     }
 
-    private static Server Parse(Fields fields)
+    private static void CollectInlinePayloads(YamlMappingNode map, List<YamlSequenceNode> lists, NodeImportIssues issues)
     {
-        Server server = fields.Text("type") switch
+        var index = 0;
+        foreach (var entry in Fields.ProviderEntries(map))
         {
-            "ss" => new ShadowsocksServer(),
-            "ssr" => new ShadowsocksRServer(),
-            "vmess" => new VMessServer(),
-            "vless" => new VLESSServer(),
-            "trojan" => new TrojanServer(),
-            "hysteria2" => new Hysteria2Server(),
-            "tuic" => new TUICServer(),
-            "wireguard" => new WireGuardServer(),
-            "anytls" => new AnyTLSServer(),
-            "naive" => new NaiveServer(),
-            "masque" => new MASQUEServer(),
-            "trusttunnel" => new TrustTunnelServer(),
-            "mieru" => new MieruServer(),
-            "shadowquic" => new ShadowQUICServer(),
-            "socks5" => new SocksServer(),
-            "http" => new HttpServer(),
-            "ssh" => new SSHServer(),
-            _ => throw new FormatException()
-        };
+            index++;
+            try
+            {
+                var provider = new Fields(entry, "proxy-providers");
+                // Never fetch a remote URL or open a path from a subscription.
+                if (!string.Equals(provider.Text("type"), "inline", StringComparison.OrdinalIgnoreCase)) continue;
+                var payload = provider.TakeNode("payload") as YamlSequenceNode ??
+                    throw Missing("payload", "Expected an inline provider payload.");
+                var overrides = provider.TakeNode("override");
+                if (overrides != null && !IsYamlNull(overrides) && !new Fields(overrides, "override").IsEmpty ||
+                    provider.Text("filter") is { Length: > 0 } ||
+                    provider.Text("exclude-filter") is { Length: > 0 } || provider.Text("exclude-type") is { Length: > 0 })
+                    throw Unsupported("proxy-providers", "Provider filters or overrides cannot be preserved.");
+                lists.Add(payload);
+            }
+            catch (FormatException e)
+            {
+                issues.Record("YAML provider", index, "inline", e);
+            }
+        }
+    }
 
+    private static Server Parse(YamlNode proxy, ref EntryOrigin origin)
+    {
+        var fields = new Fields(proxy);
+        var server = StructuredProxy.Create(ProxyFormat.Clash, fields.Required("type").Trim().ToLowerInvariant());
+        origin.Protocol = server.ConfigType.ToString();
+        ReadCommonSettings(fields, server);
+        server = ReadProtocol(fields, server);
+
+        // Some readers substitute the node (e.g. SS with a ShadowTLS plugin).
+        server.ProtoExtra.Udp = fields.FlagOptional("udp");
+        server.ProtoExtra.TcpFastOpen = fields.FlagOptional("tfo");
+        server.ProtoExtra.MultiPathTcp = fields.FlagOptional("mptcp");
+
+        if (string.IsNullOrWhiteSpace(server.Address) || server.Port is < 1 or > ushort.MaxValue ||
+            Uri.CheckHostName(server.Address) == UriHostNameType.Unknown)
+            throw Invalid("server/port", "Invalid endpoint.");
+
+        fields.EnsureEmpty();
+        return server;
+    }
+
+    private static void ReadCommonSettings(Fields fields, Server server)
+    {
         server.Remarks = fields.Required("name").Trim();
         if (server is not WireGuardServer)
         {
             server.Address = fields.Required("server").Trim();
+            // Brackets belong to a URI authority, not a dial address or a TLS verification name.
+            if (server.Address.StartsWith('[') && server.Address.EndsWith(']') &&
+                Uri.CheckHostName(server.Address) == UriHostNameType.IPv6)
+                server.Address = server.Address[1..^1];
             if (server is not MieruServer)
                 server.Port = fields.Number("port") ?? (server is SSHServer ? 22 : 0);
         }
 
-        // UDP follows the native Netch profile. Disabled Clash tuning options do not affect the mapping.
-        fields.Flag("udp");
         var smux = fields.Map("smux");
-        if (fields.Flag("tfo") || fields.Flag("mptcp") || smux.Flag("enabled") ||
-            fields.Text("ip-version") is not (null or "" or "dual") ||
-            fields.Text("dialer-proxy") is { Length: > 0 })
-            throw new FormatException();
+        if (smux.Flag("enabled"))
+            throw Unsupported("smux", "Clash multiplexing is unsupported.");
+        if (fields.Text("ip-version") is not (null or "" or "dual"))
+            throw Unsupported("ip-version", "IP family preferences are unsupported.");
+        if (fields.Text("dialer-proxy") is { Length: > 0 })
+            throw Unsupported("dialer-proxy", "Proxy chaining is unsupported.");
+        if (fields.Text("interface-name") is { Length: > 0 })
+            throw Unsupported("interface-name", "Binding to a specific network interface is unsupported.");
+        if (fields.Number("routing-mark") is not (null or 0))
+            throw Unsupported("routing-mark", "A nonzero routing mark is unsupported.");
+    }
 
+    private static Server ReadProtocol(Fields fields, Server server)
+    {
         var extra = server.ProtoExtra;
         switch (server)
         {
@@ -143,20 +210,19 @@ internal static class ClashProxyList
                 server.Password = fields.Text("password");
                 if (server is HttpServer)
                 {
-                    ReadTls(fields, server, "sni");
-                    extra.HttpHeaders = fields.Map("headers").HttpHeaders();
+                    ReadTls(fields, server, TlsMode.Optional);
+                    extra.HttpHeaders = fields.Map("headers").ReadProxyHeaders();
                 }
                 else
                 {
                     if (fields.Flag("tls"))
-                        throw new FormatException();
+                        throw Unsupported("tls", "SOCKS over TLS is unsupported.");
                     fields.Flag("skip-cert-verify");
                     extra.Uot = fields.Flag("udp-over-tcp");
                 }
                 break;
             case ShadowsocksServer ss:
-                server = ReadShadowsocksOrShadowTls(fields, ss);
-                break;
+                return ReadShadowsocksOrShadowTls(fields, ss);
             case ShadowsocksRServer ssr:
                 ssr.Password = fields.Required("password");
                 ssr.EncryptMethod = fields.Required("cipher");
@@ -166,155 +232,41 @@ internal static class ClashProxyList
                 ssr.OBFSParam = fields.Text("obfs-param");
                 break;
             case VMessServer:
-                server.Password = ReadUuid(fields);
-                if (server is VLESSServer)
-                {
-                    extra.Flow = fields.Text("flow");
-                    extra.VlessEncryption = fields.Text("encryption");
-                    // Mihomo's native VLESS profile already uses XUDP.
-                    if (fields.Text("packet-encoding") is not (null or "" or "xudp") || fields.Flag("packet-addr"))
-                        throw new FormatException();
-                    fields.Flag("xudp");
-                }
-                else
-                {
-                    extra.AlterId = fields.Number("alterId") ?? 0;
-                    extra.VmessSecurity = fields.Text("cipher") ?? "auto";
-                    if (extra.AlterId < 0 || fields.Flag("global-padding") || fields.Flag("authenticated-length") ||
-                        fields.Text("packet-encoding") is not (null or "" or "xudp"))
-                        throw new FormatException();
-                }
-                ReadTls(fields, server, "servername");
-                ReadTransport(fields, server);
+                ReadVmessOrVless(fields, server);
                 break;
             case TrojanServer:
                 server.Password = fields.Required("password");
-                ReadTls(fields, server, "sni", required: true, allowDisableTls: true);
+                ReadTls(fields, server, TlsMode.EnabledByDefault);
                 ReadTransport(fields, server);
                 break;
             case Hysteria2Server:
-                server.Password = fields.Required("password");
-                ReadTls(fields, server, "sni", required: true);
-                server.CertSha = fields.Text("fingerprint");
-                extra.UpMbps = ReadMbps(fields.Text("up"));
-                extra.DownMbps = ReadMbps(fields.Text("down"));
-                extra.Ports = fields.Text("ports");
-                uint? minHopVal = null;
-                uint? maxHopVal = null;
-                var rawHopInterval = fields.Text("hop-interval");
-                if (rawHopInterval is { Length: > 0 })
-                {
-                    var dash = rawHopInterval.IndexOf('-');
-                    if (dash > 0)
-                    {
-                        if (!Hysteria2Util.TryParseHopSeconds(rawHopInterval[..dash], out var minVal) ||
-                            !Hysteria2Util.TryParseHopSeconds(rawHopInterval[(dash + 1)..], out var maxVal) ||
-                            maxVal < minVal)
-                            throw new FormatException();
-                        minHopVal = minVal;
-                        maxHopVal = maxVal;
-                    }
-                    else if (!Hysteria2Util.TryParseHopSeconds(rawHopInterval, out var singleHop))
-                    {
-                        throw new FormatException();
-                    }
-                    else
-                    {
-                        minHopVal = singleHop;
-                    }
-                }
-                var hopIntervalMax = fields.Text("hop-interval-max");
-                if (hopIntervalMax is { Length: > 0 })
-                {
-                    if (!Hysteria2Util.TryParseHopSeconds(hopIntervalMax, out var explicitMax) ||
-                        (minHopVal.HasValue && explicitMax < minHopVal.Value))
-                        throw new FormatException();
-                    maxHopVal = explicitMax;
-                }
-                if (extra.Ports is { Length: > 0 })
-                {
-                    if (maxHopVal.HasValue)
-                    {
-                        extra.HopInterval = (minHopVal ?? Math.Min(30u, maxHopVal.Value)).ToString(CultureInfo.InvariantCulture);
-                        extra.HopIntervalMax = maxHopVal.Value.ToString(CultureInfo.InvariantCulture);
-                    }
-                    else
-                    {
-                        extra.HopInterval = (minHopVal ?? 30u).ToString(CultureInfo.InvariantCulture);
-                    }
-                    if (server.Port == 0)
-                        server.Port = ParseFirstPort(extra.Ports);
-                }
-                else if (maxHopVal.HasValue)
-                {
-                    throw new FormatException();
-                }
-                var bbrProfile = fields.Text("bbr-profile");
-                if (bbrProfile is { Length: > 0 })
-                {
-                    var normalizedBbr = bbrProfile.Trim().ToLowerInvariant();
-                    if (!Constants.Hysteria2BbrProfiles.Contains(normalizedBbr))
-                        throw new FormatException();
-                    extra.BbrProfile = normalizedBbr;
-                }
-                var obfs = fields.Text("obfs");
-                if (obfs is not (null or ""))
-                {
-                    if (obfs is not ("salamander" or "gecko"))
-                        throw new FormatException();
-                    extra.Obfs = obfs;
-                    extra.SalamanderPass = fields.Required("obfs-password");
-                    if (obfs == "gecko")
-                    {
-                        extra.GeckoMinPacketSize = fields.Number("obfs-min-packet-size")?.ToString(CultureInfo.InvariantCulture);
-                        extra.GeckoMaxPacketSize = fields.Number("obfs-max-packet-size")?.ToString(CultureInfo.InvariantCulture);
-                    }
-                }
+                ReadHysteria2(fields, server);
                 break;
             case TUICServer:
-                server.Username = ReadUuid(fields);
-                server.Password = fields.Required("password");
-                var udpRelayMode = fields.Text("udp-relay-mode");
-                if (udpRelayMode is not (null or "" or "native" or "quic"))
-                    throw new FormatException();
-                if (udpRelayMode is { Length: > 0 })
-                    extra.TuicUdpRelayMode = udpRelayMode;
-                if (fields.Flag("reduce-rtt"))
-                    extra.TuicReduceRtt = true;
-                if (fields.Flag("disable-sni"))
-                    extra.TuicDisableSni = true;
-                extra.CongestionControl = fields.Text("congestion-controller") ?? "cubic";
-                ReadTls(fields, server, "sni", required: true);
-                if (server.Alpn.Length == 0)
-                    server.Alpn = "h3";
+                ReadTuic(fields, server);
                 break;
             case AnyTLSServer:
                 server.Password = fields.Required("password");
-                ReadTls(fields, server, "sni", required: true);
-                extra.AnyTlsIdleSessionCheckIntervalSeconds = fields.Number("idle-session-check-interval");
-                extra.AnyTlsIdleSessionTimeoutSeconds = fields.Number("idle-session-timeout");
-                extra.AnyTlsMinIdleSession = fields.Number("min-idle-session");
-                if (extra.AnyTlsIdleSessionCheckIntervalSeconds is < 0 || extra.AnyTlsIdleSessionTimeoutSeconds is < 0 ||
-                    extra.AnyTlsMinIdleSession is < 0)
-                    throw new FormatException();
+                ReadTls(fields, server, TlsMode.Required);
+                extra.AnyTlsIdleSessionCheckIntervalSeconds = AnyTLSUtil.ParseSeconds(fields.Text("idle-session-check-interval"), "idle-session-check-interval");
+                extra.AnyTlsIdleSessionTimeoutSeconds = AnyTLSUtil.ParseSeconds(fields.Text("idle-session-timeout"), "idle-session-timeout");
+                extra.AnyTlsMinIdleSession = fields.NonNegativeNumber("min-idle-session");
                 break;
             case NaiveServer:
                 server.Username = fields.Text("username");
                 server.Password = fields.Required("password");
-                ReadTls(fields, server, "sni", required: true);
+                ReadTls(fields, server, TlsMode.Required);
                 extra.NaiveQuic = fields.Flag("quic");
                 extra.CongestionControl = fields.Text("quic-congestion-control");
-                extra.InsecureConcurrency = fields.Number("insecure-concurrency");
-                if (extra.InsecureConcurrency is < 0)
-                    throw new FormatException();
+                extra.InsecureConcurrency = fields.NonNegativeNumber("insecure-concurrency");
                 extra.Uot = fields.Flag("udp-over-tcp");
                 break;
             case MASQUEServer:
                 server.Username = fields.Text("username");
                 server.Password = fields.Text("password") ?? string.Empty;
-                ReadTls(fields, server, "sni", required: true);
+                ReadTls(fields, server, TlsMode.Required);
                 extra.MasquePath = fields.Text("path");
-                var masqueHeaders = fields.Map("headers").HttpHeaders();
+                var masqueHeaders = fields.Map("headers").ReadProxyHeaders();
                 if (masqueHeaders.Length > 0)
                     extra.MasqueHeaders = masqueHeaders;
                 break;
@@ -328,55 +280,162 @@ internal static class ClashProxyList
                 ReadShadowQuic(fields, server);
                 break;
             case WireGuardServer wg:
-                server = ReadWireGuardOrAmneziaWg(fields, wg);
-                break;
+                return ReadWireGuardOrAmneziaWg(fields, wg);
             case SSHServer:
                 ReadSsh(fields, server);
                 break;
         }
 
-        if (string.IsNullOrWhiteSpace(server.Address) || server.Port is < 1 or > ushort.MaxValue ||
-            Uri.CheckHostName(server.Address) == UriHostNameType.Unknown)
-            throw new FormatException();
-
-        fields.EnsureEmpty();
-        if (server is TrustTunnelServer or MieruServer or ShadowQUICServer or AmneziaWGServer &&
-            ServerValidator.Validate(server) != null)
-            throw new FormatException();
         return server;
     }
 
-    private static void ReadTls(Fields fields, Server server, string nameKey, bool required = false, bool allowDisableTls = false)
+    private static void ReadVmessOrVless(Fields fields, Server server)
     {
-        var tlsFlag = fields.FlagOptional("tls");
-        var enabled = allowDisableTls && tlsFlag == false ? false : (tlsFlag == true || required);
-        var altKey = nameKey == "sni" ? "servername" : "sni";
-        var primarySni = fields.Text(nameKey);
-        var altSni = fields.Text(altKey);
-        if (primarySni is { Length: > 0 } && altSni is { Length: > 0 } && !string.Equals(primarySni, altSni, StringComparison.Ordinal))
-            throw new FormatException();
-        server.Sni = primarySni is { Length: > 0 } ? primarySni : altSni;
+        var extra = server.ProtoExtra;
+        server.Password = ReadUuid(fields, allowCustomId: true);
+        extra.PacketEncoding = SubscriptionTransport.PacketEncoding(fields.Text("packet-encoding"),
+            fields.FlagOptional("packet-addr"), fields.FlagOptional("xudp"));
+        if (server is VLESSServer)
+        {
+            extra.Flow = fields.Text("flow");
+            extra.VlessEncryption = fields.Text("encryption");
+        }
+        else
+        {
+            extra.AlterId = fields.Number("alterId") ?? 0;
+            extra.VmessSecurity = fields.Text("cipher") ?? "auto";
+            if (extra.AlterId < 0)
+                throw Invalid("alterId", "Expected a nonnegative VMess alter ID.");
+            if (fields.Flag("global-padding"))
+                throw Unsupported("global-padding", "VMess global padding is unsupported.");
+            if (fields.Flag("authenticated-length"))
+                throw Unsupported("authenticated-length", "VMess authenticated length is unsupported.");
+        }
+        ReadTls(fields, server, TlsMode.Optional, "servername");
+        ReadTransport(fields, server);
+    }
+
+    private static void ReadHysteria2(Fields fields, Server server)
+    {
+        var extra = server.ProtoExtra;
+        server.Password = fields.Required("password");
+        ReadTls(fields, server, TlsMode.Required);
+        extra.UpMbps = Hysteria2Util.ReadMbps(fields.Text("up"), "up") ?? 0;
+        extra.DownMbps = Hysteria2Util.ReadMbps(fields.Text("down"), "down") ?? 0;
+        extra.Ports = fields.Text("ports");
+        var (minHopVal, maxHopVal) = Hysteria2Util.ReadHopIntervals(
+            [fields.Text("hop-interval")], [fields.Text("hop-interval-max")]);
+        if (extra.Ports is { Length: > 0 })
+        {
+            // Mihomo uses a 30s interval by default, capped by an explicit maximum.
+            var interval = minHopVal ?? Math.Min(30u, maxHopVal ?? 30u);
+            extra.HopInterval = interval.ToString(CultureInfo.InvariantCulture);
+            extra.HopIntervalMax = maxHopVal?.ToString(CultureInfo.InvariantCulture);
+            if (server.Port == 0)
+                server.Port = ParseFirstPort(extra.Ports);
+        }
+        else if (maxHopVal.HasValue)
+        {
+            throw Missing("ports", "Maximum hop interval requires a port hopping range.");
+        }
+        var bbrProfile = fields.Text("bbr-profile");
+        if (bbrProfile is { Length: > 0 })
+        {
+            var normalizedBbr = bbrProfile.Trim().ToLowerInvariant();
+            if (!Constants.Hysteria2BbrProfiles.Contains(normalizedBbr))
+                throw Invalid("bbr-profile", "Invalid BBR profile.");
+            extra.BbrProfile = normalizedBbr;
+        }
+        var realm = fields.Map("realm-opts");
+        if (!realm.IsEmpty && realm.FlagOptional("enable") != false)
+            throw Unsupported("realm-opts", "Hysteria2 Realm is unsupported.");
+        Hysteria2Util.ReadObfuscation(extra, fields.Text("obfs"), fields.Text("obfs-password"),
+            fields.Text("obfs-min-packet-size"), fields.Text("obfs-max-packet-size"));
+    }
+
+    private static void ReadTuic(Fields fields, Server server)
+    {
+        var extra = server.ProtoExtra;
+        server.Username = ReadUuid(fields);
+        server.Password = fields.Required("password");
+        var udpRelayMode = fields.Text("udp-relay-mode");
+        if (udpRelayMode is not (null or "" or "native" or "quic"))
+            throw Invalid("udp-relay-mode", "Expected TUIC native or quic relay mode.");
+        if (udpRelayMode is { Length: > 0 })
+            extra.TuicUdpRelayMode = udpRelayMode;
+        if (fields.Flag("reduce-rtt"))
+            extra.TuicReduceRtt = true;
+        if (fields.Flag("disable-sni"))
+            extra.TuicDisableSni = true;
+        extra.TuicHeartbeatMs = fields.NonNegativeNumber("heartbeat-interval");
+        extra.TuicUdpOverStream = fields.FlagOptional("udp-over-stream");
+        var streamVersion = fields.Number("udp-over-stream-version");
+        if (extra.TuicUdpOverStream == true)
+        {
+            // Mihomo defaults to the legacy protocol when the YAML omits this option.
+            extra.TuicUdpOverStreamVersion = streamVersion switch
+            {
+                null or 0 or 1 => 1,
+                2 => 2,
+                _ => throw Unsupported("udp-over-stream-version", "Unsupported TUIC UDP over stream version.")
+            };
+        }
+        extra.CongestionControl = fields.Text("congestion-controller") ?? "cubic";
+        ReadTls(fields, server, TlsMode.Required);
+        if (fields.Text("name-cert-verify") is { Length: > 0 } verifyName)
+        {
+            var tlsName = server.Sni.IsNotEmpty() ? server.Sni : server.Address;
+            if (server.AllowInsecure == true || !verifyName.Equals(tlsName, StringComparison.OrdinalIgnoreCase))
+                throw Unsupported("name-cert-verify", "Cannot preserve a separate TUIC certificate verification name.");
+        }
+        if (server.Alpn.Length == 0)
+            server.Alpn = "h3";
+    }
+
+    private enum TlsMode { Optional, EnabledByDefault, Required }
+
+    private static void ReadTls(Fields fields, Server server, TlsMode mode, string nameKey = "sni")
+    {
+        var tls = fields.FlagOptional("tls");
+        var enabled = mode switch
+        {
+            TlsMode.Optional => tls == true,
+            TlsMode.EnabledByDefault => tls != false,
+            _ => true
+        };
+        server.Sni = fields.ServerName(nameKey);
         server.AllowInsecure = fields.Flag("skip-cert-verify");
-        server.Alpn = string.Join(",", fields.List("alpn"));
+        server.Alpn = string.Join(",", fields.ListOrScalar("alpn"));
         server.Fingerprint = fields.Text("client-fingerprint");
+        server.CertSha = fields.Text("fingerprint");
         server.Cert = fields.Text("certificate");
         var ech = fields.Map("ech-opts");
         if (!ech.IsEmpty)
         {
             var echEnabled = ech.Flag("enable");
             var echConfig = ech.Text("config");
+            var queryName = ech.Text("query-server-name");
             ech.EnsureEmpty();
-            if (echEnabled && !string.IsNullOrWhiteSpace(echConfig))
-                server.EchConfigList = echConfig;
+            if (echEnabled)
+            {
+                if (!string.IsNullOrWhiteSpace(echConfig))
+                    server.EchConfigList = echConfig.Trim();
+                else
+                {
+                    server.EchEnabled = true;
+                    server.EchQueryServerName = queryName?.Trim();
+                }
+            }
         }
         var reality = fields.Map("reality-opts");
         if (!reality.IsEmpty)
         {
             if (!enabled || server is not (VMessServer or TrojanServer))
-                throw new FormatException();
+                throw Unsupported("reality-opts", "REALITY requires TLS and a compatible node type.");
             server.PublicKey = reality.Required("public-key");
             server.ShortId = reality.Text("short-id");
             server.SpiderX = reality.Text("spider-x");
+            server.ProtoExtra.RealitySupportX25519Mlkem768 = reality.FlagOptional("support-x25519mlkem768");
             reality.EnsureEmpty();
             server.StreamSecurity = "reality";
         }
@@ -386,53 +445,55 @@ internal static class ClashProxyList
 
     private static void ReadTransport(Fields fields, Server server)
     {
-        server.Network = fields.Text("network") ?? "tcp";
+        server.Network = fields.Text("network")?.Trim().ToLowerInvariant() switch
+        {
+            null or "" or "raw" => "tcp",
+            "websocket" => "ws",
+            "splithttp" => "xhttp",
+            var network => network
+        };
         switch (server.Network)
         {
-            case "" or "tcp":
+            case "tcp":
                 break;
-            case "ws":
+            case "http" when server is VMessServer:
+                // Clash "http" is TCP camouflage. In share URIs, type=http means HTTP/2.
+                server.Network = nameof(ETransport.tcp);
+                server.HeaderType = Constants.TcpHeaderHttp;
+                var http = fields.Map("http-opts");
+                StructuredProxy.ApplyHttpRequest(server, "http-opts", http.Text("method"),
+                    http.ListOrScalar("path"), http.Map("headers").TcpHttpHeaders());
+                http.EnsureEmpty();
+                ServerUtilBase.PreserveTcpHttpServerName(server);
+                break;
+            case "ws" or "httpupgrade":
                 var ws = fields.Map("ws-opts");
-                server.RequestHost = ws.Map("headers").Host();
+                var wsHeaders = ws.Map("headers").HeaderLines("ws-opts.headers", server);
+                if (wsHeaders.Length > 0) server.ProtoExtra.WsHeaders = wsHeaders;
                 server.Path = ws.Text("path") ?? "/";
-                var upgrade = ws.Flag("v2ray-http-upgrade");
-                var earlyData = ws.Number("max-early-data") ?? 0;
-                var earlyHeader = ws.Text("early-data-header-name");
-                if (ws.Flag("v2ray-http-upgrade-fast-open") || earlyData < 0 ||
-                    (earlyData > 0 && (upgrade || !string.Equals(earlyHeader, "Sec-WebSocket-Protocol", StringComparison.OrdinalIgnoreCase))))
-                    throw new FormatException();
-                if (upgrade)
+                if (ws.Flag("v2ray-http-upgrade"))
                     server.Network = "httpupgrade";
-                else if (earlyData > 0)
-                    server.Path += $"?ed={earlyData.ToString(CultureInfo.InvariantCulture)}";
+                server.ProtoExtra.WsUpgradeFastOpen = ws.FlagOptional("v2ray-http-upgrade-fast-open");
+                SubscriptionTransport.ReadClashEarlyData(server, ws.Number("max-early-data"), ws.Text("early-data-header-name"));
                 ws.EnsureEmpty();
                 break;
             case "grpc":
                 var grpc = fields.Map("grpc-opts");
                 server.Path = grpc.Text("grpc-service-name");
+                server.ProtoExtra.GrpcUserAgent = grpc.Text("grpc-user-agent");
                 grpc.EnsureEmpty();
                 break;
             case "h2":
-                var h2 = fields.Map("h2-opts");
-                server.RequestHost = string.Join(",", h2.List("host"));
-                server.Path = h2.Text("path");
-                h2.EnsureEmpty();
-                break;
             case "xhttp" when server is VMessServer or TrojanServer:
-                var xhttp = fields.Map("xhttp-opts");
-                server.RequestHost = xhttp.Text("host");
-                server.Path = xhttp.Text("path");
-                server.HeaderType = xhttp.Text("mode") ?? "auto";
-                if (!Constants.XhttpMode.Contains(server.HeaderType))
-                    throw new FormatException();
-                var extraNode = xhttp.TakeNode("extra");
-                if (extraNode is YamlScalarNode scalarExtra)
-                    server.Extra = scalarExtra.Value;
-                else if (extraNode is YamlMappingNode mappingExtra)
-                    server.Extra = YamlToJsonNode(mappingExtra)?.ToJsonString(ExtraJsonOptions);
-                else if (extraNode != null)
-                    throw new FormatException();
-                xhttp.EnsureEmpty();
+                var http2 = fields.Map(server.Network + "-opts");
+                server.RequestHost = server.Network == "h2" ? string.Join(",", http2.ListOrScalar("host")) : http2.Text("host");
+                // For both transports Mihomo verifies the TLS server before choosing a request Host.
+                if (server.StreamSecurity is "tls" or "reality" && server.Sni.IsNullOrEmpty() && server.RequestHost.IsNotEmpty())
+                    server.Sni = server.Address;
+                server.Path = http2.Text("path");
+                if (server.Network == "xhttp")
+                    ReadXhttpOptions(http2, server);
+                http2.EnsureEmpty();
                 break;
             case "mkcp" or "kcp" when server.ConfigType == EConfigType.VMess:
                 server.Network = nameof(ETransport.kcp);
@@ -441,13 +502,17 @@ internal static class ClashProxyList
                     mkcp = fields.Map("kcp-opts");
                 server.Path = mkcp.Text("seed");
                 server.HeaderType = mkcp.Text("header") ?? Constants.None;
-                mkcp.Number("mtu");
-                mkcp.Number("tti");
-                mkcp.Number("uplink-capacity");
-                mkcp.Number("downlink-capacity");
-                mkcp.Flag("congestion");
-                mkcp.Number("read-buffer");
-                mkcp.Number("write-buffer");
+                if (!mkcp.IsEmpty)
+                    server.ProtoExtra.Kcp = new NodeKcpOptions
+                    {
+                        Mtu = mkcp.Number("mtu"),
+                        Tti = mkcp.Number("tti"),
+                        UplinkCapacity = mkcp.Number("uplink-capacity"),
+                        DownlinkCapacity = mkcp.Number("downlink-capacity"),
+                        Congestion = mkcp.FlagOptional("congestion"),
+                        ReadBufferSize = mkcp.Number("read-buffer"),
+                        WriteBufferSize = mkcp.Number("write-buffer")
+                    };
                 mkcp.EnsureEmpty();
                 break;
             case "quic":
@@ -455,8 +520,50 @@ internal static class ClashProxyList
                 quic.EnsureEmpty();
                 break;
             default:
-                throw new FormatException();
+                throw Unsupported("network", "Unsupported transport for this protocol.");
         }
+    }
+
+    private static void ReadXhttpOptions(Fields fields, Server server)
+    {
+        server.HeaderType = fields.Text("mode") ?? "auto";
+        if (!Constants.XhttpMode.Contains(server.HeaderType))
+            throw Invalid("xhttp-opts.mode", "Invalid XHTTP mode.");
+        server.Extra = fields.TakeNode("extra") switch
+        {
+            null => null,
+            YamlScalarNode scalar => scalar.Value,
+            YamlMappingNode mapping => YamlToJsonNode(mapping)?.ToJsonString(ExtraJsonOptions),
+            _ => throw Invalid("xhttp-opts.extra", "Expected a JSON object or YAML mapping.")
+        };
+        if (fields.IsEmpty) return;
+
+        var options = new JsonObject();
+        var headers = fields.Map("headers");
+        if (!headers.IsEmpty)
+            options["headers"] = headers.XhttpHeaders();
+        if (fields.FlagOptional("no-grpc-header") is { } noGrpc)
+            options["noGRPCHeader"] = noGrpc;
+        if (fields.Text("x-padding-bytes") is { } padding)
+            options["xPaddingBytes"] = XhttpOptions.Range(padding, "x-padding-bytes");
+        var reuse = fields.Map("reuse-settings");
+        if (!reuse.IsEmpty)
+        {
+            var xmux = new JsonObject();
+            foreach (var (native, json) in XhttpOptions.ReuseRanges)
+                if (reuse.Text(native) is { } range)
+                    xmux[json] = XhttpOptions.Range(range, native);
+            if (reuse.Number("h-keep-alive-period") is { } period)
+                xmux["hKeepAlivePeriod"] = period;
+            reuse.EnsureEmpty();
+            options["xmux"] = xmux;
+        }
+        if (options.Count == 0) return;
+        var extra = string.IsNullOrWhiteSpace(server.Extra) ? new JsonObject() :
+            JsonNode.Parse(server.Extra) as JsonObject ?? throw Invalid("xhttp-opts.extra", "Expected an XHTTP object.");
+        XhttpOptions.Merge(extra, options);
+        server.Extra = extra.ToJsonString(ExtraJsonOptions);
+        server.ProtoExtra.PreferMihomoXhttp = server is VLESSServer;
     }
 
     private static void ReadShadowsocks(Fields fields, Server server)
@@ -464,45 +571,56 @@ internal static class ClashProxyList
         var extra = server.ProtoExtra;
         extra.SsMethod = fields.Required("cipher");
         if (!ShadowsocksUtil.IsSupportedCipher(extra.SsMethod))
-            throw new FormatException();
+            throw Unsupported("cipher", "Unsupported Shadowsocks cipher.");
         server.Password = fields.Text("password");
         if (server.Password == null || server.Password.Length == 0 && extra.SsMethod is not ("none" or "plain"))
-            throw new FormatException();
+            throw Missing("password", "Missing Shadowsocks password.");
         extra.Uot = fields.Flag("udp-over-tcp");
         var uotVersion = fields.Number("udp-over-tcp-version");
         if (extra.Uot == true && uotVersion != 2)
-            throw new FormatException();
+            throw Unsupported("udp-over-tcp-version", "Shadowsocks UDP over TCP requires version 2.");
 
         var plugin = fields.Text("plugin");
         var options = fields.Map("plugin-opts");
         var host = options.Text("host");
-        if (host?.Contains(';') == true)
-            throw new FormatException();
+        if (host != null && (host.Contains(';') || host.Any(char.IsControl)))
+            throw Invalid("plugin-opts.host", "Invalid delimiter or control character in plugin host.");
         switch (plugin)
         {
             case null or "":
                 if (host is { Length: > 0 })
-                    throw new FormatException();
+                    throw Missing("plugin", "Plugin host supplied without a plugin.");
                 break;
             case "obfs" or "obfs-local" or "simple-obfs":
                 extra.SsPlugin = "obfs-local";
                 var mode = options.Text("mode") ?? "http";
                 if (mode is not ("http" or "tls"))
-                    throw new FormatException();
+                    throw Unsupported("plugin-opts.mode", "Expected HTTP or TLS for obfs.");
                 extra.SsPluginOptions = host is { Length: > 0 } ? $"obfs={mode};obfs-host={host}" : $"obfs={mode}";
                 break;
             case "v2ray-plugin":
                 var pluginMode = options.Text("mode") ?? "websocket";
                 if (pluginMode is not ("websocket" or "quic"))
-                    throw new FormatException();
+                    throw Unsupported("plugin-opts.mode", "Expected WebSocket or QUIC for v2ray-plugin.");
                 extra.SsPlugin = "v2ray-plugin";
-                var args = new List<string> { $"mode={pluginMode}", options.Flag("mux") ? "mux=1" : "mux=0" };
+                var headers = options.Map("headers");
+                if (!headers.IsEmpty)
+                {
+                    if (pluginMode != "websocket")
+                        throw Unsupported("plugin-opts.headers", "Shadowsocks plugin headers require WebSocket.");
+                    // Preserve headers.Host separately. Mihomo uses it to override the handshake host.
+                    extra.SsPluginHeaders = headers.HeaderLines("plugin-opts.headers");
+                    host ??= "bing.com";
+                }
+                // Header-bearing profiles follow Mihomo defaults. Keep older imports unchanged.
+                var mux = options.FlagOptional("mux") ?? !headers.IsEmpty;
+                var args = new List<string> { $"mode={pluginMode}", mux ? "mux=1" : "mux=0" };
                 if (host is { Length: > 0 })
                     args.Add($"host={host}");
                 if (options.Text("path") is { Length: > 0 } path)
                 {
-                    if (path.Contains(';'))
-                        throw new FormatException();
+                    if (path.Contains(';') || path.Any(char.IsControl))
+                        throw Invalid("plugin-opts.path", "Invalid delimiter or control character in plugin path.");
                     args.Add($"path={ShadowsocksUtil.EncodePluginPath(path)}");
                 }
                 if (options.Flag("tls"))
@@ -512,7 +630,7 @@ internal static class ClashProxyList
                 server.AllowInsecure = options.Flag("skip-cert-verify");
                 break;
             default:
-                throw new FormatException();
+                throw Unsupported("plugin", "Unsupported Shadowsocks plugin.");
         }
         options.EnsureEmpty();
     }
@@ -536,14 +654,15 @@ internal static class ClashProxyList
         };
         var extra = stls.ProtoExtra;
         extra.SsMethod = fields.Required("cipher");
-        if (!ShadowsocksUtil.IsSupportedCipher(extra.SsMethod) ||
-            !ServerValidator.IsValidShadowsocksPassword(extra.SsMethod, stls.Password))
-            throw new FormatException();
+        if (!ShadowsocksUtil.IsSupportedCipher(extra.SsMethod))
+            throw Unsupported("cipher", "Unsupported ShadowTLS inner cipher.");
+        if (!ServerValidator.IsValidShadowsocksPassword(extra.SsMethod, stls.Password))
+            throw Invalid("password", "Invalid ShadowTLS inner password for the selected cipher.");
 
         extra.Uot = fields.FlagOptional("udp-over-tcp") ?? fields.FlagOptional("uot");
         var uotVersion = fields.Number("udp-over-tcp-version");
         if (uotVersion is not (null or 2))
-            throw new FormatException();
+            throw Unsupported("udp-over-tcp-version", "ShadowTLS UDP over TCP requires version 2.");
 
         var hasTopSkipCertVerify = fields.PeekText("skip-cert-verify") != null;
         var opts = fields.Map("plugin-opts");
@@ -552,12 +671,12 @@ internal static class ClashProxyList
         if (versionText is { Length: > 0 } &&
             (!int.TryParse(versionText, NumberStyles.Integer, CultureInfo.InvariantCulture, out version) || version is not (1 or 2 or 3)))
         {
-            throw new FormatException();
+            throw Unsupported("plugin-opts.version", "Expected ShadowTLS version 1, 2 or 3.");
         }
         extra.ShadowTlsVersion = version;
         extra.ShadowTlsPassword = opts.Text("password");
         if (version >= 2 && string.IsNullOrEmpty(extra.ShadowTlsPassword))
-            throw new FormatException();
+            throw Missing("plugin-opts.password", "Missing ShadowTLS plugin password.");
 
         var pluginHost = opts.Text("host");
         var pluginAlpn = opts.ListOrScalar("alpn");
@@ -565,7 +684,7 @@ internal static class ClashProxyList
         var pluginFp = opts.Text("client-fingerprint");
         opts.EnsureEmpty();
 
-        ReadTls(fields, stls, "servername", required: true);
+        ReadTls(fields, stls, TlsMode.Required, "servername");
         if (string.IsNullOrEmpty(stls.Sni) && pluginHost is { Length: > 0 })
             stls.Sni = pluginHost;
         if (string.IsNullOrEmpty(stls.Alpn) && pluginAlpn.Length > 0)
@@ -587,17 +706,12 @@ internal static class ClashProxyList
         if (privateKey is { Length: > 0 })
         {
             if (!ServerValidator.IsValidSshPrivateKey(privateKey))
-                throw new FormatException();
+                throw Invalid("private-key", "Expected an inline SSH private key.");
             extra.SshPrivateKey = ServerValidator.NormalizeSshPrivateKey(privateKey);
         }
-        var passphraseDash = fields.Text("private-key-passphrase");
-        var passphraseUnderscore = fields.Text("private_key_passphrase");
-        if (passphraseDash is { Length: > 0 } && passphraseUnderscore is { Length: > 0 } &&
-            !string.Equals(passphraseDash, passphraseUnderscore, StringComparison.Ordinal))
-            throw new FormatException();
-        extra.SshPrivateKeyPassphrase = passphraseDash is { Length: > 0 } ? passphraseDash : passphraseUnderscore;
+        extra.SshPrivateKeyPassphrase = fields.Text("private-key-passphrase");
         if (string.IsNullOrEmpty(server.Password) && string.IsNullOrEmpty(extra.SshPrivateKey))
-            throw new FormatException();
+            throw Missing("password/private-key", "SSH requires a password or an inline private key.");
 
         var hostKeys = fields.ListOrScalar("host-key");
         if (hostKeys.Length > 0)
@@ -605,7 +719,7 @@ internal static class ClashProxyList
         var hostKeyAlgos = fields.ListOrScalar("host-key-algorithms");
         if (hostKeyAlgos.Length > 0)
             extra.SshHostKeyAlgorithms = string.Join(",", hostKeyAlgos);
-        var clientVersion = fields.Text("client-version") ?? fields.Text("client_version");
+        var clientVersion = fields.Text("client-version");
         if (clientVersion is { Length: > 0 })
             extra.SshClientVersion = clientVersion.Trim();
     }
@@ -623,7 +737,7 @@ internal static class ClashProxyList
         extra.TrustTunnelMaxConnections = fields.Number("max-connections");
         extra.TrustTunnelMinStreams = fields.Number("min-streams");
         extra.TrustTunnelMaxStreams = fields.Number("max-streams");
-        ReadTls(fields, server, "sni", required: true);
+        ReadTls(fields, server, TlsMode.Required);
     }
 
     private static void ReadMieru(Fields fields, Server server)
@@ -633,18 +747,19 @@ internal static class ClashProxyList
         server.Password = fields.Required("password");
         var transport = fields.Required("transport").Trim().ToUpperInvariant();
         if (transport is not ("TCP" or "UDP"))
-            throw new FormatException();
+            throw Invalid("transport", "Mieru requires TCP or UDP transport.");
         extra.MieruTransport = transport;
+        extra.MieruMtu = fields.Number("mtu");
 
         var port = fields.Number("port");
         var portRange = fields.Text("port-range");
         if (port.HasValue && portRange is { Length: > 0 })
-            throw new FormatException();
+            throw Invalid("port-range", "Mieru cannot specify both port and port-range.");
 
         if (portRange is { Length: > 0 })
         {
             if (!ServerValidator.IsValidSinglePortRange(portRange, out var startPort, out var endPort))
-                throw new FormatException();
+                throw Invalid("port-range", "Mieru requires a single valid port range.");
             extra.MieruPortRange = $"{startPort.ToString(CultureInfo.InvariantCulture)}-{endPort.ToString(CultureInfo.InvariantCulture)}";
             server.Port = startPort;
         }
@@ -671,11 +786,7 @@ internal static class ClashProxyList
         var extra = server.ProtoExtra;
         server.Username = fields.Required("username");
         server.Password = fields.Required("password");
-        var sni = fields.Text("sni");
-        var serverName = fields.Text("servername");
-        if (sni is { Length: > 0 } && serverName is { Length: > 0 } && !string.Equals(sni, serverName, StringComparison.Ordinal))
-            throw new FormatException();
-        server.Sni = sni is { Length: > 0 } ? sni : serverName;
+        server.Sni = fields.ServerName("sni");
         var alpn = fields.ListOrScalar("alpn");
         if (alpn.Length > 0)
             server.Alpn = string.Join(",", alpn);
@@ -688,9 +799,9 @@ internal static class ClashProxyList
         extra.CongestionControl = fields.Text("congestion-controller")?.Trim().ToLowerInvariant();
         extra.BbrProfile = fields.Text("bbr-profile")?.Trim().ToLowerInvariant();
         if (fields.Text("up") is { Length: > 0 } upRaw)
-            extra.UpMbps = ReadMbps(upRaw);
+            extra.UpMbps = Hysteria2Util.ReadMbps(upRaw, "up");
         if (fields.Text("down") is { Length: > 0 } downRaw)
-            extra.DownMbps = ReadMbps(downRaw);
+            extra.DownMbps = Hysteria2Util.ReadMbps(downRaw, "down");
         extra.ShadowQuicCwnd = fields.Number("cwnd");
         extra.ShadowQuicMaxDatagramFrameSize = fields.Number("max-datagram-frame-size");
         extra.ShadowQuicMaxOpenStreams = fields.Number("max-open-streams");
@@ -709,86 +820,86 @@ internal static class ClashProxyList
         if (fields.TakeNode("peers") is { } peersNode)
         {
             if (peersNode is not YamlSequenceNode seq || seq.Children.Count != 1)
-                throw new FormatException();
-            peer = new Fields(seq.Children[0]);
-            if (string.IsNullOrWhiteSpace(server.Address))
-                server.Address = peer.Required("server").Trim();
-            if (server.Port == 0)
-                server.Port = peer.Number("port") ?? 0;
+                throw Unsupported("peers", "Only a single WireGuard peer is supported.");
+            peer = new Fields(seq.Children[0], "peers");
+            if (peer.Text("server")?.Trim() is { Length: > 0 } host)
+            {
+                if (server.Address.Length != 0 && !server.Address.Equals(host, StringComparison.OrdinalIgnoreCase))
+                    throw Invalid("server", "Conflicting WireGuard peer addresses.");
+                server.Address = host;
+            }
+            if (peer.Number("port") is { } port)
+            {
+                if (server.Port != 0 && server.Port != port)
+                    throw Invalid("port", "Conflicting WireGuard peer ports.");
+                server.Port = port;
+            }
         }
 
         var ipv4 = fields.Text("ip");
         var ipv6 = fields.Text("ipv6");
-        if (ipv4 == null && ipv6 == null ||
-            ipv4 != null && !IsInterfaceAddress(ipv4, AddressFamily.InterNetwork, 32) ||
-            ipv6 != null && !IsInterfaceAddress(ipv6, AddressFamily.InterNetworkV6, 128))
-            throw new FormatException();
-        var allowedIps = peer != null ? peer.List("allowed-ips") : fields.List("allowed-ips");
-        if (allowedIps.Length == 0 && peer != null)
-            allowedIps = fields.List("allowed-ips");
-        if (allowedIps.Any(ip => ip is not ("0.0.0.0/0" or "::/0")) ||
-            fields.Flag("remote-dns-resolve"))
-            throw new FormatException();
-        var topPublicKey = fields.Text("public-key");
-        var topPsk = fields.Text("pre-shared-key");
-        var topReserved = fields.TakeNode("reserved");
+        if (ipv4 == null && ipv6 == null)
+            throw Missing("ip/ipv6", "WireGuard requires an interface address.");
+        if (ipv4 != null && !IsInterfaceAddress(ipv4, AddressFamily.InterNetwork, 32))
+            throw Invalid("ip", "Invalid WireGuard IPv4 interface address.");
+        if (ipv6 != null && !IsInterfaceAddress(ipv6, AddressFamily.InterNetworkV6, 128))
+            throw Invalid("ipv6", "Invalid WireGuard IPv6 interface address.");
+        static string? SingleValue(string key, string? first, string? second)
+        {
+            if (first != null && second != null && first != second)
+                throw Invalid(key, "Conflicting WireGuard options.");
+            return first ?? second;
+        }
+        static string? Allowed(YamlNode? node) => node switch
+        {
+            null => null,
+            YamlSequenceNode list => string.Join(",", list.Select(Fields.Scalar)),
+            _ => Fields.Scalar(node)
+        };
+        extra.WgAllowedIPs = SingleValue("allowed-ips", Allowed(fields.TakeNode("allowed-ips")), Allowed(peer?.TakeNode("allowed-ips")));
+        if (peer != null && extra.WgAllowedIPs == null)
+            throw Missing("peers.allowed-ips", "An explicit WireGuard peer requires allowed IPs.");
+        extra.WgPersistentKeepalive = fields.Number("persistent-keepalive") ?? peer?.Number("persistent-keepalive");
+        var dns = fields.ListOrScalar("dns");
+        if (fields.Flag("remote-dns-resolve"))
+        {
+            if (dns.Length == 0)
+                throw Missing("dns", "Remote WireGuard resolution requires a DNS server.");
+            extra.WgDns = string.Join(",", dns);
+        }
 
         extra.WgInterfaceAddress = ipv4 == null || ipv6 == null ? ipv4 ?? ipv6 : $"{ipv4},{ipv6}";
         server.Password = fields.Required("private-key");
-        extra.WgPublicKey = peer?.Text("public-key") ?? topPublicKey ?? string.Empty;
+        extra.WgPublicKey = SingleValue("public-key", fields.Text("public-key"), peer?.Text("public-key"));
         if (string.IsNullOrWhiteSpace(extra.WgPublicKey))
-            throw new FormatException();
-        extra.WgPresharedKey = peer?.Text("pre-shared-key") ?? topPsk;
+            throw Missing("public-key", "Missing WireGuard peer public key.");
+        extra.WgPresharedKey = SingleValue("pre-shared-key", fields.Text("pre-shared-key"), peer?.Text("pre-shared-key"));
         extra.WgMtu = fields.Number("mtu");
-        var reservedNode = peer?.TakeNode("reserved") ?? topReserved;
+        var reservedNode = peer?.TakeNode("reserved") ?? fields.TakeNode("reserved");
         if (reservedNode is YamlSequenceNode reservedSeq)
         {
             var reserved = reservedSeq.Select(Fields.Scalar).ToArray();
             if (reserved.Length != 3 || reserved.Any(value => !byte.TryParse(value, out _)))
-                throw new FormatException();
+                throw Invalid("reserved", "Expected exactly three WireGuard reserved bytes.");
             extra.WgReserved = string.Join(",", reserved);
         }
         else if (reservedNode is YamlScalarNode { Value: { Length: > 0 } scalarReserved })
         {
             if (!ServerValidator.TryNormalizeWireGuardReserved(scalarReserved, out var normalized))
-                throw new FormatException();
+                throw Invalid("reserved", "Invalid WireGuard reserved bytes.");
             extra.WgReserved = normalized;
         }
         else if (reservedNode != null)
-            throw new FormatException();
+            throw Invalid("reserved", "Expected a WireGuard reserved scalar or sequence.");
 
         var awg = fields.Map("amnezia-wg-option");
         peer?.EnsureEmpty();
         if (awg.IsEmpty)
             return server;
 
-        extra.AwgVersion = awg.Number("version");
-        extra.AwgJc = awg.Number("jc");
-        extra.AwgJmin = awg.Number("jmin");
-        extra.AwgJmax = awg.Number("jmax");
-        extra.AwgS1 = awg.Number("s1");
-        extra.AwgS2 = awg.Number("s2");
-        extra.AwgS3 = awg.Number("s3");
-        extra.AwgS4 = awg.Number("s4");
-        extra.AwgH1 = awg.Text("h1");
-        extra.AwgH2 = awg.Text("h2");
-        extra.AwgH3 = awg.Text("h3");
-        extra.AwgH4 = awg.Text("h4");
-        extra.AwgI1 = awg.Text("i1");
-        extra.AwgI2 = awg.Text("i2");
-        extra.AwgI3 = awg.Text("i3");
-        extra.AwgI4 = awg.Text("i4");
-        extra.AwgI5 = awg.Text("i5");
-        extra.AwgHeaderProtectionKey = awg.Text("header-protection-key");
-        extra.AwgContentPaddingAddition = awg.Text("content-padding-addition");
-        extra.AwgRekeyAfterTime = awg.Text("rekey-after-time");
-        extra.AwgRekeyTimeout = awg.Text("rekey-timeout");
-        extra.AwgRejectAfterTime = awg.Text("reject-after-time");
-        extra.AwgKeepaliveTimeout = awg.Text("keepalive-timeout");
-        extra.AwgMaxHandshakeAttempts = awg.Text("max-handshake-attempts");
-        extra.AwgRandomTrailers = awg.FlagOptional("random-trailers");
-        extra.AwgDisableCookies = awg.FlagOptional("disable-cookies");
+        AmneziaWGUtil.PopulateOptions(extra, awg.Number, awg.Text, awg.FlagOptional);
         awg.EnsureEmpty();
+        WireGuardConfig.ResolveAwgVersion(extra);
 
         return new AmneziaWGServer
         {
@@ -805,21 +916,39 @@ internal static class ClashProxyList
         var first = ports.Split([',', '-', ':'], StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
         return int.TryParse(first, NumberStyles.Integer, CultureInfo.InvariantCulture, out var port) && port is >= 1 and <= ushort.MaxValue
             ? port
-            : throw new FormatException();
+            : throw Invalid("ports", "Invalid initial port for Hysteria2 port hopping.");
     }
 
-    private static JsonNode? YamlToJsonNode(YamlNode node) => node switch
+    private static JsonNode? YamlToJsonNode(YamlNode node, HashSet<YamlNode>? path = null)
     {
-        YamlMappingNode mapping => new JsonObject(mapping.Children.Select(pair =>
-            new KeyValuePair<string, JsonNode?>(Fields.Scalar(pair.Key), YamlToJsonNode(pair.Value)))),
-        YamlSequenceNode sequence => new JsonArray(sequence.Children.Select(YamlToJsonNode).ToArray()),
-        YamlScalarNode { Value: null } => null,
-        YamlScalarNode scalar when scalar.Style == ScalarStyle.Plain && bool.TryParse(scalar.Value, out var b) => JsonValue.Create(b),
-        YamlScalarNode scalar when scalar.Style == ScalarStyle.Plain && long.TryParse(scalar.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var l) => JsonValue.Create(l),
-        YamlScalarNode scalar when scalar.Style == ScalarStyle.Plain && double.TryParse(scalar.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) => JsonValue.Create(d),
-        YamlScalarNode scalar => JsonValue.Create(scalar.Value),
-        _ => throw new FormatException()
-    };
+        if (node is YamlScalarNode scalar)
+            return scalar switch
+            {
+                { Value: null } => null,
+                { Style: ScalarStyle.Plain } when bool.TryParse(scalar.Value, out var b) => JsonValue.Create(b),
+                { Style: ScalarStyle.Plain } when long.TryParse(scalar.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var l) => JsonValue.Create(l),
+                { Style: ScalarStyle.Plain } when double.TryParse(scalar.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) => JsonValue.Create(d),
+                _ => JsonValue.Create(scalar.Value)
+            };
+
+        // Reusing an anchor in sibling branches is valid. Only a reference to an
+        // active ancestor would make the JSON representation recursive.
+        path ??= new(ReferenceEqualityComparer.Instance);
+        if (!path.Add(node))
+            throw Invalid("xhttp-opts.extra", "Circular YAML reference in XHTTP extra.");
+        if (path.Count > 64) // JsonDocument's default maximum depth for server.Extra.
+            throw Invalid("xhttp-opts.extra", "XHTTP extra exceeds the JSON nesting limit.");
+
+        JsonNode result = node switch
+        {
+            YamlMappingNode mapping => new JsonObject(Fields.JsonEntries(mapping).Select(pair =>
+                new KeyValuePair<string, JsonNode?>(pair.Key, YamlToJsonNode(pair.Value, path)))),
+            YamlSequenceNode sequence => new JsonArray(sequence.Children.Select(child => YamlToJsonNode(child, path)).ToArray()),
+            _ => throw Invalid("xhttp-opts.extra", "Unsupported YAML value in XHTTP extra.")
+        };
+        path.Remove(node);
+        return result;
+    }
 
     private static bool IsInterfaceAddress(string value, AddressFamily family, int maxPrefix)
     {
@@ -828,81 +957,196 @@ internal static class ClashProxyList
             (parts.Length == 1 || int.TryParse(parts[1], out var prefix) && prefix >= 0 && prefix <= maxPrefix);
     }
 
-    private static string ReadUuid(Fields fields) =>
-        Guid.TryParse(fields.Text("uuid"), out var id) ? id.ToString() : throw new FormatException();
-
-    private static int ReadMbps(string? value)
+    private static string ReadUuid(Fields fields, bool allowCustomId = false)
     {
-        if (value == null)
-            return 0;
-        return Hysteria2Util.TryParseMbps(value) ?? throw new FormatException();
+        var value = fields.Required("uuid");
+        if (Guid.TryParse(value, out var id) && (allowCustomId || id != Guid.Empty))
+            return id.ToString();
+        if (allowCustomId)
+            return value;
+        throw Invalid("uuid", "Expected a nonempty TUIC UUID.");
     }
+
+    private static YamlNode? GetRootField(YamlMappingNode root, string key)
+    {
+        if (root.Children.TryGetValue(new YamlScalarNode(key), out var node))
+            return node;
+        return root.Children.ContainsKey(new YamlScalarNode("<<")) ? new Fields(root, "root").TakeNode(key) : null;
+    }
+
+    private static bool IsYamlNull(YamlNode node) =>
+        node is YamlScalarNode scalar && (scalar.Tag.IsEmpty
+            ? scalar.Style == ScalarStyle.Plain && scalar.Value is null or "" or "~" or "null" or "Null" or "NULL"
+            : scalar.Tag.Value == "tag:yaml.org,2002:null");
 
     private sealed class Fields
     {
-        private readonly Dictionary<string, YamlNode> _nodes = new(StringComparer.Ordinal);
+        private readonly string _context;
+        private readonly Dictionary<string, YamlNode> _nodes;
 
-        internal Fields(YamlNode? node)
+        internal Fields(YamlNode? node, string context = "option")
         {
-            if (node == null)
-                return;
-            if (node is not YamlMappingNode mapping)
-                throw new FormatException();
-            foreach (var (key, value) in mapping.Children)
-                if (!_nodes.TryAdd(Scalar(key), value))
-                    throw new FormatException();
+            _context = context;
+            _nodes = node switch
+            {
+                null => [],
+                YamlMappingNode mapping => ReadMap(mapping),
+                _ => throw Invalid(context, "Expected a YAML mapping.")
+            };
         }
+
+        private Dictionary<string, YamlNode> ReadMap(YamlMappingNode mapping,
+            Dictionary<YamlMappingNode, Dictionary<string, YamlNode>?>? aliases = null)
+        {
+            // Mihomo matches option names case-insensitively and treats '_' as '-'.
+            // Provider names and arbitrary keys in XHTTP extra are not option names.
+            var verbatim = _context is "xhttp-opts.extra" or "provider names";
+            var nodes = new Dictionary<string, YamlNode>(verbatim ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase);
+            YamlNode? merge = null;
+            foreach (var (key, value) in mapping.Children)
+            {
+                if (key is YamlScalarNode { Value: "<<", Style: ScalarStyle.Plain })
+                {
+                    merge = value;
+                    continue;
+                }
+                var name = Scalar(key);
+                if (!verbatim && _context is not ("headers" or "root"))
+                    name = name.Replace('_', '-');
+                if (_context == "option")
+                {
+                    if (name.Equals("alter-id", StringComparison.OrdinalIgnoreCase)) name = "alterId";
+                    if (name.Equals("packetEncoding", StringComparison.OrdinalIgnoreCase)) name = "packet-encoding";
+                }
+                if (!nodes.TryAdd(name, value) && (_context == "headers" || value is not YamlScalarNode scalar || !scalar.Equals(nodes[name])))
+                    throw Invalid(_context, "Conflicting aliases for a YAML field.");
+            }
+
+            if (merge == null)
+                return nodes;
+
+            // Explicit fields win, then the first map in a merge sequence. YamlDotNet
+            // resolves anchors to shared nodes, so track each source by reference.
+            aliases ??= new(ReferenceEqualityComparer.Instance);
+            aliases[mapping] = null;
+            IEnumerable<YamlNode> sources = merge is YamlSequenceNode sequence ? sequence.Children : [merge];
+            foreach (var source in sources)
+            {
+                if (source is not YamlMappingNode parent)
+                    throw Invalid("<<", "A YAML merge source must be a mapping.");
+                if (!aliases.TryGetValue(parent, out var inherited))
+                    aliases[parent] = inherited = ReadMap(parent, aliases);
+                if (inherited == null)
+                    throw Invalid("<<", "Circular YAML merge.");
+                foreach (var pair in inherited)
+                    nodes.TryAdd(pair.Key, pair.Value);
+            }
+            aliases[mapping] = nodes;
+            return nodes;
+        }
+
+        internal static IEnumerable<KeyValuePair<string, YamlNode>> JsonEntries(YamlMappingNode mapping) =>
+            new Fields(mapping, "xhttp-opts.extra")._nodes;
+
+        internal static IEnumerable<YamlNode> ProviderEntries(YamlMappingNode mapping) =>
+            new Fields(mapping, "provider names")._nodes.Values;
 
         internal bool IsEmpty => _nodes.Count == 0;
         internal void EnsureEmpty()
         {
             if (!IsEmpty)
-                throw new FormatException();
+                throw Unsupported(_context, "YAML mapping contains unsupported fields.");
         }
 
-        internal string? PeekText(string key) => _nodes.TryGetValue(key, out var node) ? Scalar(node) : null;
-        internal string? Text(string key) => Take(key) is { } node ? Scalar(node) : null;
+        internal string? PeekText(string key) => _nodes.TryGetValue(key, out var node) ? Scalar(node, key) : null;
+        internal string? Text(string key) => Take(key) is { } node ? Scalar(node, key) : null;
         internal string Required(string key) =>
-            Text(key) is { } value && !string.IsNullOrWhiteSpace(value) ? value : throw new FormatException();
-        internal Fields Map(string key) => new(Take(key));
-        internal YamlNode? TakeNode(string key) => Take(key);
-        internal string[] List(string key) => Take(key) switch
-        {
-            null => [],
-            YamlSequenceNode sequence => sequence.Select(Scalar).ToArray(),
-            _ => throw new FormatException()
-        };
+            Text(key) is { } value && !string.IsNullOrWhiteSpace(value) ? value :
+                throw Missing(key, "Required YAML field is missing or empty.");
 
+        internal string? ServerName(string key)
+        {
+            var primary = Text(key);
+            var alias = Text(key == "sni" ? "servername" : "sni");
+            if (primary.IsNullOrEmpty()) return alias;
+            if (alias is { Length: > 0 } && !string.Equals(primary, alias, StringComparison.OrdinalIgnoreCase))
+                throw Invalid("sni", "Conflicting SNI and servername values.");
+            return primary;
+        }
+
+        internal Fields Map(string key) => new(Take(key), key);
+        internal YamlNode? TakeNode(string key) => Take(key);
         internal string[] ListOrScalar(string key) => Take(key) switch
         {
             null => [],
-            YamlSequenceNode sequence => sequence.Select(Scalar).ToArray(),
+            YamlSequenceNode sequence => sequence.Select(node => Scalar(node, key)).ToArray(),
             YamlScalarNode { Value: { } value } => string.IsNullOrWhiteSpace(value) ? [] : [value],
-            _ => throw new FormatException()
+            _ => throw Invalid(key, "Expected a YAML sequence or scalar.")
         };
 
-        internal bool? FlagOptional(string key) => Text(key) is { } text
-            ? (bool.TryParse(text, out var value) ? value : throw new FormatException())
-            : null;
+        internal bool? FlagOptional(string key) => Text(key) switch
+        {
+            null => null,
+            "1" => true,
+            "0" => false,
+            var text when bool.TryParse(text, out var value) => value,
+            _ => throw Invalid(key, "Expected true, false, 1 or 0.")
+        };
 
         internal bool Flag(string key) => FlagOptional(key) ?? false;
 
         internal int? Number(string key) => Text(key) is { } text
-            ? int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : throw new FormatException()
+            ? int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value :
+                throw Invalid(key, "Expected a YAML integer.")
             : null;
 
-        internal string? Host()
+        internal int? NonNegativeNumber(string key)
         {
-            var key = _nodes.Keys.FirstOrDefault(key => key.Equals("Host", StringComparison.OrdinalIgnoreCase));
-            var host = key == null ? null : Text(key);
-            EnsureEmpty();
-            return host;
+            var value = Number(key);
+            return value is < 0 ? throw Invalid(key, "Expected a nonnegative integer.") : value;
         }
 
-        internal string HttpHeaders() => string.Join("\n", _nodes.Select(pair => $"{pair.Key}: {Scalar(pair.Value)}"));
+        internal string HeaderLines(string field, Server? webSocket = null)
+        {
+            var lines = new List<string>();
+            foreach (var (name, node) in _nodes)
+            {
+                var value = Scalar(node, field);
+                if (!ProxyHeaders.IsValidName(name) || !ProxyHeaders.IsValidValue(value))
+                    throw Invalid(field, "Invalid HTTP header name or value.");
+                if (webSocket != null && name.Equals("Host", StringComparison.OrdinalIgnoreCase))
+                    webSocket.RequestHost = value;
+                else
+                    lines.Add($"{name}: {value}");
+            }
+            return string.Join('\n', lines);
+        }
+
+        internal string ReadProxyHeaders() => ProxyHeaders.PreserveLines(HeaderLines("headers"));
+
+        internal IEnumerable<(string Name, string[] Values)> TcpHttpHeaders()
+        {
+            foreach (var (name, node) in _nodes)
+                yield return (name, node is YamlSequenceNode sequence ? sequence.Select(Scalar).ToArray() : [Scalar(node)]);
+        }
+
+        internal JsonObject XhttpHeaders()
+        {
+            var headers = new JsonObject();
+            foreach (var (name, node) in _nodes)
+            {
+                var value = Scalar(node, "xhttp-opts.headers");
+                if (!ProxyHeaders.IsValidName(name) || name.Equals("Host", StringComparison.OrdinalIgnoreCase) ||
+                    !ProxyHeaders.IsValidValue(value))
+                    throw Invalid("xhttp-opts.headers", "Invalid XHTTP header. Specify the host separately.");
+                headers[name] = value;
+            }
+            return headers;
+        }
 
         private YamlNode? Take(string key) => _nodes.Remove(key, out var node) ? node : null;
-        internal static string Scalar(YamlNode node) =>
-            node is YamlScalarNode { Value: { } value } ? value : throw new FormatException();
+        internal static string Scalar(YamlNode node) => Scalar(node, "option");
+        private static string Scalar(YamlNode node, string key) =>
+            node is YamlScalarNode { Value: { } value } ? value : throw Invalid(key, "Expected a YAML scalar.");
     }
 }

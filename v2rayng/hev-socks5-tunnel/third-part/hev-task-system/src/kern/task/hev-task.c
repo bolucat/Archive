@@ -9,6 +9,7 @@
 
 #include <stdlib.h>
 #include <stdint.h>
+#include <string.h>
 
 #include <hev-task.h>
 #include <hev-memory-allocator.h>
@@ -24,24 +25,26 @@ EXPORT_SYMBOL HevTask *
 hev_task_new (int stack_size)
 {
     HevTask *self;
+    char *top;
+
+    if (stack_size < 0)
+        stack_size = HEV_TASK_STACK_SIZE;
+    else if (stack_size < HEV_TASK_CONTEXT_SIZE)
+        stack_size = HEV_TASK_CONTEXT_SIZE;
 
     self = hev_malloc0 (sizeof (HevTask));
     if (!self)
         return NULL;
 
-    self->ref_count = 1;
-    self->next_priority = HEV_TASK_PRIORITY_DEFAULT;
-
-    if (stack_size < 0)
-        stack_size = HEV_TASK_STACK_SIZE;
-
-    self->stack = hev_task_stack_new (stack_size);
-    if (!self->stack) {
+    top = hev_task_stack_new (&self->stack, stack_size);
+    if (!top) {
         hev_free (self);
         return NULL;
     }
 
-    self->stack_bottom = hev_task_stack_get_bottom (self->stack);
+    self->stack_bottom = top - HEV_TASK_CONTEXT_SIZE;
+    self->ref_count = 1;
+    self->next_priority = HEV_TASK_PRIORITY_DEFAULT;
 
     hev_list_add_tail (&hev_task_system_get_context ()->all_tasks,
                        &self->list_node);
@@ -72,7 +75,9 @@ hev_task_destroy (HevTask *self)
 {
     hev_list_del (&hev_task_system_get_context ()->all_tasks, &self->list_node);
 
-    hev_task_stack_destroy (self->stack);
+    hev_task_stack_destroy (&self->stack);
+    if (self->swap_mem)
+        hev_free (self->swap_mem);
     hev_free (self);
 }
 
@@ -190,20 +195,29 @@ hev_task_yield (HevTaskYieldType type)
     hev_task_system_schedule (type);
 }
 
-EXPORT_SYMBOL __attribute__ ((noinline)) void
+EXPORT_SYMBOL void
+hev_task_trim_stack (void)
+{
+    hev_task_system_trim_stack ();
+}
+
+EXPORT_SYMBOL void
 hev_task_release_stack (HevTask *self)
 {
     HevTaskSystemContext *ctx = hev_task_system_get_context ();
-    void *sp = __builtin_frame_address (0);
 
     if (self != ctx->current_task)
         return;
 
-    /* Running on another stack, e.g. in hev_task_call_jump. */
-    if (sp <= hev_task_stack_get_base (self->stack) || sp > self->stack_bottom)
-        return;
+    hev_task_system_trim_stack ();
+}
 
-    hev_task_stack_release (self->stack, sp);
+EXPORT_SYMBOL void
+hev_task_swap_out_stack (void)
+{
+    HevTaskSystemContext *ctx = hev_task_system_get_context ();
+
+    ctx->current_task->swap_req = 1;
 }
 
 EXPORT_SYMBOL unsigned int
@@ -227,6 +241,7 @@ hev_task_run (HevTask *self, HevTaskEntry entry, void *data)
 
     self->entry = entry;
     self->data = data;
+    self->swap_req = 0;
     self->priority = self->next_priority;
     self->sched_key = self->next_priority;
 

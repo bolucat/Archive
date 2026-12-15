@@ -53,26 +53,18 @@ func (d *systemStackDevice) UpdateConfiguration(configuration Configuration) err
 }
 
 func (d *systemStackDevice) WriteInboundBuffers(packetBuffers []*buf.Buffer) error {
-	return d.WriteInboundBuffersWithUser(packetBuffers, "")
+	return d.systemDevice.processInboundBuffers(packetBuffers, func(unconsumedBuffers []*buf.Buffer) error {
+		return d.writeBuffers(unconsumedBuffers, d.stackDevice.writeBuffers)
+	})
 }
 
 func (d *systemStackDevice) WaitWriteInboundBuffers(packetBuffers []*buf.Buffer) error {
-	return d.WaitWriteInboundBuffersWithUser(packetBuffers, "")
-}
-
-func (d *systemStackDevice) WriteInboundBuffersWithUser(packetBuffers []*buf.Buffer, user string) error {
-	return d.systemDevice.processInboundBuffers(packetBuffers, func(buffers []*buf.Buffer) error {
-		return d.writeBuffers(buffers, user, false)
+	return d.systemDevice.processInboundBuffers(packetBuffers, func(unconsumedBuffers []*buf.Buffer) error {
+		return d.writeBuffers(unconsumedBuffers, d.stackDevice.waitWriteBuffers)
 	})
 }
 
-func (d *systemStackDevice) WaitWriteInboundBuffersWithUser(packetBuffers []*buf.Buffer, user string) error {
-	return d.systemDevice.processInboundBuffers(packetBuffers, func(buffers []*buf.Buffer) error {
-		return d.writeBuffers(buffers, user, true)
-	})
-}
-
-func (d *systemStackDevice) writeBuffers(packetBuffers []*buf.Buffer, user string, wait bool) error {
+func (d *systemStackDevice) writeBuffers(packetBuffers []*buf.Buffer, writeStackBuffers func(packetBuffers []*buf.Buffer) error) error {
 	addresses := d.systemDevice.configurationAddresses()
 	runStart := 0
 	runUsesSystemDevice := false
@@ -91,7 +83,7 @@ func (d *systemStackDevice) writeBuffers(packetBuffers []*buf.Buffer, user strin
 			if runUsesSystemDevice {
 				err = d.systemDevice.writeBuffers(packetBuffers[runStart:i])
 			} else {
-				err = d.stackDevice.writeBuffers(packetBuffers[runStart:i], user, wait)
+				err = writeStackBuffers(packetBuffers[runStart:i])
 			}
 			writeErr = E.Errors(writeErr, err)
 			runStart = i
@@ -106,7 +98,7 @@ func (d *systemStackDevice) writeBuffers(packetBuffers []*buf.Buffer, user strin
 	if runUsesSystemDevice {
 		return E.Errors(writeErr, d.systemDevice.writeBuffers(packetBuffers[runStart:]))
 	}
-	return E.Errors(writeErr, d.stackDevice.writeBuffers(packetBuffers[runStart:], user, wait))
+	return E.Errors(writeErr, writeStackBuffers(packetBuffers[runStart:]))
 }
 
 func packetDestination(packet []byte) netip.Addr {

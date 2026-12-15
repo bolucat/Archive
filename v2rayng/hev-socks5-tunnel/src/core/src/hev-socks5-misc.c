@@ -10,6 +10,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <hev-sys.h>
+#ifndef _WIN32
+#include <netinet/tcp.h>
+#endif
 
 #include <hev-task.h>
 #include <hev-task-io.h>
@@ -26,6 +29,7 @@
 static int connect_timeout = 10000;
 static int tcp_timeout = 300000;
 static int udp_timeout = 60000;
+static int udp_new_timeout = 10000;
 
 static int task_stack_size = 8192;
 static int udp_recv_buffer_size = 512 * 1024;
@@ -86,6 +90,15 @@ hev_socks5_socket (int type)
     }
 
     return fd;
+}
+
+int
+hev_socks5_socket_set_nodelay (int fd)
+{
+    int one = 1;
+
+    return hev_task_io_socket_setsockopt (fd, IPPROTO_TCP, TCP_NODELAY, &one,
+                                          sizeof (one));
 }
 
 const char *
@@ -356,6 +369,18 @@ int
 hev_socks5_get_udp_timeout (void)
 {
     return udp_timeout;
+}
+
+void
+hev_socks5_set_udp_new_timeout (int timeout)
+{
+    udp_new_timeout = timeout;
+}
+
+int
+hev_socks5_get_udp_new_timeout (void)
+{
+    return udp_new_timeout;
 }
 
 void

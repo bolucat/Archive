@@ -183,6 +183,8 @@ socks5:
 # connect-timeout: 10000
   # TCP read-write timeout (ms)
 # tcp-read-write-timeout: 300000
+  # UDP timeout before a session is established (ms)
+# udp-new-timeout: 10000
   # UDP read-write timeout (ms)
 # udp-read-write-timeout: 60000
   # null, stdout, stderr or file-path
@@ -260,9 +262,10 @@ opkg install hev-socks5-tunnel
 
 #### Low memory usage
 
-On low-memory systems like iOS, reducing the size of the TCP buffer and
-task stack, as well as limiting the maximum session count, can help prevent
-out-of-memory issues.
+On low-memory systems, reducing the size of the TCP buffer and task stack can
+help reduce the memory used by each session. `max-session-count` limits the
+concurrent sessions, the least recently active session is closed when it is
+exceeded. These settings do not guarantee a memory limit.
 
 ```yaml
 misc:
@@ -503,6 +506,7 @@ still override `PKGNAME`/`CLSNAME` in `Application.mk` as shown above and build 
 * **fwx** - https://github.com/fwx
 * **heiby** - https://github.com/heiby
 * **hev** - https://hev.cc
+* **hossin asaadi** - https://github.com/hossinasaadi
 * **ihipop** - https://ihipop.com
 * **katana** - https://github.com/officialkatana
 * **mmjvox** - https://github.com/mmjvox

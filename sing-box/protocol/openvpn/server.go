@@ -23,7 +23,6 @@ import (
 	ovpntransport "github.com/sagernet/sing-box/transport/openvpn"
 	ovpn "github.com/sagernet/sing-openvpn"
 	"github.com/sagernet/sing-tun"
-	"github.com/sagernet/sing/common/auth"
 	"github.com/sagernet/sing/common/buf"
 	E "github.com/sagernet/sing/common/exceptions"
 	M "github.com/sagernet/sing/common/metadata"
@@ -642,23 +641,14 @@ func (s *ServerEndpoint) readLoop(ctx context.Context) {
 		for i, packetBuffer := range serverPacketBuffers {
 			packetBuffers[i] = packetBuffer.Buffer
 		}
-		for start := 0; start < len(serverPacketBuffers); {
-			user := serverPacketBuffers[start].Username
-			end := start + 1
-			for end < len(serverPacketBuffers) && serverPacketBuffers[end].Username == user {
-				end++
-			}
-			err = s.device.WriteInboundBuffersWithUser(packetBuffers[start:end], user)
-			if err != nil {
-				if E.IsCanceled(err) || ctx.Err() != nil {
-					buf.ReleaseMulti(packetBuffers)
-					return
-				}
-				s.logger.Debug(E.Cause(err, "write packet to device"))
-			}
-			start = end
-		}
+		err = s.device.WriteInboundBuffers(packetBuffers)
 		buf.ReleaseMulti(packetBuffers)
+		if err != nil {
+			if E.IsCanceled(err) || ctx.Err() != nil {
+				return
+			}
+			s.logger.Debug(E.Cause(err, "write packet to device"))
+		}
 	}
 }
 
@@ -687,19 +677,11 @@ func (s *ServerEndpoint) DetachReturn(returnPath tun.Return) error {
 }
 
 func (s *ServerEndpoint) JudgeFlow(network uint8, source netip.AddrPort, destination netip.AddrPort, firstPacket []byte) tun.FlowVerdict {
-	return s.JudgeFlowWithUser("", network, source, destination, firstPacket)
-}
-
-func (s *ServerEndpoint) JudgeFlowWithUser(user string, network uint8, source netip.AddrPort, destination netip.AddrPort, firstPacket []byte) tun.FlowVerdict {
-	return s.judgeFlow(s.ctx, user, s.localAddresses, network, source, destination, firstPacket)
+	return s.judgeFlow(s.ctx, s.server.AuthenticatedUsername(source.Addr()), s.localAddresses, network, source, destination, firstPacket)
 }
 
 func (s *ServerEndpoint) NewDNSPacket(payload []byte, source M.Socksaddr, destination M.Socksaddr, writer N.PacketWriter) {
-	s.NewDNSPacketWithUser("", payload, source, destination, writer)
-}
-
-func (s *ServerEndpoint) NewDNSPacketWithUser(user string, payload []byte, source M.Socksaddr, destination M.Socksaddr, writer N.PacketWriter) {
-	s.newDNSPacket(log.ContextWithNewID(s.ctx), user, payload, source, destination, writer)
+	s.newDNSPacket(log.ContextWithNewID(s.ctx), s.server.AuthenticatedUsername(source.Addr), payload, source, destination, writer)
 }
 
 func (s *ServerEndpoint) WritePackets(packets [][]byte) error {
@@ -749,20 +731,12 @@ func (s *ServerEndpoint) writeRouteMisses(routeMisses []*ovpn.RouteMissError) {
 	}
 }
 
-func (s *ServerEndpoint) userFromContext(ctx context.Context) string {
-	if s.serverOptions.Authentication.Authenticator == nil {
-		return ""
-	}
-	user, _ := auth.UserFromContext[string](ctx)
-	return user
-}
-
 func (s *ServerEndpoint) NewConnectionEx(ctx context.Context, conn net.Conn, source M.Socksaddr, destination M.Socksaddr, onClose N.CloseHandlerFunc) {
-	s.newConnection(ctx, s.userFromContext(ctx), s.localAddresses, conn, source, destination, onClose)
+	s.newConnection(ctx, s.server.AuthenticatedUsername(source.Addr), s.localAddresses, conn, source, destination, onClose)
 }
 
 func (s *ServerEndpoint) NewPacketConnectionEx(ctx context.Context, conn N.PacketConn, source M.Socksaddr, destination M.Socksaddr, onClose N.CloseHandlerFunc) {
-	s.newPacketConnection(ctx, s.userFromContext(ctx), s.localAddresses, conn, source, destination, onClose)
+	s.newPacketConnection(ctx, s.server.AuthenticatedUsername(source.Addr), s.localAddresses, conn, source, destination, onClose)
 }
 
 func (s *ServerEndpoint) DialContext(ctx context.Context, network string, destination M.Socksaddr) (net.Conn, error) {

@@ -16,9 +16,7 @@ type streamSession struct {
 }
 
 func (s *streamSession) Close() error {
-	s.closeOnce.Do(func() {
-		s.cancel()
-	})
+	s.closeOnce.Do(s.cancel)
 	<-s.closeDone
 	return nil
 }
@@ -199,14 +197,4 @@ func connectionFromGRPC(conn *daemon.Connection) *Connection {
 		}
 	}
 	return libboxConn
-}
-
-func systemProxyStatusFromGRPC(status *daemon.SystemProxyStatus) *SystemProxyStatus {
-	if status == nil {
-		return nil
-	}
-	return &SystemProxyStatus{
-		Available: status.Available,
-		Enabled:   status.Enabled,
-	}
 }

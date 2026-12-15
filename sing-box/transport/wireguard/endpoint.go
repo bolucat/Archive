@@ -42,7 +42,6 @@ type Endpoint struct {
 	pauseCallback  *list.Element[pause.Callback]
 	stateAccess    sync.Mutex
 	idle           atomic.Bool
-	resumeErr      common.TypedValue[error]
 }
 
 func NewEndpoint(options EndpointOptions) (*Endpoint, error) {
@@ -278,10 +277,7 @@ func (e *Endpoint) DialContext(ctx context.Context, network string, destination 
 	if !destination.Addr.IsValid() {
 		return nil, E.Cause(os.ErrInvalid, "invalid non-IP destination")
 	}
-	err := e.resume()
-	if err != nil {
-		return nil, err
-	}
+	e.resume()
 	return e.tunDevice.DialContext(ctx, network, destination)
 }
 
@@ -289,10 +285,7 @@ func (e *Endpoint) ListenPacket(ctx context.Context, destination M.Socksaddr) (n
 	if !destination.Addr.IsValid() {
 		return nil, E.Cause(os.ErrInvalid, "invalid non-IP destination")
 	}
-	err := e.resume()
-	if err != nil {
-		return nil, err
-	}
+	e.resume()
 	return e.tunDevice.ListenPacket(ctx, destination)
 }
 
@@ -307,39 +300,32 @@ func (e *Endpoint) SetIdle(idle bool) {
 		if !e.idle.Swap(true) {
 			wgDevice.Down()
 		}
-	} else if e.idle.Load() || e.resumeErr.Load() != nil {
+	} else {
 		e.resumeLocked(wgDevice)
 	}
 }
 
-func (e *Endpoint) resume() error {
+func (e *Endpoint) resume() {
 	if !e.idle.Load() {
-		return e.resumeErr.Load()
+		return
 	}
 	e.stateAccess.Lock()
 	defer e.stateAccess.Unlock()
 	wgDevice := e.device.Load()
 	if wgDevice == nil {
-		return net.ErrClosed
+		return
 	}
+	e.resumeLocked(wgDevice)
+}
+
+func (e *Endpoint) resumeLocked(wgDevice *device.Device) {
 	if !e.idle.Load() {
-		return e.resumeErr.Load()
+		return
 	}
-	return e.resumeLocked(wgDevice)
-}
-
-func (e *Endpoint) resumeLocked(wgDevice *device.Device) error {
-	defer e.idle.Store(false)
-	if e.pause != nil && e.pause.IsNetworkPaused() {
-		return nil
+	if e.pause == nil || !e.pause.IsNetworkPaused() {
+		wgDevice.Up()
 	}
-	return e.upLocked(wgDevice)
-}
-
-func (e *Endpoint) upLocked(wgDevice *device.Device) error {
-	err := wgDevice.Up()
-	e.resumeErr.Store(err)
-	return err
+	e.idle.Store(false)
 }
 
 func (e *Endpoint) Close() error {
@@ -378,9 +364,6 @@ func (e *Endpoint) BindUpdate() error {
 	if wgDevice == nil || e.idle.Load() || e.pause != nil && e.pause.IsNetworkPaused() {
 		return nil
 	}
-	if e.resumeErr.Load() != nil {
-		return e.upLocked(wgDevice)
-	}
 	return wgDevice.BindUpdate()
 }
 
@@ -401,7 +384,7 @@ func (e *Endpoint) updateNetworkPause(paused bool) {
 	if paused {
 		wgDevice.Down()
 	} else if !e.idle.Load() {
-		e.upLocked(wgDevice)
+		wgDevice.Up()
 	}
 }
 

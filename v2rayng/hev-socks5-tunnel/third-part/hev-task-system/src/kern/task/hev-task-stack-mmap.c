@@ -7,79 +7,56 @@
  ============================================================================
  */
 
-#include <hev-memory-allocator.h>
+#include <stdint.h>
 
+#include "sys/hev-sys-private.h"
 #include "lib/misc/hev-compiler.h"
 
 #include "hev-task-stack.h"
 
 #if CONFIG_STACK_BACKEND == STACK_MMAP
 
-#include <unistd.h>
-#include <sys/mman.h>
-
-#ifndef MAP_STACK
-#define MAP_STACK (0)
-#endif
-
-struct _HevTaskStack
+void *
+hev_task_stack_new (HevTaskStack *self, int size)
 {
-    int size;
-    void *stack;
-};
-
-HevTaskStack *
-hev_task_stack_new (int size)
-{
-    HevTaskStack *self;
-    static int page_size;
-
-    if (!page_size)
-        page_size = getpagesize ();
+    int page_size = hev_sys_page_size ();
+    void *mem;
 
     size = ALIGN_UP (size, page_size);
 #ifdef ENABLE_STACK_OVERFLOW_DETECTION
     size += page_size;
 #endif
 
-    self = hev_malloc (sizeof (HevTaskStack));
-    if (!self)
+    mem = hev_sys_page_map (size);
+    if (!mem)
         return NULL;
-
-    self->stack = mmap (NULL, size, PROT_READ | PROT_WRITE,
-                        MAP_PRIVATE | MAP_ANON | MAP_STACK, -1, 0);
-    if (self->stack == MAP_FAILED) {
-        hev_free (self);
-        return NULL;
-    }
 
 #ifdef ENABLE_STACK_OVERFLOW_DETECTION
-    if (mprotect (self->stack, page_size, PROT_NONE) < 0) {
-        munmap (self->stack, size);
-        hev_free (self);
+    if (hev_sys_page_guard (mem, page_size) < 0) {
+        hev_sys_page_unmap (mem, size);
         return NULL;
     }
 #endif
 
+    self->mem = mem;
     self->size = size;
 
-    return self;
+    return (char *)mem + size;
 }
 
 void
 hev_task_stack_destroy (HevTaskStack *self)
 {
-    munmap (self->stack, self->size);
-    hev_free (self);
+    hev_sys_page_unmap (self->mem, self->size);
 }
 
 void
 hev_task_stack_release (HevTaskStack *self, void *sp)
 {
-    uintptr_t start = (uintptr_t)self->stack;
+    uintptr_t start = (uintptr_t)self->mem;
 
 #ifdef ENABLE_STACK_OVERFLOW_DETECTION
-    start += getpagesize ();
+    start += hev_sys_page_size ();
 #endif
     hev_task_stack_discard (start, sp);
 }
@@ -87,13 +64,7 @@ hev_task_stack_release (HevTaskStack *self, void *sp)
 void *
 hev_task_stack_get_base (HevTaskStack *self)
 {
-    return self->stack;
-}
-
-void *
-hev_task_stack_get_bottom (HevTaskStack *self)
-{
-    return self->stack + self->size;
+    return self->mem;
 }
 
 #endif /* CONFIG_STACK_BACKEND == STACK_MMAP */

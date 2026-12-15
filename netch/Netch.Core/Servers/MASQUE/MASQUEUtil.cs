@@ -17,22 +17,26 @@ public sealed class MASQUEUtil : SingboxUtilBase, IServerUtil
     public string GetShareLink(Server s)
     {
         var query = TlsQuery(s);
-        if (s.ProtoExtra.MasquePath.IsNotEmpty()) query["path"] = Utils.Utils.UrlEncode(s.ProtoExtra.MasquePath);
-        if (s.ProtoExtra.MasqueHeaders.IsNotEmpty()) query["headers"] = Utils.Utils.UrlEncode(s.ProtoExtra.MasqueHeaders);
-        var userInfo = s.Username.IsNotEmpty() || s.Password.IsNotEmpty()
-            ? $"{Utils.Utils.UrlEncode(s.Username ?? string.Empty)}:{Utils.Utils.UrlEncode(s.Password ?? string.Empty)}"
-            : string.Empty;
-        return ToShareUri(EConfigType.MASQUE, s, userInfo, query);
+        query.Add("path", s.ProtoExtra.MasquePath);
+        query.Add("headers", ProxyHeaders.ExpandLegacyLines(s.ProtoExtra.MasqueHeaders));
+        return query.BuildWithCredentials();
     }
 
     public IEnumerable<Server> ParseUri(string text)
     {
         var url = Utils.Utils.TryUri(text);
         if (url == null || url.IdnHost.IsNullOrEmpty()) return [];
+        var query = Utils.Utils.ParseQueryString(url.Query);
+        // WARP MASQUE uses the user-info slot for key material, not HTTP authentication.
+        if (query.AllKeys.Any(key => key?.Replace("-", "").Replace("_", "").ToLowerInvariant() is
+            "publickey" or "privatekey" or "secretkey" or "endpointpublickey" or "peer" or "address" or
+            "dns" or "remotedns" or "warp" or "pin" or "pinnedpeerpublickeysha256") ||
+            url.UserInfo.Length > 0 && !url.UserInfo.Contains(':'))
+            throw new SubscriptionParseException(SubscriptionIssueKind.UnsupportedOption, "masque", "Key-based MASQUE endpoints are not supported.");
         var server = new MASQUEServer()
         {
             Address = url.IdnHost,
-            Port = url.Port > 0 ? url.Port : 443,
+            Port = url.Port < 0 ? 443 : url.Port,
             Remarks = url.GetComponents(UriComponents.Fragment, UriFormat.Unescaped),
             StreamSecurity = Constants.StreamSecurity,
             Password = string.Empty
@@ -43,14 +47,18 @@ public sealed class MASQUEUtil : SingboxUtilBase, IServerUtil
             server.Username = user;
             server.Password = pass;
         }
-        var query = Utils.Utils.ParseQueryString(url.Query);
         ResolveTlsQuery(query, server);
-        var pathQuery = GetQueryDecoded(query, "path");
+        var pathQuery = GetQueryValue(query, "path");
         if (pathQuery.IsNotEmpty())
             server.ProtoExtra.MasquePath = pathQuery;
         else if (url.AbsolutePath.IsNotEmpty() && url.AbsolutePath != "/")
             server.ProtoExtra.MasquePath = Utils.Utils.UrlDecode(url.AbsolutePath);
-        server.ProtoExtra.MasqueHeaders = GetQueryDecoded(query, "headers");
+        var headers = GetQueryValue(query, "headers");
+        // Some links use Name=value. Preserve '=' and ':' in the value.
+        var separator = headers.IndexOfAny([':', '=']);
+        server.ProtoExtra.MasqueHeaders = ProxyHeaders.PreserveLines(separator > 0 && headers[separator] == '='
+            ? headers[..separator] + ": " + headers[(separator + 1)..]
+            : headers);
         return [server];
     }
 

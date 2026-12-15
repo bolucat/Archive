@@ -53,6 +53,7 @@ pub(crate) fn build_specta_builder() -> (String, tauri_specta::Builder<tauri::Wr
     let command_set = CommandSet::<tauri::Wry>::new(
         schema_commands![
             commands::meta::rpc_describe,
+            commands::meta::get_usage_notice_required,
             commands::system::status::get_http_server_status,
             commands::remote::settings::get_local_socket_status,
             commands::remote::settings::list_local_networks,
@@ -87,6 +88,7 @@ pub(crate) fn build_specta_builder() -> (String, tauri_specta::Builder<tauri::Wr
             commands::system::core::clash_api_get_version,
             commands::proxy::rules::clash_api_get_rules,
             commands::proxy::rules::clash_api_get_providers_rules,
+            commands::proxy::rules::clash_api_get_rule_provider_content,
             commands::proxy::delay::clash_api_get_group_delay,
             commands::proxy::providers::clash_api_get_providers_proxies,
             commands::proxy::dns::clash_api_query_dns,
@@ -100,6 +102,7 @@ pub(crate) fn build_specta_builder() -> (String, tauri_specta::Builder<tauri::Wr
             ipc::system::app_dirs::check_storage_relocation,
             ipc::settings::backup::list_config_backups,
             commands::settings::app::get_app_settings,
+            commands::settings::first_run::get_first_run_status,
             commands::settings::app::get_app_config,
             commands::settings::clash::get_clash_settings,
             commands::settings::clash::get_clash_config,
@@ -171,6 +174,7 @@ pub(crate) fn build_specta_builder() -> (String, tauri_specta::Builder<tauri::Wr
             commands::system::status::retry_configuration_runtime,
             commands::system::status::retry_configuration_effect,
             ipc::settings::app::set_release_channel,
+            ipc::settings::first_run::accept_usage_notice,
             ipc::system::update::check_app_update,
             ipc::system::update::download_app_update,
             ipc::system::update::cancel_app_update_download,

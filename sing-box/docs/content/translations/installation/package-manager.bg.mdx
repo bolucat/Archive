@@ -4,54 +4,40 @@ title: Мениджър на пакети
 
 ## Инсталиране от хранилище [#repository-installation]
 
-За да получавате актуализации чрез мениджъра на пакети, използвайте официалното хранилище за APT или DNF.
-С командите по-долу ще инсталирате стабилната версия. За да получавате актуализации от друг клон, заменете `sing-box` в последната команда за инсталиране с името на съответния пакет.
-
-| Пакет | Издания |
-|---------|----------|
-| `sing-box` | Стабилни издания от клона `stable` |
-| `sing-box-testing` | Издания от клона за разработка `testing`, включително алфа и бета версии и кандидати за издаване |
-| `sing-box-beta` | Предварителни издания от клона `stable` |
-| `sing-box-oldstable` | Издания от предишния стабилен клон (`oldstable`), ако са налични |
-
-<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tabs items={["Debian / APT", "Redhat / DNF 5", "Redhat / DNF 4"]}>
 <Tab value="Debian / APT">
 
-Ако на системата ви липсва `systemd-sysusers`, инсталирайте `systemd-standalone-sysusers`, преди да инсталирате sing-box 1.14.
-
 ```bash
-sudo apt-get update &&
-sudo apt-get install ca-certificates curl &&
-sudo install -d -m 0755 /etc/apt/keyrings &&
-sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
-sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
-sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+sudo mkdir -p /etc/apt/keyrings &&
+   sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+   sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+   echo '
 Types: deb
 URIs: https://deb.sagernet.org/
 Suites: *
 Components: *
+Enabled: yes
 Signed-By: /etc/apt/keyrings/sagernet.asc
-EOF_APT
-sudo apt-get update &&
-sudo apt-get install sing-box
+' | sudo tee /etc/apt/sources.list.d/sagernet.sources &&
+   sudo apt-get update &&
+   sudo apt-get install sing-box # or sing-box-testing
 ```
 
 </Tab>
-<Tab value="Red Hat / DNF 5">
+<Tab value="Redhat / DNF 5">
 
 ```bash
-sudo dnf install dnf5-plugins &&
 sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
-sudo dnf install sing-box
+sudo dnf install sing-box # or sing-box-testing
 ```
 
 </Tab>
-<Tab value="Red Hat / DNF 4">
+<Tab value="Redhat / DNF 4">
 
 ```bash
-sudo dnf install dnf-plugins-core &&
+sudo dnf -y install dnf-plugins-core &&
 sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
-sudo dnf install sing-box
+sudo dnf install sing-box # or sing-box-testing
 ```
 
 </Tab>
@@ -59,38 +45,34 @@ sudo dnf install sing-box
 
 <Callout type="info">
 
-Инсталирайте само един от тези пакети. За да преминете от `sing-box-beta` към клона за разработка, направете резервно копие на директорията `/etc/sing-box/` и изпълнете командата за вашата система.
+Ако вече имате инсталиран `sing-box-beta`, преминете към `sing-box-testing`, без да загубите `/etc/sing-box/config.json`:
 
-- APT — `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
-- DNF — `sudo dnf swap sing-box-beta sing-box-testing`
+- Debian / APT: `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing` (не използвайте `purge`; запазете съществуващия конфигурационен файл при запитване)
+- Redhat / DNF: `sudo dnf swap sing-box-beta sing-box-testing`
 
-Ако използвате APT, не изпълнявайте `purge`. При запитване запазете съществуващия конфигурационен файл.
-След преминаването проверете `/etc/sing-box/config.json`. Ако услугата е работила, рестартирайте я с `sudo systemctl restart sing-box`.
+Ако услугата `sing-box` вече е работила, изпълнете `sudo systemctl restart sing-box` след преминаването.
 
 </Callout>
 
 ## Ръчно инсталиране [#manual-installation]
 
-[Скриптът за инсталиране][installer] изтегля пакет от [GitHub Releases][releases] и го инсталира, без да добавя хранилище.
-Поддържа дистрибуции, базирани на Debian или използващи пакети RPM, както и Arch Linux, Alpine Linux и OpenWrt (`opkg` или `apk`).
-Ако командата `sudo` не е налична, изпълнете скрипта като root.
-
-Изпълнете следната команда, за да инсталирате най-новата стабилна версия.
+Скриптът изтегля и инсталира най-новия пакет от изданията в GitHub
+за Linux дистрибуции, базирани на deb или rpm, ArchLinux и OpenWrt.
 
 ```shell
 curl -fsSL https://sing-box.app/install.sh | sh
 ```
 
-С опцията `--beta` скриптът избира първото издание в списъка в GitHub. То може да е стабилно или предварително издание от който и да е клон.
+или най-новата бета версия:
 
 ```shell
 curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
 ```
 
-За да инсталирате конкретна версия, посочете номера ѝ без началната буква `v`. Заменете `1.14.9` с номера на желаната версия.
+или конкретна версия:
 
 ```shell
-curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version <version>
 ```
 
 ## Управлявано инсталиране [#managed-installation]
@@ -98,133 +80,100 @@ curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
 <Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
 <Tab value="Linux">
 
-| Мениджър на пакети | Платформа | Команда | Версия |
-|-----------------|----------|---------|---------|
-| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
-| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
-| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
-| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
-| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+| Тип      | Платформа     | Команда                      | Връзка                                                                                                        |
+|----------|---------------|------------------------------|---------------------------------------------------------------------------------------------------------------|
+| pacman   | Arch Linux    | `pacman -S sing-box`         | [![Arch Linux package](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch]                  |
+| nixpkgs  | NixOS         | `nix-env -iA nixos.sing-box` | [![nixpkgs unstable package](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | macOS / Linux | `brew install sing-box`      | [![Homebrew package](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew]                |
+| APK      | Alpine        | `apk add sing-box`           | [![Alpine Linux Edge package](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine]  |
+| DEB      | AOSC          | `oma install sing-box`       | [![AOSC package](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc]                        |
 
 </Tab>
 <Tab value="macOS">
 
-| Мениджър на пакети | Команда | Версия |
-|-----------------|---------|---------|
-| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| Тип      | Платформа | Команда                 | Връзка                                                                                         |
+|----------|-----------|-------------------------|------------------------------------------------------------------------------------------------|
+| Homebrew | macOS     | `brew install sing-box` | [![Homebrew package](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
 
 </Tab>
 <Tab value="Windows">
 
-| Мениджър на пакети | Команда | Версия |
-|-----------------|---------|---------|
-| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
-| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
-| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+| Тип        | Платформа | Команда                                         | Връзка                                                                                              |
+|------------|-----------|-------------------------------------------------|-----------------------------------------------------------------------------------------------------|
+| Scoop      | Windows   | `scoop install sing-box`                        | [![Scoop package](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop]           |
+| Chocolatey | Windows   | `choco install sing-box`                        | [![Chocolatey package](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+| winget     | Windows   | `winget install --id SagerNet.sing-box --exact` | [![winget package](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget]                  |
 
 </Tab>
 <Tab value="Android">
 
-| Мениджър на пакети | Команда | Версия |
-|-----------------|---------|---------|
-| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+| Тип    | Платформа | Команда                | Връзка                                                                                       |
+|--------|-----------|------------------------|----------------------------------------------------------------------------------------------|
+| Termux | Android   | `pkg install sing-box` | [![Termux package](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
 
 </Tab>
 <Tab value="FreeBSD">
 
-| Мениджър на пакети | Команда | Версия |
-|-----------------|---------|---------|
-| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+| Тип        | Платформа | Команда                | Връзка                                                                                     |
+|------------|-----------|------------------------|--------------------------------------------------------------------------------------------|
+| FreshPorts | FreeBSD   | `pkg install sing-box` | [![FreeBSD port](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
 
 </Tab>
 </Tabs>
 
 ## Проблемни източници [#problematic-sources]
 
-Изпълнете `sing-box version`, за да проверите инсталираната версия, версията на инструментите на Go и етикетите за компилация.
-Съобщавайте за проблеми с пакетирането на отговорниците за съответния пакет.
+| Тип        | Платформа | Връзка                                                                                    | Проблеми                                            |
+|------------|-----------|-------------------------------------------------------------------------------------------|-----------------------------------------------------|
+| APK | Alpine | [aports](https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/community/sing-box) | Проблемна промяна на списъка с етикети за компилация |
+| Termux     | Android   | [termux-packages][termux]                                                                 | Проблемна промяна на списъка с етикети за компилация |
+| FreshPorts | FreeBSD   | [FreeBSD ports][ports]                                                                    | Проблемна промяна на списъка с етикети за компилация |
 
-| Източник | Разлики спрямо официалните издания |
-|--------|------------------------------------|
-| [Alpine Linux][alpine] | Липсва поддръжка за изходящи връзки през NaiveProxy, CCM и OCM. |
-| [Termux][termux] | Липсват някои функции, например поддръжката за ACME и Tailscale. |
-| [Портове на FreeBSD][ports] | По подразбиране са включени само `with_quic` и `with_utls`. |
-| [Chocolatey][choco] | Пакетът може да изостава от най-новата стабилна версия. |
+Ако използвате някой от тези източници, докладвайте им следните проблеми:
 
-Отговорниците за пакетите трябва да използват най-новото стабилно издание на sing-box, поддържана версия на Go, подходящия файл `release/DEFAULT_BUILD_TAGS*` и файла `release/LDFLAGS`.
-Промяната на етикетите за компилация може да изключи някои функции или да понижи производителността. Вижте [Компилиране от изходен код](/installation/build-from-source/).
+1. Не променяйте етикетите за компилация на изданията без пълно разбиране на съответните функции: активирането на етикети извън стандартните
+   може да доведе до по-ниска производителност, а липсата на стандартни етикети може да обърка потребителите.
+2. sing-box поддържа компилиране с някои по-стари версии на Go, но това не се препоръчва (особено за версии, които вече не се
+   поддържат от Go).
 
 ## Управление на услугата [#service-management]
 
-Официалните пакети за Linux съдържат примерна конфигурация във файла `/etc/sing-box/config.json`.
-Преди да стартирате услугата, заменете примерната конфигурация със своя.
+За Linux системи със [systemd][systemd] инсталацията обикновено вече включва услуга sing-box;
+можете да управлявате услугата със следните команди:
 
-<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
-<Tab value="systemd">
+| Операция       | Команда                                       |
+|----------------|-----------------------------------------------|
+| Активиране     | `sudo systemctl enable sing-box`              |
+| Деактивиране   | `sudo systemctl disable sing-box`             |
+| Стартиране     | `sudo systemctl start sing-box`               |
+| Спиране        | `sudo systemctl stop sing-box`                |
+| Прекратяване   | `sudo systemctl kill sing-box`                |
+| Рестартиране   | `sudo systemctl restart sing-box`             |
+| Журнали        | `sudo journalctl -u sing-box --output cat -e` |
+| Нови журнали   | `sudo journalctl -u sing-box --output cat -f` |
 
-Стандартната услуга на [systemd][systemd] зарежда всички файлове с разширение `.json` в директорията `/etc/sing-box/`.
-За да стартирате отделни екземпляри, използвайте шаблона за услугата. Например `sing-box@home` зарежда само `/etc/sing-box/home.json`.
-
-| Операция | Команда |
-|-----------|---------|
-| Проверка на конфигурацията | `sudo sing-box check -C /etc/sing-box` |
-| Включване на автоматичното стартиране | `sudo systemctl enable sing-box` |
-| Изключване на автоматичното стартиране | `sudo systemctl disable sing-box` |
-| Стартиране | `sudo systemctl start sing-box` |
-| Спиране | `sudo systemctl stop sing-box` |
-| Презареждане на конфигурацията | `sudo systemctl reload sing-box` |
-| Рестартиране | `sudo systemctl restart sing-box` |
-| Проверка на състоянието | `sudo systemctl status sing-box` |
-| Преглед на журнала | `sudo journalctl -u sing-box --output cat -e` |
-| Следене на журнала | `sudo journalctl -u sing-box --output cat -f` |
-
-</Tab>
-<Tab value="OpenRC">
-
-В Alpine Linux [OpenRC][openrc] по подразбиране зарежда конфигурацията от `/etc/sing-box/`.
-За да използвате друг файл или директория, задайте пътя в променливата `SINGBOX_CONFIG` във файла `/etc/conf.d/sing-box`.
-
-| Операция | Команда |
-|-----------|---------|
-| Проверка на конфигурацията | `rc-service sing-box checkconfig` |
-| Включване на автоматичното стартиране | `rc-update add sing-box default` |
-| Изключване на автоматичното стартиране | `rc-update del sing-box default` |
-| Стартиране | `rc-service sing-box start` |
-| Спиране | `rc-service sing-box stop` |
-| Презареждане на конфигурацията | `rc-service sing-box reload` |
-| Рестартиране | `rc-service sing-box restart` |
-
-</Tab>
-<Tab value="OpenWrt">
-
-В [OpenWrt][openwrt-procd] настройките на услугата се задават във файла `/etc/config/sing-box`.
-Опцията `enabled` трябва да има стойност `1`. Стойността по подразбиране на `conffile` е `/etc/sing-box/config.json`.
-
-| Операция | Команда |
-|-----------|---------|
-| Включване на автоматичното стартиране | `/etc/init.d/sing-box enable` |
-| Изключване на автоматичното стартиране | `/etc/init.d/sing-box disable` |
-| Стартиране | `/etc/init.d/sing-box start` |
-| Спиране | `/etc/init.d/sing-box stop` |
-| Рестартиране | `/etc/init.d/sing-box restart` |
-| Преглед на журнала | `logread -e sing-box` |
-| Следене на журнала | `logread -f -e sing-box` |
-
-</Tab>
-</Tabs>
-
-[installer]: https://sing-box.app/install.sh
-[releases]: https://github.com/SagerNet/sing-box/releases
 [alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+
 [arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+
 [nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+
 [brew]: https://formulae.brew.sh/formula/sing-box
-[choco]: https://community.chocolatey.org/packages/sing-box
+
+[openwrt]: https://github.com/openwrt/packages/tree/master/net/sing-box
+
+[immortalwrt]: https://github.com/immortalwrt/packages/tree/master/net/sing-box
+
+[choco]: https://chocolatey.org/packages/sing-box
+
 [scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+
 [winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+
 [termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
-[ports]: https://www.freshports.org/net/sing-box/
+
+[ports]: https://www.freshports.org/net/sing-box
+
 [aosc]: https://packages.aosc.io/packages/sing-box
+
 [systemd]: https://systemd.io/
-[openrc]: https://github.com/OpenRC/openrc
-[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

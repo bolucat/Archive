@@ -629,7 +629,8 @@ public class Scenes
 
         var cacheField = typeof(DnsUtils).GetField("Cache", BindingFlags.Static | BindingFlags.NonPublic)!;
         var cacheDict = cacheField.GetValue(null)!;
-        var containsKey = (bool)cacheDict.GetType().GetMethod("ContainsKey")!.Invoke(cacheDict, ["race.test.invalid"])!;
+        var cacheKey = ("race.test.invalid", DnsEndpoint.NormalizeOutbound($"127.0.0.1:{dnsPort}"));
+        var containsKey = (bool)cacheDict.GetType().GetMethod("ContainsKey")!.Invoke(cacheDict, [cacheKey])!;
         Assert.IsFalse(containsKey, "Stale in-flight DNS lookup must not write back after ClearCache().");
     }
 
@@ -806,6 +807,47 @@ public class Scenes
 
         var emptyScene = new Scene();
         Assert.IsFalse(SceneService.HasValidModes(emptyScene));
+    }
+
+    [TestMethod]
+    public void SceneModeResolutionKeepsOrderAndCountsDistinctRequestedIds()
+    {
+        var steam = new Redirector { FullName = ModeService.Instance.GetFullPath(@"Game\Steam.json") };
+        var pac = new WebProxyMode { FullName = ModeService.Instance.GetFullPath(@"Web\PAC.json") };
+        Netch.Global.Modes.AddRange([steam, pac]);
+        var scene = new Scene
+        {
+            ModeIds = [@" web\pac.json ", @"Missing.json", @"Web\PAC.json", @"Game\Steam.json", "missing.JSON", " "]
+        };
+
+        var modes = SceneService.FindModes(scene, out var requestedCount);
+        Assert.AreEqual(3, requestedCount);
+        CollectionAssert.AreEqual(new Mode[] { pac, steam }, modes.ToArray());
+        CollectionAssert.AreEqual(new[] { "Missing.json" }, SceneService.FindMissingModeIds(scene).ToArray());
+
+        scene.ModeIds = [" "];
+        scene.ModeId = @" Game\Steam.json ";
+        Assert.AreSame(steam, SceneService.FindModes(scene, out requestedCount).Single());
+        Assert.AreEqual(1, requestedCount);
+    }
+
+    [TestMethod]
+    public void ModeReferencesCountEachSceneOnceAndFollowEdits()
+    {
+        var legacy = new Scene { ModeId = " a.json ", ModeIds = [" "] };
+        var multi = new Scene { ModeIds = ["A.json", "a.json", " B.json "], HotRuleModeId = "B.json" };
+        Netch.Global.Settings = new Setting { Scenes = [legacy, multi, new Scene()] };
+
+        var counts = SceneService.CountModeReferences();
+        Assert.AreEqual(2, counts["A.JSON"]);
+        Assert.AreEqual(1, counts["b.json"]);
+        Assert.AreEqual(2, counts.Count);
+
+        multi.SetModeIds(["C.json"]);
+        counts = SceneService.CountModeReferences();
+        Assert.AreEqual(1, counts["A.json"]);
+        Assert.IsFalse(counts.ContainsKey("B.json"));
+        Assert.AreEqual(1, counts["C.json"]);
     }
 
     [TestMethod]

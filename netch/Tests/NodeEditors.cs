@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Netch.Enums;
 using Netch.Interfaces;
@@ -34,6 +35,26 @@ public class NodeEditors
     public void RestoreSettings()
     {
         Netch.Global.Settings = _savedSettings;
+    }
+
+    [TestMethod]
+    [DoNotParallelize]
+    public async Task EditingAReplacedNodeDoesNotOverwriteItsReplacement()
+    {
+        var original = new SocksServer("192.0.2.1", 1080);
+        var edited = (Server)original.Clone();
+        var refreshed = (Server)original.Clone();
+        var nodes = Netch.Global.Settings.Server;
+        nodes.Add(original);
+        Task save;
+        await using (await Configuration.BeginChangeAsync())
+        {
+            save = ServerEditorHelper.SaveNodeAsync(edited, original);
+            nodes[0] = refreshed;
+        }
+
+        await Assert.ThrowsExactlyAsync<MessageException>(() => save);
+        Assert.AreSame(refreshed, nodes.Single());
     }
 
     [TestMethod]
@@ -248,13 +269,13 @@ public class NodeEditors
         var config = V2rayConfigUtils.GenerateClientConfig(saved, "127.0.0.1", 19081);
         WriteConfig("VLESS-Xray", JsonSerializer.Serialize(config, Netch.Global.NewCustomJsonSerializerOptions()));
 
-        saved.EchConfigList = "ech-fixture";
+        saved.EchConfigList = "AQIDBA==";
         saved.EchForceQuery = "full";
         saved = Save(saved);
-        Assert.AreEqual("ech-fixture", saved.EchConfigList);
+        Assert.AreEqual("AQIDBA==", saved.EchConfigList);
         Assert.AreEqual("full", saved.EchForceQuery);
         var tls = V2rayConfigUtils.GenerateClientConfig(saved, "127.0.0.1", 19081).outbounds[0].streamSettings.tlsSettings;
-        Assert.AreEqual("ech-fixture", tls.echConfigList);
+        Assert.AreEqual("AQIDBA==", tls.echConfigList);
         Assert.AreEqual("full", tls.echForceQuery);
 
         var socks = CreateDefault(EConfigType.SOCKS);
@@ -385,6 +406,8 @@ public class NodeEditors
         mieru.Port = 2010;
         mieru.Username = "m-u";
         mieru.Password = "m-p";
+        mieru.ProtoExtra.MieruProfile = " Office ";
+        mieru.ProtoExtra.MieruMtu = 1400;
         mieru.ProtoExtra.MieruTransport = "udp";
         mieru.ProtoExtra.MieruPortRange = "2010:2020";
         mieru.ProtoExtra.MieruMultiplexing = "multiplexing_high";
@@ -397,6 +420,10 @@ public class NodeEditors
             Assert.AreEqual("UDP", proxy.GetProperty("transport").GetString());
             Assert.AreEqual("MULTIPLEXING_HIGH", proxy.GetProperty("multiplexing").GetString());
             Assert.AreEqual("HANDSHAKE_NO_WAIT", proxy.GetProperty("handshake-mode").GetString());
+            Assert.IsFalse(proxy.TryGetProperty("mtu", out _));
+            var restored = ShareLink.ParseText(ShareLink.GetShareLink(mieru)).Single();
+            Assert.AreEqual("Office", restored.ProtoExtra.MieruProfile);
+            Assert.AreEqual(1400, restored.ProtoExtra.MieruMtu);
         }
 
         var sq = CreateDefault(EConfigType.ShadowQUIC);
@@ -461,6 +488,10 @@ public class NodeEditors
         vmess.Network = "kcp";
         vmess.HeaderType = "dns";
         vmess.RequestHost = "dns.example";
+        Assert.IsNotNull(Validate(vmess), "Mihomo falls back to no header for DNS camouflage.");
+        var xray = new CustomCore { Protocol = EConfigType.VMess, Mode = CustomCoreMode.XrayConfig };
+        Netch.Global.Settings.CustomCores.Add(xray);
+        vmess.ProtoExtra.CustomCoreId = xray.Id;
         Assert.AreEqual("dns.example", Save(vmess).RequestHost);
 
         var trojan = new TrojanServer
@@ -486,7 +517,7 @@ public class NodeEditors
         hy2.ProtoExtra.GeckoMaxPacketSize = "512";
         hy2.ProtoExtra.Ports = "443,8443-8445";
         hy2.ProtoExtra.HopInterval = "10";
-        hy2.CertSha = "legacy-sha";
+        hy2.CertSha = new string('b', 64);
         var savedHy2 = Save(hy2);
         Assert.AreEqual("10", savedHy2.ProtoExtra.HopInterval);
 
@@ -592,13 +623,79 @@ public class NodeEditors
             Password = Uuid,
             Network = "tcp",
             StreamSecurity = "tls",
-            CertSha = "abc",
+            CertSha = new string('a', 64),
             EchConfigList = "ech1",
             MuxEnabled = false
         };
         var savedLegacy = Save(vlessLegacy);
-        Assert.AreEqual("abc", savedLegacy.CertSha);
+        Assert.AreEqual(new string('a', 64), savedLegacy.CertSha);
         Assert.AreEqual("ech1", savedLegacy.EchConfigList);
+    }
+
+    [TestMethod]
+    public void TransportEditorKeepsImportedSettingsOnlyOnTheirOwnTransport()
+    {
+        var node = ShareLink.ParseText($$"""
+            proxies:
+              - {type: vless, name: http, server: dial.example, port: 443, uuid: {{Uuid}}, network: http,
+                 http-opts: {method: POST, path: [/one, /two], headers: {Cookie: 'a=b; c=d'} } }
+            """).Single();
+        node.HeaderType = "HTTP";
+        node = Save(node);
+        Assert.AreEqual("http", node.HeaderType);
+        Assert.AreEqual("POST", node.ProtoExtra.TcpHttpMethod);
+        Assert.AreEqual("/two", node.ProtoExtra.TcpHttpExtraPaths);
+        Assert.AreEqual("Cookie: a=b; c=d", node.ProtoExtra.TcpHttpHeaders);
+        Assert.IsNotNull(MihomoConfig.BuildProxy(node, node.Address));
+        node.ProtoExtra.TcpHttpMethod = "bad method";
+        Assert.IsNotNull(Validate(node));
+        node.HeaderType = "gun";
+        node.Network = "grpc";
+        node.ProtoExtra.GrpcUserAgent = "Client/1.0";
+        node = Save(node);
+        Assert.IsNull(node.ProtoExtra.TcpHttpMethod);
+        Assert.IsNull(node.ProtoExtra.TcpHttpHeaders);
+        Assert.IsNull(node.ProtoExtra.TcpHttpExtraPaths);
+        Assert.AreEqual("Client/1.0", node.ProtoExtra.GrpcUserAgent);
+        node.HeaderType = "multi";
+        Assert.IsNotNull(Validate(node));
+        node.HeaderType = "auto";
+        node.Network = "xhttp";
+        node.Extra = """{"xPaddingBytes":"100-200"}""";
+        node.ProtoExtra.PreferMihomoXhttp = true;
+        node = Save(node);
+        Assert.IsNull(node.ProtoExtra.GrpcUserAgent);
+        Assert.AreEqual(CoreSelector.CoreKind.Mihomo, CoreSelector.SelectCore(node));
+        node.Network = "ws";
+        node.HeaderType = "";
+        node = Save(node);
+        Assert.IsFalse(node.ProtoExtra.PreferMihomoXhttp);
+        Assert.AreEqual("", node.Extra);
+    }
+
+    [TestMethod]
+    public void PluginEditorKeepsHeadersAndRejectsInvalidModesBeforeClearingThem()
+    {
+        var node = ShareLink.ParseText("""
+            proxies:
+              - {name: ss, type: ss, server: ss.example, port: 443, cipher: aes-128-gcm,
+                 password: demo, plugin: v2ray-plugin, plugin-opts: {headers: {X-Test: demo}} }
+            """).Single();
+        node = Save(node);
+        Assert.AreEqual("X-Test: demo", node.ProtoExtra.SsPluginHeaders);
+        node.ProtoExtra.SsPluginOptions = "mode=bad";
+        ServerEditorHelper.PrepareForSave(node);
+        Assert.IsNotNull(Validate(node));
+        Assert.AreEqual("X-Test: demo", node.ProtoExtra.SsPluginHeaders);
+        node.ProtoExtra.SsPluginOptions = "mode=websocket;mode=quic";
+        Assert.IsNotNull(Validate(node));
+        node.ProtoExtra.SsPluginOptions = "mode=quic";
+        ServerEditorHelper.PrepareForSave(node);
+        Assert.IsNull(node.ProtoExtra.SsPluginHeaders);
+        node.ProtoExtra.SsPluginHeaders = "X-Test: demo";
+        node.ProtoExtra.SsPlugin = "obfs-local";
+        ServerEditorHelper.PrepareForSave(node);
+        Assert.IsNull(node.ProtoExtra.SsPluginHeaders);
     }
 
     private static Server CreateDefault(EConfigType type) =>
@@ -748,16 +845,14 @@ public class NodeEditors
         object config;
         if (core == "mihomo")
         {
-            var builder = typeof(MihomoController).Assembly.GetType("Netch.Servers.MihomoConfig");
-            config = builder.GetMethod("Build", BindingFlags.Static | BindingFlags.NonPublic)
-                .Invoke(null, [profile, "127.0.0.1", "127.0.0.1", (ushort)19081]);
+            config = MihomoConfig.Build(profile, "127.0.0.1", "127.0.0.1", 19081);
         }
         else
         {
             var controller = (SingboxController)RuntimeHelpers.GetUninitializedObject(typeof(SingboxController));
             controller.LocalAddress = "127.0.0.1";
             controller.Socks5LocalPort = 19081;
-            config = typeof(SingboxController).GetMethod("BuildConfig", PrivateInstance).Invoke(controller, [profile]);
+            config = typeof(SingboxController).GetMethod("BuildConfig", PrivateInstance).Invoke(controller, [profile, null]);
         }
         return JsonSerializer.Serialize(config, Netch.Global.NewCustomJsonSerializerOptions());
     }

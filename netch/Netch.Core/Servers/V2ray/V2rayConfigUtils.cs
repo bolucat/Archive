@@ -1,4 +1,6 @@
-﻿using System.Net;
+using System.Net;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Netch.Enums;
 using Netch.Manager;
 using Netch.Models;
@@ -10,28 +12,17 @@ namespace Netch.Servers;
 
 public static class V2rayConfigUtils
 {
-    public static V2rayConfig GenerateClientConfig(Server server, string listen, ushort port)
+    public static V2rayConfig GenerateClientConfig(Server server, string listen, ushort port, string? serverAddress = null)
     {
         var v2rayConfig = new V2rayConfig();
         v2rayConfig.log = new Log4Ray
         {
             loglevel = Constants.LogLevels[2]
         };
-        v2rayConfig.dns = new Dns4Ray()
-        {
-            servers = [
-                new DnsServer4Ray
-                {
-                    address = Global.Settings.OutboundDNS,
-                    domains = [$"domain:{server.Address}"],
-                    skipFallback = true
-                }
-            ]
-
-        };
+        v2rayConfig.dns = new Dns4Ray { servers = ["localhost"] };
         v2rayConfig.inbounds = [GenerateInbound(listen, port)];
 
-        v2rayConfig.outbounds = [GenerateOutbound(server)];
+        v2rayConfig.outbounds = [GenerateOutbound(server, serverAddress: serverAddress)];
 
 
         return v2rayConfig;
@@ -51,26 +42,6 @@ public static class V2rayConfigUtils
         ushort listenPort,
         string secret)
     {
-        var domains = entries
-            .Select(e => e.Server.Address)
-            .Where(address => !string.IsNullOrWhiteSpace(address))
-            .Select(address => $"domain:{address}")
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-
-        var hasOutboundDns = !string.IsNullOrWhiteSpace(Global.Settings.OutboundDNS);
-        var dnsServers = new List<object>();
-        if (hasOutboundDns)
-        {
-            dnsServers.Add(new DnsServer4Ray
-            {
-                address = Global.Settings.OutboundDNS,
-                domains = domains.Count > 0 ? domains : null,
-                skipFallback = false
-            });
-        }
-        dnsServers.Add("localhost");
-
         var v2rayConfig = new V2rayConfig
         {
             log = new Log4Ray
@@ -79,7 +50,7 @@ public static class V2rayConfigUtils
             },
             dns = new Dns4Ray
             {
-                servers = dnsServers
+                servers = ["localhost"]
             },
             inbounds =
             [
@@ -117,9 +88,13 @@ public static class V2rayConfigUtils
         return v2rayConfig;
     }
 
-    internal static Outbounds4Ray GenerateOutbound(Server server, string tag = "proxy", string? serverAddress = null)
+    internal static Outbounds4Ray GenerateOutbound(Server server, string tag = "proxy", string? serverAddress = null,
+        XhttpOptions? xhttp = null)
     {
+        xhttp = TransportCompatibility.EnsureSupported(server, CoreSelector.CoreKind.Xray, xhttp);
         var dialAddress = string.IsNullOrWhiteSpace(serverAddress) ? server.Address : serverAddress;
+        if (dialAddress != server.Address && TransportCompatibility.RequiresXrayEncryption(server, dialAddress))
+            throw new MessageException(i18N.Translate("Xray requires encryption for this server."));
         var outbound = new Outbounds4Ray
         {
             tag = tag,
@@ -149,6 +124,9 @@ public static class V2rayConfigUtils
                             }]: null
                         }
                     ];
+                    if (server is HttpServer && server.ProtoExtra.HttpHeaders.IsNotEmpty())
+                        outbound.settings.headers = ProxyHeaders.Parse(server.ProtoExtra.HttpHeaders)
+                            .ToDictionary(pair => pair.Key, pair => pair.Value.Single());
                     //没有mux选项，强制关闭
                     GenOutboundMux(outbound);
                     break;
@@ -184,7 +162,8 @@ public static class V2rayConfigUtils
                 {
                     outbound.protocol = "vmess";
                     var vmessSecurity = vmess.ProtoExtra.VmessSecurity;
-                    if (vmessSecurity == "auto" && vmess.StreamSecurity != "none" && !Global.Settings.V2RayConfig.CoreBasicItem.DefAllowInsecure)
+                    if (vmessSecurity == "auto" && vmess.StreamSecurity is Constants.StreamSecurity or Constants.StreamSecurityReality &&
+                        !Global.Settings.V2RayConfig.CoreBasicItem.DefAllowInsecure)
                     {
                         vmessSecurity = "zero";
                     }
@@ -216,7 +195,7 @@ public static class V2rayConfigUtils
                         address = dialAddress,
                         port = server.Port,
                         password = ss.Password,
-                        method = Constants.SsSecuritiesInXray.Contains( ss.ProtoExtra.SsMethod)?ss.ProtoExtra.SsMethod:"none",
+                        method = ShadowsocksUtil.NormalizeCipherName(ss.ProtoExtra.SsMethod),
                         ota = false,
                         level = 1
                     }
@@ -253,7 +232,8 @@ public static class V2rayConfigUtils
                 {
                     address = $"[{address}]";
                 }
-                outbound.settings.address = Utils.Utils.String2List(wg.ProtoExtra.WgInterfaceAddress);
+                outbound.settings.address = Utils.Utils.String2List(wg.ProtoExtra.WgInterfaceAddress)
+                    ?.Select(WireGuardConfig.InterfacePrefix).ToList();
                 outbound.settings.secretKey = wg.Password;
                 outbound.settings.reserved = Utils.Utils.String2List(wg.ProtoExtra.WgReserved)?.Select(int.Parse).ToList();
                 outbound.settings.mtu = wg.ProtoExtra.WgMtu > 0 ? wg.ProtoExtra.WgMtu : Constants.TunMtus.First();
@@ -261,6 +241,9 @@ public static class V2rayConfigUtils
                     new WireguardPeer4Ray
                     {
                         publicKey = wg.ProtoExtra.WgPublicKey.IsNullOrEmpty() ? wg.PublicKey : wg.ProtoExtra.WgPublicKey,
+                        preSharedKey = wg.ProtoExtra.WgPresharedKey,
+                        allowedIPs = WireGuardConfig.AllowedIPs(wg.ProtoExtra.WgAllowedIPs),
+                        keepAlive = wg.ProtoExtra.WgPersistentKeepalive,
                         endpoint = address + ":" + server.Port.ToString()
                     }
                 ];
@@ -280,13 +263,22 @@ public static class V2rayConfigUtils
                 throw new MessageException(i18N.TranslateFormat("Xray does not support node type {0}.", server.ConfigType));
         }
 
-        outbound.streamSettings = GenBoundStreamSettings(server, outbound, !string.IsNullOrWhiteSpace(serverAddress));
+        outbound.streamSettings = GenBoundStreamSettings(server, outbound, !string.IsNullOrWhiteSpace(serverAddress), xhttp?.Extra);
+        if (server.ProtoExtra.TcpFastOpen == true || server.ProtoExtra.MultiPathTcp == true)
+        {
+            outbound.streamSettings.sockopt ??= new Sockopt4Ray();
+            outbound.streamSettings.sockopt.tcpFastOpen = server.ProtoExtra.TcpFastOpen;
+            outbound.streamSettings.sockopt.tcpMptcp = server.ProtoExtra.MultiPathTcp;
+        }
 
         return outbound;
     }
 
-    private static StreamSettings4Ray GenBoundStreamSettings(Server server, Outbounds4Ray outbound, bool preserveDomainFromAddress = false)
+    private static StreamSettings4Ray GenBoundStreamSettings(Server server, Outbounds4Ray outbound,
+        bool preserveDomainFromAddress, JsonElement? xhttpExtra)
     {
+        if (server.EchEnabled && string.IsNullOrWhiteSpace(server.EchConfigList))
+            throw new MessageException(i18N.Translate("Xray cannot preserve this custom ECH configuration."));
         var streamSettings = new StreamSettings4Ray();
         try
         {
@@ -303,6 +295,8 @@ public static class V2rayConfigUtils
             var host = server.RequestHost.TrimEx();
             var path = server.Path.TrimEx();
             var sni = server.Sni.TrimEx();
+            if (sni.IsNullOrEmpty() && SubscriptionTransport.IsTcpHttp(server))
+                sni = server.Address;
             var fallbackDomain = preserveDomainFromAddress &&
                                  !string.IsNullOrWhiteSpace(server.Address) &&
                                  !IPAddress.TryParse(server.Address.Trim(), out _)
@@ -333,7 +327,7 @@ public static class V2rayConfigUtils
                         ? (sni.IsNotEmpty() ? sni : host.IsNotEmpty() ? Utils.Utils.String2List(host)?.First() : server.Address)
                         : null,
                     alpn = server.GetAlpn(),
-                    fingerprint = server.Fingerprint.IsNullOrEmpty() ? Global.Settings.V2RayConfig.CoreBasicItem.DefFingerprint : server.Fingerprint,
+                    fingerprint = XrayStreamOptions.TlsFingerprint(server),
                     echConfigList = server.EchConfigList,
                     echForceQuery = server.EchForceQuery
                 };
@@ -368,8 +362,9 @@ public static class V2rayConfigUtils
                 }
                 else if (!server.CertSha.IsNullOrEmpty())
                 {
-                    tlsSettings.pinnedPeerCertSha256 = server.CertSha;
+                    tlsSettings.pinnedPeerCertSha256 = ServerValidator.NormalizeCertificatePin(server.CertSha);
                     tlsSettings.allowInsecure = false;
+                    tlsSettings.verifyPeerCertByName = null;
                 }
                 streamSettings.tlsSettings = tlsSettings;
             }
@@ -393,22 +388,25 @@ public static class V2rayConfigUtils
                 streamSettings.realitySettings = realitySettings;
             }
 
-            //streamSettings
+            // Preserve Xray's Host default when it can use the explicit TLS or REALITY name.
+            var useServerName = sni.IsNotEmpty() && (streamSettings.tlsSettings != null ||
+                (network == nameof(ETransport.xhttp) && streamSettings.realitySettings != null));
+            var httpHost = host.IsNotEmpty() ? host : useServerName ? null : fallbackDomain;
+
             switch (network)
             {
                 case nameof(ETransport.kcp):
+                    var kcp = NodeKcpOptions.Resolve(server.ProtoExtra.Kcp);
                     KcpSettings4Ray kcpSettings = new()
                     {
-                        mtu = Global.Settings.V2RayConfig.KcpItem.Mtu,
-                        tti = Global.Settings.V2RayConfig.KcpItem.Tti
+                        mtu = kcp.Mtu,
+                        tti = kcp.Tti,
+                        uplinkCapacity = kcp.UplinkCapacity,
+                        downlinkCapacity = kcp.DownlinkCapacity,
+                        congestion = kcp.Congestion,
+                        readBufferSize = kcp.ReadBufferSize,
+                        writeBufferSize = kcp.WriteBufferSize
                     };
-
-                    kcpSettings.uplinkCapacity = Global.Settings.V2RayConfig.KcpItem.UplinkCapacity;
-                    kcpSettings.downlinkCapacity = Global.Settings.V2RayConfig.KcpItem.DownlinkCapacity;
-
-                    kcpSettings.congestion = Global.Settings.V2RayConfig.KcpItem.Congestion;
-                    kcpSettings.readBufferSize = Global.Settings.V2RayConfig.KcpItem.ReadBufferSize;
-                    kcpSettings.writeBufferSize = Global.Settings.V2RayConfig.KcpItem.WriteBufferSize;
                     streamSettings.finalmask ??= new();
                     if (server.HeaderType is not null && Constants.KcpHeaderMaskMap.TryGetValue(server.HeaderType, out var header))
                     {
@@ -444,14 +442,7 @@ public static class V2rayConfigUtils
                     WsSettings4Ray wsSettings = new();
                     wsSettings.headers = new Headers4Ray();
 
-                    if (!string.IsNullOrWhiteSpace(host))
-                    {
-                        wsSettings.host = host;
-                    }
-                    else if (fallbackDomain != null)
-                    {
-                        wsSettings.host = fallbackDomain;
-                    }
+                    wsSettings.host = httpHost;
                     if (!string.IsNullOrWhiteSpace(path))
                     {
                         wsSettings.path = path;
@@ -471,14 +462,7 @@ public static class V2rayConfigUtils
                     {
                         httpupgradeSettings.path = path;
                     }
-                    if (!string.IsNullOrWhiteSpace(host))
-                    {
-                        httpupgradeSettings.host = host;
-                    }
-                    else if (fallbackDomain != null)
-                    {
-                        httpupgradeSettings.host = fallbackDomain;
-                    }
+                    httpupgradeSettings.host = httpHost;
                     streamSettings.httpupgradeSettings = httpupgradeSettings;
 
                     break;
@@ -491,70 +475,20 @@ public static class V2rayConfigUtils
                     {
                         xhttpSettings.path = path;
                     }
-                    if (!string.IsNullOrWhiteSpace(host))
-                    {
-                        xhttpSettings.host = host;
-                    }
-                    else if (fallbackDomain != null)
-                    {
-                        xhttpSettings.host = fallbackDomain;
-                    }
+                    xhttpSettings.host = httpHost;
                     if (!string.IsNullOrWhiteSpace(server.HeaderType) && Constants.XhttpMode.Contains(server.HeaderType))
                     {
                         xhttpSettings.mode = server.HeaderType;
                     }
                     if (!string.IsNullOrWhiteSpace(server.Extra))
                     {
-                        xhttpSettings.extra = JsonUtils.ParseJson(server.Extra);
+                        xhttpSettings.extra = xhttpExtra is { } root ? JsonObject.Create(root) : JsonUtils.ParseJson(server.Extra);
                     }
 
                     streamSettings.xhttpSettings = xhttpSettings;
                     GenOutboundMux(outbound);
 
                     break;
-                //h2
-                case nameof(ETransport.h2):
-                case nameof(ETransport.http):
-                    HttpSettings4Ray httpSettings = new();
-
-                    if (host.IsNotEmpty())
-                    {
-                        httpSettings.host = Utils.Utils.String2List(host);
-                    }
-                    else if (fallbackDomain != null)
-                    {
-                        httpSettings.host = [fallbackDomain];
-                    }
-                    httpSettings.path = path;
-
-                    streamSettings.httpSettings = httpSettings;
-
-                    break;
-                //quic
-                case nameof(ETransport.quic):
-                    QuicSettings4Ray quicsettings = new()
-                    {
-                        security = host,
-                        key = path,
-                        header = new Header4Ray
-                        {
-                            type = server.HeaderType
-                        }
-                    };
-                    streamSettings.quicSettings = quicsettings;
-                    if (server.StreamSecurity == Constants.StreamSecurity)
-                    {
-                        if (!string.IsNullOrWhiteSpace(sni))
-                        {
-                            streamSettings.tlsSettings.serverName = sni;
-                        }
-                        else
-                        {
-                            streamSettings.tlsSettings.serverName = server.Address;
-                        }
-                    }
-                    break;
-
                 case nameof(ETransport.grpc):
                     GrpcSettings4Ray grpcSettings = new()
                     {
@@ -620,17 +554,8 @@ public static class V2rayConfigUtils
                     {
                         ["Authorization"] = $"Basic {Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"{server.Username}:{server.Password}"))}"
                     };
-                    if (server.ProtoExtra.MasqueHeaders.IsNotEmpty())
-                    {
-                        foreach (var line in server.ProtoExtra.MasqueHeaders.Split(['\r', '\n', ';', '|'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                        {
-                            var index = line.IndexOf(':');
-                            if (index > 0 && index < line.Length - 1)
-                            {
-                                masqueHeaders[line[..index].Trim()] = line[(index + 1)..].Trim();
-                            }
-                        }
-                    }
+                    foreach (var (name, values) in ProxyHeaders.Parse(server.ProtoExtra.MasqueHeaders))
+                        masqueHeaders[name] = values.Single();
                     streamSettings.masqueSettings = new MasqueSettings4Ray
                     {
                         path = server.ProtoExtra.MasquePath.IsNullOrEmpty() ? "/" : server.ProtoExtra.MasquePath,
@@ -650,30 +575,27 @@ public static class V2rayConfigUtils
                             }
                         };
 
-                        //request Host
-                        var request = EmbedUtils.GetEmbedText(Constants.V2raySampleHttpRequestFileName);
-                        var arrHost = host.Split(',');
-                        var host2 = string.Join(",".AppendQuotes(), arrHost);
-                        request = request.Replace("$requestHost$", $"{host2.AppendQuotes()}");
-                        request = request.Replace("$requestUserAgent$", $"{useragent.AppendQuotes()}");
-                        //Path
-                        var pathHttp = @"/";
-                        if (!string.IsNullOrWhiteSpace(path))
-                        {
-                            var arrPath = path.Split(',');
-                            pathHttp = string.Join(",".AppendQuotes(), arrPath);
-                        }
-                        request = request.Replace("$requestPath$", $"{pathHttp.AppendQuotes()}");
-                        tcpSettings.header.request = JsonUtils.Deserialize<object>(request);
+                        var http = SubscriptionTransport.ReadTcpHttp(server) ??
+                            throw new MessageException(i18N.Translate("Check the transport settings."));
+                        var sample = EmbedUtils.GetEmbedText(Constants.V2raySampleHttpRequestFileName);
+                        if (JsonNode.Parse(sample, new JsonNodeOptions { PropertyNameCaseInsensitive = true }) is not JsonObject request ||
+                            request["headers"] is not JsonObject headers)
+                            throw new InvalidOperationException("Invalid embedded HTTP request.");
+                        request["method"] = http.Method;
+                        request["path"] = JsonSerializer.SerializeToNode(http.Paths);
+                        http.Headers.TryAdd("User-Agent", [useragent]);
+                        foreach (var (name, values) in http.Headers)
+                            headers[name] = JsonSerializer.SerializeToNode(values);
+                        tcpSettings.header.request = request;
 
                         streamSettings.tcpSettings = tcpSettings;
                     }
                     break;
             }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is FormatException or InvalidOperationException or ArgumentException or System.Text.Json.JsonException)
         {
-            Log.Error(ex.ToString());
+            throw new MessageException(i18N.Translate("Check the transport settings."));
         }
 
         return streamSettings;

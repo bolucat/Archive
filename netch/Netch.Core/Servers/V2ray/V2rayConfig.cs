@@ -125,6 +125,8 @@ public class Outboundsettings4Ray
 
     public List<ServersItem4Ray>? servers { get; set; }
 
+    public Dictionary<string, string>? headers { get; set; }
+
     public Response4Ray? response { get; set; }
 
     public string domainStrategy { get; set; }
@@ -156,6 +158,9 @@ public class WireguardPeer4Ray
 {
     public string endpoint { get; set; }
     public string publicKey { get; set; }
+    public string? preSharedKey { get; set; }
+    public string[]? allowedIPs { get; set; }
+    public int? keepAlive { get; set; }
 }
 
 public class VnextItem4Ray
@@ -339,10 +344,6 @@ public class StreamSettings4Ray
 
     public XhttpSettings4Ray? xhttpSettings { get; set; }
 
-    public HttpSettings4Ray? httpSettings { get; set; }
-
-    public QuicSettings4Ray? quicSettings { get; set; }
-
     public TlsSettings4Ray? realitySettings { get; set; }
 
     public GrpcSettings4Ray? grpcSettings { get; set; }
@@ -447,22 +448,6 @@ public class XhttpSettings4Ray
     public object? extra { get; set; }
 }
 
-public class HttpSettings4Ray
-{
-    public string? path { get; set; }
-
-    public List<string>? host { get; set; }
-}
-
-public class QuicSettings4Ray
-{
-    public string security { get; set; }
-
-    public string key { get; set; }
-
-    public Header4Ray header { get; set; }
-}
-
 public class GrpcSettings4Ray
 {
     public string? authority { get; set; }
@@ -523,6 +508,8 @@ public class AccountsItem4Ray
 public class Sockopt4Ray
 {
     public string? dialerProxy { get; set; }
+    public bool? tcpFastOpen { get; set; }
+    public bool? tcpMptcp { get; set; }
 }
 
 public class FragmentItem4Ray

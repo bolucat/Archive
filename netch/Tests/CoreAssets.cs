@@ -17,6 +17,46 @@ namespace Tests;
 [TestClass]
 public class CoreAssets
 {
+    private sealed class TestGuard(string file) : Guard(file)
+    {
+        public override string Name => "test";
+        public void Change(string file) => ChangeMainFile(file);
+    }
+
+    [TestMethod]
+    public void GuardValidatesTheReplacementBeforeReleasingTheOriginalProcess()
+    {
+        var executable = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+        var guard = new TestGuard(executable);
+        using var original = guard.Instance;
+        Assert.ThrowsExactly<MessageException>(() => guard.Change(Guid.NewGuid().ToString("N")));
+        Assert.AreSame(original, guard.Instance);
+        Assert.AreEqual(executable, guard.ExecutablePath);
+
+        var replacement = Path.Combine(Environment.SystemDirectory, "ping.exe");
+        guard.Change(replacement);
+        using var changed = guard.Instance;
+        Assert.AreNotSame(original, changed);
+        Assert.AreEqual(replacement, guard.ExecutablePath);
+    }
+
+    [TestMethod]
+    public void JsonSerializationPreservesLegacyPresetsAndExplicitOptions()
+    {
+        var data = new { Text = "中文", Missing = (string)null };
+        var legacy = JsonUtils.Serialize(data);
+        StringAssert.Contains(legacy, "\n");
+        StringAssert.Contains(legacy, "中文");
+        Assert.IsFalse(legacy.Contains("Missing"));
+        Assert.AreEqual(legacy, JsonUtils.Serialize(data, indented: false));
+        Assert.AreEqual(legacy, JsonUtils.Serialize(data, options: null));
+        StringAssert.Contains(JsonUtils.Serialize(data, nullValue: true), "\"Missing\": null");
+        var compact = JsonUtils.Serialize(data, new System.Text.Json.JsonSerializerOptions());
+        Assert.IsFalse(compact.Contains('\n'));
+        Assert.AreEqual("", JsonUtils.Serialize(null));
+        Assert.AreEqual("", JsonUtils.Serialize(typeof(string)));
+    }
+
     [TestMethod]
     public void EmbeddedAssetsLoadFromCore()
     {
@@ -111,6 +151,9 @@ public class CoreAssets
             "Enter an address and a valid port.",
             "Enter both a SOCKS username and password, or leave both empty.",
             "HTTP headers must use 'Name: Value' format.",
+            "HTTP method",
+            "Additional HTTP paths",
+            "gRPC User-Agent",
             "Check the required protocol fields.",
             "Invalid VLESS encryption setting.",
             "Check the Shadowsocks encryption method and password.",
@@ -168,6 +211,13 @@ public class CoreAssets
             "TrustTunnel does not support REALITY.",
             "Max connections and max streams cannot both be set.",
             "Mieru transport must be TCP or UDP.",
+            "Profile name",
+            "Incomplete subscription response.",
+            "Mieru MTU must be between 1280 and 1500.",
+            "Invalid Mieru traffic pattern.",
+            "The bundled Mihomo core does not support this ShadowsocksR cipher, protocol or obfuscation.",
+            "Gecko packet sizes must not exceed 2048 bytes.",
+            "Xray requires encryption for this server.",
             "Mieru port range must be a single start-end range.",
             "Mieru traffic pattern must be valid Base64.",
             "ShadowQUIC versions must be v1 or v2.",
@@ -289,6 +339,28 @@ public class CoreAssets
 
     [TestMethod]
     [DoNotParallelize]
+    [DataRow("## SHA256")]
+    [DataRow("## 校验和")]
+    public void ReleaseHashesPreferTheirSectionAndFallBackOnlyWhenEmpty(string heading)
+    {
+        var original = UpdateChecker.LatestRelease;
+        var hash = new string('a', 64);
+        try
+        {
+            UpdateChecker.LatestRelease = new Release { body = $"| earlier.zip | {hash} |\n{heading}\n| invalid.7z | bad |\n" };
+            Assert.AreEqual(("earlier.zip", hash), UpdateChecker.GetLatestUpdateFileNameAndHash());
+            UpdateChecker.LatestRelease.body += $"| current.7z | {hash} |\n";
+            Assert.AreEqual(("current.7z", hash), UpdateChecker.GetLatestUpdateFileNameAndHash());
+            Assert.ThrowsExactly<InvalidOperationException>(() => UpdateChecker.GetLatestUpdateFileNameAndHash("earlier"));
+        }
+        finally
+        {
+            UpdateChecker.LatestRelease = original;
+        }
+    }
+
+    [TestMethod]
+    [DoNotParallelize]
     public void UpdateCheckerExtractsWinUiZipFromReleaseNotes()
     {
         var original = UpdateChecker.LatestRelease;
@@ -402,7 +474,7 @@ public class CoreAssets
     [DoNotParallelize]
     public void PrereleaseVersionOrderingAndBilingualReleaseNotesParseCorrectly()
     {
-        Assert.AreEqual("2.1.5", UpdateChecker.Version);
+        Assert.AreEqual("2.2.0", UpdateChecker.Version);
         Assert.AreEqual("2.0.0", UpdateChecker.ResolveVersion("2.0.0"));
         Assert.AreEqual("2.0.0-beta4", UpdateChecker.ResolveVersion("2.0.0-beta4"));
         Assert.AreEqual("2.0.0-beta4", UpdateChecker.ResolveVersion("2.0.0-beta4+19c547e"));

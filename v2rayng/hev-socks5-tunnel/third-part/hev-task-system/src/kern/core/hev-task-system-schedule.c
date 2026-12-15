@@ -13,6 +13,9 @@
 #endif
 
 #include <stdlib.h>
+#include <string.h>
+
+#include <hev-memory-allocator.h>
 
 #include <hev-task-system.h>
 
@@ -211,17 +214,78 @@ hev_task_system_pick_current_task (HevTaskSystemContext *ctx)
     ctx->current_task = container_of (sched_node, HevTask, sched_node);
 }
 
+static __attribute__ ((noinline)) void *
+hev_task_system_get_sp (void)
+{
+    return __builtin_frame_address (0);
+}
+
+static __attribute__ ((noinline)) void *
+hev_task_system_get_task_sp (HevTask *task)
+{
+    void *sp = hev_task_system_get_sp ();
+
+    if (sp <= hev_task_stack_get_base (&task->stack) || sp > task->stack_bottom)
+        return NULL;
+
+    return sp;
+}
+
+static void
+hev_task_system_swap_out (HevTask *task, void *sp)
+{
+    char *top = hev_task_get_stack_top (task);
+    char *start = (char *)ALIGN_DOWN ((uintptr_t)sp, 16);
+    unsigned int size = top - start;
+    void *mem;
+
+    /* Keep the stack in place if out of memory. */
+    mem = hev_malloc (size);
+    if (!mem)
+        return;
+
+    memcpy (mem, start, size);
+    task->swap_mem = mem;
+    task->swap_size = size;
+
+    hev_task_stack_release (&task->stack, top);
+}
+
+static inline void
+hev_task_system_swap_in (HevTask *task)
+{
+    char *top;
+
+    if (!task->swap_mem)
+        return;
+
+    top = hev_task_get_stack_top (task);
+    memcpy (top - task->swap_size, task->swap_mem, task->swap_size);
+    hev_free (task->swap_mem);
+    task->swap_mem = NULL;
+}
+
 void
 hev_task_system_schedule (HevTaskYieldType type)
 {
     HevTaskSystemContext *ctx = hev_task_system_get_context ();
 
     if (ctx->current_task) {
+        HevTask *task = ctx->current_task;
+
         /*
          * NOTE: in task context
-         * save current task context
+         * A swap request is taken by the next yield, and is done only if
+         * the task waits. Nothing below sp is live once the context is saved.
          */
-        if (_setjmp (ctx->current_task->context))
+        if (task->swap_req) {
+            task->swap_req = 0;
+            if (type == HEV_TASK_WAITIO)
+                ctx->task_sp = hev_task_system_get_task_sp (task);
+        }
+
+        /* save current task context */
+        if (_setjmp (hev_task_get_context (task)))
             return; /* resume to task context */
 
         /* resume to kernel context */
@@ -239,10 +303,19 @@ hev_task_system_schedule (HevTaskYieldType type)
         case HEV_TASK_SCHED_WAITIO:
             hev_task_system_update_sched_key (ctx);
             hev_task_system_remove_current_task (ctx, HEV_TASK_WAITING);
+            if (ctx->task_sp) {
+                hev_task_system_swap_out (ctx->current_task, ctx->task_sp);
+                ctx->task_sp = NULL;
+            }
             break;
         case HEV_TASK_SCHED_REMOVE:
             hev_task_system_remove_current_task (ctx, HEV_TASK_STOPPED);
             break;
+        case HEV_TASK_SCHED_TRIM:
+            /* Not a yield, resume the current task at once. */
+            hev_task_stack_release (&ctx->current_task->stack, ctx->task_sp);
+            ctx->task_sp = NULL;
+            goto resume;
         }
     }
 
@@ -258,11 +331,15 @@ hev_task_system_schedule (HevTaskYieldType type)
     /* update schedule time */
     hev_task_system_update_sched_time (ctx);
 
+    /* restore the stack if swapped out */
+    hev_task_system_swap_in (ctx->current_task);
+
+resume:
     /* switch to task */
     hev_sys_task_stack_enter (
         &ctx->sys_task_stack, ctx->current_task->stack_bottom,
-        hev_task_stack_get_base (ctx->current_task->stack));
-    hev_longjmp (ctx->current_task->context, 1);
+        hev_task_stack_get_base (&ctx->current_task->stack));
+    hev_longjmp (hev_task_get_context (ctx->current_task), 1);
 }
 
 void
@@ -280,7 +357,7 @@ hev_task_system_run_new_task (HevTask *task)
     HevTaskSystemContext *ctx = hev_task_system_get_context ();
 
     hev_sys_task_execute (task, task->stack_bottom,
-                          hev_task_stack_get_base (task->stack),
+                          hev_task_stack_get_base (&task->stack),
                           hev_task_executer);
 
     if (ctx->current_task)
@@ -301,4 +378,28 @@ hev_task_system_kill_current_task (void)
      */
     hev_sys_task_stack_leave (&ctx->sys_task_stack);
     hev_longjmp (ctx->kernel_context, HEV_TASK_SCHED_REMOVE);
+}
+
+void
+hev_task_system_trim_stack (void)
+{
+    HevTaskSystemContext *ctx = hev_task_system_get_context ();
+    HevTask *task = ctx->current_task;
+    void *sp = hev_task_system_get_task_sp (task);
+
+    if (!sp)
+        return;
+
+    /*
+     * NOTE: in task context
+     * Nothing below sp is live once the task context is saved, so the
+     * kernel context can discard it all without a margin for the frames
+     * of the discard call itself.
+     */
+    ctx->task_sp = sp;
+    if (_setjmp (hev_task_get_context (task)))
+        return; /* resume to task context */
+
+    hev_sys_task_stack_leave (&ctx->sys_task_stack);
+    hev_longjmp (ctx->kernel_context, HEV_TASK_SCHED_TRIM);
 }

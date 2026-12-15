@@ -36,6 +36,7 @@ pub mod core_lifecycle;
 pub mod effects;
 mod error;
 mod event_sink;
+pub mod first_run;
 pub mod frontend_events;
 mod geo_mode;
 #[cfg(test)]
@@ -54,6 +55,7 @@ pub mod profiles;
 pub mod reconciler;
 mod refused_changes;
 mod remote_access;
+pub mod rule_provider_content;
 pub mod runtime;
 pub mod runtime_build;
 pub mod runtime_error;
@@ -339,6 +341,8 @@ struct NyanpasuClientInner {
     clash_config: ClashConfigClient,
     profiles: profiles::ProfilesClient,
     fs: Arc<dyn ProfileFsPort>,
+    rule_provider_files: Arc<dyn nyanpasu_contracts::rule_providers::RuleProviderFilePort>,
+    rule_provider_cache: Arc<rule_provider_content::RuleProviderContentCache>,
     ports: Arc<SessionPortResolver>,
     profiles_dir: PathBuf,
     paths: PathResolver,
@@ -842,6 +846,10 @@ impl NyanpasuClient {
                 clash_config,
                 profiles,
                 fs,
+                rule_provider_files: host_adapters.rule_provider_files,
+                rule_provider_cache: Arc::new(
+                    rule_provider_content::RuleProviderContentCache::default(),
+                ),
                 ports,
                 profiles_dir,
                 paths,
@@ -1225,7 +1233,8 @@ impl NyanpasuClient {
         Ok(self.inner.app_updater.discard().await?)
     }
 
-    /// Release notes of the versions in `(from, to]`, newest first.
+    /// Release notes of the versions in `(from, to]`, newest first; `from == to`
+    /// gives that version's own notes.
     pub async fn get_app_update_changelog(
         &self,
         from: &str,
@@ -1510,6 +1519,9 @@ impl NyanpasuClient {
         patch: NyanpasuAppConfigPatch,
         attribution: crate::state::mutation::ports::Attribution,
     ) -> Result<nyanpasu_runtime_values::runtime::MutationOutcome<()>> {
+        if patch.first_run.is_some() {
+            return Err(ClientError::FirstRunRequiresDedicatedCommand);
+        }
         if let Some(hotkeys) = patch.hotkeys.as_deref() {
             hotkey::validate_bindings(hotkeys, self.inner.accelerators.as_deref())?;
         }
@@ -1542,8 +1554,15 @@ impl NyanpasuClient {
         {
             return Err(ConfigError::TransparentProxyRequiresServiceMode.into());
         }
-        let client = self.inner.application.clone();
-        let committed = client.patch_for(patch, attribution).await?;
+        self.persist_app_config_patch_for(patch, attribution).await
+    }
+
+    async fn persist_app_config_patch_for(
+        &self,
+        patch: NyanpasuAppConfigPatch,
+        attribution: crate::state::mutation::ports::Attribution,
+    ) -> Result<nyanpasu_runtime_values::runtime::MutationOutcome<()>> {
+        let committed = self.inner.application.patch_for(patch, attribution).await?;
         let settled = if committed.reaches_runtime {
             Some(
                 self.inner

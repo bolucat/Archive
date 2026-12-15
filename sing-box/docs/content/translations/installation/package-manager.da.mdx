@@ -4,54 +4,40 @@ title: Pakkehåndtering
 
 ## Installation fra pakkearkiv [#repository-installation]
 
-Brug det officielle pakkearkiv til APT eller DNF for at få opdateringer via pakkehåndteringen.
-Kommandoerne nedenfor installerer den stabile version. Hvis du vil følge en anden gren, skal du erstatte `sing-box` i den sidste installationskommando med det tilsvarende pakkenavn.
-
-| Pakke | Udgivelser |
-|---------|----------|
-| `sing-box` | Stabile versioner fra grenen `stable` |
-| `sing-box-testing` | Udviklingsversioner fra grenen `testing`, herunder alfa- og betaversioner samt udgivelseskandidater |
-| `sing-box-beta` | Forhåndsversioner fra grenen `stable` |
-| `sing-box-oldstable` | Udgivelser fra den forrige stabile gren (`oldstable`), når de er tilgængelige |
-
-<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tabs items={["Debian / APT", "Redhat / DNF 5", "Redhat / DNF 4"]}>
 <Tab value="Debian / APT">
 
-Hvis `systemd-sysusers` mangler på dit system, skal du installere `systemd-standalone-sysusers`, før du installerer sing-box 1.14.
-
 ```bash
-sudo apt-get update &&
-sudo apt-get install ca-certificates curl &&
-sudo install -d -m 0755 /etc/apt/keyrings &&
-sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
-sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
-sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+sudo mkdir -p /etc/apt/keyrings &&
+   sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+   sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+   echo '
 Types: deb
 URIs: https://deb.sagernet.org/
 Suites: *
 Components: *
+Enabled: yes
 Signed-By: /etc/apt/keyrings/sagernet.asc
-EOF_APT
-sudo apt-get update &&
-sudo apt-get install sing-box
+' | sudo tee /etc/apt/sources.list.d/sagernet.sources &&
+   sudo apt-get update &&
+   sudo apt-get install sing-box # or sing-box-testing
 ```
 
 </Tab>
-<Tab value="Red Hat / DNF 5">
+<Tab value="Redhat / DNF 5">
 
 ```bash
-sudo dnf install dnf5-plugins &&
 sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
-sudo dnf install sing-box
+sudo dnf install sing-box # or sing-box-testing
 ```
 
 </Tab>
-<Tab value="Red Hat / DNF 4">
+<Tab value="Redhat / DNF 4">
 
 ```bash
-sudo dnf install dnf-plugins-core &&
+sudo dnf -y install dnf-plugins-core &&
 sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
-sudo dnf install sing-box
+sudo dnf install sing-box # or sing-box-testing
 ```
 
 </Tab>
@@ -59,38 +45,34 @@ sudo dnf install sing-box
 
 <Callout type="info">
 
-Installer kun én af pakkerne ad gangen. Hvis du vil skifte fra `sing-box-beta` til udviklingsgrenen, skal du først sikkerhedskopiere `/etc/sing-box/` og derefter køre kommandoen til dit system.
+Hvis du allerede har `sing-box-beta` installeret, kan du skifte til `sing-box-testing` uden at miste `/etc/sing-box/config.json`:
 
-- APT – `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
-- DNF – `sudo dnf swap sing-box-beta sing-box-testing`
+- Debian / APT: `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing` (brug ikke `purge`; behold den eksisterende konfigurationsfil, hvis du bliver spurgt)
+- Redhat / DNF: `sudo dnf swap sing-box-beta sing-box-testing`
 
-Undlad at bruge `purge` med APT, og behold den eksisterende konfigurationsfil, hvis du bliver spurgt.
-Kontrollér `/etc/sing-box/config.json` efter skiftet. Hvis tjenesten kørte før skiftet, skal du genstarte den med `sudo systemctl restart sing-box`.
+Hvis `sing-box`-tjenesten allerede kørte, skal du køre `sudo systemctl restart sing-box` efter skiftet.
 
 </Callout>
 
 ## Manuel installation [#manual-installation]
 
-[Installationsscriptet][installer] henter en pakke fra [GitHub Releases][releases] og installerer den uden at tilføje et pakkearkiv.
-Det understøtter Debian- og RPM-baserede distributioner, Arch Linux, Alpine Linux og OpenWrt (`opkg` eller `apk`).
-Kør scriptet som root, hvis `sudo` ikke er tilgængelig.
-
-Brug følgende kommando til at installere den nyeste stabile version.
+Scriptet henter og installerer den nyeste pakke fra GitHub-udgivelserne
+til deb- eller rpm-baserede Linux-distributioner, ArchLinux og OpenWrt.
 
 ```shell
 curl -fsSL https://sing-box.app/install.sh | sh
 ```
 
-Med tilvalget `--beta` vælger scriptet den første udgivelse på listen i GitHub. Det kan være en stabil version eller en forhåndsversion fra en hvilken som helst gren.
+eller den nyeste betaversion:
 
 ```shell
 curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
 ```
 
-Angiv versionsnummeret uden det indledende `v` for at installere en bestemt version. Erstat `1.14.9` med det ønskede versionsnummer.
+eller en bestemt version:
 
 ```shell
-curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version <version>
 ```
 
 ## Administreret installation [#managed-installation]
@@ -98,133 +80,100 @@ curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
 <Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
 <Tab value="Linux">
 
-| Pakkehåndtering | Platform | Kommando | Version |
-|-----------------|----------|---------|---------|
-| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
-| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
-| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
-| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
-| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+| Type | Platform | Kommando | Link |
+|----------|---------------|------------------------------|---------------------------------------------------------------------------------------------------------------|
+| pacman | Arch Linux | `pacman -S sing-box` | [![Arch Linux-pakke](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
+| nixpkgs | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs unstable-pakke](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | macOS / Linux | `brew install sing-box` | [![Homebrew-pakke](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| APK | Alpine | `apk add sing-box` | [![Alpine Linux Edge-pakke](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
+| DEB | AOSC | `oma install sing-box` | [![AOSC-pakke](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
 
 </Tab>
 <Tab value="macOS">
 
-| Pakkehåndtering | Kommando | Version |
-|-----------------|---------|---------|
-| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| Type | Platform | Kommando | Link |
+|----------|----------|-------------------------|------------------------------------------------------------------------------------------------|
+| Homebrew | macOS | `brew install sing-box` | [![Homebrew-pakke](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
 
 </Tab>
 <Tab value="Windows">
 
-| Pakkehåndtering | Kommando | Version |
-|-----------------|---------|---------|
-| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
-| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
-| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+| Type | Platform | Kommando | Link |
+|------------|----------|---------------------------|-----------------------------------------------------------------------------------------------------|
+| Scoop | Windows | `scoop install sing-box` | [![Scoop-pakke](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
+| Chocolatey | Windows | `choco install sing-box` | [![Chocolatey-pakke](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+| winget | Windows | `winget install --id SagerNet.sing-box --exact` | [![winget-pakke](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
 
 </Tab>
 <Tab value="Android">
 
-| Pakkehåndtering | Kommando | Version |
-|-----------------|---------|---------|
-| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+| Type | Platform | Kommando | Link |
+|--------|----------|--------------------|----------------------------------------------------------------------------------------------|
+| Termux | Android | `pkg install sing-box` | [![Termux-pakke](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
 
 </Tab>
 <Tab value="FreeBSD">
 
-| Pakkehåndtering | Kommando | Version |
-|-----------------|---------|---------|
-| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+| Type | Platform | Kommando | Link |
+|------------|----------|------------------------|--------------------------------------------------------------------------------------------|
+| FreshPorts | FreeBSD | `pkg install sing-box` | [![FreeBSD-port](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
 
 </Tab>
 </Tabs>
 
 ## Problematiske kilder [#problematic-sources]
 
-Kør `sing-box version` for at se den installerede version, Go-værktøjskæden og de anvendte build-tags.
-Rapportér problemer med pakningen til dem, der vedligeholder den pågældende pakke.
+| Type | Platform | Link | Problemer |
+|------------|----------|-------------------------------------------------------------------------------------------|-----------------------------------------|
+| APK | Alpine | [aports](https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/community/sing-box) | Problematisk ændring af listen over build-tags |
+| Termux | Android | [termux-packages][termux] | Problematisk ændring af listen over build-tags |
+| FreshPorts | FreeBSD | [FreeBSD ports][ports] | Problematisk ændring af listen over build-tags |
 
-| Kilde | Forskelle fra de officielle udgivelser |
-|--------|------------------------------------|
-| [Alpine Linux][alpine] | NaiveProxy-outbound, CCM og OCM er ikke med i pakken. |
-| [Termux][termux] | Funktioner som ACME og Tailscale er ikke med i pakken. |
-| [FreeBSD ports][ports] | Kun `with_quic` og `with_utls` er slået til som standard. |
-| [Chocolatey][choco] | Pakken kan være ældre end den nyeste stabile version. |
+Hvis du bruger en af dem, så rapportér problemerne til dem:
 
-Hvis du vedligeholder pakker, bør du bruge den nyeste stabile udgivelse, en understøttet version af Go, den relevante `release/DEFAULT_BUILD_TAGS*`-fil og `release/LDFLAGS`.
-Ændringer af build-tags kan slå funktioner fra eller forringe ydeevnen. Se [Byg fra kildekode](/installation/build-from-source/).
+1. Ændr ikke build-tags for udgivelser uden fuldt ud at forstå den relaterede funktionalitet: aktivering af tags, der ikke er
+   standard, kan give ringere ydeevne, og manglende standardtags kan forvirre brugerne.
+2. sing-box kan kompileres med visse ældre Go-versioner, men det anbefales ikke (især ikke versioner, som
+   Go ikke længere understøtter).
 
-## Administration af tjenesten [#service-management]
+## Tjenesteadministration [#service-management]
 
-De officielle Linux-pakker indeholder et eksempel på en konfiguration i `/etc/sing-box/config.json`.
-Erstat eksemplet med din egen konfiguration, før du starter tjenesten.
-
-<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
-<Tab value="systemd">
-
-Standardtjenesten i [systemd][systemd] indlæser alle `.json`-filer i `/etc/sing-box/`.
-Brug skabelonenheden til at køre separate instanser. For eksempel indlæser `sing-box@home` kun `/etc/sing-box/home.json`.
+På Linux-systemer med [systemd][systemd] indeholder installationen normalt allerede en sing-box-tjeneste.
+Du kan administrere tjenesten med følgende kommandoer:
 
 | Handling | Kommando |
-|-----------|---------|
-| Kontrollér konfigurationen | `sudo sing-box check -C /etc/sing-box` |
-| Slå automatisk start til | `sudo systemctl enable sing-box` |
-| Slå automatisk start fra | `sudo systemctl disable sing-box` |
+|-----------|-----------------------------------------------|
+| Aktivér | `sudo systemctl enable sing-box` |
+| Deaktiver | `sudo systemctl disable sing-box` |
 | Start | `sudo systemctl start sing-box` |
 | Stop | `sudo systemctl stop sing-box` |
-| Genindlæs | `sudo systemctl reload sing-box` |
+| Dræb | `sudo systemctl kill sing-box` |
 | Genstart | `sudo systemctl restart sing-box` |
-| Vis status | `sudo systemctl status sing-box` |
-| Vis logfiler | `sudo journalctl -u sing-box --output cat -e` |
-| Følg logfilerne | `sudo journalctl -u sing-box --output cat -f` |
+| Logfiler | `sudo journalctl -u sing-box --output cat -e` |
+| Nye logfiler | `sudo journalctl -u sing-box --output cat -f` |
 
-</Tab>
-<Tab value="OpenRC">
-
-På Alpine Linux indlæser [OpenRC][openrc] som standard konfigurationen fra `/etc/sing-box/`.
-Angiv `SINGBOX_CONFIG` i `/etc/conf.d/sing-box` for at bruge en anden fil eller mappe.
-
-| Handling | Kommando |
-|-----------|---------|
-| Kontrollér konfigurationen | `rc-service sing-box checkconfig` |
-| Slå automatisk start til | `rc-update add sing-box default` |
-| Slå automatisk start fra | `rc-update del sing-box default` |
-| Start | `rc-service sing-box start` |
-| Stop | `rc-service sing-box stop` |
-| Genindlæs | `rc-service sing-box reload` |
-| Genstart | `rc-service sing-box restart` |
-
-</Tab>
-<Tab value="OpenWrt">
-
-På [OpenWrt][openwrt-procd] styrer du tjenesten via `/etc/config/sing-box`.
-Indstillingen `enabled` skal være sat til `1`. Standardværdien for `conffile` er `/etc/sing-box/config.json`.
-
-| Handling | Kommando |
-|-----------|---------|
-| Slå automatisk start til | `/etc/init.d/sing-box enable` |
-| Slå automatisk start fra | `/etc/init.d/sing-box disable` |
-| Start | `/etc/init.d/sing-box start` |
-| Stop | `/etc/init.d/sing-box stop` |
-| Genstart | `/etc/init.d/sing-box restart` |
-| Vis logfiler | `logread -e sing-box` |
-| Følg logfilerne | `logread -f -e sing-box` |
-
-</Tab>
-</Tabs>
-
-[installer]: https://sing-box.app/install.sh
-[releases]: https://github.com/SagerNet/sing-box/releases
 [alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+
 [arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+
 [nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+
 [brew]: https://formulae.brew.sh/formula/sing-box
-[choco]: https://community.chocolatey.org/packages/sing-box
+
+[openwrt]: https://github.com/openwrt/packages/tree/master/net/sing-box
+
+[immortalwrt]: https://github.com/immortalwrt/packages/tree/master/net/sing-box
+
+[choco]: https://chocolatey.org/packages/sing-box
+
 [scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+
 [winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+
 [termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
-[ports]: https://www.freshports.org/net/sing-box/
+
+[ports]: https://www.freshports.org/net/sing-box
+
 [aosc]: https://packages.aosc.io/packages/sing-box
+
 [systemd]: https://systemd.io/
-[openrc]: https://github.com/OpenRC/openrc
-[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

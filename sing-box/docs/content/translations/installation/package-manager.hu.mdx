@@ -4,54 +4,40 @@ title: Csomagkezelő
 
 ## Tárolóból történő telepítés [#repository-installation]
 
-Ha a csomagkezelőn keresztül szeretne frissítéseket kapni, használja a hivatalos APT- vagy DNF-tárolót.
-Az alábbi parancsok a stabil kiadást telepítik. Ha másik ágat szeretne követni, az utolsó telepítési parancsban a `sing-box` helyére írja a megfelelő csomag nevét.
-
-| Csomag | Kiadások |
-|---------|----------|
-| `sing-box` | A `stable` ág stabil kiadásai |
-| `sing-box-testing` | A `testing` ág fejlesztői kiadásai, beleértve az alfa- és bétaverziókat, valamint a kiadásra jelölt verziókat |
-| `sing-box-beta` | A `stable` ág előzetes kiadásai |
-| `sing-box-oldstable` | Az előző stabil ág (`oldstable`) kiadásai, ha elérhetők |
-
-<Tabs items={["Debian / APT", "Red Hat / DNF 5", "Red Hat / DNF 4"]}>
+<Tabs items={["Debian / APT", "Redhat / DNF 5", "Redhat / DNF 4"]}>
 <Tab value="Debian / APT">
 
-Ha a rendszeren nem érhető el a `systemd-sysusers`, a sing-box 1.14 telepítése előtt telepítse a `systemd-standalone-sysusers` csomagot.
-
 ```bash
-sudo apt-get update &&
-sudo apt-get install ca-certificates curl &&
-sudo install -d -m 0755 /etc/apt/keyrings &&
-sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
-sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
-sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null <<'EOF_APT' &&
+sudo mkdir -p /etc/apt/keyrings &&
+   sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc &&
+   sudo chmod a+r /etc/apt/keyrings/sagernet.asc &&
+   echo '
 Types: deb
 URIs: https://deb.sagernet.org/
 Suites: *
 Components: *
+Enabled: yes
 Signed-By: /etc/apt/keyrings/sagernet.asc
-EOF_APT
-sudo apt-get update &&
-sudo apt-get install sing-box
+' | sudo tee /etc/apt/sources.list.d/sagernet.sources &&
+   sudo apt-get update &&
+   sudo apt-get install sing-box # or sing-box-testing
 ```
 
 </Tab>
-<Tab value="Red Hat / DNF 5">
+<Tab value="Redhat / DNF 5">
 
 ```bash
-sudo dnf install dnf5-plugins &&
 sudo dnf config-manager addrepo --from-repofile=https://sing-box.app/sing-box.repo &&
-sudo dnf install sing-box
+sudo dnf install sing-box # or sing-box-testing
 ```
 
 </Tab>
-<Tab value="Red Hat / DNF 4">
+<Tab value="Redhat / DNF 4">
 
 ```bash
-sudo dnf install dnf-plugins-core &&
+sudo dnf -y install dnf-plugins-core &&
 sudo dnf config-manager --add-repo https://sing-box.app/sing-box.repo &&
-sudo dnf install sing-box
+sudo dnf install sing-box # or sing-box-testing
 ```
 
 </Tab>
@@ -59,38 +45,34 @@ sudo dnf install sing-box
 
 <Callout type="info">
 
-Egyszerre csak egy csomag legyen telepítve. Ha a `sing-box-beta` csomagról a fejlesztői ágra szeretne váltani, készítsen biztonsági másolatot az `/etc/sing-box/` könyvtárról, majd futtassa a rendszerének megfelelő parancsot.
+Ha már telepítette a `sing-box-beta` csomagot, váltson a `sing-box-testing` csomagra az `/etc/sing-box/config.json` elvesztése nélkül:
 
-- APT – `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing`
-- DNF – `sudo dnf swap sing-box-beta sing-box-testing`
+- Debian / APT: `sudo apt-get update && sudo apt-get remove sing-box-beta && sudo apt-get install sing-box-testing` (ne használja a `purge` parancsot; ha a rendszer rákérdez, tartsa meg a meglévő konfigurációs fájlt)
+- Redhat / DNF: `sudo dnf swap sing-box-beta sing-box-testing`
 
-Az APT használatakor kerülje a `purge` parancsot. Ha a csomagkezelő rákérdez, tartsa meg a meglévő konfigurációs fájlt.
-A váltás után ellenőrizze az `/etc/sing-box/config.json` fájlt. Ha a szolgáltatás futott, indítsa újra a `sudo systemctl restart sing-box` paranccsal.
+Ha a `sing-box` szolgáltatás már futott, a váltás után futtassa a `sudo systemctl restart sing-box` parancsot.
 
 </Callout>
 
 ## Kézi telepítés [#manual-installation]
 
-A [telepítőszkript][installer] letölti a csomagot a [GitHub Releases][releases] oldalról, és tároló hozzáadása nélkül telepíti.
-A szkript a Debian-alapú és az RPM-csomagokat használó disztribúciókat, az Arch Linuxot, az Alpine Linuxot és az OpenWrt-t (`opkg` vagy `apk`) támogatja.
-Ha a `sudo` nem érhető el, futtassa a szkriptet root felhasználóként.
-
-A legújabb stabil kiadást az alábbi paranccsal telepítheti.
+A szkript letölti és telepíti a legújabb csomagot a GitHub kiadásokból
+deb vagy rpm alapú Linux disztribúciókra, ArchLinuxra és OpenWrt-re.
 
 ```shell
 curl -fsSL https://sing-box.app/install.sh | sh
 ```
 
-A `--beta` kapcsolóval a szkript a GitHub kiadási listájának első elemét választja ki. Ez bármelyik ág stabil vagy előzetes kiadása lehet.
+vagy a legújabb bétát:
 
 ```shell
 curl -fsSL https://sing-box.app/install.sh | sh -s -- --beta
 ```
 
-Egy adott kiadás telepítéséhez adja meg a verziószámot a kezdő `v` nélkül. Az `1.14.9` helyére írja a kívánt verziószámot.
+vagy meghatározott verziót:
 
 ```shell
-curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
+curl -fsSL https://sing-box.app/install.sh | sh -s -- --version <version>
 ```
 
 ## Kezelt telepítés [#managed-installation]
@@ -98,133 +80,98 @@ curl -fsSL https://sing-box.app/install.sh | sh -s -- --version 1.14.9
 <Tabs items={["Linux", "macOS", "Windows", "Android", "FreeBSD"]}>
 <Tab value="Linux">
 
-| Csomagkezelő | Platform | Parancs | Verzió |
-|-----------------|----------|---------|---------|
-| pacman | Arch Linux | `sudo pacman -S sing-box` | [![Arch Linux](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch] |
-| Nix | NixOS | `nix-env -iA nixos.sing-box` | [![nixpkgs](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
-| Homebrew | Linux | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
-| apk | Alpine Linux | `apk add sing-box` | [![Alpine Linux](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine] |
-| oma | AOSC OS | `oma install sing-box` | [![AOSC OS](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc] |
+| Típus    | Platform      | Parancs                      | Link                                                                                                          |
+|----------|---------------|------------------------------|---------------------------------------------------------------------------------------------------------------|
+| pacman   | Arch Linux    | `pacman -S sing-box`         | [![Arch Linux package](https://repology.org/badge/version-for-repo/arch/sing-box.svg)][arch]                  |
+| nixpkgs  | NixOS         | `nix-env -iA nixos.sing-box` | [![nixpkgs unstable package](https://repology.org/badge/version-for-repo/nix_unstable/sing-box.svg)][nixpkgs] |
+| Homebrew | macOS / Linux | `brew install sing-box`      | [![Homebrew package](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew]                |
+| APK      | Alpine        | `apk add sing-box`           | [![Alpine Linux Edge package](https://repology.org/badge/version-for-repo/alpine_edge/sing-box.svg)][alpine]  |
+| DEB      | AOSC          | `oma install sing-box`       | [![AOSC package](https://repology.org/badge/version-for-repo/aosc/sing-box.svg)][aosc]                        |
 
 </Tab>
 <Tab value="macOS">
 
-| Csomagkezelő | Parancs | Verzió |
-|-----------------|---------|---------|
-| Homebrew | `brew install sing-box` | [![Homebrew](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
+| Típus    | Platform | Parancs                 | Link                                                                                           |
+|----------|----------|-------------------------|------------------------------------------------------------------------------------------------|
+| Homebrew | macOS    | `brew install sing-box` | [![Homebrew package](https://repology.org/badge/version-for-repo/homebrew/sing-box.svg)][brew] |
 
 </Tab>
 <Tab value="Windows">
 
-| Csomagkezelő | Parancs | Verzió |
-|-----------------|---------|---------|
-| Scoop | `scoop install sing-box` | [![Scoop](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop] |
-| WinGet | `winget install --id SagerNet.sing-box --exact` | [![WinGet](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget] |
-| Chocolatey | `choco install sing-box` | [![Chocolatey](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+| Típus      | Platform | Parancs                                         | Link                                                                                                |
+|------------|----------|-------------------------------------------------|-----------------------------------------------------------------------------------------------------|
+| Scoop      | Windows  | `scoop install sing-box`                        | [![Scoop package](https://repology.org/badge/version-for-repo/scoop/sing-box.svg)][scoop]           |
+| Chocolatey | Windows  | `choco install sing-box`                        | [![Chocolatey package](https://repology.org/badge/version-for-repo/chocolatey/sing-box.svg)][choco] |
+| winget     | Windows  | `winget install --id SagerNet.sing-box --exact` | [![winget package](https://img.shields.io/winget/v/SagerNet.sing-box.svg)][winget]                  |
 
 </Tab>
 <Tab value="Android">
 
-| Csomagkezelő | Parancs | Verzió |
-|-----------------|---------|---------|
-| Termux | `pkg install sing-box` | [![Termux](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
+| Típus  | Platform | Parancs                | Link                                                                                         |
+|--------|----------|------------------------|----------------------------------------------------------------------------------------------|
+| Termux | Android  | `pkg install sing-box` | [![Termux package](https://repology.org/badge/version-for-repo/termux/sing-box.svg)][termux] |
 
 </Tab>
 <Tab value="FreeBSD">
 
-| Csomagkezelő | Parancs | Verzió |
-|-----------------|---------|---------|
-| pkg | `pkg install sing-box` | [![FreeBSD](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
+| Típus      | Platform | Parancs                | Link                                                                                       |
+|------------|----------|------------------------|--------------------------------------------------------------------------------------------|
+| FreshPorts | FreeBSD  | `pkg install sing-box` | [![FreeBSD port](https://repology.org/badge/version-for-repo/freebsd/sing-box.svg)][ports] |
 
 </Tab>
 </Tabs>
 
 ## Problémás források [#problematic-sources]
 
-A `sing-box version` paranccsal ellenőrizheti a telepített verziót, a Go eszközkészlet verzióját és a fordítási címkéket.
-A csomagolási hibákat az adott csomag karbantartóinak jelezze.
+| Típus      | Platform | Link                                                                                      | Problémák                                         |
+|------------|----------|-------------------------------------------------------------------------------------------|---------------------------------------------------|
+| APK        | Alpine   | [aports](https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/community/sing-box)   | Problémás fordításicímke-lista módosítás          |
+| Termux     | Android  | [termux-packages][termux]                                                                 | Problémás fordításicímke-lista módosítás          |
+| FreshPorts | FreeBSD  | [FreeBSD ports][ports]                                                                    | Problémás fordításicímke-lista módosítás          |
 
-| Forrás | Eltérések a hivatalos kiadásoktól |
-|--------|------------------------------------|
-| [Alpine Linux][alpine] | Nem támogatja a kimenő NaiveProxy-kapcsolatokat, valamint a CCM és az OCM funkciót. |
-| [Termux][termux] | Többek között az ACME és a Tailscale támogatása is hiányzik. |
-| [FreeBSD ports][ports] | Alapértelmezés szerint csak a `with_quic` és a `with_utls` címke van engedélyezve. |
-| [Chocolatey][choco] | A csomag verziója elmaradhat a legújabb stabil kiadástól. |
+Ha ezek felhasználója, kérjük, jelentse nekik a problémákat:
 
-A csomagok karbantartóinak a legújabb stabil kiadást, a Go egyik támogatott verzióját, a megfelelő `release/DEFAULT_BUILD_TAGS*` fájlt és a `release/LDFLAGS` fájlt érdemes használniuk.
-A fordítási címkék módosításával egyes funkciók elérhetetlenné válhatnak, vagy csökkenhet a teljesítmény. További részleteket a [Fordítás forráskódból](/installation/build-from-source/) című részben talál.
+1. Kérjük, ne módosítsák a kiadási fordítási címkéket a kapcsolódó funkciók teljes ismerete nélkül: nem alapértelmezett címkék engedélyezése teljesítményromláshoz vezethet; az alapértelmezett címkék hiánya pedig megzavarhatja a felhasználókat.
+2. A sing-box támogatja a fordítást néhány régebbi Go-verzióval is, de ez nem ajánlott (különösen a Go által már nem támogatott verziók esetén).
 
 ## Szolgáltatáskezelés [#service-management]
 
-A hivatalos Linux-csomagokban az `/etc/sing-box/config.json` fájl mintakonfigurációt tartalmaz.
-A szolgáltatás elindítása előtt cserélje le a saját konfigurációjára.
+[systemd][systemd]-alapú Linux rendszereken a telepítés általában már tartalmaz egy sing-box szolgáltatást;
+a szolgáltatást az alábbi parancsokkal kezelheti:
 
-<Tabs items={["systemd", "OpenRC", "OpenWrt"]}>
-<Tab value="systemd">
+| Művelet        | Parancs                                       |
+|----------------|-----------------------------------------------|
+| Engedélyezés   | `sudo systemctl enable sing-box`              |
+| Letiltás       | `sudo systemctl disable sing-box`             |
+| Indítás        | `sudo systemctl start sing-box`               |
+| Leállítás      | `sudo systemctl stop sing-box`                |
+| Kényszerített leállítás | `sudo systemctl kill sing-box`       |
+| Újraindítás    | `sudo systemctl restart sing-box`             |
+| Naplók         | `sudo journalctl -u sing-box --output cat -e` |
+| Élő naplók     | `sudo journalctl -u sing-box --output cat -f` |
 
-Az alapértelmezett [systemd][systemd]-szolgáltatás minden `.json` kiterjesztésű fájlt betölt az `/etc/sing-box/` könyvtárból.
-Különálló példányok futtatásához használja a szolgáltatásegység sablonját. A `sing-box@home` például csak az `/etc/sing-box/home.json` fájlt tölti be.
-
-| Művelet | Parancs |
-|-----------|---------|
-| Konfiguráció ellenőrzése | `sudo sing-box check -C /etc/sing-box` |
-| Automatikus indítás engedélyezése | `sudo systemctl enable sing-box` |
-| Automatikus indítás letiltása | `sudo systemctl disable sing-box` |
-| Indítás | `sudo systemctl start sing-box` |
-| Leállítás | `sudo systemctl stop sing-box` |
-| Konfiguráció újratöltése | `sudo systemctl reload sing-box` |
-| Újraindítás | `sudo systemctl restart sing-box` |
-| Állapot | `sudo systemctl status sing-box` |
-| Naplók megtekintése | `sudo journalctl -u sing-box --output cat -e` |
-| Naplók követése | `sudo journalctl -u sing-box --output cat -f` |
-
-</Tab>
-<Tab value="OpenRC">
-
-Alpine Linux alatt az [OpenRC][openrc] alapértelmezés szerint az `/etc/sing-box/` könyvtárból tölti be a konfigurációt.
-Másik fájl vagy könyvtár használatához állítsa be a `SINGBOX_CONFIG` változót az `/etc/conf.d/sing-box` fájlban.
-
-| Művelet | Parancs |
-|-----------|---------|
-| Konfiguráció ellenőrzése | `rc-service sing-box checkconfig` |
-| Automatikus indítás engedélyezése | `rc-update add sing-box default` |
-| Automatikus indítás letiltása | `rc-update del sing-box default` |
-| Indítás | `rc-service sing-box start` |
-| Leállítás | `rc-service sing-box stop` |
-| Konfiguráció újratöltése | `rc-service sing-box reload` |
-| Újraindítás | `rc-service sing-box restart` |
-
-</Tab>
-<Tab value="OpenWrt">
-
-Az [OpenWrt][openwrt-procd] rendszerben az `/etc/config/sing-box` fájl beállításai szabályozzák a szolgáltatás működését.
-Az `enabled` beállításhoz az `1` értéket kell megadni. A `conffile` alapértelmezett értéke `/etc/sing-box/config.json`.
-
-| Művelet | Parancs |
-|-----------|---------|
-| Automatikus indítás engedélyezése | `/etc/init.d/sing-box enable` |
-| Automatikus indítás letiltása | `/etc/init.d/sing-box disable` |
-| Indítás | `/etc/init.d/sing-box start` |
-| Leállítás | `/etc/init.d/sing-box stop` |
-| Újraindítás | `/etc/init.d/sing-box restart` |
-| Naplók megtekintése | `logread -e sing-box` |
-| Naplók követése | `logread -f -e sing-box` |
-
-</Tab>
-</Tabs>
-
-[installer]: https://sing-box.app/install.sh
-[releases]: https://github.com/SagerNet/sing-box/releases
 [alpine]: https://pkgs.alpinelinux.org/packages?name=sing-box
+
 [arch]: https://archlinux.org/packages/extra/x86_64/sing-box/
+
 [nixpkgs]: https://github.com/NixOS/nixpkgs/blob/nixos-unstable/pkgs/by-name/si/sing-box/package.nix
+
 [brew]: https://formulae.brew.sh/formula/sing-box
-[choco]: https://community.chocolatey.org/packages/sing-box
+
+[openwrt]: https://github.com/openwrt/packages/tree/master/net/sing-box
+
+[immortalwrt]: https://github.com/immortalwrt/packages/tree/master/net/sing-box
+
+[choco]: https://chocolatey.org/packages/sing-box
+
 [scoop]: https://github.com/ScoopInstaller/Main/blob/master/bucket/sing-box.json
+
 [winget]: https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SagerNet/sing-box
+
 [termux]: https://github.com/termux/termux-packages/tree/master/packages/sing-box
-[ports]: https://www.freshports.org/net/sing-box/
+
+[ports]: https://www.freshports.org/net/sing-box
+
 [aosc]: https://packages.aosc.io/packages/sing-box
+
 [systemd]: https://systemd.io/
-[openrc]: https://github.com/OpenRC/openrc
-[openwrt-procd]: https://openwrt.org/docs/guide-developer/procd-init-scripts

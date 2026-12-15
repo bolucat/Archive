@@ -11,6 +11,13 @@ export function createQueryBindings(rpc: RpcClient) {
         queryKey: ['rpcDescribe', ...args],
         queryFn: () => commands.rpcDescribe(...args),
       }),
+    getUsageNoticeRequired: (
+      ...args: Parameters<typeof commands.getUsageNoticeRequired>
+    ) =>
+      queryOptions({
+        queryKey: ['getUsageNoticeRequired', ...args],
+        queryFn: () => commands.getUsageNoticeRequired(...args),
+      }),
     getHttpServerStatus: (
       ...args: Parameters<typeof commands.getHttpServerStatus>
     ) =>
@@ -218,6 +225,13 @@ export function createQueryBindings(rpc: RpcClient) {
         queryKey: ['clashApiGetProvidersRules', ...args],
         queryFn: () => commands.clashApiGetProvidersRules(...args),
       }),
+    clashApiGetRuleProviderContent: (
+      ...args: Parameters<typeof commands.clashApiGetRuleProviderContent>
+    ) =>
+      queryOptions({
+        queryKey: ['clashApiGetRuleProviderContent', ...args],
+        queryFn: () => commands.clashApiGetRuleProviderContent(...args),
+      }),
     clashApiGetGroupDelay: (
       ...args: Parameters<typeof commands.clashApiGetGroupDelay>
     ) =>
@@ -300,6 +314,13 @@ export function createQueryBindings(rpc: RpcClient) {
       queryOptions({
         queryKey: ['getAppSettings', ...args],
         queryFn: () => commands.getAppSettings(...args),
+      }),
+    getFirstRunStatus: (
+      ...args: Parameters<typeof commands.getFirstRunStatus>
+    ) =>
+      queryOptions({
+        queryKey: ['getFirstRunStatus', ...args],
+        queryFn: () => commands.getFirstRunStatus(...args),
       }),
     getAppConfig: (...args: Parameters<typeof commands.getAppConfig>) =>
       queryOptions({
@@ -684,6 +705,9 @@ export function createQueryBindings(rpc: RpcClient) {
     rpcDescribe: (
       ...args: Partial<Parameters<typeof commands.rpcDescribe>>
     ) => ['rpcDescribe', ...args],
+    getUsageNoticeRequired: (
+      ...args: Partial<Parameters<typeof commands.getUsageNoticeRequired>>
+    ) => ['getUsageNoticeRequired', ...args],
     getHttpServerStatus: (
       ...args: Partial<Parameters<typeof commands.getHttpServerStatus>>
     ) => ['getHttpServerStatus', ...args],
@@ -786,6 +810,11 @@ export function createQueryBindings(rpc: RpcClient) {
     clashApiGetProvidersRules: (
       ...args: Partial<Parameters<typeof commands.clashApiGetProvidersRules>>
     ) => ['clashApiGetProvidersRules', ...args],
+    clashApiGetRuleProviderContent: (
+      ...args: Partial<
+        Parameters<typeof commands.clashApiGetRuleProviderContent>
+      >
+    ) => ['clashApiGetRuleProviderContent', ...args],
     clashApiGetGroupDelay: (
       ...args: Partial<Parameters<typeof commands.clashApiGetGroupDelay>>
     ) => ['clashApiGetGroupDelay', ...args],
@@ -825,6 +854,9 @@ export function createQueryBindings(rpc: RpcClient) {
     getAppSettings: (
       ...args: Partial<Parameters<typeof commands.getAppSettings>>
     ) => ['getAppSettings', ...args],
+    getFirstRunStatus: (
+      ...args: Partial<Parameters<typeof commands.getFirstRunStatus>>
+    ) => ['getFirstRunStatus', ...args],
     getAppConfig: (
       ...args: Partial<Parameters<typeof commands.getAppConfig>>
     ) => ['getAppConfig', ...args],
@@ -1094,6 +1126,14 @@ export function createQueryBindings(rpc: RpcClient) {
         mutationFn: (input: {
           channel: Parameters<typeof commands.setReleaseChannel>[0]
         }) => commands.setReleaseChannel(input.channel),
+      }),
+    acceptUsageNotice: () =>
+      mutationOptions({
+        mutationKey: ['acceptUsageNotice'],
+        mutationFn: (input: {
+          revision: Parameters<typeof commands.acceptUsageNotice>[0]
+          language: Parameters<typeof commands.acceptUsageNotice>[1]
+        }) => commands.acceptUsageNotice(input.revision, input.language),
       }),
     checkAppUpdate: () =>
       mutationOptions({
@@ -1932,6 +1972,7 @@ export function createQueryBindings(rpc: RpcClient) {
     retryConfigurationRuntime: () => ['retryConfigurationRuntime'],
     retryConfigurationEffect: () => ['retryConfigurationEffect'],
     setReleaseChannel: () => ['setReleaseChannel'],
+    acceptUsageNotice: () => ['acceptUsageNotice'],
     checkAppUpdate: () => ['checkAppUpdate'],
     downloadAppUpdate: () => ['downloadAppUpdate'],
     cancelAppUpdateDownload: () => ['cancelAppUpdateDownload'],

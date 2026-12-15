@@ -453,3 +453,34 @@ it('switches playback engine to custom external player and updates path via inpu
     expect(native.updateSettings).toHaveBeenCalledWith(2, { playbackPreferences: { customPlayerPath: '/Applications/IINA.app' } })
   } finally { wrapper.unmount() }
 })
+
+it.each([
+  ['Win32', null], ['Linux x86_64', null], ['MacIntel', null],
+  ['MacIntel', ''], ['MacIntel', 'eac3'], ['MacIntel', 'truehd'], ['MacIntel', 'eac3,truehd'],
+] as const)('gates Dolby passthrough for %s with %s', async (platform, formats) => {
+  const call = vi.mocked(native.nativeCall)
+  const previous = call.getMockImplementation()
+  call.mockImplementation(async cmd => cmd === 'player_coreaudio_dolby' ? formats : undefined)
+  const mock = vi.spyOn(navigator, 'platform', 'get').mockReturnValue(platform)
+  try {
+    const wrapper = await render()
+    await navigate(wrapper, 'audio')
+    const toggle = wrapper.find('[data-testid="playback-dolbyPassthrough"]')
+    expect(toggle.exists()).toBe(platform !== 'MacIntel' || formats !== null)
+    if (formats !== null) {
+      const note = wrapper.get('[data-testid="coreaudio-formats"]').text()
+      expect(note.includes('PCM')).toBe(!formats)
+      expect(note.includes('Dolby Digital Plus')).toBe(formats.includes('eac3'))
+      expect(note.includes('TrueHD')).toBe(formats.includes('truehd'))
+    }
+    if (toggle.exists()) {
+      await toggle.trigger('click')
+      await flushPromises()
+      expect(native.updateSettings).toHaveBeenCalledWith(0, { playbackPreferences: { dolbyPassthrough: true } })
+    }
+    wrapper.unmount()
+  } finally {
+    call.mockImplementation(previous ?? (async () => undefined))
+    mock.mockRestore()
+  }
+})
