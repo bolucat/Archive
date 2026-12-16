@@ -160,7 +160,14 @@
             android:name=".ui.mobile.ScannerActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.tv.scanner.TvScannerActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.mobile.LogcatActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.tv.logcat.TvLogcatActivity"
+            android:windowSoftInputMode="stateUnchanged|adjustResize"
             android:exported="false" />
         <activity
             android:name=".ui.mobile.RoutingSettingActivity"
@@ -251,6 +258,10 @@
             android:exported="false" />
         <activity
             android:name=".ui.mobile.BackupActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.tv.backup.TvBackupActivity"
+            android:windowSoftInputMode="stateUnchanged|adjustResize"
             android:exported="false" />
         <activity
             android:name=".ui.mobile.AboutActivity"

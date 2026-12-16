@@ -33,10 +33,25 @@ pub struct ClientGuard {
 }
 
 impl ClientGuard {
-	/// Cancel the client and wait (bounded) for it to drain.
-	pub async fn shutdown(mut self) {
+	/// Wait for the client to exit without requesting shutdown. Safe to use in
+	/// `tokio::select!`. The result can be observed once, after which another wait fails.
+	pub async fn wait(&mut self) -> eyre::Result<()> {
+		self.runtime.wait().await
+	}
+
+	/// Cancel the client and return its run result, or success if already observed.
+	/// Cancelling this future leaves the drain running. Resume with either method
+	/// within the original ten-second shutdown budget.
+	pub async fn shutdown_result(&mut self) -> eyre::Result<()> {
 		self.cancel.cancel();
-		self.runtime.shutdown().await;
+		self.runtime.shutdown().await
+	}
+
+	/// Cancel the client and log any drain error. Use [`Self::shutdown_result`] to handle it.
+	pub async fn shutdown(mut self) {
+		if let Err(error) = self.shutdown_result().await {
+			tracing::error!("TUIC client shutdown failed: {error:#}");
+		}
 	}
 }
 
@@ -49,7 +64,7 @@ impl Drop for ClientGuard {
 
 /// Run the TUIC client with the given configuration.
 ///
-/// Constructs a wind [`App`], registers the [`TuicClientPlugin`], and returns
+/// Constructs a wind [`App`], registers the client listeners, and returns
 /// a [`ClientGuard`] once the SOCKS5 inbound has bound its listen socket.
 pub async fn run(cfg: Config) -> eyre::Result<ClientGuard> {
 	run_with_cancel(cfg, CancellationToken::new()).await
@@ -61,15 +76,32 @@ pub async fn run(cfg: Config) -> eyre::Result<ClientGuard> {
 /// a caller can bind to `127.0.0.1:0` and read the OS-assigned port without a
 /// bind/unbind race.
 pub async fn run_with_cancel(cfg: Config, cancel: CancellationToken) -> eyre::Result<ClientGuard> {
-	let (addr_tx, mut addr_rx) = tokio::sync::watch::channel(None::<SocketAddr>);
-	// The app deadline includes eager setup. Leave room for the full
-	// configured handshake timeout in addition to Wind's listener startup.
-	let mut app = App::new();
-	if !cfg.relay.lazy {
-		app = app.set_startup_timeout(std::time::Duration::from_secs(30).saturating_add(cfg.relay.timeout));
+	start(cfg.into_runtime()?, cancel).await
+}
+
+impl config::RuntimeConfig {
+	pub async fn run(self) -> eyre::Result<ClientGuard> {
+		start(self, CancellationToken::new()).await
 	}
-	let plugin = TuicClientPlugin::new(cfg).with_bound_addr(addr_tx);
-	let mut runtime = Runtime::launch(app, plugin, cancel.clone(), "client").await?;
+}
+
+async fn start(cfg: config::RuntimeConfig, cancel: CancellationToken) -> eyre::Result<ClientGuard> {
+	let (addr_tx, mut addr_rx) = tokio::sync::watch::channel(None::<SocketAddr>);
+	let relay = cfg.relay.settings();
+	let single_attempt = relay.lazy && !relay.reconnect;
+	let eager_timeout = (!relay.lazy).then_some(relay.timeout);
+	let plugin = TuicClientPlugin::from_runtime(Ok(cfg)).with_bound_addr(addr_tx);
+	let mut runtime = if single_attempt {
+		// Wind's one-shot factory preserves an interrupted dial and caches failure.
+		Runtime::launch(App::new(), plugin, cancel.clone(), "client").await?
+	} else {
+		// Budget for eager setup in addition to Wind's listener startup.
+		let mut app = App::new();
+		if let Some(timeout) = eager_timeout {
+			app = app.set_startup_timeout(std::time::Duration::from_secs(30).saturating_add(timeout));
+		}
+		Runtime::launch(app, plugin::StandaloneClient(plugin), cancel.clone(), "client").await?
+	};
 	let startup = runtime.bound_address(&mut addr_rx, "client SOCKS5 inbound").await;
 
 	match startup {
@@ -78,9 +110,6 @@ pub async fn run_with_cancel(cfg: Config, cancel: CancellationToken) -> eyre::Re
 			cancel,
 			runtime,
 		}),
-		Err(error) => {
-			runtime.shutdown().await;
-			Err(error)
-		}
+		Err(error) => Err(runtime.rollback(error).await),
 	}
 }

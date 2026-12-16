@@ -40,10 +40,25 @@ pub struct ServerGuard {
 }
 
 impl ServerGuard {
-	/// Cancel the server and wait (bounded) for it to drain.
-	pub async fn shutdown(mut self) {
+	/// Wait for the server to exit without requesting shutdown. Safe to use in
+	/// `tokio::select!`. The result can be observed once, after which another wait fails.
+	pub async fn wait(&mut self) -> eyre::Result<()> {
+		self.runtime.wait().await
+	}
+
+	/// Cancel the server and return its run result, or success if already observed.
+	/// Cancelling this future leaves the drain running. Resume with either method
+	/// within the original ten-second shutdown budget.
+	pub async fn shutdown_result(&mut self) -> eyre::Result<()> {
 		self.cancel.cancel();
-		self.runtime.shutdown().await;
+		self.runtime.shutdown().await
+	}
+
+	/// Cancel the server and log any drain error. Use [`Self::shutdown_result`] to handle it.
+	pub async fn shutdown(mut self) {
+		if let Err(error) = self.shutdown_result().await {
+			tracing::error!("TUIC server shutdown failed: {error:#}");
+		}
 	}
 }
 
@@ -69,9 +84,23 @@ pub async fn run(cfg: Config) -> eyre::Result<ServerGuard> {
 /// caller can bind to `0.0.0.0:0` and read the OS-assigned port without a
 /// bind/unbind race.
 pub async fn run_with_cancel(cfg: Config, cancel: CancellationToken) -> eyre::Result<ServerGuard> {
+	start(config::StartupConfig::from_public(cfg), cancel).await
+}
+
+/// Startup path shared with the binary. Keep parsed routing rules owned by
+/// the loader until they reach the router.
+#[doc(hidden)]
+pub async fn run_from_cli(cli: Cli, env: config::EnvState) -> eyre::Result<(ServerGuard, log::LogGuards)> {
+	let file = config::load_config(cli, env).await?;
+	let guards = log::init(file.config())?;
+	let server = start(file, CancellationToken::new()).await?;
+	Ok((server, guards))
+}
+
+async fn start(cfg: config::StartupConfig, cancel: CancellationToken) -> eyre::Result<ServerGuard> {
 	let (addr_tx, mut addr_rx) = tokio::sync::watch::channel(None::<SocketAddr>);
-	let restful_channel = cfg.restful.enabled.then(restful::restful_addr_channel);
-	let plugin = TuicServerPlugin::new(cfg).with_bound_addr(addr_tx);
+	let restful_channel = cfg.config().restful.enabled.then(restful::restful_addr_channel);
+	let plugin = TuicServerPlugin::from_startup(cfg).with_bound_addr(addr_tx);
 	let (plugin, restful_receiver) = match restful_channel {
 		Some((tx, rx)) => (plugin.with_restful_bound_addr(tx), Some(rx)),
 		None => (plugin, None),
@@ -103,9 +132,6 @@ pub async fn run_with_cancel(cfg: Config, cancel: CancellationToken) -> eyre::Re
 			cancel,
 			runtime,
 		}),
-		Err(error) => {
-			runtime.shutdown().await;
-			Err(error)
-		}
+		Err(error) => Err(runtime.rollback(error).await),
 	}
 }
