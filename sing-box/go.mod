@@ -42,16 +42,17 @@ require (
 	github.com/sagernet/sing v0.9.7-0.20261215065026-5380e42d66c5
 	github.com/sagernet/sing-anytls v0.0.0-20261130041010-3d7db6ab4eb1
 	github.com/sagernet/sing-cloudflared v0.1.4-0.20261215151234-52a3a5dde868
-	github.com/sagernet/sing-ikev2 v0.0.0-20261215040758-3ccc2fd0e583
+	github.com/sagernet/sing-ikev2 v0.0.0-20261217042009-10b5bf01520b
 	github.com/sagernet/sing-mux v0.3.10-0.20261130041448-9cdc0254e52b
-	github.com/sagernet/sing-openconnect v0.1.1-0.20261212042432-a68be7bbf3dd
-	github.com/sagernet/sing-openvpn v0.1.1-0.20261215040731-74f4ff0a0eea
+	github.com/sagernet/sing-openconnect v0.1.1-0.20261217090410-af1e0fb9e9c7
+	github.com/sagernet/sing-openvpn v0.1.1-0.20261217042010-ab47cee6201b
 	github.com/sagernet/sing-quic v0.7.2-0.20261207120018-5d931954bd65
 	github.com/sagernet/sing-shadowsocks v0.2.9-0.20261213145502-4f499931b16e
 	github.com/sagernet/sing-shadowsocks2 v0.2.2-0.20261130040933-46f0d2cda3d6
 	github.com/sagernet/sing-shadowtls v0.2.2-0.20261130041900-48a23e99c5db
 	github.com/sagernet/sing-snell v0.0.0-20261130040758-408285b2f496
-	github.com/sagernet/sing-tun v0.9.7-0.20261215065202-9b1f375535b1
+	github.com/sagernet/sing-sstp v0.0.0-20261217042009-7984c15784a9
+	github.com/sagernet/sing-tun v0.9.7-0.20261217104837-1f4fbb5fdec8
 	github.com/sagernet/sing-usbip v0.0.0-20261215065319-9b98aa2e5327
 	github.com/sagernet/sing-vmess v0.2.9-0.20261215040148-b26a184b5b73
 	github.com/sagernet/smux v1.5.50-sing-box-mod.1
@@ -74,6 +75,7 @@ require (
 	golang.org/x/term v0.48.0
 	golang.org/x/text v0.44.0
 	golang.zx2c4.com/wireguard/wgctrl v0.0.0-20241231184526-a9ab2273dd10
+	golang.zx2c4.com/wireguard/windows v1.0.1
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
 	howett.net/plist v1.0.1
@@ -190,7 +192,6 @@ require (
 	golang.org/x/time v0.16.0 // indirect
 	golang.org/x/tools v0.53.0 // indirect
 	golang.zx2c4.com/wintun v0.0.0-20230126152724-0fa3db229ce2 // indirect
-	golang.zx2c4.com/wireguard/windows v1.0.1 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20260817212433-ac3dfec99bb1 // indirect
 	lukechampine.com/blake3 v1.3.0 // indirect
 	zombiezen.com/go/capnproto2 v2.18.2+incompatible // indirect

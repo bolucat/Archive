@@ -88,6 +88,20 @@ index a810c82..e691288 100644
 +      !endif
 +
        !ifdef MENU_FILENAME
+diff --git a/out/toolsets/windows.js b/out/toolsets/windows.js
+index 8ac30dd..78ab891 100644
+--- a/out/toolsets/windows.js
++++ b/out/toolsets/windows.js
+@@ -216,6 +216,9 @@ async function getMakeNsisPath(nsis, customBinary) {
+     if (nsis === "0.0.0" || nsis == null) {
+         return legacyBundle(bundlePath);
+     }
++    if (process.platform === "win32" && nsis.startsWith("1.") && !customBinary?.url) {
++        return legacyBundle(path.resolve(bundlePath, "windows"));
++    }
+     return entrypointBundle(bundlePath);
+ }
+ async function getNsisPluginsPath(nsis, customNsisResources) {
 diff --git a/out/targets/LinuxTargetHelper.js b/out/targets/LinuxTargetHelper.js
 index ffbe959..8263a21 100644
 --- a/out/targets/LinuxTargetHelper.js

@@ -1,4 +1,3 @@
-minimumReleaseAge: 10080
 trustPolicy: no-downgrade
 trustPolicyIgnoreAfter: 259200
 patchedDependencies:
@@ -10,3 +9,5 @@ allowBuilds:
   electron: true
   electron-winstaller: true
   esbuild: true
+minimumReleaseAgeExclude:
+  - electron@45.8.0

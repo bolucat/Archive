@@ -546,7 +546,7 @@ async function action(name:string,args:unknown[]):Promise<any>{
    const source=account.value,row=rawEntries.get(file.file_id),directory=generation
    const current=()=>!disposed&&actionContext===sourceGeneration&&directory===generation&&playback===playbackRevision
    if(row&&isMountedPlaylist(source,row)&&source)return await playSource(source,row,undefined,current)
-   if(await openMediaFile({sourceId:props.sourceId,fileId:file.file_id,name:file.name,size:file.size,parentId:currentPath}))return
+   if(!row?.playable&&await openMediaFile({sourceId:props.sourceId,fileId:file.file_id,name:file.name,size:file.size,parentId:currentPath}))return
    if(!current())return
    if(props.local)return await nativeCall('player_open_local',{sourceId:props.sourceId,relativePath:file.file_id})
    if(!source||!row)throw Error('来源或文件已失效')
@@ -653,6 +653,7 @@ function dismissMenuKey(event:KeyboardEvent){
 watch(dialog,()=>folderPreview.value?.cancel())
 watch(()=>[JSON.stringify(account.value),settings.uiFolderPreviewEnabled],()=>folderPreview.value?.cancel())
 function hoverFolder(event:MouseEvent){
+ if(!event.altKey)return
  const target=event.target instanceof Element?event.target:null,row=target?.closest<HTMLElement>('.fileitem,.griditem')
  if(!row||!settings.uiFolderPreviewEnabled||event.relatedTarget instanceof Node&&row.contains(event.relatedTarget))return
  const title=row.querySelector('button.select')?.getAttribute('title')

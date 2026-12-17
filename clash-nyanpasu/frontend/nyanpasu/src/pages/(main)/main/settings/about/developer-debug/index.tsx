@@ -11,12 +11,14 @@ import { PageTitle } from '@/components/page-title'
 import { m } from '@/paraglide/messages'
 import { createFileRoute } from '@tanstack/react-router'
 import { useDebugPageVisibility } from '../../_modules/debug-visibility'
+import ActivityDebug from './_modules/activity-debug'
 import BlockTaskViewer from './_modules/block-task-viewer'
 import ChangelogPreview from './_modules/changelog-preview'
 import ConfigurationStatus from './_modules/configuration-status'
 import CrashSimulation from './_modules/crash-simulation'
 import ErrorReportingDebug from './_modules/error-reporting-debug'
 import KVStorage from './_modules/kv-storage'
+import LogoEasterEggPreview from './_modules/logo-easter-egg-preview'
 import MockConnectionsSwitch from './_modules/mock-connections-switch'
 import MockTrafficSwitch from './_modules/mock-traffic-switch'
 import WindowDebug from './_modules/window-debug'
@@ -76,11 +78,17 @@ function RouteComponent() {
               : 'pointer-events-none space-y-4 opacity-38 transition-opacity duration-150 select-none'
           }
         >
+          <ActivityDebug />
+
           <RequireCapability permission="system:read">
             <ConfigurationStatus />
           </RequireCapability>
 
           <WindowDebug />
+
+          <RequireCapability command="set_logo_easter_egg_preview">
+            <LogoEasterEggPreview />
+          </RequireCapability>
 
           <ErrorReportingDebug />
 

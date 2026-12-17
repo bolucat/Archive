@@ -26,7 +26,6 @@ const glibcVersion = "2.28";
 const rustTargets = {
   x64: "x86_64-unknown-linux-gnu",
   arm64: "aarch64-unknown-linux-gnu",
-  armv7l: "armv7-unknown-linux-gnueabihf",
 } as const;
 
 export const waylandMenuSourcePaths = [

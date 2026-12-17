@@ -1,8 +1,8 @@
 # sing-box-for-desktop
 
-Experimental Windows client for sing-box, the universal proxy platform.
+Experimental Windows and Linux client for sing-box, the universal proxy platform.
 
-Linux support is on the way.
+Release packages target x64 and ARM64.
 
 ## License
 

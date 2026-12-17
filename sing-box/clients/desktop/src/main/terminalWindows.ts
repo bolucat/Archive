@@ -37,41 +37,45 @@ export function registerTerminalWindows(onAllClosed: () => void): Set<BrowserWin
     if (typeof text !== "string") {
       throw new Error("invalid terminal clipboard text");
     }
-    clipboard.writeText(text);
+    return clipboard.writeText(text);
   });
 
-  ipcMain.handle(TERMINAL_CONTEXT_MENU, (event, selectionText: unknown) => {
-    const window = terminalWindow(event.sender);
-    if (typeof selectionText !== "string") {
-      throw new Error("invalid terminal selection");
-    }
-    const language = desktopLanguageFromLocale(preferredLocale());
-    const pasteEnabled = clipboard.readText() !== "";
-    return new Promise<TerminalContextMenuResult>((resolve) => {
-      let resolved = false;
-      const finish = (result: TerminalContextMenuResult) => {
-        if (!resolved) {
-          resolved = true;
-          resolve(result);
-        }
-      };
-      Menu.buildFromTemplate([
-        {
-          label: translateDesktop(language, "Copy"),
-          enabled: selectionText !== "",
-          click: () => {
-            clipboard.writeText(selectionText);
-            finish({ action: "copy" });
+  ipcMain.handle(
+    TERMINAL_CONTEXT_MENU,
+    async (event, selectionText: unknown): Promise<TerminalContextMenuResult> => {
+      const window = terminalWindow(event.sender);
+      if (typeof selectionText !== "string") {
+        throw new Error("invalid terminal selection");
+      }
+      const pasteEnabled = (await clipboard.readText()) !== "";
+      if (window.isDestroyed()) {
+        return null;
+      }
+      const language = desktopLanguageFromLocale(preferredLocale());
+      const action = await new Promise<"copy" | "paste" | null>((resolve) => {
+        Menu.buildFromTemplate([
+          {
+            label: translateDesktop(language, "Copy"),
+            enabled: selectionText !== "",
+            click: () => resolve("copy"),
           },
-        },
-        {
-          label: translateDesktop(language, "Paste"),
-          enabled: pasteEnabled,
-          click: () => finish({ action: "paste", text: clipboard.readText() }),
-        },
-      ]).popup({ window, callback: () => finish(null) });
-    });
-  });
+          {
+            label: translateDesktop(language, "Paste"),
+            enabled: pasteEnabled,
+            click: () => resolve("paste"),
+          },
+        ]).popup({ window, callback: () => resolve(null) });
+      });
+      if (action === "copy") {
+        await clipboard.writeText(selectionText);
+        return { action };
+      }
+      if (action === "paste") {
+        return { action, text: await clipboard.readText() };
+      }
+      return null;
+    },
+  );
 
   ipcMain.handle(TERMINAL_WINDOW_OPEN, async (_event, route: string) => {
     const overlay = titleBarOverlay();

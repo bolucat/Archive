@@ -2,20 +2,24 @@ import type { ReactNode } from 'react'
 import { expect, test, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page } from 'vitest/browser'
+import { ActivityProvider } from '@/components/activity/activity-provider'
 import '@/assets/styles/tailwind.css'
 import '@nyanpasu/theme/styles/theme.css'
 import { SnackbarProvider } from '@nyanpasu/ui/snackbar'
-import { BrowserFeedbackProvider } from '@/components/providers/browser-feedback-provider'
+import { FeedbackProvider } from '@/components/providers/feedback-provider'
 import { m } from '@/paraglide/messages'
 import { ask, message } from '@/utils/notification'
 import { PlatformProvider } from '@nyanpasu/platform/react'
 import { RpcFailure } from '@nyanpasu/rpc'
 
+vi.mock(import('@nyanpasu/platform'), { spy: true })
 function Providers({ children }: { children: ReactNode }) {
   return (
     <PlatformProvider platform={{ surface: 'browser', clientOs: 'linux' }}>
       <SnackbarProvider>
-        <BrowserFeedbackProvider>{children}</BrowserFeedbackProvider>
+        <ActivityProvider>
+          <FeedbackProvider>{children}</FeedbackProvider>
+        </ActivityProvider>
       </SnackbarProvider>
     </PlatformProvider>
   )
@@ -109,6 +113,7 @@ test('errors use an alert dialog and copy details on request', async ({
   await expect
     .element(page.getByText('Could not save the profile'))
     .toBeInTheDocument()
+  await page.getByRole('button', { name: m.common_details() }).click()
   await expect
     .element(page.getByRole('alertdialog'))
     .toHaveAttribute('data-tone', 'destructive')
@@ -142,6 +147,7 @@ test('warnings use an alert dialog without a copy action', async ({
   await expect
     .element(page.getByText('The update check timed out'))
     .toBeInTheDocument()
+  await page.getByRole('button', { name: m.common_details() }).click()
   await expect
     .element(page.getByRole('alertdialog'))
     .toHaveAttribute('data-tone', 'destructive')
@@ -199,6 +205,32 @@ test('transient info snackbars do not dismiss an active confirmation and queued 
   await expect
     .element(page.getByText('A later warning arrived'))
     .toBeInTheDocument()
-  await page.getByRole('button', { name: m.common_close() }).click()
   await expect(queuedWarning).resolves.toBeUndefined()
+})
+
+test('desktop errors return before details open and never invoke native messaging', async ({
+  onTestFinished,
+}) => {
+  const view = await render(
+    <Providers>
+      <p>content</p>
+    </Providers>,
+  )
+  const platform = await import('@nyanpasu/platform')
+  const runtime = platform.detectRuntime()
+  const detect = vi.mocked(platform.detectRuntime).mockReturnValue({
+    ...runtime,
+    bridge: 'tauri',
+    platform: { ...runtime.platform, surface: 'desktop' },
+  })
+  onTestFinished(() => {
+    detect.mockRestore()
+    return view.unmount()
+  })
+  await message('Save failed', { kind: 'error', candidate: 'test' })
+  await expect.element(page.getByRole('alertdialog')).not.toBeInTheDocument()
+  await page.getByRole('button', { name: m.common_details() }).click()
+  await expect
+    .element(page.getByRole('button', { name: m.inspect_candidate_view() }))
+    .toBeInTheDocument()
 })

@@ -9,13 +9,18 @@ import {
 } from 'react'
 import { SnackbarProvider } from '@nyanpasu/ui/snackbar'
 import { TooltipProvider } from '@nyanpasu/ui/tooltip'
+import {
+  ActivityProvider,
+  usePublish,
+} from '@/components/activity/activity-provider'
+import { ConfigurationBridge } from '@/components/activity/bridges/config'
 import { AuthBootstrapGate } from '@/components/auth/auth-bootstrap-gate'
 import { useCapabilities } from '@/components/auth/capabilities'
 import { ImportUrlProvider } from '@/components/profile-import/import-url-provider'
 import { useProfileLookup } from '@/components/profile-label'
 import { BlockTaskProvider } from '@/components/providers/block-task-provider'
-import { BrowserFeedbackProvider } from '@/components/providers/browser-feedback-provider'
 import CustomCssProvider from '@/components/providers/custom-css-provider'
+import { FeedbackProvider } from '@/components/providers/feedback-provider'
 import { LanguageProvider } from '@/components/providers/language-provider'
 import SystemFontSync from '@/components/providers/system-font-sync'
 import { ExperimentalThemeProvider } from '@/components/providers/theme-provider'
@@ -28,15 +33,16 @@ import {
   degradationReasonMessage,
   publicDegradationReasonMessage,
 } from '@/utils/ipc-error'
-import { message } from '@/utils/notification'
 import { profileDialogLabel, type ProfileLabel } from '@/utils/profile-label'
+import { detectRuntime, type RuntimeInfo } from '@nyanpasu/platform'
 import {
-  createWindowAdapter,
-  detectRuntime,
-  type RuntimeInfo,
-} from '@nyanpasu/platform'
-import { PlatformProvider, usePlatform } from '@nyanpasu/platform/react'
+  PlatformProvider,
+  usePlatform,
+  useRuntime,
+  useWindowAdapter,
+} from '@nyanpasu/platform/react'
 import {
+  ConfigurationStatusProvider,
   NyanpasuQueryProvider,
   useSettings,
   type AnyDegradation,
@@ -76,8 +82,20 @@ function RootPlatformBoundary({ children }: { children: ReactNode }) {
   )
 }
 
+function CloseWindowButton() {
+  const appWindow = useWindowAdapter()
+
+  return (
+    <button
+      className="bg-surface-container-high text-on-surface cursor-pointer px-3 py-2"
+      onClick={() => appWindow?.close()}
+    >
+      Close Window
+    </button>
+  )
+}
+
 export const Catch = ({ error }: ErrorComponentProps) => {
-  const [appWindow] = useState(createWindowAdapter)
   // A window that failed to render is still shown, with the error.
   useEffect(reportWindowReady, [])
 
@@ -117,12 +135,7 @@ export const Catch = ({ error }: ErrorComponentProps) => {
             Reload Resource
           </button>
 
-          <button
-            className="bg-surface-container-high text-on-surface cursor-pointer px-3 py-2"
-            onClick={() => appWindow?.close()}
-          >
-            Close Window
-          </button>
+          <CloseWindowButton />
         </div>
       </div>
     </RootPlatformBoundary>
@@ -229,6 +242,8 @@ function MutationDegradationNotifier({
   handler: RefObject<DegradationHandler | null>
   canRead: boolean
 }) {
+  const publish = usePublish()
+  const { bridge } = useRuntime()
   const profiles = useProfileLookup({ enabled: canRead })
   useEffect(() => {
     const notify: DegradationHandler = (degradations) => {
@@ -246,34 +261,40 @@ function MutationDegradationNotifier({
         })
       }
 
-      const items = degradations
-        .map((degradation) =>
-          formatDegradationItem(degradation, (id) =>
-            profileDialogLabel(profiles, id),
-          ),
-        )
-        .join('; ')
-      // Public degradations never name a candidate.
-      const candidate = degradations
-        .map((degradation) =>
-          'message' in degradation
+      for (const degradation of degradations) {
+        const phase = localizeDegradationPhase(degradation.phase)
+        const candidate =
+          bridge === 'tauri' && 'message' in degradation
             ? degradationCandidateId(degradation.reason)
-            : undefined,
+            : undefined
+        const detail = formatDegradationItem(degradation, (id) =>
+          profileDialogLabel(profiles, id),
         )
-        .find((id) => id !== undefined)
-      message(m.mutation_degraded_summary({ items }), {
-        title: m.mutation_degraded_title(),
-        kind: 'warning',
-        candidate,
-      }).catch((error) => {
-        console.error('[mutation-degradation] failed to show warning', error)
-      })
+        publish({
+          type: 'upsert',
+          increment: true,
+          notice: {
+            key: 'degradation:' + degradation.phase,
+            source: 'config',
+            severity: 'warning',
+            title: {
+              key: 'mutation_degraded_summary',
+              params: { items: phase },
+            },
+            detail,
+            candidate,
+            actions: candidate
+              ? [{ kind: 'details' }, { kind: 'candidate', id: candidate }]
+              : [{ kind: 'details' }],
+          },
+        })
+      }
     }
     handler.current = notify
     return () => {
       if (handler.current === notify) handler.current = null
     }
-  }, [handler, profiles])
+  }, [handler, profiles, publish, bridge])
   return null
 }
 
@@ -326,23 +347,28 @@ function AuthenticatedApp() {
   const appTree = (
     <TooltipProvider>
       <SnackbarProvider>
-        <BrowserFeedbackProvider>
-          <ImportUrlProvider>
-            <WindowReadyReporter canRead={canReadSettings} />
-            <SystemFontSync />
-            <MutationDegradationNotifier
-              handler={degradationHandler}
-              canRead={canReadProfiles}
-            />
-            {surface === 'browser' ? (
-              <FirstRunGate>
+        <ActivityProvider>
+          <ConfigurationStatusProvider enabled={canReadProfiles}>
+            {canReadProfiles && <ConfigurationBridge />}
+          </ConfigurationStatusProvider>
+          <FeedbackProvider>
+            <ImportUrlProvider>
+              <WindowReadyReporter canRead={canReadSettings} />
+              <SystemFontSync />
+              <MutationDegradationNotifier
+                handler={degradationHandler}
+                canRead={canReadProfiles}
+              />
+              {surface === 'browser' ? (
+                <FirstRunGate>
+                  <Outlet />
+                </FirstRunGate>
+              ) : (
                 <Outlet />
-              </FirstRunGate>
-            ) : (
-              <Outlet />
-            )}
-          </ImportUrlProvider>
-        </BrowserFeedbackProvider>
+              )}
+            </ImportUrlProvider>
+          </FeedbackProvider>
+        </ActivityProvider>
       </SnackbarProvider>
     </TooltipProvider>
   )

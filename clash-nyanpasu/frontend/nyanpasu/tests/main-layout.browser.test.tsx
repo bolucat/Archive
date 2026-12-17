@@ -2,6 +2,8 @@ import '@/assets/styles/tailwind.css'
 import '@nyanpasu/theme/styles/theme.css'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
+import { ActivityProvider } from '@/components/activity/activity-provider'
+import { BlockTaskProvider } from '@/components/providers/block-task-provider'
 import { PlatformProvider } from '@nyanpasu/platform/react'
 import { Route as MainRoute } from '../src/pages/(main)/route'
 
@@ -18,6 +20,16 @@ vi.mock('@nyanpasu/platform', async (importOriginal) => {
       mocks.windowLabel ? { label: () => mocks.windowLabel } : null,
   }
 })
+
+vi.mock('@/components/auth/capabilities', () => ({
+  useCapabilities: () => ({ hasPermissions: () => false }),
+}))
+
+vi.mock('@/components/activity/bridges/updates', () => ({
+  UpdatesBridge: ({ children }: { children: React.ReactNode }) => (
+    <>{children}</>
+  ),
+}))
 
 vi.mock('@/hooks/use-deep-link-import', () => ({
   useDeepLinkImport: () => mocks.deepLinkImport(),
@@ -53,7 +65,11 @@ test('main layout mounts without slotting errors when DeepLinkImport is absent',
       platform={{ surface: 'browser', clientOs: 'macos' }}
       bridge="none"
     >
-      <MainRouteComponent />
+      <BlockTaskProvider>
+        <ActivityProvider>
+          <MainRouteComponent />
+        </ActivityProvider>
+      </BlockTaskProvider>
     </PlatformProvider>,
   )
 
@@ -69,7 +85,11 @@ test('main layout mounts without slotting errors and enables DeepLinkImport in t
       platform={{ surface: 'browser', clientOs: 'macos' }}
       bridge="none"
     >
-      <MainRouteComponent />
+      <BlockTaskProvider>
+        <ActivityProvider>
+          <MainRouteComponent />
+        </ActivityProvider>
+      </BlockTaskProvider>
     </PlatformProvider>,
   )
 

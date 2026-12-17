@@ -29,8 +29,7 @@ const EXIT_CODE_CANCELLED = 1223;
 const EXIT_CODE_LAUNCH_FAILED = 1224;
 
 const WINDOWS_UPDATE_ARCHITECTURES: Partial<Record<NodeJS.Architecture, string[]>> = {
-  arm64: ["arm64", "x64", "x86"],
-  ia32: ["x86"],
+  arm64: ["arm64", "x64"],
   x64: ["x64"],
 };
 const updateArchitectureTokens = WINDOWS_UPDATE_ARCHITECTURES[process.arch];

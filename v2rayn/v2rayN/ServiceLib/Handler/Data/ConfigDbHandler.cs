@@ -1212,9 +1212,9 @@ public static class ConfigDbHandler
             {
                 return 0;
             }
-            if (item.ConfigType == EConfigType.Custom)
+            if (item.ConfigType is EConfigType.Custom or EConfigType.Outbound)
             {
-                File.Delete(Utils.GetConfigPath(item.Address));
+                FileUtils.DeleteConfigFile(item.Address);
             }
 
             await SQLiteHelper.Instance.DeleteAsync(item);
@@ -2124,7 +2124,7 @@ public static class ConfigDbHandler
         }
         foreach (var item in customProfile)
         {
-            File.Delete(Utils.GetConfigPath(item.Address));
+            FileUtils.DeleteConfigFile(item.Address);
         }
 
         return 0;
@@ -3222,7 +3222,7 @@ public static class ConfigDbHandler
             {
                 var extra = item.GetProtocolExtra();
 
-                extra = extra with { GroupType = nameof(item.ConfigType) };
+                extra = extra with { GroupType = item.ConfigType.ToString() };
                 groupItems.TryGetValue(item.IndexId, out var groupItem);
                 if (groupItem != null && !groupItem.NotHasChild())
                 {

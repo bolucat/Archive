@@ -1,12 +1,18 @@
 import { useState } from 'react'
 import { FloatingBoundaryProvider } from '@nyanpasu/ui/floating-boundary'
+import { BlockTasks } from '@/components/activity/bridges/block-tasks'
+import { CoreDownloads } from '@/components/activity/bridges/core-download'
+import { RuntimeBridge } from '@/components/activity/bridges/runtime'
+import { UpdatesBridge } from '@/components/activity/bridges/updates'
+import { NoticeOverlay } from '@/components/activity/notice-overlay'
+import { useCapabilities } from '@/components/auth/capabilities'
 import ContextMenuProvider from '@/components/providers/context-menu-provider'
 import NyanpasuUpdateProvider from '@/components/providers/nyanpasu-update-provider'
 import { AnimatedOutletPreset } from '@/components/router/animated-outlet'
 import { FirstRunGate } from '@/components/usage-notice/first-run-gate'
+import { MainWindow } from '@/components/window/app-window'
 import { useDeepLinkImport } from '@/hooks/use-deep-link-import'
 import { useIsMobile } from '@nyanpasu/hooks'
-import { createWindowAdapter } from '@nyanpasu/platform'
 import { usePlatform } from '@nyanpasu/platform/react'
 import { cn } from '@nyanpasu/utils'
 import packageJson from '@root/package.json'
@@ -55,56 +61,67 @@ function DeepLinkImport() {
 }
 
 function MainLayout() {
-  const [appWindow] = useState(createWindowAdapter)
+  const { hasPermissions } = useCapabilities()
   const isMobile = useIsMobile()
   const [floatingBoundary, setFloatingBoundary] =
     useState<HTMLDivElement | null>(null)
 
   return (
     <NyanpasuUpdateProvider>
-      {appWindow?.label() === 'main' && <DeepLinkImport />}
-      <ContextMenuProvider>
-        <div
-          className={cn(
-            'flex max-h-dvh min-h-dvh flex-col overflow-hidden',
-            'bg-surface-container-low dark:bg-surface',
-          )}
-          data-slot="app-root"
-          data-app-version={packageJson.version}
-        >
-          <Header className="shrink-0" />
-
-          <div
-            className="relative flex min-h-0 flex-1 flex-col"
-            data-slot="app-content-container"
-          >
-            {!isMobile && (
-              <div
-                className={cn(
-                  'flex h-12 shrink-0 items-center gap-2 px-3',
-                  'dark:bg-on-primary bg-primary-container',
-                  'text-on-secondary-container',
-                )}
-                data-slot="app-navbar"
-              >
-                <DefaultNavbar />
-              </div>
-            )}
-
+      <CoreDownloads>
+        <UpdatesBridge>
+          <MainWindow>
+            <DeepLinkImport />
+          </MainWindow>
+          <ContextMenuProvider>
             <div
-              ref={setFloatingBoundary}
-              className="relative flex min-h-0 flex-1 flex-col"
-              data-slot="app-floating-boundary"
+              className={cn(
+                'flex max-h-dvh min-h-dvh flex-col overflow-hidden',
+                'bg-surface-container-low dark:bg-surface',
+              )}
+              data-slot="app-root"
+              data-app-version={packageJson.version}
             >
-              <FloatingBoundaryProvider boundary={floatingBoundary}>
-                <AppContent />
-              </FloatingBoundaryProvider>
-            </div>
+              <Header className="shrink-0" />
+              <NoticeOverlay />
+              <BlockTasks />
+              {hasPermissions(['system:read', 'settings:read']) && (
+                <RuntimeBridge />
+              )}
 
-            {isMobile && <MobileNavbarDock />}
-          </div>
-        </div>
-      </ContextMenuProvider>
+              <div
+                className="relative flex min-h-0 flex-1 flex-col"
+                data-slot="app-content-container"
+              >
+                {!isMobile && (
+                  <div
+                    className={cn(
+                      'flex h-12 shrink-0 items-center gap-2 px-3',
+                      'dark:bg-on-primary bg-primary-container',
+                      'text-on-secondary-container',
+                    )}
+                    data-slot="app-navbar"
+                  >
+                    <DefaultNavbar />
+                  </div>
+                )}
+
+                <div
+                  ref={setFloatingBoundary}
+                  className="relative flex min-h-0 flex-1 flex-col"
+                  data-slot="app-floating-boundary"
+                >
+                  <FloatingBoundaryProvider boundary={floatingBoundary}>
+                    <AppContent />
+                  </FloatingBoundaryProvider>
+                </div>
+
+                {isMobile && <MobileNavbarDock />}
+              </div>
+            </div>
+          </ContextMenuProvider>
+        </UpdatesBridge>
+      </CoreDownloads>
     </NyanpasuUpdateProvider>
   )
 }

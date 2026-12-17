@@ -1073,7 +1073,6 @@ jobs:
         include:
           - { desktop_arch: x64, go_arch: amd64, rust_target: x86_64-unknown-linux-gnu }
           - { desktop_arch: arm64, go_arch: arm64, rust_target: aarch64-unknown-linux-gnu }
-          - { desktop_arch: armv7l, go_arch: arm, go_arm: "7", rust_target: armv7-unknown-linux-gnueabihf }
     steps:
       - name: Checkout
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
@@ -1180,7 +1179,6 @@ jobs:
           pnpm -C clients/desktop package:linux -- deb rpm pacman ${{ matrix.desktop_arch }}
         env:
           CGO_ENABLED: "0"
-          GOARM: ${{ matrix.go_arm }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Setup package signing
         run: |-

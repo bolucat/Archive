@@ -85,8 +85,7 @@ public partial class CoreConfigV2rayService
                     tunInbound.settings.autoOutboundsInterface = bindInterface;
                 }
                 tunInbound.sniffing = JsonUtils.DeepCopy(inbound.sniffing);
-                // tunInbound.sniffing.routeOnly = inbound.sniffing.routeOnly;
-                tunInbound.sniffing.routeOnly = true;
+                tunInbound.sniffing.routeOnly = _config.TunModeItem.XrayRouteOnly;
 
                 if (context.IsWindows && _config.TunModeItem.StrictRoute == true)
                 {
@@ -94,7 +93,7 @@ public partial class CoreConfigV2rayService
                 }
                 if (context.IsLinux)
                 {
-                    tunInbound.settings.autoSystemDnsToGateway = true;
+                    tunInbound.settings.autoSystemDnsToGateway = _config.TunModeItem.AutoSystemDnsToGateway;
                 }
 
                 if (_config.TunModeItem.RouteExcludeAddress is { Count: > 0 })

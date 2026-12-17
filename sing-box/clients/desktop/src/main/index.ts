@@ -27,7 +27,7 @@ import type { RuntimeCrashCaptureResult } from "./appReports";
 import { registerApplication } from "./application";
 import { registerDaemonBridge } from "./bridge";
 import { registerCore } from "./core";
-import { settingsDatabase } from "./database";
+import { initializeSettingsDatabase } from "./database";
 import { developmentRendererURL, developmentSwitchValue } from "./development";
 import { applyDisplayScaleFactor } from "./displayScale";
 import { hasLoginItemArgument, migrateLoginItem, wasOpenedAtLogin } from "./loginItem";
@@ -429,7 +429,8 @@ if (!singleInstanceLock) {
     app.setAppUserModelId("io.nekohasekai.sfw");
   }
 
-  app.on("second-instance", (_event, argv, workingDirectory) => {
+  app.on("second-instance", async (_event, argv, workingDirectory) => {
+    await ready;
     const link = deepLinkFromArguments(argv);
     const profileFile = profileFileFromArguments(argv);
     const taildropPaths = taildropSendPaths(argv, workingDirectory);
@@ -445,27 +446,30 @@ if (!singleInstanceLock) {
     queueTaildropSend(taildropPaths);
   });
 
-  app.on("open-url", (event, url) => {
+  app.on("open-url", async (event, url) => {
     event.preventDefault();
+    await ready;
     handleDeepLink(url);
   });
 
-  app.on("open-file", (event, path) => {
+  app.on("open-file", async (event, path) => {
     event.preventDefault();
+    await ready;
     handleProfileFile(path);
   });
 
   app.on("window-all-closed", () => {});
 
-  app.on("activate", () => {
+  app.on("activate", async () => {
+    await ready;
     showWindow();
   });
 
-  void app.whenReady().then(async () => {
+  const ready = app.whenReady().then(async () => {
     session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
       callback(permission === "clipboard-sanitized-write");
     });
-    settingsDatabase();
+    await initializeSettingsDatabase();
     archiveNativeCrashDumps();
     terminalWindows = registerTerminalWindows(maybeQuitAfterWindowClosed);
     profileEditorWindows = registerProfileEditorWindows(maybeQuitAfterWindowClosed);

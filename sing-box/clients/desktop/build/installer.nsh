@@ -741,15 +741,12 @@ FunctionEnd
 !macroend
 
 !macro confirmNativeArchitecture
-  StrCpy $0 "x86"
-  !ifdef APP_32
-    StrCpy $0 "x86"
-  !endif
-  !ifdef APP_64
-    StrCpy $0 "x64"
-  !endif
   !ifdef APP_ARM64
     StrCpy $0 "ARM64"
+  !else ifdef APP_64
+    StrCpy $0 "x64"
+  !else
+    !error "Unsupported Windows installer architecture"
   !endif
   StrCpy $1 "$(unknownNativeArchitecture)"
   ${if} ${IsNativeIA32}

@@ -12,7 +12,7 @@ MAIN_PARAMS = $(PARAMS) -tags "$(TAGS)"
 MAIN = ./cmd/sing-box
 PREFIX ?= $(shell go env GOPATH)
 
-.PHONY: test release docs docs_install publish_docs fmt_docs build schema lib_android lib_apple lib_windows
+.PHONY: test release build schema lib_android lib_apple lib_windows
 
 build:
 	export GOTOOLCHAIN=local && \
@@ -38,9 +38,6 @@ install:
 
 fmt:
 	@golangci-lint fmt
-
-fmt_docs:
-	cd docs && bun run format
 
 lint:
 	GOOS=linux golangci-lint run ./...
@@ -270,15 +267,6 @@ lib_apple:
 lib_windows: OUT ?= build/ffi
 lib_windows:
 	$(BUILD_LIBBOX) --platform windows
-
-docs:
-	cd docs && bun run dev
-
-publish_docs:
-	cd docs && bun run build && bun run deploy
-
-docs_install:
-	cd docs && bun install --frozen-lockfile
 
 clean:
 	rm -rf bin dist sing-box

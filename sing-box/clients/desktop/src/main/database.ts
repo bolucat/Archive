@@ -42,23 +42,7 @@ function isLegacyEncryptedString(value: string): boolean {
   return value.startsWith(LEGACY_ENCRYPTED_VALUE_PREFIX);
 }
 
-function decryptLegacyString(value: string): string | null {
-  if (!isLegacyEncryptedString(value)) {
-    return value;
-  }
-  if (!safeStorage.isEncryptionAvailable()) {
-    return null;
-  }
-  try {
-    return safeStorage.decryptString(
-      Buffer.from(value.slice(LEGACY_ENCRYPTED_VALUE_PREFIX.length), "base64"),
-    );
-  } catch {
-    return null;
-  }
-}
-
-function migrateLegacyEncryptedStrings(store: SettingsDatabase): void {
+async function migrateLegacyEncryptedStrings(store: SettingsDatabase): Promise<void> {
   const profileRows = store
     .prepare("SELECT id, remote_url FROM profiles WHERE remote_url IS NOT NULL")
     .all() as unknown as { id: string; remote_url: string }[];
@@ -90,24 +74,53 @@ function migrateLegacyEncryptedStrings(store: SettingsDatabase): void {
     return;
   }
 
+  const available = await safeStorage.isAsyncEncryptionAvailable();
+  async function decrypt(value: string): Promise<string | null> {
+    if (!isLegacyEncryptedString(value)) {
+      return value;
+    }
+    if (!available) {
+      return null;
+    }
+    try {
+      const { result } = await safeStorage.decryptStringAsync(
+        Buffer.from(value.slice(LEGACY_ENCRYPTED_VALUE_PREFIX.length), "base64"),
+      );
+      return result;
+    } catch {
+      return null;
+    }
+  }
+
+  const profiles = await Promise.all(
+    encryptedProfiles.map(async (row) => ({ id: row.id, url: await decrypt(row.remote_url) })),
+  );
+  const servers = await Promise.all(
+    encryptedServers.map(async (row) => ({
+      id: row.id,
+      url: await decrypt(row.url),
+      secret: await decrypt(row.secret),
+    })),
+  );
+  const githubToken =
+    encryptedGithubToken === undefined ? undefined : await decrypt(encryptedGithubToken);
+
   store.transaction(() => {
     const updateProfile = store.prepare("UPDATE profiles SET remote_url = ? WHERE id = ?");
-    for (const row of encryptedProfiles) {
-      updateProfile.run(decryptLegacyString(row.remote_url), row.id);
+    for (const row of profiles) {
+      updateProfile.run(row.url, row.id);
     }
     const updateServer = store.prepare(
       "UPDATE remote_servers SET url = ?, secret = ? WHERE id = ?",
     );
     const deleteServer = store.prepare("DELETE FROM remote_servers WHERE id = ?");
     const deletedServerIds = new Set<string>();
-    for (const row of encryptedServers) {
-      const url = decryptLegacyString(row.url);
-      const secret = decryptLegacyString(row.secret);
+    for (const { id, url, secret } of servers) {
       if (url === null || secret === null) {
-        deleteServer.run(row.id);
-        deletedServerIds.add(row.id);
+        deleteServer.run(id);
+        deletedServerIds.add(id);
       } else {
-        updateServer.run(url, secret, row.id);
+        updateServer.run(url, secret, id);
       }
     }
     if (deletedServerIds.size > 0) {
@@ -122,8 +135,7 @@ function migrateLegacyEncryptedStrings(store: SettingsDatabase): void {
           .run();
       }
     }
-    if (encryptedGithubToken !== undefined) {
-      const githubToken = decryptLegacyString(encryptedGithubToken);
+    if (githubToken !== undefined) {
       if (githubToken === null) {
         store.prepare("DELETE FROM preferences WHERE name = 'github_token'").run();
       } else {
@@ -161,10 +173,7 @@ function createSchema(store: SettingsDatabase): void {
   );
 }
 
-export function settingsDatabase(): SettingsDatabase {
-  if (database !== null) {
-    return database;
-  }
+export async function initializeSettingsDatabase(): Promise<void> {
   mkdirSync(app.getPath("userData"), { recursive: true });
   const store = new SettingsDatabase(
     join(app.getPath("userData"), "settings.db"),
@@ -172,13 +181,19 @@ export function settingsDatabase(): SettingsDatabase {
   try {
     store.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;");
     createSchema(store);
-    migrateLegacyEncryptedStrings(store);
+    await migrateLegacyEncryptedStrings(store);
   } catch (error) {
     store.close();
     throw error;
   }
   database = store;
-  return store;
+}
+
+export function settingsDatabase(): SettingsDatabase {
+  if (database === null) {
+    throw new Error("settings database is not initialized");
+  }
+  return database;
 }
 
 function encodePreference(value: unknown): Buffer {

@@ -32,10 +32,6 @@ const architectures = {
     rustTarget: "x86_64-pc-windows-msvc",
     xwin: "x86_64",
   },
-  ia32: {
-    rustTarget: "i686-pc-windows-msvc",
-    xwin: "x86",
-  },
   arm64: {
     rustTarget: "aarch64-pc-windows-msvc",
     xwin: "aarch64",
@@ -72,15 +68,9 @@ function ensureWindowsSdk(): string {
   );
   const outputPath = path.join(toolchainDirectory, "sdk");
   const versionPath = path.join(outputPath, ".versions.json");
-  const expectedPaths = Object.values(architectures).map((architecture) =>
-    path.join(
-      outputPath,
-      "sdk",
-      "lib",
-      "um",
-      architecture.xwin,
-      "windowsapp.lib",
-    ),
+  const sdkArchitectures = Object.values(architectures).map(({ xwin }) => xwin);
+  const expectedPaths = sdkArchitectures.map((architecture) =>
+    path.join(outputPath, "sdk", "lib", "um", architecture, "windowsapp.lib"),
   );
   const expectedVersions = JSON.stringify({
     crt: windowsCrtVersion,
@@ -97,7 +87,7 @@ function ensureWindowsSdk(): string {
   runChecked(xwinPath, [
     "--accept-license",
     "--arch",
-    "x86,x86_64,aarch64",
+    sdkArchitectures.join(","),
     "--sdk-version",
     windowsSdkVersion,
     "--crt-version",

@@ -65,7 +65,6 @@ win:
       filter:
         - libcronet.dll
         - WinDivert64.sys
-        - WinDivert32.sys
         - VBoxUSB.sys
         - VBoxUSB.inf
         - VBoxUSB.cat

@@ -24,13 +24,12 @@ export function CommandCopyButton({
     <CopyButton
       variant="tonal"
       copyLabel={m.common_copy()}
+      copiedLabel={copiedMessage}
       onCopy={async () => {
         await writeClipboardText(command)
-
-        message(copiedMessage, { title: 'Success', kind: 'info' })
       }}
       onCopyError={(error) => {
-        message(formatError(error), { title: 'Error', kind: 'error', error })
+        message(formatError(error), { kind: 'error', error })
       }}
     >
       {m.common_copy()}
