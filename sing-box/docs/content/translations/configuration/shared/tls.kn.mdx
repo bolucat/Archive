@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // ಬಳಕೆಯಲ್ಲಿಲ್ಲ
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ TLS ಸಕ್ರಿಯಗೊಳಿಸಿ.
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -667,27 +671,29 @@ ECH HTTPS ದಾಖಲೆ ಪ್ರಶ್ನೆಗಳಿಗೆ ಬಳಸುವ �
 
 ಫೈರ್‌ವಾಲ್‌ಗಳನ್ನು ಬೈಪಾಸ್ ಮಾಡಲು TLS ಹ್ಯಾಂಡ್‌ಶೇಕ್‌ಗಳನ್ನು ವಿಭಜಿಸಿ (fragment).
 
-ಈ ವೈಶಿಷ್ಟ್ಯವು **ಸರಳಪಠ್ಯ ಪ್ಯಾಕೆಟ್ ಹೊಂದಾಣಿಕೆ** ಆಧಾರಿತ ಸರಳ ಫೈರ್‌ವಾಲ್‌ಗಳನ್ನು ತಪ್ಪಿಸಲು ಉದ್ದೇಶಿಸಲಾಗಿದೆ, ಮತ್ತು ನಿಜವಾದ ಸೆನ್ಸಾರ್‌ಶಿಪ್ ತಪ್ಪಿಸಲು ಬಳಸಬಾರದು.
-
-ಕಳಪೆ ಕಾರ್ಯಕ್ಷಮತೆಯ ಕಾರಣ, ಮೊದಲು `record_fragment` ಪ್ರಯತ್ನಿಸಿ, ಮತ್ತು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ ಎಂದು ತಿಳಿದಿರುವ ಸರ್ವರ್ ಹೆಸರುಗಳಿಗೆ ಮಾತ್ರ ಅನ್ವಯಿಸಿ.
-
-Linux, Apple ಪ್ಲಾಟ್‌ಫಾರ್ಮ್‌ಗಳು, (ನಿರ್ವಾಹಕ ವಿಶೇಷಾಧಿಕಾರಗಳು ಅಗತ್ಯವಿದೆ) Windows ನಲ್ಲಿ, ಕಾಯುವ ಸಮಯವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪತ್ತೆಹಚ್ಚಬಹುದು. ಇಲ್ಲದಿದ್ದರೆ, ಅದು `fragment_fallback_delay` ನಿರ್ದಿಷ್ಟಪಡಿಸಿದ ನಿಗದಿತ ಸಮಯ ಕಾಯಲು ಫಾಲ್‌ಬ್ಯಾಕ್ ಆಗುತ್ತದೆ.
-
-ಹೆಚ್ಚುವರಿಯಾಗಿ, ನಿಜವಾದ ಕಾಯುವ ಸಮಯವು 20ms ಗಿಂತ ಕಡಿಮೆಯಿದ್ದರೆ, ಗುರಿಯು ಸ್ಥಳೀಯವಾಗಿದೆ ಅಥವಾ ಪಾರದರ್ಶಕ ಪ್ರಾಕ್ಸಿ ಹಿಂದೆ ಇದೆ ಎಂದು ಪರಿಗಣಿಸಲಾಗುವುದರಿಂದ ಅದು ನಿಗದಿತ ಸಮಯ ಕಾಯಲು ಫಾಲ್‌ಬ್ಯಾಕ್ ಆಗುತ್ತದೆ.
+| ಮೌಲ್ಯ        | ವಿವರಣೆ                                                               |
+|------------|--------------------------------------------------------------------|
+| `segment`  | TLS ಹ್ಯಾಂಡ್‌ಶೇಕ್ ಅನ್ನು ಬಹು TCP ಸೆಗ್ಮೆಂಟ್‌ಗಳಾಗಿ ವಿಭಜಿಸಿ.                          |
+| `disorder` | TLS ಹ್ಯಾಂಡ್‌ಶೇಕ್ ಅನ್ನು ಬಹು TCP ಸೆಗ್ಮೆಂಟ್‌ಗಳಾಗಿ ವಿಭಜಿಸಿ, ಅವುಗಳನ್ನು ಕ್ರಮ ತಪ್ಪಿಸಿ ಕಳುಹಿಸಿ. |
+| `record`   | TLS ಹ್ಯಾಂಡ್‌ಶೇಕ್ ಅನ್ನು ಬಹು TLS ದಾಖಲೆಗಳಾಗಿ ವಿಭಜಿಸಿ.                           |
 
 #### fragment_fallback_delay
 
 **ಕ್ಲೈಂಟ್ ಮಾತ್ರ**
 
-TLS ವಿಭಜನೆಯು ಕಾಯುವ ಸಮಯವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನಿರ್ಧರಿಸಲು ಸಾಧ್ಯವಾಗದಿದ್ದಾಗ ಬಳಸುವ ಫಾಲ್‌ಬ್ಯಾಕ್ ಮೌಲ್ಯ.
+`fragment` ಅನ್ನು `segment` ಗೆ ಹೊಂದಿಸಿದಾಗ ಮಾತ್ರ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ.
+
+TCP ಸೆಗ್ಮೆಂಟ್‌ಗಳ ನಡುವಿನ ಫಾಲ್‌ಬ್ಯಾಕ್ ವಿಳಂಬ.
 
 ಡೀಫಾಲ್ಟ್ ಆಗಿ `500ms` ಬಳಸಲಾಗುತ್ತದೆ.
 
 #### record_fragment
 
-**ಕ್ಲೈಂಟ್ ಮಾತ್ರ**
+<Callout type="error" title="sing-box 1.15.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
 
-ಫೈರ್‌ವಾಲ್‌ಗಳನ್ನು ಬೈಪಾಸ್ ಮಾಡಲು TLS ಹ್ಯಾಂಡ್‌ಶೇಕ್ ಅನ್ನು ಬಹು TLS ದಾಖಲೆಗಳಾಗಿ ವಿಭಜಿಸಿ.
+`record_fragment` ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು sing-box 1.17.0 ನಲ್ಲಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ, [ವಲಸೆ](/migration/#migrate-tls-fragmentation-options) ನೋಡಿ.
+
+</Callout>
 
 #### spoof
 

@@ -2,6 +2,13 @@
 title: Regelhandling
 ---
 
+<Callout type="info" title="Ændringer i sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Ændringer i sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ Ikke tilgængelig, når `method` er sat til `drop`.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Forældet
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ Hvis ingen protokol er aflyttet, genkendes følgende porte som protokoller som s
 
 Fragmenter TLS-handshakes for at omgå firewalls.
 
-Denne funktion er beregnet til at omgå simple firewalls baseret på **pakkematchning i klartekst**
-og bør ikke bruges til at omgå egentlig censur.
-
-På grund af lav ydeevne bør du prøve `tls_record_fragment` først og kun anvende dette på servernavne, du ved er blokeret.
-
-På Linux, Apple-platforme og Windows (kræver administratorrettigheder)
-kan ventetiden registreres automatisk. Ellers falder den tilbage til
-at vente i en fast periode angivet af `tls_fragment_fallback_delay`.
-
-Hvis den faktiske ventetid desuden er under 20 ms, falder den også tilbage til den faste ventetid,
-fordi destinationen betragtes som lokal eller bag en transparent proxy.
+Se [`fragment`](/configuration/shared/tls/#fragment) i udgående TLS for detaljer.
 
 #### tls_fragment_fallback_delay
 
-Fallback-værdi, der bruges, når TLS-segmentering ikke kan bestemme ventetiden automatisk.
-
-`500ms` bruges som standard.
+Se [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) i udgående TLS for detaljer.
 
 #### tls_record_fragment
 
-Fragmenter TLS-handshaket i flere TLS-poster for at omgå firewalls.
+<Callout type="error" title="Forældet i sing-box 1.15.0">
+
+`tls_record_fragment` er forældet og fjernes i sing-box 1.17.0, se [Migrering](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

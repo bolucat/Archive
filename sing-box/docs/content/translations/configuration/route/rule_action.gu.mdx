@@ -2,6 +2,13 @@
 title: નિયમ ઍક્શન
 ---
 
+<Callout type="info" title="sing-box 1.15.0 માં ફેરફારો">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="sing-box 1.13.0 માં ફેરફારો">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ ICMP ઇકો વિનંતીઓ માટે :
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // અપ્રચલિત
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ UDP કનેક્શન માટે ટાઇમઆઉટ.
 
 ફાયરવૉલ બાયપાસ કરવા માટે TLS હૅન્ડશેકને ફ્રૅગમેન્ટ કરો.
 
-આ સુવિધા **પ્લેનટેક્સ્ટ પૅકેટ મૅચિંગ** પર આધારિત સાદા ફાયરવૉલને ટાળવા માટે છે,
-અને વાસ્તવિક સેન્સરશિપ ટાળવા માટે વાપરવી ન જોઈએ.
-
-નબળા પ્રદર્શનને કારણે, પહેલા `tls_record_fragment` અજમાવો, અને ફક્ત બ્લૉક હોવાનું જાણતા સર્વર નામો પર જ લાગુ કરો.
-
-Linux, Apple પ્લેટફોર્મ અને (ઍડમિનિસ્ટ્રેટર વિશેષાધિકાર આવશ્યક) Windows પર,
-રાહ જોવાનો સમય આપમેળે શોધી શકાય છે. અન્યથા, તે `tls_fragment_fallback_delay` દ્વારા
-નિર્દિષ્ટ નિશ્ચિત સમયની રાહ જોવાના ફૉલબૅક પર જશે.
-
-વધુમાં, જો વાસ્તવિક રાહ જોવાનો સમય 20msથી ઓછો હોય, તો પણ તે નિશ્ચિત સમયની રાહ જોવાના ફૉલબૅક પર જશે,
-કારણ કે લક્ષ્યને લોકલ અથવા ટ્રાન્સપરન્ટ પ્રોક્સીની પાછળ માનવામાં આવે છે.
+વિગતો માટે આઉટબાઉન્ડ TLS [`fragment`](/configuration/shared/tls/#fragment) જુઓ.
 
 #### tls_fragment_fallback_delay
 
-જ્યારે TLS સેગ્મેન્ટેશન આપમેળે રાહ જોવાનો સમય નક્કી ન કરી શકે ત્યારે વપરાતું ફૉલબૅક મૂલ્ય.
-
-ડિફૉલ્ટ રૂપે `500ms` વપરાય છે.
+વિગતો માટે આઉટબાઉન્ડ TLS [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) જુઓ.
 
 #### tls_record_fragment
 
-ફાયરવૉલ બાયપાસ કરવા માટે TLS હૅન્ડશેકને અનેક TLS રેકૉર્ડમાં ફ્રૅગમેન્ટ કરો.
+<Callout type="error" title="sing-box 1.15.0 માં અપ્રચલિત">
+
+`tls_record_fragment` અપ્રચલિત છે અને sing-box 1.17.0 માં દૂર કરાશે, [સ્થાનાંતરણ](/migration/#migrate-tls-fragmentation-options) જુઓ.
+
+</Callout>
 
 #### tls_spoof
 

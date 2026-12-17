@@ -2,6 +2,13 @@
 title: کنش قانون
 ---
 
+<Callout type="info" title="تغییرات در sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="تغییرات در sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ tag خروجی مقصد.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // منسوخ‌شده
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ tag خروجی مقصد.
 
 قطعه‌قطعه‌کردن دست‌دهی TLS برای دور زدن فایروال‌ها.
 
-این قابلیت برای دور زدن فایروال‌های ساده مبتنی بر **تطبیق بستهٔ متن ساده** طراحی شده است
-و نباید برای دور زدن سانسور واقعی استفاده شود.
-
-به دلیل کارایی ضعیف، ابتدا `tls_record_fragment` را امتحان کنید و فقط برای نام‌های سروری که مسدود بودنشان مشخص است به کار ببرید.
-
-در Linux، سکوهای Apple و Windows (نیازمند دسترسی مدیر)،
-زمان انتظار را می‌توان به‌طور خودکار تشخیص داد. در غیر این صورت،
-به انتظار برای مدت ثابتی که با `tls_fragment_fallback_delay` مشخص می‌شود بازمی‌گردد.
-
-علاوه بر این، اگر زمان انتظار واقعی کمتر از 20ms باشد نیز به انتظار برای مدت ثابت بازمی‌گردد،
-زیرا مقصد محلی یا پشت یک پراکسی شفاف در نظر گرفته می‌شود.
+برای جزئیات، [`fragment`](/configuration/shared/tls/#fragment) در TLS خروجی را ببینید.
 
 #### tls_fragment_fallback_delay
 
-مقدار جایگزینی که وقتی قطعه‌بندی TLS نتواند زمان انتظار را به‌طور خودکار تعیین کند استفاده می‌شود.
-
-به‌طور پیش‌فرض از `500ms` استفاده می‌شود.
+برای جزئیات، [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) در TLS خروجی را ببینید.
 
 #### tls_record_fragment
 
-تقسیم دست‌دهی TLS به چند رکورد TLS برای دور زدن فایروال‌ها.
+<Callout type="error" title="منسوخ‌شده در sing-box 1.15.0">
+
+`tls_record_fragment` منسوخ شده است و در sing-box 1.17.0 حذف خواهد شد؛ [مهاجرت](/migration/#migrate-tls-fragmentation-options) را ببینید.
+
+</Callout>
 
 #### tls_spoof
 

@@ -46,6 +46,79 @@ title: మైగ్రేషన్
 </Tab>
 </Tabs>
 
+### TLS ఫ్రాగ్మెంటేషన్ ఎంపికలను మైగ్రేట్ చేయండి [#migrate-tls-fragmentation-options]
+
+sing-box 1.15.0 నుండి, TLS ఫ్రాగ్మెంటేషన్ పద్ధతిని [`fragment`](/configuration/shared/tls/#fragment) మరియు [`tls_fragment`](/configuration/route/rule_action/#tls_fragment) ద్వారా పేర్కొంటారు.
+
+<Tabs items={["నిలిపివేయబడింది", "మైగ్రేట్ చేయబడింది"]}>
+<Tab value="నిలిపివేయబడింది">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="మైగ్రేట్ చేయబడింది">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### macOS స్టాండ్‌అలోన్ క్లయింట్ డేటాను మైగ్రేట్ చేయండి [#migrate-the-macos-standalone-client-data]

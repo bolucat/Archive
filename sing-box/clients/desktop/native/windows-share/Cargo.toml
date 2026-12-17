@@ -9,9 +9,9 @@ name = "windows_share"
 crate-type = ["cdylib"]
 
 [dependencies]
-napi = { version = "=3.14.2", default-features = false, features = ["dyn-symbols", "napi6"] }
-napi-derive = "=3.6.12"
-windows = { version = "=0.62.2", features = [
+napi = { version = "=3.17.0", default-features = false, features = ["dyn-symbols", "napi6"] }
+napi-derive = "=3.8.0"
+windows = { version = "=0.101.0", features = [
   "ApplicationModel_DataTransfer",
   "Foundation",
   "Storage",
@@ -22,10 +22,10 @@ windows = { version = "=0.62.2", features = [
   "Win32_UI_Shell",
   "Win32_UI_WindowsAndMessaging",
 ] }
-windows-collections = "=0.3.2"
+windows-collections = "=0.101.0"
 
 [build-dependencies]
-napi-build = "=2.6.0"
+napi-build = "=2.7.0"
 
 [profile.release]
 codegen-units = 1

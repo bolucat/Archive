@@ -2,6 +2,13 @@
 title: விதிச் செயல்
 ---
 
+<Callout type="info" title="sing-box 1.15.0 இல் மாற்றங்கள்">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="sing-box 1.13.0 இல் மாற்றங்கள்">
 
 - ➕ [bypass](#bypass)
@@ -150,11 +157,13 @@ ICMP echo கோரிக்கைகளுக்கு:
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // வழக்கொழிந்தது
+  "tls_record_fragment": false
 }
 ```
 
@@ -214,23 +223,19 @@ UDP இணைப்புகளுக்கான காலாவதி.
 
 ஃபயர்வால்களைத் தவிர்க்க TLS கைகுலுக்கல்களைத் துண்டாக்கு.
 
-இந்த அம்சம் **எளிய உரை பாக்கெட் பொருத்தம்** அடிப்படையிலான எளிய ஃபயர்வால்களைத் தவிர்ப்பதற்காக மட்டுமே உருவாக்கப்பட்டது; உண்மையான தணிக்கையைத் தவிர்க்க இதைப் பயன்படுத்தக் கூடாது.
-
-குறைந்த செயல்திறன் காரணமாக, முதலில் `tls_record_fragment` ஐ முயற்சிக்கவும், மேலும் தடுக்கப்பட்டதாக அறியப்பட்ட சர்வர் பெயர்களுக்கு மட்டுமே பயன்படுத்தவும்.
-
-Linux, Apple இயங்குதளங்கள், (நிர்வாகி சிறப்புரிமைகள் அவசியம்) Windows ஆகியவற்றில் காத்திருப்பு நேரம் தானாகவே கண்டறியப்படலாம். இல்லையெனில், `tls_fragment_fallback_delay` குறிப்பிட்ட நிலையான நேரத்திற்குக் காத்திருப்பதற்குத் திரும்பும்.
-
-மேலும், உண்மையான காத்திருப்பு நேரம் 20ms க்கும் குறைவாக இருந்தால், இலக்கு உள்ளூர் அல்லது வெளிப்படையான ப்ராக்ஸிக்குப் பின்னால் உள்ளதாகக் கருதப்படுவதால் அதுவும் நிலையான நேரத்திற்குக் காத்திருப்பதற்குத் திரும்பும்.
+விவரங்களுக்கு வெளிச்செல்லும் TLS [`fragment`](/configuration/shared/tls/#fragment) ஐப் பார்க்கவும்.
 
 #### tls_fragment_fallback_delay
 
-TLS பிரித்தல் தானாகக் காத்திருப்பு நேரத்தைத் தீர்மானிக்க முடியாதபோது பயன்படுத்தப்படும் மாற்று மதிப்பு.
-
-இயல்புநிலையாக `500ms` பயன்படுத்தப்படும்.
+விவரங்களுக்கு வெளிச்செல்லும் TLS [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) ஐப் பார்க்கவும்.
 
 #### tls_record_fragment
 
-ஃபயர்வால்களைத் தவிர்க்க TLS கைகுலுக்கலைப் பல TLS பதிவுகளாகத் துண்டாக்கு.
+<Callout type="error" title="sing-box 1.15.0 இல் வழக்கொழிந்தது">
+
+`tls_record_fragment` வழக்கொழிந்தது, sing-box 1.17.0 இல் அகற்றப்படும்; [இடம்பெயர்வு](/migration/#migrate-tls-fragmentation-options) ஐப் பார்க்கவும்.
+
+</Callout>
 
 #### tls_spoof
 

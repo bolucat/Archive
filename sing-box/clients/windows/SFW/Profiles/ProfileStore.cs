@@ -31,8 +31,6 @@ internal sealed class ProfileStore : IDisposable
     public event Action? SelectedContentChanged;
     public event Action? UpdatingChanged;
     public event Action<string>? ContentUpdated;
-#pragma warning disable CS0067
-#pragma warning restore CS0067
 
     public ProfileStore(Preferences preferences)
     {
@@ -59,7 +57,6 @@ internal sealed class ProfileStore : IDisposable
             {
                 var remote = reader.GetString(2) == "remote";
                 var url = reader.IsDBNull(3) ? "" : reader.GetString(3);
-                if (url.StartsWith("safe-storage:", StringComparison.Ordinal)) url = "";
                 _items.Add(new Profile(reader.GetString(0), reader.GetString(1), remote ? url : null,
                     reader.GetBoolean(4), Profile.UpdateInterval(reader.GetInt32(5)), reader.IsDBNull(6) ? null : reader.GetInt64(6)));
             }
@@ -271,8 +268,7 @@ internal sealed class ProfileStore : IDisposable
         }
         Changed?.Invoke();
         if (changed) ContentUpdated?.Invoke(id);
-        if (Selected?.Id == id && changed && current is not null && profile.IsRemote)
-            SelectedContentChanged?.Invoke();
+        if (Selected?.Id == id && (changed || current is null)) SelectedContentChanged?.Invoke();
     }
 
     private async Task<string> DownloadAsync(Uri uri)

@@ -60,11 +60,7 @@ internal sealed partial class ToolsPage
 
     private static CommandClient NewTransferClient(RemoteServer? server)
     {
-        if (server == null) return Libbox.NewStandaloneCommandClient()!;
-        using var options = Libbox.NewRemoteConnectionOptions();
-        options.URL = server.ConnectUrl;
-        options.Secret = server.Secret;
-        return Libbox.NewStandaloneRemoteCommandClient(options)!;
+        return server == null ? Libbox.NewStandaloneCommandClient()! : Libbox.NewStandaloneRemoteCommandClient(server.ConnectionOptions)!;
     }
 
     private IEnumerable<SendTransfer> CurrentTaildropSends(string tag) =>
@@ -424,12 +420,7 @@ internal sealed partial class ToolsPage
                 _session = new InboxSession(this, client, tag);
                 _page._activities.Add(_session);
             }
-            else
-            {
-                _inboxLoaded = true;
-                _loading.IsActive = false;
-                _loading.Visibility = Visibility.Collapsed;
-            }
+            else _inboxLoaded = true;
             SyncSendSection();
         }
 
@@ -459,7 +450,10 @@ internal sealed partial class ToolsPage
                 _filesHeading.Margin = hasAbove ? new Thickness(1, 20, 0, 6) : new Thickness(1, 0, 0, 6);
                 hasAbove = true;
             }
-            if (_inboxLoaded && !hasAbove && !_presentingFailed && !_disposed)
+            var loading = !hasAbove && (!_inboxLoaded || _page.IsSendingTaildrop(EndpointTag));
+            _loading.IsActive = loading;
+            _loading.Visibility = loading ? Visibility.Visible : Visibility.Collapsed;
+            if (_inboxLoaded && !hasAbove && !_page.HasTaildropSends(EndpointTag) && !_presentingFailed && !_disposed)
                 _page.PopIfCurrent(this);
         }
 
@@ -486,8 +480,6 @@ internal sealed partial class ToolsPage
         {
             _inbox = inbox;
             _inboxLoaded = true;
-            _loading.IsActive = false;
-            _loading.Visibility = Visibility.Collapsed;
 
             SyncReceiveSection(inbox.Receiving);
             SyncFilesSection(inbox.Files);
@@ -508,14 +500,11 @@ internal sealed partial class ToolsPage
             var active = new HashSet<(Guid, int)>();
             foreach (var session in _page.CurrentTaildropSends(EndpointTag))
             {
-                var files = session.Files.Count > 0
-                    ? session.Files
-                    : [new SendFileState("Starting…", 0)];
-                for (var i = 0; i < files.Count; i++)
+                for (var i = 0; i < session.Files.Count; i++)
                 {
                     var key = (session.Id, i);
                     active.Add(key);
-                    var file = files[i];
+                    var file = session.Files[i];
                     var transfer = session;
                     if (!_sendRows.TryGetValue(key, out var row))
                     {
@@ -582,8 +571,7 @@ internal sealed partial class ToolsPage
                         onOpen: () => StartDownload(fileName, ReceiveAction.Open),
                         onSave: () => StartDownload(fileName, ReceiveAction.Save),
                         onShare: () => StartDownload(fileName, ReceiveAction.Share),
-                        onDelete: () => _ = DeleteFileAsync(fileName),
-                        onCancelDownload: () => CancelDownload(fileName));
+                        onDelete: () => _ = DeleteFileAsync(fileName));
                     _fileRows.Add(file.Name, row);
                     _filesGroup.Items.Add(row.Card);
                 }
@@ -646,12 +634,6 @@ internal sealed partial class ToolsPage
                 }
             }
             _page.StartTaildropDownload(EndpointTag, file, new DownloadTarget(destination, action, file.Size));
-        }
-
-        private void CancelDownload(string fileName)
-        {
-            if (_page.FindTaildropDownload(EndpointTag, fileName) is { } download)
-                _page.RemoveTaildropDownload(download);
         }
 
         private async Task DeleteFileAsync(string name)
@@ -776,12 +758,11 @@ internal sealed partial class ToolsPage
     private sealed class ReceivedFileRow
     {
         private readonly Button _moreButton;
-        private readonly StackPanel _progressPanel;
         private readonly ProgressBar _progress = new() { Width = 72, VerticalAlignment = VerticalAlignment.Center };
 
         public SettingsCard Card { get; }
 
-        public ReceivedFileRow(Action onOpen, Action onSave, Action onShare, Action onDelete, Action onCancelDownload)
+        public ReceivedFileRow(Action onOpen, Action onSave, Action onShare, Action onDelete)
         {
             var saveItem = new MenuFlyoutItem { Text = "Save", Icon = AppIcons.Create(AppIcons.Save) };
             saveItem.Click += (_, _) => onSave();
@@ -801,20 +782,10 @@ internal sealed partial class ToolsPage
             };
             _moreButton = ToolUI.InlineIconButton(AppIcons.MoreHorizontal, "More", flyout: menu);
 
-            var cancelButton = ToolUI.InlineIconButton(AppIcons.Dismiss, "Cancel", onClick: onCancelDownload, destructive: true);
-            _progressPanel = new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                Spacing = 6,
-                VerticalAlignment = VerticalAlignment.Center,
-                Visibility = Visibility.Collapsed,
-                Children = { _progress, cancelButton },
-            };
-
             Card = new SettingsCard
             {
                 IsClickEnabled = true,
-                TrailingContent = new Grid { Children = { _moreButton, _progressPanel } },
+                TrailingContent = _moreButton,
             };
             Card.Click += (_, _) => onOpen();
         }
@@ -827,8 +798,7 @@ internal sealed partial class ToolsPage
 
         public void SetDownloading(bool active, long received, long total)
         {
-            _moreButton.Visibility = active ? Visibility.Collapsed : Visibility.Visible;
-            _progressPanel.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+            Card.TrailingContent = active ? _progress : _moreButton;
             if (active)
             {
                 _progress.IsIndeterminate = total <= 0;
@@ -843,7 +813,6 @@ internal sealed partial class ToolsPage
         private readonly ToolsPage _page;
         private readonly RemoteServer? _server;
         private readonly DownloadTarget _target;
-        private bool _received;
 
         public string ServerKey { get; }
         public string EndpointTag { get; }
@@ -878,11 +847,9 @@ internal sealed partial class ToolsPage
             {
                 s.Close();
                 ReleaseClient();
-                if (!_received && File.Exists(_target.Partial))
-                {
-                    try { File.Delete(_target.Partial); }
-                    catch (IOException) { }
-                }
+                try { File.Delete(_target.Partial); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
             });
             if (session == null) ReleaseClient();
         }
@@ -898,40 +865,56 @@ internal sealed partial class ToolsPage
 
         public void OnFinish(string errorMessage) => Post(() =>
         {
-            _received = errorMessage.Length == 0;
+            if (errorMessage.Length == 0)
+            {
+                try
+                {
+                    if (new FileInfo(_target.Partial).Length != _target.Size)
+                        throw new IOException("Incomplete Taildrop download.");
+                    File.Move(_target.Partial, _target.Path, overwrite: true);
+                }
+                catch (Exception error)
+                {
+                    errorMessage = error.Message;
+                }
+            }
             _page.RemoveTaildropDownload(this);
-            if (!_received) _page.ShowError(errorMessage);
-            else _ = CompleteDownloadAsync(_target);
+            if (errorMessage.Length > 0)
+            {
+                if (_target.Action != ReceiveAction.Save) _ = RemoveDownloadAsync(_target.Path);
+                ShowDownloadError(errorMessage);
+            }
+            else if (_target.Action != ReceiveAction.Save) _ = OpenDownloadAsync();
         });
 
-        private async Task CompleteDownloadAsync(DownloadTarget target)
+        private void ShowDownloadError(string message)
+        {
+            message = message.Replace(_target.Partial, _target.Path, StringComparison.OrdinalIgnoreCase);
+            if (_target.Action != ReceiveAction.Save)
+                message = message.Replace(_target.Path, FileName, StringComparison.OrdinalIgnoreCase);
+            _page.ShowError(message);
+        }
+
+        private async Task OpenDownloadAsync()
         {
             try
             {
-                if (new FileInfo(target.Partial).Length != target.Size)
+                if (_target.Action == ReceiveAction.Share)
                 {
-                    File.Delete(target.Partial);
-                    throw new IOException("Incomplete Taildrop download.");
-                }
-                File.Move(target.Partial, target.Path, overwrite: true);
-                if (target.Action == ReceiveAction.Save) return;
-                if (target.Action == ReceiveAction.Share)
-                {
-                    await FileShareDialog.ShowAsync(_page._window, target.Path);
+                    await FileShareDialog.ShowAsync(_page._window, _target.Path);
                     return;
                 }
-                var file = await StorageFile.GetFileFromPathAsync(target.Path);
+                var file = await StorageFile.GetFileFromPathAsync(_target.Path);
                 if (!await Launcher.LaunchFileAsync(file, new LauncherOptions { TreatAsUntrusted = true }))
                     _page.ShowError($"Windows couldn’t open {file.Name}.");
             }
             catch (Exception error)
             {
-                _page.ShowError(File.Exists(target.Partial)
-                    ? $"{error.Message}\n\n{target.Partial}" : error.Message);
+                ShowDownloadError(error.Message);
             }
             finally
             {
-                if (target.Action != ReceiveAction.Save) _ = RemoveDownloadAsync(target.Path);
+                _ = RemoveDownloadAsync(_target.Path);
             }
         }
     }

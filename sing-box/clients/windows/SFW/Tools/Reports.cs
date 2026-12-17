@@ -104,7 +104,7 @@ internal sealed partial class ToolsPage
         _ => name,
     };
 
-    private static (Report[] Items, string? ServiceError) LoadReports(int kind)
+    private static (Report[] Items, string? ServiceError) LoadReports(int kind, bool service)
     {
         var reports = new List<Report>();
         if (kind == Libbox.ReportCrash)
@@ -119,7 +119,7 @@ internal sealed partial class ToolsPage
         string? serviceError = null;
         try
         {
-            if (WindowsService.IsRunning)
+            if (service)
             {
                 using var client = Libbox.NewStandaloneCommandClient()!;
                 reports.AddRange(client.ListReports(kind).Select(entry => new Report(kind, entry)));
@@ -136,7 +136,8 @@ internal sealed partial class ToolsPage
             if (!_local) return;
             try
             {
-                var (items, _) = await Task.Run(() => LoadReports(kind));
+                var service = _runtime.LocalServiceAvailable;
+                var (items, _) = await Task.Run(() => LoadReports(kind, service));
                 if (!_local) return;
                 UpdateReportBadge(kind, items.Count(r => !r.Entry.IsRead));
             }
@@ -199,14 +200,14 @@ internal sealed partial class ToolsPage
             if (kind == Libbox.ReportPower)
             {
                 _content.Children.Add(ToolUI.SectionHeading("Settings", first: true));
-                _content.Children.Add(new ReportSettingsView(kind, _page._preferences));
+                _content.Children.Add(new ReportSettingsView(kind, _page._runtime));
                 _content.Children.Add(reportsBlock);
             }
             else if (kind == Libbox.ReportOOM)
             {
                 _content.Children.Add(reportsBlock);
                 _content.Children.Add(ToolUI.SectionHeading("Settings"));
-                _content.Children.Add(new ReportSettingsView(kind, _page._preferences));
+                _content.Children.Add(new ReportSettingsView(kind, _page._runtime));
             }
             else
             {
@@ -219,7 +220,9 @@ internal sealed partial class ToolsPage
             _scroll = ToolUI.PageScroll(root);
         }
 
-        public override void OnNavigatedTo() => _ = ReloadAsync();
+        public override void OnNavigatedTo() => Reload();
+
+        public void Reload() => _ = ReloadAsync();
 
         private void PopulateMenu()
         {
@@ -231,6 +234,7 @@ internal sealed partial class ToolsPage
                 {
                     Text = "Fetch memory report",
                     Icon = AppIcons.Create(AppIcons.ArrowDownload),
+                    IsEnabled = _page._runtime.Local.Running,
                 };
                 fetch.Click += async (_, _) => await FetchOomReportAsync();
                 _moreMenu.Items.Add(fetch);
@@ -259,7 +263,8 @@ internal sealed partial class ToolsPage
             }
             try
             {
-                var (reports, serviceError) = await Task.Run(() => LoadReports(_kind));
+                var service = _page._runtime.LocalServiceAvailable;
+                var (reports, serviceError) = await Task.Run(() => LoadReports(_kind, service));
                 if (_disposed || current != _revision) return;
                 _reports = reports;
                 _page.UpdateReportBadge(_kind, reports.Count(r => !r.Entry.IsRead));
@@ -334,19 +339,11 @@ internal sealed partial class ToolsPage
         {
             try
             {
-                var triggered = await Task.Run(() =>
+                await Task.Run(() =>
                 {
-                    if (!WindowsService.IsRunning) return false;
                     using var client = Libbox.NewStandaloneCommandClient()!;
-                    if (client.GetStartedAt() <= 0) return false;
                     client.TriggerOOMReport();
-                    return true;
                 });
-                if (!triggered)
-                {
-                    _page.ShowError("Service not started.");
-                    return;
-                }
                 await Task.Delay(1000);
                 if (!_disposed) await ReloadAsync();
             }
@@ -401,15 +398,20 @@ internal sealed partial class ToolsPage
                 TriggerApplicationManagedCrash();
                 return Task.CompletedTask;
             });
-            var service = new MenuFlyoutSubItem { Text = "Service" };
-            Add(service, "Go crash", () => TriggerServiceCrashAsync(client => client.TriggerGoCrash()));
-            Add(service, "Native crash", () => TriggerServiceCrashAsync(client => client.TriggerNativeCrash()));
-            return new MenuFlyoutSubItem
+            var menu = new MenuFlyoutSubItem
             {
                 Text = "Crash trigger",
                 Icon = AppIcons.Create(AppIcons.Bug),
-                Items = { application, service },
+                Items = { application },
             };
+            if (_page._runtime.LocalServiceAvailable)
+            {
+                var service = new MenuFlyoutSubItem { Text = "Service" };
+                Add(service, "Go crash", () => TriggerServiceCrashAsync(client => client.TriggerGoCrash()));
+                Add(service, "Native crash", () => TriggerServiceCrashAsync(client => client.TriggerNativeCrash()));
+                menu.Items.Add(service);
+            }
+            return menu;
         }
 
         private async Task TriggerServiceCrashAsync(Action<CommandClient> trigger)

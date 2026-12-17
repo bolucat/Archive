@@ -5,7 +5,7 @@ using SFW.Services;
 
 namespace SFW.Service;
 
-internal sealed class BoxService : ServiceBase
+internal sealed class BoxService : ServiceBase, IWindowsPlatformInterface
 {
     private readonly Lock _gate = new();
     private WindowsCommandServer? _server;
@@ -20,36 +20,47 @@ internal sealed class BoxService : ServiceBase
 
     protected override void OnStart(string[] args)
     {
-        using var options = Libbox.NewSetupOptions();
-        var root = ServiceData.Prepare(args);
-        options.BasePath = root;
-        options.WorkingPath = root;
-        options.TempPath = root;
-        options.LogMaxLines = 3000;
-        options.CrashReportSource = "Service";
-#if DEBUG
-        options.Debug = true;
-#endif
-        options.AppVersion = BuildInfo.Build;
-        options.AppMarketingVersion = BuildInfo.Version;
-        Directory.SetCurrentDirectory(options.WorkingPath);
-        Libbox.Setup(options);
-        Libbox.PromoteOOMDraft();
-        Libbox.DiscardPowerReportDraft();
-
-        var server = Libbox.NewWindowsCommandServer(root)!;
-        _server = server;
-        CrashReport.Configure(server.BasePath, server.WorkingPath);
         try
         {
+            var root = ServiceData.Prepare(args);
+#if DEBUG
+            const bool debug = true;
+#else
+            const bool debug = false;
+#endif
+            Directory.SetCurrentDirectory(root);
+            Libbox.Setup(new SetupOptions(
+                BasePath: root,
+                WorkingPath: root,
+                TempPath: root,
+                FixAndroidStack: false,
+                CommandServerListenPort: 0,
+                CommandServerSecret: "",
+                LogMaxLines: 3000,
+                Debug: debug,
+                CrashReportSource: "Service",
+                AppVersion: BuildInfo.Build,
+                AppMarketingVersion: BuildInfo.Version,
+                OomKillerEnabled: false,
+                OomKillerDisabled: false,
+                OomMemoryLimit: 0,
+                PowerReportEnabled: false,
+                PlatformMetadata: ""));
+            Libbox.PromoteOOMDraft();
+            Libbox.DiscardPowerReportDraft();
+
+            _server = Libbox.NewWindowsCommandServer(root, this)!;
             _server.Start();
         }
-        catch
+        catch (Exception error)
         {
             OnStop();
+            ExitCode = Program.ExitCode(error);
             throw;
         }
     }
+
+    public void UpdateCrashDumpDirectory(string basePath, string workingPath) => CrashReport.Configure(basePath, workingPath);
 
     protected override void OnStop()
     {

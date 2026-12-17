@@ -9,17 +9,12 @@ namespace SFW.Service;
 internal static class CrashReport
 {
     internal const string LocalDumpsKey = @"SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\SFW.Service.exe";
-    private static Func<string>? _basePath;
-    private static Func<string>? _workingPath;
+    private static volatile Tuple<string, string>? _paths;
     private static int _recorded;
 
-    internal static void Configure(Func<string> basePathProvider, Func<string> workingPathProvider)
+    internal static void Configure(string basePath, string workingPath)
     {
-        _basePath = basePathProvider;
-        _workingPath = workingPathProvider;
-        var basePath = basePathProvider();
-        var workingPath = workingPathProvider();
-        if (string.Equals(basePath, workingPath, StringComparison.OrdinalIgnoreCase)) return;
+        _paths = Tuple.Create(basePath, workingPath);
         try
         {
             var dumps = Directory.CreateDirectory(Path.Combine(basePath, "crash_dumps"));
@@ -42,10 +37,7 @@ internal static class CrashReport
 
     internal static void Record(Exception error)
     {
-        if (_basePath is not { } basePathProvider || _workingPath is not { } workingPathProvider || Interlocked.Exchange(ref _recorded, 1) != 0) return;
-        var basePath = basePathProvider();
-        var workingPath = workingPathProvider();
-        if (string.Equals(basePath, workingPath, StringComparison.OrdinalIgnoreCase)) return;
+        if (_paths is not var (basePath, workingPath) || Interlocked.Exchange(ref _recorded, 1) != 0) return;
         var now = DateTimeOffset.UtcNow;
         var directory = CreateReport(workingPath, now);
         File.WriteAllText(Path.Combine(directory, "managed.log"), error.ToString());

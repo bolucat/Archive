@@ -35,6 +35,9 @@ internal static class Program
                     if (startup is not ([] or [_] or [_, "--migrate", _])) return 87;
                     Installer.Install(startup, prepared);
                     break;
+                case ["start"]:
+                    Installer.Start([]);
+                    break;
                 case ["uninstall"]:
                     Installer.Uninstall();
                     break;
@@ -46,21 +49,17 @@ internal static class Program
             }
             return 0;
         }
-        catch (Win32Exception error)
-        {
-            return error.NativeErrorCode;
-        }
-        catch (InvalidOperationException error) when (error.InnerException is Win32Exception native)
-        {
-            return native.NativeErrorCode;
-        }
-        catch (System.ServiceProcess.TimeoutException)
-        {
-            return 1053;
-        }
         catch (Exception error)
         {
-            return (error.HResult & 0x7FFF0000) == 0x70000 ? error.HResult & 0xFFFF : 1359;
+            return ExitCode(error);
         }
     }
+
+    internal static int ExitCode(Exception error) => error switch
+    {
+        Win32Exception native => native.NativeErrorCode,
+        InvalidOperationException { InnerException: Win32Exception native } => native.NativeErrorCode,
+        System.ServiceProcess.TimeoutException => 1053,
+        _ => (error.HResult & 0x7FFF0000) == 0x70000 ? error.HResult & 0xFFFF : 1359,
+    };
 }

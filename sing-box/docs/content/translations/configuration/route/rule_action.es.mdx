@@ -2,6 +2,13 @@
 title: Acción de regla
 ---
 
+<Callout type="info" title="Cambios en sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Cambios en sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ No disponible cuando `method` se establece en drop.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Obsoleto
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ Si no se detecta ningún protocolo, los siguientes puertos se reconocen de forma
 
 Fragmenta los handshakes TLS para eludir cortafuegos.
 
-Esta función está pensada para eludir cortafuegos sencillos basados en la **coincidencia de paquetes en texto plano**,
-y no debe usarse para eludir una censura real.
-
-Debido a su bajo rendimiento, prueba primero `tls_record_fragment` y aplícalo solo a nombres de servidor que se sepa que están bloqueados.
-
-En Linux, las plataformas de Apple y Windows (requiere privilegios de administrador),
-el tiempo de espera puede detectarse automáticamente. En caso contrario, se recurre a
-esperar un tiempo fijo especificado por `tls_fragment_fallback_delay`.
-
-Además, si el tiempo de espera real es inferior a 20 ms, también se recurre a esperar un tiempo fijo,
-ya que se considera que el destino es local o está detrás de un proxy transparente.
+Consulta [`fragment`](/configuration/shared/tls/#fragment) de TLS saliente para más detalles.
 
 #### tls_fragment_fallback_delay
 
-El valor de respaldo que se usa cuando la fragmentación de TLS no puede determinar automáticamente el tiempo de espera.
-
-Se usa `500ms` de forma predeterminada.
+Consulta [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) de TLS saliente para más detalles.
 
 #### tls_record_fragment
 
-Fragmenta el handshake TLS en varios registros TLS para eludir cortafuegos.
+<Callout type="error" title="Obsoleto en sing-box 1.15.0">
+
+`tls_record_fragment` está obsoleto y se eliminará en sing-box 1.17.0; consulta [Migración](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

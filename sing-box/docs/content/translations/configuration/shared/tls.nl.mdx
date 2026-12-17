@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Verouderd
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ Niet-ondersteunde velden:
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -675,31 +679,29 @@ Als dit leeg is, wordt `server_name` voor de query’s gebruikt.
 
 Fragmenteer TLS-handshakes om firewalls te omzeilen.
 
-Deze functie is bedoeld om eenvoudige firewalls te omzeilen die werken op basis van **het matchen van pakketten in platte tekst**,
-en mag niet worden gebruikt om echte censuur te omzeilen.
-
-Vanwege de slechte prestaties kun je beter eerst `record_fragment` proberen en dit alleen toepassen op servernamen waarvan bekend is dat ze worden geblokkeerd.
-
-Op Linux, Apple-platforms en Windows (beheerdersrechten vereist)
-kan de wachttijd automatisch worden bepaald. Anders wordt teruggevallen op
-een vaste wachttijd die is opgegeven via `fragment_fallback_delay`.
-
-Daarnaast wordt ook teruggevallen op een vaste wachttijd als de werkelijke wachttijd minder dan 20 ms is,
-omdat het doel dan als lokaal of achter een transparante proxy wordt beschouwd.
+| Waarde     | Beschrijving                                                                                  |
+|------------|-----------------------------------------------------------------------------------------------|
+| `segment`  | Fragmenteer de TLS-handshake in meerdere TCP-segmenten.                                       |
+| `disorder` | Fragmenteer de TLS-handshake in meerdere TCP-segmenten die niet op volgorde worden verzonden. |
+| `record`   | Fragmenteer de TLS-handshake in meerdere TLS-records.                                         |
 
 #### fragment_fallback_delay
 
 **Alleen client**
 
-De terugvalwaarde die wordt gebruikt als TLS-segmentatie de wachttijd niet automatisch kan bepalen.
+Heeft alleen effect als `fragment` is ingesteld op `segment`.
+
+De terugvalvertraging tussen TCP-segmenten.
 
 Standaard wordt `500ms` gebruikt.
 
 #### record_fragment
 
-**Alleen client**
+<Callout type="error" title="Verouderd in sing-box 1.15.0">
 
-Fragmenteer de TLS-handshake in meerdere TLS-records om firewalls te omzeilen.
+`record_fragment` is verouderd en wordt verwijderd in sing-box 1.17.0, zie [Migratie](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

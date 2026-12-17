@@ -92,7 +92,7 @@ public sealed partial class ProfileEditor : Window
         Panel.ActualThemeChanged += (_, _) =>
         {
             AppTheme.ApplyCaptionButtonColors(AppWindow.TitleBar, Panel.ActualTheme);
-            if (Editor.IsLoaded && !_composing) _document.Highlight(_document.Text, false, force: true);
+            if (Editor.IsLoaded && !_composing) _document.Highlight(_document.Text, true);
         };
         Editor.Paste += async (_, args) =>
         {
@@ -161,7 +161,7 @@ public sealed partial class ProfileEditor : Window
         if (_closed) return;
         Panel.RequestedTheme = theme;
         AppTheme.ApplyCaptionButtonColors(AppWindow.TitleBar, Panel.ActualTheme);
-        if (Editor.IsLoaded && !_composing) _document.Highlight(_document.Text, false, force: true);
+        if (Editor.IsLoaded && !_composing) _document.Highlight(_document.Text, true);
     }
 
     internal void ShowEditor()
@@ -227,16 +227,6 @@ public sealed partial class ProfileEditor : Window
             copy.Click += async (_, _) => await CopySelectionAsync(cut: false);
             var paste = new MenuFlyoutItem { Text = "Paste", Icon = AppIcons.Create(AppIcons.ClipboardPaste) };
             paste.Click += async (_, _) => await PastePlainTextAsync();
-            var suggest = new MenuFlyoutItem
-            {
-                Text = "Show suggestions",
-                KeyboardAcceleratorTextOverride = "Ctrl+Space / Ctrl+J",
-            };
-            suggest.Click += async (_, _) =>
-            {
-                Editor.Focus(FocusState.Programmatic);
-                await CompleteAsync(true);
-            };
             var selectAll = new MenuFlyoutItem { Text = "Select all", Icon = AppIcons.Create(AppIcons.SelectAllOn) };
             selectAll.Click += (_, _) => _document.SelectAll();
             menu.Items.Add(undo);
@@ -247,14 +237,11 @@ public sealed partial class ProfileEditor : Window
             menu.Items.Add(paste);
             menu.Items.Add(new MenuFlyoutSeparator());
             menu.Items.Add(selectAll);
-            menu.Items.Add(new MenuFlyoutSeparator());
-            menu.Items.Add(suggest);
             menu.Opening += (_, _) =>
             {
                 HideCompletion();
                 var editable = !_saving;
                 var hasSelection = _document.SelectionLength > 0;
-                suggest.IsEnabled = editable && !hasSelection;
                 undo.IsEnabled = editable && _document.CanUndo;
                 redo.IsEnabled = editable && _document.CanRedo;
                 cut.IsEnabled = editable && hasSelection;
@@ -477,6 +464,7 @@ public sealed partial class ProfileEditor : Window
         IndexLines(content);
         DispatcherQueue.TryEnqueue(UpdateLines);
         Save.IsEnabled = !_profile.IsRemote && content != _original && !_saving;
+        _document.Commit(content);
         Undo.IsEnabled = _document.CanUndo;
         Redo.IsEnabled = _document.CanRedo;
         UpdateTitle();
@@ -499,6 +487,7 @@ public sealed partial class ProfileEditor : Window
                     var edit = ConfigCompletion.Assist(before, typedAt, typed.ToString());
                     if (edit == null) return;
                     // RichEdit already inserted the keystroke. Keep it when only a closer is needed.
+                    if (edit.Text.Length == 0) _document.AbsorbTyped();
                     ApplyEdit(edit.Start == typedAt && edit.Text.StartsWith(typed)
                         ? edit with { Start = typedAt + 1, Text = edit.Text[1..] }
                         : edit with { Length = edit.Length + 1 });
@@ -509,7 +498,7 @@ public sealed partial class ProfileEditor : Window
         try
         {
             await Task.Delay(130, source.Token);
-            _document.Highlight(content, false);
+            _document.Highlight(content);
             if (string.IsNullOrWhiteSpace(content)) return;
             await Task.Delay(650, source.Token);
             while (_completionClosed is { } popup) await popup.Task.WaitAsync(source.Token);

@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // 废弃的
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ TLS 版本值：
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -669,30 +673,29 @@ ECH 配置路径，PEM 格式。
 
 通过分段 TLS 握手数据包来绕过防火墙。
 
-此功能旨在规避基于**明文数据包匹配**的简单防火墙，不应该用于规避真正的审查。
-
-由于性能不佳，请首先尝试 `record_fragment`，且仅应用于已知被阻止的服务器名称。
-
-在 Linux、Apple 平台和（需要管理员权限的）Windows 系统上，
-可以自动检测等待时间。否则，将回退到
-等待 `fragment_fallback_delay` 指定的固定时间。
-
-此外，如果实际等待时间少于 20ms，也会回退到等待固定时间，
-因为目标被认为是本地的或在透明代理后面。
+| 值         | 描述                                         |
+|------------|----------------------------------------------|
+| `segment`  | 将 TLS 握手拆分为多个 TCP 分段。             |
+| `disorder` | 将 TLS 握手拆分为多个 TCP 分段，并乱序发送。 |
+| `record`   | 将 TLS 握手拆分为多个 TLS 记录。             |
 
 #### fragment_fallback_delay
 
 **仅客户端**
 
-当 TLS 分段无法自动确定等待时间时使用的回退值。
+仅当 `fragment` 设置为 `segment` 时生效。
+
+TCP 分段之间的回退延迟。
 
 默认使用 `500ms`。
 
 #### record_fragment
 
-**仅客户端**
+<Callout type="error" title="已在 sing-box 1.15.0 废弃">
 
-将 TLS 握手分段为多个 TLS 记录以绕过防火墙。
+`record_fragment` 已在 sing-box 1.15.0 废弃，且将在 sing-box 1.17.0 中被移除，参阅[迁移指南](/migration/#迁移-tls-分片选项)。
+
+</Callout>
 
 #### spoof
 

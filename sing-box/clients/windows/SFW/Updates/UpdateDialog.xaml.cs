@@ -12,15 +12,17 @@ namespace SFW.Updates;
 public sealed partial class UpdateDialog : ContentDialog
 {
     private readonly UpdateInfo _info;
+    private readonly RuntimeController _runtime;
     private readonly CancellationToken _closing;
     private bool _busy;
     private bool _focused;
 
     internal bool Updated { get; private set; }
 
-    internal UpdateDialog(UpdateInfo info, CancellationToken closing)
+    internal UpdateDialog(UpdateInfo info, RuntimeController runtime, CancellationToken closing)
     {
         _info = info;
+        _runtime = runtime;
         _closing = closing;
         InitializeComponent();
         Title = info.IsPrerelease ? "A new beta release is available" : "A new release is available";
@@ -86,27 +88,24 @@ public sealed partial class UpdateDialog : ContentDialog
 
             AutomationProperties.SetName(ProgressBar, "Installing…");
             ProgressBar.IsIndeterminate = true;
-            if (!await WindowsService.EnsureRunningAsync())
+            if (_runtime.LocalServiceAvailable)
             {
-                SetBusy(false);
-                return;
-            }
-            using var client = Libbox.NewStandaloneCommandClient()!;
-            var result = await Task.Run(() => client.InstallUpdate(path), _closing);
-            switch (result)
-            {
-                case Libbox.UpdateStarted:
-                    Updated = true;
-                    SetBusy(false);
-                    DialogQueue.Close(this);
-                    return;
-                case Libbox.UpdateSignerMismatch:
-                case Libbox.UpdateNotNewer:
-                    var warning = result == Libbox.UpdateSignerMismatch ? "Signature mismatch" : "Not a newer version";
+                var result = await Task.Run(() =>
+                {
+                    using var client = Libbox.NewStandaloneCommandClient()!;
+                    return client.InstallUpdate(path);
+                }, _closing);
+                if (result != Libbox.UpdateStarted)
+                {
                     SetBusy(false);
                     var confirmed = false;
                     await DialogQueue.ShowAlertAsync(new AlertState(
-                        Title: warning,
+                        Title: result switch
+                        {
+                            Libbox.UpdateSignerMismatch => "Signature mismatch",
+                            Libbox.UpdateNotNewer => "Not a newer version",
+                            _ => throw new InvalidOperationException("The Windows service returned an unknown update result."),
+                        },
                         Message: "Continue installation?",
                         Actions:
                         [
@@ -118,23 +117,13 @@ public sealed partial class UpdateDialog : ContentDialog
                         return;
                     }
                     SetBusy(true, "Installing…", indeterminate: true);
-                    var start = new ProcessStartInfo(path)
-                    {
-                        UseShellExecute = true,
-                        Verb = "runas",
-                        Arguments = "--updated --force-run",
-                        WorkingDirectory = Path.GetDirectoryName(path)!,
-                    };
-                    using (var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start the installer."))
-                    {
-                    }
-                    Updated = true;
-                    SetBusy(false);
-                    DialogQueue.Close(this);
-                    return;
-                default:
-                    throw new InvalidOperationException("The Windows service returned an unknown update result.");
+                    RunInstaller(path);
+                }
             }
+            else RunInstaller(path);
+            Updated = true;
+            SetBusy(false);
+            DialogQueue.Close(this);
         }
         catch (Win32Exception error) when (error.NativeErrorCode == 1223)
         {
@@ -156,6 +145,17 @@ public sealed partial class UpdateDialog : ContentDialog
         {
             installer?.Dispose();
         }
+    }
+
+    private static void RunInstaller(string path)
+    {
+        using var process = Process.Start(new ProcessStartInfo(path)
+        {
+            UseShellExecute = true,
+            Verb = "runas",
+            Arguments = "--updated --force-run",
+            WorkingDirectory = Path.GetDirectoryName(path)!,
+        }) ?? throw new InvalidOperationException("Could not start the installer.");
     }
 
     private void SetBusy(bool busy, string stage = "", bool indeterminate = false)

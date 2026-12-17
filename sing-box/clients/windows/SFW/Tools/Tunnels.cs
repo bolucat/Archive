@@ -338,13 +338,9 @@ internal sealed partial class ToolsPage
                 UpdateEditable();
                 try
                 {
-                    using var response = Libbox.NewOpenVPNChallengeResponse();
-                    if (challenge.Kind == "credentials")
-                    {
-                        response.Username = username.Text;
-                        response.Password = password.Password;
-                    }
-                    response.Secret = readSecret();
+                    var credentials = challenge.Kind == "credentials";
+                    var response = new OpenVPNChallengeResponse(
+                        credentials ? username.Text : "", credentials ? password.Password : "", readSecret());
                     await Task.Run(() => client.SubmitOpenVPNChallengeResponse(_tag, challenge.ID, response));
                     if (client != _page._client || _activeChallengeId != challenge.ID) return;
                     _submitted = true;

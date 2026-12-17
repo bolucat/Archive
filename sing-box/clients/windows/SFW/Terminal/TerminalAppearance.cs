@@ -35,9 +35,13 @@ internal sealed class TerminalConfig
         var baseTheme = parsed.ThemeName != null && TerminalTheme.Catalog.TryGetValue(parsed.ThemeName, out var named)
             ? named
             : fallback;
-        if (parsed.ColorConfig.Length == 0) return baseTheme;
-        try { return baseTheme.WithOverrides(parsed.ColorConfig); }
-        catch (FormatException) { return baseTheme; }
+        var theme = baseTheme;
+        foreach (var color in parsed.Colors)
+        {
+            try { theme = theme.WithOverrides(color); }
+            catch (FormatException) { }
+        }
+        return theme;
     }
 
     public (string Family, double Size) ResolveFont(bool dark)
@@ -71,7 +75,7 @@ internal static class TerminalAppearance
     private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
     private static string[]? _monospacedFonts;
 
-    internal sealed record ParsedGhosttyConfig(string? ThemeName, string? FontFamily, double? FontSize, string ColorConfig);
+    internal sealed record ParsedGhosttyConfig(string? ThemeName, string? FontFamily, double? FontSize, List<string> Colors);
 
     private static JsonObject Read(Preferences preferences) =>
         preferences.ReadJson(SettingsKey) is { ValueKind: JsonValueKind.Object } value
@@ -153,7 +157,7 @@ internal static class TerminalAppearance
                     break;
             }
         }
-        return new ParsedGhosttyConfig(themeName, fontFamily, fontSize, string.Join("\n", colors));
+        return new ParsedGhosttyConfig(themeName, fontFamily, fontSize, colors);
     }
 
     private static string ImportColors(string json)

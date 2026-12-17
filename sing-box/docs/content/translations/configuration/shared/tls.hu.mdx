@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Elavult
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ Nem támogatott mezők:
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -671,31 +675,29 @@ Felülbírálja az ECH HTTPS rekord lekérdezésekhez használt tartománynevet.
 
 TLS kézfogások darabolása a tűzfalak megkerüléséhez.
 
-Ez a funkció az egyszerű, **egyszerű szöveges csomagillesztésen** alapuló tűzfalak megkerülésére szolgál,
-és nem valódi cenzúra megkerülésére használatos.
-
-A gyenge teljesítmény miatt először próbálja ki a `record_fragment` beállítást, és csak ismerten blokkolt szervernevekre alkalmazza.
-
-Linuxon, Apple-platformokon és (rendszergazdai jogosultsággal) Windowson
-a várakozási idő automatikusan észlelhető. Ellenkező esetben a `fragment_fallback_delay`
-által megadott rögzített várakozási időre esik vissza.
-
-Ezenkívül, ha a tényleges várakozási idő 20 ms-nál kevesebb, szintén a rögzített várakozási időre esik vissza,
-mivel a cél helyinek vagy transzparens proxy mögöttinek minősül.
+| Érték      | Leírás                                                                      |
+|------------|-----------------------------------------------------------------------------|
+| `segment`  | A TLS kézfogás több TCP-szegmensre darabolása.                              |
+| `disorder` | A TLS kézfogás több, sorrenden kívül kézbesített TCP-szegmensre darabolása. |
+| `record`   | A TLS kézfogás több TLS rekordra darabolása.                                |
 
 #### fragment_fallback_delay
 
 **Csak kliens**
 
-A tartalék érték, amely akkor használatos, ha a TLS-darabolás nem tudja automatikusan meghatározni a várakozási időt.
+Csak akkor érvényes, ha a `fragment` értéke `segment`.
+
+A TCP-szegmensek közötti tartalék késleltetés.
 
 Alapértelmezés szerint `500ms`.
 
 #### record_fragment
 
-**Csak kliens**
+<Callout type="error" title="Elavulttá vált a sing-box 1.15.0 verziójában">
 
-A TLS kézfogás több TLS rekordba való darabolása a tűzfalak megkerüléséhez.
+A `record_fragment` elavult, és a sing-box 1.17.0 verziójában eltávolításra kerül; lásd: [Migráció](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

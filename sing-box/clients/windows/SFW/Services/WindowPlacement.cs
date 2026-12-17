@@ -137,17 +137,26 @@ internal sealed unsafe partial class WindowPlacement : IDisposable
         }
     }
 
-    private static bool TryParseSaved(JsonElement state, out SavedPlacement placement)
+    private bool TryParseSaved(JsonElement state, out SavedPlacement placement)
     {
         placement = default;
-        if (!TryInt(state, "displayWidth", out var displayWidth) || displayWidth <= 0 ||
-            !TryInt(state, "displayHeight", out var displayHeight) || displayHeight <= 0 ||
-            !TryInt(state, "x", out var x) ||
+        if (!TryInt(state, "x", out var x) ||
             !TryInt(state, "y", out var y) ||
             !TryInt(state, "width", out var width) || width <= 0 ||
             !TryInt(state, "height", out var height) || height <= 0)
         {
             return false;
+        }
+        if (!TryInt(state, "displayWidth", out var displayWidth) || !TryInt(state, "displayHeight", out var displayHeight) ||
+            displayWidth <= 0 || displayHeight <= 0)
+        {
+            // Electron saved the window rectangle in device-independent pixels without the display it was on.
+            var scale = Scale(DisplayArea.Primary);
+            x = (int)Math.Round(x * scale);
+            y = (int)Math.Round(y * scale);
+            width = (int)Math.Round(width * scale);
+            height = (int)Math.Round(height * scale);
+            displayWidth = displayHeight = 0;
         }
         TryInt(state, "displayX", out var displayX);
         TryInt(state, "displayY", out var displayY);

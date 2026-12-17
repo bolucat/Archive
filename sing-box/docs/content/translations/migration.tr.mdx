@@ -45,6 +45,79 @@ Kullanmak için `stack` seçeneğini kaldırın.
 </Tab>
 </Tabs>
 
+### TLS parçalama seçeneklerini geçirme [#migrate-tls-fragmentation-options]
+
+sing-box 1.15.0 sürümünden itibaren TLS parçalama yöntemleri [`fragment`](/configuration/shared/tls/#fragment) ve [`tls_fragment`](/configuration/route/rule_action/#tls_fragment) ile belirtilir.
+
+<Tabs items={["Kullanımdan Kaldırılan", "Geçirilmiş"]}>
+<Tab value="Kullanımdan Kaldırılan">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="Geçirilmiş">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### macOS bağımsız istemci verilerini geçirme [#migrate-the-macos-standalone-client-data]

@@ -2,6 +2,13 @@
 title: Azione della regola
 ---
 
+<Callout type="info" title="Modifiche in sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Modifiche in sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ Non disponibile quando `method` è impostato su `drop`.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Deprecati
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ Se non viene rilevato alcun protocollo, le porte seguenti vengono riconosciute p
 
 Frammenta gli handshake TLS per aggirare i firewall.
 
-Questa funzionalità è pensata per aggirare firewall semplici basati sulla **corrispondenza dei pacchetti in chiaro**
-e non dovrebbe essere usata per aggirare una censura reale.
-
-A causa delle basse prestazioni, prova prima `tls_record_fragment` e applicala solo ai nomi server notoriamente bloccati.
-
-Su Linux, piattaforme Apple e Windows (con privilegi di amministratore),
-il tempo di attesa può essere rilevato automaticamente. In caso contrario, ricorre
-a un tempo fisso specificato da `tls_fragment_fallback_delay`.
-
-Inoltre, se il tempo di attesa effettivo è inferiore a 20ms, ricorre comunque a un tempo di attesa fisso,
-poiché la destinazione è considerata locale o dietro un proxy trasparente.
+Vedi [`fragment`](/configuration/shared/tls/#fragment) di TLS outbound per i dettagli.
 
 #### tls_fragment_fallback_delay
 
-Valore di fallback usato quando la segmentazione TLS non riesce a determinare automaticamente il tempo di attesa.
-
-Per impostazione predefinita viene usato `500ms`.
+Vedi [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) di TLS outbound per i dettagli.
 
 #### tls_record_fragment
 
-Frammenta l’handshake TLS in più record TLS per aggirare i firewall.
+<Callout type="error" title="Deprecato in sing-box 1.15.0">
+
+`tls_record_fragment` è deprecato e verrà rimosso in sing-box 1.17.0, vedi [Migrazione](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

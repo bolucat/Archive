@@ -102,7 +102,7 @@ public sealed partial class LogsPage : UserControl
         };
         runtime.Changed += () =>
         {
-            if (IsLoaded && _rendered == 0) UpdateEmptyState(_query);
+            if (IsLoaded && _rendered == 0) UpdateEmptyState();
         };
         runtime.ClientChanged += _ => SetPaused(false);
         Loaded += (_, _) => Refresh(forceScroll: true);
@@ -297,7 +297,7 @@ public sealed partial class LogsPage : UserControl
         _dark = dark;
         if (drop == 0 && appended == 0)
         {
-            if (_rendered == 0) UpdateEmptyState(query);
+            if (_rendered == 0) UpdateEmptyState();
             return;
         }
 
@@ -331,7 +331,7 @@ public sealed partial class LogsPage : UserControl
             LogText.TextHighlighters.Add(_highlighter);
         }
 
-        if (wasEmpty || _rendered == 0) UpdateEmptyState(query);
+        if (wasEmpty || _rendered == 0) UpdateEmptyState();
         if (scroll && _rendered > 0)
         {
             DispatcherQueue.TryEnqueue(() =>
@@ -342,27 +342,21 @@ public sealed partial class LogsPage : UserControl
         }
     }
 
-    private void UpdateEmptyState(string query)
+    private void UpdateEmptyState()
     {
-        if (_rendered > 0)
+        var empty = _rendered == 0 && _runtime.Logs.Count == 0;
+        var connecting = empty && _runtime.Phase == ServicePhase.Connecting;
+        EmptySpinner.IsActive = connecting;
+        EmptySpinner.Visibility = connecting ? Visibility.Visible : Visibility.Collapsed;
+        EmptyText.Text = _rendered > 0 ? "" : _runtime.Phase switch
         {
-            EmptyPanel.Visibility = Visibility.Collapsed;
-            EmptySpinner.IsActive = false;
-            EmptySpinner.Visibility = Visibility.Collapsed;
-            return;
-        }
-        var connecting = _runtime.Phase == ServicePhase.Connecting;
-        EmptySpinner.IsActive = connecting && query.Length == 0;
-        EmptySpinner.Visibility = connecting && query.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        EmptyText.Text = query.Length > 0 ? "No matching logs" : _runtime.Phase switch
-        {
-            ServicePhase.Connecting => "Connecting…",
             ServicePhase.NotInstalled => "Service not installed",
             ServicePhase.NotRunning => "Service not running",
             ServicePhase.OwnedByOtherUser => "Service in use by another user",
             ServicePhase.Unavailable => "Service unavailable",
-            _ => "Empty logs",
+            ServicePhase.Connected when empty => "Empty logs",
+            _ => "",
         };
-        EmptyPanel.Visibility = Visibility.Visible;
+        EmptyText.Visibility = EmptyText.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 }

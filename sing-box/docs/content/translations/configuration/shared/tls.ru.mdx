@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Устарело
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ title: TLS
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -675,31 +679,29 @@ ClientHello.
 
 Фрагментировать рукопожатия TLS для обхода межсетевых экранов.
 
-Эта функция предназначена для обхода простых межсетевых экранов, основанных на **сопоставлении пакетов в открытом виде**,
-и не должна использоваться для обхода настоящей цензуры.
-
-Из-за низкой производительности сначала попробуйте `record_fragment` и применяйте функцию только к именам серверов, о блокировке которых известно.
-
-В Linux, на платформах Apple и в Windows (требуются права администратора)
-время ожидания может определяться автоматически. В противном случае используется
-ожидание фиксированного времени, заданного `fragment_fallback_delay`.
-
-Кроме того, если фактическое время ожидания меньше 20 мс, также используется ожидание фиксированного времени,
-поскольку цель считается локальной или находящейся за прозрачным прокси.
+| Значение   | Описание                                                                              |
+|------------|---------------------------------------------------------------------------------------|
+| `segment`  | Фрагментировать рукопожатие TLS на несколько сегментов TCP.                           |
+| `disorder` | Фрагментировать рукопожатие TLS на несколько сегментов TCP с доставкой не по порядку. |
+| `record`   | Фрагментировать рукопожатие TLS на несколько записей TLS.                             |
 
 #### fragment_fallback_delay
 
 **Только для клиента**
 
-Резервное значение, используемое, когда при сегментации TLS не удается автоматически определить время ожидания.
+Действует, только если для `fragment` задано значение `segment`.
+
+Резервная задержка между сегментами TCP.
 
 По умолчанию используется `500ms`.
 
 #### record_fragment
 
-**Только для клиента**
+<Callout type="error" title="Устарело в sing-box 1.15.0">
 
-Фрагментировать рукопожатие TLS на несколько записей TLS для обхода межсетевых экранов.
+`record_fragment` устарел и будет удален в sing-box 1.17.0, см. раздел [Миграция](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

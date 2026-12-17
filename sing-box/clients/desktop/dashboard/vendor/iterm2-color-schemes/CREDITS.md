@@ -13,6 +13,12 @@ The Abernathy theme was created by [barish](https://instagram.com/barish)
 
 The Adventure theme was created by [hongzimao](https://github.com/hongzimao/iTerm2-Color-Schemes)
 
+The Keys Ocean Sunset and Keys Ocean Sunset HC themes were created by Grok Build Composer 2.5 Fast as an AI theme generation test — original dark themes inspired by Florida Keys ocean sunsets. Palette colors draw on perceptually sampled Keys sunset photography ([jscarto gist](https://gist.github.com/jscarto/218474b4962a022644c3b05af193a4b3)), Moody Sunset ocean-to-amber gradients, and Florida sunset coral/peach tones.
+
+The Sumi Phosphor and Sumi Linen themes were created by Grok Build Composer 2.5 Fast as a complementary dark/light pair — sumi ink on espresso black with a phosphor-teal signal accent, and sumi typography on unbleached linen.
+
+The Midnight Arcade, Terminal Green 1999, Vaporwave Sunset, CRT Amber, Purple Portal, Y2K Chrome, and Cassette Tape themes were created by [theebest.com](https://www.theebest.com), from its open-source developer theme collection ([TriumphInteractive/theebest-themes](https://github.com/TriumphInteractive/theebest-themes)). The palettes are human-designed; the YAML source files were produced from them with AI assistance.
+
 The themes AdventureTime, AlienBlood, BirdsOfParadise, Ciapre, CrayonPonyFish, DimmedMonokai, Earthsong, Elemental, FishTank, FrontEndDelight, FunForrest, Grape, Highway, IC_Green_PPL, IC_Orange_PPL, Lavandula, Medallion, MonaLisa, Ollie, Royal, SeaShells, Shaman, SleepyHollow, SoftServer, Sundried, ToyChest, Treehouse, and Urple were created by [zdj](https://github.com/zdj/themes/tree/master/iterm2)
 
 The themes Adwaita and Adwaita Dark are based on the GNOME desktop environment's default Adwaita palette and were adapted for iTerm2 by [cnavajas](https://github.com/cnavajas), with inspiration from vixalien's palette.
@@ -81,6 +87,8 @@ The Calamity and Rapture themes were created by [Pustur](https://github.com/Pust
 
 The Catppuccin themes were created by the [Catppuccin](https://github.com/orgs/catppuccin/people) team
 
+The Catthode theme was created by the [Catthode](https://github.com/catthode) project.
+
 The CGA theme was created by [jdhmtl](https://github.com/jdhmtl).
 
 The Chalk theme was created by [achalv](https://github.com/achalv/chalk)
@@ -109,6 +117,8 @@ The Cyberpunk theme was created by [Murderlon](https://github.com/Murderlon/cybe
 
 The Cyberpunk Scarlet Protocol theme was created by [garrettmroberts](https://github.com/garrettmroberts). It is based on the Scarlet Protocol variation of the [Cyberpunk VsCode theme](https://github.com/prometheux-ar/cyberpunk).
 
+The Dark 2026 theme is VS Code's default dark theme, as its integrated terminal draws it. It was added by [Philip Lindberg](https://github.com/philiplindberg).
+
 The Dark Modern theme was created by [zasdaym](https://github.com/zasdaym). It is based on the default VS Code theme.
 
 The Deep theme was created by [ADoyle](https://github.com/adoyle-h)
@@ -134,6 +144,8 @@ The DotGov theme was inspired by the color palette used in the [U.S. Web Design 
 The DuoTone Dark theme was created by [chibicode](http://chibicode.com) based on [simurai](https://github.com/simurai)'s [duotone-dark](https://github.com/simurai/duotone-dark-syntax) Atom theme.
 
 The Dracula theme was created by [zenorocha](https://github.com/zenorocha/dracula-theme)
+
+The Earl Grey theme is based on the [Earl Grey](https://earl-grey.halt.wtf/) color scheme by the [earl-grey-theme](https://github.com/earl-grey-theme/earl-grey) project. That project publishes only a background/foreground/accent palette (no terminal ANSI set), so the 16-color ANSI palette was derived from its published colors for this port.
 
 The Electron Highlighter theme was created by [mikemcbride](https://github.com/mikemcbride)
 
@@ -205,6 +217,8 @@ The GitLab Dark, GitLab Dark Grey, and GitLab Light themes were added by [Antoni
 
 The Gleam and Gleam Classic themes were created by [trag1c](https://github.com/trag1c). Originally designed by [aslilac](https://github.com/aslilac) and [lpil](https://github.com/lpil).
 
+The Grok Day and Grok Night themes come from [promptegrity/grok-themes](https://github.com/promptegrity/grok-themes). The palettes are adapted from [xai-org/grok-build](https://github.com/xai-org/grok-build). [zasdaym](https://github.com/zasdaym) added these themes.
+
 The Gruber Darker theme was inspired by [Alexey Kutepov](https://github.com/rexim)
 
 The Gruvbox Dark theme was created by [morhetz](https://github.com/morhetz) and added by [saccarosium](https://github.com/mcchrish)
@@ -243,6 +257,8 @@ The Horizon and Horizon Bright themes were added by [Antonio Camargo](https://gi
 
 The Hybrid theme was found [here](https://gist.github.com/luan/6362811)
 
+The Hyper theme is the default color palette of the [Hyper](https://github.com/vercel/hyper) terminal by [Vercel](https://github.com/vercel), ported by [Thomas Drake-Brockman](https://github.com/thomasfedb)
+
 The IBM 5153 CGA themes were created by [Jesse Miller](https://jmiller.com/). Based on The IBM 5153's True CGA Palette and Color Output [int10h.org/blog](https://int10h.org/blog/2022/06/ibm-5153-color-true-cga-palette/).
 
 The iceberg theme was created by [cocopon](https://github.com/cocopon/iceberg.vim) and ported to iTerm2 by [pbnj](https://github.com/pbnj)
@@ -254,11 +270,15 @@ The IR_Black theme was found [here](https://gist.github.com/meqif/1238378)
 The IRIX Console and IRIX Terminal themes were created, based on screenshots from [CompuHacker/](https://www.reddit.com/user/CompuHacker/) on [Reddit](https://www.reddit.com/r/IRIX/comments/1iohgt4/any_irix_user_able_to_help) by [Skeeve](https://github.com/Skeeve).
 [IRIX](https://en.wikipedia.org/wiki/IRIX) was the operating system of Silicon Graphics Computers.
 
+The Isocon Dark and Isocon Light themes were created by [Ethan Rietz](https://github.com/erietz)
+
 The Japanesque theme was created by [aereal](https://github.com/aereal/dotfiles/blob/master/colors/Japanesque/Japanesque.itermcolors)
 
 The Jellybeans theme was created by [qtpi](https://github.com/qtpi/Jellybeans.itermcolors)
 
 The JetBrains Darcula theme was created by [vitstr](https://github.com/vitstr)
+
+The JetBrains Islands Dark theme was created by [ch1re](https://github.com/bbeny123)
 
 The Jubi theme was created by [Julia Tretel](https://github.com/jutretel)
 
@@ -278,6 +298,10 @@ The Lab Fox theme was created by [theatlasroom](https://github.com/theatlasroom)
 
 The Later This Evening theme was created by [vilhalmer](https://github.com/vilhalmer/System/tree/master/terminal-themes)
 
+The Lemon Graphite theme was created by [ZioFester90](https://github.com/ZioFester90) with AI assistance.
+
+The Light 2026 theme is VS Code's default light theme, as its integrated terminal draws it. It was added by [Philip Lindberg](https://github.com/philiplindberg).
+
 The LightOwl theme was created by [zasdaym](https://github.com/zasdaym)
 
 The LiquidCarbon themes were created by [markcho](https://github.com/markcho/iTerm2_LiquidCarbon)
@@ -289,6 +313,8 @@ The Mariana theme was adapted from the [Sublime Text](https://www.sublimetext.co
 The Material and MaterialDark themes were created by [stoeffel](https://github.com/stoeffel/material-iterm)
 
 MaterialDarker and DraculaPlus themes were added by [jos3s](https://github.com/jos3s)
+
+The Dracula+ High Contrast theme is a higher-contrast companion to Dracula+ (original by [jos3s](https://github.com/jos3s)), created by a Cursor agent assisting Mark Badolato for [iTerm2-Color-Schemes #566](https://github.com/mbadolato/iTerm2-Color-Schemes/issues/566). The original Dracula+ palette is left unchanged.
 
 The MaterialOcean theme was found [here](https://github.com/kaicataldo/material.vim/blob/master/terminal-colors/iterm2/material-ocean.itermcolors) and was ported by [fr3fou](https://github.com/fr3fou)
 
@@ -332,6 +358,8 @@ The theme Neon was created by [phosphorcube](https://github.com/phosphorcube/iTe
 
 The Neon Purple theme was created by [imcarvalho](https://github.com/imcarvalho/neonpurple)
 
+The Nephrite Forest, Jade and Mint themes were created by [Nephrite](https://github.com/Nephrite-theme), generated from the [Nephrite palette](https://github.com/Nephrite-theme/palette).
+
 The Neutron theme was created by [Ch4s3](https://github.com/Ch4s3/iTerm2-Neutron)
 
 The Nightfox, Dayfox and Terafox theme was created by [EdenEast](https://github.com/edeneast/nightfox.nvim)
@@ -370,6 +398,8 @@ The One Half themes were created by [sonph](https://github.com/sonph), based on 
 
 The Operator Mono Dark was ported from [vharadkou](https://github.com/vharadkou/OperatorMonoDarkTheme) by [dreamyguy](https://github.com/dreamyguy/iterm-theme-operator-mono-dark)
 
+The Outrun Electric theme was created by [samrap](https://github.com/samrap/outrun-theme-vscode) for VS Code, with the palette values following [ema2159](https://github.com/doomemacs/themes/blob/master/themes/doom-outrun-electric-theme.el)'s Doom Emacs port, and was contributed here by [sawtdakhili](https://github.com/sawtdakhili).
+
 The Overnight Slumber theme was created by [Cristian Velasquez Ramos](https://github.com/cevr/overnight) and ported to iTerm2 by [Gomah](https://github.com/Gomah/overnight-slumber-iterm).
 
 The Oxide theme was created by [jakmaz](https://github.com/jakmaz)
@@ -379,6 +409,8 @@ The Oxocarbon theme was created by [Nyoom Engineering](https://github.com/nyoom-
 The PaleNight theme was created by [Mattia Astorino](https://github.com/equinusocio) and ported to iTerm2 by [Kasper](https://github.com/Kasper-Liu)
 
 The Pandora theme was created by [milosmatic](https://github.com/milosmatic/Pandora-iterm)
+
+The Patina Dark, Dark Soft, Moss, Light, Lichen, and Stellar themes were created by [lmarkmann](https://github.com/lmarkmann)
 
 The PaulMillr theme was created by [paulmillr](https://github.com/paulmillr/dotfiles/tree/master/terminal) and ported to iTerm by me
 
@@ -395,6 +427,8 @@ Popping and Locking theme was created by [Hedinn Eiriksson](https://github.com/h
 The Primary theme was created by [jayanthkoushik](https://github.com/jayanthkoushik) based on [Google's vim colorscheme](https://github.com/google/vim-colorscheme-primary).
 
 The Pro Light theme was adapted from the Pro theme by [crowsonkb](https://github.com/crowsonkb) using her [iterm_schemer](https://github.com/crowsonkb/iterm_schemer) tool.
+
+The Pyrokai and Pyrokai Light themes were created by [Patrick Serrano](https://patrickserrano.com) — Monokai's accent family, warm-shifted, expanded into a Flexoki-shaped tonal system, generated in OKLCH and gamut-mapped to sRGB. Full palette and other app themes at [patrickserrano.github.io/pyrokai](https://patrickserrano.github.io/pyrokai/).
 
 The Purple Peter theme was created by [DeChamp](https://github.com/dechamp)
 
@@ -427,6 +461,8 @@ The Seti theme was created by [jesseweed](https://github.com/jesseweed/seti-synt
 The Shades Of Purple theme was found [here](https://github.com/ahmadawais/shades-of-purple-iterm2) and ported by [fr3fou](https://github.com/fr3fou)
 
 The Shokunin theme was created by [Maksim Burtsev](https://github.com/Maksim-Burtsev) and is based on the terminal palette from the [Shokunin VS Code theme](https://github.com/Maksim-Burtsev/shokunin-theme)
+
+The SilkCircuit themes (SilkCircuit Neon, SilkCircuit Vibrant, SilkCircuit Soft, SilkCircuit Glow, and SilkCircuit Dawn) were created by [Stefanie Jane](https://github.com/hyperb1iss) as the terminal side of the [SilkCircuit](https://github.com/hyperb1iss/silkcircuit) design system, a single palette shared across Neovim, VS Code, Chrome, and terminals.
 
 The Slate theme was created by [deneshshan](https://github.com/deneshshan)
 
@@ -466,6 +502,8 @@ The scheme Symfonic was inspired by the color scheme used in the [documentation]
 
 The [starlight](https://github.com/CosmicToast/starlight) theme was created by [toast](https://github.com/CosmicToast).
 
+The Squintless theme was created by [Sameer Zahir](https://github.com/sameerzahir97-cloud).
+
 The [Squirrelsong Dark](https://github.com/sapegin/squirrelsong) theme was created by [sapegin](https://github.com/sapegin).
 
 The [Srcery](https://github.com/srcery-colors) theme was created by [Roosta](https://github.com/roosta).
@@ -483,6 +521,8 @@ The Teerb theme was created by [Teerb](https://gist.github.com/teerb/1360453)
 The Thayer Bright theme was found [here](https://github.com/t3chnoboy/thayer-bright-iTerm)
 
 The theme Tinacious Design was created by [Tina Holly](https://tinaciousdesign.com)
+
+The Token Dark and Token Light themes were created by [Thorsten Rhau](https://github.com/ThorstenRhau) from the [Token](https://github.com/ThorstenRhau/token) colorscheme.
 
 The Tokyo Night themes were created by [folke](https://github.com/folke/tokyonight.nvim)
 
@@ -511,6 +551,8 @@ The VibrantInk theme was created by [asanghi](https://github.com/asanghi/vibrant
 The scheme Violet was created by [ashfinal](https://github.com/ashfinal/vim-colors-violet).
 
 The WarmNeon theme was ported from [PyCharm](http://www.jetbrains.com/pycharm/) by [firewut](https://github.com/firewut)
+
+The Warm Burnout Dark and Warm Burnout Light themes were created by [Felipe Lima](https://github.com/felipefdl) as part of the [Warm Burnout](https://github.com/felipefdl/warm-burnout) multi-platform theme suite.
 
 The Wez theme was created by [wez](https://gist.github.com/wez/850268/)
 
@@ -547,3 +589,355 @@ The Atlas Ragnarok theme was created by [Atlas Kaisar](https://github.com/AyoubT
 The London Columbia Road, London Soho Night, London Bonfire Night, and London Embankment Dusk themes were created by [Scott Matthews](https://github.com/scottmatthews7) as a four-theme seasonal set, each anchored to a specific place and time in London: Columbia Road flower market in spring, a Soho side street in summer, Hampstead Heath on Bonfire Night in autumn, and the Embankment at dusk in winter.
 
 The Serendipity (Midnight, Morning, Sunset) and Sequoia (Moonlight, Monochrome, Retro — dark and light) themes were created by [Michael Andreuzza](https://github.com/michael-andreuzza). Source: [Serendipity-Theme](https://github.com/michael-andreuzza/Serendipity-Theme) and [Sequoia-Theme](https://github.com/michael-andreuzza/Sequoia-Theme).
+
+The Acid Lime, Aubade, Citrus Ink, Daybreak, Driftwood, Eclipse, Forge Ember, Frostbyte, Graphite, Green Phosphor CRT, Letterpress, Matcha Zen, Miami Heat, Nebula Drift, Opaline, Oxblood, Patina, Porcelain, Prism, Velvet Court, Verdigris, and Amber CRT Retro themes were created by [PoshPalette](https://github.com/livlign/posh-palette), an interactive PowerShell + Windows Terminal theme picker. Browse them at https://livlign.github.io/posh-palette/themes.html
+
+The Modus Operandi Deuteranopia, Modus Operandi Tritanopia, Modus Vivendi Deuteranopia, and Modus Vivendi Tritanopia themes are the colorblind-optimized variants (deuteranopia for red-green deficiency, tritanopia for blue-yellow deficiency) of the existing Modus themes, using the canonical palettes from [modus-themes](https://github.com/protesilaos/modus-themes) by [Protesilaos Stavrou](https://github.com/protesilaos). Contributed by [Aaron Kuehler](https://github.com/indiebrain).
+
+The Noctis theme family (Noctis, Noctis Azureus, Noctis Bordo, Noctis Hibernus, Noctis Lilac, Noctis Lux, Noctis Minimus, Noctis Obscuro, Noctis Sereno, Noctis Uva, and Noctis Viola) was created by [Liviu Schera](https://github.com/liviuschera) as a [VS Code theme family](https://github.com/liviuschera/noctis). Terminal ANSI values are pulled directly from each variant's `themes/*.json` file in the upstream repo. Ported to iTerm2 format by [Abel Dantas](https://github.com/abeldantas).
+
+The datum (dark) and datum (light) themes were created by [w0zro](https://github.com/w0zro) as [datum](https://github.com/w0zro/datum), a colorscheme derived in OKLCH from the colorblind-safe Okabe-Ito hues and verified against WCAG 2.2 and APCA contrast.
+
+The Nachtschicht theme was created by [notgabriels-sys](https://github.com/notgabriels-sys) as part of [50 dark themes for Claude Code](https://github.com/notgabriels-sys/claude-code-50-dark-themes), a set of terminal themes each built around a single accent, with WCAG contrast floors enforced at build time.
+
+The X theme family (X, X Madrid, X Lahabana, X Miami, X Paris, X Tokio, X Oslo, X Helsinki, X Berlin, X London, X Praha, and X Bogota) was created by [Xscriptor](https://github.com/xscriptor). Palette source: [xscriptor-colors/assets](https://github.com/xscriptor-colors/assets).
+
+The Syncopation theme was created by [mbadolato](mbadolato).
+
+The RadicalReborn theme was created by [AquaOctet](https://github.com/AquaOctet/radical-reborn).
+
+The Charcoal theme was created by [Vyom Jain](https://github.com/VyomJain6904). A deep-black grayscale theme (also available for bat and OpenCode at [charcoal-theme](https://github.com/VyomJain6904/charcoal-theme)).
+
+The Sonoran Dusk theme was created by Mark Badolato.
+
+The Arizona Monsoon theme was created by Mark Badolato.
+The After Hours theme was created by Mark Badolato.
+
+The Blueprint theme was created by Mark Badolato.
+The CRT Afterglow theme was created by Mark Badolato.
+
+The Deep Current theme was created by Mark Badolato.
+The Emberglass theme was created by Mark Badolato.
+
+The High Desert Snow theme was created by Mark Badolato.
+The Golden Retriever Cream theme was created by Mark Badolato.
+
+The Golden Retriever Honey theme was created by Mark Badolato.
+The Golden Retriever Red theme was created by Mark Badolato.
+
+The Nightfall theme was created by Mark Badolato.
+The Prince of Darkness theme was created by Mark Badolato.
+
+The Madman's Diary theme was created by Mark Badolato.
+The Ozz's Blizzard theme was created by Mark Badolato.
+
+The EVH FrankenTone theme was created by Mark Badolato.
+The Rhoads Legacy theme was created by Mark Badolato.
+
+The Rhoads Insipired theme was created by Mark Badolato.
+The Rhoads Concord theme was created by Mark Badolato.
+
+The Rhoads RR Black theme was created by Mark Badolato.
+The Rhoads LP theme was created by Mark Badolato.
+
+The Clockwork Gold theme was created by [Clockwork](https://www.clockwork.com), from [ClockworkNet/clockwork-gold](https://github.com/ClockworkNet/clockwork-gold). The palette is human-designed; the YAML source was converted from its Ghostty theme with AI assistance.
+
+The Daybreaker theme was created by Mark Badolato.
+
+The Horizons theme was created by Mark Badolato.
+
+The Northstar theme was created by Mark Badolato.
+The Obsurdian theme was created by Mark Badolato.
+
+The Eventide theme was created by Mark Badolato.
+The Molten Core theme was created by Mark Badolato.
+
+The Signal Ghost theme was created by Mark Badolato.
+The Icy Glacier theme was created by Mark Badolato.
+
+The Parchment theme was created by Mark Badolato.
+The Solar Flare theme was created by Mark Badolato.
+
+The Aurora Drift theme was created by Mark Badolato.
+The Frostline theme was created by Mark Badolato.
+
+The Willow Grove theme was created by Mark Badolato.
+The Cactus Bloom theme was created by Mark Badolato.
+
+The Ember Peak theme was created by Mark Badolato.
+The Neon Analog theme was created by Mark Badolato.
+
+The Afterimage theme was created by Mark Badolato.
+The Cold Storage theme was created by Mark Badolato.
+
+The Dead Letter Office theme was created by Mark Badolato.
+The Ghost Circuit theme was created by Mark Badolato.
+
+The Paper Tiger theme was created by Mark Badolato.
+The Vacuum Tube theme was created by Mark Badolato.
+
+The Black Box Recorder theme was created by Mark Badolato.
+The Carbon Paper theme was created by Mark Badolato.
+
+The Night Pharmacy theme was created by Mark Badolato.
+The Numbers Station theme was created by Mark Badolato.
+
+The Redacted theme was created by Mark Badolato.
+The Static Memory theme was created by Mark Badolato.
+
+The Green Screen theme was created by Mark Badolato.
+The Last Broadcast theme was created by Mark Badolato.
+
+The Lunar Dust theme was created by Mark Badolato.
+The Motel Vacancy theme was created by Mark Badolato.
+
+The Safety Glass theme was created by Mark Badolato.
+The Thermal Receipt theme was created by Mark Badolato.
+
+The Evergreen theme was created by Mark Badolato.
+
+The Kwyjibo theme was created by Mark Badolato.
+
+The Springfield Resident theme was created by Mark Badolato.
+
+The Springfield Resident Hight Contrast theme was created by Mark Badolato.
+
+The Aztec Sunset theme was created by Mark Badolato.
+
+The Saguaro theme was created by Mark Badolato.
+
+The Adobe Moon theme was created by Mark Badolato.
+
+The Agave Dusk theme was created by Mark Badolato.
+
+The Canyon Shadow theme was created by Mark Badolato.
+
+The Copper Canyon theme was created by Mark Badolato.
+
+The Desert Thunder theme was created by Mark Badolato.
+
+The Mesa Blue theme was created by Mark Badolato.
+
+The Monsoon Mesa theme was created by Mark Badolato.
+
+The Ocotillo theme was created by Mark Badolato.
+
+The Painted Desert theme was created by Mark Badolato.
+
+The Pueblo Night theme was created by Mark Badolato.
+
+The Red Rock theme was created by Mark Badolato.
+
+The Turquoise Trail theme was created by Mark Badolato.
+
+The Barrel Cactus theme was created by Mark Badolato.
+
+The Caliche theme was created by Mark Badolato.
+
+The Cholla theme was created by Mark Badolato.
+
+The Desert Bloom theme was created by Mark Badolato.
+
+The Desert Moon theme was created by Mark Badolato.
+
+The Desert Rose theme was created by Mark Badolato.
+
+The Mesa Twilight theme was created by Mark Badolato.
+
+The Petrified theme was created by Mark Badolato.
+
+The Prickly Pear theme was created by Mark Badolato.
+
+The Sedona theme was created by Mark Badolato.
+
+The Sun Bleached theme was created by Mark Badolato.
+
+The White Sands theme was created by Mark Badolato.
+
+The Tailwind Dark theme was created by [Bhajneet S.K.](https://github.com/bhajneet).
+
+The Tailwind Light theme was created by [Bhajneet S.K.](https://github.com/bhajneet).
+
+The Belfry theme was created by Mark Badolato.
+
+The Blood Moon theme was created by Mark Badolato.
+
+The Cobweb theme was created by Mark Badolato.
+
+The Crypt Keeper theme was created by Mark Badolato.
+
+The Harvest Moon theme was created by Mark Badolato.
+
+The Haunted House theme was created by Mark Badolato.
+
+The Jack O' Lantern theme was created by Mark Badolato.
+
+The Thirteen theme was created by Mark Badolato.
+
+The Trick or Treat theme was created by Mark Badolato.
+
+The Undead theme was created by Mark Badolato.
+
+The Witches' Brew theme was created by Mark Badolato.
+
+The Witching Hour theme was created by Mark Badolato.
+
+The Seance theme was created by Mark Badolato.
+
+The 13th Floor theme was created by Mark Badolato.
+
+The Abandoned theme was created by Mark Badolato.
+
+The Autumn After Dark theme was created by Mark Badolato.
+
+The Black Cat theme was created by Mark Badolato.
+
+The Bone Yard theme was created by Mark Badolato.
+
+The Candlelight theme was created by Mark Badolato.
+
+The Candy Corn theme was created by Mark Badolato.
+
+The Count Terminal theme was created by Mark Badolato.
+
+The Crystal Ball theme was created by Mark Badolato.
+
+The Cursed VHS theme was created by Mark Badolato.
+
+The Ectoplasm theme was created by Mark Badolato.
+
+The Graveyard Shift theme was created by Mark Badolato.
+
+The Great Pumpkin theme was created by Mark Badolato.
+
+The Hellfire theme was created by Mark Badolato.
+
+The Hocus Pocus theme was created by Mark Badolato.
+
+The Monster Mash theme was created by Mark Badolato.
+
+The Poison Apple theme was created by Mark Badolato.
+
+The Poltergeist theme was created by Mark Badolato.
+
+The Pumpkin Patch theme was created by Mark Badolato.
+
+The Pumpkin Spice theme was created by Mark Badolato.
+
+The Salem theme was created by Mark Badolato.
+
+The The Fog theme was created by Mark Badolato.
+
+The Possessed Toaster theme was created by Mark Badolato.
+
+The Pissed Off Pancakes theme was created by Mark Badolato.
+
+The [eyesclosed](https://github.com/thdxg/eyesclosed) theme was created by [thdxg](https://github.com/thdxg).
+
+The Canyon Walnut theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Desert Morning theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Jute Espresso theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Maple Jute theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Scabos Sand theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Sierra Gold theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Lit Cell theme was created by [Zerebos](https://github.com/zerebos).
+
+The Lit Cell Light theme was created by [Zerebos](https://github.com/zerebos).
+
+The 5150 Mode theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Detroit After Dark theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Diary of a Lunatic theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Dream Onward theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Eight Hundred theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Electric Voodoo theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Forged in Steel theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Golden Mischief theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The High Voltage Highway theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Hysterical Frequency theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Jump Start theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Kashmir Nights theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Midnight Rambler theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Mindcrime theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Moving Signals theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Paranoid Circuit theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Pharaoh's Voltage theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Prince of Barkness theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Prismatica theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Puppet's Master theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Rhoads Tribute theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Ride the Current theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Royal Rhapsody theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Silent Empire theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Smoke on the Terminal theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Stairway Skies theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Stardust Voltage theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Sunset Strip theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Sweet Emotion theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Tumbling Stones theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Unalive 'Em All theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Yngwie's Strat theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The iglass Dark and iglass Light themes were created by [Vuk Topalovic](https://github.com/vukkt) for [iglass](https://github.com/vukkt/iglass).
+
+The Zacess Light, Zacess Dark, Zacess Yellow on Black, Zacess Cream, Zacess High Contrast Dark, Zacess High Contrast Light, Zacess Deep Contrast Dark and Zacess Deep Contrast Light themes were created by [Zacess](https://zacess.com). Source: [zacesshq/themes](https://github.com/zacesshq/themes), released under the [MIT License](https://github.com/zacesshq/themes/blob/main/LICENSE).
+
+The Analyzed Dark theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Analyzed Light theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Sunset Copper Relay theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The Gilded-Forest-Dark theme was created by [Sudhan Chitgopkar](https://github.com/sudhanchitgopkar/Gilded-Forest).
+
+The HN After Dark theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The HN Classic theme was created by [Mark Badolato](https://terminalthemes.com/users/01M38A2BPFG85ZT6EQ6PFA2WTM).
+
+The SLOMP theme was created by [SLOMP](https://terminalthemes.com/users/01M4Z2EPHX225W0N2YTBYSP6SF).
+
+The Callie and Callie Light themes were created by [Lara Kelley](https://larakelley.com) for [Callie](https://callieapp.org). Source: [greylocklabs/themes](https://github.com/greylocklabs/themes).
+
+The everslate theme was created by [zeroskull](https://github.com/zeroskull/everslate).
+
+The This One Goes to 11 theme was created by Mark Badolato.
+
+The Code 2026 Dark theme was created by [Angel Rada](https://github.com/code-2026-theme).
+
+The Code 2026 Light theme was created by [Angel Rada](https://github.com/code-2026-theme).

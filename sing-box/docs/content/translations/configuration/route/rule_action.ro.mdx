@@ -2,6 +2,13 @@
 title: Acțiune de regulă
 ---
 
+<Callout type="info" title="Modificări în sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Modificări în sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ Nu este disponibil când `method` este setat la `drop`.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Învechit
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ Dacă nu este detectat niciun protocol, următoarele porturi vor fi recunoscute 
 
 Fragmentează handshake-urile TLS pentru a ocoli firewall-urile.
 
-Această funcționalitate este destinată ocolirii firewall-urilor simple bazate pe **potrivirea pachetelor necriptate**
-și nu trebuie utilizată pentru a ocoli cenzura reală.
-
-Din cauza performanței reduse, încercați mai întâi `tls_record_fragment` și aplicați-l doar numelor de server cunoscute ca fiind blocate.
-
-Pe Linux, platformele Apple și Windows (necesită privilegii de administrator),
-timpul de așteptare poate fi detectat automat. În caz contrar, se revine la
-așteptarea unei durate fixe specificate de `tls_fragment_fallback_delay`.
-
-În plus, dacă timpul real de așteptare este mai mic de 20ms, se va reveni de asemenea la așteptarea unei durate fixe,
-deoarece ținta este considerată locală sau în spatele unui proxy transparent.
+Consultați [`fragment`](/configuration/shared/tls/#fragment) din TLS pentru ieșiri pentru detalii.
 
 #### tls_fragment_fallback_delay
 
-Valoarea de rezervă utilizată atunci când segmentarea TLS nu poate determina automat timpul de așteptare.
-
-Implicit se folosește `500ms`.
+Consultați [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) din TLS pentru ieșiri pentru detalii.
 
 #### tls_record_fragment
 
-Fragmentează handshake-ul TLS în mai multe înregistrări TLS pentru a ocoli firewall-urile.
+<Callout type="error" title="Învechit în sing-box 1.15.0">
+
+`tls_record_fragment` este învechit și va fi eliminat în sing-box 1.17.0; consultați [Migrare](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

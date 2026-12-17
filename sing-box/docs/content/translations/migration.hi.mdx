@@ -47,6 +47,80 @@ title: माइग्रेशन
 </Tab>
 </Tabs>
 
+### TLS फ़्रैगमेंटेशन विकल्प माइग्रेट करें [#migrate-tls-fragmentation-options]
+
+sing-box 1.15.0 से, TLS फ़्रैगमेंटेशन का तरीका [`fragment`](/configuration/shared/tls/#fragment)
+और [`tls_fragment`](/configuration/route/rule_action/#tls_fragment) से तय किया जाता है।
+
+<Tabs items={["अप्रचलित", "माइग्रेट किया गया"]}>
+<Tab value="अप्रचलित">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="माइग्रेट किया गया">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### macOS स्टैंडअलोन क्लाइंट डेटा माइग्रेट करें [#migrate-the-macos-standalone-client-data]

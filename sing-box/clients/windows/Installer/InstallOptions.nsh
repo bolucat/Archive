@@ -1,13 +1,8 @@
 !define INSTALLATION_LAYOUT_REGISTRY_KEY "Software\SagerNet\sing-box"
 !define TAILDROP_VERB_REGISTRY_KEY "Software\Classes\*\shell\Taildrop"
 
-Var allowUnsafeInstallation
-Var installationValidationAllowsUnsafe
 Var installationValidationDialog
 Var installationValidationMessage
-Var installationValidationRepairable
-Var installationValidationRepairButton
-Var installationValidationUnsafeButton
 Var installationValidationStatusLabel
 Var installationValidationProgressBar
 Var installationValidationProcessHandle
@@ -17,10 +12,6 @@ Var installationValidationResultPath
 Var installationValidationResult
 Var installationValidated
 Var installationValidationOutput
-Var unsafeInstallationAcknowledgementCheckbox
-Var unsafeInstallationConfirmationRequested
-Var unsafeInstallationReturnButton
-Var unsafeInstallationAncestor
 Var resetWorkingDirectory
 Var workingDirectory
 Var installationActionDialog
@@ -65,11 +56,6 @@ Var isUpdated
 Var forceRun
 
 !define MUI_CUSTOMFUNCTION_ABORT cancelInstallationValidation
-
-!macro showPendingInstallerOperation MESSAGE
-  !insertmacro MUI_HEADER_TEXT "${MESSAGE}" ""
-  System::Call 'user32::RedrawWindow(p $HWNDPARENT, p 0, p 0, i 0x185) i.r0'
-!macroend
 
 !macro resizeWindowHeight WINDOW HEIGHT_EXTENSION
   System::Call 'user32::GetWindowRect(p${WINDOW}, @r1)'
@@ -141,12 +127,6 @@ FunctionEnd
 
 !macro customInit
   !insertmacro confirmNativeArchitecture
-  StrCpy $allowUnsafeInstallation 0
-  StrCpy $installationValidationAllowsUnsafe 0
-  StrCpy $installationValidationMessage ""
-  StrCpy $installationValidationRepairable 0
-  StrCpy $unsafeInstallationConfirmationRequested 0
-  StrCpy $unsafeInstallationAncestor ""
   StrCpy $resetWorkingDirectory 0
   StrCpy $reinstallExistingInstallation 0
   StrCpy $customInstallation 0
@@ -351,9 +331,9 @@ FunctionEnd
   Delete "$PLUGINSDIR\installation-preflight-output.txt"
 !macroend
 
-!macro executeInstallationPreflightAsync OPTIONS
+!macro executeInstallationPreflightAsync
   ClearErrors
-  ExecShell "open" "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "$PLUGINSDIR\installer-preflight.ps1" -InstallationDirectory "$INSTDIR" -ApplicationDataDirectory "$applicationDataDirectory" -DaemonWorkingDirectory "$daemonDataDirectory" -InstallationID "$installationID" -UserSid "$ServiceUserSid" -ResultOutputPath "$installationValidationOutputPath" -ResultCodePath "$installationValidationResultPath" -ProcessIDPath "$installationValidationProcessIDPath" ${OPTIONS}' SW_HIDE
+  ExecShell "open" "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "$PLUGINSDIR\installer-preflight.ps1" -InstallationDirectory "$INSTDIR" -ApplicationDataDirectory "$applicationDataDirectory" -DaemonWorkingDirectory "$daemonDataDirectory" -InstallationID "$installationID" -UserSid "$ServiceUserSid" -ResultOutputPath "$installationValidationOutputPath" -ResultCodePath "$installationValidationResultPath" -ProcessIDPath "$installationValidationProcessIDPath"' SW_HIDE
   ${if} ${Errors}
     StrCpy $0 "error"
   ${else}
@@ -374,7 +354,6 @@ FunctionEnd
 !macro customPageAfterChangeDir
   Page custom showDataDirectoriesPage leaveDataDirectoriesPage
   Page custom showInstallationDirectoryValidationPage
-  Page custom showUnsafeInstallationConfirmationPage
 
   Function expandInstallerToFitControl
     Exch $0
@@ -572,12 +551,6 @@ FunctionEnd
     ${andif} $INSTDIR != $previousInstallDir
       StrCpy $INSTDIR "$INSTDIR\${APP_FILENAME}"
     ${endif}
-    StrCpy $allowUnsafeInstallation 0
-    StrCpy $installationValidationAllowsUnsafe 0
-    StrCpy $installationValidationMessage ""
-    StrCpy $installationValidationRepairable 0
-    StrCpy $unsafeInstallationConfirmationRequested 0
-    StrCpy $unsafeInstallationAncestor ""
     StrCpy $installationValidationProcessHandle ""
     StrCpy $installationValidationProcessIDPath "$PLUGINSDIR\installation-validation-process-id.txt"
     StrCpy $installationValidationOutputPath "$PLUGINSDIR\installation-validation-output.txt"
@@ -607,7 +580,7 @@ FunctionEnd
     GetDlgItem $0 $HWNDPARENT 3
     ShowWindow $0 ${SW_HIDE}
 
-    !insertmacro executeInstallationPreflightAsync ""
+    !insertmacro executeInstallationPreflightAsync
     ${if} $0 == "ok"
       ${NSD_CreateTimer} pollInstallationDirectoryValidation 100
     ${else}
@@ -681,7 +654,7 @@ FunctionEnd
     ${elseif} $installationValidationResult == 20
     ${orif} $installationValidationResult == 21
     ${orif} $installationValidationResult == 22
-      MessageBox MB_YESNO|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "$(resetWorkingDirectoryPrompt)" /SD IDNO IDYES acceptWorkingDirectoryReset IDNO declineWorkingDirectoryReset
+      MessageBox MB_YESNO|MB_ICONEXCLAMATION "$(resetWorkingDirectoryPrompt)" /SD IDYES IDYES acceptWorkingDirectoryReset IDNO declineWorkingDirectoryReset
       acceptWorkingDirectoryReset:
         StrCpy $resetWorkingDirectory 1
         Call advanceInstallationDirectoryValidationPage
@@ -692,125 +665,16 @@ FunctionEnd
     StrCpy $0 $installationValidationOutput
     StrCpy $1 $installationValidationResult
     Call setInstallationValidationMessage
-    ${if} $installationValidationRepairable == 1
-      !insertmacro MUI_HEADER_TEXT "$(repairPathPermissionsPageTitle)" "$(repairPathPermissionsPageSubtitle)"
-    ${elseif} $installationValidationAllowsUnsafe == 1
-      !insertmacro MUI_HEADER_TEXT "$(unsafeInstallationPageTitle)" "$(unsafeInstallationPageSubtitle)"
-    ${else}
-      !insertmacro MUI_HEADER_TEXT "$(invalidInstallationPageTitle)" "$(invalidInstallationPageSubtitle)"
-    ${endif}
-
+    !insertmacro MUI_HEADER_TEXT "$(invalidInstallationPageTitle)" "$(invalidInstallationPageSubtitle)"
     ${NSD_CreateLabel} 0u 0u 100% 84u "$installationValidationMessage"
     Pop $0
-
-    ${if} $installationValidationAllowsUnsafe == 1
-      ${if} $installationValidationRepairable == 1
-        ${NSD_CreateButton} 0u 90u 100% 18u "$(repairInstallationPermissionsButton)"
-        Pop $installationValidationRepairButton
-        ${NSD_OnClick} $installationValidationRepairButton repairInstallationPermissions
-
-        ${NSD_CreateButton} 0u 112u 100% 18u "$(unsafeInstallationButton)"
-        Pop $installationValidationUnsafeButton
-        ${NSD_OnClick} $installationValidationUnsafeButton openUnsafeInstallationConfirmation
-      ${else}
-        ${NSD_CreateButton} 0u 90u 100% 18u "$(unsafeInstallationButton)"
-        Pop $installationValidationUnsafeButton
-        ${NSD_OnClick} $installationValidationUnsafeButton openUnsafeInstallationConfirmation
-      ${endif}
-    ${endif}
-
-    GetDlgItem $0 $HWNDPARENT 2
-    ShowWindow $0 ${SW_SHOW}
-    ${if} $installationValidationRepairable == 1
-      SendMessage $installationValidationDialog ${WM_NEXTDLGCTL} $installationValidationRepairButton 1
-    ${else}
-      SendMessage $installationValidationDialog ${WM_NEXTDLGCTL} $0 1
-    ${endif}
     GetDlgItem $0 $HWNDPARENT 3
     ShowWindow $0 ${SW_SHOW}
-  FunctionEnd
-
-  Function showUnsafeInstallationConfirmationPage
-    ${if} $installationValidationAllowsUnsafe != 1
-    ${orif} $unsafeInstallationConfirmationRequested != 1
-      Abort
-    ${endif}
-    !insertmacro MUI_HEADER_TEXT "$(unsafeInstallationConfirmationTitle)" "$(unsafeInstallationConfirmationSubtitle)"
-    nsDialogs::Create 1018
-    Pop $installationValidationDialog
-    ${if} $installationValidationDialog == error
-      Abort
-    ${endif}
-
-    ${NSD_CreateLabel} 0u 0u 100% 32u "$installationValidationMessage"
-    Pop $0
-
-    ${NSD_CreateLabel} 0u 34u 100% 35u "$(unsafeInstallationConfirmationWarning)"
-    Pop $0
-    SetCtlColors $0 "C42B1C" transparent
-
-    ${NSD_CreateCheckBox} 0u 73u 100% 12u "$(unsafeInstallationAcknowledgement)"
-    Pop $unsafeInstallationAcknowledgementCheckbox
-    ${NSD_SetState} $unsafeInstallationAcknowledgementCheckbox ${BST_UNCHECKED}
-    ${NSD_OnClick} $unsafeInstallationAcknowledgementCheckbox updateUnsafeInstallationAcknowledgement
-
-    ${NSD_CreateButton} 0u 91u 100% 18u "$(continueUnsafeInstallationButton)"
-    Pop $installationValidationUnsafeButton
-    ${NSD_OnClick} $installationValidationUnsafeButton continueUnsafeInstallation
-    EnableWindow $installationValidationUnsafeButton 0
-
-    ${NSD_CreateButton} 0u 113u 100% 18u "$(returnToInstallationChoiceButton)"
-    Pop $unsafeInstallationReturnButton
-    ${NSD_OnClick} $unsafeInstallationReturnButton returnToInstallationChoice
-
-    GetDlgItem $0 $HWNDPARENT 1
-    ShowWindow $0 ${SW_HIDE}
-    GetDlgItem $0 $HWNDPARENT 2
-    ShowWindow $0 ${SW_HIDE}
-    GetDlgItem $0 $HWNDPARENT 3
-    ShowWindow $0 ${SW_HIDE}
-    SendMessage $installationValidationDialog ${WM_NEXTDLGCTL} $unsafeInstallationReturnButton 1
-    nsDialogs::Show
+    SendMessage $installationValidationDialog ${WM_NEXTDLGCTL} $0 1
   FunctionEnd
 
   Function setInstallationValidationMessage
-    StrCpy $installationValidationAllowsUnsafe 0
-    StrCpy $installationValidationRepairable 0
-    StrCpy $unsafeInstallationAncestor ""
-    ${if} $1 == 10
-      StrCpy $installationValidationAllowsUnsafe 1
-      StrCpy $installationValidationMessage "$(unsafeInstallationDirectory)"
-    ${elseif} $1 == 11
-      StrCpy $installationValidationAllowsUnsafe 1
-      StrCpy $installationValidationMessage "$(invalidInstallationAncestor)"
-    ${elseif} $1 == 12
-      StrCpy $installationValidationAllowsUnsafe 1
-      StrCpy $installationValidationMessage "$(untrustedInstallationAncestor)"
-    ${elseif} $1 == 13
-      StrCpy $installationValidationAllowsUnsafe 1
-      StrCpy $installationValidationRepairable 1
-      StrCpy $unsafeInstallationAncestor "$0"
-      StrCpy $installationValidationMessage "$(unsafeInstallationPageBody)"
-    ${elseif} $1 == 14
-      StrCpy $installationValidationAllowsUnsafe 1
-      StrCpy $installationValidationMessage "$(installationDriveNotFixed)"
-    ${elseif} $1 == 15
-      StrCpy $installationValidationAllowsUnsafe 1
-      StrCpy $installationValidationMessage "$(installationFileSystemNotNTFS)"
-    ${elseif} $1 == 16
-      StrCpy $installationValidationAllowsUnsafe 1
-      StrCpy $installationValidationMessage "$(installationVolumeNotVerified)"
-    ${elseif} $1 == 17
-      StrCpy $installationValidationAllowsUnsafe 1
-      StrCpy $installationValidationRepairable 1
-      StrCpy $unsafeInstallationAncestor "$0"
-      StrCpy $installationValidationMessage "$(unsafeDaemonDataDirectoryPageBody)"
-    ${elseif} $1 == 18
-      StrCpy $installationValidationAllowsUnsafe 1
-      StrCpy $installationValidationRepairable 1
-      StrCpy $unsafeInstallationAncestor "$0"
-      StrCpy $installationValidationMessage "$(unsafeApplicationDataDirectoryPageBody)"
-    ${elseif} $1 == 23
+    ${if} $1 == 23
       StrCpy $installationValidationMessage "$(overlappingDaemonDataDirectory)"
     ${elseif} $1 == 24
       StrCpy $installationValidationMessage "$(overlappingApplicationDataDirectory)"
@@ -825,84 +689,6 @@ FunctionEnd
     ${endif}
   FunctionEnd
 
-  Function openUnsafeInstallationConfirmation
-    Pop $0
-    StrCpy $unsafeInstallationConfirmationRequested 1
-    Call restoreInstallerNavigation
-    SendMessage $HWNDPARENT ${WM_COMMAND} 1 0
-  FunctionEnd
-
-  Function returnToInstallationChoice
-    Pop $0
-    StrCpy $unsafeInstallationConfirmationRequested 0
-    Call restoreInstallerNavigation
-    SendMessage $HWNDPARENT ${WM_COMMAND} 3 0
-  FunctionEnd
-
-  Function continueUnsafeInstallation
-    Pop $0
-    ${NSD_GetState} $unsafeInstallationAcknowledgementCheckbox $0
-    ${if} $0 != ${BST_CHECKED}
-      Return
-    ${endif}
-    StrCpy $allowUnsafeInstallation 1
-    !insertmacro showPendingInstallerOperation "$(checkingInstallationLocations)"
-    !insertmacro executeInstallationPreflight "-AllowUnsafeInstallationDirectory"
-    ${if} $1 == 0
-      Call advanceInstallationDirectoryValidationPage
-    ${elseif} $1 == 20
-    ${orif} $1 == 21
-    ${orif} $1 == 22
-      MessageBox MB_YESNO|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "$(resetWorkingDirectoryPrompt)" IDYES acceptWorkingDirectoryResetAfterUnsafeChoice IDNO declineWorkingDirectoryResetAfterUnsafeChoice
-      acceptWorkingDirectoryResetAfterUnsafeChoice:
-        StrCpy $resetWorkingDirectory 1
-        Call advanceInstallationDirectoryValidationPage
-        Return
-      declineWorkingDirectoryResetAfterUnsafeChoice:
-        Return
-    ${else}
-      StrCpy $allowUnsafeInstallation 0
-      Call setInstallationValidationMessage
-      MessageBox MB_OK|MB_ICONSTOP "$installationValidationMessage"
-    ${endif}
-  FunctionEnd
-
-  Function updateUnsafeInstallationAcknowledgement
-    Pop $0
-    ${NSD_GetState} $unsafeInstallationAcknowledgementCheckbox $0
-    ${if} $0 == ${BST_CHECKED}
-      EnableWindow $installationValidationUnsafeButton 1
-    ${else}
-      EnableWindow $installationValidationUnsafeButton 0
-    ${endif}
-  FunctionEnd
-
-  Function repairInstallationPermissions
-    Pop $0
-    !insertmacro showPendingInstallerOperation "$(repairingInstallationPermissions)"
-    !insertmacro executeInstallationPreflight "-RepairPathAncestors"
-    ${if} $1 == 0
-      StrCpy $allowUnsafeInstallation 0
-      Call advanceInstallationDirectoryValidationPage
-    ${elseif} $1 == 20
-    ${orif} $1 == 21
-    ${orif} $1 == 22
-      MessageBox MB_YESNO|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "$(resetWorkingDirectoryPrompt)" IDYES acceptWorkingDirectoryResetAfterRepair IDNO declineWorkingDirectoryResetAfterRepair
-      acceptWorkingDirectoryResetAfterRepair:
-        StrCpy $resetWorkingDirectory 1
-        StrCpy $allowUnsafeInstallation 0
-        Call advanceInstallationDirectoryValidationPage
-        Return
-      declineWorkingDirectoryResetAfterRepair:
-        Return
-    ${elseif} $1 == 32
-      MessageBox MB_OK|MB_ICONSTOP "$(repairInstallationAncestorFailed)"
-    ${else}
-      Call setInstallationValidationMessage
-      MessageBox MB_OK|MB_ICONSTOP "$installationValidationMessage"
-    ${endif}
-  FunctionEnd
-
   Function restoreInstallerNavigation
     GetDlgItem $0 $HWNDPARENT 1
     ShowWindow $0 ${SW_SHOW}
@@ -914,7 +700,6 @@ FunctionEnd
 
   Function advanceInstallationDirectoryValidationPage
     StrCpy $installationValidated 1
-    StrCpy $unsafeInstallationConfirmationRequested 0
     Call restoreInstallerNavigation
     SendMessage $HWNDPARENT ${WM_COMMAND} 1 0
   FunctionEnd
@@ -927,35 +712,26 @@ FunctionEnd
   ${andif} $INSTDIR != $previousInstallDir
     StrCpy $INSTDIR "$INSTDIR\${APP_FILENAME}"
   ${endif}
-  ${if} $resetWorkingDirectory == 1
-    DetailPrint "$(resettingWorkingDirectory)"
-    ${if} $allowUnsafeInstallation == 1
-      !insertmacro executeInstallationPreflight "-AllowUnsafeInstallationDirectory -ResetWorkingDirectory"
-    ${else}
-      !insertmacro executeInstallationPreflight "-ResetWorkingDirectory"
-    ${endif}
-    ${if} $1 != 0
-      Abort "$(resetWorkingDirectoryFailed)"
-    ${endif}
-  ${elseif} $installationValidated != 1
+  ${if} $installationValidated != 1
     DetailPrint "$(checkingInstallationLocations)"
     !insertmacro executeInstallationPreflight ""
-    ${if} $1 == 13
-    ${orif} $1 == 17
-    ${orif} $1 == 18
-      ${if} ${Silent}
-        !insertmacro executeInstallationPreflight "-RepairPathAncestors"
-        ${if} $1 != 0
-        ${andif} $1 != 20
-        ${andif} $1 != 21
-        ${andif} $1 != 22
-          Abort "$(repairInstallationAncestorFailed)"
-        ${endif}
-      ${endif}
-    ${endif}
-    ${if} $1 != 0
+    ${if} $1 == 20
+    ${orif} $1 == 21
+    ${orif} $1 == 22
+      MessageBox MB_YESNO|MB_ICONEXCLAMATION "$(resetWorkingDirectoryPrompt)" /SD IDYES IDYES acceptInvalidWorkingDirectoryReset
+      Abort
+      acceptInvalidWorkingDirectoryReset:
+      StrCpy $resetWorkingDirectory 1
+    ${elseif} $1 != 0
       Call setInstallationValidationMessage
       Abort "$installationValidationMessage"
+    ${endif}
+  ${endif}
+  ${if} $resetWorkingDirectory == 1
+    DetailPrint "$(resettingWorkingDirectory)"
+    !insertmacro executeInstallationPreflight "-ResetWorkingDirectory"
+    ${if} $1 != 0
+      Abort "$(resetWorkingDirectoryFailed)"
     ${endif}
   ${endif}
   ${if} $applicationDataDirectory != ""
@@ -1059,7 +835,7 @@ FunctionEnd
 !macro RemoveData
     ${if} $keepUninstallData == ${BST_UNCHECKED}
       DetailPrint "$(removingData)"
-      nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\installer-preflight.ps1" -InstallationDirectory "$INSTDIR" -ApplicationDataDirectory "$applicationDataDirectory" -DaemonWorkingDirectory "$daemonDataDirectory" -InstallationID "$installationID" -UserSid "$ServiceUserSid" -AllowUnsafeInstallationDirectory -DeleteDataDirectories'
+      nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\installer-preflight.ps1" -InstallationDirectory "$INSTDIR" -ApplicationDataDirectory "$applicationDataDirectory" -DaemonWorkingDirectory "$daemonDataDirectory" -InstallationID "$installationID" -UserSid "$ServiceUserSid" -DeleteDataDirectories'
       Pop $1
       ${if} $1 != 0
         StrCpy $ServiceError "$(preflightFailed)"

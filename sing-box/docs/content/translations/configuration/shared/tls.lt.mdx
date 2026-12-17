@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Pasenę
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ Nepalaikomi laukai:
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -675,31 +679,29 @@ Jei tuščia, užklausoms naudojama `server_name`.
 
 Skaidyti TLS rankos paspaudimus, kad būtų apeitos užkardos.
 
-Ši funkcija skirta apeiti paprastas užkardas, paremtas **nešifruotų paketų atitikimu**,
-ir neturėtų būti naudojama tikrai cenzūrai apeiti.
-
-Dėl prasto našumo pirmiausia išbandykite `record_fragment` ir taikykite tik žinomiems blokuojamiems serverių vardams.
-
-Linux, „Apple” platformose ir (reikalingos administratoriaus teisės) Windows sistemose
-laukimo laikas gali būti aptinkamas automatiškai. Kitu atveju grįžtama prie
-fiksuoto laukimo laiko, nurodyto `fragment_fallback_delay`.
-
-Be to, jei faktinis laukimo laikas yra mažesnis nei 20 ms, taip pat grįžtama prie fiksuoto laukimo laiko,
-nes tikslas laikomas vietiniu arba esančiu už skaidraus tarpinio serverio.
+| Reikšmė    | Aprašymas                                                                          |
+|------------|------------------------------------------------------------------------------------|
+| `segment`  | Skaidyti TLS rankos paspaudimą į kelis TCP segmentus.                              |
+| `disorder` | Skaidyti TLS rankos paspaudimą į kelis TCP segmentus, pristatomus ne eilės tvarka. |
+| `record`   | Skaidyti TLS rankos paspaudimą į kelis TLS įrašus.                                 |
 
 #### fragment_fallback_delay
 
 **Tik klientas**
 
-Atsarginė reikšmė, naudojama kai TLS segmentavimas negali automatiškai nustatyti laukimo laiko.
+Taikoma tik tada, kai `fragment` nustatyta į `segment`.
+
+Atsarginis delsimas tarp TCP segmentų.
 
 Numatytoji reikšmė – `500ms`.
 
 #### record_fragment
 
-**Tik klientas**
+<Callout type="error" title="Nenaudotina nuo sing-box 1.15.0">
 
-Skaidyti TLS rankos paspaudimą į kelis TLS įrašus, kad būtų apeitos užkardos.
+`record_fragment` nebenaudotinas ir bus pašalintas sing-box 1.17.0 versijoje; žr. [Perkėlimas](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

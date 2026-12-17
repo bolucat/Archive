@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Obsolète
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ Champs non pris en charge :
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -675,31 +679,29 @@ Si ce champ est vide, `server_name` est utilisé pour les requêtes.
 
 Fragmente les poignées de main TLS pour contourner les pare-feu.
 
-Cette fonctionnalité vise à contourner les pare-feu simples fondés sur la **correspondance de paquets en clair**
-et ne doit pas servir à contourner une véritable censure.
-
-En raison de ses faibles performances, essayez d’abord `record_fragment`, et ne l’appliquez qu’aux noms de serveur connus pour être bloqués.
-
-Sous Linux, sur les plateformes Apple et sous Windows (privilèges administrateur requis),
-le temps d’attente peut être détecté automatiquement. Sinon, une attente
-d’une durée fixe définie par `fragment_fallback_delay` est utilisée.
-
-De plus, si le temps d’attente réel est inférieur à 20 ms, une attente de durée fixe est également utilisée,
-car la cible est considérée comme locale ou située derrière un proxy transparent.
+| Valeur     | Description                                                                          |
+|------------|--------------------------------------------------------------------------------------|
+| `segment`  | Fragmente la poignée de main TLS en plusieurs segments TCP.                          |
+| `disorder` | Fragmente la poignée de main TLS en plusieurs segments TCP envoyés dans le désordre. |
+| `record`   | Fragmente la poignée de main TLS en plusieurs enregistrements TLS.                   |
 
 #### fragment_fallback_delay
 
 **Client uniquement**
 
-Valeur de repli utilisée lorsque la segmentation TLS ne peut pas déterminer automatiquement le temps d’attente.
+Ne s’applique que lorsque `fragment` est défini sur `segment`.
+
+Délai de repli entre les segments TCP.
 
 `500ms` est utilisé par défaut.
 
 #### record_fragment
 
-**Client uniquement**
+<Callout type="error" title="Obsolète depuis sing-box 1.15.0">
 
-Fragmente la poignée de main TLS en plusieurs enregistrements TLS pour contourner les pare-feu.
+`record_fragment` est obsolète et sera supprimé dans sing-box 1.17.0 ; voir [Migration](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

@@ -1,0 +1,43 @@
+!
+! Zacess Cream
+!
+*.foreground:  #000000
+*.background:  #fdf6e3
+*.cursorColor: #000000
+!
+! Black
+*.color0:      #000000
+*.color8:      #484848
+!
+! Red
+*.color1:      #c1000a
+*.color9:      #df0010
+!
+! Green
+*.color2:      #016f1b
+*.color10:     #008120
+!
+! Yellow
+*.color3:      #815601
+*.color11:     #966501
+!
+! Blue
+*.color4:      #015ac2
+*.color12:     #0069e3
+!
+! Magenta
+*.color5:      #a901a6
+*.color13:     #c500bf
+!
+! Cyan
+*.color6:      #016969
+*.color14:     #027b7b
+!
+! White
+*.color7:      #434343
+*.color15:     #000000
+!
+! Bold, Italic, Underline
+*.colorBD:     #000000
+!*.colorIT:
+!*.colorUL:

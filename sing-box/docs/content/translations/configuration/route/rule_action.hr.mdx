@@ -2,6 +2,13 @@
 title: Akcija pravila
 ---
 
+<Callout type="info" title="Promjene u verziji sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Promjene u verziji sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ Nije dostupno kada je `method` postavljen na `drop`.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Zastarjelo
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ Ako protokol nije otkriven, sljedeći će se portovi zadano prepoznati kao proto
 
 Fragmentira TLS rukovanja radi zaobilaženja vatrozida.
 
-Ova je značajka namijenjena zaobilaženju jednostavnih vatrozida temeljenih na **podudaranju nekriptiranih paketa**
-i ne treba se koristiti za zaobilaženje stvarne cenzure.
-
-Zbog slabijih performansi prvo isprobajte `tls_record_fragment` i primjenjujte samo na nazive poslužitelja za koje je poznato da su blokirani.
-
-Na Linuxu, platformama Apple i sustavu Windows (potrebne su administratorske ovlasti),
-vrijeme čekanja može se automatski otkriti. U suprotnom će se vratiti na
-čekanje fiksnog vremena navedenog u `tls_fragment_fallback_delay`.
-
-Osim toga, ako je stvarno vrijeme čekanja kraće od 20ms, također će se vratiti na čekanje fiksnog vremena,
-jer se cilj smatra lokalnim ili iza transparentnog proxyja.
+Pojedinosti potražite u odlaznom TLS polju [`fragment`](/configuration/shared/tls/#fragment).
 
 #### tls_fragment_fallback_delay
 
-Zamjenska vrijednost koja se koristi kada TLS segmentacija ne može automatski odrediti vrijeme čekanja.
-
-Zadano se koristi `500ms`.
+Pojedinosti potražite u odlaznom TLS polju [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay).
 
 #### tls_record_fragment
 
-Fragmentira TLS rukovanje u više TLS zapisa radi zaobilaženja vatrozida.
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.15.0">
+
+`tls_record_fragment` je zastarjelo i bit će uklonjeno u verziji sing-box 1.17.0; pogledajte [Migracija](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

@@ -2,6 +2,13 @@
 title: Dejanje pravila
 ---
 
+<Callout type="info" title="Spremembe v različici sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Spremembe v različici sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ Ni na voljo, kadar je `method` nastavljen na `drop`.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Zastarelo
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ Privzeta vrednost za povezave z zaznanim protokolom:
 
 Razdrobi rokovanja TLS za obhod požarnih zidov.
 
-Ta funkcija je namenjena obhodu preprostih požarnih zidov, ki temeljijo na **ujemanju nešifriranih paketov**,
-in se ne sme uporabljati za obhod prave cenzure.
-
-Zaradi slabše zmogljivosti najprej preizkusite `tls_record_fragment` in ga uporabite samo za imena strežnikov, za katera je znano, da so blokirana.
-
-V sistemu Linux, na platformah Apple in v sistemu Windows (zahteva skrbniške pravice)
-je mogoče čakalni čas samodejno zaznati. Sicer se bo uporabilo
-čakanje določenega časa iz `tls_fragment_fallback_delay`.
-
-Poleg tega se bo, če je dejanski čakalni čas krajši od 20ms, prav tako uporabilo čakanje določenega časa,
-ker se cilj šteje za lokalen ali za prosojnim proxyjem.
+Za podrobnosti glejte odhodno polje TLS [`fragment`](/configuration/shared/tls/#fragment).
 
 #### tls_fragment_fallback_delay
 
-Nadomestna vrednost, ki se uporabi, ko segmentacija TLS ne more samodejno določiti čakalnega časa.
-
-Privzeto se uporablja `500ms`.
+Za podrobnosti glejte odhodno polje TLS [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay).
 
 #### tls_record_fragment
 
-Razdrobi rokovanje TLS v več zapisov TLS za obhod požarnih zidov.
+<Callout type="error" title="Opuščeno v različici sing-box 1.15.0">
+
+`tls_record_fragment` je opuščeno in bo odstranjeno v različici sing-box 1.17.0; glejte [Selitev](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

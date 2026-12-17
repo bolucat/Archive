@@ -2,6 +2,13 @@
 title: Action de règle
 ---
 
+<Callout type="info" title="Modifications dans sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Modifications dans sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ Non disponible lorsque `method` est défini sur drop.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Obsolète
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ Si aucun protocole n’est détecté, les ports suivants sont reconnus par défa
 
 Fragmente les poignées de main TLS pour contourner les pare-feu.
 
-Cette fonctionnalité vise à contourner les pare-feu simples fondés sur la **correspondance de paquets en clair**
-et ne doit pas servir à contourner une véritable censure.
-
-En raison de ses faibles performances, essayez d’abord `tls_record_fragment`, et ne l’appliquez qu’aux noms de serveur connus pour être bloqués.
-
-Sous Linux, sur les plateformes Apple et sous Windows (privilèges administrateur requis),
-le temps d’attente peut être détecté automatiquement. Sinon, une attente
-d’une durée fixe définie par `tls_fragment_fallback_delay` est utilisée.
-
-De plus, si le temps d’attente réel est inférieur à 20 ms, une attente de durée fixe est également utilisée,
-car la cible est considérée comme locale ou située derrière un proxy transparent.
+Voir l’option TLS sortante [`fragment`](/configuration/shared/tls/#fragment) pour plus de détails.
 
 #### tls_fragment_fallback_delay
 
-Valeur de repli utilisée lorsque la segmentation TLS ne peut pas déterminer automatiquement le temps d’attente.
-
-`500ms` est utilisé par défaut.
+Voir l’option TLS sortante [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) pour plus de détails.
 
 #### tls_record_fragment
 
-Fragmente la poignée de main TLS en plusieurs enregistrements TLS pour contourner les pare-feu.
+<Callout type="error" title="Obsolète depuis sing-box 1.15.0">
+
+`tls_record_fragment` est obsolète et sera supprimé dans sing-box 1.17.0 ; voir [Migration](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

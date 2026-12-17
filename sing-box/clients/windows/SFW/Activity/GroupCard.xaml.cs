@@ -211,7 +211,10 @@ public sealed partial class GroupCard : UserControl
         var tag = item.Tag;
         var test = new MenuFlyoutItem { Text = "URL test", Icon = AppIcons.Create(AppIcons.TopSpeed) };
         test.Click += async (_, _) => await _runtime.RunAsync(c => c.URLTest(tag));
-        var menu = new MenuFlyout { Items = { test } };
+        var menu = new MenuFlyout
+        {
+            Items = { new MenuFlyoutItem { Text = tag, IsEnabled = false }, new MenuFlyoutSeparator(), test },
+        };
         if (e.TryGetPosition(element, out var point)) menu.ShowAt(element, new FlyoutShowOptions { Position = point });
         else menu.ShowAt(element);
         e.Handled = true;

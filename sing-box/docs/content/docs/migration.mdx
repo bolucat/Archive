@@ -47,6 +47,80 @@ configuring `gvisor` or `mixed` without it triggers a deprecation warning and fa
 </Tab>
 </Tabs>
 
+### Migrate TLS fragmentation options
+
+Since sing-box 1.15.0, TLS fragmentation methods are specified by [`fragment`](/configuration/shared/tls/#fragment)
+and [`tls_fragment`](/configuration/route/rule_action/#tls_fragment).
+
+<Tabs items={["Deprecated", "Migrated"]}>
+<Tab value="Deprecated">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="Migrated">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### Migrate the macOS standalone client data

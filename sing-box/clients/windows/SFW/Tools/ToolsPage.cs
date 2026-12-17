@@ -39,6 +39,7 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
 
     private readonly HashSet<ToolSession> _activities = [];
     private StatusSession? _status;
+    private LocalUsbSession? _localUsb;
     private CommandClient? _client;
     private bool _local = true;
     private int _taildropUnread;
@@ -54,6 +55,7 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
     private event Action? OpenVpnUpdated;
     private event Action? IkeV2Updated;
     private event Action? UsbUpdated;
+    private event Action? LocalUsbChanged;
     private event Action? ClientUpdated;
     private event Action? TaildropSendsUpdated;
 
@@ -64,7 +66,8 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
 
     public event Action? NavigationChanged;
     public bool CanGoBack => _stack.Count > 0;
-    public string[] Breadcrumbs => _stack.Select(view => view.Title).ToArray();
+    public PageBreadcrumb[] Breadcrumbs => _stack.Select((view, index) =>
+        index == _stack.Count - 1 ? view.Breadcrumb with { } : new PageBreadcrumb(view.Title)).ToArray();
     public FrameworkElement? Actions => _stack.Count > 0 ? _stack[^1].Actions : null;
 
     public ToolsPage(Window window, Preferences preferences, RuntimeController runtime)
@@ -120,7 +123,19 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
         Loaded += (_, _) =>
         {
             if (_local) _ = RefreshAllReportBadgesAsync();
+            if (_status is { VersionCheckFailed: true } status && _client != null)
+                _ = status.SubscribeAsync(_client);
         };
+        _runtime.Changed += SyncLocalUsb;
+        _runtime.LocalServiceChanged += OnLocalServiceChanged;
+    }
+
+    private void OnLocalServiceChanged()
+    {
+        SyncLocalUsb();
+        if (!_local) return;
+        _ = RefreshAllReportBadgesAsync();
+        if (_stack.Count > 0 && _stack[^1] is ReportListPage page) page.Reload();
     }
 
     private SettingsCard CreateReportNavRow(int kind, string glyph, string title)
@@ -232,6 +247,7 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
         {
             _ = RefreshAllReportBadgesAsync();
         }
+        SyncLocalUsb();
         if (ReferenceEquals(_client, client)) return;
         _sessionDialog?.Hide();
         CloseSignIn();
@@ -264,6 +280,9 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
 
     public void Dispose()
     {
+        _runtime.Changed -= SyncLocalUsb;
+        _runtime.LocalServiceChanged -= OnLocalServiceChanged;
+        if (_localUsb != null) CloseLocalUsb(_localUsb);
         _taildrop.Cancel();
         PopToRoot();
         SetClient(null);
@@ -294,8 +313,8 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
         var confirmed = false;
         await DialogQueue.ShowAlertAsync(new AlertState(title, message,
         [
-            new AlertAction(action, AlertRole.Destructive, IsDefault: true, Perform: () => confirmed = true),
-            new AlertAction("Cancel", AlertRole.Cancel),
+            new AlertAction(action, AlertRole.Destructive, Perform: () => confirmed = true),
+            new AlertAction("Cancel", AlertRole.Cancel, IsDefault: true),
         ]), XamlRoot ?? _window.Content?.XamlRoot);
         return confirmed;
     }
@@ -540,6 +559,7 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
     {
         private readonly ToolsPage _page;
         private int _apiVersion;
+        public bool VersionCheckFailed { get; private set; }
         public bool SupportsTaildrop => _apiVersion >= 4;
         public bool SupportsReauthentication => _apiVersion >= 5;
 
@@ -549,12 +569,20 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
             _ = SubscribeAsync(client);
         }
 
-        private async Task SubscribeAsync(CommandClient client)
+        public async Task SubscribeAsync(CommandClient client)
         {
+            var retry = VersionCheckFailed;
+            VersionCheckFailed = false;
             try { _apiVersion = await Task.Run(client.GetAPIVersion); }
-            catch (Exception error) { OnError(error.Message); }
+            catch (Exception error)
+            {
+                VersionCheckFailed = !error.Message.Contains("Unimplemented", StringComparison.OrdinalIgnoreCase);
+            }
             if (IsClosed) return;
-            _ = StartAsync(() => client.SubscribeTailscaleStatus(this)!, s => s.Close());
+            if (!retry)
+                _ = StartAsync(() => client.SubscribeTailscaleStatus(this)!, s => s.Close());
+            else if (SupportsTaildrop)
+                UpdateTailscale(_page._tailscaleEndpoints);
             if (_apiVersion < 2) return;
             _ = StartAsync(() => client.SubscribeUSBIPServerStatus(this)!, s => s.Close());
             if (_apiVersion < 3) return;
@@ -572,17 +600,19 @@ internal sealed partial class ToolsPage : UserControl, IDisposable
             OnError(message);
         }
 
-        public void OnStatusUpdate(TailscaleStatusUpdate status) => Post(() =>
+        public void OnStatusUpdate(TailscaleStatusUpdate status) => Post(() => UpdateTailscale(status.Endpoints));
+
+        private void UpdateTailscale(TailscaleEndpointStatus[] endpoints)
         {
-            _page._tailscaleEndpoints = status.Endpoints;
-            _page.SshEndpoints = status.Endpoints;
-            _page._taildrop.Update(SupportsTaildrop ? status.Endpoints : []);
+            _page._tailscaleEndpoints = endpoints;
+            _page.SshEndpoints = endpoints;
+            _page._taildrop.Update(SupportsTaildrop ? endpoints : []);
             _page.SyncRootEndpoints();
             _page.TailscaleUpdated?.Invoke();
             if (SupportsTaildrop) _page.TryOpenInbox();
-            _page._taildropUnread = SupportsTaildrop ? status.Endpoints.Sum(s => s.UnreadFileCount) : 0;
+            _page._taildropUnread = SupportsTaildrop ? endpoints.Sum(s => s.UnreadFileCount) : 0;
             _page.RefreshBadge();
-        });
+        }
 
         public void OnStatusUpdate(OpenConnectStatusUpdate status) => Post(() =>
         {

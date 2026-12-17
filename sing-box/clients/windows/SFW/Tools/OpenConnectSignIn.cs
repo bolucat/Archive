@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
-using Microsoft.UI.Dispatching;
+using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Web.WebView2.Core;
@@ -26,8 +26,8 @@ internal sealed partial class ToolsPage
         try
         {
             var result = await window.RunAsync();
-            if (result == null || client != _client || _signIn != window) return;
-            await Task.Run(() => client.SubmitOpenConnectBrowserAuthResponse(tag, challenge.ID, result));
+            if (result is not { } response || client != _client || _signIn != window) return;
+            await Task.Run(() => client.SubmitOpenConnectBrowserAuthResponse(tag, challenge.ID, response));
         }
         finally
         {
@@ -60,18 +60,6 @@ internal sealed partial class SignInWindow : Window
     private readonly ElementTheme _theme;
     private readonly WebView2 _browser = new();
     private readonly TaskCompletionSource<OpenConnectBrowserResult?> _result = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private readonly TextBlock _origin = new()
-    {
-        Text = "Loading…",
-        HorizontalAlignment = HorizontalAlignment.Center,
-        TextTrimming = TextTrimming.CharacterEllipsis,
-        Margin = new Thickness(12, 10, 12, 10),
-    };
-    private readonly ProgressBar _loading = new()
-    {
-        IsIndeterminate = true,
-        VerticalAlignment = VerticalAlignment.Bottom,
-    };
     private readonly List<Window> _popups = [];
     private readonly List<Page> _pages = [];
     private readonly Dictionary<string, OpenConnectBrowserHeader> _headers = new(StringComparer.OrdinalIgnoreCase);
@@ -96,14 +84,7 @@ internal sealed partial class SignInWindow : Window
         Title = $"OpenConnect · {tag}";
         AppWindow.SetIcon(IconPath);
         AppWindow.Resize(DefaultSize);
-        var header = new Grid { Children = { _origin, _loading } };
-        Grid.SetRow(_browser, 1);
-        Content = new Grid
-        {
-            RequestedTheme = theme,
-            RowDefinitions = { new RowDefinition { Height = GridLength.Auto }, new RowDefinition() },
-            Children = { header, _browser },
-        };
+        Content = new Grid { RequestedTheme = theme, Children = { _browser } };
         _browser.Loaded += Initialize;
         Closed += (_, _) =>
         {
@@ -140,17 +121,6 @@ internal sealed partial class SignInWindow : Window
             if (_closed) return;
             var core = _browser.CoreWebView2;
             Attach(core, this);
-            core.NavigationStarting += (_, e) =>
-            {
-                _loading.Visibility = Visibility.Visible;
-                _origin.Text = Uri.TryCreate(e.Uri, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https"
-                    ? uri.GetLeftPart(UriPartial.Authority)
-                    : Endpoint;
-            };
-            core.NavigationCompleted += (_, _) =>
-            {
-                if (!_closed) _loading.Visibility = Visibility.Collapsed;
-            };
             if (_request.CookieNames.Length > 0)
             {
                 var cookies = core.CookieManager;
@@ -208,7 +178,7 @@ internal sealed partial class SignInWindow : Window
             if (Finished || _request.HeaderNames.Length == 0 || !page.Documents.Contains(e.Request.Uri)) return;
             CollectHeaders(e.Response.Headers);
         };
-        core.NavigationCompleted += (_, e) =>
+        core.NavigationCompleted += (sender, e) =>
         {
             if (e.HttpStatusCode >= 400)
             {

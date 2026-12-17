@@ -2,6 +2,13 @@
 title: Действие на правило
 ---
 
+<Callout type="info" title="Промени в sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Промени в sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ title: Действие на правило
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Остаряло
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ title: Действие на правило
 
 Фрагментира TLS ръкостисканията за заобикаляне на защитни стени.
 
-Тази функция е предназначена за заобикаляне на прости защитни стени, базирани на **съпоставяне на некриптирани пакети**,
-и не трябва да се използва за заобикаляне на реална цензура.
-
-Поради по-ниската производителност опитайте първо `tls_record_fragment` и го прилагайте само за имена на сървъри, за които е известно, че са блокирани.
-
-В Linux, платформите на Apple и Windows (изисква администраторски права)
-времето за изчакване може да се открие автоматично. В противен случай се преминава към
-изчакване за фиксираното време, зададено в `tls_fragment_fallback_delay`.
-
-Освен това, ако действителното време за изчакване е по-малко от 20ms, също се преминава към фиксираното време,
-тъй като целта се счита за локална или зад прозрачно прокси.
+Вижте изходящото TLS поле [`fragment`](/configuration/shared/tls/#fragment) за подробности.
 
 #### tls_fragment_fallback_delay
 
-Резервна стойност, използвана когато TLS сегментирането не може автоматично да определи времето за изчакване.
-
-По подразбиране се използва `500ms`.
+Вижте изходящото TLS поле [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) за подробности.
 
 #### tls_record_fragment
 
-Фрагментира TLS ръкостискането в множество TLS записи за заобикаляне на защитни стени.
+<Callout type="error" title="Остаряло в sing-box 1.15.0">
+
+`tls_record_fragment` е остаряло и ще бъде премахнато в sing-box 1.17.0; проверете [Миграция](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

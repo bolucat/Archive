@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // متروک
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ TLS فعال کریں۔
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -675,31 +679,29 @@ ECH HTTPS ریکارڈ کیوریز کے لیے استعمال ہونے والے
 
 فائر والز کو بائی پاس کرنے کے لیے TLS ہینڈ شیکس کو ٹکڑوں میں تقسیم کریں۔
 
-یہ خصوصیت **سادہ متن پیکٹ میچنگ** پر مبنی سادہ فائر والز کو بائی پاس کرنے کے لیے ہے،
-اور حقیقی سنسرشپ کو بائی پاس کرنے کے لیے استعمال نہیں کی جانی چاہیے۔
-
-خراب کارکردگی کے باعث، پہلے `record_fragment` آزمائیں، اور صرف ان سرور ناموں پر لاگو کریں جن کے بلاک ہونے کا علم ہو۔
-
-Linux، Apple پلیٹ فارمز اور (ایڈمنسٹریٹر اختیارات درکار) Windows پر،
-انتظار کا وقت خودکار طور پر معلوم کیا جا سکتا ہے۔ بصورت دیگر، یہ
-`fragment_fallback_delay` کے متعین کردہ مقررہ وقت تک انتظار پر فال بیک کرے گا۔
-
-مزید برآں، اگر اصل انتظار کا وقت 20ms سے کم ہو تو یہ مقررہ وقت تک انتظار پر بھی فال بیک کرے گا،
-کیونکہ ہدف کو مقامی یا شفاف پراکسی کے پیچھے سمجھا جاتا ہے۔
+| قدر        | تفصیل                                                              |
+|------------|--------------------------------------------------------------------|
+| `segment`  | TLS ہینڈ شیک کو متعدد TCP سیگمنٹس میں تقسیم کریں۔                  |
+| `disorder` | TLS ہینڈ شیک کو متعدد TCP سیگمنٹس میں تقسیم کر کے بے ترتیب بھیجیں۔ |
+| `record`   | TLS ہینڈ شیک کو متعدد TLS ریکارڈز میں تقسیم کریں۔                  |
 
 #### fragment_fallback_delay
 
 **صرف کلائنٹ**
 
-وہ فال بیک قدر جو اس وقت استعمال ہوتی ہے جب TLS سیگمنٹیشن خودکار طور پر انتظار کے وقت کا تعین نہ کر سکے۔
+صرف اس وقت مؤثر ہوتا ہے جب `fragment` کو `segment` پر سیٹ کیا گیا ہو۔
+
+TCP سیگمنٹس کے درمیان فال بیک تاخیر۔
 
 ڈیفالٹ طور پر `500ms` استعمال ہوتا ہے۔
 
 #### record_fragment
 
-**صرف کلائنٹ**
+<Callout type="error" title="sing-box 1.15.0 میں فرسودہ">
 
-فائر والز کو بائی پاس کرنے کے لیے TLS ہینڈ شیک کو متعدد TLS ریکارڈز میں تقسیم کریں۔
+`record_fragment` فرسودہ ہو چکا ہے اور sing-box 1.17.0 میں ہٹا دیا جائے گا، [منتقلی](/migration/#migrate-tls-fragmentation-options) دیکھیں۔
+
+</Callout>
 
 #### spoof
 

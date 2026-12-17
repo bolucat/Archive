@@ -47,6 +47,80 @@ nastavení `gvisor` nebo `mixed` bez ní vyvolá varování o zastarání a pře
 </Tab>
 </Tabs>
 
+### Migrace voleb fragmentace TLS [#migrate-tls-fragmentation-options]
+
+Od verze sing-box 1.15.0 se metoda fragmentace TLS určuje pomocí [`fragment`](/configuration/shared/tls/#fragment)
+a [`tls_fragment`](/configuration/route/rule_action/#tls_fragment).
+
+<Tabs items={["Zastaralé", "Po migraci"]}>
+<Tab value="Zastaralé">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="Po migraci">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### Migrace dat samostatného klienta pro macOS [#migrate-the-macos-standalone-client-data]

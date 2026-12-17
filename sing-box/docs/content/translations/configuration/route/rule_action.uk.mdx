@@ -2,6 +2,13 @@
 title: Дія правила
 ---
 
+<Callout type="info" title="Зміни в sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Зміни в sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ title: Дія правила
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Застаріло
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ title: Дія правила
 
 Фрагментувати рукостискання TLS для обходу брандмауерів.
 
-Ця функція призначена для обходу простих брандмауерів, що ґрунтуються на **зіставленні пакетів у відкритому вигляді**,
-і не повинна використовуватися для обходу справжньої цензури.
-
-Через низьку продуктивність спочатку спробуйте `tls_record_fragment` і застосовуйте функцію лише до імен серверів, про блокування яких відомо.
-
-У Linux, на платформах Apple і в Windows (потрібні права адміністратора)
-час очікування може визначатися автоматично. Інакше використовується
-очікування фіксованого часу, заданого `tls_fragment_fallback_delay`.
-
-Крім того, якщо фактичний час очікування менший за 20 мс, також використовується очікування фіксованого часу,
-оскільки ціль вважається локальною або розташованою за прозорим проксі.
+Подробиці див. в описі [`fragment`](/configuration/shared/tls/#fragment) вихідного TLS.
 
 #### tls_fragment_fallback_delay
 
-Резервне значення, що використовується, коли під час сегментації TLS не вдається автоматично визначити час очікування.
-
-За замовчуванням використовується `500ms`.
+Подробиці див. в описі [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) вихідного TLS.
 
 #### tls_record_fragment
 
-Фрагментувати рукостискання TLS на кілька записів TLS для обходу брандмауерів.
+<Callout type="error" title="Застаріло в sing-box 1.15.0">
+
+`tls_record_fragment` застарів і буде видалений у sing-box 1.17.0, див. розділ [Міграція](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

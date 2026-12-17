@@ -47,6 +47,80 @@ title: ମାଇଗ୍ରେସନ୍
 </Tab>
 </Tabs>
 
+### TLS ଖଣ୍ଡିକରଣ ବିକଳ୍ପ ମାଇଗ୍ରେଟ୍ କରନ୍ତୁ [#migrate-tls-fragmentation-options]
+
+sing-box 1.15.0 ଠାରୁ, TLS ଖଣ୍ଡିକରଣ ପଦ୍ଧତି [`fragment`](/configuration/shared/tls/#fragment)
+ଏବଂ [`tls_fragment`](/configuration/route/rule_action/#tls_fragment) ଦ୍ୱାରା ନିର୍ଦ୍ଦିଷ୍ଟ କରାଯାଏ।
+
+<Tabs items={["ଅପ୍ରଚଳିତ", "ମାଇଗ୍ରେଟ୍ ହୋଇଥିବା"]}>
+<Tab value="ଅପ୍ରଚଳିତ">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="ମାଇଗ୍ରେଟ୍ ହୋଇଥିବା">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### macOS ସ୍ୱତନ୍ତ୍ର କ୍ଲାଏଣ୍ଟ ଡାଟା ମାଇଗ୍ରେଟ୍ କରନ୍ତୁ [#migrate-the-macos-standalone-client-data]

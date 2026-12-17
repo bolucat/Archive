@@ -2,6 +2,13 @@
 title: Hành động quy tắc
 ---
 
+<Callout type="info" title="Thay đổi trong sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Thay đổi trong sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ Không khả dụng khi `method` được đặt thành drop.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Không còn khuyến nghị sử dụng
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ Nếu chưa nhận diện giao thức, các cổng sau sẽ mặc định đư�
 
 Phân mảnh quá trình bắt tay TLS để vượt tường lửa.
 
-Tính năng này nhằm vượt qua các tường lửa đơn giản dựa trên **khớp gói tin văn bản thuần**,
-và không nên dùng để vượt kiểm duyệt thực sự.
-
-Do hiệu năng kém, hãy thử `tls_record_fragment` trước và chỉ áp dụng cho các tên máy chủ đã biết bị chặn.
-
-Trên Linux, nền tảng Apple và Windows (yêu cầu quyền quản trị viên),
-thời gian chờ có thể được tự động phát hiện. Nếu không, sẽ chuyển sang
-chờ một khoảng thời gian cố định do `tls_fragment_fallback_delay` chỉ định.
-
-Ngoài ra, nếu thời gian chờ thực tế nhỏ hơn 20ms, cũng sẽ chuyển sang chờ thời gian cố định,
-vì đích được coi là cục bộ hoặc đứng sau proxy trong suốt.
+Xem [`fragment`](/configuration/shared/tls/#fragment) trong TLS outbound để biết chi tiết.
 
 #### tls_fragment_fallback_delay
 
-Giá trị dự phòng được dùng khi phân đoạn TLS không thể tự động xác định thời gian chờ.
-
-Mặc định sử dụng `500ms`.
+Xem [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) trong TLS outbound để biết chi tiết.
 
 #### tls_record_fragment
 
-Phân mảnh quá trình bắt tay TLS thành nhiều bản ghi TLS để vượt tường lửa.
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.15.0">
+
+`tls_record_fragment` đã ngừng hỗ trợ và sẽ bị xóa trong sing-box 1.17.0, xem [Di chuyển](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

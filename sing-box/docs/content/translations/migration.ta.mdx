@@ -44,6 +44,79 @@ title: இடம்பெயர்வு
 </Tab>
 </Tabs>
 
+### TLS துண்டாக்கல் விருப்பங்களை இடம்பெயர்த்தல் [#migrate-tls-fragmentation-options]
+
+sing-box 1.15.0 முதல், TLS துண்டாக்கல் முறை [`fragment`](/configuration/shared/tls/#fragment) மற்றும் [`tls_fragment`](/configuration/route/rule_action/#tls_fragment) மூலம் குறிப்பிடப்படுகிறது.
+
+<Tabs items={["வழக்கொழிந்தது", "இடம்பெயர்ந்தது"]}>
+<Tab value="வழக்கொழிந்தது">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="இடம்பெயர்ந்தது">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### macOS தனித்த கிளையன்ட் தரவை இடம்பெயர்த்தல் [#migrate-the-macos-standalone-client-data]

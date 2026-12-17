@@ -28,8 +28,11 @@ internal sealed class RuntimeController : IDisposable
     private readonly Preferences _preferences;
     private readonly DispatcherQueueTimer _retry;
     private readonly DispatcherQueueTimer _streamRetry;
-    private readonly bool _trayOnly;
+    private readonly RuntimeController _main;
     private RuntimeController? _local;
+    private string? _localFatal;
+    private string? _startError;
+    private Action<string>? _startFailure;
     private StatusObserver? _observer;
     private DataStream? _stream;
     private LogStream? _logs;
@@ -43,9 +46,22 @@ internal sealed class RuntimeController : IDisposable
     public RuntimeController Local => _local ?? this;
     public RemoteServer? Remote { get; private set; }
     public CommandClient? Client => _stream?.ConnectedClient;
-    public ServicePhase Phase { get; private set; } = ServicePhase.Connecting;
+    private ServicePhase _phase = ServicePhase.Connecting;
+    public ServicePhase Phase
+    {
+        get => _phase;
+        private set
+        {
+            var available = _phase == ServicePhase.Connected;
+            _phase = value;
+            if (Remote == null && available != (value == ServicePhase.Connected)) LocalServiceChanged?.Invoke();
+        }
+    }
     public string? PhaseError { get; private set; }
     public int State { get; private set; }
+    public bool LocalServiceAvailable => Local.Phase == ServicePhase.Connected;
+    public bool NeedsServiceSetup => Remote == null &&
+        Phase is ServicePhase.NotInstalled or ServicePhase.NotRunning or ServicePhase.OwnedByOtherUser;
     public bool Running => State == Libbox.ServiceStatusStarted;
     public bool Busy => _applying || State is Libbox.ServiceStatusStarting or Libbox.ServiceStatusStopping;
     public DateTimeOffset? StartedAt { get; private set; }
@@ -65,15 +81,16 @@ internal sealed class RuntimeController : IDisposable
     public event Action? GroupsUpdated;
     public event Action? LogsUpdated;
     public event Action<CommandClient?>? ClientChanged;
+    public event Action? LocalServiceChanged;
     public event Action<string>? Error;
-    public event Action<ServiceNotification>? Notification;
+    public event Action<Notification>? Notification;
     public event Action<string, int>? NotificationCancelled;
 
-    public RuntimeController(ProfileStore profiles, Preferences preferences, bool trayOnly = false)
+    public RuntimeController(ProfileStore profiles, Preferences preferences, RuntimeController? main = null)
     {
         _profiles = profiles;
         _preferences = preferences;
-        _trayOnly = trayOnly;
+        _main = main ?? this;
         _selectedId = profiles.Selected?.Id;
         _profiles.SelectedContentChanged += ProfileChanged;
         _profiles.Changed += ProfilesChanged;
@@ -84,7 +101,7 @@ internal sealed class RuntimeController : IDisposable
         _streamRetry.Interval = RetryDelay;
         _streamRetry.IsRepeating = false;
         _streamRetry.Tick += (_, _) => RestartStreams();
-        if (!trayOnly)
+        if (main == null)
         {
             var active = preferences.Read("desktop-active-server", "local");
             if (active != "local")
@@ -115,12 +132,13 @@ internal sealed class RuntimeController : IDisposable
         {
             if (_local == null)
             {
-                _local = new RuntimeController(_profiles, _preferences, trayOnly: true);
+                _local = new RuntimeController(_profiles, _preferences, this);
                 _local.Changed += () => Changed?.Invoke();
                 _local.StatusUpdated += () => LocalStatusUpdated?.Invoke();
                 _local.Error += message => Error?.Invoke(message);
                 _local.Notification += message => Notification?.Invoke(message);
                 _local.NotificationCancelled += (id, type) => NotificationCancelled?.Invoke(id, type);
+                _local.LocalServiceChanged += () => LocalServiceChanged?.Invoke();
                 _local.Reconnect();
             }
             Phase = ServicePhase.Connecting;
@@ -164,6 +182,15 @@ internal sealed class RuntimeController : IDisposable
         if (_disposed || generation != _generation || Remote != null) return;
         if (phase == ServicePhase.Connected)
         {
+            try
+            {
+                await MigrateReportSettingsAsync();
+            }
+            catch (Exception migrationError)
+            {
+                Error?.Invoke(migrationError.Message);
+            }
+            if (_disposed || generation != _generation || Remote != null) return;
             _attempt = 0;
             SetPhase(ServicePhase.Connected);
             Observe();
@@ -199,6 +226,24 @@ internal sealed class RuntimeController : IDisposable
             if (!WindowsService.IsRunning) return (ServicePhase.NotRunning, null);
             return (ServicePhase.Unavailable, error.Message);
         }
+    }
+
+    private async Task MigrateReportSettingsAsync()
+    {
+        string[] names = ["oom_killer_enabled", "oom_killer_kill_connections", "oom_memory_limit_mb", "power_report_enabled"];
+        var values = names.Select(name => _preferences.Read(name)).ToArray();
+        if (values.All(value => value.Length == 0)) return;
+        await Task.Run(() =>
+        {
+            using var client = Libbox.NewStandaloneCommandClient()!;
+            var current = client.GetReportSettings();
+            client.SetReportSettings(new ReportSettings(
+                bool.TryParse(values[0], out var enabled) ? enabled : current.OomKillerEnabled,
+                bool.TryParse(values[1], out var kill) ? !kill : current.OomKillerDisabled,
+                long.TryParse(values[2], out var megabytes) && megabytes > 0 ? megabytes * 1048576 : current.OomMemoryLimit,
+                bool.TryParse(values[3], out var power) ? power : current.PowerReportEnabled));
+        });
+        foreach (var name in names) _preferences.Write(name, null);
     }
 
     private void StopObserving()
@@ -256,10 +301,7 @@ internal sealed class RuntimeController : IDisposable
     private CommandClient NewStandaloneClient()
     {
         if (Remote is not { } server) return Libbox.NewStandaloneCommandClient()!;
-        using var remote = Libbox.NewRemoteConnectionOptions();
-        remote.URL = server.ConnectUrl;
-        remote.Secret = server.Secret;
-        return Libbox.NewStandaloneRemoteCommandClient(remote)!;
+        return Libbox.NewStandaloneRemoteCommandClient(server.ConnectionOptions)!;
     }
 
     private void LostConnection(string message)
@@ -281,6 +323,17 @@ internal sealed class RuntimeController : IDisposable
     {
         if (Remote != null && Phase != ServicePhase.Connected) Phase = ServicePhase.Connected;
         State = state;
+        var reportError = Error;
+        if (Remote == null)
+        {
+            var previous = _main._localFatal;
+            _main._localFatal = state == Libbox.ServiceStatusFatal ? message : null;
+            if (state == Libbox.ServiceStatusFatal) reportError = _main._startFailure ?? reportError;
+            if (message == previous || _main._startError?.EndsWith(message, StringComparison.Ordinal) == true)
+                message = "";
+            if (state is Libbox.ServiceStatusStarted or Libbox.ServiceStatusIdle or Libbox.ServiceStatusFatal)
+                _main._startError = null;
+        }
         if (Running)
         {
             Changed?.Invoke();
@@ -289,14 +342,14 @@ internal sealed class RuntimeController : IDisposable
         else
         {
             Disconnect();
-            if (message.Length > 0) Error?.Invoke(message);
+            if (message.Length > 0) reportError?.Invoke(message);
         }
         if (Phase == ServicePhase.Connected) _connected?.TrySetResult(true);
     }
 
     private void OpenLogs()
     {
-        if (_trayOnly || _logs != null) return;
+        if (_main != this || _logs != null) return;
         var logs = new LogStream(this);
         _logs = logs;
         OpenLogsAsync(logs);
@@ -391,10 +444,7 @@ internal sealed class RuntimeController : IDisposable
     {
         var options = new CommandClientOptions(commands, 1_000_000_000);
         if (Remote is not { } server) return Libbox.NewCommandClient(handler, options)!;
-        using var remote = Libbox.NewRemoteConnectionOptions();
-        remote.URL = server.ConnectUrl;
-        remote.Secret = server.Secret;
-        return Libbox.NewRemoteCommandClient(handler, options, remote)!;
+        return Libbox.NewRemoteCommandClient(handler, options, server.ConnectionOptions)!;
     }
 
     public async Task<bool> RunAsync(Action<CommandClient> operation)
@@ -412,26 +462,25 @@ internal sealed class RuntimeController : IDisposable
         }
     }
 
-    private async Task RefreshProxyAsync(CommandClient client)
+    private async Task RefreshProxyAsync(CommandClient client, bool showErrors = false)
     {
         try
         {
-            using var proxy = await Task.Run(client.GetSystemProxyStatus);
+            var proxy = await Task.Run(client.GetSystemProxyStatus);
             if (Client != client) return;
-            SystemProxy = proxy is { Available: true } ? proxy.Enabled : null;
+            SystemProxy = proxy.Available ? proxy.Enabled : null;
             Changed?.Invoke();
         }
         catch (Exception error)
         {
-            if (client == Client) Error?.Invoke(error.Message);
+            if (showErrors && client == Client) Error?.Invoke(error.Message);
         }
     }
 
     public async Task ToggleProxyAsync(bool enabled)
     {
         if (Client is not { } client) return;
-        await RunAsync(c => c.SetSystemProxyEnabled(enabled));
-        if (client == Client) await RefreshProxyAsync(client);
+        if (await RunAsync(c => c.SetSystemProxyEnabled(enabled))) await RefreshProxyAsync(client, showErrors: true);
     }
 
     private void ProfilesChanged()
@@ -450,10 +499,13 @@ internal sealed class RuntimeController : IDisposable
 
     public async Task<bool> RepairAsync()
     {
-        if (Phase is ServicePhase.NotInstalled or ServicePhase.NotRunning && !await WindowsService.InstallAsync())
+        var ready = Phase switch
         {
-            return false;
-        }
+            ServicePhase.NotInstalled => await WindowsService.InstallAsync(),
+            ServicePhase.NotRunning => await WindowsService.StartAsync(),
+            _ => true,
+        };
+        if (!ready) return false;
         if (!_disposed) Reconnect();
         return true;
     }
@@ -486,7 +538,7 @@ internal sealed class RuntimeController : IDisposable
         }
     }
 
-    public async Task ApplyAsync(bool start)
+    public async Task ApplyAsync(bool start, Action<string>? onError = null)
     {
         if (_applying || Remote != null) return;
         if (Phase != ServicePhase.Connected && !start) return;
@@ -501,7 +553,7 @@ internal sealed class RuntimeController : IDisposable
                 {
                     if (!_disposed && Phase != ServicePhase.Connected)
                     {
-                        Error?.Invoke(PhaseError ?? "Could not connect to the sing-box service.");
+                        (onError ?? Error)?.Invoke(PhaseError ?? "Could not connect to the sing-box service.");
                     }
                     return;
                 }
@@ -513,21 +565,23 @@ internal sealed class RuntimeController : IDisposable
                 if (start && _profiles.Selected != null)
                 {
                     var config = await _profiles.ReadSelectedAsync();
-                    if (!Running)
+                    _main._localFatal = _main._startError = null;
+                    _main._startFailure = onError;
+                    try { await Task.Run(() => control.StartOrReloadService(config)); }
+                    catch (Exception error)
                     {
-                        var current = await Task.Run(control.GetReportSettings);
-                        if (_disposed) return;
-                        var settings = _preferences.ReadReportSettings(current);
-                        if (current != settings) await Task.Run(() => control.SetReportSettings(settings));
+                        if (_main._localFatal is { Length: > 0 } fatal && error.Message.EndsWith(fatal, StringComparison.Ordinal)) return;
+                        _main._startError = error.Message;
+                        throw;
                     }
-                    await Task.Run(() => control.StartOrReloadService(config));
+                    finally { _main._startFailure = null; }
                 }
                 else await Task.Run(control.ServiceClose);
             } while (start && _pendingReload && !_disposed);
         }
         catch (Exception error)
         {
-            Error?.Invoke(error.Message);
+            (onError ?? Error)?.Invoke(error.Message);
         }
         finally
         {
@@ -554,7 +608,7 @@ internal sealed class RuntimeController : IDisposable
         public ServiceStatusSubscription? Subscription { get; set; }
         public NotificationSubscription? Notifications { get; set; }
 
-        public void OnNotification(ServiceNotification notification) => owner._queue.TryEnqueue(() =>
+        public void OnNotification(Notification notification) => owner._queue.TryEnqueue(() =>
         {
             if (owner._observer == this) owner.Notification?.Invoke(notification);
         });

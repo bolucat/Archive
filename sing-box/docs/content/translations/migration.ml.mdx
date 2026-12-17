@@ -46,6 +46,79 @@ title: മൈഗ്രേഷൻ
 </Tab>
 </Tabs>
 
+### TLS ഫ്രാഗ്മെന്റേഷൻ ഓപ്ഷനുകൾ മൈഗ്രേറ്റ് ചെയ്യുക [#migrate-tls-fragmentation-options]
+
+sing-box 1.15.0 മുതൽ, TLS ഫ്രാഗ്മെന്റേഷൻ രീതി [`fragment`](/configuration/shared/tls/#fragment), [`tls_fragment`](/configuration/route/rule_action/#tls_fragment) എന്നിവ വഴി വ്യക്തമാക്കുന്നു.
+
+<Tabs items={["ഒഴിവാക്കിയത്", "മൈഗ്രേറ്റ് ചെയ്തത്"]}>
+<Tab value="ഒഴിവാക്കിയത്">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="മൈഗ്രേറ്റ് ചെയ്തത്">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### macOS സ്റ്റാൻഡ്‌അലോൺ ക്ലയന്റ് ഡാറ്റ മൈഗ്രേറ്റ് ചെയ്യുക [#migrate-the-macos-standalone-client-data]

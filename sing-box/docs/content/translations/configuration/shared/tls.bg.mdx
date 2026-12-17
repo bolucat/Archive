@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Остаряло
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ TLS ядрото, което да се използва.
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -674,31 +678,29 @@ ECH (Encrypted Client Hello) е разширение на TLS, което поз
 
 Фрагментира TLS ръкостисканията за заобикаляне на защитни стени.
 
-Тази функция е предназначена за заобикаляне на прости защитни стени, базирани на **съпоставяне на пакети в чист текст**,
-и не трябва да се използва за заобикаляне на истинска цензура.
-
-Поради слабата производителност първо опитайте `record_fragment` и го прилагайте само към имена на сървъри, за които е известно, че са блокирани.
-
-На Linux, платформите на Apple и Windows (изискват се администраторски права)
-времето за изчакване може да бъде определено автоматично. В противен случай се преминава към
-изчакване за фиксирано време, зададено чрез `fragment_fallback_delay`.
-
-Освен това, ако действителното време за изчакване е по-малко от 20 ms, също се преминава към фиксирано изчакване,
-тъй като целта се счита за локална или зад прозрачен прокси.
+| Стойност   | Описание                                                                            |
+|------------|-------------------------------------------------------------------------------------|
+| `segment`  | Фрагментира TLS ръкостискането в множество TCP сегменти.                            |
+| `disorder` | Фрагментира TLS ръкостискането в множество TCP сегменти, доставяни в разбъркан ред. |
+| `record`   | Фрагментира TLS ръкостискането в множество TLS записи.                              |
 
 #### fragment_fallback_delay
 
 **Само за клиент**
 
-Резервната стойност, използвана когато TLS сегментацията не може автоматично да определи времето за изчакване.
+Има ефект само когато `fragment` е зададено на `segment`.
+
+Резервното забавяне между TCP сегментите.
 
 По подразбиране се използва `500ms`.
 
 #### record_fragment
 
-**Само за клиент**
+<Callout type="error" title="Остаряло в sing-box 1.15.0">
 
-Фрагментира TLS ръкостискането в множество TLS записи за заобикаляне на защитни стени.
+`record_fragment` е остаряло и ще бъде премахнато в sing-box 1.17.0; проверете [Миграция](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

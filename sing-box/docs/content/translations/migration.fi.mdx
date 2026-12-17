@@ -47,6 +47,80 @@ arvon `gvisor` tai `mixed` määrittäminen ilman sitä aiheuttaa vanhentumisvar
 </Tab>
 </Tabs>
 
+### Siirrä TLS-pilkonnan asetukset [#migrate-tls-fragmentation-options]
+
+Versiosta sing-box 1.15.0 alkaen TLS-pilkonnan tapa määritetään kentillä [`fragment`](/configuration/shared/tls/#fragment)
+ja [`tls_fragment`](/configuration/route/rule_action/#tls_fragment).
+
+<Tabs items={["Vanhentunut", "Siirretty"]}>
+<Tab value="Vanhentunut">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="Siirretty">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### Siirrä macOS:n erillisen asiakasohjelman tiedot [#migrate-the-macos-standalone-client-data]

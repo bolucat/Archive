@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // અપ્રચલિત
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ TLS સક્ષમ કરો.
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -675,31 +679,29 @@ ECH HTTPS રેકોર્ડ ક્વેરીઝ માટે વપરા�
 
 ફાયરવૉલ બાયપાસ કરવા માટે TLS હૅન્ડશેકને ફ્રૅગમેન્ટ કરો.
 
-આ સુવિધા **પ્લેનટેક્સ્ટ પૅકેટ મૅચિંગ** પર આધારિત સાદા ફાયરવૉલને ટાળવા માટે છે,
-અને વાસ્તવિક સેન્સરશિપ ટાળવા માટે વાપરવી ન જોઈએ.
-
-નબળા પ્રદર્શનને કારણે, પહેલાં `record_fragment` અજમાવો, અને માત્ર બ્લૉક હોવાનું જાણીતા સર્વર નામો પર જ લાગુ કરો.
-
-Linux, Apple પ્લેટફૉર્મ્સ અને (ઍડ્મિનિસ્ટ્રેટર અધિકારો જરૂરી) Windows પર,
-પ્રતીક્ષા સમય આપમેળે શોધી શકાય છે. અન્યથા, તે `fragment_fallback_delay` દ્વારા નિર્દિષ્ટ
-નિશ્ચિત સમય સુધી રાહ જોવા પર ફૉલબૅક થશે.
-
-વધુમાં, જો વાસ્તવિક રાહ જોવાનો સમય 20msથી ઓછો હોય, તો પણ તે નિશ્ચિત સમયની રાહ જોવાના ફૉલબૅક પર જશે,
-કારણ કે લક્ષ્યને લોકલ અથવા ટ્રાન્સપરન્ટ પ્રોક્સીની પાછળ માનવામાં આવે છે.
+| મૂલ્ય        | વર્ણન                                                         |
+|------------|--------------------------------------------------------------|
+| `segment`  | TLS હૅન્ડશેકને અનેક TCP સેગ્મેન્ટમાં ફ્રૅગમેન્ટ કરો.                       |
+| `disorder` | TLS હૅન્ડશેકને અનેક TCP સેગ્મેન્ટમાં ફ્રૅગમેન્ટ કરો અને તેમને ક્રમ બહાર મોકલો. |
+| `record`   | TLS હૅન્ડશેકને અનેક TLS રેકૉર્ડમાં ફ્રૅગમેન્ટ કરો.                       |
 
 #### fragment_fallback_delay
 
 **ફક્ત ક્લાયન્ટ**
 
-જ્યારે TLS સેગ્મેન્ટેશન આપમેળે રાહ જોવાનો સમય નક્કી ન કરી શકે ત્યારે વપરાતું ફૉલબૅક મૂલ્ય.
+`fragment`ને `segment` પર સેટ કર્યું હોય ત્યારે જ લાગુ પડે છે.
+
+TCP સેગ્મેન્ટ વચ્ચેનો ફૉલબૅક વિલંબ.
 
 ડિફૉલ્ટ રૂપે `500ms` વપરાય છે.
 
 #### record_fragment
 
-**ફક્ત ક્લાયન્ટ**
+<Callout type="error" title="sing-box 1.15.0 માં અપ્રચલિત">
 
-ફાયરવૉલ બાયપાસ કરવા માટે TLS હૅન્ડશેકને અનેક TLS રેકૉર્ડમાં ફ્રૅગમેન્ટ કરો.
+`record_fragment` અપ્રચલિત છે અને sing-box 1.17.0 માં દૂર કરાશે, [સ્થાનાંતરણ](/migration/#migrate-tls-fragmentation-options) જુઓ.
+
+</Callout>
 
 #### spoof
 

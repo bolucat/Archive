@@ -2,6 +2,13 @@
 title: 規則動作
 ---
 
+<Callout type="info" title="sing-box 1.15.0 中的變更">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="sing-box 1.13.0 中的變更">
 
 - ➕ [bypass](#bypass)
@@ -150,11 +157,13 @@ title: 規則動作
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // 已棄用
+  "tls_record_fragment": false
 }
 ```
 
@@ -214,23 +223,19 @@ UDP 連線的逾時時間。
 
 將 TLS 交握分段以繞過防火牆。
 
-此功能旨在規避基於**明文封包比對**的簡易防火牆，不應用於規避真正的審查。
-
-由於效能不佳，請先嘗試 `tls_record_fragment`，並僅套用於已知遭封鎖的伺服器名稱。
-
-在 Linux、Apple 平台及 Windows（需要管理員權限）上，可自動偵測等待時間。否則，將回退為等待 `tls_fragment_fallback_delay` 指定的固定時間。
-
-此外，若實際等待時間小於 20ms，同樣會回退為等待固定時間，因為此時目標會被視為位於本機或透明代理之後。
+詳情請參閱出站 TLS 的 [`fragment`](/configuration/shared/tls/#fragment)。
 
 #### tls_fragment_fallback_delay
 
-TLS 分段無法自動判定等待時間時使用的回退值。
-
-預設使用 `500ms`。
+詳情請參閱出站 TLS 的 [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay)。
 
 #### tls_record_fragment
 
-將 TLS 交握分段為多個 TLS 記錄以繞過防火牆。
+<Callout type="error" title="已在 sing-box 1.15.0 中棄用">
+
+`tls_record_fragment` 已棄用，並將在 sing-box 1.17.0 中移除，請參閱[遷移指南](/migration/#遷移-tls-分段選項)。
+
+</Callout>
 
 #### tls_spoof
 

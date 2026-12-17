@@ -43,18 +43,19 @@
                 </local:SettingsCard>
             </local:SettingsGroup>
 
-            <StackPanel x:Name="StatusRow"
-                        Margin="1,8,0,0"
-                        Orientation="Horizontal"
-                        Spacing="8"
-                        Visibility="Collapsed">
+            <Grid x:Name="StatusRow"
+                  Margin="1,8,0,0"
+                  ColumnDefinitions="Auto,*"
+                  ColumnSpacing="8"
+                  Visibility="Collapsed">
                 <ProgressRing x:Name="ProbeRing" Width="14" Height="14" IsActive="False" Visibility="Collapsed" />
                 <Ellipse x:Name="StatusDot" Width="8" Height="8" VerticalAlignment="Center" Visibility="Collapsed" />
                 <TextBlock x:Name="StatusText"
+                           Grid.Column="1"
                            VerticalAlignment="Center"
                            Style="{StaticResource CaptionTextBlockStyle}"
                            TextWrapping="Wrap" />
-            </StackPanel>
+            </Grid>
         </StackPanel>
 
         <Grid Grid.Row="1" Style="{StaticResource DialogFooterStyle}">

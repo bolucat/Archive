@@ -14,13 +14,19 @@ using WinRT.Interop;
 
 namespace SFW.Settings;
 
+public sealed record GhosttyPickerRow(string Value, bool IsFont, bool IsSelected)
+{
+    public string Label => IsFont && Value.Length == 0 ? "Follow theme" : Value;
+    public FontFamily LabelFont => IsFont && Value.Length > 0 ? new FontFamily(Value) : FontFamily.XamlAutoFontFamily;
+}
+
 public sealed partial class SettingsPage
 {
     private TerminalConfig _terminalConfig = new();
     private Button _ghosttyCustomActions = null!;
     private DispatcherQueueTimer _ghosttyCustomSaveTimer = null!;
     private Subpage _pickerMode;
-    private string[] _pickerPool = [];
+    private List<GhosttyPickerRow> _pickerPool = [];
     private bool _customEditorDark;
     private bool _customEditorDirty;
     private bool _updatingGhostty;
@@ -168,41 +174,43 @@ public sealed partial class SettingsPage
     {
         _terminalConfig = TerminalAppearance.Load(_preferences);
         _pickerMode = mode;
-        if (mode == Subpage.GhosttyFont)
+        bool isFont = mode == Subpage.GhosttyFont;
+        IEnumerable<string> values;
+        if (isFont)
         {
             var families = new List<string> { "" };
             var monospaced = TerminalAppearance.MonospacedFonts();
             families.AddRange(monospaced);
             if (_terminalConfig.FontFamily.Length > 0 && !monospaced.Contains(_terminalConfig.FontFamily, StringComparer.OrdinalIgnoreCase))
                 families.Insert(1, _terminalConfig.FontFamily);
-            _pickerPool = families.ToArray();
+            values = families;
             GhosttyPickerSearch.PlaceholderText = "Search fonts";
             AutomationProperties.SetName(GhosttyPickerSearch, "Search fonts");
         }
         else
         {
             bool dark = mode == Subpage.GhosttyDarkTheme;
-            _pickerPool = TerminalTheme.Catalog.Values
+            values = TerminalTheme.Catalog.Values
                 .Where(theme => theme.IsDark == dark)
                 .OrderBy(theme => theme.Name, StringComparer.OrdinalIgnoreCase)
-                .Select(theme => theme.Name)
-                .ToArray();
+                .Select(theme => theme.Name);
             GhosttyPickerSearch.PlaceholderText = "Search themes";
             AutomationProperties.SetName(GhosttyPickerSearch, "Search themes");
         }
 
+        var current = CurrentPickerSelection();
+        _pickerPool = values.Select(value => new GhosttyPickerRow(value, isFont, value == current)).ToList();
         _updatingGhostty = true;
         try { GhosttyPickerSearch.Text = ""; }
         finally { _updatingGhostty = false; }
 
         PopulateGhosttyPicker();
-        var current = CurrentPickerSelection();
-        if (Array.IndexOf(_pickerPool, current) >= 0)
+        if (_pickerPool.Find(row => row.IsSelected) is { } selected)
         {
             DispatcherQueue.TryEnqueue(() =>
             {
-                if (_current == mode && Array.IndexOf(_pickerPool, current) >= 0)
-                    GhosttyPickerList.ScrollIntoView(current);
+                if (_current == mode && GhosttyPickerSearch.Text.Length == 0)
+                    GhosttyPickerList.ScrollIntoView(selected);
             });
         }
     }
@@ -216,57 +224,24 @@ public sealed partial class SettingsPage
     private void PopulateGhosttyPicker()
     {
         string query = GhosttyPickerSearch.Text.Trim();
-        bool isFont = _pickerMode == Subpage.GhosttyFont;
         GhosttyPickerList.ItemsSource = query.Length == 0
             ? _pickerPool
-            : _pickerPool.Where(item => (isFont && item.Length == 0 ? "Follow theme" : item)
-                .Contains(query, StringComparison.OrdinalIgnoreCase)).ToArray();
-    }
-
-    private void GhosttyPickerContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
-    {
-        if (args.InRecycleQueue || args.Item is not string value) return;
-        args.Handled = true;
-        bool isFont = _pickerMode == Subpage.GhosttyFont;
-        bool selected = string.Equals(value, CurrentPickerSelection(), StringComparison.Ordinal);
-
-        var label = new TextBlock
-        {
-            Text = isFont && value.Length == 0 ? "Follow theme" : value,
-            VerticalAlignment = VerticalAlignment.Center,
-            TextTrimming = TextTrimming.CharacterEllipsis,
-        };
-        if (isFont && value.Length > 0) label.FontFamily = new FontFamily(value);
-        var check = AppIcons.Create(AppIcons.Checkmark, 16, (Brush)Application.Current.Resources["AccentTextFillColorPrimaryBrush"]);
-        check.VerticalAlignment = VerticalAlignment.Center;
-        check.Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
-        var row = new Grid
-        {
-            ColumnSpacing = 12,
-            ColumnDefinitions =
-            {
-                new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
-                new ColumnDefinition { Width = GridLength.Auto },
-            },
-            Children = { label, check },
-        };
-        Grid.SetColumn(check, 1);
-        args.ItemContainer.Content = row;
+            : _pickerPool.FindAll(row => row.Label.Contains(query, StringComparison.OrdinalIgnoreCase));
     }
 
     private void GhosttyPickerItemClick(object sender, ItemClickEventArgs e)
     {
-        if (e.ClickedItem is not string value) return;
+        if (e.ClickedItem is not GhosttyPickerRow row) return;
         switch (_pickerMode)
         {
             case Subpage.GhosttyLightTheme:
-                _terminalConfig.LightPreset = value;
+                _terminalConfig.LightPreset = row.Value;
                 break;
             case Subpage.GhosttyDarkTheme:
-                _terminalConfig.DarkPreset = value;
+                _terminalConfig.DarkPreset = row.Value;
                 break;
             case Subpage.GhosttyFont:
-                _terminalConfig.FontFamily = value;
+                _terminalConfig.FontFamily = row.Value;
                 break;
         }
         SaveGhosttyConfig();

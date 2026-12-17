@@ -2,6 +2,13 @@
 title: ನಿಯಮ ಕ್ರಿಯೆ
 ---
 
+<Callout type="info" title="sing-box 1.15.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="sing-box 1.13.0 ನಲ್ಲಿ ಬದಲಾವಣೆಗಳು">
 
 - ➕ [bypass](#bypass)
@@ -150,11 +157,13 @@ ICMP echo ವಿನಂತಿಗಳಿಗಾಗಿ:
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // ಬಳಕೆಯಲ್ಲಿಲ್ಲ
+  "tls_record_fragment": false
 }
 ```
 
@@ -214,23 +223,19 @@ UDP ಸಂಪರ್ಕಗಳಿಗಾಗಿ ಟೈಮ್‌ಔಟ್.
 
 ಫೈರ್‌ವಾಲ್‌ಗಳನ್ನು ಬೈಪಾಸ್ ಮಾಡಲು TLS ಹ್ಯಾಂಡ್‌ಶೇಕ್‌ಗಳನ್ನು ವಿಭಜಿಸಿ (fragment).
 
-ಈ ವೈಶಿಷ್ಟ್ಯವು **ಸರಳಪಠ್ಯ ಪ್ಯಾಕೆಟ್ ಹೊಂದಾಣಿಕೆ** ಆಧಾರಿತ ಸರಳ ಫೈರ್‌ವಾಲ್‌ಗಳನ್ನು ತಪ್ಪಿಸಲು ಉದ್ದೇಶಿಸಲಾಗಿದೆ, ಮತ್ತು ನಿಜವಾದ ಸೆನ್ಸಾರ್‌ಶಿಪ್ ತಪ್ಪಿಸಲು ಬಳಸಬಾರದು.
-
-ಕಳಪೆ ಕಾರ್ಯಕ್ಷಮತೆಯ ಕಾರಣ, ಮೊದಲು `tls_record_fragment` ಪ್ರಯತ್ನಿಸಿ, ಮತ್ತು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ ಎಂದು ತಿಳಿದಿರುವ ಸರ್ವರ್ ಹೆಸರುಗಳಿಗೆ ಮಾತ್ರ ಅನ್ವಯಿಸಿ.
-
-Linux, Apple ಪ್ಲಾಟ್‌ಫಾರ್ಮ್‌ಗಳು, (ನಿರ್ವಾಹಕ ವಿಶೇಷಾಧಿಕಾರಗಳು ಅಗತ್ಯವಿದೆ) Windows ನಲ್ಲಿ, ಕಾಯುವ ಸಮಯವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪತ್ತೆಹಚ್ಚಬಹುದು. ಇಲ್ಲದಿದ್ದರೆ, ಅದು `tls_fragment_fallback_delay` ನಿರ್ದಿಷ್ಟಪಡಿಸಿದ ನಿಗದಿತ ಸಮಯ ಕಾಯಲು ಫಾಲ್‌ಬ್ಯಾಕ್ ಆಗುತ್ತದೆ.
-
-ಹೆಚ್ಚುವರಿಯಾಗಿ, ನಿಜವಾದ ಕಾಯುವ ಸಮಯವು 20ms ಗಿಂತ ಕಡಿಮೆಯಿದ್ದರೆ, ಗುರಿಯು ಸ್ಥಳೀಯವಾಗಿದೆ ಅಥವಾ ಪಾರದರ್ಶಕ ಪ್ರಾಕ್ಸಿ ಹಿಂದೆ ಇದೆ ಎಂದು ಪರಿಗಣಿಸಲಾಗುವುದರಿಂದ ಅದು ನಿಗದಿತ ಸಮಯ ಕಾಯಲು ಫಾಲ್‌ಬ್ಯಾಕ್ ಆಗುತ್ತದೆ.
+ವಿವರಗಳಿಗಾಗಿ ಔಟ್‌ಬೌಂಡ್ TLS [`fragment`](/configuration/shared/tls/#fragment) ನೋಡಿ.
 
 #### tls_fragment_fallback_delay
 
-TLS ವಿಭಜನೆಯು ಕಾಯುವ ಸಮಯವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನಿರ್ಧರಿಸಲು ಸಾಧ್ಯವಾಗದಿದ್ದಾಗ ಬಳಸುವ ಫಾಲ್‌ಬ್ಯಾಕ್ ಮೌಲ್ಯ.
-
-ಡೀಫಾಲ್ಟ್ ಆಗಿ `500ms` ಬಳಸಲಾಗುತ್ತದೆ.
+ವಿವರಗಳಿಗಾಗಿ ಔಟ್‌ಬೌಂಡ್ TLS [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) ನೋಡಿ.
 
 #### tls_record_fragment
 
-ಫೈರ್‌ವಾಲ್‌ಗಳನ್ನು ಬೈಪಾಸ್ ಮಾಡಲು TLS ಹ್ಯಾಂಡ್‌ಶೇಕ್ ಅನ್ನು ಬಹು TLS ದಾಖಲೆಗಳಾಗಿ ವಿಭಜಿಸಿ.
+<Callout type="error" title="sing-box 1.15.0 ನಲ್ಲಿ ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+`tls_record_fragment` ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ ಮತ್ತು sing-box 1.17.0 ನಲ್ಲಿ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ, [ವಲಸೆ](/migration/#migrate-tls-fragmentation-options) ನೋಡಿ.
+
+</Callout>
 
 #### tls_spoof
 

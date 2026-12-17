@@ -23,7 +23,7 @@ const toolchainDirectory = path.join(
   "windows-share-toolchain",
 );
 const cargoTargetDirectory = path.join(toolchainDirectory, "cargo-target");
-const xwinVersion = "0.9.0";
+const xwinVersion = "0.10.0";
 const windowsSdkVersion = "10.0.26100";
 const windowsCrtVersion = "14.44.17.14";
 

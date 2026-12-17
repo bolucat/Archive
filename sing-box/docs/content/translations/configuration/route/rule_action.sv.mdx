@@ -2,6 +2,13 @@
 title: Regelåtgärd
 ---
 
+<Callout type="info" title="Ändringar i sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Ändringar i sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ Inte tillgängligt när `method` är inställt på `drop`.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Föråldrat
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ Om inget protokoll har avlyssnats identifieras följande portar som protokoll so
 
 Fragmentera TLS-handskakningar för att kringgå brandväggar.
 
-Den här funktionen är avsedd att kringgå enkla brandväggar baserade på **paketmatchning i klartext**
-och bör inte användas för att kringgå faktisk censur.
-
-På grund av låg prestanda bör du prova `tls_record_fragment` först och bara tillämpa detta på servernamn som du vet är blockerade.
-
-På Linux, Apple-plattformar och Windows (administratörsbehörighet krävs)
-kan väntetiden identifieras automatiskt. Annars sker en återgång till
-att vänta under en fast tid som anges av `tls_fragment_fallback_delay`.
-
-Om den faktiska väntetiden dessutom understiger 20 ms sker också en återgång till den fasta väntetiden,
-eftersom målet då antas vara lokalt eller bakom en transparent proxy.
+Se [`fragment`](/configuration/shared/tls/#fragment) i utgående TLS för mer information.
 
 #### tls_fragment_fallback_delay
 
-Reservvärde som används när TLS-segmentering inte kan avgöra väntetiden automatiskt.
-
-`500ms` används som standard.
+Se [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) i utgående TLS för mer information.
 
 #### tls_record_fragment
 
-Fragmentera TLS-handskakningen i flera TLS-poster för att kringgå brandväggar.
+<Callout type="error" title="Föråldrat i sing-box 1.15.0">
+
+`tls_record_fragment` är föråldrat och tas bort i sing-box 1.17.0, se [Migrering](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

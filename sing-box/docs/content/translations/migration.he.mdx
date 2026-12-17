@@ -47,6 +47,80 @@ title: הגירה
 </Tab>
 </Tabs>
 
+### הגירה של אפשרויות פיצול TLS [#migrate-tls-fragmentation-options]
+
+החל מ-sing-box 1.15.0, שיטות פיצול TLS מוגדרות באמצעות [`fragment`](/configuration/shared/tls/#fragment)
+ו-[`tls_fragment`](/configuration/route/rule_action/#tls_fragment).
+
+<Tabs items={["הוצא משימוש", "לאחר ההגירה"]}>
+<Tab value="הוצא משימוש">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="לאחר ההגירה">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### הגירה של נתוני הלקוח העצמאי ל-macOS [#migrate-the-macos-standalone-client-data]

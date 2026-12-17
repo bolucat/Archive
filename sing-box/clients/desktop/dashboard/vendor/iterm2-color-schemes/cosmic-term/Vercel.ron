@@ -1,0 +1,41 @@
+(
+    name: "Vercel",
+    foreground: "#ededed",
+    background: "#000000",
+    cursor: "#ededed",
+    bright_foreground: "#ededed",
+    dim_foreground: "#8f8f8f",
+
+    normal: (
+        black: "#1a1a1a",
+        red: "#e5484d",
+        green: "#63c174",
+        yellow: "#f1a10d",
+        blue: "#52a9ff",
+        magenta: "#bf7af0",
+        cyan: "#0ac5b3",
+        white: "#a0a0a0"
+    ),
+
+    bright: (
+        black: "#8f8f8f",
+        red: "#fe7573",
+        green: "#83e293",
+        yellow: "#ffc983",
+        blue: "#97c9fe",
+        magenta: "#d7a4ff",
+        cyan: "#4be6d3",
+        white: "#ffffff"
+    ),
+
+    dim: (
+        black: "#1a1a1a",
+        red: "#e5484d",
+        green: "#63c174",
+        yellow: "#f1a10d",
+        blue: "#52a9ff",
+        magenta: "#bf7af0",
+        cyan: "#0ac5b3",
+        white: "#a0a0a0"
+    ),
+)

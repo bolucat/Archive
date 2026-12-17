@@ -57,12 +57,10 @@
                     <TextBlock x:Name="LogText" FontFamily="Consolas" FontSize="13" LineHeight="20"
                                TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
                 </ScrollViewer>
-                <StackPanel x:Name="EmptyPanel" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center"
-                            IsHitTestVisible="False">
-                    <ProgressRing x:Name="EmptySpinner" IsActive="False" Width="24" Height="24" Visibility="Collapsed"/>
-                    <TextBlock x:Name="EmptyText" Text="Empty logs" Style="{StaticResource DetailStyle}"
-                               HorizontalAlignment="Center" TextAlignment="Center"/>
-                </StackPanel>
+                <ProgressRing x:Name="EmptySpinner" IsActive="False" Width="24" Height="24" Visibility="Collapsed"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                <TextBlock x:Name="EmptyText" Style="{StaticResource DetailStyle}" Visibility="Collapsed"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" IsHitTestVisible="False"/>
             </Grid>
         </Border>
     </Grid>

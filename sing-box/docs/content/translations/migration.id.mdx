@@ -47,6 +47,80 @@ mengonfigurasi `gvisor` atau `mixed` tanpanya akan memicu peringatan usang dan b
 </Tab>
 </Tabs>
 
+### Migrasi opsi fragmentasi TLS [#migrate-tls-fragmentation-options]
+
+Sejak sing-box 1.15.0, metode fragmentasi TLS ditentukan oleh [`fragment`](/configuration/shared/tls/#fragment)
+dan [`tls_fragment`](/configuration/route/rule_action/#tls_fragment).
+
+<Tabs items={["Usang", "Setelah migrasi"]}>
+<Tab value="Usang">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="Setelah migrasi">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### Migrasi data klien mandiri macOS [#migrate-the-macos-standalone-client-data]

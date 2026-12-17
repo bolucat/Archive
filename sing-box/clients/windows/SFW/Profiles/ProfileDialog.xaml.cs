@@ -74,7 +74,7 @@ public sealed partial class ProfileDialog : ContentDialog
         if (editing || isImport)
         {
             Kind.Visibility = Visibility.Collapsed;
-            TypeValue.Text = profile.IsRemote ? "Remote" : "Local";
+            TypeValue.Text = profile.TypeLabel;
             TypeValue.Visibility = Visibility.Visible;
         }
         FileMode.SelectedIndex = filePath is not null ? 1 : 0;

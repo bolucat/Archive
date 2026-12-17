@@ -5,7 +5,7 @@ using SFW.Tools;
 
 namespace SFW.Dashboard;
 
-internal sealed class ServiceSetupView : UserControl
+internal sealed partial class ServiceSetupView : UserControl
 {
     private readonly RuntimeController _runtime;
     private readonly SettingsCard _action;

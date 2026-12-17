@@ -47,6 +47,80 @@ title: ਮਾਈਗ੍ਰੇਸ਼ਨ
 </Tab>
 </Tabs>
 
+### TLS ਫ਼੍ਰੈਗਮੈਂਟੇਸ਼ਨ ਵਿਕਲਪ ਮਾਈਗ੍ਰੇਟ ਕਰੋ [#migrate-tls-fragmentation-options]
+
+sing-box 1.15.0 ਤੋਂ, TLS ਫ਼੍ਰੈਗਮੈਂਟੇਸ਼ਨ ਦਾ ਤਰੀਕਾ [`fragment`](/configuration/shared/tls/#fragment)
+ਅਤੇ [`tls_fragment`](/configuration/route/rule_action/#tls_fragment) ਨਾਲ ਨਿਰਧਾਰਤ ਕੀਤਾ ਜਾਂਦਾ ਹੈ।
+
+<Tabs items={["ਪੁਰਾਣਾ", "ਮਾਈਗ੍ਰੇਟ ਕੀਤਾ ਗਿਆ"]}>
+<Tab value="ਪੁਰਾਣਾ">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="ਮਾਈਗ੍ਰੇਟ ਕੀਤਾ ਗਿਆ">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### macOS ਸਟੈਂਡਅਲੋਨ ਕਲਾਇੰਟ ਡੇਟਾ ਮਾਈਗ੍ਰੇਟ ਕਰੋ [#migrate-the-macos-standalone-client-data]

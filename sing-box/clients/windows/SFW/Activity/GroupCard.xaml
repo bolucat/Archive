@@ -74,7 +74,7 @@
                 </ItemsRepeater.Layout>
                 <ItemsRepeater.ItemTemplate>
                     <DataTemplate x:DataType="local:OutboundRow">
-                        <Grid ContextRequested="ItemMenu" ToolTipService.ToolTip="{x:Bind Description, Mode=OneWay}">
+                        <Grid ContextRequested="ItemMenu" ToolTipService.ToolTip="{x:Bind Tag, Mode=OneWay}">
                             <Border CornerRadius="12" BorderThickness="1" Visibility="{x:Bind Unselected, Mode=OneWay}"
                                     Background="{ThemeResource SolidBackgroundFillColorTertiaryBrush}"
                                     BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"/>

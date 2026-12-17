@@ -1,6 +1,7 @@
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using SagerNet;
 using SFW.Activity;
 using SFW.Dashboard;
@@ -9,9 +10,31 @@ using SFW.Services;
 using SFW.Settings;
 using SFW.Terminal;
 using SFW.Tools;
+using SFW.Tray;
 using SFW.Updates;
+using System.ComponentModel;
 
 namespace SFW;
+
+public sealed record PageBreadcrumb(string Title, string StatusText = "", Brush? StatusBrush = null) : INotifyPropertyChanged
+{
+    private const double OverflowButtonAndChevronWidth = 72;
+
+    public double MaxWidth { get; private set; } = double.PositiveInfinity;
+    public bool HasStatus => StatusText.Length > 0;
+    public bool ShowStatusText => HasStatus && MaxWidth >= 180;
+    public TextLineBounds TitleBounds => HasStatus ? TextLineBounds.Tight : TextLineBounds.Full;
+    public override string ToString() => Title;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    internal void Resize(double availableWidth)
+    {
+        MaxWidth = Math.Max(0, availableWidth - OverflowButtonAndChevronWidth);
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(MaxWidth)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ShowStatusText)));
+    }
+}
 
 public sealed partial class MainWindow : Window
 {
@@ -30,6 +53,7 @@ public sealed partial class MainWindow : Window
     private readonly HashSet<TerminalWindow> _terminals = [];
     private readonly Queue<string> _imports = [];
     private readonly List<Action> _pendingUntilLoaded = [];
+    private PageBreadcrumb? _statusBreadcrumb;
     private bool _importing;
     private bool _isLoaded;
     private bool _quitting;
@@ -54,7 +78,7 @@ public sealed partial class MainWindow : Window
         _connections = new ConnectionsPage(_runtime, _preferences);
         _connections.NavigationChanged += () => { if (Navigation.SelectedItem as NavigationViewItem == Connections) UpdateHeader(); };
         _logs = new LogsPage(this, _runtime);
-        var updates = new UpdateSection(_preferences, Root, Quit, RunWhenLoaded, PresentAsync);
+        var updates = new UpdateSection(_preferences, _runtime, Root, Quit, RunWhenLoaded, PresentAsync);
         _settings = new SettingsPage(_preferences, _runtime, updates);
         _settings.NavigationChanged += () => { if (Navigation.SelectedItem as NavigationViewItem == SettingsItem) UpdateHeader(); };
         _settings.ThemeChanged += ApplyTheme;
@@ -67,8 +91,7 @@ public sealed partial class MainWindow : Window
             UpdateContent();
         };
         _settings.Error += ShowError;
-        _tray = new TrayIcon(this, _runtime, _profiles, () => Open(null), ToggleLocal, Quit);
-        _tray.Error += ShowError;
+        _tray = new TrayIcon(this, _runtime, _profiles, _preferences, () => Open(null), () => ToggleLocal(ShowTrayError), SelectServer, Quit, () => Root.RequestedTheme);
         _tray.SetEnabled(_preferences.Read("tray_enabled", "true") == "true");
         _settings.TrayVisibilityChanged += _tray.SetEnabled;
         _profiles.Changed += UpdateServiceAction;
@@ -274,20 +297,13 @@ public sealed partial class MainWindow : Window
     {
         var generation = ++_deprecationGeneration;
         if (client == null || _preferences.Read("disable-deprecated-warnings") == "true") return;
-        try
-        {
-            var notes = await Task.Run(client.GetDeprecatedNotes);
-            if (_quitting || generation != _deprecationGeneration || client != _runtime.Client ||
-                _preferences.Read("disable-deprecated-warnings") == "true" || notes.Length == 0 || !AppWindow.IsVisible)
-                return;
-            RunWhenLoaded(() => _ = ShowDeprecationChainAsync(generation, client, notes));
-        }
-        catch (Exception error)
-        {
-            if (!_quitting && generation == _deprecationGeneration && client == _runtime.Client &&
-                !error.Message.Contains("Unimplemented", StringComparison.OrdinalIgnoreCase))
-                ShowError(error.Message);
-        }
+        DeprecatedNote[] notes;
+        try { notes = await Task.Run(client.GetDeprecatedNotes); }
+        catch (Exception) { return; }
+        if (_quitting || generation != _deprecationGeneration || client != _runtime.Client ||
+            _preferences.Read("disable-deprecated-warnings") == "true" || notes.Length == 0 || !AppWindow.IsVisible)
+            return;
+        RunWhenLoaded(() => _ = ShowDeprecationChainAsync(generation, client, notes));
     }
 
     private async Task ShowDeprecationChainAsync(int generation, CommandClient client, DeprecatedNote[] notes)
@@ -312,9 +328,14 @@ public sealed partial class MainWindow : Window
 
     private void ShowError(string error)
     {
-        if (_quitting) return;
-        if (!AppWindow.IsVisible) Open(null);
         RunWhenLoaded(() => _ = ErrorDialog.ShowAsync(Root.XamlRoot, "Error", error));
+    }
+
+    private void ShowTrayError(string error)
+    {
+        if (_quitting) return;
+        Open(null);
+        ShowError(error);
     }
 
     private void Navigate(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
@@ -346,7 +367,7 @@ public sealed partial class MainWindow : Window
     {
         if (Navigation.SelectedItem is not NavigationViewItem item) return;
         var title = (string)item.Content;
-        string[]? crumbs = null;
+        PageBreadcrumb[]? crumbs = null;
         FrameworkElement? actions = null;
 
         if (item == Home) actions = _dashboard.Actions;
@@ -354,31 +375,37 @@ public sealed partial class MainWindow : Window
         else if (item == Groups) actions = _groups.Actions;
         else if (item == Connections)
         {
-            if (_connections.CanGoBack) crumbs = [title, .. _connections.Breadcrumbs];
+            if (_connections.CanGoBack) crumbs = [new(title), .. _connections.Breadcrumbs.Select(label => new PageBreadcrumb(label))];
             actions = _connections.Actions;
         }
         else if (item == ToolsItem)
         {
-            if (_tools.CanGoBack) crumbs = [title, .. _tools.Breadcrumbs];
+            if (_tools.CanGoBack) crumbs = [new(title), .. _tools.Breadcrumbs];
             actions = _tools.Actions;
         }
         else if (item == SettingsItem)
         {
-            if (_settings.CanGoBack) crumbs = [title, .. _settings.Breadcrumbs];
+            if (_settings.CanGoBack) crumbs = [new(title), .. _settings.Breadcrumbs.Select(label => new PageBreadcrumb(label))];
             actions = _settings.Actions;
         }
 
         var canGoBack = crumbs != null;
         AppTitle.IsBackButtonVisible = canGoBack;
         AppTitle.IsBackButtonEnabled = canGoBack;
-        PageTitleText.Text = crumbs?[^1] ?? title;
+        PageTitleText.Text = crumbs?[^1].Title ?? title;
         PageTitleText.Visibility = canGoBack ? Visibility.Collapsed : Visibility.Visible;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PageHost, PageTitleText.Text);
         Breadcrumbs.Visibility = canGoBack ? Visibility.Visible : Visibility.Collapsed;
+        _statusBreadcrumb = crumbs != null && crumbs[^1].HasStatus ? crumbs[^1] : null;
+        _statusBreadcrumb?.Resize(Breadcrumbs.ActualWidth);
         Breadcrumbs.ItemsSource = crumbs;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Breadcrumbs, PageTitleText.Text);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(Breadcrumbs, crumbs?[^1].StatusText ?? "");
         if (!ReferenceEquals(Actions.Content, actions)) Actions.Content = actions;
     }
+
+    private void OnBreadcrumbSizeChanged(object sender, SizeChangedEventArgs args) =>
+        _statusBreadcrumb?.Resize(args.NewSize.Width);
 
     private void OnTitleBarBackRequested(TitleBar sender, object args) => GoBack();
 
@@ -426,14 +453,19 @@ public sealed partial class MainWindow : Window
         UpdateServiceAction();
     }
 
-    private void ServiceActionClick(object sender, RoutedEventArgs args) => Toggle();
+    private void ServiceActionClick(object sender, RoutedEventArgs args)
+    {
+        if (_runtime.Remote != null) _runtime.Select(null);
+        else ToggleLocal();
+    }
 
     private void UpdateServiceAction()
     {
         var remote = _runtime.Remote != null;
         var busy = !remote && _runtime.Busy;
         var action = remote ? "Disconnect" : _runtime.Running ? "Stop" : "Start";
-        ServiceAction.IsEnabled = remote || (!busy && _runtime.Phase != ServicePhase.OwnedByOtherUser && (_runtime.Running || _profiles.Selected != null));
+        ServiceAction.Visibility = _runtime.NeedsServiceSetup ? Visibility.Collapsed : Visibility.Visible;
+        ServiceAction.IsEnabled = remote || (!busy && (_runtime.Running || _profiles.Selected != null));
         ServiceSpinner.IsActive = busy;
         ServiceSpinner.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         ServiceGlyph.Visibility = busy ? Visibility.Collapsed : Visibility.Visible;
@@ -455,6 +487,13 @@ public sealed partial class MainWindow : Window
         else Uptime.Visibility = Visibility.Collapsed;
     }
 
+    private void SelectServer(RemoteServer? server)
+    {
+        if (_runtime.Remote?.Id == server?.Id) return;
+        Navigation.SelectedItem = Home;
+        _runtime.Select(server);
+    }
+
     private void UpdateServers()
     {
         ServerLabel.Text = _runtime.Remote?.DisplayName ?? "This PC";
@@ -463,12 +502,7 @@ public sealed partial class MainWindow : Window
         void Add(RemoteServer? server)
         {
             var item = new RadioMenuFlyoutItem { Text = server?.DisplayName ?? "This PC", IsChecked = _runtime.Remote?.Id == server?.Id };
-            item.Click += (_, _) =>
-            {
-                if (_runtime.Remote?.Id == server?.Id) return;
-                Navigation.SelectedItem = Home;
-                _runtime.Select(server);
-            };
+            item.Click += (_, _) => SelectServer(server);
             menu.Items.Add(item);
         }
         Add(null);
@@ -485,17 +519,12 @@ public sealed partial class MainWindow : Window
         ServerPicker.Visibility = _runtime.Remote != null || _preferences.Servers.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void Toggle()
+    private async void ToggleLocal(Action<string>? onError = null)
     {
-        if (_runtime.Remote != null) _runtime.Select(null);
-        else ToggleLocal();
-    }
-
-    private async void ToggleLocal()
-    {
+        if (_quitting || _runtime.Remote != null) return;
         var local = _runtime.Local;
         if (!local.Running && _profiles.Selected == null) return;
-        await local.ApplyAsync(!local.Running);
+        await local.ApplyAsync(!local.Running, onError);
     }
 
     private void RefreshTerminals()

@@ -47,6 +47,80 @@ nastavitev `gvisor` ali `mixed` brez nje sproži opozorilo o opustitvi in preklo
 </Tab>
 </Tabs>
 
+### Selitev možnosti razdrobitve TLS [#migrate-tls-fragmentation-options]
+
+Od različice sing-box 1.15.0 se način razdrobitve TLS določa s poljema [`fragment`](/configuration/shared/tls/#fragment)
+in [`tls_fragment`](/configuration/route/rule_action/#tls_fragment).
+
+<Tabs items={["Opuščeno", "Preseljeno"]}>
+<Tab value="Opuščeno">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="Preseljeno">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### Selitev podatkov samostojnega odjemalca za macOS [#migrate-the-macos-standalone-client-data]

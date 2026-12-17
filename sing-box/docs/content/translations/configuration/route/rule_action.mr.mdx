@@ -2,6 +2,13 @@
 title: नियम ॲक्शन
 ---
 
+<Callout type="info" title="sing-box 1.15.0 मधील बदल">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="sing-box 1.13.0 मधील बदल">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ ICMP इको विनंत्यांसाठी :
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // कालबाह्य
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ UDP कनेक्शनसाठी टाइमआउट.
 
 फायरवॉल बायपास करण्यासाठी TLS हँडशेकचे तुकडे (फ्रॅगमेंट) करा.
 
-हे वैशिष्ट्य **प्लेनटेक्स्ट पॅकेट मॅचिंग** वर आधारित साध्या फायरवॉलला चकवण्यासाठी आहे,
-आणि प्रत्यक्ष सेन्सॉरशिप टाळण्यासाठी वापरले जाऊ नये.
-
-कमी कामगिरीमुळे, आधी `tls_record_fragment` वापरून पहा आणि फक्त ब्लॉक असल्याचे माहीत असलेल्या सर्व्हर नावांवरच लागू करा.
-
-Linux, Apple प्लॅटफॉर्म आणि (ॲडमिनिस्ट्रेटर विशेषाधिकार आवश्यक) Windows वर,
-प्रतीक्षा वेळ आपोआप शोधला जाऊ शकतो. अन्यथा, तो `tls_fragment_fallback_delay` द्वारे
-नमूद केलेल्या निश्चित वेळेच्या प्रतीक्षेवर फॉलबॅक करेल.
-
-याव्यतिरिक्त, प्रत्यक्ष प्रतीक्षा वेळ 20ms पेक्षा कमी असल्यास देखील तो निश्चित वेळेच्या प्रतीक्षेवर फॉलबॅक करेल,
-कारण लक्ष्य लोकल किंवा ट्रान्सपरंट प्रॉक्सीच्या मागे असल्याचे मानले जाते.
+तपशीलांसाठी आउटबाउंड TLS [`fragment`](/configuration/shared/tls/#fragment) पहा.
 
 #### tls_fragment_fallback_delay
 
-TLS सेगमेंटेशन आपोआप प्रतीक्षा वेळ ठरवू शकत नसताना वापरले जाणारे फॉलबॅक मूल्य.
-
-डिफॉल्टनुसार `500ms` वापरले जाते.
+तपशीलांसाठी आउटबाउंड TLS [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) पहा.
 
 #### tls_record_fragment
 
-फायरवॉल बायपास करण्यासाठी TLS हँडशेकचे अनेक TLS रेकॉर्डमध्ये तुकडे करा.
+<Callout type="error" title="sing-box 1.15.0 मध्ये कालबाह्य">
+
+`tls_record_fragment` कालबाह्य आहे आणि sing-box 1.17.0 मध्ये काढून टाकले जाईल, [स्थलांतर](/migration/#migrate-tls-fragmentation-options) पहा.
+
+</Callout>
 
 #### tls_spoof
 

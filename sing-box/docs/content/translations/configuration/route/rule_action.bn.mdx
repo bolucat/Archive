@@ -2,6 +2,13 @@
 title: রুল অ্যাকশন
 ---
 
+<Callout type="info" title="sing-box 1.15.0-এ পরিবর্তন">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="sing-box 1.13.0-এ পরিবর্তন">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ ICMP echo রিকোয়েস্টের জন্য:
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // অপ্রচলিত
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ UDP সংযোগের টাইমআউট।
 
 ফায়ারওয়াল বাইপাস করতে TLS হ্যান্ডশেক খণ্ডিত করে।
 
-এই ফিচারটি **প্লেইনটেক্সট প্যাকেট ম্যাচিং**-এর ওপর ভিত্তি করে তৈরি সাধারণ ফায়ারওয়াল এড়ানোর জন্য,
-এবং প্রকৃত সেন্সরশিপ এড়ানোর জন্য এটি ব্যবহার করা উচিত নয়।
-
-দুর্বল পারফরম্যান্সের কারণে প্রথমে `tls_record_fragment` চেষ্টা করুন এবং শুধুমাত্র ব্লক করা হিসেবে পরিচিত সার্ভার নামগুলিতে প্রয়োগ করুন।
-
-Linux, Apple প্ল্যাটফর্ম ও (অ্যাডমিনিস্ট্রেটর প্রিভিলেজ আবশ্যক) Windows-এ
-অপেক্ষার সময় স্বয়ংক্রিয়ভাবে শনাক্ত করা যায়। অন্যথায় এটি `tls_fragment_fallback_delay`
-দ্বারা নির্দিষ্ট স্থির সময় অপেক্ষা করার পদ্ধতিতে ফিরে যাবে।
-
-এছাড়াও প্রকৃত অপেক্ষার সময় 20ms-এর কম হলে, এটিও স্থির সময় অপেক্ষা করার পদ্ধতিতে ফিরে যাবে,
-কারণ টার্গেটটি লোকাল বা কোনো ট্রান্সপারেন্ট প্রক্সির পেছনে রয়েছে বলে গণ্য করা হয়।
+বিস্তারিত জানতে আউটবাউন্ড TLS-এর [`fragment`](/configuration/shared/tls/#fragment) দেখুন।
 
 #### tls_fragment_fallback_delay
 
-TLS সেগমেন্টেশন স্বয়ংক্রিয়ভাবে অপেক্ষার সময় নির্ধারণ করতে না পারলে ব্যবহৃত ফলব্যাক মান।
-
-ডিফল্টভাবে `500ms` ব্যবহার করা হয়।
+বিস্তারিত জানতে আউটবাউন্ড TLS-এর [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) দেখুন।
 
 #### tls_record_fragment
 
-ফায়ারওয়াল বাইপাস করতে TLS হ্যান্ডশেককে একাধিক TLS রেকর্ডে খণ্ডিত করে।
+<Callout type="error" title="sing-box 1.15.0-এ অপ্রচলিত">
+
+`tls_record_fragment` অপ্রচলিত এবং sing-box 1.17.0-এ সরানো হবে, [মাইগ্রেশন](/migration/#migrate-tls-fragmentation-options) দেখুন।
+
+</Callout>
 
 #### tls_spoof
 

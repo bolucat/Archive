@@ -47,6 +47,80 @@ title: منتقلی
 </Tab>
 </Tabs>
 
+### TLS فریگمنٹیشن اختیارات منتقل کریں [#migrate-tls-fragmentation-options]
+
+sing-box 1.15.0 سے، TLS فریگمنٹیشن کے طریقے [`fragment`](/configuration/shared/tls/#fragment)
+اور [`tls_fragment`](/configuration/route/rule_action/#tls_fragment) کے ذریعے متعین کیے جاتے ہیں۔
+
+<Tabs items={["فرسودہ", "منتقل شدہ"]}>
+<Tab value="فرسودہ">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="منتقل شدہ">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### macOS اسٹینڈ الون کلائنٹ ڈیٹا منتقل کریں [#migrate-the-macos-standalone-client-data]

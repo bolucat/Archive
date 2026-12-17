@@ -2,6 +2,13 @@
 title: Akcja reguły
 ---
 
+<Callout type="info" title="Zmiany w sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Zmiany w sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ Niedostępne, gdy `method` jest ustawione na `drop`.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Przestarzałe
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ Jeśli protokół nie zostanie wykryty, następujące porty zostaną domyślnie 
 
 Fragmentuje uzgadnianie TLS w celu ominięcia zapór sieciowych.
 
-Ta funkcja służy do omijania prostych zapór opartych na **dopasowywaniu pakietów w postaci jawnej**
-i nie powinna być używana do omijania rzeczywistej cenzury.
-
-Ze względu na niską wydajność wypróbuj najpierw `tls_record_fragment` i stosuj tę opcję wyłącznie dla nazw serwerów, o których wiadomo, że są blokowane.
-
-W systemach Linux, na platformach Apple oraz w systemie Windows (wymagane uprawnienia administratora)
-czas oczekiwania można wykryć automatycznie. W przeciwnym razie nastąpi powrót do
-oczekiwania przez stały czas określony przez `tls_fragment_fallback_delay`.
-
-Ponadto jeśli rzeczywisty czas oczekiwania wynosi mniej niż 20 ms, również nastąpi powrót do oczekiwania przez stały czas,
-ponieważ cel jest uznawany za lokalny lub znajdujący się za przezroczystym proxy.
+Szczegóły zobacz w wychodzącym TLS [`fragment`](/configuration/shared/tls/#fragment).
 
 #### tls_fragment_fallback_delay
 
-Wartość awaryjna używana, gdy segmentacja TLS nie może automatycznie określić czasu oczekiwania.
-
-Domyślnie używane jest `500ms`.
+Szczegóły zobacz w wychodzącym TLS [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay).
 
 #### tls_record_fragment
 
-Fragmentuje uzgadnianie TLS na wiele rekordów TLS w celu ominięcia zapór sieciowych.
+<Callout type="error" title="Przestarzałe w sing-box 1.15.0">
+
+`tls_record_fragment` jest przestarzałe i zostanie usunięte w sing-box 1.17.0, zobacz [Migracja](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

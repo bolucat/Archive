@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // ଅପ୍ରଚଳିତ
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ TLS ସକ୍ଷମ କରନ୍ତୁ।
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -670,31 +674,29 @@ ECH HTTPS ରେକର୍ଡ କ୍ୱେରୀ ପାଇଁ ବ୍ୟବହୃ�
 
 ଫାୟାରୱାଲ୍ ବାଇପାସ୍ କରିବାକୁ TLS ହ୍ୟାଣ୍ଡସେକ୍ ଖଣ୍ଡିତ କରନ୍ତୁ।
 
-ଏହି ବୈଶିଷ୍ଟ୍ୟ **ସାଧା ପାଠ୍ୟ ପ୍ୟାକେଟ୍ ମେଳ** ଉପରେ ଆଧାରିତ ସରଳ ଫାୟାରୱାଲ୍ ଏଡ଼ାଇବା ପାଇଁ ଉଦ୍ଦିଷ୍ଟ,
-ଏବଂ ପ୍ରକୃତ ସେନସରସିପ୍ ଏଡ଼ାଇବା ପାଇଁ ବ୍ୟବହାର କରାଯିବା ଉଚିତ ନୁହେଁ।
-
-ଖରାପ କାର୍ଯ୍ୟଦକ୍ଷତା ହେତୁ, ପ୍ରଥମେ `record_fragment` ଚେଷ୍ଟା କରନ୍ତୁ, ଏବଂ କେବଳ ଅବରୋଧିତ ବୋଲି ଜଣାଶୁଣା ସର୍ଭର ନାମଗୁଡ଼ିକରେ ପ୍ରୟୋଗ କରନ୍ତୁ।
-
-Linux, Apple ପ୍ଲାଟଫର୍ମ, (ପ୍ରଶାସକ ବିଶେଷାଧିକାର ଆବଶ୍ୟକ) Windows ରେ,
-ଅପେକ୍ଷା ସମୟ ସ୍ୱୟଂଚାଳିତ ଭାବରେ ଚିହ୍ନଟ ହୋଇପାରିବ। ଅନ୍ୟଥା, ଏହା
-`fragment_fallback_delay` ଦ୍ୱାରା ନିର୍ଦ୍ଦିଷ୍ଟ ଏକ ସ୍ଥିର ସମୟ ଅପେକ୍ଷା କରିବାକୁ ଫଲବ୍ୟାକ୍ ହେବ।
-
-ଅଧିକନ୍ତୁ, ଯଦି ପ୍ରକୃତ ଅପେକ୍ଷା ସମୟ 20ms ରୁ କମ୍ ହୁଏ, ଏହା ମଧ୍ୟ ଏକ ସ୍ଥିର ସମୟ ଅପେକ୍ଷା କରିବାକୁ ଫଲବ୍ୟାକ୍ ହେବ,
-କାରଣ ଲକ୍ଷ୍ୟଟି ସ୍ଥାନୀୟ କିମ୍ବା ଏକ ସ୍ୱଚ୍ଛ ପ୍ରକ୍ସି ପଛରେ ଅଛି ବୋଲି ବିବେଚନା କରାଯାଏ।
+| ମୂଲ୍ୟ        | ବର୍ଣ୍ଣନା                                                            |
+|------------|-------------------------------------------------------------------|
+| `segment`  | TLS ହ୍ୟାଣ୍ଡସେକ୍‌କୁ ଏକାଧିକ TCP ସେଗମେଣ୍ଟରେ ଖଣ୍ଡିତ କରନ୍ତୁ।                      |
+| `disorder` | TLS ହ୍ୟାଣ୍ଡସେକ୍‌କୁ ଏକାଧିକ TCP ସେଗମେଣ୍ଟରେ ଖଣ୍ଡିତ କରି ସେଗୁଡ଼ିକୁ କ୍ରମ ବାହାରେ ପଠାନ୍ତୁ। |
+| `record`   | TLS ହ୍ୟାଣ୍ଡସେକ୍‌କୁ ଏକାଧିକ TLS ରେକର୍ଡରେ ଖଣ୍ଡିତ କରନ୍ତୁ।                        |
 
 #### fragment_fallback_delay
 
 **କେବଳ କ୍ଲାଏଣ୍ଟ**
 
-TLS ସେଗମେଣ୍ଟେସନ୍ ସ୍ୱୟଂଚାଳିତ ଭାବରେ ଅପେକ୍ଷା ସମୟ ନିର୍ଣ୍ଣୟ କରିନପାରିଲେ ବ୍ୟବହୃତ ଫଲବ୍ୟାକ୍ ମୂଲ୍ୟ।
+କେବଳ `fragment` କୁ `segment` ରେ ସେଟ୍ କଲେ ପ୍ରଭାବୀ ହୁଏ।
+
+TCP ସେଗମେଣ୍ଟଗୁଡ଼ିକ ମଧ୍ୟରେ ଫଲବ୍ୟାକ୍ ବିଳମ୍ବ।
 
 ଡିଫଲ୍ଟ ଭାବରେ `500ms` ବ୍ୟବହୃତ ହୁଏ।
 
 #### record_fragment
 
-**କେବଳ କ୍ଲାଏଣ୍ଟ**
+<Callout type="error" title="sing-box 1.15.0 ରେ ଅପ୍ରଚଳିତ">
 
-ଫାୟାରୱାଲ୍ ବାଇପାସ୍ କରିବାକୁ TLS ହ୍ୟାଣ୍ଡସେକ୍‌କୁ ଏକାଧିକ TLS ରେକର୍ଡରେ ଖଣ୍ଡିତ କରନ୍ତୁ।
+`record_fragment` ଅପ୍ରଚଳିତ ଏବଂ sing-box 1.17.0 ରେ ହଟାଯିବ, [ମାଇଗ୍ରେସନ୍](/migration/#migrate-tls-fragmentation-options) ଦେଖନ୍ତୁ।
+
+</Callout>
 
 #### spoof
 

@@ -1,6 +1,5 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 using SagerNet;
 using SFW.Services;
 
@@ -59,16 +58,11 @@ public sealed partial class SettingsPage
     private async Task RefreshStorageAsync()
     {
         SecuritySection.Visibility = Visibility.Collapsed;
-        WorkingSize.ClearValue(TextBlock.ForegroundProperty);
         WorkingSize.Text = "";
+        ClearWorkingCard.IsEnabled = false;
+        if (!_runtime.LocalServiceAvailable) return;
         WorkingSizeSpinner.IsActive = true;
         WorkingSizeSpinner.Visibility = Visibility.Visible;
-        ClearWorkingCard.IsEnabled = false;
-        if (!WindowsService.IsRunning)
-        {
-            SetWorkingUnavailable();
-            return;
-        }
         try
         {
             var (working, security) = await Task.Run(() =>
@@ -76,8 +70,6 @@ public sealed partial class SettingsPage
                 using var client = Libbox.NewStandaloneCommandClient()!;
                 return (client.GetWorkingDirectory(), client.GetSecuritySettings());
             });
-            WorkingSizeSpinner.IsActive = false;
-            WorkingSizeSpinner.Visibility = Visibility.Collapsed;
             WorkingSize.Text = Libbox.FormatMemoryBytes(working.Size);
             ClearWorkingCard.IsEnabled = true;
             SecuritySection.Visibility = security.Available ? Visibility.Visible : Visibility.Collapsed;
@@ -87,17 +79,13 @@ public sealed partial class SettingsPage
         }
         catch (Exception error)
         {
-            SetWorkingUnavailable();
             await ErrorDialog.ShowAsync(XamlRoot, "Failed to load core settings", error);
         }
-    }
-
-    private void SetWorkingUnavailable()
-    {
-        WorkingSizeSpinner.IsActive = false;
-        WorkingSizeSpinner.Visibility = Visibility.Collapsed;
-        WorkingSize.Text = "Unavailable";
-        WorkingSize.Foreground = (Brush)Application.Current.Resources["SystemFillColorCriticalBrush"];
+        finally
+        {
+            WorkingSizeSpinner.IsActive = false;
+            WorkingSizeSpinner.Visibility = Visibility.Collapsed;
+        }
     }
 
     private async void ChangeSecurity(object sender, RoutedEventArgs e)

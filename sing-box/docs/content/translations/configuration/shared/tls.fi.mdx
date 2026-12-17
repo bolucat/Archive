@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Vanhentunut
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ Kentät, joita ei tueta:
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -675,31 +679,29 @@ Jos kenttä on tyhjä, kyselyissä käytetään `server_name`-arvoa.
 
 Pilko TLS-kättelyt palomuurien ohittamiseksi.
 
-Tämä ominaisuus on tarkoitettu yksinkertaisten **selväkielisten pakettien täsmäykseen** perustuvien palomuurien kiertämiseen,
-eikä sitä pidä käyttää todellisen sensuurin kiertämiseen.
-
-Heikon suorituskyvyn vuoksi kokeile ensin `record_fragment`-asetusta ja käytä tätä vain palvelinnimiin, joiden tiedetään olevan estettyjä.
-
-Linuxissa, Applen alustoilla ja Windowsissa (vaatii järjestelmänvalvojan oikeudet)
-odotusaika voidaan tunnistaa automaattisesti. Muuten käytetään
-`fragment_fallback_delay`-asetuksella määritettyä kiinteää odotusaikaa.
-
-Lisäksi jos todellinen odotusaika on alle 20 ms, käytetään myös kiinteää odotusaikaa,
-koska kohteen katsotaan olevan paikallinen tai läpinäkyvän välityspalvelimen takana.
+| Arvo       | Kuvaus                                                                             |
+|------------|------------------------------------------------------------------------------------|
+| `segment`  | Pilko TLS-kättely useisiin TCP-segmentteihin.                                      |
+| `disorder` | Pilko TLS-kättely useisiin TCP-segmentteihin, jotka toimitetaan epäjärjestyksessä. |
+| `record`   | Pilko TLS-kättely useisiin TLS-tietueisiin.                                        |
 
 #### fragment_fallback_delay
 
 **Vain asiakas**
 
-Varmuusarvo, jota käytetään, kun TLS-segmentointi ei pysty määrittämään odotusaikaa automaattisesti.
+Vaikuttaa vain, kun `fragment` on `segment`.
+
+Varaviive TCP-segmenttien välillä.
 
 Oletuksena käytetään arvoa `500ms`.
 
 #### record_fragment
 
-**Vain asiakas**
+<Callout type="error" title="Vanhentunut sing-box 1.15.0:ssa">
 
-Pilko TLS-kättely useisiin TLS-tietueisiin palomuurien ohittamiseksi.
+`record_fragment` on vanhentunut ja poistetaan sing-box 1.17.0:ssa, katso [Siirtyminen](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

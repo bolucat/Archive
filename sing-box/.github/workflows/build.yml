@@ -1118,7 +1118,7 @@ jobs:
           key: wayland-menu-${{ matrix.rust_target }}-${{ hashFiles('clients/desktop/native/wayland-menu/Cargo.lock') }}
           restore-keys: wayland-menu-${{ matrix.rust_target }}-
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6.1.1
         with:
           package_json_file: clients/desktop/package.json
       - name: Setup Node.js

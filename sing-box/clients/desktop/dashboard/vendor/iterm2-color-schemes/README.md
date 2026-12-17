@@ -1,3 +1,5 @@
+[![Public beta. Our next-generation, interactive app is currently in beta! Come try it out at terminalthemes.com!](images/beta-banner.svg)](https://terminalthemes.com)
+
 # iTerm Color Schemes
 
 - [Intro](#intro)
@@ -20,13 +22,15 @@
   - [Windows Terminal color schemes](#windows-terminal-color-schemes)
   - [Alacritty color schemes](#alacritty-color-schemes)
   - [Ghostty color schemes](#ghostty-color-schemes)
+  - [Otty color schemes](#otty-color-schemes)
   - [Termux color schemes](#termux-color-schemes)
   - [Generic color schemes](#generic-color-schemes)
   - [Vim color schemes](#vim-color-schemes)
+  - [Machine-readable schemes (JSONL)](#machine-readable-schemes-jsonl)
 
 ## Intro
 
-This is a set of color schemes for iTerm (aka iTerm2). It also includes ports to Terminal, Konsole, PuTTY, Xresources, XRDB, Remmina, Termite, XFCE, Tilda, FreeBSD VT, Terminator, Kitty, Ghostty, MobaXterm, LXTerminal, Microsoft's Windows Terminal, Visual Studio, Alacritty, Vim
+This is a set of color schemes for iTerm (aka iTerm2). It also includes ports to Terminal, Konsole, PuTTY, Xresources, XRDB, Remmina, Termite, XFCE, Tilda, FreeBSD VT, Terminator, Kitty, Ghostty, Otty, MobaXterm, LXTerminal, Microsoft's Windows Terminal, Visual Studio, Alacritty, Vim
 
 Screenshots below and in the [screenshots](screenshots/) directory.
 
@@ -108,6 +112,16 @@ an interactive terminal session inside the container.
 
 Have a great theme? Send it to me via a Pull Request!
 
+#### Theme naming
+
+Name source files exactly as the theme should be displayed. Use the human-readable
+name — no slugification, no replacing spaces with underscores.
+
+- iTerm2: `schemes/Your Theme Name.itermcolors`
+- YAML: `yaml/Your Theme Name.yml` (see [yaml/README.md](/yaml/README.md))
+
+Quote names with spaces in shell commands: `python3 tools/gen.py -s "Your Theme Name"`.
+
 #### Have an iTerm theme?
 
 1. Get your theme's`.itermcolors` file.
@@ -117,8 +131,8 @@ Have a great theme? Send it to me via a Pull Request!
    - Click on **Color Presets**
    - Click on **Export**
    - Save the .itermcolors file
-2. Put your theme file into `/schemes/`
-   - `mv <your-itermcolors-file> schemes/`
+2. Put your theme file into `/schemes/`, named as you want it displayed.
+   - `mv <your-itermcolors-file> schemes/"Your Theme Name.itermcolors"`
 
 #### Have a theme in another format?
 
@@ -126,19 +140,44 @@ Have a great theme? Send it to me via a Pull Request!
    This is an extension of the format supported by the [Gogh](https://github.com/Gogh-Co/Gogh/) project.
    - If it helps, you can use `tools/kitty_to_yaml.py` and `tools/ghostty_to_yaml.py`.
      These tools accept configuration file streamed into stdin, and output a YAML fragment to stdout.
-2. Put the YAML file in `yaml/`, with the `.yml` extension.
+2. Put the YAML file in `yaml/` as `Your Theme Name.yml`.
 
 #### Test your theme
 
 1. Generate other formats for your theme using the `gen.py` script.
-   - `python3 tools/gen.py -s <YourTheme>`
-2. Generate a screenshot of your theme using the `screenshot_gen` tool.
+   - `python3 tools/gen.py -s "Your Theme Name"`
+2. Optionally check WCAG contrast (`.itermcolors` only; YAML themes must be generated first).
+   - `python3 tools/wcag_check.py -s "Your Theme Name"`
+   - Failing checks are OK — `gen.py` may adjust colors during generation to meet the minimum contrast threshold (1.75:1).
+3. Generate a screenshot of your theme using the `screenshot_gen` tool.
    - `pushd tools && python3 -m screenshot_gen && popd`. This will generate new screenshots where they are missing.
    - If you have `oxipng` or `zopflipng` installed, the screenshot will be optimized for you.
+
+#### Add a licence entry
+
+1. Add an entry for your theme to `licenses.yml`, under its display name:
+
+   ```yaml
+   Your Theme Name:
+     license: MIT
+     source: https://github.com/you/your-theme
+   ```
+
+   - `license` is an [SPDX identifier](https://spdx.org/licenses/). Use `unknown` if there is no licence and `nonfree` if the licence does not allow redistribution.
+   - `source` links to where the theme or its licence comes from (use `''` if there is none). An optional `note` can explain anything unusual.
+2. Check the file with `python3 tools/check_licenses.py`. A pull request that adds a theme without an entry fails this check.
 
 #### Update `CREDITS.md` (optional)
 
 1. Update `CREDITS.md` to credit yourself for your contribution.
+
+### Packaging only redistributable themes
+
+`licenses.yml` records the licence of every theme. Packagers who can only ship themes with a known open licence can generate that subset into a directory of their choice, leaving out every theme marked `unknown` or `nonfree`:
+
+- `cd tools/ && python3 gen.py --redistributable -o /path/to/output`
+
+Without `--redistributable` and `-o`, `gen.py` behaves as before and writes every theme into the repository.
 
 ### How to add new template
 
@@ -209,9 +248,17 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/12-bit-rainbow.png)
 
+### 13th Floor
+
+![Screenshot](/screenshots/13th-floor.png)
+
 ### 3024 Night
 
 ![Screenshot](/screenshots/3024-night.png)
+
+### 5150 Mode
+
+![Screenshot](/screenshots/5150-mode.png)
 
 ### Aardvark Blue
 
@@ -221,9 +268,21 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/aardvark-ink.png)
 
+### Abandoned
+
+![Screenshot](/screenshots/abandoned.png)
+
 ### Abernathy
 
 ![Screenshot](/screenshots/abernathy.png)
+
+### Acid Lime
+
+![Screenshot](/screenshots/acid-lime.png)
+
+### Adobe Moon
+
+![Screenshot](/screenshots/adobe-moon.png)
 
 ### Adventure Time
 
@@ -237,9 +296,17 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/adwaita-dark.png)
 
+### After Hours
+
+![Screenshot](/screenshots/after-hours.png)
+
 ### Afterglow
 
 ![Screenshot](/screenshots/afterglow.png)
+
+### Agave Dusk
+
+![Screenshot](/screenshots/agave-dusk.png)
 
 ### Aizen Dark
 
@@ -248,6 +315,14 @@ The screenshots are categorized.
 ### Alien Blood
 
 ![Screenshot](/screenshots/alien-blood.png)
+
+### Amber CRT Retro
+
+![Screenshot](/screenshots/amber-crt-retro.png)
+
+### Analyzed Dark
+
+![Screenshot](/screenshots/analyzed-dark.png)
 
 ### Andromeda
 
@@ -272,6 +347,10 @@ The screenshots are categorized.
 ### Argonaut
 
 ![Screenshot](/screenshots/argonaut.png)
+
+### Arizona Monsoon
+
+![Screenshot](/screenshots/arizona-monsoon.png)
 
 ### Arthur
 
@@ -301,9 +380,17 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/aura.png)
 
+### Aurora Drift
+
+![Screenshot](/screenshots/aurora-drift.png)
+
 ### Aurora
 
 ![Screenshot](/screenshots/aurora.png)
+
+### Autumn After Dark
+
+![Screenshot](/screenshots/autumn-after-dark.png)
 
 ### Ayu Mirage
 
@@ -313,9 +400,21 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/ayu.png)
 
+### Aztec Sunset
+
+![Screenshot](/screenshots/aztec-sunset.png)
+
 ### Banana Blueberry
 
 ![Screenshot](/screenshots/banana-blueberry.png)
+
+### Barrel Cactus
+
+![Screenshot](/screenshots/barrel-cactus.png)
+
+### base16-icy
+
+![Screenshot](/screenshots/base16-icy.png)
 
 ### Batman
 
@@ -325,9 +424,21 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/belafonte-night.png)
 
+### Belfry
+
+![Screenshot](/screenshots/belfry.png)
+
 ### Birds Of Paradise
 
 ![Screenshot](/screenshots/birds-of-paradise.png)
+
+### Black Box Recorder
+
+![Screenshot](/screenshots/black-box-recorder.png)
+
+### Black Cat
+
+![Screenshot](/screenshots/black-cat.png)
 
 ### Black Metal (Bathory)
 
@@ -376,6 +487,10 @@ The screenshots are categorized.
 ### Blazer
 
 ![Screenshot](/screenshots/blazer.png)
+
+### Blood Moon
+
+![Screenshot](/screenshots/blood-moon.png)
 
 ### Blue Berry Pie
 
@@ -441,6 +556,26 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/calamity.png)
 
+### Caliche
+
+![Screenshot](/screenshots/caliche.png)
+
+### Callie
+
+![Screenshot](/screenshots/callie.png)
+
+### Candlelight
+
+![Screenshot](/screenshots/candlelight.png)
+
+### Canyon Shadow
+
+![Screenshot](/screenshots/canyon-shadow.png)
+
+### Canyon Walnut
+
+![Screenshot](/screenshots/canyon-walnut.png)
+
 ### Carbonfox
 
 ![Screenshot](/screenshots/carbonfox.png)
@@ -456,6 +591,10 @@ The screenshots are categorized.
 ### Catppuccin Mocha
 
 ![Screenshot](/screenshots/catppuccin-mocha.png)
+
+### Catthode
+
+![Screenshot](/screenshots/catthode.png)
 
 ### CGA
 
@@ -473,13 +612,25 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/challenger-deep.png)
 
+### Charcoal
+
+![Screenshot](/screenshots/charcoal.png)
+
 ### Chester
 
 ![Screenshot](/screenshots/chester.png)
 
+### Cholla
+
+![Screenshot](/screenshots/cholla.png)
+
 ### Ciapre
 
 ![Screenshot](/screenshots/ciapre.png)
+
+### Citrus Ink
+
+![Screenshot](/screenshots/citrus-ink.png)
 
 ### Citruszest
 
@@ -492,6 +643,14 @@ The screenshots are categorized.
 ### Clear Dark
 
 ![Screenshot](/screenshots/clear-dark.png)
+
+### Clockwork Gold
+
+![Screenshot](/screenshots/clockwork-gold.png)
+
+### Clu
+
+![Screenshot](/screenshots/clu.png)
 
 ### Cobalt Neon
 
@@ -513,13 +672,49 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/cobalt2.png)
 
+### Cobweb
+
+![Screenshot](/screenshots/cobweb.png)
+
+### Code 2026 Dark
+
+![Screenshot](/screenshots/code-2026-dark.png)
+
 ### Cool Night
 
 ![Screenshot](/screenshots/cool-night.png)
 
+### Copper Canyon
+
+![Screenshot](/screenshots/copper-canyon.png)
+
+### Count Terminal
+
+![Screenshot](/screenshots/count-terminal.png)
+
 ### Crayon Pony Fish
 
 ![Screenshot](/screenshots/crayon-pony-fish.png)
+
+### CRT Afterglow
+
+![Screenshot](/screenshots/crt-afterglow.png)
+
+### CRT Amber
+
+![Screenshot](/screenshots/crt-amber.png)
+
+### Crypt Keeper
+
+![Screenshot](/screenshots/crypt-keeper.png)
+
+### Crystal Ball
+
+![Screenshot](/screenshots/crystal-ball.png)
+
+### Cursed VHS
+
+![Screenshot](/screenshots/cursed-vhs.png)
 
 ### Cursor Dark
 
@@ -537,6 +732,10 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/cyberpunk-scarlet-protocol.png)
 
+### cyberpunk-icy
+
+![Screenshot](/screenshots/cyberpunk-icy.png)
+
 ### Cyberpunk
 
 ![Screenshot](/screenshots/cyberpunk.png)
@@ -544,6 +743,10 @@ The screenshots are categorized.
 ### Dalton Dark
 
 ![Screenshot](/screenshots/dalton-dark.png)
+
+### Dark 2026
+
+![Screenshot](/screenshots/dark-2026.png)
 
 ### Dark Modern
 
@@ -569,17 +772,53 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/darkside.png)
 
+### datum (dark)
+
+![Screenshot](/screenshots/datum-dark.png)
+
+### Dead Letter Office
+
+![Screenshot](/screenshots/dead-letter-office.png)
+
+### Deep Current
+
+![Screenshot](/screenshots/deep-current.png)
+
 ### Deep
 
 ![Screenshot](/screenshots/deep.png)
+
+### Desert Bloom
+
+![Screenshot](/screenshots/desert-bloom.png)
+
+### Desert Moon
+
+![Screenshot](/screenshots/desert-moon.png)
+
+### Desert Rose
+
+![Screenshot](/screenshots/desert-rose.png)
+
+### Desert Thunder
+
+![Screenshot](/screenshots/desert-thunder.png)
 
 ### Desert
 
 ![Screenshot](/screenshots/desert.png)
 
+### Detroit After Dark
+
+![Screenshot](/screenshots/detroit-after-dark.png)
+
 ### Detuned
 
 ![Screenshot](/screenshots/detuned.png)
+
+### Diary of a Lunatic
+
+![Screenshot](/screenshots/diary-of-a-lunatic.png)
 
 ### Dimidium
 
@@ -617,6 +856,10 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/dot-gov.png)
 
+### Dracula+ High Contrast
+
+![Screenshot](/screenshots/dracula-high-contrast.png)
+
 ### Dracula+
 
 ![Screenshot](/screenshots/dracula.png)
@@ -624,6 +867,14 @@ The screenshots are categorized.
 ### Dracula
 
 ![Screenshot](/screenshots/dracula.png)
+
+### Dream Onward
+
+![Screenshot](/screenshots/dream-onward.png)
+
+### Driftwood
+
+![Screenshot](/screenshots/driftwood.png)
 
 ### Duckbones
 
@@ -640,6 +891,22 @@ The screenshots are categorized.
 ### Earthsong
 
 ![Screenshot](/screenshots/earthsong.png)
+
+### Eclipse
+
+![Screenshot](/screenshots/eclipse.png)
+
+### Ectoplasm
+
+![Screenshot](/screenshots/ectoplasm.png)
+
+### Eight Hundred
+
+![Screenshot](/screenshots/eight-hundred.png)
+
+### Electric Voodoo
+
+![Screenshot](/screenshots/electric-voodoo.png)
 
 ### Electron Highlighter
 
@@ -661,6 +928,18 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/embark.png)
 
+### Ember Peak
+
+![Screenshot](/screenshots/ember-peak.png)
+
+### Ember
+
+![Screenshot](/screenshots/ember.png)
+
+### Emberglass
+
+![Screenshot](/screenshots/emberglass.png)
+
 ### Embers Dark
 
 ![Screenshot](/screenshots/embers-dark.png)
@@ -681,6 +960,10 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/espresso.png)
 
+### Eventide
+
+![Screenshot](/screenshots/eventide.png)
+
 ### Everblush
 
 ![Screenshot](/screenshots/everblush.png)
@@ -696,6 +979,22 @@ The screenshots are categorized.
 ### Everforest Dark Soft
 
 ![Screenshot](/screenshots/everforest-dark-soft.png)
+
+### Evergreen
+
+![Screenshot](/screenshots/evergreen.png)
+
+### everslate
+
+![Screenshot](/screenshots/everslate.png)
+
+### EVH FrankenTone
+
+![Screenshot](/screenshots/evh-frankentone.png)
+
+### eyesclosed
+
+![Screenshot](/screenshots/eyesclosed.png)
 
 ### Fahrenheit
 
@@ -749,6 +1048,14 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/forest-blue.png)
 
+### Forge Ember
+
+![Screenshot](/screenshots/forge-ember.png)
+
+### Forged in Steel
+
+![Screenshot](/screenshots/forged-in-steel.png)
+
 ### Framer
 
 ![Screenshot](/screenshots/framer.png)
@@ -769,9 +1076,17 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/galizur.png)
 
+### Ghost Circuit
+
+![Screenshot](/screenshots/ghost-circuit.png)
+
 ### Ghostty Default Style Dark
 
 ![Screenshot](/screenshots/ghostty-default-style-dark.png)
+
+### Gilded-Forest-Dark
+
+![Screenshot](/screenshots/gilded-forest-dark.png)
 
 ### GitHub Dark Colorblind
 
@@ -817,13 +1132,33 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/grape.png)
 
+### Graphite
+
+![Screenshot](/screenshots/graphite.png)
+
 ### Grass
 
 ![Screenshot](/screenshots/grass.png)
 
+### Graveyard Shift
+
+![Screenshot](/screenshots/graveyard-shift.png)
+
+### Green Phosphor CRT
+
+![Screenshot](/screenshots/green-phosphor-crt.png)
+
+### Green Screen
+
+![Screenshot](/screenshots/green-screen.png)
+
 ### Grey Green
 
 ![Screenshot](/screenshots/grey-green.png)
+
+### Grok Night
+
+![Screenshot](/screenshots/grok-night.png)
 
 ### Gruber Darker
 
@@ -861,6 +1196,14 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/harper.png)
 
+### Harvest Moon
+
+![Screenshot](/screenshots/harvest-moon.png)
+
+### Haunted House
+
+![Screenshot](/screenshots/haunted-house.png)
+
 ### Havn Skumring
 
 ![Screenshot](/screenshots/havn-skumring.png)
@@ -881,6 +1224,14 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/heeler.png)
 
+### Hellfire
+
+![Screenshot](/screenshots/hellfire.png)
+
+### High Voltage Highway
+
+![Screenshot](/screenshots/high-voltage-highway.png)
+
 ### Highway
 
 ![Screenshot](/screenshots/highway.png)
@@ -892,6 +1243,14 @@ The screenshots are categorized.
 ### Hivacruz
 
 ![Screenshot](/screenshots/hivacruz.png)
+
+### HN After Dark
+
+![Screenshot](/screenshots/hn-after-dark.png)
+
+### Hocus Pocus
+
+![Screenshot](/screenshots/hocus-pocus.png)
 
 ### Homebrew
 
@@ -921,6 +1280,14 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/hybrid.png)
 
+### Hyper
+
+![Screenshot](/screenshots/hyper.png)
+
+### Hysterical Frequency
+
+![Screenshot](/screenshots/hysterical-frequency.png)
+
 ### IBM 5153 CGA (Black)
 
 ![Screenshot](/screenshots/ibm-5153-cga-black.png)
@@ -949,6 +1316,10 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/idle-toes.png)
 
+### iglass Dark
+
+![Screenshot](/screenshots/iglass-dark.png)
+
 ### IR Black
 
 ![Screenshot](/screenshots/ir-black.png)
@@ -960,6 +1331,10 @@ The screenshots are categorized.
 ### IRIX Terminal
 
 ![Screenshot](/screenshots/irix-terminal.png)
+
+### Isocon Dark
+
+![Screenshot](/screenshots/isocon-dark.png)
 
 ### iTerm2 Dark Background
 
@@ -985,6 +1360,10 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/iterm2-tango-dark.png)
 
+### Jack O' Lantern
+
+![Screenshot](/screenshots/jack-o-lantern.png)
+
 ### Jackie Brown
 
 ![Screenshot](/screenshots/jackie-brown.png)
@@ -1001,9 +1380,21 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/jetbrains-darcula.png)
 
+### JetBrains Islands Dark
+
+![Screenshot](/screenshots/jetbrains-islands-dark.png)
+
 ### Jubi
 
 ![Screenshot](/screenshots/jubi.png)
+
+### Jump Start
+
+![Screenshot](/screenshots/jump-start.png)
+
+### Jute Espresso
+
+![Screenshot](/screenshots/jute-espresso.png)
 
 ### Kanagawa Dragon
 
@@ -1045,6 +1436,18 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/karma-dark.png)
 
+### Kashmir Nights
+
+![Screenshot](/screenshots/kashmir-nights.png)
+
+### Keys Ocean Sunset HC
+
+![Screenshot](/screenshots/keys-ocean-sunset-hc.png)
+
+### Keys Ocean Sunset
+
+![Screenshot](/screenshots/keys-ocean-sunset.png)
+
 ### Kibble
 
 ![Screenshot](/screenshots/kibble.png)
@@ -1073,6 +1476,10 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/kurokula.png)
 
+### Kwyjibo
+
+![Screenshot](/screenshots/kwyjibo.png)
+
 ### Lab Fox
 
 ![Screenshot](/screenshots/lab-fox.png)
@@ -1080,6 +1487,10 @@ The screenshots are categorized.
 ### Laser
 
 ![Screenshot](/screenshots/laser.png)
+
+### Last Broadcast
+
+![Screenshot](/screenshots/last-broadcast.png)
 
 ### Later This Evening
 
@@ -1089,6 +1500,10 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/lavandula.png)
 
+### Lemon Graphite
+
+![Screenshot](/screenshots/lemon-graphite.png)
+
 ### Liquid Carbon Transparent
 
 ![Screenshot](/screenshots/liquid-carbon-transparent.png)
@@ -1096,6 +1511,10 @@ The screenshots are categorized.
 ### Liquid Carbon
 
 ![Screenshot](/screenshots/liquid-carbon.png)
+
+### Lit Cell
+
+![Screenshot](/screenshots/lit-cell.png)
 
 ### London Bonfire Night
 
@@ -1112,6 +1531,74 @@ The screenshots are categorized.
 ### Lovelace
 
 ![Screenshot](/screenshots/lovelace.png)
+
+### Lumina Aurora Dark
+
+![Screenshot](/screenshots/lumina-aurora-dark.png)
+
+### Lumina Canopy Dark
+
+![Screenshot](/screenshots/lumina-canopy-dark.png)
+
+### Lumina Cherenkov Dark
+
+![Screenshot](/screenshots/lumina-cherenkov-dark.png)
+
+### Lumina Dusk Dark
+
+![Screenshot](/screenshots/lumina-dusk-dark.png)
+
+### Lumina Ember Dark
+
+![Screenshot](/screenshots/lumina-ember-dark.png)
+
+### Lumina Espresso Dark
+
+![Screenshot](/screenshots/lumina-espresso-dark.png)
+
+### Lumina Harbor Dark
+
+![Screenshot](/screenshots/lumina-harbor-dark.png)
+
+### Lumina Lagoon Dark
+
+![Screenshot](/screenshots/lumina-lagoon-dark.png)
+
+### Lumina Nebula Dark
+
+![Screenshot](/screenshots/lumina-nebula-dark.png)
+
+### Lumina Olive Dark
+
+![Screenshot](/screenshots/lumina-olive-dark.png)
+
+### Lumina Oxblood Dark
+
+![Screenshot](/screenshots/lumina-oxblood-dark.png)
+
+### Lumina Parchment Dark
+
+![Screenshot](/screenshots/lumina-parchment-dark.png)
+
+### Lumina Quartz Dark Contrast
+
+![Screenshot](/screenshots/lumina-quartz-dark-contrast.png)
+
+### Lumina Quartz Dark
+
+![Screenshot](/screenshots/lumina-quartz-dark.png)
+
+### Lumina Rayleigh Dark
+
+![Screenshot](/screenshots/lumina-rayleigh-dark.png)
+
+### Madman's Diary
+
+![Screenshot](/screenshots/madmans-diary.png)
+
+### Maple Jute
+
+![Screenshot](/screenshots/maple-jute.png)
 
 ### Mariana
 
@@ -1161,17 +1648,41 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/mellow.png)
 
+### Mesa Blue
+
+![Screenshot](/screenshots/mesa-blue.png)
+
+### Mesa Twilight
+
+![Screenshot](/screenshots/mesa-twilight.png)
+
 ### Mesila One
 
 ![Screenshot](/screenshots/mesila-one.png)
+
+### Miami Heat
+
+![Screenshot](/screenshots/miami-heat.png)
 
 ### Miasma
 
 ![Screenshot](/screenshots/miasma.png)
 
+### Midnight Arcade
+
+![Screenshot](/screenshots/midnight-arcade.png)
+
 ### Midnight In Mojave
 
 ![Screenshot](/screenshots/midnight-in-mojave.png)
+
+### Midnight Rambler
+
+![Screenshot](/screenshots/midnight-rambler.png)
+
+### Mindcrime
+
+![Screenshot](/screenshots/mindcrime.png)
 
 ### Mirage
 
@@ -1181,9 +1692,17 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/misterioso.png)
 
+### Modus Vivendi Deuteranopia
+
+![Screenshot](/screenshots/modus-vivendi-deuteranopia.png)
+
 ### Modus Vivendi Tinted
 
 ![Screenshot](/screenshots/modus-vivendi-tinted.png)
+
+### Modus Vivendi Tritanopia
+
+![Screenshot](/screenshots/modus-vivendi-tritanopia.png)
 
 ### Modus Vivendi
 
@@ -1192,6 +1711,10 @@ The screenshots are categorized.
 ### Molokai
 
 ![Screenshot](/screenshots/molokai.png)
+
+### Molten Core
+
+![Screenshot](/screenshots/molten-core.png)
 
 ### Mona Lisa
 
@@ -1241,17 +1764,45 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/monospace-dark.png)
 
+### Monsoon Mesa
+
+![Screenshot](/screenshots/monsoon-mesa.png)
+
+### Monster Mash
+
+![Screenshot](/screenshots/monster-mash.png)
+
 ### Moonfly
 
 ![Screenshot](/screenshots/moonfly.png)
+
+### Motel Vacancy
+
+![Screenshot](/screenshots/motel-vacancy.png)
+
+### Moving Signals
+
+![Screenshot](/screenshots/moving-signals.png)
 
 ### N0Tch2K
 
 ![Screenshot](/screenshots/n0tch2k.png)
 
+### Nachtschicht
+
+![Screenshot](/screenshots/nachtschicht.png)
+
+### Nebula Drift
+
+![Screenshot](/screenshots/nebula-drift.png)
+
 ### Neobones Dark
 
 ![Screenshot](/screenshots/neobones-dark.png)
+
+### Neon Analog
+
+![Screenshot](/screenshots/neon-analog.png)
 
 ### Neon Purple
 
@@ -1264,6 +1815,14 @@ The screenshots are categorized.
 ### Neopolitan
 
 ![Screenshot](/screenshots/neopolitan.png)
+
+### Nephrite Forest
+
+![Screenshot](/screenshots/nephrite-forest.png)
+
+### Nephrite Jade
+
+![Screenshot](/screenshots/nephrite-jade.png)
 
 ### Neutron
 
@@ -1281,6 +1840,14 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/night-owl.png)
 
+### Night Pharmacy
+
+![Screenshot](/screenshots/night-pharmacy.png)
+
+### Nightfall
+
+![Screenshot](/screenshots/nightfall.png)
+
 ### Nightfox
 
 ![Screenshot](/screenshots/nightfox.png)
@@ -1292,6 +1859,38 @@ The screenshots are categorized.
 ### No Clown Fiesta
 
 ![Screenshot](/screenshots/no-clown-fiesta.png)
+
+### Noctis Azureus
+
+![Screenshot](/screenshots/noctis-azureus.png)
+
+### Noctis Bordo
+
+![Screenshot](/screenshots/noctis-bordo.png)
+
+### Noctis Minimus
+
+![Screenshot](/screenshots/noctis-minimus.png)
+
+### Noctis Obscuro
+
+![Screenshot](/screenshots/noctis-obscuro.png)
+
+### Noctis Sereno
+
+![Screenshot](/screenshots/noctis-sereno.png)
+
+### Noctis Uva
+
+![Screenshot](/screenshots/noctis-uva.png)
+
+### Noctis Viola
+
+![Screenshot](/screenshots/noctis-viola.png)
+
+### Noctis
+
+![Screenshot](/screenshots/noctis.png)
 
 ### Nocturnal Winter
 
@@ -1309,9 +1908,17 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/nordfox.png)
 
+### Northstar
+
+![Screenshot](/screenshots/northstar.png)
+
 ### novmbr
 
 ![Screenshot](/screenshots/novmbr.png)
+
+### Numbers Station
+
+![Screenshot](/screenshots/numbers-station.png)
 
 ### Nvim Dark
 
@@ -1320,6 +1927,10 @@ The screenshots are categorized.
 ### Obsidian
 
 ![Screenshot](/screenshots/obsidian.png)
+
+### Obsurdian
+
+![Screenshot](/screenshots/obsurdian.png)
 
 ### Ocean
 
@@ -1332,6 +1943,10 @@ The screenshots are categorized.
 ### Oceanic Next
 
 ![Screenshot](/screenshots/oceanic-next.png)
+
+### Ocotillo
+
+![Screenshot](/screenshots/ocotillo.png)
 
 ### Ollie
 
@@ -1353,9 +1968,17 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/onenord.png)
 
+### Opaline
+
+![Screenshot](/screenshots/opaline.png)
+
 ### Operator Mono Dark
 
 ![Screenshot](/screenshots/operator-mono-dark.png)
+
+### Outrun Electric
+
+![Screenshot](/screenshots/outrun-electric.png)
 
 ### Overnight Slumber
 
@@ -1365,6 +1988,10 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/owl.png)
 
+### Oxblood
+
+![Screenshot](/screenshots/oxblood.png)
+
 ### Oxide
 
 ![Screenshot](/screenshots/oxide.png)
@@ -1372,6 +1999,14 @@ The screenshots are categorized.
 ### Oxocarbon
 
 ![Screenshot](/screenshots/oxocarbon.png)
+
+### Ozz's Blizzard
+
+![Screenshot](/screenshots/ozzs-blizzard.png)
+
+### Painted Desert
+
+![Screenshot](/screenshots/painted-desert.png)
 
 ### Pale Night Hc
 
@@ -1385,6 +2020,26 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/paraiso-dark.png)
 
+### Paranoid Circuit
+
+![Screenshot](/screenshots/paranoid-circuit.png)
+
+### Patina Dark Soft
+
+![Screenshot](/screenshots/patina-dark-soft.png)
+
+### Patina Dark
+
+![Screenshot](/screenshots/patina-dark.png)
+
+### Patina Moss
+
+![Screenshot](/screenshots/patina-moss.png)
+
+### Patina
+
+![Screenshot](/screenshots/patina.png)
+
 ### Paul Millr
 
 ![Screenshot](/screenshots/paul-millr.png)
@@ -1397,13 +2052,25 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/peppermint.png)
 
+### Petrified
+
+![Screenshot](/screenshots/petrified.png)
+
 ### Phala Green Dark
 
 ![Screenshot](/screenshots/phala-green-dark.png)
 
+### Pharaoh's Voltage
+
+![Screenshot](/screenshots/pharaohs-voltage.png)
+
 ### Pierre Dark
 
 ![Screenshot](/screenshots/pierre-dark.png)
+
+### Pissed Off Pancakes
+
+![Screenshot](/screenshots/pissed-off-pancakes.png)
 
 ### Pnevma
 
@@ -1421,17 +2088,69 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/poimandres.png)
 
+### Poison Apple
+
+![Screenshot](/screenshots/poison-apple.png)
+
+### Poltergeist
+
+![Screenshot](/screenshots/poltergeist.png)
+
 ### Popping And Locking
 
 ![Screenshot](/screenshots/popping-and-locking.png)
+
+### Possessed Toaster
+
+![Screenshot](/screenshots/possessed-toaster.png)
 
 ### Powershell
 
 ![Screenshot](/screenshots/powershell.png)
 
+### Prickly Pear
+
+![Screenshot](/screenshots/prickly-pear.png)
+
+### Prince of Barkness
+
+![Screenshot](/screenshots/prince-of-barkness.png)
+
+### Prince of Darkness
+
+![Screenshot](/screenshots/prince-of-darkness.png)
+
+### Prism
+
+![Screenshot](/screenshots/prism.png)
+
+### Prismatica
+
+![Screenshot](/screenshots/prismatica.png)
+
 ### Pro
 
 ![Screenshot](/screenshots/pro.png)
+
+### Pueblo Night
+
+![Screenshot](/screenshots/pueblo-night.png)
+
+### Pumpkin Patch
+
+![Screenshot](/screenshots/pumpkin-patch.png)
+
+### Pumpkin Spice
+
+![Screenshot](/screenshots/pumpkin-spice.png)
+
+### Puppet's Master
+
+![Screenshot](/screenshots/puppets-master.png)
+
+### Purple Portal
+
+![Screenshot](/screenshots/purple-portal.png)
 
 ### Purple Rain
 
@@ -1440,6 +2159,14 @@ The screenshots are categorized.
 ### Purplepeter
 
 ![Screenshot](/screenshots/purplepeter.png)
+
+### Pyrokai
+
+![Screenshot](/screenshots/pyrokai.png)
+
+### RadicalReborn
+
+![Screenshot](/screenshots/radicalreborn.png)
 
 ### Rapture
 
@@ -1461,6 +2188,10 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/red-planet.png)
 
+### Red Rock
+
+![Screenshot](/screenshots/red-rock.png)
+
 ### Red Sands
 
 ![Screenshot](/screenshots/red-sands.png)
@@ -1476,6 +2207,26 @@ The screenshots are categorized.
 ### Retro
 
 ![Screenshot](/screenshots/retro.png)
+
+### Rhoads Insipired
+
+![Screenshot](/screenshots/rhoads-insipired.png)
+
+### Rhoads Legacy
+
+![Screenshot](/screenshots/rhoads-legacy.png)
+
+### Rhoads RR Black
+
+![Screenshot](/screenshots/rhoads-rr-black.png)
+
+### Rhoads Tribute
+
+![Screenshot](/screenshots/rhoads-tribute.png)
+
+### Ride the Current
+
+![Screenshot](/screenshots/ride-the-current.png)
 
 ### Rippedcasts
 
@@ -1501,9 +2252,21 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/ryuuko.png)
 
+### Saguaro
+
+![Screenshot](/screenshots/saguaro.png)
+
 ### Sakura
 
 ![Screenshot](/screenshots/sakura.png)
+
+### Salem
+
+![Screenshot](/screenshots/salem.png)
+
+### Scabos Sand
+
+![Screenshot](/screenshots/scabos-sand.png)
 
 ### Scarlet Protocol
 
@@ -1516,6 +2279,14 @@ The screenshots are categorized.
 ### Seafoam Pastel
 
 ![Screenshot](/screenshots/seafoam-pastel.png)
+
+### Seance
+
+![Screenshot](/screenshots/seance.png)
+
+### Sedona
+
+![Screenshot](/screenshots/sedona.png)
 
 ### SeedFlip Abyss
 
@@ -1601,6 +2372,34 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/shaman.png)
 
+### Sierra Gold
+
+![Screenshot](/screenshots/sierra-gold.png)
+
+### Signal Ghost
+
+![Screenshot](/screenshots/signal-ghost.png)
+
+### Silent Empire
+
+![Screenshot](/screenshots/silent-empire.png)
+
+### SilkCircuit Glow
+
+![Screenshot](/screenshots/silkcircuit-glow.png)
+
+### SilkCircuit Neon
+
+![Screenshot](/screenshots/silkcircuit-neon.png)
+
+### SilkCircuit Soft
+
+![Screenshot](/screenshots/silkcircuit-soft.png)
+
+### SilkCircuit Vibrant
+
+![Screenshot](/screenshots/silkcircuit-vibrant.png)
+
 ### Slate
 
 ![Screenshot](/screenshots/slate.png)
@@ -1608,6 +2407,14 @@ The screenshots are categorized.
 ### Sleepy Hollow
 
 ![Screenshot](/screenshots/sleepy-hollow.png)
+
+### SLOMP
+
+![Screenshot](/screenshots/slomp.png)
+
+### Smoke on the Terminal
+
+![Screenshot](/screenshots/smoke-on-the-terminal.png)
 
 ### Smyck
 
@@ -1645,6 +2452,10 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/sonokai.png)
 
+### Sonoran Dusk
+
+![Screenshot](/screenshots/sonoran-dusk.png)
+
 ### Spacedust
 
 ![Screenshot](/screenshots/spacedust.png)
@@ -1681,6 +2492,10 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/srcery.png)
 
+### Stairway Skies
+
+![Screenshot](/screenshots/stairway-skies.png)
+
 ### Starlight
 
 ![Screenshot](/screenshots/starlight.png)
@@ -1697,17 +2512,37 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/sugarplum.png)
 
+### Sumi Phosphor
+
+![Screenshot](/screenshots/sumi-phosphor.png)
+
 ### Sundried
 
 ![Screenshot](/screenshots/sundried.png)
+
+### Sunset Copper Relay
+
+![Screenshot](/screenshots/sunset-copper-relay.png)
 
 ### Sunset Drive
 
 ![Screenshot](/screenshots/sunset-drive.png)
 
+### Sunset Strip
+
+![Screenshot](/screenshots/sunset-strip.png)
+
+### Sweet Emotion
+
+![Screenshot](/screenshots/sweet-emotion.png)
+
 ### Symfonic
 
 ![Screenshot](/screenshots/symfonic.png)
+
+### Syncopation
+
+![Screenshot](/screenshots/syncopation.png)
 
 ### Synthwave Alpha
 
@@ -1720,6 +2555,10 @@ The screenshots are categorized.
 ### Synthwave
 
 ![Screenshot](/screenshots/synthwave.png)
+
+### Tailwind Dark
+
+![Screenshot](/screenshots/tailwind-dark.png)
 
 ### Tearout
 
@@ -1737,17 +2576,37 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/terminal-basic-dark.png)
 
+### Terminal Green 1999
+
+![Screenshot](/screenshots/terminal-green-1999.png)
+
 ### Thayer Bright
 
 ![Screenshot](/screenshots/thayer-bright.png)
+
+### The Fog
+
+![Screenshot](/screenshots/the-fog.png)
 
 ### The Hulk
 
 ![Screenshot](/screenshots/the-hulk.png)
 
+### Thirteen
+
+![Screenshot](/screenshots/thirteen.png)
+
+### This One Goes to 11
+
+![Screenshot](/screenshots/this-one-goes-to-11.png)
+
 ### Tinacious Design Dark
 
 ![Screenshot](/screenshots/tinacious-design-dark.png)
+
+### Token Dark
+
+![Screenshot](/screenshots/token-dark.png)
 
 ### TokyoNight Moon
 
@@ -1801,6 +2660,18 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/treehouse.png)
 
+### Trick or Treat
+
+![Screenshot](/screenshots/trick-or-treat.png)
+
+### Tumbling Stones
+
+![Screenshot](/screenshots/tumbling-stones.png)
+
+### Turquoise Trail
+
+![Screenshot](/screenshots/turquoise-trail.png)
+
 ### Twilight
 
 ![Screenshot](/screenshots/twilight.png)
@@ -1817,6 +2688,14 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/ultra-violent.png)
 
+### Unalive 'Em All
+
+![Screenshot](/screenshots/unalive-em-all.png)
+
+### Undead
+
+![Screenshot](/screenshots/undead.png)
+
 ### Under The Sea
 
 ![Screenshot](/screenshots/under-the-sea.png)
@@ -1829,17 +2708,33 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/urple.png)
 
+### Vacuum Tube
+
+![Screenshot](/screenshots/vacuum-tube.png)
+
 ### Vague
 
 ![Screenshot](/screenshots/vague.png)
+
+### Vaporwave Sunset
+
+![Screenshot](/screenshots/vaporwave-sunset.png)
 
 ### Vaughn
 
 ![Screenshot](/screenshots/vaughn.png)
 
+### Velvet Court
+
+![Screenshot](/screenshots/velvet-court.png)
+
 ### Vercel
 
 ![Screenshot](/screenshots/vercel.png)
+
+### Verdigris
+
+![Screenshot](/screenshots/verdigris.png)
 
 ### Vesper
 
@@ -1856,6 +2751,10 @@ The screenshots are categorized.
 ### Violite
 
 ![Screenshot](/screenshots/violite.png)
+
+### Warm Burnout Dark
+
+![Screenshot](/screenshots/warm-burnout-dark.png)
 
 ### Warm Neon
 
@@ -1877,6 +2776,14 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/wilmersdorf.png)
 
+### Witches' Brew
+
+![Screenshot](/screenshots/witches-brew.png)
+
+### Witching Hour
+
+![Screenshot](/screenshots/witching-hour.png)
+
 ### Wombat
 
 ![Screenshot](/screenshots/wombat.png)
@@ -1884,6 +2791,42 @@ The screenshots are categorized.
 ### Wryan
 
 ![Screenshot](/screenshots/wryan.png)
+
+### X Berlin
+
+![Screenshot](/screenshots/x-berlin.png)
+
+### X Bogota
+
+![Screenshot](/screenshots/x-bogota.png)
+
+### X Lahabana
+
+![Screenshot](/screenshots/x-lahabana.png)
+
+### X Miami
+
+![Screenshot](/screenshots/x-miami.png)
+
+### X Oslo
+
+![Screenshot](/screenshots/x-oslo.png)
+
+### X Paris
+
+![Screenshot](/screenshots/x-paris.png)
+
+### X Praha
+
+![Screenshot](/screenshots/x-praha.png)
+
+### X Tokio
+
+![Screenshot](/screenshots/x-tokio.png)
+
+### X
+
+![Screenshot](/screenshots/x.png)
 
 ### Xcode Dark hc
 
@@ -1896,6 +2839,22 @@ The screenshots are categorized.
 ### Xcode WWDC
 
 ![Screenshot](/screenshots/xcode-wwdc.png)
+
+### Zacess Dark
+
+![Screenshot](/screenshots/zacess-dark.png)
+
+### Zacess Deep Contrast Dark
+
+![Screenshot](/screenshots/zacess-deep-contrast-dark.png)
+
+### Zacess High Contrast Dark
+
+![Screenshot](/screenshots/zacess-high-contrast-dark.png)
+
+### Zacess Yellow on Black
+
+![Screenshot](/screenshots/zacess-yellow-on-black.png)
 
 ### Zenbones Dark
 
@@ -1923,6 +2882,10 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/adwaita.png)
 
+### Afterimage
+
+![Screenshot](/screenshots/afterimage.png)
+
 ### Aizen Light
 
 ![Screenshot](/screenshots/aizen-light.png)
@@ -1930,6 +2893,10 @@ The screenshots are categorized.
 ### Alabaster
 
 ![Screenshot](/screenshots/alabaster.png)
+
+### Analyzed Light
+
+![Screenshot](/screenshots/analyzed-light.png)
 
 ### Apple System Colors Light
 
@@ -1939,6 +2906,10 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/atom-one-light.png)
 
+### Aubade
+
+![Screenshot](/screenshots/aubade.png)
+
 ### Ayu Light
 
 ![Screenshot](/screenshots/ayu-light.png)
@@ -1947,9 +2918,17 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/belafonte-day.png)
 
+### Blueprint
+
+![Screenshot](/screenshots/blueprint.png)
+
 ### Bluloco Light
 
 ![Screenshot](/screenshots/bluloco-light.png)
+
+### Bone Yard
+
+![Screenshot](/screenshots/bone-yard.png)
 
 ### Breadog
 
@@ -1962,6 +2941,26 @@ The screenshots are categorized.
 ### Builtin Tango Light
 
 ![Screenshot](/screenshots/builtin-tango-light.png)
+
+### Cactus Bloom
+
+![Screenshot](/screenshots/cactus-bloom.png)
+
+### Callie Light
+
+![Screenshot](/screenshots/callie-light.png)
+
+### Candy Corn
+
+![Screenshot](/screenshots/candy-corn.png)
+
+### Carbon Paper
+
+![Screenshot](/screenshots/carbon-paper.png)
+
+### Cassette Tape
+
+![Screenshot](/screenshots/cassette-tape.png)
 
 ### Catppuccin Latte
 
@@ -1983,21 +2982,49 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/clrs.png)
 
+### Code 2026 Light
+
+![Screenshot](/screenshots/code-2026-light.png)
+
 ### Coffee Theme
 
 ![Screenshot](/screenshots/coffee-theme.png)
+
+### Cold Storage
+
+![Screenshot](/screenshots/cold-storage.png)
 
 ### Cursor Light
 
 ![Screenshot](/screenshots/cursor-light.png)
 
+### datum (light)
+
+![Screenshot](/screenshots/datum-light.png)
+
 ### Dawnfox
 
 ![Screenshot](/screenshots/dawnfox.png)
 
+### Daybreak
+
+![Screenshot](/screenshots/daybreak.png)
+
+### Daybreaker
+
+![Screenshot](/screenshots/daybreaker.png)
+
 ### Dayfox
 
 ![Screenshot](/screenshots/dayfox.png)
+
+### Desert Morning
+
+![Screenshot](/screenshots/desert-morning.png)
+
+### Earl Grey
+
+![Screenshot](/screenshots/earl-grey.png)
 
 ### Electron Highlighter Day
 
@@ -2023,6 +3050,14 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/flexoki-light.png)
 
+### Frostbyte
+
+![Screenshot](/screenshots/frostbyte.png)
+
+### Frostline
+
+![Screenshot](/screenshots/frostline.png)
+
 ### GitHub Light Colorblind
 
 ![Screenshot](/screenshots/github-light-colorblind.png)
@@ -2043,6 +3078,30 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/gitlab-light.png)
 
+### Golden Mischief
+
+![Screenshot](/screenshots/golden-mischief.png)
+
+### Golden Retriever Cream
+
+![Screenshot](/screenshots/golden-retriever-cream.png)
+
+### Golden Retriever Honey
+
+![Screenshot](/screenshots/golden-retriever-honey.png)
+
+### Golden Retriever Red
+
+![Screenshot](/screenshots/golden-retriever-red.png)
+
+### Great Pumpkin
+
+![Screenshot](/screenshots/great-pumpkin.png)
+
+### Grok Day
+
+![Screenshot](/screenshots/grok-day.png)
+
 ### Gruvbox Light Hard
 
 ![Screenshot](/screenshots/gruvbox-light-hard.png)
@@ -2059,9 +3118,21 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/havn-daggry.png)
 
+### High Desert Snow
+
+![Screenshot](/screenshots/high-desert-snow.png)
+
+### HN Classic
+
+![Screenshot](/screenshots/hn-classic.png)
+
 ### Horizon Bright
 
 ![Screenshot](/screenshots/horizon-bright.png)
+
+### Horizons
+
+![Screenshot](/screenshots/horizons.png)
 
 ### Hot Dog Stand (Mustard)
 
@@ -2070,6 +3141,18 @@ The screenshots are categorized.
 ### Iceberg Light
 
 ![Screenshot](/screenshots/iceberg-light.png)
+
+### Icy Glacier
+
+![Screenshot](/screenshots/icy-glacier.png)
+
+### iglass Light
+
+![Screenshot](/screenshots/iglass-light.png)
+
+### Isocon Light
+
+![Screenshot](/screenshots/isocon-light.png)
 
 ### iTerm2 Light Background
 
@@ -2111,17 +3194,97 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/karma-light.png)
 
+### Letterpress
+
+![Screenshot](/screenshots/letterpress.png)
+
+### Light 2026
+
+![Screenshot](/screenshots/light-2026.png)
+
 ### Light Owl
 
 ![Screenshot](/screenshots/light-owl.png)
+
+### Lit Cell Light
+
+![Screenshot](/screenshots/lit-cell-light.png)
 
 ### London Columbia Road
 
 ![Screenshot](/screenshots/london-columbia-road.png)
 
+### Lumina Aurora Light
+
+![Screenshot](/screenshots/lumina-aurora-light.png)
+
+### Lumina Canopy Light
+
+![Screenshot](/screenshots/lumina-canopy-light.png)
+
+### Lumina Cherenkov Light
+
+![Screenshot](/screenshots/lumina-cherenkov-light.png)
+
+### Lumina Dusk Light
+
+![Screenshot](/screenshots/lumina-dusk-light.png)
+
+### Lumina Ember Light
+
+![Screenshot](/screenshots/lumina-ember-light.png)
+
+### Lumina Espresso Light
+
+![Screenshot](/screenshots/lumina-espresso-light.png)
+
+### Lumina Harbor Light
+
+![Screenshot](/screenshots/lumina-harbor-light.png)
+
+### Lumina Lagoon Light
+
+![Screenshot](/screenshots/lumina-lagoon-light.png)
+
+### Lumina Nebula Light
+
+![Screenshot](/screenshots/lumina-nebula-light.png)
+
+### Lumina Olive Light
+
+![Screenshot](/screenshots/lumina-olive-light.png)
+
+### Lumina Oxblood Light
+
+![Screenshot](/screenshots/lumina-oxblood-light.png)
+
+### Lumina Parchment Light
+
+![Screenshot](/screenshots/lumina-parchment-light.png)
+
+### Lumina Quartz Light Contrast
+
+![Screenshot](/screenshots/lumina-quartz-light-contrast.png)
+
+### Lumina Quartz Light
+
+![Screenshot](/screenshots/lumina-quartz-light.png)
+
+### Lumina Rayleigh Light
+
+![Screenshot](/screenshots/lumina-rayleigh-light.png)
+
+### Lunar Dust
+
+![Screenshot](/screenshots/lunar-dust.png)
+
 ### Man Page
 
 ![Screenshot](/screenshots/man-page.png)
+
+### Matcha Zen
+
+![Screenshot](/screenshots/matcha-zen.png)
 
 ### Material
 
@@ -2131,9 +3294,17 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/melange-light.png)
 
+### Modus Operandi Deuteranopia
+
+![Screenshot](/screenshots/modus-operandi-deuteranopia.png)
+
 ### Modus Operandi Tinted
 
 ![Screenshot](/screenshots/modus-operandi-tinted.png)
+
+### Modus Operandi Tritanopia
+
+![Screenshot](/screenshots/modus-operandi-tritanopia.png)
 
 ### Modus Operandi
 
@@ -2159,6 +3330,10 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/neobones-light.png)
 
+### Nephrite Mint
+
+![Screenshot](/screenshots/nephrite-mint.png)
+
 ### Night Owlish Light
 
 ![Screenshot](/screenshots/night-owlish-light.png)
@@ -2166,6 +3341,18 @@ The screenshots are categorized.
 ### No Clown Fiesta Light
 
 ![Screenshot](/screenshots/no-clown-fiesta-light.png)
+
+### Noctis Hibernus
+
+![Screenshot](/screenshots/noctis-hibernus.png)
+
+### Noctis Lilac
+
+![Screenshot](/screenshots/noctis-lilac.png)
+
+### Noctis Lux
+
+![Screenshot](/screenshots/noctis-lux.png)
 
 ### Nord Light
 
@@ -2191,6 +3378,26 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/onenord-light.png)
 
+### Paper Tiger
+
+![Screenshot](/screenshots/paper-tiger.png)
+
+### Parchment
+
+![Screenshot](/screenshots/parchment.png)
+
+### Patina Lichen
+
+![Screenshot](/screenshots/patina-lichen.png)
+
+### Patina Light
+
+![Screenshot](/screenshots/patina-light.png)
+
+### Patina Stellar
+
+![Screenshot](/screenshots/patina-stellar.png)
+
 ### Pencil Light
 
 ![Screenshot](/screenshots/pencil-light.png)
@@ -2207,6 +3414,10 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/poimandres-white.png)
 
+### Porcelain
+
+![Screenshot](/screenshots/porcelain.png)
+
 ### Primary
 
 ![Screenshot](/screenshots/primary.png)
@@ -2215,13 +3426,49 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/pro-light.png)
 
+### Pyrokai Light
+
+![Screenshot](/screenshots/pyrokai-light.png)
+
 ### Raycast Light
 
 ![Screenshot](/screenshots/raycast-light.png)
 
+### Redacted
+
+![Screenshot](/screenshots/redacted.png)
+
+### Rhoads Concord
+
+![Screenshot](/screenshots/rhoads-concord.png)
+
+### Rhoads LP
+
+![Screenshot](/screenshots/rhoads-lp.png)
+
 ### Rose Pine Dawn
 
 ![Screenshot](/screenshots/rose-pine-dawn.png)
+
+### Royal Rhapsody
+
+![Screenshot](/screenshots/royal-rhapsody.png)
+
+### Safety Glass
+
+![Screenshot](/screenshots/safety-glass.png)
+
+### Sandstone Classic
+
+![Screenshot](/screenshots/sandstone-classic.png)
+
+### Sandstone Ink
+
+![Screenshot](/screenshots/sandstone-ink.png)
+
+### Sandstone Warm
+
+![Screenshot](/screenshots/sandstone-warm.png)
 
 ### Sauber
 
@@ -2275,9 +3522,49 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/shokunin.png)
 
+### SilkCircuit Dawn
+
+![Screenshot](/screenshots/silkcircuit-dawn.png)
+
+### Solar Flare
+
+![Screenshot](/screenshots/solar-flare.png)
+
 ### Spring
 
 ![Screenshot](/screenshots/spring.png)
+
+### Springfield Resident Hight Contrast
+
+![Screenshot](/screenshots/springfield-resident-hight-contrast.png)
+
+### Springfield Resident
+
+![Screenshot](/screenshots/springfield-resident.png)
+
+### Squintless
+
+![Screenshot](/screenshots/squintless.png)
+
+### Stardust Voltage
+
+![Screenshot](/screenshots/stardust-voltage.png)
+
+### Static Memory
+
+![Screenshot](/screenshots/static-memory.png)
+
+### Sumi Linen
+
+![Screenshot](/screenshots/sumi-linen.png)
+
+### Sun Bleached
+
+![Screenshot](/screenshots/sun-bleached.png)
+
+### Tailwind Light
+
+![Screenshot](/screenshots/tailwind-light.png)
 
 ### Tango Adapted
 
@@ -2291,9 +3578,17 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/terminal-basic.png)
 
+### Thermal Receipt
+
+![Screenshot](/screenshots/thermal-receipt.png)
+
 ### Tinacious Design Light
 
 ![Screenshot](/screenshots/tinacious-design-light.png)
+
+### Token Light
+
+![Screenshot](/screenshots/token-light.png)
 
 ### TokyoNight Day
 
@@ -2307,6 +3602,10 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/unikitty.png)
 
+### Vercel Light
+
+![Screenshot](/screenshots/vercel-light.png)
+
 ### Vimbones
 
 ![Screenshot](/screenshots/vimbones.png)
@@ -2315,6 +3614,30 @@ The screenshots are categorized.
 
 ![Screenshot](/screenshots/violet-light.png)
 
+### Warm Burnout Light
+
+![Screenshot](/screenshots/warm-burnout-light.png)
+
+### White Sands
+
+![Screenshot](/screenshots/white-sands.png)
+
+### Willow Grove
+
+![Screenshot](/screenshots/willow-grove.png)
+
+### X Helsinki
+
+![Screenshot](/screenshots/x-helsinki.png)
+
+### X London
+
+![Screenshot](/screenshots/x-london.png)
+
+### X Madrid
+
+![Screenshot](/screenshots/x-madrid.png)
+
 ### Xcode Light hc
 
 ![Screenshot](/screenshots/xcode-light-hc.png)
@@ -2322,6 +3645,30 @@ The screenshots are categorized.
 ### Xcode Light
 
 ![Screenshot](/screenshots/xcode-light.png)
+
+### Y2K Chrome
+
+![Screenshot](/screenshots/y2k-chrome.png)
+
+### Yngwie's Strat
+
+![Screenshot](/screenshots/yngwies-strat.png)
+
+### Zacess Cream
+
+![Screenshot](/screenshots/zacess-cream.png)
+
+### Zacess Deep Contrast Light
+
+![Screenshot](/screenshots/zacess-deep-contrast-light.png)
+
+### Zacess High Contrast Light
+
+![Screenshot](/screenshots/zacess-high-contrast-light.png)
+
+### Zacess Light
+
+![Screenshot](/screenshots/zacess-light.png)
 
 ### Zenbones Light
 
@@ -2529,7 +3876,21 @@ If you still need a color scheme with .yml, you can get it [here](https://github
 
 ### Ghostty color schemes
 
-Copy the theme content from `ghostty/` and paste the content in your Ghostty config file, at `~/.config/ghostty/config`.
+Copy theme files from `ghostty/` into `~/.config/ghostty/themes/` (or paste the content into your Ghostty config). Set `theme = <file name>` in `~/.config/ghostty/config`.
+
+If Ghostty reports a theme not found after an upgrade, run `ghostty +list-themes` — Ghostty’s **bundled** theme names can change between releases (for example Ghostty 1.2.0). Themes from this repository keep stable file names under `ghostty/`.
+
+### Otty color schemes
+
+Copy `.ottytheme` files from `otty/` into `~/.config/otty/themes/` (Windows: `%APPDATA%\otty\themes\`), then pick the theme in Settings → Appearance → Themes, or set `theme = <slug>` in Otty’s config.
+
+You can also import a file via Settings → Appearance → Import Theme → Otty, double-click an `.ottytheme` in Finder, or:
+
+```sh
+otty import ./otty/0x96f.ottytheme --activate
+```
+
+Otty can also import iTerm2, Kitty, Alacritty, and Ghostty theme files from this repository if you prefer those formats. See [Otty theme docs](https://docs.otty.sh/customization/themes).
 
 ### Rio color schemes
 
@@ -2555,38 +3916,52 @@ These schemes work with any terminal emulator with support for the OSC 4 escape 
 Copy the shell script from `generic/` and paste the script to `~/bin/set-colors.sh`, or wherever you prefer to put shell scripts.
 Then add `bash ~/bin/set-colors.sh` to your shell's config file (`~/.bashrc`, `~/.zshrc`, etc).
 
+For GNOME’s modern terminal (Ptyxis), prefer the dedicated `ptyxis/` palettes instead of OSC scripts.
+
+### Machine-readable schemes (JSONL)
+
+Committed machine-readable sources:
+
+- `yaml/*.yml` — one YAML file per scheme (best for importers / Nix without XML)
+- `windowsterminal/*.json` — Windows Terminal JSON objects
+
+`tools/gen.py` also writes a local `schemes.jsonl` (gitignored): one JSON object per line with the full color map used by screenshot tooling. Run `python tools/gen.py` to regenerate it.
+
 ### Previewing color schemes
 
-[preview.rb](tools/preview.rb) is a simple script that allows you to preview
-the color schemes without having to import them. It parses .itermcolors files
-and applies the colors to the current session using [iTerm's proprietary
-escape codes](https://iterm2.com/documentation-escape-codes.html). As noted in
-the linked page, it doesn't run on tmux or screen.
+[preview_theme.py](tools/preview_theme.py) renders a full visual preview in the
+terminal using inline truecolor escape codes. It does **not** modify your
+terminal palette — safe to run in any truecolor-capable terminal (iTerm2, Kitty,
+WezTerm, Ghostty, Cursor, etc.).
 
 ```sh
-# Apply AdventureTime scheme to the current session
-tools/preview.rb schemes/AdventureTime.itermcolors
+# Preview by scheme name
+python3 tools/preview_theme.py -s "Your Theme Name"
 
-# Apply the schemes in turn.
-# - Press (almost) any key to advance; hit CTRL-C or ESC to stop
-# - Press the delete key to go back
-tools/preview.rb schemes/*
+# Preview from source files
+python3 tools/preview_theme.py schemes/Molokai.itermcolors
+python3 tools/preview_theme.py yaml/Clear Dark.yml
+
+# Browse multiple themes: ← → navigate, q quit
+python3 tools/preview_theme.py -s "Molokai" "Dracula"
 ```
 
-#### Previewing color schemes in other terminal emulators
+The preview shows the ANSI palette, surface colors (foreground, background,
+selection, cursor), and semantic samples (errors, git status, directory listing).
 
-[preview-generic.sh](tools/preview-generic.sh) is a script which can preview
-the themes in any terminal emulator which has support for the OSC 4 escape
-codes. It works by running the shell scripts from the `generic/` directory.
+#### Live palette preview (mutates terminal colors)
+
+[preview-generic.sh](tools/preview-generic.sh) applies OSC 4 palette changes by
+sourcing shell scripts from `generic/`. Use this only when you want the current
+session recolored.
 
 ```sh
-# Apply AdventureTime scheme to the current session
-bash generic/AdventureTime.sh
-
-# Apply the schemes in turn
-# - Press left/right arrow keys to navigate, press `q` to stop
-./tools/preview-generic.sh generic/*
+bash generic/Molokai.sh
+./tools/preview-generic.sh generic/Molokai.sh generic/Dracula.sh
 ```
+
+[preview.rb](tools/preview.rb) is deprecated (broken on current `.itermcolors`
+files). Prefer `preview_theme.py`.
 
 ---
 

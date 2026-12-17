@@ -2,6 +2,13 @@
 title: Acció de regla
 ---
 
+<Callout type="info" title="Canvis a sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Canvis a sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ No disponible quan `method` s’estableix a `drop`.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Obsolets
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ Si no es detecta cap protocol, els ports següents es reconeixeran com a protoco
 
 Fragmenta les negociacions TLS per eludir tallafocs.
 
-Aquesta funció està pensada per eludir tallafocs senzills basats en la **coincidència de paquets en text pla**
-i no s’ha d’utilitzar per eludir censura real.
-
-A causa del baix rendiment, prova primer `tls_record_fragment` i aplica-ho només als noms de servidor que se sàpiga que estan bloquejats.
-
-A Linux, plataformes d’Apple i Windows (calen privilegis d’administrador),
-el temps d’espera es pot detectar automàticament. En cas contrari, es recorre a
-esperar un temps fix especificat per `tls_fragment_fallback_delay`.
-
-A més, si el temps d’espera real és inferior a 20ms, també es recorre a un temps d’espera fix,
-perquè la destinació es considera local o darrere d’un servidor intermediari transparent.
+Consulta [`fragment`](/configuration/shared/tls/#fragment) de TLS de sortida per obtenir més detalls.
 
 #### tls_fragment_fallback_delay
 
-El valor de reserva utilitzat quan la segmentació TLS no pot determinar automàticament el temps d’espera.
-
-Per defecte s’utilitza `500ms`.
+Consulta [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) de TLS de sortida per obtenir més detalls.
 
 #### tls_record_fragment
 
-Fragmenta la negociació TLS en diversos registres TLS per eludir tallafocs.
+<Callout type="error" title="Obsolet a sing-box 1.15.0">
+
+`tls_record_fragment` és obsolet i s’eliminarà a sing-box 1.17.0; consulta [Migració](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

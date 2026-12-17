@@ -39,9 +39,9 @@ internal static class WindowsService
         }
     }
 
-    internal static Task<bool> EnsureRunningAsync() => IsRunning ? Task.FromResult(true) : InstallAsync();
-
     internal static Task<bool> InstallAsync() => RunElevatedAsync("install");
+
+    internal static Task<bool> StartAsync() => RunElevatedAsync("start");
 
     internal static Task<bool> UninstallAsync() => RunElevatedAsync("uninstall");
 

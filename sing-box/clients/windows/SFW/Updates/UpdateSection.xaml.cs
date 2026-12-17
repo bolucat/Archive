@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using SFW.Services;
 using SFW.Settings;
 
 namespace SFW.Updates;
@@ -8,6 +9,7 @@ namespace SFW.Updates;
 public sealed partial class UpdateSection : UserControl, IDisposable
 {
     private readonly Preferences _preferences;
+    private readonly RuntimeController _runtime;
     private readonly FrameworkElement _root;
     private readonly Action _quit;
     private readonly Action<Action> _whenLoaded;
@@ -19,16 +21,16 @@ public sealed partial class UpdateSection : UserControl, IDisposable
     private bool _checking;
     private bool Beta => Channel.SelectedIndex == 1;
 
-    internal UpdateSection(Preferences preferences, FrameworkElement root, Action quit, Action<Action> whenLoaded, Func<Func<Task>, Task> present)
+    internal UpdateSection(Preferences preferences, RuntimeController runtime, FrameworkElement root, Action quit, Action<Action> whenLoaded, Func<Func<Task>, Task> present)
     {
         InitializeComponent();
         _preferences = preferences;
+        _runtime = runtime;
         _root = root;
         _quit = quit;
         _whenLoaded = whenLoaded;
         _present = present;
         _token = preferences.Read("github_token");
-        if (_token.StartsWith("safe-storage:", StringComparison.Ordinal)) _token = "";
         Channel.SelectedIndex = preferences.Read("update_track", UpdateInfo.Prerelease ? "beta" : "stable") == "beta" ? 1 : 0;
         Channel.SelectionChanged += (_, _) =>
         {
@@ -114,10 +116,18 @@ public sealed partial class UpdateSection : UserControl, IDisposable
     private async void EditTokenClick(object sender, RoutedEventArgs args)
     {
         if (_checking) return;
-        var dialog = new GitHubTokenDialog(_token, Beta) { XamlRoot = _root.XamlRoot };
-        await DialogQueue.ShowAsync(dialog);
-        if (_closing.IsCancellationRequested || dialog.ResultToken is not { } token) return;
-        _token = token;
+        var input = new PasswordBox { Password = _token, PlaceholderText = "Get higher GitHub API rate limits" };
+        var dialog = new ContentDialog
+        {
+            XamlRoot = _root.XamlRoot,
+            Title = "GitHub token",
+            Content = input,
+            PrimaryButtonText = "Save",
+            CloseButtonText = "Cancel",
+            DefaultButton = ContentDialogButton.Primary,
+        };
+        if (await DialogQueue.ShowAsync(dialog) != ContentDialogResult.Primary || _closing.IsCancellationRequested) return;
+        _token = input.Password.ReplaceLineEndings("").Trim();
         _preferences.Write("github_token", _token.Length > 0 ? _token : null);
     }
 
@@ -131,7 +141,7 @@ public sealed partial class UpdateSection : UserControl, IDisposable
         _checking = true;
         CheckCard.IsBusy = true;
         CheckCard.Header = "Checking…";
-        CheckCard.IsEnabled = ForceCheckItem.IsEnabled = Available.IsEnabled = TokenButton.IsEnabled = false;
+        CheckCard.IsEnabled = ForceCheckItem.IsEnabled = Available.IsEnabled = TokenCard.IsEnabled = false;
         try
         {
             var beta = Beta;
@@ -159,7 +169,7 @@ public sealed partial class UpdateSection : UserControl, IDisposable
             _checking = false;
             CheckCard.IsBusy = false;
             CheckCard.Header = "Check for updates";
-            CheckCard.IsEnabled = ForceCheckItem.IsEnabled = Available.IsEnabled = TokenButton.IsEnabled = true;
+            CheckCard.IsEnabled = ForceCheckItem.IsEnabled = Available.IsEnabled = TokenCard.IsEnabled = true;
         }
     }
 
@@ -170,7 +180,7 @@ public sealed partial class UpdateSection : UserControl, IDisposable
 
     private async Task ShowUpdateAsync(UpdateInfo info)
     {
-        var dialog = new UpdateDialog(info, _closing.Token) { XamlRoot = _root.XamlRoot };
+        var dialog = new UpdateDialog(info, _runtime, _closing.Token) { XamlRoot = _root.XamlRoot };
         dialog.Opened += (_, _) => _preferences.Write("last_shown_update_version", info.VersionName);
         await DialogQueue.ShowAsync(dialog);
         if (dialog.Updated) _quit();

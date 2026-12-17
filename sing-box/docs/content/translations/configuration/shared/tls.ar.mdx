@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // مهمل
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ title: TLS
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -675,31 +679,29 @@ echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/
 
 تجزئة مصافحات TLS لتجاوز جدران الحماية.
 
-صُمِّمت هذه الميزة لتجاوز جدران الحماية البسيطة المعتمدة على **مطابقة الحزم النصية الواضحة**،
-ويجب عدم استخدامها لتجاوز الرقابة الحقيقية.
-
-نظرًا لانخفاض الأداء، يُرجى تجربة `record_fragment` أولًا، وتطبيقه فقط على أسماء الخوادم المعروف أنها محجوبة.
-
-على Linux ومنصات Apple وWindows (يتطلب صلاحيات المسؤول)،
-يمكن اكتشاف وقت الانتظار تلقائيًا. وخلاف ذلك، يعود النظام إلى
-الانتظار لمدة ثابتة يحددها `fragment_fallback_delay`.
-
-بالإضافة إلى ذلك، إذا كان وقت الانتظار الفعلي أقل من 20ms، فسيعود أيضًا إلى الانتظار لمدة ثابتة،
-لأن الوجهة تُعدّ محلية أو خلف وكيل شفاف.
+| القيمة     | الوصف                                                    |
+|------------|----------------------------------------------------------|
+| `segment`  | تجزئة مصافحة TLS إلى عدة مقاطع TCP.                      |
+| `disorder` | تجزئة مصافحة TLS إلى عدة مقاطع TCP تُسلَّم بغير ترتيبها. |
+| `record`   | تجزئة مصافحة TLS إلى عدة سجلات TLS.                      |
 
 #### fragment_fallback_delay
 
 **عميل فقط**
 
-القيمة الاحتياطية المستخدمة عندما لا تتمكن تجزئة TLS من تحديد وقت الانتظار تلقائيًا.
+لا يسري إلا عند تعيين `fragment` إلى `segment`.
+
+التأخير الاحتياطي بين مقاطع TCP.
 
 تُستخدم `500ms` افتراضيًا.
 
 #### record_fragment
 
-**عميل فقط**
+<Callout type="error" title="مُهمَل في sing-box 1.15.0">
 
-تجزئة مصافحة TLS إلى عدة سجلات TLS لتجاوز جدران الحماية.
+`record_fragment` مُهمَل وستتم إزالته في sing-box 1.17.0، راجع [الترحيل](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

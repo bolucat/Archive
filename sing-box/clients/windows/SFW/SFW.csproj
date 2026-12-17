@@ -27,6 +27,6 @@
     <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.7.2" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
     <PackageReference Include="QRCoder" Version="1.9.0" />
-    <PackageReference Include="SagerNet.Libghostty.WinUI" Version="0.1.0-alpha.4" />
+    <PackageReference Include="SagerNet.Libghostty.WinUI" Version="0.1.0-alpha.5" />
   </ItemGroup>
 </Project>

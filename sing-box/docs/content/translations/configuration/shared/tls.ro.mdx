@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Învechit
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ Câmpuri neacceptate:
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -674,31 +678,29 @@ Dacă este gol, pentru interogări se utilizează `server_name`.
 
 Fragmentează negocierile TLS pentru a ocoli firewall-urile.
 
-Această funcție este destinată ocolirii firewall-urilor simple bazate pe **potrivirea pachetelor în text clar**
-și nu trebuie utilizată pentru a ocoli cenzura reală.
-
-Din cauza performanței scăzute, încercați mai întâi `record_fragment` și aplicați-o doar numelor de server cunoscute ca fiind blocate.
-
-Pe Linux, platformele Apple și Windows (sunt necesare privilegii de administrator),
-timpul de așteptare poate fi detectat automat. În caz contrar, se va reveni la
-așteptarea unui timp fix specificat prin `fragment_fallback_delay`.
-
-În plus, dacă timpul real de așteptare este mai mic de 20 ms, se va reveni de asemenea la timpul fix,
-deoarece ținta este considerată locală sau în spatele unui proxy transparent.
+| Valoare    | Descriere                                                                       |
+|------------|---------------------------------------------------------------------------------|
+| `segment`  | Fragmentează negocierea TLS în mai multe segmente TCP.                          |
+| `disorder` | Fragmentează negocierea TLS în mai multe segmente TCP livrate în afara ordinii. |
+| `record`   | Fragmentează negocierea TLS în mai multe înregistrări TLS.                      |
 
 #### fragment_fallback_delay
 
 **Doar client**
 
-Valoarea de rezervă utilizată atunci când segmentarea TLS nu poate determina automat timpul de așteptare.
+Are efect numai când `fragment` este setat la `segment`.
+
+Întârzierea de rezervă dintre segmentele TCP.
 
 Implicit se utilizează `500ms`.
 
 #### record_fragment
 
-**Doar client**
+<Callout type="error" title="Învechit în sing-box 1.15.0">
 
-Fragmentează negocierea TLS în mai multe înregistrări TLS pentru a ocoli firewall-urile.
+`record_fragment` este învechit și va fi eliminat în sing-box 1.17.0; consultați [Migrare](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

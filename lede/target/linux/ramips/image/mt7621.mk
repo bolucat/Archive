@@ -295,7 +295,7 @@ define Device/alfa-network_quad-e4g
   DEVICE_VENDOR := ALFA Network
   DEVICE_MODEL := Quad-E4G
   DEVICE_PACKAGES := kmod-ata-ahci kmod-mmc-mtk kmod-usb3 \
-	-wpad-basic-mbedtls
+	-wpad-openssl
   SUPPORTED_DEVICES += quad-e4g
 endef
 TARGET_DEVICES += alfa-network_quad-e4g
@@ -370,7 +370,7 @@ define Device/asiarf_ap7621-001
   DEVICE_VENDOR := AsiaRF
   DEVICE_MODEL := AP7621-001
   DEVICE_PACKAGES := kmod-mmc-mtk kmod-mt76x2 kmod-usb3 \
-	-wpad-basic-mbedtls -uboot-envtools
+	-wpad-openssl -uboot-envtools
 endef
 TARGET_DEVICES += asiarf_ap7621-001
 
@@ -392,7 +392,7 @@ define Device/asiarf_ap7621-nv1
   DEVICE_VENDOR := AsiaRF
   DEVICE_MODEL := AP7621-NV1
   DEVICE_PACKAGES := kmod-mmc-mtk kmod-mt76x2 kmod-usb3 \
-	-wpad-basic-mbedtls -uboot-envtools
+	-wpad-openssl -uboot-envtools
 endef
 TARGET_DEVICES += asiarf_ap7621-nv1
 
@@ -648,7 +648,8 @@ define Device/buffalo_wsr-2533dhpl
   IMAGE/sysupgrade.bin := trx | pad-rootfs | append-metadata
   DEVICE_PACKAGES := kmod-mt7615e kmod-mt7615-firmware -uboot-envtools
 endef
-TARGET_DEVICES += buffalo_wsr-2533dhpl
+# The firmware exceeds the 7936 KiB image limit.
+# TARGET_DEVICES += buffalo_wsr-2533dhpl
 
 define Device/buffalo_wsr-2533dhplx
   $(Device/dsa-migration)
@@ -784,7 +785,7 @@ define Device/cudy_c200p
   DEVICE_MODEL := C200P
   IMAGE_SIZE := 15872k
   UIMAGE_NAME := R74
-  DEVICE_PACKAGES := -uboot-envtools -wpad-basic-mbedtls kmod-usb3
+  DEVICE_PACKAGES := -uboot-envtools -wpad-openssl kmod-usb3
 endef
 TARGET_DEVICES += cudy_c200p
 
@@ -831,7 +832,7 @@ define Device/cudy_r700
   DEVICE_MODEL := R700
   IMAGE_SIZE := 15872k
   UIMAGE_NAME := R29
-  DEVICE_PACKAGES := -uboot-envtools -wpad-basic-mbedtls
+  DEVICE_PACKAGES := -uboot-envtools -wpad-openssl
 endef
 TARGET_DEVICES += cudy_r700
 
@@ -1212,7 +1213,7 @@ define Device/dual-q_h721
   DEVICE_VENDOR := Dual-Q
   DEVICE_MODEL := H721
   DEVICE_PACKAGES := kmod-ata-ahci kmod-mmc-mtk kmod-usb3 \
-	-wpad-basic-mbedtls -uboot-envtools
+	-wpad-openssl -uboot-envtools
 endef
 TARGET_DEVICES += dual-q_h721
 
@@ -1389,7 +1390,8 @@ define Device/elecom_wrc-1167gs2-b
   DEVICE_MODEL := WRC-1167GS2-B
   ELECOM_HWNAME := WRC-1167GS2
 endef
-TARGET_DEVICES += elecom_wrc-1167gs2-b
+# The firmware exceeds the 11264 KiB image limit.
+# TARGET_DEVICES += elecom_wrc-1167gs2-b
 
 define Device/elecom_wrc-1167gst2
   $(Device/elecom_wrc-gs)
@@ -1405,7 +1407,8 @@ define Device/elecom_wrc-1750gs
   DEVICE_MODEL := WRC-1750GS
   ELECOM_HWNAME := WRC-1750GS
 endef
-TARGET_DEVICES += elecom_wrc-1750gs
+# The firmware exceeds the 11264 KiB image limit.
+# TARGET_DEVICES += elecom_wrc-1750gs
 
 define Device/elecom_wrc-1750gst2
   $(Device/elecom_wrc-gs)
@@ -1421,7 +1424,8 @@ define Device/elecom_wrc-1750gsv
   DEVICE_MODEL := WRC-1750GSV
   ELECOM_HWNAME := WRC-1750GSV
 endef
-TARGET_DEVICES += elecom_wrc-1750gsv
+# The firmware exceeds the 11264 KiB image limit.
+# TARGET_DEVICES += elecom_wrc-1750gsv
 
 define Device/elecom_wrc-1900gst
   $(Device/elecom_wrc-gs)
@@ -1429,7 +1433,8 @@ define Device/elecom_wrc-1900gst
   DEVICE_MODEL := WRC-1900GST
   ELECOM_HWNAME := WRC-1900GST
 endef
-TARGET_DEVICES += elecom_wrc-1900gst
+# The firmware exceeds the 11264 KiB image limit.
+# TARGET_DEVICES += elecom_wrc-1900gst
 
 define Device/elecom_wrc-2533ghbk2-t
   $(Device/dsa-migration)
@@ -1443,7 +1448,8 @@ define Device/elecom_wrc-2533ghbk2-t
 	elecom-product-header WRC-2533GHBK2-T
   DEVICE_PACKAGES := kmod-mt7615e kmod-mt7615-firmware -uboot-envtools
 endef
-TARGET_DEVICES += elecom_wrc-2533ghbk2-t
+# The firmware exceeds the 7808 KiB image limit.
+# TARGET_DEVICES += elecom_wrc-2533ghbk2-t
 
 define Device/elecom_wrc-2533ghbk-i
   $(Device/dsa-migration)
@@ -1457,7 +1463,8 @@ define Device/elecom_wrc-2533ghbk-i
 	elecom-product-header WRC-2533GHBK-I
   DEVICE_PACKAGES := kmod-mt7615e kmod-mt7615-firmware -uboot-envtools
 endef
-TARGET_DEVICES += elecom_wrc-2533ghbk-i
+# The firmware exceeds the 9856 KiB image limit.
+# TARGET_DEVICES += elecom_wrc-2533ghbk-i
 
 define Device/elecom_wrc-2533gs2
   $(Device/elecom_wrc-gs)
@@ -1465,7 +1472,8 @@ define Device/elecom_wrc-2533gs2
   DEVICE_MODEL := WRC-2533GS2
   ELECOM_HWNAME := WRC-2533GS2
 endef
-TARGET_DEVICES += elecom_wrc-2533gs2
+# The firmware exceeds the 11264 KiB image limit.
+# TARGET_DEVICES += elecom_wrc-2533gs2
 
 define Device/elecom_wrc-2533gst
   $(Device/elecom_wrc-gs)
@@ -1473,7 +1481,8 @@ define Device/elecom_wrc-2533gst
   DEVICE_MODEL := WRC-2533GST
   ELECOM_HWNAME := WRC-2533GST
 endef
-TARGET_DEVICES += elecom_wrc-2533gst
+# The firmware exceeds the 11264 KiB image limit.
+# TARGET_DEVICES += elecom_wrc-2533gst
 
 define Device/elecom_wrc-2533gst2
   $(Device/elecom_wrc-gs)
@@ -1631,7 +1640,7 @@ define Device/gnubee_gb-pc1
   DEVICE_VENDOR := GnuBee
   DEVICE_MODEL := GB-PC1
   DEVICE_PACKAGES := kmod-ata-ahci kmod-usb3 kmod-mmc-mtk \
-	-wpad-basic-mbedtls -uboot-envtools
+	-wpad-openssl -uboot-envtools
   IMAGE_SIZE := 32448k
 endef
 TARGET_DEVICES += gnubee_gb-pc1
@@ -1642,7 +1651,7 @@ define Device/gnubee_gb-pc2
   DEVICE_VENDOR := GnuBee
   DEVICE_MODEL := GB-PC2
   DEVICE_PACKAGES := kmod-ata-ahci kmod-usb3 kmod-mmc-mtk \
-	-wpad-basic-mbedtls -uboot-envtools
+	-wpad-openssl -uboot-envtools
   IMAGE_SIZE := 32448k
 endef
 TARGET_DEVICES += gnubee_gb-pc2
@@ -1800,7 +1809,8 @@ define Device/iodata_wn-ax1167gr
   DEVICE_VENDOR := I-O DATA
   DEVICE_MODEL := WN-AX1167GR
 ifeq ($(IB),)
-  ARTIFACTS := initramfs-factory.bin
+  # Only the factory initramfs exceeds the 7680 KiB limit.
+  # ARTIFACTS := initramfs-factory.bin
   ARTIFACT/initramfs-factory.bin := append-image-stage initramfs-kernel.bin | \
 	check-size 7680k | senao-header -r 0x30a -p 0x1055 -t 4
 endif
@@ -1908,7 +1918,8 @@ define Device/iodata_wn-gx300gr
   DEVICE_MODEL := WN-GX300GR
   DEVICE_PACKAGES := kmod-mt7603 -uboot-envtools
 endef
-TARGET_DEVICES += iodata_wn-gx300gr
+# The firmware exceeds the 7616 KiB image limit.
+# TARGET_DEVICES += iodata_wn-gx300gr
 
 define Device/iodata_wnpr2600g
   $(Device/dsa-migration)
@@ -2037,7 +2048,7 @@ define Device/iptime_t5004
   UIMAGE_NAME := t5004
   DEVICE_VENDOR := ipTIME
   DEVICE_MODEL := T5004
-  DEVICE_PACKAGES := -wpad-basic-mbedtls
+  DEVICE_PACKAGES := -wpad-openssl
 endef
 TARGET_DEVICES += iptime_t5004
 
@@ -2245,7 +2256,8 @@ define Device/linksys_re6500
   DEVICE_PACKAGES := kmod-mt76x2 -uboot-envtools
   SUPPORTED_DEVICES += re6500
 endef
-TARGET_DEVICES += linksys_re6500
+# The firmware exceeds the 7872 KiB image limit.
+# TARGET_DEVICES += linksys_re6500
 
 define Device/linksys_re7000
   $(Device/uimage-lzma-loader)
@@ -2276,16 +2288,17 @@ define Device/mediatek_ap-mt7621a-v60
   DEVICE_VENDOR := Mediatek
   DEVICE_MODEL := AP-MT7621A-V60 EVB
   DEVICE_PACKAGES := kmod-usb3 kmod-mmc-mtk kmod-sound-mt7620 \
-	 -wpad-basic-mbedtls -uboot-envtools
+	 -wpad-openssl -uboot-envtools
 endef
-TARGET_DEVICES += mediatek_ap-mt7621a-v60
+# The firmware exceeds the 7872 KiB image limit.
+# TARGET_DEVICES += mediatek_ap-mt7621a-v60
 
 define Device/mediatek_mt7621-eval-board
   $(Device/dsa-migration)
   IMAGE_SIZE := 15104k
   DEVICE_VENDOR := MediaTek
   DEVICE_MODEL := MT7621 EVB
-  DEVICE_PACKAGES := -wpad-basic-mbedtls -uboot-envtools
+  DEVICE_PACKAGES := -wpad-openssl -uboot-envtools
   SUPPORTED_DEVICES += mt7621
 endef
 TARGET_DEVICES += mediatek_mt7621-eval-board
@@ -2342,7 +2355,7 @@ TARGET_DEVICES += mikrotik_ltap-2hnd
 define Device/mikrotik_routerboard-750gr3
   $(Device/MikroTik)
   DEVICE_MODEL := RouterBOARD 750Gr3
-  DEVICE_PACKAGES += kmod-mmc-mtk -wpad-basic-mbedtls
+  DEVICE_PACKAGES += kmod-mmc-mtk -wpad-openssl
   SUPPORTED_DEVICES += mikrotik,rb750gr3
 endef
 TARGET_DEVICES += mikrotik_routerboard-750gr3
@@ -2350,14 +2363,14 @@ TARGET_DEVICES += mikrotik_routerboard-750gr3
 define Device/mikrotik_routerboard-760igs
   $(Device/MikroTik)
   DEVICE_MODEL := RouterBOARD 760iGS
-  DEVICE_PACKAGES += kmod-mmc-mtk kmod-sfp -wpad-basic-mbedtls
+  DEVICE_PACKAGES += kmod-mmc-mtk kmod-sfp -wpad-openssl
 endef
 TARGET_DEVICES += mikrotik_routerboard-760igs
 
 define Device/mikrotik_routerboard-m11g
   $(Device/MikroTik)
   DEVICE_MODEL := RouterBOARD M11G
-  DEVICE_PACKAGES := -wpad-basic-mbedtls
+  DEVICE_PACKAGES := -wpad-openssl
   SUPPORTED_DEVICES += mikrotik,rbm11g
 endef
 TARGET_DEVICES += mikrotik_routerboard-m11g
@@ -2365,7 +2378,7 @@ TARGET_DEVICES += mikrotik_routerboard-m11g
 define Device/mikrotik_routerboard-m33g
   $(Device/MikroTik)
   DEVICE_MODEL := RouterBOARD M33G
-  DEVICE_PACKAGES := kmod-mmc-mtk kmod-usb3 -wpad-basic-mbedtls
+  DEVICE_PACKAGES := kmod-mmc-mtk kmod-usb3 -wpad-openssl
   SUPPORTED_DEVICES += mikrotik,rbm33g
 endef
 TARGET_DEVICES += mikrotik_routerboard-m33g
@@ -2744,7 +2757,7 @@ define Device/planex_vr500
   IMAGE_SIZE := 65216k
   DEVICE_VENDOR := Planex
   DEVICE_MODEL := VR500
-  DEVICE_PACKAGES := kmod-usb3 -wpad-basic-mbedtls -uboot-envtools
+  DEVICE_PACKAGES := kmod-usb3 -wpad-openssl -uboot-envtools
   SUPPORTED_DEVICES += vr500
 endef
 TARGET_DEVICES += planex_vr500
@@ -2930,7 +2943,8 @@ define Device/storylink_sap-g3200u3
 	-uboot-envtools
   SUPPORTED_DEVICES += sap-g3200u3
 endef
-TARGET_DEVICES += storylink_sap-g3200u3
+# The firmware exceeds the 7872 KiB image limit.
+# TARGET_DEVICES += storylink_sap-g3200u3
 
 define Device/telco-electronics_x1
   $(Device/dsa-migration)
@@ -2998,7 +3012,7 @@ define Device/thunder_timecloud
   IMAGE_SIZE := 16064k
   DEVICE_VENDOR := Thunder
   DEVICE_MODEL := Timecloud
-  DEVICE_PACKAGES := kmod-usb3 -wpad-basic-mbedtls -uboot-envtools
+  DEVICE_PACKAGES := kmod-usb3 -wpad-openssl -uboot-envtools
   SUPPORTED_DEVICES += timecloud
 endef
 TARGET_DEVICES += thunder_timecloud
@@ -3180,7 +3194,7 @@ define Device/tplink_er605-v1
   DEVICE_ALT0_VENDOR := TP-Link
   DEVICE_ALT0_MODEL := TL-R605
   DEVICE_ALT0_VARIANT := v1
-  DEVICE_PACKAGES := -wpad-basic-mbedtls -uboot-envtools
+  DEVICE_PACKAGES := -wpad-openssl -uboot-envtools
   IMAGE_SIZE := 13760k
 endef
 TARGET_DEVICES += tplink_er605-v1
@@ -3195,7 +3209,7 @@ define Device/tplink_er605-v2
   DEVICE_ALT0_VENDOR := TP-Link
   DEVICE_ALT0_MODEL := FR205
   DEVICE_ALT0_VARIANT := v1
-  DEVICE_PACKAGES := -wpad-basic-mbedtls kmod-usb3 -uboot-envtools
+  DEVICE_PACKAGES := -wpad-openssl kmod-usb3 -uboot-envtools
   KERNEL_IN_UBI := 1
   KERNEL_LOADADDR := 0x82000000
   KERNEL := kernel-bin | relocate-kernel $(loadaddr-y) | lzma | \
@@ -3275,7 +3289,8 @@ define Device/tplink_re350-v1
   IMAGE_SIZE := 6016k
   SUPPORTED_DEVICES += re350-v1
 endef
-TARGET_DEVICES += tplink_re350-v1
+# The firmware exceeds the 6016 KiB image limit.
+# TARGET_DEVICES += tplink_re350-v1
 
 define Device/tplink_re500-v1
   $(Device/dsa-migration)
@@ -3308,7 +3323,8 @@ define Device/tplink_re650-v2
   TPLINK_BOARD_ID := RE650-V2
   IMAGE_SIZE := 7994k
 endef
-TARGET_DEVICES += tplink_re650-v2
+# The firmware exceeds the 7994 KiB image limit.
+# TARGET_DEVICES += tplink_re650-v2
 
 define Device/tplink_tl-wpa8631p-v3
   $(Device/dsa-migration)
@@ -3320,7 +3336,8 @@ define Device/tplink_tl-wpa8631p-v3
   TPLINK_BOARD_ID := TL-WPA8631P-V3
   IMAGE_SIZE := 7232k
 endef
-TARGET_DEVICES += tplink_tl-wpa8631p-v3
+# The firmware exceeds the 7232 KiB image limit.
+# TARGET_DEVICES += tplink_tl-wpa8631p-v3
 
 define Device/ubnt_edgerouter_common
   $(Device/dsa-migration)
@@ -3330,7 +3347,7 @@ define Device/ubnt_edgerouter_common
   FILESYSTEMS := squashfs
   KERNEL_SIZE := 6144k
   IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
-  DEVICE_PACKAGES += -wpad-basic-mbedtls -uboot-envtools
+  DEVICE_PACKAGES += -wpad-openssl -uboot-envtools
   DEVICE_COMPAT_VERSION := 2.0
   DEVICE_COMPAT_MESSAGE :=  Partition table has been changed due to kernel size restrictions. \
     Refer to the wiki page for instructions to migrate to the new layout: \
@@ -3422,7 +3439,7 @@ define Device/unielec_u7621-06-16m
   DEVICE_MODEL := U7621-06
   DEVICE_VARIANT := 16M
   DEVICE_PACKAGES := kmod-ata-ahci kmod-mmc-mtk kmod-usb3 \
-	-wpad-basic-mbedtls -uboot-envtools
+	-wpad-openssl -uboot-envtools
   SUPPORTED_DEVICES += u7621-06-256M-16M unielec,u7621-06-256m-16m
 endef
 TARGET_DEVICES += unielec_u7621-06-16m
@@ -3435,7 +3452,7 @@ define Device/unielec_u7621-06-32m
   DEVICE_MODEL := U7621-06
   DEVICE_VARIANT := 32M
   DEVICE_PACKAGES := kmod-ata-ahci kmod-mmc-mtk kmod-usb3 \
-	-wpad-basic-mbedtls -uboot-envtools
+	-wpad-openssl -uboot-envtools
   SUPPORTED_DEVICES += unielec,u7621-06-32m
 endef
 TARGET_DEVICES += unielec_u7621-06-32m
@@ -3448,7 +3465,7 @@ define Device/unielec_u7621-06-64m
   DEVICE_MODEL := U7621-06
   DEVICE_VARIANT := 64M
   DEVICE_PACKAGES := kmod-ata-ahci kmod-mmc-mtk kmod-usb3 \
-	-wpad-basic-mbedtls -uboot-envtools
+	-wpad-openssl -uboot-envtools
   SUPPORTED_DEVICES += unielec,u7621-06-512m-64m
 endef
 TARGET_DEVICES += unielec_u7621-06-64m
@@ -3587,7 +3604,8 @@ define Device/winstars_ws-wn583a6
   KERNEL_INITRAMFS_SUFFIX := -WN583A6$$(KERNEL_SUFFIX)
   DEVICE_PACKAGES := kmod-mt7603 kmod-mt7615e kmod-mt7615-firmware -uboot-envtools
 endef
-TARGET_DEVICES += winstars_ws-wn583a6
+# The firmware exceeds the 7872 KiB image limit.
+# TARGET_DEVICES += winstars_ws-wn583a6
 
 define Device/wodesys_wd-r1802u
   $(Device/dsa-migration)
@@ -3739,7 +3757,7 @@ define Device/xiaoyu_xy-c5
   IMAGE_SIZE := 32448k
   DEVICE_VENDOR := XiaoYu
   DEVICE_MODEL := XY-C5
-  DEVICE_PACKAGES := kmod-ata-ahci kmod-usb3 -wpad-basic-mbedtls \
+  DEVICE_PACKAGES := kmod-ata-ahci kmod-usb3 -wpad-openssl \
 	-uboot-envtools
 endef
 TARGET_DEVICES += xiaoyu_xy-c5
@@ -3750,7 +3768,7 @@ define Device/xzwifi_creativebox-v1
   DEVICE_VENDOR := CreativeBox
   DEVICE_MODEL := v1
   DEVICE_PACKAGES := kmod-ata-ahci kmod-mt7603 kmod-mt76x2 kmod-mmc-mtk \
-	kmod-usb3 -wpad-basic-mbedtls -uboot-envtools
+	kmod-usb3 -wpad-openssl -uboot-envtools
 endef
 TARGET_DEVICES += xzwifi_creativebox-v1
 

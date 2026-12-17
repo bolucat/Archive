@@ -45,6 +45,79 @@ title: Μετεγκατάσταση
 </Tab>
 </Tabs>
 
+### Μετεγκατάσταση επιλογών κατακερματισμού TLS [#migrate-tls-fragmentation-options]
+
+Από το sing-box 1.15.0, οι μέθοδοι κατακερματισμού TLS καθορίζονται από τα [`fragment`](/configuration/shared/tls/#fragment) και [`tls_fragment`](/configuration/route/rule_action/#tls_fragment).
+
+<Tabs items={["Παρωχημένο", "Μετεγκατεστημένο"]}>
+<Tab value="Παρωχημένο">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="Μετεγκατεστημένο">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### Μετεγκατάσταση δεδομένων αυτόνομου προγράμματος-πελάτη macOS [#migrate-the-macos-standalone-client-data]

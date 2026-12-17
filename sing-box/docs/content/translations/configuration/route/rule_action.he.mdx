@@ -2,6 +2,13 @@
 title: פעולת כלל
 ---
 
+<Callout type="info" title="שינויים ב-sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="שינויים ב-sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ title: פעולת כלל
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // הוצא משימוש
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ title: פעולת כלל
 
 פיצול לחיצות היד של TLS כדי לעקוף חומות אש.
 
-תכונה זו נועדה לעקוף חומות אש פשוטות המבוססות על **התאמת מנות בטקסט גלוי**,
-ואין להשתמש בה לעקיפת צנזורה אמיתית.
-
-בשל ביצועים ירודים, כדאי לנסות קודם את `tls_record_fragment`, ולהחיל רק על שמות שרתים שידוע שהם חסומים.
-
-ב-Linux, בפלטפורמות Apple וב-Windows (נדרשות הרשאות מנהל),
-ניתן לזהות את זמן ההמתנה אוטומטית. אחרת, המערכת תחזור
-להמתנה לפרק זמן קבוע שצוין ב-`tls_fragment_fallback_delay`.
-
-בנוסף, אם זמן ההמתנה בפועל קצר מ-20ms, המערכת תחזור גם כן להמתנה לפרק זמן קבוע,
-מכיוון שהיעד נחשב מקומי או נמצא מאחורי Proxy שקוף.
+לפרטים, ראו את [`fragment`](/configuration/shared/tls/#fragment) ב-TLS יוצא.
 
 #### tls_fragment_fallback_delay
 
-ערך הגיבוי שמשמש כאשר פיצול TLS אינו יכול לקבוע אוטומטית את זמן ההמתנה.
-
-כברירת מחדל נעשה שימוש ב-`500ms`.
+לפרטים, ראו את [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) ב-TLS יוצא.
 
 #### tls_record_fragment
 
-פיצול לחיצת היד של TLS לכמה רשומות TLS כדי לעקוף חומות אש.
+<Callout type="error" title="הוצא משימוש ב-sing-box 1.15.0">
+
+‏`tls_record_fragment` הוצא משימוש ויוסר ב-sing-box 1.17.0; ראו [הגירה](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

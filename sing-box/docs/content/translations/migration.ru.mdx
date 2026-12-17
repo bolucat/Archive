@@ -47,6 +47,80 @@ title: Миграция
 </Tab>
 </Tabs>
 
+### Миграция параметров фрагментации TLS [#migrate-tls-fragmentation-options]
+
+Начиная с sing-box 1.15.0 способ фрагментации TLS задается параметрами [`fragment`](/configuration/shared/tls/#fragment)
+и [`tls_fragment`](/configuration/route/rule_action/#tls_fragment).
+
+<Tabs items={["Устарело", "После миграции"]}>
+<Tab value="Устарело">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="После миграции">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### Миграция данных автономного клиента macOS [#migrate-the-macos-standalone-client-data]

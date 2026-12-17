@@ -87,7 +87,7 @@ fn populate_request(request: &DataRequest, path: &str, title: &str) -> windows::
     let _apartment = Apartment::initialize(RO_INIT_MULTITHREADED)?;
     let file = StorageFile::GetFileFromPathAsync(&HSTRING::from(path))?.join()?;
     let item: IStorageItem = file.cast()?;
-    let items: IIterable<IStorageItem> = vec![Some(item)].into();
+    let items = IIterable::from_marshaled(vec![Some(item)])?;
     let data = request.Data()?;
     data.Properties()?.SetTitle(&HSTRING::from(title))?;
     data.SetStorageItemsReadOnly(&items)?;

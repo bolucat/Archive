@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // เลิกใช้แล้ว
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ title: TLS
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -673,31 +677,29 @@ ECH (Encrypted Client Hello) เป็นส่วนขยาย TLS ที่�
 
 แบ่งส่วนการจับมือ TLS เพื่อหลีกเลี่ยงไฟร์วอลล์
 
-ฟีเจอร์นี้มีไว้เพื่อหลีกเลี่ยงไฟร์วอลล์อย่างง่ายที่อาศัย**การจับคู่แพ็กเก็ตข้อความธรรมดา**
-และไม่ควรใช้เพื่อหลีกเลี่ยงการเซ็นเซอร์จริง
-
-เนื่องจากประสิทธิภาพต่ำ ควรลองใช้ `record_fragment` ก่อน และใช้เฉพาะกับชื่อเซิร์ฟเวอร์ที่ทราบว่าถูกบล็อกเท่านั้น
-
-บน Linux แพลตฟอร์ม Apple และ Windows (ต้องใช้สิทธิ์ผู้ดูแลระบบ)
-สามารถตรวจหาเวลารอได้โดยอัตโนมัติ มิฉะนั้นจะสลับไป
-รอตามเวลาคงที่ที่ระบุใน `fragment_fallback_delay`
-
-นอกจากนี้ หากเวลารอจริงน้อยกว่า 20ms ก็จะสลับไปรอตามเวลาคงที่เช่นกัน
-เนื่องจากถือว่าเป้าหมายอยู่ภายในเครื่องหรืออยู่หลังพร็อกซีแบบโปร่งใส
+| ค่า        | คำอธิบาย                                                             |
+|------------|----------------------------------------------------------------------|
+| `segment`  | แบ่งส่วนการจับมือ TLS ออกเป็นหลายเซกเมนต์ TCP                        |
+| `disorder` | แบ่งส่วนการจับมือ TLS ออกเป็นหลายเซกเมนต์ TCP และส่งแบบไม่เรียงลำดับ |
+| `record`   | แบ่งส่วนการจับมือ TLS ออกเป็นหลายเรคคอร์ด TLS                        |
 
 #### fragment_fallback_delay
 
 **สำหรับไคลเอนต์เท่านั้น**
 
-ค่าสำรองที่ใช้เมื่อการแบ่งส่วน TLS ไม่สามารถกำหนดเวลารอโดยอัตโนมัติได้
+มีผลเฉพาะเมื่อตั้งค่า `fragment` เป็น `segment`
+
+ค่าหน่วงเวลาสำรองระหว่างเซกเมนต์ TCP
 
 ใช้ `500ms` โดยค่าเริ่มต้น
 
 #### record_fragment
 
-**สำหรับไคลเอนต์เท่านั้น**
+<Callout type="error" title="เลิกใช้ใน sing-box 1.15.0">
 
-แบ่งส่วนการจับมือ TLS ออกเป็นหลายเรคคอร์ด TLS เพื่อหลีกเลี่ยงไฟร์วอลล์
+`record_fragment` เลิกใช้แล้วและจะถูกลบออกใน sing-box 1.17.0 ดู[การย้ายระบบ](/migration/#migrate-tls-fragmentation-options)
+
+</Callout>
 
 #### spoof
 

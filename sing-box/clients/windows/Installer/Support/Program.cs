@@ -76,15 +76,11 @@ namespace Box.Installer
                     if (process.HasExited) continue;
                     if (string.Equals(process.ProcessName, "SFW", StringComparison.OrdinalIgnoreCase))
                     {
-                        var result = RequestQuit(process, userId);
-                        if (result == 1 && process.SessionId != Process.GetCurrentProcess().SessionId)
-                        {
-                            try { process.Kill(); }
-                            catch (InvalidOperationException) when (process.HasExited) { }
-                            if (!process.WaitForExit(5000)) return 1;
-                            result = 0;
-                        }
-                        if (result != 0) return result;
+                        if (RequestQuit(process, userId) == 2) return 2;
+                        if (process.HasExited) continue;
+                        try { process.Kill(); }
+                        catch (InvalidOperationException) when (process.HasExited) { }
+                        if (!process.WaitForExit(5000)) return 1;
                     }
                     else
                     {
@@ -98,7 +94,6 @@ namespace Box.Installer
                     if (process.HasExited) continue;
                     var remaining = Math.Max(0, 3000 - (int)timer.ElapsedMilliseconds);
                     if (process.WaitForExit(remaining)) continue;
-                    if (!string.Equals(process.ProcessName, "sing-box", StringComparison.OrdinalIgnoreCase)) return 1;
                     try { process.Kill(); }
                     catch (InvalidOperationException) when (process.HasExited) { continue; }
                     if (!process.WaitForExit(5000)) return 1;

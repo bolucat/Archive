@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Kullanımdan kaldırıldı
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ Desteklenmeyen alanlar:
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -667,27 +671,29 @@ Boş bırakılırsa sorgular için `server_name` kullanılır.
 
 Güvenlik duvarlarını atlamak için TLS el sıkışmalarını parçalar.
 
-Bu özellik **düz metin paket eşleştirmesine** dayalı basit güvenlik duvarlarını aşmak için tasarlanmıştır ve gerçek sansürü aşmak için kullanılmamalıdır.
-
-Düşük performans nedeniyle önce `record_fragment` deneyin ve yalnızca engellendiği bilinen sunucu adlarına uygulayın.
-
-Linux, Apple platformları ve (yönetici ayrıcalığı gerektiren) Windows’ta bekleme süresi otomatik olarak algılanabilir. Aksi hâlde `fragment_fallback_delay` ile belirtilen sabit süreyi beklemeye geri döner.
-
-Ayrıca gerçek bekleme süresi 20ms’den azsa hedefin yerel veya saydam bir proxy arkasında olduğu varsayıldığından sabit süreyi beklemeye geri döner.
+| Değer      | Açıklama                                                                       |
+|------------|--------------------------------------------------------------------------------|
+| `segment`  | TLS el sıkışmasını birden fazla TCP segmentine parçalar.                       |
+| `disorder` | TLS el sıkışmasını sırasız teslim edilen birden fazla TCP segmentine parçalar. |
+| `record`   | TLS el sıkışmasını birden fazla TLS kaydına parçalar.                          |
 
 #### fragment_fallback_delay
 
 **Yalnızca istemci**
 
-TLS bölümlemesi bekleme süresini otomatik olarak belirleyemediğinde kullanılan yedek değer.
+Yalnızca `fragment` değeri `segment` olduğunda geçerlidir.
+
+TCP segmentleri arasındaki yedek gecikme.
 
 Varsayılan olarak `500ms` kullanılır.
 
 #### record_fragment
 
-**Yalnızca istemci**
+<Callout type="error" title="sing-box 1.15.0 sürümünde kullanımdan kaldırıldı">
 
-Güvenlik duvarlarını atlamak için TLS el sıkışmasını birden fazla TLS kaydına parçalar.
+`record_fragment` kullanımdan kaldırıldı ve sing-box 1.17.0 sürümünde kaldırılacak, [Geçiş](/migration/#migrate-tls-fragmentation-options) bölümüne bakın.
+
+</Callout>
 
 #### spoof
 

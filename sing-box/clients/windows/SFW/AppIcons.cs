@@ -27,7 +27,6 @@ public static class AppIcons
     public const string Branch = "\uF0A6";
     public const string Bug = "\uE219";
     public const string Checkmark = "\uE319";
-    public const string CheckmarkCircle = "\uF297";
     public const string ChevronDown = "\uF2A2";
     public const string ChevronRight = "\uF2AF";
     public const string ChevronUp = "\uF2B5";

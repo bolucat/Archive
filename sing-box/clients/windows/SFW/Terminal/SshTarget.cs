@@ -76,10 +76,6 @@ internal sealed record SshTarget(RemoteServer? Server, string Endpoint, Tailscal
 
     public CommandClient CreateClient()
     {
-        if (Server == null) return Libbox.NewStandaloneCommandClient()!;
-        using var options = Libbox.NewRemoteConnectionOptions();
-        options.URL = Server.ConnectUrl;
-        options.Secret = Server.Secret;
-        return Libbox.NewStandaloneRemoteCommandClient(options)!;
+        return Server == null ? Libbox.NewStandaloneCommandClient()! : Libbox.NewStandaloneRemoteCommandClient(Server.ConnectionOptions)!;
     }
 }

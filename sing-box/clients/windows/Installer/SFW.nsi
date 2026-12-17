@@ -123,7 +123,6 @@ Function .onInit
     Abort
   ${EndIf}
   !insertmacro Initialize
-  File /oname=$PLUGINSDIR\check-legacy-data.ps1 "check-legacy-data.ps1"
   Call SFWResolveServiceUser
   Call ReadInstallLocation
   ${If} $previousInstallDir == ""
@@ -245,6 +244,7 @@ FunctionEnd
 !macroend
 
 !define RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
+!define STARTUP_APPROVED_KEY "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"
 !macro MigrateLogin name
   ReadRegStr $0 HKU "$ServiceUserSid\${RUN_KEY}" "${name}"
   ${If} $0 == '"$previousInstallDir\sing-box.exe" --start-at-login'
@@ -253,6 +253,19 @@ FunctionEnd
   ${OrIf} $0 == '"$previousInstallDir\SFW.exe"'
     DeleteRegValue HKU "$ServiceUserSid\${RUN_KEY}" "${name}"
     WriteRegStr HKU "$ServiceUserSid\${RUN_KEY}" "SFW" '"$INSTDIR\SFW.exe" --start-at-login'
+    !if "${name}" != "SFW"
+      System::Call 'advapi32::RegGetValueW(p 0x80000003, w "$ServiceUserSid\${STARTUP_APPROVED_KEY}", w "${name}", i 0x8, p 0, @r1, *i 64) i.r2'
+      ${If} $2 == 0
+        System::Call '*$1(&i1.r3)'
+        IntOp $3 $3 & 1
+        DeleteRegValue HKU "$ServiceUserSid\${STARTUP_APPROVED_KEY}" "${name}"
+        ${If} $3 == 1
+          WriteRegBin HKU "$ServiceUserSid\${STARTUP_APPROVED_KEY}" "SFW" 030000000000000000000000
+        ${Else}
+          DeleteRegValue HKU "$ServiceUserSid\${STARTUP_APPROVED_KEY}" "SFW"
+        ${EndIf}
+      ${EndIf}
+    !endif
   ${EndIf}
 !macroend
 
@@ -308,6 +321,7 @@ FunctionEnd
   WriteRegStr HKLM "${TAILDROP_VERB_REGISTRY_KEY}" "Icon" '"$INSTDIR\SFW.exe",0'
   WriteRegStr HKLM "${TAILDROP_VERB_REGISTRY_KEY}" "MultiSelectModel" "Player"
   WriteRegStr HKLM "${TAILDROP_VERB_REGISTRY_KEY}\command" "" '"$INSTDIR\SFW.exe" --taildrop-send="%1"'
+  !insertmacro MigrateLogin "electron.app.sing-box"
   !insertmacro MigrateLogin "io.nekohasekai.sfw"
   !insertmacro MigrateLogin "sing-box"
   !insertmacro MigrateLogin "SFW"
@@ -327,72 +341,6 @@ FunctionEnd
   SetShellVarContext all
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 !macroend
-
-!macro CheckLegacyData options
-  nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\check-legacy-data.ps1" -InstallationDirectory "$previousInstallDir" -ApplicationDataDirectory "$previousApplicationDataDirectory" -UserSid "$ServiceUserSid" ${options}'
-  Pop $0
-!macroend
-
-Function MigrateLegacySettings
-  !insertmacro CheckLegacyData ""
-  ${If} $0 == 0
-    Return
-  ${ElseIf} $0 == 2
-    StrCpy $ServiceError "Update sing-box for Desktop first to migrate encrypted settings."
-    Return
-  ${ElseIf} $0 == 5
-    StrCpy $ServiceError "An unfinished settings migration left a backup in settings.db.pre-sfw."
-    Return
-  ${ElseIf} $0 != 1
-  ${OrIfNot} ${FileExists} "$PLUGINSDIR\sfw-migration-started"
-    StrCpy $ServiceError "Could not read the existing settings (error $0)."
-    Return
-  ${EndIf}
-  Exec '"$WINDIR\explorer.exe" "$previousInstallDir\sing-box.exe"'
-  !insertmacro CheckLegacyData "-Wait"
-  !insertmacro CloseApplication "$previousInstallDir"
-  !insertmacro CheckLegacyData "-Finalize"
-  ${If} $0 == 5
-    StrCpy $ServiceError "Could not restore settings.db. The original is saved as settings.db.pre-sfw in the application data directory."
-  ${ElseIf} $0 != 0
-    StrCpy $ServiceError "Could not migrate settings (error $0)."
-  ${EndIf}
-FunctionEnd
-
-Function CleanPreviousInstallation
-  Push $INSTDIR
-  StrCpy $INSTDIR "$Previous"
-  ${If} ${FileExists} "$INSTDIR\sing-box.exe"
-    RMDir /r /REBOOTOK "$INSTDIR\locales"
-    RMDir /r /REBOOTOK "$INSTDIR\resources"
-    Delete /REBOOTOK "$INSTDIR\chrome_100_percent.pak"
-    Delete /REBOOTOK "$INSTDIR\chrome_200_percent.pak"
-    Delete /REBOOTOK "$INSTDIR\d3dcompiler_47.dll"
-    Delete /REBOOTOK "$INSTDIR\dxcompiler.dll"
-    Delete /REBOOTOK "$INSTDIR\dxil.dll"
-    Delete /REBOOTOK "$INSTDIR\ffmpeg.dll"
-    Delete /REBOOTOK "$INSTDIR\icudtl.dat"
-    Delete /REBOOTOK "$INSTDIR\libEGL.dll"
-    Delete /REBOOTOK "$INSTDIR\libGLESv2.dll"
-    Delete /REBOOTOK "$INSTDIR\LICENSE.electron.txt"
-    Delete /REBOOTOK "$INSTDIR\LICENSES.chromium.html"
-    Delete /REBOOTOK "$INSTDIR\resources.pak"
-    Delete /REBOOTOK "$INSTDIR\sing-box.exe"
-    Delete /REBOOTOK "$INSTDIR\snapshot_blob.bin"
-    Delete /REBOOTOK "$INSTDIR\v8_context_snapshot.bin"
-    Delete /REBOOTOK "$INSTDIR\vk_swiftshader.dll"
-    Delete /REBOOTOK "$INSTDIR\vk_swiftshader_icd.json"
-    Delete /REBOOTOK "$INSTDIR\vulkan-1.dll"
-  ${Else}
-    !include "..\build\uninstall-${ARCH}.nsh"
-  ${EndIf}
-  Delete /REBOOTOK "$INSTDIR\${UNINSTALL_EXE}"
-  Pop $INSTDIR
-  RMDir /r "$Previous"
-  ${If} ${FileExists} "$Previous\*.*"
-    Rename "$Previous" "$previousInstallDir.previous"
-  ${EndIf}
-FunctionEnd
 
 Section "sing-box"
   !insertmacro customInstallBeforeInstallationChanges
@@ -429,13 +377,6 @@ Section "sing-box"
     IfErrors stageFailed
     !insertmacro CloseApplication "$previousInstallDir"
   ${EndIf}
-  ${If} $migrateExistingData == ${BST_CHECKED}
-  ${AndIf} $legacyInstallation == 1
-    Call MigrateLegacySettings
-    ${If} $ServiceError != ""
-      Goto failed
-    ${EndIf}
-  ${EndIf}
   DetailPrint "$(stoppingService)"
   !insertmacro SFWPrepareService rollback
   !insertmacro PrepareData
@@ -454,7 +395,10 @@ Section "sing-box"
   !insertmacro CommitData
   !insertmacro RegisterApplication
   ${If} $HasPrevious == 1
-    Call CleanPreviousInstallation
+    RMDir /r "$Previous"
+    ${If} ${FileExists} "$Previous\*.*"
+      Rename "$Previous" "$previousInstallDir.previous"
+    ${EndIf}
   ${EndIf}
   ${If} ${Silent}
   ${AndIf} $forceRun == 1
@@ -515,6 +459,7 @@ Section "Uninstall"
   ${If} $0 == '"$INSTDIR\SFW.exe"'
   ${OrIf} $0 == '"$INSTDIR\SFW.exe" --start-at-login'
     DeleteRegValue HKU "$ServiceUserSid\${RUN_KEY}" "SFW"
+    DeleteRegValue HKU "$ServiceUserSid\${STARTUP_APPROVED_KEY}" "SFW"
   ${EndIf}
   DeleteRegKey HKLM "${UNINSTALL_KEY}"
   DeleteRegKey HKLM "Software\${PRODUCT_ID}"
@@ -542,9 +487,7 @@ Section "Uninstall"
   Delete "$DESKTOP\sing-box.lnk"
   SetShellVarContext all
   SetOutPath "$PROGRAMFILES64"
-  !include "..\build\uninstall-${ARCH}.nsh"
-  Delete "$INSTDIR\${UNINSTALL_EXE}"
-  RMDir "$INSTDIR"
+  RMDir /r "$INSTDIR"
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
   Goto done
   unFail:

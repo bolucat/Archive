@@ -104,8 +104,7 @@ internal sealed partial class ToolsPage
         private string _selectedOutbound = "";
         private RunSession? _run;
         private bool _starting;
-        private bool _hasProgress;
-        private NetworkQualityProgress _lastProgress;
+        private NetworkQualityProgress? _lastProgress;
 
         public override UIElement View => _scroll;
 
@@ -238,14 +237,8 @@ internal sealed partial class ToolsPage
                 _page._preferences.Write("nq-http3", http3);
                 _page._preferences.Write("nq-runtime", duration.ToString());
 
-                _hasProgress = false;
-                _lastProgress = default;
-                _resultsSection.Visibility = Visibility.Visible;
-                _idleRow.Set(null, active: true);
-                _downloadRow.Set(null, active: false);
-                _downloadRpmRow.Set(null, active: false);
-                _uploadRow.Set(null, active: false);
-                _uploadRpmRow.Set(null, active: false);
+                _lastProgress = null;
+                _resultsSection.Visibility = Visibility.Collapsed;
 
                 SetInputsEnabled(false);
                 SetCancelAction();
@@ -270,19 +263,8 @@ internal sealed partial class ToolsPage
         private void CancelRun()
         {
             if (_run == null) return;
-            _page._activities.Remove(_run);
-            _run.Dispose();
-            _run = null;
-            SetInputsEnabled(true);
-            SetIdleAction();
-            if (_hasProgress)
-            {
-                ShowProgress(_lastProgress, _serial.IsOn);
-            }
-            else
-            {
-                _resultsSection.Visibility = Visibility.Collapsed;
-            }
+            FinishRun();
+            if (_lastProgress is { } progress) ShowProgress(progress, _serial.IsOn);
         }
 
         private void FinishRun()
@@ -306,7 +288,7 @@ internal sealed partial class ToolsPage
 
         private void ShowProgress(NetworkQualityProgress p, bool serial)
         {
-            _hasProgress = true;
+            _resultsSection.Visibility = Visibility.Visible;
             _lastProgress = p;
             var running = _run != null;
             var dlActive = running && ((!serial && p.Phase >= Libbox.NetworkQualityPhaseDownload && p.Phase < Libbox.NetworkQualityPhaseDone) || p.Phase == Libbox.NetworkQualityPhaseDownload);
@@ -320,7 +302,7 @@ internal sealed partial class ToolsPage
 
         private void ShowFinal(NetworkQualityResult r)
         {
-            _hasProgress = true;
+            _resultsSection.Visibility = Visibility.Visible;
             _idleRow.Set(r.IdleLatencyMs > 0 ? $"{r.IdleLatencyMs} ms" : null, false);
             _downloadRow.Set(r.DownloadCapacity > 0 ? Libbox.FormatBitrate(r.DownloadCapacity) : null, false,
                 confidence: r.DownloadCapacity > 0 ? ConfidenceLabel(r.DownloadCapacityAccuracy) : null);
@@ -385,8 +367,7 @@ internal sealed partial class ToolsPage
 
         private string _selectedOutbound = "";
         private RunSession? _run;
-        private bool _hasProgress;
-        private STUNTestProgress _lastProgress;
+        private STUNTestProgress? _lastProgress;
 
         public override UIElement View => _scroll;
 
@@ -478,16 +459,11 @@ internal sealed partial class ToolsPage
             }
             var server = _server.Text.Trim();
             _page._preferences.Write("stun-server", server);
-            _hasProgress = false;
-            _lastProgress = default;
-            _resultsSection.Visibility = Visibility.Visible;
+            _lastProgress = null;
+            _resultsSection.Visibility = Visibility.Collapsed;
             _unsupportedCard.Visibility = Visibility.Collapsed;
             _mappingRow.Card.Visibility = Visibility.Visible;
             _filteringRow.Card.Visibility = Visibility.Visible;
-            _addrRow.Set(null, active: true);
-            _latencyRow.Set(null, active: true);
-            _mappingRow.Set(null, active: false);
-            _filteringRow.Set(null, active: false);
 
             SetInputsEnabled(false);
             SetCancelAction();
@@ -499,19 +475,8 @@ internal sealed partial class ToolsPage
         private void CancelRun()
         {
             if (_run == null) return;
-            _page._activities.Remove(_run);
-            _run.Dispose();
-            _run = null;
-            SetInputsEnabled(true);
-            SetIdleAction();
-            if (_hasProgress)
-            {
-                ShowProgress(_lastProgress);
-            }
-            else
-            {
-                _resultsSection.Visibility = Visibility.Collapsed;
-            }
+            FinishRun();
+            if (_lastProgress is { } progress) ShowProgress(progress);
         }
 
         private void FinishRun()
@@ -544,7 +509,7 @@ internal sealed partial class ToolsPage
 
         private void ShowProgress(STUNTestProgress p)
         {
-            _hasProgress = true;
+            _resultsSection.Visibility = Visibility.Visible;
             _lastProgress = p;
             var running = _run != null;
             _addrRow.Set(p.ExternalAddr.Length > 0 ? p.ExternalAddr : null, running && p.Phase == Libbox.STUNPhaseBinding);
@@ -557,7 +522,7 @@ internal sealed partial class ToolsPage
 
         private void ShowFinal(STUNTestResult r)
         {
-            _hasProgress = true;
+            _resultsSection.Visibility = Visibility.Visible;
             _addrRow.Set(r.ExternalAddr.Length > 0 ? r.ExternalAddr : null, false);
             _latencyRow.Set(r.LatencyMs > 0 ? $"{r.LatencyMs} ms" : null, false);
             if (!r.NATTypeSupported)

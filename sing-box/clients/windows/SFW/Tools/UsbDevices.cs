@@ -9,22 +9,53 @@ namespace SFW.Tools;
 
 internal sealed partial class ToolsPage
 {
-    private sealed partial class StatusSession : IUSBLocalProviderHandler
+    private sealed class LocalUsbSession(ToolsPage page) : ToolSession, IUSBLocalProviderHandler
     {
         private Task<USBLocalProviderManager?>? _provider;
         public event Action? DevicesChanged;
+        public event Action<string, string>? DeviceRemoved;
 
-        public async Task<USBLocalProviderManager?> ProviderAsync(CommandClient client)
+        public async Task<USBLocalProviderManager?> ProviderAsync()
         {
-            _provider ??= StartAsync(() => client.NewUSBLocalProvider(this)!, provider => provider.Close());
+            _provider ??= StartAsync(Open, provider => provider.Close());
             var manager = await _provider;
             if (manager == null) _provider = null;
             return IsClosed ? null : manager;
         }
 
+        private USBLocalProviderManager Open()
+        {
+            using var client = Libbox.NewStandaloneCommandClient()!;
+            return client.NewUSBLocalProvider(this)!;
+        }
+
+        public override void OnError(string message) => Post(() => page.ShowError(message));
         public void OnLocalDevicesChanged() => Post(() => DevicesChanged?.Invoke());
-        public void OnDeviceError(string serverTag, string deviceID, string message) => OnError($"{serverTag} · {deviceID} · {message}");
-        public void OnSessionError(string serverTag, string message) => OnError($"{serverTag} · {message}");
+        public void OnDeviceError(string serverTag, string deviceID, string message) =>
+            Post(() => DeviceRemoved?.Invoke(serverTag, deviceID));
+        public void OnSessionError(string serverTag, string message) => Post(() => page.CloseLocalUsb(this));
+    }
+
+    private LocalUsbSession? LocalUsb()
+    {
+        if (!LocalUsbAllowed()) return null;
+        return _localUsb ??= new LocalUsbSession(this);
+    }
+
+    private bool LocalUsbAllowed() =>
+        _local && _runtime.Remote == null && _runtime.LocalServiceAvailable && (_runtime.Running || _runtime.Busy);
+
+    private void SyncLocalUsb()
+    {
+        if (_localUsb != null && !LocalUsbAllowed()) CloseLocalUsb(_localUsb);
+    }
+
+    private void CloseLocalUsb(LocalUsbSession session)
+    {
+        if (_localUsb != session) return;
+        _localUsb = null;
+        session.Dispose();
+        LocalUsbChanged?.Invoke();
     }
 
     private static string UsbFormatVidPid(int vendorId, int productId) => $"{vendorId:x4}:{productId:x4}";
@@ -120,11 +151,12 @@ internal sealed partial class ToolsPage
     {
         private readonly ToolsPage _page;
         private readonly string _tag;
+        private readonly bool _canShare;
         private readonly ScrollViewer _scroll;
         private readonly SettingsGroup _devicesGroup = new();
         private readonly MenuFlyout _addMenu = new() { Placement = FlyoutPlacementMode.BottomEdgeAlignedRight };
         private readonly List<(string DeviceId, string Name)> _pending = [];
-        private StatusSession? _subscribedSession;
+        private LocalUsbSession? _subscribedSession;
         private USBLocalDeviceInfo[] _localDevices = [];
         private bool _localDevicesLoaded;
         private int _loadRevision;
@@ -138,7 +170,9 @@ internal sealed partial class ToolsPage
         {
             _page = page;
             _tag = tag;
-            if (_page._local)
+            var readOnly = page.FindUsbServer(tag) is { ReadOnly: true };
+            _canShare = page._local && !readOnly;
+            if (_canShare)
             {
                 _addMenu.Opening += (_, _) =>
                 {
@@ -146,20 +180,19 @@ internal sealed partial class ToolsPage
                     _ = ReloadLocalDevicesAsync();
                 };
                 Actions = ToolUI.HeaderIconButton(AppIcons.Add, "Share USB device", flyout: _addMenu);
-                if (_page._status is { } session)
-                {
-                    _subscribedSession = session;
-                    session.DevicesChanged += OnLocalDevicesChanged;
-                }
+                _page.LocalUsbChanged += OnLocalUsbChanged;
                 _ = ReloadLocalDevicesAsync();
             }
 
             var root = ToolUI.PageStack();
             root.Children.Add(ToolUI.SectionHeading("Devices", first: true));
             root.Children.Add(_devicesGroup);
-            root.Children.Add(ToolUI.SectionFooter(_page._local
-                ? "Use the + button to share a local USB device from this PC."
-                : "To provide devices, use a Chromium-based browser with the sing-box dashboard, or the sing-box graphical client on macOS, Windows, or Android."));
+            if (!readOnly)
+            {
+                root.Children.Add(ToolUI.SectionFooter(_page._local
+                    ? "Use the + button to share a local USB device from this PC."
+                    : "To provide devices, use a Chromium-based browser with the sing-box dashboard, or the sing-box graphical client on macOS, Windows, or Android."));
+            }
             _scroll = ToolUI.PageScroll(root);
 
             _page.UsbUpdated += Refresh;
@@ -168,22 +201,60 @@ internal sealed partial class ToolsPage
 
         private void OnLocalDevicesChanged() => _ = ReloadLocalDevicesAsync();
 
+        private void OnDeviceRemoved(string serverTag, string deviceId)
+        {
+            if (serverTag == _tag && _pending.RemoveAll(p => p.DeviceId == deviceId) > 0) Refresh();
+        }
+
+        private void OnLocalUsbChanged()
+        {
+            Unsubscribe();
+            _pending.Clear();
+            _localDevices = [];
+            _localDevicesLoaded = false;
+            _signature = "";
+            Refresh();
+        }
+
+        private LocalUsbSession? Session()
+        {
+            if (_page.LocalUsb() is not { } session) return null;
+            if (_subscribedSession != session)
+            {
+                Unsubscribe();
+                _subscribedSession = session;
+                session.DevicesChanged += OnLocalDevicesChanged;
+                session.DeviceRemoved += OnDeviceRemoved;
+            }
+            return session;
+        }
+
+        private void Unsubscribe()
+        {
+            if (_subscribedSession == null) return;
+            _subscribedSession.DevicesChanged -= OnLocalDevicesChanged;
+            _subscribedSession.DeviceRemoved -= OnDeviceRemoved;
+            _subscribedSession = null;
+        }
+
         private async Task ReloadLocalDevicesAsync()
         {
-            if (_disposed || !_page._local || _page._client is not { } client || _page._status is not { } session) return;
+            if (_disposed || !_canShare || Session() is not { } session) return;
             var revision = ++_loadRevision;
             try
             {
-                if (await session.ProviderAsync(client) is not { } provider) return;
+                if (await session.ProviderAsync() is not { } provider) return;
                 var entries = await Task.Run(provider.ListDevices);
                 if (_disposed || revision != _loadRevision || session.IsClosed) return;
                 _localDevices = entries;
                 _localDevicesLoaded = true;
                 if (_addMenu.IsOpen) PopulateAddMenu();
+                _signature = "";
+                Refresh();
             }
             catch (Exception error)
             {
-                if (!_disposed && revision == _loadRevision && client == _page._client)
+                if (!_disposed && revision == _loadRevision && !session.IsClosed)
                     _page.ShowError(error.Message);
             }
         }
@@ -202,11 +273,7 @@ internal sealed partial class ToolsPage
                 var id = UsbLocalDeviceId(d);
                 if (d.DeviceClass == 9 || id.Length == 0) return false;
                 if (_pending.Any(p => p.DeviceId == id)) return false;
-                if (server is { } s && s.Devices.Any(item =>
-                    (d.StableID.Length > 0 && item.StableID == d.StableID) ||
-                    (d.BusID.Length > 0 && item.BusID == d.BusID)))
-                    return false;
-                return true;
+                return server is not { } s || !s.Devices.Any(item => IsSameDevice(d, item));
             }).ToArray();
 
             if (available.Length == 0)
@@ -223,9 +290,13 @@ internal sealed partial class ToolsPage
             }
         }
 
+        private static bool IsSameDevice(USBLocalDeviceInfo local, USBSharedDevice shared) =>
+            (local.StableID.Length > 0 && shared.StableID == local.StableID) ||
+            (local.BusID.Length > 0 && shared.BusID == local.BusID);
+
         private async Task AttachDeviceAsync(USBLocalDeviceInfo chosen)
         {
-            if (_page._client is not { } client || _page._status is not { } session) return;
+            if (Session() is not { } session) return;
             var deviceId = UsbLocalDeviceId(chosen);
             var displayName = chosen.Product.Length > 0 ? chosen.Product : UsbFormatVidPid(chosen.VendorID, chosen.ProductID);
             _pending.Add((deviceId, displayName));
@@ -233,7 +304,7 @@ internal sealed partial class ToolsPage
             Refresh();
             try
             {
-                if (await session.ProviderAsync(client) is not { } provider)
+                if (await session.ProviderAsync() is not { } provider)
                 {
                     _pending.RemoveAll(p => p.DeviceId == deviceId);
                     _signature = "";
@@ -247,7 +318,7 @@ internal sealed partial class ToolsPage
                 _pending.RemoveAll(p => p.DeviceId == deviceId);
                 _signature = "";
                 Refresh();
-                if (client == _page._client) _page.ShowError(error.Message);
+                if (!session.IsClosed) _page.ShowError(error.Message);
             }
         }
 
@@ -324,19 +395,19 @@ internal sealed partial class ToolsPage
                 AutomationProperties.SetName(card, name);
                 card.Click += (_, _) => _page.Push(new UsbDeviceDetailPage(current));
 
-                if (_page._local && current.Backend == Libbox.USBBackendDynamic)
+                if (_canShare && current.Backend == Libbox.USBBackendDynamic && _localDevices.Any(local => IsSameDevice(local, current)))
                 {
                     card.TrailingContent = ToolUI.InlineIconButton(AppIcons.Dismiss, "Stop sharing", destructive: true, onClick: async () =>
                     {
-                        if (_page._client is not { } client || _page._status is not { } session) return;
+                        if (Session() is not { } session) return;
                         try
                         {
-                            if (await session.ProviderAsync(client) is not { } manager) return;
+                            if (await session.ProviderAsync() is not { } manager) return;
                             await Task.Run(() => manager.Detach(current.BusID));
                         }
                         catch (Exception error)
                         {
-                            if (client == _page._client) _page.ShowError(error.Message);
+                            if (!session.IsClosed) _page.ShowError(error.Message);
                         }
                     });
                 }
@@ -349,7 +420,6 @@ internal sealed partial class ToolsPage
                 {
                     HorizontalContentAlignment = HorizontalAlignment.Stretch,
                     Content = BuildDeviceRowContent(pendingName, "Preparing", StatusTone.Neutral),
-                    TrailingContent = new ProgressRing { IsActive = true, Width = 16, Height = 16, Margin = new Thickness(0, 0, 8, 0) },
                 });
             }
         }
@@ -358,11 +428,8 @@ internal sealed partial class ToolsPage
         {
             _disposed = true;
             _page.UsbUpdated -= Refresh;
-            if (_subscribedSession != null)
-            {
-                _subscribedSession.DevicesChanged -= OnLocalDevicesChanged;
-                _subscribedSession = null;
-            }
+            if (_canShare) _page.LocalUsbChanged -= OnLocalUsbChanged;
+            Unsubscribe();
         }
     }
 

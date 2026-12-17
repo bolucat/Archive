@@ -47,6 +47,80 @@ title: સ્થાનાંતરણ
 </Tab>
 </Tabs>
 
+### TLS ફ્રૅગમેન્ટેશન વિકલ્પો સ્થાનાંતરિત કરો [#migrate-tls-fragmentation-options]
+
+sing-box 1.15.0થી, TLS ફ્રૅગમેન્ટેશન પદ્ધતિ [`fragment`](/configuration/shared/tls/#fragment)
+અને [`tls_fragment`](/configuration/route/rule_action/#tls_fragment) દ્વારા નિર્દિષ્ટ થાય છે.
+
+<Tabs items={["નાપસંદ", "સ્થાનાંતરિત"]}>
+<Tab value="નાપસંદ">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="સ્થાનાંતરિત">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### macOS સ્ટેન્ડઅલોન ક્લાયન્ટ ડેટા સ્થાનાંતરિત કરો [#migrate-the-macos-standalone-client-data]

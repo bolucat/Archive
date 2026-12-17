@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // הוצא משימוש
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ title: TLS
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -675,31 +679,29 @@ echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/
 
 פיצול לחיצות יד של TLS כדי לעקוף חומות אש.
 
-תכונה זו נועדה לעקוף חומות אש פשוטות המבוססות על **התאמת מנות בטקסט גלוי**,
-ואין להשתמש בה כדי לעקוף צנזורה אמיתית.
-
-בשל ביצועים ירודים, יש לנסות תחילה את `record_fragment`, ולהחיל רק על שמות שרתים הידועים כחסומים.
-
-ב-Linux, בפלטפורמות Apple וב-Windows (נדרשות הרשאות מנהל),
-ניתן לזהות את זמן ההמתנה באופן אוטומטי. אחרת, תתבצע חזרה
-להמתנה למשך זמן קבוע המוגדר ב-`fragment_fallback_delay`.
-
-בנוסף, אם זמן ההמתנה בפועל קצר מ-20ms, תתבצע גם כן חזרה להמתנה למשך זמן קבוע,
-מפני שהיעד נחשב מקומי או מאחורי פרוקסי שקוף.
+| ערך        | תיאור                                                        |
+|------------|--------------------------------------------------------------|
+| `segment`  | פיצול לחיצת היד של TLS למספר מקטעי TCP.                      |
+| `disorder` | פיצול לחיצת היד של TLS למספר מקטעי TCP הנשלחים שלא לפי הסדר. |
+| `record`   | פיצול לחיצת היד של TLS למספר רשומות TLS.                     |
 
 #### fragment_fallback_delay
 
 **לקוח בלבד**
 
-ערך ברירת המחדל החלופי שבו נעשה שימוש כאשר פיצול ה-TLS אינו מצליח לקבוע את זמן ההמתנה באופן אוטומטי.
+חל רק כאשר `fragment` מוגדר ל-`segment`.
+
+השהיית הגיבוי בין מקטעי TCP.
 
 ברירת המחדל היא `500ms`.
 
 #### record_fragment
 
-**לקוח בלבד**
+<Callout type="error" title="הוצא משימוש ב-sing-box 1.15.0">
 
-פיצול לחיצת יד של TLS למספר רשומות TLS כדי לעקוף חומות אש.
+‏`record_fragment` הוצא משימוש ויוסר ב-sing-box 1.17.0; ראו [הגירה](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

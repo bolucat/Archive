@@ -77,7 +77,24 @@
                                MaxLines="1" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                     <BreadcrumbBar x:Name="Breadcrumbs" Grid.Column="2" Margin="-1,-3" VerticalAlignment="Center"
                                    AutomationProperties.HeadingLevel="Level1"
-                                   ItemClicked="OnBreadcrumbClicked" Visibility="Collapsed">
+                                   ItemClicked="OnBreadcrumbClicked" SizeChanged="OnBreadcrumbSizeChanged" Visibility="Collapsed">
+                        <BreadcrumbBar.ItemTemplate>
+                            <DataTemplate x:DataType="ui:PageBreadcrumb">
+                                <Grid ColumnDefinitions="*,Auto" MaxWidth="{x:Bind MaxWidth, Mode=OneWay}">
+                                    <TextBlock Text="{x:Bind Title}" TextLineBounds="{x:Bind TitleBounds}" LineHeight="0"
+                                               VerticalAlignment="Center" MaxLines="1" TextTrimming="CharacterEllipsis"/>
+                                    <Grid Grid.Column="1" ColumnDefinitions="Auto,Auto" MinHeight="38" Margin="12,0,0,0"
+                                          Visibility="{x:Bind HasStatus}" ToolTipService.ToolTip="{x:Bind StatusText}">
+                                        <Ellipse Width="6" Height="6" Fill="{x:Bind StatusBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Margin="6,0,0,0" Text="{x:Bind StatusText}"
+                                                   Visibility="{x:Bind ShowStatusText, Mode=OneWay}" VerticalAlignment="Center"
+                                                   FontSize="{StaticResource CaptionTextBlockFontSize}" FontWeight="Normal"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                   TextLineBounds="Tight" LineHeight="0" TextWrapping="NoWrap"/>
+                                    </Grid>
+                                </Grid>
+                            </DataTemplate>
+                        </BreadcrumbBar.ItemTemplate>
                         <BreadcrumbBar.Resources>
                             <ResourceDictionary>
                                 <ResourceDictionary.ThemeDictionaries>

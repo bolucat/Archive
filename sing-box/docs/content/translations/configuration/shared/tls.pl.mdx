@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Przestarzałe
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ Nieobsługiwane pola:
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -675,31 +679,29 @@ Jeśli puste, do zapytań używane jest `server_name`.
 
 Fragmentuje uzgadnianie TLS w celu ominięcia zapór.
 
-Ta funkcja służy do omijania prostych zapór opartych na **dopasowywaniu pakietów w postaci jawnej**
-i nie powinna być używana do omijania prawdziwej cenzury.
-
-Ze względu na słabą wydajność najpierw wypróbuj `record_fragment` i stosuj tylko do nazw serwerów, o których wiadomo, że są blokowane.
-
-W systemach Linux, na platformach Apple oraz (z uprawnieniami administratora) w Windows
-czas oczekiwania może być wykrywany automatycznie. W przeciwnym razie nastąpi powrót do
-oczekiwania przez stały czas określony w `fragment_fallback_delay`.
-
-Ponadto, jeśli rzeczywisty czas oczekiwania jest krótszy niż 20 ms, również nastąpi powrót do oczekiwania przez stały czas,
-ponieważ cel jest uznawany za lokalny lub znajdujący się za przezroczystym proxy.
+| Wartość | Opis |
+|---|---|
+| `segment` | Fragmentuje uzgadnianie TLS na wiele segmentów TCP. |
+| `disorder` | Fragmentuje uzgadnianie TLS na wiele segmentów TCP dostarczanych w zmienionej kolejności. |
+| `record` | Fragmentuje uzgadnianie TLS na wiele rekordów TLS. |
 
 #### fragment_fallback_delay
 
 **Tylko klient**
 
-Wartość rezerwowa używana, gdy segmentacja TLS nie może automatycznie ustalić czasu oczekiwania.
+Działa tylko wtedy, gdy `fragment` ma wartość `segment`.
+
+Rezerwowe opóźnienie między segmentami TCP.
 
 Domyślnie używane jest `500ms`.
 
 #### record_fragment
 
-**Tylko klient**
+<Callout type="error" title="Przestarzałe w sing-box 1.15.0">
 
-Fragmentuje uzgadnianie TLS na wiele rekordów TLS w celu ominięcia zapór.
+`record_fragment` jest przestarzałe i zostanie usunięte w sing-box 1.17.0, zobacz [Migracja](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

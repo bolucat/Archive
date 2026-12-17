@@ -2,6 +2,13 @@
 title: 규칙 동작
 ---
 
+<Callout type="info" title="sing-box 1.15.0의 변경 사항">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="sing-box 1.13.0의 변경 사항">
 
 - ➕ [bypass](#bypass)
@@ -150,11 +157,13 @@ ICMP 에코 요청의 경우:
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // 사용 중단 예정
+  "tls_record_fragment": false
 }
 ```
 
@@ -214,23 +223,19 @@ UDP 연결의 타임아웃입니다.
 
 방화벽을 우회하기 위해 TLS 핸드셰이크를 분할합니다.
 
-이 기능은 **평문 패킷 매칭**에 기반한 단순한 방화벽을 우회하기 위한 것이며, 실제 검열을 우회하는 데 사용해서는 안 됩니다.
-
-성능이 좋지 않으므로 먼저 `tls_record_fragment`를 시도하고, 차단된 것으로 알려진 서버 이름에만 적용하십시오.
-
-Linux, Apple 플랫폼 및 Windows(관리자 권한 필요)에서는 대기 시간을 자동으로 감지할 수 있습니다. 그 외의 경우에는 `tls_fragment_fallback_delay`로 지정한 고정 시간만큼 대기하는 방식으로 폴백합니다.
-
-또한 실제 대기 시간이 20ms 미만이면 대상이 로컬이거나 투명 프록시 뒤에 있는 것으로 간주되므로 역시 고정 시간 대기로 폴백합니다.
+자세한 내용은 아웃바운드 TLS [`fragment`](/configuration/shared/tls/#fragment)를 참조하십시오.
 
 #### tls_fragment_fallback_delay
 
-TLS 분할 시 대기 시간을 자동으로 결정할 수 없을 때 사용하는 폴백 값입니다.
-
-기본값은 `500ms`입니다.
+자세한 내용은 아웃바운드 TLS [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay)를 참조하십시오.
 
 #### tls_record_fragment
 
-방화벽을 우회하기 위해 TLS 핸드셰이크를 여러 TLS 레코드로 분할합니다.
+<Callout type="error" title="sing-box 1.15.0에서 지원 중단">
+
+`tls_record_fragment`는 지원 중단되었으며 sing-box 1.17.0에서 제거될 예정입니다. [마이그레이션 가이드](/migration/#tls-조각화-옵션-마이그레이션)를 참조하세요.
+
+</Callout>
 
 #### tls_spoof
 

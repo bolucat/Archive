@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // ਬਰਤਰਫ਼ ਕੀਤਾ ਗਿਆ
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ TLS ਸਮਰੱਥ ਕਰੋ।
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -675,31 +679,29 @@ ECH HTTPS ਰਿਕਾਰਡ ਪੁੱਛਗਿੱਛਾਂ ਲਈ ਵਰਤੇ 
 
 ਫ਼ਾਇਰਵਾਲਾਂ ਨੂੰ ਬਾਈਪਾਸ ਕਰਨ ਲਈ TLS ਹੈਂਡਸ਼ੇਕ ਨੂੰ ਟੁਕੜਿਆਂ ਵਿੱਚ ਵੰਡੋ।
 
-ਇਹ ਵਿਸ਼ੇਸ਼ਤਾ **ਸਾਦੇ ਟੈਕਸਟ ਪੈਕੇਟ ਮੇਲ** 'ਤੇ ਆਧਾਰਿਤ ਸਧਾਰਨ ਫ਼ਾਇਰਵਾਲਾਂ ਨੂੰ ਬਾਈਪਾਸ ਕਰਨ ਲਈ ਹੈ,
-ਅਤੇ ਅਸਲ ਸੈਂਸਰਸ਼ਿਪ ਨੂੰ ਬਾਈਪਾਸ ਕਰਨ ਲਈ ਨਹੀਂ ਵਰਤੀ ਜਾਣੀ ਚਾਹੀਦੀ।
-
-ਮਾੜੇ ਪ੍ਰਦਰਸ਼ਨ ਕਾਰਨ, ਪਹਿਲਾਂ `record_fragment` ਅਜ਼ਮਾਓ ਅਤੇ ਸਿਰਫ਼ ਬਲੌਕ ਹੋਣ ਵਜੋਂ ਜਾਣੇ ਜਾਂਦੇ ਸਰਵਰ ਨਾਮਾਂ 'ਤੇ ਹੀ ਲਾਗੂ ਕਰੋ।
-
-Linux, Apple ਪਲੇਟਫ਼ਾਰਮਾਂ ਅਤੇ (ਪ੍ਰਸ਼ਾਸਕ ਅਧਿਕਾਰ ਲੋੜੀਂਦੇ) Windows 'ਤੇ,
-ਉਡੀਕ ਸਮਾਂ ਆਪਣੇ ਆਪ ਖੋਜਿਆ ਜਾ ਸਕਦਾ ਹੈ। ਨਹੀਂ ਤਾਂ, ਇਹ
-`fragment_fallback_delay` ਵੱਲੋਂ ਨਿਰਧਾਰਤ ਸਥਿਰ ਸਮੇਂ ਤੱਕ ਉਡੀਕ ਕਰਨ 'ਤੇ ਫ਼ਾਲਬੈਕ ਕਰੇਗਾ।
-
-ਇਸ ਤੋਂ ਇਲਾਵਾ, ਜੇ ਅਸਲ ਉਡੀਕ ਸਮਾਂ 20ms ਤੋਂ ਘੱਟ ਹੈ, ਤਾਂ ਇਹ ਸਥਿਰ ਸਮੇਂ ਤੱਕ ਉਡੀਕ ਕਰਨ 'ਤੇ ਵੀ ਫ਼ਾਲਬੈਕ ਕਰੇਗਾ,
-ਕਿਉਂਕਿ ਟਾਰਗੇਟ ਨੂੰ ਲੋਕਲ ਜਾਂ ਪਾਰਦਰਸ਼ੀ ਪ੍ਰੌਕਸੀ ਦੇ ਪਿੱਛੇ ਮੰਨਿਆ ਜਾਂਦਾ ਹੈ।
+| ਮੁੱਲ         | ਵੇਰਵਾ                                                        |
+|------------|-------------------------------------------------------------|
+| `segment`  | TLS ਹੈਂਡਸ਼ੇਕ ਨੂੰ ਕਈ TCP ਸੈਗਮੈਂਟਾਂ ਵਿੱਚ ਵੰਡੋ।                             |
+| `disorder` | TLS ਹੈਂਡਸ਼ੇਕ ਨੂੰ ਕਈ TCP ਸੈਗਮੈਂਟਾਂ ਵਿੱਚ ਵੰਡੋ ਅਤੇ ਉਨ੍ਹਾਂ ਨੂੰ ਬਦਲੇ ਹੋਏ ਕ੍ਰਮ ਵਿੱਚ ਭੇਜੋ। |
+| `record`   | TLS ਹੈਂਡਸ਼ੇਕ ਨੂੰ ਕਈ TLS ਰਿਕਾਰਡਾਂ ਵਿੱਚ ਵੰਡੋ।                           |
 
 #### fragment_fallback_delay
 
 **ਸਿਰਫ਼ ਕਲਾਇੰਟ**
 
-ਉਹ ਫ਼ਾਲਬੈਕ ਮੁੱਲ ਜੋ ਉਦੋਂ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ ਜਦੋਂ TLS ਸੈਗਮੈਂਟੇਸ਼ਨ ਉਡੀਕ ਸਮਾਂ ਆਪਣੇ ਆਪ ਨਿਰਧਾਰਤ ਨਹੀਂ ਕਰ ਸਕਦਾ।
+ਸਿਰਫ਼ ਉਦੋਂ ਲਾਗੂ ਹੁੰਦਾ ਹੈ ਜਦੋਂ `fragment` ਨੂੰ `segment` 'ਤੇ ਸੈੱਟ ਕੀਤਾ ਗਿਆ ਹੋਵੇ।
+
+TCP ਸੈਗਮੈਂਟਾਂ ਵਿਚਕਾਰ ਫ਼ਾਲਬੈਕ ਦੇਰੀ।
 
 ਡਿਫ਼ੌਲਟ ਤੌਰ 'ਤੇ `500ms` ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
 
 #### record_fragment
 
-**ਸਿਰਫ਼ ਕਲਾਇੰਟ**
+<Callout type="error" title="sing-box 1.15.0 ਵਿੱਚ ਬਰਤਰਫ਼">
 
-ਫ਼ਾਇਰਵਾਲਾਂ ਨੂੰ ਬਾਈਪਾਸ ਕਰਨ ਲਈ TLS ਹੈਂਡਸ਼ੇਕ ਨੂੰ ਕਈ TLS ਰਿਕਾਰਡਾਂ ਵਿੱਚ ਵੰਡੋ।
+`record_fragment` ਬੰਦ ਕੀਤੇ ਜਾਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਕੀਤਾ ਗਿਆ ਹੈ ਅਤੇ sing-box 1.17.0 ਵਿੱਚ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ, [ਮਾਈਗ੍ਰੇਸ਼ਨ](/migration/#migrate-tls-fragmentation-options) ਦੇਖੋ।
+
+</Callout>
 
 #### spoof
 

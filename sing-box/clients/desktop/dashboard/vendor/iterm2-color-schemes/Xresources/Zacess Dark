@@ -1,0 +1,43 @@
+!
+! Zacess Dark
+!
+*.foreground:  #f5f5f5
+*.background:  #121212
+*.cursorColor: #ffd400
+!
+! Black
+*.color0:      #a3a3a3
+*.color8:      #c8c8c8
+!
+! Red
+*.color1:      #ffa79b
+*.color9:      #ffd5ce
+!
+! Green
+*.color2:      #1bdb41
+*.color10:     #34ff57
+!
+! Yellow
+*.color3:      #f0b40b
+*.color11:     #ffda8a
+!
+! Blue
+*.color4:      #90c1ff
+*.color12:     #c9e0ff
+!
+! Magenta
+*.color5:      #f7a0f1
+*.color13:     #ffd0fa
+!
+! Cyan
+*.color6:      #37d2cf
+*.color14:     #23f6f8
+!
+! White
+*.color7:      #e6e6e6
+*.color15:     #ffffff
+!
+! Bold, Italic, Underline
+*.colorBD:     #f5f5f5
+!*.colorIT:
+!*.colorUL:

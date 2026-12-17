@@ -46,6 +46,79 @@ title: ವಲಸೆ
 </Tab>
 </Tabs>
 
+### TLS ವಿಭಜನೆ ಆಯ್ಕೆಗಳನ್ನು ವಲಸೆ ಮಾಡಿ [#migrate-tls-fragmentation-options]
+
+sing-box 1.15.0 ರಿಂದ, TLS ವಿಭಜನೆ ವಿಧಾನವನ್ನು [`fragment`](/configuration/shared/tls/#fragment) ಮತ್ತು [`tls_fragment`](/configuration/route/rule_action/#tls_fragment) ಮೂಲಕ ನಿರ್ದಿಷ್ಟಪಡಿಸಲಾಗುತ್ತದೆ.
+
+<Tabs items={["ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ", "ವಲಸೆ ಮಾಡಲಾಗಿದೆ"]}>
+<Tab value="ಅಸಮ್ಮತಗೊಳಿಸಲಾಗಿದೆ">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="ವಲಸೆ ಮಾಡಲಾಗಿದೆ">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### macOS ಸ್ಟ್ಯಾಂಡ್‌ಅಲೋನ್ ಕ್ಲೈಂಟ್ ಡೇಟಾ ವಲಸೆ ಮಾಡಿ [#migrate-the-macos-standalone-client-data]

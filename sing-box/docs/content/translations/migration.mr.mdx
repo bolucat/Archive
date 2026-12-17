@@ -47,6 +47,80 @@ title: स्थलांतर
 </Tab>
 </Tabs>
 
+### TLS फ्रॅगमेंटेशन पर्याय स्थलांतरित करा [#migrate-tls-fragmentation-options]
+
+sing-box 1.15.0 पासून, TLS फ्रॅगमेंटेशनची पद्धत [`fragment`](/configuration/shared/tls/#fragment)
+आणि [`tls_fragment`](/configuration/route/rule_action/#tls_fragment) द्वारे निर्दिष्ट केली जाते.
+
+<Tabs items={["कालबाह्य", "स्थलांतरित"]}>
+<Tab value="कालबाह्य">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="स्थलांतरित">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### macOS स्टँडअलोन क्लायंट डेटा स्थलांतरित करा [#migrate-the-macos-standalone-client-data]

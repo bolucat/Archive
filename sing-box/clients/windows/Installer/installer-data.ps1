@@ -182,8 +182,8 @@ function Invoke-DirectoryTransfer([string]$SourcePath, [string]$TargetPath, [str
         }
         if ($entry -is [System.IO.DirectoryInfo]) {
             [void][System.IO.Directory]::CreateDirectory($destination)
-        } elseif ($entry.CopyTo($destination).Length -ne $entry.Length) {
-            throw "A migrated file has a different size: $destination"
+        } else {
+            [void]$entry.CopyTo($destination)
         }
     }
 }

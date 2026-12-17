@@ -1,7 +1,5 @@
 using System.Security.AccessControl;
-using System.Security.Cryptography;
 using System.Security.Principal;
-using System.Text;
 using System.Text.Json;
 using Microsoft.Win32;
 using SFW.Services;
@@ -48,14 +46,10 @@ internal static class ServiceData
         var owner = LegacyOwner(dataRoot.FullName);
         var repaired = startup.Length > 0 && owner != null && RepairLegacyAccess(dataRoot, owner);
         ValidateDirectory(dataRoot);
-        if (startup is [_, "--migrate", var previousRoot])
+        if (startup is [_, "--migrate", var previousRoot] && (repaired || !TrustedSource(new DirectoryInfo(previousRoot))))
         {
-            if (repaired || !TrustedSource(new DirectoryInfo(previousRoot)))
-            {
-                File.Delete(Path.Combine(dataRoot.FullName, SettingsFile));
-                File.Delete(Path.Combine(dataRoot.FullName, LegacySettingsFile));
-            }
-            if (owner != null) Migrate(dataRoot.FullName, owner, security);
+            File.Delete(Path.Combine(dataRoot.FullName, SettingsFile));
+            File.Delete(Path.Combine(dataRoot.FullName, LegacySettingsFile));
         }
         return dataRoot.FullName;
     }
@@ -86,22 +80,6 @@ internal static class ServiceData
         permissions.PurgeAccessRules(new SecurityIdentifier(userSid));
         root.SetAccessControl(permissions);
         return true;
-    }
-
-    private static void Migrate(string root, string userSid, DirectorySecurity security)
-    {
-        var userHash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(userSid)));
-        var working = Path.Combine(root, "users", userHash);
-        var settingsPath = Path.Combine(working, "start_options.json");
-        if (!File.Exists(settingsPath)) return;
-        var directory = new DirectoryInfo(Path.Combine(root, userSid));
-        directory.Create(security);
-        ValidateDirectory(directory);
-        var settings = File.ReadAllBytes(settingsPath);
-        var config = Path.Combine(working, "config.json");
-        if (File.Exists(config)) File.Copy(config, Path.Combine(directory.FullName, "configuration.json"), overwrite: true);
-        File.WriteAllBytes(Path.Combine(directory.FullName, "start_options.json"), settings);
-        File.WriteAllBytes(Path.Combine(directory.FullName, "service.json"), settings);
     }
 
     private static bool TrustedSource(DirectoryInfo directory)

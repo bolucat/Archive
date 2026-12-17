@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // कालबाह्य
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ TLS सक्षम करा.
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -675,31 +679,29 @@ ECH HTTPS रेकॉर्ड क्वेरीसाठी वापरल�
 
 फायरवॉल बायपास करण्यासाठी TLS हँडशेकचे तुकडे (फ्रॅगमेंट) करा.
 
-हे वैशिष्ट्य **प्लेनटेक्स्ट पॅकेट मॅचिंग** वर आधारित साध्या फायरवॉलला चकवण्यासाठी आहे,
-आणि प्रत्यक्ष सेन्सॉरशिप टाळण्यासाठी वापरले जाऊ नये.
-
-कमी कामगिरीमुळे, आधी `record_fragment` वापरून पहा आणि फक्त ब्लॉक असल्याचे माहीत असलेल्या सर्व्हर नावांवरच लागू करा.
-
-Linux, Apple प्लॅटफॉर्म आणि (ॲडमिनिस्ट्रेटर विशेषाधिकार आवश्यक) Windows वर,
-प्रतीक्षा वेळ आपोआप शोधला जाऊ शकतो. अन्यथा, तो `fragment_fallback_delay` द्वारे
-नमूद केलेल्या निश्चित वेळेच्या प्रतीक्षेवर फॉलबॅक करेल.
-
-याव्यतिरिक्त, प्रत्यक्ष प्रतीक्षा वेळ 20ms पेक्षा कमी असल्यास देखील तो निश्चित वेळेच्या प्रतीक्षेवर फॉलबॅक करेल,
-कारण लक्ष्य लोकल किंवा ट्रान्सपरंट प्रॉक्सीच्या मागे असल्याचे मानले जाते.
+| मूल्य        | वर्णन                                                    |
+|------------|---------------------------------------------------------|
+| `segment`  | TLS हँडशेकचे अनेक TCP सेगमेंटमध्ये तुकडे करा.                      |
+| `disorder` | TLS हँडशेकचे अनेक TCP सेगमेंटमध्ये तुकडे करा आणि ते क्रमाबाहेर पाठवा. |
+| `record`   | TLS हँडशेकचे अनेक TLS रेकॉर्डमध्ये तुकडे करा.                     |
 
 #### fragment_fallback_delay
 
 **फक्त क्लायंट**
 
-TLS सेगमेंटेशन आपोआप प्रतीक्षा वेळ ठरवू शकत नसताना वापरले जाणारे फॉलबॅक मूल्य.
+`fragment` हे `segment` वर सेट केलेले असतानाच लागू होते.
+
+TCP सेगमेंटदरम्यानचा फॉलबॅक विलंब.
 
 डिफॉल्टनुसार `500ms` वापरले जाते.
 
 #### record_fragment
 
-**फक्त क्लायंट**
+<Callout type="error" title="sing-box 1.15.0 मध्ये कालबाह्य">
 
-फायरवॉल बायपास करण्यासाठी TLS हँडशेकचे अनेक TLS रेकॉर्डमध्ये तुकडे करा.
+`record_fragment` कालबाह्य आहे आणि sing-box 1.17.0 मध्ये काढून टाकले जाईल, [स्थलांतर](/migration/#migrate-tls-fragmentation-options) पहा.
+
+</Callout>
 
 #### spoof
 

@@ -2,6 +2,13 @@
 title: 规则动作
 ---
 
+<Callout type="info" title="sing-box 1.15.0 中的更改">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="sing-box 1.13.0 中的更改">
 
 - ➕ [bypass](#bypass)
@@ -150,11 +157,13 @@ title: 规则动作
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // 废弃的
+  "tls_record_fragment": false
 }
 ```
 
@@ -215,24 +224,19 @@ UDP 连接超时时间。
 
 通过分段 TLS 握手数据包来绕过防火墙检测。
 
-此功能旨在规避基于**明文数据包匹配**的简单防火墙，不应该用于规避真的审查。
-
-由于性能不佳，请首先尝试 `tls_record_fragment`，且仅应用于已知被阻止的服务器名称。
-
-在 Linux、Apple 平台和需要管理员权限的 Windows 系统上，可自动检测等待时间。
-若无法自动检测，将回退使用 `tls_fragment_fallback_delay` 指定的固定等待时间。
-
-此外，若实际等待时间小于 20 毫秒，同样会回退至固定等待时间模式，因为此时判定目标处于本地或透明代理之后。
+详见出站 TLS [`fragment`](/configuration/shared/tls/#fragment)。
 
 #### tls_fragment_fallback_delay
 
-当 TLS 分片功能无法自动判定等待时间时使用的回退值。
-
-默认使用 `500ms`。
+详见出站 TLS [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay)。
 
 #### tls_record_fragment
 
-通过分段 TLS 握手数据包到多个 TLS 记录来绕过防火墙检测。
+<Callout type="error" title="已在 sing-box 1.15.0 废弃">
+
+`tls_record_fragment` 已在 sing-box 1.15.0 废弃，且将在 sing-box 1.17.0 中被移除，参阅[迁移指南](/migration/#迁移-tls-分片选项)。
+
+</Callout>
 
 #### tls_spoof
 

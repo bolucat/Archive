@@ -47,6 +47,80 @@ mengkonfigurasi `gvisor` atau `mixed` tanpanya akan mencetuskan amaran penamatan
 </Tab>
 </Tabs>
 
+### Pindahkan pilihan pemecahan TLS [#migrate-tls-fragmentation-options]
+
+Sejak sing-box 1.15.0, kaedah pemecahan TLS ditentukan oleh [`fragment`](/configuration/shared/tls/#fragment)
+dan [`tls_fragment`](/configuration/route/rule_action/#tls_fragment).
+
+<Tabs items={["Ditamatkan", "Selepas migrasi"]}>
+<Tab value="Ditamatkan">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="Selepas migrasi">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### Pindahkan data klien kendiri macOS [#migrate-the-macos-standalone-client-data]

@@ -2,6 +2,13 @@
 title: Ενέργεια κανόνα
 ---
 
+<Callout type="info" title="Αλλαγές στο sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Αλλαγές στο sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -150,11 +157,13 @@ title: Ενέργεια κανόνα
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Παρωχημένο
+  "tls_record_fragment": false
 }
 ```
 
@@ -214,23 +223,19 @@ title: Ενέργεια κανόνα
 
 Κατακερματισμός χειραψιών TLS για παράκαμψη τειχών προστασίας.
 
-Αυτή η λειτουργία προορίζεται για παράκαμψη απλών τειχών προστασίας που βασίζονται σε **αντιστοίχιση πακέτων απλού κειμένου** και δεν πρέπει να χρησιμοποιείται για παράκαμψη πραγματικής λογοκρισίας.
-
-Λόγω χαμηλής απόδοσης, δοκιμάστε πρώτα το `tls_record_fragment` και εφαρμόστε το μόνο σε ονόματα διακομιστών που είναι γνωστό ότι αποκλείονται.
-
-Σε Linux, πλατφόρμες Apple και Windows (απαιτούνται δικαιώματα διαχειριστή), ο χρόνος αναμονής μπορεί να ανιχνευθεί αυτόματα. Διαφορετικά, γίνεται εναλλακτική αναμονή για σταθερό χρόνο που καθορίζεται από το `tls_fragment_fallback_delay`.
-
-Επιπλέον, αν ο πραγματικός χρόνος αναμονής είναι μικρότερος από 20 ms, γίνεται επίσης εναλλακτική αναμονή για σταθερό χρόνο, επειδή ο προορισμός θεωρείται τοπικός ή πίσω από διαφανή διακομιστή μεσολάβησης.
+Δείτε το [`fragment`](/configuration/shared/tls/#fragment) του εξερχόμενου TLS για λεπτομέρειες.
 
 #### tls_fragment_fallback_delay
 
-Η εφεδρική τιμή που χρησιμοποιείται όταν ο κατακερματισμός TLS δεν μπορεί να προσδιορίσει αυτόματα τον χρόνο αναμονής.
-
-Από προεπιλογή χρησιμοποιείται `500ms`.
+Δείτε το [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) του εξερχόμενου TLS για λεπτομέρειες.
 
 #### tls_record_fragment
 
-Κατακερματισμός της χειραψίας TLS σε πολλαπλές εγγραφές TLS για παράκαμψη τειχών προστασίας.
+<Callout type="error" title="Παρωχημένο στο sing-box 1.15.0">
+
+Το `tls_record_fragment` είναι παρωχημένο και θα αφαιρεθεί στο sing-box 1.17.0· δείτε [Μετεγκατάσταση](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

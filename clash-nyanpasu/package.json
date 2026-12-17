@@ -84,6 +84,7 @@
     "telegram:publish": "node scripts/src/artifacts/publish-telegram.ts",
     "telegram-notify": "node scripts/src/notifications/telegram-notify.ts",
     "build-cache": "node scripts/src/artifacts/build-cache.ts",
+    "clean:target-stale": "node scripts/src/artifacts/clean-target.ts",
     "upload-build-artifacts": "node scripts/src/artifacts/upload-build-artifacts.ts",
     "verify:archive-uploads": "node scripts/src/artifacts/verify-upload-reports.ts",
     "prepare:publication-manifest": "node scripts/src/artifacts/prepare-publish-manifest.ts",
@@ -108,7 +109,8 @@
     "storage:recover": "node scripts/src/artifacts/recover-storage.ts",
     "archive:register": "node scripts/src/artifacts/internet-archive-upload.ts --register-only",
     "lint:ts:scripts": "tsc --noEmit --project ./scripts/tsconfig.json",
-    "prepare:worktree": "node scripts/src/worktree/main.ts"
+    "prepare:worktree": "node scripts/src/worktree/main.ts",
+    "ops": "node scripts/src/cli.ts"
   },
   "dependencies": {
     "husky": "9.1.7"
@@ -122,7 +124,7 @@
     "@types/node": "26.6.11",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/browser-playwright": "5.1.2",
-    "knip": "6.56.0",
+    "knip": "6.56.2",
     "lint-staged": "17.7.0",
     "npm-run-all2": "9.1.0",
     "oxlint": "1.98.0",

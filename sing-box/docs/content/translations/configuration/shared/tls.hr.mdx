@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Zastarjelo
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ Nepodržana polja:
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -674,31 +678,29 @@ Ako je prazno, za upite se koristi `server_name`.
 
 Fragmentira TLS rukovanja radi zaobilaženja vatrozida.
 
-Ova je značajka namijenjena zaobilaženju jednostavnih vatrozida temeljenih na **podudaranju paketa u običnom tekstu**
-te se ne smije koristiti za zaobilaženje stvarne cenzure.
-
-Zbog slabijih performansi prvo isprobajte `record_fragment` i primijenite ga samo na nazive poslužitelja za koje znate da su blokirani.
-
-Na sustavu Linux, platformama tvrtke Apple i sustavu Windows (potrebne su administratorske ovlasti)
-vrijeme čekanja može se automatski otkriti. U suprotnom će se koristiti
-čekanje fiksnog vremena navedenog u `fragment_fallback_delay`.
-
-Osim toga, ako je stvarno vrijeme čekanja kraće od 20 ms, također će se primijeniti fiksno vrijeme čekanja
-jer se odredište smatra lokalnim ili iza transparentnog proxyja.
+| Vrijednost | Opis                                                                                 |
+|------------|--------------------------------------------------------------------------------------|
+| `segment`  | Fragmentira TLS rukovanje u više TCP segmenata.                                      |
+| `disorder` | Fragmentira TLS rukovanje u više TCP segmenata koji se isporučuju izvan redoslijeda. |
+| `record`   | Fragmentira TLS rukovanje u više TLS zapisa.                                         |
 
 #### fragment_fallback_delay
 
 **Samo klijent**
 
-Zamjenska vrijednost koja se koristi kada TLS segmentacija ne može automatski odrediti vrijeme čekanja.
+Primjenjuje se samo kada je `fragment` postavljen na `segment`.
+
+Zamjenska odgoda između TCP segmenata.
 
 Zadano se koristi `500ms`.
 
 #### record_fragment
 
-**Samo klijent**
+<Callout type="error" title="Zastarjelo u verziji sing-box 1.15.0">
 
-Fragmentira TLS rukovanje u više TLS zapisa radi zaobilaženja vatrozida.
+`record_fragment` je zastarjelo i bit će uklonjeno u verziji sing-box 1.17.0; pogledajte [Migracija](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

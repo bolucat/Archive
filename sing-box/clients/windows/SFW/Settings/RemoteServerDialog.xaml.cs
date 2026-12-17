@@ -88,40 +88,38 @@ public sealed partial class RemoteServerDialog : ContentDialog, IDisposable
             Uri.TryCreate(server.ConnectUrl, UriKind.Absolute, out var uri) &&
             uri.Scheme is "http" or "https" && uri.Host.Length > 0 && uri.UserInfo.Length == 0;
         SaveButton.IsEnabled = valid;
-        if (!valid)
+        var reusesSecret = _previous != null && _previous.Secret.Length != 0 && _previous.Secret == server.Secret &&
+            !string.Equals(_previous.ConnectUrl, server.ConnectUrl, StringComparison.OrdinalIgnoreCase);
+        if (!valid || reusesSecret)
         {
-            SetStatus(null);
-            return;
-        }
-        if (_previous != null && _previous.Secret.Length != 0 && _previous.Secret == server.Secret &&
-            !string.Equals(_previous.ConnectUrl, server.ConnectUrl, StringComparison.OrdinalIgnoreCase))
-        {
-            SetStatus(null);
+            StatusRow.Visibility = Visibility.Collapsed;
+            ProbeRing.IsActive = false;
             return;
         }
         using var check = new CancellationTokenSource();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(check.Token);
         _pending = check;
         SetStatus("Checking…", "TextFillColorSecondaryBrush", probing: true);
         try
         {
             if (!immediate) await Task.Delay(300, check.Token);
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(check.Token);
             timeout.CancelAfter(TimeSpan.FromSeconds(8));
             await Task.Run(() =>
             {
-                using var options = Libbox.NewRemoteConnectionOptions();
-                options.URL = server.ConnectUrl;
-                options.Secret = server.Secret;
-                using var client = Libbox.NewStandaloneRemoteCommandClient(options)!;
+                using var client = Libbox.NewStandaloneRemoteCommandClient(server.ConnectionOptions)!;
                 using var registration = timeout.Token.Register(client.Disconnect);
                 try { client.GetStartedAt(); }
                 finally { client.Disconnect(); }
             }, timeout.Token);
-            if (!check.IsCancellationRequested) SetStatus("Available", "SystemFillColorSuccessBrush", showDot: true);
+            if (!check.IsCancellationRequested) SetStatus("Available", "SystemFillColorSuccessBrush");
         }
-        catch (Exception)
+        catch (Exception error)
         {
-            if (!check.IsCancellationRequested) SetStatus("Unavailable", "SystemFillColorCriticalBrush", showDot: true);
+            if (!check.IsCancellationRequested)
+            {
+                SetStatus(timeout.IsCancellationRequested ? "Connection timed out" : error.Message,
+                    "SystemFillColorCriticalBrush");
+            }
         }
         finally
         {
@@ -129,26 +127,17 @@ public sealed partial class RemoteServerDialog : ContentDialog, IDisposable
         }
     }
 
-    private void SetStatus(string? text, string? brushKey = null, bool probing = false, bool showDot = false)
+    private void SetStatus(string text, string brushKey, bool probing = false)
     {
-        if (string.IsNullOrEmpty(text))
-        {
-            StatusRow.Visibility = Visibility.Collapsed;
-            ProbeRing.IsActive = false;
-            ProbeRing.Visibility = Visibility.Collapsed;
-            StatusDot.Visibility = Visibility.Collapsed;
-            StatusText.Text = "";
-            return;
-        }
         StatusRow.Visibility = Visibility.Visible;
         ProbeRing.IsActive = probing;
         ProbeRing.Visibility = probing ? Visibility.Visible : Visibility.Collapsed;
-        StatusDot.Visibility = showDot ? Visibility.Visible : Visibility.Collapsed;
+        StatusDot.Visibility = probing ? Visibility.Collapsed : Visibility.Visible;
         StatusText.Text = text;
-        if (brushKey != null && Application.Current.Resources.TryGetValue(brushKey, out var resource) && resource is Brush brush)
+        if (Application.Current.Resources.TryGetValue(brushKey, out var resource) && resource is Brush brush)
         {
             StatusText.Foreground = brush;
-            if (showDot) StatusDot.Fill = brush;
+            StatusDot.Fill = brush;
         }
     }
 

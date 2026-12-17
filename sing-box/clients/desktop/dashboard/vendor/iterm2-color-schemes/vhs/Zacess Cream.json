@@ -1,0 +1,23 @@
+{
+  "name": "Zacess Cream",
+  "black": "#000000",
+  "red": "#c1000a",
+  "green": "#016f1b",
+  "yellow": "#815601",
+  "blue": "#015ac2",
+  "purple": "#a901a6",
+  "cyan": "#016969",
+  "white": "#434343",
+  "brightBlack": "#484848",
+  "brightRed": "#df0010",
+  "brightGreen": "#008120",
+  "brightYellow": "#966501",
+  "brightBlue": "#0069e3",
+  "brightPurple": "#c500bf",
+  "brightCyan": "#027b7b",
+  "brightWhite": "#000000",
+  "background": "#fdf6e3",
+  "foreground": "#000000",
+  "cursor": "#000000",
+  "selection": "#f9e79a"
+}

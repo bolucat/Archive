@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // 非推奨
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ TLSを有効にします。
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -673,31 +677,29 @@ ECHのHTTPSレコードのクエリに使用するドメイン名を上書きし
 
 ファイアウォールを回避するためにTLSハンドシェイクを断片化します。
 
-この機能は**平文パケットのマッチング**に基づく単純なファイアウォールを回避するためのものであり、
-本格的な検閲の回避に使用すべきではありません。
-
-パフォーマンスが低いため、まず`record_fragment`を試し、ブロックされていることがわかっているサーバ名にのみ適用してください。
-
-Linux、Appleプラットフォーム、（管理者権限が必要な）Windowsでは、
-待機時間を自動的に検出できます。それ以外の場合は、
-`fragment_fallback_delay`で指定された固定時間の待機にフォールバックします。
-
-また、実際の待機時間が20ms未満の場合も、ターゲットがローカルまたは透過プロキシの背後にあるとみなされるため、
-固定時間の待機にフォールバックします。
+| 値         | 説明                                                                           |
+|------------|--------------------------------------------------------------------------------|
+| `segment`  | TLSハンドシェイクを複数のTCPセグメントに断片化します。                         |
+| `disorder` | TLSハンドシェイクを複数のTCPセグメントに断片化し、順序を入れ替えて送信します。 |
+| `record`   | TLSハンドシェイクを複数のTLSレコードに断片化します。                           |
 
 #### fragment_fallback_delay
 
 **クライアントのみ**
 
-TLSの断片化で待機時間を自動的に決定できない場合に使用されるフォールバック値。
+`fragment`が`segment`に設定されている場合にのみ有効です。
+
+TCPセグメント間のフォールバック遅延。
 
 デフォルトでは`500ms`が使用されます。
 
 #### record_fragment
 
-**クライアントのみ**
+<Callout type="error" title="sing-box 1.15.0 で非推奨">
 
-ファイアウォールを回避するために、TLSハンドシェイクを複数のTLSレコードに断片化します。
+`record_fragment` は非推奨となり、sing-box 1.17.0 で削除される予定です。[移行ガイド](/migration/#tls断片化オプションの移行)を参照してください。
+
+</Callout>
 
 #### spoof
 

@@ -22,18 +22,24 @@ internal enum StatusTone
 
 internal abstract class ToolSubView : IDisposable
 {
-    private string _title;
+    private PageBreadcrumb _breadcrumb;
     private FrameworkElement? _actions;
 
-    protected ToolSubView(string title) => _title = title;
+    protected ToolSubView(string title) => _breadcrumb = new(title);
 
     public string Title
     {
-        get => _title;
+        get => _breadcrumb.Title;
+        protected set => Breadcrumb = new(value);
+    }
+
+    public PageBreadcrumb Breadcrumb
+    {
+        get => _breadcrumb;
         protected set
         {
-            if (_title == value) return;
-            _title = value;
+            if (_breadcrumb == value) return;
+            _breadcrumb = value;
             HeaderChanged?.Invoke();
         }
     }

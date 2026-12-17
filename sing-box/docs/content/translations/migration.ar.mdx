@@ -47,6 +47,80 @@ title: الترحيل
 </Tab>
 </Tabs>
 
+### ترحيل خيارات تجزئة TLS [#migrate-tls-fragmentation-options]
+
+منذ sing-box 1.15.0، تُحدَّد طرق تجزئة TLS عبر [`fragment`](/configuration/shared/tls/#fragment)
+و[`tls_fragment`](/configuration/route/rule_action/#tls_fragment).
+
+<Tabs items={["مُهمَل", "بعد الترحيل"]}>
+<Tab value="مُهمَل">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="بعد الترحيل">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### ترحيل بيانات عميل macOS المستقل [#migrate-the-macos-standalone-client-data]

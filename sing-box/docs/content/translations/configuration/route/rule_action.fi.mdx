@@ -2,6 +2,13 @@
 title: Sääntötoiminto
 ---
 
+<Callout type="info" title="Muutokset sing-box 1.15.0:ssa">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Muutokset sing-box 1.13.0:ssa">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ Ei käytettävissä, kun `method` on asetettu arvoon `drop`.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Vanhentunut
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ Jos protokollaa ei ole tunnistettu, seuraavat portit tunnistetaan oletuksena pro
 
 Pilko TLS-kättelyt palomuurien ohittamiseksi.
 
-Tämä ominaisuus on tarkoitettu **selväkieliseen pakettitäsmäykseen** perustuvien yksinkertaisten palomuurien kiertämiseen,
-eikä sitä pidä käyttää todellisen sensuurin kiertämiseen.
-
-Heikon suorituskyvyn vuoksi kokeile ensin kenttää `tls_record_fragment` ja käytä tätä vain estetyiksi tunnettuihin palvelinnimiin.
-
-Linuxissa, Apple-alustoilla ja Windowsissa (järjestelmänvalvojan oikeudet vaaditaan)
-odotusaika voidaan tunnistaa automaattisesti. Muussa tapauksessa palataan
-odottamaan kiinteä aika, joka määritetään kentällä `tls_fragment_fallback_delay`.
-
-Lisäksi, jos todellinen odotusaika on alle 20 ms, palataan myös kiinteään odotusaikaan,
-koska kohde katsotaan paikalliseksi tai läpinäkyvän välityspalvelimen takana olevaksi.
+Katso lisätietoja lähtevän TLS:n kentästä [`fragment`](/configuration/shared/tls/#fragment).
 
 #### tls_fragment_fallback_delay
 
-Vara-arvo, jota käytetään, kun TLS-pilkonta ei pysty määrittämään odotusaikaa automaattisesti.
-
-Oletuksena käytetään arvoa `500ms`.
+Katso lisätietoja lähtevän TLS:n kentästä [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay).
 
 #### tls_record_fragment
 
-Pilko TLS-kättely useiksi TLS-tietueiksi palomuurien ohittamiseksi.
+<Callout type="error" title="Vanhentunut sing-box 1.15.0:ssa">
+
+`tls_record_fragment` on vanhentunut ja poistetaan sing-box 1.17.0:ssa, katso [Siirtyminen](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

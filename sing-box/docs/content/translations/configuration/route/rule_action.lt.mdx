@@ -2,6 +2,13 @@
 title: Taisyklės veiksmas
 ---
 
+<Callout type="info" title="Pakeitimai sing-box 1.15.0 versijoje">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Pakeitimai sing-box 1.13.0 versijoje">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ Negalima, kai `method` nustatytas į `drop`.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Pasenę
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ Jei protokolas neatpažintas, pagal numatytuosius nustatymus šie prievadai atpa
 
 Skaidyti TLS rankos paspaudimus, kad būtų apeitos užkardos.
 
-Ši funkcija skirta apeiti paprastas užkardas, paremtas **nešifruotų paketų atitikimu**,
-ir neturėtų būti naudojama tikrai cenzūrai apeiti.
-
-Dėl prasto našumo pirmiausia išbandykite `tls_record_fragment` ir taikykite tik žinomiems blokuojamiems serverių vardams.
-
-Linux, „Apple” platformose ir (reikalingos administratoriaus teisės) Windows sistemose
-laukimo laikas gali būti aptinkamas automatiškai. Kitu atveju grįžtama prie
-fiksuoto laukimo laiko, nurodyto `tls_fragment_fallback_delay`.
-
-Be to, jei faktinis laukimo laikas yra mažesnis nei 20 ms, taip pat grįžtama prie fiksuoto laukimo laiko,
-nes tikslas laikomas vietiniu arba esančiu už skaidraus tarpinio serverio.
+Išsamiau žr. išeinančiojo TLS [`fragment`](/configuration/shared/tls/#fragment).
 
 #### tls_fragment_fallback_delay
 
-Atsarginė reikšmė, naudojama kai TLS segmentavimas negali automatiškai nustatyti laukimo laiko.
-
-Numatytoji reikšmė – `500ms`.
+Išsamiau žr. išeinančiojo TLS [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay).
 
 #### tls_record_fragment
 
-Skaidyti TLS rankos paspaudimą į kelis TLS įrašus, kad būtų apeitos užkardos.
+<Callout type="error" title="Nenaudotina nuo sing-box 1.15.0">
+
+`tls_record_fragment` nebenaudotinas ir bus pašalintas sing-box 1.17.0 versijoje; žr. [Perkėlimas](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

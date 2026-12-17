@@ -2,6 +2,13 @@
 title: నియమ చర్య
 ---
 
+<Callout type="info" title="sing-box 1.15.0 లో మార్పులు">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="sing-box 1.13.0 లో మార్పులు">
 
 - ➕ [bypass](#bypass)
@@ -150,11 +157,13 @@ ICMP echo అభ్యర్థనల కోసం:
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // వాడుకలో లేదు
+  "tls_record_fragment": false
 }
 ```
 
@@ -214,23 +223,19 @@ UDP కనెక్షన్‌ల కోసం టైమ్‌అవుట్.
 
 ఫైర్‌వాల్‌లను బైపాస్ చేయడానికి TLS హ్యాండ్‌షేక్‌లను ముక్కలు చేయండి.
 
-ఈ ఫీచర్ **ప్లెయిన్‌టెక్స్ట్ ప్యాకెట్ మ్యాచింగ్** ఆధారిత సాధారణ ఫైర్‌వాల్‌లను తప్పించుకోవడానికి ఉద్దేశించబడింది మరియు నిజమైన సెన్సార్‌షిప్‌ను తప్పించుకోవడానికి ఉపయోగించకూడదు.
-
-తక్కువ పనితీరు కారణంగా, ముందుగా `tls_record_fragment` ప్రయత్నించండి మరియు బ్లాక్ చేయబడినట్లు తెలిసిన సర్వర్ పేర్లకు మాత్రమే వర్తింపజేయండి.
-
-Linux, Apple ప్లాట్‌ఫామ్‌లు, (అడ్మినిస్ట్రేటర్ అనుమతులు అవసరం) Windows లో వేచి ఉండే సమయం స్వయంచాలకంగా గుర్తించబడుతుంది. లేకపోతే, అది `tls_fragment_fallback_delay` పేర్కొన్న స్థిర సమయం వేచి ఉండటానికి మారుతుంది.
-
-అదనంగా, అసలు వేచి ఉండే సమయం 20ms కంటే తక్కువగా ఉంటే, లక్ష్యం స్థానికంగా లేదా పారదర్శక ప్రాక్సీ వెనుక ఉన్నట్లు పరిగణించబడుతుంది కాబట్టి అది కూడా స్థిర సమయం వేచి ఉండటానికి మారుతుంది.
+వివరాల కోసం అవుట్‌బౌండ్ TLS [`fragment`](/configuration/shared/tls/#fragment) చూడండి.
 
 #### tls_fragment_fallback_delay
 
-TLS విభజన వేచి ఉండే సమయాన్ని స్వయంచాలకంగా నిర్ణయించలేనప్పుడు ఉపయోగించే ఫాల్‌బ్యాక్ విలువ.
-
-డిఫాల్ట్‌గా `500ms` ఉపయోగించబడుతుంది.
+వివరాల కోసం అవుట్‌బౌండ్ TLS [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) చూడండి.
 
 #### tls_record_fragment
 
-ఫైర్‌వాల్‌లను బైపాస్ చేయడానికి TLS హ్యాండ్‌షేక్‌ను బహుళ TLS రికార్డులుగా ముక్కలు చేయండి.
+<Callout type="error" title="sing-box 1.15.0 లో నిలిపివేయబడింది">
+
+`tls_record_fragment` నిలిపివేయబడింది మరియు sing-box 1.17.0 లో తొలగించబడుతుంది, [మైగ్రేషన్](/migration/#migrate-tls-fragmentation-options) చూడండి.
+
+</Callout>
 
 #### tls_spoof
 

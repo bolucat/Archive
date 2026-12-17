@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Zastarané
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ Nepodporované polia:
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -674,31 +678,29 @@ Ak je prázdne, na dopyty sa použije `server_name`.
 
 Fragmentuje handshake TLS s cieľom obísť firewally.
 
-Táto funkcia je určená na obchádzanie jednoduchých firewallov založených na **porovnávaní paketov v otvorenom texte**
-a nemala by sa používať na obchádzanie skutočnej cenzúry.
-
-Pre slabý výkon najprv vyskúšajte `record_fragment` a používajte ju iba pre názvy serverov, o ktorých je známe, že sú blokované.
-
-V Linuxe, na platformách Apple a (s oprávneniami správcu) vo Windows
-možno čas čakania zistiť automaticky. Inak sa prejde na
-čakanie počas pevného času určeného v `fragment_fallback_delay`.
-
-Ak je navyše skutočný čas čakania kratší ako 20 ms, takisto sa prejde na čakanie počas pevného času,
-pretože cieľ sa považuje za lokálny alebo za transparentným proxy.
+| Hodnota | Popis |
+|---|---|
+| `segment` | Fragmentuje handshake TLS do viacerých segmentov TCP. |
+| `disorder` | Fragmentuje handshake TLS do viacerých segmentov TCP doručovaných mimo poradia. |
+| `record` | Fragmentuje handshake TLS do viacerých záznamov TLS. |
 
 #### fragment_fallback_delay
 
 **Iba klient**
 
-Záložná hodnota, ktorá sa použije, keď segmentácia TLS nedokáže automaticky určiť čas čakania.
+Uplatní sa iba vtedy, keď je `fragment` nastavené na `segment`.
+
+Záložné oneskorenie medzi segmentmi TCP.
 
 Predvolene sa používa `500ms`.
 
 #### record_fragment
 
-**Iba klient**
+<Callout type="error" title="Zastarané v sing-box 1.15.0">
 
-Fragmentuje handshake TLS do viacerých záznamov TLS s cieľom obísť firewally.
+`record_fragment` je zastarané a bude odstránené v sing-box 1.17.0, pozrite [Migrácia](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

@@ -211,24 +211,8 @@ internal sealed class ProfileController
         }
         else if (Uri.TryCreate(source, UriKind.Absolute, out var uri) && uri.Scheme == "sing-box" && uri.Host == "import-remote-profile")
         {
-            using var link = Libbox.ParseRemoteProfileImportLink(source)!;
-            if (!Uri.TryCreate(link.URL, UriKind.Absolute, out var remoteUri) ||
-                remoteUri.Scheme is not ("https" or "http") || remoteUri.Host.Length == 0)
-                throw new InvalidDataException("This profile link is invalid.");
-            var name = string.IsNullOrWhiteSpace(link.Name) ? remoteUri.Host : link.Name;
-            var confirm = new ContentDialog
-            {
-                XamlRoot = _window.Content.XamlRoot,
-                Title = $"Import “{name}”?",
-                Content = $"The configuration will be downloaded from {remoteUri.Authority}.",
-                PrimaryButtonText = "Continue",
-                CloseButtonText = "Cancel",
-                DefaultButton = ContentDialogButton.Primary,
-            };
-            if (await DialogQueue.ShowAsync(confirm) == ContentDialogResult.Primary)
-            {
-                await ShowFormAsync(new Profile(id, name, link.URL, true), isImport: true);
-            }
+            var link = Libbox.ParseRemoteProfileImportLink(source);
+            await ShowFormAsync(new Profile(id, link.Name, link.URL, true), isImport: true);
         }
         else
         {

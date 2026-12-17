@@ -2,6 +2,13 @@
 title: Tindakan Peraturan
 ---
 
+<Callout type="info" title="Perubahan dalam sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Perubahan dalam sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ Tidak tersedia apabila `method` ditetapkan kepada `drop`.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Tidak lagi disarankan
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ Jika tiada protokol dihidu, port berikut akan dikenali sebagai protokol secara l
 
 Pecahkan jabat tangan TLS untuk memintas tembok api.
 
-Ciri ini bertujuan memintas tembok api ringkas berasaskan **pemadanan paket teks biasa**
-dan tidak seharusnya digunakan untuk memintas penapisan sebenar.
-
-Disebabkan prestasi yang lemah, cuba `tls_record_fragment` dahulu dan hanya gunakan pada nama pelayan yang diketahui disekat.
-
-Pada Linux, platform Apple dan Windows (memerlukan keistimewaan pentadbir),
-masa menunggu boleh dikesan secara automatik. Jika tidak, ia akan berundur kepada
-menunggu tempoh tetap yang ditentukan oleh `tls_fragment_fallback_delay`.
-
-Selain itu, jika masa menunggu sebenar kurang daripada 20ms, ia juga akan berundur kepada menunggu tempoh tetap
-kerana sasaran dianggap setempat atau berada di belakang proksi lutsinar.
+Lihat [`fragment`](/configuration/shared/tls/#fragment) TLS outbound untuk butiran.
 
 #### tls_fragment_fallback_delay
 
-Nilai sandaran yang digunakan apabila pembahagian TLS tidak dapat menentukan masa menunggu secara automatik.
-
-`500ms` digunakan secara lalai.
+Lihat [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) TLS outbound untuk butiran.
 
 #### tls_record_fragment
 
-Pecahkan jabat tangan TLS kepada beberapa rekod TLS untuk memintas tembok api.
+<Callout type="error" title="Lapuk dalam sing-box 1.15.0">
+
+`tls_record_fragment` telah lapuk dan akan dialih keluar dalam sing-box 1.17.0, semak [Migrasi](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

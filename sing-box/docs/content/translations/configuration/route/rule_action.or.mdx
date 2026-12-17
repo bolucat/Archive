@@ -2,6 +2,13 @@
 title: ନିୟମ କାର୍ଯ୍ୟ
 ---
 
+<Callout type="info" title="sing-box 1.15.0 ରେ ପରିବର୍ତ୍ତନ">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="sing-box 1.13.0 ରେ ପରିବର୍ତ୍ତନ">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ ICMP echo ଅନୁରୋଧ ପାଇଁ:
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // ଅପ୍ରଚଳିତ
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ UDP ସଂଯୋଗ ପାଇଁ ଟାଇମଆଉଟ୍।
 
 ଫାୟାରୱାଲ୍ ବାଇପାସ୍ କରିବା ପାଇଁ TLS ହ୍ୟାଣ୍ଡସେକ୍‌କୁ ଖଣ୍ଡିତ କରନ୍ତୁ।
 
-ଏହି ବୈଶିଷ୍ଟ୍ୟ **ସାଧାରଣ ପାଠ୍ୟ ପ୍ୟାକେଟ୍ ମ୍ୟାଚିଂ** ଉପରେ ଆଧାରିତ ସରଳ ଫାୟାରୱାଲ୍‌କୁ ଏଡ଼ାଇବା ପାଇଁ ଉଦ୍ଦିଷ୍ଟ,
-ଏବଂ ପ୍ରକୃତ ସେନ୍ସରସିପ୍ ଏଡ଼ାଇବା ପାଇଁ ବ୍ୟବହୃତ ହେବା ଉଚିତ୍ ନୁହେଁ।
-
-କମ୍ କାର୍ଯ୍ୟଦକ୍ଷତା ହେତୁ, ପ୍ରଥମେ `tls_record_fragment` ଚେଷ୍ଟା କରନ୍ତୁ, ଏବଂ କେବଳ ବ୍ଲକ୍ ହୋଇଥିବା ଜଣାଶୁଣା ସର୍ଭର ନାମଗୁଡ଼ିକରେ ପ୍ରୟୋଗ କରନ୍ତୁ।
-
-Linux, Apple ପ୍ଲାଟଫର୍ମ, (ପ୍ରଶାସକ ଅନୁମତି ଆବଶ୍ୟକ) Windows ରେ,
-ଅପେକ୍ଷା ସମୟ ସ୍ୱୟଂଚାଳିତ ଭାବରେ ଚିହ୍ନଟ କରାଯାଇପାରିବ। ଅନ୍ୟଥା, ଏହା
-`tls_fragment_fallback_delay` ଦ୍ୱାରା ନିର୍ଦ୍ଦିଷ୍ଟ ଏକ ସ୍ଥିର ସମୟ ଅପେକ୍ଷା କରିବାକୁ ଫଲ୍‌ବ୍ୟାକ୍ କରିବ।
-
-ଅଧିକନ୍ତୁ, ଯଦି ପ୍ରକୃତ ଅପେକ୍ଷା ସମୟ 20ms ଠାରୁ କମ୍ ହୁଏ, ତେବେ ଏହା ମଧ୍ୟ ସ୍ଥିର ସମୟ ଅପେକ୍ଷା କରିବାକୁ ଫଲ୍‌ବ୍ୟାକ୍ କରିବ,
-କାରଣ ଲକ୍ଷ୍ୟଟି ସ୍ଥାନୀୟ କିମ୍ବା ଏକ ଟ୍ରାନ୍ସପାରେଣ୍ଟ ପ୍ରକ୍ସି ପଛରେ ଥିବା ବିବେଚନା କରାଯାଏ।
+ବିସ୍ତୃତ ବିବରଣୀ ପାଇଁ ଆଉଟବାଉଣ୍ଡ TLS [`fragment`](/configuration/shared/tls/#fragment) ଦେଖନ୍ତୁ।
 
 #### tls_fragment_fallback_delay
 
-TLS ଖଣ୍ଡୀକରଣ ସ୍ୱୟଂଚାଳିତ ଭାବରେ ଅପେକ୍ଷା ସମୟ ନିର୍ଦ୍ଧାରଣ କରିପାରି ନ ଥିବାବେଳେ ବ୍ୟବହୃତ ଫଲ୍‌ବ୍ୟାକ୍ ମୂଲ୍ୟ।
-
-ଡିଫଲ୍ଟ ଭାବରେ `500ms` ବ୍ୟବହୃତ ହୁଏ।
+ବିସ୍ତୃତ ବିବରଣୀ ପାଇଁ ଆଉଟବାଉଣ୍ଡ TLS [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) ଦେଖନ୍ତୁ।
 
 #### tls_record_fragment
 
-ଫାୟାରୱାଲ୍ ବାଇପାସ୍ କରିବା ପାଇଁ TLS ହ୍ୟାଣ୍ଡସେକ୍‌କୁ ଏକାଧିକ TLS ରେକର୍ଡରେ ଖଣ୍ଡିତ କରନ୍ତୁ।
+<Callout type="error" title="sing-box 1.15.0 ରେ ଅପ୍ରଚଳିତ">
+
+`tls_record_fragment` ଅପ୍ରଚଳିତ ଏବଂ sing-box 1.17.0 ରେ ହଟାଯିବ, [ମାଇଗ୍ରେସନ୍](/migration/#migrate-tls-fragmentation-options) ଦେଖନ୍ତୁ।
+
+</Callout>
 
 #### tls_spoof
 

@@ -1,4 +1,4 @@
-import { sync as spawnSync } from "cross-spawn";
+import { spawnSync } from "cross-spawn";
 
 const sourceDateEpochPattern = /^(0|[1-9][0-9]*)$/u;
 

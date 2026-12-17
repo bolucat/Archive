@@ -109,10 +109,10 @@ public sealed partial class DashboardPage : UserControl
 
     private void LayoutCards()
     {
-        var setup = _runtime.Remote == null &&
-            _runtime.Phase is ServicePhase.NotInstalled or ServicePhase.NotRunning or ServicePhase.OwnedByOtherUser;
+        var setup = _runtime.NeedsServiceSetup;
         _setup.Visibility = setup ? Visibility.Visible : Visibility.Collapsed;
         Scroller.Visibility = setup ? Visibility.Collapsed : Visibility.Visible;
+        Actions.Visibility = Scroller.Visibility;
         if (setup)
         {
             StateOverlay.Visibility = Visibility.Collapsed;
@@ -357,7 +357,7 @@ public sealed partial class DashboardPage : UserControl
         if (selected != null)
         {
             ProfileTypeGlyph.Glyph = selected.Glyph;
-            ProfileTypeText.Text = selected.IsRemote ? "Remote" : "Local";
+            ProfileTypeText.Text = selected.TypeLabel;
             RefreshProfileUpdatedText();
             UpdateProfile.Visibility = selected.CanRefresh ? Visibility.Visible : Visibility.Collapsed;
         }

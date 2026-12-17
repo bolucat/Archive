@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Ескірген
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ TLS қосу.
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -667,27 +671,29 @@ ECH HTTPS жазба сұрауларына пайдаланылатын дом�
 
 Брандмауэрлерді айналып өту үшін TLS қол алысуларын фрагменттеу.
 
-Бұл мүмкіндік **ашық мәтінді пакет сәйкестендіруіне** негізделген қарапайым брандмауэрлерді айналып өтуге арналған және нақты цензураны айналып өту үшін пайдаланылмауы керек.
-
-Өнімділігі төмен болғандықтан, алдымен `record_fragment` қолданып көріңіз және тек бұғатталғаны белгілі сервер атауларына ғана қолданыңыз.
-
-Linux, Apple платформалары және (әкімші артықшылықтары қажет) Windows жүйелерінде күту уақытын автоматты түрде анықтауға болады. Әйтпесе `fragment_fallback_delay` арқылы көрсетілген бекітілген уақытты күтуге көшеді.
-
-Сонымен қатар, нақты күту уақыты 20ms-тан аз болса, мақсат жергілікті немесе мөлдір прокси артында деп есептелетіндіктен, бекітілген уақытты күтуге көшеді.
+| Мән        | Сипаттама                                                           |
+|------------|---------------------------------------------------------------------|
+| `segment`  | TLS қол алысуын бірнеше TCP сегментіне бөлу.                        |
+| `disorder` | TLS қол алысуын бірнеше TCP сегментіне бөліп, оларды ретсіз жіберу. |
+| `record`   | TLS қол алысуын бірнеше TLS жазбасына бөлу.                         |
 
 #### fragment_fallback_delay
 
 **Тек клиент**
 
-TLS сегменттеуі күту уақытын автоматты түрде анықтай алмағанда пайдаланылатын қосалқы мән.
+`fragment` мәні `segment` болғанда ғана әсер етеді.
+
+TCP сегменттері арасындағы қосалқы кідіріс.
 
 Әдепкі бойынша `500ms` қолданылады.
 
 #### record_fragment
 
-**Тек клиент**
+<Callout type="error" title="sing-box 1.15.0 нұсқасында ескірді">
 
-Брандмауэрлерді айналып өту үшін TLS қол алысуын бірнеше TLS жазбасына бөлу.
+`record_fragment` ескірген және sing-box 1.17.0 нұсқасында жойылады; қараңыз: [Көшіру](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

@@ -16,7 +16,6 @@ internal partial class UpdateJson : JsonSerializerContext { }
 internal sealed record UpdateInfo(string VersionName, string ReleaseURL, string DownloadURL,
     string ReleaseNotes, bool IsPrerelease, long FileSize, string? Digest = null)
 {
-    private const string Releases = "https://github.com/SagerNet/sing-box/releases";
     private const string Api = "https://api.github.com/repos/SagerNet/sing-box/releases";
     private static readonly string Architecture = RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant();
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
@@ -26,11 +25,8 @@ internal sealed record UpdateInfo(string VersionName, string ReleaseURL, string 
     internal bool AppliesTo(bool beta, bool force = false)
     {
         if (IsPrerelease && !beta) return false;
-        if (!force && !Libbox.CompareSemver(VersionName, CurrentVersion) &&
-            (beta || !Prerelease || !Libbox.CompareSemver(CurrentVersion, VersionName))) return false;
-        var tag = ReleaseURL == $"{Releases}/tag/{VersionName}" ? VersionName : "v" + VersionName;
-        return ReleaseURL == $"{Releases}/tag/{tag}" &&
-            DownloadURL == $"{Releases}/download/{tag}/SFW-{VersionName}-{Architecture}.exe";
+        return force || Libbox.CompareSemver(VersionName, CurrentVersion) ||
+            (!beta && Prerelease && Libbox.CompareSemver(CurrentVersion, VersionName));
     }
 
     private static HttpRequestMessage Request(string url)
@@ -77,25 +73,12 @@ internal sealed record UpdateInfo(string VersionName, string ReleaseURL, string 
         return best;
     }
 
-    private async Task<bool> VerifyAsync(FileStream file, CancellationToken cancellation)
-    {
-        if (FileSize > 0 && file.Length != FileSize) return false;
-        if (Digest == null) return true;
-        file.Position = 0;
-        var checksum = await SHA256.HashDataAsync(file, cancellation);
-        return Digest.Equals("sha256:" + Convert.ToHexString(checksum), StringComparison.OrdinalIgnoreCase);
-    }
-
     internal async Task<FileStream> DownloadAsync(IProgress<int> progress, CancellationToken cancellation)
     {
         var directory = Path.Combine(Preferences.CacheDirectory, "updates");
         Directory.CreateDirectory(directory);
         var path = Path.Combine(directory, Path.GetFileName(new Uri(DownloadURL).AbsolutePath));
-        if (File.Exists(path))
-        {
-            using var cached = File.OpenRead(path);
-            if (FileSize > 0 && await VerifyAsync(cached, cancellation)) return File.OpenRead(path);
-        }
+        if (FileSize > 0 && File.Exists(path) && new FileInfo(path).Length == FileSize) return File.OpenRead(path);
         foreach (var entry in Directory.EnumerateFiles(directory, "SFW-*"))
         {
             if (!entry.EndsWith(".exe", StringComparison.Ordinal) && !entry.EndsWith(".exe.download", StringComparison.Ordinal)) continue;
@@ -124,7 +107,9 @@ internal sealed record UpdateInfo(string VersionName, string ReleaseURL, string 
                     var next = (int)Math.Min(100, 100 * file.Position / total);
                     if (next > percentage) progress.Report(percentage = next);
                 }
-                if (!await VerifyAsync(file, cancellation))
+                file.Position = 0;
+                if (FileSize > 0 && file.Length != FileSize || Digest != null &&
+                    !Digest.Equals("sha256:" + Convert.ToHexString(await SHA256.HashDataAsync(file, cancellation)), StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException("The downloaded installer failed verification.");
             }
             File.Move(temporary, path, true);

@@ -12,17 +12,8 @@ public sealed record Profile(
 
     internal static int UpdateInterval(int minutes) => minutes > 0 ? Math.Max(15, minutes) : 60;
 
-    public string TypeLabel => !IsRemote ? "Local"
-        : !CanRefresh ? "Remote · Update URL unavailable"
-        : "Remote";
-
+    public string TypeLabel => IsRemote ? "Remote" : "Local";
     public string LastUpdatedText => LastUpdated is { } updated ? FormatRelativeTime(updated) : "";
-
-    public string Description => !IsRemote ? "Local"
-        : !CanRefresh ? "Remote · Update URL unavailable"
-        : LastUpdated is { } updated ? $"Remote · Updated {FormatRelativeTime(updated)}"
-        : "Remote";
-
     public string Glyph => IsRemote ? AppIcons.Globe : AppIcons.Document;
     public string ContentAction => IsRemote ? "View content" : "Edit content";
 
@@ -56,7 +47,7 @@ public sealed record Profile(
 
     internal static (Profile, string) Decode(byte[] bytes, string fileName)
     {
-        using var data = Libbox.DecodeProfileContent(bytes)!;
+        var data = Libbox.DecodeProfileContent(bytes);
         var name = string.IsNullOrWhiteSpace(data.Name) ? fileName : data.Name;
         var profile = new Profile(Guid.NewGuid().ToString(), name);
         if (data.Type == Libbox.ProfileTypeRemote)
@@ -78,19 +69,12 @@ public sealed record Profile(
         return (profile, data.Config);
     }
 
-    internal byte[] Encode(string config)
-    {
-        using var data = Libbox.NewProfileContent();
-        data.Name = Name;
-        data.Config = config;
-        data.Type = IsRemote ? Libbox.ProfileTypeRemote : Libbox.ProfileTypeLocal;
-        if (IsRemote)
-        {
-            data.RemotePath = RemoteUrl!;
-            data.AutoUpdate = AutoUpdate;
-            data.AutoUpdateInterval = IntervalMinutes;
-            data.LastUpdated = LastUpdated ?? 0;
-        }
-        return data.Encode();
-    }
+    internal byte[] Encode(string config) => Libbox.EncodeProfileContent(new ProfileContent(
+        Name: Name,
+        Type: IsRemote ? Libbox.ProfileTypeRemote : Libbox.ProfileTypeLocal,
+        Config: config,
+        RemotePath: RemoteUrl ?? "",
+        AutoUpdate: IsRemote && AutoUpdate,
+        AutoUpdateInterval: IsRemote ? IntervalMinutes : 0,
+        LastUpdated: IsRemote ? LastUpdated ?? 0 : 0));
 }

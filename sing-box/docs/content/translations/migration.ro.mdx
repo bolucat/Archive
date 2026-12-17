@@ -47,6 +47,80 @@ configurarea `gvisor` sau `mixed` fără aceasta declanșează un avertisment de
 </Tab>
 </Tabs>
 
+### Migrarea opțiunilor de fragmentare TLS [#migrate-tls-fragmentation-options]
+
+Începând cu sing-box 1.15.0, metoda de fragmentare TLS este specificată prin [`fragment`](/configuration/shared/tls/#fragment)
+și [`tls_fragment`](/configuration/route/rule_action/#tls_fragment).
+
+<Tabs items={["Învechit", "Migrat"]}>
+<Tab value="Învechit">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="Migrat">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### Migrarea datelor clientului autonom pentru macOS [#migrate-the-macos-standalone-client-data]

@@ -2,6 +2,13 @@
 title: Kural Eylemi
 ---
 
+<Callout type="info" title="sing-box 1.15.0 sürümündeki değişiklikler">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="sing-box 1.13.0 sürümündeki değişiklikler">
 
 - ➕ [bypass](#bypass)
@@ -150,11 +157,13 @@ Etkinleştirilmezse 30 saniyede 50 tetiklemeden sonra `method` geçici olarak `d
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Kullanımdan kaldırıldı
+  "tls_record_fragment": false
 }
 ```
 
@@ -214,23 +223,19 @@ Hiçbir protokol algılanmazsa aşağıdaki bağlantı noktaları varsayılan ol
 
 Güvenlik duvarlarını atlamak için TLS el sıkışmalarını parçalar.
 
-Bu özellik **düz metin paket eşleştirmesine** dayalı basit güvenlik duvarlarını aşmak için tasarlanmıştır ve gerçek sansürü aşmak için kullanılmamalıdır.
-
-Düşük performans nedeniyle önce `tls_record_fragment` deneyin ve yalnızca engellendiği bilinen sunucu adlarına uygulayın.
-
-Linux, Apple platformları ve (yönetici ayrıcalığı gerektiren) Windows’ta bekleme süresi otomatik olarak algılanabilir. Aksi hâlde `tls_fragment_fallback_delay` ile belirtilen sabit süreyi beklemeye geri döner.
-
-Ayrıca gerçek bekleme süresi 20ms’den azsa hedefin yerel veya saydam bir proxy arkasında olduğu varsayıldığından sabit süreyi beklemeye geri döner.
+Ayrıntılar için giden TLS [`fragment`](/configuration/shared/tls/#fragment) alanına bakın.
 
 #### tls_fragment_fallback_delay
 
-TLS bölümlemesi bekleme süresini otomatik olarak belirleyemediğinde kullanılan yedek değer.
-
-Varsayılan olarak `500ms` kullanılır.
+Ayrıntılar için giden TLS [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) alanına bakın.
 
 #### tls_record_fragment
 
-Güvenlik duvarlarını atlamak için TLS el sıkışmasını birden fazla TLS kaydına parçalar.
+<Callout type="error" title="sing-box 1.15.0 sürümünde kullanımdan kaldırıldı">
+
+`tls_record_fragment` kullanımdan kaldırıldı ve sing-box 1.17.0 sürümünde kaldırılacak, [Geçiş](/migration/#migrate-tls-fragmentation-options) bölümüne bakın.
+
+</Callout>
 
 #### tls_spoof
 

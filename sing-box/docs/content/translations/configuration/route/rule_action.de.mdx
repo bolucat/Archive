@@ -2,6 +2,13 @@
 title: Regelaktion
 ---
 
+<Callout type="info" title="Änderungen in sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Änderungen in sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ Nicht verfügbar, wenn `method` auf drop gesetzt ist.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Veraltet
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ Wird kein Protokoll erkannt, werden die folgenden Ports standardmäßig als Prot
 
 Fragmentiert TLS-Handshakes, um Firewalls zu umgehen.
 
-Diese Funktion soll einfache Firewalls umgehen, die auf **Klartext-Paketabgleich** beruhen,
-und sollte nicht zur Umgehung echter Zensur eingesetzt werden.
-
-Wegen der schwachen Leistung probiere zuerst `tls_record_fragment` und wende es nur auf Servernamen an, die bekanntermaßen blockiert werden.
-
-Unter Linux, auf Apple-Plattformen und unter Windows (Administratorrechte erforderlich)
-kann die Wartezeit automatisch ermittelt werden. Andernfalls wird
-eine feste Zeit gewartet, die durch `tls_fragment_fallback_delay` festgelegt ist.
-
-Ist die tatsächliche Wartezeit kürzer als 20 ms, wird ebenfalls eine feste Zeit gewartet,
-da das Ziel als lokal oder hinter einem transparenten Proxy gilt.
+Details findest du bei der ausgehenden TLS-Option [`fragment`](/configuration/shared/tls/#fragment).
 
 #### tls_fragment_fallback_delay
 
-Ausweichwert, der verwendet wird, wenn die TLS-Segmentierung die Wartezeit nicht automatisch ermitteln kann.
-
-Standardmäßig wird `500ms` verwendet.
+Details findest du bei der ausgehenden TLS-Option [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay).
 
 #### tls_record_fragment
 
-Fragmentiert den TLS-Handshake in mehrere TLS-Records, um Firewalls zu umgehen.
+<Callout type="error" title="Veraltet seit sing-box 1.15.0">
+
+`tls_record_fragment` ist veraltet und wird in sing-box 1.17.0 entfernt; siehe [Migration](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

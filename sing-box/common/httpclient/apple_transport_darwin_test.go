@@ -24,6 +24,7 @@ import (
 	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing-box/common/proxybridge"
 	boxTLS "github.com/sagernet/sing-box/common/tls"
+	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/log"
 	"github.com/sagernet/sing-box/option"
 	"github.com/sagernet/sing-box/route"
@@ -281,7 +282,7 @@ func TestNewAppleSessionConfig(t *testing.T) {
 			name: "tls fragment unsupported",
 			options: option.HTTPClientOptions{
 				OutboundTLSOptionsContainer: option.OutboundTLSOptionsContainer{
-					TLS: &option.OutboundTLSOptions{Fragment: true},
+					TLS: &option.OutboundTLSOptions{Fragment: C.TLSFragmentSegment},
 				},
 			},
 			wantErr: "tls fragment is unsupported in Apple HTTP engine",

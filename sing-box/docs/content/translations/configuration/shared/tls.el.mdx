@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Παρωχημένο
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ title: TLS
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -667,27 +671,29 @@ echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/
 
 Κατακερματισμός χειραψιών TLS για παράκαμψη τειχών προστασίας.
 
-Αυτή η λειτουργία προορίζεται για παράκαμψη απλών τειχών προστασίας που βασίζονται σε **αντιστοίχιση πακέτων απλού κειμένου** και δεν πρέπει να χρησιμοποιείται για παράκαμψη πραγματικής λογοκρισίας.
-
-Λόγω χαμηλής απόδοσης, δοκιμάστε πρώτα το `record_fragment` και εφαρμόστε το μόνο σε ονόματα διακομιστών που είναι γνωστό ότι αποκλείονται.
-
-Σε Linux, πλατφόρμες Apple και Windows (απαιτούνται δικαιώματα διαχειριστή), ο χρόνος αναμονής μπορεί να ανιχνευθεί αυτόματα. Διαφορετικά, γίνεται εναλλακτική αναμονή για σταθερό χρόνο που καθορίζεται από το `fragment_fallback_delay`.
-
-Επιπλέον, αν ο πραγματικός χρόνος αναμονής είναι μικρότερος από 20 ms, γίνεται επίσης εναλλακτική αναμονή για σταθερό χρόνο, επειδή ο προορισμός θεωρείται τοπικός ή πίσω από διαφανή διακομιστή μεσολάβησης.
+| Τιμή       | Περιγραφή                                                                           |
+|------------|-------------------------------------------------------------------------------------|
+| `segment`  | Κατακερματισμός της χειραψίας TLS σε πολλαπλά τμήματα TCP.                          |
+| `disorder` | Κατακερματισμός της χειραψίας TLS σε πολλαπλά τμήματα TCP με παράδοση εκτός σειράς. |
+| `record`   | Κατακερματισμός της χειραψίας TLS σε πολλαπλές εγγραφές TLS.                        |
 
 #### fragment_fallback_delay
 
 **Μόνο για πρόγραμμα-πελάτη**
 
-Η εφεδρική τιμή που χρησιμοποιείται όταν ο κατακερματισμός TLS δεν μπορεί να προσδιορίσει αυτόματα τον χρόνο αναμονής.
+Ισχύει μόνο όταν το `fragment` έχει οριστεί σε `segment`.
+
+Η εφεδρική καθυστέρηση μεταξύ τμημάτων TCP.
 
 Από προεπιλογή χρησιμοποιείται `500ms`.
 
 #### record_fragment
 
-**Μόνο για πρόγραμμα-πελάτη**
+<Callout type="error" title="Παρωχημένο στο sing-box 1.15.0">
 
-Κατακερματισμός της χειραψίας TLS σε πολλαπλές εγγραφές TLS για παράκαμψη τειχών προστασίας.
+Το `record_fragment` είναι παρωχημένο και θα αφαιρεθεί στο sing-box 1.17.0· δείτε [Μετεγκατάσταση](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

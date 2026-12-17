@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Föråldrat
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ Fält som inte stöds:
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -675,31 +679,29 @@ Om fältet är tomt används `server_name` för frågorna.
 
 Fragmentera TLS-handskakningar för att kringgå brandväggar.
 
-Den här funktionen är avsedd att kringgå enkla brandväggar baserade på **matchning av klartextpaket**
-och bör inte användas för att kringgå verklig censur.
-
-På grund av dålig prestanda bör du först prova `record_fragment` och endast tillämpa detta på servernamn som är kända för att blockeras.
-
-På Linux, Apple-plattformar och (administratörsbehörighet krävs) Windows
-kan väntetiden identifieras automatiskt. Annars faller den tillbaka till
-att vänta en fast tid som anges av `fragment_fallback_delay`.
-
-Om den faktiska väntetiden är kortare än 20 ms faller den dessutom tillbaka till att vänta en fast tid,
-eftersom målet då anses vara lokalt eller bakom en transparent proxy.
+| Värde      | Beskrivning                                                                     |
+|------------|---------------------------------------------------------------------------------|
+| `segment`  | Fragmentera TLS-handskakningen i flera TCP-segment.                             |
+| `disorder` | Fragmentera TLS-handskakningen i flera TCP-segment som levereras i fel ordning. |
+| `record`   | Fragmentera TLS-handskakningen i flera TLS-poster.                              |
 
 #### fragment_fallback_delay
 
 **Endast klient**
 
-Reservvärdet som används när TLS-segmenteringen inte automatiskt kan avgöra väntetiden.
+Gäller endast när `fragment` är satt till `segment`.
+
+Reservfördröjningen mellan TCP-segment.
 
 `500ms` används som standard.
 
 #### record_fragment
 
-**Endast klient**
+<Callout type="error" title="Föråldrat i sing-box 1.15.0">
 
-Fragmentera TLS-handskakningen i flera TLS-poster för att kringgå brandväggar.
+`record_fragment` är föråldrat och tas bort i sing-box 1.17.0, se [Migrering](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

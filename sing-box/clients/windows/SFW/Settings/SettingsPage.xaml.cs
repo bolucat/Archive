@@ -91,6 +91,10 @@ public sealed partial class SettingsPage : UserControl
         Login.Toggled += ChangeLogin;
 
         runtime.ServerChanged += UpdateCoreVisibility;
+        runtime.LocalServiceChanged += () =>
+        {
+            if (_current == Subpage.Core) _ = RefreshStorageAsync();
+        };
         UpdateCoreVisibility();
     }
 

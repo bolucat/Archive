@@ -18,9 +18,11 @@
                 <x:String>Beta</x:String>
             </ComboBox>
         </settings:SettingsCard>
-        <settings:SettingsCard Header="GitHub token" Glyph="{x:Bind ui:AppIcons.Key}">
-            <Button x:Name="TokenButton" Content="Set" Click="EditTokenClick" />
-        </settings:SettingsCard>
+        <settings:SettingsCard x:Name="TokenCard"
+                               Style="{StaticResource SettingsNavigationCardStyle}"
+                               Header="GitHub token"
+                               Glyph="{x:Bind ui:AppIcons.Key}"
+                               Click="EditTokenClick" />
         <settings:SettingsCard x:Name="CheckCard"
                                Style="{StaticResource SettingsActionCardStyle}"
                                Header="Check for updates"

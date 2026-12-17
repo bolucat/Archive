@@ -47,6 +47,80 @@ title: การย้ายระบบ
 </Tab>
 </Tabs>
 
+### ย้ายตัวเลือกการแบ่งส่วน TLS [#migrate-tls-fragmentation-options]
+
+ตั้งแต่ sing-box 1.15.0 วิธีการแบ่งส่วน TLS จะกำหนดด้วย [`fragment`](/configuration/shared/tls/#fragment)
+และ [`tls_fragment`](/configuration/route/rule_action/#tls_fragment)
+
+<Tabs items={["เลิกใช้แล้ว", "หลังย้ายระบบ"]}>
+<Tab value="เลิกใช้แล้ว">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="หลังย้ายระบบ">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### ย้ายข้อมูลไคลเอนต์สแตนด์อโลนสำหรับ macOS [#migrate-the-macos-standalone-client-data]

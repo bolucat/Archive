@@ -2,6 +2,13 @@
 title: Ереже әрекеті
 ---
 
+<Callout type="info" title="sing-box 1.15.0 нұсқасындағы өзгерістер">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="sing-box 1.13.0 нұсқасындағы өзгерістер">
 
 - ➕ [bypass](#bypass)
@@ -150,11 +157,13 @@ ICMP echo сұраулары үшін:
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Ескірген
+  "tls_record_fragment": false
 }
 ```
 
@@ -214,23 +223,19 @@ UDP қосылымдарының күту уақыты.
 
 Брандмауэрлерді айналып өту үшін TLS қол алысуларын фрагменттеу.
 
-Бұл мүмкіндік **ашық мәтінді пакет сәйкестендіруіне** негізделген қарапайым брандмауэрлерді айналып өтуге арналған және нақты цензураны айналып өту үшін пайдаланылмауы керек.
-
-Өнімділігі төмен болғандықтан, алдымен `tls_record_fragment` қолданып көріңіз және тек бұғатталғаны белгілі сервер атауларына ғана қолданыңыз.
-
-Linux, Apple платформалары және (әкімші артықшылықтары қажет) Windows жүйелерінде күту уақытын автоматты түрде анықтауға болады. Әйтпесе `tls_fragment_fallback_delay` арқылы көрсетілген бекітілген уақытты күтуге көшеді.
-
-Сонымен қатар, нақты күту уақыты 20ms-тан аз болса, мақсат жергілікті немесе мөлдір прокси артында деп есептелетіндіктен, бекітілген уақытты күтуге көшеді.
+Толығырақ шығыс TLS [`fragment`](/configuration/shared/tls/#fragment) бөлімін қараңыз.
 
 #### tls_fragment_fallback_delay
 
-TLS сегменттеуі күту уақытын автоматты түрде анықтай алмағанда пайдаланылатын қосалқы мән.
-
-Әдепкі бойынша `500ms` қолданылады.
+Толығырақ шығыс TLS [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) бөлімін қараңыз.
 
 #### tls_record_fragment
 
-Брандмауэрлерді айналып өту үшін TLS қол алысуын бірнеше TLS жазбасына бөлу.
+<Callout type="error" title="sing-box 1.15.0 нұсқасында ескірді">
+
+`tls_record_fragment` ескірген және sing-box 1.17.0 нұсқасында жойылады; қараңыз: [Көшіру](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

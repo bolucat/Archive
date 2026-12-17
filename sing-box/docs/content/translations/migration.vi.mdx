@@ -47,6 +47,80 @@ cấu hình `gvisor` hoặc `mixed` khi không có nó sẽ kích hoạt cảnh 
 </Tab>
 </Tabs>
 
+### Di chuyển các tùy chọn phân mảnh TLS [#migrate-tls-fragmentation-options]
+
+Kể từ sing-box 1.15.0, phương thức phân mảnh TLS được chỉ định bằng [`fragment`](/configuration/shared/tls/#fragment)
+và [`tls_fragment`](/configuration/route/rule_action/#tls_fragment).
+
+<Tabs items={["Đã ngừng hỗ trợ", "Sau khi di chuyển"]}>
+<Tab value="Đã ngừng hỗ trợ">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="Sau khi di chuyển">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### Di chuyển dữ liệu ứng dụng khách độc lập cho macOS [#migrate-the-macos-standalone-client-data]

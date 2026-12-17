@@ -47,6 +47,80 @@ configurar `gvisor` o `mixed` sin ella genera una advertencia de obsolescencia y
 </Tab>
 </Tabs>
 
+### Migrar las opciones de fragmentación TLS [#migrate-tls-fragmentation-options]
+
+Desde sing-box 1.15.0, los métodos de fragmentación TLS se especifican mediante [`fragment`](/configuration/shared/tls/#fragment)
+y [`tls_fragment`](/configuration/route/rule_action/#tls_fragment).
+
+<Tabs items={["Obsoleto", "Migrado"]}>
+<Tab value="Obsoleto">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="Migrado">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### Migrar los datos del cliente independiente de macOS [#migrate-the-macos-standalone-client-data]

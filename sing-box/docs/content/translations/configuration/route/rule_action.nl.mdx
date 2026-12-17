@@ -2,6 +2,13 @@
 title: Regelactie
 ---
 
+<Callout type="info" title="Wijzigingen in sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Wijzigingen in sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ Niet beschikbaar wanneer `method` is ingesteld op `drop`.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Verouderd
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ Als er geen protocol is gesnifft, worden de volgende poorten standaard als proto
 
 Fragmenteert TLS-handshakes om firewalls te omzeilen.
 
-Deze functie is bedoeld om eenvoudige firewalls op basis van **pakketmatching in leesbare tekst** te omzeilen
-en mag niet worden gebruikt om echte censuur te omzeilen.
-
-Probeer vanwege de lage prestaties eerst `tls_record_fragment` en pas dit alleen toe op servernamen waarvan bekend is dat ze worden geblokkeerd.
-
-Op Linux, Apple-platforms en Windows (beheerdersrechten vereist)
-kan de wachttijd automatisch worden gedetecteerd. Anders wordt teruggevallen op
-een vaste wachttijd opgegeven door `tls_fragment_fallback_delay`.
-
-Daarnaast wordt ook teruggevallen op een vaste wachttijd als de werkelijke wachttijd korter is dan 20ms,
-omdat het doel dan als lokaal of achter een transparante proxy wordt beschouwd.
+Zie outbound-TLS [`fragment`](/configuration/shared/tls/#fragment) voor details.
 
 #### tls_fragment_fallback_delay
 
-De terugvalwaarde die wordt gebruikt wanneer TLS-segmentatie de wachttijd niet automatisch kan bepalen.
-
-Standaard wordt `500ms` gebruikt.
+Zie outbound-TLS [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) voor details.
 
 #### tls_record_fragment
 
-Fragmenteert de TLS-handshake in meerdere TLS-records om firewalls te omzeilen.
+<Callout type="error" title="Verouderd in sing-box 1.15.0">
+
+`tls_record_fragment` is verouderd en wordt verwijderd in sing-box 1.17.0, zie [Migratie](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

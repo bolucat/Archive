@@ -1,7 +1,7 @@
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { sync as spawnSync } from "cross-spawn";
+import { spawnSync } from "cross-spawn";
 
 import { findBoxDirectory } from "./sing-box";
 

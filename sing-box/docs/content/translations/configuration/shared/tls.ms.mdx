@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Tidak lagi disarankan
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ Medan yang tidak disokong:
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -674,31 +678,29 @@ Jika kosong, `server_name` digunakan untuk pertanyaan.
 
 Pecahkan jabat tangan TLS untuk memintas tembok api.
 
-Ciri ini bertujuan memintas tembok api ringkas berasaskan **pemadanan paket teks biasa**
-dan tidak seharusnya digunakan untuk memintas penapisan sebenar.
-
-Disebabkan prestasi yang lemah, cuba `record_fragment` dahulu dan hanya gunakan pada nama pelayan yang diketahui disekat.
-
-Pada Linux, platform Apple dan Windows (memerlukan keistimewaan pentadbir),
-masa menunggu boleh dikesan secara automatik. Jika tidak, ia akan berundur kepada
-menunggu tempoh tetap yang ditentukan oleh `fragment_fallback_delay`.
-
-Selain itu, jika masa menunggu sebenar kurang daripada 20ms, ia juga akan berundur kepada menunggu tempoh tetap
-kerana sasaran dianggap setempat atau berada di belakang proksi lutsinar.
+| Nilai      | Perihalan                                                                              |
+|------------|----------------------------------------------------------------------------------------|
+| `segment`  | Pecahkan jabat tangan TLS kepada beberapa segmen TCP.                                  |
+| `disorder` | Pecahkan jabat tangan TLS kepada beberapa segmen TCP dengan penghantaran tidak tertib. |
+| `record`   | Pecahkan jabat tangan TLS kepada beberapa rekod TLS.                                   |
 
 #### fragment_fallback_delay
 
 **Klien sahaja**
 
-Nilai sandaran yang digunakan apabila pembahagian TLS tidak dapat menentukan masa menunggu secara automatik.
+Hanya berkuat kuasa apabila `fragment` ditetapkan kepada `segment`.
+
+Lengah sandaran antara segmen TCP.
 
 `500ms` digunakan secara lalai.
 
 #### record_fragment
 
-**Klien sahaja**
+<Callout type="error" title="Lapuk dalam sing-box 1.15.0">
 
-Pecahkan jabat tangan TLS kepada beberapa rekod TLS untuk memintas tembok api.
+`record_fragment` telah lapuk dan akan dialih keluar dalam sing-box 1.17.0, semak [Migrasi](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

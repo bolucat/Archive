@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // منسوخ‌شده
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ title: TLS
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -675,31 +679,29 @@ echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/
 
 قطعه‌بندی دست‌تکانی‌های TLS برای دور زدن دیوارهای آتش.
 
-این ویژگی برای دور زدن دیوارهای آتش ساده مبتنی بر **تطبیق بسته‌های متن ساده** در نظر گرفته شده است
-و نباید برای دور زدن سانسور واقعی استفاده شود.
-
-به دلیل کارایی پایین، ابتدا `record_fragment` را امتحان کنید و آن را فقط برای نام سرورهایی که مسدود بودنشان مشخص است اعمال کنید.
-
-در Linux، سکوهای Apple و Windows (نیازمند دسترسی مدیر سیستم)،
-زمان انتظار به‌طور خودکار قابل تشخیص است. در غیر این صورت، به
-انتظار برای زمان ثابتی که در `fragment_fallback_delay` مشخص شده بازمی‌گردد.
-
-افزون بر این، اگر زمان انتظار واقعی کمتر از 20ms باشد، باز هم به انتظار برای زمان ثابت بازمی‌گردد،
-زیرا مقصد به‌عنوان محلی یا پشت یک پراکسی شفاف در نظر گرفته می‌شود.
+| مقدار      | توضیح                                                            |
+|------------|------------------------------------------------------------------|
+| `segment`  | قطعه‌بندی دست‌تکانی TLS به چند سگمنت TCP.                        |
+| `disorder` | قطعه‌بندی دست‌تکانی TLS به چند سگمنت TCP با تحویل خارج از ترتیب. |
+| `record`   | قطعه‌بندی دست‌تکانی TLS به چند رکورد TLS.                        |
 
 #### fragment_fallback_delay
 
 **فقط کلاینت**
 
-مقدار جایگزینی که وقتی قطعه‌بندی TLS نتواند زمان انتظار را به‌طور خودکار تعیین کند، استفاده می‌شود.
+فقط زمانی اثر دارد که `fragment` روی `segment` تنظیم شده باشد.
+
+تأخیر جایگزین بین سگمنت‌های TCP.
 
 به‌طور پیش‌فرض از `500ms` استفاده می‌شود.
 
 #### record_fragment
 
-**فقط کلاینت**
+<Callout type="error" title="منسوخ‌شده در sing-box 1.15.0">
 
-قطعه‌بندی دست‌تکانی TLS به چند رکورد TLS برای دور زدن دیوارهای آتش.
+`record_fragment` منسوخ شده است و در sing-box 1.17.0 حذف خواهد شد؛ [مهاجرت](/migration/#migrate-tls-fragmentation-options) را ببینید.
+
+</Callout>
 
 #### spoof
 

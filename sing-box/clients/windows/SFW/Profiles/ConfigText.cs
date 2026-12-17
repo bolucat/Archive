@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.Text.RegularExpressions;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -10,10 +12,23 @@ namespace SFW.Profiles;
 
 internal sealed partial class ConfigText(RichEditBox editor)
 {
+    private const int PaintSliceMilliseconds = 12;
+
+    private readonly record struct Edit(int Start, string Removed, string Inserted);
+
     private readonly AccessibilitySettings _accessibility = new();
+    private readonly List<Edit> _undo = [];
+    private readonly List<Edit> _redo = [];
     private RichEditTextDocument Document => editor.TextDocument;
+    private string _committed = "";
+    private bool _typing;
+    private bool _absorb;
     private bool _painting;
+    private bool _scheduled;
     private string _previous = "";
+    private int _dirtyBegin;
+    private int _dirtyEnd;
+    private int _generation;
     private ElementTheme _theme;
 
     public string Text
@@ -25,8 +40,16 @@ internal sealed partial class ConfigText(RichEditBox editor)
         }
         set
         {
-            _previous = "";
+            Document.UndoLimit = 0;
             Document.SetText(TextSetOptions.None, value.ReplaceLineEndings("\r"));
+            _committed = Text;
+            _undo.Clear();
+            _redo.Clear();
+            _typing = false;
+            _absorb = false;
+            _previous = "";
+            _dirtyBegin = _dirtyEnd = 0;
+            _generation++;
         }
     }
 
@@ -38,8 +61,8 @@ internal sealed partial class ConfigText(RichEditBox editor)
 
     public int SelectionStart => Document.Selection.StartPosition;
     public int SelectionLength => Document.Selection.EndPosition - SelectionStart;
-    public bool CanUndo => Document.CanUndo();
-    public bool CanRedo => Document.CanRedo();
+    public bool CanUndo => _undo.Count > 0;
+    public bool CanRedo => _redo.Count > 0;
     public bool Painting => _painting;
 
     public void Select(int start, int length)
@@ -58,87 +81,169 @@ internal sealed partial class ConfigText(RichEditBox editor)
         return rect;
     }
 
+    public void Commit(string text)
+    {
+        var previous = _committed;
+        if (text == previous) return;
+        var start = text.AsSpan().CommonPrefixLength(previous);
+        var end = text.Length;
+        var previousEnd = previous.Length;
+        while (end > start && previousEnd > start && text[end - 1] == previous[previousEnd - 1])
+        {
+            end--;
+            previousEnd--;
+        }
+        var edit = new Edit(start, previous[start..previousEnd], text[start..end]);
+        var absorb = _absorb;
+        _absorb = false;
+        if (absorb && _typing && edit is { Inserted.Length: 0, Removed.Length: 1 } && _undo[^1] is var run &&
+            run.Inserted[^1] == edit.Removed[0] && run.Start + run.Inserted.Length - edit.Start is 0 or 1)
+        {
+            if (run.Inserted.Length == 1) _undo.RemoveAt(_undo.Count - 1);
+            else _undo[^1] = run with { Inserted = run.Inserted[..^1] };
+            _typing = false;
+            _committed = text;
+            return;
+        }
+        var typed = edit is { Removed.Length: 0, Inserted.Length: 1 } && !char.IsWhiteSpace(edit.Inserted[0]);
+        if (typed && _typing && _undo[^1] is var last && last.Start + last.Inserted.Length == start)
+            _undo[^1] = last with { Inserted = last.Inserted + edit.Inserted };
+        else _undo.Add(edit);
+        _typing = typed;
+        _redo.Clear();
+        _committed = text;
+    }
+
+    // The last typed character stepped over an existing one; drop it from history instead of recording its removal.
+    public void AbsorbTyped() => _absorb = true;
+
     public void MoveHistory(bool redo)
     {
-        var before = Text;
-        while (redo ? CanRedo : CanUndo)
-        {
-            if (redo) Document.Redo();
-            else Document.Undo();
-            if (Text != before) break;
-        }
+        Commit(Text);
+        var source = redo ? _redo : _undo;
+        if (source.Count == 0) return;
+        var edit = source[^1];
+        source.RemoveAt(source.Count - 1);
+        (redo ? _undo : _redo).Add(edit);
+        _typing = false;
+        var (current, replacement) = redo ? (edit.Removed, edit.Inserted) : (edit.Inserted, edit.Removed);
+        _committed = string.Concat(_committed.AsSpan(0, edit.Start), replacement, _committed.AsSpan(edit.Start + current.Length));
+        Document.GetRange(edit.Start, edit.Start + current.Length).SetText(TextSetOptions.None, replacement);
+        Select(edit.Start + replacement.Length, 0);
     }
 
     [GeneratedRegex("""//[^\r\n]*|/\*[\s\S]*?(?:\*/|\z)|"(?:\\.|[^"\\\r\n])*"?|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\b(?:true|false|null)\b""", RegexOptions.CultureInvariant)]
     private static partial Regex Tokens();
 
-    public void Highlight(string text, bool initial, bool force = false)
+    public void Highlight(string text, bool force = false)
     {
-        var themeChanged = _theme != editor.ActualTheme;
-        if (_painting || text.Length == 0 || _accessibility.HighContrast || (!initial && !force && !themeChanged && CanRedo)) return;
-        int begin = 0, end = text.Length;
-        if (!initial && !force && !themeChanged && _previous.Length != 0)
+        var previous = _previous;
+        _previous = text;
+        _generation++;
+        if (_accessibility.HighContrast)
         {
-            var shared = Math.Min(_previous.Length, text.Length);
-            while (begin < shared && _previous[begin] == text[begin]) begin++;
-            var previousEnd = _previous.Length;
-            while (end > begin && previousEnd > begin && _previous[previousEnd - 1] == text[end - 1])
+            _dirtyBegin = _dirtyEnd = 0;
+            return;
+        }
+        int begin = 0, end = text.Length;
+        if (!force && _theme == editor.ActualTheme && previous.Length != 0)
+        {
+            begin = text.AsSpan().CommonPrefixLength(previous);
+            var previousEnd = previous.Length;
+            while (end > begin && previousEnd > begin && previous[previousEnd - 1] == text[end - 1])
             {
                 end--;
                 previousEnd--;
             }
+            var pendingBegin = _dirtyBegin <= begin ? _dirtyBegin : _dirtyBegin >= previousEnd ? _dirtyBegin + end - previousEnd : begin;
+            var pendingEnd = _dirtyEnd <= begin ? _dirtyEnd : _dirtyEnd >= previousEnd ? _dirtyEnd + end - previousEnd : end;
+            var around = Math.Max(begin - 1, 0);
+            var commented = previous.AsSpan(begin, previousEnd - begin).ContainsAny('*', '/') ||
+                text.AsSpan(around, Math.Min(end + 1, text.Length) - around).ContainsAny('*', '/');
             begin = text.AsSpan(0, begin).LastIndexOf('\r') + 1;
-            if (!_previous.AsSpan(begin, previousEnd - begin).ContainsAny('*', '/') &&
-                !text.AsSpan(begin, end - begin).ContainsAny('*', '/') && text.IndexOf('\r', end) is var next && next >= 0)
-                end = next + 1;
-            else end = text.Length;
+            end = !commented && text.IndexOf('\r', end) is var next and >= 0 ? next + 1 : text.Length;
+            if (pendingBegin < pendingEnd)
+            {
+                begin = Math.Min(begin, pendingBegin);
+                end = Math.Max(end, pendingEnd);
+            }
         }
         _theme = editor.ActualTheme;
-        _previous = text;
-        var dark = _theme == ElementTheme.Dark;
-        var plain = dark ? Color.FromArgb(255, 236, 236, 236) : Color.FromArgb(255, 32, 32, 32);
-        var key = dark ? Color.FromArgb(255, 156, 220, 254) : Color.FromArgb(255, 4, 81, 165);
-        var value = dark ? Color.FromArgb(255, 238, 170, 143) : Color.FromArgb(255, 163, 21, 21);
-        var number = dark ? Color.FromArgb(255, 181, 206, 168) : Color.FromArgb(255, 9, 117, 62);
-        var keyword = dark ? Color.FromArgb(255, 201, 151, 232) : Color.FromArgb(255, 120, 42, 150);
-        var comment = dark ? Color.FromArgb(255, 126, 181, 108) : Color.FromArgb(255, 44, 115, 42);
+        _dirtyBegin = begin;
+        _dirtyEnd = end;
+        if (!_scheduled) Paint();
+    }
 
-        _painting = true;
-        Document.BatchDisplayUpdates();
-        Document.BeginUndoGroup();
+    private async void Paint()
+    {
+        _scheduled = true;
         try
         {
-            var offset = 0;
-            foreach (var token in Tokens().EnumerateMatches(text))
+            while (_dirtyBegin < _dirtyEnd)
             {
-                if (token.Index > end) break;
-                if (token.Index > begin) Colorize(Math.Max(offset, begin), token.Index, plain);
-                offset = token.Index + token.Length;
-                if (offset <= begin) continue;
-                var color = text[token.Index] switch
+                var generation = _generation;
+                var text = _previous;
+                var end = _dirtyEnd;
+                var dark = _theme == ElementTheme.Dark;
+                var plain = dark ? Color.FromArgb(255, 236, 236, 236) : Color.FromArgb(255, 32, 32, 32);
+                var key = dark ? Color.FromArgb(255, 156, 220, 254) : Color.FromArgb(255, 4, 81, 165);
+                var value = dark ? Color.FromArgb(255, 238, 170, 143) : Color.FromArgb(255, 163, 21, 21);
+                var number = dark ? Color.FromArgb(255, 181, 206, 168) : Color.FromArgb(255, 9, 117, 62);
+                var keyword = dark ? Color.FromArgb(255, 201, 151, 232) : Color.FromArgb(255, 120, 42, 150);
+                var comment = dark ? Color.FromArgb(255, 126, 181, 108) : Color.FromArgb(255, 44, 115, 42);
+                var token = Tokens().Match(text);
+                while (generation == _generation)
                 {
-                    '/' => comment,
-                    '"' => text.AsSpan(offset).TrimStart().StartsWith(":") ? key : value,
-                    '-' or >= '0' and <= '9' => number,
-                    _ => keyword,
-                };
-                Colorize(token.Index, offset, color);
+                    var slice = Stopwatch.StartNew();
+                    _painting = true;
+                    Document.BatchDisplayUpdates();
+                    try
+                    {
+                        while (_dirtyBegin < end && slice.ElapsedMilliseconds < PaintSliceMilliseconds)
+                        {
+                            if (!token.Success || token.Index >= end)
+                            {
+                                Colorize(_dirtyBegin, end, plain);
+                                _dirtyBegin = end;
+                                break;
+                            }
+                            var tokenEnd = token.Index + token.Length;
+                            if (tokenEnd > _dirtyBegin)
+                            {
+                                Colorize(_dirtyBegin, token.Index, plain);
+                                Colorize(Math.Max(token.Index, _dirtyBegin), Math.Min(tokenEnd, end), text[token.Index] switch
+                                {
+                                    '/' => comment,
+                                    '"' => text.AsSpan(tokenEnd).TrimStart().StartsWith(":") ? key : value,
+                                    '-' or >= '0' and <= '9' => number,
+                                    _ => keyword,
+                                });
+                                _dirtyBegin = Math.Min(tokenEnd, end);
+                            }
+                            token = token.NextMatch();
+                        }
+                    }
+                    finally
+                    {
+                        Document.ApplyDisplayUpdates();
+                        _painting = false;
+                    }
+                    if (_dirtyBegin >= end) break;
+                    var resumed = new TaskCompletionSource();
+                    editor.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, resumed.SetResult);
+                    await resumed.Task;
+                }
             }
-            Colorize(Math.Max(offset, begin), end, plain);
         }
         finally
         {
-            Document.EndUndoGroup();
-            Document.ApplyDisplayUpdates();
-            if (initial) Document.ClearUndoRedoHistory();
-            _painting = false;
+            _scheduled = false;
         }
     }
 
     private void Colorize(int start, int end, Color color)
     {
         if (end <= start) return;
-        var format = Document.GetRange(start, end).CharacterFormat;
-        if (!format.ForegroundColor.Equals(color)) format.ForegroundColor = color;
+        Document.GetRange(start, end).CharacterFormat.ForegroundColor = color;
     }
 }

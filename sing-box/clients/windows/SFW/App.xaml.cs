@@ -72,15 +72,23 @@ public partial class App : Application
         try
         {
             ApplicationReports.ArchiveNativeCrashDumps();
-            using var options = Libbox.NewSetupOptions();
-            options.BasePath = Preferences.DirectoryPath;
-            options.WorkingPath = Path.Combine(options.BasePath, "working");
-            options.TempPath = Path.Combine(options.BasePath, "temp");
-            options.LogMaxLines = 2000;
-            options.CrashReportSource = "SFW";
-            options.AppVersion = BuildInfo.Build;
-            options.AppMarketingVersion = BuildInfo.Version;
-            Libbox.Setup(options);
+            Libbox.Setup(new SetupOptions(
+                BasePath: Preferences.DirectoryPath,
+                WorkingPath: Path.Combine(Preferences.DirectoryPath, "working"),
+                TempPath: Path.Combine(Preferences.DirectoryPath, "temp"),
+                FixAndroidStack: false,
+                CommandServerListenPort: 0,
+                CommandServerSecret: "",
+                LogMaxLines: 2000,
+                Debug: false,
+                CrashReportSource: "SFW",
+                AppVersion: BuildInfo.Build,
+                AppMarketingVersion: BuildInfo.Version,
+                OomKillerEnabled: false,
+                OomKillerDisabled: false,
+                OomMemoryLimit: 0,
+                PowerReportEnabled: false,
+                PlatformMetadata: ""));
             var window = new MainWindow();
             lock (Activations)
             {

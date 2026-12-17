@@ -65,10 +65,10 @@ public sealed partial class ProfilePickerDialog : ContentDialog
     private void Render()
     {
         if (_dragging) return;
-        if (_editing && _store.Items.Count == 0)
+        if (_store.Items.Count == 0)
         {
-            _editing = false;
-            ApplyMode();
+            DialogQueue.Close(this);
+            return;
         }
         var selectedId = _store.Selected?.Id;
         for (var i = 0; i < _store.Items.Count; i++)
@@ -79,29 +79,19 @@ public sealed partial class ProfilePickerDialog : ContentDialog
             else if (_rows[i] != row) _rows[i] = row;
         }
         while (_rows.Count > _store.Items.Count) _rows.RemoveAt(_rows.Count - 1);
-
-        var hasItems = _rows.Count > 0;
-        Entries.Visibility = hasItems ? Visibility.Visible : Visibility.Collapsed;
-        EmptyText.Visibility = hasItems ? Visibility.Collapsed : Visibility.Visible;
-        EditButton.Visibility = hasItems && !_editing ? Visibility.Visible : Visibility.Collapsed;
-        CancelButton.Visibility = _editing ? Visibility.Collapsed : Visibility.Visible;
-        DoneButton.Visibility = _editing ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void SetEditing(bool editing)
     {
         if (_editing == editing) return;
         _editing = editing;
-        ApplyMode();
+        Entries.IsItemClickEnabled = !editing;
+        Entries.CanDragItems = editing;
+        Entries.CanReorderItems = editing;
+        Entries.AllowDrop = editing;
+        EditButton.Visibility = CancelButton.Visibility = editing ? Visibility.Collapsed : Visibility.Visible;
+        DoneButton.Visibility = editing ? Visibility.Visible : Visibility.Collapsed;
         Render();
-    }
-
-    private void ApplyMode()
-    {
-        Entries.IsItemClickEnabled = !_editing;
-        Entries.CanDragItems = _editing;
-        Entries.CanReorderItems = _editing;
-        Entries.AllowDrop = _editing;
     }
 
     private async void OnItemClick(object sender, ItemClickEventArgs args)

@@ -10,7 +10,7 @@ internal sealed partial class ReportSettingsView : UserControl
 {
     private static readonly SemaphoreSlim Saving = new(1, 1);
     private static readonly int[] DefaultLimits = [50, 100, 200, 300, 500, 750, 1024];
-    private readonly Preferences _preferences;
+    private readonly RuntimeController _runtime;
     private readonly bool _memory;
     private readonly ToggleSwitch _enabled;
     private readonly ComboBox _limit = new()
@@ -25,9 +25,9 @@ internal sealed partial class ReportSettingsView : UserControl
     private bool _updating;
     private ReportSettings _settings;
 
-    internal ReportSettingsView(int kind, Preferences preferences)
+    internal ReportSettingsView(int kind, RuntimeController runtime)
     {
-        _preferences = preferences;
+        _runtime = runtime;
         _memory = kind == Libbox.ReportOOM;
         _enabled = CreateToggle(_memory ? "Enable memory limit" : "Enable power report");
         _close = CreateToggle("Kill connections");
@@ -67,6 +67,8 @@ internal sealed partial class ReportSettingsView : UserControl
 
         IsEnabled = false;
         Loaded += Load;
+        Loaded += (_, _) => _runtime.LocalServiceChanged += ServiceChanged;
+        Unloaded += (_, _) => _runtime.LocalServiceChanged -= ServiceChanged;
         _enabled.Toggled += (_, _) => Save();
         _limit.SelectionChanged += (_, _) => Save();
         _close.Toggled += (_, _) => Save();
@@ -85,18 +87,24 @@ internal sealed partial class ReportSettingsView : UserControl
         foreach (var value in values) _limit.Items.Add(Libbox.FormatMemoryBytes(value * 1048576L));
     }
 
+    private void ServiceChanged()
+    {
+        IsEnabled = false;
+        Load(this, new RoutedEventArgs());
+    }
+
     private async void Load(object sender, RoutedEventArgs args)
     {
+        if (!_runtime.LocalServiceAvailable) return;
         try
         {
-            var (settings, running) = await Task.Run(() =>
+            var settings = await Task.Run(() =>
             {
-                if (!WindowsService.IsRunning) return (new ReportSettings(false, true, 50 * 1048576, false), false);
                 using var client = Libbox.NewStandaloneCommandClient()!;
-                return (client.GetReportSettings(), client.GetStartedAt() > 0);
+                return client.GetReportSettings();
             });
             if (!IsLoaded) return;
-            _settings = running ? settings : _preferences.ReadReportSettings(settings);
+            _settings = settings;
             ShowSettings();
             IsEnabled = true;
         }
@@ -137,19 +145,11 @@ internal sealed partial class ReportSettingsView : UserControl
         {
             var settings = await Task.Run(() =>
             {
-                if (!WindowsService.IsRunning) return Update(_settings);
                 using var client = Libbox.NewStandaloneCommandClient()!;
                 var next = Update(client.GetReportSettings());
                 client.SetReportSettings(next);
                 return next;
             });
-            if (_memory)
-            {
-                _preferences.Write("oom_killer_enabled", enabled);
-                _preferences.Write("oom_killer_kill_connections", close);
-                _preferences.Write("oom_memory_limit_mb", limit);
-            }
-            else _preferences.Write("power_report_enabled", enabled);
             _settings = settings;
         }
         catch (Exception error) { await ErrorDialog.ShowAsync(XamlRoot, "Error", error); }

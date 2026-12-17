@@ -44,6 +44,5 @@ build/installer/InstallerSupport.exe: Installer/Support/InstallerSupport.csproj 
 	dotnet build $< -c Release -o build/installer
 
 setup: $(SOURCE)/SFW.exe $(SOURCE)/SFW.Service.exe build/installer/InstallerSupport.exe
-	dotnet run --file Installer/PrepareInstaller.cs -- $(SOURCE) build/uninstall-$(ARCH).nsh
 	makensis -V2 -INPUTCHARSET UTF8 -DARCH=$(ARCH) -DVERSION=$(VERSION) -DFILE_VERSION=$(firstword $(subst -, ,$(VERSION))).0 \
 		-DSIZE_KB=$$(du -sk $(SOURCE) | cut -f1) Installer/SFW.nsi

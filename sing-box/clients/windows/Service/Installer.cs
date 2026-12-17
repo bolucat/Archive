@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.ServiceProcess;
 using Microsoft.Win32;
 using SFW.Services;
@@ -154,12 +155,35 @@ internal static class Installer
         }
     }
 
-    private static void Start(string[] startup)
+    internal static void Start(string[] startup)
     {
         using var service = new ServiceController(WindowsService.Name);
         service.Start(startup);
-        service.WaitForStatus(ServiceControllerStatus.Running, Timeout);
+        var elapsed = Stopwatch.StartNew();
+        while (true)
+        {
+            service.Refresh();
+            switch (service.Status)
+            {
+                case ServiceControllerStatus.Running:
+                    return;
+                case ServiceControllerStatus.Stopped:
+                    QueryServiceStatus(service.ServiceHandle, out var status);
+                    throw new Win32Exception(status.Win32ExitCode != 0 ? status.Win32ExitCode : 1064);
+            }
+            if (elapsed.Elapsed > Timeout) throw new System.ServiceProcess.TimeoutException();
+            Thread.Sleep(200);
+        }
     }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ServiceStatus
+    {
+        public int ServiceType, CurrentState, ControlsAccepted, Win32ExitCode, ServiceSpecificExitCode, CheckPoint, WaitHint;
+    }
+
+    [DllImport("advapi32.dll", ExactSpelling = true)]
+    private static extern int QueryServiceStatus(SafeHandle service, out ServiceStatus status);
 
     private static bool Stop()
     {

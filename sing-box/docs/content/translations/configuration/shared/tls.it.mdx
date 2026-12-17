@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Deprecati
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ Campi non supportati:
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -675,31 +679,29 @@ Se vuoto, per le query viene usato `server_name`.
 
 Frammenta gli handshake TLS per aggirare i firewall.
 
-Questa funzione è pensata per eludere firewall semplici basati sulla **corrispondenza dei pacchetti in chiaro**
-e non dovrebbe essere usata per eludere la censura vera e propria.
-
-A causa delle prestazioni scarse, prova prima `record_fragment` e applicalo solo ai nomi di server notoriamente bloccati.
-
-Su Linux, sulle piattaforme Apple e su Windows (richiede privilegi di amministratore),
-il tempo di attesa può essere rilevato automaticamente. Altrimenti, si ripiega su
-un’attesa di durata fissa specificata da `fragment_fallback_delay`.
-
-Inoltre, se il tempo di attesa effettivo è inferiore a 20 ms, si ripiega comunque su un’attesa di durata fissa,
-perché si presume che la destinazione sia locale o dietro un proxy trasparente.
+| Valore     | Descrizione                                                         |
+|------------|---------------------------------------------------------------------|
+| `segment`  | Frammenta l’handshake TLS in più segmenti TCP.                      |
+| `disorder` | Frammenta l’handshake TLS in più segmenti TCP inviati fuori ordine. |
+| `record`   | Frammenta l’handshake TLS in più record TLS.                        |
 
 #### fragment_fallback_delay
 
 **Solo client**
 
-Il valore di ripiego usato quando la segmentazione TLS non riesce a determinare automaticamente il tempo di attesa.
+Ha effetto solo quando `fragment` è impostato su `segment`.
+
+Il ritardo di ripiego tra i segmenti TCP.
 
 Per impostazione predefinita viene usato `500ms`.
 
 #### record_fragment
 
-**Solo client**
+<Callout type="error" title="Deprecato in sing-box 1.15.0">
 
-Frammenta l’handshake TLS in più record TLS per aggirare i firewall.
+`record_fragment` è deprecato e verrà rimosso in sing-box 1.17.0, vedi [Migrazione](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

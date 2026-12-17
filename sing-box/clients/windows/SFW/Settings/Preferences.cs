@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using Microsoft.Win32;
+using SagerNet;
 
 namespace SFW.Settings;
 
@@ -8,6 +9,7 @@ internal sealed record RemoteServer(string Id, string Name, string Url, string S
 {
     public string ConnectUrl => Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
         Url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ? Url : "http://" + Url;
+    public RemoteConnectionOptions ConnectionOptions => new(ConnectUrl, Secret);
     public string DisplayName => !string.IsNullOrWhiteSpace(Name) ? Name :
         Uri.TryCreate(ConnectUrl, UriKind.Absolute, out var uri) ? uri.Authority : Url;
 
@@ -50,10 +52,7 @@ internal sealed class Preferences : IDisposable
         using var reader = command.ExecuteReader();
         while (reader.Read())
         {
-            var server = new RemoteServer(reader.GetString(0), reader.GetString(1), reader.GetString(2), reader.GetString(3));
-            if (server.Url.StartsWith("safe-storage:", StringComparison.Ordinal) || server.Secret.StartsWith("safe-storage:", StringComparison.Ordinal))
-                throw new InvalidDataException("The previous desktop app has not finished migrating its encrypted settings.");
-            Servers.Add(server);
+            Servers.Add(new RemoteServer(reader.GetString(0), reader.GetString(1), reader.GetString(2), reader.GetString(3)));
         }
     }
 
@@ -113,7 +112,6 @@ internal sealed class Preferences : IDisposable
     public void Save(RemoteServer server)
     {
         var index = Servers.FindIndex(s => s.Id == server.Id);
-        var makeDefault = index < 0 && Read("active_remote_server_id").Length == 0;
         using var transaction = _database.BeginTransaction();
         using var command = _database.CreateCommand();
         command.Transaction = transaction;
@@ -127,7 +125,6 @@ internal sealed class Preferences : IDisposable
         command.Parameters.AddWithValue("$url", server.Url);
         command.Parameters.AddWithValue("$secret", server.Secret);
         command.ExecuteNonQuery();
-        if (makeDefault) Write("active_remote_server_id", server.Id, transaction);
         transaction.Commit();
         if (index < 0) Servers.Add(server);
         else Servers[index] = server;
@@ -136,11 +133,9 @@ internal sealed class Preferences : IDisposable
     public void Delete(RemoteServer server)
     {
         using var command = _database.CreateCommand();
-        var active = Read("active_remote_server_id") == server.Id;
         var selected = Read("desktop-active-server") == server.Id;
         using var transaction = _database.BeginTransaction();
         command.Transaction = transaction;
-        if (active) Write("active_remote_server_id", Servers.FirstOrDefault(item => item.Id != server.Id)?.Id, transaction);
         if (selected) Write("desktop-active-server", "local", transaction);
         command.CommandText = "DELETE FROM remote_servers WHERE id=$id";
         command.Parameters.AddWithValue("$id", server.Id);

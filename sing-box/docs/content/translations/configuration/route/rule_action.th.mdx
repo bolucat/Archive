@@ -2,6 +2,13 @@
 title: การดำเนินการของกฎ
 ---
 
+<Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="การเปลี่ยนแปลงใน sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ tag ของ outbound เป้าหมาย
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // เลิกใช้แล้ว
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ tag ของ outbound เป้าหมาย
 
 แบ่งส่วนการจับมือ TLS เพื่อหลีกเลี่ยงไฟร์วอลล์
 
-ฟีเจอร์นี้มีไว้เพื่อหลีกเลี่ยงไฟร์วอลล์อย่างง่ายที่อาศัย**การจับคู่แพ็กเก็ตข้อความธรรมดา**
-และไม่ควรใช้เพื่อหลีกเลี่ยงการเซ็นเซอร์จริง
-
-เนื่องจากประสิทธิภาพต่ำ ควรลองใช้ `tls_record_fragment` ก่อน และใช้เฉพาะกับชื่อเซิร์ฟเวอร์ที่ทราบว่าถูกบล็อกเท่านั้น
-
-บน Linux แพลตฟอร์ม Apple และ Windows (ต้องใช้สิทธิ์ผู้ดูแลระบบ)
-สามารถตรวจหาเวลารอได้โดยอัตโนมัติ มิฉะนั้นจะสลับไป
-รอตามเวลาคงที่ที่ระบุใน `tls_fragment_fallback_delay`
-
-นอกจากนี้ หากเวลารอจริงน้อยกว่า 20ms ก็จะสลับไปรอตามเวลาคงที่เช่นกัน
-เนื่องจากถือว่าเป้าหมายอยู่ภายในเครื่องหรืออยู่หลังพร็อกซีแบบโปร่งใส
+ดูรายละเอียดที่ [`fragment`](/configuration/shared/tls/#fragment) ของ TLS outbound
 
 #### tls_fragment_fallback_delay
 
-ค่าสำรองที่ใช้เมื่อการแบ่งส่วน TLS ไม่สามารถกำหนดเวลารอโดยอัตโนมัติได้
-
-ใช้ `500ms` โดยค่าเริ่มต้น
+ดูรายละเอียดที่ [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) ของ TLS outbound
 
 #### tls_record_fragment
 
-แบ่งส่วนการจับมือ TLS ออกเป็นหลายเรคคอร์ด TLS เพื่อหลีกเลี่ยงไฟร์วอลล์
+<Callout type="error" title="เลิกใช้ใน sing-box 1.15.0">
+
+`tls_record_fragment` เลิกใช้แล้วและจะถูกลบออกใน sing-box 1.17.0 ดู[การย้ายระบบ](/migration/#migrate-tls-fragmentation-options)
+
+</Callout>
 
 #### tls_spoof
 

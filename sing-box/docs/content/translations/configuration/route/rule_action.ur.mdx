@@ -2,6 +2,13 @@
 title: اصول ایکشن
 ---
 
+<Callout type="info" title="sing-box 1.15.0 میں تبدیلیاں">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="sing-box 1.13.0 میں تبدیلیاں">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ ICMP ایکو درخواستوں کے لیے:
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // متروک
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ UDP کنکشنز کے لیے ٹائم آؤٹ۔
 
 فائر والز کو بائی پاس کرنے کے لیے TLS ہینڈ شیکس کو ٹکڑوں میں تقسیم کریں۔
 
-یہ خصوصیت **سادہ متن پیکٹ میچنگ** پر مبنی سادہ فائر والز کو بائی پاس کرنے کے لیے ہے،
-اور حقیقی سنسرشپ کو بائی پاس کرنے کے لیے استعمال نہیں کی جانی چاہیے۔
-
-خراب کارکردگی کے باعث، پہلے `tls_record_fragment` آزمائیں، اور صرف ان سرور ناموں پر لاگو کریں جن کے بلاک ہونے کا علم ہو۔
-
-Linux، Apple پلیٹ فارمز اور (ایڈمنسٹریٹر اختیارات درکار) Windows پر،
-انتظار کا وقت خودکار طور پر معلوم کیا جا سکتا ہے۔ بصورت دیگر، یہ
-`tls_fragment_fallback_delay` کے متعین کردہ مقررہ وقت تک انتظار پر فال بیک کرے گا۔
-
-مزید برآں، اگر اصل انتظار کا وقت 20ms سے کم ہو تو یہ مقررہ وقت تک انتظار پر بھی فال بیک کرے گا،
-کیونکہ ہدف کو مقامی یا شفاف پراکسی کے پیچھے سمجھا جاتا ہے۔
+تفصیلات کے لیے آؤٹ باؤنڈ TLS کا [`fragment`](/configuration/shared/tls/#fragment) دیکھیں۔
 
 #### tls_fragment_fallback_delay
 
-وہ فال بیک قدر جو اس وقت استعمال ہوتی ہے جب TLS سیگمنٹیشن خودکار طور پر انتظار کے وقت کا تعین نہ کر سکے۔
-
-ڈیفالٹ طور پر `500ms` استعمال ہوتا ہے۔
+تفصیلات کے لیے آؤٹ باؤنڈ TLS کا [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) دیکھیں۔
 
 #### tls_record_fragment
 
-فائر والز کو بائی پاس کرنے کے لیے TLS ہینڈ شیک کو متعدد TLS ریکارڈز میں تقسیم کریں۔
+<Callout type="error" title="sing-box 1.15.0 میں فرسودہ">
+
+`tls_record_fragment` فرسودہ ہو چکا ہے اور sing-box 1.17.0 میں ہٹا دیا جائے گا، [منتقلی](/migration/#migrate-tls-fragmentation-options) دیکھیں۔
+
+</Callout>
 
 #### tls_spoof
 

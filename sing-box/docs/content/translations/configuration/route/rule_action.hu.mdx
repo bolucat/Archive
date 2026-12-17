@@ -2,6 +2,13 @@
 title: Szabályművelet
 ---
 
+<Callout type="info" title="Változások a sing-box 1.15.0 verziójában">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Változások a sing-box 1.13.0 verziójában">
 
 - ➕ [bypass](#bypass)
@@ -152,11 +159,13 @@ A `hijack-dns` a sing-box DNS-moduljához téríti el a DNS-kéréseket.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Elavult
+  "tls_record_fragment": false
 }
 ```
 
@@ -219,27 +228,19 @@ Ha nem történt protokollészlelés, az alábbi portok alapértelmezés szerint
 
 TLS kézfogások darabolása a tűzfalak megkerüléséhez.
 
-Ez a funkció az egyszerű, **egyszerű szöveges csomagillesztésen** alapuló tűzfalak megkerülésére szolgál,
-és nem valódi cenzúra megkerülésére használatos.
-
-A gyenge teljesítmény miatt először próbálja ki a `tls_record_fragment` beállítást, és csak ismerten blokkolt szervernevekre alkalmazza.
-
-Linuxon, Apple-platformokon és (rendszergazdai jogosultsággal) Windowson
-a várakozási idő automatikusan észlelhető. Ellenkező esetben a `tls_fragment_fallback_delay`
-által megadott rögzített várakozási időre esik vissza.
-
-Ezenkívül, ha a tényleges várakozási idő 20 ms-nál kevesebb, szintén a rögzített várakozási időre esik vissza,
-mivel a cél helyinek vagy transzparens proxy mögöttinek minősül.
+Részletekért lásd a kimenő TLS [`fragment`](/configuration/shared/tls/#fragment) beállítását.
 
 #### tls_fragment_fallback_delay
 
-A tartalék érték, amely akkor használatos, ha a TLS-darabolás nem tudja automatikusan meghatározni a várakozási időt.
-
-Alapértelmezés szerint `500ms`.
+Részletekért lásd a kimenő TLS [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) beállítását.
 
 #### tls_record_fragment
 
-A TLS kézfogás több TLS rekordba való darabolása a tűzfalak megkerüléséhez.
+<Callout type="error" title="Elavulttá vált a sing-box 1.15.0 verziójában">
+
+A `tls_record_fragment` elavult, és a sing-box 1.17.0 verziójában eltávolításra kerül; lásd: [Migráció](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

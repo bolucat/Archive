@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Obsolets
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ Camps no compatibles:
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -675,31 +679,29 @@ Si és buit, per a les consultes s’utilitza `server_name`.
 
 Fragmenta les encaixades TLS per evitar els tallafocs.
 
-Aquesta funció està pensada per eludir tallafocs senzills basats en la **coincidència de paquets en text pla**,
-i no s’hauria d’utilitzar per eludir la censura real.
-
-Pel seu baix rendiment, prova primer `record_fragment` i aplica-ho només als noms de servidor que se sap que estan bloquejats.
-
-A Linux, a les plataformes d’Apple i a Windows (cal tenir privilegis d’administrador),
-el temps d’espera es pot detectar automàticament. En cas contrari, es recorre a
-esperar un temps fix especificat per `fragment_fallback_delay`.
-
-A més, si el temps d’espera real és inferior a 20 ms, també es recorre a esperar un temps fix,
-perquè es considera que la destinació és local o darrere d’un servidor intermediari transparent.
+| Valor      | Descripció                                                               |
+|------------|--------------------------------------------------------------------------|
+| `segment`  | Fragmenta l’encaixada TLS en diversos segments TCP.                      |
+| `disorder` | Fragmenta l’encaixada TLS en diversos segments TCP enviats fora d’ordre. |
+| `record`   | Fragmenta l’encaixada TLS en diversos registres TLS.                     |
 
 #### fragment_fallback_delay
 
 **Només client**
 
-El valor alternatiu que s’utilitza quan la segmentació TLS no pot determinar automàticament el temps d’espera.
+Només té efecte quan `fragment` s’estableix a `segment`.
+
+El retard alternatiu entre segments TCP.
 
 Per defecte s’utilitza `500ms`.
 
 #### record_fragment
 
-**Només client**
+<Callout type="error" title="Obsolet a sing-box 1.15.0">
 
-Fragmenta l’encaixada TLS en diversos registres TLS per evitar els tallafocs.
+`record_fragment` és obsolet i s’eliminarà a sing-box 1.17.0; consulta [Migració](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

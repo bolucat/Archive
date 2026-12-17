@@ -2,6 +2,13 @@
 title: إجراء القاعدة
 ---
 
+<Callout type="info" title="التغييرات في sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="التغييرات في sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ title: إجراء القاعدة
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // مهمل
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ title: إجراء القاعدة
 
 تجزئة مصافحات TLS لتجاوز جدران الحماية.
 
-صُممت هذه الميزة للتحايل على جدران الحماية البسيطة المعتمدة على **مطابقة الحزم ذات النص الصريح**،
-ولا ينبغي استخدامها للتحايل على الرقابة الحقيقية.
-
-نظرًا لضعف الأداء، جرّب `tls_record_fragment` أولًا، ولا تطبّقها إلا على أسماء الخوادم المعروف أنها محظورة.
-
-على Linux ومنصات Apple وWindows (يتطلب صلاحيات المسؤول)،
-يمكن اكتشاف وقت الانتظار تلقائيًا. وإلا فسيعود إلى
-الانتظار لمدة ثابتة يحددها `tls_fragment_fallback_delay`.
-
-إضافة إلى ذلك، إذا كان وقت الانتظار الفعلي أقل من 20ms، فسيعود أيضًا إلى الانتظار لمدة ثابتة،
-لأن الوجهة تُعتبَر محلية أو خلف وكيل شفاف.
+راجع [`fragment`](/configuration/shared/tls/#fragment) في TLS الصادر للاطلاع على التفاصيل.
 
 #### tls_fragment_fallback_delay
 
-القيمة البديلة المستخدمة عندما يتعذر على تجزئة TLS تحديد وقت الانتظار تلقائيًا.
-
-يُستخدم `500ms` افتراضيًا.
+راجع [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay) في TLS الصادر للاطلاع على التفاصيل.
 
 #### tls_record_fragment
 
-تجزئة مصافحة TLS إلى عدة سجلات TLS لتجاوز جدران الحماية.
+<Callout type="error" title="مُهمَل في sing-box 1.15.0">
+
+`tls_record_fragment` مُهمَل وستتم إزالته في sing-box 1.17.0، راجع [الترحيل](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

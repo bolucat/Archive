@@ -2,6 +2,13 @@
 title: Akcia pravidla
 ---
 
+<Callout type="info" title="Zmeny v sing-box 1.15.0">
+
+- ⚠️ [tls_fragment](#tls_fragment)
+- ⏳ [tls_record_fragment](#tls_record_fragment)
+
+</Callout>
+
 <Callout type="info" title="Zmeny v sing-box 1.13.0">
 
 - ➕ [bypass](#bypass)
@@ -153,11 +160,13 @@ Nie je dostupné, keď je `method` nastavené na `drop`.
   "udp_disable_domain_unmapping": false,
   "udp_connect": false,
   "udp_timeout": "",
-  "tls_fragment": false,
+  "tls_fragment": "",
   "tls_fragment_fallback_delay": "",
-  "tls_record_fragment": false,
   "tls_spoof": "",
-  "tls_spoof_method": ""
+  "tls_spoof_method": "",
+
+  // Zastarané
+  "tls_record_fragment": false
 }
 ```
 
@@ -220,27 +229,19 @@ Ak nebol detegovaný žiadny protokol, ako príslušné protokoly sa predvolene 
 
 Fragmentuje TLS handshake na obídenie firewallov.
 
-Táto funkcia je určená na obídenie jednoduchých firewallov založených na **porovnávaní nešifrovaných paketov**
-a nemala by sa používať na obchádzanie skutočnej cenzúry.
-
-Vzhľadom na nižší výkon vyskúšajte najprv `tls_record_fragment` a používajte ju iba pre názvy serverov, o ktorých je známe, že sú blokované.
-
-V Linuxe, na platformách Apple a vo Windows (vyžaduje oprávnenia správcu)
-možno čas čakania zistiť automaticky. V opačnom prípade sa použije záložné
-čakanie počas pevného času určeného parametrom `tls_fragment_fallback_delay`.
-
-Okrem toho, ak je skutočný čas čakania kratší než 20 ms, tiež sa použije čakanie počas pevného času,
-pretože cieľ sa považuje za lokálny alebo za transparentnou proxy.
+Podrobnosti pozrite v odchádzajúcom TLS [`fragment`](/configuration/shared/tls/#fragment).
 
 #### tls_fragment_fallback_delay
 
-Záložná hodnota použitá v prípade, že segmentácia TLS nedokáže automaticky určiť čas čakania.
-
-Predvolene sa používa `500ms`.
+Podrobnosti pozrite v odchádzajúcom TLS [`fragment_fallback_delay`](/configuration/shared/tls/#fragment_fallback_delay).
 
 #### tls_record_fragment
 
-Fragmentuje TLS handshake do viacerých záznamov TLS na obídenie firewallov.
+<Callout type="error" title="Zastarané v sing-box 1.15.0">
+
+`tls_record_fragment` je zastarané a bude odstránené v sing-box 1.17.0, pozrite [Migrácia](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### tls_spoof
 

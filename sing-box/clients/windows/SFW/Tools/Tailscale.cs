@@ -372,8 +372,6 @@ internal sealed partial class ToolsPage
             {
                 if (!_canSend || !args.DataView.Contains(StandardDataFormats.StorageItems)) return;
                 args.AcceptedOperation = DataPackageOperation.Copy;
-                args.DragUIOverride.Caption = $"Send to {SshTarget.PeerName(_peer)}";
-                args.DragUIOverride.IsCaptionVisible = true;
             };
             Card.Drop += async (_, args) =>
             {
@@ -445,19 +443,13 @@ internal sealed partial class ToolsPage
         private readonly ScrollViewer _scroll;
         private readonly StackPanel _root;
 
-        private readonly Ellipse _statusDot = ToolUI.StatusDot(StatusTone.Neutral, size: 6);
-        private readonly TextBlock _statusText = new()
-        {
-            Style = AppTheme.Style("CaptionTextBlockStyle"),
-            Foreground = ToolUI.Brush("TextFillColorSecondaryBrush"),
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-
         private readonly StackPanel _networkSection = new();
-        private readonly SettingsGroup _networkGroup = new();
+        private readonly StackPanel _networkGroups = new() { Spacing = 16 };
         private readonly TextBlock _addressesHeading;
         private readonly SettingsGroup _addressesGroup = new();
         private readonly SettingsGroup _detailsGroup = new();
+        private readonly SettingsGroup _sshGroup = new() { Margin = new Thickness(0, 16, 0, 0) };
+        private readonly SettingsCard _editSshCard;
 
         private readonly StackPanel _pingSection = new();
         private readonly SettingsGroup _pingGroup = new();
@@ -486,17 +478,9 @@ internal sealed partial class ToolsPage
             _isSelf = isSelf;
             _root = ToolUI.PageStack();
 
-            _root.Children.Add(new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                Spacing = 6,
-                Margin = new Thickness(1, 0, 0, 12),
-                Children = { _statusDot, _statusText },
-            });
-
             _networkSection.Visibility = Visibility.Collapsed;
             _networkSection.Children.Add(ToolUI.SectionHeading("Network", first: true));
-            _networkSection.Children.Add(_networkGroup);
+            _networkSection.Children.Add(_networkGroups);
             _root.Children.Add(_networkSection);
 
             _addressesHeading = ToolUI.SectionHeading("Tailscale addresses", first: true);
@@ -548,6 +532,13 @@ internal sealed partial class ToolsPage
             _root.Children.Add(ToolUI.SectionHeading("Details"));
             _root.Children.Add(_detailsGroup);
 
+            _editSshCard = ToolUI.NavigationCard("Edit SSH configuration", AppIcons.Edit,
+                onClick: () => _page.EditSshOptions(_tag, _peer));
+            _sshGroup.Items.Add(_editSshCard);
+            _sshGroup.Items.Add(ToolUI.NavigationCard("Connect via SSH", AppIcons.WindowConsole,
+                onClick: () => _page.ConnectViaSsh(_tag, _peer)));
+            _root.Children.Add(_sshGroup);
+
             _scroll = ToolUI.PageScroll(_root);
             RenderPing();
             _page.TailscaleUpdated += Refresh;
@@ -598,8 +589,6 @@ internal sealed partial class ToolsPage
             {
                 if (!args.DataView.Contains(StandardDataFormats.StorageItems)) return;
                 args.AcceptedOperation = DataPackageOperation.Copy;
-                args.DragUIOverride.Caption = $"Send to {SshTarget.PeerName(_peer)}";
-                args.DragUIOverride.IsCaptionVisible = true;
             };
             dropCard.Drop += async (_, args) =>
             {
@@ -648,9 +637,11 @@ internal sealed partial class ToolsPage
                 return;
             }
             _peer = peer;
-            Title = SshTarget.PeerName(peer);
-            _statusDot.Fill = ToolUI.ToneBrush(peer.Online ? StatusTone.Good : StatusTone.Neutral);
-            _statusText.Text = peer.Online ? "Connected" : "Not connected";
+            var name = SshTarget.PeerName(peer);
+            Breadcrumb = _isSelf
+                ? new(name)
+                : new(name, peer.Online ? "Connected" : "Not connected",
+                    ToolUI.ToneBrush(peer.Online ? StatusTone.Good : StatusTone.Neutral));
 
             UpdateNetworkSection(ep);
             UpdateAddressesSection(peer);
@@ -676,9 +667,13 @@ internal sealed partial class ToolsPage
             var sig = $"{ep.NetworkName}|{ep.KeyAuth}|{reauth}";
             if (sig == _networkSignature) return;
             _networkSignature = sig;
-            _networkGroup.Items.Clear();
+            _networkGroups.Children.Clear();
             if (ep.NetworkName.Length > 0)
-                _networkGroup.Items.Add(AddressCard(ep.NetworkName, "Network"));
+                _networkGroups.Children.Add(new SettingsGroup { Items = { AddressCard(ep.NetworkName, "Network") } });
+            if (ep.KeyAuth) return;
+
+            var actions = new SettingsGroup();
+            _networkGroups.Children.Add(actions);
             if (reauth)
             {
                 SettingsCard? reauthCard = null;
@@ -702,35 +697,32 @@ internal sealed partial class ToolsPage
                         reauthCard.IsEnabled = true;
                     }
                 });
-                _networkGroup.Items.Add(reauthCard);
+                actions.Items.Add(reauthCard);
             }
-            if (!ep.KeyAuth)
+            SettingsCard? logoutCard = null;
+            logoutCard = ToolUI.ActionCard("Log out", AppIcons.SignOut, destructive: true, onClick: async () =>
             {
-                SettingsCard? logoutCard = null;
-                logoutCard = ToolUI.ActionCard("Log out", AppIcons.SignOut, destructive: true, onClick: async () =>
+                if (_page._client is not { } client) return;
+                if (!await _page.ConfirmDestructiveAsync("Log out", "Log out from this Tailscale network?", "Log out") ||
+                    client != _page._client) return;
+                logoutCard!.IsEnabled = false;
+                logoutCard.IsBusy = true;
+                try
                 {
-                    if (_page._client is not { } client) return;
-                    if (!await _page.ConfirmDestructiveAsync("Log out", "Log out from this Tailscale network?", "Log out") ||
-                        client != _page._client) return;
-                    logoutCard!.IsEnabled = false;
-                    logoutCard.IsBusy = true;
-                    try
-                    {
-                        await Task.Run(() => client.TailscaleLogout(_tag));
-                        _page.PopIfCurrent(this);
-                    }
-                    catch (Exception error)
-                    {
-                        if (client == _page._client) _page.ShowError(error.Message);
-                    }
-                    finally
-                    {
-                        logoutCard.IsBusy = false;
-                        logoutCard.IsEnabled = true;
-                    }
-                });
-                _networkGroup.Items.Add(logoutCard);
-            }
+                    await Task.Run(() => client.TailscaleLogout(_tag));
+                    _page.PopIfCurrent(this);
+                }
+                catch (Exception error)
+                {
+                    if (client == _page._client) _page.ShowError(error.Message);
+                }
+                finally
+                {
+                    logoutCard.IsBusy = false;
+                    logoutCard.IsEnabled = true;
+                }
+            });
+            actions.Items.Add(logoutCard);
         }
 
         private void UpdateAddressesSection(TailscalePeer peer)
@@ -749,8 +741,14 @@ internal sealed partial class ToolsPage
 
         private void UpdateDetailsSection(TailscalePeer peer)
         {
-            var remembered = !_isSelf && SshTarget.Remembered(_page._preferences, peer);
-            var sig = $"{peer.Expired}|{peer.KeyExpiry}|{peer.OS}|{peer.Online}|{peer.LastSeen}|{peer.ExitNode}|{peer.ExitNodeOption}|{peer.ShareeNode}|{peer.SSHHostKeys.Length}|{remembered}";
+            var hasSsh = peer.SSHHostKeys.Length > 0;
+            var canConnect = hasSsh && !_isSelf && peer.Online && peer.TailscaleIPs.Length > 0;
+            _sshGroup.Visibility = canConnect ? Visibility.Visible : Visibility.Collapsed;
+            _editSshCard.Visibility = canConnect && SshTarget.Remembered(_page._preferences, peer)
+                ? Visibility.Visible : Visibility.Collapsed;
+
+            var showSshInfo = hasSsh && !canConnect;
+            var sig = $"{peer.Expired}|{peer.KeyExpiry}|{peer.OS}|{peer.Online}|{peer.LastSeen}|{peer.ExitNode}|{peer.ExitNodeOption}|{peer.ShareeNode}|{showSshInfo}";
             if (sig == _detailsSignature) return;
             _detailsSignature = sig;
             _detailsGroup.Items.Clear();
@@ -770,23 +768,8 @@ internal sealed partial class ToolsPage
             if (peer.ShareeNode)
                 _detailsGroup.Items.Add(ToolUI.KeyValueCard("Shared in", "Yes"));
 
-            if (peer.SSHHostKeys.Length > 0)
-            {
-                if (!_isSelf && peer.Online && peer.TailscaleIPs.Length > 0)
-                {
-                    if (remembered)
-                    {
-                        _detailsGroup.Items.Add(ToolUI.NavigationCard("Edit SSH configuration", AppIcons.Edit,
-                            onClick: () => _page.EditSshOptions(_tag, _peer)));
-                    }
-                    _detailsGroup.Items.Add(ToolUI.NavigationCard("Connect via SSH", AppIcons.WindowConsole,
-                        onClick: () => _page.ConnectViaSsh(_tag, _peer)));
-                }
-                else
-                {
-                    _detailsGroup.Items.Add(ToolUI.KeyValueCard("SSH", "Available"));
-                }
-            }
+            if (showSshInfo)
+                _detailsGroup.Items.Add(ToolUI.KeyValueCard("SSH", "Available"));
         }
 
         private void TogglePing()

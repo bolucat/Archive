@@ -47,6 +47,80 @@ Als je zonder deze tag `gvisor` of `mixed` configureert, wordt een verouderingsw
 </Tab>
 </Tabs>
 
+### TLS-fragmentatieopties migreren [#migrate-tls-fragmentation-options]
+
+Sinds sing-box 1.15.0 wordt de TLS-fragmentatiemethode opgegeven via [`fragment`](/configuration/shared/tls/#fragment)
+en [`tls_fragment`](/configuration/route/rule_action/#tls_fragment).
+
+<Tabs items={["Verouderd", "Gemigreerd"]}>
+<Tab value="Verouderd">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="Gemigreerd">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### Gegevens van de zelfstandige macOS-client migreren [#migrate-the-macos-standalone-client-data]

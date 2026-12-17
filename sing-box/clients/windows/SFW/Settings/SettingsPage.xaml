@@ -259,8 +259,7 @@
                 <ListView x:Name="GhosttyPickerList"
                           IsItemClickEnabled="True"
                           SelectionMode="None"
-                          ItemClick="GhosttyPickerItemClick"
-                          ContainerContentChanging="GhosttyPickerContainerContentChanging">
+                          ItemClick="GhosttyPickerItemClick">
                     <ListView.ItemContainerStyle>
                         <Style TargetType="ListViewItem" BasedOn="{StaticResource ListViewItemExpanded}">
                             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -268,6 +267,23 @@
                             <Setter Property="MinHeight" Value="44" />
                         </Style>
                     </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="local:GhosttyPickerRow">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <TextBlock VerticalAlignment="Center"
+                                           FontFamily="{x:Bind LabelFont}"
+                                           Text="{x:Bind Label}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <FontIcon Grid.Column="1"
+                                          VerticalAlignment="Center"
+                                          FontFamily="{StaticResource FilledIconFont}"
+                                          FontSize="16"
+                                          Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                          Glyph="{x:Bind ui:AppIcons.Checkmark}"
+                                          Visibility="{x:Bind IsSelected}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
                 </ListView>
             </Border>
         </Grid>

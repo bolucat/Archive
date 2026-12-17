@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // 사용 중단 예정
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ TLS를 활성화합니다.
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -674,31 +678,29 @@ ECH HTTPS 레코드 쿼리에 사용되는 도메인 이름을 재정의합니�
 
 방화벽을 우회하기 위해 TLS 핸드셰이크를 조각화합니다.
 
-이 기능은 **평문 패킷 매칭**에 기반한 단순한 방화벽을 우회하기 위한 것이며,
-실제 검열을 우회하는 데 사용해서는 안 됩니다.
-
-성능이 좋지 않으므로 먼저 `record_fragment`를 시도하고, 차단된 것으로 알려진 서버 이름에만 적용하세요.
-
-Linux, Apple 플랫폼, (관리자 권한이 필요한) Windows에서는
-대기 시간을 자동으로 감지할 수 있습니다. 그 외의 경우에는
-`fragment_fallback_delay`로 지정된 고정 시간만큼 대기하는 방식으로 폴백합니다.
-
-또한 실제 대기 시간이 20ms 미만인 경우에도 고정 시간 대기로 폴백합니다.
-대상이 로컬이거나 투명 프록시 뒤에 있는 것으로 간주되기 때문입니다.
+| 값         | 설명                                                                      |
+|------------|---------------------------------------------------------------------------|
+| `segment`  | TLS 핸드셰이크를 여러 TCP 세그먼트로 조각화합니다.                        |
+| `disorder` | TLS 핸드셰이크를 여러 TCP 세그먼트로 조각화하고 순서를 뒤바꿔 전송합니다. |
+| `record`   | TLS 핸드셰이크를 여러 TLS 레코드로 조각화합니다.                          |
 
 #### fragment_fallback_delay
 
 **클라이언트 전용**
 
-TLS 조각화에서 대기 시간을 자동으로 결정할 수 없을 때 사용되는 폴백 값입니다.
+`fragment`가 `segment`로 설정된 경우에만 적용됩니다.
+
+TCP 세그먼트 사이의 폴백 지연입니다.
 
 기본값은 `500ms`입니다.
 
 #### record_fragment
 
-**클라이언트 전용**
+<Callout type="error" title="sing-box 1.15.0에서 지원 중단">
 
-방화벽을 우회하기 위해 TLS 핸드셰이크를 여러 TLS 레코드로 조각화합니다.
+`record_fragment`는 지원 중단되었으며 sing-box 1.17.0에서 제거될 예정입니다. [마이그레이션 가이드](/migration/#tls-조각화-옵션-마이그레이션)를 참조하세요.
+
+</Callout>
 
 #### spoof
 

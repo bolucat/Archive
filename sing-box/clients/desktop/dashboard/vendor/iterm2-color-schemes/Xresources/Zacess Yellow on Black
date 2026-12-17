@@ -1,0 +1,43 @@
+!
+! Zacess Yellow on Black
+!
+*.foreground:  #ffffff
+*.background:  #000000
+*.cursorColor: #ffeb3b
+!
+! Black
+*.color0:      #a3a3a3
+*.color8:      #c8c8c8
+!
+! Red
+*.color1:      #ffa79b
+*.color9:      #ffd5ce
+!
+! Green
+*.color2:      #01dc3f
+*.color10:     #3cff5d
+!
+! Yellow
+*.color3:      #edb618
+*.color11:     #ffda8a
+!
+! Blue
+*.color4:      #90c1ff
+*.color12:     #c9e0ff
+!
+! Magenta
+*.color5:      #fd9cf8
+*.color13:     #ffd0fa
+!
+! Cyan
+*.color6:      #1fd3d3
+*.color14:     #00f7f5
+!
+! White
+*.color7:      #d9d9d9
+*.color15:     #ffffff
+!
+! Bold, Italic, Underline
+*.colorBD:     #ffffff
+!*.colorIT:
+!*.colorUL:

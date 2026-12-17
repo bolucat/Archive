@@ -44,6 +44,79 @@ title: 遷移指南
 </Tab>
 </Tabs>
 
+### 遷移 TLS 分段選項
+
+自 sing-box 1.15.0 起，TLS 分段方式改由 [`fragment`](/configuration/shared/tls/#fragment) 與 [`tls_fragment`](/configuration/route/rule_action/#tls_fragment) 指定。
+
+<Tabs items={["已棄用", "已遷移"]}>
+<Tab value="已棄用">
+
+```json
+{
+  "tls": {
+    "fragment": true
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "record_fragment": true
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": true
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_record_fragment": true
+}
+```
+
+</Tab>
+<Tab value="已遷移">
+
+```json
+{
+  "tls": {
+    "fragment": "segment"
+  }
+}
+```
+
+```json
+{
+  "tls": {
+    "fragment": "record"
+  }
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "segment"
+}
+```
+
+```json
+{
+  "action": "route-options",
+  "tls_fragment": "record"
+}
+```
+
+</Tab>
+</Tabs>
+
 ## 1.14.0
 
 ### 遷移 macOS 獨立版用戶端資料

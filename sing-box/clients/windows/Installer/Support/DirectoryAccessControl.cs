@@ -73,7 +73,6 @@ namespace Box.Installer
             return 0;
         }
 
-        private const uint MaximumAllowed = 0x02000000;
         private const uint ShareRead = 0x00000001;
         private const uint ShareWrite = 0x00000002;
         private const uint ShareDelete = 0x00000004;
@@ -81,10 +80,7 @@ namespace Box.Installer
         private const uint CreateAlways = 2;
         private const uint GenericRead = 0x80000000;
         private const uint GenericWrite = 0x40000000;
-        private const uint OpenReparsePoint = 0x00200000;
         private const uint BackupSemantics = 0x02000000;
-        private const int FileObject = 1;
-        private const uint DiscretionaryAccessControlListSecurityInformation = 0x00000004;
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern SafeFileHandle CreateFile(
@@ -96,83 +92,6 @@ namespace Box.Installer
             uint flagsAndAttributes,
             IntPtr templateFile
         );
-
-        [DllImport("advapi32.dll", SetLastError = true)]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        private static extern bool GetSecurityDescriptorDacl(
-            IntPtr securityDescriptor,
-            [MarshalAs(UnmanagedType.Bool)] out bool discretionaryAccessControlListPresent,
-            out IntPtr discretionaryAccessControlList,
-            [MarshalAs(UnmanagedType.Bool)] out bool discretionaryAccessControlListDefaulted
-        );
-
-        [DllImport("advapi32.dll")]
-        private static extern uint SetSecurityInfo(
-            SafeFileHandle handle,
-            int objectType,
-            uint securityInformation,
-            IntPtr owner,
-            IntPtr group,
-            IntPtr discretionaryAccessControlList,
-            IntPtr systemAccessControlList
-        );
-
-        public static void SetCurrentDirectoryAccessControl(string path, byte[] securityDescriptor)
-        {
-            using (SafeFileHandle handle = CreateFile(
-                path,
-                MaximumAllowed,
-                ShareRead | ShareWrite | ShareDelete,
-                IntPtr.Zero,
-                OpenExisting,
-                OpenReparsePoint | BackupSemantics,
-                IntPtr.Zero
-            ))
-            {
-                if (handle.IsInvalid)
-                {
-                    throw new Win32Exception(Marshal.GetLastWin32Error());
-                }
-                IntPtr descriptor = Marshal.AllocHGlobal(securityDescriptor.Length);
-                try
-                {
-                    Marshal.Copy(securityDescriptor, 0, descriptor, securityDescriptor.Length);
-                    bool accessControlListPresent;
-                    bool accessControlListDefaulted;
-                    IntPtr accessControlList;
-                    if (!GetSecurityDescriptorDacl(
-                        descriptor,
-                        out accessControlListPresent,
-                        out accessControlList,
-                        out accessControlListDefaulted
-                    ))
-                    {
-                        throw new Win32Exception(Marshal.GetLastWin32Error());
-                    }
-                    if (!accessControlListPresent || accessControlList == IntPtr.Zero)
-                    {
-                        throw new InvalidOperationException("The directory has an empty access control list.");
-                    }
-                    uint result = SetSecurityInfo(
-                        handle,
-                        FileObject,
-                        DiscretionaryAccessControlListSecurityInformation,
-                        IntPtr.Zero,
-                        IntPtr.Zero,
-                        accessControlList,
-                        IntPtr.Zero
-                    );
-                    if (result != 0)
-                    {
-                        throw new Win32Exception((int)result);
-                    }
-                }
-                finally
-                {
-                    Marshal.FreeHGlobal(descriptor);
-                }
-            }
-        }
 
         public static string ReadDirectoryMarker(string path)
         {

@@ -6,6 +6,8 @@ title: TLS
 
 - ➕ [certificate_sha256](#certificate_sha256)
 - ➕ [client_certificate_sha256](#client_certificate_sha256)
+- ⚠️ [fragment](#fragment)
+- ⏳ [record_fragment](#record_fragment)
 
 </Callout>
 
@@ -144,9 +146,8 @@ title: TLS
   "client_certificate_path": "",
   "client_key": [],
   "client_key_path": "",
-  "fragment": false,
+  "fragment": "",
   "fragment_fallback_delay": "",
-  "record_fragment": false,
   "spoof": "",
   "spoof_method": "",
   "kernel_tx": false,
@@ -170,7 +171,10 @@ title: TLS
     "enabled": false,
     "public_key": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "short_id": "0123456789abcdef"
-  }
+  },
+
+  // Không còn khuyến nghị sử dụng
+  "record_fragment": false
 }
 ```
 
@@ -245,7 +249,7 @@ Các trường không được hỗ trợ:
 * `cipher_suites`
 * `curve_preferences`
 * `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`
-* `fragment` / `record_fragment`
+* `fragment`
 * `kernel_tx` / `kernel_rx`
 * `ech`
 * `utls`
@@ -674,31 +678,29 @@ Nếu để trống, `server_name` sẽ được dùng cho truy vấn.
 
 Phân mảnh quá trình bắt tay TLS để vượt tường lửa.
 
-Tính năng này nhằm vượt qua các tường lửa đơn giản dựa trên **khớp gói tin văn bản thuần**,
-và không nên dùng để vượt kiểm duyệt thực sự.
-
-Do hiệu năng kém, hãy thử `record_fragment` trước và chỉ áp dụng cho các tên máy chủ đã biết bị chặn.
-
-Trên Linux, nền tảng Apple và Windows (yêu cầu quyền quản trị viên),
-thời gian chờ có thể được tự động phát hiện. Nếu không, sẽ chuyển sang
-chờ một khoảng thời gian cố định do `fragment_fallback_delay` chỉ định.
-
-Ngoài ra, nếu thời gian chờ thực tế nhỏ hơn 20ms, cũng sẽ chuyển sang chờ thời gian cố định,
-vì đích được coi là cục bộ hoặc đứng sau proxy trong suốt.
+| Giá trị    | Mô tả                                                                               |
+|------------|-------------------------------------------------------------------------------------|
+| `segment`  | Phân mảnh quá trình bắt tay TLS thành nhiều phân đoạn TCP.                          |
+| `disorder` | Phân mảnh quá trình bắt tay TLS thành nhiều phân đoạn TCP và gửi không theo thứ tự. |
+| `record`   | Phân mảnh quá trình bắt tay TLS thành nhiều bản ghi TLS.                            |
 
 #### fragment_fallback_delay
 
 **Chỉ dành cho ứng dụng khách**
 
-Giá trị dự phòng được dùng khi phân đoạn TLS không thể tự động xác định thời gian chờ.
+Chỉ có hiệu lực khi `fragment` được đặt thành `segment`.
+
+Độ trễ dự phòng giữa các phân đoạn TCP.
 
 Mặc định sử dụng `500ms`.
 
 #### record_fragment
 
-**Chỉ dành cho ứng dụng khách**
+<Callout type="error" title="Ngừng hỗ trợ trong sing-box 1.15.0">
 
-Phân mảnh quá trình bắt tay TLS thành nhiều bản ghi TLS để vượt tường lửa.
+`record_fragment` đã ngừng hỗ trợ và sẽ bị xóa trong sing-box 1.17.0, xem [Di chuyển](/migration/#migrate-tls-fragmentation-options).
+
+</Callout>
 
 #### spoof
 

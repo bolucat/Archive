@@ -233,7 +233,7 @@ FunctionEnd
 !macroend
 
 !macro SFWUninstallService failure
-  DetailPrint "Removing the sing-box service..."
+  DetailPrint "$(removingService)"
   !insertmacro SFWRunService "uninstall"
   ${If} $ServiceCommandResult != 0
     StrCpy $ServiceError "Could not uninstall the sing-box service (error $ServiceCommandResult)."

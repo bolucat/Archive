@@ -2,7 +2,7 @@ minimumReleaseAge: 10080
 trustPolicy: no-downgrade
 trustPolicyIgnoreAfter: 259200
 patchedDependencies:
-  app-builder-lib@26.15.3: patches/app-builder-lib@26.15.3.patch
+  app-builder-lib@26.18.1: patches/app-builder-lib@26.18.1.patch
 overrides:
   "dbus-next>usocket": "-"
 allowBuilds:
