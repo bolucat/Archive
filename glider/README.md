@@ -162,7 +162,7 @@ OPTION:
   -logflags int
         do not change it if you do not know what it is, ref: https://pkg.go.dev/log#pkg-constants (default 19)
   -maxfailures int
-        max failures to change forwarder status to disabled (default 3)
+        max failures to change forwarder status to disabled (default 10)
   -relaytimeout int
         relay timeout(seconds)
   -rulefile value
@@ -433,6 +433,7 @@ glider -config CONFIG_PATH
 
 - [ConfigFile](config)
   - [glider.conf.example](config/glider.conf.example)
+  - [glider.nft.example](config/glider.nft.example)
   - [office.rule.example](config/rules.d/office.rule.example)
 - [Examples](config/examples)
   - [transparent proxy with dnsmasq](config/examples/8.transparent_proxy_with_dnsmasq)
@@ -449,7 +450,8 @@ glider -config CONFIG_PATH
 
 ## Linux Daemon
 
-- systemd: [https://github.com/nadoo/glider/tree/main/systemd](https://github.com/nadoo/glider/tree/main/systemd)
+- systemd: [https://github.com/nadoo/glider/tree/main/deploy/systemd](https://github.com/nadoo/glider/tree/main/deploy/systemd)
+- openwrt: [https://github.com/nadoo/glider/tree/main/deploy/openwrt](https://github.com/nadoo/glider/tree/main/deploy/openwrt)
 
 - <details> <summary>docker: click to see details</summary>
 
@@ -459,13 +461,6 @@ glider -config CONFIG_PATH
       -v /etc/glider:/etc/glider \
       -v /etc/localtime:/etc/localtime:ro \
       nadoo/glider -config=/etc/glider/glider.conf
-    ```
-  - run watchtower if you need auto update
-    ```
-    docker run -d --name watchtower --restart=always \
-      -v /var/run/docker.sock:/var/run/docker.sock \
-      containrrr/watchtower --interval 21600 --cleanup \
-      glider
     ```
   - open udp ports if you need udp nat fullcone
     ```

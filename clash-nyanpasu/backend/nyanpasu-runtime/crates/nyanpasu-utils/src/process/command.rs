@@ -1,10 +1,11 @@
 use std::{
     ffi::{OsStr, OsString},
     path::PathBuf,
+    sync::Arc,
     time::Duration,
 };
 
-use super::pid_file::EpochPidFile;
+use super::{bound_spawner::BoundSpawner, pid_file::EpochPidFile};
 
 pub(crate) enum PidFile {
     Legacy(PathBuf),
@@ -24,6 +25,8 @@ pub struct Command {
     pub(crate) timeout: Option<Duration>,
     pub(crate) pipe_stdin: bool,
     pub(crate) pid_file: Option<PidFile>,
+    pub(crate) kill_on_parent_death: bool,
+    pub(crate) bound_spawner: Option<Arc<BoundSpawner>>,
     #[cfg(windows)]
     pub(crate) windows_shutdown_helper: Option<PathBuf>,
 }
@@ -43,6 +46,8 @@ impl Command {
             timeout: None,
             pipe_stdin: false,
             pid_file: None,
+            kill_on_parent_death: false,
+            bound_spawner: None,
             #[cfg(windows)]
             windows_shutdown_helper: None,
         }
@@ -149,6 +154,22 @@ impl Command {
     /// Records full per-epoch ownership for validated residual-process cleanup.
     pub fn epoch_pid_file(mut self, spec: EpochPidFile) -> Self {
         self.pid_file = Some(PidFile::Epoch(spec));
+        self
+    }
+
+    /// Arms kernel parent-death signalling (`PR_SET_PDEATHSIG` on Linux) on the direct child.
+    ///
+    /// Prefer [`Command::bound_spawner`] on multi-threaded runtimes so the `fork()` runs on a
+    /// dedicated persistent thread rather than a transient worker.
+    pub fn kill_on_parent_death(mut self, enabled: bool) -> Self {
+        self.kill_on_parent_death = enabled;
+        self
+    }
+
+    /// Spawns this child on `spawner`'s persistent OS thread with parent-death signalling armed.
+    pub fn bound_spawner(mut self, spawner: Arc<BoundSpawner>) -> Self {
+        self.kill_on_parent_death = true;
+        self.bound_spawner = Some(spawner);
         self
     }
 

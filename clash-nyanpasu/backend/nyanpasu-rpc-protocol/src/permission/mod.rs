@@ -77,6 +77,57 @@ impl ResourceMetadata {
     }
 }
 
+/// Static allowlist of HTTP-exposed resources by kind.
+///
+/// Anything not listed here is refused as `unsupported` on HTTP regardless of caller role or
+/// permissions.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HttpResourceAllowlist {
+    pub commands: &'static [&'static str],
+    pub events: &'static [&'static str],
+    pub routes: &'static [&'static str],
+    pub streams: &'static [&'static str],
+}
+
+impl HttpResourceAllowlist {
+    /// Whether `resource` is explicitly permitted by this HTTP allowlist.
+    #[must_use]
+    pub fn allows(&self, resource: &ResourceMetadata) -> bool {
+        let allowed = match resource.kind {
+            ResourceKind::Command(_) => self.commands,
+            ResourceKind::Event => self.events,
+            ResourceKind::Route => self.routes,
+            ResourceKind::Stream => self.streams,
+        };
+        allowed.contains(&resource.name)
+    }
+}
+
+/// Per-transport static resource exposure policy enforced uniformly inside `Authority::offers()`.
+///
+/// Desktop hosts use [`Self::AllowAll`], where every resource's declared `targets` apply as-is.
+/// Hardened remote hosts (such as OpenWrt) use [`Self::HttpAllowlist`], denying every HTTP
+/// command, event, route, and stream outside the allowlist across dispatch, discovery, direct
+/// routes, and SSE delivery.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum HostTransportPolicy {
+    #[default]
+    AllowAll,
+    HttpAllowlist(HttpResourceAllowlist),
+}
+
+impl HostTransportPolicy {
+    /// Whether this host policy allows offering `resource` on `target`.
+    #[must_use]
+    pub fn allows(&self, resource: &ResourceMetadata, target: RpcTarget) -> bool {
+        match (self, target) {
+            (Self::AllowAll, _) => true,
+            (Self::HttpAllowlist(list), RpcTarget::Http) => list.allows(resource),
+            (Self::HttpAllowlist(_), RpcTarget::Desktop | RpcTarget::Local) => true,
+        }
+    }
+}
+
 #[cfg(test)]
 mod model_tests;
 
@@ -160,6 +211,7 @@ mod tests {
                 "get_proxy_group_icons",
                 "get_runtime_config",
                 "get_runtime_yaml",
+                "get_script_transform_options",
                 "get_service_install_prompt",
                 "get_storage_item",
                 "get_storage_locations",
@@ -216,7 +268,9 @@ mod tests {
                 "create_remote_access_token",
                 "export_remote_access_authority",
                 "get_local_socket_status",
+                "get_remote_access_authority_pem",
                 "get_remote_access_certificate",
+                "issue_http_launch_code",
                 "list_local_networks",
                 "list_remote_access_tokens",
                 "list_remote_browser_sessions",
@@ -228,14 +282,19 @@ mod tests {
             ]
         );
         // The launch URL is a credential for a browser, so it stays with the desktop that opens it,
-        // and the network list, the certificate fields, its viewer and its export serve only the
-        // desktop settings page.
+        // and the certificate viewer and its export serve only the desktop settings page. The
+        // local socket also reads the certificate fields and the network list, and mints launch
+        // codes for local management tools such as LuCI/CLI.
         assert_eq!(
             names(|command| command.permission.resource == Resource::Remote
                 && command.targets.contains(&RpcTarget::Local)),
             [
                 "create_remote_access_token",
                 "get_local_socket_status",
+                "get_remote_access_authority_pem",
+                "get_remote_access_certificate",
+                "issue_http_launch_code",
+                "list_local_networks",
                 "list_remote_access_tokens",
                 "list_remote_browser_sessions",
                 "reset_remote_access_tls",
@@ -341,59 +400,137 @@ mod tests {
             .map(|command| command.name)
             .collect();
         local.sort_unstable();
-        assert_eq!(local.len(), 49);
+        assert_eq!(local.len(), 127);
         assert_eq!(
             local,
             [
                 "activate_profile",
                 "change_clash_core",
                 "clash_api_delete_connections",
+                "clash_api_flush_dns_cache",
+                "clash_api_flush_fake_ip_cache",
+                "clash_api_get_configs",
                 "clash_api_get_group_delay",
+                "clash_api_get_providers_proxies",
+                "clash_api_get_providers_rules",
                 "clash_api_get_proxy_delay",
+                "clash_api_get_rule_provider_content",
+                "clash_api_get_rules",
+                "clash_api_get_settings",
                 "clash_api_get_version",
+                "clash_api_healthcheck_proxy_provider",
+                "clash_api_query_dns",
+                "clash_api_update_providers_rules",
+                "clear_clash_ws_history",
+                "clear_core_logs",
+                "clear_proxy_fixed",
+                "clear_storage",
                 "close_log_session",
                 "create_profile",
+                "create_profile_folder",
+                "create_proxy_group_folder",
                 "create_remote_access_token",
                 "delete_profile",
+                "enhance_profiles",
+                "get_all_storage_items",
+                "get_app_config",
                 "get_app_settings",
+                "get_clash_config",
+                "get_clash_info",
                 "get_clash_settings",
+                "get_clash_ws_snapshot",
+                "get_config_features",
                 "get_configuration_status",
                 "get_configuration_status_summary",
+                "get_core_log",
+                "get_core_log_status",
+                "get_core_log_status_summary",
                 "get_core_status",
                 "get_core_status_summary",
                 "get_first_run_status",
                 "get_http_server_status",
+                "get_ip_lookup_providers",
                 "get_local_socket_status",
+                "get_postprocessing_output",
+                "get_profile_sync_logs",
+                "get_profile_sync_runs",
+                "get_profile_sync_runs_summary",
+                "get_profile_sync_status",
+                "get_profile_sync_status_summary",
                 "get_profiles",
                 "get_profiles_listing",
                 "get_proxies",
+                "get_proxy_group_icons",
+                "get_remote_access_authority_pem",
+                "get_remote_access_certificate",
+                "get_runtime_config",
+                "get_runtime_exists",
+                "get_runtime_yaml",
+                "get_service_status_summary",
                 "get_storage_item",
                 "get_sys_proxy",
                 "get_traffic_summary",
+                "get_transparent_proxy_diagnostics",
+                "get_transparent_proxy_status",
+                "get_transparent_proxy_status_summary",
                 "get_usage_notice_required",
                 "import_profile",
+                "inspect_applied_runtime",
+                "inspect_runtime",
+                "inspect_runtime_node",
+                "is_appimage",
+                "is_portable",
+                "issue_http_launch_code",
+                "list_local_networks",
                 "list_log_files",
                 "list_remote_access_tokens",
                 "list_remote_browser_sessions",
+                "mutate_proxies",
                 "open_log_session",
                 "patch_app_config",
+                "patch_clash_config",
                 "patch_clash_system_config",
+                "patch_profile_metadata",
+                "patch_remote_profile_options",
+                "patch_runtime_access",
+                "patch_runtime_overrides",
                 "patch_system_settings",
+                "probe_direct_egress",
                 "query_core_logs",
+                "query_core_logs_summary",
                 "query_logs",
+                "query_logs_summary",
                 "query_traffic_active_connection_ids",
+                "query_traffic_closed_connections",
+                "query_traffic_report",
+                "query_traffic_usage",
+                "query_traffic_usage_by_keys",
                 "read_profile_file",
                 "remove_storage_item",
+                "reorder_profile",
+                "reorder_profiles_by_list",
+                "replace_profile_definition",
                 "reset_remote_access_tls",
                 "restart_sidecar",
+                "retry_configuration_effect",
+                "retry_configuration_runtime",
                 "revoke_remote_access_token",
                 "revoke_remote_browser_session",
                 "rpc_describe",
+                "save_profile_file",
                 "select_proxy",
+                "set_clash_ws_recording",
+                "set_global_transforms",
+                "set_profile_layout",
+                "set_profile_valid_fields",
+                "set_proxy_group_layout",
                 "set_proxy_mode",
                 "set_remote_access",
                 "set_storage_item",
+                "status_service",
+                "stop_core",
                 "update_profile",
+                "update_proxy_provider",
             ]
         );
         let patch = RESOURCES

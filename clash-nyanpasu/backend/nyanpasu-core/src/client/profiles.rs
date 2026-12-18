@@ -116,6 +116,34 @@ impl ProfilesClient {
         shutdown: CancellationToken,
         tasks: &TaskTracker,
     ) -> Result<Self, Error> {
+        Self::new_with_jobs_and_policy(
+            mutations,
+            content_lock,
+            profiles_path,
+            jobs,
+            fs,
+            fetcher,
+            materialization,
+            true,
+            shutdown,
+            tasks,
+        )
+        .await
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub async fn new_with_jobs_and_policy(
+        mutations: MutationCoordinator,
+        content_lock: ProfileContentLock,
+        profiles_path: Utf8PathBuf,
+        jobs: nyanpasu_jobs::JobsClient,
+        fs: Arc<dyn ProfileFsPort>,
+        fetcher: Arc<dyn SubscriptionFetcher>,
+        materialization: Arc<dyn ProfileMaterializationPort>,
+        allow_external_profiles: bool,
+        shutdown: CancellationToken,
+        tasks: &TaskTracker,
+    ) -> Result<Self, Error> {
         let jobs = crate::state::profiles::jobs::ProfileJobs::new(jobs);
         let should_load =
             nyanpasu_persistence::retry_async(|| tokio::fs::try_exists(&profiles_path))
@@ -192,6 +220,7 @@ impl ProfilesClient {
                 materialization,
                 sources,
                 jobs: jobs.clone(),
+                allow_external_profiles,
                 shutdown: shutdown.clone(),
             },
         )
@@ -497,6 +526,22 @@ impl ProfilesClient {
         .await
     }
 
+    pub async fn set_script_options(
+        &self,
+        uid: ProfileId,
+        options: std::collections::BTreeMap<String, serde_json::Value>,
+    ) -> Result<Option<CommitReport>, ProfilesError> {
+        self.call(
+            |reply| ProfilesActorMessage::SetScriptOptions {
+                uid,
+                options,
+                reply,
+            },
+            None,
+        )
+        .await
+    }
+
     #[cfg(any(test, feature = "test-support"))]
     pub async fn refresh(
         &self,
@@ -735,6 +780,7 @@ mod tests {
                     },
                 },
                 runtime: ScriptRuntime::Lua,
+                options: Default::default(),
             }),
         }
     }
@@ -2438,6 +2484,7 @@ mod tests {
             transform: TransformDefinition::Script(ScriptTransform {
                 source: overlay_item("p").definition.source().unwrap().clone(),
                 runtime: ScriptRuntime::Lua,
+                options: Default::default(),
             }),
         };
         let report = client

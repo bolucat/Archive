@@ -74,6 +74,7 @@ url = '2'
 sha2 = '0.11'
 hex = '0.4'
 md-5 = '0.11'
+base64 = '0.23'
 subtle = '2.6'
 zeroize = '1.8'
 serde_json = { version = '1.0', features = ['preserve_order'] }
@@ -104,14 +105,6 @@ camino = { version = '1.1.9', features = ['serde1'] }
 fs-err = { workspace = true }
 yaml_serde = { workspace = true }
 
-[target.'cfg(not(target_env = "musl"))'.dev-dependencies]
-# The desktop AES smoke test does not apply to generic router/musl targets.
-# Currently exercised only by the gxhash smoke test below. Every distributed
-# target now guarantees hardware AES (see ../../.cargo/config.toml; i686 was
-# dropped in #4908), so gxhash can graduate to a normal dependency once the
-# default HashMap hasher is migrated to it.
-gxhash = { workspace = true }
-
 [dev-dependencies]
 nyanpasu-updater = { path = '../nyanpasu-updater', default-features = false, features = [
   'test-support'
@@ -124,6 +117,10 @@ nyanpasu-migration = { path = '../nyanpasu-migration', default-features = false,
 ] }
 nyanpasu-net = { path = '../nyanpasu-net', default-features = false }
 nyanpasu-profile-io = { path = '../nyanpasu-profile-io', default-features = false }
+nyanpasu-sync-opendal = { path = '../nyanpasu-sync-opendal', default-features = false, features = [
+  'webdav',
+  'test-support',
+] }
 nyanpasu-profile-transform = { path = '../nyanpasu-profile-transform', default-features = false, features = [
   'test-support'
 ] }

@@ -9,8 +9,8 @@ use std::{
 };
 
 use nyanpasu_utils::process::{
-    AtomicStopStrategy, Command, EpochPidFile, EpochPidFileSpec, OrphanReapOutcome, ProcessError,
-    ProcessEvent, ReadinessProbe, Supervisor, SupervisorEvent, TerminatedPayload,
+    AtomicStopStrategy, BoundSpawner, Command, EpochPidFile, EpochPidFileSpec, OrphanReapOutcome,
+    ProcessError, ProcessEvent, ReadinessProbe, Supervisor, SupervisorEvent, TerminatedPayload,
     reap_epoch_pid_file,
 };
 use tokio::{
@@ -171,6 +171,7 @@ pub struct InstanceBuilder {
     source_data_dir: Option<camino::Utf8PathBuf>,
     windows_shutdown_helper: Option<std::path::PathBuf>,
     stop_strategy: Option<Arc<AtomicStopStrategy>>,
+    bound_spawner: Option<Arc<BoundSpawner>>,
 }
 
 impl Instance {
@@ -194,6 +195,7 @@ impl Instance {
             source_data_dir: None,
             windows_shutdown_helper: None,
             stop_strategy: None,
+            bound_spawner: None,
         }
     }
 
@@ -221,6 +223,7 @@ impl Instance {
             source_data_dir,
             windows_shutdown_helper,
             stop_strategy,
+            bound_spawner,
         } = builder;
         if tokio::fs::metadata(&spec.config_path).await.is_err() {
             return Err(Error::ConfigNotFound(spec.config_path.clone()));
@@ -278,6 +281,7 @@ impl Instance {
                     pipe_security_descriptor.as_deref(),
                     source_data_dir.as_deref(),
                     windows_shutdown_helper.as_deref(),
+                    bound_spawner.as_ref(),
                 )
             }
         })
@@ -561,6 +565,12 @@ impl InstanceBuilder {
         self
     }
 
+    /// Spawns this instance on a persistent host-bound spawner thread with parent-death signalling.
+    pub fn bound_spawner(mut self, spawner: Arc<BoundSpawner>) -> Self {
+        self.bound_spawner = Some(spawner);
+        self
+    }
+
     pub fn windows_shutdown_helper(mut self, helper: Option<std::path::PathBuf>) -> Self {
         self.windows_shutdown_helper = helper;
         self
@@ -627,6 +637,7 @@ fn build_command(
     pipe_security_descriptor: Option<&str>,
     source_data_dir: Option<&camino::Utf8Path>,
     windows_shutdown_helper: Option<&std::path::Path>,
+    bound_spawner: Option<&Arc<BoundSpawner>>,
 ) -> Command {
     let mut args = kind::run_args(spec.core.kind, spec.core_paths())
         .expect("kind validated in Instance::spawn");
@@ -648,6 +659,9 @@ fn build_command(
     }
     if let Some(helper) = windows_shutdown_helper {
         command = command.windows_shutdown_helper(helper);
+    }
+    if let Some(spawner) = bound_spawner {
+        command = command.bound_spawner(Arc::clone(spawner));
     }
     if let Some(pid_file) = &spec.pid_file {
         command = if epoch_pid_path(spec, epoch).is_some() {

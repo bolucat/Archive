@@ -284,9 +284,10 @@ var METHODS = {
 		]);
 		h.lines = extra.map(function(x) {
 			var ln = { id: x.iface, kicker: span('vt-node-name'), title: span('vt-node-title vt-sens') };
+			ln.weight = E('span', { 'class': 'vt-node-tag', 'hidden': '' });
 			ln.el = E('button', { 'type': 'button', 'class': 'vt-node vt-node-gw vt-node-line', 'data-vt-tip': 'sens', 'click': function() { self.openDrawer('uplink', ln.id); } }, [
 				E('span', { 'class': 'vt-node-ico' }, [ icon('globe') ]),
-				E('span', { 'class': 'vt-node-body' }, [ E('span', { 'class': 'vt-node-kicker' }, [ ln.kicker ]), ln.title ])
+				E('span', { 'class': 'vt-node-body' }, [ E('span', { 'class': 'vt-node-kicker vt-node-kicker-tag' }, [ ln.kicker, ln.weight ]), ln.title ])
 			]);
 			ln.link = linkLabel(ln);
 			return ln;
@@ -481,9 +482,24 @@ var METHODS = {
 		   tooltip and the details. A device on its gateway's own network
 		   (an access point: one line, not a WAN) shows the gateway as
 		   before, and its own address stays on its node. */
-		var own = up && (h.lines.length || up.isWan) ? lineAddr(up) : null;
+		/* If a second line becomes the only one, its name need not
+		   contain "wan". Keep its role only while the same default
+		   route remains. Addresses always come from this poll. */
+		var previous = this.pathLines || [];
+		var known = up && up.up && up.defaultRoute && previous.some(function(line) {
+			return line.iface === up.iface && line.dev === up.l3dev && line.gateway === up.gateway;
+		});
+		this.pathLines = [];
+		if (h.lines.length || known) {
+			(m.uplinks || []).forEach(function(line) {
+				if (line.defaultRoute && line.up && line.l3dev && line.iface !== 'lan' && line.l3dev !== 'br-lan')
+					self.pathLines.push({ iface: line.iface, dev: line.l3dev, gateway: line.gateway });
+			});
+		}
+		var internet = up && (up.isWan || known);
+		var own = up && (h.lines.length || internet) ? lineAddr(up) : null;
 		var probe = up && up.dns.length ? _('DNS %s').format(up.dns[0]) : null;
-		txt(h.gwKicker, h.lines.length && up ? up.iface : up && up.isWan ? _('Internet') : _('Gateway'));
+		txt(h.gwKicker, h.lines.length && up ? up.iface : internet ? _('Internet') : _('Gateway'));
 		txt(h.gwTitle, own || gwName || (up && up.gateway ? up.gateway : up && up.defaultRoute ? up.l3dev : _('No default route', 'vantage')));
 		var gwSub = own ? gwName || probe : gwName ? up.gateway : probe;
 		/* a name or an address: Hide details covers it */
@@ -499,7 +515,8 @@ var METHODS = {
 		txt(h.tunProto, tun && tun.proto ? tun.proto : '');
 		setTitle(h.tunnel, tun ? _('Traffic to the internet goes through %s, a tunnel over this line').format(tun.iface) +
 			(tunR ? ' · ↓ ' + fmt.bits(tunR.rx) + ' · ↑ ' + fmt.bits(tunR.tx) : '') : '');
-		if (h.gwTag) txt(h.gwTag, tun ? _('default route via %s').format(tun.iface) : _('default route'));
+		if (h.gwTag) txt(h.gwTag, tun ? _('default route via %s').format(tun.iface) :
+			up && up.routeWeight ? _('IPv4 weight %d').format(up.routeWeight) : _('default route'));
 
 		txt(h.apKicker, m.wired ? _('This device') : _('This access point'));
 		txt(h.apTitle, d.model);
@@ -522,6 +539,8 @@ var METHODS = {
 			setTitle(ln.el, [ x.iface, link.dev, link.speed ? model.speedLabel(link.speed) : null, addr && x.gateway ? _('Gateway %s').format(x.gateway) : null ].filter(Boolean).join(' · '));
 			setClass(ln.el, 'vt-node vt-node-gw vt-node-line' + (x.carrier === false ? ' vt-node-off' : ''));
 			txt(ln.kicker, x.iface);
+			if (ln.weight.hidden !== !x.routeWeight) ln.weight.hidden = !x.routeWeight;
+			txt(ln.weight, x.routeWeight ? _('IPv4 weight %d').format(x.routeWeight) : '');
 			txt(ln.title, addr || x.gateway || x.l3dev);
 			paintLinkLabel(ln, x, r);
 			ln.active = !!(r && r.rx + r.tx > 50e3);

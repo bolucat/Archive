@@ -20,7 +20,7 @@ English | [简体中文](README.zh-CN.md) | [繁體中文](docs/i18n/README.zh-H
 
 YesPlayMusic is an open-source, cross-platform desktop music player for macOS, Windows, and Linux. Designed with a clean, carefully crafted interface, it brings your local library and plugin-powered sources together in one place — without the clutter. Whether you're playing personal collections or extending your setup with plugins, YesPlayMusic keeps the focus on your music.
 
-Rewritten from scratch in Flutter (the old Electron version is on the [`1.x` branch](https://github.com/qier222/YesPlayMusic/tree/1.x)), it **ships with no online music service**: it plays local music out of the box, and online catalogs, playlists, lyrics, comments and so on all come from plugins. Plugins run in a sandbox built into the app; their manifests declare which websites, local app channels and programs they can access.
+Rewritten from scratch, now in Go with [MyGo](https://github.com/egoist/mygo) (3.0 and 3.1 were Flutter; the old Electron version is on the [`1.x` branch](https://github.com/qier222/YesPlayMusic/tree/1.x)), it **ships with no online music service**: it plays local music out of the box, and online catalogs, playlists, lyrics, comments and so on all come from plugins. Plugins run in a sandbox built into the app; their manifests declare which websites, local app channels and programs they can access.
 
 ## Download
 
@@ -28,12 +28,13 @@ Download the package for your system from [Releases](https://github.com/qier222/
 
 | System            | File                                          | Notes                                                                                      |
 | ----------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| macOS 12+ (Apple Silicon) | `YesPlayMusic-<version>-macos.dmg` | M-series chips |
-| macOS 12+ (Intel) | `YesPlayMusic-<version>-macos-x64.dmg` | Separate Intel build |
+| macOS 13+ (Apple Silicon) | `YesPlayMusic-<version>-macos.dmg` | M-series chips |
+| macOS 13+ (Intel) | `YesPlayMusic-<version>-macos-x64.dmg` | Separate Intel build |
 | Windows 10/11 x64 | `-windows-x64-setup.exe` or `-portable.zip`   | The installer is not code-signed; if SmartScreen warns, click "More info → Run anyway"     |
-| Linux x64 / arm64 | `-linux-x64.tar.gz` or `-linux-arm64.tar.gz`  | Requires libmpv: `sudo apt install libmpv2` (`libmpv1` on older distributions). Plugin `host.webSignIn` also needs `libwebkit2gtk-4.1-0`; the app runs without it, but web sign-in is unavailable. |
+| Windows 10/11 arm64 | `-windows-arm64-setup.exe` or `-portable.zip` | Windows on ARM; the installer is also not code-signed |
+| Linux x64 / arm64 | `-linux-x64.tar.gz` or `-linux-arm64.tar.gz`  | Requires libmpv (`sudo apt install libmpv2`) and GTK 4.14 or later (Ubuntu 24.04 or later). Plugin `host.webSignIn` also needs WebKitGTK 6.0 (`libwebkitgtk-6.0-4`); the app runs without it, but web sign-in is unavailable. The README in the archive says how to install it. |
 
-The official macOS and Windows builds use Sparkle and WinSparkle for updates. On Linux and in source builds without these updaters, new versions are shown in Settings → About.
+The official macOS and Windows builds use Sparkle and WinSparkle for updates; 3.0 and 3.1 update to 3.2 the same way (on macOS 13 or later). On Linux and in source builds without these updaters, new versions are shown in Settings → About.
 
 ## Features
 
@@ -74,6 +75,17 @@ The official macOS and Windows builds use Sparkle and WinSparkle for updates. On
     <td width="50%" align="center"><img src="docs/screenshots/en/settings-plugins_db41c.webp" alt="Plugins" width="100%" /><br /><sub>Settings: plugins</sub></td>
   </tr>
 </table>
+
+### Also by the creator of YesPlayMusic
+
+<p>
+  <a href="https://apps.apple.com/app/id6826772133">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./docs/images/profile-rewind-dark.png">
+      <img src="./docs/images/profile-rewind-light.png" width="100%" alt="Rewind — Collect, style and play the music you love on iPhone and iPad">
+    </picture>
+  </a>
+</p>
 
 ## Installing plugins
 
@@ -121,27 +133,20 @@ The app has a built-in MCP server that lets AI agents such as Claude and Cursor 
 }
 ```
 
-Clients that only support stdio can use the `bin/ypm_mcp_bridge.dart` bridge in this repository; the settings page can copy the configuration for you.
+Clients that only support stdio can run the app itself as a bridge (`YesPlayMusic --mcp-stdio`); the settings page can copy the configuration for you.
 
 ## Building from source
 
-Requires Flutter 3.50.1 or later (Dart 3.14, which uses Build Hooks to compile the bundled QuickJS).
+From 3.2 the app is written in Go with [MyGo](https://github.com/egoist/mygo), in [`mygo/`](mygo/). It needs Go 1.27.3 or later and, at run time, libmpv (`brew install mpv` on macOS, `libmpv2` on Linux, `libmpv-2.dll` beside the exe on Windows).
 
 ```sh
 git clone https://github.com/qier222/YesPlayMusic.git
-cd YesPlayMusic
-flutter pub get
-flutter run -d macos      # or windows / linux
-flutter test
+cd YesPlayMusic/mygo
+go run .
+go test -race ./...
 ```
 
-Additional requirements per platform:
-
-- **macOS**: Xcode and CocoaPods. See [Releasing](docs/releasing.md#build-packages-locally) to build a package for a specific architecture.
-- **Windows**: Visual Studio 2022 with the "Desktop development with C++" workload
-- **Linux**: `sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev liblzma-dev libmpv-dev`
-
-On Linux arm64, install Flutter from its Git tag as [CI does](.github/workflows/ci.yml).
+Packaging, cross-compiling and the layout of the code are described in [mygo/README.md](mygo/README.md).
 
 ## Feedback
 

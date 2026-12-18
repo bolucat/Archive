@@ -1,8 +1,10 @@
+import fs from 'node:fs/promises'
 import path from 'node:path'
+import zlib from 'node:zlib'
 import AutoImport from 'unplugin-auto-import/vite'
 import IconsResolver from 'unplugin-icons/resolver'
 import Icons from 'unplugin-icons/vite'
-import { defineConfig, UserConfig } from 'vite'
+import { defineConfig, type Plugin, type UserConfig } from 'vite'
 import { createHtmlPlugin } from 'vite-plugin-html'
 import svgr from 'vite-plugin-svgr'
 import { paraglideVitePlugin } from '@inlang/paraglide-js'
@@ -12,6 +14,60 @@ import legacy from '@vitejs/plugin-legacy'
 import react from '@vitejs/plugin-react'
 
 const IS_NIGHTLY = process.env.NIGHTLY?.toLowerCase() === 'true'
+const GZIP_MODE = process.env.NYANPASU_WEBUI_GZIP?.toLowerCase()
+
+const COMPRESSIBLE_EXTENSIONS = new Set([
+  '.html',
+  '.js',
+  '.mjs',
+  '.css',
+  '.json',
+  '.svg',
+  '.txt',
+  '.xml',
+  '.wasm',
+])
+
+function precompressGzipPlugin(mode: string | undefined): Plugin | null {
+  if (mode !== 'true' && mode !== 'only') return null
+  const deleteOriginal = mode === 'only'
+  let resolvedOutDir = ''
+
+  return {
+    name: 'nyanpasu-precompress-gzip',
+    apply: 'build',
+    configResolved(config) {
+      resolvedOutDir = path.resolve(config.root, config.build.outDir)
+    },
+    async closeBundle() {
+      const walk = async (dir: string): Promise<void> => {
+        const entries = await fs.readdir(dir, { withFileTypes: true })
+        await Promise.all(
+          entries.map(async (entry) => {
+            const fullPath = path.join(dir, entry.name)
+            if (entry.isDirectory()) {
+              await walk(fullPath)
+              return
+            }
+            if (!entry.isFile() || entry.name.endsWith('.gz')) return
+            if (!COMPRESSIBLE_EXTENSIONS.has(path.extname(entry.name))) return
+            const source = await fs.readFile(fullPath)
+            const compressed = zlib.gzipSync(source, { level: 9 })
+            await fs.writeFile(`${fullPath}.gz`, compressed)
+            // The LuCI document endpoint rewrites the uncompressed document,
+            // and OpenWrt's ucode has no zlib to unpack the `.gz` copy.
+            const isEntryDocument =
+              fullPath === path.join(resolvedOutDir, 'index.html')
+            if (deleteOriginal && !isEntryDocument) {
+              await fs.unlink(fullPath)
+            }
+          }),
+        )
+      }
+      await walk(resolvedOutDir)
+    },
+  }
+}
 
 // https://vitejs.dev/config/
 export default defineConfig(({ command, mode }) => {
@@ -19,6 +75,17 @@ export default defineConfig(({ command, mode }) => {
 
   const config = {
     // root: "/",
+    base: '/',
+    // HTML entry links stay root-absolute (`/assets/...`) so Tauri `/editor`,
+    // `/tray-menu`, and standalone deep-route refreshes work without `<base>`,
+    // avoiding WebKit SVG `url(#id)` resolution issues. JS/CSS sub-resources
+    // stay relative so the LuCI document endpoint only rewrites `index.html` to
+    // `/cgi-bin/nyanpasu-ui/assets/...` and chunks/workers follow automatically.
+    experimental: {
+      renderBuiltUrl(filename, { hostType }) {
+        return hostType === 'html' ? `/${filename}` : { relative: true }
+      },
+    },
     clearScreen: false,
     server: {
       port: 3000,
@@ -80,6 +147,9 @@ export default defineConfig(({ command, mode }) => {
         // language the backend resolved.
         strategy: ['custom-extension', 'baseLocale'],
       }),
+      ...(precompressGzipPlugin(GZIP_MODE)
+        ? [precompressGzipPlugin(GZIP_MODE)!]
+        : []),
     ],
     resolve: {
       alias: [

@@ -5,6 +5,7 @@ import { m } from '@/paraglide/messages'
 import { rpc } from '@/services/rpc'
 import { formatError } from '@/utils'
 import { message } from '@/utils/notification'
+import { openEditorWindow } from '@/utils/open-editor'
 import { useLockFn } from '@nyanpasu/hooks'
 import { useMatchesPlatform } from '@nyanpasu/platform/react'
 import { type ProfileItem_Serialize } from '@nyanpasu/rpc/types'
@@ -19,7 +20,7 @@ export default function FileSection({
   profile: ProfileItem_Serialize
 }) {
   const editContent = useLockFn(async () => {
-    await rpc.createEditorWindow('profile', profile.uid)
+    await openEditorWindow('profile', profile.uid)
   })
 
   const isDesktop = useMatchesPlatform('desktop')
@@ -36,7 +37,7 @@ export default function FileSection({
     }
   })
 
-  if (!isDesktop || !hasMaterializedFile(profile)) {
+  if (!hasMaterializedFile(profile)) {
     return null
   }
 
@@ -53,27 +54,31 @@ export default function FileSection({
         onClick={editContent}
       />
 
-      <DetailRow
-        label={m.profile_detail_open_file()}
-        trailing={
-          <OpenInNewRounded
-            className="text-on-surface-variant size-5 shrink-0"
-            aria-hidden
-          />
-        }
-        onClick={openFile}
-      />
+      {isDesktop && (
+        <DetailRow
+          label={m.profile_detail_open_file()}
+          trailing={
+            <OpenInNewRounded
+              className="text-on-surface-variant size-5 shrink-0"
+              aria-hidden
+            />
+          }
+          onClick={openFile}
+        />
+      )}
 
-      <DetailRow
-        label={m.profile_detail_show_in_file_manager()}
-        trailing={
-          <FolderOpenOutlineRounded
-            className="text-on-surface-variant size-5 shrink-0"
-            aria-hidden
-          />
-        }
-        onClick={showInFileManager}
-      />
+      {isDesktop && (
+        <DetailRow
+          label={m.profile_detail_show_in_file_manager()}
+          trailing={
+            <FolderOpenOutlineRounded
+              className="text-on-surface-variant size-5 shrink-0"
+              aria-hidden
+            />
+          }
+          onClick={showInFileManager}
+        />
+      )}
     </DetailSection>
   )
 }

@@ -75,6 +75,17 @@ As versões oficiais para macOS e Windows são atualizadas com Sparkle e WinSpar
   </tr>
 </table>
 
+### Outros projetos do criador do YesPlayMusic
+
+<p>
+  <a href="https://apps.apple.com/app/id6826772133">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="../images/profile-rewind-dark.png">
+      <img src="../images/profile-rewind-light.png" width="100%" alt="Rewind — Colecione, personalize e reproduza suas músicas favoritas no iPhone e no iPad">
+    </picture>
+  </a>
+</p>
+
 ## Instalando plugins
 
 **Plugins oficiais**

@@ -6,6 +6,7 @@ use processkit::prelude::StreamExt;
 use tokio::sync::{mpsc, oneshot, watch};
 
 use super::{
+    bound_spawner::BoundSpawner,
     command::{Command, PidFile},
     error::ProcessError,
     event::{ProcessEvent, TerminatedPayload},
@@ -32,6 +33,7 @@ struct PumpParts {
     ctrl_rx: mpsc::Receiver<Ctrl>,
     term_tx: watch::Sender<Option<Result<TerminatedPayload, String>>>,
     pid_guard: Option<PidFileGuard>,
+    _bound_spawner: Option<Arc<BoundSpawner>>,
     #[cfg(windows)]
     shutdown: Option<super::windows_shutdown::Shutdown>,
 }
@@ -57,6 +59,9 @@ fn build_pk(cmd: &Command, include_timeout: bool) -> processkit::Command {
     pk = pk.output_buffer(processkit::OutputBufferPolicy::unbounded().with_max_bytes(256 * 1024));
     if cmd.pipe_stdin {
         pk = pk.keep_stdin_open();
+    }
+    if cmd.kill_on_parent_death {
+        pk = pk.kill_on_parent_death();
     }
     pk
 }
@@ -293,7 +298,15 @@ pub(crate) async fn spawn(cmd: Command) -> Result<SpawnParts, ProcessError> {
     };
     let group = Arc::new(processkit::ProcessGroup::new().map_err(spawn_error)?);
     let containment = map_containment(group.mechanism());
-    let mut run = group.start(&pk).await.map_err(spawn_error)?;
+    let bound_spawner = cmd.bound_spawner;
+    let mut run = if let Some(spawner) = &bound_spawner {
+        spawner
+            .spawn_in_group(Arc::clone(&group), pk)
+            .await?
+            .map_err(spawn_error)?
+    } else {
+        group.start(&pk).await.map_err(spawn_error)?
+    };
     let timeout_at = timeout.map(|timeout| tokio::time::Instant::now() + timeout);
     let pid = run
         .pid()
@@ -344,6 +357,7 @@ pub(crate) async fn spawn(cmd: Command) -> Result<SpawnParts, ProcessError> {
         ctrl_rx,
         term_tx,
         pid_guard,
+        _bound_spawner: bound_spawner,
         #[cfg(windows)]
         shutdown,
     }));
@@ -369,6 +383,7 @@ async fn pump(parts: PumpParts) {
         mut ctrl_rx,
         term_tx,
         pid_guard,
+        _bound_spawner,
         #[cfg(windows)]
         mut shutdown,
     } = parts;

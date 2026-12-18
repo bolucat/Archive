@@ -75,6 +75,17 @@ YesPlayMusic — кроссплатформенный настольный му�
   </tr>
 </table>
 
+### Другие проекты автора YesPlayMusic
+
+<p>
+  <a href="https://apps.apple.com/app/id6826772133">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="../images/profile-rewind-dark.png">
+      <img src="../images/profile-rewind-light.png" width="100%" alt="Rewind — Собирайте, оформляйте по своему вкусу и слушайте любимую музыку на iPhone и iPad">
+    </picture>
+  </a>
+</p>
+
 ## Установка плагинов
 
 **Официальные плагины**

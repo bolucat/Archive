@@ -74,6 +74,15 @@ pub trait RuntimeBuildPort: Send + Sync + 'static {
     ) -> Result<Arc<runtime::RuntimeSnapshot>, RuntimeBuildFailure>;
     async fn publish(&self, snapshot: &runtime::RuntimeSnapshot)
     -> Result<(), PublishRuntimeError>;
+    /// Evaluates top-level declarative script metadata/schema in an isolated
+    /// sandbox without invoking `transform()` or mutating script storage.
+    async fn extract_script_manifest(
+        &self,
+        _runtime: nyanpasu_config::profile::ScriptRuntime,
+        _source: String,
+    ) -> Result<Option<nyanpasu_config::script_transform::ScriptManifest>, String> {
+        Ok(None)
+    }
 }
 
 /// One advisory check of a candidate runtime. The document is the built
@@ -101,4 +110,28 @@ pub(in crate::client) enum RuntimeCheckOutcome {
 #[async_trait]
 pub(in crate::client) trait RuntimeValidatorPort: Send + Sync + 'static {
     async fn check(&self, request: RuntimeCheckRequest<'_>) -> RuntimeCheckOutcome;
+}
+
+/// Durable storage for the reconciler's explicit start/stop core lifecycle intent.
+#[async_trait]
+pub(in crate::client) trait CoreRunIntentStore: Send + Sync + 'static {
+    async fn persist(
+        &self,
+        intent: nyanpasu_config::application::CoreRunIntent,
+    ) -> Result<(), crate::state::config_error::ConfigError>;
+}
+
+/// In-memory no-op intent store for isolated reconciler tests without an application actor.
+#[cfg(test)]
+pub(in crate::client) struct NoopCoreRunIntentStore;
+
+#[cfg(test)]
+#[async_trait]
+impl CoreRunIntentStore for NoopCoreRunIntentStore {
+    async fn persist(
+        &self,
+        _intent: nyanpasu_config::application::CoreRunIntent,
+    ) -> Result<(), crate::state::config_error::ConfigError> {
+        Ok(())
+    }
 }

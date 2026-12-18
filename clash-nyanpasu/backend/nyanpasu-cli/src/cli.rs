@@ -7,7 +7,7 @@ use std::{path::PathBuf, time::Duration};
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use clap_complete::Shell;
-use ipnet::Ipv4Net;
+use ipnet::IpNet;
 use nyanpasu_contracts::auth::TlsFingerprint;
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -43,6 +43,10 @@ pub struct Cli {
     /// The `cli.toml` file to use instead of the user config directory.
     #[arg(long, global = true, env = "NYANPASU_CLI_CONFIG", value_name = "FILE")]
     pub config: Option<PathBuf>,
+
+    /// Connect directly to this local Unix socket or named pipe endpoint.
+    #[arg(long, global = true, conflicts_with = "context", value_name = "PATH")]
+    pub endpoint: Option<PathBuf>,
 
     #[command(subcommand)]
     pub command: Command,
@@ -322,9 +326,9 @@ pub enum HttpCommand {
     },
     /// Choose the networks `listen lan` accepts connections from, besides this computer.
     LanAllow {
-        /// IPv4 networks in CIDR notation, such as `192.168.1.0/24`.
+        /// IPv4 or IPv6 networks in CIDR notation, such as `192.168.1.0/24` or `fd00::/64`.
         #[arg(required = true, value_parser = parse_network)]
-        networks: Vec<Ipv4Net>,
+        networks: Vec<IpNet>,
     },
     /// Serve plain HTTP or HTTPS with the self-signed certificate. A network scope needs HTTPS.
     Tls {
@@ -333,9 +337,9 @@ pub enum HttpCommand {
     },
 }
 
-fn parse_network(text: &str) -> Result<Ipv4Net, String> {
+fn parse_network(text: &str) -> Result<IpNet, String> {
     text.parse()
-        .map_err(|_| format!("`{text}` is not an IPv4 network such as 192.168.1.0/24"))
+        .map_err(|_| format!("`{text}` is not an IP network such as 192.168.1.0/24 or fd00::/64"))
 }
 
 /// Whether the HTTP server speaks TLS.
@@ -541,6 +545,9 @@ pub struct CallArgs {
     /// The parameter object as JSON. Defaults to `{}`.
     #[arg(value_name = "JSON")]
     pub params: Option<String>,
+    /// Read the JSON parameter object from standard input instead of an argv argument.
+    #[arg(long, conflicts_with = "params")]
+    pub params_stdin: bool,
 }
 
 #[derive(Debug, Subcommand)]
@@ -953,6 +960,7 @@ mod tests {
                 "lan-allow",
                 "192.168.1.0/24",
                 "100.64.0.0/10",
+                "fd00::/64",
             ],
             &["remote", "socket", "on"],
             &["remote", "socket", "off"],
@@ -1048,8 +1056,9 @@ mod tests {
             &["remote", "http", "listen", "internet"],
             &["remote", "http", "lan-allow"],
             &["remote", "http", "lan-allow", "192.168.1.20"],
-            &["remote", "http", "lan-allow", "fd00::/8"],
+            &["remote", "http", "lan-allow", "fd00::/129"],
             &["remote", "http", "tls", "plain"],
+            &["call", "get_core_status", "{}", "--params-stdin"],
         ] {
             assert!(
                 Cli::try_parse_from(

@@ -1,0 +1,148 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+
+msgid "Nyanpasu"
+msgstr "Nyanpasu"
+
+msgid "Overview"
+msgstr "Overview"
+
+msgid "Network"
+msgstr "Network"
+
+msgid "Access"
+msgstr "Access"
+
+msgid "System"
+msgstr "System"
+
+msgid "Clash Nyanpasu — Overview"
+msgstr "Clash Nyanpasu — Overview"
+
+msgid "Clash Nyanpasu — Remote Access & Credentials"
+msgstr "Clash Nyanpasu — Remote Access & Credentials"
+
+msgid "Clash Nyanpasu — System & Storage"
+msgstr "Clash Nyanpasu — System & Storage"
+
+msgid "Nyanpasu service enabled and started."
+msgstr "Nyanpasu service enabled and started."
+
+msgid "Nyanpasu service enabled."
+msgstr "Nyanpasu service enabled."
+
+msgid "Nyanpasu service disabled."
+msgstr "Nyanpasu service disabled."
+
+msgid "Emergency network cleanup"
+msgstr "Emergency network cleanup"
+
+msgid "This removes the transparent proxy firewall, routing and DNS rules Nyanpasu installed. Use it when the router lost connectivity because the proxy is not running. Rules come back the next time the transparent proxy is reconciled."
+msgstr "This removes the transparent proxy firewall, routing and DNS rules Nyanpasu installed. Use it when the router lost connectivity because the proxy is not running. Rules come back the next time the transparent proxy is reconciled."
+
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Transparent proxy rules removed."
+msgstr "Transparent proxy rules removed."
+
+msgid "Remove rules"
+msgstr "Remove rules"
+
+msgid "Close"
+msgstr "Close"
+
+msgid "Service Enabled (UCI)"
+msgstr "Service Enabled (UCI)"
+
+msgid "Yes"
+msgstr "Yes"
+
+msgid "No"
+msgstr "No"
+
+msgid "The Nyanpasu daemon is stopped. Start the service to open the app."
+msgstr "The Nyanpasu daemon is stopped. Start the service to open the app."
+
+msgid "The Nyanpasu service is disabled. Enable and start it to open the app."
+msgstr "The Nyanpasu service is disabled. Enable and start it to open the app."
+
+msgid "The web UI files are missing. Install the nyanpasu-webui package."
+msgstr "The web UI files are missing. Install the nyanpasu-webui package."
+
+msgid "LuCI is open over plain HTTP. Switch to HTTPS LuCI to open the app, or set nyanpasu.main.allow_insecure_http_embed to 1 for local testing."
+msgstr "LuCI is open over plain HTTP. Switch to HTTPS LuCI to open the app, or set nyanpasu.main.allow_insecure_http_embed to 1 for local testing."
+
+msgid "Clash Nyanpasu App"
+msgstr "Clash Nyanpasu App"
+
+msgid "Opens the full Clash Nyanpasu interface inside LuCI, signed in with your LuCI session."
+msgstr "Opens the full Clash Nyanpasu interface inside LuCI, signed in with your LuCI session."
+
+msgid "Open Clash Nyanpasu"
+msgstr "Open Clash Nyanpasu"
+
+msgid "Enable & Start Service"
+msgstr "Enable & Start Service"
+
+msgid "The service is disabled in the configuration (enabled = 0), so it does not run until it is enabled."
+msgstr "The service is disabled in the configuration (enabled = 0), so it does not run until it is enabled."
+
+msgid "Disable Service"
+msgstr "Disable Service"
+
+msgid "Emergency"
+msgstr "Emergency"
+
+msgid "If the router lost connectivity because the transparent proxy rules outlived the proxy, remove them here."
+msgstr "If the router lost connectivity because the transparent proxy rules outlived the proxy, remove them here."
+
+msgid "Remove Transparent Proxy Rules"
+msgstr "Remove Transparent Proxy Rules"
+
+msgid "Standalone LAN HTTPS WebUI (optional, port %s)"
+msgstr "Standalone LAN HTTPS WebUI (optional, port %s)"
+
+msgid "Allow Embedded App over Plain HTTP"
+msgstr "Allow Embedded App over Plain HTTP"
+
+msgid "Warning: only enable this for local development or testing without TLS. Over plain HTTP the embedded app transmits your LuCI session, subscription links and configuration unencrypted, and browser features that need a secure context are limited. Keep it off and open LuCI over HTTPS."
+msgstr "Warning: only enable this for local development or testing without TLS. Over plain HTTP the embedded app transmits your LuCI session, subscription links and configuration unencrypted, and browser features that need a secure context are limited. Keep it off and open LuCI over HTTPS."
+
+msgid "Diagnostics"
+msgstr "Diagnostics"
+
+msgid "Download a redacted text report with versions, service and core state, transparent proxy rules, routing and recent logs for bug reports."
+msgstr "Download a redacted text report with versions, service and core state, transparent proxy rules, routing and recent logs for bug reports."
+
+msgid "Download Diagnostics"
+msgstr "Download Diagnostics"
+
+msgid "The router returned an empty diagnostics bundle."
+msgstr "The router returned an empty diagnostics bundle."
+
+msgid "Downloaded %s. URLs, secrets, tokens and passwords are redacted; core logs may still contain domain names, so review the file before sharing it."
+msgstr "Downloaded %s. URLs, secrets, tokens and passwords are redacted; core logs may still contain domain names, so review the file before sharing it."
+
+msgid "Start Delay at Boot (seconds)"
+msgstr "Start Delay at Boot (seconds)"
+
+msgid "Wait this many seconds after boot before starting the service. The wait runs in the background and never delays other services. Manual starts are not delayed. 0 starts immediately."
+msgstr "Wait this many seconds after boot before starting the service. The wait runs in the background and never delays other services. Manual starts are not delayed. 0 starts immediately."
+
+msgid "Wait for WAN at Boot"
+msgstr "Wait for WAN at Boot"
+
+msgid "At boot, hold the start until the router has a default route, up to 60 seconds (then start anyway). Useful when subscriptions must be fetched right away."
+msgstr "At boot, hold the start until the router has a default route, up to 60 seconds (then start anyway). Useful when subscriptions must be fetched right away."
+
+msgid "Scheduled Restart (cron)"
+msgstr "Scheduled Restart (cron)"
+
+msgid "Optional five-field cron expression (minute hour day month weekday), for example 0 4 * * *. The service then restarts on that schedule through one entry in root's crontab, which is removed when this is empty or the service is disabled or stopped."
+msgstr "Optional five-field cron expression (minute hour day month weekday), for example 0 4 * * *. The service then restarts on that schedule through one entry in root's crontab, which is removed when this is empty or the service is disabled or stopped."
+
+msgid "Expected five fields of digits, *, /, , and - separated by spaces."
+msgstr "Expected five fields of digits, *, /, , and - separated by spaces."

@@ -75,6 +75,17 @@ macOS 版と Windows 版の公式ビルドは、それぞれ Sparkle と WinSpar
   </tr>
 </table>
 
+### YesPlayMusic の作者が手がけたほかの作品
+
+<p>
+  <a href="https://apps.apple.com/app/id6826772133">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="../images/profile-rewind-dark.png">
+      <img src="../images/profile-rewind-light.png" width="100%" alt="Rewind — iPhone と iPad でお気に入りの音楽を集め、自分好みにカスタマイズして再生">
+    </picture>
+  </a>
+</p>
+
 ## プラグインのインストール
 
 **公式プラグイン**

@@ -115,6 +115,18 @@ pub struct LocalIpcSettings {
     pub keep_http_controller: bool,
 }
 
+/// Whether the managed core child is bound to the host process lifetime.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum CoreLifetime {
+    /// Desktop default: containment relies on graceful stop, Drop, and epoch PID reaping.
+    #[default]
+    Independent,
+    /// Bind the core child to the host process via a dedicated persistent spawner thread
+    /// and kernel parent-death signalling (`PR_SET_PDEATHSIG` on Linux) so abrupt host
+    /// termination (`SIGKILL`) does not leave an orphan core running.
+    BoundToHost,
+}
+
 #[derive(Debug, Clone)]
 pub struct ManagerOptions {
     /// Manager-owned runtime artifact directory: effective configs, pid files,
@@ -134,6 +146,8 @@ pub struct ManagerOptions {
     /// Executable dispatching the utils console-shutdown helper entry. Without
     /// one, Windows retains the hard-kill fallback; Unix ignores it.
     pub windows_shutdown_helper: Option<std::path::PathBuf>,
+    /// Controls whether spawned core processes are bound to host process death.
+    pub core_lifetime: CoreLifetime,
     /// Bound on one injected [`DnsController`](crate::dns::DnsController) call.
     /// The converge tail runs under the control lock, so an unbounded platform
     /// command would freeze every other transaction; a timeout is treated as
@@ -167,6 +181,7 @@ impl Default for ManagerOptions {
             reconcile_timeout: Duration::from_secs(30),
             stop_timeout: Duration::from_secs(10),
             windows_shutdown_helper: None,
+            core_lifetime: CoreLifetime::Independent,
             dns_timeout: Duration::from_secs(10),
             cancel_token: CancellationToken::new(),
             log_sink_enabled: true,

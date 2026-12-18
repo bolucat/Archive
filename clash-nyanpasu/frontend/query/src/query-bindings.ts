@@ -46,6 +46,13 @@ export function createQueryBindings(rpc: RpcClient) {
         queryKey: ['getRemoteAccessCertificate', ...args],
         queryFn: () => commands.getRemoteAccessCertificate(...args),
       }),
+    getRemoteAccessAuthorityPem: (
+      ...args: Parameters<typeof commands.getRemoteAccessAuthorityPem>
+    ) =>
+      queryOptions({
+        queryKey: ['getRemoteAccessAuthorityPem', ...args],
+        queryFn: () => commands.getRemoteAccessAuthorityPem(...args),
+      }),
     getConfigurationStatus: (
       ...args: Parameters<typeof commands.getConfigurationStatus>
     ) =>
@@ -415,6 +422,13 @@ export function createQueryBindings(rpc: RpcClient) {
         queryKey: ['readProfileFile', ...args],
         queryFn: () => commands.readProfileFile(...args),
       }),
+    getScriptTransformOptions: (
+      ...args: Parameters<typeof commands.getScriptTransformOptions>
+    ) =>
+      queryOptions({
+        queryKey: ['getScriptTransformOptions', ...args],
+        queryFn: () => commands.getScriptTransformOptions(...args),
+      }),
     listScriptStorageItems: (
       ...args: Parameters<typeof commands.listScriptStorageItems>
     ) =>
@@ -737,6 +751,9 @@ export function createQueryBindings(rpc: RpcClient) {
     getRemoteAccessCertificate: (
       ...args: Partial<Parameters<typeof commands.getRemoteAccessCertificate>>
     ) => ['getRemoteAccessCertificate', ...args],
+    getRemoteAccessAuthorityPem: (
+      ...args: Partial<Parameters<typeof commands.getRemoteAccessAuthorityPem>>
+    ) => ['getRemoteAccessAuthorityPem', ...args],
     getConfigurationStatus: (
       ...args: Partial<Parameters<typeof commands.getConfigurationStatus>>
     ) => ['getConfigurationStatus', ...args],
@@ -919,6 +936,9 @@ export function createQueryBindings(rpc: RpcClient) {
     readProfileFile: (
       ...args: Partial<Parameters<typeof commands.readProfileFile>>
     ) => ['readProfileFile', ...args],
+    getScriptTransformOptions: (
+      ...args: Partial<Parameters<typeof commands.getScriptTransformOptions>>
+    ) => ['getScriptTransformOptions', ...args],
     listScriptStorageItems: (
       ...args: Partial<Parameters<typeof commands.listScriptStorageItems>>
     ) => ['listScriptStorageItems', ...args],
@@ -1362,6 +1382,11 @@ export function createQueryBindings(rpc: RpcClient) {
         mutationKey: ['restartSidecar'],
         mutationFn: () => commands.restartSidecar(),
       }),
+    stopCore: () =>
+      mutationOptions({
+        mutationKey: ['stopCore'],
+        mutationFn: () => commands.stopCore(),
+      }),
     patchAppConfig: () =>
       mutationOptions({
         mutationKey: ['patchAppConfig'],
@@ -1676,6 +1701,24 @@ export function createQueryBindings(rpc: RpcClient) {
           fileData: Parameters<typeof commands.saveProfileFile>[1]
         }) => commands.saveProfileFile(input.uid, input.fileData),
       }),
+    setScriptTransformOptions: () =>
+      mutationOptions({
+        mutationKey: ['setScriptTransformOptions'],
+        mutationFn: (input: {
+          transformId: Parameters<typeof commands.setScriptTransformOptions>[0]
+          options: Parameters<typeof commands.setScriptTransformOptions>[1]
+        }) =>
+          commands.setScriptTransformOptions(input.transformId, input.options),
+      }),
+    resetScriptTransformOptions: () =>
+      mutationOptions({
+        mutationKey: ['resetScriptTransformOptions'],
+        mutationFn: (input: {
+          transformId: Parameters<
+            typeof commands.resetScriptTransformOptions
+          >[0]
+        }) => commands.resetScriptTransformOptions(input.transformId),
+      }),
     setScriptStorageItem: () =>
       mutationOptions({
         mutationKey: ['setScriptStorageItem'],
@@ -1767,6 +1810,13 @@ export function createQueryBindings(rpc: RpcClient) {
       mutationOptions({
         mutationKey: ['createHttpLaunchUrl'],
         mutationFn: () => commands.createHttpLaunchUrl(),
+      }),
+    issueHttpLaunchCode: () =>
+      mutationOptions({
+        mutationKey: ['issueHttpLaunchCode'],
+        mutationFn: (input: {
+          grant: Parameters<typeof commands.issueHttpLaunchCode>[0]
+        }) => commands.issueHttpLaunchCode(input.grant),
       }),
     createRemoteAccessToken: () =>
       mutationOptions({
@@ -2048,6 +2098,7 @@ export function createQueryBindings(rpc: RpcClient) {
     installCli: () => ['installCli'],
     installAgentSkill: () => ['installAgentSkill'],
     restartSidecar: () => ['restartSidecar'],
+    stopCore: () => ['stopCore'],
     patchAppConfig: () => ['patchAppConfig'],
     patchSystemSettings: () => ['patchSystemSettings'],
     patchClashConfig: () => ['patchClashConfig'],
@@ -2091,6 +2142,8 @@ export function createQueryBindings(rpc: RpcClient) {
     openProfile: () => ['openProfile'],
     setProfileFileOpener: () => ['setProfileFileOpener'],
     saveProfileFile: () => ['saveProfileFile'],
+    setScriptTransformOptions: () => ['setScriptTransformOptions'],
+    resetScriptTransformOptions: () => ['resetScriptTransformOptions'],
     setScriptStorageItem: () => ['setScriptStorageItem'],
     deleteScriptStorageItem: () => ['deleteScriptStorageItem'],
     clearScriptStorage: () => ['clearScriptStorage'],
@@ -2104,6 +2157,7 @@ export function createQueryBindings(rpc: RpcClient) {
     setRemoteAccess: () => ['setRemoteAccess'],
     resetRemoteAccessTls: () => ['resetRemoteAccessTls'],
     createHttpLaunchUrl: () => ['createHttpLaunchUrl'],
+    issueHttpLaunchCode: () => ['issueHttpLaunchCode'],
     createRemoteAccessToken: () => ['createRemoteAccessToken'],
     revokeRemoteAccessToken: () => ['revokeRemoteAccessToken'],
     revokeRemoteBrowserSession: () => ['revokeRemoteBrowserSession'],

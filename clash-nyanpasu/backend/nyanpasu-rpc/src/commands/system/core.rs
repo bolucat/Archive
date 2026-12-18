@@ -39,7 +39,7 @@ pub async fn fetch_latest_core_versions(
     Ok(client.fetch_latest_core_versions().await?)
 }
 
-#[nyanpasu_rpc::rpc(query, expose = [http])]
+#[nyanpasu_rpc::rpc(query)]
 #[specta::specta]
 pub async fn get_config_features(client: RpcState<'_, NyanpasuClient>) -> Result<ConfigFeatures> {
     Ok(client.config_features())
@@ -121,5 +121,14 @@ pub async fn inspect_updater_summary(
 #[specta::specta]
 pub async fn restart_sidecar(client: RpcState<'_, NyanpasuClient>) -> Result {
     client.reconcile_core().await?;
+    Ok(())
+}
+
+/// Explicitly stops the proxy core and persists the stopped intent across restarts.
+/// Local administration only; never exposed over HTTP.
+#[nyanpasu_rpc::rpc(expose = [local])]
+#[specta::specta]
+pub async fn stop_core(client: RpcState<'_, NyanpasuClient>) -> Result {
+    client.stop_core().await?;
     Ok(())
 }

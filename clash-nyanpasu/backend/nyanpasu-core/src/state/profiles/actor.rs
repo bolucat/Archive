@@ -87,6 +87,8 @@ pub struct ProfilesActorArgs {
     pub(crate) materialization: Arc<dyn ProfileMaterializationPort>,
     pub(crate) sources: watch::Sender<SourcesSnapshot>,
     pub(crate) jobs: ProfileJobs,
+    /// Whether `LocalBinding::External` filesystem-path profiles are permitted on this host.
+    pub(crate) allow_external_profiles: bool,
     /// Once cancelled, every write and every producer is refused.
     pub shutdown: CancellationToken,
 }
@@ -107,6 +109,7 @@ pub struct ProfilesActorState {
     gate: ProducerGate,
     jobs: ProfileJobs,
     jobs_revision: u64,
+    allow_external_profiles: bool,
     external_watchers: ExternalWatchers,
     reconcile_task: Option<JoinHandle<()>>,
     sources: SourceLedger,
@@ -293,6 +296,11 @@ pub enum ProfilesActorMessage {
         patch: RemoteProfileOptionsPatch,
         reply: RpcReplyPort<Result<CommitReport, ProfilesError>>,
     },
+    SetScriptOptions {
+        uid: ProfileId,
+        options: std::collections::BTreeMap<String, serde_json::Value>,
+        reply: RpcReplyPort<Result<Option<CommitReport>, ProfilesError>>,
+    },
     SyncRemote {
         uid: ProfileId,
         patch: Option<RemoteProfileOptionsPatch>,
@@ -370,7 +378,7 @@ impl ProfilesActorMessage {
             | Self::ReplaceDefinition { reply, .. } => {
                 let _ = reply.send(Err(ProfilesError::ShuttingDown));
             }
-            Self::SetCurrentIfNone { reply, .. } => {
+            Self::SetCurrentIfNone { reply, .. } | Self::SetScriptOptions { reply, .. } => {
                 let _ = reply.send(Err(ProfilesError::ShuttingDown));
             }
             Self::CreateFolder { reply, .. } | Self::CreateProxyGroupFolder { reply, .. } => {
@@ -454,9 +462,57 @@ impl ProfilesActor {
         closure
     }
 
-    fn prepare_candidate(mut next: Profiles) -> Result<Profiles, ProfilesError> {
+    fn prepare_candidate(
+        before: &Profiles,
+        mut next: Profiles,
+        allow_external_profiles: bool,
+    ) -> Result<Profiles, ProfilesError> {
         if let Err(errors) = next.validate() {
             return ValidationFailedSnafu { errors }.fail();
+        }
+        if !allow_external_profiles {
+            let mut forbidden = indexmap::IndexSet::new();
+            for (uid, item) in &next.items {
+                if let Some(ProfileSource::Local {
+                    binding:
+                        LocalBinding::External {
+                            target,
+                            mode,
+                            materialized,
+                        },
+                }) = item.definition.source()
+                {
+                    let unchanged_legacy = before.items.get(uid).is_some_and(|prev| {
+                        matches!(
+                            prev.definition.source(),
+                            Some(ProfileSource::Local {
+                                binding: LocalBinding::External {
+                                    target: prev_target,
+                                    mode: prev_mode,
+                                    materialized: prev_mat,
+                                }
+                            }) if prev_target == target
+                                && prev_mode == mode
+                                && prev_mat.file == materialized.file
+                        )
+                    });
+                    if !unchanged_legacy {
+                        forbidden.insert(uid.clone());
+                    }
+                }
+            }
+            for uid in next.external_profiles_in_graph(None) {
+                forbidden.insert(uid);
+            }
+            if !forbidden.is_empty() {
+                let mut sorted: Vec<ProfileId> = forbidden.into_iter().collect();
+                sorted.sort_by(|a, b| a.0.cmp(&b.0));
+                let errors: Vec<_> = sorted
+                    .into_iter()
+                    .map(|profile| ProfileValidationError::ExternalProfileDisabled { profile })
+                    .collect();
+                return ValidationFailedSnafu { errors }.fail();
+            }
         }
         next.bump_revision()?;
         Ok(next)
@@ -668,7 +724,7 @@ impl ProfilesActor {
         {
             tracing::error!(%error, "failed to reconcile profile jobs");
         }
-        if state.gate == ProducerGate::Running {
+        if state.gate == ProducerGate::Running && state.allow_external_profiles {
             state.external_watchers.reconcile(snapshot, myself);
         }
     }
@@ -684,6 +740,9 @@ impl ProfilesActor {
         let snapshot = Self::current_state(state);
         Self::reconcile_committed(myself, state, &snapshot).await;
         state.jobs.catch_up(&snapshot).await;
+        if state.allow_external_profiles {
+            Self::catch_up_mirrors(myself, state, &snapshot).await;
+        }
         let actor = myself.clone();
         state.reconcile_task = Some(tokio::spawn(async move {
             let mut ticker = tokio::time::interval(std::time::Duration::from_secs(5 * 60));
@@ -699,6 +758,54 @@ impl ProfilesActor {
                 }
             }
         }));
+    }
+
+    /// Queues the change event a watcher would have sent for every Mirror
+    /// whose target differs from its managed copy. The watchers only see
+    /// edits made while they run, so this covers edits made while the
+    /// application was closed. A target that cannot be read is queued too,
+    /// so the failure is reported as it would be for a watcher event.
+    async fn catch_up_mirrors(
+        myself: &ActorRef<ProfilesActorMessage>,
+        state: &ProfilesActorState,
+        snapshot: &Profiles,
+    ) {
+        for (uid, item) in &snapshot.items {
+            let Some(ProfileSource::Local {
+                binding:
+                    LocalBinding::External {
+                        materialized,
+                        target,
+                        mode: ExternalMode::Mirror,
+                    },
+            }) = item.definition.source()
+            else {
+                continue;
+            };
+            if Self::mirror_is_current(state, target, &materialized.file).await {
+                continue;
+            }
+            if myself
+                .cast(ProfilesActorMessage::ExternalFileChanged { uid: uid.clone() })
+                .is_err()
+            {
+                break;
+            }
+        }
+    }
+
+    async fn mirror_is_current(
+        state: &ProfilesActorState,
+        target: &ExternalProfilePath,
+        managed: &ManagedProfilePath,
+    ) -> bool {
+        let Ok(external) = Self::read_external(&state.fs, target).await else {
+            return false;
+        };
+        let fs = Arc::clone(&state.fs);
+        let managed = managed.clone();
+        let copy = Self::blocking(tokio::task::spawn_blocking(move || fs.read(&managed))).await;
+        matches!(copy, Ok(Ok(content)) if content == external)
     }
 
     /// Downloads and validates on a task the pending entry owns; the file is
@@ -937,7 +1044,7 @@ impl ProfilesActor {
         drop(versioned);
         let mut next = before.clone();
         let affects = mutate(&mut next)?;
-        let candidate = Self::prepare_candidate(next)?;
+        let candidate = Self::prepare_candidate(&before, next, state.allow_external_profiles)?;
         let subject = Self::commit_subject(&affects, None, &candidate);
         let hints = Self::candidate_content(&affects, &candidate);
         let report =
@@ -1004,12 +1111,28 @@ impl ProfilesActor {
 
     async fn resource_for_definition(
         state: &ProfilesActorState,
+        uid: &ProfileId,
         definition: &ProfileDefinition,
         initial_file: Option<String>,
     ) -> Result<Option<MaterializationResource>, ProfilesError> {
         let Some(source) = definition.source() else {
             return Ok(None);
         };
+        if !state.allow_external_profiles
+            && matches!(
+                source,
+                ProfileSource::Local {
+                    binding: LocalBinding::External { .. }
+                }
+            )
+        {
+            return ValidationFailedSnafu {
+                errors: vec![ProfileValidationError::ExternalProfileDisabled {
+                    profile: uid.clone(),
+                }],
+            }
+            .fail();
+        }
         match source {
             ProfileSource::Local {
                 binding: LocalBinding::Managed { .. },
@@ -1073,7 +1196,11 @@ impl ProfilesActor {
                 transform: TransformDefinition::Overlay(OverlayTransform { source }),
             },
             Some(TransformKind::Script { runtime }) => ProfileDefinition::Transform {
-                transform: TransformDefinition::Script(ScriptTransform { source, runtime }),
+                transform: TransformDefinition::Script(ScriptTransform {
+                    source,
+                    runtime,
+                    options: Default::default(),
+                }),
             },
         }
     }
@@ -1182,7 +1309,7 @@ impl ProfilesActor {
         created: Option<ProfileId>,
         background: Option<ProfileId>,
     ) -> Result<CommitReport, ProfilesError> {
-        let candidate = Self::prepare_candidate(next)?;
+        let candidate = Self::prepare_candidate(&before, next, state.allow_external_profiles)?;
         let subject = Self::commit_subject(&affects, created.as_ref(), &candidate);
         let expected_revision = candidate.revision();
         state.mutations.ensure_ready()?;
@@ -1657,6 +1784,7 @@ impl Actor for ProfilesActor {
             gate: ProducerGate::Held,
             jobs: args.jobs,
             jobs_revision: 1,
+            allow_external_profiles: args.allow_external_profiles,
             external_watchers: ExternalWatchers::default(),
             reconcile_task: None,
             sources: SourceLedger::new(args.sources),
@@ -1712,6 +1840,14 @@ impl Actor for ProfilesActor {
                         .items
                         .get(&uid)
                         .context(ProfileNotFoundSnafu { uid: uid.clone() })?;
+                    if !state.allow_external_profiles && Profiles::is_external_item(item) {
+                        return ValidationFailedSnafu {
+                            errors: vec![ProfileValidationError::ExternalProfileDisabled {
+                                profile: uid,
+                            }],
+                        }
+                        .fail();
+                    }
                     let source = item
                         .definition
                         .source()
@@ -1841,7 +1977,9 @@ impl Actor for ProfilesActor {
                     }
                 }
                 let result =
-                    match Self::resource_for_definition(state, &definition, initial_file).await {
+                    match Self::resource_for_definition(state, &uid, &definition, initial_file)
+                        .await
+                    {
                         Ok(resource) => {
                             let item = ProfileItem {
                                 uid: uid.clone(),
@@ -2068,6 +2206,45 @@ impl Actor for ProfilesActor {
                 })
                 .await;
                 let _ = reply.send(result);
+            }
+            ProfilesActorMessage::SetScriptOptions {
+                uid,
+                options,
+                reply,
+            } => {
+                let current = Self::current_state(state);
+                match current.items.get(&uid) {
+                    None => {
+                        let _ = reply.send(ProfileNotFoundSnafu { uid }.fail());
+                    }
+                    Some(item)
+                        if !matches!(
+                            item.definition,
+                            ProfileDefinition::Transform {
+                                transform: TransformDefinition::Script(_),
+                            }
+                        ) =>
+                    {
+                        let _ = reply.send(Ok(None));
+                    }
+                    Some(_) => {
+                        let result = Self::run_state_write(&myself, state, move |profiles| {
+                            let Some(item) = profiles.items.get_mut(&uid) else {
+                                return ProfileNotFoundSnafu { uid }.fail();
+                            };
+                            if let ProfileDefinition::Transform {
+                                transform: TransformDefinition::Script(script),
+                            } = &mut item.definition
+                            {
+                                script.options = options;
+                            }
+                            Ok(AffectsRule::Never)
+                        })
+                        .await
+                        .map(Some);
+                        let _ = reply.send(result);
+                    }
+                }
             }
             ProfilesActorMessage::PatchRemoteOptions { uid, patch, reply } => {
                 let result = Self::run_state_write(&myself, state, move |profiles| {
@@ -2396,7 +2573,7 @@ impl Actor for ProfilesActor {
                 let _ = pending.reply.send(result);
             }
             ProfilesActorMessage::ExternalFileChanged { uid } => {
-                if state.gate != ProducerGate::Running {
+                if state.gate != ProducerGate::Running || !state.allow_external_profiles {
                     return Ok(());
                 }
                 let snapshot = Self::current_state(state);
@@ -2519,7 +2696,7 @@ impl Actor for ProfilesActor {
                         let resource = if same_slot {
                             Ok(None)
                         } else {
-                            Self::resource_for_definition(state, &definition, None).await
+                            Self::resource_for_definition(state, &uid, &definition, None).await
                         };
                         match resource {
                             Err(error) => Err(error),

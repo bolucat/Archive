@@ -1,22 +1,29 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { setFrontendEventReportingEnabled } from '@/services/error-reporting'
 import { RpcFailure } from '@nyanpasu/rpc'
 import type { QueryClient } from '@tanstack/react-query'
-import { CapabilitiesProvider, type RpcDescribeSnapshot } from './capabilities'
+import {
+  canCallCommand,
+  CapabilitiesProvider,
+  type RpcDescribeSnapshot,
+} from './capabilities'
 import {
   PRINCIPAL_MARKER_KEY,
   reconcilePrincipalMarker,
 } from './principal-marker'
-
-const LOGIN_PATH = '/login'
+import {
+  navigateToLogin as defaultNavigateToLogin,
+  reloadPage,
+} from './session-exit'
 
 export interface AuthBootstrapGateProps {
   /** Resolves this page runtime's `rpc_describe` snapshot. */
   describe: () => Promise<RpcDescribeSnapshot>
   /** The page's query client, cleared when the principal changed. */
   queryClient: QueryClient
-  /** Leaves for the login page; defaults to a document navigation. */
+  /** Leaves for the login page; defaults to a document navigation, or the LuCI host's sign-in. */
   navigateToLogin?: () => void
-  /** Reloads the page to bind a new principal; defaults to `location.reload`. */
+  /** Reloads the page to bind a new principal; defaults to `location.reload`, or the LuCI host's sign-in. */
   reload?: () => void
   /** Shown while `describe` is pending. */
   pending?: ReactNode
@@ -43,8 +50,8 @@ function isUnauthorized(error: unknown) {
 export function AuthBootstrapGate({
   describe,
   queryClient,
-  navigateToLogin = () => window.location.replace(LOGIN_PATH),
-  reload = () => window.location.reload(),
+  navigateToLogin = defaultNavigateToLogin,
+  reload = reloadPage,
   pending = null,
   renderError,
   children,
@@ -61,6 +68,9 @@ export function AuthBootstrapGate({
         if (cancelled) return
         // Clear before the state change that renders `children`.
         const marker = reconcilePrincipalMarker(snapshot, queryClient)
+        setFrontendEventReportingEnabled(
+          canCallCommand(snapshot, 'report_frontend_events'),
+        )
         setState({ status: 'ready', snapshot, marker })
       },
       (error: unknown) => {

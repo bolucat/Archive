@@ -33,6 +33,7 @@ pub(crate) mod clash_config;
 mod clash_streams;
 pub mod configuration_status;
 pub mod core_lifecycle;
+mod core_run_intent;
 pub mod effects;
 mod error;
 mod event_sink;
@@ -133,7 +134,12 @@ use std::{path::PathBuf, sync::Arc};
 use struct_patch::Patch as _;
 use strum::VariantArray as _;
 
-pub use error::{ClashReadError, ClientError, CoreLogReadError, ProfileSyncReadError, Result};
+#[cfg(test)]
+mod script_options_tests;
+
+pub use error::{
+    ClashReadError, ClientError, CoreLogReadError, ProfileSyncReadError, Result, ScriptOptionsError,
+};
 pub use event_sink::{StateChanged, UiEventSink};
 use nyanpasu_contracts::system_dns::{SystemDnsCache, SystemDnsError};
 pub use ports::SessionPortResolver;
@@ -165,7 +171,8 @@ pub struct ClientSetupArgs {
     pub direct_egress: Arc<dyn DirectEgressProbe>,
     pub node_entry_resolver: Arc<dyn nyanpasu_contracts::node_probe::NodeEntryResolver>,
     pub geo_index: Arc<dyn nyanpasu_observers::geo::CountryIndexSource>,
-    pub os_proxy: Arc<dyn nyanpasu_contracts::system_proxy::OsProxyPort>,
+    /// `None` on hosts without an OS desktop proxy (e.g. headless routers).
+    pub os_proxy: Option<Arc<dyn nyanpasu_contracts::system_proxy::OsProxyPort>>,
     pub binary_installer: Arc<dyn nyanpasu_contracts::core_install::BinaryInstaller>,
     pub core_versions: Arc<dyn nyanpasu_contracts::core_version::CoreVersionReader>,
     pub effects: Arc<dyn effects::ports::ApplicationEffectsPort>,
@@ -314,6 +321,20 @@ async fn new_typed_config_clients(
     Ok((application, session_state, clash_config))
 }
 
+/// Encodes a public DER X.509 certificate into standard 64-column PEM text.
+fn encode_certificate_pem(certificate_der: &[u8]) -> String {
+    use base64::Engine as _;
+
+    let encoded = base64::engine::general_purpose::STANDARD.encode(certificate_der);
+    let mut text = String::from("-----BEGIN CERTIFICATE-----\n");
+    for line in encoded.as_bytes().chunks(64) {
+        text.push_str(std::str::from_utf8(line).expect("base64 is ASCII"));
+        text.push('\n');
+    }
+    text.push_str("-----END CERTIFICATE-----\n");
+    text
+}
+
 /// Fallback name for an imported subscription with no caller-provided name:
 /// the url's last non-empty path segment (sans `.yaml`/`.yml`), else the host,
 /// else a constant. Kept separate so `import_profile` reads as orchestration.
@@ -352,6 +373,7 @@ struct NyanpasuClientInner {
     paths: PathResolver,
     storage: Arc<dyn StorageSnapshot>,
     script_storage: Option<Arc<crate::script_storage::ScriptStorage>>,
+    runtime_build: Arc<dyn reconciler::ports::RuntimeBuildPort>,
     reconciler: reconciler::RuntimeReconcilerClient,
     /// Candidates kept for inspection after a failed change.
     candidates: Arc<candidate_inspection::CandidateStore>,
@@ -370,12 +392,14 @@ struct NyanpasuClientInner {
     direct_egress: Arc<dyn DirectEgressProbe>,
     icons: crate::service::icon::IconService,
     network_diagnostics: Arc<dyn NetworkDiagnostics>,
+    outbound_policy: nyanpasu_contracts::net::OutboundPolicy,
+    allow_external_profiles: bool,
     local_networks: Arc<dyn nyanpasu_contracts::local_networks::LocalNetworkSource>,
     local_source: Arc<traffic::LocalSourceCache>,
     /// Held for its actor, which stops with the last handle; the traffic pump only holds the
     /// index it publishes.
     geo_index: nyanpasu_observers::geo::GeoIndexClient,
-    os_proxy: Arc<dyn nyanpasu_contracts::system_proxy::OsProxyPort>,
+    os_proxy: Option<Arc<dyn nyanpasu_contracts::system_proxy::OsProxyPort>>,
     effects: effects::actor::EffectsClient,
     /// `None` on a host that cannot observe its network.
     network_automation: Option<network_automation::NetworkAutomationClient>,
@@ -446,7 +470,7 @@ impl NyanpasuClient {
         let ports = Arc::new(SessionPortResolver::default());
         let file_ports = (host_adapters.profile_files)(ports.clone());
         let content_lock = crate::state::mutation::ProfileContentLock::default();
-        let profiles = profiles::ProfilesClient::new_with_jobs(
+        let profiles = profiles::ProfilesClient::new_with_jobs_and_policy(
             mutations.profiles.clone(),
             content_lock,
             paths.profiles_path(),
@@ -454,6 +478,7 @@ impl NyanpasuClient {
             file_ports.fs.clone(),
             file_ports.fetcher,
             file_ports.materialization,
+            host_adapters.allow_external_profiles,
             shutdown.child_token(),
             &tasks,
         )
@@ -530,7 +555,7 @@ impl NyanpasuClient {
         direct_egress: Arc<dyn DirectEgressProbe>,
         node_entry_resolver: Arc<dyn nyanpasu_contracts::node_probe::NodeEntryResolver>,
         geo_index: Arc<dyn nyanpasu_observers::geo::CountryIndexSource>,
-        os_proxy: Arc<dyn nyanpasu_contracts::system_proxy::OsProxyPort>,
+        os_proxy: Option<Arc<dyn nyanpasu_contracts::system_proxy::OsProxyPort>>,
         binary_installer: Arc<dyn nyanpasu_contracts::core_install::BinaryInstaller>,
         core_versions: Arc<dyn nyanpasu_contracts::core_version::CoreVersionReader>,
         effects: Arc<dyn effects::ports::ApplicationEffectsPort>,
@@ -551,21 +576,24 @@ impl NyanpasuClient {
             Some(factory) => Some(factory().await.context(StartLocalSocketSnafu)?),
             None => None,
         };
+        let config_policy = remote_auth.policy.config_policy;
+        let remote_auth =
+            RemoteAccessAuthClient::spawn(remote_auth, shutdown.child_token(), &tasks)
+                .await
+                .context(StartRemoteAuthSnafu)?;
         let remote_access = RemoteAccessClient::spawn(
             RemoteAccessArgs {
                 application: application.clone(),
                 http: http_server,
                 local_socket,
+                remote_auth: Some(remote_auth.clone()),
+                config_policy,
                 shutdown: shutdown.child_token(),
             },
             &tasks,
         )
         .await
         .context(StartRemoteAccessSnafu)?;
-        let remote_auth =
-            RemoteAccessAuthClient::spawn(remote_auth, shutdown.child_token(), &tasks)
-                .await
-                .context(StartRemoteAuthSnafu)?;
         let core_logs = CoreLogsClient::spawn(
             logging.core,
             application.snapshot().state.core_logs,
@@ -640,6 +668,9 @@ impl NyanpasuClient {
                 revisions: revisions.clone(),
                 notifications: notifications.clone(),
                 application: application.snapshot_handle(),
+                intent_store: Arc::new(core_run_intent::ApplicationCoreRunIntentStore::new(
+                    application.clone(),
+                )),
                 clash: clash_config.snapshot_handle(),
                 profile_content: profiles.content_reader(),
                 script_storage_revision: script_storage_revision.clone(),
@@ -665,7 +696,7 @@ impl NyanpasuClient {
                     clash: clash_config.snapshot_handle(),
                     profile_content: profiles.content_reader(),
                     script_storage_revision,
-                    builder,
+                    builder: builder.clone(),
                     ports: ports.clone(),
                     revisions,
                     validator,
@@ -872,6 +903,7 @@ impl NyanpasuClient {
                 paths,
                 storage,
                 script_storage,
+                runtime_build: builder,
                 reconciler,
                 candidates,
                 refused_changes,
@@ -888,6 +920,8 @@ impl NyanpasuClient {
                 direct_egress,
                 icons,
                 network_diagnostics: host_adapters.network_diagnostics,
+                outbound_policy: host_adapters.outbound_policy,
+                allow_external_profiles: host_adapters.allow_external_profiles,
                 local_networks: host_adapters.local_networks,
                 local_source,
                 geo_index,
@@ -981,6 +1015,44 @@ impl NyanpasuClient {
             return Ok(None);
         };
         Ok(Some(self.launch_url_for(&origin).await?))
+    }
+
+    /// Mints a single-use HTTP launch code bound to `grant` and the current listener generation,
+    /// or returns `None` while the HTTP server is off.
+    ///
+    /// Rejects non-delegable grants (`owner`, `anonymous`, `meta`, `remote`) before checking
+    /// listener state.
+    pub async fn issue_http_launch_code(
+        &self,
+        grant: nyanpasu_contracts::auth::Grant,
+    ) -> std::result::Result<Option<nyanpasu_contracts::auth::IssuedLaunchCode>, LaunchUrlError>
+    {
+        grant.validate().map_err(|error| {
+            LaunchUrlError::from(RemoteAuthError::InvalidInput {
+                reason: match error {
+                    nyanpasu_contracts::auth::GrantError::UnassignableRole { .. } => {
+                        "a launch code can only hold the viewer, operator or admin role"
+                    }
+                    nyanpasu_contracts::auth::GrantError::UngrantableResource { .. } => {
+                        "a launch code cannot hold meta or remote permissions"
+                    }
+                },
+            })
+        })?;
+        self.inner
+            .remote_auth
+            .grant_policy()
+            .validate_grant(&grant)
+            .map_err(|reason| LaunchUrlError::from(RemoteAuthError::InvalidInput { reason }))?;
+        if !self.http_server_status().await?.enabled {
+            return Ok(None);
+        }
+        Ok(Some(
+            self.inner
+                .remote_auth
+                .issue_launch_code_with_grant(grant)
+                .await?,
+        ))
     }
 
     /// A launch URL for the server listening at `origin`, for hosts that bind it themselves.
@@ -1172,6 +1244,18 @@ impl NyanpasuClient {
         &self,
     ) -> std::result::Result<Option<Vec<u8>>, RemoteAuthError> {
         Ok(self.inner.remote_auth.tls_certificates().await?.authority)
+    }
+
+    /// The public root CA certificate in PEM form (never any private key), or `None` before HTTPS
+    /// was first turned on.
+    pub async fn remote_access_authority_pem(
+        &self,
+    ) -> std::result::Result<Option<String>, RemoteAuthError> {
+        Ok(self
+            .remote_access_authority_der()
+            .await?
+            .as_deref()
+            .map(encode_certificate_pem))
     }
 
     /// Replaces the root, then makes the listener present a certificate it issued.
@@ -1380,9 +1464,7 @@ impl NyanpasuClient {
         self.inner.reconciler.reconcile().await
     }
 
-    // No UI entry issues an explicit stop yet; this is the facade entry to the
-    // explicit stop intent the workflow honours (TCC V11, T10 S18 / §1.4).
-    #[allow(dead_code)]
+    /// Explicitly stops the proxy core and persists the stopped intent in `application.yaml`.
     pub async fn stop_core(&self) -> std::result::Result<StopReport, RuntimeError> {
         self.inner.reconciler.stop_core().await
     }
@@ -1470,7 +1552,9 @@ impl NyanpasuClient {
         nyanpasu_contracts::system_proxy::OsProxyConfig,
         nyanpasu_contracts::system_proxy::OsProxyError,
     > {
-        let os_proxy = self.inner.os_proxy.clone();
+        let Some(os_proxy) = self.inner.os_proxy.clone() else {
+            return Err(nyanpasu_contracts::system_proxy::OsProxyError::Unsupported);
+        };
         nyanpasu_owner_support::blocking::join(
             tokio::task::spawn_blocking(move || os_proxy.get()).await,
         )
@@ -2282,6 +2366,178 @@ impl NyanpasuClient {
         Ok(usage)
     }
 
+    fn read_script_transform_entry(
+        &self,
+        transform_id: &ProfileId,
+    ) -> Result<(
+        nyanpasu_config::profile::ScriptRuntime,
+        std::collections::BTreeMap<String, serde_json::Value>,
+        String,
+    )> {
+        use nyanpasu_config::profile::TransformDefinition;
+
+        let snapshot = self.inner.profiles.snapshot();
+        let Some(item) = snapshot.items.get(transform_id) else {
+            return Err(ProfileNotFoundSnafu {
+                uid: transform_id.clone(),
+            }
+            .build()
+            .into());
+        };
+        let ProfileDefinition::Transform {
+            transform: TransformDefinition::Script(script),
+        } = &item.definition
+        else {
+            return Err(ScriptOptionsError::NotScriptTransform {
+                profile_id: transform_id.0.clone(),
+            }
+            .into());
+        };
+        let source_code = snafu::ResultExt::context(
+            self.inner.fs.read(&script.source.materialized().file),
+            ReadProfileFileSnafu {
+                uid: transform_id.clone(),
+            },
+        )?;
+        Ok((script.runtime, script.options.clone(), source_code))
+    }
+
+    pub async fn get_script_transform_options(
+        &self,
+        transform_id: &ProfileId,
+    ) -> Result<nyanpasu_config::script_transform::ScriptTransformOptionsSnapshot> {
+        use nyanpasu_config::script_transform::{
+            ScriptTransformOptionsSnapshot, resolve_script_options,
+        };
+
+        let (runtime, saved_values, source_code) =
+            self.read_script_transform_entry(transform_id)?;
+        match self
+            .inner
+            .runtime_build
+            .extract_script_manifest(runtime, source_code)
+            .await
+        {
+            Ok(Some(manifest)) => {
+                let effective_values = resolve_script_options(&manifest, &saved_values);
+                Ok(ScriptTransformOptionsSnapshot {
+                    manifest: Some(manifest),
+                    saved_values,
+                    effective_values,
+                    schema_error: None,
+                })
+            }
+            Ok(None) => Ok(ScriptTransformOptionsSnapshot {
+                manifest: None,
+                saved_values,
+                effective_values: Default::default(),
+                schema_error: None,
+            }),
+            Err(error) => {
+                tracing::debug!(
+                    transform_id = %transform_id,
+                    %error,
+                    "declarative script manifest extraction failed"
+                );
+                Ok(ScriptTransformOptionsSnapshot {
+                    manifest: None,
+                    saved_values,
+                    effective_values: Default::default(),
+                    schema_error: Some(error),
+                })
+            }
+        }
+    }
+
+    pub async fn set_script_transform_options(
+        &self,
+        transform_id: &ProfileId,
+        options: std::collections::BTreeMap<String, serde_json::Value>,
+    ) -> Result<nyanpasu_config::script_transform::ScriptTransformOptionsSnapshot> {
+        use nyanpasu_config::script_transform::{
+            ScriptTransformOptionsSnapshot, redact_secret_options, resolve_script_options,
+            validate_script_options,
+        };
+
+        let (runtime, _saved, source_code) = self.read_script_transform_entry(transform_id)?;
+        let manifest = match self
+            .inner
+            .runtime_build
+            .extract_script_manifest(runtime, source_code)
+            .await
+        {
+            Ok(Some(manifest)) => manifest,
+            Ok(None) => {
+                return Err(ScriptOptionsError::NoDeclarativeManifest {
+                    profile_id: transform_id.0.clone(),
+                }
+                .into());
+            }
+            Err(reason) => {
+                return Err(ScriptOptionsError::ManifestInvalid {
+                    profile_id: transform_id.0.clone(),
+                    reason,
+                }
+                .into());
+            }
+        };
+
+        validate_script_options(&manifest, &options).map_err(ScriptOptionsError::from)?;
+
+        let Some(report) = self
+            .inner
+            .profiles
+            .set_script_options(transform_id.clone(), options.clone())
+            .await?
+        else {
+            return Err(ScriptOptionsError::NotScriptTransform {
+                profile_id: transform_id.0.clone(),
+            }
+            .into());
+        };
+
+        let redacted = redact_secret_options(&manifest, &options);
+        tracing::debug!(
+            transform_id = %transform_id,
+            options = ?redacted,
+            "persisted declarative script transform options"
+        );
+
+        let _ = self.after_commit(&report).await;
+        let effective_values = resolve_script_options(&manifest, &options);
+        Ok(ScriptTransformOptionsSnapshot {
+            manifest: Some(manifest),
+            saved_values: options,
+            effective_values,
+            schema_error: None,
+        })
+    }
+
+    pub async fn reset_script_transform_options(
+        &self,
+        transform_id: &ProfileId,
+    ) -> Result<nyanpasu_config::script_transform::ScriptTransformOptionsSnapshot> {
+        let Some(report) = self
+            .inner
+            .profiles
+            .set_script_options(transform_id.clone(), Default::default())
+            .await?
+        else {
+            return Err(ScriptOptionsError::NotScriptTransform {
+                profile_id: transform_id.0.clone(),
+            }
+            .into());
+        };
+
+        tracing::debug!(
+            transform_id = %transform_id,
+            "reset declarative script transform options to defaults"
+        );
+
+        let _ = self.after_commit(&report).await;
+        self.get_script_transform_options(transform_id).await
+    }
+
     pub async fn reorder_profile(
         &self,
         active: ProfileId,
@@ -2452,6 +2708,16 @@ impl NyanpasuClient {
             .items
             .get(&uid)
             .ok_or_else(|| ProfileNotFoundSnafu { uid: uid.clone() }.build())?;
+        if !self.inner.allow_external_profiles && Profiles::is_external_item(item) {
+            return Err(ProfilesError::ValidationFailed {
+                errors: vec![
+                    nyanpasu_config::profile::ProfileValidationError::ExternalProfileDisabled {
+                        profile: uid,
+                    },
+                ],
+            }
+            .into());
+        }
         let source = item
             .definition
             .source()
@@ -2848,6 +3114,85 @@ pub(crate) mod tests {
 
         let error = client.get_os_proxy().await.unwrap_err();
         assert!(matches!(error, OsProxyError::ReadOsProxy { .. }));
+    }
+
+    #[tokio::test]
+    async fn get_os_proxy_returns_unsupported_when_port_is_absent() {
+        let dir = tempdir().expect("tempdir should be created");
+        let mut args = test_client_args_with_endpoint(
+            &dir,
+            TestControlEndpoint::succeeding(),
+            crate::client::test_support::profile_test_adapters(&dir),
+        )
+        .await;
+        args.os_proxy = None;
+        let client = NyanpasuClient::try_new(args)
+            .await
+            .expect("client should start without an os_proxy port");
+
+        let error = client.get_os_proxy().await.unwrap_err();
+        assert!(matches!(error, OsProxyError::Unsupported));
+    }
+
+    #[tokio::test]
+    async fn disabled_external_profiles_rejects_creation_activation_and_read() {
+        use nyanpasu_config::profile::{
+            ConfigDefinition, ExternalMode, ExternalProfilePath, FileConfig, LocalBinding,
+            ManagedProfilePath, MaterializedFile, ProfileSource, ProfileValidationError,
+        };
+
+        let dir = tempdir().expect("tempdir should be created");
+        let ext_file = dir.path().join("external.yaml");
+        std::fs::write(&ext_file, "proxies: []\n").expect("write external file");
+
+        let mut adapters = crate::client::test_support::profile_test_adapters(&dir);
+        adapters.allow_external_profiles = false;
+        let args =
+            test_client_args_with_endpoint(&dir, TestControlEndpoint::succeeding(), adapters).await;
+        let client = NyanpasuClient::try_new(args)
+            .await
+            .expect("client starts with external profiles disabled");
+
+        let external_request = NewProfileRequest {
+            metadata: ProfileMetadata {
+                name: "ext".into(),
+                desc: None,
+                custom_name: true,
+            },
+            definition: ProfileDefinition::Config {
+                config: ConfigDefinition::File(FileConfig {
+                    source: ProfileSource::Local {
+                        binding: LocalBinding::External {
+                            target: ExternalProfilePath::new(
+                                ext_file.to_string_lossy().into_owned(),
+                            )
+                            .unwrap(),
+                            mode: ExternalMode::Mirror,
+                            materialized: MaterializedFile {
+                                file: ManagedProfilePath::new("ext.yaml").unwrap(),
+                                updated_at: None,
+                            },
+                        },
+                    },
+                    transforms: vec![],
+                }),
+            },
+            folder: None,
+        };
+        let err = client
+            .create_profile(external_request, None)
+            .await
+            .unwrap_err();
+        assert!(
+            matches!(
+                err,
+                ClientError::Profiles(ProfilesError::ValidationFailed { ref errors })
+                    if errors
+                        .iter()
+                        .any(|e| matches!(e, ProfileValidationError::ExternalProfileDisabled { .. }))
+            ),
+            "expected ExternalProfileDisabled, got: {err:?}"
+        );
     }
 
     #[tokio::test]
@@ -3538,7 +3883,7 @@ pub(crate) mod tests {
                 nyanpasu_contracts::node_probe::MockNodeEntryResolver::new(),
             ),
             geo_index: Arc::new(nyanpasu_observers::geo::NoopCountryIndexSource),
-            os_proxy: Arc::new(MockOsProxyPort::new()),
+            os_proxy: Some(Arc::new(MockOsProxyPort::new())),
             binary_installer: Arc::new(Installer::succeeding()),
             core_versions: Arc::new(nyanpasu_contracts::core_version::MockCoreVersionReader::new()),
             effects: Arc::new(effects::ports::NoopApplicationEffects),
@@ -4765,6 +5110,173 @@ mod setup_error_tests {
         shutdown.cancel();
         tasks.close();
         tasks.wait().await;
+    }
+
+    #[test]
+    fn certificate_pem_wraps_base64_in_64_column_lines() {
+        let text = encode_certificate_pem(&[0u8; 100]);
+        let lines: Vec<&str> = text.lines().collect();
+        assert_eq!(lines.first(), Some(&"-----BEGIN CERTIFICATE-----"));
+        assert_eq!(lines.last(), Some(&"-----END CERTIFICATE-----"));
+        assert!(!text.contains("PRIVATE KEY"));
+        assert_eq!(lines[1].len(), 64);
+        assert!(lines[2].len() <= 64);
+        assert!(text.ends_with('\n'));
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn stop_core_intent_persists_across_restarts_and_resumes_only_on_explicit_start() {
+        use crate::client::test_support::{TestControlEndpoint, test_client_args_with_endpoint};
+        use nyanpasu_config::application::CoreRunIntent;
+
+        let dir = tempfile::tempdir().unwrap();
+
+        // Boot 1: default intent is Running -> startup starts the core, then explicit stop_core
+        // stops it and persists `core_run_intent: stopped` to application.yaml.
+        let endpoint1 = TestControlEndpoint::succeeding();
+        endpoint1.set_status(
+            Some(nyanpasu_ipc::api::status::CoreStateDetail::Stopped { reason: None }),
+            None,
+        );
+        let client1 = NyanpasuClient::try_new(
+            test_client_args_with_endpoint(
+                &dir,
+                endpoint1.clone(),
+                crate::client::test_support::profile_test_adapters(&dir),
+            )
+            .await,
+        )
+        .await
+        .unwrap();
+        let report1 = client1.startup_reconcile().await;
+        assert_eq!(report1.outcome, reconciler::startup::StartupOutcome::Ready);
+        assert_eq!(endpoint1.reconciled_bytes().len(), 1);
+        assert_eq!(
+            client1.app_config_snapshot().core_run_intent,
+            CoreRunIntent::Running
+        );
+
+        client1.stop_core().await.unwrap();
+        assert_eq!(
+            client1.app_config_snapshot().core_run_intent,
+            CoreRunIntent::Stopped
+        );
+        client1.request_shutdown();
+        client1.wait_shutdown().await;
+        drop(client1);
+
+        // Boot 2: fresh NyanpasuClient against the same application.yaml stays stopped on startup
+        // and does not auto-start on core switch; explicit reconcile_core restarts and persists
+        // Running.
+        let endpoint2 = TestControlEndpoint::succeeding();
+        endpoint2.set_status(
+            Some(nyanpasu_ipc::api::status::CoreStateDetail::Stopped { reason: None }),
+            None,
+        );
+        let client2 = NyanpasuClient::try_new(
+            test_client_args_with_endpoint(
+                &dir,
+                endpoint2.clone(),
+                crate::client::test_support::profile_test_adapters(&dir),
+            )
+            .await,
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            client2.app_config_snapshot().core_run_intent,
+            CoreRunIntent::Stopped
+        );
+        let report2 = client2.startup_reconcile().await;
+        assert_eq!(report2.outcome, reconciler::startup::StartupOutcome::Ready);
+        assert_eq!(
+            endpoint2.reconciled_bytes().len(),
+            0,
+            "startup must keep the core stopped when durable intent is Stopped"
+        );
+
+        // Switching core while stopped commits the setting without starting the core.
+        client2
+            .update_core(nyanpasu_config::application::ClashCore::ClashRs)
+            .await
+            .unwrap();
+        assert_eq!(
+            endpoint2.reconciled_bytes().len(),
+            0,
+            "switching core while stopped must not auto-start the core"
+        );
+
+        // Explicit start/reconcile restores Running intent on disk.
+        client2.reconcile_core().await.unwrap();
+        assert_eq!(endpoint2.reconciled_bytes().len(), 1);
+        assert_eq!(
+            client2.app_config_snapshot().core_run_intent,
+            CoreRunIntent::Running
+        );
+        client2.request_shutdown();
+        client2.wait_shutdown().await;
+        drop(client2);
+
+        // Boot 3: fresh client now auto-starts on startup again.
+        let endpoint3 = TestControlEndpoint::succeeding();
+        endpoint3.set_status(
+            Some(nyanpasu_ipc::api::status::CoreStateDetail::Stopped { reason: None }),
+            None,
+        );
+        let client3 = NyanpasuClient::try_new(
+            test_client_args_with_endpoint(
+                &dir,
+                endpoint3.clone(),
+                crate::client::test_support::profile_test_adapters(&dir),
+            )
+            .await,
+        )
+        .await
+        .unwrap();
+        let report3 = client3.startup_reconcile().await;
+        assert_eq!(report3.outcome, reconciler::startup::StartupOutcome::Ready);
+        assert_eq!(
+            endpoint3.reconciled_bytes().len(),
+            1,
+            "startup must auto-start once durable intent returned to Running"
+        );
+        client3.request_shutdown();
+        client3.wait_shutdown().await;
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn remote_access_authority_pem_exposes_only_public_certificate() {
+        use crate::client::test_support::{TestControlEndpoint, test_client_args_with_endpoint};
+
+        let dir = tempfile::tempdir().unwrap();
+        let client = NyanpasuClient::try_new(
+            test_client_args_with_endpoint(
+                &dir,
+                TestControlEndpoint::succeeding(),
+                crate::client::test_support::profile_test_adapters(&dir),
+            )
+            .await,
+        )
+        .await
+        .unwrap();
+        assert_eq!(client.remote_access_authority_pem().await.unwrap(), None);
+
+        // Mint TLS materials via remote_auth and confirm only public certificate PEM is returned.
+        let _ = client.inner.remote_auth.tls_identity().await.unwrap();
+        let pem = client
+            .remote_access_authority_pem()
+            .await
+            .unwrap()
+            .expect("CA PEM should exist after TLS identity creation");
+        assert!(pem.starts_with("-----BEGIN CERTIFICATE-----\n"));
+        assert!(pem.ends_with("-----END CERTIFICATE-----\n"));
+        assert!(
+            !pem.contains("PRIVATE KEY"),
+            "authority PEM must never include any private key material"
+        );
+
+        client.request_shutdown();
+        client.wait_shutdown().await;
     }
 }
 

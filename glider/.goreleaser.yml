@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
 version: 2
 
 before:
@@ -36,15 +37,15 @@ builds:
 archives:
   - ids: [default]
     wrap_in_directory: true
-    formats: tar.gz
+    formats: [tar.gz]
     format_overrides:
       - goos: windows
-        formats: zip
+        formats: [zip]
     files:
       - LICENSE
       - README.md
       - config/**/*
-      - systemd/*
+      - deploy/**/*
 
 snapshot:
   version_template: '{{ incpatch .Version }}-dev-{{.ShortCommit}}'
@@ -75,18 +76,21 @@ nfpms:
     epoch: 1
     version_metadata: git
     section: default
-    priority: extra
+    priority: optional
     contents:
-      - src: systemd/glider@.service
+      - src: deploy/systemd/glider@.service
         dst: /etc/systemd/system/glider@.service
 
       - src: config/glider.conf.example
         dst: /etc/glider/glider.conf.example
 
+      - src: config/glider.nft.example
+        dst: /etc/glider/glider.nft.example
+
     scripts:
-      postinstall: "systemd/postinstall.sh"
-      preremove: "systemd/preremove.sh"
-      postremove: "systemd/postremove.sh"
+      postinstall: "deploy/systemd/postinstall.sh"
+      preremove: "deploy/systemd/preremove.sh"
+      postremove: "deploy/systemd/postremove.sh"
 
     deb:
       triggers:

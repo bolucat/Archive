@@ -75,6 +75,17 @@ Bản chính thức cho macOS và Windows cập nhật qua Sparkle và WinSparkl
   </tr>
 </table>
 
+### Các dự án khác của tác giả YesPlayMusic
+
+<p>
+  <a href="https://apps.apple.com/app/id6826772133">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="../images/profile-rewind-dark.png">
+      <img src="../images/profile-rewind-light.png" width="100%" alt="Rewind — Sưu tầm, tùy chỉnh và phát nhạc bạn yêu thích trên iPhone và iPad">
+    </picture>
+  </a>
+</p>
+
 ## Cài đặt plugin
 
 **Plugin chính thức**

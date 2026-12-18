@@ -98,13 +98,19 @@ function SettingsNavigationItem({
 }
 
 export default function SettingsNavigate() {
-  const { hasPermission } = useCapabilities()
+  const { canCall } = useCapabilities()
   const { visible: isDebugVisible } = useDebugPageVisibility()
-  // These pages edit the core's control plane, the service and the runtime
-  // from full documents, so each is listed only for a caller that reads them.
-  const canReadSystem = hasPermission('system:read')
-  const canReadSettings = hasPermission('settings:read')
-  const canReadRuntime = canReadSettings && hasPermission('profile:read')
+
+  // Check concrete command reachability via `canCall` (not just broad
+  // resource permissions) so hosts that deny sensitive/system commands over
+  // HTTP (e.g. OpenWrt) hide dead entries instead of triggering 403/501s.
+  const canOpenService = canCall('status_service')
+  // Switching cores needs no remote version list, which a LuCI dialog lacks.
+  const canOpenCoreManager =
+    canCall('change_clash_core') || canCall('fetch_latest_core_versions')
+  const canReadClashConfig = canCall('get_clash_config')
+  const canReadControl = canReadClashConfig || canCall('get_clash_info')
+  const canReadRuntime = canReadClashConfig && canCall('get_profiles')
 
   return (
     <NavigationList aria-label={m.settings_navigation()}>
@@ -117,7 +123,7 @@ export default function SettingsNavigate() {
           description={m.settings_label_proxy_description()}
         />
 
-        {canReadSystem && (
+        {canOpenService && (
           <SettingsNavigationItem
             to="/main/settings/system/service"
             color="green"
@@ -129,7 +135,7 @@ export default function SettingsNavigate() {
       </NavigationListGroup>
 
       <NavigationListGroup label={m.settings_group_clash()}>
-        {canReadSystem && (
+        {canOpenCoreManager && (
           <SettingsNavigationItem
             to="/main/settings/clash/core-manager"
             color="purple"
@@ -147,7 +153,7 @@ export default function SettingsNavigate() {
           description={m.settings_label_core_settings_description()}
         />
 
-        {canReadSettings && (
+        {canReadClashConfig && (
           <SettingsNavigationItem
             to="/main/settings/clash/network"
             color="cyan"
@@ -157,7 +163,7 @@ export default function SettingsNavigate() {
           />
         )}
 
-        {canReadSettings && (
+        {canReadClashConfig && (
           <SettingsNavigationItem
             to="/main/settings/clash/dns"
             color="green"
@@ -167,7 +173,7 @@ export default function SettingsNavigate() {
           />
         )}
 
-        {canReadSettings && (
+        {canReadControl && (
           <SettingsNavigationItem
             to="/main/settings/clash/control"
             color="blue"

@@ -50,8 +50,8 @@ pub use runtime_store::{
     StagedRuntimeConfig,
 };
 pub use spec::{
-    ApiConnection, CoreSpec, InstanceOptions, InstanceSpec, LocalIpcPolicy, LocalIpcSettings,
-    ManagerOptions, ResolvedController,
+    ApiConnection, CoreLifetime, CoreSpec, InstanceOptions, InstanceSpec, LocalIpcPolicy,
+    LocalIpcSettings, ManagerOptions, ResolvedController,
 };
 pub use state::{
     ConfigRevision, CoreState, CoreStatus, HealthState, HealthStatus, InstanceState,

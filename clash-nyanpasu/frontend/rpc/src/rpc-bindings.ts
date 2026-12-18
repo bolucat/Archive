@@ -50,19 +50,29 @@ export function createRpcClient(
         options,
       ),
     /**
-     *  The host's IPv4 networks the LAN listen scope may allow, for the settings page. Only the
-     *  desktop offers it: the local socket allowlist is reviewed separately.
+     *  The host's local networks the LAN listen scope may allow, for the settings page and local
+     *  administration tools. Never exposed over HTTP.
      */
     listLocalNetworks: (options?: InvokeOptions) =>
       __RPC_INVOKE<LocalNetwork[]>('list_local_networks', undefined, options),
     /**
      *  The fields of the local root clients trust and of the certificate it issued to the listener,
      *  or `None` before HTTPS was first turned on. They are read without making either, so the
-     *  settings page shows them while nothing listens. Only the desktop settings page asks for them.
+     *  settings page and local administration tools show them while nothing listens.
      */
     getRemoteAccessCertificate: (options?: InvokeOptions) =>
       __RPC_INVOKE<RemoteAccessCertificates_Serialize | null>(
         'get_remote_access_certificate',
+        undefined,
+        options,
+      ),
+    /**
+     *  The public root CA certificate in PEM format (never any private key), or `None` before HTTPS
+     *  was first turned on. Exposed on the desktop and local socket only for client trust import.
+     */
+    getRemoteAccessAuthorityPem: (options?: InvokeOptions) =>
+      __RPC_INVOKE<string | null>(
+        'get_remote_access_authority_pem',
         undefined,
         options,
       ),
@@ -483,6 +493,15 @@ export function createRpcClient(
       ),
     readProfileFile: (uid: ProfileId, options?: InvokeOptions) =>
       __RPC_INVOKE<string>('read_profile_file', { uid }, options),
+    getScriptTransformOptions: (
+      transformId: ProfileId,
+      options?: InvokeOptions,
+    ) =>
+      __RPC_INVOKE<ScriptTransformOptionsSnapshot_Serialize>(
+        'get_script_transform_options',
+        { transformId },
+        options,
+      ),
     listScriptStorageItems: (
       transformId: ProfileId,
       scope: ScriptStorageScope | null,
@@ -741,6 +760,10 @@ export function createRpcClient(
         undefined,
         options,
       ),
+    /**
+     *  Full transparent proxy capture status including raw host diagnostics.
+     *  Exposed on the desktop and local socket only.
+     */
     getTransparentProxyStatus: (options?: InvokeOptions) =>
       __RPC_INVOKE<NetworkTransparentProxyStatus_Serialize>(
         'get_transparent_proxy_status',
@@ -758,8 +781,8 @@ export function createRpcClient(
         options,
       ),
     /**
-     *  Read-only Linux transparent proxy diagnostics. The value contains observed
-     *  host kernel objects, so it stays on the desktop and is marked sensitive.
+     *  Read-only Linux transparent proxy diagnostics. Contains observed host kernel objects, so it
+     *  stays off HTTP and is marked sensitive.
      */
     getTransparentProxyDiagnostics: (options?: InvokeOptions) =>
       __RPC_INVOKE<TransparentProxyDiagnostics_Serialize>(
@@ -1052,6 +1075,12 @@ export function createRpcClient(
     /**  restart the sidecar */
     restartSidecar: (options?: InvokeOptions) =>
       __RPC_INVOKE<null>('restart_sidecar', undefined, options),
+    /**
+     *  Explicitly stops the proxy core and persists the stopped intent across restarts.
+     *  Local administration only; never exposed over HTTP.
+     */
+    stopCore: (options?: InvokeOptions) =>
+      __RPC_INVOKE<null>('stop_core', undefined, options),
     /**  Patch the ordinary application preferences. */
     patchAppConfig: (
       patch: ApplicationPreferencesPatch_Deserialize,
@@ -1379,6 +1408,25 @@ export function createRpcClient(
         { uid, fileData },
         options,
       ),
+    setScriptTransformOptions: (
+      transformId: ProfileId,
+      options: { [key in string]: Value },
+      _options?: InvokeOptions,
+    ) =>
+      __RPC_INVOKE<ScriptTransformOptionsSnapshot_Serialize>(
+        'set_script_transform_options',
+        { transformId, options },
+        _options,
+      ),
+    resetScriptTransformOptions: (
+      transformId: ProfileId,
+      options?: InvokeOptions,
+    ) =>
+      __RPC_INVOKE<ScriptTransformOptionsSnapshot_Serialize>(
+        'reset_script_transform_options',
+        { transformId },
+        options,
+      ),
     setScriptStorageItem: (
       transformId: ProfileId,
       key: string,
@@ -1462,6 +1510,18 @@ export function createRpcClient(
      */
     createHttpLaunchUrl: (options?: InvokeOptions) =>
       __RPC_INVOKE<string | null>('create_http_launch_url', undefined, options),
+    /**
+     *  Mint a single-use launch code bound to `grant` and the current HTTP listener generation.
+     *
+     *  Exposed on the desktop and local socket only; never over HTTP. Rejects `owner`, `anonymous`,
+     *  `meta`, and `remote` grants. Returns `None` while the HTTP server is off.
+     */
+    issueHttpLaunchCode: (grant: Grant, options?: InvokeOptions) =>
+      __RPC_INVOKE<IssuedHttpLaunchCode | null>(
+        'issue_http_launch_code',
+        { grant },
+        options,
+      ),
     createRemoteAccessToken: (
       request: CreateRemoteAccessTokenRequest_Deserialize,
       options?: InvokeOptions,
@@ -1943,6 +2003,27 @@ export const HTTP_COMMANDS = [
     permission: { resource: 'profile', access: 'read' },
     effect: 'query',
     sensitive: true,
+  },
+  {
+    name: 'get_script_transform_options',
+    namespace: 'profile.script_options',
+    permission: { resource: 'profile', access: 'read' },
+    effect: 'query',
+    sensitive: true,
+  },
+  {
+    name: 'set_script_transform_options',
+    namespace: 'profile.script_options',
+    permission: { resource: 'profile', access: 'write' },
+    effect: 'mutation',
+    sensitive: false,
+  },
+  {
+    name: 'reset_script_transform_options',
+    namespace: 'profile.script_options',
+    permission: { resource: 'profile', access: 'write' },
+    effect: 'mutation',
+    sensitive: false,
   },
   {
     name: 'list_script_storage_items',
@@ -2554,6 +2635,13 @@ export const HTTP_COMMANDS = [
     sensitive: false,
   },
   {
+    name: 'get_transparent_proxy_status_summary',
+    namespace: 'system.proxy',
+    permission: { resource: 'system', access: 'read' },
+    effect: 'query',
+    sensitive: false,
+  },
+  {
     name: 'get_service_install_prompt',
     namespace: 'system.service',
     permission: { resource: 'system', access: 'read' },
@@ -3143,6 +3231,7 @@ export type ApplicationSettings_Deserialize = {
   theme_contrast_level: number | null
   theme_spec_version: ThemeSpecVersion
   core: ClashCore_Deserialize
+  core_run_intent: CoreRunIntent
   hotkeys: string[]
   /**
    *  Whether a default latency test URL is set. The URL itself is only in the full config; a
@@ -3211,6 +3300,7 @@ export type ApplicationSettings_Serialize = {
   theme_contrast_level: number | null
   theme_spec_version: ThemeSpecVersion
   core: ClashCore_Serialize
+  core_run_intent: CoreRunIntent
   hotkeys: string[]
   /**
    *  Whether a default latency test URL is set. The URL itself is only in the full config; a
@@ -5395,6 +5485,8 @@ export type CoreLogsSummaryChanged_Serialize = {
   status: CoreLogStatusSummary_Serialize
 }
 
+export type CoreRunIntent = 'running' | 'stopped'
+
 /**  A failure of locating the binary a core is started from. */
 export type CoreSpecError = { kind: 'find_core_binary'; core: string }
 
@@ -6469,10 +6561,12 @@ export type EffectFailureCode =
   | 'effect_owner_silent'
   | 'proxy_guard_waiting_dependency'
   | 'auto_launch_failed'
+  | 'auto_launch_unsupported'
   | 'pac_disable_failed'
   | 'pac_apply_failed'
   | 'pac_unsupported'
   | 'system_proxy_apply_failed'
+  | 'system_proxy_unsupported'
   | 'system_proxy_port_unresolved'
   | 'system_proxy_restore_failed'
   | 'system_proxy_shut_down'
@@ -6706,6 +6800,14 @@ export type Filter_Serialize = {
   to_ms: number | null
   text: string | null
 }
+
+/**  One policy violation found in the final rendered runtime document. */
+export type FinalArtifactViolation =
+  | { kind: 'root_not_mapping' }
+  | { kind: 'forbidden_top_level_key'; key: string }
+  | { kind: 'forbidden_nested_field'; path: string; reason: string }
+  | { kind: 'non_loopback_bind'; path: string; value: string }
+  | { kind: 'invalid_provider'; section: string; name: string; reason: string }
 
 export type FirstRunCommandError = {
   kind: 'stale_revision'
@@ -7305,8 +7407,33 @@ export type IpcError_Serialize = {
   detail?: string
 }
 
+/**  Single-use HTTP launch code returned once when minted over desktop or local socket. */
+export type IssuedHttpLaunchCode = {
+  code: string
+  issued_at_ms: number
+  expires_at_ms: number
+}
+
 export type JournalDto =
   { kind: 'durable' } | { kind: 'degraded'; code: string }
+
+/**  One labeled constant entry inside a JSON Schema `oneOf` enum list. */
+export type JsonSchemaChoice =
+  JsonSchemaChoice_Serialize | JsonSchemaChoice_Deserialize
+
+/**  One labeled constant entry inside a JSON Schema `oneOf` enum list. */
+export type JsonSchemaChoice_Deserialize = {
+  const: string
+  title?: string | null
+  description?: string | null
+}
+
+/**  One labeled constant entry inside a JSON Schema `oneOf` enum list. */
+export type JsonSchemaChoice_Serialize = {
+  const: string
+  title?: string
+  description?: string
+}
 
 /**
  *  Type-only description of an arbitrary JSON value, used to give the `extra`
@@ -7347,13 +7474,13 @@ export type LocalBinding_Serialize =
       mode: ExternalMode
     }
 
-/**  An IPv4 network this computer is attached to, offered as a LAN network to allow. */
+/**  An IPv4 or IPv6 network this computer is attached to, offered as a LAN network to allow. */
 export type LocalNetwork = {
   /**  The interface's name as the OS shows it, such as `Ethernet` or `Tailscale`. */
   interface: string
   /**  This computer's address on the network. */
   address: string
-  /**  The network in CIDR notation, `192.168.1.0/24`. */
+  /**  The network in CIDR notation, e.g. `192.168.1.0/24` or `fd00::/64`. */
   network: string
 }
 
@@ -8683,6 +8810,12 @@ export type NyanpasuAppConfig_Deserialize = {
   /**  clash core path */
   core: ClashCore_Deserialize
   /**
+   *  Durable desired lifecycle state of the proxy core (`running` or `stopped`).
+   *  Written only by dedicated core lifecycle operations, never by preference or
+   *  system-settings patches.
+   */
+  core_run_intent?: CoreRunIntent
+  /**
    *  Global shortcut bindings, stored in the application domain.
    *  RPC writes use only `set_hotkeys`: these host-bound bindings must never be
    *  writable over HTTP. Core domain patches remain supported.
@@ -8837,6 +8970,12 @@ export type NyanpasuAppConfig_Serialize = {
   theme_spec_version: ThemeSpecVersion
   /**  clash core path */
   core: ClashCore_Serialize
+  /**
+   *  Durable desired lifecycle state of the proxy core (`running` or `stopped`).
+   *  Written only by dedicated core lifecycle operations, never by preference or
+   *  system-settings patches.
+   */
+  core_run_intent: CoreRunIntent
   /**
    *  Global shortcut bindings, stored in the application domain.
    *  RPC writes use only `set_hotkeys`: these host-bound bindings must never be
@@ -9118,6 +9257,7 @@ export type OperatorTag_Serialize =
 export type OsProxyError =
   | { kind: 'read_os_proxy' }
   | { kind: 'write_os_proxy'; enable: boolean; host: string; port: number }
+  | { kind: 'unsupported' }
 
 export type OutcomeDto =
   | { kind: 'succeeded' }
@@ -9798,6 +9938,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -9826,6 +9967,7 @@ export type ProfileValidationError =
       CurrentNotConfig?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -9855,6 +9997,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -9890,6 +10033,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -9924,6 +10068,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -9956,6 +10101,7 @@ export type ProfileValidationError =
       CurrentNotConfig?: never
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -9990,6 +10136,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -10025,6 +10172,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -10060,6 +10208,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -10094,6 +10243,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -10128,6 +10278,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -10162,6 +10313,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -10197,6 +10349,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -10231,6 +10384,41 @@ export type ProfileValidationError =
       CompositionSelfReference?: never
       CurrentNotConfig?: never
       CurrentNotFound?: never
+      EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
+      FolderDuplicateId?: never
+      FolderMemberDuplicate?: never
+      FolderMemberNotConfig?: never
+      FolderMemberNotFound?: never
+      FolderNameEmpty?: never
+      FolderNotFound?: never
+      ItemKeyMismatch?: never
+      LayoutMissingProfile?: never
+      LayoutUnknownProfile?: never
+      ProxyGroupDuplicate?: never
+      ProxyGroupFolderDuplicateId?: never
+      ProxyGroupFolderNameEmpty?: never
+      ProxyGroupLayoutProfileNotConfig?: never
+      ProxyGroupNameEmpty?: never
+      TransformTargetNotFound?: never
+      TransformTargetNotTransform?: never
+      UnsupportedRemoteUrlScheme?: never
+    })
+  | ({
+      ExternalProfileDisabled: {
+        profile: ProfileId
+      }
+    } & {
+      CompositionBaseAlsoContributor?: never
+      CompositionDuplicateContributor?: never
+      CompositionMemberNotDirectFileConfig?: never
+      CompositionMemberNotFound?: never
+      CompositionPrefixControlCharacter?: never
+      CompositionPrefixTooLong?: never
+      CompositionSelfReference?: never
+      CurrentNotConfig?: never
+      CurrentNotFound?: never
+      DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
@@ -10267,6 +10455,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -10300,6 +10489,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
       FolderMemberNotFound?: never
@@ -10333,6 +10523,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -10367,6 +10558,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -10401,6 +10593,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotFound?: never
@@ -10434,6 +10627,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberNotConfig?: never
       FolderMemberNotFound?: never
@@ -10467,6 +10661,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -10500,6 +10695,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -10533,6 +10729,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -10566,6 +10763,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -10600,6 +10798,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -10634,6 +10833,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -10667,6 +10867,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -10701,6 +10902,7 @@ export type ProfileValidationError =
       CurrentNotFound?: never
       DuplicateMaterializedFile?: never
       EmptyCompositionConfig?: never
+      ExternalProfileDisabled?: never
       FolderDuplicateId?: never
       FolderMemberDuplicate?: never
       FolderMemberNotConfig?: never
@@ -11723,6 +11925,7 @@ export type PublicMutationOutcome_Serialize<T> =
 export type PublicOsProxyError =
   | { kind: 'read_os_proxy' }
   | { kind: 'write_os_proxy'; enable: boolean; port: number }
+  | { kind: 'unsupported' }
 
 /**  Safe public port resolution discriminant. */
 export type PublicPortResolveKind =
@@ -11830,6 +12033,7 @@ export type PublicRuntimeBuildKind =
   | { kind: 'serialize_final_config' }
   | { kind: 'config_not_mapping' }
   | { kind: 'unsupported_config_values' }
+  | { kind: 'policy_violation' }
 
 /**  Safe public runtime check unavailability discriminant without raw messages. */
 export type PublicRuntimeCheckUnavailableKind =
@@ -12902,6 +13106,8 @@ export type RuntimeBuildError_Deserialize =
   | { kind: 'config_not_mapping' }
   /**  The profiles or transforms wrote values the selected core rejects. */
   | { kind: 'unsupported_config_values'; values: UnsupportedConfigValue[] }
+  /**  The final rendered config violated host security or storage policy. */
+  | { kind: 'policy_violation'; violations: FinalArtifactViolation[] }
 
 /**  A failure of building a runtime candidate from source config. */
 export type RuntimeBuildError_Serialize =
@@ -12922,6 +13128,8 @@ export type RuntimeBuildError_Serialize =
   | { kind: 'config_not_mapping' }
   /**  The profiles or transforms wrote values the selected core rejects. */
   | { kind: 'unsupported_config_values'; values: UnsupportedConfigValue[] }
+  /**  The final rendered config violated host security or storage policy. */
+  | { kind: 'policy_violation'; violations: FinalArtifactViolation[] }
 
 export type RuntimeBuildLog =
   RuntimeBuildLog_Serialize | RuntimeBuildLog_Deserialize
@@ -13356,6 +13564,30 @@ export type RuntimePipelineError =
  */
 export type SchemeRequestReceivedEvent = null
 
+/**  Element schema for `type: "array"` script option properties. */
+export type ScriptArrayItemsSchema =
+  ScriptArrayItemsSchema_Serialize | ScriptArrayItemsSchema_Deserialize
+
+/**  Element schema for `type: "array"` script option properties. */
+export type ScriptArrayItemsSchema_Deserialize = {
+  type?: string
+  pattern?: string | null
+  minLength?: number | null
+  maxLength?: number | null
+  enum?: string[] | null
+  oneOf?: JsonSchemaChoice_Deserialize[] | null
+}
+
+/**  Element schema for `type: "array"` script option properties. */
+export type ScriptArrayItemsSchema_Serialize = {
+  type: string
+  pattern?: string
+  minLength?: number
+  maxLength?: number
+  enum?: string[]
+  oneOf?: JsonSchemaChoice_Serialize[]
+}
+
 /**  A missing engine rejects the entire build, even when transforms are lenient. */
 export type ScriptExecutionError = {
   kind: 'start_engine'
@@ -13363,8 +13595,173 @@ export type ScriptExecutionError = {
   operation: ScriptOperation
 }
 
+/**  Root JSON Schema (`type: "object"`) describing script-configurable options. */
+export type ScriptJsonSchema =
+  ScriptJsonSchema_Serialize | ScriptJsonSchema_Deserialize
+
+/**  Root JSON Schema (`type: "object"`) describing script-configurable options. */
+export type ScriptJsonSchema_Deserialize = {
+  $schema?: string | null
+  type?: string
+  title?: string | null
+  description?: string | null
+  /**  Option property schemas in the exact insertion order declared by the script. */
+  properties?: { [key in string]: ScriptPropertySchema_Deserialize }
+  required?: string[]
+  additionalProperties?: boolean | null
+}
+
+/**  Root JSON Schema (`type: "object"`) describing script-configurable options. */
+export type ScriptJsonSchema_Serialize = {
+  $schema?: string
+  type: string
+  title?: string
+  description?: string
+  /**  Option property schemas in the exact insertion order declared by the script. */
+  properties: { [key in string]: ScriptPropertySchema_Serialize }
+  required?: string[]
+  additionalProperties?: boolean
+}
+
+/**
+ *  Declarative metadata, JSON Schema (Draft 2020-12), and optional JSON Forms
+ *  `uiSchema` extracted from a `defineTransform(...)` script.
+ */
+export type ScriptManifest =
+  ScriptManifest_Serialize | ScriptManifest_Deserialize
+
+/**
+ *  Declarative metadata, JSON Schema (Draft 2020-12), and optional JSON Forms
+ *  `uiSchema` extracted from a `defineTransform(...)` script.
+ */
+export type ScriptManifest_Deserialize = {
+  meta?: ScriptTransformMeta_Deserialize | null
+  /**  Root JSON Schema (`type: "object"`) preserving property declaration order. */
+  schema?: ScriptJsonSchema_Deserialize
+} & ({
+  /**  Optional JSON Forms layout, control options, and visibility/enablement rules. */
+  uiSchema?: UiSchemaElement_Deserialize | null
+} & {
+  /**  Optional JSON Forms layout, control options, and visibility/enablement rules. */
+  uischema?: UiSchemaElement_Deserialize | null
+} & {
+  /**  Optional JSON Forms layout, control options, and visibility/enablement rules. */
+  ui_schema?: UiSchemaElement_Deserialize | null
+})
+
+/**
+ *  Declarative metadata, JSON Schema (Draft 2020-12), and optional JSON Forms
+ *  `uiSchema` extracted from a `defineTransform(...)` script.
+ */
+export type ScriptManifest_Serialize = {
+  meta?: ScriptTransformMeta_Serialize
+  /**  Root JSON Schema (`type: "object"`) preserving property declaration order. */
+  schema: ScriptJsonSchema_Serialize
+  /**  Optional JSON Forms layout, control options, and visibility/enablement rules. */
+  uiSchema?: UiSchemaElement_Serialize
+}
+
 /**  The operation that requires a compiled script engine. */
 export type ScriptOperation = 'transform' | 'item_predicate' | 'item_expression'
+
+/**  Strictly controlled JSON Schema Draft 2020-12 property primitives. */
+export type ScriptPropertySchema =
+  ScriptPropertySchema_Serialize | ScriptPropertySchema_Deserialize
+
+/**  Strictly controlled JSON Schema Draft 2020-12 property primitives. */
+export type ScriptPropertySchema_Deserialize =
+  | {
+      type: 'boolean'
+      title?: string | null
+      description?: string | null
+      default?: boolean | null
+    }
+  | {
+      type: 'string'
+      title?: string | null
+      description?: string | null
+      default?: string | null
+      format?: string | null
+      writeOnly?: boolean
+      pattern?: string | null
+      minLength?: number | null
+      maxLength?: number | null
+      enum?: string[] | null
+      oneOf?: JsonSchemaChoice_Deserialize[] | null
+    }
+  | {
+      type: 'number'
+      title?: string | null
+      description?: string | null
+      default?: number | null
+      minimum?: number | null
+      maximum?: number | null
+      multipleOf?: number | null
+    }
+  | {
+      type: 'integer'
+      title?: string | null
+      description?: string | null
+      default?: number | null
+      minimum?: number | null
+      maximum?: number | null
+      multipleOf?: number | null
+    }
+  | {
+      type: 'array'
+      title?: string | null
+      description?: string | null
+      default?: string[] | null
+      items: ScriptArrayItemsSchema_Deserialize
+      minItems?: number | null
+      maxItems?: number | null
+      uniqueItems?: boolean
+    }
+
+/**  Strictly controlled JSON Schema Draft 2020-12 property primitives. */
+export type ScriptPropertySchema_Serialize =
+  | { type: 'boolean'; title?: string; description?: string; default?: boolean }
+  | {
+      type: 'string'
+      title?: string
+      description?: string
+      default?: string
+      format?: string
+      writeOnly?: boolean
+      pattern?: string
+      minLength?: number
+      maxLength?: number
+      enum?: string[]
+      oneOf?: JsonSchemaChoice_Serialize[]
+    }
+  | {
+      type: 'number'
+      title?: string
+      description?: string
+      default?: number | null
+      minimum?: number | null
+      maximum?: number | null
+      multipleOf?: number | null
+    }
+  | {
+      type: 'integer'
+      title?: string
+      description?: string
+      default?: number
+      minimum?: number
+      maximum?: number
+      multipleOf?: number
+    }
+  | {
+      type: 'array'
+      title?: string
+      description?: string
+      default?: string[]
+      items: ScriptArrayItemsSchema_Serialize
+      minItems?: number
+      maxItems?: number
+      uniqueItems?: boolean
+    }
 
 export type ScriptRuntime = 'javascript' | 'lua'
 
@@ -13410,14 +13807,57 @@ export type ScriptStorageUsage = {
 export type ScriptTransform =
   ScriptTransform_Serialize | ScriptTransform_Deserialize
 
+/**  Optional descriptive metadata declared inside `defineTransform({ meta })`. */
+export type ScriptTransformMeta =
+  ScriptTransformMeta_Serialize | ScriptTransformMeta_Deserialize
+
+/**  Optional descriptive metadata declared inside `defineTransform({ meta })`. */
+export type ScriptTransformMeta_Deserialize = {
+  name?: string | null
+  version?: string | null
+  description?: string | null
+  author?: string | null
+}
+
+/**  Optional descriptive metadata declared inside `defineTransform({ meta })`. */
+export type ScriptTransformMeta_Serialize = {
+  name?: string
+  version?: string
+  description?: string
+  author?: string
+}
+
+/**  Snapshot returned by script transform options inspection and mutations. */
+export type ScriptTransformOptionsSnapshot =
+  | ScriptTransformOptionsSnapshot_Serialize
+  | ScriptTransformOptionsSnapshot_Deserialize
+
+/**  Snapshot returned by script transform options inspection and mutations. */
+export type ScriptTransformOptionsSnapshot_Deserialize = {
+  manifest?: ScriptManifest_Deserialize | null
+  saved_values?: { [key in string]: Value }
+  effective_values?: { [key in string]: Value }
+  schema_error?: string | null
+}
+
+/**  Snapshot returned by script transform options inspection and mutations. */
+export type ScriptTransformOptionsSnapshot_Serialize = {
+  manifest?: ScriptManifest_Serialize
+  saved_values: { [key in string]: Value }
+  effective_values: { [key in string]: Value }
+  schema_error?: string
+}
+
 export type ScriptTransform_Deserialize = {
   source: ProfileSource_Deserialize
   runtime: ScriptRuntime
+  options?: { [key in string]: Value }
 }
 
 export type ScriptTransform_Serialize = {
   source: ProfileSource_Serialize
   runtime: ScriptRuntime
+  options?: { [key in string]: Value }
 }
 
 /**  Non-secret host metadata disclosed to resolved callers via `rpc_describe`. */
@@ -13475,6 +13915,8 @@ export type ServiceCommandError_Deserialize =
   | { kind: 'timed_out'; limit_ms: number }
   | { kind: 'still_running'; limit_ms: number }
   | { kind: 'task_cancelled' }
+  | { kind: 'host_absent'; command: ServiceCommand }
+  | { kind: 'externally_managed'; command: ServiceCommand }
 
 /**
  *  A failure of running or querying the system service, including the bounds
@@ -13507,6 +13949,8 @@ export type ServiceCommandError_Serialize =
   | { kind: 'timed_out'; limit_ms: number }
   | { kind: 'still_running'; limit_ms: number }
   | { kind: 'task_cancelled' }
+  | { kind: 'host_absent'; command: ServiceCommand }
+  | { kind: 'externally_managed'; command: ServiceCommand }
 
 export type ServiceCompat =
   /**  daemon 未安装 / 未运行 / 未上报 server 信息，没有可判定的版本。 */
@@ -14864,6 +15308,7 @@ export type TransformDefinition_Deserialize =
       type: 'script'
       source: ProfileSource_Deserialize
       runtime: ScriptRuntime
+      options?: { [key in string]: Value }
     }
 
 /**  A named config transformer. Transform profiles are reusable but not activatable. */
@@ -14871,7 +15316,12 @@ export type TransformDefinition_Serialize =
   /**  Declarative YAML overlay/patch. This is the new name for legacy Merge. */
   | { type: 'overlay'; source: ProfileSource_Serialize }
   /**  Imperative JS/Lua transform. */
-  | { type: 'script'; source: ProfileSource_Serialize; runtime: ScriptRuntime }
+  | {
+      type: 'script'
+      source: ProfileSource_Serialize
+      runtime: ScriptRuntime
+      options?: { [key in string]: Value }
+    }
 
 export type TransformFailure =
   { kind: 'profile'; id: string } | { kind: 'builtin'; name: string }
@@ -15062,6 +15512,134 @@ export type TunStack =
    *  processor architecture.
    */
   | 'mips'
+
+/**  JSON Schema predicate inside a JSON Forms [`UiRuleCondition`]. */
+export type UiConditionSchema =
+  UiConditionSchema_Serialize | UiConditionSchema_Deserialize
+
+/**  JSON Schema predicate inside a JSON Forms [`UiRuleCondition`]. */
+export type UiConditionSchema_Deserialize = {
+  const?: Value | null
+  enum?: Value[] | null
+}
+
+/**  JSON Schema predicate inside a JSON Forms [`UiRuleCondition`]. */
+export type UiConditionSchema_Serialize = {
+  const?: Value
+  enum?: Value[]
+}
+
+/**  Rendering hints inside a JSON Forms `Control.options` object. */
+export type UiControlOptions =
+  UiControlOptions_Serialize | UiControlOptions_Deserialize
+
+/**  Rendering hints inside a JSON Forms `Control.options` object. */
+export type UiControlOptions_Deserialize = {
+  placeholder?: string | null
+  multi?: boolean
+  format?: string | null
+}
+
+/**  Rendering hints inside a JSON Forms `Control.options` object. */
+export type UiControlOptions_Serialize = {
+  placeholder?: string
+  multi?: boolean
+  format?: string
+}
+
+/**  Declarative JSON Forms visibility or enablement rule. */
+export type UiRule = UiRule_Serialize | UiRule_Deserialize
+
+/**  Declarative JSON Forms `SchemaBasedCondition` (`{ scope: "#/properties/<key>", schema: { const | enum } }`). */
+export type UiRuleCondition =
+  UiRuleCondition_Serialize | UiRuleCondition_Deserialize
+
+/**  Declarative JSON Forms `SchemaBasedCondition` (`{ scope: "#/properties/<key>", schema: { const | enum } }`). */
+export type UiRuleCondition_Deserialize = {
+  scope: string
+  schema: UiConditionSchema_Deserialize
+}
+
+/**  Declarative JSON Forms `SchemaBasedCondition` (`{ scope: "#/properties/<key>", schema: { const | enum } }`). */
+export type UiRuleCondition_Serialize = {
+  scope: string
+  schema: UiConditionSchema_Serialize
+}
+
+/**  JSON Forms rule effect (`SHOW`, `HIDE`, `ENABLE`, `DISABLE`). */
+export type UiRuleEffect = 'SHOW' | 'HIDE' | 'ENABLE' | 'DISABLE'
+
+/**  Declarative JSON Forms visibility or enablement rule. */
+export type UiRule_Deserialize = {
+  effect: UiRuleEffect
+  condition: UiRuleCondition_Deserialize
+}
+
+/**  Declarative JSON Forms visibility or enablement rule. */
+export type UiRule_Serialize = {
+  effect: UiRuleEffect
+  condition: UiRuleCondition_Serialize
+}
+
+/**  Standard JSON Forms `uischema` layout and control tree. */
+export type UiSchemaElement =
+  UiSchemaElement_Serialize | UiSchemaElement_Deserialize
+
+/**  Standard JSON Forms `uischema` layout and control tree. */
+export type UiSchemaElement_Deserialize =
+  | {
+      type: 'VerticalLayout'
+      elements: UiSchemaElement_Deserialize[]
+      rule?: UiRule_Deserialize | null
+    }
+  | {
+      type: 'HorizontalLayout'
+      elements: UiSchemaElement_Deserialize[]
+      rule?: UiRule_Deserialize | null
+    }
+  | {
+      type: 'Group'
+      label: string
+      description?: string | null
+      elements: UiSchemaElement_Deserialize[]
+      rule?: UiRule_Deserialize | null
+    }
+  | {
+      type: 'Control'
+      scope: string
+      label?: string | null
+      description?: string | null
+      options?: UiControlOptions_Deserialize | null
+      rule?: UiRule_Deserialize | null
+    }
+
+/**  Standard JSON Forms `uischema` layout and control tree. */
+export type UiSchemaElement_Serialize =
+  | {
+      type: 'VerticalLayout'
+      elements: UiSchemaElement_Serialize[]
+      rule?: UiRule_Serialize
+    }
+  | {
+      type: 'HorizontalLayout'
+      elements: UiSchemaElement_Serialize[]
+      rule?: UiRule_Serialize
+    }
+  | {
+      type: 'Group'
+      label: string
+      description?: string
+      elements: UiSchemaElement_Serialize[]
+      rule?: UiRule_Serialize
+    }
+  | {
+      type: 'Control'
+      scope: string
+      label?: string
+      description?: string
+      options?: UiControlOptions_Serialize
+      rule?: UiRule_Serialize
+    }
 
 /**  A value in the final runtime config that the selected core rejects. */
 export type UnsupportedConfigValue = {

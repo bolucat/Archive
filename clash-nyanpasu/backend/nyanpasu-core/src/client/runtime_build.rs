@@ -6,7 +6,10 @@ use async_trait::async_trait;
 use nyanpasu_config::{
     application::ClashCore,
     profile::Profiles,
-    runtime::executor::{ProfileContentSource, RuntimeArtifact, ScriptRunner},
+    runtime::{
+        executor::{ProfileContentSource, RuntimeArtifact, ScriptRunner},
+        policy::FinalArtifactPolicy,
+    },
 };
 use nyanpasu_profile_transform::{
     BuildFailure, RuntimeBuildInput, RuntimeBuilder, StartScriptRunnerSnafu,
@@ -36,6 +39,7 @@ pub struct RuntimeBuildService {
     core_specs: Arc<CoreSpecResolver>,
     paths: runtime::RuntimePaths,
     scripts: Arc<ScriptRunnerFactory>,
+    final_artifact_policy: FinalArtifactPolicy,
 }
 
 impl RuntimeBuildService {
@@ -51,7 +55,15 @@ impl RuntimeBuildService {
             core_specs,
             paths,
             scripts,
+            final_artifact_policy: FinalArtifactPolicy::default(),
         }
+    }
+
+    /// Applies an explicit host policy to every final rendered runtime document before publication.
+    #[must_use]
+    pub fn with_final_artifact_policy(mut self, policy: FinalArtifactPolicy) -> Self {
+        self.final_artifact_policy = policy;
+        self
     }
 }
 
@@ -63,11 +75,14 @@ impl RuntimeBuildPort for RuntimeBuildService {
     ) -> inputs::FrozenProfileContent {
         let mut content = inputs::FrozenProfileContent::default();
         for uid in crate::state::profiles::ProfilesActor::current_closure(profiles) {
-            if let Some(source_path) = profiles
-                .items
-                .get(&uid)
-                .and_then(|item| item.definition.source())
+            if let Some(item) = profiles.items.get(&uid)
+                && let Some(source_path) = item.definition.source()
             {
+                if self.final_artifact_policy.forbid_external_profiles
+                    && nyanpasu_config::profile::Profiles::is_external_item(item)
+                {
+                    continue;
+                }
                 let path = &source_path.materialized().file;
                 let text = self.content.read(path).map_err(|error| error.to_string());
                 content.0.insert(path.to_string(), text);
@@ -91,6 +106,7 @@ impl RuntimeBuildPort for RuntimeBuildService {
         strict_transforms: bool,
     ) -> Result<Arc<runtime::RuntimeSnapshot>, RuntimeBuildFailure> {
         let script_runner = self.scripts.clone();
+        let final_artifact_policy = self.final_artifact_policy.clone();
         let built = tokio::task::spawn_blocking(move || {
             let scripts = script_runner()
                 .context(StartScriptRunnerSnafu)
@@ -101,6 +117,7 @@ impl RuntimeBuildPort for RuntimeBuildService {
                 resolved_ports,
                 strict_transforms,
                 scripts.as_ref(),
+                &final_artifact_policy,
             )
         })
         .await;
@@ -113,6 +130,22 @@ impl RuntimeBuildPort for RuntimeBuildService {
     ) -> Result<(), PublishRuntimeError> {
         runtime::write_product(self.paths.product().as_std_path(), snapshot.product_bytes()).await
     }
+
+    async fn extract_script_manifest(
+        &self,
+        runtime: nyanpasu_config::profile::ScriptRuntime,
+        source: String,
+    ) -> Result<Option<nyanpasu_config::script_transform::ScriptManifest>, String> {
+        let script_runner = self.scripts.clone();
+        let extracted = tokio::task::spawn_blocking(move || {
+            let scripts = script_runner().map_err(|error| error.to_string())?;
+            scripts
+                .extract_manifest(runtime, &source)
+                .map_err(|error| error.to_string())
+        })
+        .await;
+        nyanpasu_owner_support::blocking::join(extracted)
+    }
 }
 
 /// Builds a snapshot on the calling blocking thread. A failure keeps the
@@ -123,6 +156,7 @@ pub(in crate::client) fn build_snapshot(
     resolved_ports: nyanpasu_config::runtime::executor::ResolvedPortBindings,
     strict_transforms: bool,
     scripts: &dyn ScriptRunner,
+    policy: &FinalArtifactPolicy,
 ) -> Result<Arc<runtime::RuntimeSnapshot>, RuntimeBuildFailure> {
     let inputs::RuntimeInputs {
         app,
@@ -139,7 +173,7 @@ pub(in crate::client) fn build_snapshot(
         app,
         resolved_ports,
     };
-    let artifact = RuntimeBuilder::build(&input, &content, scripts)
+    let artifact = RuntimeBuilder::build_with_policy(&input, &content, scripts, policy)
         .map_err(|failure| RuntimeBuildFailure::of_build(revision, core, failure))?;
     finish_snapshot(
         revision,

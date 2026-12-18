@@ -85,12 +85,41 @@ impl StoreOwner {
 /// clash-rs, and bbolt caches belong to Mihomo.
 pub struct FsNativeStore {
     data: Utf8PathBuf,
+    resource_dir: Option<Utf8PathBuf>,
     owner: StoreOwner,
 }
 
 impl FsNativeStore {
     pub fn new(data: Utf8PathBuf, owner: StoreOwner) -> Self {
-        Self { data, owner }
+        Self {
+            data,
+            resource_dir: None,
+            owner,
+        }
+    }
+
+    /// Seed geodata resources from a separate directory (such as a read-only
+    /// `/usr/share/...` directory) instead of `data`.
+    #[must_use]
+    pub fn with_resource_dir(mut self, resource_dir: Utf8PathBuf) -> Self {
+        self.resource_dir = Some(resource_dir);
+        self
+    }
+
+    fn seed_from_configured_source(
+        &self,
+        data: &Directory,
+        target: &Directory,
+        owner: &StoreOwner,
+    ) -> Result<(), StoreError> {
+        match &self.resource_dir {
+            Some(dir) if dir.as_std_path().is_dir() => {
+                let source = Directory::open(dir)?;
+                seed_resources(&source, target, owner)
+            }
+            Some(_) => Ok(()),
+            None => seed_resources(data, target, owner),
+        }
     }
 
     fn directories(&self, kind: CoreKind) -> Result<(Directory, Directory, Directory), StoreError> {
@@ -133,7 +162,7 @@ impl NativeStore for FsNativeStore {
         } else {
             self.migrate(&data, &root, &home)?;
         }
-        seed_resources(&data, &home, &self.owner)?;
+        self.seed_from_configured_source(&data, &home, &self.owner)?;
         let lease = FsLease {
             root,
             home,
@@ -155,7 +184,11 @@ impl NativeStore for FsNativeStore {
             Utf8Path::from_path(temporary.path())
                 .ok_or_else(|| std::io::Error::other("temporary path is not UTF-8"))?,
         )?;
-        seed_resources(&Directory::open(&self.data)?, &home, &StoreOwner::current())?;
+        self.seed_from_configured_source(
+            &Directory::open(&self.data)?,
+            &home,
+            &StoreOwner::current(),
+        )?;
         Ok(temporary)
     }
 }
@@ -1079,5 +1112,25 @@ mod tests {
             0o444
         );
         assert_eq!(std::fs::read(outside.path()).unwrap(), YAML);
+    }
+
+    #[test]
+    fn separate_resource_dir_seeds_geodata_into_volatile_home() {
+        let work = tempfile::tempdir().unwrap();
+        let geodata = tempfile::tempdir().unwrap();
+        std::fs::write(geodata.path().join("Country.mmdb"), b"mmdb-bytes").unwrap();
+        let store = FsNativeStore::new(
+            Utf8PathBuf::from_path_buf(work.path().to_path_buf()).unwrap(),
+            StoreOwner::current(),
+        )
+        .with_resource_dir(Utf8PathBuf::from_path_buf(geodata.path().to_path_buf()).unwrap());
+
+        let lease = store.acquire(CoreKind::Mihomo).unwrap();
+        assert_eq!(
+            std::fs::read(store.home(CoreKind::Mihomo).join("Country.mmdb")).unwrap(),
+            b"mmdb-bytes"
+        );
+        assert!(!geodata.path().join("native-store").exists());
+        lease.confirm_stopped().unwrap();
     }
 }

@@ -1,6 +1,6 @@
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 
-use gxhash::{GxBuildHasher, HashMap};
+use foldhash::fast::RandomState;
 use lasso::{Rodeo, Spur};
 use serde::{Deserialize, Serialize};
 
@@ -89,8 +89,8 @@ pub struct Scan {
 /// Owned by one actor. The pool is rebuilt with retained entries after eviction.
 pub struct Index {
     entries: VecDeque<Entry>,
-    targets: Rodeo<Spur, GxBuildHasher>,
-    postings: HashMap<Spur, Vec<u64>>,
+    targets: Rodeo<Spur, RandomState>,
+    postings: HashMap<Spur, Vec<u64>, RandomState>,
     levels: [Vec<u64>; 7],
     target_bytes: usize,
     pending: Vec<u8>,
@@ -225,8 +225,8 @@ impl Index {
         }
         if removed {
             self.partial = true;
-            let mut pool = Rodeo::with_hasher(GxBuildHasher::default());
-            let mut postings: HashMap<Spur, Vec<u64>> = HashMap::default();
+            let mut pool = Rodeo::with_hasher(RandomState::default());
+            let mut postings: HashMap<Spur, Vec<u64>, RandomState> = HashMap::default();
             let mut bytes = 0;
             self.levels = Default::default();
             for entry in &mut self.entries {

@@ -516,6 +516,15 @@ cases!(
             vec![]
         },
     },
+    PolicyViolation {
+        violations: if present {
+            vec![sample(
+                json!({"kind": "forbidden_top_level_key", "key": "external-ui"}),
+            )]
+        } else {
+            vec![]
+        },
+    },
 );
 
 cases!(
@@ -804,6 +813,12 @@ cases!(
     TimedOut { limit_ms: 7 },
     StillRunning { limit_ms: 7 },
     TaskCancelled,
+    HostAbsent {
+        command: sample(json!("start")),
+    },
+    ExternallyManaged {
+        command: sample(json!("start")),
+    },
 );
 
 cases!(
@@ -849,6 +864,7 @@ cases!(
         port: 6,
         source: Box::new(io_source()),
     },
+    Unsupported,
 );
 
 cases!(
@@ -1159,6 +1175,7 @@ cases!(profile_validation_error_cases, ProfileValidationError, ProfileValidation
     CompositionPrefixControlCharacter { composition: sample(json!("profile")), profile: sample(json!("member")) },
     CompositionPrefixTooLong { composition: sample(json!("profile")), profile: sample(json!("member")), max: 32 },
     DuplicateMaterializedFile { file: sample(json!("profile.yaml")), first: sample(json!("first")), second: sample(json!("second")) },
+    ExternalProfileDisabled { profile: sample(json!("profile")) },
     UnsupportedRemoteUrlScheme { profile: sample(json!("profile")), scheme: "invalid".into() },
     FolderDuplicateId { id: sample(json!("folder")) },
     FolderNameEmpty { id: sample(json!("folder")) },

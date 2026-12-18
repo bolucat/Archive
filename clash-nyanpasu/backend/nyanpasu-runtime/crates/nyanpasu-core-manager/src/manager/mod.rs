@@ -416,6 +416,12 @@ impl CoreManager {
             (None, None)
         };
         probes.controller_access = controller_access.clone();
+        let bound_spawner = match options.core_lifetime {
+            crate::CoreLifetime::Independent => None,
+            crate::CoreLifetime::BoundToHost => {
+                Some(Arc::new(nyanpasu_utils::process::BoundSpawner::new()?))
+            }
+        };
         let backend = backend.unwrap_or_else(|| {
             Arc::new(ProcessRuntimeBackend::new(
                 probes,
@@ -423,6 +429,7 @@ impl CoreManager {
                 native_store.clone(),
                 options.windows_shutdown_helper.clone(),
                 stop_strategy,
+                bound_spawner,
             ))
         });
         let manager = Self {

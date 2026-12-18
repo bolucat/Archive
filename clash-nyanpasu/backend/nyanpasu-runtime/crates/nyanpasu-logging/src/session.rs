@@ -1,10 +1,12 @@
 use crate::*;
-use gxhash::HashMap;
+use foldhash::fast::RandomState;
 use ractor::{Actor, ActorProcessingErr, ActorRef, RpcReplyPort, rpc::CallResult};
 use std::{
     sync::Arc,
     time::{Duration, Instant},
 };
+
+type HashMap<K, V> = std::collections::HashMap<K, V, RandomState>;
 
 const LEASE: u64 = 45_000;
 const GRACE: u64 = 30_000;

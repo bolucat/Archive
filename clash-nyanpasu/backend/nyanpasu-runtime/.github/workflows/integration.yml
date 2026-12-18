@@ -98,8 +98,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # cargo-llvm-cov sets RUSTFLAGS, which overrides .cargo/config.toml's
-      # rustflags; restate the runtime cfgs and gxhash CPU features.
-      RUSTFLAGS: "--cfg tokio_unstable --cfg tracing_unstable -C target-feature=+aes,+sse2"
+      # rustflags; restate the runtime cfgs.
+      RUSTFLAGS: "--cfg tokio_unstable --cfg tracing_unstable"
 
     steps:
       - name: Set git to use LF

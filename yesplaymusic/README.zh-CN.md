@@ -20,7 +20,7 @@
 
 YesPlayMusic 是一款开源、跨平台的桌面音乐播放器，支持 macOS、Windows 与 Linux。它拥有克制而精心打磨的界面，告别臃肿与干扰，把注意力重新放回音乐本身。依托本地曲库管理与开放的插件系统，你可以自由扩展更多音源与能力，将所有喜爱的音乐汇聚于一处。
 
-应用基于 Flutter 从头重写（旧版 Electron 的代码在 [`1.x` 分支](https://github.com/qier222/YesPlayMusic/tree/1.x)），本身**不内置任何在线音乐服务**：开箱即可播放本地音乐，在线曲库、歌单、歌词、评论等都由插件提供。插件跑在应用内置的沙箱里，能访问哪些网站、连接哪些本机应用通道、启动哪些程序，都要在插件清单里声明。
+应用从头重写，现在基于 Go 和 [MyGo](https://github.com/egoist/mygo)（3.0 和 3.1 是 Flutter 版；旧版 Electron 的代码在 [`1.x` 分支](https://github.com/qier222/YesPlayMusic/tree/1.x)），本身**不内置任何在线音乐服务**：开箱即可播放本地音乐，在线曲库、歌单、歌词、评论等都由插件提供。插件跑在应用内置的沙箱里，能访问哪些网站、连接哪些本机应用通道、启动哪些程序，都要在插件清单里声明。
 
 ## 下载
 
@@ -28,12 +28,13 @@ YesPlayMusic 是一款开源、跨平台的桌面音乐播放器，支持 macOS�
 
 | 系统              | 文件                                        | 说明                                                                        |
 | ----------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
-| macOS 12+（Apple Silicon） | `YesPlayMusic-<版本>-macos.dmg` | M 系列芯片 |
-| macOS 12+（Intel） | `YesPlayMusic-<版本>-macos-x64.dmg` | Intel 专用安装包 |
+| macOS 13+（Apple Silicon） | `YesPlayMusic-<版本>-macos.dmg` | M 系列芯片 |
+| macOS 13+（Intel） | `YesPlayMusic-<版本>-macos-x64.dmg` | Intel 专用安装包 |
 | Windows 10/11 x64 | `-windows-x64-setup.exe` 或 `-portable.zip` | 安装包没有代码签名，SmartScreen 提示时点「更多信息 → 仍要运行」             |
-| Linux x64 / arm64 | `-linux-x64.tar.gz` 或 `-linux-arm64.tar.gz` | 需要系统装有 libmpv：`sudo apt install libmpv2`（较旧的发行版是 `libmpv1`）。插件 `host.webSignIn` 还需要 `libwebkit2gtk-4.1-0`；没有它应用仍能运行，但网页登录不可用。 |
+| Windows 10/11 arm64 | `-windows-arm64-setup.exe` 或 `-portable.zip` | Windows on ARM；安装包同样没有代码签名 |
+| Linux x64 / arm64 | `-linux-x64.tar.gz` 或 `-linux-arm64.tar.gz` | 需要 libmpv（`sudo apt install libmpv2`）和 GTK 4.14 或更新（Ubuntu 24.04 起）。插件 `host.webSignIn` 还需要 WebKitGTK 6.0（`libwebkitgtk-6.0-4`）；没有它应用仍能运行，但网页登录不可用。安装方法见压缩包里的 README。 |
 
-macOS 和 Windows 正式版分别用 Sparkle 和 WinSparkle 更新；Linux 和未启用这两种更新器的自行构建版本会在 设置 → 关于 里提示新版本。
+macOS 和 Windows 正式版分别用 Sparkle 和 WinSparkle 更新，3.0 和 3.1 也这样更新到 3.2（macOS 需要 13 或更新）；Linux 和未启用这两种更新器的自行构建版本会在 设置 → 关于 里提示新版本。
 
 ## 功能
 
@@ -74,6 +75,17 @@ macOS 和 Windows 正式版分别用 Sparkle 和 WinSparkle 更新；Linux 和�
     <td width="50%" align="center"><img src="docs/screenshots/settings-plugins_3829d.webp" alt="插件" width="100%" /><br /><sub>设置：插件</sub></td>
   </tr>
 </table>
+
+### YesPlayMusic 作者的其他作品
+
+<p>
+  <a href="https://apps.apple.com/app/id6826772133">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./docs/images/profile-rewind-zh-CN-dark.png">
+      <img src="./docs/images/profile-rewind-zh-CN-light.png" width="100%" alt="Rewind — 在 iPhone 和 iPad 上收藏、定制和播放你喜爱的音乐">
+    </picture>
+  </a>
+</p>
 
 ## 安装插件
 
@@ -121,27 +133,20 @@ macOS 和 Windows 正式版分别用 Sparkle 和 WinSparkle 更新；Linux 和�
 }
 ```
 
-只支持 stdio 的客户端可以用仓库里的 `bin/ypm_mcp_bridge.dart` 桥接，设置页里能一键复制配置。
+只支持 stdio 的客户端可以把应用本身当作桥接运行（`YesPlayMusic --mcp-stdio`），设置页里能一键复制配置。
 
 ## 从源码构建
 
-需要 Flutter 3.50.1 或更新的版本（Dart 3.14，用 Build Hooks 编译内置的 QuickJS）。
+从 3.2 起，应用改用 Go 和 [MyGo](https://github.com/egoist/mygo) 编写，代码在 [`mygo/`](mygo/)。需要 Go 1.27.3 或更新版本，运行时需要 libmpv（macOS 上 `brew install mpv`，Linux 上 `libmpv2`，Windows 上把 `libmpv-2.dll` 放在 exe 旁边）。
 
 ```sh
 git clone https://github.com/qier222/YesPlayMusic.git
-cd YesPlayMusic
-flutter pub get
-flutter run -d macos      # 或 windows / linux
-flutter test
+cd YesPlayMusic/mygo
+go run .
+go test -race ./...
 ```
 
-各平台额外需要：
-
-- **macOS**：Xcode 和 CocoaPods。按架构出包请参照[发布流程](docs/releasing.zh-CN.md#本地出包)。
-- **Windows**：Visual Studio 2022，勾选「使用 C++ 的桌面开发」
-- **Linux**：`sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev liblzma-dev libmpv-dev`
-
-Linux arm64 上请参照 [CI](.github/workflows/ci.yml) 从 Git 标签安装 Flutter。
+打包、交叉编译和代码结构见 [mygo/README.md](mygo/README.md)。
 
 ## 反馈
 
