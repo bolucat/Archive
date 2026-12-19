@@ -77,6 +77,8 @@ jobs:
             CONFIG_PACKAGE_luci-app-zte-mesh=y
             CONFIG_PACKAGE_luci-i18n-zte-iptv-zh-cn=y
             CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
+            CONFIG_PACKAGE_luci-app-package-manager=y
+            CONFIG_PACKAGE_luci-i18n-package-manager-zh-cn=y
             CONFIG_PACKAGE_firewall4=y
             CONFIG_PACKAGE_luci-app-firewall=y
             CONFIG_PACKAGE_luci-i18n-firewall-zh-cn=y
@@ -106,14 +108,8 @@ jobs:
           key: lede-zte-downloads-${{ github.sha }}
           restore-keys: lede-zte-downloads-
 
-      - name: Download sources
-        env:
-          CURL_OPTIONS: --speed-limit 1024 --speed-time 60
-        run: |
-          # The top-level download loop only returns the last target's status.
-          for goal in tools/flock/compile tools/download toolchain/download package/download target/download; do
-            make -j24 "$goal" || make -j1 V=s "$goal"
-          done
+      - name: Prepare build tools and download sources
+        uses: ./.github/actions/prepare-build
 
       - name: Build firmware
         env:
@@ -142,7 +138,14 @@ jobs:
           jq -r '.profiles[].images[] | "\(.sha256)  \(.name)"' "$images/profiles.json" |
             (cd firmware && sha256sum -c -)
 
-          while read -r device; do
+          # Let Make expand IMAGES after applying each device's inherited defaults.
+          # shellcheck disable=SC2016
+          make -rs --no-print-directory -C target/linux/zte/image TOPDIR="$PWD" DUMP=1 SUBTARGET=zx279133 \
+            'Device/DumpInfo=$(1) $(if $(strip $(IMAGES)),$(IMAGES),initramfs-only)' |
+            sort -u > zte-images.txt
+          cut -d ' ' -f1 zte-images.txt | diff -u zte-devices.txt -
+
+          while read -r device expected; do
             echo "Checking $device"
             prefix=$(jq -er --arg d "$device" '.profiles[$d].image_prefix' "$images/profiles.json")
             root="$kernel/target-dir-$device"
@@ -152,7 +155,8 @@ jobs:
             staging_dir/host/bin/apk --root "$root" --no-logfile list --quiet \
               --manifest --no-network --repositories-file /dev/null |
               sort | sed 's/ / - /' > "firmware/$prefix.manifest"
-            for pkg in luci-i18n-base-zh-cn default-settings autocore-arm luci-app-openclash luci-app-ssr-plus xray-core \
+            for pkg in luci-i18n-base-zh-cn luci-app-package-manager luci-i18n-package-manager-zh-cn \
+                       default-settings autocore-arm luci-app-openclash luci-app-ssr-plus xray-core \
                        luci-app-vsftpd luci-app-ksmbd ksmbd-server kmod-fs-ksmbd \
                        luci-app-openvpn-server luci-app-vlmcsd luci-app-ramfree \
                        luci-app-zte-iptv luci-i18n-zte-iptv-zh-cn zte-iptv-omcproxy zte-iptv-msd \
@@ -167,14 +171,20 @@ jobs:
             done
 
             test -s "firmware/$prefix-initramfs.itb"
-            case "$device" in
-              zte_f7615mv3) ;; # RAM-only profile
-              *)
+            case "$expected" in
+              initramfs-only)
+                test ! -e "firmware/$prefix-squashfs-sysupgrade.bin"
+                ;;
+              sysupgrade.bin)
                 test -s "$kernel/root.squashfs+pkg=$device"
                 test -s "firmware/$prefix-squashfs-sysupgrade.bin"
                 ;;
+              *)
+                echo "::error::Unexpected image list for $device: $expected"
+                exit 1
+                ;;
             esac
-          done < zte-devices.txt
+          done < zte-images.txt
 
           cd firmware
           sha256sum ./* > ../sha256sums

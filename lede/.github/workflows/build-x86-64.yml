@@ -65,6 +65,8 @@ jobs:
             CONFIG_PACKAGE_default-settings=y
             CONFIG_PACKAGE_autocore-x86=y
             CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
+            CONFIG_PACKAGE_luci-app-package-manager=y
+            CONFIG_PACKAGE_luci-i18n-package-manager-zh-cn=y
           )
           printf '%s\n' "${options[@]}" > .config
           make defconfig
@@ -83,14 +85,8 @@ jobs:
           key: lede-x86-64-downloads-${{ github.sha }}
           restore-keys: lede-x86-64-downloads-
 
-      - name: Download sources
-        env:
-          CURL_OPTIONS: --speed-limit 1024 --speed-time 60
-        run: |
-          # The top-level download loop only returns the last target's status.
-          for goal in tools/flock/compile tools/download toolchain/download package/download target/download; do
-            make -j24 "$goal" || make -j1 V=s "$goal"
-          done
+      - name: Prepare build tools and download sources
+        uses: ./.github/actions/prepare-build
 
       - name: Build firmware
         run: make -j24 -l"$(($(nproc) + 2))" || make -j1 V=s
@@ -105,6 +101,8 @@ jobs:
           cp "$images"/{profiles.json,config.buildinfo,feeds.buildinfo,version.buildinfo} firmware/
           cp "$images/$prefix.manifest" "$images/$prefix-kernel.bin" firmware/
           grep -q '^luci-i18n-base-zh-cn - ' "firmware/$prefix.manifest"
+          grep -q '^luci-app-package-manager - ' "firmware/$prefix.manifest"
+          grep -q '^luci-i18n-package-manager-zh-cn - ' "firmware/$prefix.manifest"
           grep -q '^default-settings - ' "firmware/$prefix.manifest"
           grep -q '^autocore-x86 - ' "firmware/$prefix.manifest"
           git rev-parse HEAD > firmware/source-revision.txt

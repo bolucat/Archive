@@ -32,7 +32,8 @@ func (p *Playback) arm() {
 		// An online song whose stream is not found yet is armed on a later
 		// try, or plays after a short gap.
 		f, ready := p.newFile(want.Track)
-		if !ready {
+		// A deadline must be checked at open, after any buffering delay.
+		if !ready || !f.ExpiresAt.IsZero() {
 			return
 		}
 		p.armed = armed{entry: want.ID, file: f}
@@ -52,7 +53,7 @@ func (p *Playback) disarm() {
 // the end of the song.
 func (p *Playback) follower() (Entry, bool) {
 	left := p.duration.Peek() - p.position.Peek()
-	if !p.loaded || !p.playing.Peek() || p.duration.Peek() == 0 || left > armBefore ||
+	if !p.loaded || p.reopening || !p.playing.Peek() || p.duration.Peek() == 0 || left > armBefore ||
 		p.repeat.Peek() == RepeatOne || p.sleep.state.Peek().AfterSong {
 		return Entry{}, false
 	}
@@ -76,7 +77,8 @@ func (p *Playback) advanced(file uint64) {
 		return
 	}
 	p.file, p.armed, p.chosen = file, armed{}, false
-	p.listening.again()
+	p.retried, p.reopening = false, false
+	p.listening.finish()
 	p.show(i, false)
 	p.tellState(true)
 	p.topUp()

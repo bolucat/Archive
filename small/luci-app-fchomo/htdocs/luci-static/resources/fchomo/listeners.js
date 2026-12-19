@@ -198,11 +198,6 @@ function renderListeners(s, uciconfig, isClient) {
 	o.depends('type', 'mieru');
 	o.modalonly = true;
 
-	o = s.taboption('field_general', form.Flag, 'mieru_user_hint_is_mandatory', _('User-hint is mandatory'),);
-	o.default = o.disabled;
-	o.depends('type', 'mieru');
-	o.modalonly = true;
-
 	o = s.taboption('field_general', form.Value, 'mieru_tcp_idle_timeout', _('TCP idle timeout'),
 		_('In seconds.') + ' ' + _('Minimum value is $s.').format('60'));
 	o.placeholder = '1800';
@@ -309,7 +304,7 @@ function renderListeners(s, uciconfig, isClient) {
 		let node = form.DynamicList.prototype.renderWidget.apply(this, arguments);
 
 		(node.querySelector('.control-group') || node).appendChild(E('button', {
-			class: 'cbi-button cbi-button-positive',
+			class: 'cbi-button cbi-button-add',
 			title: _('Generate'),
 			click: ui.createHandlerFn(this, hm.handleGenKey, section_id, this.hm_options || this.option)
 		}, [ _('Generate') ]));

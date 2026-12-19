@@ -4,6 +4,7 @@ package lyrics
 import (
 	"reflect"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -14,6 +15,7 @@ import (
 // Line is a line to show. It is sung from Start until End, or until the next
 // line when End is 0.
 type Line struct {
+	Untimed           bool
 	Start, End        time.Duration
 	Text, Translation string
 }
@@ -34,6 +36,9 @@ func (p Place) Active() int {
 
 // At is the place in lines at a time of the song.
 func At(lines []Line, t time.Duration) Place {
+	if len(lines) > 0 && lines[0].Untimed {
+		return Place{Last: -1}
+	}
 	last := sort.Search(len(lines), func(i int) bool { return lines[i].Start > t }) - 1
 	return Place{Last: last, Singing: last >= 0 && (lines[last].End == 0 || t < lines[last].End)}
 }
@@ -146,11 +151,26 @@ func visible(words *model.Lyrics) []Line {
 		if l.Text == "" {
 			continue
 		}
-		line := Line{Start: l.Start, Text: l.Text, Translation: l.Translation}
+		line := Line{Untimed: words.Untimed, End: l.End, Start: l.Start, Text: l.Text, Translation: l.Translation}
 		if i+1 < len(all) && all[i+1].Text == "" {
 			line.End = all[i+1].Start
 		}
 		lines = append(lines, line)
 	}
 	return lines
+}
+
+// Display returns a copy for presentation. An untranslated line keeps its
+// original even in translation-only mode; timing and source data never change.
+func (l Line) Display(d model.LyricDisplay) Line {
+	switch d {
+	case model.LyricTranslation:
+		if strings.TrimSpace(l.Translation) != "" {
+			l.Text = l.Translation
+		}
+		l.Translation = ""
+	case model.LyricOriginal:
+		l.Translation = ""
+	}
+	return l
 }

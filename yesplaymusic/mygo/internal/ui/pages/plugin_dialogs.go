@@ -120,13 +120,13 @@ func capabilityGroups() []capability {
 		{l10n.CapLyrics(), []string{"lyrics"}},
 		{l10n.CapPlaylist(), []string{"playlists", "playlist"}},
 		{l10n.CapEditPlaylist(), []string{"createPlaylist", "renamePlaylist", "deletePlaylist", "addToPlaylist", "removeFromPlaylist", "movePlaylistTrack"}},
-		{l10n.CapFavorites(), []string{"liked", "like", "savedAlbums", "saveAlbum", "followArtist", "savePlaylist"}},
+		{l10n.CapFavorites(), []string{"liked", "like", "savedAlbums", "saveAlbum", "followedArtists", "followArtist", "savePlaylist"}},
 		{l10n.CapAlbum(), []string{"album"}},
 		{l10n.CapArtist(), []string{"artist"}},
 		{l10n.CapRadio(), []string{"station"}},
 		{l10n.CapSimilar(), []string{"similar"}},
 		{l10n.CapHistory(), []string{"recent", "played"}},
-		{l10n.CapScrobble(), []string{"nowPlaying", "scrobble"}},
+		{l10n.CapScrobble(), []string{"nowPlaying", "scrobble", "playEnded"}},
 		{l10n.CapPlaybackStatus(), []string{"playback"}},
 		{l10n.NpComments(), []string{"comments", "postComment", "likeComment"}},
 		{l10n.NavProfile(), []string{"profile"}},
@@ -205,6 +205,10 @@ func permRows(perms plugins.Perms, ops []string, gap float32) {
 	if slices.Contains(perms.Player, "lyrics") {
 		space()
 		permRow("music", l10n.PluginPermPlayerLyrics(), l10n.PluginPermPlayerLyricsDetail(), "", s.Color{})
+	}
+	if slices.Contains(perms.Player, "control") {
+		space()
+		permRow("play", l10n.PluginPermPlaybackControl(), l10n.PluginPermPlaybackControlDetail(), "", s.Color{})
 	}
 	if slices.Contains(ops, "signIn") {
 		space()
@@ -336,8 +340,11 @@ func (p *Pages) settingsDialog() {
 			saving := ui.NewSignal(false)
 			// The switches wait for the save too.
 			programs := ui.NewSignal(m.ProgramsAllowed(c.ID))
+			control := slices.Contains(c.Perms.Player, "control")
+			original := m.ManifestOf(c.ID)
+			allowed := ui.NewSignal(m.PlaybackAllowed(c.ID))
 			auto := ui.NewSignal(slices.Contains(m.AutoUpdates(), c.ID))
-			hasForm := len(c.Settings) > 0 || len(c.Perms.Process) > 0 || c.CanCheckUpdate
+			hasForm := control || len(c.Settings) > 0 || len(c.Perms.Process) > 0 || c.CanCheckUpdate
 			syncing := ui.NewSignal(false)
 			save := func() {
 				if saving.Peek() {
@@ -345,11 +352,21 @@ func (p *Pages) settingsDialog() {
 				}
 				saving.Set(true)
 				vals := form(c.Settings, values.Peek())
-				may, self := programs.Peek(), auto.Peek()
+				may, self, mayPlay := programs.Peek(), auto.Peek(), allowed.Peek()
 				var err error
 				m.Background(func() {
+					if control && !mayPlay {
+						if err = m.SetAllowPlayback(original, false); err != nil {
+							return
+						}
+					}
 					if err = m.SaveSettings(c.ID, vals); err != nil {
 						return
+					}
+					if control && mayPlay {
+						if err = m.SetAllowPlayback(original, mayPlay); err != nil {
+							return
+						}
 					}
 					if may != m.ProgramsAllowed(c.ID) {
 						m.SetAllowPrograms(c.ID, may)
@@ -419,6 +436,15 @@ func (p *Pages) settingsDialog() {
 					if slices.Contains(c.Perms.Player, "lyrics") {
 						ui.Box().Style(s.Height(16))
 						permRow("music", l10n.PluginPermPlayerLyrics(), l10n.PluginPermPlayerLyricsDetail(), "", s.Color{})
+					}
+					if control {
+						ui.Box().Style(s.Height(16))
+						ui.Row().Style(s.Align(s.Center), s.Gap(16), s.Width(s.Fill)).Children(func() {
+							ui.Box().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
+								permRow("play", l10n.PluginPermPlaybackControl(), l10n.PluginPermPlaybackControlDetail(), "", s.Color{})
+							})
+							widget.Toggle(l10n.PluginPermPlaybackControl(), allowed.Get, allowed.Set)
+						})
 					}
 					if len(c.Perms.Process) > 0 {
 						ui.Box().Style(s.Height(16))

@@ -1,0 +1,481 @@
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::{
+    path::PathBuf,
+    sync::{Arc, Mutex},
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
+use tauri::Manager;
+use uuid::Uuid;
+
+const DAY: u64 = 86_400_000;
+fn now() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64
+}
+#[derive(Default, Serialize, Deserialize)]
+struct Data {
+    install: Option<Uuid>,
+    events: Vec<Value>,
+    day: u64,
+    opened: bool,
+    started: bool,
+    elapsed: u64,
+    #[serde(skip)]
+    progress: u64,
+    #[serde(default)]
+    features: std::collections::HashSet<String>,
+    #[serde(skip)]
+    profile: Option<(u64, Option<String>)>,
+}
+impl Data {
+    fn emit(&mut self, name: &str, mut event: Value, at: u64) {
+        let Some(id) = self.install else { return };
+        let device = match std::env::consts::OS {
+            "windows" => "windows",
+            "macos" => "tauri_mac",
+            _ => "linux",
+        };
+        event["event_id"] = json!(Uuid::new_v4());
+        event["install_id"] = json!(id);
+        event["device"] = json!(device);
+        event["app_version"] = json!(env!("CARGO_PKG_VERSION"));
+        event["event_name"] = json!(name);
+        event["occurred_at_ms"] = json!(at);
+        if self.events.len() >= 256 {
+            self.events.remove(0);
+        }
+        self.events.push(event);
+    }
+    fn activity(&mut self, at: u64, ms: Option<u64>) -> bool {
+        if self.install.is_none() {
+            return false;
+        }
+        let day = (at + 28800000) / DAY;
+        if self.day != day {
+            self.features.clear();
+            self.day = day;
+            self.opened = false;
+            self.started = false;
+            self.elapsed = 0;
+            self.progress = 0;
+        }
+        let Some(delta) = ms else {
+            if self.opened {
+                return false;
+            }
+            self.opened = true;
+            self.emit("app_open", json!({}), at);
+            return true;
+        };
+        if delta == 0 || delta > 2000 {
+            self.progress = 0;
+            return false;
+        }
+        let old = self.elapsed;
+        self.elapsed += delta;
+        self.progress += delta;
+        let mut changed = old / 15000 != self.elapsed / 15000;
+        if !self.started && self.progress >= 2000 {
+            self.started = true;
+            self.emit("play_start", json!({}), at);
+            changed = true;
+        }
+        if old < 600000 && self.elapsed >= 600000 {
+            self.emit("play_10min", json!({}), at);
+            changed = true;
+        }
+        changed
+    }
+    fn snapshot(&mut self, token: Option<&str>, at: u64) -> bool {
+        let proof = token
+            .filter(|t| t.starts_with("bp_"))
+            .map(|t| format!("{:x}", Sha256::digest(Sha256::digest(t.as_bytes()))));
+        let key = ((at + 28800000) / DAY, proof.clone());
+        if self.profile.as_ref() == Some(&key) {
+            return false;
+        }
+        self.profile = Some(key);
+        let mut event = json!({"cohort": if proof.is_some() {"unknown"} else {"free"}});
+        if let Some(value) = proof {
+            event["session_proof"] = json!(value);
+        }
+        self.emit("profile_snapshot", event, at);
+        true
+    }
+
+    fn detail(
+        &mut self,
+        action: &str,
+        source: &str,
+        view: Option<&str>,
+        ms: Option<u64>,
+        at: u64,
+    ) -> bool {
+        if action == "feature_used" {
+            if !matches!(
+                source,
+                "playback_speed" | "subtitles" | "audio_track" | "media_library" | "music" | "hdr"
+            ) || !self.features.insert(source.to_owned())
+            {
+                return false;
+            }
+            self.emit(action, json!({"source":source}), at);
+            return true;
+        }
+        let provider = match source {
+            "drive115" | "drive123" | "aliyun" | "baidu" | "quark" | "onedrive" | "google"
+            | "box" | "dropbox" | "webdav" | "smb" | "ftp" | "nfs" | "emby" | "jellyfin"
+            | "plex" | "local" | "media_server" | "web" | "cloud" | "nas" => source,
+            "115" => "drive115",
+            "123" => "drive123",
+            "alipan" => "aliyun",
+            _ => "unknown",
+        };
+        match action {
+            "source_add_start" | "source_add_success" | "source_add_failed" => {
+                let Some(id) = view.and_then(|id| Uuid::parse_str(id).ok()) else {
+                    return false;
+                };
+                self.emit(action, json!({"attempt_id":id,"source":provider}), at);
+            }
+            "success" | "player_failed" => {
+                let latency = match ms {
+                    None => "unknown",
+                    Some(0..=999) => "under_1s",
+                    Some(1000..=2999) => "1_3s",
+                    Some(3000..=4999) => "3_5s",
+                    Some(5000..=9999) => "5_10s",
+                    _ => "over_10s",
+                };
+                self.emit("play_quality",json!({"attempt_id":Uuid::new_v4(),"source":provider,"cohort":latency,"outcome":action}),at);
+            }
+            _ => return false,
+        }
+        true
+    }
+
+    fn wall(&mut self, view: Uuid, at: u64, entry: &str) {
+        for outcome in ["shown", "ready"] {
+            self.emit(
+                "paywall_view",
+                json!({"view_id":view,"entry":entry,"outcome":outcome}),
+                at,
+            );
+        }
+    }
+    fn tap(&mut self, view: Uuid, at: u64) -> Uuid {
+        let attempt = Uuid::new_v4();
+        let fields = json!({"attempt_id":attempt,"view_id":view,"product_id":"desktop_web"});
+        self.emit("purchase_click", fields, at);
+        attempt
+    }
+}
+pub struct Usage {
+    file: PathBuf,
+    data: Mutex<Data>,
+    wake: tokio::sync::Notify,
+}
+impl Usage {
+    pub fn open(file: PathBuf) -> Arc<Self> {
+        let data = std::fs::read(&file)
+            .ok()
+            .and_then(|v| serde_json::from_slice(&v).ok())
+            .unwrap_or_default();
+        let queue = Arc::new(Self {
+            file,
+            data: Mutex::new(data),
+            wake: Default::default(),
+        });
+        if !cfg!(debug_assertions) {
+            let q = queue.clone();
+            tauri::async_runtime::spawn(async move {
+                q.run().await;
+            });
+        }
+        queue
+    }
+    fn save(&self, d: &Data) -> std::io::Result<()> {
+        let mut tmp = tempfile::NamedTempFile::new_in(self.file.parent().unwrap())?;
+        serde_json::to_writer(&mut tmp, d)?;
+        tmp.persist(&self.file)?;
+        self.wake.notify_one();
+        Ok(())
+    }
+    async fn run(&self) {
+        let Ok(client) = reqwest::Client::builder()
+            .timeout(Duration::from_secs(12))
+            .build()
+        else {
+            return;
+        };
+        loop {
+            let batch = {
+                let Ok(mut d) = self.data.lock() else { return };
+                d.events.retain(|e| {
+                    now().saturating_sub(e["occurred_at_ms"].as_u64().unwrap_or_default())
+                        < 29 * DAY
+                });
+                let server = d.events.iter().any(requires_server);
+                d.events
+                    .iter()
+                    .filter(|row| requires_server(row) == server)
+                    .take(20)
+                    .cloned()
+                    .collect::<Vec<_>>()
+            };
+            if batch.is_empty() {
+                self.wake.notified().await;
+                continue;
+            }
+            if !send(&client, &batch).await {
+                tokio::time::sleep(Duration::from_secs(60)).await;
+                continue;
+            }
+            if let Ok(mut d) = self.data.lock() {
+                d.events
+                    .retain(|row| !batch.iter().any(|e| e["event_id"] == row["event_id"]));
+                let _ = self.save(&d);
+            }
+        }
+    }
+}
+fn requires_server(row: &Value) -> bool {
+    matches!(
+        row["event_name"].as_str(),
+        Some("profile_snapshot")
+    )
+}
+
+fn capture(row: &Value, verification: bool) -> Option<Value> {
+    if requires_server(row) || row["event_name"] == "purchase_link" {
+        return None;
+    }
+    let name = match (row["event_name"].as_str()?, row["outcome"].as_str()) {
+        ("purchase_click", _) => "purchase_tap",
+        ("paywall_view", Some("ready")) => "paywall_ready",
+        ("paywall_view", Some("unavailable")) => "paywall_unavailable",
+        (name, _) => name,
+    };
+    let mut props = json!({"bp_scope":if verification {"verification"} else {"production"},
+        "$geoip_disable":true, "$process_person_profile":false});
+    for key in [
+        "device",
+        "app_version",
+        "entry",
+        "view_id",
+        "attempt_id",
+        "source",
+        "cohort",
+        "product_id",
+        "outcome",
+    ] {
+        if row[key].is_null() {
+            continue;
+        }
+        let target = match (name, key) {
+            ("play_quality", "cohort") => "startup_bucket",
+            ("feature_used", "source") => "feature",
+            _ => key,
+        };
+        props[target] = row[key].clone();
+    }
+    let timestamp = chrono::DateTime::from_timestamp_millis(row["occurred_at_ms"].as_i64()?)?;
+    Some(json!({"event":format!("bp_{name}"),"uuid":row["event_id"],
+        "timestamp":timestamp.to_rfc3339(),"properties":props,
+        "distinct_id":format!("bp:{}",row["install_id"].as_str()?)}))
+}
+
+async fn send(client: &reqwest::Client, batch: &[Value]) -> bool {
+    let server: Vec<_> = batch.iter().filter(|v| requires_server(v)).collect();
+    let direct: Vec<_> = batch
+        .iter()
+        .filter_map(|v| capture(v, cfg!(test)))
+        .collect();
+    if !server.is_empty()
+        && !client
+            .post("https://api.boxplayer.cc/v1/telemetry/events")
+            .json(&json!({"events":server}))
+            .send()
+            .await
+            .is_ok_and(|r| r.status().is_success())
+    {
+        return false;
+    }
+    direct.is_empty() || client.post("https://us.i.posthog.com/batch/")
+        .json(&json!({"api_key":"phc_rtGwLryjWwocGSPCSPXcV4nQTpf3fvdgSAS9zVb8Zugn","batch":direct}))
+        .send().await.is_ok_and(|r| r.status().is_success())
+}
+#[tauri::command]
+pub fn usage_event(
+    app: tauri::AppHandle,
+    action: String,
+    ms: Option<u64>,
+    view: Option<String>,
+    source: Option<String>,
+) -> Result<String, String> {
+    if cfg!(debug_assertions) {
+        return Ok(String::new());
+    }
+    let q = app.state::<Arc<Usage>>();
+    let mut d = q.data.lock().map_err(|_| "storage")?;
+    let at = now();
+    let mut result = String::new();
+    let profile = |data: &mut Data| {
+        let Some(backend) = app.try_state::<crate::commands::Backend>() else {
+            return false;
+        };
+        let Ok(site) = crate::provider_config::site_url() else {
+            return false;
+        };
+        let Ok(current) = crate::boxplayer_account::current_session_at(&backend.accounts, &site)
+        else {
+            return false;
+        };
+        data.snapshot(current.as_ref().map(|(_, token, _)| token.as_str()), at)
+    };
+    match action.as_str() {
+        "status" => {
+            return Ok(if d.install.is_some() {
+                "enabled"
+            } else {
+                "disabled"
+            }
+            .into())
+        }
+        "disable" => *d = Data::default(),
+        "enable" if d.install.is_none() => {
+            d.install = Some(Uuid::new_v4());
+            d.emit("first_open", json!({"cohort":"unknown"}), at);
+            d.activity(at, None);
+            profile(&mut d);
+        }
+        _ if d.install.is_none() => return Ok(result),
+        "open" | "progress" => {
+            let changed = action == "open" && profile(&mut d);
+            if !d.activity(
+                at,
+                if action == "open" {
+                    None
+                } else {
+                    Some(ms.unwrap_or(0))
+                },
+            ) && !changed
+            {
+                return Ok(result);
+            }
+        }
+        "wall" | "limit" => {
+            let id = Uuid::new_v4();
+            d.wall(
+                id,
+                at,
+                if action == "limit" {
+                    "playback_limit"
+                } else {
+                    "settings"
+                },
+            );
+            result = id.to_string()
+        }
+        "tap" => {
+            let id = view.and_then(|s| Uuid::parse_str(&s).ok()).ok_or("view")?;
+            result = d.tap(id, at).to_string()
+        }
+        _ => {
+            if !d.detail(
+                &action,
+                source.as_deref().unwrap_or("unknown"),
+                view.as_deref(),
+                ms,
+                at,
+            ) {
+                return Ok(result);
+            }
+        }
+    }
+    q.save(&d).map_err(|_| "storage")?;
+    Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn separate_attribution_and_capture() {
+        let mut d = Data::default();
+        d.install = Some(Uuid::new_v4());
+        d.snapshot(Some("bp_private"), 1);
+        let attempt = d.tap(Uuid::new_v4(), 2);
+        assert!(capture(&d.events[0], true).is_none());
+        assert_eq!(d.events.len(), 2);
+        assert!(!requires_server(&d.events[1]));
+        let direct = capture(&d.events[1], true).unwrap();
+        assert_eq!(direct["event"], "bp_purchase_tap");
+        assert_eq!(direct["properties"]["attempt_id"], attempt.to_string());
+        assert_eq!(direct["uuid"], d.events[1]["event_id"]);
+        assert_eq!(direct["properties"]["bp_scope"], "verification");
+    }
+    #[test]
+    fn consent_and_daily_limits() {
+        let mut d = Data::default();
+        d.activity(0, None);
+        assert!(d.events.is_empty());
+        d.install = Some(Uuid::new_v4());
+        d.activity(0, None);
+        d.activity(0, None);
+        for _ in 0..601 {
+            d.activity(1000, Some(1000));
+        }
+        assert_eq!(d.events.len(), 3);
+        d.activity(DAY - 28800000, None);
+        assert_eq!(d.events.len(), 4);
+    }
+    #[test]
+    fn private_values_never_reach_events() {
+        let mut d = Data::default();
+        d.install = Some(Uuid::new_v4());
+        assert!(d.snapshot(Some("bp_private"), 1));
+        assert!(!d.snapshot(Some("bp_private"), 2));
+        assert!(!d.detail("feature_used", "private", None, None, 1));
+        d.detail("success", "private", None, Some(500), 1);
+        assert!(!serde_json::to_string(&d.events)
+            .unwrap()
+            .contains("private"));
+        assert_eq!(d.events[1]["source"], "unknown");
+    }
+
+    #[tokio::test]
+    #[ignore = "requires pre-registered verification installation"]
+    async fn activation_smoke() {
+        let mut d = Data::default();
+        d.install = Some(std::env::var("BP_VERIFY_INSTALL").unwrap().parse().unwrap());
+        d.snapshot(None, now());
+        let id = Uuid::new_v4().to_string();
+        for a in ["source_add_start", "source_add_success"] {
+            assert!(d.detail(a, "webdav", Some(&id), None, now()));
+        }
+        assert!(d.detail("success", "nas", None, Some(1430), now()));
+        assert!(d.detail("feature_used", "playback_speed", None, None, now()));
+        assert!(!d.detail("feature_used", "playback_speed", None, None, now()));
+        assert!(send(&reqwest::Client::new(), &d.events).await);
+    }
+    #[tokio::test]
+    #[ignore = "requires a pre-registered verification installation"]
+    async fn smoke() {
+        let mut d = Data::default();
+        d.install = Some(std::env::var("BP_VERIFY_INSTALL").unwrap().parse().unwrap());
+        d.activity(now(), None);
+        d.activity(now(), None);
+        d.activity(now(), Some(1000));
+        d.activity(now(), Some(1000));
+        let view = Uuid::new_v4();
+        d.wall(view, now(), "settings");
+        d.tap(view, now());
+        assert_eq!(d.events.len(), 6);
+        assert!(send(&reqwest::Client::new(), &d.events).await)
+    }
+}

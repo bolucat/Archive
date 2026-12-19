@@ -86,6 +86,7 @@ func NewRuleAction(logger logger.ContextLogger, action option.RuleAction) (adapt
 		return sniffAction, sniffAction.build()
 	case C.RuleActionTypeResolve:
 		return &RuleActionResolve{
+			RouteOnly:              action.ResolveOptions.RouteOnly,
 			Server:                 action.ResolveOptions.Server,
 			Timeout:                time.Duration(action.ResolveOptions.Timeout),
 			Strategy:               C.DomainStrategy(action.ResolveOptions.Strategy),
@@ -482,6 +483,10 @@ func (r *RuleActionSniff) build() error {
 			r.PacketSniffers = append(r.PacketSniffers, sniff.DomainNameQuery)
 		case C.ProtocolSTUN:
 			r.PacketSniffers = append(r.PacketSniffers, sniff.STUNMessage)
+		case C.ProtocolWireGuard:
+			r.PacketSniffers = append(r.PacketSniffers, sniff.WireGuard)
+		case C.ProtocolTailscaleDisco:
+			r.PacketSniffers = append(r.PacketSniffers, sniff.TailscaleDisco)
 		case C.ProtocolBitTorrent:
 			r.StreamSniffers = append(r.StreamSniffers, sniff.BitTorrent)
 			r.PacketSniffers = append(r.PacketSniffers, sniff.UTP)
@@ -514,6 +519,7 @@ func (r *RuleActionSniff) String() string {
 }
 
 type RuleActionResolve struct {
+	RouteOnly              bool
 	Server                 string
 	Timeout                time.Duration
 	Strategy               C.DomainStrategy
@@ -531,6 +537,9 @@ func (r *RuleActionResolve) String() string {
 	var options []string
 	if r.Server != "" {
 		options = append(options, r.Server)
+	}
+	if r.RouteOnly {
+		options = append(options, "route_only")
 	}
 	if r.Strategy != C.DomainStrategyAsIS {
 		options = append(options, F.ToString(option.DomainStrategy(r.Strategy)))

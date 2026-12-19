@@ -214,6 +214,16 @@ export const OPS_GROUPS: readonly RouterGroup[] = [
         'Send a Telegram notification for releases or nightly builds',
         'notifications/telegram-notify.ts',
       ),
+      script(
+        'winget-publish',
+        'Generate WinGet 1.10.0 manifests and optionally open a winget-pkgs PR',
+        'release/winget.ts',
+      ),
+      script(
+        'homebrew-tap',
+        'Generate and publish stable or nightly Homebrew Casks to the tap repository',
+        'release/homebrew-tap.ts',
+      ),
     ],
   },
   {

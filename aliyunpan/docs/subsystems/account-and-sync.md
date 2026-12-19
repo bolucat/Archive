@@ -166,3 +166,18 @@ Tauri 应用图标设置移除“默认／恢复默认”按钮及对应样式�
 
 - `boxplayer_account.rs` 对 `/api/app/device/exchange` 与 `/api/app/auth/refresh` 返回的身份字段单独校验有效 `accessToken` 与稳定标识：除邮箱外，支持后端下发 `userId` / `user_id` / `accountId` / `sub`（以 `uid:<id>` 作为 `Account.user_id`，并以 `displayName` / `name` / `nickname` / `username` / `login` 或脱敏短标识显示名称），仅记录脱敏后的字段存在性与长度特征，细分令牌缺失、HTTP 状态与身份缺失错误提示。
 - `oauth.rs` 为百度网盘 OAuth 授权地址追加 `force_login=1` 与 `qrcode=1`，支持绑定多个百度账号时在授权页切换或扫码登录，并在获取用户信息时兼容 `/baidu_name` 显示名称兜底及清理已关闭的自定义回调槽位。
+
+### 使用分析（2026-12-19）
+
+正式版设置的隐私开关默认关闭。开启后原生 usage.rs 在应用数据目录保存随机安装 ID、每日标记和有界重试队列。通过统一 telemetry 接口发送打开、有效播放、累计十分钟及 Pro 购买步骤。桌面购买将尝试 ID 传给官网，支付确认由后端处理。关闭后清除本机队列。首次同意的安装来源为 unknown，不能当成新增安装。
+
+## 使用分析二期（2026-12-19）
+
+启用后，未注册用户按随机安装 ID 统计日活。关闭后停止后续采集。登录时仅向自有 API 的 profile_snapshot 提交会话令牌两次 SHA-256 的结果，第一次摘要使用原始字节。服务端校验会话并生成加盐账号假名，入库前移除校验值。登录账号数与安装数分开统计，不能直接相加。设备当天最后一次会员快照用于分组，未知状态单列。
+
+资源添加用随机 attempt_id 关联 source_add_start 与 source_add_success 或 source_add_failed，仅覆盖已接入的提交入口。feature_used 记录固定功能类别。play_quality 记录来源、结果及起播耗时区间，没有计时则为 unknown。禁止传入账号、文件名、媒体地址和原始错误。按安装统计的 7 天购买关联仅纳入观察期完整的样本，不能据此推断因果。
+
+## 购买分析（2026-12-19）
+
+新版 Android 和桌面端直接向 PostHog 发送购买行为，停发 purchase_link。API 忽略旧关联请求，将旧版付费墙、点击和购买结果及 Apple 内购结果直接转给 PostHog。账号快照仍走原流程。
+官网结算和验签后的支付成功由服务端直接上报 PostHog，按 attempt_id 关联客户端事件，同一阶段重试使用同一事件 UUID。Supabase 保留业务订单、退款和权益记录，不再写入新的购买分析数据。旧版分析表只作历史参考。
