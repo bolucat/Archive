@@ -44,6 +44,10 @@ config_needs_geosite() {
 	fi
 	_cfg="/etc/clashoo/config.yaml"
 	[ -f "$_cfg" ] || return 1
+	if [ "$(head -c 1 "$_cfg" 2>/dev/null)" = "{" ]; then
+		grep -Eqi '"GEOSITE,|"geosite:' "$_cfg"
+		return $?
+	fi
 	grep -Eq "^[[:space:]]*-[[:space:]]*[\"']?GEOSITE,|^[[:space:]]*geosite:[[:space:]]*|^[[:space:]]*'geosite:|^[[:space:]]*-[[:space:]]*[\"']?geosite:" "$_cfg"
 }
 
@@ -63,22 +67,24 @@ detect_proxy() {
 	echo "$proxy"
 }
 
+# Give up below 30 KB/s for 15 s so a stalled source does not block the next one
 _fetch() {
-	url="$1"; target="$2"; proxy="$3"
+	local url="$1" target="$2" proxy="$3"
 	if command -v curl >/dev/null 2>&1; then
 		if [ -n "$proxy" ]; then
-			curl --proxy "$proxy" -fsSL --connect-timeout 15 --max-time 120 -A "Clash/OpenWRT" "$url" -o "$target"
+			curl --proxy "$proxy" -fsSL --connect-timeout 8 --speed-limit 30000 --speed-time 15 --max-time 120 -A "Clash/OpenWRT" "$url" -o "$target"
 		else
-			curl -fsSL --connect-timeout 15 --max-time 120 -A "Clash/OpenWRT" "$url" -o "$target"
+			curl -fsSL --connect-timeout 8 --speed-limit 30000 --speed-time 15 --max-time 120 -A "Clash/OpenWRT" "$url" -o "$target"
 		fi
 		return $?
 	fi
 	wget -q --timeout=120 --user-agent="Clash/OpenWRT" "$url" -O "$target"
 }
 
-# 多源拉取：本机代理 → 国内镜像（gh-proxy / ghfast / jsdelivr）→ 原 URL 兜底
+# 多源拉取：本机代理 → 国内镜像（jsdelivr / gh-proxy）→ 原 URL 兜底
+# Keep these local: callers reuse url and target after the call
 download_to() {
-	url="$1"; target="$2"
+	local url="$1" target="$2" proxy rest owner r1 repo r2 branch path m
 	[ -z "$url" ] && return 1
 
 	proxy="$(detect_proxy)"
@@ -94,18 +100,20 @@ download_to() {
 			repo="${r1%%/*}"; r2="${r1#*/}"
 			branch="${r2%%/*}"; path="${r2#*/}"
 			for m in \
-				"https://gh-proxy.com/${url}" \
-				"https://ghfast.top/${url}" \
-				"https://cdn.jsdelivr.net/gh/${owner}/${repo}@${branch}/${path}"; do
+				"https://cdn.jsdelivr.net/gh/${owner}/${repo}@${branch}/${path}" \
+				"https://gh-proxy.com/${url}"; do
 				_fetch "$m" "$target" "" && return 0
 			done
 			;;
 		https://github.com/*)
-			for m in \
-				"https://gh-proxy.com/${url}" \
-				"https://ghfast.top/${url}"; do
-				_fetch "$m" "$target" "" && return 0
-			done
+			# These repos mirror their latest release in the release branch
+			case "$url" in
+				*/MetaCubeX/meta-rules-dat/releases/download/latest/*|*/xishang0128/geoip/releases/download/latest/*|*/v2fly/*/releases/latest/download/*)
+					rest="${url#https://github.com/}"
+					_fetch "https://cdn.jsdelivr.net/gh/${rest%%/releases/*}@release/${url##*/}" "$target" "" && return 0
+					;;
+			esac
+			_fetch "https://gh-proxy.com/${url}" "$target" "" && return 0
 			;;
 	esac
 
@@ -123,6 +131,14 @@ download_optional() {
 	fi
 	rm -f "$tmp_target" >/dev/null 2>&1
 	if download_to "$url" "$tmp_target"; then
+		# Optional data must not fill up small flash: keep 10 MiB free
+		need_kb=$(( $(wc -c <"$tmp_target") / 1024 + 10240 ))
+		free_kb="$(df -k "${target%/*}" 2>/dev/null | awk 'END {print $(NF-2)}')"
+		if [ -n "$free_kb" ] && [ "$free_kb" -lt "$need_kb" ]; then
+			rm -f "$tmp_target"
+			log "$name skip (not enough free space)"
+			return 0
+		fi
 		mv -f "$tmp_target" "$target" >/dev/null 2>&1 || return 1
 		chmod 644 "$target" >/dev/null 2>&1
 		log "$name updated"
@@ -154,8 +170,8 @@ download_geosite() {
 		return 1
 	fi
 	mv -f "$tmp_target" /etc/clashoo/GeoSite.dat >/dev/null 2>&1 || return 1
-	cp -f /etc/clashoo/GeoSite.dat /etc/clashoo/geosite.dat >/dev/null 2>&1 || true
-	chmod 644 /etc/clashoo/GeoSite.dat /etc/clashoo/geosite.dat >/dev/null 2>&1
+	ln -sf /etc/clashoo/GeoSite.dat /etc/clashoo/geosite.dat >/dev/null 2>&1 || true
+	chmod 644 /etc/clashoo/GeoSite.dat >/dev/null 2>&1
 	log "GeoSite.dat updated"
 	return 0
 }
