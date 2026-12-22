@@ -144,6 +144,7 @@ pub struct Snapshot {
     pub position: f64,
     pub duration: f64,
     pub buffered_position: f64,
+    pub cached_ranges: Vec<[f64; 2]>,
     pub buffering: bool,
     pub audio_output_format: Option<String>,
     pub volume: f64,
@@ -192,6 +193,7 @@ impl Default for Snapshot {
             position: 0.0,
             duration: 0.0,
             buffered_position: 0.0,
+            cached_ranges: Vec::new(),
             buffering: false,
             audio_output_format: None,
             volume: 70.0,
@@ -853,6 +855,7 @@ impl Player {
         let thread = std::thread::Builder::new()
             .name("boxplayer-mpv".into())
             .spawn(move || {
+                let mut queue = queue;
                 let result = run_worker(
                     &owner,
                     &app,
@@ -860,7 +863,7 @@ impl Player {
                     &runtime,
                     &library,
                     &gateway,
-                    queue,
+                    &mut queue,
                     index,
                     loop_playback,
                     initial.clone(),
@@ -876,9 +879,8 @@ impl Player {
                         current.video_ready = false;
                         current.error = None;
                     } else {
-                        if let Some(report) = Incident::start(&app, &current, "unknown", "open_input", None) {
-                            report.finish("failed", "open_input");
-                        }
+                        let url = queue.get(current.queue_index).map(|item| item.media.url.as_str()).unwrap_or_default();
+                        Incident::worker_failure(&app, &current, url, error.code);
                         current.state = "error".into();
                         current.error = Some(error.message);
                     }
@@ -1020,9 +1022,53 @@ fn load(
     if cancel.is_cancelled() {
         return Err(AppError::new("PLAYER_STOPPED", "Playback was stopped", false));
     }
+    snapshot.cached_ranges.clear();
+    mpv.set("cache-on-disk", if preferences.disk_cache && url.starts_with("http") && !tauri::async_runtime::block_on(gateway.is_hls(&url)) { "yes" } else { "no" })?;
+    let proxy_value = if preferences.use_system_proxy {
+        url::Url::parse(&url).ok()
+            .filter(|u| matches!(u.scheme(), "http" | "https"))
+            .and_then(|u| crate::network_proxy::system_proxy_url(&u))
+            .map(|u| u.to_string())
+            .unwrap_or_default()
+    } else {
+        String::new()
+    };
+    mpv.set("http-proxy", &proxy_value)?;
     mpv.load_media(&url, is_remote_disc(item))?;
     Ok(preferences)
 }
+// mpv exposes seekable time spans and a session-wide disk byte count. Do not
+// publish memory-only ranges when disk caching is inactive or the file changed.
+fn active_disk_ranges(mpv: &ffi::Mpv, duration: f64) -> Vec<[f64; 2]> {
+    if mpv.flag("cache-on-disk") != Some(true) {
+        return Vec::new();
+    }
+    disk_ranges(mpv.json("demuxer-cache-state"), duration)
+}
+
+fn disk_ranges(state: Option<serde_json::Value>, duration: f64) -> Vec<[f64; 2]> {
+    let Some(state) = state else { return Vec::new() };
+    if !duration.is_finite() || duration <= 0.0 || state["file-cache-bytes"].as_u64().unwrap_or(0) == 0 {
+        return Vec::new();
+    }
+    let mut ranges: Vec<_> = state["seekable-ranges"].as_array().into_iter().flatten().filter_map(|span| {
+        let start = span["start"].as_f64()?.max(0.0);
+        let end = span["end"].as_f64()?.min(duration);
+        (end > start).then_some([start, end])
+    }).collect();
+    // mpv may list the active seek range first. CSS gradient stops must be monotonic.
+    ranges.sort_by(|a, b| a[0].total_cmp(&b[0]));
+    let mut merged: Vec<[f64; 2]> = Vec::new();
+    for span in ranges {
+        if let Some(last) = merged.last_mut().filter(|last| last[1] >= span[0]) {
+            last[1] = last[1].max(span[1]);
+        } else {
+            merged.push(span);
+        }
+    }
+    merged
+}
+
 fn resume_position(
     settings: &crate::settings::PlaybackPreferences,
     library: &Library,
@@ -1084,6 +1130,12 @@ async fn retry_initial_load(
     mpv.set("start", &position.to_string())?;
     mpv.load_media(proxy, remote_disc)?;
     Ok(true)
+}
+
+fn reload_stream(mpv: &mut ffi::Mpv, gateway: &Gateway, disk_cache: bool, url: &str) -> Result<(), AppError> {
+    let enabled = disk_cache && url.starts_with("http") && !tauri::async_runtime::block_on(gateway.is_hls(url));
+    mpv.set("cache-on-disk", if enabled { "yes" } else { "no" })?;
+    reload_hls_session(mpv, url)
 }
 
 fn reload_hls_session(mpv: &mut ffi::Mpv, url: &str) -> Result<(), AppError> {
@@ -1234,7 +1286,7 @@ fn run_worker(
     runtime: &std::path::Path,
     library: &Library,
     gateway: &Arc<Gateway>,
-    mut queue: Vec<PlayItem>,
+    mut queue: &mut Vec<PlayItem>,
     mut index: usize,
     mut queue_loop: bool,
     mut state: Snapshot,
@@ -1323,6 +1375,7 @@ fn run_worker(
             state.position = 0.0;
             state.duration = 0.0;
             state.buffered_position = 0.0;
+            state.cached_ranges.clear();
             state.buffering = false;
             state.video_ready = false;
             state.video_width = 0;
@@ -1630,7 +1683,7 @@ fn run_worker(
                         let position = mpv.number("time-pos").unwrap_or(state.position).max(0.0);
                         let tracks = RecoveryTracks::capture(&mpv, &sidecars);
                         sidecars.cancel_pending(&mut mpv);
-                        match reload_hls_session(&mut mpv, &replacement.proxy) {
+                        match reload_stream(&mut mpv, gateway, playback_defaults.disk_cache, &replacement.proxy) {
                             Ok(()) => {
                                 pending_quality = Some(PendingQuality {
                                     replacement, reply,
@@ -1643,6 +1696,7 @@ fn run_worker(
                                 state.state = "loading".into();
                                 state.error = None;
                                 state.buffered_position = position;
+                                state.cached_ranges.clear();
                                 loaded = false;
                                 pending_seek = None;
                                 state.timeline_revision += 1;
@@ -1783,7 +1837,7 @@ fn run_worker(
             );
             if let Some(report) = &mut diagnostic { report.retry(); }
             let _ = change.reply.send(Err(quality_unavailable()));
-            reload_hls_session(&mut mpv, &proxies.urls[0])?;
+            reload_stream(&mut mpv, gateway, playback_defaults.disk_cache, &proxies.urls[0])?;
         }
         let event = mpv.wait_playback_event(if cfg!(target_os = "linux") { 0.008 } else { 0.04 });
         if load_cancel.is_cancelled() {
@@ -1819,7 +1873,7 @@ fn run_worker(
                             if position > 0.0 && seek_exact(&mut mpv, &mut pending_seek, position).is_err() {
                                 let change = pending_quality.take().unwrap();
                                 let _ = change.reply.send(Err(quality_unavailable()));
-                                reload_hls_session(&mut mpv, &proxies.urls[0])?;
+                                reload_stream(&mut mpv, gateway, playback_defaults.disk_cache, &proxies.urls[0])?;
                                 continue;
                             }
                             recovery_position = None;
@@ -1836,6 +1890,13 @@ fn run_worker(
                                 remote_subtitles.retain(|subtitle| !subtitle.media.file_id.starts_with(&server_prefix));
                                 remote_subtitles.extend(subtitles);
                             }
+                        }
+                        // An opaque source may only reveal its playlist MIME during load.
+                        if mpv.string("file-format").is_some_and(|format| format.contains("hls"))
+                            || proxies.urls.first().is_some_and(|url| tauri::async_runtime::block_on(gateway.is_hls(url)))
+                        {
+                            mpv.set("cache-on-disk", "no")?;
+                            state.cached_ranges.clear();
                         }
                         audio_monitor = dolby::Monitor::default();
                         loaded = true;
@@ -1967,7 +2028,7 @@ fn run_worker(
                                     );
                                     if let Some(report) = &mut diagnostic { report.retry(); }
                                     let _ = change.reply.send(Err(quality_unavailable()));
-                                    reload_hls_session(&mut mpv, &proxies.urls[0])?;
+                                    reload_stream(&mut mpv, gateway, playback_defaults.disk_cache, &proxies.urls[0])?;
                                 }
                                 continue;
                             }
@@ -2014,9 +2075,10 @@ fn run_worker(
                                             .unwrap_or_else(|| RecoveryTracks::capture(&mpv, &sidecars)),
                                     );
                                     sidecars.cancel_pending(&mut mpv);
+                                    state.cached_ranges.clear();
                                     loaded = false;
                                     pending_seek = None;
-                                    reload_hls_session(&mut mpv, &url)?;
+                                    reload_stream(&mut mpv, gateway, playback_defaults.disk_cache, &url)?;
                                     state.timeline_revision += 1;
                                     state.video_ready = false;
                                     state.state = "loading".into();
@@ -2051,6 +2113,7 @@ fn run_worker(
                                             }
                                         }
                                     }
+                                    state.cached_ranges.clear();
                                     loaded = false;
                                     pending_seek = None;
                                     state.video_ready = false;
@@ -2073,6 +2136,7 @@ fn run_worker(
                                 if loaded && state.video_ready {
                                     if let Some(report) = diagnostic.take() { report.finish("recovered", "during_playback"); }
                                 }
+                                state.cached_ranges.clear();
                                 state.state = "ended".into();
                             }
                         }
@@ -2102,6 +2166,11 @@ fn run_worker(
                     }
                 }
             }
+            state.cached_ranges = if playback_defaults.disk_cache && state.state != "ended" {
+                active_disk_ranges(&mpv, state.duration)
+            } else {
+                Vec::new()
+            };
             state.buffered_position = mpv
                 .number("demuxer-cache-time")
                 .filter(|v| v.is_finite())
@@ -2208,6 +2277,7 @@ fn run_worker(
     drop(proxies);
     // Destroy mpv before its host window; native render callbacks can synchronously touch AppKit.
     drop(mpv);
+    state.cached_ranges.clear();
     state.state = "idle".into();
     owner.publish(app, state);
     Ok(())

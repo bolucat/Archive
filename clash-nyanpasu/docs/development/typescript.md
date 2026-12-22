@@ -232,6 +232,34 @@ Use a feature-scoped context and hook when multiple descendants share state or
 callbacks; expose only the values they share. Keep each page's composition and
 page-specific data selection in its route.
 
+## Handle DOM events without unnecessary effects
+
+Use React event props on the owning element instead of registering `document` or
+`window` listeners inside `useEffect` when the events stay inside that subtree.
+
+- Use React capture props (`onPointerDownCapture`, `onContextMenuCapture`, and
+  similar) when a wrapper or provider must observe an event before descendants
+  or Radix triggers handle it. React capture traverses portals inside the same
+  tree without leaking global listeners across unrelated UI.
+- Reserve `useEffect` + `addEventListener` for genuine external sources such as
+  `window` `resize`/`scroll`, `document` `visibilitychange`, `storage`, custom
+  window events, or listeners that require `{ passive: false }`.
+- Narrow event targets with `instanceof Element` (or the specific element type)
+  instead of casting `event.target as Element`.
+- Handle every trigger modality when tracking pointer or context-menu origins.
+  Do not assume `event.button === 2`: Radix `ContextMenuTrigger` opens on
+  `pointerType !== 'mouse'` long-presses (`button === 0`), while keyboard
+  shortcuts (`Shift+F10`, Menu key) and macOS `Ctrl+click` fire `contextmenu`
+  without a secondary-button `pointerdown`. Extract a small helper when more
+  than one handler captures the same state, such as target and selection.
+- Preserve native touch/pen text selection on selectable text
+  (`user-select !== 'none'`) and text-entry controls. Do not call
+  `event.preventDefault()` or open a custom modal context menu over a touch
+  long-press selection gesture, and restore `-webkit-touch-callout: default` on
+  selectable regions. Style selection highlights and floating context menus with
+  M3E / Android 17 semantic tokens (`primary-container` / `on-primary-container`
+  and `surface="glass"`) rather than raw color literals.
+
 ## Choose the control for a setting value
 
 A setting that takes one value from a fixed set is a row with its title and optional
@@ -398,7 +426,11 @@ a grid with one choice per resource, may keep its specialized control.
     `connections`, `settings`, and profile detail) use `PageTitle` inside
     `AppContentScrollArea` (or `ScrollArea`). Hubs reached from `/main/more`
     pass `backTo="/main/more"` so narrow views show a back button to More while
-    desktop hides it (`md:hidden`).
+    desktop hides it (`md:hidden`). From 600px up, the `settings`, `proxies`
+    and `profiles` hubs are a list pane beside their pages (see
+    [Adaptive width tiers](design-language.md#adaptive-width-tiers)): the pane
+    starts with the list, as on desktop, and the hub URL redirects to its
+    default page. Profiles leads back to More through the navbar.
   - **Full-height tool pages with a top toolbar** (`profiles/global` and
     `profiles/inspect`) use `PageToolbar` from `@/components/page-toolbar` at
     the top of the page. A narrow `profiles/global` stacks its columns in one
@@ -411,13 +443,27 @@ a grid with one choice per resource, may keep its specialized control.
     actions. On a narrow window the way back, `ReturnButton` and the page
     actions move into a `PageTitle` at the top of the list's own scroll area,
     so its large title scrolls away with the cards, and the dock keeps search,
-    tabs, filters and an action on the whole list, such as closing all
-    connections. A virtual list below the title offsets its rows by
-    `useScrollMargin`, and a control it owns, such as its sort menu, renders
-    into a slot in the title's actions.
+    removable filters and an action on the whole list, such as closing all
+    connections. A dock with nothing left in it is not rendered. A virtual list below the title offsets its rows by
+    `useScrollMargin`, and a control it owns, such as its sort choices, renders
+    into a slot in the filter drawer.
   - **Subpages hide the narrow-window navbar**: a page whose crumb has a parent
     has its own way back, so the floating navbar slides away and the page's
-    bottom dock takes its place and margins.
+    bottom dock takes its place and margins. A page that shows what its hub
+    offers is not such a subpage: it keeps the navbar and has no back button. A
+    hub declares `crumb.hub` when that holds on desktop, plus `crumb.medium`
+    when it holds from 600px; `route-crumbs.ts` decides this for both.
+  - **Filters and sort below 900px** go into one bottom `Drawer` opened by a
+    filter button; search and actions on the whole list stay outside (see
+    [Adaptive width tiers](design-language.md#adaptive-width-tiers)).
+    The button, drawer shell and sections are in
+    `(main)/main/_modules/filter-drawer.tsx`; `connections/list`,
+    `proxies/group`, `rules/list`, `logs/list` and `topology` pass their own
+    sections to it.
+  - **`connections/list` from 600px to 899px** splits into the cards and the
+    selected connection's details. It has no dock: the header with the filter
+    button and the toolbar head the list, and both panes scroll under the navbar
+    (`data-app-content-scroll-area`).
   - **ScrollArea sticky contract**: `ScrollArea` / `AppContentScrollArea` viewports
     must allow their inner wrapper to grow past the viewport height
     (`min-h-full! shrink-0!`) on scrolling pages so `PageTitle`'s `sticky top-0`
@@ -496,14 +542,14 @@ a grid with one choice per resource, may keep its specialized control.
 
 ## What is enforced
 
-| Requirement                                                                                                                | Enforcement                         |
-| -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Mechanical formatting, imports, Tailwind class ordering                                                                    | Prettier                            |
-| Existing correctness, hooks, props, and import rules                                                                       | Oxlint                              |
-| Radix boundary                                                                                                             | Oxlint error outside `frontend/ui/` |
-| Types                                                                                                                      | Package TypeScript checks           |
-| CSS declarations and selectors                                                                                             | Existing Stylelint configuration    |
-| Meaningful slots, reusable constants, logical blank lines, readable class lists, component reuse, design and i18n grouping | Mandatory code review               |
+| Requirement                                                                                                                                    | Enforcement                         |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Mechanical formatting, imports, Tailwind class ordering                                                                                        | Prettier                            |
+| Existing correctness, hooks, props, and import rules                                                                                           | Oxlint                              |
+| Radix boundary                                                                                                                                 | Oxlint error outside `frontend/ui/` |
+| Types                                                                                                                                          | Package TypeScript checks           |
+| CSS declarations and selectors                                                                                                                 | Existing Stylelint configuration    |
+| Meaningful slots, reusable constants, logical blank lines, readable class lists, component reuse, DOM event handling, design and i18n grouping | Mandatory code review               |
 
 Run `pnpm lint:oxlint`, `pnpm lint:prettier`, and `pnpm typecheck` as appropriate.
 The [Oxlint import rule](https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-restricted-imports)

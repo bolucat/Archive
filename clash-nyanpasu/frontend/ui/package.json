@@ -29,14 +29,14 @@
     "motion": "15.0.2",
     "radix-ui": "1.8.4",
     "react-aria-components": "1.23.0",
-    "shiki": "4.7.0"
+    "shiki": "4.8.2"
   },
   "peerDependencies": {
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@iconify/json": "2.2.572",
+    "@iconify/json": "2.2.573",
     "@types/d3": "7.4.3",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

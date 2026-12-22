@@ -9,6 +9,7 @@ import LanguageRounded from '~icons/material-symbols/language-rounded'
 import MoreVertRounded from '~icons/material-symbols/more-vert-rounded'
 import NotificationsRounded from '~icons/material-symbols/notifications-rounded'
 import PaletteRounded from '~icons/material-symbols/palette-rounded'
+import RestartAltRounded from '~icons/material-symbols/restart-alt-rounded'
 import SettingsRounded from '~icons/material-symbols/settings-rounded'
 import ShareRounded from '~icons/material-symbols/share-rounded'
 import TuneRounded from '~icons/material-symbols/tune-rounded'
@@ -98,6 +99,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
+  ScrollArea,
   SharedTooltip,
   SharedTooltipTrigger,
   Slider,
@@ -113,6 +115,7 @@ import {
   useToast,
   type AlertTone,
 } from '@nyanpasu/ui'
+import { cn } from '@nyanpasu/utils'
 import { PageHeader, SpecimenCard } from '../../studio/stage'
 
 function DeviceNameEditRow() {
@@ -207,12 +210,15 @@ function PortEditRow() {
           <Button
             type="button"
             variant="basic"
+            icon
+            aria-label="Reset"
+            title="Reset"
             onClick={() => {
               setDraft(7890)
               setError(null)
             }}
           >
-            Reset
+            <RestartAltRounded className="size-5" aria-hidden />
           </Button>
         }
         onOpen={() => {
@@ -286,8 +292,54 @@ function ServiceLicenseDialogRow() {
         </DialogBody>
 
         <DialogFooter>
-          <DialogClose variant="stroked">Close</DialogClose>
+          <DialogClose>Close</DialogClose>
           <DialogClose variant="flat">Acknowledge</DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </>
+  )
+}
+
+const SCROLL_DIALOG_RULES = Array.from(
+  { length: 32 },
+  (_, index) => `DOMAIN-SUFFIX,service-${index + 1}.example.com,Proxy`,
+)
+
+function ScrollableDialogRow() {
+  return (
+    <>
+      <DialogTrigger asChild>
+        <ItemAction
+          title="Rule Preview"
+          description="Scroll area body · fixed header & footer"
+        />
+      </DialogTrigger>
+
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Rule Preview</DialogTitle>
+          <DialogDescription>
+            Only the list scrolls; the title and actions stay in place.
+          </DialogDescription>
+        </DialogHeader>
+
+        <DialogBody className="p-0">
+          <ScrollArea className="max-h-[50vh] min-h-0" fade="vertical">
+            <ul className="flex flex-col gap-2 px-4 py-2">
+              {SCROLL_DIALOG_RULES.map((rule) => (
+                <li
+                  key={rule}
+                  className="bg-surface-container rounded-medium px-3 py-2 font-mono text-xs break-all"
+                >
+                  {rule}
+                </li>
+              ))}
+            </ul>
+          </ScrollArea>
+        </DialogBody>
+
+        <DialogFooter>
+          <DialogClose variant="flat">Close</DialogClose>
         </DialogFooter>
       </DialogContent>
     </>
@@ -468,13 +520,17 @@ export function OverlaysFeedbackPage() {
   <DialogTrigger asChild>
     <ItemAction title="Core Service & License Info" />
   </DialogTrigger>
-  <DialogContent size="2xl" divider>
+  <DialogContent size="2xl">
     <DialogHeader>
       <DialogTitle>Clash Nyanpasu Core Service</DialogTitle>
     </DialogHeader>
-    <DialogBody>...</DialogBody>
+    <DialogBody className="p-0">
+      <ScrollArea className="max-h-[50vh] min-h-0" fade="vertical">
+        <div className="px-4 py-2">...</div>
+      </ScrollArea>
+    </DialogBody>
     <DialogFooter>
-      <DialogClose variant="stroked">Close</DialogClose>
+      <DialogClose>Close</DialogClose>
     </DialogFooter>
   </DialogContent>
 </Dialog>`}
@@ -489,6 +545,9 @@ export function OverlaysFeedbackPage() {
             </Dialog>
             <Dialog>
               <ServiceLicenseDialogRow />
+            </Dialog>
+            <Dialog>
+              <ScrollableDialogRow />
             </Dialog>
           </ItemGroup>
         </div>
@@ -686,9 +745,11 @@ export function OverlaysFeedbackPage() {
     <Button variant="flat">Open Dialog</Button>
   </ModalTrigger>
   <ModalContent>
-    <div className="bg-surface-container-high w-96 rounded-extra-large p-6">
-      <ModalTitle>Confirm Action</ModalTitle>
-      <ModalClose variant="flat">Done</ModalClose>
+    <div className="bg-surface-container-high w-96 rounded-extra-large">
+      <ModalTitle className="p-4 pb-2">Confirm Action</ModalTitle>
+      <div className="flex justify-end p-2">
+        <ModalClose variant="flat">Done</ModalClose>
+      </div>
     </div>
   </ModalContent>
 </Modal>`}
@@ -700,8 +761,8 @@ export function OverlaysFeedbackPage() {
               </ModalTrigger>
               <AnchorMenuTrigger />
               <ModalContent>
-                <div className="bg-surface-container-high text-on-surface rounded-extra-large flex w-[min(92vw,26rem)] flex-col gap-4 p-6 shadow-xl">
-                  <div className="flex flex-col gap-1.5">
+                <div className="bg-surface-container-high text-on-surface rounded-extra-large flex w-[min(92vw,26rem)] flex-col shadow-xl">
+                  <div className="flex flex-col gap-1.5 p-4 pb-2">
                     <ModalTitle className="text-lg font-semibold">
                       Shared-Origin Modal
                     </ModalTitle>
@@ -712,7 +773,7 @@ export function OverlaysFeedbackPage() {
                     </ModalDescription>
                   </div>
 
-                  <div className="flex justify-end gap-2">
+                  <div className="flex justify-end gap-2 p-2">
                     <ModalClose variant="basic">Cancel</ModalClose>
                     <ModalClose variant="flat">Confirm</ModalClose>
                   </div>
@@ -725,17 +786,17 @@ export function OverlaysFeedbackPage() {
             </Button>
 
             <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
-              <DrawerContent className="max-w-xl p-6">
+              <DrawerContent className="max-w-xl">
                 <DrawerHandle />
-                <DrawerTitle className="mt-4 text-lg font-semibold">
+                <DrawerTitle className="p-4 pb-2 text-lg font-semibold">
                   Bottom Sheet Drawer
                 </DrawerTitle>
-                <p className="text-on-surface-variant mt-2 text-sm leading-5">
+                <p className="text-on-surface-variant px-4 py-2 text-sm leading-5">
                   Rises smoothly on an M3E spatial spring with
                   surface-container-low ground and rounded-t-extra-large
                   geometry.
                 </p>
-                <div className="mt-6 flex justify-end">
+                <div className="flex justify-end p-2">
                   <DrawerClose asChild>
                     <Button variant="flat">Close Drawer</Button>
                   </DrawerClose>
@@ -793,7 +854,7 @@ export function OverlaysFeedbackPage() {
                   Right-click for ContextMenu
                 </div>
               </ContextMenuTrigger>
-              <ContextMenuContent>
+              <ContextMenuContent surface="glass">
                 <ContextMenuItem>
                   <EditRounded />
                   <span>Inspect node</span>
@@ -809,6 +870,99 @@ export function OverlaysFeedbackPage() {
           </div>
         </SpecimenCard>
       </div>
+
+      <SpecimenCard
+        title="Touch ContextMenu & Native Text Selection"
+        description="On non-selectable chrome, mouse right-click, touch/pen long-press, keyboard Shift+F10, and macOS Ctrl+click open an Android 17 frosted-glass ContextMenu. On selectable text and text inputs, touch long-press yields to native selection handles and callout (-webkit-touch-callout: default) using semantic primary-container highlights."
+        slots={['context-menu-trigger', 'context-menu-content']}
+        code={`<ContextMenu open={open} onOpenChange={handleOpenChange}>
+  <ContextMenuTrigger
+    asChild
+    onPointerDownCapture={handlePointerDownCapture}
+    onPointerUpCapture={handlePointerReleaseCapture}
+    onPointerCancelCapture={handlePointerReleaseCapture}
+    onContextMenuCapture={handleContextMenuCapture}
+  >
+    {children}
+  </ContextMenuTrigger>
+  <ContextMenuContent surface="glass">...</ContextMenuContent>
+</ContextMenu>`}
+      >
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <div className="text-on-surface text-xs font-semibold">
+              UI Chrome (`select-none`)
+            </div>
+            <ContextMenu>
+              <ContextMenuTrigger asChild>
+                <div
+                  className={cn(
+                    'bg-surface-container-low border-outline-variant/40',
+                    'text-on-surface-variant rounded-extra-large border',
+                    'flex min-h-24 cursor-context-menu flex-col justify-center gap-1 p-4 select-none',
+                  )}
+                >
+                  <span className="text-on-surface text-sm font-medium">
+                    Dashboard widget tile
+                  </span>
+                  <span className="text-xs">
+                    Right-click or long-press to open the frosted glass menu.
+                  </span>
+                </div>
+              </ContextMenuTrigger>
+              <ContextMenuContent surface="glass">
+                <ContextMenuItem>
+                  <EditRounded />
+                  <span>Edit widgets</span>
+                </ContextMenuItem>
+                <ContextMenuItem>
+                  <ShareRounded />
+                  <span>Add widget</span>
+                </ContextMenuItem>
+              </ContextMenuContent>
+            </ContextMenu>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <div className="text-on-surface text-xs font-semibold">
+              Selectable Text & Inputs (`select-text`)
+            </div>
+            <div
+              className={cn(
+                'bg-surface-container-low border-outline-variant/40',
+                'rounded-extra-large border p-4',
+                'flex flex-col gap-3',
+              )}
+            >
+              <p
+                className={cn(
+                  'text-on-surface text-xs leading-5 select-text',
+                  'selection:bg-primary-container selection:text-on-primary-container',
+                  '[-webkit-touch-callout:default]',
+                )}
+              >
+                Long-press this log text on touch to drag native selection
+                handles without a modal menu interrupting it. Sample:{' '}
+                <mark className="bg-primary-container text-on-primary-container rounded-extra-small px-1">
+                  proxy=jp-01 latency=42ms
+                </mark>
+              </p>
+
+              <Input
+                defaultValue="https://example.com/subscription"
+                aria-label="Editable URL sample"
+              />
+
+              <div className="text-on-surface-variant flex flex-wrap items-center gap-2 text-[11px]">
+                <span className="bg-primary-container/55 rounded-extra-small px-1.5 py-0.5 font-mono">
+                  bg-primary-container/55
+                </span>
+                <span>Open-menu selection overlay token (no raw blue RGB)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </SpecimenCard>
 
       <SpecimenCard
         title="AdaptiveDialog & HoverCard"

@@ -8,9 +8,9 @@ import { Modal } from '@nyanpasu/ui/modal'
 import { ScrollArea } from '@nyanpasu/ui/scroll-area'
 import { QueryClient } from '@tanstack/react-query'
 import {
-  CardSortMenuSlot,
-  CardSortSlotProvider,
-} from '../src/pages/(main)/main/connections/list/_modules/card-sort-slot'
+  FilterSlot,
+  FilterSlotProvider,
+} from '../src/pages/(main)/main/_modules/filter-drawer'
 import { ConnectionCard } from '../src/pages/(main)/main/connections/list/_modules/connection-card'
 import ConnectionsCardList from '../src/pages/(main)/main/connections/list/_modules/connections-card-list'
 import type { ConnectionColumn } from '../src/pages/(main)/main/connections/list/_modules/connections-table'
@@ -64,14 +64,14 @@ function mountList({
     return (
       <Modal>
         <TestQueryProvider client={queries} kvPersistence="local">
-          <CardSortSlotProvider>
+          <FilterSlotProvider>
             <button
               type="button"
               data-remount={mount}
               onClick={() => setMount((n) => n + 1)}
             />
             {/* The page title the sort menu shows in. */}
-            <CardSortMenuSlot />
+            <FilterSlot />
 
             <ScrollArea key={mount} className="h-[40rem]">
               <ConnectionsCardList
@@ -102,7 +102,7 @@ function mountList({
                 focusRowId={focusRowId}
               />
             </ScrollArea>
-          </CardSortSlotProvider>
+          </FilterSlotProvider>
         </TestQueryProvider>
       </Modal>
     )
@@ -136,14 +136,13 @@ test('renders only the cards near the viewport', async ({ onTestFinished }) => {
   expect(hosts(container)[0]).toBe('host-1.example.com')
 })
 
-test('sorts by the column chosen in the sort menu and keeps it across remounts', async ({
+test('sorts by the chosen column and keeps it across remounts', async ({
   onTestFinished,
 }) => {
   const { container, cleanup } = mountList({})
   onTestFinished(cleanup)
 
-  await page.getByRole('button', { name: 'Sort' }).click()
-  await page.getByRole('menuitem', { name: 'Downloaded' }).click()
+  await page.getByRole('button', { name: 'Downloaded' }).click()
 
   // The first sort of a number goes from the largest.
   await expect.poll(() => hosts(container)[0]).toBe('host-200.example.com')

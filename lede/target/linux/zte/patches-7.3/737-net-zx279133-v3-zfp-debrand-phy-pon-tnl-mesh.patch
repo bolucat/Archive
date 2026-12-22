@@ -31,7 +31,73 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
 
 --- a/include/uapi/linux/zte_npu_ctl.h
 +++ b/include/uapi/linux/zte_npu_ctl.h
-@@ -413,6 +413,97 @@
+@@ -92,14 +92,18 @@
+ 					 ZTE_NPU_QOS_F_4IN6_PPPOE_ENABLED | \
+ 					 ZTE_NPU_QOS_F_QUEUE_SPLIT)
+ 
++#define ZTE_NPU_QOS_QUEUE_PORT		8U
++#define ZTE_NPU_QOS_QUEUE_WAN_DL_PIPE	9U
++
+ struct zte_npu_qos_shaper_entry {
+ 	char  ifname[16];
+ 	__u8  port;
+-	__u8  queue;		/* 0..7, or 8 for aggregate port */
++	__u8  queue;		/* 0..7, 8 for aggregate port, 9 for PLCR 4095 WAN-DL pipe */
+ 	__u8  applied;
+ 	__u8  uncertain;
+ 	__u8  bdp_red;
+-	__u8  reserved[3];
++	__u8  ecn_mark;
++	__u8  reserved[2];
+ 	__u32 rate_kbps;
+ 	__u32 nominal_kbps;
+ 	__u32 fill_time;
+@@ -112,10 +116,12 @@
+ struct zte_npu_qos_sched_entry {
+ 	char  ifname[16];
+ 	__u8  port;
+-	__u8  strict_queue;	/* 0..7, or 8 for all-DWRR */
++	__u8  strict_queue;	/* 0..7, 8 for all-DWRR, 0xff for multi-bit strict_mask */
+ 	__u8  applied;
+ 	__u8  uncertain;
+-	__u32 reserved;
++	__u8  strict_mask;	/* 8-bit SP/DWRR bitmap (BIT(q)=1 -> SP) */
++	__u8  secsch_en;	/* 1 when PON stage-2 SECSCH (0x28340) is active */
++	__u16 secsch_sp_mask;
+ 	__u64 owner;
+ 	__u32 weights[8];
+ };
+@@ -136,6 +142,13 @@
+ #define ZTE_NPU_QOS_OP_SET_SCHED	3U
+ #define ZTE_NPU_QOS_OP_CLEAR_SCHED	4U
+ #define ZTE_NPU_QOS_OP_SET_FLAGS	5U
++#define ZTE_NPU_QOS_OP_WAN_DL_PIPE_SET	6U
++#define ZTE_NPU_QOS_OP_SECSCH_SET	7U
++
++#define ZTE_NPU_QOS_PIPE_F_ECN_MARK		(1U << 0)
++#define ZTE_NPU_QOS_PIPE_F_USE_STRICT_MASK	(1U << 1)
++#define ZTE_NPU_QOS_PIPE_F_ALL_MASK		(ZTE_NPU_QOS_PIPE_F_ECN_MARK | \
++						 ZTE_NPU_QOS_PIPE_F_USE_STRICT_MASK)
+ 
+ struct zte_npu_qos_op_req {
+ 	__u32 version;
+@@ -143,12 +156,13 @@
+ 	char  ifname[16];
+ 	__u8  queue;
+ 	__u8  strict_queue;
+-	__u16 reserved;
++	__u8  strict_mask;
++	__u8  pipe_flags;
+ 	__u32 rate_kbps;
+ 	__u32 cap_raw;
+ 	__u32 flags_mask;
+ 	__u32 flags_val;
+-	__u32 reserved2;
++	__u32 cir_kbps;
+ 	__u32 weights[8];
+ };
+ 
+@@ -413,6 +427,97 @@
  
  #define ZTE_NPU_CTL_IOC_TUN_OP		_IOWR(ZTE_NPU_CTL_IOC_MAGIC, 0x0a, struct zte_npu_tun_op_req)
  
@@ -200,7 +266,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  #include <linux/bitfield.h>
  #include <linux/capability.h>
  #include <linux/compat.h>
-@@ -11,8 +12,11 @@
+@@ -12,8 +13,11 @@
  #include <linux/miscdevice.h>
  #include <linux/module.h>
  #include <linux/mutex.h>
@@ -212,7 +278,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  #include <linux/regmap.h>
  #include <linux/spi/spi.h>
  #include <linux/uaccess.h>
-@@ -35,9 +39,26 @@
+@@ -36,9 +40,26 @@
  #define ZX201_RJ45_MII_CTRL	0x1fc0000
  #define ZX201_RJ45_PMA_CTRL	0x1840000
  #define ZX201_PCS_CTRL2		0x1c
@@ -239,7 +305,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  
  #define ZX201_MAC_TX_CTRL	0x000
  #define ZX201_MAC_RX_CTRL	0x004
-@@ -77,12 +98,19 @@
+@@ -78,12 +99,19 @@
  #define ZX201_RJ45_UNI_CTRL	0x080054
  #define ZX201_RJ45_PLL_STATUS	0x0800cc
  #define ZX201_RJ45_PLL_LOCK	GENMASK(2, 0)
@@ -259,7 +325,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  
  static int miniolt_serdes = -1;
  module_param(miniolt_serdes, int, 0444);
-@@ -535,6 +563,30 @@
+@@ -536,6 +564,30 @@
  	0x00000000,
  };
  
@@ -290,7 +356,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  static int zx201_prepare_pcs(struct regmap *map, unsigned int pcs_ctrl,
  			     unsigned int mii_ctrl)
  {
-@@ -568,6 +620,109 @@
+@@ -569,6 +621,109 @@
  	return regmap_write(map, ctrl, control & ~MDIO_CTRL1_LPOWER);
  }
  
@@ -400,7 +466,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  static int zx201_mac_configure(struct regmap *map, unsigned int base,
  			       unsigned int speed)
  {
-@@ -644,13 +799,76 @@
+@@ -645,13 +800,76 @@
  	return zx201_mac_configure(map, ZX201_INNERPORT_MAC, 0);
  }
  
@@ -479,7 +545,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	if (!node)
  		return -ENODEV;
  	phydev = of_phy_find_device(node);
-@@ -665,7 +883,7 @@
+@@ -666,7 +884,7 @@
  		ret = 0; /* netdev owns PHY init once attached */
  		goto out;
  	}
@@ -488,7 +554,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	ret = phy_init_hw(phydev);
  	if (ret)
  		goto out;
-@@ -679,42 +897,201 @@
+@@ -680,42 +898,201 @@
  	return ret;
  }
  
@@ -710,7 +776,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  }
  
  static void zx201_disable_pon(void *context)
-@@ -897,6 +1274,118 @@
+@@ -898,6 +1275,118 @@
  }
  static DEVICE_ATTR_ADMIN_RO(miniolt_gpon_counters);
  
@@ -829,7 +895,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  static int zx201_rj45_phy_status(struct device *dev, unsigned int *speed,
  				bool *full_duplex)
  {
-@@ -905,7 +1394,7 @@
+@@ -906,7 +1395,7 @@
  	bool link;
  	int ret;
  
@@ -838,7 +904,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	if (!np)
  		return -ENODEV;
  	phydev = of_phy_find_device(np);
-@@ -913,44 +1402,104 @@
+@@ -914,44 +1403,104 @@
  	if (!phydev)
  		return -ENODEV;
  
@@ -972,7 +1038,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	ssize_t len;
  	int ret;
  
-@@ -959,13 +1508,20 @@
+@@ -960,13 +1509,20 @@
  		ret = regmap_read(map, ZX201_UNI_RX_STATUS, &cpu_rx);
  	if (!ret)
  		ret = regmap_read(map, ZX201_RJ45_PLL_STATUS, &rj45_pll);
@@ -996,7 +1062,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	if (ret)
  		return ret;
  	len += sysfs_emit_at(buf, len,
-@@ -1026,6 +1582,16 @@
+@@ -1027,6 +1583,16 @@
  
  struct zx201_bus {
  	struct spi_device *spi;
@@ -1013,7 +1079,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	u32 frame_gap_us;
  	bool split_write;
  };
-@@ -1252,26 +1818,180 @@
+@@ -1253,28 +1819,182 @@
  	return devm_gpiochip_add_data(dev, &zg->gc, zg);
  }
  
@@ -1163,8 +1229,10 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  static int zx201_probe(struct spi_device *spi)
  {
 +	phy_interface_t rj45_iface;
+ 	struct gpio_desc *rst_gpio;
  	struct zx201_bus *bus;
  	struct regmap *regmap;
+ 	u32 assert_us = 20000, settle_us = 50000;
  	unsigned int id;
 -	bool dt_miniolt, en_serdes, en_compat;
 +	bool dt_miniolt, miniolt_only, en_serdes, en_compat;
@@ -1192,10 +1260,10 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	if (IS_ERR(regmap))
  		return dev_err_probe(&spi->dev, PTR_ERR(regmap), "regmap setup failed\n");
 +	bus->regmap = regmap;
- 	ret = regmap_read(regmap, ZX201_ID_REG, &id);
- 	if (ret)
- 		return dev_err_probe(&spi->dev, ret, "chip ID read failed\n");
-@@ -1286,9 +2006,12 @@
+ 
+ 	ret = of_property_read_u32(spi->dev.of_node, "reset-assert-us", &assert_us);
+ 	if (ret && ret != -EINVAL)
+@@ -1315,9 +2035,12 @@
  		dev_info(&spi->dev, "ZX279201 management interface, chip ID %08x\n", id);
  	}
  
@@ -1211,7 +1279,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	ret = devm_add_action_or_reset(&spi->dev, zx201_disable_ports, regmap);
  	if (ret)
  		return ret;
-@@ -1296,15 +2019,40 @@
+@@ -1325,15 +2048,40 @@
  	ret = zx201_configure_cpu_port(regmap);
  	if (ret)
  		return dev_err_probe(&spi->dev, ret, "XMAC0 innerport 10GBASE-R setup failed\n");
@@ -6906,7 +6974,15 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  {
 --- a/drivers/net/ethernet/zte/zx279133-offload-api.c
 +++ b/drivers/net/ethernet/zte/zx279133-offload-api.c
-@@ -492,6 +492,12 @@
+@@ -18,6 +18,7 @@
+ #include <linux/zte_nppt_offload.h>
+ #include <linux/zte_nppt_woe.h>
+ #include <net/flow_offload.h>
++#include <net/rtnetlink.h>
+ #include <uapi/linux/zte_npu_ctl.h>
+ #include <net/dsa.h>
+ #include <net/dsa_zx279133_rtl8372n.h>
+@@ -492,6 +493,12 @@
  }
  EXPORT_SYMBOL_GPL(zte_nppt_host_put);
  
@@ -6919,13 +6995,36 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  void zte_nppt_hosts_show(struct zte_nppt *np, struct seq_file *s)
  {
  	zx279133_hosts_show(np->hosts, s);
-@@ -627,17 +633,23 @@
+@@ -627,19 +634,52 @@
   * WAN port, or the transport VID of a LAN port. A LAN port switched to
   * WAN-type, a second WAN, counts as WAN; 0 when a LAN device is not one port.
   */
 +int (*zx279133_pon_flow_gem_vid_hook)(u16 vlan_id, u8 pcp, u16 *gem_id,
 +				      u8 *tcont_idx, u16 *wire_vid_out);
 +EXPORT_SYMBOL_GPL(zx279133_pon_flow_gem_vid_hook);
++
++/*
++ * Tunnel netdevs never have an NPU port. Some carry their underlay link in
++ * iflink (sit, gre or vxlan created with "dev X"), which the lan_ndev iflink
++ * test below would otherwise take for a LAN VLAN upper and forward the inner
++ * packet unencapsulated. Refuse them by kind unconditionally.
++ */
++static const char * const zx279133_flow_tunnel_kinds[] = {
++	"wireguard", "xfrm", "tun", "ovpn", "vti", "vti6",
++	"sit", "ipip", "gre", "gretap", "erspan",
++	"ip6tnl", "ip6gre", "ip6gretap", "ip6erspan",
++	"vxlan", "geneve",
++};
++
++static bool zx279133_flow_dev_is_tunnel(const struct net_device *dev)
++{
++	const struct rtnl_link_ops *ops = READ_ONCE(dev->rtnl_link_ops);
++
++	return ops && ops->kind &&
++	       match_string(zx279133_flow_tunnel_kinds,
++			    ARRAY_SIZE(zx279133_flow_tunnel_kinds),
++			    ops->kind) >= 0;
++}
 +
  static enum zx279133_flow_port
  zx279133_flow_dev_vlan_port(struct zx279133_eth *eth, struct net_device *dev,
@@ -6943,8 +7042,14 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
 +		*pon_wire_vid = 0;
  	if (pon_rc)
  		*pon_rc = 0;
++	if (dev && gemport && zx279133_flow_dev_is_tunnel(dev)) {
++		*gemport = 0;
++		return ZX279133_FLOW_PORT_NONE;
++	}
  	if (!eth || !dev || !gemport)
-@@ -692,10 +704,13 @@
+ 		return ZX279133_FLOW_PORT_NONE;
+ 	if (zx279133_usb_dev_owned(eth, dev)) {
+@@ -692,10 +732,13 @@
  			return ZX279133_FLOW_PORT_NONE;
  		*gemport = hw_port;
  		if (eth->has_pon_port && base_dev == READ_ONCE(eth->pon_ndev)) {
@@ -6958,7 +7063,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  			u8 tcont_idx = 0;
  			int hook_ret;
  
-@@ -732,21 +747,29 @@
+@@ -732,21 +775,29 @@
  					return ZX279133_FLOW_PORT_NONE;
  				}
  			}
@@ -6995,7 +7100,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  			return ZX279133_FLOW_PORT_WAN;
  		}
  		if (zx279133_is_pon_hw_port(eth, hw_port)) {
-@@ -813,7 +836,7 @@
+@@ -813,7 +864,7 @@
  		       u16 *gemport)
  {
  	return zx279133_flow_dev_vlan_port(eth, dev, 0, 0, false,
@@ -7004,7 +7109,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  }
  
  enum zx279133_flow_port zte_nppt_dev_port(struct zte_nppt *np,
-@@ -827,17 +850,30 @@
+@@ -827,17 +878,30 @@
  					       u16 vid, u16 *port)
  {
  	return zx279133_flow_dev_vlan_port(np ? np->eth : NULL, dev, vid, 0,
@@ -7037,7 +7142,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  }
  EXPORT_SYMBOL_GPL(zte_nppt_dev_vlan_port_pon);
  EXPORT_SYMBOL_GPL(zte_nppt_dev_port);
-@@ -1827,7 +1863,9 @@
+@@ -1827,7 +1891,9 @@
  
  			saw_pon = true;
  			if (!netif_running(sl) ||
@@ -7048,7 +7153,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  				rej = ZX279133_L2BR_REJ_PON_PORT_INVALID;
  				break;
  			}
-@@ -1857,7 +1895,9 @@
+@@ -1857,7 +1923,9 @@
  			saw_pon = true;
  			detail_vid = v;
  			if (vlan_dev_vlan_proto(sl) != htons(ETH_P_8021Q) ||
@@ -7059,7 +7164,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  				rej = ZX279133_L2BR_REJ_PON_PORT_INVALID;
  				break;
  			}
-@@ -1892,7 +1932,8 @@
+@@ -1892,7 +1960,8 @@
  			uc_info = pinfo;
  			continue;
  		}
@@ -7069,7 +7174,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  			continue;
  		if (!is_vlan_dev(sl)) {
  			u8 wifi_vp = 0;
-@@ -2088,7 +2129,9 @@
+@@ -2088,7 +2157,9 @@
  				struct zte_pon_l2br_port_info pinfo = {};
  				int hret;
  
@@ -7080,7 +7185,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  					rej = ZX279133_L2BR_REJ_PON_PORT_INVALID;
  					break;
  				}
-@@ -2101,7 +2144,8 @@
+@@ -2101,7 +2172,8 @@
  					if (info_hook(0, 0, false, &pinfo) ||
  					    pinfo.mcast_only ||
  					    (pinfo.pon_untagged ?
@@ -7090,7 +7195,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  					     (pinfo.wire_vid < 1 ||
  					      pinfo.wire_vid >= VLAN_VID_MASK))) {
  						rej = ZX279133_L2BR_REJ_PON_OMCI_UNMAPPED;
-@@ -2158,6 +2202,8 @@
+@@ -2158,6 +2230,8 @@
  
  				detail_vid = v;
  				if (!netif_running(sl) ||
@@ -7099,7 +7204,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  				    vlan_dev_vlan_proto(sl) != htons(ETH_P_8021Q) ||
  				    v < 1 || v >= VLAN_VID_MASK ||
  				    flags != (BRIDGE_VLAN_INFO_PVID |
-@@ -2197,7 +2243,8 @@
+@@ -2197,7 +2271,8 @@
  				uc_info = pinfo;
  				continue;
  			}
@@ -7109,7 +7214,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  				continue;
  			if (!is_vlan_dev(sl) && netif_running(sl) &&
  			    !zx279133_multi_dev_hw_port(eth, sl, &hw_port,
-@@ -2450,7 +2497,8 @@
+@@ -2450,7 +2525,8 @@
  
  		if (netdev_master_upper_dev_get_rcu(sl) != br ||
  		    !netif_running(sl) ||
@@ -7119,7 +7224,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  			continue;
  		if (pon_ndev &&
  		    (sl == pon_ndev ||
-@@ -2517,7 +2565,8 @@
+@@ -2517,7 +2593,8 @@
  			     (is_vlan_dev(sl) &&
  			      vlan_dev_real_dev(sl) == pon_ndev)))
  				continue;
@@ -7129,7 +7234,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  				continue;
  
  			flags = vinfo.flags &
-@@ -2692,7 +2741,7 @@
+@@ -2692,7 +2769,7 @@
  	}
  
  	/*
@@ -7138,7 +7243,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	 * (has_pon = false, >= 2 wired LAN ports), including br-lan when PON is
  	 * unplugged/unregistered (Issue #59) or on pure Ethernet setups.
  	 */
-@@ -2838,6 +2887,17 @@
+@@ -2838,6 +2915,17 @@
  	mutex_unlock(&np->access);
  }
  
@@ -7156,7 +7261,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  void zx279133_nppt_l2br_fdb_sync(struct zte_nppt *np)
  {
  	struct zx279133_eth *eth;
-@@ -3078,7 +3138,7 @@
+@@ -3078,7 +3166,7 @@
  
  /*
   * Must be called under rcu_read_lock(). Returns true when (br_dev, br_vid)
@@ -7165,7 +7270,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
   * or software-bridged optical domain) with zero L3 host router termination on
   * that bridge/VLAN, so FDB learn/ageing events on it never invalidate
   * unrelated L3 flowtable entries.
-@@ -3957,6 +4017,7 @@
+@@ -3957,6 +4045,7 @@
  {
  	struct zx279133_eth *eth;
  	struct zx279133_tun_ctx *ctx;
@@ -7173,7 +7278,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	unsigned int g, start;
  	u64 xmit_pkts = 0, xmit_bytes = 0, csum_valid = 0;
  	u64 route_hits = 0, bypass_hits = 0, ring_drops = 0, fallbacks = 0;
-@@ -3990,12 +4051,16 @@
+@@ -3990,12 +4079,16 @@
  			kfree(kcmd);
  			return -ENODEV;
  		}
@@ -7191,7 +7296,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  			return ret;
  		}
  	} else if (req->op == ZTE_NPU_TUN_OP_GET) {
-@@ -4055,6 +4120,10 @@
+@@ -4055,6 +4148,10 @@
  	rcu_read_unlock();
  	mutex_unlock(&eth->datapath_lock);
  	mutex_unlock(&np->access);
@@ -7202,7 +7307,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	return 0;
  }
  EXPORT_SYMBOL_GPL(zte_nppt_tun_op);
-@@ -4502,7 +4571,7 @@
+@@ -4502,7 +4599,7 @@
  
  /*
   * OEM MAC policers use independent source/destination binding ranges
@@ -7211,7 +7316,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
   * gated solely on SDT 1 BIT(26) (mac_global), independent of global SQM.
   */
  int zte_nppt_meter_mac_get(struct zte_nppt *np,
-@@ -4654,3 +4723,38 @@
+@@ -4654,3 +4751,38 @@
  	return np && np->eth ? atomic64_read(&np->eth->rx_sqm_port_hints) : 0ULL;
  }
  EXPORT_SYMBOL_GPL(zte_nppt_sqm_port_hits);
@@ -7260,7 +7365,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  #include <linux/etherdevice.h>
  #include <linux/ip.h>
  #include <linux/if_bridge.h>
-@@ -23,14 +24,18 @@
+@@ -23,16 +24,21 @@
  #include <linux/xarray.h>
  #include <linux/miscdevice.h>
  #include <linux/mm.h>
@@ -7278,8 +7383,11 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
 +#include <net/netevent.h>
  #include <net/netfilter/nf_flow_table.h>
  #include <net/pkt_cls.h>
++#include <net/rtnetlink.h>
  
-@@ -87,9 +92,14 @@
+ #include <linux/kref.h>
+ #include <linux/module.h>
+@@ -87,9 +93,14 @@
  static bool tun_4in6_offload = true;
  module_param(tun_4in6_offload, bool, 0644);
  MODULE_PARM_DESC(tun_4in6_offload, "Admit IPv4-in-IPv6 (DS-Lite/IPIP6/MAP-E) hardware offload rules");
@@ -7297,7 +7405,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  static bool multi_port_queues;
  module_param(multi_port_queues, bool, 0644);
  MODULE_PARM_DESC(multi_port_queues, "Enable multi-queue SQM hashing on multi-port PON boards (disabled pre-32M; flat Q0)");
-@@ -237,6 +247,8 @@
+@@ -237,6 +248,8 @@
  	u16 egress_mtu;
  	u16 gemport;
  	u16 pppoe_sid;
@@ -7306,7 +7414,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	u8 ip_proto;
  	u8 tun_4in6;
  	u8 nat_users;
-@@ -351,11 +363,38 @@
+@@ -351,11 +364,38 @@
  	bool mac_global_owned;
  	bool mac_global_saved;
  	struct list_head instance_node;
@@ -7345,7 +7453,56 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  };
  
  static DEFINE_MUTEX(zx279133_offload_instances_lock);
-@@ -714,7 +753,7 @@
+@@ -405,8 +445,48 @@
+ 	/* The flowtable's block; it is shared by all its devices. */
+ 	struct flow_block *fblock;
+ 	bool flowtable;
++	/* Tunnel netdev bound only so it can be a software flowtable member. */
++	bool sw_member;
+ };
+ 
++/*
++ * Kernel tunnel and VPN netdevs have no NPU datapath, but a flow is offloaded
++ * at all (even in software) only when its final device is a flowtable member,
++ * and a hardware flowtable accepts only devices whose offload bind succeeds.
++ * Bind these as software-only members: their callback refuses every rule at
++ * once, so nf_flow_table keeps the flow on its software fast path.
++ * User-space /dev/net/tun devices remain opt-in (tun_sw_members) to match
++ * nf_flow_table.tun_fastpath and avoid unnecessary ingress hooks on proxies/VPNs.
++ */
++static bool tunnel_sw_members = true;
++module_param(tunnel_sw_members, bool, 0644);
++MODULE_PARM_DESC(tunnel_sw_members, "Let kernel tunnel/VPN netdevs join a hardware flowtable as software-only members (default: Y)");
++
++static bool tun_sw_members;
++module_param(tun_sw_members, bool, 0644);
++MODULE_PARM_DESC(tun_sw_members, "Let /dev/net/tun netdevs join a hardware flowtable as software-only members (default: N)");
++
++static const char * const zx279133_sw_member_kinds[] = {
++	"wireguard", "xfrm", "ovpn", "vti", "vti6",
++	"sit", "ipip", "gre", "gretap", "erspan",
++	"ip6tnl", "ip6gre", "ip6gretap", "ip6erspan",
++	"vxlan", "geneve",
++};
++
++static bool zx279133_flow_sw_member_dev(const struct net_device *dev)
++{
++	const struct rtnl_link_ops *ops = dev ? READ_ONCE(dev->rtnl_link_ops) : NULL;
++
++	if (!ops || !ops->kind)
++		return false;
++	if (!strcmp(ops->kind, "tun"))
++		return READ_ONCE(tun_sw_members);
++	return READ_ONCE(tunnel_sw_members) &&
++	       match_string(zx279133_sw_member_kinds,
++			    ARRAY_SIZE(zx279133_sw_member_kinds),
++			    ops->kind) >= 0;
++}
++
+ static int zx279133_fast_index_alloc(unsigned long *used,
+ 				      unsigned int depth, u16 *index)
+ {
+@@ -714,7 +794,7 @@
  		if (spec->egress == ZX279133_FLOW_PORT_WAN && data->pon_tcont)
  			qid9 |= ((u16)(data->pon_tcont & GENMASK(5, 0))) << 3;
  		else if (spec->wifi_sqm_qos)
@@ -7354,7 +7511,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  			qid9 |= BIT(8);
  		fast[28] = qid9 & 0xff;
  		fast[29] |= (qid9 >> 8) & BIT(0);
-@@ -1043,6 +1082,15 @@
+@@ -1043,6 +1123,15 @@
  	words[0] = get_unaligned_be32(&addr->s6_addr[12]);
  }
  
@@ -7370,7 +7527,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  static inline void zx279133_encode_dslite_hl(u8 hoplimit, u8 tclass,
  					     u32 flowlabel, u32 hl_words[2])
  {
-@@ -1362,8 +1410,9 @@
+@@ -1362,8 +1451,9 @@
  						   spec->tun_dipv6);
  			zx279133_encode_dslite_hl(act->tunnel->key.ttl ?: 64,
  						  act->tunnel->key.tos,
@@ -7382,7 +7539,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  						  spec->tun_hl);
  			spec->tun_4in6 = ZX279133_WANID_4IN6_ENCAP;
  			spec->nat_users |= ZX279133_WANID_USER_4IN6;
-@@ -1539,20 +1588,50 @@
+@@ -1539,20 +1629,50 @@
  	 * as when one of them serves as a second WAN.
  	 */
  	{
@@ -7436,7 +7593,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  		if (*egress == ZX279133_FLOW_PORT_WAN && pon_rc == -EAGAIN) {
  			NL_SET_ERR_MSG_MOD(f->common.extack,
  					   "waiting for PON XGEM datapath readiness");
-@@ -1570,7 +1649,7 @@
+@@ -1570,7 +1690,7 @@
  			return -EOPNOTSUPP;
  		}
  		/*
@@ -7445,7 +7602,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  		 * in SPR[16][18:16] and valid marker in SPR[16][24] (fast[29] BIT(0)).
  		 * Strictly gated off for wired LAN, PON WAN, and non-multi_port boards.
  		 */
-@@ -1791,6 +1870,8 @@
+@@ -1791,6 +1911,8 @@
  	       a->nat_users == b->nat_users &&
  	       a->ingress == b->ingress && a->egress == b->egress &&
  	       a->gemport == b->gemport && a->pppoe_sid == b->pppoe_sid &&
@@ -7454,7 +7611,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	       a->ip_proto == b->ip_proto && a->ipv6 == b->ipv6 &&
  	       a->multi_port == b->multi_port &&
  	       a->wan_egress_ssch == b->wan_egress_ssch &&
-@@ -1895,16 +1976,16 @@
+@@ -1895,16 +2017,16 @@
  	       a->nat_users == b->nat_users &&
  	       a->ingress == b->ingress && a->egress == b->egress &&
  	       a->gemport == b->gemport && a->pppoe_sid == b->pppoe_sid &&
@@ -7473,7 +7630,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  					    u16 stat, bool has_stat)
  {
  	struct zte_nppt_meter *new_meter = NULL, *old_meter = peer->meter;
-@@ -1935,7 +2016,7 @@
+@@ -1935,7 +2057,7 @@
  		    timing.packet_offset != 24 || timing.loose_length != 16000)
  			return -EOPNOTSUPP;
  		ret = zte_nppt_meter_get(offload->np, &new_spec->data.police,
@@ -7482,7 +7639,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  					 new_spec->data.police_index, &new_meter);
  		if (ret)
  			return ret;
-@@ -2066,7 +2147,7 @@
+@@ -2066,7 +2188,7 @@
  	struct net_device *bind_dev = block->ndev;
  	struct zx279133_wanid_profile profile = {};
  	struct zx279133_flow_spec spec = {};
@@ -7491,7 +7648,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	u8 fast[ZX279133_FAST_DATA_SIZE];
  	u32 ikey[ZX279133_FAST_IKEY_SIZE / sizeof(u32)];
  	u32 table[ZX279133_ZCAM_ENTRY_SIZE / sizeof(u32)];
-@@ -2142,9 +2223,49 @@
+@@ -2142,9 +2264,49 @@
  		zx279133_fast_reply_key_build(entry->reply_key, &entry->spec,
  			(spec.ipv6 ? zx279133_ipv6_vlan_enabled(offload->np) :
  				     zx279133_wan_vlan_enabled(offload->np)) ?
@@ -7542,7 +7699,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	peer = xa_load(&offload->flows, f->cookie);
  	if (peer) {
  		if (!peer->retired && peer->stale) {
-@@ -2156,7 +2277,12 @@
+@@ -2156,7 +2318,12 @@
  		if (!peer->retired && peer->fblock == block->fblock &&
  		    zx279133_flow_spec_equal(&peer->spec, &entry->spec)) {
  			if (peer->refused) {
@@ -7556,7 +7713,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  					NL_SET_ERR_MSG_MOD(f->common.extack,
  						"stacked PPPoE + 4in6 offload is disabled");
  				else
-@@ -2193,8 +2319,8 @@
+@@ -2193,8 +2360,8 @@
  					has_stat = true;
  				}
  			}
@@ -7567,7 +7724,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  							       stat, has_stat);
  			if (!ret) {
  				if (ng)
-@@ -2224,15 +2350,23 @@
+@@ -2224,15 +2391,23 @@
  	 */
  	if ((entry->lan_routed && spec.pppoe_sid) ||
  	    (spec.tun_4in6 && spec.pppoe_sid &&
@@ -7594,7 +7751,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  		ret = xa_err(xa_store(&offload->flows, f->cookie, entry,
  				      GFP_KERNEL));
  		if (ret) {
-@@ -2290,7 +2424,8 @@
+@@ -2290,7 +2465,8 @@
  		 * comes first: the hardware matches PPPoE frames by the inner
  		 * tuple and would pass them to the LAN still encapsulated.
  		 */
@@ -7604,7 +7761,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  					      zx279133_flow_reply_ht_params);
  		ret = zx279133_flow_peer_validate(peer, block->fblock, block->flowtable,
  						  f->common.extack);
-@@ -2315,7 +2450,7 @@
+@@ -2315,7 +2491,7 @@
  		}
  		pppoe = peer->pppoe;
  		if (pppoe && spec.tun_4in6 &&
@@ -7613,7 +7770,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  			NL_SET_ERR_MSG_MOD(f->common.extack,
  				"stacked PPPoE + 4in6 offload is disabled");
  			ret = -EOPNOTSUPP;
-@@ -2602,6 +2737,8 @@
+@@ -2602,6 +2778,8 @@
  	if (ret)
  		return ret;
  	if (!entry->full) {
@@ -7622,7 +7779,108 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  		ret = zte_nppt_ikey_write(offload->np, entry->ikey, ikey);
  		if (ret)
  			return ret;
-@@ -3182,15 +3319,41 @@
+@@ -2860,7 +3038,8 @@
+ 	struct flow_cls_offload *f = type_data;
+ 	int ret;
+ 
+-	if (type != TC_SETUP_CLSFLOWER)
++	/* Software-only member: refuse without a message, see tunnel_sw_members. */
++	if (type != TC_SETUP_CLSFLOWER || block->sw_member)
+ 		return -EOPNOTSUPP;
+ 	if (f->command == FLOW_CLS_STATS_AGGREGATE) {
+ 		if (!block->flowtable)
+@@ -2938,7 +3117,8 @@
+ 	list_for_each_entry(block_cb, &offload->block_cb_list, driver_list) {
+ 		struct zx279133_flow_block *block = block_cb->cb_priv;
+ 
+-		if (block->fblock == fblock)
++		/* A software-only member holds no hardware entries. */
++		if (block->fblock == fblock && !block->sw_member)
+ 			return true;
+ 	}
+ 	return false;
+@@ -2950,13 +3130,15 @@
+ 					 struct net_device *ndev,
+ 					 struct flow_block_offload *f,
+ 					 bool flowtable, void *indr_data,
+-					 void (*indr_cleanup)(struct flow_block_cb *))
++					 void (*indr_cleanup)(struct flow_block_cb *),
++					 bool sw_member)
+ {
+ 	struct zx279133_flow_block *block;
+ 	struct flow_block_cb *block_cb;
+ 	flow_setup_cb_t *cb = zx279133_flow_block_cb;
+ 
+-	if ((f->command != FLOW_BLOCK_UNBIND && !tc_can_offload(ndev) &&
++	if ((f->command != FLOW_BLOCK_UNBIND && !sw_member &&
++	     !tc_can_offload(ndev) &&
+ 	     !zte_nppt_is_vport_dev(offload->np, ndev)) ||
+ 	    f->binder_type != FLOW_BLOCK_BINDER_TYPE_CLSACT_INGRESS)
+ 		return -EOPNOTSUPP;
+@@ -2976,6 +3158,7 @@
+ 		block->ndev = ndev;
+ 		block->fblock = f->block;
+ 		block->flowtable = flowtable;
++		block->sw_member = sw_member;
+ 		if (indr_cleanup)
+ 			block_cb = flow_indr_block_cb_alloc(
+ 				cb, ndev, block, zx279133_flow_block_release,
+@@ -3036,7 +3219,7 @@
+ 				     bool flowtable)
+ {
+ 	return zx279133_flow_setup_block_ext(offload, ndev, f, flowtable,
+-					     NULL, NULL);
++					     NULL, NULL, false);
+ }
+ 
+ static int zx279133_offload_indr_setup_cb(
+@@ -3047,7 +3230,7 @@
+ 	struct zx279133_flow_offload *offload, *target = NULL;
+ 	struct flow_block_offload *block_offload = type_data;
+ 	struct flow_block_cb *block_cb;
+-	bool bound;
++	bool bound, sw_member = false;
+ 	int ret;
+ 
+ 	(void)sch;
+@@ -3058,6 +3241,12 @@
+ 
+ 	mutex_lock(&zx279133_offload_instances_lock);
+ 	list_for_each_entry(offload, &zx279133_offload_instances, instance_node) {
++		bool vport = zte_nppt_is_vport_dev(offload->np, ndev);
++
++		/* Flowtables only: a tc block on a tunnel stays unbound. */
++		sw_member = !vport && type == TC_SETUP_FT &&
++			    block_offload->command == FLOW_BLOCK_BIND &&
++			    zx279133_flow_sw_member_dev(ndev);
+ 		bound = false;
+ 		if (block_offload->command == FLOW_BLOCK_UNBIND) {
+ 			mutex_lock(&offload->lock);
+@@ -3074,7 +3263,7 @@
+ 			mutex_unlock(&offload->lock);
+ 		}
+ 		if (!READ_ONCE(offload->detached) &&
+-		    (bound || zte_nppt_is_vport_dev(offload->np, ndev))) {
++		    (bound || vport || sw_member)) {
+ 			kref_get(&offload->ref);
+ 			target = offload;
+ 			break;
+@@ -3089,11 +3278,12 @@
+ 
+ 		down_write(&ft->flow_block_lock);
+ 		ret = zx279133_flow_setup_block_ext(target, ndev, type_data,
+-						    true, data, cleanup);
++						    true, data, cleanup,
++						    sw_member);
+ 		up_write(&ft->flow_block_lock);
+ 	} else {
+ 		ret = zx279133_flow_setup_block_ext(target, ndev, type_data,
+-						    false, data, cleanup);
++						    false, data, cleanup, false);
+ 	}
+ 	kref_put(&target->ref, zx279133_offload_release);
+ 	return ret;
+@@ -3182,15 +3372,41 @@
  }
  static DECLARE_WORK(zx279133_ft_resync_work, zx279133_offload_ft_resync_fn);
  
@@ -7666,7 +7924,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	int ret;
  
  	if (READ_ONCE(offload->detached))
-@@ -3217,6 +3380,25 @@
+@@ -3217,6 +3433,25 @@
  		memcpy(dead, offload->dead_v4, dead_cnt * sizeof(dead[0]));
  	offload->dead_v4_count = 0;
  	offload->dead_v4_overflow = false;
@@ -7692,15 +7950,14 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	spin_unlock_bh(&offload->addr_lock);
  
  	mutex_lock(&offload->lock);
-@@ -3224,10 +3406,96 @@
+@@ -3224,10 +3459,96 @@
  		bool match = false;
  		u8 k;
  
 -		if (entry->retired || entry->refused || entry->spec.ipv6)
 +		if (entry->retired || entry->refused)
- 			continue;
- 
--		for (k = 0; k < dead_cnt; k++) {
++			continue;
++
 +		if (!entry->spec.pppoe_sid) {
 +			for (k = 0; !match && k < dead_mac_cnt; k++) {
 +				if (ether_addr_equal(
@@ -7748,7 +8005,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
 +				continue;
 +			if (!zx279133_flow_entry_remove(offload, entry, index, NULL, true))
 +				retired = true;
-+			continue;
+ 			continue;
 +		}
 +
 +		if (entry->spec.tun_4in6) {
@@ -7756,7 +8013,8 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
 +				match = true;
 +			if (!match && (dead6_cnt || neigh_cnt)) {
 +				struct in6_addr tun_s, tun_d;
-+
+ 
+-		for (k = 0; k < dead_cnt; k++) {
 +				zx279133_decode_ipv6_words(
 +					entry->spec.tun_sipv6, &tun_s);
 +				zx279133_decode_ipv6_words(
@@ -7791,7 +8049,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  			if (entry->spec.data.tuple.src_addr == dead[k] ||
  			    entry->spec.data.tuple.dst_addr == dead[k] ||
  			    entry->spec.xlate.src_addr == dead[k] ||
-@@ -3236,6 +3504,20 @@
+@@ -3236,6 +3557,20 @@
  				break;
  			}
  		}
@@ -7812,7 +8070,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  		if (!match && entry->snat && (entry->pppoe || entry->flowtable) &&
  		    !zx279133_ipv4_local_active(read_pnet(&entry->net),
  						entry->spec.xlate.src_addr))
-@@ -3307,6 +3589,219 @@
+@@ -3307,6 +3642,219 @@
  	.notifier_call = zx279133_offload_inetaddr_event,
  };
  
@@ -8032,7 +8290,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  static struct zte_nppt *zx279133_sqm_active_np;
  
  static void zx279133_sqm_hw_sync_port_hint(u16 port, u8 hint)
-@@ -3376,7 +3871,8 @@
+@@ -3376,7 +3924,8 @@
  	zx279133_flows_debugfs_init(offload);
  	zx279133_diag_init(offload);
  	mutex_lock(&zx279133_offload_instances_lock);
@@ -8042,7 +8300,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	WRITE_ONCE(zx279133_sqm_active_np, np);
  	mutex_unlock(&zx279133_offload_instances_lock);
  	nf_flow_sqm_set_hw_ops(&zx279133_sqm_hw_ops);
-@@ -3427,9 +3923,12 @@
+@@ -3427,9 +3976,12 @@
  	mutex_lock(&zx279133_offload_instances_lock);
  	if (READ_ONCE(zx279133_sqm_active_np) == offload->np)
  		WRITE_ONCE(zx279133_sqm_active_np, NULL);
@@ -8057,7 +8315,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	cancel_delayed_work_sync(&offload->addr_work);
  	/* The supplier holds datapath_lock. No new hardware callbacks can start. */
  	zte_nppt_get_info(offload->np, &info);
-@@ -3506,8 +4005,8 @@
+@@ -3506,8 +4058,8 @@
  			stat = ng->id;
  			has_stat = true;
  		}
@@ -8068,7 +8326,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  							      stat, has_stat);
  		if (update_ret) {
  			if (ng)
-@@ -3578,6 +4077,104 @@
+@@ -3578,6 +4130,104 @@
  	return o;
  }
  
@@ -8173,7 +8431,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  static long zx279133_ctl_ioctl(struct file *file, unsigned int cmd,
  			       unsigned long arg)
  {
-@@ -3587,6 +4184,8 @@
+@@ -3587,6 +4237,8 @@
  
  	if (!capable(CAP_NET_ADMIN))
  		return -EPERM;
@@ -8182,7 +8440,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  
  	o = zx279133_ctl_acquire_offload();
  	if (!o)
-@@ -3763,7 +4362,7 @@
+@@ -3763,7 +4415,7 @@
  				qst->flags |= ZTE_NPU_QOS_F_MAC_LIMIT_ENABLED;
  			if (READ_ONCE(experimental_nat66))
  				qst->flags |= ZTE_NPU_QOS_F_NAT66_ENABLED;
@@ -8191,7 +8449,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  				qst->flags |= ZTE_NPU_QOS_F_4IN6_PPPOE_ENABLED;
  			if (copy_to_user(uarg, qst, sizeof(*qst)))
  				ret = -EFAULT;
-@@ -3819,7 +4418,7 @@
+@@ -3819,7 +4471,7 @@
  					   !!(qreq.flags_val &
  					      ZTE_NPU_QOS_F_NAT66_ENABLED));
  			if (qreq.flags_mask & ZTE_NPU_QOS_F_4IN6_PPPOE_ENABLED)
@@ -8200,7 +8458,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  					   !!(qreq.flags_val &
  					      ZTE_NPU_QOS_F_4IN6_PPPOE_ENABLED));
  		}
-@@ -4214,6 +4813,51 @@
+@@ -4214,6 +4866,51 @@
  		kfree(treq);
  		break;
  	}
@@ -8252,7 +8510,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	default:
  		ret = -ENOTTY;
  		break;
-@@ -4225,6 +4869,9 @@
+@@ -4225,6 +4922,9 @@
  
  static const struct file_operations zx279133_ctl_fops = {
  	.owner = THIS_MODULE,
@@ -8262,7 +8520,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	.unlocked_ioctl = zx279133_ctl_ioctl,
  	.compat_ioctl = compat_ptr_ioctl,
  };
-@@ -4243,26 +4890,40 @@
+@@ -4243,26 +4943,40 @@
  	ret = register_inetaddr_notifier(&zx279133_offload_inetaddr_nb);
  	if (ret)
  		return ret;
@@ -8319,7 +8577,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	return ret;
  }
  
-@@ -4272,6 +4933,10 @@
+@@ -4272,6 +4986,10 @@
  				 &zx279133_indr_cookie,
  				 zx279133_flow_block_release);
  	misc_deregister(&zx279133_ctl_misc);
@@ -9911,7 +10169,34 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  #include <linux/mm.h>
  #include <linux/slab.h>
  #include <linux/string.h>
-@@ -35,6 +37,7 @@
+@@ -19,13 +21,19 @@
+ #include "zx279133-native.h"
+ #include "zx279133-meter.h"
+ 
+-#define METER_FAST_BUCKETS	32U
+-#define METER_MAC_CLIENTS	32U
+-#define METER_BASE_BUCKETS	(METER_FAST_BUCKETS + 2U * METER_MAC_CLIENTS)
+-#define METER_EXT_FLOW_BASE	2100U
+-#define METER_EXT_BUCKETS	(ZTE_NPPT_PLCR_FLOWS - METER_EXT_FLOW_BASE) /* 1996 */
+-#define METER_BUCKETS		(METER_BASE_BUCKETS + METER_EXT_BUCKETS)    /* 2092 */
+-#define METER_FLOW_BASE		192U
++#define METER_FAST_BUCKETS		32U
++#define METER_MAC_CLIENTS		32U
++#define METER_BASE_BUCKETS		(METER_FAST_BUCKETS + 2U * METER_MAC_CLIENTS)
++#define METER_EXT_FLOW_BASE		2100U
++#define METER_EXT_BUCKETS		(ZTE_NPPT_PLCR_FLOWS - METER_EXT_FLOW_BASE) /* 1996 */
++#define METER_BUCKETS			(METER_BASE_BUCKETS + METER_EXT_BUCKETS)    /* 2092 */
++#define METER_LEAF_EXT_END		(METER_BUCKETS - 1U) /* PLCR 2100..4094; 4095 reserved for WAN-DL */
++#define METER_FLOW_BASE			192U
++/* 128-profile 4-zone quota (FG-SQM6-05): 12 Wi-Fi U-01 + 64 log PCQ + 36 exact + 16 spare */
++#define METER_WIFI_RESERVED_PROFILES	12U
++#define METER_EXACT_QUOTA		36U
++#define METER_LOG_TIER_QUOTA		64U
++#define METER_DEFAULT_UNIT_BPS		44041U
+ 
+ struct meter_profile {
+ 	struct zte_nppt_plcr_profile config;
+@@ -35,6 +43,7 @@
  };
  
  struct zte_nppt_meter {
@@ -9919,7 +10204,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	u32 saved[4];
  	const void *scope;
  	u32 action_index;
-@@ -43,6 +46,7 @@
+@@ -43,6 +52,7 @@
  	u16 bucket;
  	u8 profile;
  	bool used;
@@ -9927,7 +10212,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	bool binding_restored;
  	bool uncertain;
  };
-@@ -50,12 +54,31 @@
+@@ -50,12 +60,32 @@
  struct zx279133_meter_pool {
  	struct meter_profile profiles[ZTE_NPPT_PLCR_PROFILES];
  	struct zte_nppt_meter buckets[METER_BUCKETS];
@@ -9939,6 +10224,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
 +	u16 cursor_fast;
 +	u16 cursor_ext;
  	bool inventoried;
++	bool wan_dl_active;
  };
  
 +static u32 meter_shared_hash(const void *scope, u32 action_index)
@@ -9959,7 +10245,51 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  static u16 meter_flow_id(unsigned int bucket)
  {
  	if (bucket < METER_FAST_BUCKETS)
-@@ -157,6 +180,7 @@
+@@ -89,24 +119,28 @@
+ 	return false;
+ }
+ 
+-static void meter_quantize_profile(struct zte_nppt_plcr_profile *p,
+-				   u32 active_profiles)
++static u32 meter_quantize_word(u32 v, unsigned int keep_bits, u32 floor_v)
+ {
+-	if (active_profiles < 48U || p->cir <= 32U)
+-		return;
+-	{
+-		unsigned int msb = fls(p->cir);
+-		unsigned int shift = msb > 5 ? msb - 5 : 0;
++	unsigned int msb, shift;
+ 
+-		p->cir = (p->cir >> shift) << shift;
+-		if (!p->cir)
+-			p->cir = 1;
+-	}
+-	if (p->cbs > 64U) {
+-		unsigned int cmsb = fls(p->cbs);
+-		unsigned int cshift = cmsb > 4 ? cmsb - 4 : 0;
++	if (v <= floor_v)
++		return v;
++	msb = fls(v);
++	shift = msb > keep_bits ? msb - keep_bits : 0;
++	v = (v >> shift) << shift;
++	return v ? v : 1U;
++}
+ 
+-		p->cbs = (p->cbs >> cshift) << cshift;
++static void meter_quantize_profile(struct zte_nppt_plcr_profile *p,
++				   u32 active_profiles, bool force_log_tier)
++{
++	if (!force_log_tier && active_profiles < METER_EXACT_QUOTA)
++		return;
++	p->cir = meter_quantize_word(p->cir, force_log_tier ? 4U : 5U, 32U);
++	p->cbs = meter_quantize_word(p->cbs, force_log_tier ? 3U : 4U, 64U);
++	if (p->eir) {
++		p->eir = meter_quantize_word(p->eir, force_log_tier ? 4U : 5U, 32U);
++		p->ebs = meter_quantize_word(p->ebs, force_log_tier ? 3U : 4U, 64U);
+ 	}
+ }
+ 
+@@ -157,6 +191,7 @@
  		return 0;
  	}
  	profile = &p->profiles[m->profile];
@@ -9967,7 +10297,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	m->uncertain = true;
  	if (!m->binding_restored) {
  		ret = meter_binding_restore(eth, meter_flow_id(m->bucket), m->saved);
-@@ -187,8 +211,11 @@
+@@ -187,8 +222,11 @@
  			    struct zte_nppt_meter *m)
  {
  	if (p && m && m->bucket < METER_BUCKETS && m == &p->buckets[m->bucket] &&
@@ -9980,8 +10310,12 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  }
  
  static int meter_reap(struct zx279133_meter_pool *p, struct zx279133_eth *eth)
-@@ -221,25 +248,32 @@
- 	for (i = 0; i < METER_BUCKETS; i++)
+@@ -218,28 +256,35 @@
+ 	ret = meter_reap(p, eth);
+ 	if (ret)
+ 		return ret;
+-	for (i = 0; i < METER_BUCKETS; i++)
++	for (i = 0; i < METER_LEAF_EXT_END; i++)
  		if (p->buckets[i].used)
  			return -EBUSY;
 -	p->inventoried = false;
@@ -10017,7 +10351,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	}
  	p->inventoried = true;
  	return 0;
-@@ -251,21 +285,37 @@
+@@ -251,21 +296,37 @@
  				      struct zte_nppt_meter **out_m)
  {
  	struct zte_nppt_plcr_binding binding;
@@ -10062,7 +10396,7 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	}
  	return 0;
  }
-@@ -296,6 +346,8 @@
+@@ -296,6 +357,8 @@
  		*pool = kvzalloc(sizeof(**pool), GFP_KERNEL);
  		if (!*pool)
  			return -ENOMEM;
@@ -10071,38 +10405,141 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	}
  	p = *pool;
  
-@@ -308,19 +360,21 @@
+@@ -307,64 +370,87 @@
+ 		if (ret)
  			return ret;
  	}
- 	if (scope && action_index) {
+-	if (scope && action_index) {
 -		unsigned int limit = allow_extended ? METER_BUCKETS : end;
- 		struct zte_nppt_plcr_profile q_wanted = *wanted_in;
-+		struct zte_nppt_meter *shared;
-+		u32 shash = meter_shared_hash(scope, action_index);
+-		struct zte_nppt_plcr_profile q_wanted = *wanted_in;
++	{
++		bool force_log = (action_index & 0xffff0000U) == 0x53540000U;
++		u32 ext_used = bitmap_weight(p->external_profiles,
++					     ZTE_NPPT_PLCR_PROFILES);
++		u32 wifi_rsv = ext_used >= METER_WIFI_RESERVED_PROFILES ?
++			       0U : (METER_WIFI_RESERVED_PROFILES - ext_used);
  
- 		meter_quantize_profile(&q_wanted, 48U);
+-		meter_quantize_profile(&q_wanted, 48U);
 -		for (i = first; i < limit; i++) {
--			struct zte_nppt_meter *shared;
-+		hash_for_each_possible(p->shared_ht, shared, shared_node,
-+				       shash) {
-+			bool in_range = (shared->bucket >= first &&
-+					 shared->bucket < end) ||
-+					(allow_extended &&
-+					 shared->bucket >= METER_BASE_BUCKETS &&
-+					 shared->bucket < METER_BUCKETS);
++		if (scope && action_index) {
++			struct zte_nppt_plcr_profile q_wanted = *wanted_in;
+ 			struct zte_nppt_meter *shared;
++			u32 shash = meter_shared_hash(scope, action_index);
  
 -			if (i == end && allow_extended) {
 -				i = METER_BASE_BUCKETS - 1;
 -				continue;
--			}
++			meter_quantize_profile(&q_wanted, METER_EXACT_QUOTA, force_log);
++			hash_for_each_possible(p->shared_ht, shared, shared_node,
++					       shash) {
++				bool in_range = (shared->bucket >= first &&
++						 shared->bucket < end) ||
++						(allow_extended &&
++						 shared->bucket >= METER_BASE_BUCKETS &&
++						 shared->bucket < METER_LEAF_EXT_END);
++
++				if (!in_range || !shared->used ||
++				    shared->orphan_refs >= shared->refs ||
++				    shared->scope != scope ||
++				    shared->action_index != action_index)
++					continue;
++				profile = &p->profiles[shared->profile];
++				if (profile->dirty || shared->binding_restored ||
++				    shared->uncertain ||
++				    (!meter_profile_equal(&profile->config, wanted_in) &&
++				     !meter_profile_equal(&profile->config, &q_wanted)))
++					return -EBUSY;
++				shared->refs++;
++				*out = shared;
++				return 0;
+ 			}
 -			shared = &p->buckets[i];
 -			if (!shared->used || shared->orphan_refs >= shared->refs ||
-+			if (!in_range || !shared->used ||
-+			    shared->orphan_refs >= shared->refs ||
- 			    shared->scope != scope ||
- 			    shared->action_index != action_index)
- 				continue;
-@@ -416,6 +470,11 @@
+-			    shared->scope != scope ||
+-			    shared->action_index != action_index)
+-				continue;
+-			profile = &p->profiles[shared->profile];
+-			if (profile->dirty || shared->binding_restored ||
+-			    shared->uncertain ||
+-			    (!meter_profile_equal(&profile->config, wanted_in) &&
+-			     !meter_profile_equal(&profile->config, &q_wanted)))
+-				return -EBUSY;
+-			shared->refs++;
+-			*out = shared;
+-			return 0;
+ 		}
+-	}
+ 
+-	wanted = *wanted_in;
+-	meter_quantize_profile(&wanted, p->active_profiles);
++		wanted = *wanted_in;
++		meter_quantize_profile(&wanted, p->active_profiles, force_log);
+ 
+-	ret = zx279133_meter_alloc_range(p, eth, first, end, &m);
+-	if (ret)
+-		return ret;
+-	if (!m && allow_extended) {
+-		ret = zx279133_meter_alloc_range(p, eth, METER_BASE_BUCKETS,
+-						 METER_BUCKETS, &m);
+-		if (ret)
+-			return ret;
+-	}
+-	if (!m)
+-		return -ENOSPC;
+-
+-	for (i = 0; i < ZTE_NPPT_PLCR_PROFILES; i++)
+-		if (p->profiles[i].refs && !p->profiles[i].dirty &&
+-		    meter_profile_equal(&p->profiles[i].config, &wanted)) {
+-			id = i;
+-			break;
++		/*
++		 * FG-SQM6-22: When ZFP_SQM_PIPE is active (allow_extended), allocate
++		 * from PLCR 2100..4094 FIRST so fast[19] BIT(7)==1 routes every SQM
++		 * leaf meter through ZFP_SQM_PIPE (cascade PLCR 4095 + Yellow->ECN CE).
++		 */
++		if (allow_extended) {
++			ret = zx279133_meter_alloc_range(p, eth, METER_BASE_BUCKETS,
++							 METER_LEAF_EXT_END, &m);
++			if (ret)
++				return ret;
+ 		}
+-	if (id == ZTE_NPPT_PLCR_PROFILES)
++		if (!m && (!allow_extended || (!wanted.eir && !wanted.cm_flag))) {
++			ret = zx279133_meter_alloc_range(p, eth, first, end, &m);
++			if (ret)
++				return ret;
++		}
++		if (!m)
++			return -ENOSPC;
++
+ 		for (i = 0; i < ZTE_NPPT_PLCR_PROFILES; i++)
+-			if (!p->profiles[i].refs && !test_bit(i, p->external_profiles)) {
++			if (p->profiles[i].refs && !p->profiles[i].dirty &&
++			    meter_profile_equal(&p->profiles[i].config, &wanted)) {
+ 				id = i;
+ 				break;
+ 			}
+-	if (id == ZTE_NPPT_PLCR_PROFILES)
+-		return -ENOSPC;
++		if (id == ZTE_NPPT_PLCR_PROFILES) {
++			if (first < METER_LEAF_EXT_END &&
++			    p->active_profiles + ext_used + wifi_rsv >=
++			    ZTE_NPPT_PLCR_PROFILES)
++				return -ENOSPC;
++			for (i = 0; i < ZTE_NPPT_PLCR_PROFILES; i++)
++				if (!p->profiles[i].refs &&
++				    !test_bit(i, p->external_profiles)) {
++					id = i;
++					break;
++				}
++		}
++		if (id == ZTE_NPPT_PLCR_PROFILES)
++			return -ENOSPC;
++	}
+ 
+ 	profile = &p->profiles[id];
+ 	ret = zx279133_native_binding_words(eth, meter_flow_id(m->bucket),
+@@ -416,6 +502,11 @@
  		ret = -EIO;
  		goto rollback;
  	}
@@ -10114,6 +10551,113 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
  	*out = m;
  	return 0;
  rollback:
+@@ -485,10 +576,105 @@
+ u32 zx279133_meter_flow_capacity(struct zx279133_eth *eth)
+ {
+ 	if (eth && READ_ONCE(eth->ppu_sqm_ext_active))
+-		return METER_FAST_BUCKETS + METER_EXT_BUCKETS;
++		return METER_FAST_BUCKETS + (METER_EXT_BUCKETS - 1U);
+ 	return METER_FAST_BUCKETS;
+ }
+ 
++int zx279133_meter_wan_dl_pipe_set(struct zx279133_meter_pool **pool,
++				   struct zx279133_eth *eth,
++				   u64 cir_bps, u64 pir_bps, bool ecn_mark)
++{
++	struct zte_nppt_plcr_profile wanted, actual;
++	struct zx279133_meter_pool *p;
++	struct zte_nppt_meter *m;
++	u64 cir_tok, eir_tok = 0, cbs, ebs = 0;
++	int ret;
++
++	if (!pool || !eth)
++		return -EINVAL;
++	if (!pir_bps) {
++		WRITE_ONCE(eth->sqm_wan_dl_pipe_active, false);
++		WRITE_ONCE(eth->sqm_wan_dl_ecn_mark, false);
++		WRITE_ONCE(eth->sqm_wan_dl_cir_bps, 0);
++		WRITE_ONCE(eth->sqm_wan_dl_pir_bps, 0);
++		p = *pool;
++		if (p && p->wan_dl_active &&
++		    p->buckets[METER_LEAF_EXT_END].used) {
++			ret = zx279133_meter_put(p, eth,
++						 &p->buckets[METER_LEAF_EXT_END]);
++			if (ret)
++				return ret;
++		}
++		if (p)
++			p->wan_dl_active = false;
++		return 0;
++	}
++
++	if (!cir_bps || cir_bps > pir_bps)
++		cir_bps = ecn_mark ? div_u64(pir_bps * 90ULL, 100ULL) : pir_bps;
++	cir_tok = max_t(u64, div_u64(cir_bps, METER_DEFAULT_UNIT_BPS), 1ULL);
++	if (pir_bps > cir_bps) {
++		u64 pir_tok = max_t(u64, div_u64(pir_bps, METER_DEFAULT_UNIT_BPS),
++				    cir_tok + 1ULL);
++
++		eir_tok = pir_tok - cir_tok;
++	}
++	if (cir_tok > 0x3ffffULL || eir_tok > 0x3ffffULL)
++		return -ERANGE;
++	cbs = min_t(u64, max_t(u64, cir_tok * (64ULL * 26ULL), 16384ULL),
++		    0x7ffffffULL);
++	if (eir_tok)
++		ebs = min_t(u64, max_t(u64, eir_tok * (64ULL * 26ULL), 16384ULL),
++			    0x7ffffffULL);
++	wanted = (struct zte_nppt_plcr_profile) {
++		.cir = (u32)cir_tok,
++		.cbs = (u32)cbs,
++		.eir = (u32)eir_tok,
++		.ebs = (u32)ebs,
++		.cd_mode = 2,
++		.cf_flag = eir_tok ? 1 : 0,
++		.cm_flag = 1,
++	};
++
++	p = *pool;
++	if (p && p->wan_dl_active && p->buckets[METER_LEAF_EXT_END].used) {
++		m = &p->buckets[METER_LEAF_EXT_END];
++		if (p->profiles[m->profile].refs == 1) {
++			ret = zx279133_native_plcr_profile_set(eth, m->profile,
++							       &wanted);
++			if (ret)
++				return ret;
++			ret = zx279133_native_plcr_profile_get(eth, m->profile,
++							       &actual);
++			if (ret)
++				return ret;
++			if (!meter_profile_equal(&actual, &wanted))
++				return -EIO;
++			p->profiles[m->profile].config = wanted;
++			WRITE_ONCE(eth->sqm_wan_dl_cir_bps, cir_bps);
++			WRITE_ONCE(eth->sqm_wan_dl_pir_bps, pir_bps);
++			WRITE_ONCE(eth->sqm_wan_dl_ecn_mark, ecn_mark);
++			WRITE_ONCE(eth->sqm_wan_dl_pipe_active, true);
++			return 0;
++		}
++		ret = zx279133_meter_put(p, eth, m);
++		if (ret)
++			return ret;
++		p->wan_dl_active = false;
++	}
++
++	ret = meter_get(pool, eth, &wanted, NULL, 0,
++			METER_LEAF_EXT_END, METER_BUCKETS, false, &m);
++	if (ret)
++		return ret;
++	(*pool)->wan_dl_active = true;
++	WRITE_ONCE(eth->sqm_wan_dl_cir_bps, cir_bps);
++	WRITE_ONCE(eth->sqm_wan_dl_pir_bps, pir_bps);
++	WRITE_ONCE(eth->sqm_wan_dl_ecn_mark, ecn_mark);
++	WRITE_ONCE(eth->sqm_wan_dl_pipe_active, true);
++	return 0;
++}
++
+ u16 zte_nppt_meter_bucket(const struct zte_nppt_meter *m)
+ {
+ 	return m->bucket;
 --- a/drivers/net/ethernet/zte/zx279133-policy.h
 +++ b/drivers/net/ethernet/zte/zx279133-policy.h
 @@ -79,7 +79,7 @@
@@ -10125,6 +10669,78 @@ Signed-off-by: coolsnowwolf <coolsnowwolf@gmail.com>
   * formats (Switch IPv4, Direct/PON IPv4, PPPoE full SDT14, 1/2-Pass IPv6):
   *   - Legacy bucket 0..31 (PLCR 192..223): fast[19] BIT(7)=0, [6:2]=bucket
   *   - Extended bucket >= 96 (PLCR 2100..4095, off11 = plcr_id - 2048):
+@@ -156,4 +156,71 @@
+ 		ZX279133_MAC_CBS_MAX_RAW : (u32)cbs;
+ 	return 0;
+ }
++
++#define ZX279133_FAST23_SQM_CASCADE_4095	0x20U
++#define ZX279133_FAST23_SQM_PRE_YELLOW		0x40U
++#define ZX279133_FAST23_SQM_YELLOW_ECN		0x80U
++#define ZX279133_FAST29_SQM_ACK_BOOST		0x08U
++#define ZX279133_WAN_DL_PIPE_FLOW_ID		4095U
++#define ZX279133_WAN_DL_PIPE_BUCKET		(32U + 64U + (4095U - 2100U))
++
++static inline int zx279133_trtcm_police_tokens(u64 cir_bytes_ps, u64 pir_bytes_ps,
++					       u32 cbs_override, u32 ebs_override,
++					       bool color_aware, bool coupled,
++					       u32 unit_bps, u32 burst_unit,
++					       struct zte_nppt_plcr_profile *p)
++{
++	u64 cir_tok, eir_tok = 0, cbs, ebs = 0;
++
++	if (!unit_bps || !burst_unit || !cir_bytes_ps ||
++	    cir_bytes_ps > (~0ULL >> 3) || pir_bytes_ps > (~0ULL >> 3) ||
++	    (pir_bytes_ps && pir_bytes_ps < cir_bytes_ps))
++		return -EINVAL;
++
++	cir_tok = max_t(u64, div_u64(cir_bytes_ps * 8ULL, unit_bps), 1ULL);
++	if (pir_bytes_ps > cir_bytes_ps) {
++		u64 pir_tok = max_t(u64, div_u64(pir_bytes_ps * 8ULL, unit_bps),
++				    cir_tok + 1ULL);
++
++		eir_tok = pir_tok - cir_tok;
++	}
++	if (cir_tok > 0x3ffffULL || eir_tok > 0x3ffffULL)
++		return -ERANGE;
++
++	if (cbs_override) {
++		if (cbs_override % burst_unit ||
++		    cbs_override / burst_unit > ZX279133_MAC_CBS_MAX_RAW)
++			return -ERANGE;
++		cbs = cbs_override / burst_unit;
++	} else {
++		cbs = min_t(u64, max_t(u64, cir_tok * ZX279133_MAC_CBS_PER_CIR,
++				       16384ULL),
++			    ZX279133_MAC_CBS_MAX_RAW);
++	}
++
++	if (eir_tok) {
++		if (ebs_override) {
++			if (ebs_override % burst_unit ||
++			    ebs_override / burst_unit > ZX279133_MAC_CBS_MAX_RAW)
++				return -ERANGE;
++			ebs = ebs_override / burst_unit;
++		} else {
++			ebs = min_t(u64,
++				    max_t(u64, eir_tok * ZX279133_MAC_CBS_PER_CIR,
++					  16384ULL),
++				    ZX279133_MAC_CBS_MAX_RAW);
++		}
++	}
++
++	*p = (struct zte_nppt_plcr_profile) {
++		.cir = (u32)cir_tok,
++		.cbs = (u32)cbs,
++		.eir = (u32)eir_tok,
++		.ebs = (u32)ebs,
++		.cd_mode = 2,
++		.cf_flag = (coupled && eir_tok) ? 1 : 0,
++		.cm_flag = color_aware ? 1 : 0,
++	};
++	return 0;
++}
+ #endif
 --- a/drivers/net/ethernet/zte/zx279133-woe.c
 +++ b/drivers/net/ethernet/zte/zx279133-woe.c
 @@ -483,7 +483,7 @@

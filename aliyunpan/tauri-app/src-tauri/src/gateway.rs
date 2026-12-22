@@ -172,7 +172,13 @@ impl ProxyFailure {
     }
 }
 
+fn hls_url(url: &str) -> bool {
+    let lower = url.to_ascii_lowercase();
+    lower.contains(".m3u8") || lower.contains("type=hls") || lower.contains("format=hls")
+}
+
 struct Resource {
+    is_hls: AtomicBool,
     recovery_pending: AtomicBool,
     startup_retryable: AtomicBool,
     startup_retried: AtomicBool,
@@ -564,6 +570,7 @@ impl Gateway {
         resources.insert(
             token.clone(),
             Arc::new(Resource {
+                is_hls: AtomicBool::new(hls_url(&media.url)),
                 recovery_pending: AtomicBool::new(false),
                 startup_retryable: AtomicBool::new(false),
                 startup_retried: AtomicBool::new(false),
@@ -589,6 +596,10 @@ impl Gateway {
             return None;
         }
         self.resources.read().await.get(token).cloned()
+    }
+    pub(crate) async fn is_hls(&self, url: &str) -> bool {
+        hls_url(url) || self.resource_for_url(url).await
+            .is_some_and(|resource| resource.is_hls.load(Ordering::Relaxed))
     }
     pub(crate) async fn owns_url(&self, value: &str) -> bool {
         self.resource_for_url(value).await.is_some()
@@ -1185,13 +1196,14 @@ impl Gateway {
         }
         let manifest = response.status().is_success()
             && method != Method::HEAD
-            && (response.url().path().ends_with(".m3u8")
+            && (response.url().path().to_ascii_lowercase().ends_with(".m3u8")
                 || response
                     .headers()
                     .get("content-type")
                     .and_then(|v| v.to_str().ok())
                     .is_some_and(|v| v.to_ascii_lowercase().contains("mpegurl")));
         if manifest {
+            resource.is_hls.store(true, Ordering::Relaxed);
             let upstream = response.url().clone();
             let mut bytes = Vec::new();
             let mut stream = response.bytes_stream();

@@ -3,6 +3,7 @@ import ArrowForwardRounded from '~icons/material-symbols/arrow-forward-rounded'
 import BoltRounded from '~icons/material-symbols/bolt-rounded'
 import CheckRounded from '~icons/material-symbols/check-rounded'
 import EditRounded from '~icons/material-symbols/edit-rounded'
+import RestartAltRounded from '~icons/material-symbols/restart-alt-rounded'
 import ShareRounded from '~icons/material-symbols/share-rounded'
 import { Badge, Button } from '@nyanpasu/ui'
 import { GuidelineComparison, PageHeader } from '../studio/stage'
@@ -300,6 +301,100 @@ export function GuidelinesPage() {
               <span>hidden</span>
               <span>hard pop!</span>
               <span>visible</span>
+            </div>
+          </div>
+        }
+      />
+
+      <GuidelineComparison
+        title="9. Dialog Part Padding vs. One Padded Surface"
+        rule="Dialog, AlertDialog, Modal and Card surfaces carry no padding of their own: header p-4 pb-2, body px-4 py-2, footer p-2. A scrolling body is p-0 around a ScrollArea with px-4 py-2 inside, edged by either a fade or divider lines, never both."
+        doTitle="Padding on header, body and footer"
+        doNote="The footer pills sit concentric with the 28px corner, and a scroll area reaches the edges."
+        doDemo={
+          <div className="bg-surface-container-high rounded-extra-large flex flex-col">
+            <div className="p-4 pb-2 text-base font-medium">Reload config?</div>
+            <div className="text-on-surface-variant px-4 py-2 text-xs">
+              Connections may briefly reset.
+            </div>
+            <div className="flex justify-end gap-2 p-2">
+              <Button>Cancel</Button>
+              <Button variant="flat">Reload</Button>
+            </div>
+          </div>
+        }
+        dontTitle="p-6 on the whole surface"
+        dontNote="Actions float away from the corner and a scrollbar stops short of the edge."
+        dontDemo={
+          <div className="bg-surface-container-high rounded-extra-large flex flex-col gap-5 p-6">
+            <div className="text-base font-medium">Reload config?</div>
+            <div className="text-on-surface-variant text-xs">
+              Connections may briefly reset.
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button>Cancel</Button>
+              <Button variant="flat">Reload</Button>
+            </div>
+          </div>
+        }
+      />
+
+      <GuidelineComparison
+        title="10. Split Dialog Actions vs. A Row of Outlined Buttons"
+        rule="No stroked buttons in a dialog: primary is flat, other footer actions are basic, body actions are tonal. With more than confirm and cancel, move the rest to the leading edge behind a flex-1 spacer, icon-only where the icon is unambiguous."
+        doTitle="Icon action, spacer, confirm pair"
+        doNote="The pair that closes the dialog reads as one group."
+        doDemo={
+          <div className="bg-surface-container-high rounded-extra-large flex gap-2 p-2">
+            <Button icon aria-label="Reset" title="Reset">
+              <RestartAltRounded className="size-5" />
+            </Button>
+            <div className="flex-1" />
+            <Button>Cancel</Button>
+            <Button variant="flat">Apply</Button>
+          </div>
+        }
+        dontTitle="Outlined, packed to one side"
+        dontNote="The outline competes with the primary action, and Reset sits where it is easily hit by mistake."
+        dontDemo={
+          <div className="bg-surface-container-high rounded-extra-large flex justify-end gap-2 p-2">
+            <Button>Reset</Button>
+            <Button variant="stroked">Cancel</Button>
+            <Button variant="flat">Apply</Button>
+          </div>
+        }
+      />
+
+      <GuidelineComparison
+        title="11. Native Touch Text Selection vs. Modal Context Menu Hijack"
+        rule="Per docs/development/typescript.md, intercept subtree events with React *Capture props across all trigger modalities (button === 2, pointerType !== 'mouse', and contextmenu). On selectable text and text inputs, touch long-press yields to native selection handles and -webkit-touch-callout: default, using M3E/A17 primary-container highlights and glass menu surfaces."
+        doTitle="Respect user-select + A17 tokens"
+        doNote="UI chrome opens the frosted-glass ContextMenu; selectable text keeps native handles unobstructed with tonal primary-container highlighting."
+        doDemo={
+          <div className="flex flex-col gap-2 text-xs">
+            <div className="bg-surface-container-high border-outline-variant/40 text-on-surface rounded-large border px-3 py-2">
+              <span className="font-medium">select-none chrome</span> →{' '}
+              <span className="text-on-surface-variant">
+                touch/pen + right-click glass menu
+              </span>
+            </div>
+            <div className="bg-surface-container-low border-outline-variant/40 text-on-surface rounded-large border px-3 py-2 select-text">
+              <mark className="bg-primary-container text-on-primary-container rounded-extra-small px-1">
+                select-text / input
+              </mark>{' '}
+              → native handles &amp; callout preserved
+            </div>
+          </div>
+        }
+        dontTitle="Global button===2 effect + raw blue overlay"
+        dontNote="Misses touch/keyboard targets, hijacks long-press selection handles at 700ms, and hardcodes non-semantic RGB selection tints."
+        dontDemo={
+          <div className="flex flex-col gap-2 text-xs">
+            <div className="bg-surface-container-highest text-on-surface-variant rounded-small px-3 py-2 font-mono">
+              document.addEventListener(&apos;pointerdown&apos;, button === 2)
+            </div>
+            <div className="bg-surface-container-highest text-on-surface-variant rounded-small px-3 py-2 font-mono">
+              700ms modal blocks handles · rgb(59 130 246 / 38%)
             </div>
           </div>
         }

@@ -788,6 +788,7 @@ pub(crate) async fn hls_fixture_with_segment(segment: Vec<u8>) -> Fixture {
         }),
     );
     let router=Router::new()
+     .route("/opaque",get(||async {([("content-type","application/vnd.apple.mpegurl")],"#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXTINF:2,\nsegment.mp4\n#EXT-X-ENDLIST\n")}))
      .route("/hls/master.m3u8",get(|headers:HeaderMap|async move{if !authorized(&headers){return StatusCode::UNAUTHORIZED.into_response()}([("content-type","application/vnd.apple.mpegurl")],"#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1000000\nvariant.m3u8?api_key=synthetic-hls\n").into_response()}))
      .route("/hls/variant.m3u8",get(move|headers:HeaderMap|{let foreign=foreign.clone();async move{if !authorized(&headers){return StatusCode::UNAUTHORIZED.into_response()}([("content-type","application/vnd.apple.mpegurl")],format!("#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-KEY:METHOD=AES-128,URI=\"key.bin?api_key=synthetic-hls\"\n#EXT-X-MAP:URI=\"segment.mp4\"\n#EXTINF:2,\nsegment.mp4?api_key=synthetic-hls\n#EXTINF:2,\n{foreign}/foreign.bin\n#EXT-X-ENDLIST\n")).into_response()}}))
      .route("/hls/key.bin",get(|headers:HeaderMap|async move{if !authorized(&headers){return StatusCode::UNAUTHORIZED.into_response()}vec![7u8;16].into_response()}))
@@ -820,6 +821,12 @@ async fn hls_nested_manifests_keys_maps_and_segments_keep_auth_and_range_but_not
         .insert("X-Emby-Token".into(), "synthetic-hls".into());
     let url = gateway.register(source).await.unwrap();
     let client = Client::new();
+    assert!(gateway.is_hls(&url).await);
+    let opaque = gateway.register(media(&fixture.base, "/opaque")).await.unwrap();
+    assert!(!gateway.is_hls(&opaque).await);
+    assert!(client.get(&opaque).send().await.unwrap().status().is_success());
+    assert!(gateway.is_hls(&opaque).await);
+    gateway.revoke(&opaque).await;
     let master = client.get(&url).send().await.unwrap().text().await.unwrap();
     assert!(master.starts_with("#EXTM3U"));
     assert!(!master.contains("synthetic-hls"));

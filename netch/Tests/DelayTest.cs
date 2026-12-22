@@ -540,6 +540,47 @@ public class DelayTest
     }
 
     [TestMethod]
+    [DoNotParallelize]
+    public async Task RouteProbeDoesNotReportFrontSuccessAsChainSuccess()
+    {
+        var root = FindRepoRoot();
+        Assert.IsNotNull(root);
+        var exe = FindCoreExe(root, "mihomo.exe");
+        if (exe == null)
+            Assert.Inconclusive("Mihomo is required to test routed listeners.");
+        var resolver = CoreDelayTester.CoreExecutableResolver;
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        await using var target = new LoopbackHttp204Server();
+        await using var first = new LoopbackSocks5Server();
+        await using var last = new LoopbackSocks5Server();
+        Netch.Global.Settings.DelayTestUrl = $"http://127.0.0.1:{target.Port}/generate_204";
+        Netch.Global.Settings.DelayTestTimeout = 1500;
+        var front = new SocksServer("127.0.0.1", first.Port);
+        var exit = new SocksServer("127.0.0.1", last.Port);
+        var unavailable = new SocksServer("127.0.0.1", AllocateClosedPort());
+        try
+        {
+            CoreDelayTester.CoreExecutableResolver = _ => exe;
+            var working = await CoreDelayTester.TestRouteAsync(new(1, exit, front, false), null, false, deadline.Token);
+            StringAssert.EndsWith(working.Summary, " ms");
+            Assert.IsNull(working.FrontDelay);
+
+            var broken = await CoreDelayTester.TestRouteAsync(new(1, unavailable, front, false), null, false, deadline.Token);
+            Assert.IsFalse(broken.CoreFailed);
+            Assert.IsTrue(broken.FrontDelay is >= 0);
+            Assert.IsFalse(broken.Summary.EndsWith(" ms", StringComparison.Ordinal));
+
+            var badFront = await CoreDelayTester.TestRouteAsync(new(1, exit, unavailable, false), null, false, deadline.Token);
+            Assert.IsTrue(badFront.FrontDelay is DelayStatus.Timeout or DelayStatus.Unreachable);
+            Assert.IsFalse(badFront.Summary.EndsWith(" ms", StringComparison.Ordinal));
+        }
+        finally
+        {
+            CoreDelayTester.CoreExecutableResolver = resolver;
+        }
+    }
+
+    [TestMethod]
     public async Task LiveLoopbackCoreBatchProbeHandlesKeepAliveFailureAndTimeout()
     {
         var repoRoot = FindRepoRoot();
@@ -988,11 +1029,9 @@ public class DelayTest
 
     private static ushort AllocateClosedPort()
     {
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = (ushort)((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
-        return port;
+        // Mihomo mixed listeners need the same port on both TCP and UDP.
+        using var lease = MihomoPortAllocator.Reserve(1, 0)[0];
+        return lease.Port;
     }
 
     private static string? FindRepoRoot()

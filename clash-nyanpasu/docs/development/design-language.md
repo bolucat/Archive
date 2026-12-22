@@ -90,6 +90,17 @@ A page that edits a draft and saves it as a whole shows its save actions in `Flo
 - Controls that are not part of saving, such as opening a YAML editor, are not in the dock. Give them their own group and item at the bottom of the page content, not a button in the `PageTitle` actions.
 - Leave room under the last control (`pb-20`) so the dock never covers it.
 
+## Dialog and modal actions
+
+Applies to the footers and bodies of `Dialog`, `AlertDialog`, `Modal` cards and drawers.
+
+- Build a dialog from the `Dialog` parts, not from a `Card` inside `ModalContent`.
+- Give the surface no padding or gap of its own. The header is `p-4 pb-2`, the body `px-4 py-2` and the footer `p-2`, which keeps the 20px pill buttons concentric with the 28px corner. `Card` uses the same three values.
+- A scrolling body is `DialogBody className="p-0"` around a `ScrollArea`, with `px-4 py-2` on the content inside, so the scrollbar sits at the edge while title and actions stay put. Mark the scroll edges with either `ScrollArea fade` or the dialog's `divider` lines, never both.
+- Do not use the `stroked` button variant. The primary action is `flat`, Cancel/Close and other footer actions are `basic`, and an action inside the body is `tonal`.
+- When a footer holds more than the confirm/cancel pair, keep that pair trailing, move the others to the leading edge and separate the two groups with a `flex-1` spacer.
+- Make a secondary action whose icon is unambiguous (reset, copy, open externally) an icon-only button with `aria-label` and `title`.
+
 ## Floating actions and FAB hierarchy
 
 Keep floating corner and bottom actions on four distinct tiers (mirrored live in `frontend/gallery` under `#patterns/floating-actions`):
@@ -106,6 +117,20 @@ Keep floating corner and bottom actions on four distinct tiers (mirrored live in
 - Anchor corner actions with `--app-bottom-inset` inside the floating boundary rather than hard-coded `top-[calc(100vh-...)]` offsets.
 - Do not use raw alpha blur hacks (`bg-primary-container/35 backdrop-blur`) or hardcoded status hues (`bg-green-500/30`); route glass surfaces through `floatingSurfaceVariants` so `prefers-reduced-transparency` fallbacks stay intact.
 - Leave `pb-20` (or `pb-24` with stacked actions) under scrollable content so the final row clears every floating control.
+
+## Adaptive width tiers
+
+The window width picks one of three layouts, shown in gallery under `#patterns/adaptive-layout`. In the app, `settings`, `proxies`, `profiles`, `more` and `connections` use the medium tier; other pages lay out as compact below 900px. `useIsMobile` means below 900px (bottom bar, no top navbar) and `useIsCompact` means a single pane, below 600px.
+
+| Tier     | Width     | Panes                                                                                      | Navigation                                         |
+| -------- | --------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| Compact  | `< 600px` | One. A list item opens its detail as a subpage with a back button.                         | Bottom bar, which slides away on a subpage         |
+| Medium   | `600-899` | List and detail side by side, each scrolling on its own with clearance for the bottom bar. | Bottom bar, which stays when the selection changes |
+| Expanded | `>= 900`  | The two-pane desktop layout.                                                               | Top navbar, no bottom bar                          |
+
+The bottom bar is the floating glass pill with icon-only items: `64px` high, `16px` from the bottom, at most `440px` wide and centered, with `16px` side margins when the window is narrower. Items share its width equally. Medium windows use this bar, not a navigation rail. A corner FAB sits at `16px` from the bottom on the bar's line, which the capped width leaves free from `600px` up.
+
+Below `900px`, a page's filter and sort choices go into one bottom drawer opened by a filter button; search and actions on the whole list stay outside it. A choice applies at once and the drawer stays open. The button is marked when a filter narrows the list. `connections`, the nodes of a proxy group, the rules list, the logs lists and traffic use this.
 
 ## Popup reveal motion
 

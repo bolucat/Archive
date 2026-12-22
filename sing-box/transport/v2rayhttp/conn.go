@@ -225,15 +225,18 @@ func (c *ServerHTTPConn) Close() error {
 type HTTP2ConnWrapper struct {
 	N.ExtendedConn
 	ctx         context.Context
+	cancel      context.CancelFunc
 	access      sync.Mutex
 	closeAccess sync.Mutex
 	closed      atomic.Bool
 }
 
 func NewHTTP2Wrapper(ctx context.Context, conn net.Conn) *HTTP2ConnWrapper {
+	ctx, cancel := context.WithCancel(ctx)
 	return &HTTP2ConnWrapper{
 		ExtendedConn: bufio.NewExtendedConn(conn),
 		ctx:          ctx,
+		cancel:       cancel,
 	}
 }
 
@@ -274,6 +277,7 @@ func (w *HTTP2ConnWrapper) Close() error {
 		return nil
 	}
 	w.closed.Store(true)
+	w.cancel()
 	return w.ExtendedConn.Close()
 }
 

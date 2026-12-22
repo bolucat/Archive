@@ -15,7 +15,6 @@ import MacPlaybackPreferences from '@/features/settings/MacPlaybackPreferences.v
 import AppIconPreferences from '@/features/settings/AppIconPreferences.vue'
 import { appIcons } from '@/features/settings/appIcons'
 import LibraryPreferences from '@/features/settings/LibraryPreferences.vue'
-import VideoNotesWorkspace from '@/features/video-notes/VideoNotesWorkspace.vue'
 import PlaybackDiagnosticSettings from '@/features/settings/PlaybackDiagnosticSettings.vue'
 import LanguagePreferences from '@/features/settings/LanguagePreferences.vue'
 import DanmakuPreferences from '@/features/settings/DanmakuPreferences.vue'
@@ -77,7 +76,6 @@ const panelGroups = [
     zh: '数据',
     en: 'Data',
     items: [
-      { id: 'video-notes', zh: '记录与视频笔记', en: 'Records & video notes', icon: Bookmark, tint: 'primary' },
       { id: 'migration', label: 'dataMigration' as const, icon: Database, tint: 'purple' },
       { id: 'storage', label: 'storage' as const, icon: HardDrive, tint: 'gray' },
     ],
@@ -188,7 +186,7 @@ async function closeAccountModal() {
 }
 const panelSearchAliases: Record<string, string> = {
   sync: 'icloud trakt account 账号 同步',
-  general: 'appearance theme accent color dark light icon nfo auto sign 外观 主题 主题色 深色 浅色 图标 诊断',
+  general: 'appearance theme accent color dark light icon nfo auto sign modules resource iptv video notes layout remember 外观 主题 主题色 深色 浅色 图标 诊断 资源库 可选模块 本地文件 媒体库 本地私密 相册视频 网络链接 视频笔记 布局 记住',
   language: 'locale audio subtitle 界面 音轨 字幕 语言',
   'video-notes': 'records notes screenshots gallery 记录 视频笔记 截图 画廊',
   providers: 'ai model api key openai 模型 供应商',
@@ -498,6 +496,7 @@ onUnmounted(() => { disposed=true;window.removeEventListener('keydown', onSettin
                 <label class="setting-row"><span>{{en?'Prefer NFO file metadata':'优先使用 NFO 数据'}}</span><SwitchRoot class="settings-switch" data-testid="nfo-scraping-switch" :model-value="!!settings.value.nfoScrapingEnabled" @update:model-value="save({nfoScrapingEnabled:$event})"><SwitchThumb class="settings-switch-thumb"/></SwitchRoot></label>
                 <div v-if="settings.value.nfoScrapingEnabled" class="settings-card-note nfo-rate-limit-warning" data-testid="nfo-scraping-warning" role="note">{{en?'Reading NFO files triggers heavy cloud rate limiting. Keeping this off is recommended.':'开启后会读取云盘/目录中的 NFO 文件，限流很厉害，建议不要开启。'}}</div>
               </div></section>
+              <LibraryPreferences mode="general" />
               <PlaybackDiagnosticSettings :english="en" />
               <section class="settings-section"><h2>{{en?'Help & support':'帮助与支持'}}</h2><div class="settings-card">
                 <div class="setting-row"><span>{{en?'Help center':'帮助中心'}}</span><Button variant="outline" :disabled="settings.preview" @click="openSupport('help')"><ExternalLink :size="14"/>{{en?'Open':'打开'}}</Button></div>
@@ -505,7 +504,6 @@ onUnmounted(() => { disposed=true;window.removeEventListener('keydown', onSettin
               </div></section>
             </template>
             <MacPlaybackPreferences v-if="playbackMode" :mode="playbackMode" />
-            <VideoNotesWorkspace v-if="selectedPanel==='video-notes'" />
             <LibraryPreferences v-if="selectedPanel==='media-library'||selectedPanel==='series-versions'" :key="selectedPanel" :mode="selectedPanel==='media-library'?'library':'series'" />
             <section v-if="selectedPanel==='media-library'" class="settings-section"><h2>{{en?'Metadata & scraping':'刮削与元数据'}}</h2><div class="settings-card">
               <label class="setting-row"><span>{{en?'Prefer NFO file metadata':'优先使用 NFO 数据'}}</span><SwitchRoot class="settings-switch" data-testid="media-library-nfo-scraping-switch" :model-value="!!settings.value.nfoScrapingEnabled" @update:model-value="save({nfoScrapingEnabled:$event})"><SwitchThumb class="settings-switch-thumb"/></SwitchRoot></label>

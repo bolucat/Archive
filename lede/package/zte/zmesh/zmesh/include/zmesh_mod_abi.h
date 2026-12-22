@@ -17,7 +17,18 @@
 extern "C" {
 #endif
 
-#define ZMESH_MOD_ABI_VERSION   1U
+/*
+ * v2: struct zmesh_mod_host_api gained bridge_if, is_agent_role, the
+ * split-band 5G/5GH credentials, is_controller, the fronthaul table
+ * pointer and peer_admitted. Modules built against v1 are refused by
+ * validate_desc().
+ *
+ * Layout rule: new members of zmesh_mod_host_api, zmesh_proto_ops and the
+ * structs they point to are appended at the end, never inserted or
+ * reordered, and every such change bumps this version (v3 appends after
+ * peer_admitted / exec_action).
+ */
+#define ZMESH_MOD_ABI_VERSION   2U
 #define ZMESH_MOD_ENTRY_SYMBOL  "zmesh_mod_get_desc"
 
 typedef enum {
@@ -61,6 +72,51 @@ struct zmesh_tx_frame {
 };
 
 /*
+ * Local fronthaul as the controller hands it to agents, per radio band
+ * (0 = 2.4G, 1 = 5G, 2 = 6G). bss[] is in the order of the WSC TLVs of the
+ * M2 for that band, so bss[i] is what an agent knows as SSID index i.
+ */
+#define ZMESH_HOST_BANDS         3U
+#define ZMESH_HOST_BSS_MAX       4U
+#define ZMESH_HOST_ACL_MAX       256U
+
+#define ZMESH_HOST_BSS_PRIMARY   0U
+#define ZMESH_HOST_BSS_GUEST     1U
+#define ZMESH_HOST_BSS_IOT       2U
+
+#define ZMESH_HOST_ACL_OFF       0U
+#define ZMESH_HOST_ACL_ALLOW     1U
+#define ZMESH_HOST_ACL_DENY      2U
+
+struct zmesh_host_bss {
+	char     ssid[33];
+	char     passphrase[65];
+	uint8_t  akm_mask;       /* ZMESH_AKM_* */
+	uint8_t  kind;           /* ZMESH_HOST_BSS_* */
+	bool     hidden;
+	uint8_t  acl_policy;     /* ZMESH_HOST_ACL_*, OFF while acl_cnt == 0 */
+};
+
+struct zmesh_host_band {
+	uint8_t               bss_count;
+	struct zmesh_host_bss bss[ZMESH_HOST_BSS_MAX];
+};
+
+struct zmesh_host_fronthaul {
+	struct zmesh_host_band band[ZMESH_HOST_BANDS];
+	bool     wifi5_compat;
+	uint16_t beacon_int_ms;
+	/*
+	 * MAC ACL of the primary BSS. acl_cfg_cnt is the number of entries
+	 * configured; acl_cnt (<= ZMESH_HOST_ACL_MAX) the number held here.
+	 * acl_cfg_cnt > acl_cnt means the host already dropped entries.
+	 */
+	uint16_t acl_cnt;
+	uint16_t acl_cfg_cnt;
+	uint8_t  acl_macs[ZMESH_HOST_ACL_MAX][6];
+};
+
+/*
  * Vendor-agnostic host callback interface passed to stateful/encrypted protocol
  * modules. Allows modules to send L2/fragmented 1905 frames, update Canonical
  * Node IR, and report per-node clients without leaking daemon internals or
@@ -92,6 +148,26 @@ struct zmesh_mod_host_api {
 	bool (*get_node_cred)(void *host_ctx, const uint8_t al_mac[6],
 			      const char *mgmt_ip, struct zmesh_node_cred *out);
 	bool (*is_node_unbound)(void *host_ctx, const uint8_t al_mac[6]);
+
+	char     bridge_if[32];
+	bool     is_agent_role;
+	bool     split_band;
+	char     ssid_5g[33];
+	char     passphrase_5g[65];
+	uint8_t  akm_mask_5g;
+	char     ssid_5gh[33];
+	char     passphrase_5gh[65];
+	uint8_t  akm_mask_5gh;
+
+	/* OEM policy answers (zte_oem ACD) */
+	bool                               is_controller;
+	const struct zmesh_host_fronthaul *fronthaul;  /* NULL: ACD off (zte_acd=0) */
+	/*
+	 * Whether the host would admit src_mac as an agent now (with the 1905
+	 * WSC gate: pairing window, enrolled, or on a trusted port), for
+	 * modules that answer OEM policy queries. NULL: no gate, everyone.
+	 */
+	bool (*peer_admitted)(void *host_ctx, const uint8_t src_mac[6]);
 };
 
 struct zmesh_proto_ops {
@@ -163,6 +239,7 @@ struct zmesh_device_profile {
 	char            preempt_protect[128];
 	char            quirks[128];
 	char            source_path[160];
+	int8_t          rssi_offset_db;
 };
 
 #ifdef __cplusplus

@@ -41,22 +41,22 @@ require (
 	github.com/sagernet/quic-go v0.66.0-sing-box-mod.1.0.20261130042949-65dfae751cb1
 	github.com/sagernet/sing v0.9.7-0.20261221092956-36ef201ba833
 	github.com/sagernet/sing-anytls v0.0.0-20261130041010-3d7db6ab4eb1
-	github.com/sagernet/sing-cloudflared v0.1.4-0.20261221041505-44358c49aa36
+	github.com/sagernet/sing-cloudflared v0.1.4-0.20261222102955-90d26f53df6a
 	github.com/sagernet/sing-ikev2 v0.0.0-20261217042009-10b5bf01520b
-	github.com/sagernet/sing-mux v0.3.10-0.20261221041304-1497c778e184
+	github.com/sagernet/sing-mux v0.3.10-0.20261222102955-c9a25c75944c
 	github.com/sagernet/sing-openconnect v0.1.1-0.20261220134724-1a09e4663452
 	github.com/sagernet/sing-openvpn v0.1.1-0.20261217042010-ab47cee6201b
 	github.com/sagernet/sing-quic v0.7.2-0.20261221041236-e658fbbcc04c
 	github.com/sagernet/sing-shadowsocks v0.2.9-0.20261213145502-4f499931b16e
 	github.com/sagernet/sing-shadowsocks2 v0.2.2-0.20261130040933-46f0d2cda3d6
 	github.com/sagernet/sing-shadowtls v0.2.2-0.20261130041900-48a23e99c5db
-	github.com/sagernet/sing-snell v0.0.0-20261221041426-c84923fb9d52
+	github.com/sagernet/sing-snell v0.0.0-20261222102955-6be4ed9421fb
 	github.com/sagernet/sing-sstp v0.0.0-20261221022145-6364445b0f84
-	github.com/sagernet/sing-tailscale v0.0.0-20261221114422-954b5af0b769
-	github.com/sagernet/sing-tun v0.9.7-0.20261221070108-ebc7b80c02a7
+	github.com/sagernet/sing-tailscale v0.0.0-20261222081628-062206fc4668
+	github.com/sagernet/sing-tun v0.9.7-0.20261222081548-f52e7506fe1f
 	github.com/sagernet/sing-usbip v0.0.0-20261221003954-546702904739
 	github.com/sagernet/sing-vmess v0.2.9-0.20261221041236-5114bdb3fcd9
-	github.com/sagernet/sing-wireguard v0.0.0-20261221114002-7d1ce2770f64
+	github.com/sagernet/sing-wireguard v0.0.0-20261222081551-31c33b456d95
 	github.com/sagernet/smux v1.5.50-sing-box-mod.1
 	github.com/sagernet/ws v0.0.0-20231204124109-acfe8907c854
 	github.com/spf13/cobra v1.10.2
@@ -111,6 +111,7 @@ require (
 	github.com/google/go-querystring v1.1.0 // indirect
 	github.com/google/gopacket v1.1.19 // indirect
 	github.com/google/uuid v1.6.0 // indirect
+	github.com/hashicorp/yamux v0.1.2 // indirect
 	github.com/hdevalence/ed25519consensus v0.2.0 // indirect
 	github.com/huin/goupnp v1.3.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
@@ -160,7 +161,6 @@ require (
 	github.com/sagernet/cronet-go/lib/windows_arm64 v0.0.0-20261219120536-6931229edef8 // indirect
 	github.com/sagernet/gvisor v0.0.0-20260727.0-sing-box-mod.1 // indirect
 	github.com/sagernet/sing-ffi v0.1.0-beta.5 // indirect
-	github.com/sagernet/yamux v0.1.3-0.20261221040945-3fea98fd96e3 // indirect
 	github.com/smallstep/pkcs7 v0.1.1 // indirect
 	github.com/spf13/pflag v1.0.10 // indirect
 	github.com/tjfoc/gmsm v1.4.1 // indirect
