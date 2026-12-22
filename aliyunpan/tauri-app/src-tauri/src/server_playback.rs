@@ -55,6 +55,12 @@ async fn api(
     accounts.authorize(&mut request)?;
     let response = gateway.request(request).await?;
     if !(200..300).contains(&response.status) {
+        if account.provider_id == "emby" && matches!(response.status, 403 | 418 | 451) {
+            return Err(error(&format!(
+                "Emby 服务器拒绝访问（可能触发风控、UA 受限或账号无播放权限，HTTP {}）",
+                response.status
+            )));
+        }
         return Err(error(if matches!(response.status, 401 | 403) {
             "服务器拒绝访问，请检查账号与播放权限"
         } else {
@@ -187,6 +193,8 @@ pub struct PlaybackContext {
     pub(crate) subtitle_stream_index: Option<i32>,
     #[serde(skip)]
     pub(crate) plex_segmented_subtitle: bool,
+    #[serde(skip)]
+    pub(crate) media_format: Option<crate::playback_diagnostics::MediaFormat>,
 }
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -335,6 +343,7 @@ pub(crate) struct Selection {
     direct_only: bool,
     plex_part: Option<PlexPart>,
     source_id: String,
+    pub(crate) media_format: Option<crate::playback_diagnostics::MediaFormat>,
 }
 
 impl Selection {
@@ -442,6 +451,7 @@ pub(crate) async fn quality_media(
             audio_stream_index: audio,
             subtitle_stream_index: subtitle,
             plex_segmented_subtitle: separate_text,
+            media_format: selected.selection.media_format.clone(),
         };
         return Ok((result, Some(context), Some(Vec::new())));
     }
@@ -677,11 +687,12 @@ async fn negotiate(
         for subtitle in &mut subtitles {
             accounts.media_headers(&mut subtitle.media)?
         }
+        let media_format = Some(crate::playback_diagnostics::MediaFormat::from_plex_media(chosen, part));
         return Ok(Negotiated {
             media,
             subtitles,
             selection: Selection { quality: "max".into(), context: None, profile,
-                direct_only: false, plex_part: Some(plex_part(media_index, part)), source_id },
+                direct_only: false, plex_part: Some(plex_part(media_index, part)), source_id, media_format },
         });
     }
     ServerPlaybackSettings {
@@ -788,7 +799,11 @@ async fn negotiate(
                     ..Default::default()
                 });
             }
-            return Err(error("服务器播放响应无效"));
+            return Err(error(if account.provider_id == "emby" {
+                "Emby 返回了无效的播放数据（可能触发风控拦截或返回了验证页面）"
+            } else {
+                "服务器播放响应无效"
+            }));
         }
     };
     let sources = data["MediaSources"]
@@ -814,8 +829,19 @@ async fn negotiate(
                     ..Default::default()
                 });
             }
-            error("服务器未返回媒体源")
+            error(if account.provider_id == "emby" {
+                "Emby 未返回可用视频流数据（可能触发服务器风控限制或资源不可播放）"
+            } else {
+                "服务器未返回媒体源"
+            })
         })?;
+    if sources.is_empty() {
+        return Err(error(if account.provider_id == "emby" {
+            "Emby 未返回可用视频流数据（可能触发服务器风控限制或资源不可播放）"
+        } else {
+            "服务器未返回媒体源"
+        }));
+    }
     let filtered:Vec<Value>=sources.iter().filter(|source|selected_source.is_none_or(|id|source["Id"].as_str()==Some(id))).cloned().collect();
     let selected = if streams.force_transcode {
         filtered.iter()
@@ -844,27 +870,48 @@ async fn negotiate(
         ]);
         stream.into()
     } else {
-        absolute(
-            &account,
-            source[if method == "DirectStream" {
-                "DirectStreamUrl"
-            } else {
-                "TranscodingUrl"
-            }]
+        let key = if method == "DirectStream" {
+            "DirectStreamUrl"
+        } else {
+            "TranscodingUrl"
+        };
+        let raw = source[key]
             .as_str()
-            .unwrap(),
-        )?
+            .filter(|value| !value.is_empty())
+            .ok_or_else(|| {
+                error(if account.provider_id == "emby" {
+                    "Emby 未返回可用视频流数据（可能触发服务器风控限制或资源不可播放）"
+                } else {
+                    "服务器未返回可用播放地址"
+                })
+            })?;
+        absolute(&account, raw)?
     };
     let track_catalog = media_stream_catalog(&source["MediaStreams"]);
+    let resolved_audio = streams
+        .audio
+        .or_else(|| stream_index(&source["DefaultAudioStreamIndex"]))
+        .or_else(|| track_catalog.iter().find(|track| track.kind == "Audio").map(|track| track.index));
+    let resolved_subtitle = streams
+        .subtitle
+        .or_else(|| stream_index(&source["DefaultSubtitleStreamIndex"]));
+    let media_format = Some(crate::playback_diagnostics::MediaFormat::from_jellyfin_source(
+        source,
+        resolved_audio,
+        resolved_subtitle,
+    ));
+    if account.provider_id == "emby" {
+        gateway.mark_emby_account(&account.id);
+    }
     let context = PlaybackContext {
         media_source_id: source_id.into(),
         play_session_id: data["PlaySessionId"].as_str().unwrap_or("").into(),
         play_method: method,
-        audio_stream_index: streams.audio.or_else(|| stream_index(&source["DefaultAudioStreamIndex"]))
-            .or_else(|| track_catalog.iter().find(|track| track.kind == "Audio").map(|track| track.index)),
-        subtitle_stream_index: streams.subtitle.or_else(|| stream_index(&source["DefaultSubtitleStreamIndex"])),
+        audio_stream_index: resolved_audio,
+        subtitle_stream_index: resolved_subtitle,
         tracks: if method == "Transcode" { track_catalog } else { Vec::new() },
         plex_segmented_subtitle: false,
+        media_format,
     };
     let media = ResolvedMedia {
         schema_version: 1,
@@ -880,11 +927,12 @@ async fn negotiate(
     for subtitle in &mut subtitles {
         accounts.media_headers(&mut subtitle.media)?
     }
+    let media_format = context.media_format.clone();
     Ok(Negotiated {
         media,
         subtitles,
         selection: Selection { quality, context: Some(context), profile: initial_profile,
-            direct_only, plex_part: None, source_id: source_id.into() },
+            direct_only, plex_part: None, source_id: source_id.into(), media_format },
     })
 }
 fn stream_index(value: &Value) -> Option<i32> {
@@ -993,10 +1041,22 @@ mod protocol_tests {
             routing::{get, post},
             Json, Router,
         };
+        fn assert_media_server_auth(headers: &axum::http::HeaderMap, token: &str) {
+            if let Some(auth) = headers.get("authorization").and_then(|v| v.to_str().ok()) {
+                assert_eq!(
+                    crate::accounts::extract_mediabrowser_param(auth, "Token").as_deref(),
+                    Some(token)
+                );
+                assert!(headers.get("x-emby-token").is_none());
+                assert!(headers.get("x-emby-authorization").is_none());
+            } else {
+                assert_eq!(headers["x-emby-token"], token);
+            }
+        }
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
         let router=Router::new().route("/prefix/Items/video/PlaybackInfo",post(|headers:axum::http::HeaderMap,axum::extract::Query(query):axum::extract::Query<HashMap<String,String>>,Json(body):Json<Value>|async move{
-   assert_eq!(headers["x-emby-token"],"synthetic-token");assert_eq!(query["MediaSourceId"],"source");let cap=query["MaxStreamingBitrate"].parse::<u64>().unwrap();assert!([20000000,420000].contains(&cap));assert_eq!(body["DeviceProfile"]["MaxStreamingBitrate"],cap);assert_eq!(body["DeviceProfile"]["DirectPlayProfiles"][0]["VideoCodec"],"h264");
+   assert_media_server_auth(&headers,"synthetic-token");assert_eq!(query["MediaSourceId"],"source");let cap=query["MaxStreamingBitrate"].parse::<u64>().unwrap();assert!([20000000,420000].contains(&cap));assert_eq!(body["DeviceProfile"]["MaxStreamingBitrate"],cap);assert_eq!(body["DeviceProfile"]["DirectPlayProfiles"][0]["VideoCodec"],"h264");
    if body.get("EnableDirectPlay").is_some() {
      assert_eq!(body["EnableDirectPlay"], false);
      assert_eq!(body["EnableTranscoding"], true);
@@ -1015,10 +1075,10 @@ mod protocol_tests {
        assert!(!query.contains_key("subtitleStreamID"));
        axum::http::StatusCode::OK
    }))
-   .route("/prefix/subtitles/test.srt",get(|headers:axum::http::HeaderMap|async move{assert!(headers.get("x-emby-token").or_else(||headers.get("x-plex-token")).is_some());"1\n00:00:00,000 --> 00:00:01,000\nSubtitle fixture\n"}))
-   .route("/prefix/Items/video/Download",get(|headers:axum::http::HeaderMap|async move{assert_eq!(headers["x-emby-token"],"synthetic-token");vec![1u8;4096]}))
+   .route("/prefix/subtitles/test.srt",get(|headers:axum::http::HeaderMap|async move{assert!(headers.get("authorization").or_else(||headers.get("x-emby-token")).or_else(||headers.get("x-plex-token")).is_some());"1\n00:00:00,000 --> 00:00:01,000\nSubtitle fixture\n"}))
+   .route("/prefix/Items/video/Download",get(|headers:axum::http::HeaderMap|async move{assert_media_server_auth(&headers,"synthetic-token");vec![1u8;4096]}))
    .route("/prefix/library/parts/file",get(|headers:axum::http::HeaderMap|async move{assert_eq!(headers["x-plex-token"],"synthetic-token");vec![1u8;4096]}))
-   .route("/prefix/Playback/BitrateTest",get(|headers:axum::http::HeaderMap|async move{assert_eq!(headers["x-emby-token"],"synthetic-token");vec![0u8;5000000]}));
+   .route("/prefix/Playback/BitrateTest",get(|headers:axum::http::HeaderMap|async move{assert_media_server_auth(&headers,"synthetic-token");vec![0u8;5000000]}));
         let task = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
         let directory = tempfile::tempdir().unwrap();
         let accounts =
@@ -1179,6 +1239,95 @@ mod protocol_tests {
                     result.max_streaming_bitrate > 0 && result.max_streaming_bitrate <= 360000000
                 );
             }
+        }
+        task.abort();
+    }
+
+    #[tokio::test]
+    async fn emby_risk_control_and_empty_stream_return_explicit_messages() {
+        use axum::{http::StatusCode, routing::post, Json, Router};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        let router = Router::new()
+            .route(
+                "/Items/forbidden/PlaybackInfo",
+                post(|| async { (StatusCode::FORBIDDEN, "blocked") }),
+            )
+            .route(
+                "/Items/teapot/PlaybackInfo",
+                post(|| async { (StatusCode::IM_A_TEAPOT, "waf") }),
+            )
+            .route(
+                "/Items/html/PlaybackInfo",
+                post(|| async { (StatusCode::OK, "<html>Just a moment...</html>") }),
+            )
+            .route(
+                "/Items/empty/PlaybackInfo",
+                post(|| async { Json(json!({"PlaySessionId":"s1","MediaSources":[]})) }),
+            )
+            .route(
+                "/Items/missing/PlaybackInfo",
+                post(|| async { Json(json!({"PlaySessionId":"s1"})) }),
+            )
+            .route(
+                "/Items/nourl/PlaybackInfo",
+                post(|| async {
+                    Json(json!({"PlaySessionId":"s1","MediaSources":[{"Id":"src","SupportsDirectPlay":false,"SupportsDirectStream":true}]}))
+                }),
+            );
+        let task = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+        let directory = tempfile::tempdir().unwrap();
+        let accounts = Accounts::with_vault(directory.path(), Box::<MemoryVault>::default()).unwrap();
+        let gateway = Gateway::new(Arc::new(|_| {
+            Box::pin(async { Err(error("unused test refresh")) })
+        }))
+        .unwrap();
+        let prepared = PreparedMedia::default();
+        let account = accounts
+            .save_login(
+                Account {
+                    id: String::new(),
+                    provider_id: "emby".into(),
+                    name: "emby".into(),
+                    base_url: base.clone(),
+                    user_id: "user".into(),
+                    device_id: "device".into(),
+                    auth_origins: vec![base],
+                },
+                crate::accounts::Credentials {
+                    headers: Headers::from([("X-Emby-Token".into(), "synthetic-token".into())]),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+        for (item, expected_fragment) in [
+            ("forbidden", "Emby 服务器拒绝访问"),
+            ("teapot", "HTTP 418"),
+            ("html", "Emby 返回了无效的播放数据"),
+            ("empty", "Emby 未返回可用视频流数据"),
+            ("missing", "Emby 未返回可用视频流数据"),
+            ("nourl", "服务器没有符合当前设备配置的播放源"),
+        ] {
+            let err = resolve_selected(
+                &accounts,
+                &gateway,
+                &prepared,
+                &account.id,
+                item,
+                json!({"DirectPlayProfiles":[],"TranscodingProfiles":[]}),
+                None,
+                false,
+                false,
+                None,
+            )
+            .await
+            .err()
+            .unwrap_or_else(|| panic!("expected error for item {item}"));
+            assert!(
+                err.message.contains(expected_fragment),
+                "item {item}: got '{}', expected to contain '{expected_fragment}'",
+                err.message
+            );
         }
         task.abort();
     }

@@ -1,3 +1,4 @@
+import { cva } from 'class-variance-authority'
 import { useEffect, useState } from 'react'
 import { ctrlButtonVariants } from '@/components/window/window-control'
 import { m } from '@/paraglide/messages'
@@ -21,6 +22,14 @@ import {
   selectPanelTasks,
   selectRunningTasks,
 } from './activity-reducer'
+
+/** Transparent outer shell matching `menuContentVariants({ variant: 'launcher' })` — no enclosing shade card. */
+const shadeShellVariants = cva([
+  'overflow-visible rounded-none border-0 bg-transparent shadow-none backdrop-blur-none',
+  'supports-[backdrop-filter]:bg-transparent supports-[backdrop-filter]:backdrop-blur-none',
+  '[@media(prefers-reduced-transparency:reduce)]:bg-transparent',
+  'contrast-more:border-0 contrast-more:bg-transparent',
+])
 
 export function useRunningTasks() {
   const state = useActivity()
@@ -69,7 +78,12 @@ export function ActivityEntry() {
       onClick={mobile ? () => setOpen(true) : undefined}
     />
   )
-  const panel = <ActivityPanel running={selectPanelTasks(state, Date.now())} />
+  const panel = (
+    <ActivityPanel
+      running={selectPanelTasks(state, Date.now())}
+      surface={mobile ? 'solid' : 'glass'}
+    />
+  )
   if (mobile)
     return (
       <>
@@ -92,8 +106,12 @@ export function ActivityEntry() {
       <PopoverContent
         surface="solid"
         shape="largeIncreased"
+        unframed
         align="end"
-        className="bg-surface-container h-[min(640px,100dvh-56px)] w-100"
+        className={cn(
+          'h-auto max-h-[min(640px,calc(100dvh-56px))] w-100 p-0',
+          shadeShellVariants(),
+        )}
         aria-label={m.activity_title()}
       >
         {panel}

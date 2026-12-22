@@ -140,7 +140,7 @@ pub struct Snapshot {
     pub server_playback: Option<crate::server_playback::PlaybackContext>,
     pub server_media_source_id: Option<String>,
     #[serde(skip)]
-    server_selection: Option<Arc<crate::server_playback::Selection>>,
+    pub(crate) server_selection: Option<Arc<crate::server_playback::Selection>>,
     pub position: f64,
     pub duration: f64,
     pub buffered_position: f64,
@@ -172,6 +172,8 @@ pub struct Snapshot {
     pub subtitle_translation: Option<subtitle_translate::SubtitleTranslationState>,
     #[serde(skip)]
     note_seek_applied: bool,
+    #[serde(skip)]
+    pub(crate) diagnostic_format: Option<crate::playback_diagnostics::MediaFormat>,
 }
 impl Default for Snapshot {
     fn default() -> Self {
@@ -214,6 +216,7 @@ impl Default for Snapshot {
             resumed_from: None,
             subtitle_translation: None,
             note_seek_applied: false,
+            diagnostic_format: None,
         }
     }
 }
@@ -324,6 +327,11 @@ fn chapter_target(count: i64, current: i64, forward: bool) -> Result<i64, AppErr
     Ok(next)
 }
 
+pub(crate) enum CapturedNoteImage {
+    Raw(ffi::RawScreenshot),
+    Png(Vec<u8>),
+}
+
 enum Message {
     Control(Control, tokio::sync::oneshot::Sender<Result<(), AppError>>),
     Panel { target: PlaybackTarget, request: panel::Request, reply: mpsc::Sender<Result<(), AppError>> },
@@ -334,7 +342,7 @@ enum Message {
         reply: tokio::sync::oneshot::Sender<Option<panel::PlaybackStats>>,
     },
     CaptureNoteFrame {
-        reply: tokio::sync::oneshot::Sender<Option<ffi::RawScreenshot>>,
+        reply: tokio::sync::oneshot::Sender<Option<CapturedNoteImage>>,
     },
     #[cfg(any(target_os = "linux", target_os = "windows"))]
     Resize(u32, u32),
@@ -606,7 +614,7 @@ impl Player {
             .map_err(|_| AppError::new("PLAYER_TIMEOUT", "播放器未响应", true))?
             .map_err(|_| AppError::new("PLAYER_CLOSED", "播放器已关闭", true))
     }
-    pub(crate) async fn capture_note_frame(&self) -> Result<Option<ffi::RawScreenshot>, AppError> {
+    pub(crate) async fn capture_note_frame(&self) -> Result<Option<CapturedNoteImage>, AppError> {
         let (reply, received) = tokio::sync::oneshot::channel();
         {
             let guard = self.worker.lock().unwrap();
@@ -616,7 +624,7 @@ impl Player {
                 .send(Message::CaptureNoteFrame { reply })
                 .map_err(|_| AppError::new("PLAYER_CLOSED", "播放器已关闭", true))?;
         }
-        tokio::time::timeout(Duration::from_secs(2), received)
+        tokio::time::timeout(Duration::from_secs(3), received)
             .await
             .map_err(|_| AppError::new("PLAYER_TIMEOUT", "播放器截图超时", true))?
             .map_err(|_| AppError::new("PLAYER_CLOSED", "播放器已关闭", true))
@@ -1029,6 +1037,15 @@ fn resume_position(
     Ok(preferences::start_position(settings, saved, item.server_resume))
 }
 
+fn refresh_diagnostic_format(mpv: &ffi::Mpv, state: &mut Snapshot) {
+    let observed = crate::playback_diagnostics::capture_mpv_format(mpv, state);
+    if let Some(existing) = &mut state.diagnostic_format {
+        existing.merge_from(&observed, true);
+    } else {
+        state.diagnostic_format = Some(observed);
+    }
+}
+
 fn tracks(mpv: &ffi::Mpv) -> Vec<Track> {
     mpv.json("track-list")
         .and_then(|v| v.as_array().cloned())
@@ -1325,6 +1342,7 @@ fn run_worker(
             state.server_playback = None;
             state.server_media_source_id = None;
             state.server_selection = None;
+            state.diagnostic_format = None;
             state.state = "loading".into();
             state.error = None;
             loaded = false;
@@ -1412,9 +1430,26 @@ fn run_worker(
                     let _ = reply.send(result);
                 }
                 Message::CaptureNoteFrame { reply } => {
-                    let frame = loaded
-                        .then(|| mpv.screenshot_raw_max_side(960))
-                        .flatten();
+                    let frame = if loaded {
+                        if let Some(raw) = mpv.screenshot_raw_max_side(960) {
+                            Some(CapturedNoteImage::Raw(raw))
+                        } else {
+                            let tmp = std::env::temp_dir()
+                                .join(format!("boxplayer-note-{}.png", uuid::Uuid::new_v4()));
+                            let captured = tmp
+                                .to_str()
+                                .and_then(|target| {
+                                    mpv.command(&["screenshot-to-file", target, "video"])
+                                        .ok()
+                                        .and_then(|_| std::fs::read(&tmp).ok())
+                                })
+                                .filter(|bytes| bytes.starts_with(b"\x89PNG\r\n\x1a\n"));
+                            let _ = std::fs::remove_file(&tmp);
+                            captured.map(CapturedNoteImage::Png)
+                        }
+                    } else {
+                        None
+                    };
                     let _ = reply.send(frame);
                 }
                 Message::UpdateSubtitleTranslation { session_id, translation } => {
@@ -1736,7 +1771,16 @@ fn run_worker(
         mpv.update_renderer();
         if pending_quality.as_ref().is_some_and(|change| Instant::now() >= change.deadline) {
             let change = pending_quality.take().unwrap();
-            Incident::record_failure(&mut diagnostic, app, &state, &queue[index].media.url, "open_input", None);
+            let (gw_status, gw_code) = proxies
+                .urls
+                .first()
+                .and_then(|url| tauri::async_runtime::block_on(gateway.last_failure_diagnostic(url)))
+                .unwrap_or((None, None));
+            refresh_diagnostic_format(&mpv, &mut state);
+            Incident::record_failure_with_gateway(
+                &mut diagnostic, app, &state, &queue[index].media.url,
+                "open_input", None, gw_status, gw_code,
+            );
             if let Some(report) = &mut diagnostic { report.retry(); }
             let _ = change.reply.send(Err(quality_unavailable()));
             reload_hls_session(&mut mpv, &proxies.urls[0])?;
@@ -1798,6 +1842,7 @@ fn run_worker(
                         state.buffering = false;
                         tracks_changed = true;
                         chapters_changed = true;
+                        refresh_diagnostic_format(&mpv, &mut state);
                         if let Some(position) = recovery_position.take() {
                             intro_pending=false; // Recovery restores the session, not per-file start defaults.
                             seek_exact(&mut mpv, &mut pending_seek, position)?;
@@ -1910,7 +1955,16 @@ fn run_worker(
                             if pending_quality.is_some() {
                                 if end.error < 0 {
                                     let change = pending_quality.take().unwrap();
-                                    Incident::record_failure(&mut diagnostic, app, &state, &queue[index].media.url, "open_input", Some(end.error));
+                                    let (gw_status, gw_code) = proxies
+                                        .urls
+                                        .first()
+                                        .and_then(|url| tauri::async_runtime::block_on(gateway.last_failure_diagnostic(url)))
+                                        .unwrap_or((None, None));
+                                    refresh_diagnostic_format(&mpv, &mut state);
+                                    Incident::record_failure_with_gateway(
+                                        &mut diagnostic, app, &state, &queue[index].media.url,
+                                        "open_input", Some(end.error), gw_status, gw_code,
+                                    );
                                     if let Some(report) = &mut diagnostic { report.retry(); }
                                     let _ = change.reply.send(Err(quality_unavailable()));
                                     reload_hls_session(&mut mpv, &proxies.urls[0])?;
@@ -1919,7 +1973,16 @@ fn run_worker(
                             }
                             if end.error < 0 {
                                 let stage = if loaded { "during_playback" } else { "open_input" };
-                                Incident::record_failure(&mut diagnostic, app, &state, &queue[index].media.url, stage, Some(end.error));
+                                let (gw_status, gw_code) = proxies
+                                    .urls
+                                    .first()
+                                    .and_then(|url| tauri::async_runtime::block_on(gateway.last_failure_diagnostic(url)))
+                                    .unwrap_or((None, None));
+                                refresh_diagnostic_format(&mpv, &mut state);
+                                Incident::record_failure_with_gateway(
+                                    &mut diagnostic, app, &state, &queue[index].media.url,
+                                    stage, Some(end.error), gw_status, gw_code,
+                                );
                                 if !loaded
                                     && ffi::is_iso_fallback_error(end.error)
                                     && mpv.retry_non_bluray_iso(end.playlist_entry_id)?

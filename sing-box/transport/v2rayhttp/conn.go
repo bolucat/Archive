@@ -224,15 +224,21 @@ func (c *ServerHTTPConn) Close() error {
 
 type HTTP2ConnWrapper struct {
 	N.ExtendedConn
+	ctx         context.Context
 	access      sync.Mutex
 	closeAccess sync.Mutex
 	closed      atomic.Bool
 }
 
-func NewHTTP2Wrapper(conn net.Conn) *HTTP2ConnWrapper {
+func NewHTTP2Wrapper(ctx context.Context, conn net.Conn) *HTTP2ConnWrapper {
 	return &HTTP2ConnWrapper{
 		ExtendedConn: bufio.NewExtendedConn(conn),
+		ctx:          ctx,
 	}
+}
+
+func (w *HTTP2ConnWrapper) NotifyClose(callback func()) {
+	context.AfterFunc(w.ctx, callback)
 }
 
 func (w *HTTP2ConnWrapper) Write(p []byte) (n int, err error) {

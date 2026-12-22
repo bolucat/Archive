@@ -100,8 +100,8 @@ func chownUserSocket(listener net.Listener, localUser *adapter.PlatformUser) err
 	return os.Lchown(listener.Addr().String(), localUser.Uid, localUser.Gid)
 }
 
-func privilegedPortRestricted(localUser *adapter.PlatformUser) bool {
-	return !isRootUser(localUser)
+func privilegedPortRestricted(account systemUser) bool {
+	return !account.IsRoot()
 }
 
 func platformEnvironment(_ *adapter.PlatformUser) []string {
@@ -109,7 +109,7 @@ func platformEnvironment(_ *adapter.PlatformUser) []string {
 }
 
 func sftpCommand(sftpPath, _ string) string {
-	return sftpPath + " 2>/dev/null"
+	return sftpPath
 }
 
 func sshSignalToSyscall(sig gliderssh.Signal) int {
