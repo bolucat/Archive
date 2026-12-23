@@ -212,6 +212,7 @@ impl CoreManagerService {
         })
         .controller_access(access)
         .native_store(native_store)
+        .platform_dns_controller()
         .build()
         .await?;
         let core_control =
@@ -1609,6 +1610,17 @@ mod tests {
         .await
         .expect("the manager builds on a fresh runtime dir");
         (dir, service)
+    }
+
+    /// Service mode once built its manager without a controller, so the system
+    /// DNS never moved (local mode had one).
+    #[tokio::test]
+    async fn the_service_manager_has_the_platform_dns_controller() {
+        let (_dir, service) = test_service().await;
+        assert_eq!(
+            service.inner.manager.has_dns_controller(),
+            cfg!(target_os = "macos")
+        );
     }
 
     fn test_infos(root: &std::path::Path) -> RuntimeInfos {

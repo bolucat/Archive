@@ -98,6 +98,8 @@ export const STATIC_GATE_PREFIXES: ReadonlyArray<string> = [
   'backend/boa_utils/src/',
   'backend/nyanpasu-profile-transform/src/',
   'backend/nyanpasu-persistence/src/',
+  'backend/nyanpasu-color/src/',
+  'backend/nyanpasu-theme/src/',
   'backend/nyanpasu-profile-io/src/',
   'backend/nyanpasu-net/src/',
   'backend/nyanpasu-single-instance/src/',
@@ -206,6 +208,7 @@ export const STATIC_ALLOWLIST: ReadonlyArray<StaticAllowlistEntry> = [
     'DNSPOD_CONSENT',
     'SCRIPT_HOTKEYS',
     'PREMIUM_CORE',
+    'SYSTEM_THEME_COLOR',
   ]),
   ...migrationModuleStatics('clash_config', [
     'MANAGEABLE_GUARD_FIELDS',

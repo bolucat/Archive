@@ -43,6 +43,7 @@ nyanpasu-rpc-protocol = { path = '../nyanpasu-rpc-protocol', default-features = 
 nyanpasu-single-instance = { path = '../nyanpasu-single-instance' }
 nyanpasu-runtime-values = { path = '../nyanpasu-runtime-values', default-features = false }
 nyanpasu-os = { path = '../nyanpasu-os', default-features = false, features = [
+  'accent-color',
   'network-environment'
 ] }
 nyanpasu-updater = { path = '../nyanpasu-updater', default-features = false }
@@ -232,7 +233,7 @@ tauri-plugin-updater = '2.2'
 tauri-plugin-shell = '2.2'
 tauri-plugin-notification = '2.2'
 tauri-plugin-opener = '2.5'
-window-vibrancy = { version = '0.8.0' }
+window-vibrancy = { version = '0.9.0' }
 
 # Strong typed api binding between typescript and rust
 specta-util = '0.0.15'

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-exclude = ["vendor/reqwest-websocket"]
+exclude = ["vendor/reqwest-websocket", "vendor/service-manager"]
 members = [
   "crates/nyanpasu-serde",
   "crates/nyanpasu-serde-derive",
@@ -54,3 +54,4 @@ codegen-units = 1
 
 [patch.crates-io]
 reqwest-websocket = { path = "vendor/reqwest-websocket" }
+service-manager = { path = "vendor/service-manager" }

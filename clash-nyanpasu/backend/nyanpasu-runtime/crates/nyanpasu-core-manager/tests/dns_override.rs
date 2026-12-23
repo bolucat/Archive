@@ -18,6 +18,7 @@ use nyanpasu_core_manager::{
     manager::{ApplyOutcome, CoreManager},
     runtime::BoxFuture,
 };
+use nyanpasu_utils::process::RestartPolicy;
 use tokio::sync::Notify;
 
 /// Stateful on purpose: `previous` has to be something the controller
@@ -63,6 +64,7 @@ impl DnsController for FakeDns {
         &'a self,
         intent: &'a DnsIntent,
         runtime_epoch: Epoch,
+        core_pid: Option<u32>,
     ) -> BoxFuture<'a, Result<DnsOverrideRecord, DnsError>> {
         Box::pin(async move {
             if self.hang_apply.load(Ordering::SeqCst) {
@@ -71,6 +73,7 @@ impl DnsController for FakeDns {
             if self.fail_apply.load(Ordering::SeqCst) {
                 return Err(DnsError::Command("injected apply failure".into()));
             }
+            assert!(core_pid.is_some(), "a process core is identified by pid");
             let previous =
                 std::mem::replace(&mut *self.current.lock().unwrap(), intent.servers.clone());
             self.applied
@@ -505,6 +508,39 @@ async fn a_failed_transaction_that_leaves_nothing_running_restores_dns() {
     );
     assert_eq!(*dns.current.lock().unwrap(), vec!["10.0.0.1".to_owned()]);
     assert!(!record_path(&dir).exists());
+
+    manager.shutdown().await.unwrap();
+}
+
+/// A core whose supervisor gives up gets no transaction, and the host must not
+/// keep resolving through it until the user happens to start one.
+#[tokio::test]
+async fn a_core_that_dies_for_good_restores_dns_without_a_transaction() {
+    let (_guard, dir) = common::utf8_tempdir();
+    let port = common::free_port();
+    let state_file = dir.join("crashes.txt").as_str().replace('\\', "/");
+    let config = common::write_config(
+        &dir,
+        &format!(
+            "external-controller: 127.0.0.1:{port}\n\
+             x-fake-core:\n  crash-after-ms: 1500\n  crash-times: 1\n  state-file: '{state_file}'\n"
+        ),
+    );
+    let mut spec = common::mihomo_spec(&dir, config);
+    spec.options.restart_policy = RestartPolicy::Never;
+    let dns = Arc::new(FakeDns::default());
+    let manager = manager_with_dns(&dir, dns.clone()).await;
+    manager.reconcile(spec, None).await.unwrap();
+    assert_eq!(*dns.current.lock().unwrap(), vec!["198.18.0.2".to_owned()]);
+
+    tokio::time::timeout(Duration::from_secs(10), async {
+        while record_path(&dir).exists() {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .expect("the override is restored");
+    assert_eq!(*dns.current.lock().unwrap(), vec!["10.0.0.1".to_owned()]);
 
     manager.shutdown().await.unwrap();
 }

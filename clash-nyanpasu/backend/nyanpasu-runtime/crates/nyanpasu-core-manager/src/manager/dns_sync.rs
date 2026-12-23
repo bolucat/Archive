@@ -85,11 +85,11 @@ impl CoreManager {
             running
                 .then(|| {
                     dns.desired(&active.plan.effective_document)
-                        .map(|intent| (intent, active.instance.epoch()))
+                        .map(|intent| (intent, active.instance.epoch(), active.instance.pid()))
                 })
                 .flatten()
         });
-        let Some((intent, epoch)) = desired else {
+        let Some((intent, epoch, core_pid)) = desired else {
             self.dns_restore(ctrl).await;
             return;
         };
@@ -131,7 +131,7 @@ impl CoreManager {
         }
 
         let dns_timeout = self.inner.options.dns_timeout;
-        match tokio::time::timeout(dns_timeout, dns.apply(&intent, epoch)).await {
+        match tokio::time::timeout(dns_timeout, dns.apply(&intent, epoch, core_pid)).await {
             Ok(Ok(mut record)) => {
                 if let Some((interface, previous)) = baseline {
                     if record.interface != interface {
@@ -190,6 +190,21 @@ impl CoreManager {
                 "dns override restore timed out after {dns_timeout:?}; keeping the record"
             ),
         }
+    }
+
+    /// Undoes the override of a core that died on its own. Its supervisor has
+    /// given up, so no transaction is coming to run the converge tail, and the
+    /// host would keep resolving through a dead core.
+    ///
+    /// Runs on the epoch's forwarder: every transaction that retires an epoch
+    /// aborts its forwarder first, so holding the control lock here means the
+    /// slot is still this epoch's.
+    pub(super) async fn dns_restore_after_exit(&self) {
+        if self.inner.dns.is_none() {
+            return;
+        }
+        let mut ctrl = self.inner.ctrl.lock().await;
+        self.dns_restore(&mut ctrl).await;
     }
 
     /// Record-before-side-effect persistence, durably: a torn write would

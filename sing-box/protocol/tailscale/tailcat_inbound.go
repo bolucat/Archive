@@ -64,7 +64,7 @@ func NewTailcatInbound(ctx context.Context, router adapter.Router, logger log.Co
 		}
 		users = append(users, tailcat.User{Name: user.Name, PublicKey: publicKey})
 	}
-	derpOptions, err := newTailcatDERPOptions(ctx, logger, options.TailcatDERPOptions)
+	derpOptions, err := newTailcatDERPOptions(ctx, logger, options.TailcatDERPOptions, options.DomainResolver)
 	if err != nil {
 		return nil, err
 	}
@@ -115,7 +115,7 @@ func (i *TailcatInbound) Start(stage adapter.StartStage, scope *adapter.Scope) e
 	if stage != adapter.StartStatePostStart {
 		return nil
 	}
-	environment, err := newEnvironment(i.ctx, i.logger, i.dialer, nil, nil)
+	environment, err := newEnvironment(i.ctx, i.logger, i.dialer, i.dialer.(dialer.ResolveDialer).QueryOptions(), nil)
 	if err != nil {
 		return err
 	}

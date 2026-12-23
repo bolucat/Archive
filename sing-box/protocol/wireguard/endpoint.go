@@ -328,11 +328,11 @@ func (w *Endpoint) Start(stage adapter.StartStage, scope *adapter.Scope) error {
 		scope.Add(w.device.Close)
 		scope.Add(w.close)
 	case adapter.StartStateStart:
-		if !w.hasDomainPeer {
+		if w.system && !w.hasDomainPeer {
 			return w.start()
 		}
 	case adapter.StartStatePostStart:
-		if w.hasDomainPeer {
+		if !w.system || w.hasDomainPeer {
 			err := w.start()
 			if err != nil {
 				return err
@@ -356,15 +356,17 @@ func (w *Endpoint) start() error {
 	}
 	w.stateAccess.Lock()
 	defer w.stateAccess.Unlock()
-	err = w.link.Start()
-	if err != nil {
-		return err
-	}
-	w.active = true
 	w.pause = service.FromContext[pause.Manager](w.ctx)
 	if w.pause != nil {
 		w.pauseCallback = w.pause.RegisterCallback(w.onPauseUpdated)
 	}
+	if w.pause == nil || !w.pause.IsNetworkPaused() {
+		err = w.link.Start()
+		if err != nil {
+			return err
+		}
+	}
+	w.active = true
 	return nil
 }
 

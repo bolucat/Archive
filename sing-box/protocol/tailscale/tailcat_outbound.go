@@ -68,7 +68,7 @@ func NewTailcatOutbound(ctx context.Context, router adapter.Router, logger log.C
 			return nil, E.Cause(err, "parse pre_shared_key")
 		}
 	}
-	derpOptions, err := newTailcatDERPOptions(ctx, logger, options.TailcatDERPOptions)
+	derpOptions, err := newTailcatDERPOptions(ctx, logger, options.TailcatDERPOptions, options.DomainResolver)
 	if err != nil {
 		return nil, err
 	}
@@ -103,7 +103,7 @@ func (o *TailcatOutbound) Start(stage adapter.StartStage, scope *adapter.Scope) 
 	if stage != adapter.StartStateInitialize {
 		return nil
 	}
-	environment, err := newEnvironment(o.ctx, o.logger, o.dialer, nil, nil)
+	environment, err := newEnvironment(o.ctx, o.logger, o.dialer, o.dialer.(dialer.ResolveDialer).QueryOptions(), nil)
 	if err != nil {
 		return err
 	}

@@ -31,7 +31,7 @@ func (s *Server) lookupUser(username string) (systemUser, error) {
 	if s.platformInterface != nil && s.platformInterface.UsePlatformShell() {
 		platformUser, err = s.platformInterface.LookupUser(username)
 	} else {
-		platformUser, err = resolveLocalUserNative(username)
+		platformUser, err = resolveLocalUserNative(s.serverCtx, username)
 	}
 	if err != nil {
 		_, nameMissing := errors.AsType[user.UnknownUserError](err)

@@ -272,6 +272,18 @@ impl CoreManagerBuilder {
         self
     }
 
+    /// Injects the DNS controller of the platform this host runs on; a platform
+    /// without one keeps zero DNS behavior. Every host that runs a core calls
+    /// this, so local and service mode cannot drift apart.
+    pub fn platform_dns_controller(self) -> Self {
+        #[cfg(target_os = "macos")]
+        return self.dns_controller(Arc::new(crate::dns::macos::MacosDnsController::new(
+            crate::dns::macos::STORE_KEY.to_owned(),
+        )));
+        #[cfg(not(target_os = "macos"))]
+        self
+    }
+
     pub fn controller_access(mut self, access: Arc<dyn crate::ControllerAccess>) -> Self {
         self.controller_access = Some(access);
         self
@@ -454,6 +466,11 @@ impl CoreManager {
             manager.publish_terminal_error(&error);
         }
         Ok(manager)
+    }
+
+    /// Whether this manager overrides the host's DNS while its core runs.
+    pub fn has_dns_controller(&self) -> bool {
+        self.inner.dns.is_some()
     }
 
     pub fn subscribe(&self) -> watch::Receiver<CoreStatus> {
@@ -881,6 +898,7 @@ fn spawn_forwarder(
             };
             inner.publish_epoch_status(epoch, status);
             if terminal {
+                CoreManager { inner }.dns_restore_after_exit().await;
                 break;
             }
         }

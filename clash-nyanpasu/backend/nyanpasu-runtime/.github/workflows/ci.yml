@@ -60,6 +60,9 @@ jobs:
           cargo test -p nyanpasu-serde --all-features --locked
           cargo test -p nyanpasu-serde --no-default-features --locked
           cargo test -p clash-api --test connections_decode --locked
+      - name: Vendored service-manager patches
+        # vendor/service-manager is excluded from the workspace, so test it directly
+        run: cargo test --manifest-path vendor/service-manager/Cargo.toml --lib sc::
       - name: Orphan sweep across reused pids
         run: cargo test -p nyanpasu-core-manager --test manager_orchestration --locked manager_sweeps
       - name: Run linters

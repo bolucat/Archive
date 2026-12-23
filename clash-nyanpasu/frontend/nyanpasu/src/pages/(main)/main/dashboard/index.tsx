@@ -25,7 +25,7 @@ import { WidgetGridHost, WidgetOverlayHost } from '@/components/widgets/core'
 import { useDashboardContext } from '@/components/widgets/provider'
 import { getWidgetDefinition } from '@/components/widgets/registry'
 import {
-  DEFAULT_WIDGET_CONFIGS,
+  getDefaultWidgetConfig,
   getWidgetConfig,
   WidgetConfig,
 } from '@/components/widgets/widget-config'
@@ -301,7 +301,7 @@ const WidgetRender = () => {
           resetConfig={() =>
             saveConfig(
               dashboardItem.id,
-              DEFAULT_WIDGET_CONFIGS[dashboardItem.type],
+              getDefaultWidgetConfig(dashboardItem.id, dashboardItem.type),
             )
           }
           enterEditMode={() => setIsEditing(true)}
@@ -410,7 +410,7 @@ function RouteComponent() {
 
       <RegisterContextMenuContent>
         <ContextMenuItem onSelect={() => setIsEditing(true)}>
-          <EditRounded className="size-4" />
+          <EditRounded />
 
           <span>{m.dashboard_context_menu_edit_widgets()}</span>
         </ContextMenuItem>
@@ -421,7 +421,7 @@ function RouteComponent() {
             setOpenSheet(true)
           }}
         >
-          <AddRounded className="size-4" />
+          <AddRounded />
 
           <span>{m.dashboard_context_menu_add_widgets()}</span>
         </ContextMenuItem>
