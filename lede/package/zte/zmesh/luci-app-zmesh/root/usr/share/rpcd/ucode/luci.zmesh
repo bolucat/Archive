@@ -6,6 +6,7 @@ import { cursor } from 'uci';
 import { connect } from 'ubus';
 
 const CTL_BIN = '/usr/bin/zmesh-ctl';
+const BACKHAUL_BIN = '/usr/libexec/zmesh-backhaul';
 const SOCK_PATH = '/var/run/zmesh/zmeshd.sock';
 const DIAG_STATE_FILE = '/tmp/zmesh_diag_state.json';
 const UPGRADE_STATE_FILE = '/tmp/zmesh_upgrade_state.json';
@@ -1962,6 +1963,9 @@ function build_topology_nodes(uci, g, live_status, raw_nodes, acl_mode, acl_list
 				matched.distance_m = o.distance_m;
 				matched.optical_health = health;
 				matched.fttr_unis = raw_unis;
+				/* The fibre is cut and the node says that it is on the mesh */
+				if (matched.backhaul_type == '80211s' && !is_on)
+					return;
 				matched.backhaul_type = 'fttr';
 				matched.backhaul_port = 'FTTR0';
 				matched.rx_ifname = 'fttr0';
@@ -2647,8 +2651,8 @@ const methods = {
 				roam_hysteresis: +(g.roam_hysteresis || 8),
 				roam_auto_steer: (g.roam_auto_steer != '0'),
 				roam_force: g.roam_force == '1',
-				backhaul_mode: g.backhaul_mode || 'auto',
-				backhaul_band: g.backhaul_band || '5g',
+				backhaul_mode: g.backhaul_policy || 'wired',
+				backhaul_available: !!access(BACKHAUL_BIN),
 				backhaul_channel: g.backhaul_channel || '36',
 				mesh_id: g.mesh_id || 'ZMesh-11S-BACKHAUL',
 				mesh_key: g.mesh_key || '',
@@ -3249,6 +3253,10 @@ const methods = {
 			if (!(bh_ch in VALID_5G_CHANNELS))
 				return { ok: false, error: '无线回程信道需选择合法的 5G 信道 (36..64 / 100..144 / 149..165)' };
 
+			const bh_policy = (p.backhaul_mode in [ 'auto', 'wireless' ]) ? p.backhaul_mode : 'wired';
+			if (bh_policy != 'wired' && +bh_ch >= 52 && +bh_ch <= 144)
+				return { ok: false, error: '无线回程不能使用 DFS 雷达信道，请选择 36..48 或 149..165' };
+
 			const mkey = '' + (p.mesh_key ?? '');
 			if (length(mkey) > 0 && (length(mkey) < 8 || length(mkey) > 63))
 				return { ok: false, error: '802.11s 回程 SAE 密钥长度需为 8..63 个字符（留空则保持原密钥）' };
@@ -3325,6 +3333,9 @@ const methods = {
 
 			const cdir = getenv('ZMESH_UCI_CONFDIR');
 			const uci = cdir ? cursor(cdir) : cursor();
+			if (bh_policy != 'wired' && !access(BACKHAUL_BIN) &&
+			    bh_policy != uci.get('zmesh', 'global', 'backhaul_policy'))
+				return { ok: false, error: '无线回程需要先安装软件包 zmesh-backhaul' };
 			uci.load('zmesh');
 			if (!uci.get('zmesh', 'global'))
 				uci.set('zmesh', 'global', 'zmesh');
@@ -3379,11 +3390,15 @@ const methods = {
 			uci.set('zmesh', 'global', 'roam_auto_steer', rauto_val ? '1' : '0');
 			uci.set('zmesh', 'global', 'roam_force', p.roam_force ? '1' : '0');
 			uci.set('zmesh', 'global', 'beacon_interval', '' + int(bint));
-			uci.set('zmesh', 'global', 'backhaul_mode', (p.backhaul_mode in [ 'auto', 'wired', 'wireless' ]) ? p.backhaul_mode : 'auto');
+			uci.set('zmesh', 'global', 'backhaul_policy', bh_policy);
+			uci.delete('zmesh', 'global', 'backhaul_mode');
+			uci.delete('zmesh', 'global', 'backhaul_band');
 			uci.set('zmesh', 'global', 'backhaul_channel', bh_ch);
 			uci.set('zmesh', 'global', 'mesh_id', mid);
 			if (length(mkey) >= 8)
 				uci.set('zmesh', 'global', 'mesh_key', mkey);
+			else if (length(uci.get('zmesh', 'global', 'mesh_key') || '') < 8)
+				uci.set('zmesh', 'global', 'mesh_key', substr(gen_random_hex16(), 0, 24));
 			uci.set('zmesh', 'global', 'mesh_rssi_threshold', '' + int(mrssi));
 			if (fro_set) {
 				uci.set('zmesh', 'global', 'fast_roam_offload', fro_val ? '1' : '0');
@@ -3498,6 +3513,12 @@ const methods = {
 					const r = zmesh_call_ready([ 'node-action', target, 'unbind' ]);
 					if (!r.ok)
 						return { ok: false, error: r.error || '远端节点解绑失败' };
+					const sec = safe_node_sec(target);
+					if (uci.get('zmesh', sec) &&
+					    normalize_proto(uci.get('zmesh', sec, 'proto')) == 'owrt-ubus') {
+						uci.delete('zmesh', sec);
+						uci.commit('zmesh');
+					}
 					return { ok: true, result: r.result };
 				}
 				if (is_fttr_slave_local(uci) && access('/usr/sbin/zmesh-agent')) {
@@ -3565,15 +3586,32 @@ const methods = {
 					const r = zmesh_call_ready(adopt_args);
 					if (!r.ok)
 						return { ok: false, error: r.error || '纳入零注入节点失败' };
-					if (mac) {
-						const sec = safe_node_sec(mac);
+					const eff_mac = mac || normalize_unicast_mac(r.result?.al_mac || '');
+					const eff_proto = raw_proto || lc(trim('' + (r.result?.proto_id || '')));
+					if (eff_mac) {
+						const sec = safe_node_sec(eff_mac);
 						uci.set('zmesh', sec, 'node');
-						uci.set('zmesh', sec, 'node_id', mac);
-						uci.set('zmesh', sec, 'al_mac', mac);
-						if (length(raw_proto) > 0)
-							uci.set('zmesh', sec, 'proto', raw_proto);
+						uci.set('zmesh', sec, 'node_id', eff_mac);
+						uci.set('zmesh', sec, 'al_mac', eff_mac);
+						uci.set('zmesh', sec, 'ip', host);
+						if (port > 0)
+							uci.set('zmesh', sec, 'port', '' + int(port));
+						else
+							uci.delete('zmesh', sec, 'port');
+						if (length(prof) > 0)
+							uci.set('zmesh', sec, 'profile', prof);
+						if (length(eff_proto) > 0)
+							uci.set('zmesh', sec, 'proto', eff_proto);
+						if (length(user) > 0)
+							uci.set('zmesh', sec, 'ubus_user', user);
+						else
+							uci.delete('zmesh', sec, 'ubus_user');
+						if (length(pwd) > 0)
+							uci.set('zmesh', sec, 'ubus_pass', pwd);
+						else
+							uci.delete('zmesh', sec, 'ubus_pass');
 						if (length(p.vendor || '') > 0)
-						uci.set('zmesh', sec, 'vendor', clean_text(p.vendor, 32));
+							uci.set('zmesh', sec, 'vendor', clean_text(p.vendor, 32));
 						if (length(p.model || '') > 0)
 							uci.set('zmesh', sec, 'model', clean_text(p.model, 48));
 						uci.commit('zmesh');

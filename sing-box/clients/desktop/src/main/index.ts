@@ -115,6 +115,11 @@ if (process.platform === "linux" && app.commandLine.getSwitchValue("ozone-platfo
 
 configureApplicationPaths(developmentSwitchValue("user-data"));
 
+app.on("session-created", (session) => {
+  // Disabling spell checking alone still lets Chromium download dictionaries.
+  session.setSpellCheckerLanguages([]);
+});
+
 crashReporter.start({ submitURL: "", uploadToServer: false, compress: false });
 
 const testScriptPath = developmentSwitchValue("test-script");
