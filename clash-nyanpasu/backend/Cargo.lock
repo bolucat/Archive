@@ -5063,7 +5063,6 @@ checksum = "85ab80394333c02fe689eaf900ab500fbd0c2213da414687ebf995a65d5a6104"
 dependencies = [
  "bytemuck",
  "byteorder-lite",
- "image-webp",
  "moxcms",
  "num-traits",
  "png",
@@ -5232,9 +5231,9 @@ checksum = "4275b20e6057cd7733fd8df8a5a31701e4fe44497dad0f3fa0e1c4fb971506be"
 
 [[package]]
 name = "inventory"
-version = "0.3.27"
+version = "0.3.29"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5e1441be27a32db5bbd5cc938e6f105fb6b3b89a00b89640c85faed43d1287fe"
+checksum = "788ca6fc4011e5807409aa60950a718845b4e834e6d6aa65163a23a576bc6a41"
 dependencies = [
  "rustversion",
 ]
@@ -6786,6 +6785,7 @@ dependencies = [
 [[package]]
 name = "nyanpasu-color"
 version = "0.1.0"
+source = "git+https://github.com/libnyanpasu/nyanpasu-slint?rev=432194b727e4902b872dabf4279b4a72f2206657#432194b727e4902b872dabf4279b4a72f2206657"
 dependencies = [
  "libm",
  "serde",
@@ -7662,7 +7662,7 @@ dependencies = [
 [[package]]
 name = "nyanpasu-slint"
 version = "0.1.0"
-source = "git+https://github.com/libnyanpasu/nyanpasu-slint?rev=3b0c94502d325f5e5cbafc12fd723a20f57675d5#3b0c94502d325f5e5cbafc12fd723a20f57675d5"
+source = "git+https://github.com/libnyanpasu/nyanpasu-slint?rev=432194b727e4902b872dabf4279b4a72f2206657#432194b727e4902b872dabf4279b4a72f2206657"
 dependencies = [
  "fontique",
  "i-slint-backend-winit",
@@ -7704,18 +7704,6 @@ dependencies = [
  "tempfile",
  "tokio",
  "url",
-]
-
-[[package]]
-name = "nyanpasu-theme"
-version = "0.1.0"
-dependencies = [
- "image",
- "nyanpasu-color",
- "serde",
- "serde_json",
- "snafu 0.9.2",
- "specta",
 ]
 
 [[package]]

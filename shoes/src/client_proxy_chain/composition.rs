@@ -2,7 +2,7 @@ use super::*;
 use crate::config::{GlobalLimits, GroupType, ResolvedClientHop};
 use crate::control::selection::{Choices, SelectionView};
 use crate::option_util::OneOrSome;
-use crate::tcp::proxy_connector_impl::ProxyConnectorImpl;
+use crate::tcp_factory::proxy_connector_impl::ProxyConnectorImpl;
 use std::io;
 
 struct Leaf {
@@ -156,6 +156,7 @@ impl Composition {
     pub(super) fn may_connect_directly(&self) -> bool {
         self.root.may_connect_directly()
     }
+    #[cfg(any(unix, test))]
     pub(super) fn record_demand(&self) {
         if crate::control::url_test::is_background() {
             return;
@@ -242,11 +243,12 @@ fn node(
             let direct = config.protocol.is_direct();
             let (initial, proxy, udp) = if first {
                 config.control = None;
-                let chain = crate::tcp::chain_builder::build_client_proxy_chain_with_limits(
-                    OneOrSome::One(ResolvedClientHop::Single(config)),
-                    resolver.clone(),
-                    limits,
-                )?;
+                let chain =
+                    crate::tcp_factory::chain_builder::build_client_proxy_chain_with_limits(
+                        OneOrSome::One(ResolvedClientHop::Single(config)),
+                        resolver.clone(),
+                        limits,
+                    )?;
                 let ChainPlan::Fixed(path) = chain.plan else {
                     unreachable!("single leaf builds a fixed path")
                 };
@@ -421,6 +423,7 @@ impl Node {
             }),
         }
     }
+    #[cfg(any(unix, test))]
     fn record_demand(&self, selection: Option<&SelectionView>) {
         match self {
             Self::Client(leaf) => {
@@ -571,7 +574,7 @@ mod tests {
         else {
             panic!()
         };
-        let chain = crate::tcp::chain_builder::try_build_client_proxy_chain(
+        let chain = crate::tcp_factory::chain_builder::try_build_client_proxy_chain(
             client_chains.iter().next().unwrap().hops.clone(),
             Arc::new(crate::resolver::NativeResolver::new()),
         )
@@ -608,7 +611,7 @@ mod tests {
             json!(["out", "out"]),
         );
         let hops = catalog.route("out").unwrap().hops.into_vec();
-        let probe = crate::tcp::chain_builder::try_build_client_proxy_chain(
+        let probe = crate::tcp_factory::chain_builder::try_build_client_proxy_chain(
             OneOrSome::Some(hops.iter().chain(&hops).cloned().collect()),
             Arc::new(crate::resolver::NativeResolver::new()),
         )
@@ -887,6 +890,31 @@ mod tests {
             assert_eq!(group.due_members(now), Some(0..2));
             assert!(group.due_members(now + Duration::from_secs(1)).is_none());
         }
+        #[derive(Debug)]
+        struct Timeout;
+        impl Resolver for Timeout {
+            fn is_private_name(&self, _: &str) -> io::Result<bool> {
+                Ok(true)
+            }
+
+            fn resolve_location(&self, _: &NetLocation) -> crate::resolver::ResolveFuture {
+                Box::pin(async { Err(io::ErrorKind::TimedOut.into()) })
+            }
+        }
+        let resolver: Arc<dyn Resolver> = Arc::new(Timeout);
+        let target = NetLocation::from_str("private.test:80", None).unwrap();
+        let error = chain
+            .connect_tcp(target.into(), &resolver)
+            .await
+            .err()
+            .unwrap();
+        assert_eq!(error.kind(), io::ErrorKind::TimedOut);
+        assert!(
+            automatic.0["auto"]
+                .due_members(now + Duration::from_secs(1))
+                .is_none()
+        );
+
         let resolver: Arc<dyn Resolver> = Arc::new(crate::resolver::NativeResolver::new());
         let target = NetLocation::from_str("192.0.2.1:80", None).unwrap();
         let peer = async {
@@ -1307,7 +1335,7 @@ mod tests {
                 {"address":"192.0.2.51:80","protocol":{"type":"http"}}
             ]}, "out", "out"]),
         );
-        let other = crate::tcp::chain_builder::try_build_client_proxy_chain(
+        let other = crate::tcp_factory::chain_builder::try_build_client_proxy_chain(
             catalog.route("out").unwrap().hops,
             Arc::new(crate::resolver::NativeResolver::new()),
         )
@@ -1377,7 +1405,7 @@ mod tests {
             json!("auto"),
         );
         let resolver: Arc<dyn Resolver> = Arc::new(crate::resolver::NativeResolver::new());
-        let probe = crate::tcp::chain_builder::try_build_client_proxy_chain(
+        let probe = crate::tcp_factory::chain_builder::try_build_client_proxy_chain(
             catalog.route("pool").unwrap().hops,
             resolver,
         )

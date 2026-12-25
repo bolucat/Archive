@@ -438,7 +438,7 @@ export function createRpcClient(
       ),
     /**
      *  Downloads a profile URL and suggests how to import it, for the user to
-     *  confirm. Desktop-only: it sends a request to any URL the caller names.
+     *  confirm. Not on HTTP: it sends a request to any URL the caller names.
      */
     probeProfileUrl: (
       url: string,
@@ -530,6 +530,16 @@ export function createRpcClient(
       ),
     isPortable: (options?: InvokeOptions) =>
       __RPC_INVOKE<boolean>('is_portable', undefined, options),
+    /**
+     *  The pages that are in a window of their own, which the main window's
+     *  navigation bar leaves out.
+     */
+    getDetachedSections: (options?: InvokeOptions) =>
+      __RPC_INVOKE<NavigationSection[]>(
+        'get_detached_sections',
+        undefined,
+        options,
+      ),
     getProxies: (options?: InvokeOptions) =>
       __RPC_INVOKE<Proxies_Serialize>('get_proxies', undefined, options),
     /**
@@ -645,6 +655,17 @@ export function createRpcClient(
     getClashWsSnapshot: (options?: InvokeOptions) =>
       __RPC_INVOKE<ClashWsSnapshot_Serialize>(
         'get_clash_ws_snapshot',
+        undefined,
+        options,
+      ),
+    /**
+     *  The latest connection details, for the LuCI-embedded application, which has no stream. A
+     *  caller polls it: each query keeps the frames coming for ten seconds. `None` before the first
+     *  sample.
+     */
+    getClashConnectionDetails: (options?: InvokeOptions) =>
+      __RPC_INVOKE<ClashConnectionDetails_Serialize | null>(
+        'get_clash_connection_details',
         undefined,
         options,
       ),
@@ -1008,7 +1029,7 @@ export function createRpcClient(
         undefined,
         options,
       ),
-    /**  Desktop-only: the host is whatever the caller types, like a URL probe. */
+    /**  Not on HTTP: the host is whatever the caller types, like a URL probe. */
     testStunServer: (host: string, port: number, options?: InvokeOptions) =>
       __RPC_INVOKE<StunServerTest>('test_stun_server', { host, port }, options),
     clearCoreLogs: (options?: InvokeOptions) =>
@@ -1694,6 +1715,18 @@ export function createRpcClient(
         options,
       ),
     /**
+     *  Opens a page in a window of its own, or focuses the one it has. With a
+     *  path, the window goes there.
+     */
+    openSectionWindow: (
+      section: NavigationSection,
+      path: string | null,
+      options?: InvokeOptions,
+    ) => __RPC_INVOKE<null>('open_section_window', { section, path }, options),
+    /**  Shows the main window at a page, for a link in another window. */
+    openSectionInMainWindow: (path: string, options?: InvokeOptions) =>
+      __RPC_INVOKE<null>('open_section_in_main_window', { path }, options),
+    /**
      *  The calling window has rendered. Its label comes from the invoking webview,
      *  so a window can only report itself.
      */
@@ -1795,6 +1828,10 @@ export function createRpcClient(
       CoreStatusSummaryChangedEvent_Serialize,
       CoreStatusSummaryChangedEvent_Deserialize
     >(transport.events, 'core-status-summary-changed-event'),
+    detachedSectionsChangedEvent: makeEvent<
+      DetachedSectionsChangedEvent,
+      DetachedSectionsChangedEvent
+    >(transport.events, 'detached-sections-changed-event'),
     schemeRequestReceivedEvent: makeEvent<
       SchemeRequestReceivedEvent,
       SchemeRequestReceivedEvent
@@ -2867,6 +2904,173 @@ export const ROLE_PERMISSIONS = {
   },
 } as const
 
+export const UBUS_COMMANDS = [
+  { name: 'close_log_session', effect: 'mutation' },
+  { name: 'list_log_files', effect: 'query' },
+  { name: 'open_log_session', effect: 'mutation' },
+  { name: 'query_logs', effect: 'mutation' },
+  { name: 'query_logs_summary', effect: 'mutation' },
+  { name: 'report_frontend_events', effect: 'mutation' },
+  { name: 'clear_core_logs', effect: 'mutation' },
+  { name: 'get_core_log', effect: 'query' },
+  { name: 'get_core_log_status', effect: 'query' },
+  { name: 'get_core_log_status_summary', effect: 'query' },
+  { name: 'query_core_logs', effect: 'query' },
+  { name: 'query_meow_logbook', effect: 'query' },
+  { name: 'query_core_logs_summary', effect: 'query' },
+  { name: 'rpc_describe', effect: 'query' },
+  { name: 'get_usage_notice_required', effect: 'query' },
+  { name: 'read_profile_file', effect: 'query' },
+  { name: 'save_profile_file', effect: 'mutation' },
+  { name: 'probe_profile_url', effect: 'query' },
+  { name: 'create_profile_folder', effect: 'mutation' },
+  { name: 'create_proxy_group_folder', effect: 'mutation' },
+  { name: 'set_profile_layout', effect: 'mutation' },
+  { name: 'set_proxy_group_layout', effect: 'mutation' },
+  { name: 'clash_api_update_providers_rules', effect: 'mutation' },
+  { name: 'update_proxy_provider', effect: 'mutation' },
+  { name: 'get_postprocessing_output', effect: 'query' },
+  { name: 'get_runtime_config', effect: 'query' },
+  { name: 'get_runtime_exists', effect: 'query' },
+  { name: 'get_runtime_yaml', effect: 'query' },
+  { name: 'inspect_applied_runtime', effect: 'query' },
+  { name: 'inspect_runtime', effect: 'query' },
+  { name: 'inspect_runtime_node', effect: 'query' },
+  { name: 'inspect_candidate_runtime', effect: 'query' },
+  { name: 'inspect_candidate_node', effect: 'query' },
+  { name: 'get_script_transform_options', effect: 'query' },
+  { name: 'set_script_transform_options', effect: 'mutation' },
+  { name: 'reset_script_transform_options', effect: 'mutation' },
+  { name: 'list_script_storage_items', effect: 'query' },
+  { name: 'set_script_storage_item', effect: 'mutation' },
+  { name: 'delete_script_storage_item', effect: 'mutation' },
+  { name: 'clear_script_storage', effect: 'mutation' },
+  { name: 'activate_profile', effect: 'mutation' },
+  { name: 'create_profile', effect: 'mutation' },
+  { name: 'delete_profile', effect: 'mutation' },
+  { name: 'enhance_profiles', effect: 'mutation' },
+  { name: 'get_profiles', effect: 'query' },
+  { name: 'get_profiles_listing', effect: 'query' },
+  { name: 'import_profile', effect: 'mutation' },
+  { name: 'patch_profile_metadata', effect: 'mutation' },
+  { name: 'patch_remote_profile_options', effect: 'mutation' },
+  { name: 'reorder_profile', effect: 'mutation' },
+  { name: 'reorder_profiles_by_list', effect: 'mutation' },
+  { name: 'replace_profile_definition', effect: 'mutation' },
+  { name: 'set_global_transforms', effect: 'mutation' },
+  { name: 'set_profile_valid_fields', effect: 'mutation' },
+  { name: 'update_profile', effect: 'mutation' },
+  { name: 'get_profile_sync_logs', effect: 'query' },
+  { name: 'get_profile_sync_runs', effect: 'query' },
+  { name: 'get_profile_sync_runs_summary', effect: 'query' },
+  { name: 'get_profile_sync_status', effect: 'query' },
+  { name: 'get_profile_sync_status_summary', effect: 'query' },
+  { name: 'clash_api_delete_connections', effect: 'mutation' },
+  { name: 'clash_api_get_group_delay', effect: 'query' },
+  { name: 'clash_api_get_proxy_delay', effect: 'query' },
+  { name: 'url_delay_test', effect: 'query' },
+  { name: 'clash_api_query_dns', effect: 'query' },
+  { name: 'clash_api_flush_fake_ip_cache', effect: 'mutation' },
+  { name: 'clash_api_flush_dns_cache', effect: 'mutation' },
+  { name: 'clear_proxy_fixed', effect: 'mutation' },
+  { name: 'get_proxies', effect: 'query' },
+  { name: 'get_proxy_group_icons', effect: 'query' },
+  { name: 'mutate_proxies', effect: 'mutation' },
+  { name: 'select_proxy', effect: 'mutation' },
+  { name: 'inspect_proxy_node', effect: 'query' },
+  { name: 'get_proxy_node_probes', effect: 'query' },
+  { name: 'run_proxy_node_probe', effect: 'mutation' },
+  { name: 'set_proxy_mode', effect: 'mutation' },
+  { name: 'clash_api_get_providers_proxies', effect: 'query' },
+  { name: 'clash_api_healthcheck_proxy_provider', effect: 'mutation' },
+  { name: 'clash_api_get_providers_rules', effect: 'query' },
+  { name: 'clash_api_get_rule_provider_content', effect: 'query' },
+  { name: 'clash_api_get_rules', effect: 'query' },
+  { name: 'list_remote_browser_sessions', effect: 'query' },
+  { name: 'revoke_remote_browser_session', effect: 'mutation' },
+  { name: 'issue_http_launch_code', effect: 'mutation' },
+  { name: 'set_remote_access', effect: 'mutation' },
+  { name: 'reset_remote_access_tls', effect: 'mutation' },
+  { name: 'get_remote_access_certificate', effect: 'query' },
+  { name: 'get_remote_access_authority_pem', effect: 'query' },
+  { name: 'list_local_networks', effect: 'query' },
+  { name: 'list_remote_access_tokens', effect: 'query' },
+  { name: 'create_remote_access_token', effect: 'mutation' },
+  { name: 'revoke_remote_access_token', effect: 'mutation' },
+  { name: 'get_app_config', effect: 'query' },
+  { name: 'get_app_settings', effect: 'query' },
+  { name: 'patch_app_config', effect: 'mutation' },
+  { name: 'create_config_backup', effect: 'mutation' },
+  { name: 'list_config_backups', effect: 'query' },
+  { name: 'delete_config_backup', effect: 'mutation' },
+  { name: 'clash_api_get_configs', effect: 'query' },
+  { name: 'clash_api_get_settings', effect: 'query' },
+  { name: 'get_clash_config', effect: 'query' },
+  { name: 'get_clash_info', effect: 'query' },
+  { name: 'get_clash_settings', effect: 'query' },
+  { name: 'patch_clash_config', effect: 'mutation' },
+  { name: 'patch_runtime_overrides', effect: 'mutation' },
+  { name: 'get_first_run_status', effect: 'query' },
+  { name: 'probe_direct_egress', effect: 'mutation' },
+  { name: 'test_stun_server', effect: 'mutation' },
+  { name: 'clear_storage', effect: 'mutation' },
+  { name: 'get_all_storage_items', effect: 'query' },
+  { name: 'get_storage_item', effect: 'query' },
+  { name: 'remove_storage_item', effect: 'mutation' },
+  { name: 'set_storage_item', effect: 'mutation' },
+  { name: 'get_activity', effect: 'query' },
+  { name: 'get_activity_summary', effect: 'query' },
+  { name: 'mark_activity_read', effect: 'mutation' },
+  { name: 'dismiss_notice', effect: 'mutation' },
+  { name: 'clear_activity_history', effect: 'mutation' },
+  { name: 'restore_activity_history', effect: 'mutation' },
+  { name: 'cancel_task', effect: 'mutation' },
+  { name: 'retry_task', effect: 'mutation' },
+  { name: 'set_activity_notifications', effect: 'mutation' },
+  { name: 'change_clash_core', effect: 'mutation' },
+  { name: 'clash_api_get_version', effect: 'query' },
+  { name: 'fetch_latest_core_versions', effect: 'query' },
+  { name: 'get_config_features', effect: 'query' },
+  { name: 'get_core_agent_skills', effect: 'query' },
+  { name: 'get_core_agent_skills_summary', effect: 'query' },
+  { name: 'get_core_status', effect: 'query' },
+  { name: 'get_core_status_summary', effect: 'query' },
+  { name: 'inspect_updater', effect: 'query' },
+  { name: 'inspect_updater_summary', effect: 'query' },
+  { name: 'restart_sidecar', effect: 'mutation' },
+  { name: 'stop_core', effect: 'mutation' },
+  { name: 'set_tray_icon_from_bytes', effect: 'mutation' },
+  { name: 'set_widget_icon_from_bytes', effect: 'mutation' },
+  { name: 'get_ip_lookup_providers', effect: 'query' },
+  { name: 'get_ipsb_asn', effect: 'query' },
+  { name: 'get_system_accent_color', effect: 'query' },
+  { name: 'get_sys_proxy', effect: 'query' },
+  { name: 'patch_clash_system_config', effect: 'mutation' },
+  { name: 'patch_runtime_access', effect: 'mutation' },
+  { name: 'get_transparent_proxy_status', effect: 'query' },
+  { name: 'get_transparent_proxy_status_summary', effect: 'query' },
+  { name: 'get_transparent_proxy_diagnostics', effect: 'query' },
+  { name: 'get_service_status_summary', effect: 'query' },
+  { name: 'get_configuration_status', effect: 'query' },
+  { name: 'get_configuration_status_summary', effect: 'query' },
+  { name: 'get_http_server_status', effect: 'query' },
+  { name: 'retry_configuration_effect', effect: 'mutation' },
+  { name: 'retry_configuration_runtime', effect: 'mutation' },
+  { name: 'get_app_update_changelog', effect: 'query' },
+  { name: 'clear_clash_ws_history', effect: 'mutation' },
+  { name: 'get_clash_connection_details', effect: 'query' },
+  { name: 'get_clash_ws_snapshot', effect: 'query' },
+  { name: 'query_traffic_active_connection_ids', effect: 'query' },
+  { name: 'query_traffic_closed_connections', effect: 'query' },
+  { name: 'set_clash_ws_recording', effect: 'mutation' },
+  { name: 'get_meow_statistics', effect: 'query' },
+  { name: 'query_meow_traffic_ledger', effect: 'query' },
+  { name: 'get_traffic_summary', effect: 'query' },
+  { name: 'query_traffic_report', effect: 'query' },
+  { name: 'query_traffic_usage', effect: 'query' },
+  { name: 'query_traffic_usage_by_keys', effect: 'query' },
+] as const
+
 /* Types */
 /**  An access level. The derived order is the implication: `Write >= Read`. */
 export type Access = 'read' | 'write'
@@ -3371,8 +3575,8 @@ export type AppUpdateSummary_Serialize = {
  *
  *  An omitted field stays unchanged, and so does a field sent as `null`: for an ordinary
  *  preference `null` is a no-op, not a clear. Only `release_channel` treats an explicit `null`
- *  as "clear the value" (a double option), and `window_close` is a nested patch that names only
- *  the window kinds it changes.
+ *  as "clear the value" (a double option), and `window_close` and `section_open` are nested
+ *  patches that name only the fields they change.
  *
  *  It is decoded only through the full patch ([`TryFrom`]), so unrelated unknown keys are ignored
  *  as before and a privileged field is refused instead of silently dropped.
@@ -3386,8 +3590,8 @@ export type ApplicationPreferencesPatch =
  *
  *  An omitted field stays unchanged, and so does a field sent as `null`: for an ordinary
  *  preference `null` is a no-op, not a clear. Only `release_channel` treats an explicit `null`
- *  as "clear the value" (a double option), and `window_close` is a nested patch that names only
- *  the window kinds it changes.
+ *  as "clear the value" (a double option), and `window_close` and `section_open` are nested
+ *  patches that name only the fields they change.
  *
  *  It is decoded only through the full patch ([`TryFrom`]), so unrelated unknown keys are ignored
  *  as before and a privileged field is refused instead of silently dropped.
@@ -3422,6 +3626,7 @@ export type ApplicationPreferencesPatch_Deserialize = {
   tray_left_click_action?: TrayLeftClickAction | null
   tray_normal_icon_tone?: TrayNormalIconTone | null
   window_close?: WindowCloseSettingsPatch_Deserialize
+  section_open?: SectionOpenSettingsPatch_Deserialize
   network_statistic_widget?: NetworkStatisticWidgetConfig | null
   network_statistic_widget_logo?: NetworkStatisticWidgetLogo_Deserialize | null
   traffic_retention?: TrafficRetention | null
@@ -3439,8 +3644,8 @@ export type ApplicationPreferencesPatch_Deserialize = {
  *
  *  An omitted field stays unchanged, and so does a field sent as `null`: for an ordinary
  *  preference `null` is a no-op, not a clear. Only `release_channel` treats an explicit `null`
- *  as "clear the value" (a double option), and `window_close` is a nested patch that names only
- *  the window kinds it changes.
+ *  as "clear the value" (a double option), and `window_close` and `section_open` are nested
+ *  patches that name only the fields they change.
  *
  *  It is decoded only through the full patch ([`TryFrom`]), so unrelated unknown keys are ignored
  *  as before and a privileged field is refused instead of silently dropped.
@@ -3475,6 +3680,7 @@ export type ApplicationPreferencesPatch_Serialize = {
   tray_left_click_action?: TrayLeftClickAction
   tray_normal_icon_tone?: TrayNormalIconTone
   window_close: WindowCloseSettingsPatch_Serialize
+  section_open: SectionOpenSettingsPatch_Serialize
   network_statistic_widget?: NetworkStatisticWidgetConfig
   network_statistic_widget_logo?: NetworkStatisticWidgetLogo_Serialize
   traffic_retention?: TrafficRetention
@@ -3546,6 +3752,7 @@ export type ApplicationSettings_Deserialize = {
   tray_left_click_action: TrayLeftClickAction
   tray_normal_icon_tone: TrayNormalIconTone
   window_close: WindowCloseSettings_Deserialize
+  section_open: SectionOpenSettings_Deserialize
   network_statistic_widget: NetworkStatisticWidgetConfig
   network_statistic_widget_logo: NetworkStatisticWidgetLogo_Deserialize
   traffic_retention: TrafficRetention
@@ -3616,6 +3823,7 @@ export type ApplicationSettings_Serialize = {
   tray_left_click_action: TrayLeftClickAction
   tray_normal_icon_tone: TrayNormalIconTone
   window_close: WindowCloseSettings_Serialize
+  section_open: SectionOpenSettings_Serialize
   network_statistic_widget: NetworkStatisticWidgetConfig
   network_statistic_widget_logo: NetworkStatisticWidgetLogo_Serialize
   traffic_retention: TrafficRetention
@@ -6439,6 +6647,12 @@ export type DescribedCommand = {
   allowed: boolean
 }
 
+/**
+ *  The set of detached pages changed. It carries nothing: a listener reads the
+ *  set again, so events and reads cannot be applied out of order.
+ */
+export type DetachedSectionsChangedEvent = null
+
 /**  Closed diagnostic vocabulary, never a raw exception. */
 export type DiagnosticCode =
   | 'download_failed'
@@ -8576,6 +8790,23 @@ export type NativeDialogButtons =
 export type NativeDialogKind = 'info' | 'warning' | 'error'
 
 /**
+ *  A page of the navigation bar, which can live in a window of its own.
+ *
+ *  The serialized name is also the page's path segment and its window's label
+ *  suffix.
+ */
+export type NavigationSection =
+  | 'dashboard'
+  | 'proxies'
+  | 'profiles'
+  | 'connections'
+  | 'topology'
+  | 'rules'
+  | 'logs'
+  | 'settings'
+  | 'providers'
+
+/**
  *  The persisted policy. Disabled and empty by default, so an installation
  *  that never opens the feature behaves as before.
  */
@@ -9343,6 +9574,8 @@ export type NyanpasuAppConfig_Deserialize = {
   tray_normal_icon_tone?: TrayNormalIconTone
   /**  窗口关闭时的行为：销毁还是隐藏，可按窗口种类单独设定 */
   window_close?: WindowCloseSettings_Deserialize
+  /**  How each navigation bar page opens: in the main window or its own. */
+  section_open?: SectionOpenSettings_Deserialize
   /**  是否启用网络统计信息浮窗 */
   network_statistic_widget: NetworkStatisticWidgetConfig
   /**  Which logo the network statistic widget shows */
@@ -9506,6 +9739,8 @@ export type NyanpasuAppConfig_Serialize = {
   tray_normal_icon_tone: TrayNormalIconTone
   /**  窗口关闭时的行为：销毁还是隐藏，可按窗口种类单独设定 */
   window_close: WindowCloseSettings_Serialize
+  /**  How each navigation bar page opens: in the main window or its own. */
+  section_open: SectionOpenSettings_Serialize
   /**  是否启用网络统计信息浮窗 */
   network_statistic_widget: NetworkStatisticWidgetConfig
   /**  Which logo the network statistic widget shows */
@@ -13361,6 +13596,11 @@ export type RpcTarget =
   | 'http'
   /**  Local socket access, independently opted into by the declaration. */
   | 'local'
+  /**
+   *  The LuCI-embedded application of an OpenWrt host, reached through `rpcd`. It offers every
+   *  shared command whose declaration does not opt out with `no_ubus`.
+   */
+  | 'ubus'
 
 /**
  *  Concrete transparent boundary wrapper for unit committed mutation outcomes.
@@ -14415,6 +14655,88 @@ export type ScriptTransform_Serialize = {
   source: ProfileSource_Serialize
   runtime: ScriptRuntime
   options?: { [key in string]: Value }
+}
+
+/**  What every page follows unless it sets its own. */
+export type SectionOpenBehavior = 'main' | 'last'
+
+/**  One page's choice: follow the global behavior or set its own. */
+export type SectionOpenOverride = 'inherit' | 'main' | 'window' | 'last'
+
+/**
+ *  How each page of the navigation bar opens: a global behavior that every page
+ *  follows unless it sets its own.
+ *
+ *  A patch names only the fields it changes, like [`super::WindowCloseSettings`].
+ */
+export type SectionOpenSettings =
+  SectionOpenSettings_Serialize | SectionOpenSettings_Deserialize
+
+export type SectionOpenSettingsPatch =
+  SectionOpenSettingsPatch_Serialize | SectionOpenSettingsPatch_Deserialize
+
+export type SectionOpenSettingsPatch_Deserialize = {
+  global?: SectionOpenBehavior | null
+  dashboard?: SectionOpenOverride | null
+  proxies?: SectionOpenOverride | null
+  profiles?: SectionOpenOverride | null
+  connections?: SectionOpenOverride | null
+  topology?: SectionOpenOverride | null
+  rules?: SectionOpenOverride | null
+  logs?: SectionOpenOverride | null
+  settings?: SectionOpenOverride | null
+  providers?: SectionOpenOverride | null
+}
+
+export type SectionOpenSettingsPatch_Serialize = {
+  global?: SectionOpenBehavior
+  dashboard?: SectionOpenOverride
+  proxies?: SectionOpenOverride
+  profiles?: SectionOpenOverride
+  connections?: SectionOpenOverride
+  topology?: SectionOpenOverride
+  rules?: SectionOpenOverride
+  logs?: SectionOpenOverride
+  settings?: SectionOpenOverride
+  providers?: SectionOpenOverride
+}
+
+/**
+ *  How each page of the navigation bar opens: a global behavior that every page
+ *  follows unless it sets its own.
+ *
+ *  A patch names only the fields it changes, like [`super::WindowCloseSettings`].
+ */
+export type SectionOpenSettings_Deserialize = {
+  global?: SectionOpenBehavior
+  dashboard?: SectionOpenOverride
+  proxies?: SectionOpenOverride
+  profiles?: SectionOpenOverride
+  connections?: SectionOpenOverride
+  topology?: SectionOpenOverride
+  rules?: SectionOpenOverride
+  logs?: SectionOpenOverride
+  settings?: SectionOpenOverride
+  providers?: SectionOpenOverride
+}
+
+/**
+ *  How each page of the navigation bar opens: a global behavior that every page
+ *  follows unless it sets its own.
+ *
+ *  A patch names only the fields it changes, like [`super::WindowCloseSettings`].
+ */
+export type SectionOpenSettings_Serialize = {
+  global: SectionOpenBehavior
+  dashboard: SectionOpenOverride
+  proxies: SectionOpenOverride
+  profiles: SectionOpenOverride
+  connections: SectionOpenOverride
+  topology: SectionOpenOverride
+  rules: SectionOpenOverride
+  logs: SectionOpenOverride
+  settings: SectionOpenOverride
+  providers: SectionOpenOverride
 }
 
 /**  Non-secret host metadata disclosed to resolved callers via `rpc_describe`. */

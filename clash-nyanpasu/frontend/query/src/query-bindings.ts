@@ -458,6 +458,13 @@ export function createQueryBindings(rpc: RpcClient) {
         queryKey: ['isPortable', ...args],
         queryFn: () => commands.isPortable(...args),
       }),
+    getDetachedSections: (
+      ...args: Parameters<typeof commands.getDetachedSections>
+    ) =>
+      queryOptions({
+        queryKey: ['getDetachedSections', ...args],
+        queryFn: () => commands.getDetachedSections(...args),
+      }),
     getProxies: (...args: Parameters<typeof commands.getProxies>) =>
       queryOptions({
         queryKey: ['getProxies', ...args],
@@ -575,6 +582,13 @@ export function createQueryBindings(rpc: RpcClient) {
       queryOptions({
         queryKey: ['getClashWsSnapshot', ...args],
         queryFn: () => commands.getClashWsSnapshot(...args),
+      }),
+    getClashConnectionDetails: (
+      ...args: Parameters<typeof commands.getClashConnectionDetails>
+    ) =>
+      queryOptions({
+        queryKey: ['getClashConnectionDetails', ...args],
+        queryFn: () => commands.getClashConnectionDetails(...args),
       }),
     getTrafficSummary: (
       ...args: Parameters<typeof commands.getTrafficSummary>
@@ -967,6 +981,9 @@ export function createQueryBindings(rpc: RpcClient) {
       'isPortable',
       ...args,
     ],
+    getDetachedSections: (
+      ...args: Partial<Parameters<typeof commands.getDetachedSections>>
+    ) => ['getDetachedSections', ...args],
     getProxies: (...args: Partial<Parameters<typeof commands.getProxies>>) => [
       'getProxies',
       ...args,
@@ -1032,6 +1049,9 @@ export function createQueryBindings(rpc: RpcClient) {
     getClashWsSnapshot: (
       ...args: Partial<Parameters<typeof commands.getClashWsSnapshot>>
     ) => ['getClashWsSnapshot', ...args],
+    getClashConnectionDetails: (
+      ...args: Partial<Parameters<typeof commands.getClashConnectionDetails>>
+    ) => ['getClashConnectionDetails', ...args],
     getTrafficSummary: (
       ...args: Partial<Parameters<typeof commands.getTrafficSummary>>
     ) => ['getTrafficSummary', ...args],
@@ -2063,6 +2083,21 @@ export function createQueryBindings(rpc: RpcClient) {
           snapshotId: Parameters<typeof commands.openCandidateConfigWindow>[0]
         }) => commands.openCandidateConfigWindow(input.snapshotId),
       }),
+    openSectionWindow: () =>
+      mutationOptions({
+        mutationKey: ['openSectionWindow'],
+        mutationFn: (input: {
+          section: Parameters<typeof commands.openSectionWindow>[0]
+          path: Parameters<typeof commands.openSectionWindow>[1]
+        }) => commands.openSectionWindow(input.section, input.path),
+      }),
+    openSectionInMainWindow: () =>
+      mutationOptions({
+        mutationKey: ['openSectionInMainWindow'],
+        mutationFn: (input: {
+          path: Parameters<typeof commands.openSectionInMainWindow>[0]
+        }) => commands.openSectionInMainWindow(input.path),
+      }),
     reportWindowReady: () =>
       mutationOptions({
         mutationKey: ['reportWindowReady'],
@@ -2267,6 +2302,8 @@ export function createQueryBindings(rpc: RpcClient) {
     simulateCrash: () => ['simulateCrash'],
     createEditorWindow: () => ['createEditorWindow'],
     openCandidateConfigWindow: () => ['openCandidateConfigWindow'],
+    openSectionWindow: () => ['openSectionWindow'],
+    openSectionInMainWindow: () => ['openSectionInMainWindow'],
     reportWindowReady: () => ['reportWindowReady'],
     copyClashEnv: () => ['copyClashEnv'],
     quitApplication: () => ['quitApplication'],

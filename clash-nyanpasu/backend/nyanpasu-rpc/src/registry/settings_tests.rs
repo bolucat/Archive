@@ -141,7 +141,12 @@ async fn command_scope_is_identical_across_rpc_transports() {
             if metadata.name == "get_storage_item" && request.get("key").is_some() {
                 assert_eq!(
                     metadata.targets,
-                    &[RpcTarget::Desktop, RpcTarget::Http, RpcTarget::Local]
+                    &[
+                        RpcTarget::Desktop,
+                        RpcTarget::Http,
+                        RpcTarget::Local,
+                        RpcTarget::Ubus
+                    ]
                 );
                 assert!(outcomes.iter().all(Result::is_ok));
             }
@@ -795,12 +800,13 @@ async fn network_rules_reach_a_read_caller_only_as_a_flag() {
     let (status, settings) = fixture.call("get_app_settings", json!({})).await;
     assert_eq!(status, StatusCode::OK, "{settings}");
     let wire = settings.to_string();
+    // `section_open.rules` is the rules page's choice; the rules are a list.
     for private in [
         "sentinel",
         "aa:bb:cc",
         "wifi_ssid",
         "gateway_mac",
-        "\"rules\"",
+        "\"rules\":[",
     ] {
         assert!(!wire.contains(private), "{private}: {wire}");
     }
